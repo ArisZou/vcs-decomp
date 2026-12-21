@@ -2485,21 +2485,42 @@ s32 func_002D61E8(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_002d61f8(s32 param_1) {
-    f32 x = *(f32*)(*(s32*)(param_1 + 8) + 0x30);
-    f32 y = *(f32*)(*(s32*)(param_1 + 8) + 0x34);
-    s32 p1 = FUN_0024a430();
-    s32 p2 = FUN_0024a430();
-    f32 px = *(f32*)(p1 + 0x30);
-    f32 py = *(f32*)(p2 + 0x34);
-    f32* pf3 = (f32*)FUN_0024a430();
-    s32 p3 = FUN_0024a430();
-    f32 rx = *pf3;
-    f32 ry = *(f32*)(p3 + 4);
-    if ((x - (px - rx * 0.15f)) * rx + (y - (py - ry * 0.15f)) * ry <= 0.0f) {
+struct WeaponTargetEntity {
+    u8 pad00[0x30];
+    CVector m_vecPos;   // 0x30
+    u8 pad3C[0x0C];
+    u64 m_nFlags;       // 0x48
+    u8 pad50[0x8A4];
+    s32 m_nState;       // 0x8F4
+};
+
+struct WeaponTargetInfo {
+    u8 pad00[0x08];
+    WeaponTargetEntity* m_pEntity; // 0x08
+};
+
+struct WeaponPlayerForward {
+    f32 x;
+    f32 y;
+};
+
+extern "C" s32 IsTargetInFrontBand(const WeaponTargetInfo* target) __asm__("FUN_002d61f8");
+s32 IsTargetInFrontBand(const WeaponTargetInfo* target) {
+    const f32 targetX = target->m_pEntity->m_vecPos.x;
+    const f32 targetY = target->m_pEntity->m_vecPos.y;
+    const WeaponTargetEntity* playerPosX = (const WeaponTargetEntity*)FUN_0024a430();
+    const WeaponTargetEntity* playerPosY = (const WeaponTargetEntity*)FUN_0024a430();
+    const f32 px = playerPosX->m_vecPos.x;
+    const f32 py = playerPosY->m_vecPos.y;
+    const WeaponPlayerForward* fwdXPtr = (const WeaponPlayerForward*)FUN_0024a430();
+    const WeaponPlayerForward* fwdYPtr = (const WeaponPlayerForward*)FUN_0024a430();
+    const f32 rx = fwdXPtr->x;
+    const f32 ry = fwdYPtr->y;
+    const f32 halfWidth = 0.15f;
+    if ((targetX - (px - rx * halfWidth)) * rx + (targetY - (py - ry * halfWidth)) * ry <= 0.0f) {
         return 0;
     }
-    if ((x - (px + rx * 0.15f)) * -rx + (y - (py + ry * 0.15f)) * -ry <= 0.0f) {
+    if ((targetX - (px + rx * halfWidth)) * -rx + (targetY - (py + ry * halfWidth)) * -ry <= 0.0f) {
         return 0;
     }
     return 1;
@@ -2513,10 +2534,12 @@ s32 FUN_002d63b0(s32 param_1);
 s32 FUN_002d6598(s32 param_1);
 
 #ifdef NON_MATCHING
-s32 FUN_002d6318(s32 param_1) {
-    if (FUN_002d6370(param_1) != 0) {
-        if (FUN_002d63b0(param_1) != 0) return 1;
-        if (FUN_002d6598(param_1) != 0) return 1;
+extern "C" s32 IsTargetHostileOrAttackingPlayer(const WeaponTargetInfo* target) __asm__("FUN_002d6318");
+s32 IsTargetHostileOrAttackingPlayer(const WeaponTargetInfo* target) {
+    const s32 targetAddr = (s32)target;
+    if (FUN_002d6370(targetAddr) != 0) {
+        if (FUN_002d63b0(targetAddr) != 0) return 1;
+        if (FUN_002d6598(targetAddr) != 0) return 1;
     }
     return 0;
 }
@@ -2529,9 +2552,10 @@ s32 func_002D6368(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_002d6370(s32 param_1) {
-    s32 ent = *(s32*)(param_1 + 8);
-    if ((*(u64*)(ent + 0x48) & 0xE) == 6 && *(s32*)(ent + 0x8F4) == 2) {
+extern "C" s32 IsTargetPedState2(const WeaponTargetInfo* target) __asm__("FUN_002d6370");
+s32 IsTargetPedState2(const WeaponTargetInfo* target) {
+    const WeaponTargetEntity* entity = target->m_pEntity;
+    if ((entity->m_nFlags & 0xE) == 6 && entity->m_nState == 2) {
         return 1;
     }
     return 0;
@@ -2633,10 +2657,10 @@ void FUN_002d66c8(s32 param_1) {
     *(s32*)(tbl + 0x17B0) = 1;
     *(s32*)(tbl + 0x17B8) = 0;
     *(s32*)(tbl + 0x17C0) = 4;
-    *(void**)(tbl + 0x177C) = (void*)FUN_002d61f8;
-    *(void**)(tbl + 0x1784) = (void*)FUN_002d6318;
+    *(void**)(tbl + 0x177C) = (void*)IsTargetInFrontBand;
+    *(void**)(tbl + 0x1784) = (void*)IsTargetHostileOrAttackingPlayer;
     *(void**)(tbl + 0x178C) = (void*)func_002D6368;
-    *(void**)(tbl + 0x1794) = (void*)FUN_002d6370;
+    *(void**)(tbl + 0x1794) = (void*)IsTargetPedState2;
     *(void**)(tbl + 0x179C) = (void*)FUN_002d63b0;
     *(void**)(tbl + 0x17A4) = (void*)func_002D6470;
     *(void**)(tbl + 0x17AC) = (void*)func_002D64B8;
