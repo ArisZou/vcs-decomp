@@ -143,7 +143,8 @@ void FUN_00401c90(void* self);
 void FUN_00402d28(void* self);
 
 #ifdef NON_MATCHING
-CHeli* FUN_00401b58(CHeli* heli, s32 modelIndex, u8 createdBy) {
+CHeli* CHeli_Construct(CHeli* heli, s32 modelIndex, u8 createdBy) __asm__("FUN_00401b58");
+CHeli* CHeli_Construct(CHeli* heli, s32 modelIndex, u8 createdBy) {
     heli->Construct(modelIndex, createdBy, 0);
     heli->m_vtable = &gHeliVtable;
     InitHeliDoorData(&heli->m_nUnk824);
@@ -186,7 +187,8 @@ void FUN_00401cb8(void* self) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00401cd8(CHeli* heli) {
+void CHeli_ProcessControl(CHeli* heli) __asm__("FUN_00401cd8");
+void CHeli_ProcessControl(CHeli* heli) {
     if (heli->m_nEntityStatus == STATUS_PLAYER && gHeliWindEnabled != 0) {
         CVector wind = gHeliWindDamping;
         f32 damping = wind.x;
@@ -251,7 +253,8 @@ INCLUDE_ASM("asm/nonmatchings/heli", FUN_00401cd8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004022d8(CHeli* heli) {
+s32 CHeli_ProcessPlayerControl(CHeli* heli) __asm__("FUN_004022d8");
+s32 CHeli_ProcessPlayerControl(CHeli* heli) {
     heli->AutoPilot.m_bSlowedDownBecauseOfPeds = 0;
     heli->AutoPilot.m_bSlowedDownBecauseOfCars = 0;
     tHandlingData* handling = static_cast<tHandlingData*>(heli->m_pHandlingData);
