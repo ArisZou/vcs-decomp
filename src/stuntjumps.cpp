@@ -2042,52 +2042,79 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00272E70);
 
 #ifdef NON_MATCHING
-void FUN_00272e78(void) {
+struct CreditEntry {
+    u32 offsetY; // 0x00
+    u32 text;    // 0x04
+};
+
+struct CreditsBuffer {
+    u8 pad00[0x14];
+    s32 count; // 0x14
+};
+
+struct CreditsPadState {
+    u8 pad00[0x22];
+    s16 cross;      // 0x22
+    u8 pad24[0x06];
+    s16 square;     // 0x2a
+    u8 pad2c[0x26];
+    s16 prevCross;  // 0x52
+};
+
+static inline CreditsBuffer* GetCreditsBuffer(void) {
+    if (D_0048A2A0 == 0) {
+        void* buf = FUN_002bd148(5000);
+        D_0048A2A0 = FUN_003fb340(buf);
+    }
+    return reinterpret_cast<CreditsBuffer*>(D_0048A2A0);
+}
+
+void RenderCredits(void) __asm__("FUN_00272e78");
+void RenderCredits(void) {
     u8 rect[16];
-    if (D_004875B0 != 0) {
-        u32 mgr = FUN_00471400();
-        if (FUN_003b5130(mgr) == 0) {
-            FUN_00284390();
-            u8* pad = FUN_002852a8(0);
-            if (*(s16*)(pad + 0x22) != 0 && *(s16*)(pad + 0x52) == 0) {
-                FUN_00273610();
-            } else {
-                FUN_0019b118();
-                pad = FUN_002852a8(0);
-                if (*(s16*)(pad + 0x2a) == 0) {
-                    D_004875B4 += 1;
-                } else {
-                    D_004875B4 += 0x14;
-                }
-                FUN_003f4000(1);
-                FUN_003f3c30();
-                FUN_003f41e0(2);
-                FUN_0017a818(40.0f, 0.0f, 440.0f, 272.0f, rect);
-                FUN_003f4050(rect);
-                s32 i = 0;
-                while (1) {
-                    if (D_0048A2A0 == 0) {
-                        void* buf = FUN_002bd148(5000);
-                        D_0048A2A0 = FUN_003fb340(buf);
-                    }
-                    if (*(s32*)(D_0048A2A0 + 0x14) <= i) break;
-                    u32* entry = (u32*)((u8*)D_00510450[0] + i * 8);
-                    i++;
-                    FUN_00273080(0.6f, (f32)D_004875B4, entry[1], (u64)entry[0]);
-                }
-                if (((u32*)D_006F44D0)[(0x6f4d14 - 0x6f44d0) / 4] != 0) {
-                    FUN_00376ca0();
-                }
-                if (D_0048A2A0 == 0) {
-                    void* buf = FUN_002bd148(5000);
-                    D_0048A2A0 = FUN_003fb340(buf);
-                }
-                s32 last = *(s32*)((u8*)D_00510450[0] + (*(s32*)(D_0048A2A0 + 0x14) - 1) * 8);
-                if (last - (D_004875B4 - 0x1c0) < -0x100) {
-                    FUN_00273610();
-                }
-            }
-        }
+    if (D_004875B0 == 0) {
+        return;
+    }
+
+    u32 mgr = FUN_00471400();
+    if (FUN_003b5130(mgr) != 0) {
+        return;
+    }
+
+    FUN_00284390();
+    CreditsPadState* pad = reinterpret_cast<CreditsPadState*>(FUN_002852a8(0));
+    if (pad->cross != 0 && pad->prevCross == 0) {
+        FUN_00273610();
+        return;
+    }
+
+    FUN_0019b118();
+    pad = reinterpret_cast<CreditsPadState*>(FUN_002852a8(0));
+    if (pad->square == 0) {
+        D_004875B4 += 1;
+    } else {
+        D_004875B4 += 0x14;
+    }
+
+    FUN_003f4000(1);
+    FUN_003f3c30();
+    FUN_003f41e0(2);
+    FUN_0017a818(40.0f, 0.0f, 440.0f, 272.0f, rect);
+    FUN_003f4050(rect);
+
+    CreditEntry* entries = reinterpret_cast<CreditEntry*>(D_00510450[0]);
+    for (s32 i = 0; i < GetCreditsBuffer()->count; i++) {
+        FUN_00273080(0.6f, static_cast<f32>(D_004875B4), entries[i].text,
+                     static_cast<u64>(entries[i].offsetY));
+    }
+
+    if (reinterpret_cast<u32*>(D_006F44D0)[(0x6f4d14 - 0x6f44d0) / 4] != 0) {
+        FUN_00376ca0();
+    }
+
+    s32 lastOffset = static_cast<s32>(entries[GetCreditsBuffer()->count - 1].offsetY);
+    if (lastOffset - (D_004875B4 - 0x1c0) < -0x100) {
+        FUN_00273610();
     }
 }
 #else
@@ -2096,16 +2123,16 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272e78);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00273080(f32 scale, f32 y, u32 text, u64 offset) {
+u32 PrintCreditText(f32 scale, f32 scrollY, u32 text, u64 offsetY) __asm__("FUN_00273080");
+u32 PrintCreditText(f32 scale, f32 scrollY, u32 text, u64 offsetY) {
     u8 col[16];
-    f32 fy = (f32)(u32)offset;
-    y = (fy + 498.0f) - y;
-    if (-206.0f < y && y < 398.0f) {
+    f32 lineY = (static_cast<f32>(static_cast<u32>(offsetY)) + 498.0f) - scrollY;
+    if (-206.0f < lineY && lineY < 398.0f) {
         FUN_003f4000(1);
         FUN_00470e40(col, 0xdc, 0xdc, 0xdc, 0xff);
         FUN_003f40b0(scale);
         FUN_003f4020(col);
-        FUN_003f3d10(text, 0x132, (s32)(y - 1.0f));
+        FUN_003f3d10(text, 0x132, static_cast<s32>(lineY - 1.0f));
         return 1;
     }
     return 0;
@@ -2116,7 +2143,9 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273080);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00273180(s32 startIdx) {
+void BuildCreditsList(s32 startIdx) __asm__("FUN_00273180");
+void BuildCreditsList(s32 startIdx) {
+    (void)startIdx;
 }
 #else
 __asm__(".balign 8\n");
