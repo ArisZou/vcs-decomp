@@ -990,7 +990,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2ca0);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D2CF8);
 
 #ifdef NON_MATCHING
-s32 FUN_002d2d80(u8* script) {
+s32 ProcessScriptCheckPedObjState(u8* script) __asm__("FUN_002d2d80");
+s32 ProcessScriptCheckPedObjState(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     s32 obj = FUN_00237fb0(ped);
@@ -1002,20 +1003,22 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2d80);
 #endif
 
 #ifdef NON_MATCHING
-bool FUN_002d2e58(void) {
-    s32 ped = FUN_0024a430();
-    if (*(s32*)(ped + 0x8C4) < 0x29) {
+bool CanResetPlayerPedCamera(void) __asm__("FUN_002d2e58");
+bool CanResetPlayerPedCamera(void) {
+    s32 playerPed = FUN_0024a430();
+    if (*(s32*)(playerPed + 0x8C4) < 0x29) {
         if (FUN_00219d50(FUN_0024a430()) == 0) {
-            ped = FUN_0024a430();
-            if (*(s32*)(ped + 0x8C4) != 0x11) {
-                ped = FUN_0024a430();
-                bool bVar1 = false;
-                if (((*(u64*)(ped + 0xCC8) & 0x8000000000000ULL) != 0) && (*(s32*)(ped + 0x480) != 0)) {
-                    bVar1 = FUN_00219d50(ped) != 0;
+            playerPed = FUN_0024a430();
+            if (*(s32*)(playerPed + 0x8C4) != 0x11) {
+                playerPed = FUN_0024a430();
+                bool isInVehicle = false;
+                if (((*(u64*)(playerPed + 0xCC8) & 0x8000000000000ULL) != 0) &&
+                    (*(s32*)(playerPed + 0x480) != 0)) {
+                    isInVehicle = FUN_00219d50(playerPed) != 0;
                 }
-                if (!bVar1) {
-                    ped = FUN_0024a430();
-                    return *(s32*)(ped + 0x858) == 0;
+                if (!isInVehicle) {
+                    playerPed = FUN_0024a430();
+                    return *(s32*)(playerPed + 0x858) == 0;
                 }
             }
         }
@@ -1027,7 +1030,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2e58);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d2f08(u8* script) {
+s32 ProcessScriptSetPedObjFlag(u8* script) __asm__("FUN_002d2f08");
+s32 ProcessScriptSetPedObjFlag(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     s32 obj = FUN_00237fb0(ped);
@@ -1035,33 +1039,35 @@ s32 FUN_002d2f08(u8* script) {
         FUN_00210720(FUN_0024a430());
     }
     if (D_0050DEF8[1] == 0) {
-        s32 p = FUN_0024a430();
-        bool bVar1 = false;
-        if (((*(u64*)(p + 0xCC8) & 0x8000000000000ULL) != 0) && (*(s32*)(p + 0x480) != 0)) {
-            bVar1 = FUN_00219d50(p) != 0;
+        s32 playerPed = FUN_0024a430();
+        bool isInVehicle = false;
+        if (((*(u64*)(playerPed + 0xCC8) & 0x8000000000000ULL) != 0) &&
+            (*(s32*)(playerPed + 0x480) != 0)) {
+            isInVehicle = FUN_00219d50(playerPed) != 0;
         }
-        if (bVar1) {
+        if (isInVehicle) {
             s32 cam = FUN_002852a8(0);
             *(u16*)(cam + 0x96) |= 0x20;
         } else {
             FUN_0024a940(obj, 1);
         }
-        if (FUN_002d2e58()) {
+        if (CanResetPlayerPedCamera()) {
             FUN_00201dc0(FUN_0024a430());
         }
     } else {
-        s32 p = FUN_0024a430();
-        bool bVar1 = false;
-        if (((*(u64*)(p + 0xCC8) & 0x8000000000000ULL) != 0) && (*(s32*)(p + 0x480) != 0)) {
-            bVar1 = FUN_00219d50(p) != 0;
+        s32 playerPed = FUN_0024a430();
+        bool isInVehicle = false;
+        if (((*(u64*)(playerPed + 0xCC8) & 0x8000000000000ULL) != 0) &&
+            (*(s32*)(playerPed + 0x480) != 0)) {
+            isInVehicle = FUN_00219d50(playerPed) != 0;
         }
-        if (bVar1) {
+        if (isInVehicle) {
             s32 cam = FUN_002852a8(0);
             *(u16*)(cam + 0x96) &= 0xFFDF;
         } else {
             FUN_0024a940(obj, 0);
         }
-        if (FUN_002d2e58() && *(s32*)(FUN_0024a430() + 0x8C4) != 0x16) {
+        if (CanResetPlayerPedCamera() && *(s32*)(FUN_0024a430() + 0x8C4) != 0x16) {
             FUN_00201dc0(FUN_0024a430());
         }
     }
