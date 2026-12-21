@@ -668,12 +668,12 @@ extern "C" {
     f32* GetPedSeekPosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_002189e0");
     struct TaskMatrixEntity* GetPedFleeFrom(struct TaskPed* ped = 0) __asm__("FUN_00218a48");
     f32* GetPedFleePosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218a98");
-    void FUN_00218af8(s32 param_1 = 0);
+    void UpdatePedMoveTargetPosFromEntity(struct TaskPed* ped = 0) __asm__("FUN_00218af8");
     u32 FUN_00218b38(s32 param_1 = 0);
     struct S8_218b40 { f32 x, y; S8_218b40() {} };
     S8_218b40 FUN_00218b40(s32 param_2);
-    void FUN_00218b58(s32 param_1 = 0, s64 param_2 = 0);
-    u32 FUN_00218ba8(s32 param_1 = 0);
+    void SetPedRefEntity3AC(struct TaskPed* ped = 0, struct TaskMatrixEntity* entity = 0) __asm__("FUN_00218b58");
+    struct TaskMatrixEntity* GetPedRefEntity3AC(struct TaskPed* ped = 0) __asm__("FUN_00218ba8");
     u64 FUN_00218bc8(u64 param_1 = 0, s32 param_2 = 0);
     u64 FUN_00218c20(u64 param_1 = 0, s32 param_2 = 0);
     void FUN_00218ce8(u64 param_1 = 0);
@@ -1050,7 +1050,9 @@ struct TaskPed {
   s8 moveSpeedTier;
   u8 pad_37C[0x08];
   u32 taskFlags384;
-  u8 pad_388[0x80];
+  u8 pad_388[0x24];
+  TaskMatrixEntity* refEntity3AC;
+  u8 pad_3B0[0x58];
   s32 taskValue408;
   u8 pad_40C[0x04];
   f32 taskPos410[4];
@@ -2092,18 +2094,15 @@ f32* GetPedFleePosition(f32* outPos, TaskPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218a98);
 #endif
 #ifdef NON_MATCHING
-void FUN_00218af8(s32 param_1)
+void UpdatePedMoveTargetPosFromEntity(TaskPed* ped)
 {
-  s32 iVar1;
-  
   if (D_0048A638 == 0) {
-    iVar1 = *(s32 *)(param_1 + 0x450);
-    *(u32 *)(param_1 + 0x440) = *(u32 *)(iVar1 + 0x30);
-    *(u32 *)(param_1 + 0x444) = *(u32 *)(iVar1 + 0x34);
-    *(u32 *)(param_1 + 0x448) = *(u32 *)(iVar1 + 0x38);
-    *(u32 *)(param_1 + 0x44c) = *(u32 *)(iVar1 + 0x3c);
+    TaskMatrixEntity* target = ped->moveTargetEntity;
+    ped->moveTargetPos[0] = target->matrix[12];
+    ped->moveTargetPos[1] = target->matrix[13];
+    ped->moveTargetPos[2] = target->matrix[14];
+    ped->moveTargetPos[3] = target->matrix[15];
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218af8);
@@ -2118,27 +2117,26 @@ S8_218b40 FUN_00218b40(s32 param_2)
   return *(S8_218b40 *)(param_2 + 0x460);
 }
 #ifdef NON_MATCHING
-void FUN_00218b58(s32 param_1, s64 param_2)
+void SetPedRefEntity3AC(TaskPed* ped, TaskMatrixEntity* entity)
 {
-  if (*(s32 *)(param_1 + 0x3ac) != 0) {
-    FUN_0036d4f8(*(s32 *)(param_1 + 0x3ac),param_1 + 0x3ac);
+  if (ped->refEntity3AC != NULL) {
+    FUN_0036d4f8((s32)ped->refEntity3AC, (s32)&ped->refEntity3AC);
   }
-  *(s32 *)(param_1 + 0x3ac) = (s32)param_2;
-  if (param_2 != 0) {
-    FUN_0036d480(param_2,param_1 + 0x3ac);
+  ped->refEntity3AC = entity;
+  if (entity != NULL) {
+    FUN_0036d480((u64)entity, (s32)&ped->refEntity3AC);
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218b58);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00218ba8(s32 param_1)
+TaskMatrixEntity* GetPedRefEntity3AC(TaskPed* ped)
 {
   if (D_0048A638 == 0) {
-    return *(u32 *)(param_1 + 0x3ac);
+    return ped->refEntity3AC;
   }
-  return 0;
+  return NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218ba8);
