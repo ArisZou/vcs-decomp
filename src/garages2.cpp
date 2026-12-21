@@ -4465,10 +4465,10 @@ s32 FUN_00418d80(u8* script) {
 s32 ProcessCommand_IsCharInAnyCarState2(u8* script) __asm__("FUN_00418e08");
 s32 ProcessCommand_IsCharInAnyCarState2(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     bool result = false;
     if (FUN_00219d50(ped) != 0) {
-        u8* vehicle = *(u8**)(ped + 0x480);
+        CVehicle* vehicle = ped->m_pMyVehicle;
         if (vehicle != NULL) {
             result = (FUN_003e6938(vehicle) == 2);
         }
@@ -4485,12 +4485,12 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418e08);
 s32 ProcessCommand_HasCharKilledModelInList(u8* script) __asm__("FUN_00418f10");
 s32 ProcessCommand_HasCharKilledModelInList(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     s32 model = PARAM_I(1);
     bool result = false;
-    for (u32 i = 0; i < *(u16*)(ped + 0x77A); i++) {
-        u8* target = *(u8**)(ped + 0x6F8 + i * 4);
-        if (*(f32*)(target + 0x4E4) <= 0.0f && *(s32*)(target + 0x550) == model) {
+    for (u32 i = 0; i < ped->m_nNumNearPeds; i++) {
+        CPed* target = ped->m_apNearPeds[i];
+        if (target->m_fHealth <= 0.0f && target->m_nPedType == model) {
             if (FUN_001ef4c0(ped, target, 0) != 0) {
                 result = true;
             }
@@ -4567,17 +4567,19 @@ s32 FUN_00419258(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00419308(u8* script) {
+s32 ProcessCommand_HasCharGotWeapon(u8* script) __asm__("FUN_00419308");
+s32 ProcessCommand_HasCharGotWeapon(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s32 weaponType = PARAM_I(1);
+    bool hasWeapon = false;
     for (u32 i = 0; i < 10; i++) {
-        if (*(s32*)(ped + 0x578 + i * 0x1C) == PARAM_I(1)) {
-            res = true;
+        if (ped->m_Weapons[i].m_eWeaponType == weaponType) {
+            hasWeapon = true;
             break;
         }
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, hasWeapon);
     return 0;
 }
 #else
