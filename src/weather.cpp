@@ -129,13 +129,19 @@ extern "C" {
     void CWeather_RenderRainStreaks(void) __asm__("FUN_003e52c8");
 #ifdef NON_MATCHING
     void CWeather_StoreWeatherState(void) __asm__("FUN_003e5a80");
+    void CWeather_RestoreWeatherState(void) __asm__("FUN_003e5ad0");
+    void CWeather_RenderUnused(void) __asm__("FUN_003e5b18");
 #else
     void FUN_003e5a80(void);
-#endif
     void FUN_003e5ad0(void);
     void FUN_003e5b18(void);
+#endif
     void CWeather_AddBeastie(void) __asm__("FUN_003e5b20");
+#ifdef NON_MATCHING
+    void CWeather_SetRainStreakUnused(s32, s32) __asm__("FUN_003e5c88");
+#else
     void FUN_003e5c88(s32, s32);
+#endif
     void FUN_003e5c90(void);
 }
 
@@ -358,7 +364,7 @@ void CWeather_Update(void) {
             if (!ped->CheckIfInTheAir() ||
                 (FindPlayerPed()->CheckIfInTheAir() && FindPlayerPed()->GetPosition().z < 7.5f)) {
                 if (D_004CD148 > 6 && D_004CD148 < 18) {
-                    FUN_003e5b18();
+                    CWeather_RenderUnused();
                 }
             }
         }
@@ -822,15 +828,29 @@ void FUN_003e5a80(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CWeather_RestoreWeatherState(void) {
+    D_004CD29E = D_004CD64C;
+    D_004CD2A0 = D_004CD64E;
+    D_004CD2F0 = D_004CD650;
+    D_004CD144 = D_004CD654;
+}
+#else
 void FUN_003e5ad0(void) {
     D_004CD29E = D_004CD64C;
     D_004CD2A0 = D_004CD64E;
     D_004CD2F0 = D_004CD650;
     D_004CD144 = D_004CD654;
 }
+#endif
 
+#ifdef NON_MATCHING
+void CWeather_RenderUnused(void) {
+}
+#else
 void FUN_003e5b18(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -856,9 +876,18 @@ void CWeather_AddBeastie(void) {
 INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e5b20);
 #endif
 
+#ifdef NON_MATCHING
+void CWeather_SetRainStreakUnused(s32, s32) {
+}
+#else
 void FUN_003e5c88(s32, s32) {
 }
+#endif
 
 void FUN_003e5c90(void) {
+#ifdef NON_MATCHING
+    CWeather_SetRainStreakUnused(1, 0xFFFF);
+#else
     FUN_003e5c88(1, 0xFFFF);
+#endif
 }
