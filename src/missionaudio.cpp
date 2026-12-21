@@ -1259,28 +1259,33 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010cd48);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0010ce80(u32 param_1) {
-    u8* slot = GetZoneSlot((s32)param_1);
-    *(s32*)(slot + 4) = 0;
+void ClearZoneBuildings(u32 zoneIndex) __asm__("FUN_0010ce80");
+void ClearZoneBuildings(u32 zoneIndex) {
+    ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>((s32)zoneIndex);
+    slot->unk04 = 0;
     for (s32 i = 0; i < 9000; i++) {
-        u8* bldg = (i < D_004CD10C) ? (u8*)D_00486518[i] : NULL;
-        if (bldg != NULL && *(s32*)(bldg + 0x14) != 0 && *(u8*)(*(s32*)(bldg + 0x14) + 0x37) == param_1) {
-            FUN_00288c30(bldg);
+        ZoneBuilding* building = (i < D_004CD10C)
+            ? (ZoneBuilding*)D_00486518[i]
+            : NULL;
+        if (building != NULL && building->m_pZoneData != NULL && building->m_pZoneData->m_nZoneIndex == zoneIndex) {
+            FUN_00288c30(building);
         }
     }
     for (s32 i = 0; i < 9000; i++) {
-        u8* bldg = (i < D_004CD10C) ? (u8*)D_00486518[i] : NULL;
-        if (bldg != NULL && *(s32*)(bldg + 0x14) != 0 && *(u8*)(*(s32*)(bldg + 0x14) + 0x37) == param_1) {
-            *(u8**)(bldg + 0x14) = &D_004CD990;
-            bldg[0x12] = 0;
-            FUN_002e5f50(bldg + 0x14, 1);
+        ZoneBuilding* building = (i < D_004CD10C)
+            ? (ZoneBuilding*)D_00486518[i]
+            : NULL;
+        if (building != NULL && building->m_pZoneData != NULL && building->m_pZoneData->m_nZoneIndex == zoneIndex) {
+            building->m_pZoneData = (ZoneBuildingData*)&D_004CD990;
+            building->m_bHasZoneData = 0;
+            FUN_002e5f50(&building->m_pZoneData, 1);
         }
     }
-    if (*(s32*)(slot + 0x44) != 0) {
+    if (slot->unk44 != 0) {
         FUN_00128ef8();
-        FUN_002e5f50(slot + 0x44, 1);
-        FUN_002bc9f8(D_0051F420, *(s32*)(slot + 0x44));
-        *(s32*)(slot + 0x44) = 0;
+        FUN_002e5f50(&slot->unk44, 1);
+        FUN_002bc9f8(D_0051F420, slot->unk44);
+        slot->unk44 = 0;
     }
 }
 #else
@@ -1301,23 +1306,24 @@ void FUN_0010d100(f32* param_1) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0010d138(f32* param_1) {
+void UpdateZoneStreaming(f32* pos) __asm__("FUN_0010d138");
+void UpdateZoneStreaming(f32* pos) {
     u8 found = 0;
     if (FUN_003cc008() == 0) {
         for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
-            u8* slot = GetZoneSlot(i);
+            ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
             if (slot != NULL && FUN_0010d598(i) == 0) {
                 FUN_003cbeb8(FUN_003cbb20(i));
             }
         }
         for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
-            u8* slot = GetZoneSlot(i);
+            ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
             if (slot != NULL && FUN_0010d598(i) != 0) {
                 void* p = FUN_003cbb20(i);
                 if (FUN_003cba78(p) == 0) {
                     f32* rect = (f32*)FUN_0010d0a0(i);
-                    f32 x = param_1[0];
-                    f32 y = param_1[1];
+                    f32 x = pos[0];
+                    f32 y = pos[1];
                     if (rect[0] <= x && x <= rect[2] && rect[3] <= y && y <= rect[1]) {
                         found = 1;
                     }
@@ -1340,10 +1346,11 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D364);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0010d368(s32 param_1) {
-    (void)param_1;
+void ReleaseZoneStreaming(s32 arg) __asm__("FUN_0010d368");
+void ReleaseZoneStreaming(s32 arg) {
+    (void)arg;
     for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
-        u8* slot = GetZoneSlot(i);
+        ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
         if (slot != NULL && FUN_0010d598(i) != 0) {
             FUN_003cbbe8(i, 9);
         }
