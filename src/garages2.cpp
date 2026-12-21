@@ -6056,15 +6056,12 @@ s32 FUN_0041dc50(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041dce8(u8* script) {
+s32 SetCharDontCullInVehicle(u8* script) __asm__("FUN_0041dce8");
+s32 SetCharDontCullInVehicle(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (ped != NULL) {
-        if (PARAM_I(1) == 0) {
-            *(u64*)(ped + 0x1D8) &= ~0x4000ULL;
-        } else {
-            *(u64*)(ped + 0x1D8) |= 0x4000ULL;
-        }
+        ped->bDontCullPedInVehicle = (PARAM_U(1) & 1) != 0;
     }
     return 0;
 }
@@ -6080,10 +6077,11 @@ s32 FUN_0041dd60(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041ddb0(u8* script) {
+s32 SetCharFlag79CBit(u8* script) __asm__("FUN_0041ddb0");
+s32 SetCharFlag79CBit(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    *(u16*)(ped + 0x79C) |= (u16)(1 << (PARAM_U(1) & 0x1F));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->m_nField79C |= static_cast<u16>(1u << (PARAM_U(1) & 0x1Fu));
     return 0;
 }
 #else
@@ -6106,13 +6104,14 @@ s32 FUN_0041de90(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041ded8(u8* script) {
+s32 SetCharPedFlags2Bit29(u8* script) __asm__("FUN_0041ded8");
+s32 SetCharPedFlags2Bit29(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D8) &= ~0x20000000ULL;
+        ped->m_nPedFlags2 &= ~0x20000000ULL;
     } else {
-        *(u64*)(ped + 0x1D8) |= 0x20000000ULL;
+        ped->m_nPedFlags2 |= 0x20000000ULL;
     }
     return 0;
 }
