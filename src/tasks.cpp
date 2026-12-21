@@ -2409,20 +2409,43 @@ void FUN_002190c0(s32 param_1, u32 param_2)
   return;
 }
 __asm__(".balign 8\n");
+struct TaskEntityVtable {
+  u8 pad_00[0x08];
+  s32 (*getModelIndex)(void* self);
+  u8 pad_0C[0x08];
+  void (*onEnterState)(void* self, TaskPed* ped);
+  void (*removeRef)(void* self, TaskPed* ped, s32 arg2, s32 arg3);
+};
+
+struct TaskEntity {
+  u8 pad_00[0x08];
+  u32 flags;
+  TaskPed* ownerPed;
+  u8 pad_10[0x18];
+  TaskEntityVtable* vtable;
+};
+
+struct TaskModelInfo {
+  u8 pad_00[0x28];
+  u64 flags;
+  u8 pad_30[0x10];
+};
+
+struct TaskModelInfoStore {
+  u8 pad_00[0x08];
+  TaskModelInfo* entries;
+};
+
 #ifdef NON_MATCHING
 u32 CheckPedTaskState(TaskPed* ped) {
   if (ped->taskState8C4 == 0x11) {
-    typedef u64 (*GetTargetFn)(TaskPed*);
+    typedef TaskEntity* (*GetTargetFn)(TaskPed*);
     GetTargetFn getTarget = *(GetTargetFn*)(ped->vtable + 0x70);
-    u8* target = (u8*)getTarget(ped);
+    TaskEntity* target = getTarget(ped);
 
-    typedef s32 (*GetIndexFn)(u8*);
-    GetIndexFn getIndex = *(GetIndexFn*)(*(u8**)(target + 0x28) + 0x08);
-    s32 index = getIndex(target);
-
-    u8* tableBase = *(u8**)(D_00481960 + 0x08);
-    u64 flags = *(u64*)(tableBase + index * 0x40 + 0x28);
-    if ((flags & (1ULL << 34)) != 0) {
+    s32 modelIndex = target->vtable->getModelIndex(target);
+    TaskModelInfoStore* store = (TaskModelInfoStore*)D_00481960;
+    if ((store->entries[modelIndex].flags & (1ULL << 34)) != 0) {
       return 0;
     }
   }
@@ -2508,37 +2531,39 @@ u32 CheckPedTaskStateFlags(TaskPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002192e0);
 #endif
 #ifdef NON_MATCHING
-void SetPedTaskState(TaskPed* ped, s32 newState)
-{
+void SetPedTaskState(TaskPed* ped, s32 newState) {
   s32 oldState = ped->taskState8C4;
-  if (newState != oldState) {
-    if (oldState == 0xb) {
-      if (ped->taskRefEntity470 != NULL) {
-        FUN_0036d4f8((s32)ped->taskRefEntity470, (s32)&ped->taskRefEntity470);
-        ped->taskRefEntity470 = NULL;
-      }
-      FUN_002097b8((u64)ped);
-    }
-    else if (oldState == 0x2c) {
-      FUN_00211f70();
-    }
-    if (newState == 0x32) {
-      FUN_002190c0((s32)ped, 0x32);
-    }
-    if (newState == 0x11) {
-      typedef u64 (*GetHandlerFn)(TaskPed*);
-      typedef u64 (*OnStateFn)(u64, TaskPed*);
-      u64 handler = (*(GetHandlerFn*)(ped->vtable + 0x70))(ped);
-      u8* handlerVtable = *(u8**)((s32)handler + 0x28);
-      (*(OnStateFn*)(handlerVtable + 0x14))(handler, ped);
-      ped->taskState8C4 = 0x11;
-    }
-    else {
-      ped->taskState8C4 = newState;
-    }
-    typedef u64 (*NotifyStateFn)(TaskPed*, u32);
-    (*(NotifyStateFn*)(ped->vtable + 0x80))(ped, 0);
+  if (newState == oldState) {
+    return;
   }
+
+  if (oldState == 0xb) {
+    if (ped->taskRefEntity470 != NULL) {
+      FUN_0036d4f8((s32)ped->taskRefEntity470, (s32)&ped->taskRefEntity470);
+      ped->taskRefEntity470 = NULL;
+    }
+    FUN_002097b8((u64)ped);
+  } else if (oldState == 0x2c) {
+    FUN_00211f70();
+  }
+
+  if (newState == 0x32) {
+    FUN_002190c0((s32)ped, 0x32);
+  }
+
+  if (newState == 0x11) {
+    typedef TaskEntity* (*GetEntityFn)(TaskPed*);
+    GetEntityFn getEntity = *(GetEntityFn*)(ped->vtable + 0x70);
+    TaskEntity* entity = getEntity(ped);
+    entity->vtable->onEnterState(entity, ped);
+    ped->taskState8C4 = 0x11;
+  } else {
+    ped->taskState8C4 = newState;
+  }
+
+  typedef u64 (*NotifyStateFn)(TaskPed*, u32);
+  NotifyStateFn notifyState = *(NotifyStateFn*)(ped->vtable + 0x80);
+  notifyState(ped, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219340);
@@ -2650,31 +2675,6 @@ void SetPedRefEntity484(TaskPed* ped, void* refEntity) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219688);
 #endif
 #ifdef NON_MATCHING
-struct TaskEntityVtable {
-  u8 pad_00[0x08];
-  s32 (*getModelIndex)(void* self);
-  u8 pad_0C[0x0C];
-  void (*removeRef)(void* self, TaskPed* ped, s32 arg2, s32 arg3);
-};
-
-struct TaskEntity {
-  u8 pad_00[0x0C];
-  TaskPed* ownerPed;
-  u8 pad_10[0x18];
-  TaskEntityVtable* vtable;
-};
-
-struct TaskModelInfo {
-  u8 pad_00[0x28];
-  u64 flags;
-  u8 pad_30[0x10];
-};
-
-struct TaskModelInfoStore {
-  u8 pad_00[0x08];
-  TaskModelInfo* entries;
-};
-
 void DetachPedTaskIfState11(TaskPed* ped) {
   bool isBusyState = false;
   if (ped->taskState8C4 == 9 || ped->taskState8C4 == 8) {
@@ -2714,24 +2714,23 @@ void TriggerPedEntityAction(TaskPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002197b0);
 #endif
 #ifdef NON_MATCHING
-void UpdatePedSafePositions(TaskPed* ped)
-{
-  typedef s32 (*GetInfoFn)(TaskPed*);
-  typedef s32 (*GetInfoNoArgFn)();
+void UpdatePedSafePositions(TaskPed* ped) {
+  typedef TaskEntity* (*GetEntityFn)(TaskPed*);
+  GetEntityFn getEntity = *(GetEntityFn*)(ped->vtable + 0x70);
   s32 vehicleFound = 0;
 
-  if ((ped->taskState8C4 == 0x11) ||
-      (*(s32*)((*(GetInfoNoArgFn*)(ped->vtable + 0x70))() + 0x0C) != 0)) {
+  if (ped->taskState8C4 == 0x11 || getEntity(ped)->ownerPed != NULL) {
     s64 result = FUN_003c6000((u64)ped, &vehicleFound);
-    if ((vehicleFound != 0) && (vehicleFound != (s32)ped->vehicle) &&
-        (ped->taskState8C4 != 0x37) && (IsPedInVehicle(ped) == 0)) {
-      s32 info = (*(GetInfoFn*)(ped->vtable + 0x70))(ped);
+    if (vehicleFound != 0 && vehicleFound != (s32)ped->vehicle &&
+        ped->taskState8C4 != 0x37 && IsPedInVehicle(ped) == 0) {
+      TaskEntity* entity = getEntity(ped);
+      bool useAltPos = ((entity->flags >> 10) & 1) != 0;
       if (result < 3) {
-        u32* pos = (((*(u32*)(info + 0x08)) >> 10) & 1) == 0 ? ped->safePos7C0 : ped->safePos7D0;
+        u32* pos = useAltPos ? ped->safePos7D0 : ped->safePos7C0;
         FUN_00472688(pos[0], pos[1], pos[2]);
         return;
       }
-      if ((((*(u32*)(info + 0x08)) >> 10) & 1) == 0) {
+      if (!useAltPos) {
         const u32* curPos = (const u32*)&ped->matrix[12];
         ped->safePos7C0[0] = curPos[0];
         ped->safePos7C0[1] = curPos[1];
