@@ -471,36 +471,102 @@ s32 MoviePlayer_IsAudioReady(void) __asm__("FUN_0040dc50");
 void FUN_0040e138(void);
 
 #ifdef NON_MATCHING
+namespace {
+struct MoviePadState {
+    u8 pad0[0x0A];
+    s16 button0A;
+    u8 pad0C[0x02];
+    s16 button0E;
+    u8 pad10[0x1A];
+    s16 startHeld;
+    u8 pad2C[0x2E];
+    s16 crossPrev;
+};
+
+struct MovieFileStream {
+    u32 field0;
+    s32 size;
+};
+
+struct MovieStreamBuffer {
+    u8 data[0x50008];
+    s32 flags;
+};
+
+struct MovieThreadParam {
+    s32 status;
+    void* entry;
+    void* stack;
+    s32 stackSize;
+    void* gpReg;
+    s32 initPriority;
+    s32 currentPriority;
+    u32 attr;
+    u32 option;
+};
+
+const u32 kMovieBufBaseOffset = 0x840;
+const u32 kMovieVoBufOffset = 0x32A840;
+const u32 kMovieWorkBufOffset = 0x3C44C0;
+const u32 kMovieRingBufOffset = 0x3C5500;
+const u32 kMovieYieldStackOffset = 0x58F700;
+const u32 kMovieStreamBufOffset = 0x58FF00;
+const u32 kMovieAudioBufOffset = 0x5DFF40;
+const u32 kMovieMpegBufOffset = 0x5EBF40;
+const u32 kMovieMpegStackOffset = 0x66BF40;
+const u32 kMovieDmaBufOffset = 0x66FF40;
+const u32 kMovieMpegThreadIdOffset = 0x672F40;
+const u32 kMovieYieldThreadIdOffset = 0x672F44;
+const u32 kMovieFileStreamOffset = 0x672F48;
+const u32 kMovieMpegObjOffset = 0x672F80;
+const u32 kMovieDmacHandlerOffset = 0x673030;
+const u32 kMovieIntcHandlerOffset = 0x673034;
+const u32 kMovieAudioObjOffset = 0x673038;
+const u32 kMovieAudioEnabledOffset = 0x6730AC;
+
+inline s32& MovieGlobalInt(u32 offset) {
+    return *reinterpret_cast<s32*>(static_cast<u32>(D_00486B08) + offset);
+}
+
+inline s32 MovieGlobalAddr(u32 offset) {
+    return D_00486B08 + static_cast<s32>(offset);
+}
+
+inline void* MovieGlobalPtr(u32 offset) {
+    return reinterpret_cast<void*>(MovieGlobalAddr(offset));
+}
+} // namespace
+
 s32 MoviePlayer_Play(void* mpeg, u8* streamBuf, u8* fileStream, u32 allowSkip, s32 skipOffset) __asm__("FUN_0040d930");
 s32 MoviePlayer_Play(void* mpeg, u8* streamBuf, u8* fileStream, u32 allowSkip, s32 skipOffset) {
+    MovieFileStream* stream = reinterpret_cast<MovieFileStream*>(fileStream);
+    MovieStreamBuffer* ring = reinterpret_cast<MovieStreamBuffer*>(streamBuf);
     bool playbackStarted = false;
-    s32 bytesRemaining = *(s32*)(fileStream + 4);
+    s32 bytesRemaining = stream->size;
     s32 keepPlaying = 1;
-    s32 skipThreshold = skipOffset != 0 ? skipOffset : bytesRemaining;
+    s32 skipThreshold = (skipOffset != 0) ? skipOffset : bytesRemaining;
     skipThreshold = bytesRemaining - skipThreshold;
     s32 readRemaining = bytesRemaining;
     s32 bufPtrs[2];
+
     while (keepPlaying == 1 && bytesRemaining > 4 && FUN_0031a548(mpeg) != 3) {
         FUN_00284390();
-        u8* pad = FUN_002852a8(0);
-        if (*(s16*)(pad + 10) != 0) {
-            pad = FUN_002852a8(0);
-            if (*(s16*)(pad + 0xE) != 0) {
-                pad = FUN_002852a8(0);
-                if (*(s16*)(pad + 0x2A) != 0) {
-                    void* p = FUN_002852a8(0);
-                    if (FUN_00287430(p) != 0) {
+        MoviePadState* pad = reinterpret_cast<MoviePadState*>(FUN_002852a8(0));
+        if (pad->button0A != 0) {
+            pad = reinterpret_cast<MoviePadState*>(FUN_002852a8(0));
+            if (pad->button0E != 0) {
+                pad = reinterpret_cast<MoviePadState*>(FUN_002852a8(0));
+                if (pad->startHeld != 0) {
+                    MoviePadState* activePad = reinterpret_cast<MoviePadState*>(FUN_002852a8(0));
+                    if (FUN_00287430(activePad) != 0) {
                         FUN_0040d928();
                     }
                 }
             }
         }
-        if (allowSkip != 0 || (allowSkip = (u32)(bytesRemaining < skipThreshold), allowSkip != 0)) {
-            u8* padState = FUN_002852a8(0);
-            bool crossPressed = false;
-            if (*(s16*)(padState + 0x2A) != 0) {
-                crossPressed = (*(s16*)(padState + 0x5A) == 0);
-            }
+        if (allowSkip != 0 || (allowSkip = static_cast<u32>(bytesRemaining < skipThreshold), allowSkip != 0)) {
+            MoviePadState* padState = reinterpret_cast<MoviePadState*>(FUN_002852a8(0));
+            bool crossPressed = (padState->startHeld != 0) && (padState->crossPrev == 0);
             if (crossPressed) {
                 keepPlaying = 0;
                 FUN_001ecd30(0);
@@ -508,25 +574,25 @@ s32 MoviePlayer_Play(void* mpeg, u8* streamBuf, u8* fileStream, u32 allowSkip, s
                 FUN_0031a550(mpeg, 1);
             }
         }
-        s32 freeSpace = FUN_00365bf0(streamBuf, &bufPtrs[0]);
+        s32 freeSpace = FUN_00365bf0(ring, &bufPtrs[0]);
         if (readRemaining > 0 && freeSpace > 0xFFFF) {
-            s32 bytesRead = FUN_001e7bc0(fileStream, bufPtrs[0], 0x10000);
+            s32 bytesRead = FUN_001e7bc0(stream, bufPtrs[0], 0x10000);
             readRemaining -= bytesRead;
-            FUN_00365c20(streamBuf, bytesRead);
+            FUN_00365c20(ring, bytesRead);
         }
         FUN_0040dc30();
-        s32 availBytes = FUN_00365c68(streamBuf, &bufPtrs[1]);
+        s32 availBytes = FUN_00365c68(ring, &bufPtrs[1]);
         if (availBytes > 0) {
-            s32 bytesSent = FUN_00456ce8(mpeg, bufPtrs[1], availBytes, streamBuf, *(s32*)(streamBuf + 0x50008));
+            s32 bytesSent = FUN_00456ce8(mpeg, bufPtrs[1], availBytes, ring, ring->flags);
             bytesRemaining -= bytesSent;
-            FUN_00365cb0(streamBuf, bytesSent);
+            FUN_00365cb0(ring, bytesSent);
         }
         FUN_0040e138();
         if (!playbackStarted && FUN_00288ce0(D_00673094 + D_00486B08) != 0 && MoviePlayer_IsAudioReady() != 0) {
             FUN_003e3570(1);
             playbackStarted = true;
-            if (*(s32*)((u8*)&D_006730AC + D_00486B08) != 0) {
-                FUN_001ec760((void*)(D_00486B08 + 0x673038));
+            if (MovieGlobalInt(kMovieAudioEnabledOffset) != 0) {
+                FUN_001ec760(MovieGlobalPtr(kMovieAudioObjOffset));
                 playbackStarted = true;
             }
         }
@@ -538,8 +604,8 @@ s32 MoviePlayer_Play(void* mpeg, u8* streamBuf, u8* fileStream, u32 allowSkip, s
         FUN_0040dc30();
     }
     FUN_003e35d8();
-    if (*(s32*)((u8*)&D_006730AC + D_00486B08) != 0) {
-        FUN_001ec780((void*)(D_00486B08 + 0x673038));
+    if (MovieGlobalInt(kMovieAudioEnabledOffset) != 0) {
+        FUN_001ec780(MovieGlobalPtr(kMovieAudioObjOffset));
     }
     return 1;
 }
@@ -588,56 +654,56 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040dc98);
 void FUN_0040e110(void);
 
 #ifdef NON_MATCHING
-void FUN_0040dd30(void* param_1) {
-    struct ThreadParam {
-        s32 status;
-        void* entry;
-        void* stack;
-        s32 stackSize;
-        void* gpReg;
-        s32 initPriority;
-        s32 currentPriority;
-        u32 attr;
-        u32 option;
-    } tp;
+void MoviePlayer_Init(void* movieFile) __asm__("FUN_0040dd30");
+void MoviePlayer_Init(void* movieFile) {
+    MovieThreadParam threadParam;
     REG_DMAC_CTRL |= 3;
     REG_DMAC_STAT = 4;
-    FUN_00365bd0(D_00486B08 + 0x58FF00);
-    FUN_0031a398(D_00486B08 + 0x672F80, D_00486B08 + 0x3C5500, 0x1CA200, D_00486B08 + 0x5EBF40,
-                 D_00486B08 + 0x3C44C0, 0x100, D_00486B08 + 0x66FF40, 0x200);
-    FUN_001ec578((void*)(D_00486B08 + 0x673038), (void*)(D_00486B08 + 0x5DFF40), 0xC000, 0x6000);
-    FUN_0031a4a0(D_00486B08 + 0x672F80, 0, 0, 0x174C88, D_00486B08 + 0x58FF00);
-    if (*(s32*)((u8*)&D_006730AC + D_00486B08) != 0) {
-        FUN_0031a4a0(D_00486B08 + 0x672F80, 2, 0, 0x174DC8, D_00486B08 + 0x58FF00);
+
+    s32 streamBuf = MovieGlobalAddr(kMovieStreamBufOffset);
+    s32 mpegObj = MovieGlobalAddr(kMovieMpegObjOffset);
+    void* audioObj = MovieGlobalPtr(kMovieAudioObjOffset);
+
+    FUN_00365bd0(streamBuf);
+    FUN_0031a398(mpegObj, MovieGlobalAddr(kMovieRingBufOffset), 0x1CA200,
+                 MovieGlobalAddr(kMovieMpegBufOffset), MovieGlobalAddr(kMovieWorkBufOffset), 0x100,
+                 MovieGlobalAddr(kMovieDmaBufOffset), 0x200);
+    FUN_001ec578(audioObj, MovieGlobalPtr(kMovieAudioBufOffset), 0xC000, 0x6000);
+    FUN_0031a4a0(mpegObj, 0, 0, 0x174C88, streamBuf);
+    if (MovieGlobalInt(kMovieAudioEnabledOffset) != 0) {
+        FUN_0031a4a0(mpegObj, 2, 0, 0x174DC8, streamBuf);
     }
-    FUN_00288c80(D_00673094 + D_00486B08, ((u32)(D_00486B08 + 0x840) & 0x0FFFFFFF) | 0x20000000,
-                 D_00486B08 + 0x32A840, 2);
-    tp.stack = (void*)(D_00486B08 + 0x58F700);
-    tp.entry = (void*)FUN_0040e110;
-    tp.stackSize = 0x800;
-    tp.initPriority = 1;
-    tp.gpReg = _gp;
-    tp.option = 0;
-    s32 tid = CreateThread(&tp);
-    *(s32*)((u8*)&D_00672F44 + D_00486B08) = tid;
-    FUN_004683e0(tid, 0);
-    tp.stack = (void*)(D_00486B08 + 0x66BF40);
-    tp.entry = (void*)FUN_0031a6f0;
-    tp.stackSize = 0x4000;
-    tp.initPriority = 1;
-    tp.gpReg = _gp;
-    tp.option = 0;
-    tid = CreateThread(&tp);
-    *(s32*)((u8*)&D_00672F40 + D_00486B08) = tid;
-    FUN_004683e0(tid, D_00486B08 + 0x672F80);
-    while (FUN_001e78f0((void*)(D_00486B08 + 0x672F48), param_1) == 0) {
+
+    u32 uncachedBuf = ((static_cast<u32>(D_00486B08) + kMovieBufBaseOffset) & 0x0FFFFFFF) | 0x20000000;
+    FUN_00288c80(D_00673094 + D_00486B08, uncachedBuf, MovieGlobalAddr(kMovieVoBufOffset), 2);
+
+    threadParam.stack = MovieGlobalPtr(kMovieYieldStackOffset);
+    threadParam.entry = (void*)FUN_0040e110;
+    threadParam.stackSize = 0x800;
+    threadParam.initPriority = 1;
+    threadParam.gpReg = _gp;
+    threadParam.option = 0;
+    s32 yieldThreadId = CreateThread(&threadParam);
+    MovieGlobalInt(kMovieYieldThreadIdOffset) = yieldThreadId;
+    FUN_004683e0(yieldThreadId, 0);
+
+    threadParam.stack = MovieGlobalPtr(kMovieMpegStackOffset);
+    threadParam.entry = (void*)FUN_0031a6f0;
+    threadParam.stackSize = 0x4000;
+    threadParam.initPriority = 1;
+    threadParam.gpReg = _gp;
+    threadParam.option = 0;
+    s32 mpegThreadId = CreateThread(&threadParam);
+    MovieGlobalInt(kMovieMpegThreadIdOffset) = mpegThreadId;
+    FUN_004683e0(mpegThreadId, mpegObj);
+
+    while (FUN_001e78f0(MovieGlobalPtr(kMovieFileStreamOffset), movieFile) == 0) {
         MoviePlayer_WaitForDiscReady();
     }
-    s32 ih = AddIntcHandler(2, 0x3E3318, 0);
-    *(s32*)(D_00486B08 + 0x673034) = ih;
+
+    MovieGlobalInt(kMovieIntcHandlerOffset) = AddIntcHandler(2, 0x3E3318, 0);
     FUN_00467f78(2);
-    s32 dh = AddDmacHandler(2, 0x3E3518, 0);
-    *(s32*)(D_00486B08 + 0x673030) = dh;
+    MovieGlobalInt(kMovieDmacHandlerOffset) = AddDmacHandler(2, 0x3E3518, 0);
     FUN_00468048(2);
 }
 #else
@@ -648,20 +714,27 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040dd30);
 INCLUDE_ASM("asm/nonmatchings/garages2", func_0040E000);
 
 #ifdef NON_MATCHING
-void FUN_0040e008(void) {
-    FUN_00365be8(D_00486B08 + 0x58FF00);
+void MoviePlayer_Shutdown(void) __asm__("FUN_0040e008");
+void MoviePlayer_Shutdown(void) {
+    FUN_00365be8(MovieGlobalAddr(kMovieStreamBufOffset));
     FUN_00288cc8(D_00673094 + D_00486B08);
-    TerminateThread(*(s32*)((u8*)&D_00672F40 + D_00486B08));
-    DeleteThread(*(s32*)((u8*)&D_00672F40 + D_00486B08));
-    TerminateThread(*(s32*)((u8*)&D_00672F44 + D_00486B08));
-    DeleteThread(*(s32*)((u8*)&D_00672F44 + D_00486B08));
+
+    s32 mpegThreadId = MovieGlobalInt(kMovieMpegThreadIdOffset);
+    TerminateThread(mpegThreadId);
+    DeleteThread(mpegThreadId);
+
+    s32 yieldThreadId = MovieGlobalInt(kMovieYieldThreadIdOffset);
+    TerminateThread(yieldThreadId);
+    DeleteThread(yieldThreadId);
+
     FUN_00467fe0(2);
-    RemoveDmacHandler(2, *(s32*)(D_00486B08 + 0x673030));
+    RemoveDmacHandler(2, MovieGlobalInt(kMovieDmacHandlerOffset));
     FUN_00467f10(2);
-    RemoveIntcHandler(2, *(s32*)(D_00486B08 + 0x673034));
-    FUN_0031a508(D_00486B08 + 0x672F80);
-    FUN_001ec628((void*)(D_00486B08 + 0x673038));
-    FUN_001e7b70((void*)(D_00486B08 + 0x672F48));
+    RemoveIntcHandler(2, MovieGlobalInt(kMovieIntcHandlerOffset));
+
+    FUN_0031a508(MovieGlobalAddr(kMovieMpegObjOffset));
+    FUN_001ec628(MovieGlobalPtr(kMovieAudioObjOffset));
+    FUN_001e7b70(MovieGlobalPtr(kMovieFileStreamOffset));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e008);
