@@ -1204,22 +1204,24 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a318);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030a468(CPed* p, s32 clearDuckTimer) {
-    u8* rwObj = (u8*)FUN_002159a8(p, p->m_pRwObject, 0x99);
-    if (rwObj == NULL) {
-        rwObj = (u8*)FUN_002159a8(p, p->m_pRwObject, 0x9a);
-        if (rwObj == NULL) {
-            rwObj = (u8*)FUN_002159a8(p, p->m_pRwObject, 0x9b);
+void ClearDuck(CPed* ped, s32 clearDuckTimer) __asm__("FUN_0030a468");
+
+// Logic-verified against SLUS_215.90 (CPed::ClearDuck)
+void ClearDuck(CPed* ped, s32 clearDuckTimer) {
+    CAnimBlendAssociation* anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x99);
+    if (anim == NULL) {
+        anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x9a);
+        if (anim == NULL) {
+            anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x9b);
         }
     }
-    if (rwObj != NULL) {
-        *(f32*)(rwObj + 0x24) = -1000.0f;
-        *(u32*)(rwObj + 8) |= 4;
+    if (anim != NULL) {
+        anim->m_fBlendDelta = -1000.0f;
+        anim->m_nFlags |= ASSOC_DELETEFADEDOUT;
     }
-    p->bIsDucking = false;
+    ped->bIsDucking = false;
     if (clearDuckTimer != 0) {
-        p->m_duckTimer = 0;
+        ped->m_duckTimer = 0;
     }
 }
 #else
@@ -1227,19 +1229,21 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a468);
 #endif
 
 #ifdef NON_MATCHING
+void SetGroupAttackTarget(CPed* ped, CEntity* entity) __asm__("FUN_0030a520");
+
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0030a520(CPed* ped, CEntity* entity) {
+void SetGroupAttackTarget(CPed* ped, CEntity* entity) {
     if (ped->m_objective == 8 || ped->m_objective == 9) {
         return;
     }
 
     CPed* target;
-    u32 type = (u32)entity->m_nFlags1_3;
-    if (type == 3) {
-        target = (CPed*)entity;
-    } else if (type == 2) {
-        CVehicle* veh = (CVehicle*)entity;
-        target = (CPed*)veh->m_pDriver;
+    u32 entityType = static_cast<u32>(entity->m_nFlags1_3);
+    if (entityType == 3) {
+        target = static_cast<CPed*>(entity);
+    } else if (entityType == 2) {
+        CVehicle* veh = static_cast<CVehicle*>(entity);
+        target = static_cast<CPed*>(veh->m_pDriver);
         if (target == NULL) {
             return;
         }
@@ -1247,14 +1251,14 @@ extern "C" void FUN_0030a520(CPed* ped, CEntity* entity) {
         return;
     }
 
-    if (target->m_nPedType == 6) {
+    if (target->m_nPedType == PEDTYPE_COP) {
         return;
     }
     if (ped->m_nNumNearPeds == 0) {
         return;
     }
 
-    for (s32 i = 0; i < (s32)ped->m_nNumNearPeds; i++) {
+    for (s32 i = 0; i < static_cast<s32>(ped->m_nNumNearPeds); i++) {
         CPed* nearPed = ped->m_apNearPeds[i];
         if (nearPed == ped) {
             continue;
@@ -1262,7 +1266,7 @@ extern "C" void FUN_0030a520(CPed* ped, CEntity* entity) {
         if (nearPed->m_leader == NULL || nearPed->m_leader != ped) {
             continue;
         }
-        CPedStats* stats = (CPedStats*)nearPed->m_pedStats;
+        CPedStats* stats = static_cast<CPedStats*>(nearPed->m_pedStats);
         if (stats->m_fear < stats->m_temper) {
             FUN_003bb670(nearPed, 8, target);
             FUN_003bb3d8(nearPed, 30000);
@@ -1274,21 +1278,23 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a520);
 #endif
 
 #ifdef NON_MATCHING
+void FinishExitVehicleCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_0030a628");
+
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030a628(CAnimBlendAssociation* assoc, CPed* ped) {
+void FinishExitVehicleCB(CAnimBlendAssociation* assoc, CPed* ped) {
     CVehicle* veh = ped->m_pMyVehicle;
     if (assoc != NULL) {
         assoc->m_fBlendDelta = -1000.0f;
     }
     if (veh != NULL) {
-        tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
+        tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
         if (!handling->m_bNoDoors) {
             s32 animId = veh->m_bLowVehicle ? 0x4C : 0x4B;
             typedef void (*VehDoorAnimFn)(f32, void*, s32, s32);
-            ((VehDoorAnimFn)((void**)veh->m_vtable)[0x8C / 4])(1.0f, veh, 10, animId);
+            reinterpret_cast<VehDoorAnimFn*>(veh->m_vtable)[0x8C / 4](1.0f, veh, 10, animId);
         }
         veh->m_nDoorOpenFlags &= ~1;
-        if (((CAutomobile*)veh)->m_damageManager.GetDoorStatus(2) == 2) {
+        if (static_cast<CAutomobile*>(veh)->m_damageManager.GetDoorStatus(2) == 2) {
             FUN_00154468(veh, 2);
         }
     }
