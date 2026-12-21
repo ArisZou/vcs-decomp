@@ -753,9 +753,9 @@ extern "C" {
     u64 ScriptCmdCheckConditionAlt(s32 script = 0) __asm__("FUN_0021b130");
     u64 ScriptCmdSetPairFromParams(u64 script = 0) __asm__("FUN_0021b200");
     u64 ScriptCmdCollectAndUpdateCond(u64 script = 0) __asm__("FUN_0021b258");
-    u64 FUN_0021b2f8(u64 param_1 = 0);
-    u64 FUN_0021b3c0(u64 param_1 = 0);
-    u64 FUN_0021b7a0(u64 param_1 = 0);
+    u64 ScriptCmdCheckIntParamAndUpdateCond(u64 script = 0) __asm__("FUN_0021b2f8");
+    u64 ScriptCmdDrawLightBeam(u64 script = 0) __asm__("FUN_0021b3c0");
+    u64 ScriptCmdCollectAndStore1Param(u64 script = 0) __asm__("FUN_0021b7a0");
     u64 FUN_0021b7f8(u64 param_1 = 0);
     u64 FUN_0021b870(u64 param_1 = 0);
     u64 FUN_0021b918(u64 param_1 = 0);
@@ -3638,40 +3638,26 @@ u64 ScriptCmdCollectAndUpdateCond(u64 script)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b258);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b2f8(u64 param_1)
+u64 ScriptCmdCheckIntParamAndUpdateCond(u64 script)
 {
-  u16 uVar1;
-  bool bVar2;
-  bool bVar3;
-  s32 iVar4;
-  
-  iVar4 = (s32)param_1;
-  FUN_00254b90(param_1,iVar4 + 0x10,1,0x50def8);
-  bVar2 = D_004CD118 == D_0050DEF8;
-  if (*(char *)(iVar4 + 0x20c) != '\0') {
-    bVar2 = !bVar2;
+  ScriptCondState* state = (ScriptCondState*)script;
+  FUN_00254b90(script, (s32)script + 0x10, 1, 0x50def8);
+  bool cond = (D_004CD118 == D_0050DEF8);
+  if (state->notFlag != 0) {
+    cond = !cond;
   }
-  uVar1 = *(u16 *)(iVar4 + 0x206);
-  if (uVar1 == 0) {
-    *(bool *)(iVar4 + 0x209) = bVar2;
-  }
-  else {
-    *(u16 *)(iVar4 + 0x206) = uVar1 - 1;
-    if (uVar1 < 9) {
-      bVar3 = false;
-      if (*(char *)(iVar4 + 0x209) != '\0') {
-        bVar3 = bVar2;
-      }
-      *(bool *)(iVar4 + 0x209) = bVar3;
-    }
-    else {
-      bVar3 = true;
-      if (*(char *)(iVar4 + 0x209) == '\0') {
-        bVar3 = bVar2;
-      }
-      *(bool *)(iVar4 + 0x209) = bVar3;
-      if (*(u16 *)(iVar4 + 0x206) < 0x15) {
-        *(u16 *)(iVar4 + 0x206) = 0;
+
+  u16 logicalOp = state->logicalOp;
+  if (logicalOp == 0) {
+    state->condResult = cond;
+  } else {
+    state->logicalOp = logicalOp - 1;
+    if (logicalOp < 9) {
+      state->condResult = (state->condResult != 0) && cond;
+    } else {
+      state->condResult = (state->condResult != 0) || cond;
+      if (state->logicalOp < 0x15) {
+        state->logicalOp = 0;
       }
     }
   }
@@ -3681,118 +3667,94 @@ u64 FUN_0021b2f8(u64 param_1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b2f8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b3c0(u64 param_1)
+u64 ScriptCmdDrawLightBeam(u64 script)
 {
-  s32 iVar1;
-  u32 uVar2;
-  u32 uVar3;
-  u32 uVar4;
-  u32 uVar5;
-  f32 fVar6;
-  s32 iVar7;
-  s32 iVar8;
-  s32 iVar9;
-  s32 iVar10;
-  s64 lVar11;
-  s32 iVar12;
-  u32 uVar13;
-  u32 uVar14;
-  f32 fVar15;
-  f32 fStack_110;
-  f32 fStack_10c;
-  f32 fStack_108;
-  u32 uStack_104;
-  f32 fStack_100;
-  f32 fStack_fc;
-  f32 fStack_f8;
-  u32 uStack_f4;
-  f32 fStack_f0;
-  f32 fStack_ec;
-  f32 fStack_e8;
-  u32 uStack_e4;
-  f32 fStack_e0;
-  f32 fStack_dc;
-  f32 fStack_d8;
-  u32 uStack_d4;
-  f32 fStack_d0;
-  f32 fStack_cc;
-  f32 fStack_c8;
-  u32 uStack_c4;
-  f32 fStack_90;
-  f32 fStack_8c;
-  f32 fStack_88;
-  u32 uStack_84;
-  u32 uStack_80;
-  u32 uStack_7c;
-  u32 uStack_78;
-  u8 auStack_70 [16];
-  
-  iVar12 = (s32)param_1;
-  FUN_00254b90(param_1,iVar12 + 0x10,0xd,0x50def8);
-  fVar6 = D_0050DF24;
-  uVar4 = D_0050DF18;
-  uVar3 = D_0050DF14;
-  uVar2 = D_0050DF10;
-  fStack_110 = D_0050DEF8;
-  fStack_10c = D_0050DEFC;
-  fStack_108 = D_0050DF00;
-  fStack_f0 = D_0050DF04 - D_0050DEF8;
-  fStack_ec = D_0050DF08 - D_0050DEFC;
-  fStack_e8 = D_0050DF0C - D_0050DF00;
-  uStack_f4 = uStack_e4;
-  fVar15 = fStack_f0 * fStack_f0 + fStack_ec * fStack_ec + fStack_e8 * fStack_e8;
-  if (fVar15 <= 0.0f) {
-    fStack_100 = 1.0f;
-    fStack_fc = fStack_ec;
-    fStack_f8 = fStack_e8;
+  s32 scriptAddr = (s32)script;
+  FUN_00254b90(script, scriptAddr + 0x10, 0xd, 0x50def8);
+
+  f32 radius = D_0050DF24;
+  u32 b = D_0050DF18;
+  u32 g = D_0050DF14;
+  u32 r = D_0050DF10;
+  u32 alpha = D_0050DF1C;
+  f32 coronaSize = D_0050DF20;
+  u32 skipCorona = D_0050DF28 & 1;
+  u32 skipLineOfSight = ((s32)D_0050DF28 >> 1) & 1;
+
+  f32 startPos[4];
+  startPos[0] = D_0050DEF8;
+  startPos[1] = D_0050DEFC;
+  startPos[2] = D_0050DF00;
+  startPos[3] = 0.0f;
+
+  f32 dir[4];
+  dir[0] = D_0050DF04 - D_0050DEF8;
+  dir[1] = D_0050DF08 - D_0050DEFC;
+  dir[2] = D_0050DF0C - D_0050DF00;
+
+  f32 lenSq = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
+  f32 normDir[4];
+  if (lenSq <= 0.0f) {
+    normDir[0] = 1.0f;
+    normDir[1] = dir[1];
+    normDir[2] = dir[2];
+  } else {
+    f32 invLen = 1.0f / sqrtf(lenSq);
+    normDir[0] = dir[0] * invLen;
+    normDir[1] = dir[1] * invLen;
+    normDir[2] = dir[2] * invLen;
   }
-  else {
-    fVar15 = 1.0f / sqrtf(fVar15);
-    fStack_100 = fStack_f0 * fVar15;
-    fStack_fc = fStack_ec * fVar15;
-    fStack_f8 = fStack_e8 * fVar15;
-  }
-  iVar1 = *(s32 *)(iVar12 + 0x10);
-  uVar14 = D_0050DF28 & 1;
-  uVar13 = (s32)D_0050DF28 >> 1;
-  iVar7 = FUN_0030c984(D_0050DF04);
-  uVar5 = D_0050DF1C;
-  fVar15 = D_0050DF20;
-  iVar8 = FUN_0030c984(D_0050DF08);
-  iVar9 = FUN_0030c984(D_0050DF0C);
-  iVar10 = FUN_0030c984(fVar6);
-  iVar10 = iVar12 + iVar1 + iVar7 + iVar8 + iVar9 + iVar10;
-  fStack_ec = fStack_10c + fStack_fc * 130.0f;
-  fStack_e8 = fStack_108 + fStack_f8 * 130.0f;
-  fStack_f0 = fStack_110 + fStack_100 * 130.0f;
-  fStack_e0 = fStack_110;
-  fStack_dc = fStack_10c;
-  fStack_d8 = fStack_108;
-  uStack_d4 = uStack_104;
-  if (((uVar13 & 1) == 0) &&
-     (lVar11 = FUN_001908c0(&fStack_110,&fStack_f0,&fStack_d0,auStack_70,1,0,0,0), lVar11 != 0)) {
-    fStack_e0 = fStack_d0;
-    fStack_dc = fStack_cc;
-    fStack_d8 = fStack_c8 + fVar6 + fVar6;
-    uStack_d4 = uStack_c4;
-    if (fStack_108 < fStack_d8) {
-      fStack_d8 = fStack_108;
+
+  s32 scriptParam = *(s32*)(scriptAddr + 0x10);
+  s32 id = scriptAddr + scriptParam
+         + FUN_0030c984(D_0050DF04)
+         + FUN_0030c984(D_0050DF08)
+         + FUN_0030c984(D_0050DF0C)
+         + FUN_0030c984(radius);
+
+  f32 endPos[4];
+  endPos[0] = startPos[0] + normDir[0] * 130.0f;
+  endPos[1] = startPos[1] + normDir[1] * 130.0f;
+  endPos[2] = startPos[2] + normDir[2] * 130.0f;
+
+  f32 hitPos[4];
+  hitPos[0] = startPos[0];
+  hitPos[1] = startPos[1];
+  hitPos[2] = startPos[2];
+  hitPos[3] = startPos[3];
+
+  f32 colPos[4];
+  u8 colPoint[16];
+
+  if (skipLineOfSight == 0 &&
+      FUN_001908c0(startPos, endPos, colPos, colPoint, 1, 0, 0, 0) != 0) {
+    hitPos[0] = colPos[0];
+    hitPos[1] = colPos[1];
+    hitPos[2] = colPos[2] + radius + radius;
+    hitPos[3] = colPos[3];
+    if (startPos[2] < hitPos[2]) {
+      hitPos[2] = startPos[2];
     }
-    FUN_003899b0(fVar6 + fVar6,0,0,-fVar6 + -fVar6,12.0f,1.0f,80.0f,0,iVar10,2,
-                 D_0048917C,&fStack_e0,(s16)uVar5,uVar2 & 0xff,uVar3 & 0xff,uVar4 & 0xff);
+    FUN_003899b0(radius + radius, 0, 0, -(radius + radius), 12.0f, 1.0f, 80.0f, 0, id, 2,
+                 D_0048917C, hitPos, (s16)alpha, r & 0xff, g & 0xff, b & 0xff);
   }
-  fStack_90 = fStack_e0;
-  fStack_8c = fStack_dc;
-  fStack_88 = fStack_d8;
-  uStack_84 = uStack_d4;
-  uStack_80 = 0;
-  uStack_7c = 0;
-  uStack_78 = 0xbf800000;
-  FUN_0040e1d0(fVar6 + fVar6,(f32)(s32)uVar2,(f32)(s32)uVar3,(f32)(s32)uVar4,1,&fStack_90,
-               &uStack_80,1,1);
-  if (uVar14 == 0) {
-    FUN_0027dd10(fVar15 * 3.0f,50.0f,0,1.5f,iVar10,uVar2 & 0xff,uVar3 & 0xff,uVar4 & 0xff,
-                 uVar5 & 0xff,&fStack_110,0,0);
+
+  f32 lightPos[4];
+  lightPos[0] = hitPos[0];
+  lightPos[1] = hitPos[1];
+  lightPos[2] = hitPos[2];
+  lightPos[3] = hitPos[3];
+
+  f32 lightDir[4];
+  lightDir[0] = 0.0f;
+  lightDir[1] = 0.0f;
+  lightDir[2] = -1.0f;
+  FUN_0040e1d0(radius + radius, (f32)(s32)r, (f32)(s32)g, (f32)(s32)b, 1, lightPos,
+               lightDir, 1, 1);
+
+  if (skipCorona == 0) {
+    FUN_0027dd10(coronaSize * 3.0f, 50.0f, 0, 1.5f, id, r & 0xff, g & 0xff, b & 0xff,
+                 alpha & 0xff, startPos, 0, 0);
   }
   return 0;
 }
@@ -3800,13 +3762,11 @@ u64 FUN_0021b3c0(u64 param_1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b3c0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b7a0(u64 param_1)
+u64 ScriptCmdCollectAndStore1Param(u64 script)
 {
-  s32 iVar1;
-  
-  iVar1 = (s32)param_1 + 0x10;
-  FUN_00254b90(param_1,iVar1,1,0x50def8);
-  FUN_00254f70(param_1,iVar1,1);
+  s32 paramAddr = (s32)script + 0x10;
+  FUN_00254b90(script, paramAddr, 1, 0x50def8);
+  FUN_00254f70(script, paramAddr, 1);
   return 0;
 }
 #else
