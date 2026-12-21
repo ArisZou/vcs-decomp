@@ -1711,39 +1711,46 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410380);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00410448(u8* param_1, s32 param_2) {
-    *(void**)(param_1 + 0x28) = D_00491EB8;
+struct GaragesListItem {
+    u8 pad00[0x24];
+    void (**vtable)(GaragesListItem*, s32);
+};
+
+void GaragesNode_Destroy(GaragesNode* node, s32 flags) __asm__("FUN_00410448");
+void GaragesNode_Destroy(GaragesNode* node, s32 flags) {
+    node->vtable = D_00491EB8;
     for (s32 i = 0; i < 7; i++) {
-        u32* vec = (u32*)(param_1 + 0x6C + i * 0x10);
-        u32 count = (vec[1] - vec[0]) >> 2;
+        GaragesList* list = &node->lists[i];
+        u32 count = (list->end - list->begin) >> 2;
         for (u32 j = 0; j < count; j++) {
-            u8* item = *(u8**)(vec[0] + j * 4);
+            GaragesListItem** items = (GaragesListItem**)list->begin;
+            GaragesListItem* item = items[j];
             if (item != NULL) {
-                void** vtbl = *(void***)(item + 0x24);
-                ((void (*)(void*, s32))vtbl[2])(item, 3);
+                item->vtable[2](item, 3);
             }
         }
-        vec[1] = vec[0];
+        list->end = list->begin;
     }
     for (s32 i = 6; i >= 0; i--) {
-        u32* vec = (u32*)(param_1 + 0x6C + i * 0x10);
-        if (vec[0] != 0) {
-            if ((vec[3] - vec[0]) < 0x101) {
-                FUN_0046fcf0((void*)vec[0]);
+        GaragesList* list = &node->lists[i];
+        if (list->begin != 0) {
+            if ((list->capacity - list->begin) < 0x101) {
+                FUN_0046fcf0((void*)list->begin);
             } else {
-                FUN_002bd1a8((void*)vec[0]);
+                FUN_002bd1a8((void*)list->begin);
             }
         }
     }
-    u32 strBuf = *(u32*)(param_1 + 0x38);
+    u32* labelVec = (u32*)node->label;
+    u32 strBuf = labelVec[0];
     if (strBuf != 0) {
-        if ((*(u32*)(param_1 + 0x44) - strBuf) < 0x101) {
+        if ((labelVec[3] - strBuf) < 0x101) {
             FUN_0046fcf0((void*)strBuf);
         } else {
             FUN_002bd1a8((void*)strBuf);
         }
     }
-    FUN_00279b20(param_1, param_2);
+    FUN_00279b20(node, flags);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410448);
@@ -1761,14 +1768,15 @@ void FUN_00410608(u8* param_1) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_00410648(u8* param_1) {
-    if (*(s32*)(param_1 + 0x34) != 0) {
-        FUN_00411d88(param_1);
-        u32 c = *(u32*)(param_1 + 0x54);
-        u8 col[16];
-        FUN_00470e40(col, (u8)c, (u8)(c >> 8), (u8)(c >> 16), (u8)(c >> 24));
-        FUN_003f4020(col);
-        FUN_00411f08(param_1);
+void GaragesNode_RenderColored(GaragesNode* node) __asm__("FUN_00410648");
+void GaragesNode_RenderColored(GaragesNode* node) {
+    if (node->unk34 != 0) {
+        FUN_00411d88((u8*)node);
+        u32 color = node->unk54;
+        u8 colBuf[16];
+        FUN_00470e40(colBuf, (u8)color, (u8)(color >> 8), (u8)(color >> 16), (u8)(color >> 24));
+        FUN_003f4020(colBuf);
+        FUN_00411f08((u8*)node);
     }
 }
 #else
@@ -1776,19 +1784,21 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410648);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004106b0(u8* param_1, s32 param_2, void* param_3, void* param_4, void* param_5) {
+s32 GaragesNode_AddListItem(GaragesNode* node, s32 listIndex, void* arg1, void* arg2, void* arg3) __asm__("FUN_004106b0");
+s32 GaragesNode_AddListItem(GaragesNode* node, s32 listIndex, void* arg1, void* arg2, void* arg3) {
     void* mem = FUN_002bd148(0x28);
-    s32 item = FUN_003156a0(mem, (s32)param_3, param_4, param_5);
-    u32* vec = (u32*)(param_1 + 0x6C + param_2 * 0x10);
-    u32 count = (vec[1] - vec[0]) >> 2;
+    s32 item = FUN_003156a0(mem, (s32)arg1, arg2, arg3);
+    GaragesList* list = &node->lists[listIndex];
+    u32 count = (list->end - list->begin) >> 2;
+    s32* items = (s32*)list->begin;
     for (u32 i = 0; i < count; i++) {
-        if (*(s32*)(vec[0] + i * 4) == item) {
+        if (items[i] == item) {
             return 1;
         }
     }
-    s32* end = (s32*)vec[1];
-    if (end == (s32*)vec[3]) {
-        s32 cur = end - (s32*)vec[0];
+    s32* end = (s32*)list->end;
+    if (end == (s32*)list->capacity) {
+        s32 cur = end - items;
         s32 add = cur != 0 ? cur : 1;
         u32 newCap = (cur + add) * 4;
         s32* newBuf = NULL;
@@ -1796,25 +1806,26 @@ s32 FUN_004106b0(u8* param_1, s32 param_2, void* param_3, void* param_4, void* p
             newBuf = newCap < 0x101 ? (s32*)FUN_0046fc98(newCap) : (s32*)FUN_002bd148(newCap);
         }
         s32* dst = newBuf;
-        if (end != (s32*)vec[0]) {
-            dst = (s32*)((u8*)FUN_0045cebc(newBuf, (void*)vec[0], (u8*)end - (u8*)vec[0]) + ((u8*)end - (u8*)vec[0]));
+        if (end != items) {
+            u32 copyBytes = (u32)((u8*)end - (u8*)items);
+            dst = (s32*)((u8*)FUN_0045cebc(newBuf, items, copyBytes) + copyBytes);
         }
         *dst++ = item;
-        if (vec[0] != 0) {
-            if ((vec[3] - vec[0]) < 0x101) {
-                FUN_0046fcf0((void*)vec[0]);
+        if (list->begin != 0) {
+            if ((list->capacity - list->begin) < 0x101) {
+                FUN_0046fcf0((void*)list->begin);
             } else {
-                FUN_002bd1a8((void*)vec[0]);
+                FUN_002bd1a8((void*)list->begin);
             }
         }
-        vec[0] = (u32)newBuf;
-        vec[3] = (u32)newBuf + newCap;
-        vec[1] = (u32)dst;
+        list->begin = (u32)newBuf;
+        list->capacity = (u32)newBuf + newCap;
+        list->end = (u32)dst;
     } else {
         if (end != NULL) {
             *end = item;
         }
-        vec[1] += 4;
+        list->end += 4;
     }
     return 1;
 }
@@ -1959,7 +1970,7 @@ s32 FUN_00410ab0(u8* param_1, s32 param_2) {
                 if (lbl2 != 0) {
                     AssignCStr(str2, (const char*)lbl2);
                 }
-                FUN_004106b0(param_1, cat, (void*)id, str1, str2);
+                GaragesNode_AddListItem((GaragesNode*)param_1, cat, (void*)id, str1, str2);
                 FUN_003e29f8(tmp, 0x8F, 0);
                 child = FUN_00387c38(child, tmp[0]);
                 FreeStr(tmp);
