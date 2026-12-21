@@ -3879,6 +3879,14 @@ struct CSwitchRoadsInAreaCmd {
     u16 m_nPad1E;
 };
 
+struct CClearVehiclesInAreaCmd {
+    u16 m_nType;
+    u8 m_nId;
+    u8 m_nPad03;
+    CVector m_vecPos; // 0x04..0x0F
+    f32 m_fRadius;    // 0x10..0x13
+};
+
 struct CPedTaskInfo {
     u8 m_pad00[0x28];
     u64 m_nFlags; // 0x28
@@ -4827,25 +4835,25 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002dab30);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002dabe8(u8* param_1) {
-    CVector pos;
-    pos.x = *(f32*)(param_1 + 4);
-    pos.y = *(f32*)(param_1 + 8);
-    pos.z = *(f32*)(param_1 + 0xC);
-    f32 r = *(f32*)(param_1 + 0x10);
+void ProcessClearVehiclesInArea(const CClearVehiclesInAreaCmd* cmd) __asm__("FUN_002dabe8");
+void ProcessClearVehiclesInArea(const CClearVehiclesInAreaCmd* cmd) {
+    CVector pos = cmd->m_vecPos;
+    f32 radius = cmd->m_fRadius;
     if (pos.z <= -100.0f) {
         pos.z = FUN_00196778(pos.x, pos.y);
     }
-    s32 ents[16];
-    s16 count;
-    FUN_00194858(r, &pos, 1, &count, 0x10, ents, 0, 1, 0);
-    for (s32 i = 0; i < count; i++) {
-        s32 ent = ents[i];
-        if ((*(u64*)(ent + 0x48) & 0xE) == 4 && *(s32*)(ent + 900) != FUN_0024a430()) {
-            FUN_0018fa50(ent, 1);
-            if (ent != 0) {
-                typedef void (*Fn)(s32, s32);
-                (*(Fn*)(*(s32*)(ent + 0x5C) + 0x10))(ent, 3);
+    s32 entities[16];
+    s16 numEntities;
+    FUN_00194858(radius, &pos, 1, &numEntities, 16, entities, 0, 1, 0);
+    for (s32 i = 0; i < numEntities; i++) {
+        CEntity* entity = reinterpret_cast<CEntity*>(entities[i]);
+        if ((entity->m_nFlags & 0xE) == 4 &&
+            *reinterpret_cast<s32*>(reinterpret_cast<u8*>(entity) + 0x384) != FUN_0024a430()) {
+            FUN_0018fa50(entities[i], 1);
+            if (entity != NULL) {
+                typedef void (*DestroyFn)(CEntity*, s32);
+                DestroyFn* vtable = *reinterpret_cast<DestroyFn**>(reinterpret_cast<u8*>(entity) + 0x5C);
+                vtable[4](entity, 3);
             }
         }
     }
@@ -4855,29 +4863,20 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002dabe8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002dad18(void* param_1) {
-    CVector p1, p2;
-    FUN_0021a2d8(&p1, param_1, 1, 1);
-    FUN_0021a2d8(&p2, param_1, 2, 1);
-    s32 b = FUN_00109be8(param_1, 3);
-    struct {
-        u16 type;
-        u8 id;
-        u8 pad0;
-        CVector p1;
-        CVector p2;
-        u16 flags;
-        u16 pad1;
-    } data;
-    u8 tmp[4];
-    tmp[2] = 0;
-    tmp[3] = 0;
-    data.type = 0x1E;
-    data.id = D_0051E4D0;
-    data.p1 = p1;
-    data.p2 = p2;
-    data.flags = (data.flags & 0xFFFE) | (b != 0 ? 1 : 0);
-    ProcessSwitchRoadsInArea(reinterpret_cast<const CSwitchRoadsInAreaCmd*>(&data));
+s32 ScriptCmdSwitchRoadsInArea(void* script) __asm__("FUN_002dad18");
+s32 ScriptCmdSwitchRoadsInArea(void* script) {
+    CVector minPos;
+    CVector maxPos;
+    FUN_0021a2d8(&minPos, script, 1, 1);
+    FUN_0021a2d8(&maxPos, script, 2, 1);
+    s32 switchOn = FUN_00109be8(script, 3);
+    CSwitchRoadsInAreaCmd cmd;
+    cmd.m_nType = 0x1E;
+    cmd.m_nId = D_0051E4D0;
+    cmd.m_vecMin = minPos;
+    cmd.m_vecMax = maxPos;
+    cmd.m_nFlags = (cmd.m_nFlags & 0xFFFE) | (switchOn != 0 ? 1 : 0);
+    ProcessSwitchRoadsInArea(&cmd);
     return 0;
 }
 #else
@@ -4885,22 +4884,17 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002dad18);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002dae10(void* param_1) {
-    CVector p1;
-    FUN_0021a2d8(&p1, param_1, 1, 1);
-    f32 r = (f32)FUN_00109b90(param_1, 2);
-    struct {
-        u16 type;
-        u8 id;
-        u8 pad0;
-        CVector p;
-        f32 r;
-    } data;
-    data.type = 0x14;
-    data.id = D_0051E4D8;
-    data.p = p1;
-    data.r = (f32)(s32)r;
-    FUN_002dabe8((u8*)&data);
+s32 ScriptCmdClearVehiclesInArea(void* script) __asm__("FUN_002dae10");
+s32 ScriptCmdClearVehiclesInArea(void* script) {
+    CVector pos;
+    FUN_0021a2d8(&pos, script, 1, 1);
+    f32 radius = static_cast<f32>(FUN_00109b90(script, 2));
+    CClearVehiclesInAreaCmd cmd;
+    cmd.m_nType = 0x14;
+    cmd.m_nId = D_0051E4D8;
+    cmd.m_vecPos = pos;
+    cmd.m_fRadius = static_cast<f32>(static_cast<s32>(radius));
+    ProcessClearVehiclesInArea(&cmd);
     return 0;
 }
 #else
