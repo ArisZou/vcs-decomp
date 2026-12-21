@@ -5591,11 +5591,11 @@ u32 GetAnimSlotMode(CMultiplayerAnimState* state, void* ped) {
     bool allowMode = true;
     if (entity->IsPed()) {
         s32 pedState = *(s32*)((u8*)entity + 0x8C4);
-        if (pedState == 0x3A || pedState == 0x39) {
+        if (pedState == CPed::PED_DEAD || pedState == CPed::PED_DIE) {
             allowMode = false;
         }
     }
-    u64 entryFlags = *(u64*)(animEntry + 0x28);
+    u64 entryFlags = reinterpret_cast<CPedAnimGroupInfo*>(animEntry)->m_nFlags;
     u32 mode = (u32)(entryFlags >> 16) & 7;
     if (mode == 4) {
         if (FUN_0023ad18(ped) == 0) {
