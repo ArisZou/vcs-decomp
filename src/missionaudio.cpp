@@ -2697,8 +2697,9 @@ s32 LuaB_AuxResume(void* L, void* NL, s32 nargs) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ff20);
 #endif
 #ifdef NON_MATCHING
-// luaB_cocreate
-s32 FUN_0010fff8(void* L) {
+// luaB_coresume
+s32 LuaB_CoResume(void* L) __asm__("FUN_0010fff8");
+s32 LuaB_CoResume(void* L) {
     void* NL = FUN_00109da0(L, 1);
     if (NL == NULL)
         FUN_00199ca0(L, 1, D_00499DD0);
@@ -2719,8 +2720,9 @@ s32 FUN_0010fff8(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fff8);
 #endif
 #ifdef NON_MATCHING
-// luaB_coresume
-s32 FUN_001100a0(void* L) {
+// luaB_auxwrap
+s32 LuaB_AuxWrap(void* L) __asm__("FUN_001100a0");
+s32 LuaB_AuxWrap(void* L) {
     void* NL = FUN_00109da0(L, -10002);
     s32 nargs = FUN_00109770(L);
     s32 status = LuaB_AuxResume(L, NL, nargs);
@@ -2739,7 +2741,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_001100a0);
 #endif
 #ifdef NON_MATCHING
 // luaB_cocreate
-s32 FUN_00110138(void* L) {
+s32 LuaB_CoCreate(void* L) __asm__("FUN_00110138");
+s32 LuaB_CoCreate(void* L) {
     void* NL = FUN_00109708(L);
     s32 type = FUN_00109970(L, 1);
     if (type != 6 || FUN_001099d0(L, 1) != 0)
