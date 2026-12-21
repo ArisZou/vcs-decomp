@@ -2800,23 +2800,28 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413cd0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00413e60(u8* script) {
+s32 ScriptCmd_GetCharHeading(u8* script) __asm__("FUN_00413e60");
+s32 ScriptCmd_GetCharHeading(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* ent = ped;
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        ent = *(u8**)(ped + 0x480);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CEntity* entity = ped;
+    if (FUN_00219d50(ped) != 0 && ped->m_pMyVehicle != NULL) {
+        entity = reinterpret_cast<CEntity*>(ped->m_pMyVehicle);
     }
-    f32 x = *(f32*)(ent + 0x10);
-    f32 y = *(f32*)(ent + 0x14);
-    f32 ang = 0.0f;
+    f32 x = entity->m_matrix.up.x;
+    f32 y = entity->m_matrix.up.y;
+    f32 angle = 0.0f;
     if (-x != 0.0f || y != 0.0f) {
-        ang = FUN_0044a648(-x, y);
+        angle = FUN_0044a648(-x, y);
     }
-    f32 deg = ang * 57.295776f;
-    if (deg < 0.0f) deg += 360.0f;
-    if (deg > 360.0f) deg -= 360.0f;
-    PARAM_F(0) = deg;
+    f32 degrees = angle * 57.295776f;
+    if (degrees < 0.0f) {
+        degrees += 360.0f;
+    }
+    if (degrees > 360.0f) {
+        degrees -= 360.0f;
+    }
+    PARAM_F(0) = degrees;
     StoreParameters(script, 1);
     return 0;
 }
@@ -2825,18 +2830,19 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413e60);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00413fa0(u8* script) {
+s32 ScriptCmd_SetCharHeading(u8* script) __asm__("FUN_00413fa0");
+s32 ScriptCmd_SetCharHeading(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* veh = NULL;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CVehicle* vehicle = NULL;
     if (FUN_00219d50(ped) != 0) {
-        veh = *(u8**)(ped + 0x480);
+        vehicle = ped->m_pMyVehicle;
     }
-    if (veh == NULL) {
-        f32 rad = PARAM_F(1) * 0.017453294f;
-        *(f32*)(ped + 0x8E4) = rad;
-        *(f32*)(ped + 0x8E0) = rad;
-        FUN_003a60c8(rad, ped);
+    if (vehicle == NULL) {
+        f32 radians = PARAM_F(1) * 0.017453294f;
+        ped->m_fRotationDest = radians;
+        ped->m_fRotationCur = radians;
+        FUN_003a60c8(radians, ped);
     }
     return 0;
 }
@@ -2845,15 +2851,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413fa0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00414038(u8* script) {
+s32 ScriptCmd_IsCharTouchingObject(u8* script) __asm__("FUN_00414038");
+s32 ScriptCmd_IsCharTouchingObject(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     void* obj = GetObject(PARAM_I(1));
-    u8* ent = ped;
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        ent = *(u8**)(ped + 0x480);
+    CEntity* entity = ped;
+    if (FUN_00219d50(ped) != 0 && ped->m_pMyVehicle != NULL) {
+        entity = reinterpret_cast<CEntity*>(ped->m_pMyVehicle);
     }
-    UpdateCompareFlag(script, FUN_0034aa58(ent, obj) != 0);
+    UpdateCompareFlag(script, FUN_0034aa58(entity, obj) != 0);
     return 0;
 }
 #else
