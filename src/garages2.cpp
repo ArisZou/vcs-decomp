@@ -2321,16 +2321,17 @@ s32 FUN_00412540(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_004125e0(u8* script) {
+extern "C" s32 ScriptCmd_GetCharCoordinates(u8* script) __asm__("FUN_004125e0");
+s32 ScriptCmd_GetCharCoordinates(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    u8* ent = ped;
+    u8* entity = ped;
     if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        ent = *(u8**)(ped + 0x480);
+        entity = *(u8**)(ped + 0x480);
     }
-    PARAM_F(0) = *(f32*)(ent + 0x30);
-    PARAM_F(1) = *(f32*)(ent + 0x34);
-    PARAM_F(2) = *(f32*)(ent + 0x38);
+    PARAM_F(0) = *(f32*)(entity + 0x30);
+    PARAM_F(1) = *(f32*)(entity + 0x34);
+    PARAM_F(2) = *(f32*)(entity + 0x38);
     StoreParameters(script, 3);
     return 0;
 }
@@ -2339,69 +2340,71 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004125e0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004126b0(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOffset) {
-    u8* veh = NULL;
+extern "C" void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOffset) __asm__("FUN_004126b0");
+extern "C" void FUN_004126b0(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOffset);
+void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOffset) {
+    u8* vehicle = NULL;
     if (FUN_00219d50(ped) != 0) {
-        veh = *(u8**)(ped + 0x480);
+        vehicle = *(u8**)(ped + 0x480);
     }
-    if (veh != NULL) {
+    if (vehicle != NULL) {
         if (noOffset == 0) {
-            z += FUN_003c4b08(veh);
+            z += FUN_003c4b08(vehicle);
         }
         f32 pos[4] = { x, y, z, 0.0f };
-        void** vtbl = *(void***)(veh + 0x5C);
-        ((void (*)(void*, f32*))vtbl[15])(veh, pos);
-        FUN_0025a428(pos, veh, script);
+        void** vtable = *(void***)(vehicle + 0x5C);
+        ((void (*)(void*, f32*))vtable[15])(vehicle, pos);
+        FUN_0025a428(pos, vehicle, script);
         return;
     }
     if (noOffset == 0) {
         z += FUN_003c4b08(ped);
     }
     f32 pos[4] = { x, y, z, 0.0f };
-    void** vtbl = *(void***)(ped + 0x5C);
-    ((void (*)(void*, f32*))vtbl[15])(ped, pos);
+    void** vtable = *(void***)(ped + 0x5C);
+    ((void (*)(void*, f32*))vtable[15])(ped, pos);
     FUN_0025a428(pos, ped, script);
-    u16 nFollowers = *(u16*)(ped + 0x77A);
-    if (nFollowers != 0) {
+    u16 numFollowers = *(u16*)(ped + 0x77A);
+    if (numFollowers != 0) {
         for (s32 i = 0; i < (s32)*(u16*)(ped + 0x77A); i++) {
-            u8* f = *(u8**)(ped + 0x6F8 + i * 4);
+            u8* follower = *(u8**)(ped + 0x6F8 + i * 4);
             if (FUN_0020c310(ped) == 0) {
-                if (*(u8**)(f + 0x2A4) == ped && ((*(u64*)(f + 0xE8) & 0x4000000000000000ULL) == 0)) {
-                    f32 p2[4] = { x, y, z, 0.0f };
-                    void** fv = *(void***)(f + 0x5C);
-                    ((void (*)(void*, f32*))fv[15])(f, p2);
-                    FUN_0027b5d8(f);
+                if (*(u8**)(follower + 0x2A4) == ped && ((*(u64*)(follower + 0xE8) & 0x4000000000000000ULL) == 0)) {
+                    f32 followerPos[4] = { x, y, z, 0.0f };
+                    void** followerVtable = *(void***)(follower + 0x5C);
+                    ((void (*)(void*, f32*))followerVtable[15])(follower, followerPos);
+                    FUN_0027b5d8(follower);
                 }
-            } else if (*(u8**)(f + 0x8A0) == ped && *(s32*)(f + 0x8A4) == 0xF && ((*(u64*)(f + 0xE8) & 0x4000000000000000ULL) == 0)) {
-                f32 p2[4];
-                PedAI_GetFormationPosition(p2, (PedFormationNode*)f);
-                FUN_0025a428(p2, f, script);
-                s32 hit = 0;
-                f32 gz = FUN_001967f8(p2[0], p2[1], p2[2] + 1.0f, &hit);
-                if (hit != 0) {
-                    p2[2] = gz + 1.0f;
-                    if (FUN_0018fc88(p2, ped + 0x30, 1, 0, 0, 1, 0, 0) != 0) {
-                        void** fv = *(void***)(f + 0x5C);
-                        ((void (*)(void*, f32*))fv[15])(f, p2);
+            } else if (*(u8**)(follower + 0x8A0) == ped && *(s32*)(follower + 0x8A4) == 0xF && ((*(u64*)(follower + 0xE8) & 0x4000000000000000ULL) == 0)) {
+                f32 followerPos[4];
+                PedAI_GetFormationPosition(followerPos, (PedFormationNode*)follower);
+                FUN_0025a428(followerPos, follower, script);
+                s32 foundGround = 0;
+                f32 groundZ = FUN_001967f8(followerPos[0], followerPos[1], followerPos[2] + 1.0f, &foundGround);
+                if (foundGround != 0) {
+                    followerPos[2] = groundZ + 1.0f;
+                    if (FUN_0018fc88(followerPos, ped + 0x30, 1, 0, 0, 1, 0, 0) != 0) {
+                        void** followerVtable = *(void***)(follower + 0x5C);
+                        ((void (*)(void*, f32*))followerVtable[15])(follower, followerPos);
                     }
                 }
-            } else if (*(u8**)(f + 0x2A4) == ped && ((*(u64*)(f + 0xE8) & 0x4000000000000000ULL) == 0)) {
-                f32 p2[4];
-                if (*(s32*)(f + 0x2A8) == 0) {
-                    p2[0] = *(f32*)(ped + 0x30) + *(f32*)(f + 0x30);
-                    p2[1] = *(f32*)(ped + 0x34) + *(f32*)(f + 0x34);
-                    p2[2] = *(f32*)(ped + 0x38) + *(f32*)(f + 0x38);
+            } else if (*(u8**)(follower + 0x2A4) == ped && ((*(u64*)(follower + 0xE8) & 0x4000000000000000ULL) == 0)) {
+                f32 followerPos[4];
+                if (*(s32*)(follower + 0x2A8) == 0) {
+                    followerPos[0] = *(f32*)(ped + 0x30) + *(f32*)(follower + 0x30);
+                    followerPos[1] = *(f32*)(ped + 0x34) + *(f32*)(follower + 0x34);
+                    followerPos[2] = *(f32*)(ped + 0x38) + *(f32*)(follower + 0x38);
                 } else {
-                    PedAI_GetFormationPosition(p2, (PedFormationNode*)f);
+                    PedAI_GetFormationPosition(followerPos, (PedFormationNode*)follower);
                 }
-                FUN_0025a428(p2, f, script);
-                s32 hit = 0;
-                f32 gz = FUN_001967f8(p2[0], p2[1], p2[2] + 1.0f, &hit);
-                if (hit != 0) {
-                    p2[2] = gz + 1.0f;
-                    if (FUN_0018fc88(p2, ped + 0x30, 1, 0, 0, 1, 0, 0) != 0) {
-                        void** fv = *(void***)(f + 0x5C);
-                        ((void (*)(void*, f32*))fv[15])(f, p2);
+                FUN_0025a428(followerPos, follower, script);
+                s32 foundGround = 0;
+                f32 groundZ = FUN_001967f8(followerPos[0], followerPos[1], followerPos[2] + 1.0f, &foundGround);
+                if (foundGround != 0) {
+                    followerPos[2] = groundZ + 1.0f;
+                    if (FUN_0018fc88(followerPos, ped + 0x30, 1, 0, 0, 1, 0, 0) != 0) {
+                        void** followerVtable = *(void***)(follower + 0x5C);
+                        ((void (*)(void*, f32*))followerVtable[15])(follower, followerPos);
                     }
                 }
             }
@@ -2413,7 +2416,8 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004126b0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00412ae0(u8* script) {
+extern "C" s32 ScriptCmd_SetCharCoordinates(u8* script) __asm__("FUN_00412ae0");
+s32 ScriptCmd_SetCharCoordinates(u8* script) {
     CollectParameters(script, 4);
     u8* ped = GetPed(PARAM_I(0));
     f32 x = PARAM_F(1);
@@ -2424,7 +2428,7 @@ s32 FUN_00412ae0(u8* script) {
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    FUN_004126b0(x, y, z, script, ped, (s32)(script + 0x20F), 0);
+    Script_SetCharCoordinates(x, y, z, script, ped, (s32)(script + 0x20F), 0);
     return 0;
 }
 #else
