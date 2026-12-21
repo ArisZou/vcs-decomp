@@ -5326,11 +5326,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de720);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de790(CRunningScript* script) {
+s64 ScriptCmd_SendEventWithPed2E(CRunningScript* script) __asm__("FUN_003de790");
+s64 ScriptCmd_SendEventWithPed2E(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0x2E, ped);
+    CPed* targetPed = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[1]));
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0x2E, targetPed);
     return 0;
 }
 #else
@@ -5340,17 +5341,21 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de790);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003de800(CRunningScript* script) {
+s64 ScriptCmd_SendEventWithGroundPos31(CRunningScript* script) __asm__("FUN_003de800");
+s64 ScriptCmd_SendEventWithGroundPos31(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
+    union { s32 i; f32 f; } xBits, yBits;
+    xBits.i = D_0050DEF8[1];
+    yBits.i = D_0050DEF8[2];
+    f32 x = xBits.f;
+    f32 y = yBits.f;
     f32 z = FUN_00196778(x, y);
-    void* p = FUN_0011b680();
-    CVector vec;
-    vec.x = x;
-    vec.y = y;
-    vec.z = z;
-    FUN_0011b980(p, D_0050DEF8[0], 0x31, &vec);
+    void* manager = FUN_0011b680();
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    FUN_0011b980(manager, D_0050DEF8[0], 0x31, &pos);
     return 0;
 }
 #else
@@ -5367,17 +5372,21 @@ s64 FUN_003de898(CRunningScript* script) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003de8f8(CRunningScript* script) {
+s64 ScriptCmd_SendEventWithGroundPos19(CRunningScript* script) __asm__("FUN_003de8f8");
+s64 ScriptCmd_SendEventWithGroundPos19(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
+    union { s32 i; f32 f; } xBits, yBits;
+    xBits.i = D_0050DEF8[1];
+    yBits.i = D_0050DEF8[2];
+    f32 x = xBits.f;
+    f32 y = yBits.f;
     f32 z = FUN_00196778(x, y);
-    void* p = FUN_0011b680();
-    CVector vec;
-    vec.x = x;
-    vec.y = y;
-    vec.z = z;
-    FUN_0011b980(p, D_0050DEF8[0], 0x19, &vec);
+    void* manager = FUN_0011b680();
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    FUN_0011b980(manager, D_0050DEF8[0], 0x19, &pos);
     return 0;
 }
 #else
