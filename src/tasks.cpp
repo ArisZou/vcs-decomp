@@ -782,10 +782,13 @@ extern "C" {
     u64 TryInitTaskMemoryAndCallbacks(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c928");
     void ResetTaskSubsystemsAndTimers(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c980");
     void ResetTaskScratchpadAndBuffers(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021ca70");
-    void FUN_0021cad0(s32 param_1 = 0);
-    void FUN_0021cb98(u64 _a0 = 0, u64 _a1 = 0);
+    void FinishTaskDisplaySetup(s32 mode = 0) __asm__("FUN_0021cad0");
+    void FUN_0021cad0(s32 mode = 0);
+    void InitTaskGraphicsAndBuffers(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021cb98");
+    void FUN_0021cb98(u64 unused0 = 0, u64 unused1 = 0);
     void FUN_0021cd18(u64 _a0 = 0, u64 _a1 = 0);
-    u32 FUN_0021cd20(u8 param_1 = 0, u8 param_2 = 0, u8 param_3 = 0, u8 param_4 = 0, u8 param_5 = 0, u8 param_6 = 0, s16 param_7 = 0);
+    u32 ClearAndFadeTaskCamera(u8 r1 = 0, u8 g1 = 0, u8 b1 = 0, u8 r2 = 0, u8 g2 = 0, u8 b2 = 0, s16 alpha = 0) __asm__("FUN_0021cd20");
+    u32 FUN_0021cd20(u8 r1 = 0, u8 g1 = 0, u8 b1 = 0, u8 r2 = 0, u8 g2 = 0, u8 b2 = 0, s16 alpha = 0);
     u32 FUN_0021ce80(u16 param_1 = 0, u16 param_2 = 0, u16 param_3 = 0, u16 param_4 = 0, u16 param_5 = 0, u16 param_6 = 0, u16 param_7 = 0);
     void FUN_0021d048(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021d068(u64 _a0 = 0, u64 _a1 = 0);
@@ -4366,80 +4369,73 @@ void ResetTaskScratchpadAndBuffers(u64 unused0, u64 unused1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ca70);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021cad0(s32 param_1)
+void FinishTaskDisplaySetup(s32 mode)
 {
-  if (param_1 == 1) {
+  if (mode == 1) {
     FUN_0021dbb0(0);
     D_00486DF8 = 1;
-  }
-  else {
+  } else {
     if (D_00486DF8 == 0) {
       FUN_0021dbb0(0);
-    }
-    else if (D_0048A670 != 0) {
-      FUN_00370480(3,3,0x280,0x1c0,0,0x280,0x1c0,0);
+    } else if (D_0048A670 != 0) {
+      FUN_00370480(3, 3, 640, 448, 0, 640, 448, 0);
       FUN_003321f0();
     }
-    FUN_0021e170(0,0,0x4ac638,0);
-    FUN_0021e170(0,0,0,0);
+    FUN_0021e170(0, 0, 0x4ac638, 0);
+    FUN_0021e170(0, 0, 0, 0);
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021cad0);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021cb98(u64 _a0, u64 _a1)
+struct TaskGlobalContext {
+  u8 pad_00[0x30];
+  u32 state30;
+};
+
+void InitTaskGraphicsAndBuffers(u64 unused0, u64 unused1)
 {
-  u64 uVar1;
-  u64 uVar2;
-  s32 iVar3;
-  u64 uVar4;
-  
-  iVar3 = 99;
-  uVar4 = 0;
-  uVar1 = FUN_00277688(0x510480,0);
-  do {
-    iVar3 = iVar3 + -1;
+  u64 forceInit = 0;
+  u64 initResult = FUN_00277688(0x510480, 0);
+  for (s32 i = 99; i >= 0; i--) {
     FUN_00284390();
-  } while (-1 < iVar3);
+  }
   if ((D_004CD338 != 0) || (D_004CD33C != 0)) {
-    uVar1 = 1;
-    uVar4 = 1;
+    initResult = 1;
+    forceInit = 1;
   }
-  if (uVar1 == 0) {
+  if (initResult == 0) {
     D_0048A668 = 1;
-  }
-  else if (uVar1 < 4) {
+  } else if (initResult < 4) {
     if (D_0048A2A0 == 0) {
-      uVar2 = FUN_002bd148(5000);
-      D_0048A2A0 = FUN_003fb340(uVar2);
+      u64 buf = FUN_002bd148(5000);
+      D_0048A2A0 = FUN_003fb340(buf);
     }
     FUN_003fb130(D_0048A2A0);
     if (D_0048A2A0 == 0) {
-      uVar2 = FUN_002bd148(5000);
-      D_0048A2A0 = FUN_003fb340(uVar2);
+      u64 buf = FUN_002bd148(5000);
+      D_0048A2A0 = FUN_003fb340(buf);
     }
     FUN_003fa960(D_0048A2A0);
     D_0048A66C = 1;
-    FUN_0021cad0(1);
-    uVar2 = FUN_00471400();
-    FUN_003b8320(uVar2);
-    FUN_00175198(9,6);
-    uVar2 = FUN_00471400();
-    FUN_003b7c80(uVar2,uVar4);
+    FinishTaskDisplaySetup(1);
+    u64 ctx = FUN_00471400();
+    FUN_003b8320(ctx);
+    FUN_00175198(9, 6);
+    ctx = FUN_00471400();
+    FUN_003b7c80(ctx, forceInit);
     D_0048A66C = 0;
     FUN_003f3c20();
-    uVar4 = FUN_00471400();
-    FUN_003b83d8(uVar4);
+    ctx = FUN_00471400();
+    FUN_003b83d8(ctx);
     FUN_003325f0();
     FUN_00370668();
     FUN_00317930(0x520f90);
     D_0048A670 = 1;
-    iVar3 = FUN_00471400();
-    *(u32 *)(iVar3 + 0x30) = 0;
+    TaskGlobalContext* globalCtx = reinterpret_cast<TaskGlobalContext*>(FUN_00471400());
+    globalCtx->state30 = 0;
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021cb98);
@@ -4450,46 +4446,43 @@ void FUN_0021cd18(u64 _a0, u64 _a1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u32 FUN_0021cd20(u8 param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5, u8 param_6, s16 param_7)
+struct TaskRgbaColor {
+  u8 r;
+  u8 g;
+  u8 b;
+  u8 a;
+};
+
+u32 ClearAndFadeTaskCamera(u8 r1, u8 g1, u8 b1, u8 r2, u8 g2, u8 b2, s16 alpha)
 {
-  s64 lVar1;
-  u32 uVar2;
-  u8 uStack_70;
-  u8 uStack_6f;
-  u8 uStack_6e;
-  u8 uStack_6d;
-  u8 uStack_6c;
-  u8 uStack_6b;
-  u8 uStack_6a;
-  u8 uStack_69;
-  u8 auStack_60 [16];
-  
+  TaskRgbaColor colors[2];
+  u8 rect[16];
+
   FUN_002653f0();
-  uStack_6d = (u8)param_7;
-  uStack_70 = param_1;
-  uStack_6f = param_2;
-  uStack_6e = param_3;
-  uStack_6c = param_4;
-  uStack_6b = param_5;
-  uStack_6a = param_6;
-  uStack_69 = uStack_6d;
-  f32 fTmp_uVar2 = FUN_0044a3c0(D_00487484 * 0.008726647f);
-  FUN_001ab9e0(fTmp_uVar2,D_00487488,D_0051E490,0);
+  u8 alphaByte = (u8)alpha;
+  colors[0].r = r1;
+  colors[0].g = g1;
+  colors[0].b = b1;
+  colors[0].a = alphaByte;
+  colors[1].r = r2;
+  colors[1].g = g2;
+  colors[1].b = b2;
+  colors[1].a = alphaByte;
+
+  f32 viewWindow = FUN_0044a3c0(D_00487484 * 0.008726647f);
+  FUN_001ab9e0(viewWindow, D_00487488, D_0051E490, 0);
   FUN_0036ebf8(D_0051E490);
-  lVar1 = FUN_002d7870(D_0051E490);
-  if (lVar1 == 0) {
-    uVar2 = 0;
+  if (FUN_002d7870(D_0051E490) == 0) {
+    return 0;
   }
-  else {
-    FUN_0018f4a0(D_0051E490,&uStack_70,6);
-    FUN_003dfc50();
-    if (param_7 != 0) {
-      FUN_002bf1d8(0,0,640.0f,448.0f,auStack_60);
-      FUN_003e0c18(auStack_60,&uStack_6c,&uStack_6c,&uStack_70,&uStack_70);
-    }
-    uVar2 = 1;
+
+  FUN_0018f4a0(D_0051E490, &colors[0], 6);
+  FUN_003dfc50();
+  if (alpha != 0) {
+    FUN_002bf1d8(0, 0, 640.0f, 448.0f, rect);
+    FUN_003e0c18(rect, &colors[1], &colors[1], &colors[0], &colors[0]);
   }
-  return uVar2;
+  return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021cd20);
