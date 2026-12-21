@@ -266,6 +266,7 @@ extern "C" {
     void FUN_0046fe48(void*, const void*, s32);
     void FUN_0038e1f8(void*);
     void FUN_0030c798(u32*);
+    s32 FUN_0030c984(f32);
     void WritePowerUpCommandSet(PowerUpCommandSet* cmdSet, u32 excluded, PowerUpCommand* cmd) __asm__("FUN_0030c6e0");
     void FUN_004710f8(void*, u32);
     s32 FUN_004605f0(u32);
@@ -2275,8 +2276,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c6e0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030c798(u32* p) {
-    PowerUpCommand* cmd = (PowerUpCommand*)p;
+extern "C" void WritePowerUpHeader(PowerUpCommand* cmd) __asm__("FUN_0030c798");
+extern "C" void WritePowerUpHeader(PowerUpCommand* cmd) {
     FUN_0030c2b8((u32)&D_004B5570[0], 4, cmd);
     FUN_0030c2e8(0x50, cmd);
     FUN_0030c2e8((u8)FUN_002dbef0(), cmd);
@@ -2394,8 +2395,9 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c978);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_0030c984(f32 x) {
-    return (s32)x;
+extern "C" s32 TruncateFloatToInt(f32 value) __asm__("FUN_0030c984");
+extern "C" s32 TruncateFloatToInt(f32 value) {
+    return (s32)value;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c984);
@@ -2403,14 +2405,15 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c984);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030c990(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
-    s32 model = D_0050DEF8[0];
-    if (model < 0) {
-        model = *(s32*)(D_0072A990 + (-model) * 0x1C + 0x18);
+extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) __asm__("FUN_0030c990");
+extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)&script->m_nIp, 4, D_0050DEF8);
+    s32 modelIndex = D_0050DEF8[0];
+    if (modelIndex < 0) {
+        modelIndex = *(s32*)(D_0072A990 + (-modelIndex) * 0x1C + 0x18);
     }
-    CObject* obj = (CObject*)FUN_00130f40(FUN_00131380(0x1f0), model, 0);
-    obj->ObjectCreatedBy = 2;
+    CObject* object = (CObject*)FUN_00130f40(FUN_00131380(0x1f0), modelIndex, 0);
+    object->ObjectCreatedBy = 2;
 
     f32 x = D_0050DEFC;
     f32 y = *(f32*)((u8*)&D_0050DEFC + 4);
@@ -2418,22 +2421,22 @@ extern "C" s32 FUN_0030c990(u8* p) {
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    z += obj->GetDistanceFromCentreOfMassToBaseOfModel();
+    z += object->GetDistanceFromCentreOfMassToBaseOfModel();
 
-    obj->m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
-    obj->m_matrix.pos.x = x;
-    obj->m_matrix.pos.y = y;
-    obj->m_matrix.pos.z = z;
-    obj->UpdateRW();
-    obj->UpdateRwFrame();
+    object->m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
+    object->m_matrix.pos.x = x;
+    object->m_matrix.pos.y = y;
+    object->m_matrix.pos.z = z;
+    object->UpdateRW();
+    object->UpdateRwFrame();
 
-    CVectorPad pos = obj->m_matrix.pos;
-    FUN_0025a428(&pos, obj, p);
-    FUN_0018f8f8(obj);
-    D_0050DEF8[0] = FUN_00472e20(D_00487AA4, obj);
-    ((void (*)(u8*, u8*, s32))FUN_00254f70)(p, p + 0x10, 1);
-    if (*(u8*)(p + 0x20a) != 0) {
-        FUN_00253d80(D_0050C970, D_0050DEF8[0], 3, p);
+    CVectorPad pos = object->m_matrix.pos;
+    FUN_0025a428(&pos, object, (u8*)script);
+    FUN_0018f8f8(object);
+    D_0050DEF8[0] = FUN_00472e20(D_00487AA4, object);
+    FUN_00254f70((u8*)script, (u8*)&script->m_nIp, 1, NULL);
+    if (script->m_bIsMissionScript != 0) {
+        FUN_00253d80(D_0050C970, D_0050DEF8[0], 3, (u8*)script);
     }
     return 0;
 }
