@@ -2506,7 +2506,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7ff8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d80f0(CRunningScript* script) {
+s64 ScriptCmd_GetCarScreenBounds(CRunningScript* script) __asm__("FUN_003d80f0");
+s64 ScriptCmd_GetCarScreenBounds(CRunningScript* script) {
     CRect rect;
     FUN_002bf1a8(&rect);
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
@@ -2545,7 +2546,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d80f0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d83c8(CRunningScript* script) {
+s64 ScriptCmd_SetCarColour1(CRunningScript* script) __asm__("FUN_003d83c8");
+s64 ScriptCmd_SetCarColour1(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     s32 colourIndex = D_0050DEF8[1];
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
@@ -2583,7 +2585,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d83c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d8588(CRunningScript* script) {
+s64 ScriptCmd_SetCarColour2(CRunningScript* script) __asm__("FUN_003d8588");
+s64 ScriptCmd_SetCarColour2(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     s32 colourIndex = D_0050DEF8[1];
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
