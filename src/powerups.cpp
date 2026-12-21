@@ -120,18 +120,35 @@ struct PowerUpCommandEntry {
     };
 };
 
-// Power-up command list view (offsets 0x08..0x37).
+// Named attribute entry serialized by FUN_0030c448 (12 bytes per entry).
+struct PowerUpNamedAttr {
+    u8* m_pName;                        // 0x00
+    u32 m_nValue0;                      // 0x04
+    u32 m_nValue1;                      // 0x08
+};
+
+// Length-prefixed string buffer serialized by FUN_0030c388.
+struct PowerUpStringBuffer {
+    u8 m_pad00[0x0C];                   // 0x00..0x0B
+    s32 m_nLength;                      // 0x0C
+    char m_szData[1];                   // 0x10
+};
+
+// Power-up command list view (offsets 0x08..0x3B).
 struct PowerUpCommandSet {
     u8 pad00[8];                        // 0x00..0x07
     PowerUpCommandEntry* m_pEntries;    // 0x08
     u32 m_nUnk0C;                       // 0x0C
     u32* m_pLevelEntries;               // 0x10
-    u8 pad14[0x0C];                     // 0x14..0x1F
+    u8 pad14[0x04];                     // 0x14..0x17
+    PowerUpNamedAttr* m_pAttrs;         // 0x18
+    u8 pad1C[0x04];                     // 0x1C..0x1F
     u32 m_nExcluded;                    // 0x20
     u8 pad24[4];                        // 0x24..0x27
     s32 m_nEntryCount;                  // 0x28
     u8 pad2C[8];                        // 0x2C..0x33
     s32 m_nLevelCount;                  // 0x34
+    s32 m_nAttrCount;                   // 0x38
 };
 
 // Audio script event queued by the power-up/script audio system (0x40 bytes).
@@ -2095,14 +2112,16 @@ INCLUDE_ASM("asm/nonmatchings/powerups", func_0030C088);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" void FUN_0030c230(s32 a, s32 b) {
-    if (b == 0xffff && a != 0) {
+extern "C" void InitPowerUpSoundSlots(s32 enable, s32 targetId) __asm__("FUN_0030c230");
+extern "C" void InitPowerUpSoundSlots(s32 enable, s32 targetId) {
+    if (targetId == 0xFFFF && enable != 0) {
         D_00520EE8 = 0x17;
         D_00520EF0 = 0x18;
         D_00520EF8 = 0x19;
-        *(void**)(D_0072A590 + 0x5c) = D_004B5520;
-        *(void**)(D_0072A590 + 0x60) = D_004B5530;
-        *(void**)(D_0072A590 + 0x64) = D_004B5540;
+        void** soundSlots = (void**)(D_0072A590 + 0x5C);
+        soundSlots[0] = D_004B5520;
+        soundSlots[1] = D_004B5530;
+        soundSlots[2] = D_004B5540;
     }
 }
 #else
@@ -2146,11 +2165,13 @@ extern "C" void FUN_0030c360(u32 a, f32 f) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" void FUN_0030c388(u8* p, PowerUpCommand* cmd) {
-    if (p != NULL && (u32)p + 0x10 != 0) {
-        s32 count = *(s32*)(p + 0xc) + 1;
-        FUN_0030c338(count, cmd);
-        FUN_0030c2b8((u32)p + 0x10, count, cmd);
+extern "C" void WritePowerUpString(u8* rawStr, PowerUpCommand* cmd) __asm__("FUN_0030c388");
+extern "C" void WritePowerUpString(u8* rawStr, PowerUpCommand* cmd) {
+    PowerUpStringBuffer* str = (PowerUpStringBuffer*)rawStr;
+    if (str != NULL && str->m_szData != NULL) {
+        s32 byteCount = str->m_nLength + 1;
+        FUN_0030c338(byteCount, cmd);
+        FUN_0030c2b8((u32)str->m_szData, byteCount, cmd);
     } else {
         FUN_0030c338(0, cmd);
     }
@@ -2166,13 +2187,16 @@ extern "C" void FUN_0030c400(u8* p, PowerUpCommand* cmd) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030c448(u8* p, PowerUpCommand* cmd) {
-    s32 count = *(s32*)(p + 0x38);
+extern "C" void WritePowerUpAttrs(u8* rawSet, PowerUpCommand* cmd) __asm__("FUN_0030c448");
+extern "C" void WritePowerUpAttrs(u8* rawSet, PowerUpCommand* cmd) {
+    PowerUpCommandSet* set = (PowerUpCommandSet*)rawSet;
+    s32 count = set->m_nAttrCount;
     FUN_0030c310(count, cmd);
     for (s32 i = 0; i < count; i++) {
-        FUN_0030c388(*(u8**)(*(u32*)(p + 0x18) + i * 0xC), cmd);
-        FUN_0030c310(*(u32*)(*(u32*)(p + 0x18) + i * 0xC + 4), cmd);
-        FUN_0030c310(*(u32*)(*(u32*)(p + 0x18) + i * 0xC + 8), cmd);
+        PowerUpNamedAttr* attr = &set->m_pAttrs[i];
+        FUN_0030c388(attr->m_pName, cmd);
+        FUN_0030c310(attr->m_nValue0, cmd);
+        FUN_0030c310(attr->m_nValue1, cmd);
     }
 }
 #else
@@ -2239,7 +2263,7 @@ extern "C" void FUN_0030c6e0(u32 pRaw, u32 excluded, u32* cmdRaw) {
     FUN_0030c2e8(*(u8*)(p + 0x46), cmd);
     FUN_0030c2e8(*(u8*)(p + 0x47), cmd);
     FUN_0030c4f0(p, cmd);
-    FUN_0030c448(p, cmd);
+    WritePowerUpAttrs(p, cmd);
     FUN_0030c538(p, cmd);
     FUN_0030c5b8(p, cmd);
     FUN_0030c400(p, cmd);
