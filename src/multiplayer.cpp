@@ -5578,29 +5578,32 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b368);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_0032bb80(s32 param_1, void* param_2) {
-    s32 iVar1 = *(s32*)(param_1 + 0xC);
-    s32 iVar5 = *(s32*)(D_00481960 + 8) + *(u8*)(param_1 + 8) * 0x40;
-    if (iVar1 == 0) {
+u32 GetAnimSlotMode(CMultiplayerAnimState* state, void* ped) __asm__("FUN_0032bb80");
+u32 GetAnimSlotMode(CMultiplayerAnimState* state, void* ped) {
+    CEntity* entity = state->m_pEntity;
+    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)D_00481960;
+    u8* animEntry = config->m_pEntries + state->m_nAnimGroup * 0x40;
+    if (entity == NULL) {
         return 5;
     }
-    bool bVar2 = true;
-    if ((*(u64*)(iVar1 + 0x48) & 0xE) == 6) {
-        if (*(s32*)(iVar1 + 0x8C4) == 0x3A || *(s32*)(iVar1 + 0x8C4) == 0x39) {
-            bVar2 = false;
+    bool allowMode = true;
+    if (entity->IsPed()) {
+        s32 pedState = *(s32*)((u8*)entity + 0x8C4);
+        if (pedState == 0x3A || pedState == 0x39) {
+            allowMode = false;
         }
     }
-    u64 uVar3 = *(u64*)(iVar5 + 0x28);
-    u32 bits = (u32)(uVar3 >> 0x10) & 7;
-    if (bits == 4) {
-        if (FUN_0023ad18(param_2) == 0) {
+    u64 entryFlags = *(u64*)(animEntry + 0x28);
+    u32 mode = (u32)(entryFlags >> 16) & 7;
+    if (mode == 4) {
+        if (FUN_0023ad18(ped) == 0) {
             return 2;
         }
-        bVar2 = false;
-    } else if (bits == 5) {
-        bVar2 = false;
+        allowMode = false;
+    } else if (mode == 5) {
+        allowMode = false;
     }
-    return bVar2 ? bits : 5;
+    return allowMode ? mode : 5;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032bb80);
@@ -5608,22 +5611,21 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032bb80);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_0032bc90(void* param_1, void* param_2, CPed* param_3, s32 param_4) {
-    CMultiplayerAnimState* state = (CMultiplayerAnimState*)param_1;
-    CMultiplayerTaskFlags* taskFlags = (CMultiplayerTaskFlags*)param_2;
+void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFlags, CPed* ped, s32 isNested) __asm__("FUN_0032bc90");
+void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFlags, CPed* ped, s32 isNested) {
     CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)D_00481960;
 
     s32 initResult = 0;
-    if (param_4 == 0) {
-        initResult = FUN_00123ba8(taskFlags->m_fValue0C, taskFlags->m_fValue10, state, param_3);
+    if (isNested == 0) {
+        initResult = FUN_00123ba8(taskFlags->m_fValue0C, taskFlags->m_fValue10, state, ped);
     }
 
-    f32 blend = FUN_00121ea8(state, param_3);
+    f32 blend = FUN_00121ea8(state, ped);
     u8 alpha = (u8)(s32)(blend * 254.0f);
     u8* animEntry = config->m_pEntries + state->m_nAnimGroup * 0x40;
 
-    if (param_4 == 0 && initResult != 0) {
-        s32 handled = state->m_pInterface->m_pfnCheckEntry(state, animEntry, 0, param_3) != 0;
+    if (isNested == 0 && initResult != 0) {
+        s32 handled = state->m_pInterface->m_pfnCheckEntry(state, animEntry, 0, ped) != 0;
         u8 entryGroup = *(u8*)((u8*)FUN_001244a0((s32)animEntry, 0) + 0xC);
 
         if (state->m_nAnimGroup == entryGroup || handled != 0) {
@@ -5632,11 +5634,11 @@ void FUN_0032bc90(void* param_1, void* param_2, CPed* param_3, s32 param_4) {
                 for (s32 i = 0; i < 12; i++) {
                     savedClipFlags[i] = state->m_aClipFlags[i];
                 }
-                FUN_0032c130(state, param_3);
+                FUN_0032c130(state, ped);
                 FUN_0032a040(state, 0);
             } else {
                 state->m_pInterface->m_pfnPlayAnim(state, config->m_nDefaultAnimA,
-                                                   param_3, 0, 1, 0, 0);
+                                                   ped, 0, 1, 0, 0);
                 FUN_0032a040(state, 0);
                 for (s32 i = 0; i < 12; i++) {
                     savedClipFlags[i] = state->m_aClipFlags[i];
@@ -5644,7 +5646,7 @@ void FUN_0032bc90(void* param_1, void* param_2, CPed* param_3, s32 param_4) {
             }
 
             state->m_pInterface->m_pfnPlayAnim(state, state->m_nAnimGroup,
-                                               param_3, 4, 1, 0, 0);
+                                               ped, 4, 1, 0, 0);
 
             CMultiplayerTaskFlags tempFlags;
             tempFlags.m_nFlags = 0;
@@ -5654,32 +5656,32 @@ void FUN_0032bc90(void* param_1, void* param_2, CPed* param_3, s32 param_4) {
             tempFlags.m_fValue0C = 0.0f;
             tempFlags.m_fValue10 = 0.0f;
 
-            FUN_0032bc90(state, &tempFlags, param_3, 1);
+            UpdateAnimState(state, &tempFlags, ped, 1);
             for (s32 i = 0; i < 12; i++) {
                 state->m_aClipFlags[i] = savedClipFlags[i];
             }
-            FUN_0032bc90(state, taskFlags, param_3, 0);
+            UpdateAnimState(state, taskFlags, ped, 0);
             volatile u8 keepAlive = state->m_nLastAnim;
             (void)keepAlive;
             return;
         } else {
             s32 af08Result = ((s32 (*)(void*, void*, CPed*))FUN_0032af08)(
-                state, taskFlags, param_3);
+                state, taskFlags, ped);
             if (af08Result != 0) {
-                FUN_0032bc90(state, taskFlags, param_3, 0);
+                UpdateAnimState(state, taskFlags, ped, 0);
             }
             return;
         }
     } else {
         bool shouldUpdate = true;
-        if (FUN_0023ad18(param_3) == 0) {
+        if (FUN_0023ad18(ped) == 0) {
             if (config->m_nDefaultAnimA == state->m_pInterface->m_pfnGetType(state) ||
                 config->m_nDefaultAnimB == state->m_pInterface->m_pfnGetType(state)) {
                 shouldUpdate = false;
             }
         }
 
-        if (param_4 == 0 && shouldUpdate) {
+        if (isNested == 0 && shouldUpdate) {
             CEntity* entity = state->m_pEntity;
             if (entity != NULL) {
                 CVectorPad pos;
@@ -5688,8 +5690,8 @@ void FUN_0032bc90(void* param_1, void* param_2, CPed* param_3, s32 param_4) {
                 } else {
                     pos = entity->m_matrix.pos;
                 }
-                s32 animValue = state->m_pInterface->m_pfnGetAnimValue(state, param_3);
-                FUN_00123258(state, param_3, &pos, animValue);
+                s32 animValue = state->m_pInterface->m_pfnGetAnimValue(state, ped);
+                FUN_00123258(state, ped, &pos, animValue);
             }
         }
 
@@ -5704,7 +5706,7 @@ void FUN_0032bc90(void* param_1, void* param_2, CPed* param_3, s32 param_4) {
             s32 i;
             for (i = 1; i < count; i++) {
                 if (ProcessAnimSlot(state, i, alpha, animEntry, taskFlags,
-                                    param_3, param_4, state->m_nLastAnim) != 0) {
+                                    ped, isNested, state->m_nLastAnim) != 0) {
                     break;
                 }
             }
@@ -5752,13 +5754,14 @@ void FUN_0032c298(s32 param_1) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0032c2d8(void* param_1) {
-    FUN_00254b90(param_1, (s32)param_1 + 0x10, 2, D_0050DEF8);
-    s32 iVar1 = (s32)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+s32 ScriptSetEntityFlag40(void* script) __asm__("FUN_0032c2d8");
+s32 ScriptSetEntityFlag40(void* script) {
+    FUN_00254b90(script, (s32)script + 0x10, 2, D_0050DEF8);
+    u8* entity = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
     if (D_0050DEF8[1] != 0) {
-        *(u64*)(iVar1 + 0x1D8) |= 0x40ULL;
+        *(u64*)(entity + 0x1D8) |= 0x40ULL;
     } else {
-        *(u64*)(iVar1 + 0x1D8) &= ~0x40ULL;
+        *(u64*)(entity + 0x1D8) &= ~0x40ULL;
     }
     return 0;
 }
