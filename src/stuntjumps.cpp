@@ -1873,18 +1873,18 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002729a8);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_00272a00(void* stream, u64 offset) {
-    s32* s = (s32*)stream;
-    if (*s == 1) {
-        FUN_002727b0((u32*)s[3], (s32)(offset & 0xffffffff), 1);
+CustomStream* CustomStreamSkip(CustomStream* stream, u64 offset) __asm__("FUN_00272a00");
+CustomStream* CustomStreamSkip(CustomStream* stream, u64 offset) {
+    if (stream->type == 1) {
+        FUN_002727b0(reinterpret_cast<u32*>(stream->file), static_cast<s32>(offset & 0xffffffff), 1);
         return stream;
     }
-    if (*s == 3) {
-        u64 rem = (u64)(s[4] - s[3]);
-        if (rem < offset) {
-            offset = rem;
+    if (stream->type == 3) {
+        u64 remaining = static_cast<u64>(stream->length - stream->position);
+        if (remaining < offset) {
+            offset = remaining;
         }
-        s[3] += (s32)offset;
+        stream->position += static_cast<u32>(offset);
         return stream;
     }
     return NULL;
@@ -1895,19 +1895,22 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272a00);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00272a78(s32* stream, void* dst, u32 size) {
-    if (*stream == 1) {
-        return FUN_00272670((s32)dst, 1, (s32)size, (u32*)stream[3]);
+u32 CustomStreamRead(CustomStream* stream, void* dst, u32 size) __asm__("FUN_00272a78");
+u32 CustomStreamRead(CustomStream* stream, void* dst, u32 size) {
+    if (stream->type == 1) {
+        return FUN_00272670(reinterpret_cast<s32>(dst), 1, static_cast<s32>(size),
+                            reinterpret_cast<u32*>(stream->file));
     }
-    if (*stream == 3) {
-        u32 rem = (u32)(stream[4] - stream[3]);
-        u32 n = size;
-        if (rem < size) {
-            n = rem;
+    if (stream->type == 3) {
+        u32 remaining = stream->length - stream->position;
+        u32 bytesToRead = size;
+        if (remaining < size) {
+            bytesToRead = remaining;
         }
-        FUN_0045ce10(dst, (void*)(stream[5] + stream[3]), (s32)n);
-        stream[3] += (s32)n;
-        return n;
+        FUN_0045ce10(dst, reinterpret_cast<void*>(stream->memStart + stream->position),
+                     static_cast<s32>(bytesToRead));
+        stream->position += bytesToRead;
+        return bytesToRead;
     }
     return 0;
 }
@@ -1937,24 +1940,31 @@ void FUN_00272b80(void* a0) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00272ba8(s32* list) {
-    s32 cur = *list;
-    while (cur != 0) {
-        s32 next = *(s32*)(cur + 0x10);
-        if (*list == cur) {
-            *list = next;
+struct PoolListNode {
+    u8 pad00[0x0c];
+    PoolListNode* prev; // 0x0c
+    PoolListNode* next; // 0x10
+};
+
+struct PoolList {
+    PoolListNode* head; // 0x00
+};
+
+void ClearPoolList(PoolList* list) __asm__("FUN_00272ba8");
+void ClearPoolList(PoolList* list) {
+    PoolListNode* cur = list->head;
+    while (cur != NULL) {
+        PoolListNode* next = cur->next;
+        if (list->head == cur) {
+            list->head = next;
         }
-        s32 n;
-        if (*(s32*)(cur + 0xc) == 0) {
-            n = *(s32*)(cur + 0x10);
-        } else {
-            *(s32*)(*(s32*)(cur + 0xc) + 0x10) = *(s32*)(cur + 0x10);
-            n = *(s32*)(cur + 0x10);
+        if (cur->prev != NULL) {
+            cur->prev->next = cur->next;
         }
-        if (n != 0) {
-            *(s32*)(n + 0xc) = *(s32*)(cur + 0xc);
+        if (cur->next != NULL) {
+            cur->next->prev = cur->prev;
         }
-        FUN_00272b80((void*)cur);
+        FUN_00272b80(cur);
         cur = next;
     }
 }
