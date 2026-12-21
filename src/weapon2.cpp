@@ -1717,28 +1717,29 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d46f0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d4760(u8* script) {
+s32 ScriptIsPedModelNameHash(u8* script) __asm__("FUN_002d4760");
+s32 ScriptIsPedModelNameHash(u8* script) {
     s32 strOff;
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     FUN_00254b90(script, script + 0x10, 1, &strOff);
     u8* str = (strOff == 0) ? (u8*)0 : (u8*)(D_0048741C + strOff);
-    u32 i = 0;
+    u32 idx = 0;
     if (*str != 0) {
-        u8* p = str;
+        u8* cursor = str;
         do {
-            if ((u8)(*p - 0x41) < 0x1A) {
-                *p += 0x20;
+            if ((u8)(*cursor - 'A') < 26) {
+                *cursor += 'a' - 'A';
             }
-            i = (i + 1) & 0xFF;
-            p = str + i;
-        } while (str[i] != 0);
+            idx = (idx + 1) & 0xFF;
+            cursor = str + idx;
+        } while (str[idx] != 0);
     }
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    s16 miIdx = *(s16*)(*obj + 0x56);
-    u8* mi = (miIdx < D_004CD10C) ? D_00486518[miIdx] : 0;
-    s32 hash = FUN_00366480(str);
-    UpdateCompareFlag(script, hash == *(s32*)(mi + 8));
+    s32* pedObj = (s32*)FUN_00237fb0(ped);
+    s16 modelIdx = *(s16*)(*pedObj + 0x56);
+    u8* modelInfo = (modelIdx < D_004CD10C) ? D_00486518[modelIdx] : 0;
+    s32 nameHash = FUN_00366480(str);
+    UpdateCompareFlag(script, nameHash == *(s32*)(modelInfo + 8));
     return 0;
 }
 #else
@@ -1746,11 +1747,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4760);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d48f8(u8* script) {
+s32 ScriptSetPedFlag180(u8* script) __asm__("FUN_002d48f8");
+s32 ScriptSetPedFlag180(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    s32 obj = FUN_00237fb0(ped);
-    *(s32*)(obj + 0x180) = (D_0050DEF8[1] != 0) ? 1 : 0;
+    s32 pedObj = FUN_00237fb0(ped);
+    *(s32*)(pedObj + 0x180) = (D_0050DEF8[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1758,13 +1760,14 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d48f8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d4968(u8* script) {
+s32 ScriptSetPedStateCCA(u8* script) __asm__("FUN_002d4968");
+s32 ScriptSetPedStateCCA(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    *(u8*)(*obj + 0xCCA) = (u8)D_0050DEF8[1];
-    *(u64*)(*obj + 0xCC8) &= ~0x10000000000ULL;
-    if (*(s8*)(*obj + 0xCCA) == 0) {
+    s32* pedObj = (s32*)FUN_00237fb0(ped);
+    *(u8*)(*pedObj + 0xCCA) = (u8)D_0050DEF8[1];
+    *(u64*)(*pedObj + 0xCC8) &= ~0x10000000000ULL;
+    if (*(s8*)(*pedObj + 0xCCA) == 0) {
         FUN_001ad600(D_006F4CC0 + 0x3E8);
     }
     return 0;
