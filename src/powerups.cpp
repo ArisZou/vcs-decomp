@@ -3230,9 +3230,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f930);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030f9b0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
-    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+s32 CommandSetObjectCollision(CRunningScript* script) __asm__("FUN_0030f9b0");
+s32 CommandSetObjectCollision(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 2, D_0050DEF8);
+    CObject* obj = static_cast<CObject*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
     if (D_0050DEF8[1] != 0) {
         obj->m_nFlags |= 0x200ULL;
     } else {
@@ -3246,14 +3247,15 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f9b0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030fa30(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
-    CPhysical* obj = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    f32* params = (f32*)D_0050DEF8;
+s32 CommandAddToObjectVelocity(CRunningScript* script) __asm__("FUN_0030fa30");
+s32 CommandAddToObjectVelocity(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 4, D_0050DEF8);
+    CPhysical* obj = static_cast<CPhysical*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
+    f32* fParams = reinterpret_cast<f32*>(D_0050DEF8);
     CVectorPad speed = obj->m_vecFrictionMoveSpeed;
-    speed.x += params[1] * 0.02f;
-    speed.y += params[2] * 0.02f;
-    speed.z += params[3] * 0.02f;
+    speed.x += fParams[1] * 0.02f;
+    speed.y += fParams[2] * 0.02f;
+    speed.z += fParams[3] * 0.02f;
     FUN_003562c0(obj, &speed);
     return 0;
 }
@@ -3263,9 +3265,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fa30);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030faf0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
-    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+s32 CommandSetObjectDynamic(CRunningScript* script) __asm__("FUN_0030faf0");
+s32 CommandSetObjectDynamic(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 2, D_0050DEF8);
+    CEntity* obj = static_cast<CEntity*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
     u64 flags = obj->m_nFlags;
     if (D_0050DEF8[1] == 0) {
         if ((flags & 0x800ULL) == 0) {
