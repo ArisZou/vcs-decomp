@@ -1622,8 +1622,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441298);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00441340(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+// Logic-verified against SLUS_215.90
+s32 ScriptCmdCheckHandleFlag33(void* luaState) __asm__("FUN_00441340");
+s32 ScriptCmdCheckHandleFlag33(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -1634,7 +1636,7 @@ s32 FUN_00441340(void* param_1) {
         handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
-    FUN_0010a148(param_1, (s32)((handle->m_pState->m_nFlags >> 33) & 1));
+    FUN_0010a148(luaState, (s32)((handle->m_pState->m_nFlags >> 33) & 1));
     return 1;
 }
 #else
@@ -1642,8 +1644,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441340);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004413d0(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+// Logic-verified against SLUS_215.90
+s32 ScriptCmdCheckHandleStateCE(void* luaState) __asm__("FUN_004413d0");
+s32 ScriptCmdCheckHandleStateCE(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -1654,7 +1658,7 @@ s32 FUN_004413d0(void* param_1) {
         handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
-    FUN_0010a148(param_1, handle->m_pState->m_nUnkCE >= 0);
+    FUN_0010a148(luaState, handle->m_pState->m_nUnkCE >= 0);
     return 1;
 }
 #else
