@@ -1,6 +1,12 @@
 #include "common.h"
 #include "CVector.h"
 #include "CPool.h"
+#include "CPed.h"
+#include "CAutomobile.h"
+#include "CPlayerInfo.h"
+#include "CWeather.h"
+#include "CTimer.h"
+#include "CWorld.h"
 
 static inline f32 Sqrt(f32 x) {
     f32 res;
@@ -307,7 +313,6 @@ extern "C" {
     s32 FUN_004717d0(CPool*, s32);
     s32 FUN_00471818(CPool*, s32);
     void FUN_00471a48(void);
-    s32 FUN_00472698(s32, s32);
     void FUN_00472cf8(void);
     s32 FUN_00476898(void);
     s32 FUN_00478928(CPool*, ...);
@@ -3804,110 +3809,188 @@ void FUN_002d9860(s32 param_1);
 void FUN_002d9210(s32 param_1);
 
 #ifdef NON_MATCHING
-void FUN_002d8788(s32 param_1) {
-    u8 auStack_A0[50];
-    s8 cStack_6E;
-    u8 auStack_60[16];
+namespace {
 
-    FUN_001f4bf0(param_1);
-    if ((*(u64*)(param_1 + 0x48) & 0x10000ULL) != 0) return;
-    if (*(s32*)(param_1 + 0x8C4) == 0x3A || *(s32*)(param_1 + 0x8C4) == 0x39) return;
-    FUN_002ce018(param_1 + *(s8*)(param_1 + 0x789) * 0x1C + 0x574, *(s32*)(param_1 + 0x60), 0);
+enum eCivilianPedState {
+    CIV_PED_WANDER_RANGE = 4,
+    CIV_PED_WANDER_PATH = 5,
+    CIV_PED_SEEK_POS = 6,
+    CIV_PED_SEEK_ENTITY = 7,
+    CIV_PED_FACE_PHONE = 0x12,
+    CIV_PED_MAKE_CALL = 0x13,
+    CIV_PED_MUG = 0x15,
+    CIV_PED_SOLICIT = 0x1C,
+    CIV_PED_UNKNOWN = 0x25,
+    CIV_PED_DRIVING = 0x37,
+    CIV_PED_DYING = 0x39,
+    CIV_PED_DEAD = 0x3A
+};
 
-    switch (*(s32*)(param_1 + 0x8C4)) {
-    case 4:
-    case 5:
-        if (FUN_003c42c0(param_1) != 0) {
-            FUN_001f16d0(param_1);
+enum eCivilianObjective {
+    CIV_OBJ_GOTO_CHAR_ON_FOOT = 8,
+    CIV_OBJ_KILL_CHAR_ON_FOOT = 9,
+    CIV_OBJ_GOTO_AREA_ON_FOOT = 0x0C,
+    CIV_OBJ_FOLLOW_CHAR_IN_FORMATION = 0x0F,
+    CIV_OBJ_LEAVE_CAR = 0x10,
+    CIV_OBJ_RUN_TO_AREA = 0x18,
+    CIV_OBJ_SPRINT_TO_AREA = 0x19,
+    CIV_OBJ_KILL_CHAR_ANY_MEANS = 0x27,
+    CIV_OBJ_USE_ATTRACTOR_28 = 0x28,
+    CIV_OBJ_USE_ATTRACTOR_2B = 0x2B,
+    CIV_OBJ_USE_ATTRACTOR_2C = 0x2C,
+    CIV_OBJ_USE_ATTRACTOR_2D = 0x2D,
+    CIV_OBJ_USE_ATTRACTOR_31 = 0x31,
+    CIV_OBJ_USE_ATTRACTOR_35 = 0x35
+};
+
+enum eCivilianPedFlags {
+    CIV_FLAG_WAS_POSTPONED = 0x10000ULL,
+    CIV_TASK_FLAG_NO_AI = 0x400000000ULL
+};
+
+struct CPhoneInfoData {
+    u8 m_pad00[0x10];
+    CPhoneSlot m_aPhones[1]; // 0x10 + idx * 0x40 -> state at +0x40
+};
+
+struct CPedTaskInfo {
+    u8 m_pad00[0x28];
+    u64 m_nFlags; // 0x28
+    u8 m_pad30[0x10];
+}; // 0x40 bytes
+
+struct CPedTaskInfoTable {
+    u8 m_pad00[0x08];
+    CPedTaskInfo* m_pEntries; // 0x08
+};
+
+static inline bool IsCivilianAttractorOrAreaObjective(s32 objective) {
+    return objective == CIV_OBJ_RUN_TO_AREA ||
+           objective == CIV_OBJ_SPRINT_TO_AREA ||
+           objective == CIV_OBJ_USE_ATTRACTOR_31 ||
+           objective == CIV_OBJ_KILL_CHAR_ANY_MEANS ||
+           objective == CIV_OBJ_USE_ATTRACTOR_28 ||
+           objective == CIV_OBJ_USE_ATTRACTOR_2B ||
+           objective == CIV_OBJ_USE_ATTRACTOR_2C ||
+           objective == CIV_OBJ_USE_ATTRACTOR_2D ||
+           objective == CIV_OBJ_USE_ATTRACTOR_35;
+}
+
+} // namespace
+
+class CCivilianPed : public CPed {
+public:
+    void ProcessControl() __asm__("FUN_002d8788");
+    s32 IsAttractedTo(s32 attractorType) __asm__("FUN_002d91b8");
+};
+
+void CCivilianPed::ProcessControl() {
+    CColPoint foundCol;
+
+    static_cast<CPed*>(this)->ProcessControl();
+    if ((m_nFlags & CIV_FLAG_WAS_POSTPONED) != 0) {
+        return;
+    }
+    if (DyingOrDead()) {
+        return;
+    }
+
+    FUN_002ce018(reinterpret_cast<s32>(GetWeapon()), m_audioEntityId, 0);
+
+    switch (m_nPedState) {
+    case CIV_PED_WANDER_RANGE:
+    case CIV_PED_WANDER_PATH:
+        if (IsVisible()) {
+            ScanForInterestingStuff();
         }
         break;
-    case 7:
-        if (FUN_00218990(param_1) != 0) {
-            s32 v = FUN_00218990(param_1);
-            FUN_00218500(param_1, v + 0x30);
-            goto case_6;
+    case CIV_PED_SEEK_ENTITY:
+        if (FUN_00218990(reinterpret_cast<s32>(this)) != 0) {
+            s32 seekTarget = FUN_00218990(reinterpret_cast<s32>(this));
+            FUN_00218500(reinterpret_cast<s32>(this), seekTarget + 0x30);
+            goto seek_pos;
         }
-        FUN_00392f10(param_1);
+        RestorePreviousState();
         break;
-    case 6:
-    case_6:
-        if (FUN_00204c40(param_1) != 0) {
-            s32 type = *(s32*)(param_1 + 0x8A4);
-            if (type == 0x18 || type == 0x19 || type == 0x31 || type == 0x27 || type == 0x28 ||
-                type == 0x2B || type == 0x2C || type == 0x2D || type == 0x35) {
-                if (FUN_00218758(param_1) != 0) {
-                    FUN_00218750(param_1);
-                    break;
-                }
+    case CIV_PED_SEEK_POS:
+    seek_pos:
+        if (Seek()) {
+            if (IsCivilianAttractorOrAreaObjective(m_objective) &&
+                FUN_00218758(reinterpret_cast<s32>(this)) != 0) {
+                FUN_00218750(reinterpret_cast<s32>(this));
+                break;
             }
-            if (*(s8*)(param_1 + 0x790) == 1) {
-                if (D_0051F750[*(s16*)(param_1 + 0x784) * 0x10] == 0) {
-                    D_0051F750[*(s16*)(param_1 + 0x784) * 0x10] = 1;
-                    FUN_00219340(param_1, 0x12);
+            if (m_nField790 == 1) {
+                CPhoneInfoData* phoneInfo = reinterpret_cast<CPhoneInfoData*>(D_0051F710);
+                CPhoneSlot& phone = phoneInfo->m_aPhones[m_nPhoneId];
+                if (phone.m_nState == 0) {
+                    phone.m_nState = 1;
+                    SetPedState(CIV_PED_FACE_PHONE);
                 } else {
-                    FUN_00392f10(param_1);
-                    *(s16*)(param_1 + 0x784) = -1;
+                    RestorePreviousState();
+                    m_nPhoneId = -1;
                 }
                 break;
             }
-            if (type == 9 || type == 8) break;
-            s32 obj = *(s32*)(param_1 + 0x8A0);
-            if (obj != 0 && type == 0xF) {
-                if (Sqrt(*(f32*)(param_1 + 0x794) * *(f32*)(param_1 + 0x794) +
-                         *(f32*)(param_1 + 0x798) * *(f32*)(param_1 + 0x798)) == 0.0f &&
-                    *(s32*)(obj + 0x8D4) == 1) {
-                    *(s32*)(param_1 + 0x8E4) = *(s32*)(obj + 0x8E0);
+            if (m_objective == CIV_OBJ_KILL_CHAR_ON_FOOT ||
+                m_objective == CIV_OBJ_GOTO_CHAR_ON_FOOT) {
+                break;
+            }
+            if (m_pedInObjective != NULL && m_objective == CIV_OBJ_FOLLOW_CHAR_IN_FORMATION) {
+                f32 moveDist = Sqrt(m_fTargetMoveSpeedX * m_fTargetMoveSpeedX +
+                                    m_fTargetMoveSpeedY * m_fTargetMoveSpeedY);
+                if (moveDist == 0.0f && m_pedInObjective->m_nMoveState == 1) {
+                    m_fRotationDest = m_pedInObjective->m_fRotationCur;
                 }
                 break;
             }
-            if (type == 0xC && obj != 0 && *(s32*)(obj + 0x8D4) != 1) {
-                FUN_001ef918(param_1);
+            if (m_objective == CIV_OBJ_GOTO_AREA_ON_FOOT &&
+                m_pedInObjective != NULL &&
+                m_pedInObjective->m_nMoveState != 1) {
+                SetMoveState(m_pedInObjective->m_nMoveState);
                 break;
             }
-            if (type == 0x18 || type == 0x19 || type == 0x31 || type == 0x27 || type == 0x28 ||
-                type == 0x2B || type == 0x2C || type == 0x2D || type == 0x35) {
-                FUN_00201ef0(param_1);
+            if (IsCivilianAttractorOrAreaObjective(m_objective)) {
+                SetIdle();
                 break;
             }
-            FUN_00392f10(param_1);
+            RestorePreviousState();
         }
         break;
-    case 0x12:
-        if (FUN_0020ae78(param_1) != 0) {
-            FUN_00219340(param_1, 0x13);
+    case CIV_PED_FACE_PHONE:
+        if (FacePhone()) {
+            SetPedState(CIV_PED_MAKE_CALL);
         }
         break;
-    case 0x13:
-        if (FUN_0020afe0(param_1) != 0) {
-            FUN_00206568(param_1, FUN_00408058() & 7);
+    case CIV_PED_MAKE_CALL:
+        if (MakePhonecall()) {
+            SetWanderPath(static_cast<s8>(FUN_00408058() & 7));
         }
         break;
-    case 0x15:
-        FUN_002038b0(param_1);
+    case CIV_PED_MUG:
+        Mug();
         break;
-    case 0x1C:
-        FUN_00210a78(param_1);
+    case CIV_PED_SOLICIT:
+        Solicit();
         break;
-    case 0x25: {
-        s32 cnt = 0;
-        FUN_00201fd0(param_1);
-        s32 pedType = *(s32*)(param_1 + 0x550);
-        if (pedType > 6 && pedType < 0x10) {
-            u32 nearCnt = *(u16*)(param_1 + 0x77A);
-            for (u32 i = 0; i < nearCnt; i++) {
-                s32 near = *(s32*)(param_1 + 0x6F8 + i * 4);
-                if (*(s32*)(near + 0x550) == pedType && *(s32*)(near + 0x8C4) == 0x25) {
-                    cnt++;
+    case CIV_PED_UNKNOWN: {
+        s32 pedsInSameState = 0;
+        Idle();
+        if (m_nPedType > 6 && m_nPedType < 0x10) {
+            for (u32 i = 0; i < m_nNumNearPeds; i++) {
+                CPed* nearPed = m_apNearPeds[i];
+                if (nearPed->m_nPedType == m_nPedType && nearPed->m_nPedState == CIV_PED_UNKNOWN) {
+                    pedsInSameState++;
                 }
             }
-            if (cnt < 5) {
-                for (u32 i = 0; i < *(u16*)(param_1 + 0x77A); i++) {
-                    s32 near = *(s32*)(param_1 + 0x6F8 + i * 4);
-                    if (*(s32*)(near + 0x550) == *(s32*)(param_1 + 0x550) && *(s32*)(near + 0x8C4) == 5) {
-                        FUN_00219340(near, 0x25);
-                        if (*(s32*)(near + 0x550) < 7 || *(s32*)(near + 0x550) > 0xF) {
-                            u32 r = FUN_00408058();
-                            FUN_003bb3d8(near, FUN_00443bc8(r, 3000) + 6000);
+            if (pedsInSameState < 5) {
+                for (u32 i = 0; i < m_nNumNearPeds; i++) {
+                    CPed* nearPed = m_apNearPeds[i];
+                    if (nearPed->m_nPedType == m_nPedType && nearPed->m_nPedState == CIV_PED_WANDER_PATH) {
+                        nearPed->SetPedState(CIV_PED_UNKNOWN);
+                        if (nearPed->m_nPedType < 7 || nearPed->m_nPedType > 0xF) {
+                            u32 randVal = FUN_00408058();
+                            nearPed->SetObjectiveTimer(FUN_00443bc8(randVal, 3000) + 6000);
                         }
                     }
                 }
@@ -3915,113 +3998,117 @@ void FUN_002d8788(s32 param_1) {
         }
         break;
     }
-    case 0x37: {
-        typedef void (*Fn)(s32);
-        (*(Fn*)(*(s32*)(param_1 + 0x5C) + 0x84))(param_1);
-        if (*(s32*)(param_1 + 0x550) != 0x14 ||
-            *(s32*)(D_004E49EC + D_004CD128 * 400) != param_1) {
+    case CIV_PED_DRIVING: {
+        typedef void (*DrivingFn)(CPed*);
+        reinterpret_cast<DrivingFn*>(m_vtable)[0x84 / 4](this);
+        CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+        CPlayerInfo& player = players[D_004CD128];
+        if (m_nPedType != PEDTYPE_PROSTITUTE || player.m_pHooker != this) {
             break;
         }
-        if (D_004CD104 > *(u32*)(D_004E49E0 + D_004CD128 * 400)) {
-            if (*(s32*)(param_1 + 0x8C4) == 0x37 &&
-                *(s32*)(*(s32*)(param_1 + 0x480) + 900) != 0 &&
-                FUN_0020c310(*(s32*)(*(s32*)(param_1 + 0x480) + 900)) != 0 &&
-                *(s32*)(*(s32*)(*(s32*)(param_1 + 0x480) + 900) + 0x8C4) == 0x37) {
-                FUN_001921a0(0xC2C80000, *(s32*)(param_1 + 0x480) + 0x30, auStack_A0, auStack_60, 1, 0, 0, 0, 0);
-                s32 veh = *(s32*)(param_1 + 0x480);
-                f32 speedSq = *(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
-                              *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144) +
-                              *(f32*)(veh + 0x148) * *(f32*)(veh + 0x148);
-                if (speedSq >= 0.0001f || cStack_6E == 0 || cStack_6E == 1 || cStack_6E == 5) {
-                    s32 off = D_004CD128 * 400;
-                    *(u32*)(D_004E49E0 + off) = D_004CD104 + 3000;
-                    if (*(u32*)(D_004E49E8 + off) - 0xFB < 0x2ED) {
-                        *(u32*)(D_004E49E8 + off) = 0xFA;
+        if (CTimer::m_snTimeInMilliseconds > player.m_nNextSexFrequencyUpdateTime) {
+            CVehicle* veh = m_pMyVehicle;
+            if (m_nPedState == CIV_PED_DRIVING &&
+                veh->m_pDriver != NULL &&
+                veh->m_pDriver->IsPlayer() &&
+                veh->m_pDriver->m_nPedState == CIV_PED_DRIVING) {
+                CEntity* foundEntLocal = NULL;
+                CWorld::ProcessVerticalLine(-100.0f, &veh->m_matrix.pos, &foundCol, &foundEntLocal,
+                                            1, 0, 0, 0, 0, 0, NULL, 0);
+                f32 speedSq = veh->m_vecFrictionMoveSpeed.x * veh->m_vecFrictionMoveSpeed.x +
+                              veh->m_vecFrictionMoveSpeed.y * veh->m_vecFrictionMoveSpeed.y +
+                              veh->m_vecFrictionMoveSpeed.z * veh->m_vecFrictionMoveSpeed.z;
+                if (speedSq >= 0.0001f ||
+                    foundCol.m_nSurfaceTypeB == SURFACE_DEFAULT ||
+                    foundCol.m_nSurfaceTypeB == SURFACE_TARMAC ||
+                    foundCol.m_nSurfaceTypeB == SURFACE_PAVEMENT) {
+                    player.m_nNextSexFrequencyUpdateTime = CTimer::m_snTimeInMilliseconds + 3000;
+                    if (player.m_nSexFrequency - 251 < 749) {
+                        player.m_nSexFrequency = 250;
                     } else {
-                        *(u32*)(D_004E49E8 + off) = 0x4B0;
+                        player.m_nSexFrequency = 1200;
                     }
-                } else if (FUN_003ea5d0(param_1) == 0) {
-                    *(u64*)(param_1 + 0x1C8) |= 0x1000000000000ULL;
-                    *(s32*)(D_004E49EC + D_004CD128 * 400) = 0;
-                    *(f32*)(*(s32*)(*(s32*)(param_1 + 0x480) + 900) + 0x4E4) = 125.0f;
-                    FUN_00181ed8(param_1);
-                    FUN_003bb670(param_1, 0x10, *(s32*)(param_1 + 0x480));
-                    FUN_00174a90(*(s32*)(*(s32*)(param_1 + 0x480) + 900), 0x7E);
+                } else if (FUN_003ea5d0(reinterpret_cast<s32>(this)) == 0) {
+                    bWanderPathAfterExitingCar = true;
+                    player.m_pHooker = NULL;
+                    veh->m_pDriver->m_fHealth = 125.0f;
+                    FUN_00181ed8(reinterpret_cast<s32>(this));
+                    FUN_003bb670(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                    veh->m_pDriver->Say(0x7E);
                 } else {
-                    f32 rnd = FUN_004080b8();
-                    s32 v = *(s32*)(param_1 + 0x480);
-                    FUN_00347e78(0, 0, (rnd * -0.40000004f - 0.8f) * *(f32*)(param_1 + 0xD0),
-                                 *(f32*)(param_1 + 0x30) - *(f32*)(v + 0x30),
-                                 *(f32*)(param_1 + 0x34) - *(f32*)(v + 0x34), 0, v);
-                    FUN_002fa458(0, 0x3F800000, D_00520D60, *(s32*)(*(s32*)(param_1 + 0x480) + 0x60), 0x17);
-                    FUN_00174a90(*(s32*)(*(s32*)(param_1 + 0x480) + 900), 0x7F);
-                    FUN_00174a90(param_1, 0x7F);
-                    s32 off = D_004CD128 * 400;
-                    if (*(s32*)(D_004E49CC + off) < 10 || *(u32*)(D_004E49E8 + off) < 0xFB) {
-                        *(u64*)(param_1 + 0x1C8) |= 0x1000000000000ULL;
-                        *(s32*)(D_004E49EC + off) = 0;
-                        FUN_00181ed8(param_1);
-                        FUN_003bb670(param_1, 0x10, *(s32*)(param_1 + 0x480));
-                        FUN_00174a90(*(s32*)(*(s32*)(param_1 + 0x480) + 900), 0x7E);
+                    f32 randVal = FUN_004080b8();
+                    veh->ApplyTurnForce(0.0f, 0.0f,
+                                        (randVal * -0.40000004f - 0.8f) * m_fMass,
+                                        m_matrix.pos.x - veh->m_matrix.pos.x,
+                                        m_matrix.pos.y - veh->m_matrix.pos.y,
+                                        0.0f);
+                    FUN_002fa458(0, 0x3F800000, D_00520D60, veh->m_audioEntityId, 0x17);
+                    veh->m_pDriver->Say(0x7F);
+                    Say(0x7F);
+                    if (player.m_nMoney < 10 || player.m_nSexFrequency < 251) {
+                        bWanderPathAfterExitingCar = true;
+                        player.m_pHooker = NULL;
+                        FUN_00181ed8(reinterpret_cast<s32>(this));
+                        FUN_003bb670(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                        veh->m_pDriver->Say(0x7E);
                     } else {
-                        *(u32*)(D_004E49E0 + off) = D_004CD104 + *(u32*)(D_004E49E8 + off);
-                        u32 cur = *(u32*)(D_004E49E8 + off);
-                        u32 next = (cur > 0x15D) ? (cur - 0x1E) : (cur - 10);
-                        *(u32*)(D_004E49E8 + off) = (next > 0xF9) ? next : 0xFA;
-                        s32 drv = *(s32*)(*(s32*)(param_1 + 0x480) + 900);
-                        f32 hp = MinF(*(f32*)(drv + 0x4E4) + 1.0f, 125.0f);
-                        *(f32*)(drv + 0x4E4) = hp;
-                        if (*(s32*)(D_004E49E8 + off) == 0xFA) {
-                            *(u32*)(D_004E49E0 + off) = D_004CD104 + 3000;
+                        u32 freq = player.m_nSexFrequency;
+                        player.m_nNextSexFrequencyUpdateTime = CTimer::m_snTimeInMilliseconds + freq;
+                        u32 nextFreq = (freq > 349) ? (freq - 30) : (freq - 10);
+                        player.m_nSexFrequency = (nextFreq > 249) ? nextFreq : 250;
+                        CPed* driver = veh->m_pDriver;
+                        f32 newHealth = MinF(driver->m_fHealth + 1.0f, 125.0f);
+                        driver->m_fHealth = static_cast<f32>(static_cast<s32>(newHealth));
+                        if (player.m_nSexFrequency == 250) {
+                            player.m_nNextSexFrequencyUpdateTime = CTimer::m_snTimeInMilliseconds + 3000;
                         }
                     }
                 }
             } else {
-                *(u64*)(param_1 + 0x1C8) |= 0x1000000000000ULL;
-                *(s32*)(D_004E49EC + D_004CD128 * 400) = 0;
-                FUN_00181ed8(param_1);
-                FUN_003bb670(param_1, 0x10, *(s32*)(param_1 + 0x480));
+                bWanderPathAfterExitingCar = true;
+                player.m_pHooker = NULL;
+                FUN_00181ed8(reinterpret_cast<s32>(this));
+                FUN_003bb670(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
             }
         }
-        s32 off = D_004CD128 * 400;
-        if (*(u32*)(D_004E49E4 + off) < D_004CD104) {
-            if (*(s32*)(D_004E49CC + off) < 2) {
-                *(u32*)(D_004E49E8 + off) = 0xFA;
+        if (player.m_nNextSexMoneyUpdateTime < CTimer::m_snTimeInMilliseconds) {
+            if (player.m_nMoney < 2) {
+                player.m_nSexFrequency = 250;
             } else {
-                s32 n = *(s32*)(D_004E49CC + off) - 1;
-                if (n < 0) n = 0;
-                *(s32*)(D_004E49CC + off) = n;
-                s32 p = *(s32*)(D_004E49EC + off);
-                if (p != 0) {
-                    *(s16*)(p + 0x77E) += 1;
+                s32 remaining = player.m_nMoney - 1;
+                if (remaining < 0) {
+                    remaining = 0;
+                }
+                player.m_nMoney = remaining;
+                if (player.m_pHooker != NULL) {
+                    player.m_pHooker->m_nPedMoney += 1;
                 }
             }
-            *(u32*)(D_004E49E4 + off) = D_004CD104 + 1000;
+            player.m_nNextSexMoneyUpdateTime = CTimer::m_snTimeInMilliseconds + 1000;
         }
         break;
     }
     }
 
-    if (FUN_001fd9e0(param_1) != 0) {
-        typedef s32 (*FnTask)(s32);
-        s32 task = (*(FnTask*)(*(s32*)(param_1 + 0x5C) + 0x70))(param_1);
-        typedef s32 (*FnType)(s32);
-        s32 tt = (*(FnType*)(*(s32*)(task + 0x28) + 8))(task);
-        if ((*(u64*)(*(s32*)(D_00481960 + 8) + tt * 0x40 + 0x28) & 0x400000000ULL) == 0) {
-            FUN_002d9d18(param_1);
+    if (IsPedInControl()) {
+        CPedHostInfo* hostInfo = GetPedHostInfo();
+        s32 animGroupId = hostInfo->GetAnimGroupId();
+        CPedTaskInfoTable* taskTable = reinterpret_cast<CPedTaskInfoTable*>(D_00481960);
+        if ((taskTable->m_pEntries[animGroupId].m_nFlags & CIV_TASK_FLAG_NO_AI) == 0) {
+            FUN_002d9d18(reinterpret_cast<s32>(this));
         }
     }
-    if (*(s32*)(param_1 + 0x8F4) == 1) {
-        FUN_002d9860(param_1);
-        FUN_002d9210(param_1);
+    if (CharCreatedBy == 1) {
+        FUN_002d9860(reinterpret_cast<s32>(this));
+        FUN_002d9210(reinterpret_cast<s32>(this));
     }
-    if (*(u32*)(param_1 + 0x56C) < D_004CD104) {
-        *(s32*)(param_1 + 0x568) = 0;
-        *(u32*)(param_1 + 0x56C) = 0;
+    if (m_nField56C < CTimer::m_snTimeInMilliseconds) {
+        m_nField568 = 0;
+        m_nField56C = 0;
     }
-    if (Sqrt(*(f32*)(param_1 + 0x794) * *(f32*)(param_1 + 0x794) +
-             *(f32*)(param_1 + 0x798) * *(f32*)(param_1 + 0x798)) > 0.0f) {
-        FUN_00206ce8(param_1);
+    if (Sqrt(m_fTargetMoveSpeedX * m_fTargetMoveSpeedX +
+             m_fTargetMoveSpeedY * m_fTargetMoveSpeedY) > 0.0f) {
+        Avoid();
     }
 }
 #else
@@ -4029,16 +4116,22 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d8788);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d91b8(s32 param_1, s32 param_2) {
-    if (param_2 >= 0) {
-        if (param_2 < 4) return 1;
-        if (param_2 == 4 && D_004CD144 >= 0.2f) return 1;
+s32 CCivilianPed::IsAttractedTo(s32 attractorType) {
+    if (attractorType >= 0) {
+        if (attractorType < ATTRACTOR_SHELTER) {
+            return 1;
+        }
+        if (attractorType == ATTRACTOR_SHELTER && CWeather::Rain >= 0.2f) {
+            return 1;
+        }
     }
     return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d91b8);
 #endif
+
+extern "C" s32 FUN_002d91b8(s32 ped, s32 attractorType);
 
 #ifdef NON_MATCHING
 void FUN_002d9210(s32 param_1) {
@@ -4154,7 +4247,7 @@ void FUN_002d9860(s32 param_1) {
         s32 bestVeh = 0;
         for (s32 y = y0; y <= y1; y++) {
             for (s32 x = x0; x <= x1; x++) {
-                s32 sec = FUN_00472698(x, y);
+                s32 sec = (s32)FUN_00472698(x, y);
                 s32* node = *(s32**)(sec + 0x1C);
                 while (node != 0) {
                     s32 veh = node[0];
