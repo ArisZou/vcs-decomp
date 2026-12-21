@@ -155,9 +155,15 @@ extern "C" {
 
     void CWorld_StopAllLawEnforcersInTheirTracks(void) __asm__("FUN_00199a20");
     s32 CWorld_IsSpecialMissionCharacter(CEntity* entity) __asm__("FUN_00199b68");
+#ifdef NON_MATCHING
+    u32 CWorld_GetCurrentPlayer(void) __asm__("FUN_00199bb8");
+    void CWorld_ClearPlayerData(s32 clearColModel, u32 playerMask) __asm__("FUN_00199bc8");
+    void CWorld_ResetPlayerData(void) __asm__("FUN_00199c80");
+#else
     u32 FUN_00199bb8(void);
     void FUN_00199bc8(s32 a0, u32 a1);
     void FUN_00199c80(void);
+#endif
 
     void CWorld_FindObjectsInRange(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 repeat) __asm__("FUN_00194858");
     void CWorld_FindObjectsInRangeSectorList(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) __asm__("FUN_00194c10");
@@ -3291,10 +3297,32 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00199b68);
 #endif
 
+#ifdef NON_MATCHING
+u32 CWorld_GetCurrentPlayer(void) {
+    return D_006F4D14;
+}
+#else
 u32 FUN_00199bb8(void) {
     return D_006F4D14;
 }
+#endif
 
+#ifdef NON_MATCHING
+void CWorld_ClearPlayerData(s32 clearColModel, u32 playerMask) {
+    if (playerMask == 0xFFFF && clearColModel != 0) {
+        u8* player = D_004E4910;
+        s32 i = 0;
+        do {
+            i--;
+            FUN_00288440(player + 0x10);
+            player += 0x190;
+        } while (i != -1);
+        D_004E4AA0 = NULL;
+        for (s32 j = 0x1F; j != -1; j--) {}
+        for (s32 j = 0x1F; j != -1; j--) {}
+    }
+}
+#else
 void FUN_00199bc8(s32 a0, u32 a1) {
     if (a1 == 0xFFFF && a0 != 0) {
         u8* player = D_004E4910;
@@ -3309,7 +3337,14 @@ void FUN_00199bc8(s32 a0, u32 a1) {
         for (s32 j = 0x1F; j != -1; j--) {}
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CWorld_ResetPlayerData(void) {
+    CWorld_ClearPlayerData(1, 0xFFFF);
+}
+#else
 void FUN_00199c80(void) {
     FUN_00199bc8(1, 0xFFFF);
 }
+#endif
