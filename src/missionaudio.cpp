@@ -1847,12 +1847,27 @@ void FUN_0010e328(void* param_1, s32 param_2, s32 param_3, u32 param_4, s32 para
     D_004CDC40.unk234[param_2] = param_5;
 }
 
+struct MissionAudioState {
+    u8 pad00[0x04];         // 0x00
+    u8 m_nMusicVolume;      // 0x04
+    u8 m_nSfxVolume;        // 0x05
+    u8 pad06;               // 0x06
+    u8 m_nMasterVolume;     // 0x07
+    u8 m_nFadeVolume;       // 0x08
+    u8 pad09[0x03];         // 0x09
+    s32 m_nLastActiveTime;  // 0x0C
+    u8 m_nStreamVolume;     // 0x10
+    u8 m_nStreamPan;        // 0x11
+    u8 m_bUseMusicVolume;   // 0x12
+};
+
 #ifdef NON_MATCHING
-s32 FUN_0010e360(void* param_1, u8 param_2, s32 param_3) {
-    (void)param_1;
-    if (param_2 < 8) {
+s32 StartMissionAudioSlot(void* audioState, u8 slot, s32 sampleId) __asm__("FUN_0010e360");
+s32 StartMissionAudioSlot(void* audioState, u8 slot, s32 sampleId) {
+    (void)audioState;
+    if (slot < 8) {
         D_00481908 = 300;
-        FUN_0010d6b0(param_3, param_2);
+        FUN_0010d6b0(sampleId, slot);
         return 1;
     }
     return 0;
@@ -1885,19 +1900,20 @@ s8 FUN_0010e418(s32 param_1, u32 param_2) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0010e448(u8* param_1) {
+void ServiceMissionAudio(MissionAudioState* state) __asm__("FUN_0010e448");
+void ServiceMissionAudio(MissionAudioState* state) {
     if (D_00481900 != 0) {
         return;
     }
-    u8 v = param_1[8];
-    u32 newV = v;
-    if (v < 0x7f) {
-        newV = v + 4;
-        if (newV > 0x7f) {
-            newV = 0x7f;
+    u8 fadeVolume = state->m_nFadeVolume;
+    u32 newFadeVolume = fadeVolume;
+    if (fadeVolume < 0x7f) {
+        newFadeVolume = fadeVolume + 4;
+        if (newFadeVolume > 0x7f) {
+            newFadeVolume = 0x7f;
         }
     }
-    FUN_0010e320(param_1, (u8)newV);
+    FUN_0010e320(reinterpret_cast<u8*>(state), newFadeVolume & 0xff);
 
     u8 active = 0;
     for (u32 i = 0; i < 5; i++) {
@@ -1908,18 +1924,18 @@ void FUN_0010e448(u8* param_1) {
     }
 
     if (active) {
-        *(s32*)(param_1 + 0xc) = D_004CD104;
-        f32 f = D_00481918 - D_004CDA24;
-        if (f < D_00481914) {
-            f = D_00481914;
+        state->m_nLastActiveTime = D_004CD104;
+        f32 volumeScale = D_00481918 - D_004CDA24;
+        if (volumeScale < D_00481914) {
+            volumeScale = D_00481914;
         }
-        D_00481918 = f;
+        D_00481918 = volumeScale;
     } else {
-        f32 f = D_00481918 + D_004CDA28;
-        if (f > 1.0f) {
-            f = 1.0f;
+        f32 volumeScale = D_00481918 + D_004CDA28;
+        if (volumeScale > 1.0f) {
+            volumeScale = 1.0f;
         }
-        D_00481918 = f;
+        D_00481918 = volumeScale;
     }
 
     FUN_0046ad58(D_004D3D40, 0xb0000, 0, &D_004CDC40, 0x5a4, &D_004CE300, 0x5a4, 0, 0);
@@ -1977,37 +1993,39 @@ s32 FUN_0010e6f0(void) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_0010e780(u8* param_1, u8 param_2, u8 param_3, s32 param_4, u8 param_5, u8 param_6) {
-    (void)param_4;
-    u32 vol = param_2;
-    param_1[0x10] = param_2;
-    param_1[0x11] = param_3;
-    param_1[0x12] = param_5;
+void SetMissionAudioStreamVolume(MissionAudioState* state, u8 volume, u8 pan, s32 unused, u8 useMusicVolume, u8 isSecondary) __asm__("FUN_0010e780");
+void SetMissionAudioStreamVolume(MissionAudioState* state, u8 volume, u8 pan, s32 unused, u8 useMusicVolume, u8 isSecondary) {
+    (void)unused;
+    state->m_nStreamVolume = volume;
+    state->m_nStreamPan = pan;
+    state->m_bUseMusicVolume = useMusicVolume;
 
+    u32 vol = volume;
     u32 left;
     u32 right;
-    if (param_3 < 0x40) {
-        right = ((s32)param_3 * 2 * (s32)vol) / 0x7f;
+    if (pan < 0x40) {
+        right = (pan * 2 * vol) / 0x7f;
         left = vol;
     } else {
-        left = (s32)((0x7f - (u32)param_3) * vol) >> 6;
+        left = (s32)((0x7f - pan) * vol) >> 6;
         right = vol;
     }
 
-    u8 master = (param_5 == 0) ? param_1[5] : param_1[4];
-    u32 lvol = ((left * master * (u32)param_1[7]) / 0x3f01) << 8;
-    u32 rvol = ((right * master * (u32)param_1[7]) / 0x3f01) << 8;
-    if (lvol > 0x3fff) {
-        lvol = 0x3fff;
+    u8 categoryVolume = (useMusicVolume == 0) ? state->m_nSfxVolume : state->m_nMusicVolume;
+    u32 masterVolume = state->m_nMasterVolume;
+    u32 leftOut = ((left * categoryVolume * masterVolume) / 0x3f01) << 8;
+    u32 rightOut = ((right * categoryVolume * masterVolume) / 0x3f01) << 8;
+    if (leftOut > 0x3fff) {
+        leftOut = 0x3fff;
     }
-    if (rvol > 0x3fff) {
-        rvol = 0x3fff;
+    if (rightOut > 0x3fff) {
+        rightOut = 0x3fff;
     }
-    u32 packed = (lvol << 16) | rvol;
-    if (param_6 != 0) {
-        FUN_0010dd50(0xc00, (s32)packed);
+    u32 packedVolume = (leftOut << 16) | rightOut;
+    if (isSecondary != 0) {
+        FUN_0010dd50(0xc00, packedVolume);
     } else {
-        FUN_0010dd50(0xb00, (s32)packed);
+        FUN_0010dd50(0xb00, packedVolume);
     }
 }
 #else
