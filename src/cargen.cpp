@@ -462,11 +462,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2d58);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d2e98(CRunningScript* script) {
+s64 ScriptCommand_IsCarInWater(CRunningScript* script) __asm__("FUN_003d2e98");
+s64 ScriptCommand_IsCarInWater(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    bool flag = (veh != NULL) && (veh->m_bIsInWater != 0);
-    script->UpdateCompareFlag(flag);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    bool isInWater = (vehicle != NULL) && (vehicle->m_bIsInWater != 0);
+    script->UpdateCompareFlag(isInWater);
     return 0;
 }
 #else
@@ -476,20 +477,22 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2e98);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d2f80(CRunningScript* script) {
+s64 ScriptCommand_CarGotoCoordinatesAccurate(CRunningScript* script) __asm__("FUN_003d2f80");
+s64 ScriptCommand_CarGotoCoordinatesAccurate(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = *(f32*)&D_0050DEF8[3];
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32 x = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
+    f32 y = *reinterpret_cast<f32*>(&D_0050DEF8[2]);
+    f32 z = *reinterpret_cast<f32*>(&D_0050DEF8[3]);
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    z += veh->GetDistanceFromCentreOfMassToBaseOfModel();
-    if (veh->AutoPilot.m_nCarMission >= 12 && veh->AutoPilot.m_nCarMission < 14) {
-        f32 dx = veh->AutoPilot.m_vecDestinationCoors.x - x;
-        f32 dy = veh->AutoPilot.m_vecDestinationCoors.y - y;
-        f32 dz = veh->AutoPilot.m_vecDestinationCoors.z - z;
+    z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+    if (vehicle->AutoPilot.m_nCarMission >= MISSION_GOTOCOORDS_ACCURATE &&
+        vehicle->AutoPilot.m_nCarMission < MISSION_GOTO_COORDS_STRAIGHT_ACCURATE + 1) {
+        f32 dx = vehicle->AutoPilot.m_vecDestinationCoors.x - x;
+        f32 dy = vehicle->AutoPilot.m_vecDestinationCoors.y - y;
+        f32 dz = vehicle->AutoPilot.m_vecDestinationCoors.z - z;
         if (dx * dx + dy * dy + dz * dz < 0.1f * 0.1f) {
             return 0;
         }
@@ -498,15 +501,15 @@ s64 FUN_003d2f80(CRunningScript* script) {
     dest.x = x;
     dest.y = y;
     dest.z = z;
-    veh->AutoPilot.m_nCarMission = (FUN_0043b858(veh, &dest, 0) != 0)
+    vehicle->AutoPilot.m_nCarMission = (FUN_0043b858(vehicle, &dest, 0) != 0)
         ? MISSION_GOTO_COORDS_STRAIGHT_ACCURATE
         : MISSION_GOTOCOORDS_ACCURATE;
-    veh->m_nFlags = (veh->m_nFlags & ~0x1F1ULL) | 0x30ULL;
-    veh->m_bEngineOn = true;
-    if (veh->AutoPilot.m_nCruiseSpeed < 2) {
-        veh->AutoPilot.m_nCruiseSpeed = 1;
+    vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F1ULL) | 0x30ULL;
+    vehicle->m_bEngineOn = true;
+    if (vehicle->AutoPilot.m_nCruiseSpeed < 2) {
+        vehicle->AutoPilot.m_nCruiseSpeed = 1;
     }
-    veh->AutoPilot.m_nAntiReverseTimer = D_004CD104;
+    vehicle->AutoPilot.m_nAntiReverseTimer = D_004CD104;
     return 0;
 }
 #else
@@ -516,25 +519,26 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2f80);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d3150(CRunningScript* script) {
+s64 ScriptCommand_IsCarOnScreen(CRunningScript* script) __asm__("FUN_003d3150");
+s64 ScriptCommand_IsCarOnScreen(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    CBaseModelInfo* model = CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex];
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    CBaseModelInfo* model = CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex];
     CColModel* colModel = model->GetColModel();
     const CVector& center = colModel->m_boundSphere.m_vecCenter;
     CVectorPad pos;
-    pos.x = veh->m_matrix.right.x * center.x +
-            veh->m_matrix.up.x * center.y +
-            veh->m_matrix.at.x * center.z +
-            veh->m_matrix.pos.x;
-    pos.y = veh->m_matrix.right.y * center.x +
-            veh->m_matrix.up.y * center.y +
-            veh->m_matrix.at.y * center.z +
-            veh->m_matrix.pos.y;
-    pos.z = veh->m_matrix.right.z * center.x +
-            veh->m_matrix.up.z * center.y +
-            veh->m_matrix.at.z * center.z +
-            veh->m_matrix.pos.z;
+    pos.x = vehicle->m_matrix.right.x * center.x +
+            vehicle->m_matrix.up.x * center.y +
+            vehicle->m_matrix.at.x * center.z +
+            vehicle->m_matrix.pos.x;
+    pos.y = vehicle->m_matrix.right.y * center.x +
+            vehicle->m_matrix.up.y * center.y +
+            vehicle->m_matrix.at.y * center.z +
+            vehicle->m_matrix.pos.y;
+    pos.z = vehicle->m_matrix.right.z * center.x +
+            vehicle->m_matrix.up.z * center.y +
+            vehicle->m_matrix.at.z * center.z +
+            vehicle->m_matrix.pos.z;
     bool visible = TheCamera.IsSphereVisible(colModel->m_boundSphere.m_fRadius, &pos,
                                              &TheCamera.m_cameraMatrix);
     script->UpdateCompareFlag(visible);
