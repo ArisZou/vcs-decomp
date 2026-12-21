@@ -3857,7 +3857,8 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416a80);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00416f08(u8* script) {
+s32 ScriptCmd_ComparePeds(u8* script) __asm__("FUN_00416f08");
+s32 ScriptCmd_ComparePeds(u8* script) {
     CollectParameters(script, 2);
     u8* ped1 = GetPed(PARAM_I(0));
     u8* ped2 = GetPed(PARAM_I(1));
@@ -3894,7 +3895,8 @@ s32 FUN_00417098(u8* script) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_00417130(u8* script) {
+s32 ScriptCmd_CreateRandomChar(u8* script) __asm__("FUN_00417130");
+s32 ScriptCmd_CreateRandomChar(u8* script) {
     CollectParameters(script, 3);
     f32 ppos[4];
     FUN_0024a0d8(ppos, D_004E4910 + (u32)D_004CD128 * 100);
@@ -3937,7 +3939,7 @@ s32 FUN_00417130(u8* script) {
         pos[2] = FUN_00196778(pos[0], pos[1]);
     }
     pos[2] += 1.0f;
-    ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos[0], pos[1], pos[2]);
+    ResetPedRotationAndSetPos(ped, pos[0], pos[1], pos[2]);
     FUN_0025a428(pos, ped, script);
     ped[0x138] = FUN_00367880(D_00488C60, pos);
     if (script[0x20A] != 0) {
@@ -3969,7 +3971,8 @@ s32 FUN_004175e8(u8* script) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_00417680(u8* script) {
+s32 ScriptCmd_IsCharNotUsingSpecialWeapon(u8* script) __asm__("FUN_00417680");
+s32 ScriptCmd_IsCharNotUsingSpecialWeapon(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     s32 wep = *(s32*)(ped + 0x550);
