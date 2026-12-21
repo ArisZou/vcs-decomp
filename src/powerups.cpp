@@ -610,8 +610,44 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00307900);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-extern "C" s32 FUN_003087b8(CPed* ped) {
+namespace {
+    extern "C" {
+        u32 GetRandomNumber(void) __asm__("FUN_00408058");
+        s64 MultiplyRandomHigh(u32 seed, s32 range) __asm__("FUN_00443bc8");
+        void ClearDuck(CPed* ped, s32 arg) __asm__("FUN_0030a468");
+        void SetDuck(CPed* ped, s32 time, s32 force) __asm__("FUN_0030a150");
+        CEntity* GetSeekTarget(CPed* ped) __asm__("FUN_00218990");
+        void SetSeekTarget(CPed* ped, CEntity* target) __asm__("FUN_00218478");
+        void SetSeekPos(CPed* ped, CVectorPad* pos) __asm__("FUN_00218500");
+        void RegisterEntityReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
+        void SetAimFlag(CPed* ped, CEntity* target) __asm__("FUN_001f1358");
+        void SetSeek(f32 radius, CPed* ped, CVectorPad* pos) __asm__("FUN_00203e90");
+        void ClearPointGunAt(CPed* ped) __asm__("FUN_001d0820");
+        void FindObjectsInRange(f32 radius, CVectorPad* pos, s32 ignoreTemp, s16* outCount,
+                                s32 maxCount, CEntity** outEntities, s32 buildings,
+                                s32 vehicles, s32 peds) __asm__("FUN_00194858");
+        s32 TestSphereAgainstWorld(f32 radius, CVectorPad* pos, CEntity* ignoreEntity,
+                                   s32 buildings, s32 vehicles, s32 peds, s32 objects,
+                                   s32 dummies, s32 checkSeeThrough) __asm__("FUN_00197908");
+        void SetCarInObjective(CPed* ped, CVehicle* veh) __asm__("FUN_00219688");
+        s32 PedSeek(CPed* ped) __asm__("FUN_00204c40");
+        void SetPedIdle(CPed* ped) __asm__("FUN_00201ef0");
+    }
+
+    inline s32 GetRandomRangeOffset(s32 range) {
+        return static_cast<s32>((MultiplyRandomHigh(GetRandomNumber(), range) << 1) >> 32);
+    }
+
+    inline void SetMoveAnim(CPed* ped, s32 arg) {
+        typedef void (*SetMoveAnimFn)(CPed*, s32);
+        reinterpret_cast<SetMoveAnimFn*>(ped->m_vtable)[0x80 / 4](ped, arg);
+    }
+}
+
+s32 DuckAndCover(CPed* ped) __asm__("FUN_003087b8");
+
+// Logic-verified against SLUS_215.90 (CPed::DuckAndCover).
+s32 DuckAndCover(CPed* ped) {
     CPed* target = ped->m_pedInObjective;
     if (target == NULL) {
         return 0;
@@ -620,124 +656,115 @@ extern "C" s32 FUN_003087b8(CPed* ped) {
         return 0;
     }
 
-    u64 flags = ped->m_nPedFlags0;
-    if ((flags & 0x20000000000ULL) != 0) {
+    if (ped->bKindaStayInSamePlace) {
         if (ped->m_leaveCarTimer < D_004CD104) {
-            if ((flags & 0x200000000000ULL) != 0) {
-                FUN_0030a468(ped, 1);
-                flags = ped->m_nPedFlags0;
+            if (ped->bIsDucking) {
+                ClearDuck(ped, 1);
             }
             ped->m_headingRate = 10.0f;
-            ped->m_nPedFlags0 = flags & 0xff7fefffffffffffULL;
-            u32 now = D_004CD104;
-            s32 delay = (s32)((FUN_00443bc8(FUN_00408058(), 4000) << 1) >> 32);
-            ped->m_duckAndCoverTimer = now + (u32)delay + 9000;
+            ped->bCrouchWhenShooting = 0;
+            ped->bDuckAndCover = 0;
+            const u32 now = D_004CD104;
+            const s32 delay = GetRandomRangeOffset(4000);
+            ped->m_duckAndCoverTimer = now + static_cast<u32>(delay) + 9000;
 
-            CEntity* targetEntity = FUN_00218990(ped);
-            if (targetEntity == NULL) {
+            CEntity* seekTarget = GetSeekTarget(ped);
+            if (seekTarget == NULL) {
                 return 0;
             }
-            CEntity* targetEntity2 = FUN_00218990(ped);
-            if (targetEntity2->IsVehicle()) {
-                CEntity* targetEntity3 = FUN_00218990(ped);
-                ((CVehicle*)targetEntity3)->m_nUnk270--;
+            if (GetSeekTarget(ped)->IsVehicle()) {
+                static_cast<CVehicle*>(GetSeekTarget(ped))->m_numPedsUseItAsCover--;
             }
             return 0;
         }
 
-        if (ped->m_pSeekTarget == NULL || ped->m_pSeekTarget != (CEntity*)target) {
-            ped->m_pSeekTarget = (CEntity*)target;
-            FUN_0036d480(target, &ped->m_pSeekTarget);
-            flags = ped->m_nPedFlags0;
+        if (ped->m_pSeekTarget == NULL || ped->m_pSeekTarget != static_cast<CEntity*>(target)) {
+            ped->m_pSeekTarget = static_cast<CEntity*>(target);
+            RegisterEntityReference(target, &ped->m_pSeekTarget);
         }
-        if ((flags & 0x100ULL) == 0) {
-            FUN_001f1358(ped, target);
+        if (!ped->bIsAimingGun) {
+            SetAimFlag(ped, target);
             return 0;
         }
         return 0;
     }
 
-    s16 entityCount = 0;
-    CEntity* entities[8];
-    bool bFoundVehicle = false;
+    s16 vehicleCount = 0;
+    CEntity* vehicles[8];
+    bool justDucked = false;
     f32 bestDistSq = 225.0f;
     CVehicle* bestVehicle = NULL;
 
-    if ((flags & 0x200000000000ULL) != 0) {
-        FUN_0030a468(ped, 1);
+    if (ped->bIsDucking) {
+        ClearDuck(ped, 1);
     }
-    ped->m_nPedFlags0 &= 0xffffefffffffffffULL;
+    ped->bCrouchWhenShooting = 0;
 
-    bool bSlotHandled = false;
+    bool duckingWithoutVeh = false;
     if (ped->m_leaveCarTimer < D_004CD104) {
         CPlayerPedData* targetData = target->m_pPlayerData;
 
         for (s32 i = 0; i < 6; i++) {
             CPlayerPedDataSlot* slot = &targetData->m_aSlots[i];
-            if (slot->m_pEntity == (CEntity*)ped) {
-                CVectorPad myPos;
-                FUN_002189e0(&myPos, ped);
-                bSlotHandled = true;
-                if (!(myPos == slot->m_vecPos)) {
+            if (slot->m_pEntity == static_cast<CEntity*>(ped)) {
+                CVectorPad seekPos;
+                GetPedSeekPos(&seekPos, ped);
+                duckingWithoutVeh = true;
+                if (!(seekPos == slot->m_vecPos)) {
                     CVectorPad slotPos = slot->m_vecPos;
-                    FUN_00203e90(1.0f, ped, &slotPos);
+                    SetSeek(1.0f, ped, &slotPos);
                     if ((slot->m_nFlags & 1) == 0) {
-                        ped->m_nPedFlags0 &= ~0x100000000000ULL;
+                        ped->bCrouchWhenShooting = 0;
                     } else {
-                        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 100) << 1) >> 32);
-                        ped->m_nPedFlags0 &= ~0x100000000000ULL;
-                        if (rnd < 15) {
-                            ped->m_nPedFlags0 |= 0x100000000000ULL;
-                        }
+                        const s32 rnd = GetRandomRangeOffset(100);
+                        ped->bCrouchWhenShooting = (rnd < 15) ? 1 : 0;
                     }
                     ped->m_attackTimer = D_004CD104 + 1000;
-                    ped->m_nPedFlags0 |= 0x80000000000000ULL;
+                    ped->bDuckAndCover = 1;
                 }
                 break;
             }
         }
 
-        if (!bSlotHandled) {
+        if (!duckingWithoutVeh) {
             for (s32 i = 0; i < 6; i++) {
                 CPlayerPedDataSlot* slot = &targetData->m_aSlots[i];
                 if (slot->m_pEntity == NULL && slot->m_vecPos.x != 0.0f) {
-                    slot->m_pEntity = (CEntity*)ped;
+                    slot->m_pEntity = static_cast<CEntity*>(ped);
                     if ((slot->m_nFlags & 1) == 0) {
-                        ped->m_nPedFlags0 &= ~0x100000000000ULL;
+                        ped->bCrouchWhenShooting = 0;
                     } else {
-                        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 100) << 1) >> 32);
-                        ped->m_nPedFlags0 &= ~0x100000000000ULL;
-                        if (rnd < 25) {
-                            ped->m_nPedFlags0 |= 0x100000000000ULL;
-                        }
+                        const s32 rnd = GetRandomRangeOffset(100);
+                        ped->bCrouchWhenShooting = (rnd < 25) ? 1 : 0;
                     }
-                    bFoundVehicle = true;
-                    bSlotHandled = true;
+                    justDucked = true;
+                    duckingWithoutVeh = true;
                     CVectorPad slotPos = slot->m_vecPos;
-                    FUN_00203e90(1.0f, ped, &slotPos);
+                    SetSeek(1.0f, ped, &slotPos);
                     ped->m_headingRate = 15.0f;
-                    FUN_001d0820(ped);
-                    ped->m_nPedFlags0 |= 0x80000000004000ULL;
+                    ClearPointGunAt(ped);
+                    ped->bIsRunning = 1;
+                    ped->bDuckAndCover = 1;
                     ped->m_leaveCarTimer = D_004CD104 + 500;
                     break;
                 }
             }
 
-            if (!bSlotHandled) {
+            if (!duckingWithoutVeh) {
                 CVectorPad searchPos = ped->m_matrix.pos;
-                FUN_00194858(15.0f, &searchPos, 1, &entityCount, 6, entities, 0, 1, 0);
+                FindObjectsInRange(15.0f, &searchPos, 1, &vehicleCount, 6, vehicles, 0, 1, 0);
             }
         }
 
-        if (entityCount > 0) {
-            CVectorPad myPos = ped->m_matrix.pos;
-            for (s32 i = 0; i < (s32)entityCount; i++) {
-                CVehicle* veh = (CVehicle*)entities[i];
+        if (vehicleCount > 0) {
+            const CVectorPad myPos = ped->m_matrix.pos;
+            for (s32 i = 0; i < static_cast<s32>(vehicleCount); i++) {
+                CVehicle* veh = static_cast<CVehicle*>(vehicles[i]);
                 if (veh->m_vehType == 0 &&
                     veh->m_vecFrictionMoveSpeed.Magnitude() <= 0.02f &&
                     !veh->m_bIsVan && !veh->m_bIsBus && !veh->m_bIsBig &&
-                    veh->m_nUnk270 < 3) {
-                    f32 distSq = (myPos - veh->m_matrix.pos).MagnitudeSqr();
+                    veh->m_numPedsUseItAsCover < 3) {
+                    const f32 distSq = (myPos - veh->m_matrix.pos).MagnitudeSqr();
                     if (distSq < bestDistSq) {
                         bestDistSq = distSq;
                         bestVehicle = veh;
@@ -748,11 +775,11 @@ extern "C" s32 FUN_003087b8(CPed* ped) {
     }
 
     if (bestVehicle == NULL) {
-        if (!bSlotHandled) {
-            ped->m_nPedFlags0 &= 0xff7fffffffffffffULL;
+        if (!duckingWithoutVeh) {
+            ped->bDuckAndCover = 0;
         }
     } else {
-        CAutomobile* vehicle = (CAutomobile*)bestVehicle;
+        CAutomobile* vehicle = static_cast<CAutomobile*>(bestVehicle);
         CVectorPad doorPos1;
         CVectorPad doorPos2;
         vehicle->GetComponentWorldPosition(2, doorPos1);
@@ -765,58 +792,59 @@ extern "C" s32 FUN_003087b8(CPed* ped) {
         midPos.pad = vehicle->m_matrix.pos.pad;
 
         f32 sideY;
-        if (vehicle->m_nUnk270 == 1) {
+        if (vehicle->m_numPedsUseItAsCover == 1) {
             sideY = 0.5f;
-        } else if (vehicle->m_nUnk270 == 2) {
+        } else if (vehicle->m_numPedsUseItAsCover == 2) {
             sideY = -0.5f;
         } else {
             sideY = 0.0f;
         }
 
-        CVectorPad offsetA(1.5f, sideY, 0.0f);
-        CVectorPad offsetB(-1.5f, sideY, 0.0f);
-        offsetA.pad = midPos.pad;
-        offsetB.pad = midPos.pad;
+        CVectorPad rightOffset(1.5f, sideY, 0.0f);
+        CVectorPad leftOffset(-1.5f, sideY, 0.0f);
+        rightOffset.pad = midPos.pad;
+        leftOffset.pad = midPos.pad;
 
         CObjectPlaceable placeable;
         placeable.m_matrix = vehicle->m_matrix;
         placeable.m_pMatrix = NULL;
-        placeable.m_nFlags &= ~1ULL;
+        placeable.m_bOwnsMatrix = 0;
 
-        CVectorPad posA = placeable.m_matrix * offsetA;
-        CVectorPad posB = placeable.m_matrix * offsetB;
-        CVectorPad targetPos = target->m_matrix.pos;
-        f32 distASq = (targetPos - posA).MagnitudeSqr();
-        f32 distBSq = (targetPos - posB).MagnitudeSqr();
-        CVectorPad chosenPos = (distBSq < distASq) ? posA : posB;
+        const CVectorPad rightPos = placeable.m_matrix * rightOffset;
+        const CVectorPad leftPos = placeable.m_matrix * leftOffset;
+        const CVectorPad targetPos = target->m_matrix.pos;
+        const f32 distRightSq = (targetPos - rightPos).MagnitudeSqr();
+        const f32 distLeftSq = (targetPos - leftPos).MagnitudeSqr();
+        CVectorPad duckPos = (distLeftSq < distRightSq) ? rightPos : leftPos;
 
-        if (FUN_00197908(0.5f, &chosenPos, NULL, 1, 1, 1, 0, 0, 0) == 0) {
-            u32 now = D_004CD104;
-            s32 delay = (s32)((FUN_00443bc8(FUN_00408058(), 5000) << 1) >> 32);
-            ped->m_duckAndCoverTimer = now + (u32)delay + 10000;
-            ped->m_nPedFlags0 &= 0xff7fffffffffffffULL;
+        if (TestSphereAgainstWorld(0.5f, &duckPos, NULL, 1, 1, 1, 0, 0, 0) == 0) {
+            const u32 now = D_004CD104;
+            const s32 delay = GetRandomRangeOffset(5000);
+            ped->m_duckAndCoverTimer = now + static_cast<u32>(delay) + 10000;
+            ped->bDuckAndCover = 0;
         } else {
-            bFoundVehicle = true;
-            CVectorPad movePos = chosenPos;
-            FUN_00203e90(1.0f, ped, &movePos);
+            justDucked = true;
+            CVectorPad movePos = duckPos;
+            SetSeek(1.0f, ped, &movePos);
             ped->m_headingRate = 15.0f;
-            ped->m_nPedFlags0 |= 0x80000000004000ULL;
+            ped->bIsRunning = 1;
+            ped->bDuckAndCover = 1;
             ped->m_leaveCarTimer = D_004CD104 + 500;
             if (vehicle->m_bIsLawEnforcer) {
-                FUN_00219688(ped, vehicle);
+                SetCarInObjective(ped, vehicle);
             }
-            FUN_00218478(ped, vehicle);
-            FUN_001d0820(ped);
+            SetSeekTarget(ped, vehicle);
+            ClearPointGunAt(ped);
         }
     }
 
-    if (!bFoundVehicle && (ped->m_nPedFlags0 & 0x80000000000000ULL) == 0) {
+    if (!justDucked && !ped->bDuckAndCover) {
         return 0;
     }
 
-    if (FUN_00204c40(ped) == 0) {
-        if (ped->m_nMoveState == 1) {
-            ped->m_nPedFlags0 &= 0xff7fffffffffffffULL;
+    if (PedSeek(ped) == 0) {
+        if (ped->m_nMoveState == CPed::PEDMOVE_STILL) {
+            ped->bDuckAndCover = 0;
             return 0;
         }
         return 1;
@@ -824,35 +852,32 @@ extern "C" s32 FUN_003087b8(CPed* ped) {
 
     CVectorPad zeroPos(0.0f, 0.0f, 0.0f);
     zeroPos.pad = 0.0f;
-    ped->m_nPedFlags0 = (ped->m_nPedFlags0 & ~0x80000000000000ULL) | 0x20000000000ULL;
-    FUN_00218500(ped, &zeroPos);
+    ped->bDuckAndCover = 0;
+    ped->bKindaStayInSamePlace = 1;
+    SetSeekPos(ped, &zeroPos);
 
-    CEntity* targetEntity = FUN_00218990(ped);
-    if (targetEntity != NULL) {
-        CEntity* targetEntity2 = FUN_00218990(ped);
-        if (targetEntity2->IsVehicle()) {
-            CEntity* targetEntity3 = FUN_00218990(ped);
-            ((CVehicle*)targetEntity3)->m_nUnk270++;
-        }
+    CEntity* seekTarget = GetSeekTarget(ped);
+    if (seekTarget != NULL && GetSeekTarget(ped)->IsVehicle()) {
+        static_cast<CVehicle*>(GetSeekTarget(ped))->m_numPedsUseItAsCover++;
     }
 
-    FUN_00201ef0(ped);
-    ped->SetMoveState(1);
-    ((void (*)(CPed*, s32))((void**)ped->m_vtable)[0x80 / 4])(ped, 0);
+    SetPedIdle(ped);
+    ped->SetMoveState(CPed::PEDMOVE_STILL);
+    SetMoveAnim(ped, 0);
 
-    if (ped->m_pSeekTarget != (CEntity*)target) {
-        ped->m_pSeekTarget = (CEntity*)target;
+    if (ped->m_pSeekTarget != static_cast<CEntity*>(target)) {
+        ped->m_pSeekTarget = static_cast<CEntity*>(target);
         if (target != NULL) {
-            FUN_0036d480(target, &ped->m_pSeekTarget);
+            RegisterEntityReference(target, &ped->m_pSeekTarget);
         }
     }
 
-    u32 now = D_004CD104;
-    s32 delay = (s32)((FUN_00443bc8(FUN_00408058(), 3000) << 1) >> 32);
-    ped->m_nPedFlags0 |= 0x100000000000ULL;
-    ped->m_leaveCarTimer = now + (u32)delay + 3000;
-    delay = (s32)((FUN_00443bc8(FUN_00408058(), 3000) << 1) >> 32);
-    FUN_0030a150(ped, delay + 2000, 1);
+    const u32 now = D_004CD104;
+    s32 delay = GetRandomRangeOffset(3000);
+    ped->bCrouchWhenShooting = 1;
+    ped->m_leaveCarTimer = now + static_cast<u32>(delay) + 3000;
+    delay = GetRandomRangeOffset(3000);
+    SetDuck(ped, delay + 2000, 1);
     return 0;
 }
 #else
@@ -860,72 +885,92 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003087b8);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-extern "C" CVectorPad FUN_003095d8(CVehicle* pVehicle, s32 component, f32 seatPosMult, CPed* pPed) {
-    CObjectPlaceable placeable;
-    placeable.m_matrix = pVehicle->m_matrix;
-    placeable.m_pMatrix = NULL;
-    placeable.m_nFlags &= ~1ULL;
-
-    bool bBike = false;
-    if (FUN_0047eed8(pVehicle) == 6) {
-        bBike = true;
-    } else if (FUN_0047eed8(pVehicle) == 8) {
-        bBike = true;
-    } else if (FUN_0047eed8(pVehicle) == 9) {
-        bBike = true;
-    } else if (FUN_0047eed8(pVehicle) == 2) {
-        bBike = true;
+namespace {
+    extern "C" {
+        s32 GetVehicleSubType(CVehicle* veh) __asm__("FUN_0047eed8");
+        void AdjustBikeSeatPos(CPed* ped, CVectorPad* seatPos) __asm__("FUN_00214ad0");
+        f32* GetAnimOffset(u8* table, s32 animType, s32 animId) __asm__("FUN_0030b280");
+        CAnimBlendAssociation* GetPedEntryAnimAssoc(CPed* ped) __asm__("FUN_00219438");
+        s32 GetBikeEntryAnimId(CVehicle* veh, s32 arg) __asm__("FUN_00346898");
+        void GetCorrectedWorldDoorPosition(CVehicle* bike, CVectorPad* out,
+                                           CVectorPad* doorOffset, CVectorPad* doorPos) __asm__("FUN_003f1b80");
+        CVectorPad* GetLocalPositionToOpenCarDoor(f32 seatPosMult, CVectorPad* out, CVehicle* veh,
+                                                  s32 component, CPed* ped, s32 arg) __asm__("FUN_00309ae0");
     }
 
+    inline s32 GetBikeAnimType(CVehicle* veh) {
+        typedef s32 (*GetBikeAnimTypeFn)(CVehicle*);
+        return reinterpret_cast<GetBikeAnimTypeFn*>(veh->m_vtable)[0xC0 / 4](veh);
+    }
+
+    inline bool IsBikeLikeVehicle(CVehicle* veh) {
+        if (GetVehicleSubType(veh) == 6) {
+            return true;
+        }
+        if (GetVehicleSubType(veh) == 8) {
+            return true;
+        }
+        if (GetVehicleSubType(veh) == 9) {
+            return true;
+        }
+        return GetVehicleSubType(veh) == 2;
+    }
+}
+
+CVectorPad GetPositionToOpenCarDoor(CVehicle* vehicle, s32 component, f32 seatPosMult, CPed* ped) __asm__("FUN_003095d8");
+
+// Logic-verified against SLUS_215.90 (CPed::GetPositionToOpenCarDoor).
+CVectorPad GetPositionToOpenCarDoor(CVehicle* vehicle, s32 component, f32 seatPosMult, CPed* ped) {
+    CObjectPlaceable placeable;
+    placeable.m_matrix = vehicle->m_matrix;
+    placeable.m_pMatrix = NULL;
+    placeable.m_bOwnsMatrix = 0;
+
     CVectorPad result;
-    if (bBike) {
-        CVehicleModelInfo* modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->m_nModelIndex);
+    if (IsBikeLikeVehicle(vehicle)) {
+        CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(vehicle->m_nModelIndex));
         CVectorPad doorPos = modelInfo->GetFrontSeatPosn();
-        if (pPed != NULL) {
-            FUN_00214ad0(pPed, &doorPos);
+        if (ped != NULL) {
+            AdjustBikeSeatPos(ped, &doorPos);
         }
         if (component == CAR_WINDSCREEN) {
-            f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, 5, 0xC4);
+            const f32* animOffset = GetAnimOffset(reinterpret_cast<u8*>(D_004883A8), 5, 0xC4);
             CVectorPad localPos;
-            localPos.x = doorPos.x + pAnimOffset[0];
-            localPos.y = doorPos.y + pAnimOffset[1];
-            localPos.z = doorPos.z + pAnimOffset[2];
-            localPos.pad = pAnimOffset[3];
-            result = pVehicle->m_matrix * localPos;
+            localPos.x = doorPos.x + animOffset[0];
+            localPos.y = doorPos.y + animOffset[1];
+            localPos.z = doorPos.z + animOffset[2];
+            localPos.pad = animOffset[3];
+            result = vehicle->m_matrix * localPos;
             result.pad = localPos.pad;
         } else {
-            s32 animType = ((s32 (*)(CVehicle*))((void**)pVehicle->m_vtable)[0xC0 / 4])(pVehicle);
+            const s32 animType = GetBikeAnimType(vehicle);
             s32 animId;
-            if (animType == 5 && pPed != NULL && FUN_00219438(pPed) != NULL) {
-                CAnimBlendAssociation* pAssoc = FUN_00219438(pPed);
-                if (pAssoc->m_nAnimId == 0xC6) {
-                    animId = 0xC7;
-                } else {
-                    animId = FUN_00346898(pVehicle, 1);
-                }
+            if (animType == 5 && ped != NULL && GetPedEntryAnimAssoc(ped) != NULL &&
+                GetPedEntryAnimAssoc(ped)->m_nAnimId == 0xC6) {
+                animId = 0xC7;
             } else {
-                animId = FUN_00346898(pVehicle, 1);
+                animId = GetBikeEntryAnimId(vehicle, 1);
             }
 
-            f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, animType, animId);
+            const f32* animOffset = GetAnimOffset(reinterpret_cast<u8*>(D_004883A8), animType, animId);
             CVectorPad doorOffset;
-            doorOffset.x = pAnimOffset[0];
-            doorOffset.y = pAnimOffset[1];
-            doorOffset.z = pAnimOffset[2];
-            doorOffset.pad = pAnimOffset[3];
-            doorOffset.x += seatPosMult * ((tHandlingData*)pVehicle->m_pHandlingData)->m_fSeatOffsetDistance;
+            doorOffset.x = animOffset[0];
+            doorOffset.y = animOffset[1];
+            doorOffset.z = animOffset[2];
+            doorOffset.pad = animOffset[3];
+            const tHandlingData* handling = static_cast<tHandlingData*>(vehicle->m_pHandlingData);
+            doorOffset.x += seatPosMult * handling->m_fSeatOffsetDistance;
             if (component == CAR_DOOR_LR || component == CAR_DOOR_RR) {
                 doorPos = modelInfo->m_positions[5];
             }
             if (component == CAR_DOOR_LF || component == CAR_DOOR_LR) {
                 doorOffset.x = -doorOffset.x;
             }
-            FUN_003f1b80(pVehicle, &result, &doorOffset, &doorPos);
+            GetCorrectedWorldDoorPosition(vehicle, &result, &doorOffset, &doorPos);
         }
     } else {
         CVectorPad localPos;
-        FUN_00309ae0(seatPosMult, &localPos, pVehicle, component, pPed, 0);
+        GetLocalPositionToOpenCarDoor(seatPosMult, &localPos, vehicle, component, ped, 0);
         result = placeable.m_matrix * localPos;
         result.pad = localPos.pad;
     }

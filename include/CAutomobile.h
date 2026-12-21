@@ -461,7 +461,10 @@ public:
             u64 m_nFlags268Pad30_63 : 34;
         };
     };
-    u8 m_nUnk270;                   // 0x270
+    union {
+        u8 m_nUnk270;               // 0x270
+        u8 m_numPedsUseItAsCover;   // 0x270
+    };
     u8 m_nAmmoInClip;               // 0x271 (used by boat guns)
     u8 m_nRoadblockType;            // 0x272
     u8 m_bGarageTurnedLightsOff;    // 0x273
