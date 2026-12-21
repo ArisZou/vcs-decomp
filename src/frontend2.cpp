@@ -3132,12 +3132,12 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2558);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d25c8(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_IsCarUpright(CRunningScript* script) __asm__("FUN_003d25c8");
+u64 CRunningScript_IsCarUpright(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    u8* veh = (u8*)FUN_004717d0(D_00487A98, params[0].i);
-    script->UpdateCompareFlag(*(f32*)(veh + 0x28) >= 0.0f);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    script->UpdateCompareFlag(veh->GetUp().z >= 0.0f);
     return 0;
 }
 #else
@@ -3145,12 +3145,12 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d25c8);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d26c8(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_IsCarArmedWithAnyBomb(CRunningScript* script) __asm__("FUN_003d26c8");
+u64 CRunningScript_IsCarArmedWithAnyBomb(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    u8* veh = (u8*)FUN_004717d0(D_00487A98, params[0].i);
-    script->UpdateCompareFlag((*(u64*)(veh + 0x708) & 0x70000000000ULL) != 0);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, params[0].i));
+    script->UpdateCompareFlag(veh->m_nBombType != 0);
     return 0;
 }
 #else
@@ -3158,12 +3158,12 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d26c8);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d27a8(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_SetCarHealth(CRunningScript* script) __asm__("FUN_003d27a8");
+u64 CRunningScript_SetCarHealth(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 2, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
-    veh->m_fUnk27C = (f32)params[1].i;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    veh->m_fHealth = static_cast<f32>(params[1].i);
     return 0;
 }
 #else
