@@ -2975,7 +2975,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030e2d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030eaf0(CRunningScript* script) {
+extern "C" s32 ScriptCmd_SlideObject(CRunningScript* script) __asm__("FUN_0030eaf0");
+extern "C" s32 ScriptCmd_SlideObject(CRunningScript* script) {
     CObjectPlaceable placeable;
     CObjectPlaceable placeableCollision;
     placeable.m_pMatrix = NULL;
@@ -2983,15 +2984,16 @@ extern "C" s32 FUN_0030eaf0(CRunningScript* script) {
     placeableCollision.m_pMatrix = NULL;
     placeableCollision.m_nFlags &= ~1ULL;
 
-    FUN_00254b90((u8*)script, (u8*)script + 0x10, 8, D_0050DEF8);
-    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    f32* scriptParamsF = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 8, D_0050DEF8);
+    CEntity* obj = reinterpret_cast<CEntity*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
 
-    f32 targetX = *(f32*)&D_0050DEF8[1];
-    f32 targetY = *(f32*)&D_0050DEF8[2];
-    f32 targetZ = *(f32*)&D_0050DEF8[3];
-    f32 stepX = *(f32*)&D_0050DEF8[4];
-    f32 stepY = *(f32*)&D_0050DEF8[5];
-    f32 stepZ = *(f32*)&D_0050DEF8[6];
+    f32 targetX = scriptParamsF[1];
+    f32 targetY = scriptParamsF[2];
+    f32 targetZ = scriptParamsF[3];
+    f32 stepX = scriptParamsF[4];
+    f32 stepY = scriptParamsF[5];
+    f32 stepZ = scriptParamsF[6];
     s32 checkCollision = D_0050DEF8[7];
 
     placeable.m_matrix = obj->m_matrix;
@@ -3001,54 +3003,30 @@ extern "C" s32 FUN_0030eaf0(CRunningScript* script) {
     f32 absStepZ = __builtin_fabsf(worldStep.z);
 
     CVectorPad pos = obj->m_matrix.pos;
-    bool flag;
+    bool reached;
 
     if (pos.x == targetX && pos.y == targetY && pos.z == targetZ) {
-        flag = true;
+        reached = true;
     } else {
         f32 dx = pos.x - targetX;
         if (dx >= 0.0f) {
-            if (absStepX < dx) {
-                pos.x -= absStepX;
-            } else {
-                pos.x = targetX;
-            }
+            pos.x = (absStepX < dx) ? (pos.x - absStepX) : targetX;
         } else {
-            if (absStepX < -dx) {
-                pos.x += absStepX;
-            } else {
-                pos.x = targetX;
-            }
+            pos.x = (absStepX < -dx) ? (pos.x + absStepX) : targetX;
         }
 
         f32 dy = pos.y - targetY;
         if (dy >= 0.0f) {
-            if (absStepY < dy) {
-                pos.y -= absStepY;
-            } else {
-                pos.y = targetY;
-            }
+            pos.y = (absStepY < dy) ? (pos.y - absStepY) : targetY;
         } else {
-            if (absStepY < -dy) {
-                pos.y += absStepY;
-            } else {
-                pos.y = targetY;
-            }
+            pos.y = (absStepY < -dy) ? (pos.y + absStepY) : targetY;
         }
 
         f32 dz = pos.z - targetZ;
         if (dz >= 0.0f) {
-            if (absStepZ < dz) {
-                pos.z -= absStepZ;
-            } else {
-                pos.z = targetZ;
-            }
+            pos.z = (absStepZ < dz) ? (pos.z - absStepZ) : targetZ;
         } else {
-            if (absStepZ < -dz) {
-                pos.z += absStepZ;
-            } else {
-                pos.z = targetZ;
-            }
+            pos.z = (absStepZ < -dz) ? (pos.z + absStepZ) : targetZ;
         }
 
         bool blocked = false;
@@ -3107,17 +3085,17 @@ extern "C" s32 FUN_0030eaf0(CRunningScript* script) {
         }
 
         if (blocked) {
-            flag = true;
+            reached = true;
         } else {
             obj->Teleport(pos);
-            flag = (pos.x == targetX && pos.y == targetY && pos.z == targetZ);
+            reached = (pos.x == targetX && pos.y == targetY && pos.z == targetZ);
         }
     }
 
     if (script->m_bNotFlag != 0) {
-        flag = !flag;
+        reached = !reached;
     }
-    UpdatePowerUpCompareFlag(script, flag);
+    UpdatePowerUpCompareFlag(script, reached);
     return 0;
 }
 #else
@@ -3126,16 +3104,17 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030eaf0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030f420(u8* p) {
-    FUN_00254b90(p, p + 0x10, 5, D_0050DEF8);
-    CPhysical* other = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    CPhysical* self = (CPhysical*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
-    f32* params = (f32*)D_0050DEF8;
+extern "C" s32 ScriptCmd_AttachObjectToCar(CRunningScript* script) __asm__("FUN_0030f420");
+extern "C" s32 ScriptCmd_AttachObjectToCar(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 5, D_0050DEF8);
+    CPhysical* obj = reinterpret_cast<CPhysical*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
+    CPhysical* car = reinterpret_cast<CPhysical*>(FUN_004717d0(D_00487A98, D_0050DEF8[1]));
+    f32* scriptParamsF = reinterpret_cast<f32*>(D_0050DEF8);
     CVector offset;
-    offset.x = params[2];
-    offset.y = params[3];
-    offset.z = params[4];
-    FUN_00355f10(self, other, &offset);
+    offset.x = scriptParamsF[2];
+    offset.y = scriptParamsF[3];
+    offset.z = scriptParamsF[4];
+    FUN_00355f10(car, obj, &offset);
     return 0;
 }
 #else
@@ -3144,11 +3123,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f420);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_0030f4b0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+extern "C" s32 ScriptCmd_RemoveObject(CRunningScript* script) __asm__("FUN_0030f4b0");
+extern "C" s32 ScriptCmd_RemoveObject(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, D_0050DEF8);
     FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     u32 idx = D_004CD128;
-    u32 handle = *(u32*)(D_004E4910 + idx * 400);
+    u32 handle = *reinterpret_cast<u32*>(D_004E4910 + idx * 400);
     FUN_0023a6d0(handle, D_0050DEF8[0]);
     return 0;
 }
