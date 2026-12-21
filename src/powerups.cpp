@@ -3763,13 +3763,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310ef8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00311150(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
-    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    FUN_0047aac8(obj,
-        *(f32*)&D_0050DEF8[2] * 0.017453294f,
-        *(f32*)&D_0050DEF8[1] * 0.017453294f,
-        *(f32*)&D_0050DEF8[3] * 0.017453294f);
+extern "C" s32 ScriptCmd_SetObjectRotationXYZ(u8* pScript) __asm__("FUN_00311150");
+extern "C" s32 ScriptCmd_SetObjectRotationXYZ(u8* pScript) {
+    const f32 degToRad = 0.017453294f;
+    u8* pIp = pScript + 0x10;
+    FUN_00254b90(pScript, pIp, 4, D_0050DEF8);
+    CEntity* pObject = (CEntity*)FUN_00471818(CPools::GetObjectPool(), D_0050DEF8[0]);
+    f32* fParams = (f32*)D_0050DEF8;
+    FUN_0047aac8(pObject, fParams[2] * degToRad, fParams[1] * degToRad, fParams[3] * degToRad);
     return 0;
 }
 #else
@@ -3783,23 +3784,22 @@ extern "C" u64 FUN_003111e8(s32 a, u32 b) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00311208(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
-    s32 handle = -1;
-    for (s32 i = ((CPool*)D_00487AA4)->m_nSize - 1; i != -1 && handle == -1; i--) {
-        CObject* obj = ((CPool*)D_00487AA4)->GetSlot<CObject>(i);
-        if (obj != NULL) {
-            if (obj->IsWithinArea(
-                    *(f32*)&D_0050DEF8[0],
-                    *(f32*)&D_0050DEF8[1],
-                    *(f32*)&D_0050DEF8[2],
-                    *(f32*)&D_0050DEF8[3])) {
-                handle = FUN_00472e20((CPool*)D_00487AA4, obj);
-            }
+extern "C" s32 ScriptCmd_FindObjectInArea(u8* pScript) __asm__("FUN_00311208");
+extern "C" s32 ScriptCmd_FindObjectInArea(u8* pScript) {
+    u8* pIp = pScript + 0x10;
+    FUN_00254b90(pScript, pIp, 4, D_0050DEF8);
+    CPool* pObjectPool = CPools::GetObjectPool();
+    f32* fParams = (f32*)D_0050DEF8;
+    s32 nHandle = -1;
+    for (s32 i = pObjectPool->m_nSize - 1; i != -1 && nHandle == -1; i--) {
+        CObject* pObject = pObjectPool->GetSlot<CObject>(i);
+        if (pObject != NULL &&
+            pObject->IsWithinArea(fParams[0], fParams[1], fParams[2], fParams[3])) {
+            nHandle = FUN_00472e20(pObjectPool, pObject);
         }
     }
-    D_0050DEF8[0] = handle;
-    ((void (*)(u8*, u8*, s32))FUN_00254f70)(p, p + 0x10, 1);
+    D_0050DEF8[0] = nHandle;
+    FUN_00254f70(pScript, pIp, 1, D_0050DEF8);
     return 0;
 }
 #else
@@ -3808,15 +3808,18 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311208);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00311350(u8* p) {
-    FUN_00254b90(p, p + 0x10, 3, D_0050DEF8);
-    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+extern "C" s32 ScriptCmd_SetObjectCollisionDamageMultiplier(u8* pScript) __asm__("FUN_00311350");
+extern "C" s32 ScriptCmd_SetObjectCollisionDamageMultiplier(u8* pScript) {
+    u8* pIp = pScript + 0x10;
+    FUN_00254b90(pScript, pIp, 3, D_0050DEF8);
+    CObject* pObject = (CObject*)FUN_00471818(CPools::GetObjectPool(), D_0050DEF8[0]);
     if (D_0050DEF8[2] == 0) {
-        obj->m_nFlags &= ~0x200ULL;
-        obj->m_nCollisionDamageEffect = 0;
+        pObject->m_nFlags &= ~0x200ULL;
+        pObject->m_nCollisionDamageEffect = 0;
     } else {
-        obj->m_nFlags = (obj->m_nFlags & ~0x200ULL) | 0x200ULL;
-        obj->m_fCollisionDamageMultiplier = *(f32*)&D_0050DEF8[1];
+        f32* fParams = (f32*)D_0050DEF8;
+        pObject->m_nFlags = (pObject->m_nFlags & ~0x200ULL) | 0x200ULL;
+        pObject->m_fCollisionDamageMultiplier = fParams[1];
     }
     return 0;
 }
