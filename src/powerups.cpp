@@ -3344,26 +3344,27 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fdf8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030fe80(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
-    CEntity* entity = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    FUN_0018fa50(entity, 2);
+extern "C" s32 ScriptCmd_SetObjectRotation(CRunningScript* script) __asm__("FUN_0030fe80");
+extern "C" s32 ScriptCmd_SetObjectRotation(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 4, D_0050DEF8);
+    CEntity* pEntity = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    FUN_0018fa50(pEntity, 2);
 
-    f32 oldX = entity->m_matrix.pos.x;
-    f32 oldY = entity->m_matrix.pos.y;
-    f32 oldZ = entity->m_matrix.pos.z;
+    f32 fOldX = pEntity->m_matrix.pos.x;
+    f32 fOldY = pEntity->m_matrix.pos.y;
+    f32 fOldZ = pEntity->m_matrix.pos.z;
 
-    f32 rotX = *(f32*)&D_0050DEF8[1] * 0.017453294f;
-    f32 rotY = *(f32*)&D_0050DEF8[2] * 0.017453294f;
-    f32 rotZ = *(f32*)&D_0050DEF8[3] * 0.017453294f;
-    entity->m_matrix.SetRotate(rotX, rotY, rotZ);
-    entity->m_matrix.pos.x = oldX;
-    entity->m_matrix.pos.y = oldY;
-    entity->m_matrix.pos.z = oldZ;
+    f32 fRotX = *(f32*)&D_0050DEF8[1] * 0.017453294f;
+    f32 fRotY = *(f32*)&D_0050DEF8[2] * 0.017453294f;
+    f32 fRotZ = *(f32*)&D_0050DEF8[3] * 0.017453294f;
+    pEntity->m_matrix.SetRotate(fRotX, fRotY, fRotZ);
+    pEntity->m_matrix.pos.x = fOldX;
+    pEntity->m_matrix.pos.y = fOldY;
+    pEntity->m_matrix.pos.z = fOldZ;
 
-    entity->UpdateRW();
-    entity->UpdateRwFrame();
-    FUN_0018f8f8(entity);
+    pEntity->UpdateRW();
+    pEntity->UpdateRwFrame();
+    FUN_0018f8f8(pEntity);
     return 0;
 }
 #else
@@ -3372,13 +3373,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fe80);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_003100d8(u8* p) {
-    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
-    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+extern "C" s32 ScriptCmd_SetObjectCollisionFlag(CRunningScript* script) __asm__("FUN_003100d8");
+extern "C" s32 ScriptCmd_SetObjectCollisionFlag(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 2, D_0050DEF8);
+    CObject* pObject = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     if (D_0050DEF8[1] != 0) {
-        obj->m_nFlags = (obj->m_nFlags & ~0x10000ULL) | 0x10000ULL;
+        pObject->m_nFlags = (pObject->m_nFlags & ~0x10000ULL) | 0x10000ULL;
     } else {
-        obj->m_nFlags &= ~0x10000ULL;
+        pObject->m_nFlags &= ~0x10000ULL;
     }
     return 0;
 }
@@ -3388,35 +3390,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003100d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00310168(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
-    CPhysical* obj = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    bool desired = obj->m_nCollisionRecords != 0;
-    if (*(u8*)(p + 0x20c) != 0) {
-        desired = !desired;
-    }
-    u16 timer = *(u16*)(p + 0x206);
-    if (timer == 0) {
-        *(u8*)(p + 0x209) = (u8)desired;
-    } else {
-        *(u16*)(p + 0x206) = timer - 1;
-        if (timer < 9) {
-            bool b = false;
-            if (*(u8*)(p + 0x209) != 0) {
-                b = desired;
-            }
-            *(u8*)(p + 0x209) = (u8)b;
-        } else {
-            bool b = true;
-            if (*(u8*)(p + 0x209) == 0) {
-                b = desired;
-            }
-            *(u8*)(p + 0x209) = (u8)b;
-            if (*(u16*)(p + 0x206) < 0x15) {
-                *(u16*)(p + 0x206) = 0;
-            }
-        }
-    }
+extern "C" s32 ScriptCmd_HasObjectBeenDamaged(CRunningScript* script) __asm__("FUN_00310168");
+extern "C" s32 ScriptCmd_HasObjectBeenDamaged(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
+    CPhysical* pObject = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    script->UpdateCompareFlag(pObject->m_nCollisionRecords != 0);
     return 0;
 }
 #else
