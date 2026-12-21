@@ -498,107 +498,143 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1370);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d13d0(u8* param_1, s32 param_2, f32* param_3) {
-    u8 auStack_90[4];
-    s16* psStack_8c;
-    s16* psStack_88;
-    u8 auStack_70[60];
-    f32 fStack_34;
+struct PathNode {
+    s16 x;    // 0x00
+    s16 y;    // 0x02
+    s8 z;     // 0x04
+    u8 width; // 0x05
+};
 
-    u8* node = param_1 + param_2 * 6 + 0x20;
-    s32 iVar8 = D_00487490[1] + *(s16*)(node + 2) * 4;
-    FUN_0026a2b0(D_00487490, iVar8, auStack_70, auStack_90);
-    u16 uVar6 = *(u16*)(iVar8 + 2);
-    f32 fVar9;
-    if ((uVar6 & 7) == 0) {
-        fVar9 = ((f32)*(s8*)(node + 5) + (f32)*(s8*)(node + 5) + (1.0f - (f32)(uVar6 >> 3 & 7))) * 2.5f;
-    } else if ((uVar6 & 0x38) != 0) {
-        u8 bVar7 = *((u8*)psStack_88 + 5);
-        if (bVar7 < *((u8*)psStack_8c + 5)) {
-            bVar7 = *((u8*)psStack_8c + 5);
+struct PathLinkQuery {
+    u8 pad_00[4];
+    PathNode* nodeA; // 0x04
+    PathNode* nodeB; // 0x08
+};
+
+struct PathLinkBuffer {
+    u8 data[60]; // 0x00..0x3B
+    f32 extra;   // 0x3C
+};
+
+void ComputePathSlotPoint(PathController* ctrl, s32 slotIdx, f32* outPoint) __asm__("FUN_002d13d0");
+void ComputePathSlotPoint(PathController* ctrl, s32 slotIdx, f32* outPoint) {
+    PathLinkQuery query;
+    PathLinkBuffer linkBuf;
+
+    PathSlot* slot = &ctrl->slots[slotIdx];
+    s32 linkAddr = D_00487490[1] + (s16)slot->field_02 * 4;
+    FUN_0026a2b0(D_00487490, linkAddr, linkBuf.data, &query);
+
+    u16 linkFlags = *(u16*)(linkAddr + 2);
+    f32 laneOffset;
+    if ((linkFlags & 7) == 0) {
+        laneOffset = ((f32)(s8)slot->field_05 + (f32)(s8)slot->field_05 + (1.0f - (f32)((linkFlags >> 3) & 7))) * 2.5f;
+    } else if ((linkFlags & 0x38) != 0) {
+        u8 maxWidth = query.nodeB->width;
+        if (maxWidth < query.nodeA->width) {
+            maxWidth = query.nodeA->width;
         }
-        fVar9 = ((f32)*(s8*)(node + 5) + (f32)*(s8*)(node + 5) + 1.0f) * 2.5f + (f32)bVar7 * 0.0625f;
+        laneOffset = ((f32)(s8)slot->field_05 + (f32)(s8)slot->field_05 + 1.0f) * 2.5f + (f32)maxWidth * 0.0625f;
     } else {
-        fVar9 = ((f32)*(s8*)(node + 5) + (f32)*(s8*)(node + 5) + (1.0f - (f32)(uVar6 & 7))) * 2.5f;
+        laneOffset = ((f32)(s8)slot->field_05 + (f32)(s8)slot->field_05 + (1.0f - (f32)(linkFlags & 7))) * 2.5f;
     }
-    s16 sVar2 = psStack_8c[0];
-    s16 sVar3 = psStack_8c[1];
-    f32 fVar15 = (f32)(s8)psStack_8c[2];
-    if ((s8)psStack_8c[2] < 0) fVar15 -= 100.0f;
-    s16 sVar4 = psStack_88[0];
-    s16 sVar5 = psStack_88[1];
-    f32 fVar14 = (f32)(s8)psStack_88[2];
-    if ((s8)psStack_88[2] < 0) fVar14 -= 100.0f;
-    param_3[3] = fStack_34;
-    f32 fVar13 = ((f32)sVar2 * 0.125f + (f32)sVar4 * 0.125f) * 0.5f;
-    f32 fVar10 = ((f32)sVar3 * 0.125f + (f32)sVar5 * 0.125f) * 0.5f;
-    f32 fVar12 = (f32)sVar4 * 0.125f - (f32)sVar2 * 0.125f;
-    f32 fVar11 = (f32)sVar3 * 0.125f - (f32)sVar5 * 0.125f;
-    param_3[0] = fVar13;
-    param_3[2] = (fVar15 + fVar14) * 0.5f;
-    param_3[1] = fVar10;
-    s8 cVar1 = *(s8*)(node + 4);
-    param_3[2] = 0.0f;
-    fVar9 = (fVar9 * (f32)cVar1) / Sqrt(fVar11 * fVar11 + fVar12 * fVar12);
-    param_3[1] = fVar10 + fVar12 * fVar9;
-    param_3[0] = fVar13 + fVar11 * fVar9;
+
+    PathNode* nodeA = query.nodeA;
+    PathNode* nodeB = query.nodeB;
+    f32 ax = (f32)nodeA->x * 0.125f;
+    f32 ay = (f32)nodeA->y * 0.125f;
+    f32 az = (f32)nodeA->z;
+    if (nodeA->z < 0) {
+        az -= 100.0f;
+    }
+    f32 bx = (f32)nodeB->x * 0.125f;
+    f32 by = (f32)nodeB->y * 0.125f;
+    f32 bz = (f32)nodeB->z;
+    if (nodeB->z < 0) {
+        bz -= 100.0f;
+    }
+
+    outPoint[3] = linkBuf.extra;
+    f32 midX = (ax + bx) * 0.5f;
+    f32 midY = (ay + by) * 0.5f;
+    f32 dx = bx - ax;
+    f32 dy = ay - by;
+    outPoint[0] = midX;
+    outPoint[2] = (az + bz) * 0.5f;
+    outPoint[1] = midY;
+    s8 dirSign = (s8)slot->field_04;
+    outPoint[2] = 0.0f;
+    f32 scale = (laneOffset * (f32)dirSign) / Sqrt(dy * dy + dx * dx);
+    outPoint[1] = midY + dx * scale;
+    outPoint[0] = midX + dy * scale;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d13d0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d16a8(f32 param_1, u8* param_2, s32 param_3) {
+void SamplePathController(f32 t, PathController* ctrl, s32 outParam) __asm__("FUN_002d16a8");
+void SamplePathController(f32 t, PathController* ctrl, s32 outParam) {
     CVectorPad pts[4];
-    param_1 = ClampF(param_1, 0.0f, 1.2f);
+    t = ClampF(t, 0.0f, 1.2f);
     for (s32 i = 0; i < 4; i++) {
-        FUN_002d13d0(param_2, i, (f32*)&pts[i]);
+        ComputePathSlotPoint(ctrl, i, &pts[i].x);
     }
-    FUN_00318870(param_1, *(f32*)(param_2 + 0x84), &pts[0], &pts[1], &pts[2], &pts[3],
-                 param_2 + 0x50, param_2 + 0x60, *(s32*)(param_2 + 0x74), param_3);
+    FUN_00318870(t, ctrl->distance, &pts[0], &pts[1], &pts[2], &pts[3],
+                 ctrl->vec_50, ctrl->vec_60, ctrl->durationMs, outParam);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d16a8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d17e8(u8* param_1) {
+void UpdatePathControllerBounds(PathController* ctrl) __asm__("FUN_002d17e8");
+void UpdatePathControllerBounds(PathController* ctrl) {
     CVectorPad pts[4];
     for (s32 i = 0; i < 4; i++) {
-        FUN_002d13d0(param_1, i, (f32*)&pts[i]);
+        ComputePathSlotPoint(ctrl, i, &pts[i].x);
     }
-    *(f32*)(param_1 + 0x84) = FUN_00318528(&pts[0], &pts[1], &pts[2], &pts[3]);
-    *(f32*)(param_1 + 0x50) = pts[2].x - pts[0].x;
-    *(f32*)(param_1 + 0x54) = pts[2].y - pts[0].y;
-    *(f32*)(param_1 + 0x58) = pts[2].z - pts[0].z;
-    *(f32*)(param_1 + 0x5C) = pts[3].pad;
-    *(f32*)(param_1 + 0x60) = pts[3].x - pts[1].x;
-    *(f32*)(param_1 + 0x64) = pts[3].y - pts[1].y;
-    *(f32*)(param_1 + 0x68) = pts[3].z - pts[1].z;
-    *(f32*)(param_1 + 0x6C) = pts[3].pad;
-    *(f32*)(param_1 + 0x58) = 0.0f;
-    *(f32*)(param_1 + 0x68) = 0.0f;
-    f32 lenSq1 = *(f32*)(param_1 + 0x50) * *(f32*)(param_1 + 0x50) + *(f32*)(param_1 + 0x54) * *(f32*)(param_1 + 0x54) + *(f32*)(param_1 + 0x58) * *(f32*)(param_1 + 0x58);
-    if (lenSq1 <= 0.0f) {
-        *(f32*)(param_1 + 0x50) = 1.0f;
+    ctrl->distance = FUN_00318528(&pts[0], &pts[1], &pts[2], &pts[3]);
+    CVectorPad* dirA = reinterpret_cast<CVectorPad*>(ctrl->vec_50);
+    CVectorPad* dirB = reinterpret_cast<CVectorPad*>(ctrl->vec_60);
+    dirA->x = pts[2].x - pts[0].x;
+    dirA->y = pts[2].y - pts[0].y;
+    dirA->z = pts[2].z - pts[0].z;
+    dirA->pad = pts[3].pad;
+    dirB->x = pts[3].x - pts[1].x;
+    dirB->y = pts[3].y - pts[1].y;
+    dirB->z = pts[3].z - pts[1].z;
+    dirB->pad = pts[3].pad;
+    dirA->z = 0.0f;
+    dirB->z = 0.0f;
+    f32 lenSqA = dirA->MagnitudeSqr();
+    if (lenSqA <= 0.0f) {
+        dirA->x = 1.0f;
     } else {
-        f32 inv = 1.0f / Sqrt(lenSq1);
-        *(f32*)(param_1 + 0x50) *= inv;
-        *(f32*)(param_1 + 0x54) *= inv;
-        *(f32*)(param_1 + 0x58) *= inv;
+        f32 inv = 1.0f / Sqrt(lenSqA);
+        dirA->x *= inv;
+        dirA->y *= inv;
+        dirA->z *= inv;
     }
-    f32 lenSq2 = *(f32*)(param_1 + 0x60) * *(f32*)(param_1 + 0x60) + *(f32*)(param_1 + 0x64) * *(f32*)(param_1 + 0x64) + *(f32*)(param_1 + 0x68) * *(f32*)(param_1 + 0x68);
-    if (lenSq2 <= 0.0f) {
-        *(f32*)(param_1 + 0x60) = 1.0f;
+    f32 lenSqB = dirB->MagnitudeSqr();
+    if (lenSqB <= 0.0f) {
+        dirB->x = 1.0f;
     } else {
-        f32 inv = 1.0f / Sqrt(lenSq2);
-        *(f32*)(param_1 + 0x60) *= inv;
-        *(f32*)(param_1 + 0x64) *= inv;
-        *(f32*)(param_1 + 0x68) *= inv;
+        f32 inv = 1.0f / Sqrt(lenSqB);
+        dirB->x *= inv;
+        dirB->y *= inv;
+        dirB->z *= inv;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d17e8);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" {
+    void FUN_002d13d0(u8* ctrl, s32 slotIdx, f32* outPoint);
+    void FUN_002d17e8(u8* ctrl);
+}
 #endif
 
 #ifdef NON_MATCHING
