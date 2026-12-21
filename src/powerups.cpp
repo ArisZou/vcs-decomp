@@ -2566,11 +2566,13 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d0e0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030d1e0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
-    CEntity* entity = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+extern "C" s32 Command_SetObjectHeading(u8* script) __asm__("FUN_0030d1e0");
+extern "C" s32 Command_SetObjectHeading(u8* script) {
+    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
+    CEntity* entity = static_cast<CEntity*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
     FUN_0018fa50(entity, 2);
-    entity->SetHeading(*(f32*)&D_0050DEF8[1] * 0.017453294f);
+    f32 headingDeg = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
+    entity->SetHeading(headingDeg * 0.017453294f);
     entity->UpdateRW();
     entity->UpdateRwFrame();
     FUN_0018f8f8(entity);
@@ -2582,13 +2584,15 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d1e0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030d308(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
-    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    *(f32*)&D_0050DEF8[0] = obj->m_matrix.pos.x;
-    *(f32*)&D_0050DEF8[1] = obj->m_matrix.pos.y;
-    *(f32*)&D_0050DEF8[2] = obj->m_matrix.pos.z;
-    FUN_00254f70(p, p + 0x10, 3, D_0050DEF8);
+extern "C" s32 Command_GetObjectCoordinates(u8* script) __asm__("FUN_0030d308");
+extern "C" s32 Command_GetObjectCoordinates(u8* script) {
+    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    CEntity* entity = static_cast<CEntity*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
+    f32* outParams = reinterpret_cast<f32*>(D_0050DEF8);
+    outParams[0] = entity->m_matrix.pos.x;
+    outParams[1] = entity->m_matrix.pos.y;
+    outParams[2] = entity->m_matrix.pos.z;
+    FUN_00254f70(script, script + 0x10, 3, D_0050DEF8);
     return 0;
 }
 #else
@@ -2597,12 +2601,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d308);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030d3c0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
-    CEntity* entity = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = *(f32*)&D_0050DEF8[3];
+extern "C" s32 Command_SetObjectCoordinates(u8* script) __asm__("FUN_0030d3c0");
+extern "C" s32 Command_SetObjectCoordinates(u8* script) {
+    FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
+    CEntity* entity = static_cast<CEntity*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
+    f32* params = reinterpret_cast<f32*>(D_0050DEF8);
+    f32 x = params[1];
+    f32 y = params[2];
+    f32 z = params[3];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -2611,7 +2617,7 @@ extern "C" s32 FUN_0030d3c0(u8* p) {
     pos.y = y;
     pos.z = z;
     entity->Teleport(pos);
-    FUN_0025a428(&pos, entity, p);
+    FUN_0025a428(&pos, entity, script);
     return 0;
 }
 #else
