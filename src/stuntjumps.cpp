@@ -1449,14 +1449,12 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002719f8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00271af0(s32 param) {
-    if (param < 3) {
-        if (param > 0 || param != 0) return;
-    } else if (param != 3) {
-        return;
+void CleanupWaterWaveMaps(s32 mode) __asm__("FUN_00271af0");
+void CleanupWaterWaveMaps(s32 mode) {
+    if (mode == 0 || mode == 3) {
+        FUN_00361770(D_00487500);
+        FUN_0011a680(D_00487504);
     }
-    FUN_00361770(D_00487500);
-    FUN_0011a680(D_00487504);
 }
 #else
 __asm__(".balign 8\n");
@@ -1464,7 +1462,8 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271af0);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_00271b48(void) {
+f32 GetWaterNoiseRandom(void) __asm__("FUN_00271b48");
+f32 GetWaterNoiseRandom(void) {
     f32 r = FUN_004080b8();
     return r + r - 1.0f;
 }
@@ -1474,7 +1473,8 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271b48);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00271b78(void) {
+void InitWaterMeshes(void) __asm__("FUN_00271b78");
+void InitWaterMeshes(void) {
 }
 #else
 __asm__(".balign 8\n");
