@@ -3294,16 +3294,25 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004156d0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004158b0(u8* script) {
+s32 ProcessCommand_IsCharInAreaInCar2D(u8* script) __asm__("FUN_004158b0");
+s32 ProcessCommand_IsCharInAreaInCar2D(u8* script) {
     CollectParameters(script, 6);
-    u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
-    if (*(u64*)(ped + 0x1C8) & 0x800000ULL) {
-        res = FUN_003a61b0(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), ped) != 0;
+    s32 pedHandle = PARAM_I(0);
+    f32 x1 = PARAM_F(1);
+    f32 y1 = PARAM_F(2);
+    f32 x2 = PARAM_F(3);
+    f32 y2 = PARAM_F(4);
+    s32 drawHighlight = PARAM_I(5);
+
+    CPed* ped = (CPed*)GetPed(pedHandle);
+    bool inArea = false;
+    if ((ped->m_nPedFlags0 & 0x800000ULL) != 0) {
+        inArea = FUN_003a61b0(x1, y1, x2, y2, ped) != 0;
     }
-    UpdateCompareFlag(script, res);
-    if (PARAM_I(5) != 0) {
-        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), -100.0f, (s32)(script + *(s32*)(script + 0x10)));
+    UpdateCompareFlag(script, inArea);
+    if (drawHighlight != 0) {
+        s32 ipOffset = *reinterpret_cast<s32*>(script + 0x10);
+        FUN_0025a810(x1, y1, x2, y2, -100.0f, reinterpret_cast<s32>(script + ipOffset));
     }
     return 0;
 }
@@ -3312,11 +3321,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004158b0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004159f8(u8* script) {
+s32 ProcessCommand_IsCurrentCharWeapon(u8* script) __asm__("FUN_004159f8");
+s32 ProcessCommand_IsCurrentCharWeapon(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    bool res = *(s32*)(ped + (s8)ped[0x789] * 0x1C + 0x578) == PARAM_I(1);
-    UpdateCompareFlag(script, res);
+    s32 pedHandle = PARAM_I(0);
+    s32 weaponType = PARAM_I(1);
+
+    u8* ped = GetPed(pedHandle);
+    s8 currentWeaponSlot = static_cast<s8>(ped[0x789]);
+    s32 currentWeaponType = *reinterpret_cast<s32*>(ped + currentWeaponSlot * 0x1C + 0x578);
+    UpdateCompareFlag(script, currentWeaponType == weaponType);
     return 0;
 }
 #else
@@ -3324,34 +3338,54 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004159f8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00415ae8(u8* script) {
+s32 ProcessCommand_GetRandomCharInArea(u8* script) __asm__("FUN_00415ae8");
+s32 ProcessCommand_GetRandomCharInArea(u8* script) {
     CollectParameters(script, 7);
-    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), x2 = PARAM_F(2), y2 = PARAM_F(3);
-    s32 crime = -1;
-    f32 ppos[4];
-    FUN_0024a150(ppos);
-    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
-        u8* ped = NULL;
-        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
-            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+    f32 x1 = PARAM_F(0);
+    f32 y1 = PARAM_F(1);
+    f32 x2 = PARAM_F(2);
+    f32 y2 = PARAM_F(3);
+    f32 checkCivilian = PARAM_F(4);
+    f32 checkGang = PARAM_F(5);
+    f32 checkCriminal = PARAM_F(6);
+
+    s32 foundHandle = -1;
+    f32 playerPos[4];
+    FUN_0024a150(playerPos);
+
+    s32 poolSize = D_00487A94[2];
+    u8* poolFlags = reinterpret_cast<u8*>(D_00487A94[1]);
+    u8* poolStorage = reinterpret_cast<u8*>(D_00487A94[0]);
+
+    for (s32 i = poolSize - 1; i >= 0 && foundHandle == -1; i--) {
+        CPed* ped = NULL;
+        if (i < poolSize && (poolFlags[i] & 0x80) == 0) {
+            ped = reinterpret_cast<CPed*>(poolStorage + i * 0xD20);
         }
-        if (ped != NULL && FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
-            *(s32*)(ped + 0x8F4) == 1 && FUN_001fd9e0(ped) != 0 &&
-            (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
-            *(s64*)(ped + 0x1C8) >= 0 && *(s32*)(ped + 0x8CC) == 0 &&
-            FUN_0025b668(script, *(s32*)(ped + 0x550), PARAM_F(4), PARAM_F(5), PARAM_F(6)) != 0 &&
-            FUN_003a61b0(x1, y1, x2, y2, ped) != 0 &&
-            *(f32*)(ped + 0x38) >= ppos[2] - 5.0f && *(f32*)(ped + 0x38) <= ppos[2] + 5.0f) {
-            crime = FUN_004701b8(D_00487A94, ped);
-            D_004CD3E0 = crime;
-            FUN_00219590(ped, 2);
-            *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
-            if (script[0x20A] != 0) {
-                FUN_00253d80(0x50C970, crime, 2, script);
+        if (ped != NULL &&
+            FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
+            *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x8F4) == 1 &&
+            FUN_001fd9e0(ped) != 0 &&
+            (*reinterpret_cast<u64*>(reinterpret_cast<u8*>(ped) + 0x48) & 0x100000000ULL) == 0 &&
+            static_cast<s64>(ped->m_nPedFlags0) >= 0 &&
+            *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x8CC) == 0 &&
+            FUN_0025b668(script, *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x550),
+                         checkCivilian, checkGang, checkCriminal) != 0 &&
+            FUN_003a61b0(x1, y1, x2, y2, ped) != 0) {
+            f32 pedZ = *reinterpret_cast<f32*>(reinterpret_cast<u8*>(ped) + 0x38);
+            if (pedZ >= playerPos[2] - 5.0f && pedZ <= playerPos[2] + 5.0f) {
+                foundHandle = FUN_004701b8(D_00487A94, ped);
+                D_004CD3E0 = foundHandle;
+                FUN_00219590(ped, 2);
+                ped->m_nPedFlags0 &= ~0x40000ULL;
+                if (script[0x20A] != 0) {
+                    FUN_00253d80(0x50C970, foundHandle, 2, script);
+                }
             }
         }
     }
-    PARAM_I(0) = crime;
+
+    PARAM_I(0) = foundHandle;
     StoreParameters(script, 1);
     return 0;
 }
