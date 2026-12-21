@@ -1512,8 +1512,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ae08);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_0030ae70(u8* a, u8* b) {
-    return (*(u16*)(a + 0x1de) & (u16)(1 << (*(s32*)(b + 0x550) - 7))) != 0;
+extern "C" s32 CheckEntityFlagBit(const u8* flagsData, const u8* indexData) __asm__("FUN_0030ae70");
+extern "C" s32 CheckEntityFlagBit(const u8* flagsData, const u8* indexData) {
+    const u16 flags = *reinterpret_cast<const u16*>(flagsData + 0x1DE);
+    const s32 bitIndex = *reinterpret_cast<const s32*>(indexData + 0x550) - 7;
+    return (flags & static_cast<u16>(1 << bitIndex)) != 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ae70);
@@ -1521,7 +1524,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ae70);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0030ae98(CPed* ped) {
+extern "C" void UpdatePedAnimPosition(CPed* ped) __asm__("FUN_0030ae98");
+extern "C" void UpdatePedAnimPosition(CPed* ped) {
     CObjectPlaceable placeable;
     placeable.m_matrix = ped->m_animMatrix;
     placeable.m_pMatrix = NULL;
@@ -1533,7 +1537,7 @@ extern "C" void FUN_0030ae98(CPed* ped) {
         CBaseModelInfo* modelInfo = (model < CModelInfo::ms_numModelInfos)
             ? CModelInfo::ms_modelInfoPtrs[model]
             : NULL;
-        pos = ((CVehicleModelInfo*)modelInfo)->GetFrontSeatPosn();
+        pos = reinterpret_cast<CVehicleModelInfo*>(modelInfo)->GetFrontSeatPosn();
         FUN_00214ad0(ped, &pos);
     } else {
         pos = ped->m_vecAnimPos;
@@ -1593,23 +1597,33 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ae98);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" u8* FUN_0030b280(u8* p, s32 a, s32 b) {
-    s32 n = *(s32*)p;
-    if (n <= 0) {
-        return p + 0x20;
+struct AnimOffsetEntry {
+    s32 m_nAnimType;        // 0x00 (table + 0x10)
+    s32 m_nAnimId;          // 0x04 (table + 0x14)
+    u8 m_pad08[8];          // 0x08..0x0F
+    CVectorPad m_vecOffset; // 0x10..0x1F (table + 0x20)
+};
+
+struct AnimOffsetTable {
+    s32 m_nCount;                  // 0x00
+    u8 m_pad04[0x0C];              // 0x04..0x0F
+    AnimOffsetEntry m_aEntries[1]; // 0x10
+};
+
+extern "C" u8* FindAnimOffsetEntry(u8* tableData, s32 animType, s32 animId) __asm__("FUN_0030b280");
+extern "C" u8* FindAnimOffsetEntry(u8* tableData, s32 animType, s32 animId) {
+    AnimOffsetTable* table = reinterpret_cast<AnimOffsetTable*>(tableData);
+    s32 count = table->m_nCount;
+    if (count <= 0) {
+        return reinterpret_cast<u8*>(&table->m_aEntries[0].m_vecOffset);
     }
-    u8* cur = p;
-    u8* ret = p + 0x20;
-    s32 i = 0;
-    do {
-        i++;
-        if (*(s32*)(cur + 0x10) == a && *(s32*)(cur + 0x14) == b) {
-            return ret;
+    for (s32 i = 0; i < count; i++) {
+        AnimOffsetEntry* entry = &table->m_aEntries[i];
+        if (entry->m_nAnimType == animType && entry->m_nAnimId == animId) {
+            return reinterpret_cast<u8*>(&entry->m_vecOffset);
         }
-        ret += 0x20;
-        cur += 0x20;
-    } while (i < n);
-    return p + 0x20;
+    }
+    return reinterpret_cast<u8*>(&table->m_aEntries[0].m_vecOffset);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b280);
