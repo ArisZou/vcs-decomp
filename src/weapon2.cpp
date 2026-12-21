@@ -4902,32 +4902,48 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002dae10);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002daed0(void* param_1) {
+struct SAreaCheckEntity {
+    u8 m_pad00[0x48];
+    u64 m_nFlags;
+    u8 m_pad50[0x110];
+    s8* m_pSubObj;
+};
+
+s32 LuaIsAreaClear(void* luaState) __asm__("FUN_002daed0");
+s32 LuaIsAreaClear(void* luaState) {
     CVector pos;
-    FUN_0021a2d8(&pos, param_1, 1, 1);
-    f32 r = FUN_00109b90(param_1, 2);
+    FUN_0021a2d8(&pos, luaState, 1, 1);
+    f32 radius = FUN_00109b90(luaState, 2);
     if (pos.z <= -100.0f) {
         pos.z = FUN_00196778(pos.x, pos.y);
     }
-    s32 ents[32];
+
+    s32 entities[32];
     s16 count = 0;
-    s32 ok = 1;
-    FUN_00194858(r, &pos, 1, &count, 0x20, ents, 0, 1, 0);
+    s32 isClear = 1;
+
+    FUN_00194858(radius, &pos, 1, &count, 0x20, entities, 0, 1, 0);
     for (s32 i = 0; i < count; i++) {
-        if ((*(u64*)(ents[i] + 0x48) & 0xE) == 4 || (*(u64*)(ents[i] + 0x48) & 0x1000000000000ULL) != 0) {
-            ok = 0;
+        SAreaCheckEntity* entity = reinterpret_cast<SAreaCheckEntity*>(entities[i]);
+        u64 flags = entity->m_nFlags;
+        if ((flags & 0xE) == 4 || (flags & 0x1000000000000ULL) != 0) {
+            isClear = 0;
         }
     }
-    FUN_00194858(r, &pos, 1, &count, 0x20, ents, 0, 0, 1);
+
+    FUN_00194858(radius, &pos, 1, &count, 0x20, entities, 0, 0, 1);
     for (s32 i = 0; i < count; i++) {
-        if (FUN_003c44a8(ents[i]) != 0 && ents[i] != 0) {
-            s32 obj = *(s32*)(ents[i] + 0x160);
-            if (obj != 0 && *(s8*)(obj + 3) != *(u16*)(*(s32*)(D_006EDEC0 + 0x74) + 0x3C)) {
-                ok = 0;
+        if (FUN_003c44a8(entities[i]) != 0 && entities[i] != 0) {
+            SAreaCheckEntity* entity = reinterpret_cast<SAreaCheckEntity*>(entities[i]);
+            s8* subObj = entity->m_pSubObj;
+            u8* globalObj = *reinterpret_cast<u8**>(D_006EDEC0 + 0x74);
+            if (subObj != 0 && subObj[3] != *reinterpret_cast<u16*>(globalObj + 0x3C)) {
+                isClear = 0;
             }
         }
     }
-    FUN_0010a148(param_1, ok);
+
+    FUN_0010a148(luaState, isClear);
     return 1;
 }
 #else
@@ -4935,14 +4951,15 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002daed0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002db0b8(void* param_1) {
+s32 LuaFindClosestNodePos(void* luaState) __asm__("FUN_002db0b8");
+s32 LuaFindClosestNodePos(void* luaState) {
     CVectorPad pos;
-    FUN_0021a2d8(&pos, param_1, 1, 1);
-    f32 f = (f32)FUN_00109b90(param_1, 2);
-    CVectorPad p = pos;
-    s32 node = FUN_00268cf0(0x447A0000, D_00487490, &p, 0, 0, 1, (s32)f, 0);
-    FUN_0026b200(&p, D_00487490, node);
-    FUN_0021a2b0(param_1, &p);
+    FUN_0021a2d8(&pos, luaState, 1, 1);
+    f32 nodeType = static_cast<f32>(FUN_00109b90(luaState, 2));
+    CVectorPad nodePos = pos;
+    s32 node = FUN_00268cf0(0x447A0000, D_00487490, &nodePos, 0, 0, 1, static_cast<s32>(nodeType), 0);
+    FUN_0026b200(&nodePos, D_00487490, node);
+    FUN_0021a2b0(luaState, &nodePos);
     return 1;
 }
 #else
@@ -4993,12 +5010,14 @@ s32 FUN_002db2b0(void* param_1) {
 __asm__("nop\n");
 
 #ifdef NON_MATCHING
-void FUN_002db328(s32 param_1, s32 param_2) {
-    if (param_2 == 0xFFFF && param_1 != 0) {
+void RegisterRoadVehicleCommands(s32 enable, s32 eventId) __asm__("FUN_002db328");
+void RegisterRoadVehicleCommands(s32 enable, s32 eventId) {
+    if (eventId == 0xFFFF && enable != 0) {
         D_0051E4D0 = 0x2E;
         D_0051E4D8 = 0x2F;
-        *(const char**)(D_0072A590 + 0xBC) = D_004B2F48;
-        *(const char**)(D_0072A590 + 0xB8) = D_004B2F38;
+        const char** cmdTable = reinterpret_cast<const char**>(D_0072A590);
+        cmdTable[0xBC / 4] = D_004B2F48;
+        cmdTable[0xB8 / 4] = D_004B2F38;
     }
 }
 #else
