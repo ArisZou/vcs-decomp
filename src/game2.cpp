@@ -1184,6 +1184,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc148);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void SetObjectiveWithHeading(f32 heading, CPed* ped, s32 newObj, CVectorPad* dest) __asm__("FUN_003bc6c8");
+extern "C" void SetObjectiveWithHeading(f32 heading, CPed* ped, s32 newObj, CVectorPad* dest) {
+    if (newObj == 0x27 || newObj == 0x28 || newObj == 0x2B || newObj == 0x2C || newObj == 0x2D || newObj == 0x35) {
+        FUN_001d0820(ped);
+        CVectorPad tmp = *dest;
+        FUN_003bc148(ped, newObj, &tmp);
+        ped->m_attractorHeading = heading;
+    }
+}
+#else
 void FUN_003bc6c8(f32 val, void* ped, s32 state, CVectorPad* v) {
     if (state == 0x27 || state == 0x28 || state == 0x2B || state == 0x2C || state == 0x2D || state == 0x35) {
         FUN_001d0820(ped);
@@ -1192,6 +1203,7 @@ void FUN_003bc6c8(f32 val, void* ped, s32 state, CVectorPad* v) {
         *(f32*)((u8*)ped + 0x2A0) = val;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2735,6 +2747,20 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc9a8);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" s32 IsPedFollowingRoute(CPed* ped, s32 routeLastPoint, s32 routeType) __asm__("FUN_003c1168");
+extern "C" s32 IsPedFollowingRoute(CPed* ped, s32 routeLastPoint, s32 routeType) {
+    s16 lastPoint = static_cast<s16>(routeLastPoint);
+    s16 type = static_cast<s16>(routeType);
+    if (D_0048A638 != 0) {
+        return 0;
+    }
+    if (ped->m_routeLastPoint == lastPoint && ped->m_routeType == type) {
+        return 1;
+    }
+    return 0;
+}
+#else
 s32 FUN_003c1168(void* ped, s32 arg1, s32 arg2) {
     s16 a = (s16)arg1;
     s16 b = (s16)arg2;
@@ -2746,7 +2772,19 @@ s32 FUN_003c1168(void* ped, s32 arg1, s32 arg2) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void BulletInfoInitialise(void) __asm__("FUN_003c11b0");
+extern "C" void BulletInfoInitialise(void) {
+    for (s32 i = 0; i < CBulletInfo::NUM_BULLETS; i++) {
+        gaBulletInfo[i].m_bInUse = 0;
+        gaBulletInfo[i].m_eWeaponType = 0x13;
+        gaBulletInfo[i].m_fTimer = 0.0f;
+        gaBulletInfo[i].m_pSource = NULL;
+    }
+}
+#else
 void FUN_003c11b0(void) {
     u32* p = D_0070F320;
     u32 type = 0x13;
@@ -2760,6 +2798,7 @@ void FUN_003c11b0(void) {
         p += 0x10;
     } while (i >= 0);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
