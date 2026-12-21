@@ -69,10 +69,15 @@ struct TransferNode {
 };
 
 struct Vec4f {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
+    union {
+        struct {
+            f32 x;
+            f32 y;
+            f32 z;
+            f32 w;
+        };
+        s32 i[4];
+    };
 } __attribute__((aligned(16)));
 
 struct ClipFlags {
@@ -6607,7 +6612,8 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d880);
 #endif
 #ifdef NON_MATCHING
-void FUN_0032e388(Vec4f* out, const Vec4f* a, const Vec4f* b) {
+void Vec4fAdd(Vec4f* out, const Vec4f* a, const Vec4f* b) __asm__("FUN_0032e388");
+void Vec4fAdd(Vec4f* out, const Vec4f* a, const Vec4f* b) {
     f32 x = a->x + b->x;
     f32 y = a->y + b->y;
     f32 z = a->z + b->z;
@@ -6703,32 +6709,32 @@ __asm__(
     ".set pop\n"
 );
 #ifdef NON_MATCHING
-void FUN_0032e4b4(Vec4f* v) {
+void Vec4fToInt(Vec4f* v) __asm__("FUN_0032e4b4");
+void Vec4fToInt(Vec4f* v) {
     f32 x = v->x;
     f32 y = v->y;
     f32 z = v->z;
     f32 w = v->w;
-    s32* out = (s32*)v;
-    out[0] = (s32)x;
-    out[1] = (s32)y;
-    out[2] = (s32)z;
-    out[3] = (s32)w;
+    v->i[0] = (s32)x;
+    v->i[1] = (s32)y;
+    v->i[2] = (s32)z;
+    v->i[3] = (s32)w;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4b4);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032e4d0(Vec4f* v) {
-    s32* in = (s32*)v;
-    f32 x = (f32)in[0];
-    f32 y = (f32)in[1];
-    f32 z = (f32)in[2];
-    f32 w = (f32)in[3];
-    v->x = x;
-    v->y = y;
-    v->z = z;
-    v->w = w;
+void Vec4fFromInt(Vec4f* v) __asm__("FUN_0032e4d0");
+void Vec4fFromInt(Vec4f* v) {
+    s32 x = v->i[0];
+    s32 y = v->i[1];
+    s32 z = v->i[2];
+    s32 w = v->i[3];
+    v->x = (f32)x;
+    v->y = (f32)y;
+    v->z = (f32)z;
+    v->w = (f32)w;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4d0);
