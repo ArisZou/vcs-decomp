@@ -19,11 +19,20 @@ extern "C" {
 
     void CTheZones_Update(CTheZones* self) __asm__("FUN_00367450");
     s32 FUN_00367528(CTheZones* self, const CVectorPad* pos, CZone* zone);
+#ifdef NON_MATCHING
+    s16 CTheZones_FindZoneByLabel(CTheZones* self, const char* name, s32 type) __asm__("FUN_003675c0");
+    s16 CTheZones_FindNextZoneByLabel(CTheZones* self, const char* name, s32 type) __asm__("FUN_00367710");
+#else
     s16 FUN_003675c0(CTheZones* self, const char* name, s32 type);
     s16 FUN_00367710(CTheZones* self, const char* name, s32 type);
+#endif
     s32 CTheZones_GetLevelFromPosition(CTheZones* self, const CVectorPad* pos) __asm__("FUN_00367880");
     s32 CTheZones_GetLevelFromPosition2D(CTheZones* self, const CVectorPad* pos) __asm__("FUN_003679d8");
+#ifdef NON_MATCHING
+    CZone* CTheZones_FindNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos) __asm__("FUN_00367ac8");
+#else
     CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos);
+#endif
     CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos);
     CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) __asm__("FUN_00367c98");
     CZoneInfo* FUN_00367da8(CTheZones* self, const CVectorPad* pos, u8 day);
@@ -76,6 +85,58 @@ s32 FUN_00367528(CTheZones* self, const CVectorPad* pos, CZone* zone) {
 
 INCLUDE_ASM("asm/nonmatchings/thezones", func_003675B8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s16 CTheZones_FindZoneByLabel(CTheZones* self, const char* name, s32 type) {
+    union {
+        u64 packed;
+        char text[8];
+    } label;
+    label.packed = 0;
+    FUN_0045d568(label.text, name);
+    switch (type) {
+        case 0:
+        case 1:
+            self->FindIndex = 0;
+            if (self->TotalNumberOfNavigationZones != 0) {
+                do {
+                    CZone* zone = FUN_00368230(self, self->FindIndex);
+                    if (zone->name64 == label.packed) {
+                        return self->FindIndex;
+                    }
+                    self->FindIndex++;
+                } while (self->FindIndex < self->TotalNumberOfNavigationZones);
+            }
+            break;
+        case 2:
+            self->FindIndex = 0;
+            if (self->TotalNumberOfInfoZones != 0) {
+                do {
+                    CZone* zone = FUN_00368218(self, self->FindIndex);
+                    if (zone->name64 == label.packed) {
+                        return self->FindIndex;
+                    }
+                    self->FindIndex++;
+                } while (self->FindIndex < self->TotalNumberOfInfoZones);
+            }
+            break;
+        case 3:
+            self->FindIndex = 0;
+            if (self->TotalNumberOfMapZones != 0) {
+                do {
+                    CZone* zone = FUN_00368248(self, self->FindIndex);
+                    if (zone->name64 == label.packed) {
+                        return self->FindIndex;
+                    }
+                    self->FindIndex++;
+                } while (self->FindIndex < self->TotalNumberOfMapZones);
+            }
+            break;
+    }
+    return -1;
+}
+
+#else
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s16 FUN_003675c0(CTheZones* self, const char* name, s32 type) {
     u64 buf = 0;
@@ -121,7 +182,58 @@ s16 FUN_003675c0(CTheZones* self, const char* name, s32 type) {
     }
     return -1;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s16 CTheZones_FindNextZoneByLabel(CTheZones* self, const char* name, s32 type) {
+    union {
+        u64 packed;
+        char text[8];
+    } label;
+    label.packed = 0;
+    self->FindIndex++;
+    FUN_0045d568(label.text, name);
+    switch (type) {
+        case 0:
+        case 1:
+            if (self->FindIndex < self->TotalNumberOfNavigationZones) {
+                do {
+                    CZone* zone = FUN_00368230(self, self->FindIndex);
+                    if (zone->name64 == label.packed) {
+                        return self->FindIndex;
+                    }
+                    self->FindIndex++;
+                } while (self->FindIndex < self->TotalNumberOfNavigationZones);
+            }
+            break;
+        case 2:
+            if (self->FindIndex < self->TotalNumberOfInfoZones) {
+                do {
+                    CZone* zone = FUN_00368218(self, self->FindIndex);
+                    if (zone->name64 == label.packed) {
+                        return self->FindIndex;
+                    }
+                    self->FindIndex++;
+                } while (self->FindIndex < self->TotalNumberOfInfoZones);
+            }
+            break;
+        case 3:
+            if (self->FindIndex < self->TotalNumberOfMapZones) {
+                do {
+                    CZone* zone = FUN_00368248(self, self->FindIndex);
+                    if (zone->name64 == label.packed) {
+                        return self->FindIndex;
+                    }
+                    self->FindIndex++;
+                } while (self->FindIndex < self->TotalNumberOfMapZones);
+            }
+            break;
+    }
+    return -1;
+}
+
+#else
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
     u64 buf = 0;
@@ -165,6 +277,7 @@ s16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
     }
     return -1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -226,6 +339,23 @@ s32 CTheZones_GetLevelFromPosition2D(CTheZones* self, const CVectorPad* pos) {
 INCLUDE_ASM("asm/nonmatchings/thezones", FUN_003679d8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CZone* CTheZones_FindNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos) {
+    char buf[112];
+    if (!FUN_00367528(self, pos, self->NavigationZoneArray)) {
+        FUN_0045f378(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+    }
+    CZone* found = self->NavigationZoneArray;
+    for (u16 i = 1; i < self->TotalNumberOfNavigationZones; i++) {
+        if (FUN_00367528(self, pos, &self->NavigationZoneArray[i])) {
+            found = &self->NavigationZoneArray[i];
+            break;
+        }
+    }
+    return found;
+}
+#else
 // Byte-matched against ee-gcc2.95.3
 CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
@@ -241,6 +371,7 @@ CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
     }
     return found;
 }
+#endif
 
 // Byte-matched against ee-gcc2.95.3
 CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos) {
@@ -297,7 +428,7 @@ CZoneInfo* FUN_00367da8(CTheZones* self, const CVectorPad* pos, u8 day) {
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 CZoneInfo* CTheZones_GetZoneInfoForName(CTheZones* self, const char* name, u8 day) {
-    u16 zidx = FUN_003675c0(self, name, 2);
+    u16 zidx = CTheZones_FindZoneByLabel(self, name, 2);
     CZone* z = FUN_00368218(self, zidx);
     CZoneInfo* out = &self->ZoneInfoArray[0];
     if (z != NULL) {
