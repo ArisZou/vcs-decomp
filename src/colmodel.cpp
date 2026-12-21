@@ -15,9 +15,9 @@ extern "C" {
 #ifdef NON_MATCHING
 extern "C" {
 void FUN_00288b98(CColModel* self);
-void FUN_00288c30(CColModel* self);
-
 }
+
+void CColModel_RemoveCollisionVolumes(CColModel* self) __asm__("FUN_00288c30");
 
 CColModel* CColModel_Construct(CColModel* self) __asm__("FUN_00288440");
 CColModel* CColModel_Construct(CColModel* self) {
@@ -50,7 +50,7 @@ CColModel* CColModel_Construct(CColModel* self) {
 void CColModel_Destruct(CColModel* self, s32 flags) __asm__("FUN_002884f0");
 void CColModel_Destruct(CColModel* self, s32 flags) {
     FUN_00288b98(self);
-    FUN_00288c30(self);
+    CColModel_RemoveCollisionVolumes(self);
     if (flags & 1) {
         FUN_002bd1a8(self);
     }
@@ -294,6 +294,23 @@ void* FUN_00288c00(CColModel* self) {
     return *(void**)ptr;
 }
 
+#ifdef NON_MATCHING
+} /* extern "C" */
+void CColModel_RemoveCollisionVolumes(CColModel* self) {
+    FUN_00128e90(self);
+    self->m_nNumSpheres = 0;
+    self->m_nNumSubBoxes = 0;
+    self->m_nLevel = 0;
+    self->m_nNumBoxes = 0;
+    self->m_nNumTriangles = 0;
+    self->m_pSpheres = NULL;
+    self->m_pLines = NULL;
+    self->m_pBoxes = NULL;
+    self->m_pVertices = NULL;
+    self->m_pTriangles = NULL;
+}
+extern "C" {
+#else
 void FUN_00288c30(CColModel* self) {
     FUN_00128e90(self);
     self->m_nNumSpheres = 0;
@@ -307,5 +324,6 @@ void FUN_00288c30(CColModel* self) {
     self->m_pVertices = NULL;
     self->m_pTriangles = NULL;
 }
+#endif
 
 } /* extern "C" */
