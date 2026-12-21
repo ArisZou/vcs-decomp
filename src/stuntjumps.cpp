@@ -1111,7 +1111,8 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026f358);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026f550(void) {
+void RenderWater(void) __asm__("FUN_0026f550");
+void RenderWater(void) {
 }
 #else
 __asm__(".balign 8\n");
@@ -1133,14 +1134,15 @@ void FUN_0026ff38(void) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_0026ff40(f32* pos, s32 margin) {
-    s32 ix = (s32)(pos[0] * 0.0125f + 30.0f);
-    s32 iy = (s32)(pos[1] * 0.0125f + 25.0f);
-    if (ix >= 0x32) ix = 0x31;
-    if (iy >= 0x32) iy = 0x31;
-    if (ix < 0) ix = 0;
-    if (iy < 0) iy = 0;
-    if (margin <= ix && ix < 0x32 - margin && margin <= iy && iy < 0x32 - margin) {
+u32 IsOutsideWaterGridMargin(f32* pos, s32 margin) __asm__("FUN_0026ff40");
+u32 IsOutsideWaterGridMargin(f32* pos, s32 margin) {
+    s32 gridX = static_cast<s32>(pos[0] * 0.0125f + 30.0f);
+    s32 gridY = static_cast<s32>(pos[1] * 0.0125f + 25.0f);
+    if (gridX >= 50) gridX = 49;
+    if (gridY >= 50) gridY = 49;
+    if (gridX < 0) gridX = 0;
+    if (gridY < 0) gridY = 0;
+    if (margin <= gridX && gridX < 50 - margin && margin <= gridY && gridY < 50 - margin) {
         return 0;
     }
     return 1;
@@ -1151,15 +1153,16 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026ff40);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026fff8(void) {
+void UpdateWaterSeagulls(void) __asm__("FUN_0026fff8");
+void UpdateWaterSeagulls(void) {
     f32 pos[4];
     f32 vel[4];
-    f32 x = D_006F44D0[0x30 / 4];
-    f32 y = D_006F44D0[0x34 / 4];
-    f32 z = D_006F44D0[0x38 / 4];
-    u32 w = ((u32*)D_006F44D0)[0x3c / 4];
-    u8 bVar1 = D_004CD148;
-    if (FUN_0040d478() == 0 && FUN_0040d490() == 0 && (D_004CD2A0 == 0 || D_004CD2A0 == 4) && (u8)(bVar1 - 7) < 0xd) {
+    f32 camX = D_006F44D0[0x30 / 4];
+    f32 camY = D_006F44D0[0x34 / 4];
+    f32 camZ = D_006F44D0[0x38 / 4];
+    u32 camW = reinterpret_cast<u32*>(D_006F44D0)[0x3c / 4];
+    u8 currentHour = D_004CD148;
+    if (FUN_0040d478() == 0 && FUN_0040d490() == 0 && (D_004CD2A0 == 0 || D_004CD2A0 == 4) && static_cast<u8>(currentHour - 7) < 13) {
         if (D_005103A0 == 0) {
             D_00510390[2] = 0.0f;
             D_005103A0 = 1;
@@ -1172,17 +1175,17 @@ void FUN_0026fff8(void) {
             D_005103B0[0] = 0;
             D_005103B0[1] = 0;
         }
-        if (AbsF(D_00510390[0] - x) + AbsF(D_00510390[1] - y) + AbsF(D_00510390[2] - z) <= 1.5f) {
-            if (5000 < (u32)(D_004CD104 - D_005103C4) && 1000 < (u32)(D_004CD104 - D_00487560)) {
+        if (AbsF(D_00510390[0] - camX) + AbsF(D_00510390[1] - camY) + AbsF(D_00510390[2] - camZ) <= 1.5f) {
+            if (5000 < static_cast<u32>(D_004CD104 - D_005103C4) && 1000 < static_cast<u32>(D_004CD104 - D_00487560)) {
                 D_00487560 = D_004CD104;
-                pos[0] = x;
-                pos[1] = y;
-                pos[2] = z;
-                ((u32*)pos)[3] = w;
+                pos[0] = camX;
+                pos[1] = camY;
+                pos[2] = camZ;
+                reinterpret_cast<u32*>(pos)[3] = camW;
                 f32 dist = FUN_004080b8() * 60.0f + 90.0f;
-                u32 idx = FUN_00408058() & 0x3ff;
-                pos[1] += dist * (D_0072D658[idx] + D_0072E658[idx]);
-                pos[0] += dist * (D_0072E658[idx] - D_0072D658[idx]);
+                u32 angleIdx = FUN_00408058() & 0x3ff;
+                pos[1] += dist * (D_0072D658[angleIdx] + D_0072E658[angleIdx]);
+                pos[0] += dist * (D_0072E658[angleIdx] - D_0072D658[angleIdx]);
                 pos[2] += FUN_004080b8() * 20.0f + 10.0f;
                 vel[0] = FUN_004080b8() * 2.0f - 1.0f;
                 vel[1] = FUN_004080b8() * 2.0f - 1.0f;
@@ -1190,11 +1193,11 @@ void FUN_0026fff8(void) {
                 FUN_001e9040(0, 0x52, pos, vel, 0, 0, 0, 0, 0);
             }
         } else {
-            ((u32*)D_00510390)[3] = w;
+            reinterpret_cast<u32*>(D_00510390)[3] = camW;
             D_005103C4 = D_004CD104;
-            D_00510390[0] = x;
-            D_00510390[1] = y;
-            D_00510390[2] = z;
+            D_00510390[0] = camX;
+            D_00510390[1] = camY;
+            D_00510390[2] = camZ;
         }
     }
 }
