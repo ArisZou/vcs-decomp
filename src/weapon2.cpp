@@ -451,31 +451,34 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1120);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d1230(f32 param_1, u8* param_2) {
-    f32 fVar4 = MaxF(param_1, 0.01f);
-    f32 fVar2 = *(f32*)(param_2 + 0x84);
-    u32 uVar1 = D_004CD104;
-    s32 iVar3 = *(s32*)(param_2 + 0x74);
-    *(f32*)(param_2 + 0x88) = fVar4;
-    *(s32*)(param_2 + 0x74) = (s32)((fVar2 / fVar4) * 1000.0f);
-    *(s32*)(param_2 + 0x70) = (s32)((f32)D_004CD104 - (((f32)uVar1 - (f32)*(s32*)(param_2 + 0x70)) / (f32)iVar3) * (f32)*(s32*)(param_2 + 0x74));
+void SetPathControllerSpeed(f32 speed, PathController* ctrl) __asm__("FUN_002d1230");
+void SetPathControllerSpeed(f32 speed, PathController* ctrl) {
+    f32 clampedSpeed = MaxF(speed, 0.01f);
+    f32 distance = ctrl->distance;
+    u32 now = D_004CD104;
+    s32 oldDuration = ctrl->durationMs;
+    ctrl->speed = clampedSpeed;
+    ctrl->durationMs = (s32)((distance / clampedSpeed) * 1000.0f);
+    ctrl->startTime = (s32)((f32)D_004CD104 - (((f32)now - (f32)ctrl->startTime) / (f32)oldDuration) * (f32)ctrl->durationMs);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1230);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d1320(u32* param_1) {
-    s16 sVar1 = *(s16*)(param_1 + 0xF);
-    *(u16*)(param_1 + 0xF) = sVar1 - 1;
-    if ((s16)(sVar1 - 1) > 0) {
-        s32 iVar4 = 0;
-        u32* puVar3 = param_1;
-        do {
-            iVar4++;
-            *puVar3 = puVar3[1];
-            puVar3++;
-        } while (iVar4 < *(s16*)(param_1 + 0xF));
+struct PathQueue {
+    u32 entries[15]; // 0x00..0x3B
+    s16 count;       // 0x3C
+};
+
+void ShiftPathQueue(PathQueue* queue) __asm__("FUN_002d1320");
+void ShiftPathQueue(PathQueue* queue) {
+    s16 newCount = queue->count - 1;
+    queue->count = newCount;
+    if (newCount > 0) {
+        for (s32 i = 0; i < queue->count; i++) {
+            queue->entries[i] = queue->entries[i + 1];
+        }
     }
 }
 #else
@@ -483,14 +486,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1320);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d1370(u8* param_1) {
-    *(s32*)(param_1 + 0x70) += *(s32*)(param_1 + 0x74);
-    *(u32*)(param_1 + 0x20) = *(u32*)(param_1 + 0x26);
-    *(u16*)(param_1 + 0x24) = *(u16*)(param_1 + 0x2A);
-    *(u32*)(param_1 + 0x26) = *(u32*)(param_1 + 0x2C);
-    *(u16*)(param_1 + 0x2A) = *(u16*)(param_1 + 0x30);
-    *(u32*)(param_1 + 0x2C) = *(u32*)(param_1 + 0x32);
-    *(u16*)(param_1 + 0x30) = *(u16*)(param_1 + 0x36);
+void AdvancePathControllerSlots(PathController* ctrl) __asm__("FUN_002d1370");
+void AdvancePathControllerSlots(PathController* ctrl) {
+    ctrl->startTime += ctrl->durationMs;
+    ctrl->slots[0] = ctrl->slots[1];
+    ctrl->slots[1] = ctrl->slots[2];
+    ctrl->slots[2] = ctrl->slots[3];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1370);
