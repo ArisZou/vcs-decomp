@@ -3403,15 +3403,16 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310168);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00310238(CRunningScript* script) {
+extern "C" s32 ScriptCmd_IsObjectCollidingWithEntity(CRunningScript* script) __asm__("FUN_00310238");
+extern "C" s32 ScriptCmd_IsObjectCollidingWithEntity(CRunningScript* script) {
     FUN_00254b90((u8*)script, (u8*)script + 0x10, 2, D_0050DEF8);
-    void* obj = FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    void* other = (void*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
-    bool flag = FUN_0034aa58(obj, other) != 0;
+    void* pObject = FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    void* pEntity = (void*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    bool bResult = FUN_0034aa58(pObject, pEntity) != 0;
     if (script->m_bNotFlag != 0) {
-        flag = !flag;
+        bResult = !bResult;
     }
-    UpdatePowerUpCompareFlag(script, flag);
+    UpdatePowerUpCompareFlag(script, bResult);
     return 0;
 }
 #else
@@ -3420,11 +3421,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310238);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_00310330(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
-    s32 handle = D_0050DEF8[0];
-    u8* obj = (u8*)FUN_00471818(D_00487AA4, handle);
-    *(u8*)(obj + 0x136) = 0;
+extern "C" s32 ScriptCmd_ClearObjectCollisionRecords(CRunningScript* script) __asm__("FUN_00310330");
+extern "C" s32 ScriptCmd_ClearObjectCollisionRecords(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
+    CPhysical* pObject = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    pObject->m_nCollisionRecords = 0;
     return 0;
 }
 #else
@@ -3433,14 +3434,15 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310330);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00310378(CRunningScript* script) {
+extern "C" s32 ScriptCmd_IsObjectPhysicalFlag40Set(CRunningScript* script) __asm__("FUN_00310378");
+extern "C" s32 ScriptCmd_IsObjectPhysicalFlag40Set(CRunningScript* script) {
     FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
-    CPhysical* obj = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    bool flag = obj != NULL && (obj->m_nPhysicalFlags & 0x10000000000ULL) != 0;
+    CPhysical* pObject = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    bool bResult = pObject != NULL && (pObject->m_nPhysicalFlags & 0x10000000000ULL) != 0;
     if (script->m_bNotFlag != 0) {
-        flag = !flag;
+        bResult = !bResult;
     }
-    UpdatePowerUpCompareFlag(script, flag);
+    UpdatePowerUpCompareFlag(script, bResult);
     return 0;
 }
 #else
