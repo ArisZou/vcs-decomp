@@ -4125,12 +4125,11 @@ s32 FUN_003286f8(void* param_1) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00328768(void* param_1) {
-    void* lVar1 = FUN_00328278(param_1, 1);
-    if (lVar1 != 0) {
-        if (FUN_00109a78(param_1, 2) != 0) {
-            FUN_00406d88(lVar1, FUN_00109c38(param_1, 2));
-        }
+s32 Lua_SetObjectString(void* state) __asm__("FUN_00328768");
+s32 Lua_SetObjectString(void* state) {
+    void* target = FUN_00328278(state, 1);
+    if (target != NULL && FUN_00109a78(state, 2) != 0) {
+        FUN_00406d88(target, FUN_00109c38(state, 2));
     }
     return 0;
 }
@@ -4150,45 +4149,53 @@ void* FUN_003287d8(void* param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5
 }
 
 #ifdef NON_MATCHING
-void func_003287F0(f32* out1, f32* out2, f32* out3, f32 a, f32 b, f32 c) {
-    if (b == 0.0f) {
-        *out3 = c;
-        *out2 = c;
-        *out1 = c;
+void ConvertHsvToRgb(f32* outR, f32* outG, f32* outB, f32 hue, f32 saturation, f32 value) __asm__("func_003287F0");
+void ConvertHsvToRgb(f32* outR, f32* outG, f32* outB, f32 hue, f32 saturation, f32 value) {
+    if (saturation == 0.0f) {
+        *outB = value;
+        *outG = value;
+        *outR = value;
         return;
     }
 
-    f32 t = a * (1.0f / 60.0f);
-    s32 idx = (s32)FUN_0044a1e8(t);
-    f32 frac = t - (f32)idx;
-    f32 cOneMinusB = c * (1.0f - b);
-    f32 cOneMinusFrac = c * (1.0f - b * frac);
-    f32 cOneMinusInvFrac = c * (1.0f - b * (1.0f - frac));
+    f32 scaledHue = hue * (1.0f / 60.0f);
+    s32 sector = (s32)FUN_0044a1e8(scaledHue);
+    f32 frac = scaledHue - (f32)sector;
+    f32 p = value * (1.0f - saturation);
+    f32 q = value * (1.0f - saturation * frac);
+    f32 t = value * (1.0f - saturation * (1.0f - frac));
 
-    if ((u32)idx >= 5) {
-        *out1 = c;
-        *out2 = cOneMinusB;
-        *out3 = cOneMinusFrac;
-    } else if (idx == 0) {
-        *out1 = c;
-        *out2 = cOneMinusInvFrac;
-        *out3 = cOneMinusB;
-    } else if (idx == 1) {
-        *out1 = cOneMinusFrac;
-        *out2 = c;
-        *out3 = cOneMinusB;
-    } else if (idx == 2) {
-        *out1 = cOneMinusB;
-        *out2 = c;
-        *out3 = cOneMinusInvFrac;
-    } else if (idx == 3) {
-        *out1 = cOneMinusB;
-        *out2 = cOneMinusFrac;
-        *out3 = c;
-    } else {
-        *out1 = cOneMinusInvFrac;
-        *out2 = cOneMinusB;
-        *out3 = c;
+    switch (sector) {
+    case 0:
+        *outR = value;
+        *outG = t;
+        *outB = p;
+        break;
+    case 1:
+        *outR = q;
+        *outG = value;
+        *outB = p;
+        break;
+    case 2:
+        *outR = p;
+        *outG = value;
+        *outB = t;
+        break;
+    case 3:
+        *outR = p;
+        *outG = q;
+        *outB = value;
+        break;
+    case 4:
+        *outR = t;
+        *outG = p;
+        *outB = value;
+        break;
+    default:
+        *outR = value;
+        *outG = p;
+        *outB = q;
+        break;
     }
 }
 #else
@@ -4218,11 +4225,12 @@ void FUN_003289d8(void) {}
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_003289E0);
 void FUN_003289f0(void) {}
 #ifdef NON_MATCHING
-void FUN_003289f8(Im3DVertex* v) {
+void CopyIm3DVertexPos(Im3DVertex* vertex) __asm__("FUN_003289f8");
+void CopyIm3DVertexPos(Im3DVertex* vertex) {
     CVector pos;
-    pos.x = v->m_fX;
-    pos.y = v->m_fY;
-    pos.z = v->m_fZ;
+    pos.x = vertex->m_fX;
+    pos.y = vertex->m_fY;
+    pos.z = vertex->m_fZ;
     (void)pos;
 }
 #else
