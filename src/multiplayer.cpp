@@ -4734,12 +4734,18 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329c48);
 struct CPedAnimActionState {
     u8 m_pad00[0x04];                    // 0x00..0x03
     CAnimBlendAssociation* m_pAnimAssoc; // 0x04..0x07
-    u8 m_nCurrentGroup;                  // 0x08
-    u8 m_pad09[0x03];                    // 0x09..0x0B
+    union {
+        u8 m_nCurrentGroup;              // 0x08
+        u32 m_nActionFlags;              // 0x08..0x0B
+    };
     CEntity* m_pPartner;                 // 0x0C..0x0F
     u8 m_pad10[0x18];                    // 0x10..0x27
     void* m_vtable;                      // 0x28..0x2B
-    u8 m_pad2C[0x69];                    // 0x2C..0x94
+    u8 m_aResetBuffer2C[0x30];           // 0x2C..0x5B
+    u32 m_nField5C;                      // 0x5C..0x5F
+    u32 m_nField60;                      // 0x60..0x63
+    u8 m_aResetBuffer64[0x30];           // 0x64..0x93
+    u8 m_nField94;                       // 0x94
     u8 m_nFlag95;                        // 0x95
     u8 m_nFlag96;                        // 0x96
 };
@@ -4865,29 +4871,30 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329cb8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032a040(void* param_1, s32 param_2) {
+void ResetPedAnimActionState(CPedAnimActionState* state, s32 preserveBuffer) __asm__("FUN_0032a040");
+void ResetPedAnimActionState(CPedAnimActionState* state, s32 preserveBuffer) {
     FUN_00123250();
-    s32 iVar5 = (s32)param_1;
-    *(u8*)(iVar5 + 0x94) = 0xFF;
-    *(u32*)(iVar5 + 0x5C) = 0;
-    *(u32*)(iVar5 + 0x60) = 0;
-    *(u32*)(iVar5 + 8) &= ~0x8000;
-    FUN_0045cfb8((void*)(iVar5 + 0x2C), 0, 0x30);
-    if (param_2 == 0) {
-        FUN_0045cfb8((void*)(iVar5 + 100), 0xFF, 0x30);
+    state->m_nField94 = 0xFF;
+    state->m_nField5C = 0;
+    state->m_nField60 = 0;
+    state->m_nActionFlags &= ~0x8000u;
+    FUN_0045cfb8(state->m_aResetBuffer2C, 0, sizeof(state->m_aResetBuffer2C));
+    if (preserveBuffer == 0) {
+        FUN_0045cfb8(state->m_aResetBuffer64, 0xFF, sizeof(state->m_aResetBuffer64));
     }
-    FUN_00125568(param_1);
-    s32 iVar1 = *(s32*)(iVar5 + 0xC);
-    if (iVar1 != 0 && (*(u64*)(iVar1 + 0x48) & 0xE) == 6) {
-        typedef void* (*Fn70)(void*);
-        void* uVar3 = (*(Fn70)(*(s32*)(*(s32*)(iVar1 + 0x5C) + 0x70)))((void*)iVar1);
-        if (FUN_00125f78(uVar3) == 1) {
-            *(u32*)(iVar5 + 8) &= ~0x100;
+    FUN_00125568(state);
+    CEntity* partner = state->m_pPartner;
+    if (partner != NULL && partner->IsPed()) {
+        typedef void* (*GetHostInfoFn)(CEntity*);
+        void** vtable = (void**)partner->m_vtable;
+        void* hostInfo = ((GetHostInfoFn)vtable[0x70 / 4])(partner);
+        if (FUN_00125f78(hostInfo) == 1) {
+            state->m_nActionFlags &= ~0x100u;
             return;
         }
     }
-    *(u32*)(iVar5 + 8) &= ~0x1000;
-    *(u32*)(iVar5 + 8) &= ~0x100;
+    state->m_nActionFlags &= ~0x1000u;
+    state->m_nActionFlags &= ~0x100u;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032a040);
@@ -4941,7 +4948,8 @@ static inline void UpdateButtonTransition(CMultiplayerTaskFlags* task, s16 cur, 
     }
 }
 
-void FUN_0032a288(CMultiplayerAnimState* state, CPed* ped, CPad* pad, CMultiplayerTaskFlags* task) {
+void UpdatePedAnimInputFlags(CMultiplayerAnimState* state, CPed* ped, CPad* pad, CMultiplayerTaskFlags* task) __asm__("FUN_0032a288");
+void UpdatePedAnimInputFlags(CMultiplayerAnimState* state, CPed* ped, CPad* pad, CMultiplayerTaskFlags* task) {
     task->m_nFlags = 0;
     task->m_nDisableMask = 0;
     task->m_nEnableMask = 0;
