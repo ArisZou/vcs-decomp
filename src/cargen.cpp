@@ -1401,18 +1401,19 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5298);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d5328(CRunningScript* script) {
+s64 ScriptCmd_IsCarOnFire(CRunningScript* script) __asm__("FUN_003d5328");
+s64 ScriptCmd_IsCarOnFire(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    bool flag = (veh->m_pCarFire != NULL);
-    if (veh->m_vehType == 0 &&
-        ((CAutomobile*)veh)->m_damageManager.GetEngineStatus() >= ENGINE_STATUS_ON_FIRE) {
-        flag = true;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    bool isOnFire = (vehicle->m_pCarFire != NULL);
+    if (vehicle->m_vehType == 0 &&
+        static_cast<CAutomobile*>(vehicle)->m_damageManager.GetEngineStatus() >= ENGINE_STATUS_ON_FIRE) {
+        isOnFire = true;
     }
-    if (veh->m_fHealth < 250.0f) {
-        flag = true;
+    if (vehicle->m_fHealth < 250.0f) {
+        isOnFire = true;
     }
-    script->UpdateCompareFlag(flag);
+    script->UpdateCompareFlag(isOnFire);
     return 0;
 }
 #else
@@ -1422,16 +1423,17 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5328);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d5450(CRunningScript* script) {
+s64 ScriptCmd_IsCarTyreBurst(CRunningScript* script) __asm__("FUN_003d5450");
+s64 ScriptCmd_IsCarTyreBurst(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    bool flag = false;
-    if (veh->m_vehType == 6) {
-        CBike* bike = (CBike*)veh;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    bool isBurst = false;
+    if (vehicle->m_vehType == 6) {
+        CBike* bike = static_cast<CBike*>(vehicle);
         if (D_0050DEF8[1] == 4) {
-            for (s32 i = 0; i < 2; i++) {
-                if (bike->m_anWheelStatus[i] == 1) {
-                    flag = true;
+            for (s32 wheel = 0; wheel < 2; wheel++) {
+                if (bike->m_anWheelStatus[wheel] == WHEEL_STATUS_BURST) {
+                    isBurst = true;
                 }
             }
         } else {
@@ -1440,21 +1442,21 @@ s64 FUN_003d5450(CRunningScript* script) {
             } else if (D_0050DEF8[1] == 3) {
                 D_0050DEF8[1] = 1;
             }
-            flag = bike->m_anWheelStatus[D_0050DEF8[1]] == 1;
+            isBurst = bike->m_anWheelStatus[D_0050DEF8[1]] == WHEEL_STATUS_BURST;
         }
     } else {
-        CAutomobile* car = (CAutomobile*)veh;
+        CAutomobile* car = static_cast<CAutomobile*>(vehicle);
         if (D_0050DEF8[1] == 4) {
-            for (s32 i = 0; i < 4; i++) {
-                if (car->m_damageManager.GetWheelStatus(i) == 1) {
-                    flag = true;
+            for (s32 wheel = 0; wheel < 4; wheel++) {
+                if (car->m_damageManager.GetWheelStatus(wheel) == WHEEL_STATUS_BURST) {
+                    isBurst = true;
                 }
             }
         } else {
-            flag = car->m_damageManager.GetWheelStatus(D_0050DEF8[1]) == 1;
+            isBurst = car->m_damageManager.GetWheelStatus(D_0050DEF8[1]) == WHEEL_STATUS_BURST;
         }
     }
-    script->UpdateCompareFlag(flag);
+    script->UpdateCompareFlag(isBurst);
     return 0;
 }
 #else
@@ -1476,18 +1478,19 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5618);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d5680(CRunningScript* script) {
+s64 ScriptCmd_SetCarForwardSpeed(CRunningScript* script) __asm__("FUN_003d5680");
+s64 ScriptCmd_SetCarForwardSpeed(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 speedScale = *(f32*)&D_0050DEF8[1] * (1.0f / 60.0f);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32 speedScale = D_0050DEFC * (1.0f / 60.0f);
     CVectorPad speed;
-    speed.x = speedScale * veh->m_matrix.up.x;
-    speed.y = speedScale * veh->m_matrix.up.y;
-    speed.z = speedScale * veh->m_matrix.up.z;
-    FUN_003562c0(veh, &speed);
-    tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
-    if ((handling->m_nModelFlags & 0x2000000) != 0 && veh->m_vehType == 0) {
-        ((CAutomobile*)veh)->m_aWheelSkidUnk[1] = 0.22f;
+    speed.x = speedScale * vehicle->m_matrix.up.x;
+    speed.y = speedScale * vehicle->m_matrix.up.y;
+    speed.z = speedScale * vehicle->m_matrix.up.z;
+    FUN_003562c0(vehicle, &speed);
+    tHandlingData* handling = static_cast<tHandlingData*>(vehicle->m_pHandlingData);
+    if ((handling->m_nModelFlags & 0x2000000) != 0 && vehicle->m_vehType == 0) {
+        static_cast<CAutomobile*>(vehicle)->m_aWheelSkidUnk[1] = 0.22f;
     }
     return 0;
 }
