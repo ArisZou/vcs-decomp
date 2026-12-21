@@ -671,13 +671,14 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d36c0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d3758(CRunningScript* script) {
+s64 ProcessHasCarBeenDamagedByWeapon(CRunningScript* script) __asm__("FUN_003d3758");
+s64 ProcessHasCarBeenDamagedByWeapon(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CEntity* entity = (CEntity*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CEntity* entity = static_cast<CEntity*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     s32 weapon = D_0050DEF8[1];
     bool flag = false;
     if (entity != NULL) {
-        if ((u32)(weapon - 0x31) < 2U) {
+        if (static_cast<u32>(weapon - 0x31) < 2U) {
             flag = FUN_00258e60(script, entity->m_nLastWeaponDamaged, weapon) != 0;
         } else {
             flag = entity->m_nLastWeaponDamaged == weapon;
@@ -693,9 +694,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3758);
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-s64 FUN_003d3868(CRunningScript* script) {
+s64 ProcessSetBikeFlag420(CRunningScript* script) __asm__("FUN_003d3868");
+s64 ProcessSetBikeFlag420(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CBike* bike = (CBike*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CBike* bike = static_cast<CBike*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     if (D_0050DEF8[1] == 0)
         bike->BikeFlags420() &= ~0x400000000ULL;
     else
@@ -709,12 +711,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3868);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d38f0(CRunningScript* script) {
+s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) __asm__("FUN_003d38f0");
+s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    CPool* pool = static_cast<CPool*>(D_00487A98);
     s32 handle = -1;
-    for (s32 i = ((CPool*)D_00487A98)->m_nSize - 1; i != -1 && handle == -1; i--) {
-        CPool* pool = (CPool*)D_00487A98;
-        CVehicle* veh = (CVehicle*)pool->GetSlotRaw(i, 0x8C0);
+    for (s32 i = pool->m_nSize - 1; i != -1 && handle == -1; i--) {
+        CVehicle* veh = static_cast<CVehicle*>(pool->GetSlotRaw(i, 0x8C0));
         if (veh == NULL) {
             continue;
         }
@@ -722,11 +725,13 @@ s64 FUN_003d38f0(CRunningScript* script) {
             veh->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE) {
             if (!veh->m_bIsLawEnforcer &&
                 (veh->m_nModelIndex == D_0050DEF8[4] || D_0050DEF8[4] < 0) &&
-                veh->m_nVehicleCreatedBy == 1 &&
-                veh->IsWithinArea(*(f32*)&D_0050DEF8[0], *(f32*)&D_0050DEF8[1],
-                                  *(f32*)&D_0050DEF8[2], *(f32*)&D_0050DEF8[3])) {
+                veh->m_nVehicleCreatedBy == RANDOM_VEHICLE &&
+                veh->IsWithinArea(*reinterpret_cast<f32*>(&D_0050DEF8[0]),
+                                  *reinterpret_cast<f32*>(&D_0050DEF8[1]),
+                                  *reinterpret_cast<f32*>(&D_0050DEF8[2]),
+                                  *reinterpret_cast<f32*>(&D_0050DEF8[3]))) {
                 handle = FUN_00478928(D_00487A98, veh);
-                veh->m_nVehicleCreatedBy = 2;
+                veh->m_nVehicleCreatedBy = MISSION_VEHICLE;
                 D_0048A974++;
                 D_0048A96C--;
                 if (script->m_bIsMissionScript != 0) {
