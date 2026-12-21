@@ -1621,7 +1621,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321cf8);
 
 #ifdef NON_MATCHING
 // Draw/update the multiplayer big message in the upper HUD slot.
-void FUN_003221a0(CHud* hud) {
+void DrawMultiplayerBigMessage0(CHud* hud) __asm__("FUN_003221a0");
+void DrawMultiplayerBigMessage0(CHud* hud) {
     if (hud->m_BigMessage[0][0] == 0) {
         D_006EDE28[0] = 0.0f;
         return;
@@ -1708,64 +1709,72 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003221a0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00322668(s32 param_1) {
-    u8 auStack_60[16];
-    u8 auStack_50[16];
-    if (*(s16*)(param_1 + 0x101E) != 0) {
-        f32 fVar2 = 175.0f;
-        u8 uVar1 = *(u8*)(param_1 + 0x2C0C);
-        if (*(s16*)(param_1 + 0x61E) == 0) {
-            fVar2 = 150.0f;
-        }
-        D_00487480 = 1;
-        FUN_003f4000(1);
-        FUN_003f3c30();
-        FUN_003f41e0(2);
-        FUN_00470e40(auStack_60, 0xED, 0x82, 0xB4, uVar1);
-        FUN_0017a818(24.0f, 0.0f, 456.0f, 272.0f, auStack_50);
-        FUN_003f3d88((void*)(param_1 + 0x101E), 0, (s32)fVar2, auStack_60, auStack_50, 1);
-        D_00487480 = 0;
+void DrawMultiplayerBigMessage7(CHud* hud) __asm__("FUN_00322668");
+void DrawMultiplayerBigMessage7(CHud* hud) {
+    if (hud->m_BigMessage[7][0] == 0) {
+        return;
     }
+
+    u8 alpha = hud->m_HudAlpha;
+    f32 y = (hud->m_BigMessage[2][0] == 0) ? 150.0f : 175.0f;
+
+    D_00487480 = 1;
+    FUN_003f4000(1);
+    FUN_003f3c30();
+    FUN_003f41e0(2);
+
+    CRGBA color;
+    FUN_00470e40(&color, 0xED, 0x82, 0xB4, alpha);
+
+    CRect rect;
+    FUN_0017a818(24.0f, 0.0f, 456.0f, 272.0f, &rect);
+
+    FUN_003f3d88(hud->m_BigMessage[7], 0, (s32)y, &color, &rect, 1);
+    D_00487480 = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322668);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00322760(void* param_1) {
-    s32 iVar3 = (s32)param_1;
-    if (*(s16*)(iVar3 + 0x61E) == 0) {
+void DrawMultiplayerBigMessage2(CHud* hud) __asm__("FUN_00322760");
+void DrawMultiplayerBigMessage2(CHud* hud) {
+    if (hud->m_BigMessage[2][0] == 0) {
         D_006EDE30 = 0.0f;
-    } else {
-        FUN_0031ca18(param_1, 2, 0);
-        if (D_006EDE30 == 0.0f) {
-            D_006EDE70 = 0.0f;
-            D_006EDE30 = 1.0f;
-            if (*(s32*)(iVar3 + 0x2A98) != 0) {
-                *(s32*)(iVar3 + 0x2A98) = 0;
-            }
-            if (*(s32*)(iVar3 + 0x2428) != 0) {
-                *(s32*)(iVar3 + 0x2428) = 0;
-            }
-        } else {
-            s32 uVar1 = (s32)FUN_0030c984(D_004CD110 * 20.0f);
-            D_006EDE70 += (f32)uVar1 * 0.4f;
-            if (255.0f < D_006EDE70) {
-                D_006EDE70 = 255.0f;
-            }
-            u32 uVar2 = (s32)D_006EDE70 & 0xFF;
-            if (*(u8*)(iVar3 + 0x2C0C) < uVar2) {
-                uVar2 = *(u8*)(iVar3 + 0x2C0C);
-            }
-            u8 auStack_30[16];
-            FUN_003f4000(2);
-            FUN_003f3c30();
-            FUN_003f41e0(2);
-            FUN_00470e40(auStack_30, 0, 0xDC, 0x87, uVar2);
-            FUN_003f4020(auStack_30);
-            FUN_003f3d10((void*)(iVar3 + 0x61E), 0, 0x4C);
-        }
+        return;
     }
+
+    FUN_0031ca18(hud, 2, 0);
+    if (D_006EDE30 == 0.0f) {
+        D_006EDE70 = 0.0f;
+        D_006EDE30 = 1.0f;
+        if (hud->m_VehicleState != 0) {
+            hud->m_VehicleState = 0;
+        }
+        if (hud->m_ZoneState != 0) {
+            hud->m_ZoneState = 0;
+        }
+        return;
+    }
+
+    s32 timeStep = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+    D_006EDE70 += (f32)timeStep * 0.4f;
+    if (D_006EDE70 > 255.0f) {
+        D_006EDE70 = 255.0f;
+    }
+
+    u32 alpha = (u32)(s32)D_006EDE70 & 0xFF;
+    if (hud->m_HudAlpha < alpha) {
+        alpha = hud->m_HudAlpha;
+    }
+
+    CRGBA color;
+    FUN_003f4000(2);
+    FUN_003f3c30();
+    FUN_003f41e0(2);
+    FUN_00470e40(&color, 0, 0xDC, 0x87, (s32)alpha);
+    FUN_003f4020(&color);
+    FUN_003f3d10(hud->m_BigMessage[2], 0, 0x4C);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322760);
