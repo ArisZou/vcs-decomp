@@ -4508,8 +4508,9 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00312b98(s32 a, s32 b) {
-    if (b == 0xffff && a != 0) {
+extern "C" void InitTrafficLightCoords(s32 bReset, s32 nMode) __asm__("FUN_00312b98");
+extern "C" void InitTrafficLightCoords(s32 bReset, s32 nMode) {
+    if (nMode == 0xffff && bReset != 0) {
         D_00520F00[0].x = 1311.0f;
         D_00520F00[0].y = -839.0f;
         D_00520F00[0].z = 15.2f;
@@ -4540,7 +4541,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", func_00312CD8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00312ce0(CVehicle* pVehicle, s32 bSkipDirectionCheck) {
+extern "C" s32 TrafficLights_ShouldCarStopForLight(CVehicle* pVehicle, s32 bSkipDirectionCheck) __asm__("FUN_00312ce0");
+extern "C" s32 TrafficLights_ShouldCarStopForLight(CVehicle* pVehicle, s32 bSkipDirectionCheck) {
     CPathFind* pPaths = D_00487490;
     CAutoPilot& autoPilot = pVehicle->AutoPilot;
     CAutoPilotPathNode& r2 = autoPilot.m_aPathNodeInfo[2];
@@ -4673,19 +4675,20 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312ce0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_003132b0(void) {
+extern "C" s32 LightForCars1(void) __asm__("FUN_003132b0");
+extern "C" s32 LightForCars1(void) {
     if (D_004CD2A4 > 1.1f || D_004883C0 != 0) {
         return 0;
     }
-    u32 v = (D_004CD104 & 0x7fff) >> 1;
-    if (v < 5000) {
+    u32 nTime = (D_004CD104 & 0x7fff) >> 1;
+    if (nTime < 5000) {
         return 0;
     }
-    s32 r = 2;
-    if (v < 6000) {
-        r = 1;
+    s32 nLight = 2;
+    if (nTime < 6000) {
+        nLight = 1;
     }
-    return r;
+    return nLight;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003132b0);
