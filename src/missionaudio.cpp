@@ -6,8 +6,21 @@
 
 class CPed {
 public:
+    u8 m_pad00[0x1C8];
+    union {
+        u64 m_nPedFlags0; // 0x1C8..0x1CF
+        struct {
+            u64 m_nPedFlags0Pad0_39 : 40;
+            u64 bScriptObjectiveCompleted : 1; // 0x1C8 bit 40
+            u64 m_nPedFlags0Pad41_63 : 23;
+        };
+    };
+    u8 m_pad1D0[0x280 - 0x1D0];
+    s32 m_prevObjective; // 0x280..0x283
+
     void ClearAll() __asm__("FUN_001f2f40");
     bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
+    void ClearObjective() __asm__("FUN_003bc778");
 };
 
 extern "C" {
@@ -660,11 +673,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b5d8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010b680(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb4e0(ped, 1);
+s32 CmdCharSetIdle(CRunningScript* script) __asm__("FUN_0010b680");
+s32 CmdCharSetIdle(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->bScriptObjectiveCompleted = 0;
+    FUN_003bb4e0(ped, 1); // OBJECTIVE_WAIT_ON_FOOT
     return 0;
 }
 #else
@@ -672,12 +686,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b680);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010b6f0(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bc778(ped);
-    *(s32*)(ped + 0x280) = 0;
+s32 CmdSetCharObjNoObj(CRunningScript* script) __asm__("FUN_0010b6f0");
+s32 CmdSetCharObjNoObj(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->bScriptObjectiveCompleted = 0;
+    ped->ClearObjective();
+    ped->m_prevObjective = 0;
     return 0;
 }
 #else
@@ -685,11 +700,11 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b6f0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010b760(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    u8 flag = (*(u64*)(ped + 0x1c8) & 0x10000000000ULL) != 0;
-    UpdateCompareFlag(script, flag);
+s32 CmdIsCharObjectivePassed(CRunningScript* script) __asm__("FUN_0010b760");
+s32 CmdIsCharObjectivePassed(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    script->UpdateCompareFlag(ped->bScriptObjectiveCompleted);
     return 0;
 }
 #else

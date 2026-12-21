@@ -530,7 +530,8 @@ public:
             u64 bAvoidanceVisionEnabled : 1; // 0x1C8 bit 33 (0x200000000)
             u64 m_nAvoidanceHeading : 3;     // 0x1C8 bits 34..36
             u64 bAvoidancePathActive : 1; // 0x1C8 bit 37 (0x2000000000)
-            u64 m_nPedFlags0Pad38_40 : 3;
+            u64 m_nPedFlags0Pad38_39 : 2;
+            u64 bScriptObjectiveCompleted : 1; // 0x1C8 bit 40 (0x10000000000)
             u64 bKindaStayInSamePlace : 1; // 0x1C8 bit 41 (0x20000000000)
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
             u64 bNotAllowedToDuck : 1;  // 0x1C8 bit 43 (0x80000000000)
