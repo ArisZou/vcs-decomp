@@ -707,8 +707,8 @@ INCLUDE_ASM("asm/nonmatchings/entity2", func_003C4B00);
 #ifdef NON_MATCHING
 }
 f32 CEntity::GetDistanceFromCentreOfMassToBaseOfModel() {
-    u8* modelInfo = D_00486518[m_nModelIndex];
-    return -*(f32*)(*(u8**)(modelInfo + 0x14) + 0x18);
+    CBaseModelInfo* modelInfo = ((CBaseModelInfo**)D_00486518)[m_nModelIndex];
+    return -modelInfo->GetColModel()->m_boundBox.m_vecMin.z;
 }
 extern "C" {
 #else
