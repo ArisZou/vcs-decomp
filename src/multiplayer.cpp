@@ -606,14 +606,30 @@ s32 FUN_003f4280(void*, s32, s32, void*, s32);
 void FUN_003dff80(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32);
 void FUN_00471a48(void);
 
+struct VtableRegistryEntry {
+    u32 m_nHash;      // 0x00
+    u32 m_pVtableEnd; // 0x04
+    u32 m_nSize;      // 0x08
+};
+
+struct RelocChunkHeader {
+    u8 m_pad00[0x0C];
+    u32 m_nSize;              // 0x0C
+    s32 m_nPtrRelocOffset;    // 0x10
+    s32 m_nPtrRelocCount;     // 0x14
+    s32 m_nVtableRelocOffset; // 0x18
+    u16 m_nVtableRelocCount;  // 0x1C
+    u16 m_nFuncRelocCount;    // 0x1E
+};
+
 // Forward declarations for local functions
 void InitMultiplayerLists(s32 enabled, s32 flags) __asm__("FUN_00324840");
-void* FUN_00324950(void*, const char*, void*, s32);
+void* RegisterVtableEntry(void* entry, const char* typeName, void* vtable, s32 size) __asm__("FUN_00324950");
 void FUN_00324aa0(void*, s32);
-void FUN_00324ac0(void*, s32, s32);
+void RelocateResourceChunk(void* context, s32 headerAddr, s32 baseAddr) __asm__("FUN_00324ac0");
 void FUN_00324c00(void*, void*);
 void FUN_00324c38(s32, s32);
-void FUN_00324c78(s32, s32);
+void InitMultiplayerModelInfo(s32 enabled, s32 flags) __asm__("FUN_00324c78");
 void FUN_003271e8(void*);
 void* FUN_00328278(void*, s32);
 void FUN_003282a8(void*, void*);
@@ -2423,24 +2439,25 @@ void FUN_00324910(void) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00324930);
 
 #ifdef NON_MATCHING
-void* FUN_00324950(void* param_1, const char* param_2, void* param_3, s32 param_4) {
-    u32 uVar2 = FUN_003a3038(param_2);
-    u32* puVar6 = (u32*)param_1;
-    puVar6[1] = (u32)param_3;
-    puVar6[2] = (u32)param_4;
-    puVar6[0] = uVar2;
-    D_006EE048[D_00488660++] = puVar6;
-    puVar6[1] = puVar6[1] + puVar6[2] - 4;
-    u32 uVar5 = 0;
-    while (*(s32*)puVar6[1] == 0) {
-        uVar5++;
-        puVar6[2] -= 4;
-        puVar6[1] -= 4;
-        if (2 < uVar5) {
+void* RegisterVtableEntry(void* entry, const char* typeName, void* vtable, s32 size) {
+    u32 nameHash = FUN_003a3038(typeName);
+    VtableRegistryEntry* regEntry = (VtableRegistryEntry*)entry;
+    regEntry->m_pVtableEnd = (u32)vtable;
+    regEntry->m_nSize = (u32)size;
+    regEntry->m_nHash = nameHash;
+    D_006EE048[D_00488660++] = (u32*)regEntry;
+
+    regEntry->m_pVtableEnd = regEntry->m_pVtableEnd + regEntry->m_nSize - 4;
+    u32 trimCount = 0;
+    while (*(s32*)regEntry->m_pVtableEnd == 0) {
+        trimCount++;
+        regEntry->m_nSize -= 4;
+        regEntry->m_pVtableEnd -= 4;
+        if (trimCount > 2) {
             break;
         }
     }
-    return param_1;
+    return entry;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324950);
@@ -2461,36 +2478,40 @@ s32 FUN_00324a50(void* param_1, s32 param_2, s32 param_3) {
 }
 
 void FUN_00324aa0(void* param_1, s32 param_2) {
-    FUN_00324ac0(param_1, param_2, param_2 + 0x20);
+    RelocateResourceChunk(param_1, param_2, param_2 + 0x20);
 }
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_00324ac0(void* param_1, s32 param_2, s32 param_3) {
-    param_3 -= 0x20;
-    s32* piVar3 = (s32*)(param_3 + *(s32*)(param_2 + 0x10));
-    s32* end3 = piVar3 + *(s32*)(param_2 + 0x14);
-    for (; piVar3 != end3; piVar3++) {
-        s32 off = *piVar3;
-        *(s32*)(param_3 + off) = param_3 + *(s32*)(param_3 + off);
+void RelocateResourceChunk(void* context, s32 headerAddr, s32 baseAddr) {
+    (void)context;
+    const RelocChunkHeader* header = (const RelocChunkHeader*)headerAddr;
+    u8* chunkBase = (u8*)(baseAddr - 0x20);
+
+    s32* ptrRelocs = (s32*)(chunkBase + header->m_nPtrRelocOffset);
+    s32* ptrRelocsEnd = ptrRelocs + header->m_nPtrRelocCount;
+    for (; ptrRelocs != ptrRelocsEnd; ptrRelocs++) {
+        s32 offset = *ptrRelocs;
+        s32* target = (s32*)(chunkBase + offset);
+        *target = (s32)chunkBase + *target;
     }
 
-    u32* puVar2 = (u32*)(param_3 + *(s32*)(param_2 + 0x18));
-    u32* end2 = puVar2 + *(u16*)(param_2 + 0x1C);
-    for (; puVar2 != end2; puVar2++) {
-        s32* piVar = (s32*)*puVar2;
-        u32** p = (u32**)D_006EE048;
-        while ((s32)**p != *piVar) {
-            p++;
+    u32* vtableRelocs = (u32*)(chunkBase + header->m_nVtableRelocOffset);
+    u32* vtableRelocsEnd = vtableRelocs + header->m_nVtableRelocCount;
+    for (; vtableRelocs != vtableRelocsEnd; vtableRelocs++) {
+        s32* target = (s32*)*vtableRelocs;
+        VtableRegistryEntry** regPtr = (VtableRegistryEntry**)D_006EE048;
+        while ((s32)(*regPtr)->m_nHash != *target) {
+            regPtr++;
         }
-        *piVar = *(s32*)(*p)[1];
+        *target = *(s32*)(*regPtr)->m_pVtableEnd;
     }
 
-    u32* puVar3 = end2;
-    u32* end4 = puVar3 + *(u16*)(param_2 + 0x1E);
-    for (; puVar3 != end4; puVar3++) {
-        s32* piVar = (s32*)*puVar3;
-        *piVar = D_006EE0C8[*piVar];
+    u32* funcRelocs = vtableRelocsEnd;
+    u32* funcRelocsEnd = funcRelocs + header->m_nFuncRelocCount;
+    for (; funcRelocs != funcRelocsEnd; funcRelocs++) {
+        s32* target = (s32*)*funcRelocs;
+        *target = D_006EE0C8[*target];
     }
 }
 #else
@@ -2513,13 +2534,13 @@ void FUN_00324c58(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00324c78(s32 param_1, s32 param_2) {
-    if (param_2 == 0xFFFF && param_1 != 0) {
-        u8* p = D_006EE1C8;
-        FUN_001ce8e0(p, 2);
-        *(s32*)(p + 0x2C) = -1;
-        *(void**)(p + 0x24) = &D_00490CA8;
-        FUN_00324950(D_006EE208, D_004B7690, p, 0x28);
+void InitMultiplayerModelInfo(s32 enabled, s32 flags) {
+    if (flags == 0xFFFF && enabled != 0) {
+        u8* modelInfo = D_006EE1C8;
+        FUN_001ce8e0(modelInfo, 2);
+        *(s32*)(modelInfo + 0x2C) = -1;
+        *(void**)(modelInfo + 0x24) = &D_00490CA8;
+        RegisterVtableEntry(D_006EE208, D_004B7690, modelInfo, 0x28);
     }
 }
 #else
@@ -2527,7 +2548,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324c78);
 #endif
 
 void FUN_00324ce8(void) {
-    FUN_00324c78(1, 0xFFFF);
+    InitMultiplayerModelInfo(1, 0xFFFF);
 }
 
 #ifdef NON_MATCHING
@@ -4471,7 +4492,7 @@ void FUN_003297b0(s32 param_1, s32 param_2) {
         *(s32*)(p + 0x2C) = -1;
         *(void**)(p + 0x24) = &D_00490D70;
         *(u32*)(p + 0x40) = 0;
-        FUN_00324950(D_006EE3E0, D_004B7C58, p, 0x28);
+        RegisterVtableEntry(D_006EE3E0, D_004B7C58, p, 0x28);
     }
 }
 #else
