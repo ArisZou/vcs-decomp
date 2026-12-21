@@ -5205,10 +5205,11 @@ s32 FUN_0041b220(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041b290(u8* script) {
+s32 CommandHasCharAlreadyUsedAttractor(u8* script) __asm__("FUN_0041b290");
+s32 CommandHasCharAlreadyUsedAttractor(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, (*(u64*)(ped + 0x1D0) & 0x10000ULL) != 0);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    UpdateCompareFlag(script, ped->bHasAlreadyUsedAttractor != 0);
     return 0;
 }
 #else
@@ -5216,23 +5217,28 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b290);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041b368(u8* script) {
+s32 CommandSetCharFrozen(u8* script) __asm__("FUN_0041b368");
+s32 CommandSetCharFrozen(u8* script) {
+    const u64 kEntityFlagFrozen = 0x80000000000ULL;
+    const u64 kEntityFlagStatic = 0x800ULL;
+    const u64 kPhysicalFlagUnk45 = 0x200000000000ULL;
+
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        u64 f = *(u64*)(ped + 0x48);
-        *(u64*)(ped + 0xE8) |= 0x200000000000ULL;
-        if (f & 0x80000000000ULL) {
-            *(u64*)(ped + 0x48) = f & ~0x80000000000ULL;
-            if ((f & 0x800ULL) == 0) {
+        u64 entityFlags = ped->m_nFlags;
+        ped->m_nPhysicalFlags |= kPhysicalFlagUnk45;
+        if (entityFlags & kEntityFlagFrozen) {
+            ped->m_nFlags = entityFlags & ~kEntityFlagFrozen;
+            if ((entityFlags & kEntityFlagStatic) == 0) {
                 FUN_00347c28(ped);
             }
         }
     } else {
-        *(u64*)(ped + 0xE8) &= ~0x200000000000ULL;
+        ped->m_nPhysicalFlags &= ~kPhysicalFlagUnk45;
         if (script[0x20A] != 0) {
             FUN_0018fa50(ped, 2);
-            *(u64*)(ped + 0x48) |= 0x80000000000ULL;
+            ped->m_nFlags |= kEntityFlagFrozen;
             FUN_0018f8f8(ped);
         }
     }
@@ -5243,10 +5249,13 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b368);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041b480(u8* script) {
+s32 CommandHasCharPedFlag45(u8* script) __asm__("FUN_0041b480");
+s32 CommandHasCharPedFlag45(u8* script) {
+    const u64 kPedFlagUnk45 = 0x200000000000ULL;
+
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, (*(u64*)(ped + 0x1D0) & 0x200000000000ULL) != 0);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    UpdateCompareFlag(script, (ped->m_nPedFlags & kPedFlagUnk45) != 0);
     return 0;
 }
 #else
