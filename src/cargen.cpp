@@ -2772,13 +2772,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8c38);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d8cf8(CRunningScript* script) {
+s64 CommandSetCharFlag53(CRunningScript* script) __asm__("FUN_003d8cf8");
+s64 CommandSetCharFlag53(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CEntity* entity = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        entity->m_bFlag53 = 0;
-    else
-        entity->m_bFlag53 = 1;
+    CEntity* entity = static_cast<CEntity*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
+    entity->m_bFlag53 = (D_0050DEF8[1] != 0);
     return 0;
 }
 #else
@@ -2788,13 +2786,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8cf8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d8d88(CRunningScript* script) {
+s64 CommandSetCarFlag53(CRunningScript* script) __asm__("FUN_003d8d88");
+s64 CommandSetCarFlag53(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        veh->m_bFlag53 = 0;
-    else
-        veh->m_bFlag53 = 1;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    vehicle->m_bFlag53 = (D_0050DEF8[1] != 0);
     return 0;
 }
 #else
@@ -2804,12 +2800,20 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8d88);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d8e18(CRunningScript* script) {
+s64 CommandSetCarUnk370(CRunningScript* script) __asm__("FUN_003d8e18");
+s64 CommandSetCarUnk370(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    veh->m_vecUnk370.x = *(f32*)&D_0050DEF8[1];
-    veh->m_vecUnk370.y = *(f32*)&D_0050DEF8[2];
-    veh->m_vecUnk370.z = *(f32*)&D_0050DEF8[3];
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    union {
+        s32 i;
+        f32 f;
+    } paramX, paramY, paramZ;
+    paramX.i = D_0050DEF8[1];
+    paramY.i = D_0050DEF8[2];
+    paramZ.i = D_0050DEF8[3];
+    vehicle->m_vecUnk370.x = paramX.f;
+    vehicle->m_vecUnk370.y = paramY.f;
+    vehicle->m_vecUnk370.z = paramZ.f;
     return 0;
 }
 #else
