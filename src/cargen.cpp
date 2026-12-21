@@ -5101,11 +5101,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de070);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de0e0(CRunningScript* script) {
+s64 ScriptCmd_SetBlipEntityTypeB(CRunningScript* script) __asm__("FUN_003de0e0");
+s64 ScriptCmd_SetBlipEntityTypeB(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0xB, ped);
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0xB, ped);
     return 0;
 }
 #else
@@ -5115,11 +5116,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de0e0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de150(CRunningScript* script) {
+s64 ScriptCmd_SetBlipEntityTypeC(CRunningScript* script) __asm__("FUN_003de150");
+s64 ScriptCmd_SetBlipEntityTypeC(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0xC, ped);
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0xC, ped);
     return 0;
 }
 #else
@@ -5129,11 +5131,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de150);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de1c0(CRunningScript* script) {
+s64 ScriptCmd_SetBlipEntityType10(CRunningScript* script) __asm__("FUN_003de1c0");
+s64 ScriptCmd_SetBlipEntityType10(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0x10, veh);
+    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0x10, vehicle);
     return 0;
 }
 #else
