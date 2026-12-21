@@ -2823,10 +2823,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8e18);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d8e88(CRunningScript* script) {
+s64 CommandGetVehiclePoolItem(CRunningScript* script) __asm__("FUN_003d8e88");
+s64 CommandGetVehiclePoolItem(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    D_0050DEF8[0] = FUN_00472e20(D_00487AA4, FUN_003f3370(veh));
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    D_0050DEF8[0] = FUN_00472e20(D_00487AA4, FUN_003f3370(vehicle));
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2837,13 +2838,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8e88);
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-s64 FUN_003d8f10(CRunningScript* script) {
+s64 CommandSetBikeFlag33(CRunningScript* script) __asm__("FUN_003d8f10");
+s64 CommandSetBikeFlag33(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CBike* bike = (CBike*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
+    CBike* bike = static_cast<CBike*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (D_0050DEF8[1] == 0) {
         bike->BikeFlags64() &= ~0x200000000ULL;
-    else
+    } else {
         bike->BikeFlags64() |= 0x200000000ULL;
+    }
     return 0;
 }
 #else
@@ -2852,10 +2855,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8f10);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d8f90(CRunningScript* script) {
+s64 CommandResetVehicleRwObject(CRunningScript* script) __asm__("FUN_003d8f90");
+s64 CommandResetVehicleRwObject(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u8* p = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    FUN_0036ed60(*(s32*)(p + 0x50), 0);
+    CEntity* entity = static_cast<CEntity*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_0036ed60(reinterpret_cast<s32>(entity->m_pRwObject), 0);
     return 0;
 }
 #else
