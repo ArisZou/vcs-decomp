@@ -1207,15 +1207,25 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026fff8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002702c0(void) {
+struct WaterPedEntity {
+    u8 pad00[0x30];
+    f32 posX;  // 0x30
+    f32 posY;  // 0x34
+    f32 posZ;  // 0x38
+    u32 posW;  // 0x3c
+};
+
+void UpdateWaterBoats(void) __asm__("FUN_002702c0");
+void UpdateWaterBoats(void) {
     f32 pos[4];
     f32 vel[4];
     f32 waterZ[4];
-    u8* ped = FUN_0024a430();
-    pos[0] = *(f32*)(ped + 0x30);
-    pos[1] = *(f32*)(ped + 0x34);
-    pos[2] = *(f32*)(ped + 0x38);
-    ((u32*)pos)[3] = *(u32*)(ped + 0x3c);
+    WaterPedEntity* ped = reinterpret_cast<WaterPedEntity*>(FUN_0024a430());
+    pos[0] = ped->posX;
+    pos[1] = ped->posY;
+    pos[2] = ped->posZ;
+    reinterpret_cast<u32*>(pos)[3] = ped->posW;
+
     if (D_005103E0 == 0) {
         D_005103D0[2] = 0.0f;
         D_005103E0 = 1;
@@ -1228,20 +1238,25 @@ void FUN_002702c0(void) {
         D_005103F0[0] = 0;
         D_005103F0[1] = 0;
     }
-    if (AbsF(D_005103D0[0] - pos[0]) + AbsF(D_005103D0[1] - pos[1]) + AbsF(D_005103D0[2] - pos[2]) <= 1.5f) {
-        if (5000 < (u32)(D_004CD104 - D_00510404) && 4000 < (u32)(D_004CD104 - D_00487564)) {
+
+    f32 distMoved = AbsF(D_005103D0[0] - pos[0])
+                  + AbsF(D_005103D0[1] - pos[1])
+                  + AbsF(D_005103D0[2] - pos[2]);
+    if (distMoved <= 1.5f) {
+        if (5000 < static_cast<u32>(D_004CD104 - D_00510404) &&
+            4000 < static_cast<u32>(D_004CD104 - D_00487564)) {
             D_00487564 = D_004CD104;
             f32 dist = FUN_004080b8() * 300.0f + 450.0f;
-            u32 idx = FUN_00408058() & 0x3ff;
-            pos[1] += dist * (D_0072D658[idx] + D_0072E658[idx]);
-            pos[0] += dist * (D_0072E658[idx] - D_0072D658[idx]);
+            u32 angleIdx = FUN_00408058() & 0x3ff;
+            pos[1] += dist * (D_0072D658[angleIdx] + D_0072E658[angleIdx]);
+            pos[0] += dist * (D_0072E658[angleIdx] - D_0072D658[angleIdx]);
             if (FUN_0026f108(pos[0], pos[1], waterZ) != 0 && FUN_0026ff40(pos, 1) != 0) {
                 pos[2] = waterZ[0] + 9.5f;
                 vel[1] = 0.0f;
                 vel[2] = 0.0f;
                 vel[0] = FUN_004080b8() * 0.2f - 0.1f;
-                u32 rnd = FUN_00408058();
-                FUN_001e9040(0, 0x53, pos, vel, 0, 0, 0, rnd & 7, 0);
+                u32 variant = FUN_00408058();
+                FUN_001e9040(0, 0x53, pos, vel, 0, 0, 0, variant & 7, 0);
             }
         }
     } else {
@@ -1249,7 +1264,7 @@ void FUN_002702c0(void) {
         D_005103D0[0] = pos[0];
         D_005103D0[1] = pos[1];
         D_005103D0[2] = pos[2];
-        ((u32*)D_005103D0)[3] = ((u32*)pos)[3];
+        reinterpret_cast<u32*>(D_005103D0)[3] = reinterpret_cast<u32*>(pos)[3];
     }
 }
 #else
@@ -1258,23 +1273,40 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002702c0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00270550(void) {
-    s32 p = *(s32*)(D_0070F318 + 0x2b4c);
-    if (p != 0) {
-        s32 t = *(s32*)(p + 0x20);
-        while (1) {
-            u32 cur = D_004CD104;
-            if ((u32)(t - 32000) < cur && cur < (u32)(t - 22000)) {
-                u32 a = *(u8*)(p + 0x2d) + 1;
-                if (a > 0xc0) a = 0xc0;
-                *(u8*)(p + 0x2d) = (u8)a;
+struct WaterParticleNode {
+    u8 pad00[0x20];
+    s32 endTime;             // 0x20
+    u8 pad24[0x09];
+    u8 alpha;                // 0x2d
+    u8 pad2e[0x0c];
+    s16 expired;             // 0x3a
+    u8 pad3c[0x0c];
+    WaterParticleNode* next; // 0x48
+};
+
+void UpdateWaterParticles(void) __asm__("FUN_00270550");
+void UpdateWaterParticles(void) {
+    WaterParticleNode* node = *reinterpret_cast<WaterParticleNode**>(D_0070F318 + 0x2b4c);
+    if (node != 0) {
+        s32 endTime = node->endTime;
+        while (true) {
+            u32 currentTime = D_004CD104;
+            if (static_cast<u32>(endTime - 32000) < currentTime &&
+                currentTime < static_cast<u32>(endTime - 22000)) {
+                u32 nextAlpha = node->alpha + 1;
+                if (nextAlpha > 0xc0) {
+                    nextAlpha = 0xc0;
+                }
+                node->alpha = static_cast<u8>(nextAlpha);
             }
-            if ((u32)(t - 10000) < cur) {
-                *(s16*)(p + 0x3a) = 1;
+            if (static_cast<u32>(endTime - 10000) < currentTime) {
+                node->expired = 1;
             }
-            p = *(s32*)(p + 0x48);
-            if (p == 0) break;
-            t = *(s32*)(p + 0x20);
+            node = node->next;
+            if (node == 0) {
+                break;
+            }
+            endTime = node->endTime;
         }
     }
 }
@@ -1284,7 +1316,8 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00270550);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002705c8(void) {
+void RenderWaterParticles(void) __asm__("FUN_002705c8");
+void RenderWaterParticles(void) {
 }
 #else
 __asm__(".balign 8\n");
