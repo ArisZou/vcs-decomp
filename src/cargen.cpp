@@ -3791,16 +3791,17 @@ s64 FUN_003db100(CRunningScript* script) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003db170(CRunningScript* script) {
+s64 ScriptCmd_PrintWith2Numbers(CRunningScript* script) __asm__("FUN_003db170");
+s64 ScriptCmd_PrintWith2Numbers(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    void* text = FUN_003fb1a8(D_0048A2A0, textKey);
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
     FUN_003b0130(text, D_0050DEF8[2], (u16)D_0050DEF8[3], D_0050DEF8[0],
                  D_0050DEF8[1], -1, -1, -1, -1);
@@ -3813,16 +3814,17 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db170);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003db260(CRunningScript* script) {
+s64 ScriptCmd_PrintBigWith2Numbers(CRunningScript* script) __asm__("FUN_003db260");
+s64 ScriptCmd_PrintBigWith2Numbers(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    void* text = FUN_003fb1a8(D_0048A2A0, textKey);
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
     FUN_003b02b8(text, D_0050DEF8[2], (u16)D_0050DEF8[3], D_0050DEF8[0],
                  D_0050DEF8[1], -1, -1, -1, -1, 1);
@@ -3835,16 +3837,17 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db260);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003db358(CRunningScript* script) {
+s64 ScriptCmd_PrintWith2NumbersNow(CRunningScript* script) __asm__("FUN_003db358");
+s64 ScriptCmd_PrintWith2NumbersNow(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    void* text = FUN_003fb1a8(D_0048A2A0, textKey);
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
     FUN_003b03d0(text, D_0050DEF8[2], (u16)D_0050DEF8[3], D_0050DEF8[0],
                  D_0050DEF8[1], -1, -1, -1, -1);
