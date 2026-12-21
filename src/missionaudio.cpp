@@ -24,6 +24,8 @@ public:
     void* m_pMyVehicle; // 0x480..0x483
     u8 m_pad484[0x8A4 - 0x484];
     s32 m_nPedState; // 0x8A4..0x8A7
+    u8 m_pad8A8[0x8C4 - 0x8A8];
+    s32 m_nActionState; // 0x8C4..0x8C7
 
     void ClearAll() __asm__("FUN_001f2f40");
     bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
@@ -49,6 +51,23 @@ struct ZoneSlot {
     f32 rect[4];
     u8 pad18[0x2C];
     s32 unk44;
+};
+
+struct ZoneBuildingData {
+    u8 pad00[0x37];
+    u8 m_nZoneIndex; // 0x37
+};
+
+struct ZoneBuilding {
+    u8 pad00[0x12];
+    u8 m_bHasZoneData; // 0x12
+    u8 pad13;
+    ZoneBuildingData* m_pZoneData; // 0x14
+};
+
+struct ZoneBuildingPair {
+    s32 m_nBuildingIndex;
+    ZoneBuildingData* m_pData;
 };
 
 extern char D_00499728[];
@@ -1159,25 +1178,26 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c9c0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010cb68(u8* script) {
-    f32 pos[3];
+s32 ScriptCmd_SetCharGoToCoord(u8* script) __asm__("FUN_0010cb68");
+s32 ScriptCmd_SetCharGoToCoord(u8* script) {
+    f32 targetPos[3];
     FUN_00254b90(script, script + 0x10, 6, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    if (*(s32*)(ped + 0x8c4) != 16 && FUN_001fd9e0(ped) != 0 && *(s32*)(ped + 0x8c4) != 17) {
-        pos[0] = D_0050DEF8[1].f;
-        pos[1] = D_0050DEF8[2].f;
-        pos[2] = D_0050DEF8[3].f;
-        if (pos[2] == -100.0f || pos[2] <= -250.0f) {
-            pos[2] = FUN_00196778(pos[0], pos[1]);
+    CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
+    if (ped->m_nActionState != 16 && FUN_001fd9e0(ped) != 0 && ped->m_nActionState != 17) {
+        targetPos[0] = D_0050DEF8[1].f;
+        targetPos[1] = D_0050DEF8[2].f;
+        targetPos[2] = D_0050DEF8[3].f;
+        if (targetPos[2] == -100.0f || targetPos[2] <= -250.0f) {
+            targetPos[2] = FUN_00196778(targetPos[0], targetPos[1]);
         }
-        s32 flags = 2;
+        s32 moveMode = 2;
         if (D_0050DEF8[5].i != 0 && D_0050DEF8[5].i == 1) {
-            flags = 4;
+            moveMode = 4;
         }
-        s32 anim = D_0050DEF8[4].i;
-        FUN_001f2f40(ped);
+        s32 speed = D_0050DEF8[4].i;
+        ped->ClearAll();
         FUN_002188e0(ped, 0);
-        FUN_002071a0(anim, ped, pos, flags, 0, 0, 999999);
+        FUN_002071a0(speed, ped, targetPos, moveMode, 0, 0, 999999);
     }
     return 0;
 }
@@ -1186,10 +1206,11 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010cb68);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010ccc0(u8* script) {
+s32 ScriptCmd_StopCharAction(u8* script) __asm__("FUN_0010ccc0");
+s32 ScriptCmd_StopCharAction(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    if (*(s32*)(ped + 0x8c4) == 11) {
+    CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
+    if (ped->m_nActionState == 11) {
         FUN_00392f10(ped);
         FUN_002097b8(ped);
     }
@@ -1214,21 +1235,24 @@ static inline u8* GetZoneSlot(s32 idx) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0010cd48(s32 param_1, s32* param_2, s32 param_3) {
-    u8* slot = GetZoneSlot(param_1);
-    *(s32*)(slot + 0x44) = param_3;
-    FUN_002e5e88(slot + 0x44, 1, 1);
-    while (*param_2 != -1) {
-        s32 bldgIdx = *param_2;
-        u8* bldg = (bldgIdx < D_004CD10C) ? (u8*)D_00486518[bldgIdx] : NULL;
-        *(u8*)(param_2[1] + 0x37) = (u8)param_1;
-        s32 val = param_2[1];
-        bldg[0x12] = 1;
-        param_2 += 2;
-        *(s32*)(bldg + 0x14) = val;
-        FUN_002e5e88(bldg + 0x14, 1, 1);
+void SetupZoneBuildings(s32 zoneIndex, ZoneBuildingPair* pairs, s32 zoneValue) __asm__("FUN_0010cd48");
+void SetupZoneBuildings(s32 zoneIndex, ZoneBuildingPair* pairs, s32 zoneValue) {
+    ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(zoneIndex);
+    slot->unk44 = zoneValue;
+    FUN_002e5e88(&slot->unk44, 1, 1);
+    while (pairs->m_nBuildingIndex != -1) {
+        s32 buildingIndex = pairs->m_nBuildingIndex;
+        ZoneBuilding* building = (buildingIndex < D_004CD10C)
+            ? (ZoneBuilding*)D_00486518[buildingIndex]
+            : NULL;
+        ZoneBuildingData* data = pairs->m_pData;
+        data->m_nZoneIndex = (u8)zoneIndex;
+        building->m_bHasZoneData = 1;
+        pairs++;
+        building->m_pZoneData = data;
+        FUN_002e5e88(&building->m_pZoneData, 1, 1);
     }
-    *(s32*)(slot + 4) = 1;
+    slot->unk04 = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010cd48);
