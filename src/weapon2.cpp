@@ -3804,8 +3804,6 @@ void DestroySpecialEntity(SpecialEntity* self, u64 deleteFlags) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d8728);
 #endif
 
-void FUN_002d9d18(s32 param_1);
-
 #ifdef NON_MATCHING
 namespace {
 
@@ -3821,15 +3819,19 @@ enum eCivilianPedState {
     CIV_PED_UNKNOWN = 0x25,
     CIV_PED_DRIVING = 0x37,
     CIV_PED_DYING = 0x39,
-    CIV_PED_DEAD = 0x3A
+    CIV_PED_DEAD = 0x3A,
+    CIV_PED_DROWNING = 0x44
 };
 
 enum eCivilianObjective {
+    CIV_OBJ_NONE = 0,
+    CIV_OBJ_GUARD_SPOT = 4,
     CIV_OBJ_GOTO_CHAR_ON_FOOT = 8,
     CIV_OBJ_KILL_CHAR_ON_FOOT = 9,
     CIV_OBJ_GOTO_AREA_ON_FOOT = 0x0C,
     CIV_OBJ_FOLLOW_CHAR_IN_FORMATION = 0x0F,
     CIV_OBJ_LEAVE_CAR = 0x10,
+    CIV_OBJ_AIM_GUN_AT = 0x16,
     CIV_OBJ_RUN_TO_AREA = 0x18,
     CIV_OBJ_SPRINT_TO_AREA = 0x19,
     CIV_OBJ_KILL_CHAR_ANY_MEANS = 0x27,
@@ -3841,14 +3843,40 @@ enum eCivilianObjective {
     CIV_OBJ_USE_ATTRACTOR_35 = 0x35
 };
 
+enum eCivilianThreatFlag {
+    CIV_THREAT_GUN = 0x100000,
+    CIV_THREAT_EXPLOSION = 0x800000,
+    CIV_THREAT_DEAD_PEDS = 0x2000000
+};
+
+enum eCivilianEventType {
+    CIV_EVENT_DEAD_PED = 6,
+    CIV_EVENT_EXPLOSION = 0x0D
+};
+
+enum eCivilianCrimeType {
+    CIV_CRIME_POSSESSION_GUN = 1
+};
+
 enum eCivilianPedFlags {
     CIV_FLAG_WAS_POSTPONED = 0x10000ULL,
-    CIV_TASK_FLAG_NO_AI = 0x400000000ULL
+    CIV_TASK_FLAG_NO_AI = 0x400000000ULL,
+    CIV_FLAG2_IGNORE_MELEE_CHECK = 0x2000000000ULL
 };
 
 struct CPhoneInfoData {
     u8 m_pad00[0x10];
     CPhoneSlot m_aPhones[1]; // 0x10 + idx * 0x40 -> state at +0x40
+};
+
+struct CSwitchRoadsInAreaCmd {
+    u16 m_nType;
+    u8 m_nId;
+    u8 m_nPad03;
+    CVector m_vecMin; // 0x04..0x0F
+    CVector m_vecMax; // 0x10..0x1B
+    u16 m_nFlags;     // 0x1C..0x1D
+    u16 m_nPad1E;
 };
 
 struct CPedTaskInfo {
@@ -3874,6 +3902,20 @@ static inline bool IsCivilianAttractorOrAreaObjective(s32 objective) {
            objective == CIV_OBJ_USE_ATTRACTOR_35;
 }
 
+static inline bool IsEntityPed(const CEntity* entity) {
+    return ((entity->m_nFlags >> 1) & 7) == 3;
+}
+
+static inline f32 DistanceSqr2D(f32 x1, f32 y1, f32 x2, f32 y2) {
+    f32 dx = x1 - x2;
+    f32 dy = y1 - y2;
+    return dx * dx + dy * dy;
+}
+
+static inline CPed* FindPlayerPedLocal() {
+    return reinterpret_cast<CPed*>(FUN_0024a430());
+}
+
 } // namespace
 
 class CCivilianPed : public CPed {
@@ -3883,6 +3925,43 @@ public:
     void LookForInterestingNodes() __asm__("FUN_002d9210");
     void LookForDesiredCar() __asm__("FUN_002d9860");
     s32 IsVehicleModelDesired(s32 modelIndex) __asm__("FUN_002d9ce8");
+    void CivilianAI() __asm__("FUN_002d9d18");
+    s32 RunToReportCrime(s32 crimeToReport) __asm__("FUN_002daa08");
+
+    inline void ScanForDelayedResponseThreats() {
+        FUN_001f0b28(reinterpret_cast<s32>(this));
+    }
+    inline void CheckThreatValidity() {
+        FUN_001f0bb0(reinterpret_cast<s32>(this));
+    }
+    inline CEntity* GetThreatEntity() {
+        return reinterpret_cast<CEntity*>(FUN_00218b38(reinterpret_cast<s32>(this)));
+    }
+    inline void GetEventOrThreatPosition(CVector2D* outPos) {
+        FUN_00218b40(outPos, reinterpret_cast<s32>(this));
+    }
+    inline void SetLookFlag(CEntity* entity, s32 checkAngle, s32 arg3 = 0, s32 arg4 = 0) {
+        FUN_001f0d68(reinterpret_cast<s32>(this), reinterpret_cast<s32>(entity), checkAngle, arg3, arg4);
+    }
+    inline void SetLookFlag(f32 angle, s32 checkAngle, s32 arg3 = 0, s32 arg4 = 0) {
+        FUN_001f0cb0(angle, reinterpret_cast<s32>(this), checkAngle, arg3, arg4);
+    }
+    inline void SetLookTimer(s32 time) {
+        FUN_00203a70(reinterpret_cast<s32>(this), time);
+    }
+    inline void SetDuck(s32 time, s32 arg) {
+        FUN_0030a150(reinterpret_cast<s32>(this), time, arg);
+    }
+    inline void SetInvestigateEvent(s32 eventType, CVectorPad* pos, f32 radius, s32 time) {
+        u32 radiusBits = *reinterpret_cast<u32*>(&radius);
+        FUN_001d6e00(radiusBits, 0, reinterpret_cast<s32>(this), eventType, pos, time);
+    }
+    inline void SetObjective(s32 objective, CEntity* target) {
+        FUN_003bb670(reinterpret_cast<s32>(this), objective, reinterpret_cast<s32>(target));
+    }
+    inline void ClearThreatOrStartFleePath() {
+        FUN_00218750(reinterpret_cast<s32>(this));
+    }
 };
 
 void CCivilianPed::ProcessControl() {
@@ -4096,7 +4175,7 @@ void CCivilianPed::ProcessControl() {
         s32 animGroupId = hostInfo->GetAnimGroupId();
         CPedTaskInfoTable* taskTable = reinterpret_cast<CPedTaskInfoTable*>(D_00481960);
         if ((taskTable->m_pEntries[animGroupId].m_nFlags & CIV_TASK_FLAG_NO_AI) == 0) {
-            FUN_002d9d18(reinterpret_cast<s32>(this));
+            CivilianAI();
         }
     }
     if (CharCreatedBy == 1) {
@@ -4438,225 +4517,255 @@ s32 CCivilianPed::IsVehicleModelDesired(s32 modelIndex) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d9ce8);
 #endif
 
-s32 FUN_002daa08(s32 param_1, s32 param_2);
-
 #ifdef NON_MATCHING
-void FUN_002d9d18(s32 param_1) {
-    struct { f32 x, y; } diff, pt, pt2;
-    CVectorPad vec;
-    if (D_004CD104 <= *(u32*)(param_1 + 0x558)) return;
-    bool skipMain = (*(s32*)(param_1 + 0x8A4) != 0 && (*(u64*)(param_1 + 0x1C8) & 0x40000ULL) == 0);
-    if (!skipMain) {
-        FUN_001f0b28(param_1);
-        FUN_001f0bb0(param_1);
-        s32 ev = *(s32*)(param_1 + 0x76C);
-        if (ev == 0 || D_004CD104 <= *(u32*)(param_1 + 0x770)) return;
-        *(s32*)(param_1 + 0x76C) = 0;
-        *(s32*)(param_1 + 0x770) = 0;
-        if (ev == 0x800000) {
-            FUN_00218b40(&pt, param_1);
-            diff.x = pt.x - *(f32*)(param_1 + 0x30);
-            FUN_00218b40(&pt, param_1);
-            diff.y = pt.y - *(f32*)(param_1 + 0x34);
-            f32 d2 = diff.x * diff.x + diff.y * diff.y;
-            if (*(s32*)(param_1 + 0x8F4) == 2 && (*(u64*)(param_1 + 0x1D0) & 0x20000000000ULL) != 0 && d2 < 400.0f) {
-                FUN_0030a150(param_1, 10000, 1);
-                return;
-            }
-            if (d2 >= 400.0f) {
-                if ((*(u64*)(param_1 + 0x1C8) & 0x4000000ULL) != 0 && d2 < 1600.0f) {
-                    if (*(s32*)(param_1 + 0x8F4) != 2 && FUN_0020c320(param_1) == 0) {
-                        FUN_00218b40(&pt, param_1);
-                        FUN_001d6e00(0x40C00000, 0, param_1, 0xD, &pt, 30000);
-                    }
-                    return;
-                }
-                if (d2 >= 1600.0f) return;
-                f32 a = FUN_00369178(FUN_0044a648(-diff.x, diff.y));
-                if (a < 0.0f) a += 6.2831855f;
-                FUN_00206568(param_1, (s8)((s32)((f32)(s8)(s32)a * 0.125f)));
-                return;
-            }
-            *(u64*)(param_1 + 0x1D0) |= 0x1000000000ULL;
-            FUN_00218b40(&pt, param_1);
-            FUN_00205a68(param_1, &pt, 2000);
-            FUN_00218b40(&pt, param_1);
-            FUN_00218b40(&pt2, param_1);
-            FUN_001f0cb0(FUN_0044a648(*(f32*)(param_1 + 0x30) - pt.x, pt2.y - *(f32*)(param_1 + 0x34)), param_1, 1, 0, 0);
-            FUN_00203a70(param_1, 500);
-            return;
-        } else if (ev == 0x2000000) {
-            s32 att = *(s32*)(param_1 + 0x2B4);
-            if (att == 0) return;
-            diff.x = *(f32*)(att + 0x30);
-            f32 dx = diff.x - *(f32*)(param_1 + 0x30);
-            diff.y = *(f32*)(att + 0x34);
-            f32 dy = diff.y - *(f32*)(param_1 + 0x34);
-            f32 d2 = dx * dx + dy * dy;
-            if (*(s32*)(param_1 + 0x8F4) == 2 && (*(u64*)(param_1 + 0x1D0) & 0x20000000000ULL) != 0 && d2 < 25.0f) {
-                FUN_0030a150(param_1, 10000, 1);
-                return;
-            }
-            if (*(s32*)(att + 0x8C4) == 0x44 || (FUN_0020c320(param_1) != 0 && *(s32*)(param_1 + 0x550) == *(s32*)(att + 0x550))) {
-                if (d2 >= 25.0f) return;
-                FUN_00205c20(param_1, att, 2000);
-                *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                FUN_00218750(param_1);
-                FUN_001ef918(param_1, 4);
-                return;
-            }
-            if (FUN_0020c320(param_1) == 0 && d2 <= 25.0f) {
-                FUN_00205c20(param_1, att, 5000);
-                *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                FUN_00218750(param_1);
-                FUN_001ef918(param_1, 4);
-                return;
-            }
-            bool move = true;
-            s32 attAtt = FUN_00218b38(att);
-            if (attAtt != 0 && (*(u64*)(attAtt + 0x48) & 0xE) == 6) {
-                f32 adx = *(f32*)(attAtt + 0x30) - *(f32*)(att + 0x30);
-                f32 ady = *(f32*)(attAtt + 0x34) - *(f32*)(att + 0x34);
-                if (adx * adx + ady * ady < 100.0f) move = false;
-            }
-            if (move) {
-                vec.x = diff.x;
-                vec.y = diff.y;
-                FUN_001d6e00(0x3F800000, 0, param_1, 6, &vec, 20000);
-            }
-            return;
-        } else if (ev == 0x100000) {
-            s32 att = FUN_00218b38(param_1);
-            if (att == 0) return;
-            if ((*(u64*)(att + 0x48) & 0xE) != 6) return;
-            f32 dx = *(f32*)(att + 0x30) - *(f32*)(param_1 + 0x30);
-            f32 dy = *(f32*)(att + 0x34) - *(f32*)(param_1 + 0x34);
-            f32 d2 = dx * dx + dy * dy;
-            if (*(s32*)(param_1 + 0x8F4) == 2 && (*(u64*)(param_1 + 0x1D0) & 0x20000000000ULL) != 0) {
-                FUN_0030a150(param_1, 10000, 1);
-            } else {
-                s32 stats = *(s32*)(param_1 + 0x554);
-                if (*(s8*)(stats + 0x18) < *(s8*)(stats + 0x16)) {
-                    if (d2 < 900.0f) {
-                        FUN_00205c20(param_1, att, 10000);
-                        *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                        *(u64*)(param_1 + 0x1D0) |= 0x1000000000ULL;
-                        FUN_00218750(param_1);
-                        FUN_001ef918(param_1, 5);
-                    } else {
-                        FUN_00205c20(param_1, att, 5000);
-                        *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                        *(u64*)(param_1 + 0x1D0) &= ~0x1000000000ULL;
-                        FUN_00218750(param_1);
-                        FUN_001ef918(param_1, 4);
-                    }
-                } else if (*(s8*)(stats + 0x16) < *(s8*)(stats + 0x17)) {
-                    if (*(s32*)(param_1 + 0x8A4) == 0 &&
-                        FUN_002cea70(param_1 + *(s8*)(param_1 + 0x789) * 0x1C + 0x574) == 0) {
-                        if ((FUN_0020c310(att) == 0 || FUN_0020c320(param_1) == 0 || (*(u64*)(param_1 + 0x1D0) & 0x800000000000ULL) == 0) &&
-                            FUN_0020c310(att) != 0 && *(s8*)(FUN_0024a430() + 0x918) != 0) {
-                            FUN_00205c20(param_1, att, 5000);
-                            *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                            FUN_00218750(param_1);
-                            FUN_001ef918(param_1, (d2 < 900.0f) ? 4 : 2);
-                        } else {
-                            FUN_003bb670(param_1, 8, att);
-                        }
-                    } else {
-                        FUN_00205c20(param_1, att, 5000);
-                        *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                        FUN_00218750(param_1);
-                        if (d2 < 400.0f) {
-                            FUN_001ef918(param_1, 4);
-                            *(u64*)(param_1 + 0x1D0) |= 0x1000000000ULL;
-                        } else {
-                            FUN_001ef918(param_1, 2);
-                        }
-                    }
-                } else {
-                    if (FUN_0020c310(att) == 0 || FUN_002daa08(param_1, 1) == 0) {
-                        if (d2 < 900.0f) {
-                            FUN_00205c20(param_1, att, 10000);
-                            *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                            *(u64*)(param_1 + 0x1D0) |= 0x1000000000ULL;
-                            FUN_00218750(param_1);
-                        } else {
-                            diff.x = *(f32*)(att + 0x30);
-                            diff.y = *(f32*)(att + 0x34);
-                            FUN_00205a68(param_1, &diff, 5000);
-                            *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                            FUN_00218750(param_1);
-                            FUN_001ef918(param_1, 2);
-                        }
-                    }
-                }
-            }
-            FUN_001f0d68(param_1, att, 0, 0, 0);
-            FUN_00203a70(param_1, 500);
-            return;
-        } else {
-            s32 att = FUN_00218b38(param_1);
-            if (att == 0) return;
-            if ((*(u64*)(att + 0x48) & 0xE) != 6) {
-                FUN_003bb670(param_1, 0x16, att);
-                return;
-            }
-            if ((s32)(100 - *(s8*)(*(s32*)(att + 0x554) + 0x17)) < (s32)*(s8*)(*(s32*)(param_1 + 0x554) + 0x16) ||
-                *(s32*)(att + 0x550) == 6) {
-                if ((*(u64*)(param_1 + 0x1C8) & 0x20000000000ULL) == 0 && *(s32*)(param_1 + 0x858) == 0) {
-                    FUN_00205c20(param_1, att, 10000);
-                    *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                    FUN_00218750(param_1);
-                    FUN_001ef918(param_1, 2);
-                    return;
-                }
-            }
-            if (FUN_002a9e08() == 0 || (*(u64*)(param_1 + 0x1D8) & 0x2000000000ULL) == 0) {
-                if (FUN_002cea70(att + *(s8*)(att + 0x789) * 0x1C + 0x574) == 0 &&
-                    FUN_002cea70(param_1 + *(s8*)(param_1 + 0x789) * 0x1C + 0x574) != 0) {
-                    return;
-                }
-            }
-            if ((*(u16*)(att + 0x79C) & (1 << ((*(s32*)(param_1 + 0x550) - 7) & 0x1F))) != 0) {
-                return;
-            }
-            if ((FUN_0020c310(att) != 0 && FUN_0020c320(param_1) != 0 && (*(u64*)(param_1 + 0x1D0) & 0x800000000000ULL) != 0) ||
-                FUN_0020c310(att) == 0 || *(s8*)(FUN_0024a430() + 0x918) == 0) {
-                FUN_003bb670(param_1, 8, att);
-                return;
-            }
-            if (*(s32*)(param_1 + 0x8A4) == 9 || *(s32*)(param_1 + 0x8A4) == 8) {
-                FUN_00205c20(param_1, att, 10000);
-                *(u64*)(param_1 + 0x1C8) |= 0x40000000ULL;
-                FUN_00218750(param_1);
-            }
+void CCivilianPed::CivilianAI() {
+    CVector2D eventPos;
+    CVector2D eventDiff;
+    CVectorPad investigatePos;
+
+    if (CTimer::m_snTimeInMilliseconds <= m_fleeTimer ||
+        (m_objective != CIV_OBJ_NONE && !bRespondsToThreats)) {
+        if (m_objective == CIV_OBJ_GUARD_SPOT) {
             return;
         }
-    } else {
-        s32 type = *(s32*)(param_1 + 0x8A4);
-        if (type == 4) return;
-        if ((type == 8 || type == 9) && *(s32*)(param_1 + 0x8A0) != 0 && FUN_0020c310(*(s32*)(param_1 + 0x8A0)) != 0) return;
-        if (D_004CD104 <= *(u32*)(param_1 + 0x6C8)) return;
-        FUN_001f0b28(param_1);
-        FUN_001f0bb0(param_1);
-        s32 ev = *(s32*)(param_1 + 0x76C);
-        if (ev == 0 || D_004CD104 <= *(u32*)(param_1 + 0x770)) return;
-        *(s32*)(param_1 + 0x76C) = 0;
-        *(s32*)(param_1 + 0x770) = 0;
-        if (ev == 0x100000) {
-            s32 att = FUN_00218b38(param_1);
-            if (att == 0) return;
-            FUN_001f0d68(param_1, att, 1, 0, 0);
-            FUN_00203a70(param_1, 500);
+        if ((m_objective == CIV_OBJ_GOTO_CHAR_ON_FOOT ||
+             m_objective == CIV_OBJ_KILL_CHAR_ON_FOOT) &&
+            m_pedInObjective != NULL &&
+            m_pedInObjective->IsPlayer()) {
             return;
-        } else if (ev == 0x800000) {
-            FUN_00218b40(&diff, param_1);
-            FUN_00218b40(&pt, param_1);
-            FUN_001f0cb0(FUN_0044a648(*(f32*)(param_1 + 0x30) - diff.x, pt.y - *(f32*)(param_1 + 0x34)), param_1, 1, 0, 0);
-            FUN_00203a70(param_1, 500);
+        }
+        if (CTimer::m_snTimeInMilliseconds <= m_lookTimer) {
             return;
+        }
+        ScanForDelayedResponseThreats();
+        CheckThreatValidity();
+        u32 threatFlag = m_nThreatFlags;
+        if (threatFlag == 0 || CTimer::m_snTimeInMilliseconds <= m_nThreatCheckTimer) {
+            return;
+        }
+        m_nThreatFlags = 0;
+        m_nThreatCheckTimer = 0;
+        if (threatFlag == CIV_THREAT_GUN) {
+            CEntity* threatEntity = GetThreatEntity();
+            if (threatEntity == NULL) {
+                return;
+            }
+            SetLookFlag(threatEntity, 1);
+            SetLookTimer(500);
+        } else if (threatFlag == CIV_THREAT_EXPLOSION) {
+            CVector2D secondEventPos;
+            GetEventOrThreatPosition(&eventDiff);
+            GetEventOrThreatPosition(&secondEventPos);
+            f32 angle = CVectorAtan2(m_matrix.pos.x - eventDiff.x,
+                                     secondEventPos.y - m_matrix.pos.y);
+            SetLookFlag(angle, 1);
+            SetLookTimer(500);
         }
         return;
+    }
+
+    ScanForDelayedResponseThreats();
+    CheckThreatValidity();
+    u32 threatFlag = m_nThreatFlags;
+    if (threatFlag == 0 || CTimer::m_snTimeInMilliseconds <= m_nThreatCheckTimer) {
+        return;
+    }
+    m_nThreatFlags = 0;
+    m_nThreatCheckTimer = 0;
+
+    if (threatFlag == CIV_THREAT_EXPLOSION) {
+        GetEventOrThreatPosition(&eventPos);
+        eventDiff.x = eventPos.x - m_matrix.pos.x;
+        GetEventOrThreatPosition(&eventPos);
+        eventDiff.y = eventPos.y - m_matrix.pos.y;
+        f32 distSqr = eventDiff.x * eventDiff.x + eventDiff.y * eventDiff.y;
+        if (CharCreatedBy == MISSION_CHAR && bCrouchWhenScared && distSqr < 400.0f) {
+            SetDuck(10000, 1);
+            return;
+        }
+        if (distSqr < 400.0f) {
+            CVector2D secondEventPos;
+            bMakeFleeScream = true;
+            GetEventOrThreatPosition(&eventPos);
+            SetFlee(eventPos, 2000);
+            GetEventOrThreatPosition(&eventPos);
+            GetEventOrThreatPosition(&secondEventPos);
+            f32 angle = CVectorAtan2(m_matrix.pos.x - eventPos.x,
+                                     secondEventPos.y - m_matrix.pos.y);
+            SetLookFlag(angle, 1);
+            SetLookTimer(500);
+            return;
+        }
+        if (bGonnaInvestigateEvent && distSqr < 1600.0f) {
+            if (CharCreatedBy != MISSION_CHAR && !IsGangMember()) {
+                GetEventOrThreatPosition(&eventPos);
+                investigatePos.x = eventPos.x;
+                investigatePos.y = eventPos.y;
+                SetInvestigateEvent(CIV_EVENT_EXPLOSION, &investigatePos, 6.0f, 30000);
+            }
+            return;
+        }
+        if (distSqr < 1600.0f) {
+            f32 eventHeading = FUN_00369178(CVectorAtan2(-eventDiff.x, eventDiff.y));
+            if (eventHeading < 0.0f) {
+                eventHeading += 6.2831855f;
+            }
+            SetWanderPath(static_cast<s8>(static_cast<s32>(
+                static_cast<f32>(static_cast<s8>(static_cast<s32>(eventHeading))) * 0.125f)));
+        }
+        return;
+    }
+
+    if (threatFlag == CIV_THREAT_DEAD_PEDS) {
+        if (m_pThreatEntity == NULL) {
+            return;
+        }
+        CPed* deadPed = static_cast<CPed*>(m_pThreatEntity);
+        eventDiff.x = deadPed->m_matrix.pos.x;
+        eventDiff.y = deadPed->m_matrix.pos.y;
+        f32 distSqr = DistanceSqr2D(eventDiff.x, eventDiff.y, m_matrix.pos.x, m_matrix.pos.y);
+        if (CharCreatedBy == MISSION_CHAR && bCrouchWhenScared && distSqr < 25.0f) {
+            SetDuck(10000, 1);
+            return;
+        }
+        if (deadPed->m_nPedState == CIV_PED_DROWNING ||
+            (IsGangMember() && m_nPedType == deadPed->m_nPedType)) {
+            if (distSqr < 25.0f) {
+                SetFlee(deadPed, 2000);
+                bUsePedNodeSeek = true;
+                ClearThreatOrStartFleePath();
+                SetMoveState(PEDMOVE_RUN);
+            }
+            return;
+        }
+        if (!IsGangMember() && distSqr <= 25.0f) {
+            SetFlee(deadPed, 5000);
+            bUsePedNodeSeek = true;
+            ClearThreatOrStartFleePath();
+            SetMoveState(PEDMOVE_RUN);
+            return;
+        }
+        bool investigateDeadPed = true;
+        CEntity* killer = static_cast<CCivilianPed*>(deadPed)->GetThreatEntity();
+        if (killer != NULL && IsEntityPed(killer)) {
+            f32 killerDistSqr = DistanceSqr2D(killer->m_matrix.pos.x, killer->m_matrix.pos.y,
+                                              deadPed->m_matrix.pos.x, deadPed->m_matrix.pos.y);
+            if (killerDistSqr < 100.0f) {
+                investigateDeadPed = false;
+            }
+        }
+        if (investigateDeadPed) {
+            investigatePos.x = eventDiff.x;
+            investigatePos.y = eventDiff.y;
+            SetInvestigateEvent(CIV_EVENT_DEAD_PED, &investigatePos, 1.0f, 20000);
+        }
+        return;
+    }
+
+    if (threatFlag == CIV_THREAT_GUN) {
+        CEntity* threatEntity = GetThreatEntity();
+        if (threatEntity == NULL || !IsEntityPed(threatEntity)) {
+            return;
+        }
+        CPed* threatPed = static_cast<CPed*>(threatEntity);
+        f32 distSqr = DistanceSqr2D(threatPed->m_matrix.pos.x, threatPed->m_matrix.pos.y,
+                                    m_matrix.pos.x, m_matrix.pos.y);
+        if (CharCreatedBy == MISSION_CHAR && bCrouchWhenScared) {
+            SetDuck(10000, 1);
+        } else if (m_pedStats->m_lawfulness < m_pedStats->m_fear) {
+            if (distSqr < 900.0f) {
+                SetFlee(threatPed, 10000);
+                bUsePedNodeSeek = true;
+                bMakeFleeScream = true;
+                ClearThreatOrStartFleePath();
+                SetMoveState(PEDMOVE_SPRINT);
+            } else {
+                SetFlee(threatPed, 5000);
+                bUsePedNodeSeek = true;
+                bMakeFleeScream = false;
+                ClearThreatOrStartFleePath();
+                SetMoveState(PEDMOVE_RUN);
+            }
+        } else if (m_pedStats->m_fear < m_pedStats->m_temper) {
+            if (m_objective == CIV_OBJ_NONE && !GetWeapon()->IsTypeMelee()) {
+                if (threatPed->IsPlayer() && IsGangMember() && bCanAttackPlayerWithCops) {
+                    SetObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
+                } else if (threatPed->IsPlayer() && FindPlayerPedLocal()->m_nCurrentCops != 0) {
+                    SetFlee(threatPed, 5000);
+                    bUsePedNodeSeek = true;
+                    ClearThreatOrStartFleePath();
+                    SetMoveState((distSqr < 900.0f) ? PEDMOVE_RUN : PEDMOVE_WALK);
+                } else {
+                    SetObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
+                }
+            } else {
+                SetFlee(threatPed, 5000);
+                bUsePedNodeSeek = true;
+                ClearThreatOrStartFleePath();
+                if (distSqr < 400.0f) {
+                    SetMoveState(PEDMOVE_RUN);
+                    bMakeFleeScream = true;
+                } else {
+                    SetMoveState(PEDMOVE_WALK);
+                }
+            }
+        } else if (!threatPed->IsPlayer() || !RunToReportCrime(CIV_CRIME_POSSESSION_GUN)) {
+            if (distSqr < 900.0f) {
+                SetFlee(threatPed, 10000);
+                bUsePedNodeSeek = true;
+                bMakeFleeScream = true;
+                ClearThreatOrStartFleePath();
+            } else {
+                eventDiff.x = threatPed->m_matrix.pos.x;
+                eventDiff.y = threatPed->m_matrix.pos.y;
+                SetFlee(eventDiff, 5000);
+                bUsePedNodeSeek = true;
+                ClearThreatOrStartFleePath();
+                SetMoveState(PEDMOVE_WALK);
+            }
+        }
+        SetLookFlag(threatPed, 0);
+        SetLookTimer(500);
+        return;
+    }
+
+    CEntity* threatEntity = GetThreatEntity();
+    if (threatEntity == NULL) {
+        return;
+    }
+    if (!IsEntityPed(threatEntity)) {
+        SetObjective(CIV_OBJ_AIM_GUN_AT, threatEntity);
+        return;
+    }
+    CPed* threatPed = static_cast<CPed*>(threatEntity);
+    if ((100 - threatPed->m_pedStats->m_temper < m_pedStats->m_fear ||
+         threatPed->m_nPedType == PEDTYPE_COP) &&
+        !bKindaStayInSamePlace &&
+        m_attachedTo == NULL) {
+        SetFlee(threatPed, 10000);
+        bUsePedNodeSeek = true;
+        ClearThreatOrStartFleePath();
+        SetMoveState(PEDMOVE_WALK);
+        return;
+    }
+    if (FUN_002a9e08() == 0 || (m_nPedFlags2 & CIV_FLAG2_IGNORE_MELEE_CHECK) == 0) {
+        if (!threatPed->GetWeapon()->IsTypeMelee() && GetWeapon()->IsTypeMelee()) {
+            return;
+        }
+    }
+    if ((threatPed->m_nField79C & (1 << ((m_nPedType - 7) & 0x1F))) != 0) {
+        return;
+    }
+    if ((threatPed->IsPlayer() && IsGangMember() && bCanAttackPlayerWithCops) ||
+        !threatPed->IsPlayer() ||
+        FindPlayerPedLocal()->m_nCurrentCops == 0) {
+        SetObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
+        return;
+    }
+    if (m_objective == CIV_OBJ_KILL_CHAR_ON_FOOT || m_objective == CIV_OBJ_GOTO_CHAR_ON_FOOT) {
+        SetFlee(threatPed, 10000);
+        bUsePedNodeSeek = true;
+        ClearThreatOrStartFleePath();
     }
 }
 #else
@@ -4664,22 +4773,18 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d9d18);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002daa08(s32 param_1, s32 param_2) {
-    if (*(s32*)(param_1 + 0x8C4) != 6) {
-        CVectorPad pos = *(CVectorPad*)(param_1 + 0x30);
-        s32 idx = FUN_002ef5e8(D_0051F710, &pos);
-        if (idx != -1 && *(u8*)(D_0051F710 + 0x40 + idx * 0x10) == 0) {
-            *(u8*)(param_1 + 0x790) = 1;
-            FUN_001ef918(param_1, 4);
-            s32 off = idx * 0x40;
-            CVectorPad target;
-            target.x = *(f32*)(D_0051F710 + 0x10 + off);
-            target.y = *(f32*)(D_0051F710 + 0x14 + off);
-            target.z = *(f32*)(D_0051F710 + 0x18 + off);
-            target.pad = *(f32*)(D_0051F710 + 0x1C + off);
-            FUN_00203e90(0x3E99999A, param_1, &target);
-            *(s32*)(param_1 + 0x544) = param_2;
-            *(s16*)(param_1 + 0x784) = (s16)idx;
+s32 CCivilianPed::RunToReportCrime(s32 crimeToReport) {
+    if (m_nPedState != CIV_PED_SEEK_POS) {
+        CVectorPad pedPos = m_matrix.pos;
+        CPhoneInfoData* phoneInfo = reinterpret_cast<CPhoneInfoData*>(D_0051F710);
+        s32 phoneId = FUN_002ef5e8(phoneInfo, &pedPos);
+        if (phoneId != -1 && phoneInfo->m_aPhones[phoneId].m_nState == 0) {
+            m_nField790 = 1;
+            SetMoveState(PEDMOVE_RUN);
+            CVectorPad phonePos = phoneInfo->m_aPhones[phoneId].m_vecPos;
+            SetSeek(phonePos, 0.3f);
+            m_nCrimeToReportOnPhone = crimeToReport;
+            m_nPhoneId = static_cast<s16>(phoneId);
             return 1;
         }
     }
@@ -4692,18 +4797,30 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002daa08);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002DAB18);
 
 #ifdef NON_MATCHING
-void FUN_002dab30(u8* param_1) {
-    f32 x0 = *(f32*)(param_1 + 4);
-    f32 y0 = *(f32*)(param_1 + 8);
-    f32 z0 = *(f32*)(param_1 + 0xC);
-    f32 x1 = *(f32*)(param_1 + 0x10);
-    f32 y1 = *(f32*)(param_1 + 0x14);
-    f32 z1 = *(f32*)(param_1 + 0x18);
-    if (x1 < x0) { f32 t = x0; x0 = x1; x1 = t; }
-    if (y1 < y0) { f32 t = y0; y0 = y1; y1 = t; }
-    if (z1 < z0) { f32 t = z0; z0 = z1; z1 = t; }
-    u16 flags = *(u16*)(param_1 + 0x1C);
-    FUN_0026a388(x0, x1, y0, y1, z0, z1, D_00487490, flags & 1);
+void ProcessSwitchRoadsInArea(const CSwitchRoadsInAreaCmd* cmd) __asm__("FUN_002dab30");
+void ProcessSwitchRoadsInArea(const CSwitchRoadsInAreaCmd* cmd) {
+    f32 minX = cmd->m_vecMin.x;
+    f32 minY = cmd->m_vecMin.y;
+    f32 minZ = cmd->m_vecMin.z;
+    f32 maxX = cmd->m_vecMax.x;
+    f32 maxY = cmd->m_vecMax.y;
+    f32 maxZ = cmd->m_vecMax.z;
+    if (maxX < minX) {
+        f32 tmp = minX;
+        minX = maxX;
+        maxX = tmp;
+    }
+    if (maxY < minY) {
+        f32 tmp = minY;
+        minY = maxY;
+        maxY = tmp;
+    }
+    if (maxZ < minZ) {
+        f32 tmp = minZ;
+        minZ = maxZ;
+        maxZ = tmp;
+    }
+    FUN_0026a388(minX, maxX, minY, maxY, minZ, maxZ, D_00487490, cmd->m_nFlags & 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002dab30);
@@ -4760,7 +4877,7 @@ s32 FUN_002dad18(void* param_1) {
     data.p1 = p1;
     data.p2 = p2;
     data.flags = (data.flags & 0xFFFE) | (b != 0 ? 1 : 0);
-    FUN_002dab30((u8*)&data);
+    ProcessSwitchRoadsInArea(reinterpret_cast<const CSwitchRoadsInAreaCmd*>(&data));
     return 0;
 }
 #else

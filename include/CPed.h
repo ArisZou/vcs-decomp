@@ -612,7 +612,8 @@ public:
             u64 m_nPedFlagsPad35 : 1;
             u64 bMakeFleeScream : 1;              // 0x1D0 bit 36 (0x1000000000)
             u64 bPushedAlongByCar : 1;            // 0x1D0 bit 37 (0x2000000000)
-            u64 m_nPedFlagsPad38_41 : 4;
+            u64 m_nPedFlagsPad38_40 : 3;
+            u64 bCrouchWhenScared : 1;           // 0x1D0 bit 41 (0x20000000000)
             u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
             u64 m_nPedFlagsPad43_45 : 3;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
@@ -771,7 +772,7 @@ public:
     CEntity* m_pCulprit;        // 0x538..0x53B
     CPedAttractor* m_attractor; // 0x53C..0x53F
     s32 m_positionInQueue;      // 0x540..0x543
-    u8 m_pad544[0x04];          // 0x544..0x547
+    s32 m_nCrimeToReportOnPhone; // 0x544..0x547
     u32 m_nTimer548;            // 0x548..0x54B
     u32 m_nTimer54C;            // 0x54C..0x54F
     s32 m_nPedType;             // 0x550..0x553
