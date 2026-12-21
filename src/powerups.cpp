@@ -140,15 +140,19 @@ struct PowerUpCommandSet {
     PowerUpCommandEntry* m_pEntries;    // 0x08
     u32 m_nUnk0C;                       // 0x0C
     u32* m_pLevelEntries;               // 0x10
-    u8 pad14[0x04];                     // 0x14..0x17
+    u32 m_nIntArray;                    // 0x14
     PowerUpNamedAttr* m_pAttrs;         // 0x18
-    u8 pad1C[0x04];                     // 0x1C..0x1F
+    u8** m_pStrings;                    // 0x1C
     u32 m_nExcluded;                    // 0x20
-    u8 pad24[4];                        // 0x24..0x27
+    s32 m_nStringCount;                 // 0x24
     s32 m_nEntryCount;                  // 0x28
-    u8 pad2C[8];                        // 0x2C..0x33
+    u8 pad2C[4];                        // 0x2C..0x2F
+    s32 m_nIntCount;                    // 0x30
     s32 m_nLevelCount;                  // 0x34
     s32 m_nAttrCount;                   // 0x38
+    u32 m_nId;                          // 0x3C
+    u8 pad40[4];                        // 0x40..0x43
+    u8 m_aFlags[4];                     // 0x44..0x47
 };
 
 // Audio script event queued by the power-up/script audio system (0x40 bytes).
@@ -232,8 +236,8 @@ extern "C" {
     bool FUN_00316490(void*);
     void FUN_002bd1a8(void*);
     void FUN_0046fcf0(void*);
-    void FUN_0030c538(u8*, PowerUpCommand*);
-    void FUN_0030c5b8(u8*, PowerUpCommand*);
+    void WritePowerUpStrings(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) __asm__("FUN_0030c538");
+    void WritePowerUpEntries(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) __asm__("FUN_0030c5b8");
     void CreatePowerUpOverlay(s32 enable, s32 mode) __asm__("FUN_0030b3a0");
     void FUN_0030c230(s32, s32);
     void FUN_00312b98(s32, s32);
@@ -262,7 +266,7 @@ extern "C" {
     void FUN_0046fe48(void*, const void*, s32);
     void FUN_0038e1f8(void*);
     void FUN_0030c798(u32*);
-    void FUN_0030c6e0(u32, u32, u32*);
+    void WritePowerUpCommandSet(PowerUpCommandSet* cmdSet, u32 excluded, PowerUpCommand* cmd) __asm__("FUN_0030c6e0");
     void FUN_004710f8(void*, u32);
     s32 FUN_004605f0(u32);
     void FUN_00470fa8(void);
@@ -2210,11 +2214,11 @@ extern "C" void FUN_0030c4f0(u8* p, PowerUpCommand* cmd) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030c538(u8* p, PowerUpCommand* cmd) {
-    s32 count = *(s32*)(p + 0x24);
+extern "C" void WritePowerUpStrings(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) {
+    s32 count = cmdSet->m_nStringCount;
     FUN_0030c310(count, cmd);
     for (s32 i = 0; i < count; i++) {
-        FUN_0030c388((*(u8***)(p + 0x1c))[i], cmd);
+        FUN_0030c388(cmdSet->m_pStrings[i], cmd);
     }
 }
 #else
@@ -2223,13 +2227,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c538);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030c5b8(u8* pRaw, PowerUpCommand* cmd) {
-    PowerUpCommandSet* p = (PowerUpCommandSet*)pRaw;
-    s32 entryCount = p->m_nEntryCount;
+extern "C" void WritePowerUpEntries(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) {
+    s32 entryCount = cmdSet->m_nEntryCount;
     FUN_0030c310(entryCount, cmd);
     if (entryCount > 0) {
         for (s32 i = 0; i < entryCount; i++) {
-            PowerUpCommandEntry* entry = &p->m_pEntries[i];
+            PowerUpCommandEntry* entry = &cmdSet->m_pEntries[i];
             FUN_0030c2e8((u8)entry->m_nType, cmd);
             if (entry->m_nType == 3) {
                 FUN_0030c360((u32)cmd, entry->m_fValue);
@@ -2238,11 +2241,11 @@ extern "C" void FUN_0030c5b8(u8* pRaw, PowerUpCommand* cmd) {
             }
         }
     }
-    s32 levelCount = p->m_nLevelCount;
+    s32 levelCount = cmdSet->m_nLevelCount;
     FUN_0030c310(levelCount, cmd);
     if (levelCount > 0) {
         for (s32 i = 0; i < levelCount; i++) {
-            FUN_0030c6e0(p->m_pLevelEntries[i], p->m_nExcluded, (u32*)cmd);
+            WritePowerUpCommandSet((PowerUpCommandSet*)cmdSet->m_pLevelEntries[i], cmdSet->m_nExcluded, cmd);
         }
     }
 }
@@ -2252,21 +2255,19 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c5b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030c6e0(u32 pRaw, u32 excluded, u32* cmdRaw) {
-    u8* p = (u8*)pRaw;
-    PowerUpCommand* cmd = (PowerUpCommand*)cmdRaw;
-    u32 entry = *(u32*)(p + 0x20);
+extern "C" void WritePowerUpCommandSet(PowerUpCommandSet* cmdSet, u32 excluded, PowerUpCommand* cmd) {
+    u32 entry = cmdSet->m_nExcluded;
     FUN_0030c388(entry != excluded ? (u8*)entry : NULL, cmd);
-    FUN_0030c310(*(u32*)(p + 0x3C), cmd);
-    FUN_0030c2e8(*(u8*)(p + 0x44), cmd);
-    FUN_0030c2e8(*(u8*)(p + 0x45), cmd);
-    FUN_0030c2e8(*(u8*)(p + 0x46), cmd);
-    FUN_0030c2e8(*(u8*)(p + 0x47), cmd);
-    FUN_0030c4f0(p, cmd);
-    WritePowerUpAttrs(p, cmd);
-    FUN_0030c538(p, cmd);
-    FUN_0030c5b8(p, cmd);
-    FUN_0030c400(p, cmd);
+    FUN_0030c310(cmdSet->m_nId, cmd);
+    FUN_0030c2e8(cmdSet->m_aFlags[0], cmd);
+    FUN_0030c2e8(cmdSet->m_aFlags[1], cmd);
+    FUN_0030c2e8(cmdSet->m_aFlags[2], cmd);
+    FUN_0030c2e8(cmdSet->m_aFlags[3], cmd);
+    FUN_0030c4f0((u8*)cmdSet, cmd);
+    WritePowerUpAttrs((u8*)cmdSet, cmd);
+    WritePowerUpStrings(cmdSet, cmd);
+    WritePowerUpEntries(cmdSet, cmd);
+    FUN_0030c400((u8*)cmdSet, cmd);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c6e0);
@@ -2299,7 +2300,7 @@ extern "C" void FUN_0030c860(u32 a, u32 b, u32 c, u32 d) {
     s[1] = c;
     s[2] = d;
     FUN_0030c798(s);
-    FUN_0030c6e0(b, 0, s);
+    WritePowerUpCommandSet((PowerUpCommandSet*)b, 0, (PowerUpCommand*)s);
 }
 __asm__(".balign 8\n");
 
