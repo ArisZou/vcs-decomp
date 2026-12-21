@@ -5191,11 +5191,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de310);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de380(CRunningScript* script) {
+s64 ScriptCmd_AddVehicleTarget(CRunningScript* script) __asm__("FUN_003de380");
+s64 ScriptCmd_AddVehicleTarget(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0x16, veh);
+    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0x16, vehicle);
     return 0;
 }
 #else
@@ -5205,34 +5206,37 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de380);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003de3f0(CRunningScript* script) {
+s64 ScriptCmd_AddAreaTarget(CRunningScript* script) __asm__("FUN_003de3f0");
+s64 ScriptCmd_AddAreaTarget(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
-    f32 x1 = *(f32*)&D_0050DEF8[1];
-    f32 y1 = *(f32*)&D_0050DEF8[2];
-    f32 x2 = *(f32*)&D_0050DEF8[3];
-    f32 y2 = *(f32*)&D_0050DEF8[4];
-    f32 minX = x1, maxX = x2;
+    f32 x1 = reinterpret_cast<const f32&>(D_0050DEF8[1]);
+    f32 y1 = reinterpret_cast<const f32&>(D_0050DEF8[2]);
+    f32 x2 = reinterpret_cast<const f32&>(D_0050DEF8[3]);
+    f32 y2 = reinterpret_cast<const f32&>(D_0050DEF8[4]);
+    f32 minX = x1;
+    f32 maxX = x2;
     if (x2 < x1) {
         minX = x2;
         maxX = x1;
     }
-    f32 minY = y1, maxY = y2;
+    f32 minY = y1;
+    f32 maxY = y2;
     if (y2 < y1) {
         minY = y2;
         maxY = y1;
     }
     f32 midX = (minX + maxX) * 0.5f;
     f32 midY = (minY + maxY) * 0.5f;
-    f32 z = FUN_00196778(midX, midY);
+    f32 groundZ = FUN_00196778(midX, midY);
     f32 halfWidth = midX - minX;
     f32 halfHeight = midY - minY;
-    f32 radius = halfWidth > halfHeight ? halfWidth : halfHeight;
-    void* p = FUN_0011b680();
-    CVector vec;
-    vec.x = midX;
-    vec.y = midY;
-    vec.z = z;
-    FUN_0011bae0(p, D_0050DEF8[0], 0x18, &vec, radius);
+    f32 radius = (halfWidth > halfHeight) ? halfWidth : halfHeight;
+    void* manager = FUN_0011b680();
+    CVector center;
+    center.x = midX;
+    center.y = midY;
+    center.z = groundZ;
+    FUN_0011bae0(manager, D_0050DEF8[0], 0x18, &center, radius);
     return 0;
 }
 #else
@@ -5241,17 +5245,19 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de3f0);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003de500(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 ScriptCmd_AddPointTarget(CRunningScript* script) __asm__("FUN_003de500");
+s64 ScriptCmd_AddPointTarget(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = FUN_00196778(x, y);
-    void* p = FUN_0011b680();
-    CVector vec;
-    vec.x = x;
-    vec.y = y;
-    vec.z = z;
-    FUN_0011b980(p, D_0050DEF8[0], 0x18, &vec);
+    f32 x = reinterpret_cast<const f32&>(D_0050DEF8[1]);
+    f32 y = reinterpret_cast<const f32&>(D_0050DEF8[2]);
+    f32 groundZ = FUN_00196778(x, y);
+    void* manager = FUN_0011b680();
+    CVector position;
+    position.x = x;
+    position.y = y;
+    position.z = groundZ;
+    FUN_0011b980(manager, D_0050DEF8[0], 0x18, &position);
     return 0;
 }
 #else
