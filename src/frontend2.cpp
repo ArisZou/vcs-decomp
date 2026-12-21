@@ -3092,11 +3092,11 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2328);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d23f8(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_IsCarUpsideDown(CRunningScript* script) __asm__("FUN_003d23f8");
+u64 CRunningScript_IsCarUpsideDown(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     script->UpdateCompareFlag(veh->GetUp().z <= -0.97f);
     return 0;
 }
@@ -3105,12 +3105,12 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d23f8);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d2500(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_LockCarDoors(CRunningScript* script) __asm__("FUN_003d2500");
+u64 CRunningScript_LockCarDoors(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 2, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
-    veh->m_nCreatedBy = params[1].i;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    veh->m_nDoorLock = params[1].i;
     return 0;
 }
 #else
@@ -3118,13 +3118,13 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2500);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d2558(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_ExplodeCar(CRunningScript* script) __asm__("FUN_003d2558");
+u64 CRunningScript_ExplodeCar(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
-    veh->m_nFlags260 |= 0x4000000000000000ULL;
-    ((void (*)(CVehicle*, s32, s32))((void**)veh->m_vtable)[0xA8 / 4])(veh, 0, 0);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    veh->m_bCanBeDamaged = 1;
+    veh->BlowUpCar(NULL, 0);
     return 0;
 }
 #else

@@ -594,6 +594,9 @@ public:
     inline void BlowUpCar(CEntity* culprit) {
         ((void (*)(CVehicle*, CEntity*))((void**)m_vtable)[0xA8 / 4])(this, culprit);
     }
+    inline void BlowUpCar(CEntity* culprit, s32 bRemote) {
+        ((void (*)(CVehicle*, CEntity*, s32))((void**)m_vtable)[0xA8 / 4])(this, culprit, bRemote);
+    }
     s32 CanPedJumpOutCar() {
         return ((s32 (*)(CVehicle*))((void**)m_vtable)[0xD0 / 4])(this);
     }
