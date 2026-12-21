@@ -1032,16 +1032,20 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026ee50);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_0026f108(f32 x, f32 y, f32* outZ) {
+u32 GetWaterLevelNoWaves(f32 x, f32 y, f32* outZ) __asm__("FUN_0026f108");
+u32 GetWaterLevelNoWaves(f32 x, f32 y, f32* outZ) {
     if (D_004874C0 == 0) {
         *outZ = 0.0f;
         return 0;
     }
-    u32 uVar1 = *(u8*)(D_004874C0 + 0x100c + (s32)((y + 2048.0f) * 0.03125f) + (s32)((x + 2048.0f + 400.0f) * 0.03125f) * 0x80);
-    if (uVar1 == 0x80) {
+    WaterLevelData* waterData = reinterpret_cast<WaterLevelData*>(D_004874C0);
+    s32 idx = static_cast<s32>((y + 2048.0f) * 0.03125f)
+            + static_cast<s32>((x + 2048.0f + 400.0f) * 0.03125f) * 0x80;
+    u8 cell = static_cast<u8>(waterData->grid[idx]);
+    if (cell == 0x80) {
         return 0;
     }
-    *outZ = *(f32*)(uVar1 * 4 + *(s32*)(D_004874C0 + 4));
+    *outZ = waterData->heights[cell];
     return 1;
 }
 #else
@@ -1050,20 +1054,27 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026f108);
 #endif
 
 #ifdef NON_MATCHING
-f32* FUN_0026f1a8(f32* out, f32 x, f32 y) {
-    s32 p0, p1, p2, p3;
-    f32 pad[16];
+struct WaterWaveNormalSample {
+    u8 pad00[0x4];
+    f32 nx; // 0x04
+    f32 ny; // 0x08
+    f32 nz; // 0x0c
+};
+
+f32* GetWaterNormal(f32* out, f32 x, f32 y) __asm__("FUN_0026f1a8");
+f32* GetWaterNormal(f32* out, f32 x, f32 y) {
+    WaterWaveNormalSample* samples[4];
     f32 u = 0.0f;
     f32 v = 0.0f;
-    FUN_0011aec8(x, y, D_00487504, &u, &v, (void**)&p0);
+    FUN_0011aec8(x, y, D_00487504, &u, &v, reinterpret_cast<void**>(samples));
     f32 w00 = (1.0f - u) * (1.0f - v);
     f32 w10 = u * (1.0f - v);
     f32 w01 = (1.0f - u) * v;
     f32 w11 = u * v;
-    out[0] = *(f32*)(p0 + 4) * w00 + *(f32*)(p1 + 4) * w10 + *(f32*)(p2 + 4) * w01 + *(f32*)(p3 + 4) * w11;
-    out[1] = *(f32*)(p0 + 8) * w00 + *(f32*)(p1 + 8) * w10 + *(f32*)(p2 + 8) * w01 + *(f32*)(p3 + 8) * w11;
-    out[2] = *(f32*)(p0 + 12) * w00 + *(f32*)(p1 + 12) * w10 + *(f32*)(p2 + 12) * w01 + *(f32*)(p3 + 12) * w11;
-    out[3] = pad[0];
+    out[0] = samples[0]->nx * w00 + samples[1]->nx * w10 + samples[2]->nx * w01 + samples[3]->nx * w11;
+    out[1] = samples[0]->ny * w00 + samples[1]->ny * w10 + samples[2]->ny * w01 + samples[3]->ny * w11;
+    out[2] = samples[0]->nz * w00 + samples[1]->nz * w10 + samples[2]->nz * w01 + samples[3]->nz * w11;
+    out[3] = 0.0f;
     return out;
 }
 #else
@@ -1076,17 +1087,18 @@ u32 FUN_0026f348(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0026f358(void) {
-    f32 fVar2 = D_004CD42C * 0.0005f + 0.0006f;
-    f32 fVar3 = (f32)(D_004CD104 & 0xfff) * 0.0015339808f;
+void UpdateWaterWaves(void) __asm__("FUN_0026f358");
+void UpdateWaterWaves(void) {
+    f32 waveStep = D_004CD42C * 0.0005f + 0.0006f;
+    f32 waveAngle = static_cast<f32>(D_004CD104 & 0xfff) * 0.0015339808f;
     if (D_004CD2AC == 0 && D_004CD11C == 0) {
-        D_00487548 += fVar2;
-        D_0048754C += fVar2;
-        D_00487550 += fVar2 * 1.1f + FUN_0044a2d0(fVar3) * 0.0005f;
-        D_00487554 -= fVar2 * 1.2f + FUN_0044a0e0(fVar3 * 1.3f) * 0.0005f;
+        D_00487548 += waveStep;
+        D_0048754C += waveStep;
+        D_00487550 += waveStep * 1.1f + FUN_0044a2d0(waveAngle) * 0.0005f;
+        D_00487554 -= waveStep * 1.2f + FUN_0044a0e0(waveAngle * 1.3f) * 0.0005f;
     }
     if (D_00487514 != 0) {
-        UpdateBoatWakes(fVar2, fVar3);
+        UpdateBoatWakes(waveStep, waveAngle);
     }
     if (1.0f <= D_00487550) D_00487550 = 0.0f;
     if (D_00487554 <= 0.0f) D_00487554 = 1.0f;
