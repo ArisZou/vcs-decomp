@@ -127,7 +127,8 @@ struct CMultiplayerAnimInterface {
 struct CMultiplayerAnimSubEntry {
     u8 m_nId;                     // 0x00
     u8 m_nType;                   // 0x01
-    u8 m_pad02[2];                // 0x02..0x03
+    u8 m_nRangeStart;             // 0x02
+    u8 m_nRangeEnd;               // 0x03
 };
 
 struct CMultiplayerAnimEntry {
@@ -149,7 +150,10 @@ struct CMultiplayerAnimState {
     void* m_pAnimAssoc;           // 0x14
     u8 m_pad18[0x10];             // 0x18..0x27
     CMultiplayerAnimInterface* m_pInterface; // 0x28
-    u32 m_aClipFlags[12];         // 0x2C..0x5B
+    union {
+        u32 m_aClipFlags[12];     // 0x2C..0x5B
+        u16 m_aClipSlots[24];     // 0x2C..0x5B (5 x 3-bit entries per u16)
+    };
     u32 m_nPlayedMask;            // 0x5C
     union {
         struct {
@@ -653,9 +657,10 @@ void FUN_00329c00(s32, s32);
 void FUN_0032a040(void*, s32);
 void FUN_0032ab20(void*, CPed*);
 void FUN_0032af08(void*, void*, void*);
-void FUN_0032b0c8(s32, u32, u32);
+s32 IsAnimValueInSlotRange(CMultiplayerAnimState* state, u8 value, const CMultiplayerAnimSubEntry* subEntry, s32 slot, s8* outOffset) __asm__("FUN_0032b020");
+void SetAnimClipSlotValue(CMultiplayerAnimState* state, u32 index, u32 value) __asm__("FUN_0032b0c8");
 u32 FUN_0032b120(s32, u32);
-u32 FUN_0032b160(void*, s8*, u32);
+u32 DoesAnimSubEntryMatchState(CMultiplayerAnimState* state, const CMultiplayerAnimSubEntry* subEntry, u32 stateValue) __asm__("FUN_0032b160");
 s32 FUN_0032b220(s32, u32, s32);
 void FUN_0032b2b8(void*, u32);
 s32 FUN_0032b368(void*, s32, u32, void*, void*, CPed*, s32, u8);
@@ -5225,32 +5230,32 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032af08);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0032b020(s32 param_1, u8 param_2, s32 param_3, s32 param_4, s8* param_5) {
-    u8 bVar2 = *(u8*)(param_4 + param_1 + 99);
-    u32 uVar4 = bVar2;
-    if (bVar2 == 0xFF) {
-        uVar4 = 0;
+s32 IsAnimValueInSlotRange(CMultiplayerAnimState* state, u8 value, const CMultiplayerAnimSubEntry* subEntry, s32 slot, s8* outOffset) {
+    u8 baseAlpha = state->m_aSlotAlpha[slot];
+    u32 baseOffset = baseAlpha;
+    if (baseAlpha == 0xFF) {
+        baseOffset = 0;
     }
-    u32 uVar1 = (*(u8*)(param_3 + 3) + uVar4) % 0xFF;
-    u32 uVar3 = param_2;
-    uVar4 = (*(u8*)(param_3 + 2) + uVar4) % 0xFF;
-    if (uVar1 < uVar4) {
-        if (uVar3 < uVar1) {
-            *param_5 = (s8)(param_2 - (s8)uVar4 - 1);
+    u32 end = (subEntry->m_nRangeEnd + baseOffset) % 0xFF;
+    u32 start = (subEntry->m_nRangeStart + baseOffset) % 0xFF;
+    u32 val = value;
+    if (end < start) {
+        if (val < end) {
+            *outOffset = static_cast<s8>(value - static_cast<s8>(start) - 1);
             return 1;
         }
-        if (uVar3 < uVar4) {
+        if (val < start) {
             return 0;
         }
     } else {
-        if (uVar3 < uVar4) {
+        if (val < start) {
             return 0;
         }
-        if (uVar1 <= uVar3) {
+        if (end <= val) {
             return 0;
         }
     }
-    *param_5 = (s8)(param_2 - (s8)uVar4);
+    *outOffset = static_cast<s8>(value - static_cast<s8>(start));
     return 1;
 }
 #else
@@ -5258,11 +5263,11 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b020);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032b0c8(s32 param_1, u32 param_2, u32 param_3) {
-    u16* puVar2 = (u16*)(param_1 + 0x2C) + param_2 / 5;
-    u32 uVar1 = (param_2 % 5) * 3;
-    u32 mask = (u16)(7 << uVar1);
-    *puVar2 = (*puVar2 & ~mask) | ((param_3 & 0xFFFF) << uVar1);
+void SetAnimClipSlotValue(CMultiplayerAnimState* state, u32 index, u32 value) {
+    u16* slotPtr = &state->m_aClipSlots[index / 5];
+    u32 shift = (index % 5) * 3;
+    u32 mask = static_cast<u16>(7 << shift);
+    *slotPtr = (*slotPtr & ~mask) | ((value & 0xFFFF) << shift);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b0c8);
@@ -5274,35 +5279,36 @@ u32 FUN_0032b120(s32 param_1, u32 param_2) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_0032b160(void* param_1, s8* param_2, u32 param_3) {
-    param_3 &= 0xFFFF;
-    if (*param_2 == 0x14) {
+u32 DoesAnimSubEntryMatchState(CMultiplayerAnimState* state, const CMultiplayerAnimSubEntry* subEntry, u32 stateValue) {
+    (void)state;
+    u32 masked = stateValue & 0xFFFF;
+    if (subEntry->m_nId == 0x14) {
         return 1;
     }
-    u32 uVar1;
-    switch (param_2[1]) {
+    u32 expected;
+    switch (subEntry->m_nType) {
         case 0:
-            return param_3 == 1;
+            return masked == 1;
         case 1:
-            return param_3 == 3;
+            return masked == 3;
         case 2:
-            return param_3 == 5;
+            return masked == 5;
         case 3:
-            return param_3 == 7;
+            return masked == 7;
         case 4:
-            uVar1 = 1;
+            expected = 1;
             break;
         case 5:
-            return param_3 == 0;
+            return masked == 0;
         case 6:
-            return ((param_3 >> 2) ^ 1) & 1;
+            return ((masked >> 2) ^ 1) & 1;
         case 7:
-            uVar1 = 7;
+            expected = 7;
             break;
         default:
             return 0;
     }
-    return (param_3 == uVar1 || param_3 == 5) ? 1 : 0;
+    return (masked == expected || masked == 5) ? 1 : 0;
 }
 #else
 __asm__(".balign 8\n");
@@ -5335,7 +5341,7 @@ void FUN_0032b2b8(void* param_1, u32 param_2) {
     u8 bVar1 = *(u8*)(iVar3 + 0xD);
     if (bVar1 != 0) {
         for (s32 i = 0; i < (s32)bVar1; i++) {
-            FUN_0032b0c8((s32)param_1, iVar2 + i, 0);
+            SetAnimClipSlotValue((CMultiplayerAnimState*)param_1, iVar2 + i, 0);
         }
     }
     *(u8*)((s32)param_2 + (s32)param_1 + 99) = 0xFF;
@@ -5388,15 +5394,15 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
         u32 stateValue = FUN_0032b120((s32)state, (u32)baseIndex);
         CMultiplayerAnimSubEntry* subEntry = &entry->m_pSubEntries[i];
 
-        s32 alreadyMatched = (s32)FUN_0032b160(state, (s8*)subEntry, stateValue);
+        s32 alreadyMatched = (s32)DoesAnimSubEntryMatchState(state, subEntry, stateValue);
 
         s32 condAlpha = 0;
         s32 condLast = 0;
         if (skipSlotCheck == 0) {
             s8 outAlpha;
             s8 outLast;
-            condAlpha = FUN_0032b020((s32)state, (u8)alpha, (s32)subEntry, slot, &outAlpha);
-            condLast = FUN_0032b020((s32)state, (u8)lastAnim, (s32)subEntry, slot, &outLast);
+            condAlpha = IsAnimValueInSlotRange(state, (u8)alpha, subEntry, slot, &outAlpha);
+            condLast = IsAnimValueInSlotRange(state, (u8)lastAnim, subEntry, slot, &outLast);
         }
 
         s32 cond = condAlpha;
@@ -5407,7 +5413,7 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
             } else if (i < numSubEntries - 1) {
                 u32 nextValue = FUN_0032b120((s32)state, (u32)(baseIndex + 1));
                 cond = 1;
-                if (FUN_0032b160(state, (s8*)&entry->m_pSubEntries[i + 1], nextValue) != 0) {
+                if (DoesAnimSubEntryMatchState(state, &entry->m_pSubEntries[i + 1], nextValue) != 0) {
                     cond = 0;
                 }
             }
@@ -5499,11 +5505,11 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
             }
 
             stateValue = (stateValue | resultCode) & 0xFFFF;
-            FUN_0032b0c8((s32)state, (u32)baseIndex, stateValue);
+            SetAnimClipSlotValue(state, (u32)baseIndex, stateValue);
         }
 
         if (param_7 == 0) {
-            if (FUN_0032b160(state, (s8*)subEntry, stateValue) != 0) {
+            if (DoesAnimSubEntryMatchState(state, subEntry, stateValue) != 0) {
                 matchedCount++;
             }
             if (cond == 0 && condLast != 0 && i == numSubEntries - 1 &&
