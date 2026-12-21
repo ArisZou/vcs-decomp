@@ -4292,16 +4292,17 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418480);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00418578(u8* script) {
+extern "C" s32 ProcessCommandIsCharPointingGunAtChar(u8* script) __asm__("FUN_00418578");
+s32 ProcessCommandIsCharPointingGunAtChar(u8* script) {
     CollectParameters(script, 2);
-    u8* ped1 = GetPed(PARAM_I(0));
-    u8* ped2 = GetPed(PARAM_I(1));
-    u8* t = *(u8**)(ped1 + 0x820);
-    bool res = false;
-    if (t != NULL && (*(u64*)(t + 0x48) & 0xE) == 6) {
-        res = (t == ped2);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    CPed* targetPed = (CPed*)GetPed(PARAM_I(1));
+    CEntity* target = ped->m_pPointGunAt;
+    bool pointingAt = false;
+    if (target != NULL && target->IsPed()) {
+        pointingAt = (target == targetPed);
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, pointingAt);
     return 0;
 }
 #else
@@ -4309,16 +4310,17 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418578);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00418698(u8* script) {
+extern "C" s32 ProcessCommandIsCharPointingGunAtObject(u8* script) __asm__("FUN_00418698");
+s32 ProcessCommandIsCharPointingGunAtObject(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* obj = GetObject(PARAM_I(1));
-    u8* t = *(u8**)(ped + 0x820);
-    bool res = false;
-    if (t != NULL && (*(u64*)(t + 0x48) & 0xE) == 8) {
-        res = (t == obj);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    CEntity* obj = (CEntity*)GetObject(PARAM_I(1));
+    CEntity* target = ped->m_pPointGunAt;
+    bool pointingAt = false;
+    if (target != NULL && target->IsObject()) {
+        pointingAt = (target == obj);
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, pointingAt);
     return 0;
 }
 #else
@@ -4326,12 +4328,13 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418698);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004187b8(u8* script) {
+extern "C" s32 ProcessCommandAttachCharToCar(u8* script) __asm__("FUN_004187b8");
+s32 ProcessCommandAttachCharToCar(u8* script) {
     CollectParameters(script, 8);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* veh = GetVehicle(PARAM_I(1));
-    f32 off[4] = { PARAM_F(2), PARAM_F(3), PARAM_F(4), 0.0f };
-    FUN_00213738(PARAM_F(6) * 0.017453294f, ped, veh, off, PARAM_I(5), PARAM_I(7));
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    CEntity* veh = (CEntity*)GetVehicle(PARAM_I(1));
+    f32 offset[4] = { PARAM_F(2), PARAM_F(3), PARAM_F(4), 0.0f };
+    FUN_00213738(PARAM_F(6) * 0.017453294f, ped, veh, offset, PARAM_I(5), PARAM_I(7));
     return 0;
 }
 #else
