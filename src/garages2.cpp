@@ -4178,11 +4178,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417f98);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00418040(u8* script) {
+s32 Script_WarpCharIntoCarAsPassenger(u8* script) __asm__("FUN_00418040");
+s32 Script_WarpCharIntoCarAsPassenger(u8* script) {
     CollectParameters(script, 3);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* veh = GetVehicle(PARAM_I(1));
-    FUN_00213308(ped, veh);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    u8* vehicle = GetVehicle(PARAM_I(1));
+    if (PARAM_I(2) < 0) {
+        FUN_00213308(ped, vehicle);
+    } else {
+        FUN_00213308(ped, vehicle);
+    }
     return 0;
 }
 #else
@@ -4190,14 +4195,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418040);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004180c8(u8* script) {
+s32 Script_GetCharInCarPassengerSeat(u8* script) __asm__("FUN_004180c8");
+s32 Script_GetCharInCarPassengerSeat(u8* script) {
     CollectParameters(script, 2);
-    u8* veh = GetVehicle(PARAM_I(0));
-    void* pass = FUN_003f3968(veh, PARAM_I(1));
-    if (pass == NULL) {
+    u8* vehicle = GetVehicle(PARAM_I(0));
+    void* passenger = FUN_003f3968(vehicle, PARAM_I(1));
+    if (passenger == NULL) {
         PARAM_I(0) = -1;
     } else {
-        PARAM_I(0) = FUN_004701b8(D_00487A94, pass);
+        passenger = FUN_003f3968(vehicle, PARAM_I(1));
+        PARAM_I(0) = FUN_004701b8(D_00487A94, passenger);
     }
     StoreParameters(script, 1);
     return 0;
@@ -4219,13 +4226,14 @@ s32 FUN_00418180(u8* script) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_00418200(u8* script) {
+s32 Script_SetPedFlag200(u8* script) __asm__("FUN_00418200");
+s32 Script_SetPedFlag200(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) |= 0x200ULL;
+        ped->m_nPedFlags |= 0x200ULL;
     } else {
-        *(u64*)(ped + 0x1D0) &= ~0x200ULL;
+        ped->m_nPedFlags &= ~0x200ULL;
     }
     return 0;
 }
