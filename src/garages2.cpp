@@ -1351,9 +1351,12 @@ struct NoiseField {
     u32 shiftX;
     u32 shiftY;
     u32** layers[2];
-    u8 pad_10[0x10];
+    u32 currIdx;
+    u32 nextIdx;
+    f32 timer0;
+    f32 timer1;
     f32 period;
-    u8 pad_24[0x4];
+    f32 blend;
     u32 maskX;
     u32 maskY;
     u32 randFn;
@@ -1473,23 +1476,31 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040fb70);
 #endif
 
-void FUN_0040ffc0(f32 param_1, f32 param_2, s32* param_3, u32* param_4, u32* param_5, s32 param_6);
+struct NoiseVec4 {
+    u32 v[4];
+};
+
+void NoiseField_SampleOctave(f32 x, f32 y, NoiseField* field, u32* outA, u32* outB, s32 octave) __asm__("FUN_0040ffc0");
+void* NoiseField_Sample(f32 x, f32 y, void* outVec, NoiseField* field) __asm__("FUN_0040fcc8");
+void NoiseField_Update(f32 deltaTime, NoiseField* field) __asm__("FUN_0040feb8");
 
 #ifdef NON_MATCHING
-void* FUN_0040fcc8(f32 param_1, f32 param_2, void* param_3, u8* param_4) {
-    u32 a[16], b[16];
-    for (u32 i = 0; i < 3; i++) {
-        FUN_0040ffc0(param_1, param_2, (s32*)param_4, &a[i * 4], &b[i * 4], i);
+void* NoiseField_Sample(f32 x, f32 y, void* outVec, NoiseField* field) {
+    NoiseVec4 octaveA[4];
+    NoiseVec4 octaveB[4];
+    for (u32 octave = 0; octave < 3; octave++) {
+        NoiseField_SampleOctave(x, y, field, octaveA[octave].v, octaveB[octave].v, octave);
     }
     f32 weights[4] = { 1.0f, 0.5f, 0.25f, 0.0f };
-    u32 res[8];
-    u32 tmp1[4], tmp2[4];
-    FUN_001aaa38(&res[0], a, weights);
-    FUN_001aaa38(&res[4], b, weights);
-    FUN_0032e530(1.0f - *(f32*)(param_4 + 0x24), tmp1, &res[*(s32*)(param_4 + 0x10) * 4]);
-    FUN_0032e530(*(f32*)(param_4 + 0x24), tmp2, &res[*(s32*)(param_4 + 0x14) * 4]);
-    FUN_0032e388(param_3, tmp1, tmp2);
-    return param_3;
+    NoiseVec4 blended[2];
+    NoiseVec4 weightedCurr;
+    NoiseVec4 weightedNext;
+    FUN_001aaa38(blended[0].v, octaveA[0].v, weights);
+    FUN_001aaa38(blended[1].v, octaveB[0].v, weights);
+    FUN_0032e530(1.0f - field->blend, weightedCurr.v, blended[field->currIdx].v);
+    FUN_0032e530(field->blend, weightedNext.v, blended[field->nextIdx].v);
+    FUN_0032e388(outVec, weightedCurr.v, weightedNext.v);
+    return outVec;
 }
 #else
 __asm__(".balign 8\n");
@@ -1499,30 +1510,34 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040fcc8);
 void FUN_00410290(u32* param_1, s32 param_2);
 
 #ifdef NON_MATCHING
-void FUN_0040feb8(f32 param_1, u8* param_2) {
-    u32 mask = 0;
-    f32 t1 = *(f32*)(param_2 + 0x1C) - param_1;
-    *(f32*)(param_2 + 0x1C) = t1;
-    *(f32*)(param_2 + 0x18) -= param_1;
-    if (t1 < 0.0f) {
-        u32 i0 = *(u32*)(param_2 + 0x10);
-        u32 i1 = *(u32*)(param_2 + 0x14);
-        f32 t0;
+void NoiseField_Update(f32 deltaTime, NoiseField* field) {
+    u32 refreshMask = 0;
+    f32 nextTimer = field->timer1 - deltaTime;
+    field->timer1 = nextTimer;
+    field->timer0 -= deltaTime;
+    if (nextTimer < 0.0f) {
+        u32 currIdx = field->currIdx;
+        u32 nextIdx = field->nextIdx;
+        f32 prevTimer;
         do {
-            t0 = t1;
-            i1 ^= 1;
-            t1 = t0 + *(f32*)(param_2 + 0x20);
-            mask |= 1 << (i1 & 0x1F);
-            i0 ^= 1;
-        } while (t1 < 0.0f);
-        *(u32*)(param_2 + 0x14) = i1;
-        *(u32*)(param_2 + 0x10) = i0;
-        *(f32*)(param_2 + 0x18) = t0;
-        *(f32*)(param_2 + 0x1C) = t1;
+            prevTimer = nextTimer;
+            nextIdx ^= 1;
+            nextTimer = prevTimer + field->period;
+            refreshMask |= 1 << (nextIdx & 0x1F);
+            currIdx ^= 1;
+        } while (nextTimer < 0.0f);
+        field->nextIdx = nextIdx;
+        field->currIdx = currIdx;
+        field->timer0 = prevTimer;
+        field->timer1 = nextTimer;
     }
-    *(f32*)(param_2 + 0x24) = -*(f32*)(param_2 + 0x18) / (*(f32*)(param_2 + 0x1C) - *(f32*)(param_2 + 0x18));
-    if (mask & 1) FUN_00410290((u32*)param_2, 0);
-    if (mask & 2) FUN_00410290((u32*)param_2, 1);
+    field->blend = -field->timer0 / (field->timer1 - field->timer0);
+    if (refreshMask & 1) {
+        FUN_00410290((u32*)field, 0);
+    }
+    if (refreshMask & 2) {
+        FUN_00410290((u32*)field, 1);
+    }
 }
 #else
 __asm__(".balign 8\n");
@@ -1539,40 +1554,42 @@ void FUN_0040ff90(f32 param_1, u8* param_2) {
 f32 FUN_004101d8(f32 param_1);
 
 #ifdef NON_MATCHING
-void FUN_0040ffc0(f32 param_1, f32 param_2, s32* param_3, u32* param_4, u32* param_5, s32 param_6) {
-    param_1 *= (f32)(1 << ((param_3[0] + param_6) & 0x1F));
-    param_2 *= (f32)(1 << ((param_3[1] + param_6) & 0x1F));
-    f32 fx = FUN_004101d8(param_1);
-    f32 fy = FUN_004101d8(param_2);
-    u32 ix = FUN_0030c984(fx);
-    u32 iy = FUN_0030c984(fy);
-    f32 dx = param_1 - fx;
-    f32 dy = param_2 - fy;
-    f32 w[4];
+void NoiseField_SampleOctave(f32 x, f32 y, NoiseField* field, u32* outA, u32* outB, s32 octave) {
+    x *= (f32)(1 << ((field->shiftX + octave) & 0x1F));
+    y *= (f32)(1 << ((field->shiftY + octave) & 0x1F));
+    f32 floorX = FUN_004101d8(x);
+    f32 floorY = FUN_004101d8(y);
+    u32 ix = FUN_0030c984(floorX);
+    u32 iy = FUN_0030c984(floorY);
+    f32 dx = x - floorX;
+    f32 dy = y - floorY;
+    f32 weights[4];
     f32 invY = 1.0f - dy;
-    w[0] = (1.0f - dx) * invY;
-    w[1] = dx * invY;
-    w[2] = dx * dy;
-    w[3] = dx * dy;
-    s32 rowOff = (ix & param_3[10]) * 4;
-    s32 colOff = (iy & param_3[11]) * 0x10;
-    u32 mat[16];
-    u32* r0 = (u32*)(param_3[2] + rowOff);
-    u32* p00 = (u32*)(r0[0] + colOff);
-    u32* p10 = (u32*)(r0[1] + colOff);
-    mat[0] = p00[0]; mat[1] = p00[1]; mat[2] = p00[2]; mat[3] = p00[3];
-    mat[4] = p10[0]; mat[5] = p10[1]; mat[6] = p10[2]; mat[7] = p10[3];
-    mat[8] = p00[4]; mat[9] = p00[5]; mat[10] = p00[6]; mat[11] = p00[7];
-    mat[12] = p10[4]; mat[13] = p10[5]; mat[14] = p10[6]; mat[15] = p10[7];
-    FUN_001aaa38(param_4, mat, w);
-    u32* r1 = (u32*)(param_3[3] + rowOff);
-    p00 = (u32*)(r1[0] + colOff);
-    p10 = (u32*)(r1[1] + colOff);
-    mat[0] = p00[0]; mat[1] = p00[1]; mat[2] = p00[2]; mat[3] = p00[3];
-    mat[4] = p10[0]; mat[5] = p10[1]; mat[6] = p10[2]; mat[7] = p10[3];
-    mat[8] = p00[4]; mat[9] = p00[5]; mat[10] = p00[6]; mat[11] = p00[7];
-    mat[12] = p10[4]; mat[13] = p10[5]; mat[14] = p10[6]; mat[15] = p10[7];
-    FUN_001aaa38(param_5, mat, w);
+    weights[0] = (1.0f - dx) * invY;
+    weights[1] = dx * invY;
+    weights[2] = dx * dy;
+    weights[3] = dx * dy;
+    u32 rowIdx = ix & field->maskX;
+    u32 colIdx = iy & field->maskY;
+    NoiseVec4 mat[4];
+
+    NoiseVec4** row0 = reinterpret_cast<NoiseVec4**>(&field->layers[0][rowIdx]);
+    NoiseVec4* cell00 = &row0[0][colIdx];
+    NoiseVec4* cell10 = &row0[1][colIdx];
+    mat[0] = cell00[0];
+    mat[1] = cell10[0];
+    mat[2] = cell00[1];
+    mat[3] = cell10[1];
+    FUN_001aaa38(outA, mat[0].v, weights);
+
+    NoiseVec4** row1 = reinterpret_cast<NoiseVec4**>(&field->layers[1][rowIdx]);
+    cell00 = &row1[0][colIdx];
+    cell10 = &row1[1][colIdx];
+    mat[0] = cell00[0];
+    mat[1] = cell10[0];
+    mat[2] = cell00[1];
+    mat[3] = cell10[1];
+    FUN_001aaa38(outB, mat[0].v, weights);
 }
 #else
 __asm__(".balign 8\n");
