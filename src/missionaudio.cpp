@@ -907,12 +907,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010bfd8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c068(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 22, veh);
+s32 CmdSetCharObjDestroyCar(CRunningScript* script) __asm__("FUN_0010c068");
+s32 CmdSetCharObjDestroyCar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(22, vehicle); // OBJECTIVE_DESTROY_CAR
     return 0;
 }
 #else
@@ -920,35 +921,36 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c068);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c0f8(u8* script) {
-    f32 pos[3];
-    FUN_00254b90(script, script + 0x10, 5, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    f32 x1 = D_0050DEF8[1].f;
-    f32 x2 = D_0050DEF8[3].f;
-    if (x2 < x1) {
-        f32 tmp = x1;
-        x1 = x2;
-        x2 = tmp;
+s32 CmdSetCharObjGotoAreaOnFoot(CRunningScript* script) __asm__("FUN_0010c0f8");
+s32 CmdSetCharObjGotoAreaOnFoot(CRunningScript* script) {
+    CVector pos;
+    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    f32 infX = D_0050DEF8[1].f;
+    f32 supX = D_0050DEF8[3].f;
+    if (supX < infX) {
+        f32 tmp = infX;
+        infX = supX;
+        supX = tmp;
     }
-    f32 y1 = D_0050DEF8[2].f;
-    f32 y2 = D_0050DEF8[4].f;
-    if (y2 < y1) {
-        f32 tmp = y1;
-        y1 = y2;
-        y2 = tmp;
+    f32 infY = D_0050DEF8[2].f;
+    f32 supY = D_0050DEF8[4].f;
+    if (supY < infY) {
+        f32 tmp = infY;
+        infY = supY;
+        supY = tmp;
     }
-    f32 cx = (x1 + x2) * 0.5f;
-    f32 cy = (y1 + y2) * 0.5f;
-    u8* player = (u8*)FUN_0024a430();
-    f32 dx = cx - x1;
-    f32 dy = cy - y1;
-    pos[2] = (*(f32*)(player + 0x38) - 1.04f) + 0.1f;
+    f32 centerX = (infX + supX) * 0.5f;
+    f32 centerY = (infY + supY) * 0.5f;
+    CPed* player = static_cast<CPed*>(FUN_0024a430());
+    f32 dx = centerX - infX;
+    f32 dy = centerY - infY;
+    pos.z = (player->m_vecPos.z - 1.04f) + 0.1f;
     f32 radius = (dy < dx) ? dx : dy;
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    pos[0] = cx;
-    pos[1] = cy;
-    FUN_003bbd68(radius, ped, 24, pos);
+    ped->bScriptObjectiveCompleted = 0;
+    pos.x = centerX;
+    pos.y = centerY;
+    ped->SetObjective(24, pos, radius); // OBJECTIVE_GOTO_AREA_ON_FOOT
     return 0;
 }
 #else
@@ -956,16 +958,17 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c0f8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c240(u8* script) {
-    f32 pos[3];
-    FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    pos[0] = D_0050DEF8[1].f;
-    pos[1] = D_0050DEF8[2].f;
-    u8* player = (u8*)FUN_0024a430();
-    pos[2] = (*(f32*)(player + 0x38) - 1.04f) + 0.1f;
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bc148(ped, 24, pos);
+s32 CmdSetCharObjGotoCoordOnFoot(CRunningScript* script) __asm__("FUN_0010c240");
+s32 CmdSetCharObjGotoCoordOnFoot(CRunningScript* script) {
+    CVector pos;
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    pos.x = D_0050DEF8[1].f;
+    pos.y = D_0050DEF8[2].f;
+    CPed* player = static_cast<CPed*>(FUN_0024a430());
+    pos.z = (player->m_vecPos.z - 1.04f) + 0.1f;
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(24, pos); // OBJECTIVE_GOTO_AREA_ON_FOOT
     return 0;
 }
 #else
