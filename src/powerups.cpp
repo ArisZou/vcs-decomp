@@ -1716,25 +1716,42 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b4a0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void* FUN_0030b518(u8* p, u32 arg) {
-    FUN_0038e1f8(p);
-    *(u32*)(p + 0x88) = arg;
-    *(u32*)(p + 0x90) = 0;
-    *(u16*)(p + 0x96) = 0;
-    *(u16*)(p + 0x9a) = 0;
-    *(void**)(p + 0x84) = &D_00490AA0;
-    FUN_0038e350(p);
-    s32 index = FUN_001e2ce0(*(u32*)(p + 0x88));
+struct PowerUpNetObject {
+    u8 m_pad00[0x0A];       // 0x00..0x09
+    u32 m_nNetId __attribute__((packed)); // 0x0A..0x0D (unaligned)
+    u8 m_pad0E[0x76];       // 0x0E..0x83
+    void* m_pVtbl;          // 0x84
+    s32 m_nPickupHandle;    // 0x88
+    u8 m_nPickupType;       // 0x8C
+    u8 m_nQuantity;         // 0x8D
+    u16 m_nModelIndex;      // 0x8E
+    u32 m_bPendingCollect;  // 0x90
+    u8 m_pad94[2];          // 0x94..0x95
+    u16 m_nUnk96;           // 0x96
+    u8 m_pad98[2];          // 0x98..0x99
+    u16 m_nUnk9A;           // 0x9A
+};
+
+extern "C" void* InitPowerUpNetObject(PowerUpNetObject* netObj, u32 pickupHandle) __asm__("FUN_0030b518");
+extern "C" void* InitPowerUpNetObject(PowerUpNetObject* netObj, u32 pickupHandle) {
+    FUN_0038e1f8(netObj);
+    netObj->m_nPickupHandle = (s32)pickupHandle;
+    netObj->m_bPendingCollect = 0;
+    netObj->m_nUnk96 = 0;
+    netObj->m_nUnk9A = 0;
+    netObj->m_pVtbl = &D_00490AA0;
+    FUN_0038e350(netObj);
+    s32 index = FUN_001e2ce0(netObj->m_nPickupHandle);
     PowerUpPickup* pickup = &D_004EA740[index];
-    pickup->m_pUnk28 = p;
-    *(u8*)(p + 0x8c) = pickup->m_eType;
-    *(u16*)(p + 0x8e) = pickup->m_eModelIndex;
-    *(u8*)(p + 0x8d) = (u8)pickup->m_nQuantity;
-    u32 id = *(u32*)(p + 0xa);
+    pickup->m_pUnk28 = netObj;
+    netObj->m_nPickupType = pickup->m_eType;
+    netObj->m_nModelIndex = pickup->m_eModelIndex;
+    netObj->m_nQuantity = (u8)pickup->m_nQuantity;
+    u32 id = netObj->m_nNetId;
     void* state = FUN_002bc730(D_007094E8, 0x30);
     state = FUN_0030b450((UnkPowerUpB418*)state, (u8*)pickup);
-    FUN_0038f5c0(p, &id, state);
-    return p;
+    FUN_0038f5c0(netObj, &id, state);
+    return netObj;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b518);
@@ -1742,14 +1759,15 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b518);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" void* FUN_0030b5e0(u8* p) {
-    FUN_0038e1f8(p);
-    *(s32*)(p + 0x88) = -1;
-    *(void**)(p + 0x84) = &D_00490AA0;
-    *(s32*)(p + 0x90) = 0;
-    *(u16*)(p + 0x96) = 0;
-    *(u16*)(p + 0x9a) = 0;
-    return p;
+extern "C" void* ResetPowerUpNetObject(PowerUpNetObject* netObj) __asm__("FUN_0030b5e0");
+extern "C" void* ResetPowerUpNetObject(PowerUpNetObject* netObj) {
+    FUN_0038e1f8(netObj);
+    netObj->m_nPickupHandle = -1;
+    netObj->m_pVtbl = &D_00490AA0;
+    netObj->m_bPendingCollect = 0;
+    netObj->m_nUnk96 = 0;
+    netObj->m_nUnk9A = 0;
+    return netObj;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b5e0);
@@ -1773,7 +1791,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", func_0030B6A0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030b6a8(PowerUpSoundInfo* info, u32 tag, u32* key, s32 flag) {
+extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, s32 flag) __asm__("FUN_0030b6a8");
+extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, s32 flag) {
     (void)tag;
     (void)key;
     (void)flag;
@@ -1899,7 +1918,7 @@ extern "C" void FUN_0030b9d8(u8* self, PowerUpKey* key) {
                 info.m_nParam = (u8)pickup->m_nQuantity;
                 info.m_nEntity = (u8)*(u32*)(self + 0x9C);
                 u32 syncKey = *(u32*)(D_006EDF34 + 0x68);
-                FUN_0030b6a8(&info, *(u32*)(self + 0x9C), &syncKey, 1);
+                ProcessPowerUpEffect(&info, *(u32*)(self + 0x9C), &syncKey, 1);
                 pickup->m_nUnk3C = *(u8*)(self + 0x9C);
                 FUN_001ded90(pickup, NULL, NULL, -1, 100, -1);
             } else {
