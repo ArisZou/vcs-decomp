@@ -4275,20 +4275,30 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277f58);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00278008(void* a0, s32 res, s32 done) {
+struct MemCardSlotContext {
+    s32 port;       // 0x00
+    s32 slot;       // 0x04
+    u8 pad08[0x18];
+    s32* fileCount; // 0x20
+};
+
+u64 MemCardGetDirFileCount(void* context, s32 result, s32 done) __asm__("FUN_00278008");
+u64 MemCardGetDirFileCount(void* context, s32 result, s32 done) {
     u8 path[64];
+    (void)context;
+    MemCardSlotContext* slotCtx = reinterpret_cast<MemCardSlotContext*>(D_00510F68);
     if (D_00487730 == 0) {
-        **(s32**)(D_00510F68 + 0x20) = 0;
+        *slotCtx->fileCount = 0;
         FUN_0045f378(path, D_004B03D8, D_00510F50, D_00510F58, D_00510FA4);
-        D_00487744 = FUN_00450120(*(s32*)(D_00510F68 + 0), *(s32*)(D_00510F68 + 4), path, 0, 0x14, D_00511440);
+        D_00487744 = FUN_00450120(slotCtx->port, slotCtx->slot, path, 0, 0x14, D_00511440);
         D_00487730 += 1;
     } else if (D_00487730 == 1 && done == 1) {
-        if (res < 0) {
-            D_00487744 = res;
-            FUN_00277f08(0, res);
+        if (result < 0) {
+            D_00487744 = result;
+            FUN_00277f08(0, result);
             return 0;
         }
-        **(s32**)(D_00510F68 + 0x20) += res - 2;
+        *slotCtx->fileCount += result - 2;
         FUN_00277f08(1, 0);
     }
     return 1;
@@ -4299,20 +4309,23 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00278008);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00278128(void* a0, s32 res, s32 done) {
+void MemCardDeleteSaveFile(void* context, s32 result, s32 done) __asm__("FUN_00278128");
+void MemCardDeleteSaveFile(void* context, s32 result, s32 done) {
     u8 path[64];
+    (void)context;
     if (D_00487730 == 0) {
         if (D_0048773C < 2) {
             FUN_00277f08(0, -3);
         } else {
+            MemCardSlotContext* slotCtx = reinterpret_cast<MemCardSlotContext*>(D_00510F68);
             FUN_0045f378(path, D_004B03E8, D_00510F50, D_00510F58, D_00510FA4);
-            FUN_0044fa48(*(s32*)(D_00510F68 + 0), *(s32*)(D_00510F68 + 4), path);
+            FUN_0044fa48(slotCtx->port, slotCtx->slot, path);
             D_00487730 += 1;
         }
     } else if (D_00487730 == 1 && done == 1) {
-        if (res < 0) {
-            D_00487744 = res;
-            FUN_00277f08(0, res);
+        if (result < 0) {
+            D_00487744 = result;
+            FUN_00277f08(0, result);
         } else {
             FUN_00277f08(1, 0);
         }
@@ -4324,19 +4337,22 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00278128);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00278218(void* a0, s32 res, s32 done) {
+void MemCardCheckSaveFileExists(void* context, s32 result, s32 done) __asm__("FUN_00278218");
+void MemCardCheckSaveFileExists(void* context, s32 result, s32 done) {
     u8 path[64];
+    (void)context;
     if (D_00487730 == 0) {
+        MemCardSlotContext* slotCtx = reinterpret_cast<MemCardSlotContext*>(D_00510F68);
         FUN_0045f378(path, D_004B03E8, D_00510F50, D_00510F58, D_00510FA4);
-        s32 r = FUN_00450120(*(s32*)(D_00510F68 + 0), *(s32*)(D_00510F68 + 4), path, 0, 1, D_00511040);
-        if (r < 0) {
-            D_00487744 = r;
-            FUN_00277f08(0, r);
+        s32 status = FUN_00450120(slotCtx->port, slotCtx->slot, path, 0, 1, D_00511040);
+        if (status < 0) {
+            D_00487744 = status;
+            FUN_00277f08(0, status);
         } else {
             D_00487730 += 1;
         }
     } else if (D_00487730 == 1 && done == 1) {
-        *D_00510F7C = (res > 0) ? 1 : 0;
+        *D_00510F7C = (result > 0) ? 1 : 0;
         FUN_00277f08(1, 0);
     }
 }
