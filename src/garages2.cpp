@@ -3922,15 +3922,15 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
         u8* mi2 = D_004CD10C < 0xF ? NULL : *(u8**)(D_00486518 + 0x38);
         pedType = *(s32*)(mi2 + 0x34);
     }
-    u8* ped = (u8*)FUN_002d85c8(FUN_001eec40(0x960), modelId, pedType);
+    CPed* ped = (CPed*)FUN_002d85c8(FUN_001eec40(0x960), modelId, pedType);
     if (ped == NULL) {
         PARAM_I(0) = -1;
         StoreParameters(script, 1);
         return 0;
     }
     FUN_00219590(ped, 2);
-    *(u64*)(ped + 0x1C8) &= ~0x0200000000040000ULL;
-    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
+    ped->m_nPedFlags0 &= ~0x0200000000040000ULL;
+    ped->m_nPedFlags &= ~0x0000000010000000ULL;
     f32 pos[4];
     pos[0] = PARAM_F(0);
     pos[1] = PARAM_F(1);
@@ -3939,11 +3939,11 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
         pos[2] = FUN_00196778(pos[0], pos[1]);
     }
     pos[2] += 1.0f;
-    ResetPedRotationAndSetPos(ped, pos[0], pos[1], pos[2]);
+    ResetPedRotationAndSetPos((u8*)ped, pos[0], pos[1], pos[2]);
     FUN_0025a428(pos, ped, script);
-    ped[0x138] = FUN_00367880(D_00488C60, pos);
+    ped->m_nZoneLevel = FUN_00367880(D_00488C60, pos);
     if (script[0x20A] != 0) {
-        *(u64*)(ped + 0x48) |= 0x80000000000ULL;
+        ped->m_nFlags |= 0x80000000000ULL;
     }
     FUN_0018f8f8(ped);
     FUN_00412088(ped);
@@ -3974,9 +3974,9 @@ __asm__(".balign 8\n");
 s32 ScriptCmd_IsCharNotUsingSpecialWeapon(u8* script) __asm__("FUN_00417680");
 s32 ScriptCmd_IsCharNotUsingSpecialWeapon(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    s32 wep = *(s32*)(ped + 0x550);
-    UpdateCompareFlag(script, wep != 0x14 && wep != 5);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    s32 pedType = ped->m_nPedType;
+    UpdateCompareFlag(script, pedType != PEDTYPE_PROSTITUTE && pedType != PEDTYPE_CIVFEMALE);
     return 0;
 }
 #else
@@ -3990,14 +3990,15 @@ s32 FUN_00417768(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_004177a8(u8* script) {
+s32 ScriptCmd_StoreCarCharIsInNoSave(u8* script) __asm__("FUN_004177a8");
+s32 ScriptCmd_StoreCarCharIsInNoSave(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    void* veh = NULL;
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    CVehicle* vehicle = NULL;
     if (FUN_00219d50(ped) != 0) {
-        veh = *(void**)(ped + 0x480);
+        vehicle = ped->m_pMyVehicle;
     }
-    PARAM_I(0) = FUN_00478928(D_00487A98, veh);
+    PARAM_I(0) = FUN_00478928(D_00487A98, vehicle);
     StoreParameters(script, 1);
     return 0;
 }
