@@ -4506,7 +4506,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dca48);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dcb30(CRunningScript* script) {
+s64 ScriptCmd_PrintMessageQueued(CRunningScript* script) __asm__("FUN_003dcb30");
+s64 ScriptCmd_PrintMessageQueued(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
@@ -4534,7 +4535,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dcb30);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dcc68(CRunningScript* script) {
+s64 ScriptCmd_PrintMessageNow(CRunningScript* script) __asm__("FUN_003dcc68");
+s64 ScriptCmd_PrintMessageNow(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
@@ -4562,7 +4564,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dcc68);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003dcda0(CRunningScript* script) {
+s64 ScriptCmd_PrintMessage(CRunningScript* script) __asm__("FUN_003dcda0");
+s64 ScriptCmd_PrintMessage(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
