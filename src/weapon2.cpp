@@ -1621,15 +1621,19 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d41a0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d42b0(u8* script) {
+s32 ScriptIsPedState5(u8* script) __asm__("FUN_002d42b0");
+s32 ScriptIsPedState5(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    bool bVar2 = false;
+    bool result = false;
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    if (FUN_00219d50(*obj) != 0 && *(s32*)(*obj + 0x480) != 0) {
-        bVar2 = FUN_003e6938(*(s32*)(*obj + 0x480)) == 5;
+    s32* pedData = (s32*)FUN_00237fb0(ped);
+    if (FUN_00219d50(*pedData) != 0) {
+        s32 stateObj = *(s32*)(*pedData + 0x480);
+        if (stateObj != 0) {
+            result = FUN_003e6938(stateObj) == 5;
+        }
     }
-    UpdateCompareFlag(script, bVar2);
+    UpdateCompareFlag(script, result);
     return 0;
 }
 #else
