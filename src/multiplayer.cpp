@@ -696,15 +696,17 @@ void FUN_00326fd8(void*, s32);
 void FUN_00328200(void*);
 
 #ifdef NON_MATCHING
-void FUN_0031fce8(void* param_1) {
-    if ((*(s16*)((u8*)param_1 + 0x2438) != 4 || (D_004CD124 & 8) != 0) &&
-        ((9 < (s16)(s32)*(f32*)(D_004E4910[D_004CD128 * 100] + 0x4E4)) || (D_004CD124 & 8) != 0)) {
+void DrawHudHealth(CHud* hud) __asm__("FUN_0031fce8");
+void DrawHudHealth(CHud* hud) {
+    s16 health = (s16)(s32)*(f32*)(D_004E4910[D_004CD128 * 100] + 0x4E4);
+    bool flashActive = (D_004CD124 & 8) != 0;
+    if ((hud->m_ItemToFlash != 4 || flashActive) && (health >= 10 || flashActive)) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
         if (FUN_002af138(D_0048F3D0) != 0) {
-            FUN_0031db20(param_1, (s16)(s32)*(f32*)(D_004E4910[D_004CD128 * 100] + 0x4E4));
-            FUN_0031ef00(param_1);
+            FUN_0031db20(hud, health);
+            FUN_0031ef00(hud);
         }
     }
 }
@@ -713,45 +715,40 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0031fce8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0031fdf0(void* param_1) {
-    s32 iVar5 = (s32)param_1;
-    s32 iVar1 = *(s32*)(D_004E4910[D_004CD128 * 100] + 0x920);
-    s32 iVar2 = *(s32*)(D_004E4910[D_004CD128 * 100] + 0x924);
-    if (*(s32*)(iVar5 + 0x2AC0) == iVar1) {
-        FUN_0031c328(param_1, 0, 0);
+void DrawHudWantedStars(CHud* hud) __asm__("FUN_0031fdf0");
+void DrawHudWantedStars(CHud* hud) {
+    s32 wantedLevel = *(s32*)(D_004E4910[D_004CD128 * 100] + 0x920);
+    s32 prevWantedLevel = *(s32*)(D_004E4910[D_004CD128 * 100] + 0x924);
+    if (hud->m_nLastWanted == wantedLevel) {
+        FUN_0031c328(hud, 0, 0);
     } else {
-        FUN_0031c328(param_1, 0, 1);
-        *(s32*)(iVar5 + 0x2AC0) = iVar1;
+        FUN_0031c328(hud, 0, 1);
+        hud->m_nLastWanted = wantedLevel;
     }
-    if (*(s32*)(iVar5 + 0x2ACC) != 0) {
-        u8 uStack_80[2];
-        uStack_80[0] = 0x16;
-        uStack_80[1] = 0;
-        s32 iVar6 = 0;
-        f32 fVar7 = 441.0f;
-        do {
+    if (hud->m_nWantedState != 0) {
+        u8 starText[2];
+        starText[0] = 0x16;
+        starText[1] = 0;
+        f32 posX = 441.0f;
+        for (s32 starIndex = 0; starIndex < 6; starIndex++) {
             if (D_0048F3D0 == 0) {
                 FUN_00470fa8();
             }
-            if (FUN_002af138(D_0048F3D0) != 0 && *(s32*)(iVar5 + 0x2450) != 0) {
-                if (iVar6 < iVar1 &&
-                    (*(u32*)(D_004E4910[D_004CD128 * 100] + 0x90C) + 2000U < D_004CD104 ||
-                     (D_004CD124 & 4) != 0)) {
-                    FUN_0031ef08(fVar7, 63.0f, param_1, uStack_80, 0);
-                } else if (iVar6 < iVar2 && (D_004CD124 & 4) != 0) {
-                    FUN_0031ef08(fVar7, 63.0f, param_1, uStack_80, 1);
+            if (FUN_002af138(D_0048F3D0) != 0 && hud->m_aHudItems[5] != 0) {
+                bool flashOn = (D_004CD124 & 4) != 0;
+                u32 lastChangeTime = *(u32*)(D_004E4910[D_004CD128 * 100] + 0x90C);
+                if (starIndex < wantedLevel && (lastChangeTime + 2000U < D_004CD104 || flashOn)) {
+                    FUN_0031ef08(posX, 63.0f, hud, starText, 0);
+                } else if (starIndex < prevWantedLevel && flashOn) {
+                    FUN_0031ef08(posX, 63.0f, hud, starText, 1);
                 }
             }
             if (D_0048F3D0 == 0) {
                 FUN_00470fa8();
             }
-            f32 fVar3 = 13.5f;
-            iVar6++;
-            if (FUN_002af658(D_0048F3D0) != 0) {
-                fVar3 = 11.0f;
-            }
-            fVar7 -= fVar3;
-        } while (iVar6 < 6);
+            f32 stepX = (FUN_002af658(D_0048F3D0) != 0) ? 11.0f : 13.5f;
+            posX -= stepX;
+        }
     }
 }
 #else
@@ -759,51 +756,53 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0031fdf0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0031fff0(void) {
-    u8 auStack_60[16];
-    if (D_004CD440 != 0) {
-        f32 val = D_004E4A68[D_004CD128 * 100];
-        if (val <= D_004CD390 * 0.7f || val <= 40.0f || FUN_00255da8() != 0) {
-            D_00488654 = 0;
-        } else {
-            if ((s32)val == (s32)D_004CD390) {
-                if (D_0048A2A0 == 0) {
-                    D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-                }
-                void* uVar3 = FUN_003fa808((void*)FUN_003fb1a8(D_0048A2A0, D_004B74B8));
-                FUN_0045f378(D_004FF1C8, D_004B74C0, uVar3, (s32)D_004E4A68[D_004CD128 * 100]);
-            } else {
-                if (D_0048A2A0 == 0) {
-                    D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-                }
-                void* uVar3 = FUN_003fa808((void*)FUN_003fb1a8(D_0048A2A0, D_004B74B8));
-                FUN_0045f378(D_004FF1C8, D_004B74A8, uVar3, (s32)D_004E4A68[D_004CD128 * 100], (s32)D_004CD390);
-            }
-            FUN_001a7660(D_004FF1C8, D_004FF3C8);
-            FUN_003f4000(2);
-            FUN_003f3c30();
-            FUN_003f41e0(4);
-            if ((D_004CD104 & 0x200) == 0) {
-                FUN_00470e40(auStack_60, 0xB2, 0, 0xA2, 0xB4);
-            } else {
-                FUN_00470e40(auStack_60, 0xCC, 0, 0xB9, 0xB4);
-            }
-            FUN_003f4020(auStack_60);
-            FUN_003f3d10(D_004FF3C8, 0x1CD, 0x69);
-            if (D_0048A2A0 == 0) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-            }
-            s32 iVar1 = FUN_003fb1a8(D_0048A2A0, FUN_0028ace0(D_004E4A68[D_004CD128 * 100]));
-            if (iVar1 != D_006EDE20) {
-                D_00488654 = 100;
-                D_006EDE20 = iVar1;
-            }
-            if (D_00488654 != 0) {
-                D_00488654--;
-                FUN_001a7728(D_004FF3C8);
-                FUN_003f3d10(D_004FF3C8, 0x1CD, 0x80);
-            }
-        }
+void DrawHudCapacityCounter(void) __asm__("FUN_0031fff0");
+void DrawHudCapacityCounter(void) {
+    u8 color[16];
+    if (D_004CD440 == 0) {
+        return;
+    }
+
+    f32 currentValue = D_004E4A68[D_004CD128 * 100];
+    if (currentValue <= D_004CD390 * 0.7f || currentValue <= 40.0f || FUN_00255da8() != 0) {
+        D_00488654 = 0;
+        return;
+    }
+
+    if (D_0048A2A0 == 0) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    void* labelText = FUN_003fa808((void*)FUN_003fb1a8(D_0048A2A0, D_004B74B8));
+    if ((s32)currentValue == (s32)D_004CD390) {
+        FUN_0045f378(D_004FF1C8, D_004B74C0, labelText, (s32)currentValue);
+    } else {
+        FUN_0045f378(D_004FF1C8, D_004B74A8, labelText, (s32)currentValue, (s32)D_004CD390);
+    }
+
+    FUN_001a7660(D_004FF1C8, D_004FF3C8);
+    FUN_003f4000(2);
+    FUN_003f3c30();
+    FUN_003f41e0(4);
+    if ((D_004CD104 & 0x200) == 0) {
+        FUN_00470e40(color, 0xB2, 0, 0xA2, 0xB4);
+    } else {
+        FUN_00470e40(color, 0xCC, 0, 0xB9, 0xB4);
+    }
+    FUN_003f4020(color);
+    FUN_003f3d10(D_004FF3C8, 0x1CD, 0x69);
+
+    if (D_0048A2A0 == 0) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 statusTextId = FUN_003fb1a8(D_0048A2A0, FUN_0028ace0(D_004E4A68[D_004CD128 * 100]));
+    if (statusTextId != D_006EDE20) {
+        D_00488654 = 100;
+        D_006EDE20 = statusTextId;
+    }
+    if (D_00488654 != 0) {
+        D_00488654--;
+        FUN_001a7728(D_004FF3C8);
+        FUN_003f3d10(D_004FF3C8, 0x1CD, 0x80);
     }
 }
 #else
