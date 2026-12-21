@@ -6808,7 +6808,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e54c);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032e560(Vec4f* out, const Vec4f* a, const Vec4f* b) {
+void Vec4Max(Vec4f* out, const Vec4f* a, const Vec4f* b) __asm__("FUN_0032e560");
+void Vec4Max(Vec4f* out, const Vec4f* a, const Vec4f* b) {
     f32 x = (a->x > b->x) ? a->x : b->x;
     f32 y = (a->y > b->y) ? a->y : b->y;
     f32 z = (a->z > b->z) ? a->z : b->z;
