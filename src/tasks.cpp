@@ -765,9 +765,9 @@ extern "C" {
     u64 ScriptCmdRegisterCorona(s32 script = 0) __asm__("FUN_0021bb18");
     u64 ScriptCmdRegisterProjectedCorona(s32 script = 0) __asm__("FUN_0021bc50");
     u64 ScriptCmdSetByteFlagFromParam(s32 script = 0) __asm__("FUN_0021bf10");
-    u32 FUN_0021bf50(u64 param_1 = 0, s32 param_2 = 0);
-    void FUN_0021c048(u64 param_1 = 0, s32 param_2 = 0);
-    void FUN_0021c1f8(s32 param_1 = 0);
+    u32 RbTreeFindOrCreateEntry(u64 map = 0, s32 key = 0) __asm__("FUN_0021bf50");
+    void RbTreeEraseByKey(u64 map = 0, s32 key = 0) __asm__("FUN_0021c048");
+    void InitTaskSubObject(s32 holder = 0) __asm__("FUN_0021c1f8");
     void FUN_0021c238(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021c240(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021c248(u64 _a0 = 0, u64 _a1 = 0);
@@ -3965,150 +3965,143 @@ u64 ScriptCmdSetByteFlagFromParam(s32 script)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021bf10);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_0021bf50(u64 param_1, s32 param_2)
-{
-  s32 iVar1;
-  s32 iVar2;
-  u64 uVar3;
-  bool bVar4;
-  s32 iVar5;
-  s32 iStack_90;
-  s32 aiStack_70 [4];
-  s32 iStack_60;
-  s32 iStack_50;
-  u32 uStack_4c;
-  s32 iStack_40;
-  u32 uStack_3c;
-  s32 aiStack_30 [4];
-  s32 iStack_20;
-  
-  iVar5 = (s32)param_1;
-  iStack_90 = *(s32 *)(iVar5 + 4);
-  iVar2 = *(s32 *)(iStack_90 + 4);
-  if (iVar2 == 0) {
-    iVar2 = *(s32 *)(iVar5 + 4);
-  }
-  else {
-    iVar1 = *(s32 *)(iVar2 + 0x10);
-    while( true ) {
-      if (iVar1 < param_2) {
-        iVar2 = *(s32 *)(iVar2 + 0xc);
+struct RbTreeNode {
+  u32 color;
+  RbTreeNode* parent;
+  RbTreeNode* left;
+  RbTreeNode* right;
+  s32 key;
+  void* value;
+};
+
+struct RbTreeMap {
+  u32 pad_00;
+  RbTreeNode* header;
+  s32 size;
+};
+
+struct RbTreePair {
+  s32 key;
+  u32 value;
+};
+
+struct RbTreeEntryVtable {
+  u8 pad_00[0x18];
+  u64 (*onInsert)();
+};
+
+struct RbTreeEntry {
+  s16 key;
+  u8 pad_02[0x4E];
+  RbTreeEntryVtable* vtable;
+};
+
+struct TaskSubObjectHolder {
+  u8 pad_00[0x18];
+  u32 subObject;
+};
+
+u32 RbTreeFindOrCreateEntry(u64 mapPtr, s32 key) {
+  RbTreeMap* map = (RbTreeMap*)(u32)mapPtr;
+  RbTreeNode* header = map->header;
+  RbTreeNode* pos = header;
+  RbTreeNode* cur = header->parent;
+
+  if (cur != NULL) {
+    while (cur != NULL) {
+      if (cur->key < key) {
+        cur = cur->right;
+      } else {
+        pos = cur;
+        cur = cur->left;
       }
-      else {
-        iStack_90 = iVar2;
-        iVar2 = *(s32 *)(iVar2 + 8);
-      }
-      if (iVar2 == 0) break;
-      iVar1 = *(s32 *)(iVar2 + 0x10);
     }
-    iVar2 = *(s32 *)(iVar5 + 4);
   }
-  bVar4 = false;
-  if ((iStack_90 == iVar2) || ((s64)**(s16 **)(iStack_90 + 0x14) != (s64)param_2)) {
-    bVar4 = true;
+
+  RbTreeEntry* existing = (RbTreeEntry*)pos->value;
+  if (pos == header || (s64)existing->key != (s64)key) {
+    RbTreeNode* hint = pos;
+    u64 mem = FUN_002bd148(0x54);
+    u32 entry = FUN_003aa3d8(mem, key);
+    RbTreePair pairA;
+    RbTreePair pairB;
+    pairA.key = key;
+    pairA.value = entry;
+    pairB.key = key;
+    pairB.value = entry;
+    RbTreeNode* inserted = NULL;
+    FUN_00476c40(&inserted, mapPtr, &hint, &pairA);
+    pos = inserted;
+    RbTreeEntry* insertedEntry = (RbTreeEntry*)inserted->value;
+    insertedEntry->vtable->onInsert();
   }
-  if (bVar4) {
-    iStack_60 = iStack_90;
-    iStack_20 = param_2;
-    uVar3 = FUN_002bd148(0x54);
-    uStack_4c = FUN_003aa3d8(uVar3,iStack_20);
-    aiStack_30[0] = iStack_60;
-    iStack_50 = iStack_20;
-    iStack_40 = iStack_20;
-    uStack_3c = uStack_4c;
-    FUN_00476c40(aiStack_70,param_1,aiStack_30,&iStack_50);
-    iStack_90 = aiStack_70[0];
-    (**(u64 (**)(...))(*(s32 *)(*(s32 *)(aiStack_70[0] + 0x14) + 0x50) + 0x18))();
-  }
-  return *(u32 *)(iStack_90 + 0x14);
+
+  return (u32)pos->value;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021bf50);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021c048(u64 param_1, s32 param_2)
-{
-  s32 iVar1;
-  s32 iVar2;
-  s32 iVar3;
-  s64 lVar4;
-  s32 iVar5;
-  s32 iVar6;
-  s32 iVar7;
-  
-  iVar7 = (s32)param_1;
-  iVar6 = *(s32 *)(iVar7 + 4);
-  iVar5 = *(s32 *)(iVar6 + 4);
-  if (iVar5 != 0) {
-    iVar1 = *(s32 *)(iVar5 + 0x10);
-    while( true ) {
-      if (iVar1 < param_2) {
-        iVar5 = *(s32 *)(iVar5 + 0xc);
-      }
-      else {
-        iVar6 = iVar5;
-        iVar5 = *(s32 *)(iVar5 + 8);
-      }
-      if (iVar5 == 0) break;
-      iVar1 = *(s32 *)(iVar5 + 0x10);
+void RbTreeEraseByKey(u64 mapPtr, s32 key) {
+  RbTreeMap* map = (RbTreeMap*)(u32)mapPtr;
+  RbTreeNode* header = map->header;
+
+  RbTreeNode* first = header;
+  RbTreeNode* cur = header->parent;
+  while (cur != NULL) {
+    if (cur->key < key) {
+      cur = cur->right;
+    } else {
+      first = cur;
+      cur = cur->left;
     }
   }
-  iVar5 = *(s32 *)(iVar7 + 4);
-  iVar1 = *(s32 *)(iVar5 + 4);
-  iVar3 = iVar6;
-  if (iVar1 != 0) {
-    iVar2 = *(s32 *)(iVar1 + 0x10);
-    while( true ) {
-      if (param_2 < iVar2) {
-        iVar5 = iVar1;
-        iVar1 = *(s32 *)(iVar1 + 8);
-      }
-      else {
-        iVar1 = *(s32 *)(iVar1 + 0xc);
-      }
-      if (iVar1 == 0) break;
-      iVar2 = *(s32 *)(iVar1 + 0x10);
+
+  RbTreeNode* last = header;
+  cur = header->parent;
+  while (cur != NULL) {
+    if (key < cur->key) {
+      last = cur;
+      cur = cur->left;
+    } else {
+      cur = cur->right;
     }
   }
-  for (; iVar3 != iVar5; iVar3 = FUN_004766a8(iVar3)) {
+
+  for (RbTreeNode* it = first; it != last; it = (RbTreeNode*)FUN_004766a8(it)) {
   }
-  if (iVar6 == *(s32 *)(*(s32 *)(iVar7 + 4) + 8) && iVar5 == *(s32 *)(iVar7 + 4)) {
-    if (*(s32 *)(iVar7 + 8) != 0) {
-      FUN_0046fd28(param_1,*(u32 *)(*(s32 *)(iVar7 + 4) + 4));
-      *(s32 *)(*(s32 *)(iVar7 + 4) + 8) = *(s32 *)(iVar7 + 4);
-      *(u32 *)(*(s32 *)(iVar7 + 4) + 4) = 0;
-      *(s32 *)(*(s32 *)(iVar7 + 4) + 0xc) = *(s32 *)(iVar7 + 4);
-      *(u32 *)(iVar7 + 8) = 0;
+
+  if (first == header->left && last == header) {
+    if (map->size != 0) {
+      FUN_0046fd28(mapPtr, (u32)header->parent);
+      header->left = header;
+      header->parent = NULL;
+      header->right = header;
+      map->size = 0;
     }
+    return;
   }
-  else {
-    while (iVar6 != iVar5) {
-      iVar3 = FUN_004766a8(iVar6);
-      iVar1 = *(s32 *)(iVar7 + 4);
-      lVar4 = FUN_00476eb8(iVar6,iVar1 + 4,iVar1 + 8,iVar1 + 0xc);
-      if (lVar4 != 0) {
-        FUN_0046fcf0(lVar4,0x18);
-      }
-      *(s32 *)(iVar7 + 8) = *(s32 *)(iVar7 + 8) + -1;
-      iVar6 = iVar3;
+
+  RbTreeNode* it = first;
+  while (it != last) {
+    RbTreeNode* next = (RbTreeNode*)FUN_004766a8(it);
+    s64 removed = FUN_00476eb8(it, &header->parent, &header->left, &header->right);
+    if (removed != 0) {
+      FUN_0046fcf0(removed, 0x18);
     }
+    map->size--;
+    it = next;
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c048);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021C1E0);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021c1f8(s32 param_1)
-{
-  u64 uVar1;
-  u32 uVar2;
-  
-  uVar1 = FUN_002bd148(0x14);
-  uVar2 = FUN_004019d0(uVar1);
-  *(u32 *)(param_1 + 0x18) = uVar2;
-  return;
+void InitTaskSubObject(s32 holderPtr) {
+  TaskSubObjectHolder* holder = (TaskSubObjectHolder*)holderPtr;
+  u64 mem = FUN_002bd148(0x14);
+  holder->subObject = FUN_004019d0(mem);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c1f8);
