@@ -2170,10 +2170,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7270);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d7418(CRunningScript* script) {
+s64 ScriptCommand_SetCarVelocity(CRunningScript* script) __asm__("FUN_003d7418");
+s64 ScriptCommand_SetCarVelocity(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32* params = (f32*)D_0050DEF8;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    const f32* params = reinterpret_cast<const f32*>(D_0050DEF8);
     veh->m_vecMoveSpeed = CVectorPad(params[1] * 0.02f, params[2] * 0.02f, params[3] * 0.02f);
     return 0;
 }
@@ -2184,10 +2185,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7418);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d74c0(CRunningScript* script) {
+s64 ScriptCommand_ApplyVelocityToCar(CRunningScript* script) __asm__("FUN_003d74c0");
+s64 ScriptCommand_ApplyVelocityToCar(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32* params = (f32*)D_0050DEF8;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    const f32* params = reinterpret_cast<const f32*>(D_0050DEF8);
     FUN_00356288(params[1] * 0.02f, params[2] * 0.02f, params[3] * 0.02f, veh);
     return 0;
 }
@@ -2198,9 +2200,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d74c0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d7540(CRunningScript* script) {
+s64 ScriptCommand_GetCarOrientation(CRunningScript* script) __asm__("FUN_003d7540");
+s64 ScriptCommand_GetCarOrientation(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
 
     f32 pitchInput = veh->m_matrix.up.z;
     if (pitchInput < -1.0f) {
@@ -2238,9 +2241,10 @@ s64 FUN_003d7540(CRunningScript* script) {
         yaw -= 360.0f;
     }
 
-    *(f32*)&D_0050DEF8[0] = roll;
-    *(f32*)&D_0050DEF8[1] = pitch;
-    *(f32*)&D_0050DEF8[2] = yaw;
+    f32* outParams = reinterpret_cast<f32*>(D_0050DEF8);
+    outParams[0] = roll;
+    outParams[1] = pitch;
+    outParams[2] = yaw;
     FUN_00254f70(script, &script->m_nIp, 3);
     return 0;
 }
