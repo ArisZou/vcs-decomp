@@ -320,24 +320,29 @@ extern "C" {
     s32 CarGen_CheckForBlockage(CCarGenerator* gen, s32 modelIndex) __asm__("FUN_003d9e08");
 }
 
+struct VehicleColourTableMgr {
+    u8 m_pad00[0x0C];
+    u8* m_pColourTable;
+};
+
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_ChangeCarColour(CRunningScript* script) __asm__("FUN_003d2970");
 s64 ScriptCmd_ChangeCarColour(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     s32 color1 = D_0050DEF8[1];
     s32 color2 = D_0050DEF8[2];
     char errorBuf[256];
     if (color1 >= 0x100 || color2 >= 0x100) {
-        FUN_0045f378(errorBuf, (const char*)D_004BE1D0, 0x100);
+        FUN_0045f378(errorBuf, reinterpret_cast<const char*>(D_004BE1D0), 0x100);
     }
 
     if (D_0048F04C == NULL) {
         FUN_0046ff70();
     }
-    u8* colourTable = *(u8**)(D_0048F04C + 0xC);
-    u8* entry1 = colourTable + (color1 + 0x80) * 3;
+    VehicleColourTableMgr* mgr = reinterpret_cast<VehicleColourTableMgr*>(D_0048F04C);
+    u8* entry1 = mgr->m_pColourTable + (color1 + 0x80) * 3;
     CRGBA primaryColor;
     FUN_003287d8(&primaryColor, entry1[0], entry1[1], entry1[2], 0xFF);
     vehicle->m_aColIndices1[0] = primaryColor.r;
@@ -348,8 +353,8 @@ s64 ScriptCmd_ChangeCarColour(CRunningScript* script) {
     if (D_0048F04C == NULL) {
         FUN_0046ff70();
     }
-    colourTable = *(u8**)(D_0048F04C + 0xC);
-    u8* entry2 = colourTable + (color2 + 0x80) * 3;
+    mgr = reinterpret_cast<VehicleColourTableMgr*>(D_0048F04C);
+    u8* entry2 = mgr->m_pColourTable + (color2 + 0x80) * 3;
     CRGBA secondaryColor;
     FUN_003287d8(&secondaryColor, entry2[0], entry2[1], entry2[2], 0xFF);
     vehicle->m_aColIndices2[0] = secondaryColor.r;
