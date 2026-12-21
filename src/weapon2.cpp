@@ -1297,15 +1297,25 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3758);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d37d0(u8* script) {
+struct W2PedOwnerFlags918 {
+    u8 pad0[0x918];
+    u64 m_flags918;
+};
+
+struct W2PedExtOwner {
+    W2PedOwnerFlags918* m_owner;
+};
+
+s32 ScriptCmd_SetPedOwnerFlag918(u8* script) __asm__("FUN_002d37d0");
+s32 ScriptCmd_SetPedOwnerFlag918(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    s32 p = *obj;
+    W2PedExtOwner* pedExt = (W2PedExtOwner*)FUN_00237fb0(ped);
+    W2PedOwnerFlags918* owner = pedExt->m_owner;
     if (D_0050DEF8[1] == 0) {
-        *(u64*)(p + 0x918) &= ~0x2000000000000ULL;
+        owner->m_flags918 &= ~0x2000000000000ULL;
     } else {
-        *(u64*)(p + 0x918) |= 0x2000000000000ULL;
+        owner->m_flags918 |= 0x2000000000000ULL;
         FUN_00199a20();
     }
     return 0;
@@ -1315,10 +1325,16 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d37d0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3880(u8* script) {
+struct W2PlayerPed914 {
+    u8 pad0[0x914];
+    f32 m_value914;
+};
+
+s32 ScriptCmd_SetPlayerPedFloat914(u8* script) __asm__("FUN_002d3880");
+s32 ScriptCmd_SetPlayerPedFloat914(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_0024a430();
-    *(f32*)(ped + 0x914) = *(f32*)D_0050DEF8;
+    W2PlayerPed914* ped = (W2PlayerPed914*)FUN_0024a430();
+    ped->m_value914 = *(f32*)D_0050DEF8;
     return 0;
 }
 #else
@@ -1326,16 +1342,22 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3880);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d38c8(void) {
+struct W2PlayerPedMoveSpeed {
+    u8 pad0[0x70];
+    CVectorPad m_vecMoveSpeed;
+};
+
+s32 ScriptCmd_StopPlayerPedMovement(void) __asm__("FUN_002d38c8");
+s32 ScriptCmd_StopPlayerPedMovement(void) {
     if (FUN_0024a430() != 0) {
         if (FUN_00219d50(FUN_0024a430()) == 0) {
             D_004CD480++;
             D_0048A65C = 1;
-            FUN_00356288(0, 0, 0, FUN_0024a430());
-            s32 ped = FUN_0024a430();
-            *(f32*)(ped + 0x70) = 0.0f;
-            *(f32*)(ped + 0x74) = 0.0f;
-            *(f32*)(ped + 0x78) = 0.0f;
+            FUN_00356288(0.0f, 0.0f, 0.0f, FUN_0024a430());
+            W2PlayerPedMoveSpeed* ped = (W2PlayerPedMoveSpeed*)FUN_0024a430();
+            ped->m_vecMoveSpeed.x = 0.0f;
+            ped->m_vecMoveSpeed.y = 0.0f;
+            ped->m_vecMoveSpeed.z = 0.0f;
         }
     }
     return 0;
