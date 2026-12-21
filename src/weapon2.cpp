@@ -3436,7 +3436,25 @@ struct CUsedObjectEntry {
 struct CGameModelIndices {
     u8 pad_00[0x50];
     s16 m_nMoneyPickupModel; // 0x50
+    u8 pad_52[0x5C];
+    s16 m_nAssetPickupModel; // 0xAE
 };
+
+struct CPickupObject {
+    u8 pad_00[0x56];
+    s16 m_nModelIndex; // 0x56
+};
+
+struct CPickupEntry {
+    CVector m_vecPos;        // 0x00
+    u8 pad_0C[0x14];
+    CPickupObject* m_pObject; // 0x20
+    u8 pad_24[0x10];
+    s16 m_nPickupType;       // 0x34
+    u8 pad_36[0x02];
+    u8 m_bActive;            // 0x38
+    u8 pad_39[0x07];
+}; // size 0x40
 
 union CScriptParam {
     s32 i;
@@ -3546,25 +3564,29 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7e70);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d7fb8(u8* script) {
-    FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    bool bVar3 = false;
-    u32 i = 0;
-    f32* pfVar5 = (f32*)D_004EA740;
-    while (true) {
-        if (*((u8*)pfVar5 + 0x38) != 0) {
-            f32 dx = pfVar5[0] - *(f32*)&D_0050DEF8[0];
-            f32 dy = pfVar5[1] - *(f32*)&D_0050DEF8[1];
-            f32 dz = pfVar5[2] - *(f32*)&D_0050DEF8[2];
-            if (Sqrt(dx * dx + dy * dy + dz * dz) < *(f32*)&D_0050DEF8[3]) {
-                bVar3 = true;
+s32 Command_IsPickupNearPoint(u8* script) __asm__("FUN_002d7fb8");
+s32 Command_IsPickupNearPoint(u8* script) {
+    CPickupScriptState* runningScript = (CPickupScriptState*)script;
+    CScriptParam* params = GetScriptParams();
+    FUN_00254b90(runningScript, &runningScript->m_nIp, 4, params);
+
+    CVector targetPos;
+    targetPos.x = params[0].f;
+    targetPos.y = params[1].f;
+    targetPos.z = params[2].f;
+    f32 radius = params[3].f;
+
+    bool found = false;
+    CPickupEntry* pickups = (CPickupEntry*)D_004EA740;
+    for (u32 i = 0; i < 0x150 && !found; i++) {
+        if (pickups[i].m_bActive != 0) {
+            CVector delta = pickups[i].m_vecPos - targetPos;
+            if (Sqrt(delta.MagnitudeSqr()) < radius) {
+                found = true;
             }
         }
-        i++;
-        if (i > 0x14F || bVar3) break;
-        pfVar5 += 0x10;
     }
-    UpdateCompareFlag(script, bVar3);
+    UpdateCompareFlag(script, found);
     return 0;
 }
 #else
@@ -3572,18 +3594,24 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7fb8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d8180(u8* script) {
+s32 Command_CreateAssetPickup(u8* script) __asm__("FUN_002d8180");
+s32 Command_CreateAssetPickup(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 5, D_0050DEF8);
-    pos.x = *(f32*)&D_0050DEF8[0];
-    pos.y = *(f32*)&D_0050DEF8[1];
-    pos.z = *(f32*)&D_0050DEF8[2];
+    CPickupScriptState* runningScript = (CPickupScriptState*)script;
+    CScriptParam* params = GetScriptParams();
+    const CGameModelIndices* modelIndices = (const CGameModelIndices*)D_0048A040;
+
+    FUN_00254b90(runningScript, &runningScript->m_nIp, 5, params);
+    pos.x = params[0].f;
+    pos.y = params[1].f;
+    pos.z = params[2].f;
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(script, *(s32*)(script + 0x10)));
-    D_0050DEF8[0] = FUN_001ddb38(&pos, *(s16*)(D_0048A040 + 0xAE), 0xC, D_0050DEF8[3], D_0050DEF8[4], 0, 0);
-    FUN_00254f70(script, script + 0x10, 1);
+    FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
+    s16 assetModel = modelIndices->m_nAssetPickupModel;
+    params[0].i = FUN_001ddb38(&pos, assetModel, 0xC, params[3].i, params[4].i, 0, 0);
+    FUN_00254f70(runningScript, &runningScript->m_nIp, 1);
     return 0;
 }
 #else
@@ -3591,34 +3619,32 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d8180);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d82a8(u8* script) {
-    s32 res = -1;
-    FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[0];
-    f32 y = *(f32*)&D_0050DEF8[1];
-    f32 z = *(f32*)&D_0050DEF8[2];
-    f32 r = *(f32*)&D_0050DEF8[3];
+s32 Command_GetPickupModelNearPoint(u8* script) __asm__("FUN_002d82a8");
+s32 Command_GetPickupModelNearPoint(u8* script) {
+    CPickupScriptState* runningScript = (CPickupScriptState*)script;
+    CScriptParam* params = GetScriptParams();
+    s32 result = -1;
+
+    FUN_00254b90(runningScript, &runningScript->m_nIp, 4, params);
+    CVector targetPos;
+    targetPos.x = params[0].f;
+    targetPos.y = params[1].f;
+    targetPos.z = params[2].f;
+    f32 radius = params[3].f;
+
     bool found = false;
-    u32 i = 0;
-    f32* pfVar9 = (f32*)D_004EA740;
-    while (true) {
-        if (*((u8*)pfVar9 + 0x38) != 0) {
-            if (*(s16*)(pfVar9 + 0xD) == 4) {
-                f32 dx = pfVar9[0] - x;
-                f32 dy = pfVar9[1] - y;
-                f32 dz = pfVar9[2] - z;
-                if (Sqrt(dx * dx + dy * dy + dz * dz) < r && ((s32*)pfVar9)[8] != 0) {
-                    found = true;
-                    res = FUN_001ddfe8(*(s16*)(((s32*)pfVar9)[8] + 0x56));
-                }
+    CPickupEntry* pickups = (CPickupEntry*)D_004EA740;
+    for (u32 i = 0; i < 0x150 && !found; i++) {
+        if (pickups[i].m_bActive != 0 && pickups[i].m_nPickupType == 4) {
+            CVector delta = pickups[i].m_vecPos - targetPos;
+            if (Sqrt(delta.MagnitudeSqr()) < radius && pickups[i].m_pObject != NULL) {
+                found = true;
+                result = FUN_001ddfe8(pickups[i].m_pObject->m_nModelIndex);
             }
         }
-        i++;
-        if (i > 0x14F || found) break;
-        pfVar9 += 0x10;
     }
-    D_0050DEF8[0] = res;
-    FUN_00254f70(script, script + 0x10, 1);
+    params[0].i = result;
+    FUN_00254f70(runningScript, &runningScript->m_nIp, 1);
     return 0;
 }
 #else
