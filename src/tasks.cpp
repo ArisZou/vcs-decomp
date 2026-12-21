@@ -723,9 +723,9 @@ extern "C" {
     void IsPedWithinEntityDropHeight(struct TaskMatrixEntity* entity = 0, struct TaskPed* ped = 0) __asm__("FUN_0021a158");
     void ResetTaskGroundCache(s64 force = 0, s64 mode = 0) __asm__("FUN_0021a178");
     void FUN_0021a1f0(u64 _a0 = 0, u64 _a1 = 0);
-    void FUN_0021a210(u32 param_1 = 0, u32 param_2 = 0, u32 param_3 = 0, u64 param_4 = 0);
-    void FUN_0021a2b0(u64 param_1 = 0, u32 * param_2 = 0);
-    u64 FUN_0021a2d8(u64 param_1 = 0, u64 param_2 = 0, s32 param_3 = 0, s64 param_4 = 0);
+    void PushLuaVector3(u32 x = 0, u32 y = 0, u32 z = 0, u64 luaState = 0) __asm__("FUN_0021a210");
+    void PushLuaVector3Ptr(u64 luaState = 0, u32* vec = 0) __asm__("FUN_0021a2b0");
+    u64 ReadLuaVector3(u64 outVec = 0, u64 luaState = 0, s32 stackIndex = 0, s64 allowEntity = 0) __asm__("FUN_0021a2d8");
     s32 FUN_0021a520(u64 param_1 = 0, u64 param_2 = 0);
     u64 FUN_0021a7a8(u64 param_1 = 0, u64 param_2 = 0, u64 param_3 = 0);
     u32 FUN_0021a960(u64 param_1 = 0);
@@ -3053,120 +3053,124 @@ void FUN_0021a1f0(u64 _a0, u64 _a1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_0021a210(u32 param_1, u32 param_2, u32 param_3, u64 param_4)
+void PushLuaVector3(u32 x, u32 y, u32 z, u64 luaState)
 {
   FUN_0010a288();
-  FUN_00109e80(param_1,param_4);
-  FUN_0010a4b0(param_4,0xfffffffffffffffeULL,1);
-  FUN_00109e80(param_2,param_4);
-  FUN_0010a4b0(param_4,0xfffffffffffffffeULL,2);
-  FUN_00109e80(param_3,param_4);
-  FUN_0010a4b0(param_4,0xfffffffffffffffeULL,3);
-  return;
+  FUN_00109e80(x, luaState);
+  FUN_0010a4b0(luaState, -2, 1);
+  FUN_00109e80(y, luaState);
+  FUN_0010a4b0(luaState, -2, 2);
+  FUN_00109e80(z, luaState);
+  FUN_0010a4b0(luaState, -2, 3);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a210);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021a2b0(u64 param_1, u32 * param_2)
+void PushLuaVector3Ptr(u64 luaState, u32* vec)
 {
-  FUN_0021a210(*param_2,param_2[1],param_2[2]);
-  return;
+  (void)luaState;
+  PushLuaVector3(vec[0], vec[1], vec[2]);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a2b0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021a2d8(u64 param_1, u64 param_2, s32 param_3, s64 param_4)
+struct LuaTaskEntity {
+  u8 pad_00[0x04];
+  u8 spawnFlag;
+  u8 pad_05[0x05];
+  u16 modelInfo[2];
+  u8 pad_0E[0x6A];
+  u8* placeable;
+  u8 pad_7C[0x08];
+  u8* vtable;
+};
+
+struct LuaTaskPlaceable {
+  u8 pad_00[0x40];
+  u32 pos[4];
+};
+
+u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
 {
-  s32 iVar1;
-  u32 *puVar2;
-  u32 uVar3;
-  s64 lVar4;
-  s64 lVar5;
-  s32 iVar6;
-  char *pcVar7;
-  u32 *puVar8;
-  f32 uStack_50;
-  f32 uStack_4c;
-  f32 uStack_48;
-  u32 uStack_44;
-  u8 auStack_40 [16];
-  
-  if (param_3 < 0) {
-    iVar1 = FUN_00109770(param_2);
-    param_3 = param_3 + 1 + iVar1;
+  if (stackIndex < 0) {
+    s32 top = FUN_00109770(luaState);
+    stackIndex = stackIndex + 1 + top;
   }
-  lVar4 = FUN_00109970(param_2,param_3);
-  puVar8 = (u32 *)param_1;
-  if (lVar4 == 5) {
-    FUN_0010a228(param_2,param_3,1);
-    FUN_0010a228(param_2,param_3,2);
-    FUN_0010a228(param_2,param_3,3);
-    lVar4 = FUN_00109a20(param_2,0xfffffffffffffffdULL);
-    if ((lVar4 == 0) || (lVar4 = FUN_00109a20(param_2,0xfffffffffffffffeULL), lVar4 == 0)) {
-      if (param_4 == 0) {
-        pcVar7 = D_004AC148;
+
+  s64 luaType = FUN_00109970(luaState, stackIndex);
+  u32* dst = (u32*)outVec;
+
+  if (luaType == 5) {
+    FUN_0010a228(luaState, stackIndex, 1);
+    FUN_0010a228(luaState, stackIndex, 2);
+    FUN_0010a228(luaState, stackIndex, 3);
+
+    s64 hasX = FUN_00109a20(luaState, -3);
+    s64 hasY = (hasX != 0) ? FUN_00109a20(luaState, -2) : 0;
+    if (hasX == 0 || hasY == 0) {
+      char* errMsg = (allowEntity == 0) ? D_004AC148 : D_004AC130;
+      FUN_00199d68(luaState, stackIndex, errMsg);
+    }
+
+    f32 vecX = FUN_00109b90(luaState, -3);
+    f32 vecY = FUN_00109b90(luaState, -2);
+    f32 vecZ;
+    if (FUN_00109a20(luaState, -1) == 0) {
+      vecZ = -100.0f;
+    } else {
+      vecZ = FUN_00109b90(luaState, -1);
+    }
+    FUN_00109788(luaState, -4);
+
+    f32* dstF = (f32*)dst;
+    dstF[0] = vecX;
+    dstF[1] = vecY;
+    dstF[2] = vecZ;
+    dst[3] = 0;
+  } else {
+    s64 entityPtr = 0;
+    if (allowEntity != 0) {
+      entityPtr = FUN_0042baa8(luaState, stackIndex);
+    }
+    LuaTaskEntity* entity = (LuaTaskEntity*)entityPtr;
+    u8* vtable;
+    if (entityPtr == 0) {
+      FUN_00199d68(luaState, stackIndex, D_004AC130);
+      vtable = *(u8**)0x84;
+    } else {
+      vtable = entity->vtable;
+    }
+
+    typedef u64 (*IsTypeFn)(s64, u32);
+    IsTypeFn isType = *(IsTypeFn*)(vtable + 0x0c);
+    if (isType(entityPtr, 0x472ce8) == 0) {
+      LuaTaskPlaceable* placeable;
+      if (entity->placeable == NULL) {
+        u32 modelInfo = (u32)entity->modelInfo[0] | ((u32)entity->modelInfo[1] << 16);
+        u8 outFlag[16];
+        u32 created = FUN_0038e9f8(entityPtr, &modelInfo, outFlag);
+        entity->placeable = (u8*)created;
+        entity->spawnFlag = outFlag[0];
+        placeable = (LuaTaskPlaceable*)created;
+      } else {
+        placeable = (LuaTaskPlaceable*)entity->placeable;
       }
-      else {
-        pcVar7 = D_004AC130;
-      }
-      FUN_00199d68(param_2,param_3,pcVar7);
-    }
-    uStack_50 = FUN_00109b90(param_2,0xfffffffffffffffdULL);
-    uStack_4c = FUN_00109b90(param_2,0xfffffffffffffffeULL);
-    lVar4 = FUN_00109a20(param_2,0xffffffffffffffffULL);
-    if (lVar4 == 0) {
-      uStack_48 = 0xc2c80000;
-    }
-    else {
-      uStack_48 = FUN_00109b90(param_2,0xffffffffffffffffULL);
-    }
-    FUN_00109788(param_2,0xfffffffffffffffcULL);
-    *(f32*)&puVar8[0] = uStack_50;
-    *(f32*)&puVar8[1] = uStack_4c;
-    *(f32*)&puVar8[2] = uStack_48;
-    puVar8[3] = uStack_44;
-  }
-  else {
-    lVar4 = 0;
-    if (param_4 != 0) {
-      lVar4 = FUN_0042baa8(param_2,param_3);
-    }
-    iVar1 = (s32)lVar4;
-    if (lVar4 == 0) {
-      FUN_00199d68(param_2,param_3,0x4ac130);
-      iVar6 = *(s32*)0x84;
-    }
-    else {
-      iVar6 = *(s32 *)(iVar1 + 0x84);
-    }
-    lVar5 = (*(u64 (*)(...))*(u32*)(iVar6 + 0xc))(lVar4,0x472ce8);
-    if (lVar5 == 0) {
-      if (*(s32 *)(iVar1 + 0x78) == 0) {
-        uStack_50 = *(u32 *)(iVar1 + 10);
-        uVar3 = FUN_0038e9f8(lVar4,&uStack_50,auStack_40);
-        *(u32 *)(iVar1 + 0x78) = uVar3;
-        *(u8 *)(iVar1 + 4) = auStack_40[0];
-        iVar1 = *(s32 *)(iVar1 + 0x78);
-      }
-      else {
-        iVar1 = *(s32 *)(iVar1 + 0x78);
-      }
-      *puVar8 = *(u32 *)(iVar1 + 0x40);
-      puVar8[1] = *(u32 *)(iVar1 + 0x44);
-      puVar8[2] = *(u32 *)(iVar1 + 0x48);
-      puVar8[3] = *(u32 *)(iVar1 + 0x4c);
-    }
-    else {
-      puVar2 = (u32 *)FUN_00128780(lVar4);
-      *puVar8 = *puVar2;
-      puVar8[1] = puVar2[1];
-      puVar8[2] = puVar2[2];
-      puVar8[3] = puVar2[3];
+      dst[0] = placeable->pos[0];
+      dst[1] = placeable->pos[1];
+      dst[2] = placeable->pos[2];
+      dst[3] = placeable->pos[3];
+    } else {
+      u32* entityPos = (u32*)FUN_00128780(entityPtr);
+      dst[0] = entityPos[0];
+      dst[1] = entityPos[1];
+      dst[2] = entityPos[2];
+      dst[3] = entityPos[3];
     }
   }
-  return param_1;
+
+  return outVec;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a2d8);
@@ -3485,7 +3489,7 @@ u32 FUN_0021ae28(u64 param_1)
 {
   u8 auStack_30 [32];
   
-  FUN_0021a2d8((u64)auStack_30,param_1,1,1);
+  ReadLuaVector3((u64)auStack_30,param_1,1,1);
   FUN_00109b90(param_1,2);
   FUN_00109b90(param_1,3);
   FUN_0010a148(param_1,0);
