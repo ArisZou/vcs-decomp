@@ -3216,14 +3216,11 @@ s32 FUN_00415320(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_004153a8(u8* script) {
+s32 ScriptCmd_SetCharRespondsToThreats(u8* script) __asm__("FUN_004153a8");
+s32 ScriptCmd_SetCharRespondsToThreats(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
-    } else {
-        *(u64*)(ped + 0x1C8) |= 0x40000ULL;
-    }
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bRespondsToThreats = (PARAM_I(1) != 0);
     return 0;
 }
 #else
@@ -3254,14 +3251,20 @@ s32 FUN_00415510(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00415590(u8* script) {
+s32 ScriptCmd_SetCharProofs(u8* script) __asm__("FUN_00415590");
+s32 ScriptCmd_SetCharProofs(u8* script) {
     CollectParameters(script, 6);
-    u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) *(u64*)(ped + 0x48) &= ~0x04000000ULL; else *(u64*)(ped + 0x48) |= 0x04000000ULL;
-    if (PARAM_I(2) == 0) *(u64*)(ped + 0x48) &= ~0x08000000ULL; else *(u64*)(ped + 0x48) |= 0x08000000ULL;
-    if (PARAM_I(3) == 0) *(u64*)(ped + 0x48) &= ~0x00040000ULL; else *(u64*)(ped + 0x48) |= 0x00040000ULL;
-    if (PARAM_I(4) == 0) *(u64*)(ped + 0x48) &= ~0x10000000ULL; else *(u64*)(ped + 0x48) |= 0x10000000ULL;
-    if (PARAM_I(5) == 0) *(u64*)(ped + 0x48) &= ~0x20000000ULL; else *(u64*)(ped + 0x48) |= 0x20000000ULL;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    const u64 kBulletProof = 0x04000000ULL;
+    const u64 kFireProof = 0x08000000ULL;
+    const u64 kExplosionProof = 0x00040000ULL;
+    const u64 kCollisionProof = 0x10000000ULL;
+    const u64 kMeleeProof = 0x20000000ULL;
+    if (PARAM_I(1) == 0) ped->m_nFlags &= ~kBulletProof; else ped->m_nFlags |= kBulletProof;
+    if (PARAM_I(2) == 0) ped->m_nFlags &= ~kFireProof; else ped->m_nFlags |= kFireProof;
+    if (PARAM_I(3) == 0) ped->m_nFlags &= ~kExplosionProof; else ped->m_nFlags |= kExplosionProof;
+    if (PARAM_I(4) == 0) ped->m_nFlags &= ~kCollisionProof; else ped->m_nFlags |= kCollisionProof;
+    if (PARAM_I(5) == 0) ped->m_nFlags &= ~kMeleeProof; else ped->m_nFlags |= kMeleeProof;
     return 0;
 }
 #else
@@ -3269,18 +3272,21 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415590);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004156d0(u8* script) {
+s32 ScriptCmd_IsCharOnScreen(u8* script) __asm__("FUN_004156d0");
+s32 ScriptCmd_IsCharOnScreen(u8* script) {
     CollectParameters(script, 1);
-    f32* ped = (f32*)GetPed(PARAM_I(0));
-    s16 mi = *(s16*)((u8*)ped + 0x56);
-    s32 col = *(s32*)(*(s32*)(mi * 4 + D_00486518) + 0x14);
-    f32* off = (f32*)col;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s16 modelIndex = ped->m_nModelIndex;
+    s32 modelInfo = reinterpret_cast<s32*>(D_00486518)[modelIndex];
+    s32 colModel = *reinterpret_cast<s32*>(modelInfo + 0x14);
+    const f32* offset = reinterpret_cast<const f32*>(colModel);
+    const f32* mat = reinterpret_cast<const f32*>(ped);
     f32 center[4];
-    center[0] = ped[0] * off[0] + ped[4] * off[1] + ped[8] * off[2] + ped[12];
-    center[1] = ped[1] * off[0] + ped[5] * off[1] + ped[9] * off[2] + ped[13];
-    center[2] = ped[2] * off[0] + ped[6] * off[1] + ped[10] * off[2] + ped[14];
-    bool vis = FUN_003816f8(*(s32*)(col + 0xC), 0x6F44D0, center, 0x6F4F70) != 0;
-    UpdateCompareFlag(script, vis);
+    center[0] = mat[0] * offset[0] + mat[4] * offset[1] + mat[8] * offset[2] + mat[12];
+    center[1] = mat[1] * offset[0] + mat[5] * offset[1] + mat[9] * offset[2] + mat[13];
+    center[2] = mat[2] * offset[0] + mat[6] * offset[1] + mat[10] * offset[2] + mat[14];
+    bool isVisible = FUN_003816f8(*reinterpret_cast<s32*>(colModel + 0xC), 0x6F44D0, center, 0x6F4F70) != 0;
+    UpdateCompareFlag(script, isVisible);
     return 0;
 }
 #else
