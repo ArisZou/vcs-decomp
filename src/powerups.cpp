@@ -212,9 +212,9 @@ extern "C" {
     s32 PowerUpCmdTriggerElementActionB(u8* cmd) __asm__("FUN_00315ae0");
     s32 FUN_00315b70(u8*);
     s32 FUN_00315ba8(void);
-    s32 FUN_00315bd0(void);
-    s32 FUN_00315c88(void);
-    s32 FUN_00315d78(u8*);
+    s32 PowerUpCmdMenuBack(void) __asm__("FUN_00315bd0");
+    s32 PowerUpCmdMenuSelect(void) __asm__("FUN_00315c88");
+    s32 PowerUpCmdActivateElement(u8* cmd) __asm__("FUN_00315d78");
     u64 FUN_00315e00(void);
     s32 FUN_00315e08(void);
     void FUN_00315e60(void);
@@ -5136,9 +5136,9 @@ extern "C" s32 DispatchPowerUpCommand(u8* cmd) {
     case 2:  return PowerUpCmdTriggerElementActionB(cmd);
     case 3:  return FUN_00315b70(cmd);
     case 4:  return FUN_00315ba8();
-    case 5:  return FUN_00315bd0();
-    case 6:  return FUN_00315c88();
-    case 7:  return FUN_00315d78(cmd);
+    case 5:  return PowerUpCmdMenuBack();
+    case 6:  return PowerUpCmdMenuSelect();
+    case 7:  return PowerUpCmdActivateElement(cmd);
     case 8:  return (s32)FUN_00315e00();
     case 9:  return FUN_00315e08();
     case 10: FUN_00315e60(); return 0;
@@ -5168,7 +5168,9 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003157e0);
 struct PowerUpMenuElementVtbl {
     void* m_pad00[3];
     s32 (*IsType)(void* self, void* typeInfo); // 0x0C (slot 3)
-    void* m_pad10[8];
+    void* m_pad10[3];
+    void (*Activate)(void* self);               // 0x1C (slot 7)
+    void* m_pad20[4];
     void (*ActionA)(void* self);                // 0x30 (slot 12)
     void (*ActionB)(void* self);                // 0x34 (slot 13)
     void* m_pad38;
@@ -5250,9 +5252,10 @@ extern "C" s32 FUN_00315ba8(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00315bd0(void) {
+extern "C" s32 PowerUpCmdMenuBack(void) __asm__("FUN_00315bd0");
+extern "C" s32 PowerUpCmdMenuBack(void) {
     FUN_002fa808(D_00520D60, 0xc4, 0);
-    FUN_003b6250((CMenuManager*)FUN_00471400());
+    FUN_003b6250(static_cast<CMenuManager*>(FUN_00471400()));
     CPad* padDst = CPad::GetPad(0);
     CPad* padSrc = CPad::GetPad(0);
     padDst->OldState = padSrc->NewState;
@@ -5264,14 +5267,15 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315bd0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00315c88(void) {
+extern "C" s32 PowerUpCmdMenuSelect(void) __asm__("FUN_00315c88");
+extern "C" s32 PowerUpCmdMenuSelect(void) {
     FUN_002fa808(D_00520D60, 0xc6, 0);
-    FUN_003b6218((CMenuManager*)FUN_00471400());
+    FUN_003b6218(static_cast<CMenuManager*>(FUN_00471400()));
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af668(D_0048F3D0) != 0) {
-        FUN_003b7938((CMenuManager*)FUN_00471400());
+        FUN_003b7938(static_cast<CMenuManager*>(FUN_00471400()));
     }
     CPad* padDst = CPad::GetPad(0);
     CPad* padSrc = CPad::GetPad(0);
@@ -5284,16 +5288,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315c88);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00315d78(u8* p) {
-    void* page = FUN_003b5ba8(FUN_00471400());
-    u8* elem = (u8*)FUN_003ce150(page, p + 4);
-    if (elem == NULL) {
+extern "C" s32 PowerUpCmdActivateElement(u8* cmd) __asm__("FUN_00315d78");
+extern "C" s32 PowerUpCmdActivateElement(u8* cmd) {
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(FUN_00471400()));
+    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
+    if (elem == NULL || elem->m_pVtbl->IsType(elem, &func_00473250) == 0) {
         return 0;
     }
-    if (!((s32 (*)(u8*, void*))(*(void***)(elem + 0x28))[3])(elem, (void*)&func_00473250)) {
-        return 0;
-    }
-    ((void (*)(u8*))(*(void***)(elem + 0x28))[7])(elem);
+    elem->m_pVtbl->Activate(elem);
     return 1;
 }
 #else
