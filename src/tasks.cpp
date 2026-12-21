@@ -737,9 +737,9 @@ extern "C" {
     void FUN_0021ab40(u32 value = 0);
     u64 LuaSendTaskNetIntMessage(u64 luaState = 0) __asm__("FUN_0021ab90");
     u64 LuaTaskDelayAndDispatch(u64 luaState = 0, u64 unused = 0) __asm__("FUN_0021abe0");
-    u64 FUN_0021ac60(u64 param_1 = 0);
-    u8 FUN_0021acf0(u64 param_1 = 0);
-    u64 FUN_0021ad68(u64 param_1 = 0);
+    u64 LuaSetTaskIntVar(u64 luaState = 0) __asm__("FUN_0021ac60");
+    u8 LuaGetTaskIntVar(u64 luaState = 0) __asm__("FUN_0021acf0");
+    u64 LuaSetTaskBoolVar(u64 luaState = 0) __asm__("FUN_0021ad68");
     u64 FUN_0021ae08(u64 _a0 = 0, u64 _a1 = 0);
     u32 FUN_0021ae28(u64 param_1 = 0);
     u32 FUN_0021ae88(u64 param_1 = 0);
@@ -3401,17 +3401,12 @@ u64 LuaTaskDelayAndDispatch(u64 luaState, u64 unused)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021abe0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021ac60(u64 param_1)
+u64 LuaSetTaskIntVar(u64 luaState)
 {
-  s64 lVar1;
-  f32 fVar2;
-  f32 fVar3;
-  
-  lVar1 = FUN_00109a20(param_1,1);
-  if ((lVar1 != 0) && (lVar1 = FUN_00109a20(param_1,2), lVar1 != 0)) {
-    fVar2 = (f32)FUN_00109b90(param_1,1);
-    fVar3 = (f32)FUN_00109b90(param_1,2);
-    *(s32 *)(&D_006EDFF8 + (s32)fVar2 * 4) = (s32)fVar3;
+  if ((FUN_00109a20(luaState, 1) != 0) && (FUN_00109a20(luaState, 2) != 0)) {
+    f32 index = (f32)FUN_00109b90(luaState, 1);
+    f32 value = (f32)FUN_00109b90(luaState, 2);
+    (&D_006EDFF8)[(s32)index] = (u32)(s32)value;
   }
   return 0;
 }
@@ -3419,32 +3414,25 @@ u64 FUN_0021ac60(u64 param_1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ac60);
 #endif
 #ifdef NON_MATCHING
-u8 FUN_0021acf0(u64 param_1)
+u8 LuaGetTaskIntVar(u64 luaState)
 {
-  s64 lVar1;
-  f32 fVar2;
-  
-  lVar1 = FUN_00109a20(param_1,1);
-  if (lVar1 != 0) {
-    fVar2 = (f32)FUN_00109b90(param_1,1);
-    FUN_00109e80((f32)*(s32 *)(&D_006EDFF8 + (s32)fVar2 * 4),param_1);
+  s64 hasArg = FUN_00109a20(luaState, 1);
+  if (hasArg != 0) {
+    f32 index = (f32)FUN_00109b90(luaState, 1);
+    FUN_00109e80((f32)(s32)(&D_006EDFF8)[(s32)index], luaState);
   }
-  return lVar1 != 0;
+  return hasArg != 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021acf0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021ad68(u64 param_1)
+u64 LuaSetTaskBoolVar(u64 luaState)
 {
-  s64 lVar1;
-  f32 fVar2;
-  
-  lVar1 = FUN_00109a20(param_1,1);
-  if ((lVar1 != 0) && (lVar1 = FUN_00109970(param_1,2), lVar1 == 1)) {
-    fVar2 = (f32)FUN_00109b90(param_1,1);
-    lVar1 = FUN_00109be8(param_1,2);
-    *(u32 *)(&D_006EE000 + (s32)fVar2 * 4) = (u32)(lVar1 != 0);
+  if ((FUN_00109a20(luaState, 1) != 0) && (FUN_00109970(luaState, 2) == 1)) {
+    f32 index = (f32)FUN_00109b90(luaState, 1);
+    s64 flag = FUN_00109be8(luaState, 2);
+    (&D_006EE000)[(s32)index] = (u32)(flag != 0);
   }
   return 0;
 }
