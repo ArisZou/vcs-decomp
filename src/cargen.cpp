@@ -4708,7 +4708,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd1f0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dd2d8(CRunningScript* script) {
+s64 ScriptCommand_PrintTextWithFlag(CRunningScript* script) __asm__("FUN_003dd2d8");
+s64 ScriptCommand_PrintTextWithFlag(CRunningScript* script) {
     if (D_0048F374 == 0) {
         FUN_00470cf8();
     }
@@ -4716,12 +4717,12 @@ s64 FUN_003dd2d8(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKeyOffset;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKeyOffset);
+    if (textKeyOffset != 0) {
+        textKeyOffset += D_0048741C;
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    void* text = FUN_003fb1a8(D_0048A2A0, textKeyOffset);
     if (D_0048F374 == 0) {
         FUN_00470cf8();
     }
@@ -4735,18 +4736,19 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd2d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dd3c0(CRunningScript* script) {
-    s32 str1;
-    FUN_00254b90(script, &script->m_nIp, 1, &str1);
-    if (str1 != 0) {
-        str1 += D_0048741C;
+s64 ScriptCommand_CompareStrings(CRunningScript* script) __asm__("FUN_003dd3c0");
+s64 ScriptCommand_CompareStrings(CRunningScript* script) {
+    s32 firstStrOffset;
+    FUN_00254b90(script, &script->m_nIp, 1, &firstStrOffset);
+    if (firstStrOffset != 0) {
+        firstStrOffset += D_0048741C;
     }
-    s32 str2;
-    FUN_00254b90(script, &script->m_nIp, 1, &str2);
-    if (str2 != 0) {
-        str2 += D_0048741C;
+    s32 secondStrOffset;
+    FUN_00254b90(script, &script->m_nIp, 1, &secondStrOffset);
+    if (secondStrOffset != 0) {
+        secondStrOffset += D_0048741C;
     }
-    script->UpdateCompareFlag(FUN_0045d41c((const char*)str1, (const char*)str2) == 0);
+    script->UpdateCompareFlag(FUN_0045d41c((const char*)firstStrOffset, (const char*)secondStrOffset) == 0);
     return 0;
 }
 #else
@@ -4756,18 +4758,20 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd3c0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dd4c8(CRunningScript* script) {
-    s32 base;
-    FUN_00254b90(script, &script->m_nIp, 1, &base);
-    if (base != 0) {
-        base += D_0048741C;
+s64 ScriptCommand_FormatIntInString(CRunningScript* script) __asm__("FUN_003dd4c8");
+s64 ScriptCommand_FormatIntInString(CRunningScript* script) {
+    s32 bufferOffset;
+    FUN_00254b90(script, &script->m_nIp, 1, &bufferOffset);
+    if (bufferOffset != 0) {
+        bufferOffset += D_0048741C;
     }
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
     s32 value = D_0050DEF8[0];
     s32 width = D_0050DEF8[1];
-    char* p = (char*)(base + D_0050DEF8[1] + D_0050DEF8[2]);
+    s32 charOffset = D_0050DEF8[2];
+    char* cursor = (char*)(bufferOffset + width + charOffset);
     while (width > 0) {
-        *--p = (char)(value % 10) + '0';
+        *--cursor = (char)(value % 10) + '0';
         value /= 10;
         width--;
     }
