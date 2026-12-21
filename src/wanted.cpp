@@ -27,14 +27,15 @@ extern "C" {
     void CWanted_Update(CWanted* wanted) __asm__("FUN_003aa760");
     void CWanted_UpdateWantedLevel(CWanted* wanted) __asm__("FUN_003aa918");
     void CWanted_RegisterCrime(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare) __asm__("FUN_003aaad8");
+    void CWanted_RegisterCrime_Immediately(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare) __asm__("FUN_003aab08");
 #else
     void FUN_003aa608(CWanted* wanted);
     void FUN_003aa730(CWanted* wanted);
     void CWanted_Update(CWanted* wanted) __asm__("FUN_003aa760");
     void FUN_003aa918(CWanted* wanted);
     void FUN_003aaad8(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare);
-#endif
     void FUN_003aab08(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare);
+#endif
     void CWanted_SetWantedLevel(CWanted* wanted, s32 level) __asm__("FUN_003aab80");
     void FUN_003aac38(CWanted* wanted, s32 level);
     void FUN_003aac80(CWanted* wanted, s32 level);
@@ -43,8 +44,13 @@ extern "C" {
     s32 FUN_003aadb0(CWanted* wanted);
     s32 FUN_003aade8(CWanted* wanted);
     s32 FUN_003aae20(CWanted* wanted);
+#ifdef NON_MATCHING
+    s32 CWanted_NumOfHelisRequired(CWanted* wanted) __asm__("FUN_003aae58");
+    void CWanted_ClearCops(CWanted* wanted) __asm__("FUN_003aaeb0");
+#else
     s32 FUN_003aae58(CWanted* wanted);
     void FUN_003aaeb0(CWanted* wanted);
+#endif
     void CWanted_ResetPolicePursuit(CWanted* wanted) __asm__("FUN_003aaed8");
     s32 CWanted_WorkOutPolicePresence(f32 radius, const CVectorPad* pos) __asm__("FUN_003aafb0");
 }
@@ -309,11 +315,19 @@ void FUN_003aaad8(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 
 }
 #endif
 
+#ifdef NON_MATCHING
+void CWanted_RegisterCrime_Immediately(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare) {
+    if (!FUN_003ab2a8(wanted, type, id, pos, 0, policeDoesntCare)) {
+        FUN_003ab458(wanted, type, pos, policeDoesntCare);
+    }
+}
+#else
 void FUN_003aab08(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare) {
     if (!FUN_003ab2a8(wanted, type, id, pos, 0, policeDoesntCare)) {
         FUN_003ab458(wanted, type, pos, policeDoesntCare);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CWanted_SetWantedLevel(CWanted* wanted, s32 level) {
@@ -425,6 +439,30 @@ s32 FUN_003aae20(CWanted* wanted) {
     return wanted->m_nWantedLevel == 6 || wanted->m_bArmyRequired;
 }
 
+#ifdef NON_MATCHING
+s32 CWanted_NumOfHelisRequired(CWanted* wanted) {
+    if (wanted->m_bIgnoredByCops || wanted->m_bIgnoredByEveryone) {
+        return 0;
+    }
+    switch (wanted->m_nWantedLevel) {
+    case 3:
+    case 4:
+        return 1;
+    case 5:
+    case 6:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+void CWanted_ClearCops(CWanted* wanted) {
+    for (s32 i = 9; i >= 0; i--) {
+        wanted->m_pCops[i] = NULL;
+    }
+    wanted->m_CurrentCops = 0;
+}
+#else
 s32 FUN_003aae58(CWanted* wanted) {
     if (wanted->m_bIgnoredByCops || wanted->m_bIgnoredByEveryone) {
         return 0;
@@ -447,6 +485,7 @@ void FUN_003aaeb0(CWanted* wanted) {
     }
     wanted->m_CurrentCops = 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
