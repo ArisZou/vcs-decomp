@@ -2700,12 +2700,12 @@ s32 FUN_00413600(u8* script) {
 s32 ScriptCmd_IsCharDead(u8* script) __asm__("FUN_00413660");
 s32 ScriptCmd_IsCharDead(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     bool isDead = true;
     if (ped != NULL) {
         if (FUN_0020c310(ped) == 0) {
-            s32 pedState = *(s32*)(ped + 0x8C4);
-            if (pedState != CPed::PED_DEAD && pedState != CPed::PED_DIE && *(s32*)(ped + 0x8A4) != 0x26) {
+            s32 pedState = ped->m_nPedState;
+            if (pedState != CPed::PED_DEAD && pedState != CPed::PED_DIE && ped->m_objective != 0x26) {
                 isDead = false;
             }
         } else {
@@ -2733,37 +2733,34 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) __asm__("FUN_004137e8");
 s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     CollectParameters(script, 3);
     u8* vehicle = GetVehicle(PARAM_I(0));
-    u8* ped = static_cast<u8*>(CreatePedForScript(PARAM_I(2), PARAM_I(1)));
+    CPed* ped = static_cast<CPed*>(CreatePedForScript(PARAM_I(2), PARAM_I(1)));
     if (ped == NULL) {
         PARAM_I(0) = -1;
         StoreParameters(script, 1);
         return 0;
     }
     FUN_00219590(ped, 2);
-    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
-    u64 pedFlags = *(u64*)(ped + 0x1C8);
-    *(u64*)(ped + 0x1C8) = pedFlags & ~0x0200000000040000ULL;
+    ped->m_nPedFlags &= ~0x0000000010000000ULL;
+    u64 pedFlags = ped->m_nPedFlags0;
+    ped->m_nPedFlags0 = pedFlags & ~0x0200000000040000ULL;
     if (*(u64*)(vehicle + 0x260) & 0x2000000000000ULL) {
-        *(u64*)(ped + 0x1C8) = pedFlags & ~0x02000000000C0000ULL;
+        ped->m_nPedFlags0 = pedFlags & ~0x02000000000C0000ULL;
     }
-    f32 pos[4];
-    pos[0] = *(f32*)(vehicle + 0x30);
-    pos[1] = *(f32*)(vehicle + 0x34);
-    pos[2] = *(f32*)(vehicle + 0x38);
-    pos[3] = *(f32*)(vehicle + 0x3C);
-    ResetPedRotationAndSetPos(ped, pos[0], pos[1], pos[2]);
+    CEntity* vehEntity = reinterpret_cast<CEntity*>(vehicle);
+    CVectorPad pos = vehEntity->GetPosition();
+    ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos.x, pos.y, pos.z);
     FUN_002195d8(ped, vehicle);
     FUN_003f3918(vehicle, ped);
     FUN_00219cb8(ped, 1);
     FUN_00219340(ped, CPed::PED_DRIVING);
-    *(u64*)(vehicle + 0x48) = (*(u64*)(vehicle + 0x48) & ~0x1F0ULL) | 0x30ULL;
+    vehEntity->m_nFlags = (vehEntity->m_nFlags & ~0x1F0ULL) | 0x30ULL;
     if (*(s32*)(vehicle + 0x354) != 1 && *(s32*)(vehicle + 0x354) != 2) {
         vehicle[0x215] = 1;
     }
     *(u64*)(vehicle + 0x260) |= 0x100000000000ULL;
-    *(u64*)(ped + 0x48) &= ~0x200ULL;
+    ped->m_nFlags &= ~0x200ULL;
     FUN_0030aac8(ped, vehicle, 1);
-    ped[0x138] = FUN_00367880(D_00488C60, pos);
+    ped->m_nZoneLevel = FUN_00367880(D_00488C60, &pos.x);
     FUN_0018f8f8(ped);
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
@@ -2782,24 +2779,20 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004137e8);
 s32 ScriptCmd_IsCharInZone(u8* script) __asm__("FUN_00413cd0");
 s32 ScriptCmd_IsCharInZone(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     CollectParameters(script, 1);
     s32 zoneOffset = PARAM_I(0);
     if (zoneOffset != 0) {
         zoneOffset = D_0048741C + zoneOffset;
     }
     u16 zoneIndex = FUN_003675c0(D_00488C60, zoneOffset, 0);
-    u8* entity = ped;
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        entity = *(u8**)(ped + 0x480);
+    CEntity* entity = ped;
+    if (FUN_00219d50(ped) != 0 && ped->m_pMyVehicle != NULL) {
+        entity = reinterpret_cast<CEntity*>(ped->m_pMyVehicle);
     }
-    f32 pos[4];
-    pos[0] = *(f32*)(entity + 0x30);
-    pos[1] = *(f32*)(entity + 0x34);
-    pos[2] = *(f32*)(entity + 0x38);
-    pos[3] = *(f32*)(entity + 0x3C);
+    CVectorPad pos = entity->GetPosition();
     s32 zone = FUN_00368230(D_00488C60, zoneIndex);
-    UpdateCompareFlag(script, FUN_00367528(D_00488C60, pos, zone) != 0);
+    UpdateCompareFlag(script, FUN_00367528(D_00488C60, &pos.x, zone) != 0);
     return 0;
 }
 #else
