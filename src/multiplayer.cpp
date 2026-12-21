@@ -671,7 +671,7 @@ void FUN_003aea70(void*, const void*, s32);
 u16 FUN_003aea40(const u16*);
 s32 FUN_003aeb18(const void*, const void*, s32);
 void FUN_0032c298(s32);
-s32* FUN_0032c7c8(s32);
+s32* FindStreamBuffer(s32 streamId) __asm__("FUN_0032c7c8");
 void FUN_0032cd60(u32);
 
 // Declarations for FUN_00324fc8 helpers
@@ -5798,9 +5798,14 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c358);
 #ifdef NON_MATCHING
 s32 ScriptCheckEntityState11(CRunningScript* script) __asm__("FUN_0032c438");
 s32 ScriptCheckEntityState11(CRunningScript* script) {
+    struct CEntityState {
+        u8 pad00[0x8C4];
+        s32 m_nState; // 0x8C4
+    };
+
     FUN_00254b90(script, (s32)&script->m_nIp, 1, D_0050DEF8);
-    u8* entity = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    bool matches = (entity != NULL) && (*(s32*)(entity + 0x8C4) == 0x11);
+    CEntityState* entity = (CEntityState*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    bool matches = (entity != NULL) && (entity->m_nState == 0x11);
     script->UpdateCompareFlag(matches);
     return 0;
 }
@@ -5842,41 +5847,32 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c518);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0032c670(void* param_1) {
-    s32 iVar8 = (s32)param_1;
-    FUN_00254b90(param_1, iVar8 + 0x10, 1, D_0050DEF8);
-    void* lVar6 = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    bool bVar2 = false;
-    if (lVar6 != 0) {
-        typedef s32 (*Fn70)(void*);
-        s32 iVar5 = (*(Fn70)(*(s32*)(*(s32*)((s32)lVar6 + 0x5C) + 0x70)))(lVar6);
-        if ((*(u32*)(iVar5 + 8) >> 10 & 1) != 0) {
-            iVar5 = (*(Fn70)(*(s32*)(*(s32*)((s32)lVar6 + 0x5C) + 0x70)))(lVar6);
-            if (*(s32*)(iVar5 + 0xC) != 0) {
-                iVar5 = (*(Fn70)(*(s32*)(*(s32*)((s32)lVar6 + 0x5C) + 0x70)))(lVar6);
-                if ((*(u64*)(*(s32*)(iVar5 + 0xC) + 0x48) & 0xE) == 6) {
-                    bVar2 = true;
+s32 ScriptCheckEntityFlag10Ped(CRunningScript* script) __asm__("FUN_0032c670");
+s32 ScriptCheckEntityFlag10Ped(CRunningScript* script) {
+    struct CEntityController {
+        u8 pad00[0x08];
+        u32 m_nFlags;       // 0x08
+        CEntity* m_pTarget; // 0x0C
+    };
+    typedef CEntityController* (*GetControllerFn)(CEntity*);
+
+    FUN_00254b90(script, (s32)&script->m_nIp, 1, D_0050DEF8);
+    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    bool matches = false;
+    if (entity != NULL) {
+        GetControllerFn getController = (GetControllerFn)((void**)entity->m_vtable)[0x70 / 4];
+        CEntityController* controller = getController(entity);
+        if ((controller->m_nFlags >> 10) & 1) {
+            controller = getController(entity);
+            if (controller->m_pTarget != NULL) {
+                controller = getController(entity);
+                if (controller->m_pTarget->IsPed()) {
+                    matches = true;
                 }
             }
         }
     }
-    if (*(s8*)(iVar8 + 0x20C) != 0) {
-        bVar2 = !bVar2;
-    }
-    u16 uVar1 = *(u16*)(iVar8 + 0x206);
-    if (uVar1 == 0) {
-        *(u8*)(iVar8 + 0x209) = bVar2;
-    } else {
-        *(u16*)(iVar8 + 0x206) = uVar1 - 1;
-        if (uVar1 < 9) {
-            *(u8*)(iVar8 + 0x209) = (*(s8*)(iVar8 + 0x209) != 0) && bVar2;
-        } else {
-            *(u8*)(iVar8 + 0x209) = (*(s8*)(iVar8 + 0x209) != 0) || bVar2;
-            if (*(u16*)(iVar8 + 0x206) < 0x15) {
-                *(u16*)(iVar8 + 0x206) = 0;
-            }
-        }
-    }
+    script->UpdateCompareFlag(matches);
     return 0;
 }
 #else
@@ -5884,16 +5880,15 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c670);
 #endif
 
 #ifdef NON_MATCHING
-s32* FUN_0032c7c8(s32 param_1) {
-    s32* piVar1 = D_006EE468;
-    s32 i = 0;
-    do {
-        if (*piVar1 == param_1) {
-            return piVar1;
+s32* FindStreamBuffer(s32 streamId) __asm__("FUN_0032c7c8");
+s32* FindStreamBuffer(s32 streamId) {
+    s32* entry = D_006EE468;
+    for (s32 i = 0; i < 0x20; i++) {
+        if (*entry == streamId) {
+            return entry;
         }
-        i++;
-        piVar1 += 0x85;
-    } while (i != 0x20);
+        entry += 0x85;
+    }
     return D_006EE468;
 }
 #else
@@ -5974,7 +5969,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c890);
 
 #ifdef NON_MATCHING
 s32 FUN_0032ca40(s32 param_1) {
-    s32* uVar1 = FUN_0032c7c8(param_1);
+    s32* uVar1 = FindStreamBuffer(param_1);
     D_006EE460--;
     FUN_0046bfc0(uVar1[1]);
     FUN_0045cfb8(uVar1, 0, 0x214);
@@ -5986,7 +5981,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032ca40);
 
 #ifdef NON_MATCHING
 u32 FUN_0032ca98(void* dstBase, s32 count, s32 elemSize, s32 streamId) {
-    StreamBuffer* stream = (StreamBuffer*)FUN_0032c7c8(streamId);
+    StreamBuffer* stream = (StreamBuffer*)FindStreamBuffer(streamId);
     u32 startPos = stream->m_nPos;
     u32 endPos = startPos + (u32)(count * elemSize);
     if (endPos > stream->m_nEnd) {
@@ -6037,7 +6032,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032ca98);
 
 #ifdef NON_MATCHING
 u32 FUN_0032cc08(s32 param_1, u32 param_2, s32 param_3) {
-    s32* iVar1 = FUN_0032c7c8(param_1);
+    s32* iVar1 = FindStreamBuffer(param_1);
     if (param_3 == 1) {
         param_2 += iVar1[2];
     } else if (param_3 == 2) {
@@ -6058,7 +6053,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032cc08);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_0032CCC8);
 
 s32 FUN_0032ccd8(s32 param_1) {
-    s32* iVar1 = FUN_0032c7c8(param_1);
+    s32* iVar1 = FindStreamBuffer(param_1);
     return iVar1[2] == iVar1[3];
 }
 
