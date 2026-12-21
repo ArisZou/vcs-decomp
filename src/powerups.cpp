@@ -2696,41 +2696,17 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d5b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030d8f8(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+extern "C" s32 CommandIsObjectOnScreen(CRunningScript* script) __asm__("FUN_0030d8f8");
+extern "C" s32 CommandIsObjectOnScreen(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
     CEntity* entity = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
 
-    CVectorPad center = entity->m_matrix *
-        CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel()->m_boundSphere.m_vecCenter;
-    bool flag = FUN_003816f8(
-        CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius,
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel();
+    CVectorPad center = entity->m_matrix * colModel->m_boundSphere.m_vecCenter;
+    bool isVisible = FUN_003816f8(
+        colModel->m_boundSphere.m_fRadius,
         D_006F44D0, &center, D_006F44D0 + 0xAA0) != 0;
-    if (*(u8*)(p + 0x20c) != 0) {
-        flag = !flag;
-    }
-
-    u16 timer = *(u16*)(p + 0x206);
-    if (timer == 0) {
-        *(u8*)(p + 0x209) = (u8)flag;
-    } else {
-        *(u16*)(p + 0x206) = timer - 1;
-        if (timer < 9) {
-            bool b = false;
-            if (*(u8*)(p + 0x209) != 0) {
-                b = flag;
-            }
-            *(u8*)(p + 0x209) = (u8)b;
-        } else {
-            bool b = true;
-            if (*(u8*)(p + 0x209) == 0) {
-                b = flag;
-            }
-            *(u8*)(p + 0x209) = (u8)b;
-            if (*(u16*)(p + 0x206) < 0x15) {
-                *(u16*)(p + 0x206) = 0;
-            }
-        }
-    }
+    script->UpdateCompareFlag(isVisible);
     return 0;
 }
 #else
@@ -2739,7 +2715,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d8f8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030dad8(CRunningScript* script) {
+extern "C" s32 CommandRotateObject(CRunningScript* script) __asm__("FUN_0030dad8");
+extern "C" s32 CommandRotateObject(CRunningScript* script) {
     CObjectPlaceable placeable;
     placeable.m_pMatrix = NULL;
     placeable.m_nFlags &= ~1ULL;
@@ -2752,10 +2729,11 @@ extern "C" s32 FUN_0030dad8(CRunningScript* script) {
         heading += 360.0f;
     }
 
-    f32 targetHeading = D_0050DEFC;
-    f32 step = *(f32*)((u8*)&D_0050DEFC + 4);
+    const f32* floatParams = reinterpret_cast<const f32*>(&D_0050DEFC);
+    f32 targetHeading = floatParams[0];
+    f32 step = floatParams[1];
     s32 checkCollision = D_0050DEF8[3];
-    bool flag = true;
+    bool reached = true;
 
     if (heading != targetHeading) {
         f32 clockwise = targetHeading - heading;
@@ -2836,14 +2814,14 @@ extern "C" s32 FUN_0030dad8(CRunningScript* script) {
             obj->SetHeading(newHeading * 0.017453294f);
             obj->UpdateRW();
             obj->UpdateRwFrame();
-            flag = (newHeading == targetHeading);
+            reached = (newHeading == targetHeading);
         }
     }
 
     if (script->m_bNotFlag != 0) {
-        flag = !flag;
+        reached = !reached;
     }
-    UpdatePowerUpCompareFlag(script, flag);
+    UpdatePowerUpCompareFlag(script, reached);
     return 0;
 }
 #else
@@ -2852,7 +2830,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030dad8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030e2d0(CRunningScript* script) {
+extern "C" s32 CommandSlideObject(CRunningScript* script) __asm__("FUN_0030e2d0");
+extern "C" s32 CommandSlideObject(CRunningScript* script) {
     CObjectPlaceable placeable;
     placeable.m_pMatrix = NULL;
     placeable.m_nFlags &= ~1ULL;
@@ -2860,19 +2839,21 @@ extern "C" s32 FUN_0030e2d0(CRunningScript* script) {
     FUN_00254b90((u8*)script, (u8*)script + 0x10, 8, D_0050DEF8);
     CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
 
-    f32 targetX = *(f32*)&D_0050DEF8[1];
-    f32 targetY = *(f32*)&D_0050DEF8[2];
-    f32 targetZ = *(f32*)&D_0050DEF8[3];
-    f32 stepX = *(f32*)&D_0050DF08;
-    f32 stepY = *(f32*)((u8*)&D_0050DF08 + 4);
-    f32 stepZ = *(f32*)((u8*)&D_0050DF08 + 8);
+    const f32* targetParams = reinterpret_cast<const f32*>(&D_0050DEF8[1]);
+    const f32* stepParams = reinterpret_cast<const f32*>(&D_0050DF08);
+    f32 targetX = targetParams[0];
+    f32 targetY = targetParams[1];
+    f32 targetZ = targetParams[2];
+    f32 stepX = stepParams[0];
+    f32 stepY = stepParams[1];
+    f32 stepZ = stepParams[2];
     s32 checkCollision = D_0050DEF8[7];
 
     CVectorPad pos = obj->m_matrix.pos;
-    bool flag;
+    bool reached;
 
     if (pos.x == targetX && pos.y == targetY && pos.z == targetZ) {
-        flag = true;
+        reached = true;
     } else {
         f32 dx = pos.x - targetX;
         if (dx >= 0.0f) {
@@ -2975,17 +2956,17 @@ extern "C" s32 FUN_0030e2d0(CRunningScript* script) {
         }
 
         if (blocked) {
-            flag = true;
+            reached = true;
         } else {
             obj->Teleport(pos);
-            flag = (pos.x == targetX && pos.y == targetY && pos.z == targetZ);
+            reached = (pos.x == targetX && pos.y == targetY && pos.z == targetZ);
         }
     }
 
     if (script->m_bNotFlag != 0) {
-        flag = !flag;
+        reached = !reached;
     }
-    UpdatePowerUpCompareFlag(script, flag);
+    UpdatePowerUpCompareFlag(script, reached);
     return 0;
 }
 #else
