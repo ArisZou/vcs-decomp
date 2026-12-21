@@ -1618,7 +1618,7 @@ s32 ScriptCmdSendVehicleActionB(void* luaState) {
         msg.m_nType = D_006F2768;
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
-        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+        if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
             FUN_003315f8(&msg, handle->m_nIndex03, &extra, 1);
         }
@@ -1745,7 +1745,7 @@ s32 LuaSetHandleHealth(void* luaState) {
             msg.m_nIndex = handle->m_nIndex03;
             msg.m_nId = handle->m_nId08;
             msg.m_fValue = health;
-            if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+            if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
                 extra.m_nValue = 0;
                 FUN_003289f0(&msg, handle->m_nIndex03, &extra, 1);
             }
@@ -1773,7 +1773,7 @@ s32 LuaSendHandleVec3Message(void* luaState) {
         msg.m_afVec[0] = vec[0];
         msg.m_afVec[1] = vec[1];
         msg.m_afVec[2] = vec[2];
-        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+        if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
             FUN_003289f8(&msg, handle->m_nIndex03, &extra, 1);
         }
