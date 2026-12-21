@@ -323,7 +323,8 @@ extern "C" {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d2970(CRunningScript* script) {
+s64 ScriptCmd_ChangeCarColour(CRunningScript* script) __asm__("FUN_003d2970");
+s64 ScriptCmd_ChangeCarColour(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     char buf[256];
@@ -363,7 +364,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2970);
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-s64 FUN_003d2af8(CRunningScript* script) {
+s64 ScriptCmd_ArmCarWithBomb(CRunningScript* script) __asm__("FUN_003d2af8");
+s64 ScriptCmd_ArmCarWithBomb(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     veh->m_nBombType = (u8)D_0050DEF8[1] & 7;
@@ -377,13 +379,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2af8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d2b80(CRunningScript* script) {
+s64 ScriptCmd_SetCarFixedColour(CRunningScript* script) __asm__("FUN_003d2b80");
+s64 ScriptCmd_SetCarFixedColour(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        veh->m_nFlags268 |= 1ULL;
-    else
-        veh->m_nFlags268 &= ~1ULL;
+    veh->m_bFixedColour = (D_0050DEF8[1] == 0);
     return 0;
 }
 #else
