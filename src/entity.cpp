@@ -361,6 +361,23 @@ void FUN_003c2ca8(CEntity* self) {
 
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+// Per-atomic callback: frees the cached extension data on skinned/hierarchy geometry.
+void* ClearAtomicExtData(RpAtomic* atomic, void* data) __asm__("FUN_003c2d30");
+void* ClearAtomicExtData(RpAtomic* atomic, void* data) {
+    if (FUN_0024e650(atomic->geometry)) {
+        RpClumpAtomicExt* ext = FUN_0024ebb0(atomic);
+        if (ext != NULL) {
+            if (ext->unk08 != NULL) {
+                FUN_0024eb68(ext->unk08);
+            }
+            ext->unk08 = NULL;
+        }
+    }
+    return atomic;
+}
+#else
 void* FUN_003c2d30(RpAtomic* atomic, void* data) {
     if (FUN_0024e650(atomic->geometry)) {
         RpClumpAtomicExt* ext = FUN_0024ebb0(atomic);
@@ -374,6 +391,7 @@ void* FUN_003c2d30(RpAtomic* atomic, void* data) {
     return atomic;
 }
 
+#endif
 } // extern "C"
 
 #ifdef NON_MATCHING
@@ -398,7 +416,7 @@ void CEntity::DeleteRwObject() {
     } else if (obj->type == 2) {
         FUN_002e5768(obj);
         if (FUN_0019b320(obj)) {
-            FUN_002c01f8(obj, FUN_003c2d30, NULL);
+            FUN_002c01f8(obj, ClearAtomicExtData, NULL);
         }
         FUN_002c0178(obj);
         m_pRwObject = NULL;
