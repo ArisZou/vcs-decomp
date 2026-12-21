@@ -3590,33 +3590,34 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003109c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00310a20(u8* p) {
-    FUN_00254b90(p, p + 0x10, 6, D_0050DEF8);
-    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+extern "C" s32 SetObjectProofs(u8* scriptData) __asm__("FUN_00310a20");
+extern "C" s32 SetObjectProofs(u8* scriptData) {
+    FUN_00254b90(scriptData, scriptData + 0x10, 6, D_0050DEF8);
+    CObject* pObject = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     if (D_0050DEF8[1] != 0) {
-        obj->m_nFlags |= 0x04000000ULL;
+        pObject->m_nFlags |= 0x04000000ULL;
     } else {
-        obj->m_nFlags &= ~0x04000000ULL;
+        pObject->m_nFlags &= ~0x04000000ULL;
     }
     if (D_0050DEF8[2] != 0) {
-        obj->m_nFlags |= 0x08000000ULL;
+        pObject->m_nFlags |= 0x08000000ULL;
     } else {
-        obj->m_nFlags &= ~0x08000000ULL;
+        pObject->m_nFlags &= ~0x08000000ULL;
     }
     if (D_0050DEF8[3] != 0) {
-        obj->m_nFlags |= 0x00040000ULL;
+        pObject->m_nFlags |= 0x00040000ULL;
     } else {
-        obj->m_nFlags &= ~0x00040000ULL;
+        pObject->m_nFlags &= ~0x00040000ULL;
     }
     if (D_0050DEF8[4] != 0) {
-        obj->m_nFlags |= 0x10000000ULL;
+        pObject->m_nFlags |= 0x10000000ULL;
     } else {
-        obj->m_nFlags &= ~0x10000000ULL;
+        pObject->m_nFlags &= ~0x10000000ULL;
     }
     if (D_0050DEF8[5] != 0) {
-        obj->m_nFlags |= 0x20000000ULL;
+        pObject->m_nFlags |= 0x20000000ULL;
     } else {
-        obj->m_nFlags &= ~0x20000000ULL;
+        pObject->m_nFlags &= ~0x20000000ULL;
     }
     return 0;
 }
@@ -3626,11 +3627,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310a20);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_00310b60(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
-    s32 handle = D_0050DEF8[0];
-    u8* obj = (u8*)FUN_00471818(D_00487AA4, handle);
-    *(u64*)(obj + 0x48) |= 0x2000000ULL;
+extern "C" s32 SetObjectOnlyDamagedByPlayer(u8* scriptData) __asm__("FUN_00310b60");
+extern "C" s32 SetObjectOnlyDamagedByPlayer(u8* scriptData) {
+    FUN_00254b90(scriptData, scriptData + 0x10, 1, D_0050DEF8);
+    CObject* pObject = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    pObject->m_nFlags |= 0x02000000ULL;
     return 0;
 }
 #else
@@ -3639,40 +3640,30 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310b60);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00310bb8(u8* p) {
-    FUN_00254b90(p, p + 0x10, 6, D_0050DEF8);
+extern "C" s32 DeleteObjectsInArea(u8* scriptData) __asm__("FUN_00310bb8");
+extern "C" s32 DeleteObjectsInArea(u8* scriptData) {
+    FUN_00254b90(scriptData, scriptData + 0x10, 6, D_0050DEF8);
+    f32* pArea = (f32*)D_0050DEF8;
 
-    CPool* objectPool = D_00487AA4;
-    for (s32 i = objectPool->m_nSize - 1; i >= 0; i--) {
-        CObject* obj = (CObject*)objectPool->GetSlotRaw(i, 0x220);
-        if (obj != NULL && obj->CanBeDeleted() &&
-            obj->IsWithinArea(
-                *(f32*)&D_0050DEF8[0],
-                *(f32*)&D_0050DEF8[1],
-                *(f32*)&D_0050DEF8[2],
-                *(f32*)&D_0050DEF8[3],
-                *(f32*)&D_0050DEF8[4],
-                *(f32*)&D_0050DEF8[5])) {
-            ((void (*)(CEntity*))((void**)obj->m_vtable)[0x28 / 4])(obj);
-            FUN_0018fa50(obj, 1);
-            ((void (*)(CEntity*, s32))((void**)obj->m_vtable)[0x10 / 4])(obj, 3);
+    CPool* pObjectPool = D_00487AA4;
+    for (s32 i = pObjectPool->m_nSize - 1; i >= 0; i--) {
+        CObject* pObject = (CObject*)pObjectPool->GetSlotRaw(i, 0x220);
+        if (pObject != NULL && pObject->CanBeDeleted() &&
+            pObject->IsWithinArea(pArea[0], pArea[1], pArea[2], pArea[3], pArea[4], pArea[5])) {
+            ((void (*)(CEntity*))((void**)pObject->m_vtable)[0x28 / 4])(pObject);
+            FUN_0018fa50(pObject, 1);
+            pObject->DestroyEntity(3);
         }
     }
 
-    CPool* dummyPool = D_00487AAC;
-    for (s32 i = dummyPool->m_nSize - 1; i >= 0; i--) {
-        CDummy* dummy = (CDummy*)dummyPool->GetSlotRaw(i, 0x60);
-        if (dummy != NULL && dummy->IsObject() &&
-            dummy->IsWithinArea(
-                *(f32*)&D_0050DEF8[0],
-                *(f32*)&D_0050DEF8[1],
-                *(f32*)&D_0050DEF8[2],
-                *(f32*)&D_0050DEF8[3],
-                *(f32*)&D_0050DEF8[4],
-                *(f32*)&D_0050DEF8[5])) {
-            ((void (*)(CEntity*))((void**)dummy->m_vtable)[0x28 / 4])(dummy);
-            FUN_0018fa50(dummy, 1);
-            ((void (*)(CEntity*, s32))((void**)dummy->m_vtable)[0x10 / 4])(dummy, 3);
+    CPool* pDummyPool = D_00487AAC;
+    for (s32 i = pDummyPool->m_nSize - 1; i >= 0; i--) {
+        CDummy* pDummy = (CDummy*)pDummyPool->GetSlotRaw(i, 0x60);
+        if (pDummy != NULL && pDummy->IsObject() &&
+            pDummy->IsWithinArea(pArea[0], pArea[1], pArea[2], pArea[3], pArea[4], pArea[5])) {
+            ((void (*)(CEntity*))((void**)pDummy->m_vtable)[0x28 / 4])(pDummy);
+            FUN_0018fa50(pDummy, 1);
+            pDummy->DestroyEntity(3);
         }
     }
     return 0;
