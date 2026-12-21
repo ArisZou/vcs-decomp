@@ -939,8 +939,142 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026e9b8);
 #endif
 
+#ifdef NON_MATCHING
+struct WaterEventCallback {
+    s32 refCount;
+    void* vtable;
+    void (*callback)(s32);
+};
+
+struct WaterEventVector {
+    WaterEventCallback** begin;
+    WaterEventCallback** end;
+    WaterEventCallback** reserved;
+    WaterEventCallback** capacity;
+};
+
+static inline void WaterEventAddRef(WaterEventCallback* cb) {
+    if (cb != NULL) {
+        cb->refCount++;
+    }
+}
+
+static inline void WaterEventRelease(WaterEventCallback* cb) {
+    if (cb != NULL && --cb->refCount == 0) {
+        FUN_002bd1a8(cb);
+    }
+}
+
+void InitialiseWaterLevel(void) __asm__("FUN_0026ea28");
+void InitialiseWaterLevel(void) {
+    FUN_0026e9b8();
+    FUN_0026ff30();
+
+    WaterEventCallback* cb = static_cast<WaterEventCallback*>(FUN_002bd148(sizeof(WaterEventCallback)));
+    cb->refCount = 0;
+    cb->vtable = &D_0048FDB8;
+    cb->callback = FUN_00271af0;
+    WaterEventAddRef(cb);
+
+    u8* managerBytes = reinterpret_cast<u8*>(D_0051C660);
+    WaterEventVector* listeners = reinterpret_cast<WaterEventVector*>(managerBytes + 0x138);
+    if (listeners->end != listeners->capacity) {
+        if (listeners->end != NULL) {
+            *listeners->end = cb;
+            WaterEventAddRef(cb);
+        }
+        listeners->end++;
+    } else {
+        s32 oldCount = listeners->end - listeners->begin;
+        s32 growCount = (oldCount != 0) ? oldCount : 1;
+        s32 newCount = oldCount + growCount;
+        u32 newBytes = static_cast<u32>(newCount) * sizeof(WaterEventCallback*);
+
+        WaterEventCallback** newBegin = NULL;
+        if (newCount != 0) {
+            if (newBytes <= 0x100) {
+                newBegin = static_cast<WaterEventCallback**>(FUN_0046fc98(newBytes));
+            } else {
+                newBegin = static_cast<WaterEventCallback**>(FUN_002bd148(static_cast<s32>(newBytes)));
+            }
+        }
+
+        WaterEventCallback** dst = newBegin;
+        for (WaterEventCallback** src = listeners->begin; src != listeners->end; ++src, ++dst) {
+            if (dst != NULL) {
+                *dst = *src;
+                WaterEventAddRef(*src);
+            }
+        }
+        for (s32 i = 0; i < growCount; ++i, ++dst) {
+            if (dst != NULL) {
+                *dst = cb;
+                WaterEventAddRef(cb);
+            }
+        }
+
+        for (WaterEventCallback** cur = listeners->begin; cur != listeners->end; ++cur) {
+            WaterEventRelease(*cur);
+        }
+
+        if (listeners->begin != NULL) {
+            u32 oldBytes = static_cast<u32>(listeners->capacity - listeners->begin) * sizeof(WaterEventCallback*);
+            if (oldBytes <= 0x100) {
+                FUN_0046fcf0(listeners->begin);
+            } else {
+                FUN_002bd1a8(listeners->begin);
+            }
+        }
+
+        listeners->begin = newBegin;
+        listeners->end = dst;
+        listeners->capacity = newBegin + newCount;
+    }
+
+    if (*reinterpret_cast<s32*>(managerBytes + 0x130) != 0) {
+        typedef void (*CallbackFn)(WaterEventCallback*, s32);
+        CallbackFn* vtbl = reinterpret_cast<CallbackFn*>(cb->vtable);
+        vtbl[2](cb, 0);
+    }
+
+    WaterEventRelease(cb);
+
+    FUN_003a5b40();
+    u32 txd = FUN_003a5830(const_cast<char*>(D_004AFDD8));
+    FUN_003a5ad8(txd);
+
+    if (D_004874CC == NULL) {
+        D_004874CC = FUN_00346c80(D_004AFDE8, 0);
+    }
+    D_004874C8 = *D_004874CC;
+
+    if (D_004874D4 == NULL) {
+        D_004874D4 = FUN_00346c80(D_004AFDF8, 0);
+    }
+    D_004874D0 = *D_004874D4;
+
+    if (D_004874DC == NULL) {
+        D_004874DC = FUN_00346c80(D_004AFE00, 0);
+    }
+    D_004874D8 = *D_004874DC;
+
+    if (D_004874E4 == NULL) {
+        D_004874E4 = FUN_00346c80(D_004AFE18, 0);
+    }
+    D_004874E0 = *D_004874E4;
+
+    if (D_004874EC == NULL) {
+        D_004874EC = FUN_00346c80(D_004AFE28, 0);
+    }
+    D_004874E8 = *D_004874EC;
+
+    FUN_003a5b68();
+    FUN_00271b78();
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026ea28);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_0026EE48);
@@ -1432,8 +1566,73 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271b48);
 #endif
 
+#ifdef NON_MATCHING
+void CreateWaterMeshes(void) __asm__("FUN_00271b78");
+void CreateWaterMeshes(void) {
+    D_004874A8 = FUN_002eba90(FUN_002bd148(0x90), 17, 17, 100, 1);
+    D_004874AC = FUN_0040fb70(0.25f, FUN_002bd148(0x34), 3, 3, (void*)FUN_00271b48);
+
+    for (s32 pass = 0; pass < 2; ++pass) {
+        FUN_002ebeb8(D_004874A8);
+        f32 v = 0.0f;
+        f32 y = 0.0f;
+        for (s32 j = 0; j < 17; ++j) {
+            f32 u = 0.0f;
+            f32 x = 0.0f;
+            for (s32 i = 0; i < 17; ++i) {
+                FUN_002ebec0(D_004874A8, i, j);
+                FUN_002ebf58(x, y, 0.0f, D_004874A8);
+                FUN_002ec018(u, v, D_004874A8);
+                FUN_002ec070(0.0f, 1.0f, 0.0f, D_004874A8);
+                x += 2.0f;
+                u += 0.0625f;
+            }
+            y += 2.0f;
+            v += 0.0625f;
+        }
+        FUN_002ec0e0(D_004874A8);
+        FUN_002ec528(D_004874A8);
+    }
+
+    f32 minBounds[4];
+    f32 maxBounds[4];
+    FUN_0039cd88(0.0f, 0.0f, -10.0f, 0.0f, minBounds);
+    FUN_0039cd88(32.0f, 32.0f, 10.0f, 0.0f, maxBounds);
+    FUN_002ec1a8(D_004874A8, minBounds, maxBounds);
+
+    u32* waterMeshes = &D_004874B0;
+    waterMeshes[0] = FUN_002eba90(FUN_002bd148(0x90), 2, 2, 150, 0);
+    waterMeshes[1] = FUN_002eba90(FUN_002bd148(0x90), 2, 2, 200, 0);
+    waterMeshes[2] = FUN_002eba90(FUN_002bd148(0x90), 2, 2, 150, 0);
+    waterMeshes[3] = FUN_002eba90(FUN_002bd148(0x90), 2, 2, 50, 0);
+
+    s32 size = 32;
+    for (s32 idx = 0; idx < 4; ++idx) {
+        f32 sizeF = static_cast<f32>(size);
+        f32 uvScale = sizeF * 0.03125f;
+        for (s32 pass = 0; pass < 2; ++pass) {
+            FUN_002ebeb8(waterMeshes[idx]);
+            for (s32 j = 0; j < 2; ++j) {
+                for (s32 i = 0; i < 2; ++i) {
+                    FUN_002ebec0(waterMeshes[idx], j, i);
+                    FUN_002ebf58(static_cast<f32>(j * size), static_cast<f32>(i * size), 0.0f, waterMeshes[idx]);
+                    FUN_002ec018(static_cast<f32>(j) * uvScale, static_cast<f32>(i) * uvScale, waterMeshes[idx]);
+                }
+            }
+            FUN_002ec0e0(waterMeshes[idx]);
+            FUN_002ec528(waterMeshes[idx]);
+        }
+
+        FUN_0039cd88(0.0f, 0.0f, -1.2f, 1.0f, minBounds);
+        FUN_0039cd88(sizeF, sizeF, 1.2f, 1.0f, maxBounds);
+        FUN_002ec1a8(waterMeshes[idx], minBounds, maxBounds);
+        size *= 2;
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271b78);
+#endif
 
 void FUN_00271fe0(void) {
 }
