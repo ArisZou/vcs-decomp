@@ -4716,23 +4716,58 @@ void FUN_00329c28(void) {
 }
 
 #ifdef NON_MATCHING
-const char* FUN_00329c48(s32 param_1) {
-    const char* s = *(const char**)(param_1 + 0xA8);
-    return s ? s : D_004B7C88;
+struct CMultiplayerStringEntry {
+    u8 m_pad00[0xA8];          // 0x00..0xA7
+    const char* m_pString;     // 0xA8..0xAB
+};
+
+extern "C" const char* GetMultiplayerEntryName(const CMultiplayerStringEntry* entry) __asm__("FUN_00329c48");
+const char* GetMultiplayerEntryName(const CMultiplayerStringEntry* entry) {
+    const char* name = entry->m_pString;
+    return name != NULL ? name : D_004B7C88;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329c48);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_00329c68(void* param_1) {
+struct CPedAnimActionState {
+    u8 m_pad00[0x04];                    // 0x00..0x03
+    CAnimBlendAssociation* m_pAnimAssoc; // 0x04..0x07
+    u8 m_nCurrentGroup;                  // 0x08
+    u8 m_pad09[0x03];                    // 0x09..0x0B
+    CEntity* m_pPartner;                 // 0x0C..0x0F
+    u8 m_pad10[0x18];                    // 0x10..0x27
+    void* m_vtable;                      // 0x28..0x2B
+    u8 m_pad2C[0x69];                    // 0x2C..0x94
+    u8 m_nFlag95;                        // 0x95
+    u8 m_nFlag96;                        // 0x96
+};
+
+struct CPedAnimTable {
+    u8 m_pad00[0x08];              // 0x00..0x07
+    CPedAnimGroupInfo* m_pEntries; // 0x08..0x0B
+    u8 m_pad0C[0x10];              // 0x0C..0x1B
+    u8 m_nDefaultGroup;            // 0x1C
+    u8 m_nAltGroup;                // 0x1D
+};
+
+struct CAnimBlendNode {
+    CAnimBlendNode* m_pNext; // 0x00
+    u32 m_nPad04;            // 0x04
+    u32 m_nFlags;            // 0x08
+    u8 m_pad0C[0x18];        // 0x0C..0x23
+    f32 m_fBlendDelta;       // 0x24
+};
+
+extern "C" CPedAnimActionState* InitPedAnimActionState(CPedAnimActionState* state) __asm__("FUN_00329c68");
+CPedAnimActionState* InitPedAnimActionState(CPedAnimActionState* state) {
     FUN_00120dc8();
-    u8* p = (u8*)param_1;
-    p[0x95] = 0;
-    p[0x96] = 0;
-    *(void**)(p + 0x28) = &D_00490DA8;
-    FUN_0032a040(param_1, 0);
-    return param_1;
+    state->m_nFlag95 = 0;
+    state->m_nFlag96 = 0;
+    state->m_vtable = &D_00490DA8;
+    FUN_0032a040(state, 0);
+    return state;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329c68);
@@ -4743,85 +4778,87 @@ u8 FUN_00329cb0(s32 param_1) {
 }
 
 #ifdef NON_MATCHING
-u64 FUN_00329cb8(void* param_1, u32 param_2, CPed* param_3, s32 param_4, void* param_5, CEntity* param_6) {
+extern "C" u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 actionParam,
+                                  void* targetData, CEntity* targetEntity) __asm__("FUN_00329cb8");
+u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 actionParam,
+                       void* targetData, CEntity* targetEntity) {
     D_00488764++;
-    param_2 &= 0xFF;
+    groupId &= 0xFF;
 
-    void* uVar12 = (param_3->m_pPointGunAt != NULL) ? param_5 : NULL;
-    u32 uVar3 = FUN_00125fc0(param_1, param_3);
-    s32 uStack_5c = param_4;
-    u32 uStack_60 = 0;
-    u8 uStack_58 = *(u8*)(D_00481960 + 0x1C);
-    u8 uStack_54 = *(u8*)(D_00481960 + 0x1D);
+    void* activeTargetData = (ped->m_pPointGunAt != NULL) ? targetData : NULL;
+    u32 prevAnimId = FUN_00125fc0(state, ped);
+    s32 localActionParam = actionParam;
+    u32 localFlags = 0;
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
+    u8 defaultGroup = animTable->m_nDefaultGroup;
+    u8 altGroup = animTable->m_nAltGroup;
 
-    u8 group = FUN_00122088(param_1, param_3, *(u8*)((u8*)param_1 + 8),
-                            param_2, uVar12, param_6);
-    *(u8*)((u8*)param_1 + 8) = group;
+    u8 newGroup = FUN_00122088(state, ped, state->m_nCurrentGroup,
+                               groupId, activeTargetData, targetEntity);
+    state->m_nCurrentGroup = newGroup;
 
-    u32 uVar8 = param_2;
-    u64 entryFlags = *(u64*)(*(s32*)(D_00481960 + 8) + param_2 * 0x40 + 0x28);
+    u32 lookupGroup = groupId;
+    u64 entryFlags = animTable->m_pEntries[groupId].m_nFlags;
     if (((entryFlags >> 0x25) & 1) == 0) {
-        uVar8 = *(u8*)((u8*)param_1 + 8);
+        lookupGroup = state->m_nCurrentGroup;
     }
 
-    u32 uVar4 = FUN_00121550(param_1, param_3, &uStack_60, uVar8, &uStack_5c);
-    u64 animFlags = *(u64*)(*(s32*)(D_00481960 + 8)
-                            + (u32)*(u8*)((u8*)param_1 + 8) * 0x40 + 0x28);
+    u32 animId = FUN_00121550(state, ped, &localFlags, lookupGroup, &localActionParam);
+    u64 animFlags = animTable->m_pEntries[state->m_nCurrentGroup].m_nFlags;
 
     bool skipSetup = (((animFlags << 12) >> 32) & 1) == 0
-                  || *(u32*)((u8*)param_1 + 0xC) != 0;
-    if (!skipSetup && param_6 != NULL) {
-        if ((param_6->m_nFlags & 0xE) != 6) {
+                  || state->m_pPartner != NULL;
+    if (!skipSetup && targetEntity != NULL) {
+        if (!targetEntity->IsPed()) {
             skipSetup = true;
         } else {
-            CPedHostInfo* host = ((CPed*)param_6)->GetPedHostInfo();
-            s32 idx = ((s32 (*)(CPedHostInfo*))host->m_vtable[2])(host);
-            if (FUN_004726e8((void*)(*(s32*)(D_00481960 + 8) + idx * 0x40)) != 0) {
+            CPedHostInfo* host = static_cast<CPed*>(targetEntity)->GetPedHostInfo();
+            s32 hostGroupIdx = host->GetAnimGroupId();
+            if (FUN_004726e8(&animTable->m_pEntries[hostGroupIdx]) != 0) {
                 skipSetup = true;
             }
         }
     }
 
     if (!skipSetup) {
-        FUN_001248d8(param_1, 0, param_3, 0);
+        FUN_001248d8(state, 0, ped, 0);
     }
 
-    FUN_0032a040(param_1, 0);
-    s32 animPtr = *(s32*)(D_00481960 + 8) + (u32)*(u8*)((u8*)param_1 + 8) * 0x40;
-    FUN_00122cc0(param_1, param_3, (*(u64*)(animPtr + 0x28) >> 0x15) & 0x1F);
-    u64 ret = FUN_00121688(param_1, param_3, (s32)uVar4, (s32)uVar3, (s32)uStack_60, &uStack_5c);
-    FUN_00121c90(param_1, param_2, param_3, uStack_5c, uVar12, param_6, 0);
+    FUN_0032a040(state, 0);
+    CPedAnimGroupInfo* groupEntry = &animTable->m_pEntries[state->m_nCurrentGroup];
+    FUN_00122cc0(state, ped, (groupEntry->m_nFlags >> 0x15) & 0x1F);
+    u64 result = FUN_00121688(state, ped, static_cast<s32>(animId), static_cast<s32>(prevAnimId),
+                              static_cast<s32>(localFlags), &localActionParam);
+    FUN_00121c90(state, groupId, ped, localActionParam, activeTargetData, targetEntity, 0);
 
-    if (*(u8*)((u8*)param_1 + 8) == uStack_58
-        || *(u8*)((u8*)param_1 + 8) == uStack_54) {
-        if (FUN_0023ad18(param_3) == 0) {
-            void* node = FUN_001566e0((s32)param_3->m_pRwObject);
+    if (state->m_nCurrentGroup == defaultGroup || state->m_nCurrentGroup == altGroup) {
+        if (FUN_0023ad18(ped) == 0) {
+            CAnimBlendNode* node = reinterpret_cast<CAnimBlendNode*>(
+                FUN_001566e0(reinterpret_cast<s32>(ped->m_pRwObject)));
             while (node != NULL) {
-                u32 flags = *(u32*)((u8*)node + 8);
+                u32 flags = node->m_nFlags;
                 if ((flags & 0x10000) != 0) {
-                    *(f32*)((u8*)node + 0x24) = -1.0f;
-                    *(u32*)((u8*)node + 8) = flags | 0xC;
+                    node->m_fBlendDelta = -1.0f;
+                    node->m_nFlags = flags | 0xC;
                 }
-                node = *(void**)node;
+                node = node->m_pNext;
             }
         }
     }
 
-    u64 flags2 = *(u64*)(animPtr + 0x28);
-    if ((flags2 >> 0x2C) & 1) {
-        u32* p = *(u32**)((u8*)param_1 + 4);
-        f32 speed = *(f32*)(*(u8**)((u8*)p + 0x20) + 0x20);
-        *(s32*)((u8*)param_3 + 0x6C4) = (s32)((f32)D_004CD104 + speed * 1000.0f);
+    if ((groupEntry->m_nFlags >> 0x2C) & 1) {
+        f32 totalTime = state->m_pAnimAssoc->m_pHierarchy->m_fTotalTime;
+        *(s32*)((u8*)ped + 0x6C4) = static_cast<s32>(static_cast<f32>(D_004CD104) + totalTime * 1000.0f);
     }
 
-    if (param_3->m_nPedState != 0x11
-        && *(u8*)((u8*)param_1 + 8) != *(u8*)(D_00481960 + 0x1C)) {
-        FUN_0032ab20(param_1, param_3);
+    if (ped->m_nPedState != CPed::PED_FIGHT
+        && state->m_nCurrentGroup != animTable->m_nDefaultGroup) {
+        FUN_0032ab20(state, ped);
     }
 
-    FUN_001222c0(param_1, param_3);
+    FUN_001222c0(state, ped);
     D_00488764--;
-    return ret;
+    return result;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329cb8);
