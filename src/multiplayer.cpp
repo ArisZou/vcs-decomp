@@ -810,7 +810,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0031fff0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00320338(CHud* hud) {
+void DrawHudZoneName(CHud* hud) __asm__("FUN_00320338");
+void DrawHudZoneName(CHud* hud) {
     if (hud->m_aHudItems[6] == 0) {
         return;
     }
