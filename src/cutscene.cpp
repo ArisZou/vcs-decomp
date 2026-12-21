@@ -113,8 +113,8 @@ extern "C" {
 
 extern "C" {
 CObject* CreateCutsceneObject(CCutsceneMgr* mgr, s32 modelId) __asm__("FUN_00427f50");
-void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj);
-void FUN_00428110(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId);
+void AddCutsceneAnimation(CCutsceneMgr* mgr, const char* unused, CObject* obj) __asm__("FUN_00428098");
+void AttachObjectToBone(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId) __asm__("FUN_00428110");
 
 s32 FindCutsceneAudioTrackId(const char* name) __asm__("FUN_00426088");
 char* ReadCutsceneLine(char* src, char* dst) __asm__("FUN_00426188");
@@ -125,7 +125,7 @@ void LoadCutsceneData(CCutsceneMgr* mgr, const char* name) __asm__("FUN_004277b8
 void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) __asm__("FUN_00427820");
 void* ComputeAtomicBoundingRadius(void* atomic, f32* maxRadius) __asm__("FUN_00427d50");
 void UpdateCutsceneObjectBoundingBox(void* clump, s32 modelId) __asm__("FUN_00427e38");
-void FUN_00428170(CCutsceneMgr* mgr);
+void StartCutscene(CCutsceneMgr* mgr) __asm__("FUN_00428170");
 void SetupCutsceneToStart(CCutsceneMgr* mgr) __asm__("FUN_00428200");
 void UpdateCutscene(CCutsceneMgr* mgr) __asm__("FUN_00428470");
 }
@@ -726,13 +726,13 @@ void LoadCutsceneData_loading(CCutsceneMgr* mgr) {
             lastObj = CreateCutsceneObject(mgr, mgr->m_pData->m_aModelIds[i]);
         }
         if (mgr->m_pData->m_aAttachNames[i][0] != '\0') {
-            FUN_00428098(mgr, mgr->m_pData->m_aAttachNames[i], lastObj);
+            AddCutsceneAnimation(mgr, mgr->m_pData->m_aAttachNames[i], lastObj);
         }
     }
 
     for (s32 i = 0; i < mgr->m_numAttachments; i++) {
         CCutsceneAttachment& attachment = mgr->m_pData->m_aAttachments[i];
-        FUN_00428110(mgr,
+        AttachObjectToBone(mgr,
             mgr->m_pData->m_aEntities[attachment.parentIdx],
             mgr->m_pData->m_aEntities[attachment.childIdx],
             attachment.boneId);
@@ -1006,7 +1006,22 @@ INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427e38);
 INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427f50);
 #endif
 
-void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj) {
+#ifdef NON_MATCHING
+void AddCutsceneAnimation(CCutsceneMgr* mgr, const char* unused, CObject* obj) {
+    u8* rwObj = reinterpret_cast<u8*>(obj->m_pRwObject);
+    CAnimBlendAssociation* assoc = reinterpret_cast<CAnimBlendAssociation*>(FUN_001cfa48(mgr->m_animGroup));
+    FUN_0018eb70(reinterpret_cast<CEntryInfoNode*>(assoc), 0.0f);
+    assoc->m_nFlags = (assoc->m_nFlags | 0x40) & ~1;
+    CAnimBlendAssociation** headPtr = *reinterpret_cast<CAnimBlendAssociation***>(rwObj + 0x18);
+    if (*headPtr != NULL) {
+        (*headPtr)->m_pPrev = assoc;
+    }
+    assoc->m_pNext = *headPtr;
+    assoc->m_pPrev = reinterpret_cast<CAnimBlendAssociation*>(headPtr);
+    *headPtr = assoc;
+}
+#else
+extern "C" void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj) {
     u8* rwObj = *(u8**)((u8*)obj + 0x50);
     s32* assoc = (s32*)FUN_001cfa48(mgr->m_animGroup);
     FUN_0018eb70((CEntryInfoNode*)assoc, 0.0f);
@@ -1019,18 +1034,29 @@ void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj) {
     assoc[1] = (s32)headPtr;
     *headPtr = (s32)assoc;
 }
+#endif
 
-void FUN_00428110(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId) {
+#ifdef NON_MATCHING
+void AttachObjectToBone(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId) {
+    void* hierarchy = FUN_0019b478(parent->m_pRwObject);
+    void* boneMatrix = FUN_0024e880(hierarchy, boneId);
+    child->m_pAttachmentObject = parent;
+    child->m_pAttachTo = boneMatrix;
+}
+#else
+extern "C" void FUN_00428110(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId) {
     void* hier = FUN_0019b478(*(void**)((u8*)parent + 0x50));
     void* mat = FUN_0024e880(hier, boneId);
     *(CObject**)((u8*)child + 0x1F4) = parent;
     *(void**)((u8*)child + 0x1F0) = mat;
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cutscene", func_00428168);
 
-void FUN_00428170(CCutsceneMgr* mgr) {
+#ifdef NON_MATCHING
+void StartCutscene(CCutsceneMgr* mgr) {
     mgr->m_nStartStep = 1;
     if (mgr->m_bHasCam != 0) {
         FUN_0037c2a0(D_006F44D0, &mgr->m_vecOffset);
@@ -1042,6 +1068,20 @@ void FUN_00428170(CCutsceneMgr* mgr) {
         FUN_0031c180(D_0048F374, 0, 1, 0, 1);
     }
 }
+#else
+extern "C" void FUN_00428170(CCutsceneMgr* mgr) {
+    mgr->m_nStartStep = 1;
+    if (mgr->m_bHasCam != 0) {
+        FUN_0037c2a0(D_006F44D0, &mgr->m_vecOffset);
+        FUN_0037df20(D_006F44D0, 2);
+        FUN_0037c7b8(D_006F44D0);
+        if (D_0048F374 == 0) {
+            FUN_00470cf8();
+        }
+        FUN_0031c180(D_0048F374, 0, 1, 0, 1);
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 void SetupCutsceneToStart(CCutsceneMgr* mgr) {
