@@ -5263,38 +5263,53 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b480);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041b560(u8* script) {
+s32 CommandGetRandomCharInAreaOffsetNoSave(u8* script) __asm__("FUN_0041b560");
+s32 CommandGetRandomCharInAreaOffsetNoSave(u8* script) {
+    const u64 kEntityFlagInVehicle = 0x100000000ULL;
+    const u64 kPedFlag0RespondsToThreats = 0x40000ULL;
+    const u64 kPedFlag0IsLeader = 0x2000000000000ULL;
+    const u64 kPedFlagHasUsedAttractor = 0x10000ULL;
+
     CollectParameters(script, 7);
-    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), x2 = PARAM_F(2), y2 = PARAM_F(3);
-    s32 crime = -1;
-    f32 ppos[4];
-    FUN_0024a150(ppos);
-    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
-        u8* ped = NULL;
+    f32 x1 = PARAM_F(0);
+    f32 y1 = PARAM_F(1);
+    f32 x2 = PARAM_F(2);
+    f32 y2 = PARAM_F(3);
+    s32 foundHandle = -1;
+    f32 playerPos[4];
+    FUN_0024a150(playerPos);
+    for (s32 i = D_00487A94[2] - 1; i >= 0 && foundHandle == -1; i--) {
+        CPed* ped = NULL;
         if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
-            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+            ped = reinterpret_cast<CPed*>(D_00487A94[0] + i * 0xD20);
         }
-        if (ped != NULL && FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
-            *(s32*)(ped + 0x8F4) == 1 && FUN_001fd9e0(ped) != 0 &&
-            (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
-            *(s64*)(ped + 0x1C8) >= 0 && *(s32*)(ped + 0x8CC) == 0 &&
-            (*(u64*)(ped + 0x1D0) & 0x10000ULL) == 0 &&
-            *(s32*)(ped + 0x53C) == 0 &&
-            FUN_0025b668(script, *(s32*)(ped + 0x550), PARAM_F(4), PARAM_F(5), PARAM_F(6)) != 0 &&
-            (*(u64*)(ped + 0x1C8) & 0x2000000000000ULL) == 0 &&
-            *(s32*)(ped + 0x2A4) == 0 &&
-            FUN_003a61b0(x1, y1, x2, y2, ped) != 0 &&
-            *(f32*)(ped + 0x38) >= ppos[2] - 5.0f && *(f32*)(ped + 0x38) <= ppos[2] + 5.0f) {
-            crime = FUN_004701b8(D_00487A94, ped);
-            D_004CD3E0 = crime;
-            FUN_00219590(ped, 2);
-            *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
-            if (script[0x20A] != 0) {
-                FUN_00253d80(0x50C970, crime, 2, script);
+        if (ped != NULL &&
+            FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
+            ped->CharCreatedBy == 1 &&
+            FUN_001fd9e0(ped) != 0 &&
+            (ped->m_nFlags & kEntityFlagInVehicle) == 0 &&
+            static_cast<s64>(ped->m_nPedFlags0) >= 0 &&
+            ped->m_nWaitState == 0 &&
+            (ped->m_nPedFlags & kPedFlagHasUsedAttractor) == 0 &&
+            *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x53C) == 0 &&
+            FUN_0025b668(script, *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x550),
+                         PARAM_F(4), PARAM_F(5), PARAM_F(6)) != 0 &&
+            (ped->m_nPedFlags0 & kPedFlag0IsLeader) == 0 &&
+            ped->m_leader == NULL &&
+            FUN_003a61b0(x1, y1, x2, y2, ped) != 0) {
+            f32 pedZ = ped->m_matrix.pos.z;
+            if (pedZ >= playerPos[2] - 5.0f && pedZ <= playerPos[2] + 5.0f) {
+                foundHandle = FUN_004701b8(D_00487A94, ped);
+                D_004CD3E0 = foundHandle;
+                FUN_00219590(ped, 2);
+                ped->m_nPedFlags0 &= ~kPedFlag0RespondsToThreats;
+                if (script[0x20A] != 0) {
+                    FUN_00253d80(0x50C970, foundHandle, 2, script);
+                }
             }
         }
     }
-    PARAM_I(0) = crime;
+    PARAM_I(0) = foundHandle;
     StoreParameters(script, 1);
     return 0;
 }
@@ -5309,13 +5324,16 @@ s32 FUN_0041b828(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041b880(u8* script) {
+s32 CommandSetCharStayInArea(u8* script) __asm__("FUN_0041b880");
+s32 CommandSetCharStayInArea(u8* script) {
+    const u64 kPedFlagsAreaHostageMask = 0x0040000004000000ULL;
+
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x0040000004000000ULL;
+        ped->m_nPedFlags &= ~kPedFlagsAreaHostageMask;
     } else {
-        *(u64*)(ped + 0x1D0) |= 0x0040000004000000ULL;
+        ped->m_nPedFlags |= kPedFlagsAreaHostageMask;
     }
     return 0;
 }
@@ -5325,10 +5343,11 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b880);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041b930(u8* script) {
+s32 CommandHasCharAnim99(u8* script) __asm__("FUN_0041b930");
+s32 CommandHasCharAnim99(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, FUN_001787e8(*(s32*)(ped + 0x50), 0x99) != 0);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    UpdateCompareFlag(script, FUN_001787e8(reinterpret_cast<s32>(ped->m_pRwObject), 0x99) != 0);
     return 0;
 }
 #else
