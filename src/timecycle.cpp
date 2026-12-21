@@ -34,9 +34,15 @@ extern "C" {
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u64, s32);
 
+#ifdef NON_MATCHING
+    f32 CTimeCycle_InterpolateU8(const CTimeCycle* self, const u8* from, const u8* to) __asm__("FUN_001ccd00");
+    f32 CTimeCycle_InterpolateS16(const CTimeCycle* self, const s16* from, const s16* to) __asm__("FUN_001ccda0");
+    f32 CTimeCycle_InterpolateF32(const CTimeCycle* self, const f32* from, const f32* to) __asm__("FUN_001cce48");
+#else
     f32 FUN_001ccd00(void* self, u8* a, u8* b);
     f32 FUN_001ccda0(void* self, s16* a, s16* b);
     f32 FUN_001cce48(void* self, f32* a, f32* b);
+#endif
     void FUN_001ccec0(CTimeCycle* self);
     void CTimeCycle_Update(CTimeCycle* self) __asm__("FUN_001ccf20");
     void FUN_001ce6a0(CTimeCycle* self, s32 colour, s32 immediate);
@@ -45,6 +51,12 @@ extern "C" {
     void FUN_001ce880(s32 bDelete, s32 count);
     void FUN_001ce8c0(void);
 }
+
+#ifdef NON_MATCHING
+static inline f32 CTimeCycle_Interpolate(const CTimeCycle* self, const u8* a, const u8* b) { return CTimeCycle_InterpolateU8(self, a, b); }
+static inline f32 CTimeCycle_Interpolate(const CTimeCycle* self, const s16* a, const s16* b) { return CTimeCycle_InterpolateS16(self, a, b); }
+static inline f32 CTimeCycle_Interpolate(const CTimeCycle* self, const f32* a, const f32* b) { return CTimeCycle_InterpolateF32(self, a, b); }
+#endif
 
 static inline f32 RsqrtF(f32 x) {
     f32 r;
@@ -58,6 +70,29 @@ static inline f32 SqrtF(f32 x) {
     return r;
 }
 
+#ifdef NON_MATCHING
+f32 CTimeCycle_InterpolateU8(const CTimeCycle* self, const u8* from, const u8* to) {
+    return D_004EA580 * (f32)from[D_004CD29E] +
+           D_004EA588 * (f32)to[D_004CD29E] +
+           D_004EA584 * (f32)from[D_004CD2A0] +
+           D_004EA58C * (f32)to[D_004CD2A0];
+}
+
+f32 CTimeCycle_InterpolateS16(const CTimeCycle* self, const s16* from, const s16* to) {
+    return D_004EA580 * (f32)from[D_004CD29E] +
+           D_004EA588 * (f32)to[D_004CD29E] +
+           D_004EA584 * (f32)from[D_004CD2A0] +
+           D_004EA58C * (f32)to[D_004CD2A0];
+}
+
+f32 CTimeCycle_InterpolateF32(const CTimeCycle* self, const f32* from, const f32* to) {
+    return D_004EA580 * from[D_004CD29E] +
+           D_004EA588 * to[D_004CD29E] +
+           D_004EA584 * from[D_004CD2A0] +
+           D_004EA58C * to[D_004CD2A0];
+}
+
+#else
 f32 FUN_001ccd00(void* self, u8* a, u8* b) {
     return D_004EA580 * (f32)a[D_004CD29E] +
            D_004EA588 * (f32)b[D_004CD29E] +
@@ -79,6 +114,8 @@ f32 FUN_001cce48(void* self, f32* a, f32* b) {
            D_004EA58C * b[D_004CD2A0];
 }
 
+#endif
+
 #ifdef NON_MATCHING
 void FUN_001ccec0(CTimeCycle* self) {
     if ((self->m_fExtraColourInter != 0.0f && self->m_fExtraColourInter != 1.0f) ||
@@ -99,80 +136,80 @@ void CTimeCycle_Update(CTimeCycle* self) {
     D_004EA584 = (1.0f - timeInterp) * weatherInterp;
     D_004EA580 = (1.0f - timeInterp) * (1.0f - weatherInterp);
 
-    self->m_nCurrentSkyTopRed = (s32)FUN_001ccd00(self, self->m_nSkyTopRed[hour1], self->m_nSkyTopRed[hour2]);
-    self->m_nCurrentSkyTopGreen = (s32)FUN_001ccd00(self, self->m_nSkyTopGreen[hour1], self->m_nSkyTopGreen[hour2]);
-    self->m_nCurrentSkyTopBlue = (s32)FUN_001ccd00(self, self->m_nSkyTopBlue[hour1], self->m_nSkyTopBlue[hour2]);
-    self->m_nCurrentSkyBottomRed = (s32)FUN_001ccd00(self, self->m_nSkyBottomRed[hour1], self->m_nSkyBottomRed[hour2]);
-    self->m_nCurrentSkyBottomGreen = (s32)FUN_001ccd00(self, self->m_nSkyBottomGreen[hour1], self->m_nSkyBottomGreen[hour2]);
-    self->m_nCurrentSkyBottomBlue = (s32)FUN_001ccd00(self, self->m_nSkyBottomBlue[hour1], self->m_nSkyBottomBlue[hour2]);
+    self->m_nCurrentSkyTopRed = (s32)CTimeCycle_Interpolate(self, self->m_nSkyTopRed[hour1], self->m_nSkyTopRed[hour2]);
+    self->m_nCurrentSkyTopGreen = (s32)CTimeCycle_Interpolate(self, self->m_nSkyTopGreen[hour1], self->m_nSkyTopGreen[hour2]);
+    self->m_nCurrentSkyTopBlue = (s32)CTimeCycle_Interpolate(self, self->m_nSkyTopBlue[hour1], self->m_nSkyTopBlue[hour2]);
+    self->m_nCurrentSkyBottomRed = (s32)CTimeCycle_Interpolate(self, self->m_nSkyBottomRed[hour1], self->m_nSkyBottomRed[hour2]);
+    self->m_nCurrentSkyBottomGreen = (s32)CTimeCycle_Interpolate(self, self->m_nSkyBottomGreen[hour1], self->m_nSkyBottomGreen[hour2]);
+    self->m_nCurrentSkyBottomBlue = (s32)CTimeCycle_Interpolate(self, self->m_nSkyBottomBlue[hour1], self->m_nSkyBottomBlue[hour2]);
 
-    self->m_fCurrentAmbientRed = FUN_001ccd00(self, self->m_nAmbientRed[hour1], self->m_nAmbientRed[hour2]);
-    self->m_fCurrentAmbientGreen = FUN_001ccd00(self, self->m_nAmbientGreen[hour1], self->m_nAmbientGreen[hour2]);
-    self->m_fCurrentAmbientBlue = FUN_001ccd00(self, self->m_nAmbientBlue[hour1], self->m_nAmbientBlue[hour2]);
-    self->m_fCurrentAmbientRed_Obj = FUN_001ccd00(self, self->m_nAmbientRed_Obj[hour1], self->m_nAmbientRed_Obj[hour2]);
-    self->m_fCurrentAmbientGreen_Obj = FUN_001ccd00(self, self->m_nAmbientGreen_Obj[hour1], self->m_nAmbientGreen_Obj[hour2]);
-    self->m_fCurrentAmbientBlue_Obj = FUN_001ccd00(self, self->m_nAmbientBlue_Obj[hour1], self->m_nAmbientBlue_Obj[hour2]);
-    self->m_fCurrentAmbientRed_Bl = FUN_001ccd00(self, self->m_nAmbientRed_Bl[hour1], self->m_nAmbientRed_Bl[hour2]);
-    self->m_fCurrentAmbientGreen_Bl = FUN_001ccd00(self, self->m_nAmbientGreen_Bl[hour1], self->m_nAmbientGreen_Bl[hour2]);
-    self->m_fCurrentAmbientBlue_Bl = FUN_001ccd00(self, self->m_nAmbientBlue_Bl[hour1], self->m_nAmbientBlue_Bl[hour2]);
-    self->m_fCurrentAmbientRed_Obj_Bl = FUN_001ccd00(self, self->m_nAmbientRed_Obj_Bl[hour1], self->m_nAmbientRed_Obj_Bl[hour2]);
-    self->m_fCurrentAmbientGreen_Obj_Bl = FUN_001ccd00(self, self->m_nAmbientGreen_Obj_Bl[hour1], self->m_nAmbientGreen_Obj_Bl[hour2]);
-    self->m_fCurrentAmbientBlue_Obj_Bl = FUN_001ccd00(self, self->m_nAmbientBlue_Obj_Bl[hour1], self->m_nAmbientBlue_Obj_Bl[hour2]);
-    self->m_fCurrentDirectionalRed = FUN_001ccd00(self, self->m_nDirectionalRed[hour1], self->m_nDirectionalRed[hour2]);
-    self->m_fCurrentDirectionalGreen = FUN_001ccd00(self, self->m_nDirectionalGreen[hour1], self->m_nDirectionalGreen[hour2]);
-    self->m_fCurrentDirectionalBlue = FUN_001ccd00(self, self->m_nDirectionalBlue[hour1], self->m_nDirectionalBlue[hour2]);
+    self->m_fCurrentAmbientRed = CTimeCycle_Interpolate(self, self->m_nAmbientRed[hour1], self->m_nAmbientRed[hour2]);
+    self->m_fCurrentAmbientGreen = CTimeCycle_Interpolate(self, self->m_nAmbientGreen[hour1], self->m_nAmbientGreen[hour2]);
+    self->m_fCurrentAmbientBlue = CTimeCycle_Interpolate(self, self->m_nAmbientBlue[hour1], self->m_nAmbientBlue[hour2]);
+    self->m_fCurrentAmbientRed_Obj = CTimeCycle_Interpolate(self, self->m_nAmbientRed_Obj[hour1], self->m_nAmbientRed_Obj[hour2]);
+    self->m_fCurrentAmbientGreen_Obj = CTimeCycle_Interpolate(self, self->m_nAmbientGreen_Obj[hour1], self->m_nAmbientGreen_Obj[hour2]);
+    self->m_fCurrentAmbientBlue_Obj = CTimeCycle_Interpolate(self, self->m_nAmbientBlue_Obj[hour1], self->m_nAmbientBlue_Obj[hour2]);
+    self->m_fCurrentAmbientRed_Bl = CTimeCycle_Interpolate(self, self->m_nAmbientRed_Bl[hour1], self->m_nAmbientRed_Bl[hour2]);
+    self->m_fCurrentAmbientGreen_Bl = CTimeCycle_Interpolate(self, self->m_nAmbientGreen_Bl[hour1], self->m_nAmbientGreen_Bl[hour2]);
+    self->m_fCurrentAmbientBlue_Bl = CTimeCycle_Interpolate(self, self->m_nAmbientBlue_Bl[hour1], self->m_nAmbientBlue_Bl[hour2]);
+    self->m_fCurrentAmbientRed_Obj_Bl = CTimeCycle_Interpolate(self, self->m_nAmbientRed_Obj_Bl[hour1], self->m_nAmbientRed_Obj_Bl[hour2]);
+    self->m_fCurrentAmbientGreen_Obj_Bl = CTimeCycle_Interpolate(self, self->m_nAmbientGreen_Obj_Bl[hour1], self->m_nAmbientGreen_Obj_Bl[hour2]);
+    self->m_fCurrentAmbientBlue_Obj_Bl = CTimeCycle_Interpolate(self, self->m_nAmbientBlue_Obj_Bl[hour1], self->m_nAmbientBlue_Obj_Bl[hour2]);
+    self->m_fCurrentDirectionalRed = CTimeCycle_Interpolate(self, self->m_nDirectionalRed[hour1], self->m_nDirectionalRed[hour2]);
+    self->m_fCurrentDirectionalGreen = CTimeCycle_Interpolate(self, self->m_nDirectionalGreen[hour1], self->m_nDirectionalGreen[hour2]);
+    self->m_fCurrentDirectionalBlue = CTimeCycle_Interpolate(self, self->m_nDirectionalBlue[hour1], self->m_nDirectionalBlue[hour2]);
 
-    self->m_nCurrentSunCoreRed = (s32)FUN_001ccd00(self, self->m_nSunCoreRed[hour1], self->m_nSunCoreRed[hour2]);
-    self->m_nCurrentSunCoreGreen = (s32)FUN_001ccd00(self, self->m_nSunCoreGreen[hour1], self->m_nSunCoreGreen[hour2]);
-    self->m_nCurrentSunCoreBlue = (s32)FUN_001ccd00(self, self->m_nSunCoreBlue[hour1], self->m_nSunCoreBlue[hour2]);
-    self->m_nCurrentSunCoronaRed = (s32)FUN_001ccd00(self, self->m_nSunCoronaRed[hour1], self->m_nSunCoronaRed[hour2]);
-    self->m_nCurrentSunCoronaGreen = (s32)FUN_001ccd00(self, self->m_nSunCoronaGreen[hour1], self->m_nSunCoronaGreen[hour2]);
-    self->m_nCurrentSunCoronaBlue = (s32)FUN_001ccd00(self, self->m_nSunCoronaBlue[hour1], self->m_nSunCoronaBlue[hour2]);
+    self->m_nCurrentSunCoreRed = (s32)CTimeCycle_Interpolate(self, self->m_nSunCoreRed[hour1], self->m_nSunCoreRed[hour2]);
+    self->m_nCurrentSunCoreGreen = (s32)CTimeCycle_Interpolate(self, self->m_nSunCoreGreen[hour1], self->m_nSunCoreGreen[hour2]);
+    self->m_nCurrentSunCoreBlue = (s32)CTimeCycle_Interpolate(self, self->m_nSunCoreBlue[hour1], self->m_nSunCoreBlue[hour2]);
+    self->m_nCurrentSunCoronaRed = (s32)CTimeCycle_Interpolate(self, self->m_nSunCoronaRed[hour1], self->m_nSunCoronaRed[hour2]);
+    self->m_nCurrentSunCoronaGreen = (s32)CTimeCycle_Interpolate(self, self->m_nSunCoronaGreen[hour1], self->m_nSunCoronaGreen[hour2]);
+    self->m_nCurrentSunCoronaBlue = (s32)CTimeCycle_Interpolate(self, self->m_nSunCoronaBlue[hour1], self->m_nSunCoronaBlue[hour2]);
 
-    self->m_fCurrentSunSize = FUN_001ccd00(self, self->m_fSunSize[hour1], self->m_fSunSize[hour2]) * 0.1f;
-    self->m_fCurrentSpriteSize = FUN_001ccd00(self, self->m_fSpriteSize[hour1], self->m_fSpriteSize[hour2]) * 0.1f;
-    self->m_fCurrentSpriteBrightness = FUN_001ccd00(self, self->m_fSpriteBrightness[hour1], self->m_fSpriteBrightness[hour2]) * 0.1f;
+    self->m_fCurrentSunSize = CTimeCycle_Interpolate(self, self->m_fSunSize[hour1], self->m_fSunSize[hour2]) * 0.1f;
+    self->m_fCurrentSpriteSize = CTimeCycle_Interpolate(self, self->m_fSpriteSize[hour1], self->m_fSpriteSize[hour2]) * 0.1f;
+    self->m_fCurrentSpriteBrightness = CTimeCycle_Interpolate(self, self->m_fSpriteBrightness[hour1], self->m_fSpriteBrightness[hour2]) * 0.1f;
 
-    self->m_nCurrentShadowStrength = (s16)(s32)FUN_001ccd00(self, self->m_nShadowStrength[hour1], self->m_nShadowStrength[hour2]);
-    self->m_nCurrentLightShadowStrength = (s16)(s32)FUN_001ccd00(self, self->m_nLightShadowStrength[hour1], self->m_nLightShadowStrength[hour2]);
-    self->m_nCurrentPoleShadowStrength = (s16)(s32)FUN_001ccd00(self, self->m_nPoleShadowStrength[hour1], self->m_nPoleShadowStrength[hour2]);
+    self->m_nCurrentShadowStrength = (s16)(s32)CTimeCycle_Interpolate(self, self->m_nShadowStrength[hour1], self->m_nShadowStrength[hour2]);
+    self->m_nCurrentLightShadowStrength = (s16)(s32)CTimeCycle_Interpolate(self, self->m_nLightShadowStrength[hour1], self->m_nLightShadowStrength[hour2]);
+    self->m_nCurrentPoleShadowStrength = (s16)(s32)CTimeCycle_Interpolate(self, self->m_nPoleShadowStrength[hour1], self->m_nPoleShadowStrength[hour2]);
 
-    self->m_fCurrentFogStart = FUN_001ccda0(self, self->m_fFogStart[hour1], self->m_fFogStart[hour2]);
-    self->m_fCurrentFarClip = FUN_001ccda0(self, self->m_fFarClip[hour1], self->m_fFarClip[hour2]);
+    self->m_fCurrentFogStart = CTimeCycle_Interpolate(self, self->m_fFogStart[hour1], self->m_fFogStart[hour2]);
+    self->m_fCurrentFarClip = CTimeCycle_Interpolate(self, self->m_fFarClip[hour1], self->m_fFarClip[hour2]);
 
-    self->m_fCurrentLightsOnGroundBrightness = FUN_001ccd00(self, self->m_fLightsOnGroundBrightness[hour1], self->m_fLightsOnGroundBrightness[hour2]) * 0.1f;
+    self->m_fCurrentLightsOnGroundBrightness = CTimeCycle_Interpolate(self, self->m_fLightsOnGroundBrightness[hour1], self->m_fLightsOnGroundBrightness[hour2]) * 0.1f;
 
-    self->m_nCurrentLowCloudsRed = (s32)FUN_001ccd00(self, self->m_nLowCloudsRed[hour1], self->m_nLowCloudsRed[hour2]);
-    self->m_nCurrentLowCloudsGreen = (s32)FUN_001ccd00(self, self->m_nLowCloudsGreen[hour1], self->m_nLowCloudsGreen[hour2]);
-    self->m_nCurrentLowCloudsBlue = (s32)FUN_001ccd00(self, self->m_nLowCloudsBlue[hour1], self->m_nLowCloudsBlue[hour2]);
-    self->m_nCurrentFluffyCloudsTopRed = (s32)FUN_001ccd00(self, self->m_nFluffyCloudsTopRed[hour1], self->m_nFluffyCloudsTopRed[hour2]);
-    self->m_nCurrentFluffyCloudsTopGreen = (s32)FUN_001ccd00(self, self->m_nFluffyCloudsTopGreen[hour1], self->m_nFluffyCloudsTopGreen[hour2]);
-    self->m_nCurrentFluffyCloudsTopBlue = (s32)FUN_001ccd00(self, self->m_nFluffyCloudsTopBlue[hour1], self->m_nFluffyCloudsTopBlue[hour2]);
-    self->m_nCurrentFluffyCloudsBottomRed = (s32)FUN_001ccd00(self, self->m_nFluffyCloudsBottomRed[hour1], self->m_nFluffyCloudsBottomRed[hour2]);
-    self->m_nCurrentFluffyCloudsBottomGreen = (s32)FUN_001ccd00(self, self->m_nFluffyCloudsBottomGreen[hour1], self->m_nFluffyCloudsBottomGreen[hour2]);
-    self->m_nCurrentFluffyCloudsBottomBlue = (s32)FUN_001ccd00(self, self->m_nFluffyCloudsBottomBlue[hour1], self->m_nFluffyCloudsBottomBlue[hour2]);
+    self->m_nCurrentLowCloudsRed = (s32)CTimeCycle_Interpolate(self, self->m_nLowCloudsRed[hour1], self->m_nLowCloudsRed[hour2]);
+    self->m_nCurrentLowCloudsGreen = (s32)CTimeCycle_Interpolate(self, self->m_nLowCloudsGreen[hour1], self->m_nLowCloudsGreen[hour2]);
+    self->m_nCurrentLowCloudsBlue = (s32)CTimeCycle_Interpolate(self, self->m_nLowCloudsBlue[hour1], self->m_nLowCloudsBlue[hour2]);
+    self->m_nCurrentFluffyCloudsTopRed = (s32)CTimeCycle_Interpolate(self, self->m_nFluffyCloudsTopRed[hour1], self->m_nFluffyCloudsTopRed[hour2]);
+    self->m_nCurrentFluffyCloudsTopGreen = (s32)CTimeCycle_Interpolate(self, self->m_nFluffyCloudsTopGreen[hour1], self->m_nFluffyCloudsTopGreen[hour2]);
+    self->m_nCurrentFluffyCloudsTopBlue = (s32)CTimeCycle_Interpolate(self, self->m_nFluffyCloudsTopBlue[hour1], self->m_nFluffyCloudsTopBlue[hour2]);
+    self->m_nCurrentFluffyCloudsBottomRed = (s32)CTimeCycle_Interpolate(self, self->m_nFluffyCloudsBottomRed[hour1], self->m_nFluffyCloudsBottomRed[hour2]);
+    self->m_nCurrentFluffyCloudsBottomGreen = (s32)CTimeCycle_Interpolate(self, self->m_nFluffyCloudsBottomGreen[hour1], self->m_nFluffyCloudsBottomGreen[hour2]);
+    self->m_nCurrentFluffyCloudsBottomBlue = (s32)CTimeCycle_Interpolate(self, self->m_nFluffyCloudsBottomBlue[hour1], self->m_nFluffyCloudsBottomBlue[hour2]);
 
-    self->m_fCurrentBlurRed = FUN_001ccd00(self, self->m_fBlurRed[hour1], self->m_fBlurRed[hour2]);
-    self->m_fCurrentBlurGreen = FUN_001ccd00(self, self->m_fBlurGreen[hour1], self->m_fBlurGreen[hour2]);
-    self->m_fCurrentBlurBlue = FUN_001ccd00(self, self->m_fBlurBlue[hour1], self->m_fBlurBlue[hour2]);
-    self->m_fCurrentWaterRed = FUN_001ccd00(self, self->m_fWaterRed[hour1], self->m_fWaterRed[hour2]);
-    self->m_fCurrentWaterGreen = FUN_001ccd00(self, self->m_fWaterGreen[hour1], self->m_fWaterGreen[hour2]);
-    self->m_fCurrentWaterBlue = FUN_001ccd00(self, self->m_fWaterBlue[hour1], self->m_fWaterBlue[hour2]);
-    self->m_fCurrentWaterAlpha = FUN_001ccd00(self, self->m_fWaterAlpha[hour1], self->m_fWaterAlpha[hour2]);
+    self->m_fCurrentBlurRed = CTimeCycle_Interpolate(self, self->m_fBlurRed[hour1], self->m_fBlurRed[hour2]);
+    self->m_fCurrentBlurGreen = CTimeCycle_Interpolate(self, self->m_fBlurGreen[hour1], self->m_fBlurGreen[hour2]);
+    self->m_fCurrentBlurBlue = CTimeCycle_Interpolate(self, self->m_fBlurBlue[hour1], self->m_fBlurBlue[hour2]);
+    self->m_fCurrentWaterRed = CTimeCycle_Interpolate(self, self->m_fWaterRed[hour1], self->m_fWaterRed[hour2]);
+    self->m_fCurrentWaterGreen = CTimeCycle_Interpolate(self, self->m_fWaterGreen[hour1], self->m_fWaterGreen[hour2]);
+    self->m_fCurrentWaterBlue = CTimeCycle_Interpolate(self, self->m_fWaterBlue[hour1], self->m_fWaterBlue[hour2]);
+    self->m_fCurrentWaterAlpha = CTimeCycle_Interpolate(self, self->m_fWaterAlpha[hour1], self->m_fWaterAlpha[hour2]);
 
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af678(D_0048F3D0) == 1) {
-        self->m_nCurrentRadiosityIntensity = (s32)(D_0048683C * FUN_001ccd00(self, self->m_nRadiosityIntensity[hour1], self->m_nRadiosityIntensity[hour2]));
-        self->m_nCurrentRadiosityLimit = (s32)(D_00486840 * FUN_001ccd00(self, self->m_nRadiosityLimit[hour1], self->m_nRadiosityLimit[hour2]));
+        self->m_nCurrentRadiosityIntensity = (s32)(D_0048683C * CTimeCycle_Interpolate(self, self->m_nRadiosityIntensity[hour1], self->m_nRadiosityIntensity[hour2]));
+        self->m_nCurrentRadiosityLimit = (s32)(D_00486840 * CTimeCycle_Interpolate(self, self->m_nRadiosityLimit[hour1], self->m_nRadiosityLimit[hour2]));
     } else {
         self->m_nCurrentRadiosityIntensity = 0;
         self->m_nCurrentRadiosityLimit = 0;
     }
 
-    self->m_fCurrentUnk3360 = FUN_001cce48(self, self->m_fUnk2C80[hour1], self->m_fUnk2C80[hour2]);
-    self->m_fCurrentUnk3364 = FUN_001cce48(self, self->m_fUnk2F80[hour1], self->m_fUnk2F80[hour2]);
+    self->m_fCurrentUnk3360 = CTimeCycle_Interpolate(self, self->m_fUnk2C80[hour1], self->m_fUnk2C80[hour2]);
+    self->m_fCurrentUnk3364 = CTimeCycle_Interpolate(self, self->m_fUnk2F80[hour1], self->m_fUnk2F80[hour2]);
 
     if (self->m_nFogReduction != 0) {
         f32 minFog = (f32)self->m_nFogReduction * 10.15625f;
