@@ -4715,14 +4715,15 @@ s32 FUN_00419a30(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00419aa8(u8* script) {
+extern "C" s32 ScriptSetCharCrouch(u8* script) __asm__("FUN_00419aa8");
+s32 ScriptSetCharCrouch(u8* script) {
     CollectParameters(script, 3);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
         FUN_0030a468(ped, 1);
-        *(u64*)(ped + 0x1C8) &= ~0x100000000000ULL;
+        ped->bCrouchWhenShooting = 0;
     } else {
-        *(u64*)(ped + 0x1C8) |= 0x100000000000ULL;
+        ped->bCrouchWhenShooting = 1;
         FUN_0030a150(ped, PARAM_I(2), 1);
     }
     return 0;
@@ -4740,12 +4741,14 @@ s32 FUN_00419b58(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00419ba8(u8* script) {
+extern "C" s32 ScriptAttachCharToObject(u8* script) __asm__("FUN_00419ba8");
+s32 ScriptAttachCharToObject(u8* script) {
     CollectParameters(script, 8);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* obj = GetObject(PARAM_I(1));
-    f32 off[4] = { PARAM_F(2), PARAM_F(3), PARAM_F(4), 0.0f };
-    FUN_00213738(PARAM_F(6) * 0.017453294f, ped, obj, off, PARAM_I(5), PARAM_I(7));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CEntity* obj = reinterpret_cast<CEntity*>(GetObject(PARAM_I(1)));
+    f32 offset[4] = { PARAM_F(2), PARAM_F(3), PARAM_F(4), 0.0f };
+    f32 angleRad = PARAM_F(6) * 0.017453294f;
+    FUN_00213738(angleRad, ped, obj, offset, static_cast<u16>(PARAM_I(5)), PARAM_I(7));
     return 0;
 }
 #else
@@ -4754,16 +4757,17 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419ba8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00419c50(u8* script) {
+extern "C" s32 ScriptSetCharPedFlag28(u8* script) __asm__("FUN_00419c50");
+s32 ScriptSetCharPedFlag28(u8* script) {
     CollectParameters(script, 3);
-    u8* ped2 = GetPed(PARAM_I(1));
-    FUN_00237fb0(ped2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* targetPed = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
+    FUN_00237fb0(targetPed);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(2) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x10000000ULL;
+        ped->m_nPedFlags &= ~0x10000000ULL;
     } else {
-        *(u64*)(ped + 0x1D0) |= 0x10000000ULL;
-        *(u32*)(ped + 0x2AC) &= ~1U;
+        ped->m_nPedFlags |= 0x10000000ULL;
+        ped->m_fearFlags &= ~1U;
     }
     return 0;
 }
