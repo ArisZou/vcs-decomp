@@ -1758,12 +1758,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5fe8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d6058(CRunningScript* script) {
+s64 CommandGetRandomCarOfTypeInArea(CRunningScript* script) __asm__("FUN_003d6058");
+s64 CommandGetRandomCarOfTypeInArea(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
     s32 handle = -1;
-    for (s32 i = ((CPool*)D_00487A98)->m_nSize - 1; i != -1 && handle == -1; i--) {
-        CPool* pool = (CPool*)D_00487A98;
-        CVehicle* veh = (CVehicle*)pool->GetSlotRaw(i, 0x8C0);
+    CPool* pool = CPools::GetVehiclePool();
+    for (s32 i = pool->m_nSize - 1; i != -1 && handle == -1; i--) {
+        CVehicle* veh = pool->GetSlot<CVehicle>(i, 0x8C0);
         if (veh == NULL) {
             continue;
         }
@@ -1773,7 +1774,7 @@ s64 FUN_003d6058(CRunningScript* script) {
                 veh->m_nVehicleCreatedBy == 1 &&
                 veh->IsWithinArea(*(f32*)&D_0050DEF8[0], *(f32*)&D_0050DEF8[1],
                                   *(f32*)&D_0050DEF8[2], *(f32*)&D_0050DEF8[3])) {
-                handle = FUN_00478928(D_00487A98, veh);
+                handle = FUN_00478928(pool, veh);
             }
         }
     }
@@ -1788,9 +1789,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6058);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d61e0(CRunningScript* script) {
+s64 CommandSetCarTyresCanBurst(CRunningScript* script) __asm__("FUN_003d61e0");
+s64 CommandSetCarTyresCanBurst(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(CPools::GetVehiclePool(), D_0050DEF8[0]);
     if (D_0050DEF8[1] == 0)
         veh->m_nFlags268 |= 0x800ULL;
     else
@@ -1804,9 +1806,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d61e0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d6260(CRunningScript* script) {
+s64 CommandFireCarGun(CRunningScript* script) __asm__("FUN_003d6260");
+s64 CommandFireCarGun(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(CPools::GetVehiclePool(), D_0050DEF8[0]);
     if ((veh->m_nGunFiringTime + 0x96) < D_004CD104) {
         CWeapon weapon;
         FUN_002c0ce8(&weapon, 0x25, 5000);
