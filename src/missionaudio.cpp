@@ -2288,7 +2288,8 @@ s32 luaB_rawget(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f1a0);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_0010f1e8(void* L) {
+s32 luaB_rawset(void* L) __asm__("FUN_0010f1e8");
+s32 luaB_rawset(void* L) {
     FUN_0019a178(L, 1, 5);
     FUN_0019a1c8(L, 2);
     FUN_0019a1c8(L, 3);
@@ -2299,7 +2300,8 @@ s32 FUN_0010f1e8(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f1e8);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_0010f240(void* L) {
+s32 luaB_gcinfo(void* L) __asm__("FUN_0010f240");
+s32 luaB_gcinfo(void* L) {
     FUN_00109e80(L, (f32)FUN_0010a7d0(L));
     FUN_00109e80(L, (f32)FUN_0010a7b8(L));
     return 2;
@@ -2309,7 +2311,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f240);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_0010f298(void* L) {
+s32 luaB_collectgarbage(void* L) __asm__("FUN_0010f298");
+s32 luaB_collectgarbage(void* L) {
     FUN_0010a7e8(L, (s32)FUN_0019a390(L, 1, 0.0f));
     return 0;
 }
