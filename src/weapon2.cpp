@@ -1876,7 +1876,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4b70);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D4C20);
 
 #ifdef NON_MATCHING
-s32 FUN_002d4cd0(u8* script) {
+s32 ScriptCmd_SetBool004CD121(u8* script) __asm__("FUN_002d4cd0");
+s32 ScriptCmd_SetBool004CD121(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     D_004CD121 = D_0050DEF8[0] != 0;
     return 0;
@@ -1886,21 +1887,22 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4cd0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d4d28(u8* script) {
-    CVectorPad pos1, pos2;
-    s32 strOff;
-    s64 hash;
+s32 ScriptCmd_IsPedInNamedArea(u8* script) __asm__("FUN_002d4d28");
+s32 ScriptCmd_IsPedInNamedArea(u8* script) {
+    CVectorPad queryPos, pedPos;
+    s32 strOffset;
+    s64 targetHash;
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    FUN_00254b90(script, script + 0x10, 1, &strOff);
-    s32 str = (strOff == 0) ? 0 : (D_0048741C + strOff);
-    hash = 0;
-    FUN_0045d568(&hash, str);
-    FUN_0024a0d8(&pos2, obj);
-    pos1 = pos2;
-    s64* res = (s64*)FUN_00367bb0(D_00488C60, &pos1);
-    UpdateCompareFlag(script, *res == hash);
+    s32 pedEntity = FUN_00237fb0(ped);
+    FUN_00254b90(script, script + 0x10, 1, &strOffset);
+    s32 strPtr = (strOffset == 0) ? 0 : (D_0048741C + strOffset);
+    targetHash = 0;
+    FUN_0045d568(&targetHash, strPtr);
+    FUN_0024a0d8(&pedPos, pedEntity);
+    queryPos = pedPos;
+    s64* areaHash = (s64*)FUN_00367bb0(D_00488C60, &queryPos);
+    UpdateCompareFlag(script, *areaHash == targetHash);
     return 0;
 }
 #else
@@ -1908,13 +1910,14 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4d28);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d4e90(u8* script) {
-    CVector v;
+s32 ScriptCmd_ApplyAtPosition(u8* script) __asm__("FUN_002d4e90");
+s32 ScriptCmd_ApplyAtPosition(u8* script) {
+    CVector pos;
     FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    v.x = *(f32*)&D_0050DEF8[0];
-    v.y = *(f32*)&D_0050DEF8[1];
-    v.z = *(f32*)&D_0050DEF8[2];
-    FUN_0024e168(D_0050DEF8[3], &v);
+    pos.x = *(f32*)&D_0050DEF8[0];
+    pos.y = *(f32*)&D_0050DEF8[1];
+    pos.z = *(f32*)&D_0050DEF8[2];
+    FUN_0024e168(D_0050DEF8[3], &pos);
     return 0;
 }
 #else
