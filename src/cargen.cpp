@@ -3417,7 +3417,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da480);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-CVectorPad* FUN_003da510(CVectorPad* out, CNavGrid* grid, s16 node) {
+CVectorPad* NavGrid_GetNodePos(CVectorPad* out, CNavGrid* grid, s16 node) __asm__("FUN_003da510");
+CVectorPad* NavGrid_GetNodePos(CVectorPad* out, CNavGrid* grid, s16 node) {
     s32 gridSize = grid->m_nGridSize;
     s32 center = (gridSize - 1) / 2;
     f32 cellSize = (f32)grid->m_nCellScale;
@@ -3445,12 +3446,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da5e8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003da678(u32 animId, s32 param2) {
+s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) __asm__("FUN_003da678");
+s32 IsModelAnimAllowed(u32 animId, s32 checkExtra) {
     if (animId < 0xAA)
         return 0;
     if (*(u16*)D_0048A040 < animId)
         return 0;
-    if (param2 != 0) {
+    if (checkExtra != 0) {
         switch (animId) {
         case 0xAE:
         case 0xB7:
@@ -3550,7 +3552,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da678);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003da7c8(CRunningScript* script) {
+s64 ScriptCmd_ShowTextWithOffset(CRunningScript* script) __asm__("FUN_003da7c8");
+s64 ScriptCmd_ShowTextWithOffset(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
