@@ -840,7 +840,8 @@ __asm__("nop\nnop\n");
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D21E0);
 
 struct CPedScriptObj {
-    u8 m_pad00[0xBC];
+    s32 m_nOwner; // 0x00
+    u8 m_pad04[0xB8];
     s32 m_nValue; // 0xBC
 };
 
@@ -892,18 +893,22 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d28f8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d2978(u8* script) {
-    FUN_00254b90(script, script + 0x10, 5, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+s32 ScriptCmd_CreatePedObjVehicle(u8* script) __asm__("FUN_002d2978");
+s32 ScriptCmd_CreatePedObjVehicle(u8* script) {
+    static const f32 kDegToRad = 0.017453294f;
+    s32* scriptParams = D_0050DEF8;
+    f32* scriptParamsF = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 5, scriptParams);
+    s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
     FUN_00237fb0(ped);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = *(f32*)&D_0050DEF8[3];
+    f32 x = scriptParamsF[1];
+    f32 y = scriptParamsF[2];
+    f32 z = scriptParamsF[3];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    s32 veh = FUN_00274740(x, y, z, *(f32*)&D_0050DEF8[4] * 0.017453294f, 0xFC51);
-    D_0050DEF8[0] = FUN_00478928(D_00487A98, veh);
+    s32 veh = FUN_00274740(x, y, z, scriptParamsF[4] * kDegToRad, 0xFC51);
+    scriptParams[0] = FUN_00478928(D_00487A98, veh);
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
@@ -912,11 +917,13 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2978);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d2a90(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    FUN_002379c0(*obj, D_0050DEF8[1]);
+s32 ScriptCmd_SetPedObjParamA(u8* script) __asm__("FUN_002d2a90");
+s32 ScriptCmd_SetPedObjParamA(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 2, scriptParams);
+    s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    FUN_002379c0(obj->m_nOwner, scriptParams[1]);
     return 0;
 }
 #else
@@ -924,11 +931,13 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2a90);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d2af8(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    FUN_002379e0(*obj, D_0050DEF8[1]);
+s32 ScriptCmd_SetPedObjParamB(u8* script) __asm__("FUN_002d2af8");
+s32 ScriptCmd_SetPedObjParamB(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 2, scriptParams);
+    s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    FUN_002379e0(obj->m_nOwner, scriptParams[1]);
     return 0;
 }
 #else
