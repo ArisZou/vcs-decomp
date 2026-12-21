@@ -5267,11 +5267,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de500);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de598(CRunningScript* script) {
+s64 ScriptCmd_AssignPedTask(CRunningScript* script) __asm__("FUN_003de598");
+s64 ScriptCmd_AssignPedTask(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011bef0(p, D_0050DEF8[0], ped, D_0050DEF8[2]);
+    CPed* targetPed = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[1]));
+    void* manager = FUN_0011b680();
+    FUN_0011bef0(manager, D_0050DEF8[0], targetPed, D_0050DEF8[2]);
     return 0;
 }
 #else
@@ -5294,11 +5295,13 @@ s64 FUN_003de660(CRunningScript* script) {
 }
 
 #ifdef NON_MATCHING
-s64 FUN_003de6b0(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 ScriptCmd_AssignTaskWithVehicle(CRunningScript* script) __asm__("FUN_003de6b0");
+s64 ScriptCmd_AssignTaskWithVehicle(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0x29, veh);
+    CVehicle* targetVehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[1]));
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0x29, targetVehicle);
     return 0;
 }
 #else
@@ -5308,11 +5311,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de6b0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de720(CRunningScript* script) {
+s64 ScriptCmd_AssignTaskWithPed(CRunningScript* script) __asm__("FUN_003de720");
+s64 ScriptCmd_AssignTaskWithPed(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0xD, ped);
+    CPed* targetPed = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[1]));
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0xD, targetPed);
     return 0;
 }
 #else
