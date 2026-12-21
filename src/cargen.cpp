@@ -1906,23 +1906,24 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6600);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d6748(CRunningScript* script) {
+s64 ScriptCmd_SetCarCollision(CRunningScript* script) __asm__("FUN_003d6748");
+s64 ScriptCmd_SetCarCollision(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     if (D_0050DEF8[1] == 0) {
-        veh->m_nPhysicalFlags |= 0x200000000000ULL;
-        if (veh->m_bFlag43) {
-            veh->m_bFlag43 = 0;
-            if (!veh->m_bFlag11) {
-                FUN_00347c28(veh);
+        vehicle->m_nPhysicalFlags |= 0x200000000000ULL;
+        if (vehicle->m_bFlag43) {
+            vehicle->m_bFlag43 = 0;
+            if (!vehicle->m_bFlag11) {
+                FUN_00347c28(vehicle);
             }
         }
     } else {
-        veh->m_nPhysicalFlags &= ~0x200000000000ULL;
+        vehicle->m_nPhysicalFlags &= ~0x200000000000ULL;
         if (script->m_bIsMissionScript != 0) {
-            FUN_0018fa50(veh, 2);
-            veh->m_bFlag43 = 1;
-            FUN_0018f8f8(veh);
+            FUN_0018fa50(vehicle, 2);
+            vehicle->m_bFlag43 = 1;
+            FUN_0018f8f8(vehicle);
         }
     }
     return 0;
@@ -1934,17 +1935,18 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6748);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d6860(CRunningScript* script) {
+s64 ScriptCmd_MarkCarsInAreaAsNoLongerNeeded(CRunningScript* script) __asm__("FUN_003d6860");
+s64 ScriptCmd_MarkCarsInAreaAsNoLongerNeeded(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    f32 x1 = *(f32*)&D_0050DEF8[0];
-    f32 y1 = *(f32*)&D_0050DEF8[1];
-    f32 x2 = *(f32*)&D_0050DEF8[2];
-    f32 y2 = *(f32*)&D_0050DEF8[3];
-    CPool* pool = (CPool*)D_00487A98;
+    f32 x1 = *reinterpret_cast<f32*>(&D_0050DEF8[0]);
+    f32 y1 = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
+    f32 x2 = *reinterpret_cast<f32*>(&D_0050DEF8[2]);
+    f32 y2 = *reinterpret_cast<f32*>(&D_0050DEF8[3]);
+    CPool* pool = static_cast<CPool*>(D_00487A98);
     for (s32 i = pool->m_nSize - 1; i >= 0; i--) {
-        CVehicle* veh = (CVehicle*)pool->GetSlotRaw(i, 0x8C0);
-        if (veh != NULL && veh->IsWithinArea(x1, y1, x2, y2)) {
-            veh->m_nCreatedBy = 1;
+        CVehicle* vehicle = static_cast<CVehicle*>(pool->GetSlotRaw(i, 0x8C0));
+        if (vehicle != NULL && vehicle->IsWithinArea(x1, y1, x2, y2)) {
+            vehicle->m_nCreatedBy = RANDOM_VEHICLE;
         }
     }
     return 0;
@@ -1955,10 +1957,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6860);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d6990(CRunningScript* script) {
+s64 ScriptCmd_SetCarRwObjectState(CRunningScript* script) __asm__("FUN_003d6990");
+s64 ScriptCmd_SetCarRwObjectState(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    u8* p = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    FUN_0036ed60(*(s32*)(p + 0x50), D_0050DEF8[1]);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_0036ed60(reinterpret_cast<s32>(vehicle->m_pRwObject), D_0050DEF8[1]);
     return 0;
 }
 #else
