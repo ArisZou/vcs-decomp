@@ -33,7 +33,11 @@ extern "C" {
 #else
     CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos);
 #endif
+#ifdef NON_MATCHING
+    CZone* CTheZones_FindInfoZoneForPosition(CTheZones* self, const CVectorPad* pos) __asm__("FUN_00367bb0");
+#else
     CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos);
+#endif
     CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) __asm__("FUN_00367c98");
     CZoneInfo* FUN_00367da8(CTheZones* self, const CVectorPad* pos, u8 day);
     CZoneInfo* CTheZones_GetZoneInfoForName(CTheZones* self, const char* name, u8 day) __asm__("FUN_00367e00");
@@ -50,7 +54,11 @@ extern "C" {
     CZone* FUN_00368230(CTheZones* self, u16 idx);
     CZone* FUN_00368248(CTheZones* self, u16 idx);
     void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* self, const CVectorPad* pos, CZoneInfo* out) __asm__("FUN_00368260");
+#ifdef NON_MATCHING
+    s16 CTheZones_FindAudioZoneForPosition(CTheZones* self, const CVectorPad* pos) __asm__("FUN_00368678");
+#else
     s16 FUN_00368678(CTheZones* self, const CVectorPad* pos);
+#endif
 }
 
 #ifdef NON_MATCHING
@@ -373,6 +381,23 @@ CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CZone* CTheZones_FindInfoZoneForPosition(CTheZones* self, const CVectorPad* pos) {
+    char buf[112];
+    if (!FUN_00367528(self, pos, self->InfoZoneArray)) {
+        FUN_0045f378(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+    }
+    CZone* found = self->InfoZoneArray;
+    for (u16 i = 1; i < self->TotalNumberOfInfoZones; i++) {
+        if (FUN_00367528(self, pos, &self->InfoZoneArray[i])) {
+            found = &self->InfoZoneArray[i];
+            break;
+        }
+    }
+    return found;
+}
+#else
 // Byte-matched against ee-gcc2.95.3
 CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
@@ -388,6 +413,7 @@ CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos) {
     }
     return found;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -418,7 +444,7 @@ CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CV
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 CZoneInfo* FUN_00367da8(CTheZones* self, const CVectorPad* pos, u8 day) {
-    CZone* z = FUN_00367bb0(self, pos);
+    CZone* z = CTheZones_FindInfoZoneForPosition(self, pos);
     CZoneInfo* out = &self->ZoneInfoArray[0];
     if (z != NULL) {
         out = &self->ZoneInfoArray[day ? z->zoneinfoDay : z->zoneinfoNight];
@@ -595,6 +621,18 @@ INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00368260);
 
 INCLUDE_ASM("asm/nonmatchings/thezones", func_00368670);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s16 CTheZones_FindAudioZoneForPosition(CTheZones* self, const CVectorPad* pos) {
+    for (u16 i = 0; i < self->NumberOfAudioZones; i++) {
+        CZone* zone = FUN_00368230(self, self->AudioZoneArray[i]);
+        if (FUN_00367528(self, pos, zone)) {
+            return (s16)i;
+        }
+    }
+    return -1;
+}
+#else
 s16 FUN_00368678(CTheZones* self, const CVectorPad* pos) {
     for (u16 i = 0; i < self->NumberOfAudioZones; i++) {
         CZone* z = FUN_00368230(self, self->AudioZoneArray[i]);
@@ -604,3 +642,4 @@ s16 FUN_00368678(CTheZones* self, const CVectorPad* pos) {
     }
     return -1;
 }
+#endif
