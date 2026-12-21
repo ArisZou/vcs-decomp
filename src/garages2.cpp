@@ -6004,14 +6004,11 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041da30);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041daa8(u8* script) {
+s32 CommandSetCharFlag11(u8* script) __asm__("FUN_0041daa8");
+s32 CommandSetCharFlag11(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D8) &= ~0x800ULL;
-    } else {
-        *(u64*)(ped + 0x1D8) |= 0x800ULL;
-    }
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bPedFlags2Bit11 = (PARAM_I(1) & 1);
     return 0;
 }
 #else
@@ -6019,11 +6016,12 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041daa8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041db20(u8* script) {
+s32 CommandSetCharMaxVerticalCamAngle(u8* script) __asm__("FUN_0041db20");
+s32 CommandSetCharMaxVerticalCamAngle(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    if (ped != NULL && *(s32*)(ped + 0x858) != 0 && FUN_0020c310(ped) != 0) {
-        *(f32*)(ped + 0xCB0) = PARAM_F(1) * 0.017453294f;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped != NULL && ped->m_attachedTo != NULL && ped->IsPlayer()) {
+        ped->m_fMaxVerticalCamAngle = PARAM_F(1) * 0.017453294f;
     }
     return 0;
 }
@@ -6032,11 +6030,12 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041db20);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041dbb8(u8* script) {
+s32 CommandSetCharMinVerticalCamAngle(u8* script) __asm__("FUN_0041dbb8");
+s32 CommandSetCharMinVerticalCamAngle(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    if (ped != NULL && *(s32*)(ped + 0x858) != 0 && FUN_0020c310(ped) != 0) {
-        *(f32*)(ped + 0xCB4) = PARAM_F(1) * 0.017453294f;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped != NULL && ped->m_attachedTo != NULL && ped->IsPlayer()) {
+        ped->m_fMinVerticalCamAngle = PARAM_F(1) * 0.017453294f;
     }
     return 0;
 }

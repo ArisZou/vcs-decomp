@@ -642,7 +642,8 @@ public:
             u64 m_nPedFlags2Pad6 : 1;
             u64 bWaterContact : 1;               // 0x1D8 bit 7 (0x80)
             u64 m_nClimbPhase : 3;               // 0x1D8 bits 8..10 (0x700)
-            u64 m_nPedFlags2Pad11_13 : 3;
+            u64 bPedFlags2Bit11 : 1;             // 0x1D8 bit 11 (0x800)
+            u64 m_nPedFlags2Pad12_13 : 2;
             u64 bDontCullPedInVehicle : 1;       // 0x1D8 bit 14 (0x4000)
             u64 m_nPedFlags2Pad15_23 : 9;
             u64 m_nWaterSplashMask : 4;          // 0x1D8 bits 24..27
