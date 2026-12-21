@@ -981,35 +981,54 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003095d8);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-extern "C" CVectorPad* FUN_00309ae0(f32 seatPosMult, CVectorPad* out, CVehicle* veh, s32 component, CPed* pPed, s32 arg) {
+namespace {
+    extern "C" {
+        s32 IsVehicleSpecialDoor(CVehicle* veh) __asm__("FUN_003efd00");
+        void AdjustBikeSeatPosForDoor(CPed* ped, CVectorPad* seatPos) __asm__("FUN_00214ad0");
+        f32* GetDoorAnimOffset(u8* table, s32 animType, s32 animId) __asm__("FUN_0030b280");
+        s32 GetVehicleBikeEntryAnimId(CVehicle* veh, s32 arg) __asm__("FUN_00346898");
+    }
+
+    inline s32 GetVehicleAnimType(CVehicle* veh) {
+        typedef s32 (*GetVehicleAnimTypeFn)(CVehicle*);
+        return reinterpret_cast<GetVehicleAnimTypeFn*>(veh->m_vtable)[0xC0 / 4](veh);
+    }
+}
+
+CVectorPad* GetLocalPositionToOpenCarDoor(f32 seatPosMult, CVectorPad* out, CVehicle* veh,
+                                          s32 component, CPed* ped, s32 returnLocal) __asm__("FUN_00309ae0");
+
+// Logic-verified against SLUS_215.90 (CPed::GetLocalPositionToOpenCarDoor).
+CVectorPad* GetLocalPositionToOpenCarDoor(f32 seatPosMult, CVectorPad* out, CVehicle* veh,
+                                          s32 component, CPed* ped, s32 returnLocal) {
     CVehicleModelInfo* modelInfo = (veh->m_nModelIndex < CModelInfo::ms_numModelInfos)
-        ? (CVehicleModelInfo*)CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]
+        ? reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex])
         : NULL;
 
     if (veh->m_vehType == 6) {
         CVectorPad doorPos = modelInfo->GetFrontSeatPosn();
-        if (pPed != NULL) {
-            FUN_00214ad0(pPed, &doorPos);
+        if (ped != NULL) {
+            AdjustBikeSeatPosForDoor(ped, &doorPos);
         }
 
         CVectorPad localPos;
         if (component == CAR_WINDSCREEN) {
-            f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, 5, 0xC4);
-            localPos.x = doorPos.x + pAnimOffset[0];
-            localPos.y = doorPos.y + pAnimOffset[1];
-            localPos.z = doorPos.z + pAnimOffset[2];
-            localPos.pad = pAnimOffset[3];
+            f32* animOffset = GetDoorAnimOffset(reinterpret_cast<u8*>(D_004883A8), 5, 0xC4);
+            localPos.x = doorPos.x + animOffset[0];
+            localPos.y = doorPos.y + animOffset[1];
+            localPos.z = doorPos.z + animOffset[2];
+            localPos.pad = animOffset[3];
         } else {
-            s32 animType = ((s32 (*)(CVehicle*))((void**)veh->m_vtable)[0xC0 / 4])(veh);
-            s32 animId = FUN_00346898(veh, 1);
-            f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, animType, animId);
+            s32 animType = GetVehicleAnimType(veh);
+            s32 animId = GetVehicleBikeEntryAnimId(veh, 1);
+            f32* animOffset = GetDoorAnimOffset(reinterpret_cast<u8*>(D_004883A8), animType, animId);
             CVectorPad doorOffset;
-            doorOffset.x = pAnimOffset[0];
-            doorOffset.y = pAnimOffset[1];
-            doorOffset.z = pAnimOffset[2];
-            doorOffset.pad = pAnimOffset[3];
-            doorOffset.x += seatPosMult * ((tHandlingData*)veh->m_pHandlingData)->m_fSeatOffsetDistance;
+            doorOffset.x = animOffset[0];
+            doorOffset.y = animOffset[1];
+            doorOffset.z = animOffset[2];
+            doorOffset.pad = animOffset[3];
+            tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
+            doorOffset.x += seatPosMult * handling->m_fSeatOffsetDistance;
             if (component == CAR_DOOR_LR || component == CAR_DOOR_RR) {
                 doorPos = modelInfo->m_positions[5];
             }
@@ -1022,7 +1041,7 @@ extern "C" CVectorPad* FUN_00309ae0(f32 seatPosMult, CVectorPad* out, CVehicle* 
             localPos.pad = doorPos.pad;
         }
 
-        if (arg != 0) {
+        if (returnLocal != 0) {
             *out = localPos;
             return out;
         }
@@ -1035,31 +1054,32 @@ extern "C" CVectorPad* FUN_00309ae0(f32 seatPosMult, CVectorPad* out, CVehicle* 
     f32 seatOffset = seatPosMult;
     s32 group = 0;
     s32 animId = 0;
-    bool bVanRearDoor = false;
+    bool isVanRearDoor = false;
     if (veh->m_bIsVan && (component == CAR_DOOR_LR || component == CAR_DOOR_RR)) {
         group = 1;
         animId = 0xAF;
         seatOffset = 0.0f;
-        bVanRearDoor = true;
+        isVanRearDoor = true;
     }
-    if (!bVanRearDoor) {
-        seatOffset = seatPosMult * ((tHandlingData*)veh->m_pHandlingData)->m_fSeatOffsetDistance;
+    if (!isVanRearDoor) {
+        tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
+        seatOffset = seatPosMult * handling->m_fSeatOffsetDistance;
         group = 0;
         if (veh->m_bLowVehicle) {
             animId = 0x48;
-        } else if (FUN_003efd00(veh) != 0) {
+        } else if (IsVehicleSpecialDoor(veh) != 0) {
             animId = 0x4E;
         } else {
             animId = 0x47;
         }
     }
 
-    f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, group, animId);
+    f32* animOffset = GetDoorAnimOffset(reinterpret_cast<u8*>(D_004883A8), group, animId);
     CVectorPad doorOffset;
-    doorOffset.x = pAnimOffset[0];
-    doorOffset.y = pAnimOffset[1];
-    doorOffset.z = pAnimOffset[2];
-    doorOffset.pad = pAnimOffset[3];
+    doorOffset.x = animOffset[0];
+    doorOffset.y = animOffset[1];
+    doorOffset.z = animOffset[2];
+    doorOffset.pad = animOffset[3];
 
     CVectorPad doorPos;
     if (component == CAR_DOOR_RR) {
@@ -1096,34 +1116,46 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00309ae0);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-extern "C" void FUN_0030a150(CPed* ped, s32 duration, s32 refresh) {
+namespace {
+    extern "C" {
+        CAnimBlendAssociation* GetPedAnimAssociation(CPed* ped, RwObject* rwObj, s32 animId) __asm__("FUN_002159a8");
+        CAnimBlendAssociation* BlendPedAnimation(f32 delta, CPed* ped, RwObject* rwObj, s32 group, s32 animId) __asm__("FUN_00215868");
+        void ClearPedDuck(CPed* ped, s32 clearDuckTimer) __asm__("FUN_0030a468");
+        void* GetWeaponInfoByType(s32 weaponType) __asm__("FUN_00407120");
+        s32 WeaponInfoHasFlag(void* weaponInfo, s32 flag) __asm__("FUN_00476098");
+    }
+}
+
+void SetDuck(CPed* ped, s32 duration, s32 refresh) __asm__("FUN_0030a150");
+
+// Logic-verified against SLUS_215.90 (CPed::SetDuck).
+void SetDuck(CPed* ped, s32 duration, s32 refresh) {
     if (duration == -1) {
-        u8* anim = (u8*)FUN_002159a8(ped, ped->m_pRwObject, 0x99);
-        if (anim != NULL && *(f32*)(anim + 0x24) >= 0.0f) {
+        CAnimBlendAssociation* anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x99);
+        if (anim != NULL && anim->m_fBlendDelta >= 0.0f) {
             return;
         }
-        u8* anim2 = (u8*)FUN_00215868(2.0f, ped, ped->m_pRwObject, 0, 0x9b);
-        *(u32*)(anim2 + 8) &= ~8u;
-        ped->m_duckTimer = (u32)duration;
+        CAnimBlendAssociation* anim2 = BlendPedAnimation(2.0f, ped, ped->m_pRwObject, 0, 0x9b);
+        anim2->m_nFlags &= ~ASSOC_FADEOUTWHENDONE;
+        ped->m_duckTimer = static_cast<u32>(duration);
         ped->m_nPedFlags0 |= 0x200000000000ULL;
     } else if ((ped->m_nPedFlags0 & 0x200000000000ULL) == 0) {
         if (ped->m_duckTimer < D_004CD104 || refresh != 0) {
             if ((ped->m_nPedFlags0 & 0x100000000000ULL) == 0) {
-                u8* anim = (u8*)FUN_002159a8(ped, ped->m_pRwObject, 0x99);
-                if (anim != NULL && *(f32*)(anim + 0x24) >= 0.0f) {
+                CAnimBlendAssociation* anim = GetPedAnimAssociation(ped, ped->m_pRwObject, 0x99);
+                if (anim != NULL && anim->m_fBlendDelta >= 0.0f) {
                     return;
                 }
-                FUN_00215868(2.0f, ped, ped->m_pRwObject, 0, 0x99);
+                BlendPedAnimation(2.0f, ped, ped->m_pRwObject, 0, 0x99);
             } else {
-                u8* anim = (u8*)FUN_00215868(2.0f, ped, ped->m_pRwObject, 0, 0x9b);
-                *(u32*)(anim + 8) &= ~8u;
+                CAnimBlendAssociation* anim = BlendPedAnimation(2.0f, ped, ped->m_pRwObject, 0, 0x9b);
+                anim->m_nFlags &= ~ASSOC_FADEOUTWHENDONE;
             }
             ped->m_nPedFlags0 |= 0x200000000000ULL;
-            ped->m_duckTimer = D_004CD104 + (u32)duration;
+            ped->m_duckTimer = D_004CD104 + static_cast<u32>(duration);
         }
-    } else if (refresh != 0 && ped->m_duckTimer < D_004CD104 + (u32)duration) {
-        ped->m_duckTimer = D_004CD104 + (u32)duration;
+    } else if (refresh != 0 && ped->m_duckTimer < D_004CD104 + static_cast<u32>(duration)) {
+        ped->m_duckTimer = D_004CD104 + static_cast<u32>(duration);
     }
 }
 #else
@@ -1131,32 +1163,34 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a150);
 #endif
 
 #ifdef NON_MATCHING
+void ProcessDuck(CPed* ped) __asm__("FUN_0030a318");
+
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030a318(CPed* ped) {
+void ProcessDuck(CPed* ped) {
     if (ped->m_duckTimer != 0xffffffffu && ped->m_duckTimer < D_004CD104) {
-        FUN_0030a468(ped, 0);
+        ClearPedDuck(ped, 0);
         return;
     }
     if ((ped->m_nPedFlags0 & 0x300000000000ULL) != 0x300000000000ULL) {
         return;
     }
 
-    void* weaponInfo = FUN_00407120(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
-    if (FUN_002159a8(ped, ped->m_pRwObject, 0x9b) != NULL) {
+    void* weaponInfo = GetWeaponInfoByType(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
+    if (GetPedAnimAssociation(ped, ped->m_pRwObject, 0x9b) != NULL) {
         return;
     }
 
     bool found = false;
-    if (FUN_00476098(weaponInfo, 0x20000) != 0) {
-        s32 animId = FUN_00476098(weaponInfo, 0x20000) != 0 ? 0xd7 : 0;
-        if (FUN_002159a8(ped, ped->m_pRwObject, animId) != NULL) {
+    if (WeaponInfoHasFlag(weaponInfo, 0x20000) != 0) {
+        s32 animId = WeaponInfoHasFlag(weaponInfo, 0x20000) != 0 ? 0xd7 : 0;
+        if (GetPedAnimAssociation(ped, ped->m_pRwObject, animId) != NULL) {
             found = true;
         }
     }
     if (!found) {
-        if (FUN_00476098(weaponInfo, 0x8000) != 0) {
-            s32 animId = FUN_00476098(weaponInfo, 0x8000) != 0 ? 0xd9 : 0;
-            if (FUN_002159a8(ped, ped->m_pRwObject, animId) != NULL) {
+        if (WeaponInfoHasFlag(weaponInfo, 0x8000) != 0) {
+            s32 animId = WeaponInfoHasFlag(weaponInfo, 0x8000) != 0 ? 0xd9 : 0;
+            if (GetPedAnimAssociation(ped, ped->m_pRwObject, animId) != NULL) {
                 found = true;
             }
         }
