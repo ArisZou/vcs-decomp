@@ -5653,29 +5653,39 @@ s32 FUN_0041c7e0(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041c858(u8* script) {
+s32 ScriptGetRandomCharInCube(u8* script) __asm__("FUN_0041c858");
+s32 ScriptGetRandomCharInCube(u8* script) {
     CollectParameters(script, 8);
-    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), z1 = PARAM_F(2);
-    f32 x2 = PARAM_F(3), y2 = PARAM_F(4), z2 = PARAM_F(5);
-    s32 m1 = PARAM_I(6), m2 = PARAM_I(7);
+    f32 x1 = PARAM_F(0);
+    f32 y1 = PARAM_F(1);
+    f32 z1 = PARAM_F(2);
+    f32 x2 = PARAM_F(3);
+    f32 y2 = PARAM_F(4);
+    f32 z2 = PARAM_F(5);
+    s32 model1 = PARAM_I(6);
+    s32 model2 = PARAM_I(7);
     bool found = false;
-    u8* foundPed = NULL;
-    for (s32 i = D_00487A94[2] - 1; i >= 0 && !found; i--) {
-        u8* ped = NULL;
-        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
-            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+    CPed* foundPed = NULL;
+    s32 poolSize = D_00487A94[2];
+    for (s32 i = poolSize - 1; i >= 0 && !found; i--) {
+        CPed* ped = NULL;
+        u8* flags = (u8*)D_00487A94[1];
+        if (i < poolSize && (flags[i] & 0x80) == 0) {
+            ped = (CPed*)(D_00487A94[0] + i * 0xD20);
         }
-        if (ped != NULL && *(s32*)(ped + 0x8F4) == 1 && FUN_001fd9e0(ped) != 0 &&
-            (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
-            *(s64*)(ped + 0x1C8) >= 0 &&
-            (*(s16*)(ped + 0x56) == m1 || *(s16*)(ped + 0x56) == m2) &&
+        if (ped != NULL &&
+            ped->CharCreatedBy == CPed::RANDOM_CHAR &&
+            FUN_001fd9e0(ped) != 0 &&
+            (ped->m_nFlags & 0x100000000ULL) == 0 &&
+            (s64)ped->m_nPedFlags0 >= 0 &&
+            (ped->m_nModelIndex == model1 || ped->m_nModelIndex == model2) &&
             FUN_003a6238(x1, y1, z1, x2, y2, z2, ped) != 0) {
             D_004CD3E0 = i;
-            FUN_00219590(ped, 2);
-            *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+            FUN_00219590(ped, CPed::MISSION_CHAR);
+            ped->bRespondsToThreats = 0;
             if (script[0x20A] != 0) {
-                s32 h = FUN_004701b8(D_00487A94, ped);
-                FUN_00253d80(0x50C970, h, 2, script);
+                s32 handle = FUN_004701b8(D_00487A94, ped);
+                FUN_00253d80(0x50C970, handle, 2, script);
             }
             foundPed = ped;
             found = true;
@@ -5691,10 +5701,11 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c858);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041ca98(u8* script) {
+s32 ScriptCheckCharArmour(u8* script) __asm__("FUN_0041ca98");
+s32 ScriptCheckCharArmour(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, *(f32*)(ped + 0x4E8) > (f32)PARAM_I(1));
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, ped->m_fArmour > (f32)PARAM_I(1));
     return 0;
 }
 #else
@@ -5702,10 +5713,11 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ca98);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041cb90(u8* script) {
+s32 ScriptCheckCharPedType(u8* script) __asm__("FUN_0041cb90");
+s32 ScriptCheckCharPedType(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, *(s32*)(ped + 0x550) == PARAM_I(1));
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, ped->m_nPedType == PARAM_I(1));
     return 0;
 }
 #else
