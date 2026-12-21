@@ -1089,11 +1089,22 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2f08);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d30b8(u8* script) {
+struct PedObjTargetView {
+    u8 pad_00[0x918];
+    u64 flags918;
+    s32 value920;
+};
+
+struct PedObjTargetHandle {
+    PedObjTargetView* target;
+};
+
+s32 ProcessScriptGetPedObjTargetValue(u8* script) __asm__("FUN_002d30b8");
+s32 ProcessScriptGetPedObjTargetValue(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    D_0050DEF8[0] = *(s32*)(*obj + 0x920);
+    PedObjTargetHandle* handle = (PedObjTargetHandle*)FUN_00237fb0(ped);
+    D_0050DEF8[0] = handle->target->value920;
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
@@ -1102,7 +1113,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d30b8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3138(u8* script) {
+s32 ProcessScriptTriggerState3aace0(u8* script) __asm__("FUN_002d3138");
+s32 ProcessScriptTriggerState3aace0(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     FUN_003aace0(D_0050DEF8[0]);
     return 0;
@@ -1112,15 +1124,16 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3138);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3178(u8* script) {
+s32 ProcessScriptSetPedObjTargetFlag(u8* script) __asm__("FUN_002d3178");
+s32 ProcessScriptSetPedObjTargetFlag(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    s32 p = *obj;
+    PedObjTargetHandle* handle = (PedObjTargetHandle*)FUN_00237fb0(ped);
+    PedObjTargetView* target = handle->target;
     if (D_0050DEF8[1] == 0) {
-        *(u64*)(p + 0x918) &= ~0x1000000000000ULL;
+        target->flags918 &= ~0x1000000000000ULL;
     } else {
-        *(u64*)(p + 0x918) |= 0x1000000000000ULL;
+        target->flags918 |= 0x1000000000000ULL;
         FUN_00199a20();
     }
     return 0;
