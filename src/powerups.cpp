@@ -457,168 +457,152 @@ extern "C" {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
+namespace {
+    extern "C" {
+        void SetNextPathNode(CPed* ped, CPathNode* node) __asm__("FUN_002186b0");
+        void ClearNextPathNode(CPed* ped) __asm__("FUN_00218750");
+        s32 HasNextPathNode(CPed* ped) __asm__("FUN_00218758");
+        void GetNextPathNodeOffset(CPed* ped, CVectorPad* outOffset) __asm__("FUN_00218788");
+        void GetNextPathNodePos(CPed* ped, CVectorPad* outPos) __asm__("FUN_00218818");
+        void GetPedSeekPos(CVectorPad* outPos, CPed* ped) __asm__("FUN_002189e0");
+        s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos,
+                                   u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels,
+                                   s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
+        s32 GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2,
+                                  s32 buildings, s32 vehicles, s32 peds,
+                                  s32 objects, s32 dummies, s32 doSeeThroughCheck) __asm__("FUN_0018fc88");
+    }
+
+    inline CPathNode* GetConnectedPathNode(const CPathNode* node, s32 linkIndex) {
+        CPathFind* paths = D_00487490;
+        const u16 nodeIdx = paths->m_connections[node->m_firstLink + linkIndex] & 0x3FFF;
+        return &paths->m_pathNodes[nodeIdx];
+    }
+
+    inline void TestSeekCandidateNode(CPed* ped, CPathNode* candidate,
+                                      CPathNode* firstHop, CPathNode* closestNode,
+                                      f32& farDistX, f32& farDistY,
+                                      f32& closeDistX, f32& closeDistY) {
+        CVectorPad seekPos;
+        GetPedSeekPos(&seekPos, ped);
+        const CVectorPad candidatePos = candidate->GetPos();
+        const f32 dx = seekPos.x - candidatePos.x;
+        const f32 dy = seekPos.y - candidatePos.y;
+        const f32 distSq = dx * dx + dy * dy;
+
+        if (distSq < farDistX * farDistX + farDistY * farDistY) {
+            if (distSq < closeDistX * closeDistX + closeDistY * closeDistY) {
+                SetNextPathNode(ped, firstHop);
+                farDistX = dx;
+                farDistY = dy;
+            } else {
+                SetNextPathNode(ped, closestNode);
+                closeDistX = dx;
+                closeDistY = dy;
+            }
+        }
+    }
+}
+
+s32 FindBestCoordsFromNodes(CPed* ped, CVectorPad* seekPos, CVectorPad* outPos) __asm__("FUN_00307900");
+
+// Logic-verified against SLUS_215.90 (CPed::FindBestCoordsFromNodes).
 // Searches up to four connected path-node hops from the nearest node to the
 // ped and stores the first hop toward the closest reachable node.
-extern "C" s32 FUN_00307900(CPed* ped, CVectorPad* seekPos, CVectorPad* outPos) {
-    if (FUN_00218758(ped) != 0) {
-        return 0;
-    }
-    if ((ped->m_nPedFlags0 & 0x40000000ULL) == 0) {
+s32 FindBestCoordsFromNodes(CPed* ped, CVectorPad* seekPos, CVectorPad* outPos) {
+    (void)seekPos;
+
+    if (HasNextPathNode(ped) != 0 || !ped->bUsePedNodeSeek) {
         return 0;
     }
 
-    CPedModelInfo* modelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(ped->m_nModelIndex);
+    CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(ped->m_nModelIndex));
     CVectorPad searchPos = ped->m_matrix.pos;
-    s32 node0Idx = FUN_00268880(999999.875f, D_00487490, &searchPos, 1, 0, 0, 0, 0,
-                                modelInfo->m_pedStatType == 0x27 ? 1 : 0);
+    const s32 closestNodeIdx = FindNodeClosestToCoors(999999.875f, D_00487490, &searchPos, 1,
+                                                      0, 0, 0, 0,
+                                                      modelInfo->m_pedStatType == 0x27 ? 1 : 0);
 
-    CVectorPad losTo;
-    CVectorPad tmpPos;
-    FUN_002189e0(&tmpPos, ped);
-    losTo.x = tmpPos.x;
-    FUN_002189e0(&tmpPos, ped);
-    losTo.y = tmpPos.y;
-    FUN_002189e0(&tmpPos, ped);
-    losTo.z = tmpPos.z + 1.0f;
-    if (FUN_0018fc88(&ped->m_matrix.pos, &losTo, 1, 0, 0, 1, 0, 0) != 0) {
+    CVectorPad losTarget;
+    CVectorPad tmpSeekPos;
+    GetPedSeekPos(&tmpSeekPos, ped);
+    losTarget.x = tmpSeekPos.x;
+    GetPedSeekPos(&tmpSeekPos, ped);
+    losTarget.y = tmpSeekPos.y;
+    GetPedSeekPos(&tmpSeekPos, ped);
+    losTarget.z = tmpSeekPos.z + 1.0f;
+
+    if (GetIsLineOfSightClear(&ped->m_matrix.pos, &losTarget, 1, 0, 0, 1, 0, 0) != 0) {
         return 0;
     }
 
-    CPathNode* node0 = &D_00487490->m_pathNodes[node0Idx];
+    CPathNode* closestNode = &D_00487490->m_pathNodes[closestNodeIdx];
+    ClearNextPathNode(ped);
 
-    FUN_00218750(ped);
+    CVectorPad pedSeekPos;
+    GetPedSeekPos(&pedSeekPos, ped);
+    const f32 baseDistX = pedSeekPos.x - ped->m_matrix.pos.x;
+    const f32 baseDistY = pedSeekPos.y - ped->m_matrix.pos.y;
 
-    CVectorPad pedPos;
-    FUN_002189e0(&pedPos, ped);
-    const f32 baseX = pedPos.x - ped->m_matrix.pos.x;
-    const f32 baseY = pedPos.y - ped->m_matrix.pos.y;
+    f32 farDistX = baseDistX;
+    f32 farDistY = baseDistY;
 
-    f32 thresholdAx = baseX;
-    f32 thresholdAy = baseY;
+    CVectorPad closestSeekPos;
+    GetPedSeekPos(&closestSeekPos, ped);
+    const CVectorPad closestNodePos = closestNode->GetPos();
+    f32 closeDistX = closestSeekPos.x - closestNodePos.x;
+    f32 closeDistY = closestSeekPos.y - closestNodePos.y;
 
-    CVectorPad pedPos2;
-    FUN_002189e0(&pedPos2, ped);
-    CVectorPad node0Pos = node0->GetPos();
-    f32 thresholdBx = pedPos2.x - node0Pos.x;
-    f32 thresholdBy = pedPos2.y - node0Pos.y;
+    const s32 numLinks0 = static_cast<s32>(closestNode->NumLinks());
+    for (s32 link0 = 0; link0 < numLinks0; link0++) {
+        CPathNode* hop1 = GetConnectedPathNode(closestNode, link0);
+        if (hop1 == NULL) {
+            continue;
+        }
+        TestSeekCandidateNode(ped, hop1, hop1, closestNode,
+                              farDistX, farDistY, closeDistX, closeDistY);
 
-    CPathNode* node1 = NULL;
-    for (s32 i1 = 0; i1 < (s32)node0->NumLinks(); i1++) {
-        CPathFind* paths1 = D_00487490;
-        u16 idx1 = paths1->m_connections[node0->m_firstLink + i1] & 0x3FFF;
-        node1 = &paths1->m_pathNodes[idx1];
-        if (node1 != NULL) {
-            CVectorPad pedPos1;
-            FUN_002189e0(&pedPos1, ped);
-            CVectorPad node1Pos = node1->GetPos();
-            f32 dx1 = pedPos1.x - node1Pos.x;
-            f32 dy1 = pedPos1.y - node1Pos.y;
-            f32 dist1Sq = dx1 * dx1 + dy1 * dy1;
-            if (dist1Sq < thresholdAx * thresholdAx + thresholdAy * thresholdAy) {
-                if (dist1Sq < thresholdBx * thresholdBx + thresholdBy * thresholdBy) {
-                    FUN_002186b0(ped, node1);
-                    thresholdAx = dx1;
-                    thresholdAy = dy1;
-                } else {
-                    FUN_002186b0(ped, node0);
-                    thresholdBx = dx1;
-                    thresholdBy = dy1;
-                }
+        const s32 numLinks1 = static_cast<s32>(hop1->NumLinks());
+        for (s32 link1 = 0; link1 < numLinks1; link1++) {
+            CPathNode* hop2 = GetConnectedPathNode(hop1, link1);
+            if (hop2 == NULL || hop2 == closestNode) {
+                continue;
             }
+            TestSeekCandidateNode(ped, hop2, hop1, closestNode,
+                                  farDistX, farDistY, closeDistX, closeDistY);
 
-            if (node1->NumLinks() != 0) {
-                for (s32 i2 = 0; i2 < (s32)node1->NumLinks(); i2++) {
-                    CPathFind* paths2 = D_00487490;
-                    u16 idx2 = paths2->m_connections[node1->m_firstLink + i2] & 0x3FFF;
-                    CPathNode* node2 = &paths2->m_pathNodes[idx2];
-                    if (node2 != NULL && node2 != node0) {
-                        CVectorPad pedPos2Now;
-                        FUN_002189e0(&pedPos2Now, ped);
-                        CVectorPad node2Pos = node2->GetPos();
-                        f32 dx2 = pedPos2Now.x - node2Pos.x;
-                        f32 dy2 = pedPos2Now.y - node2Pos.y;
-                        f32 dist2Sq = dx2 * dx2 + dy2 * dy2;
-                        if (dist2Sq < thresholdAx * thresholdAx + thresholdAy * thresholdAy) {
-                            if (dist2Sq < thresholdBx * thresholdBx + thresholdBy * thresholdBy) {
-                                FUN_002186b0(ped, node1);
-                                thresholdAx = dx2;
-                                thresholdAy = dy2;
-                            } else {
-                                FUN_002186b0(ped, node0);
-                                thresholdBx = dx2;
-                                thresholdBy = dy2;
-                            }
-                        }
+            const s32 numLinks2 = static_cast<s32>(hop2->NumLinks());
+            for (s32 link2 = 0; link2 < numLinks2; link2++) {
+                CPathNode* hop3 = GetConnectedPathNode(hop2, link2);
+                if (hop3 == NULL || hop3 == hop1) {
+                    continue;
+                }
+                TestSeekCandidateNode(ped, hop3, hop1, closestNode,
+                                      farDistX, farDistY, closeDistX, closeDistY);
 
-                        if (node2->NumLinks() != 0) {
-                            for (s32 i3 = 0; i3 < (s32)node2->NumLinks(); i3++) {
-                                CPathFind* paths3 = D_00487490;
-                                u16 idx3 = paths3->m_connections[node2->m_firstLink + i3] & 0x3FFF;
-                                CPathNode* node3 = &paths3->m_pathNodes[idx3];
-                                if (node3 != NULL && node3 != node1) {
-                                    CVectorPad pedPos3;
-                                    FUN_002189e0(&pedPos3, ped);
-                                    CVectorPad node3Pos = node3->GetPos();
-                                    f32 dx3 = pedPos3.x - node3Pos.x;
-                                    f32 dy3 = pedPos3.y - node3Pos.y;
-                                    f32 dist3Sq = dx3 * dx3 + dy3 * dy3;
-                                    if (dist3Sq < thresholdAx * thresholdAx + thresholdAy * thresholdAy) {
-                                        if (dist3Sq < thresholdBx * thresholdBx + thresholdBy * thresholdBy) {
-                                            FUN_002186b0(ped, node1);
-                                            thresholdAx = dx3;
-                                            thresholdAy = dy3;
-                                        } else {
-                                            FUN_002186b0(ped, node0);
-                                            thresholdBx = dx3;
-                                            thresholdBy = dy3;
-                                        }
-                                    }
-
-                                    if (node3->NumLinks() != 0) {
-                                        for (s32 i4 = 0; i4 < (s32)node3->NumLinks(); i4++) {
-                                            CPathFind* paths4 = D_00487490;
-                                            u16 idx4 = paths4->m_connections[node3->m_firstLink + i4] & 0x3FFF;
-                                            CPathNode* node4 = &paths4->m_pathNodes[idx4];
-                                            if (node4 != NULL && node4 != node2) {
-                                                CVectorPad pedPos4;
-                                                FUN_002189e0(&pedPos4, ped);
-                                                CVectorPad node4Pos = node4->GetPos();
-                                                f32 dx4 = pedPos4.x - node4Pos.x;
-                                                f32 dy4 = pedPos4.y - node4Pos.y;
-                                                f32 dist4Sq = dx4 * dx4 + dy4 * dy4;
-                                                if (dist4Sq < thresholdAx * thresholdAx + thresholdAy * thresholdAy) {
-                                                    if (dist4Sq < thresholdBx * thresholdBx + thresholdBy * thresholdBy) {
-                                                        FUN_002186b0(ped, node1);
-                                                        thresholdAx = dx4;
-                                                        thresholdAy = dy4;
-                                                    } else {
-                                                        FUN_002186b0(ped, node0);
-                                                        thresholdBx = dx4;
-                                                        thresholdBy = dy4;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                const s32 numLinks3 = static_cast<s32>(hop3->NumLinks());
+                for (s32 link3 = 0; link3 < numLinks3; link3++) {
+                    CPathNode* hop4 = GetConnectedPathNode(hop3, link3);
+                    if (hop4 == NULL || hop4 == hop2) {
+                        continue;
                     }
+                    TestSeekCandidateNode(ped, hop4, hop1, closestNode,
+                                          farDistX, farDistY, closeDistX, closeDistY);
                 }
             }
         }
     }
 
-    if (FUN_00218758(ped) != 0) {
-        CVectorPad foundPos;
-        FUN_00218788(ped, &foundPos);
-        if (foundPos.x * foundPos.x + foundPos.y * foundPos.y < baseX * baseX + baseY * baseY) {
-            FUN_00218818(ped, outPos);
+    if (HasNextPathNode(ped) != 0) {
+        CVectorPad foundOffset;
+        GetNextPathNodeOffset(ped, &foundOffset);
+        if (foundOffset.x * foundOffset.x + foundOffset.y * foundOffset.y <
+            baseDistX * baseDistX + baseDistY * baseDistY) {
+            GetNextPathNodePos(ped, outPos);
             return 1;
         }
-        FUN_00218750(ped);
+        ClearNextPathNode(ped);
     }
+
     return 0;
 }
 #else
