@@ -2436,7 +2436,8 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412ae0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00412be0(u8* script) {
+extern "C" s32 ScriptCmd_SetCharCoordinatesNoOffset(u8* script) __asm__("FUN_00412be0");
+s32 ScriptCmd_SetCharCoordinatesNoOffset(u8* script) {
     CollectParameters(script, 4);
     u8* ped = GetPed(PARAM_I(0));
     f32 x = PARAM_F(1);
@@ -2445,7 +2446,7 @@ s32 FUN_00412be0(u8* script) {
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    FUN_004126b0(x, y, z, script, ped, (s32)(script + 0x20F), 1);
+    Script_SetCharCoordinates(x, y, z, script, ped, (s32)(script + 0x20F), 1);
     return 0;
 }
 #else
