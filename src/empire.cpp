@@ -225,8 +225,9 @@ extern "C" {
     extern s32 D_00487AB8;
 
     void FUN_0046ffb8(void);
-    s32 FUN_00290c28(s32 val);
-    s32 FUN_00290c58(s32 val);
+    s32 GetMinutesFromSeconds(s32 totalSeconds) __asm__("FUN_00290c28");
+    s32 GetSecondsRemainder(s32 totalSeconds) __asm__("FUN_00290c58");
+    s32 GetCamTargetBoatOffsetZ(CCam* cam, f32* outZ) __asm__("FUN_00292440");
     s32 FUN_0028a578(void);
     s32 FUN_0028a5c8(void);
     const char* FUN_0028ace0(f32 val);
@@ -290,8 +291,8 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
 #define FASTEST_TIME_IND(val, str, indent) \
     do { \
         if (counter == rowIdx) { \
-            s32 min = FUN_00290c28(val); \
-            s32 sec = FUN_00290c58(val); \
+            s32 min = GetMinutesFromSeconds(val); \
+            s32 sec = GetSecondsRemainder(val); \
             BuildStatLine((str), &min, 0, &sec, 1, (indent)); \
             return 0; \
         } \
@@ -1302,6 +1303,23 @@ extern "C" void FUN_0028fab8(void* buf, u32 size) {
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028fab8);
 #endif
 
+#ifdef NON_MATCHING
+s32 GetMinutesFromSeconds(s32 totalSeconds) {
+    s32 minutes = 0;
+    while (totalSeconds >= 60) {
+        totalSeconds -= 60;
+        minutes++;
+    }
+    return minutes;
+}
+
+s32 GetSecondsRemainder(s32 totalSeconds) {
+    while (totalSeconds >= 60) {
+        totalSeconds -= 60;
+    }
+    return totalSeconds >= 0 ? totalSeconds : -totalSeconds;
+}
+#else
 extern "C" s32 FUN_00290c28(s32 val) {
     s32 count = 0;
     while (val >= 60) {
@@ -1317,6 +1335,7 @@ extern "C" s32 FUN_00290c58(s32 val) {
     }
     return val > -1 ? val : -val;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1698,6 +1717,25 @@ void CCam::ClipIfPedInFrontOfPlayer(void) {
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002921d8);
 #endif
 
+#ifdef NON_MATCHING
+s32 GetCamTargetBoatOffsetZ(CCam* cam, f32* outZ) {
+    CEntity* target = cam->CamTargetEntity;
+    if (target == NULL) {
+        return 0;
+    }
+    CVehicleModelInfo* modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(target->m_nModelIndex);
+    struct BoatCamHandling {
+        u8 pad00[0x1C];
+        f32 camOffsetZ;
+    };
+    BoatCamHandling* handling = (BoatCamHandling*)modelInfo->m_pHandling168;
+    if (handling != NULL) {
+        *outZ = handling->camOffsetZ;
+        return 1;
+    }
+    return 0;
+}
+#else
 extern "C" s32 FUN_00292440(s32 cam, f32* outZ) {
     CEntity* target = *(CEntity**)(cam + 0x70);
     if (target == 0) {
@@ -1712,6 +1750,7 @@ extern "C" s32 FUN_00292440(s32 cam, f32* outZ) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CCam::GetVectorsReadyForRW(void) {
@@ -2051,7 +2090,7 @@ void CCam::LookLeftRight(s32 dir) {
         } else if (Mode == MODE_BEHINDBOAT) {
             Dist = 9.0f;
             f32 Offset = 0.0f;
-            if (FUN_00292440((s32)this, &Offset) != 0 && FUN_0040d408() == 0) {
+            if (GetCamTargetBoatOffsetZ(this, &Offset) != 0 && FUN_0040d408() == 0) {
                 Source.z = TargetCoors.z + Offset;
             }
         } else {
