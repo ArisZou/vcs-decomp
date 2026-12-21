@@ -3685,30 +3685,51 @@ u32 FUN_00276648(void* mgr, s32 port) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00276670(void* mgr, s32 port) {
-    s32 m = (s32)mgr;
-    FUN_002751d8(m, *(s32*)(m + 0x94), (void*)(*(s32*)(m + 0x94) * 0x4c0 + m + 0xd4));
-    if (*(s32*)(m + 0x54) != 0x1b) {
+struct McSaveDirEntry {
+    u16 attr;        // 0x00 (slot + 0x114 + i * 0x40)
+    u8 pad02[0x0a];
+    char name[0x34]; // 0x0c (slot + 0x120 + i * 0x40)
+};
+
+struct McSavePortSlot {
+    u8 pad00[0xcc];
+    s32 freeClusters; // 0xcc
+    u8 padD0[0x04];
+    char dirName[1];  // 0xd4
+    char saveName[0x3f]; // 0xd5
+    McSaveDirEntry entries[14]; // 0x114
+    u8 pad494[0x2c];
+};
+
+u32 MemoryCard_DeleteSaveDir(void* mgr, s32 port) __asm__("FUN_00276670");
+u32 MemoryCard_DeleteSaveDir(void* mgr, s32 port) {
+    const s32 kMcOk = 0x1b;
+    McManager* cardMgr = static_cast<McManager*>(mgr);
+    McSavePortSlot* slots = static_cast<McSavePortSlot*>(mgr);
+
+    FUN_002751d8(reinterpret_cast<s32>(mgr), cardMgr->activePort, slots[cardMgr->activePort].dirName);
+    if (cardMgr->status != kMcOk) {
         return 0;
     }
-    FUN_00275068(m, port);
-    FUN_00275aa8(m, port, D_004B01C0);
-    s32 base = port * 0x4c0 + m;
-    s32 pName = base + 0x4a0;
-    s32 pEntry = base + 0x380;
-    for (s32 i = 0xe; i > 1; i--) {
-        if ((*(u16*)(pEntry + 0x114) & 3) != 0 && *(u8*)(pEntry + 0x120) != 0 &&
-            FUN_0045d41c((void*)(base + 0xd5), (void*)pName) != 0 &&
-            FUN_0045d41c(D_004B01C0, (void*)pName) != 0) {
-            FUN_00275aa8(m, port, (void*)pName);
+
+    FUN_00275068(reinterpret_cast<s32>(mgr), port);
+    FUN_00275aa8(reinterpret_cast<s32>(mgr), port, D_004B01C0);
+
+    McSavePortSlot* slot = &slots[port];
+    McSaveDirEntry* entry = &slot->entries[14];
+    for (s32 i = 14; i > 1; i--) {
+        if ((entry->attr & 3) != 0 && entry->name[0] != '\0' &&
+            FUN_0045d41c(slot->saveName, entry->name) != 0 &&
+            FUN_0045d41c(D_004B01C0, entry->name) != 0) {
+            FUN_00275aa8(reinterpret_cast<s32>(mgr), port, entry->name);
         }
-        pName -= 0x40;
-        pEntry -= 0x40;
+        entry--;
     }
-    FUN_00275aa8(m, port, (void*)(base + 0xd5));
-    FUN_002751d8(m, *(s32*)(m + 0x94), D_004B01D8);
-    FUN_00275aa8(m, port, (void*)(*(s32*)(m + 0x94) * 0x4c0 + m + 0xd4));
-    return *(s32*)(m + 0x54) == 0x1b;
+
+    FUN_00275aa8(reinterpret_cast<s32>(mgr), port, slot->saveName);
+    FUN_002751d8(reinterpret_cast<s32>(mgr), cardMgr->activePort, D_004B01D8);
+    FUN_00275aa8(reinterpret_cast<s32>(mgr), port, slots[cardMgr->activePort].dirName);
+    return cardMgr->status == kMcOk;
 }
 #else
 __asm__(".balign 8\n");
@@ -3720,52 +3741,79 @@ s32 FUN_002767f0(void) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00276800(void* mgr, s32 slot, u32 a2, s32* fd) {
-    u8 root[4];
-    s32 m = (s32)mgr;
-    FUN_00274eb0((s32)D_00510480, slot, 0, 0, 1, 1);
-    if (*(s32*)(m + 0x54) != 0x1b) {
+u32 MemoryCard_CreateSaveDir(void* mgr, s32 slot, u32 saveSlot, s32* outFd) __asm__("FUN_00276800");
+u32 MemoryCard_CreateSaveDir(void* mgr, s32 slot, u32 saveSlot, s32* outFd) {
+    (void)saveSlot;
+    const s32 kMcOk = 0x1b;
+    const s32 kMcNoSpace = 0x0f;
+    const s32 kMcFormatted = 0x1a;
+    const s32 kMinFreeClusters = 0x146;
+
+    u8 rootPath[4];
+    s32 mgrAddr = reinterpret_cast<s32>(mgr);
+    s32 globalMgrAddr = reinterpret_cast<s32>(D_00510480);
+    McManager* cardMgr = static_cast<McManager*>(mgr);
+    McSavePortSlot* slots = static_cast<McSavePortSlot*>(mgr);
+
+    FUN_00274eb0(globalMgrAddr, slot, 0, 0, 1, 1);
+    if (cardMgr->status != kMcOk) {
         return 0;
     }
-    s32 hasIcon = FUN_00276648(mgr, *(s32*)(m + 0x94));
-    if (*(s32*)(*(s32*)(m + 0x94) * 0x4c0 + m + 0xcc) < 0x146 - hasIcon) {
-        *(s32*)(m + 0x54) = 0xf;
+
+    s32 hasIcon = FUN_00276648(mgr, cardMgr->activePort);
+    if (slots[cardMgr->activePort].freeClusters < kMinFreeClusters - hasIcon) {
+        cardMgr->status = kMcNoSpace;
         return 0;
     }
-    root[0] = D_004B01D8[0];
-    root[1] = D_004B01D8[1];
-    FUN_002751d8((s32)D_00510480, 0, root);
-    if (*(s32*)(m + 0x54) != 0x1b) {
+
+    rootPath[0] = D_004B01D8[0];
+    rootPath[1] = D_004B01D8[1];
+    FUN_002751d8(globalMgrAddr, 0, rootPath);
+    if (cardMgr->status != kMcOk) {
         return 0;
     }
-    s32 r = FUN_002760d8(m, 0, NULL);
-    if (*(s32*)(m + 0x54) != 0x1b) {
+
+    s32 dirResult = FUN_002760d8(mgrAddr, 0, NULL);
+    if (cardMgr->status != kMcOk) {
         return 0;
     }
-    if (r != 0x1a || FUN_00275128(m, 0, (void*)(m + 0xd4)) == 0x1b) {
-        FUN_002751d8(m, 0, (void*)(m + 0xd4));
-        if (*(s32*)(m + 0x54) != 0x1b) {
+
+    if (dirResult != kMcFormatted || FUN_00275128(mgrAddr, 0, slots[0].dirName) == kMcOk) {
+        FUN_002751d8(mgrAddr, 0, slots[0].dirName);
+        if (cardMgr->status != kMcOk) {
             return 0;
         }
-        FUN_00275068(m, 0);
-        if (*(s32*)(m + 0x54) != 0x1b) {
+        FUN_00275068(mgrAddr, 0);
+        if (cardMgr->status != kMcOk) {
             return 0;
         }
-        s32 f0 = FUN_00274c08((s32)D_00510480, 0, D_004B01C0);
-        if (*(s32*)(m + 0x54) != 0x1b) return 0;
-        s32 f1 = FUN_00274c08((s32)D_00510480, 0, D_004875C0);
-        if (*(s32*)(m + 0x54) != 0x1b) return 0;
-        s32 f2 = FUN_00274c08((s32)D_00510480, 0, D_004875D0);
-        if (*(s32*)(m + 0x54) != 0x1b) return 0;
-        s32 f3 = FUN_00274c08((s32)D_00510480, 0, D_004875E0);
-        if (*(s32*)(m + 0x54) != 0x1b) return 0;
-        if (((f3 != 0 && f2 != 0 && f1 != 0 && f0 != 0) ||
-             (FUN_002754a8(mgr, 0, (u32*)fd) != 0 && FUN_00275508(m, 0) != 0)) &&
-            FUN_00276190(mgr, 0, (void*)(slot * 0x4c0 + m + 0xd5)) != 0) {
+
+        s32 hasFile0 = FUN_00274c08(globalMgrAddr, 0, D_004B01C0);
+        if (cardMgr->status != kMcOk) {
+            return 0;
+        }
+        s32 hasFile1 = FUN_00274c08(globalMgrAddr, 0, D_004875C0);
+        if (cardMgr->status != kMcOk) {
+            return 0;
+        }
+        s32 hasFile2 = FUN_00274c08(globalMgrAddr, 0, D_004875D0);
+        if (cardMgr->status != kMcOk) {
+            return 0;
+        }
+        s32 hasFile3 = FUN_00274c08(globalMgrAddr, 0, D_004875E0);
+        if (cardMgr->status != kMcOk) {
+            return 0;
+        }
+
+        bool allFilesExist = (hasFile3 != 0 && hasFile2 != 0 && hasFile1 != 0 && hasFile0 != 0);
+        if ((allFilesExist ||
+             (FUN_002754a8(mgr, 0, reinterpret_cast<u32*>(outFd)) != 0 && FUN_00275508(mgrAddr, 0) != 0)) &&
+            FUN_00276190(mgr, 0, slots[slot].saveName) != 0) {
             return 1;
         }
-        FUN_00275890(m, (u32)*fd);
+        FUN_00275890(mgrAddr, static_cast<u32>(*outFd));
     }
+
     FUN_00276670(mgr, 0);
     return 0;
 }
@@ -3795,7 +3843,10 @@ u32 FUN_00276ab0(void* mgr, s32 port) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00276bf0(void* mgr, s32 port) {
+s32 MemoryCard_LoadSaveFile(void* mgr, s32 port) __asm__("FUN_00276bf0");
+s32 MemoryCard_LoadSaveFile(void* mgr, s32 port) {
+    (void)mgr;
+    (void)port;
     return 0;
 }
 #else
