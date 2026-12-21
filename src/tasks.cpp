@@ -719,9 +719,9 @@ extern "C" {
     void RemovePedFromVehicle(struct TaskPed* ped = 0, u64 taskState = 0) __asm__("FUN_00219f08");
     void FUN_00219ff8(u64 _a0 = 0, u64 _a1 = 0);
     u32 GetPedWeaponAnimGroup(struct TaskPed* ped = 0) __asm__("FUN_0021a000");
-    u32 FUN_0021a0d8(f32 param_1 = 0, s32 param_2 = 0);
-    void FUN_0021a158(s32 param_1 = 0, u64 param_2 = 0);
-    void FUN_0021a178(s64 param_1 = 0, s64 param_2 = 0);
+    u32 IsPedWithinVehicleDropHeight(f32 groundZ = 0.0f, struct TaskPed* ped = 0) __asm__("FUN_0021a0d8");
+    void IsPedWithinEntityDropHeight(struct TaskMatrixEntity* entity = 0, struct TaskPed* ped = 0) __asm__("FUN_0021a158");
+    void ResetTaskGroundCache(s64 force = 0, s64 mode = 0) __asm__("FUN_0021a178");
     void FUN_0021a1f0(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021a210(u32 param_1 = 0, u32 param_2 = 0, u32 param_3 = 0, u64 param_4 = 0);
     void FUN_0021a2b0(u64 param_1 = 0, u32 * param_2 = 0);
@@ -3001,67 +3001,54 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a000);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021A0D0);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_0021a0d8(f32 param_1, s32 param_2)
+u32 IsPedWithinVehicleDropHeight(f32 groundZ, TaskPed* ped)
 {
-  s32 iVar1;
-  u32 uVar2;
-  s64 lVar3;
-  
-  lVar3 = IsPedInVehicle();
-  uVar2 = 1;
-  if (lVar3 != 0) {
-    if (*(s32 *)(param_2 + 0x480) == 0) {
-      uVar2 = 1;
-    }
-    else {
-      iVar1 = *(s32 *)(*(s32 *)(param_2 + 0x480) + 0x354);
-      if (((iVar1 == 5) || (uVar2 = 1, iVar1 == 4)) &&
-         (uVar2 = 0, *(f32 *)(param_2 + 0x38) - param_1 <= 3.0f)) {
-        uVar2 = 1;
-      }
-    }
+  if (IsPedInVehicle(ped) == 0) {
+    return 1;
   }
-  return uVar2;
+
+  TaskPedVehicle* vehicle = ped->vehicle;
+  if (vehicle == NULL) {
+    return 1;
+  }
+
+  s32 vehicleType = vehicle->vehicleType;
+  if ((vehicleType == 5 || vehicleType == 4) && (ped->matrix[14] - groundZ > 3.0f)) {
+    return 0;
+  }
+  return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a0d8);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021a158(s32 param_1, u64 param_2)
+void IsPedWithinEntityDropHeight(TaskMatrixEntity* entity, TaskPed* ped)
 {
-  FUN_0021a0d8(*(u32 *)(param_1 + 0x38),param_2);
-  return;
+  IsPedWithinVehicleDropHeight(entity->matrix[14], ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a158);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021a178(s64 param_1, s64 param_2)
+void ResetTaskGroundCache(s64 force, s64 mode)
 {
-  bool bVar1;
-  s32 iVar2;
-  
-  if ((param_2 == 0xffff) && (param_1 != 0)) {
+  if (mode == 0xffff && force != 0) {
     D_004FE9A0 = 0;
-    D_004FE9A8 = 0xbf000000;
     D_004FE9A4 = 0;
-    iVar2 = 0x1e;
-    do {
-      bVar1 = iVar2 != -1;
-      iVar2 = iVar2 + -1;
-    } while (bVar1);
-    D_004FF1B8 = 0xbf800000;
+    D_004FE9A8 = 0xbf000000;
+    for (s32 i = 0x1e; i >= 0; i--) {
+    }
     D_004FF1B0 = 0xbf800000;
     D_004FF1B4 = 0xbf800000;
+    D_004FF1B8 = 0xbf800000;
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a178);
 #endif
 void FUN_0021a1f0(u64 _a0, u64 _a1)
 {
-  FUN_0021a178(1,0xffff);
+  ResetTaskGroundCache(1,0xffff);
   return;
 }
 __asm__(".balign 8\n");
