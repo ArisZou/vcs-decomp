@@ -105,6 +105,20 @@ s64 FUN_001000c0(CRunningScript* script) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// COMMAND_GENERATE_RANDOM_FLOAT_IN_RANGE
+s64 GenerateRandomFloatInRange(CRunningScript* script) __asm__("FUN_00100138");
+s64 GenerateRandomFloatInRange(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    f32 minVal = GET_FLOAT_PARAM(0);
+    f32 maxVal = GET_FLOAT_PARAM(1);
+    f32 random = FUN_004080b8();
+    SetFloatParam(0, minVal + (maxVal - minVal) * random);
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 s64 FUN_00100138(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     f32 lo = GET_FLOAT_PARAM(0);
@@ -114,7 +128,22 @@ s64 FUN_00100138(CRunningScript* script) {
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// COMMAND_GENERATE_RANDOM_INT_IN_RANGE
+s64 GenerateRandomIntInRange(CRunningScript* script) __asm__("FUN_001001d0");
+s64 GenerateRandomIntInRange(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    s32 minVal = GET_INT_PARAM(0);
+    s32 maxVal = GET_INT_PARAM(1);
+    u32 random = FUN_00408058();
+    GET_INT_PARAM(0) = minVal + (s32)(((u64)random * (u64)(s64)(maxVal - minVal)) >> 31);
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 s64 FUN_001001d0(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     s32 minVal = GET_INT_PARAM(0);
@@ -124,6 +153,7 @@ s64 FUN_001001d0(CRunningScript* script) {
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
+#endif
 
 s64 FUN_00100278(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
@@ -195,6 +225,19 @@ INCLUDE_ASM("asm/nonmatchings/script_math", FUN_00100470);
 INCLUDE_ASM("asm/nonmatchings/script_math", FUN_00100530);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// COMMAND_GET_DOT_PRODUCT_2D
+s64 GetDotProduct2D(CRunningScript* script) __asm__("FUN_00100628");
+s64 GetDotProduct2D(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    CVector2D v1(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1));
+    CVector2D v2(GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3));
+    SetFloatParam(0, DotProduct2D(v1, v2));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 s64 FUN_00100628(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
     f32 x1 = GET_FLOAT_PARAM(0);
@@ -205,6 +248,7 @@ s64 FUN_00100628(CRunningScript* script) {
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
+#endif
 
 s64 FUN_001006c8(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
