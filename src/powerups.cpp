@@ -1305,7 +1305,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a628);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030a700(CPed* ped, CVehicle* vehicle) {
+extern "C" void StartPedEnteringVehicleAsDriver(CPed* ped, CVehicle* vehicle) __asm__("FUN_0030a700");
+extern "C" void StartPedEnteringVehicleAsDriver(CPed* ped, CVehicle* vehicle) {
     if (FUN_001fd9e0(ped) != 0 &&
         ped->m_nPedState != 0x19 &&
         vehicle->m_pDriver == NULL) {
@@ -1330,7 +1331,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a700);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0030a7d0(CPed* ped) {
+extern "C" void ProcessEnterCarAsDriver(CPed* ped) __asm__("FUN_0030a7d0");
+extern "C" void ProcessEnterCarAsDriver(CPed* ped) {
     CVehicle* veh = ped->m_carInObjective;
     if (veh == NULL || veh->m_pDriver != NULL || FUN_003e9930(veh, ped) == 0) {
         FUN_00392f10(ped);
@@ -1368,7 +1370,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a7d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030a9e8(CPed* ped, CVehicle* veh) {
+extern "C" s32 HasRoomForPedToEnterVehicle(CPed* ped, CVehicle* veh) __asm__("FUN_0030a9e8");
+extern "C" s32 HasRoomForPedToEnterVehicle(CPed* ped, CVehicle* veh) {
     s32 group;
     s32 animId;
     if (veh->m_vehType == 6 || veh->m_vehType == 8) {
@@ -1381,7 +1384,7 @@ extern "C" s32 FUN_0030a9e8(CPed* ped, CVehicle* veh) {
         animId = 0x3D;
         group = 0;
     }
-    f32* params = (f32*)FUN_0030b280((u8*)D_004883A8, group, animId);
+    const f32* params = reinterpret_cast<const f32*>(FUN_0030b280(reinterpret_cast<u8*>(D_004883A8), group, animId));
     CVectorPad pos;
     pos.x = params[0];
     pos.y = params[1];
@@ -1389,7 +1392,8 @@ extern "C" s32 FUN_0030a9e8(CPed* ped, CVehicle* veh) {
     pos.pad = params[3];
     pos.z = 0.0f;
     typedef s32 (*RoomForPedFn)(CVehicle*, s32, CVectorPad*);
-    RoomForPedFn fn = (RoomForPedFn)((void**)veh->m_vtable)[0xB4 / 4];
+    void** vtable = static_cast<void**>(veh->m_vtable);
+    RoomForPedFn fn = (RoomForPedFn)vtable[0xB4 / 4];
     return fn(veh, 10, &pos) != 0;
 }
 #else
