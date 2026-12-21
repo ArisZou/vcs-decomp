@@ -695,8 +695,8 @@ extern "C" {
     void RandomizePedStateFlag38(struct TaskPed* ped = 0) __asm__("FUN_00219148");
     s32 FUN_002191b0(u64 param_1 = 0, s32 param_2 = 0);
     void StepPedStateBits34To36(struct TaskPed* ped = 0) __asm__("FUN_002191d0");
-    void FUN_00219258(u64 param_1 = 0);
-    u32 FUN_002192e0(s32 param_1 = 0);
+    void StepPedStateBits34To36Reverse(struct TaskPed* ped = 0) __asm__("FUN_00219258");
+    u32 CheckPedTaskStateFlags(struct TaskPed* ped = 0) __asm__("FUN_002192e0");
     void FUN_00219340(u64 param_1 = 0, s32 param_2 = 0);
     void FUN_00219418(s32 param_1 = 0, s64 param_2 = 0);
     u32 FUN_00219438(s32 param_1 = 0);
@@ -2432,46 +2432,32 @@ void StepPedStateBits34To36(TaskPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002191d0);
 #endif
 #ifdef NON_MATCHING
-void FUN_00219258(u64 param_1)
-{
-  u32 uVar1;
-  u64 uVar2;
-  s32 iVar3;
-  s32 iVar4;
-  
-  iVar4 = (s32)param_1;
-  uVar1 = (u32)(*(u64 *)(iVar4 + 0x1c8) >> 0x20);
-  if ((*(u64 *)(iVar4 + 0x1c8) & 0x4000000000ULL) == 0) {
-    iVar3 = (uVar1 >> 2 & 7) + 1;
+void StepPedStateBits34To36Reverse(TaskPed* ped) {
+  u64 stateFlags = ped->stateFlags1C8;
+  s32 value = (s32)((stateFlags >> 34) & 7);
+  if ((stateFlags & 0x4000000000ULL) == 0) {
+    value += 1;
+  } else {
+    value -= 1;
   }
-  else {
-    iVar3 = (uVar1 >> 2 & 7) - 1;
-  }
-  uVar2 = FUN_002191b0(param_1,iVar3);
-  *(u64 *)(iVar4 + 0x1c8) = *(u64 *)(iVar4 + 0x1c8) & 0xffffffe3ffffffffULL | (uVar2 & 7) << 0x22;
-  return;
+  u64 wrapped = (u64)FUN_002191b0((u64)ped, value);
+  ped->stateFlags1C8 = (ped->stateFlags1C8 & ~0x1c00000000ULL) | ((wrapped & 7) << 34);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219258);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_002192e0(s32 param_1)
-{
-  s32 iVar1;
-  u32 uVar2;
-  
-  iVar1 = *(s32 *)(param_1 + 0x8c4);
-  if (iVar1 != 0x3a) {
-    if (iVar1 == 0x41) {
+u32 CheckPedTaskStateFlags(TaskPed* ped) {
+  s32 taskState = ped->taskState8C4;
+  if (taskState != 0x3a) {
+    if (taskState == 0x41) {
       return 1;
     }
-    if (iVar1 == 0x2d) {
-      uVar2 = 0;
-      if (((*(u64 *)(param_1 + 0x1d0) & 0x1000) != 0) &&
-         (uVar2 = 1, (*(u64 *)(param_1 + 0x1c8) & 0x400000000000ULL) != 0)) {
-        uVar2 = 0;
+    if (taskState == 0x2d) {
+      if ((ped->stateFlags1D0 & 0x1000) != 0 && (ped->stateFlags1C8 & 0x400000000000ULL) == 0) {
+        return 1;
       }
-      return uVar2;
+      return 0;
     }
   }
   return 0;
