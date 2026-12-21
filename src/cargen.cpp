@@ -237,7 +237,7 @@ extern "C" {
     void FUN_0047aac8(void* p, f32 x, f32 y, f32 z);
     void FUN_003f2340(void* veh, void* frame, s32 state);
     CVectorPad FUN_0024a150(void);
-    s32 FUN_003da070(CCarGenerator*);
+    s32 CarGen_CheckIfWithinRangeOfAnyPlayers(CCarGenerator* gen) __asm__("FUN_003da070");
     void FUN_003da278(void);
     s32 FUN_003da360(f32, f32, f32, f32, s32, s32, s32, u8, u8, u8, u16, u16);
     void FUN_003968e8(void*, s32, u16, s32, s32, s64, s32, s32);
@@ -317,7 +317,7 @@ extern "C" {
     void* FUN_0019c200(void* mem, s32 model, s32 createdBy);
     void FUN_0025a428(const CVectorPad* pos, CEntity* entity, CRunningScript* script);
     void FUN_0043b580(CVehicle* veh);
-    s32 FUN_003d9e08(CCarGenerator* gen, s32 modelIndex);
+    s32 CarGen_CheckForBlockage(CCarGenerator* gen, s32 modelIndex) __asm__("FUN_003d9e08");
 }
 
 #ifdef NON_MATCHING
@@ -3010,12 +3010,12 @@ void CCarGenerator::DoInternalProcessing() {
         } else {
             model = -m_nModelIndex;
         }
-        if (FUN_003d9e08(this, model) != 0) {
+        if (CarGen_CheckForBlockage(this, model) != 0) {
             m_nTimer += 4;
             return;
         }
     } else {
-        if (FUN_003d9e08(this, model) != 0) {
+        if (CarGen_CheckForBlockage(this, model) != 0) {
             m_nTimer += 4;
             return;
         }
@@ -3178,7 +3178,7 @@ void CCarGenerator::Process() {
     if (m_nVehicleHandle == -1) {
         if ((D_004CD61C != 0 || m_nTimer <= D_004CD104) &&
             m_nUsesRemaining != 0 &&
-            FUN_003da070(this)) {
+            CarGen_CheckIfWithinRangeOfAnyPlayers(this)) {
             DoInternalProcessing();
         }
         if (m_nVehicleHandle == -1) {
@@ -3235,7 +3235,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9db0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s32 FUN_003d9e08(CCarGenerator* gen, s32 modelIndex) {
+s32 CarGen_CheckForBlockage(CCarGenerator* gen, s32 modelIndex) {
     CColModel* colModel = CModelInfo::ms_modelInfoPtrs[modelIndex]->GetColModel();
     CVectorPad pos;
     pos.x = gen->m_vecPosX;
@@ -3281,14 +3281,14 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9e08);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s32 FUN_003da070(CCarGenerator* gen) {
-    f32* playerCentre = FUN_0024a458((s32)D_004CD128);
+s32 CarGen_CheckIfWithinRangeOfAnyPlayers(CCarGenerator* gen) {
+    f32* playerCentre = FUN_0024a458(static_cast<s32>(D_004CD128));
     f32 dirX = playerCentre[0] - gen->m_vecPosX;
     f32 dirY = playerCentre[1] - gen->m_vecPosY;
     f32 distance = CVectorSqrt(dirX * dirX + dirY * dirY);
     bool canBeRemoved = false;
     if (gen->m_nModelIndex > 0) {
-        CVehicleModelInfo* model = (CVehicleModelInfo*)CModelInfo::GetModelInfo(gen->m_nModelIndex);
+        CVehicleModelInfo* model = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(gen->m_nModelIndex));
         if (model->m_vehicleType == 1 &&
             distance < 165.0f * TheCamera.GenerationDistMultiplier) {
             CVectorPad pos;
@@ -3398,11 +3398,12 @@ struct CNavGrid {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_003da480(CNavGrid* grid, s16 node, s32 direction, s16* neighbor) {
+extern "C" s32 NavGrid_GetNeighborNode(CNavGrid* grid, s16 node, s32 direction, s16* neighbor) __asm__("FUN_003da480");
+extern "C" s32 NavGrid_GetNeighborNode(CNavGrid* grid, s16 node, s32 direction, s16* neighbor) {
     s32 gridSize = grid->m_nGridSize;
-    s32 row = (s32)node / gridSize + D_004BE560[direction][0];
-    s32 col = (s32)node % gridSize + D_004BE560[direction][1];
-    *neighbor = (s16)(row * gridSize + col);
+    s32 row = static_cast<s32>(node) / gridSize + D_004BE560[direction][0];
+    s32 col = static_cast<s32>(node) % gridSize + D_004BE560[direction][1];
+    *neighbor = static_cast<s16>(row * gridSize + col);
     if (row < 0 || row >= gridSize)
         return 0;
     if (col < 0 || col >= gridSize)
@@ -3432,7 +3433,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da510);
 
 #ifdef NON_MATCHING
 s32 FUN_003da5e8(CNavGrid* grid, s16 node, s32 direction, s16* neighbor) {
-    if (FUN_003da480(grid, node, direction, neighbor) == 0)
+    if (NavGrid_GetNeighborNode(grid, node, direction, neighbor) == 0)
         return 0;
     u32 bits = grid->m_aNodeLinkBits[node / 3];
     bits = (bits >> ((node % 3) * 10)) & 0xFF;
