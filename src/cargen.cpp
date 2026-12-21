@@ -1105,13 +1105,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4828);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d4908(CRunningScript* script) {
+s64 ScriptCmd_SetCarNotDamagedUpsideDown(CRunningScript* script) __asm__("FUN_003d4908");
+s64 ScriptCmd_SetCarNotDamagedUpsideDown(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        veh->m_bNotDamagedUpsideDown = 0;
-    else
-        veh->m_bNotDamagedUpsideDown = 1;
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    veh->m_bNotDamagedUpsideDown = (D_0050DEF8[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1134,12 +1132,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4990);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d4a00(CRunningScript* script) {
+s64 ScriptCmd_SetTrafficModeAndClearRadius(CRunningScript* script) __asm__("FUN_003d4a00");
+s64 ScriptCmd_SetTrafficModeAndClearRadius(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     if (D_0050DEF8[0] == 0) {
         FUN_00198c78(0);
         CVectorPad pos = FUN_0024a150();
-        FUN_00198d20(4000.0f, (const CVector*)&pos);
+        FUN_00198d20(4000.0f, reinterpret_cast<const CVector*>(&pos));
     } else {
         FUN_00198c78(1);
     }
@@ -1152,9 +1151,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4a00);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d4a70(CRunningScript* script) {
+s64 ScriptCmd_SetCarCanBeDamaged(CRunningScript* script) __asm__("FUN_003d4a70");
+s64 ScriptCmd_SetCarCanBeDamaged(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     if (D_0050DEF8[1] == 0) {
         FUN_003ea548(veh);
         veh->m_bCanBeDamaged = false;
