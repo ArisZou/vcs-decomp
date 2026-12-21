@@ -3506,18 +3506,20 @@ s32 FUN_004162a8(u8* script) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_00416328(u8* script) {
+s32 CommandIsCharDamagedByWeapon(u8* script) __asm__("FUN_00416328");
+s32 CommandIsCharDamagedByWeapon(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    bool damaged = false;
     if (ped != NULL) {
-        if ((u32)(PARAM_I(1) - 0x31) < 2) {
-            res = FUN_00258e60(script, ped[0x5B]) != 0;
+        s32 weaponType = PARAM_I(1);
+        if (static_cast<u32>(weaponType - 0x31) < 2) {
+            damaged = FUN_00258e60(script, static_cast<u8>(ped->m_nLastWeaponDamaged)) != 0;
         } else {
-            res = ((s8)ped[0x5B] == PARAM_I(1));
+            damaged = (ped->m_nLastWeaponDamaged == weaponType);
         }
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, damaged);
     return 0;
 }
 #else
@@ -3525,15 +3527,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416328);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00416438(u8* script) {
+s32 CommandIsCharInPlayersGroup(u8* script) __asm__("FUN_00416438");
+s32 CommandIsCharInPlayersGroup(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* leader = GetPed(PARAM_I(1));
-    bool res = false;
-    if (*(u8**)(ped + 0x2A4) == leader && ((*(u64*)(ped + 0x1D0) & 0x2000000ULL) == 0)) {
-        res = true;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CPed* leader = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
+    bool inGroup = false;
+    if (ped->m_leader == leader && (ped->m_nPedFlags & 0x2000000ULL) == 0) {
+        inGroup = true;
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, inGroup);
     return 0;
 }
 #else
@@ -3548,13 +3551,14 @@ s32 FUN_00416548(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_004165b0(u8* script) {
+s32 CommandSetCharPedFlag27(u8* script) __asm__("FUN_004165b0");
+s32 CommandSetCharPedFlag27(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x8000000ULL;
+        ped->m_nPedFlags0 &= ~0x8000000ULL;
     } else {
-        *(u64*)(ped + 0x1C8) |= 0x8000000ULL;
+        ped->m_nPedFlags0 |= 0x8000000ULL;
     }
     return 0;
 }
