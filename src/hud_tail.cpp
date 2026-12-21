@@ -1921,8 +1921,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ac0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00441bc8(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+s32 Lua_EjectVehicleOccupants(void* luaState) __asm__("FUN_00441bc8");
+s32 Lua_EjectVehicleOccupants(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     if (handle != NULL) {
         if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
             CVehicle* veh = (CVehicle*)handle->m_pPhysical80;
@@ -1930,10 +1931,10 @@ s32 FUN_00441bc8(void* param_1) {
                 FUN_003028b8(veh->m_pDriver, veh, 0);
             }
             for (s32 i = 0; i < (s32)veh->m_nMaxPassengers; i++) {
-                void* pass = FUN_003f3968(veh, i);
-                if (pass != NULL) {
-                    pass = FUN_003f3968(veh, i);
-                    FUN_003028b8(pass, veh, 0);
+                void* passenger = FUN_003f3968(veh, i);
+                if (passenger != NULL) {
+                    passenger = FUN_003f3968(veh, i);
+                    FUN_003028b8(passenger, veh, 0);
                 }
             }
         } else {
@@ -1951,9 +1952,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441bc8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00441ca8(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
-    if (FUN_00109970(param_1, 2) != 1 || handle == NULL) {
+s32 Lua_SendVehicleBoolMessage(void* luaState) __asm__("FUN_00441ca8");
+s32 Lua_SendVehicleBoolMessage(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    if (FUN_00109970(luaState, 2) != 1 || handle == NULL) {
         return 0;
     }
     ScriptMessageInt msg;
@@ -1962,7 +1964,7 @@ s32 FUN_00441ca8(void* param_1) {
     msg.m_nType = D_006EE240;
     msg.m_nIndex = handle->m_nIndex03;
     msg.m_nId = handle->m_nId08;
-    msg.m_nValue = (FUN_00109be8(param_1, 2) != 0);
+    msg.m_nValue = (FUN_00109be8(luaState, 2) != 0);
     if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
         extra.m_nValue = 0;
         FUN_003289b8(&msg, handle->m_nIndex03, &extra, 1);
@@ -1975,21 +1977,22 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ca8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00441d68(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
-    if (FUN_00109a20(param_1, -1) == 0 || p == NULL) {
+s32 Lua_SendVehicleIntMessage(void* luaState) __asm__("FUN_00441d68");
+s32 Lua_SendVehicleIntMessage(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    if (FUN_00109a20(luaState, -1) == 0 || handle == NULL) {
         return 0;
     }
-    u8 msg[0x10];
-    u8 extra[0x10];
-    *(u16*)(msg + 0) = 0x10;
-    msg[2] = D_006EE248;
-    *(s32*)(msg + 4) = *(s8*)(p + 3);
-    *(u32*)(msg + 8) = *(u16*)(p + 8);
-    *(s32*)(msg + 0xC) = (s32)FUN_00109b90(param_1, -1);
-    if (*(s8*)(p + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
-        *(u16*)(extra + 2) = 0;
-        FUN_003289c0(msg, *(s8*)(p + 3), extra, 1);
+    ScriptMessageInt msg;
+    ScriptMessageExtra extra;
+    msg.m_nSize = 0x10;
+    msg.m_nType = D_006EE248;
+    msg.m_nIndex = handle->m_nIndex03;
+    msg.m_nId = handle->m_nId08;
+    msg.m_nValue = (s32)FUN_00109b90(luaState, -1);
+    if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+        extra.m_nValue = 0;
+        FUN_003289c0(&msg, handle->m_nIndex03, &extra, 1);
     }
     return 0;
 }
