@@ -4362,15 +4362,29 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00278218);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00278310(void* a0, s32 res, s32 done) {
+struct McAsyncRequest {
+    s32 port;              // 0x00
+    s32 slot;              // 0x04
+    void* dirEntries;      // 0x08
+    McDirEntry* outEntry;  // 0x0c
+    u8 pad10[0x1c];
+    s32 skipCount;         // 0x2c
+    s32 maxEntries;        // 0x30
+    s32* outCount;         // 0x34
+};
+
+void McCalcSaveDirSizeCallback(void* ctx, s32 res, s32 done) __asm__("FUN_00278310");
+void McCalcSaveDirSizeCallback(void* ctx, s32 res, s32 done) {
+    (void)ctx;
     u8 path[64];
     s32 sum = 0;
+    McAsyncRequest* req = reinterpret_cast<McAsyncRequest*>(D_00510F68);
     if (D_00487730 == 0) {
         FUN_0045f378(path, D_004B03D8, D_00510F50, D_00510F58, D_00510FA4);
-        s32 r = FUN_00450120(*(s32*)(D_00510F68 + 0), *(s32*)(D_00510F68 + 4), path, 0, 0x14, D_00511440);
-        if (r < 0) {
-            D_00487744 = r;
-            FUN_00277f08(0, r);
+        s32 status = FUN_00450120(req->port, req->slot, path, 0, 0x14, D_00511440);
+        if (status < 0) {
+            D_00487744 = status;
+            FUN_00277f08(0, status);
         } else {
             D_00487730 += 1;
         }
@@ -4379,17 +4393,17 @@ void FUN_00278310(void* a0, s32 res, s32 done) {
             *D_00510F80 = -1;
             D_00487744 = res;
         } else {
-            if ((u32)(res - 2) > 0x12) {
+            if (static_cast<u32>(res - 2) > 0x12) {
                 FUN_00277f08(0, D_00487744);
                 return;
             }
-            s32 n = res - 1;
-            s32* p = (s32*)(D_00511440 + 0x10);
+            s32 entryCount = res - 1;
+            McDirEntry* entries = reinterpret_cast<McDirEntry*>(D_00511440);
             for (s32 i = res; i > 0; i--) {
-                sum += ((u32)(*p + 0x3ff) >> 10);
-                p += 0x10;
+                sum += static_cast<u32>(entries->size + 0x3ff) >> 10;
+                entries++;
             }
-            *D_00510F80 = sum + n / 2 + 2;
+            *D_00510F80 = sum + entryCount / 2 + 2;
         }
         FUN_00277f08(1, 0);
     }
@@ -4400,19 +4414,22 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00278310);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00278490(void* a0, s32 res, s32 done) {
+void McGetDirEntriesCallback(void* ctx, s32 res, s32 done) __asm__("FUN_00278490");
+void McGetDirEntriesCallback(void* ctx, s32 res, s32 done) {
+    (void)ctx;
     u8 path[64];
+    McAsyncRequest* req = reinterpret_cast<McAsyncRequest*>(D_00510F68);
     FUN_0045f378(path, D_004B03F0, D_00510F50, D_00510F58, D_00510FE4);
     if (D_00487730 == 1) {
         if (done != 1) return;
         if (res >= 0) {
             if (res < D_0048774C) {
-                **(s32**)(D_00510F68 + 0x34) = 0;
+                *req->outCount = 0;
                 FUN_00277f08(1, 0);
                 return;
             }
             D_00487750 += res;
-            D_0048774C = *(s32*)(D_00510F68 + 0x2c) - D_00487750;
+            D_0048774C = req->skipCount - D_00487750;
             if (D_0048774C == 0) {
                 D_00487730 = 2;
                 return;
@@ -4420,12 +4437,12 @@ void FUN_00278490(void* a0, s32 res, s32 done) {
             if (D_0048774C > 0x10) {
                 D_0048774C = 0x10;
             }
-            FUN_00450120(*(s32*)(D_00510F68 + 0), *(s32*)(D_00510F68 + 4), path, 1, D_0048774C, D_00511040);
+            FUN_00450120(req->port, req->slot, path, 1, D_0048774C, D_00511040);
             return;
         }
     } else if (D_00487730 == 0) {
         D_00487750 = 0;
-        D_0048774C = *(s32*)(D_00510F68 + 0x2c);
+        D_0048774C = req->skipCount;
         if (D_0048774C == 0) {
             D_00487730 = 2;
             D_00487750 = 0;
@@ -4436,28 +4453,28 @@ void FUN_00278490(void* a0, s32 res, s32 done) {
         if (D_0048774C > 0x10) {
             D_0048774C = 0x10;
         }
-        s32 r = FUN_00450120(*(s32*)(D_00510F68 + 0), *(s32*)(D_00510F68 + 4), path, 0, D_0048774C, D_00511040);
-        if (r >= 0) {
+        s32 status = FUN_00450120(req->port, req->slot, path, 0, D_0048774C, D_00511040);
+        if (status >= 0) {
             D_00487730 = 1;
             return;
         }
-        D_00487744 = r;
+        D_00487744 = status;
         FUN_00277f08(0, D_00487744);
         return;
     } else if (D_00487730 == 2) {
-        s32 r = FUN_00450120(*(s32*)(D_00510F68 + 0), *(s32*)(D_00510F68 + 4), path, D_00487754,
-                             *(s32*)(D_00510F68 + 0x30), *(void**)(D_00510F68 + 8));
-        if (r >= 0) {
+        s32 status = FUN_00450120(req->port, req->slot, path, D_00487754,
+                                  req->maxEntries, req->dirEntries);
+        if (status >= 0) {
             D_00487730 = 3;
             return;
         }
-        D_00487744 = r;
+        D_00487744 = status;
         FUN_00277f08(0, D_00487744);
         return;
     } else if (D_00487730 == 3) {
         if (done != 1) return;
         if (res >= 0) {
-            **(s32**)(D_00510F68 + 0x34) = res;
+            *req->outCount = res;
             FUN_00277f08(1, 0);
             return;
         }
@@ -4473,40 +4490,39 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00278490);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002786f0(void* a0, s32 res, s32 done) {
+void McFindSaveFileCallback(void* ctx, s32 res, s32 done) __asm__("FUN_002786f0");
+void McFindSaveFileCallback(void* ctx, s32 res, s32 done) {
+    (void)ctx;
     u8 path[64];
     s32 found = 0;
+    McAsyncRequest* req = reinterpret_cast<McAsyncRequest*>(D_00510F68);
     if (D_00487730 == 0) {
         if (D_00510F90 != NULL) {
             *D_00510F90 = 0;
         }
         FUN_0045f378(path, D_004B03D8, D_00510F50, D_00510F58, D_00510FA4);
-        s32 r = FUN_00450120(*(s32*)(D_00510F68 + 0), *(s32*)(D_00510F68 + 4), path, 0, 0x14, D_00511440);
-        if (r >= 0) {
+        s32 status = FUN_00450120(req->port, req->slot, path, 0, 0x14, D_00511440);
+        if (status >= 0) {
             D_00487730 += 1;
             return;
         }
-        D_00487744 = r;
+        D_00487744 = status;
     } else {
         if (D_00487730 != 1 || done != 1) return;
         if (res >= 0) {
-            if ((u32)(res - 2) > 0x12) {
+            if (static_cast<u32>(res - 2) > 0x12) {
                 FUN_00277f08(0, D_00487744);
                 return;
             }
-            u32* entry = (u32*)D_00511440;
-            u8* name = D_00511440 + 0x20;
-            for (s32 i = 0; i < res && !found; i++, entry += 0x10, name += 0x40) {
-                found = FUN_0045d41c(D_00510FC4, name) == 0;
+            McDirEntry* entry = reinterpret_cast<McDirEntry*>(D_00511440);
+            for (s32 i = 0; i < res && !found; i++, entry++) {
+                found = FUN_0045d41c(D_00510FC4, entry->name) == 0;
                 if (found) {
                     if (D_00510F90 != NULL) {
-                        *D_00510F90 = (s32)entry[4];
+                        *D_00510F90 = entry->size;
                     }
-                    u32* dst = *(u32**)(D_00510F68 + 0xc);
-                    if (dst != NULL) {
-                        for (s32 j = 0; j < 16; j++) {
-                            dst[j] = entry[j];
-                        }
+                    if (req->outEntry != NULL) {
+                        *req->outEntry = *entry;
                     }
                 }
             }
