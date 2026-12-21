@@ -3972,20 +3972,21 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327d98);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00328200(void* param_1) {
-    switch (*(s32*)((u8*)param_1 + 0x928)) {
+void CCopPed_SelectWeapon(CPed* ped) __asm__("FUN_00328200");
+void CCopPed_SelectWeapon(CPed* ped) {
+    switch (ped->m_nCopType) {
         case 0:
         case 6:
-            FUN_00200238(param_1, 0x13);
+            FUN_00200238(ped, 0x13);
             break;
         case 2:
         case 3:
         case 5:
-            FUN_00200238(param_1, 0x19);
+            FUN_00200238(ped, 0x19);
             break;
         case 1:
         case 4:
-            FUN_00200238(param_1, 0x1B);
+            FUN_00200238(ped, 0x1B);
             break;
     }
 }
@@ -3994,9 +3995,10 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328200);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_00328278(void* param_1, s32 param_2) {
-    FUN_0019a088(param_1, param_2, D_004B77A0);
-    return 0;
+void* LuaCheckSoundObject(void* luaState, s32 argIndex) __asm__("FUN_00328278");
+void* LuaCheckSoundObject(void* luaState, s32 argIndex) {
+    FUN_0019a088(luaState, argIndex, D_004B77A0);
+    return NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328278);
@@ -4010,15 +4012,16 @@ void FUN_003282a8(void* param_1, void* param_2) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00328300(void* param_1) {
-    s32 iVar2 = (s32)FUN_00109b90(param_1, 1);
-    f32 uVar3 = FUN_00109b90(param_1, 2);
-    f32 uVar4 = FUN_00109b90(param_1, 3);
-    f32 uVar5 = FUN_00109b90(param_1, 4);
-    f32 uVar6 = FUN_00109b90(param_1, 5);
-    void* uVar1 = FUN_002bd148(0x8C);
-    uVar1 = FUN_00406740(uVar3, uVar4, uVar5, uVar6, uVar1, iVar2);
-    FUN_003282a8(param_1, uVar1);
+s32 LuaCreateSoundObject(void* luaState) __asm__("FUN_00328300");
+s32 LuaCreateSoundObject(void* luaState) {
+    s32 type = (s32)FUN_00109b90(luaState, 1);
+    f32 x = FUN_00109b90(luaState, 2);
+    f32 y = FUN_00109b90(luaState, 3);
+    f32 z = FUN_00109b90(luaState, 4);
+    f32 w = FUN_00109b90(luaState, 5);
+    void* obj = FUN_002bd148(0x8C);
+    obj = FUN_00406740(x, y, z, w, obj, type);
+    FUN_003282a8(luaState, obj);
     return 1;
 }
 #else
