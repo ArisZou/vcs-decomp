@@ -5445,12 +5445,21 @@ s64 FUN_003deb28(CRunningScript* script) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
+struct CGangManager {
+    struct Entry {
+        s32 m_nStat;
+        u8 m_pad04[0x18];
+    };
+    u8 m_pad00[0x108];
+    Entry m_aGangs[1];
+};
+
 s64 ScriptCmd_GetGangStat(CRunningScript* script) __asm__("FUN_003deb70");
 s64 ScriptCmd_GetGangStat(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u8* manager = (u8*)FUN_0011b680();
+    CGangManager* manager = static_cast<CGangManager*>(FUN_0011b680());
     s32 gangIndex = D_0050DEF8[0];
-    D_0050DEF8[0] = *(s32*)(manager + gangIndex * 0x1c + 0x108);
+    D_0050DEF8[0] = manager->m_aGangs[gangIndex].m_nStat;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -5478,11 +5487,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003debf0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dece8(CRunningScript* script) {
+s64 ScriptCmd_IsPedInGangZoneEx(CRunningScript* script) __asm__("FUN_003dece8");
+s64 ScriptCmd_IsPedInGangZoneEx(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    s32 result = FUN_0011b3f0(p, D_0050DEF8[0], ped);
+    void* manager = FUN_0011b680();
+    s32 result = FUN_0011b3f0(manager, D_0050DEF8[0], ped);
     script->UpdateCompareFlag(result != 0);
     return 0;
 }
@@ -5492,11 +5502,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dece8);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003dedd8(CRunningScript* script) {
+s64 ScriptCmd_AddPedToGangZone(CRunningScript* script) __asm__("FUN_003dedd8");
+s64 ScriptCmd_AddPedToGangZone(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b510(p, D_0050DEF8[0], ped);
+    void* manager = FUN_0011b680();
+    FUN_0011b510(manager, D_0050DEF8[0], ped);
     return 0;
 }
 
