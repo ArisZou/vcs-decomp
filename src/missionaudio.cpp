@@ -230,13 +230,13 @@ s32 FUN_002dc048(void*, s32, void*);
 void FUN_002dc5d0(void*, const char*, void*);
 s32 FUN_00109610(void*, s32);
 s32 FUN_00334e70(void*, s32);
-s32 FUN_0010ff20(void*, void*, s32);
+s32 LuaB_AuxResume(void*, void*, s32) __asm__("FUN_0010ff20");
 void FUN_0045e3e0(const char*, void*);
 u64 FUN_00461aa8(const char*, char**, s32);
 f32 FUN_00443ae8(s64);
 const char* FUN_0010fae8(void*);
 const char* FUN_0010fb58(void*, const char*);
-void FUN_0010fbe0(void*);
+void LuaB_ReplacePathWildcard(void*) __asm__("FUN_0010fbe0");
 
 extern const char D_00499BD8[];
 extern const char D_00499BE0[];
@@ -2595,7 +2595,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fb58);
 #endif
 #ifdef NON_MATCHING
 // luaB_loadfile path splitting helper
-void FUN_0010fbe0(void* L) {
+void LuaB_ReplacePathWildcard(void* L) {
     s32 n = 1;
     const char* path = FUN_00109c38(L, -1);
     for (;;) {
@@ -2616,7 +2616,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fbe0);
 #endif
 #ifdef NON_MATCHING
 // luaB_require
-s32 FUN_0010fc98(void* L) {
+s32 LuaB_Require(void* L) __asm__("FUN_0010fc98");
+s32 LuaB_Require(void* L) {
     (void)FUN_0019a218(L, 1, NULL);
     FUN_00109788(L, 1);
     FUN_00109f28(L, D_00499D08);
@@ -2636,7 +2637,7 @@ s32 FUN_0010fc98(void* L) {
         path = FUN_0010fb58(L, path);
         if (path == NULL)
             break;
-        FUN_0010fbe0(L);
+        LuaB_ReplacePathWildcard(L);
         const char* filename = FUN_00109c38(L, -1);
         status = FUN_0019ada8(L, filename);
     }
@@ -2678,7 +2679,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fc98);
 #endif
 #ifdef NON_MATCHING
 // auxresume
-s32 FUN_0010ff20(void* L, void* NL, s32 nargs) {
+s32 LuaB_AuxResume(void* L, void* NL, s32 nargs) {
     if (FUN_00109610(NL, nargs) == 0)
         FUN_00199ea8(L, D_00499D90);
     FUN_001096a0(L, NL, nargs);
@@ -2702,7 +2703,7 @@ s32 FUN_0010fff8(void* L) {
     if (NL == NULL)
         FUN_00199ca0(L, 1, D_00499DD0);
     s32 nargs = FUN_00109770(L);
-    s32 status = FUN_0010ff20(L, NL, nargs - 1);
+    s32 status = LuaB_AuxResume(L, NL, nargs - 1);
     if (status < 0) {
         FUN_0010a148(L, 0);
         FUN_00109860(L, -2);
@@ -2722,7 +2723,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fff8);
 s32 FUN_001100a0(void* L) {
     void* NL = FUN_00109da0(L, -10002);
     s32 nargs = FUN_00109770(L);
-    s32 status = FUN_0010ff20(L, NL, nargs);
+    s32 status = LuaB_AuxResume(L, NL, nargs);
     if (status < 0) {
         if (FUN_00109a78(L, -1) != 0) {
             FUN_00199e30(L, 1);
