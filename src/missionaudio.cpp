@@ -2755,8 +2755,9 @@ s32 LuaB_CoCreate(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110138);
 #endif
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_001101c8(void* L) {
+// luaB_cowrap
+s32 luaB_cowrap(void* L) __asm__("FUN_001101c8");
+s32 luaB_cowrap(void* L) {
     FUN_00110138(L);
     FUN_0010a068(L, (void*)FUN_001100a0, 1);
     return 1;
@@ -2765,8 +2766,9 @@ s32 FUN_001101c8(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_001101c8);
 #endif
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_00110208(void* L) {
+// luaB_yield
+void luaB_yield(void* L) __asm__("FUN_00110208");
+void luaB_yield(void* L) {
     FUN_00334f68(L, FUN_00109770(L));
 }
 #else
@@ -2774,7 +2776,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110208);
 #endif
 #ifdef NON_MATCHING
 // luaB_costatus
-s32 FUN_00110238(void* L) {
+s32 luaB_costatus(void* L) __asm__("FUN_00110238");
+s32 luaB_costatus(void* L) {
     u8 debugInfo[96];
     void* thread = FUN_00109da0(L, 1);
     if (thread == NULL)
