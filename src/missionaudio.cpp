@@ -19,6 +19,8 @@ public:
     };
     u8 m_pad1D0[0x280 - 0x1D0];
     s32 m_prevObjective; // 0x280..0x283
+    u8 m_pad284[0x480 - 0x284];
+    void* m_pMyVehicle; // 0x480..0x483
 
     void ClearAll() __asm__("FUN_001f2f40");
     bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
@@ -986,11 +988,12 @@ s32 FUN_0010c310(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0010c3b0(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb4e0(ped, 35);
+s32 CmdSetCharObjStealAnyCar(CRunningScript* script) __asm__("FUN_0010c3b0");
+s32 CmdSetCharObjStealAnyCar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(35); // OBJECTIVE_STEAL_ANY_CAR
     return 0;
 }
 #else
@@ -998,11 +1001,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c3b0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c420(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 16, *(void**)(ped + 0x480));
+s32 CmdSetCharObjLeaveAnyCar(CRunningScript* script) __asm__("FUN_0010c420");
+s32 CmdSetCharObjLeaveAnyCar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(16, ped->m_pMyVehicle); // OBJECTIVE_LEAVE_CAR
     return 0;
 }
 #else
@@ -1010,12 +1014,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c420);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c490(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 41, veh);
+s32 CmdSetCharObjFleeCar(CRunningScript* script) __asm__("FUN_0010c490");
+s32 CmdSetCharObjFleeCar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(41, vehicle); // OBJECTIVE_FLEE_CAR
     return 0;
 }
 #else
