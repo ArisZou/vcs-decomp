@@ -127,12 +127,12 @@ static inline f32 PhysFabs(f32 x) {
 }
 
 
-static inline u64 PhysEntFlags(CEntity* e) {
-    return *(u64*)((u8*)e + 0x48);
+static inline u64 PhysEntFlags(CEntity* entity) {
+    return entity->m_nFlags;
 }
 
-static inline u64 PhysFlags64(CPhysical* p) {
-    return *(u64*)((u8*)p + 0xE8);
+static inline u64 PhysFlags64(CPhysical* physical) {
+    return physical->m_nPhysicalFlags;
 }
 
 static inline SpecialModels* GetSpecialModels() {
@@ -2428,6 +2428,23 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_00355d28);
 #endif
 
+#ifdef NON_MATCHING
+}
+void CPhysical::RemoveRefsToEntity(CEntity* entity) {
+    s16 i = 0;
+    while (i < m_nCollisionRecords) {
+        if (m_aCollisionRecords[i] == entity) {
+            for (s16 j = i; j < m_nCollisionRecords - 1; j++) {
+                m_aCollisionRecords[j] = m_aCollisionRecords[j + 1];
+            }
+            m_nCollisionRecords--;
+        } else {
+            i++;
+        }
+    }
+}
+extern "C" {
+#else
 void FUN_00355e68(CPhysical* self, CEntity* ent) {
     s16 i = 0;
     while (i < (s32)*((u8*)self + 0x136)) {
@@ -2442,6 +2459,7 @@ void FUN_00355e68(CPhysical* self, CEntity* ent) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 }
