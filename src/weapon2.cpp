@@ -1203,21 +1203,22 @@ s32 FUN_002d3470(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_002d34d8(u8* script) {
+s32 ScriptCmd_IsCharInSpecialVehicle(u8* script) __asm__("FUN_002d34d8");
+s32 ScriptCmd_IsCharInSpecialVehicle(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    bool bVar4 = false;
+    bool inSpecialVehicle = false;
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     FUN_00237fb0(ped);
     if (FUN_00219d50(ped) != 0) {
-        s32 veh = *(s32*)(ped + 0x480);
-        if (veh != 0) {
-            s16 model = *(s16*)(veh + 0x56);
+        s32 vehicle = *(s32*)(ped + 0x480);
+        if (vehicle != 0) {
+            s16 model = *(s16*)(vehicle + 0x56);
             if (model == 0xE2 || model == 0xB7 || model == -0x3BF || model == -0x3A9) {
-                bVar4 = true;
+                inSpecialVehicle = true;
             }
         }
     }
-    UpdateCompareFlag(script, bVar4);
+    UpdateCompareFlag(script, inSpecialVehicle);
     return 0;
 }
 #else
@@ -1225,21 +1226,22 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d34d8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3600(u8* script) {
-    s32 strOff;
+s32 ScriptCmd_LoadAndLowerString(u8* script) __asm__("FUN_002d3600");
+s32 ScriptCmd_LoadAndLowerString(u8* script) {
+    s32 strOffset;
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    FUN_00254b90(script, script + 0x10, 1, &strOff);
-    u8* str = (strOff == 0) ? (u8*)0 : (u8*)(D_0048741C + strOff);
-    u32 i = 0;
+    FUN_00254b90(script, script + 0x10, 1, &strOffset);
+    u8* str = (strOffset == 0) ? (u8*)NULL : (u8*)(D_0048741C + strOffset);
+    u32 idx = 0;
     if (*str != 0) {
-        u8* p = str;
+        u8* ch = str;
         do {
-            if ((u8)(*p - 0x41) < 0x1A) {
-                *p += 0x20;
+            if ((u8)(*ch - 'A') < 26) {
+                *ch += 0x20;
             }
-            i = (i + 1) & 0xFF;
-            p = str + i;
-        } while (str[i] != 0);
+            idx = (idx + 1) & 0xFF;
+            ch = str + idx;
+        } while (str[idx] != 0);
     }
     if (script[0x20A] == 0) {
         FUN_003cb968(D_0050DEF8[0], str, 0x84);
@@ -1253,11 +1255,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3600);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d36e0(u8* script) {
+s32 ScriptCmd_SetPedFlag168(u8* script) __asm__("FUN_002d36e0");
+s32 ScriptCmd_SetPedFlag168(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    *(s32*)(obj + 0x168) = (D_0050DEF8[1] != 0) ? 1 : 0;
+    s32 pedExt = FUN_00237fb0(ped);
+    *(s32*)(pedExt + 0x168) = (D_0050DEF8[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
