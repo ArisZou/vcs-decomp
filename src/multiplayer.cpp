@@ -52,6 +52,15 @@ struct CMultiplayerHudState {
     u8 m_bFlag15C;                // 0x15C
 };
 
+struct TextureUploadPacket {
+    u64 m_nHeaderDmaTag;          // 0x00 (REF to TransferNode, qwc = 6)
+    u32 m_nHeaderNop;             // 0x08 (0x10000000 or 0)
+    u32 m_nHeaderDirect;          // 0x0C (0x51000006 or 0)
+    u64 m_nDataDmaTag;            // 0x10 (REF to pixel data, qwc = size >> 4)
+    u32 m_nDataNop;               // 0x18 (0)
+    u32 m_nDataDirect;            // 0x1C (0x51000000 | (size >> 4) or 0)
+};
+
 struct TransferNode {
     u64 m_aTagQwords[12];         // 0x00..0x5F
     u64 m_nKey;                   // 0x60
@@ -4550,14 +4559,15 @@ void FUN_003297a8(s32 param_1, u32 param_2) {
 }
 
 #ifdef NON_MATCHING
-void FUN_003297b0(s32 param_1, s32 param_2) {
-    if (param_2 == 0xFFFF && param_1 != 0) {
-        u8* p = D_006EE2E0;
-        FUN_001ce8e0(p, 7);
-        *(s32*)(p + 0x2C) = -1;
-        *(void**)(p + 0x24) = &D_00490D70;
-        *(u32*)(p + 0x40) = 0;
-        RegisterVtableEntry(D_006EE3E0, D_004B7C58, p, 0x28);
+void InitMultiplayerTextureStream(s32 enabled, s32 flags) __asm__("FUN_003297b0");
+void InitMultiplayerTextureStream(s32 enabled, s32 flags) {
+    if (flags == 0xFFFF && enabled != 0) {
+        u8* streamObj = D_006EE2E0;
+        FUN_001ce8e0(streamObj, 7);
+        *reinterpret_cast<s32*>(streamObj + 0x2C) = -1;
+        *reinterpret_cast<void**>(streamObj + 0x24) = &D_00490D70;
+        *reinterpret_cast<u32*>(streamObj + 0x40) = 0;
+        RegisterVtableEntry(D_006EE3E0, D_004B7C58, streamObj, 0x28);
     }
 }
 #else
@@ -4569,18 +4579,18 @@ void FUN_00329820(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00329840(s32 param_1, void* param_2) {
-    D_006EE450 = param_2;
-    s32* piVar1 = (s32*)FUN_002bd178(param_1 * 0x70 + 0x10);
-    *piVar1 = param_1;
-    s32* piVar2 = piVar1 + 4;
-    for (s32 i = param_1 - 1; i != -1; i--) {
-        piVar2[0x1A] = 0;
-        piVar2[0x1B] = 0;
-        piVar2 += 0x1C;
+void InitTextureUploadCache(s32 maxNodes, void* allocatorCtx) __asm__("FUN_00329840");
+void InitTextureUploadCache(s32 maxNodes, void* allocatorCtx) {
+    D_006EE450 = allocatorCtx;
+    s32* header = reinterpret_cast<s32*>(FUN_002bd178(maxNodes * static_cast<s32>(sizeof(TransferNode)) + 0x10));
+    *header = maxNodes;
+    TransferNode* nodes = reinterpret_cast<TransferNode*>(header + 4);
+    for (s32 i = 0; i < maxNodes; i++) {
+        nodes[i].m_pLeft = 0;
+        nodes[i].m_pRight = 0;
     }
-    D_00488760 = (s32)(piVar1 + 4);
-    D_004CD588 = param_1;
+    D_00488760 = reinterpret_cast<s32>(nodes);
+    D_004CD588 = maxNodes;
     D_004CD58C = 0;
 }
 #else
@@ -4589,14 +4599,15 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329840);
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_003298D0);
 #ifdef NON_MATCHING
-void FUN_003298d8(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 dest) {
-    u64 key = ((u64)(dest >> 6) << 48)
-            | ((u64)(psm & 0xFFFF) << 32)
-            | ((u64)(h & 0xFFFF) << 16)
-            | (u64)(w & 0xFFFF);
-    u32 shift = (w >= 6) ? (w - 6) : 0;
+void BuildTextureUploadPacket(void* pktBuf, u32 psm, u32 log2Width, u32 log2Height, u32 byteSize, u8* srcData, u32 destAddr) __asm__("FUN_003298d8");
+void BuildTextureUploadPacket(void* pktBuf, u32 psm, u32 log2Width, u32 log2Height, u32 byteSize, u8* srcData, u32 destAddr) {
+    u64 key = (static_cast<u64>(destAddr >> 6) << 48)
+            | (static_cast<u64>(psm & 0xFFFF) << 32)
+            | (static_cast<u64>(log2Height & 0xFFFF) << 16)
+            | static_cast<u64>(log2Width & 0xFFFF);
+    u32 dbwShift = (log2Width >= 6) ? (log2Width - 6) : 0;
 
-    TransferNode* root = (TransferNode*)D_006EE3F0;
+    TransferNode* root = reinterpret_cast<TransferNode*>(D_006EE3F0);
     TransferNode* node = root;
     s32 findDir;
     while (true) {
@@ -4605,7 +4616,7 @@ void FUN_003298d8(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 dest
                 findDir = 1;
                 break;
             }
-            node = (TransferNode*)(u32)node->m_pLeft;
+            node = reinterpret_cast<TransferNode*>(node->m_pLeft);
         } else if (node->m_nKey == key) {
             findDir = 0;
             break;
@@ -4614,81 +4625,79 @@ void FUN_003298d8(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 dest
                 findDir = 2;
                 break;
             }
-            node = (TransferNode*)(u32)node->m_pRight;
+            node = reinterpret_cast<TransferNode*>(node->m_pRight);
         }
     }
 
     TransferNode* found = (findDir == 0) ? node : NULL;
-    if (found == NULL) {
-        if (D_004CD58C < D_004CD588) {
-            s32 offset = D_004CD58C * 0x70;
-            D_004CD58C++;
-            TransferNode* newNode = (TransferNode*)((u8*)(u32)D_00488760 + offset);
-            newNode->m_nKey = key;
+    if (found == NULL && D_004CD58C < D_004CD588) {
+        TransferNode* pool = reinterpret_cast<TransferNode*>(D_00488760);
+        TransferNode* newNode = &pool[D_004CD58C];
+        D_004CD58C++;
+        newNode->m_nKey = key;
 
-            node = root;
-            s32 insertDir;
-            while (true) {
-                if (key < node->m_nKey) {
-                    if (node->m_pLeft == 0) {
-                        insertDir = 1;
-                        break;
-                    }
-                    node = (TransferNode*)(u32)node->m_pLeft;
-                } else if (key <= node->m_nKey) {
-                    insertDir = 0;
+        node = root;
+        s32 insertDir;
+        while (true) {
+            if (key < node->m_nKey) {
+                if (node->m_pLeft == 0) {
+                    insertDir = 1;
                     break;
-                } else {
-                    if (node->m_pRight == 0) {
-                        insertDir = 2;
-                        break;
-                    }
-                    node = (TransferNode*)(u32)node->m_pRight;
                 }
-            }
-            if (insertDir == 1) {
-                node->m_pLeft = (u32)newNode;
-            } else if (insertDir == 2) {
-                node->m_pRight = (u32)newNode;
-            }
-
-            if (found == NULL) {
-                newNode->m_aTagQwords[0] = 0x1000000000000004ULL;
-                newNode->m_aTagQwords[1] = 0xE;
-                newNode->m_aTagQwords[2] = ((u64)psm << 56)
-                    | ((u64)(1u << (shift & 0x1F)) << 48)
-                    | ((u64)(dest >> 6) << 32)
-                    | ((u64)psm << 24);
-                newNode->m_aTagQwords[3] = 0x50;
-                newNode->m_aTagQwords[4] = 0;
-                newNode->m_aTagQwords[5] = 0x51;
-                newNode->m_aTagQwords[6] = ((u64)(1u << (h & 0x1F)) << 32)
-                    | (u64)(1u << (w & 0x1F));
-                newNode->m_aTagQwords[7] = 0x52;
-                newNode->m_aTagQwords[8] = 0;
-                newNode->m_aTagQwords[9] = 0x53;
-                newNode->m_aTagQwords[10] = (u64)(size >> 4) | 0x0800000000000000ULL;
-                newNode->m_aTagQwords[11] = 0;
-                found = newNode;
+                node = reinterpret_cast<TransferNode*>(node->m_pLeft);
+            } else if (key <= node->m_nKey) {
+                insertDir = 0;
+                break;
+            } else {
+                if (node->m_pRight == 0) {
+                    insertDir = 2;
+                    break;
+                }
+                node = reinterpret_cast<TransferNode*>(node->m_pRight);
             }
         }
+        if (insertDir == 1) {
+            node->m_pLeft = reinterpret_cast<u32>(newNode);
+        } else if (insertDir == 2) {
+            node->m_pRight = reinterpret_cast<u32>(newNode);
+        }
+
+        newNode->m_aTagQwords[0] = 0x1000000000000004ULL;
+        newNode->m_aTagQwords[1] = 0x0E;
+        newNode->m_aTagQwords[2] = (static_cast<u64>(psm) << 56)
+            | (static_cast<u64>(1u << (dbwShift & 0x1F)) << 48)
+            | (static_cast<u64>(destAddr >> 6) << 32)
+            | (static_cast<u64>(psm) << 24);
+        newNode->m_aTagQwords[3] = 0x50;
+        newNode->m_aTagQwords[4] = 0;
+        newNode->m_aTagQwords[5] = 0x51;
+        newNode->m_aTagQwords[6] = (static_cast<u64>(1u << (log2Height & 0x1F)) << 32)
+            | static_cast<u64>(1u << (log2Width & 0x1F));
+        newNode->m_aTagQwords[7] = 0x52;
+        newNode->m_aTagQwords[8] = 0;
+        newNode->m_aTagQwords[9] = 0x53;
+        newNode->m_aTagQwords[10] = static_cast<u64>(byteSize >> 4) | 0x0800000000000000ULL;
+        newNode->m_aTagQwords[11] = 0;
+        found = newNode;
     }
 
-    u64* out = (u64*)pkt;
+    TextureUploadPacket* out = reinterpret_cast<TextureUploadPacket*>(pktBuf);
+    u32 qwc = byteSize >> 4;
     if (found == NULL) {
-        *(u32*)((u8*)out + 0x08) = 0;
-        out[2] = 0x30000000ULL;
-        out[0] = 0x30000000ULL;
-        *(u32*)((u8*)out + 0x0C) = 0;
-        *(u32*)((u8*)out + 0x1C) = 0;
+        out->m_nHeaderNop = 0;
+        out->m_nDataDmaTag = 0x30000000ULL;
+        out->m_nHeaderDmaTag = 0x30000000ULL;
+        out->m_nHeaderDirect = 0;
+        out->m_nDataDirect = 0;
     } else {
-        out[2] = (u64)(size >> 4) | 0x30000000ULL | ((u64)(u32)data << 32);
-        out[0] = ((u64)(u32)found << 32) | 0x30000006ULL;
-        *(u32*)((u8*)out + 0x08) = 0x10000000;
-        *(u32*)((u8*)out + 0x0C) = 0x51000006;
-        *(u32*)((u8*)out + 0x1C) = (size >> 4) | 0x51000000;
+        out->m_nDataDmaTag = static_cast<u64>(qwc) | 0x30000000ULL
+            | (static_cast<u64>(reinterpret_cast<u32>(srcData)) << 32);
+        out->m_nHeaderDmaTag = (static_cast<u64>(reinterpret_cast<u32>(found)) << 32) | 0x30000006ULL;
+        out->m_nHeaderNop = 0x10000000;
+        out->m_nHeaderDirect = 0x51000006;
+        out->m_nDataDirect = qwc | 0x51000000;
     }
-    *(u32*)((u8*)out + 0x18) = 0;
+    out->m_nDataNop = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003298d8);
