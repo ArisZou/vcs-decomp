@@ -710,9 +710,9 @@ extern "C" {
     u64 GetPedDefaultTaskIfUnset(struct TaskPed* ped = 0) __asm__("FUN_00219a38");
     u8 FUN_00219a68(s64 param_1 = 0);
     u32 CanPedEngageTarget(struct TaskPed* ped = 0, struct TaskPed* target = 0) __asm__("FUN_00219a78");
-    void FUN_00219c00(s32 param_1 = 0);
+    void CleanupPedAnimAssocs(struct TaskPed* ped = 0) __asm__("FUN_00219c00");
     void FUN_00219cb8(u64 _a0 = 0, u64 _a1 = 0);
-    u8 FUN_00219cc0(s32 param_1 = 0);
+    u8 IsPedInVehicleTaskState(struct TaskPed* ped = 0) __asm__("FUN_00219cc0");
     u64 FUN_00219d50(s32 param_1 = 0);
     u32 FUN_00219d80(s32 param_1 = 0);
     void FUN_00219dd8(u64 param_1 = 0);
@@ -1123,7 +1123,8 @@ struct TaskPed {
   TaskPedState860 state860;
   u8 pad_898[0x08];
   u32 taskValue8A0;
-  u8 pad_8A4[0x20];
+  s32 taskSubState8A4;
+  u8 pad_8A8[0x1C];
   s32 taskState8C4;
   u8 pad_8C8[0x2C];
   s32 taskState8F4;
@@ -2814,35 +2815,38 @@ u32 CanPedEngageTarget(TaskPed* ped, TaskPed* target)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219a78);
 #endif
 #ifdef NON_MATCHING
-void FUN_00219c00(s32 param_1)
+void CleanupPedAnimAssocs(TaskPed* ped)
 {
-  s16 sVar1;
-  s32 *piVar2;
-  s32 iVar3;
-  u32 *puVar4;
-  
-  piVar2 = *(s32 **)(*(s32 *)(param_1 + 0x50) + 0x18);
-  puVar4 = (u32 *)*piVar2;
-  if (puVar4 != (u32 *)0x0) {
-    do {
-      if (D_0048F048 == 0) {
-        FUN_0046fe00();
-        sVar1 = *(s16 *)((s32)puVar4 + 0x32);
-      }
-      else {
-        sVar1 = *(s16 *)((s32)puVar4 + 0x32);
-      }
-      iVar3 = *(s32 *)(*(s32 *)(*(s32 *)(D_0048F048 + 0xc) + 0x1014c) + sVar1 * 0x14);
-      if ((iVar3 == 0) || (*(s32 *)(iVar3 + 0x14) == 0)) {
-        FUN_0018ed00(puVar4);
-        puVar4 = (u32 *)*piVar2;
-      }
-      else {
-        puVar4 = (u32 *)*puVar4;
-      }
-    } while (puVar4 != (u32 *)0x0);
+  struct AnimAssocNode {
+    AnimAssocNode* next;
+    u8 pad_04[0x2E];
+    s16 animGroupId;
+  };
+  struct AnimManager {
+    u8 pad_00[0x0C];
+    u8* data;
+  };
+  struct AnimGroupEntry {
+    u8 pad_00[0x14];
+    s32 animData;
+  };
+
+  AnimAssocNode** listHead = *(AnimAssocNode***)(ped->assocGroupId + 0x18);
+  AnimAssocNode* assoc = *listHead;
+  while (assoc != NULL) {
+    if (D_0048F048 == 0) {
+      FUN_0046fe00();
+    }
+    AnimManager* mgr = (AnimManager*)D_0048F048;
+    u8* groupTable = *(u8**)(mgr->data + 0x1014c);
+    AnimGroupEntry* entry = *(AnimGroupEntry**)(groupTable + assoc->animGroupId * 0x14);
+    if (entry == NULL || entry->animData == 0) {
+      FUN_0018ed00(assoc);
+      assoc = *listHead;
+    } else {
+      assoc = assoc->next;
+    }
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219c00);
@@ -2853,22 +2857,16 @@ void FUN_00219cb8(u64 _a0, u64 _a1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u8 FUN_00219cc0(s32 param_1)
+u8 IsPedInVehicleTaskState(TaskPed* ped)
 {
-  bool bVar1;
-  s64 lVar2;
-  
-  switch(*(u32 *)(param_1 + 0x8c4)) {
+  bool inVehicleState = false;
+
+  switch (ped->taskState8C4) {
   case 0x10:
   case 0x16:
-    bVar1 = false;
-    if (*(s32 *)(param_1 + 0x480) != 0) {
-      lVar2 = FUN_003e9418();
-      bVar1 = lVar2 != 0;
+    if (ped->vehicle != NULL) {
+      inVehicleState = FUN_003e9418() != 0;
     }
-    break;
-  default:
-    bVar1 = false;
     break;
   case 0x32:
   case 0x33:
@@ -2878,12 +2876,16 @@ u8 FUN_00219cc0(s32 param_1)
   case 0x3c:
   case 0x3f:
   case 0x45:
-    bVar1 = true;
+    inVehicleState = true;
     break;
   case 0x41:
-    bVar1 = *(s32 *)(param_1 + 0x8a4) != 0x10 && *(s32 *)(param_1 + 0x8a4) != 0x26;
+    inVehicleState = ped->taskSubState8A4 != 0x10 && ped->taskSubState8A4 != 0x26;
+    break;
+  default:
+    break;
   }
-  return bVar1;
+
+  return inVehicleState;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219cc0);
@@ -2895,7 +2897,7 @@ u64 FUN_00219d50(s32 param_1)
   
   uVar1 = 0;
   if (*(s32 *)(param_1 + 0x480) != 0) {
-    uVar1 = FUN_00219cc0();
+    uVar1 = IsPedInVehicleTaskState();
   }
   return uVar1;
 }
