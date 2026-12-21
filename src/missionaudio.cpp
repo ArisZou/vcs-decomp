@@ -17,10 +17,13 @@ public:
             u64 m_nPedFlags0Pad41_63 : 23;
         };
     };
-    u8 m_pad1D0[0x280 - 0x1D0];
+    u64 m_nPedFlags1; // 0x1D0..0x1D7
+    u8 m_pad1D8[0x280 - 0x1D8];
     s32 m_prevObjective; // 0x280..0x283
     u8 m_pad284[0x480 - 0x284];
     void* m_pMyVehicle; // 0x480..0x483
+    u8 m_pad484[0x8A4 - 0x484];
+    s32 m_nPedState; // 0x8A4..0x8A7
 
     void ClearAll() __asm__("FUN_001f2f40");
     bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
@@ -1097,11 +1100,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c7a0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c870(u8* script) {
+s32 ScriptCmd_ClearCharObjective(u8* script) __asm__("FUN_0010c870");
+s32 ScriptCmd_ClearCharObjective(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb4e0(ped, 32);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(32);
     return 0;
 }
 #else
@@ -1109,10 +1113,11 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c870);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c8e0(u8* script) {
+s32 ScriptCmd_IsCharObjectiveClear(u8* script) __asm__("FUN_0010c8e0");
+s32 ScriptCmd_IsCharObjectiveClear(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    u8 flag = (*(s32*)(ped + 0x280) == 0 && *(s32*)(ped + 0x8a4) == 0);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    u8 flag = (ped->m_prevObjective == 0 && ped->m_nPedState == 0);
     UpdateCompareFlag(script, flag);
     return 0;
 }
@@ -1121,21 +1126,22 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c8e0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c9c0(u8* script) {
-    f32 seatPos[3];
-    f32 diff[3];
+s32 ScriptCmd_TryPutCharInCarSeat(u8* script) __asm__("FUN_0010c9c0");
+s32 ScriptCmd_TryPutCharInCarSeat(u8* script) {
+    CVector seatPos;
+    CVector diff;
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
     void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
     D_0050DEF8[0].i = 0;
-    if (*(s32*)(ped + 0x8a4) == 0 && (*(u64*)(ped + 0x1d0) & 0x10000) == 0) {
-        s32 seat = FUN_003fe038(FUN_003fe718(), veh, ped + 0x30);
+    if (ped->m_nPedState == 0 && (ped->m_nPedFlags1 & 0x10000) == 0) {
+        s32 seat = FUN_003fe038(FUN_003fe718(), veh, &ped->m_vecPos);
         if (seat != 0) {
-            FUN_004016a8(seat, veh, seatPos);
-            diff[0] = *(f32*)(ped + 0x30) - seatPos[0];
-            diff[1] = *(f32*)(ped + 0x34) - seatPos[1];
-            diff[2] = *(f32*)(ped + 0x38) - seatPos[2];
-            if (diff[0] * diff[0] + diff[1] * diff[1] + diff[2] * diff[2] < 400.0f) {
+            FUN_004016a8(seat, veh, &seatPos);
+            diff.x = ped->m_vecPos.x - seatPos.x;
+            diff.y = ped->m_vecPos.y - seatPos.y;
+            diff.z = ped->m_vecPos.z - seatPos.z;
+            if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 400.0f) {
                 if (FUN_00401338(FUN_003fe718(), seat) != 0 &&
                     FUN_00401458(seat, veh, 0, ped) != 0) {
                     if (FUN_003ffdb0(FUN_003fe718(), ped, seat, veh) != 0) {
