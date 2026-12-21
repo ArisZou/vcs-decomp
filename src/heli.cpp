@@ -110,6 +110,7 @@ extern "C" {
     extern f32 gHeliThrustScale __asm__("D_0048A4B8");
     extern s32 gPedAnimGroup __asm__("D_0048F048");
 
+    void DestroyRwMatrix(void* matrix) __asm__("FUN_002c04c8");
     void InitHeliDoorData(s32* doorData) __asm__("FUN_003e5fa8");
     f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
     void UpdateHeliDriverState(CHeli* heli) __asm__("FUN_0036d5e8");
@@ -354,10 +355,64 @@ void FUN_004027a0(void* self, void* a1) {
 }
 
 #ifdef NON_MATCHING
-void FUN_004027e8(CHeli* heli) {
+struct CHeliMatrixAttached : public CMatrix {
+    CMatrix* m_pMatrix;
+    void* m_pEntry;
+    u64 m_bOwnsMatrix : 1;
+    u64 m_nFlagsRest : 63;
+
+    inline CHeliMatrixAttached() {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+    }
+
+    inline ~CHeliMatrixAttached() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            DestroyRwMatrix(m_pMatrix);
+        }
+    }
+
+    inline void Attach(CMatrix* mat, bool owner = false) {
+        if (m_pMatrix != NULL && m_bOwnsMatrix) {
+            DestroyRwMatrix(m_pMatrix);
+        }
+        m_bOwnsMatrix = owner;
+        m_pMatrix = mat;
+        right.x = mat->right.x;
+        right.y = mat->right.y;
+        right.z = mat->right.z;
+        up.x = mat->up.x;
+        up.y = mat->up.y;
+        up.z = mat->up.z;
+        at.x = mat->at.x;
+        at.y = mat->at.y;
+        at.z = mat->at.z;
+        pos.x = mat->pos.x;
+        pos.y = mat->pos.y;
+        pos.z = mat->pos.z;
+    }
+
+    inline void UpdateBasis() const {
+        if (m_pMatrix != NULL) {
+            m_pMatrix->right.x = right.x;
+            m_pMatrix->right.y = right.y;
+            m_pMatrix->right.z = right.z;
+            m_pMatrix->up.x = up.x;
+            m_pMatrix->up.y = up.y;
+            m_pMatrix->up.z = up.z;
+            m_pMatrix->at.x = at.x;
+            m_pMatrix->at.y = at.y;
+            m_pMatrix->at.z = at.z;
+        }
+    }
+};
+
+void CHeli_PreRender(CHeli* heli) __asm__("FUN_004027e8");
+void CHeli_PreRender(CHeli* heli) {
     heli->PreRender();
     s16 modelIndex = heli->m_nModelIndex;
     CHeliModelInfo* modelInfo = (modelIndex < gNumModelInfos) ? gModelInfoPtrs[modelIndex] : NULL;
+    CHeliMatrixAttached nodeMatrix;
     CVectorPad dummyPos;
     GetVehicleModelDummyPos(modelInfo, 1, &dummyPos, 0);
     CVectorPad rotorPos = dummyPos;
@@ -372,24 +427,32 @@ void FUN_004027e8(CHeli* heli) {
 
     RwFrame* leftNode = static_cast<RwFrame*>(heli->m_aCarNodes[16]);
     if (leftNode != NULL) {
+        nodeMatrix.Attach(&leftNode->modelling, false);
+        CVectorPad savedPos = nodeMatrix.GetPosition();
         f32 angle = 0.0f;
         f32 absX = __builtin_fabsf(dummyPos.x);
         f32 deltaZ = heli->m_aWheelPosition[0] - dummyPos.z;
         if (deltaZ != 0.0f || absX != 0.0f) {
             angle = CVectorAtan2(deltaZ, absX);
         }
-        leftNode->modelling.SetRotateYOnly(angle);
+        nodeMatrix.SetRotateY(angle);
+        nodeMatrix.Translate(savedPos);
+        nodeMatrix.UpdateBasis();
     }
 
     RwFrame* rightNode = static_cast<RwFrame*>(heli->m_aCarNodes[15]);
     if (rightNode != NULL) {
+        nodeMatrix.Attach(&rightNode->modelling, false);
+        CVectorPad savedPos = nodeMatrix.GetPosition();
         f32 angle = -0.0f;
         f32 absX = __builtin_fabsf(dummyPos.x);
         f32 deltaZ = heli->m_aWheelPosition[2] - dummyPos.z;
         if (deltaZ != 0.0f || absX != 0.0f) {
             angle = -CVectorAtan2(deltaZ, absX);
         }
-        rightNode->modelling.SetRotateYOnly(angle);
+        nodeMatrix.SetRotateY(angle);
+        nodeMatrix.Translate(savedPos);
+        nodeMatrix.UpdateBasis();
     }
 }
 #else
@@ -424,52 +487,74 @@ void FUN_00402e18(void* self) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00402e70(CHeli* heli, CHeliPed* ped, s32 door) {
+void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) __asm__("FUN_00402e70");
+void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) {
+    const s32 PED_DRIVING = 0x37;
+    const u64 PED_FLAG_CANT_BE_DRAGGED = 0x4000000000000ULL;
+    const s32 PEDTYPE_COP = 6;
+    const s32 VEHTYPE_BIKE = 6;
+    const u16 DOOR_NODE_TOP = 0x14;
+    const u16 DOOR_NODE_LEFT_ALT = 10;
+    const u16 DOOR_NODE_RIGHT_ALT = 11;
+
     CHeliPed* targetPed = NULL;
 
     if (heli->m_nEntityStatus == STATUS_ABANDONED) {
-        if (ped->m_nDoorNode == 0x14) {
+        if (ped->m_nDoorNode == DOOR_NODE_TOP) {
             if (gPedAnimGroup == 0) {
                 EnsurePedAnimGroup();
             }
             s32 task = CreateEnterCarTaskWithTimeout(6.0f, gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
             SetPedPrimaryTask(ped, task);
             SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
-        } else {
-            if (heli->m_matrix.right.z < 0.5f && heli->m_matrix.right.z > -0.5f && heli->m_matrix.at.z > 0.0f) {
-                if (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) {
-                    if (gPedAnimGroup == 0) {
-                        EnsurePedAnimGroup();
-                    }
-                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
-                    SetPedPrimaryTask(ped, task);
-                } else {
-                    if (gPedAnimGroup == 0) {
-                        EnsurePedAnimGroup();
-                    }
-                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
-                    SetPedPrimaryTask(ped, task);
+        } else if (heli->m_matrix.right.z < 0.5f && heli->m_matrix.right.z > -0.5f && heli->m_matrix.at.z > 0.0f) {
+            if (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
                 }
-                SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
-            } else {
-                s32 anim;
-                if (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) {
-                    if (gPedAnimGroup == 0) {
-                        EnsurePedAnimGroup();
-                    }
-                    anim = (heli->m_matrix.right.z > 0.0f) ? 0x72 : 0x74;
-                } else {
-                    if (gPedAnimGroup == 0) {
-                        EnsurePedAnimGroup();
-                    }
-                    anim = (heli->m_matrix.right.z < 0.0f) ? 0x73 : 0x75;
-                }
-                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, anim);
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
                 SetPedPrimaryTask(ped, task);
-                SetTaskCallback(GetPedPrimaryTask(ped), OnPullOutTaskComplete, ped);
+            } else {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
+                }
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                SetPedPrimaryTask(ped, task);
             }
+            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+        } else {
+            if (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) {
+                if (heli->m_matrix.right.z > 0.0f) {
+                    if (gPedAnimGroup == 0) {
+                        EnsurePedAnimGroup();
+                    }
+                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x72);
+                    SetPedPrimaryTask(ped, task);
+                } else {
+                    if (gPedAnimGroup == 0) {
+                        EnsurePedAnimGroup();
+                    }
+                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x74);
+                    SetPedPrimaryTask(ped, task);
+                }
+            } else {
+                if (heli->m_matrix.right.z < 0.0f) {
+                    if (gPedAnimGroup == 0) {
+                        EnsurePedAnimGroup();
+                    }
+                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x73);
+                    SetPedPrimaryTask(ped, task);
+                } else {
+                    if (gPedAnimGroup == 0) {
+                        EnsurePedAnimGroup();
+                    }
+                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x75);
+                    SetPedPrimaryTask(ped, task);
+                }
+            }
+            SetTaskCallback(GetPedPrimaryTask(ped), OnPullOutTaskComplete, ped);
         }
-    } else if (ped->m_nDoorNode == 0x14) {
+    } else if (ped->m_nDoorNode == DOOR_NODE_TOP) {
         CHeliPed* driver = reinterpret_cast<CHeliPed*>(heli->m_pDriver);
         if (driver == NULL) {
             if (gPedAnimGroup == 0) {
@@ -478,7 +563,7 @@ void FUN_00402e70(CHeli* heli, CHeliPed* ped, s32 door) {
             s32 task = CreateEnterCarTaskWithTimeout(6.0f, gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
             SetPedPrimaryTask(ped, task);
             SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
-        } else if (driver->m_nPedState == 0x37 && (driver->m_nPedFlags & 0x4000000000000ULL) == 0) {
+        } else if (driver->m_nPedState == PED_DRIVING && (driver->m_nPedFlags & PED_FLAG_CANT_BE_DRAGGED) == 0) {
             if (gPedAnimGroup == 0) {
                 EnsurePedAnimGroup();
             }
@@ -492,23 +577,39 @@ void FUN_00402e70(CHeli* heli, CHeliPed* ped, s32 door) {
     } else if (door == DOOR_FRONT_LEFT || door == DOOR_FRONT_RIGHT) {
         CHeliPed* driver = reinterpret_cast<CHeliPed*>(heli->m_pDriver);
         if (driver == NULL) {
-            if (gPedAnimGroup == 0) {
-                EnsurePedAnimGroup();
+            if (door == DOOR_FRONT_LEFT) {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
+                }
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
+                SetPedPrimaryTask(ped, task);
+            } else {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
+                }
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                SetPedPrimaryTask(ped, task);
             }
-            s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, (door == DOOR_FRONT_LEFT) ? 0xC2 : 0xC3);
-            SetPedPrimaryTask(ped, task);
             SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
         } else if (heli->m_vecFrictionMoveSpeed.Magnitude() > 0.2f) {
             ClearPedEnterCarState(ped);
-            s32 eventType = (ped->m_nDoorNode == 10 || ped->m_nDoorNode == 11) ? 0x1F : 0x1D;
+            s32 eventType = (ped->m_nDoorNode == DOOR_NODE_LEFT_ALT || ped->m_nDoorNode == DOOR_NODE_RIGHT_ALT) ? 0x1F : 0x1D;
             AddPedEvent(ped, 1000, eventType, 0);
             return;
-        } else if (driver->m_nPedState == 0x37 && (driver->m_nPedFlags & 0x4000000000000ULL) == 0) {
-            if (gPedAnimGroup == 0) {
-                EnsurePedAnimGroup();
+        } else if (driver->m_nPedState == PED_DRIVING && (driver->m_nPedFlags & PED_FLAG_CANT_BE_DRAGGED) == 0) {
+            if (door == DOOR_FRONT_LEFT) {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
+                }
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x76);
+                SetPedPrimaryTask(ped, task);
+            } else {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
+                }
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x77);
+                SetPedPrimaryTask(ped, task);
             }
-            s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, (door == DOOR_FRONT_LEFT) ? 0x76 : 0x77);
-            SetPedPrimaryTask(ped, task);
             SetTaskCallback(GetPedPrimaryTask(ped), OnJackCarTaskComplete, ped);
             targetPed = driver;
             heli->m_nGettingInFlags = -1;
@@ -516,25 +617,41 @@ void FUN_00402e70(CHeli* heli, CHeliPed* ped, s32 door) {
             ClearPedEnterCarState(ped);
         }
     } else {
-        CHeliPed* passenger = reinterpret_cast<CHeliPed*>(heli->GetPassenger(0));
-        if (passenger == NULL) {
-            if (gPedAnimGroup == 0) {
-                EnsurePedAnimGroup();
+        if (heli->GetPassenger(0) == NULL) {
+            if (door == DOOR_REAR_LEFT) {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
+                }
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
+                SetPedPrimaryTask(ped, task);
+            } else {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
+                }
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                SetPedPrimaryTask(ped, task);
             }
-            s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, (door == DOOR_REAR_LEFT) ? 0xC2 : 0xC3);
-            SetPedPrimaryTask(ped, task);
             SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
         } else if (heli->m_vecFrictionMoveSpeed.Magnitude() > 0.2f) {
             ClearPedEnterCarState(ped);
-            s32 eventType = (ped->m_nDoorNode == 10 || ped->m_nDoorNode == 11) ? 0x1F : 0x1D;
+            s32 eventType = (ped->m_nDoorNode == DOOR_NODE_LEFT_ALT || ped->m_nDoorNode == DOOR_NODE_RIGHT_ALT) ? 0x1F : 0x1D;
             AddPedEvent(ped, 1000, eventType, 0);
             return;
-        } else if (passenger->m_nPedState == 0x37 && (passenger->m_nPedFlags & 0x4000000000000ULL) == 0) {
-            if (gPedAnimGroup == 0) {
-                EnsurePedAnimGroup();
+        } else if (reinterpret_cast<CHeliPed*>(heli->GetPassenger(0))->m_nPedState == PED_DRIVING &&
+                   (reinterpret_cast<CHeliPed*>(heli->GetPassenger(0))->m_nPedFlags & PED_FLAG_CANT_BE_DRAGGED) == 0) {
+            if (door == DOOR_REAR_LEFT) {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
+                }
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x76);
+                SetPedPrimaryTask(ped, task);
+            } else {
+                if (gPedAnimGroup == 0) {
+                    EnsurePedAnimGroup();
+                }
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, 0x77);
+                SetPedPrimaryTask(ped, task);
             }
-            s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, (door == DOOR_REAR_LEFT) ? 0x76 : 0x77);
-            SetPedPrimaryTask(ped, task);
             SetTaskCallback(GetPedPrimaryTask(ped), OnJackCarTaskComplete, ped);
             targetPed = reinterpret_cast<CHeliPed*>(heli->GetPassenger(0));
             heli->m_nGettingInFlags = -1;
@@ -548,12 +665,11 @@ void FUN_00402e70(CHeli* heli, CHeliPed* ped, s32 door) {
         if (IsPedTargetValid(targetPed) != 0) {
             NotifyTargetPedJacked(targetPed, ped);
         }
-        if (ped->m_nPedType == 6 && targetPed == FindPlayerPed() && heli->m_vehType == 6) {
+        if (ped->m_nPedType == PEDTYPE_COP && targetPed == FindPlayerPed() && heli->m_vehType == VEHTYPE_BIKE) {
             ped->m_bJackingPlayer = 1;
         }
-        CHeliPed* passenger = reinterpret_cast<CHeliPed*>(heli->GetPassenger(0));
-        if (targetPed == reinterpret_cast<CHeliPed*>(heli->m_pDriver) && passenger != NULL) {
-            NotifyPedRemovedFromCar(passenger, heli, 0xB, 0);
+        if (targetPed == reinterpret_cast<CHeliPed*>(heli->m_pDriver) && heli->GetPassenger(0) != NULL) {
+            NotifyPedRemovedFromCar(reinterpret_cast<CHeliPed*>(heli->GetPassenger(0)), heli, DOOR_NODE_RIGHT_ALT, 0);
         }
     }
 }
