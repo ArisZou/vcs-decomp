@@ -199,6 +199,13 @@ extern "C" void FUN_003a67d8(s32 a0, u32 a1) {
     }
 }
 
+#ifdef NON_MATCHING
+void InitDummyTypeInfo(void) __asm__("FUN_003a6830");
+void InitDummyTypeInfo(void) {
+    FUN_003a67d8(1, 0xFFFF);
+}
+#else
 extern "C" void FUN_003a6830(void) {
     FUN_003a67d8(1, 0xFFFF);
 }
+#endif
