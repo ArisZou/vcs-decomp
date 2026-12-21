@@ -250,6 +250,25 @@ s64 FUN_00100628(CRunningScript* script) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// COMMAND_GET_DOT_PRODUCT
+s64 GetDotProduct(CRunningScript* script) __asm__("FUN_001006c8");
+s64 GetDotProduct(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    CVector v1;
+    v1.x = GET_FLOAT_PARAM(0);
+    v1.y = GET_FLOAT_PARAM(1);
+    v1.z = GET_FLOAT_PARAM(2);
+    CVector v2;
+    v2.x = GET_FLOAT_PARAM(3);
+    v2.y = GET_FLOAT_PARAM(4);
+    v2.z = GET_FLOAT_PARAM(5);
+    SetFloatParam(0, DotProduct(v1, v2));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 s64 FUN_001006c8(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
     CVectorPad v1;
@@ -264,6 +283,7 @@ s64 FUN_001006c8(CRunningScript* script) {
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
+#endif
 
 s64 FUN_00100780(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
