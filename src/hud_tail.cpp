@@ -1843,8 +1843,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441828);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00441950(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+s32 Lua_PushScriptHandleFlag(void* luaState) __asm__("FUN_00441950");
+s32 Lua_PushScriptHandleFlag(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -1856,9 +1857,9 @@ s32 FUN_00441950(void* param_1) {
         handle->m_nUnk04 = out[0];
     }
     if (handle->m_pState->m_nUnkCD == -1) {
-        FUN_00109f28(param_1, D_004C9028);
+        FUN_00109f28(luaState, D_004C9028);
     } else {
-        FUN_00109f28(param_1, 0);
+        FUN_00109f28(luaState, 0);
     }
     return 1;
 }
@@ -1867,8 +1868,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441950);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004419f8(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+s32 Lua_GetScriptHandleIndex(void* luaState) __asm__("FUN_004419f8");
+s32 Lua_GetScriptHandleIndex(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -1880,9 +1882,9 @@ s32 FUN_004419f8(void* param_1) {
         handle->m_nUnk04 = out[0];
     }
     if ((handle->m_pState->m_nUnkCC & 1) == 0) {
-        FUN_00109e80(param_1, -1.0f);
+        FUN_00109e80(luaState, -1.0f);
     } else {
-        FUN_00109e80(param_1, (f32)handle->m_nIndex03);
+        FUN_00109e80(luaState, (f32)handle->m_nIndex03);
     }
     return 1;
 }
@@ -1891,8 +1893,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004419f8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00441ac0(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+s32 Lua_CheckScriptHandleActive(void* luaState) __asm__("FUN_00441ac0");
+s32 Lua_CheckScriptHandleActive(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     f32 value;
     if (handle == NULL) {
         value = -1.0f;
@@ -1905,12 +1908,12 @@ s32 FUN_00441ac0(void* param_1) {
             handle->m_nUnk04 = out[0];
         }
         if ((handle->m_pState->m_nUnkCC & 1) == 0) {
-            FUN_00109e80(param_1, -1.0f);
+            FUN_00109e80(luaState, -1.0f);
             return 1;
         }
         value = 0.0f;
     }
-    FUN_00109e80(param_1, value);
+    FUN_00109e80(luaState, value);
     return 1;
 }
 #else
