@@ -1762,24 +1762,25 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_002727A0);
 
 #ifdef NON_MATCHING
-s32 FUN_002727b0(u32* f, s32 offset, s32 whence) {
+s32 BufferedFileSeek(BufferedFile* file, s32 offset, s32 whence) __asm__("FUN_002727b0");
+s32 BufferedFileSeek(BufferedFile* file, s32 offset, s32 whence) {
     if (whence == 0) {
-        f[1] = (u32)offset;
+        file->position = static_cast<u32>(offset);
     } else if (whence == 1) {
-        f[1] = (u32)((s32)f[1] + offset);
+        file->position = static_cast<u32>(static_cast<s32>(file->position) + offset);
     } else if (whence == 2) {
-        f[1] = (u32)(FUN_00220750((void*)f[0]) - offset);
+        file->position = static_cast<u32>(FUN_00220750(file->handle) - offset);
     }
-    s32 fsize = FUN_00220750((void*)f[0]);
-    s32 pos = (s32)f[1];
+    s32 fileSize = FUN_00220750(file->handle);
+    s32 pos = static_cast<s32>(file->position);
     s32 clamped = 0;
     if (pos >= 0) {
         clamped = pos;
-        if (fsize < pos) {
-            clamped = fsize;
+        if (fileSize < pos) {
+            clamped = fileSize;
         }
     }
-    f[1] = (u32)clamped;
+    file->position = static_cast<u32>(clamped);
     return clamped;
 }
 #else
@@ -1792,40 +1793,59 @@ void FUN_00272860(const char* prefix) {
 }
 
 #ifdef NON_MATCHING
-void* FUN_002728b8(s32 type, u32 mode, const void* arg) {
+struct CustomStreamMemory {
+    u32 start;  // 0x00
+    u32 length; // 0x04
+};
+
+struct CustomStream {
+    s32 type;     // 0x00
+    u32 access;   // 0x04
+    u32 pad08;    // 0x08
+    union {
+        BufferedFile* file;
+        u32 position;
+    };            // 0x0c
+    u32 length;   // 0x10
+    u32 memStart; // 0x14
+    u32 pad18;    // 0x18
+};
+
+CustomStream* CustomStreamOpen(s32 type, u32 mode, const void* arg) __asm__("FUN_002728b8");
+CustomStream* CustomStreamOpen(s32 type, u32 mode, const void* arg) {
     char modeStr[16];
-    char* p = modeStr;
+    char* modePtr = modeStr;
     if (type == 2) {
         if ((mode & 1) != 0) {
-            *p++ = 'r';
+            *modePtr++ = 'r';
         }
         if ((mode & 2) != 0) {
-            *p++ = 'w';
+            *modePtr++ = 'w';
         }
-        p[0] = 'b';
-        p[1] = '\0';
+        modePtr[0] = 'b';
+        modePtr[1] = '\0';
         arg = FUN_00272510(arg, modeStr);
         if (arg == NULL) {
             return NULL;
         }
         type = 1;
     }
-    u32* src = (u32*)arg;
     if (type == 1) {
-        u32* s = (u32*)FUN_002bd148(0x1c);
-        s[0] = 1;
-        s[1] = mode;
-        s[3] = (u32)src;
-        return s;
+        CustomStream* stream = static_cast<CustomStream*>(FUN_002bd148(sizeof(CustomStream)));
+        stream->type = 1;
+        stream->access = mode;
+        stream->file = static_cast<BufferedFile*>(const_cast<void*>(arg));
+        return stream;
     }
     if (type == 3) {
-        u32* s = (u32*)FUN_002bd148(0x1c);
-        s[0] = 3;
-        s[1] = mode;
-        s[5] = src[0];
-        s[3] = 0;
-        s[4] = src[1];
-        return s;
+        const CustomStreamMemory* mem = static_cast<const CustomStreamMemory*>(arg);
+        CustomStream* stream = static_cast<CustomStream*>(FUN_002bd148(sizeof(CustomStream)));
+        stream->type = 3;
+        stream->access = mode;
+        stream->memStart = mem->start;
+        stream->position = 0;
+        stream->length = mem->length;
+        return stream;
     }
     return NULL;
 }
@@ -1835,12 +1855,12 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002728b8);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_002729a8(void* stream) {
+u32 CustomStreamClose(CustomStream* stream) __asm__("FUN_002729a8");
+u32 CustomStreamClose(CustomStream* stream) {
     if (stream != NULL) {
-        s32 type = *(s32*)stream;
-        if (type == 1) {
-            FUN_00272628((void*)((s32*)stream)[3]);
-        } else if (type != 3) {
+        if (stream->type == 1) {
+            FUN_00272628(stream->file);
+        } else if (stream->type != 3) {
             return 0;
         }
         FUN_002bd1a8(stream);
