@@ -733,9 +733,10 @@ void FUN_00328200(void*);
 #ifdef NON_MATCHING
 void DrawHudHealth(CHud* hud) __asm__("FUN_0031fce8");
 void DrawHudHealth(CHud* hud) {
-    s16 health = (s16)(s32)*(f32*)(D_004E4910[D_004CD128 * 100] + 0x4E4);
+    CPed* playerPed = reinterpret_cast<CPed*>(D_004E4910[D_004CD128 * 100]);
+    s16 health = static_cast<s16>(static_cast<s32>(playerPed->m_fHealth));
     bool flashActive = (D_004CD124 & 8) != 0;
-    if ((hud->m_ItemToFlash != 4 || flashActive) && (health >= 10 || flashActive)) {
+    if ((hud->m_ItemToFlash != ITEM_HEALTH || flashActive) && (health >= 10 || flashActive)) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
@@ -752,8 +753,9 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0031fce8);
 #ifdef NON_MATCHING
 void DrawHudWantedStars(CHud* hud) __asm__("FUN_0031fdf0");
 void DrawHudWantedStars(CHud* hud) {
-    s32 wantedLevel = *(s32*)(D_004E4910[D_004CD128 * 100] + 0x920);
-    s32 prevWantedLevel = *(s32*)(D_004E4910[D_004CD128 * 100] + 0x924);
+    CPed* playerPed = reinterpret_cast<CPed*>(D_004E4910[D_004CD128 * 100]);
+    s32 wantedLevel = playerPed->m_nWantedLevel;
+    s32 prevWantedLevel = playerPed->m_nMinWantedLevel;
     if (hud->m_nLastWanted == wantedLevel) {
         FUN_0031c328(hud, 0, 0);
     } else {
@@ -771,7 +773,7 @@ void DrawHudWantedStars(CHud* hud) {
             }
             if (FUN_002af138(D_0048F3D0) != 0 && hud->m_aHudItems[5] != 0) {
                 bool flashOn = (D_004CD124 & 4) != 0;
-                u32 lastChangeTime = *(u32*)(D_004E4910[D_004CD128 * 100] + 0x90C);
+                u32 lastChangeTime = static_cast<u32>(playerPed->m_nUnk90C);
                 if (starIndex < wantedLevel && (lastChangeTime + 2000U < D_004CD104 || flashOn)) {
                     FUN_0031ef08(posX, 63.0f, hud, starText, 0);
                 } else if (starIndex < prevWantedLevel && flashOn) {
@@ -4865,7 +4867,7 @@ u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 a
 
     if ((groupEntry->m_nFlags >> 0x2C) & 1) {
         f32 totalTime = state->m_pAnimAssoc->m_pHierarchy->m_fTotalTime;
-        *(s32*)((u8*)ped + 0x6C4) = static_cast<s32>(static_cast<f32>(D_004CD104) + totalTime * 1000.0f);
+        ped->m_nField6C4 = static_cast<u32>(static_cast<s32>(static_cast<f32>(D_004CD104) + totalTime * 1000.0f));
     }
 
     if (ped->m_nPedState != CPed::PED_FIGHT
