@@ -5446,12 +5446,12 @@ s32 Script_GetRandomCharInArea(u8* script) {
         if (i < poolSize && !(flags[i] & 0x80)) {
             ped = (CPed*)(pool + i * 0xD20);
         }
-        if (ped != NULL && (*(u64*)((u8*)ped + 0x48) & 0x100000000ULL) == 0 &&
+        if (ped != NULL && !ped->bRemoveFromWorld &&
             FUN_0020c310(ped) == 0 && !ped->bFadeOut &&
-            *(s32*)((u8*)ped + 0x8CC) == 0 && FUN_00219d50(ped) == 0 &&
-            FUN_003a61b0(x1, y1, x2, y2, ped) != 0 &&
-            *(f32*)((u8*)ped + 0x38) >= playerPos[2] - 5.0f &&
-            *(f32*)((u8*)ped + 0x38) <= playerPos[2] + 5.0f) {
+            ped->m_nWaitState == 0 && FUN_00219d50(ped) == 0 &&
+            ped->IsWithinArea(x1, y1, x2, y2) &&
+            ped->GetPosition().z >= playerPos[2] - 5.0f &&
+            ped->GetPosition().z <= playerPos[2] + 5.0f) {
             pedHandle = FUN_004701b8(D_00487A94, ped);
             D_004CD3E0 = pedHandle;
             FUN_00219590(ped, 2);
@@ -5509,14 +5509,15 @@ s32 FUN_0041c128(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041c1b0(u8* script) {
+s32 Script_GetCharPointingGunAt(u8* script) __asm__("FUN_0041c1b0");
+s32 Script_GetCharPointingGunAt(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
     PARAM_I(0) = -1;
     if (ped != NULL) {
-        u8* t = *(u8**)(ped + 0x820);
-        if (t != NULL && (*(u64*)(t + 0x48) & 0xE) == 6) {
-            PARAM_I(0) = FUN_004701b8(D_00487A94, t);
+        CEntity* target = ped->m_pPointGunAt;
+        if (target != NULL && target->IsPed()) {
+            PARAM_I(0) = FUN_004701b8(D_00487A94, target);
         }
     }
     StoreParameters(script, 1);
@@ -5528,14 +5529,15 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c1b0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041c260(u8* script) {
+s32 Script_GetCharTargetPed(u8* script) __asm__("FUN_0041c260");
+s32 Script_GetCharTargetPed(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
     PARAM_I(0) = -1;
     if (ped != NULL) {
-        u8* t = (u8*)FUN_00218b38(ped);
-        if (t != NULL && (*(u64*)(t + 0x48) & 0xE) == 6) {
-            PARAM_I(0) = FUN_004701b8(D_00487A94, t);
+        CEntity* target = (CEntity*)FUN_00218b38(ped);
+        if (target != NULL && target->IsPed()) {
+            PARAM_I(0) = FUN_004701b8(D_00487A94, target);
         }
     }
     StoreParameters(script, 1);
