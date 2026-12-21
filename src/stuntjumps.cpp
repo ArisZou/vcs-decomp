@@ -4091,16 +4091,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277A88);
 
 #ifdef NON_MATCHING
-u32 FUN_00277a90(void* mgr, u8 port, u8 slot) {
-    u32 res = 0;
-    if (FUN_00276bf0(mgr, (s32)port) != 0) {
+u32 MemCardHasOtherFreeSlot(void* mgr, u8 port, u8 slot) __asm__("FUN_00277a90");
+u32 MemCardHasOtherFreeSlot(void* mgr, u8 port, u8 slot) {
+    u32 hasOtherFree = 0;
+    if (FUN_00276bf0(mgr, static_cast<s32>(port)) != 0) {
         for (u8 i = 0; i < 8; i++) {
-            if (slot != i && FUN_00277658(mgr, (s32)i) == 0) {
-                res = 1;
+            if (slot != i && FUN_00277658(mgr, static_cast<s32>(i)) == 0) {
+                hasOtherFree = 1;
             }
         }
     }
-    return res;
+    return hasOtherFree;
 }
 #else
 __asm__(".balign 8\n");
@@ -4120,31 +4121,32 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277B60);
 
 #ifdef NON_MATCHING
-u32 FUN_00277b70(u32 ch) {
-    ch &= 0xff;
-    s32 base = 0;
-    s32 range = 0;
-    if (ch - 0x20 < 0x10) {
-        base = 1;
-    } else if (ch - 0x30 < 10) {
-        range = 0;
-    } else if (ch - 0x3a < 7) {
-        base = 0xb;
-    } else if (ch - 0x41 < 0x1a) {
-        range = 1;
-    } else if (ch - 0x5b < 6) {
-        base = 0x25;
-    } else if (ch - 0x61 < 0x1a) {
-        range = 2;
-    } else if (ch - 0x7b < 4) {
-        base = 0x3f;
+u32 AsciiToSjisChar(u32 ch) __asm__("FUN_00277b70");
+u32 AsciiToSjisChar(u32 ch) {
+    u32 byte = ch & 0xff;
+    s32 punctBase = 0;
+    s32 rangeIdx = 0;
+    if (byte - 0x20 < 0x10) {
+        punctBase = 1;
+    } else if (byte - 0x30 < 10) {
+        rangeIdx = 0;
+    } else if (byte - 0x3a < 7) {
+        punctBase = 0xb;
+    } else if (byte - 0x41 < 0x1a) {
+        rangeIdx = 1;
+    } else if (byte - 0x5b < 6) {
+        punctBase = 0x25;
+    } else if (byte - 0x61 < 0x1a) {
+        rangeIdx = 2;
+    } else if (byte - 0x7b < 4) {
+        punctBase = 0x3f;
     } else {
         return 0;
     }
-    if (base == 0) {
-        return (D_00487708[range * 2] + ch - D_00487708[range * 2 + 1]) & 0xffff;
+    if (punctBase == 0) {
+        return (D_00487708[rangeIdx * 2] + byte - D_00487708[rangeIdx * 2 + 1]) & 0xffff;
     }
-    return D_00487680[(ch - (base + 0x1f)) * 2];
+    return D_00487680[(byte - (punctBase + 0x1f)) * 2];
 }
 #else
 __asm__(".balign 8\n");
@@ -4152,13 +4154,14 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277b70);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00277c60(const char* src, u16* dst) {
+void AsciiToSjisString(const char* src, u16* dst) __asm__("FUN_00277c60");
+void AsciiToSjisString(const char* src, u16* dst) {
     s32 len = FUN_0045d680(src);
     s32 i = 0;
-    u16* p = dst;
-    for (; i < len; i++, p++) {
-        u32 c = FUN_00277b70((u8)src[i]);
-        *p = (u16)((c >> 8) & 0xff) | (u16)((c & 0xff) << 8);
+    u16* out = dst;
+    for (; i < len; i++, out++) {
+        u32 sjis = FUN_00277b70(static_cast<u8>(src[i]));
+        *out = static_cast<u16>((sjis >> 8) & 0xff) | static_cast<u16>((sjis & 0xff) << 8);
     }
     dst[i] = 0;
 }
