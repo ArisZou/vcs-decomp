@@ -139,6 +139,9 @@ public:
         void** vtbl = (void**)m_vtable;
         ((void (*)(CEntity*, const CVectorPad*))vtbl[15])(this, &pos);
     }
+    inline void FlagToDestroyWhenNextProcessed() {
+        ((void (*)(CEntity*))((void**)m_vtable)[0x54 / 4])(this);
+    }
 };
 
 extern "C" {

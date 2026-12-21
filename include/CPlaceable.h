@@ -87,7 +87,8 @@ public:
             u64 m_nPad24_63 : 40;
         };
         struct {
-            u64 m_nPad0_17 : 18;
+            u64 m_nPad0_16 : 17;
+            u64 bWasPostponed : 1; // 0x48 bit 17 (alias of m_bFlag17)
             u64 m_bExplosionProof : 1; // 0x48 bit 18
             u64 m_nPad19_25 : 7;
             u64 m_bBulletProof : 1;    // 0x48 bit 26

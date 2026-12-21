@@ -2656,111 +2656,141 @@ void FUN_00324f50(void* param_1, u32 param_2) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00324fc8(CPed* ped) {
-    if (ped->m_nUnk928 == 3) {
+// Logic-verified against SLUS_215.90 (CCopPed::ProcessControl)
+void CCopPed_ProcessControl(CPed* ped) __asm__("FUN_00324fc8");
+void CCopPed_ProcessControl(CPed* ped) {
+    enum {
+        AREA_MALL = 4,
+        OBJECTIVE_NONE = 0,
+        OBJECTIVE_KILL_CHAR_ON_FOOT = 8,
+        PED_IDLE = 0x01,
+        PED_SEEK_POS = 0x06,
+        PED_SEEK_ENTITY = 0x07,
+        PED_ATTACK = 0x10,
+        PED_AIM_GUN = 0x16,
+        PED_ARREST_PLAYER = 0x36,
+        PED_DRIVING = 0x37,
+        PED_DIE = 0x39,
+        PED_DEAD = 0x3A,
+        PED_CARJACK = 0x3B,
+        PED_ENTER_CAR = 0x3D,
+        PED_ARRESTED = 0x41,
+        PEDTYPE_COP = 6,
+        MISSION_NONE = 0,
+        MISSION_CRUISE = 1,
+        MISSION_VEHICLE = 2,
+        DRIVINGSTYLE_STOP_FOR_CARS = 0,
+        SOUND_PED_COP_TARGETING = 0x80,
+        SOUND_PED_COP_MANYCOPSAROUND = 0x81,
+        SOUND_PED_COP_ALONE = 0x83,
+        SOUND_PED_COP_LITTLECOPSAROUND = 0x86,
+        SOUND_PED_PLAYER_FARFROMCOPS = 0x87,
+    };
+
+    if (ped->m_nCopType == COP_HELI_SWAT) {
         FUN_003279c8(ped);
     }
     FUN_001f4bf0(ped);
 
-    if (ped->m_nUnk92C != 0) {
-        if (D_00489F7C == 4) {
+    if (ped->m_bThrowsSpikeTrap != 0) {
+        if (D_00489F7C == AREA_MALL) {
             return;
         }
         FUN_00327d98(ped);
         return;
     }
 
-    s32* mem = (s32*)ped->m_nUnk940;
-    if (mem != NULL && *mem != 0 && *(u8*)((u8*)mem + 0x23C) == 2 && D_00489F7C != 4) {
-        FUN_0039d340(ped->m_nUnk940);
+    CStinger* stinger = ped->m_pStinger;
+    if (stinger != NULL && stinger->m_bIsDeployed != 0 &&
+        stinger->m_nSpikeState == STINGERSTATE_DEPLOYED && D_00489F7C != AREA_MALL) {
+        stinger->Process();
     }
 
-    if (((ped->m_nFlags >> 17) & 1) != 0) {
+    if (ped->bWasPostponed) {
         return;
     }
 
     s32 pedState = ped->m_nPedState;
-    if (pedState == 0x3A) {
+    if (pedState == PED_DEAD) {
         FUN_003271e8(ped);
-        ped->m_objective = 0;
+        ped->m_objective = OBJECTIVE_NONE;
         return;
     }
-    if (pedState == 0x39) {
+    if (pedState == PED_DIE) {
         return;
     }
-    if (pedState == 0x36) {
+    if (pedState == PED_ARREST_PLAYER) {
         FUN_00327740(ped);
         return;
     }
 
-    FUN_002ce018(&ped->m_Weapons[ped->m_nActiveWeaponSlot], ped->m_audioEntityId, 0);
+    FUN_002ce018(ped->GetWeapon(), ped->m_audioEntityId, 0);
     if (CVectorSqrt(ped->m_fTargetMoveSpeedX * ped->m_fTargetMoveSpeedX +
                     ped->m_fTargetMoveSpeedY * ped->m_fTargetMoveSpeedY) > 0.0f) {
         FUN_00206ce8(ped);
     }
 
-    CPlaceable* targetPlaceable;
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    CPlaceable* playerOrHisVeh;
     if (FUN_0024a2d0() == 0) {
-        targetPlaceable = ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed;
+        playerOrHisVeh = players[D_004CD128].m_pPed;
     } else {
-        targetPlaceable = (CPlaceable*)FUN_0024a2d0();
+        playerOrHisVeh = reinterpret_cast<CPlaceable*>(FUN_0024a2d0());
     }
-    f32 dx = targetPlaceable->m_matrix.pos.x - ped->m_matrix.pos.x;
-    f32 dy = targetPlaceable->m_matrix.pos.y - ped->m_matrix.pos.y;
-    f32 dz = targetPlaceable->m_matrix.pos.z - ped->m_matrix.pos.z;
-    ped->m_fUnk904 = CVectorSqrt(dx * dx + dy * dy + dz * dz);
+    f32 dx = playerOrHisVeh->m_matrix.pos.x - ped->m_matrix.pos.x;
+    f32 dy = playerOrHisVeh->m_matrix.pos.y - ped->m_matrix.pos.y;
+    f32 dz = playerOrHisVeh->m_matrix.pos.z - ped->m_matrix.pos.z;
+    ped->m_fDistanceToTarget = CVectorSqrt(dx * dx + dy * dy + dz * dz);
 
-    if (((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed->m_nPedState == 0x41 ||
-        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed->m_nPedState == 0x3A ||
-        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed->m_nPedState == 0x39) {
-        if (ped->m_fUnk904 < 5.0f) {
-            FUN_00327478(ped, ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed);
+    CPed* playerPed = players[D_004CD128].m_pPed;
+    if (playerPed->m_nPedState == PED_ARRESTED || playerPed->DyingOrDead()) {
+        if (ped->m_fDistanceToTarget < 5.0f) {
+            FUN_00327478(ped, playerPed);
             return;
         }
         if (FUN_001fd9e0(ped) != 0) {
             CPedHostInfo* hostInfo = ped->GetPedHostInfo();
-            s32 hostIdx = ((s32 (*)(CPedHostInfo*))hostInfo->m_vtable[2])(hostInfo);
-            if (((*(u64*)(*(s32*)(D_00481960 + 8) + hostIdx * 0x40 + 0x28) >> 0x22) & 1) == 0) {
-                CPedHostInfo* hostInfo2 = ped->GetPedHostInfo();
-                hostInfo2->SetPartner(ped, 0, 1);
+            s32 animGroupId = hostInfo->GetAnimGroupId();
+            CPedAnimGroupInfo* animGroupTable =
+                *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+            if (((animGroupTable[animGroupId].m_nFlags >> 34) & 1) == 0) {
+                ped->GetPedHostInfo()->SetPartner(ped, NULL, 1);
                 FUN_00201ef0(ped);
             }
         }
     }
 
-    CPed* leader = (CPed*)FUN_0024a430();
-    if (ped->m_nUnk908 != 0) {
-        if (leader->m_nPedState != 0x41 &&
-            leader->m_nPedState != 0x3A &&
-            leader->m_nPedState != 0x39) {
-            if (leader->m_nCurrentCops == 1) {
-                FUN_00174a90(ped, 0x83);
+    CPed* player = reinterpret_cast<CPed*>(FUN_0024a430());
+    if (ped->m_bIsInPursuit != 0) {
+        if (player->m_nPedState != PED_ARRESTED && !player->DyingOrDead()) {
+            if (player->m_nCurrentCops == 1) {
+                FUN_00174a90(ped, SOUND_PED_COP_ALONE);
             } else {
-                s32 copCount = 0;
-                for (u32 i = 0; i < (u32)leader->m_nNumNearPeds; i++) {
-                    CPed* nearPed = leader->m_apNearPeds[i];
-                    if (nearPed->m_nPedType == 6 && nearPed->m_nPedState != 0x3A) {
-                        copCount++;
+                s32 numCopsNear = 0;
+                for (u32 i = 0; i < static_cast<u32>(player->m_nNumNearPeds); i++) {
+                    CPed* nearPed = player->m_apNearPeds[i];
+                    if (nearPed->m_nPedType == PEDTYPE_COP && nearPed->m_nPedState != PED_DEAD) {
+                        numCopsNear++;
                     }
                 }
-                if (copCount < 4) {
-                    FUN_00174a90(ped, 0x86);
-                    if (FUN_00219d50(leader) == 0) {
-                        f32 ldx = leader->m_matrix.pos.x - ped->m_matrix.pos.x;
-                        f32 ldy = leader->m_matrix.pos.y - ped->m_matrix.pos.y;
-                        f32 ldz = leader->m_matrix.pos.z - ped->m_matrix.pos.z;
-                        if (ldx * ldx + ldy * ldy + ldz * ldz < 400.0f) {
-                            FUN_00174a90(leader, 0x87);
-                            if (leader->m_nPedState != 0x10 &&
-                                leader->m_nPedState != 0x16) {
-                                FUN_001f0d68(leader, ped, 0, 0, 0);
-                                FUN_00203a70(leader, 1000);
+                if (numCopsNear < 4) {
+                    FUN_00174a90(ped, SOUND_PED_COP_LITTLECOPSAROUND);
+                    if (FUN_00219d50(player) == 0) {
+                        f32 distX = player->m_matrix.pos.x - ped->m_matrix.pos.x;
+                        f32 distY = player->m_matrix.pos.y - ped->m_matrix.pos.y;
+                        f32 distZ = player->m_matrix.pos.z - ped->m_matrix.pos.z;
+                        if (distX * distX + distY * distY + distZ * distZ < 400.0f) {
+                            FUN_00174a90(player, SOUND_PED_PLAYER_FARFROMCOPS);
+                            if (player->m_nPedState != PED_ATTACK &&
+                                player->m_nPedState != PED_AIM_GUN) {
+                                FUN_001f0d68(player, ped, 0, 0, 0);
+                                FUN_00203a70(player, 1000);
                             }
                         }
                     }
                 } else {
                     if ((FUN_00408058() & 0xF) == 1) {
-                        FUN_00174a90(ped, 0x81);
+                        FUN_00174a90(ped, SOUND_PED_COP_MANYCOPSAROUND);
                     }
                 }
             }
@@ -2768,172 +2798,171 @@ void FUN_00324fc8(CPed* ped) {
     }
 
     if (FUN_001fd9e0(ped) != 0) {
-        s32 unk928 = ped->m_nUnk928;
-        if (unk928 >= 0 && (unk928 < 3 || (unk928 >= 4 && unk928 < 7))) {
+        s32 copType = ped->m_nCopType;
+        if (copType >= COP_STREET &&
+            (copType < COP_HELI_SWAT || (copType >= COP_ARMY && copType < 7))) {
             FUN_00325cd8(ped);
         }
     } else if (FUN_00219d50(ped) != 0 &&
                ped->m_pMyVehicle != NULL &&
-               (CPed*)ped->m_pMyVehicle->m_pDriver == ped &&
-               ped->m_pMyVehicle->AutoPilot.m_nCarMission == 0 &&
+               reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver) == ped &&
+               ped->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
                FUN_00212dd0(ped) != 0 &&
-               ped->m_pMyVehicle->m_nVehicleCreatedBy != 2) {
+               ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE) {
         FUN_0043b580(ped->m_pMyVehicle);
-        ped->m_pMyVehicle->AutoPilot.m_nCarMission = 1;
-        ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = 0;
-        ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0x11;
+        ped->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+        ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+        ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 17;
     }
 
-    if (FUN_001fd9e0(ped) != 0 || ped->m_nPedState == 0x37) {
-        FUN_00326e18((s32)ped);
+    if (FUN_001fd9e0(ped) != 0 || ped->m_nPedState == PED_DRIVING) {
+        FUN_00326e18(reinterpret_cast<s32>(ped));
     }
 
     s32 state = ped->m_nPedState;
-    if (state == 7) {
+    if (state == PED_SEEK_ENTITY) {
         if (FUN_00218990(ped) == NULL) {
             FUN_00392f10(ped);
         } else {
             FUN_00218af8(ped);
             FUN_00218400(1.0f, ped);
             if (FUN_00204c40(ped) != 0) {
-                if (ped->m_objective == 8 &&
-                    ped->m_fUnk904 < 2.5f &&
+                if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT &&
+                    ped->m_fDistanceToTarget < 2.5f &&
                     FUN_0024a430() != 0 &&
-                    (((CPed*)FUN_0024a430())->m_nPedState == 0x41 ||
-                     (ped->m_fUnk904 < 1.3f &&
-                      (((CPed*)FUN_0024a430())->m_nPedState == 0x3D ||
-                       ((CPed*)FUN_0024a430())->m_nPedState == 0x3B)))) {
-                    FUN_00327478(ped, (CPed*)FUN_0024a430());
+                    (reinterpret_cast<CPed*>(FUN_0024a430())->m_nPedState == PED_ARRESTED ||
+                     (ped->m_fDistanceToTarget < 1.3f &&
+                      (reinterpret_cast<CPed*>(FUN_0024a430())->m_nPedState == PED_ENTER_CAR ||
+                       reinterpret_cast<CPed*>(FUN_0024a430())->m_nPedState == PED_CARJACK)))) {
+                    FUN_00327478(ped, reinterpret_cast<CPed*>(FUN_0024a430()));
                 } else {
                     FUN_00392f10(ped);
                 }
             }
         }
-    } else if (state == 6) {
-        if (((CPed*)FUN_0024a430())->m_nPedState == 0x41) {
+    } else if (state == PED_SEEK_POS) {
+        if (reinterpret_cast<CPed*>(FUN_0024a430())->m_nPedState == PED_ARRESTED) {
             FUN_00201ef0(ped);
-            FUN_001f0d68(ped, ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed, 0, 0, 0);
+            FUN_001f0d68(ped, players[D_004CD128].m_pPed, 0, 0, 0);
             FUN_00203a70(ped, 1000);
             FUN_003bc8f8(ped);
         } else {
-            if (((CPed*)FUN_0024a430())->m_pMyVehicle != NULL &&
-                ((CPed*)FUN_0024a430())->m_pMyVehicle->m_nUnk232 == 0) {
+            if (reinterpret_cast<CPed*>(FUN_0024a430())->m_pMyVehicle != NULL &&
+                reinterpret_cast<CPed*>(FUN_0024a430())->m_pMyVehicle->m_nUnk232 == 0) {
                 FUN_00218400(1.3f, ped);
             }
-            if ((ped->m_nPedFlags0 & 0x80000000000000ULL) == 0 &&
-                FUN_00204c40(ped) != 0) {
+            if (!ped->bDuckAndCover && FUN_00204c40(ped) != 0) {
                 if (FUN_0024a2d0() == 0 &&
                     FUN_0024a430() != 0 &&
-                    (((CPed*)FUN_0024a430())->m_nPedState == 0x3D ||
-                     ((CPed*)FUN_0024a430())->m_nPedState == 0x3B)) {
-                    FUN_00327478(ped, ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed);
+                    (reinterpret_cast<CPed*>(FUN_0024a430())->m_nPedState == PED_ENTER_CAR ||
+                     reinterpret_cast<CPed*>(FUN_0024a430())->m_nPedState == PED_CARJACK)) {
+                    FUN_00327478(ped, players[D_004CD128].m_pPed);
                 } else {
-                    CVectorPad pos1;
-                    CVectorPad pos2;
-                    FUN_002189e0(&pos1, ped);
+                    CVectorPad seekPos1;
+                    CVectorPad seekPos2;
+                    FUN_002189e0(&seekPos1, ped);
                     bool nearZ = false;
-                    if (pos1.z < ped->m_matrix.pos.z + 1.5f) {
-                        FUN_002189e0(&pos2, ped);
-                        if (ped->m_matrix.pos.z - 0.3f < pos2.z) {
+                    if (seekPos1.z < ped->m_matrix.pos.z + 1.5f) {
+                        FUN_002189e0(&seekPos2, ped);
+                        if (ped->m_matrix.pos.z - 0.3f < seekPos2.z) {
                             nearZ = true;
                         }
                     }
                     if (nearZ) {
                         if (FUN_0024a2d0() != 0) {
-                            if (FUN_003e99d0((CVehicle*)FUN_0024a2d0()) != 0) {
-                                if (((CVehicle*)FUN_0024a2d0())->m_nUnk232 == 0) {
-                                    if (((CVehicle*)FUN_0024a2d0())->m_nUnk354 != 3) {
-                                        FUN_00300368(ped, (CVehicle*)FUN_0024a2d0());
-                                    }
-                                }
+                            if (FUN_003e99d0(reinterpret_cast<CVehicle*>(FUN_0024a2d0())) != 0 &&
+                                reinterpret_cast<CVehicle*>(FUN_0024a2d0())->m_nUnk232 == 0 &&
+                                reinterpret_cast<CVehicle*>(FUN_0024a2d0())->m_nUnk354 != 3) {
+                                FUN_00300368(ped, reinterpret_cast<CVehicle*>(FUN_0024a2d0()));
                             }
                         }
                     } else {
-                        FUN_001ef918(ped, 1);
+                        FUN_001ef918(ped, CPed::PEDMOVE_STILL);
                     }
                 }
             }
         }
-    } else if (state == 1 || state == 0x10) {
-        if (ped->m_objective == 8 &&
+    } else if (state == PED_IDLE || state == PED_ATTACK) {
+        if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT &&
             FUN_0024a430() != 0 &&
-            (((CPed*)FUN_0024a430())->m_nPedState == 0x3D ||
-             ((CPed*)FUN_0024a430())->m_nPedState == 0x3B)) {
-            if (ped->m_fUnk904 < 1.3f) {
-                FUN_00327478(ped, (CPed*)FUN_0024a430());
+            (reinterpret_cast<CPed*>(FUN_0024a430())->m_nPedState == PED_ENTER_CAR ||
+             reinterpret_cast<CPed*>(FUN_0024a430())->m_nPedState == PED_CARJACK)) {
+            if (ped->m_fDistanceToTarget < 1.3f) {
+                FUN_00327478(ped, reinterpret_cast<CPed*>(FUN_0024a430()));
             }
         }
     }
 
     if (ped->m_pPointGunAt != NULL) {
-        FUN_00174a90(ped, 0x80);
+        FUN_00174a90(ped, SOUND_PED_COP_TARGETING);
     }
 
-    if (ped->m_nCopsState != 0) {
-        bool hidePed = false;
+    if (ped->m_bStopAndShootDisabledZone != 0) {
+        bool dontShoot = false;
         if (!ped->GetIsOnScreen()) {
-            hidePed = true;
-            ((void (*)(CPed*))((void**)ped->m_vtable)[0x54 / 4])(ped);
-        } else if ((((u32)(ped->m_nFlags >> 54) + D_004CD124) & 0x1F) == 0x11) {
-            s32 hit = 0;
-            CVectorPad endPos;
-            endPos.x = ped->m_matrix.pos.x;
-            endPos.y = ped->m_matrix.pos.y;
-            endPos.z = ped->m_matrix.pos.z + 0.7f;
-            u8 colPoint[64];
+            dontShoot = true;
+            ped->CEntity::FlagToDestroyWhenNextProcessed();
+        } else if (((static_cast<u32>(ped->m_nRandomSeed) + D_004CD124) & 0x1F) == 17) {
+            s32 foundBuilding = 0;
+            CVectorPad lookPos;
+            lookPos.x = ped->m_matrix.pos.x;
+            lookPos.y = ped->m_matrix.pos.y;
+            lookPos.z = ped->m_matrix.pos.z + 0.7f;
+            u8 foundCol[64];
             u8* camPos = FUN_00377460(&D_006F44D0);
-            FUN_001908c0(camPos, &endPos, colPoint, &hit, 1, 0, 0, 0);
-            if (hit != 0) {
-                hidePed = true;
-                ((void (*)(CPed*))((void**)ped->m_vtable)[0x54 / 4])(ped);
+            FUN_001908c0(camPos, &lookPos, foundCol, &foundBuilding, 1, 0, 0, 0);
+            if (foundBuilding != 0) {
+                dontShoot = true;
+                ped->CEntity::FlagToDestroyWhenNextProcessed();
             }
         }
-        if (!hidePed) {
-            ped->m_nPedFlags0 |= 0x20010000008ULL;
+        if (!dontShoot) {
+            ped->bStopAndShoot = true;
+            ped->bKindaStayInSamePlace = true;
+            ped->bIsPointingGunAt = true;
             FUN_001d0970(ped, ped->m_pedInObjective);
         }
     }
 
-    s32 unk944 = ped->m_nUnk944;
-    if (unk944 < 2 || ped->m_objective != 8) {
+    if (ped->m_nStuckCounter < 2 || ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
         if (D_004CD110 * 0.01f <= ped->m_fDistanceTravelled) {
-            ped->m_nUnk944 = 0;
+            ped->m_nStuckCounter = 0;
         }
     } else {
-        CVectorPad testPos;
-        testPos.x = ped->m_matrix.pos.x;
-        testPos.y = ped->m_matrix.pos.y;
-        testPos.z = ped->m_matrix.pos.z + 0.65f;
-        if (FUN_00197908(0.35f, &testPos, ped, 1, 0, 0, 0, 0, 0) == 0) {
-            ped->m_nUnk944 = 0;
-            if (FUN_002cea70(&ped->m_Weapons[ped->m_nActiveWeaponSlot]) != 0) {
+        CVectorPad centre;
+        centre.x = ped->m_matrix.pos.x;
+        centre.y = ped->m_matrix.pos.y;
+        centre.z = ped->m_matrix.pos.z + 0.65f;
+        if (FUN_00197908(0.35f, &centre, ped, 1, 0, 0, 0, 0, 0) == 0) {
+            ped->m_nStuckCounter = 0;
+            if (FUN_002cea70(ped->GetWeapon()) != 0) {
                 for (s32 i = 3; i < 7; i++) {
                     if (ped->m_Weapons[i].m_eWeaponType != 0) {
                         FUN_00200168(ped);
                         break;
                     }
                 }
-                FUN_001ef918(ped, 1);
-                ped->m_nPedFlags0 |= 0x10000000ULL;
+                FUN_001ef918(ped, CPed::PEDMOVE_STILL);
+                ped->bStopAndShoot = true;
             }
         } else {
-            ped->m_nUnk944 = 0;
-            ped->m_nCopsState = 1;
+            ped->m_nStuckCounter = 0;
+            ped->m_bStopAndShootDisabledZone = 1;
             FUN_003271e8(ped);
-            FUN_003bb4e0(ped, 0);
+            FUN_003bb4e0(ped, OBJECTIVE_NONE);
             if (FUN_00219d50(ped) == 0) {
-                s64 r = FUN_00443bc8(FUN_00408058(), 8);
-                FUN_00206568(ped, (s8)((r << 1) >> 32));
+                s64 rnd = FUN_00443bc8(FUN_00408058(), 8);
+                FUN_00206568(ped, static_cast<s8>((rnd << 1) >> 32));
             } else {
-                if ((CPed*)ped->m_pMyVehicle->m_pDriver == ped) {
-                    FUN_00219340(ped, 0x37);
+                if (reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver) == ped) {
+                    FUN_00219340(ped, PED_DRIVING);
                 }
                 FUN_0043b580(ped->m_pMyVehicle);
-                ped->m_pMyVehicle->AutoPilot.m_nCarMission = 1;
-                ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = 0;
-                ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0x11;
+                ped->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+                ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+                ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 17;
             }
-            ped->m_nUnk93C = D_004CD104 + 30000;
+            ped->m_nStopAndShootTimer = D_004CD104 + 30000;
         }
     }
 }

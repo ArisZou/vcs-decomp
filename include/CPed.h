@@ -15,6 +15,29 @@ struct CPedAttractor;
 struct C2dEffect;
 struct CSpecialCarEntity;
 
+enum eCopType {
+    COP_STREET = 0,
+    COP_FBI = 1,
+    COP_SWAT = 2,
+    COP_HELI_SWAT = 3,
+    COP_ARMY = 4,
+};
+
+enum eStingerState {
+    STINGERSTATE_NONE = 0,
+    STINGERSTATE_DEPLOYING = 1,
+    STINGERSTATE_DEPLOYED = 2,
+    STINGERSTATE_UNDEPLOYING = 3,
+};
+
+struct CStinger {
+    s32 m_bIsDeployed;         // 0x00
+    u8 m_pad04[0x238];         // 0x04..0x23B
+    u8 m_nSpikeState;          // 0x23C
+
+    void Process() __asm__("FUN_0039d340");
+};
+
 enum ePedAttractorType {
     ATTRACTOR_ATM = 0,
     ATTRACTOR_SEAT,
@@ -504,7 +527,7 @@ public:
             u64 bIsStanding : 1;        // 0x1C8 bit 0
             u64 bWasStanding : 1;
             u64 bIsAttacking : 1;       // 0x1C8 bit 2
-            u64 m_nPedFlags0Pad3 : 1;
+            u64 bIsPointingGunAt : 1;   // 0x1C8 bit 3 (0x8)
             u64 bIsLooking : 1;         // 0x1C8 bit 4 (0x10)
             u64 m_nPedFlags0Pad5_6 : 2;
             u64 bIsRestoringLook : 1;   // 0x1C8 bit 7 (0x80)
@@ -522,7 +545,8 @@ public:
             u64 bUpdateAnimHeading : 1;   // 0x1C8 bit 21 (0x200000)
             u64 m_nPedFlags0Pad22_25 : 4; // 0x1C8 bits 22..25
             u64 bGonnaInvestigateEvent : 1; // 0x1C8 bit 26
-            u64 m_nPedFlags0Pad27_28 : 2; // 0x1C8 bits 27..28
+            u64 m_nPedFlags0Pad27 : 1;  // 0x1C8 bit 27
+            u64 bStopAndShoot : 1;      // 0x1C8 bit 28 (0x10000000)
             u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
             u64 bUsePedNodeSeek : 1;    // 0x1C8 bit 30 (0x40000000)
             u64 bAvoidanceUpdateEnabled : 1; // 0x1C8 bit 31 (0x80000000)
@@ -544,7 +568,7 @@ public:
             u64 bDontDragMeOutCar : 1;  // 0x1C8 bit 50 (0x4000000000000)
             u64 m_nPedFlags0Pad51_53 : 3;
             u64 bObstacleShowedUpDuringKillObjective : 1; // 0x1C8 bit 54 (0x40000000000000)
-            u64 m_nPedFlags0Pad55 : 1;
+            u64 bDuckAndCover : 1;      // 0x1C8 bit 55 (0x80000000000000)
             u64 bStillOnValidPoly : 1;  // 0x1C8 bit 56 (0x100000000000000)
             u64 m_nPedFlags0Pad57 : 1;
             u64 bResetWalkAnims : 1;    // 0x1C8 bit 58 (0x400000000000000)
@@ -912,7 +936,10 @@ public:
     s32 m_nField8F8;            // 0x8F8..0x8FB
     f32 m_fField8FC;            // 0x8FC..0x8FF
     s32 m_nUnk900;              // 0x900..0x903
-    f32 m_fUnk904;              // 0x904..0x907
+    union {
+        f32 m_fUnk904;              // 0x904..0x907
+        f32 m_fDistanceToTarget;    // 0x904..0x907 (CCopPed)
+    };
     union {
         s32 m_nUnk908;          // 0x908..0x90B
         s32 m_bIsInPursuit;     // 0x908 (CCopPed pursuit flag)
@@ -931,6 +958,7 @@ public:
                     s8 m_nUnk91B;       // 0x91B
                 };
                 u32 m_nCopsState;       // 0x918..0x91B
+                u32 m_bStopAndShootDisabledZone; // 0x918..0x91B (CCopPed)
             };
             s32 m_nUnk91C;              // 0x91C..0x91F
         };
@@ -940,14 +968,29 @@ public:
         s32 m_nMinWantedLevel;  // 0x924..0x927 (legacy name in multiplayer)
         f32 m_fUnk924;          // 0x924..0x927
     };
-    s32 m_nUnk928;              // 0x928..0x92B
-    s32 m_nUnk92C;              // 0x92C..0x92F
+    union {
+        s32 m_nUnk928;          // 0x928..0x92B
+        s32 m_nCopType;         // 0x928..0x92B (CCopPed)
+    };
+    union {
+        s32 m_nUnk92C;          // 0x92C..0x92F
+        s32 m_bThrowsSpikeTrap; // 0x92C..0x92F (CCopPed)
+    };
     s32 m_nUnk930;              // 0x930..0x933
     s32 m_nUnk934;              // 0x934..0x937
     s32 m_nUnk938;              // 0x938..0x93B
-    u32 m_nUnk93C;              // 0x93C..0x93F
-    s32 m_nUnk940;              // 0x940..0x943
-    s32 m_nUnk944;              // 0x944..0x947
+    union {
+        u32 m_nUnk93C;          // 0x93C..0x93F
+        u32 m_nStopAndShootTimer; // 0x93C..0x93F (CCopPed)
+    };
+    union {
+        s32 m_nUnk940;          // 0x940..0x943
+        CStinger* m_pStinger;   // 0x940..0x943 (CCopPed)
+    };
+    union {
+        s32 m_nUnk944;          // 0x944..0x947
+        s32 m_nStuckCounter;    // 0x944..0x947 (CCopPed)
+    };
     u8 m_nUnk948;               // 0x948
     u8 m_pad949[0x2E7];         // 0x949..0xC2F
     union {
