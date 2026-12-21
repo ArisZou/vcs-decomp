@@ -2411,13 +2411,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7d38);
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-s64 FUN_003d7db0(CRunningScript* script) {
+s64 ScriptCmd_SetCarFlag268Bit23(CRunningScript* script) __asm__("FUN_003d7db0");
+s64 ScriptCmd_SetCarFlag268Bit23(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        veh->m_nFlags268 &= ~0x800000ULL;
-    else
-        veh->m_nFlags268 |= 0x800000ULL;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (D_0050DEF8[1] == 0) {
+        vehicle->m_nFlags268 &= ~0x800000ULL;
+    } else {
+        vehicle->m_nFlags268 |= 0x800000ULL;
+    }
     return 0;
 }
 #else
@@ -2427,51 +2429,52 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7db0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d7e30(CRunningScript* script) {
+s64 ScriptCmd_DamageCarRandomly(CRunningScript* script) __asm__("FUN_003d7e30");
+s64 ScriptCmd_DamageCarRandomly(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CAutomobile* vehicle = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     for (s32 nodeId = 5; nodeId <= 17; nodeId++) {
         if (FUN_004080b8() <= 0.6f) {
-            veh->m_damageManager.ApplyDamage(nodeId, 128.0f, D_0050DEFC);
+            vehicle->m_damageManager.ApplyDamage(nodeId, 128.0f, D_0050DEFC);
             switch (nodeId) {
             case 5:
-                FUN_00137ff8(veh, 0x12, 0, true);
+                FUN_00137ff8(vehicle, 0x12, 0, true);
                 break;
             case 6:
-                FUN_00137ff8(veh, 0x13, 1, true);
+                FUN_00137ff8(vehicle, 0x13, 1, true);
                 break;
             case 7:
-                FUN_00137ff8(veh, 0x0A, 2, true);
+                FUN_00137ff8(vehicle, 0x0A, 2, true);
                 break;
             case 8:
-                FUN_00137ff8(veh, 0x08, 3, true);
+                FUN_00137ff8(vehicle, 0x08, 3, true);
                 break;
             case 9:
-                FUN_00137ff8(veh, 0x0B, 4, true);
+                FUN_00137ff8(vehicle, 0x0B, 4, true);
                 break;
             case 10:
-                FUN_00137ff8(veh, 0x09, 5, true);
+                FUN_00137ff8(vehicle, 0x09, 5, true);
                 break;
             case 11:
-                FUN_00137ee0(veh, 0x0F, 0, true);
+                FUN_00137ee0(vehicle, 0x0F, 0, true);
                 break;
             case 12:
-                FUN_00137ee0(veh, 0x0E, 1, true);
+                FUN_00137ee0(vehicle, 0x0E, 1, true);
                 break;
             case 13:
-                FUN_00137ee0(veh, 0x11, 2, true);
+                FUN_00137ee0(vehicle, 0x11, 2, true);
                 break;
             case 14:
-                FUN_00137ee0(veh, 0x10, 3, true);
+                FUN_00137ee0(vehicle, 0x10, 3, true);
                 break;
             case 15:
-                FUN_00137ee0(veh, 0x14, 4, true);
+                FUN_00137ee0(vehicle, 0x14, 4, true);
                 break;
             case 16:
-                FUN_00137ee0(veh, 0x0C, 5, true);
+                FUN_00137ee0(vehicle, 0x0C, 5, true);
                 break;
             case 17:
-                FUN_00137ee0(veh, 0x0D, 6, true);
+                FUN_00137ee0(vehicle, 0x0D, 6, true);
                 break;
             }
         }
@@ -2485,12 +2488,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7e30);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d7ff8(CRunningScript* script) {
+s64 ScriptCmd_HasCarFlag268Bit25(CRunningScript* script) __asm__("FUN_003d7ff8");
+s64 ScriptCmd_HasCarFlag268Bit25(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    bool flag = (veh->m_nFlags268 & 0x2000000ULL) != 0;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    bool flag = (vehicle->m_nFlags268 & 0x2000000ULL) != 0;
     if (flag) {
-        veh->m_nFlags268 &= ~0x2000000ULL;
+        vehicle->m_nFlags268 &= ~0x2000000ULL;
     }
     script->UpdateCompareFlag(flag);
     return 0;
