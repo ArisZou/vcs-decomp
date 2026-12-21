@@ -742,53 +742,55 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002579a0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00257d20(u8* script, s32 opcode, u32* pIp) {
+void LocateCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00257d20");
+void LocateCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
-    bool b3d = (opcode > 0x103 && opcode < 0x106);
-    s32 dbg = FUN_00256b58(script, pIp, b3d);
-    u8* veh = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if ((opcode == 0x103 || opcode == 0x105) && FUN_0025ada0(veh, script) == 0) {
+    bool is3d = (opcode > 0x103 && opcode < 0x106);
+    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    u8* vehRaw = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CEntity* vehicle = (CEntity*)vehRaw;
+    if ((opcode == 0x103 || opcode == 0x105) && FUN_0025ada0(vehRaw, script) == 0) {
         skipCheck = true;
     }
-    f32 tx = *(f32*)&D_0050DEF8[1];
-    f32 ty = *(f32*)&D_0050DEF8[2];
-    f32 tz = 0.0f;
-    f32 rx, ry, rz = 0.0f, draw;
-    if (b3d) {
-        tz = *(f32*)&D_0050DEF8[3];
-        rx = *(f32*)&D_0050DEF8[4];
-        ry = *(f32*)&D_0050DEF8[5];
-        rz = *(f32*)&D_0050DEF8[6];
-        draw = *(f32*)&D_0050DEF8[7];
+    f32 targetX = ScriptParamFloat(1);
+    f32 targetY = ScriptParamFloat(2);
+    f32 targetZ = 0.0f;
+    f32 radiusX, radiusY, radiusZ = 0.0f, drawDebug;
+    if (is3d) {
+        targetZ = ScriptParamFloat(3);
+        radiusX = ScriptParamFloat(4);
+        radiusY = ScriptParamFloat(5);
+        radiusZ = ScriptParamFloat(6);
+        drawDebug = ScriptParamFloat(7);
     } else {
-        rx = *(f32*)&D_0050DEF8[3];
-        ry = *(f32*)&D_0050DEF8[4];
-        draw = *(f32*)&D_0050DEF8[5];
+        radiusX = ScriptParamFloat(3);
+        radiusY = ScriptParamFloat(4);
+        drawDebug = ScriptParamFloat(5);
     }
-    bool res = false;
+    bool result = false;
     if (!skipCheck) {
-        f32 x = *(f32*)(veh + 0x30);
-        f32 y = *(f32*)(veh + 0x34);
-        if (b3d) {
-            f32 z = *(f32*)(veh + 0x38);
-            if (x >= tx - rx && x <= tx + rx &&
-                y >= ty - ry && y <= ty + ry &&
-                z >= tz - rz && z <= tz + rz) {
-                res = true;
+        f32 x = vehicle->m_matrix.pos.x;
+        f32 y = vehicle->m_matrix.pos.y;
+        if (is3d) {
+            f32 z = vehicle->m_matrix.pos.z;
+            if (x >= targetX - radiusX && x <= targetX + radiusX &&
+                y >= targetY - radiusY && y <= targetY + radiusY &&
+                z >= targetZ - radiusZ && z <= targetZ + radiusZ) {
+                result = true;
             }
         } else {
-            if (x >= tx - rx && x <= tx + rx &&
-                y >= ty - ry && y <= ty + ry) {
-                res = true;
+            if (x >= targetX - radiusX && x <= targetX + radiusX &&
+                y >= targetY - radiusY && y <= targetY + radiusY) {
+                result = true;
             }
         }
     }
-    UpdateCompareFlag(script, res);
-    if (draw != 0.0f) {
-        if (b3d) {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, tz, dbg);
+    UpdateCompareFlag(script, result);
+    if (drawDebug != 0.0f) {
+        if (is3d) {
+            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
         } else {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, -100.0f, dbg);
+            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
         }
     }
 }
@@ -797,47 +799,48 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00257d20);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00258000(u8* script, s32 opcode, u32* pIp) {
-    bool b3d = (opcode == 0x305);
-    s32 dbg = FUN_00256b58(script, pIp, b3d);
-    u8* obj = (u8*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    f32 tx = *(f32*)&D_0050DEF8[1];
-    f32 ty = *(f32*)&D_0050DEF8[2];
-    f32 tz = 0.0f;
-    f32 rx, ry, rz = 0.0f, draw;
-    if (b3d) {
-        tz = *(f32*)&D_0050DEF8[3];
-        rx = *(f32*)&D_0050DEF8[4];
-        ry = *(f32*)&D_0050DEF8[5];
-        rz = *(f32*)&D_0050DEF8[6];
-        draw = *(f32*)&D_0050DEF8[7];
+void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00258000");
+void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) {
+    bool is3d = (opcode == 0x305);
+    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    f32 targetX = ScriptParamFloat(1);
+    f32 targetY = ScriptParamFloat(2);
+    f32 targetZ = 0.0f;
+    f32 radiusX, radiusY, radiusZ = 0.0f, drawDebug;
+    if (is3d) {
+        targetZ = ScriptParamFloat(3);
+        radiusX = ScriptParamFloat(4);
+        radiusY = ScriptParamFloat(5);
+        radiusZ = ScriptParamFloat(6);
+        drawDebug = ScriptParamFloat(7);
     } else {
-        rx = *(f32*)&D_0050DEF8[3];
-        ry = *(f32*)&D_0050DEF8[4];
-        draw = *(f32*)&D_0050DEF8[5];
+        radiusX = ScriptParamFloat(3);
+        radiusY = ScriptParamFloat(4);
+        drawDebug = ScriptParamFloat(5);
     }
-    f32 x = *(f32*)(obj + 0x30);
-    f32 y = *(f32*)(obj + 0x34);
-    bool res = false;
-    if (b3d) {
-        f32 z = *(f32*)(obj + 0x38);
-        if (x >= tx - rx && x <= tx + rx &&
-            y >= ty - ry && y <= ty + ry &&
-            z >= tz - rz && z <= tz + rz) {
-            res = true;
+    f32 x = object->m_matrix.pos.x;
+    f32 y = object->m_matrix.pos.y;
+    bool result = false;
+    if (is3d) {
+        f32 z = object->m_matrix.pos.z;
+        if (x >= targetX - radiusX && x <= targetX + radiusX &&
+            y >= targetY - radiusY && y <= targetY + radiusY &&
+            z >= targetZ - radiusZ && z <= targetZ + radiusZ) {
+            result = true;
         }
     } else {
-        if (x >= tx - rx && x <= tx + rx &&
-            y >= ty - ry && y <= ty + ry) {
-            res = true;
+        if (x >= targetX - radiusX && x <= targetX + radiusX &&
+            y >= targetY - radiusY && y <= targetY + radiusY) {
+            result = true;
         }
     }
-    UpdateCompareFlag(script, res);
-    if (draw != 0.0f) {
-        if (b3d) {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, tz, dbg);
+    UpdateCompareFlag(script, result);
+    if (drawDebug != 0.0f) {
+        if (is3d) {
+            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
         } else {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, -100.0f, dbg);
+            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
         }
     }
 }
