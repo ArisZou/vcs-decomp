@@ -5725,11 +5725,12 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cb90);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041cc70(u8* script) {
+s32 ScriptGetCharForwardX(u8* script) __asm__("FUN_0041cc70");
+s32 ScriptGetCharForwardX(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    f32 x = *(f32*)(ped + 0x10);
-    f32 y = *(f32*)(ped + 0x14);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    f32 x = ped->m_matrix.up.x;
+    f32 y = ped->m_matrix.up.y;
     PARAM_F(0) = x / Sqrt(x * x + y * y);
     StoreParameters(script, 1);
     return 0;
@@ -5739,11 +5740,12 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cc70);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041cd08(u8* script) {
+s32 ScriptGetCharForwardY(u8* script) __asm__("FUN_0041cd08");
+s32 ScriptGetCharForwardY(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    f32 x = *(f32*)(ped + 0x10);
-    f32 y = *(f32*)(ped + 0x14);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    f32 x = ped->m_matrix.up.x;
+    f32 y = ped->m_matrix.up.y;
     PARAM_F(0) = y / Sqrt(x * x + y * y);
     StoreParameters(script, 1);
     return 0;
@@ -5763,11 +5765,12 @@ s32 FUN_0041cda0(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041ce18(u8* script) {
+s32 ScriptIsCharHandsUp(u8* script) __asm__("FUN_0041ce18");
+s32 ScriptIsCharHandsUp(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    s32 st = *(s32*)(ped + 0x8CC);
-    UpdateCompareFlag(script, st == 0x11 || st == 0x12);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    s32 waitState = ped->m_nWaitState;
+    UpdateCompareFlag(script, waitState == 0x11 || waitState == 0x12);
     return 0;
 }
 #else
