@@ -990,12 +990,40 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2ca0);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D2CF8);
 
 #ifdef NON_MATCHING
+struct PedObjStateView {
+    u8 pad_00[0xE0];
+    s8 state; // 0xE0
+};
+
+struct PlayerPedStateView {
+    u8 pad_00[0x480];
+    s32 vehicle;      // 0x480
+    u8 pad_484[0x3D4];
+    s32 moveState;    // 0x858
+    u8 pad_85C[0x68];
+    s32 pedState;     // 0x8C4
+    u8 pad_8C8[0x400];
+    u64 flags;        // 0xCC8
+};
+
+struct CamFlagsView {
+    u8 pad_00[0x96];
+    u16 flags; // 0x96
+};
+
+static inline bool IsPlayerPedInVehicle(s32 playerPed) {
+    PlayerPedStateView* ped = (PlayerPedStateView*)playerPed;
+    return ((ped->flags & 0x8000000000000ULL) != 0) &&
+           (ped->vehicle != 0) &&
+           (FUN_00219d50(playerPed) != 0);
+}
+
 s32 ProcessScriptCheckPedObjState(u8* script) __asm__("FUN_002d2d80");
 s32 ProcessScriptCheckPedObjState(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    UpdateCompareFlag(script, *(s8*)(obj + 0xE0) == 2);
+    PedObjStateView* obj = (PedObjStateView*)FUN_00237fb0(ped);
+    UpdateCompareFlag(script, obj->state == 2);
     return 0;
 }
 #else
@@ -1005,20 +1033,15 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2d80);
 #ifdef NON_MATCHING
 bool CanResetPlayerPedCamera(void) __asm__("FUN_002d2e58");
 bool CanResetPlayerPedCamera(void) {
-    s32 playerPed = FUN_0024a430();
-    if (*(s32*)(playerPed + 0x8C4) < 0x29) {
+    PlayerPedStateView* playerPed = (PlayerPedStateView*)FUN_0024a430();
+    if (playerPed->pedState < 0x29) {
         if (FUN_00219d50(FUN_0024a430()) == 0) {
-            playerPed = FUN_0024a430();
-            if (*(s32*)(playerPed + 0x8C4) != 0x11) {
-                playerPed = FUN_0024a430();
-                bool isInVehicle = false;
-                if (((*(u64*)(playerPed + 0xCC8) & 0x8000000000000ULL) != 0) &&
-                    (*(s32*)(playerPed + 0x480) != 0)) {
-                    isInVehicle = FUN_00219d50(playerPed) != 0;
-                }
-                if (!isInVehicle) {
-                    playerPed = FUN_0024a430();
-                    return *(s32*)(playerPed + 0x858) == 0;
+            playerPed = (PlayerPedStateView*)FUN_0024a430();
+            if (playerPed->pedState != 0x11) {
+                s32 playerPedPtr = FUN_0024a430();
+                if (!IsPlayerPedInVehicle(playerPedPtr)) {
+                    playerPed = (PlayerPedStateView*)FUN_0024a430();
+                    return playerPed->moveState == 0;
                 }
             }
         }
@@ -1039,15 +1062,9 @@ s32 ProcessScriptSetPedObjFlag(u8* script) {
         FUN_00210720(FUN_0024a430());
     }
     if (D_0050DEF8[1] == 0) {
-        s32 playerPed = FUN_0024a430();
-        bool isInVehicle = false;
-        if (((*(u64*)(playerPed + 0xCC8) & 0x8000000000000ULL) != 0) &&
-            (*(s32*)(playerPed + 0x480) != 0)) {
-            isInVehicle = FUN_00219d50(playerPed) != 0;
-        }
-        if (isInVehicle) {
-            s32 cam = FUN_002852a8(0);
-            *(u16*)(cam + 0x96) |= 0x20;
+        if (IsPlayerPedInVehicle(FUN_0024a430())) {
+            CamFlagsView* cam = (CamFlagsView*)FUN_002852a8(0);
+            cam->flags |= 0x20;
         } else {
             FUN_0024a940(obj, 1);
         }
@@ -1055,19 +1072,13 @@ s32 ProcessScriptSetPedObjFlag(u8* script) {
             FUN_00201dc0(FUN_0024a430());
         }
     } else {
-        s32 playerPed = FUN_0024a430();
-        bool isInVehicle = false;
-        if (((*(u64*)(playerPed + 0xCC8) & 0x8000000000000ULL) != 0) &&
-            (*(s32*)(playerPed + 0x480) != 0)) {
-            isInVehicle = FUN_00219d50(playerPed) != 0;
-        }
-        if (isInVehicle) {
-            s32 cam = FUN_002852a8(0);
-            *(u16*)(cam + 0x96) &= 0xFFDF;
+        if (IsPlayerPedInVehicle(FUN_0024a430())) {
+            CamFlagsView* cam = (CamFlagsView*)FUN_002852a8(0);
+            cam->flags &= 0xFFDF;
         } else {
             FUN_0024a940(obj, 0);
         }
-        if (CanResetPlayerPedCamera() && *(s32*)(FUN_0024a430() + 0x8C4) != 0x16) {
+        if (CanResetPlayerPedCamera() && ((PlayerPedStateView*)FUN_0024a430())->pedState != 0x16) {
             FUN_00201dc0(FUN_0024a430());
         }
     }
