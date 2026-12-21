@@ -37,6 +37,40 @@ static inline u32 GetTimeInMilliseconds(void) {
     return D_004CD104;
 }
 
+#ifdef NON_MATCHING
+class CClock {
+public:
+    static void Initialise(u32 msPerGameMinute) __asm__("FUN_00228700");
+    static void SetGameClock(u8 hours, u8 minutes) __asm__("FUN_00228750");
+    static u32 GetGameClockMinutesUntil(u8 hours, u8 minutes) __asm__("FUN_002287a8");
+};
+
+void CClock::Initialise(u32 msPerGameMinute) {
+    D_004CD344 = msPerGameMinute;
+    D_004CD348 = GetTimeInMilliseconds();
+    D_004CD148 = 12;
+    D_004CD149 = 0;
+    D_004CD2C4 = 0;
+    D_004CD34C = 0;
+    D_004CD114 = 1.0f;
+}
+
+void CClock::SetGameClock(u8 hours, u8 minutes) {
+    D_004CD348 = GetTimeInMilliseconds();
+    D_004CD148 = hours % 24;
+    D_004CD149 = minutes % 60;
+    D_004CD2C4 = 0;
+}
+
+u32 CClock::GetGameClockMinutesUntil(u8 hours, u8 minutes) {
+    u32 target = hours * 60 + minutes;
+    u32 current = D_004CD148 * 60 + D_004CD149;
+    if (target < current) {
+        target += 24 * 60;
+    }
+    return target - current;
+}
+#else
 // CClock::Initialise
 void FUN_00228700(u32 msPerGameMinute) {
     D_004CD344 = msPerGameMinute;
@@ -63,6 +97,7 @@ u32 FUN_002287a8(u8 hours, u8 mins) {
     }
     return target - current;
 }
+#endif
 
 s32 FUN_002287e8(u8 hourA, u8 hourB) {
     if (hourA <= hourB) {
