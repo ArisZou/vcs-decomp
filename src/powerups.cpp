@@ -3287,15 +3287,16 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030faf0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030fba0(CRunningScript* script) {
-    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
-    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    s32 handle = D_0050DEF8[0];
-    bool flag = obj != NULL && (u32)((handle >> 8) - 1) < 0x1DAu;
+extern "C" s32 Command_DoesObjectExist(CRunningScript* script) __asm__("FUN_0030fba0");
+extern "C" s32 Command_DoesObjectExist(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, D_0050DEF8);
+    CEntity* pObject = static_cast<CEntity*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
+    s32 nHandle = D_0050DEF8[0];
+    bool bExists = pObject != NULL && static_cast<u32>((nHandle >> 8) - 1) < 0x1DAu;
     if (script->m_bNotFlag != 0) {
-        flag = !flag;
+        bExists = !bExists;
     }
-    UpdatePowerUpCompareFlag(script, flag);
+    UpdatePowerUpCompareFlag(script, bExists);
     return 0;
 }
 #else
@@ -3304,17 +3305,20 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fba0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030fc80(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
-    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    f32 vx = *(f32*)&D_0050DEF8[1];
-    f32 vy = *(f32*)&D_0050DEF8[2];
-    f32 vz = *(f32*)&D_0050DEF8[3];
-    const CMatrix& m = obj->m_matrix;
-    *(f32*)&D_0050DEF8[0] = m.right.x * vx + m.up.x * vy + m.at.x * vz + m.pos.x;
-    *(f32*)&D_0050DEF8[1] = m.right.y * vx + m.up.y * vy + m.at.y * vz + m.pos.y;
-    *(f32*)&D_0050DEF8[2] = m.right.z * vx + m.up.z * vy + m.at.z * vz + m.pos.z;
-    ((void (*)(u8*, u8*, s32))FUN_00254f70)(p, p + 0x10, 3);
+extern "C" s32 Command_GetOffsetFromObjectInWorldCoords(CRunningScript* script) __asm__("FUN_0030fc80");
+extern "C" s32 Command_GetOffsetFromObjectInWorldCoords(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 4, D_0050DEF8);
+    CObject* pObject = static_cast<CObject*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
+    const f32* pfParams = reinterpret_cast<const f32*>(D_0050DEF8);
+    f32* pfOut = reinterpret_cast<f32*>(D_0050DEF8);
+    f32 fOffsetX = pfParams[1];
+    f32 fOffsetY = pfParams[2];
+    f32 fOffsetZ = pfParams[3];
+    const CMatrix& mat = pObject->m_matrix;
+    pfOut[0] = mat.right.x * fOffsetX + mat.up.x * fOffsetY + mat.at.x * fOffsetZ + mat.pos.x;
+    pfOut[1] = mat.right.y * fOffsetX + mat.up.y * fOffsetY + mat.at.y * fOffsetZ + mat.pos.y;
+    pfOut[2] = mat.right.z * fOffsetX + mat.up.z * fOffsetY + mat.at.z * fOffsetZ + mat.pos.z;
+    reinterpret_cast<void (*)(u8*, u8*, s32)>(FUN_00254f70)(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 3);
     return 0;
 }
 #else
@@ -3323,13 +3327,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fc80);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030fdf8(u8* p) {
-    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
-    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+extern "C" s32 Command_SetObjectFlag36(CRunningScript* script) __asm__("FUN_0030fdf8");
+extern "C" s32 Command_SetObjectFlag36(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 2, D_0050DEF8);
+    CObject* pObject = static_cast<CObject*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
     if (D_0050DEF8[1] != 0) {
-        obj->m_nFlags |= 0x1000000000ULL;
+        pObject->m_nFlags |= 0x1000000000ULL;
     } else {
-        obj->m_nFlags &= ~0x1000000000ULL;
+        pObject->m_nFlags &= ~0x1000000000ULL;
     }
     return 0;
 }
