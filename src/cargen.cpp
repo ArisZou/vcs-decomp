@@ -2089,15 +2089,18 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6f90);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d7088(CRunningScript* script) {
+extern "C" s64 Script_GetRandomCarInArea(CRunningScript* script) __asm__("FUN_003d7088");
+s64 Script_GetRandomCarInArea(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    CPool* pool = static_cast<CPool*>(D_00487A98);
     s32 handle = -1;
-    for (s32 i = ((CPool*)D_00487A98)->m_nSize - 1; i != -1 && handle == -1; i--) {
-        CPool* pool = (CPool*)D_00487A98;
-        CVehicle* veh = (CVehicle*)pool->GetSlotRaw(i, 0x8C0);
-        if (veh != NULL && veh->IsWithinArea(*(f32*)&D_0050DEF8[0], *(f32*)&D_0050DEF8[1],
-                                            *(f32*)&D_0050DEF8[2], *(f32*)&D_0050DEF8[3])) {
-            handle = FUN_00478928(D_00487A98, veh);
+    for (s32 i = pool->m_nSize - 1; i != -1 && handle == -1; i--) {
+        CVehicle* veh = static_cast<CVehicle*>(pool->GetSlotRaw(i, 0x8C0));
+        if (veh != NULL) {
+            f32* area = reinterpret_cast<f32*>(D_0050DEF8);
+            if (veh->IsWithinArea(area[0], area[1], area[2], area[3])) {
+                handle = FUN_00478928(D_00487A98, veh);
+            }
         }
     }
     D_0050DEF8[0] = handle;
@@ -2111,9 +2114,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7088);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d71d0(CRunningScript* script) {
+extern "C" s64 Script_GetCarLastDamageEntity(CRunningScript* script) __asm__("FUN_003d71d0");
+s64 Script_GetCarLastDamageEntity(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     if (veh != NULL) {
         if (veh->m_pLastDamageEntity == NULL) {
             D_0050DEF8[0] = -1;
@@ -2132,13 +2136,14 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d71d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d7270(CRunningScript* script) {
+extern "C" s64 Script_WreckCar(CRunningScript* script) __asm__("FUN_003d7270");
+s64 Script_WreckCar(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     veh->m_fHealth = 0.0f;
     veh->m_nFlags = (veh->m_nFlags & ~0x1F1ULL) | 0x200050ULL;
     if (veh->m_vehType == 0) {
-        CAutomobile* car = (CAutomobile*)veh;
+        CAutomobile* car = static_cast<CAutomobile*>(veh);
         car->m_damageManager.FuckCarCompletely();
         if (veh->m_nModelIndex != -0x3AF) {
             FUN_00137e28(car, 0xC, 5, false);
