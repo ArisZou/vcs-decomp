@@ -945,11 +945,16 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2af8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d2b60(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    UpdateCompareFlag(script, D_0050DEF8[1] < *(s32*)(*obj + 0x920));
+s32 ScriptCmd_CheckPedObjCounter(u8* script) __asm__("FUN_002d2b60");
+s32 ScriptCmd_CheckPedObjCounter(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 2, scriptParams);
+    s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    const s32* ownerCounter = reinterpret_cast<const s32*>(
+        reinterpret_cast<const u8*>(obj->m_nOwner) + 0x920
+    );
+    UpdateCompareFlag(script, scriptParams[1] < *ownerCounter);
     return 0;
 }
 #else
@@ -957,11 +962,13 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2b60);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d2c48(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    FUN_002379c0(*obj, 0);
+s32 ScriptCmd_ResetPedObjParamA(u8* script) __asm__("FUN_002d2c48");
+s32 ScriptCmd_ResetPedObjParamA(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 1, scriptParams);
+    s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    FUN_002379c0(obj->m_nOwner, 0);
     return 0;
 }
 #else
@@ -969,9 +976,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2c48);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d2ca0(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    script[0x20D] = (D_0050DEF8[0] != 0) ? 1 : 0;
+s32 ScriptCmd_SetScriptFlag20D(u8* script) __asm__("FUN_002d2ca0");
+s32 ScriptCmd_SetScriptFlag20D(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 1, scriptParams);
+    script[0x20D] = (scriptParams[0] != 0) ? 1 : 0;
     return 0;
 }
 #else
