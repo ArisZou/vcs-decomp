@@ -2631,8 +2631,18 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_003563d0);
 #endif
 
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90 (stub returning 0)
+extern "C" s32 CPhysical_ReturnZeroStub(void) __asm__("func_00356440");
+extern "C" s32 CPhysical_ReturnZeroStub(void) {
+    return 0;
+}
+extern "C" {
+#else
 s32 func_00356440(void) {
     return 0;
 }
+#endif
 
 }
