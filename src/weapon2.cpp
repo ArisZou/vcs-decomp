@@ -631,51 +631,84 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d17e8);
 #endif
 
 #ifdef NON_MATCHING
+struct SWeaponArcRef {
+    u32 m_uLow;
+    u16 m_uHigh;
+};
+
+struct SWeaponArcEntity {
+    u8 m_pad00[0x30];
+    CVectorPad m_vecPos;
+};
+
+struct SWeaponArcState {
+    u8 m_pad00[0x20];
+    u32 m_startLow;             // 0x20
+    u16 m_startHigh;            // 0x24
+    u16 m_currentLow0;          // 0x26
+    u16 m_currentLow1;          // 0x28
+    u16 m_currentHigh;          // 0x2A
+    u32 m_endLow;               // 0x2C
+    u16 m_endHigh;              // 0x30
+    u8 m_pad32[0x3E];
+    s32 m_nStartTime;           // 0x70
+    s32 m_nDuration;            // 0x74
+    u8 m_pad78[0x0C];
+    f32 m_fLength;              // 0x84
+    f32 m_fSpeed;               // 0x88
+    f32 m_fUnk8C;               // 0x8C
+    f32 m_fProgress;            // 0x90
+};
+
 extern "C" {
-    void FUN_002d13d0(u8* ctrl, s32 slotIdx, f32* outPoint);
-    void FUN_002d17e8(u8* ctrl);
+    void FUN_002d13d0(SWeaponArcState* state, s32 slotIdx, f32* outPoint);
+    void FUN_002d17e8(SWeaponArcState* state);
+    void SetWeaponArcEnd(SWeaponArcState* state, const SWeaponArcRef* endRef, SWeaponArcEntity* entity) __asm__("FUN_002d1a20");
+    void InitWeaponArc(SWeaponArcState* state, const SWeaponArcRef* startRef, const SWeaponArcRef* endRef, SWeaponArcEntity* entity, s32 flags) __asm__("FUN_002d1bc0");
+    void SyncWeaponArcStartTime(SWeaponArcState* state) __asm__("FUN_002d1d90");
 }
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d1a20(u8* param_1, u32* param_2, u8* param_3) {
+void SetWeaponArcEnd(SWeaponArcState* state, const SWeaponArcRef* endRef, SWeaponArcEntity* entity) {
     CVectorPad pos;
     CVectorPad pts[4];
-    *(u32*)(param_1 + 0x2C) = param_2[0];
-    *(u16*)(param_1 + 0x30) = *(u16*)(param_2 + 1);
-    FUN_00435fb8((s32)param_3, 1, 3);
-    FUN_002d17e8(param_1);
-    *(s32*)(param_1 + 0x74) = (s32)((*(f32*)(param_1 + 0x84) / *(f32*)(param_1 + 0x88)) * 1000.0f);
-    pos = *(CVectorPad*)(param_3 + 0x30);
+    state->m_endLow = endRef->m_uLow;
+    state->m_endHigh = endRef->m_uHigh;
+    FUN_00435fb8((s32)entity, 1, 3);
+    FUN_002d17e8(state);
+    state->m_nDuration = (s32)((state->m_fLength / state->m_fSpeed) * 1000.0f);
+    pos = entity->m_vecPos;
     for (s32 i = 0; i < 4; i++) {
-        FUN_002d13d0(param_1, i, (f32*)&pts[i]);
+        FUN_002d13d0(state, i, (f32*)&pts[i]);
     }
-    f32 fVar7 = FUN_003181d0(&pts[0], &pts[1], &pts[2], &pts[3], &pos);
-    *(s32*)(param_1 + 0x70) = (s32)((f32)D_004CD104 - (f32)*(s32*)(param_1 + 0x74) * fVar7);
+    f32 progress = FUN_003181d0(&pts[0], &pts[1], &pts[2], &pts[3], &pos);
+    state->m_nStartTime = (s32)((f32)D_004CD104 - (f32)state->m_nDuration * progress);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1a20);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d1bc0(u8* param_1, u32* param_2, u32* param_3, u8* param_4, s32 param_5) {
+void InitWeaponArc(SWeaponArcState* state, const SWeaponArcRef* startRef, const SWeaponArcRef* endRef, SWeaponArcEntity* entity, s32 flags) {
     CVectorPad pos;
     CVectorPad pts[4];
-    *(u32*)(param_1 + 0x20) = param_2[0];
-    *(u16*)(param_1 + 0x24) = *(u16*)(param_2 + 1);
-    *(u32*)(param_1 + 0x26) = param_2[0];
-    *(u16*)(param_1 + 0x2A) = *(u16*)(param_2 + 1);
-    *(u32*)(param_1 + 0x2C) = param_3[0];
-    *(u16*)(param_1 + 0x30) = *(u16*)(param_3 + 1);
-    FUN_00435fb8((s32)param_4, 1, 3, param_5);
-    FUN_002d17e8(param_1);
-    *(s32*)(param_1 + 0x74) = (s32)((*(f32*)(param_1 + 0x84) / *(f32*)(param_1 + 0x88)) * 1000.0f);
-    pos = *(CVectorPad*)(param_4 + 0x30);
+    state->m_startLow = startRef->m_uLow;
+    state->m_startHigh = startRef->m_uHigh;
+    state->m_currentLow0 = (u16)startRef->m_uLow;
+    state->m_currentLow1 = (u16)(startRef->m_uLow >> 16);
+    state->m_currentHigh = startRef->m_uHigh;
+    state->m_endLow = endRef->m_uLow;
+    state->m_endHigh = endRef->m_uHigh;
+    FUN_00435fb8((s32)entity, 1, 3, flags);
+    FUN_002d17e8(state);
+    state->m_nDuration = (s32)((state->m_fLength / state->m_fSpeed) * 1000.0f);
+    pos = entity->m_vecPos;
     for (s32 i = 0; i < 4; i++) {
-        FUN_002d13d0(param_1, i, (f32*)&pts[i]);
+        FUN_002d13d0(state, i, (f32*)&pts[i]);
     }
-    f32 fVar7 = FUN_003181d0(&pts[0], &pts[1], &pts[2], &pts[3], &pos);
-    *(s32*)(param_1 + 0x70) = (s32)((f32)D_004CD104 - (f32)*(s32*)(param_1 + 0x74) * fVar7);
+    f32 progress = FUN_003181d0(&pts[0], &pts[1], &pts[2], &pts[3], &pos);
+    state->m_nStartTime = (s32)((f32)D_004CD104 - (f32)state->m_nDuration * progress);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1bc0);
@@ -683,8 +716,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1bc0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002d1d90(u8* param_1) {
-    *(s32*)(param_1 + 0x70) = (s32)((f32)D_004CD104 - (f32)*(s32*)(param_1 + 0x74) * *(f32*)(param_1 + 0x90));
+void SyncWeaponArcStartTime(SWeaponArcState* state) {
+    state->m_nStartTime = (s32)((f32)D_004CD104 - (f32)state->m_nDuration * state->m_fProgress);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1d90);
