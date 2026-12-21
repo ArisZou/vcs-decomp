@@ -4462,14 +4462,18 @@ s32 FUN_00418d80(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00418e08(u8* script) {
+s32 ProcessCommand_IsCharInAnyCarState2(u8* script) __asm__("FUN_00418e08");
+s32 ProcessCommand_IsCharInAnyCarState2(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        res = (FUN_003e6938(*(u8**)(ped + 0x480)) == 2);
+    bool result = false;
+    if (FUN_00219d50(ped) != 0) {
+        u8* vehicle = *(u8**)(ped + 0x480);
+        if (vehicle != NULL) {
+            result = (FUN_003e6938(vehicle) == 2);
+        }
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, result);
     return 0;
 }
 #else
@@ -4478,20 +4482,21 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418e08);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00418f10(u8* script) {
+s32 ProcessCommand_HasCharKilledModelInList(u8* script) __asm__("FUN_00418f10");
+s32 ProcessCommand_HasCharKilledModelInList(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
     s32 model = PARAM_I(1);
-    bool res = false;
+    bool result = false;
     for (u32 i = 0; i < *(u16*)(ped + 0x77A); i++) {
-        u8* f = *(u8**)(ped + 0x6F8 + i * 4);
-        if (*(f32*)(f + 0x4E4) <= 0.0f && *(s32*)(f + 0x550) == model) {
-            if (FUN_001ef4c0(ped, f, 0) != 0) {
-                res = true;
+        u8* target = *(u8**)(ped + 0x6F8 + i * 4);
+        if (*(f32*)(target + 0x4E4) <= 0.0f && *(s32*)(target + 0x550) == model) {
+            if (FUN_001ef4c0(ped, target, 0) != 0) {
+                result = true;
             }
         }
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, result);
     return 0;
 }
 #else
@@ -4499,11 +4504,14 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418f10);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00419078(u8* script) {
+s32 ProcessCommand_SetMinClampedShort(u8* script) __asm__("FUN_00419078");
+s32 ProcessCommand_SetMinClampedShort(u8* script) {
     CollectParameters(script, 1);
-    s16 v = (s16)PARAM_F(0);
-    if (v < 1) v = 1;
-    D_004883AE = v;
+    s16 value = (s16)PARAM_F(0);
+    if (value < 1) {
+        value = 1;
+    }
+    D_004883AE = value;
     return 0;
 }
 #else
