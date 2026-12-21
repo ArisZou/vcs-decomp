@@ -3249,9 +3249,8 @@ void FUN_0025f570(u8* crane) {
     u8* obj = *(u8**)crane;
     bool active = false;
     if (crane[0x74] == 1 || crane[0x74] == 2) {
-        f32* pPos = FUN_00377460(D_006F44D0);
-        if (Abs(pPos[0] - *(f32*)(obj + 0x30)) < 150.0f &&
-            Abs(pPos[1] - *(f32*)(obj + 0x34)) < 150.0f) {
+        if (Abs(FUN_00377460(D_006F44D0)[0] - *(f32*)(*(u8**)crane + 0x30)) < 150.0f &&
+            Abs(FUN_00377460(D_006F44D0)[1] - *(f32*)(*(u8**)crane + 0x34)) < 150.0f) {
             active = true;
         }
     }
@@ -3282,9 +3281,8 @@ void FUN_0025f570(u8* crane) {
                 if (maxY < 0) maxY = 0; if (maxY > 49) maxY = 49;
                 for (u32 x = (u32)minX; x <= (u32)maxX; x++) {
                     for (u32 y = (u32)minY; y <= (u32)maxY; y++) {
-                        u8* sec = (u8*)FUN_00472698(x, y);
-                        FUN_00260610(crane, (s32*)(sec + 0x1C));
-                        FUN_00260610(crane, (s32*)(sec + 0x20));
+                        FUN_00260610(crane, (s32*)((u8*)FUN_00472698(x, y) + 0x1C));
+                        FUN_00260610(crane, (s32*)((u8*)FUN_00472698(x, y) + 0x20));
                     }
                 }
             }
@@ -3297,14 +3295,13 @@ void FUN_0025f570(u8* crane) {
             } else {
                 f32 vx = *(f32*)(veh + 0x30);
                 f32 vy = *(f32*)(veh + 0x34);
-                u8* player = (u8*)FUN_0024a430();
                 if (vx >= *(f32*)(crane + 0x08) && vx <= *(f32*)(crane + 0x0C) &&
                     vy >= *(f32*)(crane + 0x10) && vy <= *(f32*)(crane + 0x14) &&
                     *(s32*)(veh + 0x384) == 0 &&
                     Abs(*(f32*)(veh + 0x140)) <= 0.01f &&
                     Abs(*(f32*)(veh + 0x144)) <= 0.01f &&
                     Abs(*(f32*)(veh + 0x148)) <= 0.01f &&
-                    !(*(s32*)(player + 0x8C4) == 0x3D && *(u8**)(player + 0x484) == veh)) {
+                    !(*(s32*)((u8*)FUN_0024a430() + 0x8C4) == 0x3D && *(u8**)((u8*)FUN_0024a430() + 0x484) == veh)) {
                     f32 maxZ = *(f32*)(*(s32*)(D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x28);
                     f32 tr, te, tz;
                     FUN_00260d10(vx, vy, *(f32*)(veh + 0x38) + maxZ, (u8**)crane, &tr, &te, &tz);
@@ -3372,11 +3369,16 @@ void FUN_0025f570(u8* crane) {
                 u8* veh = *(u8**)(crane + 0x6C);
                 f32 pDist = 0.0f;
                 if (veh != NULL) {
-                    f32 pPos[4];
-                    FUN_0024a150(pPos);
-                    f32 dx = pPos[0] - *(f32*)(veh + 0x30);
-                    f32 dy = pPos[1] - *(f32*)(veh + 0x34);
-                    pDist = Sqrt(dx * dx + dy * dy);
+                    f32 pPos1[4], pPos2[4], pPos3[4], pPos4[4];
+                    FUN_0024a150(pPos1);
+                    FUN_0024a150(pPos2);
+                    FUN_0024a150(pPos3);
+                    FUN_0024a150(pPos4);
+                    f32 dx = pPos1[0] - *(f32*)(veh + 0x30);
+                    f32 dx2 = pPos2[0] - *(f32*)(veh + 0x30);
+                    f32 dy = pPos3[1] - *(f32*)(veh + 0x34);
+                    f32 dy2 = pPos4[1] - *(f32*)(veh + 0x34);
+                    pDist = Sqrt(dx * dx2 + dy * dy2);
                 }
                 if (pDist > 5.0f || *(s32*)(crane + 0x80) == 0) {
                     crane[0x75] = 5;
@@ -3928,21 +3930,24 @@ __asm__(".balign 8\n");
 s32 FUN_00261600(f32 scale, void* font, void* glyph, s32 x, s32 y, void* color, f32* rect) {
     if (glyph != NULL) {
         s16* g = (s16*)glyph;
-        f32 sx = FUN_00262578((u8*)font);
-        f32 ar = FUN_00262580();
         f32 off = 0.0f;
         if (FUN_002625d8((u8*)font) == 0) {
             s32 mw = FUN_003e5d88(FUN_002615d0(font));
-            off = ((f32)mw * sx * ar - (f32)g[1] * sx * ar) * 0.5f;
+            f32 sx1 = FUN_00262578((u8*)font);
+            f32 ar1 = FUN_00262580();
+            f32 sx2 = FUN_00262578((u8*)font);
+            f32 ar2 = FUN_00262580();
+            off = ((f32)mw * sx1 * ar1 - (f32)g[1] * sx2 * ar2) * 0.5f;
         }
         f32 r[4];
-        FUN_0017a818(
-            ((f32)x - (f32)g[0] * sx * ar) + off,
-            (f32)y,
-            (f32)x + (f32)(g[1] + g[2]) * sx * ar + off,
-            (f32)y + (f32)(u16)g[3] * sx,
-            r
-        );
+        f32 sx3 = FUN_00262578((u8*)font);
+        f32 ar3 = FUN_00262580();
+        f32 x1 = ((f32)x - (f32)g[0] * sx3 * ar3) + off;
+        f32 sx4 = FUN_00262578((u8*)font);
+        f32 ar4 = FUN_00262580();
+        f32 x2 = (f32)x + (f32)(g[1] + g[2]) * sx4 * ar4 + off;
+        f32 y2 = (f32)y + (f32)(u16)g[3] * FUN_00262578((u8*)font);
+        FUN_0017a818(x1, (f32)y, x2, y2, r);
         bool vis = false;
         if ((r[0] >= rect[0] && r[0] <= rect[2] && r[1] >= rect[3] && r[1] <= rect[1]) ||
             (r[0] >= rect[0] && r[0] <= rect[2] && r[3] >= rect[3] && r[3] <= rect[1]) ||
@@ -3959,7 +3964,9 @@ s32 FUN_00261600(f32 scale, void* font, void* glyph, s32 x, s32 y, void* color, 
         } else {
             adv = g[1];
         }
-        x = (s32)((f32)x - FUN_0044a1e8(-((f32)adv * sx * ar)));
+        f32 sx5 = FUN_00262578((u8*)font);
+        f32 ar5 = FUN_00262580();
+        x = (s32)((f32)x - FUN_0044a1e8(-((f32)adv * sx5 * ar5)));
     }
     return x;
 }
@@ -4008,14 +4015,13 @@ void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s3
     FUN_003b8dc8(font, rect);
     FUN_003b8ce8(font);
     FUN_00262550((u8*)font, (u32*)color);
-    u32 flags = FUN_002625e8((u8*)font);
     s32 curX = x;
-    if ((flags & 1) != 0) {
+    if ((FUN_002625e8((u8*)font) & 1) != 0) {
         curX = (s32)rect[0];
-    } else if ((flags & 2) != 0) {
+    } else if ((FUN_002625e8((u8*)font) & 2) != 0) {
         s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
         curX = (s32)(rect[0] + ((rect[2] - rect[0]) * 0.5f - (f32)(lw / 2)));
-    } else if ((flags & 4) != 0) {
+    } else if ((FUN_002625e8((u8*)font) & 4) != 0) {
         if (FUN_003e5f60(FUN_002615d0(font)) == 0) {
             f32 r2[4];
             r2[0] = rect[0]; r2[1] = rect[1];
@@ -4026,14 +4032,14 @@ void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s3
         curX = (s32)(rect[2] - (f32)lw);
     }
     s32 numLines = FUN_00262ac0(font, str, curX, rect, wrap);
-    if ((flags & 8) != 0) {
+    if ((FUN_002625e8((u8*)font) & 8) != 0) {
         y = (s32)rect[3];
-    } else if ((flags & 0x10) != 0) {
+    } else if ((FUN_002625e8((u8*)font) & 0x10) != 0) {
         s32 lh = FUN_003e5d90(FUN_002615d0(font));
         f32 sx = FUN_00262578((u8*)font);
         f32 h = FUN_0044a1e8(-((f32)lh * sx));
         y = (s32)(rect[3] + ((rect[1] - rect[3]) * 0.5f - (f32)numLines * (-h) * 0.5f));
-    } else if ((flags & 0x20) != 0) {
+    } else if ((FUN_002625e8((u8*)font) & 0x20) != 0) {
         s32 lh = FUN_003e5d90(FUN_002615d0(font));
         f32 sx = FUN_00262578((u8*)font);
         f32 h = FUN_0044a1e8(-((f32)lh * sx));
@@ -4056,12 +4062,12 @@ void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s3
                 }
                 break;
             case 'n': {
-                if ((flags & 1) != 0) {
+                if ((FUN_002625e8((u8*)font) & 1) != 0) {
                     curX = (s32)rect[0];
-                } else if ((flags & 2) != 0) {
+                } else if ((FUN_002625e8((u8*)font) & 2) != 0) {
                     s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
                     curX = (s32)(rect[0] + ((rect[2] - rect[0]) * 0.5f - (f32)(lw / 2)));
-                } else if ((flags & 4) != 0) {
+                } else if ((FUN_002625e8((u8*)font) & 4) != 0) {
                     s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
                     curX = (s32)(rect[2] - (f32)lw);
                 } else {
@@ -4085,12 +4091,12 @@ void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s3
         if (wrap != 0 && prevCh == ' ') {
             s32 ww = FUN_002625f0(font, str, NULL);
             if ((f32)(curX + ww) > rect[2]) {
-                if ((flags & 1) != 0) {
+                if ((FUN_002625e8((u8*)font) & 1) != 0) {
                     curX = (s32)rect[0];
-                } else if ((flags & 2) != 0) {
+                } else if ((FUN_002625e8((u8*)font) & 2) != 0) {
                     s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
                     curX = (s32)(rect[0] + ((rect[2] - rect[0]) * 0.5f - (f32)(lw / 2)));
-                } else if ((flags & 4) != 0) {
+                } else if ((FUN_002625e8((u8*)font) & 4) != 0) {
                     s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
                     curX = (s32)(rect[2] - (f32)lw);
                 } else {
@@ -4123,47 +4129,44 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262370);
 
 #ifdef NON_MATCHING
 void FUN_00262398(void* font, s32 tag) {
-    u8 r, g, b;
-    u8 a = FUN_00262568((u8*)font)[3];
     u8 col[16];
     switch (tag) {
     case 'Y':
     case 'y':
-        r = 0xED; g = 0x82; b = 0xB4;
+        FUN_00470e40(col, 0xED, 0x82, 0xB4, FUN_00262568((u8*)font)[3]);
         break;
     case 'b':
-        r = 0x4D; g = 0x9B; b = 0xD2;
+        FUN_00470e40(col, 0x4D, 0x9B, 0xD2, FUN_00262568((u8*)font)[3]);
         break;
     case 'g':
-        r = 0x4B; g = 0x97; b = 0x4B;
+        FUN_00470e40(col, 0x4B, 0x97, 0x4B, FUN_00262568((u8*)font)[3]);
         break;
     case 'h':
-        r = 0x1E; g = 0xFF; b = 0xFF;
+        FUN_00470e40(col, 0x1E, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
         break;
     case 'l':
-        r = 0; g = 0; b = 0;
+        FUN_00470e40(col, 0, 0, 0, FUN_00262568((u8*)font)[3]);
         break;
     case 'p':
-        r = 0x97; g = 0x52; b = 0xC5;
+        FUN_00470e40(col, 0x97, 0x52, 0xC5, FUN_00262568((u8*)font)[3]);
         break;
     case 'r':
         if (D_00487480 != 0) {
-            r = 0xED; g = 0x82; b = 0xB4;
+            FUN_00470e40(col, 0xED, 0x82, 0xB4, FUN_00262568((u8*)font)[3]);
         } else {
-            r = 0xAE; g = 0; b = 0;
+            FUN_00470e40(col, 0xAE, 0, 0, FUN_00262568((u8*)font)[3]);
         }
         break;
     case 't':
-        FUN_00470e40(col, 0x1E, 0xFF, 0xFF, a);
+        FUN_00470e40(col, 0x1E, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
         FUN_00262550((u8*)font, (u32*)col);
         return;
     case 'w':
-        r = 0xFF; g = 0xFF; b = 0xFF;
+        FUN_00470e40(col, 0xFF, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
         break;
     default:
         return;
     }
-    FUN_00470e40(col, r, g, b, a);
     FUN_00262550((u8*)font, (u32*)col);
 }
 #else
