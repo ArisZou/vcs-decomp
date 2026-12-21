@@ -3805,8 +3805,6 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d8728);
 #endif
 
 void FUN_002d9d18(s32 param_1);
-void FUN_002d9860(s32 param_1);
-void FUN_002d9210(s32 param_1);
 
 #ifdef NON_MATCHING
 namespace {
@@ -3882,6 +3880,9 @@ class CCivilianPed : public CPed {
 public:
     void ProcessControl() __asm__("FUN_002d8788");
     s32 IsAttractedTo(s32 attractorType) __asm__("FUN_002d91b8");
+    void LookForInterestingNodes() __asm__("FUN_002d9210");
+    void LookForDesiredCar() __asm__("FUN_002d9860");
+    s32 IsVehicleModelDesired(s32 modelIndex) __asm__("FUN_002d9ce8");
 };
 
 void CCivilianPed::ProcessControl() {
@@ -4099,8 +4100,8 @@ void CCivilianPed::ProcessControl() {
         }
     }
     if (CharCreatedBy == 1) {
-        FUN_002d9860(reinterpret_cast<s32>(this));
-        FUN_002d9210(reinterpret_cast<s32>(this));
+        LookForDesiredCar();
+        LookForInterestingNodes();
     }
     if (m_nField56C < CTimer::m_snTimeInMilliseconds) {
         m_nField568 = 0;
@@ -4134,67 +4135,177 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d91b8);
 extern "C" s32 FUN_002d91b8(s32 ped, s32 attractorType);
 
 #ifdef NON_MATCHING
-void FUN_002d9210(s32 param_1) {
-    CVector fStack_A0;
-    if ((D_004CD144 < 0.2f && *(s32*)(param_1 + 0x950) == 0) || FUN_00213648(param_1) != 0) {
+namespace {
+
+struct CAttractorSectorNode {
+    CEntity* m_pEntity;
+    CAttractorSectorNode* m_pPrev;
+    CAttractorSectorNode* m_pNext;
+};
+
+struct CAttractorSector {
+    CAttractorSectorNode* m_pBuildings;     // 0x00
+    CAttractorSectorNode* m_pPad04;         // 0x04
+    CAttractorSectorNode* m_pPad08;         // 0x08
+    CAttractorSectorNode* m_pObjects;       // 0x0C
+    u8 m_pad10[0x0C];                       // 0x10..0x1B
+    CAttractorSectorNode* m_pVehicles;      // 0x1C
+};
+
+struct CAttractorModelInfo {
+    u8 m_pad00[0x11];                       // 0x00..0x10
+    u8 m_nNum2dEffects;                     // 0x11
+    u8 m_pad12[0x06];                       // 0x12..0x17
+    s16 m_n2dEffectOffset;                  // 0x18
+};
+
+struct CAttractor2dEffect {
+    u8 m_pad00[0x14];                       // 0x00..0x13
+    s8 m_nType;                             // 0x14
+    u8 m_pad15[0x1B];                       // 0x15..0x2F
+    u8 m_nAttractorType;                    // 0x30
+    u8 m_pad31[0x0F];                       // 0x31..0x3F
+};
+
+struct CCivDesiredCarVehicle {
+    u8 m_pad00[0x30];                       // 0x00..0x2F
+    CVector m_vecPos;                       // 0x30..0x3B
+    u8 m_pad3C[0x0C];                       // 0x3C..0x47
+    u64 m_nFlags;                           // 0x48..0x4F
+    u8 m_pad50[0x06];                       // 0x50..0x55
+    s16 m_nModelIndex;                      // 0x56..0x57
+    u8 m_pad58[0x04];                       // 0x58..0x5B
+    void** m_vtable;                        // 0x5C..0x5F
+    u8 m_pad60[0x1B5];                      // 0x60..0x214
+    u8 m_nAction;                           // 0x215
+    u8 m_pad216;                            // 0x216
+    u8 m_nMission;                          // 0x217
+    u8 m_pad218[0x18];                      // 0x218..0x22F
+    u64 m_nDoorLockFlags;                   // 0x230..0x237
+    u8 m_pad238[0x1C];                      // 0x238..0x253
+    s32 m_nDriverFlags;                     // 0x254..0x257
+    u8 m_pad258[0x08];                      // 0x258..0x25F
+    u64 m_nCarFlags;                        // 0x260..0x267
+    u8 m_pad268[0x14];                      // 0x268..0x27B
+    f32 m_fHealth;                          // 0x27C..0x27F
+    u8 m_pad280[0xD4];                      // 0x280..0x353
+    s32 m_nDriver;                          // 0x354..0x357
+    u8 m_pad358[0x2C];                      // 0x358..0x383
+    s32 m_nNumPassengers;                   // 0x384..0x387 (900)
+
+    inline s8 GetCreatedBy() const {
+        return static_cast<s8>((m_nCarFlags >> 32) & 0xFF);
+    }
+    inline s32 HasAvailableSeat() {
+        typedef s32 (*HasSeatFn)(CCivDesiredCarVehicle*);
+        return (*reinterpret_cast<HasSeatFn*>(&m_vtable[0xB8 / 4]))(this);
+    }
+};
+
+struct CCivPedExt {
+    u8 m_pad00[0x30];                       // 0x00..0x2F
+    CVector m_vecPos;                       // 0x30..0x3B
+    u8 m_pad3C[0x18C];                      // 0x3C..0x1C7
+    u64 m_nPedFlags0;                       // 0x1C8..0x1CF
+    u64 m_nPedFlags;                        // 0x1D0..0x1D7
+    u8 m_pad1D8[0xCC];                      // 0x1D8..0x2A3
+    s32 m_nPedAttractor;                    // 0x2A4..0x2A7
+    u8 m_pad2A8[0x1D8];                     // 0x2A8..0x47F
+    CCivDesiredCarVehicle* m_pDesiredCar;   // 0x480..0x483
+    CCivDesiredCarVehicle* m_pMyVehicle;    // 0x484..0x487
+    u8 m_pad488[0x41C];                     // 0x488..0x8A3
+    s32 m_nObjective;                       // 0x8A4..0x8A7
+    u8 m_pad8A8[0x1C];                      // 0x8A8..0x8C3
+    s32 m_nPedState;                        // 0x8C4..0x8C7
+    u8 m_pad8C8[0x38];                      // 0x8C8..0x8FF
+    s32 m_bWantsDesiredCar;                 // 0x900..0x903
+    s32 m_nDesiredCarScanTimer;             // 0x904..0x907
+    s32 m_bIgnoreOccupiedCars;              // 0x908..0x90B
+    s32 m_bEnteringDesiredCar;              // 0x90C..0x90F
+    s32 m_aDesiredVehicleModels[16];        // 0x910..0x94F
+    s32 m_bForceAttractorScan;              // 0x950..0x953
+    s32 m_nAttractorScanTimer;              // 0x954..0x957
+};
+
+} // namespace
+
+void CCivilianPed::LookForInterestingNodes() {
+    CCivPedExt* ped = reinterpret_cast<CCivPedExt*>(this);
+    s32 selfAddr = reinterpret_cast<s32>(this);
+    CVector attractorPos;
+
+    if ((D_004CD144 < 0.2f && ped->m_bForceAttractorScan == 0) || FUN_00213648(selfAddr) != 0) {
         return;
     }
-    if (D_004C32EC != *(s32*)(param_1 + 0x954)) {
-        *(s32*)(param_1 + 0x954) += 1;
+    if (D_004C32EC != ped->m_nAttractorScanTimer) {
+        ped->m_nAttractorScanTimer += 1;
         return;
     }
-    *(s32*)(param_1 + 0x954) = 0;
-    if ((*(u64*)(param_1 + 0x1D0) & 0x10000ULL) != 0 ||
-        FUN_001fd9e0(param_1) == 0 ||
-        *(s32*)(param_1 + 0x8A4) != 0 ||
-        *(s32*)(param_1 + 0x2A4) != 0 ||
-        (*(u64*)(param_1 + 0x1C8) & 0x2000000000000ULL) != 0 ||
-        *(s32*)(param_1 + 0x8C4) == 9) {
+    ped->m_nAttractorScanTimer = 0;
+
+    if ((ped->m_nPedFlags & 0x10000ULL) != 0 ||
+        FUN_001fd9e0(selfAddr) == 0 ||
+        ped->m_nObjective != 0 ||
+        ped->m_nPedAttractor != 0 ||
+        (ped->m_nPedFlags0 & 0x2000000000000ULL) != 0 ||
+        ped->m_nPedState == 9) {
         return;
     }
-    s32 y0 = (s32)((*(f32*)(param_1 + 0x34) - D_004C32DC) * 0.0125f + 25.0f);
-    s32 y1 = (s32)((*(f32*)(param_1 + 0x34) + D_004C32DC) * 0.0125f + 25.0f);
-    s32 x0 = (s32)((*(f32*)(param_1 + 0x30) - D_004C32DC) * 0.0125f + 30.0f);
-    s32 x1 = (s32)((*(f32*)(param_1 + 0x30) + D_004C32DC) * 0.0125f + 30.0f);
-    if (y0 < 0) y0 = 0; if (y0 > 0x31) y0 = 0x31;
-    if (y1 < 0) y1 = 0; if (y1 > 0x31) y1 = 0x31;
-    if (x0 < 0) x0 = 0; if (x0 > 0x31) x0 = 0x31;
-    if (x1 < 0) x1 = 0; if (x1 > 0x31) x1 = 0x31;
+
+    s32 minY = static_cast<s32>((ped->m_vecPos.y - D_004C32DC) * 0.0125f + 25.0f);
+    s32 maxY = static_cast<s32>((ped->m_vecPos.y + D_004C32DC) * 0.0125f + 25.0f);
+    s32 minX = static_cast<s32>((ped->m_vecPos.x - D_004C32DC) * 0.0125f + 30.0f);
+    s32 maxX = static_cast<s32>((ped->m_vecPos.x + D_004C32DC) * 0.0125f + 30.0f);
+    if (minY < 0) minY = 0;
+    if (minY > 0x31) minY = 0x31;
+    if (maxY < 0) maxY = 0;
+    if (maxY > 0x31) maxY = 0x31;
+    if (minX < 0) minX = 0;
+    if (minX > 0x31) minX = 0x31;
+    if (maxX < 0) maxX = 0;
+    if (maxX > 0x31) maxX = 0x31;
+
     f32 bestDistSq = D_004C32E0 * D_004C32E0;
-    s32 bestEnt = 0;
-    s32 bestAttr = 0;
-    for (s32 y = y0; y <= y1; y++) {
-        for (s32 x = x0; x <= x1; x++) {
-            s32* sec = (s32*)FUN_00472698(x, y);
+    CEntity* bestEntity = NULL;
+    CAttractor2dEffect* bestEffect = NULL;
+
+    for (s32 sectorY = minY; sectorY <= maxY; sectorY++) {
+        for (s32 sectorX = minX; sectorX <= maxX; sectorX++) {
+            CAttractorSector* sector = reinterpret_cast<CAttractorSector*>(FUN_00472698(sectorX, sectorY));
             for (s32 listIdx = 0; listIdx < 2; listIdx++) {
-                s32* node = (listIdx == 0) ? (s32*)sec[0] : (s32*)sec[3];
-                while (node != 0) {
-                    s32 ent = node[0];
-                    node = (s32*)node[2];
-                    bool skip = ((*(u64*)(ent + 0x48) & 0xE) == 8) &&
-                                (((*(u64*)(ent + 0x48) & 0x80000000800ULL) == 0) ||
-                                 ((*(u64*)(ent + 0x1E0) & 0x200000ULL) != 0));
+                CAttractorSectorNode* node = (listIdx == 0) ? sector->m_pBuildings : sector->m_pObjects;
+                while (node != NULL) {
+                    CEntity* entity = node->m_pEntity;
+                    node = node->m_pNext;
+                    u64 entityFlags = entity->m_nFlags;
+                    bool skip = ((entityFlags & 0xE) == 8) &&
+                                (((entityFlags & 0x80000000800ULL) == 0) ||
+                                 ((*reinterpret_cast<u64*>(reinterpret_cast<u8*>(entity) + 0x1E0) & 0x200000ULL) != 0));
                     if (!skip) {
-                        s16 miIdx = *(s16*)(ent + 0x56);
-                        u8* mi = (miIdx < D_004CD10C) ? D_00486518[miIdx] : 0;
-                        u8 numAttr = mi[0x11];
-                        for (s32 a = 0; a < (s32)numAttr; a++) {
-                            s32 attr = 0;
-                            if (*(s16*)(mi + 0x18) >= 0) {
-                                attr = FUN_00476898() + (*(s16*)(mi + 0x18) + a) * 0x40;
+                        s16 modelIdx = entity->m_nModelIndex;
+                        CAttractorModelInfo* modelInfo = (modelIdx < D_004CD10C)
+                            ? reinterpret_cast<CAttractorModelInfo*>(D_00486518[modelIdx])
+                            : NULL;
+                        u8 numEffects = modelInfo->m_nNum2dEffects;
+                        for (s32 effectIdx = 0; effectIdx < static_cast<s32>(numEffects); effectIdx++) {
+                            CAttractor2dEffect* effect = NULL;
+                            if (modelInfo->m_n2dEffectOffset >= 0) {
+                                effect = reinterpret_cast<CAttractor2dEffect*>(
+                                    FUN_00476898() + (modelInfo->m_n2dEffectOffset + effectIdx) * 0x40);
                             }
-                            if (*(s8*)(attr + 0x14) == 3 && FUN_002d91b8(param_1, *(u8*)(attr + 0x30)) != 0) {
-                                FUN_004016a8(attr, ent, &fStack_A0);
-                                f32 dx = *(f32*)(param_1 + 0x30) - fStack_A0.x;
-                                f32 dy = *(f32*)(param_1 + 0x34) - fStack_A0.y;
-                                f32 dz = *(f32*)(param_1 + 0x38) - fStack_A0.z;
-                                f32 d2 = dx * dx + dy * dy + dz * dz;
-                                if (d2 < bestDistSq) {
-                                    s32 mgr = FUN_003fe718();
-                                    if (FUN_00401338(mgr, attr) != 0 && FUN_00401458(attr, ent, 0, param_1) != 0) {
-                                        bestDistSq = d2;
-                                        bestEnt = ent;
-                                        bestAttr = attr;
+                            if (effect->m_nType == 3 && IsAttractedTo(effect->m_nAttractorType) != 0) {
+                                FUN_004016a8(reinterpret_cast<s32>(effect), reinterpret_cast<s32>(entity), &attractorPos);
+                                f32 dx = ped->m_vecPos.x - attractorPos.x;
+                                f32 dy = ped->m_vecPos.y - attractorPos.y;
+                                f32 dz = ped->m_vecPos.z - attractorPos.z;
+                                f32 distSq = dx * dx + dy * dy + dz * dz;
+                                if (distSq < bestDistSq) {
+                                    s32 manager = FUN_003fe718();
+                                    if (FUN_00401338(manager, reinterpret_cast<s32>(effect)) != 0 &&
+                                        FUN_00401458(reinterpret_cast<s32>(effect), reinterpret_cast<s32>(entity), 0, selfAddr) != 0) {
+                                        bestDistSq = distSq;
+                                        bestEntity = entity;
+                                        bestEffect = effect;
                                     }
                                 }
                             }
@@ -4204,90 +4315,109 @@ void FUN_002d9210(s32 param_1) {
             }
         }
     }
-    if (bestAttr != 0) {
-        FUN_003ffdb0(FUN_003fe718(), param_1, bestAttr, bestEnt);
+
+    if (bestEffect != NULL) {
+        FUN_003ffdb0(FUN_003fe718(), selfAddr, reinterpret_cast<s32>(bestEffect), reinterpret_cast<s32>(bestEntity));
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d9210);
 #endif
 
-s32 FUN_002d9ce8(s32 param_1, s32 param_2);
-
 #ifdef NON_MATCHING
-void FUN_002d9860(s32 param_1) {
-    if (*(s32*)(param_1 + 0x900) == 0) return;
-    if (*(s32*)(param_1 + 0x90C) != 0 && FUN_00219d50(param_1) != 0) {
-        s32 veh = *(s32*)(param_1 + 0x484);
-        if (veh == *(s32*)(param_1 + 0x480)) {
-            *(s32*)(param_1 + 0x90C) = 0;
-            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30;
-            *(u8*)(*(s32*)(param_1 + 0x480) + 0x215) = 1;
-            *(u8*)(*(s32*)(param_1 + 0x480) + 0x217) = 10;
-            *(u64*)(*(s32*)(param_1 + 0x480) + 0x260) |= 0x100000000000ULL;
+void CCivilianPed::LookForDesiredCar() {
+    CCivPedExt* ped = reinterpret_cast<CCivPedExt*>(this);
+    s32 selfAddr = reinterpret_cast<s32>(this);
+
+    if (ped->m_bWantsDesiredCar == 0) {
+        return;
+    }
+    if (ped->m_bEnteringDesiredCar != 0 && FUN_00219d50(selfAddr) != 0) {
+        CCivDesiredCarVehicle* vehicle = ped->m_pMyVehicle;
+        if (vehicle == ped->m_pDesiredCar) {
+            ped->m_bEnteringDesiredCar = 0;
+            vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30;
+            ped->m_pDesiredCar->m_nAction = 1;
+            ped->m_pDesiredCar->m_nMission = 10;
+            ped->m_pDesiredCar->m_nCarFlags |= 0x100000000000ULL;
             return;
         }
     }
-    if ((*(u64*)(param_1 + 0x1D0) & 0x20000ULL) != 0) return;
-    if (*(s32*)(param_1 + 0x904) != 8) {
-        *(s32*)(param_1 + 0x904) += 1;
+    if ((ped->m_nPedFlags & 0x20000ULL) != 0) {
         return;
     }
-    *(s32*)(param_1 + 0x904) = 0;
-    if (FUN_001fd9e0(param_1) != 0 && *(s32*)(param_1 + 0x8A4) == 0) {
-        s32 y0 = (s32)((*(f32*)(param_1 + 0x34) - 10.0f) * 0.0125f + 25.0f);
-        s32 y1 = (s32)((*(f32*)(param_1 + 0x34) + 10.0f) * 0.0125f + 25.0f);
-        s32 x0 = (s32)((*(f32*)(param_1 + 0x30) - 10.0f) * 0.0125f + 30.0f);
-        s32 x1 = (s32)((*(f32*)(param_1 + 0x30) + 10.0f) * 0.0125f + 30.0f);
-        if (y0 < 0) y0 = 0; if (y0 > 0x31) y0 = 0x31;
-        if (y1 < 0) y1 = 0; if (y1 > 0x31) y1 = 0x31;
-        if (x0 < 0) x0 = 0; if (x0 > 0x31) x0 = 0x31;
-        if (x1 < 0) x1 = 0; if (x1 > 0x31) x1 = 0x31;
-        f32 bestDistSq = D_004B2E68;
-        s32 bestVeh = 0;
-        for (s32 y = y0; y <= y1; y++) {
-            for (s32 x = x0; x <= x1; x++) {
-                s32 sec = (s32)FUN_00472698(x, y);
-                s32* node = *(s32**)(sec + 0x1C);
-                while (node != 0) {
-                    s32 veh = node[0];
-                    node = (s32*)node[2];
-                    if (veh != 0 && *(s32*)(veh + 0x354) == 0 &&
-                        (*(s8*)(veh + 0x264) == 1 || *(s8*)(veh + 0x264) == 3) &&
-                        FUN_002d9ce8(param_1, *(s16*)(veh + 0x56)) != 0 &&
-                        FUN_003ea160(veh) == 0) {
-                        if (*(s32*)(param_1 + 0x908) == 0) {
-                            if (*(s32*)(veh + 900) != 0 || FUN_003f39f0(veh) != 0) continue;
-                        }
-                        if ((*(u64*)(veh + 0x230) & 0xFFFFFF0000ULL) == 0 &&
-                            *(s32*)(veh + 0x254) == 0 &&
-                            *(f32*)(veh + 0x27C) > 800.0f &&
-                            FUN_003e9878(veh) == 0 &&
-                            FUN_003e98c8(veh) == 0 &&
-                            FUN_003e99d0(veh) != 0) {
-                            f32 dx = *(f32*)(param_1 + 0x30) - *(f32*)(veh + 0x30);
-                            f32 dy = *(f32*)(param_1 + 0x34) - *(f32*)(veh + 0x34);
-                            f32 dz = *(f32*)(param_1 + 0x38) - *(f32*)(veh + 0x38);
-                            f32 d2 = dx * dx + dy * dy + dz * dz;
-                            if (d2 < 100.0f && d2 < bestDistSq) {
-                                typedef s32 (*Fn)(s32);
-                                if ((*(Fn*)(*(s32*)(veh + 0x5C) + 0xB8))(veh) != 0) {
-                                    bestDistSq = d2;
-                                    bestVeh = veh;
-                                }
-                            }
-                        }
+    if (ped->m_nDesiredCarScanTimer != 8) {
+        ped->m_nDesiredCarScanTimer += 1;
+        return;
+    }
+    ped->m_nDesiredCarScanTimer = 0;
+
+    if (FUN_001fd9e0(selfAddr) == 0 || ped->m_nObjective != 0) {
+        return;
+    }
+
+    s32 minY = static_cast<s32>((ped->m_vecPos.y - 10.0f) * 0.0125f + 25.0f);
+    s32 maxY = static_cast<s32>((ped->m_vecPos.y + 10.0f) * 0.0125f + 25.0f);
+    s32 minX = static_cast<s32>((ped->m_vecPos.x - 10.0f) * 0.0125f + 30.0f);
+    s32 maxX = static_cast<s32>((ped->m_vecPos.x + 10.0f) * 0.0125f + 30.0f);
+    if (minY < 0) minY = 0;
+    if (minY > 0x31) minY = 0x31;
+    if (maxY < 0) maxY = 0;
+    if (maxY > 0x31) maxY = 0x31;
+    if (minX < 0) minX = 0;
+    if (minX > 0x31) minX = 0x31;
+    if (maxX < 0) maxX = 0;
+    if (maxX > 0x31) maxX = 0x31;
+
+    f32 bestDistSq = D_004B2E68;
+    CCivDesiredCarVehicle* bestVehicle = NULL;
+
+    for (s32 sectorY = minY; sectorY <= maxY; sectorY++) {
+        for (s32 sectorX = minX; sectorX <= maxX; sectorX++) {
+            CAttractorSector* sector = reinterpret_cast<CAttractorSector*>(FUN_00472698(sectorX, sectorY));
+            CAttractorSectorNode* node = sector->m_pVehicles;
+            while (node != NULL) {
+                CCivDesiredCarVehicle* vehicle = reinterpret_cast<CCivDesiredCarVehicle*>(node->m_pEntity);
+                node = node->m_pNext;
+                if (vehicle == NULL || vehicle->m_nDriver != 0) {
+                    continue;
+                }
+                s8 createdBy = vehicle->GetCreatedBy();
+                if ((createdBy != 1 && createdBy != 3) ||
+                    IsVehicleModelDesired(vehicle->m_nModelIndex) == 0 ||
+                    FUN_003ea160(reinterpret_cast<s32>(vehicle)) != 0) {
+                    continue;
+                }
+                if (ped->m_bIgnoreOccupiedCars == 0) {
+                    if (vehicle->m_nNumPassengers != 0 || FUN_003f39f0(reinterpret_cast<s32>(vehicle)) != 0) {
+                        continue;
+                    }
+                }
+                if ((vehicle->m_nDoorLockFlags & 0xFFFFFF0000ULL) == 0 &&
+                    vehicle->m_nDriverFlags == 0 &&
+                    vehicle->m_fHealth > 800.0f &&
+                    FUN_003e9878(reinterpret_cast<s32>(vehicle)) == 0 &&
+                    FUN_003e98c8(reinterpret_cast<s32>(vehicle)) == 0 &&
+                    FUN_003e99d0(reinterpret_cast<s32>(vehicle)) != 0) {
+                    f32 dx = ped->m_vecPos.x - vehicle->m_vecPos.x;
+                    f32 dy = ped->m_vecPos.y - vehicle->m_vecPos.y;
+                    f32 dz = ped->m_vecPos.z - vehicle->m_vecPos.z;
+                    f32 distSq = dx * dx + dy * dy + dz * dz;
+                    if (distSq < 100.0f && distSq < bestDistSq && vehicle->HasAvailableSeat() != 0) {
+                        bestDistSq = distSq;
+                        bestVehicle = vehicle;
                     }
                 }
             }
         }
-        if (bestVeh != 0) {
-            *(s32*)(param_1 + 0x90C) = 1;
-            *(u64*)(param_1 + 0x1D0) |= 0x20000ULL;
-            FUN_0043b580(bestVeh);
-            FUN_003bb670(param_1, 0x12, bestVeh);
-            FUN_003bb3d8(param_1, 10000);
-        }
+    }
+
+    if (bestVehicle != NULL) {
+        ped->m_bEnteringDesiredCar = 1;
+        ped->m_nPedFlags |= 0x20000ULL;
+        FUN_0043b580(reinterpret_cast<s32>(bestVehicle));
+        FUN_003bb670(selfAddr, 0x12, reinterpret_cast<s32>(bestVehicle));
+        FUN_003bb3d8(selfAddr, 10000);
     }
 }
 #else
@@ -4295,10 +4425,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d9860);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d9ce8(s32 param_1, s32 param_2) {
-    s32* p = (s32*)(param_1 + 0x910);
-    for (s32 i = 0; i < 0x10; i++, p++) {
-        if (param_2 == *p) return 1;
+s32 CCivilianPed::IsVehicleModelDesired(s32 modelIndex) {
+    CCivPedExt* ped = reinterpret_cast<CCivPedExt*>(this);
+    for (s32 i = 0; i < 16; i++) {
+        if (modelIndex == ped->m_aDesiredVehicleModels[i]) {
+            return 1;
+        }
     }
     return 0;
 }
