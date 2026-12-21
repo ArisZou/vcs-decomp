@@ -5727,16 +5727,17 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df658);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003df720(CRunningScript* script) {
-    s32 idx = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+s64 ScriptCmd_SetEntryParamsBasic(CRunningScript* script) __asm__("FUN_003df720");
+s64 ScriptCmd_SetEntryParamsBasic(CRunningScript* script) {
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    s16 param1 = (s16)D_0050DEF8[0];
-    s32 param2;
-    FUN_00254b90(script, &script->m_nIp, 1, &param2);
-    if (param2 != 0) {
-        param2 += D_0048741C;
+    u16 type = static_cast<u16>(D_0050DEF8[0]);
+    s32 targetKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &targetKey);
+    if (targetKey != 0) {
+        targetKey += D_0048741C;
     }
-    FUN_003968e8(D_0050AA18, idx, param1, param2, 0, -1, 0, 0);
+    FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, 0, -1, 0, 0);
     return 0;
 }
 #else
@@ -5753,16 +5754,17 @@ s64 FUN_003df7f8(CRunningScript* script) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003df878(CRunningScript* script) {
-    s32 idx = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+s64 ScriptCmd_SetEntryParamsWithId(CRunningScript* script) __asm__("FUN_003df878");
+s64 ScriptCmd_SetEntryParamsWithId(CRunningScript* script) {
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    u16 param = (u16)D_0050DEF8[1];
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    u16 type = static_cast<u16>(D_0050DEF8[1]);
+    s32 targetKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &targetKey);
+    if (targetKey != 0) {
+        targetKey += D_0048741C;
     }
-    FUN_003968e8(D_0050AA18, idx, param, key, 0, D_0050DEF8[0], 0, 0);
+    FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, 0, D_0050DEF8[0], 0, 0);
     return 0;
 }
 #else
@@ -5772,21 +5774,23 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df878);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003df960(CRunningScript* script) {
-    s32 idx = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+s64 ScriptCmd_SetEntryParamsFull(CRunningScript* script) __asm__("FUN_003df960");
+s64 ScriptCmd_SetEntryParamsFull(CRunningScript* script) {
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    u16 param = (u16)D_0050DEF8[1];
-    s32 key1;
-    FUN_00254b90(script, &script->m_nIp, 1, &key1);
-    if (key1 != 0) {
-        key1 += D_0048741C;
+    u16 type = static_cast<u16>(D_0050DEF8[1]);
+    s32 secondaryKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &secondaryKey);
+    if (secondaryKey != 0) {
+        secondaryKey += D_0048741C;
     }
-    s32 key2;
-    FUN_00254b90(script, &script->m_nIp, 1, &key2);
-    if (key2 != 0) {
-        key2 += D_0048741C;
+    s32 primaryKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &primaryKey);
+    if (primaryKey != 0) {
+        primaryKey += D_0048741C;
     }
-    FUN_003968e8(D_0050AA18, idx, param, key2, 0, D_0050DEF8[0], key1, (u16)D_0050DEF8[2]);
+    FUN_003968e8(D_0050AA18, entryIndex, type, primaryKey, 0, D_0050DEF8[0], secondaryKey,
+                 static_cast<u16>(D_0050DEF8[2]));
     return 0;
 }
 #else
