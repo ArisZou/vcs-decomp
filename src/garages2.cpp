@@ -6219,13 +6219,14 @@ s32 FUN_0041e330(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041e3b8(u8* script) {
+s32 ScriptCmd_SetPedCarFlags(u8* script) __asm__("FUN_0041e3b8");
+s32 ScriptCmd_SetPedCarFlags(u8* script) {
     CollectParameters(script, 3);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     GetVehicle(PARAM_I(1));
-    s32 v = PARAM_I(2);
-    if (v < 3 && v >= 0) {
-        *(u32*)(ped + 0x1DC) = (*(u32*)(ped + 0x1DC) & ~0xC0U) | ((u32)(v & 3) << 6);
+    s32 flagValue = PARAM_I(2);
+    if (flagValue >= 0 && flagValue < 3) {
+        ped->m_nPedFlags2 = (ped->m_nPedFlags2 & ~(0x3ULL << 38)) | ((u64)(flagValue & 3) << 38);
     }
     return 0;
 }
