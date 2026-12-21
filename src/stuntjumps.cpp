@@ -860,16 +860,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026ba60);
 #endif
 
-#ifdef NON_MATCHING
-void UpdatePauseMapInput(void* self) __asm__("FUN_0026be00");
-void UpdatePauseMapInput(void* self) {
-    (void)self;
-    /* Large pause-map input handler; kept in NON_MATCHING if register diff */
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026be00);
-#endif
 
 f32 FUN_0026dcb8(f32 t) {
     f32 t3 = t * t * t;
@@ -912,28 +904,14 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026dcf0);
 #endif
 
-#ifdef NON_MATCHING
-void DrawPauseMapLegend(void* page) __asm__("FUN_0026de08");
-void DrawPauseMapLegend(void* page) {
-    (void)page;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026de08);
-#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_0026E480);
 
-#ifdef NON_MATCHING
-void DrawPauseMapOverlay(void* page) __asm__("FUN_0026e488");
-void DrawPauseMapOverlay(void* page) {
-    (void)page;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026e488);
-#endif
 
 void FUN_0026e948(s32 self) {
     FUN_003a5b40();
@@ -961,14 +939,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026e9b8);
 #endif
 
-#ifdef NON_MATCHING
-void InitWaterLevel(void) __asm__("FUN_0026ea28");
-void InitWaterLevel(void) {
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026ea28);
-#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_0026EE48);
@@ -1110,14 +1082,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026f358);
 #endif
 
-#ifdef NON_MATCHING
-void RenderWater(void) __asm__("FUN_0026f550");
-void RenderWater(void) {
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026f550);
-#endif
 
 void FUN_0026fef8(void) {
     if (D_004CD428 != 0) {
@@ -1315,14 +1281,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00270550);
 #endif
 
-#ifdef NON_MATCHING
-void RenderWaterParticles(void) __asm__("FUN_002705c8");
-void RenderWaterParticles(void) {
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002705c8);
-#endif
 
 void FUN_00271420(f32 x, f32 y, f32 z) {
     u8 mat[64];
@@ -1472,14 +1432,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271b48);
 #endif
 
-#ifdef NON_MATCHING
-void InitWaterMeshes(void) __asm__("FUN_00271b78");
-void InitWaterMeshes(void) {
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271b78);
-#endif
 
 void FUN_00271fe0(void) {
 }
@@ -1678,17 +1632,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272480);
 #endif
 
-#ifdef NON_MATCHING
-void* BufferedFileOpen(const void* path, const char* mode) __asm__("FUN_00272510");
-void* BufferedFileOpen(const void* path, const char* mode) {
-    (void)path;
-    (void)mode;
-    return NULL;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272510);
-#endif
 
 u32 FUN_00272628(void* f) {
     u32* p = (u32*)f;
@@ -2142,15 +2087,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273080);
 #endif
 
-#ifdef NON_MATCHING
-void BuildCreditsList(s32 startIdx) __asm__("FUN_00273180");
-void BuildCreditsList(s32 startIdx) {
-    (void)startIdx;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273180);
-#endif
 
 #ifdef NON_MATCHING
 void ClearCreditsList(void) __asm__("FUN_00273610");
@@ -2388,16 +2326,8 @@ void FUN_00273b90(s32 p, s32 size) {
     SignalSema(*(s32*)(p + 0x40));
 }
 
-#ifdef NON_MATCHING
-u32 IpuStreamNoOp(void* stream) __asm__("FUN_00273be8");
-u32 IpuStreamNoOp(void* stream) {
-    (void)stream;
-    return 1;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273be8);
-#endif
 
 #ifdef NON_MATCHING
 struct IpuStreamState {
@@ -2440,16 +2370,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273de8);
 #endif
 
-#ifdef NON_MATCHING
-u32 IpuStreamProcess(IpuStreamState* stream) __asm__("FUN_00273ef8");
-u32 IpuStreamProcess(IpuStreamState* stream) {
-    (void)stream;
-    return 1;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273ef8);
-#endif
 
 u32 FUN_00274228(s32 p) {
     FUN_00273828(5);
@@ -2474,17 +2396,8 @@ void FUN_002742d0(s32 p) {
     SignalSema(*(s32*)(p + 0x40));
 }
 
-#ifdef NON_MATCHING
-u64 IpuStreamPopPts(IpuStreamState* stream, void* pts) __asm__("FUN_00274328");
-u64 IpuStreamPopPts(IpuStreamState* stream, void* pts) {
-    (void)stream;
-    (void)pts;
-    return 0;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274328);
-#endif
 
 #ifdef NON_MATCHING
 struct AudioStreamPts {
@@ -2531,17 +2444,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274488);
 #endif
 
-#ifdef NON_MATCHING
-u32 DequeueAudioStreamPts(s32* stream, u64* outPts) __asm__("FUN_00274598");
-u32 DequeueAudioStreamPts(s32* stream, u64* outPts) {
-    (void)stream;
-    (void)outPts;
-    return 1;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274598);
-#endif
 
 #ifdef NON_MATCHING
 struct PreviewEntity {
@@ -3600,18 +3504,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276190);
 #endif
 
-#ifdef NON_MATCHING
-u64 ReadSaveFileSlot(void* mgr, s32 port, void* out) __asm__("FUN_002762a8");
-u64 ReadSaveFileSlot(void* mgr, s32 port, void* out) {
-    (void)mgr;
-    (void)port;
-    (void)out;
-    return 0;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002762a8);
-#endif
 
 #ifdef NON_MATCHING
 void ClearMcDirEntries(McManager* mgr, s32 port) __asm__("FUN_00276488");
@@ -3842,17 +3736,8 @@ u32 FUN_00276ab0(void* mgr, s32 port) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-s32 MemoryCard_LoadSaveFile(void* mgr, s32 port) __asm__("FUN_00276bf0");
-s32 MemoryCard_LoadSaveFile(void* mgr, s32 port) {
-    (void)mgr;
-    (void)port;
-    return 0;
-}
-#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276bf0);
-#endif
 
 #ifdef NON_MATCHING
 struct MemCardSaveDirEntry {

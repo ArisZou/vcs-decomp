@@ -4783,18 +4783,17 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd4c8);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003dd5a0(CRunningScript* script) {
+s64 ScriptCmd_CallWithTwoTextKeys(CRunningScript* script) __asm__("FUN_003dd5a0");
+s64 ScriptCmd_CallWithTwoTextKeys(CRunningScript* script) {
     s32 key1;
     FUN_00254b90(script, &script->m_nIp, 1, &key1);
-    if (key1 != 0) {
-        key1 += D_0048741C;
-    }
+    const char* textKey1 = (key1 != 0) ? (const char*)(key1 + D_0048741C) : NULL;
+
     s32 key2;
     FUN_00254b90(script, &script->m_nIp, 1, &key2);
-    if (key2 != 0) {
-        key2 += D_0048741C;
-    }
-    FUN_0045d568((char*)key1, (char*)key2);
+    const char* textKey2 = (key2 != 0) ? (const char*)(key2 + D_0048741C) : NULL;
+
+    FUN_0045d568((char*)textKey1, (char*)textKey2);
     return 0;
 }
 #else
@@ -4804,21 +4803,26 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd5a0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003dd630(CRunningScript* script) {
+s64 ScriptCmd_GetTextLength(CRunningScript* script) __asm__("FUN_003dd630");
+s64 ScriptCmd_GetTextLength(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
+
     s32 key;
     FUN_00254b90(script, &script->m_nIp, 1, &key);
     if (key != 0) {
         key += D_0048741C;
     }
-    u16* str = (u16*)FUN_003fb1a8(D_0048A2A0, key);
-    D_0050DEF8[0] = 0;
+
+    u16* str = static_cast<u16*>(FUN_003fb1a8(D_0048A2A0, key));
+    s32 length = 0;
     while (*str != 0) {
         str++;
-        D_0050DEF8[0]++;
+        length++;
     }
+    D_0050DEF8[0] = length;
+
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -4829,46 +4833,53 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd630);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dd710(CRunningScript* script) {
+s64 ScriptCmd_SetHudZoneText(CRunningScript* script) __asm__("FUN_003dd710");
+s64 ScriptCmd_SetHudZoneText(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
+
     s32 key;
     FUN_00254b90(script, &script->m_nIp, 1, &key);
     if (key != 0) {
         key += D_0048741C;
     }
+
     void* text = FUN_003fb1a8(D_0048A2A0, key);
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+
+    CHud* hud = reinterpret_cast<CHud*>(D_0048F374);
     if (D_0050DEF8[0] != 0) {
-        if (D_0048F374 == 0) {
-            FUN_00470cf8();
-        }
-        FUN_0031c170((u8*)D_0048F374, (s32)text);
-        FUN_0023afb0(D_0050AA08);
-        if (D_0048F374 == 0) {
-            FUN_00470cf8();
-        }
-        ((CHud*)D_0048F374)->m_nVehicleState = 1;
-    } else {
-        if (D_0048F374 == 0) {
-            FUN_00470cf8();
-        }
-        FUN_0031c170((u8*)D_0048F374, 0);
-        FUN_0023afb0(D_0050AA08);
-        if (D_0048F374 == 0) {
-            FUN_00470cf8();
-        }
-        CHud* hud = (CHud*)D_0048F374;
         if (hud == NULL) {
             FUN_00470cf8();
         }
-        s32 val = FUN_0031f3b8((u8*)D_0048F374);
-        FUN_0031f3c0((u8*)hud, val);
-        if (D_0048F374 == 0) {
+        FUN_0031c170(reinterpret_cast<u8*>(D_0048F374), reinterpret_cast<s32>(text));
+        FUN_0023afb0(D_0050AA08);
+        hud = reinterpret_cast<CHud*>(D_0048F374);
+        if (hud == NULL) {
+            FUN_00470cf8();
+            hud = reinterpret_cast<CHud*>(D_0048F374);
+        }
+        hud->m_nVehicleState = 1;
+    } else {
+        if (hud == NULL) {
             FUN_00470cf8();
         }
-        ((CHud*)D_0048F374)->m_nVehicleState = 3;
+        FUN_0031c170(reinterpret_cast<u8*>(D_0048F374), 0);
+        FUN_0023afb0(D_0050AA08);
+        hud = reinterpret_cast<CHud*>(D_0048F374);
+        if (hud == NULL) {
+            FUN_00470cf8();
+            hud = reinterpret_cast<CHud*>(D_0048F374);
+        }
+        s32 val = FUN_0031f3b8(reinterpret_cast<u8*>(hud));
+        FUN_0031f3c0(reinterpret_cast<u8*>(hud), val);
+        hud = reinterpret_cast<CHud*>(D_0048F374);
+        if (hud == NULL) {
+            FUN_00470cf8();
+            hud = reinterpret_cast<CHud*>(D_0048F374);
+        }
+        hud->m_nVehicleState = 3;
     }
     return 0;
 }
