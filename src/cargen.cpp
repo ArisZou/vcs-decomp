@@ -4037,13 +4037,17 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dba28);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dbaa0(CRunningScript* script) {
+s64 ScriptCommand_SetIntroTextColor(CRunningScript* script) __asm__("FUN_003dbaa0");
+s64 ScriptCommand_SetIntroTextColor(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
     CRGBA color;
-    FUN_003287d8(&color, (u8)D_0050DEF8[0], (u8)D_0050DEF8[1],
-                 (u8)D_0050DEF8[2], (u8)D_0050DEF8[3]);
-    intro_text_line* line = &((intro_text_line*)D_0050D010)[D_004CD3F8];
-    line->m_sColor = color;
+    FUN_003287d8(&color,
+                 static_cast<u8>(D_0050DEF8[0]),
+                 static_cast<u8>(D_0050DEF8[1]),
+                 static_cast<u8>(D_0050DEF8[2]),
+                 static_cast<u8>(D_0050DEF8[3]));
+    intro_text_line* lines = reinterpret_cast<intro_text_line*>(D_0050D010);
+    lines[D_004CD3F8].m_sColor = color;
     return 0;
 }
 #else
@@ -4081,12 +4085,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbbf0);
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-s64 FUN_003dbc80(CRunningScript* script) {
+s64 ScriptCommand_SetIntroTextWrapX(CRunningScript* script) __asm__("FUN_003dbc80");
+s64 ScriptCommand_SetIntroTextWrapX(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    intro_text_line* line = &((intro_text_line*)D_0050D010)[D_004CD3F8];
-    line->m_fWrapX = *(f32*)&D_0050DEF8[0];
-    if (line->m_fWrapX > 480.0f)
-        line->m_fWrapX = 480.0f;
+    intro_text_line* lines = reinterpret_cast<intro_text_line*>(D_0050D010);
+    intro_text_line& line = lines[D_004CD3F8];
+    line.m_fWrapX = *reinterpret_cast<const f32*>(&D_0050DEF8[0]);
+    if (line.m_fWrapX > 480.0f) {
+        line.m_fWrapX = 480.0f;
+    }
     return 0;
 }
 #else
@@ -4124,19 +4131,23 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbd98);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003dbe28(CRunningScript* script) {
+s64 ScriptCommand_PrintWithNumber(CRunningScript* script) __asm__("FUN_003dbe28");
+s64 ScriptCommand_PrintWithNumber(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey = 0;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    void* text = FUN_003fb1a8(D_0048A2A0, textKey);
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    FUN_003b05b0(text, D_0050DEF8[2], (u16)(D_0050DEF8[3] - 1), D_0050DEF8[0],
-                 D_0050DEF8[1], -1, -1, -1, -1);
+    s32 number = D_0050DEF8[0];
+    s32 number2 = D_0050DEF8[1];
+    s32 duration = D_0050DEF8[2];
+    u16 style = static_cast<u16>(D_0050DEF8[3] - 1);
+    FUN_003b05b0(text, duration, style, number, number2, -1, -1, -1, -1);
     return 0;
 }
 #else
