@@ -1485,11 +1485,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e08);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00440e78(void* param_1) {
-    s32 modelId = (s32)FUN_0019a318(param_1, 1);
+s32 ScriptCmdCreateVehicle(void* luaState) __asm__("FUN_00440e78");
+s32 ScriptCmdCreateVehicle(void* luaState) {
+    s32 modelId = (s32)FUN_0019a318(luaState, 1);
     f32 vec[4];
-    FUN_0021a2d8(vec, param_1, 2, 1);
-    f32 angle = FUN_00109b90(param_1, 3);
+    FUN_0021a2d8(vec, luaState, 2, 1);
+    f32 angle = FUN_00109b90(luaState, 3);
 
     f32 pos[4];
     pos[0] = vec[0];
@@ -1498,13 +1499,12 @@ s32 FUN_00440e78(void* param_1) {
     pos[3] = vec[3];
 
     ScriptHandle* handle = (ScriptHandle*)FUN_00324388(angle, modelId, pos);
-    FUN_0042bbd0(param_1, handle);
+    FUN_0042bbd0(luaState, handle);
 
-    if (FUN_00109a20(param_1, 4) == 0) {
+    if (FUN_00109a20(luaState, 4) == 0) {
         CVehicleModelInfo* model = NULL;
-        CVehicleModelInfo** modelTable = NULL;
         if (modelId < CModelInfo::ms_numModelInfos) {
-            modelTable = (CVehicleModelInfo**)CModelInfo::ms_modelInfoPtrs;
+            CVehicleModelInfo** modelTable = (CVehicleModelInfo**)CModelInfo::ms_modelInfoPtrs;
             model = modelTable[modelId];
         }
         u8 colourCount = model->m_numColours;
@@ -1522,13 +1522,13 @@ s32 FUN_00440e78(void* param_1) {
         handle->m_abColor2[2] = (u8)(colour2 >> 16);
         handle->m_abColor2[3] = (u8)(colour2 >> 24);
     } else {
-        u32 colour1 = (u32)FUN_0030c984(FUN_00109b90(param_1, 4));
+        u32 colour1 = (u32)FUN_0030c984(FUN_00109b90(luaState, 4));
         handle->m_abColor1[0] = (u8)(colour1 >> 24);
         handle->m_abColor1[1] = (u8)(colour1 >> 16);
         handle->m_abColor1[2] = (u8)(colour1 >> 8);
         handle->m_abColor1[3] = (u8)colour1;
-        if (FUN_00109a20(param_1, 5) != 0) {
-            u32 colour2 = (u32)FUN_0030c984(FUN_00109b90(param_1, 5));
+        if (FUN_00109a20(luaState, 5) != 0) {
+            u32 colour2 = (u32)FUN_0030c984(FUN_00109b90(luaState, 5));
             handle->m_abColor2[0] = (u8)(colour2 >> 24);
             handle->m_abColor2[1] = (u8)(colour2 >> 16);
             handle->m_abColor2[2] = (u8)(colour2 >> 8);
@@ -1536,7 +1536,7 @@ s32 FUN_00440e78(void* param_1) {
         }
     }
 
-    if (FUN_00109970(param_1, 6) == 1 && FUN_00109be8(param_1, 6) != 0) {
+    if (FUN_00109970(luaState, 6) == 1 && FUN_00109be8(luaState, 6) != 0) {
         handle->m_pPhysical88->m_nUnk154 |= 4;
         handle->m_pPhysical80->m_nUnk154 |= 4;
     }
@@ -1547,19 +1547,20 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e78);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00441158(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
-    FUN_00109b90(param_1, 2);
-    if (p != NULL) {
-        u8 msg[0x10];
-        u8 extra[0x10];
-        *(u16*)(msg + 0) = 0x0C;
-        msg[2] = D_006EE258;
-        *(s32*)(msg + 4) = *(s8*)(p + 3);
-        *(u32*)(msg + 8) = *(u16*)(p + 8);
-        if (*(s8*)(p + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
-            *(u16*)(extra + 2) = 0;
-            FUN_003289d0(msg, *(s8*)(p + 3), extra, 1);
+s32 ScriptCmdSendVehicleMsg(void* luaState) __asm__("FUN_00441158");
+s32 ScriptCmdSendVehicleMsg(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    FUN_00109b90(luaState, 2);
+    if (handle != NULL) {
+        ScriptMessageHeader msg;
+        ScriptMessageExtra extra;
+        msg.m_nSize = 0x0C;
+        msg.m_nType = D_006EE258;
+        msg.m_nIndex = handle->m_nIndex03;
+        msg.m_nId = handle->m_nId08;
+        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+            extra.m_nValue = 0;
+            FUN_003289d0(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -1570,23 +1571,24 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441158);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_004411f0(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
+s32 ScriptCmdSendVehicleActionA(void* luaState) __asm__("FUN_004411f0");
+s32 ScriptCmdSendVehicleActionA(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     s32 result = 0;
-    if (p != NULL && *(u32*)(p + 0x80) != 0) {
-        u8 msg[0x10];
-        u8 extra[0x10];
-        *(u16*)(msg + 0) = 0x0C;
-        msg[2] = D_006F2760;
-        *(s32*)(msg + 4) = *(s8*)(p + 3);
-        *(u32*)(msg + 8) = *(u16*)(p + 8);
-        if (*(s8*)(p + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
-            *(u16*)(extra + 2) = 0;
-            FUN_00331590(msg, *(s8*)(p + 3), extra, 1);
+    if (handle != NULL && handle->m_pPhysical80 != NULL) {
+        ScriptMessageHeader msg;
+        ScriptMessageExtra extra;
+        msg.m_nSize = 0x0C;
+        msg.m_nType = D_006F2760;
+        msg.m_nIndex = handle->m_nIndex03;
+        msg.m_nId = handle->m_nId08;
+        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+            extra.m_nValue = 0;
+            FUN_00331590(&msg, handle->m_nIndex03, &extra, 1);
         }
         result = 1;
     }
-    FUN_0010a148(param_1, result);
+    FUN_0010a148(luaState, result);
     return 1;
 }
 #else
