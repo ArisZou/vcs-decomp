@@ -48,8 +48,13 @@ extern "C" {
     void FUN_001ce6a0(CTimeCycle* self, s32 colour, s32 immediate);
     void CTimeCycle_StopExtraColour(CTimeCycle* self, s32 fade) __asm__("FUN_001ce6c8");
     u32 CTimeCycle_GetParticleColour(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha) __asm__("FUN_001ce738");
+#ifdef NON_MATCHING
+    void CTimeCycle_ReleaseRadiosity(s32 bDelete, s32 count) __asm__("FUN_001ce880");
+    void CTimeCycle_Shutdown(void) __asm__("FUN_001ce8c0");
+#else
     void FUN_001ce880(s32 bDelete, s32 count);
     void FUN_001ce8c0(void);
+#endif
 }
 
 #ifdef NON_MATCHING
@@ -442,6 +447,18 @@ INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce6c8);
 INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce738);
 #endif
 
+#ifdef NON_MATCHING
+void CTimeCycle_ReleaseRadiosity(s32 bDelete, s32 count) {
+    if (count == 0xFFFF && bDelete != 0) {
+        for (s32 i = 15; i != -1; i--) {
+        }
+    }
+}
+
+void CTimeCycle_Shutdown(void) {
+    CTimeCycle_ReleaseRadiosity(1, 0xFFFF);
+}
+#else
 void FUN_001ce880(s32 bDelete, s32 count) {
     if (count == 0xFFFF && bDelete != 0) {
         for (s32 i = 15; i != -1; i--) {
@@ -452,3 +469,4 @@ void FUN_001ce880(s32 bDelete, s32 count) {
 void FUN_001ce8c0(void) {
     FUN_001ce880(1, 0xFFFF);
 }
+#endif
