@@ -3101,28 +3101,37 @@ s32 FUN_00414e18(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00414e70(u8* script) {
+s32 ScriptTurnCharToFaceChar(u8* script) __asm__("FUN_00414e70");
+s32 ScriptTurnCharToFaceChar(u8* script) {
     CollectParameters(script, 2);
-    u8* ped1 = GetPed(PARAM_I(0));
-    u8* ped2 = GetPed(PARAM_I(1));
-    u8* e1 = ped1;
-    u8* veh1 = NULL;
-    if (FUN_00219d50(ped1) != 0 && *(u8**)(ped1 + 0x480) != NULL) {
-        veh1 = *(u8**)(ped1 + 0x480);
-        e1 = veh1;
+    CPed* ped1 = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CPed* ped2 = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
+    CEntity* entity1 = ped1;
+    CVehicle* vehicle1 = NULL;
+    if (FUN_00219d50(ped1) != 0 && ped1->m_pMyVehicle != NULL) {
+        vehicle1 = ped1->m_pMyVehicle;
+        entity1 = reinterpret_cast<CEntity*>(vehicle1);
     }
-    u8* e2 = ped2;
-    if (FUN_00219d50(ped2) != 0 && *(u8**)(ped2 + 0x480) != NULL) {
-        e2 = *(u8**)(ped2 + 0x480);
+    CEntity* entity2 = ped2;
+    if (FUN_00219d50(ped2) != 0 && ped2->m_pMyVehicle != NULL) {
+        entity2 = reinterpret_cast<CEntity*>(ped2->m_pMyVehicle);
     }
-    f32 ang = FUN_0044a648(*(f32*)(e1 + 0x34) - *(f32*)(e2 + 0x34), *(f32*)(e1 + 0x30) - *(f32*)(e2 + 0x30));
-    if (ang < 0.0f) ang += 6.2831855f;
-    ang += 1.5707964f;
-    if (ang > 6.2831855f) ang -= 6.2831855f;
-    if (veh1 == NULL) {
-        *(f32*)(ped1 + 0x8E0) = ang;
-        *(f32*)(ped1 + 0x8E4) = ang;
-        FUN_003a60c8(ang, ped1);
+    f32 dx = entity1->m_matrix.pos.x - entity2->m_matrix.pos.x;
+    f32 dy = entity1->m_matrix.pos.y - entity2->m_matrix.pos.y;
+    f32 angle = FUN_0044a648(dy, dx);
+    const f32 twoPi = 6.2831855f;
+    const f32 halfPi = 1.5707964f;
+    if (angle < 0.0f) {
+        angle += twoPi;
+    }
+    angle += halfPi;
+    if (angle > twoPi) {
+        angle -= twoPi;
+    }
+    if (vehicle1 == NULL) {
+        ped1->m_fRotationCur = angle;
+        ped1->m_fRotationDest = angle;
+        FUN_003a60c8(angle, ped1);
     }
     return 0;
 }
@@ -3132,21 +3141,22 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00414e70);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00415038(u8* script) {
+s32 ScriptSetCharHealthOrKill(u8* script) __asm__("FUN_00415038");
+s32 ScriptSetCharHealthOrKill(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        if (FUN_00219d50(ped) == 0 || *(u8**)(ped + 0x480) == NULL) {
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s32 health = PARAM_I(1);
+    if (health == 0) {
+        if (FUN_00219d50(ped) == 0 || ped->m_pMyVehicle == NULL) {
             FUN_0020a3b8(4.0f, 0, ped, 0x10, 0);
         } else {
             FUN_0020a818(ped);
             if (FUN_0020c310(ped) == 0) {
-                void** vtbl = *(void***)(ped + 0x5C);
-                ((void (*)(void*))vtbl[21])(ped);
+                ped->CEntity::FlagToDestroyWhenNextProcessed();
             }
         }
     } else {
-        *(f32*)(ped + 0x4E4) = (f32)PARAM_I(1);
+        ped->m_fHealth = (f32)health;
     }
     return 0;
 }
@@ -3173,13 +3183,14 @@ s32 FUN_00415190(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00415230(u8* script) {
+s32 ScriptClearCharLookOrAim(u8* script) __asm__("FUN_00415230");
+s32 ScriptClearCharLookOrAim(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    *(u64*)(ped + 0x1C8) &= ~0x40ULL;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->m_nPedFlags0 &= ~0x40ULL;
     FUN_001f0e48(ped);
-    *(u64*)(ped + 0x1C8) &= ~0x20ULL;
-    if (*(s32*)(ped + 0x8C4) == 3 || *(s32*)(ped + 0x8C4) == 2) {
+    ped->m_nPedFlags0 &= ~0x20ULL;
+    if (ped->m_nPedState == CPed::PED_LOOK_HEADING || ped->m_nPedState == CPed::PED_LOOK_ENTITY) {
         FUN_00392f10(ped);
     }
     return 0;
