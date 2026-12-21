@@ -694,9 +694,9 @@ void FUN_00325cd8(CPed*);
 void FUN_00326e18(s32);
 void CCopPed_ScanForCrimes(CPed* ped) __asm__("FUN_00326e18");
 void FUN_00327478(CPed*, CPed*);
-void FUN_00327740(CPed*);
-void FUN_003279c8(CPed*);
-void FUN_00327d98(CPed*);
+void CCopPed_ArrestPlayer(CPed* ped) __asm__("FUN_00327740");
+void CCopPed_ProcessHeliSwat(CPed* ped) __asm__("FUN_003279c8");
+void CCopPed_ProcessStinger(CPed* ped) __asm__("FUN_00327d98");
 s32 FUN_0040d420(void);
 CWeaponInfo* FUN_00407120(s32);
 s32 FUN_00203e30(CPed*);
@@ -2691,7 +2691,7 @@ void CCopPed_ProcessControl(CPed* ped) {
     };
 
     if (ped->m_nCopType == COP_HELI_SWAT) {
-        FUN_003279c8(ped);
+        CCopPed_ProcessHeliSwat(ped);
     }
     FUN_001f4bf0(ped);
 
@@ -2699,7 +2699,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         if (D_00489F7C == AREA_MALL) {
             return;
         }
-        FUN_00327d98(ped);
+        CCopPed_ProcessStinger(ped);
         return;
     }
 
@@ -2723,7 +2723,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         return;
     }
     if (pedState == PED_ARREST_PLAYER) {
-        FUN_00327740(ped);
+        CCopPed_ArrestPlayer(ped);
         return;
     }
 
@@ -3681,6 +3681,11 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327478);
 #endif
 
 #ifdef NON_MATCHING
+struct CAnimBlendAssocStub {
+    u8 m_pad00[0x24];
+    f32 m_fBlendDelta; // 0x24
+};
+
 void CCopPed_ArrestPlayer(CPed* ped) __asm__("FUN_00327740");
 void CCopPed_ArrestPlayer(CPed* ped) {
     FUN_00219418(ped, 0);
@@ -3712,8 +3717,8 @@ void CCopPed_ArrestPlayer(CPed* ped) {
     }
 
     void* clump = ped->m_pRwObject;
-    u8* anim = FUN_002159a8(ped, clump, 0x97);
-    if (anim == NULL || *(f32*)(anim + 0x24) < 0.0f) {
+    CAnimBlendAssocStub* anim = (CAnimBlendAssocStub*)FUN_002159a8(ped, clump, 0x97);
+    if (anim == NULL || anim->m_fBlendDelta < 0.0f) {
         FUN_00215868(4.0f, ped, clump, 0, 0x97);
     }
 
@@ -3754,7 +3759,8 @@ void CCopPed_ArrestPlayer(CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327740);
 #endif
 #ifdef NON_MATCHING
-void FUN_003279c8(CPed* ped) {
+void CCopPed_ProcessHeliSwat(CPed* ped) __asm__("FUN_003279c8");
+void CCopPed_ProcessHeliSwat(CPed* ped) {
     CVectorPad groundPos = ped->m_matrix.pos;
     FUN_00219340(ped, 0x29);
     FUN_00406ef8(&groundPos, 0);
@@ -3849,27 +3855,27 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003279c8);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00327d98(CPed* ped) {
-    s32* mem = (s32*)ped->m_nUnk940;
-    if (*mem != 0) {
-        FUN_0039d340(ped->m_nUnk940);
+void CCopPed_ProcessStinger(CPed* ped) __asm__("FUN_00327d98");
+void CCopPed_ProcessStinger(CPed* ped) {
+    CStinger* stinger = ped->m_pStinger;
+    if (stinger->m_bIsDeployed != 0) {
+        FUN_0039d340((s32)stinger);
         return;
     }
 
     CVehicle* playerVehicle = (CVehicle*)FUN_0024a2d0();
-    if (playerVehicle == 0) {
+    if (playerVehicle == NULL) {
         FUN_003271e8(ped);
         return;
     }
-    if (((CVehicle*)FUN_0024a2d0())->m_nUnk354 != 0 &&
-        ((CVehicle*)FUN_0024a2d0())->m_nUnk354 != 6) {
+    if (playerVehicle->m_nUnk354 != 0 && playerVehicle->m_nUnk354 != 6) {
         FUN_003271e8(ped);
         return;
     }
 
-    mem = (s32*)ped->m_nUnk940;
-    if (*mem != 0) {
-        FUN_0039d340(ped->m_nUnk940);
+    stinger = ped->m_pStinger;
+    if (stinger->m_bIsDeployed != 0) {
+        FUN_0039d340((s32)stinger);
         return;
     }
 
@@ -3878,12 +3884,8 @@ void FUN_00327d98(CPed* ped) {
         return;
     }
 
-    playerVehicle = (CVehicle*)FUN_0024a2d0();
     f32 dx = ped->m_matrix.pos.x - playerVehicle->m_matrix.pos.x;
     f32 dy = ped->m_matrix.pos.y - playerVehicle->m_matrix.pos.y;
-    f32 dz = ped->m_matrix.pos.z - playerVehicle->m_matrix.pos.z;
-
-    playerVehicle = (CVehicle*)FUN_0024a2d0();
     f32 vx = playerVehicle->m_vecFrictionMoveSpeed.x;
     f32 vy = playerVehicle->m_vecFrictionMoveSpeed.y;
 
@@ -3963,7 +3965,7 @@ void FUN_00327d98(CPed* ped) {
     ped->SetHeading(angle);
     ped->m_fRotationDest = angle;
     ped->m_fRotationCur = angle;
-    FUN_0039df08(ped->m_nUnk940, ped);
+    FUN_0039df08((s32)ped->m_pStinger, ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327d98);
