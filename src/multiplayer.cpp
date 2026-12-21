@@ -1160,8 +1160,9 @@ void DrawOnscreenTimer(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320c08);
 #endif
 #ifdef NON_MATCHING
+void DrawOnscreenCounters(CHud* hud) __asm__("FUN_00320f28");
 // Draw/update the three multiplayer HUD counters and optional progress bars.
-void FUN_00320f28(CHud* hud) {
+void DrawOnscreenCounters(CHud* hud) {
     if (D_0050AB74 != 1) {
         return;
     }
@@ -1302,7 +1303,8 @@ void FUN_00320f28(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320f28);
 #endif
 #ifdef NON_MATCHING
-void FUN_00321500(CHud* hud) {
+void DrawRadar(CHud* hud) __asm__("FUN_00321500");
+void DrawRadar(CHud* hud) {
     if (hud->m_aHudItems[8] != 0) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
@@ -1358,7 +1360,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321500);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00321758(CHud* hud) {
+void DrawScriptTextAndRectsBeforeFade(CHud* hud) __asm__("FUN_00321758");
+void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
     (void)hud;
 
     for (s32 i = 0; i < 20; i++) {
