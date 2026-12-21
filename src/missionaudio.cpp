@@ -221,7 +221,7 @@ void* FUN_00109708(void*);
 s32 FUN_001099d0(void*, s32);
 void FUN_001096a0(void*, void*, s32);
 s32 FUN_00199ca0(void*, s32, const char*);
-void FUN_00110300(void*);
+void base_open(void*) __asm__("FUN_00110300");
 const char* FUN_0045d27c(const char*, s32);
 s32 FUN_0019a890(void*, s32);
 void FUN_0019a128(void*, s32, const char*);
@@ -2796,7 +2796,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110238);
 #endif
 #ifdef NON_MATCHING
 // base_open
-void FUN_00110300(void* L) {
+void base_open(void* L) __asm__("FUN_00110300");
+void base_open(void* L) {
     FUN_00109ea0(L, D_00499E20, 2);
     FUN_00109928(L, -0x2711);
     FUN_0019a4f8(L, NULL, D_00499F60, 0);
@@ -2819,8 +2820,9 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110300);
 #endif
 #ifdef NON_MATCHING
 // luaopen_base
-s32 FUN_00110420(void* L) {
-    FUN_00110300(L);
+s32 luaopen_base(void* L) __asm__("FUN_00110420");
+s32 luaopen_base(void* L) {
+    base_open(L);
     FUN_0019a4f8(L, D_00499E68, D_0049A058, 0);
     FUN_0010a288(L);
     FUN_00109f28(L, D_00499D08);
