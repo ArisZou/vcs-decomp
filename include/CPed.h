@@ -935,7 +935,10 @@ public:
     s32 CharCreatedBy;          // 0x8F4..0x8F7
     s32 m_nField8F8;            // 0x8F8..0x8FB
     f32 m_fField8FC;            // 0x8FC..0x8FF
-    s32 m_nUnk900;              // 0x900..0x903
+    union {
+        s32 m_nUnk900;              // 0x900..0x903
+        CPhysical* m_pRoadblockVeh; // 0x900..0x903 (CCopPed)
+    };
     union {
         f32 m_fUnk904;              // 0x904..0x907
         f32 m_fDistanceToTarget;    // 0x904..0x907 (CCopPed)
@@ -944,9 +947,15 @@ public:
         s32 m_nUnk908;          // 0x908..0x90B
         s32 m_bIsInPursuit;     // 0x908 (CCopPed pursuit flag)
     };
-    s32 m_nUnk90C;              // 0x90C..0x90F
+    union {
+        s32 m_nUnk90C;          // 0x90C..0x90F
+        s32 m_bIsDisabledCop;   // 0x90C (CCopPed)
+    };
     s32 m_nUnk910;              // 0x910..0x913
-    s32 m_nUnk914;              // 0x914..0x917
+    union {
+        s32 m_nUnk914;          // 0x914..0x917
+        s32 m_bBeatingSuspect;  // 0x914 (CCopPed)
+    };
     union {
         u64 m_nPedFlags3;       // 0x918..0x91F
         struct {
@@ -955,15 +964,24 @@ public:
                     u8 m_nCurrentCops;  // 0x918
                     u8 m_nMaxCops;      // 0x919
                     u8 m_nMaxLawEnforcerVehicles; // 0x91A
-                    s8 m_nUnk91B;       // 0x91B
+                    union {
+                        s8 m_nUnk91B;           // 0x91B
+                        s8 m_nCopsBeatingSuspect; // 0x91B
+                    };
                 };
                 u32 m_nCopsState;       // 0x918..0x91B
                 u32 m_bStopAndShootDisabledZone; // 0x918..0x91B (CCopPed)
             };
-            s32 m_nUnk91C;              // 0x91C..0x91F
+            union {
+                s32 m_nUnk91C;          // 0x91C..0x91F
+                u32 m_nWantedFlags;     // 0x91C..0x91F
+            };
         };
     };
-    s32 m_nWantedLevel;         // 0x920..0x923
+    union {
+        s32 m_nWantedLevel;     // 0x920..0x923
+        s32 m_bZoneDisabled;    // 0x920..0x923 (CCopPed)
+    };
     union {
         s32 m_nMinWantedLevel;  // 0x924..0x927 (legacy name in multiplayer)
         f32 m_fUnk924;          // 0x924..0x927
@@ -978,7 +996,10 @@ public:
     };
     s32 m_nUnk930;              // 0x930..0x933
     s32 m_nUnk934;              // 0x934..0x937
-    s32 m_nUnk938;              // 0x938..0x93B
+    union {
+        s32 m_nUnk938;          // 0x938..0x93B
+        u32 m_nHassleTimer;     // 0x938..0x93B (CCopPed)
+    };
     union {
         u32 m_nUnk93C;          // 0x93C..0x93F
         u32 m_nStopAndShootTimer; // 0x93C..0x93F (CCopPed)
@@ -995,6 +1016,7 @@ public:
     u8 m_pad949[0x2E7];         // 0x949..0xC2F
     union {
         CPed* m_apUnkC30[13];       // 0xC30..0xC63
+        CPed* m_apCops[13];         // 0xC30..0xC63
         struct {
             CPed* m_apUnkC30Items[12]; // 0xC30..0xC5F
             CPed* m_pArrestingCop;     // 0xC60..0xC63
