@@ -1297,13 +1297,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4fc0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d5010(CRunningScript* script) {
+s64 CommandSetCarStayInFastLane(CRunningScript* script) __asm__("FUN_003d5010");
+s64 CommandSetCarStayInFastLane(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        veh->AutoPilot.m_nFlags |= 0x80000ULL;
-    else
-        veh->AutoPilot.m_nFlags &= ~0x80000ULL;
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    vehicle->AutoPilot.m_bStayInFastLane = (D_0050DEF8[1] == 0);
     return 0;
 }
 #else
@@ -1312,11 +1310,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5010);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d50a8(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 CommandClearCarLastWeaponDamage(CRunningScript* script) __asm__("FUN_003d50a8");
+s64 CommandClearCarLastWeaponDamage(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u8* p = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (p != NULL) {
-        *(s8*)(p + 0x5B) = -1;
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (vehicle != NULL) {
+        vehicle->m_nLastWeaponDamaged = -1;
     }
     return 0;
 }
@@ -1327,13 +1327,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d50a8);
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-s64 FUN_003d5100(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 CommandGetDriverOfCar(CRunningScript* script) __asm__("FUN_003d5100");
+s64 CommandGetDriverOfCar(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (veh->m_pDriver == NULL)
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (vehicle->m_pDriver == NULL) {
         D_0050DEF8[0] = -1;
-    else
-        D_0050DEF8[0] = FUN_004701b8(D_00487A94, veh->m_pDriver);
+    } else {
+        D_0050DEF8[0] = FUN_004701b8(D_00487A94, vehicle->m_pDriver);
+    }
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
