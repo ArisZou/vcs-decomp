@@ -329,20 +329,21 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D0AE0);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D0AF0);
 
 #ifdef NON_MATCHING
-void FUN_002d0fa0(u64 param_1, u64 param_2, s32 param_3) {
-    s32 iVar1 = FUN_00370b18();
-    s32 uVar3 = FUN_00370b70();
-    s32 uVar4 = FUN_00370b80();
-    s32 iVar2 = FUN_00370b60();
-    s32 uVar5 = FUN_00370b90();
-    s32 uVar6 = FUN_00370ba0();
-    if ((param_1 & 1) != 0) {
-        FUN_002f72c8(0, iVar2 << 11, uVar6, param_3);
-        FUN_002f71a0(0, iVar1 << 11, uVar3, uVar4, uVar5, (u32)(~param_2));
+void ClearRenderBuffers(u64 clearFlags, u64 colorMask, s32 depthClear) __asm__("FUN_002d0fa0");
+void ClearRenderBuffers(u64 clearFlags, u64 colorMask, s32 depthClear) {
+    s32 zBits = FUN_00370b18();
+    s32 width = FUN_00370b70();
+    s32 height = FUN_00370b80();
+    s32 zBuffer = FUN_00370b60();
+    s32 frameBits = FUN_00370b90();
+    s32 frameBuffer = FUN_00370ba0();
+    if ((clearFlags & 1) != 0) {
+        FUN_002f72c8(0, zBuffer << 11, frameBuffer, depthClear);
+        FUN_002f71a0(0, zBits << 11, width, height, frameBits, (u32)(~colorMask));
     }
-    if ((param_1 & 2) != 0) {
-        FUN_002f72c8(1, iVar2 << 11, uVar6, param_3);
-        FUN_002f71a0(1, iVar1 << 11, uVar3, uVar4, uVar5, (u32)(~param_2));
+    if ((clearFlags & 2) != 0) {
+        FUN_002f72c8(1, zBuffer << 11, frameBuffer, depthClear);
+        FUN_002f71a0(1, zBits << 11, width, height, frameBits, (u32)(~colorMask));
     }
     FUN_002f7908();
 }
@@ -351,59 +352,99 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d0fa0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d10b0(u32 param_1) {
-    s32 uVar1 = FUN_00370b70();
-    s32 uVar2 = FUN_00370b80();
-    FUN_00266738(uVar1, uVar2,
-                 param_1 >> 24, (param_1 >> 16) & 0xFF, (param_1 >> 8) & 0xFF, param_1 & 0xFF,
-                 0x800 - ((u32)uVar1 >> 1), 0x800 - ((u32)uVar2 >> 1));
+void ClearScreenRect(u32 rgba) __asm__("FUN_002d10b0");
+void ClearScreenRect(u32 rgba) {
+    s32 width = FUN_00370b70();
+    s32 height = FUN_00370b80();
+    FUN_00266738(width, height,
+                 rgba >> 24, (rgba >> 16) & 0xFF, (rgba >> 8) & 0xFF, rgba & 0xFF,
+                 0x800 - ((u32)width >> 1), 0x800 - ((u32)height >> 1));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d10b0);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_002d1120(u8* param_1) {
-    u16* puVar2 = (u16*)(param_1 + 0x20);
-    s32 iVar3 = 3;
-    do {
-        *puVar2 = 0;
-        iVar3--;
-        puVar2[1] = 0;
-        *((u8*)(puVar2 + 2)) = 0;
-        *((u8*)puVar2 + 5) = 0;
-        puVar2 += 3;
-    } while (iVar3 != -1);
-    *(u32*)(param_1 + 0x38) = 0;
-    *(u16*)(param_1 + 0x3C) = 0;
-    param_1[0x3E] = 0;
-    *(u32*)(param_1 + 0x40) = 0;
-    *(u32*)(param_1 + 0x48) = 0;
-    *(u32*)(param_1 + 0x44) = 0;
-    *(u32*)(param_1 + 0x50) = 0;
-    *(u32*)(param_1 + 0x58) = 0;
-    *(u32*)(param_1 + 0x54) = 0;
-    *(u32*)(param_1 + 0x60) = 0;
-    *(u32*)(param_1 + 0x68) = 0;
-    *(u32*)(param_1 + 0x64) = 0;
-    param_1[0x99] = 10;
-    param_1[0x98] = 0;
-    *(s32*)(param_1 + 0x74) = 1000;
-    *(f32*)(param_1 + 0x88) = 10.0f;
-    *(f32*)(param_1 + 0x8C) = 1.0f;
-    *(s32*)(param_1 + 0x70) = 0;
-    *(f32*)(param_1 + 0x84) = 0.0f;
-    *(u64*)(param_1 + 0x98) &= ~0x1F0000ULL;
-    *(f32*)(param_1 + 0x90) = 0.0f;
-    param_1[0x94] = 0;
-    param_1[0x95] = 0;
-    param_1[0x96] = 0;
-    param_1[0x97] = 10;
-    u32 uVar1 = D_004CD104;
-    *(u32*)(param_1 + 0x7C) = D_004CD104;
-    *(u32*)(param_1 + 0x80) = uVar1;
-    *(u32*)(param_1 + 0x78) = uVar1;
-    return param_1;
+struct PathSlot {
+    u16 field_00;
+    u16 field_02;
+    u8 field_04;
+    u8 field_05;
+};
+
+struct PathController {
+    u8 pad_00[0x20];
+    PathSlot slots[4];   // 0x20..0x37
+    u32 field_38;        // 0x38
+    u16 field_3C;        // 0x3C
+    u8 field_3E;         // 0x3E
+    u8 pad_3F;
+    u32 vec_40[3];       // 0x40..0x4B
+    u32 pad_4C;
+    u32 vec_50[3];       // 0x50..0x5B
+    u32 pad_5C;
+    u32 vec_60[3];       // 0x60..0x6B
+    u32 pad_6C;
+    s32 startTime;       // 0x70
+    s32 durationMs;      // 0x74
+    u32 lastTimeA;       // 0x78
+    u32 lastTimeB;       // 0x7C
+    u32 lastTimeC;       // 0x80
+    f32 distance;        // 0x84
+    f32 speed;           // 0x88
+    f32 scale;           // 0x8C
+    f32 progress;        // 0x90
+    u8 field_94;         // 0x94
+    u8 field_95;         // 0x95
+    u8 field_96;         // 0x96
+    u8 field_97;         // 0x97
+    union {
+        struct {
+            u8 state0;   // 0x98
+            u8 state1;   // 0x99
+        };
+        u64 flags;       // 0x98..0x9F
+    };
+};
+
+PathController* InitPathController(PathController* ctrl) __asm__("FUN_002d1120");
+PathController* InitPathController(PathController* ctrl) {
+    for (s32 i = 0; i < 4; i++) {
+        ctrl->slots[i].field_00 = 0;
+        ctrl->slots[i].field_02 = 0;
+        ctrl->slots[i].field_04 = 0;
+        ctrl->slots[i].field_05 = 0;
+    }
+    ctrl->field_38 = 0;
+    ctrl->field_3C = 0;
+    ctrl->field_3E = 0;
+    ctrl->vec_40[0] = 0;
+    ctrl->vec_40[2] = 0;
+    ctrl->vec_40[1] = 0;
+    ctrl->vec_50[0] = 0;
+    ctrl->vec_50[2] = 0;
+    ctrl->vec_50[1] = 0;
+    ctrl->vec_60[0] = 0;
+    ctrl->vec_60[2] = 0;
+    ctrl->vec_60[1] = 0;
+    ctrl->state1 = 10;
+    ctrl->state0 = 0;
+    ctrl->durationMs = 1000;
+    ctrl->speed = 10.0f;
+    ctrl->scale = 1.0f;
+    ctrl->startTime = 0;
+    ctrl->distance = 0.0f;
+    ctrl->flags &= ~0x1F0000ULL;
+    ctrl->progress = 0.0f;
+    ctrl->field_94 = 0;
+    ctrl->field_95 = 0;
+    ctrl->field_96 = 0;
+    ctrl->field_97 = 10;
+    u32 now = D_004CD104;
+    ctrl->lastTimeB = now;
+    ctrl->lastTimeC = now;
+    ctrl->lastTimeA = now;
+    return ctrl;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1120);
