@@ -5403,25 +5403,25 @@ s64 FUN_003de990(CRunningScript* script) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de9e0(CRunningScript* script) {
+s64 ScriptCmd_AddGangZone(CRunningScript* script) __asm__("FUN_003de9e0");
+s64 ScriptCmd_AddGangZone(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
-    f32* params = (f32*)D_0050DEF8;
-    f32 x = params[1];
-    f32 y = params[2];
-    f32 z = params[3];
+    f32 x = *(f32*)&D_0050DEF8[1];
+    f32 y = *(f32*)&D_0050DEF8[2];
+    f32 z = *(f32*)&D_0050DEF8[3];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
     s32 mode = 2;
-    if (*(s32*)((u8*)&D_0050DF08 + 4) == 1) {
+    if ((&D_0050DF08)[1] == 1) {
         mode = 4;
     }
     CVector pos;
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    void* p = FUN_0011b680();
-    FUN_0011c040(p, D_0050DEF8[0], &pos, mode, *(f32*)&D_0050DF08);
+    void* manager = FUN_0011b680();
+    FUN_0011c040(manager, D_0050DEF8[0], &pos, mode, *(f32*)&D_0050DF08);
     return 0;
 }
 #else
@@ -5445,11 +5445,12 @@ s64 FUN_003deb28(CRunningScript* script) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003deb70(CRunningScript* script) {
+s64 ScriptCmd_GetGangStat(CRunningScript* script) __asm__("FUN_003deb70");
+s64 ScriptCmd_GetGangStat(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u8* gangs = (u8*)FUN_0011b680();
+    u8* manager = (u8*)FUN_0011b680();
     s32 gangIndex = D_0050DEF8[0];
-    D_0050DEF8[0] = *(s32*)(gangs + gangIndex * 0x1c + 0x108);
+    D_0050DEF8[0] = *(s32*)(manager + gangIndex * 0x1c + 0x108);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -5460,12 +5461,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003deb70);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003debf0(CRunningScript* script) {
+s64 ScriptCmd_IsPedInGangZone(CRunningScript* script) __asm__("FUN_003debf0");
+s64 ScriptCmd_IsPedInGangZone(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
+    void* manager = FUN_0011b680();
     s32 out[2];
-    s32 result = FUN_0011b3a0(p, D_0050DEF8[0], ped, &out[0], &out[1]);
+    s32 result = FUN_0011b3a0(manager, D_0050DEF8[0], ped, &out[0], &out[1]);
     script->UpdateCompareFlag(result != 0);
     return 0;
 }
