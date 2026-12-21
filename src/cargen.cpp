@@ -5025,8 +5025,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dddc8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003ddea0(CRunningScript* script) {
+s64 ScriptCmd_SetBlipArea(CRunningScript* script) __asm__("FUN_003ddea0");
+s64 ScriptCmd_SetBlipArea(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    s32 id = D_0050DEF8[0];
     f32 x1 = *(f32*)&D_0050DEF8[1];
     f32 y1 = *(f32*)&D_0050DEF8[2];
     f32 x2 = *(f32*)&D_0050DEF8[3];
@@ -5046,13 +5048,13 @@ s64 FUN_003ddea0(CRunningScript* script) {
     f32 z = FUN_00196778(midX, midY);
     f32 halfWidth = midX - minX;
     f32 halfHeight = midY - minY;
-    f32 radius = halfWidth > halfHeight ? halfWidth : halfHeight;
-    void* p = FUN_0011b680();
-    CVector vec;
-    vec.x = midX;
-    vec.y = midY;
-    vec.z = z;
-    FUN_0011bae0(p, D_0050DEF8[0], 4, &vec, radius);
+    f32 radius = (halfWidth > halfHeight) ? halfWidth : halfHeight;
+    void* manager = FUN_0011b680();
+    CVector center;
+    center.x = midX;
+    center.y = midY;
+    center.z = z;
+    FUN_0011bae0(manager, id, 4, &center, radius);
     return 0;
 }
 #else
@@ -5068,11 +5070,13 @@ s64 FUN_003ddfb0(CRunningScript* script) {
 }
 
 #ifdef NON_MATCHING
-s64 FUN_003de000(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 ScriptCmd_SetBlipEntityType8(CRunningScript* script) __asm__("FUN_003de000");
+s64 ScriptCmd_SetBlipEntityType8(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 8, ped);
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 8, ped);
     return 0;
 }
 #else
@@ -5082,11 +5086,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de000);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de070(CRunningScript* script) {
+s64 ScriptCmd_SetBlipEntityType9(CRunningScript* script) __asm__("FUN_003de070");
+s64 ScriptCmd_SetBlipEntityType9(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 9, ped);
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 9, ped);
     return 0;
 }
 #else
