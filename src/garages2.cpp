@@ -4357,13 +4357,15 @@ s32 FUN_00418860(u8* script) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_004188f0(u8* script) {
+s32 Script_SetCharHeading(u8* script) __asm__("FUN_004188f0");
+s32 Script_SetCharHeading(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    if (ped != NULL && *(s32*)(ped + 0x858) != 0 && FUN_0020c310(ped) != 0) {
-        f32 rad = PARAM_F(1) * 0.017453294f;
-        *(f32*)(ped + 0xCB0) = rad;
-        *(f32*)(ped + 0xCB4) = rad;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped != NULL && *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x858) != 0 &&
+        FUN_0020c310(ped) != 0) {
+        const f32 headingRad = PARAM_F(1) * 0.017453294f;
+        *reinterpret_cast<f32*>(reinterpret_cast<u8*>(ped) + 0xCB0) = headingRad;
+        *reinterpret_cast<f32*>(reinterpret_cast<u8*>(ped) + 0xCB4) = headingRad;
     }
     return 0;
 }
@@ -4382,39 +4384,45 @@ s32 FUN_00418990(u8* script) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_004189e8(u8* script) {
+s32 Script_GetRandomCopInArea(u8* script) __asm__("FUN_004189e8");
+s32 Script_GetRandomCopInArea(u8* script) {
     CollectParameters(script, 9);
-    s32 crime = -1;
-    f32 ppos[4];
-    FUN_0024a150(ppos);
-    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
-        u8* ped = NULL;
-        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
-            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+    s32 foundHandle = -1;
+    f32 playerPos[4];
+    FUN_0024a150(playerPos);
+    const s32 poolSize = D_00487A94[2];
+    for (s32 slot = poolSize - 1; slot >= 0 && foundHandle == -1; slot--) {
+        u8* pedBytes = NULL;
+        if (slot < D_00487A94[2] && !(*reinterpret_cast<u8*>(D_00487A94[1] + slot) & 0x80)) {
+            pedBytes = reinterpret_cast<u8*>(D_00487A94[0] + slot * 0xD20);
         }
-        if (ped != NULL && FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
-            *(s32*)(ped + 0x550) == 6 &&
-            FUN_0025b5b8(script, *(s16*)(ped + 0x56), PARAM_F(4), PARAM_F(5), PARAM_F(6), PARAM_F(7), PARAM_F(8)) != 0 &&
-            *(s32*)(ped + 0x8F4) == 1) {
-            if (FUN_001fd9e0(ped) != 0 || *(s32*)(ped + 0x8C4) == 0x37 || *(s32*)(ped + 0x8C4) == 0x29) {
-                if ((*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
-                    *(s64*)(ped + 0x1C8) >= 0 &&
-                    (*(u64*)(ped + 0x1C8) & 0x2000000000000ULL) == 0 &&
-                    *(s32*)(ped + 0x2A4) == 0 &&
-                    FUN_003a61b0(PARAM_F(0), PARAM_F(1), PARAM_F(2), PARAM_F(3), ped) != 0 &&
-                    *(f32*)(ped + 0x38) >= ppos[2] - 10.0f && *(f32*)(ped + 0x38) <= ppos[2] + 10.0f) {
-                    crime = FUN_004701b8(D_00487A94, ped);
-                    D_004CD3E0 = crime;
-                    FUN_00219590(ped, 2);
-                    *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+        if (pedBytes != NULL && FUN_004701b8(D_00487A94, pedBytes) != D_004CD3E0 &&
+            *reinterpret_cast<s32*>(pedBytes + 0x550) == PEDTYPE_COP &&
+            FUN_0025b5b8(script, *reinterpret_cast<s16*>(pedBytes + 0x56), PARAM_F(4), PARAM_F(5),
+                         PARAM_F(6), PARAM_F(7), PARAM_F(8)) != 0 &&
+            *reinterpret_cast<s32*>(pedBytes + 0x8F4) == CPed::RANDOM_CHAR) {
+            const s32 pedState = *reinterpret_cast<s32*>(pedBytes + 0x8C4);
+            if (FUN_001fd9e0(pedBytes) != 0 || pedState == CPed::PED_DRIVING || pedState == 0x29) {
+                CPed* ped = reinterpret_cast<CPed*>(pedBytes);
+                if ((*reinterpret_cast<u64*>(pedBytes + 0x48) & 0x100000000ULL) == 0 &&
+                    *reinterpret_cast<s64*>(&ped->m_nPedFlags0) >= 0 &&
+                    (ped->m_nPedFlags0 & 0x2000000000000ULL) == 0 &&
+                    *reinterpret_cast<s32*>(pedBytes + 0x2A4) == 0 &&
+                    FUN_003a61b0(PARAM_F(0), PARAM_F(1), PARAM_F(2), PARAM_F(3), pedBytes) != 0 &&
+                    ped->m_matrix.pos.z >= playerPos[2] - 10.0f &&
+                    ped->m_matrix.pos.z <= playerPos[2] + 10.0f) {
+                    foundHandle = FUN_004701b8(D_00487A94, pedBytes);
+                    D_004CD3E0 = foundHandle;
+                    FUN_00219590(pedBytes, CPed::MISSION_CHAR);
+                    ped->m_nPedFlags0 &= ~0x40000ULL;
                     if (script[0x20A] != 0) {
-                        FUN_00253d80(0x50C970, crime, 2, script);
+                        FUN_00253d80(reinterpret_cast<s32>(D_0050C970), foundHandle, 2, script);
                     }
                 }
             }
         }
     }
-    PARAM_I(0) = crime;
+    PARAM_I(0) = foundHandle;
     StoreParameters(script, 1);
     return 0;
 }
@@ -4423,20 +4431,21 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004189e8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00418c88(u8* script) {
+s32 Script_GetNumberOfFollowers(u8* script) __asm__("FUN_00418c88");
+s32 Script_GetNumberOfFollowers(u8* script) {
     CollectParameters(script, 1);
-    u8* leader = GetPed(PARAM_I(0));
-    u32 count = 0;
-    for (s32 i = D_00487A94[2] - 1; i >= 0; i--) {
-        u8* ped = NULL;
-        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
-            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+    CPed* leader = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    u32 followerCount = 0;
+    for (s32 slot = D_00487A94[2] - 1; slot >= 0; slot--) {
+        u8* pedBytes = NULL;
+        if (slot < D_00487A94[2] && !(*reinterpret_cast<u8*>(D_00487A94[1] + slot) & 0x80)) {
+            pedBytes = reinterpret_cast<u8*>(D_00487A94[0] + slot * 0xD20);
         }
-        if (ped != NULL && *(u8**)(ped + 0x2A4) == leader) {
-            count = (count + 1) & 0xFF;
+        if (pedBytes != NULL && *reinterpret_cast<CPed**>(pedBytes + 0x2A4) == leader) {
+            followerCount = (followerCount + 1) & 0xFF;
         }
     }
-    PARAM_U(0) = count;
+    PARAM_U(0) = followerCount;
     StoreParameters(script, 1);
     return 0;
 }
