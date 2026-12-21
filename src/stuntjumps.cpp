@@ -2273,18 +2273,29 @@ void FUN_00273898(u64* tag, s32 addr, u64 id, u64 qwc) {
 }
 
 #ifdef NON_MATCHING
+struct IpuPtsEntry {
+    u64 pts;    // 0x00
+    u64 dts;    // 0x08
+    u32 offset; // 0x10
+    u32 flags;  // 0x14
+};
+
 struct IpuStreamBuffer {
     u32 buffer;       // 0x00
     u32 tagAddr;      // 0x04
     u32 numBlocks;    // 0x08
-    u32 pad0c[3];     // 0x0c
+    s32 readBlock;    // 0x0c
+    s32 queuedBlocks; // 0x10
+    s32 writeOffset;  // 0x14
     u32 bufferSize;   // 0x18
     u32 pad1c[9];     // 0x1c
     u32 semaId;       // 0x40
-    u32 pad44;        // 0x44
+    u32 isActive;     // 0x44
     u64 ptsBaseTime;  // 0x48
     u32 ptsTable;     // 0x50
     u32 numPts;       // 0x54
+    u32 ptsReadIdx;   // 0x58
+    u32 ptsWriteIdx;  // 0x5c
 };
 
 u32 InitIpuStreamBuffer(IpuStreamBuffer* stream, u32 buf, u32 tag, s32 numBlocks, u32 pts, u32 numPts) __asm__("FUN_002738c0");
@@ -2309,30 +2320,33 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002738c0);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00273938(u32* p) {
-    p[0x11] = 1;
-    p[3] = 0;
-    p[4] = 0;
-    p[5] = 0;
-    p[0x16] = 0;
-    p[0x17] = 0;
-    s32 n = (s32)p[0x15];
-    for (s32 i = 0; i < n; i++) {
-        u8* e = (u8*)(p[0x14] + i * 0x18);
-        *(u64*)(e + 0) = 0xffffffffffffffffULL;
-        *(u64*)(e + 8) = 0xffffffffffffffffULL;
-        *(u32*)(e + 0x10) = 0;
-        *(u32*)(e + 0x14) = 0;
+u32 ResetIpuStreamBuffer(IpuStreamBuffer* stream) __asm__("FUN_00273938");
+u32 ResetIpuStreamBuffer(IpuStreamBuffer* stream) {
+    stream->isActive = 1;
+    stream->readBlock = 0;
+    stream->queuedBlocks = 0;
+    stream->writeOffset = 0;
+    stream->ptsReadIdx = 0;
+    stream->ptsWriteIdx = 0;
+    s32 numPts = static_cast<s32>(stream->numPts);
+    IpuPtsEntry* ptsEntries = reinterpret_cast<IpuPtsEntry*>(stream->ptsTable);
+    for (s32 i = 0; i < numPts; i++) {
+        ptsEntries[i].pts = 0xffffffffffffffffULL;
+        ptsEntries[i].dts = 0xffffffffffffffffULL;
+        ptsEntries[i].offset = 0;
+        ptsEntries[i].flags = 0;
     }
-    s32 nb = (s32)p[2];
+    s32 numBlocks = static_cast<s32>(stream->numBlocks);
+    u64* tags = reinterpret_cast<u64*>(stream->tagAddr);
     s32 i = 0;
-    for (; i < nb; i++) {
-        FUN_00273898((u64*)(p[1] + i * 0x10), (s32)((i * 0x800 + p[0]) & 0xfffffff), 3, 0x80);
+    for (; i < numBlocks; i++) {
+        u32 blockAddr = (i * 0x800 + stream->buffer) & 0xfffffff;
+        FUN_00273898(tags + i * 2, static_cast<s32>(blockAddr), 3, 0x80);
     }
-    FUN_00273898((u64*)(p[1] + i * 0x10), (s32)(p[1] & 0xfffffff), 2, 0);
+    FUN_00273898(tags + i * 2, static_cast<s32>(stream->tagAddr & 0xfffffff), 2, 0);
     REG_DMAC_4_IPU_TO_QWC = 0;
-    REG_DMAC_4_IPU_TO_MADR = p[0] & 0xfffffff;
-    REG_DMAC_4_IPU_TO_TADR = p[1] & 0xfffffff;
+    REG_DMAC_4_IPU_TO_MADR = stream->buffer & 0xfffffff;
+    REG_DMAC_4_IPU_TO_TADR = stream->tagAddr & 0xfffffff;
     FUN_00273828(5);
     return 1;
 }
@@ -2342,23 +2356,25 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273938);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00273a98(s32* p, s32* p0, s32* s0, s32* p1, s32* s1) {
-    WaitSema(p[0x10]);
-    s32 total = p[6];
-    s32 off = ((p[3] + p[4]) * 0x800 + p[5]) % total;
-    s32 avail = (p[2] - (p[4] + 2)) * 0x800 - p[5];
-    if (total - off < avail) {
-        *p0 = *p + off;
-        *s0 = p[6] - off;
-        *p1 = *p;
-        *s1 = avail - (p[6] - off);
+void GetIpuStreamWriteBuffers(IpuStreamBuffer* stream, s32* outPtr0, s32* outSize0, s32* outPtr1, s32* outSize1) __asm__("FUN_00273a98");
+void GetIpuStreamWriteBuffers(IpuStreamBuffer* stream, s32* outPtr0, s32* outSize0, s32* outPtr1, s32* outSize1) {
+    WaitSema(static_cast<s32>(stream->semaId));
+    s32 totalSize = static_cast<s32>(stream->bufferSize);
+    s32 offset = ((stream->readBlock + stream->queuedBlocks) * 0x800 + stream->writeOffset) % totalSize;
+    s32 available = (static_cast<s32>(stream->numBlocks) - (stream->queuedBlocks + 2)) * 0x800 - stream->writeOffset;
+    s32 tailSpace = totalSize - offset;
+    if (tailSpace < available) {
+        *outPtr0 = static_cast<s32>(stream->buffer) + offset;
+        *outSize0 = tailSpace;
+        *outPtr1 = static_cast<s32>(stream->buffer);
+        *outSize1 = available - tailSpace;
     } else {
-        *p0 = *p + off;
-        *s0 = avail;
-        *p1 = 0;
-        *s1 = 0;
+        *outPtr0 = static_cast<s32>(stream->buffer) + offset;
+        *outSize0 = available;
+        *outPtr1 = 0;
+        *outSize1 = 0;
     }
-    SignalSema(p[0x10]);
+    SignalSema(static_cast<s32>(stream->semaId));
 }
 #else
 __asm__(".balign 8\n");
@@ -2373,7 +2389,9 @@ void FUN_00273b90(s32 p, s32 size) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00273be8(void* p) {
+u32 IpuStreamNoOp(void* stream) __asm__("FUN_00273be8");
+u32 IpuStreamNoOp(void* stream) {
+    (void)stream;
     return 1;
 }
 #else
