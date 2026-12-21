@@ -2270,7 +2270,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7798);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d7830(CRunningScript* script) {
+s64 OpenCarRearDoors(CRunningScript* script) __asm__("FUN_003d7830");
+s64 OpenCarRearDoors(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     veh->ProcessOpenDoor(CAR_DOOR_RR, ANIM_STD_VAN_OPEN_DOOR_REAR_RHS, 1.0f);
@@ -2284,11 +2285,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7830);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d78c0(CRunningScript* script) {
+s64 GetRandomCarInArea(CRunningScript* script) __asm__("FUN_003d78c0");
+s64 GetRandomCarInArea(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
     s32 handle = -1;
-    for (s32 i = ((CPool*)D_00487A98)->m_nSize - 1; i != -1 && handle == -1; i--) {
-        CPool* pool = (CPool*)D_00487A98;
+    CPool* pool = (CPool*)D_00487A98;
+    for (s32 i = pool->m_nSize - 1; i != -1 && handle == -1; i--) {
         CVehicle* veh = (CVehicle*)pool->GetSlotRaw(i, 0x8C0);
         if (veh == NULL) {
             continue;
@@ -2300,7 +2302,7 @@ s64 FUN_003d78c0(CRunningScript* script) {
                     veh->m_nVehicleCreatedBy == 1 &&
                     veh->IsWithinArea(*(f32*)&D_0050DEF8[0], *(f32*)&D_0050DEF8[1],
                                       *(f32*)&D_0050DEF8[2], *(f32*)&D_0050DEF8[3])) {
-                    handle = FUN_00478928(D_00487A98, veh);
+                    handle = FUN_00478928(pool, veh);
                 }
             }
         }
@@ -2316,7 +2318,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d78c0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d7a68(CRunningScript* script) {
+s64 PopCarBoot(CRunningScript* script) __asm__("FUN_003d7a68");
+s64 PopCarBoot(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     FUN_003f47b0(&veh->m_damageManager, DOOR_BOOT, DOOR_STATUS_SMASHED);
