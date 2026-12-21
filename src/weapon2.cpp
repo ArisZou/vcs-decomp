@@ -2934,69 +2934,112 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6c80);
 #endif
 
 s32 FUN_002d7240(s32 param_1);
-s32 FUN_002d7018(s32 param_1);
-void FUN_002d70f0(s32 param_1);
 void FUN_002d7198(s32 param_1);
 
+struct CWeapon2EntityFlags {
+    u8 m_pad0[0x48];
+    u64 m_nFlags; // 0x48
+};
+
+struct CWeapon2TargetNode {
+    CWeapon2TargetNode* m_pNext;     // 0x00
+    CWeapon2TargetNode* m_pPrev;     // 0x04
+    s32 m_targetData[2];             // 0x08
+    CWeapon2EntityFlags* m_pEntity;  // 0x10
+    s32 m_pad14[3];                  // 0x14
+    s32 m_bFilteredOut;              // 0x20
+};
+
+struct CWeapon2TargetList {
+    u8 m_pad0[0x1774];
+    CWeapon2TargetNode* m_pHead; // 0x1774
+};
+
+struct CWeapon2Ped;
+
+struct CWeapon2PedVTable {
+    u8 m_pad0[0x7C];
+    void (*m_pfnSetTarget)(CWeapon2Ped* ped, CWeapon2EntityFlags* target); // 0x7C
+};
+
+struct CWeapon2Ped {
+    u8 m_pad0[0x5C];
+    CWeapon2PedVTable* m_pVTable;           // 0x5C
+    u8 m_pad60[0x820 - 0x60];
+    CWeapon2EntityFlags* m_pCurrentTarget;  // 0x820
+    u8 m_pad824[0x8C4 - 0x824];
+    s32 m_nPedState;                        // 0x8C4
+    u8 m_pad8C8[0xCEC - 0x8C8];
+    CWeapon2TargetList* m_pTargetList;      // 0xCEC
+    u8 m_padCF0[0xD14 - 0xCF0];
+    CWeapon2EntityFlags* m_pFallbackTarget; // 0xD14
+};
+
+s32 CycleLockOnTarget(CWeapon2Ped* ped, s32 direction) __asm__("FUN_002d6dc0");
+s32 HasValidUnfilteredTarget(CWeapon2Ped* ped) __asm__("FUN_002d7018");
+void FilterInvalidLockOnTargets(CWeapon2Ped* ped) __asm__("FUN_002d70f0");
+
 #ifdef NON_MATCHING
-s32 FUN_002d6dc0(s32 param_1, s32 param_2) {
-    FUN_002d7240(param_1);
-    if (FUN_002d7018(param_1) != 0) {
-        if (*(s32*)(param_1 + 0x8C4) == 0x11) {
-            FUN_002d70f0(param_1);
+s32 CycleLockOnTarget(CWeapon2Ped* ped, s32 direction) {
+    FUN_002d7240((s32)ped);
+    if (HasValidUnfilteredTarget(ped) != 0) {
+        if (ped->m_nPedState == 0x11) {
+            FilterInvalidLockOnTargets(ped);
         } else {
-            FUN_002d7198(param_1);
+            FUN_002d7198((s32)ped);
         }
     }
-    s32 tbl = *(s32*)(param_1 + 0xCEC);
+    CWeapon2TargetList* targetList = ped->m_pTargetList;
+    CWeapon2TargetNode* head = targetList->m_pHead;
     u32 count = 0;
-    s32 head = *(s32*)(tbl + 0x1774);
-    for (s32* p = *(s32**)head; p != (s32*)head; p = (s32*)*p) {
+    for (CWeapon2TargetNode* p = head->m_pNext; p != head; p = p->m_pNext) {
         count++;
     }
     if (count > 1) {
-        for (s32* node = *(s32**)head; node != (s32*)head; node = (s32*)*node) {
-            if (*(s32*)(param_1 + 0x820) == node[4] || (D_00489F80 == 0 && *(s32*)(param_1 + 0xD14) == node[4])) {
+        for (CWeapon2TargetNode* node = head->m_pNext; node != head; node = node->m_pNext) {
+            if (ped->m_pCurrentTarget == node->m_pEntity ||
+                (D_00489F80 == 0 && ped->m_pFallbackTarget == node->m_pEntity)) {
                 bool wrapped = false;
-                if (param_2 == 0) {
+                if (direction == 0) {
                     while (true) {
-                        node = (s32*)*node;
-                        if (node == (s32*)head) {
-                            if (wrapped) return 0;
-                            node = *(s32**)head;
+                        node = node->m_pNext;
+                        if (node == head) {
+                            if (wrapped) {
+                                return 0;
+                            }
+                            node = head->m_pNext;
                             wrapped = true;
                         }
-                        s32 target = node[4];
-                        if (FUN_001ef590(param_1, target, 1) != 0 && node[8] != 1) {
-                            typedef void (*Fn)(s32, s32);
-                            (*(Fn*)(*(s32*)(param_1 + 0x5C) + 0x7C))(param_1, target);
+                        CWeapon2EntityFlags* target = node->m_pEntity;
+                        if (FUN_001ef590((s32)ped, (s32)target, 1) != 0 && node->m_bFilteredOut != 1) {
+                            ped->m_pVTable->m_pfnSetTarget(ped, target);
                             D_00486F78 = 1;
-                            FUN_001d0198(param_1, target, 1);
+                            FUN_001d0198((s32)ped, (s32)target, 1);
                             return 1;
                         }
                     }
-                } else if (param_2 == 1) {
+                } else if (direction == 1) {
                     while (true) {
-                        if (node == *(s32**)head) {
-                            if (wrapped) return 0;
-                            node = (s32*)head;
+                        if (node == head->m_pNext) {
+                            if (wrapped) {
+                                return 0;
+                            }
+                            node = head;
                             wrapped = true;
                         }
-                        node = (s32*)node[1];
-                        s32 target = node[4];
-                        if (FUN_001ef590(param_1, target, 1) != 0 && node[8] != 1) {
-                            typedef void (*Fn)(s32, s32);
-                            (*(Fn*)(*(s32*)(param_1 + 0x5C) + 0x7C))(param_1, target);
+                        node = node->m_pPrev;
+                        CWeapon2EntityFlags* target = node->m_pEntity;
+                        if (FUN_001ef590((s32)ped, (s32)target, 1) != 0 && node->m_bFilteredOut != 1) {
+                            ped->m_pVTable->m_pfnSetTarget(ped, target);
                             D_00486F78 = 1;
-                            FUN_001d0198(param_1, target, 1);
+                            FUN_001d0198((s32)ped, (s32)target, 1);
                             return 1;
                         }
                     }
                 } else {
-                    typedef void (*Fn)(s32, s32);
-                    (*(Fn*)(*(s32*)(param_1 + 0x5C) + 0x7C))(param_1, 0);
+                    ped->m_pVTable->m_pfnSetTarget(ped, NULL);
                     D_00486F78 = 1;
-                    FUN_001d0198(param_1, 0, 1);
+                    FUN_001d0198((s32)ped, 0, 1);
                     return 1;
                 }
             }
@@ -3009,12 +3052,14 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6dc0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d7018(s32 param_1) {
-    s32 head = *(s32*)(*(s32*)(param_1 + 0xCEC) + 0x1774);
-    for (s32* node = *(s32**)head; node != (s32*)head; node = (s32*)*node) {
-        s32 ent = node[4];
-        if ((*(u64*)(ent + 0x48) & 0xE) == 6 && FUN_002d6650((s32)(node + 2)) == 0 && ent != *(s32*)(param_1 + 0x820)) {
-            if (D_00489F80 != 0 || ent != *(s32*)(param_1 + 0xD14)) {
+s32 HasValidUnfilteredTarget(CWeapon2Ped* ped) {
+    CWeapon2TargetNode* head = ped->m_pTargetList->m_pHead;
+    for (CWeapon2TargetNode* node = head->m_pNext; node != head; node = node->m_pNext) {
+        CWeapon2EntityFlags* entity = node->m_pEntity;
+        if ((entity->m_nFlags & 0xE) == 6 &&
+            FUN_002d6650((s32)node->m_targetData) == 0 &&
+            entity != ped->m_pCurrentTarget) {
+            if (D_00489F80 != 0 || entity != ped->m_pFallbackTarget) {
                 return 1;
             }
         }
@@ -3026,15 +3071,15 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7018);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d70f0(s32 param_1) {
-    s32 head = *(s32*)(*(s32*)(param_1 + 0xCEC) + 0x1774);
-    for (s32* node = *(s32**)head; node != (s32*)head; node = (s32*)*node) {
-        if ((*(u64*)(node[4] + 0x48) & 0xE) == 6) {
-            if (FUN_002d6650((s32)(node + 2)) != 0) {
-                node[8] = 1;
+void FilterInvalidLockOnTargets(CWeapon2Ped* ped) {
+    CWeapon2TargetNode* head = ped->m_pTargetList->m_pHead;
+    for (CWeapon2TargetNode* node = head->m_pNext; node != head; node = node->m_pNext) {
+        if ((node->m_pEntity->m_nFlags & 0xE) == 6) {
+            if (FUN_002d6650((s32)node->m_targetData) != 0) {
+                node->m_bFilteredOut = 1;
             }
         } else {
-            node[8] = 1;
+            node->m_bFilteredOut = 1;
         }
     }
 }
