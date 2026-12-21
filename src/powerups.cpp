@@ -3674,8 +3674,9 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310bb8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00310e00(u8* p) {
-    FUN_00254b90(p, p + 0x10, 5, D_0050DEF8);
+extern "C" s32 CmdAttachObjectToEntity(u8* script) __asm__("FUN_00310e00");
+extern "C" s32 CmdAttachObjectToEntity(u8* script) {
+    FUN_00254b90(script, script + 0x10, 5, D_0050DEF8);
     CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     CEntity* entity = (CEntity*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
     f32* params = (f32*)D_0050DEF8;
@@ -3683,7 +3684,7 @@ extern "C" s32 FUN_00310e00(u8* p) {
     offset.x = params[2];
     offset.y = params[3];
     offset.z = params[4];
-    FUN_00132198(obj, entity, &offset, -1);
+    obj->AttachToEntity(entity, &offset, (u8)-1);
     return 0;
 }
 #else
@@ -3692,11 +3693,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310e00);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_00310e90(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
-    u8* obj = (u8*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    if (obj != NULL && *(s32*)(obj + 0x1c0) != 0) {
-        FUN_00132318(obj);
+extern "C" s32 CmdDetachObject(u8* script) __asm__("FUN_00310e90");
+extern "C" s32 CmdDetachObject(u8* script) {
+    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    if (obj != NULL && obj->m_pAttachedTo != NULL) {
+        obj->DetachFromEntity();
     }
     return 0;
 }
@@ -3706,8 +3708,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310e90);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00310ef8(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+extern "C" s32 CmdGetObjectRotation(u8* script) __asm__("FUN_00310ef8");
+extern "C" s32 CmdGetObjectRotation(u8* script) {
+    const f32 kRadToDeg = 57.295776f;
+    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     CEntity* entity = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
 
     f32 pitchInput = entity->m_matrix.up.z;
@@ -3716,19 +3720,19 @@ extern "C" s32 FUN_00310ef8(u8* p) {
     } else if (pitchInput > 1.0f) {
         pitchInput = 1.0f;
     }
-    f32 pitch = FUN_0044a548(pitchInput) * 57.295776f;
+    f32 pitch = FUN_0044a548(pitchInput) * kRadToDeg;
 
     f32 yaw = 0.0f;
     if (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f) {
         yaw = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
     }
-    yaw *= 57.295776f;
+    yaw *= kRadToDeg;
 
     f32 roll = 0.0f;
     if (-entity->m_matrix.right.z != 0.0f || entity->m_matrix.at.z != 0.0f) {
         roll = FUN_0044a648(-entity->m_matrix.right.z, entity->m_matrix.at.z);
     }
-    roll *= 57.295776f;
+    roll *= kRadToDeg;
 
     if (roll < 0.0f) {
         roll += 360.0f;
@@ -3746,10 +3750,11 @@ extern "C" s32 FUN_00310ef8(u8* p) {
         yaw -= 360.0f;
     }
 
-    *(f32*)&D_0050DEF8[0] = roll;
-    *(f32*)&D_0050DEF8[1] = pitch;
-    *(f32*)&D_0050DEF8[2] = yaw;
-    FUN_00254f70(p, p + 0x10, 3, D_0050DEF8);
+    f32* outParams = (f32*)D_0050DEF8;
+    outParams[0] = roll;
+    outParams[1] = pitch;
+    outParams[2] = yaw;
+    FUN_00254f70(script, script + 0x10, 3, D_0050DEF8);
     return 0;
 }
 #else
