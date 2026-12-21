@@ -1971,9 +1971,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6990);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d69f0(CRunningScript* script) {
+s64 ScriptCommand_ClearCarBomb(CRunningScript* script) __asm__("FUN_003d69f0");
+s64 ScriptCommand_ClearCarBomb(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     if (veh->m_vehType == 0 && veh->m_nBombType != 0) {
         veh->m_pBombRigger = NULL;
         veh->m_nBombType = 0;
@@ -1987,10 +1988,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d69f0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d6a78(CRunningScript* script) {
+s64 ScriptCommand_IsVehicleModelInRange(CRunningScript* script) __asm__("FUN_003d6a78");
+s64 ScriptCommand_IsVehicleModelInRange(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    u16 model = (u16)veh->m_nModelIndex;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    u16 model = static_cast<u16>(veh->m_nModelIndex);
     bool flag = model > 0xA9 && model < 0xFC4D;
     script->UpdateCompareFlag(flag);
     return 0;
@@ -2066,13 +2068,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6eb0);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d6f90(CRunningScript* script) {
+s64 ScriptCommand_ApplyPedImpactToVehicle(CRunningScript* script) __asm__("FUN_003d6f90");
+s64 ScriptCommand_ApplyPedImpactToVehicle(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[1]));
     f32 random = FUN_004080b8();
+    f32 impulseZ = (random * (-1.2f - -0.8f) + -0.8f) * ped->m_fMass;
     FUN_00347e78(
-        0.0f, 0.0f, (random * (float)(-1.2f - -0.8f) + -0.8f) * ped->m_fMass,
+        0.0f, 0.0f, impulseZ,
         ped->m_matrix.pos.x - veh->m_matrix.pos.x,
         ped->m_matrix.pos.y - veh->m_matrix.pos.y,
         0.0f, veh);
