@@ -5946,10 +5946,11 @@ s32 FUN_0041d740(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041d810(u8* script) {
+s32 CommandGetCharVariation1(u8* script) __asm__("FUN_0041d810");
+s32 CommandGetCharVariation1(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    PARAM_I(0) = (s8)ped[0x8F0];
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    PARAM_I(0) = ped->m_sub8EC.m_nVariation1;
     StoreParameters(script, 1);
     return 0;
 }
@@ -5958,10 +5959,11 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d810);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041d888(u8* script) {
+s32 CommandGetCharVariation2(u8* script) __asm__("FUN_0041d888");
+s32 CommandGetCharVariation2(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    PARAM_I(0) = (s8)ped[0x8F1];
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    PARAM_I(0) = ped->m_sub8EC.m_nVariation2;
     StoreParameters(script, 1);
     return 0;
 }
@@ -5990,14 +5992,11 @@ s32 FUN_0041d998(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041da30(u8* script) {
+s32 CommandSetCharFlag9(u8* script) __asm__("FUN_0041da30");
+s32 CommandSetCharFlag9(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x48) &= ~0x200ULL;
-    } else {
-        *(u64*)(ped + 0x48) |= 0x200ULL;
-    }
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    ped->m_bFlag9 = (PARAM_I(1) != 0);
     return 0;
 }
 #else
