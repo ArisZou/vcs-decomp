@@ -1978,31 +1978,33 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d50a8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5188(u8* script) {
+s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) __asm__("FUN_002d5188");
+s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 veh = FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0xC0;
+    s32 vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    *(u64*)(vehicle + 0x48) = (*(u64*)(vehicle + 0x48) & ~0x1F0ULL) | 0xC0;
     D_0048A17C = 1;
-    u32 idx = D_004CD128;
-    s32* arr = (s32*)(D_004E4910 + 4);
-    arr[idx * 100] = veh;
-    if (arr[idx * 100] != 0) {
-        FUN_0036d480(arr[idx * 100], &arr[idx * 100]);
+    u32 playerIdx = D_004CD128;
+    s32* remoteVehicles = (s32*)(D_004E4910 + 4);
+    remoteVehicles[playerIdx * 100] = vehicle;
+    if (remoteVehicles[playerIdx * 100] != 0) {
+        FUN_0036d480(remoteVehicles[playerIdx * 100], &remoteVehicles[playerIdx * 100]);
     }
-    s32 type = FUN_003e6938(arr[D_004CD128 * 100]);
-    if (type == 5 || type == 3) {
-        FUN_0037dda0(D_006F44D0, veh, 0x12, D_0050DEF8[1] == 0 ? 2 : 1, 1);
+    s32 vehicleType = FUN_003e6938(remoteVehicles[D_004CD128 * 100]);
+    s32 remoteMode = (D_0050DEF8[1] == 0) ? 2 : 1;
+    if (vehicleType == 5 || vehicleType == 3) {
+        FUN_0037dda0(D_006F44D0, vehicle, 0x12, remoteMode, 1);
         FUN_0037c8e8(D_006F44D0, 0);
     } else {
-        FUN_0037dda0(D_006F44D0, veh, 0x10, D_0050DEF8[1] == 0 ? 2 : 1, 1);
-        *(u8*)(veh + 0x3B4) |= 1;
+        FUN_0037dda0(D_006F44D0, vehicle, 0x10, remoteMode, 1);
+        *(u8*)(vehicle + 0x3B4) |= 1;
     }
     if (script[0x20A] != 0) {
         FUN_00253de0(D_0050C970, D_0050DEF8[0], 1, script, 0);
     }
     if (FUN_0024a2d0() != 0) {
-        s32 v = FUN_0024a2d0();
-        *(u64*)(v + 0x260) &= ~0x4000000000000000ULL;
+        s32 playerPed = FUN_0024a2d0();
+        *(u64*)(playerPed + 0x260) &= ~0x4000000000000000ULL;
     }
     return 0;
 }
@@ -2011,15 +2013,16 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5188);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d53a8(void) {
+s32 ProcessScriptCommandResetRemoteVehicle(void) __asm__("FUN_002d53a8");
+s32 ProcessScriptCommandResetRemoteVehicle(void) {
     if (FUN_0024a2d0() != 0) {
-        s32 v = FUN_0024a2d0();
-        *(u64*)(v + 0x260) = (*(u64*)(v + 0x260) & ~0x4000000000000000ULL) | 0x4000000000000000ULL;
+        s32 playerPed = FUN_0024a2d0();
+        *(u64*)(playerPed + 0x260) = (*(u64*)(playerPed + 0x260) & ~0x4000000000000000ULL) | 0x4000000000000000ULL;
     }
     FUN_002749b8(0);
-    u32 idx = D_004CD128;
-    *(s32*)(D_004E4910 + 0xF0 + idx * 400) = 0;
-    *(s32*)(D_004E4910 + 4 + idx * 400) = 0;
+    u32 playerIdx = D_004CD128;
+    *(s32*)(D_004E4910 + 0xF0 + playerIdx * 400) = 0;
+    *(s32*)(D_004E4910 + 4 + playerIdx * 400) = 0;
     FUN_0037bf30(D_006F44D0);
     return 0;
 }
@@ -2028,7 +2031,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d53a8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5450(u8* script) {
+s32 ProcessScriptCommandSetCameraFlag(u8* script) __asm__("FUN_002d5450");
+s32 ProcessScriptCommandSetCameraFlag(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     D_006F452C = (D_0050DEF8[0] != 0) ? 1 : 0;
     return 0;
