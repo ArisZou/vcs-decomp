@@ -49,12 +49,12 @@ extern "C" {
     void FUN_0043b558(CPhysical* self);
 }
 
-static inline u64 PhysEntFlags(CEntity* e) {
-    return *(u64*)((u8*)e + 0x48);
+static inline u64 PhysEntFlags(CEntity* entity) {
+    return entity->m_nFlags;
 }
 
-static inline u64 PhysFlags64(CPhysical* p) {
-    return *(u64*)((u8*)p + 0xE8);
+static inline u64 PhysFlags64(CPhysical* physical) {
+    return physical->m_nPhysicalFlags;
 }
 
 #ifdef NON_MATCHING
@@ -358,6 +358,42 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347348);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CPhysical::Remove() {
+    CEntryInfoNode* entry = m_pEntryInfoList;
+    while (entry != NULL) {
+        CPtrListDoubleLink* list = entry->m_pList;
+        CPtrNodeDoubleLink* node = entry->m_pNode;
+        if (list->m_pNode == node) {
+            list->m_pNode = node->pPrev;
+        }
+        if (node->pNext != NULL) {
+            node->pNext->pPrev = node->pPrev;
+        }
+        if (node->pPrev != NULL) {
+            node->pPrev->pNext = node->pNext;
+        }
+        if (node != NULL) {
+            FUN_0010b570(node);
+        }
+
+        CEntryInfoNode* cur = entry;
+        entry = entry->m_pNext;
+        if (m_pEntryInfoList == cur) {
+            m_pEntryInfoList = cur->m_pNext;
+        }
+        if (cur->m_pPrevious != NULL) {
+            cur->m_pPrevious->m_pNext = cur->m_pNext;
+        }
+        if (cur->m_pNext != NULL) {
+            cur->m_pNext->m_pPrevious = cur->m_pPrevious;
+        }
+        FUN_00272b80(cur);
+    }
+}
+extern "C" {
+#else
 // CPhysical::Remove
 void FUN_00347660(CPhysical* self) {
     CEntryInfoNode* entry = self->m_pEntryInfoList;
@@ -391,6 +427,7 @@ void FUN_00347660(CPhysical* self) {
         FUN_00272b80(cur);
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING

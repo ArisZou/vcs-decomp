@@ -100,6 +100,7 @@ public:
     void Destroy(s32 inChrg) __asm__("FUN_003470f0");
     CRect GetBoundRect() __asm__("FUN_003471d8");
     void Add() __asm__("FUN_00347348");
+    void Remove() __asm__("FUN_00347660");
     void RemoveAndAdd() __asm__("FUN_00347740");
     void AddToMovingList() __asm__("FUN_00347c28");
     void RemoveFromMovingList() __asm__("FUN_00347ca0");
