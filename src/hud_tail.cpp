@@ -528,8 +528,16 @@ struct BlipAttachment {
 };
 
 struct BlipEntry {
-    u64 m_flags;
-    u8 pad08[0x28];
+    union {
+        u64 m_flags;
+        struct {
+            u32 m_flagsLow;
+            u32 m_flagsHigh;
+        };
+    };
+    u8 m_pad08;
+    u8 m_nUnk09;
+    u8 m_pad0A[0x26];
 };
 
 static inline BlipEntry* GetBlipEntry(s32 index) {
@@ -716,7 +724,7 @@ s32 LuaClearBlipFlags(void* luaState) {
         FUN_00471a48();
     }
     entry = GetBlipEntry(blipIndex);
-    *(s32*)((u8*)entry + 0x04) = 0;
+    entry->m_flagsHigh = 0;
     if (D_0048F548 == NULL) {
         FUN_00471a48();
     }
@@ -731,7 +739,7 @@ s32 LuaClearBlipFlags(void* luaState) {
         FUN_00471a48();
     }
     entry = GetBlipEntry(blipIndex);
-    *((u8*)&entry->m_flags + 9) = 0;
+    entry->m_nUnk09 = 0;
     return 0;
 }
 #else
@@ -779,7 +787,8 @@ s32 FUN_0043f3f0(void* param_1) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0043f428(void* script) {
+s32 LuaCreatePickupBlips(void* script) __asm__("FUN_0043f428");
+s32 LuaCreatePickupBlips(void* script) {
     if (D_0048A9C8 == 0) {
         FUN_0045cfb8(D_00718910, 0, 0x540);
         D_0048A9C8 = 1;
@@ -895,9 +904,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f428);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0043f8b0(void* param_1) {
-    if (FUN_00109970(param_1, 1) == 1) {
-        if (FUN_00109be8(param_1, 1) == 0) {
+s32 LuaHudEnableToggle(void* luaState) __asm__("FUN_0043f8b0");
+s32 LuaHudEnableToggle(void* luaState) {
+    if (FUN_00109970(luaState, 1) == 1) {
+        if (FUN_00109be8(luaState, 1) == 0) {
             if (D_0048F374 == NULL) {
                 FUN_00470cf8();
             }
@@ -913,7 +923,7 @@ s32 FUN_0043f8b0(void* param_1) {
     if (D_0048F374 == NULL) {
         FUN_00470cf8();
     }
-    FUN_0010a148(param_1, D_0048F374->m_nUnk2C20 != 2);
+    FUN_0010a148(luaState, D_0048F374->m_nUnk2C20 != 2);
     return 1;
 }
 #else
