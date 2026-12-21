@@ -665,9 +665,9 @@ extern "C" {
     f32* GetPedTaskPos410(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_002188f0");
     void SetPedTaskPos410(struct TaskPed* ped = 0, const f32* pos = 0) __asm__("FUN_00218958");
     struct TaskMatrixEntity* GetPedMoveTargetEntity(struct TaskPed* ped = 0) __asm__("FUN_00218990");
-    u64 FUN_002189e0(u64 param_1 = 0, s32 param_2 = 0);
-    u32 FUN_00218a48(s32 param_1 = 0);
-    u64 FUN_00218a98(u64 param_1 = 0, s32 param_2 = 0);
+    f32* GetPedSeekPosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_002189e0");
+    struct TaskMatrixEntity* GetPedFleeFrom(struct TaskPed* ped = 0) __asm__("FUN_00218a48");
+    f32* GetPedFleePosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218a98");
     void FUN_00218af8(s32 param_1 = 0);
     u32 FUN_00218b38(s32 param_1 = 0);
     struct S8_218b40 { f32 x, y; S8_218b40() {} };
@@ -1057,7 +1057,7 @@ struct TaskPed {
   u8 pad_420[0x20];
   f32 moveTargetPos[4];
   TaskMatrixEntity* moveTargetEntity;
-  u8 pad_454[0x08];
+  f32 fleePos[2];
   TaskMatrixEntity* secondaryTargetEntity;
   u8 pad_460[0x08];
   TaskMatrixEntity* lookTargetEntity;
@@ -2043,61 +2043,50 @@ TaskMatrixEntity* GetPedMoveTargetEntity(TaskPed* ped)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218990);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_002189e0(u64 param_1, s32 param_2)
-{
-  u32 *puVar1;
-  
+f32* GetPedSeekPosition(f32* outPos, TaskPed* ped) {
   if (D_0048A638 == 0) {
-    puVar1 = (u32 *)param_1;
-    *puVar1 = *(u32 *)(param_2 + 0x440);
-    puVar1[1] = *(u32 *)(param_2 + 0x444);
-    puVar1[2] = *(u32 *)(param_2 + 0x448);
-    puVar1[3] = *(u32 *)(param_2 + 0x44c);
+    outPos[0] = ped->moveTargetPos[0];
+    outPos[1] = ped->moveTargetPos[1];
+    outPos[2] = ped->moveTargetPos[2];
+    outPos[3] = ped->moveTargetPos[3];
+  } else {
+    FUN_0017c258((u64)outPos, (u64)ped->taskState360);
   }
-  else {
-    FUN_0017c258(param_1,param_2 + 0x360);
-  }
-  return param_1;
+  return outPos;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002189e0);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00218a48(s32 param_1)
-{
-  u32 uVar1;
-  
+TaskMatrixEntity* GetPedFleeFrom(TaskPed* ped) {
+  TaskMatrixEntity* entity;
+
   if (D_0048A638 == 0) {
-    uVar1 = *(u32 *)(param_1 + 0x45c);
-  }
-  else {
-    uVar1 = 0;
-    if ((*(u32 *)(param_1 + 900) >> 1 & 0xf) != 0) {
-      uVar1 = FUN_0017c200();
+    entity = ped->secondaryTargetEntity;
+  } else {
+    entity = NULL;
+    if (((ped->taskFlags384 >> 1) & 0xf) != 0) {
+      entity = (TaskMatrixEntity*)FUN_0017c200();
     }
   }
-  return uVar1;
+  return entity;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218a48);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00218a98(u64 param_1, s32 param_2)
-{
-  u64 *puVar1;
-  u32 uStack_20;
-  u32 uStack_1c;
-  
-  puVar1 = (u64 *)param_1;
+f32* GetPedFleePosition(f32* outPos, TaskPed* ped) {
+  f32 tempPos[2];
+
   if (D_0048A638 == 0) {
-    *puVar1 = *(u64 *)(param_2 + 0x454);
+    outPos[0] = ped->fleePos[0];
+    outPos[1] = ped->fleePos[1];
+  } else {
+    FUN_0017c258((u64)tempPos, (u64)ped->taskState360);
+    outPos[0] = tempPos[0];
+    outPos[1] = tempPos[1];
   }
-  else {
-    FUN_0017c258(&uStack_20,param_2 + 0x360);
-    *(u32 *)puVar1 = uStack_20;
-    *(u32 *)((s32)puVar1 + 4) = uStack_1c;
-  }
-  return param_1;
+  return outPos;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218a98);
@@ -6381,7 +6370,7 @@ LAB_0021fd3c:
       if (lVar6 == 0) {
         return;
       }
-      iVar4 = FUN_00218a48(param_1);
+      iVar4 = (s32)GetPedFleeFrom((TaskPed*)param_1);
       if (iVar4 == param_2) {
         return;
       }
