@@ -1781,7 +1781,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322760);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00322900(CHud* hud) {
+void DrawBigMessage6(CHud* hud) __asm__("FUN_00322900");
+void DrawBigMessage6(CHud* hud) {
     if (hud->m_BigMessage[6][0] == 0 || hud->m_BigMessage[1][0] != 0) {
         D_006EDE40 = 0.0f;
         return;
@@ -1828,7 +1829,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322900);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00322c08(CHud* hud) {
+void DrawPagerMessage(CHud* hud) __asm__("FUN_00322c08");
+void DrawPagerMessage(CHud* hud) {
     if (D_006F4D14 != 0) {
         return;
     }
@@ -1890,7 +1892,7 @@ void FUN_00322c08(CHud* hud) {
     f32 rect1Right = (widescreen ? 122.0f : 154.0f) - timer;
     FUN_002bf1d8(&rect1, 26.0f - timer, 18.666666f, rect1Right, 63.578941f);
     FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-    FUN_003dff80((void*)&hud->m_Sprites[32], &rect1, &color,
+    FUN_003dff80(&hud->m_Sprites[32], &rect1, &color,
                  0.001f, 0.0f, 1.0f, 0.0f,
                  0.001f, 0.999f, 1.0f, 0.999f);
 
