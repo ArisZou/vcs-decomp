@@ -1347,12 +1347,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5100);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d5188(CRunningScript* script) {
+s64 CommandSetCarTempAction(CRunningScript* script) __asm__("FUN_003d5188");
+s64 CommandSetCarTempAction(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    CAutoPilot* ap = &veh->AutoPilot;
-    ap->m_nTempAction = (u8)D_0050DEF8[1];
-    ap->m_nTimeTempAction = D_004CD104 + (u32)D_0050DEF8[2];
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    CAutoPilot& autoPilot = vehicle->AutoPilot;
+    autoPilot.m_nTempAction = static_cast<u8>(D_0050DEF8[1]);
+    autoPilot.m_nTimeTempAction = D_004CD104 + static_cast<u32>(D_0050DEF8[2]);
     return 0;
 }
 #else
@@ -1367,10 +1368,12 @@ s64 FUN_003d51f8(CRunningScript* script) {
 }
 
 #ifdef NON_MATCHING
-s64 FUN_003d5240(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 CommandSetCarRouteSeed(CRunningScript* script) __asm__("FUN_003d5240");
+s64 CommandSetCarRouteSeed(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    u8* p = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    *(s16*)(p + 0x230) = (s16)D_0050DEF8[1];
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    vehicle->m_nRouteSeed = static_cast<s16>(D_0050DEF8[1]);
     return 0;
 }
 #else
@@ -1379,13 +1382,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5240);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d5298(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 CommandSetCarAutomobileFlag47(CRunningScript* script) __asm__("FUN_003d5298");
+s64 CommandSetCarAutomobileFlag47(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        veh->m_nAutomobileFlags &= ~0x800000000000ULL;
-    else
-        veh->m_nAutomobileFlags |= 0x800000000000ULL;
+    CAutomobile* vehicle = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (D_0050DEF8[1] == 0) {
+        vehicle->m_nAutomobileFlags &= ~0x800000000000ULL;
+    } else {
+        vehicle->m_nAutomobileFlags |= 0x800000000000ULL;
+    }
     return 0;
 }
 #else
