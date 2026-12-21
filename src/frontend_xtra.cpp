@@ -37,7 +37,7 @@ f32 FUN_00471e20(u16);
 void FUN_00473238(f32, f32, f32, f32, void*);
 
 #ifdef NON_MATCHING
-static void FXString_Free(FXString* str) {
+static inline void FXString_Free(FXString* str) {
     if (str->m_pBegin != NULL) {
         if ((u32)(str->m_pCap - str->m_pBegin) < 0x101) {
             FUN_0046fcf0(str->m_pBegin);
@@ -47,7 +47,7 @@ static void FXString_Free(FXString* str) {
     }
 }
 
-static char* FXString_Alloc(u32 size) {
+static inline char* FXString_Alloc(u32 size) {
     if (size == 0) {
         return NULL;
     }
@@ -84,14 +84,17 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
         }
     }
 
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-    }
     if (isMatch) {
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
         u8* net = FUN_00471400();
         void* text = FUN_003fb1a8(D_0048A2A0, D_00489F38[*(s32*)(net + 0x78)]);
         FUN_003f3d88(text, self->m_x, self->m_y, col, rect, 1);
     } else {
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
         void* text = FUN_003fb1a8(D_0048A2A0, str.m_pBegin);
         FUN_003f3d88(text, self->m_x, self->m_y, col, rect, 1);
     }
