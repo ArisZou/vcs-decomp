@@ -2875,10 +2875,11 @@ s32 FUN_00414150(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_004141b0(u8* script) {
+s32 IsCharHealthGreater(u8* script) __asm__("FUN_004141b0");
+s32 IsCharHealthGreater(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, *(f32*)(ped + 0x4E4) > (f32)PARAM_I(1));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    UpdateCompareFlag(script, ped->m_fHealth > (f32)PARAM_I(1));
     return 0;
 }
 #else
@@ -2892,29 +2893,32 @@ s32 FUN_004142a8(u8* script, s32 param_2) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_004142c8(u8* script) {
+s32 GiveWeaponToChar(u8* script) __asm__("FUN_004142c8");
+s32 GiveWeaponToChar(u8* script) {
     CollectParameters(script, 3);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     s32 slot = FUN_001ffe90(ped, PARAM_I(1), PARAM_I(2), 1);
     FUN_00200168(ped, slot);
-    bool inVeh = false;
+    bool inVehicle = false;
     if (FUN_00219d50(ped) != 0) {
-        inVeh = (*(u8**)(ped + 0x480) != NULL);
+        inVehicle = (ped->m_pMyVehicle != NULL);
     }
-    if ((*(u64*)(ped + 0x1D8) & 0x100000000ULL) == 0) {
-        if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL &&
-            FUN_003e9520(*(u8**)(ped + 0x480), ped) != 0) {
-            u8* info = FUN_00407120(*(s32*)(ped + (s8)ped[0x789] * 0x1C + 0x578));
+    if ((ped->m_nPedFlags2 & 0x100000000ULL) == 0) {
+        if (FUN_00219d50(ped) != 0 && ped->m_pMyVehicle != NULL &&
+            FUN_003e9520(ped->m_pMyVehicle, ped) != 0) {
+            CWeapon& activeWeapon = ped->m_Weapons[ped->m_nActiveWeaponSlot];
+            u8* info = FUN_00407120(activeWeapon.m_eWeaponType);
             FUN_001ffc90(ped, *(s32*)(info + 0x60));
-        } else if (!inVeh && FUN_0020c310(ped) == 0) {
-            FUN_00407120(*(s32*)(ped + (s8)ped[0x789] * 0x1C + 0x578));
-            s32 anim = FUN_002cea98(ped + (s8)ped[0x789] * 0x1C + 0x574);
+        } else if (!inVehicle && FUN_0020c310(ped) == 0) {
+            CWeapon& activeWeapon = ped->m_Weapons[ped->m_nActiveWeaponSlot];
+            FUN_00407120(activeWeapon.m_eWeaponType);
+            s32 hasModel = FUN_002cea98(&activeWeapon);
             FUN_00219418(ped, 0);
             FUN_001eff60(ped);
-            FUN_00178750(*(s32*)(ped + 0x50));
-            s32 st = (anim == 0) ? 0 : 0x21;
-            *(s32*)(ped + 0x308) = st;
-            FUN_00215928(ped, *(s32*)(ped + 0x50), st, 6);
+            FUN_00178750(reinterpret_cast<s32>(ped->m_pRwObject));
+            s32 animGroup = (hasModel == 0) ? 0 : 0x21;
+            ped->m_animGroup = animGroup;
+            FUN_00215928(ped, reinterpret_cast<s32>(ped->m_pRwObject), animGroup, 6);
         }
     }
     return 0;
@@ -2925,25 +2929,27 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004142c8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00414488(u8* script) {
+s32 SetCurrentCharWeapon(u8* script) __asm__("FUN_00414488");
+s32 SetCurrentCharWeapon(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s32 weaponType = PARAM_I(1);
+    if (weaponType == 0) {
         FUN_00200168(ped, 0);
-        if (*(s32*)(ped + 0x8C4) != 0x37) {
-            FUN_001787e8(*(s32*)(ped + 0x50), 6);
-            if (*(s32*)(ped + 0x308) != 0) {
+        if (ped->m_nPedState != CPed::PED_DRIVING) {
+            FUN_001787e8(reinterpret_cast<s32>(ped->m_pRwObject), 6);
+            if (ped->m_animGroup != 0) {
                 FUN_00219418(ped, 0);
                 FUN_001eff60(ped);
-                FUN_00178750(*(s32*)(ped + 0x50));
-                *(s32*)(ped + 0x308) = 0;
-                FUN_00215928(ped, *(s32*)(ped + 0x50), 0, 6);
+                FUN_00178750(reinterpret_cast<s32>(ped->m_pRwObject));
+                ped->m_animGroup = 0;
+                FUN_00215928(ped, reinterpret_cast<s32>(ped->m_pRwObject), 0, 6);
             }
         }
     } else {
-        for (u32 i = 0; i < 10; i++) {
-            if (*(s32*)(ped + 0x578 + i * 0x1C) == PARAM_I(1)) {
-                FUN_00200168(ped, i);
+        for (u32 slot = 0; slot < 10; slot++) {
+            if (ped->m_Weapons[slot].m_eWeaponType == weaponType) {
+                FUN_00200168(ped, slot);
             }
         }
     }
