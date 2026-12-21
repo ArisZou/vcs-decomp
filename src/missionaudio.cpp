@@ -1,6 +1,14 @@
 #include "common.h"
 #include "CPool.h"
 #include "cAudioManager.h"
+#include "CRunningScript.h"
+#include "General.h"
+
+class CPed {
+public:
+    void ClearAll() __asm__("FUN_001f2f40");
+    bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
+};
 
 extern "C" {
 
@@ -280,7 +288,7 @@ s32 FUN_00401458(s32, void*, s32, void*);
 void FUN_004016a8(s32, void*, void*);
 s32 FUN_00408058(void);
 void FUN_0040f7c0(void*, s32);
-s32 FUN_00443bc8(s32, s32);
+s64 FUN_00443bc8(u32, s32);
 void FUN_0044e860(s32);
 s32 FUN_0044f040(void);
 void FUN_0044f120(s32);
@@ -314,8 +322,18 @@ s32 FUN_00189078(void*, s32);
 void BuildIopImagePath(char* outPath) __asm__("FUN_0010ab68");
 s32 FindModuleFile(const char* name, char* outPath) __asm__("FUN_0010ad58");
 void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* hostPrefix) __asm__("FUN_0010aff0");
+s32 LoadIopModule(const char* name, s32 argLen, s32 args, s32* outResult) __asm__("FUN_0010b270");
 s32 FUN_0010ad58(const char* name, char* outPath);
 void FUN_0010b500(s32);
+
+struct LinkedListNode16 {
+    u8 pad00[0x0C];
+    u16 nextIndex;
+    u16 pad0E;
+};
+
+LinkedListNode16* FindLastNode(LinkedListNode16* node, LinkedListNode16* base) __asm__("FUN_0010b598");
+s32 CmdCharWanderDir(CRunningScript* script) __asm__("FUN_0010b5d8");
 void FUN_0010d678(void*, const char*, ...);
 void FUN_0010d6b0(s32, u32);
 s32 FUN_0010d6d8(s32, s32*, s32*);
@@ -337,6 +355,10 @@ s32 FUN_0010d458(void*);
 
 static inline char ToUpperAscii(char c) {
     return (D_004CB271[static_cast<u8>(c)] & 2) ? static_cast<char>(c - 0x20) : c;
+}
+
+static inline char ToLowerAscii(char c) {
+    return (D_004CB271[static_cast<s32>(c)] & 1) ? static_cast<char>(c + ' ') : c;
 }
 
 #ifdef NON_MATCHING
@@ -513,41 +535,38 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010B268);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010b270(const char* name, s32 param_2, s32 param_3, s32* param_4) {
+s32 LoadIopModule(const char* name, s32 argLen, s32 args, s32* outResult) {
     char lower[128];
     char path[128];
 
     FUN_0010b500(0);
     const char* src = name;
     char* dst = lower;
-    char c = *src;
-    while (c != '\0') {
-        src++;
-        *dst++ = (D_004CB271[(s32)c] & 1) ? (c + ' ') : c;
-        c = *src;
+    while (*src != '\0') {
+        *dst++ = ToLowerAscii(*src++);
     }
     *dst = '\0';
 
-    s32 idx = FUN_0046ced8(lower);
+    s32 moduleId = FUN_0046ced8(lower);
     s32 slot;
-    if (idx < 0) {
+    if (moduleId < 0) {
         slot = 0;
         while (slot < 16 && D_004CD7D0[slot * 3] != -1) {
             slot++;
         }
         FUN_0045d568(lower, name);
         FUN_0045d14c(lower, D_00499770);
-        if (FUN_0010ad58(lower, path) != 0) {
-            idx = FUN_0046d1b0(path, param_2, param_3, &D_004CD7D0[slot * 3 + 2]);
-            if (idx < 0) {
-                return idx;
+        if (FindModuleFile(lower, path) != 0) {
+            moduleId = FUN_0046d1b0(path, argLen, args, &D_004CD7D0[slot * 3 + 2]);
+            if (moduleId < 0) {
+                return moduleId;
             }
-            D_004CD7D0[slot * 3] = idx;
+            D_004CD7D0[slot * 3] = moduleId;
             D_004CD7D0[slot * 3 + 1] = 1;
         }
     } else {
         for (s32 i = 0; i < 16; i++) {
-            if (D_004CD7D0[i * 3] == idx) {
+            if (D_004CD7D0[i * 3] == moduleId) {
                 D_004CD7D0[i * 3 + 1]++;
                 break;
             }
@@ -556,14 +575,14 @@ s32 FUN_0010b270(const char* name, s32 param_2, s32 param_3, s32* param_4) {
         while (slot < 16 && D_004CD7D0[slot * 3] != -1) {
             slot++;
         }
-        D_004CD7D0[slot * 3] = idx;
+        D_004CD7D0[slot * 3] = moduleId;
         D_004CD7D0[slot * 3 + 1] = 1;
     }
 
-    if (param_4 != NULL) {
-        *param_4 = D_004CD7D0[slot * 3 + 2];
+    if (outResult != NULL) {
+        *outResult = D_004CD7D0[slot * 3 + 2];
     }
-    return idx;
+    return moduleId;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b270);
@@ -589,12 +608,12 @@ void FUN_0010b570(s32 param_1) {
 }
 
 #ifdef NON_MATCHING
-u8* FUN_0010b598(u8* param_1, s32 param_2) {
-    u16 next = *(u16*)(param_1 + 0xc);
+LinkedListNode16* FindLastNode(LinkedListNode16* node, LinkedListNode16* base) {
+    u16 next = node->nextIndex;
     if (next == 0) {
-        return param_1;
+        return node;
     }
-    return FUN_0010b598((u8*)(param_2 + next * 0x10), param_2);
+    return FindLastNode(&base[next], base);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b598);
@@ -625,15 +644,15 @@ static inline void UpdateCompareFlag(u8* script, u8 flag) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0010b5d8(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    FUN_001f2f40(ped);
-    u32 val = D_0050DEF8[1].u;
-    if (val > 7) {
-        val = (u32)((u64)(FUN_00443bc8(FUN_00408058(), 7) << 1) >> 32);
+s32 CmdCharWanderDir(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->ClearAll();
+    u32 pathDir = D_0050DEF8[1].u;
+    if (pathDir > 7) {
+        pathDir = static_cast<u32>(static_cast<u64>(FUN_00443bc8(CGeneral::GetRandomNumber(), 7) << 1) >> 32);
     }
-    FUN_00206568(ped, (s8)val);
+    ped->SetWanderPath(static_cast<s8>(pathDir));
     return 0;
 }
 #else
