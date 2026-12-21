@@ -750,10 +750,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d38f0);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d3ae0(CRunningScript* script) {
+s64 ScriptCmd_CarSetTarget(CRunningScript* script) __asm__("FUN_003d3ae0");
+s64 ScriptCmd_CarSetTarget(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    CVehicle* target = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    CVehicle* target = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[1]));
     FUN_0042afd8(veh, target);
     return 0;
 }
@@ -764,9 +765,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3ae0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d3b58(CRunningScript* script) {
+s64 ScriptCmd_SetCarBigWheels(CRunningScript* script) __asm__("FUN_003d3b58");
+s64 ScriptCmd_SetCarBigWheels(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     if (D_0050DEF8[1] == 0)
         veh->m_bBigWheels = 0;
     else
@@ -780,9 +782,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3b58);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d3be0(CRunningScript* script) {
+s64 ScriptCmd_SetCarEntityFlag19(CRunningScript* script) __asm__("FUN_003d3be0");
+s64 ScriptCmd_SetCarEntityFlag19(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     if (D_0050DEF8[1] == 0)
         veh->m_nFlags &= ~0x80000ULL;
     else
