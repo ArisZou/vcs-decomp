@@ -3451,10 +3451,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310378);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_00310460(u8* p) {
-    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
-    u8* obj = (u8*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    *(u32*)(obj + 0x1bc) = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+extern "C" s32 ScriptCmd_SetObjectCollidingEntity(CRunningScript* script) __asm__("FUN_00310460");
+extern "C" s32 ScriptCmd_SetObjectCollidingEntity(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 2, D_0050DEF8);
+    CObject* pObj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    pObj->m_pCollidingEntity = (CEntity*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
     return 0;
 }
 #else
@@ -3463,16 +3464,17 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310460);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_003104c8(CRunningScript* script) {
+extern "C" s32 ScriptCmd_CheckPointInArea(CRunningScript* script) __asm__("FUN_003104c8");
+extern "C" s32 ScriptCmd_CheckPointInArea(CRunningScript* script) {
     FUN_00254b90((u8*)script, (u8*)script + 0x10, 3, D_0050DEF8);
-    bool flag = FUN_00130280(
+    bool bResult = FUN_00130280(
         *(f32*)&D_0050DEF8[0],
         *(f32*)&D_0050DEF8[1],
         *(f32*)&D_0050DEF8[2]) != 0;
     if (script->m_bNotFlag != 0) {
-        flag = !flag;
+        bResult = !bResult;
     }
-    UpdatePowerUpCompareFlag(script, flag);
+    UpdatePowerUpCompareFlag(script, bResult);
     return 0;
 }
 #else
@@ -3481,18 +3483,19 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003104c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_003105a0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
-    CPhysical* obj = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+extern "C" s32 ScriptCmd_SetObjectDynamic(CRunningScript* script) __asm__("FUN_003105a0");
+extern "C" s32 ScriptCmd_SetObjectDynamic(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 2, D_0050DEF8);
+    CPhysical* pObj = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     if (D_0050DEF8[1] == 0) {
-        obj->m_nPhysicalFlags &= ~0x4000000000000000ULL;
-        if (FUN_0010d458(&obj->m_matrix.pos) == 0) {
-            obj->m_nFlags &= ~0x0010000000000000ULL;
-            ((void (*)(CPhysical*))((void**)obj->m_vtable)[22])(obj);
+        pObj->m_nPhysicalFlags &= ~0x4000000000000000ULL;
+        if (FUN_0010d458(&pObj->m_matrix.pos) == 0) {
+            pObj->m_nFlags &= ~0x0010000000000000ULL;
+            ((void (*)(CPhysical*))((void**)pObj->m_vtable)[22])(pObj);
         }
-        obj->m_nPhysicalFlags &= ~0x0000000400000000ULL;
+        pObj->m_nPhysicalFlags &= ~0x0000000400000000ULL;
     } else {
-        obj->m_nPhysicalFlags |= 0x4000000400000000ULL;
+        pObj->m_nPhysicalFlags |= 0x4000000400000000ULL;
     }
     return 0;
 }
