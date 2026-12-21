@@ -2153,9 +2153,11 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273180);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00273610(void) {
+void ClearCreditsList(void) __asm__("FUN_00273610");
+void ClearCreditsList(void) {
     D_004875B0 = 0;
-    for (u64* p = D_00510450[0]; p != D_00510450[1]; p++) {
+    u64* end = D_00510450[1];
+    for (u64* entry = D_00510450[0]; entry != end; entry++) {
     }
     D_00510450[1] = D_00510450[0];
 }
@@ -2173,8 +2175,9 @@ void FUN_00273668(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00273688(s32 a0, s32 a1) {
-    if (a1 == 0xffff && a0 != 0) {
+void ResetCreditsList(s32 shouldReset, s32 flags) __asm__("FUN_00273688");
+void ResetCreditsList(s32 shouldReset, s32 flags) {
+    if (flags == 0xffff && shouldReset != 0) {
         D_00510450[0] = NULL;
         D_00510450[3] = NULL;
         D_00510450[1] = NULL;
@@ -2200,20 +2203,27 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_002736E8);
 
 #ifdef NON_MATCHING
-void FUN_002736f0(f32* out, f32* n, f32* p) {
-    f32 vn[4];
-    f32 vp[4];
-    vp[0] = p[0]; vp[1] = p[1]; vp[2] = p[2]; vp[3] = p[3];
-    vn[0] = n[0]; vn[1] = n[1]; vn[2] = n[2]; vn[3] = n[3];
-    FUN_0032e440(vn);
-    vn[3] = 0.0f;
-    vp[3] = 0.0f;
-    out[0] = vn[0];
-    out[1] = vn[1];
-    out[2] = vn[2];
-    out[3] = 0.0f;
-    f32 d = FUN_0032e3d0(vn, vp);
-    out[3] = -d;
+void PlaneFromPointNormal(f32* outPlane, f32* normal, f32* point) __asm__("FUN_002736f0");
+void PlaneFromPointNormal(f32* outPlane, f32* normal, f32* point) {
+    f32 unitNormal[4];
+    f32 originPoint[4];
+    originPoint[0] = point[0];
+    originPoint[1] = point[1];
+    originPoint[2] = point[2];
+    originPoint[3] = point[3];
+    unitNormal[0] = normal[0];
+    unitNormal[1] = normal[1];
+    unitNormal[2] = normal[2];
+    unitNormal[3] = normal[3];
+    FUN_0032e440(unitNormal);
+    unitNormal[3] = 0.0f;
+    originPoint[3] = 0.0f;
+    outPlane[0] = unitNormal[0];
+    outPlane[1] = unitNormal[1];
+    outPlane[2] = unitNormal[2];
+    outPlane[3] = 0.0f;
+    f32 dist = FUN_0032e3d0(unitNormal, originPoint);
+    outPlane[3] = -dist;
 }
 #else
 __asm__(".balign 8\n");
