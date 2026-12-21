@@ -3899,16 +3899,17 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003114d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00311678(u8* p) {
-    FUN_00254b90(p, p + 0x10, 6, D_0050DEF8);
-    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    f32* params = (f32*)D_0050DEF8;
-    CVector offset;
-    offset.x = params[3];
-    offset.y = params[4];
-    offset.z = params[5];
-    FUN_00132198(obj, entity, &offset, D_0050DEF8[2]);
+extern "C" s32 ScriptCommand_AttachObjectToEntity(u8* pScript) __asm__("FUN_00311678");
+extern "C" s32 ScriptCommand_AttachObjectToEntity(u8* pScript) {
+    FUN_00254b90(pScript, pScript + 0x10, 6, D_0050DEF8);
+    CObject* pObject = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    CEntity* pEntity = (CEntity*)FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    const f32* pFloatParams = (const f32*)D_0050DEF8;
+    CVector vecOffset;
+    vecOffset.x = pFloatParams[3];
+    vecOffset.y = pFloatParams[4];
+    vecOffset.z = pFloatParams[5];
+    FUN_00132198(pObject, pEntity, &vecOffset, D_0050DEF8[2]);
     return 0;
 }
 #else
@@ -3922,15 +3923,16 @@ extern "C" u64 FUN_00311708(u8* p) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00311728(CRunningScript* script) {
-    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
-    s32 handle = D_0050DEF8[0];
-    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, handle);
-    bool flag = obj == NULL || (u32)((handle >> 8) - 1) >= 0x1DAu || obj->m_nHealth == 0;
-    if (script->m_bNotFlag != 0) {
-        flag = !flag;
+extern "C" s32 ScriptCommand_IsObjectDestroyed(CRunningScript* pScript) __asm__("FUN_00311728");
+extern "C" s32 ScriptCommand_IsObjectDestroyed(CRunningScript* pScript) {
+    FUN_00254b90((u8*)pScript, (u8*)pScript + 0x10, 1, D_0050DEF8);
+    s32 nHandle = D_0050DEF8[0];
+    CObject* pObject = (CObject*)FUN_00471818(D_00487AA4, nHandle);
+    bool bDestroyed = pObject == NULL || (u32)((nHandle >> 8) - 1) >= 0x1DAu || pObject->m_nHealth == 0;
+    if (pScript->m_bNotFlag != 0) {
+        bDestroyed = !bDestroyed;
     }
-    UpdatePowerUpCompareFlag(script, flag);
+    UpdatePowerUpCompareFlag(pScript, bDestroyed);
     return 0;
 }
 #else
@@ -3939,44 +3941,45 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311728);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00311820(u8* p) {
-    FUN_00254b90(p, p + 0x10, 10, D_0050DEF8);
+extern "C" s32 ScriptCommand_CreateSphereOrTrigger(u8* pScript) __asm__("FUN_00311820");
+extern "C" s32 ScriptCommand_CreateSphereOrTrigger(u8* pScript) {
+    FUN_00254b90(pScript, pScript + 0x10, 10, D_0050DEF8);
 
-    f32* params = (f32*)D_0050DEF8;
-    f32 x1 = params[1];
-    f32 y1 = params[2];
-    f32 z1 = params[3];
-    if (z1 == -100.0f || z1 <= -250.0f) {
-        z1 = FUN_00196778(x1, y1);
+    const f32* pFloatParams = (const f32*)D_0050DEF8;
+    f32 fStartX = pFloatParams[1];
+    f32 fStartY = pFloatParams[2];
+    f32 fStartZ = pFloatParams[3];
+    if (fStartZ == -100.0f || fStartZ <= -250.0f) {
+        fStartZ = FUN_00196778(fStartX, fStartY);
     }
 
-    f32 x2 = *(f32*)&D_0050DF08;
-    f32 y2 = *(f32*)((u8*)&D_0050DF08 + 4);
-    f32 z2 = *(f32*)((u8*)&D_0050DF08 + 8);
-    if (z2 == -100.0f || z2 <= -250.0f) {
-        z2 = FUN_00196778(x2, y2);
+    f32 fEndX = pFloatParams[4];
+    f32 fEndY = pFloatParams[5];
+    f32 fEndZ = pFloatParams[6];
+    if (fEndZ == -100.0f || fEndZ <= -250.0f) {
+        fEndZ = FUN_00196778(fEndX, fEndY);
     }
 
-    f32 radius = *(f32*)&D_0050DF14;
-    s32 entityHandle = *(s32*)((u8*)&D_0050DF14 + 4);
-    void* entity = NULL;
-    if (entityHandle != -1) {
-        entity = FUN_00471788(D_00487A94, entityHandle);
+    f32 fRadius = pFloatParams[7];
+    s32 nEntityHandle = D_0050DEF8[8];
+    void* pEntity = NULL;
+    if (nEntityHandle != -1) {
+        pEntity = FUN_00471788(D_00487A94, nEntityHandle);
     }
-    s32 extra = *(s32*)&D_0050DF1C;
+    s32 nExtra = D_0050DEF8[9];
 
-    CVector vec1;
-    vec1.x = x1;
-    vec1.y = y1;
-    vec1.z = z1;
-    CVector vec2;
-    vec2.x = x2;
-    vec2.y = y2;
-    vec2.z = z2;
+    CVector vecStart;
+    vecStart.x = fStartX;
+    vecStart.y = fStartY;
+    vecStart.z = fStartZ;
+    CVector vecEnd;
+    vecEnd.x = fEndX;
+    vecEnd.y = fEndY;
+    vecEnd.z = fEndZ;
 
-    s32 handle = D_0050DEF8[0];
-    D_0050DEF8[0] = FUN_00180568(radius, entity, handle, &vec1, &vec2, extra);
-    FUN_00254f70(p, p + 0x10, 1, D_0050DEF8);
+    s32 nHandle = D_0050DEF8[0];
+    D_0050DEF8[0] = FUN_00180568(fRadius, pEntity, nHandle, &vecStart, &vecEnd, nExtra);
+    FUN_00254f70(pScript, pScript + 0x10, 1, D_0050DEF8);
     return 0;
 }
 #else
