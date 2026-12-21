@@ -3392,47 +3392,101 @@ u32 FUN_00275cb8(void* mgr, s32 slot) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00275dd8(void* mgr, s32 slot) {
-    s32 freeCnt[4];
-    s32 m = (s32)mgr;
-    *(s32*)(m + 0x94) = 0;
-    FUN_00274eb0(m, 0, 0, 0, 1, 0);
-    u32 res = 0;
-    if (*(s32*)(m + 0x54) == 0x1b) {
-        freeCnt[0] = 0;
-        FUN_00276528(m, *(s32*)(m + 0x94), freeCnt);
-        s32 bVar2 = freeCnt[0] < 1;
-        u32 empty = FUN_00277658(mgr, slot);
-        if (empty != 0) {
-            u32 freeClusters = *(u32*)(*(s32*)(m + 0x94) * 0x4c0 + m + 0xcc);
-            if (freeClusters < (u32)(bVar2 + 0x60) || freeClusters < (u32)bVar2) {
-                *(s32*)(m + 0x54) = 0x18;
+struct McDirEntry {
+    u8 pad00[0x10];
+    u32 size;
+    u32 attr;
+    u8 pad18[0x08];
+    char name[0x20];
+};
+
+struct McPortInfo {
+    s32 port;
+    s32 pad04[2];
+    u32 freeClusters;
+    u8 pad10[0x30];
+    McDirEntry entries[15];
+    u8 pad400[0xc0];
+};
+
+struct McManager {
+    u8 pad00[0x54];
+    s32 status;
+    u8 pad58[0x3c];
+    s32 activePort;
+    u8 pad98[0x28];
+    McPortInfo ports[2];
+};
+
+struct McFileTimestamp {
+    u8 pad00;
+    u8 second;
+    u8 minute;
+    u8 hour;
+    u8 day;
+    u8 month;
+    u16 year;
+    u8 pad08[0x38];
+};
+
+struct McRtcClock {
+    u8 pad00;
+    u8 second;
+    u8 minute;
+    u8 hour;
+    u8 pad04;
+    u8 day;
+    u8 month;
+    u8 year;
+    u8 pad08[0x08];
+};
+
+static inline u8 BcdToBin(u8 value) {
+    return static_cast<u8>((value >> 4) * 10 + (value & 0xf));
+}
+
+u32 SaveGameToSlot(McManager* mgr, s32 slot) __asm__("FUN_00275dd8");
+u32 SaveGameToSlot(McManager* mgr, s32 slot) {
+    s32 freeCount[4];
+    mgr->activePort = 0;
+    FUN_00274eb0(reinterpret_cast<s32>(mgr), 0, 0, 0, 1, 0);
+    u32 result = 0;
+    if (mgr->status == 0x1b) {
+        freeCount[0] = 0;
+        FUN_00276528(reinterpret_cast<s32>(mgr), mgr->activePort, freeCount);
+        s32 needsExtraCluster = freeCount[0] < 1;
+        u32 isSlotEmpty = FUN_00277658(mgr, slot);
+        if (isSlotEmpty != 0) {
+            u32 freeClusters = mgr->ports[mgr->activePort].freeClusters;
+            if (freeClusters < static_cast<u32>(needsExtraCluster + 0x60) ||
+                freeClusters < static_cast<u32>(needsExtraCluster)) {
+                mgr->status = 0x18;
                 return 0;
             }
         }
         if (FUN_00277658(mgr, slot) != 1) {
-            FUN_002779f0(m, slot);
+            FUN_002779f0(reinterpret_cast<s32>(mgr), slot);
         }
         FUN_003adf68();
-        s32 fd = FUN_00275918(m, *(s32*)(m + 0x94), D_0070F058, 0x203);
-        if (*(s32*)(m + 0x54) == 0x1b) {
-            FUN_003ad850((u32)fd);
-            FUN_00275890(m, (u32)fd);
-            if (*(s32*)(m + 0x54) == 0x1b) {
+        s32 fd = FUN_00275918(reinterpret_cast<s32>(mgr), mgr->activePort, D_0070F058, 0x203);
+        if (mgr->status == 0x1b) {
+            FUN_003ad850(static_cast<u32>(fd));
+            FUN_00275890(reinterpret_cast<s32>(mgr), static_cast<u32>(fd));
+            if (mgr->status == 0x1b) {
                 FUN_00275fa0(mgr, 0, D_0070F058);
                 FUN_0045db48(D_0070F078, D_0070F058, 0x1d);
-                res = 1;
+                result = 1;
             } else {
                 FUN_0045db48(D_0070F078, D_0070F058, 0x1d);
                 FUN_00275fa0(mgr, 0, D_0070F058);
-                res = 0;
+                result = 0;
             }
         } else {
             FUN_0045db48(D_0070F078, D_0070F058, 0x1d);
-            res = 0;
+            result = 0;
         }
     }
-    return res;
+    return result;
 }
 #else
 __asm__(".balign 8\n");
@@ -3440,23 +3494,25 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275dd8);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00275fa0(void* mgr, s32 port, const void* path) {
-    u8 table[64];
-    u8 clk[16];
-    s32 st[4];
-    st[0] = 0xe;
-    st[1] = 0;
-    FUN_0044f1f8(clk);
-    FUN_00452208(clk);
-    table[2] = (clk[2] >> 4) * 10 + (clk[2] & 0xf);
-    table[1] = (clk[1] >> 4) * 10 + (clk[1] & 0xf);
-    table[3] = (clk[3] >> 4) * 10 + (clk[3] & 0xf);
-    table[4] = (clk[5] >> 4) * 10 + (clk[5] & 0xf);
-    table[5] = (clk[6] >> 4) * 10 + (clk[6] & 0xf);
-    *(u16*)(table + 6) = (clk[7] & 0xf) + (u16)(clk[7] >> 4) * 10 + 2000;
-    FUN_004506f0(port, 0, path, table, 1);
-    FUN_0044fe80(0, &st[0], &st[1]);
-    return st[1] == 0;
+u32 UpdateFileTimestamp(void* mgr, s32 port, const void* path) __asm__("FUN_00275fa0");
+u32 UpdateFileTimestamp(void* mgr, s32 port, const void* path) {
+    (void)mgr;
+    McFileTimestamp fileInfo;
+    McRtcClock clock;
+    s32 syncState[4];
+    syncState[0] = 0xe;
+    syncState[1] = 0;
+    FUN_0044f1f8(&clock);
+    FUN_00452208(&clock);
+    fileInfo.minute = BcdToBin(clock.minute);
+    fileInfo.second = BcdToBin(clock.second);
+    fileInfo.hour = BcdToBin(clock.hour);
+    fileInfo.day = BcdToBin(clock.day);
+    fileInfo.month = BcdToBin(clock.month);
+    fileInfo.year = static_cast<u16>(BcdToBin(clock.year) + 2000);
+    FUN_004506f0(port, 0, path, &fileInfo, 1);
+    FUN_0044fe80(0, &syncState[0], &syncState[1]);
+    return syncState[1] == 0;
 }
 #else
 __asm__(".balign 8\n");
@@ -3464,30 +3520,32 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275fa0);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_002760d8(s32 mgr, s32 port, const void* filter) {
-    s32 buf[4];
-    buf[0] = 0xd;
-    FUN_00450120(*(s32*)(mgr + port * 0x4c0 + 0xc0), 0, filter, 0, 0xf, (void*)(port * 0x4c0 + mgr + 0x100));
-    FUN_0044fe80(0, &buf[0], &buf[1]);
-    u32 r = 0x1a;
-    u32 st = 0x1b;
-    if (buf[1] != 0) {
-        r = 0x1b;
-        if (buf[1] < 1) {
-            if (buf[1] == -2) {
-                st = 1;
-                r = 1;
-            } else if (buf[1] == -4) {
-                st = 0xe;
-                r = 0xe;
+u32 ListMcDirectory(McManager* mgr, s32 port, const void* filter) __asm__("FUN_002760d8");
+u32 ListMcDirectory(McManager* mgr, s32 port, const void* filter) {
+    s32 syncState[4];
+    syncState[0] = 0xd;
+    McPortInfo& portInfo = mgr->ports[port];
+    FUN_00450120(portInfo.port, 0, filter, 0, 0xf, portInfo.entries);
+    FUN_0044fe80(0, &syncState[0], &syncState[1]);
+    u32 ret = 0x1a;
+    s32 status = 0x1b;
+    if (syncState[1] != 0) {
+        ret = 0x1b;
+        if (syncState[1] < 1) {
+            if (syncState[1] == -2) {
+                status = 1;
+                ret = 1;
+            } else if (syncState[1] == -4) {
+                status = 0xe;
+                ret = 0xe;
             } else {
-                *(s32*)(mgr + 0x54) = 0;
+                mgr->status = 0;
                 return 0;
             }
         }
     }
-    *(u32*)(mgr + 0x54) = st;
-    return r;
+    mgr->status = status;
+    return ret;
 }
 #else
 __asm__(".balign 8\n");
