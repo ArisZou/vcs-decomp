@@ -2141,27 +2141,47 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5760);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d57e0(u8* script) {
+s32 ScriptCmd_SetPedTargetIgnoreFlag(u8* script) __asm__("FUN_002d57e0");
+s32 ScriptCmd_SetPedTargetIgnoreFlag(u8* script) {
+    struct TargetVtable {
+        u8 m_pad00[0x58];
+        void (*m_resetState)(void*);
+    };
+    struct TargetPedView {
+        u8 m_pad00[0x30];
+        u8 m_subObject30[0x18];
+        u64 m_flags48;
+        u8 m_pad50[0x0C];
+        TargetVtable* m_vtable;
+        u8 m_pad60[0x88];
+        u64 m_flagsE8;
+        u8 m_padF0[0x1B4];
+        s32 m_targetPed2A4;
+        u8 m_pad2A8[0x5F8];
+        s32 m_targetPed8A0;
+        s32 m_state8A4;
+    };
+
+    const u64 kIgnoreFlag = 0x4000000000000000ULL;
+    const u64 kActiveFlag = 0x10000000000000ULL;
+
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 targetPed = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     if (FUN_0020c310(targetPed) != 0) {
-        s32 count = D_00487A94->m_nSize;
-        for (s32 i = 0; i < count; i++) {
-            s32 p = 0;
-            if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
-                p = (s32)D_00487A94->m_pSlots + i * 0xD20;
-            }
-            if (p != 0 && FUN_0020c348(p) != 0 &&
-                (*(s32*)(p + 0x2A4) == targetPed || (*(s32*)(p + 0x8A0) == targetPed && *(s32*)(p + 0x8A4) == 0xF))) {
+        s32 poolSize = D_00487A94->m_nSize;
+        for (s32 i = 0; i < poolSize; i++) {
+            TargetPedView* candidate = static_cast<TargetPedView*>(D_00487A94->GetSlotRaw(i, 0xD20));
+            if (candidate != NULL && FUN_0020c348(reinterpret_cast<s32>(candidate)) != 0 &&
+                (candidate->m_targetPed2A4 == targetPed ||
+                 (candidate->m_targetPed8A0 == targetPed && candidate->m_state8A4 == 0xF))) {
                 if (D_0050DEF8[1] == 0) {
-                    *(u64*)(p + 0xE8) &= ~0x4000000000000000ULL;
-                    if (FUN_0010d458((void*)(p + 0x30)) == 0) {
-                        *(u64*)(p + 0x48) &= ~0x10000000000000ULL;
-                        typedef void (*Fn)(s32);
-                        (*(Fn*)(*(s32*)(p + 0x5C) + 0x58))(p);
+                    candidate->m_flagsE8 &= ~kIgnoreFlag;
+                    if (FUN_0010d458(candidate->m_subObject30) == 0) {
+                        candidate->m_flags48 &= ~kActiveFlag;
+                        candidate->m_vtable->m_resetState(candidate);
                     }
                 } else {
-                    *(u64*)(p + 0xE8) |= 0x4000000000000000ULL;
+                    candidate->m_flagsE8 |= kIgnoreFlag;
                 }
             }
         }
@@ -2173,15 +2193,23 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d57e0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d59a0(u8* script) {
+s32 ScriptCmd_SetPedFlagCC8(u8* script) __asm__("FUN_002d59a0");
+s32 ScriptCmd_SetPedFlagCC8(u8* script) {
+    struct PedFlagView {
+        u8 m_pad00[0xCC8];
+        u64 m_flagsCC8;
+    };
+
+    const u64 kFlagBit = 0x10000000000000ULL;
+
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    s32 p = *obj;
+    PedFlagView** obj = reinterpret_cast<PedFlagView**>(FUN_00237fb0(ped));
+    PedFlagView* pedObj = *obj;
     if (D_0050DEF8[1] != 0) {
-        *(u64*)(p + 0xCC8) |= 0x10000000000000ULL;
+        pedObj->m_flagsCC8 |= kFlagBit;
     } else {
-        *(u64*)(p + 0xCC8) &= ~0x10000000000000ULL;
+        pedObj->m_flagsCC8 &= ~kFlagBit;
     }
     return 0;
 }
@@ -2190,22 +2218,29 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d59a0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5a38(u8* script) {
+s32 ScriptCmd_SetRadarMarkerPos(u8* script) __asm__("FUN_002d5a38");
+s32 ScriptCmd_SetRadarMarkerPos(u8* script) {
+    struct RadarStateView {
+        u8 m_pad00[0x1AF0];
+        CVectorPad m_markerPos;
+    };
+
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     if (D_0050DEF8[0] == 0) {
         if (D_0048F548 == 0) {
             FUN_00471a48();
         }
-        *(f32*)(D_0048F548 + 0x1AF0) = 0.0f;
-        *(f32*)(D_0048F548 + 0x1AF4) = 0.0f;
-        *(f32*)(D_0048F548 + 0x1AF8) = 0.0f;
+        RadarStateView* radar = reinterpret_cast<RadarStateView*>(D_0048F548);
+        radar->m_markerPos.x = 0.0f;
+        radar->m_markerPos.y = 0.0f;
+        radar->m_markerPos.z = 0.0f;
     } else {
         if (D_0048F548 == 0) {
             FUN_00471a48();
         }
-        s32 radar = D_0048F548;
-        CVectorPad* pos = (CVectorPad*)FUN_0024a4d0();
-        *(CVectorPad*)(radar + 0x1AF0) = *pos;
+        RadarStateView* radar = reinterpret_cast<RadarStateView*>(D_0048F548);
+        CVectorPad* pos = reinterpret_cast<CVectorPad*>(FUN_0024a4d0());
+        radar->m_markerPos = *pos;
         if (D_0048F548 == 0) {
             FUN_00471a48();
         }
