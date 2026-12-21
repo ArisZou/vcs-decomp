@@ -677,13 +677,13 @@ extern "C" {
     f32* GetPedPathNodePos(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218bc8");
     f32* GetPedCurrentPathNode2D(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218c20");
     void UpdatePedTaskTargetFromPath(struct TaskPed* ped = 0) __asm__("FUN_00218ce8");
-    u64 FUN_00218d48(s32 param_1 = 0);
-    u64 FUN_00218db0(s32 param_1 = 0);
+    u64 CanPedUseTaskPathA(struct TaskPed* ped = 0) __asm__("FUN_00218d48");
+    u64 CanPedUseTaskPathB(struct TaskPed* ped = 0) __asm__("FUN_00218db0");
     void FUN_00218e18(s32 param_1 = 0);
     void FUN_00218e38(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_00218e40(u64 _a0 = 0, u64 _a1 = 0);
     u32 FUN_00218e48(s32 param_1 = 0, s32 param_2 = 0);
-    u32 FUN_00218e90(s32 param_1 = 0, u8 param_2 = 0, u64 param_3 = 0, u64 param_4 = 0);
+    u32 UpdatePedPathFindingState(struct TaskPed* ped = 0, u8 maxNodes = 0, u8* outFound = 0, u64 outArg = 0) __asm__("FUN_00218e90");
     void FUN_00218f20(f32 param_1 = 0, s32 param_2 = 0);
     f32 FUN_00218f68(s32 param_1 = 0);
     u32 FUN_00218f98(s32 param_1 = 0);
@@ -1061,7 +1061,8 @@ struct TaskPed {
   s16 pathNodeIndex;
   TaskPathNode* pathNodes[8];
   TaskMatrixEntity* refEntity3AC;
-  u8 pad_3B0[0x58];
+  u8 pad_3B0[0x54];
+  s32 taskValue404;
   s32 taskValue408;
   u8 pad_40C[0x04];
   f32 taskPos410[4];
@@ -2195,49 +2196,33 @@ void UpdatePedTaskTargetFromPath(TaskPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218ce8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00218d48(s32 param_1)
+u64 CanPedUseTaskPathA(TaskPed* ped)
 {
-  u64 uVar1;
-  s64 lVar2;
-  
-  if (D_0048A638 == 0) {
-    uVar1 = 0;
-    if ((*(s32 *)(param_1 + 0x404) != 0) && (*(s32 *)(param_1 + 0x408) != 0)) {
-      if ((*(s32 *)(param_1 + 0x404) != *(s32 *)(param_1 + 0x408)) &&
-         (lVar2 = FUN_0026b180(D_00487490), lVar2 != 0)) {
-        return 1;
-      }
-      uVar1 = 0;
-    }
+  if (D_0048A638 != 0) {
+    return FUN_0017c1d0((s32)ped->taskState360);
   }
-  else {
-    uVar1 = FUN_0017c1d0(param_1 + 0x360);
+  if (ped->taskValue404 != 0 && ped->taskValue408 != 0 &&
+      ped->taskValue404 != ped->taskValue408 &&
+      FUN_0026b180(D_00487490) != 0) {
+    return 1;
   }
-  return uVar1;
+  return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218d48);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00218db0(s32 param_1)
+u64 CanPedUseTaskPathB(TaskPed* ped)
 {
-  u64 uVar1;
-  s64 lVar2;
-  
-  if (D_0048A638 == 0) {
-    uVar1 = 0;
-    if ((*(s32 *)(param_1 + 0x404) != 0) && (*(s32 *)(param_1 + 0x408) != 0)) {
-      if ((*(s32 *)(param_1 + 0x404) != *(s32 *)(param_1 + 0x408)) &&
-         (lVar2 = FUN_0026af18(D_00487490), lVar2 != 0)) {
-        return 1;
-      }
-      uVar1 = 0;
-    }
+  if (D_0048A638 != 0) {
+    return FUN_0017c1a0((s32)ped->taskState360);
   }
-  else {
-    uVar1 = FUN_0017c1a0(param_1 + 0x360);
+  if (ped->taskValue404 != 0 && ped->taskValue408 != 0 &&
+      ped->taskValue404 != ped->taskValue408 &&
+      FUN_0026af18(D_00487490) != 0) {
+    return 1;
   }
-  return uVar1;
+  return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218db0);
@@ -2272,25 +2257,20 @@ u32 FUN_00218e48(s32 param_1, s32 param_2)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u32 FUN_00218e90(s32 param_1, u8 param_2, u64 param_3, u64 param_4)
+u32 UpdatePedPathFindingState(TaskPed* ped, u8 maxNodes, u8* outFound, u64 outArg)
 {
-  u32 uStack_20;
-  u32 uStack_1c;
-  u32 uStack_18;
-  u32 uStack_14;
-  
-  if (D_0048A638 == 0) {
-    uStack_20 = *(u32 *)(param_1 + 0x30);
-    uStack_14 = *(u32 *)(param_1 + 0x3c);
-    uStack_1c = *(u32 *)(param_1 + 0x34);
-    uStack_18 = *(u32 *)(param_1 + 0x38);
-    FUN_00267308(D_00487490,1,&uStack_20,param_1 + 0x404,param_1 + 0x408,param_2,param_3,param_4);
-    if (*(s32 *)(param_1 + 0x408) == 0) {
-      return 0;
-    }
+  if (D_0048A638 != 0) {
+    *outFound = 0;
+    return 1;
   }
-  else {
-    *(u8 *)param_3 = 0;
+  f32 pos[4];
+  pos[0] = ped->matrix[12];
+  pos[1] = ped->matrix[13];
+  pos[2] = ped->matrix[14];
+  pos[3] = ped->matrix[15];
+  FUN_00267308(D_00487490, 1, (s32)pos, (s32)&ped->taskValue404, (s32)&ped->taskValue408, maxNodes, (u64)outFound, outArg);
+  if (ped->taskValue408 == 0) {
+    return 0;
   }
   return 1;
 }
