@@ -639,9 +639,9 @@ extern "C" {
     void StartPedDriveBy(struct TaskPed* ped = 0) __asm__("FUN_00216a10");
     void UpdatePedCarDriveByAim(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_00216b60");
     void UpdatePedBikeDriveByAim(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_00217188");
-    void FUN_002175e8(u64 param_1 = 0, f32 * param_2 = 0);
-    void FUN_00217950(u64 param_1 = 0);
-    u32 FUN_00217a88(s32 param_1 = 0);
+    void UpdatePedBoatDriveByAim(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_002175e8");
+    void StopPedDriveBy(struct TaskPed* ped = 0) __asm__("FUN_00217950");
+    u32 CanPedDriveBy(struct TaskPed* ped = 0) __asm__("FUN_00217a88");
     void FUN_00217af8(u64 param_1 = 0, s64 param_2 = 0, s64 param_3 = 0);
     u64 FUN_00217e58(u64 param_1 = 0, s32 param_2 = 0);
     void FUN_00217f60(s32 param_1 = 0, s64 param_2 = 0, f32 * param_3 = 0);
@@ -1141,7 +1141,7 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
 
   if (canDriveBy == 0) {
     if ((ped->flags & 1) != 0) {
-      FUN_00217950((u64)ped);
+      StopPedDriveBy(ped);
     }
     return;
   }
@@ -1160,7 +1160,7 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
     UpdatePedBikeDriveByAim(ped, (f32*)(animData + 0x30));
   } else if (vehicle->vehicleType == 9) {
     s32 animData = FUN_00218b38((s32)ped);
-    FUN_002175e8((u64)ped, (f32*)(animData + 0x30));
+    UpdatePedBoatDriveByAim(ped, (f32*)(animData + 0x30));
   } else {
     s32 animData = FUN_00218b38((s32)ped);
     UpdatePedCarDriveByAim(ped, (f32*)(animData + 0x30));
@@ -1503,127 +1503,83 @@ void UpdatePedBikeDriveByAim(TaskPed* ped, f32* targetPos) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217188);
 #endif
 #ifdef NON_MATCHING
-void FUN_002175e8(u64 param_1, f32 * param_2)
-{
-  f32 *pfVar1;
-  s64 lVar2;
-  f32 fVar3;
-  f32 fVar4;
-  f32 fVar5;
-  f32 fStack_b0;
-  f32 fStack_ac;
-  f32 fStack_a8;
-  
-  fVar5 = *param_2;
-  fVar3 = param_2[1];
-  fVar4 = param_2[2];
-  pfVar1 = *(f32 **)((s32)param_1 + 0x480);
-  fStack_b0 = *pfVar1 * fVar5 + pfVar1[1] * fVar3 + pfVar1[2] * fVar4 +
-              -(*pfVar1 * pfVar1[0xc] + 0.0f + pfVar1[1] * pfVar1[0xd] + pfVar1[2] * pfVar1[0xe]);
-  fStack_ac = pfVar1[4] * fVar5 + pfVar1[5] * fVar3 + pfVar1[6] * fVar4 +
-              -(pfVar1[4] * pfVar1[0xc] + 0.0f + pfVar1[5] * pfVar1[0xd] + pfVar1[6] * pfVar1[0xe]);
-  fStack_a8 = pfVar1[8] * fVar5 + pfVar1[9] * fVar3 + pfVar1[10] * fVar4 +
-              -(pfVar1[8] * pfVar1[0xc] + 0.0f + pfVar1[9] * pfVar1[0xd] + pfVar1[10] * pfVar1[0xe]);
-  fVar3 = fStack_b0 * fStack_b0 + fStack_ac * fStack_ac + fStack_a8 * fStack_a8;
-  if (fVar3 <= 0.0f) {
-    fStack_b0 = 1.0f;
+void UpdatePedBoatDriveByAim(TaskPed* ped, f32* targetPos) {
+  f32 targetX = targetPos[0];
+  f32 targetY = targetPos[1];
+  f32 targetZ = targetPos[2];
+
+  const f32* m = ped->vehicle->matrix;
+  f32 dx = targetX - m[12];
+  f32 dy = targetY - m[13];
+  f32 dz = targetZ - m[14];
+  f32 localX = m[0] * dx + m[1] * dy + m[2] * dz;
+  f32 localY = m[4] * dx + m[5] * dy + m[6] * dz;
+  f32 localZ = m[8] * dx + m[9] * dy + m[10] * dz;
+
+  f32 lenSq = localX * localX + localY * localY + localZ * localZ;
+  if (lenSq <= 0.0f) {
+    localX = 1.0f;
+  } else {
+    f32 invLen = 1.0f / sqrtf(lenSq);
+    localX *= invLen;
+    localY *= invLen;
+    localZ *= invLen;
   }
-  else {
-    fVar3 = 1.0f / sqrtf(fVar3);
-    fStack_a8 = fStack_a8 * fVar3;
-    fStack_b0 = fStack_b0 * fVar3;
-    fStack_ac = fStack_ac * fVar3;
+
+  TaskAnimAssoc* assoc = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xf9);
+  if (assoc != NULL && (assoc->flags & 1) == 0 && localY <= 0.0f) {
+    FUN_0018eb70((localX + 1.0f) * 0.5f * assoc->hierarchy->totalTime, (u64)assoc);
   }
-  fVar3 = 1.0f;
-  lVar2 = FUN_002159a8(param_1,*(u32 *)((s32)param_1 + 0x50),0xf9);
-  if (((lVar2 != 0) && ((*(u32 *)((s32)lVar2 + 8) & 1) == 0)) &&
-     (fStack_b0 * 0.0f + fStack_ac * 1.0f + fStack_a8 * 0.0f <= 0.0f)) {
-    FUN_0018eb70((fStack_b0 + fVar3) * 0.5f * *(f32 *)(*(s32 *)((s32)lVar2 + 0x20) + 0x20));
-  }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002175e8);
 #endif
 #ifdef NON_MATCHING
-void FUN_00217950(u64 param_1)
-{
-  s32 iVar1;
-  u32 uVar2;
-  s64 lVar3;
-  s64 lVar4;
-  s64 lVar5;
-  u64 uVar6;
-  u64 uVar7;
-  s32 iVar8;
-  
-  iVar8 = (s32)param_1;
-  iVar1 = *(s32 *)(*(s32 *)(iVar8 + 0x480) + 0x354);
-  if (iVar1 != 9) {
-    if (iVar1 == 6) {
-      lVar3 = FUN_002159a8(param_1,*(u32 *)(iVar8 + 0x50),0xcb);
-      lVar4 = FUN_002159a8(param_1,*(u32 *)(iVar8 + 0x50),0xc9);
-      lVar5 = FUN_002159a8(param_1,*(u32 *)(iVar8 + 0x50),0xca);
-      if (lVar3 != 0) {
-        *(u32 *)((s32)lVar3 + 0x24) = 0xc47a0000;
+void StopPedDriveBy(TaskPed* ped) {
+  TaskPedVehicle* vehicle = ped->vehicle;
+  s32 vehicleType = vehicle->vehicleType;
+  if (vehicleType != 9) {
+    if (vehicleType == 6) {
+      TaskAnimAssoc* assocCB = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xcb);
+      TaskAnimAssoc* assocC9 = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xc9);
+      TaskAnimAssoc* assocCA = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xca);
+      if (assocCB != NULL) {
+        assocCB->currentTime = -1000.0f;
       }
-      if (lVar4 != 0) {
-        *(u32 *)((s32)lVar4 + 0x24) = 0xc47a0000;
+      if (assocC9 != NULL) {
+        assocC9->currentTime = -1000.0f;
       }
-      if (lVar5 == 0) {
-        iVar1 = *(s32 *)(iVar8 + 0x480);
+      if (assocCA != NULL) {
+        assocCA->currentTime = -1000.0f;
       }
-      else {
-        *(u32 *)((s32)lVar5 + 0x24) = 0xc47a0000;
-        iVar1 = *(s32 *)(iVar8 + 0x480);
-      }
-      uVar2 = *(u32 *)(iVar8 + 0x50);
-      uVar6 = (**(u64 (**)(...))(*(s32 *)(iVar1 + 0x5c) + 0xc0))();
-      FUN_00215868(1.0f,param_1,uVar2,uVar6,0xcc);
-      uVar7 = *(u64 *)(iVar8 + 0x1d8);
-      goto LAB_00217a54;
+      vehicle = ped->vehicle;
+      typedef u64 (*GetAnimGroupFn)(TaskPedVehicle*);
+      GetAnimGroupFn getAnimGroup = *(GetAnimGroupFn*)(vehicle->vtable + 0xc0);
+      u64 animGroup = getAnimGroup(vehicle);
+      FUN_00215868(1.0f, (u64)ped, ped->assocGroupId, animGroup, 0xcc);
+    } else {
+      FUN_00215868(4.0f, (u64)ped, ped->assocGroupId, 0, 99);
     }
-    FUN_00215868(4.0f,param_1,*(u32 *)(iVar8 + 0x50),0,99);
   }
-  uVar7 = *(u64 *)(iVar8 + 0x1d8);
-LAB_00217a54:
-  *(u64 *)(iVar8 + 0x1d8) = uVar7 & 0xfffffffffffffffeULL;
-  *(u64 *)(iVar8 + 0x1c8) = *(u64 *)(iVar8 + 0x1c8) & 0xfffffffffffffeffULL;
-  return;
+
+  ped->flags &= ~1ULL;
+  ped->stateFlags1C8 &= ~0x100ULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217950);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00217a88(s32 param_1)
-{
-  u32 uVar1;
-  u64 uVar2;
-  s64 lVar3;
-  
-  if (*(s32 *)(param_1 + 0x480) == 0) {
-    uVar2 = *(u64 *)(param_1 + 0x1d8);
+u32 CanPedDriveBy(TaskPed* ped) {
+  TaskPedVehicle* vehicle = ped->vehicle;
+  if (vehicle != NULL && (vehicle->flags & 0x1000000000000ULL) != 0) {
+    return 0;
   }
-  else {
-    if ((*(u64 *)(*(s32 *)(param_1 + 0x480) + 0x260) & 0x1000000000000ULL) != 0) {
-      return 0;
-    }
-    uVar2 = *(u64 *)(param_1 + 0x1d8);
+
+  if ((ped->flags & 8) == 0 || ped->vehicle == NULL) {
+    return 0;
   }
-  if ((uVar2 & 8) == 0) {
-    uVar1 = 0;
-  }
-  else if (*(s32 *)(param_1 + 0x480) == 0) {
-    uVar1 = 0;
-  }
-  else {
-    lVar3 = FUN_003e9418();
-    uVar1 = 1;
-    if (lVar3 == 0) {
-      uVar1 = 0;
-    }
-  }
-  return uVar1;
+
+  return (FUN_003e9418() != 0) ? 1 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217a88);
