@@ -2321,17 +2321,65 @@ s32 FUN_00412540(u8* script) {
 }
 
 #ifdef NON_MATCHING
+namespace {
+struct ScriptEntityView {
+    u8 pad00[0x30];
+    f32 posX;
+    f32 posY;
+    f32 posZ;
+    u8 pad3C[0x20];
+    void** vtable;
+    u8 pad60[0x88];
+    u64 entityFlags;
+};
+
+struct ScriptPedView {
+    u8 pad00[0x30];
+    f32 posX;
+    f32 posY;
+    f32 posZ;
+    u8 pad3C[0x20];
+    void** vtable;
+    u8 pad60[0x88];
+    u64 entityFlags;
+    u8 padF0[0x1B4];
+    u8* leader;
+    s32 followMode;
+    u8 pad2AC[0x1D4];
+    u8* vehicle;
+    u8 pad484[0x274];
+    u8* followers[32];
+    u8 pad778[0x02];
+    u16 numFollowers;
+    u8 pad77C[0x124];
+    u8* objectivePed;
+    s32 objectiveState;
+    u8 pad8A8[0x1C];
+    s32 pedState;
+};
+
+struct ScriptPlayerInfoView {
+    u8 pad00[0xE0];
+    u8 playerState;
+};
+
+inline void SetEntityPosition(void* entity, f32* pos) {
+    ScriptEntityView* view = reinterpret_cast<ScriptEntityView*>(entity);
+    ((void (*)(void*, f32*))view->vtable[15])(entity, pos);
+}
+} // namespace
+
 extern "C" s32 ScriptCmd_GetCharCoordinates(u8* script) __asm__("FUN_004125e0");
 s32 ScriptCmd_GetCharCoordinates(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* entity = ped;
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        entity = *(u8**)(ped + 0x480);
+    ScriptPedView* ped = reinterpret_cast<ScriptPedView*>(GetPed(PARAM_I(0)));
+    ScriptEntityView* entity = reinterpret_cast<ScriptEntityView*>(ped);
+    if (FUN_00219d50(reinterpret_cast<u8*>(ped)) != 0 && ped->vehicle != NULL) {
+        entity = reinterpret_cast<ScriptEntityView*>(ped->vehicle);
     }
-    PARAM_F(0) = *(f32*)(entity + 0x30);
-    PARAM_F(1) = *(f32*)(entity + 0x34);
-    PARAM_F(2) = *(f32*)(entity + 0x38);
+    PARAM_F(0) = entity->posX;
+    PARAM_F(1) = entity->posY;
+    PARAM_F(2) = entity->posZ;
     StoreParameters(script, 3);
     return 0;
 }
@@ -2341,19 +2389,18 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004125e0);
 
 #ifdef NON_MATCHING
 extern "C" void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOffset) __asm__("FUN_004126b0");
-extern "C" void FUN_004126b0(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOffset);
 void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOffset) {
+    ScriptPedView* pedView = reinterpret_cast<ScriptPedView*>(ped);
     u8* vehicle = NULL;
     if (FUN_00219d50(ped) != 0) {
-        vehicle = *(u8**)(ped + 0x480);
+        vehicle = pedView->vehicle;
     }
     if (vehicle != NULL) {
         if (noOffset == 0) {
             z += FUN_003c4b08(vehicle);
         }
         f32 pos[4] = { x, y, z, 0.0f };
-        void** vtable = *(void***)(vehicle + 0x5C);
-        ((void (*)(void*, f32*))vtable[15])(vehicle, pos);
+        SetEntityPosition(vehicle, pos);
         FUN_0025a428(pos, vehicle, script);
         return;
     }
@@ -2361,21 +2408,23 @@ void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unu
         z += FUN_003c4b08(ped);
     }
     f32 pos[4] = { x, y, z, 0.0f };
-    void** vtable = *(void***)(ped + 0x5C);
-    ((void (*)(void*, f32*))vtable[15])(ped, pos);
+    SetEntityPosition(ped, pos);
     FUN_0025a428(pos, ped, script);
-    u16 numFollowers = *(u16*)(ped + 0x77A);
-    if (numFollowers != 0) {
-        for (s32 i = 0; i < (s32)*(u16*)(ped + 0x77A); i++) {
-            u8* follower = *(u8**)(ped + 0x6F8 + i * 4);
+    if (pedView->numFollowers != 0) {
+        const u64 kSkipTeleportFlag = 0x4000000000000000ULL;
+        const s32 kObjectiveFollowInFormation = 0xF;
+        for (s32 i = 0; i < (s32)pedView->numFollowers; i++) {
+            u8* follower = pedView->followers[i];
+            ScriptPedView* followerView = reinterpret_cast<ScriptPedView*>(follower);
             if (FUN_0020c310(ped) == 0) {
-                if (*(u8**)(follower + 0x2A4) == ped && ((*(u64*)(follower + 0xE8) & 0x4000000000000000ULL) == 0)) {
+                if (followerView->leader == ped && ((followerView->entityFlags & kSkipTeleportFlag) == 0)) {
                     f32 followerPos[4] = { x, y, z, 0.0f };
-                    void** followerVtable = *(void***)(follower + 0x5C);
-                    ((void (*)(void*, f32*))followerVtable[15])(follower, followerPos);
+                    SetEntityPosition(follower, followerPos);
                     FUN_0027b5d8(follower);
                 }
-            } else if (*(u8**)(follower + 0x8A0) == ped && *(s32*)(follower + 0x8A4) == 0xF && ((*(u64*)(follower + 0xE8) & 0x4000000000000000ULL) == 0)) {
+            } else if (followerView->objectivePed == ped &&
+                       followerView->objectiveState == kObjectiveFollowInFormation &&
+                       ((followerView->entityFlags & kSkipTeleportFlag) == 0)) {
                 f32 followerPos[4];
                 PedAI_GetFormationPosition(followerPos, (PedFormationNode*)follower);
                 FUN_0025a428(followerPos, follower, script);
@@ -2383,17 +2432,16 @@ void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unu
                 f32 groundZ = FUN_001967f8(followerPos[0], followerPos[1], followerPos[2] + 1.0f, &foundGround);
                 if (foundGround != 0) {
                     followerPos[2] = groundZ + 1.0f;
-                    if (FUN_0018fc88(followerPos, ped + 0x30, 1, 0, 0, 1, 0, 0) != 0) {
-                        void** followerVtable = *(void***)(follower + 0x5C);
-                        ((void (*)(void*, f32*))followerVtable[15])(follower, followerPos);
+                    if (FUN_0018fc88(followerPos, &pedView->posX, 1, 0, 0, 1, 0, 0) != 0) {
+                        SetEntityPosition(follower, followerPos);
                     }
                 }
-            } else if (*(u8**)(follower + 0x2A4) == ped && ((*(u64*)(follower + 0xE8) & 0x4000000000000000ULL) == 0)) {
+            } else if (followerView->leader == ped && ((followerView->entityFlags & kSkipTeleportFlag) == 0)) {
                 f32 followerPos[4];
-                if (*(s32*)(follower + 0x2A8) == 0) {
-                    followerPos[0] = *(f32*)(ped + 0x30) + *(f32*)(follower + 0x30);
-                    followerPos[1] = *(f32*)(ped + 0x34) + *(f32*)(follower + 0x34);
-                    followerPos[2] = *(f32*)(ped + 0x38) + *(f32*)(follower + 0x38);
+                if (followerView->followMode == 0) {
+                    followerPos[0] = pedView->posX + followerView->posX;
+                    followerPos[1] = pedView->posY + followerView->posY;
+                    followerPos[2] = pedView->posZ + followerView->posZ;
                 } else {
                     PedAI_GetFormationPosition(followerPos, (PedFormationNode*)follower);
                 }
@@ -2402,9 +2450,8 @@ void Script_SetCharCoordinates(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unu
                 f32 groundZ = FUN_001967f8(followerPos[0], followerPos[1], followerPos[2] + 1.0f, &foundGround);
                 if (foundGround != 0) {
                     followerPos[2] = groundZ + 1.0f;
-                    if (FUN_0018fc88(followerPos, ped + 0x30, 1, 0, 0, 1, 0, 0) != 0) {
-                        void** followerVtable = *(void***)(follower + 0x5C);
-                        ((void (*)(void*, f32*))followerVtable[15])(follower, followerPos);
+                    if (FUN_0018fc88(followerPos, &pedView->posX, 1, 0, 0, 1, 0, 0) != 0) {
+                        SetEntityPosition(follower, followerPos);
                     }
                 }
             }
@@ -2461,13 +2508,13 @@ s32 Script_IsCharDead(u8* script) {
     bool isDead = false;
     if (ped != NULL) {
         if (FUN_0020c310(ped) == 0) {
-            s32 pedState = *(s32*)(ped + 0x8C4);
-            if (pedState != 0x3A && pedState != 0x39) {
+            ScriptPedView* pedView = reinterpret_cast<ScriptPedView*>(ped);
+            if (pedView->pedState != 0x3A && pedView->pedState != 0x39) {
                 isDead = true;
             }
         } else {
-            u8* playerInfo = FUN_00237fb0(ped);
-            isDead = (playerInfo[0xE0] != 1);
+            ScriptPlayerInfoView* playerInfo = reinterpret_cast<ScriptPlayerInfoView*>(FUN_00237fb0(ped));
+            isDead = (playerInfo->playerState != 1);
         }
     }
     UpdateCompareFlag(script, isDead);
