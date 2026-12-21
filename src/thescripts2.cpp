@@ -1038,21 +1038,33 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002589a8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00258c18(u8* script) {
-    if (script[0x20D] != 0 && D_004CD3D4 != 0 && *(s32*)(D_0048741C + D_004CD3D4) == 1) {
-        if (FUN_0024a650(D_004E4910 + (u8)D_004CD128 * 100) != 0 ||
-            FUN_0024a660(D_004E4910 + (u8)D_004CD128 * 100) != 0) {
-            u16 sp = *(u16*)(script + 0x204);
-            while (sp > 1) {
-                sp--;
+struct RunningScriptView {
+    u8 pad00[0x1FC];
+    u32 m_nField1FC;   // 0x1FC
+    u32 m_nField200;   // 0x200
+    u16 m_nSP;         // 0x204
+    u8 pad206[0x07];   // 0x206
+    u8 m_bFlag20D;     // 0x20D
+    u8 m_bFlag20E;     // 0x20E
+};
+
+void CheckMissionSkip(u8* scriptRaw) __asm__("FUN_00258c18");
+void CheckMissionSkip(u8* scriptRaw) {
+    RunningScriptView* script = (RunningScriptView*)scriptRaw;
+    if (script->m_bFlag20D != 0 && D_004CD3D4 != 0 && *(s32*)(D_0048741C + D_004CD3D4) == 1) {
+        u8* playerEntry = D_004E4910 + (u8)D_004CD128 * 100;
+        if (FUN_0024a650(playerEntry) != 0 || FUN_0024a660(playerEntry) != 0) {
+            u16 stackDepth = script->m_nSP;
+            while (stackDepth > 1) {
+                stackDepth--;
             }
-            *(u16*)(script + 0x204) = sp;
-            FUN_00256180(script);
-            *(u32*)(script + 0x1FC) = 0;
+            script->m_nSP = stackDepth;
+            FUN_00256180(scriptRaw);
+            script->m_nField1FC = 0;
             FUN_003af468();
             *(u32*)(D_0048741C + D_004CD3D4) = 0;
-            script[0x20E] = 1;
-            *(u32*)(script + 0x200) = 0;
+            script->m_bFlag20E = 1;
+            script->m_nField200 = 0;
         }
     }
 }
@@ -1061,29 +1073,50 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258c18);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00258d38(void* a, s16 b, s16 c) {
-    u8* p = (u8*)FUN_002852a8(b);
-    switch (c) {
-    case 0: return FUN_00287640(p);
-    case 1: return FUN_00287678(p);
-    case 2: return *(s16*)(p + 6);
-    case 3: return *(s16*)(p + 8);
-    case 4: return *(s16*)(p + 10);
-    case 5: return *(s16*)(p + 12);
-    case 6: return *(s16*)(p + 14);
-    case 7: return *(s16*)(p + 16);
-    case 8: return (s16)FUN_00287410(p);
-    case 9: return (s16)FUN_00287430(p);
-    case 10: return (s16)FUN_00287450(p);
-    case 11: return (s16)FUN_00287470(p);
-    case 12: return *(s16*)(p + 0x22);
-    case 13: return *(s16*)(p + 0x24);
-    case 14: return *(s16*)(p + 0x26);
-    case 15: return *(s16*)(p + 0x28);
-    case 16: return *(s16*)(p + 0x2A);
-    case 17: return *(s16*)(p + 0x2C);
-    case 18: return *(s16*)(p + 0x2E);
-    case 19: return *(s16*)(p + 0x30);
+struct ScriptStatEntry {
+    u8 pad00[0x06];
+    s16 m_nStat2;      // 0x06
+    s16 m_nStat3;      // 0x08
+    s16 m_nStat4;      // 0x0A
+    s16 m_nStat5;      // 0x0C
+    s16 m_nStat6;      // 0x0E
+    s16 m_nStat7;      // 0x10
+    u8 pad12[0x10];    // 0x12
+    s16 m_nStat12;     // 0x22
+    s16 m_nStat13;     // 0x24
+    s16 m_nStat14;     // 0x26
+    s16 m_nStat15;     // 0x28
+    s16 m_nStat16;     // 0x2A
+    s16 m_nStat17;     // 0x2C
+    s16 m_nStat18;     // 0x2E
+    s16 m_nStat19;     // 0x30
+};
+
+s32 GetScriptZoneStat(void* unused, s16 zoneIndex, s16 statId) __asm__("FUN_00258d38");
+s32 GetScriptZoneStat(void* unused, s16 zoneIndex, s16 statId) {
+    (void)unused;
+    ScriptStatEntry* entry = (ScriptStatEntry*)FUN_002852a8(zoneIndex);
+    switch (statId) {
+    case 0: return FUN_00287640(entry);
+    case 1: return FUN_00287678(entry);
+    case 2: return entry->m_nStat2;
+    case 3: return entry->m_nStat3;
+    case 4: return entry->m_nStat4;
+    case 5: return entry->m_nStat5;
+    case 6: return entry->m_nStat6;
+    case 7: return entry->m_nStat7;
+    case 8: return (s16)FUN_00287410(entry);
+    case 9: return (s16)FUN_00287430(entry);
+    case 10: return (s16)FUN_00287450(entry);
+    case 11: return (s16)FUN_00287470(entry);
+    case 12: return entry->m_nStat12;
+    case 13: return entry->m_nStat13;
+    case 14: return entry->m_nStat14;
+    case 15: return entry->m_nStat15;
+    case 16: return entry->m_nStat16;
+    case 17: return entry->m_nStat17;
+    case 18: return entry->m_nStat18;
+    case 19: return entry->m_nStat19;
     default: return 0;
     }
 }
@@ -1093,21 +1126,23 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258d38);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (jump table in rodata)
-s32 FUN_00258e60(void* a, s32 b, s32 c) {
-    if (b == -1) {
+s32 CheckMissionZonePair(void* unused, s32 zoneId, s32 category) __asm__("FUN_00258e60");
+s32 CheckMissionZonePair(void* unused, s32 zoneId, s32 category) {
+    (void)unused;
+    if (zoneId == -1) {
         return 0;
     }
-    if (c == 0x31) {
-        if (b >= 0) {
-            if (b < 0xC) {
+    if (category == 0x31) {
+        if (zoneId >= 0) {
+            if (zoneId < 0xC) {
                 return 1;
             }
-            if (b < 0x31) {
+            if (zoneId < 0x31) {
                 return 0;
             }
         }
-    } else if (c == 0x32) {
-        switch (b) {
+    } else if (category == 0x32) {
+        switch (zoneId) {
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
         case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15:
         case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23:
