@@ -630,6 +630,7 @@ void RelocateResourceChunk(void* context, s32 headerAddr, s32 baseAddr) __asm__(
 void FUN_00324c00(void*, void*);
 void FUN_00324c38(s32, s32);
 void InitMultiplayerModelInfo(s32 enabled, s32 flags) __asm__("FUN_00324c78");
+CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) __asm__("FUN_00324d08");
 void FUN_003271e8(void*);
 void* FUN_00328278(void*, s32);
 void FUN_003282a8(void*, void*);
@@ -2536,10 +2537,10 @@ void FUN_00324c58(void) {
 #ifdef NON_MATCHING
 void InitMultiplayerModelInfo(s32 enabled, s32 flags) {
     if (flags == 0xFFFF && enabled != 0) {
-        u8* modelInfo = D_006EE1C8;
+        CXtraCompsModelInfo* modelInfo = (CXtraCompsModelInfo*)D_006EE1C8;
         FUN_001ce8e0(modelInfo, 2);
-        *(s32*)(modelInfo + 0x2C) = -1;
-        *(void**)(modelInfo + 0x24) = &D_00490CA8;
+        modelInfo->field_2C = -1;
+        modelInfo->m_vtable = &D_00490CA8;
         RegisterVtableEntry(D_006EE208, D_004B7690, modelInfo, 0x28);
     }
 }
@@ -2552,14 +2553,14 @@ void FUN_00324ce8(void) {
 }
 
 #ifdef NON_MATCHING
-CPed* FUN_00324d08(CPed* ped, s32 modelOrCopType, s32 modifier) {
+CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
     FUN_001ed840(ped, 6);
-    ped->m_nUnk928 = modelOrCopType;
+    ped->m_nUnk928 = copType;
     ped->m_vtable = &D_00490CE0;
 
     s32 secondaryWeapon;
     s32 defaultWeapon;
-    switch (modelOrCopType) {
+    switch (copType) {
         case 0:
             defaultWeapon = 8;
             goto init_default_ped;
