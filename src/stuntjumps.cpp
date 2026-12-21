@@ -860,8 +860,546 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026ba60);
 #endif
 
+#ifdef NON_MATCHING
+struct PauseMapPage {
+    u8 pad00[0x10];
+    s32 viewLeft;      // 0x10
+    s32 viewTop;       // 0x14
+    s32 viewRight;     // 0x18
+    s32 viewBottom;    // 0x1c
+    u8 pad20[0xbc];
+    u8 legendSubMenu;  // 0xdc
+    u8 padDD[0x07];
+    f32 mapOffsetX;    // 0xe4
+    f32 mapOffsetY;    // 0xe8
+    u32 zoomStartTime; // 0xec
+    f32 zoom;          // 0xf0
+    f32 cursorX;       // 0xf4
+    f32 cursorY;       // 0xf8
+    f32 scrollSpeed;   // 0xfc
+    f32 zoomStep;      // 0x100
+    f32 minZoom;       // 0x104
+    f32 maxZoom;       // 0x108
+    s32 playScrollSfx; // 0x10c
+    u8 initialized;    // 0x110
+    u8 legendLock;     // 0x111
+};
+
+static inline f32 ClampF(f32 val, f32 lo, f32 hi) {
+    if (val < lo) {
+        val = lo;
+    }
+    if (val > hi) {
+        val = hi;
+    }
+    return val;
+}
+
+static inline f32 MinF(f32 a, f32 b) {
+    return (a < b) ? a : b;
+}
+
+static inline f32 MaxF(f32 a, f32 b) {
+    return (a > b) ? a : b;
+}
+
+static inline u32 GetRadar(void) {
+    if (D_0048F548 == 0) {
+        FUN_00471a48();
+    }
+    return D_0048F548;
+}
+
+static inline u32 GetMenu(void) {
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    return D_0048F3D0;
+}
+
+static inline void CalcMapCursorScreenPos(const PauseMapPage* page, f32* out) {
+    out[0] = (f32)(page->viewRight / 2) + page->cursorX + 1.0f;
+    out[1] = (f32)(page->viewBottom / 2) + page->cursorY;
+}
+
+void UpdateMapScreen(PauseMapPage* page) __asm__("FUN_0026be00");
+void UpdateMapScreen(PauseMapPage* page) {
+    if (D_00487A60 != 0) {
+        return;
+    }
+
+    if (FUN_004109a0(page) == 0) {
+        page->legendLock = 1;
+        return;
+    }
+
+    u32 radar = GetRadar();
+    FUN_00111130(radar);
+    radar = GetRadar();
+    *reinterpret_cast<f32*>(radar + 0x1adc) = page->mapOffsetX;
+    *reinterpret_cast<f32*>(radar + 0x1ae0) = page->mapOffsetY;
+    radar = GetRadar();
+    *reinterpret_cast<f32*>(radar + 0x1ae4) = page->zoom;
+
+    if (D_00510380 == 0) {
+        D_00510380 = 1;
+        D_00510378 = 0.0f;
+        D_0051037C = 0.0f;
+    }
+
+    if (page->initialized == 0) {
+        if (FUN_0024a430() != NULL) {
+            page->zoomStartTime = D_00488280;
+        }
+        page->initialized = 1;
+        radar = GetRadar();
+        f32 screenPos[2];
+        f32 radarPos[4];
+        CalcMapCursorScreenPos(page, screenPos);
+        FUN_00114978(radar, radarPos, screenPos);
+        radar = GetRadar();
+        FUN_00114d80(1.0f, radar, &D_00510378, radarPos);
+    }
+
+    radar = GetRadar();
+    f32 targetPos[4];
+    f32 tmpWorld[4];
+    f32 storedX = *reinterpret_cast<f32*>(radar + 0x1af0);
+    f32 storedY = *reinterpret_cast<f32*>(radar + 0x1af4);
+    f32 storedZ = *reinterpret_cast<f32*>(radar + 0x1af8);
+    f32 storedW = *reinterpret_cast<f32*>(radar + 0x1afc);
+
+    f32 stickX = 0.0f;
+    f32 stickY = 0.0f;
+    if (storedX == 0.0f && storedY == 0.0f && storedZ == 0.0f) {
+        f32* playerPos = FUN_0024a4d0();
+        targetPos[0] = playerPos[0];
+        targetPos[1] = playerPos[1];
+        targetPos[2] = playerPos[2];
+        targetPos[3] = playerPos[3];
+    } else {
+        targetPos[0] = storedX;
+        targetPos[1] = storedY;
+        targetPos[2] = storedZ;
+        targetPos[3] = storedW;
+        tmpWorld[0] = targetPos[0];
+        tmpWorld[1] = targetPos[1];
+        tmpWorld[2] = targetPos[2];
+        tmpWorld[3] = targetPos[3];
+    }
+
+    if (FUN_0024a430() != NULL) {
+        f32 radarOut[4];
+        f32 screenOut[2];
+        radar = GetRadar();
+        tmpWorld[0] = targetPos[0];
+        tmpWorld[1] = targetPos[1];
+        FUN_00114c98(1.0f, radar, radarOut, tmpWorld);
+        radar = GetRadar();
+        FUN_00114758(radar, screenOut, radarOut);
+    }
+
+    bool autoZoomOut = false;
+    bool autoZoomIn = false;
+    f32 zoomDelta = 0.0f;
+    if (page->zoomStartTime != 0 && D_00488280 < page->zoomStartTime + 0x4b0U) {
+        f32 t = 1.0f - FUN_0026dcb8(static_cast<f32>(static_cast<s32>(page->zoomStartTime - (D_00488280 - 0x4b0))) * 0.00083333335f);
+        if (page->zoom > 400.0f) {
+            autoZoomOut = true;
+        } else if (page->zoom < 400.0f) {
+            autoZoomIn = true;
+        }
+
+        radar = GetRadar();
+        f32 screenPos[2];
+        f32 radarPos[4];
+        f32 worldPos[4];
+        CalcMapCursorScreenPos(page, screenPos);
+        FUN_00114978(radar, radarPos, screenPos);
+        radar = GetRadar();
+        FUN_00114d80(1.0f, radar, worldPos, radarPos);
+
+        f32 interpWorld[2];
+        f32 interpRadar[2];
+        f32 interpScreen[2];
+        interpWorld[0] = D_00510378 + (targetPos[0] - D_00510378) * t;
+        interpWorld[1] = D_0051037C + (targetPos[1] - D_0051037C) * t;
+        radar = GetRadar();
+        FUN_00114c98(1.0f, radar, interpRadar, interpWorld);
+        radar = GetRadar();
+        FUN_00114758(radar, interpScreen, interpRadar);
+
+        f32 curScreen[2];
+        CalcMapCursorScreenPos(page, curScreen);
+        stickX = interpScreen[0] - curScreen[0];
+        stickY = interpScreen[1] - curScreen[1];
+        zoomDelta = (t * 290.0f + 110.0f) - page->zoom;
+    }
+
+    u8* pad = FUN_002852a8(0);
+    if (FUN_00286b78(pad) != 0) {
+        FUN_002af150(GetMenu(), 0);
+        FUN_002af160(GetMenu(), 1);
+    }
+
+    pad = FUN_002852a8(0);
+    if (*reinterpret_cast<s16*>(pad + 0x2a) == 0 && *reinterpret_cast<s16*>(pad + 0x5a) != 0) {
+        u32 menu = GetMenu();
+        if (FUN_002af158(menu) == 0 && page->legendLock == 0) {
+            u32 cur = FUN_002af148(GetMenu());
+            FUN_002af150(GetMenu(), cur ^ 1);
+        } else {
+            FUN_002af160(GetMenu(), 0);
+        }
+    }
+
+    if (FUN_002af158(GetMenu()) != 0) {
+        bool up = (FUN_00287358(FUN_002852a8(0)) != 0) || (FUN_00287530(FUN_002852a8(0)) != 0);
+        bool down = (FUN_002873b0(FUN_002852a8(0)) != 0) || (FUN_00287580(FUN_002852a8(0)) != 0);
+        if (up || down) {
+            if (page->legendSubMenu == 1) {
+                u32 cur = FUN_002af3d0(GetMenu());
+                FUN_002af3e0(GetMenu(), cur ^ 1);
+            } else {
+                s32 idx = FUN_002af3e8(GetMenu());
+                s32 nextIdx = up ? (idx - 1) : (idx + 1);
+                FUN_002af3f0(GetMenu(), nextIdx);
+            }
+        }
+
+        if (D_00488060 == 0) {
+            page->legendSubMenu = 0;
+        } else {
+            bool leftOrRight =
+                (FUN_00287300(FUN_002852a8(0)) != 0) ||
+                (FUN_002874e0(FUN_002852a8(0)) != 0) ||
+                (FUN_002872a8(FUN_002852a8(0)) != 0) ||
+                (FUN_00287490(FUN_002852a8(0)) != 0);
+            if (leftOrRight) {
+                page->legendSubMenu = (page->legendSubMenu == 0) ? 1 : 0;
+            }
+        }
+    }
+
+    pad = FUN_002852a8(0);
+    if (*reinterpret_cast<s16*>(pad + 0x26) != 0 && *reinterpret_cast<s16*>(pad + 0x56) == 0) {
+        FUN_002fa808(D_00520D60, 0xaa, 0);
+        if (FUN_002af168(GetMenu()) == 0) {
+            f32 screenPos[2];
+            f32 radarPos[4];
+            f32 worldPos[4];
+            radar = GetRadar();
+            CalcMapCursorScreenPos(page, screenPos);
+            FUN_00114978(radar, radarPos, screenPos);
+            radar = GetRadar();
+            FUN_00114d80(1.0f, radar, worldPos, radarPos);
+
+            f32 waypointPos[3];
+            waypointPos[0] = worldPos[0];
+            waypointPos[1] = worldPos[1];
+            waypointPos[2] = 0.0f;
+            FUN_002af3b0(GetMenu(), waypointPos);
+
+            radar = GetRadar();
+            u32 blip = FUN_00115030(radar, waypointPos);
+            FUN_002af130(GetMenu(), blip);
+            if (FUN_002af128(GetMenu()) != 0) {
+                FUN_002af170(GetMenu(), 1);
+            }
+        } else {
+            FUN_002af170(GetMenu(), 0);
+            radar = GetRadar();
+            u32 blip = FUN_002af128(GetMenu());
+            FUN_001153b0(radar, blip);
+            FUN_002af130(GetMenu(), 0);
+        }
+    }
+
+    // Zoom out (L1) or auto-zoom in
+    pad = FUN_002852a8(0);
+    bool l1Held = (*reinterpret_cast<s16*>(pad + 0x0e) != 0) && (*reinterpret_cast<s16*>(FUN_002852a8(0) + 0x0a) == 0);
+    if ((l1Held && !autoZoomOut) || autoZoomIn) {
+        f32 step = autoZoomIn ? zoomDelta : page->zoomStep;
+        if (page->zoom + step < page->maxZoom) {
+            f32 screenPos[2];
+            f32 radarPos[4];
+            f32 newScreen[2];
+            radar = GetRadar();
+            CalcMapCursorScreenPos(page, screenPos);
+            FUN_00114978(radar, radarPos, screenPos);
+
+            page->zoom += step;
+            f32 maxOff = page->zoom - page->minZoom;
+            bool movedY = false;
+            bool movedX = false;
+
+            if (page->cursorY != 0.0f && AbsF(page->cursorY) > 0.01f) {
+                page->mapOffsetY = (page->cursorY < 0.0f) ? (114.0f + maxOff) : (114.0f - maxOff);
+                movedY = true;
+            } else if (page->mapOffsetY != 114.0f) {
+                page->mapOffsetY = (page->mapOffsetY - 114.0f) * ((page->zoom + page->zoomStep) / page->zoom) + 114.0f;
+            }
+
+            if (page->cursorX != 0.0f && AbsF(page->cursorX) > 0.01f) {
+                page->mapOffsetX = (page->cursorX < 0.0f) ? (240.0f + maxOff) : (240.0f - maxOff);
+                movedX = true;
+            } else if (page->mapOffsetX != 240.0f) {
+                page->mapOffsetX = (page->mapOffsetX - 240.0f) * ((page->zoom + page->zoomStep) / page->zoom) + 240.0f;
+            }
+
+            radar = GetRadar();
+            FUN_00114758(radar, newScreen, radarPos);
+            f32 dx = newScreen[0] - static_cast<f32>(page->viewRight / 2 + 1);
+            f32 dy = newScreen[1] - static_cast<f32>(page->viewBottom) * 0.5f;
+
+            if (page->cursorX >= 0.0f && dx < 0.0f) {
+                page->cursorX = 0.0f;
+            } else if (page->cursorX <= 0.0f && dx > 0.0f) {
+                page->cursorX = 0.0f;
+            } else if (movedX && ((dx > 0.0f && page->mapOffsetX < 0.0f) || (dx < 0.0f && page->mapOffsetX > 0.0f))) {
+                page->cursorX = dx;
+            }
+
+            if (page->cursorY >= 0.0f && dy < 0.0f) {
+                page->cursorY = 0.0f;
+            } else if (page->cursorY <= 0.0f && dy > 0.0f) {
+                page->cursorY = 0.0f;
+            } else if (movedY && ((dy > 0.0f && page->mapOffsetY < 0.0f) || (dy < 0.0f && page->mapOffsetY > 0.0f))) {
+                page->cursorY = dy;
+            }
+
+            s32 halfH = page->viewBottom / 2;
+            s32 halfW = page->viewRight / 2;
+            page->cursorY = ClampF(page->cursorY, static_cast<f32>(1 - halfH), static_cast<f32>(halfH));
+            page->cursorX = ClampF(page->cursorX, static_cast<f32>(1 - halfW), static_cast<f32>(halfW - 1));
+        }
+    }
+
+    // Zoom in (R1) or auto-zoom out
+    pad = FUN_002852a8(0);
+    bool r1Held = (*reinterpret_cast<s16*>(pad + 0x0a) != 0) && (*reinterpret_cast<s16*>(FUN_002852a8(0) + 0x0e) == 0);
+    if ((r1Held && !autoZoomIn) || autoZoomOut) {
+        f32 step = autoZoomOut ? zoomDelta : -page->zoomStep;
+        if (page->zoom > page->minZoom) {
+            f32 screenPos[2];
+            f32 radarPos[4];
+            f32 newScreen[2];
+            radar = GetRadar();
+            CalcMapCursorScreenPos(page, screenPos);
+            FUN_00114978(radar, radarPos, screenPos);
+
+            page->zoom += step;
+            f32 maxOff = page->zoom - page->minZoom;
+            f32 maxY = 114.0f + maxOff;
+            f32 minY = 114.0f - maxOff;
+            f32 maxX = 240.0f + maxOff;
+            f32 minX = 240.0f - maxOff;
+            bool movedY = false;
+            bool movedX = false;
+
+            if (page->cursorY != 0.0f && AbsF(page->cursorY) > 0.01f) {
+                page->mapOffsetY = (page->cursorY < 0.0f) ? maxY : minY;
+                movedY = true;
+            } else {
+                if (page->mapOffsetY != 114.0f) {
+                    page->mapOffsetY = (page->mapOffsetY - 114.0f) * ((page->zoom - page->zoomStep) / page->zoom) + 114.0f;
+                }
+                if (page->mapOffsetY > maxY || page->mapOffsetY < minY) {
+                    page->mapOffsetY = ClampF(page->mapOffsetY, minY, maxY);
+                    movedY = true;
+                }
+            }
+
+            if (page->cursorX != 0.0f && AbsF(page->cursorX) > 0.01f) {
+                page->mapOffsetX = (page->cursorX < 0.0f) ? maxX : minX;
+                movedX = true;
+            } else {
+                if (page->mapOffsetX != 240.0f) {
+                    page->mapOffsetX = (page->mapOffsetX - 240.0f) * ((page->zoom - page->zoomStep) / page->zoom) + 240.0f;
+                }
+                if (page->mapOffsetX > maxX || page->mapOffsetX < minX) {
+                    page->mapOffsetX = ClampF(page->mapOffsetX, minX, maxX);
+                    movedX = true;
+                }
+            }
+
+            radar = GetRadar();
+            FUN_00114758(radar, newScreen, radarPos);
+            f32 dx = newScreen[0] - static_cast<f32>(page->viewRight / 2 + 1);
+            f32 dy = newScreen[1] - static_cast<f32>(page->viewBottom) * 0.5f;
+
+            if (page->cursorX > 0.0f && dx < 0.0f) {
+                page->cursorX = 0.0f;
+            } else if (page->cursorX < 0.0f && dx > 0.0f) {
+                page->cursorX = 0.0f;
+            } else if (movedX && ((dx > 0.0f && page->mapOffsetX < 0.0f) || (dx < 0.0f && page->mapOffsetX > 0.0f))) {
+                page->cursorX = dx;
+            }
+
+            if (page->cursorY > 0.0f && dy < 0.0f) {
+                page->cursorY = 0.0f;
+            } else if (page->cursorY < 0.0f && dy > 0.0f) {
+                page->cursorY = 0.0f;
+            } else if (movedY && ((dy > 0.0f && page->mapOffsetY < 0.0f) || (dy < 0.0f && page->mapOffsetY > 0.0f))) {
+                page->cursorY = dy;
+            }
+
+            s32 halfH = page->viewBottom / 2;
+            s32 halfW = page->viewRight / 2;
+            page->cursorY = ClampF(page->cursorY, static_cast<f32>(1 - halfH), static_cast<f32>(halfH));
+            page->cursorX = ClampF(page->cursorX, static_cast<f32>(1 - halfW), static_cast<f32>(halfW - 1));
+        }
+    }
+
+    // D-pad / analog stick panning
+    bool scrolled = false;
+    f32 speed = 0.0f;
+
+    // Up
+    bool panUpInput = (FUN_00287410(FUN_002852a8(0)) != 0) || (FUN_00285858(FUN_002852a8(0)) < 0);
+    if ((panUpInput && FUN_002af158(GetMenu()) == 0) || stickY < 0.0f) {
+        if (stickY < 0.0f) {
+            speed = -stickY;
+        } else {
+            if (FUN_00287410(FUN_002852a8(0)) != 0) {
+                speed = page->scrollSpeed;
+            }
+            if (FUN_00285858(FUN_002852a8(0)) < 0) {
+                speed = static_cast<f32>(FUN_00285858(FUN_002852a8(0))) * -0.0625f;
+            }
+        }
+        scrolled = true;
+        if ((page->cursorY == 0.0f || AbsF(page->cursorY) < 0.01f) &&
+            page->mapOffsetY < (page->zoom - page->minZoom) + 114.0f) {
+            page->mapOffsetY += speed;
+        } else if (page->cursorY > 0.0f && page->cursorY - speed < 0.0f && page->zoom > page->minZoom) {
+            page->cursorY = 0.0f;
+        } else {
+            f32 minC = static_cast<f32>(1 - page->viewBottom / 2);
+            page->cursorY = MaxF(page->cursorY - speed, minC);
+        }
+    }
+
+    // Down
+    bool panDownInput = (FUN_00287430(FUN_002852a8(0)) != 0) || (FUN_00285858(FUN_002852a8(0)) > 0);
+    if ((panDownInput && FUN_002af158(GetMenu()) == 0) || stickY > 0.0f) {
+        if (stickY > 0.0f) {
+            speed = stickY;
+        } else {
+            if (FUN_00287430(FUN_002852a8(0)) != 0) {
+                speed = page->scrollSpeed;
+            }
+            if (FUN_00285858(FUN_002852a8(0)) > 0) {
+                speed = static_cast<f32>(FUN_00285858(FUN_002852a8(0))) * 0.0625f;
+            }
+        }
+        scrolled = true;
+        if ((page->cursorY == 0.0f || AbsF(page->cursorY) < 0.01f) &&
+            page->mapOffsetY > 114.0f - (page->zoom - page->minZoom)) {
+            page->mapOffsetY -= speed;
+        } else if (page->cursorY < 0.0f && page->cursorY + speed > 0.0f && page->zoom > page->minZoom) {
+            page->cursorY = 0.0f;
+        } else {
+            f32 maxC = static_cast<f32>(page->viewBottom / 2);
+            page->cursorY = MinF(page->cursorY + speed, maxC);
+        }
+    }
+
+    // Left
+    bool panLeftInput = (FUN_00287450(FUN_002852a8(0)) != 0) || (FUN_00285700(FUN_002852a8(0)) < 0);
+    if ((panLeftInput && FUN_002af158(GetMenu()) == 0) || stickX < 0.0f) {
+        if (stickX < 0.0f) {
+            speed = -stickX;
+        } else {
+            if (FUN_00287450(FUN_002852a8(0)) != 0) {
+                speed = page->scrollSpeed;
+            }
+            if (FUN_00285700(FUN_002852a8(0)) < 0) {
+                speed = static_cast<f32>(FUN_00285700(FUN_002852a8(0))) * -0.0625f;
+            }
+        }
+        scrolled = true;
+        if ((page->cursorX == 0.0f || AbsF(page->cursorX) < 0.01f) &&
+            page->mapOffsetX < (page->zoom - page->minZoom) + 240.0f) {
+            page->mapOffsetX += speed;
+        } else if (page->cursorX > 0.0f && page->cursorX - speed < 0.0f && page->zoom > page->minZoom) {
+            page->cursorX = 0.0f;
+        } else {
+            f32 minC = static_cast<f32>(1 - page->viewRight / 2);
+            page->cursorX = MaxF(page->cursorX - speed, minC);
+        }
+    }
+
+    // Right
+    bool panRightInput = (FUN_00287470(FUN_002852a8(0)) != 0) || (FUN_00285700(FUN_002852a8(0)) > 0);
+    if ((panRightInput && FUN_002af158(GetMenu()) == 0) || stickX > 0.0f) {
+        if (stickX > 0.0f) {
+            speed = stickX;
+        } else {
+            if (FUN_00287470(FUN_002852a8(0)) != 0) {
+                speed = page->scrollSpeed;
+            }
+            if (FUN_00285700(FUN_002852a8(0)) > 0) {
+                speed = static_cast<f32>(FUN_00285700(FUN_002852a8(0))) * 0.0625f;
+            }
+        }
+        scrolled = true;
+        if ((page->cursorX == 0.0f || AbsF(page->cursorX) < 0.01f) &&
+            page->mapOffsetX > 240.0f - (page->zoom - page->minZoom)) {
+            page->mapOffsetX -= speed;
+        } else if (page->cursorX < 0.0f && page->cursorX + speed > 0.0f && page->zoom > page->minZoom) {
+            page->cursorX = 0.0f;
+        } else {
+            f32 maxC = static_cast<f32>(page->viewRight / 2 - 1);
+            page->cursorX = MinF(page->cursorX + speed, maxC);
+        }
+    }
+
+    // Clamp cursor to world bounds
+    f32 boundWorld[2];
+    f32 boundRadar[2];
+    f32 boundScreen[2];
+
+    boundWorld[0] = -1900.0f;
+    boundWorld[1] = -1880.0f;
+    radar = GetRadar();
+    FUN_00114c98(1.0f, radar, boundRadar, boundWorld);
+    radar = GetRadar();
+    FUN_00114758(radar, boundScreen, boundRadar);
+    f32 boundMinY = MaxF(boundScreen[1] - static_cast<f32>(page->viewBottom) * 0.5f, 0.0f);
+    f32 boundMaxX = MinF(boundScreen[0] - static_cast<f32>(page->viewRight / 2 + 1), 0.0f);
+    page->cursorY = MinF(page->cursorY, boundMinY);
+    page->cursorX = MaxF(page->cursorX, boundMaxX);
+
+    boundWorld[0] = 1150.0f;
+    boundWorld[1] = 1900.0f;
+    radar = GetRadar();
+    FUN_00114c98(1.0f, radar, boundRadar, boundWorld);
+    radar = GetRadar();
+    FUN_00114758(radar, boundScreen, boundRadar);
+    f32 boundMaxY = MinF(boundScreen[1] - static_cast<f32>(page->viewBottom) * 0.5f, 0.0f);
+    f32 boundMinX = MaxF(boundScreen[0] - static_cast<f32>(page->viewRight / 2 + 1), 0.0f);
+    page->cursorY = MaxF(page->cursorY, boundMaxY);
+    page->cursorX = MinF(page->cursorX, boundMinX);
+
+    if (scrolled) {
+        if (page->playScrollSfx != 0) {
+            page->playScrollSfx = 0;
+            FUN_002fa808(D_00520D60, 0xc5, 0);
+        }
+    } else {
+        page->playScrollSfx = 1;
+    }
+
+    FUN_001112b8(GetRadar());
+    if (page->legendLock != 0 && *reinterpret_cast<s16*>(FUN_002852a8(0) + 0x2a) == 0) {
+        page->legendLock = 0;
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026be00);
+#endif
 
 f32 FUN_0026dcb8(f32 t) {
     f32 t3 = t * t * t;
