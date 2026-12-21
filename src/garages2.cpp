@@ -6121,14 +6121,15 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ded8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041df58(u8* script) {
+s32 Script_SetPedFlag6F0Bit33(u8* script) __asm__("FUN_0041df58");
+s32 Script_SetPedFlag6F0Bit33(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(FUN_00471788(D_00487A94, PARAM_I(0)));
     if (ped != NULL) {
         if (PARAM_I(1) == 0) {
-            *(u64*)(ped + 0x6F0) &= ~0x200000000ULL;
+            ped->m_nFlags6F0 &= ~0x200000000ULL;
         } else {
-            *(u64*)(ped + 0x6F0) |= 0x200000000ULL;
+            ped->m_nFlags6F0 |= 0x200000000ULL;
         }
     }
     return 0;
@@ -6168,10 +6169,11 @@ s32 FUN_0041e0d0(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041e158(u8* script) {
+s32 Script_IsCharOnFire(u8* script) __asm__("FUN_0041e158");
+s32 Script_IsCharOnFire(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, *(s32*)(ped + 0x6B0) != 0);
+    CPed* ped = reinterpret_cast<CPed*>(FUN_00471788(D_00487A94, PARAM_I(0)));
+    UpdateCompareFlag(script, ped->m_pFire != NULL);
     return 0;
 }
 #else
@@ -6179,13 +6181,14 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e158);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041e228(u8* script) {
+s32 Script_SetPedFlags2Bit35(u8* script) __asm__("FUN_0041e228");
+s32 Script_SetPedFlags2Bit35(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(FUN_00471788(D_00487A94, PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D8) &= ~0x800000000ULL;
+        ped->m_nPedFlags2 &= ~0x800000000ULL;
     } else {
-        *(u64*)(ped + 0x1D8) |= 0x800000000ULL;
+        ped->m_nPedFlags2 |= 0x800000000ULL;
     }
     return 0;
 }
