@@ -904,8 +904,168 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026dcf0);
 #endif
 
+#ifdef NON_MATCHING
+void DrawPauseMapInfo(u8* page) __asm__("FUN_0026de08");
+void DrawPauseMapInfo(u8* page) {
+    u8 color[16];
+    u8 clipRect1[16];
+    f32 outPos[2];
+    f32 screenPos[4];
+    f32 queryPos[3];
+    u8 textOut[512];
+    u8 clipRect2[16];
+    u8 bgColor[16];
+
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af148(D_0048F3D0) != 0) {
+        f32 boxHeight = 22.0f;
+        if (D_0048F548 == 0) {
+            FUN_00471a48();
+        }
+        u16 count = *reinterpret_cast<u16*>(D_0048F548 + 0x268);
+        f32 negHalfCount = -static_cast<f32>(count - 1) * 0.5f;
+        s32 rows = static_cast<s32>(-FUN_0044a1e8(negHalfCount));
+        for (s32 i = 0; i < rows; i++) {
+            boxHeight += 16.0f;
+        }
+
+        FUN_003f4000(1);
+        FUN_003f3c30();
+        FUN_003f40b0(0.6f);
+
+        u8* col = page + 0x50;
+        FUN_00470e40(color, col[0], col[1], col[2], col[3]);
+        FUN_003f4020(color);
+
+        if (D_0048A2A0 == 0) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        u32 legendTitle = FUN_003fb1a8(D_0048A2A0, D_004AFD68);
+        s32 x = 0x2b;
+        s32 y = 0x3b;
+        s32 idx = 1;
+        s32 colCount = 0;
+
+        FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, clipRect1);
+        FUN_003f4308(legendTitle, 0, clipRect1, 1);
+
+        s32 titleLines = static_cast<s32>(FUN_003f4138());
+        f32 lineHeight = 0.0f;
+        f32 titleOffset = static_cast<f32>(titleLines) * lineHeight + 8.0f;
+        boxHeight += titleOffset;
+
+        FUN_002bf1d8(13.0f, boxHeight + 45.0f, 467.0f, 45.0f, color);
+        FUN_003287d8(bgColor, 100, 100, 100, 190);
+        FUN_003e0b10(color, bgColor, 1);
+
+        while (true) {
+            if (D_0048F548 == 0) {
+                FUN_00471a48();
+            }
+            if (idx >= *reinterpret_cast<u16*>(D_0048F548 + 0x268)) {
+                break;
+            }
+            if (D_0048F548 == 0) {
+                FUN_00471a48();
+            }
+            s32 radarPtr = D_0048F548;
+            if (D_0048F548 == 0) {
+                FUN_00471a48();
+            }
+            u64 iconEntry = *reinterpret_cast<u64*>(D_0048F548 + idx * 8 + 0x0c);
+            if (FUN_00112498(radarPtr, x, y, iconEntry) != 0) {
+                y = static_cast<s32>(static_cast<f32>(y) + 16.0f);
+            } else {
+                colCount++;
+                if (colCount == 2) {
+                    rows--;
+                    colCount = 0;
+                }
+            }
+            if (idx == rows) {
+                x = 0xf0;
+                y = 0x3b;
+            }
+            idx++;
+        }
+
+        if (D_0048F548 == 0) {
+            FUN_00471a48();
+        }
+        FUN_0045cfb8(reinterpret_cast<void*>(D_0048F548 + 0x264), 0, 4);
+
+        if (D_0048A2A0 == 0) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        u32 legendTitle2 = FUN_003fb1a8(D_0048A2A0, D_004AFD68);
+        FUN_003f3d10(legendTitle2, 0x2b, static_cast<s32>((boxHeight + 45.0f) - titleOffset));
+    }
+
+    if (D_0048F548 == 0) {
+        FUN_00471a48();
+    }
+    s32 viewLeft = *reinterpret_cast<s32*>(page + 0x10);
+    s32 viewTop = *reinterpret_cast<s32*>(page + 0x14);
+    s32 viewRight = *reinterpret_cast<s32*>(page + 0x18);
+    s32 viewBottom = *reinterpret_cast<s32*>(page + 0x1c);
+    f32 cursorX = *reinterpret_cast<f32*>(page + 0xf4);
+    f32 cursorY = *reinterpret_cast<f32*>(page + 0xf8);
+
+    screenPos[0] = static_cast<f32>(viewRight / 2) + cursorX + 1.0f;
+    screenPos[1] = static_cast<f32>(viewBottom / 2) + cursorY;
+    FUN_00114978(D_0048F548, reinterpret_cast<f32*>(color), screenPos);
+
+    if (D_0048F548 == 0) {
+        FUN_00471a48();
+    }
+    FUN_00114d80(1.0f, D_0048F548, outPos, reinterpret_cast<f32*>(color));
+
+    queryPos[0] = outPos[0];
+    queryPos[1] = outPos[1];
+    queryPos[2] = 25.0f;
+
+    s32 zone = 0;
+    if (FUN_00367528(D_00488C60, queryPos, *reinterpret_cast<s32*>(D_00488C60 + 0xc)) != 0) {
+        zone = FUN_00367c98(D_00488C60, queryPos, 1, 0);
+    }
+
+    if (zone != 0) {
+        FUN_001a76f8(textOut, FUN_003673f8(zone));
+    } else {
+        if (D_0048A2A0 == 0) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        FUN_001a76f8(textOut, FUN_003fb1a8(D_0048A2A0, D_004AFD70));
+    }
+
+    FUN_003f4000(2);
+    FUN_003f3c30();
+    FUN_003f40b0(*reinterpret_cast<f32*>(page + 0x5c));
+    FUN_003f41e0(1);
+
+    f32 boxLeft = static_cast<f32>(viewLeft) + 20.0f;
+    f32 boxTop = static_cast<f32>(viewTop) + 20.0f;
+    f32 boxRight = static_cast<f32>(viewLeft + viewRight) - 20.0f;
+    f32 boxBottom = static_cast<f32>(viewTop + viewBottom);
+    FUN_0017a818(boxLeft, boxTop, boxRight, boxBottom, clipRect2);
+
+    u8* fontCol = reinterpret_cast<u8*>(FUN_003f4040());
+    u8* dstCol = reinterpret_cast<u8*>(screenPos);
+    dstCol[0] = fontCol[0];
+    dstCol[1] = fontCol[1];
+    dstCol[2] = fontCol[2];
+    dstCol[3] = fontCol[3];
+
+    f32 textHeight = static_cast<f32>(FUN_003f4110()) * 0.5f;
+    FUN_003f3d88(textOut, static_cast<s32>(boxLeft), static_cast<s32>(boxBottom - textHeight),
+                 screenPos, clipRect2, 0);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026de08);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_0026E480);
