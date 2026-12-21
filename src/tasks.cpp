@@ -750,9 +750,9 @@ extern "C" {
     u64 ScriptCmdCollect4Params(s32 script = 0) __asm__("FUN_0021afc8");
     u64 ScriptCmdCollect2AndDispatch(u64 script = 0) __asm__("FUN_0021aff8");
     u64 ScriptCmdCheckCondition(s32 script = 0) __asm__("FUN_0021b068");
-    u64 FUN_0021b130(s32 param_1 = 0);
-    u64 FUN_0021b200(u64 param_1 = 0);
-    u64 FUN_0021b258(u64 param_1 = 0);
+    u64 ScriptCmdCheckConditionAlt(s32 script = 0) __asm__("FUN_0021b130");
+    u64 ScriptCmdSetPairFromParams(u64 script = 0) __asm__("FUN_0021b200");
+    u64 ScriptCmdCollectAndUpdateCond(u64 script = 0) __asm__("FUN_0021b258");
     u64 FUN_0021b2f8(u64 param_1 = 0);
     u64 FUN_0021b3c0(u64 param_1 = 0);
     u64 FUN_0021b7a0(u64 param_1 = 0);
@@ -3571,44 +3571,26 @@ u64 ScriptCmdCheckCondition(s32 script)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b068);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b130(s32 param_1)
+u64 ScriptCmdCheckConditionAlt(s32 script)
 {
-  u16 uVar1;
-  s64 lVar2;
-  bool bVar3;
-  bool bVar4;
-  
+  ScriptCondState* state = (ScriptCondState*)script;
   if (D_0048F4F8 == 0) {
     FUN_00471458();
   }
-  lVar2 = FUN_002419f8(D_0048F4F8);
-  if (*(char *)(param_1 + 0x20c) == '\0') {
-    bVar4 = lVar2 != 0;
-  }
-  else {
-    bVar4 = lVar2 != 1;
-  }
-  uVar1 = *(u16 *)(param_1 + 0x206);
-  if (uVar1 == 0) {
-    *(bool *)(param_1 + 0x209) = bVar4;
-  }
-  else {
-    *(u16 *)(param_1 + 0x206) = uVar1 - 1;
-    if (uVar1 < 9) {
-      bVar3 = false;
-      if (*(char *)(param_1 + 0x209) != '\0') {
-        bVar3 = bVar4;
-      }
-      *(bool *)(param_1 + 0x209) = bVar3;
-    }
-    else {
-      bVar3 = true;
-      if (*(char *)(param_1 + 0x209) == '\0') {
-        bVar3 = bVar4;
-      }
-      *(bool *)(param_1 + 0x209) = bVar3;
-      if (*(u16 *)(param_1 + 0x206) < 0x15) {
-        *(u16 *)(param_1 + 0x206) = 0;
+  s64 status = FUN_002419f8(D_0048F4F8);
+  bool cond = (state->notFlag == 0) ? (status != 0) : (status != 1);
+
+  u16 logicalOp = state->logicalOp;
+  if (logicalOp == 0) {
+    state->condResult = cond;
+  } else {
+    state->logicalOp = logicalOp - 1;
+    if (logicalOp < 9) {
+      state->condResult = (state->condResult != 0) ? cond : false;
+    } else {
+      state->condResult = (state->condResult == 0) ? cond : true;
+      if (state->logicalOp < 0x15) {
+        state->logicalOp = 0;
       }
     }
   }
@@ -3619,9 +3601,9 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b130);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021B1F8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b200(u64 param_1)
+u64 ScriptCmdSetPairFromParams(u64 script)
 {
-  FUN_00254b90(param_1,(s32)param_1 + 0x10,2,0x50def8);
+  FUN_00254b90(script, (s32)script + 0x10, 2, 0x50def8);
   D_004CD330 = D_0050DEF8;
   D_004CD334 = D_0050DEFC;
   return 0;
@@ -3630,28 +3612,23 @@ u64 FUN_0021b200(u64 param_1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b200);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b258(u64 param_1)
+u64 ScriptCmdCollectAndUpdateCond(u64 script)
 {
-  u16 uVar1;
-  bool bVar2;
-  s32 iVar3;
-  
-  iVar3 = (s32)param_1;
-  FUN_00254b90(param_1,iVar3 + 0x10,1,0x50def8);
-  uVar1 = *(u16 *)(iVar3 + 0x206);
-  bVar2 = *(char *)(iVar3 + 0x20c) != '\0';
-  if (uVar1 == 0) {
-    *(bool *)(iVar3 + 0x209) = bVar2;
-  }
-  else {
-    *(u16 *)(iVar3 + 0x206) = uVar1 - 1;
-    if (uVar1 < 9) {
-      *(bool *)(iVar3 + 0x209) = *(char *)(iVar3 + 0x209) != '\0' && bVar2;
-    }
-    else {
-      *(bool *)(iVar3 + 0x209) = *(char *)(iVar3 + 0x209) != '\0' || bVar2;
-      if (*(u16 *)(iVar3 + 0x206) < 0x15) {
-        *(u16 *)(iVar3 + 0x206) = 0;
+  ScriptCondState* state = (ScriptCondState*)script;
+  FUN_00254b90(script, (s32)script + 0x10, 1, 0x50def8);
+  bool cond = (state->notFlag != 0);
+
+  u16 logicalOp = state->logicalOp;
+  if (logicalOp == 0) {
+    state->condResult = cond;
+  } else {
+    state->logicalOp = logicalOp - 1;
+    if (logicalOp < 9) {
+      state->condResult = (state->condResult != 0) && cond;
+    } else {
+      state->condResult = (state->condResult != 0) || cond;
+      if (state->logicalOp < 0x15) {
+        state->logicalOp = 0;
       }
     }
   }
