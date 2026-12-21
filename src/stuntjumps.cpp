@@ -2400,23 +2400,39 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273be8);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00273de8(s32 p) {
-    WaitSema(*(s32*)(p + 0x40));
-    *(u32*)(p + 0x44) = 0;
+struct IpuStreamState {
+    u8 pad00[0x1c];
+    u32 toIpuMadr;    // 0x1c
+    u32 toIpuTadr;    // 0x20
+    u32 toIpuQwc;     // 0x24
+    u32 toIpuChcr;    // 0x28
+    u32 fromIpuMadr;  // 0x2c
+    u32 fromIpuQwc;   // 0x30
+    u32 fromIpuChcr;  // 0x34
+    u32 ipuBp;        // 0x38
+    u32 ipuCtrl;      // 0x3c
+    s32 semaId;       // 0x40
+    u32 isActive;     // 0x44
+};
+
+u32 IpuStreamPause(IpuStreamState* stream) __asm__("FUN_00273de8");
+u32 IpuStreamPause(IpuStreamState* stream) {
+    WaitSema(stream->semaId);
+    stream->isActive = 0;
     FUN_00273828(5);
-    *(u32*)(p + 0x1c) = REG_DMAC_4_IPU_TO_MADR;
-    *(u32*)(p + 0x20) = REG_DMAC_4_IPU_TO_TADR;
-    *(u32*)(p + 0x24) = REG_DMAC_4_IPU_TO_QWC;
-    *(u32*)(p + 0x28) = REG_DMAC_4_IPU_TO_CHCR;
+    stream->toIpuMadr = REG_DMAC_4_IPU_TO_MADR;
+    stream->toIpuTadr = REG_DMAC_4_IPU_TO_TADR;
+    stream->toIpuQwc = REG_DMAC_4_IPU_TO_QWC;
+    stream->toIpuChcr = REG_DMAC_4_IPU_TO_CHCR;
     while ((REG_IPU_CTRL & 0xf0) != 0) {
     }
     FUN_002737b8(0);
-    *(u32*)(p + 0x2c) = REG_DMAC_3_IPU_FROM_MADR;
-    *(u32*)(p + 0x30) = REG_DMAC_3_IPU_FROM_QWC;
-    *(u32*)(p + 0x34) = REG_DMAC_3_IPU_FROM_CHCR;
-    *(u32*)(p + 0x38) = REG_IPU_BP;
-    *(u32*)(p + 0x3c) = REG_IPU_CTRL;
-    SignalSema(*(s32*)(p + 0x40));
+    stream->fromIpuMadr = REG_DMAC_3_IPU_FROM_MADR;
+    stream->fromIpuQwc = REG_DMAC_3_IPU_FROM_QWC;
+    stream->fromIpuChcr = REG_DMAC_3_IPU_FROM_CHCR;
+    stream->ipuBp = REG_IPU_BP;
+    stream->ipuCtrl = REG_IPU_CTRL;
+    SignalSema(stream->semaId);
     return 1;
 }
 #else
@@ -2425,7 +2441,9 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273de8);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00273ef8(void* p) {
+u32 IpuStreamProcess(IpuStreamState* stream) __asm__("FUN_00273ef8");
+u32 IpuStreamProcess(IpuStreamState* stream) {
+    (void)stream;
     return 1;
 }
 #else
@@ -2457,7 +2475,10 @@ void FUN_002742d0(s32 p) {
 }
 
 #ifdef NON_MATCHING
-u64 FUN_00274328(s32 p, s32 pts) {
+u64 IpuStreamPopPts(IpuStreamState* stream, void* pts) __asm__("FUN_00274328");
+u64 IpuStreamPopPts(IpuStreamState* stream, void* pts) {
+    (void)stream;
+    (void)pts;
     return 0;
 }
 #else
