@@ -3422,27 +3422,57 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7aa0);
 #endif
 
 #ifdef NON_MATCHING
+namespace {
+struct CPickupScriptState {
+    u8 pad_00[0x10];
+    s32 m_nIp; // 0x10
+};
+
+struct CUsedObjectEntry {
+    u8 pad_00[0x18];
+    s32 m_nModelIndex; // 0x18
+};
+
+struct CGameModelIndices {
+    u8 pad_00[0x50];
+    s16 m_nMoneyPickupModel; // 0x50
+};
+
+union CScriptParam {
+    s32 i;
+    f32 f;
+};
+
+static inline CScriptParam* GetScriptParams() {
+    return (CScriptParam*)D_0050DEF8;
+}
+
+static inline s32 ResolvePickupModel(s32 model) {
+    if (model < 0) {
+        const CUsedObjectEntry* usedObjects = (const CUsedObjectEntry*)D_0072A990;
+        return usedObjects[-model].m_nModelIndex;
+    }
+    return model;
+}
+} // namespace
+
 s32 Command_CreatePickup(u8* script) __asm__("FUN_002d7b00");
 s32 Command_CreatePickup(u8* script) {
     CVector pos;
-    s32* params = D_0050DEF8;
-    f32* fparams = (f32*)D_0050DEF8;
-    s32* scriptIp = (s32*)(script + 0x10);
+    CPickupScriptState* runningScript = (CPickupScriptState*)script;
+    CScriptParam* params = GetScriptParams();
 
-    FUN_00254b90(script, scriptIp, 5, params);
-    s32 model = params[0];
-    if (model < 0) {
-        model = *(s32*)(D_0072A990 + 0x18 - model * 0x1C);
-    }
-    pos.x = fparams[2];
-    pos.y = fparams[3];
-    pos.z = fparams[4];
+    FUN_00254b90(runningScript, &runningScript->m_nIp, 5, params);
+    s32 model = ResolvePickupModel(params[0].i);
+    pos.x = params[2].f;
+    pos.y = params[3].f;
+    pos.z = params[4].f;
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(script, *scriptIp));
-    params[0] = FUN_001ddb38(&pos, model, (u8)params[1], 0, 0, 0, 0);
-    FUN_00254f70(script, scriptIp, 1);
+    FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
+    params[0].i = FUN_001ddb38(&pos, model, (u8)params[1].i, 0, 0, 0, 0);
+    FUN_00254f70(runningScript, &runningScript->m_nIp, 1);
     return 0;
 }
 #else
@@ -3469,21 +3499,21 @@ s32 FUN_002d7d08(u8* script) {
 s32 Command_CreateMoneyPickup(u8* script) __asm__("FUN_002d7d48");
 s32 Command_CreateMoneyPickup(u8* script) {
     CVector pos;
-    s32* params = D_0050DEF8;
-    f32* fparams = (f32*)D_0050DEF8;
-    s32* scriptIp = (s32*)(script + 0x10);
+    CPickupScriptState* runningScript = (CPickupScriptState*)script;
+    CScriptParam* params = GetScriptParams();
+    const CGameModelIndices* modelIndices = (const CGameModelIndices*)D_0048A040;
 
-    FUN_00254b90(script, scriptIp, 4, params);
-    pos.x = fparams[0];
-    pos.y = fparams[1];
-    pos.z = fparams[2];
+    FUN_00254b90(runningScript, &runningScript->m_nIp, 4, params);
+    pos.x = params[0].f;
+    pos.y = params[1].f;
+    pos.z = params[2].f;
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(script, *scriptIp));
-    s16 moneyModel = *(s16*)(D_0048A040 + 0x50);
-    params[0] = FUN_001ddb38(&pos, moneyModel, 8, params[3], 0, 0, 0);
-    FUN_00254f70(script, scriptIp, 1);
+    FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
+    s16 moneyModel = modelIndices->m_nMoneyPickupModel;
+    params[0].i = FUN_001ddb38(&pos, moneyModel, 8, params[3].i, 0, 0, 0);
+    FUN_00254f70(runningScript, &runningScript->m_nIp, 1);
     return 0;
 }
 #else
@@ -3495,24 +3525,20 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7d48);
 s32 Command_CreatePickupWithAmmo(u8* script) __asm__("FUN_002d7e70");
 s32 Command_CreatePickupWithAmmo(u8* script) {
     CVector pos;
-    s32* params = D_0050DEF8;
-    f32* fparams = (f32*)D_0050DEF8;
-    s32* scriptIp = (s32*)(script + 0x10);
+    CPickupScriptState* runningScript = (CPickupScriptState*)script;
+    CScriptParam* params = GetScriptParams();
 
-    FUN_00254b90(script, scriptIp, 6, params);
-    s32 model = params[0];
-    if (model < 0) {
-        model = *(s32*)(D_0072A990 + 0x18 - model * 0x1C);
-    }
-    pos.x = fparams[3];
-    pos.y = fparams[4];
-    pos.z = fparams[5];
+    FUN_00254b90(runningScript, &runningScript->m_nIp, 6, params);
+    s32 model = ResolvePickupModel(params[0].i);
+    pos.x = params[3].f;
+    pos.y = params[4].f;
+    pos.z = params[5].f;
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(script, *scriptIp));
-    params[0] = FUN_001ddb38(&pos, model, (u8)params[1], params[2], 0, 0, 0);
-    FUN_00254f70(script, scriptIp, 1);
+    FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
+    params[0].i = FUN_001ddb38(&pos, model, (u8)params[1].i, params[2].i, 0, 0, 0);
+    FUN_00254f70(runningScript, &runningScript->m_nIp, 1);
     return 0;
 }
 #else
