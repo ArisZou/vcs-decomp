@@ -4776,10 +4776,11 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419c50);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00419d00(u8* script) {
+extern "C" s32 ScriptIsCharObjective38(u8* script) __asm__("FUN_00419d00");
+s32 ScriptIsCharObjective38(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, *(s32*)(ped + 0x8A4) == 0x26);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    UpdateCompareFlag(script, ped->m_objective == 0x26);
     return 0;
 }
 #else
@@ -4787,14 +4788,15 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419d00);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00419dd0(u8* script) {
+extern "C" s32 ScriptSetCharPedFlag1DE(u8* script) __asm__("FUN_00419dd0");
+s32 ScriptSetCharPedFlag1DE(u8* script) {
     CollectParameters(script, 3);
-    u8* ped = GetPed(PARAM_I(0));
-    u16 bit = (u16)(1 << (PARAM_U(1) & 0x1F)) & 0xFF;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    u16 bit = static_cast<u16>((1 << (PARAM_U(1) & 0x1F)) & 0xFF);
     if (PARAM_I(2) == 0) {
-        *(u16*)(ped + 0x1DE) &= ~bit;
+        ped->m_nPedFlags2Word1DE &= ~bit;
     } else {
-        *(u16*)(ped + 0x1DE) |= bit;
+        ped->m_nPedFlags2Word1DE |= bit;
     }
     return 0;
 }
@@ -4803,18 +4805,20 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419dd0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00419e58(u8* script) {
+extern "C" s32 ScriptIsCharTargetCharOrCar(u8* script) __asm__("FUN_00419e58");
+s32 ScriptIsCharTargetCharOrCar(u8* script) {
     CollectParameters(script, 2);
-    u8* ped1 = GetPed(PARAM_I(0));
-    u8* ped2 = GetPed(PARAM_I(1));
-    bool res = false;
-    if (ped1 != NULL && *(u8**)(ped1 + 0x748) != NULL) {
-        res = (*(u8**)(ped1 + 0x748) == ped2);
-        if (FUN_00219d50(ped2) != 0 && *(u8**)(ped1 + 0x748) == *(u8**)(ped2 + 0x480)) {
-            res = true;
+    CPed* ped1 = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CPed* ped2 = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
+    bool result = false;
+    if (ped1 != NULL && ped1->m_nField748 != 0) {
+        void* target = reinterpret_cast<void*>(ped1->m_nField748);
+        result = (target == ped2);
+        if (FUN_00219d50(ped2) != 0 && target == ped2->m_pMyVehicle) {
+            result = true;
         }
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, result);
     return 0;
 }
 #else
