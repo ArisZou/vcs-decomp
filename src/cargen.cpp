@@ -4334,25 +4334,27 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc488);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dc4d8(CRunningScript* script) {
+s64 CommandDisplayTextWithNumber(CRunningScript* script) __asm__("FUN_003dc4d8");
+s64 CommandDisplayTextWithNumber(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, key);
-    intro_text_line* line = &((intro_text_line*)D_0050D010)[D_004CD3F8];
-    line->m_fAtX = *(f32*)&D_0050DEF8[0];
-    line->m_fAtY = *(f32*)&D_0050DEF8[1];
-    line->m_bTextBeforeFade = false;
+    void* text = FUN_003fb1a8(D_0048A2A0, textKey);
+    intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(D_0050D010);
+    intro_text_line& line = introTextLines[D_004CD3F8];
+    line.m_fAtX = *reinterpret_cast<f32*>(&D_0050DEF8[0]);
+    line.m_fAtY = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
+    line.m_bTextBeforeFade = false;
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     if (D_004CD3F8 < 0x14) {
         FUN_003af9b8(text, D_0050DEF8[0], -1, -1, -1, -1, -1,
-                     ((intro_text_line*)D_0050D010)[D_004CD3F8].m_Text);
+                     introTextLines[D_004CD3F8].m_Text);
         D_004CD3F8++;
     }
     return 0;
@@ -4364,25 +4366,27 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc4d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dc660(CRunningScript* script) {
+s64 CommandDisplayTextWith2Numbers(CRunningScript* script) __asm__("FUN_003dc660");
+s64 CommandDisplayTextWith2Numbers(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, key);
-    intro_text_line* line = &((intro_text_line*)D_0050D010)[D_004CD3F8];
-    line->m_fAtX = *(f32*)&D_0050DEF8[0];
-    line->m_fAtY = *(f32*)&D_0050DEF8[1];
-    line->m_bTextBeforeFade = false;
+    void* text = FUN_003fb1a8(D_0048A2A0, textKey);
+    intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(D_0050D010);
+    intro_text_line& line = introTextLines[D_004CD3F8];
+    line.m_fAtX = *reinterpret_cast<f32*>(&D_0050DEF8[0]);
+    line.m_fAtY = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
+    line.m_bTextBeforeFade = false;
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     if (D_004CD3F8 < 0x14) {
         FUN_003af9b8(text, D_0050DEF8[0], D_0050DEF8[1], -1, -1, -1, -1,
-                     ((intro_text_line*)D_0050D010)[D_004CD3F8].m_Text);
+                     introTextLines[D_004CD3F8].m_Text);
         D_004CD3F8++;
     }
     return 0;
@@ -4394,29 +4398,30 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc660);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dc7f0(CRunningScript* script) {
+s64 CommandPrintHelpForever(CRunningScript* script) __asm__("FUN_003dc7f0");
+s64 CommandPrintHelpForever(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    s32 msg = (s32)FUN_003fb1a8(D_0048A2A0, key);
+    s32 message = reinterpret_cast<s32>(FUN_003fb1a8(D_0048A2A0, textKey));
     if (D_0048F374 == 0) {
         FUN_00470cf8();
     }
-    FUN_0031c180((u8*)D_0048F374, msg, 0, 1, 1);
+    FUN_0031c180(reinterpret_cast<u8*>(D_0048F374), message, 0, 1, 1);
     if (D_0048F374 == 0) {
         FUN_00470cf8();
     }
-    s32 current = FUN_0031f448((u8*)D_0048F374);
-    if (msg != current) {
+    s32 currentMessage = FUN_0031f448(reinterpret_cast<u8*>(D_0048F374));
+    if (message != currentMessage) {
         if (D_0048F374 == 0) {
             FUN_00470cf8();
         }
-        FUN_0031f450((u8*)D_0048F374, msg);
+        FUN_0031f450(reinterpret_cast<u8*>(D_0048F374), message);
         FUN_002fa808(D_00520D60, 0xB4, 0);
     }
     return 0;
