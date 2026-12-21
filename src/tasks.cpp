@@ -713,8 +713,8 @@ extern "C" {
     void CleanupPedAnimAssocs(struct TaskPed* ped = 0) __asm__("FUN_00219c00");
     void FUN_00219cb8(u64 _a0 = 0, u64 _a1 = 0);
     u8 IsPedInVehicleTaskState(struct TaskPed* ped = 0) __asm__("FUN_00219cc0");
-    u64 FUN_00219d50(s32 param_1 = 0);
-    u32 FUN_00219d80(s32 param_1 = 0);
+    u64 IsPedInVehicle(struct TaskPed* ped = 0) __asm__("FUN_00219d50");
+    u32 IsPedSpecialType(struct TaskPed* ped = 0) __asm__("FUN_00219d80");
     void FUN_00219dd8(u64 param_1 = 0);
     void FUN_00219f08(s32 param_1 = 0, u64 param_2 = 0);
     void FUN_00219ff8(u64 _a0 = 0, u64 _a1 = 0);
@@ -2717,7 +2717,7 @@ void UpdatePedSafePositions(TaskPed* ped)
       (*(s32*)((*(GetInfoNoArgFn*)(ped->vtable + 0x70))() + 0x0C) != 0)) {
     s64 result = FUN_003c6000((u64)ped, &vehicleFound);
     if ((vehicleFound != 0) && (vehicleFound != (s32)ped->vehicle) &&
-        (ped->taskState8C4 != 0x37) && (FUN_00219d50((u64)ped) == 0)) {
+        (ped->taskState8C4 != 0x37) && (IsPedInVehicle(ped) == 0)) {
       s32 info = (*(GetInfoFn*)(ped->vtable + 0x70))(ped);
       if (result < 3) {
         u32* pos = (((*(u32*)(info + 0x08)) >> 10) & 1) == 0 ? ped->safePos7C0 : ped->safePos7D0;
@@ -2891,29 +2891,34 @@ u8 IsPedInVehicleTaskState(TaskPed* ped)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219cc0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00219d50(s32 param_1)
+u64 IsPedInVehicle(TaskPed* ped)
 {
-  u64 uVar1;
-  
-  uVar1 = 0;
-  if (*(s32 *)(param_1 + 0x480) != 0) {
-    uVar1 = IsPedInVehicleTaskState();
+  if (ped->vehicle != NULL) {
+    return IsPedInVehicleTaskState(ped);
   }
-  return uVar1;
+  return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219d50);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00219d80(s32 param_1)
+u32 IsPedSpecialType(TaskPed* ped)
 {
-  s32 iVar1;
-  
-  if ((((D_00489F80 == 0) && (iVar1 = *(s32 *)(param_1 + 0x550), iVar1 != 7)) && (iVar1 != 8)) &&
-     (((iVar1 != 9 && (iVar1 != 0xc)) && ((iVar1 != 0xd && (iVar1 != 0xf)))))) {
+  if (D_00489F80 != 0) {
+    return 1;
+  }
+
+  switch (ped->pedType550) {
+  case 7:
+  case 8:
+  case 9:
+  case 0xc:
+  case 0xd:
+  case 0xf:
+    return 1;
+  default:
     return 0;
   }
-  return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219d80);
@@ -3027,7 +3032,7 @@ u32 FUN_0021a0d8(f32 param_1, s32 param_2)
   u32 uVar2;
   s64 lVar3;
   
-  lVar3 = FUN_00219d50();
+  lVar3 = IsPedInVehicle();
   uVar2 = 1;
   if (lVar3 != 0) {
     if (*(s32 *)(param_2 + 0x480) == 0) {
@@ -6417,7 +6422,7 @@ LAB_00220220:
   if (lVar4 != 0) {
     return;
   }
-  if (((*(s32 *)(param_1 + 0x8c4) == 0x37) && (lVar4 = FUN_00219d50(param_1), lVar4 != 0)) &&
+  if (((*(s32 *)(param_1 + 0x8c4) == 0x37) && (lVar4 = IsPedInVehicle((TaskPed*)param_1), lVar4 != 0)) &&
      (iVar2 = *(s32 *)(param_1 + 0x480), iVar2 != 0)) {
     iVar6 = *(s32 *)(iVar2 + 900);
     if (iVar6 == param_1) {
