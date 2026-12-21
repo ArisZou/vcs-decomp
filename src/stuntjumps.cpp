@@ -1465,8 +1465,209 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026f358);
 #endif
 
+#ifdef NON_MATCHING
+void RenderWater(void) __asm__("FUN_0026f550");
+void RenderWater(void) {
+    struct WaterColorRGBA {
+        u8 r;
+        u8 g;
+        u8 b;
+        u8 a;
+    };
+
+    struct WaterLevelGridData {
+        u8 pad00[0x4];
+        f32* heights;     // 0x04
+        u8 pad08[0x4];
+        u8 grid[1];       // 0x0c
+    };
+
+    f32 waterZ = 0.0f;
+    if (D_004874F8 > 0) {
+        D_004874F8--;
+    }
+
+    if (FUN_003bacf8() == 0) {
+        return;
+    }
+
+    FUN_0026f358();
+    D_0070CE54 = 0;
+    D_0070CE50 = 0;
+    D_004CD428 = 0;
+
+    u8* timeCycle = reinterpret_cast<u8*>(D_00486838);
+    u32 waterColorPacked =
+        (static_cast<u32>(static_cast<s32>(*reinterpret_cast<f32*>(timeCycle + 0x3350))) & 0xffU) |
+        ((static_cast<u32>(static_cast<s32>(*reinterpret_cast<f32*>(timeCycle + 0x3354))) & 0xffU) << 8) |
+        ((static_cast<u32>(static_cast<s32>(*reinterpret_cast<f32*>(timeCycle + 0x3358))) & 0xffU) << 16) |
+        0xff000000U;
+
+    FUN_00175198(1, D_004874C8);
+    FUN_00175198(0xb, 1);
+    FUN_00175198(8, 2);
+    FUN_00175198(9, 1);
+
+    f32* camPos = reinterpret_cast<f32*>(D_006F44D0 + 0x30);
+    f32 camX = camPos[0];
+    f32 camY = camPos[1];
+    f32 camZ = camPos[2];
+
+    f32 viewDist;
+    if (camZ < 15.0f) {
+        viewDist = D_00487530;
+    } else if (camZ > 60.0f) {
+        viewDist = D_00487534;
+    } else {
+        viewDist = D_00487530 + (D_00487534 - D_00487530) * (camZ - 15.0f) * 0.022222223f;
+    }
+
+    s32 minX = static_cast<s32>(((camX - viewDist) + 2048.0f + 400.0f) * 0.0078125f);
+    s32 maxX = static_cast<s32>((camX + viewDist + 2048.0f + 400.0f) * 0.0078125f + 1.0f);
+    s32 minY = static_cast<s32>(((camY - viewDist) + 2048.0f) * 0.0078125f);
+    s32 maxY = static_cast<s32>((camY + viewDist + 2048.0f) * 0.0078125f + 1.0f);
+
+    if (minX < 0) minX = 0;
+    if (minY < 0) minY = 0;
+    if (minX >= 0x1f) minX = 0x1f;
+    if (maxX < 0) maxX = 0;
+    if (maxY < 0) maxY = 0;
+    if (minY >= 0x1f) minY = 0x1f;
+    if (maxX >= 0x1f) maxX = 0x1f;
+    if (maxY >= 0x1f) maxY = 0x1f;
+
+    f32 viewDistSq = viewDist * viewDist;
+
+    WaterColorRGBA color;
+    FUN_003287d8(
+        &color,
+        static_cast<u8>(waterColorPacked & 0xff),
+        static_cast<u8>((waterColorPacked >> 8) & 0xff),
+        static_cast<u8>((waterColorPacked >> 16) & 0xff),
+        static_cast<u8>((waterColorPacked >> 24) & 0xff));
+    color.r >>= 1;
+    color.g >>= 1;
+    color.b >>= 1;
+
+    u32* waterMeshes = &D_004874B8;
+    for (s32 i = 0; i < 2; i++) {
+        u32 mesh = waterMeshes[i];
+        FUN_002ec540(mesh, color.a);
+        FUN_002ec538(
+            mesh,
+            (static_cast<u32>(color.a) << 24) |
+                (static_cast<u32>(color.b) << 16) |
+                (static_cast<u32>(color.g) << 8) |
+                static_cast<u32>(color.r));
+        FUN_002ec1c0(mesh);
+    }
+
+    WaterLevelGridData* waterData = reinterpret_cast<WaterLevelGridData*>(D_004874C0);
+    f32 minDetailDistSq = (D_00487544 - 128.0f) * (D_00487544 - 128.0f);
+
+    for (s32 gx = minX; gx <= maxX; gx++) {
+        s32 row0 = (gx * 2) * 0x40;
+        s32 row1 = (gx * 2 + 1) * 0x40;
+        for (s32 gy = minY; gy <= maxY; gy++) {
+            s32 col0 = gy * 2;
+            s32 col1 = col0 + 1;
+            u8 c00 = waterData->grid[row0 + col0];
+            u8 c10 = waterData->grid[row1 + col0];
+            u8 c01 = waterData->grid[row0 + col1];
+            u8 c11 = waterData->grid[row1 + col1];
+
+            if ((c00 & 0x80) == 0 || (c10 & 0x80) == 0 ||
+                (c01 & 0x80) == 0 || (c11 & 0x80) == 0) {
+                f32 worldX = static_cast<f32>(gx - 0x10) * 128.0f - 400.0f;
+                f32 worldY = static_cast<f32>(gy - 0x10) * 128.0f;
+                f32 dx = camX - (worldX + 64.0f);
+                f32 dy = camY - (worldY + 64.0f);
+                f32 distSq = dx * dx + dy * dy;
+
+                if (distSq <= viewDistSq) {
+                    D_004CD428 = 1;
+                    if ((c00 & 0x80) == 0) waterZ = waterData->heights[c00];
+                    if ((c10 & 0x80) == 0) waterZ = waterData->heights[c10];
+                    if ((c01 & 0x80) == 0) waterZ = waterData->heights[c01];
+                    if ((c11 & 0x80) == 0) waterZ = waterData->heights[c11];
+
+                    if (minDetailDistSq <= distSq) {
+                        FUN_00271420(worldX, worldY, waterZ);
+                    }
+                }
+            }
+        }
+    }
+
+    for (s32 i = 0; i < 0x1a; i++) {
+        f32 worldX = (static_cast<f32>(i) * 256.0f - 2048.0f - 1280.0f) + 128.0f - 400.0f;
+        f32 dx = worldX - camX;
+        f32 dxSq = dx * dx;
+        for (s32 j = 0; j < 5; j++) {
+            f32 baseY = static_cast<f32>(j) * 256.0f - 2048.0f - 1280.0f;
+            f32 y0 = baseY + 128.0f;
+            f32 dy0 = y0 - camY;
+            if (SqrtF(dxSq + dy0 * dy0) <= viewDistSq) {
+                FUN_002714c8(worldX - 128.0f, y0 - 128.0f, 0.0f);
+            }
+
+            f32 y1 = -y0;
+            f32 dy1 = y1 - camY;
+            if (SqrtF(dxSq + dy1 * dy1) <= viewDistSq) {
+                FUN_002714c8(worldX - 128.0f, y1 - 128.0f, 0.0f);
+            }
+        }
+    }
+
+    for (s32 j = 5; j < 0x15; j++) {
+        f32 worldY = (static_cast<f32>(j) * 256.0f - 2048.0f - 1280.0f) + 128.0f;
+        f32 dy = worldY - camY;
+        f32 dySq = dy * dy;
+        for (s32 i = 0; i < 5; i++) {
+            f32 x0 = (static_cast<f32>(i) * 256.0f - 2048.0f - 1280.0f) + 128.0f - 400.0f;
+            f32 dx0 = x0 - camX;
+            if (SqrtF(dx0 * dx0 + dySq) <= viewDistSq) {
+                FUN_002714c8(x0 - 128.0f, worldY - 128.0f, 0.0f);
+            }
+
+            f32 x1 = (static_cast<f32>(-i) * 256.0f + 2048.0f + 1280.0f) - 128.0f - 400.0f;
+            f32 dx1 = x1 - camX;
+            if (SqrtF(dx1 * dx1 + dySq) <= viewDistSq) {
+                FUN_002714c8(x1 - 128.0f, worldY - 128.0f, 0.0f);
+            }
+        }
+    }
+
+    FUN_00175198(1, D_004874C8);
+    u32* meshTable = &D_004874B0;
+    for (s32 level = 2; level < 4; level++) {
+        u32 mesh = meshTable[level];
+        FUN_002ebeb8(mesh);
+        f32 uvScale = static_cast<f32>(0x20 << (level & 0x1f)) * 0.03125f;
+        for (s32 u = 0; u < 2; u++) {
+            for (s32 v = 0; v < 2; v++) {
+                FUN_002ebec0(mesh, u, v);
+                FUN_002ec018(
+                    static_cast<f32>(u) * uvScale + D_00487548,
+                    static_cast<f32>(v) * uvScale + D_0048754C,
+                    mesh);
+            }
+        }
+        FUN_002ec0e0(mesh);
+        FUN_002ec360(mesh);
+        FUN_002ec528(mesh);
+    }
+
+    FUN_002719f8(0);
+    FUN_00175198(8, 5);
+    FUN_00175198(9, 6);
+    FUN_0026fef8();
+    FUN_0019b118();
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026f550);
+#endif
 
 void FUN_0026fef8(void) {
     if (D_004CD428 != 0) {
