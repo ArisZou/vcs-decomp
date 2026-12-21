@@ -406,13 +406,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2c00);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d2cd8(CRunningScript* script) {
+s64 ScriptCmd_SetCarOnlyDamagedByPlayer(CRunningScript* script) __asm__("FUN_003d2cd8");
+s64 ScriptCmd_SetCarOnlyDamagedByPlayer(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (D_0050DEF8[1] == 0) {
         veh->m_nFlags &= ~0x40000000ULL;
-    else
+    } else {
         veh->m_nFlags |= 0x40000000ULL;
+    }
     return 0;
 }
 #else
@@ -421,29 +423,36 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2cd8);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d2d58(CRunningScript* script) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 ScriptCmd_SetCarProofs(CRunningScript* script) __asm__("FUN_003d2d58");
+s64 ScriptCmd_SetCarProofs(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (D_0050DEF8[1] == 0) {
         veh->m_nFlags &= ~0x4000000ULL;
-    else
+    } else {
         veh->m_nFlags |= 0x4000000ULL;
-    if (D_0050DEF8[2] == 0)
+    }
+    if (D_0050DEF8[2] == 0) {
         veh->m_nFlags &= ~0x8000000ULL;
-    else
+    } else {
         veh->m_nFlags |= 0x8000000ULL;
-    if (D_0050DEF8[3] == 0)
+    }
+    if (D_0050DEF8[3] == 0) {
         veh->m_nFlags &= ~0x40000ULL;
-    else
+    } else {
         veh->m_nFlags |= 0x40000ULL;
-    if (D_0050DEF8[4] == 0)
+    }
+    if (D_0050DEF8[4] == 0) {
         veh->m_nFlags &= ~0x10000000ULL;
-    else
+    } else {
         veh->m_nFlags |= 0x10000000ULL;
-    if (D_0050DEF8[5] == 0)
+    }
+    if (D_0050DEF8[5] == 0) {
         veh->m_nFlags &= ~0x20000000ULL;
-    else
+    } else {
         veh->m_nFlags |= 0x20000000ULL;
+    }
     return 0;
 }
 #else
