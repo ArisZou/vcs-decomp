@@ -5005,7 +5005,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
         vehicle[0x215] = 0;
     }
     *(u64*)(vehicle + 0x260) |= 0x100000000000ULL;
-    ((u8*)ped)[0x138] = FUN_00367880(D_00488C60, pos);
+    ped->m_nZoneLevel = FUN_00367880(D_00488C60, pos);
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
@@ -5041,7 +5041,7 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     pos[1] = *(f32*)(vehicle + 0x34);
     pos[2] = *(f32*)(vehicle + 0x38);
     pos[3] = *(f32*)(vehicle + 0x3C);
-    ((u8*)ped)[0x138] = FUN_00367880(D_00488C60, pos);
+    ped->m_nZoneLevel = FUN_00367880(D_00488C60, pos);
     s32 seat = PARAM_I(1);
     if (seat < 0) {
         FUN_003e87c0(vehicle, ped);
