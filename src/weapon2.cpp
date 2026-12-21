@@ -2485,13 +2485,43 @@ s32 func_002D61E8(void) {
 }
 
 #ifdef NON_MATCHING
+struct WeaponTargetVehicle {
+    u8 pad00[0x354];
+    s32 m_nVehicleType; // 0x354
+};
+
+struct WeaponTargetTask {
+    u8 pad00[0x0C];
+    s32 m_pTarget; // 0x0C
+};
+
+struct WeaponTargetEntity;
+
+struct WeaponTargetVTable {
+    u8 pad00[0x70];
+    WeaponTargetTask* (*GetTask)(WeaponTargetEntity* self); // 0x70
+};
+
 struct WeaponTargetEntity {
     u8 pad00[0x30];
-    CVector m_vecPos;   // 0x30
+    CVector m_vecPos;                 // 0x30
     u8 pad3C[0x0C];
-    u64 m_nFlags;       // 0x48
-    u8 pad50[0x8A4];
-    s32 m_nState;       // 0x8F4
+    u64 m_nFlags;                     // 0x48
+    u8 pad50[0x0C];
+    WeaponTargetVTable* m_pVTable;    // 0x5C
+    u8 pad60[0x244];
+    s32 m_pOwner;                     // 0x2A4
+    u8 pad2A8[0x1D8];
+    WeaponTargetVehicle* m_pVehicle;  // 0x480
+    u8 pad484[0x39C];
+    s32 m_pTargetPed;                 // 0x820
+    u8 pad824[0x7C];
+    s32 m_pThreatEntity;              // 0x8A0
+    s32 m_nThreatType;                // 0x8A4
+    u8 pad8A8[0x1C];
+    s32 m_nActionState;               // 0x8C4
+    u8 pad8C8[0x2C];
+    s32 m_nState;                     // 0x8F4
 };
 
 struct WeaponTargetInfo {
@@ -2565,25 +2595,25 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6370);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d63b0(s32 param_1) {
-    s32 ent = *(s32*)(param_1 + 8);
-    if ((*(u64*)(ent + 0x48) & 0xE) != 6) {
+extern "C" s32 IsTargetAttackingOrHostilePed(const WeaponTargetInfo* target) __asm__("FUN_002d63b0");
+s32 IsTargetAttackingOrHostilePed(const WeaponTargetInfo* target) {
+    WeaponTargetEntity* entity = target->m_pEntity;
+    if ((entity->m_nFlags & 0xE) != 6) {
         return 0;
     }
-    if (*(s32*)(ent + 0x820) == FUN_0024a430()) {
+    if (entity->m_pTargetPed == FUN_0024a430()) {
         return 1;
     }
-    if (*(s32*)(ent + 0x8C4) == 0x29) {
+    if (entity->m_nActionState == 0x29) {
         return 1;
     }
-    if (*(s32*)(ent + 0x8A4) < 10 && *(s32*)(ent + 0x8A4) >= 8) {
-        if (*(s32*)(ent + 0x8A0) == FUN_0024a430()) {
+    if (entity->m_nThreatType < 10 && entity->m_nThreatType >= 8) {
+        if (entity->m_pThreatEntity == FUN_0024a430()) {
             return 1;
         }
     }
-    typedef s32 (*Fn)(s32);
-    s32 task = (*(Fn*)(*(s32*)(ent + 0x5C) + 0x70))(ent);
-    return (*(s32*)(task + 0xC) == FUN_0024a430()) ? 1 : 0;
+    WeaponTargetTask* task = entity->m_pVTable->GetTask(entity);
+    return (task->m_pTarget == FUN_0024a430()) ? 1 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d63b0);
@@ -2592,10 +2622,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d63b0);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D6470);
 
 #ifdef NON_MATCHING
-s32 FUN_002d64f8(s32 param_1) {
-    s32 ent = *(s32*)(param_1 + 8);
-    if ((*(u64*)(ent + 0x48) & 0xE) == 6 && FUN_00219d50(ent) != 0) {
-        if (*(s32*)(ent + 0x480) != 0 && *(s32*)(*(s32*)(ent + 0x480) + 0x354) == 6) {
+extern "C" s32 IsTargetInSpecialVehicle(const WeaponTargetInfo* target) __asm__("FUN_002d64f8");
+s32 IsTargetInSpecialVehicle(const WeaponTargetInfo* target) {
+    WeaponTargetEntity* entity = target->m_pEntity;
+    if ((entity->m_nFlags & 0xE) == 6 && FUN_00219d50((s32)entity) != 0) {
+        if (entity->m_pVehicle != NULL && entity->m_pVehicle->m_nVehicleType == 6) {
             return 1;
         }
     }
@@ -2608,13 +2639,14 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d64f8);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D6568);
 
 #ifdef NON_MATCHING
-s32 FUN_002d6598(s32 param_1) {
-    s32 ent = *(s32*)(param_1 + 8);
-    if ((*(u64*)(ent + 0x48) & 0xE) == 6) {
-        s32 att = FUN_00218b38(ent);
-        if (att != 0 && (*(u64*)(att + 0x48) & 0xE) == 6) {
-            if (FUN_0020c310(att) == 0) {
-                if (*(s32*)(att + 0x2A4) == FUN_0024a430()) {
+extern "C" s32 IsTargetAttackerHostileToPlayer(const WeaponTargetInfo* target) __asm__("FUN_002d6598");
+s32 IsTargetAttackerHostileToPlayer(const WeaponTargetInfo* target) {
+    WeaponTargetEntity* entity = target->m_pEntity;
+    if ((entity->m_nFlags & 0xE) == 6) {
+        WeaponTargetEntity* attacker = (WeaponTargetEntity*)FUN_00218b38((s32)entity);
+        if (attacker != NULL && (attacker->m_nFlags & 0xE) == 6) {
+            if (FUN_0020c310((s32)attacker) == 0) {
+                if (attacker->m_pOwner == FUN_0024a430()) {
                     return 1;
                 }
             } else {
@@ -2661,10 +2693,10 @@ void FUN_002d66c8(s32 param_1) {
     *(void**)(tbl + 0x1784) = (void*)IsTargetHostileOrAttackingPlayer;
     *(void**)(tbl + 0x178C) = (void*)func_002D6368;
     *(void**)(tbl + 0x1794) = (void*)IsTargetPedState2;
-    *(void**)(tbl + 0x179C) = (void*)FUN_002d63b0;
+    *(void**)(tbl + 0x179C) = (void*)IsTargetAttackingOrHostilePed;
     *(void**)(tbl + 0x17A4) = (void*)func_002D6470;
     *(void**)(tbl + 0x17AC) = (void*)func_002D64B8;
-    *(void**)(tbl + 0x17B4) = (void*)FUN_002d64f8;
+    *(void**)(tbl + 0x17B4) = (void*)IsTargetInSpecialVehicle;
     *(void**)(tbl + 0x17BC) = (void*)func_002D6568;
     *(void**)(tbl + 0x17C4) = (void*)func_002D6578;
     FUN_002d6828(param_1);
