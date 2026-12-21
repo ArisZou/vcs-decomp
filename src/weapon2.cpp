@@ -2661,67 +2661,106 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6598);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d6650(s32 param_1) {
-    if (FUN_002d63b0(param_1) == 0 &&
-        *(s32*)(*(s32*)(param_1 + 8) + 0x8B0) < 1 &&
-        FUN_002d6598(param_1) == 0) {
-        if (D_00489F80 != 0) return 1;
-        if (*(s32*)(FUN_0024a430() + 0xD14) != *(s32*)(param_1 + 8)) return 1;
+struct TargetCandidatePed {
+    u8 pad_00[0x8B0];
+    s32 m_nPriority;
+};
+
+struct TargetCandidate {
+    u8 pad_00[0x08];
+    TargetCandidatePed* m_pTarget;
+};
+
+struct TargetPriorityEntry {
+    s32 m_nPriority;
+    void* m_pPredicate;
+};
+
+struct PlayerTargetData {
+    u8 pad_00[0x1778];
+    TargetPriorityEntry m_aPriorities[10];
+};
+
+struct PlayerPedTargetCtx {
+    u8 pad_00[0xCEC];
+    PlayerTargetData* m_pTargetData;
+};
+
+struct PlayerTargetOwner {
+    u8 pad_00[0xD14];
+    TargetCandidatePed* m_pCurrentTarget;
+};
+
+extern "C" {
+    s32 IsTargetExcludedFromLockOn(TargetCandidate* candidate) __asm__("FUN_002d6650");
+    void InitTargetPriorityTable(PlayerPedTargetCtx* ped) __asm__("FUN_002d66c8");
+    void SortTargetPriorityTable(PlayerPedTargetCtx* ped) __asm__("FUN_002d6828");
+}
+
+s32 IsTargetExcludedFromLockOn(TargetCandidate* candidate) {
+    if (FUN_002d63b0((s32)candidate) == 0 &&
+        candidate->m_pTarget->m_nPriority < 1 &&
+        FUN_002d6598((s32)candidate) == 0) {
+        if (D_00489F80 != 0) {
+            return 1;
+        }
+        PlayerTargetOwner* owner = (PlayerTargetOwner*)FUN_0024a430();
+        if (owner->m_pCurrentTarget != candidate->m_pTarget) {
+            return 1;
+        }
     }
     return 0;
 }
+
+extern "C" s32 FUN_002d6650(s32);
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6650);
 #endif
 
-void FUN_002d6828(s32 param_1);
-
 #ifdef NON_MATCHING
-void FUN_002d66c8(s32 param_1) {
-    s32 tbl = *(s32*)(param_1 + 0xCEC);
-    *(s32*)(tbl + 0x1778) = 7;
-    *(s32*)(tbl + 0x1780) = 8;
-    *(s32*)(tbl + 0x1788) = 6;
-    *(s32*)(tbl + 0x1790) = 5;
-    *(s32*)(tbl + 0x1798) = 9;
-    *(s32*)(tbl + 0x17A0) = 2;
-    *(s32*)(tbl + 0x17A8) = 3;
-    *(s32*)(tbl + 0x17B0) = 1;
-    *(s32*)(tbl + 0x17B8) = 0;
-    *(s32*)(tbl + 0x17C0) = 4;
-    *(void**)(tbl + 0x177C) = (void*)IsTargetInFrontBand;
-    *(void**)(tbl + 0x1784) = (void*)IsTargetHostileOrAttackingPlayer;
-    *(void**)(tbl + 0x178C) = (void*)func_002D6368;
-    *(void**)(tbl + 0x1794) = (void*)IsTargetPedState2;
-    *(void**)(tbl + 0x179C) = (void*)IsTargetAttackingOrHostilePed;
-    *(void**)(tbl + 0x17A4) = (void*)func_002D6470;
-    *(void**)(tbl + 0x17AC) = (void*)func_002D64B8;
-    *(void**)(tbl + 0x17B4) = (void*)IsTargetInSpecialVehicle;
-    *(void**)(tbl + 0x17BC) = (void*)func_002D6568;
-    *(void**)(tbl + 0x17C4) = (void*)func_002D6578;
-    FUN_002d6828(param_1);
+void InitTargetPriorityTable(PlayerPedTargetCtx* ped) {
+    PlayerTargetData* table = ped->m_pTargetData;
+    table->m_aPriorities[0].m_nPriority = 7;
+    table->m_aPriorities[1].m_nPriority = 8;
+    table->m_aPriorities[2].m_nPriority = 6;
+    table->m_aPriorities[3].m_nPriority = 5;
+    table->m_aPriorities[4].m_nPriority = 9;
+    table->m_aPriorities[5].m_nPriority = 2;
+    table->m_aPriorities[6].m_nPriority = 3;
+    table->m_aPriorities[7].m_nPriority = 1;
+    table->m_aPriorities[8].m_nPriority = 0;
+    table->m_aPriorities[9].m_nPriority = 4;
+
+    table->m_aPriorities[0].m_pPredicate = (void*)IsTargetInFrontBand;
+    table->m_aPriorities[1].m_pPredicate = (void*)IsTargetHostileOrAttackingPlayer;
+    table->m_aPriorities[2].m_pPredicate = (void*)func_002D6368;
+    table->m_aPriorities[3].m_pPredicate = (void*)IsTargetPedState2;
+    table->m_aPriorities[4].m_pPredicate = (void*)IsTargetAttackingOrHostilePed;
+    table->m_aPriorities[5].m_pPredicate = (void*)func_002D6470;
+    table->m_aPriorities[6].m_pPredicate = (void*)func_002D64B8;
+    table->m_aPriorities[7].m_pPredicate = (void*)IsTargetInSpecialVehicle;
+    table->m_aPriorities[8].m_pPredicate = (void*)func_002D6568;
+    table->m_aPriorities[9].m_pPredicate = (void*)func_002D6578;
+
+    SortTargetPriorityTable(ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d66c8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d6828(s32 param_1) {
+void SortTargetPriorityTable(PlayerPedTargetCtx* ped) {
     bool sorted;
     do {
         sorted = true;
-        s32 i = 0;
-        s32 tbl = *(s32*)(param_1 + 0xCEC);
-        while (true) {
-            s32 off = i * 8;
-            i++;
-            if (*(s32*)(tbl + 0x1778 + off) < *(s32*)(tbl + 0x1778 + i * 8)) {
-                u64 tmp = *(u64*)(tbl + 0x1778 + off);
-                *(u64*)(tbl + 0x1778 + off) = *(u64*)(tbl + 0x1778 + off + 8);
-                *(u64*)(tbl + 0x1778 + off + 8) = tmp;
+        PlayerTargetData* table = ped->m_pTargetData;
+        for (s32 i = 0; i < 9; i++) {
+            if (table->m_aPriorities[i].m_nPriority < table->m_aPriorities[i + 1].m_nPriority) {
+                TargetPriorityEntry tmp = table->m_aPriorities[i];
+                table->m_aPriorities[i] = table->m_aPriorities[i + 1];
+                table->m_aPriorities[i + 1] = tmp;
                 sorted = false;
             }
-            if (i > 8) break;
         }
     } while (!sorted);
 }
