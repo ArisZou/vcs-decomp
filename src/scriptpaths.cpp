@@ -31,13 +31,16 @@ void RemoveScriptPath(s16 id);
 #ifdef NON_MATCHING
 void AddScriptPath(s16 id, const CScriptPathVec* pos) __asm__("FUN_003ab898");
 s16 FindScriptPath(s16 id) __asm__("FUN_003ab928");
+CScriptPathVec GetScriptPathPos(s16 idx) __asm__("FUN_003ab978");
+s16 GetScriptPathId(s16 idx) __asm__("FUN_003ab9b8");
+void InitScriptPathsWithPriority(s32 initialize, s32 priority) __asm__("FUN_003ab9d8");
 #else
 void FUN_003ab898(s16 id, const CScriptPathVec* pos);
 s16 FUN_003ab928(s16 id);
-#endif
 CScriptPathVec FUN_003ab978(s16 idx);
 s16 FUN_003ab9b8(s16 idx);
 void FUN_003ab9d8(s32 initialize_p, s32 priority);
+#endif
 void FUN_003aba18(void);
 }
 
@@ -159,21 +162,49 @@ s16 FUN_003ab928(s16 id) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Returns the position of the script path entry at idx.
+CScriptPathVec GetScriptPathPos(s16 idx) {
+    return D_0070D530[idx].pos;
+}
+#else
 CScriptPathVec FUN_003ab978(s16 idx) {
     return D_0070D530[idx].pos;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Returns the identifier of the script path entry at idx.
+s16 GetScriptPathId(s16 idx) {
+    return D_0070D530[idx].id;
+}
+#else
 s16 FUN_003ab9b8(s16 idx) {
     return D_0070D530[idx].id;
 }
+#endif
 
+#ifdef NON_MATCHING
+// No-op static initializer hook for the 200-entry script path table.
+void InitScriptPathsWithPriority(s32 initialize, s32 priority) {
+    if (priority == 0xFFFF && initialize != 0) {
+        for (s32 i = 200; i-- != 0;) {
+        }
+    }
+}
+#else
 void FUN_003ab9d8(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
         for (s32 i = 200; i-- != 0;) {
         }
     }
 }
+#endif
 
 void FUN_003aba18(void) {
+#ifdef NON_MATCHING
+    InitScriptPathsWithPriority(1, 0xFFFF);
+#else
     FUN_003ab9d8(1, 0xFFFF);
+#endif
 }
