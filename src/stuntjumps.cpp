@@ -1635,7 +1635,7 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272480);
 #ifdef NON_MATCHING
 struct OpenFilePathStr {
     u32 length;   // 0x00
-    char* data;   // 0x04
+    u8* data;     // 0x04
 };
 
 void* OpenBufferedFile(const void* path, const char* mode) __asm__("FUN_00272510");
@@ -1646,14 +1646,14 @@ void* OpenBufferedFile(const void* path, const char* mode) {
 
     OpenFilePathStr formatted;
     u32 pathLen = FUN_0045d680(path);
-    FUN_00474188(&formatted, D_00510444, D_00510440, path, pathLen);
+    FUN_00474188(&formatted, reinterpret_cast<const char*>(reinterpret_cast<u32*>(&D_00510440)[1]), D_00510440[0], path, pathLen);
     FUN_0046fe48(&resolved, formatted.data, formatted.length);
     if (formatted.data != D_004CD030) {
         void* alloc = FUN_002bb658();
         FUN_002bc9f8(alloc, formatted.data);
     }
 
-    void* handle = FUN_002206f0(resolved.data);
+    void* handle = FUN_002206f0(reinterpret_cast<const char*>(resolved.data));
     if (handle == 0) {
         if (resolved.data != D_004CD030) {
             void* alloc = FUN_002bb658();
@@ -2388,7 +2388,7 @@ u32 IpuStreamCommit(IpuRingStream* stream) {
     bool chainedPrev = false;
     WaitSema(stream->semaId);
     if (stream->isActive == 0) {
-        FUN_0040e130(0x4b0028);
+        FUN_0040e130(reinterpret_cast<const char*>(0x4b0028));
         return 0;
     }
 
@@ -3856,7 +3856,7 @@ u64 McFindLatestSave(McManager* mgr, s32 port, void* outName) {
     }
 
     u8* slotTimes = reinterpret_cast<u8*>(mgr) + port * 0x4c0 + 0x4c0;
-    u16* nameEntry = &D_0070F0B8;
+    u16* nameEntry = D_0070F0B8;
     for (s32 i = 0; i < 8; i++) {
         u8* src = slotTimes + i * 24;
         for (s32 j = 0; j < 24; j++) {
@@ -3864,13 +3864,18 @@ u64 McFindLatestSave(McManager* mgr, s32 port, void* outName) {
         }
         if (FUN_003ad4f8(curTime) != 0) {
             found = 1;
-            s32 cmp = FUN_00274c98(mgr, curTime, bestTime);
-            if (cmp == 1 || cmp == 0) {
+            if (FUN_00274c98(mgr, curTime, bestTime) == 1) {
                 for (s32 j = 0; j < 24; j++) {
                     bestTime[j] = curTime[j];
                 }
                 u32 namePtr = FUN_003fa868(nameEntry);
-                FUN_0045db48(outName, namePtr, 0x1c);
+                FUN_0045db48(outName, reinterpret_cast<const void*>(namePtr), 0x1c);
+            } else if (FUN_00274c98(mgr, curTime, bestTime) == 0) {
+                for (s32 j = 0; j < 24; j++) {
+                    bestTime[j] = curTime[j];
+                }
+                u32 namePtr = FUN_003fa868(nameEntry);
+                FUN_0045db48(outName, reinterpret_cast<const void*>(namePtr), 0x1c);
             }
         }
         nameEntry += 0x1e;
