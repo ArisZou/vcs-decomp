@@ -1203,6 +1203,22 @@ s32 FUN_002d3470(u8* script) {
 }
 
 #ifdef NON_MATCHING
+struct W2VehicleModelInfo {
+    u8 pad0[0x56];
+    s16 m_modelIndex; // 0x56
+};
+
+struct W2PedVehicleInfo {
+    u8 pad0[0x480];
+    W2VehicleModelInfo* m_pVehicle; // 0x480
+};
+
+struct W2PedExtFlags {
+    u8 pad0[0x168];
+    s32 m_flag168; // 0x168
+    s32 m_flag16C; // 0x16C
+};
+
 s32 ScriptCmd_IsCharInSpecialVehicle(u8* script) __asm__("FUN_002d34d8");
 s32 ScriptCmd_IsCharInSpecialVehicle(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
@@ -1210,9 +1226,9 @@ s32 ScriptCmd_IsCharInSpecialVehicle(u8* script) {
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     FUN_00237fb0(ped);
     if (FUN_00219d50(ped) != 0) {
-        s32 vehicle = *(s32*)(ped + 0x480);
-        if (vehicle != 0) {
-            s16 model = *(s16*)(vehicle + 0x56);
+        W2VehicleModelInfo* vehicle = ((W2PedVehicleInfo*)ped)->m_pVehicle;
+        if (vehicle != NULL) {
+            s16 model = vehicle->m_modelIndex;
             if (model == 0xE2 || model == 0xB7 || model == -0x3BF || model == -0x3A9) {
                 inSpecialVehicle = true;
             }
@@ -1259,8 +1275,8 @@ s32 ScriptCmd_SetPedFlag168(u8* script) __asm__("FUN_002d36e0");
 s32 ScriptCmd_SetPedFlag168(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 pedExt = FUN_00237fb0(ped);
-    *(s32*)(pedExt + 0x168) = (D_0050DEF8[1] != 0) ? 1 : 0;
+    W2PedExtFlags* pedExt = (W2PedExtFlags*)FUN_00237fb0(ped);
+    pedExt->m_flag168 = (D_0050DEF8[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1268,11 +1284,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d36e0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3758(u8* script) {
+s32 ScriptCmd_SetPedFlag16C(u8* script) __asm__("FUN_002d3758");
+s32 ScriptCmd_SetPedFlag16C(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    *(s32*)(obj + 0x16C) = (D_0050DEF8[1] != 0) ? 1 : 0;
+    W2PedExtFlags* pedExt = (W2PedExtFlags*)FUN_00237fb0(ped);
+    pedExt->m_flag16C = (D_0050DEF8[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
