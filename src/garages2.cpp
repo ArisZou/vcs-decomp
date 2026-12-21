@@ -2766,7 +2766,7 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
     if (script[0x20A] != 0) {
-        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -3056,7 +3056,7 @@ s32 CreateCharInCar(u8* script) {
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
     if (script[0x20A] != 0) {
-        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -3379,7 +3379,7 @@ s32 ProcessCommand_GetRandomCharInArea(u8* script) {
                 FUN_00219590(ped, 2);
                 ped->m_nPedFlags0 &= ~0x40000ULL;
                 if (script[0x20A] != 0) {
-                    FUN_00253d80(0x50C970, foundHandle, 2, script);
+                    FUN_00253d80((s32)D_0050C970, foundHandle, 2, script);
                 }
             }
         }
@@ -3439,7 +3439,7 @@ s32 ScriptFindRandomCharInZone(u8* script) {
                 FUN_00219590(ped, 2);
                 ped->bRespondsToThreats = 0;
                 if (script[0x20A] != 0) {
-                    FUN_00253d80(0x50C970, foundHandle, 2, script);
+                    FUN_00253d80((s32)D_0050C970, foundHandle, 2, script);
                 }
             }
         }
@@ -3950,7 +3950,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
     if (script[0x20A] != 0) {
-        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -5010,7 +5010,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
     if (script[0x20A] != 0) {
-        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -5056,7 +5056,7 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
     if (script[0x20A] != 0) {
-        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -5304,7 +5304,7 @@ s32 CommandGetRandomCharInAreaOffsetNoSave(u8* script) {
                 FUN_00219590(ped, 2);
                 ped->m_nPedFlags0 &= ~kPedFlag0RespondsToThreats;
                 if (script[0x20A] != 0) {
-                    FUN_00253d80(0x50C970, foundHandle, 2, script);
+                    FUN_00253d80((s32)D_0050C970, foundHandle, 2, script);
                 }
             }
         }
