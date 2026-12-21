@@ -1002,6 +1002,23 @@ void FUN_0026a388(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* pat
 }
 #endif
 
+#ifdef NON_MATCHING
+void SwitchPedRoadsOffInArea(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths, u32 disable) __asm__("FUN_0026a530");
+void SwitchPedRoadsOffInArea(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths, u32 disable) {
+    for (s32 i = paths->m_numCarPathNodes; i < paths->m_numPathNodes; i++) {
+        CPathNode& node = paths->m_pathNodes[i];
+        CVectorPad pos;
+        pos.x = node.GetX();
+        pos.y = node.GetY();
+        pos.z = node.GetZ();
+        if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
+            if (((node.m_flags >> 5) & 1) != (disable & 0xFFFF)) {
+                SwitchOffNodeAndNeighbours(paths, i, disable);
+            }
+        }
+    }
+}
+#else
 void FUN_0026a530(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths, u32 disable) {
     for (s32 i = paths->m_numCarPathNodes; i < paths->m_numPathNodes; i++) {
         CVectorPad pos;
@@ -1015,6 +1032,7 @@ void FUN_0026a530(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* pat
         }
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 
