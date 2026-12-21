@@ -4387,71 +4387,79 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328fe8);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_003291b8(CPedModelInfo* mi, void* clump) {
-    if (mi->m_hitColModel == 0) {
-        CreatePedHitColModel(mi, clump);
+CColModel* AnimatePedColModelSkinnedWorld(CPedModelInfo* modelInfo, void* clump) __asm__("FUN_003291b8");
+CColModel* AnimatePedColModelSkinnedWorld(CPedModelInfo* modelInfo, void* clump) {
+    if (modelInfo->m_hitColModel == NULL) {
+        CreatePedHitColModel(modelInfo, clump);
     }
 
-    RpHAnimHierarchy* hier = (RpHAnimHierarchy*)FUN_0019b478(clump);
-    CColSphere* spheres = mi->m_hitColModel->m_pSpheres;
+    RpHAnimHierarchy* hier = static_cast<RpHAnimHierarchy*>(FUN_0019b478(clump));
+    CColSphere* spheres = modelInfo->m_hitColModel->m_pSpheres;
+    CColNodeInfo* nodeInfo = D_00488670;
 
     for (s32 i = 0; i < 10; i++) {
         CVector pos;
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
-        s32 boneId = FUN_003a8270(D_00488670[i].m_nPedNode);
+        s32 boneId = FUN_003a8270(nodeInfo[i].m_nPedNode);
         s32 idx = FUN_0024e880(hier, boneId);
         u8* mats = FUN_0024e878(hier);
-        FUN_00175338(&pos, &pos, 1, mats + idx * 0x40);
+        FUN_00175338(&pos, &pos, 1, mats + idx * sizeof(CMatrix));
 
         CVector center;
-        center.x = pos.x + D_00488670[i].m_fX;
+        center.x = pos.x + nodeInfo[i].m_fX;
         center.y = pos.y;
-        center.z = pos.z + D_00488670[i].m_fZ;
+        center.z = pos.z + nodeInfo[i].m_fZ;
         spheres[i].m_vecCenter = center;
     }
-    return mi->m_hitColModel;
+    return modelInfo->m_hitColModel;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003291b8);
 #endif
 
+struct CModelColourData {
+    u8 m_pad00[0x46];    // 0x00..0x45
+    u8 m_nLastColour;    // 0x46
+    u8 m_nNumColours;    // 0x47
+};
+
 #ifdef NON_MATCHING
-u8 FUN_00329330(s32 param_1, u8* param_2) {
-    u8 bVar1 = *(u8*)(param_1 + 0x46) + 1;
-    *(u8*)(param_1 + 0x46) = bVar1;
-    if (bVar1 >= *(u8*)(param_1 + 0x47) ||
+u8 ChooseVehicleColour(CModelColourData* colourData, CRGBA* outColours) __asm__("FUN_00329330");
+u8 ChooseVehicleColour(CModelColourData* colourData, CRGBA* outColours) {
+    u8 nextColour = colourData->m_nLastColour + 1;
+    colourData->m_nLastColour = nextColour;
+    if (nextColour >= colourData->m_nNumColours ||
         (FUN_003b5130(FUN_00471400()) != 0 && FUN_003b6b18(FUN_00471400()) != 0)) {
-        *(u8*)(param_1 + 0x46) = 0;
+        colourData->m_nLastColour = 0;
     }
     for (s32 i = 0; i < 6; i++) {
         u32 col;
-        if (*(u8*)(param_1 + 0x47) == 0) {
+        if (colourData->m_nNumColours == 0) {
             FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
         } else {
-            col = FUN_00329668(param_1, *(u8*)(param_1 + 0x46), i);
+            col = FUN_00329668(reinterpret_cast<s32>(colourData), colourData->m_nLastColour, i);
         }
-        *(u32*)param_2 = col;
-        param_2 += 4;
+        *reinterpret_cast<u32*>(&outColours[i]) = col;
     }
-    return *(u8*)(param_1 + 0x46);
+    return colourData->m_nLastColour;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329330);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00329458(s32 param_1, s32 param_2, u8* param_3) {
+void GetVehicleColourPalette(CModelColourData* colourData, s32 variation, CRGBA* outColours) __asm__("FUN_00329458");
+void GetVehicleColourPalette(CModelColourData* colourData, s32 variation, CRGBA* outColours) {
     for (s32 i = 0; i < 6; i++) {
         u32 col;
-        if (*(u8*)(param_1 + 0x47) == 0) {
+        if (colourData->m_nNumColours == 0) {
             FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
         } else {
-            col = FUN_00329668(param_1, param_2, i);
+            col = FUN_00329668(reinterpret_cast<s32>(colourData), variation, i);
         }
-        *(u32*)param_3 = col;
-        param_3 += 4;
+        *reinterpret_cast<u32*>(&outColours[i]) = col;
     }
 }
 #else
