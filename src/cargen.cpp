@@ -1608,16 +1608,18 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5a68);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d5ab8(CRunningScript* script) {
+s64 ScriptCmd_BurstCarTyre(CRunningScript* script) __asm__("FUN_003d5ab8");
+s64 ScriptCmd_BurstCarTyre(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (veh->m_vehType == 6) {
-        if (D_0050DEF8[1] == 2)
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (vehicle->m_vehType == 6) {
+        if (D_0050DEF8[1] == 2) {
             D_0050DEF8[1] = 0;
-        else if (D_0050DEF8[1] == 3)
+        } else if (D_0050DEF8[1] == 3) {
             D_0050DEF8[1] = 1;
+        }
     }
-    veh->BurstTyre((u8)D_0050DEF8[1], 1);
+    vehicle->BurstTyre(static_cast<u8>(D_0050DEF8[1]), 1);
     return 0;
 }
 #else
@@ -1639,15 +1641,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5b78);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d5bd0(CRunningScript* script) {
+s64 ScriptCmd_UpdateVehicleTypeState(CRunningScript* script) __asm__("FUN_003d5bd0");
+s64 ScriptCmd_UpdateVehicleTypeState(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    s32 type = veh->m_vehType;
-    if (type == 0) {
-        FUN_00152908(veh);
-        FUN_00152398(veh);
-    } else if (type == 4) {
-        FUN_002eb058(veh);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    s32 vehType = vehicle->m_vehType;
+    if (vehType == 0) {
+        FUN_00152908(vehicle);
+        FUN_00152398(vehicle);
+    } else if (vehType == 4) {
+        FUN_002eb058(vehicle);
     }
     return 0;
 }
@@ -1670,17 +1673,20 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5c50);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d5ca0(CRunningScript* script) {
+s64 ScriptCmd_SetVehicleFrozen(CRunningScript* script) __asm__("FUN_003d5ca0");
+s64 ScriptCmd_SetVehicleFrozen(CRunningScript* script) {
+    typedef void (*VehicleVtblFn)(CVehicle*);
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     if (D_0050DEF8[1] == 0) {
-        veh->m_nPhysicalFlags &= 0xBFFFFFFBFFFFFFFFULL;
-        if (FUN_0010d458(&veh->m_matrix.pos) == 0) {
-            veh->m_nFlags &= 0xFFEFFFFFFFFFFFFFULL;
-            ((void (*)(CVehicle*))((void**)veh->m_vtable)[0x58 / 4])(veh);
+        vehicle->m_nPhysicalFlags &= 0xBFFFFFFBFFFFFFFFULL;
+        if (FUN_0010d458(&vehicle->m_matrix.pos) == 0) {
+            vehicle->m_nFlags &= 0xFFEFFFFFFFFFFFFFULL;
+            VehicleVtblFn* vtable = static_cast<VehicleVtblFn*>(vehicle->m_vtable);
+            vtable[0x58 / 4](vehicle);
         }
     } else {
-        veh->m_nPhysicalFlags |= 0x4000000400000000ULL;
+        vehicle->m_nPhysicalFlags |= 0x4000000400000000ULL;
     }
     return 0;
 }
