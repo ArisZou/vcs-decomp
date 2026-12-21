@@ -32,6 +32,16 @@ extern "C" void FUN_003a6348(CEntity* self, s32 inChrg) {
     }
 }
 
+#ifdef NON_MATCHING
+void* CDummy::operator new(u32 size) {
+    (void)size;
+    return FUN_0047e858(D_00487AAC);
+}
+
+void CDummy::operator delete(void* ptr) {
+    FUN_0047e8f0(D_00487AAC, ptr);
+}
+#else
 extern "C" void* FUN_003a63a0(u32 size) {
     return FUN_0047e858(D_00487AAC);
 }
@@ -39,6 +49,7 @@ extern "C" void* FUN_003a63a0(u32 size) {
 extern "C" void FUN_003a63c8(void* ptr) {
     FUN_0047e8f0(D_00487AAC, ptr);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Adds the dummy to the sector lists covered by its bounding rectangle.
@@ -98,6 +109,40 @@ void CDummy::Add(void) {
 INCLUDE_ASM("asm/nonmatchings/dummy", FUN_003a63f0);
 #endif
 
+#ifdef NON_MATCHING
+void CDummy::Remove(void) {
+    CEntryInfoNode* entry = static_cast<CEntryInfoNode*>(m_pEntry);
+    while (entry != NULL) {
+        CPtrListDoubleLink* list = entry->m_pList;
+        CPtrNodeDoubleLink* node = entry->m_pNode;
+        if (list->m_pNode == node) {
+            list->m_pNode = node->pPrev;
+        }
+        if (node->pNext != NULL) {
+            node->pNext->pPrev = node->pPrev;
+        }
+        if (node->pPrev != NULL) {
+            node->pPrev->pNext = node->pNext;
+        }
+        if (node != NULL) {
+            FUN_0010b570(node);
+        }
+
+        CEntryInfoNode* cur = entry;
+        entry = entry->m_pNext;
+        if (m_pEntry == cur) {
+            m_pEntry = cur->m_pNext;
+        }
+        if (cur->m_pPrevious != NULL) {
+            cur->m_pPrevious->m_pNext = cur->m_pNext;
+        }
+        if (cur->m_pNext != NULL) {
+            cur->m_pNext->m_pPrevious = cur->m_pPrevious;
+        }
+        FUN_00272b80(cur);
+    }
+}
+#else
 extern "C" void FUN_003a6668(CDummy* self) {
     CEntryInfoNode* entry = (CEntryInfoNode*)self->m_pEntry;
     while (entry != NULL) {
@@ -130,6 +175,7 @@ extern "C" void FUN_003a6668(CDummy* self) {
         FUN_00272b80(cur);
     }
 }
+#endif
 
 extern "C" bool FUN_003a6748(CDummy* self) {
     if (!FUN_003a6780(self)) {

@@ -151,7 +151,11 @@ extern "C" {
 class CDummy : public CEntity {
 public:
     CDummy() __asm__("FUN_003a62f8");
+    static void* operator new(u32 size) __asm__("FUN_003a63a0");
+    static inline void* operator new(u32, void* p) { return p; }
+    static void operator delete(void* ptr) __asm__("FUN_003a63c8");
     void Add() __asm__("FUN_003a63f0");
+    void Remove() __asm__("FUN_003a6668");
 };
 
 #endif /* CENTITY_H */
