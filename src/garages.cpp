@@ -351,17 +351,29 @@ extern "C" {
 #endif
     void FUN_00424790(CGarage* garage);
     void FUN_004247c0(CGarage* garage);
+#ifdef NON_MATCHING
+    f32 CGarage_CalcDistToGarageRectangleSquared(f32 x, f32 y, CGarage* garage) __asm__("FUN_004247e8");
+#else
     f32 FUN_004247e8(f32 x, f32 y, CGarage* garage);
+#endif
     f32 CGarage_CalcSmallestDistToGarageDoorSquared(f32 x, f32 y, CGarage* garage) __asm__("FUN_00424858");
     void CGarage_FindDoorsEntities(CGarage* garage) __asm__("FUN_00424958");
     void CGarage_FindDoorsEntitiesSectorList(CGarage* garage, CPtrListDoubleLink* list, s32 isDummy) __asm__("FUN_00424c98");
     void CGarage_StoreAndRemoveCarsForThisHideout(CGarage* garage, CStoredCar* cars, s32 maxCars) __asm__("FUN_00424e18");
+#ifdef NON_MATCHING
+    s32 CGarage_RestoreCarsForThisHideout(CGarage* garage, CStoredCar* cars) __asm__("FUN_00425058");
+#else
     s32 FUN_00425058(CGarage* garage, CStoredCar* cars);
+#endif
     void CGarage_TidyUpGarage(CGarage* garage) __asm__("FUN_004250f8");
     void CGarage_TidyUpGarageClose(CGarage* garage) __asm__("FUN_00425268");
     void CGarage_PlayerArrestedOrDied(CGarage* garage) __asm__("FUN_004254e0");
     void CGarage_CenterCarInGarage(CGarage* garage, CVehicle* pVehicle) __asm__("FUN_00425578");
+#ifdef NON_MATCHING
+    s32 CGarage_IsPointInsideGarage(CGarage* garage, const CVector& pos) __asm__("FUN_004256f8");
+#else
     s32 FUN_004256f8(CGarage* garage, const CVector& pos);
+#endif
     s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos);
     s32 FUN_004258a8(CGarage* garage);
     void CStoredCar_StoreCar(CStoredCar* out, CVehicle* pVehicle) __asm__("FUN_004258c0");
@@ -810,7 +822,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
         if (FindPlayerVehicle() == NULL) {
             return;
         }
-        if (FUN_004247e8(FindPlayerVehicle()->GetPosition().x,
+        if (CGarage_CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x,
                          FindPlayerVehicle()->GetPosition().y, garage) >= 64.0f) {
             return;
         }
@@ -1059,7 +1071,7 @@ void CGarage_UpdateMission(CGarage* garage) {
         if (pVehicle == garage->m_pTarget && pVehicle != NULL) {
             f32 x = FindPlayerVehicle()->GetPosition().x;
             f32 y = FindPlayerVehicle()->GetPosition().y;
-            if (FUN_004247e8(x, y, garage) < 64.0f) {
+            if (CGarage_CalcDistToGarageRectangleSquared(x, y, garage) < 64.0f) {
                 garage->m_eGarageState = GS_OPENING;
             }
         }
@@ -1291,7 +1303,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
 
     case GS_FULLYCLOSED:
         if (D_006EDF34->m_nEntityId != (u16)garage->m_nSSGarageState) return;
-        if (FUN_004247e8(FindPlayerPed()->GetPosition().x,
+        if (CGarage_CalcDistToGarageRectangleSquared(FindPlayerPed()->GetPosition().x,
                          FindPlayerPed()->GetPosition().y, garage) > 100.0f) {
             garage->m_eGarageState = GS_OPENING;
         }
@@ -1446,7 +1458,7 @@ void CGarage_UpdateCrateGarage(CGarage* garage) {
     switch (garage->m_eGarageState) {
     case GS_FULLYCLOSED: {
         if (FindPlayerVehicle() == garage->m_pTarget && garage->m_pTarget != NULL) {
-            if (FUN_004247e8(FindPlayerVehicle()->GetPosition().x,
+            if (CGarage_CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x,
                              FindPlayerVehicle()->GetPosition().y, garage) < 289.0f) {
                 garage->m_eGarageState = GS_OPENING;
             }
@@ -1575,7 +1587,7 @@ INCLUDE_ASM("asm/nonmatchings/garages", func_00421FB8);
 void CGarage_UpdateHideout(CGarage* garage) {
     u8 state = garage->m_eGarageState;
     if (state == GS_OPENED) {
-        f32 dist = FUN_004247e8(FindPlayerCoors().x, FindPlayerCoors().y, garage);
+        f32 dist = CGarage_CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y, garage);
         if ((dist <= 225.0f && (dist <= 10.24f || FindPlayerVehicle() != NULL)) || CGarage_IsAnyCarBlockingDoor(garage)) {
             if (FindPlayerVehicle() != NULL) {
                 if (CGarage_CountCarsWithCenterPointWithinGarage(garage, FindPlayerVehicle()) >= FUN_004258a8(garage)) {
@@ -1617,7 +1629,7 @@ void CGarage_UpdateHideout(CGarage* garage) {
         if (D_004E4910_Players[D_004CD128].m_pPed == NULL) {
             dist = D_004C7F70;
         } else {
-            dist = FUN_004247e8(FindPlayerCoors().x, FindPlayerCoors().y, garage);
+            dist = CGarage_CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y, garage);
         }
         if (dist >= 7.84f && (dist >= 100.0f || FindPlayerVehicle() == NULL)) {
             return;
@@ -1638,7 +1650,7 @@ void CGarage_UpdateHideout(CGarage* garage) {
             return;
         }
         s32 idx = FUN_0025df78(garage->m_eGarageType);
-        if (FUN_00425058(garage, reinterpret_cast<CStoredCar*>(D_0050F980 + idx * 0xC0))) {
+        if (CGarage_RestoreCarsForThisHideout(garage, reinterpret_cast<CStoredCar*>(D_0050F980 + idx * 0xC0))) {
             garage->m_eGarageState = GS_OPENING;
         }
     }
@@ -1662,7 +1674,7 @@ void CGarage_UpdateHideoutThree(CGarage* garage) {
         if (pVehicle == garage->m_pTarget && pVehicle != NULL) {
             f32 x = FindPlayerVehicle()->GetPosition().x;
             f32 y = FindPlayerVehicle()->GetPosition().y;
-            if (FUN_004247e8(x, y, garage) < 64.0f) {
+            if (CGarage_CalcDistToGarageRectangleSquared(x, y, garage) < 64.0f) {
                 garage->m_eGarageState = GS_OPENING;
             }
         }
@@ -1958,7 +1970,7 @@ s32 CGarage_CountCarsWithCenterPointWithinGarage(CGarage* garage, CEntity* pExce
             pos.x = pVehicle->m_matrix.pos.x;
             pos.y = pVehicle->m_matrix.pos.y;
             pos.z = pVehicle->m_matrix.pos.z;
-            if (FUN_004256f8(garage, pos)) {
+            if (CGarage_IsPointInsideGarage(garage, pos)) {
                 count++;
             }
         }
@@ -1974,7 +1986,7 @@ void CGarage_RemoveCarsBlockingDoorNotInside(CGarage* garage) {
             pos.x = pVehicle->m_matrix.pos.x;
             pos.y = pVehicle->m_matrix.pos.y;
             pos.z = pVehicle->m_matrix.pos.z;
-            if (FUN_004256f8(garage, pos) != 1) {
+            if (CGarage_IsPointInsideGarage(garage, pos) != 1) {
                 if (!pVehicle->m_bIsLocked && FUN_003e69f0(pVehicle)) {
                     FUN_0018fa50(pVehicle, 1);
                     pVehicle->DestroyEntity(3);
@@ -2201,6 +2213,29 @@ void FUN_004247c0(CGarage* garage) {
     }
 }
 
+#ifdef NON_MATCHING
+f32 CGarage_CalcDistToGarageRectangleSquared(f32 x, f32 y, CGarage* garage) {
+    f32 dx;
+    if (x < garage->m_fInfX) {
+        dx = x - garage->m_fInfX;
+    } else if (x > garage->m_fSupX) {
+        dx = x - garage->m_fSupX;
+    } else {
+        dx = 0.0f;
+    }
+
+    f32 dy;
+    if (y < garage->m_fInfY) {
+        dy = y - garage->m_fInfY;
+    } else if (y > garage->m_fSupY) {
+        dy = y - garage->m_fSupY;
+    } else {
+        dy = 0.0f;
+    }
+
+    return dx * dx + dy * dy;
+}
+#else
 f32 FUN_004247e8(f32 x, f32 y, CGarage* garage) {
     f32 dx;
     if (x < garage->m_fInfX) {
@@ -2222,6 +2257,7 @@ f32 FUN_004247e8(f32 x, f32 y, CGarage* garage) {
 
     return dx * dx + dy * dy;
 }
+#endif
 
 #ifdef NON_MATCHING
 f32 CGarage_CalcSmallestDistToGarageDoorSquared(f32 x, f32 y, CGarage* garage) {
@@ -2352,7 +2388,7 @@ void CGarage_StoreAndRemoveCarsForThisHideout(CGarage* garage, CStoredCar* cars,
             pos.x = vehiclePos.x;
             pos.y = vehiclePos.y;
             pos.z = vehiclePos.z;
-            if (FUN_004256f8(garage, pos)) {
+            if (CGarage_IsPointInsideGarage(garage, pos)) {
                 if (pVehicle->m_nVehicleCreatedBy != 2 || (pVehicle->m_nFlags268 & 0x10000ULL)) {
                     s32 limit = (maxCars < 4) ? maxCars : 4;
                     if (count < limit && !CGarage_EntityHasASphereWayOutsideGarage(1.0f, garage, pVehicle)) {
@@ -2377,6 +2413,25 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424c98);
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424e18);
 #endif
 
+#ifdef NON_MATCHING
+s32 CGarage_RestoreCarsForThisHideout(CGarage* garage, CStoredCar* cars) {
+    for (s32 i = 0; i < 4; i++) {
+        if (cars[i].m_nModelIndex != 0) {
+            CVehicle* veh = CStoredCar_RestoreCar(&cars[i]);
+            if (veh != NULL) {
+                FUN_0018f8f8(veh);
+                cars[i].m_nModelIndex = 0;
+            }
+        }
+    }
+    for (s32 i = 0; i < 4; i++) {
+        if (cars[i].m_nModelIndex != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#else
 s32 FUN_00425058(CGarage* garage, CStoredCar* cars) {
     for (s32 i = 0; i < 4; i++) {
         if (cars[i].m_nModelIndex != 0) {
@@ -2395,6 +2450,7 @@ s32 FUN_00425058(CGarage* garage, CStoredCar* cars) {
     return 1;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 void CGarage_TidyUpGarage(CGarage* garage) {
@@ -2409,7 +2465,7 @@ void CGarage_TidyUpGarage(CGarage* garage) {
                 pos.x = vehiclePos.x;
                 pos.y = vehiclePos.y;
                 pos.z = vehiclePos.z;
-                if (FUN_004256f8(garage, pos)) {
+                if (CGarage_IsPointInsideGarage(garage, pos)) {
                     if (pVehicle->m_nEntityStatus == STATUS_WRECKED || pVehicle->GetUp().z < 0.5f) {
                         FUN_0018fa50(pVehicle, 1);
                         pVehicle->DestroyEntity(3);
@@ -2548,6 +2604,30 @@ void CGarage_CenterCarInGarage(CGarage* garage, CVehicle* pVehicle) {
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425578);
 #endif
 
+#ifdef NON_MATCHING
+s32 CGarage_IsPointInsideGarage(CGarage* garage, const CVector& pos) {
+    if (pos.z < garage->m_fInfZ) {
+        return 0;
+    }
+    if (pos.z > garage->m_fSupZ) {
+        return 0;
+    }
+    f32 dx = pos.x - garage->m_fCorner1X;
+    f32 dy = pos.y - garage->m_fCorner1Y;
+    f32 dp1 = dx * garage->m_vDir1X + dy * garage->m_vDir1Y;
+    if (dp1 < 0.0f || dp1 > garage->m_fDir1Len) {
+        return 0;
+    }
+    f32 dp2 = dx * garage->m_vDir2X + dy * garage->m_vDir2Y;
+    if (dp2 < 0.0f) {
+        return 0;
+    }
+    if (dp2 > garage->m_fDir2Len) {
+        return 0;
+    }
+    return 1;
+}
+#else
 s32 FUN_004256f8(CGarage* garage, const CVector& pos) {
     if (pos.z < garage->m_fInfZ) {
         return 0;
@@ -2570,6 +2650,7 @@ s32 FUN_004256f8(CGarage* garage, const CVector& pos) {
     }
     return 1;
 }
+#endif
 
 s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos) {
     if (pos.z < garage->m_fInfZ - margin) {
