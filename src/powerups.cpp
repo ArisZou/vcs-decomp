@@ -4696,18 +4696,19 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003132b0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_00313318(void) {
+extern "C" s32 LightForCars2(void) __asm__("FUN_00313318");
+extern "C" s32 LightForCars2(void) {
     if (D_004CD2A4 > 1.1f || D_004883C0 != 0) {
         return 0;
     }
-    u32 v = (D_004CD104 & 0x7fff) >> 1;
-    if (v < 6000) {
+    u32 nTime = (D_004CD104 & 0x7fff) >> 1;
+    if (nTime < 6000) {
         return 2;
     }
-    if (v < 11000) {
+    if (nTime < 11000) {
         return 0;
     }
-    if (v < 12000) {
+    if (nTime < 12000) {
         return 1;
     }
     return 2;
