@@ -1985,32 +1985,43 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d50a8);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) __asm__("FUN_002d5188");
 s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
+    struct RemoteVehicle {
+        u8 pad_00[0x48];
+        u64 m_nStatus;
+        u8 pad_50[0x364];
+        u8 m_nRemoteFlags;
+    };
+    struct PlayerPedFlags {
+        u8 pad_00[0x260];
+        u64 m_nFlags;
+    };
+
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    u64* vehicleStatus = (u64*)(vehicle + 0x48);
-    *vehicleStatus = (*vehicleStatus & ~0x1F0ULL) | 0xC0;
+    RemoteVehicle* vehicle = reinterpret_cast<RemoteVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    vehicle->m_nStatus = (vehicle->m_nStatus & ~0x1F0ULL) | 0xC0ULL;
     D_0048A17C = 1;
-    u32 playerIdx = D_004CD128;
-    s32* remoteVehicle = (s32*)(D_004E4910 + 0x4 + playerIdx * 400);
-    *remoteVehicle = vehicle;
-    if (*remoteVehicle != 0) {
-        FUN_0036d480(*remoteVehicle, remoteVehicle);
+    CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(D_004E4910) + D_004CD128;
+    playerInfo->m_pRemoteVehicle = reinterpret_cast<CVehicle*>(vehicle);
+    if (playerInfo->m_pRemoteVehicle != NULL) {
+        FUN_0036d480(reinterpret_cast<s32>(playerInfo->m_pRemoteVehicle),
+                     reinterpret_cast<s32*>(&playerInfo->m_pRemoteVehicle));
     }
-    s32 vehicleType = FUN_003e6938(*(s32*)(D_004E4910 + 0x4 + D_004CD128 * 400));
+    CPlayerInfo* currentPlayer = reinterpret_cast<CPlayerInfo*>(D_004E4910) + D_004CD128;
+    s32 vehicleType = FUN_003e6938(reinterpret_cast<s32>(currentPlayer->m_pRemoteVehicle));
     s32 remoteMode = (D_0050DEF8[1] == 0) ? 2 : 1;
     if (vehicleType == 5 || vehicleType == 3) {
-        FUN_0037dda0(D_006F44D0, vehicle, 0x12, remoteMode, 1);
+        FUN_0037dda0(D_006F44D0, reinterpret_cast<s32>(vehicle), 0x12, remoteMode, 1);
         FUN_0037c8e8(D_006F44D0, 0);
     } else {
-        FUN_0037dda0(D_006F44D0, vehicle, 0x10, remoteMode, 1);
-        *(u8*)(vehicle + 0x3B4) |= 1;
+        FUN_0037dda0(D_006F44D0, reinterpret_cast<s32>(vehicle), 0x10, remoteMode, 1);
+        vehicle->m_nRemoteFlags |= 1;
     }
     if (script[0x20A] != 0) {
         FUN_00253de0(D_0050C970, D_0050DEF8[0], 1, script, 0);
     }
     if (FUN_0024a2d0() != 0) {
-        s32 playerPed = FUN_0024a2d0();
-        *(u64*)(playerPed + 0x260) &= ~0x4000000000000000ULL;
+        PlayerPedFlags* playerPed = reinterpret_cast<PlayerPedFlags*>(FUN_0024a2d0());
+        playerPed->m_nFlags &= ~0x4000000000000000ULL;
     }
     return 0;
 }
@@ -2021,15 +2032,19 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5188);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandResetRemoteVehicle(void) __asm__("FUN_002d53a8");
 s32 ProcessScriptCommandResetRemoteVehicle(void) {
+    struct PlayerPedFlags {
+        u8 pad_00[0x260];
+        u64 m_nFlags;
+    };
+
     if (FUN_0024a2d0() != 0) {
-        s32 playerPed = FUN_0024a2d0();
-        u64* pedFlags = (u64*)(playerPed + 0x260);
-        *pedFlags = (*pedFlags & ~0x4000000000000000ULL) | 0x4000000000000000ULL;
+        PlayerPedFlags* playerPed = reinterpret_cast<PlayerPedFlags*>(FUN_0024a2d0());
+        playerPed->m_nFlags = (playerPed->m_nFlags & ~0x4000000000000000ULL) | 0x4000000000000000ULL;
     }
     FUN_002749b8(0);
-    u32 playerIdx = D_004CD128;
-    *(s32*)(D_004E4910 + 0xF0 + playerIdx * 400) = 0;
-    *(s32*)(D_004E4910 + 0x4 + playerIdx * 400) = 0;
+    CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(D_004E4910) + D_004CD128;
+    playerInfo->m_nTimeLastHealthLoss = 0;
+    playerInfo->m_pRemoteVehicle = NULL;
     FUN_0037bf30(D_006F44D0);
     return 0;
 }
@@ -2051,8 +2066,13 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5450);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandCheckCameraFlag(u8* script) __asm__("FUN_002d54a8");
 s32 ProcessScriptCommandCheckCameraFlag(u8* script) {
-    s32 cam = FUN_002852a8(0);
-    UpdateCompareFlag(script, (*(u16*)(cam + 0x96) & 0x20) != 0);
+    struct CameraFlags {
+        u8 pad_00[0x96];
+        u16 m_nFlags;
+    };
+
+    CameraFlags* cam = reinterpret_cast<CameraFlags*>(FUN_002852a8(0));
+    UpdateCompareFlag(script, (cam->m_nFlags & 0x20) != 0);
     return 0;
 }
 #else
