@@ -59,7 +59,7 @@ extern "C" {
     void CWaterCannons_Init(void) __asm__("FUN_00187770");
     void CWaterCannons_UpdateOne(u32 id, const CVectorPad* pos, const CVectorPad* dir) __asm__("FUN_001877d0");
     void CWaterCannons_Update(void) __asm__("FUN_001878f0");
-    void FUN_00187960(void);
+    void CWaterCannons_Render(void) __asm__("FUN_00187960");
 }
 
 #ifdef NON_MATCHING
@@ -434,6 +434,16 @@ extern "C" void FUN_001878f0(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// 0x00187960: CWaterCannons::Render()
+void CWaterCannons_Render(void) {
+    for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
+        if (D_004E3A60[i].m_nId != 0) {
+            CWaterCannon_Render(&D_004E3A60[i]);
+        }
+    }
+}
+#else
 // 0x00187960: CWaterCannons::Render()
 extern "C" void FUN_00187960(void) {
     for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
@@ -442,3 +452,4 @@ extern "C" void FUN_00187960(void) {
         }
     }
 }
+#endif
