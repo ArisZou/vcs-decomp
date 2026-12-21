@@ -217,9 +217,30 @@ bool CEntity::HasPreRenderEffects() {
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c3290);
 #endif
 
+// CEntity::IsSpecialModel-style check (building/entity model-id table lookup)
+#ifdef NON_MATCHING
+// CEntity::HasSpecialModelIndex
+bool CEntity::HasSpecialModelIndex() {
+    if (m_bFlag47 && m_nFlags1_3 == 1) {
+        return true;
+    }
+    const CEntityModelIndices* ids = D_0048A040;
+    u32 model = m_nModelIndex;
+    for (s32 i = 0; i < 4; i++) {
+        if (model == ids->m_nSpecialModels[i]) {
+            return true;
+        }
+    }
+    for (s32 i = 0; i < 8; i++) {
+        if (model == ids->m_nSpecialModels2[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+#else
 extern "C" {
 
-// CEntity::IsSpecialModel-style check (building/entity model-id table lookup)
 int FUN_003c34d0(CEntity* self) {
     if ((EntFlags(self) & 0x80000000000EULL) == 0x800000000002ULL) {
         return 1;
@@ -235,6 +256,7 @@ int FUN_003c34d0(CEntity* self) {
 }
 
 } // extern "C"
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -391,6 +413,46 @@ traffic_lights:
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c35a8);
 #endif
 
+#ifdef NON_MATCHING
+struct CRenderGlobals {
+    u8 pad00[0x1C];
+    s32 m_nSuppressPickups; // 0x1C
+};
+
+typedef void (*RwObjectRenderFn)(RwObject*);
+struct RwObjectRenderable : RwObject {
+    u8 pad08[0x1C];
+    RwObjectRenderFn m_renderCB; // 0x24
+};
+
+// CEntity::Render
+void CEntity::Render() {
+    if (m_pRwObject == NULL) {
+        return;
+    }
+    if (IsObject() && static_cast<CObject*>(this)->m_bIsPickup) {
+        if (D_0048F820 == NULL) {
+            FUN_00472cf8();
+        }
+        if (reinterpret_cast<CRenderGlobals*>(D_0048F820)->m_nSuppressPickups != 0) {
+            return;
+        }
+    }
+    if (m_bFlag52) {
+        return;
+    }
+    if (m_pRwObject->type == 1) {
+        RwObjectRenderFn cb = static_cast<RwObjectRenderable*>(m_pRwObject)->m_renderCB;
+        if (cb != NULL && (u32)cb != 0xAAAAAAAA) {
+            cb(m_pRwObject);
+        } else {
+            FUN_0039ec18();
+        }
+    } else {
+        FUN_002c0270();
+    }
+}
+#else
 extern "C" {
 
 void FUN_003c3e58(CEntity* self) {
@@ -424,6 +486,7 @@ void FUN_003c3e58(CEntity* self) {
 }
 
 } // extern "C"
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -454,9 +517,24 @@ bool CEntity::GetIsTouching(const CVectorPad& center, f32 radius) {
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c4170);
 #endif
 
+// CEntity::? (logic-verified against FUN_003c42c0)
+#ifdef NON_MATCHING
+// CEntity::IsVisible
+bool CEntity::IsVisible() {
+    if (m_pRwObject == NULL) {
+        return false;
+    }
+    if (!m_bUsesCollision) {
+        return false;
+    }
+    if (m_bFlag52) {
+        return false;
+    }
+    return GetIsOnScreen();
+}
+#else
 extern "C" {
 
-// CEntity::? (logic-verified against FUN_003c42c0)
 int FUN_003c42c0(CEntity* self) {
     if (self->m_pRwObject == NULL) {
         return 0;
@@ -471,13 +549,14 @@ int FUN_003c42c0(CEntity* self) {
 }
 
 } // extern "C"
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // CEntity::GetIsOnScreen
 bool CEntity::GetIsOnScreen() {
     CVectorPad pos = BoundCentreV(this);
-    if (FUN_003c34d0(this) != 0 && pos.z < -150.0f) {
+    if (HasSpecialModelIndex() && pos.z < -150.0f) {
         if (pos.x > 0.0f) {
             pos.z = -190.0f;
         }

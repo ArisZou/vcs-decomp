@@ -129,6 +129,7 @@ public:
     void PreRender() __asm__("FUN_003c35a8");
     bool GetIsTouching(CEntity* other) __asm__("FUN_003c3f58");
     bool GetIsTouching(const CVectorPad& center, f32 radius) __asm__("FUN_003c4170");
+    bool HasSpecialModelIndex() __asm__("FUN_003c34d0");
     bool IsVisible() __asm__("FUN_003c42c0");
     bool GetIsOnScreen() __asm__("FUN_003c4318");
     f32 GetDistanceFromCentreOfMassToBaseOfModel() __asm__("FUN_003c4b08");
