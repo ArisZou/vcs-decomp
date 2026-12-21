@@ -16,6 +16,7 @@
 #include "CParticleObject.h"
 #include "CBoat.h"
 #include "CCamera.h"
+#include "CPlane.h"
 
 #ifdef NON_MATCHING
 extern "C" void FUN_002c04c8(void* ptr);
@@ -142,6 +143,10 @@ extern "C" {
     f32 FUN_0044a2d0(f32 a);
     f32 FUN_0044a548(f32 a);
     f32 FUN_0044a448(f32 a);
+    f32 Cos(f32 a) __asm__("FUN_0044a0e0");
+    f32 Sin(f32 a) __asm__("FUN_0044a2d0");
+    f32 Asin(f32 a) __asm__("FUN_0044a548");
+    f32 Acos(f32 a) __asm__("FUN_0044a448");
     void FUN_003562c0(void* phys, f32* v);
     void FUN_001aa8a0(CBox* a, const CVectorPad* b, const CVectorPad* c);
     void FUN_0031a1c0(f32 r, CColModel* a, CVectorPad* b);
@@ -2142,27 +2147,27 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         f32 steerUDMult = -1.0f;
         if (steerAngle <= -0.7853982f || 0.7853982f < steerAngle) {
             if (0.7853982f < steerAngle && steerAngle <= 2.3561945f) {
-                steerMult = 1.0f / FUN_0044a0e0(steerAngle - 1.5707964f);
+                steerMult = 1.0f / Cos(steerAngle - 1.5707964f);
                 steerUDMult = -steerMult;
             } else if (2.3561945f < steerAngle) {
-                steerMult = 1.0f / FUN_0044a0e0(steerAngle - 3.1415927f);
+                steerMult = 1.0f / Cos(steerAngle - 3.1415927f);
                 steerUDMult = -steerMult;
             } else if (steerAngle <= -2.3561945f) {
-                steerMult = 1.0f / FUN_0044a0e0(steerAngle + 3.1415927f);
+                steerMult = 1.0f / Cos(steerAngle + 3.1415927f);
                 steerUDMult = -steerMult;
             } else if (steerAngle < -0.7853982f) {
-                steerMult = 1.0f / FUN_0044a0e0(steerAngle + 1.5707964f);
+                steerMult = 1.0f / Cos(steerAngle + 1.5707964f);
                 steerUDMult = -steerMult;
             }
         } else {
-            steerMult = 1.0f / FUN_0044a0e0(steerAngle);
+            steerMult = 1.0f / Cos(steerAngle);
             steerUDMult = -steerMult;
         }
         steerLR *= steerMult;
         steerUD *= steerUDMult;
 
         CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
-        f32 tailOffset = *(f32*)(*(u8**)((u8*)modelInfo + 0x14) + 0x14);
+        f32 tailOffset = modelInfo->base.GetColModel()->m_boundBox.m_vecMin.y;
         f32 tailX = tailOffset * m_matrix.up.x;
         f32 tailY = tailOffset * m_matrix.up.y;
         f32 tailZ = tailOffset * m_matrix.up.z;
@@ -2182,18 +2187,19 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             }
         }
 
-        f32 gasPedal = *(f32*)((u8*)this + 0x358); // pfVar8[0xd6]
+        CAutomobile* automobile = static_cast<CAutomobile*>(this);
+        f32 gasPedal = m_fGasPedal358;
         bool engineOn = false;
         if (gasPedal != 0.0f) {
             engineOn = true;
         } else {
             if ((modelInfo->m_nVehicleFlags & 0x40) == 0 &&
-                *(f32*)((u8*)this + 0x670) == 1.0f &&
-                *(f32*)((u8*)this + 0x674) == 1.0f &&
-                *(f32*)((u8*)this + 0x678) == 1.0f &&
-                *(f32*)((u8*)this + 0x67c) == 1.0f) {
+                automobile->m_aWheelSuspHeights[0] == 1.0f &&
+                automobile->m_aWheelSuspHeights[1] == 1.0f &&
+                automobile->m_aWheelSuspHeights[2] == 1.0f &&
+                automobile->m_aWheelSuspHeights[3] == 1.0f) {
                 if (m_nModelIndex == 0x116) {
-                    if ((*(u64*)((u8*)this + 0xe8) & 0x10000000000ULL) == 0) {
+                    if (!m_bIsInWater) {
                         engineOn = true;
                     } else if (0.2f < fwdSpeed) {
                         engineOn = true;
@@ -2209,7 +2215,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             if ((modelInfo->m_nVehicleFlags & 0x40) == 0) {
                 thrust = flyingHandling->m_fThrust * (throttle + 1.0f) * 0.5f;
             } else {
-                if ((*(u64*)((u8*)this + 0xe8) & 0x10000000000ULL) == 0) {
+                if (!m_bIsInWater) {
                     thrust = throttle * flyingHandling->m_fThrust;
                 } else {
                     thrust = flyingHandling->m_fThrust * throttle * 2.0f;
@@ -2248,9 +2254,9 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         f32 thrustDirY = m_matrix.up.y;
         f32 thrustDirZ = m_matrix.up.z;
         if (m_nModelIndex == (s16)-0x3d7) {
-            f32 ang = ((f32)*(u16*)((u8*)this + 0x716) * 1.5707964f) / (f32)D_0048a238;
-            f32 c = FUN_0044a0e0(ang);
-            f32 s = FUN_0044a2d0(ang);
+            f32 ang = ((f32)automobile->m_nHydraulicTimer * 1.5707964f) / (f32)D_0048a238;
+            f32 c = Cos(ang);
+            f32 s = Sin(ang);
             thrustDirX = c * m_matrix.up.x + s * m_matrix.at.x;
             thrustDirY = c * m_matrix.up.y + s * m_matrix.at.y;
             thrustDirZ = c * m_matrix.up.z + s * m_matrix.at.z;
@@ -2264,15 +2270,15 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                        m_fMass * CTimer::GetTimeStep();
         ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
 
-        f32 tx = m_vecMoveSpeed.x + *(f32*)((u8*)this + 0x90);
-        f32 ty = m_vecMoveSpeed.y + *(f32*)((u8*)this + 0x94);
-        f32 tz = m_vecMoveSpeed.z + *(f32*)((u8*)this + 0x98);
+        f32 tx = m_vecMoveSpeed.x + m_vecMoveFriction.x;
+        f32 ty = m_vecMoveSpeed.y + m_vecMoveFriction.y;
+        f32 tz = m_vecMoveSpeed.z + m_vecMoveFriction.z;
         f32 cx = ty * tailZ - tz * tailY;
         f32 cy = -tx * tailZ + tz * tailX;
         f32 cz = tx * tailY - ty * tailX;
-        f32 tailSideSpeed = -((cx + m_vecFrictionMoveSpeed.x + *(f32*)((u8*)this + 0x80)) * m_matrix.right.x +
-                              (cy + m_vecFrictionMoveSpeed.y + *(f32*)((u8*)this + 0x84)) * m_matrix.right.y +
-                              (cz + m_vecFrictionMoveSpeed.z + *(f32*)((u8*)this + 0x88)) * m_matrix.right.z);
+        f32 tailSideSpeed = -((cx + m_vecFrictionMoveSpeed.x + m_vecTurnSpeed.x) * m_matrix.right.x +
+                              (cy + m_vecFrictionMoveSpeed.y + m_vecTurnSpeed.y) * m_matrix.right.y +
+                              (cz + m_vecFrictionMoveSpeed.z + m_vecTurnSpeed.z) * m_matrix.right.z);
         f32 yawForce;
         if ((modelInfo->m_nVehicleFlags & 0x40) == 0) {
             f32 yawStab = flyingHandling->m_fYawStab * tailSideSpeed * (tailSideSpeed < 0.0f ? -tailSideSpeed : tailSideSpeed);
@@ -2312,9 +2318,9 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         ApplyTurnForce(m_matrix.right.x * rollStabForce, m_matrix.right.y * rollStabForce, m_matrix.right.z * rollStabForce,
                        m_matrix.at.x + comX, m_matrix.at.y + comY, m_matrix.at.z + comZ);
 
-        f32 tailUpSpeed = -((cx + m_vecFrictionMoveSpeed.x + *(f32*)((u8*)this + 0x80)) * m_matrix.at.x +
-                            (cy + m_vecFrictionMoveSpeed.y + *(f32*)((u8*)this + 0x84)) * m_matrix.at.y +
-                            (cz + m_vecFrictionMoveSpeed.z + *(f32*)((u8*)this + 0x88)) * m_matrix.at.z);
+        f32 tailUpSpeed = -((cx + m_vecFrictionMoveSpeed.x + m_vecTurnSpeed.x) * m_matrix.at.x +
+                            (cy + m_vecFrictionMoveSpeed.y + m_vecTurnSpeed.y) * m_matrix.at.y +
+                            (cz + m_vecFrictionMoveSpeed.z + m_vecTurnSpeed.z) * m_matrix.at.z);
         f32 pitchForce = (flyingHandling->m_fPitch * steerUD * fwdSpeed +
                           flyingHandling->m_fPitchStab * tailUpSpeed * (tailUpSpeed < 0.0f ? -tailUpSpeed : tailUpSpeed)) *
                          m_fTurnMass * CTimer::GetTimeStep();
@@ -2326,17 +2332,18 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         f32 attackCos = (vx * m_matrix.at.x + vy * m_matrix.at.y + vz * m_matrix.at.z) / totalSpeed;
         if (attackCos > 1.0f) attackCos = 1.0f;
         if (attackCos < -1.0f) attackCos = -1.0f;
-        f32 attackAngle = -FUN_0044a548(attackCos);
-        if (*(s32*)((u8*)this + 0x354) == 5 && 0.34906587f < attackAngle) {
-            *(s32*)((u8*)this + 0x838) += (s32)FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
+        f32 attackAngle = -Asin(attackCos);
+        CPlane* plane = static_cast<CPlane*>(this);
+        if (m_vehType == 5 && 0.34906587f < attackAngle) {
+            plane->m_nUnk838 += FloatToInt(CTimer::GetTimeStep() * 20.0f);
         }
         f32 formLift = flyingHandling->m_fFormLift;
         if (flightModel == 1) {
             if (formLift * fwdSpeedSq > D_0048a1a8 * 0.008f) {
                 formLift = (D_0048a1a8 * 0.008f) / fwdSpeedSq;
             }
-        } else if (*(s32*)((u8*)this + 0x354) == 5 && *(f32*)((u8*)this + 0x864) < 1.0f) {
-            formLift *= *(f32*)((u8*)flyingHandling + 0x54);
+        } else if (m_vehType == 5 && plane->m_fLandingGearStatus < 1.0f) {
+            formLift *= flyingHandling->m_fGearDownLiftMult;
         }
         f32 lift = (formLift + flyingHandling->m_fAttackLift * attackAngle) * fwdSpeedSq * m_fMass * CTimer::GetTimeStep();
         if (CTimer::GetTimeStep() * m_fMass * 0.008f < lift &&
@@ -2347,6 +2354,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         }
         ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
     } else if (flightModel == 2 || flightModel == 6 || flightModel == 8) {
+        CAutomobile* automobile = static_cast<CAutomobile*>(this);
         f32 damping = Pow(flyingHandling->m_fMoveRes, CTimer::GetTimeStep());
         CVectorPad newSpeed = m_vecFrictionMoveSpeed;
         newSpeed.x *= damping;
@@ -2387,10 +2395,10 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             }
             f32 liftScale = 0.22f;
             f32 dirSpeed = vx * dirX + vy * dirY + vz * dirZ;
-            if (*(f32*)((u8*)this + 0x358) == 0.0f) {
+            if (m_fGasPedal358 == 0.0f) {
                 if (dirSpeed < -0.25f) dirSpeed = -0.25f;
                 if (dirSpeed > 0.0f) dirSpeed = 0.0f;
-                f32& hoverFactor = *(f32*)((u8*)this + 0x700);
+                f32& hoverFactor = automobile->m_aWheelSkidUnk[1];
                 hoverFactor -= dirSpeed * CTimer::GetTimeStep() * 0.006f;
                 hoverFactor *= Pow(0.997f, CTimer::GetTimeStep());
                 if (hoverFactor > 0.4f) hoverFactor = 0.4f;
@@ -2403,17 +2411,17 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             f32 thrustDirX = m_matrix.at.x;
             f32 thrustDirY = m_matrix.at.y;
             f32 thrustDirZ = m_matrix.at.z;
-            if ((*(u64*)((u8*)this + 0x268) & 0x100ULL) != 0) {
+            if (m_bUnk268_8) {
                 f32 cx = thrustDirX < -1.0f ? -1.0f : (thrustDirX > 1.0f ? 1.0f : thrustDirX);
                 f32 cy = thrustDirY < -1.0f ? -1.0f : (thrustDirY > 1.0f ? 1.0f : thrustDirY);
                 f32 cz = thrustDirZ < -1.0f ? -1.0f : (thrustDirZ > 1.0f ? 1.0f : thrustDirZ);
-                thrustDirX = FUN_0044a2d0(FUN_0044a548(cx) * 4.0f);
-                thrustDirY = FUN_0044a2d0(FUN_0044a548(cy) * 4.0f);
-                thrustDirZ = FUN_0044a0e0(FUN_0044a448(cz) * 4.0f);
+                thrustDirX = Sin(Asin(cx) * 4.0f);
+                thrustDirY = Sin(Asin(cy) * 4.0f);
+                thrustDirZ = Cos(Acos(cz) * 4.0f);
             } else if (m_nModelIndex == (s16)-0x3d7) {
-                f32 ang = ((f32)*(u16*)((u8*)this + 0x716) * 1.5707964f) / (f32)D_0048a238;
-                f32 c = FUN_0044a0e0(ang);
-                f32 s = FUN_0044a2d0(ang);
+                f32 ang = ((f32)automobile->m_nHydraulicTimer * 1.5707964f) / (f32)D_0048a238;
+                f32 c = Cos(ang);
+                f32 s = Sin(ang);
                 thrustDirX = c * m_matrix.up.x + s * m_matrix.at.x;
                 thrustDirY = c * m_matrix.up.y + s * m_matrix.at.y;
                 thrustDirZ = c * m_matrix.up.z + s * m_matrix.at.z;
@@ -2533,11 +2541,11 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             }
         }
 
-        if ((*(u64*)((u8*)this + 0x268) & 0x100ULL) != 0) {
+        if (m_bUnk268_8) {
             f32 ratio = flyingHandling->m_fPitch / flyingHandling->m_fAttackLift;
             if (ratio < -1.0f) ratio = -1.0f;
             if (ratio > 1.0f) ratio = 1.0f;
-            f32 s = FUN_0044a2d0(FUN_0044a548(ratio) * 0.25f);
+            f32 s = Sin(Asin(ratio) * 0.25f);
             f32 scale = (s * flyingHandling->m_fAttackLift) / flyingHandling->m_fPitch;
             unused *= scale;
             steerUD *= scale;
@@ -2590,20 +2598,20 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
     f32 turnForceX = 0.0f;
     f32 turnForceY = 0.0f;
     f32 turnForceZ = 0.0f;
-    if (0.0f < *(f32*)((u8*)flyingHandling + 0x40)) {
-        f32 res = dampX / (*(f32*)((u8*)flyingHandling + 0x40) * localSpeedX * localSpeedX + 1.0f);
+    if (0.0f < flyingHandling->m_vecSpeedRes.x) {
+        f32 res = dampX / (flyingHandling->m_vecSpeedRes.x * localSpeedX * localSpeedX + 1.0f);
         turnForceX = localSpeedX * Pow(res, CTimer::GetTimeStep()) - localSpeedX;
     } else {
         localSpeedX *= Pow(dampX, scale);
     }
-    if (0.0f < *(f32*)((u8*)flyingHandling + 0x44)) {
-        f32 res = dampY / (*(f32*)((u8*)flyingHandling + 0x44) * localSpeedY * localSpeedY + 1.0f);
+    if (0.0f < flyingHandling->m_vecSpeedRes.y) {
+        f32 res = dampY / (flyingHandling->m_vecSpeedRes.y * localSpeedY * localSpeedY + 1.0f);
         turnForceY = localSpeedY * Pow(res, CTimer::GetTimeStep()) - localSpeedY;
     } else {
         localSpeedY *= Pow(dampY, scale);
     }
-    if (0.0f < *(f32*)((u8*)flyingHandling + 0x48)) {
-        f32 res = dampZ / (*(f32*)((u8*)flyingHandling + 0x48) * localSpeedZ * localSpeedZ + 1.0f);
+    if (0.0f < flyingHandling->m_vecSpeedRes.z) {
+        f32 res = dampZ / (flyingHandling->m_vecSpeedRes.z * localSpeedZ * localSpeedZ + 1.0f);
         turnForceZ = localSpeedZ * Pow(res, CTimer::GetTimeStep()) - localSpeedZ;
     } else {
         localSpeedZ *= Pow(dampZ, scale);

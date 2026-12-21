@@ -119,11 +119,10 @@ struct tFlyingHandlingData {
     f32 m_fFormLift;                // 0x24
     f32 m_fAttackLift;              // 0x28
     f32 m_fMoveRes;                 // 0x2C
-    CVector m_vecTurnRes;           // 0x30..0x3B
-    CVector m_vecSpeedRes;          // 0x3C..0x47
-    u8 m_pad48[0x08];               // 0x48..0x4F
+    CVectorPad m_vecTurnRes;        // 0x30..0x3F
+    CVectorPad m_vecSpeedRes;       // 0x40..0x4F
     f32 m_fGearUpR;                 // 0x50
-    u8 m_pad54[0x04];               // 0x54..0x57
+    f32 m_fGearDownLiftMult;        // 0x54
     f32 m_fUnk58;                   // 0x58
 };
 
@@ -443,7 +442,8 @@ public:
             u64 m_bFixedColour : 1;         // 0x268 bit 0
             u64 m_nFlags268Pad1_3 : 3;
             u64 m_bVehicleColProcessed : 1; // 0x268 bit 4
-            u64 m_nFlags268Pad5_8 : 4;
+            u64 m_nFlags268Pad5_7 : 3;
+            u64 m_bUnk268_8 : 1;            // 0x268 bit 8 (heli tilt/hover mode)
             u64 m_bAudioChangingGear : 1; // 0x268 bit 9
             u64 m_bIsDrowning : 1;   // 0x268 bit 10
             u64 m_bTyresDontBurst : 1; // 0x268 bit 11
@@ -547,7 +547,10 @@ public:
         u32 m_nUnk354;              // 0x354
         s32 m_vehType;              // 0x354
     };
-    u32 m_nUnk358;                  // 0x358
+    union {
+        u32 m_nUnk358;              // 0x358
+        f32 m_fGasPedal358;         // 0x358
+    };
     union {
         u32 m_nUnk35C;              // 0x35C..0x35F
         u32 m_bSuperBrake;          // 0x35C..0x35F
