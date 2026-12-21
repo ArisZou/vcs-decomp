@@ -1169,19 +1169,21 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4a70);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d4b38(CRunningScript* script) {
+s64 ScriptCmd_GetOffsetFromCarInWorldCoords(CRunningScript* script) __asm__("FUN_003d4b38");
+s64 ScriptCmd_GetOffsetFromCarInWorldCoords(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = *(f32*)&D_0050DEF8[3];
-    const CMatrix& mat = veh->m_matrix;
-    f32 outX = mat.right.x * x + mat.up.x * y + mat.at.x * z + mat.pos.x;
-    f32 outY = mat.right.y * x + mat.up.y * y + mat.at.y * z + mat.pos.y;
-    f32 outZ = mat.right.z * x + mat.up.z * y + mat.at.z * z + mat.pos.z;
-    *(f32*)&D_0050DEF8[0] = outX;
-    *(f32*)&D_0050DEF8[1] = outY;
-    *(f32*)&D_0050DEF8[2] = outZ;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32* scriptParamsFloat = reinterpret_cast<f32*>(D_0050DEF8);
+    f32 offsetX = scriptParamsFloat[1];
+    f32 offsetY = scriptParamsFloat[2];
+    f32 offsetZ = scriptParamsFloat[3];
+    const CMatrix& mat = vehicle->m_matrix;
+    f32 worldX = mat.right.x * offsetX + mat.up.x * offsetY + mat.at.x * offsetZ + mat.pos.x;
+    f32 worldY = mat.right.y * offsetX + mat.up.y * offsetY + mat.at.y * offsetZ + mat.pos.y;
+    f32 worldZ = mat.right.z * offsetX + mat.up.z * offsetY + mat.at.z * offsetZ + mat.pos.z;
+    scriptParamsFloat[0] = worldX;
+    scriptParamsFloat[1] = worldY;
+    scriptParamsFloat[2] = worldZ;
     FUN_00254f70(script, &script->m_nIp, 3);
     return 0;
 }
@@ -1192,13 +1194,18 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4b38);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d4cb0(CRunningScript* script) {
+s64 ScriptCmd_SetCarZoneParam(CRunningScript* script) __asm__("FUN_003d4cb0");
+s64 ScriptCmd_SetCarZoneParam(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    if (D_0050DEF8[1] != -1)
-        D_0050DEF8[1] = FUN_002fae30(D_00520D60, D_0050DEF8[1]);
-    if (D_0048FCB0 == 0)
+    s32 zoneIndex = D_0050DEF8[1];
+    if (zoneIndex != -1) {
+        zoneIndex = FUN_002fae30(D_00520D60, zoneIndex);
+        D_0050DEF8[1] = zoneIndex;
+    }
+    if (D_0048FCB0 == 0) {
         FUN_00473e30();
-    FUN_002fac60(D_00520D60, (u8)D_0050DEF8[0], D_0050DEF8[1]);
+    }
+    FUN_002fac60(D_00520D60, static_cast<u8>(D_0050DEF8[0]), zoneIndex);
     return 0;
 }
 #else
@@ -1208,14 +1215,17 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4cb0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d4d40(CRunningScript* script) {
+s64 ScriptCmd_SetCarTraction(CRunningScript* script) __asm__("FUN_003d4d40");
+s64 ScriptCmd_SetCarTraction(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 traction = *(f32*)&D_0050DEF8[1];
-    if (veh->m_vehType == 6)
-        ((CBike*)veh)->m_fTraction = traction;
-    else
-        ((CAutomobile*)veh)->m_fTraction = traction;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32* scriptParamsFloat = reinterpret_cast<f32*>(D_0050DEF8);
+    f32 traction = scriptParamsFloat[1];
+    if (vehicle->m_vehType == 6) {
+        static_cast<CBike*>(vehicle)->m_fTraction = traction;
+    } else {
+        static_cast<CAutomobile*>(vehicle)->m_fTraction = traction;
+    }
     return 0;
 }
 #else
