@@ -425,7 +425,7 @@ extern "C" {
     s32 FUN_00367880(void*, void*);
     void FUN_00256978(void*, s32, void*);
     f32 FUN_001b56c0(void*, void*);
-    void FUN_00311cb0(PowerUpAudioEventTable*);
+    void AddAudioCollisionEvent(PowerUpAudioEventTable*) __asm__("FUN_00311cb0");
     void FUN_00312070(cAudioManager*, PowerUpAudioEvent*);
     void FUN_00312450(cAudioManager*, PowerUpAudioEvent*, u32);
     extern u8 D_004B5458[];
@@ -3988,11 +3988,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311820);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_003119c0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+extern "C" s32 ProcessCommandSetObjectFlag28(u8* script) __asm__("FUN_003119c0");
+extern "C" s32 ProcessCommandSetObjectFlag28(u8* script) {
+    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 handle = D_0050DEF8[0];
-    u8* obj = (u8*)FUN_00471818(D_00487AA4, handle);
-    *(u64*)(obj + 0x1e0) |= 0x10000000ULL;
+    CObject* obj = static_cast<CObject*>(FUN_00471818(D_00487AA4, handle));
+    obj->m_nObjectFlags |= 0x10000000ULL;
     return 0;
 }
 #else
@@ -4001,8 +4002,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003119c0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_00311a18(f32 f0C, f32 fLevel, cAudioManager* audio,
-                             CEntity* entA, CEntity* entB, u8 surfA, u8 surfB) {
+extern "C" void ReportCollision(f32 colVol, f32 colLevel, cAudioManager* audio,
+                                CEntity* entA, CEntity* entB, u8 surfA, u8 surfB) __asm__("FUN_00311a18");
+extern "C" void ReportCollision(f32 colVol, f32 colLevel, cAudioManager* audio,
+                                CEntity* entA, CEntity* entB, u8 surfA, u8 surfB) {
     if (audio->m_bIsInitialised == 0) {
         return;
     }
@@ -4012,14 +4015,14 @@ extern "C" void FUN_00311a18(f32 f0C, f32 fLevel, cAudioManager* audio,
     if (audio->m_bIsPaused != 0) {
         return;
     }
-    if (fLevel < 0.0016f && f0C < 0.01f) {
+    if (colLevel < 0.0016f && colVol < 0.01f) {
         return;
     }
     CVectorPad posA, posB;
-    if ((entA->m_nFlags & 0xE) == 2) {
+    if (entA->GetEntityTypeMask() == 2) {
         posA = entB->m_matrix.pos;
         posB = posA;
-    } else if ((entB->m_nFlags & 0xE) == 2) {
+    } else if (entB->GetEntityTypeMask() == 2) {
         posA = entA->m_matrix.pos;
         posB = posA;
     } else {
@@ -4032,16 +4035,17 @@ extern "C" void FUN_00311a18(f32 f0C, f32 fLevel, cAudioManager* audio,
     center.z = (posA.z + posB.z) * 0.5f;
     f32 distSq = FUN_001b56c0(audio, &center);
     if (distSq < 2500.0f) {
-        PowerUpAudioEventTable* table = (PowerUpAudioEventTable*)((u8*)audio + 0x70F0);
-        table->m_sStaging.m_nOwnerA = (u32)entA;
-        table->m_sStaging.m_nOwnerB = (u32)entB;
+        PowerUpAudioEventTable* table =
+            reinterpret_cast<PowerUpAudioEventTable*>(reinterpret_cast<u8*>(audio) + 0x70F0);
+        table->m_sStaging.m_nOwnerA = reinterpret_cast<u32>(entA);
+        table->m_sStaging.m_nOwnerB = reinterpret_cast<u32>(entB);
         table->m_sStaging.m_nEventA = surfA;
         table->m_sStaging.m_nEventB = surfB;
-        table->m_sStaging.m_fUnk0C = f0C;
-        table->m_sStaging.m_fLevel = fLevel;
+        table->m_sStaging.m_fUnk0C = colVol;
+        table->m_sStaging.m_fLevel = colLevel;
         table->m_sStaging.m_vecPos = center;
         table->m_sStaging.m_fDistanceSqr = distSq;
-        FUN_00311cb0(table);
+        AddAudioCollisionEvent(table);
     }
 }
 #else
@@ -4052,10 +4056,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", func_00311CA8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00311cb0(PowerUpAudioEventTable* table) {
+extern "C" void AddAudioCollisionEvent(PowerUpAudioEventTable* table) __asm__("FUN_00311cb0");
+extern "C" void AddAudioCollisionEvent(PowerUpAudioEventTable* table) {
     u8 index = table->m_nCount;
     if (index < 14) {
-        table->m_nCount = (u8)(index + 1);
+        table->m_nCount = static_cast<u8>(index + 1);
     } else {
         index = table->m_aOrder[13];
         if (table->m_aSlots[index].m_fDistanceSqr <= table->m_sStaging.m_fDistanceSqr) {
