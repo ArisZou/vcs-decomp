@@ -645,9 +645,9 @@ extern "C" {
     void UpdatePedDriveByTarget(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0, s64 hasTarget = 0) __asm__("FUN_00217af8");
     f32* GetTaskTargetWorldPos(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00217e58");
     void SetTaskTargetEntityAndPos(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0, f32* worldPos = 0) __asm__("FUN_00217f60");
-    void FUN_002180f0(u64 param_1 = 0, u64 param_2 = 0);
-    void FUN_00218298(s32 param_1 = 0);
-    void FUN_002183c0(u64 param_1 = 0, u64 param_2 = 0);
+    void MovePedToAlignTargetWithPoint(struct TaskPed* ped = 0, u64 pointArg = 0) __asm__("FUN_002180f0");
+    void SetPedPosToTaskTarget(struct TaskPed* ped = 0) __asm__("FUN_00218298");
+    void SetTaskTargetFromEntityPoint(struct TaskPed* ped = 0, u64 pointArg = 0) __asm__("FUN_002183c0");
     void FUN_00218400(f32 param_1 = 0, u64 param_2 = 0);
     void FUN_00218478(u64 param_1 = 0, s64 param_2 = 0);
     void FUN_00218500(s32 param_1 = 0, f32 * param_2 = 0);
@@ -1722,99 +1722,74 @@ void SetTaskTargetEntityAndPos(TaskPed* ped, TaskMatrixEntity* target, f32* worl
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217f60);
 #endif
 #ifdef NON_MATCHING
-void FUN_002180f0(u64 param_1, u64 param_2)
+void MovePedToAlignTargetWithPoint(TaskPed* ped, u64 pointArg)
 {
-  f32 *pfVar1;
-  s32 iVar2;
-  f32 fVar3;
-  f32 fStack_50;
-  f32 fStack_4c;
-  f32 fStack_48;
-  f32 fStack_40;
-  f32 fStack_3c;
-  f32 fStack_38;
-  f32 fStack_30;
-  f32 fStack_2c;
-  f32 fStack_28;
-  u32 uStack_24;
-  f32 fStack_20;
-  f32 fStack_1c;
-  f32 fStack_18;
-  
-  iVar2 = (s32)param_1;
-  pfVar1 = *(f32 **)(iVar2 + 0x1c0);
-  if (pfVar1 == (f32 *)0x0) {
-    fStack_50 = *(f32 *)(iVar2 + 0x1b0);
-    fStack_4c = *(f32 *)(iVar2 + 0x1b4);
-    fStack_48 = *(f32 *)(iVar2 + 0x1b8);
+  f32 targetWorldPos[3];
+  f32 pointWorldPos[3];
+  TaskMatrixEntity* targetEntity = ped->targetEntity;
+
+  if (targetEntity == NULL) {
+    targetWorldPos[0] = ped->targetOffset[0];
+    targetWorldPos[1] = ped->targetOffset[1];
+    targetWorldPos[2] = ped->targetOffset[2];
+  } else {
+    const f32* m = targetEntity->matrix;
+    f32 ox = ped->targetOffset[0];
+    f32 oy = ped->targetOffset[1];
+    f32 oz = ped->targetOffset[2];
+    pointWorldPos[0] = m[0] * ox + m[4] * oy + m[8] * oz;
+    pointWorldPos[1] = m[1] * ox + m[5] * oy + m[9] * oz;
+    pointWorldPos[2] = m[2] * ox + m[6] * oy + m[10] * oz;
+    targetWorldPos[0] = pointWorldPos[0] + m[12];
+    targetWorldPos[1] = pointWorldPos[1] + m[13];
+    targetWorldPos[2] = pointWorldPos[2] + m[14];
   }
-  else {
-    fVar3 = *(f32 *)(iVar2 + 0x1b0);
-    fStack_40 = *pfVar1 * fVar3 + pfVar1[4] * *(f32 *)(iVar2 + 0x1b4) +
-                pfVar1[8] * *(f32 *)(iVar2 + 0x1b8);
-    fStack_3c = pfVar1[1] * fVar3 + pfVar1[5] * *(f32 *)(iVar2 + 0x1b4) +
-                pfVar1[9] * *(f32 *)(iVar2 + 0x1b8);
-    fStack_38 = pfVar1[2] * fVar3 + pfVar1[6] * *(f32 *)(iVar2 + 0x1b4) +
-                pfVar1[10] * *(f32 *)(iVar2 + 0x1b8);
-    fStack_50 = fStack_40 + pfVar1[0xc];
-    fStack_4c = fStack_3c + pfVar1[0xd];
-    fStack_48 = fStack_38 + pfVar1[0xe];
-    fStack_30 = fStack_40;
-    fStack_2c = fStack_3c;
-    fStack_28 = fStack_38;
-  }
-  FUN_001d8e20(param_1,&fStack_40,param_2);
-  fStack_20 = fStack_40 - fStack_50;
-  fStack_1c = fStack_3c - fStack_4c;
-  fStack_18 = fStack_38 - fStack_48;
-  fStack_30 = *(f32 *)(iVar2 + 0x30) - fStack_20;
-  fStack_2c = *(f32 *)(iVar2 + 0x34) - fStack_1c;
-  uStack_24 = *(u32 *)(iVar2 + 0x3c);
-  fStack_28 = *(f32 *)(iVar2 + 0x38) - fStack_18;
-  FUN_00472688(fStack_30,fStack_2c,fStack_28,param_1);
-  return;
+
+  FUN_001d8e20((u64)ped, pointWorldPos, pointArg);
+
+  f32 dx = pointWorldPos[0] - targetWorldPos[0];
+  f32 dy = pointWorldPos[1] - targetWorldPos[1];
+  f32 dz = pointWorldPos[2] - targetWorldPos[2];
+  f32 newX = ped->matrix[12] - dx;
+  f32 newY = ped->matrix[13] - dy;
+  f32 newZ = ped->matrix[14] - dz;
+  FUN_00472688(newX, newY, newZ, (u64)ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002180f0);
 #endif
 #ifdef NON_MATCHING
-void FUN_00218298(s32 param_1)
+void SetPedPosToTaskTarget(TaskPed* ped)
 {
-  f32 *pfVar1;
-  f32 fVar2;
-  f32 fStack_40;
-  f32 fStack_3c;
-  f32 fStack_38;
-  
-  pfVar1 = *(f32 **)(param_1 + 0x1c0);
-  if (pfVar1 == (f32 *)0x0) {
-    fStack_40 = *(f32 *)(param_1 + 0x1b0);
-    fStack_3c = *(f32 *)(param_1 + 0x1b4);
-    fStack_38 = *(f32 *)(param_1 + 0x1b8);
+  f32 targetWorldPos[3];
+  TaskMatrixEntity* targetEntity = ped->targetEntity;
+
+  if (targetEntity == NULL) {
+    targetWorldPos[0] = ped->targetOffset[0];
+    targetWorldPos[1] = ped->targetOffset[1];
+    targetWorldPos[2] = ped->targetOffset[2];
+  } else {
+    const f32* m = targetEntity->matrix;
+    f32 ox = ped->targetOffset[0];
+    f32 oy = ped->targetOffset[1];
+    f32 oz = ped->targetOffset[2];
+    targetWorldPos[0] = m[0] * ox + m[4] * oy + m[8] * oz + m[12];
+    targetWorldPos[1] = m[1] * ox + m[5] * oy + m[9] * oz + m[13];
+    targetWorldPos[2] = m[2] * ox + m[6] * oy + m[10] * oz + m[14];
   }
-  else {
-    fVar2 = *(f32 *)(param_1 + 0x1b0);
-    fStack_40 = *pfVar1 * fVar2 + pfVar1[4] * *(f32 *)(param_1 + 0x1b4) +
-                pfVar1[8] * *(f32 *)(param_1 + 0x1b8) + pfVar1[0xc];
-    fStack_3c = pfVar1[1] * fVar2 + pfVar1[5] * *(f32 *)(param_1 + 0x1b4) +
-                pfVar1[9] * *(f32 *)(param_1 + 0x1b8) + pfVar1[0xd];
-    fStack_38 = pfVar1[2] * fVar2 + pfVar1[6] * *(f32 *)(param_1 + 0x1b4) +
-                pfVar1[10] * *(f32 *)(param_1 + 0x1b8) + pfVar1[0xe];
-  }
-  FUN_00472688(fStack_40,fStack_3c,fStack_38);
-  return;
+
+  FUN_00472688(targetWorldPos[0], targetWorldPos[1], targetWorldPos[2]);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218298);
 #endif
 #ifdef NON_MATCHING
-void FUN_002183c0(u64 param_1, u64 param_2)
+void SetTaskTargetFromEntityPoint(TaskPed* ped, u64 pointArg)
 {
-  u8 auStack_20 [16];
-  
-  FUN_001d8e20(param_1,auStack_20,param_2);
-  SetTaskTargetEntityAndPos((TaskPed*)param_1, *(TaskMatrixEntity**)((s32)param_1 + 0x1c0), (f32*)auStack_20);
-  return;
+  f32 pointWorldPos[4];
+
+  FUN_001d8e20((u64)ped, pointWorldPos, pointArg);
+  SetTaskTargetEntityAndPos(ped, ped->targetEntity, pointWorldPos);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002183c0);
