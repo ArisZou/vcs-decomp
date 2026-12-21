@@ -1632,8 +1632,52 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272480);
 #endif
 
+#ifdef NON_MATCHING
+struct OpenFilePathStr {
+    u32 length;   // 0x00
+    char* data;   // 0x04
+};
+
+void* OpenBufferedFile(const void* path, const char* mode) __asm__("FUN_00272510");
+void* OpenBufferedFile(const void* path, const char* mode) {
+    OpenFilePathStr resolved;
+    resolved.length = 0;
+    resolved.data = D_004CD030;
+
+    OpenFilePathStr formatted;
+    u32 pathLen = FUN_0045d680(path);
+    FUN_00474188(&formatted, D_00510444, D_00510440, path, pathLen);
+    FUN_0046fe48(&resolved, formatted.data, formatted.length);
+    if (formatted.data != D_004CD030) {
+        void* alloc = FUN_002bb658();
+        FUN_002bc9f8(alloc, formatted.data);
+    }
+
+    void* handle = FUN_002206f0(resolved.data);
+    if (handle == 0) {
+        if (resolved.data != D_004CD030) {
+            void* alloc = FUN_002bb658();
+            FUN_002bc9f8(alloc, resolved.data);
+        }
+        return 0;
+    }
+
+    u32* file = static_cast<u32*>(FUN_002bd148(0x14));
+    file[0] = reinterpret_cast<u32>(handle);
+    file[2] = 0xffffffff;
+    file[1] = 0;
+    file[4] = 0;
+
+    if (resolved.data != D_004CD030) {
+        void* alloc = FUN_002bb658();
+        FUN_002bc9f8(alloc, resolved.data);
+    }
+    return file;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272510);
+#endif
 
 u32 FUN_00272628(void* f) {
     u32* p = (u32*)f;
@@ -2326,8 +2370,74 @@ void FUN_00273b90(s32 p, s32 size) {
     SignalSema(*(s32*)(p + 0x40));
 }
 
+#ifdef NON_MATCHING
+struct IpuRingStream {
+    u32 ringBase;     // 0x00
+    u32 tagBase;      // 0x04
+    s32 blockCount;   // 0x08
+    s32 readBlock;    // 0x0c
+    s32 queuedBlocks; // 0x10
+    s32 pendingBytes; // 0x14
+    u8 pad18[0x28];
+    s32 semaId;       // 0x40
+    s32 isActive;     // 0x44
+};
+
+u32 IpuStreamCommit(IpuRingStream* stream) __asm__("FUN_00273be8");
+u32 IpuStreamCommit(IpuRingStream* stream) {
+    bool chainedPrev = false;
+    WaitSema(stream->semaId);
+    if (stream->isActive == 0) {
+        FUN_0040e130(0x4b0028);
+        return 0;
+    }
+
+    FUN_00273828(5);
+    u32 chcr = REG_DMAC_4_IPU_TO_CHCR;
+    u32 madr = REG_DMAC_4_IPU_TO_MADR;
+    s32 curBlock = static_cast<s32>(FUN_00273770(reinterpret_cast<s32*>(stream), madr));
+    s32 blockCount = stream->blockCount;
+    s32 consumed = ((curBlock + blockCount) - stream->readBlock) % blockCount;
+    s32 queued = stream->queuedBlocks - consumed;
+    s32 readBlock = (stream->readBlock + consumed) % blockCount;
+    stream->queuedBlocks = queued;
+    stream->readBlock = readBlock;
+
+    s32 writeRaw = readBlock + queued;
+    s32 writeBlock = writeRaw % blockCount;
+    s32 pending = stream->pendingBytes;
+    s32 newBlocks = pending / 0x800;
+    stream->pendingBytes = pending - newBlocks * 0x800;
+
+    if (newBlocks > 0) {
+        s32 prevBlock = (writeRaw + blockCount - 1) % blockCount;
+        chainedPrev = true;
+        FUN_00273898(reinterpret_cast<u64*>(stream->tagBase + prevBlock * 0x10),
+                     static_cast<s32>(stream->ringBase + prevBlock * 0x800), 3, 0x80);
+    }
+
+    for (s32 i = 0; i < newBlocks; i++) {
+        u64 id = (i == newBlocks - 1) ? 0 : 3;
+        FUN_00273898(reinterpret_cast<u64*>(stream->tagBase + writeBlock * 0x10),
+                     static_cast<s32>(stream->ringBase + writeBlock * 0x800), id, 0x80);
+        writeBlock = (writeBlock + 1) % stream->blockCount;
+    }
+
+    stream->queuedBlocks += newBlocks;
+    if (stream->queuedBlocks != 0) {
+        if (chainedPrev) {
+            chcr = (chcr & 0x0fffffffu) | 0x30000000u;
+        }
+        FUN_00273828(chcr | 0x100u);
+    }
+
+    SignalSema(stream->semaId);
+    return 1;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273be8);
+#endif
 
 #ifdef NON_MATCHING
 struct IpuStreamState {
@@ -2370,8 +2480,111 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273de8);
 #endif
 
+#ifdef NON_MATCHING
+struct IpuResumeState {
+    u32 ringBase;     // 0x00
+    u32 tagBase;      // 0x04
+    u32 blockCount;   // 0x08
+    u32 readBlock;    // 0x0c
+    u32 queuedBlocks; // 0x10
+    u8 pad14[0x08];
+    u32 toIpuMadr;    // 0x1c
+    u32 toIpuTadr;    // 0x20
+    u32 toIpuQwc;     // 0x24
+    u32 toIpuChcr;    // 0x28
+    u32 fromIpuMadr;  // 0x2c
+    u32 fromIpuQwc;   // 0x30
+    u32 fromIpuChcr;  // 0x34
+    u32 ipuBp;        // 0x38
+    u32 ipuCtrl;      // 0x3c
+    s32 semaId;       // 0x40
+    u32 isActive;     // 0x44
+};
+
+u32 IpuStreamResume(IpuResumeState* stream) __asm__("FUN_00273ef8");
+u32 IpuStreamResume(IpuResumeState* stream) {
+    u32 bp = stream->ipuBp;
+    s32 rewindQwc = static_cast<s32>(((bp >> 16) & 3) + ((bp >> 8) & 0xf));
+    u32 madr = stream->toIpuMadr - static_cast<u32>(rewindQwc * 0x10);
+    u32 qwc = stream->toIpuQwc + static_cast<u32>(rewindQwc);
+    u32 chcr = stream->toIpuChcr | 0x100u;
+    u32 tadr = stream->toIpuTadr;
+
+    WaitSema(stream->semaId);
+    u32 ringBase = stream->ringBase;
+    if (madr < ringBase) {
+        u32 blockCount = stream->blockCount;
+        qwc = (ringBase - madr) >> 4;
+        tadr = stream->tagBase & 0x0fffffffu;
+        madr += blockCount * 0x800;
+
+        u32 tagId = 0;
+        if (stream->toIpuMadr != ringBase &&
+            stream->toIpuMadr != ringBase + blockCount * 0x800) {
+            tagId = 3;
+        }
+        chcr = (stream->toIpuChcr & 0x0fffffffu) | (tagId << 28) | 0x100u;
+
+        s32 relBlock = static_cast<s32>(blockCount - stream->readBlock) % static_cast<s32>(blockCount);
+        if (relBlock < 0 || relBlock >= static_cast<s32>(stream->queuedBlocks)) {
+            stream->readBlock = blockCount - 1;
+            stream->queuedBlocks += 1;
+        }
+    } else {
+        s32 curBlock = static_cast<s32>(FUN_00273770(reinterpret_cast<s32*>(stream), stream->toIpuMadr));
+        s32 rewoundBlock = static_cast<s32>(FUN_00273770(reinterpret_cast<s32*>(stream), madr));
+        if (curBlock != rewoundBlock) {
+            u32 blockCount = stream->blockCount;
+            u32 ringSize = blockCount << 11;
+            u32 queued = stream->queuedBlocks;
+            qwc = ((ringBase + curBlock * 0x800) - madr) >> 4;
+            tadr = (static_cast<u32>(curBlock * 0x10) + stream->tagBase) & 0x0fffffffu;
+
+            u32 tagId = 3;
+            u32 curAddr = ringBase + static_cast<u32>(static_cast<s32>(stream->toIpuMadr - ringBase) % static_cast<s32>(ringSize));
+            u32 endAddr = ringBase + static_cast<u32>(static_cast<s32>(stream->readBlock + queued) % static_cast<s32>(blockCount)) * 0x800;
+            if (curAddr == endAddr) {
+                tagId = 0;
+            }
+            chcr = (stream->toIpuChcr & 0x0fffffffu) | (tagId << 28) | 0x100u;
+
+            s32 relBlock = static_cast<s32>((static_cast<u32>(rewoundBlock) + blockCount) - stream->readBlock) % static_cast<s32>(blockCount);
+            if (relBlock < 0 || relBlock >= static_cast<s32>(queued)) {
+                stream->readBlock = static_cast<u32>(rewoundBlock);
+                stream->queuedBlocks = queued + 1;
+            }
+        }
+    }
+
+    if (stream->fromIpuMadr != 0 && stream->fromIpuQwc != 0) {
+        REG_DMAC_3_IPU_FROM_MADR = stream->fromIpuMadr;
+        REG_DMAC_3_IPU_FROM_QWC = stream->fromIpuQwc;
+        FUN_002737b8(stream->fromIpuChcr | 0x100u);
+    }
+
+    if (stream->queuedBlocks != 0) {
+        while (static_cast<s32>(REG_IPU_CTRL) < 0) {
+        }
+        REG_IPU_CMD = bp & 0x7fu;
+        while (static_cast<s32>(REG_IPU_CTRL) < 0) {
+        }
+    }
+
+    REG_DMAC_4_IPU_TO_MADR = madr;
+    REG_DMAC_4_IPU_TO_TADR = tadr;
+    REG_DMAC_4_IPU_TO_QWC = qwc;
+    if (stream->queuedBlocks != 0) {
+        FUN_00273828(chcr);
+    }
+    REG_IPU_CTRL = stream->ipuCtrl;
+    stream->isActive = 1;
+    SignalSema(stream->semaId);
+    return 1;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273ef8);
+#endif
 
 u32 FUN_00274228(s32 p) {
     FUN_00273828(5);
@@ -2396,8 +2609,77 @@ void FUN_002742d0(s32 p) {
     SignalSema(*(s32*)(p + 0x40));
 }
 
+#ifdef NON_MATCHING
+struct AudioStreamPtsEntry {
+    s64 pts0;     // 0x00
+    s64 pts1;     // 0x08
+    s32 offset;   // 0x10
+    s32 size;     // 0x14
+};
+
+struct AudioStreamPtsQueue {
+    u8 pad00[0x08];
+    s32 blockCount;             // 0x08
+    u8 pad0c[0x44];
+    AudioStreamPtsEntry* entries; // 0x50
+    s32 capacity;               // 0x54
+    s32 count;                  // 0x58
+    s32 writeIdx;               // 0x5c
+};
+
+u64 AudioStreamConsumePts(AudioStreamPtsQueue* queue, AudioStreamPtsEntry* incoming) __asm__("FUN_00274328");
+u64 AudioStreamConsumePts(AudioStreamPtsQueue* queue, AudioStreamPtsEntry* incoming) {
+    bool keepGoing = true;
+    s32 readIdx = ((queue->writeIdx - queue->count) + queue->capacity) % queue->capacity;
+    s32 ringSize = queue->blockCount * 0x800;
+
+    if (queue->count > 0) {
+        AudioStreamPtsEntry* entry = &queue->entries[readIdx];
+        if (entry->size != 0) {
+            while (incoming->size != 0) {
+                s32 entryOffset = entry->offset;
+                if (((entryOffset + ringSize) - incoming->offset) % ringSize < incoming->size) {
+                    s32 entrySize = entry->size;
+                    s32 overlap = (incoming->offset + incoming->size) - entryOffset;
+                    if (entrySize < overlap) {
+                        overlap = entrySize;
+                    }
+                    entry->size = entrySize - overlap;
+                    entry->offset = (entryOffset + overlap) % ringSize;
+                    if (entry->size == 0) {
+                        if (entry->pts0 >= 0) {
+                            entry->size = 0;
+                            entry->pts0 = -1;
+                            entry->pts1 = -1;
+                            entry->offset = 0;
+                        }
+                        s32 newCount = queue->count - 1;
+                        if (newCount < 0) {
+                            newCount = 0;
+                        }
+                        queue->count = newCount;
+                    }
+                } else {
+                    keepGoing = false;
+                }
+
+                readIdx = (readIdx + 1) % queue->capacity;
+                if (!keepGoing) {
+                    return 0;
+                }
+                entry = &queue->entries[readIdx];
+                if (entry->size == 0) {
+                    return 0;
+                }
+            }
+        }
+    }
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274328);
+#endif
 
 #ifdef NON_MATCHING
 struct AudioStreamPts {
@@ -2444,8 +2726,63 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274488);
 #endif
 
+#ifdef NON_MATCHING
+struct AudioStreamPollState {
+    u32 ringBase;                 // 0x00
+    u8 pad04[0x04];
+    s32 blockCount;               // 0x08
+    u8 pad0c[0x2c];
+    u32 ipuBp;                    // 0x38
+    u8 pad3c[0x04];
+    s32 semaId;                   // 0x40
+    u8 pad44[0x0c];
+    AudioStreamPtsEntry* entries; // 0x50
+    s32 capacity;                 // 0x54
+    s32 count;                    // 0x58
+    s32 writeIdx;                 // 0x5c
+};
+
+u32 AudioStreamPollPts(AudioStreamPollState* stream, u64* outPts) __asm__("FUN_00274598");
+u32 AudioStreamPollPts(AudioStreamPollState* stream, u64* outPts) {
+    bool found = false;
+    s32 madr = static_cast<s32>(REG_DMAC_4_IPU_TO_MADR);
+    u32 regBp = REG_IPU_BP;
+    u32 savedBp = stream->ipuBp;
+    s32 ringSize = stream->blockCount * 0x800;
+
+    WaitSema(stream->semaId);
+    outPts[1] = 0xffffffffffffffffULL;
+    outPts[0] = 0xffffffffffffffffULL;
+
+    s32 ringBase = static_cast<s32>(stream->ringBase);
+    s32 count = stream->count;
+    s32 writeIdx = stream->writeIdx;
+    s32 rewindQwc = static_cast<s32>(((regBp >> 16) & 3) + ((regBp >> 8) & 0xf));
+    s32 bitOffset = static_cast<s32>(savedBp & 0x7f) >> 3;
+    s32 curOffset = ((madr - rewindQwc * 0x10 + bitOffset + ringSize) - ringBase) % ringSize;
+
+    for (s32 i = 0; i < count && !found; i++) {
+        s32 idx = ((writeIdx - count) + stream->capacity + i) % stream->capacity;
+        AudioStreamPtsEntry* entry = &stream->entries[idx];
+        s32 dist = ((curOffset + ringSize) - entry->offset) % ringSize;
+        if (dist < entry->size) {
+            found = true;
+            outPts[0] = static_cast<u64>(entry->pts0);
+            outPts[1] = static_cast<u64>(entry->pts1);
+            entry->pts0 = -1;
+            entry->pts1 = -1;
+            s32 dec = (stream->count > 1) ? 1 : stream->count;
+            stream->count -= dec;
+        }
+    }
+
+    SignalSema(stream->semaId);
+    return 1;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274598);
+#endif
 
 #ifdef NON_MATCHING
 struct PreviewEntity {
@@ -3504,8 +3841,50 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276190);
 #endif
 
+#ifdef NON_MATCHING
+u64 McFindLatestSave(McManager* mgr, s32 port, void* outName) __asm__("FUN_002762a8");
+u64 McFindLatestSave(McManager* mgr, s32 port, void* outName) {
+    u8 curTime[24];
+    u8 bestTime[24];
+    u64 found = 0;
+
+    FUN_003ad460(curTime);
+    FUN_003ad460(bestTime);
+
+    if (FUN_00277318(reinterpret_cast<s32>(mgr), port) != 0x1b) {
+        return 0;
+    }
+
+    u8* slotTimes = reinterpret_cast<u8*>(mgr) + port * 0x4c0 + 0x4c0;
+    u16* nameEntry = &D_0070F0B8;
+    for (s32 i = 0; i < 8; i++) {
+        u8* src = slotTimes + i * 24;
+        for (s32 j = 0; j < 24; j++) {
+            curTime[j] = src[j];
+        }
+        if (FUN_003ad4f8(curTime) != 0) {
+            found = 1;
+            s32 cmp = FUN_00274c98(mgr, curTime, bestTime);
+            if (cmp == 1 || cmp == 0) {
+                for (s32 j = 0; j < 24; j++) {
+                    bestTime[j] = curTime[j];
+                }
+                u32 namePtr = FUN_003fa868(nameEntry);
+                FUN_0045db48(outName, namePtr, 0x1c);
+            }
+        }
+        nameEntry += 0x1e;
+    }
+
+    if (FUN_003ad4a0(bestTime) != 0) {
+        found = 0;
+    }
+    return found;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002762a8);
+#endif
 
 #ifdef NON_MATCHING
 void ClearMcDirEntries(McManager* mgr, s32 port) __asm__("FUN_00276488");

@@ -1581,19 +1581,31 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4038);
 #endif
 
 #ifdef NON_MATCHING
+struct CPedStateData {
+    u8 m_pad[0x480];
+    s32 m_pStateObj;
+};
+
+struct CPedStateWrapper {
+    CPedStateData* m_pData;
+};
+
+static inline bool IsPedInState(s32 pedHandle, s32 expectedState) {
+    s32 ped = FUN_00471788(D_00487A94, pedHandle);
+    CPedStateWrapper* wrapper = reinterpret_cast<CPedStateWrapper*>(FUN_00237fb0(ped));
+    if (FUN_00219d50(reinterpret_cast<s32>(wrapper->m_pData)) != 0) {
+        s32 stateObj = wrapper->m_pData->m_pStateObj;
+        if (stateObj != 0) {
+            return FUN_003e6938(stateObj) == expectedState;
+        }
+    }
+    return false;
+}
+
 s32 ScriptIsPedState4(u8* script) __asm__("FUN_002d4090");
 s32 ScriptIsPedState4(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    bool result = false;
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* pedData = (s32*)FUN_00237fb0(ped);
-    if (FUN_00219d50(*pedData) != 0) {
-        s32 stateObj = *(s32*)(*pedData + 0x480);
-        if (stateObj != 0) {
-            result = FUN_003e6938(stateObj) == 4;
-        }
-    }
-    UpdateCompareFlag(script, result);
+    UpdateCompareFlag(script, IsPedInState(D_0050DEF8[0], 4));
     return 0;
 }
 #else
@@ -1604,16 +1616,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4090);
 s32 ScriptIsPedState3(u8* script) __asm__("FUN_002d41a0");
 s32 ScriptIsPedState3(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    bool result = false;
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* pedData = (s32*)FUN_00237fb0(ped);
-    if (FUN_00219d50(*pedData) != 0) {
-        s32 stateObj = *(s32*)(*pedData + 0x480);
-        if (stateObj != 0) {
-            result = FUN_003e6938(stateObj) == 3;
-        }
-    }
-    UpdateCompareFlag(script, result);
+    UpdateCompareFlag(script, IsPedInState(D_0050DEF8[0], 3));
     return 0;
 }
 #else
@@ -1624,16 +1627,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d41a0);
 s32 ScriptIsPedState5(u8* script) __asm__("FUN_002d42b0");
 s32 ScriptIsPedState5(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    bool result = false;
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* pedData = (s32*)FUN_00237fb0(ped);
-    if (FUN_00219d50(*pedData) != 0) {
-        s32 stateObj = *(s32*)(*pedData + 0x480);
-        if (stateObj != 0) {
-            result = FUN_003e6938(stateObj) == 5;
-        }
-    }
-    UpdateCompareFlag(script, result);
+    UpdateCompareFlag(script, IsPedInState(D_0050DEF8[0], 5));
     return 0;
 }
 #else
