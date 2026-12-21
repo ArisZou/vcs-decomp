@@ -742,11 +742,11 @@ extern "C" {
     u64 LuaSetTaskBoolVar(u64 luaState = 0) __asm__("FUN_0021ad68");
     u64 FUN_0021ae08(u64 _a0 = 0, u64 _a1 = 0);
     u32 FUN_0021ae28(u64 param_1 = 0);
-    u32 FUN_0021ae88(u64 param_1 = 0);
-    u32 FUN_0021aec8(u64 param_1 = 0);
+    u32 LuaPushIsFlagZero(u64 luaState = 0) __asm__("FUN_0021ae88");
+    u32 LuaPushCounterFloat(u64 luaState = 0) __asm__("FUN_0021aec8");
     void FUN_0021af40(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021af50(u64 _a0 = 0, u64 _a1 = 0);
-    u64 FUN_0021af58(u64 param_1 = 0);
+    u64 ScriptCmdReadAndDispatch6(u64 script = 0) __asm__("FUN_0021af58");
     u64 FUN_0021afc8(s32 param_1 = 0);
     u64 FUN_0021aff8(u64 param_1 = 0);
     u64 FUN_0021b068(s32 param_1 = 0);
@@ -3457,13 +3457,11 @@ u32 FUN_0021ae28(u64 param_1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u32 FUN_0021ae88(u64 param_1)
-{
+u32 LuaPushIsFlagZero(u64 luaState) {
   if (D_00486E08 == 0) {
-    FUN_0010a148(param_1,1);
-  }
-  else {
-    FUN_0010a148(param_1,0);
+    FUN_0010a148(luaState, 1);
+  } else {
+    FUN_0010a148(luaState, 0);
   }
   return 1;
 }
@@ -3471,12 +3469,13 @@ u32 FUN_0021ae88(u64 param_1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ae88);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_0021aec8(u64 param_1)
-{
-  s32 iVar1;
-  
-  iVar1 = FUN_004769a0();
-  FUN_00109e80((f32)*(u32 *)(iVar1 + 4),param_1);
+u32 LuaPushCounterFloat(u64 luaState) {
+  struct CounterState {
+    u32 pad_00;
+    u32 value;
+  };
+  CounterState* state = (CounterState*)FUN_004769a0();
+  FUN_00109e80((f32)state->value, luaState);
   return 1;
 }
 #else
@@ -3494,11 +3493,18 @@ void FUN_0021af50(u64 _a0, u64 _a1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 FUN_0021af58(u64 param_1)
-{
-  FUN_00254b90(param_1,(s32)param_1 + 0x10,6,0x50def8);
-  FUN_00256588(D_0050DEF8,D_0050DEFC,D_0050DF00,D_0050DF04,D_0050DF08,D_0050DF0C,
-               param_1);
+u64 ScriptCmdReadAndDispatch6(u64 script) {
+  struct ScriptDispatchParams {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+    s32 arg4;
+    s32 arg5;
+  };
+  ScriptDispatchParams* params = (ScriptDispatchParams*)&D_0050DEF8;
+  FUN_00254b90(script, script + 0x10, 6, (u64)params);
+  FUN_00256588(params->x, params->y, params->z, params->w, params->arg4, params->arg5, script);
   return 0;
 }
 #else
