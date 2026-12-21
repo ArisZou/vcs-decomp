@@ -105,6 +105,7 @@ public:
     void AddToMovingList() __asm__("FUN_00347c28");
     void RemoveFromMovingList() __asm__("FUN_00347ca0");
     s32 CheckCollision() __asm__("FUN_0034a220");
+    s32 CheckCollision_SimpleCar() __asm__("FUN_0034a2b8");
     s32 ProcessCollisionSectorList_SimpleCar(CSector* sector) __asm__("FUN_00354dd8");
     s32 ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) __asm__("FUN_00355d28");
     static void PlacePhysicalRelativeToOtherPhysical(CPhysical* other, CPhysical* phys, const CVector* localPos) __asm__("FUN_00355f10");

@@ -520,6 +520,24 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347740);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CPhysical::AddToMovingList() {
+    if (m_pMovingListNode == NULL && (m_nFlags & 0x80000000000ULL) == 0) {
+        CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
+        node->pItem = this;
+        m_pMovingListNode = node;
+        node->pNext = NULL;
+        CPtrNodeDoubleLink*& list = D_004E4AA0;
+        node->pPrev = list;
+        if (list != NULL) {
+            list->pNext = node;
+        }
+        list = node;
+    }
+}
+extern "C" {
+#else
 // CPhysical::AddToMovingList
 void FUN_00347c28(CPhysical* self) {
     if (*(CPtrNodeDoubleLink**)((u8*)self + 0xE8) == NULL &&
@@ -536,6 +554,7 @@ void FUN_00347c28(CPhysical* self) {
         list = node;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -1130,6 +1149,45 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348d40);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+s32 CPhysical::CheckCollision() {
+    m_nFlags &= ~0x400ULL;
+    if (D_00486468 > 0xFFFE) {
+        FUN_001943b8();
+        D_00486468 = 1;
+    } else {
+        D_00486468++;
+    }
+    CEntryInfoNode* entry = m_pEntryInfoList;
+    while (entry != NULL) {
+        if (ProcessCollisionSectorList(reinterpret_cast<CPtrListDoubleLink*>(entry->m_pSector)) != 0) {
+            return 1;
+        }
+        entry = entry->m_pNext;
+    }
+    return 0;
+}
+
+s32 CPhysical::CheckCollision_SimpleCar() {
+    m_nFlags &= ~0x400ULL;
+    if (D_00486468 > 0xFFFE) {
+        FUN_001943b8();
+        D_00486468 = 1;
+    } else {
+        D_00486468++;
+    }
+    CEntryInfoNode* entry = m_pEntryInfoList;
+    while (entry != NULL) {
+        if (ProcessCollisionSectorList_SimpleCar(entry->m_pSector) != 0) {
+            return 1;
+        }
+        entry = entry->m_pNext;
+    }
+    return 0;
+}
+extern "C" {
+#else
 // CPhysical::ProcessCollision
 s32 FUN_0034a220(CPhysical* self) {
     *(u64*)((u8*)self + 0x48) &= ~0x400ULL;
@@ -1167,6 +1225,7 @@ s32 FUN_0034a2b8(CPhysical* self) {
     }
     return 0;
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
