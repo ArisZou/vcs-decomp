@@ -5511,11 +5511,12 @@ s64 ScriptCmd_AddPedToGangZone(CRunningScript* script) {
     return 0;
 }
 
-s64 FUN_003dee40(CRunningScript* script) {
+s64 ScriptCmd_RemovePedFromGangZone(CRunningScript* script) __asm__("FUN_003dee40");
+s64 ScriptCmd_RemovePedFromGangZone(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     void* ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    void* p = FUN_0011b680();
-    FUN_0011b5a8(p, ped);
+    void* manager = FUN_0011b680();
+    FUN_0011b5a8(manager, ped);
     return 0;
 }
 #else
@@ -5528,7 +5529,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dee40);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dee98(CRunningScript* script) {
+s64 ScriptCmd_CheckAreaAtGroundCoord(CRunningScript* script) __asm__("FUN_003dee98");
+s64 ScriptCmd_CheckAreaAtGroundCoord(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
     f32 x = *(f32*)&D_0050DEF8[1];
     f32 y = *(f32*)&D_0050DEF8[2];
@@ -5557,21 +5559,28 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003defa0);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003df078(CRunningScript* script) {
+struct CGangZoneEntry {
+    u8 m_pad00[0x18];
+    s32 m_nPedCount;
+};
+
+s64 ScriptCmd_AreAllGangZonePedsReady(CRunningScript* script) __asm__("FUN_003df078");
+s64 ScriptCmd_AreAllGangZonePedsReady(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    bool result = true;
-    u8* gangs = (u8*)FUN_0011b680();
-    s32 count = *(s32*)(D_0050DEF8[0] * 0x1C + (s32)gangs + 0x108);
+    bool allReady = true;
+    u8* manager = (u8*)FUN_0011b680();
+    s32 zoneIndex = D_0050DEF8[0];
+    s32 count = *(s32*)(manager + zoneIndex * 0x1C + 0x108);
     for (s32 i = 0; i < count; i++) {
-        CPed* ped = (CPed*)FUN_0011b608(gangs, D_0050DEF8[0], i);
+        CPed* ped = (CPed*)FUN_0011b608(manager, zoneIndex, i);
         if (!ped->IsPed())
             continue;
         if (FUN_00219d50(ped) == 0) {
-            result = false;
+            allReady = false;
             break;
         }
     }
-    script->UpdateCompareFlag(result);
+    script->UpdateCompareFlag(allReady);
     return 0;
 }
 #else
