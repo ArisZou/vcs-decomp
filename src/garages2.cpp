@@ -5572,14 +5572,12 @@ s32 FUN_0041c3f0(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041c448(u8* script) {
+s32 Script_SetPedFlag55(u8* script) __asm__("FUN_0041c448");
+s32 Script_SetPedFlag55(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x80000000000000ULL;
-    } else {
-        *(u64*)(ped + 0x1D0) |= 0x80000000000000ULL;
-    }
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    const u64 kFlag55 = 1ULL << 55;
+    ped->m_nPedFlags = (ped->m_nPedFlags & ~kFlag55) | ((static_cast<u64>(PARAM_U(1)) & 1ULL) << 55);
     return 0;
 }
 #else
@@ -5610,13 +5608,15 @@ s32 FUN_0041c538(u8* script) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_0041c5d0(u8* script) {
+s32 Script_SetPedFlag57(u8* script) __asm__("FUN_0041c5d0");
+s32 Script_SetPedFlag57(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    const u64 kFlag57 = 1ULL << 57;
     if (PARAM_I(2) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x0200000000000000ULL;
+        ped->m_nPedFlags &= ~kFlag57;
     } else {
-        *(u64*)(ped + 0x1D0) |= 0x0200000000000000ULL;
+        ped->m_nPedFlags = (ped->m_nPedFlags & ~kFlag57) | ((static_cast<u64>(PARAM_I(2)) & 1ULL) << 57);
     }
     return 0;
 }
@@ -5625,11 +5625,12 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c5d0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041c688(u8* script) {
+s32 Script_IsPedInZone(u8* script) __asm__("FUN_0041c688");
+s32 Script_IsPedInZone(u8* script) {
     CollectParameters(script, 5);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     f32 pos[3] = { PARAM_F(1), PARAM_F(2), PARAM_F(3) };
-    UpdateCompareFlag(script, FUN_00199600(PARAM_I(4), ped + 0x30, pos, 4) != 0);
+    UpdateCompareFlag(script, FUN_00199600(PARAM_I(4), reinterpret_cast<u8*>(ped) + 0x30, pos, 4) != 0);
     return 0;
 }
 #else
