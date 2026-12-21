@@ -2677,7 +2677,8 @@ struct TargetPriorityEntry {
 };
 
 struct PlayerTargetData {
-    u8 pad_00[0x1778];
+    u8 pad_00[0x1774];
+    void* m_pTargetList;
     TargetPriorityEntry m_aPriorities[10];
 };
 
@@ -2768,36 +2769,90 @@ void SortTargetPriorityTable(PlayerPedTargetCtx* ped) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6828);
 #endif
 
-s32 FUN_002d6a70(f32 param_1, f32 param_2, s32 param_3, s32* param_4);
-s32 FUN_002d6c80(f32 param_1, f32 param_2, s32 param_3, s32* param_4);
-
 #ifdef NON_MATCHING
-s32 FUN_002d68c8(s32 param_1) {
+struct WeaponSlotEntry {
+    u8 pad00[0x04];
+    s32 m_nType;    // 0x04
+    u8 pad08[0x14];
+}; // size 0x1C
+
+struct AutoAimWeaponInfo {
+    u8 pad00[0x08];
+    f32 m_fRange;   // 0x08
+};
+
+struct AutoAimTargetEntity;
+
+struct AutoAimPedVTable {
+    u8 pad00[0x7C];
+    void (*SetTarget)(void* self, AutoAimTargetEntity* target); // 0x7C
+};
+
+struct AutoAimTargetEntity {
+    u8 pad00[0x30];
+    CVectorPad m_vecPos;            // 0x30
+    u8 pad40[0x08];
+    u64 m_nFlags;                   // 0x48
+    u8 pad50[0x0C];
+    AutoAimPedVTable* m_pVTable;    // 0x5C
+    u8 pad60[0x170];
+    u64 m_nFlags2;                  // 0x1D0
+    u8 pad1D8[0x39C];
+    WeaponSlotEntry m_aWeapons[13]; // 0x574 (each 0x1C)
+    u8 pad6E0[0xA9];
+    s8 m_nCurrentWeapon;            // 0x789
+    u8 pad78A[0x126];
+    s32 m_nTargetPriority;          // 0x8B0
+    u8 pad8B4[0x438];
+    PlayerTargetData* m_pTargetData; // 0xCEC
+};
+
+struct AutoAimTargetInfo {
+    u8 pad00[0x08];
+    AutoAimTargetEntity* m_pEntity; // 0x08
+    f32 m_fDist;                    // 0x0C
+    u8 pad10[0x04];
+    f32 m_fAngle;                   // 0x14
+};
+
+struct AutoAimTargetNode {
+    AutoAimTargetNode* m_pNext;     // 0x00
+    AutoAimTargetNode* m_pPrev;     // 0x04
+    AutoAimTargetInfo m_info;       // 0x08
+};
+
+typedef s32 (*TargetPredicateFn)(AutoAimTargetInfo* info);
+
+AutoAimTargetEntity* FindBestAutoAimTarget(f32 maxAngle, f32 maxDist, AutoAimTargetEntity* ped, s32* outPriority) __asm__("FUN_002d6a70");
+AutoAimTargetEntity* FindCloseAutoAimTarget(f32 maxAngle, f32 maxDist, AutoAimTargetEntity* ped, s32* outPriority) __asm__("FUN_002d6c80");
+
+s32 SelectAutoAimTarget(AutoAimTargetEntity* ped) __asm__("FUN_002d68c8");
+s32 SelectAutoAimTarget(AutoAimTargetEntity* ped) {
     s32 dummy;
-    s32 slot;
-    s32 wtype = *(s32*)(*(s8*)(param_1 + 0x789) * 0x1C + param_1 + 0x578);
-    if (wtype < 0x13 || wtype > 0x23) {
-        s32 wi = FUN_00407120(*(s32*)(*(s8*)(param_1 + 0x789) * 0x1C + param_1 + 0x578));
-        f32 range = *(f32*)(wi + 8);
-        s32 target = FUN_002d6c80(1.5707964f, 5.0f, param_1, &slot);
-        if (target == 0) {
-            target = FUN_002d6a70(3.1415927f, range, param_1, &slot);
-            if (target == 0) return 0;
+    s32 prioritySlot;
+    s32 weaponType = ped->m_aWeapons[ped->m_nCurrentWeapon].m_nType;
+    if (weaponType < 0x13 || weaponType > 0x23) {
+        AutoAimWeaponInfo* weaponInfo = (AutoAimWeaponInfo*)FUN_00407120(weaponType);
+        f32 range = weaponInfo->m_fRange;
+        AutoAimTargetEntity* target = FindCloseAutoAimTarget(1.5707964f, 5.0f, ped, &prioritySlot);
+        if (target == NULL) {
+            target = FindBestAutoAimTarget(3.1415927f, range, ped, &prioritySlot);
+            if (target == NULL) {
+                return 0;
+            }
         }
-        typedef void (*Fn)(s32, s32);
-        (*(Fn*)(*(s32*)(param_1 + 0x5C) + 0x7C))(param_1, target);
+        ped->m_pVTable->SetTarget(ped, target);
         D_00486F78 = 1;
         return 1;
     } else {
-        s32 wi = FUN_00407120(*(s32*)(*(s8*)(param_1 + 0x789) * 0x1C + param_1 + 0x578));
-        s32 target = FUN_002d6a70(3.1415927f, *(f32*)(wi + 8), param_1, &dummy);
-        if (target != 0) {
-            typedef void (*Fn)(s32, s32);
-            (*(Fn*)(*(s32*)(param_1 + 0x5C) + 0x7C))(param_1, target);
+        AutoAimWeaponInfo* weaponInfo = (AutoAimWeaponInfo*)FUN_00407120(weaponType);
+        AutoAimTargetEntity* target = FindBestAutoAimTarget(3.1415927f, weaponInfo->m_fRange, ped, &dummy);
+        if (target != NULL) {
+            ped->m_pVTable->SetTarget(ped, target);
             D_00486F78 = 1;
-            FUN_001d0198(param_1, target, 1);
-            if ((*(u64*)(target + 0x48) & 0xE) == 6 && (*(u64*)(target + 0x1D0) & 0x10000000000ULL) == 0) {
-                FUN_00174a90(param_1, 0x74);
+            FUN_001d0198((s32)ped, (s32)target, 1);
+            if ((target->m_nFlags & 0xE) == 6 && (target->m_nFlags2 & 0x10000000000ULL) == 0) {
+                FUN_00174a90((s32)ped, 0x74);
             }
             return 1;
         }
@@ -2809,41 +2864,43 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d68c8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d6a70(f32 param_1, f32 param_2, s32 param_3, s32* param_4) {
-    s32 best = 0;
+AutoAimTargetEntity* FindBestAutoAimTarget(f32 maxAngle, f32 maxDist, AutoAimTargetEntity* ped, s32* outPriority) {
+    AutoAimTargetEntity* best = NULL;
     f32 bestScore = 999999.0f;
-    s32 i = 0;
-    s32 off = 0;
+    s32 priority = 0;
     do {
-        s32 head = *(s32*)(*(s32*)(param_3 + 0xCEC) + 0x1774);
-        for (s32* node = *(s32**)head; node != (s32*)head; node = (s32*)*node) {
-            bool ok = false;
-            s32 ent = node[4];
-            if (*(f32*)&node[5] < param_2 && *(f32*)&node[7] < param_1 && FUN_001ef4c0(param_3, ent, 1) != 0) {
-                CVectorPad pos = *(CVectorPad*)(ent + 0x30);
-                if (FUN_0023a5a8(param_3, &pos, param_3 + *(s8*)(param_3 + 0x789) * 0x1C + 0x574, 1) != 0) {
-                    if ((*(u64*)(ent + 0x48) & 0xE) == 6 && *(s32*)(*(s32*)(param_3 + 0xCEC) + i * 8 + 0x1778) <= *(s32*)(ent + 0x8B0)) {
-                        ok = true;
+        AutoAimTargetNode* head = (AutoAimTargetNode*)ped->m_pTargetData->m_pTargetList;
+        for (AutoAimTargetNode* node = head->m_pNext; node != head; node = node->m_pNext) {
+            bool valid = false;
+            AutoAimTargetEntity* entity = node->m_info.m_pEntity;
+            if (node->m_info.m_fDist < maxDist &&
+                node->m_info.m_fAngle < maxAngle &&
+                FUN_001ef4c0((s32)ped, (s32)entity, 1) != 0) {
+                CVectorPad pos = entity->m_vecPos;
+                WeaponSlotEntry* weapon = &ped->m_aWeapons[ped->m_nCurrentWeapon];
+                if (FUN_0023a5a8((s32)ped, &pos, (s32)weapon, 1) != 0) {
+                    TargetPriorityEntry* entry = &ped->m_pTargetData->m_aPriorities[priority];
+                    if ((entity->m_nFlags & 0xE) == 6 && entry->m_nPriority <= entity->m_nTargetPriority) {
+                        valid = true;
                     } else {
-                        typedef s32 (*Fn)(s32*);
-                        if ((*(Fn*)(off + *(s32*)(param_3 + 0xCEC) + 0x177C))(node + 2) != 0) {
-                            ok = true;
+                        TargetPredicateFn predicate = (TargetPredicateFn)entry->m_pPredicate;
+                        if (predicate(&node->m_info) != 0) {
+                            valid = true;
                         }
                     }
                 }
             }
-            if (ok) {
-                f32 score = *(f32*)&node[7] * *(f32*)&node[5];
+            if (valid) {
+                f32 score = node->m_info.m_fAngle * node->m_info.m_fDist;
                 if (score < bestScore) {
-                    best = node[4];
-                    *param_4 = i;
+                    best = node->m_info.m_pEntity;
+                    *outPriority = priority;
                     bestScore = score;
                 }
             }
         }
-        i++;
-        off += 8;
-    } while (best == 0 && i < 10);
+        priority++;
+    } while (best == NULL && priority < 10);
     return best;
 }
 #else
@@ -2851,22 +2908,22 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6a70);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d6c80(f32 param_1, f32 param_2, s32 param_3, s32* param_4) {
-    s32 best = 0;
-    s32 head = *(s32*)(*(s32*)(param_3 + 0xCEC) + 0x1774);
-    for (s32* node = *(s32**)head; node != (s32*)head; node = (s32*)*node) {
-        f32 dist = *(f32*)&node[5];
-        if (dist < param_2 && *(f32*)&node[7] < param_1) {
-            best = node[4];
+AutoAimTargetEntity* FindCloseAutoAimTarget(f32 maxAngle, f32 maxDist, AutoAimTargetEntity* ped, s32* outPriority) {
+    AutoAimTargetEntity* best = NULL;
+    AutoAimTargetNode* head = (AutoAimTargetNode*)ped->m_pTargetData->m_pTargetList;
+    for (AutoAimTargetNode* node = head->m_pNext; node != head; node = node->m_pNext) {
+        f32 dist = node->m_info.m_fDist;
+        if (dist < maxDist && node->m_info.m_fAngle < maxAngle) {
+            best = node->m_info.m_pEntity;
             for (s32 i = 0; i <= 9; i++) {
-                if ((*(u64*)(best + 0x48) & 0xE) == 6) {
-                    typedef s32 (*Fn)(s32*);
-                    if (*(s32*)(*(s32*)(param_3 + 0xCEC) + i * 8 + 0x1778) <= *(s32*)(best + 0x8B0) ||
-                        (*(Fn*)(i * 8 + *(s32*)(param_3 + 0xCEC) + 0x177C))(node + 2) != 0) {
-                        *param_4 = i;
+                if ((best->m_nFlags & 0xE) == 6) {
+                    TargetPriorityEntry* entry = &ped->m_pTargetData->m_aPriorities[i];
+                    TargetPredicateFn predicate = (TargetPredicateFn)entry->m_pPredicate;
+                    if (entry->m_nPriority <= best->m_nTargetPriority || predicate(&node->m_info) != 0) {
+                        *outPriority = i;
                     }
                 }
-                param_2 = dist;
+                maxDist = dist;
             }
         }
     }
