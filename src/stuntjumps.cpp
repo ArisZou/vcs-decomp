@@ -880,18 +880,32 @@ void FUN_0026dce8(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0026dcf0(s32 self) {
-    u8 auStack_50[16];
-    u8 auStack_40[4];
-    u8 auStack_3c[12];
-    f32 fVar1 = (f32)(*(s32*)(self + 0x1c) / 2) + *(f32*)(self + 0xf8);
-    FUN_002bf1d8((f32)*(s32*)(self + 0x10), fVar1 - 1.0f, (f32)*(s32*)(self + 0x18), fVar1 + 1.0f, auStack_50);
-    FUN_003287d8(auStack_40, 0xff, 0x8b, 0xc2, 0xb4);
-    FUN_003e0b10(auStack_50, auStack_40, 1);
-    fVar1 = (f32)(*(s32*)(self + 0x18) / 2) + *(f32*)(self + 0xf4);
-    FUN_002bf1d8(fVar1 - 1.0f, 0.0f, fVar1 + 1.0f, 401.0f, auStack_50);
-    FUN_003287d8(auStack_3c, 0xff, 0x8b, 0xc2, 0xb4);
-    FUN_003e0b10(auStack_50, auStack_3c, 1);
+struct PauseMapPageView {
+    u8 pad00[0x10];
+    s32 viewLeft;   // 0x10
+    s32 viewTop;    // 0x14
+    s32 viewRight;  // 0x18
+    s32 viewBottom; // 0x1c
+    u8 pad20[0xd4];
+    f32 cursorX;    // 0xf4
+    f32 cursorY;    // 0xf8
+};
+
+void DrawPauseMapCrosshair(PauseMapPageView* page) __asm__("FUN_0026dcf0");
+void DrawPauseMapCrosshair(PauseMapPageView* page) {
+    u8 rect[16];
+    u8 horizColor[4];
+    u8 vertColor[12];
+    f32 centerY = static_cast<f32>(page->viewBottom / 2) + page->cursorY;
+    FUN_002bf1d8(static_cast<f32>(page->viewLeft), centerY - 1.0f,
+                 static_cast<f32>(page->viewRight), centerY + 1.0f, rect);
+    FUN_003287d8(horizColor, 0xff, 0x8b, 0xc2, 0xb4);
+    FUN_003e0b10(rect, horizColor, 1);
+
+    f32 centerX = static_cast<f32>(page->viewRight / 2) + page->cursorX;
+    FUN_002bf1d8(centerX - 1.0f, 0.0f, centerX + 1.0f, 401.0f, rect);
+    FUN_003287d8(vertColor, 0xff, 0x8b, 0xc2, 0xb4);
+    FUN_003e0b10(rect, vertColor, 1);
 }
 #else
 __asm__(".balign 8\n");
@@ -899,7 +913,9 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026dcf0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026de08(s32 self) {
+void DrawPauseMapLegend(void* page) __asm__("FUN_0026de08");
+void DrawPauseMapLegend(void* page) {
+    (void)page;
 }
 #else
 __asm__(".balign 8\n");
@@ -910,7 +926,9 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_0026E480);
 
 #ifdef NON_MATCHING
-void FUN_0026e488(s32 self) {
+void DrawPauseMapOverlay(void* page) __asm__("FUN_0026e488");
+void DrawPauseMapOverlay(void* page) {
+    (void)page;
 }
 #else
 __asm__(".balign 8\n");
