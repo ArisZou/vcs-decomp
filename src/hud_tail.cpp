@@ -442,7 +442,7 @@ extern u8* D_0048F04C;
 extern u32 D_0048EDE4[];
 u64   FUN_00444c10(u64, u64);
 u64   FUN_00445188(u64);
-f32   FUN_0043feb8(void*);
+f32   FrontendCustomWidget_GetSelectedItemY(FrontendCustomWidget*) __asm__("FUN_0043feb8");
 s32   FUN_00441158(void*);
 s32   FUN_00442270(void*);
 s32   FUN_004425f0(void*);
@@ -466,7 +466,7 @@ void  FUN_00440ab8(void*);
 void  FUN_00440ac0(void*);
 void  FUN_00440b60(u8*);
 void  FUN_0043feb0(void);
-void  FUN_0043ff50(FrontendCustomWidget*);
+void  FrontendCustomWidget_UpdateSelection(FrontendCustomWidget*) __asm__("FUN_0043ff50");
 void  FUN_00440420(FrontendCustomWidget*, s32);
 void  FUN_004404e8(FrontendCustomWidget*, s32);
 void  FUN_00445820(void);
@@ -513,7 +513,7 @@ void* FUN_00330a38(void*, s32);
 void* FUN_0021bf50(void*, s32);
 void  FUN_001adc18(void*, void*);
 void  FUN_00410380(void*);
-void  FUN_004400a0(FrontendCustomWidget*);
+void  FrontendCustomWidget_PopulateItems(FrontendCustomWidget*) __asm__("FUN_004400a0");
 EhFrameFDE* FUN_00446bd0(u32);
 u8*   FUN_00446cb8(u8*, s32*);
 u8*   FUN_00446dc0(u8*, void*, void*, u32*);
@@ -959,7 +959,7 @@ FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) {
     self->m_nFlag128 = 0;
     self->m_nState12C = 0;
     self->m_nUnk124 = mode ^ 1;
-    FUN_004400a0(self);
+    FrontendCustomWidget_PopulateItems(self);
     D_0048A9CC = self;
 
     CRGBA color;
@@ -1038,7 +1038,7 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
         if (self->m_nFlag128 != 0) {
             self->m_nUnk11C = 0;
             FUN_0043feb0();
-            FUN_0043ff50(self);
+            FrontendCustomWidget_UpdateSelection(self);
             FUN_004405d8(self);
             FUN_00440ab8(self);
             FUN_00440ac0(self);
@@ -1082,20 +1082,17 @@ extern "C" void FUN_0043feb0(void) {
 }
 
 #ifdef NON_MATCHING
-f32 FUN_0043feb8(void* param_1) {
-    u8* p = (u8*)param_1;
-    s32 diff = *(s32*)(p + 0xF4) - *(s32*)(p + 0xF0);
-    u32 span = (u32)((diff * -0x33333333) >> 2);
-    s32 center = *(s32*)(p + 0xEC);
-    f32 scale = (f32)*(s32*)(p + 0x100) / (f32)span;
-    return scale * (f32)(*(s32*)(p + 0xE8) - center / 2);
+f32 FrontendCustomWidget_GetSelectedItemY(FrontendCustomWidget* self) {
+    u32 itemCount = (u32)(self->m_pItemsEnd - self->m_pItemsBegin);
+    f32 scale = (f32)self->m_nSelected / (f32)itemCount;
+    return scale * (f32)(self->m_nUnkE8 - self->m_nUnkEC / 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043feb8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043ff50(FrontendCustomWidget* self) {
+void FrontendCustomWidget_UpdateSelection(FrontendCustomWidget* self) {
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
     s32 index = self->m_nSelected;
     if ((u32)index >= (u32)count) {
@@ -1103,7 +1100,7 @@ void FUN_0043ff50(FrontendCustomWidget* self) {
         FUN_004604f0();
     }
     s32 current = (s32)self->m_pItemsBegin[index].m_fValue;
-    s32 target = (s32)FUN_0043feb8(self);
+    s32 target = (s32)FrontendCustomWidget_GetSelectedItemY(self);
     if (target < current) {
         FUN_00440420(self, current - target);
     } else if (current < target) {
@@ -1111,17 +1108,10 @@ void FUN_0043ff50(FrontendCustomWidget* self) {
     }
     if (FUN_002874e0(CPad::GetPad(0)) != 0) {
         index = self->m_nSelected + 1;
-        self->m_nSelected = index;
-        if (index > count - 1) {
-            self->m_nSelected = count - 1;
-        }
+        self->m_nSelected = (index > count - 1) ? (count - 1) : index;
     } else if (FUN_00287490(CPad::GetPad(0)) != 0) {
         index = self->m_nSelected - 1;
-        if (index >= 0) {
-            self->m_nSelected = index;
-        } else {
-            self->m_nSelected = 0;
-        }
+        self->m_nSelected = (index >= 0) ? index : 0;
     }
 }
 #else
@@ -1135,9 +1125,7 @@ extern "C" void FUN_00440090(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00440098);
 
 #ifdef NON_MATCHING
-void FUN_004400a0(FrontendCustomWidget* self) {
-    for (FrontendCustomWidgetItem* it = self->m_pItemsBegin; it != self->m_pItemsEnd; it++) {
-    }
+void FrontendCustomWidget_PopulateItems(FrontendCustomWidget* self) {
     self->m_pItemsEnd = self->m_pItemsBegin;
 
     s32 index = 0;
@@ -1153,13 +1141,9 @@ void FUN_004400a0(FrontendCustomWidget* self) {
             FUN_00473e30();
         }
 
-        s32 step = self->m_nUnkEC;
-        f32 value = (f32)(s32)(index * step);
-        u32 id = D_0048FCB0->m_pIds[index];
-
         FrontendCustomWidgetItem item;
-        item.m_nId = id;
-        item.m_fValue = value;
+        item.m_nId = D_0048FCB0->m_pIds[index];
+        item.m_fValue = (f32)(index * self->m_nUnkEC);
         item.m_nUnk08 = 0;
         item.m_nUnk0C = 0;
         item.m_nUnk10 = 1;
@@ -1167,61 +1151,33 @@ void FUN_004400a0(FrontendCustomWidget* self) {
         FrontendCustomWidgetItem* begin = self->m_pItemsBegin;
         FrontendCustomWidgetItem* end = self->m_pItemsEnd;
         if (end == self->m_pItemsCap) {
-            s32 appendCount = 1;
             s32 oldCount = (s32)(end - begin);
-            s32 newCount = (oldCount != 0) ? (oldCount + oldCount) : (oldCount + appendCount);
+            s32 newCount = (oldCount != 0) ? (oldCount * 2) : 1;
+            u32 newBytes = (u32)newCount * sizeof(FrontendCustomWidgetItem);
 
             FrontendCustomWidgetItem* newBuf;
-            if (newCount == 0) {
-                newBuf = NULL;
-            } else if ((u32)(newCount * 0x14) < 0x101) {
+            if (newBytes <= 0x100) {
                 newBuf = (FrontendCustomWidgetItem*)FUN_0046fc98();
             } else {
-                newBuf = (FrontendCustomWidgetItem*)FUN_002bd148(newCount * 0x14);
+                newBuf = (FrontendCustomWidgetItem*)FUN_002bd148(newBytes);
             }
 
-            index++;
             FrontendCustomWidgetItem* dst = newBuf;
             for (FrontendCustomWidgetItem* src = begin; src != end; src++) {
                 if (dst != NULL) {
-                    dst->m_nId = src->m_nId;
-                    dst->m_fValue = src->m_fValue;
-                    dst->m_nUnk08 = src->m_nUnk08;
-                    dst->m_nUnk0C = src->m_nUnk0C;
-                    dst->m_nUnk10 = src->m_nUnk10;
+                    *dst = *src;
                 }
                 dst++;
             }
-            if (appendCount == 1) {
-                if (dst == NULL) {
-                    dst = (FrontendCustomWidgetItem*)(u32)0x14;
-                } else {
-                    dst->m_nId = item.m_nId;
-                    dst->m_fValue = item.m_fValue;
-                    dst->m_nUnk08 = item.m_nUnk08;
-                    dst->m_nUnk0C = item.m_nUnk0C;
-                    dst->m_nUnk10 = item.m_nUnk10;
-                    dst++;
-                }
-            } else {
-                for (s32 i = appendCount; i != 0; i--) {
-                    if (dst != NULL) {
-                        dst->m_nId = item.m_nId;
-                        dst->m_fValue = item.m_fValue;
-                        dst->m_nUnk08 = item.m_nUnk08;
-                        dst->m_nUnk0C = item.m_nUnk0C;
-                        dst->m_nUnk10 = item.m_nUnk10;
-                    }
-                    dst++;
-                }
+            if (dst != NULL) {
+                *dst = item;
             }
+            dst++;
 
             FrontendCustomWidgetItem* oldBegin = self->m_pItemsBegin;
-            for (FrontendCustomWidgetItem* p = oldBegin; p != self->m_pItemsEnd; p++) {
-            }
-            s32 oldCap = (s32)(self->m_pItemsCap - oldBegin);
+            u32 oldBytes = (u32)(self->m_pItemsCap - oldBegin) * sizeof(FrontendCustomWidgetItem);
             if (oldBegin != NULL) {
-                if ((u32)(oldCap * 0x14) < 0x101) {
+                if (oldBytes <= 0x100) {
                     FUN_0046fcf0(oldBegin);
                 } else {
                     FUN_002bd1a8(oldBegin);
@@ -1229,18 +1185,14 @@ void FUN_004400a0(FrontendCustomWidget* self) {
             }
             self->m_pItemsBegin = newBuf;
             self->m_pItemsEnd = dst;
-            self->m_pItemsCap = (FrontendCustomWidgetItem*)((u32)newBuf + newCount * 0x14);
+            self->m_pItemsCap = newBuf + newCount;
         } else {
             if (end != NULL) {
-                end->m_nId = item.m_nId;
-                end->m_fValue = item.m_fValue;
-                end->m_nUnk08 = item.m_nUnk08;
-                end->m_nUnk0C = item.m_nUnk0C;
-                end->m_nUnk10 = item.m_nUnk10;
+                *end = item;
             }
-            index++;
-            self->m_pItemsEnd = (FrontendCustomWidgetItem*)((u32)end + 0x14);
+            self->m_pItemsEnd = end + 1;
         }
+        index++;
     }
 }
 #else
