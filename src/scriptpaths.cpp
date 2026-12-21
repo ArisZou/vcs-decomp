@@ -22,16 +22,38 @@ struct CScriptPathEntry {
 extern CScriptPathEntry D_0070D530[200];
 
 extern "C" {
+#ifdef NON_MATCHING
+void InitScriptPaths(void) __asm__("FUN_003ab6d8");
+#else
 void FUN_003ab6d8(void);
+#endif
 void RemoveScriptPath(s16 id);
+#ifdef NON_MATCHING
+void AddScriptPath(s16 id, const CScriptPathVec* pos) __asm__("FUN_003ab898");
+s16 FindScriptPath(s16 id) __asm__("FUN_003ab928");
+#else
 void FUN_003ab898(s16 id, const CScriptPathVec* pos);
 s16 FUN_003ab928(s16 id);
+#endif
 CScriptPathVec FUN_003ab978(s16 idx);
 s16 FUN_003ab9b8(s16 idx);
 void FUN_003ab9d8(s32 initialize_p, s32 priority);
 void FUN_003aba18(void);
 }
 
+#ifdef NON_MATCHING
+// Initializes all script path entries to unused (-1) with a zero position.
+void InitScriptPaths(void) {
+    for (u16 i = 0; i < 200; i++) {
+        D_0070D530[i].id = -1;
+        CScriptPathVec zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        D_0070D530[i].pos = zero;
+    }
+}
+#else
 void FUN_003ab6d8(void) {
     for (u16 i = 0; i < 200; i++) {
         D_0070D530[i].id = -1;
@@ -42,6 +64,7 @@ void FUN_003ab6d8(void) {
         D_0070D530[i].pos = zero;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (loop unrolling/register allocation diff only)
@@ -88,6 +111,20 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/scriptpaths", FUN_003ab740);
 #endif
 
+#ifdef NON_MATCHING
+// Inserts a script path entry into the first unused slot.
+void AddScriptPath(s16 id, const CScriptPathVec* pos) {
+    u16 i = 0;
+    while (i < 200) {
+        if (D_0070D530[i].id == -1) {
+            break;
+        }
+        i++;
+    }
+    D_0070D530[i].id = id;
+    D_0070D530[i].pos = *pos;
+}
+#else
 void FUN_003ab898(s16 id, const CScriptPathVec* pos) {
     u16 i = 0;
     while (i < 200) {
@@ -99,7 +136,19 @@ void FUN_003ab898(s16 id, const CScriptPathVec* pos) {
     D_0070D530[i].id = id;
     D_0070D530[i].pos = *pos;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Returns the index of the first script path entry matching id, or -1 if absent.
+s16 FindScriptPath(s16 id) {
+    for (u16 i = 0; i < 200; i++) {
+        if (D_0070D530[i].id == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
 s16 FUN_003ab928(s16 id) {
     for (u16 i = 0; i < 200; i++) {
         if (D_0070D530[i].id == id) {
@@ -108,6 +157,7 @@ s16 FUN_003ab928(s16 id) {
     }
     return -1;
 }
+#endif
 
 CScriptPathVec FUN_003ab978(s16 idx) {
     return D_0070D530[idx].pos;
