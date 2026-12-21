@@ -758,9 +758,9 @@ extern "C" {
     u64 ScriptCmdCollectAndStore1Param(u64 script = 0) __asm__("FUN_0021b7a0");
     u64 ScriptCmdDispatchManager2Params(u64 script = 0) __asm__("FUN_0021b7f8");
     u64 ScriptCmdQueryManagerHandle(u64 script = 0) __asm__("FUN_0021b870");
-    u64 FUN_0021b918(u64 param_1 = 0);
-    u64 FUN_0021b9b8(u64 param_1 = 0);
-    u64 FUN_0021ba78(s32 param_1 = 0);
+    u64 ScriptCmdQueryManagerValue(u64 script = 0) __asm__("FUN_0021b918");
+    u64 ScriptCmdQueryManagerVector(u64 script = 0) __asm__("FUN_0021b9b8");
+    u64 ScriptCmdSetFloatFlagFromParam(s32 script = 0) __asm__("FUN_0021ba78");
     u64 FUN_0021bad0(u64 param_1 = 0);
     u64 FUN_0021bb18(u64 param_1 = 0);
     u64 FUN_0021bc50(u64 param_1 = 0);
@@ -3808,61 +3808,52 @@ u64 ScriptCmdQueryManagerHandle(u64 script)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b870);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b918(u64 param_1)
+u64 ScriptCmdQueryManagerValue(u64 script)
 {
-  u32 uVar1;
-  s32 iVar2;
-  u8 auStack_50 [16];
-  u32 auStack_40 [4];
-  
-  iVar2 = (s32)param_1 + 0x10;
-  FUN_00254b90(param_1,iVar2,1,0x50def8);
-  uVar1 = D_0050DEF8;
+  s32 paramAddr = (s32)script + 0x10;
+  FUN_00254b90(script, paramAddr, 1, 0x50def8);
+  u32 handle = D_0050DEF8;
   if (D_0048F4F8 == 0) {
     FUN_00471458();
   }
-  FUN_0023d1f0(D_0048F4F8,uVar1,auStack_50,auStack_40);
-  D_0050DEF8 = auStack_40[0];
-  FUN_00254f70(param_1,iVar2,1);
+  u8 posOut[16];
+  u32 valueOut[4];
+  FUN_0023d1f0(D_0048F4F8, handle, posOut, valueOut);
+  D_0050DEF8 = valueOut[0];
+  FUN_00254f70(script, paramAddr, 1);
   return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b918);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b9b8(u64 param_1)
+u64 ScriptCmdQueryManagerVector(u64 script)
 {
-  u32 uVar1;
-  s32 iVar2;
-  u32 uStack_60;
-  u32 uStack_5c;
-  u32 uStack_58;
-  u8 auStack_50 [16];
-  
-  iVar2 = (s32)param_1 + 0x10;
-  FUN_00254b90(param_1,iVar2,1,0x50def8);
-  uVar1 = D_0050DEF8;
+  s32 paramAddr = (s32)script + 0x10;
+  FUN_00254b90(script, paramAddr, 1, 0x50def8);
+  u32 handle = D_0050DEF8;
   if (D_0048F4F8 == 0) {
     FUN_00471458();
   }
-  FUN_0023d1f0(D_0048F4F8,uVar1,&uStack_60,auStack_50);
-  D_0050DEF8 = uStack_60;
-  D_0050DEFC = uStack_5c;
-  D_0050DF00 = uStack_58;
-  FUN_00254f70(param_1,iVar2,3);
+  u32 vecOut[3];
+  u8 valueOut[16];
+  FUN_0023d1f0(D_0048F4F8, handle, vecOut, valueOut);
+  D_0050DEF8 = vecOut[0];
+  D_0050DEFC = vecOut[1];
+  D_0050DF00 = vecOut[2];
+  FUN_00254f70(script, paramAddr, 3);
   return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b9b8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021ba78(s32 param_1)
+u64 ScriptCmdSetFloatFlagFromParam(s32 script)
 {
-  FUN_00254b90(param_1,param_1 + 0x10,1,0x50def8);
+  FUN_00254b90(script, script + 0x10, 1, 0x50def8);
   if (D_0050DEF8 == 0) {
     D_00486520 = 0xbf800000;
-  }
-  else {
+  } else {
     D_00486520 = 0;
   }
   return 0;
