@@ -1932,28 +1932,42 @@ s32 FUN_00323008(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (scope / binocular / camera HUD overlays)
-void FUN_00323018(CHud* hud) {
+void DrawScopeOverlays(CHud* hud) __asm__("FUN_00323018");
+void DrawScopeOverlays(CHud* hud) {
+    enum {
+        MODE_BINOCULARS = 0x2F,
+        MODEL_HUNTER = 0x113,
+        WEAPON_LASERSCOPE = 0x1F,
+        WEAPON_ROCKETLAUNCHER = 0x20,
+        WEAPON_CAMERA = 0x26,
+        WEAPON_BINOCULARS = 0x27,
+        SPRITE_SNIPER_SCOPE = 0x3F,
+        SPRITE_CROSSHAIR = 0x40,
+        SPRITE_LASER_SCOPE = 0x41,
+        SPRITE_CAMERA_OVERLAY = 0x43,
+        SPRITE_BINOCULARS = 0x47,
+    };
+
     CRect rect;
     CRGBA color;
-    CRGBA crosshairColorA;
-    CRGBA crosshairColorB;
-    CRGBA crosshairColorC;
-    CRGBA* drawColor = NULL;
+    CRGBA crosshairColor;
     void* drawSprite = NULL;
+    bool drawCrosshair = false;
+    bool drawRocketSight = false;
     u8 rocketRed = 0;
     u8 rocketGreen = 0;
 
-    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
     CPed* ped = players[D_004CD128].m_pPed;
     s16 activeMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 
     bool drawWeaponOverlay = false;
-    if (activeMode == 7 || activeMode == 8 || activeMode == 0x22 ||
-        activeMode == 0x2d || activeMode == 0x2e || activeMode == 0x2f ||
-        hud->m_nUnk2C28 != 0) {
-        if (ped == NULL ||
-            FUN_002cea70(&ped->m_Weapons[ped->m_nActiveWeaponSlot]) != 0) {
-            if (hud->m_nUnk2C28 != 0) {
+    if (activeMode == CCam::MODE_SNIPER || activeMode == CCam::MODE_ROCKETLAUNCHER ||
+        activeMode == CCam::MODE_M16_1STPERSON || activeMode == CCam::MODE_HELICANNON_1STPERSON ||
+        activeMode == CCam::MODE_CAMERA || activeMode == MODE_BINOCULARS ||
+        hud->m_nBinocularsMode != 0) {
+        if (ped == NULL || ped->m_Weapons[ped->m_nActiveWeaponSlot].IsTypeMelee()) {
+            if (hud->m_nBinocularsMode != 0) {
                 drawWeaponOverlay = true;
             }
         } else {
@@ -1963,7 +1977,7 @@ void FUN_00323018(CHud* hud) {
 
     bool specialCamera = false;
     if (ped != NULL && ped->m_pMyVehicle != NULL &&
-        ((CEntity*)ped->m_pMyVehicle)->m_nModelIndex == 0x113) {
+        ped->m_pMyVehicle->m_nModelIndex == MODEL_HUNTER) {
         specialCamera = FUN_00377520(&TheCamera) != 0;
     }
 
@@ -1975,111 +1989,82 @@ void FUN_00323018(CHud* hud) {
     FUN_00175198(7, 2);
     FUN_00175198(6, 0);
 
-    s32 brightness = (s32)hud->m_nSpriteBrightness + 1;
-    if (brightness > 0x1e) {
-        brightness = 0x1e;
+    s32 brightness = hud->m_nSpriteBrightness + 1;
+    if (brightness > 0x1E) {
+        brightness = 0x1E;
     }
-    hud->m_nSpriteBrightness = (u16)brightness;
+    hud->m_nSpriteBrightness = static_cast<u16>(brightness);
 
-    f32 brightnessScale = (FUN_0044a2d0((f32)(D_004CD104 & 0x3FF) * 0.0061328127f) * 0.25f + 0.75f) *
-                          0.033333335f * (f32)(s32)hud->m_nSpriteBrightness;
+    f32 brightnessScale = (FUN_0044a2d0(static_cast<f32>(D_004CD104 & 0x3FF) * 0.0061328127f) * 0.25f + 0.75f) *
+                          0.033333335f * static_cast<f32>(hud->m_nSpriteBrightness);
 
     s16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 
-    if (mode == 0x22 || mode == 0x2a) {
+    if (mode == CCam::MODE_M16_1STPERSON || mode == CCam::MODE_M16_1STPERSON_RUNABOUT) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        f32 left = 197.33333f;
-        if (FUN_002af658(D_0048F3D0) != 0) {
-            left = 208.0f;
-        }
+        f32 left = (FUN_002af658(D_0048F3D0) != 0) ? 208.0f : 197.33333f;
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        f32 right = 282.66666f;
-        if (FUN_002af658(D_0048F3D0) != 0) {
-            right = 272.0f;
-        }
+        f32 right = (FUN_002af658(D_0048F3D0) != 0) ? 272.0f : 282.66666f;
         FUN_002bf1d8(&rect, left, 104.0f, right, 168.0f);
-        drawSprite = (void*)&hud->m_Sprites[64];
-        drawColor = &crosshairColorA;
-        goto drawCrosshair;
-    }
-
-    if (mode == 0x2d) {
-        if (ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType == 0x20) {
+        drawSprite = &hud->m_Sprites[SPRITE_CROSSHAIR];
+        drawCrosshair = true;
+    } else if (mode == CCam::MODE_HELICANNON_1STPERSON) {
+        if (ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType == WEAPON_ROCKETLAUNCHER) {
             FUN_00175198(10, 1);
             FUN_00175198(9, 2);
             FUN_00175198(4, 0);
-            FUN_00175198(1, (s32)D_004883E8->raster);
-            rocketRed = (u8)(s32)(brightnessScale * 100.0f);
-            rocketGreen = (u8)(s32)(brightnessScale * 200.0f);
-            goto drawRocketSight;
+            FUN_00175198(1, reinterpret_cast<s32>(D_004883E8->raster));
+            rocketRed = static_cast<u8>(static_cast<s32>(brightnessScale * 100.0f));
+            rocketGreen = static_cast<u8>(static_cast<s32>(brightnessScale * 200.0f));
+            drawRocketSight = true;
+        } else {
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            FUN_00119918(reinterpret_cast<u8*>(D_0048F548), 40.0f);
+            if (D_0048F3D0 == 0) {
+                FUN_00470fa8();
+            }
+            f32 left = (FUN_002af658(D_0048F3D0) != 0) ? 208.0f : 197.33333f;
+            if (D_0048F3D0 == 0) {
+                FUN_00470fa8();
+            }
+            f32 right = (FUN_002af658(D_0048F3D0) != 0) ? 272.0f : 282.66666f;
+            FUN_002bf1d8(&rect, left, 104.0f, right, 168.0f);
+            drawSprite = &hud->m_Sprites[SPRITE_CROSSHAIR];
+            drawCrosshair = true;
         }
-
+    } else if (mode == CCam::MODE_1STPERSON_RUNABOUT) {
         if (D_0048F548 == NULL) {
             FUN_00471a48();
         }
-        FUN_00119918((u8*)D_0048F548, 40.0f);
-        drawSprite = (void*)&hud->m_Sprites[64];
+        FUN_00119918(reinterpret_cast<u8*>(D_0048F548), 130.0f);
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        f32 left = 197.33333f;
-        if (FUN_002af658(D_0048F3D0) != 0) {
-            left = 208.0f;
-        }
+        f32 left = (FUN_002af658(D_0048F3D0) != 0) ? 217.6f : 210.13333f;
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        f32 right = 282.66666f;
-        if (FUN_002af658(D_0048F3D0) != 0) {
-            right = 272.0f;
-        }
-        FUN_002bf1d8(&rect, left, 104.0f, right, 168.0f);
-        drawSprite = (void*)&hud->m_Sprites[64];
-        drawColor = &crosshairColorB;
-        goto drawCrosshair;
-    }
-
-    if (mode == 0x29) {
-        if (D_0048F548 == NULL) {
-            FUN_00471a48();
-        }
-        FUN_00119918((u8*)D_0048F548, 130.0f);
-        drawSprite = (void*)&hud->m_Sprites[64];
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
-        }
-        f32 left = 210.13333f;
-        if (FUN_002af658(D_0048F3D0) != 0) {
-            left = 217.6f;
-        }
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
-        }
-        f32 right = 269.86667f;
-        if (FUN_002af658(D_0048F3D0) != 0) {
-            right = 262.4f;
-        }
+        f32 right = (FUN_002af658(D_0048F3D0) != 0) ? 262.4f : 269.86667f;
         FUN_002bf1d8(&rect, left, 113.6f, right, 158.4f);
-        drawColor = &crosshairColorC;
-        goto drawCrosshair;
-    }
-
-    if (specialCamera || mode == 8 || mode == 0x28) {
-        rocketRed = (u8)(s32)(brightnessScale * 100.0f);
-        rocketGreen = (u8)(s32)(brightnessScale * 200.0f);
+        drawSprite = &hud->m_Sprites[SPRITE_CROSSHAIR];
+        drawCrosshair = true;
+    } else if (specialCamera || mode == CCam::MODE_ROCKETLAUNCHER ||
+               mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT) {
+        rocketRed = static_cast<u8>(static_cast<s32>(brightnessScale * 100.0f));
+        rocketGreen = static_cast<u8>(static_cast<s32>(brightnessScale * 200.0f));
         FUN_00175198(10, 1);
         FUN_00175198(9, 2);
         FUN_00175198(4, 0);
-        FUN_00175198(1, (s32)D_004883E8->raster);
-        goto drawRocketSight;
-    }
-
-    {
-        s32 spriteIndex = 0x3f;
+        FUN_00175198(1, reinterpret_cast<s32>(D_004883E8->raster));
+        drawRocketSight = true;
+    } else {
+        s32 spriteIndex = SPRITE_SNIPER_SCOPE;
         f32 xOffset = 280.0f;
         f32 yOffset = 210.0f;
 
@@ -2090,37 +2075,31 @@ void FUN_00323018(CHud* hud) {
             xOffset = 210.0f;
         }
 
-        CPed* weaponPed = (CPed*)FUN_0024a430();
+        CPed* weaponPed = reinterpret_cast<CPed*>(FUN_0024a430());
         s32 weaponType = weaponPed->m_Weapons[weaponPed->m_nActiveWeaponSlot].m_eWeaponType;
-        if (weaponType == 0x1f) {
-            spriteIndex = 0x41;
+        if (weaponType == WEAPON_LASERSCOPE) {
+            spriteIndex = SPRITE_LASER_SCOPE;
         } else {
-            weaponPed = (CPed*)FUN_0024a430();
+            weaponPed = reinterpret_cast<CPed*>(FUN_0024a430());
             weaponType = weaponPed->m_Weapons[weaponPed->m_nActiveWeaponSlot].m_eWeaponType;
-            if (weaponType == 0x26) {
+            if (weaponType == WEAPON_CAMERA) {
                 hud->m_nHudFadeTimer = 5;
-                spriteIndex = 0x43;
+                spriteIndex = SPRITE_CAMERA_OVERLAY;
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                xOffset = 238.0f;
-                if (FUN_002af658(D_0048F3D0) != 0) {
-                    xOffset = 178.5f;
-                }
+                xOffset = (FUN_002af658(D_0048F3D0) != 0) ? 178.5f : 238.0f;
                 yOffset = 102.0f;
             } else {
-                weaponPed = (CPed*)FUN_0024a430();
+                weaponPed = reinterpret_cast<CPed*>(FUN_0024a430());
                 weaponType = weaponPed->m_Weapons[weaponPed->m_nActiveWeaponSlot].m_eWeaponType;
-                if (weaponType == 0x27 || hud->m_nUnk2C28 != 0) {
+                if (weaponType == WEAPON_BINOCULARS || hud->m_nBinocularsMode != 0) {
                     hud->m_nHudFadeTimer = 5;
-                    spriteIndex = 0x47;
+                    spriteIndex = SPRITE_BINOCULARS;
                     if (D_0048F3D0 == 0) {
                         FUN_00470fa8();
                     }
-                    xOffset = 241.0f;
-                    if (FUN_002af658(D_0048F3D0) != 0) {
-                        xOffset = 180.75f;
-                    }
+                    xOffset = (FUN_002af658(D_0048F3D0) != 0) ? 180.75f : 241.0f;
                     yOffset = 102.0f;
                 }
             }
@@ -2130,7 +2109,7 @@ void FUN_00323018(CHud* hud) {
         f32 top = 136.0f - yOffset;
         f32 right = 240.0f + xOffset;
         f32 bottom = 136.0f + yOffset;
-        void* sprite = (void*)&hud->m_Sprites[spriteIndex];
+        void* sprite = &hud->m_Sprites[spriteIndex];
 
         FUN_002bf1d8(&rect, left, top, 240.0f, 136.0f);
         FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -2155,31 +2134,31 @@ void FUN_00323018(CHud* hud) {
         if (D_0048F548 == NULL) {
             FUN_00471a48();
         }
-        FUN_00119918((u8*)D_0048F548, 130.0f);
+        FUN_00119918(reinterpret_cast<u8*>(D_0048F548), 130.0f);
 
-        CPed* dotPed = (CPed*)FUN_0024a430();
-        if (dotPed->m_Weapons[dotPed->m_nActiveWeaponSlot].m_eWeaponType == 0x1f) {
+        CPed* dotPed = reinterpret_cast<CPed*>(FUN_0024a430());
+        if (dotPed->m_Weapons[dotPed->m_nActiveWeaponSlot].m_eWeaponType == WEAPON_LASERSCOPE) {
             CVector dotPos;
             dotPos.x = 256.0f;
             dotPos.y = 160.0f;
             dotPos.z = 90.0f;
             f32 dotSize = 3.0f;
 
-            CPed* weaponPed2 = (CPed*)FUN_0024a430();
-            FUN_002ca5a8(&weaponPed2->m_Weapons[weaponPed2->m_nActiveWeaponSlot],
+            CPed* activePed = reinterpret_cast<CPed*>(FUN_0024a430());
+            FUN_002ca5a8(&activePed->m_Weapons[activePed->m_nActiveWeaponSlot],
                          &dotPos, &dotSize);
 
             FUN_00175198(4, 0);
             FUN_00175198(10, 1);
             FUN_00175198(6, 0);
             FUN_00175198(9, 2);
-            FUN_00175198(1, (s32)D_004883F4->raster);
+            FUN_00175198(1, reinterpret_cast<s32>(D_004883F4->raster));
 
-            u8 intensity = (u8)(s32)(50.0f / (dotSize - 1.99f));
-            s32 red = 0xF5 - (s32)((f32)intensity * 1.5f);
+            u8 intensity = static_cast<u8>(static_cast<s32>(50.0f / (dotSize - 1.99f)));
+            s32 red = 0xF5 - static_cast<s32>(static_cast<f32>(intensity) * 1.5f);
             u32 rnd = FUN_00408058();
             s64 randVal = FUN_00443bc8(rnd, (0xFF - intensity) - red);
-            red += (s32)((randVal << 1) >> 32);
+            red += static_cast<s32>((randVal << 1) >> 32);
             red &= 0xFF;
 
             if (dotPos.x < 150.0f || dotPos.x > 350.0f) {
@@ -2200,18 +2179,18 @@ void FUN_00323018(CHud* hud) {
             }
 
             FUN_003a03a8(dotPos.x, dotPos.y, dotPos.z, dotSize, dotSize, 1.0f,
-                         0xFF, 0, 0, (u8)red, 0xFF);
+                         0xFF, 0, 0, static_cast<u8>(red), 0xFF);
             FUN_00175198(10, 0);
         } else {
-            CPed* binocularPed = (CPed*)FUN_0024a430();
-            if (binocularPed->m_Weapons[binocularPed->m_nActiveWeaponSlot].m_eWeaponType == 0x27 ||
-                hud->m_nUnk2C28 != 0) {
+            CPed* binocularPed = reinterpret_cast<CPed*>(FUN_0024a430());
+            if (binocularPed->m_Weapons[binocularPed->m_nActiveWeaponSlot].m_eWeaponType == WEAPON_BINOCULARS ||
+                hud->m_nBinocularsMode != 0) {
                 FUN_002bf1d8(&rect, 140.0f, 27.0f, 340.0f, 29.0f);
                 FUN_003287d8(&color, 0, 0xDC, 0, 100);
                 FUN_003e0b10(&rect, &color, 1);
 
                 for (s32 i = 0; i < 0x29; i += 5) {
-                    f32 x = (f32)(140 + (i / 5) * 25);
+                    f32 x = static_cast<f32>(140 + (i / 5) * 25);
                     if (((i / 5) % 2) == 1) {
                         FUN_002bf1d8(&rect, x, 23.0f, x + 1.0f, 33.0f);
                         FUN_003287d8(&color, 0, 0xDC, 0, 100);
@@ -2227,7 +2206,7 @@ void FUN_00323018(CHud* hud) {
                                            -TheCamera.m_matrix.up.x,
                                            -TheCamera.m_matrix.up.y) + 180.0f;
                 for (s32 angle = 0; angle < 360; angle += 45) {
-                    f32 rel = heading - (f32)angle;
+                    f32 rel = heading - static_cast<f32>(angle);
                     if (315.0f <= rel) {
                         rel -= 360.0f;
                     }
@@ -2240,7 +2219,7 @@ void FUN_00323018(CHud* hud) {
                             if (D_0048F548 == NULL) {
                                 FUN_00471a48();
                             }
-                            FUN_00116cd8((u8*)D_0048F548, rel, 16.0f, 3, 0x96, 0, 0xFF, 0);
+                            FUN_00116cd8(reinterpret_cast<u8*>(D_0048F548), rel, 16.0f, 3, 0x96, 0, 0xFF, 0);
                         }
                         break;
                     }
@@ -2248,22 +2227,18 @@ void FUN_00323018(CHud* hud) {
             }
         }
     }
-    goto functionTail;
 
-drawRocketSight:
-    FUN_003a03a8(320.0f, 224.0f, 1.0f, 40.0f, 40.0f, 1.0f,
-                 rocketRed, rocketGreen, rocketRed, 0xFF, 0xFF);
-    FUN_00175198(10, 0);
-    FUN_00175198(6, 1);
-    goto functionTail;
+    if (drawRocketSight) {
+        FUN_003a03a8(320.0f, 224.0f, 1.0f, 40.0f, 40.0f, 1.0f,
+                     rocketRed, rocketGreen, rocketRed, 0xFF, 0xFF);
+        FUN_00175198(10, 0);
+        FUN_00175198(6, 1);
+    } else if (drawCrosshair) {
+        FUN_003287d8(&crosshairColor, 0xFF, 0xFF, 0xFF, 0xFF);
+        FUN_003dff80(drawSprite, &rect, &crosshairColor, 0.0f, 0.0f, 1.0f, 0.0f,
+                     0.0f, 1.0f, 1.0f, 1.0f);
+    }
 
-drawCrosshair:
-    FUN_003287d8(drawColor, 0xFF, 0xFF, 0xFF, 0xFF);
-    FUN_003dff80(drawSprite, &rect, drawColor, 0.0f, 0.0f, 1.0f, 0.0f,
-                 0.0f, 1.0f, 1.0f, 1.0f);
-    goto functionTail;
-
-functionTail:
     FUN_00175198(8, 5);
     FUN_00175198(9, 6);
     FUN_00175198(6, 1);
