@@ -949,11 +949,12 @@ void FUN_0026e998(void* a0, u32 a1) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0026e9b8(void) {
-    void* uVar1 = FUN_002bd148(0x76b0);
-    D_00487500 = FUN_003614c8(32.0f, uVar1);
-    uVar1 = FUN_002bd148(0x45e0);
-    D_00487504 = FUN_0011a458(32.0f, 32.0f, uVar1);
+void InitWaterWaveMaps(void) __asm__("FUN_0026e9b8");
+void InitWaterWaveMaps(void) {
+    void* mem = FUN_002bd148(0x76b0);
+    D_00487500 = FUN_003614c8(32.0f, mem);
+    mem = FUN_002bd148(0x45e0);
+    D_00487504 = FUN_0011a458(32.0f, 32.0f, mem);
 }
 #else
 __asm__(".balign 8\n");
@@ -961,7 +962,8 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026e9b8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026ea28(void) {
+void InitWaterLevel(void) __asm__("FUN_0026ea28");
+void InitWaterLevel(void) {
 }
 #else
 __asm__(".balign 8\n");
@@ -972,11 +974,21 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_0026EE48);
 
 #ifdef NON_MATCHING
-u32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 flag) {
-    void* p0;
-    void* p1;
-    void* p2;
-    void* p3;
+struct WaterWaveSample {
+    u8 pad00[0x18];
+    f32 zOffset; // 0x18
+};
+
+struct WaterLevelData {
+    u8 pad00[0x4];
+    f32* heights;     // 0x04
+    u8 pad08[0x1004];
+    s8 grid[1];       // 0x100c
+};
+
+u32 GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 ignoreHeightCheck) __asm__("FUN_0026ee50");
+u32 GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 ignoreHeightCheck) {
+    WaterWaveSample* samples[4];
     f32 u;
     f32 v;
     *outZ = 6.0f;
@@ -984,26 +996,29 @@ u32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 flag) {
         if (1600.0f < x) return 1;
         if (y < -2000.0f) return 1;
         if (2000.0f < y) return 1;
-        s32 idx = (s32)((y + 2048.0f) * 0.03125f) + (s32)((x + 2048.0f + 400.0f) * 0.03125f) * 0x80;
-        if (*(s8*)(D_004874C0 + idx + 0x100c) == -0x80) {
+        WaterLevelData* waterData = reinterpret_cast<WaterLevelData*>(D_004874C0);
+        s32 idx = static_cast<s32>((y + 2048.0f) * 0.03125f)
+                + static_cast<s32>((x + 2048.0f + 400.0f) * 0.03125f) * 0x80;
+        s8 cell = waterData->grid[idx];
+        if (cell == -0x80) {
             return 0;
         }
         v = 0.0f;
         u = 0.0f;
-        FUN_0011aec8(x, y, D_00487504, &u, &v, &p0);
-        f32 fVar3 = *(f32*)((u32)*(u8*)(D_004874C0 + idx + 0x100c) * 4 + *(s32*)(D_004874C0 + 4));
-        *outZ = fVar3;
-        fVar3 = fVar3 + *(f32*)((s32)p0 + 0x18) * (1.0f - u) * (1.0f - v)
-                      + *(f32*)((s32)p1 + 0x18) * u * (1.0f - v)
-                      + *(f32*)((s32)p2 + 0x18) * (1.0f - u) * v
-                      + *(f32*)((s32)p3 + 0x18) * u * v;
-        *outZ = fVar3;
-        if (flag == 0) {
-            s32 bVar1 = 50.0f < fVar3 - z;
+        FUN_0011aec8(x, y, D_00487504, &u, &v, reinterpret_cast<void**>(samples));
+        f32 waterZ = waterData->heights[static_cast<u8>(cell)];
+        *outZ = waterZ;
+        waterZ = waterZ + samples[0]->zOffset * (1.0f - u) * (1.0f - v)
+                        + samples[1]->zOffset * u * (1.0f - v)
+                        + samples[2]->zOffset * (1.0f - u) * v
+                        + samples[3]->zOffset * u * v;
+        *outZ = waterZ;
+        if (ignoreHeightCheck == 0) {
+            bool belowWater = (50.0f < waterZ - z);
             if (2.457f <= z && -212.0f <= x && x <= -110.0f && -1330.0f <= y && y <= -1451.0f) {
-                bVar1 = 1;
+                belowWater = true;
             }
-            if (bVar1) {
+            if (belowWater) {
                 *outZ = 0.0f;
                 return 0;
             }
