@@ -324,7 +324,9 @@ void  FUN_0045cfb8(void*, s32, s32);
 s32   FUN_0043f308(void*);
 s32   FUN_0043f3f0(void*);
 void  FUN_0043fcb8(u8*);
-void  FUN_0043fc50(void*);
+FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) __asm__("FUN_0043f988");
+void FrontendCustomWidget_Dtor(FrontendCustomWidget* self, s32 flags) __asm__("FUN_0043fb88");
+void FrontendCustomWidget_OnActivate(void* self) __asm__("FUN_0043fc50");
 s32   FUN_0043fe58(u8*);
 s32   FUN_004423b0(void*);
 s32   FUN_004427d8(void*);
@@ -933,7 +935,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f8b0);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_0043F978);
 
 #ifdef NON_MATCHING
-FrontendCustomWidget* FUN_0043f988(FrontendCustomWidget* self) {
+FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) {
     FUN_00410380(self);
     self->m_pItemsBegin = NULL;
     self->m_pItemsEnd = NULL;
@@ -975,7 +977,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f988);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043fb88(FrontendCustomWidget* self, s32 flags) {
+void FrontendCustomWidget_Dtor(FrontendCustomWidget* self, s32 flags) {
     self->m_vtable = D_00491FB0;
     D_0048A9CC = NULL;
     for (FrontendCustomWidgetItem* item = self->m_pItemsBegin; item != self->m_pItemsEnd; item++) {
@@ -996,14 +998,14 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fb88);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043fc50(void* param_1) {
-    if (D_0048F3D0 == 0) {
+void FrontendCustomWidget_OnActivate(void* self) {
+    if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af330(D_0048F3D0) == 1) {
-        FUN_00411d88(param_1);
-        FUN_004405b0((s32)(u32)param_1);
-        FUN_00440090(param_1);
+        FUN_00411d88(self);
+        FUN_004405b0((s32)self);
+        FUN_00440090(self);
     }
 }
 #else
