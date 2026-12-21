@@ -29,9 +29,15 @@ extern "C" {
     u16 FUN_00369258(f32 x, f32 y);
 }
 
+#ifdef NON_MATCHING
+f32 CGeneral::GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) {
+    return FUN_0044a648(x2 - x1, y1 - y2) * 57.295776f;
+}
+#else
 f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2) {
     return FUN_0044a648(x2 - x1, y1 - y2) * 57.295776f;
 }
+#endif
 
 f32 FUN_003690e0(f32 angle) {
     register f32 hi __asm__("$f1") = 180.0f;
@@ -50,6 +56,25 @@ f32 FUN_003690e0(f32 angle) {
     return angle;
 }
 
+#ifdef NON_MATCHING
+f32 CGeneral::LimitRadianAngle(f32 angle) {
+    if (angle < -3.1415927f || angle >= 3.1415927f) {
+        if (angle < -25.0f) {
+            angle = -25.0f;
+        } else if (angle > 25.0f) {
+            angle = 25.0f;
+        }
+        angle = FUN_0044a8e8(angle, 6.2831855f);
+        if (angle < -3.1415927f) {
+            angle += 6.2831855f;
+        }
+        if (angle >= 3.1415927f) {
+            angle -= 6.2831855f;
+        }
+    }
+    return angle;
+}
+#else
 f32 FUN_00369178(f32 angle) {
     if (angle < -3.1415927f || angle >= DelayF(3.1415927f)) {
         f32 negLimit = DelayF(-25.0f);
@@ -68,7 +93,21 @@ f32 FUN_00369178(f32 angle) {
     }
     return angle;
 }
+#endif
 
+#ifdef NON_MATCHING
+u16 CGeneral::GetNodeHeadingFromVector(f32 x, f32 y) {
+    f32 angle = FUN_0044a648(-x, y);
+    if (angle < 0.0f) {
+        angle += 6.2831855f;
+    }
+    angle = (6.2831855f - angle) + 0.3926991f;
+    if (angle >= 6.2831855f) {
+        angle -= 6.2831855f;
+    }
+    return static_cast<u16>(static_cast<s32>(FUN_0044a1e8(angle * 1.2732395f)));
+}
+#else
 u16 FUN_00369258(f32 x, f32 y) {
     f32 angle = FUN_0044a648(-x, y);
     if (angle < 0.0f) {
@@ -81,6 +120,7 @@ u16 FUN_00369258(f32 x, f32 y) {
     }
     return (u16)(s32)FUN_0044a1e8(angle * 1.2732395f);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (div.s hazard nop/scheduling diff only)
