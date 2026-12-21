@@ -672,7 +672,7 @@ u16 FUN_003aea40(const u16*);
 s32 FUN_003aeb18(const void*, const void*, s32);
 void FUN_0032c298(s32);
 s32* FindStreamBuffer(s32 streamId) __asm__("FUN_0032c7c8");
-void FUN_0032cd60(u32);
+void DrawScreenOverlayBorder(u32 color) __asm__("FUN_0032cd60");
 
 // Declarations for FUN_00324fc8 helpers
 void FUN_001f4bf0(CPed*);
@@ -5968,11 +5968,12 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c890);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0032ca40(s32 param_1) {
-    s32* uVar1 = FindStreamBuffer(param_1);
+s32 CloseStreamBuffer(s32 streamId) __asm__("FUN_0032ca40");
+s32 CloseStreamBuffer(s32 streamId) {
+    StreamBuffer* stream = (StreamBuffer*)FindStreamBuffer(streamId);
     D_006EE460--;
-    FUN_0046bfc0(uVar1[1]);
-    FUN_0045cfb8(uVar1, 0, 0x214);
+    FUN_0046bfc0(stream->m_nHandle);
+    FUN_0045cfb8(stream, 0, 0x214);
     return 0;
 }
 #else
@@ -5980,7 +5981,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032ca40);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_0032ca98(void* dstBase, s32 count, s32 elemSize, s32 streamId) {
+u32 ReadStreamBuffer(void* dstBase, s32 count, s32 elemSize, s32 streamId) __asm__("FUN_0032ca98");
+u32 ReadStreamBuffer(void* dstBase, s32 count, s32 elemSize, s32 streamId) {
     StreamBuffer* stream = (StreamBuffer*)FindStreamBuffer(streamId);
     u32 startPos = stream->m_nPos;
     u32 endPos = startPos + (u32)(count * elemSize);
@@ -6070,13 +6072,14 @@ void FUN_0032cd20(void) {
     u32 auStack_20[4];
     if (D_0048876C != 0) {
         FUN_003287d8(auStack_20, 0xFF, 0xFF, 0xFF, 0xFF);
-        FUN_0032cd60(auStack_20[0]);
+        DrawScreenOverlayBorder(auStack_20[0]);
     }
 }
 
 #ifdef NON_MATCHING
 // Draw the rounded rectangular screen-overlay border with a tinted colour.
-void FUN_0032cd60(u32 color) {
+void DrawScreenOverlayBorder(u32 color) __asm__("FUN_0032cd60");
+void DrawScreenOverlayBorder(u32 color) {
     s32 a = FUN_00370b18();
     FUN_00370b18();
     u32 width = FUN_00370b70();
