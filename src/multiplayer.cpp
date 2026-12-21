@@ -919,7 +919,8 @@ void DrawHudZoneName(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320338);
 #endif
 #ifdef NON_MATCHING
-void FUN_00320710(CHud* hud) {
+void DrawVehicleName(CHud* hud) __asm__("FUN_00320710");
+void DrawVehicleName(CHud* hud) {
     if (hud->m_aHudItems[7] == 0) {
         return;
     }
@@ -1023,7 +1024,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320710);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003209d0(CHud* hud) {
+void DrawOnscreenCounterLabels(CHud* hud) __asm__("FUN_003209d0");
+void DrawOnscreenCounterLabels(CHud* hud) {
     for (s32 i = 0; i < 3; i++) {
         CUserDisplayCounterEntry* counter = &D_0050AA60[i];
         if (counter->m_bCounterProcessed == 1) {
@@ -1085,7 +1087,8 @@ void FUN_003209d0(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003209d0);
 #endif
 #ifdef NON_MATCHING
-void FUN_00320c08(CHud* hud) {
+void DrawOnscreenTimer(CHud* hud) __asm__("FUN_00320c08");
+void DrawOnscreenTimer(CHud* hud) {
     if (D_0050AA18.m_nState == 0 || D_0050AA18.m_bActiveFlag != 0) {
         D_006EDEB8 = 0;
     }
