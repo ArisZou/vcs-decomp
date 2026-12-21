@@ -2635,15 +2635,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004130c0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00413310(u8* script) {
+s32 CmdIsCharInCar(u8* script) __asm__("FUN_00413310");
+s32 CmdIsCharInCar(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    u8* veh = GetVehicle(PARAM_I(1));
-    u8* pv = NULL;
+    u8* vehicle = GetVehicle(PARAM_I(1));
+    u8* pedVehicle = NULL;
     if (FUN_00219d50(ped) != 0) {
-        pv = *(u8**)(ped + 0x480);
+        pedVehicle = *(u8**)(ped + 0x480);
     }
-    UpdateCompareFlag(script, pv != NULL && pv == veh);
+    UpdateCompareFlag(script, pedVehicle != NULL && pedVehicle == vehicle);
     return 0;
 }
 #else
@@ -2651,18 +2652,19 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413310);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00413420(u8* script) {
+s32 CmdIsCharInModel(u8* script) __asm__("FUN_00413420");
+s32 CmdIsCharInModel(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    u8* pv = NULL;
+    u8* pedVehicle = NULL;
     if (FUN_00219d50(ped) != 0) {
-        pv = *(u8**)(ped + 0x480);
+        pedVehicle = *(u8**)(ped + 0x480);
     }
-    bool res = false;
-    if (pv != NULL) {
-        res = (*(s16*)(pv + 0x56) == PARAM_I(1));
+    bool inModel = false;
+    if (pedVehicle != NULL) {
+        inModel = (*(s16*)(pedVehicle + 0x56) == PARAM_I(1));
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, inModel);
     return 0;
 }
 #else
@@ -2670,14 +2672,15 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413420);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00413520(u8* script) {
+s32 CmdIsCharInAnyCar(u8* script) __asm__("FUN_00413520");
+s32 CmdIsCharInAnyCar(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
+    bool inAnyCar = false;
     if (FUN_00219d50(ped) != 0) {
-        res = (*(u8**)(ped + 0x480) != NULL);
+        inAnyCar = (*(u8**)(ped + 0x480) != NULL);
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, inAnyCar);
     return 0;
 }
 #else
