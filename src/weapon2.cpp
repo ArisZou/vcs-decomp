@@ -3654,29 +3654,79 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d82a8);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D8438);
 
 #ifdef NON_MATCHING
-void FUN_002d8448(s32 param_1, u8* param_2) {
-    u8* mi = (param_1 < D_004CD10C) ? D_00486518[param_1] : 0;
-    if (*(s16*)(mi + 0x1A) != -1) {
-        f32* pfVar2 = (f32*)(D_00488054 + *(s16*)(mi + 0x1A) * 0x24);
-        *(f32*)(param_2 + 0xD0) = pfVar2[0];
-        *(f32*)(param_2 + 0xD4) = pfVar2[1];
-        *(f32*)(param_2 + 0xDC) = pfVar2[2];
-        *(f32*)(param_2 + 0xE0) = pfVar2[3];
-        *(f32*)(param_2 + 0x158) = pfVar2[4];
-        *(f32*)(param_2 + 0x1C8) = pfVar2[5];
-        *(f32*)(param_2 + 0x1CC) = pfVar2[6];
-        param_2[0x1D9] = *((u8*)pfVar2 + 0x1C);
-        param_2[0x1DA] = *((u8*)pfVar2 + 0x1D);
-        if (*((u8*)pfVar2 + 0x1E) & 1) {
-            *(u64*)(param_2 + 0x1E0) |= 0x8000000ULL;
+struct VehicleHandlingEntry {
+    f32 field_00; // 0x00 -> entity + 0xD0
+    f32 field_04; // 0x04 -> entity + 0xD4
+    f32 field_08; // 0x08 -> entity + 0xDC
+    f32 field_0C; // 0x0C -> entity + 0xE0
+    f32 field_10; // 0x10 -> entity + 0x158
+    f32 field_14; // 0x14 -> entity + 0x1C8
+    f32 field_18; // 0x18 -> entity + 0x1CC
+    u8  field_1C; // 0x1C -> entity + 0x1D9
+    u8  field_1D; // 0x1D -> entity + 0x1DA
+    u8  flags_1E; // 0x1E -> entity + 0x1E0 bit 27
+    u8  field_1F; // 0x1F -> entity + 0x1E0
+    u8  field_20; // 0x20 -> entity + 0x1E1
+    u8  pad_21[3];
+};
+
+struct VehicleModelInfoRef {
+    u8  pad_00[0x1A];
+    s16 handlingId; // 0x1A
+};
+
+struct VehicleHandlingTarget {
+    u8  pad_00[0x48];
+    u64 flags_48;   // 0x48
+    u8  pad_50[0x80];
+    f32 field_D0;   // 0xD0
+    f32 field_D4;   // 0xD4
+    u8  pad_D8[0x04];
+    f32 field_DC;   // 0xDC
+    f32 field_E0;   // 0xE0
+    u8  pad_E4[0x04];
+    u64 flags_E8;   // 0xE8
+    u8  pad_F0[0x68];
+    f32 field_158;  // 0x158
+    u8  pad_15C[0x6C];
+    f32 field_1C8;  // 0x1C8
+    f32 field_1CC;  // 0x1CC
+    u8  pad_1D0[0x09];
+    u8  field_1D9;  // 0x1D9
+    u8  field_1DA;  // 0x1DA
+    u8  pad_1DB[0x05];
+    u64 flags_1E0;  // 0x1E0 (low bytes overwritten by field_1E0/field_1E1)
+};
+
+void ApplyVehicleModelHandling(s32 modelIndex, VehicleHandlingTarget* target) __asm__("FUN_002d8448");
+void ApplyVehicleModelHandling(s32 modelIndex, VehicleHandlingTarget* target) {
+    VehicleModelInfoRef* modelInfo = NULL;
+    if (modelIndex < D_004CD10C) {
+        modelInfo = reinterpret_cast<VehicleModelInfoRef*>(D_00486518[modelIndex]);
+    }
+    if (modelInfo->handlingId != -1) {
+        const VehicleHandlingEntry* handling =
+            reinterpret_cast<const VehicleHandlingEntry*>(D_00488054 + modelInfo->handlingId * 0x24);
+        target->field_D0 = handling->field_00;
+        target->field_D4 = handling->field_04;
+        target->field_DC = handling->field_08;
+        target->field_E0 = handling->field_0C;
+        target->field_158 = handling->field_10;
+        target->field_1C8 = handling->field_14;
+        target->field_1CC = handling->field_18;
+        target->field_1D9 = handling->field_1C;
+        target->field_1DA = handling->field_1D;
+        if (handling->flags_1E & 1) {
+            target->flags_1E0 |= 0x8000000ULL;
         } else {
-            *(u64*)(param_2 + 0x1E0) &= ~0x8000000ULL;
+            target->flags_1E0 &= ~0x8000000ULL;
         }
-        param_2[0x1E0] = *((u8*)pfVar2 + 0x1F);
-        param_2[0x1E1] = *((u8*)pfVar2 + 0x20);
-        if (pfVar2[0] >= 99998.0f) {
-            *(u64*)(param_2 + 0x48) |= 0x40000ULL;
-            *(u64*)(param_2 + 0xE8) = (*(u64*)(param_2 + 0xE8) & ~0x200000000ULL) | 0xC00000000ULL;
+        u8* targetBytes = reinterpret_cast<u8*>(target);
+        targetBytes[0x1E0] = handling->field_1F;
+        targetBytes[0x1E1] = handling->field_20;
+        if (handling->field_00 >= 99998.0f) {
+            target->flags_48 |= 0x40000ULL;
+            target->flags_E8 = (target->flags_E8 & ~0x200000000ULL) | 0xC00000000ULL;
         }
     }
 }
@@ -3687,47 +3737,62 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d8448);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D85C0);
 
 #ifdef NON_MATCHING
-s32 FUN_002d85c8(s32 param_1, s32 param_2, s16 param_3) {
-    FUN_001ed840(param_1);
-    *(u8**)(param_1 + 0x5C) = D_00490840;
-    if (param_3 == 0) {
-        param_3 = *(s16*)(FUN_0024a430() + 0x56);
+struct SpecialEntity {
+    u8  pad_00[0x5C];
+    u8* vtable;         // 0x5C
+    u8  pad_60[0x698];
+    s32 field_6F8[10];  // 0x6F8..0x71C
+    u8  pad_720[0x1E0];
+    s32 isType12;       // 0x900
+    s32 field_904;      // 0x904
+    s32 field_908;      // 0x908
+    s32 field_90C;      // 0x90C
+    s32 modelSlots[16]; // 0x910..0x94C
+    s32 randomFlag;     // 0x950
+    s32 field_954;      // 0x954
+};
+
+SpecialEntity* InitSpecialEntity(SpecialEntity* self, s32 entityType, s16 modelIndex) __asm__("FUN_002d85c8");
+SpecialEntity* InitSpecialEntity(SpecialEntity* self, s32 entityType, s16 modelIndex) {
+    FUN_001ed840(reinterpret_cast<s32>(self));
+    self->vtable = D_00490840;
+    if (modelIndex == 0) {
+        modelIndex = *reinterpret_cast<s16*>(FUN_0024a430() + 0x56);
     }
-    FUN_001eeca0(param_1, param_3);
-    s32* puVar3 = (s32*)(param_1 + 0x71C);
-    for (s32 i = 9; i >= 0; i--, puVar3--) {
-        *puVar3 = 0;
+    FUN_001eeca0(reinterpret_cast<s32>(self), modelIndex);
+    for (s32 i = 9; i >= 0; i--) {
+        self->field_6F8[i] = 0;
     }
-    *(s32*)(param_1 + 0x900) = (param_2 == 0x12) ? 1 : 0;
-    *(s32*)(param_1 + 0x904) = 0;
-    *(s32*)(param_1 + 0x90C) = 0;
-    *(s32*)(param_1 + 0x908) = 0;
-    s32* piVar6 = (s32*)(param_1 + 0x910);
-    for (s32 i = 15; i >= 0; i--, piVar6++) {
-        u16 maxIdx = *(u16*)D_0048A040;
-        u32 r = FUN_00408058();
-        s32 idx = FUN_00443bc8(r, maxIdx - 0xA9) + 0xAA;
+    self->isType12 = (entityType == 0x12) ? 1 : 0;
+    self->field_904 = 0;
+    self->field_90C = 0;
+    self->field_908 = 0;
+    for (s32 i = 0; i < 16; i++) {
+        u16 maxIdx = *reinterpret_cast<u16*>(D_0048A040);
+        u32 randVal = FUN_00408058();
+        s32 idx = FUN_00443bc8(randVal, maxIdx - 0xA9) + 0xAA;
         if (FUN_001a7e08(idx) == 0 && FUN_001a8100(idx) == 0) {
-            *piVar6 = -0x3C0;
+            self->modelSlots[i] = -0x3C0;
         } else {
-            *piVar6 = idx;
+            self->modelSlots[i] = idx;
         }
     }
-    *(s32*)(param_1 + 0x950) = (FUN_004080b8() < D_004C32E8) ? 1 : 0;
-    *(s32*)(param_1 + 0x954) = 0;
-    return param_1;
+    self->randomFlag = (FUN_004080b8() < D_004C32E8) ? 1 : 0;
+    self->field_954 = 0;
+    return self;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d85c8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d8728(s32 param_1, u64 param_2) {
-    *(u8**)(param_1 + 0x5C) = D_00490840;
-    FUN_001ee730(param_1);
-    FUN_001ee918(param_1, 0);
-    if ((param_2 & 1) != 0) {
-        FUN_001eec70(param_1);
+void DestroySpecialEntity(SpecialEntity* self, u64 deleteFlags) __asm__("FUN_002d8728");
+void DestroySpecialEntity(SpecialEntity* self, u64 deleteFlags) {
+    self->vtable = D_00490840;
+    FUN_001ee730(reinterpret_cast<s32>(self));
+    FUN_001ee918(reinterpret_cast<s32>(self), 0);
+    if ((deleteFlags & 1) != 0) {
+        FUN_001eec70(reinterpret_cast<s32>(self));
     }
 }
 #else
