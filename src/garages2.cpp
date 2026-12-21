@@ -2198,7 +2198,9 @@ struct ScriptPed {
 };
 
 struct ScriptState {
-    u8 pad00[0x20A];
+    u8 pad00[0x10];
+    s32 ip;
+    u8 pad14[0x1F6];
     u8 isMissionScript;
 };
 
@@ -2361,6 +2363,17 @@ struct ScriptPedView {
 struct ScriptPlayerInfoView {
     u8 pad00[0xE0];
     u8 playerState;
+};
+
+struct ScriptVehicleView {
+    u8 pad00[0x260];
+    union {
+        u64 flags;
+        struct {
+            u8 pad260[4];
+            u8 createdBy;
+        } info;
+    } status;
 };
 
 inline void SetEntityPosition(void* entity, f32* pos) {
@@ -2527,11 +2540,12 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412cc0);
 #ifdef NON_MATCHING
 s32 Script_LocateCharAnyMeans2D(u8* script) __asm__("FUN_00412dd8");
 s32 Script_LocateCharAnyMeans2D(u8* script) {
+    ScriptState* state = reinterpret_cast<ScriptState*>(script);
     CollectParameters(script, 6);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* entity = ped;
+    ScriptPedView* ped = reinterpret_cast<ScriptPedView*>(GetPed(PARAM_I(0)));
+    void* entity = ped;
     if (FUN_00219d50(ped) != 0) {
-        u8* vehicle = *(u8**)(ped + 0x480);
+        u8* vehicle = ped->vehicle;
         if (FUN_003d0370(vehicle) == 0 && vehicle != NULL) {
             entity = vehicle;
         }
@@ -2539,7 +2553,7 @@ s32 Script_LocateCharAnyMeans2D(u8* script) {
     bool found = FUN_003a61b0(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), entity) != 0;
     UpdateCompareFlag(script, found);
     if (PARAM_I(5) != 0) {
-        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), -100.0f, (s32)(script + *(s32*)(script + 0x10)));
+        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), -100.0f, reinterpret_cast<s32>(script + state->ip));
     }
     return 0;
 }
@@ -2550,11 +2564,12 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412dd8);
 #ifdef NON_MATCHING
 s32 Script_LocateCharAnyMeans3D(u8* script) __asm__("FUN_00412f40");
 s32 Script_LocateCharAnyMeans3D(u8* script) {
+    ScriptState* state = reinterpret_cast<ScriptState*>(script);
     CollectParameters(script, 8);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* entity = ped;
+    ScriptPedView* ped = reinterpret_cast<ScriptPedView*>(GetPed(PARAM_I(0)));
+    void* entity = ped;
     if (FUN_00219d50(ped) != 0) {
-        u8* vehicle = *(u8**)(ped + 0x480);
+        u8* vehicle = ped->vehicle;
         if (FUN_003d0370(vehicle) == 0 && vehicle != NULL) {
             entity = vehicle;
         }
@@ -2562,7 +2577,7 @@ s32 Script_LocateCharAnyMeans3D(u8* script) {
     bool found = FUN_003a6238(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), PARAM_F(5), PARAM_F(6), entity) != 0;
     UpdateCompareFlag(script, found);
     if (PARAM_I(7) != 0) {
-        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(4), PARAM_F(5), (PARAM_F(3) + PARAM_F(6)) * 0.5f, (s32)(script + *(s32*)(script + 0x10)));
+        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(4), PARAM_F(5), (PARAM_F(3) + PARAM_F(6)) * 0.5f, reinterpret_cast<s32>(script + state->ip));
     }
     return 0;
 }
@@ -2571,42 +2586,44 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412f40);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004130c0(u8* script) {
+s32 Script_StoreCarCharIsIn(u8* script) __asm__("FUN_004130c0");
+s32 Script_StoreCarCharIsIn(u8* script) {
+    ScriptState* state = reinterpret_cast<ScriptState*>(script);
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* veh = NULL;
+    ScriptPedView* ped = reinterpret_cast<ScriptPedView*>(GetPed(PARAM_I(0)));
+    ScriptVehicleView* veh = NULL;
     if (FUN_00219d50(ped) != 0) {
-        veh = *(u8**)(ped + 0x480);
+        veh = reinterpret_cast<ScriptVehicleView*>(ped->vehicle);
     }
-    s32 vh = FUN_00478928(D_00487A98, veh);
-    if (vh != D_004CD3C0 && script[0x20A] != 0) {
-        u8* oldVeh = GetVehicle(D_004CD3C0);
+    s32 vehHandle = FUN_00478928(D_00487A98, veh);
+    if (vehHandle != D_004CD3C0 && state->isMissionScript != 0) {
+        ScriptVehicleView* oldVeh = reinterpret_cast<ScriptVehicleView*>(GetVehicle(D_004CD3C0));
         if (oldVeh != NULL) {
             FUN_0043b4e0(oldVeh);
-            if (oldVeh[0x264] == 2 && D_004CD3BD != 0) {
-                oldVeh[0x264] = 1;
-                *(u64*)(oldVeh + 0x260) &= ~0x80000000000ULL;
+            if (oldVeh->status.info.createdBy == 2 && D_004CD3BD != 0) {
+                oldVeh->status.info.createdBy = 1;
+                oldVeh->status.flags &= ~0x80000000000ULL;
                 D_0048A96C++;
                 D_0048A974--;
                 FUN_00253de0(D_0050C970, D_004CD3C0, 1, script, 0);
             }
         }
-        u8 createdBy = veh[0x264];
-        D_004CD3C0 = vh;
+        u8 createdBy = veh->status.info.createdBy;
+        D_004CD3C0 = vehHandle;
         if (createdBy == 2 || createdBy == 4) {
             D_004CD3BD = 0;
         } else if (createdBy == 1) {
-            veh[0x264] = 2;
+            veh->status.info.createdBy = 2;
             D_0048A96C--;
             D_004CD3BD = 1;
             D_0048A974++;
-            FUN_00253d80(0x50C970, D_004CD3C0, 1, script);
+            FUN_00253d80(reinterpret_cast<s32>(D_0050C970), D_004CD3C0, 1, script);
         } else if (createdBy == 3) {
-            veh[0x264] = 2;
+            veh->status.info.createdBy = 2;
             D_0048A978--;
             D_004CD3BD = 1;
             D_0048A974++;
-            FUN_00253d80(0x50C970, D_004CD3C0, 1, script);
+            FUN_00253d80(reinterpret_cast<s32>(D_0050C970), D_004CD3C0, 1, script);
         }
     }
     PARAM_I(0) = D_004CD3C0;
