@@ -572,11 +572,21 @@ extern "C" {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/entity2", func_003C44A0);
 
+#ifdef NON_MATCHING
+struct CEntityExtraData { u8 pad00[8]; u16 m_nType; };
+struct CEntitySpecial : CEntity { u8 pad5C[0x160 - sizeof(CEntity)]; CEntityExtraData* m_pExtra; };
+bool IsSpecialEntityOfTypeOne(CEntity* entity) __asm__("FUN_003c44a8");
+bool IsSpecialEntityOfTypeOne(CEntity* entity) {
+    if (!entity->IsSpecialEntity()) return false;
+    return ((CEntitySpecial*)entity)->m_pExtra->m_nType == 1;
+}
+#else
 bool FUN_003c44a8(CEntity* self) {
     bool b = ((EntFlags(self) & 0xE) == 0xE);
     if (!b) return false;
     return *(u16*)(*(u8**)((u8*)self + 0x160) + 8) == 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 static inline void GetSectorBounds(CEntity* self, s32* xstart, s32* xend, s32* xmid, s32* ystart, s32* yend, s32* ymid) {
@@ -694,9 +704,18 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/entity2", func_003C4B00);
 
 // CEntity::GetDistanceFromCentreOfMassToBaseOfModel
+#ifdef NON_MATCHING
+}
+f32 CEntity::GetDistanceFromCentreOfMassToBaseOfModel() {
+    u8* modelInfo = D_00486518[m_nModelIndex];
+    return -*(f32*)(*(u8**)(modelInfo + 0x14) + 0x18);
+}
+extern "C" {
+#else
 float FUN_003c4b08(CEntity* self) {
     u8* mi = D_00486518[self->m_nModelIndex];
     return -*(float*)(*(u8**)(mi + 0x14) + 0x18);
 }
+#endif
 
 }
