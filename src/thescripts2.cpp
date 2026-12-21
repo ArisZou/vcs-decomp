@@ -302,9 +302,9 @@ extern "C" {
     void FUN_00258c18(u8* script);
     s32 FUN_00258d38(void* a, s16 b, s16 c);
     s32 FUN_00258e60(void* a, s32 b, s32 c);
-    void FUN_00258ed0(u8* script, s32 opcode, u32* pIp);
-    void FUN_002592b0(u8* script, s32 opcode, u32* pIp);
-    void FUN_002596e8(u8* script, s32 opcode, u32* pIp);
+    void LocateGroupCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00258ed0");
+    void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002592b0");
+    void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002596e8");
     void FUN_00259af8(u8* script, s32 opcode, u32* pIp);
     void FUN_00259f70(u8* buf, s32* size);
     s32 FUN_0025a348(u8* buf);
@@ -1162,82 +1162,83 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258e60);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00258ed0(u8* script, s32 opcode, u32* pIp) {
+void LocateGroupCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00258ed0");
+void LocateGroupCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
-    s32 b3d = (opcode >= 400 && opcode < 0x196) ? 0 : 1;
-    s32 dbg = FUN_00256b58(script, pIp, b3d);
-    f32 tx = **(f32**)&D_0050DEF8[1];
-    f32 ty = **(f32**)&D_0050DEF8[2];
-    f32 rx, ry, tz = 0.0f, rz = 0.0f, draw;
-    if (b3d == 0) {
-        rx = *(f32*)&D_0050DEF8[3];
-        ry = *(f32*)&D_0050DEF8[4];
-        draw = *(f32*)&D_0050DEF8[5];
+    bool is3d = !(opcode >= 0x190 && opcode < 0x196);
+    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    f32 targetX = **(f32**)&D_0050DEF8[1];
+    f32 targetY = **(f32**)&D_0050DEF8[2];
+    f32 targetZ = 0.0f;
+    f32 radiusX, radiusY, radiusZ = 0.0f, drawDebug;
+    if (!is3d) {
+        radiusX = ScriptParamFloat(3);
+        radiusY = ScriptParamFloat(4);
+        drawDebug = ScriptParamFloat(5);
     } else {
-        tz = *(f32*)&D_0050DEF8[3];
-        rx = *(f32*)&D_0050DEF8[4];
-        ry = *(f32*)&D_0050DEF8[5];
-        rz = *(f32*)&D_0050DEF8[6];
-        draw = *(f32*)&D_0050DEF8[7];
+        targetZ = ScriptParamFloat(3);
+        radiusX = ScriptParamFloat(4);
+        radiusY = ScriptParamFloat(5);
+        radiusZ = ScriptParamFloat(6);
+        drawDebug = ScriptParamFloat(7);
     }
-    u8* gangs = (u8*)FUN_0011b680();
-    s32 count = *(s32*)(D_0050DEF8[0] * 0x1C + gangs + 0x108);
-    s32 res = 1;
+    u8* groupMgr = (u8*)FUN_0011b680();
+    s32 groupIndex = D_0050DEF8[0];
+    s32 count = *(s32*)(groupIndex * 0x1C + groupMgr + 0x108);
+    bool allMatch = true;
     for (s32 i = 0; i < count; i++) {
-        u8* ped = (u8*)FUN_0011b608(gangs, D_0050DEF8[0], i);
-        if ((*(u64*)(ped + 0x48) & 0xE) == 6) {
-            u8* posEnt = ped;
-            if (FUN_00219d50(ped) != 0) {
-                posEnt = *(u8**)(ped + 0x480);
-            }
-            f32 x = *(f32*)(posEnt + 0x30);
-            f32 y = *(f32*)(posEnt + 0x34);
-            f32 z = *(f32*)(posEnt + 0x38);
-            if (opcode > 399 && opcode > 0x192 && opcode < 0x196 && FUN_0025acc0(ped, script) == 0) {
-                res = 0;
+        u8* pedRaw = (u8*)FUN_0011b608(groupMgr, groupIndex, i);
+        CEntity* pedEntity = (CEntity*)pedRaw;
+        if (pedEntity->IsPed()) {
+            CEntity* posEntity = GetPedOrVehicleEntity(pedRaw);
+            f32 x = posEntity->m_matrix.pos.x;
+            f32 y = posEntity->m_matrix.pos.y;
+            f32 z = posEntity->m_matrix.pos.z;
+            if (opcode > 0x18F && opcode > 0x192 && opcode < 0x196 && FUN_0025acc0(pedRaw, script) == 0) {
+                allMatch = false;
                 skipCheck = true;
             }
             if (!skipCheck) {
                 bool inArea = false;
-                if (b3d == 0) {
-                    if (x >= tx - rx && x <= tx + rx && y >= ty - ry && y <= ty + ry) {
+                if (!is3d) {
+                    if (x >= targetX - radiusX && x <= targetX + radiusX &&
+                        y >= targetY - radiusY && y <= targetY + radiusY) {
                         inArea = true;
                     }
                 } else {
-                    if (x >= tx - rx && x <= tx + rx && y >= ty - ry && y <= ty + ry && z >= tz - rz && z <= tz + rz) {
+                    if (x >= targetX - radiusX && x <= targetX + radiusX &&
+                        y >= targetY - radiusY && y <= targetY + radiusY &&
+                        z >= targetZ - radiusZ && z <= targetZ + radiusZ) {
                         inArea = true;
                     }
                 }
                 bool match = false;
                 if (inArea) {
                     switch (opcode) {
-                    case 400:
+                    case 0x190:
                     case 0x193:
                         match = true;
                         break;
                     case 0x191:
                     case 0x194:
-                        match = (FUN_00219d50(ped) == 0);
+                        match = (FUN_00219d50(pedRaw) == 0);
                         break;
                     case 0x192:
                     case 0x195:
-                        match = (FUN_00219d50(ped) != 0);
+                        match = (FUN_00219d50(pedRaw) != 0);
                         break;
                     }
                 }
                 if (!match) {
-                    res = 0;
+                    allMatch = false;
                 }
             }
         }
     }
-    UpdateCompareFlag(script, res != 0);
-    if (draw != 0.0f) {
-        if (b3d == 0) {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, -100.0f, dbg);
-        } else {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, tz, dbg);
-        }
+    UpdateCompareFlag(script, allMatch);
+    if (drawDebug != 0.0f) {
+        f32 debugZ = is3d ? targetZ : -100.0f;
+        FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, debugZ, debugFlag);
     }
 }
 #else
@@ -1245,60 +1246,60 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258ed0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002592b0(u8* script, s32 opcode, u32* pIp) {
-    bool b3d = !(opcode > 0x195 && opcode < 0x199);
-    FUN_00254b90(script, pIp, b3d ? 6 : 5, D_0050DEF8);
-    u8* targetPed = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    u8* posEnt = targetPed;
-    if (FUN_00219d50(targetPed) != 0) {
-        posEnt = *(u8**)(targetPed + 0x480);
-    }
-    f32 tx = *(f32*)(posEnt + 0x30);
-    f32 ty = *(f32*)(posEnt + 0x34);
-    f32 tz = *(f32*)(posEnt + 0x38);
-    f32 rx = *(f32*)&D_0050DEF8[2];
-    f32 ry = *(f32*)&D_0050DEF8[3];
-    f32 rz = 0.0f;
-    f32 draw;
-    if (b3d) {
-        rz = *(f32*)&D_0050DEF8[4];
-        draw = *(f32*)&D_0050DEF8[5];
+void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002592b0");
+void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) {
+    bool is3d = !(opcode > 0x195 && opcode < 0x199);
+    FUN_00254b90(script, pIp, is3d ? 6 : 5, D_0050DEF8);
+    u8* targetPedRaw = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    CEntity* targetEntity = GetPedOrVehicleEntity(targetPedRaw);
+    f32 targetX = targetEntity->m_matrix.pos.x;
+    f32 targetY = targetEntity->m_matrix.pos.y;
+    f32 targetZ = targetEntity->m_matrix.pos.z;
+    f32 radiusX = ScriptParamFloat(2);
+    f32 radiusY = ScriptParamFloat(3);
+    f32 radiusZ = 0.0f;
+    f32 drawDebug;
+    if (is3d) {
+        radiusZ = ScriptParamFloat(4);
+        drawDebug = ScriptParamFloat(5);
     } else {
-        draw = *(f32*)&D_0050DEF8[4];
+        drawDebug = ScriptParamFloat(4);
     }
     bool allMatch = true;
-    u8* gangs = (u8*)FUN_0011b680();
-    s32 count = *(s32*)(D_0050DEF8[0] * 0x1C + gangs + 0x108);
+    u8* groupMgr = (u8*)FUN_0011b680();
+    s32 groupIndex = D_0050DEF8[0];
+    s32 count = *(s32*)(groupIndex * 0x1C + groupMgr + 0x108);
     for (u16 i = 0; (s32)i < count && allMatch; i++) {
-        u8* ped = (u8*)FUN_0011b608(gangs, D_0050DEF8[0], i);
-        if ((*(u64*)(ped + 0x48) & 0xE) != 6) {
+        u8* pedRaw = (u8*)FUN_0011b608(groupMgr, groupIndex, i);
+        CEntity* pedEntity = (CEntity*)pedRaw;
+        if (!pedEntity->IsPed()) {
             continue;
         }
-        u8* pEnt = ped;
-        if (FUN_00219d50(ped) != 0) {
-            pEnt = *(u8**)(ped + 0x480);
-        }
-        f32 x = *(f32*)(pEnt + 0x30);
-        f32 y = *(f32*)(pEnt + 0x34);
+        CEntity* posEntity = GetPedOrVehicleEntity(pedRaw);
+        f32 x = posEntity->m_matrix.pos.x;
+        f32 y = posEntity->m_matrix.pos.y;
         bool inArea = false;
-        if (b3d) {
-            f32 z = *(f32*)(pEnt + 0x38);
-            if (x >= tx - rx && x <= tx + rx && y >= ty - ry && y <= ty + ry && z >= tz - rz && z <= tz + rz) {
+        if (is3d) {
+            f32 z = posEntity->m_matrix.pos.z;
+            if (x >= targetX - radiusX && x <= targetX + radiusX &&
+                y >= targetY - radiusY && y <= targetY + radiusY &&
+                z >= targetZ - radiusZ && z <= targetZ + radiusZ) {
                 inArea = true;
             }
         } else {
-            if (x >= tx - rx && x <= tx + rx && y >= ty - ry && y <= ty + ry) {
+            if (x >= targetX - radiusX && x <= targetX + radiusX &&
+                y >= targetY - radiusY && y <= targetY + radiusY) {
                 inArea = true;
             }
         }
         bool match = false;
         if (inArea) {
             if (opcode == 0x197) {
-                match = (FUN_00219d50(ped) == 0);
+                match = (FUN_00219d50(pedRaw) == 0);
             } else if (opcode == 0x196) {
                 match = true;
             } else if (opcode == 0x198) {
-                match = (FUN_00219d50(ped) != 0);
+                match = (FUN_00219d50(pedRaw) != 0);
             } else {
                 allMatch = false;
                 continue;
@@ -1309,12 +1310,9 @@ void FUN_002592b0(u8* script, s32 opcode, u32* pIp) {
         }
     }
     UpdateCompareFlag(script, allMatch);
-    if (draw != 0.0f) {
-        if (b3d) {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, tz, (u32)(script + *(s32*)(script + 0x10)));
-        } else {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, -100.0f, (u32)(script + *(s32*)(script + 0x10)));
-        }
+    if (drawDebug != 0.0f) {
+        f32 debugZ = is3d ? targetZ : -100.0f;
+        FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, debugZ, (u32)(script + *(s32*)(script + 0x10)));
     }
 }
 #else
@@ -1322,56 +1320,59 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002592b0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002596e8(u8* script, s32 opcode, u32* pIp) {
-    bool b3d = !(opcode > 0x198 && opcode < 0x19C);
-    FUN_00254b90(script, pIp, b3d ? 6 : 5, D_0050DEF8);
-    u8* veh = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
-    f32 tx = *(f32*)(veh + 0x30);
-    f32 ty = *(f32*)(veh + 0x34);
-    f32 tz = *(f32*)(veh + 0x38);
-    f32 rx = *(f32*)&D_0050DEF8[2];
-    f32 ry = *(f32*)&D_0050DEF8[3];
-    f32 rz = 0.0f;
-    f32 draw;
-    if (b3d) {
-        rz = *(f32*)&D_0050DEF8[4];
-        draw = *(f32*)&D_0050DEF8[5];
+void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002596e8");
+void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) {
+    bool is3d = !(opcode > 0x198 && opcode < 0x19C);
+    FUN_00254b90(script, pIp, is3d ? 6 : 5, D_0050DEF8);
+    CEntity* vehicle = (CEntity*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    f32 targetX = vehicle->m_matrix.pos.x;
+    f32 targetY = vehicle->m_matrix.pos.y;
+    f32 targetZ = vehicle->m_matrix.pos.z;
+    f32 radiusX = ScriptParamFloat(2);
+    f32 radiusY = ScriptParamFloat(3);
+    f32 radiusZ = 0.0f;
+    f32 drawDebug;
+    if (is3d) {
+        radiusZ = ScriptParamFloat(4);
+        drawDebug = ScriptParamFloat(5);
     } else {
-        draw = *(f32*)&D_0050DEF8[4];
+        drawDebug = ScriptParamFloat(4);
     }
     bool allMatch = true;
-    u8* gangs = (u8*)FUN_0011b680();
-    s32 count = *(s32*)(D_0050DEF8[0] * 0x1C + gangs + 0x108);
+    u8* groupMgr = (u8*)FUN_0011b680();
+    s32 groupIndex = D_0050DEF8[0];
+    s32 count = *(s32*)(groupIndex * 0x1C + groupMgr + 0x108);
     for (u16 i = 0; (s32)i < count && allMatch; i += 2) {
-        u8* ped = (u8*)FUN_0011b608(gangs, D_0050DEF8[0], i);
-        if ((*(u64*)(ped + 0x48) & 0xE) != 6) {
+        u8* pedRaw = (u8*)FUN_0011b608(groupMgr, groupIndex, i);
+        CEntity* pedEntity = (CEntity*)pedRaw;
+        if (!pedEntity->IsPed()) {
             continue;
         }
-        u8* pEnt = ped;
-        if (FUN_00219d50(ped) != 0) {
-            pEnt = *(u8**)(ped + 0x480);
-        }
-        f32 x = *(f32*)(pEnt + 0x30);
-        f32 y = *(f32*)(pEnt + 0x34);
+        CEntity* posEntity = GetPedOrVehicleEntity(pedRaw);
+        f32 x = posEntity->m_matrix.pos.x;
+        f32 y = posEntity->m_matrix.pos.y;
         bool inArea = false;
-        if (b3d) {
-            f32 z = *(f32*)(pEnt + 0x38);
-            if (x >= tx - rx && x <= tx + rx && y >= ty - ry && y <= ty + ry && z >= tz - rz && z <= tz + rz) {
+        if (is3d) {
+            f32 z = posEntity->m_matrix.pos.z;
+            if (x >= targetX - radiusX && x <= targetX + radiusX &&
+                y >= targetY - radiusY && y <= targetY + radiusY &&
+                z >= targetZ - radiusZ && z <= targetZ + radiusZ) {
                 inArea = true;
             }
         } else {
-            if (x >= tx - rx && x <= tx + rx && y >= ty - ry && y <= ty + ry) {
+            if (x >= targetX - radiusX && x <= targetX + radiusX &&
+                y >= targetY - radiusY && y <= targetY + radiusY) {
                 inArea = true;
             }
         }
         bool match = false;
         if (inArea) {
             if (opcode == 0x19A) {
-                match = (FUN_00219d50(ped) == 0);
+                match = (FUN_00219d50(pedRaw) == 0);
             } else if (opcode == 0x199) {
                 match = true;
             } else if (opcode == 0x19B) {
-                match = (FUN_00219d50(ped) != 0);
+                match = (FUN_00219d50(pedRaw) != 0);
             } else {
                 allMatch = false;
                 continue;
@@ -1382,12 +1383,9 @@ void FUN_002596e8(u8* script, s32 opcode, u32* pIp) {
         }
     }
     UpdateCompareFlag(script, allMatch);
-    if (draw != 0.0f) {
-        if (b3d) {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, tz, (u32)(script + *(s32*)(script + 0x10)));
-        } else {
-            FUN_0025a810(tx - rx, ty - ry, tx + rx, ty + ry, -100.0f, (u32)(script + *(s32*)(script + 0x10)));
-        }
+    if (drawDebug != 0.0f) {
+        f32 debugZ = is3d ? targetZ : -100.0f;
+        FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, debugZ, (u32)(script + *(s32*)(script + 0x10)));
     }
 }
 #else
