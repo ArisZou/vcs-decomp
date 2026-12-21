@@ -3031,25 +3031,24 @@ u64 FUN_003d20f8(CMenuWidget* self) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d2138(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_SetCarHeavy(CRunningScript* script) __asm__("FUN_003d2138");
+u64 CRunningScript_SetCarHeavy(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 2, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
     if (params[1].i == 0) {
-        veh->m_nPhysicalFlags &= ~0x100000000ULL;
-        tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
+        veh->m_bIsHeavy = 0;
         veh->m_fMass = handling->m_fMass;
         veh->m_fTurnMass = handling->m_fTurnMass;
     } else {
-        veh->m_nPhysicalFlags |= 0x100000000ULL;
-        tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
+        veh->m_bIsHeavy = 1;
         veh->m_fMass = handling->m_fMass * 3.0f;
         veh->m_fTurnMass = handling->m_fTurnMass * 5.0f;
     }
-    if (veh->m_vehType == 1 || veh->m_vehType == 2) {
-        tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
-        veh->m_fPercentSubmerged = (veh->m_fMass * 0.8f) / (f32)handling->m_nPercentSubmerged;
+    if (veh->m_vehType == VEHICLE_APPEARANCE_CAR || veh->m_vehType == VEHICLE_APPEARANCE_BIKE) {
+        handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
+        veh->m_fPercentSubmerged = (veh->m_fMass * 0.8f) / static_cast<f32>(handling->m_nPercentSubmerged);
     }
     return 0;
 }
@@ -3058,21 +3057,21 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2138);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d2248(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_SetCarMassMultipliers(CRunningScript* script) __asm__("FUN_003d2248");
+u64 CRunningScript_SetCarMassMultipliers(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 3, params);
-    f32 mass = params[1].f;
-    f32 turnMass = params[2].f;
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
-    if (mass == 1.0f && turnMass == 1.0f) {
-        veh->m_nPhysicalFlags &= ~0x100000000ULL;
+    f32 massScale = params[1].f;
+    f32 turnMassScale = params[2].f;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    if (massScale == 1.0f && turnMassScale == 1.0f) {
+        veh->m_bIsHeavy = 0;
     } else {
-        veh->m_nPhysicalFlags |= 0x100000000ULL;
+        veh->m_bIsHeavy = 1;
     }
-    tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
-    veh->m_fMass = mass * handling->m_fMass;
-    veh->m_fTurnMass = turnMass * handling->m_fTurnMass;
+    tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
+    veh->m_fMass = massScale * handling->m_fMass;
+    veh->m_fTurnMass = turnMassScale * handling->m_fTurnMass;
     return 0;
 }
 #else
@@ -3080,11 +3079,11 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2248);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d2328(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_IsCarInAirProper(CRunningScript* script) __asm__("FUN_003d2328");
+u64 CRunningScript_IsCarInAirProper(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     script->UpdateCompareFlag(veh->m_nCollisionRecords == 0);
     return 0;
 }
