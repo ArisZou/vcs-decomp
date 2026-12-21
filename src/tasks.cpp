@@ -779,9 +779,9 @@ extern "C" {
     void FUN_0021c408(u64 param_1 = 0, u64 param_2 = 0);
     u64 FlushTaskPoolsAndDispatch(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c468");
     u64 InitTaskMemoryAndCallbacks(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c5e8");
-    u64 FUN_0021c928(u64 param_1 = 0, u64 param_2 = 0);
-    void FUN_0021c980(u64 _a0 = 0, u64 _a1 = 0);
-    void FUN_0021ca70(u64 _a0 = 0, u64 _a1 = 0);
+    u64 TryInitTaskMemoryAndCallbacks(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c928");
+    void ResetTaskSubsystemsAndTimers(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c980");
+    void ResetTaskScratchpadAndBuffers(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021ca70");
     void FUN_0021cad0(s32 param_1 = 0);
     void FUN_0021cb98(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021cd18(u64 _a0 = 0, u64 _a1 = 0);
@@ -4269,7 +4269,7 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
   }
 
   FUN_00408028(FUN_0046e278());
-  FUN_0021c980();
+  ResetTaskSubsystemsAndTimers();
   FUN_002209b8();
   if (D_0048F4F8 == 0) {
     FUN_00471458();
@@ -4282,7 +4282,7 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
   if (FUN_002d78e0(0x14, 0) != 0) {
     FUN_002e5688(0x51f420);
     FUN_0021cb98();
-    FUN_0021ca70();
+    ResetTaskScratchpadAndBuffers();
     FUN_0021cad0(0);
     FUN_003b9ae0();
     FUN_0021ed88();
@@ -4293,30 +4293,28 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c5e8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021c928(u64 param_1, u64 param_2)
+u64 TryInitTaskMemoryAndCallbacks(u64 arg0, u64 arg1)
 {
-  s64 lVar1;
-  u64 uVar2;
-  
   FUN_004431d8();
-  lVar1 = SetTaskPendingFlag(param_1,param_2);
-  if (lVar1 == 0) {
-    uVar2 = 0;
+  if (SetTaskPendingFlag(arg0, arg1) == 0) {
+    return 0;
   }
-  else {
-    uVar2 = InitTaskMemoryAndCallbacks(param_1,param_2);
-  }
-  return uVar2;
+  return InitTaskMemoryAndCallbacks(arg0, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c928);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021c980(u64 _a0, u64 _a1)
+void ResetTaskSubsystemsAndTimers(u64 unused0, u64 unused1)
 {
-  s32 iVar1;
-  u32 *puVar2;
-  
+  (void)unused0;
+  (void)unused1;
+
+  struct TaskSubsystemState {
+    u8 pad_00[0x92];
+    u16 resetFlag;
+  };
+
   FUN_00179230();
   FUN_0021c248();
   FUN_00179268();
@@ -4324,38 +4322,45 @@ void FUN_0021c980(u64 _a0, u64 _a1)
   FUN_0021c240();
   FUN_0021cd18();
   FUN_002836b0();
-  iVar1 = FUN_002852a8(0);
-  *(u16 *)(iVar1 + 0x92) = 0;
-  puVar2 = (u32 *)FUN_004769a0();
-  *puVar2 = 0;
+
+  TaskSubsystemState* state = (TaskSubsystemState*)FUN_002852a8(0);
+  state->resetFlag = 0;
+
+  u32* timerCounter = (u32*)FUN_004769a0();
+  *timerCounter = 0;
+
   D_00489F84 = 0;
   D_00489F88 = 0;
   D_00489F80 = 1;
+
   if (D_0048F3D0 == 0) {
     FUN_00470fa8();
   }
-  FUN_002af100(D_0048F3D0,0);
+  FUN_002af100(D_0048F3D0, 0);
+
   if (D_0048F3D0 == 0) {
     FUN_00470fa8();
   }
-  FUN_002af660(D_0048F3D0,0);
+  FUN_002af660(D_0048F3D0, 0);
+
   FUN_00277d00(0x510480);
   D_00489F80 = 1;
   D_00489F84 = 0;
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c980);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021ca70(u64 _a0, u64 _a1)
+void ResetTaskScratchpadAndBuffers(u64 unused0, u64 unused1)
 {
+  (void)unused0;
+  (void)unused1;
+
   FUN_0040d7d8();
-  FUN_0040d8b8(0x4ac5f8,0,1000000);
-  FUN_0040d8b8(0x4ac618,0,10);
+  FUN_0040d8b8(0x4ac5f8, 0, 1000000);
+  FUN_0040d8b8(0x4ac618, 0, 10);
   FUN_0040d898();
-  FUN_0045cfb8(0x70000000,0,0x4000);
-  return;
+  FUN_0045cfb8(0x70000000, 0, 0x4000);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ca70);
