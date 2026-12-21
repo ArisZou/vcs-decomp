@@ -2980,10 +2980,11 @@ u64 CRunningScript_MarkCarAsNoLongerNeeded(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1f18);
 #endif
 
+u64 CRunningScript_RemoveCarFromMissionCleanup(CRunningScript* script) __asm__("FUN_003d1f98");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d1f98(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_RemoveCarFromMissionCleanup(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
     FUN_004717d0(D_00487A98, params[0].i);
     FUN_00253de0(D_0050C970, params[0].i, 1, script, 0);
@@ -2993,13 +2994,14 @@ u64 FUN_003d1f98(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1f98);
 #endif
 
+u64 CRunningScript_GetNumberOfPassengers(CRunningScript* script) __asm__("FUN_003d2008");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d2008(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_GetNumberOfPassengers(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    void* veh = FUN_004717d0(D_00487A98, params[0].i);
-    params[0].i = FUN_003f39f0(veh);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    params[0].i = veh->GetNumPassengers();
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -3007,13 +3009,14 @@ u64 FUN_003d2008(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2008);
 #endif
 
+u64 CRunningScript_GetMaximumNumberOfPassengers(CRunningScript* script) __asm__("FUN_003d2080");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d2080(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_GetMaximumNumberOfPassengers(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
-    params[0].i = veh->m_nDoorLock;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    params[0].i = veh->m_nMaxPassengers;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
