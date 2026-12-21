@@ -2458,20 +2458,21 @@ s32 luaB_unpack(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f6e8);
 #endif
 #ifdef NON_MATCHING
-void FUN_0010f778(void* L) {
+s32 luaB_pcall(void* L) __asm__("FUN_0010f778");
+s32 luaB_pcall(void* L) {
     FUN_0019a1c8(L, 1);
     s32 nargs = FUN_00109770(L);
     s32 status = FUN_0010a668(L, nargs - 1, -1, 0);
     FUN_0010a148(L, status == 0);
     FUN_00109860(L, 1);
-    FUN_00109770(L);
+    return FUN_00109770(L);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f778);
 #endif
 #ifdef NON_MATCHING
-// luaB_xpcall
-s32 FUN_0010f7e0(void* L) {
+s32 luaB_xpcall(void* L) __asm__("FUN_0010f7e0");
+s32 luaB_xpcall(void* L) {
     FUN_0019a1c8(L, 2);
     FUN_00109788(L, 2);
     FUN_00109860(L, 1);
@@ -2484,46 +2485,47 @@ s32 FUN_0010f7e0(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f7e0);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_0010f858(void* param_1) {
+s32 luaB_tostring(void* L) __asm__("FUN_0010f858");
+s32 luaB_tostring(void* L) {
     char buf[128];
     const char* str = buf;
 
-    FUN_0019a1c8(param_1, 1);
-    if (FUN_0019a468(param_1, 1, D_00499C10) != 0) {
+    FUN_0019a1c8(L, 1);
+    if (FUN_0019a468(L, 1, D_00499C10) != 0) {
         return 1;
     }
 
-    switch (FUN_00109970(param_1, 1)) {
+    switch (FUN_00109970(L, 1)) {
     case 0:
-        FUN_00109ea0(param_1, D_00499C70, 3);
+        FUN_00109ea0(L, D_00499C70, 3);
         return 1;
     case 1:
-        str = (FUN_00109be8(param_1, 1) != 0) ? D_00499C20 : D_00499C28;
+        str = (FUN_00109be8(L, 1) != 0) ? D_00499C20 : D_00499C28;
         break;
     case 2:
     case 7:
-        FUN_0045f378(buf, D_00499C50, FUN_00109d48(param_1, 1));
+        FUN_0045f378(buf, D_00499C50, FUN_00109d48(L, 1));
         break;
     case 3:
-        str = FUN_00109c38(param_1, 1);
+        str = FUN_00109c38(L, 1);
         break;
     case 4:
-        FUN_00109928(param_1, 1);
+        FUN_00109928(L, 1);
         return 1;
     case 5:
-        FUN_0045f378(buf, D_00499C30, FUN_00109de0(param_1, 1));
+        FUN_0045f378(buf, D_00499C30, FUN_00109de0(L, 1));
         break;
     case 6:
-        FUN_0045f378(buf, D_00499C40, FUN_00109de0(param_1, 1));
+        FUN_0045f378(buf, D_00499C40, FUN_00109de0(L, 1));
         break;
     case 8:
-        FUN_0045f378(buf, D_00499C60, FUN_00109da0(param_1, 1));
+        FUN_0045f378(buf, D_00499C60, FUN_00109da0(L, 1));
         break;
     default:
         break;
     }
 
-    FUN_00109f28(param_1, str);
+    FUN_00109f28(L, str);
     return 1;
 }
 #else
