@@ -2241,7 +2241,8 @@ u32 FUN_00273770(s32* p, u32 madr) {
 }
 
 #ifdef NON_MATCHING
-void FUN_002737b8(u32 val) {
+void SetDmacIpuFromChcr(u32 val) __asm__("FUN_002737b8");
+void SetDmacIpuFromChcr(u32 val) {
     FUN_0046d4a8();
     REG_DMAC_ENABLEW = REG_DMAC_ENABLER | 0x10000;
     REG_DMAC_3_IPU_FROM_CHCR = val;
@@ -2254,7 +2255,8 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002737b8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00273828(u32 val) {
+void SetDmacIpuToChcr(u32 val) __asm__("FUN_00273828");
+void SetDmacIpuToChcr(u32 val) {
     FUN_0046d4a8();
     REG_DMAC_ENABLEW = REG_DMAC_ENABLER | 0x10000;
     REG_DMAC_4_IPU_TO_CHCR = val;
@@ -2271,20 +2273,34 @@ void FUN_00273898(u64* tag, s32 addr, u64 id, u64 qwc) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_002738c0(void* p, u32 buf, u32 tag, s32 numBlocks, u32 pts, u32 numPts) {
+struct IpuStreamBuffer {
+    u32 buffer;       // 0x00
+    u32 tagAddr;      // 0x04
+    u32 numBlocks;    // 0x08
+    u32 pad0c[3];     // 0x0c
+    u32 bufferSize;   // 0x18
+    u32 pad1c[9];     // 0x1c
+    u32 semaId;       // 0x40
+    u32 pad44;        // 0x44
+    u64 ptsBaseTime;  // 0x48
+    u32 ptsTable;     // 0x50
+    u32 numPts;       // 0x54
+};
+
+u32 InitIpuStreamBuffer(IpuStreamBuffer* stream, u32 buf, u32 tag, s32 numBlocks, u32 pts, u32 numPts) __asm__("FUN_002738c0");
+u32 InitIpuStreamBuffer(IpuStreamBuffer* stream, u32 buf, u32 tag, s32 numBlocks, u32 pts, u32 numPts) {
     u32 semaParam[4];
-    u32* ptr = (u32*)p;
-    ptr[0] = buf;
-    ptr[0x14] = pts;
-    ptr[0x15] = numPts;
+    stream->buffer = buf;
+    stream->ptsTable = pts;
+    stream->numPts = numPts;
     semaParam[1] = 1;
-    ptr[1] = (tag & 0xfffffff) | 0x20000000;
-    ptr[6] = (u32)(numBlocks << 0xb);
+    stream->tagAddr = (tag & 0xfffffff) | 0x20000000;
+    stream->bufferSize = static_cast<u32>(numBlocks << 0xb);
     semaParam[2] = 1;
-    ptr[2] = (u32)numBlocks;
-    ptr[0x10] = (u32)CreateSema(semaParam);
-    FUN_00273938(ptr);
-    *(u64*)(ptr + 0x12) = 0;
+    stream->numBlocks = static_cast<u32>(numBlocks);
+    stream->semaId = static_cast<u32>(CreateSema(semaParam));
+    FUN_00273938(reinterpret_cast<u32*>(stream));
+    stream->ptsBaseTime = 0;
     return 1;
 }
 #else
