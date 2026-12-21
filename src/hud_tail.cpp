@@ -264,7 +264,7 @@ s32   FUN_0030c984(f32);
 s32   FUN_00110e78(void*, s32);
 void  FUN_00471a48(void);
 void  FUN_002fac40(void*, u32);
-s32   FUN_00441460(void*);
+s32   LuaGetHandlePosition(void* luaState) __asm__("FUN_00441460");
 s32   FUN_00442108(void*);
 s32   FUN_004423e8(void*);
 s32   FUN_00442f58(void*);
@@ -1666,18 +1666,13 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004413d0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00441460(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
-    if (p == NULL) {
-        FUN_00109e68(param_1);
+s32 LuaGetHandlePosition(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    if (handle == NULL) {
+        FUN_00109e68(luaState);
     } else {
-        u8* sub = *(u8**)(p + 0x88);
-        f32 vec[4];
-        vec[0] = *(f32*)(sub + 0x30);
-        vec[1] = *(f32*)(sub + 0x34);
-        vec[2] = *(f32*)(sub + 0x38);
-        vec[3] = *(f32*)(sub + 0x3C);
-        FUN_0021a2b0(param_1, vec);
+        CVectorPad pos = handle->m_pPhysical88->m_matrix.pos;
+        FUN_0021a2b0(luaState, &pos);
     }
     return 1;
 }
@@ -1686,11 +1681,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441460);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004414d8(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
-    f32 value;
+s32 LuaGetHandleHealth(void* luaState) __asm__("FUN_004414d8");
+s32 LuaGetHandleHealth(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    f32 health;
     if (handle == NULL) {
-        value = -1.0f;
+        health = -1.0f;
     } else {
         if (handle->m_pState == NULL) {
             u32 key;
@@ -1706,12 +1702,12 @@ s32 FUN_004414d8(void* param_1) {
             handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
-        value = handle->m_pState->m_fUnk248;
+        health = handle->m_pState->m_fUnk248;
         if (handle->m_pState->m_nUnkC2 == 5) {
-            value = 0.0f;
+            health = 0.0f;
         }
     }
-    FUN_00109e80(param_1, value);
+    FUN_00109e80(luaState, health);
     return 1;
 }
 #else
@@ -1719,9 +1715,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004414d8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004415c0(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
-    f32 value = FUN_00109b90(param_1, 2);
+s32 LuaSetHandleHealth(void* luaState) __asm__("FUN_004415c0");
+s32 LuaSetHandleHealth(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    f32 health = FUN_00109b90(luaState, 2);
     if (handle != NULL) {
         if (handle->m_pState == NULL) {
             u32 key;
@@ -1737,7 +1734,7 @@ s32 FUN_004415c0(void* param_1) {
             msg.m_nType = D_006EE2A8;
             msg.m_nIndex = handle->m_nIndex03;
             msg.m_nId = handle->m_nId08;
-            msg.m_fValue = value;
+            msg.m_fValue = health;
             if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
                 extra.m_nValue = 0;
                 FUN_003289f0(&msg, handle->m_nIndex03, &extra, 1);
