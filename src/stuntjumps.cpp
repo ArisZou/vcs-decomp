@@ -3855,8 +3855,109 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276bf0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00277318(s32 mgr, s32 port) {
-    return 0;
+struct MemCardSaveDirEntry {
+    u8 pad00[0x110];
+    u32 size;         // 0x110
+    u16 attr;         // 0x114
+    u8 pad116[0x0a];
+    u8 name[0x20];    // 0x120
+};
+
+struct MemCardPortInfo {
+    u8 pad00[0x0c];
+    s32 freeClusters; // 0x0c (mgr + 0xcc)
+    u8 pad10[0x04];
+    char rootDir[0x6c]; // 0x14 (mgr + 0xd4)
+    u8 pad80[0x440];
+};
+
+struct MemCardMgr {
+    u8 pad00[0x54];
+    s32 status;       // 0x54
+    u8 pad58[0x3c];
+    s32 currentPort;  // 0x94
+    u8 pad98[0x28];
+    MemCardPortInfo ports[2]; // 0xc0 (stride 0x4c0)
+};
+
+struct MemCardSaveDate {
+    u64 parts[3];     // 24 bytes (0x18)
+};
+
+s32 MemCardCheckSaveSlots(MemCardMgr* mgr, s32 port) __asm__("FUN_00277318");
+s32 MemCardCheckSaveSlots(MemCardMgr* mgr, s32 port) {
+    u8 tempBuf[0x24];
+    char slotStr[0x20];
+    MemCardSaveDate slotDates;
+
+    FUN_003ad460(tempBuf);
+
+    for (s32 i = 0; i < 8; i++) {
+        D_0070F098[i] = 1;
+        D_0070F0B8[i * 0x1e] = 0;
+        D_0070EE70[i * 0x1e] = 0;
+        FUN_003ad480(D_00510940 + i * 0x18);
+    }
+
+    MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(D_00510480);
+    FUN_00274eb0(reinterpret_cast<s32>(cardMgr), port, 0, 0, 1, 1);
+    s32 status = mgr->status;
+    if (status != 0x1b) {
+        return status;
+    }
+
+    FUN_002751d8(reinterpret_cast<s32>(cardMgr), port, cardMgr->ports[0].rootDir);
+    if (mgr->status != status && mgr->status != 3) {
+        return mgr->status;
+    }
+
+    FUN_00275068(reinterpret_cast<s32>(mgr), port);
+    if (mgr->status != 0x1b && mgr->status != 0x0e) {
+        return mgr->status;
+    }
+
+    FUN_003ad460(&slotDates);
+
+    u8* mgrBytes = reinterpret_cast<u8*>(mgr);
+    MemCardSaveDate* globalDates = reinterpret_cast<MemCardSaveDate*>(D_00510940);
+
+    for (s32 slot = 0; slot < 8; slot++) {
+        for (s32 dirIdx = 5; dirIdx < 15; dirIdx++) {
+            u8* entryBase = D_00510480 + 0x140 + (dirIdx - 5) * 0x40;
+            MemCardSaveDirEntry* entry = reinterpret_cast<MemCardSaveDirEntry*>(entryBase);
+            if (entry->name[0] == 0) {
+                continue;
+            }
+            if ((entry->attr & 0x80) == 0 || entry->size <= 0x17fff) {
+                continue;
+            }
+
+            s32 found = 0;
+            s32 portEntryOff = port * 0x4c0 + (dirIdx - 5) * 0x40;
+            u8* portDirName = mgrBytes + portEntryOff + 0x140 + 0x120;
+            u8* portTitleSrc = mgrBytes + portEntryOff + 0x0c0 + 0x180 + 0x20;
+
+            for (s32 probe = 5; probe < 15 && !found; probe++) {
+                FUN_0045f378(slotStr, D_004B00A8, slot + 1);
+                if (static_cast<u8>(slotStr[0]) == portDirName[0]) {
+                    D_0070F098[slot] = 0;
+                    found = 1;
+                    FUN_00277b20(mgr, portTitleSrc, &D_0070F0B8[slot * 0x1e]);
+                    s32 slotRes = FUN_003ae160(slot);
+                    if (slotRes != 0x1b) {
+                        return slotRes;
+                    }
+                    D_0070EE70[slot * 0x1e] = 0;
+                    s32 curPort = cardMgr->currentPort;
+                    u8* srcDate = reinterpret_cast<u8*>(globalDates) + curPort * 0x4c0 + slot * 0x18;
+                    slotDates = *reinterpret_cast<MemCardSaveDate*>(srcDate);
+                    reinterpret_cast<u8*>(&slotDates)[0x20] = 0;
+                }
+            }
+        }
+    }
+
+    return 0x1b;
 }
 #else
 __asm__(".balign 8\n");
@@ -3872,49 +3973,64 @@ u16* FUN_00277670(void* mgr, s32 slot) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00277688(void* mgr, s32 port) {
-    s32 freeCnt[4];
-    s32 m = (s32)mgr;
-    FUN_00274cf0(m, port);
-    if (*(s32*)(m + 0x54) == 1) {
+u32 MemCardCheckSpaceForSave(MemCardMgr* mgr, s32 port) __asm__("FUN_00277688");
+u32 MemCardCheckSpaceForSave(MemCardMgr* mgr, s32 port) {
+    s32 freeCount[4];
+    s32 mgrAddr = reinterpret_cast<s32>(mgr);
+
+    FUN_00274cf0(mgrAddr, port);
+    if (mgr->status == 1) {
         return 0;
     }
-    if (*(s32*)(m + 0x54) == 0) {
+    if (mgr->status == 0) {
         return 3;
     }
+
     if (FUN_00276ab0(mgr, port) == 0) {
-        if (*(s32*)(m + 0x54) == 0 ||
-            (FUN_00276670(mgr, port), *(s32*)(m + 0x54) == 0) ||
-            (FUN_00274eb0((s32)D_00510480, port, 0, 0, 1, 1), *(s32*)(m + 0x54) == 0)) {
+        if (mgr->status == 0) {
             return 3;
         }
-        s32 hasIcon = FUN_00276648(mgr, *(s32*)(m + 0x94));
-        if (*(s32*)(*(s32*)(m + 0x94) * 0x4c0 + m + 0xcc) < 0x146 - hasIcon) {
+        FUN_00276670(mgr, port);
+        if (mgr->status == 0) {
+            return 3;
+        }
+        FUN_00274eb0(reinterpret_cast<s32>(D_00510480), port, 0, 0, 1, 1);
+        if (mgr->status == 0) {
+            return 3;
+        }
+        s32 hasIcon = FUN_00276648(mgr, mgr->currentPort);
+        if (mgr->ports[mgr->currentPort].freeClusters < 0x146 - hasIcon) {
             return 1;
         }
     } else {
-        freeCnt[0] = 0;
-        FUN_00276528(m, *(s32*)(m + 0x94), freeCnt);
-        s32 bVar1 = freeCnt[0] < 1;
-        if (FUN_00274cf0((s32)D_00510480, 0) == 0x1b &&
-            FUN_002751d8((s32)D_00510480, 0, D_00510480 + 0xd4) != 0) {
-            s32 slotIdx;
+        freeCount[0] = 0;
+        FUN_00276528(mgrAddr, mgr->currentPort, freeCount);
+        s32 needsExtra = (freeCount[0] < 1) ? 1 : 0;
+        MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(D_00510480);
+        s32 cardMgrAddr = reinterpret_cast<s32>(cardMgr);
+
+        if (FUN_00274cf0(cardMgrAddr, 0) == 0x1b &&
+            FUN_002751d8(cardMgrAddr, 0, cardMgr->ports[0].rootDir) != 0) {
+            s32 portIdx;
             if (FUN_002762a8(D_00510480, 0, D_0070F2B8) == 1) {
-                if (FUN_003ae480(0, D_0070F2B8) != 0 ||
-                    (FUN_00274eb0((s32)D_00510480, port, 0, 0, 1, 1), *(s32*)(D_00510480 + 0x54) == 0)) {
+                if (FUN_003ae480(0, D_0070F2B8) != 0) {
                     goto check_card;
                 }
-                slotIdx = *(s32*)(m + 0x94);
+                FUN_00274eb0(cardMgrAddr, port, 0, 0, 1, 1);
+                if (cardMgr->status == 0) {
+                    goto check_card;
+                }
+                portIdx = mgr->currentPort;
             } else {
-                FUN_00274eb0((s32)D_00510480, port, 0, 0, 1, 1);
-                slotIdx = *(s32*)(m + 0x94);
+                FUN_00274eb0(cardMgrAddr, port, 0, 0, 1, 1);
+                portIdx = mgr->currentPort;
             }
-            if (*(s32*)(slotIdx * 0x4c0 + m + 0xcc) < bVar1 + 0x60) {
+            if (mgr->ports[portIdx].freeClusters < needsExtra + 0x60) {
                 return 2;
             }
         }
 check_card:
-        if (FUN_00274cf0((s32)D_00510480, 0) != 0x1b) {
+        if (FUN_00274cf0(cardMgrAddr, 0) != 0x1b) {
             return 3;
         }
     }
@@ -3926,29 +4042,33 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277688);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002778a8(void* mgr, u64 slot) {
+void MemCardPrepareSaveFile(void* mgr, u64 slot) __asm__("FUN_002778a8");
+void MemCardPrepareSaveFile(void* mgr, u64 slot) {
     s32 fd[4];
-    s32 lVar3 = 1;
+    s32 shouldWrite = 1;
+    u32 openResult = 0;
+
     fd[0] = -1;
-    u32 lVar2 = 0;
     FUN_003adff8(slot);
+
     if (FUN_00276ab0(mgr, 0) == 0) {
         FUN_00276670(mgr, 0);
-        lVar2 = FUN_00276800(mgr, 0, (u32)slot, fd);
-        lVar3 = (s32)lVar2;
-    } else {
-        if (FUN_00277a90(D_00510480, 0, (u8)(slot & 0xff)) == 0) {
-            FUN_00275aa8((s32)mgr, 0, D_004B01C0);
-            FUN_002754a8(mgr, 0, (u32*)fd);
-        }
+        openResult = FUN_00276800(mgr, 0, static_cast<u32>(slot), fd);
+        shouldWrite = static_cast<s32>(openResult);
+    } else if (FUN_00277a90(D_00510480, 0, static_cast<u8>(slot & 0xff)) == 0) {
+        FUN_00275aa8(reinterpret_cast<s32>(mgr), 0, D_004B01C0);
+        FUN_002754a8(mgr, 0, reinterpret_cast<u32*>(fd));
     }
-    if (lVar3 != 0) {
-        FUN_00275dd8(mgr, (s32)slot);
+
+    if (shouldWrite != 0) {
+        FUN_00275dd8(mgr, static_cast<s32>(slot));
     }
-    if ((lVar2 != 0 || fd[0] != -1) &&
-        FUN_00275278(mgr, 0, D_004875C0, D_004875D0, D_004875E0, (u32*)fd) == 0) {
+
+    if ((openResult != 0 || fd[0] != -1) &&
+        FUN_00275278(mgr, 0, D_004875C0, D_004875D0, D_004875E0, reinterpret_cast<u32*>(fd)) == 0) {
         FUN_00276670(mgr, 0);
     }
+
     FUN_002f4d30();
     FUN_003cbe10();
     FUN_003cbd50();
