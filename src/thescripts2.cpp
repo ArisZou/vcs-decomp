@@ -849,49 +849,48 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258000);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00258258(u8* script, s32 opcode, u32* pIp) {
+void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00258258");
+void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
-    s32 b3d = (opcode == 0x47 || (opcode > 0xFA && opcode < 0x100)) ? 1 : 0;
-    s32 dbg = FUN_00256b58(script, pIp, b3d);
+    bool is3d = (opcode == 0x47 || (opcode > 0xFA && opcode < 0x100));
+    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    u8* posEnt = ped;
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        posEnt = *(u8**)(ped + 0x480);
-    }
-    f32 x = *(f32*)(posEnt + 0x30);
-    f32 y = *(f32*)(posEnt + 0x34);
-    f32 z = *(f32*)(posEnt + 0x38);
+    CEntity* posEntity = GetPedOrVehicleEntity(ped);
+    f32 x = posEntity->m_matrix.pos.x;
+    f32 y = posEntity->m_matrix.pos.y;
+    f32 z = posEntity->m_matrix.pos.z;
     if ((opcode >= 0xF8 && opcode <= 0xFA) || (opcode >= 0xFD && opcode <= 0xFF)) {
         if (FUN_0025acc0(ped, script) == 0) {
             skipCheck = true;
         }
     }
-    f32 minZ = 0.0f, maxZ = 0.0f;
-    f32 x2, y2, draw;
-    if (b3d == 0) {
-        x2 = *(f32*)&D_0050DEF8[3];
-        y2 = *(f32*)&D_0050DEF8[4];
-        draw = *(f32*)&D_0050DEF8[5];
+    f32 minZ = 0.0f;
+    f32 maxZ = 0.0f;
+    f32 x2, y2, drawDebug;
+    if (is3d) {
+        minZ = MinF(ScriptParamFloat(3), ScriptParamFloat(6));
+        maxZ = MaxF(ScriptParamFloat(3), ScriptParamFloat(6));
+        x2 = ScriptParamFloat(4);
+        y2 = ScriptParamFloat(5);
+        drawDebug = ScriptParamFloat(7);
     } else {
-        minZ = MinF(*(f32*)&D_0050DEF8[3], *(f32*)&D_0050DEF8[6]);
-        maxZ = MaxF(*(f32*)&D_0050DEF8[3], *(f32*)&D_0050DEF8[6]);
-        x2 = *(f32*)&D_0050DEF8[4];
-        y2 = *(f32*)&D_0050DEF8[5];
-        draw = *(f32*)&D_0050DEF8[7];
+        x2 = ScriptParamFloat(3);
+        y2 = ScriptParamFloat(4);
+        drawDebug = ScriptParamFloat(5);
     }
-    f32 minX = MinF(*(f32*)&D_0050DEF8[1], x2);
-    f32 maxX = MaxF(*(f32*)&D_0050DEF8[1], x2);
-    f32 minY = MinF(*(f32*)&D_0050DEF8[2], y2);
-    f32 maxY = MaxF(*(f32*)&D_0050DEF8[2], y2);
-    s32 res = 0;
+    f32 minX = MinF(ScriptParamFloat(1), x2);
+    f32 maxX = MaxF(ScriptParamFloat(1), x2);
+    f32 minY = MinF(ScriptParamFloat(2), y2);
+    f32 maxY = MaxF(ScriptParamFloat(2), y2);
+    bool result = false;
     if (!skipCheck) {
         bool inArea = false;
-        if (b3d == 0) {
-            if (x >= minX && x <= maxX && y >= minY && y <= maxY) {
+        if (is3d) {
+            if (x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ) {
                 inArea = true;
             }
         } else {
-            if (x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ) {
+            if (x >= minX && x <= maxX && y >= minY && y <= maxY) {
                 inArea = true;
             }
         }
@@ -901,29 +900,29 @@ void FUN_00258258(u8* script, s32 opcode, u32* pIp) {
             case 0x47:
             case 0xF8:
             case 0xFD:
-                res = 1;
+                result = true;
                 break;
             case 0xF6:
             case 0xF9:
             case 0xFB:
             case 0xFE:
-                res = (FUN_00219d50(ped) == 0);
+                result = (FUN_00219d50(ped) == 0);
                 break;
             case 0xF7:
             case 0xFA:
             case 0xFC:
             case 0xFF:
-                res = (FUN_00219d50(ped) != 0);
+                result = (FUN_00219d50(ped) != 0);
                 break;
             }
         }
     }
-    UpdateCompareFlag(script, res != 0);
-    if (draw != 0.0f) {
-        if (b3d == 0) {
-            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, dbg);
+    UpdateCompareFlag(script, result);
+    if (drawDebug != 0.0f) {
+        if (is3d) {
+            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugFlag);
         } else {
-            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, dbg);
+            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, debugFlag);
         }
     }
 }
@@ -932,52 +931,55 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258258);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002586b0(u8* script, s32 opcode, u32* pIp) {
+void CarInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002586b0");
+void CarInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
-    s32 b3d = (opcode == 0x54 || opcode == 0x101) ? 1 : 0;
-    s32 dbg = FUN_00256b58(script, pIp, b3d);
-    u8* veh = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if ((opcode == 0x100 || opcode == 0x101) && FUN_0025ada0(veh, script) == 0) {
+    bool is3d = (opcode == 0x54 || opcode == 0x101);
+    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    u8* vehRaw = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CEntity* vehicle = (CEntity*)vehRaw;
+    if ((opcode == 0x100 || opcode == 0x101) && FUN_0025ada0(vehRaw, script) == 0) {
         skipCheck = true;
     }
-    f32 minZ = 0.0f, maxZ = 0.0f;
-    f32 x2, y2, draw;
-    if (b3d == 0) {
-        x2 = *(f32*)&D_0050DEF8[3];
-        y2 = *(f32*)&D_0050DEF8[4];
-        draw = *(f32*)&D_0050DEF8[5];
+    f32 minZ = 0.0f;
+    f32 maxZ = 0.0f;
+    f32 x2, y2, drawDebug;
+    if (is3d) {
+        minZ = MinF(ScriptParamFloat(3), ScriptParamFloat(6));
+        maxZ = MaxF(ScriptParamFloat(3), ScriptParamFloat(6));
+        x2 = ScriptParamFloat(4);
+        y2 = ScriptParamFloat(5);
+        drawDebug = ScriptParamFloat(7);
     } else {
-        minZ = MinF(*(f32*)&D_0050DEF8[3], *(f32*)&D_0050DEF8[6]);
-        maxZ = MaxF(*(f32*)&D_0050DEF8[3], *(f32*)&D_0050DEF8[6]);
-        x2 = *(f32*)&D_0050DEF8[4];
-        y2 = *(f32*)&D_0050DEF8[5];
-        draw = *(f32*)&D_0050DEF8[7];
+        x2 = ScriptParamFloat(3);
+        y2 = ScriptParamFloat(4);
+        drawDebug = ScriptParamFloat(5);
     }
-    f32 minX = MinF(*(f32*)&D_0050DEF8[1], x2);
-    f32 maxX = MaxF(*(f32*)&D_0050DEF8[1], x2);
-    f32 minY = MinF(*(f32*)&D_0050DEF8[2], y2);
-    f32 maxY = MaxF(*(f32*)&D_0050DEF8[2], y2);
-    bool res = false;
+    f32 minX = MinF(ScriptParamFloat(1), x2);
+    f32 maxX = MaxF(ScriptParamFloat(1), x2);
+    f32 minY = MinF(ScriptParamFloat(2), y2);
+    f32 maxY = MaxF(ScriptParamFloat(2), y2);
+    bool result = false;
     if (!skipCheck) {
-        f32 x = *(f32*)(veh + 0x30);
-        f32 y = *(f32*)(veh + 0x34);
-        if (b3d == 0) {
-            if (x >= minX && x <= maxX && y >= minY && y <= maxY) {
-                res = true;
+        f32 x = vehicle->m_matrix.pos.x;
+        f32 y = vehicle->m_matrix.pos.y;
+        if (is3d) {
+            f32 z = vehicle->m_matrix.pos.z;
+            if (x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ) {
+                result = true;
             }
         } else {
-            f32 z = *(f32*)(veh + 0x38);
-            if (x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ) {
-                res = true;
+            if (x >= minX && x <= maxX && y >= minY && y <= maxY) {
+                result = true;
             }
         }
     }
-    UpdateCompareFlag(script, res);
-    if (draw != 0.0f) {
-        if (b3d == 0) {
-            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, dbg);
+    UpdateCompareFlag(script, result);
+    if (drawDebug != 0.0f) {
+        if (is3d) {
+            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugFlag);
         } else {
-            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, dbg);
+            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, debugFlag);
         }
     }
 }
@@ -986,46 +988,48 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002586b0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002589a8(u8* script, s32 opcode, u32* pIp) {
-    bool b3d = (opcode == 0x308);
-    s32 dbg = FUN_00256b58(script, pIp, b3d);
-    u8* obj = (u8*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    f32 minZ = 0.0f, maxZ = 0.0f;
-    f32 x2, y2, draw;
-    if (b3d) {
-        minZ = MinF(*(f32*)&D_0050DEF8[3], *(f32*)&D_0050DEF8[6]);
-        maxZ = MaxF(*(f32*)&D_0050DEF8[3], *(f32*)&D_0050DEF8[6]);
-        x2 = *(f32*)&D_0050DEF8[4];
-        y2 = *(f32*)&D_0050DEF8[5];
-        draw = *(f32*)&D_0050DEF8[7];
+void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002589a8");
+void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
+    bool is3d = (opcode == 0x308);
+    s32 debugFlag = FUN_00256b58(script, pIp, is3d);
+    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    f32 minZ = 0.0f;
+    f32 maxZ = 0.0f;
+    f32 x2, y2, drawDebug;
+    if (is3d) {
+        minZ = MinF(ScriptParamFloat(3), ScriptParamFloat(6));
+        maxZ = MaxF(ScriptParamFloat(3), ScriptParamFloat(6));
+        x2 = ScriptParamFloat(4);
+        y2 = ScriptParamFloat(5);
+        drawDebug = ScriptParamFloat(7);
     } else {
-        x2 = *(f32*)&D_0050DEF8[3];
-        y2 = *(f32*)&D_0050DEF8[4];
-        draw = *(f32*)&D_0050DEF8[5];
+        x2 = ScriptParamFloat(3);
+        y2 = ScriptParamFloat(4);
+        drawDebug = ScriptParamFloat(5);
     }
-    f32 minX = MinF(*(f32*)&D_0050DEF8[1], x2);
-    f32 maxX = MaxF(*(f32*)&D_0050DEF8[1], x2);
-    f32 minY = MinF(*(f32*)&D_0050DEF8[2], y2);
-    f32 maxY = MaxF(*(f32*)&D_0050DEF8[2], y2);
-    f32 x = *(f32*)(obj + 0x30);
-    f32 y = *(f32*)(obj + 0x34);
-    bool res = false;
-    if (b3d) {
-        f32 z = *(f32*)(obj + 0x38);
+    f32 minX = MinF(ScriptParamFloat(1), x2);
+    f32 maxX = MaxF(ScriptParamFloat(1), x2);
+    f32 minY = MinF(ScriptParamFloat(2), y2);
+    f32 maxY = MaxF(ScriptParamFloat(2), y2);
+    f32 x = object->m_matrix.pos.x;
+    f32 y = object->m_matrix.pos.y;
+    bool result = false;
+    if (is3d) {
+        f32 z = object->m_matrix.pos.z;
         if (x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ) {
-            res = true;
+            result = true;
         }
     } else {
         if (x >= minX && x <= maxX && y >= minY && y <= maxY) {
-            res = true;
+            result = true;
         }
     }
-    UpdateCompareFlag(script, res);
-    if (draw != 0.0f) {
-        if (b3d) {
-            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, dbg);
+    UpdateCompareFlag(script, result);
+    if (drawDebug != 0.0f) {
+        if (is3d) {
+            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugFlag);
         } else {
-            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, dbg);
+            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, debugFlag);
         }
     }
 }
