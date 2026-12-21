@@ -21,11 +21,19 @@ extern "C" {
     s32 GetRandomNumberInRange(u32 a, s32 b) __asm__("FUN_00443bc8");
     bool CPedSetWanderPath(CPed* ped, s8 pathStateDest) __asm__("FUN_00206568");
 
+#ifdef NON_MATCHING
+    void CWanted_Initialise(CWanted* wanted) __asm__("FUN_003aa608");
+    void FUN_003aa730(CWanted* wanted);
+    void CWanted_Update(CWanted* wanted) __asm__("FUN_003aa760");
+    void CWanted_UpdateWantedLevel(CWanted* wanted) __asm__("FUN_003aa918");
+    void CWanted_RegisterCrime(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare) __asm__("FUN_003aaad8");
+#else
     void FUN_003aa608(CWanted* wanted);
     void FUN_003aa730(CWanted* wanted);
     void CWanted_Update(CWanted* wanted) __asm__("FUN_003aa760");
     void FUN_003aa918(CWanted* wanted);
     void FUN_003aaad8(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare);
+#endif
     void FUN_003aab08(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare);
     void CWanted_SetWantedLevel(CWanted* wanted, s32 level) __asm__("FUN_003aab80");
     void FUN_003aac38(CWanted* wanted, s32 level);
@@ -47,6 +55,32 @@ static inline f32 VecMag(f32 dx, f32 dy, f32 dz) {
     return res;
 }
 
+#ifdef NON_MATCHING
+void CWanted_Initialise(CWanted* wanted) {
+    wanted->m_CurrentCops = 0;
+    wanted->m_MaxCops = 0;
+    wanted->m_MaximumLawEnforcerVehicles = 0;
+    wanted->m_RoadblockDensity = 0;
+    wanted->m_fCrimeSensitivity = 1.0f;
+    wanted->m_nChaos = 0;
+    wanted->m_nMinChaos = 0;
+    wanted->m_nLastUpdateTime = 0;
+    wanted->m_nLastWantedLevelChange = 0;
+    wanted->m_nLastTimeSuspended = 0;
+    wanted->m_bIgnoredByCops = 0;
+    wanted->m_bIgnoredByEveryone = 0;
+    wanted->m_bSwatRequired = 0;
+    wanted->m_bFbiRequired = 0;
+    wanted->m_bArmyRequired = 0;
+    wanted->m_nWantedLevel = 0;
+    wanted->m_nMinWantedLevel = 0;
+    wanted->m_CopsBeatingSuspect = 0;
+    for (s32 i = 9; i >= 0; i--) {
+        wanted->m_pCops[i] = NULL;
+    }
+    FUN_003ab280(wanted);
+}
+#else
 void FUN_003aa608(CWanted* wanted) {
     wanted->m_CurrentCops = 0;
     wanted->m_MaxCops = 0;
@@ -71,10 +105,15 @@ void FUN_003aa608(CWanted* wanted) {
     }
     FUN_003ab280(wanted);
 }
+#endif
 
 void FUN_003aa730(CWanted* wanted) {
     CWanted_ResetPolicePursuit(wanted);
+#ifdef NON_MATCHING
+    CWanted_Initialise(wanted);
+#else
     FUN_003aa608(wanted);
+#endif
 }
 
 #ifdef NON_MATCHING
@@ -93,7 +132,7 @@ void CWanted_Update(CWanted* wanted) {
                 s32 chaos = wanted->m_nChaos - 1;
                 wanted->m_nLastUpdateTime = D_004CD104;
                 wanted->m_nChaos = (chaos < 0) ? 0 : chaos;
-                FUN_003aa918(wanted);
+                CWanted_UpdateWantedLevel(wanted);
             }
         } else {
             wanted->m_nLastUpdateTime = D_004CD104;
@@ -144,6 +183,64 @@ INCLUDE_ASM("asm/nonmatchings/wanted", FUN_003aa760);
 
 INCLUDE_ASM("asm/nonmatchings/wanted", func_003AA914);
 
+#ifdef NON_MATCHING
+void CWanted_UpdateWantedLevel(CWanted* wanted) {
+    s32 oldLevel = wanted->m_nWantedLevel;
+    if (wanted->m_nChaos > D_00489EEC) {
+        wanted->m_nChaos = D_00489EEC;
+    }
+
+    if (wanted->m_nChaos >= 4800) {
+        D_004CD470 += 6 - wanted->m_nWantedLevel;
+        wanted->m_nWantedLevel = 6;
+        wanted->m_MaximumLawEnforcerVehicles = 4;
+        wanted->m_MaxCops = 10;
+        wanted->m_RoadblockDensity = 30;
+    } else if (wanted->m_nChaos >= 2400) {
+        D_004CD470 += 5 - wanted->m_nWantedLevel;
+        wanted->m_nWantedLevel = 5;
+        wanted->m_MaximumLawEnforcerVehicles = 4;
+        wanted->m_MaxCops = 8;
+        wanted->m_RoadblockDensity = 24;
+    } else if (wanted->m_nChaos >= 1200) {
+        D_004CD470 += 4 - wanted->m_nWantedLevel;
+        wanted->m_nWantedLevel = 4;
+        wanted->m_MaximumLawEnforcerVehicles = 3;
+        wanted->m_MaxCops = 6;
+        wanted->m_RoadblockDensity = 18;
+    } else if (wanted->m_nChaos >= 550) {
+        D_004CD470 += 3 - wanted->m_nWantedLevel;
+        wanted->m_nWantedLevel = 3;
+        wanted->m_MaximumLawEnforcerVehicles = 3;
+        wanted->m_MaxCops = 4;
+        wanted->m_RoadblockDensity = 12;
+    } else if (wanted->m_nChaos >= 180) {
+        D_004CD470 += 2 - wanted->m_nWantedLevel;
+        wanted->m_nWantedLevel = 2;
+        wanted->m_MaximumLawEnforcerVehicles = 2;
+        wanted->m_MaxCops = 3;
+        wanted->m_RoadblockDensity = 0;
+    } else if (wanted->m_nChaos >= 40) {
+        D_004CD470 += 1 - wanted->m_nWantedLevel;
+        wanted->m_nWantedLevel = 1;
+        wanted->m_MaximumLawEnforcerVehicles = 1;
+        wanted->m_MaxCops = 2;
+        wanted->m_RoadblockDensity = 0;
+    } else {
+        if (wanted->m_nWantedLevel == 1) {
+            D_004CD478++;
+        }
+        wanted->m_nWantedLevel = 0;
+        wanted->m_MaximumLawEnforcerVehicles = 0;
+        wanted->m_MaxCops = 0;
+        wanted->m_RoadblockDensity = 0;
+    }
+
+    if (oldLevel != wanted->m_nWantedLevel) {
+        wanted->m_nLastWantedLevelChange = D_004CD104;
+    }
+}
+#else
 void FUN_003aa918(CWanted* wanted) {
     s32 oldLevel = wanted->m_nWantedLevel;
     if (wanted->m_nChaos > D_00489EEC) {
@@ -200,10 +297,17 @@ void FUN_003aa918(CWanted* wanted) {
         wanted->m_nLastWantedLevelChange = D_004CD104;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CWanted_RegisterCrime(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare) {
+    FUN_003ab2a8(wanted, type, id, pos, 0, policeDoesntCare);
+}
+#else
 void FUN_003aaad8(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare) {
     FUN_003ab2a8(wanted, type, id, pos, 0, policeDoesntCare);
 }
+#endif
 
 void FUN_003aab08(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare) {
     if (!FUN_003ab2a8(wanted, type, id, pos, 0, policeDoesntCare)) {
@@ -240,7 +344,7 @@ void CWanted_SetWantedLevel(CWanted* wanted, s32 level) {
         wanted->m_nChaos = 4820;
         break;
     }
-    FUN_003aa918(wanted);
+    CWanted_UpdateWantedLevel(wanted);
 }
 #else
 /* Uses jtbl_004BC270 in asm/data/rodata.rodata.s */
@@ -251,7 +355,11 @@ INCLUDE_ASM("asm/nonmatchings/wanted", FUN_003aab80);
 void FUN_003aac38(CWanted* wanted, s32 level) {
     CWanted_SetMaximumWantedLevel(level);
     CWanted_SetWantedLevel(wanted, level);
+#ifdef NON_MATCHING
+    CWanted_UpdateWantedLevel(wanted);
+#else
     FUN_003aa918(wanted);
+#endif
 }
 
 void FUN_003aac80(CWanted* wanted, s32 level) {
