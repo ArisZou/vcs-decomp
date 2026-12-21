@@ -1144,12 +1144,17 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f0f0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0040f280(s32 param_1, s32 param_2) {
-    if (param_2 == 0xFFFF && param_1 != 0) {
-        s32 i = 0x1E;
-        do { i--; } while (i >= 0);
-        i = 0x1E;
-        do { i--; } while (i >= 0);
+void LightBuffer_Sync(s32 enable, s32 lightIndex) __asm__("FUN_0040f280");
+void LightBuffer_Sync(s32 enable, s32 lightIndex) {
+    if (lightIndex == 0xFFFF && enable != 0) {
+        s32 count = 0x1E;
+        do {
+            count--;
+        } while (count >= 0);
+        count = 0x1E;
+        do {
+            count--;
+        } while (count >= 0);
     }
 }
 #else
@@ -1160,21 +1165,32 @@ void FUN_0040f2e8(void) {
     FUN_0040f280(1, 0xFFFF);
 }
 
-void FUN_0040f428(u8* param_1, s32 param_2, f32* param_3);
+struct LightSet {
+    f32 dirX[4];
+    f32 dirY[4];
+    f32 dirZ[4];
+    f32 color[4][4];
+    f32 ambient[4];
+    f32 extraColor[4];
+    s32 isDirty;
+};
+
+void LightSet_SetDirection(LightSet* lightSet, s32 index, const f32* direction) __asm__("FUN_0040f428");
 void FUN_0040f4b8(u8* param_1, s32 param_2, u8 param_3, u8 param_4, u8 param_5);
 void FUN_0040f530(u8* param_1, u8 param_2, u8 param_3, u8 param_4);
 
 #ifdef NON_MATCHING
-u8* FUN_0040f308(u8* param_1) {
-    f32 vec[4];
-    *(s32*)(param_1 + 0x90) = 0;
+LightSet* LightSet_Init(LightSet* lightSet) __asm__("FUN_0040f308");
+LightSet* LightSet_Init(LightSet* lightSet) {
+    f32 zeroDir[4];
+    lightSet->isDirty = 0;
     for (u32 i = 0; i < 4; i++) {
-        FUN_0039cd88(0, 0, 0, 0, vec);
-        FUN_0040f428(param_1, i, vec);
-        FUN_0040f4b8(param_1, i, 0, 0, 0);
+        FUN_0039cd88(0, 0, 0, 0, zeroDir);
+        LightSet_SetDirection(lightSet, i, zeroDir);
+        FUN_0040f4b8(reinterpret_cast<u8*>(lightSet), i, 0, 0, 0);
     }
-    FUN_0040f530(param_1, 0, 0, 0);
-    return param_1;
+    FUN_0040f530(reinterpret_cast<u8*>(lightSet), 0, 0, 0);
+    return lightSet;
 }
 #else
 __asm__(".balign 8\n");
@@ -1189,19 +1205,18 @@ void FUN_0040f400(void* param_1, u32 param_2) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_0040f428(u8* param_1, s32 param_2, f32* param_3) {
-    f32 v[4];
-    v[0] = param_3[0];
-    v[1] = param_3[1];
-    v[2] = param_3[2];
-    v[3] = param_3[3];
-    FUN_0032e440(v);
-    s32 off = param_2 * 4;
-    *(f32*)(param_1 + off + 0x00) = -v[0];
-    *(f32*)(param_1 + off + 0x10) = -v[1];
-    *(f32*)(param_1 + off + 0x20) = -v[2];
-    FUN_002f7370(param_1);
-    *(s32*)(param_1 + 0x90) = 1;
+void LightSet_SetDirection(LightSet* lightSet, s32 index, const f32* direction) {
+    f32 normalized[4];
+    normalized[0] = direction[0];
+    normalized[1] = direction[1];
+    normalized[2] = direction[2];
+    normalized[3] = direction[3];
+    FUN_0032e440(normalized);
+    lightSet->dirX[index] = -normalized[0];
+    lightSet->dirY[index] = -normalized[1];
+    lightSet->dirZ[index] = -normalized[2];
+    FUN_002f7370(lightSet);
+    lightSet->isDirty = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f428);
