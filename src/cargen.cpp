@@ -611,18 +611,20 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d34d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d3538(CRunningScript* script) {
+extern "C" s64 Command_GetCarSpeed(CRunningScript* script) __asm__("FUN_003d3538");
+s64 Command_GetCarSpeed(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 speedX = veh->m_vecFrictionMoveSpeed.x;
-    f32 speedY = veh->m_vecFrictionMoveSpeed.y;
-    f32 speedZ = veh->m_vecFrictionMoveSpeed.z;
-    f32 value = CVectorSqrt(speedX * speedX + speedY * speedY + speedZ * speedZ) * 50.0f;
-    if (speedX * veh->m_matrix.up.x + speedY * veh->m_matrix.up.y +
-            speedZ * veh->m_matrix.up.z < 0.0f) {
-        value = -value;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32 speedX = vehicle->m_vecFrictionMoveSpeed.x;
+    f32 speedY = vehicle->m_vecFrictionMoveSpeed.y;
+    f32 speedZ = vehicle->m_vecFrictionMoveSpeed.z;
+    f32 speed = CVectorSqrt(speedX * speedX + speedY * speedY + speedZ * speedZ) * 50.0f;
+    f32 forwardDot = speedX * vehicle->m_matrix.up.x + speedY * vehicle->m_matrix.up.y +
+                     speedZ * vehicle->m_matrix.up.z;
+    if (forwardDot < 0.0f) {
+        speed = -speed;
     }
-    *(f32*)&D_0050DEF8[0] = value;
+    *reinterpret_cast<f32*>(&D_0050DEF8[0]) = speed;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -632,12 +634,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3538);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d3628(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+extern "C" s64 Command_GetCarForwardX(CRunningScript* script) __asm__("FUN_003d3628");
+s64 Command_GetCarForwardX(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 x = veh->m_matrix.up.x;
-    f32 y = veh->m_matrix.up.y;
-    *(f32*)&D_0050DEF8[0] = x / CVectorSqrt(x * x + y * y);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32 forwardX = vehicle->m_matrix.up.x;
+    f32 forwardY = vehicle->m_matrix.up.y;
+    *reinterpret_cast<f32*>(&D_0050DEF8[0]) =
+        forwardX / CVectorSqrt(forwardX * forwardX + forwardY * forwardY);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -647,12 +652,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3628);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d36c0(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+extern "C" s64 Command_GetCarForwardY(CRunningScript* script) __asm__("FUN_003d36c0");
+s64 Command_GetCarForwardY(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 x = veh->m_matrix.up.x;
-    f32 y = veh->m_matrix.up.y;
-    *(f32*)&D_0050DEF8[0] = y / CVectorSqrt(x * x + y * y);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32 forwardX = vehicle->m_matrix.up.x;
+    f32 forwardY = vehicle->m_matrix.up.y;
+    *reinterpret_cast<f32*>(&D_0050DEF8[0]) =
+        forwardY / CVectorSqrt(forwardX * forwardX + forwardY * forwardY);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
