@@ -371,10 +371,11 @@ extern "C" {
     void CGarage_CenterCarInGarage(CGarage* garage, CVehicle* pVehicle) __asm__("FUN_00425578");
 #ifdef NON_MATCHING
     s32 CGarage_IsPointInsideGarage(CGarage* garage, const CVector& pos) __asm__("FUN_004256f8");
+    s32 CGarage_IsPointInsideGarageWithMargin(f32 margin, CGarage* garage, const CVector& pos) __asm__("FUN_004257c8");
 #else
     s32 FUN_004256f8(CGarage* garage, const CVector& pos);
-#endif
     s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos);
+#endif
     s32 FUN_004258a8(CGarage* garage);
     void CStoredCar_StoreCar(CStoredCar* out, CVehicle* pVehicle) __asm__("FUN_004258c0");
     CVehicle* CStoredCar_RestoreCar(CStoredCar* car) __asm__("FUN_00425b68");
@@ -1774,7 +1775,7 @@ s32 CGarage_IsEntityEntirelyInside3D(f32 margin, CGarage* garage, CEntity* ent) 
     for (s32 i = 0; i < col->m_nNumSpheres; i++) {
         const CColSphere& sphere = col->m_pSpheres[i];
         CVector spherePos = TransformSphere(ent->GetMatrix(), sphere.m_vecCenter);
-        if (FUN_004257c8(margin - sphere.m_fRadius, garage, spherePos) != 1) {
+        if (CGarage_IsPointInsideGarageWithMargin(margin - sphere.m_fRadius, garage, spherePos) != 1) {
             return 0;
         }
     }
@@ -1803,7 +1804,7 @@ s32 CGarage_IsEntityEntirelyOutside(f32 margin, CGarage* garage, CEntity* ent) {
     for (s32 i = 0; i < col->m_nNumSpheres; i++) {
         const CColSphere& sphere = col->m_pSpheres[i];
         CVector spherePos = TransformSphere(ent->GetMatrix(), sphere.m_vecCenter);
-        if (FUN_004257c8(margin + sphere.m_fRadius, garage, spherePos)) {
+        if (CGarage_IsPointInsideGarageWithMargin(margin + sphere.m_fRadius, garage, spherePos)) {
             return 0;
         }
     }
@@ -1857,7 +1858,7 @@ s32 CGarage_IsEntityTouching3D(CGarage* garage, CEntity* ent) {
     for (s32 i = 0; i < col->m_nNumSpheres; i++) {
         const CColSphere& sphere = col->m_pSpheres[i];
         CVector spherePos = TransformSphere(ent->GetMatrix(), sphere.m_vecCenter);
-        if (FUN_004257c8(sphere.m_fRadius, garage, spherePos)) {
+        if (CGarage_IsPointInsideGarageWithMargin(sphere.m_fRadius, garage, spherePos)) {
             return 1;
         }
     }
@@ -1870,7 +1871,7 @@ s32 CGarage_EntityHasASphereWayOutsideGarage(f32 margin, CGarage* garage, CEntit
     for (s32 i = 0; i < col->m_nNumSpheres; i++) {
         const CColSphere& sphere = col->m_pSpheres[i];
         CVector spherePos = TransformSphere(ent->GetMatrix(), sphere.m_vecCenter);
-        if (FUN_004257c8(margin + sphere.m_fRadius, garage, spherePos) != 1) {
+        if (CGarage_IsPointInsideGarageWithMargin(margin + sphere.m_fRadius, garage, spherePos) != 1) {
             return 1;
         }
     }
@@ -1887,7 +1888,7 @@ s32 CGarage_IsAnyOtherCarTouchingGarage(CGarage* garage, CVehicle* pException) {
                 for (s32 j = 0; j < col->m_nNumSpheres; j++) {
                     const CColSphere& sphere = col->m_pSpheres[j];
                     CVector spherePos = TransformSphere(veh->GetMatrix(), sphere.m_vecCenter);
-                    if (FUN_004257c8(sphere.m_fRadius, garage, spherePos)) {
+                    if (CGarage_IsPointInsideGarageWithMargin(sphere.m_fRadius, garage, spherePos)) {
                         return 1;
                     }
                 }
@@ -1907,7 +1908,7 @@ void CGarage_ThrowCarsNearDoorOutOfGarage(CGarage* garage, CVehicle* pException)
             for (s32 j = 0; j < col->m_nNumSpheres; j++) {
                 const CColSphere& sphere = col->m_pSpheres[j];
                 CVector spherePos = TransformSphere(veh->GetMatrix(), sphere.m_vecCenter);
-                if (FUN_004257c8(0.0f, garage, spherePos) != 1) {
+                if (CGarage_IsPointInsideGarageWithMargin(0.0f, garage, spherePos) != 1) {
                     CVectorPad direction;
                     direction.x = veh->GetPosition().x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
                     direction.y = veh->GetPosition().y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
@@ -1934,7 +1935,7 @@ s32 CGarage_IsAnyOtherPedTouchingGarage(CGarage* garage, CPed* pException) {
             for (s32 j = 0; j < col->m_nNumSpheres; j++) {
                 const CColSphere& sphere = col->m_pSpheres[j];
                 CVector spherePos = TransformSphere(ped->GetMatrix(), sphere.m_vecCenter);
-                if (FUN_004257c8(sphere.m_fRadius, garage, spherePos)) {
+                if (CGarage_IsPointInsideGarageWithMargin(sphere.m_fRadius, garage, spherePos)) {
                     return 1;
                 }
             }
@@ -1952,7 +1953,7 @@ s32 CGarage_IsAnyCarBlockingDoor(CGarage* garage) {
             for (s32 j = 0; j < col->m_nNumSpheres; j++) {
                 const CColSphere& sphere = col->m_pSpheres[j];
                 CVector spherePos = TransformSphere(veh->GetMatrix(), sphere.m_vecCenter);
-                if (FUN_004257c8(sphere.m_fRadius, garage, spherePos) != 1) {
+                if (CGarage_IsPointInsideGarageWithMargin(sphere.m_fRadius, garage, spherePos) != 1) {
                     return 1;
                 }
             }
@@ -2493,7 +2494,7 @@ void CGarage_TidyUpGarageClose(CGarage* garage) {
                     for (s32 j = 0; j < pColModel->m_nNumSpheres; j++) {
                         CColSphere* pSphere = &pColModel->m_pSpheres[j];
                         CVector pos = TransformSphere(pVehicle->GetMatrix(), pSphere->m_vecCenter);
-                        if (FUN_004257c8(pSphere->m_fRadius, garage, pos) != 1) {
+                        if (CGarage_IsPointInsideGarageWithMargin(pSphere->m_fRadius, garage, pos) != 1) {
                             remove = true;
                         }
                     }
@@ -2652,6 +2653,30 @@ s32 FUN_004256f8(CGarage* garage, const CVector& pos) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CGarage_IsPointInsideGarageWithMargin(f32 margin, CGarage* garage, const CVector& pos) {
+    if (pos.z < garage->m_fInfZ - margin) {
+        return 0;
+    }
+    if (pos.z > garage->m_fSupZ + margin) {
+        return 0;
+    }
+    f32 dx = pos.x - garage->m_fCorner1X;
+    f32 dy = pos.y - garage->m_fCorner1Y;
+    f32 dp1 = dx * garage->m_vDir1X + dy * garage->m_vDir1Y;
+    if (dp1 < -margin || dp1 > garage->m_fDir1Len + margin) {
+        return 0;
+    }
+    f32 dp2 = dx * garage->m_vDir2X + dy * garage->m_vDir2Y;
+    if (dp2 < -margin) {
+        return 0;
+    }
+    if (dp2 > garage->m_fDir2Len + margin) {
+        return 0;
+    }
+    return 1;
+}
+#else
 s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos) {
     if (pos.z < garage->m_fInfZ - margin) {
         return 0;
@@ -2674,6 +2699,7 @@ s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos) {
     }
     return 1;
 }
+#endif
 
 s32 FUN_004258a8(CGarage* garage) {
     s32 maxCars = 4;
