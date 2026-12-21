@@ -684,9 +684,9 @@ extern "C" {
     void FUN_00218e40(u64 _a0 = 0, u64 _a1 = 0);
     u32 FUN_00218e48(s32 param_1 = 0, s32 param_2 = 0);
     u32 UpdatePedPathFindingState(struct TaskPed* ped = 0, u8 maxNodes = 0, u8* outFound = 0, u64 outArg = 0) __asm__("FUN_00218e90");
-    void FUN_00218f20(f32 param_1 = 0, s32 param_2 = 0);
-    f32 FUN_00218f68(s32 param_1 = 0);
-    u32 FUN_00218f98(s32 param_1 = 0);
+    void SetPedTaskTargetRadius(f32 radius = 0, struct TaskPed* ped = 0) __asm__("FUN_00218f20");
+    f32 GetPedTaskTargetRadius(struct TaskPed* ped = 0) __asm__("FUN_00218f68");
+    u32 IsPedPathFinished(struct TaskPed* ped = 0) __asm__("FUN_00218f98");
     void FUN_00218ff0(s32 param_1 = 0);
     void FUN_00219018(f32 param_1 = 0, u64 param_2 = 0);
     void FUN_00219078(s32 param_1 = 0, u32 param_2 = 0);
@@ -1053,11 +1053,14 @@ struct TaskPed {
   TaskPedBoneInfo* boneInfo;
   u8 pad_2D8[0x84];
   u32 flags35C;
-  u8 taskState360[0x1B];
+  u8 taskState360[0x18];
+  u8 taskRadius378;
+  u8 taskRadiusMax379;
+  u8 pad_37A;
   s8 moveSpeedTier;
   u8 pad_37C[0x08];
   u32 taskFlags384;
-  u8 pad_388[0x02];
+  s16 pathNodeCount;
   s16 pathNodeIndex;
   TaskPathNode* pathNodes[8];
   TaskMatrixEntity* refEntity3AC;
@@ -1066,7 +1069,9 @@ struct TaskPed {
   s32 taskValue408;
   u8 pad_40C[0x04];
   f32 taskPos410[4];
-  u8 pad_420[0x20];
+  u8 pad_420[0x10];
+  f32 taskRadius430;
+  u8 pad_434[0x0C];
   f32 moveTargetPos[4];
   TaskMatrixEntity* moveTargetEntity;
   f32 fleePos[2];
@@ -2278,45 +2283,41 @@ u32 UpdatePedPathFindingState(TaskPed* ped, u8 maxNodes, u8* outFound, u64 outAr
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218e90);
 #endif
 #ifdef NON_MATCHING
-void FUN_00218f20(f32 param_1, s32 param_2)
+void SetPedTaskTargetRadius(f32 radius, TaskPed* ped)
 {
   if (D_0048A638 == 0) {
-    *(f32 *)(param_2 + 0x430) = param_1;
+    ped->taskRadius430 = radius;
     return;
   }
-  *(char *)(param_2 + 0x378) = (char)(s32)param_1;
-  *(char *)(param_2 + 0x379) = (char)(s32)(param_1 + 2.0f);
-  return;
+  ped->taskRadius378 = (u8)(s32)radius;
+  ped->taskRadiusMax379 = (u8)(s32)(radius + 2.0f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218f20);
 #endif
 #ifdef NON_MATCHING
-f32 FUN_00218f68(s32 param_1)
+f32 GetPedTaskTargetRadius(TaskPed* ped)
 {
   if (D_0048A638 == 0) {
-    return *(f32 *)(param_1 + 0x430);
+    return ped->taskRadius430;
   }
-  return (f32)*(u8 *)(param_1 + 0x378);
+  return (f32)ped->taskRadius378;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218f68);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00218f98(s32 param_1)
+u32 IsPedPathFinished(TaskPed* ped)
 {
-  u32 uVar1;
-  
   if (D_0048A638 != 0) {
-    return *(s32 *)(param_1 + 900) >> 0x15 & 1;
+    return (ped->taskFlags384 >> 21) & 1;
   }
-  uVar1 = 0;
-  if (((*(s16 *)(param_1 + 0x388) == 0) ||
-      (*(s16 *)(param_1 + 0x388) <= *(s16 *)(param_1 + 0x38a))) ||
-     (*(s32 *)(param_1 + *(s16 *)(param_1 + 0x38a) * 4 + 0x38c) == 0)) {
-    uVar1 = 1;
+  if (ped->pathNodeCount == 0 ||
+      ped->pathNodeCount <= ped->pathNodeIndex ||
+      ped->pathNodes[ped->pathNodeIndex] == NULL) {
+    return 1;
   }
-  return uVar1;
+  return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218f98);
