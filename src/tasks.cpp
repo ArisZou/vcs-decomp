@@ -691,10 +691,10 @@ extern "C" {
     void OffsetPedPathTargetZ(f32 zOffset = 0, struct TaskPed* ped = 0) __asm__("FUN_00219018");
     void SetPedTaskValue8A0(struct TaskPed* ped = 0, u32 value = 0) __asm__("FUN_00219078");
     void FUN_002190c0(s32 param_1 = 0, u32 param_2 = 0);
-    u32 FUN_002190c8(s32 param_1 = 0);
-    void FUN_00219148(s32 param_1 = 0);
+    u32 CheckPedTaskState(struct TaskPed* ped = 0) __asm__("FUN_002190c8");
+    void RandomizePedStateFlag38(struct TaskPed* ped = 0) __asm__("FUN_00219148");
     s32 FUN_002191b0(u64 param_1 = 0, s32 param_2 = 0);
-    void FUN_002191d0(u64 param_1 = 0);
+    void StepPedStateBits34To36(struct TaskPed* ped = 0) __asm__("FUN_002191d0");
     void FUN_00219258(u64 param_1 = 0);
     u32 FUN_002192e0(s32 param_1 = 0);
     void FUN_00219340(u64 param_1 = 0, s32 param_2 = 0);
@@ -1091,6 +1091,8 @@ struct TaskPed {
   f32 moveSpeedRatio;
   u8 pad_814[0x8C];
   u32 taskValue8A0;
+  u8 pad_8A4[0x20];
+  s32 taskState8C4;
 };
 
 void SwimClimbFinishCB(TaskAnimAssoc* assoc, TaskPed* ped) {
@@ -2366,15 +2368,19 @@ void FUN_002190c0(s32 param_1, u32 param_2)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u32 FUN_002190c8(s32 param_1)
-{
-  s32 iVar1;
-  u64 uVar2;
-  
-  if (*(s32 *)(param_1 + 0x8c4) == 0x11) {
-    uVar2 = (**(u64 (**)(...))(*(s32 *)(param_1 + 0x5c) + 0x70))();
-    iVar1 = (**(u64 (**)(...))(*(s32 *)((s32)uVar2 + 0x28) + 8))(uVar2);
-    if ((*(u64 *)(*(s32 *)(D_00481960 + 8) + iVar1 * 0x40 + 0x28) >> 0x22 & 1) != 0) {
+u32 CheckPedTaskState(TaskPed* ped) {
+  if (ped->taskState8C4 == 0x11) {
+    typedef u64 (*GetTargetFn)(TaskPed*);
+    GetTargetFn getTarget = *(GetTargetFn*)(ped->vtable + 0x70);
+    u8* target = (u8*)getTarget(ped);
+
+    typedef s32 (*GetIndexFn)(u8*);
+    GetIndexFn getIndex = *(GetIndexFn*)(*(u8**)(target + 0x28) + 0x08);
+    s32 index = getIndex(target);
+
+    u8* tableBase = *(u8**)(D_00481960 + 0x08);
+    u64 flags = *(u64*)(tableBase + index * 0x40 + 0x28);
+    if ((flags & (1ULL << 34)) != 0) {
       return 0;
     }
   }
@@ -2384,15 +2390,14 @@ u32 FUN_002190c8(s32 param_1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002190c8);
 #endif
 #ifdef NON_MATCHING
-void FUN_00219148(s32 param_1)
-{
-  u32 uVar1;
-  s64 lVar2;
-  
-  uVar1 = FUN_00408058();
-  lVar2 = FUN_00443bc8(uVar1,2);
-  if (((lVar2 << 1) >> 0x20) == 0) *(u64 *)(param_1 + 0x1c8) |= 0x4000000000ULL; else *(u64 *)(param_1 + 0x1c8) &= ~0x4000000000ULL;
-  return;
+void RandomizePedStateFlag38(TaskPed* ped) {
+  u32 randVal = FUN_00408058();
+  s64 modVal = FUN_00443bc8(randVal, 2);
+  if (((modVal << 1) >> 32) == 0) {
+    ped->stateFlags1C8 |= 0x4000000000ULL;
+  } else {
+    ped->stateFlags1C8 &= ~0x4000000000ULL;
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219148);
@@ -2412,24 +2417,16 @@ s32 FUN_002191b0(u64 param_1, s32 param_2)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_002191d0(u64 param_1)
-{
-  u32 uVar1;
-  u64 uVar2;
-  s32 iVar3;
-  s32 iVar4;
-  
-  iVar4 = (s32)param_1;
-  uVar1 = (u32)(*(u64 *)(iVar4 + 0x1c8) >> 0x20);
-  if ((*(u64 *)(iVar4 + 0x1c8) & 0x4000000000ULL) == 0) {
-    iVar3 = (uVar1 >> 2 & 7) - 1;
+void StepPedStateBits34To36(TaskPed* ped) {
+  u64 stateFlags = ped->stateFlags1C8;
+  s32 value = (s32)((stateFlags >> 34) & 7);
+  if ((stateFlags & 0x4000000000ULL) == 0) {
+    value -= 1;
+  } else {
+    value += 1;
   }
-  else {
-    iVar3 = (uVar1 >> 2 & 7) + 1;
-  }
-  uVar2 = FUN_002191b0(param_1,iVar3);
-  *(u64 *)(iVar4 + 0x1c8) = *(u64 *)(iVar4 + 0x1c8) & 0xffffffe3ffffffffULL | (uVar2 & 7) << 0x22;
-  return;
+  u64 wrapped = (u64)FUN_002191b0((u64)ped, value);
+  ped->stateFlags1C8 = (ped->stateFlags1C8 & ~0x1c00000000ULL) | ((wrapped & 7) << 34);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002191d0);
