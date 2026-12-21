@@ -3942,19 +3942,27 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db630);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003db720(CRunningScript* script) {
+s64 CommandPrintWith6Numbers(CRunningScript* script) __asm__("FUN_003db720");
+s64 CommandPrintWith6Numbers(CRunningScript* script) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey = 0;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    void* text = FUN_003fb1a8(D_0048A2A0, textKey);
     FUN_00254b90(script, &script->m_nIp, 8, D_0050DEF8);
-    FUN_003b0130(text, D_0050DEF8[6], (u16)D_0050DEF8[7], D_0050DEF8[0],
-                 D_0050DEF8[1], D_0050DEF8[2], D_0050DEF8[3], D_0050DEF8[4], D_0050DEF8[5]);
+    s32 num1 = D_0050DEF8[0];
+    s32 num2 = D_0050DEF8[1];
+    s32 num3 = D_0050DEF8[2];
+    s32 num4 = D_0050DEF8[3];
+    s32 num5 = D_0050DEF8[4];
+    s32 num6 = D_0050DEF8[5];
+    s32 time = D_0050DEF8[6];
+    u16 style = static_cast<u16>(D_0050DEF8[7]);
+    FUN_003b0130(text, time, style, num1, num2, num3, num4, num5, num6);
     return 0;
 }
 #else
@@ -3964,40 +3972,42 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db720);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003db810(CRunningScript* script) {
+s64 CommandDisplayText(CRunningScript* script) __asm__("FUN_003db810");
+s64 CommandDisplayText(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey = 0;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    u16* text = (u16*)FUN_003fb1a8(D_0048A2A0, key);
-    if (D_004CD3F8 < 0x14) {
-        intro_text_line* line = &((intro_text_line*)D_0050D010)[D_004CD3F8];
-        line->m_fAtX = *(f32*)&D_0050DEF8[0];
-        line->m_fAtY = *(f32*)&D_0050DEF8[1];
-        line->m_bTextBeforeFade = false;
+    u16* text = static_cast<u16*>(FUN_003fb1a8(D_0048A2A0, textKey));
+    if (D_004CD3F8 < 20) {
+        intro_text_line* introLines = reinterpret_cast<intro_text_line*>(D_0050D010);
+        intro_text_line& line = introLines[D_004CD3F8];
+        f32* floatParams = reinterpret_cast<f32*>(D_0050DEF8);
+        line.m_fAtX = floatParams[0];
+        line.m_fAtY = floatParams[1];
+        line.m_bTextBeforeFade = false;
         s32 len = 0;
         if (*text != 0) {
-            u16* p = text;
+            u16* cursor = text;
             do {
-                p++;
+                cursor++;
                 len++;
-            } while (*p != 0);
+            } while (*cursor != 0);
         }
-        if (len >= 0x40) {
-            text[0x3F] = 0;
-            len = 0x3F;
+        if (len >= 64) {
+            text[63] = 0;
+            len = 63;
         }
-        u16* dst = line->m_Text;
         for (s32 i = 0; i < len; i++) {
-            dst[i] = text[i];
+            line.m_Text[i] = text[i];
         }
-        for (s32 i = len; i < 0x40; i++) {
-            dst[i] = 0;
+        for (s32 i = len; i < 64; i++) {
+            line.m_Text[i] = 0;
         }
         D_004CD3F8++;
     }
@@ -4010,11 +4020,14 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db810);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003dba28(CRunningScript* script) {
+s64 CommandSetTextScale(CRunningScript* script) __asm__("FUN_003dba28");
+s64 CommandSetTextScale(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    intro_text_line* line = &((intro_text_line*)D_0050D010)[D_004CD3F8];
-    line->m_fScaleX = *(f32*)&D_0050DEF8[0];
-    line->m_fScaleY = *(f32*)&D_0050DEF8[1];
+    intro_text_line* introLines = reinterpret_cast<intro_text_line*>(D_0050D010);
+    intro_text_line& line = introLines[D_004CD3F8];
+    f32* floatParams = reinterpret_cast<f32*>(D_0050DEF8);
+    line.m_fScaleX = floatParams[0];
+    line.m_fScaleY = floatParams[1];
     return 0;
 }
 #else
