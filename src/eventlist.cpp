@@ -31,12 +31,12 @@ extern "C" {
     void CEventList_Update(void) __asm__("FUN_00279240");
     void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32 timeout) __asm__("FUN_002792c0");
     void CEventList_RegisterEventAtPos(s32 type, const CVectorPad* posn, s32 timeout) __asm__("FUN_002794d8");
-    s32 FUN_00279630(s32 type, s32* event);
+    s32 CEventList_GetEvent(s32 type, s32* event) __asm__("FUN_00279630");
     void FUN_00279670(s32 event);
     s32 CEventList_FindClosestEvent(s32 type, const CVectorPad* posn, s32* event) __asm__("FUN_002796a0");
     void CEventList_ReportCrimeForEvent(s32 type, CEntity* crimeId, s32 copsDontCare) __asm__("FUN_00279768");
-    void FUN_00279a50(s32 init, s32 prio);
-    void FUN_00279a90(void);
+    void CEventList_ResetEvents(s32 init, s32 prio) __asm__("FUN_00279a50");
+    void CEventList_ClearAllEvents(void) __asm__("FUN_00279a90");
 }
 
 static inline f32 VecMag(CVectorPad v) {
@@ -189,7 +189,8 @@ void CEventList_RegisterEventAtPos(s32 type, const CVectorPad* posn, s32 timeout
 INCLUDE_ASM("asm/nonmatchings/eventlist", FUN_002794d8);
 #endif
 
-s32 FUN_00279630(s32 type, s32* event) {
+#ifdef NON_MATCHING
+s32 CEventList_GetEvent(s32 type, s32* event) {
     for (s32 i = 0; i < NUMEVENTS; i++) {
         if (D_00511960[i].type == type) {
             *event = i;
@@ -198,6 +199,17 @@ s32 FUN_00279630(s32 type, s32* event) {
     }
     return 0;
 }
+#else
+extern "C" s32 FUN_00279630(s32 type, s32* event) {
+    for (s32 i = 0; i < NUMEVENTS; i++) {
+        if (D_00511960[i].type == type) {
+            *event = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 void FUN_00279670(s32 event) {
     CEvent* e = &D_00511960[event];
@@ -303,7 +315,8 @@ void CEventList_ReportCrimeForEvent(s32 type, CEntity* crimeId, s32 copsDontCare
 INCLUDE_ASM("asm/nonmatchings/eventlist", FUN_00279768);
 #endif
 
-void FUN_00279a50(s32 init, s32 prio) {
+#ifdef NON_MATCHING
+void CEventList_ResetEvents(s32 init, s32 prio) {
     if (prio == 0xFFFF && init != 0) {
         s32 i = NUMEVENTS - 1;
         do {
@@ -311,9 +324,25 @@ void FUN_00279a50(s32 init, s32 prio) {
         } while (i != -1);
     }
 }
+#else
+extern "C" void FUN_00279a50(s32 init, s32 prio) {
+    if (prio == 0xFFFF && init != 0) {
+        s32 i = NUMEVENTS - 1;
+        do {
+            i--;
+        } while (i != -1);
+    }
+}
+#endif
 
-void FUN_00279a90(void) {
+#ifdef NON_MATCHING
+void CEventList_ClearAllEvents(void) {
+    CEventList_ResetEvents(1, 0xFFFF);
+}
+#else
+extern "C" void FUN_00279a90(void) {
     FUN_00279a50(1, 0xFFFF);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/eventlist", func_00279AB0);
