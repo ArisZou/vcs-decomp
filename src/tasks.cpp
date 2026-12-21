@@ -756,8 +756,8 @@ extern "C" {
     u64 ScriptCmdCheckIntParamAndUpdateCond(u64 script = 0) __asm__("FUN_0021b2f8");
     u64 ScriptCmdDrawLightBeam(u64 script = 0) __asm__("FUN_0021b3c0");
     u64 ScriptCmdCollectAndStore1Param(u64 script = 0) __asm__("FUN_0021b7a0");
-    u64 FUN_0021b7f8(u64 param_1 = 0);
-    u64 FUN_0021b870(u64 param_1 = 0);
+    u64 ScriptCmdDispatchManager2Params(u64 script = 0) __asm__("FUN_0021b7f8");
+    u64 ScriptCmdQueryManagerHandle(u64 script = 0) __asm__("FUN_0021b870");
     u64 FUN_0021b918(u64 param_1 = 0);
     u64 FUN_0021b9b8(u64 param_1 = 0);
     u64 FUN_0021ba78(s32 param_1 = 0);
@@ -3773,42 +3773,35 @@ u64 ScriptCmdCollectAndStore1Param(u64 script)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b7a0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b7f8(u64 param_1)
+u64 ScriptCmdDispatchManager2Params(u64 script)
 {
-  u32 uVar1;
-  u32 uVar2;
-  
-  FUN_00254b90(param_1,(s32)param_1 + 0x10,2,0x50def8);
-  uVar2 = D_0050DEFC;
-  uVar1 = D_0050DEF8;
+  FUN_00254b90(script, (s32)script + 0x10, 2, 0x50def8);
+  u32 arg0 = D_0050DEF8;
+  u32 arg1 = D_0050DEFC;
   if (D_0048F4F8 == 0) {
     FUN_00471458();
   }
-  FUN_0023d3a0(D_0048F4F8,uVar1,uVar2);
+  FUN_0023d3a0(D_0048F4F8, arg0, arg1);
   return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b7f8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021b870(u64 param_1)
+u64 ScriptCmdQueryManagerHandle(u64 script)
 {
-  u32 uVar1;
-  u64 uVar2;
-  s32 iVar3;
-  
-  iVar3 = (s32)param_1 + 0x10;
-  FUN_00254b90(param_1,iVar3,1,0x50def8);
-  uVar1 = D_0050DEF8;
+  s32 paramAddr = (s32)script + 0x10;
+  FUN_00254b90(script, paramAddr, 1, 0x50def8);
+  u32 arg = D_0050DEF8;
   if (D_0048F4F8 == 0) {
     FUN_00471458();
   }
-  uVar2 = FUN_0023d158(D_0048F4F8,uVar1);
-  if (-1 < (s64)uVar2) {
-    uVar2 = uVar2 | 0x1000000;
+  u64 result = FUN_0023d158(D_0048F4F8, arg);
+  if ((s64)result >= 0) {
+    result |= 0x1000000;
   }
-  D_0050DEF8 = (u32)uVar2;
-  FUN_00254f70(param_1,iVar3,1);
+  D_0050DEF8 = (u32)result;
+  FUN_00254f70(script, paramAddr, 1);
   return 0;
 }
 #else
