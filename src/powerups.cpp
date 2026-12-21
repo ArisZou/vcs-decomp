@@ -3138,19 +3138,21 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f4b0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030f520(u8* p) {
-    FUN_00254b90(p, p + 0x10, 6, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[0];
-    f32 y = *(f32*)&D_0050DEF8[1];
-    f32 z = *(f32*)&D_0050DEF8[2];
+s32 CommandSetVisibilityOfClosestObjectOfType(CRunningScript* script) __asm__("FUN_0030f520");
+s32 CommandSetVisibilityOfClosestObjectOfType(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 6, D_0050DEF8);
+    f32* fParams = reinterpret_cast<f32*>(D_0050DEF8);
+    f32 x = fParams[0];
+    f32 y = fParams[1];
+    f32 z = fParams[2];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    f32 radius = *(f32*)&D_0050DF04;
+    f32 radius = *reinterpret_cast<f32*>(&D_0050DF04);
     f32 minDist = radius + radius;
-    s32 model = *(s32*)((u8*)&D_0050DF04 + 4);
+    s32 model = *reinterpret_cast<s32*>(reinterpret_cast<u8*>(&D_0050DF04) + 4);
     if (model < 0) {
-        model = *(s32*)(D_0072A990 + (-model) * 0x1C + 0x18);
+        model = *reinterpret_cast<s32*>(D_0072A990 + (-model) * 0x1C + 0x18);
     }
     CVectorPad pos;
     pos.x = x;
@@ -3158,19 +3160,19 @@ extern "C" s32 FUN_0030f520(u8* p) {
     pos.z = z;
     s16 count = 0;
     void* ents[16];
-    FUN_00194ec8(radius, model, (f32*)&pos, 1, &count, 16, ents, 1, 0);
+    FUN_00194ec8(radius, model, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents, 1, 0);
     if (count == 0) {
-        FUN_00195288(radius, model, D_0048646C, (f32*)&pos, 1, &count, 16, ents);
+        FUN_00195288(radius, model, D_0048646C, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);
         if (count == 0) {
             s32 level = FUN_00367880(D_00488C60, &pos);
             FUN_00195288(radius, model,
-                D_0048646C + ((s32)(s16)level) * 4,
-                (f32*)&pos, 1, &count, 16, ents);
+                D_0048646C + (static_cast<s32>(static_cast<s16>(level))) * 4,
+                reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);
         }
     }
     CEntity* best = NULL;
-    for (s32 i = 0; i < (s32)count; i++) {
-        CEntity* ent = (CEntity*)ents[i];
+    for (s32 i = 0; i < static_cast<s32>(count); i++) {
+        CEntity* ent = static_cast<CEntity*>(ents[i]);
         f32 dx = ent->m_matrix.pos.x - x;
         f32 dy = ent->m_matrix.pos.y - y;
         f32 dz = ent->m_matrix.pos.z - z;
@@ -3183,10 +3185,10 @@ extern "C" s32 FUN_0030f520(u8* p) {
     if (best != NULL) {
         if (D_0050DEF8[5] == 0) {
             best->m_nFlags &= ~0x80000ULL;
-            FUN_00256978(best, 0, p);
+            FUN_00256978(best, 0, script);
         } else {
             best->m_nFlags |= 0x80000ULL;
-            FUN_00256978(best, 1, p);
+            FUN_00256978(best, 1, script);
         }
     }
     return 0;
@@ -3197,9 +3199,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f520);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030f848(CRunningScript* script) {
-    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
-    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+s32 CommandIsObjectVisible(CRunningScript* script) __asm__("FUN_0030f848");
+s32 CommandIsObjectVisible(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 1, D_0050DEF8);
+    CEntity* obj = static_cast<CEntity*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
     bool flag = (obj->m_nFlags & 0x2080000ULL) != 0x80000ULL;
     if (script->m_bNotFlag != 0) {
         flag = !flag;
@@ -3213,11 +3216,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f848);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030f930(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
+s32 CommandSetObjectVelocity(CRunningScript* script) __asm__("FUN_0030f930");
+s32 CommandSetObjectVelocity(CRunningScript* script) {
+    FUN_00254b90(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 4, D_0050DEF8);
     void* obj = FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    f32* params = (f32*)D_0050DEF8;
-    FUN_00356288(params[1] * 0.02f, params[2] * 0.02f, params[3] * 0.02f, obj);
+    f32* fParams = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_00356288(fParams[1] * 0.02f, fParams[2] * 0.02f, fParams[3] * 0.02f, obj);
     return 0;
 }
 #else
