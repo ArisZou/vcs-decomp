@@ -67,6 +67,7 @@ extern "C" {
     s32 CCollision_TestLineOfSightTriangles(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line) __asm__("FUN_002b6fa0");
     void CCollision_ProcessVerticalLineTriangles(CColModel* model, const CColLine* line, CColPoint* point, f32* minDist, CStoredCollPoly* poly, s32 startTri, s32 endTri) __asm__("FUN_002b7300");
     void CCollision_CollectSphereTriangles(CColTriangle* tris, s16* verts, CColModel* model, const CColSphere* sphere, s32 startTri, s32 endTri, s32* outIndices, s32* outCount, VuTriangle* vutri) __asm__("FUN_002b78d0");
+    s32 CCollision_TestLineOfSight(const CColLine* line, const CMatrix* mat, CColModel* model, s32 ignoreSeeThrough, s32 ignoreShootThrough) __asm__("FUN_002b7a10");
     s32 CCollision_ProcessLineOfSight(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough) __asm__("FUN_002b7e88");
     s32 CCollision_ProcessVerticalLine(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough, CStoredCollPoly* poly) __asm__("FUN_002b8508");
     s32 CCollision_IsStoredPolyStillValidVerticalLine(f32 z, const CVectorPad* pos, CColPoint* point, CStoredCollPoly* poly) __asm__("FUN_002b8d00");
@@ -599,6 +600,64 @@ void CCollision_CollectSphereTriangles(CColTriangle* tris, s16* verts, CColModel
 INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b78d0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 CCollision_TestLineOfSight(const CColLine* line, const CMatrix* mat, CColModel* model, s32 ignoreSeeThrough, s32 ignoreShootThrough) {
+    CMatrixOwned invMat;
+    InvertMatrixTo(invMat, mat);
+
+    CColLine localLine;
+    FUN_0039e050(&localLine, 2, &invMat, line, 0x10);
+
+    if (!FUN_0012a278(&localLine, AsColBox(model->m_boundBox))) {
+        return 0;
+    }
+
+    for (s32 i = 0; i < (s32)model->m_nNumSpheres; i++) {
+        if (ignoreSeeThrough && IsSeeThrough(model->m_pSpheres[i].m_nSurface)) {
+            continue;
+        }
+        if (ignoreShootThrough && IsShootThrough(model->m_pSpheres[i].m_nSurface)) {
+            continue;
+        }
+        if (FUN_00129d70(&localLine, &model->m_pSpheres[i])) {
+            return 1;
+        }
+    }
+
+    for (s32 i = 0; i < (s32)model->m_nNumBoxes; i++) {
+        if (ignoreSeeThrough && IsSeeThrough(model->m_pBoxes[i].m_nSurface)) {
+            continue;
+        }
+        if (ignoreShootThrough && IsShootThrough(model->m_pBoxes[i].m_nSurface)) {
+            continue;
+        }
+        if (FUN_0012a278(&localLine, &model->m_pBoxes[i])) {
+            return 1;
+        }
+    }
+
+    FUN_00128db0(model);
+
+    if (model->m_nNumTriangles != 0) {
+        s32 numSubBoxes = model->m_nNumSubBoxes;
+        if (numSubBoxes >= 2) {
+            for (s32 i = 0; i < numSubBoxes; i++) {
+                CColSubBox* sub = &model->m_pSubBoxes[i];
+                CBox subBox;
+                subBox.m_vecMin = sub->m_vecMin;
+                subBox.m_vecMax = sub->m_vecMax;
+                if (FUN_0012a278(&localLine, AsColBox(subBox))) {
+                    return CCollision_TestLineOfSightTriangles(model, sub->m_nStartTri, sub->m_nEndTri + 1, ignoreSeeThrough, ignoreShootThrough, &localLine);
+                }
+            }
+        } else {
+            return CCollision_TestLineOfSightTriangles(model, 0, model->m_nNumTriangles, ignoreSeeThrough, ignoreShootThrough, &localLine);
+        }
+    }
+    return 0;
+}
+#else
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002b7a10(const CColLine* line, const CMatrix* mat, CColModel* model, s32 ignoreSeeThrough, s32 ignoreShootThrough) {
     CMatrixOwned invMat;
@@ -653,6 +712,7 @@ s32 FUN_002b7a10(const CColLine* line, const CMatrix* mat, CColModel* model, s32
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
