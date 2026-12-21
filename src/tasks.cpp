@@ -772,9 +772,9 @@ extern "C" {
     void FUN_0021c240(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021c248(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021c258(u64 _a0 = 0, u64 _a1 = 0);
-    u64 FUN_0021c260(u64 _a0 = 0, u64 _a1 = 0);
-    void FUN_0021c270(u64 _a0 = 0, u64 _a1 = 0);
-    u64 FUN_0021c300(u64 param_1 = 0, u64 param_2 = 0);
+    u64 SetTaskPendingFlag(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c260");
+    void FlushTaskStreamingAndQueue(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c270");
+    u64 RunTaskFlushAndDispatch(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c300");
     void FUN_0021c3a8(u64 param_1 = 0, u64 param_2 = 0);
     void FUN_0021c408(u64 param_1 = 0, u64 param_2 = 0);
     u64 FUN_0021c468(u64 param_1 = 0, u64 param_2 = 0);
@@ -4126,8 +4126,9 @@ void FUN_0021c258(u64 _a0, u64 _a1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 FUN_0021c260(u64 _a0, u64 _a1)
-{
+u64 SetTaskPendingFlag(u64 unused0, u64 unused1) {
+  (void)unused0;
+  (void)unused1;
   D_0048A62C = 1;
   return 1;
 }
@@ -4135,52 +4136,42 @@ u64 FUN_0021c260(u64 _a0, u64 _a1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c260);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021c270(u64 _a0, u64 _a1)
-{
-  s32 iVar1;
-  s64 lVar2;
-  
+void FlushTaskStreamingAndQueue(u64 unused0, u64 unused1) {
+  (void)unused0;
+  (void)unused1;
   FUN_003cba50(0);
-  iVar1 = D_0048F4F8;
-  if (D_0048F4F8 == 0) {
+  s32 streamState = D_0048F4F8;
+  if (streamState == 0) {
     FUN_00471458();
-    iVar1 = D_0048F4F8;
+    streamState = D_0048F4F8;
   }
-  while (lVar2 = FUN_002419f8(iVar1), lVar2 == 0) {
-    FUN_002411d0(iVar1,1);
+  while (FUN_002419f8(streamState) == 0) {
+    FUN_002411d0(streamState, 1);
   }
   FUN_003cd8a0();
-  lVar2 = FUN_002bc1c8(0x51f420);
-  if (lVar2 != 0) {
+  if (FUN_002bc1c8(0x51f420) != 0) {
     FUN_002bc220(0x51f420);
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c270);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021c300(u64 param_1, u64 param_2)
-{
-  u64 uVar1;
-  
-  if (D_00486E14 == 0) {
-    D_00486E14 = 1;
-    FUN_0021c270();
-    FUN_002bcfc0(0x51f420);
-    FUN_002e5900();
-    FUN_003cc030(param_2);
-    FUN_003cd8a0();
-    FUN_002bcfc0(0x51f420);
-    FUN_002e5900();
+u64 RunTaskFlushAndDispatch(u64 arg0, u64 arg1) {
+  if (D_00486E14 != 0) {
     D_00486E14 = 0;
-    uVar1 = FUN_002bc730(param_1,param_2);
+    return 0;
   }
-  else {
-    D_00486E14 = 0;
-    uVar1 = 0;
-  }
-  return uVar1;
+  D_00486E14 = 1;
+  FlushTaskStreamingAndQueue();
+  FUN_002bcfc0(0x51f420);
+  FUN_002e5900();
+  FUN_003cc030(arg1);
+  FUN_003cd8a0();
+  FUN_002bcfc0(0x51f420);
+  FUN_002e5900();
+  D_00486E14 = 0;
+  return FUN_002bc730(arg0, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c300);
@@ -4362,7 +4353,7 @@ u64 FUN_0021c928(u64 param_1, u64 param_2)
   u64 uVar2;
   
   FUN_004431d8();
-  lVar1 = FUN_0021c260(param_1,param_2);
+  lVar1 = SetTaskPendingFlag(param_1,param_2);
   if (lVar1 == 0) {
     uVar2 = 0;
   }
