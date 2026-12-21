@@ -4242,15 +4242,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418200);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00418280(u8* script) {
+s32 ProcessCommandIsCharInCar(u8* script) __asm__("FUN_00418280");
+s32 ProcessCommandIsCharInCar(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* veh = GetVehicle(PARAM_I(1));
-    bool res = false;
-    if (*(s32*)(ped + 0x8C4) == 0x37 && *(s32*)(ped + 0x8A4) != 0x10) {
-        res = (*(u8**)(ped + 0x480) == veh);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    CVehicle* vehicle = (CVehicle*)GetVehicle(PARAM_I(1));
+    bool inCar = false;
+    if (ped->m_nPedState == CPed::PED_DRIVING && ped->m_objective != 0x10) {
+        inCar = (ped->m_pMyVehicle == vehicle);
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, inCar);
     return 0;
 }
 #else
@@ -4258,14 +4259,15 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418280);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00418398(u8* script) {
+s32 ProcessCommandIsCharInAnyCar(u8* script) __asm__("FUN_00418398");
+s32 ProcessCommandIsCharInAnyCar(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
-    if (*(s32*)(ped + 0x8C4) == 0x37) {
-        res = (*(s32*)(ped + 0x8A4) != 0x10);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    bool inAnyCar = false;
+    if (ped->m_nPedState == CPed::PED_DRIVING) {
+        inAnyCar = (ped->m_objective != 0x10);
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, inAnyCar);
     return 0;
 }
 #else
@@ -4273,15 +4275,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418398);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00418480(u8* script) {
+s32 ProcessCommandIsCharOnFoot(u8* script) __asm__("FUN_00418480");
+s32 ProcessCommandIsCharOnFoot(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
-    if (FUN_00219d50(ped) == 0) {
-        s32 mv = *(s32*)(ped + 0x8A4);
-        res = (mv != 0x11 && mv != 0x12);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    bool onFoot = false;
+    if (ped->IsInVehicle() == 0) {
+        s32 objective = ped->m_objective;
+        onFoot = (objective != 0x11 && objective != 0x12);
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, onFoot);
     return 0;
 }
 #else
