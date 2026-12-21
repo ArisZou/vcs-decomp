@@ -1,4 +1,6 @@
 #include "common.h"
+#include "CEntity.h"
+#include "CPed.h"
 
 static inline f32 Sqrt(f32 x) {
     f32 res;
@@ -2638,11 +2640,11 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004130c0);
 s32 CmdIsCharInCar(u8* script) __asm__("FUN_00413310");
 s32 CmdIsCharInCar(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* vehicle = GetVehicle(PARAM_I(1));
-    u8* pedVehicle = NULL;
-    if (FUN_00219d50(ped) != 0) {
-        pedVehicle = *(u8**)(ped + 0x480);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CVehicle* vehicle = reinterpret_cast<CVehicle*>(GetVehicle(PARAM_I(1)));
+    CVehicle* pedVehicle = NULL;
+    if (FUN_00219d50(reinterpret_cast<u8*>(ped)) != 0) {
+        pedVehicle = ped->m_pMyVehicle;
     }
     UpdateCompareFlag(script, pedVehicle != NULL && pedVehicle == vehicle);
     return 0;
@@ -2655,14 +2657,14 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413310);
 s32 CmdIsCharInModel(u8* script) __asm__("FUN_00413420");
 s32 CmdIsCharInModel(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* pedVehicle = NULL;
-    if (FUN_00219d50(ped) != 0) {
-        pedVehicle = *(u8**)(ped + 0x480);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CVehicle* pedVehicle = NULL;
+    if (FUN_00219d50(reinterpret_cast<u8*>(ped)) != 0) {
+        pedVehicle = ped->m_pMyVehicle;
     }
     bool inModel = false;
     if (pedVehicle != NULL) {
-        inModel = (*(s16*)(pedVehicle + 0x56) == PARAM_I(1));
+        inModel = (reinterpret_cast<CEntity*>(pedVehicle)->m_nModelIndex == PARAM_I(1));
     }
     UpdateCompareFlag(script, inModel);
     return 0;
@@ -2675,10 +2677,10 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413420);
 s32 CmdIsCharInAnyCar(u8* script) __asm__("FUN_00413520");
 s32 CmdIsCharInAnyCar(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     bool inAnyCar = false;
-    if (FUN_00219d50(ped) != 0) {
-        inAnyCar = (*(u8**)(ped + 0x480) != NULL);
+    if (FUN_00219d50(reinterpret_cast<u8*>(ped)) != 0) {
+        inAnyCar = (ped->m_pMyVehicle != NULL);
     }
     UpdateCompareFlag(script, inAnyCar);
     return 0;
