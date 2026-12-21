@@ -865,12 +865,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010be28);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010beb8(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 17, veh);
+s32 CmdSetCharObjEnterCarAsPassenger(CRunningScript* script) __asm__("FUN_0010beb8");
+s32 CmdSetCharObjEnterCarAsPassenger(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(17, vehicle); // OBJECTIVE_ENTER_CAR_AS_PASSENGER
     return 0;
 }
 #else
@@ -878,12 +879,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010beb8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010bf48(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 18, veh);
+s32 CmdSetCharObjEnterCarAsDriver(CRunningScript* script) __asm__("FUN_0010bf48");
+s32 CmdSetCharObjEnterCarAsDriver(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(18, vehicle); // OBJECTIVE_ENTER_CAR_AS_DRIVER
     return 0;
 }
 #else
@@ -891,12 +893,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010bf48);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010bfd8(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    void* obj = FUN_00471818(D_00487AA4, D_0050DEF8[1].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 21, obj);
+s32 CmdSetCharObjDestroyObject(CRunningScript* script) __asm__("FUN_0010bfd8");
+s32 CmdSetCharObjDestroyObject(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* object = FUN_00471818(D_00487AA4, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(21, object); // OBJECTIVE_DESTROY_OBJECT
     return 0;
 }
 #else
