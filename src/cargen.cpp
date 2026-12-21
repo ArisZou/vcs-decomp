@@ -325,35 +325,37 @@ extern "C" {
 s64 ScriptCmd_ChangeCarColour(CRunningScript* script) __asm__("FUN_003d2970");
 s64 ScriptCmd_ChangeCarColour(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    char buf[256];
-    if (D_0050DEF8[1] >= 0x100 || D_0050DEF8[2] >= 0x100) {
-        FUN_0045f378(buf, (const char*)D_004BE1D0, 0x100);
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    s32 color1 = D_0050DEF8[1];
+    s32 color2 = D_0050DEF8[2];
+    char errorBuf[256];
+    if (color1 >= 0x100 || color2 >= 0x100) {
+        FUN_0045f378(errorBuf, (const char*)D_004BE1D0, 0x100);
     }
 
     if (D_0048F04C == NULL) {
         FUN_0046ff70();
     }
-    u8* colours = *(u8**)(D_0048F04C + 0xC);
-    u8* entry = colours + (D_0050DEF8[1] + 0x80) * 3;
-    CRGBA col;
-    FUN_003287d8(&col, entry[0], entry[1], entry[2], 0xFF);
-    veh->m_aColIndices1[0] = col.r;
-    veh->m_aColIndices1[1] = col.g;
-    veh->m_aColIndices1[2] = col.b;
-    veh->m_aColIndices1[3] = col.a;
+    u8* colourTable = *(u8**)(D_0048F04C + 0xC);
+    u8* entry1 = colourTable + (color1 + 0x80) * 3;
+    CRGBA primaryColor;
+    FUN_003287d8(&primaryColor, entry1[0], entry1[1], entry1[2], 0xFF);
+    vehicle->m_aColIndices1[0] = primaryColor.r;
+    vehicle->m_aColIndices1[1] = primaryColor.g;
+    vehicle->m_aColIndices1[2] = primaryColor.b;
+    vehicle->m_aColIndices1[3] = primaryColor.a;
 
     if (D_0048F04C == NULL) {
         FUN_0046ff70();
     }
-    colours = *(u8**)(D_0048F04C + 0xC);
-    entry = colours + (D_0050DEF8[2] + 0x80) * 3;
-    CRGBA col2;
-    FUN_003287d8(&col2, entry[0], entry[1], entry[2], 0xFF);
-    veh->m_aColIndices2[0] = col2.r;
-    veh->m_aColIndices2[1] = col2.g;
-    veh->m_aColIndices2[2] = col2.b;
-    veh->m_aColIndices2[3] = col2.a;
+    colourTable = *(u8**)(D_0048F04C + 0xC);
+    u8* entry2 = colourTable + (color2 + 0x80) * 3;
+    CRGBA secondaryColor;
+    FUN_003287d8(&secondaryColor, entry2[0], entry2[1], entry2[2], 0xFF);
+    vehicle->m_aColIndices2[0] = secondaryColor.r;
+    vehicle->m_aColIndices2[1] = secondaryColor.g;
+    vehicle->m_aColIndices2[2] = secondaryColor.b;
+    vehicle->m_aColIndices2[3] = secondaryColor.a;
     return 0;
 }
 #else
@@ -4890,39 +4892,41 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd710);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003dd8b0(CRunningScript* script) {
+s64 ScriptCmd_DisplayText(CRunningScript* script) __asm__("FUN_003dd8b0");
+s64 ScriptCmd_DisplayText(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    s32 key;
-    FUN_00254b90(script, &script->m_nIp, 1, &key);
-    if (key != 0) {
-        key += D_0048741C;
+    s32 textKey;
+    FUN_00254b90(script, &script->m_nIp, 1, &textKey);
+    if (textKey != 0) {
+        textKey += D_0048741C;
     }
-    u16* text = (u16*)FUN_003fb1a8(D_0048A2A0, key);
+    u16* text = (u16*)FUN_003fb1a8(D_0048A2A0, textKey);
     if (D_004CD3F8 < 0x14) {
-        intro_text_line* line = &((intro_text_line*)D_0050D010)[D_004CD3F8];
+        intro_text_line* introLines = (intro_text_line*)D_0050D010;
+        intro_text_line* line = &introLines[D_004CD3F8];
         line->m_fAtX = *(f32*)&D_0050DEF8[0];
         line->m_fAtY = *(f32*)&D_0050DEF8[1];
         line->m_bTextBeforeFade = true;
         s32 len = 0;
         if (*text != 0) {
-            u16* p = text;
+            u16* cursor = text;
             do {
-                p++;
+                cursor++;
                 len++;
-            } while (*p != 0);
+            } while (*cursor != 0);
         }
         if (len >= 0x40) {
             text[0x3F] = 0;
             len = 0x3F;
         }
-        u16* dst = ((intro_text_line*)D_0050D010)[D_004CD3F8].m_Text;
+        u16* dst = introLines[D_004CD3F8].m_Text;
         for (s32 i = 0; i < len; i++) {
             dst[i] = text[i];
         }
-        dst = ((intro_text_line*)D_0050D010)[D_004CD3F8].m_Text;
+        dst = introLines[D_004CD3F8].m_Text;
         for (s32 i = len; i < 0x40; i++) {
             dst[i] = 0;
         }
@@ -4996,20 +5000,22 @@ s64 FUN_003ddd78(CRunningScript* script) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003dddc8(CRunningScript* script) {
+s64 ScriptCmd_SetBlipCoordinates(CRunningScript* script) __asm__("FUN_003dddc8");
+s64 ScriptCmd_SetBlipCoordinates(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    s32 id = D_0050DEF8[0];
     f32 x = *(f32*)&D_0050DEF8[1];
     f32 y = *(f32*)&D_0050DEF8[2];
     f32 z = *(f32*)&D_0050DEF8[3];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    void* p = FUN_0011b680();
-    CVector vec;
-    vec.x = x;
-    vec.y = y;
-    vec.z = z;
-    FUN_0011b980(p, D_0050DEF8[0], 4, &vec);
+    void* manager = FUN_0011b680();
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    FUN_0011b980(manager, id, 4, &pos);
     return 0;
 }
 #else
