@@ -642,9 +642,9 @@ extern "C" {
     void UpdatePedBoatDriveByAim(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_002175e8");
     void StopPedDriveBy(struct TaskPed* ped = 0) __asm__("FUN_00217950");
     u32 CanPedDriveBy(struct TaskPed* ped = 0) __asm__("FUN_00217a88");
-    void FUN_00217af8(u64 param_1 = 0, s64 param_2 = 0, s64 param_3 = 0);
-    u64 FUN_00217e58(u64 param_1 = 0, s32 param_2 = 0);
-    void FUN_00217f60(s32 param_1 = 0, s64 param_2 = 0, f32 * param_3 = 0);
+    void UpdatePedDriveByTarget(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0, s64 hasTarget = 0) __asm__("FUN_00217af8");
+    f32* GetTaskTargetWorldPos(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00217e58");
+    void SetTaskTargetEntityAndPos(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0, f32* worldPos = 0) __asm__("FUN_00217f60");
     void FUN_002180f0(u64 param_1 = 0, u64 param_2 = 0);
     void FUN_00218298(s32 param_1 = 0);
     void FUN_002183c0(u64 param_1 = 0, u64 param_2 = 0);
@@ -1025,12 +1025,20 @@ struct TaskPedBoneInfo {
   u32 handBoneId;
 };
 
+struct TaskMatrixEntity {
+  f32 matrix[16];
+};
+
 struct TaskPed {
-  u8 pad_00[0x50];
+  f32 matrix[16];
+  u8 pad_40[0x10];
   u32 assocGroupId;
   u8 pad_54[0x08];
   u8* vtable;
-  u8 pad_60[0x168];
+  u8 pad_60[0x150];
+  f32 targetOffset[4];
+  TaskMatrixEntity* targetEntity;
+  u8 pad_1C4[0x04];
   u64 stateFlags1C8;
   u64 stateFlags1D0;
   u64 flags;
@@ -1585,201 +1593,130 @@ u32 CanPedDriveBy(TaskPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217a88);
 #endif
 #ifdef NON_MATCHING
-void FUN_00217af8(u64 param_1, s64 param_2, s64 param_3)
+void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarget)
 {
-  s32 iVar1;
-  u64 uVar2;
-  s64 lVar3;
-  f32 *pfVar4;
-  f32 fVar5;
-  f32 fVar6;
-  f32 fVar7;
-  f32 fVar8;
-  f32 fVar9;
-  f32 fVar10;
-  f32 fStack_50;
-  f32 fStack_4c;
-  
-  pfVar4 = (f32 *)param_1;
-  if ((*(u64 *)(pfVar4 + 0x76) & 0x100000000ULL) == 0) {
-    FUN_00178750(((u32*)pfVar4)[0x14]);
+  if ((ped->flags & 0x100000000ULL) == 0) {
+    FUN_00178750(ped->assocGroupId);
     if (D_0048F048 == 0) {
       FUN_0046fe00();
     }
-    uVar2 = FUN_00224fd0(D_0048F048,((u32*)pfVar4)[0x14],0x59,0x19e);
-    FUN_00219418(param_1,uVar2);
-    *(u64 *)(pfVar4 + 0x76) = *(u64 *)(pfVar4 + 0x76) | 0x100000000ULL;
+    u64 animAssoc = FUN_00224fd0(D_0048F048, ped->assocGroupId, 0x59, 0x19e);
+    FUN_00219418((s32)ped, animAssoc);
+    ped->flags |= 0x100000000ULL;
   }
-  if (param_3 == 0) {
-    lVar3 = FUN_00219438(param_1);
-    if ((lVar3 != 0) && (iVar1 = FUN_00219438(param_1), *(s16 *)(iVar1 + 0x30) == 0x19d)) {
-      iVar1 = FUN_00219438(param_1);
-      *(u32 *)(iVar1 + 0x24) = 0xc47a0000;
+
+  if (hasTarget == 0) {
+    TaskAnimAssoc* curAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+    if (curAssoc != NULL && ((TaskAnimAssoc*)FUN_00219438((s32)ped))->animId == 0x19d) {
+      TaskAnimAssoc* prevAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+      prevAssoc->currentTime = -1000.0f;
       if (D_0048F048 == 0) {
         FUN_0046fe00(0);
       }
-      uVar2 = FUN_00225148(1.0f,D_0048F048,((u32*)pfVar4)[0x14],0x59,0x19e);
-      FUN_00219418(param_1,uVar2);
+      u64 idleAssoc = FUN_00225148(1.0f, D_0048F048, ped->assocGroupId, 0x59, 0x19e);
+      FUN_00219418((s32)ped, idleAssoc);
     }
+    return;
   }
-  else {
-    iVar1 = (s32)param_2;
-    if (param_2 != 0) {
-      fStack_50 = *(f32 *)(iVar1 + 0x30) - pfVar4[0xc];
-      fStack_4c = *(f32 *)(iVar1 + 0x34) - pfVar4[0xd];
-      fVar9 = *(f32 *)(iVar1 + 0x38) - pfVar4[0xe];
-      fVar9 = fStack_50 * fStack_50 + fStack_4c * fStack_4c + fVar9 * fVar9;
-      if (fVar9 <= 0.0f) {
-        fStack_50 = 1.0f;
-      }
-      else {
-        fVar9 = 1.0f / sqrtf(fVar9);
-        fStack_50 = fStack_50 * fVar9;
-        fStack_4c = fStack_4c * fVar9;
-      }
-      lVar3 = FUN_00219438(param_1);
-      if ((lVar3 != 0) && (iVar1 = FUN_00219438(param_1), *(s16 *)(iVar1 + 0x30) == 0x19e)) {
-        iVar1 = FUN_00219438(param_1);
-        *(u32 *)(iVar1 + 0x24) = 0xc47a0000;
-      }
-      if (D_0048F048 == 0) {
-        FUN_0046fe00();
-      }
-      fVar9 = 1.0f;
-      uVar2 = FUN_00225148(1.0f,D_0048F048,((u32*)pfVar4)[0x14],0x59,0x19d);
-      FUN_00219418(param_1,uVar2);
-      lVar3 = FUN_00219438(param_1);
-      if (lVar3 != 0) {
-        fVar5 = *pfVar4;
-        fVar8 = pfVar4[1];
-        fVar6 = pfVar4[2];
-        iVar1 = FUN_00219438(param_1);
-        fVar7 = *(f32 *)(*(s32 *)(iVar1 + 0x20) + 0x20);
-        iVar1 = FUN_00219438(param_1);
-        fVar10 = *(f32 *)(iVar1 + 0x28);
-        uVar2 = FUN_00219438(param_1);
-        FUN_0018eb70(fVar10 + ((fStack_50 * fVar5 + fStack_4c * fVar8 + fVar6 * 0.0f + fVar9) * 0.5f *
-                               fVar7 - fVar10) * 0.1f,uVar2);
-        iVar1 = FUN_00219438(param_1);
-        *(u32 *)(iVar1 + 8) = *(u32 *)(iVar1 + 8) & 0xfffffffe;
-      }
-      if (0.0f < fStack_50 * pfVar4[4] + fStack_4c * pfVar4[5] + pfVar4[6] * 0.0f) {
-        FirePedDriveByWeaponAtTarget((TaskPed*)param_1, (u64)param_2);
-      }
-    }
+
+  if (target == NULL) {
+    return;
   }
-  return;
+
+  f32 dirX = target->matrix[12] - ped->matrix[12];
+  f32 dirY = target->matrix[13] - ped->matrix[13];
+  f32 dirZ = target->matrix[14] - ped->matrix[14];
+  f32 lenSq = dirX * dirX + dirY * dirY + dirZ * dirZ;
+  if (lenSq <= 0.0f) {
+    dirX = 1.0f;
+  } else {
+    f32 invLen = 1.0f / sqrtf(lenSq);
+    dirX *= invLen;
+    dirY *= invLen;
+  }
+
+  TaskAnimAssoc* curAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+  if (curAssoc != NULL && ((TaskAnimAssoc*)FUN_00219438((s32)ped))->animId == 0x19e) {
+    TaskAnimAssoc* idleAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+    idleAssoc->currentTime = -1000.0f;
+  }
+
+  if (D_0048F048 == 0) {
+    FUN_0046fe00();
+  }
+  u64 aimAssoc = FUN_00225148(1.0f, D_0048F048, ped->assocGroupId, 0x59, 0x19d);
+  FUN_00219418((s32)ped, aimAssoc);
+
+  curAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+  if (curAssoc != NULL) {
+    f32 rightX = ped->matrix[0];
+    f32 rightY = ped->matrix[1];
+    f32 rightZ = ped->matrix[2];
+    f32 totalTime = ((TaskAnimAssoc*)FUN_00219438((s32)ped))->hierarchy->totalTime;
+    f32 curTime = ((TaskAnimAssoc*)FUN_00219438((s32)ped))->currentTime;
+    u64 animHandle = FUN_00219438((s32)ped);
+    f32 targetDot = dirX * rightX + dirY * rightY + dirZ * 0.0f + 1.0f;
+    f32 desiredTime = (targetDot * 0.5f) * totalTime;
+    FUN_0018eb70(curTime + (desiredTime - curTime) * 0.1f, animHandle);
+    TaskAnimAssoc* updatedAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+    updatedAssoc->flags &= ~1u;
+  }
+
+  if (dirX * ped->matrix[4] + dirY * ped->matrix[5] + ped->matrix[6] * 0.0f > 0.0f) {
+    FirePedDriveByWeaponAtTarget(ped, (u64)target);
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217af8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00217e58(u64 param_1, s32 param_2)
+f32* GetTaskTargetWorldPos(f32* outPos, TaskPed* ped)
 {
-  f32 *pfVar1;
-  f32 *pfVar2;
-  f32 fVar3;
-  f32 fVar4;
-  f32 fVar5;
-  f32 fVar6;
-  f32 fVar7;
-  f32 fVar8;
-  f32 fVar9;
-  f32 fVar10;
-  f32 fVar11;
-  f32 fVar12;
-  f32 fVar13;
-  f32 fVar14;
-  f32 fVar15;
-  
-  pfVar2 = (f32 *)param_1;
-  pfVar1 = *(f32 **)(param_2 + 0x1c0);
-  if (pfVar1 == (f32 *)0x0) {
-    *pfVar2 = *(f32 *)(param_2 + 0x1b0);
-    pfVar2[1] = *(f32 *)(param_2 + 0x1b4);
-    pfVar2[2] = *(f32 *)(param_2 + 0x1b8);
-    pfVar2[3] = *(f32 *)(param_2 + 0x1bc);
+  TaskMatrixEntity* targetEntity = ped->targetEntity;
+  if (targetEntity == NULL) {
+    outPos[0] = ped->targetOffset[0];
+    outPos[1] = ped->targetOffset[1];
+    outPos[2] = ped->targetOffset[2];
+    outPos[3] = ped->targetOffset[3];
+    return outPos;
   }
-  else {
-    fVar14 = *(f32 *)(param_2 + 0x1b0);
-    fVar11 = *(f32 *)(param_2 + 0x1b4);
-    fVar7 = pfVar1[1];
-    fVar8 = pfVar1[5];
-    fVar5 = *(f32 *)(param_2 + 0x1b8);
-    fVar3 = pfVar1[9];
-    fVar12 = *(f32 *)(param_2 + 0x1b4);
-    fVar6 = pfVar1[2];
-    fVar9 = pfVar1[6];
-    fVar15 = *(f32 *)(param_2 + 0x1b8);
-    fVar4 = pfVar1[10];
-    fVar10 = pfVar1[0xe];
-    fVar13 = pfVar1[0xd];
-    *pfVar2 = *pfVar1 * fVar14 + pfVar1[4] * *(f32 *)(param_2 + 0x1b4) +
-              pfVar1[8] * *(f32 *)(param_2 + 0x1b8) + pfVar1[0xc];
-    pfVar2[2] = fVar6 * fVar14 + fVar9 * fVar12 + fVar4 * fVar15 + fVar10;
-    pfVar2[1] = fVar7 * fVar14 + fVar8 * fVar11 + fVar3 * fVar5 + fVar13;
-  }
-  return param_1;
+
+  const f32* m = targetEntity->matrix;
+  f32 ox = ped->targetOffset[0];
+  f32 oy = ped->targetOffset[1];
+  f32 oz = ped->targetOffset[2];
+  outPos[0] = m[0] * ox + m[4] * oy + m[8] * oz + m[12];
+  outPos[1] = m[1] * ox + m[5] * oy + m[9] * oz + m[13];
+  outPos[2] = m[2] * ox + m[6] * oy + m[10] * oz + m[14];
+  return outPos;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217e58);
 #endif
 #ifdef NON_MATCHING
-void FUN_00217f60(s32 param_1, s64 param_2, f32 * param_3)
+void SetTaskTargetEntityAndPos(TaskPed* ped, TaskMatrixEntity* target, f32* worldPos)
 {
-  s32 iVar1;
-  f32 *pfVar2;
-  f32 fVar3;
-  f32 fVar4;
-  f32 fVar5;
-  f32 fVar6;
-  f32 fVar7;
-  f32 fVar8;
-  f32 fVar9;
-  f32 fVar10;
-  f32 fVar11;
-  f32 fVar12;
-  u32 uStack_34;
-  u32 uStack_24;
-  
-  if (*(s32 *)(param_1 + 0x1c0) != 0) {
-    FUN_0036d4f8(*(s32 *)(param_1 + 0x1c0),param_1 + 0x1c0);
+  if (ped->targetEntity != NULL) {
+    FUN_0036d4f8((s32)ped->targetEntity, (u64)&ped->targetEntity);
   }
-  *(s32 *)(param_1 + 0x1c0) = (s32)param_2;
-  if (param_2 == 0) {
-    *(f32 *)(param_1 + 0x1b0) = *param_3;
-    *(f32 *)(param_1 + 0x1b4) = param_3[1];
-    *(f32 *)(param_1 + 0x1b8) = param_3[2];
-    *(f32 *)(param_1 + 0x1bc) = param_3[3];
-    *(u32 *)(param_1 + 0x1c0) = 0;
+  ped->targetEntity = target;
+  if (target == NULL) {
+    ped->targetOffset[0] = worldPos[0];
+    ped->targetOffset[1] = worldPos[1];
+    ped->targetOffset[2] = worldPos[2];
+    ped->targetOffset[3] = worldPos[3];
+    ped->targetEntity = NULL;
+    return;
   }
-  else {
-    FUN_0036d480(param_2,param_1 + 0x1c0);
-    iVar1 = *(s32 *)(param_1 + 0x1c0);
-    fVar3 = param_3[2] - *(f32 *)(iVar1 + 0x38);
-    fVar6 = param_3[1] - *(f32 *)(iVar1 + 0x34);
-    *(f32 *)(param_1 + 0x1b0) = *param_3 - *(f32 *)(iVar1 + 0x30);
-    *(f32 *)(param_1 + 0x1b4) = fVar6;
-    *(f32 *)(param_1 + 0x1b8) = fVar3;
-    *(u32 *)(param_1 + 0x1bc) = uStack_34;
-    pfVar2 = *(f32 **)(param_1 + 0x1c0);
-    fVar11 = *(f32 *)(param_1 + 0x1b0);
-    fVar10 = pfVar2[4];
-    fVar8 = pfVar2[5];
-    fVar4 = pfVar2[6];
-    fVar5 = pfVar2[8];
-    fVar7 = pfVar2[9];
-    fVar12 = *(f32 *)(param_1 + 0x1b4);
-    fVar9 = pfVar2[10];
-    *(f32 *)(param_1 + 0x1b0) = *pfVar2 * fVar11 + pfVar2[1] * fVar6 + pfVar2[2] * fVar3;
-    *(f32 *)(param_1 + 0x1b4) =
-         fVar10 * fVar11 + fVar8 * *(f32 *)(param_1 + 0x1b4) + fVar4 * *(f32 *)(param_1 + 0x1b8)
-    ;
-    *(f32 *)(param_1 + 0x1b8) =
-         fVar5 * fVar11 + fVar7 * fVar12 + fVar9 * *(f32 *)(param_1 + 0x1b8);
-    *(u32 *)(param_1 + 0x1bc) = uStack_24;
-  }
-  return;
+
+  FUN_0036d480((s64)target, (u64)&ped->targetEntity);
+  const f32* m = ped->targetEntity->matrix;
+  f32 dx = worldPos[0] - m[12];
+  f32 dy = worldPos[1] - m[13];
+  f32 dz = worldPos[2] - m[14];
+  ped->targetOffset[0] = m[0] * dx + m[1] * dy + m[2] * dz;
+  ped->targetOffset[1] = m[4] * dx + m[5] * dy + m[6] * dz;
+  ped->targetOffset[2] = m[8] * dx + m[9] * dy + m[10] * dz;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217f60);
@@ -1876,7 +1813,7 @@ void FUN_002183c0(u64 param_1, u64 param_2)
   u8 auStack_20 [16];
   
   FUN_001d8e20(param_1,auStack_20,param_2);
-  FUN_00217f60(param_1,*(u32 *)((s32)param_1 + 0x1c0),(f32*)auStack_20);
+  SetTaskTargetEntityAndPos((TaskPed*)param_1, *(TaskMatrixEntity**)((s32)param_1 + 0x1c0), (f32*)auStack_20);
   return;
 }
 #else
