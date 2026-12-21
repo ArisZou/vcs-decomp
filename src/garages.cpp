@@ -306,7 +306,11 @@ extern "C" {
     s32 FUN_004789e0(CPool* pool);
     u8 FUN_0047fab0(CPool* pool, void* ent);
 
+#ifdef NON_MATCHING
+    CGarage* CGarage_Construct(CGarage* garage) __asm__("FUN_0041e658");
+#else
     CGarage* FUN_0041e658(CGarage* garage);
+#endif
     void CGarage_Update(CGarage* garage) __asm__("FUN_0041e738");
     void CGarage_UpdateRespray(CGarage* garage) __asm__("FUN_0041ea90");
     void CGarage_UpdateBombShop(CGarage* garage) __asm__("FUN_0041fc10");
@@ -338,8 +342,13 @@ extern "C" {
     void CGarage_BuildRotatedDoorMatrix(f32 fPosition, CGarage* garage, CEntity* pDoor) __asm__("FUN_00424270");
     void CGarage_UpdateCrusherAngle(CGarage* garage) __asm__("FUN_00424350");
     void CGarage_RefreshDoorPointers(CGarage* garage, s32 bCreate) __asm__("FUN_00424490");
+#ifdef NON_MATCHING
+    bool CGarage_DoesCraigNeedThisCar(CGarage* garage, s32 modelIndex, s32 unused, s32 listIndex) __asm__("FUN_00424648");
+    s32 CGarage_MarkThisCarAsCollectedForCraig(CGarage* garage, s32 modelIndex) __asm__("FUN_004246c8");
+#else
     bool FUN_00424648(CGarage* garage, s32 mi, s32 unused, s32 idx);
     s32 FUN_004246c8(CGarage* garage, s32 mi);
+#endif
     void FUN_00424790(CGarage* garage);
     void FUN_004247c0(CGarage* garage);
     f32 FUN_004247e8(f32 x, f32 y, CGarage* garage);
@@ -413,6 +422,40 @@ static inline void UpdateDoorRW(CEntity* pDoor) {
     pDoor->UpdateRwFrame();
 }
 
+#ifdef NON_MATCHING
+CGarage* CGarage_Construct(CGarage* garage) {
+    u32* words = reinterpret_cast<u32*>(garage);
+    words[0] = 0;
+    garage->m_nMaxStoredCars = 4;
+    for (s32 i = 1; i <= 14; i++) {
+        words[i] = 0;
+    }
+    garage->m_eGarageType = 0;
+    garage->m_eGarageState = 0;
+    for (s32 i = 16; i <= 19; i++) {
+        words[i] = 0;
+    }
+    garage->m_bDoor1IsDummy = 0;
+    garage->m_bDoor2IsDummy = 0;
+    for (s32 i = 21; i <= 30; i++) {
+        words[i] = 0;
+    }
+    garage->m_vecSSGaragePos.x = 0.0f;
+    garage->m_vecSSGaragePos.y = 0.0f;
+    garage->m_vecSSGaragePos.z = 0.0f;
+    for (s32 i = 36; i <= 43; i++) {
+        words[i] = 0;
+    }
+    garage->field_B0 = 0;
+    words[45] = 0;
+    garage->field_B8 = 0;
+    words[47] = 0;
+    words[48] = 0;
+    garage->m_nSSGarageState = 0;
+    words[50] = 0;
+    return garage;
+}
+#else
 CGarage* FUN_0041e658(CGarage* garage) {
     u32* p = (u32*)garage;
     p[0] = 0;
@@ -470,6 +513,7 @@ CGarage* FUN_0041e658(CGarage* garage) {
     p[50] = 0;
     return garage;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CGarage_Update(CGarage* garage) {
@@ -1059,7 +1103,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
     switch (garage->m_eGarageState) {
     case GS_OPENED: {
         if (FindPlayerVehicle() != NULL &&
-            FUN_00424648(garage, FindPlayerVehicle()->m_nModelIndex, 0, 0)) {
+            CGarage_DoesCraigNeedThisCar(garage, FindPlayerVehicle()->m_nModelIndex, 0, 0)) {
             garage->m_pTarget = FindPlayerVehicle();
             if (garage->m_pTarget != NULL) {
                 FUN_0036d480(garage->m_pTarget, &garage->m_pTarget);
@@ -1111,7 +1155,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
             CGarage_CalcSmallestDistToGarageDoorSquared(FindPlayerVehicle()->GetPosition().x,
                          FindPlayerVehicle()->GetPosition().y, garage) < 64.0f &&
             FindPlayerVehicle()->GetPosition().z < garage->m_fSupZ &&
-            FUN_00424648(garage, FindPlayerVehicle()->m_nModelIndex, 0, 0) &&
+            CGarage_DoesCraigNeedThisCar(garage, FindPlayerVehicle()->m_nModelIndex, 0, 0) &&
             FindPlayerVehicle()->m_nVehicleCreatedBy != 2) {
             garage->m_eGarageState = GS_OPENING;
         }
@@ -1130,7 +1174,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
                 garage->m_eGarageState = GS_FULLYCLOSED;
                 FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
                 if (garage->m_pTarget != NULL) {
-                    FUN_004246c8(garage, static_cast<CVehicle*>(garage->m_pTarget)->m_nModelIndex);
+                    CGarage_MarkThisCarAsCollectedForCraig(garage, static_cast<CVehicle*>(garage->m_pTarget)->m_nModelIndex);
                     FUN_003e9ec8(garage->m_pTarget);
                     garage->m_pTarget = NULL;
                     CPad::GetPad(0)->DisablePlayerControls &= ~4;
@@ -1143,7 +1187,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
 
     case GS_OPENING:
         if (FindPlayerVehicle() != NULL &&
-            FUN_00424648(garage, FindPlayerVehicle()->m_nModelIndex, 0, 0)) {
+            CGarage_DoesCraigNeedThisCar(garage, FindPlayerVehicle()->m_nModelIndex, 0, 0)) {
             garage->m_pTarget = FindPlayerVehicle();
             if (garage->m_pTarget != NULL) {
                 FUN_0036d480(garage->m_pTarget, &garage->m_pTarget);
@@ -2065,6 +2109,42 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424350);
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424490);
 #endif
 
+#ifdef NON_MATCHING
+bool CGarage_DoesCraigNeedThisCar(CGarage* garage, s32 modelIndex, s32 unused, s32 listIndex) {
+    u32 total = 0;
+    if (garage->m_eGarageType == 6) {
+        listIndex = 0;
+        total = 16;
+    }
+    for (u32 i = 0; i < total; i++) {
+        if (D_0048A688[listIndex * 16 + i] == modelIndex) {
+            return (D_00487450[listIndex] & (1 << i)) == 0;
+        }
+    }
+    return false;
+}
+
+s32 CGarage_MarkThisCarAsCollectedForCraig(CGarage* garage, s32 modelIndex) {
+    u32 total = 0;
+    s32 listIndex = 0;
+    if (garage->m_eGarageType == 6) {
+        listIndex = 0;
+        total = 16;
+    }
+    for (u32 i = 0; i < total; i++) {
+        if (D_0048A688[listIndex * 16 + i] == modelIndex) {
+            D_00487450[listIndex] |= (1 << i);
+            for (u32 j = 0; j < total; j++) {
+                if ((D_00487450[listIndex] & (1 << j)) == 0) {
+                    return 0;
+                }
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 bool FUN_00424648(CGarage* garage, s32 mi, s32 unused, s32 idx) {
     u32 total;
     if (garage->m_eGarageType == 6) {
@@ -2106,6 +2186,7 @@ s32 FUN_004246c8(CGarage* garage, s32 mi) {
     }
     return 0;
 }
+#endif
 
 void FUN_00424790(CGarage* garage) {
     u8 s = garage->m_eGarageState;
