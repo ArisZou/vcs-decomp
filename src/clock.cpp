@@ -43,6 +43,9 @@ public:
     static void Initialise(u32 msPerGameMinute) __asm__("FUN_00228700");
     static void SetGameClock(u8 hours, u8 minutes) __asm__("FUN_00228750");
     static u32 GetGameClockMinutesUntil(u8 hours, u8 minutes) __asm__("FUN_002287a8");
+    static s32 GetIsTimeInRange(u8 hourA, u8 hourB) __asm__("FUN_002287e8");
+    static void Update(void) __asm__("FUN_00228840");
+    static void StoreClock(void) __asm__("FUN_002289f0");
 };
 
 void CClock::Initialise(u32 msPerGameMinute) {
@@ -99,6 +102,48 @@ u32 FUN_002287a8(u8 hours, u8 mins) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CClock::GetIsTimeInRange(u8 hourA, u8 hourB) {
+    if (hourA > hourB) {
+        return D_004CD148 >= hourA || D_004CD148 < hourB;
+    }
+    return D_004CD148 >= hourA && D_004CD148 < hourB;
+}
+
+void CClock::Update(void) {
+    struct CPadState {
+        u8 pad[0xE];
+        s16 rightShoulder1;
+    };
+    CPadState* pad = reinterpret_cast<CPadState*>(FUN_002852a8(1));
+    if (pad->rightShoulder1 != 0) {
+        D_004CD149 += 8;
+        D_004CD348 = GetTimeInMilliseconds();
+        if (D_004CD149 >= 60) {
+            D_004CD149 = 0;
+            D_004CD148++;
+            if (D_004CD148 >= 24) {
+                D_004CD148 = 0;
+            }
+        }
+    } else if (GetTimeInMilliseconds() - D_004CD348 > D_004CD344 || D_0048A618 != 0) {
+        D_004CD149++;
+        D_004CD348 += D_004CD344;
+        if (D_0048A618 != 0) {
+            D_004CD348 = GetTimeInMilliseconds();
+        }
+        if (D_004CD149 >= 60) {
+            D_004CD149 = 0;
+            D_004CD148++;
+            if (D_004CD148 >= 24) {
+                D_004CD148 = 0;
+                D_004CD354++;
+            }
+        }
+    }
+    D_004CD2C4 = 60 * (GetTimeInMilliseconds() - D_004CD348) / D_004CD344;
+}
+#else
 s32 FUN_002287e8(u8 hourA, u8 hourB) {
     if (hourA <= hourB) {
         if (D_004CD148 >= hourA && D_004CD148 < hourB) {
@@ -141,18 +186,28 @@ void FUN_00228840(void) {
     }
     D_004CD2C4 = 60 * (GetTimeInMilliseconds() - D_004CD348) / D_004CD344;
 }
+#endif
 
 void FUN_002289a0(void) {
     f32 v = 1.0f - AbsF((f32)D_004CD148 * (1.0f / 24.0f) - 0.5f);
     D_004CD114 = v * v;
 }
 
+#ifdef NON_MATCHING
+void CClock::StoreClock(void) {
+    D_004CD350 = D_004CD148;
+    D_004CD351 = D_004CD149;
+    D_004CD352 = D_004CD2C4;
+    D_004CD34C = 1;
+}
+#else
 void FUN_002289f0(void) {
     D_004CD350 = D_004CD148;
     D_004CD351 = D_004CD149;
     D_004CD352 = D_004CD2C4;
     D_004CD34C = 1;
 }
+#endif
 
 void FUN_00228a30(void) {
     D_004CD148 = D_004CD350;
