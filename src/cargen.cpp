@@ -2668,7 +2668,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8838);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d88d0(CRunningScript* script) {
+s64 ScriptCommand_GetNumCarColours(CRunningScript* script) __asm__("FUN_003d88d0");
+s64 ScriptCommand_GetNumCarColours(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     CVehicleModelInfo* model = (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->m_nModelIndex);
@@ -2682,12 +2683,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d88d0);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d8968(CRunningScript* script) {
+s64 ScriptCommand_PopCarBonnet(CRunningScript* script) __asm__("FUN_003d8968");
+s64 ScriptCommand_PopCarBonnet(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     if (veh->m_damageManager.GetDoorStatus(DOOR_BONNET) != 0 &&
         veh->m_aCarNodes[CAR_BONNET] != NULL) {
-        FUN_003f47b0(&veh->m_damageManager, DOOR_BONNET, 3);
+        veh->m_damageManager.SetDoorStatus(DOOR_BONNET, DOOR_STATUS_MISSING);
         FUN_003f2340(veh, veh->m_aCarNodes[CAR_BONNET], 0);
     }
     return 0;
@@ -2699,7 +2701,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8968);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d8a00(CRunningScript* script) {
+s64 ScriptCommand_TriggerCarEffectAtOffset(CRunningScript* script) __asm__("FUN_003d8a00");
+s64 ScriptCommand_TriggerCarEffectAtOffset(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     veh->m_nUnk360 = D_0050DEF8[1];
