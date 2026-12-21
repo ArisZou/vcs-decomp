@@ -1691,7 +1691,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4490);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d45c0(u8* script) {
+s32 ScriptSetFlag48A180FromInverseParam(u8* script) __asm__("FUN_002d45c0");
+s32 ScriptSetFlag48A180FromInverseParam(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     D_0048A180 = (D_0050DEF8[0] == 0) ? 1 : 0;
     return 0;
@@ -1703,7 +1704,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d45c0);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D4618);
 
 #ifdef NON_MATCHING
-s32 FUN_002d46f0(u8* script) {
+s32 ScriptPedTriggerEvent2FAD18(u8* script) __asm__("FUN_002d46f0");
+s32 ScriptPedTriggerEvent2FAD18(u8* script) {
     FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     FUN_00237fb0(ped);
