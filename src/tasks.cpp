@@ -95,6 +95,7 @@ extern "C" {
     extern u64 D_004ABFD0[];
     extern char D_004AC130[];
     extern char D_004AC148[];
+    extern char D_004AC150[];
     extern u32 D_004AD090[];
     extern u32 D_004AD0A0[];
     extern u32 D_004AD0D0[];
@@ -726,9 +727,9 @@ extern "C" {
     void PushLuaVector3(u32 x = 0, u32 y = 0, u32 z = 0, u64 luaState = 0) __asm__("FUN_0021a210");
     void PushLuaVector3Ptr(u64 luaState = 0, u32* vec = 0) __asm__("FUN_0021a2b0");
     u64 ReadLuaVector3(u64 outVec = 0, u64 luaState = 0, s32 stackIndex = 0, s64 allowEntity = 0) __asm__("FUN_0021a2d8");
-    s32 FUN_0021a520(u64 param_1 = 0, u64 param_2 = 0);
-    u64 FUN_0021a7a8(u64 param_1 = 0, u64 param_2 = 0, u64 param_3 = 0);
-    u32 FUN_0021a960(u64 param_1 = 0);
+    s32 ReadLuaColorRGBA(u64 luaState = 0, u64 stackIndex = 0) __asm__("FUN_0021a520");
+    u64 ReadLuaVector3OrScalar(u64 outVec = 0, u64 luaState = 0, u64 stackIndex = 0) __asm__("FUN_0021a7a8");
+    u32 LuaGetTableIntAtIndex(u64 luaState = 0) __asm__("FUN_0021a960");
     u32 FUN_0021a9b8(u64 param_1 = 0);
     u32 FUN_0021a9e8(u64 _a0 = 0, u64 _a1 = 0);
     u32 FUN_0021aa78(u64 param_1 = 0);
@@ -3176,131 +3177,107 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a2d8);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_0021a520(u64 param_1, u64 param_2)
+static inline u32 ClampColorChannel(f32 value)
 {
-  s32 iVar1;
-  s32 iVar2;
-  s32 iVar3;
-  s64 lVar4;
-  u64 uVar5;
-  s32 iVar6;
-  f32 fVar7;
-  u32 uVar8;
-  
-  lVar4 = FUN_00109a20();
-  if (lVar4 == 0) {
-    uVar5 = FUN_00109770(param_1);
-    lVar4 = FUN_00109970(param_1,param_2);
-    if (lVar4 != 5) {
-      FUN_00109f28(param_1,0x4ac150);
-      FUN_0010a190(param_1,0xffffffffffffd8efULL);
-      FUN_00109928(param_1,param_2);
-      FUN_0010a1e0(param_1,0xfffffffffffffffeULL);
-      param_2 = FUN_00109770(param_1);
-    }
-    FUN_0010a228(param_1,param_2,1);
-    fVar7 = (f32)FUN_00109b90(param_1,0xffffffffffffffffULL);
-    uVar8 = 0;
-    if (0.0f <= fVar7) {
-      uVar8 = (s32)fVar7 * (u32)(fVar7 < 255.0f) | (u32)(fVar7 >= 255.0f) * 0x437f0000;
-    }
-    iVar6 = FUN_0030c984(uVar8);
-    FUN_0010a228(param_1,param_2,2);
-    fVar7 = (f32)FUN_00109b90(param_1,0xffffffffffffffffULL);
-    if (fVar7 < 0.0f) {
-      uVar8 = 0;
-    }
-    else {
-      uVar8 = (s32)fVar7 * (u32)(fVar7 < 255.0f) | (u32)(fVar7 >= 255.0f) * 0x437f0000;
-    }
-    iVar1 = FUN_0030c984(uVar8);
-    FUN_0010a228(param_1,param_2,3);
-    fVar7 = (f32)FUN_00109b90(param_1,0xffffffffffffffffULL);
-    if (fVar7 < 0.0f) {
-      uVar8 = 0;
-    }
-    else {
-      uVar8 = (s32)fVar7 * (u32)(fVar7 < 255.0f) | (u32)(fVar7 >= 255.0f) * 0x437f0000;
-    }
-    iVar2 = FUN_0030c984(uVar8);
-    FUN_0010a228(param_1,param_2,4);
-    lVar4 = FUN_00109a20(param_1,0xffffffffffffffffULL);
-    if (lVar4 == 0) {
-      iVar3 = 0xff;
-    }
-    else {
-      fVar7 = (f32)FUN_00109b90(param_1,0xffffffffffffffffULL);
-      if (fVar7 < 0.0f) {
-        uVar8 = 0;
-      }
-      else {
-        uVar8 = (s32)fVar7 * (u32)(fVar7 < 255.0f) | (u32)(fVar7 >= 255.0f) * 0x437f0000;
-      }
-      iVar3 = FUN_0030c984(uVar8);
-    }
-    FUN_00109788(param_1,uVar5);
-    iVar6 = iVar3 + iVar2 * 0x100 + iVar1 * 0x10000 + iVar6 * 0x1000000;
+  if (value < 0.0f) {
+    return 0;
   }
-  else {
-    fVar7 = (f32)FUN_0019a318(param_1,param_2);
-    iVar6 = (s32)fVar7;
+  if (value >= 255.0f) {
+    return 0x437f0000;
   }
-  return iVar6;
+  return (u32)(s32)value;
+}
+
+s32 ReadLuaColorRGBA(u64 luaState, u64 stackIndex)
+{
+  if (FUN_00109a20(luaState, stackIndex) != 0) {
+    f32 packed = (f32)FUN_0019a318(luaState, stackIndex);
+    return (s32)packed;
+  }
+
+  u64 savedTop = FUN_00109770(luaState);
+  if (FUN_00109970(luaState, stackIndex) != 5) {
+    FUN_00109f28(luaState, (u32)&D_004AC150);
+    FUN_0010a190(luaState, 0xffffffffffffd8efULL);
+    FUN_00109928(luaState, stackIndex);
+    FUN_0010a1e0(luaState, 0xfffffffffffffffeULL);
+    stackIndex = FUN_00109770(luaState);
+  }
+
+  FUN_0010a228(luaState, stackIndex, 1);
+  f32 rVal = (f32)FUN_00109b90(luaState, 0xffffffffffffffffULL);
+  s32 r = FUN_0030c984(ClampColorChannel(rVal));
+
+  FUN_0010a228(luaState, stackIndex, 2);
+  f32 gVal = (f32)FUN_00109b90(luaState, 0xffffffffffffffffULL);
+  s32 g = FUN_0030c984(ClampColorChannel(gVal));
+
+  FUN_0010a228(luaState, stackIndex, 3);
+  f32 bVal = (f32)FUN_00109b90(luaState, 0xffffffffffffffffULL);
+  s32 b = FUN_0030c984(ClampColorChannel(bVal));
+
+  FUN_0010a228(luaState, stackIndex, 4);
+  s32 a;
+  if (FUN_00109a20(luaState, 0xffffffffffffffffULL) == 0) {
+    a = 0xff;
+  } else {
+    f32 aVal = (f32)FUN_00109b90(luaState, 0xffffffffffffffffULL);
+    a = FUN_0030c984(ClampColorChannel(aVal));
+  }
+
+  FUN_00109788(luaState, savedTop);
+  return a + b * 0x100 + g * 0x10000 + r * 0x1000000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a520);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021a7a8(u64 param_1, u64 param_2, u64 param_3)
+u64 ReadLuaVector3OrScalar(u64 outVec, u64 luaState, u64 stackIndex)
 {
-  s64 lVar1;
-  u32 *puVar2;
-  f32 uStack_30;
-  f32 uStack_2c;
-  f32 uStack_28;
-  u32 uStack_24;
-  
-  lVar1 = FUN_00109970(param_2,param_3);
-  if (lVar1 == 5) {
-    FUN_0010a228(param_2,param_3,1);
-    uStack_30 = FUN_0019a318(param_2,0xffffffffffffffffULL);
-    FUN_0010a228(param_2,param_3,2);
-    lVar1 = FUN_00109a20(param_2,0xffffffffffffffffULL);
-    uStack_2c = uStack_30;
-    if (lVar1 != 0) {
-      uStack_2c = FUN_00109b90(param_2,0xffffffffffffffffULL);
+  f32 x;
+  f32 y;
+  f32 z;
+
+  if (FUN_00109970(luaState, stackIndex) == 5) {
+    FUN_0010a228(luaState, stackIndex, 1);
+    x = FUN_0019a318(luaState, 0xffffffffffffffffULL);
+
+    FUN_0010a228(luaState, stackIndex, 2);
+    y = x;
+    if (FUN_00109a20(luaState, 0xffffffffffffffffULL) != 0) {
+      y = FUN_00109b90(luaState, 0xffffffffffffffffULL);
     }
-    FUN_0010a228(param_2,param_3,3);
-    lVar1 = FUN_00109a20(param_2,0xffffffffffffffffULL);
-    uStack_28 = uStack_30;
-    if (lVar1 != 0) {
-      uStack_28 = FUN_00109b90(param_2,0xffffffffffffffffULL);
+
+    FUN_0010a228(luaState, stackIndex, 3);
+    z = x;
+    if (FUN_00109a20(luaState, 0xffffffffffffffffULL) != 0) {
+      z = FUN_00109b90(luaState, 0xffffffffffffffffULL);
     }
-    FUN_00109788(param_2,0xfffffffffffffffcULL);
+
+    FUN_00109788(luaState, 0xfffffffffffffffcULL);
+  } else {
+    x = FUN_0019a318(luaState, stackIndex);
+    y = x;
+    z = x;
   }
-  else {
-    uStack_30 = FUN_0019a318(param_2,param_3);
-    uStack_2c = uStack_30;
-    uStack_28 = uStack_30;
-  }
-  puVar2 = (u32 *)param_1;
-  *(f32*)puVar2 = uStack_30;
-  *(f32*)&puVar2[1] = uStack_2c;
-  *(f32*)&puVar2[2] = uStack_28;
-  puVar2[3] = uStack_24;
-  return param_1;
+
+  f32* dst = (f32*)outVec;
+  dst[0] = x;
+  dst[1] = y;
+  dst[2] = z;
+  dst[3] = 0.0f;
+  return outVec;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a7a8);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021A8C8);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_0021a960(u64 param_1)
+u32 LuaGetTableIntAtIndex(u64 luaState)
 {
-  f32 fVar1;
-  
-  fVar1 = (f32)FUN_00109b90(param_1,1);
-  FUN_00109e80((f32)*(s32 *)(&D_006EDFEC + (s32)fVar1 * 4),param_1);
+  s32 index = (s32)FUN_00109b90(luaState, 1);
+  s32* table = (s32*)D_006EDFEC;
+  FUN_00109e80((f32)table[index], luaState);
   return 1;
 }
 #else
