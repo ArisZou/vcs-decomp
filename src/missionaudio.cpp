@@ -28,6 +28,7 @@ public:
     void SetObjective(s32 objective, void* entity) __asm__("FUN_003bb670");
     void SetObjective(s32 objective, const CVector& target) __asm__("FUN_003bc148");
     void SetObjective(s32 objective, const CVector& target, f32 radius) __asm__("FUN_003bbd68");
+    void SetObjective(s32 objective, s16 param1, s16 param2) __asm__("FUN_003bc028");
     void ClearObjective() __asm__("FUN_003bc778");
 };
 
@@ -1046,16 +1047,17 @@ s32 FUN_0010c5b8(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0010c650(u8* script) {
-    f32 pos[3];
-    FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    pos[0] = D_0050DEF8[1].f;
-    pos[1] = D_0050DEF8[2].f;
-    u8* player = (u8*)FUN_0024a430();
-    pos[2] = (*(f32*)(player + 0x38) - 1.04f) + 0.1f;
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bc148(ped, 49, pos);
+s32 CmdSetCharObjSprintToCoord(CRunningScript* script) __asm__("FUN_0010c650");
+s32 CmdSetCharObjSprintToCoord(CRunningScript* script) {
+    CVector pos;
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    pos.x = D_0050DEF8[1].f;
+    pos.y = D_0050DEF8[2].f;
+    CPed* player = static_cast<CPed*>(FUN_0024a430());
+    pos.z = (player->m_vecPos.z - 1.04f) + 0.1f;
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(49, pos); // OBJECTIVE_SPRINT_TO_AREA
     return 0;
 }
 #else
@@ -1064,11 +1066,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c650);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c720(u8* script) {
-    FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bc028(ped, 30, (s16)D_0050DEF8[1].i, (s16)D_0050DEF8[2].i);
+s32 CmdSetCharObjFollowRoute(CRunningScript* script) __asm__("FUN_0010c720");
+s32 CmdSetCharObjFollowRoute(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(30, static_cast<s16>(D_0050DEF8[1].i), static_cast<s16>(D_0050DEF8[2].i)); // OBJECTIVE_FOLLOW_ROUTE
     return 0;
 }
 #else
@@ -1076,16 +1079,17 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c720);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010c7a0(u8* script) {
-    f32 pos[3];
-    FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    pos[0] = D_0050DEF8[1].f;
-    pos[1] = D_0050DEF8[2].f;
-    u8* player = (u8*)FUN_0024a430();
-    pos[2] = (*(f32*)(player + 0x38) - 1.04f) + 0.1f;
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bc148(ped, 25, pos);
+s32 CmdSetCharObjRunToCoord(CRunningScript* script) __asm__("FUN_0010c7a0");
+s32 CmdSetCharObjRunToCoord(CRunningScript* script) {
+    CVector pos;
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    pos.x = D_0050DEF8[1].f;
+    pos.y = D_0050DEF8[2].f;
+    CPed* player = static_cast<CPed*>(FUN_0024a430());
+    pos.z = (player->m_vecPos.z - 1.04f) + 0.1f;
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(25, pos); // OBJECTIVE_RUN_TO_AREA
     return 0;
 }
 #else
