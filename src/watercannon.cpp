@@ -56,9 +56,9 @@ extern "C" {
     void FUN_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir);
     void CWaterCannon_Render(CWaterCannon* self) __asm__("FUN_00186d30");
     void CWaterCannon_PushPeds(CWaterCannon* self) __asm__("FUN_00187250");
-    void FUN_00187770(void);
-    void FUN_001877d0(u32 id, const CVectorPad* pos, const CVectorPad* dir);
-    void FUN_001878f0(void);
+    void CWaterCannons_Init(void) __asm__("FUN_00187770");
+    void CWaterCannons_UpdateOne(u32 id, const CVectorPad* pos, const CVectorPad* dir) __asm__("FUN_001877d0");
+    void CWaterCannons_Update(void) __asm__("FUN_001878f0");
     void FUN_00187960(void);
 }
 
@@ -356,6 +356,45 @@ INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186d30);
 INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00187250);
 #endif
 
+#ifdef NON_MATCHING
+// 0x00187770: CWaterCannons::Init()
+void CWaterCannons_Init(void) {
+    for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
+        CWaterCannon_Init(&D_004E3A60[i]);
+    }
+}
+
+// 0x001877d0: CWaterCannons::UpdateOne(unsigned int, CVector*, CVector*)
+void CWaterCannons_UpdateOne(u32 id, const CVectorPad* pos, const CVectorPad* dir) {
+    s16 n = 0;
+    while (n < NUM_WATERCANNONS && D_004E3A60[n].m_nId != id) {
+        n++;
+    }
+    if (n < NUM_WATERCANNONS) {
+        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+        return;
+    }
+
+    n = 0;
+    while (n < NUM_WATERCANNONS && D_004E3A60[n].m_nId != 0) {
+        n++;
+    }
+    if (n < NUM_WATERCANNONS) {
+        CWaterCannon_Init(&D_004E3A60[n]);
+        D_004E3A60[n].m_nId = id;
+        FUN_00186cb8(&D_004E3A60[n], pos, dir);
+    }
+}
+
+// 0x001878f0: CWaterCannons::Update()
+void CWaterCannons_Update(void) {
+    for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
+        if (D_004E3A60[i].m_nId != 0) {
+            CWaterCannon_Update_OncePerFrame(&D_004E3A60[i], i);
+        }
+    }
+}
+#else
 // 0x00187770: CWaterCannons::Init()
 extern "C" void FUN_00187770(void) {
     for (s16 i = 0; i < NUM_WATERCANNONS; i++) {
@@ -393,6 +432,7 @@ extern "C" void FUN_001878f0(void) {
         }
     }
 }
+#endif
 
 // 0x00187960: CWaterCannons::Render()
 extern "C" void FUN_00187960(void) {
