@@ -102,7 +102,9 @@ extern "C" {
     void FUN_003af160(void* text, s32 a, u16 b, s32 c, s32 d);
     void FUN_003af508(void* text, s32 a, u16 b);
     void FUN_003af608(void* text, s32 a, u16 b);
-    bool FUN_003d8fe0(CVehicle* veh, s32 param);
+    bool IsVehicleDoingStunt(CVehicle* veh, s32 checkStoppie) __asm__("FUN_003d8fe0");
+    s64 CommandDetachCarDoor(CRunningScript* script) __asm__("FUN_003d9218");
+    s64 CommandGetCarNextPathNodeCoords(CRunningScript* script) __asm__("FUN_003d9378");
     s32 FUN_00255168(CRunningScript* script, u32* pIp, s16 count);
     void FUN_00254ab0(void* p, s32 v);
     void FUN_002549b0(f32 radius, void* self, s32 carHandle, u32 checkTime, CRunningScript* script);
@@ -2869,18 +2871,18 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8f90);
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-bool FUN_003d8fe0(CVehicle* veh, s32 param) {
+bool IsVehicleDoingStunt(CVehicle* veh, s32 checkStoppie) {
     if (veh == NULL)
         return false;
-    s32 type = veh->m_vehType;
-    if (type != 6 && type != 8)
+    s32 vehType = veh->m_vehType;
+    if (vehType != 6 && vehType != 8)
         return false;
-    if (((veh->m_nFlags >> 28) & 0x1F) == 5)
+    if (((veh->m_nFlags >> 28) & 0x1F) == STATUS_WRECKED)
         return false;
-    CPlayerInfo* info = FUN_00237fb0(FUN_0024a430());
-    u32 value = (param == 0) ? (u32)info->m_nLastTimeCarSpentOnTwoWheels
-                             : *(u32*)&info->m_nDistanceTravelledOnStoppie;
-    return value > 50;
+    CPlayerInfo* playerInfo = FUN_00237fb0(FUN_0024a430());
+    u32 stuntValue = (checkStoppie == 0) ? (u32)playerInfo->m_nLastTimeCarSpentOnTwoWheels
+                                         : *(u32*)&playerInfo->m_nDistanceTravelledOnStoppie;
+    return stuntValue > 50;
 }
 #else
 __asm__(".balign 8\n");
@@ -2892,7 +2894,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8fe0);
 s64 FUN_003d9068(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    script->UpdateCompareFlag(FUN_003d8fe0(veh, 1));
+    script->UpdateCompareFlag(IsVehicleDoingStunt(veh, 1));
     return 0;
 }
 #else
@@ -2905,7 +2907,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9068);
 s64 FUN_003d9140(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    script->UpdateCompareFlag(FUN_003d8fe0(veh, 0));
+    script->UpdateCompareFlag(IsVehicleDoingStunt(veh, 0));
     return 0;
 }
 #else
@@ -2915,14 +2917,14 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9140);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d9218(CRunningScript* script) {
+s64 CommandDetachCarDoor(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    s32 index = D_0050DEF8[1];
-    s32 type = veh->m_vehType;
-    if (type == 0 || type == 4 || type == 5) {
-        FUN_003f47b0(&veh->m_damageManager, D_004BE2E0[index], 3);
-        FUN_003f2340(veh, veh->m_aCarNodes[D_004BE2F0[index]], 0);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    s32 doorIndex = D_0050DEF8[1];
+    s32 vehType = veh->m_vehType;
+    if (vehType == 0 || vehType == 4 || vehType == 5) {
+        FUN_003f47b0(&veh->m_damageManager, D_004BE2E0[doorIndex], DOOR_STATUS_MISSING);
+        FUN_003f2340(veh, veh->m_aCarNodes[D_004BE2F0[doorIndex]], 0);
     }
     return 0;
 }
@@ -2948,15 +2950,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9320);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d9378(CRunningScript* script) {
+s64 CommandGetCarNextPathNodeCoords(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     f32 pos[3];
     FUN_002d13d0(&veh->AutoPilot, D_0050DEF8[1], pos);
-    f32* params = (f32*)D_0050DEF8;
-    params[0] = pos[0];
-    params[1] = pos[1];
-    params[2] = pos[2];
+    f32* outParams = reinterpret_cast<f32*>(D_0050DEF8);
+    outParams[0] = pos[0];
+    outParams[1] = pos[1];
+    outParams[2] = pos[2];
     FUN_00254f70(script, &script->m_nIp, 3);
     return 0;
 }
