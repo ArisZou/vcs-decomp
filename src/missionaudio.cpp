@@ -2152,14 +2152,14 @@ static s32 luaB_tonumber(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ebb8);
 #endif
 #ifdef NON_MATCHING
-// luaB_tonumber
-void FUN_0010ed30(void* L) {
-    s32 base = (s32)FUN_0019a390(L, 2, 1.0f);
+void luaB_error(void* L) __asm__("FUN_0010ed30");
+void luaB_error(void* L) {
+    s32 level = (s32)FUN_0019a390(L, 2, 1.0f);
     FUN_0019a1c8(L, 1);
-    if (FUN_00109a78(L, 1) == 0 || base == 0) {
+    if (FUN_00109a78(L, 1) == 0 || level == 0) {
         FUN_00109928(L, 1);
     } else {
-        FUN_00199e30(L, base);
+        FUN_00199e30(L, level);
         FUN_00109928(L, 1);
         FUN_0010a8c0(L, 2);
     }
@@ -2169,7 +2169,8 @@ void FUN_0010ed30(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ed30);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_0010edd8(void* L) {
+s32 luaB_getmetatable(void* L) __asm__("FUN_0010edd8");
+s32 luaB_getmetatable(void* L) {
     FUN_0019a1c8(L, 1);
     if (FUN_0010a300(L, 1) != 0)
         FUN_0019a3e8(L, 1, D_00499A98);
@@ -2181,8 +2182,8 @@ s32 FUN_0010edd8(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010edd8);
 #endif
 #ifdef NON_MATCHING
-// luaB_setmetatable
-s32 FUN_0010ee38(void* L) {
+s32 luaB_setmetatable(void* L) __asm__("FUN_0010ee38");
+s32 luaB_setmetatable(void* L) {
     u32 type = FUN_00109970(L, 2);
     FUN_0019a178(L, 1, 5);
     if (type != 0 && type != 5)
