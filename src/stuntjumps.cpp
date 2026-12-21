@@ -1605,13 +1605,20 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272318);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002723a0(s32 ch, s32 a1, s32 a2, s32 a3, s32 a4, u32 sqwc0, s32 sqwc1) {
-    u32 val = (a1 != 0);
-    if (a2 != 0) val |= 0x40;
-    if (a3 != 0) val |= 0x80;
-    REG_DMAC_SQWC = sqwc0 | (sqwc1 << 0x10);
-    if (a4 != 0) val |= 8;
-    D_00510410[ch] = val;
+void DmaSetChannelConfig(s32 channel, s32 dir, s32 mod, s32 tte, s32 asp, u32 sqwc0, s32 sqwc1) __asm__("FUN_002723a0");
+void DmaSetChannelConfig(s32 channel, s32 dir, s32 mod, s32 tte, s32 asp, u32 sqwc0, s32 sqwc1) {
+    u32 chcr = (dir != 0) ? 1u : 0u;
+    if (mod != 0) {
+        chcr |= 0x40u;
+    }
+    if (tte != 0) {
+        chcr |= 0x80u;
+    }
+    REG_DMAC_SQWC = sqwc0 | (static_cast<u32>(sqwc1) << 16);
+    if (asp != 0) {
+        chcr |= 0x08u;
+    }
+    D_00510410[channel] = chcr;
 }
 #else
 __asm__(".balign 8\n");
@@ -1672,7 +1679,10 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272480);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_00272510(const void* path, const char* mode) {
+void* BufferedFileOpen(const void* path, const char* mode) __asm__("FUN_00272510");
+void* BufferedFileOpen(const void* path, const char* mode) {
+    (void)path;
+    (void)mode;
     return NULL;
 }
 #else
@@ -1691,43 +1701,57 @@ u32 FUN_00272628(void* f) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00272670(s32 dst, s32 size, s32 count, u32* f) {
-    u32 total = (u32)(count * size);
-    u32 done = 0;
-    while (done < total) {
-        u32 block = f[2];
-        u32 pos;
-        if ((f[1] & 0xffff8000) == block) {
-            pos = f[1];
+struct BufferedFile {
+    void* handle;     // 0x00
+    u32 position;     // 0x04
+    u32 blockOffset;  // 0x08
+    u32 bytesInBlock; // 0x0c
+    u8* buffer;       // 0x10
+};
+
+u32 BufferedFileRead(u8* dst, s32 size, s32 count, BufferedFile* file) __asm__("FUN_00272670");
+u32 BufferedFileRead(u8* dst, s32 size, s32 count, BufferedFile* file) {
+    const u32 kBlockSize = 0x8000u;
+    const u32 kBlockMask = 0xffff8000u;
+
+    u32 totalBytes = static_cast<u32>(count * size);
+    u32 bytesRead = 0;
+    while (bytesRead < totalBytes) {
+        u32 blockOffset = file->blockOffset;
+        u32 position;
+        if ((file->position & kBlockMask) == blockOffset) {
+            position = file->position;
         } else {
-            if (f[4] == 0) {
-                f[4] = (u32)FUN_002bd178(0x8000);
+            if (file->buffer == NULL) {
+                file->buffer = static_cast<u8*>(FUN_002bd178(kBlockSize));
             }
-            pos = f[1];
-            f[2] = pos & 0xffff8000;
-            FUN_00220730((void*)f[0], pos & 0xffff8000, 0);
-            s32 fsize = FUN_00220750((void*)f[0]);
-            s32 chunk = 0x8000;
-            if (fsize - (s32)f[2] < 0x8001) {
-                chunk = fsize - (s32)f[2];
+            position = file->position;
+            file->blockOffset = position & kBlockMask;
+            FUN_00220730(file->handle, static_cast<s32>(file->blockOffset), 0);
+            s32 fileSize = FUN_00220750(file->handle);
+            s32 remaining = fileSize - static_cast<s32>(file->blockOffset);
+            s32 chunk = static_cast<s32>(kBlockSize);
+            if (remaining < static_cast<s32>(kBlockSize) + 1) {
+                chunk = remaining;
             }
-            f[3] = FUN_00220778((void*)f[0], (void*)f[4], chunk);
-            block = f[2];
-            pos = f[1];
+            file->bytesInBlock = FUN_00220778(file->handle, file->buffer, chunk);
+            blockOffset = file->blockOffset;
+            position = file->position;
         }
-        s32 avail = (s32)f[3] - (s32)(pos - block);
-        if (avail == 0) {
-            return done;
+        u32 offsetInBlock = position - blockOffset;
+        s32 available = static_cast<s32>(file->bytesInBlock) - static_cast<s32>(offsetInBlock);
+        if (available == 0) {
+            return bytesRead;
         }
-        s32 toCopy = (s32)(total - done);
-        if (avail < toCopy) {
-            toCopy = avail;
+        s32 toCopy = static_cast<s32>(totalBytes - bytesRead);
+        if (available < toCopy) {
+            toCopy = available;
         }
-        FUN_0045ce10((void*)(dst + done), (void*)(f[4] + (pos - block)), toCopy);
-        done += (u32)toCopy;
-        f[1] += (u32)toCopy;
+        FUN_0045ce10(dst + bytesRead, file->buffer + offsetInBlock, toCopy);
+        bytesRead += static_cast<u32>(toCopy);
+        file->position += static_cast<u32>(toCopy);
     }
-    return done;
+    return bytesRead;
 }
 #else
 __asm__(".balign 8\n");
