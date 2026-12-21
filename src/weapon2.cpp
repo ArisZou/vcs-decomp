@@ -3087,16 +3087,18 @@ void FilterInvalidLockOnTargets(CWeapon2Ped* ped) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d70f0);
 #endif
 
+void FilterInvalidLockOnTargetsAlt(CWeapon2Ped* ped) __asm__("FUN_002d7198");
+
 #ifdef NON_MATCHING
-void FUN_002d7198(s32 param_1) {
-    s32 head = *(s32*)(*(s32*)(param_1 + 0xCEC) + 0x1774);
-    for (s32* node = *(s32**)head; node != (s32*)head; node = (s32*)*node) {
-        if ((*(u64*)(node[4] + 0x48) & 0xE) == 6) {
-            if (FUN_002d6650((s32)(node + 2)) != 0) {
-                node[8] = 1;
+void FilterInvalidLockOnTargetsAlt(CWeapon2Ped* ped) {
+    CWeapon2TargetNode* head = ped->m_pTargetList->m_pHead;
+    for (CWeapon2TargetNode* node = head->m_pNext; node != head; node = node->m_pNext) {
+        if ((node->m_pEntity->m_nFlags & 0xE) == 6) {
+            if (FUN_002d6650((s32)node->m_targetData) != 0) {
+                node->m_bFilteredOut = 1;
             }
         } else {
-            node[8] = 1;
+            node->m_bFilteredOut = 1;
         }
     }
 }
@@ -3104,89 +3106,154 @@ void FUN_002d7198(s32 param_1) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7198);
 #endif
 
-void FUN_002d7628(f32 param_1, s32 param_2, s32 param_3);
+struct CWeapon2LockOnWeaponInfo {
+    u8 m_pad0[0x08];
+    f32 m_fRange; // 0x08
+};
+
+struct CWeapon2LockOnVehicle {
+    u8 m_pad0[0x354];
+    s32 m_nVehicleType; // 0x354
+};
+
+struct CWeapon2LockOnEntity {
+    u8 m_pad0[0x10];
+    f32 m_fForwardX; // 0x10
+    f32 m_fForwardY; // 0x14
+    u8 m_pad18[0x30 - 0x18];
+    f32 m_fPosX;     // 0x30
+    f32 m_fPosY;     // 0x34
+};
+
+struct CWeapon2LockOnObject {
+    u8 m_pad0[0x1E0];
+    u64 m_nObjectFlags; // 0x1E0
+};
+
+struct CWeapon2LockOnCandidateNode {
+    CWeapon2LockOnCandidateNode* m_pNext; // 0x00
+    CWeapon2LockOnCandidateNode* m_pPrev; // 0x04
+    f32 m_fDirX;                          // 0x08
+    f32 m_fDirY;                          // 0x0C
+    CWeapon2LockOnEntity* m_pEntity;      // 0x10
+    f32 m_fDist;                          // 0x14
+    f32 m_fAngleY;                        // 0x18
+    f32 m_fAngleToForward;                // 0x1C
+    s32 m_bFilteredOut;                   // 0x20
+};
+
+struct CWeapon2LockOnList {
+    u8 m_pad0[0x1770];
+    u8 m_listHeader[0x04];              // 0x1770 (6000)
+    CWeapon2LockOnCandidateNode* m_pHead; // 0x1774
+};
+
+struct CWeapon2LockOnWeapon {
+    s32 m_eWeaponType; // 0x00
+    u8 m_pad04[0x18];
+};
+
+struct CWeapon2LockOnPed {
+    u8 m_pad0[0x10];
+    f32 m_fForwardX;                          // 0x10
+    f32 m_fForwardY;                          // 0x14
+    u8 m_pad18[0x30 - 0x18];
+    f32 m_fPosX;                              // 0x30
+    f32 m_fPosY;                              // 0x34
+    u8 m_pad38[0x1D0 - 0x38];
+    u64 m_nPedFlags;                          // 0x1D0
+    u8 m_pad1D8[0x2A4 - 0x1D8];
+    CWeapon2LockOnPed* m_pOwner;              // 0x2A4
+    u8 m_pad2A8[0x480 - 0x2A8];
+    CWeapon2LockOnVehicle* m_pVehicle;        // 0x480
+    u8 m_pad484[0x578 - 0x484];
+    CWeapon2LockOnWeapon m_aWeapons[10];      // 0x578
+    u8 m_pad690[0x6F8 - 0x690];
+    CWeapon2LockOnPed* m_apNearPeds[32];      // 0x6F8
+    u8 m_pad778[0x77A - 0x778];
+    u16 m_nNumNearPeds;                       // 0x77A
+    u8 m_pad77C[0x789 - 0x77C];
+    s8 m_nCurrentWeaponSlot;                  // 0x789
+    u8 m_pad78A[0x820 - 0x78A];
+    CWeapon2LockOnPed* m_pCurrentTarget;      // 0x820
+    u8 m_pad824[0x8C4 - 0x824];
+    s32 m_nPedState;                          // 0x8C4
+    u8 m_pad8C8[0xC78 - 0x8C8];
+    s32 m_anTargetObjects[4];                 // 0xC78
+    u8 m_padC88[0xCEC - 0xC88];
+    CWeapon2LockOnList* m_pTargetList;        // 0xCEC
+    u8 m_padCF0[0xD14 - 0xCF0];
+    CWeapon2LockOnPed* m_pFallbackTarget;     // 0xD14
+};
+
+s32 BuildLockOnTargetList(CWeapon2LockOnPed* ped) __asm__("FUN_002d7240");
+void AddLockOnTargetCandidate(f32 maxRange, CWeapon2LockOnPed* shooter, CWeapon2LockOnEntity* candidate) __asm__("FUN_002d7628");
 
 #ifdef NON_MATCHING
-s32 FUN_002d7240(s32 param_1) {
-    FUN_00470150(*(s32*)(param_1 + 0xCEC) + 6000);
-    s32 wi = FUN_00407120(*(s32*)(*(s8*)(param_1 + 0x789) * 0x1C + param_1 + 0x578));
-    f32 range = *(f32*)(wi + 8);
+static inline void TryAddPedLockOnCandidate(f32 range, CWeapon2LockOnPed* shooter, CWeapon2LockOnPed* candidate) {
+    s32 state = candidate->m_nPedState;
+    CWeapon2LockOnPed* preferredTarget = (D_00489F80 == 0) ? shooter->m_pFallbackTarget : shooter->m_pCurrentTarget;
+    if ((state == 0x39 || state == 0x3A) && candidate != preferredTarget) {
+        return;
+    }
+    if (D_00489F80 == 0 && (state == 0x2D || state == 0x30 || state == 0x2E)) {
+        return;
+    }
+    CWeapon2LockOnPed* currentTarget = shooter->m_pCurrentTarget;
+    if (FUN_00219d50((s32)candidate) == 0 ||
+        (candidate->m_pVehicle != NULL && candidate->m_pVehicle->m_nVehicleType == 6)) {
+        if (candidate->m_pOwner == shooter && (candidate->m_nPedFlags & 0x200000000000000ULL) == 0) {
+            // Skip own ped unless flagged
+        } else if ((candidate->m_nPedFlags & 0x10000000000ULL) == 0) {
+            AddLockOnTargetCandidate(range, shooter, (CWeapon2LockOnEntity*)candidate);
+            return;
+        }
+    }
+    if (candidate == currentTarget) {
+        AddLockOnTargetCandidate(range, shooter, (CWeapon2LockOnEntity*)candidate);
+    }
+}
+
+s32 BuildLockOnTargetList(CWeapon2LockOnPed* ped) {
+    FUN_00470150((s32)ped->m_pTargetList->m_listHeader);
+    CWeapon2LockOnWeaponInfo* weaponInfo =
+        (CWeapon2LockOnWeaponInfo*)FUN_00407120(ped->m_aWeapons[ped->m_nCurrentWeaponSlot].m_eWeaponType);
+    f32 range = weaponInfo->m_fRange;
     if (range < (f32)D_004883AE * 30.0f) {
-        u32 cnt = *(u16*)(param_1 + 0x77A);
-        for (u32 i = 0; i < cnt; i++) {
-            s32 p = *(s32*)(param_1 + 0x6F8 + i * 4);
-            s32 state = *(s32*)(p + 0x8C4);
-            if ((state == 0x39 || state == 0x3A) &&
-                p != ((D_00489F80 == 0) ? *(s32*)(param_1 + 0xD14) : *(s32*)(param_1 + 0x820))) {
-                continue;
-            }
-            if (D_00489F80 == 0 && (state == 0x2D || state == 0x30 || state == 0x2E)) {
-                continue;
-            }
-            s32 target = *(s32*)(param_1 + 0x820);
-            if (FUN_00219d50(p) == 0 || (*(s32*)(p + 0x480) != 0 && *(s32*)(*(s32*)(p + 0x480) + 0x354) == 6)) {
-                if (*(s32*)(p + 0x2A4) == param_1 && (*(u64*)(p + 0x1D0) & 0x200000000000000ULL) == 0) {
-                    // skip
-                } else if ((*(u64*)(p + 0x1D0) & 0x10000000000ULL) == 0) {
-                    FUN_002d7628(range, param_1, p);
-                    continue;
-                }
-            }
-            if (p == target) {
-                FUN_002d7628(range, param_1, p);
-            }
+        u32 nearPedCount = ped->m_nNumNearPeds;
+        for (u32 i = 0; i < nearPedCount; i++) {
+            TryAddPedLockOnCandidate(range, ped, ped->m_apNearPeds[i]);
         }
     } else {
         for (s32 i = D_00487A94->m_nSize - 1; i >= 0; i--) {
-            s32 p = 0;
-            if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
-                p = (s32)D_00487A94->m_pSlots + i * 0xD20;
-            }
-            if (p == 0 || p == param_1) continue;
-            s32 state = *(s32*)(p + 0x8C4);
-            if ((state == 0x39 || state == 0x3A) &&
-                p != ((D_00489F80 == 0) ? *(s32*)(param_1 + 0xD14) : *(s32*)(param_1 + 0x820))) {
+            CWeapon2LockOnPed* candidate = D_00487A94->GetSlot<CWeapon2LockOnPed>(i, 0xD20);
+            if (candidate == NULL || candidate == ped) {
                 continue;
             }
-            if (D_00489F80 == 0 && (state == 0x2D || state == 0x30 || state == 0x2E)) {
-                continue;
-            }
-            s32 target = *(s32*)(param_1 + 0x820);
-            if (FUN_00219d50(p) == 0 || (*(s32*)(p + 0x480) != 0 && *(s32*)(*(s32*)(p + 0x480) + 0x354) == 6)) {
-                if (*(s32*)(p + 0x2A4) == param_1 && (*(u64*)(p + 0x1D0) & 0x200000000000000ULL) == 0) {
-                    // skip
-                } else if ((*(u64*)(p + 0x1D0) & 0x10000000000ULL) == 0) {
-                    FUN_002d7628(range, param_1, p);
-                    continue;
-                }
-            }
-            if (p == target) {
-                FUN_002d7628(range, param_1, p);
-            }
+            TryAddPedLockOnCandidate(range, ped, candidate);
         }
     }
-    s32* objPtr = (s32*)(param_1 + 0xC78);
-    for (s32 i = 3; i >= 0; i--, objPtr++) {
-        s32 obj = FUN_00471818(D_00487AA4, *objPtr);
-        if (obj != 0 && (*(u64*)(obj + 0x1E0) & 0x200000ULL) == 0) {
-            FUN_002d7628(range, param_1, obj);
+    for (s32 i = 0; i < 4; i++) {
+        CWeapon2LockOnObject* obj = (CWeapon2LockOnObject*)FUN_00471818(D_00487AA4, ped->m_anTargetObjects[i]);
+        if (obj != NULL && (obj->m_nObjectFlags & 0x200000ULL) == 0) {
+            AddLockOnTargetCandidate(range, ped, (CWeapon2LockOnEntity*)obj);
         }
     }
-    FUN_00479958(*(s32*)(param_1 + 0xCEC) + 6000, 0);
-    s32* head = *(s32**)(*(s32*)(param_1 + 0xCEC) + 0x1774);
-    return ((s32*)*head != head) ? 1 : 0;
+    FUN_00479958((s32)ped->m_pTargetList->m_listHeader, 0);
+    CWeapon2LockOnCandidateNode* head = ped->m_pTargetList->m_pHead;
+    return (head->m_pNext != head) ? 1 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7240);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d7628(f32 param_1, s32 param_2, s32 param_3) {
-    f32 dx = *(f32*)(param_3 + 0x30) - *(f32*)(param_2 + 0x30);
-    f32 dy = *(f32*)(param_3 + 0x34) - *(f32*)(param_2 + 0x34);
+void AddLockOnTargetCandidate(f32 maxRange, CWeapon2LockOnPed* shooter, CWeapon2LockOnEntity* candidate) {
+    f32 dx = candidate->m_fPosX - shooter->m_fPosX;
+    f32 dy = candidate->m_fPosY - shooter->m_fPosY;
     f32 distSq = dx * dx + dy * dy;
     f32 dist = Sqrt(distSq);
-    if (dist <= param_1) {
+    if (dist <= maxRange) {
         f32 nx = 1.0f;
         f32 ny = dy;
         if (distSq > 0.0f) {
@@ -3194,29 +3261,29 @@ void FUN_002d7628(f32 param_1, s32 param_2, s32 param_3) {
             ny = dy * inv;
             nx = dx * inv;
         }
-        f32 dot = ClampF(nx * *(f32*)(param_2 + 0x10) + ny * *(f32*)(param_2 + 0x14), -1.0f, 1.0f);
-        f32 angle1 = FUN_0044a448(dot);
-        f32 dot2 = ClampF(ny, -1.0f, 1.0f);
-        f32 angle2 = FUN_0044a448(dot2);
+        f32 forwardDot = ClampF(nx * shooter->m_fForwardX + ny * shooter->m_fForwardY, -1.0f, 1.0f);
+        f32 angleToForward = FUN_0044a448(forwardDot);
+        f32 northDot = ClampF(ny, -1.0f, 1.0f);
+        f32 angleY = FUN_0044a448(northDot);
         if (nx < 0.0f) {
-            angle2 = -angle2;
+            angleY = -angleY;
         }
-        s32 head = *(s32*)(*(s32*)(param_2 + 0xCEC) + 0x1774);
-        s32* node = (s32*)FUN_0046fc98(0x24);
-        if (node != (s32*)-8) {
-            *(f32*)&node[2] = nx;
-            *(f32*)&node[3] = ny;
-            node[4] = param_3;
-            *(f32*)&node[5] = dist;
-            *(f32*)&node[6] = angle2;
-            *(f32*)&node[7] = angle1;
-            node[8] = 0;
+        CWeapon2LockOnCandidateNode* head = shooter->m_pTargetList->m_pHead;
+        CWeapon2LockOnCandidateNode* node = (CWeapon2LockOnCandidateNode*)FUN_0046fc98(0x24);
+        if (node != (CWeapon2LockOnCandidateNode*)-8) {
+            node->m_fDirX = nx;
+            node->m_fDirY = ny;
+            node->m_pEntity = candidate;
+            node->m_fDist = dist;
+            node->m_fAngleY = angleY;
+            node->m_fAngleToForward = angleToForward;
+            node->m_bFilteredOut = 0;
         }
-        s32* prev = *(s32**)(head + 4);
-        node[0] = head;
-        node[1] = (s32)prev;
-        *prev = (s32)node;
-        *(s32**)(head + 4) = node;
+        CWeapon2LockOnCandidateNode* prev = head->m_pPrev;
+        node->m_pNext = head;
+        node->m_pPrev = prev;
+        prev->m_pNext = node;
+        head->m_pPrev = node;
     }
 }
 #else
