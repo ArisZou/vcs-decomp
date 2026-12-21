@@ -4745,23 +4745,27 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00278e08);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (jump table in rodata; splat split func_00278EF0/func_00279148)
-s32 FUN_00278f48(s32 a0, s32 a1, s32* a2) {
-    s32 sp0 = -1;
-    s32 sp4 = -1;
-    s32 syncRes = FUN_0044fe80(1, &sp0, &sp4);
+s32 UpdateMemCardAsync(s32 port, s32 slot, s32* outInfo) __asm__("FUN_00278f48");
+s32 UpdateMemCardAsync(s32 port, s32 slot, s32* outInfo) {
+    s32 cmd = -1;
+    s32 result = -1;
+    s32 syncRes = FUN_0044fe80(1, &cmd, &result);
     if (syncRes == 1) {
-        D_00487744 = sp4;
+        D_00487744 = result;
     }
+
+    s32* info = &D_00487738;
+    void* cmdPtr = reinterpret_cast<void*>(cmd);
 
     switch (D_00487724) {
     case 0:
         if (D_0048772C == -1) {
-            FUN_0044ffa0(a0, a1, &D_00487738, &(&D_00487738)[1], &(&D_00487738)[2]);
+            FUN_0044ffa0(port, slot, &info[0], &info[1], &info[2]);
         }
         break;
     case 1:
         if (syncRes == -1) {
-            if (D_00487738 == 2) {
+            if (info[0] == 2) {
                 D_00487724 = D_0048772C;
                 D_0048772C = syncRes;
             } else {
@@ -4771,41 +4775,41 @@ s32 FUN_00278f48(s32 a0, s32 a1, s32* a2) {
         }
         break;
     case 2:
-        FUN_00277f58((void*)sp0, sp4, syncRes);
+        FUN_00277f58(cmdPtr, result, syncRes);
         break;
     case 3:
-        FUN_00278218((void*)sp0, sp4, syncRes);
+        FUN_00278218(cmdPtr, result, syncRes);
         break;
     case 4:
-        FUN_00278128((void*)sp0, sp4, syncRes);
+        FUN_00278128(cmdPtr, result, syncRes);
         break;
     case 5:
-        FUN_00278008((void*)sp0, sp4, syncRes);
+        FUN_00278008(cmdPtr, result, syncRes);
         break;
     case 6:
-        FUN_00278490((void*)sp0, sp4, syncRes);
+        FUN_00278490(cmdPtr, result, syncRes);
         break;
     case 7:
-        FUN_00278310((void*)sp0, sp4, syncRes);
+        FUN_00278310(cmdPtr, result, syncRes);
         break;
     case 8:
-        FUN_002786f0((void*)sp0, sp4, syncRes);
+        FUN_002786f0(cmdPtr, result, syncRes);
         break;
     case 9:
-        FUN_00278e08((void*)sp0, sp4, syncRes);
+        FUN_00278e08(cmdPtr, result, syncRes);
         break;
     case 10:
         FUN_00278c68();
         break;
     case 11:
-        FUN_002788e0((void*)sp0, sp4, syncRes);
+        FUN_002788e0(cmdPtr, result, syncRes);
         break;
     }
 
-    if (a2 != NULL) {
-        a2[0] = D_00487738;
-        a2[1] = (&D_00487738)[1];
-        a2[2] = (&D_00487738)[2];
+    if (outInfo != NULL) {
+        outInfo[0] = info[0];
+        outInfo[1] = info[1];
+        outInfo[2] = info[2];
     }
     return D_00487724;
 }
@@ -4818,12 +4822,22 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00279148);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00279170(s32 a0, s32 a1) {
-    if (a1 == 0xffff && a0 != 0) {
-        *(u32*)(D_00511940 + 0xc) = 0;
-        *(u32*)(D_00511940 + 0x10) = 0x3f800000;
-        *(u32*)(D_00511940 + 4) = 0;
-        *(u32*)(D_00511940 + 8) = 0;
+struct StuntJumpColorState {
+    u8 pad00[0x04];
+    f32 r; // 0x04
+    f32 g; // 0x08
+    f32 b; // 0x0c
+    f32 a; // 0x10
+};
+
+void ResetColorState(s32 enable, s32 mask) __asm__("FUN_00279170");
+void ResetColorState(s32 enable, s32 mask) {
+    if (mask == 0xffff && enable != 0) {
+        StuntJumpColorState* state = reinterpret_cast<StuntJumpColorState*>(D_00511940);
+        state->b = 0.0f;
+        state->a = 1.0f;
+        state->r = 0.0f;
+        state->g = 0.0f;
     }
 }
 #else
