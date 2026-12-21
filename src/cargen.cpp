@@ -5146,11 +5146,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de1c0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de230(CRunningScript* script) {
+s64 ScriptCmd_SetBlipEntityType11(CRunningScript* script) __asm__("FUN_003de230");
+s64 ScriptCmd_SetBlipEntityType11(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0x11, veh);
+    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0x11, vehicle);
     return 0;
 }
 #else
@@ -5160,11 +5161,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de230);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de2a0(CRunningScript* script) {
+s64 ScriptCmd_SetBlipEntityType12(CRunningScript* script) __asm__("FUN_003de2a0");
+s64 ScriptCmd_SetBlipEntityType12(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0x12, veh);
+    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0x12, vehicle);
     return 0;
 }
 #else
@@ -5174,11 +5176,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de2a0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003de310(CRunningScript* script) {
+s64 ScriptCmd_SetBlipEntityType15(CRunningScript* script) __asm__("FUN_003de310");
+s64 ScriptCmd_SetBlipEntityType15(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* obj = FUN_00471818(D_00487AA4, D_0050DEF8[1]);
-    void* p = FUN_0011b680();
-    FUN_0011b840(p, D_0050DEF8[0], 0x15, obj);
+    void* object = FUN_00471818(D_00487AA4, D_0050DEF8[1]);
+    void* manager = FUN_0011b680();
+    FUN_0011b840(manager, D_0050DEF8[0], 0x15, object);
     return 0;
 }
 #else
