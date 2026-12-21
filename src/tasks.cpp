@@ -735,8 +735,8 @@ extern "C" {
     u32 LuaBitwiseAndShift(u64 luaState = 0) __asm__("FUN_0021aa78");
     void SendTaskNetIntMessage(u32 value = 0) __asm__("FUN_0021ab40");
     void FUN_0021ab40(u32 value = 0);
-    u64 FUN_0021ab90(u64 param_1 = 0);
-    u64 FUN_0021abe0(u64 _a0 = 0, u64 _a1 = 0);
+    u64 LuaSendTaskNetIntMessage(u64 luaState = 0) __asm__("FUN_0021ab90");
+    u64 LuaTaskDelayAndDispatch(u64 luaState = 0, u64 unused = 0) __asm__("FUN_0021abe0");
     u64 FUN_0021ac60(u64 param_1 = 0);
     u8 FUN_0021acf0(u64 param_1 = 0);
     u64 FUN_0021ad68(u64 param_1 = 0);
@@ -3365,15 +3365,11 @@ void SendTaskNetIntMessage(u32 value)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ab40);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021ab90(u64 param_1)
+u64 LuaSendTaskNetIntMessage(u64 luaState)
 {
-  s64 lVar1;
-  f32 fVar2;
-  
-  lVar1 = FUN_00109a20(param_1,0xffffffffffffffffULL);
-  if (lVar1 != 0) {
-    fVar2 = (f32)FUN_00109b90(param_1,0xffffffffffffffffULL);
-    FUN_0021ab40((s32)fVar2);
+  if (FUN_00109a20(luaState, -1) != 0) {
+    f32 value = (f32)FUN_00109b90(luaState, -1);
+    SendTaskNetIntMessage((s32)value);
   }
   return 0;
 }
@@ -3381,21 +3377,22 @@ u64 FUN_0021ab90(u64 param_1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ab90);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021abe0(u64 _a0, u64 _a1)
+u64 LuaTaskDelayAndDispatch(u64 luaState, u64 unused)
 {
-  s32 iStack_20;
-  s32 iStack_1c;
-  
-  iStack_1c = (s32)((u64)*D_006EDFF4 >> 0x20);
-  iStack_20 = (s32)*D_006EDFF4;
-  if (iStack_1c != 0) {
-    if (iStack_1c != 0) {
-      iStack_1c = iStack_1c + -1;
-    }
-    for (; iStack_1c != 0; iStack_1c = iStack_1c + -1) {
-    }
+  struct TaskDelayState {
+    u32 shouldDispatch;
+    u32 delayCount;
+    u32 field08;
+  };
+
+  (void)luaState;
+  (void)unused;
+
+  TaskDelayState state = *(const TaskDelayState*)D_006EDFF4;
+  while (state.delayCount != 0) {
+    state.delayCount--;
   }
-  if (iStack_20 != 0) {
+  if (state.shouldDispatch != 0) {
     FUN_002bd1d8();
   }
   return 0;
