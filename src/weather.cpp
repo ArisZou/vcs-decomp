@@ -111,15 +111,27 @@ extern "C" {
 
     void CWeather_Init(void) __asm__("FUN_003e3638");
     void CWeather_Update(void) __asm__("FUN_003e3720");
+#ifdef NON_MATCHING
+    void CWeather_ForceWeather(s16 weather) __asm__("FUN_003e4228");
+#else
     void FUN_003e4228(s16 weather);
+#endif
     void CWeather_ForceWeatherNow(s16 weather) __asm__("FUN_003e4238");
+#ifdef NON_MATCHING
+    void CWeather_ReleaseWeather(void) __asm__("FUN_003e4260");
+#else
     void FUN_003e4260(void);
+#endif
     void CWeather_AddStreamAfterRain(void) __asm__("FUN_003e4270");
     void CWeather_AddSplashesDuringHurricane(void) __asm__("FUN_003e4528");
     void CWeather_AddRain(void) __asm__("FUN_003e47b8");
     void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensity, bool scale) __asm__("FUN_003e4bd0");
     void CWeather_RenderRainStreaks(void) __asm__("FUN_003e52c8");
+#ifdef NON_MATCHING
+    void CWeather_StoreWeatherState(void) __asm__("FUN_003e5a80");
+#else
     void FUN_003e5a80(void);
+#endif
     void FUN_003e5ad0(void);
     void FUN_003e5b18(void);
     void CWeather_AddBeastie(void) __asm__("FUN_003e5b20");
@@ -366,9 +378,15 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e3638);
 INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e3720);
 #endif
 
+#ifdef NON_MATCHING
+void CWeather_ForceWeather(s16 weather) {
+    D_004CD608 = weather;
+}
+#else
 void FUN_003e4228(s16 weather) {
     D_004CD608 = weather;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -382,9 +400,15 @@ __asm__(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4238);
 #endif
 
+#ifdef NON_MATCHING
+void CWeather_ReleaseWeather(void) {
+    D_004CD608 = -1;
+}
+#else
 void FUN_003e4260(void) {
     D_004CD608 = -1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -780,6 +804,15 @@ void CWeather_RenderRainStreaks(void) {
 INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e52c8);
 #endif
 
+#ifdef NON_MATCHING
+void CWeather_StoreWeatherState(void) {
+    D_004CD64C = D_004CD29E;
+    D_004CD64E = D_004CD2A0;
+    D_004CD650 = D_004CD2F0;
+    D_004CD654 = D_004CD144;
+    D_004CD658 = 1;
+}
+#else
 void FUN_003e5a80(void) {
     D_004CD64C = D_004CD29E;
     D_004CD64E = D_004CD2A0;
@@ -787,6 +820,7 @@ void FUN_003e5a80(void) {
     D_004CD654 = D_004CD144;
     D_004CD658 = 1;
 }
+#endif
 
 void FUN_003e5ad0(void) {
     D_004CD29E = D_004CD64C;
