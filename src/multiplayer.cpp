@@ -6080,15 +6080,15 @@ void FUN_0032cd20(void) {
 // Draw the rounded rectangular screen-overlay border with a tinted colour.
 void DrawScreenOverlayBorder(u32 color) __asm__("FUN_0032cd60");
 void DrawScreenOverlayBorder(u32 color) {
-    s32 a = FUN_00370b18();
+    s32 fbAddr = FUN_00370b18();
     FUN_00370b18();
     u32 width = FUN_00370b70();
     u32 height = FUN_00370b80();
     u32 psm = FUN_00370b90();
-    s32 e = FUN_00370b60();
-    u32 f = FUN_00370ba0();
+    s32 zbp = FUN_00370b60();
+    u32 zpsm = FUN_00370ba0();
 
-    FUN_002f72c8(0, e << 0xB, f, 1);
+    FUN_002f72c8(0, zbp << 0xB, zpsm, 1);
 
     u32 tw = 0;
     if (width > 1) {
@@ -6102,7 +6102,7 @@ void DrawScreenOverlayBorder(u32 color) {
         }
     }
 
-    FUN_002f6968(0, psm, width >> 6, tw, th, 0, (u32)(a << 0xB));
+    FUN_002f6968(0, psm, width >> 6, tw, th, 0, (u32)(fbAddr << 0xB));
     FUN_00317e80(D_006EDCA0, 1, 1, 0, width - 1, 0, height - 1);
 
     s32 idx = D_00488308;
@@ -6169,7 +6169,7 @@ void DrawScreenOverlayBorder(u32 color) {
 
     FUN_002f7908();
     FUN_002f9ce8();
-    FUN_002f72c8(0, e << 0xB, f, 0);
+    FUN_002f72c8(0, zbp << 0xB, zpsm, 0);
 
     idx = D_00488308;
     D_00729510[idx].reg = 0x47;
@@ -6188,11 +6188,13 @@ void DrawScreenOverlayBorder(u32 color) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032cd60);
 #endif
 #ifdef NON_MATCHING
-void FUN_0032d258(s32 param_1, s32 param_2, u32 width, s32 height,
-                  s32 tw, s32 th, u32 psm, s32 unused) {
+void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
+                         s32 tw, s32 th, u32 psm, s32 unused) __asm__("FUN_0032d258");
+void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
+                         s32 tw, s32 th, u32 psm, s32 unused) {
     (void)unused;
 
-    FUN_002f71a0(0, param_2, width, (u32)height, psm, 0);
+    FUN_002f71a0(0, dstFbAddr, width, (u32)height, psm, 0);
 
     u32 x = 0x800 - (width >> 1);
     u32 y = 0x800 - ((u32)height >> 1);
@@ -6219,7 +6221,7 @@ void FUN_0032d258(s32 param_1, s32 param_2, u32 width, s32 height,
     D_00729510[idx + 2].reg = 0x42;
     D_00488308 = idx + 3;
 
-    FUN_002f6968(0, psm, width >> 6, (u32)tw, (u32)th, 0, (u32)param_1);
+    FUN_002f6968(0, psm, width >> 6, (u32)tw, (u32)th, 0, (u32)srcTexAddr);
     FUN_00317e20(D_006EDCA0, 1, 1);
     FUN_002f6e68(0, 0);
     FUN_002f6ee0(0, 0);
@@ -6229,7 +6231,8 @@ void FUN_0032d258(s32 param_1, s32 param_2, u32 width, s32 height,
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d258);
 #endif
 #ifdef NON_MATCHING
-void FUN_0032d480(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour) {
+void DrawScreenBlurStrips(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour) __asm__("FUN_0032d480");
+void DrawScreenBlurStrips(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour) {
     u64* oldPtr = *(u64**)(D_00520F90 + 0x18);
     s32 count = (width >> 5) + 1;
     u32 space = FUN_00478628(D_00520F90);
@@ -6239,28 +6242,28 @@ void FUN_0032d480(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour) {
         dst = oldPtr;
     }
 
-    u32 uVar8 = height;
+    u32 stripHeight = height;
     u32 headerCount = count * 6 + 1;
-    s32 vOffset = 0x800 - (uVar8 >> 1);
+    s32 vOffset = 0x800 - (stripHeight >> 1);
     dst[0] = (u64)headerCount | 0x10000000ULL;
     *(u32*)((u8*)dst + 0x0C) = headerCount | 0x51000000;
-    f32 fVar12 = (f32)(xOff + 8);
+    f32 texCoordX = (f32)(xOff + 8);
     colour &= 0xFF;
     dst[2] = (u64)(count * 6) | 0x1000000000008000ULL;
     dst[3] = 0xE;
     *(u32*)((u8*)dst + 8) = 0;
     dst += 4;
 
-    u32 uVar2 = (0x800 - (width >> 1)) * 0x10;
+    u32 screenX = (0x800 - (width >> 1)) * 0x10;
     u32 loop = 0;
     do {
-        f32 fVar9 = fVar12 / ((f32)width * 16.0f);
-        f32 fHeight = (f32)uVar8;
-        f32 fHeight2 = (f32)uVar8;
-        u64 uVar4 = (u64)uVar2;
+        f32 stU = texCoordX / ((f32)width * 16.0f);
+        f32 fHeight = (f32)stripHeight;
+        f32 fHeight2 = (f32)stripHeight;
+        u64 posX = (u64)screenX;
         loop++;
-        uVar2 += 0x200;
-        fVar12 += 512.0f;
+        screenX += 0x200;
+        texCoordX += 512.0f;
 
         dst[1] = 2;
         dst[3] = 1;
@@ -6269,22 +6272,22 @@ void FUN_0032d480(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour) {
             struct { f32 lo; f32 hi; } f;
             u64 u;
         } pair;
-        pair.f.lo = fVar9;
+        pair.f.lo = stU;
         pair.f.hi = (f32)(yOff + 8) / (fHeight * 16.0f);
         dst[0] = pair.u;
 
-        dst[4] = ((u64)(u32)(vOffset * 0x10) << 16) | uVar4;
+        dst[4] = ((u64)(u32)(vOffset * 0x10) << 16) | posX;
         dst[5] = 5;
         dst[7] = 2;
         dst[2] = ((u64)colour << 16) | 0x3F80000080000000ULL
                | ((u64)colour << 8) | (u64)colour;
         dst[9] = 1;
 
-        pair.f.lo = fVar9;
-        pair.f.hi = (f32)(yOff + 8 + (s32)uVar8 * 0x10) / (fHeight2 * 16.0f);
+        pair.f.lo = stU;
+        pair.f.hi = (f32)(yOff + 8 + (s32)stripHeight * 0x10) / (fHeight2 * 16.0f);
         dst[6] = pair.u;
 
-        dst[10] = ((u64)(u32)((vOffset + (s32)uVar8) * 0x10) << 16) | uVar4;
+        dst[10] = ((u64)(u32)((vOffset + (s32)stripHeight) * 0x10) << 16) | posX;
         dst[11] = 5;
         dst[8] = ((u64)colour << 16) | 0x3F80000080000000ULL
                | ((u64)colour << 8) | (u64)colour;
@@ -6452,17 +6455,17 @@ void FUN_0032d880(int param_1, int param_2) {
 
     u32 frame = 0;
     do {
-        FUN_0032d258(fbBase, fbBase + 0x10000, 0x100, 0x100, 8, 8, D_00488780, 0x13);
-        FUN_0032d480(0x100, 0x100, -0x10, 0, 0x13);
-        FUN_0032d480(0x100, 0x100, 0x10, 0, 0x13);
-        FUN_0032d480(0x100, 0x100, 0, -0x10, 0x13);
-        FUN_0032d480(0x100, 0x100, 0, 0x10, 0x13);
+        BeginScreenBlurPass(fbBase, fbBase + 0x10000, 0x100, 0x100, 8, 8, D_00488780, 0x13);
+        DrawScreenBlurStrips(0x100, 0x100, -0x10, 0, 0x13);
+        DrawScreenBlurStrips(0x100, 0x100, 0x10, 0, 0x13);
+        DrawScreenBlurStrips(0x100, 0x100, 0, -0x10, 0x13);
+        DrawScreenBlurStrips(0x100, 0x100, 0, 0x10, 0x13);
         FUN_0032d7c8();
-        FUN_0032d258(fbBase + 0x10000, fbBase, 0x100, 0x100, 8, 8, D_00488780, 0x13);
-        FUN_0032d480(0x100, 0x100, -0x10, -0x10, 0x13);
-        FUN_0032d480(0x100, 0x100, 0x10, -0x10, 0x13);
-        FUN_0032d480(0x100, 0x100, -0x10, 0x10, 0x13);
-        FUN_0032d480(0x100, 0x100, 0x10, 0x10, 0x13);
+        BeginScreenBlurPass(fbBase + 0x10000, fbBase, 0x100, 0x100, 8, 8, D_00488780, 0x13);
+        DrawScreenBlurStrips(0x100, 0x100, -0x10, -0x10, 0x13);
+        DrawScreenBlurStrips(0x100, 0x100, 0x10, -0x10, 0x13);
+        DrawScreenBlurStrips(0x100, 0x100, -0x10, 0x10, 0x13);
+        DrawScreenBlurStrips(0x100, 0x100, 0x10, 0x10, 0x13);
         FUN_0032d7c8();
         frame++;
     } while (frame < 2);
