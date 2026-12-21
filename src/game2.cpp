@@ -512,6 +512,18 @@ s32 ScriptIsPedOutsideStayArea(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb280);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void SetObjectiveTimer(CPed* ped, s32 time) __asm__("FUN_003bb3d8");
+extern "C" void SetObjectiveTimer(CPed* ped, s32 time) {
+    if (time != 0) {
+        if (ped->m_objectiveTimer < D_004CD104) {
+            ped->m_objectiveTimer = D_004CD104 + time;
+        }
+    } else {
+        ped->m_objectiveTimer = 0;
+    }
+}
+#else
 void FUN_003bb3d8(void* ped, s32 time) {
     if (time != 0) {
         if (*(u32*)((u8*)ped + 0x6DC) < D_004CD104) {
@@ -522,6 +534,7 @@ void FUN_003bb3d8(void* ped, s32 time) {
         *(u32*)((u8*)ped + 0x6DC) = 0;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
@@ -592,12 +605,23 @@ void CPed::ForceStoredObjective(s32 objective) {
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb450);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" s32 IsObjectiveNonOverridable(CPed* ped, s32 objective) __asm__("FUN_003bb4a0");
+extern "C" s32 IsObjectiveNonOverridable(CPed* ped, s32 objective) {
+    (void)ped;
+    if (objective == 0x10 || objective == 0x1D || objective == 0x12 || objective == 0x11 || objective == 0x26) {
+        return 1;
+    }
+    return 0;
+}
+#else
 s32 FUN_003bb4a0(void* ped, s32 state) {
     if (state == 0x10 || state == 0x1D || state == 0x12 || state == 0x11 || state == 0x26) {
         return 1;
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -964,6 +988,35 @@ extern "C" void FUN_003bbd68(f32 safeDist, void* ped, s32 newObj, CVectorPad* de
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bbd68);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void SetObjectiveFollowRoute(CPed* ped, s32 newObj, s16 routeId, s16 routeMode) __asm__("FUN_003bc028");
+extern "C" void SetObjectiveFollowRoute(CPed* ped, s32 newObj, s16 routeId, s16 routeMode) {
+    if (ped->m_nPedState == CPed::PED_DIE || ped->m_nPedState == CPed::PED_DEAD) {
+        return;
+    }
+    if (ped->m_prevObjective == newObj && newObj != 0) {
+        return;
+    }
+    if (ped->m_objective != newObj || newObj != 0x1E || FUN_003c1168(ped, routeId, routeMode) == 0) {
+        FUN_001d0820(ped);
+        FUN_003bb3d8(ped, 0);
+        ped->m_nPedFlags0 &= ~0x8000000000ULL;
+        if (FUN_003bb4a0(ped, ped->m_objective) != 0) {
+            ped->m_prevObjective = newObj;
+        } else {
+            if (ped->m_objective == newObj) {
+                ped->m_objective = newObj;
+            } else {
+                ped->SetStoredObjective();
+                ped->m_objective = newObj;
+            }
+        }
+        if (newObj == 0x1E) {
+            FUN_00392c18(ped, routeId, routeMode);
+        }
+    }
+}
+#else
 void FUN_003bc028(void* ped, s32 state, s16 a, s16 b) {
     u8* p = (u8*)ped;
     if (*(s32*)(p + 0x8C4) == 0x39) {
@@ -999,6 +1052,7 @@ void FUN_003bc028(void* ped, s32 state, s16 a, s16 b) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
