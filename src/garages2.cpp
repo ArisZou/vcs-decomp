@@ -1662,7 +1662,12 @@ struct GaragesList {
 };
 
 struct GaragesNode {
-    u8 base[0x28];
+    u8 base[0x10];
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    u8 base20[0x08];
     void* vtable;
     u32 unk2C;
     u32 unk30;
@@ -1834,17 +1839,18 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004106b0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004108c8(u8* param_1, s32 param_2) {
-    u32* vec = (u32*)(param_1 + 0x6C + param_2 * 0x10);
-    u32 count = (vec[1] - vec[0]) >> 2;
+void GaragesNode_ClearList(GaragesNode* node, s32 listIndex) __asm__("FUN_004108c8");
+void GaragesNode_ClearList(GaragesNode* node, s32 listIndex) {
+    GaragesList* list = &node->lists[listIndex];
+    u32 count = (list->end - list->begin) >> 2;
     for (u32 i = 0; i < count; i++) {
-        u8* item = *(u8**)(vec[0] + i * 4);
+        GaragesListItem** items = (GaragesListItem**)list->begin;
+        GaragesListItem* item = items[i];
         if (item != NULL) {
-            void** vtbl = *(void***)(item + 0x24);
-            ((void (*)(void*, s32))vtbl[2])(item, 3);
+            item->vtable[2](item, 3);
         }
     }
-    vec[1] = vec[0];
+    list->end = list->begin;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004108c8);
@@ -1931,8 +1937,9 @@ static inline void AssignCStr(u8* s[4], const char* cstr) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00410ab0(u8* param_1, s32 param_2) {
-    if (FUN_00279ba0(param_1) == 0) {
+s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) __asm__("FUN_00410ab0");
+s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
+    if (FUN_00279ba0(node) == 0) {
         return 0;
     }
     u8* str1[4];
@@ -1940,37 +1947,37 @@ s32 FUN_00410ab0(u8* param_1, s32 param_2) {
     u8* tmp[4];
     u8 dummy[16];
     FUN_003e29f8(str1, 0x8E, 0);
-    s32 node = FUN_00387ad0(param_2, str1[0]);
+    s32 eventNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    while (node != 0) {
+    while (eventNode != 0) {
         FUN_003e29f8(str1, 0xB4, 0);
-        s32 attr = FUN_00387e40(node, str1[0]);
+        s32 typeAttr = FUN_00387e40(eventNode, str1[0]);
         FreeStr(str1);
-        FUN_00471070(str1, attr, dummy);
-        s32 cat = FUN_003e15e0(str1);
+        FUN_00471070(str1, typeAttr, dummy);
+        s32 listIndex = FUN_003e15e0(str1);
         FreeStr(str1);
         FUN_003e29f8(str1, 0x8F, 0);
-        s32 child = FUN_00387ad0(node, str1[0]);
+        s32 child = FUN_00387ad0(eventNode, str1[0]);
         FreeStr(str1);
         if (child != 0) {
             do {
                 FUN_00471070(str1, 0x4C7AE0, dummy);
                 FUN_00471070(str2, 0x4C7AE0, dummy);
                 FUN_003e29f8(tmp, 0xAD, 0);
-                s32 a = FUN_00387e40(child, tmp[0]);
+                s32 idAttr = FUN_00387e40(child, tmp[0]);
                 FreeStr(tmp);
-                FUN_00471070(tmp, a, dummy);
-                s32 id = FUN_003e1870(tmp);
+                FUN_00471070(tmp, idAttr, dummy);
+                s32 itemId = FUN_003e1870(tmp);
                 FreeStr(tmp);
-                s32 lbl = FUN_00387e40(child, (const void*)0x4C7B60);
-                if (lbl != 0) {
-                    AssignCStr(str1, (const char*)lbl);
+                s32 label1 = FUN_00387e40(child, (const void*)0x4C7B60);
+                if (label1 != 0) {
+                    AssignCStr(str1, (const char*)label1);
                 }
-                s32 lbl2 = FUN_00387e40(child, (const void*)0x4C7B68);
-                if (lbl2 != 0) {
-                    AssignCStr(str2, (const char*)lbl2);
+                s32 label2 = FUN_00387e40(child, (const void*)0x4C7B68);
+                if (label2 != 0) {
+                    AssignCStr(str2, (const char*)label2);
                 }
-                GaragesNode_AddListItem((GaragesNode*)param_1, cat, (void*)id, str1, str2);
+                GaragesNode_AddListItem(node, listIndex, (void*)itemId, str1, str2);
                 FUN_003e29f8(tmp, 0x8F, 0);
                 child = FUN_00387c38(child, tmp[0]);
                 FreeStr(tmp);
@@ -1979,117 +1986,118 @@ s32 FUN_00410ab0(u8* param_1, s32 param_2) {
             } while (child != 0);
         }
         FUN_003e29f8(str1, 0x8E, 0);
-        node = FUN_00387c38(node, str1[0]);
+        eventNode = FUN_00387c38(eventNode, str1[0]);
         FreeStr(str1);
     }
     FUN_003e29f8(str1, 0x90, 0);
-    s32 n90 = FUN_00387ad0(param_2, str1[0]);
+    s32 textNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    if (n90 != 0) {
+    if (textNode != 0) {
         FUN_003e29f8(str1, 0xAD, 0);
-        s32 a = FUN_00387e40(n90, str1[0]);
+        s32 keyAttr = FUN_00387e40(textNode, str1[0]);
         FreeStr(str1);
-        if (a != 0) {
-            FUN_00471070(str1, a, dummy);
-            *(s32*)(param_1 + 0x2C) = FUN_003e20a0(str1);
+        if (keyAttr != 0) {
+            FUN_00471070(str1, keyAttr, dummy);
+            node->unk2C = FUN_003e20a0(str1);
             FreeStr(str1);
         }
-        s32 b = FUN_00387e40(n90, (const void*)0x4C7B70);
-        if (b != 0) {
-            FUN_00471070(str1, b, dummy);
-            *(s32*)(param_1 + 0x30) = FUN_003e26d8(str1);
+        s32 subAttr = FUN_00387e40(textNode, (const void*)0x4C7B70);
+        if (subAttr != 0) {
+            FUN_00471070(str1, subAttr, dummy);
+            node->unk30 = FUN_003e26d8(str1);
             FreeStr(str1);
         }
     }
     FUN_003e29f8(str1, 0x91, 0);
-    s32 n91 = FUN_00387ad0(param_2, str1[0]);
+    s32 visibleNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    if (n91 != 0) {
+    if (visibleNode != 0) {
         FUN_003e29f8(str1, 0xAD, 0);
-        s32 a = FUN_00387e40(n91, str1[0]);
-        s32 v = FUN_004605f0(a);
+        s32 valAttr = FUN_00387e40(visibleNode, str1[0]);
+        s32 val = FUN_004605f0(valAttr);
         FreeStr(str1);
-        *(u32*)(param_1 + 0x34) = (u32)(v != 0);
+        node->unk34 = (u32)(val != 0);
     }
     FUN_003e29f8(str1, 0x92, 0);
-    s32 n92 = FUN_00387ad0(param_2, str1[0]);
+    s32 offsetNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    if (n92 != 0) {
-        *(s32*)(param_1 + 0x48) = FUN_004605f0(FUN_00387e40(n92, (const void*)0x4C7B78));
-        *(s32*)(param_1 + 0x4C) = FUN_004605f0(FUN_00387e40(n92, (const void*)0x4C7B80));
+    if (offsetNode != 0) {
+        node->unk48 = FUN_004605f0(FUN_00387e40(offsetNode, (const void*)0x4C7B78));
+        node->unk4C = FUN_004605f0(FUN_00387e40(offsetNode, (const void*)0x4C7B80));
     }
     FUN_003e29f8(str1, 0x93, 0);
-    s32 n93 = FUN_00387ad0(param_2, str1[0]);
+    s32 labelNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    if (n93 != 0) {
+    if (labelNode != 0) {
         FUN_003e29f8(str1, 0xAD, 0);
-        s32 a = FUN_00387e40(n93, str1[0]);
+        s32 valAttr = FUN_00387e40(labelNode, str1[0]);
         FreeStr(str1);
-        if (a != 0) {
-            FUN_00471070(str1, a, dummy);
-            AssignCStr((u8**)(param_1 + 0x38), (const char*)str1[0]);
+        if (valAttr != 0) {
+            FUN_00471070(str1, valAttr, dummy);
+            AssignCStr((u8**)node->label, (const char*)str1[0]);
             FreeStr(str1);
         }
     }
     FUN_003e29f8(str1, 0x94, 0);
-    s32 n94 = FUN_00387ad0(param_2, str1[0]);
+    s32 colorNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    if (n94 != 0) {
-        u8 c[4];
-        FUN_003287d8(c,
-            (u8)FUN_004605f0(FUN_00387e40(n94, (const void*)0x4C7B88)),
-            (u8)FUN_004605f0(FUN_00387e40(n94, (const void*)0x4C7B90)),
-            (u8)FUN_004605f0(FUN_00387e40(n94, (const void*)0x4C7B98)),
-            (u8)FUN_004605f0(FUN_00387e40(n94, (const void*)0x4C7BA0)));
-        *(u32*)(param_1 + 0x50) = *(u32*)c;
+    if (colorNode != 0) {
+        u8 rgba[4];
+        FUN_003287d8(rgba,
+            (u8)FUN_004605f0(FUN_00387e40(colorNode, (const void*)0x4C7B88)),
+            (u8)FUN_004605f0(FUN_00387e40(colorNode, (const void*)0x4C7B90)),
+            (u8)FUN_004605f0(FUN_00387e40(colorNode, (const void*)0x4C7B98)),
+            (u8)FUN_004605f0(FUN_00387e40(colorNode, (const void*)0x4C7BA0)));
+        node->color = *(u32*)rgba;
     }
     FUN_003e29f8(str1, 0x95, 0);
-    s32 n95 = FUN_00387ad0(param_2, str1[0]);
+    s32 altColorNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    if (n95 != 0) {
-        u8 c[4];
-        FUN_003287d8(c,
-            (u8)FUN_004605f0(FUN_00387e40(n95, (const void*)0x4C7B88)),
-            (u8)FUN_004605f0(FUN_00387e40(n95, (const void*)0x4C7B90)),
-            (u8)FUN_004605f0(FUN_00387e40(n95, (const void*)0x4C7B98)),
-            (u8)FUN_004605f0(FUN_00387e40(n95, (const void*)0x4C7BA0)));
-        *(u32*)(param_1 + 0x54) = *(u32*)c;
+    if (altColorNode != 0) {
+        u8 rgba[4];
+        FUN_003287d8(rgba,
+            (u8)FUN_004605f0(FUN_00387e40(altColorNode, (const void*)0x4C7B88)),
+            (u8)FUN_004605f0(FUN_00387e40(altColorNode, (const void*)0x4C7B90)),
+            (u8)FUN_004605f0(FUN_00387e40(altColorNode, (const void*)0x4C7B98)),
+            (u8)FUN_004605f0(FUN_00387e40(altColorNode, (const void*)0x4C7BA0)));
+        node->unk54 = *(u32*)rgba;
     }
     FUN_003e29f8(str1, 0x96, 0);
-    s32 n96 = FUN_00387ad0(param_2, str1[0]);
+    s32 scaleNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    if (n96 != 0) {
-        f32 sx = 0.5f, sy = 0.7f;
-        s32 ax = FUN_00387e40(n96, (const void*)0x4C7BA8);
-        if (ax != 0) sx = FUN_004453a8((void*)FUN_004605d0(ax));
-        s32 ay = FUN_00387e40(n96, (const void*)0x4C7BB0);
-        if (ay != 0) sy = FUN_004453a8((void*)FUN_004605d0(ay));
-        *(f32*)(param_1 + 0x58) = sx;
-        *(f32*)(param_1 + 0x5C) = sy;
+    if (scaleNode != 0) {
+        f32 scaleX = 0.5f;
+        f32 scaleY = 0.7f;
+        s32 xAttr = FUN_00387e40(scaleNode, (const void*)0x4C7BA8);
+        if (xAttr != 0) scaleX = FUN_004453a8((void*)FUN_004605d0(xAttr));
+        s32 yAttr = FUN_00387e40(scaleNode, (const void*)0x4C7BB0);
+        if (yAttr != 0) scaleY = FUN_004453a8((void*)FUN_004605d0(yAttr));
+        node->paramA = scaleX;
+        node->paramB = scaleY;
     }
     FUN_003e29f8(str1, 0x97, 0);
-    s32 n97 = FUN_00387ad0(param_2, str1[0]);
+    s32 fontNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    if (n97 != 0) {
-        s16 v = 1;
+    if (fontNode != 0) {
+        s16 fontStyle = 1;
         FUN_003e29f8(str1, 0xAD, 0);
-        s32 a = FUN_00387e40(n97, str1[0]);
+        s32 valAttr = FUN_00387e40(fontNode, str1[0]);
         FreeStr(str1);
-        if (a != 0) {
+        if (valAttr != 0) {
             FUN_003e29f8(tmp, 0xAD, 0);
-            v = (s16)FUN_004605f0(FUN_00387e40(n97, tmp[0]));
+            fontStyle = (s16)FUN_004605f0(FUN_00387e40(fontNode, tmp[0]));
             FreeStr(tmp);
         }
-        *(s16*)(param_1 + 0x68) = v;
+        node->unk68 = (u16)fontStyle;
     }
     FUN_003e29f8(str1, 0x98, 0);
-    s32 n98 = FUN_00387ad0(param_2, str1[0]);
+    s32 alignNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
-    if (n98 != 0) {
-        s32 h = FUN_00387e40(n98, (const void*)0x4C7BB8);
-        if (h != 0) *(s32*)(param_1 + 0x60) = FUN_004605f0(h);
-        s32 v = FUN_00387e40(n98, (const void*)0x4C7BC8);
-        if (v != 0) *(s32*)(param_1 + 0x64) = FUN_004605f0(v);
+    if (alignNode != 0) {
+        s32 hAttr = FUN_00387e40(alignNode, (const void*)0x4C7BB8);
+        if (hAttr != 0) node->unk60 = FUN_004605f0(hAttr);
+        s32 vAttr = FUN_00387e40(alignNode, (const void*)0x4C7BC8);
+        if (vAttr != 0) node->unk64 = FUN_004605f0(vAttr);
     }
     return 1;
 }
@@ -2099,22 +2107,23 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410ab0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00411d88(u8* param_1) {
-    FUN_003f4000(*(s16*)(param_1 + 0x68));
+void GaragesNode_SetupFont(GaragesNode* node) __asm__("FUN_00411d88");
+void GaragesNode_SetupFont(GaragesNode* node) {
+    FUN_003f4000(node->unk68);
     FUN_003f3c30();
     u8 rect[16];
-    FUN_0017a818((f32)*(s32*)(param_1 + 0x10), (f32)*(s32*)(param_1 + 0x14),
-                 (f32)(*(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x18)),
-                 (f32)(*(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x1C)), rect);
+    FUN_0017a818((f32)node->x, (f32)node->y,
+                 (f32)(node->x + node->w),
+                 (f32)(node->y + node->h), rect);
     FUN_003f4050(rect);
-    u32 c = *(u32*)(param_1 + 0x50);
+    u32 c = node->color;
     u8 col[16];
     FUN_00470e40(col, (u8)c, (u8)(c >> 8), (u8)(c >> 16), (u8)(c >> 24));
     FUN_003f4020(col);
-    FUN_003f40b0(*(f32*)(param_1 + 0x5C));
-    if (*(s32*)(param_1 + 0x60) == 2) {
+    FUN_003f40b0(node->paramB);
+    if (node->unk60 == 2) {
         FUN_003f41e0(4);
-    } else if (*(s32*)(param_1 + 0x60) == 1) {
+    } else if (node->unk60 == 1) {
         FUN_003f41e0(2);
     }
 }
