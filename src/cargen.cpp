@@ -1501,13 +1501,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5680);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d5758(CRunningScript* script) {
+s64 CommandSetCarFlag268Bit7(CRunningScript* script) __asm__("FUN_003d5758");
+s64 CommandSetCarFlag268Bit7(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (D_0050DEF8[1] == 0) {
         veh->m_nFlags268 &= ~0x80ULL;
-    else
+    } else {
         veh->m_nFlags268 |= 0x80ULL;
+    }
     return 0;
 }
 #else
@@ -1517,17 +1519,20 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5758);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d57d8(CRunningScript* script) {
+s64 CommandSetCarHeadingNormalized(CRunningScript* script) __asm__("FUN_003d57d8");
+s64 CommandSetCarHeadingNormalized(CRunningScript* script) {
+    const f32 degToRad = 0.017453294f;
+    const f32 twoPi = 6.2831855f;
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 angle = (*(f32*)&D_0050DEF8[1] - 90.0f) * 0.017453294f;
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32 angle = (D_0050DEFC - 90.0f) * degToRad;
     while (angle < 0.0f) {
-        angle += 6.2831855f;
+        angle += twoPi;
     }
-    while (angle > 6.2831855f) {
-        angle -= 6.2831855f;
+    while (angle > twoPi) {
+        angle -= twoPi;
     }
-    FUN_00137d68(angle, (CAutomobile*)veh);
+    FUN_00137d68(angle, veh);
     return 0;
 }
 #else
@@ -1561,13 +1566,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5920);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d5988(CRunningScript* script) {
+s64 CommandSetCarFlag268Bit8(CRunningScript* script) __asm__("FUN_003d5988");
+s64 CommandSetCarFlag268Bit8(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (D_0050DEF8[1] == 0) {
         veh->m_nFlags268 &= ~0x100ULL;
-    else
+    } else {
         veh->m_nFlags268 |= 0x100ULL;
+    }
     return 0;
 }
 #else
