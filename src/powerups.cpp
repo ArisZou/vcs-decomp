@@ -426,8 +426,8 @@ extern "C" {
     void FUN_00256978(void*, s32, void*);
     f32 FUN_001b56c0(void*, void*);
     void AddAudioCollisionEvent(PowerUpAudioEventTable*) __asm__("FUN_00311cb0");
-    void FUN_00312070(cAudioManager*, PowerUpAudioEvent*);
-    void FUN_00312450(cAudioManager*, PowerUpAudioEvent*, u32);
+    void ProcessImpactCollisionSound(cAudioManager*, PowerUpAudioEvent*) __asm__("FUN_00312070");
+    void ProcessScrapeCollisionSound(cAudioManager*, PowerUpAudioEvent*, u32) __asm__("FUN_00312450");
     extern u8 D_004B5458[];
     extern u8 D_004B5460[];
     extern u8 D_004B5468[];
@@ -4084,8 +4084,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311cb0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_00311db8(cAudioManager* audio) {
-    PowerUpAudioEventTable* table = (PowerUpAudioEventTable*)((u8*)audio + 0x70F0);
+extern "C" void ProcessActiveCollisions(cAudioManager* audio) __asm__("FUN_00311db8");
+extern "C" void ProcessActiveCollisions(cAudioManager* audio) {
+    PowerUpAudioEventTable* table =
+        reinterpret_cast<PowerUpAudioEventTable*>(reinterpret_cast<u8*>(audio) + 0x70F0);
     audio->m_sQueueSample.m_nEntityIndex = audio->m_nLastAudioEntity;
     u8 matchedPrimary[14];
     u8 matchedSecondary[14];
@@ -4107,7 +4109,7 @@ extern "C" void FUN_00311db8(cAudioManager* audio) {
                     matchedSecondary[j] = 1;
                     secondary.m_nFadeInTicks++;
                     primary.m_nFadeInTicks = secondary.m_nFadeInTicks;
-                    FUN_00312450(audio, &primary, j);
+                    ProcessScrapeCollisionSound(audio, &primary, j);
                     break;
                 }
             }
@@ -4145,8 +4147,8 @@ extern "C" void FUN_00311db8(cAudioManager* audio) {
                         break;
                     }
                 }
-                FUN_00312070(audio, &primary);
-                FUN_00312450(audio, &primary, freeIndex);
+                ProcessImpactCollisionSound(audio, &primary);
+                ProcessScrapeCollisionSound(audio, &primary, freeIndex);
             }
         }
     }
@@ -4160,7 +4162,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311db8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00312070(cAudioManager* audio, PowerUpAudioEvent* event) {
+extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEvent* event) __asm__("FUN_00312070");
+extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEvent* event) {
     u32 i = 0;
     do {
         u8 surface;
@@ -4195,12 +4198,12 @@ extern "C" void FUN_00312070(cAudioManager* audio, PowerUpAudioEvent* event) {
 
         u32 volume = 0x7f;
         if (surface != 0x11) {
-            volume = ((s32)(level * 40.0f)) & 0xff;
+            volume = static_cast<u32>(static_cast<s32>(level * 40.0f)) & 0xff;
         }
         if (volume != 0) {
             f32 distance = CVectorSqrt(event->m_fDistanceSqr);
             audio->m_sQueueSample.m_fDistance = distance;
-            u8 adjustedVolume = (u8)FUN_002a7120(50.0f, distance, audio, volume);
+            u8 adjustedVolume = static_cast<u8>(FUN_002a7120(50.0f, distance, audio, volume));
             audio->m_sQueueSample.m_nVolume = adjustedVolume;
             if (adjustedVolume != 0) {
                 u32 sample = D_004B57C0[surface];
@@ -4265,12 +4268,12 @@ extern "C" void FUN_00312070(cAudioManager* audio, PowerUpAudioEvent* event) {
                 }
                 audio->m_sQueueSample.m_nFrequency = frequency;
 
-                FUN_00312b40((u8*)audio, (s32)i, (CEntity**)event);
+                FUN_00312b40(reinterpret_cast<u8*>(audio), static_cast<s32>(i), reinterpret_cast<CEntity**>(event));
                 audio->m_sQueueSample.m_nFrequency +=
                     FUN_002a7560(audio, audio->m_sQueueSample.m_nFrequency >> 4);
 
                 u16 counter = D_004883BC;
-                D_004883BC = (u16)(counter + 1);
+                D_004883BC = static_cast<u16>(counter + 1);
                 audio->m_sQueueSample.m_nCounter = counter;
                 if (D_004883BC >= 0xff) {
                     D_004883BC = 0x2C;
@@ -4286,8 +4289,8 @@ extern "C" void FUN_00312070(cAudioManager* audio, PowerUpAudioEvent* event) {
                 audio->m_sQueueSample.m_bStatic = 1;
                 audio->m_sQueueSample.m_nLoopCount = 1;
 
-                if (event->m_nOwnerA == (u32)FUN_0024a430() ||
-                    event->m_nOwnerB == (u32)FUN_0024a430()) {
+                if (event->m_nOwnerA == reinterpret_cast<u32>(FUN_0024a430()) ||
+                    event->m_nOwnerB == reinterpret_cast<u32>(FUN_0024a430())) {
                     FUN_002a7658(audio, 0);
                 } else if (surface != 0x11 && other != 0x11) {
                     FUN_002a7658(audio, 0);
@@ -4304,13 +4307,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312070);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00312450(cAudioManager* audio, PowerUpAudioEvent* event, u32 counter) {
+extern "C" void ProcessScrapeCollisionSound(cAudioManager* audio, PowerUpAudioEvent* event, u32 counter) __asm__("FUN_00312450");
+extern "C" void ProcessScrapeCollisionSound(cAudioManager* audio, PowerUpAudioEvent* event, u32 counter) {
     if (event->m_fLevel > 0.0016f) {
         u32 volume = FUN_00312560(audio, event);
         if (volume != 0) {
             f32 distance = CVectorSqrt(event->m_fDistanceSqr);
             audio->m_sQueueSample.m_fDistance = distance;
-            u8 adjustedVolume = (u8)FUN_002a7120(50.0f, distance, audio, volume);
+            u8 adjustedVolume = static_cast<u8>(FUN_002a7120(50.0f, distance, audio, volume));
             audio->m_sQueueSample.m_nVolume = adjustedVolume;
             if (adjustedVolume != 0) {
                 audio->m_sQueueSample.m_nCounter = counter & 0xFF;
