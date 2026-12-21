@@ -607,7 +607,7 @@ void FUN_003dff80(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32);
 void FUN_00471a48(void);
 
 // Forward declarations for local functions
-void FUN_00324840(s32, s32);
+void InitMultiplayerLists(s32 enabled, s32 flags) __asm__("FUN_00324840");
 void* FUN_00324950(void*, const char*, void*, s32);
 void FUN_00324aa0(void*, s32);
 void FUN_00324ac0(void*, s32, s32);
@@ -2247,7 +2247,8 @@ void DrawScopeOverlays(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00323018);
 #endif
 #ifdef NON_MATCHING
-void FUN_00323fe8(CHud* hud) {
+void DrawHudVignetteOverlay(CHud* hud) __asm__("FUN_00323fe8");
+void DrawHudVignetteOverlay(CHud* hud) {
     CRGBA color;
     FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xC8);
 
@@ -2258,7 +2259,7 @@ void FUN_00323fe8(CHud* hud) {
     f32 left = 0.99f - b;
     f32 top = 1.0f - a;
 
-    void* sprite = (void*)&hud->m_Sprites[70];
+    void* sprite = &hud->m_Sprites[70];
     CRect rect;
 
     FUN_002bf1d8(&rect, 0.0f, 136.0f, 240.0f, 0.0f);
@@ -2299,7 +2300,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00324380);
 
 #ifdef NON_MATCHING
 // Create a mission vehicle at a position/heading and return its script entity wrapper.
-void* FUN_00324388(s32 modelIndex, const CVector* pos, f32 heading) {
+void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) __asm__("FUN_00324388");
+void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
     FUN_003cbe10();
     FUN_003cb900(modelIndex, 0x16, NULL);
     FUN_003cba50(0);
@@ -2386,8 +2388,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324388);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00324840(s32 param_1, s32 param_2) {
-    if (param_2 == 0xFFFF && param_1 != 0) {
+void InitMultiplayerLists(s32 enabled, s32 flags) {
+    if (flags == 0xFFFF && enabled != 0) {
         D_006EDF2A = 0;
         D_006EDF3C = 0;
         D_006EDF3C = (u32*)FUN_0046fc98(0x18);
@@ -2415,7 +2417,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324840);
 #endif
 
 void FUN_00324910(void) {
-    FUN_00324840(1, 0xFFFF);
+    InitMultiplayerLists(1, 0xFFFF);
 }
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00324930);
