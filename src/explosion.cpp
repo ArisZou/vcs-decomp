@@ -628,6 +628,47 @@ void CExplosion::Update() {
 INCLUDE_ASM("asm/nonmatchings/explosion", FUN_002e23a0);
 #endif
 
+#ifdef NON_MATCHING
+s32 CExplosion_TestForExplosionInArea(f32 minX, f32 maxX, f32 minY, f32 maxY, f32 minZ, f32 maxZ, s32 type) __asm__("FUN_002e3398");
+void CExplosion_RemoveExplosionsInRadius(f32 radius, const CVectorPad* pos) __asm__("FUN_002e3448");
+void CExplosion_Initialise(s32 initialize, s32 priority) __asm__("FUN_002e34c8");
+
+s32 CExplosion_TestForExplosionInArea(f32 minX, f32 maxX, f32 minY, f32 maxY, f32 minZ, f32 maxZ, s32 type) {
+    for (s32 i = 0; i < 48; i++) {
+        const CExplosion& e = D_0051E510[i];
+        if (e.m_nActiveCounter != 0 && e.m_nType == type &&
+            e.m_vecPosition.x >= minX && e.m_vecPosition.x <= maxX &&
+            e.m_vecPosition.y >= minY && e.m_vecPosition.y <= maxY &&
+            e.m_vecPosition.z >= minZ && e.m_vecPosition.z <= maxZ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void CExplosion_RemoveExplosionsInRadius(f32 radius, const CVectorPad* pos) {
+    for (s32 i = 0; i < 48; i++) {
+        CExplosion& e = D_0051E510[i];
+        if (e.m_nActiveCounter != 0) {
+            f32 dx = pos->x - e.m_vecPosition.x;
+            f32 dy = pos->y - e.m_vecPosition.y;
+            f32 dz = pos->z - e.m_vecPosition.z;
+            if (dx * dx + dy * dy + dz * dz < radius * radius) {
+                e.m_nActiveCounter = 0;
+            }
+        }
+    }
+}
+
+void CExplosion_Initialise(s32 initialize, s32 priority) {
+    if (priority == 0xFFFF && initialize != 0) {
+        for (s32 i = 48; i-- != 0;) {
+        }
+        D_0072A590.name = D_004B41E0;
+        D_0051F410 = 0x32;
+    }
+}
+#else
 s32 FUN_002e3398(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, s32 type) {
     CExplosion* e = &D_0051E510[0];
     do {
@@ -666,8 +707,9 @@ void FUN_002e34c8(s32 initialize_p, s32 priority) {
         D_0072A590.name = name;
         D_0051F410 = 0x32;
     }
-}
-
+}
+#endif
+
 void FUN_002e3528(void) {
     FUN_002e34c8(1, 0xFFFF);
 }
