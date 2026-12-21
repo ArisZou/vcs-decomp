@@ -81,6 +81,7 @@ extern "C" {
     s32 FUN_002b7a10(const CColLine* colLine, const CMatrix* matrix, CColModel* colModel, s32 ignoreSeeThrough, s32 ignoreShootThrough);
 
     CEntity* FUN_00194180(s32 idx);
+    CEntity* CWorld_GetNearbyVehicle(s32 idx) __asm__("FUN_00194180");
     void FUN_001941b0(void);
     void FUN_001943b8(void);
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
@@ -186,6 +187,7 @@ extern "C" {
     void CWorld_RemoveFallenCars(void) __asm__("FUN_00197480");
     void CWorld_UseDetonator(CEntity* shooter) __asm__("FUN_001977c0");
     void FUN_00197ef0(void);
+    void CWorld_DestroyTestSphereColModel(void) __asm__("FUN_00197ef0");
     void CWorld_RemoveEntityInsteadOfProcessingIt(CEntity* entity) __asm__("FUN_00198408");
 
     extern u8* D_00481960;
@@ -260,6 +262,7 @@ extern "C" {
     void CWorld_Process(void) __asm__("FUN_001933c0");
 
     void FUN_0018f570(void);
+    void CWorld_Initialise(void) __asm__("FUN_0018f570");
     void FUN_0018f5d0(void);
     void FUN_0018f8f8(CEntity* entity);
     void FUN_0018fa50(CEntity* entity, s32 flag);
@@ -280,6 +283,21 @@ extern "C" {
         __asm__("FUN_001908c0");
 }
 
+#ifdef NON_MATCHING
+void CWorld_Initialise(void) {
+    D_004CD2D0 = 0;
+    D_004CD2D1 = 0;
+    D_004CD180 = 0;
+    D_004CD2D2 = 0;
+    D_004CD2D3 = 0;
+    D_004CD140 = 0;
+    D_004CD2D4 = 0;
+    D_004CD2D5 = 0;
+    D_004CD184 = 0;
+    D_004CD2D8 = 0;
+    D_004CD2DC = 0;
+}
+#else
 void FUN_0018f570(void) {
     D_004CD2D0 = 0;
     D_004CD2D1 = 0;
@@ -293,6 +311,7 @@ void FUN_0018f570(void) {
     D_004CD2D8 = 0;
     D_004CD2DC = 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1679,12 +1698,21 @@ void CWorld_Process(void) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world", FUN_001933c0);
 #endif
+#ifdef NON_MATCHING
+CEntity* CWorld_GetNearbyVehicle(s32 idx) {
+    if (idx >= D_00486470) {
+        return NULL;
+    }
+    return D_004E5AB0[idx];
+}
+#else
 CEntity* FUN_00194180(s32 idx) {
     if (idx >= D_00486470) {
         return NULL;
     }
     return D_004E5AB0[idx];
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -2738,9 +2766,15 @@ CEntity* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntit
 #else
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00197908);
 #endif
+#ifdef NON_MATCHING
+void CWorld_DestroyTestSphereColModel(void) {
+    FUN_002884f0(&D_004E48A0, 2);
+}
+#else
 void FUN_00197ef0(void) {
     FUN_002884f0(&D_004E48A0, 2);
 }
+#endif
 
 
 #ifdef NON_MATCHING
