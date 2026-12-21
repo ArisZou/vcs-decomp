@@ -4029,23 +4029,24 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328300);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003283d0(void* param_1) {
-    void* lVar1 = FUN_00328278(param_1, 1);
-    if (lVar1 == 0) {
+s32 LuaWidget_Alpha(void* luaState) __asm__("FUN_003283d0");
+s32 LuaWidget_Alpha(void* luaState) {
+    void* widget = FUN_00328278(luaState, 1);
+    if (widget == NULL) {
         return 0;
     }
-    if (FUN_00109a20(param_1, 2) == 0) {
-        FUN_00109e80(FUN_00406bf8(lVar1), param_1);
+    if (FUN_00109a20(luaState, 2) == 0) {
+        FUN_00109e80(FUN_00406bf8(widget), luaState);
         return 1;
     }
-    f32 f = FUN_00109b90(param_1, 2);
-    if (f > 1.0f) {
-        f = 1.0f;
+    f32 alpha = FUN_00109b90(luaState, 2);
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
     }
-    if (f < 0.0f) {
-        f = 0.0f;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
-    FUN_00406b90(f, lVar1);
+    FUN_00406b90(alpha, widget);
     return 0;
 }
 #else
@@ -4066,42 +4067,45 @@ s32 FUN_003284b0(void* param_1) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00328540(void* param_1) {
-    void* lVar2 = FUN_00328278(param_1, 1);
-    if (lVar2 != 0) {
-        if (FUN_00109970(param_1, 2) == 1) {
-            s32 lVar3 = FUN_00109be8(param_1, 2);
-            FUN_00406c58(lVar2, lVar3 != 0);
-            return 0;
-        }
-        u32 uVar4 = (u32)FUN_00406cc0(lVar2);
-        FUN_00109e80((f32)uVar4, param_1);
-        return 1;
+s32 LuaWidget_Flag(void* luaState) __asm__("FUN_00328540");
+s32 LuaWidget_Flag(void* luaState) {
+    void* widget = FUN_00328278(luaState, 1);
+    if (widget == NULL) {
+        return 0;
     }
-    return 0;
+    if (FUN_00109970(luaState, 2) == 1) {
+        s32 flag = FUN_00109be8(luaState, 2);
+        FUN_00406c58(widget, flag != 0);
+        return 0;
+    }
+    u32 value = static_cast<u32>(FUN_00406cc0(widget));
+    FUN_00109e80(static_cast<f32>(value), luaState);
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328540);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00328600(void* param_1) {
-    void* lVar4 = FUN_00328278(param_1, 1);
-    if (lVar4 == 0) {
+s32 LuaWidget_Color(void* luaState) __asm__("FUN_00328600");
+s32 LuaWidget_Color(void* luaState) {
+    void* widget = FUN_00328278(luaState, 1);
+    if (widget == NULL) {
         return 0;
     }
-    if (FUN_00109a20(param_1, 2) == 0) {
-        u8* pbVar2 = (u8*)FUN_002e0860(lVar4);
-        FUN_00109e80((f32)(pbVar2[0] * 0x10000 + pbVar2[1] * 0x100 + pbVar2[2]), param_1);
+    if (FUN_00109a20(luaState, 2) == 0) {
+        u8* rgba = static_cast<u8*>(FUN_002e0860(widget));
+        f32 rgb = static_cast<f32>(rgba[0] * 0x10000 + rgba[1] * 0x100 + rgba[2]);
+        FUN_00109e80(rgb, luaState);
         return 1;
     }
-    s32 iVar1 = FUN_0021a520(param_1, 2) * 0x100 + 0xFF;
-    u8 uStack_30[4];
-    uStack_30[0] = (u8)((u32)iVar1 >> 24);
-    uStack_30[1] = (u8)((u32)iVar1 >> 16);
-    uStack_30[2] = (u8)((u32)iVar1 >> 8);
-    uStack_30[3] = (u8)iVar1;
-    FUN_002e07d8(lVar4, uStack_30);
+    u32 packed = static_cast<u32>(FUN_0021a520(luaState, 2) * 0x100 + 0xFF);
+    u8 rgba[4];
+    rgba[0] = static_cast<u8>(packed >> 24);
+    rgba[1] = static_cast<u8>(packed >> 16);
+    rgba[2] = static_cast<u8>(packed >> 8);
+    rgba[3] = static_cast<u8>(packed);
+    FUN_002e07d8(widget, rgba);
     return 0;
 }
 #else
