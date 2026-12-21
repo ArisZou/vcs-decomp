@@ -657,9 +657,9 @@ extern "C" {
     void SetPedLookTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002186e8");
     void FUN_00218738(s32 param_1 = 0, u32 * param_2 = 0);
     void FUN_00218750(s32 param_1 = 0);
-    u32 FUN_00218758(s32 param_1 = 0);
-    void FUN_00218788(s32 param_1 = 0, f32 * param_2 = 0);
-    void FUN_00218818(s32 param_1 = 0, f32 * param_2 = 0);
+    u32 HasPedMoveTarget(struct TaskPed* ped = 0) __asm__("FUN_00218758");
+    void GetPedMoveTarget2D(struct TaskPed* ped = 0, f32* outPos = 0) __asm__("FUN_00218788");
+    void GetPedMoveTarget3D(struct TaskPed* ped = 0, f32* outPos = 0) __asm__("FUN_00218818");
     void FUN_002188e0(s32 param_1 = 0, u32 param_2 = 0);
     u32 FUN_002188e8(s32 param_1 = 0);
     u64 FUN_002188f0(u64 param_1 = 0, s32 param_2 = 0);
@@ -1928,68 +1928,57 @@ void FUN_00218750(s32 param_1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u32 FUN_00218758(s32 param_1)
-{
+struct TaskCompressedCoord {
+  s16 x;
+  s16 y;
+  s8 z;
+};
+
+u32 HasPedMoveTarget(TaskPed* ped) {
   if (D_0048A638 == 0) {
-    return (u32)(*(s32 *)(param_1 + 0x408) != 0);
+    return (u32)(ped->taskValue408 != 0);
   }
-  return *(s32 *)(param_1 + 900) >> 0x15 & 1U ^ 1;
+  return (((s32)ped->taskFlags384 >> 21) & 1U) ^ 1U;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218758);
 #endif
 #ifdef NON_MATCHING
-void FUN_00218788(s32 param_1, f32 * param_2)
-{
-  s16 *psVar1;
-  f32 fStack_20;
-  f32 fStack_1c;
-  
+void GetPedMoveTarget2D(TaskPed* ped, f32* outPos) {
   if (D_0048A638 == 0) {
-    psVar1 = *(s16 **)(param_1 + 0x408);
-    *param_2 = (f32)(s32)*psVar1 * 0.125f;
-    param_2[1] = (f32)(s32)psVar1[1] * 0.125f;
+    const TaskCompressedCoord* node = (const TaskCompressedCoord*)ped->taskValue408;
+    outPos[0] = (f32)node->x * 0.125f;
+    outPos[1] = (f32)node->y * 0.125f;
+  } else {
+    f32 pos[4];
+    FUN_0017b900(pos, ped->taskState360);
+    outPos[0] = pos[0];
+    outPos[1] = pos[1];
   }
-  else {
-    FUN_0017b900(&fStack_20,param_1 + 0x360);
-    *param_2 = fStack_20;
-    param_2[1] = fStack_1c;
-  }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218788);
 #endif
 #ifdef NON_MATCHING
-void FUN_00218818(s32 param_1, f32 * param_2)
-{
-  s16 *psVar1;
-  f32 fVar2;
-  f32 fStack_20;
-  f32 fStack_1c;
-  f32 fStack_18;
-  f32 fStack_14;
-  
+void GetPedMoveTarget3D(TaskPed* ped, f32* outPos) {
   if (D_0048A638 == 0) {
-    psVar1 = *(s16 **)(param_1 + 0x408);
-    *param_2 = (f32)(s32)*psVar1 * 0.125f;
-    param_2[1] = (f32)(s32)psVar1[1] * 0.125f;
-    fVar2 = (f32)(s32)(char)psVar1[2];
-    if ((char)psVar1[2] < '\0') {
-      param_2[2] = fVar2 - 100.0f;
+    const TaskCompressedCoord* node = (const TaskCompressedCoord*)ped->taskValue408;
+    outPos[0] = (f32)node->x * 0.125f;
+    outPos[1] = (f32)node->y * 0.125f;
+    f32 z = (f32)node->z;
+    if (node->z < 0) {
+      outPos[2] = z - 100.0f;
+    } else {
+      outPos[2] = z;
     }
-    else {
-      param_2[2] = fVar2;
-    }
+  } else {
+    f32 pos[4];
+    FUN_0017b900(pos, ped->taskState360);
+    outPos[0] = pos[0];
+    outPos[3] = pos[3];
+    outPos[1] = pos[1];
+    outPos[2] = pos[2];
   }
-  else {
-    FUN_0017b900(&fStack_20,param_1 + 0x360);
-    *param_2 = fStack_20;
-    param_2[3] = fStack_14;
-    param_2[1] = fStack_1c;
-    param_2[2] = fStack_18;
-  }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218818);
