@@ -1356,11 +1356,24 @@ void CPhysical::AddCollisionRecord(CEntity* ent) {
         }
     }
 }
-extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_0034a930);
 #endif
 
+#ifdef NON_MATCHING
+bool CPhysical::GetHasCollidedWith(CEntity* ent) {
+    if ((m_nFlags & (1ULL << 16)) == 0) {
+        return false;
+    }
+    for (s32 i = 0; i < m_nCollisionRecords; i++) {
+        if (m_aCollisionRecords[i] == ent) {
+            return true;
+        }
+    }
+    return false;
+}
+#else
+extern "C" {
 // CPhysical::GetHasCollidedWith
 s32 FUN_0034aa58(CPhysical* self, CEntity* ent) {
     u64 f = PhysEntFlags(self);
@@ -1374,9 +1387,10 @@ s32 FUN_0034aa58(CPhysical* self, CEntity* ent) {
     }
     return 0;
 }
+} // extern "C"
+#endif
 
 #ifdef NON_MATCHING
-} // extern "C"
 void CPhysical::ApplyTurnSpeedBase() {
     if ((m_nPhysicalFlags & 0xC000000000000000ULL) != 0) {
         m_vecMoveSpeed.x = 0.0f;

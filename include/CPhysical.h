@@ -126,6 +126,7 @@ public:
     void ProcessShift() __asm__("FUN_00348d40");
     s32 ProcessBuoyancy() __asm__("FUN_003563d0");
     void AddCollisionRecord(CEntity* ent) __asm__("FUN_0034a930");
+    bool GetHasCollidedWith(CEntity* ent) __asm__("FUN_0034aa58");
     bool ApplyCollision(CColPoint& colPoint, f32& impulse) __asm__("FUN_0034ac70");
     bool ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impulseA, f32& impulseB) __asm__("FUN_0034b128");
     bool ApplyCollisionAlt(CEntity* other, CColPoint& colPoint, f32& impulse, CVectorPad& moveSpeed, CVectorPad& turnSpeed) __asm__("FUN_0034d670");
