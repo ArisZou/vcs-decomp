@@ -12,6 +12,50 @@ extern "C" {
     void FUN_002bd1d8(void* ptr);
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+void FUN_00288b98(CColModel* self);
+void FUN_00288c30(CColModel* self);
+
+}
+
+CColModel* CColModel_Construct(CColModel* self) __asm__("FUN_00288440");
+CColModel* CColModel_Construct(CColModel* self) {
+    CVector center;
+    center.x = center.y = center.z = 0.0f;
+    FUN_0031a1c0(0.0001f, &self->m_boundSphere, &center);
+
+    CVector boxMin;
+    CVector boxMax;
+    boxMin.x = boxMin.y = boxMin.z = 0.0f;
+    boxMax.x = boxMax.y = boxMax.z = 0.0f;
+    FUN_001aa8a0(&self->m_boundBox, &boxMin, &boxMax);
+
+    self->m_nNumSubBoxes = 0;
+    self->m_pSubBoxes = NULL;
+    self->m_nNumSpheres = 0;
+    self->m_pSpheres = NULL;
+    self->m_nLevel = 0;
+    self->m_pLines = NULL;
+    self->m_nNumBoxes = 0;
+    self->m_pBoxes = NULL;
+    self->m_nNumTriangles = 0;
+    self->m_pVertices = NULL;
+    self->m_pTriangles = NULL;
+    self->m_pTrianglePlanes = NULL;
+    self->m_nFlags = 0;
+    return self;
+}
+
+void CColModel_Destruct(CColModel* self, s32 flags) __asm__("FUN_002884f0");
+void CColModel_Destruct(CColModel* self, s32 flags) {
+    FUN_00288b98(self);
+    FUN_00288c30(self);
+    if (flags & 1) {
+        FUN_002bd1a8(self);
+    }
+}
+#else
 extern "C" {
 
 CColModel* FUN_00288440(CColModel* self) {
@@ -57,8 +101,8 @@ void FUN_002884f0(CColModel* self, s32 __in_chrg) {
         FUN_002bd1a8(self);
     }
 }
-
 } /* extern "C" */
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -213,12 +257,23 @@ extern "C" {
 
 INCLUDE_ASM("asm/nonmatchings/colmodel", func_00288B00);
 
+#ifdef NON_MATCHING
+void CColModel_BuildTrianglePlanes(CColModel* self) __asm__("FUN_00288b08");
+void CColModel_BuildTrianglePlanes(CColModel* self) {
+    self->m_pTrianglePlanes = static_cast<CColTrianglePlane*>(
+        FUN_002bd178((self->m_nNumTriangles + 1) * sizeof(CColTrianglePlane)));
+    for (s32 i = 0; i < static_cast<s32>(self->m_nNumTriangles); i++) {
+        FUN_0036aa30(&self->m_pTrianglePlanes[i], self->m_pVertices, &self->m_pTriangles[i]);
+    }
+}
+#else
 void FUN_00288b08(CColModel* self) {
     self->m_pTrianglePlanes = (CColTrianglePlane*)FUN_002bd178((self->m_nNumTriangles + 1) * sizeof(CColTrianglePlane));
     for (s32 i = 0; i < (s32)self->m_nNumTriangles; i++) {
         FUN_0036aa30(&self->m_pTrianglePlanes[i], self->m_pVertices, &self->m_pTriangles[i]);
     }
 }
+#endif
 
 void FUN_00288b98(CColModel* self) {
     if (self->m_pTrianglePlanes) {
