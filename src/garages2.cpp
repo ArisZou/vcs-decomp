@@ -5098,16 +5098,18 @@ s32 FUN_0041acd8(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041ad60(u8* script) {
+s32 CmdIsCharInAnyCarNotModelDB(u8* script) __asm__("FUN_0041ad60");
+s32 CmdIsCharInAnyCarNotModelDB(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        if (FUN_003ea160(*(u8**)(ped + 0x480)) != 0) {
-            res = (*(s16*)(*(u8**)(ped + 0x480) + 0x56) != 0xDB);
+    bool inCar = false;
+    if (FUN_00219d50(ped) != 0) {
+        CEntity* vehicle = *(CEntity**)(ped + 0x480);
+        if (vehicle != NULL && FUN_003ea160(vehicle) != 0) {
+            inCar = (vehicle->m_nModelIndex != 0xDB);
         }
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, inCar);
     return 0;
 }
 #else
