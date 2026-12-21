@@ -380,7 +380,7 @@ LinkedListNode16* FindLastNode(LinkedListNode16* node, LinkedListNode16* base) _
 s32 CmdCharWanderDir(CRunningScript* script) __asm__("FUN_0010b5d8");
 void FUN_0010d678(void*, const char*, ...);
 void FUN_0010d6b0(s32, u32);
-s32 FUN_0010d6d8(s32, s32*, s32*);
+s32 MapChannelToCore(s32 channel, s32* outVoice, s32* outCore) __asm__("FUN_0010d6d8");
 void* FUN_0010d718(void*);
 s32 FUN_0010d788(void);
 s32 FUN_0010dce8(void);
@@ -1369,7 +1369,8 @@ s32 FUN_0010d458(void* param_1) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0010d490(void) {
+s32 IsZoneAudioReady(void) __asm__("FUN_0010d490");
+s32 IsZoneAudioReady(void) {
     return 1;
 }
 #else
@@ -1377,7 +1378,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d490);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0010d4a0(void) {
+void UpdateZoneAudio(void) __asm__("FUN_0010d4a0");
+void UpdateZoneAudio(void) {
     for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
         u8* slot = GetZoneSlot(i);
         if (slot != NULL && (FUN_003cbaf8(i) & 0x82) == 0) {
@@ -1434,19 +1436,18 @@ void FUN_0010d6b0(s32 param_1, u32 param_2) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0010d6d8(s32 param_1, s32* param_2, s32* param_3) {
-    if (param_1 >= 0x2c) {
+s32 MapChannelToCore(s32 channel, s32* outVoice, s32* outCore) {
+    if (channel >= 0x2c) {
         return 0;
     }
-    if (param_1 < 0x18) {
-        *param_2 = param_1;
-        *param_3 = 0;
-        return 1;
-    } else {
-        *param_2 = param_1 - 0x18;
-        *param_3 = 1;
+    if (channel < 0x18) {
+        *outVoice = channel;
+        *outCore = 0;
         return 1;
     }
+    *outVoice = channel - 0x18;
+    *outCore = 1;
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d6d8);
@@ -1775,7 +1776,7 @@ void FUN_0010e1f8(void* param_1, s32 param_2) {
     (void)param_1;
     s32 bit;
     s32 word = 0;
-    if (FUN_0010d6d8(param_2, &bit, &word) != 0) {
+    if (MapChannelToCore(param_2, &bit, &word) != 0) {
         D_004CDC40.unk0c[word] |= (1 << bit);
     }
 }
@@ -1784,7 +1785,7 @@ void FUN_0010e258(void* param_1, s32 param_2) {
     (void)param_1;
     s32 bit;
     s32 word = 0;
-    if (FUN_0010d6d8(param_2, &bit, &word) != 0) {
+    if (MapChannelToCore(param_2, &bit, &word) != 0) {
         D_004CDC40.unk14[word] |= (1 << bit);
     }
 }
