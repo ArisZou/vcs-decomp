@@ -1367,10 +1367,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d38c8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3978(u8* script) {
-    s32 uVar4 = FUN_00471400();
-    bool bVar2 = (FUN_003b5130(uVar4) == 0 && D_0048A65C == 0);
-    UpdateCompareFlag(script, bVar2);
+s32 ScriptCmd_CheckGlobalFlag48A65C(u8* script) __asm__("FUN_002d3978");
+s32 ScriptCmd_CheckGlobalFlag48A65C(u8* script) {
+    s32 entity = FUN_00471400();
+    bool result = (FUN_003b5130(entity) == 0 && D_0048A65C == 0);
+    UpdateCompareFlag(script, result);
     return 0;
 }
 #else
@@ -1378,22 +1379,32 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3978);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3a40(u8* script) {
+struct W2PedStateCheck {
+    u8 pad0[0x1C8];
+    u64 m_flags1C8;
+    u8 pad1D0[0x4E4 - 0x1D0];
+    f32 m_health;
+    u8 pad4E8[0x8C4 - 0x4E8];
+    s32 m_nPedState;
+};
+
+s32 ScriptCmd_IsPedInNormalState(u8* script) __asm__("FUN_002d3a40");
+s32 ScriptCmd_IsPedInNormalState(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 state = *(s32*)(ped + 0x8C4);
-    bool bVar2 = false;
-    if ((state < 4 || state > 0x27 || state == 0x24) &&
-        (state < 0x2B || state > 0x30) &&
-        (state < 0x34 || state >= 0x42)) {
-        if ((*(u64*)(ped + 0x1C8) & 0x3000) == 0 && *(f32*)(ped + 0x4E4) > 0.0f) {
-            bVar2 = true;
+    W2PedStateCheck* ped = (W2PedStateCheck*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    s32 pedState = ped->m_nPedState;
+    bool inNormalState = false;
+    if ((pedState < 4 || pedState > 0x27 || pedState == 0x24) &&
+        (pedState < 0x2B || pedState > 0x30) &&
+        (pedState < 0x34 || pedState >= 0x42)) {
+        if ((ped->m_flags1C8 & 0x3000) == 0 && ped->m_health > 0.0f) {
+            inNormalState = true;
         }
     }
-    if (state == 0x37) {
-        bVar2 = true;
+    if (pedState == 0x37) {
+        inNormalState = true;
     }
-    UpdateCompareFlag(script, bVar2);
+    UpdateCompareFlag(script, inNormalState);
     return 0;
 }
 #else
@@ -1401,17 +1412,28 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3a40);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3ba8(u8* script) {
+struct W2CamFlags96 {
+    u8 pad0[0x96];
+    u16 m_nFlags96;
+};
+
+struct W2State48F820 {
+    u8 pad0[0x20];
+    s32 m_nFlag20;
+};
+
+s32 ScriptCmd_SetPedFlagAndState(u8* script) __asm__("FUN_002d3ba8");
+s32 ScriptCmd_SetPedFlagAndState(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     s32 obj = FUN_00237fb0(ped);
-    s32 cam = FUN_002852a8(D_0050DEF8[0]);
-    *(u16*)(cam + 0x96) |= 0x80;
+    W2CamFlags96* cam = (W2CamFlags96*)FUN_002852a8(D_0050DEF8[0]);
+    cam->m_nFlags96 |= 0x80;
     FUN_0024a940(obj, 1);
     if (D_0048F820 == 0) {
         FUN_00472cf8();
     }
-    *(s32*)(D_0048F820 + 0x20) = 1;
+    ((W2State48F820*)D_0048F820)->m_nFlag20 = 1;
     return 0;
 }
 #else
