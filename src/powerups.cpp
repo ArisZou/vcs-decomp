@@ -3520,20 +3520,19 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003106a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00310750(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
+extern "C" s32 CmdSetObjectMass(CRunningScript* script) __asm__("FUN_00310750");
+extern "C" s32 CmdSetObjectMass(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 4, D_0050DEF8);
     CPhysical* obj = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     f32 mass = *(f32*)&D_0050DEF8[1];
     obj->m_fMass = mass;
     obj->m_fTurnMass = *(f32*)&D_0050DEF8[2];
     obj->m_fAirResistance = *(f32*)&D_0050DEF8[3];
-    u64 flags = obj->m_nPhysicalFlags;
     if (mass < 99998.0f) {
-        flags = (flags & ~0xC00000000ULL) | 0x200000000ULL;
+        obj->m_nPhysicalFlags = (obj->m_nPhysicalFlags & ~0xC00000000ULL) | 0x200000000ULL;
     } else {
-        flags = (flags & ~0x200000000ULL) | 0xC00000000ULL;
+        obj->m_nPhysicalFlags = (obj->m_nPhysicalFlags & ~0x200000000ULL) | 0xC00000000ULL;
     }
-    obj->m_nPhysicalFlags = flags;
     return 0;
 }
 #else
@@ -3554,42 +3553,20 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310840);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_003108b8(CRunningScript* script) {
+extern "C" s32 CmdHasObjectBeenDamagedByWeapon(CRunningScript* script) __asm__("FUN_003108b8");
+extern "C" s32 CmdHasObjectBeenDamagedByWeapon(CRunningScript* script) {
     FUN_00254b90((u8*)script, (u8*)script + 0x10, 2, D_0050DEF8);
     CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     bool flag = false;
     if (obj != NULL) {
-        if (((u32)D_0050DEF8[1] - 0x31u) < 2u) {
-            flag = FUN_00258e60(script, obj->m_nLastWeaponDamaged, D_0050DEF8[1]) != 0;
+        s32 weaponType = D_0050DEF8[1];
+        if ((u32)(weaponType - 0x31) < 2u) {
+            flag = FUN_00258e60(script, obj->m_nLastWeaponDamaged, weaponType) != 0;
         } else {
-            flag = (s32)obj->m_nLastWeaponDamaged == D_0050DEF8[1];
+            flag = (s32)obj->m_nLastWeaponDamaged == weaponType;
         }
     }
-    if (script->m_bNotFlag != 0) {
-        flag = !flag;
-    }
-    u16 timer = script->m_nAndOrState;
-    if (timer == 0) {
-        script->m_bCondResult = flag;
-    } else {
-        script->m_nAndOrState = timer - 1;
-        if (timer < 9) {
-            bool result = false;
-            if (script->m_bCondResult != 0) {
-                result = flag;
-            }
-            script->m_bCondResult = result;
-        } else {
-            bool result = true;
-            if (script->m_bCondResult == 0) {
-                result = flag;
-            }
-            script->m_bCondResult = result;
-            if (script->m_nAndOrState < 0x15) {
-                script->m_nAndOrState = 0;
-            }
-        }
-    }
+    script->UpdateCompareFlag(flag);
     return 0;
 }
 #else
@@ -3598,12 +3575,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003108b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_003109c8(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
-    s32 handle = D_0050DEF8[0];
-    u8* obj = (u8*)FUN_00471818(D_00487AA4, handle);
+extern "C" s32 CmdClearObjectLastWeaponDamage(CRunningScript* script) __asm__("FUN_003109c8");
+extern "C" s32 CmdClearObjectLastWeaponDamage(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
+    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     if (obj != NULL) {
-        *(s8*)(obj + 0x5b) = -1;
+        obj->m_nLastWeaponDamaged = -1;
     }
     return 0;
 }
