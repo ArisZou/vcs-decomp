@@ -4841,6 +4841,7 @@ inline void RegisterTrafficLightCorona(CEntity* entity, s32 idOffset,
 class CTrafficLights {
 public:
     static void DisplayActualLight(CEntity* entity) __asm__("FUN_00313480");
+    static s32 FindTrafficLightType(CEntity* entity) __asm__("FUN_003155c0");
 };
 
 // Logic-verified against SLUS_215.90
@@ -5067,7 +5068,7 @@ extern "C" u64 FUN_003155b8(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_003155c0(CEntity* entity) {
+s32 CTrafficLights::FindTrafficLightType(CEntity* entity) {
     f32 angle = CVectorAtan2(entity->m_matrix.up.y, entity->m_matrix.up.x);
     if (angle < 0.0f) {
         angle += 6.2831855f;
@@ -5095,7 +5096,8 @@ extern "C" void* FUN_003156a0(u8* p, u32 a, u32 b, u32 c) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_003156f8(PowerUpDualString* self, u32 flags) {
+extern "C" void PowerUpDualString_Destroy(PowerUpDualString* self, u32 flags) __asm__("FUN_003156f8");
+extern "C" void PowerUpDualString_Destroy(PowerUpDualString* self, u32 flags) {
     self->m_vtable = (void**)&D_00490B70;
     if (self->m_str1.m_pBegin != NULL) {
         if ((u32)(self->m_str1.m_pCap - self->m_str1.m_pBegin) < 0x101) {
@@ -5126,35 +5128,36 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_003157e0(u8* p) {
-    switch (*(s32*)p) {
-    case 0:  return FUN_003159d8(p);
-    case 1:  return FUN_00315a50(p);
-    case 2:  return FUN_00315ae0(p);
-    case 3:  return FUN_00315b70(p);
+extern "C" s32 DispatchPowerUpCommand(u8* cmd) __asm__("FUN_003157e0");
+extern "C" s32 DispatchPowerUpCommand(u8* cmd) {
+    switch (*reinterpret_cast<s32*>(cmd)) {
+    case 0:  return FUN_003159d8(cmd);
+    case 1:  return FUN_00315a50(cmd);
+    case 2:  return FUN_00315ae0(cmd);
+    case 3:  return FUN_00315b70(cmd);
     case 4:  return FUN_00315ba8();
     case 5:  return FUN_00315bd0();
     case 6:  return FUN_00315c88();
-    case 7:  return FUN_00315d78(p);
+    case 7:  return FUN_00315d78(cmd);
     case 8:  return (s32)FUN_00315e00();
     case 9:  return FUN_00315e08();
     case 10: FUN_00315e60(); return 0;
     case 11: return FUN_00315e90();
     case 12: return FUN_00315ec0();
-    case 13: return FUN_00315ec8(p);
+    case 13: return FUN_00315ec8(cmd);
     case 14: return FUN_00315f28();
     case 15: return FUN_00315f50();
     case 16: return FUN_00315fc0();
     case 17: return FUN_00315ff0();
     case 18: return FUN_00316000();
     case 19: return FUN_00316010();
-    case 20: return FUN_00316028(p);
+    case 20: return FUN_00316028(cmd);
     case 21: return FUN_003161c8();
     case 22: return FUN_00316298();
     case 23: FUN_00316368(); return 0;
-    case 24: return FUN_00316388(p);
+    case 24: return FUN_00316388(cmd);
     case 25: return FUN_003163d8();
-    case 26: return FUN_00316490(p) ? 1 : 0;
+    case 26: return FUN_00316490(cmd) ? 1 : 0;
     default: return 0;
     }
 }
