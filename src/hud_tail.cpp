@@ -364,7 +364,7 @@ s32 FUN_0043f358(void*);
 s32 FUN_0043f380(void*);
 s32 FUN_0043f3a8(void*);
 void FUN_00440ac8(s32, s32);
-void FUN_00440af8(void*, s32);
+void FrontendCustomWidget_HandleBack(FrontendCustomWidget* self, s32 bForce) __asm__("FUN_00440af8");
 void FUN_00440dd0(u8*);
 s32 FUN_00442ec8(void*);
 s32 FUN_00442f10(void);
@@ -464,7 +464,7 @@ CEntity* FUN_0024a430(void);
 void  FrontendCustomWidget_ReorderSelection(FrontendCustomWidget*) __asm__("FUN_004405d8");
 void  FUN_00440ab8(void*);
 void  FUN_00440ac0(void*);
-void  FUN_00440b60(u8*);
+void  FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) __asm__("FUN_00440b60");
 void  FUN_0043feb0(void);
 void  FrontendCustomWidget_UpdateSelection(FrontendCustomWidget*) __asm__("FUN_0043ff50");
 void  FrontendCustomWidget_ScrollUp(FrontendCustomWidget*, s32) __asm__("FUN_00440420");
@@ -1030,7 +1030,7 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
         return;
     }
     FUN_004405b0((s32)(u32)self);
-    FUN_00440b60((u8*)self);
+    FrontendCustomWidget_SyncMode(self);
     FUN_00440e08((u8*)self);
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
     if (count != 0 && FUN_004109a0(self) != 0) {
@@ -1042,7 +1042,7 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
             FrontendCustomWidget_ReorderSelection(self);
             FUN_00440ab8(self);
             FUN_00440ac0(self);
-            FUN_00440af8(self, 0);
+            FrontendCustomWidget_HandleBack(self, 0);
             FUN_00440ac8((s32)(u32)self, self->m_nUnk11C);
         }
     } else if (self->m_nState12C == 0) {
@@ -1356,14 +1356,15 @@ void FUN_00440ac8(s32 param_1, s32 param_2) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00440af8(void* param_1, s32 param_2) {
-    (void)param_1;
+void FrontendCustomWidget_HandleBack(FrontendCustomWidget* self, s32 bForce) __asm__("FUN_00440af8");
+void FrontendCustomWidget_HandleBack(FrontendCustomWidget* self, s32 bForce) {
+    (void)self;
     CPad* pad = CPad::GetPad(0);
-    s32 bCircleJustPressed = 0;
+    bool bCircleJustPressed = false;
     if (pad->NewState.Circle != 0) {
         bCircleJustPressed = (pad->OldState.Circle == 0);
     }
-    if ((bCircleJustPressed != 0 || param_2 != 0) && D_0048FCB0 == 0) {
+    if ((bCircleJustPressed || bForce != 0) && D_0048FCB0 == NULL) {
         FUN_00473e30();
     }
 }
@@ -1373,29 +1374,29 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440af8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_00440b60(u8* param_1) {
-    s32* pMode = (s32*)(param_1 + 0x124);
+void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) __asm__("FUN_00440b60");
+void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     s32 mode = FUN_002af330(D_0048F3D0);
-    if (mode == *pMode) {
+    if (mode == self->m_nUnk124) {
         return;
     }
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    *pMode = FUN_002af330(D_0048F3D0);
+    self->m_nUnk124 = FUN_002af330(D_0048F3D0);
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     mode = FUN_002af330(D_0048F3D0);
     if (mode == 1) {
-        if (D_0048FCB0 == 0) {
+        if (D_0048FCB0 == NULL) {
             FUN_00473e30();
         }
     } else {
-        if (D_0048FCB0 == 0) {
+        if (D_0048FCB0 == NULL) {
             FUN_00473e30();
         }
         if (D_0048F3D0 == NULL) {
@@ -1416,17 +1417,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440b60);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_00440c80(void* param_1, s32 param_2) {
-    if (*(s32*)((u8*)param_1 + 0x128) == 0) {
-        FUN_00411e70(param_1, param_2);
+void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) __asm__("FUN_00440c80");
+void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) {
+    if (self->m_nFlag128 == 0) {
+        FUN_00411e70(self, action);
     }
-    if (D_0048F3D0 == 0) {
+    if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af330(D_0048F3D0) != 1) {
         u8* page = FUN_003b5ba8(FUN_00471400());
-        if (param_2 == 6) {
-            FUN_00411e70(param_1, *(s32*)(page + 0x40));
+        if (action == 6) {
+            FUN_00411e70(self, *(s32*)(page + 0x40));
         }
     }
 }
