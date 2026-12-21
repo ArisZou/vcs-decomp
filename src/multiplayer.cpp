@@ -4419,10 +4419,20 @@ CColModel* AnimatePedColModelSkinnedWorld(CPedModelInfo* modelInfo, void* clump)
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003291b8);
 #endif
 
+struct CModelColourRGB {
+    u8 r;
+    u8 g;
+    u8 b;
+};
+
 struct CModelColourData {
-    u8 m_pad00[0x46];    // 0x00..0x45
-    u8 m_nLastColour;    // 0x46
-    u8 m_nNumColours;    // 0x47
+    u8 m_pad00[0x46];                       // 0x00..0x45
+    u8 m_nLastColour;                       // 0x46
+    u8 m_nNumColours;                       // 0x47
+    u8 m_pad48;                             // 0x48
+    u8 m_aPrimaryColours[16][4];            // 0x49..0x88
+    u8 m_aSecondaryColours[4][4];           // 0x89..0x98
+    CModelColourRGB m_aCustomColours[16];   // 0x99..0xC8
 };
 
 #ifdef NON_MATCHING
@@ -4467,16 +4477,18 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329458);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00329540(s32 param_1, s32 param_2, u8* param_3) {
+u32 GetVehicleColourRGB(CModelColourData* colourData, s32 variation, s32 index) __asm__("FUN_00329668");
+u32 GetVehicleSecondaryColourRGB(CModelColourData* colourData, s32 variation, s32 index) __asm__("FUN_00329708");
+void GetVehicleSecondaryColourPalette(CModelColourData* colourData, s32 variation, CRGBA* outColours) __asm__("FUN_00329540");
+void GetVehicleSecondaryColourPalette(CModelColourData* colourData, s32 variation, CRGBA* outColours) {
     for (s32 i = 0; i < 6; i++) {
         u32 col;
-        if (*(u8*)(param_1 + 0x47) == 0) {
+        if (colourData->m_nNumColours == 0) {
             FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
         } else {
-            col = FUN_00329708(param_1, param_2, i);
+            col = GetVehicleSecondaryColourRGB(colourData, variation, i);
         }
-        *(u32*)param_3 = col;
-        param_3 += 4;
+        *reinterpret_cast<u32*>(&outColours[i]) = col;
     }
 }
 #else
@@ -4496,36 +4508,38 @@ void FUN_00329630(s32 param_1, s32 param_2) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00329668(s32 param_1, s32 param_2, s32 param_3) {
-    u8 bVar1 = *(u8*)(param_1 + param_3 + param_2 * 4 + 0x49);
-    u8* puVar2;
-    if (bVar1 < 0xF0) {
+u32 GetVehicleColourRGB(CModelColourData* colourData, s32 variation, s32 index) {
+    u8 colourIdx = colourData->m_aPrimaryColours[variation][index];
+    const u8* rgb;
+    if (colourIdx < 0xF0) {
         if (D_0048F04C == 0) {
             FUN_0046ff70();
         }
-        puVar2 = (u8*)(*(s32*)(D_0048F04C + 0xC) + (u32)bVar1 * 3);
+        const u8* palette = *reinterpret_cast<const u8* const*>(D_0048F04C + 0xC);
+        rgb = palette + static_cast<u32>(colourIdx) * 3;
     } else {
-        puVar2 = (u8*)(param_1 + (u32)bVar1 * 3 - 0x237);
+        rgb = reinterpret_cast<const u8*>(&colourData->m_aCustomColours[colourIdx - 0xF0]);
     }
-    return (0xFFU << 24) | (puVar2[2] << 16) | (puVar2[1] << 8) | puVar2[0];
+    return (0xFFU << 24) | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329668);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00329708(s32 param_1, s32 param_2, s32 param_3) {
-    u8 bVar1 = *(u8*)(param_1 + param_3 + param_2 * 4 + 0x89);
-    u8* puVar2;
-    if (bVar1 < 0xF0) {
+u32 GetVehicleSecondaryColourRGB(CModelColourData* colourData, s32 variation, s32 index) {
+    u8 colourIdx = colourData->m_aSecondaryColours[variation][index];
+    const u8* rgb;
+    if (colourIdx < 0xF0) {
         if (D_0048F04C == 0) {
             FUN_0046ff70();
         }
-        puVar2 = (u8*)(*(s32*)(D_0048F04C + 0xC) + (u32)bVar1 * 3);
+        const u8* palette = *reinterpret_cast<const u8* const*>(D_0048F04C + 0xC);
+        rgb = palette + static_cast<u32>(colourIdx) * 3;
     } else {
-        puVar2 = (u8*)(param_1 + (u32)bVar1 * 3 - 0x237);
+        rgb = reinterpret_cast<const u8*>(&colourData->m_aCustomColours[colourIdx - 0xF0]);
     }
-    return (0xFFU << 24) | (puVar2[2] << 16) | (puVar2[1] << 8) | puVar2[0];
+    return (0xFFU << 24) | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329708);
