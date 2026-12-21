@@ -1235,13 +1235,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4d40);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d4db8(CRunningScript* script) {
+s64 ScriptCmd_SetCarStayInCurrentLevel(CRunningScript* script) __asm__("FUN_003d4db8");
+s64 ScriptCmd_SetCarStayInCurrentLevel(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        veh->AutoPilot.m_nFlags &= ~0x40000ULL;
-    else
-        veh->AutoPilot.m_nFlags |= 0x40000ULL;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (D_0050DEF8[1] == 0) {
+        vehicle->AutoPilot.m_nFlags &= ~0x40000ULL;
+    } else {
+        vehicle->AutoPilot.m_nFlags |= 0x40000ULL;
+    }
     return 0;
 }
 #else
@@ -1251,14 +1253,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4db8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d4e50(CRunningScript* script) {
+s64 ScriptCmd_IsCarPassengerSeatFree(CRunningScript* script) __asm__("FUN_003d4e50");
+s64 ScriptCmd_IsCarPassengerSeatFree(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    bool flag = false;
-    if (D_0050DEF8[1] < (s32)veh->m_nMaxPassengers) {
-        flag = FUN_003f3968(veh, D_0050DEF8[1]) == NULL;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    bool isSeatFree = false;
+    if (D_0050DEF8[1] < static_cast<s32>(vehicle->m_nMaxPassengers)) {
+        isSeatFree = FUN_003f3968(vehicle, D_0050DEF8[1]) == NULL;
     }
-    script->UpdateCompareFlag(flag);
+    script->UpdateCompareFlag(isSeatFree);
     return 0;
 }
 #else
@@ -1267,10 +1270,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4e50);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d4f48(CRunningScript* script) {
+s64 ScriptCmd_GetCarModel(CRunningScript* script) __asm__("FUN_003d4f48");
+s64 ScriptCmd_GetCarModel(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CEntity* veh = (CEntity*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    D_0050DEF8[0] = veh->m_nModelIndex;
+    CEntity* vehicle = static_cast<CEntity*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    D_0050DEF8[0] = vehicle->m_nModelIndex;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
