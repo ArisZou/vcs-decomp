@@ -98,9 +98,16 @@ CEmpireHudNetObject* EmpireHudNetObject_InitWithSource(CEmpireHudNetObject* self
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001031c8);
 #endif
 
+#ifdef NON_MATCHING
+void EmpireHudNetObject_Nop(CEmpireHudNetObject* self) __asm__("FUN_00103290");
+void EmpireHudNetObject_Nop(CEmpireHudNetObject* self) {
+    (void)self;
+}
+#else
 extern "C" void FUN_00103290(CEmpireHudNetObject* self) {
     (void)self;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -262,12 +269,22 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103818);
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", func_00103A18);
 
+#ifdef NON_MATCHING
+void EmpireHudObject_ClearSlots(CEmpireHudObject* self) __asm__("FUN_00103b90");
+void EmpireHudObject_ClearSlots(CEmpireHudObject* self) {
+    for (s32 slot = 9; slot >= 0; slot--) {
+        self->m_aUnkD0[slot] = 0;
+    }
+    FUN_001072b8(self->m_pUnk88->m_pUnk50, self->m_aUnkD0);
+}
+#else
 extern "C" void FUN_00103b90(CEmpireHudObject* self) {
     for (s32 i = 9; i >= 0; i--) {
         self->m_aUnkD0[i] = 0;
     }
     FUN_001072b8(self->m_pUnk88->m_pUnk50, self->m_aUnkD0);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -287,8 +304,14 @@ extern "C" void FUN_00103c18(CEmpireHudObject* self) {
     FUN_003470f0(self);
 }
 
+#ifdef NON_MATCHING
+void EmpireHud_EmptyStub(void) __asm__("func_00103C40");
+void EmpireHud_EmptyStub(void) {
+}
+#else
 extern "C" void func_00103C40(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
