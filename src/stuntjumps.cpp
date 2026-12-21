@@ -1364,7 +1364,8 @@ void FUN_00271570(f32 x, f32 y, f32 z) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00271618(f32 x, f32 y, f32 z) {
+void AddWaterEffectAtPos(f32 x, f32 y, f32 z) __asm__("FUN_00271618");
+void AddWaterEffectAtPos(f32 x, f32 y, f32 z) {
     u8 mat[64];
     f32 pos[4];
     FUN_003f9e48(mat);
@@ -1382,12 +1383,13 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271618);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_002717f8(f32 x, f32 y) {
+u32 GetDistanceToWater(f32 x, f32 y) __asm__("FUN_002717f8");
+u32 GetDistanceToWater(f32 x, f32 y) {
     f32 minDistSq = 1e10f;
-    s32 x0 = (s32)(((x - 75.0f) + 400.0f + 2048.0f) * 0.03125f - 1.0f);
-    s32 x1 = (s32)((x + 75.0f + 400.0f + 2048.0f) * 0.03125f + 1.0f);
-    s32 y0 = (s32)(((y - 75.0f) + 2048.0f) * 0.03125f - 1.0f);
-    s32 y1 = (s32)((y + 75.0f + 2048.0f) * 0.03125f + 1.0f);
+    s32 x0 = static_cast<s32>(((x - 75.0f) + 400.0f + 2048.0f) * 0.03125f - 1.0f);
+    s32 x1 = static_cast<s32>((x + 75.0f + 400.0f + 2048.0f) * 0.03125f + 1.0f);
+    s32 y0 = static_cast<s32>(((y - 75.0f) + 2048.0f) * 0.03125f - 1.0f);
+    s32 y1 = static_cast<s32>((y + 75.0f + 2048.0f) * 0.03125f + 1.0f);
     if (x0 < 0) x0 = 0;
     if (x1 < 0) x1 = 0;
     if (y0 < 0) y0 = 0;
@@ -1396,24 +1398,25 @@ u32 FUN_002717f8(f32 x, f32 y) {
     if (x1 > 0x7f) x1 = 0x7f;
     if (y0 > 0x7f) y0 = 0x7f;
     if (y1 > 0x7f) y1 = 0x7f;
+    WaterLevelData* waterData = reinterpret_cast<WaterLevelData*>(D_004874C0);
     for (s32 ix = x0; ix <= x1; ix++) {
-        u8* p = (u8*)(y0 + ix * 0x80 + D_004874C0 + 0x100c);
-        for (s32 iy = y0; iy <= y1; iy++, p++) {
-            if ((*p & 0x80) == 0) {
-                f32 dy = ((f32)(iy - 0x40) * 32.0f + 32.0f) - y;
-                f32 dx = (((f32)(ix - 0x40) * 32.0f + 32.0f) - 400.0f) - x;
-                f32 d2 = dx * dx + dy * dy;
-                if (d2 < minDistSq) {
-                    minDistSq = d2;
+        s8* cell = &waterData->grid[y0 + ix * 0x80];
+        for (s32 iy = y0; iy <= y1; iy++, cell++) {
+            if ((static_cast<u8>(*cell) & 0x80) == 0) {
+                f32 dy = (static_cast<f32>(iy - 0x40) * 32.0f + 32.0f) - y;
+                f32 dx = ((static_cast<f32>(ix - 0x40) * 32.0f + 32.0f) - 400.0f) - x;
+                f32 distSq = dx * dx + dy * dy;
+                if (distSq < minDistSq) {
+                    minDistSq = distSq;
                 }
             }
         }
     }
-    f32 d = SqrtF(minDistSq) - 23.0f;
-    if (d < 0.0f) d = 0.0f;
-    if (d > 75.0f) d = 75.0f;
+    f32 dist = SqrtF(minDistSq) - 23.0f;
+    if (dist < 0.0f) dist = 0.0f;
+    if (dist > 75.0f) dist = 75.0f;
     union { f32 f; u32 u; } conv;
-    conv.f = d;
+    conv.f = dist;
     return conv.u;
 }
 #else
@@ -1422,7 +1425,8 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002717f8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002719f8(s32 flag) {
+void FlushWaterRenderBatch(s32 flag) __asm__("FUN_002719f8");
+void FlushWaterRenderBatch(s32 flag) {
     u8 state[48];
     if (D_0070CE54 != 0 && FUN_002fbfa8(D_00709650, D_0070CE54, 0, 1) != 0) {
         FUN_004037e8(state);
