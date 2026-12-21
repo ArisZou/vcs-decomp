@@ -1441,7 +1441,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3ba8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3c50(u8* script) {
+s32 ScriptCmd_SetPedCameraParam(u8* script) __asm__("FUN_002d3c50");
+s32 ScriptCmd_SetPedCameraParam(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     FUN_00237fb0(ped);
@@ -1456,11 +1457,18 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3c50);
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D3CC0);
 
 #ifdef NON_MATCHING
-s32 FUN_002d3d00(u8* script) {
+struct W2PedObjFlags {
+    u8 pad00[0x178];
+    s32 m_nFlag178; // 0x178
+    s32 m_nFlag17C; // 0x17C
+};
+
+s32 ScriptCmd_SetPedObjFlag178(u8* script) __asm__("FUN_002d3d00");
+s32 ScriptCmd_SetPedObjFlag178(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    *(s32*)(obj + 0x178) = (D_0050DEF8[1] != 0) ? 1 : 0;
+    W2PedObjFlags* obj = (W2PedObjFlags*)FUN_00237fb0(ped);
+    obj->m_nFlag178 = (D_0050DEF8[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1468,11 +1476,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3d00);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3d78(u8* script) {
+s32 ScriptCmd_SetPedObjFlag17C(u8* script) __asm__("FUN_002d3d78");
+s32 ScriptCmd_SetPedObjFlag17C(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    *(s32*)(obj + 0x17C) = (D_0050DEF8[1] != 0) ? 1 : 0;
+    W2PedObjFlags* obj = (W2PedObjFlags*)FUN_00237fb0(ped);
+    obj->m_nFlag17C = (D_0050DEF8[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
