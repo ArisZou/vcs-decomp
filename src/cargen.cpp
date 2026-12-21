@@ -2718,10 +2718,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8a00);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d8b38(CRunningScript* script) {
+s64 ScriptCmd_ClearCarUnk360(CRunningScript* script) __asm__("FUN_003d8b38");
+s64 ScriptCmd_ClearCarUnk360(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u8* p = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    *(s32*)(p + 0x360) = 0;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    vehicle->m_nUnk360 = 0;
     return 0;
 }
 #else
@@ -2731,14 +2732,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8b38);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d8b80(CRunningScript* script) {
+s64 ScriptCmd_GetObjectAttachedToCar(CRunningScript* script) __asm__("FUN_003d8b80");
+s64 ScriptCmd_GetObjectAttachedToCar(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    CEntity* entity = (CEntity*)FUN_003f3348(veh);
-    if (entity == NULL || !entity->IsObject())
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    CEntity* entity = static_cast<CEntity*>(FUN_003f3348(vehicle));
+    if (entity == NULL || !entity->IsObject()) {
         D_0050DEF8[0] = -1;
-    else
+    } else {
         D_0050DEF8[0] = FUN_00472e20(D_00487AA4, entity);
+    }
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2749,14 +2752,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8b80);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d8c38(CRunningScript* script) {
+s64 ScriptCmd_GetVehicleAttachedToCar(CRunningScript* script) __asm__("FUN_003d8c38");
+s64 ScriptCmd_GetVehicleAttachedToCar(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    CEntity* entity = (CEntity*)FUN_003f3348(veh);
-    if (entity == NULL || !entity->IsVehicle())
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    CEntity* entity = static_cast<CEntity*>(FUN_003f3348(vehicle));
+    if (entity == NULL || !entity->IsVehicle()) {
         D_0050DEF8[0] = -1;
-    else
+    } else {
         D_0050DEF8[0] = FUN_00478928(D_00487A98, entity);
+    }
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
