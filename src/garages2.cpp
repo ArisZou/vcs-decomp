@@ -3568,13 +3568,14 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004165b0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00416630(u8* script) {
+s32 CommandSetCharEntityFlags(u8* script) __asm__("FUN_00416630");
+s32 CommandSetCharEntityFlags(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x80000ULL) | 0x8000000000000ULL;
+        ped->m_nFlags = (ped->m_nFlags & ~0x80000ULL) | 0x8000000000000ULL;
     } else {
-        *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x8000000000000ULL) | 0x80000ULL;
+        ped->m_nFlags = (ped->m_nFlags & ~0x8000000000000ULL) | 0x80000ULL;
     }
     return 0;
 }
@@ -3583,16 +3584,17 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416630);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004166e0(u8* script) {
+s32 CommandMarkCharAsNoLongerNeeded(u8* script) __asm__("FUN_004166e0");
+s32 CommandMarkCharAsNoLongerNeeded(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (ped != NULL) {
-        if (FUN_0020c310(ped) == 0 && *(s32*)(ped + 0x8F4) == 2) {
-            if (FUN_00219d50(ped) == 0 || *(u8**)(ped + 0x480) == NULL) {
+        if (FUN_0020c310(ped) == 0 && ped->CharCreatedBy == 2) {
+            if (FUN_00219d50(ped) == 0 || ped->m_pMyVehicle == NULL) {
                 FUN_00219590(ped, 1);
-                *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x1000000000000ULL) | 0x40000ULL;
+                ped->m_nPedFlags0 = (ped->m_nPedFlags0 & ~0x1000000000000ULL) | 0x40000ULL;
                 FUN_00181ed8(ped);
-                *(u64*)(ped + 0x1C8) |= 0x8000000000000000ULL;
+                ped->m_nPedFlags0 |= 0x8000000000000000ULL;
                 FUN_00196940(ped);
             } else {
                 FUN_0025add8(ped);
@@ -3609,13 +3611,14 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004166e0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00416820(u8* script) {
+s32 CommandSetCharKindaStayInSamePlace(u8* script) __asm__("FUN_00416820");
+s32 CommandSetCharKindaStayInSamePlace(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x20000000000ULL;
+        ped->m_nPedFlags0 &= ~0x20000000000ULL;
     } else {
-        *(u64*)(ped + 0x1C8) |= 0x20000000000ULL;
+        ped->m_nPedFlags0 |= 0x20000000000ULL;
     }
     return 0;
 }
