@@ -1974,9 +1974,15 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272ba8);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00272c30(void* L) {
+struct ScriptCoordArgs {
+    u8 pad00[0x10];
+    u8 buffer[1]; // 0x10
+};
+
+u64 ScriptSetCoordWithGroundZ_1(ScriptCoordArgs* script) __asm__("FUN_00272c30");
+u64 ScriptSetCoordWithGroundZ_1(ScriptCoordArgs* script) {
     f32 pos[3];
-    FUN_00254b90(L, (void*)((s32)L + 0x10), 4, D_0050DEF8);
+    FUN_00254b90(script, script->buffer, 4, D_0050DEF8);
     pos[0] = D_0050DEF8[0];
     if (D_0050DEF8[2] == -100.0f || D_0050DEF8[2] <= -250.0f) {
         pos[2] = FUN_00196778(D_0050DEF8[0], D_0050DEF8[1]);
@@ -1993,9 +1999,10 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272c30);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00272cf0(void* L) {
+u64 ScriptSetCoordWithGroundZ_2(ScriptCoordArgs* script) __asm__("FUN_00272cf0");
+u64 ScriptSetCoordWithGroundZ_2(ScriptCoordArgs* script) {
     f32 pos[3];
-    FUN_00254b90(L, (void*)((s32)L + 0x10), 4, D_0050DEF8);
+    FUN_00254b90(script, script->buffer, 4, D_0050DEF8);
     pos[0] = D_0050DEF8[0];
     if (D_0050DEF8[2] == -100.0f || D_0050DEF8[2] <= -250.0f) {
         pos[2] = FUN_00196778(D_0050DEF8[0], D_0050DEF8[1]);
@@ -2012,9 +2019,10 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272cf0);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00272db0(void* L) {
+u64 ScriptSetCoordWithGroundZ_3(ScriptCoordArgs* script) __asm__("FUN_00272db0");
+u64 ScriptSetCoordWithGroundZ_3(ScriptCoordArgs* script) {
     f32 pos[3];
-    FUN_00254b90(L, (void*)((s32)L + 0x10), 4, D_0050DEF8);
+    FUN_00254b90(script, script->buffer, 4, D_0050DEF8);
     pos[0] = D_0050DEF8[0];
     if (D_0050DEF8[2] == -100.0f || D_0050DEF8[2] <= -250.0f) {
         pos[2] = FUN_00196778(D_0050DEF8[0], D_0050DEF8[1]);
