@@ -2983,7 +2983,87 @@ u32 FUN_002751d8(s32 mgr, s32 port, const void* dir) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00275278(void* mgr, s32 port, const void* s0, const void* s1, const void* s2, u32* fd) {
+struct McIconSys {
+    u8 magic[4];        // 0x00
+    u16 flags;          // 0x04
+    u16 titleBreakOffset; // 0x06
+    u32 pad08;          // 0x08
+    u32 bgTransparency; // 0x0c
+    u32 bgColor[16];    // 0x10..0x4f
+    u32 lightDir[12];   // 0x50..0x7f
+    u32 lightColor[12]; // 0x80..0xaf
+    u32 ambientColor[4];// 0xb0..0xbf
+    u8 title[68];       // 0xc0..0x103
+    u8 iconName0[64];   // 0x104..0x143
+    u8 iconName1[64];   // 0x144..0x183
+    u8 iconName2[64];   // 0x184..0x1c3
+    u8 reserved[512];   // 0x1c4..0x3c3
+};
+
+struct MemCardPortSlot {
+    u8 pad00[0xc0];
+    s32 port;           // 0xc0
+    u8 padc4[0x3fc];
+};
+
+u32 WriteMemCardIconSys(void* mgr, s32 port, const void* iconName0, const void* iconName1, const void* iconName2, u32* fd) __asm__("FUN_00275278");
+u32 WriteMemCardIconSys(void* mgr, s32 port, const void* iconName0, const void* iconName1, const void* iconName2, u32* fd) {
+    (void)port;
+    u8 magic[5];
+    char title[8];
+    McIconSys iconSys;
+    u32 colors[16];
+    u32* lightData = reinterpret_cast<u32*>(&D_004B0160);
+    u32* ambientData = reinterpret_cast<u32*>(&D_00487670);
+
+    magic[0] = D_004B0150;
+    magic[1] = reinterpret_cast<u8*>(&D_004B0150)[1];
+    magic[2] = reinterpret_cast<u8*>(&D_004B0150)[2];
+    magic[3] = reinterpret_cast<u8*>(&D_004B0150)[3];
+    magic[4] = D_004B0154;
+    FUN_0045db48(title, D_004B0158, 8);
+
+    FUN_0045cfb8(colors, 0, sizeof(colors));
+    colors[0] = 0x80;
+    colors[5] = 0x80;
+    colors[10] = 0x80;
+    colors[12] = 0x80;
+    colors[13] = 0x80;
+    colors[14] = 0x80;
+
+    FUN_0045cfb8(&iconSys, 0, sizeof(iconSys));
+    iconSys.titleBreakOffset = 0x18;
+    iconSys.bgTransparency = 0x60;
+    for (s32 i = 0; i < 16; ++i) {
+        iconSys.bgColor[i] = colors[i];
+    }
+    for (s32 i = 0; i < 12; ++i) {
+        iconSys.lightDir[i] = lightData[i];
+    }
+    for (s32 i = 0; i < 12; ++i) {
+        iconSys.lightColor[i] = reinterpret_cast<u32*>(&D_004B0190)[i];
+    }
+    for (s32 i = 0; i < 4; ++i) {
+        iconSys.ambientColor[i] = ambientData[i];
+    }
+
+    FUN_00277c60(title, reinterpret_cast<u16*>(iconSys.title));
+    FUN_0045db48(iconSys.iconName0, iconName0, 0x3f);
+    FUN_0045db48(iconSys.iconName1, iconName1, 0x3f);
+    FUN_0045db48(iconSys.iconName2, iconName2, 0x3f);
+    FUN_0045db48(iconSys.magic, magic, 4);
+
+    MemCardManager* manager = static_cast<MemCardManager*>(mgr);
+    u32 handle = *fd;
+    if (manager->lastResult == 0x1b) {
+        FUN_00275b70(reinterpret_cast<s32>(mgr), handle, &iconSys, sizeof(iconSys));
+        handle = *fd;
+        if (manager->lastResult == 0x1b) {
+            FUN_00275890(reinterpret_cast<s32>(mgr), handle);
+            return manager->lastResult == 0x1b;
+        }
+    }
+    FUN_00275890(reinterpret_cast<s32>(mgr), handle);
     return 0;
 }
 #else
@@ -3001,24 +3081,29 @@ u32 FUN_00275508(s32 mgr, s32 port) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00275538(void* mgr, s32 port) {
-    u8 buf[976];
-    u32 sig;
-    u8 sig4;
-    s32 m = (s32)mgr;
-    sig = D_004B0150;
-    sig4 = D_004B0154;
-    s32 fd = FUN_00275918(m, *(s32*)(port * 0x4c0 + m + 0xc0), D_004B01C0, 1);
-    u32 ok;
-    if (*(s32*)(m + 0x54) == 0x1b &&
-        (FUN_002759e8(m, (u32)fd, buf, 0x3c4), *(s32*)(m + 0x54) == 0x1b) &&
-        FUN_0045d980(buf, &sig, 4) == 0) {
-        FUN_00275890(m, (u32)fd);
-        ok = *(s32*)(m + 0x54) == 0x1b;
-    } else {
-        FUN_00275890(m, (u32)fd);
-        ok = 0;
+u32 VerifyMemCardIconSys(void* mgr, s32 port) __asm__("FUN_00275538");
+u32 VerifyMemCardIconSys(void* mgr, s32 port) {
+    u8 buf[0x3d0];
+    u8 expectedMagic[5];
+    MemCardManager* manager = static_cast<MemCardManager*>(mgr);
+    MemCardPortSlot* slots = reinterpret_cast<MemCardPortSlot*>(mgr);
+
+    expectedMagic[0] = D_004B0150;
+    expectedMagic[1] = reinterpret_cast<u8*>(&D_004B0150)[1];
+    expectedMagic[2] = reinterpret_cast<u8*>(&D_004B0150)[2];
+    expectedMagic[3] = reinterpret_cast<u8*>(&D_004B0150)[3];
+    expectedMagic[4] = D_004B0154;
+
+    s32 fd = FUN_00275918(reinterpret_cast<s32>(mgr), slots[port].port, D_004B01C0, 1);
+    u32 ok = 0;
+    if (manager->lastResult == 0x1b) {
+        FUN_002759e8(reinterpret_cast<s32>(mgr), static_cast<u32>(fd), buf, 0x3c4);
+        if (manager->lastResult == 0x1b && FUN_0045d980(buf, expectedMagic, 4) == 0) {
+            FUN_00275890(reinterpret_cast<s32>(mgr), static_cast<u32>(fd));
+            return manager->lastResult == 0x1b;
+        }
     }
+    FUN_00275890(reinterpret_cast<s32>(mgr), static_cast<u32>(fd));
     return ok;
 }
 #else
@@ -3027,8 +3112,71 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275538);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00275628(void* mgr, s32 port, const void* n0, const void* n1, const void* n2) {
-    return 0;
+u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* iconName1, const void* iconName2) __asm__("FUN_00275628");
+u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* iconName1, const void* iconName2) {
+    const s32 kIconSize = 0xc346;
+    u8 path0[80];
+    u8 path1[80];
+    u8 path2[80];
+    u8 name0[32];
+    u8 name1[32];
+    u8 name2[32];
+    u8 targetName[32];
+
+    void* iconBuf = FUN_002bd178(kIconSize);
+    FUN_0045db48(name0, iconName0, 0x1f);
+    FUN_0045db48(name1, iconName1, 0x1f);
+    FUN_0045db48(name2, iconName2, 0x1f);
+
+    s32 prefixLen = FUN_0045d680(D_004875F0);
+    FUN_0045db48(path0, D_004875F0, 0x4f);
+    FUN_0045db48(path1, D_004875F0, 0x4f);
+    FUN_0045db48(path2, D_004875F0, 0x4f);
+    s32 remain = 0x4f - prefixLen;
+    FUN_0045db48(path0 + prefixLen, iconName0, remain);
+    FUN_0045db48(path1 + prefixLen, iconName1, remain);
+    FUN_0045db48(path2 + prefixLen, iconName2, remain);
+
+    u32 srcFile = FUN_00179188(reinterpret_cast<const char*>(path0), D_004B01D0);
+    FUN_001791a8(srcFile, iconBuf, kIconSize);
+    FUN_00179208(srcFile);
+
+    MemCardManager* manager = static_cast<MemCardManager*>(mgr);
+    MemCardPortSlot* slots = reinterpret_cast<MemCardPortSlot*>(mgr);
+    for (s32 i = 1; i <= 3; ++i) {
+        if (i == 1) {
+            FUN_0045db48(targetName, name0, 0x1f);
+        } else if (i == 2) {
+            FUN_0045db48(targetName, name1, 0x1f);
+        } else if (i == 3) {
+            FUN_0045db48(targetName, name2, 0x1f);
+        }
+        s32 fd = FUN_00275918(reinterpret_cast<s32>(mgr), slots[port].port, targetName, 0x203);
+        if (manager->lastResult != 0x1b) {
+            if (iconBuf != 0) {
+                FUN_002bd1d8(iconBuf);
+            }
+            return 0xffffffff;
+        }
+        FUN_00275b70(reinterpret_cast<s32>(mgr), static_cast<u32>(fd), iconBuf, kIconSize);
+        if (manager->lastResult != 0x1b) {
+            if (iconBuf != 0) {
+                FUN_002bd1d8(iconBuf);
+            }
+            return 0xffffffff;
+        }
+        FUN_00275890(reinterpret_cast<s32>(mgr), static_cast<u32>(fd));
+        if (manager->lastResult != 0x1b) {
+            if (iconBuf != 0) {
+                FUN_002bd1d8(iconBuf);
+            }
+            return 0xffffffff;
+        }
+    }
+    if (iconBuf != 0) {
+        FUN_002bd1d8(iconBuf);
+    }
+    return 1;
 }
 #else
 __asm__(".balign 8\n");
