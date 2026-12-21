@@ -1402,13 +1402,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a9e8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0030aac8(CPed* ped, CVehicle* veh, s32 isDriver) {
+extern "C" void SetPedInCarAnims(CPed* ped, CVehicle* veh, s32 isDriver) __asm__("FUN_0030aac8");
+extern "C" void SetPedInCarAnims(CPed* ped, CVehicle* veh, s32 isDriver) {
     FUN_00215150(ped);
-    void* rwObject = NULL;
+    s32 animGroup = 0;
     void* assoc;
     s32 animId;
     if (veh->m_vehType == 1) {
-        tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
+        tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
         if ((handling->m_nModelFlags & 0x400) == 0) {
             assoc = FUN_00215868(100.0f, ped, ped->m_pRwObject, 0, 0x6e);
             FUN_00219418(ped, assoc);
@@ -1418,7 +1419,9 @@ extern "C" void FUN_0030aac8(CPed* ped, CVehicle* veh, s32 isDriver) {
     } else if (isDriver == 0) {
         if (veh->m_vehType == 2 || veh->m_vehType == 6 ||
             veh->m_vehType == 8 || veh->m_vehType == 9) {
-            rwObject = ((void* (*)(CVehicle*))((void**)veh->m_vtable)[0xC0 / 4])(veh);
+            typedef s32 (*GetAnimGroupFn)(CVehicle*);
+            void** vtable = static_cast<void**>(veh->m_vtable);
+            animGroup = ((GetAnimGroupFn)vtable[0xC0 / 4])(veh);
             animId = 0xcc;
         } else {
             animId = veh->m_bLowVehicle ? 0x64 : 0x63;
@@ -1435,13 +1438,15 @@ extern "C" void FUN_0030aac8(CPed* ped, CVehicle* veh, s32 isDriver) {
             special = true;
         }
         if (special) {
-            rwObject = ((void* (*)(CVehicle*))((void**)veh->m_vtable)[0xC0 / 4])(veh);
+            typedef s32 (*GetAnimGroupFn)(CVehicle*);
+            void** vtable = static_cast<void**>(veh->m_vtable);
+            animGroup = ((GetAnimGroupFn)vtable[0xC0 / 4])(veh);
             animId = 0xbb;
         } else {
             animId = veh->m_bLowVehicle ? 0x62 : 0x61;
         }
     }
-    assoc = FUN_00215868(100.0f, ped, ped->m_pRwObject, (s32)rwObject, animId);
+    assoc = FUN_00215868(100.0f, ped, ped->m_pRwObject, animGroup, animId);
     FUN_00219418(ped, assoc);
 finish:
     FUN_001eff08(ped);
@@ -1452,9 +1457,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030aac8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030ad28(CPed* ped) {
+extern "C" void RemoveCarOpenDoorAnims(CPed* ped) __asm__("FUN_0030ad28");
+extern "C" void RemoveCarOpenDoorAnims(CPed* ped) {
     CVehicle* veh = ped->m_pMyVehicle;
-    tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
+    tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
     s32 anim1;
     s32 anim2;
     if ((handling->m_nModelFlags & 0x1000000) == 0) {
@@ -1471,15 +1477,15 @@ extern "C" void FUN_0030ad28(CPed* ped) {
     }
 find_anims:
     CAnimBlendAssociation* assoc =
-        (CAnimBlendAssociation*)FUN_002159a8(ped, ped->m_pRwObject, anim1);
+        static_cast<CAnimBlendAssociation*>(FUN_002159a8(ped, ped->m_pRwObject, anim1));
     if (assoc != NULL) {
         assoc->m_fBlendDelta = -1000.0f;
     }
-    assoc = (CAnimBlendAssociation*)FUN_002159a8(ped, ped->m_pRwObject, anim2);
+    assoc = static_cast<CAnimBlendAssociation*>(FUN_002159a8(ped, ped->m_pRwObject, anim2));
     if (assoc != NULL) {
         assoc->m_fBlendDelta = -1000.0f;
     }
-    assoc = (CAnimBlendAssociation*)FUN_002159a8(ped, ped->m_pRwObject, 0xCB);
+    assoc = static_cast<CAnimBlendAssociation*>(FUN_002159a8(ped, ped->m_pRwObject, 0xCB));
     if (assoc != NULL) {
         assoc->m_fBlendDelta = -1000.0f;
     }
@@ -1490,12 +1496,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ad28);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" void FUN_0030ae08(CEntity* p) {
-    u8* rwObj = (u8*)FUN_00178828(p->m_pRwObject, 0x2000);
-    while (rwObj != NULL) {
-        *(f32*)(rwObj + 0x24) = -1000.0f;
-        *(u32*)(rwObj + 8) |= 4;
-        rwObj = (u8*)FUN_00178868(rwObj, 0x2000);
+extern "C" void StopDrivingAnims(CEntity* entity) __asm__("FUN_0030ae08");
+extern "C" void StopDrivingAnims(CEntity* entity) {
+    CAnimBlendAssociation* assoc =
+        static_cast<CAnimBlendAssociation*>(FUN_00178828(entity->m_pRwObject, ASSOC_DRIVING));
+    while (assoc != NULL) {
+        assoc->m_fBlendDelta = -1000.0f;
+        assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+        assoc = static_cast<CAnimBlendAssociation*>(FUN_00178868(assoc, ASSOC_DRIVING));
     }
 }
 #else
