@@ -789,10 +789,10 @@ extern "C" {
     void FUN_0021cd18(u64 _a0 = 0, u64 _a1 = 0);
     u32 ClearAndFadeTaskCamera(u8 r1 = 0, u8 g1 = 0, u8 b1 = 0, u8 r2 = 0, u8 g2 = 0, u8 b2 = 0, s16 alpha = 0) __asm__("FUN_0021cd20");
     u32 FUN_0021cd20(u8 r1 = 0, u8 g1 = 0, u8 b1 = 0, u8 r2 = 0, u8 g2 = 0, u8 b2 = 0, s16 alpha = 0);
-    u32 FUN_0021ce80(u16 param_1 = 0, u16 param_2 = 0, u16 param_3 = 0, u16 param_4 = 0, u16 param_5 = 0, u16 param_6 = 0, u16 param_7 = 0);
+    u32 SetupTaskCameraAndFade(u16 fadeR1 = 0, u16 fadeG1 = 0, u16 fadeB1 = 0, u16 fadeR2 = 0, u16 fadeG2 = 0, u16 fadeB2 = 0, u16 fadeAlpha = 0) __asm__("FUN_0021ce80");
     void FUN_0021d048(u64 _a0 = 0, u64 _a1 = 0);
-    void FUN_0021d068(u64 _a0 = 0, u64 _a1 = 0);
-    void FUN_0021d350(u64 _a0 = 0, u64 _a1 = 0);
+    void RenderTaskFadeOverlay(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021d068");
+    void RenderTaskLoadingScreen(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021d350");
     void FUN_0021d9e0(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021dad8(s64 param_1 = 0);
     u32 FUN_0021dba8(u64 _a0 = 0, u64 _a1 = 0);
@@ -4488,41 +4488,35 @@ u32 ClearAndFadeTaskCamera(u8 r1, u8 g1, u8 b1, u8 r2, u8 g2, u8 b2, s16 alpha)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021cd20);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_0021ce80(u16 param_1, u16 param_2, u16 param_3, u16 param_4, u16 param_5, u16 param_6, u16 param_7)
+u32 SetupTaskCameraAndFade(u16 fadeR1, u16 fadeG1, u16 fadeB1, u16 fadeR2, u16 fadeG2, u16 fadeB2, u16 fadeAlpha)
 {
-  bool bVar1;
-  s32 iVar2;
-  s64 lVar3;
-  u32 uVar4;
-  
-  f32 fTmp_uVar4 = FUN_0044a3c0(D_00487484 * 0.008726647f);
+  f32 halfFovTan = FUN_0044a3c0(D_00487484 * 0.008726647f);
   FUN_002653f0();
-  FUN_001ab9e0(fTmp_uVar4,D_00487488,D_0051E490,0);
+  FUN_001ab9e0(halfFovTan, D_00487488, D_0051E490, 0);
   FUN_0036ebf8(D_0051E490);
-  lVar3 = FUN_002d7870(D_0051E490);
-  if (lVar3 == 0) {
-    uVar4 = 0;
+  if (FUN_002d7870(D_0051E490) == 0) {
+    return 0;
   }
-  else {
-    bVar1 = false;
-    if ((*(s16 *)(&D_006F4540 + (u32)D_006F4520 * 0x270) == 0x10) &&
-       (lVar3 = FUN_0024a2d0(), lVar3 != 0)) {
-      iVar2 = FUN_0024a2d0();
-      bVar1 = *(s32 *)(iVar2 + 0x354) - 4U < 2;
-    }
-    if (bVar1) {
-      FUN_0018f4a0(D_0051E490,0x4ff858,7);
-    }
-    else {
-      FUN_0018f4a0(D_0051E490,0x4ff858,6);
-    }
-    FUN_003814a0(0x6f44d0);
-    FUN_00175198(1,D_004874C8);
-    FUN_00175198(7,2);
-    FUN_0018ddc0(param_1,param_2,param_3,param_4,param_5,param_6,param_7);
-    uVar4 = 1;
+
+  bool useSpecialClear = false;
+  s16 camMode = *(s16 *)(&D_006F4540 + (u32)D_006F4520 * 0x270);
+  if (camMode == 0x10 && FUN_0024a2d0() != 0) {
+    s32 vehicle = FUN_0024a2d0();
+    s32 vehicleType = *(s32 *)(vehicle + 0x354);
+    useSpecialClear = (u32)(vehicleType - 4) < 2;
   }
-  return uVar4;
+
+  if (useSpecialClear) {
+    FUN_0018f4a0(D_0051E490, 0x4ff858, 7);
+  } else {
+    FUN_0018f4a0(D_0051E490, 0x4ff858, 6);
+  }
+
+  FUN_003814a0(0x6f44d0);
+  FUN_00175198(1, D_004874C8);
+  FUN_00175198(7, 2);
+  FUN_0018ddc0(fadeR1, fadeG1, fadeB1, fadeR2, fadeG2, fadeB2, fadeAlpha);
+  return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ce80);
@@ -4534,277 +4528,258 @@ void FUN_0021d048(u64 _a0, u64 _a1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_0021d068(u64 _a0, u64 _a1)
+void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
 {
-  u32 uVar1;
-  s32 iVar2;
-  u32 uVar3;
-  u32 uVar4;
-  u64 uVar5;
-  s64 lVar6;
-  u64 uVar7;
-  s32 iVar8;
-  s32 iVar9;
-  u32 uVar10;
-  u8 uStack_90;
-  u8 uStack_8f;
-  u8 uStack_8e;
-  u8 bStack_8d;
-  u64 uStack_80;
-  u64 uStack_78;
-  u64 uStack_70;
-  u64 uStack_68;
-  
-  uVar5 = FUN_00471400();
-  lVar6 = FUN_003b5130(uVar5);
-  if ((lVar6 == 0) || (iVar2 = FUN_00471400(), *(s32 *)(iVar2 + 0x58) != 0)) {
-    if ((D_00486DE0 == 0) && (D_0048748F == 0)) {
-      if (D_0048F3D0 == 0) {
-        FUN_00470fa8(0);
-      }
-      uVar7 = FUN_002af108(D_0048F3D0);
-      if (0xff < uVar7) {
-        return;
-      }
-    }
-    uVar5 = FUN_0021dbf0(0);
-    uVar10 = (u32)D_0048748F;
-    FUN_002bf1a8();
-    if (D_0048F3D0 == 0) {
-      FUN_00470fa8();
-    }
-    uVar3 = FUN_002af108(D_0048F3D0);
-    uVar4 = 0x100;
-    if (uVar3 < 0x101) {
-      uVar4 = uVar3;
-    }
-    if (D_006F4C9C != 0) {
-      uVar10 = 0;
-    }
-    uVar3 = 0x32;
-    if (0x32 < (s32)uVar4) {
-      uVar3 = uVar4;
-    }
-    if (uVar10 + 0x100 == uVar3) {
-      bStack_8d = 0;
-      uStack_8e = 0;
-      uStack_8f = 0;
-      uStack_90 = 0;
-    }
-    else {
-      iVar2 = (uVar10 + 0x100) - uVar3;
-      if (iVar2 == 0) {
-        /* trap(7); */
-      }
-      iVar9 = (0x100 - uVar10) * uVar3;
-      iVar8 = iVar9 + 0xff;
-      if (-1 < iVar9) {
-        iVar8 = iVar9;
-      }
-      uVar4 = 0xff - (iVar8 >> 8);
-      if ((s32)uVar4 < 0) {
-        uVar4 = 0;
-      }
-      uStack_90 = (u8)((s32)(D_0048748C * uVar10) / iVar2);
-      uStack_8f = (u8)((s32)(D_0048748D * uVar10) / iVar2);
-      iVar8 = (uVar4 & 0xff) + (s32)((f32)(uVar4 & 0xff) * 0.234375f);
-      iVar9 = 0xff;
-      if (iVar8 < 0x100) {
-        iVar9 = iVar8;
-      }
-      bStack_8d = (u8)iVar9;
-      uStack_8e = (u8)((s32)(D_0048748E * uVar10) / iVar2);
-    }
-    uVar1 = 0x43f00000;
-    FUN_002bf1d8(0,0,480.0f,272.0f,&uStack_70);
-    uStack_80 = uStack_70;
-    uStack_78 = uStack_68;
-    FUN_003e0b10(&uStack_80,&uStack_90,1);
-    if ((D_0048748F != 0) && (D_006F4C9C != 0)) {
-      bStack_8d = D_0048748F;
-      uStack_8e = 0xff;
-      uStack_90 = 0xff;
-      uStack_8f = 0xff;
-      FUN_002bf1d8(0,0,uVar1,272.0f,&uStack_70);
-      FUN_003dffd0(uVar5,&uStack_70,&uStack_90,&uStack_90,&uStack_90,&uStack_90);
+  (void)unused0;
+  (void)unused1;
+
+  u64 audioObj = FUN_00471400();
+  if (FUN_003b5130(audioObj) != 0) {
+    s32 activeAudio = FUN_00471400();
+    if (*(s32 *)(activeAudio + 0x58) == 0) {
+      D_00486DE0 = 0;
       return;
     }
   }
+
+  if (D_00486DE0 == 0 && D_0048748F == 0) {
+    if (D_0048F3D0 == 0) {
+      FUN_00470fa8(0);
+    }
+    if (FUN_002af108(D_0048F3D0) > 0xff) {
+      return;
+    }
+  }
+
+  u64 overlayTex = FUN_0021dbf0(0);
+  u32 fadeAlpha = (u32)D_0048748F;
+  FUN_002bf1a8();
+  if (D_0048F3D0 == 0) {
+    FUN_00470fa8();
+  }
+
+  u32 camFade = FUN_002af108(D_0048F3D0);
+  if (camFade > 0x100) {
+    camFade = 0x100;
+  }
+  if (D_006F4C9C != 0) {
+    fadeAlpha = 0;
+  }
+  if ((s32)camFade < 0x33) {
+    camFade = 0x32;
+  }
+
+  struct TaskRgba {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+  };
+  TaskRgba color;
+
+  if (fadeAlpha + 0x100 == camFade) {
+    color.r = 0;
+    color.g = 0;
+    color.b = 0;
+    color.a = 0;
+  } else {
+    s32 denom = (fadeAlpha + 0x100) - camFade;
+    s32 blendNum = (0x100 - fadeAlpha) * camFade;
+    s32 blendAdj = (blendNum < 0) ? (blendNum + 0xff) : blendNum;
+    s32 baseAlpha = 0xff - (blendAdj >> 8);
+    if (baseAlpha < 0) {
+      baseAlpha = 0;
+    }
+    u32 alphaByte = baseAlpha & 0xff;
+    s32 scaledAlpha = alphaByte + (s32)((f32)alphaByte * 0.234375f);
+    if (scaledAlpha > 0xff) {
+      scaledAlpha = 0xff;
+    }
+
+    color.r = (u8)((s32)(D_0048748C * fadeAlpha) / denom);
+    color.g = (u8)((s32)(D_0048748D * fadeAlpha) / denom);
+    color.b = (u8)((s32)(D_0048748E * fadeAlpha) / denom);
+    color.a = (u8)scaledAlpha;
+  }
+
+  const f32 screenWidth = 480.0f;
+  const f32 screenHeight = 272.0f;
+  u64 rect[2];
+  u64 rectCopy[2];
+  FUN_002bf1d8(0, 0, screenWidth, screenHeight, rect);
+  rectCopy[0] = rect[0];
+  rectCopy[1] = rect[1];
+  FUN_003e0b10(rectCopy, &color, 1);
+
+  if (D_0048748F != 0 && D_006F4C9C != 0) {
+    color.r = 0xff;
+    color.g = 0xff;
+    color.b = 0xff;
+    color.a = D_0048748F;
+    FUN_002bf1d8(0, 0, screenWidth, screenHeight, rect);
+    FUN_003dffd0(overlayTex, rect, &color, &color, &color, &color);
+    return;
+  }
+
   D_00486DE0 = 0;
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021d068);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021d350(u64 _a0, u64 _a1)
+void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
 {
-  bool bVar1;
-  bool bVar2;
-  s32 iVar3;
-  s32 iVar4;
-  u64 uVar5;
-  s64 lVar6;
-  f32 fVar7;
-  f32 fVar8;
-  u8 auStack_80 [16];
-  u8 auStack_70 [16];
-  u8 auStack_60 [4];
-  u8 auStack_5c [12];
-  
+  (void)unused0;
+  (void)unused1;
+
   if (D_0048A2A0 == 0) {
-    uVar5 = FUN_002bd148(5000);
-    D_0048A2A0 = FUN_003fb340(uVar5);
+    u64 promptText = FUN_002bd148(5000);
+    D_0048A2A0 = FUN_003fb340(promptText);
   }
-  lVar6 = FUN_003fb400(D_0048A2A0);
-  if (lVar6 != 0) {
-    fVar8 = 1.0f;
-    if (D_00486E28 != 0) {
-      fVar8 = 5.0f;
-    }
-    bVar1 = false;
-    D_004CD11C = FUN_002209e0();
-    iVar3 = D_00486E30;
-    D_00486E30 = 0;
-    if ((D_0048748C == -1) && (D_0048748D == -1)) {
-      bVar1 = D_0048748E == -1;
-    }
-    if (D_00486E24 != 0.0f) {
-      uVar5 = FUN_00471400();
-      lVar6 = FUN_003b5130(uVar5);
-      if (lVar6 == 0) {
-        bVar2 = true;
-        if (bVar1) {
-          bVar2 = false;
-          lVar6 = FUN_0024a430();
-          if (lVar6 != 0) {
-            iVar4 = FUN_0024a430();
-            if (*(s32 *)(iVar4 + 0x8c4) == 0x39) {
-              bVar2 = true;
-            }
-            else {
-              iVar4 = FUN_0024a430();
-              if (*(s32 *)(iVar4 + 0x8c4) == 0x3a) {
-                bVar2 = true;
-              }
-              else {
-                iVar4 = FUN_0024a430();
-                if (*(s32 *)(iVar4 + 0x8c4) == 0x41) {
-                  bVar2 = true;
-                }
-              }
-            }
+
+  if (FUN_003fb400(D_0048A2A0) == 0) {
+    return;
+  }
+
+  f32 waitDelay = (D_00486E28 != 0) ? 5.0f : 1.0f;
+  D_004CD11C = FUN_002209e0();
+  s32 prevShowPrompt = D_00486E30;
+  D_00486E30 = 0;
+
+  bool isWhiteFade = (D_0048748C == -1) && (D_0048748D == -1) && (D_0048748E == -1);
+
+  if (D_00486E24 != 0.0f) {
+    u64 audioObj = FUN_00471400();
+    if (FUN_003b5130(audioObj) == 0) {
+      bool allowPrompt = true;
+      if (isWhiteFade) {
+        allowPrompt = false;
+        if (FUN_0024a430() != 0) {
+          s32 playerPed = FUN_0024a430();
+          s32 pedState = *(s32 *)(playerPed + 0x8c4);
+          if (pedState == 0x39 || pedState == 0x3a || pedState == 0x41) {
+            allowPrompt = true;
           }
-        }
-        fVar7 = (f32)FUN_002f4de8();
-        if ((bVar2) && (fVar8 < fVar7 - D_00486E24)) {
-          D_00486E30 = 1;
-          fVar7 = fVar7 - D_00486E24;
-          if (iVar3 == 0) {
-            fVar7 = (f32)FUN_002f4de8();
-            D_00486E24 = fVar7 - fVar8;
-            fVar7 = fVar8;
-          }
-          fVar8 = (f32)FUN_0044a8e8((fVar7 + fVar7) - 1.0f,0x40000000);
-          D_00486E2C = fabsf(fVar8 - 1.0f) * 255.0f;
         }
       }
+
+      f32 currentTime = (f32)FUN_002f4de8();
+      if (allowPrompt && (currentTime - D_00486E24 > waitDelay)) {
+        D_00486E30 = 1;
+        f32 elapsed = currentTime - D_00486E24;
+        if (prevShowPrompt == 0) {
+          currentTime = (f32)FUN_002f4de8();
+          D_00486E24 = currentTime - waitDelay;
+          elapsed = waitDelay;
+        }
+        f32 wave = (f32)FUN_0044a8e8((elapsed + elapsed) - 1.0f, 0x40000000);
+        D_00486E2C = fabsf(wave - 1.0f) * 255.0f;
+      }
     }
-    if (((D_00486E30 == 0) && (D_00486E2C != 0.0f)) &&
-       (D_00486E2C = D_00486E2C - 32.0f, D_00486E2C < 0.0f)) {
+  }
+
+  if (D_00486E30 == 0 && D_00486E2C != 0.0f) {
+    D_00486E2C -= 32.0f;
+    if (D_00486E2C < 0.0f) {
       D_00486E2C = 0.0f;
     }
-    bVar2 = false;
-    lVar6 = FUN_002209e0();
-    if (lVar6 == 0) {
-      D_00486E38 = 0.0f;
+  }
+
+  bool showLoadingText = false;
+  if (FUN_002209e0() == 0) {
+    D_00486E38 = 0.0f;
+  } else {
+    if (D_00486E38 == 0.0f) {
+      D_00486E38 = (f32)FUN_002f4de8();
     }
-    else {
-      if (D_00486E38 == 0.0f) {
-        D_00486E38 = (f32)FUN_002f4de8();
-      }
-      bVar2 = true;
-      fVar8 = (f32)FUN_002f4de8();
-      if (fVar8 - D_00486E38 <= 2.0f) {
-        bVar2 = false;
-      }
-    }
-    if ((bVar2) || (D_00486E2C != 0.0f)) {
-      FUN_003f4000(1);
-      FUN_003f3c30();
-      if (bVar2) {
-        if (bVar1) {
-          FUN_00470e40(auStack_80,0,0,0,0xff);
-          FUN_003f4020(auStack_80);
-        }
-        else {
-          FUN_00470e40(auStack_80,0xed,0x82,0xb4,0xff);
-          FUN_003f4020(auStack_80);
-        }
-        FUN_003f41e0(2);
-        uVar5 = FUN_002852a8(0);
-        FUN_00285258(uVar5,0);
-        FUN_0017a818(24.0f,16.0f,456.0f,256.0f,auStack_70);
-        FUN_003f4050(auStack_70);
-        if (D_00486E24 != 0.0f) {
-          FUN_002bf1d8(0,0,480.0f,272.0f,auStack_80);
-          FUN_003287d8(auStack_60,0,0,0,0xff);
-          FUN_003e0b10(auStack_80,auStack_60,1);
-        }
-        uVar5 = FUN_00471400();
-        lVar6 = FUN_003b5130(uVar5);
-        if (lVar6 != 0) {
-          FUN_002bf1d8(0,76.0f,480.0f,196.0f,auStack_80);
-          FUN_003287d8(auStack_5c,0x32,0x32,0x32,0xd2);
-          FUN_003e0b10(auStack_80,auStack_5c,1);
-        }
-        FUN_0017a818(20.0f,0,460.0f,272.0f,auStack_80);
-        iVar3 = FUN_003f4308(D_00486E84,0,auStack_80,1);
-        iVar4 = FUN_003f4110();
-        FUN_003f3d10(D_00486E84,0,(s32)(136.0f - (f32)(iVar3 * iVar4) * 0.5f));
-        uVar5 = FUN_00471400();
-        lVar6 = FUN_003b5130(uVar5);
-        if (((lVar6 != 0) && (D_00486E34 == 1)) &&
-           ((iVar3 = FUN_00471400(), *(s32 *)(iVar3 + 0x4c) == 0 ||
-            (iVar3 = FUN_00471400(), *(s32 *)(iVar3 + 0x4c) == 3)))) {
-          iVar3 = FUN_00471400();
-          D_00486E34 = *(s32 *)(iVar3 + 0x4c);
-        }
-        uVar5 = FUN_00471400();
-        FUN_003b6910(uVar5,2);
-      }
-      if (D_00486E2C != 0.0f) {
-        FUN_003f41e0(4);
-        FUN_0017a818(24.0f,16.0f,456.0f,256.0f,auStack_80);
-        FUN_003f4050(auStack_80);
-        FUN_003f4000(0);
-        if (bVar1) {
-          FUN_00470e40(auStack_80,0,0,0,(s32)D_00486E2C & 0xff);
-          FUN_003f4020(auStack_80);
-        }
-        else {
-          FUN_00470e40(auStack_80,0xed,0x82,0xb4,(s32)D_00486E2C & 0xff);
-          FUN_003f4020(auStack_80);
-        }
-        if (D_0048A2A0 == 0) {
-          uVar5 = FUN_002bd148(5000);
-          D_0048A2A0 = FUN_003fb340(uVar5);
-        }
-        uVar5 = FUN_003fb3e0(D_0048A2A0);
-        FUN_003f3d10(uVar5,0x18,0x10);
-      }
-    }
-    else {
-      uVar5 = FUN_00471400();
-      lVar6 = FUN_003b5130(uVar5);
-      if ((lVar6 != 0) && ((D_00486E34 == 0 || (D_00486E34 == 3)))) {
-        uVar5 = FUN_00471400();
-        FUN_003b6910(uVar5,D_00486E34);
-        D_00486E34 = 1;
-      }
+    f32 currentTime = (f32)FUN_002f4de8();
+    if (currentTime - D_00486E38 > 2.0f) {
+      showLoadingText = true;
     }
   }
-  return;
+
+  u8 colorBuf[16];
+  u8 rectBuf[16];
+  u8 bgColor[4];
+  u8 barColor[12];
+
+  if (showLoadingText || D_00486E2C != 0.0f) {
+    FUN_003f4000(1);
+    FUN_003f3c30();
+
+    if (showLoadingText) {
+      if (isWhiteFade) {
+        FUN_00470e40(colorBuf, 0, 0, 0, 0xff);
+      } else {
+        FUN_00470e40(colorBuf, 0xed, 0x82, 0xb4, 0xff);
+      }
+      FUN_003f4020(colorBuf);
+      FUN_003f41e0(2);
+
+      u64 fontStyle = FUN_002852a8(0);
+      FUN_00285258(fontStyle, 0);
+      FUN_0017a818(24.0f, 16.0f, 456.0f, 256.0f, rectBuf);
+      FUN_003f4050(rectBuf);
+
+      if (D_00486E24 != 0.0f) {
+        FUN_002bf1d8(0, 0, 480.0f, 272.0f, colorBuf);
+        FUN_003287d8(bgColor, 0, 0, 0, 0xff);
+        FUN_003e0b10(colorBuf, bgColor, 1);
+      }
+
+      u64 audioObj = FUN_00471400();
+      if (FUN_003b5130(audioObj) != 0) {
+        FUN_002bf1d8(0, 76.0f, 480.0f, 196.0f, colorBuf);
+        FUN_003287d8(barColor, 0x32, 0x32, 0x32, 0xd2);
+        FUN_003e0b10(colorBuf, barColor, 1);
+      }
+
+      FUN_0017a818(20.0f, 0, 460.0f, 272.0f, colorBuf);
+      s32 lineCount = FUN_003f4308(D_00486E84, 0, colorBuf, 1);
+      s32 lineHeight = FUN_003f4110();
+      FUN_003f3d10(D_00486E84, 0, (s32)(136.0f - (f32)(lineCount * lineHeight) * 0.5f));
+
+      audioObj = FUN_00471400();
+      if (FUN_003b5130(audioObj) != 0 && D_00486E34 == 1) {
+        s32 activeAudio = FUN_00471400();
+        s32 audioState = *(s32 *)(activeAudio + 0x4c);
+        if (audioState == 0 || audioState == 3) {
+          D_00486E34 = audioState;
+        }
+      }
+      audioObj = FUN_00471400();
+      FUN_003b6910(audioObj, 2);
+    }
+
+    if (D_00486E2C != 0.0f) {
+      FUN_003f41e0(4);
+      FUN_0017a818(24.0f, 16.0f, 456.0f, 256.0f, colorBuf);
+      FUN_003f4050(colorBuf);
+      FUN_003f4000(0);
+
+      u32 promptAlpha = (s32)D_00486E2C & 0xff;
+      if (isWhiteFade) {
+        FUN_00470e40(colorBuf, 0, 0, 0, promptAlpha);
+      } else {
+        FUN_00470e40(colorBuf, 0xed, 0x82, 0xb4, promptAlpha);
+      }
+      FUN_003f4020(colorBuf);
+
+      if (D_0048A2A0 == 0) {
+        u64 promptText = FUN_002bd148(5000);
+        D_0048A2A0 = FUN_003fb340(promptText);
+      }
+      u64 promptStr = FUN_003fb3e0(D_0048A2A0);
+      FUN_003f3d10(promptStr, 0x18, 0x10);
+    }
+  } else {
+    u64 audioObj = FUN_00471400();
+    if (FUN_003b5130(audioObj) != 0 && (D_00486E34 == 0 || D_00486E34 == 3)) {
+      audioObj = FUN_00471400();
+      FUN_003b6910(audioObj, D_00486E34);
+      D_00486E34 = 1;
+    }
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021d350);
@@ -4831,7 +4806,7 @@ void FUN_0021d9e0(u64 _a0, u64 _a1)
           (lVar2 = FUN_0021cd20(0,0,0,0,0,0,0xff), lVar2 != 0)))) {
         FUN_003dfc50();
         FUN_0019b118();
-        FUN_0021d068();
+        RenderTaskFadeOverlay();
         FUN_0021f900();
         FUN_0021dad8(1);
       }
@@ -5337,7 +5312,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
       lVar3 = FUN_003b5130(uVar2);
       if ((lVar3 == 0) && (lVar3 = FUN_00377418(0x6f44d0), lVar3 != 2)) {
         if ((D_004CD2E0 == 0) || (lVar3 = FUN_0040d478(), lVar3 != 0)) {
-          FUN_0021ce80(*(u16 *)(D_00486838 + 0x32bc),
+          SetupTaskCameraAndFade(*(u16 *)(D_00486838 + 0x32bc),
                        *(u16 *)(D_00486838 + 0x32c0),
                        *(u16 *)(D_00486838 + 0x32c4),
                        *(u16 *)(D_00486838 + 13000),
@@ -5345,7 +5320,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
                        *(u16 *)(D_00486838 + 0x32d0),0xff);
         }
         else {
-          FUN_0021ce80(0xff,0xff,0xff,0xff,0xff,0xff,0xff);
+          SetupTaskCameraAndFade(0xff,0xff,0xff,0xff,0xff,0xff,0xff);
         }
         FUN_0019b118();
         FUN_0018f400(2000.0f,D_0051E490);
@@ -5371,7 +5346,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
         FUN_0018f4a0(D_0051E490,0x4ff858,2);
       }
       FUN_0021f7d8();
-      FUN_0021d068();
+      RenderTaskFadeOverlay();
       if ((D_00486DDC == 0) && (D_0048A650 == 1)) {
         FUN_0021dad8(1);
         return 0;
@@ -5770,7 +5745,7 @@ void FUN_0021f900(u64 _a0, u64 _a1)
     }
     FUN_0031ca80(D_0048F374);
   }
-  FUN_0021d350();
+  RenderTaskLoadingScreen();
   return;
 }
 #else
