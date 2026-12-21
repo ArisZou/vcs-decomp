@@ -741,7 +741,8 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e008);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0040e110(void) {
+void MoviePlayer_YieldThread(void) __asm__("FUN_0040e110");
+void MoviePlayer_YieldThread(void) {
     do {
         FUN_0040dc30();
     } while (true);
@@ -758,59 +759,77 @@ void FUN_0040e138(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0040e168(void) {
-    u32* puVar1 = D_0074D470;
-    f32* puVar2 = D_007171F0;
-    s32 i = 0x1F;
-    do {
-        puVar2[0] = 0.0f;
-        i--;
-        puVar2[1] = 0.0f;
-        puVar2[2] = 0.0f;
-        *puVar1 = 0;
-        puVar2 += 4;
-        puVar1++;
+void ClearPointLightArray(void) __asm__("FUN_0040e168");
+void ClearPointLightArray(void) {
+    u32* lightFlags = D_0074D470;
+    f32* lightPositions = D_007171F0;
+    for (s32 i = 0; i < 32; i++) {
+        lightPositions[0] = 0.0f;
+        lightPositions[1] = 0.0f;
+        lightPositions[2] = 0.0f;
+        *lightFlags = 0;
+        lightPositions += 4;
+        lightFlags++;
         D_0048A5D0 = 0;
-    } while (i >= 0);
+    }
 }
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e168);
 #endif
 
+struct PointLightEntry {
+    f32 pos[4];
+    u32 dir[4];
+    f32 range;
+    f32 r;
+    f32 g;
+    f32 b;
+    u8 type;
+    u8 flags;
+    u8 pad32[2];
+    u32 extra;
+    u8 pad38[8];
+};
+
 #ifdef NON_MATCHING
-void FUN_0040e1d0(u32 param_1, f32 param_2, f32 param_3, f32 param_4, u8 param_5,
-                  f32* param_6, u32* param_7, u8 param_8, u32 param_9) {
+void AddPointLight(f32 range, f32 r, f32 g, f32 b, u8 type,
+                   const f32* pos, const u32* dir, u8 flags, u32 extra) __asm__("FUN_0040e1d0");
+void AddPointLight(f32 range, f32 r, f32 g, f32 b, u8 type,
+                   const f32* pos, const u32* dir, u8 flags, u32 extra) {
+    const f32 maxDist = 22.0f;
+    const f32 falloffStart = 16.5f;
+    const f32 invMaxDist = 0.045454547f;
     s32 idx = D_004CD340;
-    f32 dx = param_6[0] - D_006F4500[0];
-    if (dx < 22.0f && dx > -22.0f) {
-        f32 dy = param_6[1] - D_006F4500[1];
-        if (dy < 22.0f && dy > -22.0f && D_004CD340 < 0x20) {
-            f32 dz = param_6[2] - D_006F4500[2];
+    f32 dx = pos[0] - D_006F4500[0];
+    if (dx < maxDist && dx > -maxDist) {
+        f32 dy = pos[1] - D_006F4500[1];
+        if (dy < maxDist && dy > -maxDist && D_004CD340 < 32) {
+            f32 dz = pos[2] - D_006F4500[2];
             f32 dist = Sqrt(dx * dx + dy * dy + dz * dz);
-            if (dist < 22.0f) {
-                u8* entry = D_007169F0 + idx * 0x40;
-                entry[0x30] = param_5;
-                entry[0x31] = param_8;
-                *(f32*)(entry + 0x00) = param_6[0];
-                *(f32*)(entry + 0x04) = param_6[1];
-                *(f32*)(entry + 0x08) = param_6[2];
-                *(f32*)(entry + 0x0C) = param_6[3];
-                *(u32*)(entry + 0x10) = param_7[0];
-                *(u32*)(entry + 0x14) = param_7[1];
-                *(u32*)(entry + 0x18) = param_7[2];
-                *(u32*)(entry + 0x1C) = param_7[3];
-                *(u32*)(entry + 0x20) = param_1;
-                *(u32*)(entry + 0x34) = param_9;
-                if (dist < 16.5f) {
-                    *(f32*)(entry + 0x2C) = param_4;
-                    *(f32*)(entry + 0x24) = param_2;
-                    *(f32*)(entry + 0x28) = param_3;
+            if (dist < maxDist) {
+                PointLightEntry* entry = reinterpret_cast<PointLightEntry*>(D_007169F0) + idx;
+                entry->type = type;
+                entry->flags = flags;
+                entry->pos[0] = pos[0];
+                entry->pos[1] = pos[1];
+                entry->pos[2] = pos[2];
+                entry->pos[3] = pos[3];
+                entry->dir[0] = dir[0];
+                entry->dir[1] = dir[1];
+                entry->dir[2] = dir[2];
+                entry->dir[3] = dir[3];
+                entry->range = range;
+                entry->extra = extra;
+                if (dist < falloffStart) {
+                    entry->b = b;
+                    entry->r = r;
+                    entry->g = g;
                 } else {
-                    f32 scale = 1.0f - (dist * 0.045454547f - 0.75f) * 4.0f;
-                    *(f32*)(entry + 0x2C) = param_4 * scale;
-                    *(f32*)(entry + 0x24) = param_2 * scale;
-                    *(f32*)(entry + 0x28) = param_3 * scale;
+                    f32 scale = 1.0f - (dist * invMaxDist - 0.75f) * 4.0f;
+                    entry->b = b * scale;
+                    entry->r = r * scale;
+                    entry->g = g * scale;
                 }
                 D_004CD340++;
             }
