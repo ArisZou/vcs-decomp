@@ -731,9 +731,10 @@ extern "C" {
     u64 ReadLuaVector3OrScalar(u64 outVec = 0, u64 luaState = 0, u64 stackIndex = 0) __asm__("FUN_0021a7a8");
     u32 LuaGetTableIntAtIndex(u64 luaState = 0) __asm__("FUN_0021a960");
     u32 FUN_0021a9b8(u64 param_1 = 0);
-    u32 FUN_0021a9e8(u64 _a0 = 0, u64 _a1 = 0);
-    u32 FUN_0021aa78(u64 param_1 = 0);
-    void FUN_0021ab40(u32 param_1 = 0);
+    u32 LuaPopStackInt(u64 luaState = 0, u64 unused = 0) __asm__("FUN_0021a9e8");
+    u32 LuaBitwiseAndShift(u64 luaState = 0) __asm__("FUN_0021aa78");
+    void SendTaskNetIntMessage(u32 value = 0) __asm__("FUN_0021ab40");
+    void FUN_0021ab40(u32 value = 0);
     u64 FUN_0021ab90(u64 param_1 = 0);
     u64 FUN_0021abe0(u64 _a0 = 0, u64 _a1 = 0);
     u64 FUN_0021ac60(u64 param_1 = 0);
@@ -3289,21 +3290,16 @@ u32 FUN_0021a9b8(u64 param_1)
   return 1;
 }
 #ifdef NON_MATCHING
-u32 FUN_0021a9e8(u64 _a0, u64 _a1)
+u32 LuaPopStackInt(u64 luaState, u64 unused)
 {
-  s32 iVar1;
-  u32 uVar2;
-  
-  iVar1 = D_006EDFF4[1];
-  if (iVar1 == 0) {
+  s32 count = D_006EDFF4[1];
+  if (count == 0) {
     FUN_00109e68();
   }
   else {
-    uVar2 = *(u32 *)(iVar1 * 4 + *D_006EDFF4 + -4);
-    if (iVar1 != 0) {
-      D_006EDFF4[1] = iVar1 + -1;
-    }
-    FUN_00109e80((f32)uVar2);
+    u32 value = ((u32*)D_006EDFF4[0])[count - 1];
+    D_006EDFF4[1] = count - 1;
+    FUN_00109e80((f32)value);
   }
   return 1;
 }
@@ -3312,56 +3308,58 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a9e8);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_0021aa78(u64 param_1)
+u32 LuaBitwiseAndShift(u64 luaState)
 {
-  u64 uVar1;
-  u64 uVar2;
-  u32 uVar3;
-  u32 uVar4;
-  f32 fVar5;
-  
-  f32 fTmp1 = FUN_00109b90(param_1,1);
-  uVar1 = FUN_0030c984(fTmp1);
-  f32 fTmp2 = FUN_00109b90(param_1,2);
-  uVar2 = FUN_0030c984(fTmp2);
-  uVar1 = uVar1 & uVar2;
-  fVar5 = (f32)FUN_00109b90(param_1,3);
-  uVar3 = (u32)(s32)fVar5;
-  if ((s32)uVar3 < 1) {
-    if ((s32)uVar3 < 0) {
-      uVar1 = (u64)(s32)((u32)uVar1 >> (-uVar3 & 0x1f));
-    }
+  f32 lhsFloat = FUN_00109b90(luaState, 1);
+  u64 lhs = FUN_0030c984(lhsFloat);
+  f32 rhsFloat = FUN_00109b90(luaState, 2);
+  u64 rhs = FUN_0030c984(rhsFloat);
+  u64 result = lhs & rhs;
+
+  f32 shiftFloat = (f32)FUN_00109b90(luaState, 3);
+  s32 shift = (s32)shiftFloat;
+  if (shift > 0) {
+    result = (u64)(s32)((u32)result << (shift & 0x1f));
+  }
+  else if (shift < 0) {
+    result = (u64)(s32)((u32)result >> (-shift & 0x1f));
+  }
+
+  f32 outFloat;
+  if ((s64)result < 0) {
+    outFloat = (f32)(s32)(result & 0xffffffff);
   }
   else {
-    uVar1 = (u64)(s32)((u32)uVar1 << (uVar3 & 0x1f));
+    outFloat = (f32)(s32)result;
   }
-  if ((s64)uVar1 < 0) {
-    fVar5 = (f32)(s32)(uVar1 & 0xffffffff);
-  }
-  else {
-    fVar5 = (f32)(s32)uVar1;
-  }
-  FUN_00109e80(fVar5,param_1);
+  FUN_00109e80(outFloat, luaState);
   return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021aa78);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021ab40(u32 param_1)
+void SendTaskNetIntMessage(u32 value)
 {
-  u16 uStack_30;
-  u8 uStack_2e;
-  u32 uStack_2c;
-  u8 auStack_20 [2];
-  u16 uStack_1e;
-  
-  uStack_2e = D_006EE230;
-  uStack_30 = 8;
-  uStack_1e = 0;
-  uStack_2c = param_1;
-  FUN_00328978(&uStack_30,*(u16 *)(D_006EDF34 + 0x3c),auStack_20,1);
-  return;
+  struct TaskNetIntMsg {
+    u16 type;
+    u8 senderId;
+    u8 pad;
+    u32 value;
+  };
+  struct TaskNetReply {
+    u8 pad[2];
+    u16 flags;
+  };
+
+  TaskNetIntMsg msg;
+  TaskNetReply reply;
+
+  msg.senderId = D_006EE230;
+  msg.type = 8;
+  reply.flags = 0;
+  msg.value = value;
+  FUN_00328978(&msg, *(u16*)(D_006EDF34 + 0x3c), &reply, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ab40);
