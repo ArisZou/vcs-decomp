@@ -1336,61 +1336,108 @@ u32 FUN_0040f798(u32 param_1, u8* param_2) {
     return 0;
 }
 
+struct PedFormationNode {
+    f32 matrix[12];
+    f32 pos[4];
+    u8 pad_40[0x268];
+    s32 formationType;
+    u8 pad_2AC[0x5F4];
+    PedFormationNode* leader;
+    u8 pad_8A4[0x20];
+    s32 taskState;
+};
+
+struct NoiseField {
+    u32 shiftX;
+    u32 shiftY;
+    u32** layers[2];
+    u8 pad_10[0x10];
+    f32 period;
+    u8 pad_24[0x4];
+    u32 maskX;
+    u32 maskY;
+    u32 randFn;
+};
+
 #ifdef NON_MATCHING
-void FUN_0040f7c0(u8* param_1, s32 param_2) {
-    s32 cur = *(s32*)(param_1 + 0x2A8);
+void PedAI_SetFormationType(PedFormationNode* ped, s32 formationType) __asm__("FUN_0040f7c0");
+void PedAI_SetFormationType(PedFormationNode* ped, s32 formationType) {
+    s32 cur = ped->formationType;
     if (cur >= 8 || cur < 0) {
         FUN_00473dc8("Unknown formation type, PedAI.cpp");
     }
-    *(s32*)(param_1 + 0x2A8) = param_2;
+    ped->formationType = formationType;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f7c0);
 #endif
 
 #ifdef NON_MATCHING
-f32* FUN_0040f810(f32* param_1, u8* param_2) {
-    u8* leader = *(u8**)(param_2 + 0x8A0);
+f32* PedAI_GetFormationPosition(f32* outPos, PedFormationNode* ped) __asm__("FUN_0040f810");
+f32* PedAI_GetFormationPosition(f32* outPos, PedFormationNode* ped) {
+    PedFormationNode* leader = ped->leader;
     if (leader == NULL) {
-        param_1[0] = *(f32*)(param_2 + 0x30);
-        param_1[1] = *(f32*)(param_2 + 0x34);
-        param_1[2] = *(f32*)(param_2 + 0x38);
-        param_1[3] = *(f32*)(param_2 + 0x3C);
-        return param_1;
+        outPos[0] = ped->pos[0];
+        outPos[1] = ped->pos[1];
+        outPos[2] = ped->pos[2];
+        outPos[3] = ped->pos[3];
+        return outPos;
     }
-    if (*(s32*)(leader + 0x8C4) == 0x3A) {
-        if (*(u8**)(leader + 0x8A0) == NULL) {
-            *(u32*)(param_2 + 0x8A0) = 0;
-            param_1[0] = *(f32*)(param_2 + 0x30);
-            param_1[1] = *(f32*)(param_2 + 0x34);
-            param_1[2] = *(f32*)(param_2 + 0x38);
-            param_1[3] = *(f32*)(param_2 + 0x3C);
-            return param_1;
+    if (leader->taskState == 0x3A) {
+        if (leader->leader == NULL) {
+            ped->leader = NULL;
+            outPos[0] = ped->pos[0];
+            outPos[1] = ped->pos[1];
+            outPos[2] = ped->pos[2];
+            outPos[3] = ped->pos[3];
+            return outPos;
         }
-        *(u8**)(param_2 + 0x8A0) = *(u8**)(leader + 0x8A0);
-        leader = *(u8**)(param_2 + 0x8A0);
+        ped->leader = leader->leader;
+        leader = ped->leader;
     }
-    f32 lx = *(f32*)(leader + 0x30);
-    f32 ly = *(f32*)(leader + 0x34);
-    f32 lz = *(f32*)(leader + 0x38);
-    f32 r = (FUN_004080b8() * 0.25f + 1.0f) * 1.75f;
-    f32 ox = r, oy = r;
-    switch (*(s32*)(param_2 + 0x2A8)) {
-        default: ox = 0.0f; oy = 0.0f; break;
-        case 1: oy = -oy; ox = 0.0f; break;
-        case 2: ox = -ox; oy = ox; break;
-        case 3: oy = -oy; break;
-        case 4: ox = -ox; break;
-        case 5: break;
-        case 6: oy = 0.0f; ox = -ox; break;
-        case 7: oy = 0.0f; break;
-        case 8: ox = 0.0f; break;
+    f32 leaderX = leader->pos[0];
+    f32 leaderY = leader->pos[1];
+    f32 leaderZ = leader->pos[2];
+    f32 spacing = (FUN_004080b8() * 0.25f + 1.0f) * 1.75f;
+    f32 offsetX = spacing;
+    f32 offsetY = spacing;
+    switch (ped->formationType) {
+        default:
+            offsetX = 0.0f;
+            offsetY = 0.0f;
+            break;
+        case 1:
+            offsetY = -offsetY;
+            offsetX = 0.0f;
+            break;
+        case 2:
+            offsetX = -offsetX;
+            offsetY = offsetX;
+            break;
+        case 3:
+            offsetY = -offsetY;
+            break;
+        case 4:
+            offsetX = -offsetX;
+            break;
+        case 5:
+            break;
+        case 6:
+            offsetY = 0.0f;
+            offsetX = -offsetX;
+            break;
+        case 7:
+            offsetY = 0.0f;
+            break;
+        case 8:
+            offsetX = 0.0f;
+            break;
     }
-    f32* m = *(f32**)(param_2 + 0x8A0);
-    param_1[0] = m[0] * ox + m[4] * oy + m[8] * 0.0f + lx;
-    param_1[1] = m[1] * ox + m[5] * oy + m[9] * 0.0f + ly;
-    param_1[2] = m[2] * ox + m[6] * oy + m[10] * 0.0f + lz;
-    return param_1;
+    const f32* m = ped->leader->matrix;
+    outPos[0] = m[0] * offsetX + m[4] * offsetY + m[8] * 0.0f + leaderX;
+    outPos[1] = m[1] * offsetX + m[5] * offsetY + m[9] * 0.0f + leaderY;
+    outPos[2] = m[2] * offsetX + m[6] * offsetY + m[10] * 0.0f + leaderZ;
+    return outPos;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f810);
@@ -1399,26 +1446,27 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f810);
 void FUN_00410228(u32* param_1);
 
 #ifdef NON_MATCHING
-u32* FUN_0040fb70(u32 param_1, u32* param_2, u32 param_3, u32 param_4, u32 param_5) {
-    param_2[8] = param_1;
-    param_2[10] = (1 << (param_3 & 0x1F)) - 1;
-    param_2[11] = (1 << (param_4 & 0x1F)) - 1;
-    param_2[12] = param_5;
-    param_2[0] = param_3;
-    param_2[1] = param_4;
-    for (u32 i = 0; i < 2; i++) {
-        u32* row = (u32*)FUN_002bd178(((1 << (param_2[0] & 0x1F)) + 1) * 4);
-        param_2[i + 2] = (u32)row;
+NoiseField* NoiseField_Init(f32 period, NoiseField* field, u32 shiftX, u32 shiftY, u32 randFn) __asm__("FUN_0040fb70");
+NoiseField* NoiseField_Init(f32 period, NoiseField* field, u32 shiftX, u32 shiftY, u32 randFn) {
+    field->period = period;
+    field->maskX = (1u << (shiftX & 0x1F)) - 1;
+    field->maskY = (1u << (shiftY & 0x1F)) - 1;
+    field->randFn = randFn;
+    field->shiftX = shiftX;
+    field->shiftY = shiftY;
+    for (u32 layer = 0; layer < 2; layer++) {
+        u32** rows = (u32**)FUN_002bd178(((1u << (field->shiftX & 0x1F)) + 1) * 4);
+        field->layers[layer] = rows;
         u32 x = 0;
         do {
-            s32 n = 1 << (param_2[1] & 0x1F);
-            row[x] = (u32)FUN_002bd178((n + 1) * 0x10);
+            s32 countY = 1 << (field->shiftY & 0x1F);
+            rows[x] = (u32*)FUN_002bd178((countY + 1) * 0x10);
             x++;
-        } while ((x >> (param_2[0] & 0x1F)) == 0);
-        row[x] = row[0];
+        } while ((x >> (field->shiftX & 0x1F)) == 0);
+        rows[x] = rows[0];
     }
-    FUN_00410228(param_2);
-    return param_2;
+    FUN_00410228((u32*)field);
+    return field;
 }
 #else
 __asm__(".balign 8\n");
@@ -2228,7 +2276,7 @@ void FUN_004126b0(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOf
                 }
             } else if (*(u8**)(f + 0x8A0) == ped && *(s32*)(f + 0x8A4) == 0xF && ((*(u64*)(f + 0xE8) & 0x4000000000000000ULL) == 0)) {
                 f32 p2[4];
-                FUN_0040f810(p2, f);
+                PedAI_GetFormationPosition(p2, (PedFormationNode*)f);
                 FUN_0025a428(p2, f, script);
                 s32 hit = 0;
                 f32 gz = FUN_001967f8(p2[0], p2[1], p2[2] + 1.0f, &hit);
@@ -2246,7 +2294,7 @@ void FUN_004126b0(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOf
                     p2[1] = *(f32*)(ped + 0x34) + *(f32*)(f + 0x34);
                     p2[2] = *(f32*)(ped + 0x38) + *(f32*)(f + 0x38);
                 } else {
-                    FUN_0040f810(p2, f);
+                    PedAI_GetFormationPosition(p2, (PedFormationNode*)f);
                 }
                 FUN_0025a428(p2, f, script);
                 s32 hit = 0;
