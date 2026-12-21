@@ -4747,29 +4747,104 @@ extern "C" s32 FUN_00313450(void) {
 __asm__(".section .text\n\tnop\n");
 
 #ifdef NON_MATCHING
-extern "C" {
-    extern s32 D_004B589C;
-    extern f32 D_004CD584;
-    extern void* D_0048917C;
+namespace {
 
-    void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at,
-                      u8 type, u8 r, u8 g, u8 b);
-    void FUN_0027dd10(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
-                      const CVectorPad& coors, f32 size, f32 drawDist, u8 type,
-                      u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak,
-                      f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo);
-    void FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
-                      f32 scale, f32 drawDist, f32 unk8, CEntity* id, s32 type,
-                      void* texture, CVectorPad* pos, s32 intensity,
-                      u8 red, u8 green, u8 blue, s32 temp, f32 upDist, f32 unk19);
-    void FUN_0040e1d0(f32 radius, f32 r, f32 g, f32 b, u8 fogType,
-                      CVectorPad* pos, CVectorPad* dir, u8 a, u32 b2);
-    s32 FUN_003155c0(CEntity* entity);
+enum eCarTrafficLights {
+    CAR_LIGHTS_GREEN = 0,
+    CAR_LIGHTS_YELLOW = 1,
+    CAR_LIGHTS_RED = 2,
+};
+
+enum eBrightLightTypes {
+    BRIGHTLIGHT_TRAFFIC_GREEN = 1,
+};
+
+struct TrafficLightModelIds {
+    u16 m_nPad00;                    // 0x00
+    u16 m_nTrafficLights;            // 0x02 (MI_TRAFFICLIGHTS)
+    u16 m_nTrafficLightsVertical;    // 0x04 (MI_TRAFFICLIGHTS_VERTICAL)
+    u16 m_nTrafficLightsMiami;       // 0x06 (MI_TRAFFICLIGHTS_MIAMI)
+    u16 m_nTrafficLightsTwoVertical; // 0x08 (MI_TRAFFICLIGHTS_TWOVERTICAL)
+};
+
+extern s32 gTrafficLightBlue __asm__("D_004B589C");
+extern f32 gTrafficLightBrightness __asm__("D_004CD584");
+extern void* gpShadowExplosionTex __asm__("D_0048917C");
+
+extern "C" {
+    void CBrightLights_RegisterOne(CVectorPad* pos, CVectorPad* up, CVectorPad* right, CVectorPad* at,
+                                   u8 type, u8 r, u8 g, u8 b) __asm__("FUN_0016af98");
+    void CCoronas_RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
+                                 const CVectorPad& coors, f32 size, f32 drawDist, u8 type,
+                                 u8 flareType, u8 reflection, u8 losCheck, u8 drawStreak,
+                                 f32 someAngle, s32 useNearDist, f32 nearDist,
+                                 void* pAttachedTo) __asm__("FUN_0027dd10");
+    void CShadows_StoreStaticShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
+                                    f32 scale, f32 drawDist, f32 unk8, CEntity* id, s32 type,
+                                    void* texture, CVectorPad* pos, s32 intensity,
+                                    u8 red, u8 green, u8 blue, s32 temp, f32 upDist,
+                                    f32 unk19) __asm__("FUN_003899b0");
+    void CPointLights_AddLight(f32 radius, f32 r, f32 g, f32 b, u8 fogType,
+                               CVectorPad* pos, CVectorPad* dir, u8 a,
+                               u32 b2) __asm__("FUN_0040e1d0");
+    s32 CTrafficLights_FindTrafficLightType(CEntity* entity) __asm__("FUN_003155c0");
+    s32 CTrafficLights_LightForCars1_Visual(void) __asm__("FUN_00313390");
+    s32 CTrafficLights_LightForCars2_Visual(void) __asm__("FUN_003133f0");
 }
 
+inline f32 DotProductVec(const CVectorPad& a, const CVectorPad& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+inline const CVectorPad& GetTheCameraForward() {
+    return reinterpret_cast<const CMatrix*>(D_006F44D0)->up;
+}
+
+inline u8 ScaleLightColor(f32 channel, f32 factor) {
+    return (u8)((s32)(channel * factor) & 0xff);
+}
+
+inline void AddTrafficLightEffects(CEntity* entity, const CVectorPad& lightPos,
+                                   f32 radius, s32 red, s32 green, s32 blue) {
+    if (gTrafficLightBrightness > 0.5f) {
+        CVectorPad pointPos = lightPos;
+        CVectorPad lightDir(0.0f, 0.0f, 0.0f);
+        lightDir.pad = 0.0f;
+        CPointLights_AddLight(radius, (f32)red * 0.00390625f, (f32)green * 0.00390625f,
+                              (f32)blue * 0.00390625f, 0, &pointPos, &lightDir, 1, 1);
+    }
+    if (gTrafficLightBrightness > 0.05f) {
+        CVectorPad shadowPos = lightPos;
+        f32 groundFactor = gTrafficLightBrightness * gTimeCycle->m_fCurrentLightsOnGroundBrightness * 0.125f;
+        CShadows_StoreStaticShadow(radius, 0.0f, 0.0f, -radius, 12.0f, 1.0f, 40.0f, 0.0f,
+                                   entity, 2, gpShadowExplosionTex, &shadowPos, 0x80,
+                                   ScaleLightColor((f32)red, groundFactor),
+                                   ScaleLightColor((f32)green, groundFactor),
+                                   ScaleLightColor((f32)blue, groundFactor),
+                                   0, 0.0f, 0.0f);
+    }
+}
+
+inline void RegisterTrafficLightCorona(CEntity* entity, s32 idOffset,
+                                       s32 red, s32 green, s32 blue,
+                                       const CVectorPad& pos) {
+    f32 spriteFactor = 0.7f * gTimeCycle->m_fCurrentSpriteBrightness;
+    CCoronas_RegisterCorona((u32)entity + (u32)idOffset,
+                            ScaleLightColor((f32)red, spriteFactor),
+                            ScaleLightColor((f32)green, spriteFactor),
+                            ScaleLightColor((f32)blue, spriteFactor),
+                            0xff, pos, 1.75f, 50.0f, 0, 0, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
+}
+
+} // namespace
+
+class CTrafficLights {
+public:
+    static void DisplayActualLight(CEntity* entity) __asm__("FUN_00313480");
+};
+
 // Logic-verified against SLUS_215.90
-// Renders the light, shadow, and flare effects for the glowing power-up models.
-extern "C" void FUN_00313480(CEntity* entity) {
+void CTrafficLights::DisplayActualLight(CEntity* entity) {
     if (entity->m_matrix.at.z < 0.96f) {
         return;
     }
@@ -4777,318 +4852,209 @@ extern "C" void FUN_00313480(CEntity* entity) {
         return;
     }
 
-    s32 direction = FUN_003155c0(entity);
-    s32 choice = (direction == 1) ? FUN_00313390() : FUN_003133f0();
+    s32 lightType = CTrafficLights_FindTrafficLightType(entity);
+    s32 phase = (lightType == 1) ? CTrafficLights_LightForCars1_Visual()
+                                 : CTrafficLights_LightForCars2_Visual();
     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(entity->m_nModelIndex);
-    u16 model = (u16)entity->m_nModelIndex;
-    u16* modelIds = (u16*)D_0048A040;
+    u16 modelIndex = (u16)entity->m_nModelIndex;
+    const TrafficLightModelIds* modelIds = reinterpret_cast<const TrafficLightModelIds*>(D_0048A040);
 
-    s32 colorA = 0;
-    s32 colorB = 0;
-    s32 choiceOffset = 0;
-    CVectorPad pointPrimary;
-    CVectorPad pointSecondary;
-    CVectorPad pointMid;
-    CVectorPad* coronaPoint = NULL;
-    bool addCorona = false;
+    s32 red = 0;
+    s32 green = 0;
+    s32 id = 0;
+    CVectorPad pos1;
+    CVectorPad pos2;
 
-    if (model == modelIds[1]) {
+    if (modelIndex == modelIds->m_nTrafficLights) {
         C2dEffect* effect0 = modelInfo->Get2dEffect(0);
-        f32 effectX = effect0->pos.x;
-        f32 initY = modelInfo->Get2dEffect(0)->pos.y;
-        f32 initZ = modelInfo->Get2dEffect(0)->pos.z;
-        f32 minY = initY;
-        f32 maxY = initY;
-        f32 minZ = initZ;
-        f32 maxZ = initZ;
+        f32 x = effect0->pos.x;
+        f32 yMin = effect0->pos.y;
+        f32 yMax = yMin;
+        f32 zMin = effect0->pos.z;
+        f32 zMax = zMin;
         for (s32 i = 1; i < 6; i++) {
-            f32 yMin = modelInfo->Get2dEffect(i)->pos.y;
-            if (yMin < minY) minY = yMin;
-            f32 yMax = modelInfo->Get2dEffect(i)->pos.y;
-            if (yMax > maxY) maxY = yMax;
-            f32 zMin = modelInfo->Get2dEffect(i)->pos.z;
-            if (zMin < minZ) minZ = zMin;
-            f32 zMax = modelInfo->Get2dEffect(i)->pos.z;
-            if (zMax > maxZ) maxZ = zMax;
+            const CVectorPad& effectPos = modelInfo->Get2dEffect(i)->pos;
+            if (effectPos.y < yMin) yMin = effectPos.y;
+            if (effectPos.y > yMax) yMax = effectPos.y;
+            if (effectPos.z < zMin) zMin = effectPos.z;
+            if (effectPos.z > zMax) zMax = effectPos.z;
         }
 
-        if (choice == 1) {
-            colorA = 0xff;
-            colorB = 0x80;
-            choiceOffset = 1;
-        } else if (choice == 0) {
-            colorA = 0;
-            colorB = 0xff;
-            choiceOffset = 0;
-        } else if (choice == 2) {
-            colorA = 0xff;
-            colorB = 0;
-            choiceOffset = 2;
-        } else {
+        f32 zPos = zMin;
+        switch (phase) {
+        case CAR_LIGHTS_YELLOW:
+            red = 0xff;
+            green = 0x80;
+            id = 1;
+            zPos = (zMin + zMax) * 0.5f;
+            break;
+        case CAR_LIGHTS_GREEN:
+            red = 0;
+            green = 0xff;
+            id = 0;
+            break;
+        case CAR_LIGHTS_RED:
+            red = 0xff;
+            green = 0;
+            id = 2;
+            zPos = zMax;
+            break;
+        default:
             return;
         }
 
-        f32 zPos = minZ;
-        if (choice == 1) {
-            zPos = (minZ + maxZ) * 0.5f;
-        } else if (choice == 2) {
-            zPos = maxZ;
-        }
+        CVectorPad localPos1(x, yMax, zPos);
+        localPos1.pad = 0.0f;
+        pos1 = entity->m_matrix * localPos1;
+        pos1.pad = 0.0f;
+        CVectorPad localPos2(x, yMin, zPos);
+        localPos2.pad = 0.0f;
+        pos2 = entity->m_matrix * localPos2;
+        pos2.pad = 0.0f;
 
-        CVectorPad localPrimary(effectX, maxY, zPos);
-        localPrimary.pad = 0.0f;
-        pointPrimary = entity->m_matrix * localPrimary;
-        pointPrimary.pad = 0.0f;
-        CVectorPad localSecondary(effectX, minY, zPos);
-        localSecondary.pad = 0.0f;
-        pointSecondary = entity->m_matrix * localSecondary;
-        pointSecondary.pad = 0.0f;
+        s32 blue = gTrafficLightBlue;
+        AddTrafficLightEffects(entity, pos1, 8.0f, red, green, blue);
 
-        f32 colorC = (f32)D_004B589C;
-        if (D_004CD584 > 0.5f) {
-            CVectorPad lightPos = pointPrimary;
-            CVectorPad lightDir(0.0f, 0.0f, 0.0f);
-            lightDir.pad = 0.0f;
-            FUN_0040e1d0(8.0f, (f32)colorA * 0.00390625f, (f32)colorB * 0.00390625f,
-                         colorC * 0.00390625f, 0, &lightPos, &lightDir, 1, 1);
-        }
-        if (D_004CD584 > 0.05f) {
-            f32 groundBrightness = gTimeCycle->m_fCurrentLightsOnGroundBrightness;
-            FUN_003899b0(8.0f, 0.0f, 0.0f, -8.0f, 12.0f, 1.0f, 40.0f, 0.0f,
-                         entity, 2, D_0048917C, &pointPrimary, 0x80,
-                         (u8)((s32)((f32)colorA * D_004CD584 * groundBrightness * 0.125f) & 0xff),
-                         (u8)((s32)((f32)colorB * D_004CD584 * groundBrightness * 0.125f) & 0xff),
-                         (u8)((s32)(colorC * D_004CD584 * groundBrightness * 0.125f) & 0xff),
-                         0, 0.0f, 0.0f);
-        }
-
-        const CVectorPad& camUp = reinterpret_cast<const CMatrix*>(D_006F44D0)->up;
-        f32 dot = camUp.x * entity->m_matrix.up.x +
-                  camUp.y * entity->m_matrix.up.y +
-                  camUp.z * entity->m_matrix.up.z;
-        if (dot < 0.0f) {
-            f32 spriteBrightness = gTimeCycle->m_fCurrentSpriteBrightness;
-            FUN_0027dd10((u32)entity + (u32)choiceOffset,
-                         (u8)((s32)((f32)colorA * 0.7f * spriteBrightness) & 0xff),
-                         (u8)((s32)((f32)colorB * 0.7f * spriteBrightness) & 0xff),
-                         (u8)((s32)(colorC * 0.7f * spriteBrightness) & 0xff),
-                         0xff, pointPrimary, 1.75f, 50.0f, 0, 0, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
+        if (DotProductVec(GetTheCameraForward(), entity->m_matrix.up) < 0.0f) {
+            RegisterTrafficLightCorona(entity, id, red, green, blue, pos1);
         } else {
-            f32 spriteBrightness = gTimeCycle->m_fCurrentSpriteBrightness;
-            FUN_0027dd10((u32)entity + (u32)choiceOffset + 3,
-                         (u8)((s32)((f32)colorA * 0.7f * spriteBrightness) & 0xff),
-                         (u8)((s32)((f32)colorB * 0.7f * spriteBrightness) & 0xff),
-                         (u8)((s32)(colorC * 0.7f * spriteBrightness) & 0xff),
-                         0xff, pointSecondary, 1.75f, 50.0f, 0, 0, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
+            RegisterTrafficLightCorona(entity, id + 3, red, green, blue, pos2);
         }
 
-        CVectorPad zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
+        CVectorPad zero(0.0f, 0.0f, 0.0f);
         zero.pad = 0.0f;
-        FUN_0016af98(&pointPrimary, &entity->m_matrix.at, &entity->m_matrix.right,
-                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
+        CBrightLights_RegisterOne(&pos1, &entity->m_matrix.at, &entity->m_matrix.right,
+                                  &zero, (u8)(id + BRIGHTLIGHT_TRAFFIC_GREEN), 0, 0, 0);
         CVectorPad negRight = entity->m_matrix.right;
         negRight.x = -negRight.x;
         negRight.y = -negRight.y;
         negRight.z = -negRight.z;
-        FUN_0016af98(&pointSecondary, &entity->m_matrix.at, &negRight,
-                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
+        CBrightLights_RegisterOne(&pos2, &entity->m_matrix.at, &negRight,
+                                  &zero, (u8)(id + BRIGHTLIGHT_TRAFFIC_GREEN), 0, 0, 0);
         return;
     }
 
-    if (model == modelIds[2]) {
-        if (choice == 1) {
-            colorA = 0xff;
-            colorB = 0x80;
-            choiceOffset = 1;
-            pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
-            pointPrimary.pad = 0.0f;
-        } else if (choice == 0) {
-            colorA = 0;
-            colorB = 0xff;
-            choiceOffset = 0;
-            pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
-            pointPrimary.pad = 0.0f;
-        } else if (choice == 2) {
-            colorA = 0xff;
-            colorB = 0;
-            choiceOffset = 2;
-            pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(0)->pos;
-            pointPrimary.pad = 0.0f;
-        } else {
-            pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
-            pointPrimary.pad = 0.0f;
+    if (modelIndex == modelIds->m_nTrafficLightsVertical) {
+        switch (phase) {
+        case CAR_LIGHTS_YELLOW:
+            red = 0xff;
+            green = 0x80;
+            id = 1;
+            pos1 = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
+            pos1.pad = 0.0f;
+            break;
+        case CAR_LIGHTS_GREEN:
+            red = 0;
+            green = 0xff;
+            id = 0;
+            pos1 = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
+            pos1.pad = 0.0f;
+            break;
+        case CAR_LIGHTS_RED:
+            red = 0xff;
+            green = 0;
+            id = 2;
+            pos1 = entity->m_matrix * modelInfo->Get2dEffect(0)->pos;
+            pos1.pad = 0.0f;
+            break;
+        default:
             return;
         }
 
-        CVectorPad zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
+        CVectorPad zero(0.0f, 0.0f, 0.0f);
         zero.pad = 0.0f;
-        FUN_0016af98(&pointPrimary, &entity->m_matrix.at, &entity->m_matrix.right,
-                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
+        CBrightLights_RegisterOne(&pos1, &entity->m_matrix.at, &entity->m_matrix.right,
+                                  &zero, (u8)(id + BRIGHTLIGHT_TRAFFIC_GREEN), 0, 0, 0);
 
-        if (D_004CD584 > 0.5f) {
-            CVectorPad lightPos = pointPrimary;
-            CVectorPad lightDir(0.0f, 0.0f, 0.0f);
-            lightDir.pad = 0.0f;
-            FUN_0040e1d0(8.0f, (f32)colorA * 0.00390625f, (f32)colorB * 0.00390625f,
-                         (f32)D_004B589C * 0.00390625f, 0, &lightPos, &lightDir, 1, 1);
-        }
-        if (D_004CD584 > 0.05f) {
-            f32 groundBrightness = gTimeCycle->m_fCurrentLightsOnGroundBrightness;
-            FUN_003899b0(8.0f, 0.0f, 0.0f, -8.0f, 12.0f, 1.0f, 40.0f, 0.0f,
-                         entity, 2, D_0048917C, &pointPrimary, 0x80,
-                         (u8)((s32)((f32)colorA * D_004CD584 * groundBrightness * 0.125f) & 0xff),
-                         (u8)((s32)((f32)colorB * D_004CD584 * groundBrightness * 0.125f) & 0xff),
-                         (u8)((s32)((f32)D_004B589C * D_004CD584 * groundBrightness * 0.125f) & 0xff),
-                         0, 0.0f, 0.0f);
-        }
+        s32 blue = gTrafficLightBlue;
+        AddTrafficLightEffects(entity, pos1, 8.0f, red, green, blue);
 
-        const CVectorPad& camUp = reinterpret_cast<const CMatrix*>(D_006F44D0)->up;
-        f32 dot = camUp.x * entity->m_matrix.up.x +
-                  camUp.y * entity->m_matrix.up.y +
-                  camUp.z * entity->m_matrix.up.z;
-        if (dot >= 0.0f) {
-            return;
+        if (DotProductVec(GetTheCameraForward(), entity->m_matrix.up) < 0.0f) {
+            RegisterTrafficLightCorona(entity, id, red, green, blue, pos1);
         }
-        coronaPoint = &pointPrimary;
-        addCorona = true;
-    } else if (model == modelIds[3] || model == modelIds[4]) {
-        if (model == modelIds[3]) {
-            if (choice == 1) {
-                colorA = 0xff;
-                colorB = 0x80;
-                choiceOffset = 1;
-                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
-                pointPrimary.pad = 0.0f;
-                goto shared_second_index3;
-            } else if (choice == 0) {
-                colorA = 0;
-                colorB = 0xff;
-                choiceOffset = 0;
-                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(4)->pos;
-                pointPrimary.pad = 0.0f;
-                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(5)->pos;
-                pointSecondary.pad = 0.0f;
-                goto pair_ready;
-            } else if (choice == 2) {
-                colorA = 0xff;
-                colorB = 0;
-                choiceOffset = 2;
-                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(0)->pos;
-                pointPrimary.pad = 0.0f;
-                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
-                pointSecondary.pad = 0.0f;
-                goto pair_ready;
-            } else {
-                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
-                pointPrimary.pad = 0.0f;
-                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(3)->pos;
-                pointSecondary.pad = 0.0f;
+        return;
+    }
+
+    if (modelIndex == modelIds->m_nTrafficLightsMiami ||
+        modelIndex == modelIds->m_nTrafficLightsTwoVertical) {
+        if (modelIndex == modelIds->m_nTrafficLightsMiami) {
+            switch (phase) {
+            case CAR_LIGHTS_YELLOW:
+                red = 0xff;
+                green = 0x80;
+                id = 1;
+                pos1 = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
+                pos2 = entity->m_matrix * modelInfo->Get2dEffect(3)->pos;
+                break;
+            case CAR_LIGHTS_GREEN:
+                red = 0;
+                green = 0xff;
+                id = 0;
+                pos1 = entity->m_matrix * modelInfo->Get2dEffect(4)->pos;
+                pos2 = entity->m_matrix * modelInfo->Get2dEffect(5)->pos;
+                break;
+            case CAR_LIGHTS_RED:
+                red = 0xff;
+                green = 0;
+                id = 2;
+                pos1 = entity->m_matrix * modelInfo->Get2dEffect(0)->pos;
+                pos2 = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
+                break;
+            default:
                 return;
             }
         } else {
-            if (choice == 1) {
-                colorA = 0xff;
-                colorB = 0x80;
-                choiceOffset = 1;
-                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
-                pointPrimary.pad = 0.0f;
-                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(4)->pos;
-                pointSecondary.pad = 0.0f;
-                goto pair_ready;
-            } else if (choice == 0) {
-                colorA = 0;
-                colorB = 0xff;
-                choiceOffset = 0;
-                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
-                pointPrimary.pad = 0.0f;
-                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(5)->pos;
-                pointSecondary.pad = 0.0f;
-                goto pair_ready;
-            } else if (choice == 2) {
-                colorA = 0xff;
-                colorB = 0;
-                choiceOffset = 2;
-                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(0)->pos;
-                pointPrimary.pad = 0.0f;
-                goto shared_second_index3;
-            } else {
-                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
-                pointPrimary.pad = 0.0f;
-                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(4)->pos;
-                pointSecondary.pad = 0.0f;
+            switch (phase) {
+            case CAR_LIGHTS_YELLOW:
+                red = 0xff;
+                green = 0x80;
+                id = 1;
+                pos1 = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
+                pos2 = entity->m_matrix * modelInfo->Get2dEffect(4)->pos;
+                break;
+            case CAR_LIGHTS_GREEN:
+                red = 0;
+                green = 0xff;
+                id = 0;
+                pos1 = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
+                pos2 = entity->m_matrix * modelInfo->Get2dEffect(5)->pos;
+                break;
+            case CAR_LIGHTS_RED:
+                red = 0xff;
+                green = 0;
+                id = 2;
+                pos1 = entity->m_matrix * modelInfo->Get2dEffect(0)->pos;
+                pos2 = entity->m_matrix * modelInfo->Get2dEffect(3)->pos;
+                break;
+            default:
                 return;
             }
         }
 
-    shared_second_index3:
-        pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(3)->pos;
-        pointSecondary.pad = 0.0f;
+        pos1.pad = 0.0f;
+        pos2.pad = 0.0f;
 
-    pair_ready:
-        pointMid.x = (pointPrimary.x + pointSecondary.x) * 0.5f;
-        pointMid.y = (pointPrimary.y + pointSecondary.y) * 0.5f;
-        pointMid.z = (pointPrimary.z + pointSecondary.z) * 0.5f;
-        pointMid.pad = 0.0f;
+        CVectorPad midPos;
+        midPos.x = (pos1.x + pos2.x) * 0.5f;
+        midPos.y = (pos1.y + pos2.y) * 0.5f;
+        midPos.z = (pos1.z + pos2.z) * 0.5f;
+        midPos.pad = 0.0f;
 
-        CVectorPad zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
+        CVectorPad zero(0.0f, 0.0f, 0.0f);
         zero.pad = 0.0f;
-        FUN_0016af98(&pointPrimary, &entity->m_matrix.at, &entity->m_matrix.right,
-                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
-        FUN_0016af98(&pointSecondary, &entity->m_matrix.at, &entity->m_matrix.right,
-                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
+        CBrightLights_RegisterOne(&pos1, &entity->m_matrix.at, &entity->m_matrix.right,
+                                  &zero, (u8)(id + BRIGHTLIGHT_TRAFFIC_GREEN), 0, 0, 0);
+        CBrightLights_RegisterOne(&pos2, &entity->m_matrix.at, &entity->m_matrix.right,
+                                  &zero, (u8)(id + BRIGHTLIGHT_TRAFFIC_GREEN), 0, 0, 0);
 
-        if (D_004CD584 > 0.5f) {
-            CVectorPad lightPos = pointMid;
-            CVectorPad lightDir(0.0f, 0.0f, 0.0f);
-            lightDir.pad = 0.0f;
-            FUN_0040e1d0(10.0f, (f32)colorA * 0.00390625f, (f32)colorB * 0.00390625f,
-                         (f32)D_004B589C * 0.00390625f, 0, &lightPos, &lightDir, 1, 1);
-        }
-        if (D_004CD584 > 0.05f) {
-            f32 groundBrightness = gTimeCycle->m_fCurrentLightsOnGroundBrightness;
-            FUN_003899b0(10.0f, 0.0f, 0.0f, -10.0f, 12.0f, 1.0f, 40.0f, 0.0f,
-                         entity, 2, D_0048917C, &pointMid, 0x80,
-                         (u8)((s32)((f32)colorA * D_004CD584 * groundBrightness * 0.125f) & 0xff),
-                         (u8)((s32)((f32)colorB * D_004CD584 * groundBrightness * 0.125f) & 0xff),
-                         (u8)((s32)((f32)D_004B589C * D_004CD584 * groundBrightness * 0.125f) & 0xff),
-                         0, 0.0f, 0.0f);
-        }
+        s32 blue = gTrafficLightBlue;
+        AddTrafficLightEffects(entity, midPos, 10.0f, red, green, blue);
 
-        const CVectorPad& camUp = reinterpret_cast<const CMatrix*>(D_006F44D0)->up;
-        f32 dot = camUp.x * entity->m_matrix.up.x +
-                  camUp.y * entity->m_matrix.up.y +
-                  camUp.z * entity->m_matrix.up.z;
-        if (dot <= 0.0f) {
-            f32 spriteBrightness = gTimeCycle->m_fCurrentSpriteBrightness;
-            FUN_0027dd10((u32)entity + (u32)choiceOffset,
-                         (u8)((s32)((f32)colorA * 0.7f * spriteBrightness) & 0xff),
-                         (u8)((s32)((f32)colorB * 0.7f * spriteBrightness) & 0xff),
-                         (u8)((s32)((f32)D_004B589C * 0.7f * spriteBrightness) & 0xff),
-                         0xff, pointSecondary, 1.75f, 50.0f, 0, 0, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
-            return;
+        if (DotProductVec(GetTheCameraForward(), entity->m_matrix.up) <= 0.0f) {
+            RegisterTrafficLightCorona(entity, id, red, green, blue, pos2);
+        } else {
+            RegisterTrafficLightCorona(entity, id, red, green, blue, pos1);
         }
-        coronaPoint = &pointPrimary;
-        addCorona = true;
-    } else {
-        return;
-    }
-
-    if (addCorona) {
-        f32 spriteBrightness = gTimeCycle->m_fCurrentSpriteBrightness;
-        FUN_0027dd10((u32)entity + (u32)choiceOffset,
-                     (u8)((s32)((f32)colorA * 0.7f * spriteBrightness) & 0xff),
-                     (u8)((s32)((f32)colorB * 0.7f * spriteBrightness) & 0xff),
-                     (u8)((s32)((f32)D_004B589C * 0.7f * spriteBrightness) & 0xff),
-                     0xff, *coronaPoint, 1.75f, 50.0f, 0, 0, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
     }
 }
 #else
