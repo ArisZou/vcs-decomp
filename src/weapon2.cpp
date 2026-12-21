@@ -2409,11 +2409,34 @@ s32 FUN_002d6020(u8* script) {
 __asm__("nop\n");
 
 #ifdef NON_MATCHING
-s32 FUN_002d6058(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    *(s32*)(obj + 0x164) = (D_0050DEF8[1] != 0) ? 1 : 0;
+namespace {
+struct Weapon2ScriptObj {
+    u8 pad00[0x164];
+    s32 m_bFlag164; // 0x164
+};
+
+struct Weapon2State1AF0 {
+    u8 pad00[0x1AF0];
+    CVectorPad m_vec1AF0; // 0x1AF0
+};
+
+extern "C" {
+    void Weapon2CollectParams(u8* script, u8* paramPtr, s32 count, s32* outParams) __asm__("FUN_00254b90");
+    s32 Weapon2GetPedFromPool(CPool* pool, s32 handle) __asm__("FUN_00471788");
+    Weapon2ScriptObj* Weapon2GetPedSubObj(s32 ped) __asm__("FUN_00237fb0");
+    void Weapon2EnsureState1AF0(void) __asm__("FUN_00471a48");
+    void Weapon2ApplyStateFloat(f32 value, Weapon2State1AF0* state) __asm__("FUN_001156a8");
+    extern Weapon2State1AF0* gWeapon2State1AF0 __asm__("D_0048F548");
+}
+} // namespace
+
+s32 ScriptCmd_SetPedSubObjFlag164(u8* script) __asm__("FUN_002d6058");
+s32 ScriptCmd_SetPedSubObjFlag164(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    Weapon2CollectParams(script, script + 0x10, 2, scriptParams);
+    s32 ped = Weapon2GetPedFromPool(D_00487A94, scriptParams[0]);
+    Weapon2ScriptObj* subObj = Weapon2GetPedSubObj(ped);
+    subObj->m_bFlag164 = (scriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -2421,14 +2444,19 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6058);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d60d0(u8* script) {
-    FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
-    if (D_0048F548 == 0) {
-        FUN_00471a48();
+s32 ScriptCmd_SetState1AF0Vector(u8* script) __asm__("FUN_002d60d0");
+s32 ScriptCmd_SetState1AF0Vector(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    Weapon2CollectParams(script, script + 0x10, 3, scriptParams);
+    f32* floatParams = reinterpret_cast<f32*>(scriptParams);
+    CVectorPad pos;
+    pos.x = floatParams[0];
+    pos.y = floatParams[1];
+    pos.z = floatParams[2];
+    if (gWeapon2State1AF0 == NULL) {
+        Weapon2EnsureState1AF0();
     }
-    *(s32*)(D_0048F548 + 0x1AF0) = D_0050DEF8[0];
-    *(s32*)(D_0048F548 + 0x1AF4) = D_0050DEF8[1];
-    *(s32*)(D_0048F548 + 0x1AF8) = D_0050DEF8[2];
+    gWeapon2State1AF0->m_vec1AF0 = pos;
     return 0;
 }
 #else
@@ -2436,12 +2464,15 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d60d0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d6180(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    if (D_0048F548 == 0) {
-        FUN_00471a48();
+s32 ScriptCmd_ApplyStateFloat(u8* script) __asm__("FUN_002d6180");
+s32 ScriptCmd_ApplyStateFloat(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    Weapon2CollectParams(script, script + 0x10, 1, scriptParams);
+    f32 value = *reinterpret_cast<f32*>(scriptParams);
+    if (gWeapon2State1AF0 == NULL) {
+        Weapon2EnsureState1AF0();
     }
-    FUN_001156a8(D_0050DEF8[0], D_0048F548);
+    Weapon2ApplyStateFloat(value, gWeapon2State1AF0);
     return 0;
 }
 #else
