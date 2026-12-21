@@ -2626,12 +2626,13 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d3c0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030d4c8(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
-    void* obj = FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    FUN_0025b1f8(obj);
-    if (*(u8*)(p + 0x20a) != 0) {
-        FUN_00253de0(D_0050C970, D_0050DEF8[0], 3, p, 0);
+extern "C" s32 Command_DeleteObject(u8* script) __asm__("FUN_0030d4c8");
+extern "C" s32 Command_DeleteObject(u8* script) {
+    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    void* object = FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    FUN_0025b1f8(object);
+    if (script[0x20A] != 0) {
+        FUN_00253de0(D_0050C970, D_0050DEF8[0], 3, script, 0);
     }
     return 0;
 }
@@ -2641,10 +2642,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d4c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_0030d548(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+extern "C" s32 Command_MarkObjectAsNoLongerNeeded(u8* script) __asm__("FUN_0030d548");
+extern "C" s32 Command_MarkObjectAsNoLongerNeeded(u8* script) {
+    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    FUN_00253de0(D_0050C970, D_0050DEF8[0], 3, p, 0);
+    FUN_00253de0(D_0050C970, D_0050DEF8[0], 3, script, 0);
     return 0;
 }
 #else
@@ -2653,36 +2655,38 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d548);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030d5b8(u8* p) {
-    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
+extern "C" s32 Command_CreateObject(u8* script) __asm__("FUN_0030d5b8");
+extern "C" s32 Command_CreateObject(u8* script) {
+    FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
     s32 model = D_0050DEF8[0];
     if (model < 0) {
-        model = *(s32*)(D_0072A990 + (-model) * 0x1C + 0x18);
+        model = *reinterpret_cast<s32*>(D_0072A990 + (-model) * 0x1C + 0x18);
     }
-    CObject* obj = (CObject*)FUN_00130f40(FUN_00131380(0x1f0), model, 0);
-    obj->ObjectCreatedBy = 2;
+    CObject* object = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), model, 0));
+    object->ObjectCreatedBy = MISSION_OBJECT;
 
-    f32 x = D_0050DEFC;
-    f32 y = *(f32*)((u8*)&D_0050DEFC + 4);
-    f32 z = *(f32*)((u8*)&D_0050DEFC + 8);
+    f32* params = reinterpret_cast<f32*>(D_0050DEF8);
+    f32 x = params[1];
+    f32 y = params[2];
+    f32 z = params[3];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
 
-    obj->m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
-    obj->m_matrix.pos.x = x;
-    obj->m_matrix.pos.y = y;
-    obj->m_matrix.pos.z = z;
-    obj->UpdateRW();
-    obj->UpdateRwFrame();
+    object->m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
+    object->m_matrix.pos.x = x;
+    object->m_matrix.pos.y = y;
+    object->m_matrix.pos.z = z;
+    object->UpdateRW();
+    object->UpdateRwFrame();
 
-    CVectorPad pos = obj->m_matrix.pos;
-    FUN_0025a428(&pos, obj, p);
-    FUN_0018f8f8(obj);
-    D_0050DEF8[0] = FUN_00472e20(D_00487AA4, obj);
-    ((void (*)(u8*, u8*, s32))FUN_00254f70)(p, p + 0x10, 1);
-    if (*(u8*)(p + 0x20a) != 0) {
-        FUN_00253d80(D_0050C970, D_0050DEF8[0], 3, p);
+    CVectorPad pos = object->m_matrix.pos;
+    FUN_0025a428(&pos, object, script);
+    FUN_0018f8f8(object);
+    D_0050DEF8[0] = FUN_00472e20(D_00487AA4, object);
+    FUN_00254f70(script, script + 0x10, 1, D_0050DEF8);
+    if (script[0x20A] != 0) {
+        FUN_00253d80(D_0050C970, D_0050DEF8[0], 3, script);
     }
     return 0;
 }
