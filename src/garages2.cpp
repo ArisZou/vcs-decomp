@@ -2132,11 +2132,23 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00411d88);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00411e70(u8* param_1, s32 param_2) {
-    u32* vec = (u32*)(param_1 + 0x6C + param_2 * 0x10);
-    u32 count = (vec[1] - vec[0]) >> 2;
+struct MenuInputActionVec {
+    s32* begin;
+    s32* end;
+    u32 reserved[2];
+};
+
+struct MenuInputNode {
+    u8 pad00[0x6C];
+    MenuInputActionVec actions[1];
+};
+
+extern "C" void MenuNode_ExecuteInputActions(MenuInputNode* node, s32 dir) __asm__("FUN_00411e70");
+void MenuNode_ExecuteInputActions(MenuInputNode* node, s32 dir) {
+    MenuInputActionVec* vec = &node->actions[dir];
+    u32 count = (u32)(vec->end - vec->begin);
     for (u32 i = 0; i < count; i++) {
-        FUN_003157e0(*(s32*)(vec[0] + i * 4));
+        FUN_003157e0(vec->begin[i]);
     }
 }
 #else
@@ -2173,17 +2185,36 @@ void FUN_00412068(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00412088(u8* param_1) {
-    switch (*(s32*)(param_1 + 0x550)) {
+struct ScriptPed {
+    u8 pad00[0x48];
+    u64 entityFlags;
+    u8 pad50[0xE8];
+    u8 currArea;
+    u8 pad139[0x8F];
+    u64 pedFlags1;
+    u64 pedFlags2;
+    u8 pad1D8[0x378];
+    s32 pedType;
+};
+
+struct ScriptState {
+    u8 pad00[0x20A];
+    u8 isMissionScript;
+};
+
+extern "C" void Ped_SetScriptTypeFlags(ScriptPed* ped) __asm__("FUN_00412088");
+void Ped_SetScriptTypeFlags(ScriptPed* ped) {
+    switch (ped->pedType) {
         case 8:
         case 9:
         case 0xC:
         case 0xD:
         case 0xF:
-            *(u64*)(param_1 + 0x1D0) |= 0x800000000000ULL;
+            ped->pedFlags2 |= 0x800000000000ULL;
             break;
     }
 }
+#define FUN_00412088(ped) Ped_SetScriptTypeFlags((ScriptPed*)(ped))
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412088);
@@ -2237,12 +2268,14 @@ static inline void ResetPedRotationAndSetPos(u8* ped, f32 x, f32 y, f32 z) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_004120d8(u8* script) {
+extern "C" s32 ProcessCreateCharCommand(u8* script) __asm__("FUN_004120d8");
+s32 ProcessCreateCharCommand(u8* script) {
+    ScriptState* state = (ScriptState*)script;
     CollectParameters(script, 5);
-    u8* ped = (u8*)CreatePedForScript(PARAM_I(1), PARAM_I(0));
+    ScriptPed* ped = (ScriptPed*)CreatePedForScript(PARAM_I(1), PARAM_I(0));
     FUN_00219590(ped, 2);
-    *(u64*)(ped + 0x1C8) &= ~0x0200000000040000ULL;
-    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
+    ped->pedFlags1 &= ~0x0200000000040000ULL;
+    ped->pedFlags2 &= ~0x0000000010000000ULL;
     f32 pos[4];
     pos[0] = PARAM_F(2);
     pos[1] = PARAM_F(3);
@@ -2251,17 +2284,17 @@ s32 FUN_004120d8(u8* script) {
         pos[2] = FUN_00196778(pos[0], pos[1]);
     }
     pos[2] += 1.0f;
-    ResetPedRotationAndSetPos(ped, pos[0], pos[1], pos[2]);
+    ResetPedRotationAndSetPos((u8*)ped, pos[0], pos[1], pos[2]);
     FUN_0025a428(pos, ped, script);
-    if (script[0x20A] != 0) {
-        *(u64*)(ped + 0x48) |= 0x80000000000ULL;
+    if (state->isMissionScript != 0) {
+        ped->entityFlags |= 0x80000000000ULL;
     }
     FUN_0018f8f8(ped);
-    ped[0x138] = FUN_00367880(D_00488C60, pos);
-    FUN_00412088(ped);
+    ped->currArea = FUN_00367880(D_00488C60, pos);
+    Ped_SetScriptTypeFlags(ped);
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
-    if (script[0x20A] != 0) {
+    if (state->isMissionScript != 0) {
         FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
     }
     return 0;
