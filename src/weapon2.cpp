@@ -1641,7 +1641,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d42b0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d43c0(u8* script) {
+s32 ScriptClearPedField154(u8* script) __asm__("FUN_002d43c0");
+s32 ScriptClearPedField154(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     s32 obj = FUN_00237fb0(ped);
@@ -1653,7 +1654,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d43c0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d4410(u8* script) {
+s32 ScriptGetPedField154(u8* script) __asm__("FUN_002d4410");
+s32 ScriptGetPedField154(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     s32 obj = FUN_00237fb0(ped);
