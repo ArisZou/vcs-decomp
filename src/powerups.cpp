@@ -207,9 +207,9 @@ extern "C" {
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u32, s32);
     void FUN_003017e0(CPed*, CVehicle*, s32, s32);
-    s32 FUN_003159d8(u8*);
-    s32 FUN_00315a50(u8*);
-    s32 FUN_00315ae0(u8*);
+    s32 PowerUpCmdSetPageFocus(u8* cmd) __asm__("FUN_003159d8");
+    s32 PowerUpCmdTriggerElementActionA(u8* cmd) __asm__("FUN_00315a50");
+    s32 PowerUpCmdTriggerElementActionB(u8* cmd) __asm__("FUN_00315ae0");
     s32 FUN_00315b70(u8*);
     s32 FUN_00315ba8(void);
     s32 FUN_00315bd0(void);
@@ -5131,9 +5131,9 @@ __asm__(".balign 8\n");
 extern "C" s32 DispatchPowerUpCommand(u8* cmd) __asm__("FUN_003157e0");
 extern "C" s32 DispatchPowerUpCommand(u8* cmd) {
     switch (*reinterpret_cast<s32*>(cmd)) {
-    case 0:  return FUN_003159d8(cmd);
-    case 1:  return FUN_00315a50(cmd);
-    case 2:  return FUN_00315ae0(cmd);
+    case 0:  return PowerUpCmdSetPageFocus(cmd);
+    case 1:  return PowerUpCmdTriggerElementActionA(cmd);
+    case 2:  return PowerUpCmdTriggerElementActionB(cmd);
     case 3:  return FUN_00315b70(cmd);
     case 4:  return FUN_00315ba8();
     case 5:  return FUN_00315bd0();
@@ -5165,16 +5165,36 @@ extern "C" s32 DispatchPowerUpCommand(u8* cmd) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003157e0);
 #endif
 
+struct PowerUpMenuElementVtbl {
+    void* m_pad00[3];
+    s32 (*IsType)(void* self, void* typeInfo); // 0x0C (slot 3)
+    void* m_pad10[8];
+    void (*ActionA)(void* self);                // 0x30 (slot 12)
+    void (*ActionB)(void* self);                // 0x34 (slot 13)
+    void* m_pad38;
+    void (*SetState)(void* self, s32 state);    // 0x3C (slot 15)
+};
+
+struct PowerUpMenuElement {
+    u8 m_pad00[0x28];
+    PowerUpMenuElementVtbl* m_pVtbl;            // 0x28
+};
+
+struct PowerUpMenuPage {
+    u8 m_pad00[0x3C];
+    PowerUpMenuElement* m_pActiveElement;       // 0x3C
+};
+
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_003159d8(u8* p) {
-    void* page = FUN_003b5ba8(FUN_00471400());
-    if (!FUN_003ce1f8(page, p + 4)) {
+extern "C" s32 PowerUpCmdSetPageFocus(u8* cmd) __asm__("FUN_003159d8");
+extern "C" s32 PowerUpCmdSetPageFocus(u8* cmd) {
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(FUN_00471400()));
+    if (!FUN_003ce1f8(page, cmd + 4)) {
         return 0;
     }
-    u8* elem = *(u8**)((u8*)page + 0x3c);
-    void** vtbl = *(void***)(elem + 0x28);
-    ((void (*)(u8*, s32))vtbl[0xf])(elem, 6);
+    PowerUpMenuElement* elem = page->m_pActiveElement;
+    elem->m_pVtbl->SetState(elem, 6);
     FUN_002fa808(D_00520D60, 0xc5, 0);
     return 1;
 }
@@ -5184,19 +5204,15 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003159d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00315a50(u8* p) {
-    void* page = FUN_003b5ba8(FUN_00471400());
-    u8* elem = (u8*)FUN_003ce150(page, p + 4);
-    if (elem == NULL) {
-        return 0;
-    }
-    typedef s32 (*DynCastFn)(void*, void*);
-    void* vtbl = *(void**)(elem + 0x28);
-    if (((DynCastFn*)vtbl)[3](elem, &D_0047FA50) == 0) {
+extern "C" s32 PowerUpCmdTriggerElementActionA(u8* cmd) __asm__("FUN_00315a50");
+extern "C" s32 PowerUpCmdTriggerElementActionA(u8* cmd) {
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(FUN_00471400()));
+    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
+    if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
     }
     FUN_002fa808(D_00520D60, 0xc6, 0);
-    ((void (*)(u8*))(*(void***)(elem + 0x28))[12])(elem);
+    elem->m_pVtbl->ActionA(elem);
     return 1;
 }
 #else
@@ -5205,19 +5221,15 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315a50);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00315ae0(u8* p) {
-    void* page = FUN_003b5ba8(FUN_00471400());
-    u8* elem = (u8*)FUN_003ce150(page, p + 4);
-    if (elem == NULL) {
-        return 0;
-    }
-    typedef s32 (*DynCastFn)(void*, void*);
-    void* vtbl = *(void**)(elem + 0x28);
-    if (((DynCastFn*)vtbl)[3](elem, &D_0047FA50) == 0) {
+extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) __asm__("FUN_00315ae0");
+extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) {
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(FUN_00471400()));
+    PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
+    if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
     }
     FUN_002fa808(D_00520D60, 0xc6, 0);
-    ((void (*)(u8*))(*(void***)(elem + 0x28))[13])(elem);
+    elem->m_pVtbl->ActionB(elem);
     return 1;
 }
 #else
