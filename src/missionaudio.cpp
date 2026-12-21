@@ -18,13 +18,9 @@ struct ZoneSlot {
     s32 unk44;
 };
 
-extern u8 D_00499728[];
-#define D_00499730 (D_00499728[8])
+extern char D_00499728[];
 extern char D_00499738[];
-extern u8 D_00499748[];
-#define D_0049974C (D_00499748[4])
-#define D_0049974D (D_00499748[5])
-#define D_0049974E (D_00499748[6])
+extern char D_00499748[];
 extern char D_00499750[];
 extern const char D_00499770[];
 extern const char D_004998F0[];
@@ -45,10 +41,7 @@ extern s32 D_004CD7C8;
 extern s32 D_004CD7D0[];
 extern s32 D_004CD894;
 extern s32 D_004CD898;
-extern u8 D_004CD8D8[];
-#define D_004CD8DC (D_004CD8D8[4])
-#define D_004CD8DD (D_004CD8D8[5])
-#define D_004CD8DE (D_004CD8D8[6])
+extern char D_004CD8D8[];
 extern s32 D_004CD918;
 
 extern s32 D_004818C8;
@@ -318,7 +311,9 @@ void FUN_004719a8(const char*, ...);
 s32 FUN_00189078(void*, s32);
 
 /* Forward declarations within missionaudio */
-void FUN_0010ab68(char* dst);
+void BuildIopImagePath(char* outPath) __asm__("FUN_0010ab68");
+s32 FindModuleFile(const char* name, char* outPath) __asm__("FUN_0010ad58");
+void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* hostPrefix) __asm__("FUN_0010aff0");
 s32 FUN_0010ad58(const char* name, char* outPath);
 void FUN_0010b500(s32);
 void FUN_0010d678(void*, const char*, ...);
@@ -340,118 +335,96 @@ s32 FUN_0010d458(void*);
  * PS2 CD / IOP File Helpers (0x0010ab68 .. 0x0010b528)
  * ================================================================ */
 
+static inline char ToUpperAscii(char c) {
+    return (D_004CB271[static_cast<u8>(c)] & 2) ? static_cast<char>(c - 0x20) : c;
+}
+
 #ifdef NON_MATCHING
-void FUN_0010ab68(char* dst) {
+void BuildIopImagePath(char* outPath) {
     if (D_004CD7C8 != 0) {
-        *(u64*)dst = *(u64*)D_00499728;
-        dst[8] = (char)D_00499730;
-        char* p = dst + 8;
+        for (s32 i = 0; i < 9; i++) {
+            outPath[i] = D_00499728[i];
+        }
+        char* p = outPath + 8;
         const char* src = D_004CD7C0;
-        char c = *src;
-        while (c != '\0' && c != ';') {
-            src++;
-            char out = (D_004CB271[(s32)c] & 2) ? (c - 0x20) : c;
-            *p++ = out;
-            c = *src;
+        while (*src != '\0' && *src != ';') {
+            *p++ = ToUpperAscii(*src++);
         }
         if (D_004CD7C0[0] != '\0' && D_004CD7C0[0] != ';') {
             *p++ = '\\';
         }
         src = D_00499738;
-        c = *src;
-        while (c != '\0') {
-            src++;
-            char out = (D_004CB271[(s32)c] & 2) ? (c - 0x20) : c;
-            *p++ = out;
-            c = *src;
+        while (*src != '\0') {
+            *p++ = ToUpperAscii(*src++);
         }
-        *p = ';';
-        p[1] = '1';
-        p[2] = '\0';
+        *p++ = ';';
+        *p++ = '1';
+        *p = '\0';
         return;
     }
 
-    *(u32*)dst = *(u32*)D_00499748;
-    dst[4] = (char)D_0049974C;
-    dst[5] = (char)D_0049974D;
-    dst[6] = (char)D_0049974E;
+    for (s32 i = 0; i < 7; i++) {
+        outPath[i] = D_00499748[i];
+    }
     const char* src = D_004CD7C0;
-    char* p = dst + 6;
-    if (*src != '\0' && *src != ';') {
-        *p = *src;
-        while (true) {
-            src++;
-            p++;
-            if (*src == '\0' || *src == ';') break;
-            *p = *src;
-        }
+    char* p = outPath + 6;
+    while (*src != '\0' && *src != ';') {
+        *p++ = *src++;
     }
     if (D_004CD7C0[0] != '\0' && D_004CD7C0[0] != ';') {
         *p++ = '/';
     }
     src = D_00499750;
-    while (true) {
-        char c = *src++;
-        *p++ = c;
-        if (c == '\0') break;
+    while (*src != '\0') {
+        *p++ = *src++;
     }
+    *p = '\0';
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ab68);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010ad58(const char* name, char* outPath) {
+s32 FindModuleFile(const char* name, char* outPath) {
     const char* dir = D_004CD7C0;
     while (true) {
         if (D_004CD7C8 == 0) {
-            FUN_0045d568(outPath, (const char*)&D_004CD8D8);
-            char* p = outPath + D_004CD918;
-            if (*dir != '\0' && *dir != ';') {
-                *p = *dir;
-                while (true) {
-                    dir++;
-                    p++;
-                    if (*dir == '\0' || *dir == ';') break;
-                    *p = *dir;
-                }
+            FUN_0045d568(outPath, D_004CD8D8);
+            char* base = outPath + D_004CD918;
+            char* p = base;
+            while (*dir != '\0' && *dir != ';') {
+                *p++ = *dir++;
             }
             *p = '\0';
-            if (p != outPath + D_004CD918) {
+            if (p != base) {
                 *p++ = '/';
                 *p = '\0';
             }
             FUN_0045d14c(p, name);
         } else {
-            *(u64*)outPath = *(u64*)D_00499728;
-            outPath[8] = (char)D_00499730;
-            char* p = outPath + 8;
-            char c = *dir;
-            while (c != '\0' && c != ';') {
-                char out = (D_004CB271[(s32)c] & 2) ? (c - 0x20) : c;
-                *p = out;
-                dir++;
-                if (*p == '/') {
-                    *p = '\\';
-                }
-                c = *dir;
-                p++;
+            for (s32 i = 0; i < 9; i++) {
+                outPath[i] = D_00499728[i];
             }
-            if (p != outPath + 8) {
+            char* base = outPath + 8;
+            char* p = base;
+            while (*dir != '\0' && *dir != ';') {
+                char out = ToUpperAscii(*dir++);
+                if (out == '/') {
+                    out = '\\';
+                }
+                *p++ = out;
+            }
+            if (p != base) {
                 *p++ = '\\';
                 *p = '\0';
             }
             const char* n = name;
-            c = *n;
-            while (c != '\0') {
-                n++;
-                char out = (D_004CB271[(s32)c] & 2) ? (c - 0x20) : c;
-                *p++ = out;
-                c = *n;
+            while (*n != '\0') {
+                *p++ = ToUpperAscii(*n++);
             }
-            *p = ';';
-            p[1] = '1';
-            p[2] = '\0';
+            *p++ = ';';
+            *p++ = '1';
+            *p = '\0';
         }
         s32 fd = FUN_0046bd30(outPath, 1, 0);
         if (fd >= 0) {
@@ -474,24 +447,23 @@ s32 FUN_0010afa8(void) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010AFB0);
 
 #ifdef NON_MATCHING
-void FUN_0010aff0(s32 param_1, s32 param_2, char* param_3, const char* param_4) {
+void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* hostPrefix) {
     char buf[128];
-    D_004CD7C4 = param_1;
-    if (param_1 == 0) {
-        *(u32*)D_004CD8D8 = *(u32*)D_00499748;
-        D_004CD8DC = D_0049974C;
-        D_004CD8DD = D_0049974D;
-        D_004CD8DE = D_0049974E;
-        D_004CD918 = FUN_0045d680((const char*)&D_004CD8D8);
-        D_004CD7C8 = 0;
-    } else if (param_1 == 4) {
-        s32 i = 0;
-        while (*param_4 != ',') {
-            ((char*)&D_004CD8D8)[i++] = *param_4++;
+    D_004CD7C4 = mode;
+    if (mode == 0) {
+        for (s32 i = 0; i < 7; i++) {
+            D_004CD8D8[i] = D_00499748[i];
         }
-        ((char*)&D_004CD8D8)[i] = ',';
-        ((char*)&D_004CD8D8)[i + 1] = '\0';
-        D_004CD918 = FUN_0045d680((const char*)&D_004CD8D8);
+        D_004CD918 = FUN_0045d680(D_004CD8D8);
+        D_004CD7C8 = 0;
+    } else if (mode == 4) {
+        s32 i = 0;
+        while (*hostPrefix != ',') {
+            D_004CD8D8[i++] = *hostPrefix++;
+        }
+        D_004CD8D8[i] = ',';
+        D_004CD8D8[i + 1] = '\0';
+        D_004CD918 = FUN_0045d680(D_004CD8D8);
         D_004CD7C8 = 0;
     } else {
         D_004CD7C8 = 1;
@@ -499,17 +471,17 @@ void FUN_0010aff0(s32 param_1, s32 param_2, char* param_3, const char* param_4) 
 
     D_004CD894 = 10;
     D_004CD898 = 0;
-    D_004CD7C0 = param_3;
+    D_004CD7C0 = searchPath;
     for (s32 i = 0; i < 16; i++) {
         D_004CD7D0[i * 3] = -1;
         D_004CD7D0[i * 3 + 1] = 0;
     }
 
-    if (param_2 != 0) {
+    if (rebootIop != 0) {
         if (D_004CD7C8 != 0) {
             FUN_0044e860(0);
         }
-        FUN_0010ab68(buf);
+        BuildIopImagePath(buf);
         while (FUN_0046d398(buf) == 0) {}
         while (FUN_0046d348() == 0) {}
         FUN_00468a08();
