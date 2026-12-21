@@ -2415,7 +2415,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f598);
 #endif
 #ifdef NON_MATCHING
 // luaB_dofile
-s32 FUN_0010f5e0(void* L) {
+s32 luaB_dofile(void* L) __asm__("FUN_0010f5e0");
+s32 luaB_dofile(void* L) {
     const char* fname = FUN_0019a290(L, 1, NULL, NULL);
     s32 nargs = FUN_00109770(L);
     s32 status = FUN_0019ada8(L, fname);
@@ -2429,7 +2430,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f5e0);
 #endif
 #ifdef NON_MATCHING
 // luaB_assert
-s32 FUN_0010f668(void* L) {
+s32 luaB_assert(void* L) __asm__("FUN_0010f668");
+s32 luaB_assert(void* L) {
     FUN_0019a1c8(L, 1);
     if (FUN_00109be8(L, 1) == 0) {
         const char* msg = FUN_0019a290(L, 2, D_00499BE0, NULL);
@@ -2443,7 +2445,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f668);
 #endif
 #ifdef NON_MATCHING
 // luaB_unpack
-s32 FUN_0010f6e8(void* L) {
+s32 luaB_unpack(void* L) __asm__("FUN_0010f6e8");
+s32 luaB_unpack(void* L) {
     FUN_0019a178(L, 1, 5);
     s32 n = FUN_0019a890(L, 1);
     FUN_0019a128(L, n, D_00499BF8);
