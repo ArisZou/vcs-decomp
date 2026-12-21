@@ -3205,34 +3205,39 @@ u32 FUN_00275890(s32 mgr, u32 fd) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00275918(s32 mgr, s32 port, const void* path, s32 mode) {
-    s32 buf[4];
-    buf[0] = 2;
-    FUN_0044f920(*(s32*)(port * 0x4c0 + mgr + 0xc0), 0, path, mode);
-    FUN_0044fe80(0, &buf[0], &buf[1]);
-    u32 st = 0x1b;
-    if (buf[1] < 0) {
-        if (buf[1] == -2) {
-            st = 1;
-            buf[1] = 1;
-        } else if (buf[1] == -3) {
-            st = 0x11;
-            buf[1] = 0x11;
-        } else if (buf[1] == -4) {
-            st = 0x12;
-            buf[1] = 0x12;
-        } else if (buf[1] == -5) {
-            st = 0x13;
-            buf[1] = 0x13;
-        } else if (buf[1] == -7) {
-            st = 0x14;
-            buf[1] = 0x14;
+s32 OpenMemCardFile(void* mgr, s32 port, const void* path, s32 mode) __asm__("FUN_00275918");
+s32 OpenMemCardFile(void* mgr, s32 port, const void* path, s32 mode) {
+    s32 cmdStatus[4];
+    MemCardManager* manager = static_cast<MemCardManager*>(mgr);
+    MemCardPortSlot* slots = static_cast<MemCardPortSlot*>(mgr);
+
+    cmdStatus[0] = 2;
+    FUN_0044f920(slots[port].port, 0, path, mode);
+    FUN_0044fe80(0, &cmdStatus[0], &cmdStatus[1]);
+
+    u32 result = 0x1b;
+    if (cmdStatus[1] < 0) {
+        if (cmdStatus[1] == -2) {
+            result = 1;
+            cmdStatus[1] = 1;
+        } else if (cmdStatus[1] == -3) {
+            result = 0x11;
+            cmdStatus[1] = 0x11;
+        } else if (cmdStatus[1] == -4) {
+            result = 0x12;
+            cmdStatus[1] = 0x12;
+        } else if (cmdStatus[1] == -5) {
+            result = 0x13;
+            cmdStatus[1] = 0x13;
+        } else if (cmdStatus[1] == -7) {
+            result = 0x14;
+            cmdStatus[1] = 0x14;
         } else {
             return 0;
         }
     }
-    *(u32*)(mgr + 0x54) = st;
-    return buf[1];
+    manager->lastResult = result;
+    return cmdStatus[1];
 }
 #else
 __asm__(".balign 8\n");
@@ -3240,31 +3245,35 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275918);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002759e8(s32 mgr, u32 fd, void* buf, s32 size) {
-    s32 st[4];
-    st[0] = 5;
-    FUN_0044fbf0((s32)fd, (s32)buf, size);
-    FUN_0044fe80(0, &st[0], &st[1]);
-    u32 r;
-    if (st[1] < 0 || size < st[1]) {
-        if (st[1] == -2) {
-            r = 1;
-            st[1] = 1;
-        } else if (st[1] == -4) {
-            r = 0x15;
-            st[1] = 0x15;
-        } else if (st[1] == -5) {
-            r = 0x16;
-            st[1] = 0x16;
+s32 ReadMemCardFile(void* mgr, u32 fd, void* buf, s32 size) __asm__("FUN_002759e8");
+s32 ReadMemCardFile(void* mgr, u32 fd, void* buf, s32 size) {
+    s32 cmdStatus[4];
+    MemCardManager* manager = static_cast<MemCardManager*>(mgr);
+
+    cmdStatus[0] = 5;
+    FUN_0044fbf0(static_cast<s32>(fd), reinterpret_cast<s32>(buf), size);
+    FUN_0044fe80(0, &cmdStatus[0], &cmdStatus[1]);
+
+    u32 result;
+    if (cmdStatus[1] < 0 || size < cmdStatus[1]) {
+        if (cmdStatus[1] == -2) {
+            result = 1;
+            cmdStatus[1] = 1;
+        } else if (cmdStatus[1] == -4) {
+            result = 0x15;
+            cmdStatus[1] = 0x15;
+        } else if (cmdStatus[1] == -5) {
+            result = 0x16;
+            cmdStatus[1] = 0x16;
         } else {
-            *(s32*)(mgr + 0x54) = 0;
+            manager->lastResult = 0;
             return 0;
         }
     } else {
-        r = 0x1b;
+        result = 0x1b;
     }
-    *(u32*)(mgr + 0x54) = r;
-    return st[1];
+    manager->lastResult = result;
+    return cmdStatus[1];
 }
 #else
 __asm__(".balign 8\n");
@@ -3301,44 +3310,48 @@ u32 FUN_00275aa8(s32 mgr, s32 port, const void* name) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00275b70(s32 mgr, u32 fd, const void* buf, s32 size) {
-    s32 st[4];
-    st[0] = 6;
-    st[1] = 0;
-    st[2] = 0;
-    FUN_0044fd08((s32)fd, (s32)buf, size);
-    FUN_0044fe80(0, &st[0], &st[1]);
-    u32 r;
-    if (st[1] == -2) {
-        r = 1;
-    } else if (st[1] == -3) {
-        r = 8;
-    } else if (st[1] == -4) {
-        r = 9;
-    } else if (st[1] == -5) {
-        r = 10;
-    } else if (st[1] == -8) {
-        r = 0xc;
-    } else if (st[1] < -9) {
-        *(s32*)(mgr + 0x54) = 0;
+u32 WriteMemCardFile(void* mgr, u32 fd, const void* buf, s32 size) __asm__("FUN_00275b70");
+u32 WriteMemCardFile(void* mgr, u32 fd, const void* buf, s32 size) {
+    s32 cmdStatus[4];
+    MemCardManager* manager = static_cast<MemCardManager*>(mgr);
+
+    cmdStatus[0] = 6;
+    cmdStatus[1] = 0;
+    cmdStatus[2] = 0;
+    FUN_0044fd08(static_cast<s32>(fd), reinterpret_cast<s32>(buf), size);
+    FUN_0044fe80(0, &cmdStatus[0], &cmdStatus[1]);
+
+    u32 result;
+    if (cmdStatus[1] == -2) {
+        result = 1;
+    } else if (cmdStatus[1] == -3) {
+        result = 8;
+    } else if (cmdStatus[1] == -4) {
+        result = 9;
+    } else if (cmdStatus[1] == -5) {
+        result = 10;
+    } else if (cmdStatus[1] == -8) {
+        result = 0xc;
+    } else if (cmdStatus[1] < -9) {
+        manager->lastResult = 0;
         return 0;
     } else {
-        st[0] = 10;
-        FUN_00450630((s32)fd);
-        FUN_0044fe80(0, &st[0], &st[2]);
-        if (st[2] == -2) {
-            r = 1;
-        } else if (st[2] == -4) {
-            r = 0xb;
-        } else if (st[2] < -9) {
-            *(s32*)(mgr + 0x54) = 0;
+        cmdStatus[0] = 10;
+        FUN_00450630(static_cast<s32>(fd));
+        FUN_0044fe80(0, &cmdStatus[0], &cmdStatus[2]);
+        if (cmdStatus[2] == -2) {
+            result = 1;
+        } else if (cmdStatus[2] == -4) {
+            result = 0xb;
+        } else if (cmdStatus[2] < -9) {
+            manager->lastResult = 0;
             return 0;
         } else {
-            r = 0x1b;
+            result = 0x1b;
         }
     }
-    *(u32*)(mgr + 0x54) = r;
-    return r;
+    manager->lastResult = result;
+    return result;
 }
 #else
 __asm__(".balign 8\nnop\nnop\n");
