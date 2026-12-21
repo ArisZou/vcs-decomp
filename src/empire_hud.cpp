@@ -9,7 +9,8 @@ struct EmpireHudNetworkGlobal {
     u16 m_nEntityId;
 };
 
-extern "C" void FUN_001068b0(CEmpireHudList* self);
+extern "C" void EmpireHudList_TickTimer(CEmpireHudList* self) __asm__("FUN_001068b0");
+extern "C" void EmpireHudList_Update(CEmpireHudList* self) __asm__("FUN_00104bb0");
 
 extern "C" {
     CEmpireHudNetState* EmpireHudNetState_Init(CEmpireHudNetState* self, const CEmpireHudNetSource* source) __asm__("FUN_00102f18");
@@ -477,9 +478,16 @@ void EmpireHudList_Render(CEmpireHudList* self) {
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104af8);
 #endif
 
+#ifdef NON_MATCHING
+void EmpireHudList_Update(CEmpireHudList* self) {
+    EmpireHudList_TickTimer(self);
+}
+#else
+extern "C" void FUN_001068b0(CEmpireHudList* self);
 extern "C" void FUN_00104bb0(CEmpireHudList* self) {
     FUN_001068b0(self);
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -553,7 +561,7 @@ void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry
             textRect.right = textRect.left + static_cast<f32>(FUN_003f4280(text, 0, 0, &rect, 1));
         } else {
             u16 buf[256];
-            FUN_001050a0(self, text, reinterpret_cast<s32>(buf), sub);
+            EmpireHudList_FormatText(self, text, buf, sub);
             textRect.right = textRect.left + static_cast<f32>(FUN_003f4280(buf, 0, 0, &rect, 1));
         }
     } else if (sub->m_nUnk24 == 2) {
@@ -588,7 +596,7 @@ void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, E
         }
         void* text = FUN_003fb1a8(D_0048A2A0, sub->m_pStr04);
         u16 buf[256];
-        FUN_001050a0(self, text, reinterpret_cast<s32>(buf), sub);
+        EmpireHudList_FormatText(self, text, buf, sub);
         FUN_003f3d10(buf, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
     }
 }
@@ -596,6 +604,15 @@ void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, E
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104f88);
 #endif
 
+#ifdef NON_MATCHING
+void EmpireHudList_FormatText(CEmpireHudList* self, void* format, void* outBuf, EmpireHudSubEntry* sub) {
+    s32 args[6];
+    for (s32 i = 0; i < 6; i++) {
+        args[i] = (i < sub->m_nCount29) ? sub->m_aUnk34[i] : -1;
+    }
+    FUN_003af9b8(format, args[0], args[1], args[2], args[3], args[4], args[5], reinterpret_cast<s32>(outBuf));
+}
+#else
 extern "C" void FUN_001050a0(void* self, void* a1, s32 a2, EmpireHudSubEntry* sub) {
     s32 args[6];
     for (s32 i = 0; i < 6; i++) {
@@ -607,6 +624,7 @@ extern "C" void FUN_001050a0(void* self, void* a1, s32 a2, EmpireHudSubEntry* su
     }
     FUN_003af9b8(a1, args[0], args[1], args[2], args[3], args[4], args[5], a2);
 }
+#endif
 
 extern "C" void FUN_00105118(CEmpireHudList* self, u32 index, s32 x, s32 y) {
     EmpireHudEntry* e = self->GetEntry(index);
@@ -963,6 +981,18 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001067b8);
 #endif
 
+#ifdef NON_MATCHING
+void EmpireHudList_TickTimer(CEmpireHudList* self) {
+    s32 timer = self->m_nUnk28;
+    if (timer == 1) {
+        self->m_nUnk28 = 0;
+        s32 slot = FUN_003a5830(D_00499148);
+        FUN_003a5a30(slot);
+    } else if (timer >= 2) {
+        self->m_nUnk28 = timer - 1;
+    }
+}
+#else
 extern "C" void FUN_001068b0(CEmpireHudList* self) {
     s32 v = self->m_nUnk28;
     if (v == 1) {
@@ -974,6 +1004,7 @@ extern "C" void FUN_001068b0(CEmpireHudList* self) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 extern "C" void FUN_00106908(CEmpireHudList* self) {
     self->m_nUnk28 = 5;

@@ -108,7 +108,7 @@ extern "C" {
     CRect* FUN_0017a7e8(CRect* r);
     CRect* FUN_0017a818(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
     void FUN_00175408(s32 x, s32 y, s32 w, s32 h);
-    void FUN_001050a0(void* self, void* a1, s32 a2, EmpireHudSubEntry* sub);
+    void EmpireHudList_FormatText(CEmpireHudList* self, void* format, void* outBuf, EmpireHudSubEntry* sub) __asm__("FUN_001050a0");
     void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00106658");
     void FUN_003af9b8(void* a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
     void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
