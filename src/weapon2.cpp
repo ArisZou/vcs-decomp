@@ -2063,7 +2063,8 @@ s32 FUN_002d55e8(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_002d5628(u8* script) {
+s32 ProcessScriptCommandSetCameraParams(u8* script) __asm__("FUN_002d5628");
+s32 ProcessScriptCommandSetCameraParams(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 cam = FUN_002852a8(0);
     *(s32*)(cam + 0xCC) = D_0050DEF8[0];
@@ -2076,10 +2077,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5628);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5688(u8* script) {
-    s32 strOff;
-    FUN_00254b90(script, script + 0x10, 1, &strOff);
-    u8* src = (strOff == 0) ? (u8*)0 : (u8*)(D_0048741C + strOff);
+s32 ProcessScriptCommandCopyScriptString(u8* script) __asm__("FUN_002d5688");
+s32 ProcessScriptCommandCopyScriptString(u8* script) {
+    s32 strOffset;
+    FUN_00254b90(script, script + 0x10, 1, &strOffset);
+    const u8* src = (strOffset == 0) ? NULL : reinterpret_cast<const u8*>(D_0048741C + strOffset);
     for (s32 i = 0; i < 8; i++) {
         D_00487400[i] = src[i];
     }
