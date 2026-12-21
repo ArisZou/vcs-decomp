@@ -6230,69 +6230,109 @@ void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d258);
 #endif
+struct GsDmaBuffer {
+    u8 m_pad00[0x18];
+    u64* m_pCursor;
+};
+
+struct GsDirectPacketHeader {
+    u64 m_nDmaTag;
+    u32 m_nVifNop;
+    u32 m_nVifDirect;
+    u64 m_nGifTagLo;
+    u64 m_nGifTagHi;
+};
+
+struct GsBlurStripVert {
+    u64 m_nSt;
+    u64 m_nStReg;
+    u64 m_nRgbaq;
+    u64 m_nRgbaqReg;
+    u64 m_nXyz2;
+    u64 m_nXyz2Reg;
+};
+
+struct GsBlurStripPair {
+    GsBlurStripVert m_top;
+    GsBlurStripVert m_bottom;
+};
+
+struct GsUvStripVert {
+    u64 m_nUv;
+    u64 m_nUvReg;
+    u64 m_nRgbaq;
+    u64 m_nRgbaqReg;
+    u64 m_nXyz2;
+    u64 m_nXyz2Reg;
+};
+
+struct GsUvStripPair {
+    GsUvStripVert m_top;
+    GsUvStripVert m_bottom;
+};
+
 #ifdef NON_MATCHING
 void DrawScreenBlurStrips(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour) __asm__("FUN_0032d480");
 void DrawScreenBlurStrips(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour) {
-    u64* oldPtr = *(u64**)(D_00520F90 + 0x18);
-    s32 count = (width >> 5) + 1;
-    u32 space = FUN_00478628(D_00520F90);
-    u64* dst = NULL;
-    if ((u32)(count * 0x60 + 0x20) <= space) {
-        *(u64**)(D_00520F90 + 0x18) = oldPtr + count * 0xC + 4;
-        dst = oldPtr;
+    GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(D_00520F90);
+    u64* oldPtr = dmaBuf->m_pCursor;
+    s32 stripCount = (width >> 5) + 1;
+    u32 availableSpace = FUN_00478628(dmaBuf);
+    GsDirectPacketHeader* header = NULL;
+    if ((u32)(stripCount * 0x60 + 0x20) <= availableSpace) {
+        dmaBuf->m_pCursor = oldPtr + stripCount * 12 + 4;
+        header = reinterpret_cast<GsDirectPacketHeader*>(oldPtr);
     }
 
-    u32 stripHeight = height;
-    u32 headerCount = count * 6 + 1;
-    s32 vOffset = 0x800 - (stripHeight >> 1);
-    dst[0] = (u64)headerCount | 0x10000000ULL;
-    *(u32*)((u8*)dst + 0x0C) = headerCount | 0x51000000;
+    u32 headerCount = stripCount * 6 + 1;
+    s32 centerY = 0x800 - (height >> 1);
+    header->m_nDmaTag = (u64)headerCount | 0x10000000ULL;
+    header->m_nVifNop = 0;
+    header->m_nVifDirect = headerCount | 0x51000000;
+    header->m_nGifTagLo = (u64)(stripCount * 6) | 0x1000000000008000ULL;
+    header->m_nGifTagHi = 0xE;
+
+    GsBlurStripPair* strip = reinterpret_cast<GsBlurStripPair*>(header + 1);
     f32 texCoordX = (f32)(xOff + 8);
     colour &= 0xFF;
-    dst[2] = (u64)(count * 6) | 0x1000000000008000ULL;
-    dst[3] = 0xE;
-    *(u32*)((u8*)dst + 8) = 0;
-    dst += 4;
+    u64 rgbaq = ((u64)colour << 16) | 0x3F80000080000000ULL | ((u64)colour << 8) | (u64)colour;
 
     u32 screenX = (0x800 - (width >> 1)) * 0x10;
-    u32 loop = 0;
+    u32 stripIdx = 0;
     do {
         f32 stU = texCoordX / ((f32)width * 16.0f);
-        f32 fHeight = (f32)stripHeight;
-        f32 fHeight2 = (f32)stripHeight;
+        f32 fHeightTop = (f32)height;
+        f32 fHeightBottom = (f32)height;
         u64 posX = (u64)screenX;
-        loop++;
+        stripIdx++;
         screenX += 0x200;
         texCoordX += 512.0f;
 
-        dst[1] = 2;
-        dst[3] = 1;
-
         union {
-            struct { f32 lo; f32 hi; } f;
-            u64 u;
-        } pair;
-        pair.f.lo = stU;
-        pair.f.hi = (f32)(yOff + 8) / (fHeight * 16.0f);
-        dst[0] = pair.u;
+            struct { f32 u; f32 v; } f;
+            u64 bits;
+        } stPair;
 
-        dst[4] = ((u64)(u32)(vOffset * 0x10) << 16) | posX;
-        dst[5] = 5;
-        dst[7] = 2;
-        dst[2] = ((u64)colour << 16) | 0x3F80000080000000ULL
-               | ((u64)colour << 8) | (u64)colour;
-        dst[9] = 1;
+        stPair.f.u = stU;
+        stPair.f.v = (f32)(yOff + 8) / (fHeightTop * 16.0f);
+        strip->m_top.m_nSt = stPair.bits;
+        strip->m_top.m_nStReg = 2;
+        strip->m_top.m_nRgbaq = rgbaq;
+        strip->m_top.m_nRgbaqReg = 1;
+        strip->m_top.m_nXyz2 = ((u64)(u32)(centerY * 0x10) << 16) | posX;
+        strip->m_top.m_nXyz2Reg = 5;
 
-        pair.f.lo = stU;
-        pair.f.hi = (f32)(yOff + 8 + (s32)stripHeight * 0x10) / (fHeight2 * 16.0f);
-        dst[6] = pair.u;
+        stPair.f.u = stU;
+        stPair.f.v = (f32)(yOff + 8 + (s32)height * 0x10) / (fHeightBottom * 16.0f);
+        strip->m_bottom.m_nSt = stPair.bits;
+        strip->m_bottom.m_nStReg = 2;
+        strip->m_bottom.m_nRgbaq = rgbaq;
+        strip->m_bottom.m_nRgbaqReg = 1;
+        strip->m_bottom.m_nXyz2 = ((u64)(u32)((centerY + (s32)height) * 0x10) << 16) | posX;
+        strip->m_bottom.m_nXyz2Reg = 5;
 
-        dst[10] = ((u64)(u32)((vOffset + (s32)stripHeight) * 0x10) << 16) | posX;
-        dst[11] = 5;
-        dst[8] = ((u64)colour << 16) | 0x3F80000080000000ULL
-               | ((u64)colour << 8) | (u64)colour;
-        dst += 0xC;
-    } while (loop <= (width >> 5));
+        strip++;
+    } while (stripIdx <= (width >> 5));
 
     FUN_002f7908();
 }
@@ -6301,22 +6341,25 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d480);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032d7c8(void) {
-    u64** pPtr = (u64**)(D_00520F90 + 0x18);
-    (*pPtr)[0] = 0x10000002ULL;
-    (*pPtr)[1] = 0x5100000200000000ULL;
-    u64* puVar3 = *pPtr + 2;
-    *pPtr = puVar3;
-    u64 uVar1 = FUN_00478628(D_00520F90);
-    u64* puVar2 = 0;
-    if (0x1F < uVar1) {
-        *pPtr = *pPtr + 4;
-        puVar2 = puVar3;
+void EndScreenBlurPass(void) __asm__("FUN_0032d7c8");
+void EndScreenBlurPass(void) {
+    GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(D_00520F90);
+    dmaBuf->m_pCursor[0] = 0x10000002ULL;
+    dmaBuf->m_pCursor[1] = 0x5100000200000000ULL;
+    u64* oldPtr = dmaBuf->m_pCursor + 2;
+    dmaBuf->m_pCursor = oldPtr;
+
+    u64 availableSpace = FUN_00478628(dmaBuf);
+    GsRegPair* packet = NULL;
+    if (availableSpace > 0x1F) {
+        dmaBuf->m_pCursor += 4;
+        packet = reinterpret_cast<GsRegPair*>(oldPtr);
     }
-    puVar2[0] = 0x1000000000008001ULL;
-    puVar2[1] = 0xE;
-    puVar2[2] = 0x42;
-    puVar2[3] = 0x3F;
+
+    packet[0].val = 0x1000000000008001ULL;
+    packet[0].reg = 0xE;
+    packet[1].val = 0x42;
+    packet[1].reg = 0x3F;
     FUN_002f7908();
 }
 #else
@@ -6324,51 +6367,52 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d7c8);
 #endif
 
 #ifdef NON_MATCHING
-// Draw the split-screen multiplayer HUD/layout frame and its 3D car preview strips.
-void FUN_0032d880(int param_1, int param_2) {
-    s32 colourIndex = (param_1 << 2);
-    s32 viewIndex = param_2;
+// Render the screen blur/bloom post-processing effect using ping-pong 256x256 passes.
+void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) __asm__("FUN_0032d880");
+void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
+    s32 alpha = compositeAlpha << 2;
+    s32 blendAlpha = accumAlpha;
 
-    s32 a = FUN_00370b18();
+    s32 screenFbAddr = FUN_00370b18();
     (void)FUN_00370b18();
     u32 width = FUN_00370b70();
     u32 height = FUN_00370b80();
     u32 psm = FUN_00370b90();
-    s32 e = FUN_00370b60() << 0xB;
-    u32 f = FUN_00370ba0();
+    s32 zbp = FUN_00370b60() << 11;
+    u32 zpsm = FUN_00370ba0();
 
-    if (viewIndex < 0) {
-        viewIndex += 3;
+    if (blendAlpha < 0) {
+        blendAlpha += 3;
     }
-    viewIndex >>= 2;
-    if (colourIndex < 0) {
-        colourIndex = 0;
+    blendAlpha >>= 2;
+    if (alpha < 0) {
+        alpha = 0;
     }
-    if (viewIndex < 0) {
-        viewIndex = 0;
+    if (blendAlpha < 0) {
+        blendAlpha = 0;
     }
-    if (colourIndex > 0xFF) {
-        colourIndex = 0xFF;
+    if (alpha > 0xFF) {
+        alpha = 0xFF;
     }
-    if (viewIndex > 0x80) {
-        viewIndex = 0x80;
+    if (blendAlpha > 0x80) {
+        blendAlpha = 0x80;
     }
 
-    u32 tw = 0;
+    u32 texWidthLog2 = 0;
     if (width > 1) {
-        for (tw = 1; (1u << tw) < width; tw++) {
+        for (texWidthLog2 = 1; (1u << texWidthLog2) < width; texWidthLog2++) {
         }
     }
-    u32 th = 0;
+    u32 texHeightLog2 = 0;
     if (height > 1) {
-        for (th = 1; (1u << th) < height; th++) {
+        for (texHeightLog2 = 1; (1u << texHeightLog2) < height; texHeightLog2++) {
         }
     }
 
-    s32 fbBase = D_004E4884;
-    u8* gfxBase = D_00520F90;
-    FUN_002f71a0(0, D_004E4884, 0x100, 0x100, D_00488780, 0);
-    FUN_002f72c8(0, e, f, 1);
+    s32 scratchFbBase = D_004E4884;
+    GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(D_00520F90);
+    FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
+    FUN_002f72c8(0, zbp, zpsm, 1);
 
     s32 idx = D_00488308;
     D_00729510[idx].reg = 0x18;
@@ -6377,7 +6421,7 @@ void FUN_0032d880(int param_1, int param_2) {
     D_00729510[idx + 1].val = 0x100000001000000ULL;
     D_00488308 = idx + 2;
 
-    FUN_002f6968(0, psm, width >> 6, tw, th, 0, (u32)(a << 0xB));
+    FUN_002f6968(0, psm, width >> 6, texWidthLog2, texHeightLog2, 0, (u32)(screenFbAddr << 11));
     FUN_00317e20(D_006EDCA0, 1, 1);
 
     idx = D_00488308;
@@ -6391,154 +6435,160 @@ void FUN_0032d880(int param_1, int param_2) {
     FUN_002f6ee0(0, 1);
     FUN_002f7908();
 
-    u64* oldPtr = *(u64**)(gfxBase + 0x18);
-    u32 space = FUN_00478628(gfxBase);
-    u64* dst = NULL;
-    if (space > 0x37F) {
-        *(u64**)(gfxBase + 0x18) = oldPtr + 0x70;
-        dst = oldPtr;
+    u64* oldPtr = dmaBuf->m_pCursor;
+    u32 availableSpace = FUN_00478628(dmaBuf);
+    GsDirectPacketHeader* header = NULL;
+    if (availableSpace > 0x37F) {
+        dmaBuf->m_pCursor = oldPtr + 0x70;
+        header = reinterpret_cast<GsDirectPacketHeader*>(oldPtr);
     }
 
-    f32 ratio = (f32)D_004B7D7C;
-    dst[0] = 0x10000037ULL;
-    dst[2] = 0x1000000000008036ULL;
-    *(u32*)((u8*)dst + 0xC) = 0x51000037;
-    dst[3] = 0xEULL;
-    *(u32*)((u8*)dst + 8) = 0;
+    f32 downsampleWidth = (f32)D_004B7D7C;
+    header->m_nDmaTag = 0x10000037ULL;
+    header->m_nVifNop = 0;
+    header->m_nVifDirect = 0x51000037;
+    header->m_nGifTagLo = 0x1000000000008036ULL;
+    header->m_nGifTagHi = 0xEULL;
 
-    u64* p = dst + 4;
-    f32 v = 8.0f;
-    u32 offset = 0x7800;
-    u32 i = 0;
+    GsUvStripPair* uvStrip = reinterpret_cast<GsUvStripPair*>(header + 1);
+    f32 texU = 8.0f;
+    u32 screenX = 0x7800;
+    u32 stripIdx = 0;
     do {
-        p[1] = 3;
-        i++;
-        u64 uOffset = (u64)offset;
-        p[3] = 1;
-        p[4] = uOffset | 0x78000000ULL;
-        offset += 0x200;
-        p[10] = uOffset | 0x88000000ULL;
-        p[6] = ((u64)(u32)(height * 0x10 + 8) << 0x10) | (u64)(u32)(s32)v;
-        p[0] = (u64)(u32)(s32)v | 0x80000ULL;
-        v = v + ((f32)width * 512.0f) / ratio;
-        p[2] = 0x80808080ULL;
-        p[5] = 5;
-        p[7] = 3;
-        p[9] = 1;
-        p[8] = 0x80808080ULL;
-        p[11] = 5;
-        p += 0xC;
-    } while (i < 9);
+        stripIdx++;
+        u64 posX = (u64)screenX;
+        u64 uCoord = (u64)(u32)(s32)texU;
+        uvStrip->m_top.m_nUv = uCoord | 0x80000ULL;
+        uvStrip->m_top.m_nUvReg = 3;
+        uvStrip->m_top.m_nRgbaq = 0x80808080ULL;
+        uvStrip->m_top.m_nRgbaqReg = 1;
+        uvStrip->m_top.m_nXyz2 = posX | 0x78000000ULL;
+        uvStrip->m_top.m_nXyz2Reg = 5;
+
+        uvStrip->m_bottom.m_nUv = ((u64)(u32)(height * 0x10 + 8) << 16) | uCoord;
+        uvStrip->m_bottom.m_nUvReg = 3;
+        uvStrip->m_bottom.m_nRgbaq = 0x80808080ULL;
+        uvStrip->m_bottom.m_nRgbaqReg = 1;
+        uvStrip->m_bottom.m_nXyz2 = posX | 0x88000000ULL;
+        uvStrip->m_bottom.m_nXyz2Reg = 5;
+
+        screenX += 0x200;
+        texU += ((f32)width * 512.0f) / downsampleWidth;
+        uvStrip++;
+    } while (stripIdx < 9);
 
     FUN_002f7908();
     FUN_002f9ce8();
 
-    FUN_002f71a0(0, fbBase, 0x100, 0x100, D_00488780, 0);
+    FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
     idx = D_00488308;
     D_00729510[idx].reg = 0x18;
     D_00729510[idx].val = 0x780000007800ULL;
     D_00488308 = idx + 1;
 
-    FUN_002f72c8(0, e, f, 1);
+    FUN_002f72c8(0, zbp, zpsm, 1);
 
     idx = D_00488308;
     D_00729510[idx].reg = 0x47;
     D_00729510[idx].val = 0x30003ULL;
     D_00729510[idx + 1].reg = 0x42;
-    D_00729510[idx + 1].val = (((u64)(s64)(s8)viewIndex) << 0x20) | 0x62ULL;
+    D_00729510[idx + 1].val = (((u64)(s64)(s8)blendAlpha) << 32) | 0x62ULL;
     D_00488308 = idx + 2;
 
     FUN_002f7908();
     FUN_00266738(0x100, 0x100, 0x80, 0xFF, 0xFF, 0xFF, 0x780, 0x780);
     FUN_002f7908();
-    FUN_0032d7c8();
+    EndScreenBlurPass();
 
-    u32 frame = 0;
+    u32 pass = 0;
     do {
-        BeginScreenBlurPass(fbBase, fbBase + 0x10000, 0x100, 0x100, 8, 8, D_00488780, 0x13);
+        BeginScreenBlurPass(scratchFbBase, scratchFbBase + 0x10000, 0x100, 0x100, 8, 8, D_00488780, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, -0x10, 0, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, 0x10, 0, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, 0, -0x10, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, 0, 0x10, 0x13);
-        FUN_0032d7c8();
-        BeginScreenBlurPass(fbBase + 0x10000, fbBase, 0x100, 0x100, 8, 8, D_00488780, 0x13);
+        EndScreenBlurPass();
+
+        BeginScreenBlurPass(scratchFbBase + 0x10000, scratchFbBase, 0x100, 0x100, 8, 8, D_00488780, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, -0x10, -0x10, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, 0x10, -0x10, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, -0x10, 0x10, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, 0x10, 0x10, 0x13);
-        FUN_0032d7c8();
-        frame++;
-    } while (frame < 2);
+        EndScreenBlurPass();
+        pass++;
+    } while (pass < 2);
 
-    FUN_002f71a0(0, a << 0xB, width, height, psm, 0);
-    FUN_002f72c8(0, e, f, 1);
+    FUN_002f71a0(0, screenFbAddr << 11, width, height, psm, 0);
+    FUN_002f72c8(0, zbp, zpsm, 1);
 
     idx = D_00488308;
     D_00729510[idx].reg = 0x18;
     D_00729510[idx].val =
-        ((u64)(u32)((0x800 - (height >> 1)) * 0x10) << 0x20) |
+        ((u64)(u32)((0x800 - (height >> 1)) * 0x10) << 32) |
         (u64)(u32)((0x800 - (width >> 1)) * 0x10);
     D_00729510[idx + 1].reg = 0x40;
-    D_00729510[idx + 1].val =
-        ((u64)height << 0x30) | ((u64)(width & 0xFFFFFFFFu) << 0x10);
+    D_00729510[idx + 1].val = ((u64)height << 48) | ((u64)width << 16);
     D_00488308 = idx + 2;
 
-    FUN_002f6968(0, D_00488780, 4, 8, 8, 0, (u32)fbBase);
+    FUN_002f6968(0, D_00488780, 4, 8, 8, 0, (u32)scratchFbBase);
     idx = D_00488308;
     D_00729510[idx].reg = 0;
     D_00729510[idx].val = 0x15CULL;
     D_00729510[idx + 1].reg = 0x42;
-    D_00729510[idx + 1].val = (((u64)(s64)(s8)colourIndex) << 0x20) | 0x68ULL;
+    D_00729510[idx + 1].val = (((u64)(s64)(s8)alpha) << 32) | 0x68ULL;
     D_00488308 = idx + 2;
 
     FUN_002f6e68(0, 1);
     FUN_002f6ee0(0, 1);
     FUN_002f7908();
 
-    oldPtr = *(u64**)(gfxBase + 0x18);
+    oldPtr = dmaBuf->m_pCursor;
     s32 stripCount = (s32)(width >> 5) + 1;
-    space = FUN_00478628(gfxBase);
-    dst = NULL;
-    if ((u32)(stripCount * 0x60 + 0x20) <= space) {
-        *(u64**)(gfxBase + 0x18) = oldPtr + stripCount * 0xC + 4;
-        dst = oldPtr;
+    availableSpace = FUN_00478628(dmaBuf);
+    header = NULL;
+    if ((u32)(stripCount * 0x60 + 0x20) <= availableSpace) {
+        dmaBuf->m_pCursor = oldPtr + stripCount * 12 + 4;
+        header = reinterpret_cast<GsDirectPacketHeader*>(oldPtr);
     }
 
-    ratio = (f32)D_004B7D7C;
+    downsampleWidth = (f32)D_004B7D7C;
     u32 headerCount = (u32)(stripCount * 6 + 1);
     s32 centerY = 0x800 - (s32)(height >> 1);
-    dst[2] = (u64)(u32)(stripCount * 6) | 0x1000000000008000ULL;
-    *(u32*)((u8*)dst + 0xC) = headerCount | 0x51000000;
-    dst[3] = 0xEULL;
-    p = dst + 4;
-    dst[0] = (u64)headerCount | 0x10000000ULL;
-    *(u32*)((u8*)dst + 8) = 0;
+    header->m_nDmaTag = (u64)headerCount | 0x10000000ULL;
+    header->m_nVifNop = 0;
+    header->m_nVifDirect = headerCount | 0x51000000;
+    header->m_nGifTagLo = (u64)(u32)(stripCount * 6) | 0x1000000000008000ULL;
+    header->m_nGifTagHi = 0xEULL;
 
-    f32 vLine = 8.0f;
+    uvStrip = reinterpret_cast<GsUvStripPair*>(header + 1);
+    f32 texUComposite = 8.0f;
     u32 edgeX = (u32)((0x800 - (s32)(width >> 1)) * 0x10);
-    i = 0;
+    stripIdx = 0;
     do {
-        p[1] = 3;
-        p[3] = 1;
-        p[2] = 0x80808080ULL;
-        p[4] = ((u64)(u32)(centerY * 0x10) << 0x10) | (u64)edgeX;
-        i++;
-        p[10] = ((u64)(u32)((centerY + (s32)height) * 0x10) << 0x10) | (u64)edgeX;
-        p[6] = (u64)(u32)(s32)vLine | 0x10080000ULL;
-        p[0] = (u64)(u32)(s32)vLine | 0x80000ULL;
+        u64 uCoord = (u64)(u32)(s32)texUComposite;
+        uvStrip->m_top.m_nUv = uCoord | 0x80000ULL;
+        uvStrip->m_top.m_nUvReg = 3;
+        uvStrip->m_top.m_nRgbaq = 0x80808080ULL;
+        uvStrip->m_top.m_nRgbaqReg = 1;
+        uvStrip->m_top.m_nXyz2 = ((u64)(u32)(centerY * 0x10) << 16) | (u64)edgeX;
+        uvStrip->m_top.m_nXyz2Reg = 5;
+
+        uvStrip->m_bottom.m_nUv = uCoord | 0x10080000ULL;
+        uvStrip->m_bottom.m_nUvReg = 3;
+        uvStrip->m_bottom.m_nRgbaq = 0x80808080ULL;
+        uvStrip->m_bottom.m_nRgbaqReg = 1;
+        uvStrip->m_bottom.m_nXyz2 = ((u64)(u32)((centerY + (s32)height) * 0x10) << 16) | (u64)edgeX;
+        uvStrip->m_bottom.m_nXyz2Reg = 5;
+
+        stripIdx++;
         edgeX += 0x200;
-        vLine = vLine + (ratio * 512.0f) / (f32)width;
-        p[5] = 5;
-        p[7] = 3;
-        p[9] = 1;
-        p[8] = 0x80808080ULL;
-        p[11] = 5;
-        p += 0xC;
-    } while (i <= (width >> 5));
+        texUComposite += (downsampleWidth * 512.0f) / (f32)width;
+        uvStrip++;
+    } while (stripIdx <= (width >> 5));
 
     FUN_002f7908();
     FUN_002f9ce8();
-    FUN_002f72c8(0, e, f, 0);
+    FUN_002f72c8(0, zbp, zpsm, 0);
 
     idx = D_00488308;
     D_00729510[idx].reg = 0x47;
