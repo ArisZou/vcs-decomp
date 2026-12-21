@@ -551,25 +551,26 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3150);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d3330(CRunningScript* script) {
+s64 ScriptCommand_BoatGotoCoords(CRunningScript* script) __asm__("FUN_003d3330");
+s64 ScriptCommand_BoatGotoCoords(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = *(f32*)&D_0050DEF8[3];
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32 x = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
+    f32 y = *reinterpret_cast<f32*>(&D_0050DEF8[2]);
+    f32 z = *reinterpret_cast<f32*>(&D_0050DEF8[3]);
     if (z == -100.0f || z <= -250.0f) {
         FUN_0026ee50(x, y, z, &z, 0);
     }
-    veh->AutoPilot.m_vecDestinationCoors.x = x;
-    veh->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;
-    veh->AutoPilot.m_vecDestinationCoors.y = y;
-    veh->AutoPilot.m_vecDestinationCoors.z = z;
-    veh->m_nEntityStatus = STATUS_PHYSICS;
-    veh->m_bEngineOn = true;
-    if (veh->AutoPilot.m_nCruiseSpeed < 2) {
-        veh->AutoPilot.m_nCruiseSpeed = 1;
+    vehicle->AutoPilot.m_vecDestinationCoors.x = x;
+    vehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;
+    vehicle->AutoPilot.m_vecDestinationCoors.y = y;
+    vehicle->AutoPilot.m_vecDestinationCoors.z = z;
+    vehicle->m_nEntityStatus = STATUS_PHYSICS;
+    vehicle->m_bEngineOn = true;
+    if (vehicle->AutoPilot.m_nCruiseSpeed < 2) {
+        vehicle->AutoPilot.m_nCruiseSpeed = 1;
     }
-    veh->AutoPilot.m_nAntiReverseTimer = D_004CD104;
+    vehicle->AutoPilot.m_nAntiReverseTimer = D_004CD104;
     return 0;
 }
 #else
@@ -579,13 +580,14 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3330);
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-s64 FUN_003d3450(CRunningScript* script) {
+s64 ScriptCommand_BoatStop(CRunningScript* script) __asm__("FUN_003d3450");
+s64 ScriptCommand_BoatStop(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    veh->AutoPilot.m_nCarMission = 0;
-    veh->m_bEngineOn = false;
-    veh->m_nEntityStatus = STATUS_PHYSICS;
-    veh->AutoPilot.m_nCruiseSpeed = 0;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    vehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+    vehicle->m_bEngineOn = false;
+    vehicle->m_nEntityStatus = STATUS_PHYSICS;
+    vehicle->AutoPilot.m_nCruiseSpeed = 0;
     return 0;
 }
 #else
@@ -594,10 +596,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3450);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d34d8(CRunningScript* script) {
+s64 ScriptCommand_SetBoatCruiseSpeed(CRunningScript* script) __asm__("FUN_003d34d8");
+s64 ScriptCommand_SetBoatCruiseSpeed(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    u8* p = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    *(s8*)(p + 0x217) = (s8)(s32)*(f32*)&D_0050DEF8[1];
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    vehicle->AutoPilot.m_nCruiseSpeed =
+        static_cast<s8>(static_cast<s32>(*reinterpret_cast<f32*>(&D_0050DEF8[1])));
     return 0;
 }
 #else
