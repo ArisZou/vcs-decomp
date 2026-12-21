@@ -135,6 +135,22 @@ CEntity::CEntity() {
 
 extern "C" {
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CEntity_Destroy(CEntity* entity, s32 deleteFlags) __asm__("FUN_003c26a0");
+void CEntity_Destroy(CEntity* entity, s32 deleteFlags) {
+    entity->m_vtable = &D_00491680;
+    FUN_0011b5a8(FUN_0011b680(), entity);
+    entity->DeleteRwObject();
+    FUN_0036d548(entity);
+    if (entity->m_bOwnsMatrix && entity->m_pMatrix != NULL) {
+        FUN_002c04c8(entity->m_pMatrix);
+    }
+    if (deleteFlags & 1) {
+        FUN_002bd1a8(entity);
+    }
+}
+#else
 void FUN_003c26a0(CEntity* self, s32 inChrg) {
     self->m_vtable = &D_00491680;
     FUN_0011b5a8(FUN_0011b680(), self);
@@ -147,6 +163,8 @@ void FUN_003c26a0(CEntity* self, s32 inChrg) {
         FUN_002bd1a8(self);
     }
 }
+
+#endif
 
 static inline s32 IsSpecialModel(s16 id) {
     SpecialModels* sm = D_0048A040;
@@ -245,6 +263,51 @@ INCLUDE_ASM("asm/nonmatchings/entity", FUN_003c29e8);
 
 extern "C" {
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CEntity_SetRwObject(CEntity* entity, RwObject* rwObject) __asm__("FUN_003c2b88");
+void CEntity_SetRwObject(CEntity* entity, RwObject* rwObject) {
+    entity->m_pRwObject = rwObject;
+    if (rwObject != NULL) {
+        u8 type = rwObject->type;
+        if (type == 1 || type == 2) {
+            CMatrix* frameMatrix = reinterpret_cast<CMatrix*>(rwObject->parent + 0x10);
+            if (entity->m_pMatrix != NULL && entity->m_bOwnsMatrix) {
+                FUN_002c04c8(entity->m_pMatrix);
+            }
+            entity->m_pMatrix = frameMatrix;
+            entity->m_bOwnsMatrix = 0;
+            entity->m_matrix.right.x = frameMatrix->right.x;
+            entity->m_matrix.right.y = frameMatrix->right.y;
+            entity->m_matrix.right.z = frameMatrix->right.z;
+            entity->m_matrix.up.x = frameMatrix->up.x;
+            entity->m_matrix.up.y = frameMatrix->up.y;
+            entity->m_matrix.up.z = frameMatrix->up.z;
+            entity->m_matrix.at.x = frameMatrix->at.x;
+            entity->m_matrix.at.y = frameMatrix->at.y;
+            entity->m_matrix.at.z = frameMatrix->at.z;
+            entity->m_matrix.pos.x = frameMatrix->pos.x;
+            entity->m_matrix.pos.y = frameMatrix->pos.y;
+            entity->m_matrix.pos.z = frameMatrix->pos.z;
+        }
+        CBaseModelInfo* modelInfo = (entity->m_nModelIndex < D_004CD10C) ? D_00486518[entity->m_nModelIndex] : NULL;
+        FUN_001ceb00(modelInfo);
+    }
+}
+
+void CEntity_ReleaseRwObject(CEntity* entity) __asm__("FUN_003c2ca8");
+void CEntity_ReleaseRwObject(CEntity* entity) {
+    if (entity->m_pRwObject != NULL) {
+        CBaseModelInfo* modelInfo = (entity->m_nModelIndex < D_004CD10C) ? D_00486518[entity->m_nModelIndex] : NULL;
+        FUN_001ceb28(modelInfo);
+    }
+    entity->m_pRwObject = NULL;
+    if (entity->m_pMatrix != NULL && entity->m_bOwnsMatrix) {
+        FUN_002c04c8(entity->m_pMatrix);
+    }
+    entity->m_pMatrix = NULL;
+}
+#else
 void FUN_003c2b88(CEntity* self, RwObject* rwObj) {
     self->m_pRwObject = rwObj;
     if (rwObj != NULL) {
@@ -295,6 +358,8 @@ void FUN_003c2ca8(CEntity* self) {
     }
     self->m_pMatrix = NULL;
 }
+
+#endif
 
 void* FUN_003c2d30(RpAtomic* atomic, void* data) {
     if (FUN_0024e650(atomic->geometry)) {
