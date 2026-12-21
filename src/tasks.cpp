@@ -687,9 +687,9 @@ extern "C" {
     void SetPedTaskTargetRadius(f32 radius = 0, struct TaskPed* ped = 0) __asm__("FUN_00218f20");
     f32 GetPedTaskTargetRadius(struct TaskPed* ped = 0) __asm__("FUN_00218f68");
     u32 IsPedPathFinished(struct TaskPed* ped = 0) __asm__("FUN_00218f98");
-    void FUN_00218ff0(s32 param_1 = 0);
-    void FUN_00219018(f32 param_1 = 0, u64 param_2 = 0);
-    void FUN_00219078(s32 param_1 = 0, u32 param_2 = 0);
+    void SetPedTaskFlag22(struct TaskPed* ped = 0) __asm__("FUN_00218ff0");
+    void OffsetPedPathTargetZ(f32 zOffset = 0, struct TaskPed* ped = 0) __asm__("FUN_00219018");
+    void SetPedTaskValue8A0(struct TaskPed* ped = 0, u32 value = 0) __asm__("FUN_00219078");
     void FUN_002190c0(s32 param_1 = 0, u32 param_2 = 0);
     u32 FUN_002190c8(s32 param_1 = 0);
     void FUN_00219148(s32 param_1 = 0);
@@ -1089,6 +1089,8 @@ struct TaskPed {
   s8 activeWeaponSlot;
   u8 pad_78A[0x86];
   f32 moveSpeedRatio;
+  u8 pad_814[0x8C];
+  u32 taskValue8A0;
 };
 
 void SwimClimbFinishCB(TaskAnimAssoc* assoc, TaskPed* ped) {
@@ -2323,40 +2325,36 @@ u32 IsPedPathFinished(TaskPed* ped)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218f98);
 #endif
 #ifdef NON_MATCHING
-void FUN_00218ff0(s32 param_1)
+void SetPedTaskFlag22(TaskPed* ped)
 {
   if (D_0048A638 != 0) {
-    *(u32 *)(param_1 + 900) = *(u32 *)(param_1 + 900) | 0x400000;
+    ped->taskFlags384 |= 0x400000;
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218ff0);
 #endif
 #ifdef NON_MATCHING
-void FUN_00219018(f32 param_1, u64 param_2)
+void OffsetPedPathTargetZ(f32 zOffset, TaskPed* ped)
 {
-  u8 auStack_30 [8];
-  f32 fStack_28;
-  
+  f32 targetPos[4];
+
   if (D_0048A638 == 0) {
-    GetPedPathNodePos((f32*)auStack_30, (TaskPed*)param_2);
-    fStack_28 = fStack_28 + param_1;
-    SetPedTaskTargetPos((TaskPed*)param_2, (f32*)auStack_30);
+    GetPedPathNodePos(targetPos, ped);
+    targetPos[2] += zOffset;
+    SetPedTaskTargetPos(ped, targetPos);
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219018);
 #endif
 #ifdef NON_MATCHING
-void FUN_00219078(s32 param_1, u32 param_2)
+void SetPedTaskValue8A0(TaskPed* ped, u32 value)
 {
   if (D_0048A638 != 0) {
     SetPedTaskTargetEntity();
   }
-  *(u32 *)(param_1 + 0x8a0) = param_2;
-  return;
+  ped->taskValue8A0 = value;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219078);
