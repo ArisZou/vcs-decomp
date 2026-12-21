@@ -5772,14 +5772,23 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c2d8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0032c358(void* param_1) {
-    FUN_00254b90(param_1, (s32)param_1 + 0x10, 2, D_0050DEF8);
-    void* uVar1 = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    typedef void* (*Fn70)(void*);
-    typedef void (*Fn18)(void*, void*, void*, s32);
-    void* uVar4 = (*(f32*)&D_0050DEF8[1] == -1.0f) ? 0 : FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    void* uVar2 = (*(Fn70)(*(s32*)(*(s32*)((s32)uVar1 + 0x5C) + 0x70)))(uVar1);
-    (*(Fn18)(*(s32*)(*(s32*)((s32)uVar2 + 0x28) + 0x18)))(uVar2, uVar1, uVar4, 0);
+s32 ScriptSetEntityTarget(CRunningScript* script) __asm__("FUN_0032c358");
+s32 ScriptSetEntityTarget(CRunningScript* script) {
+    struct CEntityControllerVtbl {
+        u8 pad00[0x18];
+        void (*m_pfnSetTarget)(void*, CEntity*, void*, s32); // 0x18
+    };
+    struct CEntityController {
+        u8 pad00[0x28];
+        CEntityControllerVtbl* m_vtable; // 0x28
+    };
+    typedef CEntityController* (*GetControllerFn)(CEntity*);
+
+    FUN_00254b90(script, (s32)&script->m_nIp, 2, D_0050DEF8);
+    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    void* target = (*(f32*)&D_0050DEF8[1] == -1.0f) ? NULL : FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    CEntityController* controller = ((GetControllerFn)((void**)entity->m_vtable)[0x70 / 4])(entity);
+    controller->m_vtable->m_pfnSetTarget(controller, entity, target, 0);
     return 0;
 }
 #else
@@ -5787,31 +5796,12 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c358);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0032c438(void* param_1) {
-    s32 iVar5 = (s32)param_1;
-    FUN_00254b90(param_1, iVar5 + 0x10, 1, D_0050DEF8);
-    void* lVar4 = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    bool bVar2 = false;
-    if (lVar4 != 0) {
-        bVar2 = *(s32*)((s32)lVar4 + 0x8C4) == 0x11;
-    }
-    if (*(s8*)(iVar5 + 0x20C) != 0) {
-        bVar2 = !bVar2;
-    }
-    u16 uVar1 = *(u16*)(iVar5 + 0x206);
-    if (uVar1 == 0) {
-        *(u8*)(iVar5 + 0x209) = bVar2;
-    } else {
-        *(u16*)(iVar5 + 0x206) = uVar1 - 1;
-        if (uVar1 < 9) {
-            *(u8*)(iVar5 + 0x209) = (*(s8*)(iVar5 + 0x209) != 0) && bVar2;
-        } else {
-            *(u8*)(iVar5 + 0x209) = (*(s8*)(iVar5 + 0x209) != 0) || bVar2;
-            if (*(u16*)(iVar5 + 0x206) < 0x15) {
-                *(u16*)(iVar5 + 0x206) = 0;
-            }
-        }
-    }
+s32 ScriptCheckEntityState11(CRunningScript* script) __asm__("FUN_0032c438");
+s32 ScriptCheckEntityState11(CRunningScript* script) {
+    FUN_00254b90(script, (s32)&script->m_nIp, 1, D_0050DEF8);
+    u8* entity = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    bool matches = (entity != NULL) && (*(s32*)(entity + 0x8C4) == 0x11);
+    script->UpdateCompareFlag(matches);
     return 0;
 }
 #else
@@ -5819,41 +5809,32 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c438);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0032c518(void* param_1) {
-    s32 iVar8 = (s32)param_1;
-    FUN_00254b90(param_1, iVar8 + 0x10, 1, D_0050DEF8);
-    void* lVar6 = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    bool bVar2 = false;
-    if (lVar6 != 0) {
-        typedef s32 (*Fn70)(void*);
-        s32 iVar5 = (*(Fn70)(*(s32*)(*(s32*)((s32)lVar6 + 0x5C) + 0x70)))(lVar6);
-        if ((*(u32*)(iVar5 + 8) >> 9 & 1) != 0) {
-            iVar5 = (*(Fn70)(*(s32*)(*(s32*)((s32)lVar6 + 0x5C) + 0x70)))(lVar6);
-            if (*(s32*)(iVar5 + 0xC) != 0) {
-                iVar5 = (*(Fn70)(*(s32*)(*(s32*)((s32)lVar6 + 0x5C) + 0x70)))(lVar6);
-                if ((*(u64*)(*(s32*)(iVar5 + 0xC) + 0x48) & 0xE) == 6) {
-                    bVar2 = true;
+s32 ScriptCheckEntityFlag9Ped(CRunningScript* script) __asm__("FUN_0032c518");
+s32 ScriptCheckEntityFlag9Ped(CRunningScript* script) {
+    struct CEntityController {
+        u8 pad00[0x08];
+        u32 m_nFlags;      // 0x08
+        CEntity* m_pTarget; // 0x0C
+    };
+    typedef CEntityController* (*GetControllerFn)(CEntity*);
+
+    FUN_00254b90(script, (s32)&script->m_nIp, 1, D_0050DEF8);
+    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    bool matches = false;
+    if (entity != NULL) {
+        GetControllerFn getController = (GetControllerFn)((void**)entity->m_vtable)[0x70 / 4];
+        CEntityController* controller = getController(entity);
+        if ((controller->m_nFlags >> 9) & 1) {
+            controller = getController(entity);
+            if (controller->m_pTarget != NULL) {
+                controller = getController(entity);
+                if (controller->m_pTarget->IsPed()) {
+                    matches = true;
                 }
             }
         }
     }
-    if (*(s8*)(iVar8 + 0x20C) != 0) {
-        bVar2 = !bVar2;
-    }
-    u16 uVar1 = *(u16*)(iVar8 + 0x206);
-    if (uVar1 == 0) {
-        *(u8*)(iVar8 + 0x209) = bVar2;
-    } else {
-        *(u16*)(iVar8 + 0x206) = uVar1 - 1;
-        if (uVar1 < 9) {
-            *(u8*)(iVar8 + 0x209) = (*(s8*)(iVar8 + 0x209) != 0) && bVar2;
-        } else {
-            *(u8*)(iVar8 + 0x209) = (*(s8*)(iVar8 + 0x209) != 0) || bVar2;
-            if (*(u16*)(iVar8 + 0x206) < 0x15) {
-                *(u16*)(iVar8 + 0x206) = 0;
-            }
-        }
-    }
+    script->UpdateCompareFlag(matches);
     return 0;
 }
 #else
