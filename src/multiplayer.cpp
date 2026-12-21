@@ -3465,8 +3465,10 @@ void CCopPed_SetPursuit(CPed* ped, s32 force) {
     }
 
     CPedHostInfo* info = ped->GetPedHostInfo();
-    s32 infoIdx = ((s32 (*)(CPedHostInfo*))info->m_vtable[2])(info);
-    if (((*(u64*)(*(s32*)(D_00481960 + 8) + infoIdx * 0x40 + 0x28) >> 0x22) & 1) != 0) {
+    s32 infoIdx = info->GetAnimGroupId();
+    CPedAnimGroupInfo* animGroupTable =
+        *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+    if (((animGroupTable[infoIdx].m_nFlags >> 34) & 1) != 0) {
         return;
     }
 
@@ -3588,7 +3590,8 @@ void CCopPed_ClearPursuit(CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003271e8);
 #endif
 #ifdef NON_MATCHING
-void FUN_00327478(CPed* ped, CPed* target) {
+void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) __asm__("FUN_00327478");
+void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     if (FUN_001fd9e0(ped) == 0) {
         return;
     }
@@ -3597,9 +3600,10 @@ void FUN_00327478(CPed* ped, CPed* target) {
     }
 
     CPedHostInfo* hostInfo = ped->GetPedHostInfo();
-    s32 pedModelIdx = ((s32 (*)(CPedHostInfo*))hostInfo->m_vtable[2])(hostInfo);
-    u64 modelFlags = *(u64*)(*(s32*)(D_00481960 + 8) + pedModelIdx * 0x40 + 0x28);
-    if ((modelFlags >> 0x22) & 1) {
+    s32 animGroupId = hostInfo->GetAnimGroupId();
+    CPedAnimGroupInfo* animGroupTable =
+        *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+    if (((animGroupTable[animGroupId].m_nFlags >> 34) & 1) != 0) {
         return;
     }
 
@@ -3627,7 +3631,7 @@ void FUN_00327478(CPed* ped, CPed* target) {
         hadVehicle = FUN_00219d50(target) != 0;
         FUN_00219340(target, 0x41);
 
-        CPed* leader = (CPed*)(u32)FUN_0024a430();
+        CPed* leader = reinterpret_cast<CPed*>(FUN_0024a430());
         leader->m_nPlayerFlagsCC8 &= 0xFFFFEFFFFFFFFFFFULL;
         target->m_apUnkC30[12] = ped;
         if (ped != NULL) {
@@ -3639,7 +3643,7 @@ void FUN_00327478(CPed* ped, CPed* target) {
     }
 
     if (attachEntity) {
-        CPed* leader = (CPed*)(u32)FUN_0024a430();
+        CPed* leader = reinterpret_cast<CPed*>(FUN_0024a430());
         leader->m_nPlayerFlagsCC8 &= 0xFFFFEFFFFFFFFFFFULL;
         target->m_apUnkC30[12] = ped;
         if (ped != NULL) {
@@ -3677,7 +3681,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327478);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00327740(CPed* ped) {
+void CCopPed_ArrestPlayer(CPed* ped) __asm__("FUN_00327740");
+void CCopPed_ArrestPlayer(CPed* ped) {
     FUN_00219418(ped, 0);
 
     CPed* target = FUN_00218990(ped);
