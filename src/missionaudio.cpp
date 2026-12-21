@@ -2533,7 +2533,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f858);
 #endif
 #ifdef NON_MATCHING
 // luaB_newproxy
-s32 FUN_0010f9e0(void* L) {
+s32 luaB_newproxy(void* L) __asm__("FUN_0010f9e0");
+s32 luaB_newproxy(void* L) {
     FUN_00109788(L, 1);
     FUN_0010a980(L, 0);
     if (FUN_00109be8(L, 1) == 0)
@@ -2562,7 +2563,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f9e0);
 #endif
 #ifdef NON_MATCHING
 // getpath
-const char* FUN_0010fae8(void* L) {
+const char* getpath(void* L) __asm__("FUN_0010fae8");
+const char* getpath(void* L) {
     FUN_00109f28(L, D_00499CC8);
     FUN_0010a190(L, -10001);
     const char* path = FUN_00109c38(L, -1);
@@ -2576,7 +2578,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fae8);
 #endif
 #ifdef NON_MATCHING
 // pushnextpath
-const char* FUN_0010fb58(void* L, const char* path) {
+const char* pushnextpath(void* L, const char* path) __asm__("FUN_0010fb58");
+const char* pushnextpath(void* L, const char* path) {
     if (*path == '\0')
         return NULL;
     if (*path == ';')
@@ -2584,7 +2587,7 @@ const char* FUN_0010fb58(void* L, const char* path) {
     const char* l = FUN_0045d27c(path, ';');
     if (l == NULL)
         l = path + FUN_0045d680(path);
-    FUN_00109ea0(L, path, (s32)(l - path));
+    FUN_00109ea0(L, path, l - path);
     return l;
 }
 #else
@@ -2800,7 +2803,7 @@ void FUN_00110300(void* L) {
     FUN_00109ea0(L, D_00499E58, 6);
     FUN_00109ea0(L, D_00499E60, 1);
     FUN_0010a448(L, -3);
-    FUN_0010a068(L, (void*)FUN_0010f9e0, 1);
+    FUN_0010a068(L, (void*)luaB_newproxy, 1);
     FUN_0010a448(L, -3);
     FUN_0010a448(L, -1);
 }
