@@ -901,9 +901,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3f98);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d4030(CRunningScript* script) {
+s64 Command_ClearAreaOfCars(CRunningScript* script) __asm__("FUN_003d4030");
+s64 Command_ClearAreaOfCars(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
-    f32* params = (f32*)D_0050DEF8;
+    f32* params = reinterpret_cast<f32*>(D_0050DEF8);
     f32 x1 = params[0];
     f32 y1 = params[1];
     f32 z1 = params[2];
@@ -935,14 +936,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4030);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d40d8(CRunningScript* script) {
+s64 Command_CreateRandomCarForCarPark(CRunningScript* script) __asm__("FUN_003d40d8");
+s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    if (D_0048A96C >= 0x1E) {
+    if (D_0048A96C >= 30) {
         return 0;
     }
 
     u16 attempts = 0;
-    s32 cursor = (s32)((FUN_00443bc8(FUN_00408058(), 0x14) << 1) >> 32);
+    s32 cursor = static_cast<s32>((FUN_00443bc8(FUN_00408058(), 20) << 1) >> 32);
     bool bCheckPlane = true;
     s32 model = -1;
     do {
@@ -994,10 +996,10 @@ s64 FUN_003d40d8(CRunningScript* script) {
 
         attempts++;
         cursor++;
-        if (cursor >= 0x14) {
+        if (cursor >= 20) {
             cursor = 0;
         }
-        if (attempts < 0x14 && model == -1) {
+        if (attempts < 20 && model == -1) {
             continue;
         }
         break;
@@ -1009,13 +1011,14 @@ s64 FUN_003d40d8(CRunningScript* script) {
 
     CVehicle* veh;
     if (CModelInfo::IsPlaneModel(model)) {
-        veh = (CVehicle*)FUN_00335298(FUN_003e68e0(0x6C0), model, 1);
-        ((CBike*)veh)->BikeFlags64() |= 0x200000000ULL;
+        CBike* bike = static_cast<CBike*>(FUN_00335298(FUN_003e68e0(0x6C0), model, RANDOM_VEHICLE));
+        bike->BikeFlags64() |= 0x200000000ULL;
+        veh = bike;
     } else {
-        veh = (CVehicle*)FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1);
+        veh = static_cast<CVehicle*>(FUN_001337f0(FUN_003e68e0(0x820), model, RANDOM_VEHICLE, 1));
     }
 
-    f32* params = (f32*)D_0050DEF8;
+    f32* params = reinterpret_cast<f32*>(D_0050DEF8);
     f32 x = params[0];
     f32 y = params[1];
     f32 z = params[2] + veh->GetHeightAboveRoad();
@@ -1028,23 +1031,23 @@ s64 FUN_003d40d8(CRunningScript* script) {
     veh->SetHeading(angle * 0.017453294f);
     FUN_0025a428(&pos, veh, script);
 
-    veh->m_nFlags260 &= ~0x0000080000000000ULL;
+    veh->m_bIsLocked = 0;
     veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
     veh->m_nFlags268 |= 0x20ULL;
     FUN_0043b580(veh);
 
-    veh->AutoPilot.m_aPathNodeInfo[0].m_pad05 = 0;
+    veh->AutoPilot.m_aPathNodeInfo[0].m_nLane = 0;
     veh->AutoPilot.m_nCruiseSpeed = 9;
     veh->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
-    veh->AutoPilot.m_nCarMission = 0;
-    veh->AutoPilot.m_nTempAction = 0;
-    veh->AutoPilot.m_nDrivingStyle = 0;
-    veh->AutoPilot.m_pad32[5] = 0;
-    veh->AutoPilot.m_aPathNodeInfo[2].m_pad05 = 0;
-    veh->AutoPilot.m_aPathNodeInfo[1].m_pad05 = 0;
-    veh->m_nFlags260 &= ~0x0000100000000000ULL;
+    veh->AutoPilot.m_nCarMission = MISSION_NONE;
+    veh->AutoPilot.m_nTempAction = TEMPACT_NONE;
+    veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+    veh->AutoPilot.m_nextPathNode.m_nLane = 0;
+    veh->AutoPilot.m_aPathNodeInfo[2].m_nLane = 0;
+    veh->AutoPilot.m_aPathNodeInfo[1].m_nLane = 0;
+    veh->m_bEngineOn = 0;
 
-    veh->m_nZoneLevel = (s8)FUN_00367880(D_00488C60, &pos);
+    veh->m_nZoneLevel = static_cast<s8>(FUN_00367880(D_00488C60, &pos));
     FUN_0018f8f8(veh);
     return 0;
 }
@@ -1087,11 +1090,12 @@ s64 FUN_003d47e0(CRunningScript* script) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d4828(CRunningScript* script) {
+s64 Command_IsCarStuck(CRunningScript* script) __asm__("FUN_003d4828");
+s64 Command_IsCarStuck(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    bool stuck = FUN_00254b40(D_0050CB10, D_0050DEF8[0], script);
-    script->UpdateCompareFlag(stuck);
+    bool bStuck = FUN_00254b40(D_0050CB10, D_0050DEF8[0], script);
+    script->UpdateCompareFlag(bStuck);
     return 0;
 }
 #else
