@@ -2065,11 +2065,16 @@ s32 FUN_002d55e8(u8* script) {
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandSetCameraParams(u8* script) __asm__("FUN_002d5628");
 s32 ProcessScriptCommandSetCameraParams(u8* script) {
+    struct CameraParams {
+        u8 pad_00[0xCC];
+        s32 m_param0;
+        s32 m_param1;
+    };
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 cam = FUN_002852a8(0);
-    *(s32*)(cam + 0xCC) = D_0050DEF8[0];
-    cam = FUN_002852a8(0);
-    *(s32*)(cam + 0xD0) = D_0050DEF8[1];
+    CameraParams* cam = reinterpret_cast<CameraParams*>(FUN_002852a8(0));
+    cam->m_param0 = D_0050DEF8[0];
+    cam = reinterpret_cast<CameraParams*>(FUN_002852a8(0));
+    cam->m_param1 = D_0050DEF8[1];
     return 0;
 }
 #else
@@ -2092,12 +2097,24 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5688);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d56f8(u8* script) {
+s32 ProcessScriptCommandSetPlayerWeaponAmmo(u8* script) __asm__("FUN_002d56f8");
+s32 ProcessScriptCommandSetPlayerWeaponAmmo(u8* script) {
+    struct WeaponSlot {
+        u8 pad_00[0x0C];
+        s32 m_ammo;
+        u8 pad_10[0x0C];
+    };
+    struct PlayerPedWeaponView {
+        u8 pad_00[0x574];
+        WeaponSlot m_weapons[13];
+        u8 pad_6E0[0xA9];
+        s8 m_currentWeapon;
+    };
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_0024a430();
-    s32 slot = ped + *(s8*)(ped + 0x789) * 0x1C + 0x574;
-    if (slot != 0 && D_0050DEF8[0] != 0) {
-        *(s32*)(slot + 0xC) = D_0050DEF8[0];
+    PlayerPedWeaponView* ped = reinterpret_cast<PlayerPedWeaponView*>(FUN_0024a430());
+    WeaponSlot* slot = &ped->m_weapons[ped->m_currentWeapon];
+    if (slot != NULL && D_0050DEF8[0] != 0) {
+        slot->m_ammo = D_0050DEF8[0];
     }
     return 0;
 }
@@ -2106,11 +2123,16 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d56f8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5760(u8* script) {
+s32 ProcessScriptCommandGetPedField68C(u8* script) __asm__("FUN_002d5760");
+s32 ProcessScriptCommandGetPedField68C(u8* script) {
+    struct PedObjectView {
+        u8 pad_00[0x68C];
+        s32 m_field68C;
+    };
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    D_0050DEF8[0] = *(s32*)(*obj + 0x68C);
+    PedObjectView** obj = reinterpret_cast<PedObjectView**>(FUN_00237fb0(ped));
+    D_0050DEF8[0] = (*obj)->m_field68C;
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
