@@ -415,6 +415,7 @@ void FUN_0010e320(u8*, u8);
 s8 FUN_0010e418(s32, u32);
 s32 FUN_0010e918(void);
 s32 FUN_0010e970(u32, s32);
+s32 SendIopAudioRpcCommand(u32 command, s32 value) __asm__("FUN_0010e970");
 void FUN_0010e9c8(s32, s32);
 s32 FUN_0010d598(s32);
 s32 FUN_0010d458(void*);
@@ -2061,9 +2062,9 @@ s32 FUN_0010e918(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0010e970(u32 param_1, s32 param_2) {
-    D_004CE300 = param_2;
-    FUN_0046ad58(D_004D3D40, param_1, 0, &D_004CE300, 0x10, &D_004CE300, 0x40, 0, 0);
+s32 SendIopAudioRpcCommand(u32 command, s32 value) {
+    D_004CE300 = value;
+    FUN_0046ad58(D_004D3D40, command, 0, &D_004CE300, 0x10, &D_004CE300, 0x40, 0, 0);
     return D_004CE300;
 }
 #else
@@ -2088,8 +2089,8 @@ void FUN_0010ea50(void) {
  * ================================================================ */
 
 #ifdef NON_MATCHING
-// luaB_print
-s32 FUN_0010ea70(void* L) {
+static s32 luaB_print(void* L) __asm__("FUN_0010ea70");
+static s32 luaB_print(void* L) {
     s32 n = FUN_00109770(L);
     FUN_00109f28(L, D_00499A30);
     FUN_0010a190(L, -0x2711);
@@ -2113,9 +2114,9 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ea70);
 #endif
 #ifdef NON_MATCHING
-// luaB_tonumber
-s32 FUN_0010ebb8(void* L) {
-    s32 base = (s32)FUN_0019a390(L, 2, 10.0f);
+static s32 luaB_tonumber(void* L) __asm__("FUN_0010ebb8");
+static s32 luaB_tonumber(void* L) {
+    s32 base = static_cast<s32>(FUN_0019a390(L, 2, 10.0f));
     if (base == 10) {
         FUN_0019a1c8(L, 1);
         if (FUN_00109a20(L, 1) != 0) {
@@ -2129,15 +2130,15 @@ s32 FUN_0010ebb8(void* L) {
             FUN_00199ca0(L, 2, D_00499A80);
         u64 n = FUN_00461aa8(s1, &s2, base);
         if (s1 != s2) {
-            while (D_004CB271[(u8)*s2] & 8)
+            while (D_004CB271[static_cast<u8>(*s2)] & 8)
                 s2++;
             if (*s2 == '\0') {
                 f32 value;
-                if ((s64)n < 0) {
-                    value = FUN_00443ae8((s64)((n >> 1) | (n & 1)));
+                if (static_cast<s64>(n) < 0) {
+                    value = FUN_00443ae8(static_cast<s64>((n >> 1) | (n & 1)));
                     value += value;
                 } else {
-                    value = FUN_00443ae8((s64)n);
+                    value = FUN_00443ae8(static_cast<s64>(n));
                 }
                 FUN_00109e80(L, value);
                 return 1;
