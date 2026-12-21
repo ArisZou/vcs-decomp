@@ -335,7 +335,7 @@ extern "C" {
     u8 FUN_0017f008(f32, CEntity*, s32, const CVectorPad*, u32);
     u32 FUN_002a7120(f32, f32, void*, u32);
     void FUN_002a7658(void*, s32);
-    u32 FUN_00312560(cAudioManager*, PowerUpAudioEvent*);
+    u32 CalcScrapeCollisionVolume(cAudioManager*, PowerUpAudioEvent*) __asm__("FUN_00312560");
     void FUN_003bb3d8(CPed*, s32);
     void FUN_003bb670(CPed*, s32, CPed*);
     void* FUN_0045cebc(void*, const void*, s32);
@@ -391,8 +391,8 @@ extern "C" {
     extern u16 D_004883BC;
     extern u32 D_004B57C0[];
     extern CVectorPad D_00520F00[5];
-    f32 FUN_00312b00(f32, f32, f32, f32);
-    f32 func_00312820(void*, s32, f32);
+    f32 NormalizeCollisionValue(f32 value, f32 minVal, f32 maxVal, f32 range) __asm__("FUN_00312b00");
+    f32 GetCollisionSoundStrength(void* ctx, s32 type, f32 value) __asm__("func_00312820");
     s32 FUN_003132b0(void);
     s32 FUN_00313318(void);
     f32 FUN_0044a548(f32);
@@ -4310,7 +4310,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312070);
 extern "C" void ProcessScrapeCollisionSound(cAudioManager* audio, PowerUpAudioEvent* event, u32 counter) __asm__("FUN_00312450");
 extern "C" void ProcessScrapeCollisionSound(cAudioManager* audio, PowerUpAudioEvent* event, u32 counter) {
     if (event->m_fLevel > 0.0016f) {
-        u32 volume = FUN_00312560(audio, event);
+        u32 volume = CalcScrapeCollisionVolume(audio, event);
         if (volume != 0) {
             f32 distance = CVectorSqrt(event->m_fDistanceSqr);
             audio->m_sQueueSample.m_fDistance = distance;
@@ -4339,37 +4339,37 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312450);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" u32 FUN_00312560(cAudioManager* audio, PowerUpAudioEvent* event) {
+extern "C" u32 CalcScrapeCollisionVolume(cAudioManager* audio, PowerUpAudioEvent* event) {
     u8 eventA = event->m_nEventA;
     u8 eventB = event->m_nEventB;
     f32 value;
     if (eventA == 2 || eventB == 2 || eventA == 0x19 || eventB == 0x19) {
-        value = FUN_00312b00(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
+        value = NormalizeCollisionValue(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
         audio->m_sQueueSample.m_nSampleIndex = 0xef;
-        audio->m_sQueueSample.m_nFrequency = (u32)FUN_0030c984(value * 13000.0f) + 35000;
+        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FUN_0030c984(value * 13000.0f)) + 35000;
         value = value * 55.0f;
     } else if (eventA == 0x13 || eventB == 0x13) {
-        value = FUN_00312b00(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
+        value = NormalizeCollisionValue(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
         audio->m_sQueueSample.m_nSampleIndex = 0x14;
-        audio->m_sQueueSample.m_nFrequency = (u32)FUN_0030c984(value * 6050.0f) + 16000;
+        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FUN_0030c984(value * 6050.0f)) + 16000;
         value = value * 30.0f;
     } else if (eventA == 3 || eventB == 3 || eventA == 4 || eventB == 4 ||
                eventA == 0x12 || eventB == 0x12 || eventA == 0x21 || eventB == 0x21) {
-        value = FUN_00312b00(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
+        value = NormalizeCollisionValue(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
         audio->m_sQueueSample.m_nSampleIndex = 0xaf;
-        audio->m_sQueueSample.m_nFrequency = (u32)FUN_0030c984(value * 3000.0f) + 5000;
+        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FUN_0030c984(value * 3000.0f)) + 5000;
         value = value * 55.0f;
     } else if (eventA == 0x11 || eventB == 0x11) {
         return 0;
     } else {
-        value = FUN_00312b00(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
+        value = NormalizeCollisionValue(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
         audio->m_sQueueSample.m_nSampleIndex = 0xfc;
-        audio->m_sQueueSample.m_nFrequency = (u32)FUN_0030c984(value * 10000.0f) + 10000;
+        audio->m_sQueueSample.m_nFrequency = static_cast<u32>(FUN_0030c984(value * 10000.0f)) + 10000;
         value = value * 40.0f;
     }
-    u32 volume = ((u32)(s32)value) & 0xff;
+    u32 volume = static_cast<u32>(static_cast<s32>(value)) & 0xff;
     if (event->m_nFadeInTicks < 2) {
-        volume = (volume * event->m_nFadeInTicks) >> 1 & 0xff;
+        volume = ((volume * event->m_nFadeInTicks) >> 1) & 0xff;
     }
     return volume;
 }
@@ -4379,7 +4379,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312560);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (split jump-table tail func_00312820)
-extern "C" f32 func_00312820(void* ctx, s32 type, f32 value) {
+extern "C" f32 GetCollisionSoundStrength(void* ctx, s32 type, f32 value) {
     (void)ctx;
     f32 result;
     f32 hi = 0.0f;
@@ -4387,36 +4387,36 @@ extern "C" f32 func_00312820(void* ctx, s32 type, f32 value) {
 
     switch (type) {
     case 0: case 1: case 5: case 26: case 31: case 34:
-        result = FUN_00312b00(value, 10.0f, 60.0f, 50.0f);
+        result = NormalizeCollisionValue(value, 10.0f, 60.0f, 50.0f);
         break;
     case 2: case 3: case 4: case 30:
         hi = 2.0f;
         simple = 1;
         break;
     case 6:
-        result = FUN_00312b00(value, 6.0f, 50.0f, 44.0f);
+        result = NormalizeCollisionValue(value, 6.0f, 50.0f, 44.0f);
         break;
     case 7: case 16:
-        result = FUN_00312b00(value, 0.1f, 10.0f, 9.9f);
+        result = NormalizeCollisionValue(value, 0.1f, 10.0f, 9.9f);
         break;
     case 8: case 11:
-        result = FUN_00312b00(value, 30.0f, 130.0f, 100.0f);
+        result = NormalizeCollisionValue(value, 30.0f, 130.0f, 100.0f);
         break;
     case 9:
-        result = FUN_00312b00(value, 20.0f, 100.0f, 80.0f);
+        result = NormalizeCollisionValue(value, 20.0f, 100.0f, 80.0f);
         break;
     case 10:
         hi = 4.0f;
         simple = 1;
         break;
     case 12: case 13: case 32:
-        result = FUN_00312b00(value, 1.0f, 10.0f, 9.0f);
+        result = NormalizeCollisionValue(value, 1.0f, 10.0f, 9.0f);
         break;
     case 14:
-        result = FUN_00312b00(value, 1.0f, 15.0f, 14.0f);
+        result = NormalizeCollisionValue(value, 1.0f, 15.0f, 14.0f);
         break;
     case 15:
-        result = FUN_00312b00(value, 8.0f, 50.0f, 42.0f);
+        result = NormalizeCollisionValue(value, 8.0f, 50.0f, 42.0f);
         break;
     case 17:
         hi = 20.0f;
@@ -4427,23 +4427,23 @@ extern "C" f32 func_00312820(void* ctx, s32 type, f32 value) {
         simple = 1;
         break;
     case 20:
-        result = FUN_00312b00(value, 1.0f, 4.0f, 3.0f);
+        result = NormalizeCollisionValue(value, 1.0f, 4.0f, 3.0f);
         break;
     case 21:
-        result = FUN_00312b00(value, 0.1f, 5.0f, 4.9f);
+        result = NormalizeCollisionValue(value, 0.1f, 5.0f, 4.9f);
         break;
     case 22:
-        result = FUN_00312b00(value, 0.1f, 40.0f, 39.9f);
+        result = NormalizeCollisionValue(value, 0.1f, 40.0f, 39.9f);
         break;
     case 24:
-        result = FUN_00312b00(value, 0.1f, 4.0f, 3.9f);
+        result = NormalizeCollisionValue(value, 0.1f, 4.0f, 3.9f);
         break;
     case 25:
         hi = 0.5f;
         simple = 1;
         break;
     case 27:
-        result = FUN_00312b00(value, 4.0f, 40.0f, 36.0f);
+        result = NormalizeCollisionValue(value, 4.0f, 40.0f, 36.0f);
         break;
     case 28:
         hi = 5.0f;
@@ -4453,7 +4453,7 @@ extern "C" f32 func_00312820(void* ctx, s32 type, f32 value) {
         return 0.0f;
     }
     if (simple) {
-        return FUN_00312b00(value, 0.0f, hi, hi);
+        return NormalizeCollisionValue(value, 0.0f, hi, hi);
     }
     return result;
 }
@@ -4484,12 +4484,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", func_00312AF8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" f32 FUN_00312b00(f32 a, f32 b, f32 c, f32 d) {
-    if (a > b) {
-        if (a > c) {
-            a = c;
+extern "C" f32 NormalizeCollisionValue(f32 value, f32 minVal, f32 maxVal, f32 range) {
+    if (value > minVal) {
+        if (value > maxVal) {
+            value = maxVal;
         }
-        return (a - b) / d;
+        return (value - minVal) / range;
     }
     return 0.0f;
 }
