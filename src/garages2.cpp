@@ -5778,12 +5778,14 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ce18);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041cf00(u8* script) {
+extern "C" s32 Script_GetCharPos(u8* script) __asm__("FUN_0041cf00");
+s32 Script_GetCharPos(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    PARAM_I(0) = *(s32*)(ped + 0x30);
-    PARAM_I(1) = *(s32*)(ped + 0x34);
-    PARAM_I(2) = *(s32*)(ped + 0x38);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    const CVectorPad& pos = ped->GetPosition();
+    PARAM_F(0) = pos.x;
+    PARAM_F(1) = pos.y;
+    PARAM_F(2) = pos.z;
     StoreParameters(script, 3);
     return 0;
 }
@@ -5811,23 +5813,26 @@ s32 FUN_0041d030(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041d0b8(u8* script) {
+extern "C" s32 Script_IsCharWalking(u8* script) __asm__("FUN_0041d0b8");
+s32 Script_IsCharWalking(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    s32 st = *(s32*)(ped + 0x8D4);
-    bool res = false;
-    if (st == 2 || st == 6 ||
-        (*(f32*)(ped + 0x140) * *(f32*)(ped + 0x140) +
-         *(f32*)(ped + 0x144) * *(f32*)(ped + 0x144) +
-         *(f32*)(ped + 0x148) * *(f32*)(ped + 0x148)) > 0.0f) {
-        if (st < 3) {
-            s32 s = *(s32*)(ped + 0x8C4);
-            if (s != 0x2B && s != 0x2C && s != 0x2D && FUN_00219d50(ped) == 0) {
-                res = true;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s32 moveState = ped->m_nMoveState;
+    bool result = false;
+    const CVectorPad& vel = ped->m_vecFrictionMoveSpeed;
+    f32 speedSqr = vel.x * vel.x + vel.y * vel.y + vel.z * vel.z;
+    if (moveState == CPed::PEDMOVE_WALK || moveState == CPed::PEDMOVE_THROWN || speedSqr > 0.0f) {
+        if (moveState < CPed::PEDMOVE_JOG) {
+            s32 pedState = ped->m_nPedState;
+            if (pedState != CPed::PED_JUMP &&
+                pedState != CPed::PED_CLIMB &&
+                pedState != CPed::PED_FALL &&
+                FUN_00219d50(ped) == 0) {
+                result = true;
             }
         }
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, result);
     return 0;
 }
 #else
@@ -5835,29 +5840,41 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d0b8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041d230(u8* script) {
+extern "C" s32 Script_GetCharScreenBoundingBox(u8* script) __asm__("FUN_0041d230");
+s32 Script_GetCharScreenBoundingBox(u8* script) {
     f32 rect[4];
     FUN_002bf1a8(rect);
     CollectParameters(script, 1);
-    f32* ped = (f32*)GetPed(PARAM_I(0));
-    s16 mi = *(s16*)((u8*)ped + 0x56);
-    s32 col = *(s32*)(*(s32*)(mi * 4 + D_00486518) + 0x14);
-    f32* off = (f32*)col;
-    f32 cx = ped[0] * off[0] + ped[4] * off[1] + ped[8] * off[2] + ped[12];
-    f32 cy = ped[1] * off[0] + ped[5] * off[1] + ped[9] * off[2] + ped[13];
-    f32 cz = ped[2] * off[0] + ped[6] * off[1] + ped[10] * off[2] + ped[14];
-    f32 r = *(f32*)(col + 0xC);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CMatrix& mat = ped->m_matrix;
+    s16 modelIndex = ped->m_nModelIndex;
+    u8** modelInfoTable = reinterpret_cast<u8**>(D_00486518);
+    u8* colModel = *reinterpret_cast<u8**>(modelInfoTable[modelIndex] + 0x14);
+    CVector* colOffset = reinterpret_cast<CVector*>(colModel);
+    f32 cx = mat.right.x * colOffset->x + mat.up.x * colOffset->y + mat.at.x * colOffset->z + mat.pos.x;
+    f32 cy = mat.right.y * colOffset->x + mat.up.y * colOffset->y + mat.at.y * colOffset->z + mat.pos.y;
+    f32 cz = mat.right.z * colOffset->x + mat.up.z * colOffset->y + mat.at.z * colOffset->z + mat.pos.z;
+    f32 radius = *reinterpret_cast<f32*>(colModel + 0xC);
     f32 tmp[4] = { cx, cy, cz, 0.0f };
-    FUN_002bf1d8(cx - r, cz + r, cx + r, cz - r, tmp);
-    rect[0] = tmp[0]; rect[1] = tmp[1]; rect[2] = tmp[2]; rect[3] = tmp[3];
+    FUN_002bf1d8(cx - radius, cz + radius, cx + radius, cz - radius, tmp);
+    rect[0] = tmp[0];
+    rect[1] = tmp[1];
+    rect[2] = tmp[2];
+    rect[3] = tmp[3];
     f32 pt[4] = { rect[0], cy, cz, 0.0f };
     s32 x1, x2, y1, y2, dummy;
     FUN_0025b6c8(script, pt, &x1, &dummy, &dummy, &dummy);
-    pt[0] = rect[2]; pt[1] = cy; pt[2] = cz;
+    pt[0] = rect[2];
+    pt[1] = cy;
+    pt[2] = cz;
     FUN_0025b6c8(script, pt, &dummy, &x2, &dummy, &dummy);
-    pt[0] = cx; pt[1] = cy; pt[2] = rect[1];
+    pt[0] = cx;
+    pt[1] = cy;
+    pt[2] = rect[1];
     FUN_0025b6c8(script, pt, &dummy, &dummy, &y1, &dummy);
-    pt[0] = cx; pt[1] = cy; pt[2] = rect[3];
+    pt[0] = cx;
+    pt[1] = cy;
+    pt[2] = rect[3];
     FUN_0025b6c8(script, pt, &dummy, &dummy, &dummy, &y2);
     PARAM_I(0) = x1;
     PARAM_I(1) = x2;
