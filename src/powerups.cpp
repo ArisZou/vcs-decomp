@@ -3829,11 +3829,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311350);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_003113e0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
-    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    obj->m_nHealth = (s8)D_0050DEF8[1];
-    obj->m_nFlags = (obj->m_nFlags & ~0x40000ULL) | 0x200ULL;
+extern "C" s32 ScriptCmd_SetObjectHealth(u8* pScript) __asm__("FUN_003113e0");
+extern "C" s32 ScriptCmd_SetObjectHealth(u8* pScript) {
+    FUN_00254b90(pScript, pScript + 0x10, 2, D_0050DEF8);
+    CObject* pObject = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    pObject->m_nHealth = (s8)D_0050DEF8[1];
+    pObject->m_nFlags = (pObject->m_nFlags & ~0x40000ULL) | 0x200ULL;
     return 0;
 }
 #else
@@ -3842,12 +3843,13 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003113e0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" s32 FUN_00311460(u8* p) {
-    u8* pIp = p + 0x10;
-    FUN_00254b90(p, pIp, 1, D_0050DEF8);
-    u8* obj = (u8*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    D_0050DEF8[0] = *(s8*)(obj + 0x1de);
-    FUN_00254f70(p, pIp, 1, D_0050DEF8);
+extern "C" s32 ScriptCmd_GetObjectHealth(u8* pScript) __asm__("FUN_00311460");
+extern "C" s32 ScriptCmd_GetObjectHealth(u8* pScript) {
+    u8* pIp = pScript + 0x10;
+    FUN_00254b90(pScript, pIp, 1, D_0050DEF8);
+    CObject* pObject = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    D_0050DEF8[0] = pObject->m_nHealth;
+    FUN_00254f70(pScript, pIp, 1, D_0050DEF8);
     return 0;
 }
 #else
@@ -3856,44 +3858,39 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311460);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_003114d8(u8* p) {
-    FUN_00254b90(p, p + 0x10, 10, D_0050DEF8);
+extern "C" s32 ScriptCmd_CreateObjectSegment(u8* pScript) __asm__("FUN_003114d8");
+extern "C" s32 ScriptCmd_CreateObjectSegment(u8* pScript) {
+    FUN_00254b90(pScript, pScript + 0x10, 10, D_0050DEF8);
 
-    f32* params = (f32*)D_0050DEF8;
-    f32 x1 = params[1];
-    f32 y1 = params[2];
-    f32 z1 = params[3];
-    if (z1 == -100.0f || z1 <= -250.0f) {
-        z1 = FUN_00196778(x1, y1);
+    f32* fParams = (f32*)D_0050DEF8;
+    CVector vecStart;
+    vecStart.x = fParams[1];
+    vecStart.y = fParams[2];
+    vecStart.z = fParams[3];
+    if (vecStart.z == -100.0f || vecStart.z <= -250.0f) {
+        vecStart.z = FUN_00196778(vecStart.x, vecStart.y);
     }
 
-    f32 x2 = *(f32*)&D_0050DF08;
-    f32 y2 = *(f32*)((u8*)&D_0050DF08 + 4);
-    f32 z2 = *(f32*)((u8*)&D_0050DF08 + 8);
-    if (z2 == -100.0f || z2 <= -250.0f) {
-        z2 = FUN_00196778(x2, y2);
+    f32* fPos2 = (f32*)&D_0050DF08;
+    CVector vecEnd;
+    vecEnd.x = fPos2[0];
+    vecEnd.y = fPos2[1];
+    vecEnd.z = fPos2[2];
+    if (vecEnd.z == -100.0f || vecEnd.z <= -250.0f) {
+        vecEnd.z = FUN_00196778(vecEnd.x, vecEnd.y);
     }
 
-    f32 radius = *(f32*)&D_0050DF14;
-    s32 entityHandle = *(s32*)((u8*)&D_0050DF14 + 4);
-    void* entity = NULL;
-    if (entityHandle != -1) {
-        entity = (void*)FUN_004717d0(D_00487A98, entityHandle);
+    f32 fRadius = *(f32*)&D_0050DF14;
+    s32 nEntityHandle = ((s32*)&D_0050DF14)[1];
+    void* pEntity = NULL;
+    if (nEntityHandle != -1) {
+        pEntity = (void*)FUN_004717d0(D_00487A98, nEntityHandle);
     }
-    s32 extra = *(s32*)&D_0050DF1C;
+    s32 nExtra = *(s32*)&D_0050DF1C;
 
-    CVector vec1;
-    vec1.x = x1;
-    vec1.y = y1;
-    vec1.z = z1;
-    CVector vec2;
-    vec2.x = x2;
-    vec2.y = y2;
-    vec2.z = z2;
-
-    s32 handle = D_0050DEF8[0];
-    D_0050DEF8[0] = FUN_00180568(radius, entity, handle, &vec1, &vec2, extra);
-    FUN_00254f70(p, p + 0x10, 1, D_0050DEF8);
+    s32 nHandle = D_0050DEF8[0];
+    D_0050DEF8[0] = FUN_00180568(fRadius, pEntity, nHandle, &vecStart, &vecEnd, nExtra);
+    FUN_00254f70(pScript, pScript + 0x10, 1, D_0050DEF8);
     return 0;
 }
 #else
