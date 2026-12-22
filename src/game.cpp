@@ -768,6 +768,37 @@ s32 FUN_003ba0c8(s32 bRestart) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CGame::ShutDownForRestart(void) {
+    FUN_002fa518(D_00520D60);
+    FUN_002435b8();
+    u8* player = D_004E4910;
+    for (s16 playerIndex = 0; playerIndex < 1; playerIndex++) {
+        FUN_002472b0(player);
+        player += 0x190;
+    }
+    FUN_0025dae0();
+    FUN_0025bb58();
+    FUN_00256a48(0);
+    FUN_00256b08();
+    FUN_0018f5d0();
+    FUN_0024d728();
+    FUN_002f4938();
+    FUN_003cb800();
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    FUN_00117110(D_0048F548);
+    FUN_0022be28();
+    FUN_0042c2e8();
+    FUN_003da448();
+    FUN_00166c68();
+    FUN_004740b0(D_00487A94);
+    FUN_0047e9c0(D_00487A98);
+    FUN_0047ea18(D_00487AA4);
+    FUN_0047ea70(D_00487AA8);
+}
+#else
 void FUN_003ba350(void) {
     FUN_002fa518(D_00520D60);
     FUN_002435b8();
@@ -797,6 +828,7 @@ void FUN_003ba350(void) {
     FUN_0047ea18(D_00487AA4);
     FUN_0047ea70(D_00487AA8);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (s6/s7/s8 GCSE register allocation diff only)
@@ -889,6 +921,141 @@ __asm__(".section .text\n\t.balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game", FUN_003ba478);
 #endif
 
+#ifdef NON_MATCHING
+namespace {
+struct AudioManagerState {
+    u8 pad00[0x12C];
+    u32 state;
+    u32 subState;
+};
+
+struct FrontEndState {
+    u8 pad00[0x1C];
+    s32 menuActive;
+    s32 gamePaused;
+};
+} // namespace
+
+void CGame::Process(void) {
+    if (D_0048A650 != 0) {
+        FUN_00255d88();
+        FUN_002559c8();
+        FUN_00378dd8(D_006F44D0);
+        FUN_003cbe90(D_006F44D0 + 0x30);
+        D_0051C395 = 0;
+        FUN_00378dd8(D_006F44D0);
+        FUN_003cbe90(D_006F44D0 + 0x30);
+        D_0048A650 = 0;
+    }
+    FUN_00284390();
+    AudioManagerState* audio = reinterpret_cast<AudioManagerState*>(D_0051C660);
+    if (audio->state == 1 && audio->subState == 0) {
+        FUN_002aac20(audio, 0);
+    }
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    FUN_00280450(D_0048F820);
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    FrontEndState* frontEnd = reinterpret_cast<FrontEndState*>(D_0048F820);
+    if (frontEnd->gamePaused == 0 && D_004CD11C == 0) {
+        if (D_00489F08 != 0) {
+            FUN_003ac960();
+            D_00489F08 = 0;
+        }
+        FUN_003b5138(FUN_00471400());
+    }
+    if (D_0048A650 == 0 && D_00486DF0 == 0) {
+        FUN_00367450(D_00488C60);
+        FUN_002f4d98();
+        FUN_003cb9d8();
+        FUN_002f4d98();
+    }
+    D_00488050 = 0;
+    if (D_0048F050 == NULL) {
+        FUN_0046ffb8();
+    }
+    FUN_002e4428(D_0048F050);
+    if (D_004CD2AC == 0 && D_004CD11C == 0) {
+        FUN_003dfc50();
+        FUN_002fcc38();
+        FUN_002fcc50();
+        FUN_002850b0();
+        if (D_0048A620 == 0) {
+            FUN_00228840();
+        }
+        if (D_0048A650 == 0) {
+            FUN_003e3720();
+        }
+        FUN_002559c8();
+        if (D_0048A650 == 0) {
+            FUN_00244d48();
+            FUN_003a6860();
+            FUN_0022d1f8();
+            FUN_002e9d00();
+            FUN_002a9578();
+            FUN_00407590();
+            FUN_002baf78();
+            FUN_0012c370();
+        }
+        FUN_00279240();
+        FUN_001e9c90();
+        FUN_002bd478(D_0051D7D0);
+        if (D_0048A650 == 0) {
+            FUN_002f4d98();
+            FUN_002afe80(1);
+            FUN_002f4d78();
+            FUN_002f4cf0();
+        }
+        FUN_002c0d88();
+        if (D_0048F820 == NULL) {
+            FUN_00472cf8();
+        }
+        frontEnd = reinterpret_cast<FrontEndState*>(D_0048F820);
+        if (frontEnd->menuActive == 0) {
+            FUN_003da278();
+        }
+        FUN_0025f140();
+        FUN_0018cd88();
+        FUN_00243730();
+        FUN_001878f0();
+        if (D_0048A650 == 0 && D_00486DF0 == 0) {
+            FUN_0023b260();
+        }
+        FUN_001933c0();
+        FUN_00408c30(D_00716600);
+        FUN_001dd978();
+        FUN_0025bba8();
+        FUN_0036afd0();
+        FUN_00167610();
+        FUN_00225b38();
+        FUN_001ccec0(D_00486838);
+        FUN_0040ce30();
+        if (D_0048A650 == 0 && D_0048A654 == 0) {
+            FUN_00378dd8(D_006F44D0);
+        }
+        FUN_0024c428();
+        FUN_00175620();
+        if (D_0048A650 == 0) {
+            FUN_0027e1c8();
+            FUN_0027c308();
+            FUN_0038d710();
+            FUN_0038d7a0();
+            FUN_002ef6a8(D_0051F710);
+        }
+        FUN_00430148();
+        FUN_0040a9e0();
+        FUN_00433008();
+        FUN_00433188();
+    }
+}
+
+s32 CGame::CanSeeWaterFromCurrArea(void) {
+    return (D_00489F7C == 0 || D_00489F7C == 4 || D_00489F7C == 2 || D_00489F7C == 1);
+}
+#else
 void FUN_003ba8d8(void) {
     if (D_0048A650 != 0) {
         FUN_00255d88();
@@ -1005,6 +1172,7 @@ void FUN_003ba8d8(void) {
 s32 FUN_003bacc0(void) {
     return (D_00489F7C == 0 || D_00489F7C == 4 || D_00489F7C == 2 || D_00489F7C == 1);
 }
+#endif
 
 s32 FUN_003bacf8(void) {
     return (D_00489F7C == 0 || D_00489F7C == 2 || D_00489F7C == 1);
