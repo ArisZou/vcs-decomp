@@ -229,8 +229,8 @@ extern "C" {
     void InitFXString(FXString* out, const char* str, void* tmp) __asm__("FUN_00471070");
 
     void CStats_Init(void) __asm__("FUN_00289c20");
-    void FUN_0028a270(s32 idx, s32 val);
-    void FUN_0028a298(s32 idx, s32 val);
+    void CStats_UpdateMaxArrayStat(s32 idx, s32 val) __asm__("FUN_0028a270");
+    void CStats_UpdateMinArrayStat(s32 idx, s32 val) __asm__("FUN_0028a298");
     void FUN_0028a2c0(s32 idx, s32 val);
     void FUN_0028a2f0(s32 idx, s32 val);
     void FUN_0028a320(s32 idx, s32 val);
@@ -239,7 +239,7 @@ extern "C" {
     void FUN_0028a3b0(s32 idx, s32 val);
     void FUN_0028a3e0(s32 idx, s32 val);
     void FUN_0028a410(s32 idx, s32 val);
-    void FUN_0028a440(s32 val);
+    void CStats_UpdateMinPosStat(s32 val) __asm__("FUN_0028a440");
     void FUN_0028a468(s32 val);
     void FUN_0028a490(s32 idx, s32 val);
     void FUN_0028a4c0(s32 idx, s32 val);
@@ -418,21 +418,41 @@ void CStats_Init(void) {
 INCLUDE_ASM("asm/nonmatchings/stats", FUN_00289c20);
 #endif
 
-void FUN_0028a270(s32 idx, s32 val) {
+#ifdef NON_MATCHING
+void CStats_UpdateMaxArrayStat(s32 idx, s32 val) {
     s32 cur = D_004CD468[idx];
     if (cur <= val) {
         cur = val;
     }
     D_004CD468[idx] = cur;
 }
+#else
+extern "C" void FUN_0028a270(s32 idx, s32 val) {
+    s32 cur = D_004CD468[idx];
+    if (cur <= val) {
+        cur = val;
+    }
+    D_004CD468[idx] = cur;
+}
+#endif
 
-void FUN_0028a298(s32 idx, s32 val) {
+#ifdef NON_MATCHING
+void CStats_UpdateMinArrayStat(s32 idx, s32 val) {
     s32 cur = D_007419F8[idx];
     if (val <= cur) {
         cur = val;
     }
     D_007419F8[idx] = cur;
 }
+#else
+extern "C" void FUN_0028a298(s32 idx, s32 val) {
+    s32 cur = D_007419F8[idx];
+    if (val <= cur) {
+        cur = val;
+    }
+    D_007419F8[idx] = cur;
+}
+#endif
 
 static inline void UpdateMinPosArray(s32* arr, s32 idx, s32 val) {
     s32* p = &arr[idx];
@@ -456,7 +476,8 @@ void FUN_0028a3b0(s32 idx, s32 val) { UpdateMinPosArray(D_00741AF0, idx, val); }
 void FUN_0028a3e0(s32 idx, s32 val) { UpdateMinPosArray(D_00741B10, idx, val); }
 void FUN_0028a410(s32 idx, s32 val) { UpdateMinPosArray(D_00741B20, idx, val); }
 
-void FUN_0028a440(s32 val) {
+#ifdef NON_MATCHING
+void CStats_UpdateMinPosStat(s32 val) {
     s32 cur = D_004CD4B8;
     if (cur == 0) {
         D_004CD4B8 = val;
@@ -467,6 +488,19 @@ void FUN_0028a440(s32 val) {
     }
     D_004CD4B8 = cur;
 }
+#else
+extern "C" void FUN_0028a440(s32 val) {
+    s32 cur = D_004CD4B8;
+    if (cur == 0) {
+        D_004CD4B8 = val;
+        return;
+    }
+    if (val <= cur) {
+        cur = val;
+    }
+    D_004CD4B8 = cur;
+}
+#endif
 
 void FUN_0028a468(s32 val) {
     s32 cur = D_004CD4BC;
