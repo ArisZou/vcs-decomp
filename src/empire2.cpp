@@ -1116,6 +1116,19 @@ extern "C" u8* FUN_002e5710(u8* self) {
     return self;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void RegisterClumpStreamingPointers(void* clump) __asm__("FUN_002e5740");
+void RegisterClumpStreamingPointers(void* clump) {
+    FUN_002c01f8(clump, (void*)FUN_002e56d8, NULL);
+}
+
+// Logic-verified against SLUS_215.90
+void UnregisterClumpStreamingPointers(void* clump) __asm__("FUN_002e5768");
+void UnregisterClumpStreamingPointers(void* clump) {
+    FUN_002c01f8(clump, (void*)FUN_002e5710, NULL);
+}
+#else
 extern "C" void FUN_002e5740(u8* self) {
     FUN_002c01f8(self, (void*)FUN_002e56d8, NULL);
 }
@@ -1123,6 +1136,7 @@ extern "C" void FUN_002e5740(u8* self) {
 extern "C" void FUN_002e5768(u8* self) {
     FUN_002c01f8(self, (void*)FUN_002e5710, NULL);
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -1167,6 +1181,21 @@ void EnsureStreamingMemory(u32 target, s64 force) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5790);
 #endif
 
+#ifdef NON_MATCHING
+struct StreamingTextureRef {
+    void** m_pHandle;
+};
+
+// Logic-verified against SLUS_215.90
+StreamingTextureRef* ReleaseTextureRasterData(StreamingTextureRef* texture) __asm__("FUN_002e58b8");
+StreamingTextureRef* ReleaseTextureRasterData(StreamingTextureRef* texture) {
+    if (*texture->m_pHandle != NULL) {
+        FUN_00408f20(*texture->m_pHandle);
+        *texture->m_pHandle = NULL;
+    }
+    return texture;
+}
+#else
 extern "C" u8* FUN_002e58b8(u8* self) {
     s32** p = (s32**)self;
     if (**p != 0) {
@@ -1175,6 +1204,7 @@ extern "C" u8* FUN_002e58b8(u8* self) {
     }
     return self;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -1317,7 +1347,7 @@ void CStreaming::RelocatePointers(void) {
 
         if (txdSlotIndex != -1) {
             TxdDef* def = D_00489ECC->GetSlot<TxdDef>(txdSlotIndex);
-            FUN_00346a10(def->texDict, (void*)FUN_002e58b8, NULL);
+            FUN_00346a10(def->texDict, (void*)ReleaseTextureRasterData, NULL);
         }
     }
 
