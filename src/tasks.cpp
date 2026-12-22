@@ -811,9 +811,21 @@ extern "C" {
     u32 RbTreeFindOrCreateEntry(u64 map = 0, s32 key = 0) __asm__("FUN_0021bf50");
     void RbTreeEraseByKey(u64 map = 0, s32 key = 0) __asm__("FUN_0021c048");
     void InitTaskSubObject(s32 holder = 0) __asm__("FUN_0021c1f8");
+#ifdef NON_MATCHING
+    void TaskSubsystemNoOpCallback1(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c238");
+#else
     void FUN_0021c238(u64 _a0 = 0, u64 _a1 = 0);
+#endif
+#ifdef NON_MATCHING
+    void TaskSubsystemNoOpCallback2(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c240");
+#else
     void FUN_0021c240(u64 _a0 = 0, u64 _a1 = 0);
+#endif
+#ifdef NON_MATCHING
+    void TaskSubsystemNoOpCallback3(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c248");
+#else
     void FUN_0021c248(u64 _a0 = 0, u64 _a1 = 0);
+#endif
     void FUN_0021c258(u64 _a0 = 0, u64 _a1 = 0);
     u64 SetTaskPendingFlag(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c260");
     void FlushTaskStreamingAndQueue(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c270");
@@ -4351,18 +4363,42 @@ void InitTaskSubObject(s32 holderPtr) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c1f8);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021C230);
 #endif
-void FUN_0021c238(u64 _a0, u64 _a1)
+#ifdef NON_MATCHING
+void TaskSubsystemNoOpCallback1(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+}
+#else
+extern "C" void FUN_0021c238(u64 _a0, u64 _a1)
 {
   return;
 }
-void FUN_0021c240(u64 _a0, u64 _a1)
+#endif
+#ifdef NON_MATCHING
+void TaskSubsystemNoOpCallback2(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+}
+#else
+extern "C" void FUN_0021c240(u64 _a0, u64 _a1)
 {
   return;
 }
-void FUN_0021c248(u64 _a0, u64 _a1)
+#endif
+#ifdef NON_MATCHING
+void TaskSubsystemNoOpCallback3(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+}
+#else
+extern "C" void FUN_0021c248(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
 __asm__(".word 0\n.word 0\n");
 void FUN_0021c258(u64 _a0, u64 _a1)
 {
@@ -4560,10 +4596,10 @@ void ResetTaskSubsystemsAndTimers(u64 unused0, u64 unused1)
   };
 
   FUN_00179230();
-  FUN_0021c248();
+  TaskSubsystemNoOpCallback3();
   FUN_00179268();
-  FUN_0021c238();
-  FUN_0021c240();
+  TaskSubsystemNoOpCallback1();
+  TaskSubsystemNoOpCallback2();
   FUN_0021cd18();
   FUN_002836b0();
 
