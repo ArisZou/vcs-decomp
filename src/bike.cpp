@@ -500,6 +500,22 @@ asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_00335b28);
 #endif
 
+#ifdef NON_MATCHING
+void CBike::GetComponentPosition(s32 nodeIdx, CVectorPad* out) {
+    void* frame = m_aBikeNodes[nodeIdx];
+    if (frame != NULL) {
+        CMatrix* mat = static_cast<CMatrix*>(FUN_001b50b0(frame));
+        CVectorPad tmp;
+        tmp.x = mat->pos.x;
+        tmp.y = mat->pos.y;
+        tmp.z = mat->pos.z;
+        out->x = tmp.x;
+        out->y = tmp.y;
+        out->z = tmp.z;
+        out->pad = tmp.pad;
+    }
+}
+#else
 extern "C" void FUN_00336100(CBike* self, s32 nodeIdx, CVectorPad* out) {
     void* frame = self->m_aBikeNodes[nodeIdx];
     if (frame != NULL) {
@@ -515,6 +531,7 @@ extern "C" void FUN_00336100(CBike* self, s32 nodeIdx, CVectorPad* out) {
         out->pad = tmp.pad;
     }
 }
+#endif
 
 extern "C" bool func_00336168(CBike* self, s32 nodeIdx) {
     return self->m_aBikeNodes[nodeIdx] != NULL;
@@ -730,12 +747,20 @@ INCLUDE_ASM("asm/nonmatchings/bike", func_00336448);
 
 INCLUDE_ASM("asm/nonmatchings/bike", func_00336C98);
 
+#ifdef NON_MATCHING
+void CBike::ReduceHornCounter(void) {
+    if (m_nCarHornTimer != 0) {
+        m_nCarHornTimer--;
+    }
+}
+#else
 extern "C" void FUN_00336ca0(CBike* self) {
     s32* timer = (s32*)((u8*)self + 0x2B4);
     if (*timer != 0) {
         (*timer)--;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2152,6 +2177,18 @@ void CBike::Teleport(const CVectorPad& pos) {
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_0033d388);
 #endif
 
+#ifdef NON_MATCHING
+void CBike::ResetSuspension(void) {
+    for (s32 i = 0; i < 2; i++) {
+        m_afWheelRotation[i] = 0.0f;
+        m_anWheelState[i] = 0;
+    }
+    for (s32 i = 0; i < 4; i++) {
+        m_afWheelSuspHeights[i] = 1.0f;
+        m_afWheelTimer[i] = 0.0f;
+    }
+}
+#else
 extern "C" void FUN_0033d548(CBike* self) {
     s32 i;
     for (i = 0; i < 2; i++) {
@@ -2163,6 +2200,7 @@ extern "C" void FUN_0033d548(CBike* self) {
         self->m_afWheelTimer[i] = 0.0f;
     }
 }
+#endif
 
 extern "C" void FUN_00345200(CBike* self);
 extern "C" s32 FUN_00346898(CBike* self, s32 bRear);

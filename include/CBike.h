@@ -199,6 +199,8 @@ public:
     void SetModelIndex(u32 modelIndex) __asm__("FUN_00335ab0");
     void SetupModelNodes(void) __asm__("FUN_00335ae0");
     void SetupSuspensionLines(void) __asm__("FUN_00335b28");
+    void GetComponentPosition(s32 nodeIdx, CVectorPad* out) __asm__("FUN_00336100");
+    void ReduceHornCounter(void) __asm__("FUN_00336ca0");
     void ProcessBuoyancy(void) __asm__("FUN_00336cb8");
     void ProcessControl(void) __asm__("FUN_00337208");
     s32 ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) __asm__("FUN_00343fa8");
