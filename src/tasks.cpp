@@ -680,7 +680,7 @@ extern "C" {
     u32 GetThreatEntity(s32 param_1 = 0) __asm__("FUN_00218b38");
 #endif
     struct S8_218b40 { f32 x, y; S8_218b40() {} };
-    S8_218b40 FUN_00218b40(s32 param_2);
+    S8_218b40 GetPedEventOrThreat(struct TaskPed* ped = 0) __asm__("FUN_00218b40");
     void SetPedRefEntity3AC(struct TaskPed* ped = 0, struct TaskMatrixEntity* entity = 0) __asm__("FUN_00218b58");
     struct TaskMatrixEntity* GetPedRefEntity3AC(struct TaskPed* ped = 0) __asm__("FUN_00218ba8");
     f32* GetPedPathNodePos(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218bc8");
@@ -688,10 +688,10 @@ extern "C" {
     void UpdatePedTaskTargetFromPath(struct TaskPed* ped = 0) __asm__("FUN_00218ce8");
     u64 CanPedUseTaskPathA(struct TaskPed* ped = 0) __asm__("FUN_00218d48");
     u64 CanPedUseTaskPathB(struct TaskPed* ped = 0) __asm__("FUN_00218db0");
-    void FUN_00218e18(s32 param_1 = 0);
-    void FUN_00218e38(u64 _a0 = 0, u64 _a1 = 0);
-    void FUN_00218e40(u64 _a0 = 0, u64 _a1 = 0);
-    u32 FUN_00218e48(s32 param_1 = 0, s32 param_2 = 0);
+    void UpdatePedLastPathNode(struct TaskPed* ped = 0) __asm__("FUN_00218e18");
+    void CPed_HandlePathNodeReached(struct TaskPed* ped = 0, s32 node = 0) __asm__("FUN_00218e38");
+    void CPed_HandlePathNodeRejected(struct TaskPed* ped = 0, s32 node = 0) __asm__("FUN_00218e40");
+    u32 IsPedNextPathNodeInvalid(struct TaskPed* ped = 0, s32 node = 0) __asm__("FUN_00218e48");
     u32 UpdatePedPathFindingState(struct TaskPed* ped = 0, u8 maxNodes = 0, u8* outFound = 0, u64 outArg = 0) __asm__("FUN_00218e90");
     void SetPedTaskTargetRadius(f32 radius = 0, struct TaskPed* ped = 0) __asm__("FUN_00218f20");
     f32 GetPedTaskTargetRadius(struct TaskPed* ped = 0) __asm__("FUN_00218f68");
@@ -699,7 +699,7 @@ extern "C" {
     void SetPedTaskFlag22(struct TaskPed* ped = 0) __asm__("FUN_00218ff0");
     void OffsetPedPathTargetZ(f32 zOffset = 0, struct TaskPed* ped = 0) __asm__("FUN_00219018");
     void SetPedTaskValue8A0(struct TaskPed* ped = 0, u32 value = 0) __asm__("FUN_00219078");
-    void CPed_SetLastPedState(s32 param_1 = 0, u32 param_2 = 0) __asm__("FUN_002190c0");
+    void CPed_SetLastPedState(struct TaskPed* ped = 0, u32 state = 0) __asm__("FUN_002190c0");
     u32 CheckPedTaskState(struct TaskPed* ped = 0) __asm__("FUN_002190c8");
     void RandomizePedStateFlag38(struct TaskPed* ped = 0) __asm__("FUN_00219148");
     s32 FUN_002191b0(u64 param_1 = 0, s32 param_2 = 0);
@@ -1144,7 +1144,8 @@ struct TaskPed {
   s32 taskSubState8A4;
   u8 pad_8A8[0x1C];
   s32 taskState8C4;
-  u8 pad_8C8[0x2C];
+  u32 m_nLastPedState;
+  u8 pad_8CC[0x28];
   s32 taskState8F4;
 };
 
@@ -2223,10 +2224,20 @@ u32 GetThreatEntity(s32 param_1)
 }
 #endif
 __asm__(".balign 8\n");
-S8_218b40 FUN_00218b40(s32 param_2)
+#ifdef NON_MATCHING
+S8_218b40 GetPedEventOrThreat(TaskPed* ped)
+{
+  S8_218b40 pos;
+  pos.x = ped->eventOrThreat[0];
+  pos.y = ped->eventOrThreat[1];
+  return pos;
+}
+#else
+extern "C" S8_218b40 FUN_00218b40(s32 param_2)
 {
   return *(S8_218b40 *)(param_2 + 0x460);
 }
+#endif
 #ifdef NON_MATCHING
 void SetPedRefEntity3AC(TaskPed* ped, TaskMatrixEntity* entity)
 {
@@ -2328,22 +2339,60 @@ u64 CanPedUseTaskPathB(TaskPed* ped)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218db0);
 #endif
-void FUN_00218e18(s32 param_1)
+#ifdef NON_MATCHING
+void UpdatePedLastPathNode(TaskPed* ped)
+{
+  if (D_0048A638 == 0) {
+    ped->taskValue404 = ped->taskValue408;
+  }
+}
+#else
+extern "C" void FUN_00218e18(s32 param_1)
 {
   if (D_0048A638 == 0) {
     *(u32 *)(param_1 + 0x404) = *(u32 *)(param_1 + 0x408);
   }
   return;
 }
-void FUN_00218e38(u64 _a0, u64 _a1)
+#endif
+#ifdef NON_MATCHING
+void CPed_HandlePathNodeReached(TaskPed* ped, s32 node)
+{
+  (void)ped;
+  (void)node;
+}
+#else
+extern "C" void FUN_00218e38(u64 _a0, u64 _a1)
 {
   return;
 }
-void FUN_00218e40(u64 _a0, u64 _a1)
+#endif
+#ifdef NON_MATCHING
+void CPed_HandlePathNodeRejected(TaskPed* ped, s32 node)
+{
+  (void)ped;
+  (void)node;
+}
+#else
+extern "C" void FUN_00218e40(u64 _a0, u64 _a1)
 {
   return;
 }
-u32 FUN_00218e48(s32 param_1, s32 param_2)
+#endif
+#ifdef NON_MATCHING
+u32 IsPedNextPathNodeInvalid(TaskPed* ped, s32 node)
+{
+  if (D_0048A638 != 0) {
+    return 0;
+  }
+  s32 nextNode = ped->taskValue408;
+  if (nextNode == 0 || nextNode == node || nextNode == ped->taskValue404) {
+    return 1;
+  }
+  return 0;
+}
+#else
+extern "C" u32 FUN_00218e48(s32 param_1, s32 param_2)
 {
   s32 iVar1;
   
@@ -2356,6 +2405,7 @@ u32 FUN_00218e48(s32 param_1, s32 param_2)
   }
   return 0;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u32 UpdatePedPathFindingState(TaskPed* ped, u8 maxNodes, u8* outFound, u64 outArg)
@@ -2453,11 +2503,18 @@ void SetPedTaskValue8A0(TaskPed* ped, u32 value)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219078);
 #endif
+#ifdef NON_MATCHING
+void CPed_SetLastPedState(TaskPed* ped, u32 state)
+{
+  ped->m_nLastPedState = state;
+}
+#else
 extern "C" void FUN_002190c0(s32 param_1, u32 param_2)
 {
   *(u32 *)(param_1 + 0x8c8) = param_2;
   return;
 }
+#endif
 __asm__(".balign 8\n");
 struct TaskEntityVtable {
   u8 pad_00[0x08];
@@ -2598,7 +2655,7 @@ void SetPedState(TaskPed* ped, s32 newState) {
   }
 
   if (newState == 0x32) {
-    CPed_SetLastPedState((s32)ped, 0x32);
+    CPed_SetLastPedState(ped, 0x32);
   }
 
   if (newState == 0x11) {
