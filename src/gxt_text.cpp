@@ -3613,6 +3613,17 @@ extern "C" void func_00401958(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void ClampDecrementU16_00401960(u32 unused, u8* data) __asm__("func_00401960");
+void ClampDecrementU16_00401960(u32 unused, u8* data) {
+    u16* value = reinterpret_cast<u16*>(data + 0x77E);
+    if (*value >= 11) {
+        *value = static_cast<u16>(*value - 10);
+    } else {
+        *value = 0;
+    }
+}
+#else
 void func_00401960(u32 a, u8* b) {
     if (*(u16*)(b + 0x77E) >= 0xB) {
         *(u16*)(b + 0x77E) = *(u16*)(b + 0x77E) - 0xA;
@@ -3620,6 +3631,7 @@ void func_00401960(u32 a, u8* b) {
         *(u16*)(b + 0x77E) = 0;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void StaticInit_ShelterDisplacements(s32 initialize, s32 priority) {
@@ -3635,6 +3647,17 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401980);
 
 void FUN_004019b0(void) { StaticInit_ShelterDisplacements(1, 0xFFFF); }
 
+#ifdef NON_MATCHING
+CListBlock* CListBlock_Init(CListBlock* block) __asm__("FUN_004019d0");
+CListBlock* CListBlock_Init(CListBlock* block) {
+    block->m_nField0C = 0;
+    block->m_pEntries = NULL;
+    block->m_nCount = 0;
+    block->m_pNext = NULL;
+    block->m_pPrev = NULL;
+    return block;
+}
+#else
 void* FUN_004019d0(void* p) {
     u32* w = (u32*)p;
     w[3] = 0;
@@ -3645,7 +3668,28 @@ void* FUN_004019d0(void* p) {
     return p;
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+void CListBlock_Destroy(CListBlock* block, u32 flags) __asm__("FUN_004019f0");
+void CListBlock_Destroy(CListBlock* block, u32 flags) {
+    if (block->m_pPrev != NULL) {
+        block->m_pPrev->m_pNext = block->m_pNext;
+    }
+    if (block->m_pNext != NULL) {
+        block->m_pNext->m_pPrev = block->m_pPrev;
+    }
+    u8* entries = block->m_pEntries;
+    block->m_pNext = NULL;
+    block->m_pPrev = NULL;
+    if (entries != NULL) {
+        FUN_002bc9f8(FUN_002bb658(), block->m_pEntries);
+    }
+    if (flags & 1) {
+        FUN_002bd1a8(block);
+    }
+}
+#else
 void FUN_004019f0(u32* p, u32 flags) {
     if ((u32*)p[1] != NULL) {
         *(u32*)p[1] = p[0];
@@ -3663,6 +3707,7 @@ void FUN_004019f0(u32* p, u32 flags) {
         FUN_002bd1a8(p);
     }
 }
+#endif
 
 void FUN_00401a78(u32* p, s32 count) {
     if (p[4] != 0) {
