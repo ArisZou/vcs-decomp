@@ -1800,10 +1800,19 @@ void FUN_0026e948(s32 self) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void SetWaterModeAndRebuild(void* self, u32 mode) __asm__("FUN_0026e998");
+void SetWaterModeAndRebuild(void* self, u32 mode) {
+    (void)self;
+    D_004874C0 = mode;
+    FUN_0026ea28();
+}
+#else
 void FUN_0026e998(void* a0, u32 a1) {
     D_004874C0 = a1;
     FUN_0026ea28();
 }
+#endif
 
 #ifdef NON_MATCHING
 void InitWaterWaveMaps(void) __asm__("FUN_0026e9b8");
@@ -2067,9 +2076,16 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026f1a8);
 #endif
 
+#ifdef NON_MATCHING
+u32 GetWaterTextureHandle(void) __asm__("FUN_0026f348");
+u32 GetWaterTextureHandle(void) {
+    return D_004874F8;
+}
+#else
 u32 FUN_0026f348(void) {
     return (u32)D_004874F8;
 }
+#endif
 
 #ifdef NON_MATCHING
 void UpdateWaterWaves(void) __asm__("FUN_0026f358");
@@ -2299,6 +2315,16 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026f550);
 #endif
 
+#ifdef NON_MATCHING
+void RenderWaterEffects(void) __asm__("FUN_0026fef8");
+void RenderWaterEffects(void) {
+    if (D_004CD428 != 0) {
+        FUN_0026fff8();
+        FUN_002702c0();
+        FUN_00270550();
+    }
+}
+#else
 void FUN_0026fef8(void) {
     if (D_004CD428 != 0) {
         FUN_0026fff8();
@@ -2306,6 +2332,7 @@ void FUN_0026fef8(void) {
         FUN_00270550();
     }
 }
+#endif
 
 void FUN_0026ff30(void) {
 }
