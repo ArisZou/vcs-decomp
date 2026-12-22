@@ -248,9 +248,9 @@ extern "C" {
     s32 CStats_FindMaxPref(void) __asm__("FUN_0028a578");
     s32 CStats_FindMinPref(void) __asm__("FUN_0028a5c8");
     void CStats_IncrementStat4CD484(void) __asm__("FUN_0028a618");
-    void FUN_0028a630(void);
-    void FUN_0028a648(void);
-    void FUN_0028a660(s32 val);
+    void CStats_IncrementStat4CD488(void) __asm__("FUN_0028a630");
+    void CStats_IncrementStat4CD498(void) __asm__("FUN_0028a648");
+    void CStats_UpdateMaxStat4CD490(s32 val) __asm__("FUN_0028a660");
     void FUN_0028a678(s32 val);
     void FUN_0028a690(s32 val);
     FXString* FindCriminalRatingString(FXString* out) __asm__("FUN_0028a6b0");
@@ -631,21 +631,43 @@ extern "C" void FUN_0028a618(void) {
 }
 #endif
 
-void FUN_0028a630(void) {
+#ifdef NON_MATCHING
+void CStats_IncrementStat4CD488(void) {
     D_004CD488++;
 }
+#else
+extern "C" void FUN_0028a630(void) {
+    D_004CD488++;
+}
+#endif
 
-void FUN_0028a648(void) {
+#ifdef NON_MATCHING
+void CStats_IncrementStat4CD498(void) {
     D_004CD498++;
 }
+#else
+extern "C" void FUN_0028a648(void) {
+    D_004CD498++;
+}
+#endif
 
-void FUN_0028a660(s32 val) {
+#ifdef NON_MATCHING
+void CStats_UpdateMaxStat4CD490(s32 val) {
     s32 cur = D_004CD490;
     if (cur <= val) {
         cur = val;
     }
     D_004CD490 = cur;
 }
+#else
+extern "C" void FUN_0028a660(s32 val) {
+    s32 cur = D_004CD490;
+    if (cur <= val) {
+        cur = val;
+    }
+    D_004CD490 = cur;
+}
+#endif
 
 void FUN_0028a678(s32 val) {
     s32 cur = D_004CD494;
