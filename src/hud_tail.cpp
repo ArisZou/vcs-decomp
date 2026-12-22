@@ -264,6 +264,11 @@ struct TextSpriteMessage {
     char m_szText[0x114]; // 0x0C..0x11F
 };
 
+union CallbackTableEntry {
+    s32 m_nCount;
+    void (*m_pCallback)(void);
+};
+
 struct FrontendCustomWidget : CFrontendWidget {
     u8 m_pad2C[0xDC - 0x2C];                // 0x2C..0xDB
     s32 m_nUnkDC;                           // 0xDC
@@ -310,7 +315,7 @@ s32   LuaGetHandleStateByte250(void* luaState) __asm__("FUN_00442308");
 s32   LuaScaleHandleFrictionMoveSpeed(void* luaState) __asm__("FUN_004423e8");
 s32   LuaDampHandleFrictionMoveSpeed(void* luaState) __asm__("FUN_00442470");
 s32   LuaDampHandleFrictionMoveSpeedByParam(void* luaState) __asm__("FUN_00442530");
-s32   FUN_00442f58(void*);
+s32   LuaTextSprite_Order(void* luaState) __asm__("FUN_00442f58");
 u32   FUN_00445d28(s32, EhRegContext*);
 void  FUN_00445db0(s32, EhRegContext*, EhRegContext*);
 EhFrameListNode* FUN_00447180(u32);
@@ -420,18 +425,18 @@ s32 LuaTextSprite_Option(void*) __asm__("FUN_00442da8");
 s32 LuaTextSprite_Style(void*) __asm__("FUN_00442e38");
 s32 LuaTextSprite_Remove(void*) __asm__("FUN_00442ec8");
 s32 FUN_00442f10(void);
-void FUN_00443078(u32, u32);
+void RegisterPrintNowMessage(u32, u32) __asm__("FUN_00443078");
 u8* FUN_004465c0(u8*, u32*);
 void Font_SetScale(float) __asm__("FUN_003f40b0");
 void FUN_003f4090(s32);
 void FUN_0045e370(void);
 void FUN_0046d928(u32);
-void FUN_00443128(void);
-void FUN_004430d0(void);
+void RunShutdownCallbacks(void) __asm__("FUN_00443128");
+void RunStartupCallbacks(void) __asm__("FUN_004430d0");
 void* FUN_00445790(void);
 void FUN_004405b0(int);
 void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget*) __asm__("FUN_004405b0");
-void FUN_004430b0(void);
+void InitialisePrintNowMessage(void) __asm__("FUN_004430b0");
 void FUN_004431d8(void);
 void FUN_004438e8(u32);
 void FUN_00445660(void);
@@ -494,13 +499,13 @@ extern u8 D_006EE2A0;
 extern u8 D_006EE2A8;
 extern u8 D_006EE248;
 extern VehicleColourTableMgr* D_0048F04C;
-extern u32 D_0048EDE4[];
+extern CallbackTableEntry D_0048EDE4[];
 u64   FUN_00444c10(u64, u64);
 u64   FUN_00445188(u64);
 f32   FrontendCustomWidget_GetSelectedItemY(FrontendCustomWidget*) __asm__("FUN_0043feb8");
 s32   FUN_00441158(void*);
 s32   LuaGetHandleModelIndex(void* luaState) __asm__("FUN_004425f0");
-s32   FUN_00442fe0(void*);
+s32   LuaTextSprite_Flash(void* luaState) __asm__("FUN_00442fe0");
 u64   FUN_00443a50(s64);
 s32   FUN_00445240(u64);
 s32   FUN_004452d8(u64);
@@ -2700,18 +2705,18 @@ s32 FUN_00442f10(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00442f58(void* param_1) {
-    u8* p = (u8*)LuaTextSprite_GetUserData(param_1);
-    if (p == NULL) {
+s32 LuaTextSprite_Order(void* luaState) {
+    TextSprite* sprite = static_cast<TextSprite*>(LuaTextSprite_GetUserData(luaState));
+    if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(param_1) < 2) {
-        f32 value = FUN_002e0928(p);
-        FUN_00109e80(param_1, value);
+    if (FUN_00109770(luaState) < 2) {
+        f32 value = FUN_002e0928(sprite);
+        FUN_00109e80(luaState, value);
         return 1;
     }
-    f32 value = FUN_0019a318(param_1, 2);
-    FUN_002e08c0(p, value);
+    f32 value = FUN_0019a318(luaState, 2);
+    FUN_002e08c0(sprite, value);
     return 0;
 }
 #else
@@ -2719,18 +2724,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442f58);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00442fe0(void* param_1) {
-    u8* p = (u8*)LuaTextSprite_GetUserData(param_1);
-    if (p == NULL) {
+s32 LuaTextSprite_Flash(void* luaState) {
+    TextSprite* sprite = static_cast<TextSprite*>(LuaTextSprite_GetUserData(luaState));
+    if (sprite == NULL) {
         return 0;
     }
-    if (FUN_00109770(param_1) < 2) {
-        s32 value = FUN_0024c3a0(p);
-        FUN_00109e80(param_1, (f32)value);
+    if (FUN_00109770(luaState) < 2) {
+        s32 value = static_cast<s32>(FUN_0024c3a0(sprite));
+        FUN_00109e80(luaState, static_cast<f32>(value));
         return 1;
     }
-    f32 value = FUN_0019a318(param_1, 2);
-    FUN_0024c338(p, (s32)value);
+    s32 value = static_cast<s32>(FUN_0019a318(luaState, 2));
+    FUN_0024c338(sprite, value);
     return 0;
 }
 #else
@@ -2739,21 +2744,36 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442fe0);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00443070);
 
-void FUN_00443078(u32 param_1, u32 param_2) {
+#ifdef NON_MATCHING
+void RegisterPrintNowMessage(u32 enabled, u32 messageId) {
+    if (messageId == 0xFFFF && enabled != 0) {
+        D_00718E50 = 0x33;
+        D_0072A65C = reinterpret_cast<u32>(D_004C94C8);
+    }
+}
+#else
+extern "C" void FUN_00443078(u32 param_1, u32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
         D_00718E50 = 0x33;
         D_0072A65C = (u32)D_004C94C8;
     }
 }
+#endif
 
 __asm__(".balign 8\n");
-void FUN_004430b0(void) {
+#ifdef NON_MATCHING
+void InitialisePrintNowMessage(void) {
+    RegisterPrintNowMessage(1, 0xFFFF);
+}
+#else
+extern "C" void FUN_004430b0(void) {
     FUN_00443078(1, 0xFFFF);
 }
+#endif
 
 #ifdef NON_MATCHING
-void FUN_004430d0(void) {
-    while (*D_0048A9D0 != 0) {
+void RunStartupCallbacks(void) {
+    while (*D_0048A9D0 != NULL) {
         void (*callback)(void) = *D_0048A9D0++;
         callback();
     }
@@ -2764,16 +2784,16 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004430d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_00443128(void) {
-    s32 count = (s32)D_0048EDE4[0];
+void RunShutdownCallbacks(void) {
+    s32 count = D_0048EDE4[0].m_nCount;
     if (count == -1) {
         count = 0;
-        for (s32 i = 1; D_0048EDE4[i] != 0; i++) {
+        for (s32 i = 1; D_0048EDE4[i].m_nCount != 0; i++) {
             count = i;
         }
     }
     for (s32 i = count; i > 0; i--) {
-        ((void (*)(void))D_0048EDE4[i])();
+        D_0048EDE4[i].m_pCallback();
     }
 }
 #else
@@ -2784,7 +2804,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443128);
 void FUN_004431d8(void) {
     if (D_00718E58 == 0) {
         D_00718E58 = 1;
-        return FUN_00443128();
+        return RunShutdownCallbacks();
     }
 }
 #else
@@ -2996,7 +3016,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004431f8);
 
 #ifdef NON_MATCHING
 void FUN_004438e8(u32 param_1) {
-    FUN_004430d0();
+    RunStartupCallbacks();
     FUN_0045e370();
     return FUN_0046d928(param_1);
 }
