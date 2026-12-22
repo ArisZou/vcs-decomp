@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+import argparse
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+EXTS = {".c", ".cpp", ".cc", ".cxx", ".h", ".hpp"}
+
+BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+LINE_COMMENT_RE = re.compile(r"//[^\n]*")
+ASM_STR_RE = re.compile(r"\b__asm__\s*\([^)]*\)")
+INCLUDE_ASM_RE = re.compile(r"\bINCLUDE_ASM\s*\(")
+
+GHIDRA_VAR_RE = re.compile(
+    r"\b(?:"
+    r"p{0,3}[uifdbclsw]Var\d+|"
+    r"param_\d+|"
+    r"local_[0-9A-Fa-f]+|"
+    r"auStack_[0-9A-Fa-f]+|"
+    r"unaff_[A-Za-z0-9_]+|"
+    r"extraout_[A-Za-z0-9_]+|"
+    r"in_(?:[avts]\d|f\d+|ra|sp|gp|fp|zero|lo|hi|stack_[0-9A-Fa-f]+|register_[0-9A-Fa-f]+)|"
+    r"undefined\d*"
+    r")\b"
+)
+RAW_OFFSET_RE = re.compile(
+    r"\b(?:field|unk)_[0-9A-Fa-f]+\b|\*\s*\([^)]+\*\s*\)\s*\("
+)
+RAW_SYM_RE = re.compile(r"\b(?:D|DAT|FUN|func|LAB)_[0-9A-Fa-f]{6,8}\b")
+
+
+@dataclass
+class FileStats:
+    path: str
+    code_lines: int = 0
+    extern_lines: int = 0
+    t1_clean: int = 0
+    t2_clean: int = 0
+    t3_clean: int = 0
+    asm_standalone: int = 0
+    asm_fallback: int = 0
+    raw_syms: int = 0
+
+    def pct(self, val: int) -> float:
+        return (val / self.code_lines * 100.0) if self.code_lines else 100.0
+
+
+def analyze_file(path: Path) -> FileStats:
+    st = FileStats(path=str(path))
+    text = path.read_text(errors="ignore")
+    # Preserve line count when stripping block comments.
+    text = BLOCK_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+
+    pp_stack: list[list] = []  # [is_non_matching, in_else]
+    in_extern_block = False
+    extern_depth = 0
+    brace_depth = 0
+
+    for raw_line in text.splitlines():
+        line = LINE_COMMENT_RE.sub("", raw_line).strip()
+        if not line:
+            continue
+
+        # Track #ifdef NON_MATCHING ... #else ... #endif
+        if line.startswith("#"):
+            if re.match(r"^#\s*if(?:n?def)?\b", line):
+                pp_stack.append(["NON_MATCHING" in line, False])
+            elif re.match(r"^#\s*else\b", line) and pp_stack:
+                pp_stack[-1][1] = True
+            elif re.match(r"^#\s*endif\b", line) and pp_stack:
+                pp_stack.pop()
+            continue
+
+        if INCLUDE_ASM_RE.search(line):
+            if any(is_nm and in_else for is_nm, in_else in pp_stack):
+                st.asm_fallback += 1
+            else:
+                st.asm_standalone += 1
+            continue
+
+        # Track extern "C" { ... } boilerplate depth
+        if re.match(r'^extern\s+"C"\s*\{', line):
+            in_extern_block = True
+            extern_depth = brace_depth
+            brace_depth += line.count("{") - line.count("}")
+            st.extern_lines += 1
+            continue
+
+        if in_extern_block and brace_depth == extern_depth + 1 and line.endswith(";"):
+            st.extern_lines += 1
+        elif line.startswith("extern ") and line.endswith(";"):
+            st.extern_lines += 1
+
+        brace_depth += line.count("{") - line.count("}")
+        if in_extern_block and brace_depth <= extern_depth:
+            in_extern_block = False
+
+        # Skip pure brace/punctuation lines from the denominator
+        if not re.search(r"[A-Za-z0-9_]", line):
+            continue
+
+        st.code_lines += 1
+        cleaned = ASM_STR_RE.sub(" ", line)
+
+        has_var = bool(GHIDRA_VAR_RE.search(cleaned))
+        has_off = bool(RAW_OFFSET_RE.search(cleaned))
+        syms = RAW_SYM_RE.findall(cleaned)
+        st.raw_syms += len(syms)
+        has_sym = bool(syms)
+
+        if not has_var:
+            st.t1_clean += 1
+            if not has_off:
+                st.t2_clean += 1
+                if not has_sym:
+                    st.t3_clean += 1
+
+    return st
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Honest tiered cleanliness audit for C/C++ decomp.")
+    ap.add_argument("paths", nargs="*", default=["src"], help="Directories to scan (default: src)")
+    ap.add_argument("-n", "--top", type=int, default=20, help="Files to show per table (default: 20)")
+    ap.add_argument("--all", action="store_true", help="Print all files instead of top/bottom N")
+    ap.add_argument("--min-lines", type=int, default=20, help="Ignore tiny files in ranking (default: 20)")
+    args = ap.parse_args()
+
+    stats: list[FileStats] = []
+    for root in map(Path, args.paths):
+        if not root.exists():
+            continue
+        for p in sorted(root.rglob("*")):
+            if p.suffix in EXTS and p.is_file():
+                stats.append(analyze_file(p))
+
+    tot = FileStats(path="TOTAL")
+    for s in stats:
+        tot.code_lines += s.code_lines
+        tot.extern_lines += s.extern_lines
+        tot.t1_clean += s.t1_clean
+        tot.t2_clean += s.t2_clean
+        tot.t3_clean += s.t3_clean
+        tot.asm_standalone += s.asm_standalone
+        tot.asm_fallback += s.asm_fallback
+        tot.raw_syms += s.raw_syms
+
+    fully_named_files = sum(1 for s in stats if s.code_lines > 0 and s.t3_clean == s.code_lines and s.asm_standalone == 0)
+    no_asm_files = sum(1 for s in stats if s.asm_standalone == 0)
+
+    print(f"\n=== Cleanliness Audit ({len(stats)} files, {tot.code_lines:,} code lines) ===")
+    print(f"  Tier 1 — No Ghidra locals:     {tot.pct(tot.t1_clean):6.2f}%  ({tot.t1_clean:,} / {tot.code_lines:,})")
+    print(f"  Tier 2 — + No raw offsets:     {tot.pct(tot.t2_clean):6.2f}%  ({tot.t2_clean:,} / {tot.code_lines:,})")
+    print(f"  Tier 3 — + Fully named (real): {tot.pct(tot.t3_clean):6.2f}%  ({tot.t3_clean:,} / {tot.code_lines:,})")
+    print(f"  extern/decl boilerplate:       {tot.extern_lines:,} lines ({tot.pct(tot.extern_lines):.1f}%)")
+    print(f"  INCLUDE_ASM stubs:             {tot.asm_standalone:,} standalone | {tot.asm_fallback:,} NON_MATCHING fallbacks")
+    print(f"  Raw D_/FUN_/LAB_ hits:         {tot.raw_syms:,}")
+    print(f"  Files with 0 standalone ASM:   {no_asm_files} / {len(stats)}")
+    print(f"  Files 100% Tier-3 clean:       {fully_named_files} / {len(stats)}")
+
+    def show_table(title: str, rows: list[FileStats]):
+        print(f"\n=== {title} ===")
+        print(f"{'File':<34} {'Lines':>6} {'T1%':>6} {'T2%':>6} {'T3%':>6} {'ASM':>4} {'Syms':>6} {'Ext':>5}")
+        print("-" * 80)
+        for s in rows:
+            print(
+                f"{s.path:<34} {s.code_lines:>6} {s.pct(s.t1_clean):>5.1f}% "
+                f"{s.pct(s.t2_clean):>5.1f}% {s.pct(s.t3_clean):>5.1f}% "
+                f"{s.asm_standalone:>4} {s.raw_syms:>6} {s.extern_lines:>5}"
+            )
+
+    eligible = [s for s in stats if s.code_lines >= args.min_lines]
+    by_dirty = sorted(eligible, key=lambda s: (s.pct(s.t3_clean), -s.raw_syms))
+
+    if args.all:
+        show_table("All Files (sorted by Tier 3%)", by_dirty)
+    else:
+        show_table(f"Dirtiest {args.top} Files (by Tier 3%, min {args.min_lines} lines)", by_dirty[:args.top])
+        show_table(f"Cleanest {args.top} Files (by Tier 3%, min {args.min_lines} lines)", list(reversed(by_dirty[-args.top:])))
+
+
+if __name__ == "__main__":
+    main()

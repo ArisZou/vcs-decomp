@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+import argparse
+import difflib
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+EXTS = {".c", ".cpp", ".cc", ".cxx", ".h", ".hpp"}
+
+# Maps canonical C++ name -> (raw linker symbol, [known duplicate aliases])
+# Only confirmed, unambiguous symbols are enabled by default.
+CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
+    # --- Globals ---
+    "m_snTimeInMilliseconds": ("D_004CD104", []),
+    "ms_fTimeStep": ("D_004CD110", ["gTimeStep"]),
+    # NOTE: "gModelInfo" is intentionally omitted (collides with D_00481960).
+    "ms_modelInfoPtrs": ("D_00486518", ["gModelInfoPtrs"]),
+    "PlayerInFocus": ("D_004CD128", []),
+    "ms_numModelInfos": ("D_004CD10C", ["gModelInfoCount", "gNumModelInfos"]),
+    "gPlayers": ("D_004E4910", ["g_Players", "D_004E4910_Players", "D_004E4910_PlayerInfo"]),
+    "TheCamera": ("D_006F44D0", []),
+    "DMAudio": ("D_00520D60", ["gAudioManager"]),
+    "AudioManager": ("D_00514A90", []),
+    "ScriptParams": ("D_0050DEF8", []),
+    "m_FrameCounter": ("D_004CD124", []),
+    "gGameState": ("D_0048F820", []),
+    "gTextObject": ("D_0048A2A0", []),
+    "ms_pVehiclePool": ("D_00487A98", []),
+    "ms_pPedPool": ("D_00487A94", []),
+    "ms_pObjectPool": ("D_00487AA4", []),
+    "TheHud": ("D_0048F374", ["gHud"]),
+    "gAnimManager": ("D_0048F048", ["gPedAnimGroup"]),
+    "TheZones": ("D_00488C60", ["gTheZones"]),
+    "gTimeCycle": ("D_00486838", []),
+    "gThePaths": ("D_00487490", ["g_pThePaths"]),
+    "gRadar": ("D_0048F548", ["gWeapon2State1AF0"]),
+    # --- Functions ---
+    "FindPlayerPed": ("FUN_0024a430", []),
+    "GetRandomNumber": ("FUN_00408058", ["ParkMillerRand"]),
+    "AllocMemory": ("FUN_002bd148", ["OperatorNew"]),
+    "FreeMemory": ("FUN_002bd1a8", ["OperatorDelete"]),
+    "GetPad": ("FUN_002852a8", []),
+    "FloatToInt": ("FUN_0030c984", ["TruncateFloatToInt"]),
+    "FindPlayerVehicle": ("FUN_0024a2d0", []),
+    "RandFloat01": ("FUN_004080b8", []),
+    "CWorld_Remove": ("FUN_0018fa50", []),
+    "CWorld_Add": ("FUN_0018f8f8", ["AddEntityToWorld", "World_Add"]),
+    "SetFrictionMoveSpeed": ("FUN_003562c0", []),
+    "ZeroMemory": ("FUN_0045cfb8", []),
+    "CEntity_RegisterReference": (
+        "FUN_0036d480",
+        ["CEntityRegisterReference", "RegisterEntityReference", "RegisterReference"],
+    ),
+    "SetRGBA": ("FUN_003287d8", ["RGBA_Set"]),
+    "IsPedInVehicle": ("FUN_00219d50", ["IsInVehicle"]),
+    "CRunningScript_CollectParameters": ("FUN_00254b90", ["Weapon2CollectParams"]),
+    "CRunningScript_StoreParameters": ("FUN_00254f70", []),
+    "Text_Get": ("FUN_003fb1a8", []),
+    "CText_Construct": ("FUN_003fb340", ["Text_Alloc"]),
+    "DestroyRwMatrix": ("FUN_002c04c8", []),
+    "RwRenderStateSet": ("FUN_00175198", []),
+    "FormatString": ("FUN_0045f378", []),
+    "DMAudio_PlayOneShot": ("FUN_002fa458", ["FUN_002fa458_Play", "PlayOneShot"]),
+    # --- Commented out (tentative / ambiguous / short names) ---
+    # "gMenuPrefs": ("D_0048F3D0", []),          # Tentative: verify FUN_002ae8c8 defaults
+    # "MenuPrefs_Initialise": ("FUN_00470fa8", []),
+    # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
+    # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
+    # "GetRandomNumberInRange": ("FUN_00443bc8", ["Mul64", "MultiplyRandomHigh", "FUN_00443bc8_Ret"]),
+}
+
+PROTECTED_RE = re.compile(
+    r"//[^\n]*"
+    r"|/\*.*?\*/"
+    r'|"(?:\\.|[^"\\])*"'
+    r"|'(?:\\.|[^'\\])*'"
+    r"|\bINCLUDE_ASM\s*\([^;)]*\)"
+    r"|\b(?:__asm__|__asm|asm)\s*(?:(?:__volatile__|volatile)\s*)?\([^)]*\)",
+    re.DOTALL,
+)
+
+EXTERN_VAR_RE = re.compile(
+    r"^(?P<prefix>[ \t]*extern[ \t]+(?:\"C\"[ \t]+)?"
+    r"(?:(?:const|volatile|struct|class|enum|unsigned|signed)[ \t]+)*"
+    r"[A-Za-z_][A-Za-z0-9_:<>]*[\s\*&]+)"
+    r"(?P<sym>D_[0-9A-Fa-f]{8})"
+    r"(?P<suffix>(?:\s*\[[^\]]*\])*)\s*;\s*$"
+)
+
+FUNC_PROTO_RE = re.compile(
+    r"^(?P<prefix>[ \t]*(?:extern[ \t]+(?:\"C\"[ \t]+)?)?(?:static[ \t]+)?(?:inline[ \t]+)?"
+    r"(?:(?:const|volatile|struct|class|enum|unsigned|signed)[ \t]+)*"
+    r"[A-Za-z_][A-Za-z0-9_:<>]*[\s\*&]+)"
+    r"(?P<sym>FUN_[0-9A-Fa-f]{8})"
+    r"(?P<params>\s*\([^;{}]*\))\s*;\s*$"
+)
+
+FUNC_DEF_OR_ML_RE = re.compile(
+    r"^[ \t]*(?:extern[ \t]+(?:\"C\"[ \t]+)?)?(?:static[ \t]+)?(?:inline[ \t]+)?"
+    r"(?:(?:const|volatile|struct|class|enum|unsigned|signed)[ \t]+)*"
+    r"[A-Za-z_][A-Za-z0-9_:<>]*[\s\*&]+"
+    r"(?P<sym>FUN_[0-9A-Fa-f]{8})\s*\("
+)
+
+
+def build_lookup(only: set[str] | None):
+    old_to_canon: dict[str, str] = {}
+    raw_to_canon: dict[str, str] = {}
+
+    for canon, (raw, aliases) in CANONICAL_MAP.items():
+        if only and canon not in only and raw not in only:
+            continue
+        for name in [raw, *aliases]:
+            if name in old_to_canon and old_to_canon[name] != canon:
+                raise ValueError(f"Mapping collision: {name} -> {old_to_canon[name]} vs {canon}")
+            old_to_canon[name] = canon
+        raw_to_canon[raw] = canon
+
+    return old_to_canon, raw_to_canon
+
+
+def process_line(
+    line: str,
+    old_to_canon: dict[str, str],
+    raw_to_canon: dict[str, str],
+    ident_re: re.Pattern,
+    counts: Counter,
+    warnings: list[str],
+    filepath: str,
+    lineno: int,
+    decls_seen: dict[str, int],
+) -> str:
+    newline = "\n" if line.endswith("\n") else ""
+    body = line[:-1] if newline else line
+
+    code_part = body
+    trailing_comment = ""
+    if "//" in body and '"' not in body and "'" not in body:
+        idx = body.index("//")
+        code_part, trailing_comment = body[:idx].rstrip(), body[idx:]
+        comment_gap = body[len(code_part) : idx]
+    else:
+        comment_gap = ""
+
+    if "__asm__" not in code_part and "INCLUDE_ASM" not in code_part:
+        m = EXTERN_VAR_RE.match(code_part)
+        if m and m.group("sym") in raw_to_canon:
+            raw = m.group("sym")
+            canon = raw_to_canon[raw]
+            counts[canon] += 1
+            decls_seen[canon] += 1
+            new_code = f'{m.group("prefix")}{canon}{m.group("suffix")} __asm__("{raw}");'
+            return new_code + comment_gap + trailing_comment + newline
+
+        m = FUNC_PROTO_RE.match(code_part)
+        if m and m.group("sym") in raw_to_canon:
+            raw = m.group("sym")
+            canon = raw_to_canon[raw]
+            counts[canon] += 1
+            decls_seen[canon] += 1
+            new_code = f'{m.group("prefix")}{canon}{m.group("params")} __asm__("{raw}");'
+            return new_code + comment_gap + trailing_comment + newline
+
+        m = FUNC_DEF_OR_ML_RE.match(code_part)
+        if m and m.group("sym") in raw_to_canon and ";" not in code_part:
+            raw = m.group("sym")
+            warnings.append(
+                f"{filepath}:{lineno}: skipped definition/multi-line proto for {raw} -> {raw_to_canon[raw]}"
+            )
+            return line
+
+    for raw, canon in raw_to_canon.items():
+        if f'__asm__("{raw}")' in code_part:
+            decls_seen[canon] += 1
+
+    out: list[str] = []
+    pos = 0
+    for pm in PROTECTED_RE.finditer(body):
+        seg = body[pos : pm.start()]
+        out.append(replace_code_segment(seg, old_to_canon, ident_re, counts))
+        out.append(pm.group(0))
+        pos = pm.end()
+    out.append(replace_code_segment(body[pos:], old_to_canon, ident_re, counts))
+    return "".join(out) + newline
+
+
+def replace_code_segment(
+    seg: str, old_to_canon: dict[str, str], ident_re: re.Pattern, counts: Counter
+) -> str:
+    if not seg:
+        return seg
+
+    def repl(m: re.Match) -> str:
+        name = m.group(0)
+        canon = old_to_canon.get(name)
+        if not canon or canon == name:
+            return name
+        counts[canon] += 1
+        return canon
+
+    return ident_re.sub(repl, seg)
+
+
+def run_pass(orig_lines, old_to_canon, raw_to_canon, ident_re, warnings, filepath):
+    new_lines: list[str] = []
+    in_block_comment = False
+    decls_seen: dict[str, int] = defaultdict(int)
+    file_counts: Counter = Counter()
+
+    for lineno, line in enumerate(orig_lines, 1):
+        if in_block_comment:
+            new_lines.append(line)
+            if "*/" in line:
+                in_block_comment = False
+            continue
+
+        stripped = re.sub(r'"(?:\\.|[^"\\])*"', "", line)
+        if "/*" in stripped and "*/" not in stripped[stripped.index("/*") + 2 :]:
+            in_block_comment = True
+            new_lines.append(line)
+            continue
+
+        new_lines.append(
+            process_line(
+                line, old_to_canon, raw_to_canon, ident_re,
+                file_counts, warnings, filepath, lineno, decls_seen,
+            )
+        )
+
+    return new_lines, file_counts, decls_seen
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Safely unify canonical symbol aliases (dry-run by default).")
+    ap.add_argument("paths", nargs="*", default=["src", "include"], help="Directories to scan (default: src include)")
+    ap.add_argument("--apply", action="store_true", help="Write changes to disk (default: dry-run)")
+    ap.add_argument("--diff", action="store_true", help="Print unified diffs for changed files")
+    ap.add_argument("--only", help="Comma-separated canonical names or raw symbols to process")
+    ap.add_argument("--skip-conflicts", action="store_true", help="Skip symbols declared more than once in the same file")
+    args = ap.parse_args()
+
+    only = {s.strip() for s in args.only.split(",") if s.strip()} if args.only else None
+    old_to_canon, raw_to_canon = build_lookup(only)
+    if not old_to_canon:
+        print("No matching symbols in CANONICAL_MAP.")
+        return
+
+    alts = "|".join(re.escape(k) for k in sorted(old_to_canon, key=len, reverse=True))
+    ident_re = re.compile(rf"(?<!\.)(?<!->)(?<!::)\b(?:{alts})\b(?!::)")
+
+    total_counts: Counter = Counter()
+    warnings: list[str] = []
+    changed_files = 0
+    total_files = 0
+
+    for root in map(Path, args.paths):
+        if not root.exists():
+            continue
+        for p in ([root] if root.is_file() else sorted(root.rglob("*"))): 
+            if p.suffix not in EXTS or not p.is_file():
+                continue
+            total_files += 1
+            orig_lines = p.read_text(errors="ignore").splitlines(keepends=True)
+            new_lines, file_counts, decls_seen = run_pass(
+                orig_lines, old_to_canon, raw_to_canon, ident_re, warnings, str(p)
+            )
+
+            conflicting = {canon for canon, n in decls_seen.items() if n > 1}
+            if args.skip_conflicts and conflicting:
+                filtered_old = {k: v for k, v in old_to_canon.items() if v not in conflicting}
+                filtered_raw = {k: v for k, v in raw_to_canon.items() if v not in conflicting}
+                for canon in sorted(conflicting):
+                    warnings.append(f"{p}: skipped {canon} ({decls_seen[canon]} declarations in file)")
+                if not filtered_old:
+                    continue
+                f_alts = "|".join(re.escape(k) for k in sorted(filtered_old, key=len, reverse=True))
+                f_ident_re = re.compile(rf"(?<!\.)(?<!->)(?<!::)\b(?:{f_alts})\b(?!::)")
+                new_lines, file_counts, _ = run_pass(
+                    orig_lines, filtered_old, filtered_raw, f_ident_re, warnings, str(p)
+                )
+
+            if new_lines != orig_lines:
+                changed_files += 1
+                total_counts.update(file_counts)
+                if not args.skip_conflicts:
+                    for canon, n in sorted(decls_seen.items()):
+                        if n > 1 and file_counts[canon] > 0:
+                            warnings.append(f"{p}: {n} declarations of {canon} (check for duplicates/mismatches)")
+
+                if args.diff:
+                    diff = difflib.unified_diff(orig_lines, new_lines, fromfile=str(p), tofile=str(p), n=2)
+                    print("".join(diff), end="")
+
+                if args.apply:
+                    p.write_text("".join(new_lines))
+
+    mode = "APPLIED" if args.apply else "DRY RUN (no files modified)"
+    print(f"\n=== {mode} ===")
+    print(f"Scanned {total_files} files | {changed_files} would change" if not args.apply else f"Scanned {total_files} files | {changed_files} updated")
+    print(f"Total replacements: {sum(total_counts.values()):,}\n")
+
+    if total_counts:
+        print(f"{'Canonical Name':<34} {'Raw Symbol':<14} {'Hits':>6}")
+        print("-" * 56)
+        for canon, n in total_counts.most_common():
+            print(f"{canon:<34} {CANONICAL_MAP[canon][0]:<14} {n:>6}")
+
+    if warnings:
+        print(f"\n=== Warnings ({len(warnings)}) ===")
+        for w in warnings[:40]:
+            print(f"  ! {w}")
+        if len(warnings) > 40:
+            print(f"  ... and {len(warnings) - 40} more")
+
+
+if __name__ == "__main__":
+    main()
