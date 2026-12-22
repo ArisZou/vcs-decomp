@@ -367,8 +367,11 @@ void BuildIopImagePath(char* outPath) __asm__("FUN_0010ab68");
 s32 FindModuleFile(const char* name, char* outPath) __asm__("FUN_0010ad58");
 void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* hostPrefix) __asm__("FUN_0010aff0");
 s32 LoadIopModule(const char* name, s32 argLen, s32 args, s32* outResult) __asm__("FUN_0010b270");
+s32 IsIopFileSystemReady(void) __asm__("FUN_0010afa8");
 s32 FUN_0010ad58(const char* name, char* outPath);
 void FUN_0010b500(s32);
+void InvokeIopCallback(s32 arg) __asm__("FUN_0010b500");
+void ResetPoolHelper(void) __asm__("FUN_0010b548");
 
 struct LinkedListNode16 {
     u8 pad00[0x0C];
@@ -534,9 +537,15 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ad58);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010AF88);
 #endif
 
+#ifdef NON_MATCHING
+s32 IsIopFileSystemReady(void) {
+    return 1;
+}
+#else
 s32 FUN_0010afa8(void) {
     return 1;
 }
+#endif
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010AFB0);
 
 #ifdef NON_MATCHING
@@ -660,9 +669,15 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b270);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010B4A8);
 #endif
 
+#ifdef NON_MATCHING
+void InvokeIopCallback(s32 arg) {
+    D_004818DC(arg);
+}
+#else
 void FUN_0010b500(s32 param_1) {
     D_004818DC(param_1);
 }
+#endif
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010B528);
 
@@ -670,9 +685,15 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010B528);
  * Pool / Tree Helpers (0x0010b548 .. 0x0010b598)
  * ================================================================ */
 
+#ifdef NON_MATCHING
+void ResetPoolHelper(void) {
+    FUN_004716a8(D_00487A8C);
+}
+#else
 void FUN_0010b548(void) {
     FUN_004716a8(D_00487A8C);
 }
+#endif
 
 void FUN_0010b570(s32 param_1) {
     FUN_00471740(D_00487A8C, param_1);
