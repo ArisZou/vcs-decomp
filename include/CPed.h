@@ -1232,6 +1232,7 @@ public:
     void ClearChat() __asm__("FUN_0020ada8");
     bool FacePhone() __asm__("FUN_0020ae78");
     bool MakePhonecall() __asm__("FUN_0020afe0");
+    void SetAnswerMobile() __asm__("FUN_0020b0e0");
     void ClearAnswerMobile() __asm__("FUN_0020b1c0");
     void AnswerMobile() __asm__("FUN_0020b280");
     void SetSeekCar(CVehicle* car, s16 doorNode) __asm__("FUN_0020b460");

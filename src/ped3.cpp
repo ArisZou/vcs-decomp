@@ -41,6 +41,7 @@ struct AvoidanceRayResult {
 };
 
 void TeleportPed(CPed* ped, const CVectorPad& pos) __asm__("FUN_0020b3d8");
+void FinishClearAnswerMobileCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_0020b088");
 void RemoveAnimBlockAssociations(void* clump, const char* name) __asm__("FUN_0020e828");
 void PlayRandomAnimationsFromAnimBlock(CPed* ped, s32 animGroup, s32 firstAnim, s32 numAnims) __asm__("FUN_0020e930");
 
@@ -2218,6 +2219,18 @@ void FUN_0020b048(void* assoc, u8* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void FinishClearAnswerMobileCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    if (ped->m_nStoredWeapon == 0x30) {
+        ped->m_lookTimer = 0;
+    } else {
+        FUN_001ffc90(ped, 0x14a);
+        FUN_00200238(ped, ped->m_nStoredWeapon);
+        ped->m_nStoredWeapon = 0x30;
+        ped->m_lookTimer = 0;
+    }
+}
+#else
 void FUN_0020b088(void* assoc, u8* ped) {
     if (*(s32*)(ped + 0x68c) == 0x30) {
         *(u32*)(ped + 0x6c8) = 0;
@@ -2228,7 +2241,23 @@ void FUN_0020b088(void* assoc, u8* ped) {
         *(u32*)(ped + 0x6c8) = 0;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CPed::SetAnswerMobile() {
+    if (m_nPedState != PED_ANSWER_MOBILE && m_nPedState != PED_DIE && m_nPedState != PED_DEAD) {
+        FUN_00219340(this, PED_ANSWER_MOBILE);
+        FUN_001dd560(-4.0f, this, m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
+        CAnimBlendAssociation* assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x9f);
+        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_0020b048), this);
+        m_lookTimer = 0x7fffffff;
+        if (m_nStoredWeapon == 0x30) {
+            m_nStoredWeapon = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
+        }
+        FUN_001ffc90(this, -1);
+    }
+}
+#else
 void FUN_0020b0e0(u8* ped) {
     s32 state = *(s32*)(ped + 0x8c4);
     if (state != 0x24 && state != 0x39 && state != 0x3a) {
@@ -2243,6 +2272,7 @@ void FUN_0020b0e0(u8* ped) {
         FUN_001ffc90(ped, -1);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPed::ClearAnswerMobile() {
@@ -2635,9 +2665,15 @@ CPed* CPed::CheckForDeadPeds() {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020c258);
 #endif
 
+#ifdef NON_MATCHING
+s32 CPed::IsPlayer() {
+    return m_nPedType == PEDTYPE_PLAYER1;
+}
+#else
 bool FUN_0020c310(u8* ped) {
     return *(s32*)(ped + 0x550) == 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 bool CPed::IsGangMember() const {
