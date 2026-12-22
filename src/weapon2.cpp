@@ -5268,6 +5268,16 @@ s32 FUN_002db260(void* param_1) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 LuaQueryPositionValue(void* luaState) __asm__("FUN_002db2b0");
+s32 LuaQueryPositionValue(void* luaState) {
+    CVectorPad pos;
+    FUN_0021a2d8(&pos, luaState, 1, 1);
+    CVectorPad queryPos = pos;
+    FUN_0010a148(luaState, FUN_0038e168(D_006EE018, &queryPos));
+    return 1;
+}
+#else
 s32 FUN_002db2b0(void* param_1) {
     CVectorPad pos;
     FUN_0021a2d8(&pos, param_1, 1, 1);
@@ -5276,6 +5286,7 @@ s32 FUN_002db2b0(void* param_1) {
     return 1;
 }
 __asm__("nop\n");
+#endif
 
 #ifdef NON_MATCHING
 void RegisterRoadVehicleCommands(s32 enable, s32 eventId) __asm__("FUN_002db328");
@@ -5292,9 +5303,16 @@ void RegisterRoadVehicleCommands(s32 enable, s32 eventId) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002db328);
 #endif
 
+#ifdef NON_MATCHING
+void InitRoadVehicleCommands(void) __asm__("FUN_002db378");
+void InitRoadVehicleCommands(void) {
+    RegisterRoadVehicleCommands(1, 0xFFFF);
+}
+#else
 void FUN_002db328(s32 param_1, s32 param_2);
 void FUN_002db378(void) {
     FUN_002db328(1, 0xFFFF);
 }
+#endif
 
 } // extern "C"
