@@ -195,6 +195,15 @@ extern "C" {
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_0027F150);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void ClearPoliceRadioZones(void) __asm__("FUN_0027f1b0");
+void ClearPoliceRadioZones(void) {
+    for (u16 i = 0; i < 0x24; i++) {
+        D_00514510[(u32)i * 2] = 0;
+    }
+}
+#else
 void FUN_0027f1b0(void) {
     u16 i = 0;
     do {
@@ -203,7 +212,23 @@ void FUN_0027f1b0(void) {
     } while (i < 0x24);
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void cAudioManager::InitialisePoliceRadio() {
+    m_sPoliceRadioQueue.m_nSamplesInQueue = 0;
+    m_sPoliceRadioQueue.m_nAddOffset = 0;
+    m_sPoliceRadioQueue.m_nRemoveOffset = 0;
+    for (u8 i = 0; i < 10; i++) {
+        m_aCrimes[i].type = 0;
+    }
+    D_00487A40 = 0;
+    for (u8 i = 0; i < 0x14; i++) {
+        D_00514750[i] = m_FrameCounter;
+    }
+}
+#else
 void FUN_0027f1e8(u8* p) {
     u8* q = p + 0x6e0c;
     q[0xf0] = 0;
@@ -221,6 +246,7 @@ void FUN_0027f1e8(u8* p) {
         i++;
     } while (i < 0x14);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -250,10 +276,18 @@ extern "C" void FUN_0027f260(cAudioManager* self) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027f260);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+u8 GetPoliceRadioFlag(void) __asm__("FUN_0027f320");
+u8 GetPoliceRadioFlag(void) {
+    return D_00487A41;
+}
+#else
 u8 FUN_0027f320(void) {
     return D_00487A41;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
