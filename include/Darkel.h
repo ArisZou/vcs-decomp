@@ -35,6 +35,9 @@ public:
     static s32 WeaponType __asm__("D_004CD324");
     static s16 RegisteredKills[] __asm__("D_00741B98");
 
+    static void Init(void) __asm__("FUN_002a9568");
+    static void Update(void) __asm__("FUN_002a9578");
+    static u16 ReadStatus(void) __asm__("FUN_002a9df8");
     static void DrawMessages(void) __asm__("FUN_002a9708");
     static void DrawTimer(u32 time, u8* color) __asm__("FUN_002a9bb0");
     static void RegisterKillByPlayer(CPed* victim, s32 weaponType, s32 headshot) __asm__("FUN_002a9e70");

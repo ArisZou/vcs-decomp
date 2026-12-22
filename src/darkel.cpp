@@ -153,6 +153,47 @@ extern "C" {
     u8 FUN_002aa868(u32 t, u32 start, u32 end);
 }
 
+#ifdef NON_MATCHING
+void CDarkel::Init(void) {
+    CDarkel::Status = KILLFRENZY_NONE;
+}
+
+void CDarkel::Update(void) {
+    if (CDarkel::Status == KILLFRENZY_ONGOING) {
+        s32 timeLeft = CDarkel::TimeLimit - (s32)(CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart);
+        if (timeLeft <= 0 && CDarkel::TimeLimit >= 0) {
+            CDarkel::Status = KILLFRENZY_FAILED;
+            D_00487FFC = -1;
+            CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+            if (CDarkel::bStandardSoundAndMessages != 0) {
+                FUN_002fa808(D_00520D60, 0x60, 0);
+            }
+            CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
+        } else {
+            s32 secs = timeLeft / 1000;
+            if (secs != CDarkel::PreviousTime) {
+                if (CDarkel::PreviousTime < 12) {
+                    FUN_002fa808(D_00520D60, 0xA8, secs);
+                }
+                CDarkel::PreviousTime = secs;
+            }
+        }
+        if (CDarkel::KillsNeeded <= 0) {
+            CDarkel::Status = KILLFRENZY_PASSED;
+            D_00487FFC = -1;
+            if (CDarkel::bProperKillFrenzy != 0 && D_004CD314 != 0) {
+                FUN_0028afc0();
+            }
+            CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+            FUN_002379c0(FUN_0024a430(), 0);
+            CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
+            if (CDarkel::bStandardSoundAndMessages != 0) {
+                FUN_002fa808(D_00520D60, 0x5F, 0);
+            }
+        }
+    }
+}
+#else
 void FUN_002a9568(void) {
     D_004CD4CA = 0;
 }
@@ -192,6 +233,7 @@ void FUN_002a9578(void) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -345,9 +387,15 @@ void CDarkel::DrawTimer(u32 time, u8* color) {
 INCLUDE_ASM("asm/nonmatchings/darkel", FUN_002a9bb0);
 #endif
 
+#ifdef NON_MATCHING
+u16 CDarkel::ReadStatus(void) {
+    return CDarkel::Status;
+}
+#else
 u16 FUN_002a9df8(void) {
     return D_004CD4CA;
 }
+#endif
 
 bool FUN_002a9e08(void) {
     return D_004CD4CA == 1;
