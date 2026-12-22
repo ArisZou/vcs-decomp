@@ -4246,6 +4246,17 @@ s32 LuaWidget_Color(void* luaState) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328600);
 #endif
 
+#ifdef NON_MATCHING
+s32 Lua_SetObjectByte(void* state) __asm__("FUN_003286f8");
+s32 Lua_SetObjectByte(void* state) {
+    void* target = FUN_00328278(state, 1);
+    if (target != NULL && FUN_00109a20(state, 2) != 0) {
+        f32 value = FUN_00109b90(state, 2);
+        FUN_00406d20(target, static_cast<s32>(value) & 0xFF);
+    }
+    return 0;
+}
+#else
 s32 FUN_003286f8(void* param_1) {
     void* lVar1 = FUN_00328278(param_1, 1);
     if (lVar1 != 0) {
@@ -4257,6 +4268,7 @@ s32 FUN_003286f8(void* param_1) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 Lua_SetObjectString(void* state) __asm__("FUN_00328768");
@@ -4273,6 +4285,17 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328768);
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_003287D0);
 
+#ifdef NON_MATCHING
+void* SetRGBA(void* outColor, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
+void* SetRGBA(void* outColor, u8 r, u8 g, u8 b, u8 a) {
+    CRGBA* color = static_cast<CRGBA*>(outColor);
+    color->r = r;
+    color->g = g;
+    color->b = b;
+    color->a = a;
+    return outColor;
+}
+#else
 void* FUN_003287d8(void* param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5) {
     u8* puVar1 = (u8*)param_1;
     puVar1[0] = param_2;
@@ -4281,6 +4304,7 @@ void* FUN_003287d8(void* param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5
     puVar1[3] = param_5;
     return param_1;
 }
+#endif
 
 #ifdef NON_MATCHING
 void ConvertHsvToRgb(f32* outR, f32* outG, f32* outB, f32 hue, f32 saturation, f32 value) __asm__("func_003287F0");
@@ -4351,7 +4375,12 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328970);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328978);
 #endif
 
+#ifdef NON_MATCHING
+void MultiplayerNoOp_003289b8(void) __asm__("FUN_003289b8");
+void MultiplayerNoOp_003289b8(void) {}
+#else
 void FUN_003289b8(void) {}
+#endif
 void FUN_003289c0(void) {}
 void FUN_003289c8(void) {}
 void FUN_003289d0(void) {}
