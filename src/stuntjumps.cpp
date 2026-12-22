@@ -3461,9 +3461,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002727b0);
 #endif
 
+#ifdef NON_MATCHING
+void SetFilePathPrefix(const char* prefix) __asm__("FUN_00272860");
+void SetFilePathPrefix(const char* prefix) {
+    s32 length = (prefix != NULL) ? FUN_0045d680(prefix) : 0;
+    FUN_0046fe48(D_00510440, prefix, length);
+}
+#else
 void FUN_00272860(const char* prefix) {
     FUN_0046fe48(D_00510440, prefix, (prefix != NULL) ? FUN_0045d680(prefix) : 0);
 }
+#endif
 
 #ifdef NON_MATCHING
 struct CustomStreamMemory {
@@ -3592,6 +3600,21 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272a78);
 #endif
 
+#ifdef NON_MATCHING
+struct PathPrefixBuffer {
+    u32 length;   // 0x00
+    u32 dataAddr; // 0x04
+};
+
+void ResetPathPrefixBuffer(s32 enable, s32 flags) __asm__("FUN_00272b08");
+void ResetPathPrefixBuffer(s32 enable, s32 flags) {
+    if (flags == 0xffff && enable != 0) {
+        PathPrefixBuffer* buffer = reinterpret_cast<PathPrefixBuffer*>(D_00510440);
+        buffer->dataAddr = reinterpret_cast<u32>(D_004CD030);
+        buffer->length = 0;
+    }
+}
+#else
 void FUN_00272b08(s32 a0, s32 a1) {
     if (a1 == 0xffff && a0 != 0) {
         u32* p = (u32*)D_00510440;
@@ -3599,10 +3622,18 @@ void FUN_00272b08(s32 a0, s32 a1) {
         p[0] = 0;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void InitPathPrefixBuffer(void) __asm__("FUN_00272b38");
+void InitPathPrefixBuffer(void) {
+    ResetPathPrefixBuffer(1, 0xffff);
+}
+#else
 void FUN_00272b38(void) {
     FUN_00272b08(1, 0xffff);
 }
+#endif
 
 void FUN_00272b58(void) {
     FUN_00478bf0(D_00487A90);
