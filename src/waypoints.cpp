@@ -202,6 +202,7 @@ void MarkWaypointHit(sWaypointManager* mgr, s32 key) __asm__("FUN_00359380");
 void RemoveWaypoint(sWaypointManager* mgr, s32 key) __asm__("FUN_00359450");
 void RemoveWaypointEntry(sWaypointManager* mgr, u32 type, u32 id) __asm__("FUN_003596e0");
 void AddWaypointEntry(sWaypointManager* mgr, const sWaypointData* data, u16 id) __asm__("FUN_003597d0");
+void SetWaypointManagerUnk24(sWaypointManager* mgr, u32 value) __asm__("FUN_00359a00");
 sWaypointEntry* InitWaypointEntry(sWaypointEntry* entry, u16 id, u16 type,
                                   const CVectorPad* pos, const CVectorPad* dir, const CVectorPad* right,
                                   f32 f40, u32 flags, f32 f48, u32 unk4C, u32 unk50) __asm__("FUN_00359a08");
@@ -210,8 +211,9 @@ void UpdateBoatWakes(f32 windAddUV, f32 angle) __asm__("FUN_00359bc0");
 void RenderBoatWakes(void) __asm__("FUN_00359d08");
 void RenderWakeSegment(f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*) __asm__("FUN_0035a358");
 void FillBoatList(void) __asm__("FUN_0035abd8");
-void FUN_0035ae48(u16* param_1);
+void DecayWakeTrail(CWaypointTrail* trail) __asm__("FUN_0035ae48");
 void UpdateWakeTrail(CWaypointTrail* trail, CVehicle* vehicle) __asm__("FUN_0035aeb8");
+s32 ScriptRemoveBlip(CRunningScript* script) __asm__("FUN_0035b038");
 s32 ScriptChangeBlipColour(CRunningScript* script) __asm__("FUN_0035b0d8");
 s32 ScriptChangeBlipBrightness(CRunningScript* script) __asm__("FUN_0035b148");
 s32 ScriptChangeBlipDisplay(CRunningScript* script) __asm__("FUN_0035b310");
@@ -1540,11 +1542,18 @@ void AddWaypointEntry(sWaypointManager* mgr, const sWaypointData* data, u16 id) 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003597d0);
 #endif
 
+#ifdef NON_MATCHING
+void SetWaypointManagerUnk24(sWaypointManager* mgr, u32 value) {
+    mgr->m_unk24 = value;
+}
+#else
 void FUN_00359a00(u8* param_1, u32 param_2) {
     *(u32*)(param_1 + 0x24) = param_2;
 }
+#endif
 
 #ifdef NON_MATCHING
+void SetWaypointManagerUnk24(sWaypointManager* mgr, u32 value) __asm__("FUN_00359a00");
 sWaypointEntry* InitWaypointEntry(sWaypointEntry* entry, u16 id, u16 type,
                                   const CVectorPad* pos, const CVectorPad* dir, const CVectorPad* right,
                                   f32 f40, u32 flags, f32 f48, u32 unk4C, u32 unk50) {
@@ -1608,7 +1617,7 @@ void UpdateBoatWakes(f32 windAddUV, f32 angle) {
         TextureWakeAddV = 0.0f;
     }
     for (s32 i = 0; apFrameWakeGeneratingBoats[i] != NULL && i < 4; i++) {
-        FUN_0035ae48(apFrameWakeGeneratingBoats[i]->m_pUnk2CC);
+        DecayWakeTrail(reinterpret_cast<CWaypointTrail*>(apFrameWakeGeneratingBoats[i]->m_pUnk2CC));
     }
 }
 #else
@@ -1941,6 +1950,25 @@ void FillBoatList(void) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035abd8);
 #endif
 
+#ifdef NON_MATCHING
+void DecayWakeTrail(CWaypointTrail* trail) {
+    for (u16 i = 0; i < 32; i++) {
+        f32 val = trail->timer[i];
+        if (val > 0.0f) {
+            if (val > D_004CD110) {
+                trail->timer[i] = val - D_004CD110;
+            } else {
+                trail->timer[i] = 0.0f;
+                trail->count = i;
+                return;
+            }
+        } else {
+            trail->count = i;
+            return;
+        }
+    }
+}
+#else
 void FUN_0035ae48(u16* param_1) {
     CWaypointTrail* trail = (CWaypointTrail*)param_1;
     u8* pf = (u8*)trail->timer;
@@ -1961,6 +1989,7 @@ void FUN_0035ae48(u16* param_1) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void UpdateWakeTrail(CWaypointTrail* trail, CVehicle* vehicle) {
@@ -2003,6 +2032,13 @@ void UpdateWakeTrail(CWaypointTrail* trail, CVehicle* vehicle) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035aeb8);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptRemoveBlip(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    GetRadar()->ClearBlip(D_0050DEF8[0]);
+    return 0;
+}
+#else
 s32 FUN_0035b038(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
     if (D_0048F548 == NULL) {
@@ -2011,6 +2047,7 @@ s32 FUN_0035b038(u8* param_1) {
     FUN_001153b0(D_0048F548, D_0050DEF8[0]);
     return 0;
 }
+#endif
 
 s32 FUN_0035b098(void) {
     if (D_0048F548 == NULL) {
