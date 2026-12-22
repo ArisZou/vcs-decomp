@@ -3895,10 +3895,19 @@ extern "C" s32 ScriptCmd_SetObjectRotationXYZ(u8* pScript) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311150);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" u64 ScriptCmd_CallFunction(CRunningScript* pScript, u32 nCommand) __asm__("FUN_003111e8");
+extern "C" u64 ScriptCmd_CallFunction(CRunningScript* pScript, u32 nCommand) {
+    FUN_002589a8(reinterpret_cast<u8*>(pScript), nCommand, &pScript->m_nIp);
+    return 0;
+}
+#else
 extern "C" u64 FUN_003111e8(s32 a, u32 b) {
     FUN_002589a8((u8*)a, b, (u32*)(a + 0x10));
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -4034,10 +4043,19 @@ extern "C" s32 ScriptCommand_AttachObjectToEntity(u8* pScript) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311678);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" u64 ScriptCmd_ClearAllObjects(CRunningScript* pScript) __asm__("FUN_00311708");
+extern "C" u64 ScriptCmd_ClearAllObjects(CRunningScript* pScript) {
+    FUN_00310e90(reinterpret_cast<u8*>(pScript));
+    return 0;
+}
+#else
 extern "C" u64 FUN_00311708(u8* p) {
     FUN_00310e90(p);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -4615,6 +4633,17 @@ extern "C" f32 NormalizeCollisionValue(f32 value, f32 minVal, f32 maxVal, f32 ra
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312b00);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void SetVehicleCollisionAudioSample(cAudioManager* pAudio, s32 nEntityIdx, CEntity** ppEntities) __asm__("FUN_00312b40");
+extern "C" void SetVehicleCollisionAudioSample(cAudioManager* pAudio, s32 nEntityIdx, CEntity** ppEntities) {
+    CEntity* pEntity = (nEntityIdx == 0) ? ppEntities[0] : ppEntities[1];
+    if (pEntity != NULL && pEntity->IsVehicle() && static_cast<CVehicle*>(pEntity)->m_vehType == 8) {
+        pAudio->m_sQueueSample.m_nSampleIndex = 15;
+        pAudio->m_sQueueSample.m_nFrequency = 12000;
+    }
+}
+#else
 extern "C" void FUN_00312b40(u8* p, s32 idx, CEntity** arr) {
     CEntity* ent = (idx == 0) ? arr[0] : arr[1];
     if (ent != NULL && ent->IsVehicle() && *(s32*)((u8*)ent + 0x354) == 8) {
@@ -4623,6 +4652,7 @@ extern "C" void FUN_00312b40(u8* p, s32 idx, CEntity** arr) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
