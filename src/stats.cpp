@@ -262,8 +262,8 @@ extern "C" {
     void CStats_SetFlagBit4CD4C8(u8 bit) __asm__("FUN_0028b020");
     void FUN_0028b060(u8 bit);
     void CStats_CommitStat4CD4C4To4CD4C0(void) __asm__("FUN_0028b0a0");
-    void FUN_0028b0c0(void);
-    s32 FUN_0028b0d0(void);
+    void CStats_ResetStat4CD4C4(void) __asm__("FUN_0028b0c0");
+    s32 CStats_FindCriminalRatingNumber(void) __asm__("FUN_0028b0d0");
     f32 FUN_0028b270(void);
 }
 
@@ -720,7 +720,7 @@ struct Unk4E4910 {
 #define RET_RATING(str) do { InitFXString(out, (str), tmp); return out; } while (0)
 
 FXString* FindCriminalRatingString(FXString* out) {
-    s32 rating = FUN_0028b0d0();
+    s32 rating = CStats_FindCriminalRatingNumber();
     u8 tmp[16];
     if (rating < 0) {
         if (rating >= -499) RET_RATING(D_004B0DC0);
@@ -981,11 +981,45 @@ extern "C" void FUN_0028b0a0(void) {
 }
 #endif
 
-void FUN_0028b0c0(void) {
+#ifdef NON_MATCHING
+void CStats_ResetStat4CD4C4(void) {
     D_004CD4C4 = 0;
 }
+#else
+extern "C" void FUN_0028b0c0(void) {
+    D_004CD4C4 = 0;
+}
+#endif
 
-s32 FUN_0028b0d0(void) {
+#ifdef NON_MATCHING
+s32 CStats_FindCriminalRatingNumber(void) {
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    s32 rating = D_004CD4C0 - D_004CD398 * 3 - D_004CD394 * 3 + D_004CD464 * 30 +
+                 D_004CD484 + D_004CD488 + D_004CD494 * 10 + D_004CD48C * 10 + D_004CD498 +
+                 players[D_004CD128].m_nMoney / 5000;
+    if (D_00487A54 != 0 || D_004CD43C > 0) {
+        rating -= D_004CD43C;
+        if (rating < -9999) {
+            rating = -10000;
+        }
+    } else {
+        if (rating < 1) {
+            rating = 0;
+        }
+    }
+    if (D_004CD460 > 100) {
+        rating = static_cast<s32>(
+            static_cast<f32>(rating) +
+            (static_cast<f32>(D_004CD474) / static_cast<f32>(D_004CD460)) * 500.0f);
+    }
+    if (D_004CD190 != 0.0f) {
+        rating = static_cast<s32>(
+            static_cast<f32>(rating) + (D_004CD18C / D_004CD190) * 1000.0f);
+    }
+    return rating;
+}
+#else
+extern "C" s32 FUN_0028b0d0(void) {
     s32 rating = D_004CD4C0 - D_004CD398 * 3 - D_004CD394 * 3 + D_004CD464 * 30 +
                  D_004CD484 + D_004CD488 + D_004CD494 * 10 + D_004CD48C * 10 + D_004CD498 +
                  ((Unk4E4910*)D_004E4910)[(u32)D_004CD128].f_bc / 5000;
@@ -1007,6 +1041,7 @@ s32 FUN_0028b0d0(void) {
     }
     return rating;
 }
+#endif
 
 f32 FUN_0028b270(void) {
     f32 pct = (D_004CD190 == 0.0f) ? 0.0f : (D_004CD18C * 100.0f) / D_004CD190;
