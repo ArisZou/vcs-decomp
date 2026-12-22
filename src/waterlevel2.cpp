@@ -74,6 +74,11 @@ struct WaterAnimNode {
     s32 alpha;          // 0x14
 };
 
+struct WaterFrameExt {
+    u8 pad00[0xAC];     // 0x00..0xAB
+    s32 userData;       // 0xAC
+};
+
 struct WaterAtomic {
     u8 pad00[0x24];                     // 0x00..0x23
     void (*renderCallback)(void*);      // 0x24
@@ -1380,9 +1385,16 @@ extern "C" void FUN_0036da88(u8* self, u32 flags) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s16 WaterLevel_GetRenderNodeFlags(WaterRenderNode* node) __asm__("FUN_0036daa0");
+s16 WaterLevel_GetRenderNodeFlags(WaterRenderNode* node) {
+    return (s16)node->flags;
+}
+#else
 extern "C" s16 FUN_0036daa0(u8* self) {
     return *(s16*)(self + 0x2A);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1494,7 +1506,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036dcc8);
 WaterRenderNode* WaterLevel_ProcessNodeVisibilityNear(WaterRenderNode* node) {
     if (D_006F415C < D_004CD5BC) {
         RwFrame* animFrame = node->anim->frame;
-        s32 flags = FUN_0036daa0(reinterpret_cast<u8*>(node));
+        s32 flags = WaterLevel_GetRenderNodeFlags(node);
         if (D_004CD5C0 < D_006F415C && (flags & 0x800) == 0 && D_006F4160 < 0.2f) {
             CMatrix* mat = FUN_001b50b0(node->rwFrame);
             CMatrix* animMat = FUN_001b50b0(animFrame);
@@ -1565,7 +1577,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036e1f8);
 WaterRenderNode* WaterLevel_ProcessNodeVisibilityFar(WaterRenderNode* node) {
     if (D_006F415C < D_004CD5C4) {
         RwFrame* animFrame = node->anim->frame;
-        s32 flags = FUN_0036daa0(reinterpret_cast<u8*>(node));
+        s32 flags = WaterLevel_GetRenderNodeFlags(node);
         if (D_004CD5C0 < D_006F415C && (flags & 0x800) == 0 && D_006F4160 < 0.2f) {
             CMatrix* mat = FUN_001b50b0(node->rwFrame);
             CMatrix* animMat = FUN_001b50b0(animFrame);
@@ -1662,17 +1674,31 @@ void WaterLevel_SetupCamera(void* camera) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebf8);
 #endif
 
+#ifdef NON_MATCHING
+s32 WaterLevel_GetFrameUserData(WaterFrameExt* frame) __asm__("FUN_0036ed38");
+s32 WaterLevel_GetFrameUserData(WaterFrameExt* frame) {
+    return frame->userData;
+}
+#else
 extern "C" s32 FUN_0036ed38(u8* rwObj) {
     return *(s32*)(rwObj + 0xAC);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036ED40);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036ED48);
 
+#ifdef NON_MATCHING
+void WaterLevel_SetAnimNodeAlpha(WaterAnimNode* node, s32 alpha) __asm__("FUN_0036ed60");
+void WaterLevel_SetAnimNodeAlpha(WaterAnimNode* node, s32 alpha) {
+    node->alpha = alpha;
+}
+#else
 extern "C" void FUN_0036ed60(u8* rwObj, s32 alpha) {
     *(s32*)(rwObj + 0x14) = alpha;
 }
+#endif
 
 extern "C" s32 FUN_0036ed68(u8* rwObj) {
     return *(s32*)(rwObj + 0x14);
