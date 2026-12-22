@@ -12,6 +12,17 @@ struct CSSVehicle {
     CVehicle* m_pVehicle;            // 0x80
 };
 
+enum eGarageState {
+    GS_FULLYCLOSED = 0,
+    GS_OPENED,
+    GS_CLOSING,
+    GS_OPENING,
+    GS_OPENEDCONTAINSCAR,
+    GS_CLOSEDCONTAINSCAR,
+    GS_AFTERDROPOFF,
+    GS_WAITINGFORCAR
+};
+
 struct CGarage {
     CEntity* m_pDoor1;               // 0x00
     CEntity* m_pDoor2;               // 0x04
@@ -55,7 +66,10 @@ struct CGarage {
     f32 m_fDir1Len;                  // 0x90
     f32 m_fDir2Len;                  // 0x94
     u32 m_nTimeCrusherCraneActivated;// 0x98
-    f32 m_fDoorPos2;                 // 0x9C
+    union {
+        f32 m_fDoorPos2;             // 0x9C (legacy name used by garages.cpp)
+        f32 m_fDoorPos;              // 0x9C
+    };
     f32 m_fDoorHeight;               // 0xA0
     f32 m_fDoor1Z;                   // 0xA4
     f32 m_fDoor2Z;                   // 0xA8
@@ -63,7 +77,10 @@ struct CGarage {
     u8 field_B0;                     // 0xB0
     u8 padB1[0x03];                  // 0xB1
     CEntity* m_pTarget;              // 0xB4
-    u8 field_B8;                     // 0xB8
+    union {
+        u8 field_B8;                 // 0xB8 (legacy name used by garages.cpp)
+        u8 m_bInitialized;           // 0xB8
+    };
     u8 padB9[0x03];                  // 0xB9
     s32 m_bSSGarageAcceptedVehicle;  // 0xBC
     s32 m_bLocked;                   // 0xC0

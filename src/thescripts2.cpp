@@ -8,6 +8,10 @@
 #include "CGarage.h"
 #include "CCrane.h"
 #include "CRunningScript.h"
+#include "CHud.h"
+#include "CRGBA.h"
+#include "CRect.h"
+#include "waypoints.h"
 
 static inline f32 Sqrt(f32 x) {
     f32 res;
@@ -76,6 +80,9 @@ extern "C" {
     extern s32 D_00487430;
     extern u32 D_00487434;
     extern u32 D_00487438;
+    extern s32 gGarageNumGarages __asm__("D_00487430");
+    extern u32 gGarageMessageStartTime __asm__("D_00487434");
+    extern u32 gGarageMessageEndTime __asm__("D_00487438");
     extern u32 D_0048743C;
     extern u32 D_00487440;
     extern u32 D_00487444;
@@ -103,9 +110,9 @@ extern "C" {
     extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
     extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
-    extern u8* TheHud __asm__("D_0048F374");
+    extern CHud* TheHud __asm__("D_0048F374");
     extern s32 gpMenuPrefs __asm__("D_0048F3D0");
-    extern u8* gRadar __asm__("D_0048F548");
+    extern CRadar* gRadar __asm__("D_0048F548");
     extern u32 D_00490528[];
     extern char D_004AE6C0[];
     extern char D_004AE6E8[];
@@ -130,9 +137,9 @@ extern "C" {
     extern u16 D_004CD404;
     extern u16 D_004CD406;
     extern u32 D_004CD40C;
-    extern s32 D_004CD410;
-    extern char D_004CD418[];
-    extern s32 D_004CD420;
+    extern s32 gGarageMessageNumberInString2 __asm__("D_004CD410");
+    extern char gGarageMessageIDString[] __asm__("D_004CD418");
+    extern s32 gGarageMessageNumberInString __asm__("D_004CD420");
     extern u8 SampleManager[] __asm__("D_004CDA08");
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern u8 gUString[] __asm__("D_004FF3C8");
@@ -233,8 +240,8 @@ extern "C" {
     void FUN_0038e020(f32, s32, s32, f32, u32, s32, s32, void*, s32);
     s32 CSprite_CalcScreenCoors(void*, f32*, void*, void*, s32) __asm__("FUN_0039fc48");
     void FUN_003af468(void);
-    void FUN_003af768(void*, s32, s32, s32, s32, s32, s32, s32);
-    void FUN_003af9b8(void*, s32, s32, s32, s32, s32, s32, void*);
+    void CMessages_AddToPreviousBriefArray(void*, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_003af768");
+    void CMessages_InsertNumberInString(void*, s32, s32, s32, s32, s32, s32, void*) __asm__("FUN_003af9b8");
     void FUN_003b8ce8(void*);
     void FUN_003b8dc0(void*);
     void FUN_003b8dc8(void*, void*);
@@ -266,7 +273,7 @@ extern "C" {
     void Font_SetColor(void*) __asm__("FUN_003f4020");
     void Font_DrawRect(void*) __asm__("FUN_003f4050");
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
-    void* Text_Get(s32, void*) __asm__("FUN_003fb1a8");
+    void* Text_Get(s32, const char*) __asm__("FUN_003fb1a8");
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
     void FUN_00403798(void*, void*, s32);
     void* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
@@ -294,8 +301,8 @@ extern "C" {
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-    s32 StrCmp(void*, void*) __asm__("FUN_0045d41c");
-    void StrCpy(void*, void*) __asm__("FUN_0045d568");
+    s32 StrCmp(const char*, const char*) __asm__("FUN_0045d41c");
+    void StrCpy(char*, const char*) __asm__("FUN_0045d568");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
@@ -365,12 +372,20 @@ extern "C" {
     s16 CreateScriptGarage(f32 angle, f32* pos) __asm__("FUN_0025bd10");
     s16 AddScriptGarage(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 x3, f32 y3, f32 z2, u8 type, s32 model) __asm__("FUN_0025c8f8");
     bool SetupScriptGarage(s32 index, u8 type) __asm__("FUN_0025caa0");
+#ifndef NON_MATCHING
     void FUN_0025cc80(void);
     void FUN_0025cd00(s16 index, u8 type, s32 model);
     void FUN_0025cd30(s16 index, s32 target);
     void FUN_0025cd98(void);
     s32 FUN_0025cf90(u8* veh);
+#endif
+    void SetupAnyGaragesForThisIsland(void) __asm__("FUN_0025cc80");
+    void ChangeGarageType(s16 index, u8 type, s32 model) __asm__("FUN_0025cd00");
+    void LockGarage(s16 index, s32 target) __asm__("FUN_0025cd30");
+    void PrintMessages(void) __asm__("FUN_0025cd98");
+    s32 IsCarSprayable(CVehicle* vehicle) __asm__("FUN_0025cf90");
     void FUN_0025d090(const char* text, s16 a, u32 duration, s16 b);
+    void TriggerMessage(const char* text, s16 num1, u32 duration, s16 num2) __asm__("FUN_0025d090");
     void FUN_0025d228(s16 index, u8* entity);
     void FUN_0025d2a8(u8 a, s16 index, u8* entity);
     s32 FUN_0025d310(s16 index);
@@ -2524,6 +2539,17 @@ bool SetupScriptGarage(s32 index, u8 type) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025caa0);
 #endif
 
+#ifdef NON_MATCHING
+void SetupAnyGaragesForThisIsland(void) __asm__("FUN_0025cc80");
+void SetupAnyGaragesForThisIsland(void) {
+    for (u32 i = 0; i < (u32)gGarageNumGarages; i++) {
+        CGarage* garage = &gScriptGarages[i];
+        if (!garage->m_bInitialized) {
+            garage->m_bInitialized = SetupScriptGarage(i, garage->m_eGarageType);
+        }
+    }
+}
+#else
 void FUN_0025cc80(void) {
     for (u32 i = 0; i < (u32)D_00487430; i++) {
         u8* g = D_0050DF80 + i * 0xD0;
@@ -2532,9 +2558,19 @@ void FUN_0025cc80(void) {
         }
     }
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025CCF8);
 
+#ifdef NON_MATCHING
+void ChangeGarageType(s16 index, u8 type, s32 model) __asm__("FUN_0025cd00");
+void ChangeGarageType(s16 index, u8 type, s32 model) {
+    CGarage* garage = &gScriptGarages[index];
+    garage->m_eGarageType = type;
+    garage->m_nModelIndex = model;
+    garage->m_eGarageState = GS_FULLYCLOSED;
+}
+#else
 void FUN_0025cd00(s16 index, u8 type, s32 model) {
     u8* g = D_0050DF80 + index * 0xD0;
     g[0x3D] = type;
@@ -2542,18 +2578,20 @@ void FUN_0025cd00(s16 index, u8 type, s32 model) {
     g[0x3E] = 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_0025cd30(s16 index, s32 target) {
-    u8* g = D_0050DF80 + index * 0xD0;
-    *(s32*)(g + 0xC0) = target;
+void LockGarage(s16 index, s32 target) __asm__("FUN_0025cd30");
+void LockGarage(s16 index, s32 target) {
+    CGarage* garage = &gScriptGarages[index];
+    garage->m_bLocked = target;
     if (target == 0) {
-        g[0x3E] = 3;
+        garage->m_eGarageState = GS_OPENING;
     } else {
-        *(f32*)(g + 0x9C) = 0.0f;
-        g[0x3E] = 0;
-        *(u32*)(g + 0xAC) = m_snTimeInMilliseconds + 2000;
-        FUN_00423fe8(g);
+        garage->m_fDoorPos = 0.0f;
+        garage->m_eGarageState = GS_FULLYCLOSED;
+        garage->m_nTimeToStartAction = m_snTimeInMilliseconds + 2000;
+        CGarage_UpdateDoorsHeight(garage);
     }
 }
 #else
@@ -2561,38 +2599,40 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025cd30);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025cd98(void) {
-    u8 color[16];
-    u8 rect[16];
-    if (D_00487434 < m_snTimeInMilliseconds && m_snTimeInMilliseconds < D_00487438) {
+void PrintMessages(void) __asm__("FUN_0025cd98");
+void PrintMessages(void) {
+    CRGBA color;
+    CRect rect;
+    if (gGarageMessageStartTime < m_snTimeInMilliseconds && m_snTimeInMilliseconds < gGarageMessageEndTime) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        *(u32*)(gRadar + 0x1AD4) = 1;
+        gRadar->m_bHudMessageActive = 1;
         Font_SetStyle(1);
         Font_Reset();
         Font_SetJustify(2);
-        RGBA_Make(color, 0x1B, 0x59, 0x82, 0xFF);
-        Font_SetColor(color);
-        Rect_Set(24.0f, 0.0f, 456.0f, 272.0f, rect);
-        Font_DrawRect(rect);
-        if (D_004CD410 < 0) {
-            if (D_004CD420 < 0) {
-                if (gTextObject == 0) {
-                    gTextObject = CText_Construct(AllocMemory(5000));
-                }
-                Font_PrintString(Text_Get(gTextObject, D_004CD418), 0, 0xAA);
-                return;
-            }
+        RGBA_Make(&color, 0x1B, 0x59, 0x82, 0xFF);
+        Font_SetColor(&color);
+        Rect_Set(24.0f, 0.0f, 456.0f, 272.0f, &rect);
+        Font_DrawRect(&rect);
+        if (gGarageMessageNumberInString2 >= 0) {
             if (gTextObject == 0) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
-            FUN_003af9b8(Text_Get(gTextObject, D_004CD418), D_004CD420, -1, -1, -1, -1, -1, gUString);
+            CMessages_InsertNumberInString(Text_Get(gTextObject, gGarageMessageIDString),
+                gGarageMessageNumberInString, gGarageMessageNumberInString2, -1, -1, -1, -1, gUString);
+        } else if (gGarageMessageNumberInString >= 0) {
+            if (gTextObject == 0) {
+                gTextObject = CText_Construct(AllocMemory(5000));
+            }
+            CMessages_InsertNumberInString(Text_Get(gTextObject, gGarageMessageIDString),
+                gGarageMessageNumberInString, -1, -1, -1, -1, -1, gUString);
         } else {
             if (gTextObject == 0) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
-            FUN_003af9b8(Text_Get(gTextObject, D_004CD418), D_004CD420, D_004CD410, -1, -1, -1, -1, gUString);
+            Font_PrintString(Text_Get(gTextObject, gGarageMessageIDString), 0, 0xAA);
+            return;
         }
         Font_PrintString(gUString, 0, 0x8C);
     }
@@ -2602,9 +2642,10 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025cd98);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0025cf90(u8* veh) {
-    u16 m = *(u16*)(veh + 0x56);
-    switch (m) {
+s32 IsCarSprayable(CVehicle* vehicle) __asm__("FUN_0025cf90");
+s32 IsCarSprayable(CVehicle* vehicle) {
+    u16 modelIndex = static_cast<u16>(vehicle->m_nModelIndex);
+    switch (modelIndex) {
     case 0xBF:
     case 0xC1:
     case 0xC2:
@@ -2620,8 +2661,7 @@ s32 FUN_0025cf90(u8* veh) {
     case 0xFC4A:
         return 0;
     default:
-        s32 st = *(s32*)(veh + 0x354);
-        if (st != 4 && st != 5) {
+        if (vehicle->m_vehType != 4 && vehicle->m_vehType != 5) {
             return 1;
         }
         return 0;
@@ -2632,27 +2672,33 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025cf90);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025d090(const char* text, s16 a, u32 duration, s16 b) {
+void TriggerMessage(const char* text, s16 num1, u32 duration, s16 num2) __asm__("FUN_0025d090");
+void TriggerMessage(const char* text, s16 num1, u32 duration, s16 num2) {
     if (TheHud == NULL) {
         CHud_Alloc();
     }
-    if (*(s16*)(TheHud + 0x21E) == 0) {
-        if (StrCmp((void*)text, D_004CD418) == 0 && D_00487434 <= m_snTimeInMilliseconds && m_snTimeInMilliseconds <= D_00487438) {
-            if (m_snTimeInMilliseconds - D_00487434 < 501) {
+    if (TheHud->m_BigMessage[0][0] == 0) {
+        if (StrCmp(text, gGarageMessageIDString) == 0 &&
+            gGarageMessageStartTime <= m_snTimeInMilliseconds &&
+            m_snTimeInMilliseconds <= gGarageMessageEndTime) {
+            if (m_snTimeInMilliseconds - gGarageMessageStartTime < 501) {
                 return;
             }
-            D_00487434 = m_snTimeInMilliseconds - 500;
+            gGarageMessageStartTime = m_snTimeInMilliseconds - 500;
+            gGarageMessageEndTime = gGarageMessageStartTime + (duration & 0xFFFF);
+            gGarageMessageNumberInString = num1;
+            gGarageMessageNumberInString2 = num2;
         } else {
             if (gTextObject == 0) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
-            FUN_003af768(Text_Get(gTextObject, (void*)text), -1, -1, -1, -1, -1, -1, 0);
-            StrCpy(D_004CD418, (void*)text);
-            D_00487434 = m_snTimeInMilliseconds;
+            CMessages_AddToPreviousBriefArray(Text_Get(gTextObject, text), -1, -1, -1, -1, -1, -1, NULL);
+            StrCpy(gGarageMessageIDString, text);
+            gGarageMessageStartTime = m_snTimeInMilliseconds;
+            gGarageMessageEndTime = gGarageMessageStartTime + (duration & 0xFFFF);
+            gGarageMessageNumberInString2 = num2;
+            gGarageMessageNumberInString = num1;
         }
-        D_00487438 = D_00487434 + (duration & 0xFFFF);
-        D_004CD410 = b;
-        D_004CD420 = a;
     }
 }
 #else
