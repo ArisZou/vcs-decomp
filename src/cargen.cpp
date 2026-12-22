@@ -3419,19 +3419,39 @@ void FUN_003da400(void) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA428);
 
+#ifdef NON_MATCHING
+extern "C" void SetCarGenGlobal48A038(s32 value) __asm__("FUN_003da438");
+extern "C" void SetCarGenGlobal48A038(s32 value) {
+    D_0048A038 = value;
+}
+#else
 void FUN_003da438(s32 v) {
     D_0048A038 = v;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void CarGen_NoOp_003da448(void) __asm__("FUN_003da448");
+extern "C" void CarGen_NoOp_003da448(void) {
+}
+#else
 extern "C" void FUN_003da448(void) {
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA450);
 
+#ifdef NON_MATCHING
+extern "C" void SetCarGenGlobal4CD320(s32 value) __asm__("FUN_003da460");
+extern "C" void SetCarGenGlobal4CD320(s32 value) {
+    D_004CD320 = value;
+}
+#else
 void FUN_003da460(s32 v) {
     D_004CD320 = v;
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA470);
