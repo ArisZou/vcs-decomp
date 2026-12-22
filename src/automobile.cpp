@@ -1931,6 +1931,29 @@ extern "C" void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFl
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::SetPanelDamage(s32 component, s32 panel, bool noFlyingComponents) {
+    u8 status = static_cast<u8>(m_damageManager.GetPanelStatus(panel));
+    if (m_aCarNodes[component] == NULL) {
+        return;
+    }
+
+    if (status == PANEL_STATUS_SMASHED1) {
+        if (panel == VEHPANEL_WINDSCREEN) {
+            FUN_002fa458(D_00520D60, m_audioEntityId, 0xC, 0.0f, 1.0f);
+        }
+        SetComponentVisibility(static_cast<RwFrame*>(m_aCarNodes[component]), 2);
+    } else if (status == PANEL_STATUS_MISSING) {
+        if (!noFlyingComponents) {
+            SpawnFlyingComponent(component, 5);
+        } else if (panel == VEHPANEL_WINDSCREEN) {
+            FUN_0012f570(this, 0);
+        }
+        SetComponentVisibility(static_cast<RwFrame*>(m_aCarNodes[component]), 0);
+    }
+}
+#else
 extern "C" void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) {
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
     u8 status = (u8)FUN_003f4778(&self->m_damageManager, panel);
@@ -1951,6 +1974,7 @@ extern "C" void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFl
         FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2175,11 +2199,21 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00138280);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile_ReduceHornCounter(CAutomobile* self) __asm__("FUN_00138b50");
+void CAutomobile_ReduceHornCounter(CAutomobile* self) {
+    if (self->m_nCarHornTimer != 0) {
+        self->m_nCarHornTimer--;
+    }
+}
+#else
 extern "C" void FUN_00138b50(CAutomobile* self) {
     if (*(s32*)((u8*)self + 0x2B4) != 0) {
         *(s32*)((u8*)self + 0x2B4) = *(s32*)((u8*)self + 0x2B4) - 1;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2494,6 +2528,44 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00138b68);
 #endif
 
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile_DrownOccupants(CAutomobile* self) {
+    const u64 PED_FLAG_IN_WATER = 0x400000000000000ULL;
+    const s32 PED_STATE_DIE_DROWNING = 0x10;
+    const s32 WEAPON_TYPE_DROWNING = 0x2E;
+
+    CPed* driver = self->m_pDriver;
+    if (driver != NULL) {
+        u8* driverBytes = reinterpret_cast<u8*>(driver);
+        *reinterpret_cast<u64*>(driverBytes + 0xE8) |= PED_FLAG_IN_WATER;
+        if (*reinterpret_cast<s32*>(driverBytes + 0x8A4) != PED_STATE_DIE_DROWNING &&
+            (FUN_0020c310(driver) != 0 || !self->m_bWaterTight)) {
+            if (*reinterpret_cast<f32*>(driverBytes + 0x4E4) < 30.0f) {
+                s32 newVal = D_004CDA08[8] - 8;
+                if (newVal < 0) {
+                    newVal = 0;
+                }
+                FUN_0010e320(reinterpret_cast<u32>(D_004CDA08), static_cast<u8>(newVal));
+            }
+            FUN_001d7940(D_004CD110, driver, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
+        }
+    }
+
+    for (s32 i = 0; i < static_cast<s32>(self->m_nMaxPassengers); i++) {
+        void* passenger = FUN_003f3968(self, i);
+        if (passenger != NULL) {
+            u8* passBytes = reinterpret_cast<u8*>(passenger);
+            if (*reinterpret_cast<s32*>(passBytes + 0x8A4) != PED_STATE_DIE_DROWNING) {
+                *reinterpret_cast<u64*>(passBytes + 0xE8) |= PED_FLAG_IN_WATER;
+                if (FUN_0020c310(passenger) != 0 || !self->m_bWaterTight) {
+                    FUN_001d7940(D_004CD110, passenger, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
+                }
+            }
+        }
+    }
+}
+#else
 extern "C" void FUN_00139ed8(CAutomobile* self) {
     if (*(u8**)((u8*)self + 0x384) != NULL) {
         *(u64*)(*(u8**)((u8*)self + 0x384) + 0xE8) |= 0x400000000000000ULL;
@@ -2518,6 +2590,7 @@ extern "C" void FUN_00139ed8(CAutomobile* self) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 extern "C" {
@@ -3007,7 +3080,7 @@ void CAutomobile::ProcessControl(void) {
             m_aWheelRotation[i] += wheelRot;
         }
         FUN_0014e370(this);
-        FUN_00138b50(this);
+        CAutomobile_ReduceHornCounter(this);
         m_nFlags268 &= ~0x210ULL;
         return;
     }
@@ -3617,7 +3690,7 @@ void CAutomobile::ProcessControl(void) {
                 alarmOn = (m_nEntityStatus != STATUS_WRECKED);
             }
             if (!alarmOn) {
-                FUN_00138b50(this);
+                CAutomobile_ReduceHornCounter(this);
             }
         }
     }
