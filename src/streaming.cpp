@@ -83,8 +83,9 @@ extern "C" {
     void CStreaming_ReInit(CStreaming* self) __asm__("FUN_003c65f0");
     void CStreaming_SetModelIsDeletable(CStreaming* self, s32 model) __asm__("FUN_003c6780");
     void CStreaming_SetModelTxdIsDeletable(CStreaming* self, s32 model) __asm__("FUN_003c6890");
-    void FUN_003c68f0(CStreaming* self, s32 model);
-    void FUN_003c6ae0(CStreaming* self, s32 model);
+    void CStreaming_SetMissionDoesntRequireModel(CStreaming* self, s32 model) __asm__("FUN_003c68f0");
+    void CStreaming_SetModelNotKeepInMemory(CStreaming* self, s32 model) __asm__("FUN_003c6ae0");
+    void CStreaming_Update(CStreaming* self) __asm__("FUN_003c6c78");
     void FUN_003c6d08(CStreaming* self);
     void FUN_003c6eb8(CStreaming* self);
     void FUN_003c6fb0(CStreaming* self);
@@ -134,8 +135,8 @@ void CStreaming_ReInit(CStreaming* self) {
     FUN_003cb1d0(self);
     for (s32 i = 0; i < D_004CD10C; i++) {
         if (GetModelInfo(i) != NULL) {
-            FUN_003c68f0(self, i);
-            FUN_003c6ae0(self, i);
+            CStreaming_SetMissionDoesntRequireModel(self, i);
+            CStreaming_SetModelNotKeepInMemory(self, i);
         }
     }
     FUN_003c88e0(self);
@@ -252,6 +253,42 @@ void FUN_003c6890(CStreaming* self, s32 id) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_SetMissionDoesntRequireModel(CStreaming* self, s32 model) {
+    if (model >= self->m_numStreamInfo) {
+        return;
+    }
+    if ((FUN_003c66b0(self, model)->m_flags & 0x02) != 0) {
+        FUN_00476968(D_004BD950, model);
+    }
+    FUN_003c66b0(self, model)->m_flags &= ~0x02;
+
+    bool isVehicle = false;
+    if (model < self->m_txdOffset) {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+        if (mi != NULL && CModelInfo::GetModelInfo(model)->m_type == MITYPE_VEHICLE) {
+            isVehicle = true;
+        }
+    }
+    if ((model >= self->m_txdOffset && model < self->m_colOffset) || !isVehicle) {
+        if ((FUN_003c66b0(self, model)->m_flags & 0x81) == 0) {
+            if (FUN_003c6738(self, model) != 0) {
+                if (FUN_003c66b0(self, model)->m_next == NULL) {
+                    LinkLoaded(self, FUN_003c66b0(self, model));
+                }
+            } else {
+                FUN_003c8618(self, model);
+            }
+        }
+    }
+    if (model < self->m_txdOffset) {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+        if (mi->m_txdSlot != -1) {
+            CStreaming_SetMissionDoesntRequireModel(self, FUN_003c66e0(self, mi->m_txdSlot));
+        }
+    }
+}
+#else
 void FUN_003c68f0(CStreaming* self, s32 model) {
     if (model >= self->m_numStreamInfo) {
         return;
@@ -286,7 +323,39 @@ void FUN_003c68f0(CStreaming* self, s32 model) {
         }
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_SetModelNotKeepInMemory(CStreaming* self, s32 model) {
+    if ((FUN_003c66b0(self, model)->m_flags & 0x80) != 0) {
+        FUN_00476968(D_004BD980, model);
+    }
+    FUN_003c66b0(self, model)->m_flags &= ~0x80;
+
+    if (model < self->m_txdOffset || model >= self->m_colOffset) {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+        if (mi->m_type == MITYPE_VEHICLE) {
+            goto check_txd;
+        }
+    }
+    if ((FUN_003c66b0(self, model)->m_flags & 0x03) == 0) {
+        if (FUN_003c6738(self, model) != 0) {
+            if (FUN_003c66b0(self, model)->m_next == NULL) {
+                LinkLoaded(self, FUN_003c66b0(self, model));
+            }
+        } else {
+            FUN_003c8618(self, model);
+        }
+    }
+check_txd:
+    if (model < self->m_txdOffset) {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+        if (mi->m_txdSlot != -1) {
+            CStreaming_SetModelNotKeepInMemory(self, FUN_003c66e0(self, mi->m_txdSlot));
+        }
+    }
+}
+#else
 void FUN_003c6ae0(CStreaming* self, s32 model) {
     if ((FUN_003c66b0(self, model)->m_flags & 0x80) != 0) {
         FUN_00476968(D_004BD980, model);
@@ -316,11 +385,26 @@ check_txd:
         }
     }
 }
+#endif
 
 void* FUN_003c6c70(CStreaming* self) {
     return &self->m_extraObjectsDir;
 }
 
+#ifdef NON_MATCHING
+void CStreaming_Update(CStreaming* self) {
+    if (D_004CD2AC == 0 && D_004CD11C == 0) {
+        if (D_0048F4F8 == NULL) {
+            FUN_00471458();
+        }
+        FUN_0023c820(D_0048F4F8);
+        FUN_003c6d08(self);
+        FUN_003c6eb8(self);
+        FUN_003c6fb0(self);
+        CStreaming_LoadRequestedModels(self, 0, 0);
+    }
+}
+#else
 void FUN_003c6c78(CStreaming* self) {
     if (D_004CD2AC == 0 && D_004CD11C == 0) {
         if (D_0048F4F8 == NULL) {
@@ -333,6 +417,7 @@ void FUN_003c6c78(CStreaming* self) {
         CStreaming_LoadRequestedModels(self, 0, 0);
     }
 }
+#endif
 
 void FUN_003c6d08(CStreaming* self) {
     if (D_0048F820 == NULL) {
