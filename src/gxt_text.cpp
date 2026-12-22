@@ -1100,6 +1100,16 @@ CSimpleModelInfo* CSimpleModelInfo_GetRelatedModel(CSimpleModelInfo* self) {
 u32 FUN_003fb4a0(u32 p) { return *(u32*)(p + 0x3c); }
 #endif
 
+#ifdef NON_MATCHING
+void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) __asm__("FUN_003fb4a8");
+void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) {
+    if (FUN_00461b00(name, D_004C2F50) != 0) {
+        char* copy = static_cast<char*>(FUN_002bd178(FUN_0045d680(name) + 1));
+        self->m_animFileName = copy;
+        FUN_0045d568(copy, name);
+    }
+}
+#else
 void FUN_003fb4a8(u8* p, const char* s) {
     if (FUN_00461b00(s, D_004C2F50) != 0) {
         char* copy = (char*)FUN_002bd178(FUN_0045d680(s) + 1);
@@ -1107,7 +1117,23 @@ void FUN_003fb4a8(u8* p, const char* s) {
         FUN_0045d568(copy, s);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) __asm__("FUN_003fb510");
+void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) {
+    if (self->m_animFileIndex != -1) {
+        if (D_0048F048 == 0) {
+            FUN_0046fe00();
+        }
+        s32 animFileIndex = FUN_00224e48(D_0048F048, self->m_animFileIndex);
+        if (self->m_animFileName != NULL) {
+            FUN_002bd1d8(self->m_animFileName);
+        }
+        self->m_animFileIndex = animFileIndex;
+    }
+}
+#else
 void FUN_003fb510(u8* p) {
     if (*(s32*)(p + 0x40) != -1) {
         if (D_0048F048 == 0) {
@@ -1120,6 +1146,7 @@ void FUN_003fb510(u8* p) {
         *(s32*)(p + 0x40) = res;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CWeaponModelInfo_StaticInit(s32 initialize, u32 priority) {
@@ -1172,11 +1199,20 @@ bool CalcScreenCoorsNoSize(const CVectorPad* in, CVectorPad* out) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb778);
 #endif
 
+#ifdef NON_MATCHING
+s32 DoesInfiniteLineCrossFiniteLine(f32 p1X, f32 p1Y, f32 p2X, f32 p2Y,
+                                    f32 lineX, f32 lineY, f32 lineDX, f32 lineDY) {
+    f32 d1 = (p1X - lineX) * lineDY - (p1Y - lineY) * lineDX;
+    f32 d2 = (p2X - lineX) * lineDY - (p2Y - lineY) * lineDX;
+    return (d1 * d2) < 0.0f;
+}
+#else
 s32 FUN_003fb898(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 dx, f32 dy) {
     f32 d1 = (x1 - x3) * dy - (y1 - y3) * dx;
     f32 d2 = (x2 - x3) * dy - (y2 - y3) * dx;
     return (d1 * d2) < 0.0f;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
