@@ -3488,8 +3488,14 @@ EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eba90);
 #endif
 
+#ifdef NON_MATCHING
+void EmpireMapRenderNoop(void) __asm__("FUN_002ebeb8");
+void EmpireMapRenderNoop(void) {
+}
+#else
 extern "C" void FUN_002ebeb8(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (store scheduling diff only)
@@ -3644,9 +3650,16 @@ extern "C" void FUN_002ec1a8(u8* self, CVectorPad* a, CVectorPad* b) {
     __asm__("lq $3, 0(%0)\n\tsq $3, 0x50(%1)" : : "r"(b), "r"(self) : "$3", "memory");
 }
 
+#ifdef NON_MATCHING
+void EmpireMapRenderFlush(void) __asm__("FUN_002ec1c0");
+void EmpireMapRenderFlush(void) {
+    FUN_002f73d8();
+}
+#else
 extern "C" void FUN_002ec1c0(void) {
     FUN_002f73d8();
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -3752,9 +3765,16 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec360);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002EC520);
 
+#ifdef NON_MATCHING
+void ToggleEmpireMapRenderLayer(EmpireMapRender* self) __asm__("FUN_002ec528");
+void ToggleEmpireMapRenderLayer(EmpireMapRender* self) {
+    self->m_nLayer ^= 1;
+}
+#else
 extern "C" void FUN_002ec528(u8* self) {
     *(u32*)(self + 0x74) ^= 1;
 }
+#endif
 
 extern "C" void FUN_002ec538(u8* self, u32 value) {
     *(u32*)(self + 0x80) = value;
