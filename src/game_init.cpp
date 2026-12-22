@@ -4917,6 +4917,27 @@ extern "C" void FUN_002a91a8(s32* a0, void* a1) {
 }
 #endif
 
+#ifdef NON_MATCHING
+struct Im3DBlock {
+    u32 m_nField00;        // 0x00
+    u32 m_apData[2];       // 0x04, 0x08
+    u32 m_nFlags;          // 0x0C
+    u32 m_nCount;          // 0x10
+    u32 m_nField14;        // 0x14
+    u32 m_nField18;        // 0x18
+    u32 m_nGifNLoop[2];    // 0x1C, 0x20
+};
+
+void SetupIm3DBlock(Im3DBlock* block, u32 data, u32 count, s32 flags) __asm__("FUN_002a9228");
+void SetupIm3DBlock(Im3DBlock* block, u32 data, u32 count, s32 flags) {
+    block->m_nField18 = 1;
+    block->m_nFlags = (flags != 0) ? 1 : 0;
+    block->m_nCount = count;
+    block->m_apData[0] = data;
+    block->m_apData[1] = 0;
+    FUN_002f7370();
+}
+#else
 extern "C" void FUN_002a9228(u32* self, u32 a1, u32 a2, s32 a3) {
     self[6] = 1;
     if (a3 != 0) {
@@ -4929,24 +4950,24 @@ extern "C" void FUN_002a9228(u32* self, u32 a1, u32 a2, s32 a3) {
     self[2] = 0;
     FUN_002f7370();
 }
+#endif
 
+#ifdef NON_MATCHING
+void InitIm3DBlockGifNLoops(void* target, Im3DBlock* block) __asm__("FUN_002a9268");
+void InitIm3DBlockGifNLoops(void* target, Im3DBlock* block) {
+    u8 buf[16];
+    block->m_nGifNLoop[0] = FUN_0017a748(target, (void*)func_003ABAA0, buf);
+    block->m_nGifNLoop[1] = FUN_0017a748(target, D_003ABB38, buf);
+}
+#else
 extern "C" void FUN_002a9268(void* a0, u32* a1) {
     u8 buf[16];
     a1[7] = FUN_0017a748(a0, (void*)func_003ABAA0, buf);
     a1[8] = FUN_0017a748(a0, D_003ABB38, buf);
 }
+#endif
 
 #ifdef NON_MATCHING
-struct Im3DBlock {
-    u32 m_nField00;        // 0x00
-    u32 m_apData[2];       // 0x04, 0x08
-    u32 m_nFlags;          // 0x0C
-    u32 m_nCount;          // 0x10
-    u32 m_nField14;        // 0x14
-    u32 m_nField18;        // 0x18
-    u32 m_nGifNLoop[2];    // 0x1C, 0x20
-};
-
 struct Im3DPacketHeader {
     u64 m_nDmaTag;         // 0x00
     u32 m_nPad08;          // 0x08
@@ -5049,11 +5070,21 @@ u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) {
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a92c0);
 #endif
 
+#ifdef NON_MATCHING
+u64 FlushIm3DBlockPackets(u64 program, Im3DBlock* block) __asm__("FUN_002a9538");
+u64 FlushIm3DBlockPackets(u64 program, Im3DBlock* block) {
+    if (block->m_nField18 != 0) {
+        return WriteIm3DBlockPackets(program, block);
+    }
+    return 0;
+}
+#else
 extern "C" u64 FUN_002a9538(u64 param_1, u8* param_2) {
     if (*(s32*)(param_2 + 0x18) != 0) {
         return WriteIm3DBlockPackets(param_1, reinterpret_cast<Im3DBlock*>(param_2));
     }
     return 0;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", func_002A9560);
