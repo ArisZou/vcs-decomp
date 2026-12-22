@@ -1330,7 +1330,7 @@ extern "C" {
     u32 CRopes_FindCoorsAlongRope(f32 t = 0, u32 id = 0, CVectorPad* coors = 0) __asm__("FUN_00225ed0");
     CRope* CRope_ClearEntityRefs(CRope* rope = 0) __asm__("FUN_00226000");
     void CRope_Update(CRope* rope = 0) __asm__("FUN_00226060");
-    void FUN_00226360(u64 param_1 = 0);
+    void CRope_UpdateAttachedEntities(CRope* rope = 0) __asm__("FUN_00226360");
     void FUN_00227008(u32 * param_1 = 0);
     void FUN_00227348(s32 param_1 = 0);
     u32 FUN_00227448(u64 param_1 = 0);
@@ -10012,7 +10012,7 @@ void CRope_Update(CRope* rope)
   }
 
   if (rope->m_nType >= 2) {
-    FUN_00226360(reinterpret_cast<u64>(rope));
+    CRope_UpdateAttachedEntities(rope);
   }
   if (rope->m_bWasRegistered == 0 && rope->m_pos[0].z < 0.0f) {
     FUN_00227700((u32*)rope);
@@ -10023,451 +10023,257 @@ void CRope_Update(CRope* rope)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00226060);
 #endif
 #ifdef NON_MATCHING
-void FUN_00226360(u64 param_1)
+// Logic-verified against SLUS_215.90 (CRope::Update entity attachment / VCS swat rope physics)
+void CRope_UpdateAttachedEntities(CRope* rope)
 {
-  s64 lVar1;
-  s32 iVar2;
-  u64 uVar3;
-  f32 *pfVar4;
-  s32 iVar5;
-  f32 fVar6;
-  f32 fVar7;
-  f32 fVar8;
-  f32 fVar9;
-  f32 fStack_190;
-  f32 fStack_18c;
-  f32 fStack_188;
-  f32 fStack_184;
-  f32 fStack_180;
-  f32 fStack_17c;
-  f32 fStack_178;
-  f32 fStack_174;
-  f32 fStack_170;
-  f32 fStack_16c;
-  f32 fStack_168;
-  f32 fStack_164;
-  f32 fStack_160;
-  f32 fStack_15c;
-  f32 fStack_158;
-  f32 fStack_154;
-  f32 fStack_150;
-  f32 fStack_14c;
-  f32 fStack_148;
-  f32 fStack_144;
-  f32 fStack_140;
-  f32 fStack_13c;
-  f32 fStack_138;
-  f32 fStack_134;
-  f32 fStack_130;
-  f32 fStack_12c;
-  u64 uStack_128;
-  f32 fStack_120;
-  f32 fStack_11c;
-  f32 fStack_118;
-  f32 fStack_114;
-  f32 fStack_110;
-  f32 fStack_10c;
-  f32 fStack_108;
-  u32 uStack_104;
-  f32 fStack_100;
-  f32 fStack_fc;
-  f32 fStack_f8;
-  f32 fStack_f4;
-  f32 fStack_f0;
-  f32 fStack_ec;
-  f32 fStack_e8;
-  f32 fStack_e0;
-  f32 fStack_dc;
-  f32 fStack_d8;
-  u32 uStack_d4;
-  f32 fStack_d0;
-  f32 fStack_cc;
-  f32 fStack_c8;
-  f32 fStack_c4;
-  f32 fStack_c0;
-  f32 fStack_bc;
-  f32 fStack_b8;
-  f32 fStack_b4;
-  f32 fStack_b0;
-  f32 fStack_ac;
-  f32 fStack_a8;
-  f32 fStack_a4;
-  f32 fStack_a0;
-  f32 fStack_9c;
-  f32 fStack_98;
-  f32 fStack_94;
-  u32 uStack_90;
-  u64 uStack_88;
-  f32 fStack_80;
-  f32 fStack_7c;
-  f32 fStack_78;
-  f32 fStack_74;
-  f32 fStack_70;
-  f32 fStack_6c;
-  f32 fStack_68;
-  f32 fStack_64;
-  f32 fStack_60;
-  f32 fStack_5c;
-  f32 fStack_58;
-  f32 fStack_54;
-  f32 fStack_50;
-  f32 fStack_4c;
-  f32 fStack_48;
-  f32 fStack_44;
-  u32 uStack_40;
-  u64 uStack_38;
-  
-  iVar5 = (s32)param_1;
-  fVar6 = *(f32 *)(iVar5 + 0x430);
-  pfVar4 = *(f32 **)(iVar5 + 0x428);
-  fVar6 = (f32)((s32)fVar6 * (u32)(0.01f < fVar6) | (u32)(0.01f >= fVar6) * 0x3c23d70a);
-  *(u32 *)(iVar5 + 0x430) = (s32)fVar6 * (u32)(fVar6 < 0.9f) | (u32)(fVar6 >= 0.9f) * 0x3f666666;
-  fVar8 = D_00486ECC;
-  fVar6 = D_00486EC8;
-  if (pfVar4 == (f32 *)0x0) {
-    pfVar4 = *(f32 **)(iVar5 + 0x424);
-    *(u64 *)(pfVar4 + 0x12) = *(u64 *)(pfVar4 + 0x12) & 0xfffffffffffffdffULL | 0x200;
+  if (rope->m_fUnk430 < 0.01f) {
+    rope->m_fUnk430 = 0.01f;
+  } else if (rope->m_fUnk430 > 0.9f) {
+    rope->m_fUnk430 = 0.9f;
   }
-  else {
-    *(u8 *)((s32)pfVar4 + 0x135) = 0;
-    fVar7 = pfVar4[0x34];
-    *(u64 *)(*(s32 *)(iVar5 + 0x428) + 0x48) =
-         *(u64 *)(*(s32 *)(iVar5 + 0x428) + 0x48) & 0xfffffffffffffdffULL | 0x200;
-    fVar6 = fVar6 + fVar7 * 0.00083333335f * fVar8;
-    fVar6 = (f32)((s32)fVar6 * (u32)(fVar6 < 0.5f) | (u32)(fVar6 >= 0.5f) * 0x3f000000);
-    *(u64 *)(*(s32 *)(iVar5 + 0x424) + 0x48) =
-         *(u64 *)(*(s32 *)(iVar5 + 0x424) + 0x48) & 0xfffffffffffffdffULL;
+
+  CPhysical* secondary = reinterpret_cast<CPhysical*>(rope->m_pSecondaryEntity);
+  f32 coupling;
+  if (secondary == NULL) {
+    CPhysical* primary = reinterpret_cast<CPhysical*>(rope->m_pEntity);
+    primary->m_bFlag9 = 1;
+    coupling = D_00486EC8;
+  } else {
+    secondary->m_nStaticFrames = 0;
+    f32 mass = secondary->m_fMass;
+    secondary->m_bFlag9 = 1;
+    coupling = D_00486EC8 + mass * 0.00083333335f * D_00486ECC;
+    if (coupling > 0.5f) {
+      coupling = 0.5f;
+    }
+    reinterpret_cast<CPhysical*>(rope->m_pEntity)->m_bFlag9 = 0;
   }
-  if (pfVar4 != (f32 *)0x0) {
-    fStack_180 = pfVar4[0xc];
-    fStack_17c = pfVar4[0xd];
-    fStack_178 = pfVar4[0xe];
-    fStack_174 = pfVar4[0xf];
-    if (*(f32 **)(iVar5 + 0x428) == pfVar4) {
-      fVar8 = (f32)FUN_002277d8((s32)pfVar4);
-      fStack_158 = (f32)FUN_00227800(*(u32 *)(iVar5 + 0x424));
-      fStack_158 = fVar8 - fStack_158;
-      fStack_160 = 0.0f;
-      fStack_15c = 0.0f;
-      fStack_180 = pfVar4[8] * fStack_158 + pfVar4[0xc];
-      fStack_17c = pfVar4[9] * fStack_158 + pfVar4[0xd];
-      fStack_174 = fStack_144;
-      fStack_178 = pfVar4[10] * fStack_158 + pfVar4[0xe];
-      fStack_150 = fStack_180;
-      fStack_14c = fStack_17c;
-      fStack_148 = fStack_178;
+
+  CPhysical* attached = (secondary != NULL)
+      ? secondary
+      : reinterpret_cast<CPhysical*>(rope->m_pEntity);
+
+  if (attached != NULL) {
+    CVectorPad basePos = attached->m_matrix.pos;
+
+    if (secondary == attached) {
+      f32 topOffset = FUN_002277d8(reinterpret_cast<s32>(attached))
+                    - FUN_00227800(rope->m_pEntity);
+      basePos.x = attached->m_matrix.at.x * topOffset + attached->m_matrix.pos.x;
+      basePos.y = attached->m_matrix.at.y * topOffset + attached->m_matrix.pos.y;
+      basePos.z = attached->m_matrix.at.z * topOffset + attached->m_matrix.pos.z;
     }
-    fStack_170 = fStack_180;
-    fStack_16c = fStack_17c;
-    fStack_168 = fStack_178;
-    fStack_164 = fStack_174;
-    lVar1 = FUN_00227828((u32*)param_1,&fStack_170,&fStack_190);
-    if (lVar1 != 0) {
-      fStack_170 = fStack_190 - fStack_180;
-      fStack_16c = fStack_18c - fStack_17c;
-      fStack_168 = fStack_188 - fStack_178;
-      fStack_158 = pfVar4[0xe] + fStack_168;
-      fStack_160 = pfVar4[0xc] + fStack_170;
-      fStack_15c = pfVar4[0xd] + fStack_16c;
-      CPlaceable_SetPosn(fStack_160,fStack_15c,fStack_158,(u64)pfVar4);
-      fStack_120 = fStack_190 - *(f32 *)(iVar5 + 0x20);
-      fStack_154 = pfVar4[0x53];
-      fStack_140 = *(f32 *)(iVar5 + 0x20) - fStack_190;
-      iVar2 = *(s32 *)(iVar5 + 0x420);
-      fStack_14c = fStack_18c;
-      fStack_144 = fStack_184;
-      fStack_150 = fStack_190;
-      fStack_148 = fStack_188;
-      fStack_13c = *(f32 *)(iVar5 + 0x24) - fStack_18c;
-      fStack_138 = *(f32 *)(iVar5 + 0x28) - fStack_188;
-      fVar8 = *(f32 *)(iVar2 + 0x70) + *(f32 *)(iVar2 + 0x90);
-      fVar7 = *(f32 *)(iVar2 + 0x74) + *(f32 *)(iVar2 + 0x94);
-      fVar9 = *(f32 *)(iVar2 + 0x78) + *(f32 *)(iVar2 + 0x98);
-      uStack_104 = uStack_d4;
-      fStack_d8 = fVar8 * fStack_13c - fVar7 * fStack_140;
-      fStack_dc = -fVar8 * fStack_138 + fVar9 * fStack_140;
-      fStack_e0 = fVar7 * fStack_138 - fVar9 * fStack_13c;
-      fStack_130 = fStack_e0 + *(f32 *)(iVar2 + 0x140) + *(f32 *)(iVar2 + 0x80);
-      fVar8 = fStack_d8 + *(f32 *)(iVar2 + 0x148) + *(f32 *)(iVar2 + 0x88);
-      fStack_12c = fStack_dc + *(f32 *)(iVar2 + 0x144) + *(f32 *)(iVar2 + 0x84);
-      fStack_160 = pfVar4[0x50] - fStack_130;
-      fStack_158 = pfVar4[0x52] - fVar8;
-      uStack_128 = ((u64)*(u32*)&fVar8);
-      fStack_15c = pfVar4[0x51] - fStack_12c;
-      fStack_11c = fStack_18c - *(f32 *)(iVar5 + 0x24);
-      fStack_118 = fStack_188 - *(f32 *)(iVar5 + 0x28);
-      fVar7 = fStack_120 * fStack_120 + fStack_11c * fStack_11c + fStack_118 * fStack_118;
-      if (fVar7 <= 0.0f) {
-        fStack_120 = 1.0f;
+
+    CVectorPad targetPos = basePos;
+    CVectorPad solvedPos;
+    if (FUN_00227828(reinterpret_cast<u32*>(rope),
+                     reinterpret_cast<f32*>(&targetPos),
+                     reinterpret_cast<f32*>(&solvedPos)) != 0) {
+      f32 dx = solvedPos.x - basePos.x;
+      f32 dy = solvedPos.y - basePos.y;
+      f32 dz = solvedPos.z - basePos.z;
+      CPlaceable_SetPosn(attached->m_matrix.pos.x + dx,
+                         attached->m_matrix.pos.y + dy,
+                         attached->m_matrix.pos.z + dz,
+                         reinterpret_cast<u64>(attached));
+
+      CVectorPad ropeDir;
+      ropeDir.x = solvedPos.x - rope->m_pos[0].x;
+      ropeDir.y = solvedPos.y - rope->m_pos[0].y;
+      ropeDir.z = solvedPos.z - rope->m_pos[0].z;
+
+      CPhysical* owner = reinterpret_cast<CPhysical*>(rope->m_nOwner);
+      CVectorPad ownerVel;
+      ownerVel.x = owner->m_vecMoveSpeed.x + owner->m_vecMoveFriction.x;
+      ownerVel.y = owner->m_vecMoveSpeed.y + owner->m_vecMoveFriction.y;
+      ownerVel.z = owner->m_vecMoveSpeed.z + owner->m_vecMoveFriction.z;
+
+      CVectorPad topDelta;
+      topDelta.x = rope->m_pos[0].x - solvedPos.x;
+      topDelta.y = rope->m_pos[0].y - solvedPos.y;
+      topDelta.z = rope->m_pos[0].z - solvedPos.z;
+
+      CVectorPad speed = CrossProduct(ownerVel, topDelta);
+      speed.x += owner->m_vecFrictionMoveSpeed.x + owner->m_vecTurnSpeed.x;
+      speed.y += owner->m_vecFrictionMoveSpeed.y + owner->m_vecTurnSpeed.y;
+      speed.z += owner->m_vecFrictionMoveSpeed.z + owner->m_vecTurnSpeed.z;
+
+      CVectorPad targetVel;
+      targetVel.x = attached->m_vecFrictionMoveSpeed.x - speed.x;
+      targetVel.y = attached->m_vecFrictionMoveSpeed.y - speed.y;
+      targetVel.z = attached->m_vecFrictionMoveSpeed.z - speed.z;
+
+      f32 lenSq = ropeDir.x * ropeDir.x + ropeDir.y * ropeDir.y + ropeDir.z * ropeDir.z;
+      if (lenSq <= 0.0f) {
+        ropeDir.x = 1.0f;
+      } else {
+        f32 invLen = 1.0f / sqrtf(lenSq);
+        ropeDir.x *= invLen;
+        ropeDir.y *= invLen;
+        ropeDir.z *= invLen;
       }
-      else {
-        fVar7 = 1.0f / sqrtf(fVar7);
-        fStack_118 = fStack_118 * fVar7;
-        fStack_120 = fStack_120 * fVar7;
-        fStack_11c = fStack_11c * fVar7;
+
+      f32 proj = ropeDir.x * targetVel.x + ropeDir.y * targetVel.y + ropeDir.z * targetVel.z;
+      if (proj > 0.0f) {
+        targetVel.x -= proj * ropeDir.x;
+        targetVel.y -= proj * ropeDir.y;
+        targetVel.z -= proj * ropeDir.z;
       }
-      fVar7 = fStack_120 * fStack_160 + fStack_11c * fStack_15c + fStack_118 * fStack_158;
-      if (0.0f < fVar7) {
-        fStack_158 = fStack_158 - fVar7 * fStack_118;
-        fStack_160 = fStack_160 - fVar7 * fStack_120;
-        fStack_15c = fStack_15c - fVar7 * fStack_11c;
+      targetVel.x += speed.x;
+      targetVel.y += speed.y;
+      targetVel.z += speed.z;
+
+      f32 invCoupling = 1.0f - coupling;
+      CVectorPad speedDelta;
+      speedDelta.x = targetVel.x - attached->m_vecFrictionMoveSpeed.x;
+      speedDelta.y = targetVel.y - attached->m_vecFrictionMoveSpeed.y;
+      speedDelta.z = targetVel.z - attached->m_vecFrictionMoveSpeed.z;
+
+      CVectorPad attachedSpeed;
+      attachedSpeed.x = attached->m_vecFrictionMoveSpeed.x + invCoupling * speedDelta.x;
+      attachedSpeed.y = attached->m_vecFrictionMoveSpeed.y + invCoupling * speedDelta.y;
+      attachedSpeed.z = attached->m_vecFrictionMoveSpeed.z + invCoupling * speedDelta.z;
+      attachedSpeed.pad = attached->m_vecFrictionMoveSpeed.pad;
+      SetFrictionMoveSpeed(attached, &attachedSpeed);
+
+      CVectorPad ownerSpeed;
+      ownerSpeed.x = owner->m_vecFrictionMoveSpeed.x - coupling * speedDelta.x;
+      ownerSpeed.y = owner->m_vecFrictionMoveSpeed.y - coupling * speedDelta.y;
+      ownerSpeed.z = owner->m_vecFrictionMoveSpeed.z - coupling * speedDelta.z;
+      ownerSpeed.pad = owner->m_vecFrictionMoveSpeed.pad;
+      SetFrictionMoveSpeed(owner, &ownerSpeed);
+
+      CVectorPad newAt;
+      newAt.x = -ropeDir.x;
+      newAt.y = -ropeDir.y;
+      newAt.z = -ropeDir.z;
+
+      if (secondary == NULL) {
+        CVectorPad oldUp = attached->m_matrix.up;
+        CVectorPad newRight = CrossProduct(oldUp, newAt);
+        CVectorPad newUp = CrossProduct(newAt, newRight);
+        attached->m_matrix.right.x = newRight.x;
+        attached->m_matrix.right.y = newRight.y;
+        attached->m_matrix.right.z = newRight.z;
+        attached->m_matrix.up.x = newUp.x;
+        attached->m_matrix.up.y = newUp.y;
+        attached->m_matrix.up.z = newUp.z;
+        attached->m_matrix.at.x = newAt.x;
+        attached->m_matrix.at.y = newAt.y;
+        attached->m_matrix.at.z = newAt.z;
+      } else {
+        // Retail temporary-matrix ownership cleanup checks (unreachable in practice).
+        volatile u64 tempMatrixFlagsA = 0;
+        void* volatile tempMatrixPtrA = NULL;
+        tempMatrixFlagsA = tempMatrixFlagsA & ~1ULL;
+
+        CMatrix oldMatrix = attached->m_matrix;
+        CVectorPad oldUp = attached->m_matrix.up;
+        CVectorPad newRight = CrossProduct(oldUp, newAt);
+        CVectorPad newUp = CrossProduct(newAt, newRight);
+        attached->m_matrix.right.x = newRight.x;
+        attached->m_matrix.right.y = newRight.y;
+        attached->m_matrix.right.z = newRight.z;
+        attached->m_matrix.up.x = newUp.x;
+        attached->m_matrix.up.y = newUp.y;
+        attached->m_matrix.up.z = newUp.z;
+        attached->m_matrix.at.x = newAt.x;
+        attached->m_matrix.at.y = newAt.y;
+        attached->m_matrix.at.z = newAt.z;
+
+        volatile u64 tempMatrixFlagsB = 0;
+        void* volatile tempMatrixPtrB = NULL;
+        tempMatrixFlagsB = tempMatrixFlagsB & ~1ULL;
+
+        attached->m_matrix.right.x = attached->m_matrix.right.x * 0.1f + oldMatrix.right.x * 0.9f;
+        attached->m_matrix.right.y = attached->m_matrix.right.y * 0.1f + oldMatrix.right.y * 0.9f;
+        attached->m_matrix.right.z = attached->m_matrix.right.z * 0.1f + oldMatrix.right.z * 0.9f;
+        attached->m_matrix.up.x = attached->m_matrix.up.x * 0.1f + oldMatrix.up.x * 0.9f;
+        attached->m_matrix.up.y = attached->m_matrix.up.y * 0.1f + oldMatrix.up.y * 0.9f;
+        attached->m_matrix.up.z = attached->m_matrix.up.z * 0.1f + oldMatrix.up.z * 0.9f;
+        attached->m_matrix.at.x = attached->m_matrix.at.x * 0.1f + oldMatrix.at.x * 0.9f;
+        attached->m_matrix.at.y = attached->m_matrix.at.y * 0.1f + oldMatrix.at.y * 0.9f;
+        attached->m_matrix.at.z = attached->m_matrix.at.z * 0.1f + oldMatrix.at.z * 0.9f;
+
+        if ((tempMatrixFlagsB & 1ULL) != 0) {
+          if (tempMatrixPtrB != NULL) {
+            DestroyRwMatrix(tempMatrixPtrB);
+          }
+        }
+        if ((tempMatrixFlagsA & 1ULL) != 0) {
+          if (tempMatrixPtrA != NULL) {
+            DestroyRwMatrix(tempMatrixPtrA);
+          }
+        }
       }
-      fStack_160 = fStack_160 + fStack_130;
-      fStack_15c = fStack_15c + fStack_12c;
-      fStack_158 = fStack_158 + fVar8;
-      fStack_e8 = 1.0f - fVar6;
-      fStack_10c = fStack_15c - pfVar4[0x51];
-      fStack_110 = fStack_160 - pfVar4[0x50];
-      fStack_108 = fStack_158 - pfVar4[0x52];
-      fStack_ec = fStack_e8 * fStack_10c;
-      fStack_f0 = fStack_e8 * fStack_110;
-      fStack_e8 = fStack_e8 * fStack_108;
-      fStack_f8 = pfVar4[0x52] + fStack_e8;
-      fStack_fc = pfVar4[0x51] + fStack_ec;
-      fStack_100 = pfVar4[0x50] + fStack_f0;
-      SetFrictionMoveSpeed(pfVar4,&fStack_100);
-      fStack_f0 = fVar6 * fStack_110;
-      fStack_ec = fVar6 * fStack_10c;
-      iVar2 = *(s32 *)(iVar5 + 0x420);
-      fStack_e8 = fVar6 * fStack_108;
-      fStack_100 = *(f32 *)(iVar2 + 0x140) - fStack_f0;
-      fStack_f8 = *(f32 *)(iVar2 + 0x148) - fStack_e8;
-      fStack_fc = *(f32 *)(iVar2 + 0x144) - fStack_ec;
-      SetFrictionMoveSpeed(iVar2,&fStack_100);
-      if (*(s32 *)(iVar5 + 0x428) == 0) {
-        fVar8 = -fStack_120;
-        fVar7 = -fStack_11c;
-        fVar6 = -fStack_118;
-        fStack_f0 = fStack_11c * pfVar4[6] + fVar6 * pfVar4[5];
-        fStack_ec = fVar8 * pfVar4[6] - fVar6 * pfVar4[4];
-        fStack_d8 = fVar8 * fStack_ec - fVar7 * fStack_f0;
-        fStack_e8 = fStack_120 * pfVar4[5] + fVar7 * pfVar4[4];
-        fStack_dc = fStack_120 * fStack_e8 + fVar6 * fStack_f0;
-        fStack_e0 = fVar7 * fStack_e8 - fVar6 * fStack_ec;
-        *pfVar4 = fStack_f0;
-        pfVar4[1] = fStack_ec;
-        pfVar4[2] = fStack_e8;
-        pfVar4[4] = fStack_e0;
-        pfVar4[5] = fStack_dc;
-        pfVar4[6] = fStack_d8;
-        pfVar4[8] = fVar8;
-        pfVar4[9] = fVar7;
-        pfVar4[10] = fVar6;
-      }
-      else {
-        uStack_88 = uStack_88 & 0xfffffffffffffffeULL;
-        fVar6 = -fStack_120;
-        fStack_d0 = *pfVar4;
-        fStack_cc = pfVar4[1];
-        fStack_c8 = pfVar4[2];
-        fStack_c4 = pfVar4[3];
-        fVar7 = -fStack_11c;
-        fVar8 = -fStack_118;
-        fStack_c0 = pfVar4[4];
-        fStack_bc = pfVar4[5];
-        fStack_b8 = pfVar4[6];
-        fStack_b4 = pfVar4[7];
-        fStack_b0 = pfVar4[8];
-        fStack_ac = pfVar4[9];
-        fStack_a8 = pfVar4[10];
-        fStack_a4 = pfVar4[0xb];
-        fStack_a0 = pfVar4[0xc];
-        fStack_9c = pfVar4[0xd];
-        fStack_98 = pfVar4[0xe];
-        fStack_94 = pfVar4[0xf];
-        fStack_f0 = fStack_11c * pfVar4[6] + fVar8 * pfVar4[5];
-        fStack_ec = fVar6 * pfVar4[6] - fVar8 * pfVar4[4];
-        fStack_d8 = fVar6 * fStack_ec - fVar7 * fStack_f0;
-        fStack_e8 = fStack_120 * pfVar4[5] + fVar7 * pfVar4[4];
-        fStack_dc = fStack_120 * fStack_e8 + fVar8 * fStack_f0;
-        fStack_e0 = fVar7 * fStack_e8 - fVar8 * fStack_ec;
-        *pfVar4 = fStack_f0;
-        pfVar4[1] = fStack_ec;
-        pfVar4[2] = fStack_e8;
-        pfVar4[4] = fStack_e0;
-        pfVar4[5] = fStack_dc;
-        pfVar4[6] = fStack_d8;
-        pfVar4[8] = fVar6;
-        pfVar4[9] = fVar7;
-        pfVar4[10] = fVar8;
-        uStack_38 = uStack_38 & 0xfffffffffffffffeULL;
-        fStack_80 = *pfVar4;
-        fStack_7c = pfVar4[1];
-        fStack_78 = pfVar4[2];
-        fStack_74 = pfVar4[3];
-        fStack_70 = pfVar4[4];
-        fStack_6c = pfVar4[5];
-        fStack_68 = pfVar4[6];
-        fStack_64 = pfVar4[7];
-        fStack_60 = pfVar4[8];
-        fStack_5c = pfVar4[9];
-        fStack_58 = pfVar4[10];
-        fStack_54 = pfVar4[0xb];
-        fStack_50 = pfVar4[0xc];
-        fStack_4c = pfVar4[0xd];
-        fStack_48 = pfVar4[0xe];
-        fStack_44 = pfVar4[0xf];
-        *pfVar4 = fStack_80 * 0.1f + fStack_d0 * 0.9f;
-        pfVar4[1] = fStack_7c * 0.1f + fStack_cc * 0.9f;
-        pfVar4[2] = fStack_78 * 0.1f + fStack_c8 * 0.9f;
-        pfVar4[4] = fStack_70 * 0.1f + fStack_c0 * 0.9f;
-        pfVar4[5] = fStack_6c * 0.1f + fStack_bc * 0.9f;
-        pfVar4[6] = fStack_68 * 0.1f + fStack_b8 * 0.9f;
-        pfVar4[8] = fStack_60 * 0.1f + fStack_b0 * 0.9f;
-        pfVar4[9] = fStack_5c * 0.1f + fStack_ac * 0.9f;
-        pfVar4[10] = fStack_58 * 0.1f + fStack_a8 * 0.9f;
-        uStack_40 = 0;
-        uStack_90 = 0;
-      }
-      fStack_f8 = -fStack_118;
-      fStack_fc = -fStack_11c;
-      fStack_100 = -fStack_120;
-      if ((f32 *)((u32*)pfVar4)[0x10] == (f32 *)0x0) {
-        uVar3 = *(u64 *)(pfVar4 + 0x12);
-      }
-      else {
-        *(f32 *)((u32*)pfVar4)[0x10] = *pfVar4;
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 4) = pfVar4[1];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 8) = pfVar4[2];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x10) = pfVar4[4];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x14) = pfVar4[5];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x18) = pfVar4[6];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x20) = pfVar4[8];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x24) = pfVar4[9];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x28) = pfVar4[10];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x30) = pfVar4[0xc];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x34) = pfVar4[0xd];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x38) = pfVar4[0xe];
-        uVar3 = *(u64 *)(pfVar4 + 0x12);
-      }
-      if ((uVar3 & 0x80000000800ULL) != 0) {
-        *(u64 *)(pfVar4 + 0x12) = uVar3 & 0xfffffffffffff7ffULL;
-        CPhysical_AddToMovingList(pfVar4);
+
+      attached->UpdateRW();
+      if (attached->m_bFlag11 || attached->m_bFlag43) {
+        attached->m_bFlag11 = 0;
+        CPhysical_AddToMovingList(attached);
       }
     }
-    pfVar4 = *(f32 **)(iVar5 + 0x428);
-    if (pfVar4 == (f32 *)0x0) {
-LAB_00226ee4:
-      iVar2 = *(s32 *)(iVar5 + 0x424);
-    }
-    else {
-      fStack_130 = 0.0f;
-      uStack_128 = uStack_128 & 0xfffffffffffffffeULL;
-      fStack_170 = *pfVar4;
-      fStack_16c = pfVar4[1];
-      fStack_168 = pfVar4[2];
-      fStack_164 = pfVar4[3];
-      fStack_160 = pfVar4[4];
-      fStack_15c = pfVar4[5];
-      fStack_158 = pfVar4[6];
-      fStack_154 = pfVar4[7];
-      fStack_150 = pfVar4[8];
-      fStack_14c = pfVar4[9];
-      fStack_148 = pfVar4[10];
-      fStack_144 = pfVar4[0xb];
-      fStack_140 = pfVar4[0xc];
-      fStack_13c = pfVar4[0xd];
-      fStack_138 = pfVar4[0xe];
-      fStack_134 = pfVar4[0xf];
-      SetFrictionMoveSpeed(*(u32 *)(iVar5 + 0x424),pfVar4 + 0x50);
-      iVar2 = *(s32 *)(iVar5 + 0x428);
-      fVar6 = (f32)FUN_002277d8(iVar2);
-      fStack_108 = (f32)FUN_00227800(*(u32 *)(iVar5 + 0x424));
-      fStack_108 = fVar6 - fStack_108;
-      pfVar4 = *(f32 **)(iVar5 + 0x424);
-      fStack_110 = 0.0f;
-      fStack_10c = 0.0f;
-      fStack_140 = *(f32 *)(iVar2 + 0x20) * fStack_108 + *(f32 *)(iVar2 + 0x30);
-      fStack_13c = *(f32 *)(iVar2 + 0x24) * fStack_108 + *(f32 *)(iVar2 + 0x34);
-      fStack_114 = fStack_f4;
-      fStack_138 = *(f32 *)(iVar2 + 0x28) * fStack_108 + *(f32 *)(iVar2 + 0x38);
-      fStack_134 = fStack_f4;
-      *pfVar4 = fStack_170;
-      pfVar4[1] = fStack_16c;
-      pfVar4[2] = fStack_168;
-      pfVar4[3] = fStack_164;
-      pfVar4[4] = fStack_160;
-      pfVar4[5] = fStack_15c;
-      pfVar4[6] = fStack_158;
-      pfVar4[7] = fStack_154;
-      pfVar4[8] = fStack_150;
-      pfVar4[9] = fStack_14c;
-      pfVar4[10] = fStack_148;
-      pfVar4[0xb] = fStack_144;
-      pfVar4[0xc] = fStack_140;
-      pfVar4[0xd] = fStack_13c;
-      pfVar4[0xe] = fStack_138;
-      pfVar4[0xf] = fStack_f4;
-      if ((f32 *)((u32*)pfVar4)[0x10] != (f32 *)0x0) {
-        *(f32 *)((u32*)pfVar4)[0x10] = *pfVar4;
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 4) = pfVar4[1];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 8) = pfVar4[2];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x10) = pfVar4[4];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x14) = pfVar4[5];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x18) = pfVar4[6];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x20) = pfVar4[8];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x24) = pfVar4[9];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x28) = pfVar4[10];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x30) = pfVar4[0xc];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x34) = pfVar4[0xd];
-        *(f32 *)((s32)((u32*)pfVar4)[0x10] + 0x38) = pfVar4[0xe];
+
+    if (secondary != NULL) {
+      volatile u64 tempMatrixFlagsC = 0;
+      void* volatile tempMatrixPtrC = NULL;
+      tempMatrixFlagsC = tempMatrixFlagsC & ~1ULL;
+
+      CMatrix tempMatrix = secondary->m_matrix;
+      CPhysical* primary = reinterpret_cast<CPhysical*>(rope->m_pEntity);
+      SetFrictionMoveSpeed(primary, &secondary->m_vecFrictionMoveSpeed);
+
+      f32 topOffset = FUN_002277d8(reinterpret_cast<s32>(secondary))
+                    - FUN_00227800(rope->m_pEntity);
+      tempMatrix.pos.x = secondary->m_matrix.at.x * topOffset + secondary->m_matrix.pos.x;
+      tempMatrix.pos.y = secondary->m_matrix.at.y * topOffset + secondary->m_matrix.pos.y;
+      tempMatrix.pos.z = secondary->m_matrix.at.z * topOffset + secondary->m_matrix.pos.z;
+
+      primary->m_matrix = tempMatrix;
+      primary->UpdateRW();
+
+      if ((tempMatrixFlagsC & 1ULL) != 0) {
+        if (tempMatrixPtrC != NULL) {
+          DestroyRwMatrix(tempMatrixPtrC);
+        }
       }
-      fStack_120 = fStack_140;
-      fStack_11c = fStack_13c;
-      fStack_118 = fStack_138;
-      fStack_100 = fStack_140;
-      fStack_fc = fStack_13c;
-      fStack_f8 = fStack_138;
-      if ((uStack_128 & 1) == 0) goto LAB_00226ee4;
-      if (fStack_130 != 0.0f) {
-        DestroyRwMatrix();
-        goto LAB_00226ee4;
-      }
-      iVar2 = *(s32 *)(iVar5 + 0x424);
     }
-    if (iVar2 == 0) {
-      iVar2 = *(s32 *)(iVar5 + 0x428);
-      goto LAB_00226f2c;
-    }
-    if ((*(u64 *)(iVar2 + 0x48) & 0x80000000800ULL) != 0) {
-      *(u64 *)(iVar2 + 0x48) = *(u64 *)(iVar2 + 0x48) & 0xfffffffffffff7ffULL;
-      CPhysical_AddToMovingList(*(u32 *)(iVar5 + 0x424));
-    }
-  }
-  iVar2 = *(s32 *)(iVar5 + 0x428);
-LAB_00226f2c:
-  if (iVar2 == 0) {
-    if (*(s32 *)(iVar5 + 0x42c) == 0) {
-      FUN_00227008((u32*)param_1);
-      FUN_00227e80((u32*)param_1);
-    }
-    else {
-      *(s32 *)(iVar5 + 0x42c) = *(s32 *)(iVar5 + 0x42c) + -1;
-    }
-  }
-  else {
-    if ((*(u64 *)(iVar2 + 0x48) >> 0x35 & 1) == 0) {
-      FUN_00227770(param_1);
-      iVar2 = *(s32 *)(iVar5 + 0x428);
-    }
-    else {
-      iVar2 = *(s32 *)(iVar5 + 0x428);
-    }
-    if (iVar2 != 0) {
-      if ((*(u64 *)(iVar2 + 0x48) & 0x200000) == 0) {
-        iVar5 = *(s32 *)(iVar5 + 0x428);
-      }
-      else {
-        FUN_00227770(param_1);
-        iVar5 = *(s32 *)(iVar5 + 0x428);
-      }
-      if ((((iVar5 != 0) && ((*(u64 *)(iVar5 + 0x48) & 0xe) == 4)) &&
-          (*(s32 *)(iVar5 + 0x354) == 6)) && (*(s32 *)(iVar5 + 900) != 0)) {
-        FUN_00227770(param_1);
+
+    CPhysical* primary = reinterpret_cast<CPhysical*>(rope->m_pEntity);
+    if (primary != NULL) {
+      if (primary->m_bFlag11 || primary->m_bFlag43) {
+        primary->m_bFlag11 = 0;
+        CPhysical_AddToMovingList(primary);
       }
     }
   }
-  return;
+
+  secondary = reinterpret_cast<CPhysical*>(rope->m_pSecondaryEntity);
+  if (secondary == NULL) {
+    if (rope->m_nUnk42C == 0) {
+      FUN_00227008(reinterpret_cast<u32*>(rope));
+      FUN_00227e80(reinterpret_cast<u32*>(rope));
+    } else {
+      rope->m_nUnk42C--;
+    }
+  } else {
+    if (!secondary->m_bFlag53) {
+      FUN_00227770(reinterpret_cast<s32>(rope));
+    }
+    secondary = reinterpret_cast<CPhysical*>(rope->m_pSecondaryEntity);
+    if (secondary != NULL) {
+      if (secondary->m_bFlag21) {
+        FUN_00227770(reinterpret_cast<s32>(rope));
+      }
+      secondary = reinterpret_cast<CPhysical*>(rope->m_pSecondaryEntity);
+      if (secondary != NULL && secondary->IsVehicle()) {
+        CVehicle* vehicle = reinterpret_cast<CVehicle*>(secondary);
+        if (vehicle->m_vehType == 6 && vehicle->m_pDriver != NULL) {
+          FUN_00227770(reinterpret_cast<s32>(rope));
+        }
+      }
+    }
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00226360);
