@@ -1798,6 +1798,39 @@ void FUN_00115430(u8* radar) {
 }
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+void CRadar::ChangeBlipColour(s32 blip, s32 colour) {
+    s32 idx = GetBlipIndex(blip);
+    if (idx != -1) {
+        m_RadarTrace[idx].m_nColor = colour;
+    }
+}
+
+void CRadar::ChangeBlipBrightness(s32 blip, s32 bright) {
+    s32 idx = GetBlipIndex(blip);
+    if (idx != -1) {
+        if (bright == 1) {
+            m_RadarTrace[idx].m_bDim = 0;
+        } else {
+            m_RadarTrace[idx].m_bDim = 1;
+        }
+    }
+}
+
+void CRadar::ChangeBlipDisplay(s32 blip, s32 display) {
+    s32 idx = GetBlipIndex(blip);
+    if (m_bFrontendOpen) {
+        display = 1;
+    }
+    if (idx != -1) {
+        m_RadarTrace[idx].m_nScale = (u8)display;
+    }
+}
+
+extern "C" {
+#else
 void FUN_001154c8(u8* radar, s32 blipIndex, u32 color) {
     s32 idx = FUN_00110e78(radar, blipIndex);
     if (idx != -1) {
@@ -1826,6 +1859,7 @@ void FUN_00115590(u8* radar, s32 blipIndex, s32 display) {
         radar[idx * 0x30 + 0x2A8] = (u8)display;
     }
 }
+#endif
 
 void FUN_001155e8(u8* radar, s32 blipIndex, u32 scale) {
     s32 idx = FUN_00110e78(radar, blipIndex);
