@@ -63,6 +63,8 @@ struct CPlaneManager {
     CPlanePathNode* m_pPathNodes;      // 0x44
     CPlaneInterpolationLine m_aPlaneLineBits[6]; // 0x48..0xBF
 
+    static void RenderPlanes() __asm__("FUN_0022cff0");
+    static void SetInstance(CPlaneManager* ptr) __asm__("FUN_0022d088");
     static void InitPlanes() __asm__("FUN_0022d098");
     static void UpdatePlanes() __asm__("FUN_0022d1f8");
 };
@@ -330,6 +332,25 @@ void FUN_0022cf80(void* self) {
 }
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CPlaneManager::RenderPlanes() {
+    if (D_00486F64 != NULL) {
+        for (s32 i = 0; i < 3; i++) {
+            CPlaneEntity* plane = D_00486F64->m_apPlanes[i];
+            if (plane != NULL) {
+                if (plane->m_bRenderFlag == 0) {
+                    typedef void (*RenderFn)(CPlaneEntity*);
+                    RenderFn* vtable = reinterpret_cast<RenderFn*>(plane->m_vtable);
+                    vtable[0x44 / 4](plane);
+                }
+                D_00486F64->m_apPlanes[i]->m_bRenderFlag = 0;
+            }
+        }
+    }
+}
+extern "C" {
+#else
 void FUN_0022cff0(void) {
     if (D_00486F64 != NULL) {
         s32 i = 0;
@@ -346,10 +367,19 @@ void FUN_0022cff0(void) {
         } while (i < 3);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CPlaneManager::SetInstance(CPlaneManager* ptr) {
+    D_00486F64 = ptr;
+}
+extern "C" {
+#else
 void FUN_0022d088(CPlaneManager* ptr) {
     D_00486F64 = ptr;
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -921,9 +951,18 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022f4b8);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void SetEntityFlag32(CEntity* entity) __asm__("func_0022F648");
+void SetEntityFlag32(CEntity* entity) {
+    entity->m_nFlags |= (0x8000ULL << 17);
+}
+extern "C" {
+#else
 void func_0022F648(void* self) {
     *(u64*)((u8*)self + 0x48) |= (0x8000ULL << 17);
 }
+#endif
 
 void* FUN_0022f660(void* self, void* a1, void* a2, void* a3) {
     FUN_001ec3a8(self, a1, a2, a3, 1);
