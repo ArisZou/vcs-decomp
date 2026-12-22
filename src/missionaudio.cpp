@@ -416,7 +416,10 @@ void SetChannelVolume(SfxDriverState* driver, s32 channel, u32 volume, s32 useAl
 void SetChannelPan(SfxDriverState* driver, s32 channel, u32 pan) __asm__("FUN_0010e128");
 void FUN_0010e320(u8*, u8);
 s8 FUN_0010e418(s32, u32);
+s32 QuerySfxRpcStatus(void) __asm__("FUN_0010e8d0");
+void SetSfxRpcParam(void* unused, s32 value) __asm__("FUN_0010e8f8");
 s32 FUN_0010e918(void);
+s32 BindIopAudioRpc(void) __asm__("FUN_0010e918");
 s32 FUN_0010e970(u32, s32);
 s32 SendIopAudioRpcCommand(u32 command, s32 value) __asm__("FUN_0010e970");
 void FUN_0010e9c8(s32, s32);
@@ -2522,15 +2525,39 @@ s32 FUN_0010e880(void* param_1, u8 param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 QuerySfxRpcStatus(void) {
+    return SendSfxRpcCommand(0x80e00, 0) != 0;
+}
+#else
 s32 FUN_0010e8d0(void) {
     return FUN_0010dd50(0x80e00, 0) != 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+void SetSfxRpcParam(void* unused, s32 value) {
+    (void)unused;
+    SendSfxRpcCommand(0x90400, value);
+}
+#else
 void FUN_0010e8f8(void* param_1, s32 param_2) {
     (void)param_1;
     FUN_0010dd50(0x90400, param_2);
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 BindIopAudioRpc(void) {
+    FUN_0046a530(0);
+    do {
+        if (FUN_0046ab78(D_004D3D40, 0x65686579, 0) < 0) {
+            return -1;
+        }
+    } while (D_004D3D64 == 0);
+    return 0;
+}
+#else
 s32 FUN_0010e918(void) {
     FUN_0046a530(0);
     do {
@@ -2540,6 +2567,7 @@ s32 FUN_0010e918(void) {
     } while (D_004D3D64 == 0);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 SendIopAudioRpcCommand(u32 command, s32 value) {
