@@ -17,6 +17,7 @@ struct CSprite2d {
 };
 
 struct FileReadRequest;
+struct FileRequestManager;
 
 struct TaskTempString {
     s32 m_nLength;
@@ -1055,11 +1056,17 @@ extern "C" {
     void FUN_00221278(s32 param_1 = 0, s32 param_2 = 0);
     void CFileMgr_RemoveReadRequest(s32 managerAddress = 0, s32 requestAddress = 0) __asm__("FUN_00221278");
     u32 FUN_002212e0(s32 param_1 = 0, s32 param_2 = 0, s64 param_3 = 0);
+    u32 CFileMgr_FinishReadRequest(FileRequestManager* manager = 0, FileReadRequest* request = 0, u32* outResult = 0) __asm__("FUN_002212e0");
     u32 FUN_00221368(u64 param_1 = 0, u64 param_2 = 0);
-    u64 FUN_002213d0(u64 param_1 = 0, u64 param_2 = 0, u64 param_3 = 0, u64 param_4 = 0, s64 param_5 = 0, u64 param_6 = 0);
+    u32 CFileMgr_WaitForReadRequestResult(FileRequestManager* manager = 0, FileReadRequest* request = 0) __asm__("FUN_00221368");
+    FileReadRequest* FUN_002213d0(u64 param_1 = 0, u64 param_2 = 0, u64 param_3 = 0, u64 param_4 = 0, s64 param_5 = 0, u64 param_6 = 0);
+    FileReadRequest* CFileMgr_RequestRead(u64 fileId = 0, u64 buffer = 0, u64 size = 0, s32 delay = 0, s64 callback = 0, u64 unused = 0) __asm__("FUN_002213d0");
     void FUN_002214b8(u64 param_1 = 0, s64 param_2 = 0, s64 param_3 = 0);
+    void CFileMgr_ProcessReadRequests(FileRequestManager* manager = 0, s32 doProcess = 0, s32 waitForCompletion = 0) __asm__("FUN_002214b8");
     void FUN_00221540(u64 _a0 = 0, u64 _a1 = 0);
+    void CFileMgr_SetReadRequestName(u64 handle = 0, const char* name = 0) __asm__("FUN_00221540");
     void FUN_00221548(u64 param_1 = 0, u64 param_2 = 0);
+    void CFileMgr_WaitForReadRequests(u64 doProcess = 0, u64 waitForCompletion = 0) __asm__("FUN_00221548");
     void FUN_002215a0(u32 param_1 = 0);
     void FUN_00221678(u32 param_1 = 0);
     void FUN_002217f0(u64 _a0 = 0, u64 _a1 = 0);
@@ -7291,103 +7298,122 @@ void FUN_00221278(s32 param_1, s32 param_2)
 #endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u32 FUN_002212e0(s32 param_1, s32 param_2, s64 param_3)
+u32 CFileMgr_FinishReadRequest(FileRequestManager* manager, FileReadRequest* request, u32* outResult)
 {
-  u32 uVar1;
-  u32 uVar2;
-  
-  FUN_00220fa8();
-  uVar2 = 0;
-  if (*(s32 *)(param_2 + 4) == 0) {
-    uVar2 = 1;
-    if (param_3 != 0) {
-      *(u32 *)param_3 = *(u32 *)(param_2 + 0x2c);
+  CFileMgr_ProcessReadQueue(reinterpret_cast<u64>(manager));
+
+  u32 finished = 0;
+  if (request->m_pNext == NULL) {
+    finished = 1;
+    if (outResult != NULL) {
+      *outResult = request->m_nResult;
     }
-    *(u32 *)(param_2 + 0x14) = 0;
-    uVar1 = *(u32 *)(param_1 + 0xe14);
-    *(s32 *)(param_2 + 4) = param_1 + 0xe0c;
-    *(u32 *)(param_2 + 8) = uVar1;
-    *(s32 *)(*(s32 *)(param_1 + 0xe14) + 4) = param_2;
-    *(s32 *)(param_1 + 0xe14) = param_2;
+    request->m_nFileId = 0;
+
+    FileRequestListHead* freeList = &manager->m_freeList;
+    FileReadRequest* oldTail = freeList->m_pPrev;
+    request->m_pNext = reinterpret_cast<FileReadRequest*>(freeList);
+    request->m_pPrev = oldTail;
+    oldTail->m_pNext = request;
+    freeList->m_pPrev = request;
   }
-  return uVar2;
+  return finished;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002212e0);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00221368(u64 param_1, u64 param_2)
+u32 CFileMgr_WaitForReadRequestResult(FileRequestManager* manager, FileReadRequest* request)
 {
-  s64 lVar1;
-  u32 auStack_30 [4];
-  
-  *(u32 *)((s32)param_2 + 0x30) = 1;
-  while( true ) {
+  u32 result = 0;
+  request->m_nState = 1;
+
+  while (true) {
     UpdateLoadingScreenFrame();
-    lVar1 = FUN_002212e0(param_1,param_2,(s64)auStack_30);
-    if (lVar1 != 0) break;
+    if (CFileMgr_FinishReadRequest(manager, request, &result) != 0) {
+      break;
+    }
     FUN_00468318(1000);
   }
-  return auStack_30[0];
+  return result;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00221368);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_002213C8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_002213d0(u64 param_1, u64 param_2, u64 param_3, u64 param_4, s64 param_5, u64 param_6)
+FileReadRequest* CFileMgr_RequestRead(u64 fileId, u64 buffer, u64 size, s32 delay, s64 callback, u64 unused)
 {
-  u64 uVar1;
-  s32 iVar2;
-  
-  if (param_5 == 0) {
+  (void)unused;
+
+  if (callback == 0) {
     if (D_00490158 == 0) {
-      FUN_00477300(0);
+      FUN_00477300();
     }
-    uVar1 = FUN_00221190(D_00490158,param_1,param_2,param_3,param_4,param_6);
+    FileReadRequest* request = reinterpret_cast<FileReadRequest*>(
+        CFileMgr_SubmitReadRequest(D_00490158, fileId, static_cast<u32>(buffer),
+                                   static_cast<u32>(size), delay, 0));
     ProcessFileLoader();
+    return request;
   }
-  else {
-    uVar1 = AllocMemory(0x38);
-    iVar2 = (s32)uVar1;
-    *(u32 *)(iVar2 + 4) = 0;
-    *(u32 *)(iVar2 + 0x2c) = 0;
-    *(s32 *)(iVar2 + 0x34) = (s32)param_5;
-    FUN_00220ec8(param_1,param_2,param_3,param_5,4);
-    *(s32 *)(iVar2 + 0x2c) = (s32)param_3;
-  }
-  return uVar1;
+
+  FileReadRequest* request = reinterpret_cast<FileReadRequest*>(AllocMemory(0x38));
+  request->m_pNext = NULL;
+  request->m_nResult = 0;
+  request->m_nCallback = static_cast<u32>(callback);
+  CFileMgr_ReadIndexedFile(static_cast<s32>(fileId), buffer, static_cast<s32>(size),
+                           static_cast<u64>(callback), 4);
+  request->m_nResult = static_cast<u32>(size);
+  return request;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002213d0);
 #endif
 #ifdef NON_MATCHING
-void FUN_002214b8(u64 param_1, s64 param_2, s64 param_3)
+void CFileMgr_ProcessReadRequests(FileRequestManager* manager, s32 doProcess, s32 waitForCompletion)
 {
-  s64 lVar1;
-  
-  if (param_2 != 0) {
-    FUN_003cba28();
-    if (param_3 != 0) {
-      while (lVar1 = FUN_00220fa8(param_1), lVar1 != 0) {
-        FUN_003cba28();
-        UpdateLoadingScreenFrame();
-        FUN_00468318(1000);
-      }
-    }
-    FUN_003cba28();
-    FUN_003cd8a0();
+  if (doProcess == 0) {
+    return;
   }
-  return;
+
+  FUN_003cba28();
+  if (waitForCompletion != 0) {
+    while (CFileMgr_ProcessReadQueue(reinterpret_cast<u64>(manager)) != 0) {
+      FUN_003cba28();
+      UpdateLoadingScreenFrame();
+      FUN_00468318(1000);
+    }
+  }
+  FUN_003cba28();
+  FUN_003cd8a0();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002214b8);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00221538);
 #endif
+#ifdef NON_MATCHING
+void CFileMgr_SetReadRequestName(u64 handle, const char* name)
+{
+  (void)handle;
+  (void)name;
+}
+#else
 void FUN_00221540(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
+#ifdef NON_MATCHING
+void CFileMgr_WaitForReadRequests(u64 doProcess, u64 waitForCompletion)
+{
+  if (D_00490158 == 0) {
+    FUN_00477300();
+  }
+  CFileMgr_ProcessReadRequests(reinterpret_cast<FileRequestManager*>(D_00490158),
+                               static_cast<s32>(doProcess),
+                               static_cast<s32>(waitForCompletion));
+}
+#else
 void FUN_00221548(u64 param_1, u64 param_2)
 {
   if (D_00490158 == 0) {
@@ -7396,6 +7422,7 @@ void FUN_00221548(u64 param_1, u64 param_2)
   FUN_002214b8(D_00490158,param_1,param_2);
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_002215a0(u32 param_1)
