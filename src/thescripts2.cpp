@@ -626,12 +626,21 @@ extern "C" {
     u8* FUN_00262c70(u8* font);
     void FUN_00262c78(u8* font, u32 a, u32* b);
 #endif
+#ifdef NON_MATCHING
+    u32 Font_IsOutlineEnabled(CFontData* font) __asm__("FUN_00262c98");
+    CRGBA* Font_GetOutlineColor(CFontData* font) __asm__("FUN_00262ca0");
+    void Font_SetShadow(CFontData* font, u32 enabled, CRGBA* color) __asm__("FUN_00262ca8");
+    u32 Font_IsShadowEnabled(CFontData* font) __asm__("FUN_00262cc8");
+    CRGBA* Font_GetShadowColor(CFontData* font) __asm__("FUN_00262cd0");
+    void Font_SetShadowOffset(CFontData* font, u32 val) __asm__("FUN_00262cd8");
+#else
     u32 FUN_00262c98(u8* font);
     u8* FUN_00262ca0(u8* font);
     void FUN_00262ca8(u8* font, u32 a, u32* b);
     u32 FUN_00262cc8(u8* font);
     u8* FUN_00262cd0(u8* font);
     void FUN_00262cd8(u8* font, u32 val);
+#endif
     u32 FUN_00262ce0(u8* font);
 }
 
@@ -662,22 +671,6 @@ static inline CFontGlyph* Font_FindButtonGlyph(CFontData* font, u16 ch) {
 
 static inline u32 Font_GetShadowOffset(CFontData* font) {
     return FUN_00262ce0(reinterpret_cast<u8*>(font));
-}
-
-static inline u32 Font_IsShadowEnabled(CFontData* font) {
-    return FUN_00262cc8(reinterpret_cast<u8*>(font));
-}
-
-static inline CRGBA* Font_GetShadowColor(CFontData* font) {
-    return reinterpret_cast<CRGBA*>(FUN_00262cd0(reinterpret_cast<u8*>(font)));
-}
-
-static inline u32 Font_IsOutlineEnabled(CFontData* font) {
-    return FUN_00262c98(reinterpret_cast<u8*>(font));
-}
-
-static inline CRGBA* Font_GetOutlineColor(CFontData* font) {
-    return reinterpret_cast<CRGBA*>(FUN_00262ca0(reinterpret_cast<u8*>(font)));
 }
 #endif
 
@@ -5097,36 +5090,68 @@ void Font_SetOutline(CFontData* font, u32 enabled, CRGBA* color) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262c78);
 #endif
 
+#ifdef NON_MATCHING
+u32 Font_IsOutlineEnabled(CFontData* font) {
+    return font->m_nOutlineEnabled;
+}
+__asm__(".balign 8\n");
+#else
 u32 FUN_00262c98(u8* font) {
     return *(u32*)(font + 0x3C);
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+CRGBA* Font_GetOutlineColor(CFontData* font) {
+    return &font->m_outlineColor;
+}
+__asm__(".balign 8\n");
+#else
 u8* FUN_00262ca0(u8* font) {
     return font + 0x40;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_00262ca8(u8* font, u32 a, u32* b) {
-    *(u32*)(font + 0x44) = a;
-    *(CRGBA_s*)(font + 0x48) = *(CRGBA_s*)b;
+void Font_SetShadow(CFontData* font, u32 enabled, CRGBA* color) {
+    font->m_nShadowEnabled = enabled;
+    font->m_shadowColor = *color;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262ca8);
 #endif
 
+#ifdef NON_MATCHING
+u32 Font_IsShadowEnabled(CFontData* font) {
+    return font->m_nShadowEnabled;
+}
+#else
 u32 FUN_00262cc8(u8* font) {
     return *(u32*)(font + 0x44);
 }
+#endif
 
+#ifdef NON_MATCHING
+CRGBA* Font_GetShadowColor(CFontData* font) {
+    return &font->m_shadowColor;
+}
+#else
 u8* FUN_00262cd0(u8* font) {
     return font + 0x48;
 }
+#endif
 
+#ifdef NON_MATCHING
+void Font_SetShadowOffset(CFontData* font, u32 val) {
+    font->m_nShadowOffset = val;
+}
+#else
 void FUN_00262cd8(u8* font, u32 val) {
     *(u32*)(font + 0x4C) = val;
 }
+#endif
 
 u32 FUN_00262ce0(u8* font) {
     return *(u32*)(font + 0x4C);
