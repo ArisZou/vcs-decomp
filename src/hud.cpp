@@ -405,9 +405,16 @@ s32 FUN_0031c310(u8* hud) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CHud_SetVehicleName(CHud* hud, u16* vehicleName) __asm__("FUN_0031c320");
+void CHud_SetVehicleName(CHud* hud, u16* vehicleName) {
+    hud->m_pVehicleName = vehicleName;
+}
+#else
 void FUN_0031c320(u8* hud, s32 val) {
     *(s32*)(hud + 0x2A88) = val;
 }
+#endif
 
 #ifdef NON_MATCHING
 }
@@ -633,6 +640,50 @@ INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031c328);
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031c628);
 #endif
 
+#ifdef NON_MATCHING
+void CHud_ResetMessages(CHud* hud) __asm__("FUN_0031c968");
+void CHud_ResetMessages(CHud* hud) {
+    hud->m_nUnk2420 = 0;
+    CHud_SetZoneName(hud, NULL);
+    hud->m_pLastZoneName = NULL;
+    hud->m_ZoneState = 0;
+    hud->m_nUnk18 = 0;
+
+    for (s32 i = 0; i < 256; i++) {
+        hud->m_aHelpText1[i] = 0;
+        hud->m_aHelpText2[i] = 0;
+        hud->m_aHelpText3[i] = 0;
+    }
+
+    hud->m_nHelpTimer = 0;
+    hud->m_fHelpThreshold = 1.0f;
+    hud->m_nHelpFadeTimer = 0;
+    hud->m_nHelpState = 0;
+    hud->m_nHelpTime = 0;
+    hud->m_nHelpMode = 0;
+    hud->m_pVehicleName = NULL;
+    hud->m_pLastVehicleName = NULL;
+    hud->m_pVehicleNameToPrint = NULL;
+    hud->m_VehicleNameTimer = 0;
+    hud->m_VehicleFadeTimer = 0;
+    hud->m_VehicleState = 0;
+
+    for (s32 i = 255; i >= 0; i--) {
+        hud->m_Message[i] = 0;
+    }
+}
+
+void CHud_ClearBigMessages(CHud* hud, s16 exclude1, s16 exclude2) __asm__("FUN_0031ca18");
+void CHud_ClearBigMessages(CHud* hud, s16 exclude1, s16 exclude2) {
+    for (s32 i = 0; i < 8; i++) {
+        if (i != exclude1 && i != exclude2) {
+            for (s32 j = 255; j >= 0; j--) {
+                hud->m_BigMessage[i][j] = 0;
+            }
+        }
+    }
+}
+#else
 void FUN_0031c968(u8* hud) {
     *(s32*)(hud + 0x2420) = 0;
     CHud_SetZoneName((CHud*)hud, 0);
@@ -677,6 +728,7 @@ void FUN_0031ca18(u8* hud, s16 a, s16 b) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 }
