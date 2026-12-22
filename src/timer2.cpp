@@ -141,7 +141,7 @@ extern "C" {
     void Timer2_ProjectDepthToInt(f32 depth) __asm__("FUN_002f9f58");
     void Timer2_UploadRangeTransform(f32 x, f32 y, f32 z) __asm__("FUN_002f9fa0");
     void Timer2_SetTextureBase(s32 tbp) __asm__("FUN_002fa118");
-    s32 FUN_002fa128(void);
+    s32 Timer2_GetTextureBase(void) __asm__("FUN_002fa128");
     s32 Timer2_GetProgressTier(void) __asm__("FUN_002fa2c0");
     s32 FUN_0030c984(f32 v);
     u32 FUN_00478628(void* p);
@@ -2390,9 +2390,16 @@ extern "C" void FUN_002fa118(s32 v) {
 #endif
 __asm__("nop\n");
 
-s32 FUN_002fa128(void) {
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 Timer2_GetTextureBase(void) {
+    return static_cast<s32>(D_00742B30[0].f00);
+}
+#else
+extern "C" s32 FUN_002fa128(void) {
     return (s32)D_00742B30[0].f00;
 }
+#endif
 __asm__("nop\n");
 
 #ifdef NON_MATCHING
