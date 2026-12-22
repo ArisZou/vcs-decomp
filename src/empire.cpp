@@ -2098,15 +2098,7 @@ void CCam::LookLeftRight(s32 dir) {
         }
 
         CVectorPad TargetFwd = CamTargetEntity->m_matrix.up;
-        f32 lenSq = TargetFwd.x * TargetFwd.x + TargetFwd.y * TargetFwd.y + TargetFwd.z * TargetFwd.z;
-        if (lenSq <= 0.0f) {
-            TargetFwd.x = 1.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf_inline(lenSq);
-            TargetFwd.x *= inv;
-            TargetFwd.y *= inv;
-            TargetFwd.z *= inv;
-        }
+        TargetFwd.Normalise();
 
         f32 TargetOrientation = FUN_0044a648(TargetFwd.y, TargetFwd.x);
         if (TargetOrientation < 0.0f) {
@@ -2129,20 +2121,11 @@ void CCam::LookLeftRight(s32 dir) {
 
         CVectorPad TopCorner = CamTargetEntity->m_matrix.pos;
         if (dir == 0) {
-            f32 maxX = colModel->m_boundBox.m_vecMax.x;
-            TopCorner.x += maxX * CamTargetEntity->m_matrix.right.x;
-            TopCorner.y += maxX * CamTargetEntity->m_matrix.right.y;
-            TopCorner.z += maxX * CamTargetEntity->m_matrix.right.z;
+            TopCorner += CamTargetEntity->m_matrix.right * colModel->m_boundBox.m_vecMax.x;
         } else if (dir == 1) {
-            f32 minX = colModel->m_boundBox.m_vecMin.x;
-            TopCorner.x += minX * CamTargetEntity->m_matrix.right.x;
-            TopCorner.y += minX * CamTargetEntity->m_matrix.right.y;
-            TopCorner.z += minX * CamTargetEntity->m_matrix.right.z;
+            TopCorner += CamTargetEntity->m_matrix.right * colModel->m_boundBox.m_vecMin.x;
         }
-        f32 maxZ = colModel->m_boundBox.m_vecMax.z;
-        TopCorner.x += maxZ * CamTargetEntity->m_matrix.at.x;
-        TopCorner.y += maxZ * CamTargetEntity->m_matrix.at.y;
-        TopCorner.z += maxZ * CamTargetEntity->m_matrix.at.z;
+        TopCorner += CamTargetEntity->m_matrix.at * colModel->m_boundBox.m_vecMax.z;
 
         f32 height = (m_cvecTargetCoorsForFudgeInter.z < TopCorner.z ? TopCorner.z : m_cvecTargetCoorsForFudgeInter.z) + 0.1f;
         if (origZ < height) {
@@ -2152,11 +2135,7 @@ void CCam::LookLeftRight(s32 dir) {
             Source.z = height;
         }
 
-        Front = CVectorPad(
-            CamTargetEntity->m_matrix.pos.x - Source.x,
-            CamTargetEntity->m_matrix.pos.y - Source.y,
-            CamTargetEntity->m_matrix.pos.z - Source.z
-        );
+        Front = CamTargetEntity->m_matrix.pos - Source;
         Front.z += 1.1f;
         if (Mode == MODE_BEHINDBOAT) {
             Front.z += 1.2f;
@@ -2182,7 +2161,7 @@ void CCam::LookLeftRight(s32 dir) {
             Source.z -= 0.6f;
         } else {
             CVectorPad neck(0.0f, 0.0f, 0.0f);
-            CEntity* driver = (CEntity*)veh->m_pDriver;
+            CPed* driver = (CPed*)veh->m_pDriver;
             FUN_0020c468(driver);
             if (driver->m_pMatrix != NULL) {
                 driver->m_pMatrix->right.x = driver->m_matrix.right.x;
@@ -2200,80 +2179,38 @@ void CCam::LookLeftRight(s32 dir) {
             }
             FUN_003c3208(driver);
             FUN_003c3250(driver);
-            FUN_002edcd8((u8*)driver + 0x330, &neck, 0x11);
+            FUN_002edcd8(&driver->m_pedIK, &neck, 0x11);
             if (dir == 0) {
-                neck.x += veh->m_matrix.right.x * 0.7f;
-                neck.y += veh->m_matrix.right.y * 0.7f;
-                neck.z += veh->m_matrix.right.z * 0.7f;
+                neck += veh->m_matrix.right * 0.7f;
             } else if (dir == 1) {
-                neck.x += veh->m_matrix.right.x * 0.5f;
-                neck.y += veh->m_matrix.right.y * 0.5f;
-                neck.z += veh->m_matrix.right.z * 0.5f;
+                neck += veh->m_matrix.right * 0.5f;
             }
-            neck.x += veh->m_matrix.at.x * 0.2f;
-            neck.y += veh->m_matrix.at.y * 0.2f;
-            neck.z += veh->m_matrix.at.z * 0.2f;
+            neck += veh->m_matrix.at * 0.2f;
             Source = neck;
         }
     }
 
     if (dir == 1 && veh->m_vehType != 6) {
-        Source.x -= veh->m_matrix.right.x * 0.35f;
-        Source.y -= veh->m_matrix.right.y * 0.35f;
-        Source.z -= veh->m_matrix.right.z * 0.35f;
+        Source += veh->m_matrix.right * -0.35f;
     }
 
     Up = CamTargetEntity->m_matrix.at;
-    f32 upLenSq = Up.x * Up.x + Up.y * Up.y + Up.z * Up.z;
-    if (upLenSq <= 0.0f) {
-        Up.x = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf_inline(upLenSq);
-        Up.x *= inv;
-        Up.y *= inv;
-        Up.z *= inv;
-    }
+    Up.Normalise();
 
     Front = CamTargetEntity->m_matrix.up;
-    f32 frontLenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
-    if (frontLenSq <= 0.0f) {
-        Front.x = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf_inline(frontLenSq);
-        Front.x *= inv;
-        Front.y *= inv;
-        Front.z *= inv;
-    }
+    Front.Normalise();
 
     if (dir == 0) {
-        CVectorPad cross(
-            Front.y * Up.z - Front.z * Up.y,
-            -Front.x * Up.z + Front.z * Up.x,
-            Front.x * Up.y - Front.y * Up.x
-        );
+        CVectorPad cross = CrossProduct(Front, Up);
         Front = CVectorPad(-cross.x, -cross.y, -cross.z);
     } else if (dir == 1) {
-        Front = CVectorPad(
-            Front.y * Up.z - Front.z * Up.y,
-            -Front.x * Up.z + Front.z * Up.x,
-            Front.x * Up.y - Front.y * Up.x
-        );
+        Front = CrossProduct(Front, Up);
     }
 
-    f32 newFrontLenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
-    if (newFrontLenSq <= 0.0f) {
-        Front.x = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf_inline(newFrontLenSq);
-        Front.x *= inv;
-        Front.y *= inv;
-        Front.z *= inv;
-    }
+    Front.Normalise();
 
     if (FUN_003e6938(CamTargetEntity) == 2) {
-        Source.x -= Front.x * 1.45f;
-        Source.y -= Front.y * 1.45f;
-        Source.z -= Front.z * 1.45f;
+        Source += Front * -1.45f;
     }
 }
 #else
