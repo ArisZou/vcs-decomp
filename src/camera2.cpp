@@ -4468,12 +4468,21 @@ s32 FUN_003870e0(u8* L) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptSetZoneFlag(CRunningScript* script) __asm__("FUN_00387130");
+s32 ScriptSetZoneFlag(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00365a20(static_cast<s16>(D_0050DEF8[0]), static_cast<u8>(D_0050DEF8[1]));
+    return 0;
+}
+#else
 s32 FUN_00387130(u8* L) {
     FUN_00254b90(L, L + 0x10, 2, D_0050DEF8);
     FUN_00365a20((s16)D_0050DEF8[0], (u8)D_0050DEF8[1]);
     return 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 s32 ScriptSetNavigationArrow(CRunningScript* script) __asm__("FUN_00387180");
 
@@ -4487,17 +4496,40 @@ s32 ScriptSetNavigationArrow(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00387180);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptSetZoneParams(CRunningScript* script) __asm__("FUN_003871d8");
+s32 ScriptSetZoneParams(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00365b18(static_cast<s16>(D_0050DEF8[0]), static_cast<u16>(D_0050DEF8[1]), static_cast<u16>(D_0050DEF8[2]));
+    return 0;
+}
+#else
 s32 FUN_003871d8(u8* L) {
     FUN_00254b90(L, L + 0x10, 3, D_0050DEF8);
     FUN_00365b18((s16)D_0050DEF8[0], (u16)D_0050DEF8[1], (u16)D_0050DEF8[2]);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptSetZoneFloatParam(CRunningScript* script) __asm__("FUN_00387228");
+s32 ScriptSetZoneFloatParam(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, D_0050DEF8);
+    union {
+        s32 i;
+        f32 f;
+    } value;
+    value.i = D_0050DEF8[1];
+    FUN_00365a60(static_cast<s16>(D_0050DEF8[0]), value.f);
+    return 0;
+}
+#else
 s32 FUN_00387228(u8* L) {
     FUN_00254b90(L, L + 0x10, 2, D_0050DEF8);
     FUN_00365a60((s16)D_0050DEF8[0], *(f32*)&D_0050DEF8[1]);
     return 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 } // extern "C"
