@@ -375,6 +375,7 @@ s32 LuaSetRadarBlipColour(void* luaState) __asm__("FUN_0043f358");
 s32 LuaSetRadarToTeamColour(void* luaState) __asm__("FUN_0043f380");
 s32 LuaRemoveBlip(void* luaState) __asm__("FUN_0043f3a8");
 void FUN_00440ac8(s32, s32);
+void FrontendCustomWidget_EnsureSource(FrontendCustomWidget*, s32) __asm__("FUN_00440ac8");
 void FrontendCustomWidget_HandleBack(FrontendCustomWidget* self, s32 bForce) __asm__("FUN_00440af8");
 void FUN_00440dd0(u8*);
 s32 FUN_00442ec8(void*);
@@ -389,6 +390,7 @@ void FUN_00443128(void);
 void FUN_004430d0(void);
 void* FUN_00445790(void);
 void FUN_004405b0(int);
+void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget*) __asm__("FUN_004405b0");
 void FUN_004430b0(void);
 void FUN_004431d8(void);
 void FUN_004438e8(u32);
@@ -411,7 +413,7 @@ extern u32  D_0072A65C;
 extern FrontendSource* D_0048FCB0;
 extern CHud* TheHud __asm__("D_0048F374");
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
-void FUN_00440090(void*);
+void FrontendCustomWidget_FinishActivate(FrontendCustomWidget*) __asm__("FUN_00440090");
 void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) __asm__("FUN_00440d20");
 s32  LuaSendHandleIntMessage(void* luaState) __asm__("FUN_00441778");
 s32  FUN_00441d68(void*);
@@ -473,10 +475,10 @@ s32   FUN_00287490(CPad*);
 s32   FUN_002874e0(CPad*);
 CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
 void  FrontendCustomWidget_ReorderSelection(FrontendCustomWidget*) __asm__("FUN_004405d8");
-void  FUN_00440ab8(void*);
-void  FUN_00440ac0(void*);
+void  FrontendCustomWidget_ApplyReorderState(FrontendCustomWidget*) __asm__("FUN_00440ab8");
+void  FrontendCustomWidget_UpdateReorderVisuals(FrontendCustomWidget*) __asm__("FUN_00440ac0");
 void  FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) __asm__("FUN_00440b60");
-void  FUN_0043feb0(void);
+void  FrontendCustomWidget_PreUpdateSelection(void) __asm__("FUN_0043feb0");
 void  FrontendCustomWidget_UpdateSelection(FrontendCustomWidget*) __asm__("FUN_0043ff50");
 void  FrontendCustomWidget_ScrollUp(FrontendCustomWidget*, s32) __asm__("FUN_00440420");
 void  FrontendCustomWidget_ScrollDown(FrontendCustomWidget*, s32) __asm__("FUN_004404e8");
@@ -1055,8 +1057,8 @@ void FrontendCustomWidget_OnActivate(void* self) {
     }
     if (FUN_002af330(gpMenuPrefs) == 1) {
         FUN_00411d88(self);
-        FUN_004405b0((s32)self);
-        FUN_00440090(self);
+        FrontendCustomWidget_ApplyFontScale(static_cast<FrontendCustomWidget*>(self));
+        FrontendCustomWidget_FinishActivate(static_cast<FrontendCustomWidget*>(self));
     }
 }
 #else
@@ -1079,7 +1081,7 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
         self->m_nState12C = 0;
         return;
     }
-    FUN_004405b0((s32)(u32)self);
+    FrontendCustomWidget_ApplyFontScale(self);
     FrontendCustomWidget_SyncMode(self);
     FrontendCustomWidget_UpdateSound(self);
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
@@ -1087,13 +1089,13 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
         FrontendCustomWidget_UpdateInput(self);
         if (self->m_nFlag128 != 0) {
             self->m_nUnk11C = 0;
-            FUN_0043feb0();
+            FrontendCustomWidget_PreUpdateSelection();
             FrontendCustomWidget_UpdateSelection(self);
             FrontendCustomWidget_ReorderSelection(self);
-            FUN_00440ab8(self);
-            FUN_00440ac0(self);
+            FrontendCustomWidget_ApplyReorderState(self);
+            FrontendCustomWidget_UpdateReorderVisuals(self);
             FrontendCustomWidget_HandleBack(self, 0);
-            FUN_00440ac8((s32)(u32)self, self->m_nUnk11C);
+            FrontendCustomWidget_EnsureSource(self, self->m_nUnk11C);
         }
     } else if (self->m_nState12C == 0) {
         if (gpMenuPrefs == NULL) {
@@ -1128,8 +1130,14 @@ s32 FrontendCustomWidget_RefreshBounds(FrontendCustomWidget* self) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fe58);
 #endif
 
+#ifdef NON_MATCHING
+void FrontendCustomWidget_PreUpdateSelection(void) __asm__("FUN_0043feb0");
+void FrontendCustomWidget_PreUpdateSelection(void) {
+}
+#else
 extern "C" void FUN_0043feb0(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 f32 FrontendCustomWidget_GetSelectedItemY(FrontendCustomWidget* self) {
@@ -1168,9 +1176,16 @@ void FrontendCustomWidget_UpdateSelection(FrontendCustomWidget* self) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043ff50);
 #endif
 
+#ifdef NON_MATCHING
+void FrontendCustomWidget_FinishActivate(FrontendCustomWidget* self) __asm__("FUN_00440090");
+void FrontendCustomWidget_FinishActivate(FrontendCustomWidget* self) {
+    (void)self;
+}
+#else
 extern "C" void FUN_00440090(void* param_1) {
     (void)param_1;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00440098);
 
@@ -1289,10 +1304,18 @@ void FrontendCustomWidget_ScrollDown(FrontendCustomWidget* self, s32 delta) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004404e8);
 #endif
 
+#ifdef NON_MATCHING
+void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget* self) __asm__("FUN_004405b0");
+void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget* self) {
+    Font_SetScale(self->m_fUnk118);
+    FUN_003f4090(0);
+}
+#else
 void FUN_004405b0(int param_1) {
     Font_SetScale(*(float*)(param_1 + 0x118));
     FUN_003f4090(0);
 }
+#endif
 
 static inline FrontendCustomWidgetItem& CheckedWidgetItem(FrontendCustomWidget* self, s32 index) {
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
@@ -1391,19 +1414,43 @@ void FrontendCustomWidget_ReorderSelection(FrontendCustomWidget* self) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004405d8);
 #endif
 
+#ifdef NON_MATCHING
+void FrontendCustomWidget_ApplyReorderState(FrontendCustomWidget* self) __asm__("FUN_00440ab8");
+void FrontendCustomWidget_ApplyReorderState(FrontendCustomWidget* self) {
+    (void)self;
+}
+#else
 extern "C" void FUN_00440ab8(void* param_1) {
     (void)param_1;
 }
+#endif
 
+#ifdef NON_MATCHING
+void FrontendCustomWidget_UpdateReorderVisuals(FrontendCustomWidget* self) __asm__("FUN_00440ac0");
+void FrontendCustomWidget_UpdateReorderVisuals(FrontendCustomWidget* self) {
+    (void)self;
+}
+#else
 extern "C" void FUN_00440ac0(void* param_1) {
     (void)param_1;
 }
+#endif
 
+#ifdef NON_MATCHING
+void FrontendCustomWidget_EnsureSource(FrontendCustomWidget* self, s32 bChanged) __asm__("FUN_00440ac8");
+void FrontendCustomWidget_EnsureSource(FrontendCustomWidget* self, s32 bChanged) {
+    (void)self;
+    if (bChanged != 0 && D_0048FCB0 == NULL) {
+        FUN_00473e30();
+    }
+}
+#else
 void FUN_00440ac8(s32 param_1, s32 param_2) {
     if (param_2 != 0 && D_0048FCB0 == 0) {
         FUN_00473e30();
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void FrontendCustomWidget_HandleBack(FrontendCustomWidget* self, s32 bForce) __asm__("FUN_00440af8");
