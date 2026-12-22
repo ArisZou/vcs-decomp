@@ -270,6 +270,9 @@ extern "C" {
     CWeapon* CWeapon_Construct(CWeapon* weap, s32 type, s32 ammo) __asm__("FUN_002c0ce8");
     void CWeapon_InitialiseWeapons(void) __asm__("FUN_002c0d40");
     void CWeapon_UpdateWeapons(void) __asm__("FUN_002c0d88");
+    void CWeapon_Initialise(CWeapon* weap, u32 type, s32 ammo) __asm__("FUN_002c0dc0");
+    void CWeapon_Shutdown(CWeapon* weap) __asm__("FUN_002c0ec0");
+    void CWeapon_ClearDetonatorAmmo(CPed* ped) __asm__("FUN_002c1b18");
 #endif
     CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo);
     void FUN_002c0d40(void);
@@ -409,6 +412,31 @@ void FUN_002c0d88(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CWeapon_Initialise(CWeapon* weap, u32 type, s32 ammo) {
+    if (type > 0x35) {
+        type = 0;
+        ammo = 0;
+    }
+    weap->unk0 = 0;
+    weap->m_eWeaponState = 0;
+    weap->m_nAmmoInClip = 0;
+    weap->m_eWeaponType = type;
+    weap->m_nAmmoTotal = (ammo > 99999) ? 99999 : ammo;
+    CWeapon_Reload(weap);
+    weap->m_nTimer = 0;
+    s32 modelId1 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId;
+    s32 modelId2 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId2;
+    if (modelId1 != -1) {
+        u8* modelInfo = (modelId1 < D_004CD10C) ? D_00486518[modelId1] : NULL;
+        FUN_001ceb00(modelInfo);
+    }
+    if (modelId2 != -1) {
+        u8* modelInfo = (modelId2 < D_004CD10C) ? D_00486518[modelId2] : NULL;
+        FUN_001ceb00(modelInfo);
+    }
+}
+#else
 void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo) {
     if (type > 0x35) {
         type = 0;
@@ -432,7 +460,27 @@ void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo) {
         FUN_001ceb00(mi);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CWeapon_Shutdown(CWeapon* weap) {
+    s32 modelId1 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId;
+    s32 modelId2 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId2;
+    if (modelId1 != -1) {
+        u8* modelInfo = (modelId1 < D_004CD10C) ? D_00486518[modelId1] : NULL;
+        FUN_001ceb28(modelInfo);
+    }
+    if (modelId2 != -1) {
+        u8* modelInfo = (modelId2 < D_004CD10C) ? D_00486518[modelId2] : NULL;
+        FUN_001ceb28(modelInfo);
+    }
+    weap->m_eWeaponType = 0;
+    weap->m_eWeaponState = 0;
+    weap->m_nAmmoTotal = 0;
+    weap->m_nAmmoInClip = 0;
+    weap->m_nTimer = 0;
+}
+#else
 void FUN_002c0ec0(CWeapon* weap) {
     s32 m1 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x60);
     s32 m2 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x64);
@@ -450,6 +498,7 @@ void FUN_002c0ec0(CWeapon* weap) {
     weap->m_nAmmoInClip = 0;
     weap->m_nTimer = 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -694,6 +743,18 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c0f98);
 #endif
 
+#ifdef NON_MATCHING
+void CWeapon_ClearDetonatorAmmo(CPed* ped) {
+    CPed* player = FindPlayerPed();
+    if (ped != NULL && player != NULL && ped == player) {
+        CWeapon& weapon = player->m_Weapons[player->m_nActiveWeaponSlot];
+        if (weapon.m_eWeaponType == 0x24) {
+            weapon.m_nAmmoInClip = 0;
+            weapon.m_nAmmoTotal = 0;
+        }
+    }
+}
+#else
 void FUN_002c1b18(void* ped) {
     if (ped != NULL && FUN_0024a430() != NULL && ped == FUN_0024a430()) {
         u8* p = (u8*)FUN_0024a430();
@@ -705,6 +766,7 @@ void FUN_002c1b18(void* ped) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
