@@ -1674,17 +1674,38 @@ s32 FUN_0031f3a8(u8* hud) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CHud_SetDrawRadar(CHud* hud, s32 drawRadar) __asm__("FUN_0031f3b0");
+void CHud_SetDrawRadar(CHud* hud, s32 drawRadar) {
+    hud->m_bDrawRadar = drawRadar;
+}
+#else
 void FUN_0031f3b0(u8* hud, s32 val) {
     *(s32*)(hud + 0x242C) = val;
 }
+#endif
 
+#ifdef NON_MATCHING
+u16* CHud_GetZoneName(CHud* hud) __asm__("FUN_0031f3b8");
+u16* CHud_GetZoneName(CHud* hud) {
+    return hud->m_pZoneName;
+}
+#else
 s32 FUN_0031f3b8(u8* hud) {
     return *(s32*)(hud + 0x0C);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CHud_SetLastZoneName(CHud* hud, u16* lastZoneName) __asm__("FUN_0031f3c0");
+void CHud_SetLastZoneName(CHud* hud, u16* lastZoneName) {
+    hud->m_pLastZoneName = lastZoneName;
+}
+#else
 void FUN_0031f3c0(u8* hud, s32 val) {
     *(s32*)(hud + 0x10) = val;
 }
+#endif
 
 u16 FUN_0031f3c8(u8* hud) {
     return *(u16*)(hud + 0x2C10);
