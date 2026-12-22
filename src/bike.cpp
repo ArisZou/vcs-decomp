@@ -2732,8 +2732,8 @@ void CBike::PreRender(void) {
     // Rear wheel skidmarks & burnout smoke
     if (m_anWheelState[1] != 0 && m_aWheelColPoints[3].m_nSurfaceTypeB != 0x13) {
         if (m_afWheelTimer[3] > 0.0f) {
-            CVehicleModelInfo* mi = (CVehicleModelInfo*)D_00486518[m_nModelIndex];
-            CColModel* colModel = (CColModel*)mi->base.m_pColModel;
+            CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[m_nModelIndex]);
+            CColModel* colModel = mi->base.GetColModel();
             f32 wheelLat = colModel->m_boundBox.m_vecMin.z * FUN_0044a2d0(m_fLeanLRAngle) * 0.8f;
 
             CVectorPad groundPos = m_aWheelColPoints[3].m_vecPosition;
@@ -2760,8 +2760,8 @@ void CBike::PreRender(void) {
             }
         }
     } else if (m_abWheelSkidmarkBloody[1] != 0 || m_abWheelSkidmarkUnk[1] != 0) {
-        CVehicleModelInfo* mi = (CVehicleModelInfo*)D_00486518[m_nModelIndex];
-        CColModel* colModel = (CColModel*)mi->base.m_pColModel;
+        CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[m_nModelIndex]);
+        CColModel* colModel = mi->base.GetColModel();
         f32 wheelLat = colModel->m_boundBox.m_vecMin.z * FUN_0044a2d0(m_fLeanLRAngle) * 0.8f;
 
         CVectorPad groundPos;
@@ -2798,7 +2798,7 @@ void CBike::PreRender(void) {
     bool bAlarmBlinkOff = false;
     s16 alarm = (s16)m_nAlarmState;
     if (alarm != 0 && alarm != -1 && m_nEntityStatus != 5) {
-        if ((D_004CD104 & 0x100) == 0) {
+        if ((CTimer::GetTimeInMilliseconds() & 0x100) == 0) {
             bAlarmBlinkOff = true;
         } else {
             bAlarmBlinkOn = true;
@@ -2829,7 +2829,7 @@ void CBike::PreRender(void) {
         f32 behindness = dirNorm.x * m_matrix.up.x + dirNorm.y * m_matrix.up.y + dirNorm.z * m_matrix.up.z;
         f32 headAngle = BikeAbsF(FUN_0044a448(BikeClampF(BikeAbsF(behindness), -1.0f, 1.0f)));
 
-        CVehicleModelInfo* mi = (m_nModelIndex < D_004CD10C) ? (CVehicleModelInfo*)D_00486518[m_nModelIndex] : NULL;
+        CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
         CVectorPad localHeadPos = mi->m_positions[0];
 
         if (m_nModelIndex == 0x98) {
@@ -2883,7 +2883,7 @@ void CBike::PreRender(void) {
         }
 
         // Taillights
-        mi = (m_nModelIndex < D_004CD10C) ? (CVehicleModelInfo*)D_00486518[m_nModelIndex] : NULL;
+        mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
         CVectorPad localTailPos = mi->m_positions[1];
         CVectorPad tailPos = TransformVec(m_sLeanMatrix.m_matrix, localTailPos);
 
@@ -2974,7 +2974,7 @@ void CBike::PreRender(void) {
         }
         if (!bSkipBrake) {
             FUN_00345200(this);
-            CVehicleModelInfo* mi = (m_nModelIndex < D_004CD10C) ? (CVehicleModelInfo*)D_00486518[m_nModelIndex] : NULL;
+            CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
             CVectorPad tailPos = TransformVec(m_sLeanMatrix.m_matrix, mi->m_positions[1]);
 
             if (m_fBrakePedal <= 0.0f && m_fGasPedal >= 0.0f) {
@@ -3050,9 +3050,9 @@ void CBike::PreRender(void) {
     FUN_0038a118(this, 1);
 
     // Wheel rotation updates
-    CVehicleModelInfo* mi = (m_nModelIndex < D_004CD10C) ? (CVehicleModelInfo*)D_00486518[m_nModelIndex] : NULL;
-    CColModel* colModel = (CColModel*)mi->base.m_pColModel;
-    CColLine* colLines = (CColLine*)colModel->m_pLines;
+    CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+    CColModel* colModel = mi->base.GetColModel();
+    CColLine* colLines = colModel->GetLines();
 
     f32 sinSteer = FUN_0044a2d0(m_fSteerAngle);
     f32 cosSteer = FUN_0044a0e0(m_fSteerAngle);
@@ -3237,7 +3237,7 @@ void CBike::PreRender(void) {
                         m_vecFrictionMoveSpeed.y * m_matrix.up.y +
                         m_vecFrictionMoveSpeed.z * m_matrix.up.z) * 179.99986f;
         if (exhSpeed < 130.0f) {
-            CVehicleModelInfo* exhMi = (m_nModelIndex < D_004CD10C) ? (CVehicleModelInfo*)D_00486518[m_nModelIndex] : NULL;
+            CVehicleModelInfo* exhMi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
             CVectorPad exhOffset = exhMi->m_positions[6];
             if (exhOffset.x != 0.0f || exhOffset.y != 0.0f || exhOffset.z != 0.0f) {
                 CVectorPad exhVel(0.0f, 0.0f, 0.0f);
@@ -3285,7 +3285,7 @@ void CBike::PreRender(void) {
         lightOffsets[4] = CVectorPad(0.268f, -1.386f, 0.2f);
 
         u32 red, green, blue;
-        if ((D_004CD104 & 0x3FF) < 0x200) {
+        if ((CTimer::GetTimeInMilliseconds() & 0x3FF) < 0x200) {
             red = 0x2A;
             blue = 0;
         } else {
@@ -3294,7 +3294,7 @@ void CBike::PreRender(void) {
         }
         green = 0;
 
-        u32 t = D_004CD104 & 0x1FF;
+        u32 t = CTimer::GetTimeInMilliseconds() & 0x1FF;
         if (t < 100) {
             red = (u32)((s32)((f32)red * 0.01f * (f32)t) & 0xFF);
             green = (u32)((s32)((f32)t * 0.0f) & 0xFF);
@@ -3322,7 +3322,7 @@ void CBike::PreRender(void) {
                 lightOffsets[i] = TransformVec(m_sLeanMatrix.m_matrix, lightOffsets[i]);
             }
 
-            u32 phase = (D_004CD104 + i * 0x40) >> 8 & 3;
+            u32 phase = (CTimer::GetTimeInMilliseconds() + i * 0x40) >> 8 & 3;
             u32 id = (u32)this + 0x15 + i;
             if (phase == 0) {
                 u8 flareType = (i == 1) ? 2 : 0;
