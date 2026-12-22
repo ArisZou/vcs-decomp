@@ -8,6 +8,7 @@
 #include "CPed.h"
 #include "CPool.h"
 #include "RwTexture.h"
+#include "CPad.h"
 
 struct CSprite2d {
     RwTexture* m_pTexture;
@@ -113,10 +114,17 @@ extern "C" {
     extern char D_004AC130[];
     extern char D_004AC148[];
     extern char D_004AC150[];
+    extern const char D_004AC638[];
     extern const char D_004AC640[];
     extern const char D_004AC648[];
     extern const char D_004AC660[];
     extern const char D_004AC668[];
+    extern const char D_004AC680[];
+    extern const char D_004AC690[];
+    extern const char D_004AC698[];
+    extern const char D_004AC6A0[];
+    extern const char D_004AC6A8[];
+    extern const char D_004AC788[];
     extern u32 D_004AD090[];
     extern u32 D_004AD0A0[];
     extern u32 D_004AD0D0[];
@@ -927,12 +935,22 @@ extern "C" {
     void FUN_0021df88(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021dfb0(f32 param_1 = 0);
 #endif
+#ifdef NON_MATCHING
+    void SetLoadingScreenText(s32 textId = 0) __asm__("FUN_0021e160");
+    void LoadingScreen(const char* str1 = 0, const char* str2 = 0,
+                       const char* splashScreen = 0, s32 progressMode = 0) __asm__("FUN_0021e170");
+    void LoadingIslandScreen(const char* levelName = 0) __asm__("FUN_0021e590");
+    void TaskGameLoopNoOpCallback1(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021e720");
+    void ProcessSlowMode(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021e728");
+    void TaskGameLoopNoOpCallback2(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021e948");
+#else
     void FUN_0021e160(u32 param_1 = 0);
     void FUN_0021e170(s64 param_1 = 0, u64 param_2 = 0, u64 param_3 = 0, s64 param_4 = 0);
     void FUN_0021e590(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021e720(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021e728(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021e948(u64 _a0 = 0, u64 _a1 = 0);
+#endif
     u32 FUN_0021e950(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021ed88(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021eef0(u64 _a0 = 0, u64 _a1 = 0);
@@ -4745,8 +4763,8 @@ void FinishTaskDisplaySetup(s32 mode)
       FUN_00370480(3, 3, 640, 448, 0, 640, 448, 0);
       FUN_003321f0();
     }
-    FUN_0021e170(0, 0, 0x4ac638, 0);
-    FUN_0021e170(0, 0, 0, 0);
+    LoadingScreen(0, 0, D_004AC638, 0);
+    LoadingScreen(0, 0, 0, 0);
   }
 }
 #else
@@ -5422,233 +5440,240 @@ void DrawLoadingScreenBar(f32 progress)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021dfb0);
 #endif
-void FUN_0021e160(u32 param_1)
+#ifdef NON_MATCHING
+void SetLoadingScreenText(s32 textId)
+{
+  D_00486E64 = textId;
+}
+#else
+extern "C" void FUN_0021e160(u32 param_1)
 {
   D_00486E64 = param_1;
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
+void LoadingScreen(const char* str1, const char* str2, const char* splashScreen, s32 progressMode)
 {
-  bool bVar1;
-  f32 fVar2;
-  s32 iVar3;
-  u64 uVar4;
-  s64 lVar5;
-  u64 uVar6;
-  u64 uStack_80;
-  u64 uStack_78;
-  u8 auStack_70 [16];
-  u64 uStack_60;
-  u64 uStack_58;
-  
-  uVar4 = (u64)LoadSplash((const char*)param_3);
-  if (D_0051E4B0 == 0) {
-    bVar1 = false;
-    if (param_1 != 0) {
-      lVar5 = StrCmp(param_1,0x4ac680);
-      bVar1 = lVar5 == 0;
-    }
-    uVar6 = 0xff;
-    if (bVar1) {
-      uVar6 = 0;
-    }
-    lVar5 = FUN_0021cd20(0,0,0,0,0,0,uVar6);
-    if (lVar5 != 0) {
-      FUN_003dfc50();
-      FUN_0019b118();
-      CRect_Init(0,0,480.0f,272.0f,&uStack_80);
-      if (bVar1) {
-        uStack_80 = 0x3f80000000000000ULL;
-        uStack_78 = 0x3f800000;
+  (void)str2;
+
+  CSprite2d* splash = LoadSplash(splashScreen);
+  if (D_0051E4B0 != 0) {
+    return;
+  }
+
+  bool isMultiGame = false;
+  if (str1 != NULL) {
+    isMultiGame = (StrCmp(str1, D_004AC680) == 0);
+  }
+
+  s16 fadeAlpha = isMultiGame ? 0 : 0xff;
+  if (ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, fadeAlpha) == 0) {
+    return;
+  }
+
+  FUN_003dfc50();
+  FUN_0019b118();
+
+  CRect rect;
+  CRGBA color;
+  CRect_Init(0.0f, 0.0f, 480.0f, 272.0f, &rect);
+  if (isMultiGame) {
+    rect.left = 0.0f;
+    rect.top = 1.0f;
+    rect.right = 1.0f;
+    rect.bottom = 0.0f;
+  }
+
+  SetRGBA(&color, 0xff, 0xff, 0xff, 0xff);
+  RwRenderStateSet(2, 1);
+
+  rect.left -= 1.0f;
+  rect.bottom -= 1.0f;
+  rect.right += 1.0f;
+  rect.top += 1.0f;
+
+  u64 savedRenderState = FUN_002fa128();
+  s32 rasterHeight = (s32)FUN_00370b60();
+  FUN_002fa118(rasterHeight << 11);
+  FUN_002f9ce8();
+  RwRenderStateSet(6, 0);
+  RwRenderStateSet(4, 0);
+  CSprite2d_Draw(splash, &rect, &color);
+  RwRenderStateSet(6, 1);
+  RwRenderStateSet(4, 1);
+  FUN_002fa118(savedRenderState);
+
+  CRect fullScreenRect;
+  CRect_Init(0.0f, 0.0f, 640.0f, 448.0f, &fullScreenRect);
+  rect = fullScreenRect;
+
+  if (D_00486E64 != 0) {
+    Font_SetStyle(1);
+    Font_Reset();
+    Font_SetJustify(2);
+    if (D_00486E64 == 1) {
+      if (gTextObject == 0) {
+        u64 textMemory = AllocMemory(5000);
+        gTextObject = CText_Construct(textMemory);
       }
-      SetRGBA(auStack_70,0xff,0xff,0xff,0xff);
-      RwRenderStateSet(2,1);
-      uStack_78 = 0;
-      uStack_80 = 0;
-      uVar6 = FUN_002fa128();
-      iVar3 = FUN_00370b60();
-      FUN_002fa118(iVar3 << 0xb);
-      FUN_002f9ce8();
-      RwRenderStateSet(6,0);
-      RwRenderStateSet(4,0);
-      CSprite2d_Draw(uVar4,&uStack_80,auStack_70);
-      RwRenderStateSet(6,1);
-      RwRenderStateSet(4,1);
-      FUN_002fa118(uVar6);
-      CRect_Init(0,0,640.0f,448.0f,&uStack_60);
-      uStack_80 = uStack_60;
-      uStack_78 = uStack_58;
-      if (D_00486E64 != 0) {
-        Font_SetStyle(1);
-        Font_Reset();
-        Font_SetJustify(2);
-        if (D_00486E64 == 1) {
-          if (gTextObject == 0) {
-            uVar4 = AllocMemory(5000);
-            gTextObject = CText_Construct(uVar4);
-          }
-          uVar4 = Text_Get(gTextObject,0x4ac690);
-          Font_PrintString(uVar4,0,0xf0);
-        }
-        else if (D_00486E64 == 2) {
-          if (gTextObject == 0) {
-            uVar4 = AllocMemory(5000);
-            gTextObject = CText_Construct(uVar4);
-          }
-          uVar4 = Text_Get(gTextObject,0x4ac698);
-          Font_PrintString(uVar4,0,0x60);
-        }
-        else if (D_00486E64 == 3) {
-          if (gTextObject == 0) {
-            uVar4 = AllocMemory(5000);
-            gTextObject = CText_Construct(uVar4);
-          }
-          uVar4 = Text_Get(gTextObject,0x4ac6a0);
-          Font_PrintString(uVar4,0,0x60);
-          if (gTextObject == 0) {
-            uVar4 = AllocMemory(5000);
-            gTextObject = CText_Construct(uVar4);
-          }
-          uVar4 = Text_Get(gTextObject,0x4ac6a8);
-          Font_PrintString(uVar4,0,0x96);
-        }
+      u64 text = Text_Get(gTextObject, D_004AC690);
+      Font_PrintString(text, 0, 0xf0);
+    } else if (D_00486E64 == 2) {
+      if (gTextObject == 0) {
+        u64 textMemory = AllocMemory(5000);
+        gTextObject = CText_Construct(textMemory);
       }
-      if (param_1 != 0) {
-        D_00486E04 = D_00486E04 + 1.0f;
-        if (param_4 == 0) {
-          if (18.0f < D_00486E04) {
-            D_00486E04 = 18.0f;
-          }
-          fVar2 = 0.055555556f;
-        }
-        else {
-          if (11.0f < D_00486E04) {
-            D_00486E04 = 11.0f;
-          }
-          fVar2 = 0.09090909f;
-        }
-        DrawLoadingScreenBar(D_00486E04 * fVar2);
-        Font_SetStyle(1);
-        Font_Reset();
-        Font_SetJustify(4);
+      u64 text = Text_Get(gTextObject, D_004AC698);
+      Font_PrintString(text, 0, 0x60);
+    } else if (D_00486E64 == 3) {
+      if (gTextObject == 0) {
+        u64 textMemory = AllocMemory(5000);
+        gTextObject = CText_Construct(textMemory);
       }
-      EndTaskFrame(0);
+      u64 text = Text_Get(gTextObject, D_004AC6A0);
+      Font_PrintString(text, 0, 0x60);
+      if (gTextObject == 0) {
+        u64 textMemory = AllocMemory(5000);
+        gTextObject = CText_Construct(textMemory);
+      }
+      text = Text_Get(gTextObject, D_004AC6A8);
+      Font_PrintString(text, 0, 0x96);
     }
   }
-  return;
+
+  if (str1 != NULL) {
+    D_00486E04 += 1.0f;
+    f32 progressScale;
+    if (progressMode == 0) {
+      if (D_00486E04 > 18.0f) {
+        D_00486E04 = 18.0f;
+      }
+      progressScale = 0.055555556f;
+    } else {
+      if (D_00486E04 > 11.0f) {
+        D_00486E04 = 11.0f;
+      }
+      progressScale = 0.09090909f;
+    }
+    DrawLoadingScreenBar(D_00486E04 * progressScale);
+    Font_SetStyle(1);
+    Font_Reset();
+    Font_SetJustify(4);
+  }
+  EndTaskFrame(0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021e170);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021e590(u64 _a0, u64 _a1)
+void LoadingIslandScreen(const char* levelName)
 {
-  u32 uVar1;
-  u64 uVar2;
-  s64 lVar3;
-  u8 auStack_90 [16];
-  u8 auStack_80 [16];
-  u8 auStack_70 [16];
-  u8 auStack_60 [16];
-  
-  uVar2 = (u64)GetLevelSplashScreen(CGame_currLevel);
-  uVar2 = (u64)LoadSplash((const char*)uVar2);
-  lVar3 = FUN_0021cd20(0,0,0,0,0,0,0xff);
-  if (lVar3 != 0) {
-    FUN_003dfc50();
-    FUN_0019b118();
-    uVar1 = 0x43880000;
-    CRect_Init(0,0,480.0f,272.0f,auStack_90);
-    SetRGBA(auStack_80,0xff,0xff,0xff,0xff);
-    CRect_Init(0,0,480.0f,uVar1,auStack_70);
-    SetRGBA(auStack_60,0,0,0,0xff);
-    CSprite2d_DrawRect(auStack_70,auStack_60,1);
-    FUN_003dffd0(uVar2,auStack_90,auStack_80,auStack_80,auStack_80,auStack_80);
-    EndTaskFrame(0);
-    lVar3 = FUN_0021cd20(0,0,0,0,0,0,0xff);
-    if (lVar3 != 0) {
-      EndTaskFrame(0);
-      FUN_003cd8a0();
-    }
+  (void)levelName;
+
+  const char* splashName = GetLevelSplashScreen(CGame_currLevel);
+  CSprite2d* splash = LoadSplash(splashName);
+  if (ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xff) == 0) {
+    return;
   }
-  return;
+
+  FUN_003dfc50();
+  FUN_0019b118();
+
+  CRect rect;
+  CRGBA color;
+  CRect_Init(0.0f, 0.0f, 480.0f, 272.0f, &rect);
+  SetRGBA(&color, 0xff, 0xff, 0xff, 0xff);
+
+  CRect backdropRect;
+  CRGBA backdropColor;
+  CRect_Init(0.0f, 0.0f, 480.0f, 272.0f, &backdropRect);
+  SetRGBA(&backdropColor, 0, 0, 0, 0xff);
+  CSprite2d_DrawRect(&backdropRect, &backdropColor, 1);
+  FUN_003dffd0(splash, &rect, &color, &color, &color, &color);
+  EndTaskFrame(0);
+
+  if (ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xff) != 0) {
+    EndTaskFrame(0);
+    FUN_003cd8a0();
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021e590);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021E718);
 #endif
+#ifdef NON_MATCHING
+void TaskGameLoopNoOpCallback1(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+}
+#else
 void FUN_0021e720(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_0021e728(u64 _a0, u64 _a1)
+void ProcessSlowMode(u64 unused0, u64 unused1)
 {
-  bool bVar1;
-  bool bVar2;
-  s32 iVar3;
-  u64 uVar4;
-  u64 uVar5;
-  u64 uVar6;
-  u64 uVar7;
-  u64 uVar8;
-  u64 uVar9;
-  
-  bVar1 = true;
-  iVar3 = GetPad(0);
-  uVar4 = *(u64 *)(iVar3 + 2);
-  uVar6 = *(u64 *)(iVar3 + 10);
-  uVar8 = *(u64 *)(iVar3 + 0x12);
-  uVar9 = *(u64 *)(iVar3 + 0x1a);
-  uVar5 = *(u64 *)(iVar3 + 0x22);
-  uVar7 = *(u64 *)(iVar3 + 0x2a);
-  while( true ) {
-    iVar3 = GetPad(1);
-    bVar2 = false;
-    if ((*(s16 *)(iVar3 + 0x24) != 0) && (bVar2 = true, *(s16 *)(iVar3 + 0x54) != 0)) {
-      bVar2 = false;
+  (void)unused0;
+  (void)unused1;
+
+  CPad* pad = CPad::GetPad(0);
+  CControllerState savedState = pad->NewState;
+
+  bool stopTimer = true;
+  while (true) {
+    CPad* pad1 = CPad::GetPad(1);
+    bool selectJustDown = false;
+    if (pad1->NewState.Select != 0 && pad1->OldState.Select == 0) {
+      selectJustDown = true;
     }
-    if ((bVar2) || (iVar3 = GetPad(1), *(s16 *)(iVar3 + 0x22) != 0)) break;
-    if (bVar1) {
-      bVar1 = false;
+    if (selectJustDown || CPad::GetPad(1)->NewState.Start != 0) {
+      break;
+    }
+
+    if (stopTimer) {
+      stopTimer = false;
       CTimer_Stop();
     }
     FUN_00284390();
     FUN_0018ee48(D_0051E490);
     FUN_0018f1c8(D_0051E490);
-    iVar3 = GetPad(1);
-    bVar2 = false;
-    if ((*(s16 *)(iVar3 + 0x24) != 0) && (bVar2 = true, *(s16 *)(iVar3 + 0x54) != 0)) {
-      bVar2 = false;
+
+    pad1 = CPad::GetPad(1);
+    selectJustDown = false;
+    if (pad1->NewState.Select != 0 && pad1->OldState.Select == 0) {
+      selectJustDown = true;
     }
-    if ((bVar2) || (iVar3 = GetPad(1), *(s16 *)(iVar3 + 0x22) != 0)) break;
+    if (selectJustDown || CPad::GetPad(1)->NewState.Start != 0) {
+      break;
+    }
   }
-  iVar3 = GetPad(0);
-  *(u64 *)(iVar3 + 0x32) = uVar4;
-  *(u64 *)(iVar3 + 0x3a) = uVar6;
-  *(u64 *)(iVar3 + 0x42) = uVar8;
-  *(u64 *)(iVar3 + 0x4a) = uVar9;
-  *(u64 *)(iVar3 + 0x52) = uVar5;
-  *(u64 *)(iVar3 + 0x5a) = uVar7;
-  iVar3 = GetPad(0);
-  *(u64 *)(iVar3 + 2) = uVar4;
-  *(u64 *)(iVar3 + 10) = uVar6;
-  *(u64 *)(iVar3 + 0x12) = uVar8;
-  *(u64 *)(iVar3 + 0x1a) = uVar9;
-  *(u64 *)(iVar3 + 0x22) = uVar5;
-  *(u64 *)(iVar3 + 0x2a) = uVar7;
-  return;
+
+  pad = CPad::GetPad(0);
+  pad->OldState = savedState;
+  pad = CPad::GetPad(0);
+  pad->NewState = savedState;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021e728);
 #endif
+#ifdef NON_MATCHING
+void TaskGameLoopNoOpCallback2(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+}
+#else
 void FUN_0021e948(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u32 FUN_0021e950(u64 _a0, u64 _a1)
@@ -5749,10 +5774,10 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
       D_00486DDC = 0;
     }
     CTimer_Update();
-    FUN_0021e948();
+    TaskGameLoopNoOpCallback2();
     uVar4 = 1;
     if (D_00487A48 != 0) {
-      FUN_0021e728();
+      ProcessSlowMode();
       uVar4 = 1;
     }
   }
@@ -5762,7 +5787,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
     FUN_00376d90(0,0x6f44d0,0);
     D_006F4C9C = 1;
     FUN_0037b620(0x6f44d0);
-    FUN_0021e170(0,0,0,0);
+    LoadingScreen(0,0,0,0);
     uVar4 = 0;
   }
   return uVar4;
@@ -5775,11 +5800,11 @@ void FUN_0021ed88(u64 _a0, u64 _a1)
 {
   u64 uVar1;
   
-  FUN_0021e160(0);
+  SetLoadingScreenText(0);
   FUN_002f4858();
   FUN_003b9b60(0x4ac770);
-  FUN_0021e170(0x4ac788,0,0,0);
-  FUN_0021e720();
+  LoadingScreen(D_004AC788, 0, 0, 0);
+  TaskGameLoopNoOpCallback1();
   FUN_003ae820();
   if (D_00489F24 != 0) {
     uVar1 = (u64)GetLevelSplashScreen(CGame_currLevel);
