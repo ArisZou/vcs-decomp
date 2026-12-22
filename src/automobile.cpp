@@ -7255,6 +7255,27 @@ static inline bool IsVehicleEntity(const CEntity* e) {
     return !e->m_bFlag1 && e->m_bFlag2 && !e->m_bFlag3;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::BlowUpCarsInPath(void) {
+    if (VecMagnitude(&m_vecFrictionMoveSpeed) > 0.1f &&
+        (m_nAutomobileFlags & (1ULL << 47)) != 0) {
+        for (s32 i = 0; i < (s32)m_nCollisionRecords; i++) {
+            CEntity* hitEntity = m_aCollisionRecords[i];
+            if (hitEntity != NULL &&
+                IsVehicleEntity(hitEntity) &&
+                hitEntity->m_nModelIndex != 0xF6 &&
+                !hitEntity->m_bFlag21) {
+                CVehicle* hitVehicle = static_cast<CVehicle*>(hitEntity);
+                if (this == FUN_0024a2d0()) {
+                    FUN_002792c0(0xD, 2, hitVehicle, FUN_0024a430(), 2000);
+                }
+                hitVehicle->BlowUpCar(this, 0);
+            }
+        }
+    }
+}
+#else
 extern "C" void FUN_00151928(CAutomobile* self) {
     typedef void (*UnkA8Fn)(void*, CAutomobile*, s32);
     if (VecMagnitude(&self->m_vecFrictionMoveSpeed) > 0.1f &&
@@ -7272,6 +7293,7 @@ extern "C" void FUN_00151928(CAutomobile* self) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -7418,12 +7440,22 @@ extern "C" void FUN_00152070(void* p) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152070);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::PopBootUsingPhysics(void) {
+    if ((u32)m_damageManager.GetDoorStatus(DOOR_BOOT) < DOOR_STATUS_SWINGING) {
+        m_damageManager.SetDoorStatus(DOOR_BOOT, DOOR_STATUS_SWINGING);
+    }
+    m_aDoors[DOOR_BOOT].m_fVelAngle = -2.0f;
+}
+#else
 extern "C" void FUN_00152338(CAutomobile* self) {
     if ((u32)FUN_003f4818(&self->m_damageManager, 1) < 2) {
         FUN_003f47b0(&self->m_damageManager, 1, 2);
     }
     *(f32*)((u8*)self + 0x408) = -2.0f;
 }
+#endif
 
 #ifdef NON_MATCHING
 
@@ -7465,6 +7497,29 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152398);
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152650);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::CloseAllDoors(void) {
+    CVehicleModelInfo* modelInfo = static_cast<CVehicleModelInfo*>(
+        static_cast<void*>(CModelInfo::GetModelInfo(m_nModelIndex)));
+    if (!IsDoorMissingV(DOOR_FRONT_LEFT)) {
+        OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
+    }
+    if (modelInfo->m_level > 1) {
+        if (!IsDoorMissingV(DOOR_FRONT_RIGHT)) {
+            OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
+        }
+        if (modelInfo->m_level > 2) {
+            if (!IsDoorMissingV(DOOR_REAR_LEFT)) {
+                OpenDoor(CAR_DOOR_LR, DOOR_REAR_LEFT, 0.0f);
+            }
+            if (!IsDoorMissingV(DOOR_REAR_RIGHT)) {
+                OpenDoor(CAR_DOOR_RR, DOOR_REAR_RIGHT, 0.0f);
+            }
+        }
+    }
+}
+#else
 extern "C" void FUN_00152908(CAutomobile* self) {
     typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);
     typedef void (*OpenDoorFn)(CAutomobile*, f32, s32, s32);
@@ -7491,6 +7546,7 @@ extern "C" void FUN_00152908(CAutomobile* self) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90

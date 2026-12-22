@@ -845,8 +845,11 @@ public:
     void PreRender(void) __asm__("FUN_00141fe8");
     void PlaceOnRoadProperly(void);
     void PopBoot(void);
+    void PopBootUsingPhysics(void) __asm__("FUN_00152338");
     void CloseBoot(void);
     void CloseBonnet(void);
+    void CloseAllDoors(void) __asm__("FUN_00152908");
+    void BlowUpCarsInPath(void) __asm__("FUN_00151928");
     void dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos);
     s32 ProcessEntityCollision(CEntity* ent, CColPoint* colpoints);
     void ProcessSwingingDoor(s32 component, s32 door);
