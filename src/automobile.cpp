@@ -1452,6 +1452,18 @@ s32 FUN_001367e0(CAutomobile* self) {
 
 }
 
+#ifdef NON_MATCHING
+extern "C" s32 HasDualVariation(CAutomobile* self) __asm__("func_00136808");
+extern "C" s32 HasDualVariation(CAutomobile* self) {
+    s16 modelIndex = self->m_nModelIndex;
+    if (modelIndex == 0xFE ||
+        (modelIndex == 0x10A && self->m_nVariationA != 0 && self->m_nVariationB != 0) ||
+        (modelIndex == 0xCE && self->m_nVariationA != 0 && self->m_nVariationB != 0)) {
+        return 1;
+    }
+    return 0;
+}
+#else
 extern "C" s32 func_00136808(CAutomobile* self) {
     s16 mi = self->m_nModelIndex;
     if (mi == 0xFE ||
@@ -1461,6 +1473,7 @@ extern "C" s32 func_00136808(CAutomobile* self) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -7114,18 +7127,19 @@ void CAutomobile::TankControl(void) {
     CVectorPad gunEnd(0.0f, 2.95f, 2.97f);
     CVectorPad baseToEnd = gunEnd - turrentBase;
 
-    if (this != (CAutomobile*)FUN_0024a2d0()) {
+    if (this != static_cast<CAutomobile*>(FUN_0024a2d0())) {
         return;
     }
 
-    if (((CPlayerInfo*)D_004E4910)[D_004CD128].m_WBState != WBSTATE_PLAYING) {
+    CPlayerInfo& playerInfo = reinterpret_cast<CPlayerInfo*>(D_004E4910)[D_004CD128];
+    if (playerInfo.m_WBState != WBSTATE_PLAYING) {
         return;
     }
 
     f32 prevAngle = m_fUnk7DC;
     void* pad = FUN_002852a8(0);
     s32 gunLR = FUN_00285600(pad, 1);
-    m_fUnk7DC = m_fUnk7DC - D_004CD110 * (f32)gunLR * 0.00015f;
+    m_fUnk7DC = m_fUnk7DC - CTimer::ms_fTimeStep * static_cast<f32>(gunLR) * 0.00015f;
 
     if (m_fUnk7DC < 0.0f) {
         m_fUnk7DC = m_fUnk7DC + 6.2831855f;
@@ -7139,8 +7153,8 @@ void CAutomobile::TankControl(void) {
 
     pad = FUN_002852a8(0);
     if (FUN_00285f70(pad) != 0 &&
-        D_004CD104 > ((CPlayerInfo*)D_004E4910)[D_004CD128].m_nTankShotTimer + 800U) {
-        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_nTankShotTimer = D_004CD104;
+        CTimer::m_snTimeInMilliseconds > playerInfo.m_nTankShotTimer + 800U) {
+        playerInfo.m_nTankShotTimer = CTimer::m_snTimeInMilliseconds;
 
         f32 sinTurret = FUN_0044a2d0(-m_fUnk7DC);
         f32 cosTurret = FUN_0044a0e0(-m_fUnk7DC);
@@ -7150,11 +7164,11 @@ void CAutomobile::TankControl(void) {
         turretDir.z = m_matrix.right.z * sinTurret + m_matrix.up.z * cosTurret;
         turretDir.pad = 0.0f;
 
-        f32 c = FUN_0044a0e0(m_fUnk7DC);
-        f32 s = FUN_0044a2d0(m_fUnk7DC);
+        f32 cosAngle = FUN_0044a0e0(m_fUnk7DC);
+        f32 sinAngle = FUN_0044a2d0(m_fUnk7DC);
         CVectorPad rotatedEnd(
-            c * baseToEnd.x - s * baseToEnd.y,
-            s * baseToEnd.x + c * baseToEnd.y,
+            cosAngle * baseToEnd.x - sinAngle * baseToEnd.y,
+            sinAngle * baseToEnd.x + cosAngle * baseToEnd.y,
             baseToEnd.z - 1.0f);
         rotatedEnd += turrentBase;
 
@@ -7183,9 +7197,9 @@ void CAutomobile::TankControl(void) {
 
         u32 black = 0;
         f32 shotDist = (point2 - point1).Magnitude();
-        s32 count = (s32)(shotDist * 0.25f);
+        s32 count = static_cast<s32>(shotDist * 0.25f);
         for (s32 i = 0; i < count; i++) {
-            f32 t = (f32)i / (f32)count;
+            f32 t = static_cast<f32>(i) / static_cast<f32>(count);
             CVectorPad pos = point1 + t * (point2 - point1);
             pos.pad = 0.0f;
             CVectorPad zero;
@@ -7201,7 +7215,7 @@ void CAutomobile::TankControl(void) {
         shotDir.pad = 0.0f;
 
         for (s32 i = 0; i < 15; i++) {
-            f32 t = (f32)i / 15.0f;
+            f32 t = static_cast<f32>(i) / 15.0f;
             CVectorPad pos = point1;
             f32 r = FUN_004080b8();
             f32 scale = 0.7f + 0.3f * r;
@@ -7231,9 +7245,9 @@ void CAutomobile::TankControl(void) {
         FUN_001e9078(0.15f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
     }
 
-    RwFrame* frame = (RwFrame*)m_aCarNodes[CAR_WINDSCREEN];
+    RwFrame* frame = static_cast<RwFrame*>(m_aCarNodes[CAR_WINDSCREEN]);
     if (frame != NULL) {
-        CAttachedMatrix mat((CMatrix*)((u8*)frame + 0x10));
+        CAttachedMatrix mat(reinterpret_cast<CMatrix*>(reinterpret_cast<u8*>(frame) + 0x10));
         CVectorPad pos = mat.m_matrix.GetPosition();
         mat.m_matrix.SetRotateZ(m_fUnk7DC);
         mat.m_matrix.Translate(pos);
@@ -7462,7 +7476,7 @@ extern "C" void FUN_00152338(CAutomobile* self) {
 static inline void CloseDoorFrame(CDoor& door, void* frame, f32 targetAngle) {
     door.m_fAngle = targetAngle;
     if (frame != NULL) {
-        CAttachedMatrix mat((CMatrix*)((u8*)frame + 0x10));
+        CAttachedMatrix mat(reinterpret_cast<CMatrix*>(static_cast<u8*>(frame) + 0x10));
         CVectorPad pos = mat.m_matrix.GetPosition();
         f32 axes[3];
         FUN_0045cfb8(axes, 0, sizeof(axes));
