@@ -696,6 +696,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026b678);
 #endif
 
+#ifdef NON_MATCHING
+void MenuMapScreenDtor(void* self, s32 deleteFlags) __asm__("FUN_0026b818");
+void MenuMapScreenDtor(void* self, s32 deleteFlags) {
+    u8* bytes = static_cast<u8*>(self);
+    void* mapWidget = bytes + 0xe0;
+    *reinterpret_cast<void**>(bytes + 0x28) = &D_004905E8;
+    FUN_003dfbb0(mapWidget);
+    FUN_003dfb68(mapWidget, 2);
+    FUN_00410448(self, deleteFlags);
+}
+#else
 void FUN_0026b818(void* self, s32 a1) {
     s32 p = (s32)self + 0xe0;
     *(void**)((s32)self + 0x28) = &D_004905E8;
@@ -703,14 +714,29 @@ void FUN_0026b818(void* self, s32 a1) {
     FUN_003dfb68((void*)p, 2);
     FUN_00410448(self, a1);
 }
+#endif
 
+#ifdef NON_MATCHING
+void MenuMapScreenOnActivate(void* self) __asm__("FUN_0026b880");
+void MenuMapScreenOnActivate(void* self) {
+    FUN_0026ba60(self);
+}
+#else
 void FUN_0026b880(void* self) {
     FUN_0026ba60(self);
 }
+#endif
 
+#ifdef NON_MATCHING
+void MenuMapScreenOnShow(void* self) __asm__("FUN_0026b8a0");
+void MenuMapScreenOnShow(void* self) {
+    FUN_0026ba60(self);
+}
+#else
 void FUN_0026b8a0(void* self) {
     FUN_0026ba60(self);
 }
+#endif
 
 void FUN_0026b8c0(void) {
     u32 uVar1 = FUN_00471400();
