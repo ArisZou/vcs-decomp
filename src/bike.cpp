@@ -68,7 +68,7 @@ extern "C" {
     s32 CCamera_GetLookDirection(void* cam) __asm__("FUN_003774a8");
     void FUN_001e9040(f32 a, s32 id, CVectorPad* pos, CVectorPad* vel, s32 e, s32 f, s32 g, s32 h, s32 i);
     void CParticle_AddParticleColor(f32 a, s32 id, CVectorPad* pos, CVectorPad* vel, s32 e, u32* col, s32 g, s32 h, s32 i) __asm__("FUN_001e9078");
-    void FUN_00303800(CVectorPad* out, void* veh, s32 door, s32 unk);
+    void CPed_GetPositionToOpenCarDoor(CVectorPad* out, void* veh, s32 door, s32 unk) __asm__("FUN_00303800");
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 CWorld_TestSphereAgainstWorld(f32 r, CVectorPad* p, void* ign, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00197908");
     s32 CWorld_ProcessVerticalLine(f32 z, CVectorPad* pos, void* outCol, void* outEnt, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001921a0");
@@ -3839,7 +3839,7 @@ bool CBike::IsRoomForPedToLeaveCar(s32 component, CVectorPad* doorOffset) {
 
     CVectorPad seatWorld = TransformVec(m_matrix, seatPos);
     CVectorPad doorPos = seatWorld;
-    FUN_00303800(&doorPos, this, component, 0);
+    CPed_GetPositionToOpenCarDoor(&doorPos, this, component, 0);
 
     CVectorPad target = doorPos;
     if (doorOffset != NULL) {

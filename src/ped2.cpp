@@ -134,7 +134,7 @@ extern "C" {
     void FUN_0030a7d0(void* ped);
     void FUN_00210d58(void* ped);
     void FUN_001d6f20(void* ped);
-    void FUN_002190c0(void* ped, s32 unk);
+    void CPed_SetLastPedState(void* ped, s32 unk) __asm__("FUN_002190c0");
     void FUN_002be8d0(void* ptr);
     void FUN_0020b280(void* ped);
     void FUN_00212030(void* ped);
@@ -168,7 +168,7 @@ extern "C" {
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
     void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-    void* FUN_00218990(void* ped);
+    void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
     void FUN_002071a0(f32 a, void* ped, void* pos, s32 b, void* ent, s32 c, s32 d);
     CEntity* CWorld_TestSphereAgainstWorld(f32 r, void* pos, void* ignore, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6) __asm__("FUN_00197908");
     void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
@@ -245,12 +245,12 @@ extern "C" {
     void FUN_001b4688(void* frame);
     void FUN_0039ec18(void);
     void FUN_001d0820(void* ped);
-    void FUN_00303800(void* out, void* veh, s32 door, void* ped);
+    void CPed_GetPositionToOpenCarDoor(void* out, void* veh, s32 door, void* ped) __asm__("FUN_00303800");
     void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
     void FUN_001f13d0(void* ped);
     void FUN_00392e68(void* ped);
     void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
-    void* FUN_00178828(void* clump, s32 flags);
+    void* RpAnimBlendClumpGetFirstAssociation(void* clump, s32 flags) __asm__("FUN_00178828");
     void FUN_001d1930(void* ped);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     u8* FUN_00224f98(void* animMgr, s32 groupId, s32 animId);
@@ -1578,7 +1578,7 @@ void CPed::ProcessControl() {
         if (IsPedPlayer() == 0) {
             u8* fire = reinterpret_cast<u8*>(m_pFire);
             if (fire == NULL) {
-                FUN_002190c0(this, 0);
+                CPed_SetLastPedState(this, 0);
                 CPed_SetWanderPath(this, 0);
                 CPed_SetWaitState(this, 0x14, NULL, 0, 0);
             } else if (m_fleeTimer < m_snTimeInMilliseconds && fire[1] == 0) {
@@ -2521,7 +2521,7 @@ void SetPedAvoidObject(CPed* ped, CEntity* ent) {
     f32 pos[4];
     if (ped->IsPathAvoidanceEnabled() == 0) {
         s32 time = (ped->m_nMoveState == 2 || ped->m_nMoveState == 6) ? 2000 : 250;
-        FUN_00218990(ped);
+        CPed_GetSeekTarget(ped);
         CPed* obj = ped->m_pedInObjective;
         FUN_002189e0(pos, ped);
         FUN_002071a0(0.0f, ped, pos, ped->m_nMoveState, ent, reinterpret_cast<s32>(obj), time);
@@ -2533,7 +2533,7 @@ void FUN_001fbc10(u8* ped, void* ent) {
     f32 pos[4];
     if (reinterpret_cast<CPed*>(ped)->IsPathAvoidanceEnabled() == 0) {
         s32 time = (*(s32*)(ped + 0x8D4) == 2 || *(s32*)(ped + 0x8D4) == 6) ? 2000 : 0xFA;
-        FUN_00218990(ped);
+        CPed_GetSeekTarget(ped);
         s32 obj = *(s32*)(ped + 0x8A0);
         FUN_002189e0(pos, ped);
         FUN_002071a0(0.0f, ped, pos, *(s32*)(ped + 0x8D4), ent, obj, time);
@@ -2662,7 +2662,7 @@ void CPed::SetDirectionToWalkAroundObject(CEntity* obj) {
 
     bool goingToEnterCar = false;
     bool goingToEnterCarAndItsVan = false;
-    if (FUN_00218990(this) == obj && obj->IsVehicle() &&
+    if (CPed_GetSeekTarget(this) == obj && obj->IsVehicle() &&
         (m_objective == 0x12 || m_objective == 0x11 || m_objective == 0x1F)) {
         goingToEnterCar = true;
         if (IsPedPlayer() != 0) {
@@ -3220,7 +3220,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                     CPed_Say(ped, 0x77);
                 }
                 startedToRun = true;
-                FUN_002190c0(ped, 5);
+                CPed_SetLastPedState(ped, 5);
             } else if (ped->bWanderPathAfterExitingCar) {
                 s64 r = FUN_00443bc8(GetRandomNumber(), 8);
                 CPed_SetWanderPath(ped, (s8)((u64)(r << 1) >> 0x20));
@@ -3228,7 +3228,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
                     FUN_003bb3d8(ped, 30000);
                 }
-                FUN_002190c0(ped, 0);
+                CPed_SetLastPedState(ped, 0);
             } else if (ped->bGonnaKillTheCarJacker) {
                 ped->m_nPedFlags0 = flags0 & 0xBFFF7FFFFFFFFFFFULL;
                 if (FUN_0020c320(ped) != 0 && ped->CharCreatedBy != 2) {
@@ -3392,7 +3392,7 @@ void CPed::PedSetDraggedOutCarCB(CAnimBlendAssociation* dragAssoc, CPed* ped) {
         return;
     }
     if (ped->m_nPedState != 0x41) {
-        FUN_002190c0(ped, 0);
+        CPed_SetLastPedState(ped, 0);
         if (dragAssoc != NULL) {
             dragAssoc->m_fBlendDelta = -1000.0f;
         }
@@ -4502,7 +4502,7 @@ void CPed::SetIdle() {
         }
         SetPedState(1);
         SetMoveState(1);
-        FUN_002190c0(this, 0);
+        CPed_SetLastPedState(this, 0);
     }
     if (m_nWaitState == 0) {
         s32 rnd = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 2000) << 1) >> 0x20);
@@ -4541,7 +4541,7 @@ void CPed::Idle() {
             }
             if ((veh->m_nDoorOpenFlags & doorMask) != 0 && m_objective != 8) {
                 f32 doorPos[3];
-                FUN_00303800(doorPos, veh, door, this);
+                CPed_GetPositionToOpenCarDoor(doorPos, veh, door, this);
                 f32 dx = m_matrix.pos.x - doorPos[0];
                 f32 dy = m_matrix.pos.y - doorPos[1];
                 f32 dz = m_matrix.pos.z - doorPos[2];
@@ -4723,7 +4723,7 @@ void CPed::Fall() {
         }
         if (!bIsStanding) {
             CAnimBlendAssociation* assoc =
-                static_cast<CAnimBlendAssociation*>(FUN_00178828(m_pRwObject, 0x10));
+                static_cast<CAnimBlendAssociation*>(RpAnimBlendClumpGetFirstAssociation(m_pRwObject, 0x10));
             if (assoc == NULL || (assoc->m_nAnimId != 0x8F && assoc->m_nAnimId != 0x90)) {
                 assoc = GetAnimAssociation(m_pRwObject, 0x8F);
             }
@@ -4749,7 +4749,7 @@ void CPed::Fall() {
     if (assoc == NULL) {
         assoc = GetAnimAssociation(m_pRwObject, 0x90);
         if (assoc == NULL) {
-            assoc = static_cast<CAnimBlendAssociation*>(FUN_00178828(m_pRwObject, 0x10));
+            assoc = static_cast<CAnimBlendAssociation*>(RpAnimBlendClumpGetFirstAssociation(m_pRwObject, 0x10));
             if (assoc != NULL && (assoc->m_nFlags & ASSOC_RUNNING) == 0) {
                 m_nPedFlags &= ~0x40000000001ULL;
             }
@@ -5094,7 +5094,7 @@ void CPed::SetGetUp() {
     }
     CAnimBlendAssociation* assoc;
     if (!m_bIsInWater) {
-        s32 animId = (FUN_00178828(m_pRwObject, 0x1000) == NULL) ? 0x84 : 0x87;
+        s32 animId = (RpAnimBlendClumpGetFirstAssociation(m_pRwObject, 0x1000) == NULL) ? 0x84 : 0x87;
         assoc = BlendAnimation(1000.0f, m_pRwObject, 0, animId);
     } else {
         assoc = BlendAnimation(1000.0f, m_pRwObject, 0x3C, 0x106);
@@ -5112,15 +5112,15 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00203240);
 #ifdef NON_MATCHING
 } // extern "C"
 void CPed::Mug() {
-    CPed* target = static_cast<CPed*>(FUN_00218990(this));
-    if (target == NULL || !static_cast<CPed*>(FUN_00218990(this))->IsPed()) {
+    CPed* target = static_cast<CPed*>(CPed_GetSeekTarget(this));
+    if (target == NULL || !static_cast<CPed*>(CPed_GetSeekTarget(this))->IsPed()) {
         CPed_ResetPedState();
     } else {
         if ((u32)(m_attackTimer - 2000) < m_snTimeInMilliseconds) {
             CPed_SetWanderPath(this, GetRandomNumber() & 7);
-            SetFindPathAndFlee(static_cast<CPed*>(FUN_00218990(this)), 20000);
+            SetFindPathAndFlee(static_cast<CPed*>(CPed_GetSeekTarget(this)), 20000);
         } else {
-            CPed* seekTarget = static_cast<CPed*>(FUN_00218990(this));
+            CPed* seekTarget = static_cast<CPed*>(CPed_GetSeekTarget(this));
             f32 dx = seekTarget->m_matrix.pos.x - m_matrix.pos.x;
             f32 dy = seekTarget->m_matrix.pos.y - m_matrix.pos.y;
             f32 dz = seekTarget->m_matrix.pos.z - m_matrix.pos.z;
@@ -5128,7 +5128,7 @@ void CPed::Mug() {
                 m_nWeaponSkill = 0x32;
             }
             CPed_Say(0x79);
-            static_cast<CPed*>(FUN_00218990(this))->Say(0x7B);
+            static_cast<CPed*>(CPed_GetSeekTarget(this))->Say(0x7B);
         }
     }
 }
@@ -5359,7 +5359,7 @@ void CPed::SetSeek(CEntity* seeking, f32 distanceToCountDone) {
     if (((animTable->m_pGroups[idx].m_nFlags >> 0x22) & 1) != 0) {
         return;
     }
-    if (m_nPedState == PED_SEEK_ENTITY && FUN_00218990(this) == seeking) {
+    if (m_nPedState == PED_SEEK_ENTITY && CPed_GetSeekTarget(this) == seeking) {
         return;
     }
     if (m_nPedState != PED_FOLLOW_PATH && seeking != NULL) {
@@ -5434,7 +5434,7 @@ void CPed::SetSeekEntityAndMove(CEntity* seeking, f32 distanceToCountDone) {
     s32 idx = hostInfo->GetAnimGroupId();
     CPedAnimGroupStorage* animTable = reinterpret_cast<CPedAnimGroupStorage*>(D_00481960);
     if (((animTable->m_pGroups[idx].m_nFlags >> 0x22) & 1) == 0 &&
-        (m_nPedState != 0x27 || FUN_00218990(this) != seeking) &&
+        (m_nPedState != 0x27 || CPed_GetSeekTarget(this) != seeking) &&
         seeking != NULL) {
         GetPedHostInfo()->SetPartner(this, NULL, 0);
         SetPedState(0x27);
@@ -5454,7 +5454,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002043b8);
 } // extern "C"
 s32 CPed::ProcessSeekEntity() {
     f32 maxDist = m_distanceToCountSeekDone;
-    CEntity* target = static_cast<CEntity*>(FUN_00218990(this));
+    CEntity* target = static_cast<CEntity*>(CPed_GetSeekTarget(this));
     if (target != NULL) {
         f32 dx = target->m_matrix.pos.x - m_matrix.pos.x;
         f32 dy = target->m_matrix.pos.y - m_matrix.pos.y;
@@ -5727,7 +5727,7 @@ bool CPed::Seek() {
     f32 dx = dest.x - m_matrix.pos.x;
     FUN_002189e0(&dest, this);
     f32 dy = dest.y - m_matrix.pos.y;
-    if (FUN_00218990(this) == NULL && m_nPedState == PED_SEEK_ENTITY) {
+    if (CPed_GetSeekTarget(this) == NULL && m_nPedState == PED_SEEK_ENTITY) {
         ClearSeek();
     }
     if (m_objective == 0xF && m_pedInObjective == NULL) {
@@ -5883,8 +5883,8 @@ after_avoid:
         }
     }
     if (m_nPedState == PED_SEEK_ENTITY) {
-        CPed* seekTarget = static_cast<CPed*>(FUN_00218990(this));
-        if (seekTarget->IsPed() && static_cast<CPed*>(FUN_00218990(this))->IsInVehicle() != 0) {
+        CPed* seekTarget = static_cast<CPed*>(CPed_GetSeekTarget(this));
+        if (seekTarget->IsPed() && static_cast<CPed*>(CPed_GetSeekTarget(this))->IsInVehicle() != 0) {
             stopDist += (m_nPedType == 6) ? 1.0f : 2.0f;
         }
     }

@@ -33,9 +33,9 @@ struct C2dEffect {
 
 extern "C" {
     extern void* D_00487758[9];
-    extern char D_00487780[9][0x20];
+    extern char aCoronaSpriteNames[9][0x20] __asm__("D_00487780");
     extern const char D_004B0740[];
-    extern CRegisteredCorona D_00512560[56];
+    extern CRegisteredCorona CCoronas_aCoronas[56] __asm__("D_00512560");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8* gTimeCycle __asm__("D_00486838");
     extern u8* gGameState __asm__("D_0048F820");
@@ -69,12 +69,12 @@ extern "C" void FUN_0027dc40() {
     CTxdStore_SetCurrentTxd(slot);
     for (u16 i = 0; i < 9; i++) {
         if (D_00487758[i] == NULL) {
-            D_00487758[i] = RwTextureRead(D_00487780[i], NULL);
+            D_00487758[i] = RwTextureRead(aCoronaSpriteNames[i], NULL);
         }
     }
     CTxdStore_PopCurrentTxd();
     for (u16 i = 0; i < 56; i++) {
-        D_00512560[i].id = 0;
+        CCoronas_aCoronas[i].id = 0;
     }
 }
 
@@ -117,9 +117,9 @@ extern "C" void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
     }
 
     u16 i = 0;
-    if (D_00512560[0].id != id) {
+    if (CCoronas_aCoronas[0].id != id) {
         for (i = 1; i < 56; i++) {
-            if (D_00512560[i].id == id) {
+            if (CCoronas_aCoronas[i].id == id) {
                 break;
             }
         }
@@ -130,9 +130,9 @@ extern "C" void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
             return;
         }
         i = 0;
-        if (D_00512560[0].id != 0) {
+        if (CCoronas_aCoronas[0].id != 0) {
             for (i = 1; i < 56; i++) {
-                if (D_00512560[i].id == 0) {
+                if (CCoronas_aCoronas[i].id == 0) {
                     break;
                 }
             }
@@ -140,21 +140,21 @@ extern "C" void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
         if (i == 56) {
             return;
         }
-        D_00512560[i].fadeAlpha = 0;
-        D_00512560[i].lastLOScheck = 0;
-        D_00512560[i].sightClear = 0;
-        D_00512560[i].renderReflection = 0;
-        D_00512560[i].offScreen = 1;
-        D_00512560[i].firstUpdate = 1;
+        CCoronas_aCoronas[i].fadeAlpha = 0;
+        CCoronas_aCoronas[i].lastLOScheck = 0;
+        CCoronas_aCoronas[i].sightClear = 0;
+        CCoronas_aCoronas[i].renderReflection = 0;
+        CCoronas_aCoronas[i].offScreen = 1;
+        CCoronas_aCoronas[i].firstUpdate = 1;
         for (s32 j = 5; j >= 0; j--) {
-            D_00512560[i].hasValue[j] = 0;
+            CCoronas_aCoronas[i].hasValue[j] = 0;
         }
-    } else if (D_00512560[i].fadeAlpha == 0 && alpha == 0) {
-        D_00512560[i].id = 0;
+    } else if (CCoronas_aCoronas[i].fadeAlpha == 0 && alpha == 0) {
+        CCoronas_aCoronas[i].id = 0;
         return;
     }
 
-    CRegisteredCorona& corona = D_00512560[i];
+    CRegisteredCorona& corona = CCoronas_aCoronas[i];
     corona.id = id;
     corona.m_pAttachedTo = pAttachedTo;
     corona.red = red;
@@ -196,22 +196,22 @@ extern "C" void FUN_0027e0e8(u32 id, const CVectorPad& coors, f32 drawDist, f32 
         return;
     }
     u16 i = 0;
-    while (i < 56 && D_00512560[i].id != id) {
+    while (i < 56 && CCoronas_aCoronas[i].id != id) {
         i++;
     }
     if (i == 56) {
         return;
     }
-    if (D_00512560[i].fadeAlpha == 0) {
-        D_00512560[i].id = 0;
+    if (CCoronas_aCoronas[i].fadeAlpha == 0) {
+        CCoronas_aCoronas[i].id = 0;
         return;
     }
-    CVectorPad* dst = &D_00512560[i].coors;
+    CVectorPad* dst = &CCoronas_aCoronas[i].coors;
     dst->x = coors.x;
     dst->y = coors.y;
     dst->z = coors.z;
     dst->pad = coors.pad;
-    D_00512560[i].someAngle = someAngle;
+    CCoronas_aCoronas[i].someAngle = someAngle;
 }
 
 __asm__(".balign 8\n");

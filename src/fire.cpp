@@ -52,7 +52,7 @@ extern "C" {
     void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     s32 FUN_001fdae0(CEntity* ped);
     void CPed_ResetPedState(CEntity* ped) __asm__("FUN_00201ef0");
-    void FUN_002190c0(CEntity* ped, s32 a1);
+    void CPed_SetLastPedState(CEntity* ped, s32 a1) __asm__("FUN_002190c0");
     void CPed_SetWanderPath(CEntity* ped, s32 a1) __asm__("FUN_00206568");
     void CPed_SetWaitState(CEntity* ped, s32 a1, s32 a2, s32 a3, s32 a4) __asm__("FUN_0020ed50");
 
@@ -740,7 +740,7 @@ void CFire_Extinguish(CFire* self) {
                 CPed_ResetPedState(self->m_pEntity);
                 ped->m_pFire = NULL;
             } else {
-                FUN_002190c0(self->m_pEntity, 0);
+                CPed_SetLastPedState(self->m_pEntity, 0);
                 CPed_SetWanderPath(self->m_pEntity, 0);
                 CPed_SetWaitState(self->m_pEntity, 0x14, 0, 0, 0);
                 ped->m_pFire = NULL;

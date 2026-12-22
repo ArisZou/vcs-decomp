@@ -936,7 +936,7 @@ void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* en
 
     CRGBA col;
     SetRGBA(&col, sub->m_cUnk20.r, sub->m_cUnk20.g, sub->m_cUnk20.b, sub->m_cUnk20.a);
-    FUN_003dff20(&sprite, &rect, &col);
+    CSprite2d_Draw(&sprite, &rect, &col);
     CTxdStore_PopCurrentTxd();
     FUN_003dfb68(&sprite, 2);
 }
@@ -963,7 +963,7 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         str.m_nUnk00 = 0;
         str.m_pData = static_cast<void*>(D_004CD030);
         FUN_00470d40(&str, D_00499160);
-        s32 file = FUN_002206f0(static_cast<char*>(str.m_pData));
+        s32 file = CFileMgr_OpenFile(static_cast<char*>(str.m_pData));
         s32 size = FUN_00220750(file);
         FUN_003cc030(size);
         void* buf = HeapAlloc(gStreamingHeap, size);

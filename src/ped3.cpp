@@ -57,7 +57,7 @@ extern "C" {
     void FUN_00175338(void* out, void* in, s32 count, void* mat);
     void FUN_001786b8(f32 speed, void* clump, s32 animId);
     void* FUN_001787e8(void* clump, s32 animId);
-    s32 FUN_00178828(void* clump, s32 animId);
+    s32 RpAnimBlendClumpGetFirstAssociation(void* clump, s32 animId) __asm__("FUN_00178828");
     void FUN_0017b900(void* outPos);
     void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
     void FUN_0018ecd0(void* assoc, void (*cb)(void*, void*), void* arg);
@@ -130,7 +130,7 @@ extern "C" {
     u32 FUN_002188e8(void* ped);
     void FUN_002188f0(void* outPos, void* ped);
     void FUN_00218958(void* ped, const void* pos);
-    void* FUN_00218990(void* ped);
+    void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
     void FUN_002189e0(void* outPos, void* ped);
     void* FUN_00218a48(void* ped);
     void* GetThreatEntity(void* ped) __asm__("FUN_00218b38");
@@ -149,7 +149,7 @@ extern "C" {
     s32 FUN_00218f98(void* ped);
     void FUN_00218ff0(void* ped);
     void FUN_00219018(f32 unk, void* ped);
-    void FUN_002190c0(void* ped, s32 state);
+    void CPed_SetLastPedState(void* ped, s32 state) __asm__("FUN_002190c0");
     void SetPedState(void* ped, s32 state) __asm__("FUN_00219340");
     void FUN_00219418(void* ped, void* assoc);
     void* FUN_00219438(void* ped);
@@ -195,7 +195,7 @@ extern "C" {
     void FUN_00300368(void* ped, void* veh);
     void FUN_003017e0(void* ped, void* veh, s16 door, s32 a);
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
-    void FUN_00303800(void* outPos, void* veh, s16 door, void* ped);
+    void CPed_GetPositionToOpenCarDoor(void* outPos, void* veh, s16 door, void* ped) __asm__("FUN_00303800");
     void FUN_00305408(void* ped, void* veh, void* outPos);
     s32 FUN_00305978(void* ped, void* veh, void* outPos);
     s32 FUN_00306e18(void* ped, void* veh, void* outPos);
@@ -886,7 +886,7 @@ void CPed::Avoid() {
     }
     CPed* threat = m_apNearPeds[0];
     if (threat == NULL || threat->m_nPedState == PED_DEAD ||
-        threat == static_cast<CPed*>(FUN_00218990(this)) ||
+        threat == static_cast<CPed*>(CPed_GetSeekTarget(this)) ||
         threat == m_pedInObjective) {
         return;
     }
@@ -1183,10 +1183,10 @@ bool CPed::SetFollowPathStatic() {
 
     s32 prevLastState = m_nLastPedState;
     m_pCurPathNode = nodesPtr[m_nCurPathNodeId];
-    FUN_002190c0(this, 0);
+    CPed_SetLastPedState(this, 0);
     SetStoredState();
     if (m_nLastPedState == 0) {
-        FUN_002190c0(this, prevLastState);
+        CPed_SetLastPedState(this, prevLastState);
     }
     SetPedState(PED_FOLLOW_PATH);
     SetMoveState(m_followPathMoveStateActual);
@@ -1425,7 +1425,7 @@ bool CPed::SetFollowPathDynamic() {
         if (CWorld_ProcessLineOfSight(&current, &next, &colPoint, &hit1, 1, 1, 1, 1) != 0 ||
             CWorld_ProcessLineOfSight(&sideStart, &sideEnd, &colPoint, &hit1, 1, 1, 1, 1) != 0) {
             if (hit1 == static_cast<CEntity*>(FUN_00218ba8(this)) || hit1 == this ||
-                hit1 == static_cast<CEntity*>(FUN_00218990(this))) {
+                hit1 == static_cast<CEntity*>(CPed_GetSeekTarget(this))) {
                 hit1 = NULL;
             } else {
                 bool ignore = false;
@@ -1480,7 +1480,7 @@ bool CPed::SetFollowPathDynamic() {
         if (CWorld_ProcessLineOfSight(&current, &next, &colPoint, &hit2, 1, 1, 1, 1) != 0 ||
             CWorld_ProcessLineOfSight(&sideStart, &sideEnd, &colPoint, &hit2, 1, 1, 1, 1) != 0) {
             if (hit2 == static_cast<CEntity*>(FUN_00218ba8(this)) || hit2 == this ||
-                hit2 == static_cast<CEntity*>(FUN_00218990(this))) {
+                hit2 == static_cast<CEntity*>(CPed_GetSeekTarget(this))) {
                 hit2 = NULL;
             } else {
                 bool ignore = false;
@@ -1565,10 +1565,10 @@ bool CPed::SetFollowPathDynamic() {
     s32 pathStatus = FUN_00218f98(this);
     if (pathStatus == 0) {
         s32 oldLastState = m_nLastPedState;
-        FUN_002190c0(this, 0);
+        CPed_SetLastPedState(this, 0);
         SetStoredState();
         if (m_nLastPedState == 0) {
-            FUN_002190c0(this, oldLastState);
+            CPed_SetLastPedState(this, oldLastState);
         }
         SetPedState(PED_FOLLOW_PATH);
         SetMoveState(m_followPathMoveStateActual);
@@ -1707,10 +1707,10 @@ void CPed::SetEvasiveStep(CPhysical* reason, u8 animType) {
     m_fRotationCur = CGeneral::LimitRadianAngle(angle);
     ClearAimFlag();
     s32 previousLastState = m_nLastPedState;
-    FUN_002190c0(this, 0);
+    CPed_SetLastPedState(this, 0);
     SetStoredState();
     if (m_nLastPedState == 0) {
-        FUN_002190c0(this, previousLastState);
+        CPed_SetLastPedState(this, previousLastState);
     }
     SetPedState(0x1F);
 }
@@ -1812,10 +1812,10 @@ void CPed::SetEvasiveDive(CPhysical* reason, s8 flag) {
         assoc->m_nFlags &= ~ASSOC_DELETEFADEDOUT;
         CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(CPed::PedEvadeCB), this);
         s32 previousLastState = m_nLastPedState;
-        FUN_002190c0(this, 0);
+        CPed_SetLastPedState(this, 0);
         SetStoredState();
         if (m_nLastPedState == 0) {
-            FUN_002190c0(this, previousLastState);
+            CPed_SetLastPedState(this, previousLastState);
         }
         SetPedState(0x1F);
     }
@@ -2060,7 +2060,7 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020a818);
 #ifdef NON_MATCHING
 void CPed::SetChat(CEntity* chatWith, u32 time) {
     if (m_nPedState != PED_CHAT) {
-        FUN_002190c0(this, 0);
+        CPed_SetLastPedState(this, 0);
         FUN_00392e68(this);
     }
     SetPedState(PED_CHAT);
@@ -2073,7 +2073,7 @@ void CPed::SetChat(CEntity* chatWith, u32 time) {
 #else
 void FUN_0020aab0(u8* ped, u8* other, s32 time) {
     if (*(s32*)(ped + 0x8c4) != 0x14) {
-        FUN_002190c0(ped, 0);
+        CPed_SetLastPedState(ped, 0);
         FUN_00392e68(ped);
     }
     SetPedState(ped, 0x14);
@@ -2107,11 +2107,11 @@ void CPed::Chat() {
     }
     if ((m_nPedFlags0 & 0x800ULL) == 0) {
         if (static_cast<u16>(CGeneral::GetRandomNumber()) < 0x14 &&
-            FUN_00178828(m_pRwObject, 0x200) == 0) {
+            RpAnimBlendClumpGetFirstAssociation(m_pRwObject, 0x200) == 0) {
             BlendAnimation(4.0f, m_pRwObject, 0, 0x94);
         }
         if ((partner->m_nPedFlags0 & 0x800ULL) == 0 &&
-            FUN_00178828(m_pRwObject, 0x200) == 0) {
+            RpAnimBlendClumpGetFirstAssociation(m_pRwObject, 0x200) == 0) {
             CAnimBlendAssociation* assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0xe);
             CAnimBlendAssociation_SetCurrentTime(RandFloat01() * 3.0f, assoc);
             m_nPedFlags0 |= 0x800ULL;
@@ -2280,7 +2280,7 @@ void FUN_0020b0e0(u8* ped) {
 #ifdef NON_MATCHING
 void CPed::ClearAnswerMobile() {
     if (m_nLastPedState == PED_ANSWER_MOBILE) {
-        FUN_002190c0(this, 0);
+        CPed_SetLastPedState(this, 0);
     }
     if (GetAnimAssociation(m_pRwObject, 0xa1) == NULL) {
         FUN_0020b088(NULL, reinterpret_cast<u8*>(this));
@@ -2408,9 +2408,9 @@ void CPed::SeekCar() {
             (void)IsPlayer();
         } else {
             if (FUN_0030a9e8(this, veh) != 0) {
-                FUN_00303800(&targetPos, veh, static_cast<s16>(m_vehDoor), this);
+                CPed_GetPositionToOpenCarDoor(&targetPos, veh, static_cast<s16>(m_vehDoor), this);
             } else if (m_nPedType == 6) {
-                FUN_00303800(&targetPos, veh, 8, this);
+                CPed_GetPositionToOpenCarDoor(&targetPos, veh, 8, this);
             } else {
                 SetMoveState(PEDMOVE_STILL);
             }
@@ -5061,7 +5061,7 @@ void CPed::ResetModelAndState() {
     typedef void (*SetModelIndexFn)(CPed*, s16);
     ((SetModelIndexFn)((void**)m_vtable)[0x1c / 4])(this, oldModel);
     SetPedState((u8*)this, 1);
-    FUN_002190c0((u8*)this, 0);
+    CPed_SetLastPedState((u8*)this, 0);
     m_objective = 0;
     m_prevObjective = 0;
     CPed_SetWaitState((u8*)this, 0, NULL, 0, 0);
@@ -5081,7 +5081,7 @@ void FUN_00214a08(u8* ped) {
     *(s16*)(ped + 0x56) = -1;
     (*(void (*)(u8*, s16))(*(u32*)(*(s32*)(ped + 0x5c) + 0x1c)))(ped, oldModel);
     SetPedState(ped, 1);
-    FUN_002190c0(ped, 0);
+    CPed_SetLastPedState(ped, 0);
     *(u32*)(ped + 0x8a4) = 0;
     *(u32*)(ped + 0x280) = 0;
     CPed_SetWaitState(ped, 0, NULL, 0, 0);

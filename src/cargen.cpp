@@ -71,7 +71,7 @@ extern "C" {
     CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo);
     void FUN_002c3e48(CWeapon* weap, CVehicle* ent, CVectorPad* pos, void* veh, void* p1, void* p2);
     void FUN_002c5ab0(f32 scale, CVehicle* ent, CVectorPad* pos, CVector* dir);
-    CRect* FUN_002bf1a8(CRect* r);
+    CRect* CRect_Ctor(CRect* r) __asm__("FUN_002bf1a8");
     CRect* CRect_Init(CRect* r, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_002bf1d8");
     void FUN_0025b6c8(CRunningScript* script, const CVectorPad* pt, s32* out0, s32* out1, s32* out2, s32* out3);
     f32 Asin(f32 x) __asm__("FUN_0044a548");
@@ -145,7 +145,7 @@ extern "C" {
     void FUN_003af3d0(void);
     void FUN_003af468(void);
     void FUN_003af4a0(void);
-    void FUN_002fa908(void* mgr, s32 mode);
+    void cDMAudio_ChangeMusicMode(void* mgr, s32 mode) __asm__("FUN_002fa908");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_0031ca18(void* mgr, s32 a, s32 b);
     void FUN_0031c968(s32 v);
@@ -808,9 +808,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3be0);
 s64 FUN_003d3c60(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] != 0) {
-        FUN_002fa908(DMAudio, 1);
+        cDMAudio_ChangeMusicMode(DMAudio, 1);
     } else {
-        FUN_002fa908(DMAudio, 0);
+        cDMAudio_ChangeMusicMode(DMAudio, 0);
     }
     return 0;
 }
@@ -2515,7 +2515,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7ff8);
 s64 ScriptCmd_GetCarScreenBounds(CRunningScript* script) __asm__("FUN_003d80f0");
 s64 ScriptCmd_GetCarScreenBounds(CRunningScript* script) {
     CRect rect;
-    FUN_002bf1a8(&rect);
+    CRect_Ctor(&rect);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CVehicle* veh = (CVehicle*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
     CColModel* colModel = CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel();

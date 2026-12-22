@@ -187,7 +187,7 @@ s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
 s32 FUN_002af118(void*);
 s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
-void FUN_002bf1a8(void*);
+void CRect_Ctor(void*) __asm__("FUN_002bf1a8");
 void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
 void* FUN_002e4ac8(void*, s32);
 s32 FUN_002e4ae0(void*, void*);
@@ -216,7 +216,7 @@ void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
 void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
 void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
 void FUN_003dfbc8(void*, const char*);
-void FUN_003dff20(void*, void*, void*);
+void CSprite2d_Draw(void*, void*, void*) __asm__("FUN_003dff20");
 void FUN_003dff80(f32, f32, f32, f32, f32, f32, f32, f32, void*, void*, void*);
 void FUN_003e0028(f32, f32, f32, f32, f32, f32, f32, f32, void*, void*);
 void FUN_003e00a8(f32, f32, f32, f32, f32, f32, f32, f32, void*);
@@ -935,7 +935,7 @@ s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
         }
         CRect rect;
         CRect_Init((f32)x, (f32)y, (f32)(x + 12), (f32)(y + 12), &rect);
-        FUN_003dff20(D_004D3D88[sprite], &rect, &drawCol);
+        CSprite2d_Draw(D_004D3D88[sprite], &rect, &drawCol);
     } else {
         u8 r = static_cast<u8>(spriteAndColor >> 32);
         u8 g = static_cast<u8>(spriteAndColor >> 40);
@@ -1232,7 +1232,7 @@ void CRadar_DrawBlips(CRadar* radar) {
     }
 
     CRect bounds;
-    FUN_002bf1a8(&bounds);
+    CRect_Ctor(&bounds);
     f32 extent = radar->m_fRadarRange * 1.4142135f;
     bounds.left = D_004D3E68 - extent;
     bounds.top = D_004D3E6C + extent;
@@ -2095,7 +2095,7 @@ void CRadar_DrawRadarSprite(CRadar* radar, f32 x, f32 y, u16 sprite, u8 a, u8 r,
     CRGBA col;
     CRect_Init(x - 6.0f, y - 6.0f, x + 6.0f, y + 6.0f, &rect);
     SetRGBA(&col, r, g, b, a);
-    FUN_003dff20(D_004D3D88[sprite], &rect, &col);
+    CSprite2d_Draw(D_004D3D88[sprite], &rect, &col);
     if (radar->m_bFrontendOpen != 0) {
         bool found = false;
         for (u32 i = 0; i < 75; i++) {
@@ -2136,10 +2136,10 @@ void CRadar_DrawYouAreHereSprite(CRadar* radar, f32 x, f32 y, f32 angle) {
     if (static_cast<u32>(m_snTimeInMillisecondsPauseMode % 700) < 0x15F) {
         CRect_Init(x - 16.0f + 1.0f, y - 16.0f + 1.0f, x + 16.0f + 1.0f, y + 16.0f + 1.0f, &rect);
         SetRGBA(&col1, 0, 0, 0, radar->m_nRadarAlpha);
-        FUN_003dff20(D_004D3D88[dir + 0x15], &rect, &col1);
+        CSprite2d_Draw(D_004D3D88[dir + 0x15], &rect, &col1);
         CRect_Init(x - 16.0f, y - 16.0f, x + 16.0f, y + 16.0f, &rect);
         SetRGBA(&col2, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
-        FUN_003dff20(D_004D3D88[dir + 0x15], &rect, &col2);
+        CSprite2d_Draw(D_004D3D88[dir + 0x15], &rect, &col2);
     }
     u16 cnt = radar->m_nMapLegendCounter;
     radar->m_MapLegend[cnt].m_nSprite = static_cast<s16>(dir + 0x15);

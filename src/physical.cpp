@@ -34,7 +34,7 @@ extern "C" {
     void FUN_00356288(CPhysical* self, f32 x, f32 y, f32 z);
     void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* v) __asm__("FUN_003562c0");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
-    void FUN_002bf1a8(CRect* r);
+    void CRect_Ctor(CRect* r) __asm__("FUN_002bf1a8");
     s32 FUN_0034fd60(CPhysical* self, CEntity* other);
     s32 FUN_00354dd8(CPhysical* self, CEntity* other);
     s32 FUN_003537e0(CPhysical* self, CEntity* other);
@@ -46,7 +46,7 @@ extern "C" {
     s32 GetVehicleAppearance(CPhysical* self) __asm__("FUN_003e6938");
     s32 FUN_0034a220(CPhysical* self);
     s32 FUN_0034a2b8(CPhysical* self);
-    void FUN_0043b558(CPhysical* self);
+    void CCarCtrl_SwitchVehicleToRealPhysics(CPhysical* self) __asm__("FUN_0043b558");
 }
 
 static inline u64 PhysEntFlags(CEntity* entity) {
@@ -308,7 +308,7 @@ CRect CPhysical::GetBoundRect() {
     f32 radius = colModel->m_boundSphere.m_fRadius;
 
     CRect result;
-    FUN_002bf1a8(&result);
+    CRect_Ctor(&result);
     result.left = x - radius;
     result.top = y + radius;
     result.right = x + radius;
@@ -927,7 +927,7 @@ void CPhysical::ProcessShift() {
             if (m_nEntityStatus == STATUS_SIMPLE) {
                 m_nEntityStatus = STATUS_PHYSICS;
                 if (IsVehicle()) {
-                    FUN_0043b558(this);
+                    CCarCtrl_SwitchVehicleToRealPhysics(this);
                 }
             }
         }

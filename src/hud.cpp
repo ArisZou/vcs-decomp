@@ -107,7 +107,7 @@ s32 FUN_003aeb18(const void*, const void*, s32);
 void FUN_003af768(const void*, s32, s32, s32, s32, s32, s32, s32);
 void FUN_003aff20(void*);
 void FUN_003dfc10(void*, const char*, const char*);
-void FUN_003dff20(void* sprite, CRect* rect, CRGBA* col);
+void CSprite2d_Draw(void* sprite, CRect* rect, CRGBA* col) __asm__("FUN_003dff20");
 void CSprite2d_DrawRect(CRect* rect, CRGBA* col, s32 bScale) __asm__("FUN_003e0b10");
 void Font_Reset(void) __asm__("FUN_003f3c30");
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
@@ -864,7 +864,7 @@ void CHud::DrawAfterFade() {
             } else {
                 CRect rect;
                 CRect_Init(&rect, r->m_sRect.left, r->m_sRect.top, r->m_sRect.right, r->m_sRect.bottom);
-                FUN_003dff20(&D_0050DEB0[r->m_nTextureId], &rect, &r->m_sColor);
+                CSprite2d_Draw(&D_0050DEB0[r->m_nTextureId], &rect, &r->m_sColor);
             }
         }
     }

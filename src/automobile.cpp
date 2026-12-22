@@ -61,7 +61,7 @@ extern "C" {
     f32 FUN_002f4608(void* door);
     s32 FUN_003f47a0(void* dmg, s32 wheel);
     void FUN_003f4790(void* dmg, s32 wheel, s32 status);
-    void FUN_0043b558(void* veh);
+    void CCarCtrl_SwitchVehicleToRealPhysics(void* veh) __asm__("FUN_0043b558");
     f32 FUN_004080b8(void);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
     void FUN_00347e78(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys);
@@ -122,7 +122,7 @@ extern "C" {
     void FUN_002aa058(CAutomobile* veh);
     void FUN_00376a28(f32 force, f32 x, f32 y, f32 z, CCamera* cam);
     s32 CExplosion_AddExplosion(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, s32 time, u8 makeSound, u32 unk7, s32 unk8) __asm__("FUN_002e1140");
-    void FUN_00303800(CVectorPad* out, CAutomobile* self, u32 component, s32 unk);
+    void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CAutomobile* self, u32 component, s32 unk) __asm__("FUN_00303800");
     s32 CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_00197908");
     void FUN_00283908(void* pad, s16 duration, u8 strength);
     u8* FUN_001b46b0(void);
@@ -6303,7 +6303,7 @@ void CAutomobile::BurstTyre(u8 wheel, s32 applyForces) {
 
         if (m_nEntityStatus == STATUS_SIMPLE) {
             m_nEntityStatus = STATUS_PHYSICS;
-            FUN_0043b558(this);
+            CCarCtrl_SwitchVehicleToRealPhysics(this);
         }
 
         if (applyForces != 0) {
@@ -6449,7 +6449,7 @@ bool CAutomobile::IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) 
     seatPos = m_matrix * seatPos;
 
     CVectorPad doorPos;
-    FUN_00303800(&doorPos, this, component, 0);
+    CPed_GetPositionToOpenCarDoor(&doorPos, this, component, 0);
     if (doorOffset != NULL) {
         CVectorPad offset = *doorOffset;
         if ((u32)(component - 8) < 2) {

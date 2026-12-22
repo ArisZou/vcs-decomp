@@ -119,7 +119,7 @@ extern "C" {
     s32 FUN_002a2e30(void* ptr);
     s32 FUN_0023ad18(void* ped);
     s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");
-    void* FUN_00218990(void* ped);
+    void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
     s32 FUN_00204c40(void* ped);
     void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
     void FUN_002189e0(void* out, void* ped);
@@ -280,7 +280,7 @@ extern "C" {
     void FUN_00433378(void* veh);
     extern s32 D_00489F8C;
 
-    void FUN_002bf1a8(CRect* rect);
+    void CRect_Ctor(CRect* rect) __asm__("FUN_002bf1a8");
     void FUN_00406ef8(CVectorPad* pos, s32 unk);
     s32 FUN_00406e18(f32 z, CVectorPad* pos, s64 a, s32 b);
     s32 FUN_00268e98(f32 r, CPathFind* pathFind, const CVectorPad* pos, s32 a, s32 max, CPathNode** outArr, s32 b, s32 c, s32 d);
@@ -1012,8 +1012,8 @@ void CPlayerPed::ProcessControl(void) {
     case 0xB:
         goto handle_jump_fall;
     case 7: {
-        FUN_00218990(this);
-        CEntity* seekTarget = static_cast<CEntity*>(FUN_00218990(this));
+        CPed_GetSeekTarget(this);
+        CEntity* seekTarget = static_cast<CEntity*>(CPed_GetSeekTarget(this));
         FUN_00218500(this, &seekTarget->m_matrix.pos);
     }
     handle_jump_fall: {
@@ -3421,7 +3421,7 @@ void CPlayerPed::FindNewAttackPoints() {
     }
     m_bAttackPointsUpdated = true;
     CRect unusedRect;
-    FUN_002bf1a8(&unusedRect);
+    CRect_Ctor(&unusedRect);
 
     CPlayerPedData* data = m_pPlayerData;
     s32 count = 0;

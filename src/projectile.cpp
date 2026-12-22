@@ -38,7 +38,7 @@ extern "C" {
     void FUN_00473dc8(const char* msg);
     s32 FUN_0020c400(CEntity* ped);
     CEntity* IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
-    CEntity* FUN_00218990(CEntity* ped);
+    CEntity* CPed_GetSeekTarget(CEntity* ped) __asm__("FUN_00218990");
     s32 CPed_GetWeaponSlot(CEntity* ped, s32 weaponType) __asm__("FUN_00200148");
     void CParticle_AddParticle(s32 a, s32 type, const CVectorPad* pos, const CVector* vel, s32 e, f32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
     void FUN_001e8e70(f32 a, s32 b, s32 type, const CVectorPad* p1, const CVectorPad* p2, const CVector* vel, s32 g, s32 h, s32 i, s32 j);
@@ -223,8 +223,8 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
             placeable.m_matrix.right.y = -cam.Up.x * cam.Front.z + cam.Up.z * cam.Front.x;
             placeable.m_matrix.right.z = cam.Up.x * cam.Front.y - cam.Up.y * cam.Front.x;
             placeable.m_matrix.pos = *pos;
-        } else if (entity->IsPed() && FUN_00218990(entity)) {
-            CEntity* target = FUN_00218990(entity);
+        } else if (entity->IsPed() && CPed_GetSeekTarget(entity)) {
+            CEntity* target = CPed_GetSeekTarget(entity);
             f32 ry = CVectorAtan2(0.0f, target->m_matrix.pos.z - pos->z);
             spd = speed * spd + 0.15f;
             f32 rz = 0.0f;

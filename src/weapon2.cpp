@@ -201,7 +201,7 @@ extern "C" {
     void FUN_00218500(s32, s32);
     void ClearNextPathNode(s32) __asm__("FUN_00218750");
     s32 FUN_00218758(s32);
-    s32 FUN_00218990(s32);
+    s32 CPed_GetSeekTarget(s32) __asm__("FUN_00218990");
     s32 GetThreatEntity(s32) __asm__("FUN_00218b38");
     void FUN_00218b40(void*, s32);
     void SetPedState(s32, s32) __asm__("FUN_00219340");
@@ -4211,8 +4211,8 @@ void CCivilianPed::ProcessControl() {
         }
         break;
     case CIV_PED_SEEK_ENTITY:
-        if (FUN_00218990(reinterpret_cast<s32>(this)) != 0) {
-            s32 seekTarget = FUN_00218990(reinterpret_cast<s32>(this));
+        if (CPed_GetSeekTarget(reinterpret_cast<s32>(this)) != 0) {
+            s32 seekTarget = CPed_GetSeekTarget(reinterpret_cast<s32>(this));
             FUN_00218500(reinterpret_cast<s32>(this), seekTarget + 0x30);
             goto seek_pos;
         }

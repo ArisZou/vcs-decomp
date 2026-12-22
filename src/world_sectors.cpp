@@ -520,7 +520,7 @@ extern "C" {
     void FUN_002208d0(s32);
 
     // World streaming/rendering helpers used by the sector pipeline.
-    void* FUN_002206f0(const char*);
+    void* CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
     void FUN_00220710(void*);
     s32 FUN_00220750(void*);
     s32 FUN_00220778(void*, void*, s32);
@@ -1175,7 +1175,7 @@ void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
         FUN_00220710(ws->m_pArchive);
     }
 
-    void* file = FUN_002206f0(levelFile);
+    void* file = CFileMgr_OpenFile(levelFile);
     s32 fileSize = FUN_00220750(file);
     s32 destOffset = (static_cast<s32>(reinterpret_cast<u32>(ws->m_pWorldMem)) + ws->m_nWorldMemSize) -
                      ((fileSize + 0xf) & ~0xf);
@@ -1201,7 +1201,7 @@ void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
         }
     }
 
-    ws->m_pArchive = FUN_002206f0(archiveFile);
+    ws->m_pArchive = CFileMgr_OpenFile(archiveFile);
     FUN_0023bf70(p);
 
     s32 wantsFixup = 0;

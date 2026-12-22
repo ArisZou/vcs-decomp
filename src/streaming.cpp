@@ -31,7 +31,7 @@ extern "C" {
     extern CAnimManager* gAnimManager __asm__("D_0048F048");
 
     void FormatString(char* dst, const char* fmt, const char* arg) __asm__("FUN_0045f378");
-    s32 FUN_002206f0(const char* path);
+    s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
     void FUN_003c7c58(CStreaming* self);
     void FUN_003cb1d0(CStreaming* self);
     void FUN_003c88e0(CStreaming* self);
@@ -49,7 +49,7 @@ extern "C" {
     void FUN_0010d100(void* vec);
     void FUN_002f4ca8(void);
     void FUN_002f4cc0(void);
-    void FUN_002fa908(void* obj, s32 arg);
+    void cDMAudio_ChangeMusicMode(void* obj, s32 arg) __asm__("FUN_002fa908");
     void FUN_002fa628(void* obj, s32 arg);
     void FUN_002fa3d0(void* obj);
     void FUN_00285230(void);
@@ -130,13 +130,13 @@ extern "C" {
 #ifdef NON_MATCHING
 void CStreaming_OpenImageFile(CStreaming* self) {
     FormatString(gString, D_004BD928, D_004B8038);
-    self->m_imageId = FUN_002206f0(gString);
+    self->m_imageId = CFileMgr_OpenFile(gString);
     self->m_bLoadingRequestedModels = 0;
 }
 #else
 void FUN_003c6598(CStreaming* self) {
     FormatString(gString, D_004BD928, D_004B8038);
-    self->m_imageId = FUN_002206f0(gString);
+    self->m_imageId = CFileMgr_OpenFile(gString);
     *(s32*)((u8*)self + 0xF4) = 0;
 }
 #endif
@@ -446,7 +446,7 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     bool isLevel3Transition = (targetIsland == 3 || CGame_currLevel == 3);
     FUN_002f4ca8();
     CGame_currLevel = targetIsland;
-    FUN_002fa908(DMAudio, 2);
+    cDMAudio_ChangeMusicMode(DMAudio, 2);
     FUN_002fa628(DMAudio, 0);
     FUN_00285230();
 
@@ -468,7 +468,7 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
     CStreaming_LoadAllRequestedModels(0);
     FUN_002f4cc0();
-    FUN_002fa908(DMAudio, 1);
+    cDMAudio_ChangeMusicMode(DMAudio, 1);
     FUN_002fa628(DMAudio, 0x7F);
 }
 #else
@@ -482,7 +482,7 @@ void FUN_003c6d08(CStreaming* self) {
             bool isLevel3 = (island == 3 || CGame_currLevel == 3);
             FUN_002f4ca8();
             CGame_currLevel = island;
-            FUN_002fa908(DMAudio, 2);
+            cDMAudio_ChangeMusicMode(DMAudio, 2);
             FUN_002fa628(DMAudio, 0);
             FUN_00285230();
             if (!isLevel3 && *(s32*)((u8*)self + 0xF0) == 0 && D_00486DE4 == 0) {
@@ -502,7 +502,7 @@ void FUN_003c6d08(CStreaming* self) {
             FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
             CStreaming_LoadAllRequestedModels(0);
             FUN_002f4cc0();
-            FUN_002fa908(DMAudio, 1);
+            cDMAudio_ChangeMusicMode(DMAudio, 1);
             FUN_002fa628(DMAudio, 0x7F);
         }
     }

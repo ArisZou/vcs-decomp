@@ -92,7 +92,7 @@ extern "C" {
     void FUN_00328e68(void* modelInfo, void* clump);
     u8 FUN_00329330(void* modelInfo, void* pedNodes);
     void FUN_003c3250(void* ent);
-    void* FUN_00218990(void* ped);
+    void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
     u64 FUN_002ee6f0(f32 heading, f32 pitch, void* path);
     void FUN_002edcd8(void* path, void* outPos, s32 unk);
     void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
@@ -136,8 +136,8 @@ extern "C" {
     void* FUN_001efe90(u8* ped);
     void FUN_001ef928(u8* ped, s32 state);
     void* FUN_001ef930(f32 blendDelta, u8* ped, u8* animAssoc, s32 groupId);
-    void* FUN_00178828(void* clump, s32 flags);
-    void* FUN_00178868(void* assoc, s32 flags);
+    void* RpAnimBlendClumpGetFirstAssociation(void* clump, s32 flags) __asm__("FUN_00178828");
+    void* RpAnimBlendGetNextAssociation(void* assoc, s32 flags) __asm__("FUN_00178868");
     void CPed_ClearLookFlag(u8* ped) __asm__("FUN_001f0e48");
     void FUN_001f1258(u8* ped);
     s32 FUN_002ee188(f32 heading, f32 pitch, void* path);
@@ -173,7 +173,7 @@ extern "C" {
     void FUN_00219078(void* ped, s32 unk);
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void FUN_002188e0(void* ped, s32 unk);
-    void FUN_002190c0(void* ped, s32 unk);
+    void CPed_SetLastPedState(void* ped, s32 unk) __asm__("FUN_002190c0");
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_00219148(void* ped);
     u32 FUN_002fa3f0(void* audio, s32 a, void* ped);
@@ -182,7 +182,7 @@ extern "C" {
     void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     void* FUN_001d0190(void* ped);
     s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
-    void FUN_002bf1a8(void* pos);
+    void CRect_Ctor(void* pos) __asm__("FUN_002bf1a8");
     s32 FUN_0020c400(void* ped);
     s32 FUN_0020bfa0(void* ped, void* pos);
     void* FUN_0020c198(void* ped);
@@ -367,7 +367,7 @@ void CPed::Construct(s32 pedType) {
     m_radiusToGuard = 0.0f;
     m_nWaitTimer = 0;
     m_pCollidingEntity = NULL;
-    FUN_002190c0(this, 0);
+    CPed_SetLastPedState(this, 0);
     SetMoveState(1);
     SetStoredMoveState(0);
     SetPrevMoveState(0);
@@ -746,7 +746,7 @@ void CPed::BuildPedLists() {
         pos.y = cy;
         pos.z = m_matrix.right.z * bx + m_matrix.up.z * by +
                 m_matrix.at.z * bz + m_matrix.pos.z;
-        FUN_002bf1a8(&pos);
+        CRect_Ctor(&pos);
 
         s32 x1 = CWorld::GetSectorIndexX(cx - scanR);
         s32 x2 = CWorld::GetSectorIndexX(cx + scanR);
@@ -1065,7 +1065,7 @@ void CPed::ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) {
     if (m_nMoveState == 2 || m_nMoveState == 6 ||
         m_nMoveState == 4 || m_nMoveState == 5) {
         CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
-            FUN_00178828(m_pRwObject, 0x10));
+            RpAnimBlendClumpGetFirstAssociation(m_pRwObject, 0x10));
         while (assoc != NULL) {
             u32 flags = assoc->m_nFlags;
             if ((flags & ASSOC_FADEOUTWHENDONE) == 0 && (flags & 0x40000) == 0) {
@@ -1073,7 +1073,7 @@ void CPed::ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) {
                 assoc->m_nFlags = flags | ASSOC_DELETEFADEDOUT;
             }
             assoc = static_cast<CAnimBlendAssociation*>(
-                FUN_00178868(assoc, 0x10));
+                RpAnimBlendGetNextAssociation(assoc, 0x10));
         }
         FUN_001f13d0(reinterpret_cast<u8*>(this));
         CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
@@ -1814,20 +1814,20 @@ void CPed::AimGun() {
     if (IsPedPlayer() != 0 && (m_nPedFlags0 & 0x200000000000ULL) != 0) {
         m_pedIK.m_nFlags &= ~4;
     }
-    if (FUN_00218990(this) != NULL) {
+    if (CPed_GetSeekTarget(this) != NULL) {
         CVectorPad pos;
-        if (static_cast<CEntity*>(FUN_00218990(this))->IsPed()) {
-            static_cast<CPed*>(FUN_00218990(this))->m_pedIK.GetComponentPosition(pos, 1);
+        if (static_cast<CEntity*>(CPed_GetSeekTarget(this))->IsPed()) {
+            static_cast<CPed*>(CPed_GetSeekTarget(this))->m_pedIK.GetComponentPosition(pos, 1);
         } else {
-            pos = static_cast<CEntity*>(FUN_00218990(this))->m_matrix.pos;
+            pos = static_cast<CEntity*>(CPed_GetSeekTarget(this))->m_matrix.pos;
         }
         if (IsPedPlayer() == 0) {
             CPed_Say(this, 0x89);
         }
         u64 res = FUN_002ee5c8(&m_pedIK, &pos);
         m_nPedFlags0 = (m_nPedFlags0 & ~0x400ULL) | ((res & 1ULL) << 10);
-        if (m_pLookTarget != static_cast<CEntity*>(FUN_00218990(this))) {
-            CPed_SetLookFlag(reinterpret_cast<u8*>(this), FUN_00218990(this), 1, 1, 0);
+        if (m_pLookTarget != static_cast<CEntity*>(CPed_GetSeekTarget(this))) {
+            CPed_SetLookFlag(reinterpret_cast<u8*>(this), CPed_GetSeekTarget(this), 1, 1, 0);
         }
     } else {
         f32 pitch = (IsPedPlayer() != 0) ? m_fFPSMoveHeading : 0.0f;

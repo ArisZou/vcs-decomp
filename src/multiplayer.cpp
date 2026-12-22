@@ -574,8 +574,8 @@ void FUN_00205a68(CPed*, void*, s32);
 void* FUN_00215868(f32, CPed*, void*, s32, s32);
 u8* CPed_GetAnimAssociation(CPed*, void*, s32) __asm__("FUN_002159a8");
 void ClearNextPathNode(CPed*) __asm__("FUN_00218750");
-CPed* FUN_00218990(CPed*);
-void FUN_002190c0(CPed*, s32);
+CPed* CPed_GetSeekTarget(CPed*) __asm__("FUN_00218990");
+void CPed_SetLastPedState(CPed*, s32) __asm__("FUN_002190c0");
 void SetPedState(CPed*, s32) __asm__("FUN_00219340");
 void FUN_00219418(CPed*, s32);
 s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
@@ -614,7 +614,7 @@ f32 FUN_0031f2d0(void);
 f32 FUN_0031f2e0(void);
 void FUN_0031f368(CHud*);
 s32 FUN_0039cf10(void*);
-void FUN_003dff20(void*, void*, void*);
+void CSprite2d_Draw(void*, void*, void*) __asm__("FUN_003dff20");
 void FUN_003dffd0(void*, void*, void*, void*, void*, void*);
 void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void Font_DrawRect(void*) __asm__("FUN_003f4050");
@@ -1469,7 +1469,7 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
                 CRect rect;
                 CRect_Init(&rect, drawRect->m_sRect.left, drawRect->m_sRect.top,
                              drawRect->m_sRect.right, drawRect->m_sRect.bottom);
-                FUN_003dff20(&D_0050DEB0[drawRect->m_nTextureId], &rect, &drawRect->m_sColor);
+                CSprite2d_Draw(&D_0050DEB0[drawRect->m_nTextureId], &rect, &drawRect->m_sColor);
             }
         }
     }
@@ -2923,7 +2923,7 @@ void CCopPed_ProcessControl(CPed* ped) {
 
     s32 state = ped->m_nPedState;
     if (state == PED_SEEK_ENTITY) {
-        if (FUN_00218990(ped) == NULL) {
+        if (CPed_GetSeekTarget(ped) == NULL) {
             CPed_RestorePreviousState(ped);
         } else {
             FUN_00218af8(ped);
@@ -3134,7 +3134,7 @@ void CCopPed_CopAI(CPed* ped) {
         FUN_003bc778(ped);
         FUN_003271e8(ped);
         ped->m_prevObjective = OBJECTIVE_NONE;
-        FUN_002190c0(ped, 0);
+        CPed_SetLastPedState(ped, 0);
         FUN_00203a98(ped, 0);
         if (ped->m_fDistanceToTarget > 15.0f) {
             ped->m_bStopAndShootDisabledZone = 1;
@@ -3649,7 +3649,7 @@ void CCopPed_ClearPursuit(CPed* ped) {
 
     ped->m_objective = 0;
     ped->m_prevObjective = 0;
-    FUN_002190c0(ped, 0);
+    CPed_SetLastPedState(ped, 0);
     ped->m_nCopsState = 0;
     ped->m_nUnk91C = 0;
     ped->m_nWantedLevel = 0;
@@ -3668,13 +3668,13 @@ void CCopPed_ClearPursuit(CPed* ped) {
             f32 dy = veh->m_matrix.pos.y - ped->m_matrix.pos.y;
             f32 dz = veh->m_matrix.pos.z - ped->m_matrix.pos.z;
             if (dx * dx + dy * dy + dz * dz < 25.0f) {
-                FUN_002190c0(ped, 1);
+                CPed_SetLastPedState(ped, 1);
                 FUN_00204038(2.5f, ped, veh);
                 return;
             }
         }
 
-        FUN_002190c0(ped, 5);
+        CPed_SetLastPedState(ped, 5);
         CPed* leader = reinterpret_cast<CPed*>(FindPlayerPed());
         f32 pos[2];
         pos[0] = leader->m_matrix.pos.x;
@@ -3718,14 +3718,14 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
         }
         target->m_nPedFlags0 |= 0x4000000000000000ULL;
     } else if (state == 0x11) {
-        FUN_002190c0(target, 1);
+        CPed_SetLastPedState(target, 1);
         FUN_0032c298(target->m_nUnkCEC + 4);
         SetPedState(target, 0x41);
     } else if (state != 0x39 && state != 0x3A && state != 0x41) {
         if (state == 0x37) {
-            FUN_002190c0(target, 0);
+            CPed_SetLastPedState(target, 0);
         } else {
-            FUN_002190c0(target, state);
+            CPed_SetLastPedState(target, state);
         }
         hadVehicle = IsPedInVehicle(target) != 0;
         SetPedState(target, 0x41);
@@ -3789,7 +3789,7 @@ void CCopPed_ArrestPlayer(CPed* ped) __asm__("FUN_00327740");
 void CCopPed_ArrestPlayer(CPed* ped) {
     FUN_00219418(ped, 0);
 
-    CPed* target = FUN_00218990(ped);
+    CPed* target = CPed_GetSeekTarget(ped);
     if (target == NULL) {
         FUN_003271e8(ped);
         return;
@@ -3821,7 +3821,7 @@ void CCopPed_ArrestPlayer(CPed* ped) {
         FUN_00215868(4.0f, ped, clump, 0, 0x97);
     }
 
-    CPed* objectivePed = FUN_00218990(ped);
+    CPed* objectivePed = CPed_GetSeekTarget(ped);
     CVectorPad bonePos;
     objectivePed->m_pedIK.GetComponentPosition(bonePos, 1);
 

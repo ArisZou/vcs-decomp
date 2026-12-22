@@ -31,7 +31,7 @@ void FUN_002fa720(void*, s32);
 void FUN_002fa7c0(f32, f32, f32, void*);
 void FUN_002fa870(void*, s32);
 void FUN_002fa898(void*, s32, s32, s32);
-void FUN_002fa908(void*, s32);
+void cDMAudio_ChangeMusicMode(void*, s32) __asm__("FUN_002fa908");
 void FUN_002fa978(void*);
 void FUN_002fa998(void*, u8, void*, s32, s32);
 void FUN_002fa9c8(void*, u8, s32);
@@ -723,7 +723,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366748);
 extern "C" {
 u32 FUN_003667b0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fa908(DMAudio, 0);
+    cDMAudio_ChangeMusicMode(DMAudio, 0);
     FUN_002fa898(DMAudio, (u8)(ScriptParams[0].ub + 0x6d), 0, 1);
     return 0;
 }
@@ -856,14 +856,14 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366ce8);
 
 extern "C" {
 u32 FUN_00366d40(void) {
-    FUN_002fa908(DMAudio, 0);
+    cDMAudio_ChangeMusicMode(DMAudio, 0);
     FUN_002fa898(DMAudio, 0x6d, 1, 1);
     return 0;
 }
 
 u32 FUN_00366d88(void) {
     FUN_002fa978(DMAudio);
-    FUN_002fa908(DMAudio, 1);
+    cDMAudio_ChangeMusicMode(DMAudio, 1);
     return 0;
 }
 }

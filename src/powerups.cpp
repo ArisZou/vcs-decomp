@@ -278,8 +278,8 @@ extern "C" {
     void FUN_0038e778(void*);
     void FUN_0038e368(void*, u32);
     void CRunningScript_StoreParameters(u8*, u8*, s32, s32*) __asm__("FUN_00254f70");
-    void* FUN_00178828(void*, s32);
-    void* FUN_00178868(void*, s32);
+    void* RpAnimBlendClumpGetFirstAssociation(void*, s32) __asm__("FUN_00178828");
+    void* RpAnimBlendGetNextAssociation(void*, s32) __asm__("FUN_00178868");
     void FUN_00253de0(u8*, s32, s32, u8*, s32);
     void FUN_0023a6d0(u32, s32);
     u32 CVehiclePool_GetAt(void*, u32) __asm__("FUN_004717d0");
@@ -1521,11 +1521,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ad28);
 extern "C" void StopDrivingAnims(CEntity* entity) __asm__("FUN_0030ae08");
 extern "C" void StopDrivingAnims(CEntity* entity) {
     CAnimBlendAssociation* assoc =
-        static_cast<CAnimBlendAssociation*>(FUN_00178828(entity->m_pRwObject, ASSOC_DRIVING));
+        static_cast<CAnimBlendAssociation*>(RpAnimBlendClumpGetFirstAssociation(entity->m_pRwObject, ASSOC_DRIVING));
     while (assoc != NULL) {
         assoc->m_fBlendDelta = -1000.0f;
         assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
-        assoc = static_cast<CAnimBlendAssociation*>(FUN_00178868(assoc, ASSOC_DRIVING));
+        assoc = static_cast<CAnimBlendAssociation*>(RpAnimBlendGetNextAssociation(assoc, ASSOC_DRIVING));
     }
 }
 #else

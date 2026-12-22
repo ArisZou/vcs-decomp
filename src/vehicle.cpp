@@ -189,8 +189,8 @@ extern "C" {
     s32 FUN_003efd00(void* self);
     void FUN_003bb4e0(void* ped, s32 a);
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
-    CAnimBlendAssociation* FUN_00178828(void* clump, u32 tag);
-    CAnimBlendAssociation* FUN_00178868(void* obj, u32 tag);
+    CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(void* clump, u32 tag) __asm__("FUN_00178828");
+    CAnimBlendAssociation* RpAnimBlendGetNextAssociation(void* obj, u32 tag) __asm__("FUN_00178868");
     void FUN_00225148(f32 blendDelta, void* mgr, void* clump, s32 group, s32 anim);
     void FUN_001fde18(s32 a, void* ped);
     void SetMoveState(void* ped, s32 a) __asm__("FUN_001ef918");
@@ -3891,9 +3891,9 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
 
 after_objective:
     if (ped->IsPed()) {
-        for (CAnimBlendAssociation* assoc = FUN_00178828(ped->m_pRwObject, 0x2000);
+        for (CAnimBlendAssociation* assoc = RpAnimBlendClumpGetFirstAssociation(ped->m_pRwObject, 0x2000);
              assoc != NULL;
-             assoc = FUN_00178868(assoc, 0x2000)) {
+             assoc = RpAnimBlendGetNextAssociation(assoc, 0x2000)) {
             assoc->m_nFlags |= 4;
         }
     }

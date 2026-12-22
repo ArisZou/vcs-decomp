@@ -46,7 +46,7 @@ extern "C" {
     extern void* D_00487758[9];
     extern void** D_00487764;
     extern void* D_0051E490;
-    extern CRegisteredCorona D_00512560[56];
+    extern CRegisteredCorona CCoronas_aCoronas[56] __asm__("D_00512560");
     extern RwIm2DVertex D_005144E0[2];
     extern CTimeCycle* gTimeCycle __asm__("D_00486838");
     extern const s32 D_004B072C;
@@ -93,7 +93,7 @@ extern "C" {
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* v) __asm__("FUN_003562c0");
     s32 FUN_003e98c8(CVehicle* veh);
-    void FUN_00303800(CVectorPad* out, CVehicle* veh, s32 door, CPed* ped);
+    void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CVehicle* veh, s32 door, CPed* ped) __asm__("FUN_00303800");
     void FUN_0039fde8(void);
 
     s32 FUN_00279ba0(CFrontendWidget* self, TiXmlNode* xmlNode);
@@ -323,7 +323,7 @@ bool CPed::PositionPedOutOfCollision() {
         foundAPos = CheckPedCollisionPos(this, veh, vehPos, newPos);
     } else if (m_vehDoor != 0) {
         CVectorPad doorPos;
-        FUN_00303800(&doorPos, veh, m_vehDoor, this);
+        CPed_GetPositionToOpenCarDoor(&doorPos, veh, m_vehDoor, this);
         CVectorPad savedPos = GetPosition();
         foundAPos = CheckPedCollisionPos(this, veh, vehPos, doorPos);
         m_matrix.SetTranslate(savedPos);
@@ -752,8 +752,8 @@ void CCoronas::Update() {
     D_00487A20 = camLook;
 
     for (s32 i = 0; i < 56; i++) {
-        if (D_00512560[i].id != 0) {
-            D_00512560[i].Update();
+        if (CCoronas_aCoronas[i].id != 0) {
+            CCoronas_aCoronas[i].Update();
         }
     }
 }
@@ -774,7 +774,7 @@ void CCoronas::Render() {
     RwRenderStateSet(9, 2);
 
     for (s16 i = 0; i < 56; i++) {
-        CRegisteredCorona& corona = D_00512560[i];
+        CRegisteredCorona& corona = CCoronas_aCoronas[i];
         for (s32 j = 5; j > 0; j--) {
             corona.prevX[j] = corona.prevX[j - 1];
             corona.prevY[j] = corona.prevY[j - 1];
@@ -929,7 +929,7 @@ void CCoronas::Render() {
     RwRenderStateSet(1, 0);
 
     for (s16 i = 0; i < 56; i++) {
-        CRegisteredCorona& corona = D_00512560[i];
+        CRegisteredCorona& corona = CCoronas_aCoronas[i];
         if (corona.id == 0 || !corona.drawStreak) {
             continue;
         }
@@ -974,7 +974,7 @@ INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027c418);
 void CCoronas::RenderReflections() {
     if (WetRoads <= 0.0f) {
         for (s32 i = 0; i < 56; i++) {
-            D_00512560[i].renderReflection = 0;
+            CCoronas_aCoronas[i].renderReflection = 0;
         }
         return;
     }
@@ -990,7 +990,7 @@ void CCoronas::RenderReflections() {
     u8 colPoint[80];
     CEntity* hitEnt;
     for (s16 i = 0; i < 56; i++) {
-        CRegisteredCorona& corona = D_00512560[i];
+        CRegisteredCorona& corona = CCoronas_aCoronas[i];
         if (corona.id == 0) continue;
         if (corona.fadeAlpha == 0 && corona.alpha == 0) continue;
         if (corona.reflection == 0) continue;

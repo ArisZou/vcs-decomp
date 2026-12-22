@@ -141,7 +141,7 @@ extern "C" {
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void FUN_00175338(void* dst, void* src, s32 n, void* mat);
     void FUN_00175280(void* dst, void* src, s32 n, void* mat);
-    void FUN_002bf1a8(void* rect);
+    void CRect_Ctor(void* rect) __asm__("FUN_002bf1a8");
     CEntity* FUN_0024a3e0(void);
     s32 FUN_003c42c0(CEntity* ent);
     s32 CEntity_GetIsOnScreen(CEntity* ent) __asm__("FUN_003c4318");
@@ -1255,7 +1255,7 @@ void FUN_0035e620(void) {
     s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
     if (mode == 1 || mode == 0x25) {
         f32 rect[4];
-        FUN_002bf1a8(rect);
+        CRect_Ctor(rect);
         for (s32 i = 1; i <= 4; i++) {
             FUN_0035e590(-100.0f, &pts[i], &pts[0]);
             if (pts[i].x < rect[0]) rect[0] = pts[i].x;
@@ -1924,7 +1924,7 @@ void FUN_003606c8(void) {
     s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
     if (mode == 1 || mode == 0x25) {
         f32 rect[4];
-        FUN_002bf1a8(rect);
+        CRect_Ctor(rect);
         for (s32 i = 1; i <= 4; i++) {
             FUN_0035e590(-100.0f, &xpts[i], &xpts[0]);
             if (xpts[i].x < rect[0]) rect[0] = xpts[i].x;

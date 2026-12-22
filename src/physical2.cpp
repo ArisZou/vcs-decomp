@@ -95,7 +95,7 @@ extern "C" {
     extern void CEntity_RegisterReference(CEntity* other, void* out) __asm__("FUN_0036d480");
     extern void FUN_002fa7e0(f32 imp, f32 maxVelSq, void* pos, CPhysical* self, CPhysical* other, u8, u8);
     extern f32 FUN_0036c4f8(void* colPoint);
-    extern void FUN_0043b558(CPhysical* other);
+    extern void CCarCtrl_SwitchVehicleToRealPhysics(CPhysical* other) __asm__("FUN_0043b558");
     extern void CPhysical_ApplyMoveForce(f32 jx, f32 jy, f32 jz, CPhysical* self) __asm__("FUN_00347d20");
     extern void CPhysical_ApplyTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
     extern void FUN_00348790(f32 jx, f32 jy, f32 jz, CPhysical* self);
@@ -2016,7 +2016,7 @@ skip_common:
             if (other->m_nEntityStatus == STATUS_SIMPLE) {
                 other->m_nEntityStatus = STATUS_PHYSICS;
                 if (other->IsVehicle()) {
-                    FUN_0043b558(other);
+                    CCarCtrl_SwitchVehicleToRealPhysics(other);
                 }
             }
 
@@ -2386,7 +2386,7 @@ s32 CPhysical::ProcessCollisionSectorList_SimpleCar(CSector* sector) {
                     if (other->m_nEntityStatus == STATUS_SIMPLE) {
                         other->m_nEntityStatus = STATUS_PHYSICS;
                         if (other->IsVehicle()) {
-                            FUN_0043b558(other);
+                            CCarCtrl_SwitchVehicleToRealPhysics(other);
                         }
                         return 1;
                     }

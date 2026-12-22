@@ -174,7 +174,7 @@ extern "C" {
     void FUN_003cbe90(void*);
     u32 GetPad(s32) __asm__("FUN_002852a8");
     void FUN_002837f0(u32, s32);
-    void FUN_002fa908(void*, s32);
+    void cDMAudio_ChangeMusicMode(void*, s32) __asm__("FUN_002fa908");
     void FUN_0031bf18(void*);
     void FUN_00437ae8(void);
     void FUN_00471458(void);
@@ -487,7 +487,7 @@ s32 CGame::Initialise(const char* datFile) {
     D_004CD614 = CGame_currLevel;
     FUN_002837f0(GetPad(0), 1);
     FUN_002837f0(GetPad(1), 1);
-    FUN_002fa908(DMAudio, 1);
+    cDMAudio_ChangeMusicMode(DMAudio, 1);
     return result;
 }
 
@@ -691,7 +691,7 @@ s32 FUN_003b9b60(const char* datFile) {
     D_004CD614 = CGame_currLevel;
     FUN_002837f0(GetPad(0), 1);
     FUN_002837f0(GetPad(1), 1);
-    FUN_002fa908(DMAudio, 1);
+    cDMAudio_ChangeMusicMode(DMAudio, 1);
     return res;
 }
 
@@ -911,7 +911,7 @@ void CGame::InitialiseWhenRestarting(void) {
     }
     D_0048A650 = 1;
     CTimer_Update();
-    FUN_002fa908(DMAudio, 1);
+    cDMAudio_ChangeMusicMode(DMAudio, 1);
     D_0048A63C = 0;
     D_0048A640 = 0;
     D_0048A648 = 0;

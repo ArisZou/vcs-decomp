@@ -54,7 +54,7 @@ void FUN_003dfce8(CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u
 s32 FUN_003dfda0(void);
 void FUN_003dfdd8(void);
 void FUN_003dfe40(CSprite2d* self, f32 x, f32 y, f32 w, f32 h, CRGBA* col);
-void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col);
+void CSprite2d_Draw(CSprite2d* self, CRect* rect, CRGBA* col) __asm__("FUN_003dff20");
 void FUN_003dff80(CSprite2d* self, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
 void FUN_003dffd0(CSprite2d* self, CRect* rect, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3);
 void FUN_003e0028(CSprite2d* self, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* col);
@@ -161,7 +161,7 @@ void FUN_003dfe40(CSprite2d* self, f32 x, f32 y, f32 w, f32 h, CRGBA* col) {
     RwRenderStateSet(6, 1);
 }
 
-void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col) {
+extern "C" void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col) {
     FUN_003e0198(rect, col, col, col, col, 1);
     FUN_003e0ad0(self);
     FUN_002fbe08(5, D_0072A510, 4);

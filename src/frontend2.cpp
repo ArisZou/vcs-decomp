@@ -354,7 +354,7 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) __asm__("FUN_
 void CEntity_RegisterReference(void* ent, void** refPtr) __asm__("FUN_0036d480");
 s32 FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
 void* FUN_004769a0();
-s32 FUN_002206f0(const char* path);
+s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
 void FUN_00220710(s32 fp);
 void* FUN_00396bc0(f32 radius, void* colLine);
 f32 FUN_00396e00(void* colLine);
@@ -1222,7 +1222,7 @@ FrontendPage* FrontendPage_Init(FrontendPage* self, const char* name) {
         break;
     }
     FormatString(path, D_004BDDD8, D_004BDDF8, langDir, name);
-    s32 fp = FUN_002206f0(path);
+    s32 fp = CFileMgr_OpenFile(path);
     if (fp == 0) {
         FormatString(path, D_004BDE08, D_004BDDF8, name);
     } else {
@@ -1278,7 +1278,7 @@ FrontendPage* FrontendPage_InitSubPage(FrontendPage* self, const char* name,
         break;
     }
     FormatString(path, D_004BDE48, D_004BDDF8, langDir, name, subName);
-    s32 fp = FUN_002206f0(path);
+    s32 fp = CFileMgr_OpenFile(path);
     if (fp == 0) {
         FormatString(path, D_004BDE68, D_004BDDF8, name, subName);
     } else {

@@ -43,7 +43,7 @@ extern "C" {
     extern void* D_0048916C;
     extern void* D_00487758[];
     void UpdateRwFrame(CEntity* e) __asm__("FUN_003c3208");
-    void FUN_002bf1a8(CRect* r);
+    void CRect_Ctor(CRect* r) __asm__("FUN_002bf1a8");
     void FUN_00175280(CVectorPad* out, const CVectorPad* in, s32 count, const CMatrix* mat);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_0027e430(CEntity* e);
@@ -115,7 +115,7 @@ static inline void RectContainPoint(CRect& r, const CVectorPad& v) {
 // CEntity::GetBoundRect
 CRect CEntity::GetBoundRect() {
     CRect rect;
-    FUN_002bf1a8(&rect);
+    CRect_Ctor(&rect);
     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
     CColModel* col = modelInfo != NULL ? modelInfo->GetColModel() : NULL;
     if (col != NULL) {

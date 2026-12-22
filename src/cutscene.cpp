@@ -75,7 +75,7 @@ extern "C" {
     void FUN_002837f0(u8* pad, s32 a);
     void FUN_0024a940(void* playerInfo, s32 a);
     void FUN_002fa978(void* audio);
-    void FUN_002fa908(void* audio, s32 a);
+    void cDMAudio_ChangeMusicMode(void* audio, s32 a) __asm__("FUN_002fa908");
     void FUN_002fa958(void* audio);
     void FUN_003cb828(void);
     void FUN_003cb8a8(void);
@@ -334,7 +334,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
     FUN_002801f8(mgr);
 
     if (cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
-        FUN_002fa908(DMAudio, 2);
+        cDMAudio_ChangeMusicMode(DMAudio, 2);
         s32 trackId = FindCutsceneAudioTrackId(mgr->m_szCutsceneName);
         if (trackId != -1) {
             FUN_002fa930(DMAudio, static_cast<u8>(trackId));
@@ -845,7 +845,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
 
     if (cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
         FUN_002fa978(DMAudio);
-        FUN_002fa908(DMAudio, 1);
+        cDMAudio_ChangeMusicMode(DMAudio, 1);
     }
     FUN_003cbd78();
     D_004CD2D4 = 0;

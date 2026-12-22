@@ -379,7 +379,7 @@ extern "C" {
     u64 AllocMemory(...) __asm__("FUN_002bd148");
     void FreeMemory(...) __asm__("FUN_002bd1a8");
     void OperatorDeleteArray(...) __asm__("FUN_002bd1d8");
-    u64 FUN_002bf1a8(...);
+    u64 CRect_Ctor(...) __asm__("FUN_002bf1a8");
     void CRect_Init(f32 a = 0, f32 b = 0, f32 c = 0, f32 d = 0, void* e = 0) __asm__("FUN_002bf1d8");
     u64 FUN_002bf408(...);
     u64 FUN_002c0178(...);
@@ -412,7 +412,7 @@ extern "C" {
     u64 FUN_002fa128(...);
     void FUN_002fa3b0(...);
     void FUN_002fa3d0(...);
-    void FUN_002fa908(...);
+    void cDMAudio_ChangeMusicMode(...) __asm__("FUN_002fa908");
     u64 RwIm3DTransform(...) __asm__("FUN_002fbfa8");
     u64 RwIm3DEnd(...) __asm__("FUN_002fc1f0");
     u64 RwIm3DRenderIndexedPrimitive(...) __asm__("FUN_002fc2e8");
@@ -531,7 +531,7 @@ extern "C" {
     f32 FUN_003cfd48(...);
     u64 CSprite2d_ctor(...) __asm__("FUN_003dfb58");
     void FUN_003dfc50(...);
-    void FUN_003dff20(...);
+    void CSprite2d_Draw(...) __asm__("FUN_003dff20");
     void FUN_003dffd0(...);
     void CSprite2d_DrawRect(...) __asm__("FUN_003e0b10");
     void FUN_003e0c18(...);
@@ -573,7 +573,7 @@ extern "C" {
     void CPointLights_AddLight(f32 a, f32 b, f32 c, f32 d, u8 e, void* f, void* g, u8 h, u32 i) __asm__("FUN_0040e1d0");
     u64 FUN_0040e600(...);
     u64 FUN_0042baa8(...);
-    void FUN_0043b558(...);
+    void CCarCtrl_SwitchVehicleToRealPhysics(...) __asm__("FUN_0043b558");
     void FUN_004431d8(...);
     u64 FUN_00443bc8(...);
     f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
@@ -691,7 +691,7 @@ extern "C" {
     void SetPedTaskFlag22(struct TaskPed* ped = 0) __asm__("FUN_00218ff0");
     void OffsetPedPathTargetZ(f32 zOffset = 0, struct TaskPed* ped = 0) __asm__("FUN_00219018");
     void SetPedTaskValue8A0(struct TaskPed* ped = 0, u32 value = 0) __asm__("FUN_00219078");
-    void FUN_002190c0(s32 param_1 = 0, u32 param_2 = 0);
+    void CPed_SetLastPedState(s32 param_1 = 0, u32 param_2 = 0) __asm__("FUN_002190c0");
     u32 CheckPedTaskState(struct TaskPed* ped = 0) __asm__("FUN_002190c8");
     void RandomizePedStateFlag38(struct TaskPed* ped = 0) __asm__("FUN_00219148");
     s32 FUN_002191b0(u64 param_1 = 0, s32 param_2 = 0);
@@ -828,7 +828,7 @@ extern "C" {
     void FUN_002201a0(s32 param_1 = 0, s32 param_2 = 0);
     void FUN_002206a0(s64 param_1 = 0, s64 param_2 = 0);
     void FUN_002206d0(u64 _a0 = 0, u64 _a1 = 0);
-    void FUN_002206f0(u64 _a0 = 0, u64 _a1 = 0);
+    void CFileMgr_OpenFile(u64 _a0 = 0, u64 _a1 = 0) __asm__("FUN_002206f0");
     void FUN_00220710(s32 _a0 = 0, u64 _a1 = 0);
     void FUN_00220730(s32 _a0 = 0, s32 _a1 = 0, s32 _a2 = 0);
     void FUN_00220750(s32 _a0 = 0, u64 _a1 = 0);
@@ -2403,7 +2403,7 @@ void SetPedTaskValue8A0(TaskPed* ped, u32 value)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219078);
 #endif
-void FUN_002190c0(s32 param_1, u32 param_2)
+extern "C" void FUN_002190c0(s32 param_1, u32 param_2)
 {
   *(u32 *)(param_1 + 0x8c8) = param_2;
   return;
@@ -2548,7 +2548,7 @@ void SetPedState(TaskPed* ped, s32 newState) {
   }
 
   if (newState == 0x32) {
-    FUN_002190c0((s32)ped, 0x32);
+    CPed_SetLastPedState((s32)ped, 0x32);
   }
 
   if (newState == 0x11) {
@@ -4552,7 +4552,7 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
 
   u64 overlayTex = FUN_0021dbf0(0);
   u32 fadeAlpha = (u32)D_0048748F;
-  FUN_002bf1a8();
+  CRect_Ctor();
   if (gpMenuPrefs == 0) {
     MenuPrefs_Initialise();
   }
@@ -5090,7 +5090,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
       FUN_002f9ce8();
       RwRenderStateSet(6,0);
       RwRenderStateSet(4,0);
-      FUN_003dff20(uVar4,&uStack_80,auStack_70);
+      CSprite2d_Draw(uVar4,&uStack_80,auStack_70);
       RwRenderStateSet(6,1);
       RwRenderStateSet(4,1);
       FUN_002fa118(uVar6);
@@ -5410,7 +5410,7 @@ void FUN_0021ed88(u64 _a0, u64 _a1)
     }
     FUN_00287198();
     FUN_00285230();
-    FUN_002fa908(0x520d60,3);
+    cDMAudio_ChangeMusicMode(0x520d60,3);
     FUN_003ba350();
     CTimer_Stop();
     if ((D_0048A654 != 1) && (D_00489F24 != 1)) break;
@@ -5420,7 +5420,7 @@ void FUN_0021ed88(u64 _a0, u64 _a1)
     }
     FUN_003ba478();
     D_0048A654 = 0;
-    FUN_002fa908(0x520d60,1);
+    cDMAudio_ChangeMusicMode(0x520d60,1);
   }
   FUN_002fa3b0(0x520d60);
   return;
@@ -6140,7 +6140,7 @@ LAB_0022029c:
         return;
       }
       if (*(char *)(iVar2 + 0x215) == '\x01') {
-        FUN_0043b558();
+        CCarCtrl_SwitchVehicleToRealPhysics();
         *(u8 *)(*(s32 *)(param_1 + 0x480) + 0x214) = 2;
         *(char *)(*(s32 *)(param_1 + 0x480) + 0x217) =
              (char)(s32)(*(f32 *)(*(s32 *)(*(s32 *)(param_1 + 0x480) + 0x160) + 0x54) * 60.0f);
@@ -6288,7 +6288,7 @@ void FUN_002206d0(u64 _a0, u64 _a1)
   return;
 }
 __asm__(".balign 8\n");
-void FUN_002206f0(u64 _a0, u64 _a1)
+extern "C" void FUN_002206f0(u64 _a0, u64 _a1)
 {
   FUN_00220c68(_a0);
   return;

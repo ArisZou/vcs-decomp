@@ -187,7 +187,7 @@ extern "C" {
     void FUN_00217af8(void*, void*, s32);
     void ClearNextPathNode(void*) __asm__("FUN_00218750");
     void* GetThreatEntity(void*) __asm__("FUN_00218b38");
-    void FUN_002190c0(void*, s32);
+    void CPed_SetLastPedState(void*, s32) __asm__("FUN_002190c0");
     void SetPedState(void*, s32) __asm__("FUN_00219340");
     void FUN_00219418(void*, s32);
     u8* FUN_00219438(void*);
@@ -233,7 +233,7 @@ extern "C" {
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* OperatorNewArray(s32) __asm__("FUN_002bd178");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
-    void FUN_002bf1a8(void*);
+    void CRect_Ctor(void*) __asm__("FUN_002bf1a8");
     void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
     void FUN_002c0ec0(void*);
     s32 FUN_002cea98(void*);
@@ -4344,7 +4344,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
     FUN_0030ae08(pedRaw, 1);
     SetInVehicle(pedRaw, 0);
     SetPedState(pedRaw, 1);
-    FUN_002190c0(pedRaw, 0);
+    CPed_SetLastPedState(pedRaw, 0);
     FUN_002195d8(pedRaw, NULL);
     ped->entityFlags = (ped->entityFlags & ~0x200ULL) | 0x200ULL;
 
@@ -5759,12 +5759,12 @@ s32 ProcessSetCharStayInSamePlace(u8* script) {
     if (PARAM_I(1) == 0) {
         ped->bStopAndShoot = false;
         ped->bKindaStayInSamePlace = false;
-        FUN_002190c0(ped, 0);
+        CPed_SetLastPedState(ped, 0);
     } else {
         ped->bKindaStayInSamePlace = false;
         ped->bStopAndShoot = true;
         ped->bKindaStayInSamePlace = true;
-        FUN_002190c0(ped, 0);
+        CPed_SetLastPedState(ped, 0);
     }
     return 0;
 }
@@ -5786,7 +5786,7 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
         FUN_00178750((s32)ped->m_pRwObject);
         SetPedState(ped, 1);
         SetMoveState(ped, 1);
-        FUN_002190c0(ped, 0);
+        CPed_SetLastPedState(ped, 0);
         ped->bIsInTheAir = false;
         ped->bIsLanding = false;
         FUN_001f13d0(ped);
@@ -6455,7 +6455,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d0b8);
 extern "C" s32 Script_GetCharScreenBoundingBox(u8* script) __asm__("FUN_0041d230");
 s32 Script_GetCharScreenBoundingBox(u8* script) {
     f32 rect[4];
-    FUN_002bf1a8(rect);
+    CRect_Ctor(rect);
     CollectParameters(script, 1);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     CMatrix& mat = ped->m_matrix;

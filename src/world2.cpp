@@ -343,7 +343,7 @@ extern "C" {
     void RwIm3DRenderIndexedPrimitive(s32, void*, s32) __asm__("FUN_002fc2e8");
     void FUN_00300818(CPed*, CBoat*, s16, s32);
     void QuitEnteringCar(CPed*) __asm__("FUN_003021c0");
-    void FUN_00303800(CVectorPad* out, CBoat* boat, u32 component, s32 unk);
+    void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CBoat* boat, u32 component, s32 unk) __asm__("FUN_00303800");
     void FUN_00307550(CPed*, CPed*);
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
     s32 FUN_00346898(CBoat*, s32);
@@ -4208,7 +4208,7 @@ bool CBoat::IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) {
     seatPos = m_matrix * seatPos;
 
     CVectorPad doorPos;
-    FUN_00303800(&doorPos, this, component, 0);
+    CPed_GetPositionToOpenCarDoor(&doorPos, this, component, 0);
     if (doorOffset != NULL) {
         CVectorPad off = *doorOffset;
         if (component - 8 < 2) {

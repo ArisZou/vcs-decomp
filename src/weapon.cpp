@@ -152,7 +152,7 @@ extern "C" {
     f32 Acos(f32 x) __asm__("FUN_0044a448");
     void FUN_00203a98(void* ped, u32 snd);
     void FUN_0012f2e0(void* ent, void* pos);
-    s32 FUN_00178828(void* clump, s32 flag);
+    s32 RpAnimBlendClumpGetFirstAssociation(void* clump, s32 flag) __asm__("FUN_00178828");
     void* FUN_00225148(f32 speed, void* mgr, void* clump, s32 group, s32 animId);
     void CAnimBlendAssociation_SetCurrentTime(s32 a, void* assoc) __asm__("FUN_0018eb70");
     s32 FUN_001d5878(void* ped1, void* ped2, s32* outFlag);
@@ -2073,7 +2073,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     }
                     if (hitPed != NULL && modelAttr == 0x3A) {
                         s32 animId;
-                        if (FUN_00178828(victim->m_pRwObject, 0x1000)) {
+                        if (RpAnimBlendClumpGetFirstAssociation(victim->m_pRwObject, 0x1000)) {
                             if (gAnimManager == NULL) CAnimManager_Alloc(0);
                             animId = 0x2A;
                         } else {
@@ -2564,7 +2564,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                         }
                     }
                     if (ma == 0x3A) {
-                        s32 animId = FUN_00178828(victimPed->m_pRwObject, 0x1000) ? 0x2A : 0x28;
+                        s32 animId = RpAnimBlendClumpGetFirstAssociation(victimPed->m_pRwObject, 0x1000) ? 0x2A : 0x28;
                         if (gAnimManager == NULL) {
                             CAnimManager_Alloc(0);
                         }

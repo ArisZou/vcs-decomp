@@ -42,7 +42,7 @@ CVectorPad FindNodeCoorsForScript(CPathFind* paths, s32 nodeIdx) __asm__("FUN_00
 CVectorPad GetPathNodeCoorsForLane(CPathNode* node, u32 lane) __asm__("FUN_0026b428");
 void AddPathNodeLaneOffset(CPathNode* node1, CPathNode* node2, u32 lane, f32* outX, f32* outY) __asm__("FUN_0026b510");
 f32 GetCarPathLinkOneWayLaneOffset(CCarPathLink* link) __asm__("FUN_0026b5a8");
-void FUN_002bf1a8(f32* rect);
+void CRect_Ctor(f32* rect) __asm__("FUN_002bf1a8");
 s32 FUN_002b3ba0(CVectorPad* pos);
 f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
@@ -627,7 +627,7 @@ s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 
             return bestNode;
         }
     }
-    FUN_002bf1a8(rect);
+    CRect_Ctor(rect);
     CVectorPad p = *pos;
     CalcPathSectorRect(distLimit, paths, &p, type, rect);
     for (s32 y = (s32)rect[3]; (f32)y <= rect[1]; y++) {
@@ -705,7 +705,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00268cf0);
 s32 RecordNodesInCircle(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, CPathNode** outNodes, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath) {
     f32 maxDistSq = distLimit * distLimit;
     f32 rect[4];
-    FUN_002bf1a8(rect);
+    CRect_Ctor(rect);
     CVectorPad p = *pos;
     CalcPathSectorRect(distLimit, paths, &p, type, rect);
     s32 count = 0;
@@ -746,7 +746,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00268e98);
 #ifdef NON_MATCHING
 s32 RecordNodesInSquare(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, u16* outNodeIds, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath) {
     f32 rect[4];
-    FUN_002bf1a8(rect);
+    CRect_Ctor(rect);
     CVectorPad p = *pos;
     CalcPathSectorRect(distLimit, paths, &p, type, rect);
     s32 count = 0;
@@ -791,7 +791,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00269228);
 #ifdef NON_MATCHING
 s32 FindNodeClosestToCoorsFavourDirection(f32 dirX, f32 dirY, CPathFind* paths, CVectorPad* pos, u8 type) {
     f32 rect[4];
-    FUN_002bf1a8(rect);
+    CRect_Ctor(rect);
     f32 bestScore = 10000.0f;
     f32 distLimit = 100.0f;
     s32 bestNode = -1;
@@ -844,7 +844,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00269600);
 #ifdef NON_MATCHING
 void FindNodePairClosestToCoors(f32 minDist, f32 maxDist, CPathFind* paths, CVectorPad* pos, u8 type, u32* outNode1, u32* outNode2, f32* outAngle, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 bWaterPath) {
     f32 rect[4];
-    FUN_002bf1a8(rect);
+    CRect_Ctor(rect);
     f32 bestDist = 1e8f;
     u32 bestNode1 = 0;
     u32 bestNode2 = 0;

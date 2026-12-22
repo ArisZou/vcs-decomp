@@ -100,14 +100,14 @@ extern "C" {
     void FUN_00392e68(void*);
     void FUN_00218478(void*, void*);
     void SetPedState(void*, s32) __asm__("FUN_00219340");
-    void* FUN_00218990(void*);
+    void* CPed_GetSeekTarget(void*) __asm__("FUN_00218990");
     void FUN_002195d8(void*, void*);
     void FUN_00214a90(void*, s32, s32);
-    void FUN_00303800(void*, void*, u16, void*);
+    void CPed_GetPositionToOpenCarDoor(void*, void*, u16, void*) __asm__("FUN_00303800");
     void FUN_003e12a0(f32, void*, s32);
     void FUN_00215150(void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
-    void FUN_002190c0(void*, s32);
+    void CPed_SetLastPedState(void*, s32) __asm__("FUN_002190c0");
     void SetMoveState(void*, s32) __asm__("FUN_001ef918");
     void FUN_0030ae08(void*, s32);
     void FUN_002fe7e0(void*, s32);

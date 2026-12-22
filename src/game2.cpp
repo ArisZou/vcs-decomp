@@ -135,7 +135,7 @@ extern "C" {
     void CPed_InflictDamage(f32 dmg, void* ped, void* attacker, s32 weaponType, u8 pieceB, s32 localDir, s32 arg6) __asm__("FUN_001d7940");
     void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32 timeout) __asm__("FUN_002792c0");
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
-    s32 FUN_00178828(void* rwObj, s32 flags);
+    s32 RpAnimBlendClumpGetFirstAssociation(void* rwObj, s32 flags) __asm__("FUN_00178828");
     void CAnimBlendAssociation_SetCurrentTime(f32 time, CAnimBlendAssociation* anim) __asm__("FUN_0018eb70");
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u64 a, s32 b);
@@ -2930,7 +2930,7 @@ void CBulletInfo::Update() {
                         if (gAnimManager == NULL) {
                             CAnimManager_Alloc();
                         }
-                        s32 animId = (FUN_00178828(pPed->m_pRwObject, 0x1000) != 0) ? 0x2A : 0x28;
+                        s32 animId = (RpAnimBlendClumpGetFirstAssociation(pPed->m_pRwObject, 0x1000) != 0) ? 0x2A : 0x28;
                         if (gAnimManager == NULL) {
                             CAnimManager_Alloc();
                         }

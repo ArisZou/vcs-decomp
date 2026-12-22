@@ -130,7 +130,7 @@ extern "C" {
     void FUN_003ea548(CVehicle* veh);
     void SetFrictionMoveSpeed(CEntity*, void*) __asm__("FUN_003562c0");
     s32 IsPedInControl(CEntity*) __asm__("FUN_001fd9e0");
-    void FUN_002190c0(CEntity*, s32);
+    void CPed_SetLastPedState(CEntity*, s32) __asm__("FUN_002190c0");
     void FUN_003271e8(CEntity*);
     void CPed_ResetPedState(CEntity*) __asm__("FUN_00201ef0");
     void FUN_003bb4e0(CEntity*, s32);
@@ -224,7 +224,7 @@ extern "C" {
     void FUN_001330d0(f32, CEntity*, s32);
     void CPhysical_ApplyMoveForce(f32, f32, f32, CEntity*) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32, f32, f32, s32, s32, f32, CEntity*) __asm__("FUN_00347e78");
-    void FUN_0043b558(CEntity*);
+    void CCarCtrl_SwitchVehicleToRealPhysics(CEntity*) __asm__("FUN_0043b558");
     void FUN_003e80a0(f32, CEntity*, CEntity*, u32, void*);
     u32 FUN_001fbbf0(CEntity*, void*);
     void FUN_002022f0(CEntity*, s32, u32, s32);
@@ -1293,7 +1293,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                 if (ent->m_nFlags1_3 == 2) {
                     if (ent->m_nEntityStatus == 2) {
                         ent->m_nEntityStatus = 3;
-                        FUN_0043b558(ent);
+                        CCarCtrl_SwitchVehicleToRealPhysics(ent);
                     }
                     s32 mult = bArg6 ? 2 : 1;
                     f32 dummy[3] = {0.0f, 0.0f, 0.0f};
@@ -3146,7 +3146,7 @@ void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f3
                         if (objective == 8 || objective == 0x12 || objective == 9) {
                             if (IsPedInControl(ped) == 0) {
                                 ped->m_prevObjective = 0;
-                                FUN_002190c0(ped, 1);
+                                CPed_SetLastPedState(ped, 1);
                             } else {
                                 if (ped->m_nPedType == 6) {
                                     FUN_003271e8(ped);

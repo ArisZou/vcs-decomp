@@ -256,7 +256,7 @@ void FUN_002f4d68(void);
 void FUN_002f4858(void);
 void CTimer_Stop(void) __asm__("FUN_002f4d30");
 void FUN_002fa8c8(void* obj);
-void FUN_002fa908(void* obj, u8 val);
+void cDMAudio_ChangeMusicMode(void* obj, u8 val) __asm__("FUN_002fa908");
 void FUN_0010e2c8(void* obj, u8 val);
 void FUN_003cf588(void* page);
 void FUN_003cf4e0(void* page);
@@ -707,7 +707,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
         }
     }
     PlayFrontEndSound(&DMAudio, 0xAA, 0);
-    FUN_002fa908(&DMAudio, 0);
+    cDMAudio_ChangeMusicMode(&DMAudio, 0);
     FUN_002fa3d0(&DMAudio);
     self->m_unk88 = D_004CDA0E;
     FUN_0010e2c8(&SampleManager, 0x7F);
@@ -825,7 +825,7 @@ void CMenuManager_Deactivate(CMenuManager* self) {
         }
         FUN_002af278(gpMenuPrefs, static_cast<u8>(self->m_unk80));
     }
-    FUN_002fa908(&DMAudio, static_cast<u8>(self->m_unk7C));
+    cDMAudio_ChangeMusicMode(&DMAudio, static_cast<u8>(self->m_unk7C));
     FUN_0010e2c8(&SampleManager, static_cast<u8>(self->m_unk88));
     u32 pageIndex = 0;
     if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {

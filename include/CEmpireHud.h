@@ -51,7 +51,7 @@ extern "C" {
     void FUN_0046fe48(void* dst, const void* src, s32 len);
     void FUN_00470d40(void* str, const char* src);
     void RGBA_Make(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
-    s32 FUN_002206f0(const char* path);
+    s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
     s32 FUN_00220750(s32 fp);
     s32 FUN_00220778(s32 fp, void* buf, s32 size);
     void FUN_00220710(s32 fp);
@@ -91,7 +91,7 @@ extern "C" {
     CSprite2d* CSprite2d_ctor(CSprite2d* self) __asm__("FUN_003dfb58");
     void FUN_003dfb68(CSprite2d* self, u32 __in_chrg);
     void FUN_003dfbc8(CSprite2d* self, const char* name);
-    void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col);
+    void CSprite2d_Draw(CSprite2d* self, CRect* rect, CRGBA* col) __asm__("FUN_003dff20");
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     void* Text_Get(void* text, const void* key) __asm__("FUN_003fb1a8");
     void Font_PrintString(void* str, s32 x, s32 y) __asm__("FUN_003f3d10");

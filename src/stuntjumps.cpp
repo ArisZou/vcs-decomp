@@ -280,7 +280,7 @@ extern "C" {
     void FUN_0019b118(void);
     void FUN_001a76f8(void*, u32);
     void CParticle_AddParticle(s32, s32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001e9040");
-    void* FUN_002206f0(const char*);
+    void* CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
     void FUN_00220710(void*);
     void FUN_00220730(void*, u32, s32);
     s32 FUN_00220750(void*);
@@ -399,7 +399,7 @@ extern "C" {
     void FUN_003dfb68(void*, s32);
     void FUN_003dfbb0(void*);
     void FUN_003dfbc8(void*, void*);
-    void FUN_003dff20(void*, void*, void*);
+    void CSprite2d_Draw(void*, void*, void*) __asm__("FUN_003dff20");
     void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
@@ -851,7 +851,7 @@ void DrawMapBackground(void* self) {
     CRect_Init(centerX - aspectScale * zoom, centerY - zoom,
                  centerX + aspectScale * zoom, centerY + zoom, rect);
     SetRGBA(color, 0xff, 0xff, 0xff, 0xff);
-    FUN_003dff20(page + 0xe0, rect, color);
+    CSprite2d_Draw(page + 0xe0, rect, color);
     FUN_0026dce8();
 
     if (FUN_004109a0(self) != 0) {
@@ -3325,7 +3325,7 @@ void* OpenBufferedFile(const void* path, const char* mode) {
         HeapFree(alloc, formatted.data);
     }
 
-    void* handle = FUN_002206f0(reinterpret_cast<const char*>(resolved.data));
+    void* handle = CFileMgr_OpenFile(reinterpret_cast<const char*>(resolved.data));
     if (handle == 0) {
         if (resolved.data != D_004CD030) {
             void* alloc = GetMainHeap();

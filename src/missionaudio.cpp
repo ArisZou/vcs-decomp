@@ -291,7 +291,7 @@ void FUN_00206568(void*, s8);
 void FUN_002071a0(s32, void*, void*, s32, s32, s32, s32);
 void FUN_002097b8(void*);
 void FUN_002188e0(void*, s32);
-s32 FUN_002206f0(const char*);
+s32 CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
 void FUN_00220710(s32);
 s32 FUN_00220750(s32);
 s32 FUN_00220778(s32, s32, s32);
@@ -1721,7 +1721,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D780);
 s32 LoadSampleBankHeader(void) {
     char buf[80];
     FormatString(buf, D_004998F0, D_00499908);
-    s32 fp = FUN_002206f0(buf);
+    s32 fp = CFileMgr_OpenFile(buf);
     if (fp == 0) {
         FUN_004719a8(D_00499918, buf);
         return 0;
