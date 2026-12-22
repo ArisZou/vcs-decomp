@@ -155,7 +155,7 @@ extern "C" {
     s32 CPickups_GenerateNewOne(CVectorPad* pos, u32 model, u8 type, s32 quantity, s32 rate, s32 highPriority, s32 textKey) __asm__("FUN_001ddb38");
     u32 CPickups_ModelForWeapon(s32 weaponType) __asm__("FUN_001ddfc8");
     s32 CPickups_WeaponForModel(s32 model) __asm__("FUN_001ddfe8");
-    void FUN_001df590(CPickup* pickup);
+    void CPickup_GetRidOfObjects(CPickup* pickup) __asm__("FUN_001df590");
     void FUN_001e2e78(s32 a, s32 b);
     s32 FUN_004760e8(CPool* pool);
     void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** obj, CEntity** extraObj, s32 handle, s32 extraHandle) __asm__("FUN_001e2398");
@@ -272,12 +272,12 @@ extern "C" {
     void CPickups_DoCollectableEffects(CEntity* entity) __asm__("FUN_001e0b38");
     void CPickups_DoMoneyEffects(CEntity* entity) __asm__("FUN_001e0e08");
     void CPickups_RenderPickUpText(void) __asm__("FUN_001e10e8");
-    CPickup* FUN_001e15a0(CEntity* obj);
+    CPickup* CPickups_FindPickUpForThisObject(CEntity* obj) __asm__("FUN_001e15a0");
     void CPickups_RemoveUnnecessaryPickups(f32 radius, const CVectorPad* center) __asm__("FUN_001e15f0");
     void CPed_CreateDeadPedMoney(CPed* ped) __asm__("FUN_001e1700");
     void CPed_CreateDeadPedWeaponPickups(CPed* ped) __asm__("FUN_001e1968");
     s32 CPickups_TestForPickupsInBubble(f32 range, const CVectorPad* pos) __asm__("FUN_001e1f08");
-    void FUN_001e2348(u32 time);
+    void CPickups_PassTime(u32 time) __asm__("FUN_001e2348");
     void FUN_001e2d20(s32 weaponType);
     s32 CPickups_CanBeCollectedInVehicle(u32 model) __asm__("FUN_001e2e08");
     void FUN_001e2eb8(void);
@@ -677,7 +677,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                 obj = static_cast<CPhysical*>(pickup->m_pObject);
                 if (FUN_003c5ea0(obj->m_matrix.pos.x, obj->m_matrix.pos.y, obj->m_matrix.pos.z, 2.0f, veh) != 0) {
                     ret = 1;
-                    FUN_001df590(pickup);
+                    CPickup_GetRidOfObjects(pickup);
                     pickup->m_eType = 0;
                     pickup->m_bRemoved = 1;
                     FUN_002fa808(D_00520D60, 0x59, 0);
@@ -809,7 +809,7 @@ check_timeout:
     if (pickup->m_bRemoved == 0 &&
         (pickup->m_eType == 16 || pickup->m_eType == 4 || pickup->m_eType == 5 || pickup->m_eType == 8) &&
         pickup->m_nTimer < D_004CD104) {
-        FUN_001df590(pickup);
+        CPickup_GetRidOfObjects(pickup);
         pickup->m_eType = 0;
         pickup->m_bRemoved = 1;
     }
@@ -867,7 +867,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
             }
             ret = 1;
             gPlayers[playerId].m_nMoney -= cost;
-            FUN_001df590(pickup);
+            CPickup_GetRidOfObjects(pickup);
             pickup->m_bRemoved = 1;
             pickup->m_nTimer = D_004CD104 + 5000;
             break;
@@ -910,7 +910,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                 pickup->m_nTimer = D_004CD104 + delay;
             }
             ret = 1;
-            FUN_001df590(pickup);
+            CPickup_GetRidOfObjects(pickup);
             pickup->m_bRemoved = 1;
             break;
         }
@@ -935,7 +935,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                 }
             }
             ret = 1;
-            FUN_001df590(pickup);
+            CPickup_GetRidOfObjects(pickup);
             pickup->m_eType = 0;
             pickup->m_bRemoved = 1;
             break;
@@ -943,7 +943,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
         case 8: {
             gPlayers[playerId].m_nMoney += pickup->m_nQuantity;
             FUN_0045f378(D_004FF1C8, D_004A9CF8, pickup->m_nQuantity);
-            FUN_001df590(pickup);
+            CPickup_GetRidOfObjects(pickup);
             pickup->m_eType = 0;
             pickup->m_bRemoved = 1;
             FUN_002fa808(D_00520D60, 0x55, 0);
@@ -980,7 +980,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
             }
             FUN_0031c180(D_0048F374, NULL, 1, 0, 1);
             ret = 1;
-            FUN_001df590(pickup);
+            CPickup_GetRidOfObjects(pickup);
             pickup->m_eType = 0;
             pickup->m_bRemoved = 1;
             break;
@@ -1012,7 +1012,25 @@ void CPickup_ExtractAmmoFromPickup(CPickup* pickup, CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001df420);
 #endif
 
-void FUN_001df590(CPickup* pickup) {
+#ifdef NON_MATCHING
+void CPickup_GetRidOfObjects(CPickup* pickup) {
+    if (pickup->m_pObject != NULL) {
+        FUN_0018fa50(pickup->m_pObject, 1);
+        if (pickup->m_pObject != NULL) {
+            pickup->m_pObject->DestroyEntity(3);
+        }
+        pickup->m_pObject = NULL;
+    }
+    if (pickup->m_pExtraObject != NULL) {
+        FUN_0018fa50(pickup->m_pExtraObject, 1);
+        if (pickup->m_pExtraObject != NULL) {
+            pickup->m_pExtraObject->DestroyEntity(3);
+        }
+        pickup->m_pExtraObject = NULL;
+    }
+}
+#else
+extern "C" void FUN_001df590(CPickup* pickup) {
     if (pickup->m_pObject != NULL) {
         FUN_0018fa50(pickup->m_pObject, 1);
         if (pickup->m_pObject != NULL) {
@@ -1030,6 +1048,7 @@ void FUN_001df590(CPickup* pickup) {
         pickup->m_pExtraObject = NULL;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 struct CPickupMatrixTemp : public CMatrix {
@@ -1052,7 +1071,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
     bool doEffects = true;
     s32 colorIdx = 0;
 
-    CPickup* pickup = FUN_001e15a0(ent);
+    CPickup* pickup = CPickups_FindPickUpForThisObject(ent);
     if (pickup == NULL) {
         return;
     }
@@ -1464,7 +1483,8 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e10e8);
 
 INCLUDE_ASM("asm/nonmatchings/pickups", func_001E1598);
 
-CPickup* FUN_001e15a0(CEntity* obj) {
+#ifdef NON_MATCHING
+CPickup* CPickups_FindPickUpForThisObject(CEntity* obj) {
     for (s32 i = 0; i < 336; i++) {
         if (D_004EA740[i].m_eType != 0 && (D_004EA740[i].m_pObject == obj || D_004EA740[i].m_pExtraObject == obj)) {
             return &D_004EA740[i];
@@ -1472,6 +1492,16 @@ CPickup* FUN_001e15a0(CEntity* obj) {
     }
     return NULL;
 }
+#else
+extern "C" CPickup* FUN_001e15a0(CEntity* obj) {
+    for (s32 i = 0; i < 336; i++) {
+        if (D_004EA740[i].m_eType != 0 && (D_004EA740[i].m_pObject == obj || D_004EA740[i].m_pExtraObject == obj)) {
+            return &D_004EA740[i];
+        }
+    }
+    return NULL;
+}
+#endif
 
 #ifdef NON_MATCHING
 void CPickups_RemoveUnnecessaryPickups(f32 radius, const CVectorPad* center) {
@@ -1483,7 +1513,7 @@ void CPickups_RemoveUnnecessaryPickups(f32 radius, const CVectorPad* center) {
             diff.y = pickup.m_vecPos.y - center->y;
             diff.z = pickup.m_vecPos.z - center->z;
             if (VecMagV(diff) < radius) {
-                FUN_001df590(&pickup);
+                CPickup_GetRidOfObjects(&pickup);
                 pickup.m_bRemoved = 1;
                 pickup.m_eType = 0;
             }
@@ -1787,7 +1817,22 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
 INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1fa8);
 #endif
 
-void FUN_001e2348(u32 time) {
+#ifdef NON_MATCHING
+void CPickups_PassTime(u32 time) {
+    CPickup* pickup = D_004EA740;
+    const s32 skipType = 12;
+    for (s32 i = 335; i >= 0; i--, pickup++) {
+        if (pickup->m_eType != 0 && pickup->m_eType != skipType) {
+            if (time < pickup->m_nTimer) {
+                pickup->m_nTimer -= time;
+            } else {
+                pickup->m_nTimer = 0;
+            }
+        }
+    }
+}
+#else
+extern "C" void FUN_001e2348(u32 time) {
     CPickup* p = D_004EA740;
     s32 skipType = 12;
     for (s32 i = 335; i >= 0; i--, p++) {
@@ -1800,6 +1845,7 @@ void FUN_001e2348(u32 time) {
         }
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
