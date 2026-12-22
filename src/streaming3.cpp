@@ -1144,6 +1144,22 @@ void FUN_003cb8a8(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_RequestModelWithFlags(s32 model, u32 flags, const char* name) __asm__("FUN_003cb900");
+void CStreaming_RequestModelWithFlags(s32 model, u32 flags, const char* name) {
+    FUN_003c7ed8(D_00489FF8, model, flags, name);
+}
+
+void CStreaming_RequestModel(s32 model, const char* name) __asm__("FUN_003cb938");
+void CStreaming_RequestModel(s32 model, const char* name) {
+    FUN_003c7ed8(D_00489FF8, model, 0, name);
+}
+
+void CStreaming_LoadRequestedModel(s32 model, const char* name, u32 flags) __asm__("FUN_003cb968");
+void CStreaming_LoadRequestedModel(s32 model, const char* name, u32 flags) {
+    FUN_003c81b0(D_00489FF8, model, name, flags);
+}
+#else
 void FUN_003cb900(s32 model, u32 flags, const char* name) {
     FUN_003c7ed8(D_00489FF8, model, flags, name);
 }
@@ -1155,6 +1171,7 @@ void FUN_003cb938(s32 model, const char* name) {
 void FUN_003cb968(s32 model, const char* name, u32 flags) {
     FUN_003c81b0(D_00489FF8, model, name, flags);
 }
+#endif
 
 void FUN_003cb9a0(s32 model, const char* name, u32 flags) {
     FUN_003c81b0(D_00489FF8, model + 0xF, name, flags);
