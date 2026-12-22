@@ -219,7 +219,7 @@ struct CCamera {
     f32 m_fCamShakeForce;               // 0x7C0
     u32 m_uiCamShakeStart;              // 0x7C4
     f32 CarZoomIndicator;               // 0x7C8
-    u8 m_pad07CC[0x7D0 - 0x7CC];       // 0x7CC..0x7CF
+    s32 m_bFadeToBlack;                 // 0x7CC
     f32 GenerationDistMultiplier;       // 0x7D0
     s32 m_bInATunnelAndABigVehicle;     // 0x7D4
     s32 m_bJustJumpedOutOf1stPersonBecauseOfTarget; // 0x7D8
@@ -405,6 +405,9 @@ struct CCamera {
     void ProcessHighSpeedEffects(void) __asm__("FUN_0037df48");
     s32 TryToStartNewCamMode(s32 obbeMode) __asm__("FUN_0037e210");
     void SetCamPositionForFixedMode(const CVectorPad& pos, const CVectorPad& up) __asm__("FUN_0037c3a8");
+    void SetFadeColour(u8 r, u8 g, u8 b) __asm__("FUN_0037c3f8");
+    void SetNearClipScript(f32 nearClip) __asm__("FUN_0037c478");
+    void SetNewPlayerWeaponMode(s16 mode) __asm__("FUN_0037c488");
     void CalculateDerivedValues(void) __asm__("FUN_0037b2c8");
     void UpdateWaterHeight(void) __asm__("FUN_0037d6f0");
     void TakeControl(CEntity* target, s16 mode, s16 typeOfSwitch, s32 controller) __asm__("FUN_0037dda0");

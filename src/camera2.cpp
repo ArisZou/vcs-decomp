@@ -860,6 +860,42 @@ void FUN_0037c3a8(u8* cam, f32* v1, f32* v2) {
 } // extern "C"
 #endif
 
+#ifdef NON_MATCHING
+void CCamera::SetFadeColour(u8 r, u8 g, u8 b) {
+    if (!m_bFading && (f32)D_0048748F != 255.0f) {
+        m_bFadeToBlack = 0;
+        if (r == 2 && g == 2 && b == 2) {
+            m_bFadeToBlack = 1;
+        }
+        D_0048748C = r;
+        D_0048748D = g;
+        D_0048748E = b;
+    }
+}
+
+void CCamera::SetNearClipScript(f32 nearClip) {
+    m_fNearClipScript = nearClip;
+    m_bUseNearClipScript = 1;
+}
+
+void CCamera::SetNewPlayerWeaponMode(s16 mode) {
+    if (D_00481CF8 != 1) {
+        m_PlayerWeaponMode_Mode = mode;
+        if (!m_bPlayerIsInGarage &&
+            Cams[ActiveCam].Mode != CCam::MODE_FIXED &&
+            (mode == CCam::MODE_SNIPER || mode == CCam::MODE_ROCKETLAUNCHER ||
+             mode == CCam::MODE_CAMERA || mode == 0x2F || mode == CCam::MODE_M16_1STPERSON)) {
+            void* playerPed = FUN_0024a430();
+            if (playerPed == NULL || (*(u64*)((u8*)FUN_0024a430() + 0xCC8) & 0x20000000000000ULL) == 0) {
+                if (D_0048F374 == NULL) {
+                    FUN_00470cf8();
+                }
+                *(u32*)(D_0048F374 + 0x2C24) = 2;
+            }
+        }
+    }
+}
+#else
 extern "C" {
 
 void FUN_0037c3f8(u8* cam, u8 r, u8 g, u8 b) {
@@ -896,6 +932,10 @@ void FUN_0037c488(u8* cam, s16 mode) {
         }
     }
 }
+} // extern "C"
+#endif
+
+extern "C" {
 
 s32 FUN_0037c568(u8* cam) {
     s16 mode = *(s16*)(cam + 0x7F0);
