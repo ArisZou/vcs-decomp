@@ -695,9 +695,16 @@ void FUN_0010b548(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void SetPoolHelperParam(s32 value) __asm__("FUN_0010b570");
+void SetPoolHelperParam(s32 value) {
+    FUN_00471740(D_00487A8C, value);
+}
+#else
 void FUN_0010b570(s32 param_1) {
     FUN_00471740(D_00487A8C, param_1);
 }
+#endif
 
 #ifdef NON_MATCHING
 LinkedListNode16* FindLastNode(LinkedListNode16* node, LinkedListNode16* base) {
@@ -716,23 +723,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b598);
  * ================================================================ */
 
 static inline void UpdateCompareFlag(u8* script, u8 flag) {
-    if (script[0x20c] != 0) {
-        flag = !flag;
-    }
-    u16 op = *(u16*)(script + 0x206);
-    if (op == 0) {
-        script[0x209] = flag;
-    } else {
-        *(u16*)(script + 0x206) = op - 1;
-        if (op < 9) {
-            script[0x209] = (script[0x209] && flag);
-        } else {
-            script[0x209] = (script[0x209] || flag);
-            if (*(u16*)(script + 0x206) < 0x15) {
-                *(u16*)(script + 0x206) = 0;
-            }
-        }
-    }
+    CRunningScript* runningScript = reinterpret_cast<CRunningScript*>(script);
+    runningScript->UpdateCompareFlag(flag != 0);
 }
 
 #ifdef NON_MATCHING
@@ -886,6 +878,17 @@ s32 CmdSetCharObjWaitInCar(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010bb58);
 #endif
 
+#ifdef NON_MATCHING
+s32 CmdSetCharObjFollowChar(CRunningScript* script) __asm__("FUN_0010bbc8");
+s32 CmdSetCharObjFollowChar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* targetPed = FUN_00471788(D_00487A94, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(8, targetPed);
+    return 0;
+}
+#else
 s32 FUN_0010bbc8(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -894,6 +897,7 @@ s32 FUN_0010bbc8(u8* script) {
     FUN_003bb670(ped, 8, ped2);
     return 0;
 }
+#endif
 
 s32 FUN_0010bc60(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
