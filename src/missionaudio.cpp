@@ -2135,17 +2135,38 @@ void FUN_0010e258(void* param_1, s32 param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void SetAudioFlag4(u8* audioState, u8 value) __asm__("FUN_0010e2b8");
+void SetAudioFlag4(u8* audioState, u8 value) {
+    audioState[4] = value;
+}
+#else
 void FUN_0010e2b8(u8* param_1, u8 param_2) {
     param_1[4] = param_2;
 }
+#endif
 
+#ifdef NON_MATCHING
+void SetAudioFlag5(u8* audioState, u8 value) __asm__("FUN_0010e2c0");
+void SetAudioFlag5(u8* audioState, u8 value) {
+    audioState[5] = value;
+}
+#else
 void FUN_0010e2c0(u8* param_1, u8 param_2) {
     param_1[5] = param_2;
 }
+#endif
 
+#ifdef NON_MATCHING
+void SetAudioFlag6(u8* audioState, u8 value) __asm__("FUN_0010e2c8");
+void SetAudioFlag6(u8* audioState, u8 value) {
+    audioState[6] = value;
+}
+#else
 void FUN_0010e2c8(u8* param_1, u8 param_2) {
     param_1[6] = param_2;
 }
+#endif
 
 void FUN_0010e2d0(u8* param_1, u8 param_2) {
     param_1[7] = param_2;
