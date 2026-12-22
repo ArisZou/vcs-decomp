@@ -132,6 +132,10 @@ public:
     bool HasSpecialModelIndex() __asm__("FUN_003c34d0");
     bool IsVisible() __asm__("FUN_003c42c0");
     bool GetIsOnScreen() __asm__("FUN_003c4318");
+    inline bool GetIsATreadable() {
+        typedef s32 (*GetIsATreadableFn)(CEntity*);
+        return ((GetIsATreadableFn)((void**)m_vtable)[0x60 / 4])(this) != 0;
+    }
     f32 GetDistanceFromCentreOfMassToBaseOfModel() __asm__("FUN_003c4b08");
     void Render() __asm__("FUN_003c3e58");
     void ProcessLightsForEntity(void) __asm__("FUN_0032e750");
