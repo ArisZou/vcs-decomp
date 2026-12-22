@@ -51,7 +51,7 @@ extern u32 m_FrameCounter __asm__("D_004CD124");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u8 ms_nGameClockHours __asm__("D_004CD148");
 extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
-extern u8 D_004CD2C4;
+extern u8 ms_nGameClockSeconds __asm__("D_004CD2C4");
 extern s32 m_UserPause __asm__("D_004CD2AC");
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern u8 DMAudio[] __asm__("D_00520D60");
@@ -81,8 +81,8 @@ extern u32 D_006EDEB8;
 void FUN_00113d50(void*);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void Rect_Set(CRect*, f32, f32, f32, f32) __asm__("FUN_0017a818");
-void FUN_001a7660(const char*, u16*);
-s32 FUN_002a9e08(void);
+void AsciiToUnicode(const char*, u16*) __asm__("FUN_001a7660");
+s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
 s32 FUN_002af0f8(void*);
 s32 FUN_002af118(void*);
 s32 FUN_002af138(void*);
@@ -1443,7 +1443,7 @@ void CHud::DrawClock() {
             }
         }
     }
-    if (m_bClockTargetActive == 1 && D_004CD2C4 >= 0x1F) {
+    if (m_bClockTargetActive == 1 && ms_nGameClockSeconds >= 0x1F) {
         m_nClockBeepState = 1;
         return;
     }
@@ -1971,7 +1971,7 @@ void CHud::DrawWeaponIcon() {
         if (clamped == 10000) {
             return;
         }
-        if (FUN_002a9e08() != 0) {
+        if (CDarkel_FrenzyOnGoing() != 0) {
             return;
         }
 
@@ -2036,24 +2036,24 @@ void CHud::DrawWeaponIcon() {
             Rect_Set(&textRect, 414.0f, 39.0f, 438.0f, 53.0f);
             Font_DrawRect(&textRect);
             Font_SetJustify(0x14);
-            FUN_001a7660(totalBuf, wBuf);
+            AsciiToUnicode(totalBuf, wBuf);
             Font_PrintString(wBuf, 0, 0);
 
             Rect_Set(&textRect, xOff * 0.5f + 438.0f, 39.0f, xOff * 0.5f + 444.0f, 53.0f);
             Font_DrawRect(&textRect);
             Font_SetJustify(0x12);
-            FUN_001a7660(sepBuf, wBuf);
+            AsciiToUnicode(sepBuf, wBuf);
             Font_PrintString(wBuf, 0, 0);
 
             Rect_Set(&textRect, xOff + 444.0f, 39.0f, xOff + 462.0f, 53.0f);
             Font_DrawRect(&textRect);
             Font_SetJustify(0x11);
-            FUN_001a7660(clipBuf, wBuf);
+            AsciiToUnicode(clipBuf, wBuf);
             Font_PrintString(wBuf, 0, 0);
         } else {
             char singleBuf[208];
             FormatString(singleBuf, D_004B6ED8, ammoTotal);
-            FUN_001a7660(singleBuf, wBuf);
+            AsciiToUnicode(singleBuf, wBuf);
             Rect_Set((CRect*)&col, 411.0f, 39.0f, 462.0f, 53.0f);
             Font_DrawRect((CRect*)&col);
             Font_PrintString(wBuf, 0, 0);

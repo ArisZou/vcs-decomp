@@ -220,7 +220,7 @@ extern s32 D_0048A030[];
 extern s32 D_0048A020;
 extern u32 D_00710C48[];
 extern f32 D_004C79E4;
-extern u8 D_0051F420[];
+extern u8 gStreamingHeap[] __asm__("D_0051F420");
 extern u8 D_00710CD0;
 extern u8 D_00710CD8;
 extern u8 D_00710CE0;
@@ -307,7 +307,7 @@ void FUN_001222c0(void* self, void* arg);
 u64 FUN_00123ba8(f32 x, f32 y, void* self, void* ped);
 f32 FUN_00121ea8(void* self, void* ped);
 void FUN_001248d8(void* self, s32 a, void* ped, s32 b);
-void FUN_001f0e48(void* ped);
+void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
 void FUN_001d8e20(void* ent, CVectorPad* outPos, s32 mode);
 void FUN_00123258(void* self, void* ped, CVectorPad* pos, u64 val);
 s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, void* ped);
@@ -406,8 +406,8 @@ CVehicle* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
 CVehicle* FUN_003f4c68(void* mem, s32 model, s32 createdBy);
 CVehicle* CAutomobile_Construct(void* mem, s32 model, s32 createdBy, s32 flag) __asm__("FUN_001337f0");
 void CWorld_Add(CVehicle* veh) __asm__("FUN_0018f8f8");
-s32 FUN_00478928(void* pool, CVehicle* veh);
-u8 FUN_00367880(void* zones, CVectorPad* pos);
+s32 CPool_GetIndex(void* pool, CVehicle* veh) __asm__("FUN_00478928");
+u8 CTheZones_GetLevelFromPosition(void* zones, CVectorPad* pos) __asm__("FUN_00367880");
 void FUN_00253d80(void* a, s32 handle, s32 b, CRunningScript* script);
 bool FrontendAnimEntry_CalculateTiming(f32 ratio, FrontendWidgetAnimState* self,
                                        FrontendAnimCategory* animBase, u8 index,
@@ -968,7 +968,7 @@ void FrontendWidgetAnim_UpdateFrame(FrontendWidgetAnimState* self,
     CEntity* target = self->m_pEntity;
     if (target == NULL) {
         if (ped->m_nPedState == CPed::PED_FIGHT) {
-            FUN_001f0e48(ped);
+            CPed_ClearLookFlag(ped);
         }
         self->m_nFlags2C &= 0x0FFFFFFF;
     } else {
@@ -1090,7 +1090,7 @@ void FrontendXferNode_Queue(FrontendXferNode* self) {
             FUN_001cea90(self);
             *slot = D_0048A028[channel];
             D_0048A028[channel] = self;
-            FUN_002bcf88(D_0051F420, self->m_nId, 0);
+            FUN_002bcf88(gStreamingHeap, self->m_nId, 0);
         }
     }
 }
@@ -1112,7 +1112,7 @@ void FrontendXfer_Flush() {
                     FrontendXferNode* next = node->m_apNext[channel];
                     node->m_apNext[channel] = NULL;
                     if (node->m_apNext[channel ^ 1] == NULL && node->m_nId != 0) {
-                        FUN_002bcf88(D_0051F420, node->m_nId, 1);
+                        FUN_002bcf88(gStreamingHeap, node->m_nId, 1);
                     }
                     FUN_001ceb28(node);
                     FUN_001ceae0(node);
@@ -2442,7 +2442,7 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
         }
 
         CWorld_Add(veh);
-        params[0].i = FUN_00478928(ms_pVehiclePool, veh);
+        params[0].i = CPool_GetIndex(ms_pVehiclePool, veh);
         CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     } else {
         if (CModelInfo::IsPlaneModel(model)) {
@@ -2487,14 +2487,14 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
         veh->AutoPilot.m_aPathNodeInfo[2].m_nLane = 0;
         veh->AutoPilot.m_nextPathNode.m_nLane = 0;
         veh->m_nFlags260 &= ~0x100000000000ULL;
-        veh->m_nZoneLevel = static_cast<s8>(FUN_00367880(TheZones, &pos));
+        veh->m_nZoneLevel = static_cast<s8>(CTheZones_GetLevelFromPosition(TheZones, &pos));
         veh->m_nFlags260 |= 0x400000000000000ULL;
         if (script->m_bIsMissionScript) {
             veh->m_nFlags |= 0x80000000000ULL;
         }
 
         CWorld_Add(veh);
-        params[0].i = FUN_00478928(ms_pVehiclePool, veh);
+        params[0].i = CPool_GetIndex(ms_pVehiclePool, veh);
         CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     }
 

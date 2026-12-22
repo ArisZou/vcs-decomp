@@ -136,7 +136,7 @@ extern "C" {
     extern u8 D_004E4910[];
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 DMAudio[] __asm__("D_00520D60");
-    extern u8 D_00489F80;
+    extern u8 CGame_nastyGame __asm__("D_00489F80");
 
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_00286898(void* pad);
@@ -174,7 +174,7 @@ extern "C" {
     void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) __asm__("FUN_001e1af0");
     void FUN_00200440(void* ped);
 
-    extern CVector D_006F4500;
+    extern CVector TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
@@ -219,7 +219,7 @@ extern "C" {
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 unk) __asm__("FUN_0026ee50");
     s32 FUN_003c5ea0(f32 x, f32 y, f32 z, f32 radius, void* veh);
     void PlayFrontEndSound(void* audio, s32 sound, s32 arg3) __asm__("FUN_002fa808");
-    s32 FUN_002a9e08(void);
+    s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     s32 CStreaming_HasModelLoaded(u16 model) __asm__("FUN_003cba78");
     void FUN_002cdfb0(void* weaponSlot);
     void CHud_Alloc(s32 arg) __asm__("FUN_00470cf8");
@@ -240,7 +240,7 @@ extern "C" {
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CPointLights_AddLight(f32, f32, f32, f32, s32, CVectorPad*, CVectorPad*, s32, s32) __asm__("FUN_0040e1d0");
     s32 CSprite_CalcScreenCoors(CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 arg5) __asm__("FUN_0039fc48");
-    void FUN_001a7660(void* src, void* dst);
+    void AsciiToUnicode(void* src, void* dst) __asm__("FUN_001a7660");
     void Font_SetStyle(s32 arg) __asm__("FUN_003f4000");
     void Font_Reset(void) __asm__("FUN_003f3c30");
     void Font_SetJustify(s32 arg) __asm__("FUN_003f41e0");
@@ -702,7 +702,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
         if (canPickUp) {
             s32 weaponType = CPickups_WeaponForModel(pickup->m_pObject->m_nModelIndex);
             if (weaponType < 0x28) {
-                if (FUN_002a9e08() != 0) {
+                if (CDarkel_FrenzyOnGoing() != 0) {
                     u16 m = pickup->m_pObject->m_nModelIndex;
                     if (m != gpModelIndices->m_nPickupBribe &&
                         m != gpModelIndices->m_nPickupHealth &&
@@ -1086,7 +1086,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
     s16 model = ent->m_nModelIndex;
     if (model == gpModelIndices->m_nPickupKillFrenzy ||
         model == gpModelIndices->m_nPickupKillFrenzy2) {
-        if (CTheScripts_IsPlayerOnAMission() == 0 && FUN_002a9e08() == 0) {
+        if (CTheScripts_IsPlayerOnAMission() == 0 && CDarkel_FrenzyOnGoing() == 0) {
             ent->m_bDoNotRender = 0;
         } else {
             ent->m_bDoNotRender = 1;
@@ -1383,9 +1383,9 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001df618);
 #ifdef NON_MATCHING
 void CPickups_DoCollectableEffects(CEntity* entity) {
     CVectorPad pos = entity->m_matrix.pos;
-    f32 dx = D_006F4500.x - pos.x;
-    f32 dy = D_006F4500.y - pos.y;
-    f32 dz = D_006F4500.z - pos.z;
+    f32 dx = TheCamera_m_matrix_pos_x.x - pos.x;
+    f32 dy = TheCamera_m_matrix_pos_x.y - pos.y;
+    f32 dz = TheCamera_m_matrix_pos_x.z - pos.z;
     f32 dist = VecMag(dx, dy, dz);
     if (dist < 14.0f) {
         f32 s = GameSin(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x7FF) * 0.0030664064f);
@@ -1403,9 +1403,9 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e0b38);
 #ifdef NON_MATCHING
 void CPickups_DoMoneyEffects(CEntity* entity) {
     CVectorPad pos = entity->m_matrix.pos;
-    f32 dx = D_006F4500.x - pos.x;
-    f32 dy = D_006F4500.y - pos.y;
-    f32 dz = D_006F4500.z - pos.z;
+    f32 dx = TheCamera_m_matrix_pos_x.x - pos.x;
+    f32 dy = TheCamera_m_matrix_pos_x.y - pos.y;
+    f32 dz = TheCamera_m_matrix_pos_x.z - pos.z;
     f32 dist = VecMag(dx, dy, dz);
     if (dist < 20.0f) {
         f32 s = GameSin(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x3FF) * 0.0061328127f);
@@ -1435,7 +1435,7 @@ void CPickups_RenderPickUpText(void) {
         void* text = NULL;
         if (D_0072D448[i].money != 0) {
             FormatString(gString, D_004A9CF8, D_0072D448[i].money);
-            FUN_001a7660(gString, gUString);
+            AsciiToUnicode(gString, gUString);
             text = gUString;
         } else {
             switch (D_0072D448[i].quantity) {
@@ -1443,7 +1443,7 @@ void CPickups_RenderPickUpText(void) {
                     if (static_cast<u32>(D_0072D448[i].weaponType - 0x28) > 1) {
                         if ((D_0072D448[i].bOutOfStock & 1) == 0) {
                             FormatString(gString, D_004A9CF8, D_00486930[D_0072D448[i].weaponType]);
-                            FUN_001a7660(gString, gUString);
+                            AsciiToUnicode(gString, gUString);
                             text = gUString;
                             break;
                         }
@@ -1526,7 +1526,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e15f0);
 
 #ifdef NON_MATCHING
 void CPed_CreateDeadPedMoney(CPed* ped) {
-    if (D_00489F80 != 0) {
+    if (CGame_nastyGame != 0) {
         s16 model = ped->m_nModelIndex;
         if (model != 8 && model != 9 && model != 10 && model != 11 && model != 12 && model != 13 &&
             model != 0x77 && model != 0x61 && model != 0x62 &&

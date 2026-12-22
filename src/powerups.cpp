@@ -189,8 +189,8 @@ extern "C" {
     void* FUN_002159a8(CEntity*, void*, s32);
     void* FUN_00215868(f32, CEntity*, void*, s32, s32);
     s32 FUN_00180568(f32, void*, s32, CVector*, CVector*, s32);
-    s32 FUN_003816f8(f32, void*, void*, void*);
-    void FUN_00392f10(CPed*);
+    s32 CCamera_IsSphereVisible(f32, void*, void*, void*) __asm__("FUN_003816f8");
+    void CPed_RestorePreviousState(CPed*) __asm__("FUN_00392f10");
     s32 FUN_003e9930(CVehicle*, CPed*);
     s32 FUN_00204c40(CPed*);
     void FUN_00218500(CPed*, CVectorPad*);
@@ -422,7 +422,7 @@ extern "C" {
     void FUN_002a9030(void*, s32, s32, s32, s32, s32, u32, s32, s32);
     void FUN_00194ec8(f32, s32, f32*, s32, s16*, s32, void**, s32, s32);
     void FUN_00195288(f32, s32, void*, f32*, s32, s16*, s32, void**);
-    s32 FUN_00367880(void*, void*);
+    s32 CTheZones_GetLevelFromPosition(void*, void*) __asm__("FUN_00367880");
     void FUN_00256978(void*, s32, void*);
     f32 FUN_001b56c0(void*, void*);
     void AddAudioCollisionEvent(PowerUpAudioEventTable*) __asm__("FUN_00311cb0");
@@ -1357,7 +1357,7 @@ extern "C" void ProcessEnterCarAsDriver(CPed* ped) __asm__("FUN_0030a7d0");
 extern "C" void ProcessEnterCarAsDriver(CPed* ped) {
     CVehicle* veh = ped->m_carInObjective;
     if (veh == NULL || veh->m_pDriver != NULL || FUN_003e9930(veh, ped) == 0) {
-        FUN_00392f10(ped);
+        CPed_RestorePreviousState(ped);
         return;
     }
 
@@ -2821,7 +2821,7 @@ extern "C" s32 CommandIsObjectOnScreen(CRunningScript* script) {
 
     CColModel* colModel = CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel();
     CVectorPad center = entity->m_matrix * colModel->m_boundSphere.m_vecCenter;
-    bool isVisible = FUN_003816f8(
+    bool isVisible = CCamera_IsSphereVisible(
         colModel->m_boundSphere.m_fRadius,
         TheCamera, &center, TheCamera + 0xAA0) != 0;
     script->UpdateCompareFlag(isVisible);
@@ -3282,7 +3282,7 @@ s32 CommandSetVisibilityOfClosestObjectOfType(CRunningScript* script) {
     if (count == 0) {
         FUN_00195288(radius, model, D_0048646C, reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);
         if (count == 0) {
-            s32 level = FUN_00367880(TheZones, &pos);
+            s32 level = CTheZones_GetLevelFromPosition(TheZones, &pos);
             FUN_00195288(radius, model,
                 D_0048646C + (static_cast<s32>(static_cast<s16>(level))) * 4,
                 reinterpret_cast<f32*>(&pos), 1, &count, 16, ents);

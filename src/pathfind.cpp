@@ -50,7 +50,7 @@ f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
 s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck) __asm__("FUN_0018fc88");
 f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
-s32 FUN_003816f8(f32 radius, void* cam, CVectorPad* pos, void* mat);
+s32 CCamera_IsSphereVisible(f32 radius, void* cam, CVectorPad* pos, void* mat) __asm__("FUN_003816f8");
 void FUN_00478aa8(u16* begin, u16* end, void* cmp);
 void FUN_002615b0(void* a, u32 startNode, u32 targetNode, u16* pathBuf, s32 maxNodes);
 void FUN_00403798(void* a, void* buf, s32 size);
@@ -555,9 +555,9 @@ s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32
                         f32 dist = sqrtf(dx * dx + dy * dy);
                         s32 visible;
                         if (camMatrix != NULL) {
-                            visible = FUN_003816f8(2.0f, &TheCamera, &cand, camMatrix);
+                            visible = CCamera_IsSphereVisible(2.0f, &TheCamera, &cand, camMatrix);
                         } else {
-                            visible = FUN_003816f8(2.0f, &TheCamera, &cand, &TheCamera.m_cameraMatrix);
+                            visible = CCamera_IsSphereVisible(2.0f, &TheCamera, &cand, &TheCamera.m_cameraMatrix);
                         }
                         f32 lo = visible ? minDist : minDistOffScreen;
                         f32 hi = visible ? maxDist : maxDistOffScreen;

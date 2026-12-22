@@ -88,7 +88,7 @@ extern "C" {
     s32 FUN_001effb0(void* ped);
     void FUN_001f0cb0(f32 angle, void* ped, s32 a, s32 b, s32 c);
     void CPed_SetLookFlag(void* ped, void* target, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0d68");
-    void FUN_001f0e48(void* ped);
+    void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
     void FUN_001f13d0(void* ped);
     f32 FUN_001f24f0(f32 angle, void* ped);
     void FUN_001f2f40(void* ped);
@@ -226,7 +226,7 @@ extern "C" {
     void FUN_003898e8(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, s32 g, void* h, void* pos, s32 r, s32 g2, s32 b2, s32 a2, s32 life);
     void* FUN_0038e9f8(void* obj, void* pos, void* out);
     void FUN_00392e68(void* ped);
-    void FUN_00392f10(void* ped);
+    void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
     AvoidanceRayResult* FUN_00396bc0(f32 radius, void* colLine);
     void FUN_003a60c8(f32 angle, void* ped);
     CVectorPad* FUN_003a6868(CVectorPad* pos);
@@ -316,7 +316,7 @@ extern "C" {
     void FUN_0020e828(void* clump, const char* name);
     void FUN_0020e930(u8* ped, s32 group, s32 baseAnim, s32 count);
     void FUN_0020eb78(u8* ped);
-    void FUN_0020ed50(u8* ped, s32 waitState, s32* timePtr, s32 flag, s32 force);
+    void CPed_SetWaitState(u8* ped, s32 waitState, s32* timePtr, s32 flag, s32 force) __asm__("FUN_0020ed50");
     void FUN_0020f638(u8* ped);
     void FUN_00210630(void* assoc, u8* ped);
     void FUN_002106e0(void* assoc, u8* ped);
@@ -361,7 +361,7 @@ extern char D_00487408[];
 
 extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* D_00489190;
-extern s32 D_00489F80;
+extern s32 CGame_nastyGame __asm__("D_00489F80");
 extern CPedType* CPedType_ms_apPedType[] __asm__("D_0048A038");
 extern s32 D_0048A638;
 extern void* D_00491E78[];
@@ -398,7 +398,7 @@ extern u8 DMAudio[] __asm__("D_00520D60");
 extern u8 D_006F3CB6[];
 extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 TheCamera_Cams[] __asm__("D_006F4540");
-extern f32 D_006F4500[];
+extern f32 TheCamera_m_matrix_pos_x[] __asm__("D_006F4500");
 extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 
 struct Vec4Pad {
@@ -553,14 +553,14 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00205c20);
 
 #ifdef NON_MATCHING
 void CPed::ClearFlee() {
-    FUN_00392f10(this);
+    CPed_RestorePreviousState(this);
     m_fleeTimer = 0;
     m_chatTimer = 0;
     bUsePedNodeSeek = 0;
 }
 #else
 void FUN_00205db8(u8* ped) {
-    FUN_00392f10(ped);
+    CPed_RestorePreviousState(ped);
     *(u32*)(ped + 0x558) = 0;
     *(u32*)(ped + 0x6cc) = 0;
     *(u64*)(ped + 0x1c8) &= ~0x40000000ULL;
@@ -1980,7 +1980,7 @@ CAnimBlendAssociation* CPed::SetDie(f32 blend, f32 speed, s32 animId, s32 group)
         FUN_001eff08(this);
     }
     m_nDeathTime = m_snTimeInMilliseconds;
-    if (D_00489F80 == 0 && animId == 0x28 && assoc != NULL) {
+    if (CGame_nastyGame == 0 && animId == 0x28 && assoc != NULL) {
         CAnimBlendAssociation_SetCurrentTime(assoc->m_pHierarchy->m_fTotalTime - 0.01f, assoc);
         assoc->m_nFlags |= ASSOC_RUNNING;
     }
@@ -2012,7 +2012,7 @@ void CPed::SetDead() {
     CVectorPad zero(0.0f, 0.0f, 0.0f);
     if (GetAnimAssociation(m_pRwObject, 0x98) == NULL) {
         if (this == reinterpret_cast<CPed*>(FindPlayerPed()) && IsPedInVehicle() != 0 && m_pMyVehicle->m_vehType == 4) {
-            FUN_0037c3a8(&TheCamera, D_006F4500, &zero);
+            FUN_0037c3a8(&TheCamera, TheCamera_m_matrix_pos_x, &zero);
             FUN_0037dea8(&TheCamera, &m_pMyVehicle->m_matrix.pos, 1, 1);
         }
         m_nFlags &= ~0x200ULL;
@@ -5064,7 +5064,7 @@ void CPed::ResetModelAndState() {
     FUN_002190c0((u8*)this, 0);
     m_objective = 0;
     m_prevObjective = 0;
-    FUN_0020ed50((u8*)this, 0, NULL, 0, 0);
+    CPed_SetWaitState((u8*)this, 0, NULL, 0, 0);
     CWorld_Add((u8*)this);
     FUN_00210720((u8*)this);
 }
@@ -5084,7 +5084,7 @@ void FUN_00214a08(u8* ped) {
     FUN_002190c0(ped, 0);
     *(u32*)(ped + 0x8a4) = 0;
     *(u32*)(ped + 0x280) = 0;
-    FUN_0020ed50(ped, 0, NULL, 0, 0);
+    CPed_SetWaitState(ped, 0, NULL, 0, 0);
     CWorld_Add(ped);
     FUN_00210720(ped);
 }

@@ -278,7 +278,7 @@ extern u8 D_004D3D40[];
 extern u8 MusicManager[] __asm__("D_004E41E0");
 extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
 extern u8 AudioManager[] __asm__("D_00514A90");
-extern u8 D_0051F420[];
+extern u8 gStreamingHeap[] __asm__("D_0051F420");
 extern u8 D_006F4FD4;
 
 void FUN_00128ef8(void);
@@ -309,7 +309,7 @@ void FUN_002e5f50(void*, s32);
 void FUN_002f4ca8(void);
 void FUN_002f4cc0(void);
 s32 FUN_003679d8(void*, void*);
-void FUN_00392f10(void*);
+void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
 s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
 void FUN_003bb4e0(void*, s32);
 void FUN_003bb670(void*, s32, void*);
@@ -1339,7 +1339,7 @@ s32 ScriptCmd_StopCharAction(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
     CPed* ped = (CPed*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     if (ped->m_nActionState == 11) {
-        FUN_00392f10(ped);
+        CPed_RestorePreviousState(ped);
         FUN_002097b8(ped);
     }
     return 0;
@@ -1419,7 +1419,7 @@ void ClearZoneBuildings(u32 zoneIndex) {
     if (slot->unk44 != 0) {
         FUN_00128ef8();
         FUN_002e5f50(&slot->unk44, 1);
-        HeapFree(D_0051F420, slot->unk44);
+        HeapFree(gStreamingHeap, slot->unk44);
         slot->unk44 = 0;
     }
 }

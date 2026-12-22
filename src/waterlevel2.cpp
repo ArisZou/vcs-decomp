@@ -357,7 +357,7 @@ extern "C" {
     void FUN_002721f8(void);
     void FUN_00317900(void);
     void FUN_00447548(void);
-    s32 FUN_00367880(void*, const void*);
+    s32 CTheZones_GetLevelFromPosition(void*, const void*) __asm__("FUN_00367880");
     void FUN_0026a388(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
     void FUN_0026a530(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
     void FUN_0026a6e0(f32, f32, f32, f32, f32, f32, f32, CPathFind*, u8, u8);
@@ -2855,7 +2855,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370f50);
 // CRestart::FindClosestHospitalRestartPoint (logic-verified against SLUS_215.90)
 void CRestart_FindClosestHospitalRestartPoint(const CVectorPad* pos,
                                               CVectorPad* outPos, f32* outHeading) {
-    s32 zone = FUN_00367880(TheZones, pos);
+    s32 zone = CTheZones_GetLevelFromPosition(TheZones, pos);
 
     if (D_004CD5F0 != 0) {
         outPos->x = D_006F43D0[0];
@@ -2871,7 +2871,7 @@ void CRestart_FindClosestHospitalRestartPoint(const CVectorPad* pos,
     u16 bestIndex = NUM_RESTART_POINTS;
     if (D_004CD5EC != 0) {
         for (u16 i = 0; i < D_004CD5EC; i++) {
-            s32 sampleZone = FUN_00367880(TheZones, &D_006F42D0[i]);
+            s32 sampleZone = CTheZones_GetLevelFromPosition(TheZones, &D_006F42D0[i]);
             bool matches;
             if (D_004CD3B8 == 0) {
                 matches = (sampleZone == zone) || (zone == 0);
@@ -2935,7 +2935,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370fb0);
 // CRestart::FindClosestPoliceRestartPoint (logic-verified against SLUS_215.90)
 void CRestart_FindClosestPoliceRestartPoint(const CVectorPad* pos,
                                              CVectorPad* outPos, f32* outHeading) {
-    s32 zone = FUN_00367880(TheZones, pos);
+    s32 zone = CTheZones_GetLevelFromPosition(TheZones, pos);
 
     if (D_004CD5F0 != 0) {
         outPos->x = D_006F43D0[0];
@@ -2951,7 +2951,7 @@ void CRestart_FindClosestPoliceRestartPoint(const CVectorPad* pos,
     u16 bestIndex = NUM_RESTART_POINTS;
     if (D_004CD5EE != 0) {
         for (u16 i = 0; i < D_004CD5EE; i++) {
-            s32 sampleZone = FUN_00367880(TheZones, &D_006F4350[i]);
+            s32 sampleZone = CTheZones_GetLevelFromPosition(TheZones, &D_006F4350[i]);
             s32 targetZone = (D_004CD3B9 != 0)
                                  ? static_cast<s32>(D_004CD3B9)
                                  : zone;

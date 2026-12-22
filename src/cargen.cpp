@@ -122,7 +122,7 @@ extern "C" {
     s32 FUN_00472e20(void* pool, void* item);
     void* FUN_003f3370(CVehicle* veh);
     void* FUN_003f3348(void* veh);
-    s32 FUN_00478928(void* pool, void* item);
+    s32 CPool_GetIndex(void* pool, void* item) __asm__("FUN_00478928");
     void FUN_002d13d0(void* autoPilot, s32 nodeIndex, f32* out);
     void FUN_001988a8(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2);
     void FUN_00473e30(void);
@@ -298,7 +298,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
     s32 FUN_003cc0e8(s32 idx);
-    s32 FUN_00367880(void* zones, const CVectorPad* pos);
+    s32 CTheZones_GetLevelFromPosition(void* zones, const CVectorPad* pos) __asm__("FUN_00367880");
     void FUN_00368260(void* zones, CVectorPad* pos, void* outZone);
     s32 FUN_00432788(void* zone);
     s32 FUN_00432a38(s32 rating);
@@ -736,7 +736,7 @@ s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) {
                                   *reinterpret_cast<f32*>(&ScriptParams[1]),
                                   *reinterpret_cast<f32*>(&ScriptParams[2]),
                                   *reinterpret_cast<f32*>(&ScriptParams[3]))) {
-                handle = FUN_00478928(ms_pVehiclePool, veh);
+                handle = CPool_GetIndex(ms_pVehiclePool, veh);
                 veh->m_nVehicleCreatedBy = MISSION_VEHICLE;
                 CCarCtrl_NumMissionCars++;
                 CCarCtrl_NumRandomCars--;
@@ -1053,7 +1053,7 @@ s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
     veh->AutoPilot.m_aPathNodeInfo[1].m_nLane = 0;
     veh->m_bEngineOn = 0;
 
-    veh->m_nZoneLevel = static_cast<s8>(FUN_00367880(TheZones, &pos));
+    veh->m_nZoneLevel = static_cast<s8>(CTheZones_GetLevelFromPosition(TheZones, &pos));
     CWorld_Add(veh);
     return 0;
 }
@@ -1780,7 +1780,7 @@ s64 CommandGetRandomCarOfTypeInArea(CRunningScript* script) {
                 veh->m_nVehicleCreatedBy == 1 &&
                 veh->IsWithinArea(*(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1],
                                   *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3])) {
-                handle = FUN_00478928(pool, veh);
+                handle = CPool_GetIndex(pool, veh);
             }
         }
     }
@@ -2105,7 +2105,7 @@ s64 Script_GetRandomCarInArea(CRunningScript* script) {
         if (veh != NULL) {
             f32* area = reinterpret_cast<f32*>(ScriptParams);
             if (veh->IsWithinArea(area[0], area[1], area[2], area[3])) {
-                handle = FUN_00478928(ms_pVehiclePool, veh);
+                handle = CPool_GetIndex(ms_pVehiclePool, veh);
             }
         }
     }
@@ -2128,7 +2128,7 @@ s64 Script_GetCarLastDamageEntity(CRunningScript* script) {
         if (veh->m_pLastDamageEntity == NULL) {
             ScriptParams[0] = -1;
         } else {
-            ScriptParams[0] = FUN_00478928(ms_pVehiclePool, veh->m_pLastDamageEntity);
+            ScriptParams[0] = CPool_GetIndex(ms_pVehiclePool, veh->m_pLastDamageEntity);
             veh->m_pLastDamageEntity = NULL;
         }
     }
@@ -2308,7 +2308,7 @@ s64 GetRandomCarInArea(CRunningScript* script) {
                     veh->m_nVehicleCreatedBy == 1 &&
                     veh->IsWithinArea(*(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1],
                                       *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3])) {
-                    handle = FUN_00478928(pool, veh);
+                    handle = CPool_GetIndex(pool, veh);
                 }
             }
         }
@@ -2766,7 +2766,7 @@ s64 ScriptCmd_GetVehicleAttachedToCar(CRunningScript* script) {
     if (entity == NULL || !entity->IsVehicle()) {
         ScriptParams[0] = -1;
     } else {
-        ScriptParams[0] = FUN_00478928(ms_pVehiclePool, entity);
+        ScriptParams[0] = CPool_GetIndex(ms_pVehiclePool, entity);
     }
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
@@ -3175,7 +3175,7 @@ void CCarGenerator::DoInternalProcessing() {
     }
 
     FUN_0036ed60((s32)pVehicle->m_pRwObject, 0);
-    m_nVehicleHandle = FUN_00478928(CPools::GetVehiclePool(), pVehicle);
+    m_nVehicleHandle = CPool_GetIndex(CPools::GetVehiclePool(), pVehicle);
     m_nTimer = FUN_003d9470();
     if (m_nUsesRemaining == 0) {
         D_004CD618--;

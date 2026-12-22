@@ -966,7 +966,7 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         s32 file = FUN_002206f0(static_cast<char*>(str.m_pData));
         s32 size = FUN_00220750(file);
         FUN_003cc030(size);
-        void* buf = HeapAlloc(D_0051F420, size);
+        void* buf = HeapAlloc(gStreamingHeap, size);
         FUN_00220778(file, buf, size);
         FUN_00220710(file);
         FUN_003a5f60(buf, txdSlot);

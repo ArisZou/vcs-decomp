@@ -240,7 +240,7 @@ extern "C" {
     extern CWorld2TextState D_004E5C20;
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern f32 mod_Buoyancy __asm__("D_006F3F20");
-    extern f32 D_006F4500;
+    extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
     extern u8 TheCamera_Cams[] __asm__("D_006F4540");

@@ -78,7 +78,7 @@ extern u16 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u8* D_0048A040;
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-extern f32 D_006F4500;
+extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
 extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
 extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
@@ -136,7 +136,7 @@ s32 CEntity_GetIsOnScreen(s32 ent) __asm__("FUN_003c4318");
 s32 IsPedPlayer(s32 ped) __asm__("FUN_0020c310");
 s32 FUN_001ffa80(CPed* ped);
 s32 IsPedInVehicle(CPed* ped) __asm__("FUN_00219d50");
-s32 FUN_002a9e08(void);
+s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
 s32 FUN_0036ed68(RwObject* obj);
 f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
@@ -179,8 +179,8 @@ void FUN_00479418(void*, s32);
 s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
 s32 FUN_00406e18(f32 radius, const CVector* pos, s32 maxCount, void* out);
 f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
-s32 FUN_003816f8(f32, void*, const CVector*, void*);
-void FUN_0020ed50(s32, s32, s32, s32, s32);
+s32 CCamera_IsSphereVisible(f32, void*, const CVector*, void*) __asm__("FUN_003816f8");
+void CPed_SetWaitState(s32, s32, s32, s32, s32) __asm__("FUN_0020ed50");
 void CPed_SetWanderPath(s32, s8) __asm__("FUN_00206568");
 s32 CWorld_GetIsLineOfSightClear(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 void FUN_00211868(s32, s32);
@@ -511,7 +511,7 @@ void CPopulation_ManagePopulation(void) {
             if (ped->m_nPedState == 0x3A) {
                 if (age > 30000) {
                     ped->bFadeOut = true;
-                } else if (FUN_002a9e08() && age > 15000) {
+                } else if (CDarkel_FrenzyOnGoing() && age > 15000) {
                     ped->bFadeOut = true;
                 }
             }
@@ -858,7 +858,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             }
         }
     }
-    if (FUN_002a9e08() != 0) {
+    if (CDarkel_FrenzyOnGoing() != 0) {
         rainFactor = 1.0f;
     }
 
@@ -873,7 +873,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         areaMult = D_0048A67C + D_0048A67C;
         if (areaMult >= 1.0f) areaMult = 1.0f;
     }
-    if (FUN_002a9e08() != 0) {
+    if (CDarkel_FrenzyOnGoing() != 0) {
         areaMult = 1.0f;
     }
 
@@ -993,7 +993,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
     if (pedType >= 7 && pedType <= 15 && isSecurity == 0) {
         if (FindPlayerPed() != 0) {
             CGangInfo* gang = reinterpret_cast<CGangInfo*>(D_006F3CA8) + (pedType - 7);
-            if (gang->m_nUnknown1A != 0 && FUN_002a9e08() == 0) {
+            if (gang->m_nUnknown1A != 0 && CDarkel_FrenzyOnGoing() == 0) {
                 u16 gangRadius = (u16)gang->m_nUnknown18;
                 s32 nearbyCount = 0;
                 s32 pp = FindPlayerPed();
@@ -1079,7 +1079,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         }
 
         s32 safe = 1;
-        if (FUN_003816f8(2.0f, &TheCamera, &spawnPos,
+        if (CCamera_IsSphereVisible(2.0f, &TheCamera, &spawnPos,
                          reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
             f32 dx = spawnPos.x - playerCentre.x;
             f32 dy = spawnPos.y - playerCentre.y;
@@ -1126,7 +1126,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             newPed->m_fRotationCur = ang;
             newPed->m_fRotationDest = ang;
             FUN_00443bc8(GetRandomNumber(), 2);
-            FUN_0020ed50(reinterpret_cast<s32>(newPed), 0x1C, 0, 0, 0);
+            CPed_SetWaitState(reinterpret_cast<s32>(newPed), 0x1C, 0, 0, 0);
         } else {
             CPed_SetWanderPath(reinterpret_cast<s32>(newPed),
                          (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
@@ -1286,7 +1286,7 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b2908);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 CPed* CPopulation_AddDeadPedInFrontOfCar(const CVector* pos, CVehicle* pCulprit) {
-    if (FUN_003816f8(2.0f, &TheCamera, pos, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
+    if (CCamera_IsSphereVisible(2.0f, &TheCamera, pos, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
         CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
         f32 dx = pos->x - playerPed->GetPosition().x;
         f32 dy = pos->y - playerPed->GetPosition().y;
@@ -1941,7 +1941,7 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b4600);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const CVector& coors) {
-    if (FUN_003816f8(3.0f, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
+    if (CCamera_IsSphereVisible(3.0f, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
         CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
         f32 dx = coors.x - playerPed->GetPosition().x;
         f32 dy = coors.y - playerPed->GetPosition().y;
@@ -2046,7 +2046,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
     if (pedAmount <= 1) return;
     f32 stepAngle = 6.2831855f / (f32)pedAmount;
     f32 radius = sqrtf(0.5f / (1.0f - GameCos(stepAngle)));
-    if (FUN_003816f8(radius, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
+    if (CCamera_IsSphereVisible(radius, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
         CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
         f32 dx = coors.x - playerPed->GetPosition().x;
         f32 dy = coors.y - playerPed->GetPosition().y;
@@ -2164,7 +2164,7 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
     s32 pedAmount = (s32)((FUN_00443bc8(GetRandomNumber(), 4) << 1) >> 32) + 3;
     f32 stepAngle = 6.2831855f / (f32)pedAmount;
     f32 radius = sqrtf(0.5f / (1.0f - GameCos(stepAngle)));
-    if (FUN_003816f8(radius, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
+    if (CCamera_IsSphereVisible(radius, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
         CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
         f32 dx = coors.x - playerPed->GetPosition().x;
         f32 dy = coors.y - playerPed->GetPosition().y;
@@ -2266,7 +2266,7 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b52e8);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 womanModel, const CVector& coors) {
     if (manType != 4 || womanType != 5) return;
-    if (FUN_003816f8(1.5f, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
+    if (CCamera_IsSphereVisible(1.5f, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
         CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
         f32 dx = coors.x - playerPed->GetPosition().x;
         f32 dy = coors.y - playerPed->GetPosition().y;

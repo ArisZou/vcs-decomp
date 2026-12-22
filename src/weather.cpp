@@ -41,7 +41,7 @@ extern "C" {
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
-    extern u16 D_004CD2C4;
+    extern u16 ms_nGameClockSeconds __asm__("D_004CD2C4");
     extern f32 WetRoads __asm__("D_004CD13C");
     extern f32 Rain __asm__("D_004CD144");
     extern f32 CloudCoverage __asm__("D_004CD2C8");
@@ -184,7 +184,7 @@ void CWeather_Init(void) {
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_Update(void) {
-    f32 fNewInterpolation = (ms_nGameClockMinutes + static_cast<u8>(D_004CD2C4) * (1.0f / 60.0f)) * (1.0f / 60.0f);
+    f32 fNewInterpolation = (ms_nGameClockMinutes + static_cast<u8>(ms_nGameClockSeconds) * (1.0f / 60.0f)) * (1.0f / 60.0f);
     if (fNewInterpolation < D_004CD2F0) {
         OldWeatherType = NewWeatherType;
         if (D_004CD608 < 0) {

@@ -145,7 +145,7 @@ extern "C" {
     void FUN_002a9568(void);
     void FUN_002a9578(void);
     u16 FUN_002a9df8(void);
-    bool FUN_002a9e08(void);
+    bool CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     void FUN_002a9e20(void);
     void FUN_002aa040(void);
     void FUN_002aa820(void);
@@ -402,7 +402,7 @@ bool CDarkel::FrenzyOnGoing(void) {
     return CDarkel::Status == KILLFRENZY_ONGOING;
 }
 #else
-bool FUN_002a9e08(void) {
+extern "C" bool FUN_002a9e08(void) {
     return D_004CD4CA == 1;
 }
 #endif

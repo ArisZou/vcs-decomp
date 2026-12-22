@@ -118,7 +118,7 @@ extern "C" {
     void FUN_00215928(void*, u32, u32, s32);
     void FUN_001fea30(void*, void*);
     s64 FUN_00261280(void*);
-    void FUN_00392f10(void*);
+    void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
     s64 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void FUN_0020a3b8(f32, void*, void*, s32, s32);
     s64 FUN_003e9930(void*, void*);

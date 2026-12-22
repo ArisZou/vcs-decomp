@@ -50,7 +50,7 @@ extern "C" {
     extern u8 D_004CD180;
     extern u8 D_004CD2D2;
     extern u8 D_004CD2D3;
-    extern u8 D_00489F80;
+    extern u8 CGame_nastyGame __asm__("D_00489F80");
     extern void* gAnimManager __asm__("D_0048F048");
     extern u8 D_004CD2DC;
     extern u32 D_004CD474;
@@ -171,7 +171,7 @@ extern "C" {
     void FUN_001eedf0(void*, s32);
     void FUN_001effb0(void*);
     void FUN_001f0d68(void*, void*, s32, s32, s32);
-    void FUN_001f0e48(void*);
+    void CPed_ClearLookFlag(void*) __asm__("FUN_001f0e48");
     void FUN_001f13d0(void*);
     s32 FUN_001fda78(void*);
     void FUN_00200238(void*, s32);
@@ -220,7 +220,7 @@ extern "C" {
     s8 FUN_00369258(f32, f32);
     s32 FUN_00392cb0(void*);
     s32 FUN_00392da0(f32, void*);
-    void FUN_00392f10(void*);
+    void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
     CScriptPathVec FUN_003ab978(s16);
     void FUN_003bb4e0(CPed*, s32);
     s32 CEntity_GetIsOnScreen(void*) __asm__("FUN_003c4318");
@@ -2915,7 +2915,7 @@ void CBulletInfo::Update() {
                     vecNewPos = point.m_vecPosition;
                 }
 
-                if (D_00489F80 != 0) {
+                if (CGame_nastyGame != 0) {
                     CVectorPad bloodDir;
                     bloodDir.x = (point.m_vecPosition.x - pPed->m_matrix.pos.x) * 0.01f;
                     bloodDir.y = (point.m_vecPosition.y - pPed->m_matrix.pos.y) * 0.01f;

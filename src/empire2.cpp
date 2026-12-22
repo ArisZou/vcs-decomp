@@ -68,7 +68,7 @@ struct EmpireAircraftTrackEntry {
 extern "C" {
     extern u8 D_004B45A8[];
     extern GsBuffer00520F90 D_00520F90;
-    extern s32 D_00488308;
+    extern s32 GsRegQueueCount __asm__("D_00488308");
     extern u64 D_00729510[];
     extern GsRegPair D_00729510Regs[] __asm__("D_00729510");
     s32 FindEmpireSiteIndex(CEmpireMgr* mgr, const CVector* pos) __asm__("FUN_002e4ae0");
@@ -274,7 +274,7 @@ extern "C" {
     extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 TheCamera[] __asm__("D_006F44D0");
-    extern f32 D_006F4500;
+    extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern void* gAnimManager __asm__("D_0048F048");
     extern s32 D_00520620;
@@ -287,8 +287,8 @@ extern "C" {
     extern s32 D_004CD55C;
     extern EmpireAircraftTrackEntry D_0051F580[];
     extern LimbMovementInfo D_004881D8;
-    extern u8* D_0048F050;
-    extern u8 D_0051F420[];
+    extern u8* gpEmpireMgr __asm__("D_0048F050");
+    extern u8 gStreamingHeap[] __asm__("D_0051F420");
     extern CStreamingPointerMap D_0051F558;
     extern LimbMovementInfo D_004881C0;
     extern s32 D_00488178[];
@@ -535,7 +535,7 @@ void DestroyEmpireMgr(CEmpireMgr* mgr, u32 flags) {
     }
 
     mgr->m_pVtable = D_00490958;
-    D_0048F050 = NULL;
+    gpEmpireMgr = NULL;
     mgr->m_pVtable = D_0048F098;
     if (flags & 1) {
         FreeMemory(mgr);
@@ -807,10 +807,10 @@ u32 GetEmpireSiteColour(const s32* siteOwner) {
         SetRGBA(reinterpret_cast<CRGBA*>(&color), 0x8C, 0xFF, 0x8C, 0xFF);
         return color.color32;
     }
-    if (D_0048F050 == NULL) {
+    if (gpEmpireMgr == NULL) {
         FUN_0046ffb8();
     }
-    const u32* gangColours = reinterpret_cast<const u32*>(D_0048F050 + 0x120);
+    const u32* gangColours = reinterpret_cast<const u32*>(gpEmpireMgr + 0x120);
     return gangColours[*siteOwner];
 }
 #else
@@ -820,10 +820,10 @@ extern "C" u32 FUN_002e4cb8(s32* self) {
         SetRGBA(&color, 0x8C, 0xFF, 0x8C, 0xFF);
         return *(u32*)&color;
     }
-    if (D_0048F050 == NULL) {
+    if (gpEmpireMgr == NULL) {
         FUN_0046ffb8();
     }
-    return *(u32*)(D_0048F050 + 0x120 + (*self) * 4);
+    return *(u32*)(gpEmpireMgr + 0x120 + (*self) * 4);
 }
 #endif
 
@@ -1142,7 +1142,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void EnsureStreamingMemory(u32 target, s64 force) {
-    CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(D_0051F420);
+    CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(gStreamingHeap);
     u32 current = FUN_002bbb00(heap);
     if (current >= target) {
         return;
@@ -1210,7 +1210,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CStreaming::RelocatePointers(void) {
-    CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(D_0051F420);
+    CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(gStreamingHeap);
     CStreamingPointerMap* map = &D_0051F558;
     u32* movedKeysBegin = NULL;
     u32* movedKeysEnd = NULL;
@@ -1367,7 +1367,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5900);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CStreaming::RegisterPointer(void* ptr, s32 category, bool flag) {
-    CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(D_0051F420);
+    CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(gStreamingHeap);
     if (flag ||
         (*reinterpret_cast<u32*>(ptr) - reinterpret_cast<u32>(heap->m_heapStart)) < heap->m_totalSize) {
         CStreamingPointerMap* map = &D_0051F558;
@@ -1468,7 +1468,7 @@ extern "C" void FUN_002e6218(void) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CStreaming::InitPointerMap(s64 init, s64 magic) {
     if (magic == 0xFFFF && init != 0) {
-        ResetStreamingAllocator(reinterpret_cast<CSimpleAllocator*>(D_0051F420));
+        ResetStreamingAllocator(reinterpret_cast<CSimpleAllocator*>(gStreamingHeap));
         CStreamingPointerMap* map = &D_0051F558;
         map->m_unk01 = 0;
         map->m_unk02 = 0;
@@ -3721,10 +3721,10 @@ void RenderEmpireMapRender(EmpireMapRender* self) {
     }
 
     u8 alpha = self->m_nAlpha;
-    s32 idx = D_00488308;
+    s32 idx = GsRegQueueCount;
     D_00729510[idx * 2] = (static_cast<u64>(alpha >> 1) << 32) | 100;
     D_00729510[idx * 2 + 1] = 0x42;
-    D_00488308 = idx + 1;
+    GsRegQueueCount = idx + 1;
 
     FUN_002f5ea0(self->m_nColor);
     FUN_002f8028();
@@ -5485,14 +5485,14 @@ void RenderColourOverlay(u32 color) {
 
     FUN_002f6968(0, psm, (u32)(width >> 6), tw, th, 0, (u32)(a << 11));
 
-    s32 idx = D_00488308;
+    s32 idx = GsRegQueueCount;
     D_00729510Regs[idx].val = 0x30003;
     D_00729510Regs[idx].reg = 0x47;
     D_00729510Regs[idx + 1].val = 0x15C;
     D_00729510Regs[idx + 1].reg = 0;
     D_00729510Regs[idx + 2].val = ((u64)((color >> 25) & 0x7F) << 32) | 0x64;
     D_00729510Regs[idx + 2].reg = 0x42;
-    D_00488308 = idx + 3;
+    GsRegQueueCount = idx + 3;
     FUN_002f7908();
 
     u32 numStrips = ((u32)width >> 5) + 1;
@@ -5540,10 +5540,10 @@ void RenderColourOverlay(u32 color) {
     }
 
     FUN_002f72c8(0, texBase << 11, unkA0, 0);
-    idx = D_00488308;
+    idx = GsRegQueueCount;
     D_00729510Regs[idx].val = 0x50003;
     D_00729510Regs[idx].reg = 0x47;
-    D_00488308 = idx + 1;
+    GsRegQueueCount = idx + 1;
     FUN_002f7908();
     FUN_002f9ce8();
 }

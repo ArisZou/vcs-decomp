@@ -5,7 +5,7 @@ extern "C" {
     extern f32 D_004CD114;
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
-    extern u16 D_004CD2C4;
+    extern u16 ms_nGameClockSeconds __asm__("D_004CD2C4");
     extern u32 CClock_ms_nMillisecondsPerGameMinute __asm__("D_004CD344");
     extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
     extern s32 D_004CD34C;
@@ -54,7 +54,7 @@ void CClock::Initialise(u32 msPerGameMinute) {
     CClock_ms_nLastClockTick = GetTimeInMilliseconds();
     ms_nGameClockHours = 12;
     ms_nGameClockMinutes = 0;
-    D_004CD2C4 = 0;
+    ms_nGameClockSeconds = 0;
     D_004CD34C = 0;
     D_004CD114 = 1.0f;
 }
@@ -63,7 +63,7 @@ void CClock::SetGameClock(u8 hours, u8 minutes) {
     CClock_ms_nLastClockTick = GetTimeInMilliseconds();
     ms_nGameClockHours = hours % 24;
     ms_nGameClockMinutes = minutes % 60;
-    D_004CD2C4 = 0;
+    ms_nGameClockSeconds = 0;
 }
 
 u32 CClock::GetGameClockMinutesUntil(u8 hours, u8 minutes) {
@@ -81,7 +81,7 @@ void FUN_00228700(u32 msPerGameMinute) {
     CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     ms_nGameClockHours = 12;
     ms_nGameClockMinutes = 0;
-    D_004CD2C4 = 0;
+    ms_nGameClockSeconds = 0;
     D_004CD34C = 0;
     D_004CD114 = 1.0f;
 }
@@ -90,7 +90,7 @@ void FUN_00228750(u8 hours, u8 mins) {
     CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     ms_nGameClockHours = hours % 24;
     ms_nGameClockMinutes = mins % 60;
-    D_004CD2C4 = 0;
+    ms_nGameClockSeconds = 0;
 }
 
 u32 FUN_002287a8(u8 hours, u8 mins) {
@@ -142,7 +142,7 @@ void CClock::Update(void) {
             }
         }
     }
-    D_004CD2C4 = 60 * (GetTimeInMilliseconds() - CClock_ms_nLastClockTick) / CClock_ms_nMillisecondsPerGameMinute;
+    ms_nGameClockSeconds = 60 * (GetTimeInMilliseconds() - CClock_ms_nLastClockTick) / CClock_ms_nMillisecondsPerGameMinute;
 }
 #else
 s32 FUN_002287e8(u8 hourA, u8 hourB) {
@@ -185,7 +185,7 @@ void FUN_00228840(void) {
             }
         }
     }
-    D_004CD2C4 = 60 * (GetTimeInMilliseconds() - CClock_ms_nLastClockTick) / CClock_ms_nMillisecondsPerGameMinute;
+    ms_nGameClockSeconds = 60 * (GetTimeInMilliseconds() - CClock_ms_nLastClockTick) / CClock_ms_nMillisecondsPerGameMinute;
 }
 #endif
 
@@ -198,14 +198,14 @@ void FUN_002289a0(void) {
 void CClock::StoreClock(void) {
     D_004CD350 = ms_nGameClockHours;
     D_004CD351 = ms_nGameClockMinutes;
-    D_004CD352 = D_004CD2C4;
+    D_004CD352 = ms_nGameClockSeconds;
     D_004CD34C = 1;
 }
 #else
 void FUN_002289f0(void) {
     D_004CD350 = ms_nGameClockHours;
     D_004CD351 = ms_nGameClockMinutes;
-    D_004CD352 = D_004CD2C4;
+    D_004CD352 = ms_nGameClockSeconds;
     D_004CD34C = 1;
 }
 #endif
@@ -214,12 +214,12 @@ void FUN_002289f0(void) {
 void CClock::RestoreClock(void) {
     ms_nGameClockHours = D_004CD350;
     ms_nGameClockMinutes = D_004CD351;
-    D_004CD2C4 = D_004CD352;
+    ms_nGameClockSeconds = D_004CD352;
 }
 #else
 void FUN_00228a30(void) {
     ms_nGameClockHours = D_004CD350;
     ms_nGameClockMinutes = D_004CD351;
-    D_004CD2C4 = D_004CD352;
+    ms_nGameClockSeconds = D_004CD352;
 }
 #endif

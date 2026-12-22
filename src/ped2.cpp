@@ -61,7 +61,7 @@ extern "C" {
     void FUN_0020a3b8(f32 blend, f32 unk, void* ped, s32 animId, s32 flag);
     void* FUN_003fe718(void);
     s32 FUN_00400370(void* mgr, void* ped, s32 a);
-    void FUN_0020ed50(void* ped, s32 a, void* b, s32 c, s32 d);
+    void CPed_SetWaitState(void* ped, s32 a, void* b, s32 c, s32 d) __asm__("FUN_0020ed50");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     s32 FUN_002118b0(void* ped, void* ent, ...);
@@ -171,7 +171,7 @@ extern "C" {
     void* FUN_00218990(void* ped);
     void FUN_002071a0(f32 a, void* ped, void* pos, s32 b, void* ent, s32 c, s32 d);
     CEntity* CWorld_TestSphereAgainstWorld(f32 r, void* pos, void* ignore, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6) __asm__("FUN_00197908");
-    void FUN_00392f10(void* ped);
+    void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
     void FUN_003bc8f8(void* ped);
     s32 CWorld_GetIsLineOfSightClear(void* pos1, void* pos2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     void FUN_0027a2a8(void* ped);
@@ -230,7 +230,7 @@ extern "C" {
     void FUN_002c0ec0(void* weapon);
     void FUN_002c0dc0(void* weapon, s32 type, s32 ammo);
     void* FUN_00237fb0(void* ped);
-    s32 FUN_002a9e08(void);
+    s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     void FUN_0038ad60(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, void* ent);
     void FUN_003c3250(void* ent);
     s32 FUN_002d1f38(void* pos, void* out1, void* out2);
@@ -246,7 +246,7 @@ extern "C" {
     void FUN_0039ec18(void);
     void FUN_001d0820(void* ped);
     void FUN_00303800(void* out, void* veh, s32 door, void* ped);
-    void FUN_001f0e48(void* ped);
+    void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
     void FUN_001f13d0(void* ped);
     void FUN_00392e68(void* ped);
     void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
@@ -328,7 +328,7 @@ extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* D_0048916C;
 extern void* D_00489190;
 extern void* D_00489194;
-extern s32 D_00489F80;
+extern s32 CGame_nastyGame __asm__("D_00489F80");
 extern u8* D_0048A040;
 extern s32 D_0048A4C0[];
 extern s32 D_0048A638;
@@ -363,7 +363,7 @@ extern f32 D_004FF1B4;
 extern f32 D_004FF1B8;
 extern u8 AudioManager __asm__("D_00514A90");
 extern u8 DMAudio __asm__("D_00520D60");
-extern f32 D_006F4500;
+extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
 extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
 extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
@@ -447,7 +447,7 @@ void CPed::ProcessControl() {
 
     if (m_nPedState == PED_DEAD) {
         FUN_0014f420(this);
-        if (D_00489F80 != 0 && !m_bIsInWater) {
+        if (CGame_nastyGame != 0 && !m_bIsInWater) {
             f32 checkRadius = 0.0f;
             u32 deadTime = m_snTimeInMilliseconds - m_nDeathTime;
             if (deadTime >= 2000) {
@@ -574,7 +574,7 @@ void CPed::ProcessControl() {
             FUN_00400370(FUN_003fe718(), this, reinterpret_cast<u32>(m_attractor)) == 0) {
             CEntity* collidingEnt = m_pDamageEntity;
             if (m_nPanicCounter == 0x32 && IsPedInControl()) {
-                FUN_0020ed50(this, 0xC, NULL, 0, 0);
+                CPed_SetWaitState(this, 0xC, NULL, 0, 0);
                 pedFlags0 = m_nPedFlags0;
             } else if (collidingEnt != NULL) {
                 u32 entityType = (collidingEnt->m_nFlags >> 1) & 7;
@@ -633,9 +633,9 @@ void CPed::ProcessControl() {
                                             if (m_nPedType == 6 && m_nWaitState != 0xD) {
                                                 m_nUnk944++;
                                             }
-                                            FUN_0020ed50(this, 0xD, NULL, 0, 0);
+                                            CPed_SetWaitState(this, 0xD, NULL, 0, 0);
                                         } else {
-                                            FUN_0020ed50(this, 0x10, NULL, 0, 0);
+                                            CPed_SetWaitState(this, 0x10, NULL, 0, 0);
                                             m_headingRate = 0.0f;
                                             CPed_SetLookFlag(this, m_pedInObjective, 1, 0, 0);
                                             FUN_00203a70(selfBytes, 3000);
@@ -657,7 +657,7 @@ void CPed::ProcessControl() {
                                         }
                                         if (assoc != NULL && assoc->m_fBlendAmount > 0.9f &&
                                             (assoc->m_nFlags & 1) != 0) {
-                                            FUN_0020ed50(this, 9, NULL, 0, 0);
+                                            CPed_SetWaitState(this, 9, NULL, 0, 0);
                                         }
                                     }
                                     if (m_nPedState == 8) {
@@ -674,7 +674,7 @@ void CPed::ProcessControl() {
                                         m_nLookTimer = m_snTimeInMilliseconds + 0x9C4;
                                         CEntity_RegisterReference(collidingEnt, &m_pLookEntity);
                                         if (m_nWaitState != 9) {
-                                            FUN_0020ed50(this, 10, NULL, 0, 0);
+                                            CPed_SetWaitState(this, 10, NULL, 0, 0);
                                         }
                                         m_nPedStateTimer = m_snTimeInMilliseconds + 5000;
                                         FUN_00205df8(this);
@@ -1580,7 +1580,7 @@ void CPed::ProcessControl() {
             if (fire == NULL) {
                 FUN_002190c0(this, 0);
                 CPed_SetWanderPath(this, 0);
-                FUN_0020ed50(this, 0x14, NULL, 0, 0);
+                CPed_SetWaitState(this, 0x14, NULL, 0, 0);
             } else if (m_fleeTimer < m_snTimeInMilliseconds && fire[1] == 0) {
                 FUN_002be8d0(fire);
             } else {
@@ -1667,7 +1667,7 @@ void CPed::ProcessControl() {
 
     FUN_001f4a70(this);
     SetMoveAnim(0);
-    if (((m_nPedFlags0 & 0x8000000ULL) != 0 || m_nField78F != 0) && D_00489F80 != 0) {
+    if (((m_nPedFlags0 & 0x8000000ULL) != 0 || m_nField78F != 0) && CGame_nastyGame != 0) {
         if (m_nField78F != 0) {
             m_nField78F--;
         }
@@ -3272,7 +3272,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 }
                 s32 waitTime = 0x5DC;
                 startedToRun = true;
-                FUN_0020ed50(ped, 0xF, &waitTime, 0, 0);
+                CPed_SetWaitState(ped, 0xF, &waitTime, 0, 0);
                 ped->SetMoveState(4);
             } else if (ped->m_objective == 0 && ped->CharCreatedBy != 2 &&
                        ped->m_nPedState == 1 && !ped->IsPlayer()) {
@@ -4108,7 +4108,7 @@ void CPed::RemoveWeaponWhenEnteringVehicle() {
     if (m_nStoredWeapon == 0x30) {
         m_nStoredWeapon = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
     }
-    if (hasSlot5Ammo && (FUN_002a9e08() == 0 || D_004CD324 == 0x2D)) {
+    if (hasSlot5Ammo && (CDarkel_FrenzyOnGoing() == 0 || D_004CD324 == 0x2D)) {
         CPed_SetCurrentWeapon(reinterpret_cast<u8*>(this), m_Weapons[5].m_eWeaponType);
         return;
     }
@@ -4344,7 +4344,7 @@ void CPed::Render() {
             return;
         }
         if (!bDontCullPedInVehicle) {
-            f32 dx = D_006F4500 - m_matrix.pos.x;
+            f32 dx = TheCamera_m_matrix_pos_x - m_matrix.pos.x;
             f32 dy = TheCamera_m_matrix_pos_y - m_matrix.pos.y;
             f32 dz = TheCamera_m_matrix_pos_z - m_matrix.pos.z;
             s32 vehType = m_pMyVehicle->m_vehType;
@@ -5235,8 +5235,8 @@ void CPed::StopLooking() {
 extern "C" {
 #else
 void FUN_00203ce8(u8* ped) {
-    FUN_00392f10(ped);
-    FUN_001f0e48(ped);
+    CPed_RestorePreviousState(ped);
+    CPed_ClearLookFlag(ped);
 }
 #endif
 

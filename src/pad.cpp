@@ -38,7 +38,7 @@ extern u8 TheCamera[] __asm__("D_006F44D0");
 extern f32 TheCamera_m_matrix_up_x __asm__("D_006F44E0");
 extern f32 TheCamera_m_matrix_up_y __asm__("D_006F44E4");
 extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
-extern f32 D_006F4500;
+extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
 extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
 extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
@@ -365,7 +365,7 @@ void FUN_002839d0(f32 x, f32 y, f32 z, u8* pad, s16 duration, u8 strength) {
             CGameState_Alloc();
         }
         if (*(s32*)(gGameState + 0x1C) == 0 && D_00489F90 == 0) {
-            f32 dx = D_006F4500 - x;
+            f32 dx = TheCamera_m_matrix_pos_x - x;
             f32 dy = TheCamera_m_matrix_pos_y - y;
             f32 dz = TheCamera_m_matrix_pos_z - z;
             if (sqrtf(dx * dx + dy * dy + dz * dz) < 70.0f) {

@@ -56,7 +56,7 @@ extern "C" {
     s32 FUN_00224e48(void* mgr, const char* name);
     void FUN_003f3790(void* veh);
     void FUN_003f3398(void* veh);
-    f32 FUN_0044a3c0(f32 a);
+    f32 Tan(f32 a) __asm__("FUN_0044a3c0");
     void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     s32 FUN_00369450(f32 mod, void* water, void* ent, CVector* outBuoy, CVector* outImp);
     f32 FUN_0044aa28(f32 base, f32 exp);
@@ -233,7 +233,7 @@ CBike* CBike::Construct(s32 modelIndex, u8 createdBy) {
     m_fRearForkLength = 0.0f;
     m_fFrontForkY = 0.0f;
     m_fFrontForkZ = 0.0f;
-    m_fFrontForkSlope = FUN_0044a3c0(mi->m_bikeSteerAngle * 0.017453294f);
+    m_fFrontForkSlope = Tan(mi->m_bikeSteerAngle * 0.017453294f);
 
     tHandlingData* handling = static_cast<tHandlingData*>(m_pHandlingData);
     m_fMass = handling->m_fMass;

@@ -25,7 +25,7 @@ extern u32 D_0048A628;
 extern void* D_00487AA8;
 extern u32 D_00486118;
 extern void* D_0048605C;
-extern void* D_0048F370;
+extern void* gpEmpireHudList __asm__("D_0048F370");
 extern u32 ScriptParams __asm__("D_0050DEF8");
 extern u32 D_00488060;
 void FUN_0042db40(void* p);
@@ -779,20 +779,20 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017e878);
 
 extern "C" {
 s32 FUN_0017e960(void) {
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_001067b8(D_0048F370);
+    FUN_001067b8(gpEmpireHudList);
     return 0;
 }
 }
 
 extern "C" {
 s32 FUN_0017e9a0(void) {
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00106908(D_0048F370);
+    FUN_00106908(gpEmpireHudList);
     return 0;
 }
 }

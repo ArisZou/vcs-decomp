@@ -15,7 +15,7 @@ extern void* D_0048F4FC;
 extern s32 D_004818C0;
 extern s32 D_004818BC;
 extern s32 D_004818B8;
-extern s32 D_00488308;
+extern s32 GsRegQueueCount __asm__("D_00488308");
 extern u8  D_004818AC;
 extern CPool* ms_pVehiclePool __asm__("D_00487A98");
 extern GsRegPair D_00729510[];
@@ -228,14 +228,14 @@ void FUN_00108f30(void* self) {
 // Logic-verified against ee-gcc2.95.3 (delay-slot scheduling on FUN_002d10b0 only)
 void FUN_00108f38(void* self) {
     FUN_002d0fa0(3, 0xff000000, 1);
-    D_00729510[D_00488308].reg = 0x47;
-    D_00729510[D_00488308].val = 0x30003;
-    D_00488308++;
+    D_00729510[GsRegQueueCount].reg = 0x47;
+    D_00729510[GsRegQueueCount].val = 0x30003;
+    GsRegQueueCount++;
     FUN_002f7908();
     FUN_002d10b0(0xffffffffff000000ULL);
-    D_00729510[D_00488308].reg = 0x47;
-    D_00729510[D_00488308].val = 0x50003;
-    D_00488308++;
+    D_00729510[GsRegQueueCount].reg = 0x47;
+    D_00729510[GsRegQueueCount].val = 0x50003;
+    GsRegQueueCount++;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108f38);
@@ -243,22 +243,22 @@ INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108f38);
 
 void FUN_00108ff0(void) {
     FUN_002d0fa0(3, 0xffffff, 0);
-    s32 idx = D_00488308;
+    s32 idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
     D_00729510[idx].val = 0x5c003;
     D_00729510[idx + 1].reg = 0x48;
     D_00729510[idx + 1].val = 0x5c003;
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
 }
 
 void FUN_00109070(void) {
     FUN_002d0fa0(3, 0xffffffff, 0);
-    s32 idx = D_00488308;
+    s32 idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
     D_00729510[idx].val = 0x58003;
     D_00729510[idx + 1].reg = 0x48;
     D_00729510[idx + 1].val = 0x58003;
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
     FUN_002f7908();
 }
 

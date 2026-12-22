@@ -276,7 +276,7 @@ extern "C" {
     s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s32 FUN_0040d450(void);
-    f32 FUN_0044a3c0(f32);
+    f32 Tan(f32) __asm__("FUN_0044a3c0");
     void* MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
     void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
@@ -817,13 +817,13 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         horizontalOffset = D_00487E44 * 0.017453294f;
     } else {
         f32 halfFovRad = FOV * 0.008726647f;
-        f32 tanHalfFov = FUN_0044a3c0(halfFovRad);
+        f32 tanHalfFov = Tan(halfFovRad);
         f32 xCross = (TheCamera.m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
         horizontalOffset = FUN_00449d60(xCross * tanHalfFov);
 
         f32 yCross = 0.5f - TheCamera.m_f3rdPersonCHairMultY;
         f32 invAspect = 1.0f / CDraw_ms_fAspectRatio;
-        f32 tanHalfFov2 = FUN_0044a3c0(halfFovRad);
+        f32 tanHalfFov2 = Tan(halfFovRad);
         verticalOffset = FUN_00449d60((yCross + yCross) * invAspect * tanHalfFov2);
         D_00487E3C = 0.0f;
     }
@@ -1107,7 +1107,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
             CVectorPad forward = targetPed->GetForward();
             CVectorPad cross = CrossProduct(normCameraDir, forward);
             CVectorPad ortho = CrossProduct(cross, normCameraDir);
-            f32 scale = cameraDirDistance * FUN_0044a3c0(FOV * 0.0065449853f);
+            f32 scale = cameraDirDistance * Tan(FOV * 0.0065449853f);
             CVectorPad scaledOrtho = ortho * scale;
             f32 forwardDot = DotProduct(forward, scaledOrtho);
 
@@ -1187,7 +1187,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
 
     CWorld_pIgnoreEntity = NULL;
-    FUN_0044a3c0(FOV * 0.008726647f);
+    Tan(FOV * 0.008726647f);
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
@@ -1708,7 +1708,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
 
     CWorld_pIgnoreEntity = NULL;
-    FUN_0044a3c0(FOV * 0.008726647f);
+    Tan(FOV * 0.008726647f);
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
@@ -2323,7 +2323,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
     CWorld_pIgnoreEntity = NULL;
 
-    f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
+    f32 tanHalfFov = Tan(FOV * 0.008726647f);
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
@@ -2364,7 +2364,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
             }
             iteration++;
             nearClip = FUN_0018f448(D_0051E490);
-            f32 tanFov = FUN_0044a3c0(FOV * 0.008726647f);
+            f32 tanFov = Tan(FOV * 0.008726647f);
             probe.x = Source.x + nearClip * Front.x;
             probe.y = Source.y + nearClip * Front.y;
             probe.z = Source.z + nearClip * Front.z;
@@ -3051,13 +3051,13 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4b50);
 
 #ifdef NON_MATCHING
 f32 CCam::GetNearClipMargin() {
-    f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
+    f32 tanHalfFov = Tan(FOV * 0.008726647f);
     f32 nearClip = FUN_0018f448(D_0051E490);
     return (nearClip * tanHalfFov) * 1.15f;
 }
 #else
 extern "C" f32 FUN_002a4d38(u8* self) {
-    f32 a = FUN_0044a3c0(*(f32*)(self + 0x134) * 0.008726647f);
+    f32 a = Tan(*(f32*)(self + 0x134) * 0.008726647f);
     f32 b = FUN_0018f448(D_0051E490);
     return (b * a) * 1.15f;
 }
@@ -3066,7 +3066,7 @@ extern "C" f32 FUN_002a4d38(u8* self) {
 #ifdef NON_MATCHING
 void CCam::AdjustNearClipForGeometry(f32 minNear) {
     for (;;) {
-        f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
+        f32 tanHalfFov = Tan(FOV * 0.008726647f);
         f32 nearClip = FUN_0018f448(D_0051E490);
         if (nearClip < minNear) {
             return;
@@ -3093,7 +3093,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", func_002A4EC4);
 // camera probe out of collisions and shrinking the near clip when blocked.
 // Keeps the last good probe in m_vecUnk90 when fitting fails.
 s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
-    f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726646f);
+    f32 tanHalfFov = Tan(FOV * 0.008726646f);
     f32 nearClip = FUN_0018f448(D_0051E490);
     CVectorPad originalSource = Source;
     s32 failed = 0;

@@ -51,7 +51,7 @@ extern "C" {
     void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
     void Font_Reset(void) __asm__("FUN_003f3c30");
     void Font_SetScale(f32 a) __asm__("FUN_003f40b0");
-    void FUN_001a7660(const char* src, u16* dst);
+    void AsciiToUnicode(const char* src, u16* dst) __asm__("FUN_001a7660");
     void Font_PrintString(void* s, s32 a, s32 b) __asm__("FUN_003f3d10");
 
     void FUN_00284390(void);
@@ -81,7 +81,7 @@ extern "C" {
     void FUN_00106d70(const char* d, s32 x, s32 y);
     void FUN_00106ef0(s32 self);
 
-    extern u32 D_0051F420[];
+    extern u32 gStreamingHeap[] __asm__("D_0051F420");
     extern u32 D_0051C660[];
     extern s32* D_0051F42C;
     extern s32* D_0051F430;
@@ -112,7 +112,7 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
         const char* heapName;
         if (heap == GetMainHeap()) {
             heapName = D_004991B0;
-        } else if (heap == D_0051F420) {
+        } else if (heap == gStreamingHeap) {
             heapName = D_004991B8;
         } else {
             heapName = D_004991C8;
@@ -132,13 +132,13 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
         FormatString(buf, D_00499210, mainTotal, mainFree, mainLargest);
         FUN_00106d70(buf, 8, 0x32);
 
-        u32 streamTotal = D_0051F420[0] >> 10;
-        u32 streamFree = FUN_002bc1a8(D_0051F420) >> 10;
-        u32 streamLargest = FUN_002bbb00(D_0051F420) >> 10;
+        u32 streamTotal = gStreamingHeap[0] >> 10;
+        u32 streamFree = FUN_002bc1a8(gStreamingHeap) >> 10;
+        u32 streamLargest = FUN_002bbb00(gStreamingHeap) >> 10;
         FormatString(buf, D_00499240, streamTotal, streamFree, streamLargest);
         FUN_00106d70(buf, 8, 0x41);
 
-        s32 streamCount = FUN_002bc1c8(D_0051F420);
+        s32 streamCount = FUN_002bc1c8(gStreamingHeap);
         FormatString(buf, D_00499270, streamCount);
         FUN_00106d70(buf, 8, 0x50);
 
@@ -150,7 +150,7 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
 
         Font_SetScale(0.5f);
 
-        s32 count = FUN_002bc1c8(D_0051F420);
+        s32 count = FUN_002bc1c8(gStreamingHeap);
         s32* endBlock = D_0051F430;
         if (count != 0 && D_0051F42C != NULL && D_0051F42C != endBlock) {
             s32* block = D_0051F42C;
@@ -218,13 +218,13 @@ extern "C" void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d) {
     Font_Reset();
     Font_SetScale(0.75f);
     u16 buf[512];
-    FUN_001a7660(d, buf);
+    AsciiToUnicode(d, buf);
     Font_PrintString(buf, 8, 8);
 }
 
 extern "C" void FUN_00106d70(const char* d, s32 x, s32 y) {
     u16 buf[512];
-    FUN_001a7660(d, buf);
+    AsciiToUnicode(d, buf);
     Font_PrintString(buf, x, y);
 }
 

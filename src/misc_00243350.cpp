@@ -36,7 +36,7 @@ extern "C" {
     void FUN_00247158(s32 a0, s32 a1);
 
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern f32 D_006F4500;
+    extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern u8* pWorldLevel __asm__("D_0048F4F8");
@@ -140,9 +140,9 @@ void FUN_00243910(CMovingThing* self) {
         fmtx[9] = c;
         fmtx[10] = 0.0f;
         if (ms_nGameClockHours > 0x13 || ms_nGameClockHours < 5) {
-            if (misc243350_fabsf(D_006F4500 - fmtx[12]) < 600.0f &&
+            if (misc243350_fabsf(TheCamera_m_matrix_pos_x - fmtx[12]) < 600.0f &&
                 misc243350_fabsf(TheCamera_m_matrix_pos_y - fmtx[13]) < 600.0f) {
-                f32 dx = fmtx[12] - D_006F4500;
+                f32 dx = fmtx[12] - TheCamera_m_matrix_pos_x;
                 f32 dy = fmtx[13] - TheCamera_m_matrix_pos_y;
                 f32 dz = fmtx[14] - TheCamera_m_matrix_pos_z;
                 f32 invLen = 1.0f / misc243350_sqrtf(dx * dx + dy * dy + dz * dz);
@@ -243,7 +243,7 @@ void FUN_00243910(CMovingThing* self) {
     CopyCMatrixToRwMatrix(mtx);
     UpdateRwFrame(mtx);
 
-    f32 dx = fmtx[12] - D_006F4500;
+    f32 dx = fmtx[12] - TheCamera_m_matrix_pos_x;
     f32 dy = fmtx[13] - TheCamera_m_matrix_pos_y;
     f32 dist = D_00487030[*(u16*)(p + 8)];
     if (dx * dx + dy * dy < dist * dist) {

@@ -27,7 +27,7 @@ extern "C" {
     };
 
     extern void** D_0048D36C;
-    extern s32 D_00488308;
+    extern s32 GsRegQueueCount __asm__("D_00488308");
     extern s32 D_004883C8;
     extern s32 D_004883CC;
     extern s32 D_004883D0;
@@ -462,10 +462,10 @@ void FUN_00317c38(GsBuffer00520F90* buf) {
 }
 
 void FUN_00317c90(GsBuffer00520F90* buf, u64 reg, u64 val) {
-    s32 idx = D_00488308;
+    s32 idx = GsRegQueueCount;
     D_00729510[idx].reg = reg;
     D_00729510[idx].val = val;
-    D_00488308 = idx + 1;
+    GsRegQueueCount = idx + 1;
 }
 
 void FUN_00317ce8(GsState006EDCA0* state);

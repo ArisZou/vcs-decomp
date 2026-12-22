@@ -106,7 +106,7 @@ extern "C" {
     extern u32 D_00487A90;
     extern s32 D_00488060;
     extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
-    extern s32 D_00488308;
+    extern s32 GsRegQueueCount __asm__("D_00488308");
     extern u32 TheZones __asm__("D_00488C60");
     extern u32 D_00489EAC;
     extern s32 D_00489F18;
@@ -371,7 +371,7 @@ extern "C" {
     void FUN_00376ca0(void);
     void FUN_0037c8e8(void*, s32);
     void FUN_0037dda0(void*, void*, s32, s32, s32);
-    s32 FUN_003816f8(f32, void*, void*, void*);
+    s32 CCamera_IsSphereVisible(f32, void*, void*, void*) __asm__("FUN_003816f8");
     void FUN_0039cd88(f32, f32, f32, f32, void*);
     u32 CTxdStore_FindTxdSlot(void*) __asm__("FUN_003a5830");
     void CTxdStore_SetCurrentTxd(u32) __asm__("FUN_003a5ad8");
@@ -2709,7 +2709,7 @@ void RenderTransparentWater(void) {
 
                 if (distSq < viewDistSq) {
                     f32 spherePos[3] = { centerX, centerY, 0.0f };
-                    if (FUN_003816f8(181.76f, TheCamera, spherePos, frustum) != 0 &&
+                    if (CCamera_IsSphereVisible(181.76f, TheCamera, spherePos, frustum) != 0 &&
                         distSq < fineDetailDistSq) {
                         for (s32 sx = gx * 2; sx <= gx * 2 + 1; sx++) {
                             for (s32 sy = gy * 2; sy <= gy * 2 + 1; sy++) {
@@ -2723,7 +2723,7 @@ void RenderTransparentWater(void) {
 
                                     if (tDistSq < viewDistSq) {
                                         f32 tileSphere[3] = { tileX + 32.0f, tileY + 32.0f, 0.0f };
-                                        if (FUN_003816f8(90.88f, TheCamera, tileSphere, frustum) != 0) {
+                                        if (CCamera_IsSphereVisible(90.88f, TheCamera, tileSphere, frustum) != 0) {
                                             if (tDistSq >= midDetailThresholdSq) {
                                                 FUN_00271570(tileX, tileY, waterData->heights[cell]);
                                             } else {
@@ -2779,9 +2779,9 @@ void RenderTransparentWater(void) {
 
     if (D_004CD428 != 0) {
         RwRenderStateSet(1, D_004874C8);
-        D_00729510[D_00488308 * 2 + 2] = 0x48;
-        D_00729510[D_00488308 * 2] = 0x5c002;
-        D_00488308++;
+        D_00729510[GsRegQueueCount * 2 + 2] = 0x48;
+        D_00729510[GsRegQueueCount * 2] = 0x5c002;
+        GsRegQueueCount++;
         FUN_00317fb8(D_006EDCA0, D_004874D8, 1, 1);
         FUN_002f7b30();
         FUN_002ec360(D_004874A8);

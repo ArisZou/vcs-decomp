@@ -182,7 +182,7 @@ extern "C" {
     void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
-    s32 FUN_00478928(void*, void*);
+    s32 CPool_GetIndex(void*, void*) __asm__("FUN_00478928");
     void FUN_001152e8(void*, s32, s32);
     CPed* FUN_0024a430(void);
     void FUN_0024a8c0(CPed*, CVehicle*);
@@ -371,7 +371,7 @@ extern "C" {
     extern f32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
     void FUN_0036c4e8(s32);
     void FUN_00378dd8(void*);
-    extern void* D_0048F050;
+    extern void* gpEmpireMgr __asm__("D_0048F050");
     void FUN_0046ffb8(void);
     void FUN_002e4428(void*);
     void FUN_0024cee8(void*);
@@ -1257,10 +1257,10 @@ void CGameLogic_Update(void) {
             FUN_0036c4e8(1);
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_00378dd8(TheCamera);
-            if (D_0048F050 == NULL) {
+            if (gpEmpireMgr == NULL) {
                 FUN_0046ffb8();
             }
-            FUN_002e4428(D_0048F050);
+            FUN_002e4428(gpEmpireMgr);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
             CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
             D_006F4C90 = 0.0f;
@@ -1361,10 +1361,10 @@ void CGameLogic_Update(void) {
             FUN_00200440(pPlayerInfo->m_pPed);
             CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
             FUN_00378dd8(TheCamera);
-            if (D_0048F050 == NULL) {
+            if (gpEmpireMgr == NULL) {
                 FUN_0046ffb8();
             }
-            FUN_002e4428(D_0048F050);
+            FUN_002e4428(gpEmpireMgr);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
             D_006F4C90 = 0.0f;
             FUN_001abae0(TheCamera + 0xBD8);
@@ -1405,10 +1405,10 @@ void CGameLogic_Update(void) {
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_0024e210();
             FUN_00378dd8(TheCamera);
-            if (D_0048F050 == NULL) {
+            if (gpEmpireMgr == NULL) {
                 FUN_0046ffb8();
             }
-            FUN_002e4428(D_0048F050);
+            FUN_002e4428(gpEmpireMgr);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
             D_006F4C90 = 0.0f;
             FUN_001abae0(TheCamera + 0xBD8);
@@ -1634,7 +1634,7 @@ void CGameLogic_ClearShortCut(void) {
             CRadar_Alloc();
             radar = gRadar;
         }
-        FUN_001152e8(radar, 1, FUN_00478928(ms_pVehiclePool, D_004CD358));
+        FUN_001152e8(radar, 1, CPool_GetIndex(ms_pVehiclePool, D_004CD358));
         D_004CD358 = NULL;
     }
     D_004CD39D = SHORTCUT_NONE;
@@ -1674,7 +1674,7 @@ void CGameLogic_UpdateShortCut(void) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            s32 handle = FUN_00478928(ms_pVehiclePool, taxi);
+            s32 handle = CPool_GetIndex(ms_pVehiclePool, taxi);
             gRadar->SetEntityBlip(1, handle, 2, 1);
             D_004CD39D = SHORTCUT_IDLE;
         }
@@ -1724,7 +1724,7 @@ void CGameLogic_UpdateShortCut(void) {
                     if (gRadar == NULL) {
                         CRadar_Alloc();
                     }
-                    s32 handle = FUN_00478928(ms_pVehiclePool, D_004CD358);
+                    s32 handle = CPool_GetIndex(ms_pVehiclePool, D_004CD358);
                     FUN_001152e8(gRadar, 1, handle);
                     return;
                 }

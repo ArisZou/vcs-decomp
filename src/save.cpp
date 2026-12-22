@@ -8,7 +8,7 @@
 #include "waypoints.h"
 
 extern "C" {
-extern u8 D_0051F420[];
+extern u8 gStreamingHeap[] __asm__("D_0051F420");
 extern u8* D_00489EF0;
 extern u8* D_00489EF4;
 extern u8* D_00489EF8;
@@ -37,13 +37,13 @@ extern u8 PlayerInFocus __asm__("D_004CD128");
 extern char D_004CD1C0[];
 extern u16 OldWeatherType __asm__("D_004CD29E");
 extern u16 NewWeatherType __asm__("D_004CD2A0");
-extern u8 D_004CD2C4;
+extern u8 ms_nGameClockSeconds __asm__("D_004CD2C4");
 extern u32 CClock_ms_nMillisecondsPerGameMinute __asm__("D_004CD344");
 extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
 extern u16 D_004CD608;
 extern u32 D_004CD60C;
 
-extern f32 D_006F4500[];
+extern f32 TheCamera_m_matrix_pos_x[] __asm__("D_006F4500");
 extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
 extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 
@@ -352,11 +352,11 @@ void FUN_003ae970(void);
 // Logic-verified against SLUS_215.90
 void* AllocSaveBuffer(s32 size) {
     FUN_003cc030(size);
-    return FUN_002bc730(D_0051F420, size);
+    return FUN_002bc730(gStreamingHeap, size);
 }
 
 void FreeSaveBuffer(void* buffer) {
-    HeapFree(D_0051F420, buffer);
+    HeapFree(gStreamingHeap, buffer);
 }
 
 void InitSaveBuffer(void* buffer, u32 size) {
@@ -368,12 +368,12 @@ void InitSaveBuffer(void* buffer, u32 size) {
 #else
 void* FUN_003ac678(s32 size) {
     FUN_003cc030(size);
-    return FUN_002bc730(D_0051F420, size);
+    return FUN_002bc730(gStreamingHeap, size);
 }
 __asm__(".balign 8\n");
 
 void FUN_003ac6b0(void* ptr) {
-    HeapFree(D_0051F420, ptr);
+    HeapFree(gStreamingHeap, ptr);
 }
 __asm__(".balign 8\n");
 
@@ -545,7 +545,7 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
     vars->m_nUnk18 = CClock_ms_nLastClockTick;
     vars->m_nClockHour = CClock::ms_nGameClockHours;
     vars->m_nClockMinute = CClock::ms_nGameClockMinutes;
-    vars->m_nUnk1E = D_004CD2C4;
+    vars->m_nUnk1E = ms_nGameClockSeconds;
     vars->m_nGameTimer = D_00488284 + CTimer::m_snTimeInMilliseconds;
     vars->m_fTimeScale = CTimer::ms_fTimeScale;
     vars->m_fTimeStep = CTimer::ms_fTimeStep;
@@ -1108,7 +1108,7 @@ s32 LoadSavedGame(void) {
     FUN_00287198();
     if (OpenSaveFile(&fd, &fileSize) != 0) {
         FUN_003cc030(0x18000);
-        void* buf = FUN_002bc730(D_0051F420, 0x18000);
+        void* buf = FUN_002bc730(gStreamingHeap, 0x18000);
         FUN_003ac6d8(buf, 0x18000);
         FUN_002759e8(&D_00510480, fd, GetSaveBuffer(), 0x18000);
         if (D_005104D4 == 0x1B) {
@@ -1341,7 +1341,7 @@ s32 PopulateSlotSaveDate(s32 slot) {
         s32 fd = FUN_00275918(&D_00510480, D_00510514, path, 1);
         if (D_005104D4 == 0x1B) {
             FUN_003cc030(0x10C);
-            void* buf = FUN_002bc730(D_0051F420, 0x10C);
+            void* buf = FUN_002bc730(gStreamingHeap, 0x10C);
             FUN_003ac6d8(buf, 0x10C);
             FUN_002759e8(&D_00510480, fd, GetSaveBuffer(), 0x10C);
             if (D_005104D4 == 0x1B) {
@@ -1390,7 +1390,7 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
 
     D_0070F050 = 0;
     FUN_003cc030(0x18000);
-    u8* buf = static_cast<u8*>(FUN_002bc730(D_0051F420, 0x18000));
+    u8* buf = static_cast<u8*>(FUN_002bc730(gStreamingHeap, 0x18000));
     FUN_0045db48(path, D_00510554 + D_00510514 * 0x4C0, 99);
     FUN_0045d7c8(path, D_004BC478, 99);
     FUN_0045d14c(path, name);
@@ -1403,7 +1403,7 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
             do {
                 u32 chunkSize = AlignSaveSize(0x17FFC);
                 if (!ReadFromMemCard(fd, buf, chunkSize)) {
-                    HeapFree(D_0051F420, buf);
+                    HeapFree(gStreamingHeap, buf);
                     goto close_fail;
                 }
                 for (u8* p = buf; p - buf < static_cast<s32>(AlignSaveSize(0x17FFC)); p++) {
@@ -1415,7 +1415,7 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
                 }
                 block++;
             } while (0x18000U - bytesRead > 4 && block < 8);
-            HeapFree(D_0051F420, buf);
+            HeapFree(gStreamingHeap, buf);
             if (!ReadFromMemCard(fd, &fileChecksum, 4)) {
 close_fail:
                 FUN_00275890(&D_00510480, fd);
@@ -1429,11 +1429,11 @@ close_fail:
                 }
             }
         } else if (buf != NULL) {
-            HeapFree(D_0051F420, buf);
+            HeapFree(gStreamingHeap, buf);
             return 0;
         }
     } else if (buf != NULL) {
-        HeapFree(D_0051F420, buf);
+        HeapFree(gStreamingHeap, buf);
         return 0;
     }
     return 0;
@@ -1453,10 +1453,10 @@ bool RestoreForStartLoad(void) {
     FUN_002759e8(&D_00510480, fd, buf, 999);
     if (D_005104D4 != status)
         return false;
-    __builtin_memcpy(&D_006F4500[0], buf + 0x3C, sizeof(f32));
-    __builtin_memcpy(&D_006F4500[1], buf + 0x40, sizeof(f32));
+    __builtin_memcpy(&TheCamera_m_matrix_pos_x[0], buf + 0x3C, sizeof(f32));
+    __builtin_memcpy(&TheCamera_m_matrix_pos_x[1], buf + 0x40, sizeof(f32));
     __builtin_memcpy(&CGame_currLevel, buf + 0x38, sizeof(u32));
-    __builtin_memcpy(&D_006F4500[2], buf + 0x44, sizeof(f32));
+    __builtin_memcpy(&TheCamera_m_matrix_pos_x[2], buf + 0x44, sizeof(f32));
     FUN_00275890(&D_00510480, fd);
     return D_005104D4 == 0x1B;
 }

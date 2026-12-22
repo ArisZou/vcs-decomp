@@ -206,7 +206,7 @@ extern "C" {
     void FUN_0019b118(void);
     void FUN_0032fd78(void);
     void FUN_00330188(void);
-    void FUN_001a7660(const void* src, u16* dst);
+    void AsciiToUnicode(const void* src, u16* dst) __asm__("FUN_001a7660");
     void DestroyRwMatrix(void* mat) __asm__("FUN_002c04c8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
@@ -1532,7 +1532,7 @@ extern "C" void FUN_0016b888(f32 size, f32 opacity, CVectorPad* pos, const void*
     }
     if (i < 16) {
         D_004E13D0[i].m_nTimeRegistered = m_snTimeInMilliseconds;
-        FUN_001a7660(text, D_004E13D0[i].m_aText);
+        AsciiToUnicode(text, D_004E13D0[i].m_aText);
         D_004E13D0[i].m_vecPosition = *pos;
         D_004E13D0[i].m_fOpacity = opacity;
         D_004E13D0[i].m_r = r;

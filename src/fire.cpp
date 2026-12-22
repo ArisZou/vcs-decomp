@@ -54,7 +54,7 @@ extern "C" {
     void CPed_ResetPedState(CEntity* ped) __asm__("FUN_00201ef0");
     void FUN_002190c0(CEntity* ped, s32 a1);
     void CPed_SetWanderPath(CEntity* ped, s32 a1) __asm__("FUN_00206568");
-    void FUN_0020ed50(CEntity* ped, s32 a1, s32 a2, s32 a3, s32 a4);
+    void CPed_SetWaitState(CEntity* ped, s32 a1, s32 a2, s32 a3, s32 a4) __asm__("FUN_0020ed50");
 
 #ifdef NON_MATCHING
     CFire* CFire_Ctor(CFire* self) __asm__("FUN_002bd340");
@@ -742,7 +742,7 @@ void CFire_Extinguish(CFire* self) {
             } else {
                 FUN_002190c0(self->m_pEntity, 0);
                 CPed_SetWanderPath(self->m_pEntity, 0);
-                FUN_0020ed50(self->m_pEntity, 0x14, 0, 0, 0);
+                CPed_SetWaitState(self->m_pEntity, 0x14, 0, 0, 0);
                 ped->m_pFire = NULL;
             }
         } else {

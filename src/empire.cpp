@@ -60,7 +60,7 @@ extern "C" {
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     u16* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
-    void FUN_001a7660(const char* src, u16* dst);
+    void AsciiToUnicode(const char* src, u16* dst) __asm__("FUN_001a7660");
     u16* FUN_001a7690(u16* dst, u16* src);
     u16* FUN_001a76f8(u16* dst, u16* src);
     void FUN_003fb290(u16* s);
@@ -149,7 +149,7 @@ extern "C" {
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     u32 FUN_00428a98(void* mgr);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
-    f32 FUN_0044a3c0(f32 x);
+    f32 Tan(f32 x) __asm__("FUN_0044a3c0");
     void FUN_002a5620(void* out, f32* data, u32 time, s32* marker);
     void FUN_002a5b40(f32* out, f32* data, u32 time, s32* marker);
 
@@ -219,8 +219,8 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_00488284;
     extern s32 D_00488060;
-    extern s32 D_00489F80;
-    extern void* D_0048F050;
+    extern s32 CGame_nastyGame __asm__("D_00489F80");
+    extern void* gpEmpireMgr __asm__("D_0048F050");
     extern s32 D_00487AB4;
     extern s32 D_00487AB8;
 
@@ -368,10 +368,10 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
             STAT_LINE_1_IND(f32, "ST_E_TE", (f32)D_004CD27C, 3, 4);
         }
 
-        if (D_0048F050 == NULL) {
+        if (gpEmpireMgr == NULL) {
             FUN_0046ffb8();
         }
-        s32 totalEmpires = ((CEmpireMgr*)D_0048F050)->m_nTotalSites;
+        s32 totalEmpires = ((CEmpireMgr*)gpEmpireMgr)->m_nTotalSites;
 
         if (D_004CD280 != 0) {
             STAT_LINE_2_IND(s32, "ST_E_OW", D_004CD280, 0, totalEmpires, 0, 4);
@@ -420,7 +420,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
         STAT_LINE_2(s32, "BAL_BUR", D_004CD1E0, 0, D_004CD1E2, 0);
     }
 
-    if (D_00489F80 != 0) {
+    if (CGame_nastyGame != 0) {
         STAT_LINE_1(s32, "PE_WAST", PeopleKilledByPlayer, 0);
         STAT_LINE_1(s32, "NUM_NS", TotalNumberMissions, 0);
         STAT_LINE_1(s32, "PE_WSOT", PeopleKilledByOthers, 0);
@@ -845,7 +845,7 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
         u16 buf[256];
         u16 space[8];
         buf[0] = 0;
-        FUN_001a7660(D_004B1700, space);
+        AsciiToUnicode(D_004B1700, space);
         if (indent > 1) {
             for (s32 i = indent - 1; i != 0; i--) {
                 FUN_001a7690(buf, space);
@@ -854,11 +854,11 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
         FUN_001a76f8(gUString, buf);
         FUN_001a7690(gUString, Text_Get(StatsGetTextTable(), key));
         FUN_003fb290(gUString);
-        FUN_001a7660(D_004FF2C8, D_004FF5C8);
+        AsciiToUnicode(D_004FF2C8, D_004FF5C8);
     } else {
         FUN_001a76f8(gUString, Text_Get(StatsGetTextTable(), key));
         FUN_003fb290(gUString);
-        FUN_001a7660(D_004FF2C8, D_004FF5C8);
+        AsciiToUnicode(D_004FF2C8, D_004FF5C8);
     }
 }
 #else
@@ -879,7 +879,7 @@ void CStats::BuildStatLineStr(const char* key1, const char* key2, s32 indent) {
         u16 buf[256];
         u16 space[8];
         buf[0] = 0;
-        FUN_001a7660(D_004B1700, space);
+        AsciiToUnicode(D_004B1700, space);
         if (indent > 1) {
             for (s32 i = indent - 1; i != 0; i--) {
                 FUN_001a7690(buf, space);
@@ -2587,7 +2587,7 @@ void CCam::Process(void) {
         ClipIfPedInFrontOfPlayer();
     }
 
-    m_fLODDistMultiplier = (1.0f / FUN_0044a3c0(FOV * 0.008726646f)) * 0.7002075f;
+    m_fLODDistMultiplier = (1.0f / Tan(FOV * 0.008726646f)) * 0.7002075f;
 }
 
 extern "C" void FUN_00294540(void* cam) {

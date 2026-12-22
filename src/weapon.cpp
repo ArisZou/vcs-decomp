@@ -61,7 +61,7 @@ extern "C" {
     extern u8 D_004E4A78[];
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern void* gAnimManager __asm__("D_0048F048");
-    extern s32 D_00489F80;
+    extern s32 CGame_nastyGame __asm__("D_00489F80");
     extern u32* ms_pPedPool __asm__("D_00487A94");
     extern CWeaponSpecialModels* D_0048A040;
     extern f32 DMAudio __asm__("D_00520D60");
@@ -180,7 +180,7 @@ extern "C" {
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 FUN_0044a0e0(f32 x);
     f32 FUN_0044a2d0(f32 x);
-    f32 FUN_0044a3c0(f32 x);
+    f32 Tan(f32 x) __asm__("FUN_0044a3c0");
     void FUN_001ebcf0(void* node, void* prev, void* list);
     void FUN_00169098(void* p, void* d, s32 a);
     void CEventList_RegisterEvent(s32 type, s32 subtype, void* ent1, void* ent2, s32 time) __asm__("FUN_002792c0");
@@ -1035,7 +1035,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                 hitPed->InflictDamage(shooter, weap->m_eWeaponType, (f32)(s32)dmg, 0, hitSide & 0xFF, 0);
             }
         }
-        if (D_00489F80 != 0 && hitEnt->GetIsOnScreen()) {
+        if (CGame_nastyGame != 0 && hitEnt->GetIsOnScreen()) {
             f32 invLen = 1.0f / (sqrtf(sphereDiff.x * sphereDiff.x + sphereDiff.y * sphereDiff.y + sphereDiff.z * sphereDiff.z) * 10.0f);
             CVectorPad pVel;
             pVel.x = sphereDiff.x * invLen;
@@ -2059,7 +2059,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                 modelAttr = hitSpecialState->m_nType;
             }
             if (modelAttr == 0x39 || modelAttr == 0x3A || victim == shooter) {
-                if (D_00489F80 != 0 && victim->GetIsOnScreen()) {
+                if (CGame_nastyGame != 0 && victim->GetIsOnScreen()) {
                     CVectorPad sv;
                     sv.x = (colPoint->m_vecPosition.x - victim->m_matrix.pos.x) * 0.01f;
                     sv.y = (colPoint->m_vecPosition.y - victim->m_matrix.pos.y) * 0.01f;
@@ -2201,7 +2201,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     event.m_vecPosition = colPoint->m_vecPosition;
                     (void)event;
                 }
-                if (D_00489F80 != 0) {
+                if (CGame_nastyGame != 0) {
                     s32 wt = weap->m_eWeaponType;
                     u8 cnt = (wt == 0x17 || wt == 0x16 || wt == 0x15 || wt == 0x25) ? 0x20 : 8;
                     CVectorPad bv;
@@ -2549,7 +2549,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             hitPedAudio = victimPed;
             s32 ma = victimPed->m_nPedState;
             if (ma == 0x39 || ma == 0x3A || hitEnt == shooter) {
-                if (D_00489F80 != 0) {
+                if (CGame_nastyGame != 0) {
                     CVectorPad sv;
                     sv.x = (colPoint.m_vecPosition.x - victimPed->m_matrix.pos.x) * 0.01f;
                     sv.y = (colPoint.m_vecPosition.y - victimPed->m_matrix.pos.y) * 0.01f;
@@ -2606,7 +2606,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             u32 dmg = quadDmg ? (weaponDamage * 4 < 256 ? weaponDamage * 4 : 255) : weaponDamage;
             victimPed->InflictDamage(shooter, weaponType, (f32)(s32)dmg, 0, dir & 0xFF, 0);
             CEventList_RegisterEvent((victimPed->m_nPedType == 6) ? 0xC : 0xB, 1, hitEnt, shooter, 10000);
-            if (D_00489F80 != 0) {
+            if (CGame_nastyGame != 0) {
                 u8 cnt = ((u32)(weaponType - 0x15) < 3) ? 0x20 : 8;
                 CVectorPad sv;
                 sv.x = (colPoint.m_vecPosition.x - victimPed->m_matrix.pos.x) * 0.01f;
@@ -3536,7 +3536,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                                                   colPoint.m_nPieceTypeB, dir & 0xFF, 0);
                 }
 
-                if (CEntity_GetIsOnScreen(hitEnt) != 0 && D_00489F80 != 0) {
+                if (CEntity_GetIsOnScreen(hitEnt) != 0 && CGame_nastyGame != 0) {
                     CVectorPad bloodPos;
                     bloodPos.x = hitEnt->m_matrix.pos.x;
                     bloodPos.y = hitEnt->m_matrix.pos.y;
@@ -3914,9 +3914,9 @@ void CWeapon_DoDriveByAutoAiming(CEntity* driver, CVehicle* vehicle,
     s16 modelIndex = vehicle->m_nModelIndex;
     f32 maxAimDistance = 2.5f;
     if (modelIndex == 0x113) {
-        maxAimDistance = FUN_0044a3c0(D_00488030 * 0.017453294f);
+        maxAimDistance = Tan(D_00488030 * 0.017453294f);
     } else if (modelIndex == -0x3E4) {
-        maxAimDistance = FUN_0044a3c0(D_00488034 * 0.017453294f);
+        maxAimDistance = Tan(D_00488034 * 0.017453294f);
     }
     if (bestScore < maxAimDistance) {
         f32 origLen = (*source - *target).Magnitude();
@@ -4141,7 +4141,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
             CPed_InflictDamageFromDriveBy((f32)damage, victimPed, NULL, 0x19,
                                           colPoint.m_nPieceTypeB, localDir & 0xFF, 0);
             hitPos.z += 0.8f;
-            if (victimPed->GetIsOnScreen() && D_00489F80 != 0) {
+            if (victimPed->GetIsOnScreen() && CGame_nastyGame != 0) {
                 for (u32 i = 0; i < 4; i++) {
                     particleDir.x = -0.1f + 0.2f * RandFloat01();
                     particleDir.y = -0.1f + 0.2f * RandFloat01();

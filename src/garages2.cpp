@@ -95,7 +95,7 @@ extern "C" {
     extern s32 D_00672F44;
     extern u8 D_00673094[];
     extern s32 D_006730AC;
-    extern f32 D_006F4500[3];
+    extern f32 TheCamera_m_matrix_pos_x[3] __asm__("D_006F4500");
     extern u8 D_007169F0[];
     extern f32 D_007171F0[];
     extern u8 D_007173F0[];
@@ -156,7 +156,7 @@ extern "C" {
     void FUN_001ef928(void*, s32);
     void FUN_001eff60(void*);
     void CPed_SetLookFlag(void*, void*, s32, s32, s32) __asm__("FUN_001f0d68");
-    void FUN_001f0e48(void*);
+    void CPed_ClearLookFlag(void*) __asm__("FUN_001f0e48");
     void FUN_001f13d0(void*);
     void FUN_001fa430(void*, void*);
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
@@ -176,7 +176,7 @@ extern "C" {
     void FUN_0020b1c0(void*);
     s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
     void FUN_0020eb78(void*);
-    void FUN_0020ed50(void*, s32, void*, s32, s32);
+    void CPed_SetWaitState(void*, s32, void*, s32, s32) __asm__("FUN_0020ed50");
     void FUN_00212fd0(void*, void*);
     void FUN_00213308(void*, void*);
     void FUN_00213738(f32, void*, void*, void*, s32, s32);
@@ -280,15 +280,15 @@ extern "C" {
     void FUN_00365cb0(void*, s32);
     s32 FUN_00367528(s32, void*, s32);
     u16 FUN_003675c0(s32, s32, s32);
-    u8 FUN_00367880(s32, void*);
+    u8 CTheZones_GetLevelFromPosition(s32, void*) __asm__("FUN_00367880");
     s32 FUN_00368230(s32, u16);
     void FUN_00368260(s32, void*, void*);
     void FUN_0036ed60(s32, s32);
-    s32 FUN_003816f8(s32, s32, void*, s32);
+    s32 CCamera_IsSphereVisible(s32, s32, void*, s32) __asm__("FUN_003816f8");
     s32 FUN_00387ad0(s32, void*);
     s32 FUN_00387c38(s32, void*);
     s32 FUN_00387e40(s32, const void*);
-    void FUN_00392f10(void*);
+    void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
     void FUN_0039cd88(s32, s32, s32, s32, void*);
     s32 CSprite_CalcScreenCoors(void*, void*, void*, void*, s32) __asm__("FUN_0039fc48");
     void FUN_0039fde8(void);
@@ -384,7 +384,7 @@ extern "C" {
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00473dc8(const char*);
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
-    s32 FUN_00478928(s32*, void*);
+    s32 CPool_GetIndex(s32*, void*) __asm__("FUN_00478928");
 }
 
 extern "C" {
@@ -967,11 +967,11 @@ void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, u8 type,
     const f32 falloffStart = 16.5f;
     const f32 invMaxDist = 0.045454547f;
     s32 idx = D_004CD340;
-    f32 dx = pos[0] - D_006F4500[0];
+    f32 dx = pos[0] - TheCamera_m_matrix_pos_x[0];
     if (dx < maxDist && dx > -maxDist) {
-        f32 dy = pos[1] - D_006F4500[1];
+        f32 dy = pos[1] - TheCamera_m_matrix_pos_x[1];
         if (dy < maxDist && dy > -maxDist && D_004CD340 < 32) {
-            f32 dz = pos[2] - D_006F4500[2];
+            f32 dz = pos[2] - TheCamera_m_matrix_pos_x[2];
             f32 dist = Sqrt(dx * dx + dy * dy + dz * dz);
             if (dist < maxDist) {
                 PointLightEntry* entry = reinterpret_cast<PointLightEntry*>(D_007169F0) + idx;
@@ -1241,8 +1241,8 @@ void CPointLights_RenderFogEffect(void) {
                                         f32 dy = fy - y0;
                                         f32 lightDist = Sqrt(dx * dx + dy * dy);
                                         if (lightDist < fogAreaRadius) {
-                                            f32 camDx = fx - D_006F4500[0];
-                                            f32 camDy = fy - D_006F4500[1];
+                                            f32 camDx = fx - TheCamera_m_matrix_pos_x[0];
+                                            f32 camDy = fy - TheCamera_m_matrix_pos_x[1];
                                             f32 camDist = Sqrt(camDx * camDx + camDy * camDy);
                                             if (camDist < maxCamDist) {
                                                 f32 fade = (camDist < halfMaxCamDist)
@@ -2648,7 +2648,7 @@ s32 ProcessCreateCharCommand(u8* script) {
         ped->entityFlags |= 0x80000000000ULL;
     }
     CWorld_Add(ped);
-    ped->currArea = FUN_00367880(TheZones, pos);
+    ped->currArea = CTheZones_GetLevelFromPosition(TheZones, pos);
     Ped_SetScriptTypeFlags(ped);
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
     StoreParameters(script, 1);
@@ -2971,7 +2971,7 @@ s32 Script_StoreCarCharIsIn(u8* script) {
     if (IsPedInVehicle(ped) != 0) {
         veh = reinterpret_cast<ScriptVehicleView*>(ped->vehicle);
     }
-    s32 vehHandle = FUN_00478928(ms_pVehiclePool, veh);
+    s32 vehHandle = CPool_GetIndex(ms_pVehiclePool, veh);
     if (vehHandle != D_004CD3C0 && state->isMissionScript != 0) {
         ScriptVehicleView* oldVeh = reinterpret_cast<ScriptVehicleView*>(GetVehicle(D_004CD3C0));
         if (oldVeh != NULL) {
@@ -3159,7 +3159,7 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     vehicle->m_nVehicleFlags |= 0x100000000000ULL;
     ped->m_nFlags &= ~0x200ULL;
     FUN_0030aac8(ped, vehicle, 1);
-    ped->m_nZoneLevel = FUN_00367880(TheZones, &pos.x);
+    ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, &pos.x);
     CWorld_Add(ped);
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
@@ -3476,7 +3476,7 @@ s32 CreateCharInCar(u8* script) {
     pos[2] = *reinterpret_cast<f32*>(vehicle + 0x38);
     pos[3] = *reinterpret_cast<f32*>(vehicle + 0x3C);
     ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos[0], pos[1], pos[2]);
-    ped->m_nZoneLevel = FUN_00367880(TheZones, pos);
+    ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, pos);
     CWorld_Add(ped);
     s32 seat = PARAM_I(3);
     if (seat < 0) {
@@ -3671,10 +3671,10 @@ s32 ScriptClearCharLookOrAim(u8* script) {
     CollectParameters(script, 1);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     ped->m_nPedFlags0 &= ~0x40ULL;
-    FUN_001f0e48(ped);
+    CPed_ClearLookFlag(ped);
     ped->m_nPedFlags0 &= ~0x20ULL;
     if (ped->m_nPedState == CPed::PED_LOOK_HEADING || ped->m_nPedState == CPed::PED_LOOK_ENTITY) {
-        FUN_00392f10(ped);
+        CPed_RestorePreviousState(ped);
     }
     return 0;
 }
@@ -3794,7 +3794,7 @@ s32 ScriptCmd_IsCharOnScreen(u8* script) {
     center[0] = mat[0] * offset[0] + mat[4] * offset[1] + mat[8] * offset[2] + mat[12];
     center[1] = mat[1] * offset[0] + mat[5] * offset[1] + mat[9] * offset[2] + mat[13];
     center[2] = mat[2] * offset[0] + mat[6] * offset[1] + mat[10] * offset[2] + mat[14];
-    bool isVisible = FUN_003816f8(*reinterpret_cast<s32*>(colModel + 0xC), 0x6F44D0, center, 0x6F4F70) != 0;
+    bool isVisible = CCamera_IsSphereVisible(*reinterpret_cast<s32*>(colModel + 0xC), 0x6F44D0, center, 0x6F4F70) != 0;
     UpdateCompareFlag(script, isVisible);
     return 0;
 }
@@ -4422,9 +4422,9 @@ s32 ScriptCmd_GiveWeaponToChar(u8* script) {
     s32 ammo = PARAM_I(2);
     if (ped != NULL) {
         if (ammo < 0) {
-            FUN_0020ed50(ped, weaponType, NULL, 0, 0);
+            CPed_SetWaitState(ped, weaponType, NULL, 0, 0);
         } else {
-            FUN_0020ed50(ped, weaponType, &ammo, 0, 0);
+            CPed_SetWaitState(ped, weaponType, &ammo, 0, 0);
         }
     }
     return 0;
@@ -4436,9 +4436,9 @@ s32 FUN_00417098(u8* script) {
     s32 ammo = PARAM_I(2);
     if (ped != NULL) {
         if (ammo < 0) {
-            FUN_0020ed50(ped, PARAM_I(1), NULL, 0, 0);
+            CPed_SetWaitState(ped, PARAM_I(1), NULL, 0, 0);
         } else {
-            FUN_0020ed50(ped, PARAM_I(1), &ammo, 0, 0);
+            CPed_SetWaitState(ped, PARAM_I(1), &ammo, 0, 0);
         }
     }
     return 0;
@@ -4516,7 +4516,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
     pos[2] += 1.0f;
     ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos[0], pos[1], pos[2]);
     FUN_0025a428(pos, ped, script);
-    ped->m_nZoneLevel = FUN_00367880(TheZones, pos);
+    ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, pos);
     if (runningScript->m_bIsMission != 0) {
         ped->m_nFlags |= 0x80000000000ULL;
     }
@@ -4587,7 +4587,7 @@ s32 ScriptCmd_StoreCarCharIsInNoSave(u8* script) {
     if (IsPedInVehicle(ped) != 0) {
         vehicle = ped->m_pMyVehicle;
     }
-    PARAM_I(0) = FUN_00478928(ms_pVehiclePool, vehicle);
+    PARAM_I(0) = CPool_GetIndex(ms_pVehiclePool, vehicle);
     StoreParameters(script, 1);
     return 0;
 }
@@ -5617,7 +5617,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
         vehicle[0x215] = 0;
     }
     *(u64*)(vehicle + 0x260) |= 0x100000000000ULL;
-    ped->m_nZoneLevel = FUN_00367880(TheZones, pos);
+    ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, pos);
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
     StoreParameters(script, 1);
@@ -5653,7 +5653,7 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     pos[1] = *(f32*)(vehicle + 0x34);
     pos[2] = *(f32*)(vehicle + 0x38);
     pos[3] = *(f32*)(vehicle + 0x3C);
-    ped->m_nZoneLevel = FUN_00367880(TheZones, pos);
+    ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, pos);
     s32 seat = PARAM_I(1);
     if (seat < 0) {
         FUN_003e87c0(vehicle, ped);
@@ -5790,7 +5790,7 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
         ped->bIsInTheAir = false;
         ped->bIsLanding = false;
         FUN_001f13d0(ped);
-        FUN_001f0e48(ped);
+        CPed_ClearLookFlag(ped);
         ped->bIsPointingGunAt = false;
         if (IsPedPlayer(ped) == 0) {
             FUN_001ef928(ped, 1);
@@ -6210,9 +6210,9 @@ s32 FUN_0041c538(u8* script) {
     s32 ammo = PARAM_I(2);
     if (ped != NULL) {
         if (ammo < 0) {
-            FUN_0020ed50(ped, PARAM_I(1), NULL, 1, 0);
+            CPed_SetWaitState(ped, PARAM_I(1), NULL, 1, 0);
         } else {
-            FUN_0020ed50(ped, PARAM_I(1), &ammo, 1, 0);
+            CPed_SetWaitState(ped, PARAM_I(1), &ammo, 1, 0);
         }
     }
     return 0;

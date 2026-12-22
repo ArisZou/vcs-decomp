@@ -75,7 +75,7 @@ extern CHud* TheHud __asm__("D_0048F374");
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern void* D_0051E490;
-extern u8 D_0051F420[];
+extern u8 gStreamingHeap[] __asm__("D_0051F420");
 extern f32 CParticle_m_SinTable[] __asm__("D_0072D658");
 extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
 
@@ -114,7 +114,7 @@ void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 s32 CamStairsForPlayer(void) __asm__("FUN_0040d3f0");
 f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
-f32 FUN_0044a3c0(f32);
+f32 Tan(f32) __asm__("FUN_0044a3c0");
 f32 Asin(f32) __asm__("FUN_0044a548");
 f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
@@ -207,7 +207,7 @@ void CCamera::ClearPlayerWeaponMode(void) {
 void CCamera::DeleteCutSceneCamDataMemory(void) {
     if (m_arrPathArray[0] != NULL) {
         FUN_002e5f50(&m_arrPathArray[0], 0);
-        HeapFree(D_0051F420, (u8*)m_arrPathArray[0] - 0x20);
+        HeapFree(gStreamingHeap, (u8*)m_arrPathArray[0] - 0x20);
         m_arrPathArray[0] = NULL;
     }
 }
@@ -238,7 +238,7 @@ void FUN_00376b98(u8* cam) {
 void FUN_00376c40(u8* cam) {
     if (*(void**)(cam + 0xA90) != NULL) {
         FUN_002e5f50(cam + 0xA90, 0);
-        HeapFree(D_0051F420, *(u8**)(cam + 0xA90) - 0x20);
+        HeapFree(gStreamingHeap, *(u8**)(cam + 0xA90) - 0x20);
         *(void**)(cam + 0xA90) = NULL;
     }
 }
@@ -290,7 +290,7 @@ void CCamera::Fade(f32 timeout, s16 direction) {
         FUN_003cbe90(&m_matrix.pos);
         FUN_0021dbf0(FUN_0021df78(CGame_currLevel));
         FUN_0021c270();
-        FUN_002bcfc0(D_0051F420);
+        FUN_002bcfc0(gStreamingHeap);
         FUN_002e5900();
         gTimeCycle->m_fExtraColourInter =
             (gTimeCycle->m_bExtraColourOn == 0) ? 0.0f : 1.0f;
@@ -344,11 +344,11 @@ s32 CCamera::Find3rdPersonCamTargetVector(f32 dist, const CVectorPad* pos,
         f32 fov = cam.FOV;
         *source = cam.Source;
         *target = cam.Front;
-        f32 pitchOffset = FUN_0044a3c0((0.5f - aimY) * fov * 0.9f * 0.017453294f);
+        f32 pitchOffset = Tan((0.5f - aimY) * fov * 0.9f * 0.017453294f);
         target->x += pitchOffset * cam.Up.x;
         target->y += pitchOffset * cam.Up.y;
         target->z += pitchOffset * cam.Up.z;
-        f32 yawOffset = FUN_0044a3c0((aimX - 0.5f) * fovScale * fov * 0.5f * 0.017453294f);
+        f32 yawOffset = Tan((aimX - 0.5f) * fovScale * fov * 0.5f * 0.017453294f);
         CVectorPad cross = CrossProductVec(cam.Front, cam.Up);
         target->x += yawOffset * cross.x;
         target->y += yawOffset * cross.y;

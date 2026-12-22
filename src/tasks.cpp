@@ -67,7 +67,7 @@ extern "C" {
     extern s32 D_004891A4;
     extern s32* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
     extern s32 D_00489F24;
-    extern s32 D_00489F80;
+    extern s32 CGame_nastyGame __asm__("D_00489F80");
     extern s32 D_00489F84;
     extern s32 D_00489F88;
     extern s32 D_0048A040;
@@ -81,7 +81,7 @@ extern "C" {
     extern s32 D_0048A670;
     extern s32 D_0048A9C0;
     extern s32 gAnimManager __asm__("D_0048F048");
-    extern s32 D_0048F370;
+    extern s32 gpEmpireHudList __asm__("D_0048F370");
     extern s32 TheHud __asm__("D_0048F374");
     extern s32 gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 pWorldLevel __asm__("D_0048F4F8");
@@ -294,7 +294,7 @@ extern "C" {
     void SetMoveState(...) __asm__("FUN_001ef918");
     u64 FUN_001effb0(...);
     void CPed_SetLookFlag(...) __asm__("FUN_001f0d68");
-    void FUN_001f0e48(...);
+    void CPed_ClearLookFlag(...) __asm__("FUN_001f0e48");
     void FUN_001f13d0(...);
     u64 IsPedInControl(...) __asm__("FUN_001fd9e0");
     u64 FUN_001ffa80(...);
@@ -307,7 +307,7 @@ extern "C" {
     u64 IsPedPlayer(...) __asm__("FUN_0020c310");
     u64 FUN_0020c320(...);
     void FUN_0020eb78(...);
-    void FUN_0020ed50(...);
+    void CPed_SetWaitState(...) __asm__("FUN_0020ed50");
     void FUN_00211f70(...);
     void FUN_00214a90(...);
     u64 FUN_00215868(f32 a, ...);
@@ -456,7 +456,7 @@ extern "C" {
     void FUN_0037b620(...);
     void FUN_0037bf10(...);
     void FUN_003814a0(...);
-    u32 FUN_003816f8(f32 a, ...);
+    u32 CCamera_IsSphereVisible(f32 a, ...) __asm__("FUN_003816f8");
     u32 FUN_003899b0(f32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h, s32 i, u8 j, u32 k, void* l, s16 m, u8 n, u8 o, u8 p);
     void FUN_0038b248(...);
     void FUN_0038b850(...);
@@ -578,7 +578,7 @@ extern "C" {
     u64 FUN_00443bc8(...);
     f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
-    f32 FUN_0044a3c0(f32 a);
+    f32 Tan(f32 a) __asm__("FUN_0044a3c0");
     f32 FUN_0044a8e8(f32 a, f32 b);
     f32 PowF(f32 a) __asm__("FUN_0044aa28");
     void FUN_0044e480(...);
@@ -1143,7 +1143,7 @@ void SwimClimbFinishCB(TaskAnimAssoc* assoc, TaskPed* ped) {
   }
 
   if (IsPedPlayer((u64)ped) != 0) {
-    FUN_001f0e48((u64)ped);
+    CPed_ClearLookFlag((u64)ped);
     u64 arg = FUN_0023ac08((u64)ped);
     FUN_001d0198((u64)ped, arg, 0);
   }
@@ -1530,7 +1530,7 @@ void UpdatePedCarDriveByAim(TaskPed* ped, f32* targetPos) {
     TaskAnimAssoc* existing = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, transitionAnimId);
     if (existing == NULL) {
       ped->flags35C &= ~4u;
-      FUN_001f0e48((u64)ped);
+      CPed_ClearLookFlag((u64)ped);
       FUN_001f13d0((u64)ped);
       FUN_00178770(ped->assocGroupId, 0);
       TaskAnimAssoc* newAssoc = (TaskAnimAssoc*)FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, transitionAnimId);
@@ -2910,7 +2910,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219d50);
 #ifdef NON_MATCHING
 u32 IsPedSpecialType(TaskPed* ped)
 {
-  if (D_00489F80 != 0) {
+  if (CGame_nastyGame != 0) {
     return 1;
   }
 
@@ -4333,7 +4333,7 @@ void ResetTaskSubsystemsAndTimers(u64 unused0, u64 unused1)
 
   D_00489F84 = 0;
   D_00489F88 = 0;
-  D_00489F80 = 1;
+  CGame_nastyGame = 1;
 
   if (gpMenuPrefs == 0) {
     MenuPrefs_Initialise();
@@ -4346,7 +4346,7 @@ void ResetTaskSubsystemsAndTimers(u64 unused0, u64 unused1)
   FUN_002af660(gpMenuPrefs, 0);
 
   FUN_00277d00(0x510480);
-  D_00489F80 = 1;
+  CGame_nastyGame = 1;
   D_00489F84 = 0;
 }
 #else
@@ -4468,7 +4468,7 @@ u32 ClearAndFadeTaskCamera(u8 r1, u8 g1, u8 b1, u8 r2, u8 g2, u8 b2, s16 alpha)
   colors[1].b = b2;
   colors[1].a = alphaByte;
 
-  f32 viewWindow = FUN_0044a3c0(CDraw_ms_fFOV * 0.008726647f);
+  f32 viewWindow = Tan(CDraw_ms_fFOV * 0.008726647f);
   FUN_001ab9e0(viewWindow, CDraw_ms_fAspectRatio, D_0051E490, 0);
   FUN_0036ebf8(D_0051E490);
   if (FUN_002d7870(D_0051E490) == 0) {
@@ -4489,7 +4489,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021cd20);
 #ifdef NON_MATCHING
 u32 SetupTaskCameraAndFade(u16 fadeR1, u16 fadeG1, u16 fadeB1, u16 fadeR2, u16 fadeG2, u16 fadeB2, u16 fadeAlpha)
 {
-  f32 halfFovTan = FUN_0044a3c0(CDraw_ms_fFOV * 0.008726647f);
+  f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
   FUN_002653f0();
   FUN_001ab9e0(halfFovTan, CDraw_ms_fAspectRatio, D_0051E490, 0);
   FUN_0036ebf8(D_0051E490);
@@ -5338,7 +5338,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
       }
       else {
         FUN_002653f0();
-        f32 fTmp_uVar4 = FUN_0044a3c0(CDraw_ms_fFOV * 0.008726647f);
+        f32 fTmp_uVar4 = Tan(CDraw_ms_fFOV * 0.008726647f);
         FUN_001ab9e0(fTmp_uVar4,CDraw_ms_fAspectRatio,D_0051E490,0);
         FUN_0036ebf8(D_0051E490);
         FUN_002d7870(D_0051E490);
@@ -5674,10 +5674,10 @@ LAB_0021f684:
   CSprite2d_DrawRect(auStack_60,auStack_70,1);
 LAB_0021f72c:
   FUN_0018bbe0(0x4e41e0);
-  if (D_0048F370 == 0) {
+  if (gpEmpireHudList == 0) {
     FUN_00470cb0();
   }
-  FUN_00104af8(D_0048F370);
+  FUN_00104af8(gpEmpireHudList);
   if (TheHud == 0) {
     CHud_Alloc();
   }
@@ -5759,7 +5759,7 @@ u8 FUN_0021f950(u64 param_1, u64 param_2)
   
   switch(param_1) {
   case 0:
-    uVar3 = FUN_0044a3c0(CDraw_ms_fFOV * 0.008726647f);
+    uVar3 = Tan(CDraw_ms_fFOV * 0.008726647f);
     FUN_001ab9e0(uVar3,1.7777778f,D_0051E490,param_2);
   case 0x12:
   case 0x15:
@@ -5933,7 +5933,7 @@ void FUN_0021fb38(u64 param_1, s32 param_2)
         uVar3 = GetRandomNumber();
         lVar6 = FUN_00443bc8(uVar3,3000);
         iStack_60 = (s32)((u64)(lVar6 << 1) >> 0x20) + 3000;
-        FUN_0020ed50(param_1,0x12,&iStack_60,0,0);
+        CPed_SetWaitState(param_1,0x12,&iStack_60,0,0);
         FUN_00214a90(param_1,0x76,0x5dc);
         *(s32 *)(iVar9 + 0x6b4) = param_2;
         CEntity_RegisterReference(param_2,iVar9 + 0x6b4);
@@ -6004,7 +6004,7 @@ LAB_0021fd3c:
       uVar3 = GetRandomNumber();
       lVar6 = FUN_00443bc8(uVar3,3000);
       iStack_60 = (s32)((u64)(lVar6 << 1) >> 0x20) + 3000;
-      FUN_0020ed50(param_1,0x11,&iStack_60,0,0);
+      CPed_SetWaitState(param_1,0x11,&iStack_60,0,0);
       CPed_Say(param_1,0x76);
       *(s32 *)(iVar9 + 0x6b4) = param_2;
       CEntity_RegisterReference(param_2,iVar9 + 0x6b4);
@@ -10159,7 +10159,7 @@ void FUN_00227348(s32 param_1)
   u32 uVar4;
   u32 uVar5;
   
-  lVar2 = FUN_003816f8(20.0f,0x6f44d0,param_1 + 0x120,0x6f4f70);
+  lVar2 = CCamera_IsSphereVisible(20.0f,0x6f44d0,param_1 + 0x120,0x6f4f70);
   if (lVar2 != 0) {
     puVar1 = TempBufferRenderVertices;
     iVar3 = 0x1f;

@@ -22,13 +22,13 @@ extern "C" {
     extern CEntity* D_00746A00[];
     extern CEntity* D_00746C80[];
     extern CVectorPad D_006F3C00;
-    extern CVectorPad D_006F4500;
+    extern CVectorPad TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern u16 D_006F3C54;
     extern u16 D_006F3C56;
     extern u8 D_006F40D0[];
     extern void* pWorldLevel __asm__("D_0048F4F8");
     extern void* D_0048F4FC;
-    extern void* D_0048F050;
+    extern void* gpEmpireMgr __asm__("D_0048F050");
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern s32 D_004864C8;
     extern s32 D_004864CC;
@@ -46,7 +46,7 @@ extern "C" {
     extern void** D_00487758;
     extern u8 D_006EDCA0[];
     extern u8 D_00520F90[];
-    extern s32 D_00488308;
+    extern s32 GsRegQueueCount __asm__("D_00488308");
     extern u64 D_00729510[];
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
@@ -479,11 +479,11 @@ void FUN_0035c9e0(void) {
     FUN_002f71a0(1, a << 11, b, c, d, 0);
     FUN_002f72c8(1, e << 11, f, 0);
 
-    s32 idx = D_00488308;
+    s32 idx = GsRegQueueCount;
     D_00729510[idx * 2 + 1] = 0x19;
     D_00729510[idx * 2] = ((u64)(0x800 - (c >> 1)) * 0x10 << 32) | (u32)((0x800 - ((s32)b >> 1)) * 0x10);
     D_00729510[(idx + 1) * 2 + 1] = 0x48;
-    D_00488308 += 2;
+    GsRegQueueCount += 2;
     D_00729510[(idx + 1) * 2] = 0x50002ULL;
     FUN_00318128(D_006EDCA0);
 }
@@ -722,10 +722,10 @@ void FUN_0035d610(CEntity* ent, s32 bAddToList) {
     if (bAddToList != 0) {
         bool bDefer = false;
         if (IsDummyEntity(ent)) {
-            if (D_0048F050 == NULL) {
+            if (gpEmpireMgr == NULL) {
                 FUN_0046ffb8();
             }
-            if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)D_0048F050 + 0x11C)) {
+            if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)gpEmpireMgr + 0x11C)) {
                 bDefer = true;
             }
         }
@@ -786,9 +786,9 @@ s32 FUN_0035d930(CEntity* ent) {
     u32 alpha = 0xFF;
     FUN_001a6310();
     CVector diff;
-    diff.x = ent->m_matrix.pos.x - D_006F4500.x;
-    diff.y = ent->m_matrix.pos.y - D_006F4500.y;
-    diff.z = ent->m_matrix.pos.z - D_006F4500.z;
+    diff.x = ent->m_matrix.pos.x - TheCamera_m_matrix_pos_x.x;
+    diff.y = ent->m_matrix.pos.y - TheCamera_m_matrix_pos_x.y;
+    diff.z = ent->m_matrix.pos.z - TheCamera_m_matrix_pos_x.z;
     f32 dist = SqrtF(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
     if (!(dist <= 90.0f)) {
         alpha = (s32)((1.0f - (dist - 90.0f) * 0.004784689f) * 255.0f);
@@ -1208,13 +1208,13 @@ void FUN_0035e620(void) {
     }
     ms_nCurrentScanCode = scanCode;
 
-    f32 dx = D_006F4500.x - D_006F3BC0.x;
-    f32 dy = D_006F4500.y - D_006F3BC0.y;
-    f32 dz = D_006F4500.z - D_006F3BC0.z;
+    f32 dx = TheCamera_m_matrix_pos_x.x - D_006F3BC0.x;
+    f32 dy = TheCamera_m_matrix_pos_x.y - D_006F3BC0.y;
+    f32 dz = TheCamera_m_matrix_pos_x.z - D_006F3BC0.z;
     f32 dot = TheCamera_m_matrix_up_x * D_006F3BE0.x + TheCamera_m_matrix_up_y * D_006F3BE0.y + TheCamera_m_matrix_up_z * D_006F3BE0.z;
     D_006F3C58 = (dx * dx + dy * dy + dz * dz < 16.0f && dot > 0.98f) ? 1 : 0;
 
-    D_006F3BC0 = D_006F4500;
+    D_006F3BC0 = TheCamera_m_matrix_pos_x;
     D_006F3BE0.x = TheCamera_m_matrix_up_x;
     D_006F3BE0.y = TheCamera_m_matrix_up_y;
     D_006F3BE0.z = TheCamera_m_matrix_up_z;
@@ -1630,10 +1630,10 @@ void FUN_0035fae8(CSector* sector) {
                     } else {
                         bool bAlpha = false;
                         if (type == 5) {
-                            if (D_0048F050 == NULL) {
+                            if (gpEmpireMgr == NULL) {
                                 FUN_0046ffb8();
                             }
-                            if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)D_0048F050 + 0x11C)) {
+                            if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)gpEmpireMgr + 0x11C)) {
                                 bAlpha = true;
                             }
                         }
@@ -1702,10 +1702,10 @@ void FUN_0035fed0(CSector* sector) {
                     } else {
                         bool bAlpha = false;
                         if (type == 5) {
-                            if (D_0048F050 == NULL) {
+                            if (gpEmpireMgr == NULL) {
                                 FUN_0046ffb8();
                             }
-                            if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)D_0048F050 + 0x11C)) {
+                            if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)gpEmpireMgr + 0x11C)) {
                                 bAlpha = true;
                             }
                         }
@@ -1778,10 +1778,10 @@ void FUN_003602f8(CSector* sector) {
                         } else {
                             bool bAlpha = false;
                             if (type == 5) {
-                                if (D_0048F050 == NULL) {
+                                if (gpEmpireMgr == NULL) {
                                     FUN_0046ffb8();
                                 }
-                                if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)D_0048F050 + 0x11C)) {
+                                if ((s64)ent->m_nModelIndex != (s64)*(s32*)((u8*)gpEmpireMgr + 0x11C)) {
                                     bAlpha = true;
                                 }
                             }
@@ -1888,7 +1888,7 @@ void FUN_003606c8(void) {
         scanCode = 1;
     }
     ms_nCurrentScanCode = scanCode;
-    D_006F3C00 = D_006F4500;
+    D_006F3C00 = TheCamera_m_matrix_pos_x;
 
     CVector v1, v2;
     if (*(f32*)(frame + 0x38) <= 0.0f) {

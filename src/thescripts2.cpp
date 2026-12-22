@@ -171,7 +171,7 @@ extern "C" {
     void CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
     void CPed_SetWanderPath(void*, u32) __asm__("FUN_00206568");
     s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
-    void FUN_0020ed50(void*, s32, s32, s32, s32);
+    void CPed_SetWaitState(void*, s32, s32, s32, s32) __asm__("FUN_0020ed50");
     void SetPedState(void*, s32) __asm__("FUN_00219340");
     void FUN_00219590(void*, s32);
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
@@ -1863,7 +1863,7 @@ void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
     if ((*(u64*)(ped + 0x1D0) & 0x80000000000000ULL) == 0) {
         FUN_003bc778(ped, 0);
     }
-    FUN_0020ed50(ped, 0, 0, 0, 0);
+    CPed_SetWaitState(ped, 0, 0, 0, 0);
     *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x30000000000ULL) | 0x40000;
     FUN_00181ed8(ped);
     *(u64*)(ped + 0x1D0) &= ~0x10000000000ULL;

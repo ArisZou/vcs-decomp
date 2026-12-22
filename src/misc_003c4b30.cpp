@@ -10,7 +10,7 @@ extern "C" {
     extern s32 D_00481CF8;
     extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    extern u8 D_0051F420[];
+    extern u8 gStreamingHeap[] __asm__("D_0051F420");
 
     void FUN_0012dd90(CEntity* e);
     void FUN_00154d10(f32 time, void* rwObject, s32 flag);
@@ -156,13 +156,13 @@ CStreamingRequest* FUN_003c6478(CStreamingRequest* req, s32 model, s32 size) {
     void* buf;
     req->m_modelIndex = model;
     req->m_next = 0;
-    buf = (size != 0) ? HeapAlloc(D_0051F420, size) : 0;
+    buf = (size != 0) ? HeapAlloc(gStreamingHeap, size) : 0;
     req->m_buffer = buf;
     req->m_requestHandle = 0;
     if (buf != 0) {
-        FUN_002bcf88(D_0051F420, buf, 1);
+        FUN_002bcf88(gStreamingHeap, buf, 1);
         FUN_002e5e88(&req->m_buffer, 0, 1);
-        FUN_002bcf88(D_0051F420, req->m_buffer, 0);
+        FUN_002bcf88(gStreamingHeap, req->m_buffer, 0);
     }
     return req;
 }
@@ -172,7 +172,7 @@ void FUN_003c6510(CStreamingRequest* req, s32 flags) {
     CStreamingRequest* next;
     FUN_002e5f50(&req->m_buffer, 0);
     if (req->m_buffer != 0)
-        HeapFree(D_0051F420);
+        HeapFree(gStreamingHeap);
     next = req->m_next;
     if (next != 0) {
         next->m_prev = req->m_prev;

@@ -26,7 +26,7 @@ extern "C" {
     extern s32 D_0048A010;
     extern s32 D_004CD5AC;
     extern s32 CGame_currArea __asm__("D_00489F7C");
-    extern u8 D_0051F420[];
+    extern u8 gStreamingHeap[] __asm__("D_0051F420");
     extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
     extern CAnimManager* gAnimManager __asm__("D_0048F048");
 
@@ -636,7 +636,7 @@ s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriorit
                         size = FUN_00220970(req->m_requestHandle);
                         req->m_requestHandle = 0;
                     }
-                    FUN_002bcf88(D_0051F420, req->m_buffer, 0);
+                    FUN_002bcf88(gStreamingHeap, req->m_buffer, 0);
                     if (info == NULL) {
                         if (req != NULL) {
                             FUN_003c6510(req, 3);

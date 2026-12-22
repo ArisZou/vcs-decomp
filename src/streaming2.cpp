@@ -29,7 +29,7 @@ extern "C" {
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
     extern void* gAnimManager __asm__("D_0048F048");
-    extern u8 D_0051F420[];
+    extern u8 gStreamingHeap[] __asm__("D_0051F420");
     extern s32 D_00749130[];
     extern char D_00487408[];
     extern char D_004BD9C8[];
@@ -154,7 +154,7 @@ extern "C" {
     void* FUN_00324a50(void* hdr, void* buf, s32 arg);
     void FUN_003606c8(void);
     u32 FUN_00366480(const char* str);
-    s32 FUN_00367880(s32* islandPtr);
+    s32 CTheZones_GetLevelFromPosition(s32* islandPtr) __asm__("FUN_00367880");
     void FUN_00368260(s32* islandPtr, void* pos, void* outZone);
     s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
     void FUN_003a5a30(s32 txdIndex);
@@ -236,8 +236,8 @@ s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) {
                     }
                 }
             }
-            FUN_002bca70(D_0051F420, buf, hdr->m_size, 0);
-            FUN_002bcf88(D_0051F420, buf, 1);
+            FUN_002bca70(gStreamingHeap, buf, hdr->m_size, 0);
+            FUN_002bcf88(gStreamingHeap, buf, 1);
             return 1;
         }
     }
@@ -262,13 +262,13 @@ s32 FUN_003c7918(CStreaming* self, s32 model, void* buf) {
 // Logic-verified against SLUS_215.90
 s32 CStreaming_ConvertTxdBuffer(CStreaming* self, void* buf, s32 model) {
     CStreamingBufferHeader* hdr = static_cast<CStreamingBufferHeader*>(buf);
-    FUN_002bca70(D_0051F420, buf, hdr->m_size, 0);
+    FUN_002bca70(gStreamingHeap, buf, hdr->m_size, 0);
     FUN_003a5f60(buf, FUN_003c6710(self, model));
     return 1;
 }
 #else
 s32 FUN_003c7940(CStreaming* self, void* buf, s32 model) {
-    FUN_002bca70(D_0051F420, buf, *(s32*)((u8*)buf + 8), 0);
+    FUN_002bca70(gStreamingHeap, buf, *(s32*)((u8*)buf + 8), 0);
     FUN_003a5f60(buf, FUN_003c6710(self, model));
     return 1;
 }
@@ -308,8 +308,8 @@ s32 CStreaming_ConvertColBuffer(CStreaming* self, void* buf, s32 model) {
         void* data = FUN_00324a50(&tag, buf, 0);
         tag.m_data = data;
         FUN_0010cd48(FUN_003c6700(self, model), data, buf);
-        FUN_002bca70(D_0051F420, buf, hdr->m_size, 0);
-        FUN_002bcf88(D_0051F420, buf, 1);
+        FUN_002bca70(gStreamingHeap, buf, hdr->m_size, 0);
+        FUN_002bcf88(gStreamingHeap, buf, 1);
         return 1;
     }
     return 0;
@@ -368,8 +368,8 @@ s32 CStreaming_ConvertAnimBuffer(CStreaming* self, void* buf, s32 model) {
         void* animMgr = gAnimManager;
         s32 animGroup = FUN_003c6720(self, model);
         FUN_002259a8(animMgr, animGroup, data, buf);
-        FUN_002bca70(D_0051F420, buf, hdr->m_size, 0);
-        FUN_002bcf88(D_0051F420, buf, 1);
+        FUN_002bca70(gStreamingHeap, buf, hdr->m_size, 0);
+        FUN_002bcf88(gStreamingHeap, buf, 1);
         return 1;
     }
     return 0;
@@ -752,7 +752,7 @@ void FUN_003c89c0(CStreaming* self, void* pos) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CStreaming_LoadScene(CStreaming* self, void* pos) {
-    s32 island = FUN_00367880(TheZones);
+    s32 island = CTheZones_GetLevelFromPosition(TheZones);
     if (island == 0) {
         island = CGame_currLevel;
     }

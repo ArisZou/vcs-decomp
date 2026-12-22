@@ -109,7 +109,7 @@ extern "C" {
     extern s32 D_004864C8;
     extern u8* gGameState __asm__("D_0048F820");
     extern u8* ms_modelInfoPtrs __asm__("D_00486518");
-    extern f32 D_006F4500;
+    extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern f32 D_006F450C;
@@ -128,7 +128,7 @@ extern "C" {
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
-    s32 FUN_003816f8(f32 r, void* a, void* b, void* c);
+    s32 CCamera_IsSphereVisible(f32 r, void* a, void* b, void* c) __asm__("FUN_003816f8");
     u32 GetAnimHierarchyFromSkinClump(u32 a) __asm__("FUN_0019b478");
     s32 FUN_0024e880(u32 a, s32 b);
     u8* FUN_0024e878(u32 a);
@@ -410,7 +410,7 @@ s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 sc
                  u32 id, u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
                  s32 temp, f32 upDist, f32 unk19) {
     u32 time = m_snTimeInMilliseconds;
-    f32 dx = pos->x - D_006F4500;
+    f32 dx = pos->x - TheCamera_m_matrix_pos_x;
     f32 dy = pos->y - TheCamera_m_matrix_pos_y;
     f32 distSq = dx * dx + dy * dy;
     if (drawDist * drawDist <= distSq && drawDist != 0.0f) {
@@ -584,7 +584,7 @@ void FUN_0038a118(f32* veh, s32 type) {
         return;
     }
     CVectorPad pos = *(CVectorPad*)(veh + 12);
-    f32 dx = pos.x - D_006F4500;
+    f32 dx = pos.x - TheCamera_m_matrix_pos_x;
     f32 dy = pos.y - TheCamera_m_matrix_pos_y;
     f32 distSq = dx * dx + dy * dy;
     if (gGameState == NULL) {
@@ -749,7 +749,7 @@ void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle
     u8 r = red;
     u8 g = green;
     u8 b = blue;
-    f32 dx = pos->x - D_006F4500;
+    f32 dx = pos->x - TheCamera_m_matrix_pos_x;
     f32 dy = pos->y - TheCamera_m_matrix_pos_y;
     f32 distSq = dx * dx + dy * dy;
     bool bAlwaysDraw = true;
@@ -763,7 +763,7 @@ void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle
         }
     }
     if ((distSq < 729.0f || bAlwaysDraw) &&
-        (bAlwaysDraw || ((pos->x - D_006F4500) * D_006F4534 + (pos->y - TheCamera_m_matrix_pos_y) * D_006F4538 > -maxViewAngle))) {
+        (bAlwaysDraw || ((pos->x - TheCamera_m_matrix_pos_x) * D_006F4534 + (pos->y - TheCamera_m_matrix_pos_y) * D_006F4538 > -maxViewAngle))) {
         f32 dist = my_sqrtf(distSq);
         if (dist >= 20.25f && !bAlwaysDraw) {
             f32 factor = 1.0f - (dist - 18.0f) * (1.0f / 9.0f);
@@ -803,11 +803,11 @@ INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038ad60);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0038ae30(f32 dispX, f32 dispY, f32 frontX, f32 frontY, f32 sideX, f32 sideY, u8* ped) {
     CVectorPad pos = *(CVectorPad*)(ped + 0x30);
-    f32 dx = pos.x - D_006F4500;
+    f32 dx = pos.x - TheCamera_m_matrix_pos_x;
     f32 dy = pos.y - TheCamera_m_matrix_pos_y;
     f32 distSq = dx * dx + dy * dy;
     if (distSq < 169.0f) {
-        if (ped == (u8*)FindPlayerPed() || FUN_003816f8(2.0f, TheCamera, ped + 0x30, D_006F4F70) != 0) {
+        if (ped == (u8*)FindPlayerPed() || CCamera_IsSphereVisible(2.0f, TheCamera, ped + 0x30, D_006F4F70) != 0) {
             f32 dist = my_sqrtf(distSq);
             s16 intensity;
             if (dist < 6.5f) {

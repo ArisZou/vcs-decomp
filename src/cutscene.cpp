@@ -154,7 +154,7 @@ extern const char D_004B8038[];
 extern const char D_004C83B8[];
 extern const char D_004C83C0[];
 extern const char D_004C83C8[];
-extern u8 D_0051F420[];
+extern u8 gStreamingHeap[] __asm__("D_0051F420");
 extern s32 gAnimManager __asm__("D_0048F048");
 extern u8* D_00486838;
 extern u8 DMAudio[] __asm__("D_00520D60");
@@ -657,7 +657,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     if (size != 0) {
         s32 byteSize = size << 11;
         FUN_003cc030(byteSize);
-        void* buf = HeapAlloc(D_0051F420, byteSize);
+        void* buf = HeapAlloc(gStreamingHeap, byteSize);
         FUN_00272a78(handle, buf, byteSize);
 
         CutsceneStreamHeader header;
@@ -673,7 +673,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
             CAnimManager_Alloc();
         }
         FUN_002259a8(gAnimManager, idx, anim, buf);
-        FUN_002bcf88(D_0051F420, buf, 1);
+        FUN_002bcf88(gStreamingHeap, buf, 1);
         FUN_002729a8(handle, 0);
         FUN_001cf380(mgr->m_animGroup, mgr->m_szCutsceneName,
                      mgr->m_pData->m_aAttachNames, mgr->m_pData->m_aAnimNames, 32);
@@ -689,7 +689,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         FUN_001791d8(fd, offset << 11, 0);
         s32 camSize = size << 11;
         FUN_003cc030(camSize);
-        void* buf = HeapAlloc(D_0051F420, camSize);
+        void* buf = HeapAlloc(gStreamingHeap, camSize);
         FUN_001791a8(fd, buf, camSize);
 
         CutsceneStreamHeader header;
@@ -698,7 +698,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         void* camData = FUN_00324a50(&header, buf, 0);
         header.data = camData;
         FUN_00378d90(D_006F44D0, camData);
-        FUN_002bcf88(D_0051F420, buf, 1);
+        FUN_002bcf88(gStreamingHeap, buf, 1);
         mgr->m_bHasCam = 1;
     } else {
         mgr->m_bHasCam = 0;

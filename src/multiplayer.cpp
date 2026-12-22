@@ -214,7 +214,7 @@ extern f32 D_00481CE0;
 extern f32 D_00481CE4;
 extern s32 D_00487480;
 extern s32 ms_pPedPool __asm__("D_00487A94");
-extern s32 D_00488308;
+extern s32 GsRegQueueCount __asm__("D_00488308");
 extern s16 D_004883E0;
 extern RwTexture* D_004883E8;
 extern RwTexture* D_004883F4;
@@ -439,7 +439,7 @@ void FUN_003bb4e0(void*, s32);
 void SetPedObjective(void*, s32, ...) __asm__("FUN_003bb670");
 void FUN_003bc778(void*);
 void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
-void FUN_001a7660(u8*, u8*);
+void AsciiToUnicode(u8*, u8*) __asm__("FUN_001a7660");
 void FUN_001a7728(u8*);
 void FUN_001aa8a0(s32, void*, void*);
 void FUN_001ce8e0(void*, s32);
@@ -493,7 +493,7 @@ void* FUN_0019c200(void*, s32, u8);
 void* CAutomobile_Construct(void*, s32, u8, s32) __asm__("FUN_001337f0");
 f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
 void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
-s32 FUN_00367880(void*, const CVector*);
+s32 CTheZones_GetLevelFromPosition(void*, const CVector*) __asm__("FUN_00367880");
 void CWorld_Add(void*) __asm__("FUN_0018f8f8");
 void* FUN_00361bc0(void*, void*);
 void* FUN_003998a0(void*, void*);
@@ -716,7 +716,7 @@ void FUN_00116cd8(u8*, f32, f32, u16, u8, u8, u8, u8);
 f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 void FUN_00300368(CPed*, CVehicle*);
 u8* FUN_00377460(void*);
-void FUN_00392f10(CPed*);
+void CPed_RestorePreviousState(CPed*) __asm__("FUN_00392f10");
 void FUN_003bc8f8(CPed*);
 s32 FUN_003e99d0(CVehicle*);
 void FUN_00325cd8(CPed*);
@@ -830,7 +830,7 @@ void DrawHudCapacityCounter(void) {
         FormatString(gString, D_004B74A8, labelText, (s32)currentValue, (s32)D_004CD390);
     }
 
-    FUN_001a7660(gString, gUString);
+    AsciiToUnicode(gString, gUString);
     Font_SetStyle(2);
     Font_Reset();
     Font_SetJustify(4);
@@ -1155,7 +1155,7 @@ void DrawOnscreenTimer(CHud* hud) {
             FUN_0031f368(hud);
 
             u8 textBuf[400];
-            FUN_001a7660((u8*)D_0050AA18.m_aText1, textBuf);
+            AsciiToUnicode((u8*)D_0050AA18.m_aText1, textBuf);
             FUN_003f4180(0);
 
             CRGBA color;
@@ -1238,7 +1238,7 @@ void DrawOnscreenCounters(CHud* hud) {
             if (counter.m_nType == 0) {
                 char textBuf[400];
                 FUN_0031f368(hud);
-                FUN_001a7660((u8*)counter.m_aCounterBuffer, (u8*)textBuf);
+                AsciiToUnicode((u8*)counter.m_aCounterBuffer, (u8*)textBuf);
                 FUN_003f4180(0);
 
                 CRGBA color;
@@ -2413,7 +2413,7 @@ void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
     zonePos.x = x;
     zonePos.y = y;
     zonePos.z = z;
-    vehicle->m_nZoneLevel = (s8)FUN_00367880(TheZones, &zonePos);
+    vehicle->m_nZoneLevel = (s8)CTheZones_GetLevelFromPosition(TheZones, &zonePos);
     vehicle->m_nFlags260 |= 0x400000000000000ULL;
     vehicle->m_nCreatedBy = 1;
     CWorld_Add(vehicle);
@@ -2924,7 +2924,7 @@ void CCopPed_ProcessControl(CPed* ped) {
     s32 state = ped->m_nPedState;
     if (state == PED_SEEK_ENTITY) {
         if (FUN_00218990(ped) == NULL) {
-            FUN_00392f10(ped);
+            CPed_RestorePreviousState(ped);
         } else {
             FUN_00218af8(ped);
             FUN_00218400(1.0f, ped);
@@ -2938,7 +2938,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                        reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_CARJACK)))) {
                     FUN_00327478(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
                 } else {
-                    FUN_00392f10(ped);
+                    CPed_RestorePreviousState(ped);
                 }
             }
         }
@@ -3418,7 +3418,7 @@ void CCopPed_CopAI(CPed* ped) {
                         FUN_00203a98(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
                     }
                 } else if (ped->m_nPedState == PED_ATTACK) {
-                    FUN_00392f10(ped);
+                    CPed_RestorePreviousState(ped);
                 }
             }
         }
@@ -6481,12 +6481,12 @@ void DrawScreenOverlayBorder(u32 color) {
     FUN_002f6968(0, psm, width >> 6, tw, th, 0, (u32)(fbAddr << 0xB));
     FUN_00317e80(D_006EDCA0, 1, 1, 0, width - 1, 0, height - 1);
 
-    s32 idx = D_00488308;
+    s32 idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
     D_00729510[idx].val = 0x50003;
     D_00729510[idx + 1].reg = 0;
     D_00729510[idx + 1].val = 0x11C;
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
 
     FUN_002f6e68(0, 0);
     FUN_002f6ee0(0, 0);
@@ -6559,12 +6559,12 @@ void DrawScreenOverlayBorder(u32 color) {
     FUN_002f9ce8();
     FUN_002f72c8(0, zbp << 0xB, zpsm, 0);
 
-    idx = D_00488308;
+    idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
     D_00729510[idx].val = 0x50003;
     D_00729510[idx + 1].reg = 0;
     D_00729510[idx + 1].val = 0x15C;
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
 
     FUN_002f6e68(0, 5);
     FUN_002f6ee0(0, 1);
@@ -6587,27 +6587,27 @@ void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
     u32 x = 0x800 - (width >> 1);
     u32 y = 0x800 - ((u32)height >> 1);
 
-    s32 idx = D_00488308;
+    s32 idx = GsRegQueueCount;
     D_00729510[idx].val = ((u64)(u32)(y * 0x10) << 32) | (u32)(x * 0x10);
     D_00729510[idx].reg = 0x18;
     D_00729510[idx + 1].val = ((u64)(u32)height << 48) | ((u64)width << 16);
     D_00729510[idx + 1].reg = 0x40;
     D_00729510[idx + 2].val = 0xFFFFFF80000000A8ULL;
     D_00729510[idx + 2].reg = 0x42;
-    D_00488308 = idx + 3;
+    GsRegQueueCount = idx + 3;
 
     FUN_002f7908();
     FUN_00266738(width, (u32)height, 0x80, 0, 0, 0, x, y);
     FUN_002f7908();
 
-    idx = D_00488308;
+    idx = GsRegQueueCount;
     D_00729510[idx].val = 0x30003;
     D_00729510[idx].reg = 0x47;
     D_00729510[idx + 1].val = 0x5C;
     D_00729510[idx + 1].reg = 0;
     D_00729510[idx + 2].val = 0xFFFFFF8000000068ULL;
     D_00729510[idx + 2].reg = 0x42;
-    D_00488308 = idx + 3;
+    GsRegQueueCount = idx + 3;
 
     FUN_002f6968(0, psm, width >> 6, (u32)tw, (u32)th, 0, (u32)srcTexAddr);
     FUN_00317e20(D_006EDCA0, 1, 1);
@@ -6802,22 +6802,22 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
     FUN_002f72c8(0, zbp, zpsm, 1);
 
-    s32 idx = D_00488308;
+    s32 idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x18;
     D_00729510[idx].val = 0x780000007800ULL;
     D_00729510[idx + 1].reg = 0x40;
     D_00729510[idx + 1].val = 0x100000001000000ULL;
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
 
     FUN_002f6968(0, psm, width >> 6, texWidthLog2, texHeightLog2, 0, (u32)(screenFbAddr << 11));
     FUN_00317e20(D_006EDCA0, 1, 1);
 
-    idx = D_00488308;
+    idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
     D_00729510[idx].val = 0x30003ULL;
     D_00729510[idx + 1].reg = 0;
     D_00729510[idx + 1].val = 0x11CULL;
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
 
     FUN_002f6e68(0, 1);
     FUN_002f6ee0(0, 1);
@@ -6869,19 +6869,19 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     FUN_002f9ce8();
 
     FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
-    idx = D_00488308;
+    idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x18;
     D_00729510[idx].val = 0x780000007800ULL;
-    D_00488308 = idx + 1;
+    GsRegQueueCount = idx + 1;
 
     FUN_002f72c8(0, zbp, zpsm, 1);
 
-    idx = D_00488308;
+    idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
     D_00729510[idx].val = 0x30003ULL;
     D_00729510[idx + 1].reg = 0x42;
     D_00729510[idx + 1].val = (((u64)(s64)(s8)blendAlpha) << 32) | 0x62ULL;
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
 
     FUN_002f7908();
     FUN_00266738(0x100, 0x100, 0x80, 0xFF, 0xFF, 0xFF, 0x780, 0x780);
@@ -6909,22 +6909,22 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     FUN_002f71a0(0, screenFbAddr << 11, width, height, psm, 0);
     FUN_002f72c8(0, zbp, zpsm, 1);
 
-    idx = D_00488308;
+    idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x18;
     D_00729510[idx].val =
         ((u64)(u32)((0x800 - (height >> 1)) * 0x10) << 32) |
         (u64)(u32)((0x800 - (width >> 1)) * 0x10);
     D_00729510[idx + 1].reg = 0x40;
     D_00729510[idx + 1].val = ((u64)height << 48) | ((u64)width << 16);
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
 
     FUN_002f6968(0, D_00488780, 4, 8, 8, 0, (u32)scratchFbBase);
-    idx = D_00488308;
+    idx = GsRegQueueCount;
     D_00729510[idx].reg = 0;
     D_00729510[idx].val = 0x15CULL;
     D_00729510[idx + 1].reg = 0x42;
     D_00729510[idx + 1].val = (((u64)(s64)(s8)alpha) << 32) | 0x68ULL;
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
 
     FUN_002f6e68(0, 1);
     FUN_002f6ee0(0, 1);
@@ -6978,12 +6978,12 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     FUN_002f9ce8();
     FUN_002f72c8(0, zbp, zpsm, 0);
 
-    idx = D_00488308;
+    idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
     D_00729510[idx].val = 0x50003ULL;
     D_00729510[idx + 1].reg = 0;
     D_00729510[idx + 1].val = 0x15CULL;
-    D_00488308 = idx + 2;
+    GsRegQueueCount = idx + 2;
 
     FUN_002f6e68(0, 5);
     FUN_002f6ee0(0, 1);

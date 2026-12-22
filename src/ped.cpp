@@ -138,7 +138,7 @@ extern "C" {
     void* FUN_001ef930(f32 blendDelta, u8* ped, u8* animAssoc, s32 groupId);
     void* FUN_00178828(void* clump, s32 flags);
     void* FUN_00178868(void* assoc, s32 flags);
-    void FUN_001f0e48(u8* ped);
+    void CPed_ClearLookFlag(u8* ped) __asm__("FUN_001f0e48");
     void FUN_001f1258(u8* ped);
     s32 FUN_002ee188(f32 heading, f32 pitch, void* path);
     s32 FUN_002ee0c8(void* path, void* pos);
@@ -181,7 +181,7 @@ extern "C" {
     void FUN_00218738(void* ped, void* pos);
     void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     void* FUN_001d0190(void* ped);
-    s32 FUN_002a9e08(void);
+    s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     void FUN_002bf1a8(void* pos);
     s32 FUN_0020c400(void* ped);
     s32 FUN_0020bfa0(void* ped, void* pos);
@@ -478,7 +478,7 @@ void CPed::Construct(s32 pedType) {
     m_nField7D0 = 0;
     m_nField7D4 = 0;
     m_nField7D8 = 0;
-    if (FUN_002a9e08() != 0 && CPopulation_m_AllRandomPedsThisType != -1 && m_nPedType == CPopulation_m_AllRandomPedsThisType) {
+    if (CDarkel_FrenzyOnGoing() != 0 && CPopulation_m_AllRandomPedsThisType != -1 && m_nPedType == CPopulation_m_AllRandomPedsThisType) {
         m_nField8B0 = 9;
     }
 }
@@ -1076,7 +1076,7 @@ void CPed::ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) {
                 FUN_00178868(assoc, 0x10));
         }
         FUN_001f13d0(reinterpret_cast<u8*>(this));
-        FUN_001f0e48(reinterpret_cast<u8*>(this));
+        CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
     }
 
     CAnimBlendAssociation* newAssoc = NULL;
@@ -1620,19 +1620,19 @@ void CPed::MoveHeadToLook() {
             m_pedIK.m_nFlags |= 2;
         }
     } else {
-        FUN_001f0e48(reinterpret_cast<u8*>(this));
+        CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
     }
     CEntity* target = m_pLookTarget;
     if (target == NULL) {
         if (m_fLookDirection == 999999.0f) {
             m_nPedFlags0 &= ~0x40ULL;
-            FUN_001f0e48(reinterpret_cast<u8*>(this));
+            CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
             return;
         }
         if (FUN_002ee188(m_fLookDirection, 0.0f, &m_pedIK) == 0 &&
             (m_nPedFlags0 & 0x20ULL) == 0) {
             m_nPedFlags0 &= ~0x40ULL;
-            FUN_001f0e48(reinterpret_cast<u8*>(this));
+            CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
         }
         return;
     }
@@ -1644,7 +1644,7 @@ void CPed::MoveHeadToLook() {
     }
     if (FUN_002ee0c8(&m_pedIK, &pos) == 0) {
         if ((m_nPedFlags0 & 0x20ULL) == 0) {
-            FUN_001f0e48(reinterpret_cast<u8*>(this));
+            CPed_ClearLookFlag(reinterpret_cast<u8*>(this));
         }
         return;
     }

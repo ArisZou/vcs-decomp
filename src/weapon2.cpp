@@ -77,7 +77,7 @@ extern "C" {
     extern s32 D_00488054;
     extern s16 D_004883AE;
     extern void* TheZones __asm__("D_00488C60");
-    extern s32 D_00489F80;
+    extern s32 CGame_nastyGame __asm__("D_00489F80");
     extern u8* D_0048A040;
     extern f32 D_0048A150;
     extern u32 D_0048A17C;
@@ -242,7 +242,7 @@ extern "C" {
     void FUN_002749b8(s32);
     s32 FUN_00283900(s32, s32);
     s32 GetPad(s32) __asm__("FUN_002852a8");
-    s32 FUN_002a9e08(void);
+    s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     void FUN_002aa820(void);
     s32 FUN_002aa850(s32);
     void FUN_002bf0e0(void*);
@@ -281,7 +281,7 @@ extern "C" {
     void FUN_0037c8e8(void*, s32);
     void FUN_0037dda0(void*, s32, s32, s32, s32);
     s32 FUN_0038e168(s32, void*);
-    void FUN_00392f10(s32);
+    void CPed_RestorePreviousState(s32) __asm__("FUN_00392f10");
     void FUN_003aace0(s32);
     void FUN_003ae8f8(void*, s32, s32);
     s32 CMenuManager_GetIsMenuActive(s32) __asm__("FUN_003b5130");
@@ -325,7 +325,7 @@ extern "C" {
     void FUN_00471a48(void);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     s32 FUN_00476898(void);
-    s32 FUN_00478928(CPool*, ...);
+    s32 CPool_GetIndex(CPool*, ...) __asm__("FUN_00478928");
     void FUN_00479958(s32, s32);
 
     s32 func_002D6368();
@@ -971,7 +971,7 @@ s32 ScriptCmd_CreatePedObjVehicle(u8* script) {
         z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 veh = FUN_00274740(x, y, z, scriptParamsF[4] * kDegToRad, 0xFC51);
-    scriptParams[0] = FUN_00478928(ms_pVehiclePool, veh);
+    scriptParams[0] = CPool_GetIndex(ms_pVehiclePool, veh);
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
 }
@@ -1655,7 +1655,7 @@ s32 ScriptCmd_GetPlayerVehicleHandle(u8* script) {
     if (vehicle == 0) {
         ScriptParams[0] = -1;
     } else {
-        ScriptParams[0] = FUN_00478928(ms_pVehiclePool, vehicle);
+        ScriptParams[0] = CPool_GetIndex(ms_pVehiclePool, vehicle);
     }
     CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
@@ -2876,7 +2876,7 @@ s32 IsTargetExcludedFromLockOn(TargetCandidate* candidate) {
     if (FUN_002d63b0((s32)candidate) == 0 &&
         candidate->m_pTarget->m_nPriority < 1 &&
         FUN_002d6598((s32)candidate) == 0) {
-        if (D_00489F80 != 0) {
+        if (CGame_nastyGame != 0) {
             return 1;
         }
         PlayerTargetOwner* owner = (PlayerTargetOwner*)FindPlayerPed();
@@ -3172,7 +3172,7 @@ s32 CycleLockOnTarget(CWeapon2Ped* ped, s32 direction) {
     if (count > 1) {
         for (CWeapon2TargetNode* node = head->m_pNext; node != head; node = node->m_pNext) {
             if (ped->m_pCurrentTarget == node->m_pEntity ||
-                (D_00489F80 == 0 && ped->m_pFallbackTarget == node->m_pEntity)) {
+                (CGame_nastyGame == 0 && ped->m_pFallbackTarget == node->m_pEntity)) {
                 bool wrapped = false;
                 if (direction == 0) {
                     while (true) {
@@ -3233,7 +3233,7 @@ s32 HasValidUnfilteredTarget(CWeapon2Ped* ped) {
         if ((entity->m_nFlags & 0xE) == 6 &&
             FUN_002d6650((s32)node->m_targetData) == 0 &&
             entity != ped->m_pCurrentTarget) {
-            if (D_00489F80 != 0 || entity != ped->m_pFallbackTarget) {
+            if (CGame_nastyGame != 0 || entity != ped->m_pFallbackTarget) {
                 return 1;
             }
         }
@@ -3366,11 +3366,11 @@ void AddLockOnTargetCandidate(f32 maxRange, CWeapon2LockOnPed* shooter, CWeapon2
 #ifdef NON_MATCHING
 static inline void TryAddPedLockOnCandidate(f32 range, CWeapon2LockOnPed* shooter, CWeapon2LockOnPed* candidate) {
     s32 state = candidate->m_nPedState;
-    CWeapon2LockOnPed* preferredTarget = (D_00489F80 == 0) ? shooter->m_pFallbackTarget : shooter->m_pCurrentTarget;
+    CWeapon2LockOnPed* preferredTarget = (CGame_nastyGame == 0) ? shooter->m_pFallbackTarget : shooter->m_pCurrentTarget;
     if ((state == 0x39 || state == 0x3A) && candidate != preferredTarget) {
         return;
     }
-    if (D_00489F80 == 0 && (state == 0x2D || state == 0x30 || state == 0x2E)) {
+    if (CGame_nastyGame == 0 && (state == 0x2D || state == 0x30 || state == 0x2E)) {
         return;
     }
     CWeapon2LockOnPed* currentTarget = shooter->m_pCurrentTarget;
@@ -4974,7 +4974,7 @@ void CCivilianPed::CivilianAI() {
         SetMoveState(PEDMOVE_WALK);
         return;
     }
-    if (FUN_002a9e08() == 0 || (m_nPedFlags2 & CIV_FLAG2_IGNORE_MELEE_CHECK) == 0) {
+    if (CDarkel_FrenzyOnGoing() == 0 || (m_nPedFlags2 & CIV_FLAG2_IGNORE_MELEE_CHECK) == 0) {
         if (!threatPed->GetWeapon()->IsTypeMelee() && GetWeapon()->IsTypeMelee()) {
             return;
         }

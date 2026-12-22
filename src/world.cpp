@@ -30,7 +30,7 @@ extern "C" {
     extern u32 D_006EDEC0[];
     extern u32 D_004891B0;
     extern u8* gGameState __asm__("D_0048F820");
-    extern u8* D_0048F050;
+    extern u8* gpEmpireMgr __asm__("D_0048F050");
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern u8* D_00486464;
     extern CPtrNodeDoubleLink*** D_0048646C;
@@ -240,7 +240,7 @@ extern "C" {
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern f32 D_00486474;
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    extern u32 D_0048F370;
+    extern u32 gpEmpireHudList __asm__("D_0048F370");
 
     void FUN_0036d698(void);
     u64 FUN_0011b680(void);
@@ -334,10 +334,10 @@ void CWorld_ShutDown(void) {
         }
         FUN_002801d8(gGameState);
     }
-    if (D_0048F050 == NULL) {
+    if (gpEmpireMgr == NULL) {
         FUN_0046ffb8(0);
     }
-    FUN_002e43c8(D_0048F050);
+    FUN_002e43c8(gpEmpireMgr);
     FUN_00181b78();
     FUN_00133398();
     FUN_00133480();
@@ -1663,10 +1663,10 @@ void CWorld_Process(void) {
         }
 
         FUN_003aebf8();
-        if (D_0048F370 == 0) {
+        if (gpEmpireHudList == 0) {
             FUN_00470cb0();
         }
-        FUN_00104bb0(D_0048F370);
+        FUN_00104bb0(gpEmpireHudList);
         CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
         if (players[PlayerInFocus].m_pPed != NULL) {
             FUN_002473c0();

@@ -20,7 +20,7 @@ extern "C" {
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern CPool* ms_pVehiclePool __asm__("D_00487A98");
     extern void* gAnimManager __asm__("D_0048F048");
-    extern u8 D_0051F420[];
+    extern u8 gStreamingHeap[] __asm__("D_0051F420");
     extern CGangInfo D_006F3CA8[];
 
     extern char D_004BDAB0[];
@@ -547,7 +547,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
     s32 numModels;
 
     FUN_002e5790(size, 0);
-    if (size <= FUN_002bbb00(D_0051F420)) {
+    if (size <= FUN_002bbb00(gStreamingHeap)) {
         return;
     }
 
@@ -588,7 +588,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
 
         while (RemoveLoadedZoneModel(self) != 0) {
             FUN_002e5790(size, 0);
-            if (size <= FUN_002bbb00(D_0051F420)) return;
+            if (size <= FUN_002bbb00(gStreamingHeap)) return;
         }
 
         s32 endX2 = sx - 2;
@@ -648,7 +648,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
 
         while (RemoveLoadedZoneModel(self) != 0) {
             FUN_002e5790(size, 0);
-            if (size <= FUN_002bbb00(D_0051F420)) return;
+            if (size <= FUN_002bbb00(gStreamingHeap)) return;
         }
 
         s32 endY2 = sy - 2;
@@ -682,15 +682,15 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
         }
     }
 
-    while (FUN_002bbb00(D_0051F420) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
+    while (FUN_002bbb00(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
         FUN_002e5790(size, 0);
     }
     FUN_002e5790(size, 1);
-    while (FUN_002bbb00(D_0051F420) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
+    while (FUN_002bbb00(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
         FUN_002e5790(size, 0);
     }
 
-    if (FUN_002bbb00(D_0051F420) < size) {
+    if (FUN_002bbb00(gStreamingHeap) < size) {
         CPool* pedPool = ms_pPedPool;
         numModels = 0;
         for (i = 0; i < pedPool->m_nSize && numModels < 32; i++) {
@@ -716,7 +716,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
                 }
             }
         }
-        while (FUN_002bbb00(D_0051F420) < size) {
+        while (FUN_002bbb00(gStreamingHeap) < size) {
             s32 bestIdx = -1;
             s32 bestScore = 10000;
             for (i = 0; i < numModels; i++) {
@@ -744,7 +744,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
 
     s32 done = 0;
     CPool* vehiclePool = ms_pVehiclePool;
-    while (FUN_002bbb00(D_0051F420) < size && !done) {
+    while (FUN_002bbb00(gStreamingHeap) < size && !done) {
         for (i = 0; i < 20; i++) {
             models[i] = 0;
         }
@@ -819,7 +819,7 @@ s32 DeleteRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 
                 if (mi->m_refCount == 0) {
                     FUN_003c8618(self, model);
                     FUN_002e5790(size, 0);
-                    if (size <= FUN_002bbb00(D_0051F420)) {
+                    if (size <= FUN_002bbb00(gStreamingHeap)) {
                         return 1;
                     }
                 }
@@ -844,7 +844,7 @@ extern "C" s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
                 if (*(s16*)(mi + 0x1C) == 0) {
                     FUN_003c8618(self, model);
                     FUN_002e5790(size, 0);
-                    if (size <= FUN_002bbb00(D_0051F420)) {
+                    if (size <= FUN_002bbb00(gStreamingHeap)) {
                         return 1;
                     }
                 }
@@ -874,7 +874,7 @@ s32 DeleteRwObjectsNotInFrustumInSectorList(CStreaming* self, CPtrListDoubleLink
                 if (mi->m_refCount == 0) {
                     FUN_003c8618(self, model);
                     FUN_002e5790(size, 0);
-                    if (size <= FUN_002bbb00(D_0051F420)) {
+                    if (size <= FUN_002bbb00(gStreamingHeap)) {
                         return 1;
                     }
                 }
@@ -1028,7 +1028,7 @@ s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
             if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
                 FUN_003c8618(self, model);
                 FUN_002e5790(size, 0);
-                if (size <= FUN_002bbb00(D_0051F420)) {
+                if (size <= FUN_002bbb00(gStreamingHeap)) {
                     return 1;
                 }
             }
@@ -1040,7 +1040,7 @@ s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
 
 void MakeSpaceFor(CStreaming* self, u32 size) {
     FUN_003cd710();
-    while (size > FUN_002bbb00(D_0051F420)) {
+    while (size > FUN_002bbb00(gStreamingHeap)) {
         if (RemoveLeastUsedModel(self, 0x83) == 0) {
             DeleteRwObjectsBehindCamera(self, size);
             return;
@@ -1060,7 +1060,7 @@ s32 FUN_003cb640(CStreaming* self, u32 size) {
             if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
                 FUN_003c8618(self, model);
                 FUN_002e5790(size, 0);
-                if (size <= FUN_002bbb00(D_0051F420)) {
+                if (size <= FUN_002bbb00(gStreamingHeap)) {
                     return 1;
                 }
             }
@@ -1073,7 +1073,7 @@ s32 FUN_003cb640(CStreaming* self, u32 size) {
 void FUN_003cb760(CStreaming* self, u32 size) {
     FUN_003cd710();
     while (true) {
-        if (size <= FUN_002bbb00(D_0051F420)) {
+        if (size <= FUN_002bbb00(gStreamingHeap)) {
             return;
         }
         if (RemoveLeastUsedModel(self, 0x83) == 0) {

@@ -20,7 +20,7 @@ extern void* ms_pObjectPool __asm__("D_00487AA4");
 extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
 extern u32 CGame_currArea __asm__("D_00489F7C");
 extern void* gTextObject __asm__("D_0048A2A0");
-extern CEmpireMgr* D_0048F050;
+extern CEmpireMgr* gpEmpireMgr __asm__("D_0048F050");
 extern void* TheHud __asm__("D_0048F374");
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern CRadar* gRadar __asm__("D_0048F548");
@@ -93,7 +93,7 @@ extern f32 TheCamera_m_matrix_up_x __asm__("D_006F44E0");
 extern f32 TheCamera_m_matrix_up_y __asm__("D_006F44E4");
 extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
 extern u32 D_006F44EC;
-extern f32 D_006F4500;
+extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
 extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
 extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
@@ -557,7 +557,7 @@ void FUN_00110eb0(u8* radar) {
         D_004D3E68 = pos[0];
         D_004D3E6C = pos[1];
     } else {
-        D_004D3E68 = D_006F4500;
+        D_004D3E68 = TheCamera_m_matrix_pos_x;
         D_004D3E6C = TheCamera_m_matrix_pos_y;
         *(f32*)(radar + 0x1AC8) = 256.0f;
     }
@@ -733,15 +733,15 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
             if (radar->m_bFrontendOpen == 0) {
                 CRGBA eCol;
                 SetRGBA(&eCol, 0xFF, 0xFF, 0xFF, 0xFF);
-                if (D_0048F050 == NULL) {
+                if (gpEmpireMgr == NULL) {
                     FUN_0046ffb8();
                 }
-                s32 bldg = FUN_002e4ae0(D_0048F050, &pos);
+                s32 bldg = FUN_002e4ae0(gpEmpireMgr, &pos);
                 if (bldg >= 0) {
-                    if (D_0048F050 == NULL) {
+                    if (gpEmpireMgr == NULL) {
                         FUN_0046ffb8();
                     }
-                    void* b = FUN_002e4ac8(D_0048F050, bldg);
+                    void* b = FUN_002e4ac8(gpEmpireMgr, bldg);
                     u32 bc = FUN_002e4cb8(b);
                     eCol.r = static_cast<u8>(bc);
                     eCol.g = static_cast<u8>(bc >> 8);
@@ -750,10 +750,10 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
                 }
                 CRadar_DrawRadarSprite(radar, screenPt[0], screenPt[1], sprite, alpha, eCol.r, eCol.g, eCol.b);
                 if (bldg >= 0) {
-                    if (D_0048F050 == NULL) {
+                    if (gpEmpireMgr == NULL) {
                         FUN_0046ffb8();
                     }
-                    sRadarBuildingInfo* b = static_cast<sRadarBuildingInfo*>(FUN_002e4ac8(D_0048F050, bldg));
+                    sRadarBuildingInfo* b = static_cast<sRadarBuildingInfo*>(FUN_002e4ac8(gpEmpireMgr, bldg));
                     if (b->m_nUnk10 == 3) {
                         CRGBA32 tcol;
                         SetRGBA(&tcol, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -2475,19 +2475,19 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
     s32 hovered = -1;
     s32 hoverGang = 0;
     f32 hx = 0.0f, hy = 0.0f;
-    if (D_0048F050 == NULL) {
+    if (gpEmpireMgr == NULL) {
         FUN_0046ffb8();
     }
-    if (D_0048F050->m_nTotalSites <= 0) {
+    if (gpEmpireMgr->m_nTotalSites <= 0) {
         return;
     }
     for (s32 i = 0; ; i++) {
-        if (D_0048F050 == NULL) { FUN_0046ffb8(); }
-        if (i >= D_0048F050->m_nTotalSites) {
+        if (gpEmpireMgr == NULL) { FUN_0046ffb8(); }
+        if (i >= gpEmpireMgr->m_nTotalSites) {
             break;
         }
-        if (D_0048F050 == NULL) { FUN_0046ffb8(); }
-        CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(D_0048F050, i));
+        if (gpEmpireMgr == NULL) { FUN_0046ffb8(); }
+        CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(gpEmpireMgr, i));
         f32 radarPt[2];
         f32 screenPt[2];
         CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &site->m_vecPos.x, 1.0f);
@@ -2595,9 +2595,9 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         CRGBA fontCol;
         RGBA_Make(&fontCol, (u8)textColor, (u8)(textColor >> 16), (u8)(textColor >> 8), (u8)(textColor >> 24));
         Font_SetColor(&fontCol);
-        if (D_0048F050 == NULL) { FUN_0046ffb8(); }
-        CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(D_0048F050, hovered));
-        u8 rank = D_0048F050->m_aSiteRank[site->m_nOwnerId];
+        if (gpEmpireMgr == NULL) { FUN_0046ffb8(); }
+        CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(gpEmpireMgr, hovered));
+        u8 rank = gpEmpireMgr->m_aSiteRank[site->m_nOwnerId];
         s32 level = site->m_nLevel;
         bool active = (site->m_nState != 5);
         char rankStr[16];
@@ -2683,7 +2683,7 @@ void FUN_00119918(u8* radar, f32 radius) {
             }
             if (ok) {
                 if (-(TheCamera_m_matrix_up_x * pos[0] + TheCamera_m_matrix_up_y * pos[1] + TheCamera_m_matrix_up_z * pos[2]) <
-                    -(TheCamera_m_matrix_up_x * D_006F4500 + TheCamera_m_matrix_up_y * TheCamera_m_matrix_pos_y + TheCamera_m_matrix_up_z * TheCamera_m_matrix_pos_z)) {
+                    -(TheCamera_m_matrix_up_x * TheCamera_m_matrix_pos_x + TheCamera_m_matrix_up_y * TheCamera_m_matrix_pos_y + TheCamera_m_matrix_up_z * TheCamera_m_matrix_pos_z)) {
                     RwRenderStateSet(1, *(s32*)D_006EDD90);
                     f32 out[3];
                     f32 w = 0.0f, h = 0.0f;

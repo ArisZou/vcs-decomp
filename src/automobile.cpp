@@ -225,7 +225,7 @@ extern u8 SampleManager[] __asm__("D_004CDA08");
 extern void** ms_modelInfoPtrs __asm__("D_00486518");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern void* D_00486838;
-extern s32 D_00489F80;
+extern s32 CGame_nastyGame __asm__("D_00489F80");
 extern s32 D_0048A980;
 extern s32 D_0048A984;
 extern u8 gFireManager[] __asm__("D_0051D7D0");
@@ -6800,7 +6800,7 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
                     continue;
                 }
 
-                if (D_00489F80 != 0) {
+                if (CGame_nastyGame != 0) {
                     car->m_aWheelSkidmarkBloody[wheel] = 1;
                     FUN_002fa458(D_00520D60, car->m_audioEntityId, 0xA6, 1.0f, 1.0f);
                 }
@@ -6843,7 +6843,7 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
                     continue;
                 }
 
-                if (D_00489F80 != 0) {
+                if (CGame_nastyGame != 0) {
                     bike->m_abWheelSkidmarkBloody[wheel] = 1;
                     FUN_002fa458(D_00520D60, bike->m_audioEntityId, 0xA6, 1.0f, 1.0f);
                 }

@@ -15,7 +15,7 @@ extern "C" {
     extern f32 D_004EA58C;
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
-    extern u8 D_004CD2C4;
+    extern u8 ms_nGameClockSeconds __asm__("D_004CD2C4");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     extern CTimeCycle* gTimeCycle __asm__("D_00486838");
@@ -133,7 +133,7 @@ void FUN_001ccec0(CTimeCycle* self) {
 void CTimeCycle_Update(CTimeCycle* self) {
     u32 hour1 = CClock::GetHours();
     u32 hour2 = (hour1 + 1) % 24;
-    f32 timeInterp = ((f32)ms_nGameClockMinutes + (f32)D_004CD2C4 * (1.0f / 60.0f)) * (1.0f / 60.0f);
+    f32 timeInterp = ((f32)ms_nGameClockMinutes + (f32)ms_nGameClockSeconds * (1.0f / 60.0f)) * (1.0f / 60.0f);
     f32 weatherInterp = CWeather::InterpolationValue;
 
     D_004EA58C = timeInterp * weatherInterp;
@@ -225,7 +225,7 @@ void CTimeCycle_Update(CTimeCycle* self) {
 
     self->m_nCurrentStoredValue = (self->m_nCurrentStoredValue + 1) & 0xF;
 
-    f32 minutes = (f32)(ms_nGameClockMinutes + CClock::GetHours() * 60) + (f32)D_004CD2C4 * (1.0f / 60.0f);
+    f32 minutes = (f32)(ms_nGameClockMinutes + CClock::GetHours() * 60) + (f32)ms_nGameClockSeconds * (1.0f / 60.0f);
     if (minutes >= 360.0f && minutes < 720.0f) {
         minutes = (1.0f - GameCos((minutes - 360.0f) * 0.25f * 0.017453294f)) * 360.0f + 360.0f;
     } else if (minutes >= 720.0f && minutes < 1080.0f) {

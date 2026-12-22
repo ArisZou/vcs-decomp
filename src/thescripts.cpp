@@ -148,7 +148,7 @@ extern "C" {
     void* CPedPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471788");
     void* CVehiclePool_GetAt(CPool* pool, s32 handle) __asm__("FUN_004717d0");
     void* CObjectPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471818");
-    s32 FUN_00367880(void* zones, CVectorPad* pos);
+    s32 CTheZones_GetLevelFromPosition(void* zones, CVectorPad* pos) __asm__("FUN_00367880");
     s32 FUN_0010d490(s32 level);
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0040c340(void);
@@ -328,7 +328,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
         case 1: {
             CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, p->m_nHandle));
             if (veh != NULL) {
-                s32 level = FUN_00367880(TheZones, &veh->m_matrix.pos);
+                s32 level = CTheZones_GetLevelFromPosition(TheZones, &veh->m_matrix.pos);
                 if (level == 0) level = CGame_currLevel;
                 if (FUN_0010d490(level) != 0) {
                     if (veh->m_bFlag43) {
@@ -353,7 +353,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
         case 2: {
             CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, p->m_nHandle));
             if (ped != NULL) {
-                s32 level = FUN_00367880(TheZones, &ped->m_matrix.pos);
+                s32 level = CTheZones_GetLevelFromPosition(TheZones, &ped->m_matrix.pos);
                 if (level == 0) level = CGame_currLevel;
                 CEntity* attached = ped->m_attachedTo;
                 if (!ped->m_bFlag43) {
@@ -380,7 +380,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
         case 3: {
             CObject* obj = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, p->m_nHandle));
             if (obj != NULL) {
-                s32 level = FUN_00367880(TheZones, &obj->m_matrix.pos);
+                s32 level = CTheZones_GetLevelFromPosition(TheZones, &obj->m_matrix.pos);
                 if (level == 0) level = CGame_currLevel;
                 if (FUN_0010d490(level) == 0) {
                     if (!obj->m_bFlag43 && !obj->m_bFlag11) {
@@ -712,7 +712,7 @@ extern const char D_004AE1A8[];
 extern const char D_004AE0A0[];
 extern s32 D_004CD3D8;
 extern s32 D_004CD3DC;
-extern s32 D_0051F420[];
+extern s32 gStreamingHeap[] __asm__("D_0051F420");
 extern u8 D_004CD3E6;
 extern u8 D_004CD3E7;
 extern u32 D_007404D0[];
@@ -1143,7 +1143,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
     FUN_001791a8(fd, &D_004CD3D8, 4);
     D_004CD3DC = 0;
     FUN_001791a8(fd, &D_004CD3DC, 4);
-    if (D_0051F420[0x12C / 4] == 0) {
+    if (gStreamingHeap[0x12C / 4] == 0) {
         FUN_002e5688();
     }
     s32 totalSize = D_004CD3D8 + D_004CD3DC;
@@ -1725,7 +1725,7 @@ void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 o
     if (count == 0) {
         FUN_00195288(radius, oldModel, D_0048646C, &pos, 1, &count, 16, ents);
         if (count == 0) {
-            s32 level = FUN_00367880(TheZones, &pos);
+            s32 level = CTheZones_GetLevelFromPosition(TheZones, &pos);
             FUN_00195288(radius, oldModel, D_0048646C + level * 4, &pos, 1, &count, 16, ents);
         }
     }

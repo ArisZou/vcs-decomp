@@ -6,7 +6,7 @@ extern "C" {
     extern f32 CDraw_ms_fFOV __asm__("D_00487484");
     extern f32 CDraw_ms_fAspectRatio __asm__("D_00487488");
     extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
-    extern void* D_0048F370;
+    extern void* gpEmpireHudList __asm__("D_0048F370");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern u8 D_004905A0[];
     extern u8 D_005102C0[];
@@ -304,28 +304,28 @@ void FUN_00265ad0(void) {
 INCLUDE_ASM("asm/nonmatchings/misc_00262f78", func_00265AF0);
 
 s32 FUN_00265b70(void) {
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00104988(D_0048F370);
+    FUN_00104988(gpEmpireHudList);
     return 0;
 }
 
 s32 FUN_00265bb0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00105118(D_0048F370, ScriptParams[0], ScriptParams[1], ScriptParams[2]);
+    FUN_00105118(gpEmpireHudList, ScriptParams[0], ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 
 s32 FUN_00265c28(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00105170(D_0048F370, ScriptParams[0], ScriptParams[1], ScriptParams[2]);
+    FUN_00105170(gpEmpireHudList, ScriptParams[0], ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 
@@ -338,10 +338,10 @@ s32 FUN_00265ca0(CRunningScript* script) {
     col.g = tmp.g;
     col.b = tmp.b;
     col.a = tmp.a;
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_001051c8(D_0048F370, ScriptParams[0], &col);
+    FUN_001051c8(gpEmpireHudList, ScriptParams[0], &col);
     return 0;
 }
 
@@ -354,10 +354,10 @@ s32 FUN_00265d48(CRunningScript* script) {
     col.g = tmp.g;
     col.b = tmp.b;
     col.a = tmp.a;
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00105228(D_0048F370, ScriptParams[0], &col);
+    FUN_00105228(gpEmpireHudList, ScriptParams[0], &col);
     return 0;
 }
 
@@ -369,10 +369,10 @@ INCLUDE_ASM("asm/nonmatchings/misc_00262f78", FUN_00265f20);
 
 s32 FUN_00266080(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_001060a0(D_0048F370, ScriptParams[0]);
+    FUN_001060a0(gpEmpireHudList, ScriptParams[0]);
     return 0;
 }
 
@@ -385,10 +385,10 @@ s32 FUN_002660e0(CRunningScript* script) {
     col.g = tmp.g;
     col.b = tmp.b;
     col.a = tmp.a;
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00106250(D_0048F370, ScriptParams[0], &col);
+    FUN_00106250(gpEmpireHudList, ScriptParams[0], &col);
     return 0;
 }
 
@@ -398,10 +398,10 @@ __asm__(".balign 8\n");
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_00266188(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00106298(D_0048F370, ScriptParams[0], *(f32*)&ScriptParams[1]);
+    FUN_00106298(gpEmpireHudList, ScriptParams[0], *(f32*)&ScriptParams[1]);
     return 0;
 }
 #else
@@ -412,10 +412,10 @@ INCLUDE_ASM("asm/nonmatchings/misc_00262f78", FUN_00266188);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002661f8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_001062d0(D_0048F370, ScriptParams[0], ScriptParams[1]);
+    FUN_001062d0(gpEmpireHudList, ScriptParams[0], ScriptParams[1]);
     return 0;
 }
 #else
@@ -426,10 +426,10 @@ INCLUDE_ASM("asm/nonmatchings/misc_00262f78", FUN_002661f8);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_00266268(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00106310(D_0048F370, ScriptParams[0], ScriptParams[1]);
+    FUN_00106310(gpEmpireHudList, ScriptParams[0], ScriptParams[1]);
     return 0;
 }
 #else
@@ -438,19 +438,19 @@ INCLUDE_ASM("asm/nonmatchings/misc_00262f78", FUN_00266268);
 
 s32 FUN_002662d8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00106350(D_0048F370, ScriptParams[0], ScriptParams[1], ScriptParams[2]);
+    FUN_00106350(gpEmpireHudList, ScriptParams[0], ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 
 s32 FUN_00266350(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_001063a0(D_0048F370, ScriptParams[0]);
+    FUN_001063a0(gpEmpireHudList, ScriptParams[0]);
     return 0;
 }
 
@@ -463,10 +463,10 @@ s32 FUN_002663b0(CRunningScript* script) {
     col.g = tmp.g;
     col.b = tmp.b;
     col.a = tmp.a;
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00106570(D_0048F370, ScriptParams[0], (s8)ScriptParams[1], &col);
+    FUN_00106570(gpEmpireHudList, ScriptParams[0], (s8)ScriptParams[1], &col);
     return 0;
 }
 
@@ -474,10 +474,10 @@ INCLUDE_ASM("asm/nonmatchings/misc_00262f78", FUN_00266458);
 
 s32 FUN_00266588(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00106768(D_0048F370, ScriptParams[0], ScriptParams[1], ScriptParams[2]);
+    FUN_00106768(gpEmpireHudList, ScriptParams[0], ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 

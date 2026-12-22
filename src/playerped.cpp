@@ -64,7 +64,7 @@ extern "C" {
     void FUN_002185d0(void* ped, s32 unk);
     void FUN_00218640(void* ped, void* vec);
     void FUN_001f13d0(void* ped);
-    void FUN_001f0e48(void* ped);
+    void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
     void FUN_002be8d0(void* ptr);
     void FUN_00178750(void* clump);
     void SetMoveState(void* ped, s32 state) __asm__("FUN_001ef918");
@@ -74,7 +74,7 @@ extern "C" {
     void* FUN_002852a8(s32 padIdx);
 
     extern s32 D_004AD898[];
-    extern s32 D_00489F80;
+    extern s32 CGame_nastyGame __asm__("D_00489F80");
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
@@ -121,7 +121,7 @@ extern "C" {
     s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");
     void* FUN_00218990(void* ped);
     s32 FUN_00204c40(void* ped);
-    void FUN_00392f10(void* ped);
+    void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
     void FUN_002189e0(void* out, void* ped);
     s32 FUN_002864a8(void* pad);
     s32 FUN_004776f0(void);
@@ -185,7 +185,7 @@ extern "C" {
     void FUN_002c0f98(void* weap, void* ped, void* pos);
     s32 FUN_00125f78(void* intel);
     void FUN_0018ecd0(void* assoc, void* cb, void* ped);
-    extern f32 D_006F4500;
+    extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern f32 D_006F450C;
@@ -255,7 +255,7 @@ extern "C" {
     extern s32 D_004CD324;
     extern s32 D_00481CF8;
 
-    s32 FUN_002a9e08(void);
+    s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     s32 FUN_00286458(void* pad);
     s32 FUN_00286408(void* pad);
     void FUN_001dd560(f32 a, void* ped);
@@ -694,7 +694,7 @@ extern "C" void* FUN_00230328(void) {
 #ifdef NON_MATCHING
 void CPlayerPed::UpdatePartnerPed(void) {
     if (m_pPointGunAt != NULL) return;
-    if (D_00489F80 == 0) return;
+    if (CGame_nastyGame == 0) return;
     if (m_nPedState == 0x37) return;
     if (IsPedInVehicle() != 0) return;
     s32 curWep = GetWeapon()->m_eWeaponType;
@@ -1029,7 +1029,7 @@ void CPlayerPed::ProcessControl(void) {
         }
         SetRealMoveAnim();
         if (FUN_00204c40(this) != 0) {
-            FUN_00392f10(this);
+            CPed_RestorePreviousState(this);
             SetMoveState(this, 1);
         }
     }
@@ -1090,7 +1090,7 @@ void CPlayerPed::ProcessControl(void) {
                 }
             }
             if (pressed) {
-                FUN_00392f10(this);
+                CPed_RestorePreviousState(this);
                 if (m_objective == 0x11 || m_objective == 0x12) {
                     FUN_003bc8f8(this);
                 }
@@ -1162,7 +1162,7 @@ after_fire:
             f32 diff = targetRot - m_fRotationCur;
             if (diff < 0.0f) diff = -diff;
             if (state == 0x10 || state == 0x11 || state == 0x3D || state == 0x3F) {
-                FUN_001f0e48(this);
+                CPed_ClearLookFlag(this);
             } else if (diff > 0.5235988f && diff < 5.759587f) {
                 if (diff > 2.617994f && diff < 3.6651917f) {
                     f32 r1 = NormaliseAngle(m_fRotationCur - 2.617994f);
@@ -1178,13 +1178,13 @@ after_fire:
                 s32 steps = FloatToInt(CTimer::ms_fTimeStep * 20.0f);
                 FUN_00203a70(this, FloatToInt((f32)steps * 5.0f));
             } else {
-                FUN_001f0e48(this);
+                CPed_ClearLookFlag(this);
             }
         }
     }
 
     if (m_nMoveState == 5 && (m_nPedFlags0 & 0x10)) {
-        FUN_001f0e48(this);
+        CPed_ClearLookFlag(this);
         FUN_00203a70(this, 0xFA);
     }
 
@@ -2045,7 +2045,7 @@ void CPlayerPed::PlayerControlSniper(CPad* pad) {
     }
     if (FUN_002864a8(pad) == 0 && m_attachedTo == NULL &&
         !(m_nPlayerFlagsCC8 & 0x20000000000000ULL)) {
-        FUN_00392f10(this);
+        CPed_RestorePreviousState(this);
         FUN_00376b98(D_006F44D0);
         return;
     }
@@ -2103,7 +2103,7 @@ void CPlayerPed::PlayerControlM16(CPad* pad) {
     }
     if (FUN_002864a8(pad) == 0 && m_attachedTo == NULL &&
         !(m_nPlayerFlagsCC8 & 0x20000000000000ULL)) {
-        FUN_00392f10(this);
+        CPed_RestorePreviousState(this);
         FUN_00376b98(D_006F44D0);
     }
 
@@ -2680,7 +2680,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
         }
 
         CEntity* curTarget = m_pPointGunAt;
-        if (curTarget == NULL && !(D_00489F80 == 0 && m_pSecondaryTarget != NULL)) {
+        if (curTarget == NULL && !(CGame_nastyGame == 0 && m_pSecondaryTarget != NULL)) {
             if (m_bIsInWater) {
                 goto clear_target_and_return;
             }
@@ -2714,7 +2714,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                     ((IsPedInVehicle(this) != 0 &&
                       (targetPed->m_pMyVehicle == NULL ||
                        targetPed->m_pMyVehicle->m_vehType != 6)) ||
-                     (D_00489F80 == 0 &&
+                     (CGame_nastyGame == 0 &&
                       (targetPed->m_nPedState == 0x39 || targetPed->m_nPedState == 0x3A)))) {
                     ClearWeaponTarget(1);
                     return;
@@ -2734,7 +2734,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                 if (m_pPointGunAt != NULL) {
                     RotatePlayerToTrackTarget();
                 }
-                if ((m_pPointGunAt != NULL || (D_00489F80 == 0 && m_pSecondaryTarget != NULL)) &&
+                if ((m_pPointGunAt != NULL || (CGame_nastyGame == 0 && m_pSecondaryTarget != NULL)) &&
                     !m_bFreeAimActive) {
                     if (FUN_00286808(pad) != 0) {
                         FUN_002d6dc0(this, 1);
@@ -2764,7 +2764,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
             }
         }
     } else {
-        if (m_pPointGunAt != NULL || (D_00489F80 == 0 && m_pSecondaryTarget != NULL)) {
+        if (m_pPointGunAt != NULL || (CGame_nastyGame == 0 && m_pSecondaryTarget != NULL)) {
             if (!m_bFreeAimActive) {
                 ClearWeaponTarget(0);
                 m_nLockOnTimer = 6;
@@ -2931,8 +2931,8 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00236f80);
 
 #ifdef NON_MATCHING
 void CPlayerPed::ProcessWeaponSwitch(CPad* pad) {
-    if (FUN_002a9e08() != 0) {
-        if (FUN_002a9e08() == 0 || D_004CD324 != 0xD) {
+    if (CDarkel_FrenzyOnGoing() != 0) {
+        if (CDarkel_FrenzyOnGoing() == 0 || D_004CD324 != 0xD) {
             goto switch_done;
         }
     }
@@ -2941,7 +2941,7 @@ void CPlayerPed::ProcessWeaponSwitch(CPad* pad) {
     }
     if (m_pPointGunAt == NULL && D_00486F78 == 0 &&
         GetWeapon()->m_eWeaponType != 0x24 && m_nPedState != 0x37) {
-        if (FUN_00286458(pad) != 0 && FUN_002a9e08() == 0) {
+        if (FUN_00286458(pad) != 0 && CDarkel_FrenzyOnGoing() == 0) {
             if (TheCamera.m_PlayerWeaponMode_Mode != 0x22 &&
                 TheCamera.m_PlayerWeaponMode_Mode != 0x2A &&
                 TheCamera.m_PlayerWeaponMode_Mode != 7 &&
@@ -2966,7 +2966,7 @@ void CPlayerPed::ProcessWeaponSwitch(CPad* pad) {
                 }
                 m_nChosenWeapon = 0;
             }
-        } else if (FUN_00286408(pad) != 0 && FUN_002a9e08() == 0) {
+        } else if (FUN_00286408(pad) != 0 && CDarkel_FrenzyOnGoing() == 0) {
             if (TheCamera.m_PlayerWeaponMode_Mode != 0x22 &&
                 TheCamera.m_PlayerWeaponMode_Mode != 7 &&
                 TheCamera.m_PlayerWeaponMode_Mode != 8 &&
@@ -3135,7 +3135,7 @@ extern "C" void FUN_002376a8(void* ped, s32 slot) {
 #ifdef NON_MATCHING
 void CPlayerPed::MakeChangesForNewWeapon(s32 weaponType) {
     if (m_nPedState == 0xC || m_nPedState == 0xD) {
-        FUN_00392f10(this);
+        CPed_RestorePreviousState(this);
         FUN_00376b98(&TheCamera);
     }
     CPed_SetCurrentWeapon(this, weaponType);
@@ -3717,7 +3717,7 @@ s32 CPlayerPed::IsPowerupActive() {
     if (FUN_00239420(this) != 0) return 1;
     if (FUN_00239430(this) != 0) return 1;
     if (FUN_00239440(this) != 0) return 1;
-    if (FUN_002a9e08() != 0) return 1;
+    if (CDarkel_FrenzyOnGoing() != 0) return 1;
     if ((m_nPlayerFlagsD12 & 0x10) != 0) return 1;
     return 0;
 }
@@ -4342,7 +4342,7 @@ void CPlayerPed::ProcessAimTarget(void) {
     } else if (m_nPedFlags2 & 1ULL) {
         FUN_00217950(this);
         ClearWeaponTarget(0);
-        FUN_001f0e48(this);
+        CPed_ClearLookFlag(this);
         SetPedState(this, 0x33);
         FUN_002190c0(this, 0x33);
         FUN_0037bf30(D_006F44D0);
@@ -4366,7 +4366,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023ad18);
 extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) __asm__("FUN_0023ad28");
 extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) {
     FUN_001fa3d8(ped, target);
-    if (D_00489F80 == 0 && target != NULL) {
+    if (CGame_nastyGame == 0 && target != NULL) {
         if (ped->m_pSecondaryTarget != NULL) {
             CleanUpOldReference(ped->m_pSecondaryTarget, &ped->m_pSecondaryTarget);
         }
@@ -4378,7 +4378,7 @@ extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) {
 extern "C" void FUN_0023ad28(void* ped, void* ent) {
     u8* p = (u8*)ped;
     FUN_001fa3d8(ped, ent);
-    if (D_00489F80 == 0 && ent != NULL) {
+    if (CGame_nastyGame == 0 && ent != NULL) {
         if (*(void**)(p + 0xD14) != NULL) {
             CleanUpOldReference(*(void**)(p + 0xD14), p + 0xD14);
         }

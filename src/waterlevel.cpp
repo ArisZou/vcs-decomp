@@ -71,7 +71,7 @@ extern "C" {
     extern f32 D_006F3F00;
     extern f32 D_006F3F04;
     extern f32 D_006F3F08;
-    extern f32 D_006F4500;
+    extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");

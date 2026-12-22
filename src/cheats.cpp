@@ -88,7 +88,7 @@ extern "C" {
     void FUN_003e4238(s32);
     void CPed_InflictDamage(f32, u8*, s32, s32, s32, s32, s32) __asm__("FUN_001d7940");
     u16 FUN_00478d78(u16, u16);
-    s32 FUN_002a9e08(void);
+    s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     void FUN_003cbeb8(s32);
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
@@ -131,7 +131,7 @@ extern "C" {
     void FUN_002e5e88(void*, s32, s32);
     void FUN_002e5f50(void*, s32);
     void FUN_002e6218(void*);
-    extern u32 D_0051F420[];
+    extern u32 gStreamingHeap[] __asm__("D_0051F420");
 
     void* FUN_00281300(CInstanceNode*);
 
@@ -697,7 +697,7 @@ void CCutsceneMgr::StoreAndClearPlayerWeapons(void) {
     if (m_bWeaponsCleared != 0) {
         return;
     }
-    FUN_002bc1a8(D_0051F420);
+    FUN_002bc1a8(gStreamingHeap);
     CVectorPad pos;
     FindPlayerCoors(&pos);
     FUN_001984a8(4000.0f, &pos, 1);
@@ -1151,7 +1151,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280f98);
 
 #ifdef NON_MATCHING
 void FUN_00281100(CInstanceNode* node, void* obj) {
-    if ((u32)node->m_pObjectDay - D_0051F420[3] < D_0051F420[0]) {
+    if ((u32)node->m_pObjectDay - gStreamingHeap[3] < gStreamingHeap[0]) {
         FUN_002e5f50(&node->m_pObjectDay, 0);
     }
     node->m_pObjectDay = obj;
@@ -1160,7 +1160,7 @@ void FUN_00281100(CInstanceNode* node, void* obj) {
 }
 
 void FUN_00281180(CInstanceNode* node, void* obj) {
-    if ((u32)node->m_pObjectNight - D_0051F420[3] < D_0051F420[0]) {
+    if ((u32)node->m_pObjectNight - gStreamingHeap[3] < gStreamingHeap[0]) {
         FUN_002e5f50(&node->m_pObjectNight, 0);
     }
     node->m_pObjectNight = obj;
@@ -1177,10 +1177,10 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00281200);
 
 #ifdef NON_MATCHING
 void FUN_00281208(CInstanceNode* node) {
-    if ((u32)node->m_pObjectDay - D_0051F420[3] < D_0051F420[0]) {
+    if ((u32)node->m_pObjectDay - gStreamingHeap[3] < gStreamingHeap[0]) {
         FUN_002e5f50(&node->m_pObjectDay, 0);
     }
-    if ((u32)node->m_pObjectNight - D_0051F420[3] < D_0051F420[0]) {
+    if ((u32)node->m_pObjectNight - gStreamingHeap[3] < gStreamingHeap[0]) {
         FUN_002e5f50(&node->m_pObjectNight, 0);
     }
 }
@@ -1249,7 +1249,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281358);
 
 // Logic-verified against SLUS_215.90
 void WeaponCheat1(void) {
-    if (FUN_002a9e08() != 0) {
+    if (CDarkel_FrenzyOnGoing() != 0) {
         return;
     }
     SHOW_CHEAT_MSG(D_004B0A48);
@@ -1312,7 +1312,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002813f0);
 
 // Logic-verified against SLUS_215.90
 void WeaponCheat2(void) {
-    if (FUN_002a9e08() != 0) {
+    if (CDarkel_FrenzyOnGoing() != 0) {
         return;
     }
     SHOW_CHEAT_MSG(D_004B0A48);
@@ -1361,7 +1361,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281680);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void WeaponCheat3(void) {
-    if (FUN_002a9e08() != 0) {
+    if (CDarkel_FrenzyOnGoing() != 0) {
         return;
     }
     SHOW_CHEAT_MSG(D_004B0A48);

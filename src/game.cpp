@@ -8,7 +8,7 @@ extern "C" {
     extern void* D_00486560;
     extern u32 CGame_currArea __asm__("D_00489F7C");
     extern u32 CGame_currLevel __asm__("D_004CD118");
-    extern void* D_0048F370;
+    extern void* gpEmpireHudList __asm__("D_0048F370");
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern f32 D_004CD424;
     extern void* gRadar __asm__("D_0048F548");
@@ -39,7 +39,7 @@ extern "C" {
     extern u32 D_00486DF0;
     extern void* TheZones __asm__("D_00488C60");
     extern u32 D_00488050;
-    extern void* D_0048F050;
+    extern void* gpEmpireMgr __asm__("D_0048F050");
     extern u32 m_UserPause __asm__("D_004CD2AC");
     extern void* gTimeCycle __asm__("D_00486838");
     extern u32 D_0048A63C;
@@ -51,7 +51,7 @@ extern "C" {
     extern u8 D_00749110[];
     extern u8 D_00480550[];
     extern u8 TheCamera[] __asm__("D_006F44D0");
-    extern u8 D_006F4500[];
+    extern u8 TheCamera_m_matrix_pos_x[] __asm__("D_006F4500");
     extern u8 D_0051F710[];
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern u8 gFireManager[] __asm__("D_0051D7D0");
@@ -390,10 +390,10 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_0042c2e8();
     FUN_0023b218();
     FUN_003ae990();
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00104988(D_0048F370);
+    FUN_00104988(gpEmpireHudList);
     FUN_003b1070();
     FUN_002fcc28();
     FUN_00370db0();
@@ -500,10 +500,10 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_003e3638();
     FUN_0023b218();
     FUN_003ae990();
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00104988(D_0048F370);
+    FUN_00104988(gpEmpireHudList);
     FUN_00370db0();
     D_004CD2D0 = 0;
     if (TheHud == NULL) {
@@ -594,10 +594,10 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0042c2e8();
     FUN_0023b218();
     FUN_003ae990();
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00104988(D_0048F370);
+    FUN_00104988(gpEmpireHudList);
     FUN_003b1070();
     FUN_002fcc28();
     FUN_00370db0();
@@ -704,10 +704,10 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_003e3638();
     FUN_0023b218();
     FUN_003ae990();
-    if (D_0048F370 == NULL) {
+    if (gpEmpireHudList == NULL) {
         FUN_00470cb0();
     }
-    FUN_00104988(D_0048F370);
+    FUN_00104988(gpEmpireHudList);
     FUN_00370db0();
     D_004CD2D0 = 0;
     if (TheHud == NULL) {
@@ -974,10 +974,10 @@ void CGame::Process(void) {
         FUN_002f4d98();
     }
     D_00488050 = 0;
-    if (D_0048F050 == NULL) {
+    if (gpEmpireMgr == NULL) {
         FUN_0046ffb8();
     }
-    FUN_002e4428(D_0048F050);
+    FUN_002e4428(gpEmpireMgr);
     if (m_UserPause == 0 && m_CodePause == 0) {
         FUN_003dfc50();
         FUN_002fcc38();
@@ -1093,10 +1093,10 @@ void FUN_003ba8d8(void) {
         FUN_002f4d98();
     }
     D_00488050 = 0;
-    if (D_0048F050 == NULL) {
+    if (gpEmpireMgr == NULL) {
         FUN_0046ffb8();
     }
-    FUN_002e4428(D_0048F050);
+    FUN_002e4428(gpEmpireMgr);
     if (m_UserPause == 0 && m_CodePause == 0) {
         FUN_003dfc50();
         FUN_002fcc38();

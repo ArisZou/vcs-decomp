@@ -198,7 +198,7 @@ extern "C" {
     extern GarageNetworkGlobal* D_006EDF34;
     extern u8 D_006F44D0[];
     extern CPlaceable TheCamera __asm__("D_006F44D0");
-    extern f32 D_006F4500;
+    extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern f32 D_006F450C;
@@ -301,7 +301,7 @@ extern "C" {
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
     u8 FUN_00472e20(CPool* pool, void* ent);
-    s32 FUN_00478928(CPool* pool, void* ent);
+    s32 CPool_GetIndex(CPool* pool, void* ent) __asm__("FUN_00478928");
     s32 FUN_004789c0(CPool* pool);
     s32 FUN_004789e0(CPool* pool);
     u8 FUN_0047fab0(CPool* pool, void* ent);
@@ -1402,7 +1402,7 @@ void CGarage_UpdateCrusher(CGarage* garage) {
                 pTarget->SetFrictionMoveSpeed(spd);
             }
             if (garage->m_fDoorPos2 == 0.0f) {
-                D_00487460 = FUN_00478928(ms_pVehiclePool, pTarget);
+                D_00487460 = CPool_GetIndex(ms_pVehiclePool, pTarget);
                 tHandlingData* pHandling = static_cast<tHandlingData*>(pTarget->m_pHandlingData);
                 f32 reward = (f32)pHandling->m_nMonetaryValue * pTarget->m_fHealth * 2e-6f + 25.0f;
                 if (reward > 125.0f) reward = 125.0f;

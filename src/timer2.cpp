@@ -18,7 +18,7 @@ extern "C" {
     extern f32 D_004882CC;
     extern s32 D_004882D0;
     extern u8* D_00488300[2];
-    extern u32 D_00488308;
+    extern u32 GsRegQueueCount __asm__("D_00488308");
     extern s32 D_0048830C;
     extern Timer2CtrlBlock* D_00488310;
     extern s32 D_00488314;
@@ -784,11 +784,11 @@ extern "C" void FUN_002f5f10(s32 a, s32 b) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register allocation diff only)
 void Timer2_SetFogColor(u32 color) {
-    u32 idx = D_00488308;
+    u32 idx = GsRegQueueCount;
     u64 val = ((color & 0xFF) << 16) | (color & 0xFF00) | ((color >> 16) & 0xFF);
     D_00729510[idx].reg = 0x3D;
     D_00729510[idx].val = val;
-    D_00488308 = idx + 1;
+    GsRegQueueCount = idx + 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5fb8);
@@ -819,10 +819,10 @@ void Timer2_EmitScissor(s32 idx, const Timer2Vec4* rect) {
     u32 y1 = static_cast<u32>(FloatToInt((rect->y + rect->w) - 1.0f));
     u64 val = (static_cast<u64>(y1) << 48) | (static_cast<u64>(y0) << 32) |
               (static_cast<u64>(x1) << 16) | static_cast<u64>(x0);
-    u32 i = D_00488308;
+    u32 i = GsRegQueueCount;
     D_00729510[i].reg = (idx == 0) ? 0x40 : 0x41;
     D_00729510[i].val = val;
-    D_00488308 = i + 1;
+    GsRegQueueCount = i + 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6088);
@@ -1261,13 +1261,13 @@ void Timer2_SetFrameBuffer(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbms
     rect.y = 0.0f;
     rect.z = static_cast<f32>(fbw);
     rect.w = static_cast<f32>(fbh);
-    u32 i = D_00488308;
+    u32 i = GsRegQueueCount;
     D_00729510[i].reg = regs.reg[idx];
     D_00729510[i].val = (static_cast<u64>(fbmsk) << 32) |
                         (static_cast<u64>(psm) << 24) |
                         (static_cast<u64>(fbw >> 6) << 16) |
                         static_cast<u64>(fbp >> 11);
-    D_00488308 = i + 1;
+    GsRegQueueCount = i + 1;
     Timer2_EmitScissor(idx, &rect);
 }
 #else
@@ -1278,12 +1278,12 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f71a0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void Timer2_SetZBuffer(s32 idx, u32 zbp, u32 psm, s32 zmsk) {
     Timer2GsRegTable regs = D_004B4CE0;
-    u32 i = D_00488308;
+    u32 i = GsRegQueueCount;
     D_00729510[i].reg = regs.reg[idx];
     D_00729510[i].val = (static_cast<u64>(static_cast<u32>(zmsk)) << 32) |
                         (static_cast<u64>(psm & 0xF) << 24) |
                         static_cast<u64>(zbp >> 11);
-    D_00488308 = i + 1;
+    GsRegQueueCount = i + 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f72c8);
@@ -1535,8 +1535,8 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7620);
 
 #ifdef NON_MATCHING
 static inline void FlushGsRegQueue(void) {
-    if (D_00488308 != 0) {
-        s32 count = D_00488308;
+    if (GsRegQueueCount != 0) {
+        s32 count = GsRegQueueCount;
         s32 qwords = count + 2;
         u64* cur = (u64*)D_00520F90.unk18;
         u32 avail = GsBuffer_GetFreeSpace(&D_00520F90);
@@ -1549,43 +1549,43 @@ static inline void FlushGsRegQueue(void) {
         ((u32*)pkt)[3] = (u32)(count + 1) | 0x51000000;
         pkt[0] = (u64)(u32)((count + 1) | 0x10000000);
         pkt[3] = 0xE;
-        pkt[2] = (u64)(u32)D_00488308 | 0x1000000000008000ULL;
-        for (u32 i = 0; i < (u32)D_00488308; i++) {
+        pkt[2] = (u64)(u32)GsRegQueueCount | 0x1000000000008000ULL;
+        for (u32 i = 0; i < (u32)GsRegQueueCount; i++) {
             pkt[4 + i * 2] = D_00729510[i].val;
             pkt[5 + i * 2] = D_00729510[i].reg;
         }
-        D_00488308 = 0;
+        GsRegQueueCount = 0;
     }
 }
 
 static inline void FlushTexGsRegs(void) {
     if ((D_004882A0 & 0x80) != 0) {
         u64 val = D_004882E0[0];
-        u32 idx = D_00488308;
+        u32 idx = GsRegQueueCount;
         D_00729510[idx].reg = 6;
         D_00729510[idx].val = val;
-        D_00488308 = idx + 1;
+        GsRegQueueCount = idx + 1;
     }
     if ((D_004882A0 & 0x100) != 0) {
         u64 val = D_004882E0[1];
-        u32 idx = D_00488308;
+        u32 idx = GsRegQueueCount;
         D_00729510[idx].reg = 7;
         D_00729510[idx].val = val;
-        D_00488308 = idx + 1;
+        GsRegQueueCount = idx + 1;
     }
     if ((D_004882A0 & 0x20) != 0) {
         u64 val = D_004882F0[0];
-        u32 idx = D_00488308;
+        u32 idx = GsRegQueueCount;
         D_00729510[idx].reg = 0x14;
         D_00729510[idx].val = val;
-        D_00488308 = idx + 1;
+        GsRegQueueCount = idx + 1;
     }
     if ((D_004882A0 & 0x40) != 0) {
         u64 val = D_004882F0[1];
-        u32 idx = D_00488308;
+        u32 idx = GsRegQueueCount;
         D_00729510[idx].reg = 0x15;
         D_00729510[idx].val = val;
-        D_00488308 = idx + 1;
+        GsRegQueueCount = idx + 1;
     }
     D_004882A0 &= ~0x1E0;
     FlushGsRegQueue();
@@ -1823,10 +1823,10 @@ static inline u32 VuDataOffset(const u8* sym) {
 }
 
 static inline void QueueGsReg(u64 val, u64 reg) {
-    u32 idx = D_00488308;
+    u32 idx = GsRegQueueCount;
     D_00729510[idx].val = val;
     D_00729510[idx].reg = reg;
-    D_00488308 = idx + 1;
+    GsRegQueueCount = idx + 1;
 }
 
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
