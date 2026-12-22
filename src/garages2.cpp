@@ -8,21 +8,31 @@ static inline f32 Sqrt(f32 x) {
     return res;
 }
 
+struct CRunningScriptCompareView {
+    u8 pad00[0x206];     // 0x000..0x205
+    u16 m_nAndOrState;   // 0x206
+    u8 pad208;           // 0x208
+    u8 m_bCondResult;    // 0x209
+    u8 pad20A[2];        // 0x20A..0x20B
+    u8 m_bNotFlag;       // 0x20C
+};
+
 static inline void UpdateCompareFlag(u8* script, bool flag) {
-    if (script[0x20C] != 0) {
+    CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
+    if (runningScript->m_bNotFlag != 0) {
         flag = !flag;
     }
-    u16 op = *(u16*)(script + 0x206);
-    if (op == 0) {
-        script[0x209] = flag;
+    u16 andOrState = runningScript->m_nAndOrState;
+    if (andOrState == 0) {
+        runningScript->m_bCondResult = flag;
     } else {
-        *(u16*)(script + 0x206) = op - 1;
-        if (op < 9) {
-            script[0x209] = (script[0x209] != 0) && flag;
+        runningScript->m_nAndOrState = andOrState - 1;
+        if (andOrState < 9) {
+            runningScript->m_bCondResult = (runningScript->m_bCondResult != 0) && flag;
         } else {
-            script[0x209] = (script[0x209] != 0) || flag;
-            if (*(u16*)(script + 0x206) < 0x15) {
-                *(u16*)(script + 0x206) = 0;
+            runningScript->m_bCondResult = (runningScript->m_bCondResult != 0) || flag;
+            if (runningScript->m_nAndOrState < 0x15) {
+                runningScript->m_nAndOrState = 0;
             }
         }
     }
@@ -378,15 +388,31 @@ extern "C" {
 
 extern "C" {
 
+#ifdef NON_MATCHING
+void ReleaseFirstSlot(u16* slots) __asm__("FUN_0040d618");
+void ReleaseFirstSlot(u16* slots) {
+    void* mgr = FUN_0024aca0();
+    FUN_0024b080(mgr, slots[0]);
+}
+#else
 void FUN_0040d618(u16* param_1) {
     void* mgr = FUN_0024aca0();
     FUN_0024b080(mgr, *param_1);
 }
+#endif
 
+#ifdef NON_MATCHING
+void ReleaseSecondSlot(u16* slots) __asm__("FUN_0040d648");
+void ReleaseSecondSlot(u16* slots) {
+    void* mgr = FUN_0024aca0();
+    FUN_0024b080(mgr, slots[1]);
+}
+#else
 void FUN_0040d648(u16* param_1) {
     void* mgr = FUN_0024aca0();
     FUN_0024b080(mgr, param_1[1]);
 }
+#endif
 
 void FUN_0040d678(u8* param_1) {
     u8* ped = FUN_0024a430();
