@@ -132,7 +132,7 @@ public:
             };
         };
     };
-    /* 0xF0 */ u8 m_padF0[0x04];
+    /* 0xF0 */ s32 m_bDisableIslandLoad;
     /* 0xF4 */ s32 m_bLoadingRequestedModels;
     /* 0xF8 */ u8 m_padF8[0x04];
     /* 0xFC */

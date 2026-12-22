@@ -86,9 +86,9 @@ extern "C" {
     void CStreaming_SetMissionDoesntRequireModel(CStreaming* self, s32 model) __asm__("FUN_003c68f0");
     void CStreaming_SetModelNotKeepInMemory(CStreaming* self, s32 model) __asm__("FUN_003c6ae0");
     void CStreaming_Update(CStreaming* self) __asm__("FUN_003c6c78");
-    void FUN_003c6d08(CStreaming* self);
-    void FUN_003c6eb8(CStreaming* self);
-    void FUN_003c6fb0(CStreaming* self);
+    void CStreaming_UpdateIslandLoading(CStreaming* self) __asm__("FUN_003c6d08");
+    void CStreaming_UpdateRequests(CStreaming* self) __asm__("FUN_003c6eb8");
+    void CStreaming_UpdateStreamingPos(CStreaming* self) __asm__("FUN_003c6fb0");
     s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriority) __asm__("FUN_003c7048");
     s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf);
     void FUN_003c7488(CStreaming* self, s32 id, s32 size);
@@ -110,6 +110,18 @@ static inline void LinkLoaded(CStreaming* self, CStreamingInfo* info) {
 
 static inline TxdDef* GetTxdSlot(s16 txd) {
     return D_00489ECC->GetSlot<TxdDef>(txd);
+}
+
+struct CStreamingCutsceneState {
+    u8 m_pad00[0x20];
+    s32 m_bRunning;
+};
+
+static inline CStreamingCutsceneState* GetCutsceneState() {
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    return static_cast<CStreamingCutsceneState*>(D_0048F820);
 }
 
 extern "C" {
@@ -398,9 +410,9 @@ void CStreaming_Update(CStreaming* self) {
             FUN_00471458();
         }
         FUN_0023c820(D_0048F4F8);
-        FUN_003c6d08(self);
-        FUN_003c6eb8(self);
-        FUN_003c6fb0(self);
+        CStreaming_UpdateIslandLoading(self);
+        CStreaming_UpdateRequests(self);
+        CStreaming_UpdateStreamingPos(self);
         CStreaming_LoadRequestedModels(self, 0, 0);
     }
 }
@@ -411,14 +423,54 @@ void FUN_003c6c78(CStreaming* self) {
             FUN_00471458();
         }
         FUN_0023c820(D_0048F4F8);
-        FUN_003c6d08(self);
-        FUN_003c6eb8(self);
-        FUN_003c6fb0(self);
+        CStreaming_UpdateIslandLoading(self);
+        CStreaming_UpdateRequests(self);
+        CStreaming_UpdateStreamingPos(self);
         CStreaming_LoadRequestedModels(self, 0, 0);
     }
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_UpdateIslandLoading(CStreaming* self) {
+    if (GetCutsceneState()->m_bRunning != 0) {
+        return;
+    }
+
+    s32 targetIsland = *D_00488C60;
+    if (targetIsland == 0 || targetIsland == D_004CD118) {
+        return;
+    }
+
+    bool isLevel3Transition = (targetIsland == 3 || D_004CD118 == 3);
+    FUN_002f4ca8();
+    D_004CD118 = targetIsland;
+    FUN_002fa908(D_00520D60, 2);
+    FUN_002fa628(D_00520D60, 0);
+    FUN_00285230();
+
+    if (!isLevel3Transition && self->m_bDisableIslandLoad == 0 && D_00486DE4 == 0) {
+        FUN_002fa3d0(D_00520D60);
+        FUN_0021e590(D_0048A000[D_004CD118]);
+        if (D_0048F4FC == NULL) {
+            FUN_004714a0();
+        }
+        FUN_00108e98(D_0048F4FC);
+        if (D_004CD118 != 0) {
+            FUN_0021dbf0(FUN_0021df78(D_004CD118));
+        }
+    }
+
+    if (D_0048F4F8 == NULL) {
+        FUN_00471458();
+    }
+    FUN_0023baf0(D_0048F4F8, D_004CD118, 1);
+    FUN_003cba50(0);
+    FUN_002f4cc0();
+    FUN_002fa908(D_00520D60, 1);
+    FUN_002fa628(D_00520D60, 0x7F);
+}
+#else
 void FUN_003c6d08(CStreaming* self) {
     if (D_0048F820 == NULL) {
         FUN_00472cf8();
@@ -454,7 +506,32 @@ void FUN_003c6d08(CStreaming* self) {
         }
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_UpdateRequests(CStreaming* self) {
+    u8 pos[16];
+    if (D_0048F4F8 == NULL) {
+        FUN_00471458();
+    }
+    if (FUN_002419f8(D_0048F4F8) == 0) {
+        D_0048A010 = 3;
+    } else if (D_0048A010 != 0) {
+        D_0048A010--;
+    }
+    if (D_0048A010 != 0 || self->m_disableStreaming != 0) {
+        return;
+    }
+    if (GetCutsceneState()->m_bRunning == 0 &&
+        FUN_0047ebf8(&self->m_requestList) < 5 &&
+        D_004CD5AC == 0 &&
+        D_00489F7C == 0) {
+        FUN_003c90e8(self);
+        FUN_0024a150(pos);
+        FUN_003c95d0(self, pos);
+    }
+}
+#else
 void FUN_003c6eb8(CStreaming* self) {
     u8 buf[16];
     if (D_0048F4F8 == NULL) {
@@ -482,7 +559,25 @@ void FUN_003c6eb8(CStreaming* self) {
         }
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_UpdateStreamingPos(CStreaming* self) {
+    (void)self;
+    u8 pos[16];
+    if (GetCutsceneState()->m_bRunning != 0) {
+        return;
+    }
+    if (D_004E4910[1] != NULL) {
+        FUN_0024a150(pos);
+        FUN_0010d100(pos);
+        FUN_0010d138(D_004E4910[1] + 0x30, 0);
+    } else {
+        FUN_0024a150(pos);
+        FUN_0010d138(pos, 0);
+    }
+}
+#else
 void FUN_003c6fb0(CStreaming* self) {
     u8 buf[16];
     if (D_0048F820 == NULL) {
@@ -499,6 +594,7 @@ void FUN_003c6fb0(CStreaming* self) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
