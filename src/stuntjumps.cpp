@@ -3635,13 +3635,27 @@ void FUN_00272b38(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void ReleaseStuntJumpPool(void) __asm__("FUN_00272b58");
+void ReleaseStuntJumpPool(void) {
+    FUN_00478bf0(D_00487A90);
+}
+#else
 void FUN_00272b58(void) {
     FUN_00478bf0(D_00487A90);
 }
+#endif
 
+#ifdef NON_MATCHING
+void FreeStuntJumpPoolNode(void* node) __asm__("FUN_00272b80");
+void FreeStuntJumpPoolNode(void* node) {
+    FUN_00478c88(D_00487A90, node);
+}
+#else
 void FUN_00272b80(void* a0) {
     FUN_00478c88(D_00487A90, a0);
 }
+#endif
 
 #ifdef NON_MATCHING
 struct PoolListNode {
@@ -3958,9 +3972,16 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273610);
 #endif
 
+#ifdef NON_MATCHING
+u32 IsStuntJumpInactive(void) __asm__("FUN_00273658");
+u32 IsStuntJumpInactive(void) {
+    return (u32)(D_004875B0 ^ 1);
+}
+#else
 u32 FUN_00273658(void) {
     return (u32)(D_004875B0 ^ 1);
 }
+#endif
 
 void FUN_00273668(void) {
     FUN_00273610();
