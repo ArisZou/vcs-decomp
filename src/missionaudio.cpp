@@ -1930,12 +1930,31 @@ s8 FUN_0010de00(void* param_1, u32 param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s8 QueryAudioChannelStatus(SfxDriverState* driver, u32 channelIndex) __asm__("FUN_0010de78");
+s8 QueryAudioChannelStatus(SfxDriverState* driver, u32 channelIndex) {
+    (void)driver;
+    u8 idx = static_cast<u8>(channelIndex);
+    return static_cast<s8>(SendIopAudioRpcCommand(0xb0100, (idx << 8) | 0xff));
+}
+#else
 s8 FUN_0010de78(void* param_1, u32 param_2) {
     (void)param_1;
     return (s8)FUN_0010e970(0xb0100, ((param_2 & 0xff) << 8) | 0xff);
 }
+#endif
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+s8 StartAudioChannel(SfxDriverState* driver, s32 channelIndex) __asm__("FUN_0010deb0");
+s8 StartAudioChannel(SfxDriverState* driver, s32 channelIndex) {
+    (void)driver;
+    if (D_004CD11C != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2)) {
+        return 0;
+    }
+    return SendIopAudioRpcCommand(0xb0300, (channelIndex << 8) | 0xff);
+}
+#else
 s8 FUN_0010deb0(void* param_1, s32 param_2) {
     (void)param_1;
     if (D_004CD11C != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2)) {
@@ -1943,11 +1962,20 @@ s8 FUN_0010deb0(void* param_1, s32 param_2) {
     }
     return FUN_0010e970(0xb0300, (param_2 << 8) | 0xff);
 }
+#endif
 
+#ifdef NON_MATCHING
+s8 StopAudioChannel(SfxDriverState* driver, s32 channelIndex) __asm__("FUN_0010df18");
+s8 StopAudioChannel(SfxDriverState* driver, s32 channelIndex) {
+    (void)driver;
+    return static_cast<s8>(SendIopAudioRpcCommand(0xb0200, (channelIndex << 8) | 0xff));
+}
+#else
 s8 FUN_0010df18(void* param_1, s32 param_2) {
     (void)param_1;
     return (s8)FUN_0010e970(0xb0200, (param_2 << 8) | 0xff);
 }
+#endif
 
 s32 FUN_0010df48(u8* param_1, s32 param_2) {
     s32 base = *(s32*)(param_1 + 0x14);
