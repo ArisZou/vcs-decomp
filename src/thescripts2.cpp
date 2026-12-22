@@ -75,6 +75,7 @@ extern "C" {
     extern s16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u8* D_0048646C;
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
+    extern CBaseModelInfo** gModelInfoPtrs __asm__("D_00486518");
     extern u8* CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern u8* D_00487420;
     extern s32 D_00487430;
@@ -195,7 +196,7 @@ extern "C" {
     void SetMoveState(void*, u32) __asm__("FUN_001ef918");
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     s32 FUN_001ffa80(void*);
-    void CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
+    s32 CPed_GiveWeapon(CPed*, s32, s32, s32) __asm__("FUN_001ffe90");
     void CPed_SetWanderPath(void*, u32) __asm__("FUN_00206568");
     s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
     void CPed_SetWaitState(void*, s32, s32, s32, s32) __asm__("FUN_0020ed50");
@@ -204,7 +205,7 @@ extern "C" {
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void RemovePedFromVehicle(CPed* ped, s32 taskState) __asm__("FUN_00219f08");
     void FindPlayerCoors(void*) __asm__("FUN_0024a150");
-    void* FindPlayerPed(void) __asm__("FUN_0024a430");
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_0024a650(void*);
     s32 FUN_0024a660(void*);
     void CMissionCleanup_ctor(void*) __asm__("FUN_00253980");
@@ -276,7 +277,7 @@ extern "C" {
     void* Text_Get(s32, const char*) __asm__("FUN_003fb1a8");
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
     void FUN_00403798(void*, void*, s32);
-    void* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
+    CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_0041e658(void*);
     void FUN_0041e738(void*);
@@ -413,12 +414,28 @@ extern "C" {
     s32 IsThisCarWithinGarageArea(s16 index, CEntity* vehicle) __asm__("FUN_0025d578");
     bool HasCarBeenCrushed(s32 handle) __asm__("FUN_0025d5b0");
     bool IsPointInAGarageCameraZone(const CVectorPad* pos) __asm__("FUN_0025d5c8");
+#ifdef NON_MATCHING
+    u32 IsPlayerInGarage(void) __asm__("FUN_0025d6b8");
+#else
     u32 FUN_0025d6b8(void);
-    void FUN_0025d6c8(void);
+#endif
+    void GivePlayerDetonator(void) __asm__("FUN_0025d6c8");
+#ifdef NON_MATCHING
+    f32 FindDoorHeightForMI(s32 model) __asm__("FUN_0025d740");
+#else
     f32 FUN_0025d740(s32 model);
+#endif
+#ifdef NON_MATCHING
+    void PlayerArrestedOrDied(void) __asm__("FUN_0025d778");
+#else
     void FUN_0025d778(void);
-    void FUN_0025d7e0(void);
+#endif
+    void CloseHideOutGaragesBeforeSave(void) __asm__("FUN_0025d7e0");
+#ifdef NON_MATCHING
+    s32 CountCarsInHideoutGarage(u8 type) __asm__("FUN_0025d900");
+#else
     s32 FUN_0025d900(u8 type);
+#endif
     s32 FUN_0025d998(f32* pos);
     s32 FUN_0025da50(f32* pos);
     void FUN_0025dae0(void);
@@ -2283,6 +2300,9 @@ void CGarage_TidyUpGarageClose(CGarage* garage) __asm__("FUN_00425268");
 void CGarage_RefreshDoorPointers(CGarage* garage, s32 create) __asm__("FUN_00424490");
 void CGarage_UpdateDoorsHeight(CGarage* garage) __asm__("FUN_00423fe8");
 void CGarage_UpdateCrusherAngle(CGarage* garage) __asm__("FUN_00424350");
+void CGarage_PlayerArrestedOrDied(CGarage* garage) __asm__("FUN_004254e0");
+void CGarage_RemoveCarsBlockingDoorNotInside(CGarage* garage) __asm__("FUN_00423e88");
+void CGarage_StoreAndRemoveCarsForThisHideout(CGarage* garage, ScriptStoredCar* cars, s32 maxCars) __asm__("FUN_00424e18");
 s32 CGarage_IsEntityEntirelyInside3D(f32 margin, CGarage* garage, CEntity* ent) __asm__("FUN_00422b18");
 s32 CGarage_IsPointInsideGarageWithMargin(f32 margin, CGarage* garage, const CVectorPad& pos) __asm__("FUN_004257c8");
 #endif
@@ -2522,7 +2542,7 @@ bool SetupScriptGarage(s32 index, u8 type) {
     if (door1 == NULL) {
         garage->m_fDoorHeight = 4.0f;
     } else {
-        garage->m_fDoorHeight = FUN_0025d740(door1->m_nModelIndex);
+        garage->m_fDoorHeight = FindDoorHeightForMI(door1->m_nModelIndex);
     }
     garage->m_eGarageState = 0;
     garage->m_fDoorPos2 = 0.0f;
@@ -2903,33 +2923,58 @@ bool IsPointInAGarageCameraZone(const CVectorPad* pos) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d5c8);
 #endif
 
+#ifdef NON_MATCHING
+u32 IsPlayerInGarage(void) {
+    return D_004CD40C;
+}
+#else
 u32 FUN_0025d6b8(void) {
     return D_004CD40C;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_0025d6c8(void) {
-    u8* player = (u8*)FindPlayerPed();
-    u8* wi = (u8*)GetWeaponInfoForType(0x24);
-    s32 slot = *(s32*)(wi + 0x68);
+void GivePlayerDetonator(void) {
+    CPed* player = FindPlayerPed();
+    CWeaponInfo* weaponInfo = GetWeaponInfoForType(0x24);
+    s32 slot = weaponInfo->m_nWeaponSlot;
     CPed_GiveWeapon(player, 0x24, 1, 1);
-    *(u32*)(slot * 0x1C + player + 0x57C) = 0;
-    player[0xCC8] = (u8)slot;
-    if (*(s32*)(player + 0x68C) != 0x30) {
-        *(s32*)(player + 0x68C) = 0x24;
+    player->m_Weapons[slot].m_eWeaponState = 0;
+    player->m_nChosenWeapon = static_cast<s8>(slot);
+    if (player->m_nStoredWeapon != 0x30) {
+        player->m_nStoredWeapon = 0x24;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d6c8);
 #endif
 
+#ifdef NON_MATCHING
+f32 FindDoorHeightForMI(s32 model) {
+    CColModel* colModel = gModelInfoPtrs[model]->GetColModel();
+    return colModel->m_boundBox.m_vecMax.z - colModel->m_boundBox.m_vecMin.z - 0.1f;
+}
+#else
 f32 FUN_0025d740(s32 model) {
     u8* col = *(u8**)(ms_modelInfoPtrs[model] + 0x14);
     return (*(f32*)(col + 0x28) - *(f32*)(col + 0x18)) - 0.1f;
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+void PlayerArrestedOrDied(void) {
+    for (s32 i = 0; i < 32; i++) {
+        CGarage* garage = &gScriptGarages[i];
+        if (garage->m_eGarageType != 0) {
+            CGarage_PlayerArrestedOrDied(garage);
+        }
+    }
+    D_00487438 = 0;
+    D_00487434 = 0;
+}
+#else
 void FUN_0025d778(void) {
     for (s32 i = 0; i < 32; i++) {
         u8* g = D_0050DF80 + i * 0xD0;
@@ -2941,20 +2986,21 @@ void FUN_0025d778(void) {
     D_00487434 = 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_0025d7e0(void) {
+void CloseHideOutGaragesBeforeSave(void) {
     for (s32 i = 0; i < 32; i++) {
-        u8* g = D_0050DF80 + i * 0xD0;
-        u32 type = g[0x3D];
+        CGarage* garage = &gScriptGarages[i];
+        u8 type = garage->m_eGarageType;
         if ((type >= 0xE && type <= 0x10) || (type >= 0x16 && type <= 0x1E)) {
-            if (g[0x3E] != 0) {
-                g[0x3E] = 0;
-                s32 idx = FUN_0025df78((u8)type);
-                FUN_00424e18(g, D_0050F980 + idx * 0xC0, 4);
-                FUN_00423e88(g);
-                *(u32*)(g + 0x9C) = 0;
-                FUN_00423fe8(g);
+            if (garage->m_eGarageState != GS_FULLYCLOSED) {
+                garage->m_eGarageState = GS_FULLYCLOSED;
+                s32 idx = FUN_0025df78(type);
+                CGarage_StoreAndRemoveCarsForThisHideout(garage, &gScriptStoredCars[idx][0], 4);
+                CGarage_RemoveCarsBlockingDoorNotInside(garage);
+                garage->m_fDoorPos = 0.0f;
+                CGarage_UpdateDoorsHeight(garage);
             }
         }
     }
@@ -2963,6 +3009,18 @@ void FUN_0025d7e0(void) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d7e0);
 #endif
 
+#ifdef NON_MATCHING
+s32 CountCarsInHideoutGarage(u8 type) {
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        s32 idx = FUN_0025df78(type);
+        if (gScriptStoredCars[idx][i].m_nModelIndex != 0) {
+            count++;
+        }
+    }
+    return count;
+}
+#else
 s32 FUN_0025d900(u8 type) {
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
@@ -2974,6 +3032,7 @@ s32 FUN_0025d900(u8 type) {
     return count;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0025d998(f32* pos) {
@@ -3110,7 +3169,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025df78);
 
 #ifdef NON_MATCHING
 void FUN_0025e008(u32* buf, u32* size) {
-    FUN_0025d7e0();
+    CloseHideOutGaragesBeforeSave();
     *size = 0x23C4;
     buf[0] = D_00487430;
     buf[1] = (D_0048743C != 0) ? 1 : 0;
@@ -3147,7 +3206,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025e008);
 
 #ifdef NON_MATCHING
 void FUN_0025e2e8(u32* buf) {
-    FUN_0025d7e0();
+    CloseHideOutGaragesBeforeSave();
     D_00487430 = buf[0];
     D_0048743C = (buf[1] != 0) ? 1 : 0;
     D_00487440 = (buf[2] != 0) ? 1 : 0;
