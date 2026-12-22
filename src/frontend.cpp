@@ -364,7 +364,8 @@ void FUN_003b6c20(CMenuManager* self, s32 val);
 void FUN_003b6c28(CMenuManager* self, s32 a, void* b, void* c);
 void FUN_003b6d38(CMenuManager* self, s32 a, void* b, void* c);
 void CMenuManager_OpenPage(CMenuManager* self, const char* name) __asm__("FUN_003b7ba8");
-s32 FUN_003b8698(CMenuManager* self, const char* pageName, const char* elemName, u8 state);
+s32 CMenuManager_SetWidgetSelected(CMenuManager* self, const char* pageName, const char* elemName, u8 selected) __asm__("FUN_003b8698");
+u8 CMenuManager_GetWidgetSelected(CMenuManager* self, const char* pageName, const char* elemName) __asm__("FUN_003b89c8");
 void Font_OnTextureReload(s32 mode) __asm__("FUN_003b9890");
 void CMenuManager_InitPageWidgets(CMenuManager* self) __asm__("FUN_003b6b38");
 void CMenuManager_ShowErrorPage(CMenuManager* self, s32 code, s32 flag) __asm__("FUN_003b6e48");
@@ -1884,7 +1885,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
                     D_0048A674 = 2;
                 }
             }
-            FUN_003b8698(self, D_004BCBD0, D_004BCBE0, 0);
+            CMenuManager_SetWidgetSelected(self, D_004BCBD0, D_004BCBE0, 0);
             CMenuManager_UpdatePage(self, D_004BCBD0);
         }
         FUN_00175198(7, 1);
@@ -2161,9 +2162,9 @@ done_assign:
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003b8698(CMenuManager* self, const char* pageName, const char* elemName, u8 state) {
-    void* elem = FindElementCast(pageName, elemName);
-    *((u8*)elem + 0xED) = state;
+s32 CMenuManager_SetWidgetSelected(CMenuManager* self, const char* pageName, const char* elemName, u8 selected) {
+    CFrontendXtraWidget* widget = static_cast<CFrontendXtraWidget*>(FindElementCast(pageName, elemName));
+    widget->m_nSelected = selected;
     return 1;
 }
 #else
@@ -2172,9 +2173,9 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8698);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u8 FUN_003b89c8(CMenuManager* self, const char* pageName, const char* elemName) {
-    void* elem = FindElementCast(pageName, elemName);
-    return *((u8*)elem + 0xED);
+u8 CMenuManager_GetWidgetSelected(CMenuManager* self, const char* pageName, const char* elemName) {
+    CFrontendXtraWidget* widget = static_cast<CFrontendXtraWidget*>(FindElementCast(pageName, elemName));
+    return widget->m_nSelected;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b89c8);
