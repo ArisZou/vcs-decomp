@@ -318,8 +318,11 @@ extern "C" {
     s32 DoesInfiniteLineCrossFiniteLine(f32 p1X, f32 p1Y, f32 p2X, f32 p2Y,
                                          f32 lineX, f32 lineY, f32 lineDX, f32 lineDY) __asm__("FUN_003fb898");
     bool DoesInfiniteLineTouchScreen(f32 lineX, f32 lineY, f32 lineDX, f32 lineDY) __asm__("FUN_003fb8e8");
+    void COcclusion_Init(u32 numOccluders, u32 occluders) __asm__("FUN_003fba58");
     bool IsPointInsideLine(f32 lineX, f32 lineY, f32 lineDX, f32 lineDY,
                            f32 pX, f32 pY, f32 area) __asm__("FUN_003fba90");
+    s32 CActiveOccluder_IsPointWithin(CLineList* self, f32 pX, f32 pY, f32 area) __asm__("FUN_003fcf80");
+    s32 FUN_003fcf80(CLineList* self, f32 pX, f32 pY, f32 area);
     void COcclusion_ProcessBeforeRendering(void) __asm__("FUN_003fbac0");
     bool COcclusion_OccluderHidesBehind(CLineList* occ1, CLineList* occ2) __asm__("FUN_003fbec0");
     s32 COccluder_ProcessOneOccluder(CRadarNode* node, CLineListEntry* entry) __asm__("FUN_003fbfc8");
@@ -1245,6 +1248,17 @@ bool DoesInfiniteLineTouchScreen(f32 lineX, f32 lineY, f32 lineDX, f32 lineDY) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb8e8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void COcclusion_Init(u32 numOccluders, u32 occluders) {
+    D_004CD668 = numOccluders;
+    D_004CD66C = occluders;
+    D_0048A4A8 = -1;
+    D_0048A4AA = -1;
+    D_0048A4AC = -1;
+    D_0048A4AE = -1;
+}
+#else
 void FUN_003fba58(u32 a, u32 b) {
     D_004CD668 = a;
     D_004CD66C = b;
@@ -1253,13 +1267,26 @@ void FUN_003fba58(u32 a, u32 b) {
     D_0048A4AC = -1;
     D_0048A4AE = -1;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool IsPointInsideLine(f32 lineX, f32 lineY, f32 lineDX, f32 lineDY,
+                       f32 pX, f32 pY, f32 area) {
+    f32 dist = (pX - lineX) * lineDY - (pY - lineY) * lineDX;
+    if (dist < area) {
+        return false;
+    }
+    return true;
+}
+#else
 s32 FUN_003fba90(f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, f32 p7) {
     f32 r = (p5 - p1) * p4 - (p6 - p2) * p3;
     if (r < p7)
         return 0;
     return 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 static inline CRadarNode* GetOccluder(s16 index) {
@@ -1579,6 +1606,18 @@ bool COccluder_NearCamera(CRadarNode* node) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fce88);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CActiveOccluder_IsPointWithin(CLineList* self, f32 pX, f32 pY, f32 area) {
+    for (s32 i = 0; i < self->count; i++) {
+        CLine* line = &self->lines[i];
+        if (!IsPointInsideLine(line->x1, line->y1, line->x2, line->y2, pX, pY, area)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#else
 s32 FUN_003fcf80(CLineList* self, f32 p1, f32 p2, f32 p3) {
     for (s32 i = 0; i < self->count; i++) {
         CLine* line = &self->lines[i];
@@ -1588,6 +1627,7 @@ s32 FUN_003fcf80(CLineList* self, f32 p1, f32 p2, f32 p3) {
     }
     return 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CEntity_IsEntityOccluded(CEntity* self) {
