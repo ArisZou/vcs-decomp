@@ -1449,6 +1449,9 @@ public:
     void ProcessAimTarget(void) __asm__("FUN_0023ac10");
     s32 IsFighterMode(void) __asm__("FUN_0023ad18");
     CObject* GetAimDummy(void) __asm__("FUN_0023ac08");
+    void ClearFreeAim(void) __asm__("FUN_0023adc0");
+    void* GetPlayerDataSubB0(void) __asm__("FUN_0023adf0");
+    s32 HasActiveNonPartialSpecialAnim(void) __asm__("FUN_0023ae08");
 };
 
 bool IsPedPointerValid(CPed* pPed) __asm__("FUN_0020c348");

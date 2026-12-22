@@ -4415,17 +4415,47 @@ void FUN_0023adb8(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CPlayerPed::ClearFreeAim(void) {
+    m_bFreeAimActive = 0;
+}
+#else
 extern "C" void FUN_0023adc0(void* ped) {
     *(u64*)((u8*)ped + 0xCC8) &= ~0x8000000000000ULL;
 }
+#endif
 
+#ifdef NON_MATCHING
+void* CPlayerPed::GetPlayerDataSubB0(void) {
+    return m_pPlayerData->m_aSubB0;
+}
+#else
 extern "C" void* FUN_0023adf0(void* ped) {
     return *(u8**)((u8*)ped + 0xCEC) + 0xB0;
 }
+#endif
 
 asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/playerped", func_0023AE00);
 
+#ifdef NON_MATCHING
+s32 CPlayerPed::HasActiveNonPartialSpecialAnim(void) {
+    CAnimBlendClumpData** clumpDataPtr =
+        reinterpret_cast<CAnimBlendClumpData**>(reinterpret_cast<u8*>(m_pRwObject) + 0x18);
+    CAnimBlendAssociation* assoc = (*clumpDataPtr)->m_pNext;
+    while (assoc != NULL) {
+        if ((assoc->m_nFlags & 0x40000) == 0) {
+            assoc = assoc->m_pNext;
+            continue;
+        }
+        if (!(assoc->m_nFlags & ASSOC_PARTIAL)) {
+            return 1;
+        }
+        assoc = assoc->m_pNext;
+    }
+    return 0;
+}
+#else
 extern "C" s32 FUN_0023ae08(void* ped) {
     u32* assoc = (u32*)**(u32***)(*(u8**)((u8*)ped + 0x50) + 0x18);
     while (assoc != NULL) {
@@ -4440,3 +4470,4 @@ extern "C" s32 FUN_0023ae08(void* ped) {
     }
     return 0;
 }
+#endif
