@@ -249,6 +249,9 @@ void* FUN_00471788(void*, s32);
 void* FUN_004717d0(void*, s32);
 void* FUN_00471818(void*, s32);
 
+void CRadar_SetMapSectionTex(CRadar* radar, void** tex) __asm__("FUN_00110a88");
+u32 CRadar_GetNewUniqueBlipIndex(CRadar* radar, u32 index) __asm__("FUN_00110e30");
+s32 CRadar_GetActualBlipArrayIndex(CRadar* radar, s32 blipIndex) __asm__("FUN_00110e78");
 u32 FUN_00110e30(u8* radar, u32 idx);
 s32 FUN_00110e78(u8* radar, s32 blipIndex);
 f32 FUN_001145e8(u8* radar, f32* point);
@@ -400,9 +403,15 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_001104a0);
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00110928);
 #endif
 
+#ifdef NON_MATCHING
+void CRadar_SetMapSectionTex(CRadar* radar, void** tex) {
+    radar->m_apMapSectionTex = tex;
+}
+#else
 void FUN_00110a88(u8* radar, u32 val) {
     *(u32*)(radar + 0x1B18) = val;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CRadar_LoadTextures(CRadar* radar) {
@@ -469,6 +478,29 @@ void CRadar_LoadTextures(CRadar* radar) {
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00110a90);
 #endif
 
+#ifdef NON_MATCHING
+u32 CRadar_GetNewUniqueBlipIndex(CRadar* radar, u32 index) {
+    sRadarTrace* trace = &radar->m_RadarTrace[index];
+    if (trace->m_BlipIndex < 0xFFFE) {
+        trace->m_BlipIndex++;
+    } else {
+        trace->m_BlipIndex = 1;
+    }
+    return index | (static_cast<u32>(trace->m_BlipIndex) << 16);
+}
+
+s32 CRadar_GetActualBlipArrayIndex(CRadar* radar, s32 blipIndex) {
+    if (blipIndex != -1) {
+        u32 index = static_cast<u32>(blipIndex) & 0xFFFF;
+        u32 counter = static_cast<u32>(blipIndex) >> 16;
+        if (counter != radar->m_RadarTrace[index].m_BlipIndex) {
+            return -1;
+        }
+        return static_cast<s32>(index);
+    }
+    return -1;
+}
+#else
 u32 FUN_00110e30(u8* radar, u32 idx) {
     if (*(u16*)(radar + idx * 0x30 + 0x2AA) < 0xFFFE) {
         (*(u16*)(radar + idx * 0x30 + 0x2AA))++;
@@ -485,6 +517,7 @@ s32 FUN_00110e78(u8* radar, s32 blipIndex) {
     }
     return -1;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
