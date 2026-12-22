@@ -19,10 +19,10 @@ extern "C" {
 
     void CCullZones_Init(s32 numZones, CCullZone* zones) __asm__("FUN_0040cdf8");
     void CCullZones_Update(void) __asm__("FUN_0040ce30");
-    s32 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop);
-    CCullZone* FUN_0040d130(void);
+    s32 CCullZones_FindAttributesForCoors(CVectorPad pos, s32* wantedLevelDrop) __asm__("FUN_0040cff0");
+    CCullZone* CCullZones_FindPlayerAttributeZone(void) __asm__("FUN_0040d130");
     void CCullZones_MarkSubwayAsInvisible(s32 active) __asm__("FUN_0040d250");
-    s32 FUN_0040d3e0(void);
+    s32 CCullZones_CamCloseInForPlayer(void) __asm__("FUN_0040d3e0");
     s32 FUN_0040d3f0(void);
     s32 FUN_0040d408(void);
     s32 FUN_0040d420(void);
@@ -51,7 +51,7 @@ void CCullZones_Update(void) {
     case 2: {
         const CVectorPad* gameCamPos = GetGameCamPosition(&TheCamera);
         CVectorPad pos(*gameCamPos);
-        D_004CD680 = FUN_0040cff0(pos, NULL);
+        D_004CD680 = CCullZones_FindAttributesForCoors(pos, NULL);
         bool bOutside = (D_004CD680 & 0x80) == 0;
         if (static_cast<s32>(bOutside) != D_004CD68C) {
             if (pos.z < 5.0f) {
@@ -69,7 +69,7 @@ void CCullZones_Update(void) {
     case 6: {
         CVectorPad pos;
         FUN_0024a150(&pos);
-        D_004CD684 = FUN_0040cff0(pos, &D_004CD688);
+        D_004CD684 = CCullZones_FindAttributesForCoors(pos, &D_004CD688);
         break;
     }
     }
@@ -77,7 +77,7 @@ void CCullZones_Update(void) {
     if (TheCamera.m_bRestoreByJumpCut != 0) {
         CVectorPad pos;
         FUN_0024a150(&pos);
-        D_004CD684 = FUN_0040cff0(pos, &D_004CD688);
+        D_004CD684 = CCullZones_FindAttributesForCoors(pos, &D_004CD688);
     }
 }
 #else
@@ -85,7 +85,27 @@ INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040cdf8);
 INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040ce30);
 #endif
 
-s32 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop) {
+#ifdef NON_MATCHING
+s32 CCullZones_FindAttributesForCoors(CVectorPad pos, s32* wantedLevelDrop) {
+    s32 flags = 0;
+    if (wantedLevelDrop != NULL) {
+        *wantedLevelDrop = 0;
+    }
+    for (s32 i = 0; i < D_004CD678; i++) {
+        const CCullZone& zone = D_004CD67C[i];
+        if (pos.x > static_cast<f32>(zone.minx) && pos.x < static_cast<f32>(zone.maxx) &&
+            pos.y > static_cast<f32>(zone.miny) && pos.y < static_cast<f32>(zone.maxy) &&
+            pos.z > static_cast<f32>(zone.minz) && pos.z < static_cast<f32>(zone.maxz)) {
+            flags |= zone.flags;
+            if (wantedLevelDrop != NULL && zone.wantedLevelDrop > *wantedLevelDrop) {
+                *wantedLevelDrop = zone.wantedLevelDrop;
+            }
+        }
+    }
+    return flags;
+}
+#else
+extern "C" s32 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop) {
     s32 flags = 0;
     if (wantedLevelDrop != NULL) {
         *wantedLevelDrop = 0;
@@ -103,8 +123,25 @@ s32 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop) {
     }
     return flags;
 }
+#endif
 
-CCullZone* FUN_0040d130(void) {
+#ifdef NON_MATCHING
+CCullZone* CCullZones_FindPlayerAttributeZone(void) {
+    CVectorPad pos;
+    FUN_0024a150(&pos);
+    for (s32 i = 0; i < D_004CD678; i++) {
+        CCullZone* zone = &D_004CD67C[i];
+        if ((zone->flags & 2) != 0 &&
+            pos.x > static_cast<f32>(zone->minx) && pos.x < static_cast<f32>(zone->maxx) &&
+            pos.y > static_cast<f32>(zone->miny) && pos.y < static_cast<f32>(zone->maxy) &&
+            pos.z > static_cast<f32>(zone->minz) && pos.z < static_cast<f32>(zone->maxz)) {
+            return zone;
+        }
+    }
+    return NULL;
+}
+#else
+extern "C" CCullZone* FUN_0040d130(void) {
     CVectorPad pos;
     FUN_0024a150(&pos);
     for (s32 i = 0; i < D_004CD678; i++) {
@@ -118,6 +155,7 @@ CCullZone* FUN_0040d130(void) {
     }
     return NULL;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -146,9 +184,15 @@ void CCullZones_MarkSubwayAsInvisible(s32 active) {
 INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040d250);
 #endif
 
-s32 FUN_0040d3e0(void) {
+#ifdef NON_MATCHING
+s32 CCullZones_CamCloseInForPlayer(void) {
     return D_004CD684 & 1;
 }
+#else
+extern "C" s32 FUN_0040d3e0(void) {
+    return D_004CD684 & 1;
+}
+#endif
 
 s32 FUN_0040d3f0(void) {
     if (D_004CD684 & 2) {
