@@ -721,6 +721,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023afb0);
 #endif
 
 extern "C" void FUN_0023b0b8(void* p);
+extern "C" void FUN_0023b0c0(void** p);
 
 #ifdef NON_MATCHING
 extern "C" CCurrentVehicle* CCurrentVehicle_Construct(CCurrentVehicle* currentVehicle) __asm__("FUN_0023b090");
@@ -737,10 +738,33 @@ extern "C" void* FUN_0023b090(void* p) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void CCurrentVehicle_Init(CCurrentVehicle* currentVehicle) __asm__("FUN_0023b0b8");
+
+// Logic-verified against SLUS_215.90.
+void CCurrentVehicle_Init(CCurrentVehicle* currentVehicle) {
+    currentVehicle->m_pCurrentVehicle = NULL;
+}
+#else
 extern "C" void FUN_0023b0b8(void* p) {
     *(u32*)p = 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void CCurrentVehicle_Process(CCurrentVehicle* currentVehicle) __asm__("FUN_0023b0c0");
+
+// Logic-verified against SLUS_215.90.
+void CCurrentVehicle_Process(CCurrentVehicle* currentVehicle) {
+    u8** player = &D_004E4910[(u32)D_004CD128 * 100];
+    if (FUN_00219d50(*player) != 0) {
+        currentVehicle->m_pCurrentVehicle = *reinterpret_cast<CVehicle**>(*player + 0x480);
+    } else {
+        currentVehicle->m_pCurrentVehicle = NULL;
+    }
+    CCurrentVehicle_Display(currentVehicle);
+}
+#else
 extern "C" void FUN_0023b0c0(void** p) {
     u8** player = &D_004E4910[(u32)D_004CD128 * 100];
     if (FUN_00219d50(*player) != 0) {
@@ -750,6 +774,7 @@ extern "C" void FUN_0023b0c0(void** p) {
     }
     CCurrentVehicle_Display(p);
 }
+#endif
 
 #ifdef NON_MATCHING
 void CCurrentVehicle_Display(void* p) {
@@ -781,12 +806,24 @@ void CCurrentVehicle_Display(void* p) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b128);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void CUserDisplay_Init(void) __asm__("FUN_0023b218");
+
+// Logic-verified against SLUS_215.90.
+void CUserDisplay_Init(void) {
+    FUN_0023ae78(D_0050AA08);
+    FUN_00396450(D_0050AA18);
+    FUN_00126668(D_0072F658);
+    FUN_0023b0b8(D_0050AB78);
+}
+#else
 extern "C" void FUN_0023b218(void) {
     FUN_0023ae78(D_0050AA08);
     FUN_00396450(D_0050AA18);
     FUN_00126668(D_0072F658);
     FUN_0023b0b8(D_0050AB78);
 }
+#endif
 
 extern "C" void FUN_0023b260(void) {
     CPlaceName_Process(D_0050AA08);
