@@ -132,7 +132,7 @@ extern "C" {
     void Timer2_EmitIm3dLine(s32 context, s32 primType, Timer2ClipVertex* v0, Timer2ClipVertex* v1) __asm__("FUN_002f9aa0");
     void Timer2_UpdateIm3dClipMatrix(void) __asm__("FUN_002f9388");
     void Timer2_UpdateViewportMatrices(void) __asm__("FUN_002f9d20");
-    void FUN_002f9ce8(void);
+    void Timer2_QueueEndMarker(void) __asm__("FUN_002f9ce8");
     void FUN_0032e4b4(void* color);
     void FUN_0032e4d0(void* color);
     void FUN_0032e4ec(void* pos);
@@ -140,7 +140,7 @@ extern "C" {
     void Timer2_ProjectPointToScreen(f32 x, f32 y, f32 z, f32* outX, f32* outY, f32* outW, f32* outZ) __asm__("FUN_002f9e70");
     void Timer2_ProjectDepthToInt(f32 depth) __asm__("FUN_002f9f58");
     void Timer2_UploadRangeTransform(f32 x, f32 y, f32 z) __asm__("FUN_002f9fa0");
-    void FUN_002fa118(s32 v);
+    void Timer2_SetTextureBase(s32 tbp) __asm__("FUN_002fa118");
     s32 FUN_002fa128(void);
     s32 Timer2_GetProgressTier(void) __asm__("FUN_002fa2c0");
     s32 FUN_0030c984(f32 v);
@@ -2038,7 +2038,7 @@ void Timer2_UpdateIm3dClipMatrix(void) {
     CMatrix viewProjection;
     CMatrix clipMatrix;
 
-    FUN_002f9ce8();
+    Timer2_QueueEndMarker();
     FUN_001aa9c0(&viewProjection, &D_005208E0, reinterpret_cast<const CMatrix*>(D_005208A0));
     FUN_001aa9c0(&clipMatrix, &viewProjection, reinterpret_cast<const CMatrix*>(D_00520860));
     FUN_001aa998(&D_00520A80, &clipMatrix);
@@ -2237,7 +2237,17 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9aa0);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F9CE0);
 
-void FUN_002f9ce8(void) {
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void Timer2_QueueEndMarker(void) {
+    u64* packet = reinterpret_cast<u64*>(D_00520F90.unk18);
+    packet[0] = 0x10000000ULL;
+    D_00520F90.unk18 = reinterpret_cast<u32>(packet + 1);
+    packet[1] = 0x1300000000000000ULL;
+    D_00520F90.unk18 = reinterpret_cast<u32>(packet + 2);
+}
+#else
+extern "C" void FUN_002f9ce8(void) {
     u64 *p = (u64*)D_00520F90.unk18;
     *p = 0x10000000ULL;
     p++;
@@ -2245,6 +2255,7 @@ void FUN_002f9ce8(void) {
     *p = 0x1300000000000000ULL;
     D_00520F90.unk18 = (u32)(p + 1);
 }
+#endif
 __asm__("nop\n");
 
 #ifdef NON_MATCHING
@@ -2276,10 +2287,17 @@ void Timer2_UpdateViewportMatrices(void) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9d20);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (empty stub)
+extern "C" void Timer2_EmptyHook(void) __asm__("FUN_002f9e68");
+void Timer2_EmptyHook(void) {
+}
+#else
 extern "C" {
 void FUN_002f9e68(void) {
 }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2360,9 +2378,16 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9fa0);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002FA0F8);
 
-void FUN_002fa118(s32 v) {
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void Timer2_SetTextureBase(s32 tbp) {
+    D_00742B30[0].f00 = static_cast<u32>(tbp);
+}
+#else
+extern "C" void FUN_002fa118(s32 v) {
     D_00742B30[0].f00 = (u32)v;
 }
+#endif
 __asm__("nop\n");
 
 s32 FUN_002fa128(void) {
