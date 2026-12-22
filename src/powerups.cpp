@@ -146,7 +146,7 @@ struct PowerUpCommandSet {
     u32 m_nExcluded;                    // 0x20
     s32 m_nStringCount;                 // 0x24
     s32 m_nEntryCount;                  // 0x28
-    u8 pad2C[4];                        // 0x2C..0x2F
+    s32 m_nPairCount;                   // 0x2C
     s32 m_nIntCount;                    // 0x30
     s32 m_nLevelCount;                  // 0x34
     s32 m_nAttrCount;                   // 0x38
@@ -2217,15 +2217,33 @@ extern "C" void FUN_0030c310(u32 a, PowerUpCommand* cmd) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void FUN_0030c338(u32 value, PowerUpCommand* cmd);
+extern "C" void WritePowerUpLength(u32 value, PowerUpCommand* cmd) __asm__("FUN_0030c338");
+extern "C" void WritePowerUpLength(u32 value, PowerUpCommand* cmd) {
+    u32 length = value;
+    FUN_0030c2b8(reinterpret_cast<u32>(&length), 4, cmd);
+}
+#else
 extern "C" void FUN_0030c338(u32 a, PowerUpCommand* cmd) {
     u32 v = a;
     FUN_0030c2b8((u32)&v, 4, cmd);
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void FUN_0030c360(u32 cmdPtr, f32 value);
+extern "C" void WritePowerUpFloat(u32 cmdPtr, f32 value) __asm__("FUN_0030c360");
+extern "C" void WritePowerUpFloat(u32 cmdPtr, f32 value) {
+    f32 floatVal = value;
+    FUN_0030c2b8(reinterpret_cast<u32>(&floatVal), 4, reinterpret_cast<PowerUpCommand*>(cmdPtr));
+}
+#else
 extern "C" void FUN_0030c360(u32 a, f32 f) {
     f32 v = f;
     FUN_0030c2b8((u32)&v, 4, (PowerUpCommand*)a);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -2244,10 +2262,19 @@ extern "C" void WritePowerUpString(u8* rawStr, PowerUpCommand* cmd) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c388);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void FUN_0030c400(u8* rawSet, PowerUpCommand* cmd);
+extern "C" void WritePowerUpPairs(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) __asm__("FUN_0030c400");
+extern "C" void WritePowerUpPairs(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) {
+    FUN_0030c310(cmdSet->m_nPairCount, cmd);
+    FUN_0030c2b8(cmdSet->m_nUnk0C, cmdSet->m_nPairCount << 3, cmd);
+}
+#else
 extern "C" void FUN_0030c400(u8* p, PowerUpCommand* cmd) {
     FUN_0030c310(*(u32*)(p + 0x2c), cmd);
     FUN_0030c2b8(*(u32*)(p + 0xc), *(u32*)(p + 0x2c) << 3, cmd);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
