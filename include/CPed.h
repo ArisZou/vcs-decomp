@@ -1285,6 +1285,7 @@ public:
     void SetObjectiveTimer(s32 time) __asm__("FUN_003bb3d8");
     void SetCarInObjective(CVehicle* car) __asm__("FUN_00219688");
     void SetLeader(CEntity* leader) __asm__("FUN_00211868");
+    void ClearLeader(void) __asm__("FUN_00181ed8");
     void SetVehicleAnim(CAnimBlendAssociation* assoc) __asm__("FUN_00219418");
     void SetCurrentWeapon(s32 weaponType) __asm__("FUN_00200238");
     void ClearWeapons() __asm__("FUN_00200440");

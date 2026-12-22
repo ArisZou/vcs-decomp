@@ -7167,6 +7167,20 @@ s32 CommandSetCharMinVerticalCamAngle(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041dbb8);
 #endif
 
+#ifdef NON_MATCHING
+s32 CommandClearCharLeadership(u8* script) __asm__("FUN_0041dc50");
+s32 CommandClearCharLeadership(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    for (s32 i = 0; i < ped->m_nNumNearPeds; i++) {
+        CPed* nearPed = ped->m_apNearPeds[i];
+        if (nearPed->m_leader == ped) {
+            nearPed->ClearLeader();
+        }
+    }
+    return 0;
+}
+#else
 s32 FUN_0041dc50(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -7178,6 +7192,7 @@ s32 FUN_0041dc50(u8* script) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 SetCharDontCullInVehicle(u8* script) __asm__("FUN_0041dce8");
@@ -7193,12 +7208,23 @@ s32 SetCharDontCullInVehicle(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041dce8);
 #endif
 
+#ifdef NON_MATCHING
+void CVisibilityPlugins_SetClumpAlpha(void* clump, s32 alpha) __asm__("FUN_0036ed60");
+s32 CommandMakeCharInvisible(u8* script) __asm__("FUN_0041dd60");
+s32 CommandMakeCharInvisible(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CVisibilityPlugins_SetClumpAlpha(ped->m_pRwObject, 0);
+    return 0;
+}
+#else
 s32 FUN_0041dd60(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     FUN_0036ed60(*(s32*)(ped + 0x50), 0);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 SetCharFlag79CBit(u8* script) __asm__("FUN_0041ddb0");
@@ -7213,19 +7239,39 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ddb0);
 #endif
 
+#ifdef NON_MATCHING
+s32 CommandSetCharCanBeAttackedByGang(u8* script) __asm__("FUN_0041de20");
+s32 CommandSetCharCanBeAttackedByGang(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->m_nField79C &= static_cast<u16>(~(1u << PARAM_U(1)));
+    return 0;
+}
+#else
 s32 FUN_0041de20(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
     *(u16*)(ped + 0x79C) &= ~(u16)(1 << PARAM_U(1));
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 CommandClearCharGangAttackedFlags(u8* script) __asm__("FUN_0041de90");
+s32 CommandClearCharGangAttackedFlags(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->m_nField79C = 0;
+    return 0;
+}
+#else
 s32 FUN_0041de90(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     *(u16*)(ped + 0x79C) = 0;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 SetCharPedFlags2Bit29(u8* script) __asm__("FUN_0041ded8");
@@ -7262,6 +7308,22 @@ s32 Script_SetPedFlag6F0Bit33(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041df58);
 #endif
 
+#ifdef NON_MATCHING
+void UpdatePedDriveByTarget(CPed* ped, CEntity* target, s32 hasTarget) __asm__("FUN_00217af8");
+s32 CommandCharAttackEntityUsingFlyby(u8* script) __asm__("FUN_0041dfe0");
+s32 CommandCharAttackEntityUsingFlyby(u8* script) {
+    CollectParameters(script, 4);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CEntity* target;
+    if (PARAM_I(1) != 0) {
+        target = reinterpret_cast<CEntity*>(GetVehicle(PARAM_I(2)));
+    } else {
+        target = reinterpret_cast<CEntity*>(GetPed(PARAM_I(2)));
+    }
+    UpdatePedDriveByTarget(ped, target, PARAM_I(3));
+    return 0;
+}
+#else
 s32 FUN_0041dfe0(u8* script) {
     CollectParameters(script, 4);
     u8* ped = GetPed(PARAM_I(0));
@@ -7274,6 +7336,7 @@ s32 FUN_0041dfe0(u8* script) {
     FUN_00217af8(ped, target, PARAM_I(3));
     return 0;
 }
+#endif
 
 s32 FUN_0041e088(u8* script) {
     CollectParameters(script, 4);
@@ -7281,6 +7344,19 @@ s32 FUN_0041e088(u8* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+s32 CommandSetCharPedFlags2Bit34(u8* script) __asm__("FUN_0041e0d0");
+s32 CommandSetCharPedFlags2Bit34(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (PARAM_I(1) != 0) {
+        ped->m_nPedFlags2 |= 0x400000000ULL;
+    } else {
+        ped->m_nPedFlags2 &= ~0x400000000ULL;
+    }
+    return 0;
+}
+#else
 s32 FUN_0041e0d0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -7291,6 +7367,7 @@ s32 FUN_0041e0d0(u8* script) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 Script_IsCharOnFire(u8* script) __asm__("FUN_0041e158");
