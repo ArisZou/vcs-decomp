@@ -38,7 +38,7 @@ extern "C" {
     void* FUN_002c03f8(void* a, s32 b);
     s32 FUN_0019b320(void* a);
     void* FUN_0019b500(void* a);
-    void FUN_002c01f8(void* a, void* fn, void* b);
+    void RpClumpForAllAtomics(void* a, void* fn, void* b) __asm__("FUN_002c01f8");
     void* FUN_0019b358(void* a);
 
     void* FUN_00106fa8(void);
@@ -312,7 +312,7 @@ extern "C" void* FUN_00107048(s32 self) {
     void* result = FUN_002c03f8(*(void**)(self + 0x28), 0);
     if (FUN_0019b320(result) != 0) {
         void* obj = FUN_0019b500(result);
-        FUN_002c01f8(result, (void*)FUN_00106fa8, obj);
+        RpClumpForAllAtomics(result, (void*)FUN_00106fa8, obj);
         void* v = FUN_0019b358(obj);
         FUN_0024eba0(obj, v);
         u32 flags = 0x3000;

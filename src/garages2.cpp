@@ -183,20 +183,20 @@ extern "C" {
     void FUN_00213d98(void*);
     void FUN_00214900(void*);
     void FUN_00214a08(void*);
-    void FUN_00215928(void*, s32, s32, s32);
+    void CPed_AddAnimation(void*, s32, s32, s32) __asm__("FUN_00215928");
     void FUN_00217af8(void*, void*, s32);
     void ClearNextPathNode(void*) __asm__("FUN_00218750");
     void* GetThreatEntity(void*) __asm__("FUN_00218b38");
     void CPed_SetLastPedState(void*, s32) __asm__("FUN_002190c0");
     void SetPedState(void*, s32) __asm__("FUN_00219340");
-    void FUN_00219418(void*, s32);
-    u8* FUN_00219438(void*);
+    void CPed_SetVehicleAnim(void*, s32) __asm__("FUN_00219418");
+    u8* CPed_GetVehicleAnim(void*) __asm__("FUN_00219438");
     void FUN_00219590(void*, s32);
-    void FUN_002195d8(void*, void*);
+    void CPed_SetMyVehicle(void*, void*) __asm__("FUN_002195d8");
     void SetInVehicle(void*, s32) __asm__("FUN_00219cb8");
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
-    void FUN_00225148(f32, s32, s32, s32, s32);
-    u8* FUN_00237fb0(void*);
+    void CAnimManager_BlendAnimation(f32, s32, s32, s32, s32) __asm__("FUN_00225148");
+    u8* CPlayerPed_GetPlayerInfoForThisPlayerPed(void*) __asm__("FUN_00237fb0");
     void FUN_0024a0d8(void*, void*);
     void FindPlayerCoors(void*) __asm__("FUN_0024a150");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -293,7 +293,7 @@ extern "C" {
     s32 CSprite_CalcScreenCoors(void*, void*, void*, void*, s32) __asm__("FUN_0039fc48");
     void FUN_0039fde8(void);
     void FUN_003a07d8(f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-    void FUN_003a60c8(f32, void*);
+    void CPlaceable_SetHeading(f32, void*) __asm__("FUN_003a60c8");
     s32 FUN_003a61b0(f32, f32, f32, f32, void*);
     s32 FUN_003a6238(f32, f32, f32, f32, f32, f32, void*);
     void FUN_003ab740(s16);
@@ -359,7 +359,7 @@ extern "C" {
     s32 StrLen(s32) __asm__("FUN_0045d680");
     void FormatString(void*, const char*, u32, s32) __asm__("FUN_0045f378");
     s32 FUN_004605d0(s32);
-    s32 FUN_004605f0(s32);
+    s32 ParseIntStr(s32) __asm__("FUN_004605f0");
     void FUN_00467f10(s32);
     void FUN_00467f78(s32);
     void FUN_00467fe0(s32);
@@ -2314,7 +2314,7 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
     if (visibleNode != 0) {
         FUN_003e29f8(str1, 0xAD, 0);
         s32 valAttr = FUN_00387e40(visibleNode, str1[0]);
-        s32 val = FUN_004605f0(valAttr);
+        s32 val = ParseIntStr(valAttr);
         FreeStr(str1);
         node->unk34 = (u32)(val != 0);
     }
@@ -2322,8 +2322,8 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
     s32 offsetNode = FUN_00387ad0(xmlRoot, str1[0]);
     FreeStr(str1);
     if (offsetNode != 0) {
-        node->unk48 = FUN_004605f0(FUN_00387e40(offsetNode, (const void*)0x4C7B78));
-        node->unk4C = FUN_004605f0(FUN_00387e40(offsetNode, (const void*)0x4C7B80));
+        node->unk48 = ParseIntStr(FUN_00387e40(offsetNode, (const void*)0x4C7B78));
+        node->unk4C = ParseIntStr(FUN_00387e40(offsetNode, (const void*)0x4C7B80));
     }
     FUN_003e29f8(str1, 0x93, 0);
     s32 labelNode = FUN_00387ad0(xmlRoot, str1[0]);
@@ -2344,10 +2344,10 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
     if (colorNode != 0) {
         u8 rgba[4];
         SetRGBA(rgba,
-            (u8)FUN_004605f0(FUN_00387e40(colorNode, (const void*)0x4C7B88)),
-            (u8)FUN_004605f0(FUN_00387e40(colorNode, (const void*)0x4C7B90)),
-            (u8)FUN_004605f0(FUN_00387e40(colorNode, (const void*)0x4C7B98)),
-            (u8)FUN_004605f0(FUN_00387e40(colorNode, (const void*)0x4C7BA0)));
+            (u8)ParseIntStr(FUN_00387e40(colorNode, (const void*)0x4C7B88)),
+            (u8)ParseIntStr(FUN_00387e40(colorNode, (const void*)0x4C7B90)),
+            (u8)ParseIntStr(FUN_00387e40(colorNode, (const void*)0x4C7B98)),
+            (u8)ParseIntStr(FUN_00387e40(colorNode, (const void*)0x4C7BA0)));
         node->color = *(u32*)rgba;
     }
     FUN_003e29f8(str1, 0x95, 0);
@@ -2356,10 +2356,10 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
     if (altColorNode != 0) {
         u8 rgba[4];
         SetRGBA(rgba,
-            (u8)FUN_004605f0(FUN_00387e40(altColorNode, (const void*)0x4C7B88)),
-            (u8)FUN_004605f0(FUN_00387e40(altColorNode, (const void*)0x4C7B90)),
-            (u8)FUN_004605f0(FUN_00387e40(altColorNode, (const void*)0x4C7B98)),
-            (u8)FUN_004605f0(FUN_00387e40(altColorNode, (const void*)0x4C7BA0)));
+            (u8)ParseIntStr(FUN_00387e40(altColorNode, (const void*)0x4C7B88)),
+            (u8)ParseIntStr(FUN_00387e40(altColorNode, (const void*)0x4C7B90)),
+            (u8)ParseIntStr(FUN_00387e40(altColorNode, (const void*)0x4C7B98)),
+            (u8)ParseIntStr(FUN_00387e40(altColorNode, (const void*)0x4C7BA0)));
         node->unk54 = *(u32*)rgba;
     }
     FUN_003e29f8(str1, 0x96, 0);
@@ -2385,7 +2385,7 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
         FreeStr(str1);
         if (valAttr != 0) {
             FUN_003e29f8(tmp, 0xAD, 0);
-            fontStyle = (s16)FUN_004605f0(FUN_00387e40(fontNode, tmp[0]));
+            fontStyle = (s16)ParseIntStr(FUN_00387e40(fontNode, tmp[0]));
             FreeStr(tmp);
         }
         node->unk68 = (u16)fontStyle;
@@ -2395,9 +2395,9 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
     FreeStr(str1);
     if (alignNode != 0) {
         s32 hAttr = FUN_00387e40(alignNode, (const void*)0x4C7BB8);
-        if (hAttr != 0) node->unk60 = FUN_004605f0(hAttr);
+        if (hAttr != 0) node->unk60 = ParseIntStr(hAttr);
         s32 vAttr = FUN_00387e40(alignNode, (const void*)0x4C7BC8);
-        if (vAttr != 0) node->unk64 = FUN_004605f0(vAttr);
+        if (vAttr != 0) node->unk64 = ParseIntStr(vAttr);
     }
     return 1;
 }
@@ -2902,7 +2902,7 @@ s32 Script_IsCharDead(u8* script) {
                 isDead = true;
             }
         } else {
-            ScriptPlayerInfoView* playerInfo = reinterpret_cast<ScriptPlayerInfoView*>(FUN_00237fb0(ped));
+            ScriptPlayerInfoView* playerInfo = reinterpret_cast<ScriptPlayerInfoView*>(CPlayerPed_GetPlayerInfoForThisPlayerPed(ped));
             isDead = (playerInfo->playerState != 1);
         }
     }
@@ -3083,7 +3083,7 @@ s32 ScriptCmd_IsCharDead(u8* script) {
                 isDead = false;
             }
         } else {
-            u8* playerInfo = FUN_00237fb0(ped);
+            u8* playerInfo = CPlayerPed_GetPlayerInfoForThisPlayerPed(ped);
             isDead = (playerInfo[0xE0] == 1);
         }
     }
@@ -3148,7 +3148,7 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     }
     CVectorPad pos = vehicle->GetPosition();
     ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos.x, pos.y, pos.z);
-    FUN_002195d8(ped, vehicle);
+    CPed_SetMyVehicle(ped, vehicle);
     CVehicle_SetDriver(vehicle, ped);
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
@@ -3242,7 +3242,7 @@ s32 ScriptCmd_SetCharHeading(u8* script) {
         f32 radians = PARAM_F(1) * 0.017453294f;
         ped->m_fRotationDest = radians;
         ped->m_fRotationCur = radians;
-        FUN_003a60c8(radians, ped);
+        CPlaceable_SetHeading(radians, ped);
     }
     return 0;
 }
@@ -3321,12 +3321,12 @@ s32 GiveWeaponToChar(u8* script) {
             CWeapon& activeWeapon = ped->m_Weapons[ped->m_nActiveWeaponSlot];
             GetWeaponInfoForType(activeWeapon.m_eWeaponType);
             s32 hasModel = FUN_002cea98(&activeWeapon);
-            FUN_00219418(ped, 0);
+            CPed_SetVehicleAnim(ped, 0);
             FUN_001eff60(ped);
             FUN_00178750(reinterpret_cast<s32>(ped->m_pRwObject));
             s32 animGroup = (hasModel == 0) ? 0 : 0x21;
             ped->m_animGroup = animGroup;
-            FUN_00215928(ped, reinterpret_cast<s32>(ped->m_pRwObject), animGroup, 6);
+            CPed_AddAnimation(ped, reinterpret_cast<s32>(ped->m_pRwObject), animGroup, 6);
         }
     }
     return 0;
@@ -3347,11 +3347,11 @@ s32 SetCurrentCharWeapon(u8* script) {
         if (ped->m_nPedState != CPed::PED_DRIVING) {
             RpAnimBlendClumpGetAssociation(reinterpret_cast<s32>(ped->m_pRwObject), 6);
             if (ped->m_animGroup != 0) {
-                FUN_00219418(ped, 0);
+                CPed_SetVehicleAnim(ped, 0);
                 FUN_001eff60(ped);
                 FUN_00178750(reinterpret_cast<s32>(ped->m_pRwObject));
                 ped->m_animGroup = 0;
-                FUN_00215928(ped, reinterpret_cast<s32>(ped->m_pRwObject), 0, 6);
+                CPed_AddAnimation(ped, reinterpret_cast<s32>(ped->m_pRwObject), 0, 6);
             }
         }
     } else {
@@ -3393,7 +3393,7 @@ s32 TurnCharToFaceCoord(u8* script) {
     if (vehicle == NULL) {
         ped->m_fRotationCur = angle;
         ped->m_fRotationDest = angle;
-        FUN_003a60c8(angle, ped);
+        CPlaceable_SetHeading(angle, ped);
     }
     return 0;
 }
@@ -3484,7 +3484,7 @@ s32 CreateCharInCar(u8* script) {
     } else {
         FUN_003e8930(vehicle, ped, static_cast<u8>(seat));
     }
-    FUN_002195d8(ped, vehicle);
+    CPed_SetMyVehicle(ped, vehicle);
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     ped->m_nFlags &= ~0x200ULL;
@@ -3590,7 +3590,7 @@ s32 ScriptTurnCharToFaceChar(u8* script) {
     if (vehicle1 == NULL) {
         ped1->m_fRotationCur = angle;
         ped1->m_fRotationDest = angle;
-        FUN_003a60c8(angle, ped1);
+        CPlaceable_SetHeading(angle, ped1);
     }
     return 0;
 }
@@ -4193,7 +4193,7 @@ s32 ScriptCommand_AddArmourToChar(u8* script) {
 
     if (IsPedPlayer(reinterpret_cast<u8*>(ped)) != 0) {
         PlayerInfoMaxArmourView* info =
-            reinterpret_cast<PlayerInfoMaxArmourView*>(FUN_00237fb0(reinterpret_cast<u8*>(ped)));
+            reinterpret_cast<PlayerInfoMaxArmourView*>(CPlayerPed_GetPlayerInfoForThisPlayerPed(reinterpret_cast<u8*>(ped)));
         maxArmour = static_cast<f32>(info->maxArmour);
     }
 
@@ -4345,26 +4345,26 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
     SetInVehicle(pedRaw, 0);
     SetPedState(pedRaw, 1);
     CPed_SetLastPedState(pedRaw, 0);
-    FUN_002195d8(pedRaw, NULL);
+    CPed_SetMyVehicle(pedRaw, NULL);
     ped->entityFlags = (ped->entityFlags & ~0x200ULL) | 0x200ULL;
 
     f32 zeroVel[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     SetFrictionMoveSpeed(pedRaw, zeroVel);
     FUN_002005c8(pedRaw);
 
-    TaskView* task = reinterpret_cast<TaskView*>(FUN_00219438(pedRaw));
+    TaskView* task = reinterpret_cast<TaskView*>(CPed_GetVehicleAnim(pedRaw));
     if (task != NULL) {
         task->timer = -1000.0f;
     }
 
-    FUN_00219418(pedRaw, 0);
+    CPed_SetVehicleAnim(pedRaw, 0);
     FUN_001eff60(pedRaw);
     SetMoveState(pedRaw, 0);
 
     if (gAnimManager == 0) {
         CAnimManager_Alloc();
     }
-    FUN_00225148(1000.0f, gAnimManager, ped->rwObject, ped->field308, 6);
+    CAnimManager_BlendAnimation(1000.0f, gAnimManager, ped->rwObject, ped->field308, 6);
 
     f32 baseOffset = FUN_003c4b08(pedRaw);
     f32 targetPos[4] = { posX, posY, posZ + baseOffset, 0.0f };
@@ -5153,11 +5153,11 @@ s32 FUN_004191b8(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     if (IsPedPlayer(ped) == 0) {
-        FUN_00219418(ped, 0);
+        CPed_SetVehicleAnim(ped, 0);
         FUN_001eff60(ped);
         FUN_00178750(*(s32*)(ped + 0x50));
         *(s32*)(ped + 0x308) = 0;
-        FUN_00215928(ped, *(s32*)(ped + 0x50), 0, 6);
+        CPed_AddAnimation(ped, *(s32*)(ped + 0x50), 0, 6);
     }
     FUN_00200440(ped);
     *(u64*)(ped + 0x1C8) &= ~0x100ULL;
@@ -5168,11 +5168,11 @@ s32 FUN_00419258(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
     if (IsPedPlayer(ped) == 0) {
-        FUN_00219418(ped, 0);
+        CPed_SetVehicleAnim(ped, 0);
         FUN_001eff60(ped);
         FUN_00178750(*(s32*)(ped + 0x50));
         *(s32*)(ped + 0x308) = 0;
-        FUN_00215928(ped, *(s32*)(ped + 0x50), 0, 6);
+        CPed_AddAnimation(ped, *(s32*)(ped + 0x50), 0, 6);
     }
     FUN_002c0ec0(ped + (PARAM_I(1) * 0x1C + 0x574));
     return 0;
@@ -5373,7 +5373,7 @@ extern "C" s32 ScriptSetCharPedFlag28(u8* script) __asm__("FUN_00419c50");
 s32 ScriptSetCharPedFlag28(u8* script) {
     CollectParameters(script, 3);
     CPed* targetPed = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
-    FUN_00237fb0(targetPed);
+    CPlayerPed_GetPlayerInfoForThisPlayerPed(targetPed);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(2) == 0) {
         ped->m_nPedFlags &= ~0x10000000ULL;
@@ -5606,7 +5606,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
     pos[1] = *(f32*)(vehicle + 0x34);
     pos[2] = *(f32*)(vehicle + 0x38);
     pos[3] = *(f32*)(vehicle + 0x3C);
-    FUN_002195d8(ped, vehicle);
+    CPed_SetMyVehicle(ped, vehicle);
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     FUN_0030aac8(ped, vehicle, 1);
@@ -5660,7 +5660,7 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     } else {
         FUN_003e8930(vehicle, ped, (u8)seat);
     }
-    FUN_002195d8(ped, vehicle);
+    CPed_SetMyVehicle(ped, vehicle);
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     FUN_0030aac8(ped, vehicle, 0);
@@ -5778,7 +5778,7 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
     CollectParameters(script, 1);
     CPed* ped = (CPed*)GetPed(PARAM_I(0));
     if (ped != NULL && ped->m_nPedState != CPed::PED_DRIVING && ped->m_nPedState != 0x16) {
-        FUN_00219418(ped, 0);
+        CPed_SetVehicleAnim(ped, 0);
         FUN_001eff60(ped);
         if (ped->m_nPedState == 0x3D || ped->m_nPedState == 0x3B) {
             QuitEnteringCar(ped);
@@ -5797,7 +5797,7 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
         } else {
             ped->m_fMoveSpeed = 0.0f;
         }
-        FUN_00215928(ped, (s32)ped->m_pRwObject, ped->m_animGroup, 6);
+        CPed_AddAnimation(ped, (s32)ped->m_pRwObject, ped->m_animGroup, 6);
         ped->bIsPedDieAnimPlaying = false;
     }
     return 0;

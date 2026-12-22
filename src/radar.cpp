@@ -181,8 +181,8 @@ s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
 void* FUN_0024a4d0(void);
 f32 FUN_0024a568(void);
-void* FUN_0024e878(void*);
-s32 FUN_0024e880(void*, u32);
+void* RpHAnimHierarchyGetMatrixArray(void*) __asm__("FUN_0024e878");
+s32 RpHAnimIDGetIndex(void*, u32) __asm__("FUN_0024e880");
 s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
 s32 FUN_002af118(void*);
 s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
@@ -1328,8 +1328,8 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                 if (ped != NULL && (ped->m_nPedState == 0x3F || ped->m_nPedState == 0x3D ||
                                     ped->m_nPedState == 0x34 || ped->m_nPedState == 0x35)) {
                     void* anim = GetAnimHierarchyFromSkinClump(ped->m_pRwObject);
-                    s32 bone = FUN_0024e880(anim, ped->m_pFrames[1]->m_nBoneId);
-                    CMatrix* matrices = static_cast<CMatrix*>(FUN_0024e878(anim));
+                    s32 bone = RpHAnimIDGetIndex(anim, ped->m_pFrames[1]->m_nBoneId);
+                    CMatrix* matrices = static_cast<CMatrix*>(RpHAnimHierarchyGetMatrixArray(anim));
                     pos.x = matrices[bone].pos.x;
                     pos.y = matrices[bone].pos.y;
                 } else if (inVehicle) {

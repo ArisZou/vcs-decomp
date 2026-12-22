@@ -224,7 +224,7 @@ extern "C" {
     void RGBA_Make(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     void Font_SetColor(void* rgba) __asm__("FUN_003f4020");
     void Font_PrintString(u16* text, f32 x, f32 y) __asm__("FUN_003f3d10");
-    void FUN_002c01f8(void* clump, void* cb, void* data);
+    void RpClumpForAllAtomics(void* clump, void* cb, void* data) __asm__("FUN_002c01f8");
     void* FUN_0039e3f8(void* atomic, s32);
     void* FUN_001b46b0(void);
     void FUN_0039fb38(void* atomic, void* frame);
@@ -1560,7 +1560,7 @@ extern "C" s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 
     marker->m_nIdentifier = id;
 
     void* atomic = NULL;
-    FUN_002c01f8(D_004CD160[type], (void*)func_0016B9A8, &atomic);
+    RpClumpForAllAtomics(D_004CD160[type], (void*)func_0016B9A8, &atomic);
     void* cloned = FUN_0039e3f8(atomic, 0);
     FUN_0039fb38(cloned, FUN_001b46b0());
     FUN_0036ebd8(cloned, 0);

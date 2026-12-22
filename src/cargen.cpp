@@ -116,7 +116,7 @@ extern "C" {
     void FUN_003ea548(void* veh);
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
-    CPlayerInfo* FUN_00237fb0(void* ped);
+    CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(void* ped) __asm__("FUN_00237fb0");
     s32 FUN_004701b8(void* pool, void* item);
     void* CObjectPool_GetAt(void* pool, s32 handle) __asm__("FUN_00471818");
     s32 FUN_00472e20(void* pool, void* item);
@@ -2883,7 +2883,7 @@ bool IsVehicleDoingStunt(CVehicle* veh, s32 checkStoppie) {
         return false;
     if (((veh->m_nFlags >> 28) & 0x1F) == STATUS_WRECKED)
         return false;
-    CPlayerInfo* playerInfo = FUN_00237fb0(FindPlayerPed());
+    CPlayerInfo* playerInfo = CPlayerPed_GetPlayerInfoForThisPlayerPed(FindPlayerPed());
     u32 stuntValue = (checkStoppie == 0) ? (u32)playerInfo->m_nLastTimeCarSpentOnTwoWheels
                                          : *(u32*)&playerInfo->m_nDistanceTravelledOnStoppie;
     return stuntValue > 50;

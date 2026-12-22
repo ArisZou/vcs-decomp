@@ -117,7 +117,7 @@ extern "C" {
     s32 FUN_003e69f0(CEntity*);
     void FUN_003e8f50(CEntity*);
     void CVehicle_SetDriver(CEntity*, s32) __asm__("FUN_003f3918");
-    void FUN_002195d8(CEntity*, s32);
+    void CPed_SetMyVehicle(CEntity*, s32) __asm__("FUN_002195d8");
     CEntity* CVehicle_GetPassenger(CEntity*, s32) __asm__("FUN_003f3968");
     void FUN_003e8ab8(CEntity*, CEntity*);
     void FUN_003f3978(CEntity*, s32, CEntity*);
@@ -227,7 +227,7 @@ extern "C" {
     void CCarCtrl_SwitchVehicleToRealPhysics(CEntity*) __asm__("FUN_0043b558");
     void FUN_003e80a0(f32, CEntity*, CEntity*, u32, void*);
     u32 FUN_001fbbf0(CEntity*, void*);
-    void FUN_002022f0(CEntity*, s32, u32, s32);
+    void CPed_SetFall(CEntity*, s32, u32, s32) __asm__("FUN_002022f0");
     void CEventList_RegisterEvent(s32, s32, CEntity*, CEntity*, s32) __asm__("FUN_002792c0");
     void FUN_00307550(CEntity*, CEntity*);
     void FUN_00460530(void (*)(void));
@@ -1319,7 +1319,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                             CPed_InflictDamage(1000.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
                         }
                         if (*(s32*)((u8*)ent + 0x8C4) != 0x39) {
-                            FUN_002022f0(ent, 2000, d + 0x1C, 0);
+                            CPed_SetFall(ent, 2000, d + 0x1C, 0);
                         }
                         if (reason != NULL && reason->m_nFlags1_3 == 3) {
                             if (*(s32*)((u8*)ent + 0x550) == 6) {
@@ -2926,7 +2926,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
                     FUN_003e8f50(vehicle);
                     FUN_002b33a0(driver);
                     vehicle->SetDriver(NULL);
-                    FUN_002195d8(driver, 0);
+                    CPed_SetMyVehicle(driver, 0);
                 }
                 u8 nPass = vehicle->m_nMaxPassengers;
                 for (s32 j = 0; j < (s32)nPass; j++) {
@@ -2935,7 +2935,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
                         FUN_003e8ab8(vehicle, passenger);
                         FUN_002b33a0(passenger);
                         vehicle->SetPassenger(j, NULL);
-                        FUN_002195d8(passenger, 0);
+                        CPed_SetMyVehicle(passenger, 0);
                     }
                 }
                 FUN_0043b4e0(vehicle);

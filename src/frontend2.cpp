@@ -364,7 +364,7 @@ s32 FUN_0017ad48(void* target, void* entity);
 s32 FUN_0017ad90(void* target, void* entity);
 s32 FUN_0017b800(void* target);
 void FUN_0040d740(void* a, void* b, void* c);
-void FUN_003a60c8(void* self, f32 heading);
+void CPlaceable_SetHeading(void* self, f32 heading) __asm__("FUN_003a60c8");
 void FUN_00126110(void* self);
 void SetMoveState(void* ent, s32 a) __asm__("FUN_001ef918");
 void* CMenuManager_GetInstance() __asm__("FUN_00471400");
@@ -1664,7 +1664,7 @@ TiXmlNode* FUN_00387c38(TiXmlNode* self, const char* value);
 const char* FUN_00387e40(TiXmlElement* self, const char* name);
 void FUN_003e29f8(FXString* out, s32 token, s32 unk);
 s32 StrCaseCmp(const char* a, const char* b) __asm__("FUN_00461b00");
-s32 FUN_004605f0(const char* str);
+s32 ParseIntStr(const char* str) __asm__("FUN_004605f0");
 u32 StrLen(const char* str) __asm__("FUN_0045d680");
 void* MemCpy(void* dst, const void* src, u32 size) __asm__("FUN_0045ce10");
 void FUN_00470f88(void* str);
@@ -1824,12 +1824,12 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
 
     FUN_003e29f8(&key, 0xB1, 0);
     attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
-    page->m_nWidth = static_cast<u32>(FUN_004605f0(attr));
+    page->m_nWidth = static_cast<u32>(ParseIntStr(attr));
     FXString_Free(&key);
 
     FUN_003e29f8(&key, 0xB2, 0);
     attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
-    page->m_nHeight = static_cast<u32>(FUN_004605f0(attr));
+    page->m_nHeight = static_cast<u32>(ParseIntStr(attr));
     FXString_Free(&key);
 
     FUN_003e29f8(&key, 0x84, 0);
@@ -1855,7 +1855,7 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
         if (attr != NULL) {
             FUN_003e29f8(&key, 0xAD, 0);
             attr2 = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
-            value = FUN_004605f0(attr2);
+            value = ParseIntStr(attr2);
             FXString_Free(&key);
         }
         page->m_nUnk44 = value;
@@ -1872,7 +1872,7 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
         if (attr != NULL) {
             FUN_003e29f8(&key, 0xAD, 0);
             attr2 = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
-            value = FUN_004605f0(attr2);
+            value = ParseIntStr(attr2);
             FXString_Free(&key);
         }
         page->m_nUnk48 = value;

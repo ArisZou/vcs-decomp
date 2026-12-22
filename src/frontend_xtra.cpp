@@ -26,7 +26,7 @@ s32 FUN_0045cd7c(const char*, const char*);
 void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
 s32 StrLen(const char*) __asm__("FUN_0045d680");
 void FormatString(void*, const char*, s32) __asm__("FUN_0045f378");
-u8 FUN_004605f0(void*);
+u8 ParseIntStr(void*) __asm__("FUN_004605f0");
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
 void StlPoolFree(void*) __asm__("FUN_0046fcf0");
 void FUN_00470f88(void*);
@@ -205,7 +205,7 @@ s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
     if (node != NULL) {
         FUN_003e29f8(&key, 0xAD, 0);
         void* val = FUN_00387e40(node, key.m_pBegin);
-        self->m_nItemCount = FUN_004605f0(val);
+        self->m_nItemCount = ParseIntStr(val);
         FXString_Free(&key);
     }
 

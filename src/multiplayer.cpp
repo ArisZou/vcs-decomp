@@ -428,8 +428,8 @@ void FUN_0019a058(void*, const char*);
 void* FUN_0019a088(void*, s32, const char*);
 void* GetAnimHierarchyFromSkinClump(void*) __asm__("FUN_0019b478");
 s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
-u8* FUN_0024e878(void*);
-s32 FUN_0024e880(void*, s32);
+u8* RpHAnimHierarchyGetMatrixArray(void*) __asm__("FUN_0024e878");
+s32 RpHAnimIDGetIndex(void*, s32) __asm__("FUN_0024e880");
 void FUN_002c0988(void*, void*, s32);
 void FUN_002c0bd8(void*, void*);
 s32 FUN_003a8270(s32);
@@ -446,7 +446,7 @@ void FUN_001ce8e0(void*, s32);
 void FUN_001ee918(void*, s32);
 void FUN_001eec70(void*);
 void CPed_SetCurrentWeapon(void*, s32) __asm__("FUN_00200238");
-void FUN_00218478(void*, void*);
+void CPed_SetTaskTargetEntity(void*, void*) __asm__("FUN_00218478");
 s32 FUN_002af0f8(s32);
 s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
 s32 FUN_0021a520(void*, s32);
@@ -571,13 +571,13 @@ void FUN_001ffe68(CPed*, s32, s32);
 void CPed_GiveWeapon(CPed*, s32, s32, s32) __asm__("FUN_001ffe90");
 void FUN_00204038(f32, CPed*, CVehicle*);
 void FUN_00205a68(CPed*, void*, s32);
-void* FUN_00215868(f32, CPed*, void*, s32, s32);
+void* CPed_BlendAnimation(f32, CPed*, void*, s32, s32) __asm__("FUN_00215868");
 u8* CPed_GetAnimAssociation(CPed*, void*, s32) __asm__("FUN_002159a8");
 void ClearNextPathNode(CPed*) __asm__("FUN_00218750");
 CPed* CPed_GetSeekTarget(CPed*) __asm__("FUN_00218990");
 void CPed_SetLastPedState(CPed*, s32) __asm__("FUN_002190c0");
 void SetPedState(CPed*, s32) __asm__("FUN_00219340");
-void FUN_00219418(CPed*, s32);
+void CPed_SetVehicleAnim(CPed*, s32) __asm__("FUN_00219418");
 s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
 void FUN_00266738(u32, u32, s32, s32, s32, s32, u32, u32);
 s32 FUN_002af118(s32);
@@ -604,7 +604,7 @@ u32 FUN_00370b70(void);
 u32 FUN_00370b80(void);
 u32 FUN_00370b90(void);
 u32 FUN_00370ba0(void);
-s32 FUN_004605f0(const char*);
+s32 ParseIntStr(const char*) __asm__("FUN_004605f0");
 void FUN_002f71a0(s32, s32, u32, u32, u32, u32);
 void FUN_002fe7e0(CPed*, s32);
 void FUN_00317e20(void*, s32, s32);
@@ -737,7 +737,7 @@ void FUN_0030a468(CPed*, s32);
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad*, const CVectorPad*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 FUN_003ea160(CVehicle*);
 s32 FUN_0020c320(CPed*);
-void FUN_002195d8(CPed*, CVehicle*);
+void CPed_SetMyVehicle(CPed*, CVehicle*) __asm__("FUN_002195d8");
 s32 CPed_GetWeaponSlot(CPed*, s32) __asm__("FUN_00200148");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 void FUN_00326fd8(void*, s32);
@@ -1259,7 +1259,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 rightOffset = (f32)(width + 4);
                 Font_PrintString(textBuf, 0, 0);
             } else {
-                s16 progressValue = (s16)FUN_004605f0(counter.m_aCounterBuffer);
+                s16 progressValue = (s16)ParseIntStr(counter.m_aCounterBuffer);
                 f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
                             + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
                 f32 barTop = y + 1.0f;
@@ -3184,7 +3184,7 @@ void CCopPed_CopAI(CPed* ped) {
         if (ped->m_pMyVehicle != NULL && IsPedInVehicle(ped) == 0) {
             if (FUN_003ea160(ped->m_pMyVehicle) == 0) {
                 FUN_003bc778(ped);
-                FUN_002195d8(ped, NULL);
+                CPed_SetMyVehicle(ped, NULL);
                 u32 rnd = GetRandomNumber();
                 CPed_SetWanderPath(ped, static_cast<s8>(rnd & 7));
                 return;
@@ -3289,8 +3289,8 @@ void CCopPed_CopAI(CPed* ped) {
             if (ped->m_fDistanceToTarget < weaponRange) {
                 CVectorPad gunPos = weaponInfo->m_vecFireOffset;
                 RpHAnimHierarchy* hierarchy = reinterpret_cast<RpHAnimHierarchy*>(GetAnimHierarchyFromSkinClump(ped->m_pRwObject));
-                s32 boneIdx = FUN_0024e880(hierarchy, ped->m_pBoneNodeInfo->m_nBoneId);
-                u8* matrices = FUN_0024e878(hierarchy);
+                s32 boneIdx = RpHAnimIDGetIndex(hierarchy, ped->m_pBoneNodeInfo->m_nBoneId);
+                u8* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
                 FUN_00175338(&gunPos, &gunPos, 1, matrices + boneIdx * 0x40);
 
                 u8 foundCol[64];
@@ -3757,7 +3757,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     FUN_003bb4e0(ped, 0);
     ped->m_prevObjective = 0;
     ped->m_nPedFlags0 &= ~8ULL;
-    FUN_00218478(ped, target);
+    CPed_SetTaskTargetEntity(ped, target);
     CPed_SetCurrentWeapon(ped, 0x13);
 
     if (hadVehicle) {
@@ -3787,7 +3787,7 @@ struct CAnimBlendAssocStub {
 
 void CCopPed_ArrestPlayer(CPed* ped) __asm__("FUN_00327740");
 void CCopPed_ArrestPlayer(CPed* ped) {
-    FUN_00219418(ped, 0);
+    CPed_SetVehicleAnim(ped, 0);
 
     CPed* target = CPed_GetSeekTarget(ped);
     if (target == NULL) {
@@ -3818,7 +3818,7 @@ void CCopPed_ArrestPlayer(CPed* ped) {
     void* clump = ped->m_pRwObject;
     CAnimBlendAssocStub* anim = (CAnimBlendAssocStub*)CPed_GetAnimAssociation(ped, clump, 0x97);
     if (anim == NULL || anim->m_fBlendDelta < 0.0f) {
-        FUN_00215868(4.0f, ped, clump, 0, 0x97);
+        CPed_BlendAnimation(4.0f, ped, clump, 0, 0x97);
     }
 
     CPed* objectivePed = CPed_GetSeekTarget(ped);
@@ -4564,8 +4564,8 @@ CColModel* AnimatePedColModelSkinned(CPedModelInfo* modelInfo, void* clump) {
     for (s32 i = 0; i < 10; i++) {
         CMatrix mat = invMat;
         s32 boneId = FUN_003a8270(nodeInfo[i].m_nPedNode);
-        s32 idx = FUN_0024e880(hier, boneId);
-        u8* mats = FUN_0024e878(hier);
+        s32 idx = RpHAnimIDGetIndex(hier, boneId);
+        u8* mats = RpHAnimHierarchyGetMatrixArray(hier);
         FUN_002c0988(&mat, mats + idx * sizeof(CMatrix), 1);
 
         CVector pos;
@@ -4603,8 +4603,8 @@ CColModel* AnimatePedColModelSkinnedWorld(CPedModelInfo* modelInfo, void* clump)
         pos.y = 0.0f;
         pos.z = 0.0f;
         s32 boneId = FUN_003a8270(nodeInfo[i].m_nPedNode);
-        s32 idx = FUN_0024e880(hier, boneId);
-        u8* mats = FUN_0024e878(hier);
+        s32 idx = RpHAnimIDGetIndex(hier, boneId);
+        u8* mats = RpHAnimHierarchyGetMatrixArray(hier);
         FUN_00175338(&pos, &pos, 1, mats + idx * sizeof(CMatrix));
 
         CVector center;

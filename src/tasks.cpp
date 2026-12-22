@@ -310,8 +310,8 @@ extern "C" {
     void CPed_SetWaitState(...) __asm__("FUN_0020ed50");
     void FUN_00211f70(...);
     void FUN_00214a90(...);
-    u64 FUN_00215868(f32 a, ...);
-    u64 FUN_00215928(...);
+    u64 CPed_BlendAnimation(f32 a, ...) __asm__("FUN_00215868");
+    u64 CPed_AddAnimation(...) __asm__("FUN_00215928");
     u64 CPed_GetAnimAssociation(...) __asm__("FUN_002159a8");
     u64 FUN_0023ac08(...);
     void FUN_0023ba70(...);
@@ -329,8 +329,8 @@ extern "C" {
     void FUN_002438a0(...);
     u64 FindPlayerVehicle(...) __asm__("FUN_0024a2d0");
     u64 FindPlayerPed(...) __asm__("FUN_0024a430");
-    u64 FUN_0024e878(...);
-    u64 FUN_0024e880(...);
+    u64 RpHAnimHierarchyGetMatrixArray(...) __asm__("FUN_0024e878");
+    u64 RpHAnimIDGetIndex(...) __asm__("FUN_0024e880");
     u64 CRunningScript_CollectParameters(...) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(...) __asm__("FUN_00254f70");
     void FUN_00256588(f32 a, f32 b, f32 c, f32 d, s32 e, s32 f, u64 g);
@@ -383,7 +383,7 @@ extern "C" {
     void CRect_Init(f32 a = 0, f32 b = 0, f32 c = 0, f32 d = 0, void* e = 0) __asm__("FUN_002bf1d8");
     u64 FUN_002bf408(...);
     u64 FUN_002c0178(...);
-    u64 FUN_002c01f8(...);
+    u64 RpClumpForAllAtomics(...) __asm__("FUN_002c01f8");
     u64 DestroyRwMatrix(...) __asm__("FUN_002c04c8");
     u64 FUN_002c0f98(...);
     u64 CWeapon_IsTypeMelee(...) __asm__("FUN_002cea70");
@@ -650,7 +650,7 @@ extern "C" {
     void SetPedPosToTaskTarget(struct TaskPed* ped = 0) __asm__("FUN_00218298");
     void SetTaskTargetFromEntityPoint(struct TaskPed* ped = 0, u64 pointArg = 0) __asm__("FUN_002183c0");
     void SetPedMoveSpeedRatio(f32 speedRatio = 0, struct TaskPed* ped = 0) __asm__("FUN_00218400");
-    void SetPedTaskTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_00218478");
+    void CPed_SetTaskTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_00218478");
     void SetPedTaskTargetPos(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_00218500");
     void SetPedSecondaryTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002185d0");
     void FUN_00218640(s32 param_1 = 0, f32 * param_2 = 0);
@@ -699,11 +699,11 @@ extern "C" {
     void StepPedStateBits34To36Reverse(struct TaskPed* ped = 0) __asm__("FUN_00219258");
     u32 CheckPedTaskStateFlags(struct TaskPed* ped = 0) __asm__("FUN_002192e0");
     void SetPedState(struct TaskPed* ped = 0, s32 newState = 0) __asm__("FUN_00219340");
-    void SetPedCurrentAnimAssoc(struct TaskPed* ped = 0, struct TaskAnimAssoc* animAssoc = 0) __asm__("FUN_00219418");
-    u32 FUN_00219438(s32 param_1 = 0);
+    void CPed_SetVehicleAnim(struct TaskPed* ped = 0, struct TaskAnimAssoc* animAssoc = 0) __asm__("FUN_00219418");
+    u32 CPed_GetVehicleAnim(s32 param_1 = 0) __asm__("FUN_00219438");
     void CopyPedState860(struct TaskPed* ped = 0, const struct TaskPedState860* src = 0) __asm__("FUN_00219440");
     void SetPedTaskState8F4(struct TaskPed* ped = 0, s32 newState = 0) __asm__("FUN_00219590");
-    void SetPedVehicle(struct TaskPed* ped = 0, struct TaskPedVehicle* vehicle = 0) __asm__("FUN_002195d8");
+    void CPed_SetMyVehicle(struct TaskPed* ped = 0, struct TaskPedVehicle* vehicle = 0) __asm__("FUN_002195d8");
     void SetPedRefEntity484(struct TaskPed* ped = 0, void* refEntity = 0) __asm__("FUN_00219688");
     void DetachPedTaskIfState11(struct TaskPed* ped = 0) __asm__("FUN_002196d8");
     void TriggerPedEntityAction(struct TaskPed* ped = 0) __asm__("FUN_002197b0");
@@ -946,9 +946,9 @@ extern "C" {
     s32 FUN_00224f48(s32 param_1 = 0, s32 param_2 = 0);
     u64 FUN_00224f60(s32 param_1 = 0, s32 param_2 = 0, u64 param_3 = 0);
     u64 FUN_00224f98(s32 param_1 = 0, s32 param_2 = 0, u64 param_3 = 0);
-    u64 FUN_00224fd0(u64 param_1 = 0, s32 param_2 = 0, u64 param_3 = 0, u64 param_4 = 0);
+    u64 CAnimManager_AddAnimation(u64 param_1 = 0, s32 param_2 = 0, u64 param_3 = 0, u64 param_4 = 0) __asm__("FUN_00224fd0");
     u64 FUN_002250a0(u64 param_1 = 0, s32 param_2 = 0, s64 param_3 = 0, u64 param_4 = 0, u64 param_5 = 0);
-    u64 FUN_00225148(f32 param_1 = 0, u64 param_2 = 0, s32 param_3 = 0, u64 param_4 = 0, s16 param_5 = 0);
+    u64 CAnimManager_BlendAnimation(f32 param_1 = 0, u64 param_2 = 0, s32 param_3 = 0, u64 param_4 = 0, s16 param_5 = 0) __asm__("FUN_00225148");
     void FUN_00225378(u64 param_1 = 0);
     void FUN_00225610(u64 param_1 = 0, s64 param_2 = 0);
     void FUN_00225888(s32 param_1 = 0, s32 param_2 = 0);
@@ -1160,7 +1160,7 @@ void SwimClimbFinishCB(TaskAnimAssoc* assoc, TaskPed* ped) {
   }
 
   if (blendAnim) {
-    TaskAnimAssoc* nextAssoc = (TaskAnimAssoc*)FUN_00215868(4.0f, (u64)ped, ped->assocGroupId, 0x3b, targetId);
+    TaskAnimAssoc* nextAssoc = (TaskAnimAssoc*)CPed_BlendAnimation(4.0f, (u64)ped, ped->assocGroupId, 0x3b, targetId);
     CAnimBlendAssociation_SetCurrentTime(nextAssoc->hierarchy->totalTime * 0.5f, (u64)nextAssoc);
     nextAssoc->blendDelta = 0;
     return;
@@ -1168,19 +1168,19 @@ void SwimClimbFinishCB(TaskAnimAssoc* assoc, TaskPed* ped) {
 
   TaskAnimAssoc* nextAssoc = NULL;
   if (animId == 0xee || animId == 0xf0) {
-    nextAssoc = (TaskAnimAssoc*)FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, 0xed);
+    nextAssoc = (TaskAnimAssoc*)CPed_AddAnimation((u64)ped, ped->assocGroupId, 0x3b, 0xed);
     animId = assoc->animId;
   }
   if (animId == 0xef || animId == 0xf1) {
-    nextAssoc = (TaskAnimAssoc*)FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, 0xec);
+    nextAssoc = (TaskAnimAssoc*)CPed_AddAnimation((u64)ped, ped->assocGroupId, 0x3b, 0xec);
     animId = assoc->animId;
   }
   if (animId == 0xf5 || animId == 0xf7) {
-    nextAssoc = (TaskAnimAssoc*)FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, 0xf4);
+    nextAssoc = (TaskAnimAssoc*)CPed_AddAnimation((u64)ped, ped->assocGroupId, 0x3b, 0xf4);
     animId = assoc->animId;
   }
   if (animId == 0xf6 || animId == 0xf8) {
-    nextAssoc = (TaskAnimAssoc*)FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, 0xf3);
+    nextAssoc = (TaskAnimAssoc*)CPed_AddAnimation((u64)ped, ped->assocGroupId, 0x3b, 0xf3);
   }
 
   if (nextAssoc != NULL) {
@@ -1344,8 +1344,8 @@ void FirePedDriveByWeapon(TaskPed* ped) {
   muzzlePos[3] = weaponInfo->fireOffset[3];
 
   u64 clump = GetAnimHierarchyFromSkinClump(ped->assocGroupId);
-  s32 boneIdx = FUN_0024e880(clump, ped->boneInfo->handBoneId);
-  s32 matrices = FUN_0024e878(clump);
+  s32 boneIdx = RpHAnimIDGetIndex(clump, ped->boneInfo->handBoneId);
+  s32 matrices = RpHAnimHierarchyGetMatrixArray(clump);
 
   typedef u64 (*SetTargetFn)(TaskPed*, u64);
   SetTargetFn setTarget = *(SetTargetFn*)(ped->vtable + 0x7c);
@@ -1375,8 +1375,8 @@ void FirePedDriveByWeaponAtTarget(TaskPed* ped, u64 target) {
   muzzlePos[3] = weaponInfo->fireOffset[3];
 
   u64 clump = GetAnimHierarchyFromSkinClump(ped->assocGroupId);
-  s32 boneIdx = FUN_0024e880(clump, ped->boneInfo->handBoneId);
-  s32 matrices = FUN_0024e878(clump);
+  s32 boneIdx = RpHAnimIDGetIndex(clump, ped->boneInfo->handBoneId);
+  s32 matrices = RpHAnimHierarchyGetMatrixArray(clump);
 
   typedef u64 (*SetTargetFn)(TaskPed*, u64);
   SetTargetFn setTarget = *(SetTargetFn*)(ped->vtable + 0x7c);
@@ -1392,13 +1392,13 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002168e8);
 #endif
 #ifdef NON_MATCHING
 void StartPedDriveBy(TaskPed* ped) {
-  SetPedCurrentAnimAssoc(ped, NULL);
+  CPed_SetVehicleAnim(ped, NULL);
 
   TaskPedVehicle* vehicle = ped->vehicle;
   s32 vehicleType = vehicle->vehicleType;
   if (vehicleType == 9) {
     FUN_00178770(ped->assocGroupId, 0);
-    TaskAnimAssoc* assoc = (TaskAnimAssoc*)FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, 0xf9);
+    TaskAnimAssoc* assoc = (TaskAnimAssoc*)CPed_AddAnimation((u64)ped, ped->assocGroupId, 0x3b, 0xf9);
     if (assoc != NULL) {
       assoc->flags &= ~1u;
     }
@@ -1413,10 +1413,10 @@ void StartPedDriveBy(TaskPed* ped) {
     u64 animAssoc;
     if (isRightSide) {
       ped->stateFlags1D0 |= 0x8000000000000000ULL;
-      animAssoc = FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, 0xf2);
+      animAssoc = CPed_AddAnimation((u64)ped, ped->assocGroupId, 0x3b, 0xf2);
     } else {
       ped->stateFlags1D0 &= 0x7fffffffffffffffULL;
-      animAssoc = FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, 0xeb);
+      animAssoc = CPed_AddAnimation((u64)ped, ped->assocGroupId, 0x3b, 0xeb);
     }
     CAnimBlendAssociation_SetFinishCallback(animAssoc, 0x2161f8, (u64)ped);
   }
@@ -1533,7 +1533,7 @@ void UpdatePedCarDriveByAim(TaskPed* ped, f32* targetPos) {
       CPed_ClearLookFlag((u64)ped);
       FUN_001f13d0((u64)ped);
       FUN_00178770(ped->assocGroupId, 0);
-      TaskAnimAssoc* newAssoc = (TaskAnimAssoc*)FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, transitionAnimId);
+      TaskAnimAssoc* newAssoc = (TaskAnimAssoc*)CPed_AddAnimation((u64)ped, ped->assocGroupId, 0x3b, transitionAnimId);
       newAssoc->blendDelta = 0x3f19999a;
       CAnimBlendAssociation_SetFinishCallback((u64)newAssoc, 0x2161f8, (u64)ped);
     }
@@ -1582,7 +1582,7 @@ void UpdatePedBikeDriveByAim(TaskPed* ped, f32* targetPos) {
     typedef u64 (*GetAnimGroupFn)(TaskPedVehicle*);
     GetAnimGroupFn getAnimGroup = *(GetAnimGroupFn*)(vehicle->vtable + 0xc0);
     u64 animGroup = getAnimGroup(vehicle);
-    FUN_00215868(8.0f, (u64)ped, ped->assocGroupId, animGroup, animId);
+    CPed_BlendAnimation(8.0f, (u64)ped, ped->assocGroupId, animGroup, animId);
   }
 
   ped->stateFlags1C8 |= 0x100ULL;
@@ -1644,9 +1644,9 @@ void StopPedDriveBy(TaskPed* ped) {
       typedef u64 (*GetAnimGroupFn)(TaskPedVehicle*);
       GetAnimGroupFn getAnimGroup = *(GetAnimGroupFn*)(vehicle->vtable + 0xc0);
       u64 animGroup = getAnimGroup(vehicle);
-      FUN_00215868(1.0f, (u64)ped, ped->assocGroupId, animGroup, 0xcc);
+      CPed_BlendAnimation(1.0f, (u64)ped, ped->assocGroupId, animGroup, 0xcc);
     } else {
-      FUN_00215868(4.0f, (u64)ped, ped->assocGroupId, 0, 99);
+      CPed_BlendAnimation(4.0f, (u64)ped, ped->assocGroupId, 0, 99);
     }
   }
 
@@ -1680,21 +1680,21 @@ void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarge
     if (gAnimManager == 0) {
       CAnimManager_Alloc();
     }
-    u64 animAssoc = FUN_00224fd0(gAnimManager, ped->assocGroupId, 0x59, 0x19e);
-    SetPedCurrentAnimAssoc(ped, (TaskAnimAssoc*)animAssoc);
+    u64 animAssoc = CAnimManager_AddAnimation(gAnimManager, ped->assocGroupId, 0x59, 0x19e);
+    CPed_SetVehicleAnim(ped, (TaskAnimAssoc*)animAssoc);
     ped->flags |= 0x100000000ULL;
   }
 
   if (hasTarget == 0) {
-    TaskAnimAssoc* curAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
-    if (curAssoc != NULL && ((TaskAnimAssoc*)FUN_00219438((s32)ped))->animId == 0x19d) {
-      TaskAnimAssoc* prevAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+    TaskAnimAssoc* curAssoc = (TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped);
+    if (curAssoc != NULL && ((TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped))->animId == 0x19d) {
+      TaskAnimAssoc* prevAssoc = (TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped);
       prevAssoc->currentTime = -1000.0f;
       if (gAnimManager == 0) {
         CAnimManager_Alloc(0);
       }
-      u64 idleAssoc = FUN_00225148(1.0f, gAnimManager, ped->assocGroupId, 0x59, 0x19e);
-      SetPedCurrentAnimAssoc(ped, (TaskAnimAssoc*)idleAssoc);
+      u64 idleAssoc = CAnimManager_BlendAnimation(1.0f, gAnimManager, ped->assocGroupId, 0x59, 0x19e);
+      CPed_SetVehicleAnim(ped, (TaskAnimAssoc*)idleAssoc);
     }
     return;
   }
@@ -1715,30 +1715,30 @@ void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarge
     dirY *= invLen;
   }
 
-  TaskAnimAssoc* curAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
-  if (curAssoc != NULL && ((TaskAnimAssoc*)FUN_00219438((s32)ped))->animId == 0x19e) {
-    TaskAnimAssoc* idleAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+  TaskAnimAssoc* curAssoc = (TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped);
+  if (curAssoc != NULL && ((TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped))->animId == 0x19e) {
+    TaskAnimAssoc* idleAssoc = (TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped);
     idleAssoc->currentTime = -1000.0f;
   }
 
   if (gAnimManager == 0) {
     CAnimManager_Alloc();
   }
-  u64 aimAssoc = FUN_00225148(1.0f, gAnimManager, ped->assocGroupId, 0x59, 0x19d);
-  SetPedCurrentAnimAssoc(ped, (TaskAnimAssoc*)aimAssoc);
+  u64 aimAssoc = CAnimManager_BlendAnimation(1.0f, gAnimManager, ped->assocGroupId, 0x59, 0x19d);
+  CPed_SetVehicleAnim(ped, (TaskAnimAssoc*)aimAssoc);
 
-  curAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+  curAssoc = (TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped);
   if (curAssoc != NULL) {
     f32 rightX = ped->matrix[0];
     f32 rightY = ped->matrix[1];
     f32 rightZ = ped->matrix[2];
-    f32 totalTime = ((TaskAnimAssoc*)FUN_00219438((s32)ped))->hierarchy->totalTime;
-    f32 curTime = ((TaskAnimAssoc*)FUN_00219438((s32)ped))->currentTime;
-    u64 animHandle = FUN_00219438((s32)ped);
+    f32 totalTime = ((TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped))->hierarchy->totalTime;
+    f32 curTime = ((TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped))->currentTime;
+    u64 animHandle = CPed_GetVehicleAnim((s32)ped);
     f32 targetDot = dirX * rightX + dirY * rightY + dirZ * 0.0f + 1.0f;
     f32 desiredTime = (targetDot * 0.5f) * totalTime;
     CAnimBlendAssociation_SetCurrentTime(curTime + (desiredTime - curTime) * 0.1f, animHandle);
-    TaskAnimAssoc* updatedAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
+    TaskAnimAssoc* updatedAssoc = (TaskAnimAssoc*)CPed_GetVehicleAnim((s32)ped);
     updatedAssoc->flags &= ~1u;
   }
 
@@ -1890,7 +1890,7 @@ void SetPedMoveSpeedRatio(f32 speedRatio, TaskPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218400);
 #endif
 #ifdef NON_MATCHING
-void SetPedTaskTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
+void CPed_SetTaskTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
   if (ped->moveTargetEntity != NULL) {
     CleanUpOldReference((s32)ped->moveTargetEntity, (s32)&ped->moveTargetEntity);
   }
@@ -2396,7 +2396,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219018);
 void SetPedTaskValue8A0(TaskPed* ped, u32 value)
 {
   if (D_0048A638 != 0) {
-    SetPedTaskTargetEntity();
+    CPed_SetTaskTargetEntity();
   }
   ped->taskValue8A0 = value;
 }
@@ -2569,7 +2569,7 @@ void SetPedState(TaskPed* ped, s32 newState) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219340);
 #endif
 #ifdef NON_MATCHING
-void SetPedCurrentAnimAssoc(TaskPed* ped, TaskAnimAssoc* animAssoc)
+void CPed_SetVehicleAnim(TaskPed* ped, TaskAnimAssoc* animAssoc)
 {
   ped->currentAnimAssoc = animAssoc;
   if (animAssoc != NULL) {
@@ -2580,7 +2580,7 @@ void SetPedCurrentAnimAssoc(TaskPed* ped, TaskAnimAssoc* animAssoc)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219418);
 #endif
-u32 FUN_00219438(s32 param_1)
+extern "C" u32 FUN_00219438(s32 param_1)
 {
   return *(u32 *)(param_1 + 0x30c);
 }
@@ -2631,7 +2631,7 @@ void SetPedTaskState8F4(TaskPed* ped, s32 newState)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219590);
 #endif
 #ifdef NON_MATCHING
-void SetPedVehicle(TaskPed* ped, TaskPedVehicle* vehicle)
+void CPed_SetMyVehicle(TaskPed* ped, TaskPedVehicle* vehicle)
 {
   TaskPedVehicle* oldVehicle = ped->vehicle;
   if (vehicle != oldVehicle) {
@@ -2932,8 +2932,8 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219d80);
 #ifdef NON_MATCHING
 void SetPedPositionToHandBone(TaskPed* ped) {
   u64 clump = GetAnimHierarchyFromSkinClump(ped->assocGroupId);
-  s32 boneIdx = FUN_0024e880(clump, ped->handBoneInfo->handBoneId);
-  f32* boneMatrix = (f32*)(FUN_0024e878(clump) + boneIdx * 0x40);
+  s32 boneIdx = RpHAnimIDGetIndex(clump, ped->handBoneInfo->handBoneId);
+  f32* boneMatrix = (f32*)(RpHAnimHierarchyGetMatrixArray(clump) + boneIdx * 0x40);
   CPlaceable_SetPosn(*(u32*)&boneMatrix[12], *(u32*)&boneMatrix[13],
                *(u32*)&ped->matrix[14], (u64)ped);
 }
@@ -2964,7 +2964,7 @@ void RemovePedFromVehicle(TaskPed* ped, u64 taskState) {
     }
   }
   SetPedState(ped, taskState);
-  SetPedVehicle(ped, NULL);
+  CPed_SetMyVehicle(ped, NULL);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219f08);
@@ -9030,7 +9030,7 @@ void FUN_00225378(u64 param_1)
         }
         lVar2 = FUN_0019b320(uVar3);
         if (lVar2 != 0) {
-          FUN_002c01f8(uVar3,0x3c2d30,0);
+          RpClumpForAllAtomics(uVar3,0x3c2d30,0);
         }
         FUN_002c0178(uVar3);
         iVar1 = *(s32 *)(iVar6 + 0xc);
@@ -10219,7 +10219,7 @@ u32 FUN_00227448(u64 param_1)
       if (gAnimManager == 0) {
         CAnimManager_Alloc(0);
       }
-      FUN_00225148(4.0f,gAnimManager,*(u32 *)(iVar1 + 0x50),0,0xa7);
+      CAnimManager_BlendAnimation(4.0f,gAnimManager,*(u32 *)(iVar1 + 0x50),0,0xa7);
       D_00486F50 = D_00486F50 + 1 & 0xff;
       return 1;
     }

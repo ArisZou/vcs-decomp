@@ -62,7 +62,7 @@ extern "C" {
     s32 FUN_003e2780(FXString* str);
     s32 FUN_004605d0(const char* str);
     f32 FUN_004453a8(s32 str);
-    s32 FUN_004605f0(const char* str);
+    s32 ParseIntStr(const char* str) __asm__("FUN_004605f0");
     f32 Font_GetHeight(void) __asm__("FUN_003f4138");
     s32 FUN_0028b2c0(s32 unk);
     void FUN_003af9b8(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, void* out);
@@ -1452,7 +1452,7 @@ s32 FrontendScrollList_LoadFromXml(CFrontendScrollList* list, void* xmlNode) {
         const char* attr = FUN_00387e40(node, key.m_pBegin);
         free_fx_string(&key);
         if (attr != NULL) {
-            list->m_nLineSpacing = FUN_004605f0(attr);
+            list->m_nLineSpacing = ParseIntStr(attr);
         }
     }
 
@@ -1464,7 +1464,7 @@ s32 FrontendScrollList_LoadFromXml(CFrontendScrollList* list, void* xmlNode) {
         const char* attr = FUN_00387e40(node, key.m_pBegin);
         free_fx_string(&key);
         if (attr != NULL) {
-            list->m_nOrientation = FUN_004605f0(attr);
+            list->m_nOrientation = ParseIntStr(attr);
         }
     }
 

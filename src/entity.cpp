@@ -58,7 +58,7 @@ extern "C" {
     void FUN_001b4a10(void* frame);
     void FUN_002e5768(RwObject* obj);
     s32 FUN_0019b320(RwObject* obj);
-    void FUN_002c01f8(RwObject* obj, void* (*cb)(RpAtomic*, void*), void* data);
+    void RpClumpForAllAtomics(RwObject* obj, void* (*cb)(RpAtomic*, void*), void* data) __asm__("FUN_002c01f8");
     void FUN_002c0178(RwObject* obj);
     s32 FUN_0024e650(void* geom);
     RpClumpAtomicExt* FUN_0024ebb0(RpAtomic* atomic);
@@ -416,7 +416,7 @@ void CEntity::DeleteRwObject() {
     } else if (obj->type == 2) {
         FUN_002e5768(obj);
         if (FUN_0019b320(obj)) {
-            FUN_002c01f8(obj, ClearAtomicExtData, NULL);
+            RpClumpForAllAtomics(obj, ClearAtomicExtData, NULL);
         }
         FUN_002c0178(obj);
         m_pRwObject = NULL;

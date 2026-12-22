@@ -45,7 +45,7 @@ extern "C" {
 
     void FUN_002aadc8(s32);
     void FUN_002aae88(void*, u32, s32, s32);
-    void FUN_002c01f8(u8*, u8* (*)(u8*, u32), s32);
+    void RpClumpForAllAtomics(u8*, u8* (*)(u8*, u32), s32) __asm__("FUN_002c01f8");
     void FUN_0010a148(u8*, s32);
 }
 
@@ -73,7 +73,7 @@ void FUN_003327c0(u8* p) {
 }
 
 void FUN_003327f0(u8* p) {
-    FUN_002c01f8(p, FUN_00332648, 0);
+    RpClumpForAllAtomics(p, FUN_00332648, 0);
     FUN_00332768(p);
 }
 

@@ -146,7 +146,7 @@ extern "C" {
     u32 FUN_00285ab0(void* pad);
     s32 FUN_00285940(void* pad);
     s32 FUN_00285fa0(void* pad);
-    s32 FUN_002861d0(void* pad);
+    s32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
     s32 FUN_00286030(void* pad);
     s32 FUN_00285518(void* pad);
     void FUN_00237c30(void* ped);

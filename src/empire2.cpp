@@ -123,8 +123,8 @@ extern "C" {
     void FUN_001344d0(void* self, s32 flags);
     void CWorld_Remove(void* obj, s32 arg) __asm__("FUN_0018fa50");
     void* GetAnimHierarchyFromSkinClump(u32 clump) __asm__("FUN_0019b478");
-    u8* FUN_0024e878(void* hierarchy);
-    s32 FUN_0024e880(void* hierarchy, s32 nodeId);
+    u8* RpHAnimHierarchyGetMatrixArray(void* hierarchy) __asm__("FUN_0024e878");
+    s32 RpHAnimIDGetIndex(void* hierarchy, s32 nodeId) __asm__("FUN_0024e880");
     void FUN_002abd80(void* obj, s8 r, s8 g, s8 b);
     void FUN_002abde8(void* obj, f32 b, f32 a, f32 c, f32 d);
     void FUN_002abea0(void* obj, f32 a, f32 b);
@@ -132,7 +132,7 @@ extern "C" {
     void FUN_002bb768(void* self, void* buf, s32 size, s32 unk);
     void* FUN_002bd178(s32 size);
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
-    void FUN_002c01f8(void* obj, void* callback, void* data);
+    void RpClumpForAllAtomics(void* obj, void* callback, void* data) __asm__("FUN_002c01f8");
     void FUN_002ea050(void* obj);
     void FUN_002f0b20(void* self);
     void FUN_002f0f68(void* self);
@@ -228,7 +228,7 @@ extern "C" {
     s32 ProcessEmpirePlaneWeapons(CAutomobile* self) __asm__("FUN_002e8368");
     void ProcessEmpirePlane(CEmpirePlane* self) __asm__("FUN_002e7600");
     void FUN_003ea6c8(f32 p1, f32 p2, f32 p3, f32 p4, void* self, s32 type);
-    CPlayerInfo* FUN_00237fb0(void* ped);
+    CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(void* ped) __asm__("FUN_00237fb0");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 DMAudio[] __asm__("D_00520D60");
     void FUN_003c3e58(void* self);
@@ -329,7 +329,7 @@ extern "C" {
     u32 FUN_00285ab0(void* pad);
     u32 FUN_00285940(void* pad);
     s32 FUN_00285e08(void* pad);
-    s32 FUN_002861d0(void* pad);
+    s32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
     s32 FUN_00286030(void* pad);
     void FUN_00237c30(void* ped);
     CPed* FUN_0024a430(void);
@@ -361,7 +361,7 @@ extern "C" {
     u8* GetPad(s32) __asm__("FUN_002852a8");
     void SetPedState(u8*, s32) __asm__("FUN_00219340");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    CAnimBlendAssociation* FUN_00225148(f32, void*, void*, s32, s32);
+    CAnimBlendAssociation* CAnimManager_BlendAnimation(f32, void*, void*, s32, s32) __asm__("FUN_00225148");
     void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -369,7 +369,7 @@ extern "C" {
     void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
-    void FUN_003a60c8(void*, f32);
+    void CPlaceable_SetHeading(void*, f32) __asm__("FUN_003a60c8");
     void FUN_002ef390(u8* self, u8* ped);
 
     void UpdateNearbyEntityGrid(CNearbyEntityGrids* self, s32 idx) __asm__("FUN_002ec8f8");
@@ -1120,21 +1120,21 @@ extern "C" u8* FUN_002e5710(u8* self) {
 // Logic-verified against SLUS_215.90
 void RegisterClumpStreamingPointers(void* clump) __asm__("FUN_002e5740");
 void RegisterClumpStreamingPointers(void* clump) {
-    FUN_002c01f8(clump, (void*)FUN_002e56d8, NULL);
+    RpClumpForAllAtomics(clump, (void*)FUN_002e56d8, NULL);
 }
 
 // Logic-verified against SLUS_215.90
 void UnregisterClumpStreamingPointers(void* clump) __asm__("FUN_002e5768");
 void UnregisterClumpStreamingPointers(void* clump) {
-    FUN_002c01f8(clump, (void*)FUN_002e5710, NULL);
+    RpClumpForAllAtomics(clump, (void*)FUN_002e5710, NULL);
 }
 #else
 extern "C" void FUN_002e5740(u8* self) {
-    FUN_002c01f8(self, (void*)FUN_002e56d8, NULL);
+    RpClumpForAllAtomics(self, (void*)FUN_002e56d8, NULL);
 }
 
 extern "C" void FUN_002e5768(u8* self) {
-    FUN_002c01f8(self, (void*)FUN_002e5710, NULL);
+    RpClumpForAllAtomics(self, (void*)FUN_002e5710, NULL);
 }
 #endif
 __asm__(".balign 8\n");
@@ -1448,11 +1448,11 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e6110);
 #endif
 
 extern "C" void FUN_002e61c8(u8* self) {
-    FUN_002c01f8(self, (void*)CStreaming::RegisterAtomicPointers, NULL);
+    RpClumpForAllAtomics(self, (void*)CStreaming::RegisterAtomicPointers, NULL);
 }
 
 extern "C" void FUN_002e61f0(u8* self) {
-    FUN_002c01f8(self, (void*)CStreaming::UnregisterAtomicPointers, NULL);
+    RpClumpForAllAtomics(self, (void*)CStreaming::UnregisterAtomicPointers, NULL);
 }
 
 #ifdef NON_MATCHING
@@ -1936,7 +1936,7 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
     CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
 
     if (self->m_pDriver == playerPed) {
-        CPlayerInfo* playerInfo = FUN_00237fb0(FUN_0024a430());
+        CPlayerInfo* playerInfo = CPlayerPed_GetPlayerInfoForThisPlayerPed(FUN_0024a430());
         bBustedPlayerDriver = playerInfo->m_WBState == WBSTATE_BUSTED;
     }
 
@@ -2906,7 +2906,7 @@ s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) {
                 if (gAnimManager == NULL) {
                     CAnimManager_Alloc();
                 }
-                FUN_00225148(4.0f, gAnimManager, spawned->m_pRwObject, 0, 0xA7);
+                CAnimManager_BlendAnimation(4.0f, gAnimManager, spawned->m_pRwObject, 0, 0xA7);
 
                 if (guard.flags & 1ULL) {
                     if (guard.ptr != NULL) {
@@ -4427,8 +4427,8 @@ void CPedIK::GetComponentPosition(CVectorPad& outPos, s32 node) {
         RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
             GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
         CPedAnimFrameData* frame = ped->m_pFrames[node];
-        s32 index = FUN_0024e880(hierarchy, frame->m_nBoneId);
-        CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + index;
+        s32 index = RpHAnimIDGetIndex(hierarchy, frame->m_nBoneId);
+        CMatrix* matrix = reinterpret_cast<CMatrix*>(RpHAnimHierarchyGetMatrixArray(hierarchy)) + index;
         outPos.x = matrix->pos.x;
         outPos.y = matrix->pos.y;
         outPos.z = matrix->pos.z;
@@ -4565,8 +4565,8 @@ bool CPedIK::LookInDirection(f32 targetYaw, f32 targetPitch) {
         headFrame->m_nFlags |= ANIM_FRAME_IGNORE_ROTATION;
 
         CPedAnimFrameData* neckFrame = ped->m_pFrames[PED_NECK];
-        s32 index = FUN_0024e880(hierarchy, neckFrame->m_nBoneId);
-        CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + index;
+        s32 index = RpHAnimIDGetIndex(hierarchy, neckFrame->m_nBoneId);
+        CMatrix* matrix = reinterpret_cast<CMatrix*>(RpHAnimHierarchyGetMatrixArray(hierarchy)) + index;
 
         f32 atY = -matrix->at.y;
         f32 atX = -matrix->at.x;
@@ -4588,8 +4588,8 @@ bool CPedIK::LookInDirection(f32 targetYaw, f32 targetPitch) {
 
     ped = m_ped;
     CPedAnimFrameData* neckFrame = ped->m_pFrames[PED_NECK];
-    s32 index = FUN_0024e880(hierarchy, neckFrame->m_nBoneId);
-    CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + index;
+    s32 index = RpHAnimIDGetIndex(hierarchy, neckFrame->m_nBoneId);
+    CMatrix* matrix = reinterpret_cast<CMatrix*>(RpHAnimHierarchyGetMatrixArray(hierarchy)) + index;
 
     f32 atY = -matrix->at.y;
     f32 atX = -matrix->at.x;
@@ -4723,8 +4723,8 @@ bool CPedIK::PointGunInDirection(f32 targetYaw, f32 targetPitch) {
     if (moveResult == 0) {
         RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
             GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
-        s32 nodeIndex = FUN_0024e880(hierarchy, ped->m_pFrames[PED_CLAVICLER]->m_nBoneId);
-        CMatrix* matrixArray = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy));
+        s32 nodeIndex = RpHAnimIDGetIndex(hierarchy, ped->m_pFrames[PED_CLAVICLER]->m_nBoneId);
+        CMatrix* matrixArray = reinterpret_cast<CMatrix*>(RpHAnimHierarchyGetMatrixArray(hierarchy));
         CMatrix matrix = matrixArray[nodeIndex];
 
         f32 unusedYaw;
@@ -4763,7 +4763,7 @@ bool CPedIK::PointGunInDirection(f32 targetYaw, f32 targetPitch) {
     ped = m_ped;
     RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
         GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
-    CMatrix* spineMatrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + 2;
+    CMatrix* spineMatrix = reinterpret_cast<CMatrix*>(RpHAnimHierarchyGetMatrixArray(hierarchy)) + 2;
     f32 aimYaw = 0.0f;
     f32 negAtY = -spineMatrix->at.y;
     f32 negAtX = -spineMatrix->at.x;
@@ -4803,8 +4803,8 @@ bool CPedIK::PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) {
     CPed* ped = m_ped;
     RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
         GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
-    s32 nodeIndex = FUN_0024e880(hierarchy, ped->m_pFrames[PED_CLAVICLER]->m_nBoneId);
-    CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + nodeIndex;
+    s32 nodeIndex = RpHAnimIDGetIndex(hierarchy, ped->m_pFrames[PED_CLAVICLER]->m_nBoneId);
+    CMatrix* matrix = reinterpret_cast<CMatrix*>(RpHAnimHierarchyGetMatrixArray(hierarchy)) + nodeIndex;
 
     f32 currentYaw = 0.0f;
     if (matrix->right.y != 0.0f || matrix->right.x != 0.0f) {
@@ -4868,7 +4868,7 @@ bool CPedIK::PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) {
         ped = m_ped;
         hierarchy = static_cast<RpHAnimHierarchy*>(
             GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
-        nodeIndex = FUN_0024e880(hierarchy, ped->m_pFrames[PED_FOREARMR]->m_nBoneId);
+        nodeIndex = RpHAnimIDGetIndex(hierarchy, ped->m_pFrames[PED_FOREARMR]->m_nBoneId);
         CAnimBlendClumpData* clumpData = *reinterpret_cast<CAnimBlendClumpData**>(
             reinterpret_cast<u8*>(ped->m_pRwObject) + 0x18);
         CPedAnimFrameData* frames = reinterpret_cast<CPedAnimFrameData*>(clumpData->m_pEntries);
@@ -4998,14 +4998,14 @@ void CompleteEmpireBuildingEntry(CAnimBlendAssociation* assoc, void* entryData) 
     if (gAnimManager == NULL) {
         CAnimManager_Alloc();
     }
-    FUN_00225148(8.0f, gAnimManager, D_00520630->m_pRwObject,
+    CAnimManager_BlendAnimation(8.0f, gAnimManager, D_00520630->m_pRwObject,
                  D_00520630->m_animGroup, 6);
 
     if (assoc->m_fBlendAmount > 0.5f && D_00520630 != NULL) {
         if (gAnimManager == NULL) {
             CAnimManager_Alloc();
         }
-        FUN_00225148(8.0f, gAnimManager, D_00520630->m_pRwObject, 0, 0xA1);
+        CAnimManager_BlendAnimation(8.0f, gAnimManager, D_00520630->m_pRwObject, 0, 0xA1);
     }
     D_00520630 = NULL;
 }
@@ -5172,7 +5172,7 @@ void UpdateEmpireMap(EmpireMap* map) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
             }
-            CAnimBlendAssociation* assoc = FUN_00225148(8.0f, gAnimManager,
+            CAnimBlendAssociation* assoc = CAnimManager_BlendAnimation(8.0f, gAnimManager,
                 playerPed->m_pRwObject, 0, 0xA0);
             assoc->m_nFlags &= ~4;
             CAnimBlendAssociation_SetFinishCallback(assoc, (void*)FUN_002ef390, playerPed);
@@ -5252,7 +5252,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                             if (gAnimManager == NULL) {
                                 CAnimManager_Alloc();
                             }
-                            CAnimBlendAssociation* assoc = FUN_00225148(4.0f, gAnimManager,
+                            CAnimBlendAssociation* assoc = CAnimManager_BlendAnimation(4.0f, gAnimManager,
                                 playerPed->m_pRwObject, 0, 0x9F);
                             CAnimBlendAssociation_SetFinishCallback(assoc, (void*)CompleteEmpireBuildingEntry, entry);
                             D_0052062C = 1;

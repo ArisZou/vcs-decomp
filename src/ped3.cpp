@@ -103,7 +103,7 @@ extern "C" {
     void CPed_SetCurrentWeapon(void* ped, s32 weaponType) __asm__("FUN_00200238");
     void FUN_002004b8(void* ped);
     void CPed_ResetPedState(void* ped) __asm__("FUN_00201ef0");
-    void FUN_002022f0(void* ped, s32 time, s32 animId, s8 force);
+    void CPed_SetFall(void* ped, s32 time, s32 animId, s8 force) __asm__("FUN_002022f0");
     void FUN_00203240(void* ped);
     void FUN_00203a70(void* ped, s32 time);
     s32 FUN_00203e30(void* ped);
@@ -117,7 +117,7 @@ extern "C" {
     void FUN_00218298(void* ped);
     void FUN_002183c0(void* ped, s32 state);
     void FUN_00218400(f32 dist, void* ped);
-    void FUN_00218478(void* ped, void* ent);
+    void CPed_SetTaskTargetEntity(void* ped, void* ent) __asm__("FUN_00218478");
     void FUN_00218500(void* ped, void* pos);
     void FUN_002185d0(void* ped, void* ent);
     void FUN_00218640(void* ped, const void* pos);
@@ -151,9 +151,9 @@ extern "C" {
     void FUN_00219018(f32 unk, void* ped);
     void CPed_SetLastPedState(void* ped, s32 state) __asm__("FUN_002190c0");
     void SetPedState(void* ped, s32 state) __asm__("FUN_00219340");
-    void FUN_00219418(void* ped, void* assoc);
-    void* FUN_00219438(void* ped);
-    void FUN_002195d8(void* ped, void* veh);
+    void CPed_SetVehicleAnim(void* ped, void* assoc) __asm__("FUN_00219418");
+    void* CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
+    void CPed_SetMyVehicle(void* ped, void* veh) __asm__("FUN_002195d8");
     void FUN_00219688(void* ped, void* veh);
     void SetInVehicle(void* ped, s32 inCar) __asm__("FUN_00219cb8");
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
@@ -164,13 +164,13 @@ extern "C" {
     void* FUN_00224d90(void* mgr, const char* name);
     const char* FUN_00224f48(void* mgr, s32 group);
     void* FUN_00224fd0(void* mgr, void* clump, s32 group, s32 animId);
-    void* FUN_00225148(f32 blend, void* mgr, void* clump, s32 group, s32 animId);
+    void* CAnimManager_BlendAnimation(f32 blend, void* mgr, void* clump, s32 group, s32 animId) __asm__("FUN_00225148");
     void FUN_002376e0(void* ped, s32 weaponType);
     void* FUN_0023ac08(void* ped);
     void* FindPlayerVehicle(void* ped) __asm__("FUN_0024a2d0");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
-    u8* FUN_0024e878(void* animHier);
-    s32 FUN_0024e880(void* animHier, s32 boneId);
+    u8* RpHAnimHierarchyGetMatrixArray(void* animHier) __asm__("FUN_0024e878");
+    s32 RpHAnimIDGetIndex(void* animHier, s32 boneId) __asm__("FUN_0024e880");
     void FUN_00266e80(f32 dist, void* paths, s32 type, void* startPos, s32 startNodeId,
                       void* endPos, CPathNode** outNodes, s16* outCount, s32 maxNodes,
                       void* vehicle, f32* outDist, s32 targetNodeId, s32 extra);
@@ -228,7 +228,7 @@ extern "C" {
     void FUN_00392e68(void* ped);
     void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
     AvoidanceRayResult* FUN_00396bc0(f32 radius, void* colLine);
-    void FUN_003a60c8(f32 angle, void* ped);
+    void CPlaceable_SetHeading(f32 angle, void* ped) __asm__("FUN_003a60c8");
     CVectorPad* FUN_003a6868(CVectorPad* pos);
     void FUN_003aab08(void* pad, s32 a, void* pos, void* ped, s32 b);
     void FUN_003bb3d8(void* ped, s32 time);
@@ -351,7 +351,7 @@ extern "C" {
     void FUN_00215150(u8* ped);
     void FUN_00215160(void);
     void FUN_00215188(void);
-    void* FUN_00215928(u8* ped, void* clump, s32 group, s32 animId);
+    void* CPed_AddAnimation(u8* ped, void* clump, s32 group, s32 animId) __asm__("FUN_00215928");
     void* CPed_GetAnimAssociation(u8* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
 }
 
@@ -2026,7 +2026,7 @@ void CPed::SetDead() {
         QuitEnteringCar();
     }
     SetPedState(PED_DEAD);
-    FUN_00219418(this, NULL);
+    CPed_SetVehicleAnim(this, NULL);
     m_pCollidingEntity = NULL;
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
         GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
@@ -2291,7 +2291,7 @@ void CPed::ClearAnswerMobile() {
     if (m_nPedState == PED_ANSWER_MOBILE) {
         SetPedState(PED_IDLE);
         RestorePreviousState();
-        FUN_00219418(this, NULL);
+        CPed_SetVehicleAnim(this, NULL);
     }
 }
 #else
@@ -2349,7 +2349,7 @@ void CPed::SetSeekCar(CVehicle* car, s16 doorNode) {
         CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
         if (((animGroups[animGroupId].m_nFlags >> 34) & 1) == 0) {
             SetStoredState();
-            FUN_00218478(this, car);
+            CPed_SetTaskTargetEntity(this, car);
             FUN_00219688(this, car);
             SetMyVehicle(NULL);
             m_vehDoor = doorNode;
@@ -4508,8 +4508,8 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
     }
     if ((ped->m_nPedFlags2 & 0x3000ULL) != 0) {
         void* hier = GetAnimHierarchyFromSkinClump(ped->m_pRwObject);
-        s32 bIdx = FUN_0024e880(hier, ped->m_pFrames[9]->m_nBoneId);
-        u8* mats = FUN_0024e878(hier);
+        s32 bIdx = RpHAnimIDGetIndex(hier, ped->m_pFrames[9]->m_nBoneId);
+        u8* mats = RpHAnimHierarchyGetMatrixArray(hier);
         bonePos.x = 0.0f; bonePos.y = 0.0f; bonePos.z = 0.0f;
         FUN_00175338(&bonePos, &bonePos, 1, mats + bIdx * 0x40);
         bonePos.x += forward.x * 0.2f;
@@ -4520,8 +4520,8 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
                      4.0f, 1.0f, 1, D_00489190, &bonePos, 0xff, 0xff, 0, 0, 3000);
 
         hier = GetAnimHierarchyFromSkinClump(ped->m_pRwObject);
-        bIdx = FUN_0024e880(hier, ped->m_pFrames[10]->m_nBoneId);
-        mats = FUN_0024e878(hier);
+        bIdx = RpHAnimIDGetIndex(hier, ped->m_pFrames[10]->m_nBoneId);
+        mats = RpHAnimHierarchyGetMatrixArray(hier);
         bonePos.x = 0.0f; bonePos.y = 0.0f; bonePos.z = 0.0f;
         FUN_00175338(&bonePos, &bonePos, 1, mats + bIdx * 0x40);
         bonePos.x += forward.x * 0.2f;
@@ -5404,7 +5404,7 @@ CAnimBlendAssociation* CPed::BlendAnimation(f32 blendDelta, void* clump, s32 gro
         CAnimManager_Alloc();
     }
     return static_cast<CAnimBlendAssociation*>(
-        FUN_00225148(blendDelta, gAnimManager, clump, group, anim));
+        CAnimManager_BlendAnimation(blendDelta, gAnimManager, clump, group, anim));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00215868);
@@ -5423,7 +5423,7 @@ CAnimBlendAssociation* CPed::AddAnimation(void* clump, s32 groupId, s32 animId) 
         FUN_00224fd0(gAnimManager, clump, group, anim));
 }
 #else
-void* FUN_00215928(u8* ped, void* clump, s32 group, s32 animId) {
+extern "C" void* FUN_00215928(u8* ped, void* clump, s32 group, s32 animId) {
     s32 g = group;
     s32 a = animId;
     CPed* pPed = reinterpret_cast<CPed*>(ped);

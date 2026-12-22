@@ -206,7 +206,7 @@ void FUN_0040f810(CVector*, s32 ped);
 s32 FUN_00219a68(s32 pedType);
 f32 CVectorAtan2(f32 dx, f32 dy) __asm__("FUN_0044a648");
 void FUN_0020aab0(s32, s32, s32);
-void FUN_003a60c8(f32, s32);
+void CPlaceable_SetHeading(f32, s32) __asm__("FUN_003a60c8");
 
 #ifdef NON_MATCHING
 void CPopulation_RegisterZoneGroup(const char* zoneName, s32 groupId) __asm__("FUN_002afb60");
@@ -2144,7 +2144,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
         if (count & 1) {
             CPed* mid = peds[(count - 1) / 2];
             f32 heading = CVectorAtan2(peds[0]->GetPosition().x - mid->GetPosition().x, mid->GetPosition().y - peds[0]->GetPosition().y);
-            FUN_003a60c8(heading, reinterpret_cast<s32>(mid));
+            CPlaceable_SetHeading(heading, reinterpret_cast<s32>(mid));
             SetPedState(reinterpret_cast<s32>(mid), 0x25);
         }
         peds[0]->bIsLeader = true;
@@ -2247,7 +2247,7 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
         if (count & 1) {
             CPed* mid = peds[(count - 1) / 2];
             f32 heading = CVectorAtan2(peds[0]->GetPosition().x - mid->GetPosition().x, mid->GetPosition().y - peds[0]->GetPosition().y);
-            FUN_003a60c8(heading, reinterpret_cast<s32>(mid));
+            CPlaceable_SetHeading(heading, reinterpret_cast<s32>(mid));
             SetPedState(reinterpret_cast<s32>(mid), 0x25);
         }
         if (count > 1) {

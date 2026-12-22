@@ -70,9 +70,9 @@ extern "C" {
     void FUN_003e1098(int*);
     s32 FUN_003e1358(void*, s32);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    s32 FUN_00224fd0(s32, s32, s32, s32);
-    s32 FUN_00225148(s32, s32, s32, s32, f32);
-    void FUN_00219418(void*, s32);
+    s32 CAnimManager_AddAnimation(s32, s32, s32, s32) __asm__("FUN_00224fd0");
+    s32 CAnimManager_BlendAnimation(s32, s32, s32, s32, f32) __asm__("FUN_00225148");
+    void CPed_SetVehicleAnim(void*, s32) __asm__("FUN_00219418");
     s32 FUN_00447dd8(s32);
     void InitFXString(void*, const char*, void*) __asm__("FUN_00471070");
     s32 StrLen(const char*) __asm__("FUN_0045d680");
@@ -246,8 +246,8 @@ void FUN_003e11f8(Unk003e1048* self, s32 param2) {
     s32 mgr = gAnimManager;
     u8* ped = self->m_pPed;
     s32 grp = FUN_003e1158(self, animId);
-    s32 assoc = FUN_00224fd0(mgr, *(s32*)(ped + 0x50), grp, animId);
-    FUN_00219418(self->m_pPed, assoc);
+    s32 assoc = CAnimManager_AddAnimation(mgr, *(s32*)(ped + 0x50), grp, animId);
+    CPed_SetVehicleAnim(self->m_pPed, assoc);
 }
 
 void FUN_003e12a0(Unk003e1048* self, s32 param2, f32 param3) {
@@ -259,8 +259,8 @@ void FUN_003e12a0(Unk003e1048* self, s32 param2, f32 param3) {
     s32 mgr = gAnimManager;
     u8* ped = self->m_pPed;
     s32 grp = FUN_003e1158(self, animId);
-    s32 assoc = FUN_00225148(mgr, *(s32*)(ped + 0x50), grp, animId, param3);
-    FUN_00219418(self->m_pPed, assoc);
+    s32 assoc = CAnimManager_BlendAnimation(mgr, *(s32*)(ped + 0x50), grp, animId, param3);
+    CPed_SetVehicleAnim(self->m_pPed, assoc);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/misc_003e0d98", FUN_003e1098);

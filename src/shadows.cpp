@@ -130,8 +130,8 @@ extern "C" {
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     s32 CCamera_IsSphereVisible(f32 r, void* a, void* b, void* c) __asm__("FUN_003816f8");
     u32 GetAnimHierarchyFromSkinClump(u32 a) __asm__("FUN_0019b478");
-    s32 FUN_0024e880(u32 a, s32 b);
-    u8* FUN_0024e878(u32 a);
+    s32 RpHAnimIDGetIndex(u32 a, s32 b) __asm__("FUN_0024e880");
+    u8* RpHAnimHierarchyGetMatrixArray(u32 a) __asm__("FUN_0024e878");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
     f32 FUN_0038bcb8(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, void* list, CVectorPad* pos);
@@ -820,8 +820,8 @@ void FUN_0038ae30(f32 dispX, f32 dispY, f32 frontX, f32 frontY, f32 sideX, f32 s
             s32 state = *(s32*)(ped + 0x8C4);
             if (state == 0x3D || state == 0x3F || state == 0x34 || state == 0x35 || state == 0x2D) {
                 u32 anim = GetAnimHierarchyFromSkinClump(*(u32*)(ped + 0x50));
-                s32 boneIdx = FUN_0024e880(anim, *(s32*)(*(s32*)(ped + 0x2C0) + 0x14));
-                u8* bones = FUN_0024e878(anim);
+                s32 boneIdx = RpHAnimIDGetIndex(anim, *(s32*)(*(s32*)(ped + 0x2C0) + 0x14));
+                u8* bones = RpHAnimHierarchyGetMatrixArray(anim);
                 f32* mat = (f32*)(bones + boneIdx * 0x40);
                 pos.x += mat[12] - *(f32*)(ped + 0x30);
                 pos.y += mat[13] - *(f32*)(ped + 0x34);

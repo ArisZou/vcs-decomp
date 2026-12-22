@@ -129,8 +129,8 @@ extern "C" {
     void FUN_001d19e8(void* ped);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void* FUN_00225978(void* mgr, void* rwObj, s32 animId);
-    CAnimBlendAssociation* FUN_00224fd0(void* mgr, void* rwObj, s32 grp, s32 animId);
-    CAnimBlendAssociation* FUN_00225148(f32 blendDelta, void* mgr, void* rwObj, s32 grp, s32 animId);
+    CAnimBlendAssociation* CAnimManager_AddAnimation(void* mgr, void* rwObj, s32 grp, s32 animId) __asm__("FUN_00224fd0");
+    CAnimBlendAssociation* CAnimManager_BlendAnimation(f32 blendDelta, void* mgr, void* rwObj, s32 grp, s32 animId) __asm__("FUN_00225148");
     s32 FUN_001fbbf0(void* ped, const CVectorPad* dir);
     void CPed_InflictDamage(f32 dmg, void* ped, void* attacker, s32 weaponType, u8 pieceB, s32 localDir, s32 arg6) __asm__("FUN_001d7940");
     void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32 timeout) __asm__("FUN_002792c0");
@@ -197,13 +197,13 @@ extern "C" {
     void FUN_00218bc8(CVectorPad*, void*);
     void FUN_00219018(f32, void*);
     void SetPedState(void*, s32) __asm__("FUN_00219340");
-    void FUN_002195d8(void*, void*);
+    void CPed_SetMyVehicle(void*, void*) __asm__("FUN_002195d8");
     s32 SetInVehicle(void*, s32) __asm__("FUN_00219cb8");
     void FUN_002201a0(void*, void*);
     CVehicle* FUN_0024a2d0(void);
     s32 FUN_00268880(f32, CPathFind*, const CVectorPad*, s32, s32, s32, s32, s32, s32);
     void FUN_0027bca8(void*, void*);
-    s32 FUN_002861d0(void*);
+    s32 CPad_GetAccelerate(void*) __asm__("FUN_002861d0");
     s32 CWeapon_IsTypeMelee(CWeapon*) __asm__("FUN_002cea70");
     void FUN_00300818(void*, void*, s32, s32);
     void FUN_003017e0(void*, void*, s32, s32);
@@ -2893,7 +2893,7 @@ void CBulletInfo::Update() {
                             if (gAnimManager == NULL) {
                                 CAnimManager_Alloc();
                             }
-                            CAnimBlendAssociation* anim = FUN_00224fd0(gAnimManager, pPed->m_pRwObject, 0, 0x20);
+                            CAnimBlendAssociation* anim = CAnimManager_AddAnimation(gAnimManager, pPed->m_pRwObject, 0, 0x20);
                             anim->m_fBlendAmount = 0.0f;
                             anim->m_fBlendDelta = 8.0f;
                         }
@@ -2934,7 +2934,7 @@ void CBulletInfo::Update() {
                         if (gAnimManager == NULL) {
                             CAnimManager_Alloc();
                         }
-                        CAnimBlendAssociation* anim = FUN_00225148(8.0f, gAnimManager, pPed->m_pRwObject, 0, animId);
+                        CAnimBlendAssociation* anim = CAnimManager_BlendAnimation(8.0f, gAnimManager, pPed->m_pRwObject, 0, animId);
                         if (anim != NULL) {
                             CAnimBlendAssociation_SetCurrentTime(0.0f, anim);
                             anim->m_nFlags = (anim->m_nFlags & ~8U) | 1U;

@@ -269,7 +269,7 @@ extern "C" {
     s32 FUN_0030c984(f32);
     void WritePowerUpCommandSet(PowerUpCommandSet* cmdSet, u32 excluded, PowerUpCommand* cmd) __asm__("FUN_0030c6e0");
     void FUN_004710f8(void*, u32);
-    s32 FUN_004605f0(u32);
+    s32 ParseIntStr(u32) __asm__("FUN_004605f0");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void FUN_002af140(void*, s32);
     void FUN_003bad28(void);
@@ -398,7 +398,7 @@ extern "C" {
     f32 Asin(f32) __asm__("FUN_0044a548");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_00215150(CPed*);
-    void FUN_00219418(CPed*, void*);
+    void CPed_SetVehicleAnim(CPed*, void*) __asm__("FUN_00219418");
     s32 FUN_0047eed8(CVehicle*);
     void FUN_001eff08(CPed*);
     void FUN_001ded90(void*, void*, void*, s32, s32, s16);
@@ -1434,7 +1434,7 @@ extern "C" void SetPedInCarAnims(CPed* ped, CVehicle* veh, s32 isDriver) {
         tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
         if ((handling->m_nModelFlags & 0x400) == 0) {
             assoc = FUN_00215868(100.0f, ped, ped->m_pRwObject, 0, 0x6e);
-            FUN_00219418(ped, assoc);
+            CPed_SetVehicleAnim(ped, assoc);
             goto finish;
         }
         animId = 0x61;
@@ -1469,7 +1469,7 @@ extern "C" void SetPedInCarAnims(CPed* ped, CVehicle* veh, s32 isDriver) {
         }
     }
     assoc = FUN_00215868(100.0f, ped, ped->m_pRwObject, animGroup, animId);
-    FUN_00219418(ped, assoc);
+    CPed_SetVehicleAnim(ped, assoc);
 finish:
     FUN_001eff08(ped);
 }
@@ -5336,11 +5336,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003156f8);
 extern "C" f32 PowerUpGetFloatValue(u32 unused, const u32* valuePtr) __asm__("FUN_003157b0");
 extern "C" f32 PowerUpGetFloatValue(u32 unused, const u32* valuePtr) {
     (void)unused;
-    return static_cast<f32>(FUN_004605f0(*valuePtr));
+    return static_cast<f32>(ParseIntStr(*valuePtr));
 }
 #else
 extern "C" f32 FUN_003157b0(u32 a0, u32* a1) {
-    return (f32)FUN_004605f0(*a1);
+    return (f32)ParseIntStr(*a1);
 }
 __asm__(".balign 8\n");
 #endif
@@ -5628,7 +5628,7 @@ extern "C" s32 PowerUpCmdSetElementEnabled(u8* cmd) {
     if (elem == NULL) {
         return 0;
     }
-    elem->m_bEnabled = (FUN_004605f0(stateCmd->m_nValueKey) != 0);
+    elem->m_bEnabled = (ParseIntStr(stateCmd->m_nValueKey) != 0);
     return 1;
 }
 #else
@@ -5637,7 +5637,7 @@ extern "C" s32 FUN_00315ec8(u8* p) {
     if (elem == NULL) {
         return 0;
     }
-    *(u32*)((u8*)elem + 0x24) = (FUN_004605f0(*(u32*)(p + 0x14)) != 0);
+    *(u32*)((u8*)elem + 0x24) = (ParseIntStr(*(u32*)(p + 0x14)) != 0);
     return 1;
 }
 #endif

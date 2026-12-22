@@ -21,14 +21,14 @@ extern "C" {
     void LoadCutsceneData_preload(CCutsceneMgr* mgr) __asm__("FUN_00426220");
     void* FUN_0039fb60(void* atomic);
     void FUN_00175280(void* dst, void* src, s32 count, void* mat);
-    void FUN_002c01f8(void* clump, void* (*callback)(void*, f32*), void* data);
+    void RpClumpForAllAtomics(void* clump, void* (*callback)(void*, f32*), void* data) __asm__("FUN_002c01f8");
     void* FUN_00131380(s32 size);
     CObject* FUN_0031acd8(void* mem);
     void FUN_0031ae30(CObject* obj);
     CEntryInfoNode* FUN_001cfa48(void* group);
     void CAnimBlendAssociation_SetCurrentTime(CEntryInfoNode* node, f32 time) __asm__("FUN_0018eb70");
     void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
-    void* FUN_0024e880(void* hier, s32 boneId);
+    void* RpHAnimIDGetIndex(void* hier, s32 boneId) __asm__("FUN_0024e880");
     void FUN_0037c2a0(void* cam, CVectorPad* pos);
     void FUN_0037df20(void* cam, s32 mode);
     void FUN_0037c7b8(void* cam);
@@ -207,7 +207,7 @@ u32 StrLen(const char*) __asm__("FUN_0045d680");
 void FUN_00280160(void*, const char*);
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void FUN_0045db48(char*, const char*, s32);
-s32 FUN_004605f0(const char*);
+s32 ParseIntStr(const char*) __asm__("FUN_004605f0");
 double FUN_004605d0(const char*, char**);
 s32 StrCaseCmp(const char*, const char*) __asm__("FUN_00461b00");
 void FUN_003cb968(s32, const char*, s32);
@@ -517,9 +517,9 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                 ZeroMemory(name, 0, 32);
                 ZeroMemory(name2, 0, 32);
                 FUN_0045db48(name, FUN_004621f0(line, D_004C8370), 31);
-                s32 iTime = FUN_004605f0(FUN_004621f0(NULL, D_004C8370));
-                s32 unk1 = FUN_004605f0(FUN_004621f0(NULL, D_004C8370));
-                s32 unk2 = FUN_004605f0(FUN_004621f0(NULL, D_004C8370));
+                s32 iTime = ParseIntStr(FUN_004621f0(NULL, D_004C8370));
+                s32 unk1 = ParseIntStr(FUN_004621f0(NULL, D_004C8370));
+                s32 unk2 = ParseIntStr(FUN_004621f0(NULL, D_004C8370));
                 FUN_0045db48(name2, FUN_004621f0(NULL, D_004C8370), 31);
                 f32 x = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
                 f32 y = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
@@ -957,7 +957,7 @@ extern "C" void* FUN_00427d50(void* atomic, f32* maxRadius) {
 void UpdateCutsceneObjectBoundingBox(void* clump, s32 modelId) {
     f32 maxRadius = D_004DD550[modelId].col.m_boundSphere.m_fRadius;
     f32 radius = maxRadius;
-    FUN_002c01f8(clump, ComputeAtomicBoundingRadius, &radius);
+    RpClumpForAllAtomics(clump, ComputeAtomicBoundingRadius, &radius);
     if (maxRadius < 20.0f) {
         maxRadius = 20.0f;
     }
@@ -1039,14 +1039,14 @@ extern "C" void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj) {
 #ifdef NON_MATCHING
 void AttachObjectToBone(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId) {
     void* hierarchy = GetAnimHierarchyFromSkinClump(parent->m_pRwObject);
-    void* boneMatrix = FUN_0024e880(hierarchy, boneId);
+    void* boneMatrix = RpHAnimIDGetIndex(hierarchy, boneId);
     child->m_pAttachmentObject = parent;
     child->m_pAttachTo = boneMatrix;
 }
 #else
 extern "C" void FUN_00428110(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId) {
     void* hier = GetAnimHierarchyFromSkinClump(*(void**)((u8*)parent + 0x50));
-    void* mat = FUN_0024e880(hier, boneId);
+    void* mat = RpHAnimIDGetIndex(hier, boneId);
     *(CObject**)((u8*)child + 0x1F4) = parent;
     *(void**)((u8*)child + 0x1F0) = mat;
 }

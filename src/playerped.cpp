@@ -105,10 +105,10 @@ extern "C" {
     s32 FUN_00125520(void* a, void* b);
     void FUN_0020a818(void* ped);
     s32 FUN_003f4818(void* ptr, s32 n);
-    f32 FUN_002861d0(void* pad);
+    f32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
     f32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     f32 FUN_00286030(void* pad);
-    void* FUN_00215928(void* ped, void* clump, s32 groupId, s32 animId);
+    void* CPed_AddAnimation(void* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215928");
     void CAnimBlendAssociation_SetFinishCallback(void* assoc, void* cb, void* ped) __asm__("FUN_0018ece8");
     void FUN_00237a00(void* ped);
     void FUN_00237ab8(void* ped, void* pad);
@@ -127,8 +127,8 @@ extern "C" {
     s32 FUN_004776f0(void);
     void FUN_003bc8f8(void* ped);
     void FUN_00233920(void* ped, void* pad);
-    void* FUN_00215868(f32 blend, void* ped, void* clump, s32 groupId, s32 animId);
-    s32 FUN_00219438(void* ped);
+    void* CPed_BlendAnimation(f32 blend, void* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215868");
+    s32 CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
     void FUN_00301500(void* ped);
     s32 FUN_001fda78(void* ped);
     void FUN_00237048(void* ped, void* pad);
@@ -299,7 +299,7 @@ extern "C" {
     u8 FUN_00239420(void* ped);
     u8 FUN_00239430(void* ped);
     u8 FUN_00239440(void* ped);
-    void FUN_00219418(void* ped, s32 unk);
+    void CPed_SetVehicleAnim(void* ped, s32 unk) __asm__("FUN_00219418");
     void FUN_00178770(void* clump, s32 unk);
     void* CVehicle_GetPassenger(void* veh, s32 seat) __asm__("FUN_003f3968");
     void FUN_002161f8(void);
@@ -901,13 +901,13 @@ void CPlayerPed::ProcessControl(void) {
             }
             if (animAssoc == NULL) {
                 if (pad == NULL ||
-                    (FUN_002861d0(pad) == 0.0f && CPad_GetSteeringLeftRight(pad) == 0.0f &&
+                    (CPad_GetAccelerate(pad) == 0.0f && CPad_GetSteeringLeftRight(pad) == 0.0f &&
                      FUN_00286030(pad) == 0.0f)) {
                     CVehicle* v = m_pMyVehicle;
                     v->m_nDoorOpenFlags |= 1;
                     s32 doorAnimId = v->m_bLowVehicle ? 0x4C : 0x4B;
                     CAnimBlendAssociation* doorAnim = static_cast<CAnimBlendAssociation*>(
-                        FUN_00215928(this, m_pRwObject, 0, doorAnimId));
+                        CPed_AddAnimation(this, m_pRwObject, 0, doorAnimId));
                     CAnimBlendAssociation_SetFinishCallback(doorAnim, (void*)FUN_0030a628, this);
                 }
                 return;
@@ -1108,7 +1108,7 @@ void CPlayerPed::ProcessControl(void) {
                 CPed_GetAnimAssociation(this, m_pRwObject, 0x88));
             if (animAssoc != NULL &&
                 animAssoc->m_pHierarchy->m_fTotalTime <= animAssoc->m_fCurrentTime) {
-                FUN_00215868(1.0f, this, m_pRwObject, 0, 0x8C);
+                CPed_BlendAnimation(1.0f, this, m_pRwObject, 0, 0x8C);
             }
         }
         if (!(m_nPedFlags0 & 0x2000ULL)) return;
@@ -1134,7 +1134,7 @@ void CPlayerPed::ProcessControl(void) {
         goto after_switch;
 
     case 0x41:
-        if (m_nLastPedState == 0x3C && FUN_00219438(this) != 0) {
+        if (m_nLastPedState == 0x3C && CPed_GetVehicleAnim(this) != 0) {
             FUN_00301500(this);
         }
     default:
@@ -1249,7 +1249,7 @@ void CPlayerPed::ReApplyMoveAnims(void) {
             if (!diff && *s2 != '\0') diff = true;
             if (diff) {
                 CAnimBlendAssociation* newMoveAssoc = static_cast<CAnimBlendAssociation*>(
-                    FUN_00215928(this, m_pRwObject, m_animGroup, anims[i]));
+                    CPed_AddAnimation(this, m_pRwObject, m_animGroup, anims[i]));
                 newMoveAssoc->m_fBlendDelta = curMoveAssoc->m_fBlendDelta;
                 newMoveAssoc->m_fBlendAmount = curMoveAssoc->m_fBlendAmount;
                 curMoveAssoc->m_fBlendDelta = -1000.0f;
@@ -1330,10 +1330,10 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         }
                         if (bTired) {
                             idleAssoc = static_cast<CAnimBlendAssociation*>(
-                                FUN_00215868(4.0f, this, m_pRwObject, 0, 0xC));
+                                CPed_BlendAnimation(4.0f, this, m_pRwObject, 0, 0xC));
                         } else {
                             idleAssoc = static_cast<CAnimBlendAssociation*>(
-                                FUN_00215868(4.0f, this, m_pRwObject, m_animGroup, 6));
+                                CPed_BlendAnimation(4.0f, this, m_pRwObject, m_animGroup, 6));
                         }
                         m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
                             static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
@@ -1342,7 +1342,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                     if (stamina > 0.0f || bIsAimingGun) {
                         if (idleAssoc->m_nAnimId == 0xC) {
                             idleAssoc = static_cast<CAnimBlendAssociation*>(
-                                FUN_00215868(4.0f, this, m_pRwObject, m_animGroup, 6));
+                                CPed_BlendAnimation(4.0f, this, m_pRwObject, m_animGroup, 6));
                             goto after_idle;
                         }
                     }
@@ -1357,13 +1357,13 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         }
                         if (bTired) {
                             idleAssoc = static_cast<CAnimBlendAssociation*>(
-                                FUN_00215868(4.0f, this, m_pRwObject, 0, 0xC));
+                                CPed_BlendAnimation(4.0f, this, m_pRwObject, 0, 0xC));
                         } else {
                             s16 expectedId = m_bIsInWater ? 0xFA : 6;
                             if (idleAssoc->m_nAnimId != expectedId ||
                                 (m_nPedState == 0x11 && idleAssoc->m_nAnimId != 0x2C)) {
                                 idleAssoc = static_cast<CAnimBlendAssociation*>(
-                                    FUN_00215868(4.0f, this, m_pRwObject, m_animGroup, 6));
+                                    CPed_BlendAnimation(4.0f, this, m_pRwObject, m_animGroup, 6));
                             }
                         }
                     }
@@ -1403,10 +1403,10 @@ void CPlayerPed::SetRealMoveAnim(void) {
                 }
                 if (bTired) {
                     idleAssoc = static_cast<CAnimBlendAssociation*>(
-                        FUN_00215868(8.0f, this, m_pRwObject, 0, 0xC));
+                        CPed_BlendAnimation(8.0f, this, m_pRwObject, 0, 0xC));
                 } else {
                     idleAssoc = static_cast<CAnimBlendAssociation*>(
-                        FUN_00215868(8.0f, this, m_pRwObject, m_animGroup, 6));
+                        CPed_BlendAnimation(8.0f, this, m_pRwObject, m_animGroup, 6));
                 }
                 m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
                     static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
@@ -1420,7 +1420,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
         if (idleAssoc != NULL) {
             if (runStopAssoc == NULL) {
                 runStopAssoc = static_cast<CAnimBlendAssociation*>(
-                    FUN_00215928(this, m_pRwObject, m_animGroup, 7));
+                    CPed_AddAnimation(this, m_pRwObject, m_animGroup, 7));
             } else {
                 runStopAssoc->m_fBlendDelta = 0.0f;
                 runStopAssoc->m_fBlendAmount = 1.0f;
@@ -1451,12 +1451,12 @@ void CPlayerPed::SetRealMoveAnim(void) {
         }
         if (walkAssoc == NULL) {
             walkAssoc = static_cast<CAnimBlendAssociation*>(
-                FUN_00215928(this, m_pRwObject, m_animGroup, 2));
+                CPed_AddAnimation(this, m_pRwObject, m_animGroup, 2));
             walkAssoc->m_fBlendAmount = 0.0f;
         }
         if (runAssoc == NULL) {
             runAssoc = static_cast<CAnimBlendAssociation*>(
-                FUN_00215928(this, m_pRwObject, m_animGroup, 4));
+                CPed_AddAnimation(this, m_pRwObject, m_animGroup, 4));
             runAssoc->m_fBlendAmount = 0.0f;
         }
         if (bSprintNotFinished == 0) {
@@ -1500,7 +1500,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         stopId = 9;
                     }
                     CAnimBlendAssociation* stopAssoc = static_cast<CAnimBlendAssociation*>(
-                        FUN_00215928(this, m_pRwObject, 0, stopId));
+                        CPed_AddAnimation(this, m_pRwObject, 0, stopId));
                     stopAssoc->m_fBlendAmount = 1.0f;
                     FUN_0018ecd0(stopAssoc, (void*)RestoreHeadingRateCB, this);
                     m_headingRate = 0.0f;
@@ -1526,7 +1526,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         walkAssoc->m_fBlendAmount = 0.0f;
                         runAssoc->m_fBlendAmount = 1.0f;
                         sprintAssoc = static_cast<CAnimBlendAssociation*>(
-                            FUN_00215868(2.0f, this, m_pRwObject, m_animGroup, 5));
+                            CPed_BlendAnimation(2.0f, this, m_pRwObject, m_animGroup, 5));
                     } else if (sprintAssoc->m_fBlendDelta < 0.0f) {
                         sprintAssoc->m_fBlendDelta = 2.0f;
                         runAssoc->m_fBlendDelta = -2.0f;
@@ -1880,7 +1880,7 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
             }
         }
         CAnimBlendAssociation* newAssoc = static_cast<CAnimBlendAssociation*>(
-            FUN_00215868(8.0f, this, m_pRwObject, anims[idx][1], anims[idx][0]));
+            CPed_BlendAnimation(8.0f, this, m_pRwObject, anims[idx][1], anims[idx][0]));
         newAssoc->m_nFlags |= ASSOC_IDLE;
         D_00486F84 = idleTime;
         D_00486F88 = idx;
@@ -2587,7 +2587,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                 TheCamera.m_bJustJumpedOutOf1stPersonBecauseOfTarget != 0) {
                 SetWeaponCameraMode();
                 m_fMoveSpeed = 0.0f;
-                FUN_00215868(1000.0f, this, m_pRwObject, m_animGroup, 6);
+                CPed_BlendAnimation(1000.0f, this, m_pRwObject, m_animGroup, 6);
                 SetPedState(this, 0xC);
                 return;
             }
@@ -3253,7 +3253,7 @@ void CPlayerPed::RunningLand(CPad* pad) {
         m_fMoveSpeed > 1.5f && pad != NULL &&
         (FUN_00285690(pad) != 0 || FUN_002857e8(pad) != 0)) {
         CAnimBlendAssociation* jumpLandAssoc = static_cast<CAnimBlendAssociation*>(
-            FUN_00215928(this, m_pRwObject, 0, 0x8A));
+            CPed_AddAnimation(this, m_pRwObject, 0, 0x8A));
         jumpLandAssoc->m_fBlendAmount = landAssoc->m_fBlendAmount;
         jumpLandAssoc->m_fBlendDelta = landAssoc->m_fBlendDelta;
         jumpLandAssoc->m_nFlags = landAssoc->m_nFlags;
@@ -3855,18 +3855,18 @@ void CPlayerPed::StartFreeAim() {
     if (m_bFreeAimActive && m_pMyVehicle != NULL && IsPedInVehicle() != 0) {
         CVehicle* veh = m_pMyVehicle;
         m_vecAimCarPos = veh->m_matrix.pos;
-        FUN_00219418(this, 0);
+        CPed_SetVehicleAnim(this, 0);
         FUN_00178770(m_pRwObject, 0);
         if (veh->m_vehType != 6) {
             CAnimBlendAssociation* assoc;
             if (veh->GetPassenger(1) == this || veh->GetPassenger(3) == this) {
                 m_nPedFlags |= 0x8000000000000000ULL;
                 assoc = static_cast<CAnimBlendAssociation*>(
-                    FUN_00215928(this, m_pRwObject, 0x3B, 0xF2));
+                    CPed_AddAnimation(this, m_pRwObject, 0x3B, 0xF2));
             } else {
                 m_nPedFlags &= ~0x8000000000000000ULL;
                 assoc = static_cast<CAnimBlendAssociation*>(
-                    FUN_00215928(this, m_pRwObject, 0x3B, 0xEB));
+                    CPed_AddAnimation(this, m_pRwObject, 0x3B, 0xEB));
             }
             CAnimBlendAssociation_SetFinishCallback(assoc, (void*)FUN_002161f8, this);
         }

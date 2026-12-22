@@ -150,7 +150,7 @@ extern "C" {
     void FUN_002bca70(void* heap, void* ptr, s32 size, s32 flag);
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
-    void FUN_002c01f8(void* clump, void (*cb)(void*, s32), s32 model);
+    void RpClumpForAllAtomics(void* clump, void (*cb)(void*, s32), s32 model) __asm__("FUN_002c01f8");
     void* FUN_00324a50(void* hdr, void* buf, s32 arg);
     void FUN_003606c8(void);
     u32 FUN_00366480(const char* str);
@@ -204,7 +204,7 @@ s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) {
             mi->LoadModel(data, buf);
             RwObject* rwObject = static_cast<RwObject*>(mi->GetRwObject());
             if (rwObject->type == 2) {
-                FUN_002c01f8(static_cast<RwObject*>(mi->GetRwObject()), FUN_003c7660, model);
+                RpClumpForAllAtomics(static_cast<RwObject*>(mi->GetRwObject()), FUN_003c7660, model);
             } else {
                 rwObject = static_cast<RwObject*>(mi->GetRwObject());
                 if (rwObject->type == 1) {

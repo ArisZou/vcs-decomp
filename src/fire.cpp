@@ -28,7 +28,7 @@ extern "C" {
     void FUN_00205c20(CEntity* ped, CEntity* target, s32 time);
     void FUN_002185d0(CEntity* ped, s32 a1);
     void FUN_003bb4e0(CEntity* ped, s32 a1);
-    void FUN_00218478(CEntity* ped, s32 a1);
+    void CPed_SetTaskTargetEntity(CEntity* ped, s32 a1) __asm__("FUN_00218478");
     void SetMoveState(CEntity* ped, s32 a1) __asm__("FUN_001ef918");
     void SetPedState(CEntity* ped, s32 a1) __asm__("FUN_00219340");
     void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* victim, CEntity* criminal, s32 time) __asm__("FUN_002792c0");
@@ -448,7 +448,7 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
                 FUN_00205c20(entityOnFire, fleeFrom, 10000);
             }
             FUN_003bb4e0(entityOnFire, 0);
-            FUN_00218478(entityOnFire, 0);
+            CPed_SetTaskTargetEntity(entityOnFire, 0);
             ped->m_fleeTimer = m_snTimeInMilliseconds + 10000;
             ped->m_nPedFlags0 &= ~(1ULL << 30);
             ped->SetMoveState(5);

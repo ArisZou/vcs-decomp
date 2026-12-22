@@ -57,8 +57,8 @@ extern "C" {
     s64 FUN_002ceb08(void*);
     void CPed_SetCurrentWeapon(void*, s32) __asm__("FUN_00200238");
     void FUN_00200168(void*, s32);
-    void* FUN_00219438(void*);
-    void FUN_00219418(void*, void*);
+    void* CPed_GetVehicleAnim(void*) __asm__("FUN_00219438");
+    void CPed_SetVehicleAnim(void*, void*) __asm__("FUN_00219418");
     void FUN_003e1048(void*, void*, void*, s32);
     void* GetPad(s32) __asm__("FUN_002852a8");
     void* IsPedPlayer(void*) __asm__("FUN_0020c310");
@@ -68,7 +68,7 @@ extern "C" {
     void FUN_002379e0(void*, s32);
     void FUN_003bc8f8(void*);
     void FUN_00154468(void*, s32);
-    void FUN_002022f0(void*, s32, s32, s32);
+    void CPed_SetFall(void*, s32, s32, s32) __asm__("FUN_002022f0");
     void FUN_00327478(void*, void*);
     void FUN_003e11f8(void*, s32);
     void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
@@ -98,10 +98,10 @@ extern "C" {
     void ClearNextPathNode(void*) __asm__("FUN_00218750");
     s64 FUN_002d07f0(void*);
     void FUN_00392e68(void*);
-    void FUN_00218478(void*, void*);
+    void CPed_SetTaskTargetEntity(void*, void*) __asm__("FUN_00218478");
     void SetPedState(void*, s32) __asm__("FUN_00219340");
     void* CPed_GetSeekTarget(void*) __asm__("FUN_00218990");
-    void FUN_002195d8(void*, void*);
+    void CPed_SetMyVehicle(void*, void*) __asm__("FUN_002195d8");
     void FUN_00214a90(void*, s32, s32);
     void CPed_GetPositionToOpenCarDoor(void*, void*, u16, void*) __asm__("FUN_00303800");
     void FUN_003e12a0(f32, void*, s32);
@@ -114,8 +114,8 @@ extern "C" {
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     void DMAudio_PlayOneShot(f32, f32, void*, u32, u16) __asm__("FUN_002fa458");
-    void FUN_00215868(f32, void*, u32, u32, s32);
-    void FUN_00215928(void*, u32, u32, s32);
+    void CPed_BlendAnimation(f32, void*, u32, u32, s32) __asm__("FUN_00215868");
+    void CPed_AddAnimation(void*, u32, u32, s32) __asm__("FUN_00215928");
     void FUN_001fea30(void*, void*);
     s64 FUN_00261280(void*);
     void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
@@ -561,8 +561,8 @@ extern "C" void FUN_002fcf98(u8* param_1, u8* param_2) {
     void QuitEnteringCar(void*) __asm__("FUN_003021c0");
     u8* veh = *(u8**)(param_2 + 0x480);
     if (param_1 != NULL) {
-        if (param_1 == (u8*)FUN_00219438(param_2)) {
-            FUN_00219418(param_2, NULL);
+        if (param_1 == (u8*)CPed_GetVehicleAnim(param_2)) {
+            CPed_SetVehicleAnim(param_2, NULL);
         }
         *(f32*)(param_1 + 0x24) = -1000.0f;
     }
@@ -606,7 +606,7 @@ extern "C" void FUN_002fdea8(u8* param_1) {
             FUN_003e11f8(space, 3);
             *(s32*)(driver + 0x8a4) = 0x12;
             SetInVehicle(driver, 0);
-            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(driver), (void*)FUN_001fedc8, driver);
+            CAnimBlendAssociation_SetFinishCallback(CPed_GetVehicleAnim(driver), (void*)FUN_001fedc8, driver);
         }
     }
 }

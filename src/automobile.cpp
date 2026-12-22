@@ -71,7 +71,7 @@ extern "C" {
     void FUN_003f0a58(void* veh, s32 exitType, s32 dir, void* ped, s32 doCrime);
     void FUN_00139ed8(CAutomobile* self);
     void FUN_003f46a8(void* dmg);
-    void FUN_002c01f8(void* rwObj, u32 cb, s32 data);
+    void RpClumpForAllAtomics(void* rwObj, u32 cb, s32 data) __asm__("FUN_002c01f8");
     void FUN_00394210(void);
     s32 FUN_0026af98(void* veh);
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
@@ -83,12 +83,12 @@ extern "C" {
     void FUN_00394b40(void);
     void FUN_00394b68(void);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    void FUN_00225148(f32 blendDelta, void* animMgr, void* clump, s32 animGroup, s32 animId);
+    void CAnimManager_BlendAnimation(f32 blendDelta, void* animMgr, void* clump, s32 animGroup, s32 animId) __asm__("FUN_00225148");
     f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* speed) __asm__("FUN_003562c0");
     void FUN_002f40b0(CDoor* door, CVehicle* veh);
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
-    CAnimBlendAssociation* FUN_00219438(void* ped);
+    CAnimBlendAssociation* CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
     void CVehicle_SetHandbrake(CVehicle* veh, s32 handbrake) __asm__("FUN_003f3718");
     void FUN_00237c30(void* ped);
     s32 FUN_00460530(void (*dtor)(void), void* obj);
@@ -5980,9 +5980,9 @@ void CAutomobile::ProcessControlInputs(u8 pad) {
     CPad* pPad = CPad::GetPad(pad);
 
     if (!pPad->GetExitVehicle() ||
-        (m_pDriver != NULL && FUN_00219438(m_pDriver) != NULL &&
-         (FUN_00219438(m_pDriver)->m_nAnimId == 0x82 ||
-          FUN_00219438(m_pDriver)->m_nAnimId == 0x83))) {
+        (m_pDriver != NULL && CPed_GetVehicleAnim(m_pDriver) != NULL &&
+         (CPed_GetVehicleAnim(m_pDriver)->m_nAnimId == 0x82 ||
+          CPed_GetVehicleAnim(m_pDriver)->m_nAnimId == 0x83))) {
         CVehicle_SetHandbrake(this, CPad::GetPad(pad)->GetHandBrake() != 0);
     } else {
         CVehicle_SetHandbrake(this, 1);
@@ -6336,7 +6336,7 @@ void CAutomobile::Fix(void) {
     }
 
     m_bIsDamaged = false;
-    FUN_002c01f8(m_pRwObject, (u32)FUN_00394210, 2);
+    RpClumpForAllAtomics(m_pRwObject, (u32)FUN_00394210, 2);
 
     if (m_vehType != 9) {
         for (s32 i = 0; i < 0x11; i++) {
@@ -7388,7 +7388,7 @@ CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
     if (gAnimManager == NULL) {
         CAnimManager_Alloc();
     }
-    FUN_00225148(100.0f, gAnimManager, ped->m_pRwObject, ped->m_animGroup, 6); // ANIM_STD_IDLE
+    CAnimManager_BlendAnimation(100.0f, gAnimManager, ped->m_pRwObject, ped->m_animGroup, 6); // ANIM_STD_IDLE
     CPed::PedSetOutCarCB(NULL, ped);
     ped->SetMoveState(1); // PEDMOVE_STILL
 
