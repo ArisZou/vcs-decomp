@@ -79,8 +79,10 @@ extern "C" {
     void FUN_00225910(void* animMgr, s32 animGroup);
     s32 FUN_003c7678(CStreaming* self, void* buf, s32 model);
 
+    void CStreaming_OpenImageFile(CStreaming* self) __asm__("FUN_003c6598");
     void CStreaming_ReInit(CStreaming* self) __asm__("FUN_003c65f0");
-    void FUN_003c6780(CStreaming* self, s32 model);
+    void CStreaming_SetModelIsDeletable(CStreaming* self, s32 model) __asm__("FUN_003c6780");
+    void CStreaming_SetModelTxdIsDeletable(CStreaming* self, s32 model) __asm__("FUN_003c6890");
     void FUN_003c68f0(CStreaming* self, s32 model);
     void FUN_003c6ae0(CStreaming* self, s32 model);
     void FUN_003c6d08(CStreaming* self);
@@ -111,11 +113,19 @@ static inline TxdDef* GetTxdSlot(s16 txd) {
 
 extern "C" {
 
+#ifdef NON_MATCHING
+void CStreaming_OpenImageFile(CStreaming* self) {
+    FUN_0045f378(D_004FF1C8, D_004BD928, D_004B8038);
+    self->m_imageId = FUN_002206f0(D_004FF1C8);
+    self->m_bLoadingRequestedModels = 0;
+}
+#else
 void FUN_003c6598(CStreaming* self) {
     FUN_0045f378(D_004FF1C8, D_004BD928, D_004B8038);
     self->m_imageId = FUN_002206f0(D_004FF1C8);
     *(s32*)((u8*)self + 0xF4) = 0;
 }
+#endif
 
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 #ifdef NON_MATCHING
@@ -186,6 +196,27 @@ s32 FUN_003c6778(CStreaming* self) {
     return self->m_disableStreaming;
 }
 
+#ifdef NON_MATCHING
+void CStreaming_SetModelIsDeletable(CStreaming* self, s32 model) {
+    CStreamingInfo* info = FUN_003c66b0(self, model);
+    info->m_flags &= ~0x01;
+    if (model < self->m_txdOffset || model >= self->m_animOffset) {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+        if (mi->m_type == MITYPE_VEHICLE) {
+            return;
+        }
+    }
+    if ((FUN_003c66b0(self, model)->m_flags & 0x82) == 0) {
+        if (FUN_003c6738(self, model) != 0) {
+            if (FUN_003c66b0(self, model)->m_next == NULL) {
+                LinkLoaded(self, FUN_003c66b0(self, model));
+            }
+        } else {
+            FUN_003c8618(self, model);
+        }
+    }
+}
+#else
 void FUN_003c6780(CStreaming* self, s32 model) {
     CStreamingInfo* info = FUN_003c66b0(self, model);
     info->m_flags &= ~0x01;
@@ -205,12 +236,21 @@ void FUN_003c6780(CStreaming* self, s32 model) {
         }
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_SetModelTxdIsDeletable(CStreaming* self, s32 id) {
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(id);
+    s32 txd = mi->m_txdSlot;
+    CStreaming_SetModelIsDeletable(self, FUN_003cbb48(txd));
+}
+#else
 void FUN_003c6890(CStreaming* self, s32 id) {
     u8* mi = GetModelInfo(id);
     s32 txd = *(s16*)(mi + 0x1E);
     FUN_003c6780(self, FUN_003cbb48(txd));
 }
+#endif
 
 void FUN_003c68f0(CStreaming* self, s32 model) {
     if (model >= self->m_numStreamInfo) {
