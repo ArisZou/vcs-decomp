@@ -3984,10 +3984,23 @@ extern "C" void FUN_002419d8(void* p) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void WorldSectors_SetFlag1(WorldSectors* ws) __asm__("FUN_002419e8");
+void WorldSectors_SetFlag1(WorldSectors* ws) {
+    ws->m_270 |= 1;
+}
+#else
 extern "C" void FUN_002419e8(void* p) {
     *(u32*)((u8*)p + 0x270) |= 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+bool WorldSectors_IsIdle(WorldSectors* ws) __asm__("FUN_002419f8");
+bool WorldSectors_IsIdle(WorldSectors* ws) {
+    return ws->m_270 == 0 && ws->m_27c == 0;
+}
+#else
 extern "C" bool FUN_002419f8(void* p) {
     bool result = false;
     if (*(u32*)((u8*)p + 0x270) == 0) {
@@ -3995,6 +4008,7 @@ extern "C" bool FUN_002419f8(void* p) {
     }
     return result;
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -4017,9 +4031,16 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241a18);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_00241A78);
 
+#ifdef NON_MATCHING
+s32 WorldSectors_ReturnZero(void) __asm__("FUN_00241a80");
+s32 WorldSectors_ReturnZero(void) {
+    return 0;
+}
+#else
 extern "C" s32 FUN_00241a80(void) {
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
