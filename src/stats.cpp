@@ -258,10 +258,10 @@ extern "C" {
     void CStats_IncrementStat4CD4A0(void) __asm__("FUN_0028afc0");
     void CStats_SetStat4CD4A4(s32 val) __asm__("FUN_0028afd8");
     void CStats_IncrementStat4CD4A8(void) __asm__("FUN_0028afe8");
-    void FUN_0028b000(s32 val);
-    void FUN_0028b020(u8 bit);
+    void CStats_AddStat4CD4B0(s32 val) __asm__("FUN_0028b000");
+    void CStats_SetFlagBit4CD4C8(u8 bit) __asm__("FUN_0028b020");
     void FUN_0028b060(u8 bit);
-    void FUN_0028b0a0(void);
+    void CStats_CommitStat4CD4C4To4CD4C0(void) __asm__("FUN_0028b0a0");
     void FUN_0028b0c0(void);
     s32 FUN_0028b0d0(void);
     f32 FUN_0028b270(void);
@@ -933,17 +933,33 @@ extern "C" void FUN_0028afe8(void) {
 }
 #endif
 
-void FUN_0028b000(s32 val) {
+#ifdef NON_MATCHING
+void CStats_AddStat4CD4B0(s32 val) {
+    D_004CD4B0 += static_cast<f32>(val);
+}
+#else
+extern "C" void FUN_0028b000(s32 val) {
     D_004CD4B0 += (f32)val;
 }
+#endif
 
-void FUN_0028b020(u8 bit) {
+#ifdef NON_MATCHING
+void CStats_SetFlagBit4CD4C8(u8 bit) {
+    if (bit < 16) {
+        if (!(D_004CD4C8 & (1 << bit))) {
+            D_004CD4C8 |= static_cast<u16>(1 << bit);
+        }
+    }
+}
+#else
+extern "C" void FUN_0028b020(u8 bit) {
     if (bit < 16) {
         if (!(D_004CD4C8 & (1 << bit))) {
             D_004CD4C8 |= (u16)(1 << bit);
         }
     }
 }
+#endif
 
 void FUN_0028b060(u8 bit) {
     if (bit < 16) {
@@ -953,10 +969,17 @@ void FUN_0028b060(u8 bit) {
     }
 }
 
-void FUN_0028b0a0(void) {
+#ifdef NON_MATCHING
+void CStats_CommitStat4CD4C4To4CD4C0(void) {
     D_004CD4C0 += D_004CD4C4;
     D_004CD4C4 = 0;
 }
+#else
+extern "C" void FUN_0028b0a0(void) {
+    D_004CD4C0 += D_004CD4C4;
+    D_004CD4C4 = 0;
+}
+#endif
 
 void FUN_0028b0c0(void) {
     D_004CD4C4 = 0;
