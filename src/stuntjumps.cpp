@@ -4916,7 +4916,11 @@ struct MemCardDirEntry {
 
 struct MemCardPort {
     s32 portIndex;                 // 0x00 (mgr + port * 0x4c0 + 0xc0)
-    u8 pad04[0x3c];
+    s32 unk04;                     // 0x04 (mgr + port * 0x4c0 + 0xc4)
+    s32 cardType;                  // 0x08 (mgr + port * 0x4c0 + 0xc8)
+    s32 freeSpace;                 // 0x0c (mgr + port * 0x4c0 + 0xcc)
+    s32 formatted;                 // 0x10 (mgr + port * 0x4c0 + 0xd0)
+    u8 pad14[0x2c];
     MemCardDirEntry dirTable[0xf]; // 0x40 (mgr + port * 0x4c0 + 0x100)
     u8 pad400[0xc0];
 };
@@ -5086,6 +5090,48 @@ u32 FUN_00274de8(s32 mgr, s32 port) {
 }
 #endif
 
+#ifdef NON_MATCHING
+u32 MemCard_GetInfo(MemCardManager* mgr, s32 port, s32 resetUnk04, s32 unused, s32 saveFree, s32 saveFormatted) __asm__("FUN_00274eb0");
+u32 MemCard_GetInfo(MemCardManager* mgr, s32 port, s32 resetUnk04, s32 unused, s32 saveFree, s32 saveFormatted) {
+    (void)unused;
+    s32 cmd = 1;
+    s32 type = 0;
+    s32 freeClusters = 0;
+    s32 isFormatted = 0;
+    s32 syncResult = 0;
+    MemCardPort* cardPort = &mgr->ports[port];
+
+    cardPort->cardType = 0;
+    cardPort->freeSpace = 0;
+    cardPort->formatted = 0;
+
+    FUN_0044ffa0(cardPort->portIndex, 0, &type, &freeClusters, &isFormatted);
+    FUN_0044fe80(0, &cmd, &syncResult);
+
+    if (type == 2) {
+        if (static_cast<u32>(syncResult + 1) < 2) {
+            if (resetUnk04 != 0) {
+                cardPort->unk04 = 0;
+            }
+            cardPort->cardType = type;
+            if (saveFree != 0) {
+                cardPort->freeSpace = freeClusters;
+            }
+            if (saveFormatted != 0) {
+                cardPort->formatted = isFormatted;
+            }
+            mgr->lastResult = 0x1b;
+            return 0x1b;
+        }
+        if (syncResult == -2) {
+            mgr->lastResult = 1;
+            return 1;
+        }
+    }
+    mgr->lastResult = 0;
+    return 0;
+}
+#else
 u32 FUN_00274eb0(s32 mgr, s32 port, s32 a2, s32 a3, s32 a4, s32 a5) {
     s32 b[4];
     s32 r[4];
@@ -5116,6 +5162,7 @@ u32 FUN_00274eb0(s32 mgr, s32 port, s32 a2, s32 a3, s32 a4, s32 a5) {
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 MemCard_Format(MemCardManager* mgr, s32 port) __asm__("FUN_00274fd0");
@@ -5168,6 +5215,33 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275068);
 #endif
 
+#ifdef NON_MATCHING
+u32 MemCard_Mkdir(MemCardManager* mgr, s32 port, const char* dirName) __asm__("FUN_00275128");
+u32 MemCard_Mkdir(MemCardManager* mgr, s32 port, const char* dirName) {
+    s32 cmd = 0xb;
+    s32 syncResult = 0;
+    FUN_0044fa48(mgr->ports[port].portIndex, 0, dirName);
+    FUN_0044fe80(0, &cmd, &syncResult);
+    if (syncResult == 0) {
+        mgr->lastResult = 0x1b;
+        return 0x1b;
+    }
+    if (syncResult == -2) {
+        mgr->lastResult = 1;
+        return 1;
+    }
+    if (syncResult == -3) {
+        mgr->lastResult = 0xf;
+        return 0xf;
+    }
+    if (syncResult == -4) {
+        mgr->lastResult = 0x10;
+        return 0x10;
+    }
+    mgr->lastResult = 0;
+    return 0;
+}
+#else
 u32 FUN_00275128(s32 mgr, s32 port, const void* dir) {
     s32 buf[4];
     buf[0] = 0xb;
@@ -5192,7 +5266,31 @@ u32 FUN_00275128(s32 mgr, s32 port, const void* dir) {
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+u32 MemCard_Chdir(MemCardManager* mgr, s32 port, const char* dirName) __asm__("FUN_002751d8");
+u32 MemCard_Chdir(MemCardManager* mgr, s32 port, const char* dirName) {
+    s32 cmd = 0xc;
+    s32 syncResult = 0;
+    FUN_00450300(mgr->ports[port].portIndex, 0, dirName, 0);
+    FUN_0044fe80(0, &cmd, &syncResult);
+    if (syncResult == 0) {
+        mgr->lastResult = 0x1b;
+        return 0x1b;
+    }
+    if (syncResult == -2) {
+        mgr->lastResult = 1;
+        return 1;
+    }
+    if (syncResult == -4) {
+        mgr->lastResult = 3;
+        return 3;
+    }
+    mgr->lastResult = 0;
+    return 0;
+}
+#else
 u32 FUN_002751d8(s32 mgr, s32 port, const void* dir) {
     s32 buf[4];
     buf[0] = 0xc;
@@ -5213,6 +5311,7 @@ u32 FUN_002751d8(s32 mgr, s32 port, const void* dir) {
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 struct McIconSys {
