@@ -6019,6 +6019,36 @@ void FUN_0032c130(void* param_1, void* param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+struct CMultiplayerAnimGlobalConfig {
+    u8 m_pad00[0x22];
+    u8 m_nGroupId22;
+    u8 m_nGroupId23;
+    u8 m_nGroupId24;
+    u8 m_nGroupId25;
+};
+
+struct CMultiplayerAnimClipHeader {
+    u8 m_pad00[0x0C];
+    u8 m_nGroupId;
+};
+
+s32 ResolveAnimBlendOverride(void* animCtx, s32 groupIndex, s32 clipIndex, void* entity) __asm__("FUN_0032c1b0");
+s32 ResolveAnimBlendOverride(void* animCtx, s32 groupIndex, s32 clipIndex, void* entity) {
+    CMultiplayerAnimClipHeader* clipHeader =
+        reinterpret_cast<CMultiplayerAnimClipHeader*>(FUN_001244a0(groupIndex, clipIndex));
+    CMultiplayerAnimGlobalConfig* config =
+        reinterpret_cast<CMultiplayerAnimGlobalConfig*>(D_00481960);
+    u8 groupId = clipHeader->m_nGroupId;
+    if ((groupId == config->m_nGroupId23 || groupId == config->m_nGroupId22 ||
+         groupId == config->m_nGroupId24 || groupId == config->m_nGroupId25) &&
+        FUN_0020c310(entity) != 0 && FUN_0023ad18(entity) == 0) {
+        return 0xC;
+    }
+    return FUN_00123d88(animCtx, reinterpret_cast<void*>(groupIndex),
+                        reinterpret_cast<void*>(clipIndex), entity);
+}
+#else
 s32 FUN_0032c1b0(void* param_1, s32 param_2, s32 param_3, void* param_4) {
     s32 iVar2 = (s32)FUN_001244a0(param_2, param_3);
     u8 cVar1 = *(u8*)(iVar2 + 0xC);
@@ -6029,11 +6059,40 @@ s32 FUN_0032c1b0(void* param_1, s32 param_2, s32 param_3, void* param_4) {
     }
     return FUN_00123d88(param_1, (void*)param_2, (void*)param_3, param_4);
 }
+#endif
 
+#ifdef NON_MATCHING
+void ResetMultiplayerAnimState(void* animState) __asm__("FUN_0032c278");
+void ResetMultiplayerAnimState(void* animState) {
+    FUN_0032a040(animState, 0);
+}
+#else
 void FUN_0032c278(void* param_1) {
     FUN_0032a040(param_1, 0);
 }
+#endif
 
+#ifdef NON_MATCHING
+struct CMultiplayerAnimChildFlags {
+    u8 m_pad00[0x08];
+    u32 m_nFlags;
+};
+
+struct CMultiplayerAnimNode {
+    u8 m_pad00[0x04];
+    CMultiplayerAnimChildFlags* m_pChild;
+};
+
+void MarkAnimNodeDirtyFlags(CMultiplayerAnimNode* node) __asm__("FUN_0032c298");
+void MarkAnimNodeDirtyFlags(CMultiplayerAnimNode* node) {
+    CMultiplayerAnimChildFlags* child = node->m_pChild;
+    if (child != NULL) {
+        child->m_nFlags |= 2;
+        node->m_pChild->m_nFlags |= 8;
+        node->m_pChild->m_nFlags |= 4;
+    }
+}
+#else
 void FUN_0032c298(s32 param_1) {
     s32 iVar1 = *(s32*)(param_1 + 4);
     if (iVar1 != 0) {
@@ -6042,6 +6101,7 @@ void FUN_0032c298(s32 param_1) {
         *(u32*)(*(s32*)(param_1 + 4) + 8) |= 4;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptSetEntityFlag40(CRunningScript* script) __asm__("FUN_0032c2d8");
