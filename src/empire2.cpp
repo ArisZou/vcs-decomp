@@ -1455,8 +1455,14 @@ extern "C" void FUN_002e61f0(u8* self) {
     FUN_002c01f8(self, (void*)CStreaming::UnregisterAtomicPointers, NULL);
 }
 
+#ifdef NON_MATCHING
+void StreamingPointerNoOp(void) __asm__("FUN_002e6218");
+void StreamingPointerNoOp(void) {
+}
+#else
 extern "C" void FUN_002e6218(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1532,6 +1538,16 @@ CEmpireAircraft* CEmpireAircraft::Construct(s32 modelIndex, u8 createdBy) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e62e8);
 #endif
 
+#ifdef NON_MATCHING
+void DestroyEmpireAircraft(CEmpireAircraft* aircraft, s32 flags) __asm__("FUN_002e6460");
+void DestroyEmpireAircraft(CEmpireAircraft* aircraft, s32 flags) {
+    *(void**)((u8*)aircraft + 0x5C) = D_00490968;
+    FUN_001344d0(aircraft, 0);
+    if (flags & 1) {
+        FUN_003e6910(aircraft);
+    }
+}
+#else
 extern "C" void FUN_002e6460(u8* self, s32 flags) {
     *(void**)(self + 0x5C) = D_00490968;
     FUN_001344d0(self, 0);
@@ -1540,6 +1556,7 @@ extern "C" void FUN_002e6460(u8* self, s32 flags) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2477,10 +2494,18 @@ void CEmpireAircraft::Render() {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e9970);
 #endif
 
+#ifdef NON_MATCHING
+void FixEmpireAircraft(CEmpireAircraft* aircraft) __asm__("FUN_002e9bd0");
+void FixEmpireAircraft(CEmpireAircraft* aircraft) {
+    FUN_003f46a8((u8*)aircraft + 0x3B0);
+    aircraft->m_bIsDamaged = 0;
+}
+#else
 extern "C" void FUN_002e9bd0(u8* self) {
     FUN_003f46a8(self + 0x3B0);
     *(u64*)(self + 0x260) &= ~0x0200000000000000ULL;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002E9C20);
 
