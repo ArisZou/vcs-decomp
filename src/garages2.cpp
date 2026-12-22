@@ -539,6 +539,23 @@ void* FUN_0040d7a8(void* param_1, u8* param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CMoviePlayer_Init(void) __asm__("FUN_0040d7d8");
+void CMoviePlayer_Init(void) {
+    FUN_001e37c0();
+    FUN_0046a530(0);
+    FUN_0046cb70();
+    FUN_00447548();
+    FUN_004486b0(1);
+    FUN_00447670(0, 1, 2, 1);
+    FUN_003e2ce8(0, 0, 0, 0x280, 0x1E0);
+    FUN_00447ae0(D_00486B08 + 0x6730C0, 0, 0x280, 0xF0, 0, 0, 1);
+    FlushCache(0);
+    FUN_00452dc8();
+    FUN_0045c1d8();
+    FUN_0045c298(1, 0x8000, 0);
+}
+#else
 void FUN_0040d7d8(void) {
     FUN_001e37c0();
     FUN_0046a530(0);
@@ -553,20 +570,42 @@ void FUN_0040d7d8(void) {
     FUN_0045c1d8();
     FUN_0045c298(1, 0x8000, 0);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CMoviePlayer_Shutdown(void) __asm__("FUN_0040d898");
+void CMoviePlayer_Shutdown(void) {
+    FUN_001e3860();
+}
+#else
 void FUN_0040d898(void) {
     FUN_001e3860();
 }
+#endif
 
 void FUN_0040dd30(void* param_1);
 s32 FUN_0040d930(void* param_1, u8* param_2, u8* param_3, u32 param_4, s32 param_5);
 void FUN_0040e008(void);
 
+#ifdef NON_MATCHING
+void CMoviePlayer_Play(const char* path, u32 arg2, s32 skipAfterFrames) __asm__("FUN_0040d8b8");
+void CMoviePlayer_Play(const char* path, u32 arg2, s32 skipAfterFrames) {
+    FUN_0040dd30(const_cast<char*>(path));
+    FUN_0040d930(
+        reinterpret_cast<void*>(D_00486B08 + 0x672F80),
+        reinterpret_cast<u8*>(D_00486B08 + 0x58FF00),
+        reinterpret_cast<u8*>(D_00486B08 + 0x672F48),
+        arg2,
+        skipAfterFrames);
+    FUN_0040e008();
+}
+#else
 void FUN_0040d8b8(void* param_1, u32 param_2, s32 param_3) {
     FUN_0040dd30(param_1);
     FUN_0040d930((void*)(D_00486B08 + 0x672F80), (u8*)(D_00486B08 + 0x58FF00), (u8*)(D_00486B08 + 0x672F48), param_2, param_3);
     FUN_0040e008();
 }
+#endif
 
 void FUN_0040d928(void) {
 }
