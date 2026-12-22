@@ -964,22 +964,60 @@ void func_0022F648(void* self) {
 }
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+struct CEntityCallbackNode {
+    void* m_pOwner;     // 0x00
+    void* m_pUnk04;     // 0x04
+    void* m_pArg3;      // 0x08
+    void* m_pArg1;      // 0x0C
+};
+
+CEntityCallbackNode* InitCallbackNode(CEntityCallbackNode* node, void* arg1, void* arg2, void* arg3) __asm__("FUN_0022f660");
+CEntityCallbackNode* InitCallbackNode(CEntityCallbackNode* node, void* arg1, void* arg2, void* arg3) {
+    FUN_001ec3a8(node, arg1, arg2, arg3, 1);
+    node->m_pArg1 = arg1;
+    node->m_pArg3 = arg3;
+    return node;
+}
+extern "C" {
+#else
 void* FUN_0022f660(void* self, void* a1, void* a2, void* a3) {
     FUN_001ec3a8(self, a1, a2, a3, 1);
     *(void**)((u8*)self + 0xC) = a1;
     *(void**)((u8*)self + 8) = a3;
     return self;
 }
+#endif
 
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/boat", func_0022F6B0);
 
+#ifdef NON_MATCHING
+} // extern "C"
+void DestroyCallbackNode(CEntityCallbackNode* node) __asm__("FUN_0022f6b8");
+void DestroyCallbackNode(CEntityCallbackNode* node) {
+    FUN_001a98f0(node);
+    FUN_001a9930(node->m_pOwner, 0x40);
+}
+extern "C" {
+#else
 void FUN_0022f6b8(void** self) {
     FUN_001a98f0(self);
     FUN_001a9930(*self, 0x40);
 }
+#endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void ResetCallbackNode(void* node) __asm__("FUN_0022f6e8");
+void ResetCallbackNode(void* node) {
+    FUN_001a9910(node);
+}
+extern "C" {
+#else
 void FUN_0022f6e8(void* self) {
     FUN_001a9910(self);
 }
+#endif
 }
