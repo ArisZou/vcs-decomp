@@ -1174,6 +1174,12 @@ s32 FUN_003bacc0(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CGame::CanSeeWaterArea(void) {
+    return (D_00489F7C == 0 || D_00489F7C == 2 || D_00489F7C == 1);
+}
+#else
 s32 FUN_003bacf8(void) {
     return (D_00489F7C == 0 || D_00489F7C == 2 || D_00489F7C == 1);
 }
+#endif

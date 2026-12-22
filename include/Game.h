@@ -14,6 +14,7 @@ public:
     static void InitialiseWhenRestarting(void) __asm__("FUN_003ba478");
     static void Process(void) __asm__("FUN_003ba8d8");
     static s32 CanSeeWaterFromCurrArea(void) __asm__("FUN_003bacc0");
+    static s32 CanSeeWaterArea(void) __asm__("FUN_003bacf8");
 };
 
 #endif /* CGAME_H */
