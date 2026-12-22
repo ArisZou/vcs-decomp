@@ -108,6 +108,7 @@ extern "C" {
     s32 CStreaming_RemoveLoadedVehicle(CStreaming* self) __asm__("FUN_003c8f60");
     s32 FUN_003c9080(CStreaming* self, s32 idx);
     void FUN_003c9090(CStreaming* self, void* pos);
+    void CStreaming_StreamZoneCar(CStreaming* self, void* pos) __asm__("FUN_003c9090");
     void CStreaming_StreamVehiclesAndPeds(CStreaming* self) __asm__("FUN_003c90e8");
     void FUN_003c95d0(CStreaming* self, void* pos);
     s32 FUN_003c9de8(CStreaming* self, u32 flags);
@@ -977,6 +978,15 @@ s32 FUN_003c9080(CStreaming* self, s32 idx) {
     return self->m_vehiclesLoaded[idx];
 }
 
+#ifdef NON_MATCHING
+void CStreaming_StreamZoneCar(CStreaming* self, void* pos) {
+    u8 zone[80];
+    FUN_00368260(D_00488C60, pos, zone);
+    s32 carGroup = FUN_00432788(zone);
+    s32 modelIndex = FUN_00432b38(carGroup);
+    FUN_003c7ed8(self, modelIndex, 4, D_004BDA18);
+}
+#else
 void FUN_003c9090(CStreaming* self, void* pos) {
     u8 zone[80];
     FUN_00368260(D_00488C60, pos, zone);
@@ -984,6 +994,7 @@ void FUN_003c9090(CStreaming* self, void* pos) {
     s32 model = FUN_00432b38(group);
     FUN_003c7ed8(self, model, 4, D_004BDA18);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
