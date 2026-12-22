@@ -1065,6 +1065,19 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036afd0);
 INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036b7e0);
 #endif
 
+#ifdef NON_MATCHING
+void COneSheet::AddToList(COneSheet* list) {
+    m_prev = list;
+    m_next = list->m_next;
+    list->m_next = this;
+    m_next->m_prev = this;
+}
+
+void COneSheet::RemoveFromList(void) {
+    m_next->m_prev = m_prev;
+    m_prev->m_next = m_next;
+}
+#else
 extern "C" void FUN_0036c0c0(u8* node, u8* head) {
     void* next = *(void**)(head + 0x40);
     *(void**)(node + 0x44) = head;
@@ -1077,6 +1090,7 @@ extern "C" void FUN_0036c0e0(u8* node) {
     *(void**)(*(u8**)(node + 0x40) + 0x44) = *(void**)(node + 0x44);
     *(void**)(*(u8**)(node + 0x44) + 0x40) = *(void**)(node + 0x40);
 }
+#endif
 
 #ifdef NON_MATCHING
 void CRubbish::StirUp(CVehicle* veh) {
@@ -1162,6 +1176,12 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036c100);
 #endif
 
+#ifdef NON_MATCHING
+void CRubbish::SetVisibility(s32 visible) {
+    bRubbishInvisible = visible ^ 1;
+}
+#else
 extern "C" void FUN_0036c4e8(s32 enable) {
     D_004CD5B0 = enable ^ 1;
 }
+#endif

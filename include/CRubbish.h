@@ -37,6 +37,7 @@ public:
     static void Update(void) __asm__("FUN_0036afd0");
     static void Render(void) __asm__("FUN_0036b7e0");
     static void StirUp(CVehicle* veh) __asm__("FUN_0036c100");
+    static void SetVisibility(s32 visible) __asm__("FUN_0036c4e8");
 };
 
 #endif /* CRUBBISH_H */
