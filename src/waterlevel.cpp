@@ -143,6 +143,43 @@ extern "C" {
     void FUN_002fc1f0(void);
 }
 
+#ifdef NON_MATCHING
+struct CWaterDataBuffer {
+    u8 m_pad00[0x12C];      // 0x000..0x12B
+    s32 m_bInitialised;     // 0x12C
+    void* m_pBuffer;        // 0x130
+};
+
+extern "C" {
+    void* CWaterDataBuffer_Construct(CWaterDataBuffer* self) __asm__("FUN_00369370");
+    void CWaterDataBuffer_Initialise(CWaterDataBuffer* self) __asm__("FUN_003693a0");
+    void CWaterDataBuffer_StaticInit(s32 init, s32 prio) __asm__("FUN_00369400");
+    void FUN_00369400(s32 init, s32 prio);
+}
+
+extern "C" void* CWaterDataBuffer_Construct(CWaterDataBuffer* self) {
+    FUN_002bb740(self);
+    self->m_bInitialised = 0;
+    self->m_pBuffer = NULL;
+    return self;
+}
+
+extern "C" void CWaterDataBuffer_Initialise(CWaterDataBuffer* self) {
+    if (self->m_pBuffer == NULL) {
+        const s32 bufferSize = 0x7D000;
+        void* buf = FUN_002bd178(bufferSize);
+        self->m_pBuffer = buf;
+        FUN_002bb768(self, buf, bufferSize, 0);
+        self->m_bInitialised = 1;
+    }
+}
+
+extern "C" void CWaterDataBuffer_StaticInit(s32 init, s32 prio) {
+    if (prio == 0xFFFF && init != 0) {
+        CWaterDataBuffer_Construct(reinterpret_cast<CWaterDataBuffer*>(D_006F3DB8));
+    }
+}
+#else
 extern "C" void* FUN_00369370(void* self) {
     FUN_002bb740(self);
     *(s32*)((u8*)self + 0x12C) = 0;
@@ -164,6 +201,7 @@ extern "C" void FUN_00369400(s32 init, s32 prio) {
         FUN_00369370(D_006F3DB8);
     }
 }
+#endif
 
 extern "C" void FUN_00369430(void) {
     FUN_00369400(1, 0xFFFF);
