@@ -364,8 +364,7 @@ void CObject::ProcessControl() {
 
     u16 mi = (u16)m_nModelIndex;
     if ((mi == D_0048A040[0x8A / 2] || mi == D_0048A040[0xBE / 2] || mi == D_0048A040[0xC0 / 2]) &&
-        ((m_nObjectFlags >> 22) & 1) && m_bUsesCollision && (FUN_00408058() & 0x1F) == 10) {
-        m_nFlags1_3 = m_nFlags1_3; // keep flags
+        m_bCollisionDamaged && m_bUsesCollision && (FUN_00408058() & 0x1F) == 10) {
         m_bFlag9 = 0;
         m_bUsesCollision = 0;
         m_bFlag18 = 1;
@@ -398,8 +397,8 @@ void CObject::ProcessControl() {
 
     if (mi == D_0048A040[0xF4 / 2]) {
         typedef s32 (*IsVisibleFn)(CObject*);
-        IsVisibleFn fn = *(IsVisibleFn*)((u8*)m_vtable + 0x14);
-        if (fn(this) == 0) {
+        IsVisibleFn* vtable = (IsVisibleFn*)m_vtable;
+        if (vtable[0x14 / sizeof(IsVisibleFn)](this) == 0) {
             f32 xySpeed = sqrtf_inline(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                                        m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y);
             f32 damp = FUN_0044aa28(0.95f, D_004CD110);
