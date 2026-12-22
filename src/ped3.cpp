@@ -5097,9 +5097,15 @@ void FUN_00214a90(u8* ped, u16 a, s32 time) {
 }
 #endif
 
+#ifdef NON_MATCHING
+u16 CPed::GetField77C() const {
+    return m_nField77C;
+}
+#else
 u16 FUN_00214ac0(u8* ped) {
     return *(u16*)(ped + 0x77c);
 }
+#endif
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped3", func_00214AC8);
 
@@ -5222,6 +5228,17 @@ void CPed::KnockPedUpBySpecialCar(CSpecialCarEntity* car) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00214bc0);
 #endif
 
+#ifdef NON_MATCHING
+void CPed::SetField78B() {
+    m_nField78B = 2;
+}
+
+void ResetPedSubsystems() __asm__("FUN_00215160");
+void ResetPedSubsystems() {
+    FUN_003cbb98(0, 6);
+    FUN_003cba50(0);
+}
+#else
 void FUN_00215150(u8* ped) {
     *(u8*)(ped + 0x78b) = 2;
 }
@@ -5230,6 +5247,7 @@ void FUN_00215160(void) {
     FUN_003cbb98(0, 6);
     FUN_003cba50(0);
 }
+#endif
 
 void FUN_00215188(void) {
 }

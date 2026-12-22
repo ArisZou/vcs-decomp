@@ -1206,6 +1206,8 @@ public:
     void SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);
     void SetObjective(s32 newObj, const CVectorPad& dest);
     void ClearObjective() __asm__("FUN_003bc778");
+    u16 GetField77C() const __asm__("FUN_00214ac0");
+    void SetField78B() __asm__("FUN_00215150");
     void RestorePreviousState() __asm__("FUN_00392f10");
     void SetFlee(const CVector2D& from, s32 time) __asm__("FUN_00205a68");
     void SetFlee(CEntity* fleeFrom, s32 time) __asm__("FUN_00205c20");
