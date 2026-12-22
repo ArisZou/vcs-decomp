@@ -414,6 +414,31 @@ void FUN_0040d648(u16* param_1) {
 }
 #endif
 
+#ifdef NON_MATCHING
+struct PlayerVehicleStateView {
+    u8 pad00[0x354];
+    s32 m_nState;
+};
+
+struct PlayerPedPosView {
+    u8 pad00[0x38];
+    f32 m_fPosZ;
+    u8 pad3C[0x444];
+    PlayerVehicleStateView* m_pVehicle;
+};
+
+void ClampPosZToPlayer(CVector* pos) __asm__("FUN_0040d678");
+void ClampPosZToPlayer(CVector* pos) {
+    PlayerPedPosView* ped = reinterpret_cast<PlayerPedPosView*>(FUN_0024a430());
+    f32 targetZ = (ped->m_fPosZ - 1.04f) + 0.3f;
+    PlayerVehicleStateView* vehicle = ped->m_pVehicle;
+    if (vehicle == NULL || vehicle->m_nState == 0) {
+        if (pos->z < targetZ - 1.0f || pos->z > targetZ + 1.0f) {
+            pos->z = targetZ;
+        }
+    }
+}
+#else
 void FUN_0040d678(u8* param_1) {
     u8* ped = FUN_0024a430();
     f32 target = (*(f32*)(ped + 0x38) - 1.04f) + 0.3f;
@@ -425,18 +450,37 @@ void FUN_0040d678(u8* param_1) {
         }
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", func_0040D710);
 
+#ifdef NON_MATCHING
+struct VirtualDispatchView {
+    u8 pad00[0x08];
+    void (**m_vtable)(void*);
+};
+
+void CallVtableSlot8(VirtualDispatchView* obj) __asm__("FUN_0040d718");
+void CallVtableSlot8(VirtualDispatchView* obj) {
+    obj->m_vtable[8](obj);
+}
+#else
 void FUN_0040d718(u8* param_1) {
     void** vtbl = *(void***)(param_1 + 8);
     ((void (*)(void*))vtbl[8])(param_1);
 }
+#endif
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+void NoOpStub(void) __asm__("FUN_0040d740");
+void NoOpStub(void) {
+}
+#else
 void FUN_0040d740(void) {
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", func_0040D748);
