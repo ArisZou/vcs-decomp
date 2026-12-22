@@ -654,7 +654,10 @@ public:
     inline bool IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) {
         return ((bool (*)(CVehicle*, u32, CVectorPad*))((void**)m_vtable)[0xB4 / 4])(this, component, doorOffset) != 0;
     }
+    s32 IsDriver(s32 modelIndex) __asm__("FUN_003e9540");
     void KillPedsInVehicle(void) __asm__("FUN_003e9568");
+    s32 HasAnyPassenger(void) __asm__("FUN_003e9700");
+    s32 IsOpenTopVehicle(void) __asm__("FUN_003e9768");
     bool IsUpsideDown(void) __asm__("FUN_003e9878");
     bool IsOnItsSide(void) __asm__("FUN_003e98c8");
     bool CanPedEnterCar(void) __asm__("FUN_003e99d0");

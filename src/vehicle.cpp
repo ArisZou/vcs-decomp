@@ -1647,6 +1647,19 @@ s32 FUN_003e9520(void* self, void* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+s32 CVehicle::IsDriver(s32 modelIndex) {
+    if (m_pDriver != NULL) {
+        if (m_pDriver->m_nModelIndex == modelIndex) {
+            return 1;
+        }
+    }
+    return 0;
+}
+extern "C" {
+#else
 s32 FUN_003e9540(void* self, s32 modelIndex) {
     void* drv = *(void**)((u8*)self + 0x384);
     if (drv != 0) {
@@ -1655,6 +1668,7 @@ s32 FUN_003e9540(void* self, s32 modelIndex) {
     return 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -1701,6 +1715,40 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9568);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+s32 CVehicle::HasAnyPassenger(void) {
+    for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
+        if (GetPassenger(i) != NULL) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 CVehicle::IsOpenTopVehicle(void) {
+    switch (m_nModelIndex) {
+        case -0x3e0:
+        case -0x3a7:
+        case -0x3a6:
+        case 0xbf:
+        case 0xc1:
+        case 0xc2:
+        case 0xcc:
+        case 0xcf:
+        case 0xdb:
+        case 0xe3:
+        case 0xea:
+        case 0xf4:
+        case 0x10c:
+            return 1;
+        default:
+            return 0;
+    }
+}
+extern "C" {
+#else
 s32 FUN_003e9700(void* self) {
     u8* pu = (u8*)self;
     for (s32 i = 0; i < (s32)pu[0x235]; i++) {
@@ -1731,6 +1779,7 @@ s32 FUN_003e9768(void* self) {
             return 0;
     }
 }
+#endif
 
 s32 FUN_003e9840(void* self) {
     switch ((u32)*(s16*)((u8*)self + 0x56)) {
