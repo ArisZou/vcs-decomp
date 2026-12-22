@@ -88,14 +88,15 @@ extern "C" {
     void CFireManager_Init(s32 bInit, s32 nFlags) __asm__("FUN_002bf140");
     void CFireManager_Reset() __asm__("FUN_002bf188");
     CRect* CRect_Ctor(CRect* rect) __asm__("FUN_002bf1a8");
+    CRect* CRect_Init(CRect* rect, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_002bf1d8");
 #else
     void FUN_002bf080(CFireManager* self);
     void FUN_002bf0e0(CFireManager* self);
     void FUN_002bf140(s32 a0, s32 a1);
     void FUN_002bf188();
     CRect* FUN_002bf1a8(CRect* r);
-#endif
     CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
+#endif
 }
 
 static inline f32 sqrtf(f32 x) {
@@ -987,7 +988,16 @@ extern "C" CRect* FUN_002bf1a8(CRect* r) {
 }
 #endif
 
-// 0x002bf1d8
+// 0x002bf1d8: CRect::CRect(f32 left, f32 bottom, f32 right, f32 top)
+#ifdef NON_MATCHING
+extern "C" CRect* CRect_Init(CRect* rect, f32 left, f32 bottom, f32 right, f32 top) {
+    rect->left = left;
+    rect->bottom = bottom;
+    rect->right = right;
+    rect->top = top;
+    return rect;
+}
+#else
 extern "C" CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 top) {
     r->left = left;
     r->bottom = bottom;
@@ -995,5 +1005,6 @@ extern "C" CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 to
     r->top = top;
     return r;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/fire", func_002BF1F0);
