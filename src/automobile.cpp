@@ -1366,6 +1366,33 @@ void CAutomobile::ProcessOpenDoorInternal(u32 component, u32 anim, f32 time) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00135f90);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool CAutomobile::IsDoorReadyInternal(s32 door) {
+    if (FUN_002f4630(&m_aDoors[door]) != 0) {
+        return true;
+    }
+    if (IsDoorMissingV(door)) {
+        return true;
+    }
+    u8 mask = 0;
+    switch (door) {
+    case DOOR_REAR_LEFT:
+        mask = CAR_DOOR_FLAG_LR;
+        break;
+    case DOOR_FRONT_LEFT:
+        mask = CAR_DOOR_FLAG_LF;
+        break;
+    case DOOR_REAR_RIGHT:
+        mask = CAR_DOOR_FLAG_RR;
+        break;
+    case DOOR_FRONT_RIGHT:
+        mask = CAR_DOOR_FLAG_RF;
+        break;
+    }
+    return (m_nGettingInDoorFlags & mask) == 0;
+}
+#else
 extern "C" s32 FUN_00136688(CAutomobile* self, s32 door) {
     typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);
     if (FUN_002f4630(&self->m_aDoors[door]) != 0) {
@@ -1391,7 +1418,17 @@ extern "C" s32 FUN_00136688(CAutomobile* self, s32 door) {
     }
     return (*((u8*)self + 0x233) & mask) == 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool CAutomobile::IsDoorFullyOpenInternal(s32 door) {
+    if (FUN_002f4670(&m_aDoors[door]) != 0 || IsDoorMissingV(door)) {
+        return true;
+    }
+    return false;
+}
+#else
 extern "C" s32 FUN_00136748(CAutomobile* self, s32 door) {
     typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);
     if (FUN_002f4670(&self->m_aDoors[door]) != 0 ||
@@ -1400,6 +1437,7 @@ extern "C" s32 FUN_00136748(CAutomobile* self, s32 door) {
     }
     return 0;
 }
+#endif
 
 extern "C" {
 
@@ -1859,6 +1897,23 @@ void CAutomobile::TellPlaneToGoToCoors(f32 x, f32 y, f32 z, u8 speed) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137d80);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::SetBumperDamage(s32 component, s32 panel, bool noFlyingComponents) {
+    s32 status = m_damageManager.GetPanelStatus(panel);
+    if (m_aCarNodes[component] == NULL) {
+        return;
+    }
+    if (status == PANEL_STATUS_SMASHED1) {
+        SetComponentVisibility(static_cast<RwFrame*>(m_aCarNodes[component]), 2);
+    } else if (status == PANEL_STATUS_MISSING) {
+        if (!noFlyingComponents) {
+            SpawnFlyingComponent(component, 0);
+        }
+        SetComponentVisibility(static_cast<RwFrame*>(m_aCarNodes[component]), 0);
+    }
+}
+#else
 extern "C" void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) {
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
     u8 status = (u8)FUN_003f4778(&self->m_damageManager, panel);
@@ -1874,6 +1929,7 @@ extern "C" void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFl
         FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
     }
 }
+#endif
 
 extern "C" void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) {
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);

@@ -857,6 +857,9 @@ public:
     CObject* SpawnFlyingComponent(s32 component, u32 type) __asm__("FUN_00138280");
     void TellHeliToGoToCoors(f32 x, f32 y, f32 z, u8 speed) __asm__("FUN_00137c78");
     void TellPlaneToGoToCoors(f32 x, f32 y, f32 z, u8 speed) __asm__("FUN_00137d80");
+    bool IsDoorReadyInternal(s32 door) __asm__("FUN_00136688");
+    bool IsDoorFullyOpenInternal(s32 door) __asm__("FUN_00136748");
+    void SetBumperDamage(s32 component, s32 panel, bool noFlyingComponents) __asm__("FUN_00137e28");
     void SetDoorDamage(s32 component, s32 door, bool noFlyingComponents) __asm__("FUN_00137ff8");
     void SetPanelDamage(s32 component, s32 panel, bool noFlyingComponents) __asm__("FUN_00137ee0");
     void SetComponentVisibility(RwFrame* frame, u32 flags) __asm__("FUN_003f2340");
