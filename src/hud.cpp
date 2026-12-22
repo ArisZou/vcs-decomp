@@ -1602,6 +1602,27 @@ f32 FUN_0031f2e0(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CHud_UpdateHudAlpha(CHud* hud) __asm__("FUN_0031f2f0");
+void CHud_UpdateHudAlpha(CHud* hud) {
+    if (hud->m_nHudFadeTimer == 0) {
+        if (hud->m_HudAlpha < 0xD1) {
+            hud->m_HudAlpha += 8;
+            if (hud->m_HudAlpha > 0xD1) {
+                hud->m_HudAlpha = 0xD1;
+            }
+        }
+    } else {
+        hud->m_nHudFadeTimer -= 1;
+        if (hud->m_HudAlpha > 100) {
+            hud->m_HudAlpha -= 8;
+            if (hud->m_HudAlpha < 100) {
+                hud->m_HudAlpha = 100;
+            }
+        }
+    }
+}
+#else
 void FUN_0031f2f0(u8* hud) {
     if (*(s32*)(hud + 0x2C18) == 0) {
         if (hud[0x2C0C] < 0xD1) {
@@ -1621,19 +1642,37 @@ void FUN_0031f2f0(u8* hud) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud", func_0031F360);
 
+#ifdef NON_MATCHING
+void CHud_SetFontTitleStyle(void) __asm__("FUN_0031f368");
+void CHud_SetFontTitleStyle(void) {
+    FUN_003f4000(1);
+    FUN_003f3c30();
+    FUN_003f41e0(0x14);
+    FUN_003f40b0(0.6f);
+}
+#else
 void FUN_0031f368(void) {
     FUN_003f4000(1);
     FUN_003f3c30();
     FUN_003f41e0(0x14);
     FUN_003f40b0(0.6f);
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 CHud_GetDrawRadar(CHud* hud) __asm__("FUN_0031f3a8");
+s32 CHud_GetDrawRadar(CHud* hud) {
+    return hud->m_bDrawRadar;
+}
+#else
 s32 FUN_0031f3a8(u8* hud) {
     return *(s32*)(hud + 0x242C);
 }
+#endif
 
 void FUN_0031f3b0(u8* hud, s32 val) {
     *(s32*)(hud + 0x242C) = val;
