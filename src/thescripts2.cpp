@@ -393,6 +393,12 @@ extern "C" {
     bool FUN_0025d338(s16 index);
     bool FUN_0025d368(s16 index, u32 bit);
     s32 FUN_0025d428(s16 index);
+    bool FUN_0025d470(s16 index);
+    void FUN_0025d4c8(s16 index);
+    void FUN_0025d550(s16 index);
+    void FUN_0025d578(s16 index);
+    bool FUN_0025d5b0(s32 index);
+    s32 FUN_0025d5c8(f32* pos);
 #endif
     void SetTargetCarForMissonGarage(s16 index, CVehicle* vehicle) __asm__("FUN_0025d228");
     void SetVehicleForSSGarage(bool state, s16 index, CSSVehicle* pSSVehicle) __asm__("FUN_0025d2a8");
@@ -400,13 +406,13 @@ extern "C" {
     bool HasCarBeenDroppedOffYet(s16 index) __asm__("FUN_0025d338");
     bool HasImportExportGarageCollectedThisCar(s16 index, u32 bit) __asm__("FUN_0025d368");
     bool IsGarageOpen(s16 index) __asm__("FUN_0025d428");
-    bool FUN_0025d470(s16 index);
+    bool IsGarageClosed(s16 index) __asm__("FUN_0025d470");
     s32 FUN_0025d4a0(s16 index);
-    void FUN_0025d4c8(s16 index);
-    void FUN_0025d550(s16 index);
-    void FUN_0025d578(s16 index);
-    bool FUN_0025d5b0(s32 index);
-    s32 FUN_0025d5c8(f32* pos);
+    void SetGarageDoorToRotate(s16 index) __asm__("FUN_0025d4c8");
+    void DeActivateGarage(s16 index) __asm__("FUN_0025d550");
+    s32 IsThisCarWithinGarageArea(s16 index, CEntity* vehicle) __asm__("FUN_0025d578");
+    bool HasCarBeenCrushed(s32 handle) __asm__("FUN_0025d5b0");
+    bool IsPointInAGarageCameraZone(const CVectorPad* pos) __asm__("FUN_0025d5c8");
     u32 FUN_0025d6b8(void);
     void FUN_0025d6c8(void);
     f32 FUN_0025d740(s32 model);
@@ -2277,6 +2283,8 @@ void CGarage_TidyUpGarageClose(CGarage* garage) __asm__("FUN_00425268");
 void CGarage_RefreshDoorPointers(CGarage* garage, s32 create) __asm__("FUN_00424490");
 void CGarage_UpdateDoorsHeight(CGarage* garage) __asm__("FUN_00423fe8");
 void CGarage_UpdateCrusherAngle(CGarage* garage) __asm__("FUN_00424350");
+s32 CGarage_IsEntityEntirelyInside3D(f32 margin, CGarage* garage, CEntity* ent) __asm__("FUN_00422b18");
+s32 CGarage_IsPointInsideGarageWithMargin(f32 margin, CGarage* garage, const CVectorPad& pos) __asm__("FUN_004257c8");
 #endif
 
 #ifdef NON_MATCHING
@@ -2419,7 +2427,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
         pos[0], pos[1], pos[2] + 4.0f,
         10, 0
     );
-    FUN_0025d550(idx);
+    DeActivateGarage(idx);
     CGarage* garage = &gScriptGarages[idx];
     garage->m_bSSGarageAcceptedVehicle = 0;
     garage->m_bSSGarageStateChanging = 0;
@@ -2811,10 +2819,16 @@ s32 FUN_0025d428(s16 index) {
 __asm__(".balign 8\n");
 #endif
 
+#ifdef NON_MATCHING
+bool IsGarageClosed(s16 index) {
+    return gScriptGarages[index].m_eGarageState == GS_FULLYCLOSED;
+}
+#else
 bool FUN_0025d470(s16 index) {
     return D_0050DF80[index * 0xD0 + 0x3E] == 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025D498);
 
@@ -2827,51 +2841,63 @@ s32 FUN_0025d4a0(s16 index) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_0025d4c8(s16 index) {
-    u8* g = D_0050DF80 + index * 0xD0;
-    if (*(s32*)(g + 0x60) == 0) {
-        *(s32*)(g + 0x60) = 1;
-        *(f32*)(g + 0xA0) = *(f32*)(g + 0xA0) * 0.5f - 0.1f;
-        *(f32*)(g + 0x9C) = MinF(*(f32*)(g + 0x9C), *(f32*)(g + 0xA0));
-        FUN_00423fe8(g);
+void SetGarageDoorToRotate(s16 index) {
+    CGarage* garage = &gScriptGarages[index];
+    if (!garage->m_bRotatedDoor) {
+        garage->m_bRotatedDoor = 1;
+        garage->m_fDoorHeight = garage->m_fDoorHeight * 0.5f - 0.1f;
+        garage->m_fDoorPos = MinF(garage->m_fDoorPos, garage->m_fDoorHeight);
+        CGarage_UpdateDoorsHeight(garage);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d4c8);
 #endif
 
+#ifdef NON_MATCHING
+void DeActivateGarage(s16 index) {
+    gScriptGarages[index].m_bDeactivated = 1;
+}
+#else
 void FUN_0025d550(s16 index) {
     ((CGarage*)D_0050DF80)[index].m_bDeactivated = 1;
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+s32 IsThisCarWithinGarageArea(s16 index, CEntity* vehicle) {
+    return CGarage_IsEntityEntirelyInside3D(0.0f, &gScriptGarages[index], vehicle);
+}
+#else
 void FUN_0025d578(s16 index) {
     FUN_00422b18(D_0050DF80 + index * 0xD0, 0.0f);
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+bool HasCarBeenCrushed(s32 handle) {
+    return D_00487460 == handle;
+}
+#else
 bool FUN_0025d5b0(s32 index) {
     return D_00487460 == index;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-s32 FUN_0025d5c8(f32* pos) {
-    f32 v[4];
+bool IsPointInAGarageCameraZone(const CVectorPad* pos) {
     for (s32 i = 0; i < 32; i++) {
-        u8* g = D_0050DF80 + i * 0xD0;
-        u8 type = g[0x3D];
-        if ((type > 5 && type < 9) || type == 0x14 || (type < 9 && type != 0)) {
-            v[0] = pos[0];
-            v[1] = pos[1];
-            v[2] = pos[2];
-            v[3] = pos[3];
-            if (FUN_004257c8(0.5f, g, v) != 0) {
-                return 1;
+        CGarage* garage = &gScriptGarages[i];
+        if (garage->m_eGarageType != 0) {
+            if (CGarage_IsPointInsideGarageWithMargin(0.5f, garage, *pos) != 0) {
+                return true;
             }
         }
     }
-    return 0;
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d5c8);
