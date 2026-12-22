@@ -193,6 +193,9 @@ extern "C" {
     void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup* self) __asm__("FUN_00253a10");
     void CMissionCleanup_RemoveEntityFromList(CMissionCleanup* self, s32 handle, u8 type, void* pScript, s32 bDontRemove) __asm__("FUN_00253de0");
     void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) __asm__("FUN_00253f98");
+#ifdef NON_MATCHING
+    void CUpsideDownCarCheck_Init(CUpsideDownCarCheck* self) __asm__("FUN_00254440");
+#endif
     void FUN_00254440(CUpsideDownCarCheck* self);
     s32 CUpsideDownCarCheck_IsCarUpsideDown(CUpsideDownCarCheck* self, s32 carHandle) __asm__("FUN_00254480");
     void CUpsideDownCarCheck_UpdateTimers(CUpsideDownCarCheck* self) __asm__("FUN_00254580");
@@ -533,12 +536,22 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00253de0);
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00253f98);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CUpsideDownCarCheck_Init(CUpsideDownCarCheck* self) {
+    for (u16 i = 0; i < 6; i++) {
+        self->m_sCars[i].m_nVehicleIndex = -1;
+        self->m_sCars[i].m_nTime = 0;
+    }
+}
+#else
 void FUN_00254440(CUpsideDownCarCheck* self) {
     for (u16 i = 0; i < 6; i++) {
         self->m_sCars[i].m_nVehicleIndex = -1;
         self->m_sCars[i].m_nTime = 0;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -588,6 +601,36 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254580);
 INCLUDE_ASM("asm/nonmatchings/thescripts", func_00254678);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CUpsideDownCarCheck_AddCarToCheck(CUpsideDownCarCheck* self, s32 carHandle) __asm__("FUN_00254680");
+void CUpsideDownCarCheck_RemoveCarFromCheck(CUpsideDownCarCheck* self, s32 carHandle) __asm__("FUN_002546f0");
+
+void CUpsideDownCarCheck_AddCarToCheck(CUpsideDownCarCheck* self, s32 carHandle) {
+    u16 i = 0;
+    while (i < 6) {
+        i++;
+    }
+    i = 0;
+    while (i < 6) {
+        if (self->m_sCars[i].m_nVehicleIndex < 0) {
+            break;
+        }
+        i++;
+    }
+    self->m_sCars[i].m_nVehicleIndex = carHandle;
+    self->m_sCars[i].m_nTime = 0;
+}
+
+void CUpsideDownCarCheck_RemoveCarFromCheck(CUpsideDownCarCheck* self, s32 carHandle) {
+    for (u16 i = 0; i < 6; i++) {
+        if (self->m_sCars[i].m_nVehicleIndex == carHandle) {
+            self->m_sCars[i].m_nVehicleIndex = -1;
+            self->m_sCars[i].m_nTime = 0;
+        }
+    }
+}
+#else
 void FUN_00254680(CUpsideDownCarCheck* self, s32 carHandle) {
     u16 i = 0;
     while (i < 6) i++;
@@ -608,6 +651,7 @@ void FUN_002546f0(CUpsideDownCarCheck* self, s32 carHandle) {
         }
     }
 }
+#endif
 
 bool FUN_00254738(CUpsideDownCarCheck* self, s32 carHandle) {
     for (u16 i = 0; i < 6; i++) {
