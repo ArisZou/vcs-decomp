@@ -1423,11 +1423,14 @@ public:
     void KeepAreaAroundPlayerClear() __asm__("FUN_00237c30");
     CPlayerInfo* GetPlayerInfoForThisPlayerPed() __asm__("FUN_00237fb0");
     void ProcessPedStateC() __asm__("FUN_00237fc8");
+    void IncrementPedTemper(s64 allowCycle) __asm__("FUN_00237ff8");
+    void ClearAdrenaline() __asm__("FUN_00238038");
     void FindNewAttackPoints() __asm__("FUN_00238078");
     void UpdateMeleeAttackers() __asm__("FUN_00238bb0");
     void GetMeleeAttackCoords(CVectorPad& coords, s8 dir, f32 dist) __asm__("FUN_00238eb8");
     void RemovePedFromMeleeList(CPed* ped) __asm__("FUN_00238ff0");
     void SetNearbyPedsToInteractWithPlayer() __asm__("FUN_00239040");
+    u8* GetPlayerFlagsD12() __asm__("FUN_002393a0");
     s32 IsPowerupActive() __asm__("FUN_002393a8");
     void ClearPowerupEffects() __asm__("FUN_00239450");
     void StartFreeAim() __asm__("FUN_002394d8");

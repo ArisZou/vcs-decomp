@@ -3365,6 +3365,20 @@ extern "C" void FUN_00237fc8(void* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CPlayerPed::IncrementPedTemper(s64 allowCycle) {
+    CPedStats* stats = m_pedStats;
+    if (stats->m_temper < 0x34) {
+        stats->m_temper++;
+    } else if (allowCycle != 0) {
+        if (stats->m_temper < 0x37) {
+            stats->m_temper++;
+        } else {
+            stats->m_temper = 0x2E;
+        }
+    }
+}
+#else
 extern "C" void FUN_00237ff8(void* ped, s64 flag) {
     u8* data = *(u8**)((u8*)ped + 0x554);
     if ((s8)data[0x17] < 0x34) {
@@ -3377,7 +3391,16 @@ extern "C" void FUN_00237ff8(void* ped, s64 flag) {
         }
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CPlayerPed::ClearAdrenaline() {
+    if (m_bAdrenalineActive && m_nAdrenalineTime != 0) {
+        m_nAdrenalineTime = 0;
+        CTimer::ms_fTimeScale = 1.0f;
+    }
+}
+#else
 extern "C" void FUN_00238038(void* ped) {
     u8* p = (u8*)ped;
     if ((*(u64*)(p + 0xCC8) & 0x80000000000ULL) && *(s32*)(p + 0xC88) != 0) {
@@ -3385,6 +3408,7 @@ extern "C" void FUN_00238038(void* ped) {
         D_004CD168 = 1.0f;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPlayerPed::FindNewAttackPoints() {
@@ -3678,9 +3702,15 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00239040);
 
 INCLUDE_ASM("asm/nonmatchings/playerped", func_00239398);
 
+#ifdef NON_MATCHING
+u8* CPlayerPed::GetPlayerFlagsD12() {
+    return &m_nPlayerFlagsD12;
+}
+#else
 extern "C" void* FUN_002393a0(void* ped) {
     return (u8*)ped + 0xD12;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CPlayerPed::IsPowerupActive() {
