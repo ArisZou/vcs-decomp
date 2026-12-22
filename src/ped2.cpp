@@ -5226,10 +5226,19 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00203ba0);
 #endif
 
 // 0x00203ce8
+#ifdef NON_MATCHING
+} // extern "C"
+void CPed::StopLooking() {
+    RestorePreviousState();
+    ClearLookFlag();
+}
+extern "C" {
+#else
 void FUN_00203ce8(u8* ped) {
     FUN_00392f10(ped);
     FUN_001f0e48(ped);
 }
+#endif
 
 // 0x00203d18
 #ifdef NON_MATCHING
@@ -5261,6 +5270,20 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00203d18);
 #endif
 
 // 0x00203e30
+#ifdef NON_MATCHING
+} // extern "C"
+bool CPed::Look() {
+    if (m_nPedState == PED_FIGHT) {
+        return false;
+    }
+    f32 rate = 5.0f;
+    if (m_nPedState == 0x16 || m_nPedState == 0x10) {
+        rate = 1.0f;
+    }
+    return TurnBodyToPos(rate, &m_pLookTarget->m_matrix.pos, 0);
+}
+extern "C" {
+#else
 bool FUN_00203e30(u8* ped) {
     CPed* self = reinterpret_cast<CPed*>(ped);
     if (self->m_nPedState == CPed::PED_FIGHT) {
@@ -5272,6 +5295,7 @@ bool FUN_00203e30(u8* ped) {
     }
     return self->TurnBodyToPos(rate, &self->m_pLookTarget->m_matrix.pos, 0);
 }
+#endif
 
 // 0x00203e90
 #ifdef NON_MATCHING
@@ -5449,10 +5473,19 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002044e0);
 #endif
 
 // 0x002045b0
+#ifdef NON_MATCHING
+} // extern "C"
+void CPed::StopSeeking() {
+    SetMoveState(PEDMOVE_STILL);
+    SetMoveAnim(0);
+}
+extern "C" {
+#else
 void FUN_002045b0(u8* ped) {
     FUN_001ef918(ped, 1);
     (*(void (**)(u8*, s32))(*(u8**)(ped + 0x5C) + 0x80))(ped, 0);
 }
+#endif
 
 // 0x002045f0
 #ifdef NON_MATCHING
