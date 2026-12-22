@@ -162,9 +162,15 @@ extern "C" {
     void FUN_002801b8(void);
     void FUN_002801d8(void);
     void FUN_00280450(u8*);
+#ifdef NON_MATCHING
+    s32 IsSkipCutsceneJustPressed(void) __asm__("FUN_00280478");
+    void SpawnVehicleCheat_F6(void) __asm__("FUN_00282150");
+    void SpawnVehicleCheat_F1(void) __asm__("FUN_00282170");
+#else
     s32 FUN_00280478(void);
     void FUN_00282150(void);
     void FUN_00282170(void);
+#endif
     void BlowUpCarsCheat(void) __asm__("FUN_00282190");
     void MayhemCheat(void) __asm__("FUN_002822b8");
     void EverybodyAttacksPlayerCheat(void) __asm__("FUN_002823d0");
@@ -766,6 +772,12 @@ void FUN_00280450(u8* p) {
 __asm__(".balign 8\n");
 #endif
 
+#ifdef NON_MATCHING
+s32 IsSkipCutsceneJustPressed(void) {
+    CPad* pad = CPad::GetPad(0);
+    return pad->NewState.Cross != 0 && pad->OldState.Cross == 0;
+}
+#else
 s32 FUN_00280478(void) {
     u8* pad = FUN_002852a8(0);
     bool b = false;
@@ -775,6 +787,7 @@ s32 FUN_00280478(void) {
     return b;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 CObject* CCutsceneMgr::GetCutsceneObject(s32 index) {
@@ -1498,15 +1511,27 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281d90);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_00282148);
 
+#ifdef NON_MATCHING
+void SpawnVehicleCheat_F6(void) {
+    VehicleCheat(0xF6);
+}
+#else
 void FUN_00282150(void) {
     FUN_00281d90(0xf6);
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+void SpawnVehicleCheat_F1(void) {
+    VehicleCheat(0xF1);
+}
+#else
 void FUN_00282170(void) {
     FUN_00281d90(0xf1);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 #define SHOW_CHEAT_MSG(key) \
