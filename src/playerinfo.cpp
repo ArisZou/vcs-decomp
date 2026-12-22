@@ -120,6 +120,8 @@ void FUN_00248d48(CPlayerInfo* p, u8* veh);
 // Named external helpers used by CPlayerInfo::Process. The asm labels keep the
 // original retail symbol linkage while giving the C++ code proper names.
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
+CEntity* FindPlayerEntity(void) __asm__("FUN_0024a350");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
 s32 FloatToInt(f32 value) __asm__("FUN_0030c984");
@@ -1160,6 +1162,20 @@ CVectorPad FUN_0024a150(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CVectorPad* FindPlayerSpeed(void) {
+    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    CPed* ped = players[D_004CD128].m_pPed;
+    if (ped->IsInVehicle()) {
+        CVehicle* veh = ped->m_pMyVehicle;
+        if (veh != NULL) {
+            return &veh->m_vecFrictionMoveSpeed;
+        }
+    }
+    return &ped->m_vecFrictionMoveSpeed;
+}
+#else
 void* FUN_0024a238(void) {
     if (FUN_00219d50(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190)) != 0) {
         u8* veh = *(u8**)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x480);
@@ -1169,7 +1185,19 @@ void* FUN_0024a238(void) {
     }
     return *(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x140;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CVehicle* FindPlayerVehicle(void) {
+    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    CPed* ped = players[D_004CD128].m_pPed;
+    if (ped == NULL || !ped->IsInVehicle()) {
+        return NULL;
+    }
+    return ped->m_pMyVehicle;
+}
+#else
 void* FUN_0024a2d0(void) {
     u8* ped = *(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190);
     if (ped == NULL) {
@@ -1180,7 +1208,22 @@ void* FUN_0024a2d0(void) {
     }
     return *(void**)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x480);
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CEntity* FindPlayerEntity(void) {
+    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    CPed* ped = players[D_004CD128].m_pPed;
+    if (ped->IsInVehicle()) {
+        CVehicle* veh = ped->m_pMyVehicle;
+        if (veh != NULL) {
+            return (CEntity*)veh;
+        }
+    }
+    return (CEntity*)ped;
+}
+#else
 void* FUN_0024a350(void) {
     if (FUN_00219d50(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190)) != 0) {
         u8* veh = *(u8**)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x480);
@@ -1190,6 +1233,7 @@ void* FUN_0024a350(void) {
     }
     return *(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190);
 }
+#endif
 
 void* FUN_0024a3e0(void) {
     if (FUN_0024a2d0() != NULL && *(s32*)((u8*)FUN_0024a2d0() + 0x354) == 3) {
