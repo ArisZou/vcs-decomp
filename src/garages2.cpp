@@ -2115,6 +2115,45 @@ void GaragesNode_ClearList(GaragesNode* node, s32 listIndex) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004108c8);
 #endif
 
+struct CMenuPageView {
+    u8 pad00[0x3C];
+    void* m_pFocusedWidget; // 0x3C
+};
+
+struct CMenuWidget {
+    u8 pad00[0x2C];
+    s32 m_nOptionId; // 0x2C
+};
+
+#ifdef NON_MATCHING
+s32 MenuWidget_IsFocused(CMenuWidget* widget) __asm__("FUN_004109a0");
+s32 MenuWidget_IsFocused(CMenuWidget* widget) {
+    void* manager = FUN_00471400();
+    CMenuPageView* page = reinterpret_cast<CMenuPageView*>(FUN_003b5ba8(manager));
+    return page->m_pFocusedWidget == widget;
+}
+
+void MenuWidget_SetOptionValue(CMenuWidget* widget, s32 value) __asm__("FUN_004109d8");
+void MenuWidget_SetOptionValue(CMenuWidget* widget, s32 value) {
+    if (widget->m_nOptionId != 0) {
+        if (D_0048F3D0 == 0) {
+            FUN_00470fa8();
+        }
+        FUN_002aef38(D_0048F3D0, widget->m_nOptionId, value);
+    }
+}
+
+s32 MenuWidget_GetOptionValue(CMenuWidget* widget, s32 arg) __asm__("FUN_00410a40");
+s32 MenuWidget_GetOptionValue(CMenuWidget* widget, s32 arg) {
+    if (widget->m_nOptionId == 0) {
+        return -1;
+    }
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    return FUN_002ae958(D_0048F3D0, widget->m_nOptionId, arg);
+}
+#else
 s32 FUN_004109a0(u8* param_1) {
     void* p = FUN_00471400();
     u8* v = FUN_003b5ba8(p);
@@ -2139,6 +2178,7 @@ s32 FUN_00410a40(u8* param_1, s32 param_2) {
     }
     return FUN_002ae958(D_0048F3D0, *(s32*)(param_1 + 0x2C), param_2);
 }
+#endif
 
 static inline void FreeStr(u8* s[4]) {
     if (s[0] != NULL) {
