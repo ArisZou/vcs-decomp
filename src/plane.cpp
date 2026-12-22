@@ -203,6 +203,57 @@ void FUN_003f4bc0(void* self, s32 idx, u32 status);
 s32 FUN_003f4bf0(void* self, s32 idx);
 s32 FUN_003f4c08(void* self, u8 idx);
 
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool CDamageManager::GetComponentGroup(s32 component, u32* group, u8* subComp) {
+    *subComp = 0xFE;
+    if (component >= 0xB) {
+        *group = (component >= 0x10) ? 0 : 5;
+        *subComp = component - 0xB;
+        return true;
+    } else if (component >= 5) {
+        if (component == 5) {
+            *group = 3;
+        } else if (component == 6) {
+            *group = 4;
+        } else {
+            *group = 2;
+        }
+        *subComp = component - 5;
+        return true;
+    } else if (component > 0) {
+        *group = 1;
+        *subComp = component - 1;
+        return true;
+    } else if (component >= 0) {
+        *group = 6;
+        *subComp = 0;
+        return true;
+    }
+    return false;
+}
+
+void CDamageManager::ResetDamageStatus(void) {
+    m_nEngineStatus = 0;
+    for (s32 i = 3; i >= 0; i--) {
+        m_anWheelStatus[i] = 0;
+    }
+    for (s32 i = 5; i >= 0; i--) {
+        m_anDoorStatus[i] = 0;
+    }
+    m_nLightStatus = 0;
+    m_nPanelStatus = 0;
+}
+
+void CDamageManager::SetLightStatus(u32 light, u32 status) {
+    u32 shift = (light << 1) & 0xFF;
+    m_nLightStatus = (m_nLightStatus & ~(3u << shift)) | (status << shift);
+}
+#else
+extern "C" {
+
 s32 FUN_003f4600(void* self, s32 component, u32* group, u8* subComp) {
     *subComp = 0xFE;
     if (component >= 0xB) {
@@ -260,6 +311,11 @@ void FUN_003f4700(void* self, u32 light, u32 status) {
     u32 shift = (light << 1) & 0xFF;
     *(u32*)(p + 0x10) = (*(u32*)(p + 0x10) & ~(3u << shift)) | (status << shift);
 }
+
+}
+#endif
+
+extern "C" {
 
 s32 FUN_003f4730(void* self, u32 light) {
     return (*(u32*)((u8*)self + 0x10) >> (light << 1)) & 3;
