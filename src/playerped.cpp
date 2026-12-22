@@ -3725,17 +3725,38 @@ s32 CPlayerPed::IsPowerupActive() {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002393a8);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" u8 IsPowerupFlag0Set(const CPlayerPed* ped) __asm__("FUN_00239420");
+extern "C" u8 IsPowerupFlag0Set(const CPlayerPed* ped) {
+    return ped->m_nPlayerFlagsD12 & 1;
+}
+#else
 extern "C" u8 FUN_00239420(void* ped) {
     return ((u8*)ped)[0xD12] & 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" u8 IsPowerupFlag1Set(const CPlayerPed* ped) __asm__("FUN_00239430");
+extern "C" u8 IsPowerupFlag1Set(const CPlayerPed* ped) {
+    return (ped->m_nPlayerFlagsD12 >> 1) & 1;
+}
+#else
 extern "C" u8 FUN_00239430(void* ped) {
     return (((u8*)ped)[0xD12] >> 1) & 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" u8 IsPowerupFlag2Set(const CPlayerPed* ped) __asm__("FUN_00239440");
+extern "C" u8 IsPowerupFlag2Set(const CPlayerPed* ped) {
+    return (ped->m_nPlayerFlagsD12 >> 2) & 1;
+}
+#else
 extern "C" u8 FUN_00239440(void* ped) {
     return (((u8*)ped)[0xD12] >> 2) & 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPlayerPed::ClearPowerupEffects() {
