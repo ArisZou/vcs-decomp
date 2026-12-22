@@ -4465,6 +4465,9 @@ struct CPedModelInfoScriptView {
     void** m_vtable;         // 0x24
     u8 m_pad28[0x0C];        // 0x28..0x33
     s32 m_nPedType;          // 0x34
+    u8 m_pad38[0x0F];        // 0x38..0x46
+    u8 m_nVariationCount1;   // 0x47
+    u8 m_nVariationCount2;   // 0x48
 
     inline bool IsLoaded() {
         typedef s32 (*IsLoadedFn)(CPedModelInfoScriptView*);
@@ -6577,13 +6580,33 @@ s32 Script_IsPedInZone(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c688);
 #endif
 
+#ifdef NON_MATCHING
+s32 Script_SetCharScriptValue(u8* script) __asm__("FUN_0041c788");
+s32 Script_SetCharScriptValue(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->m_nField8B0 = PARAM_I(1);
+    return 0;
+}
+#else
 s32 FUN_0041c788(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
     *(s32*)(ped + 0x8B0) = PARAM_I(1);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 Script_GetCharScriptValue(u8* script) __asm__("FUN_0041c7e0");
+s32 Script_GetCharScriptValue(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    PARAM_I(0) = ped->m_nField8B0;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
 s32 FUN_0041c7e0(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -6591,6 +6614,7 @@ s32 FUN_0041c7e0(u8* script) {
     StoreParameters(script, 1);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptGetRandomCharInCube(u8* script) __asm__("FUN_0041c858");
@@ -6694,6 +6718,18 @@ s32 ScriptGetCharForwardY(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cd08);
 #endif
 
+#ifdef NON_MATCHING
+s32 Script_SetCharFreeAimFlag(u8* script) __asm__("FUN_0041cda0");
+s32 Script_SetCharFreeAimFlag(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped != NULL) {
+        u64 flag = PARAM_U(1);
+        ped->m_nPedFlags2 = (ped->m_nPedFlags2 & ~8ULL) | ((flag & 1ULL) << 3);
+    }
+    return 0;
+}
+#else
 s32 FUN_0041cda0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -6703,6 +6739,7 @@ s32 FUN_0041cda0(u8* script) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptIsCharHandsUp(u8* script) __asm__("FUN_0041ce18");
@@ -6733,6 +6770,22 @@ s32 Script_GetCharPos(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cf00);
 #endif
 
+#ifdef NON_MATCHING
+s32 Script_GetCharVariationCount(u8* script) __asm__("FUN_0041cf98");
+s32 Script_GetCharVariationCount(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s16 modelIndex = ped->m_nModelIndex;
+    CPedModelInfoScriptView* modelInfo = NULL;
+    if (modelIndex < ms_numModelInfos) {
+        CPedModelInfoScriptView** modelInfoPtrs = reinterpret_cast<CPedModelInfoScriptView**>(ms_modelInfoPtrs);
+        modelInfo = modelInfoPtrs[modelIndex];
+    }
+    PARAM_U(0) = modelInfo->m_nVariationCount1;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
 s32 FUN_0041cf98(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -6742,7 +6795,23 @@ s32 FUN_0041cf98(u8* script) {
     StoreParameters(script, 1);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 Script_SetCharColourVariation(u8* script) __asm__("FUN_0041d030");
+s32 Script_SetCharColourVariation(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s16 modelIndex = ped->m_nModelIndex;
+    CPedModelInfoScriptView* modelInfo = NULL;
+    if (modelIndex < ms_numModelInfos) {
+        CPedModelInfoScriptView** modelInfoPtrs = reinterpret_cast<CPedModelInfoScriptView**>(ms_modelInfoPtrs);
+        modelInfo = modelInfoPtrs[modelIndex];
+    }
+    FUN_00329458(modelInfo, PARAM_I(1), ped->m_aPedColors);
+    return 0;
+}
+#else
 s32 FUN_0041d030(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -6751,6 +6820,7 @@ s32 FUN_0041d030(u8* script) {
     FUN_00329458(modelInfo, PARAM_I(1), ped + 0x4FC);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 Script_IsCharWalking(u8* script) __asm__("FUN_0041d0b8");
@@ -6827,6 +6897,17 @@ s32 Script_GetCharScreenBoundingBox(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d230);
 #endif
 
+#ifdef NON_MATCHING
+s32 Script_SetCharBleeding(u8* script) __asm__("FUN_0041d508");
+s32 Script_SetCharBleeding(u8* script) {
+    CollectParameters(script, 3);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    u64 type = PARAM_U(1);
+    ped->m_nPedFlags2 = (ped->m_nPedFlags2 & ~0x3000ULL) | ((type & 3ULL) << 12);
+    ped->m_nDeathTime = PARAM_I(2);
+    return 0;
+}
+#else
 s32 FUN_0041d508(u8* script) {
     CollectParameters(script, 3);
     u8* ped = GetPed(PARAM_I(0));
@@ -6835,6 +6916,7 @@ s32 FUN_0041d508(u8* script) {
     *(s32*)(ped + 0x6E8) = PARAM_I(2);
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 s32 FUN_0041d588(u8* script) {
