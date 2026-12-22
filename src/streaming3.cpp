@@ -1289,6 +1289,22 @@ s32 FUN_003cbb70(s32 idx) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_RequestModelType2(s32 idx, u32 flags) __asm__("FUN_003cbb98");
+void CStreaming_RequestModelType2(s32 idx, u32 flags) {
+    FUN_003c7ed8(D_00489FF8, FUN_003c66f0(D_00489FF8, idx), flags, NULL);
+}
+
+void CStreaming_RequestModelType0(s32 idx, u32 flags) __asm__("FUN_003cbbe8");
+void CStreaming_RequestModelType0(s32 idx, u32 flags) {
+    FUN_003c7ed8(D_00489FF8, FUN_003c66d0(D_00489FF8, idx), flags, NULL);
+}
+
+void CStreaming_RequestModelType1(s32 idx, u32 flags) __asm__("FUN_003cbc38");
+void CStreaming_RequestModelType1(s32 idx, u32 flags) {
+    FUN_003c7ed8(D_00489FF8, FUN_003c66e0(D_00489FF8, idx), flags, NULL);
+}
+#else
 void FUN_003cbb98(s32 idx, u32 flags) {
     FUN_003c7ed8(D_00489FF8, FUN_003c66f0(D_00489FF8, idx), flags, NULL);
 }
@@ -1300,6 +1316,7 @@ void FUN_003cbbe8(s32 idx, u32 flags) {
 void FUN_003cbc38(s32 idx, u32 flags) {
     FUN_003c7ed8(D_00489FF8, FUN_003c66e0(D_00489FF8, idx), flags, NULL);
 }
+#endif
 
 void FUN_003cbc88(s32 idx) {
     FUN_003c8618(D_00489FF8, FUN_003c66f0(D_00489FF8, idx));
