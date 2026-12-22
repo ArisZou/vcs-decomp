@@ -2062,11 +2062,20 @@ s32 ProcessScriptCommandIsPedInCurrentVehicle(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4f60);
 #endif
 
+#ifdef NON_MATCHING
+s32 ProcessScriptCommandSetGlobalFloat(u8* script) __asm__("FUN_002d5068");
+s32 ProcessScriptCommandSetGlobalFloat(u8* script) {
+    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    D_0048A150 = *reinterpret_cast<const f32*>(&D_0050DEF8[0]);
+    return 0;
+}
+#else
 s32 FUN_002d5068(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     D_0048A150 = *(f32*)&D_0050DEF8[0];
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandCheckPedFlag(u8* script) __asm__("FUN_002d50a8");
@@ -2180,11 +2189,20 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d54a8);
 
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D5558);
 
+#ifdef NON_MATCHING
+s32 ProcessScriptCommandSetGlobalByte(u8* script) __asm__("FUN_002d55e8");
+s32 ProcessScriptCommandSetGlobalByte(u8* script) {
+    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    D_00487468 = static_cast<u8>(D_0050DEF8[0]);
+    return 0;
+}
+#else
 s32 FUN_002d55e8(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     D_00487468 = (u8)D_0050DEF8[0];
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandSetCameraParams(u8* script) __asm__("FUN_002d5628");
@@ -2520,10 +2538,18 @@ s32 ScriptCmd_SetTargetPosition(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5f50);
 #endif
 
+#ifdef NON_MATCHING
+s32 ProcessScriptCommandResetState(void) __asm__("FUN_002d6000");
+s32 ProcessScriptCommandResetState(void) {
+    FUN_00255e70();
+    return 0;
+}
+#else
 s32 FUN_002d6000(void) {
     FUN_00255e70();
     return 0;
 }
+#endif
 
 s32 FUN_002d6020(u8* script) {
     D_0050DEF8[0] = D_00740C08;
