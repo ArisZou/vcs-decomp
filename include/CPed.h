@@ -1174,6 +1174,9 @@ public:
     bool InflictDamage(CEntity* attacker, s32 weaponType, f32 damage, s32 piece,
                        s32 localDir, s32 arg6) __asm__("FUN_001d7940");
     bool CheckIfInTheAir() __asm__("FUN_00202ad0");
+    void SetInTheAir() __asm__("FUN_00202c68");
+    s32 HasInTheAirAnim() __asm__("FUN_00202d28");
+    void SetLookTimer(s32 time) __asm__("FUN_00203a70");
     void SetNewAttraction(CPedAttractor* pAttractor, const CVectorPad& pos, s32 qid,
                           f32 heading, f32 time) __asm__("FUN_00213658");
     void* AttachPedToEntity(CEntity* ent, const CVectorPad& offset, s16 type,
