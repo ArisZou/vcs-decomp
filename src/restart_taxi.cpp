@@ -2117,6 +2117,25 @@ UnkSkelData* RpHAnimHierarchyCreate(s32 count, u32* arr2, u32* arr1, u32 flags) 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e670);
 #endif
 
+#ifdef NON_MATCHING
+struct RtAnimAnimation {
+    u32 interpInfo;   // 0x00
+    s32 numFrames;    // 0x04
+    s32 flags;        // 0x08
+    f32 duration;     // 0x0C
+    void* pFrames;    // 0x10
+};
+
+extern "C" RtAnimAnimation* RtAnimAnimationCreate(u32 unused, s32 numFrames, s32 flags, f32 duration) __asm__("FUN_0024e7b8");
+RtAnimAnimation* RtAnimAnimationCreate(u32 unused, s32 numFrames, s32 flags, f32 duration) {
+    RtAnimAnimation* anim = static_cast<RtAnimAnimation*>(FUN_002bd178(numFrames * 0x24 + sizeof(RtAnimAnimation)));
+    anim->numFrames = numFrames;
+    anim->flags = flags;
+    anim->duration = duration;
+    anim->pFrames = anim + 1;
+    return anim;
+}
+#else
 void* FUN_0024e7b8(u32 a, s32 b, s32 c, f32 d) {
     u8* ptr = (u8*)FUN_002bd178(b * 0x24 + 0x14);
     *(s32*)(ptr + 4) = b;
@@ -2125,7 +2144,23 @@ void* FUN_0024e7b8(u32 a, s32 b, s32 c, f32 d) {
     *(void**)(ptr + 0x10) = ptr + 0x14;
     return ptr;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" s32 RpHAnimHierarchyDestroy(UnkSkelData* hierarchy) __asm__("FUN_0024e818");
+s32 RpHAnimHierarchyDestroy(UnkSkelData* hierarchy) {
+    if (hierarchy->matrices != NULL) {
+        FUN_002bd1d8(hierarchy->matrices);
+    }
+    if (hierarchy->nodeInfo != NULL) {
+        FUN_002bd1d8(hierarchy->nodeInfo);
+    }
+    if (hierarchy != NULL) {
+        FUN_002bd1d8(hierarchy);
+    }
+    return 0;
+}
+#else
 s32 FUN_0024e818(u8* self) {
     if (*(void**)(self + 0x28) != NULL) {
         FUN_002bd1d8(*(void**)(self + 0x28));
@@ -2138,10 +2173,18 @@ s32 FUN_0024e818(u8* self) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void* RpHAnimHierarchyGetMatrixArray(UnkSkelData* hierarchy) __asm__("FUN_0024e878");
+void* RpHAnimHierarchyGetMatrixArray(UnkSkelData* hierarchy) {
+    return hierarchy->matrices;
+}
+#else
 u32 FUN_0024e878(u8* self) {
     return *(u32*)(self + 0x28);
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 RpHAnimIDGetIndex(UnkSkelData* hierarchy, u32 id) {
