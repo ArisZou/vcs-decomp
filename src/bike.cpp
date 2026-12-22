@@ -4132,6 +4132,19 @@ extern "C" s32 FUN_003468f0(CBike* self) {
     return (self->m_nUnk354 != 2) ? 0xBC : 0xD3;
 }
 
+#ifdef NON_MATCHING
+s32 CBike::IsMovingFastWithoutDriver(void) {
+    if (FUN_003f3968(this, 0) != NULL) {
+        return 0;
+    }
+    const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
+    f32 speedSq = moveSpeed.x * moveSpeed.x + moveSpeed.y * moveSpeed.y + moveSpeed.z * moveSpeed.z;
+    if (speedSq < 0.07f) {
+        return 0;
+    }
+    return 1;
+}
+#else
 extern "C" s32 FUN_00346908(CBike* self) {
     if (FUN_003f3968(self, 0) != NULL) {
         return 0;
@@ -4143,3 +4156,4 @@ extern "C" s32 FUN_00346908(CBike* self) {
     }
     return 1;
 }
+#endif

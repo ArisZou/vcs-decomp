@@ -218,6 +218,7 @@ public:
     bool IsRoomForPedToLeaveCar(s32 component, CVectorPad* doorOffset) __asm__("FUN_00345828");
     void PedAnimAlignCB(CPed* ped, s32 door) __asm__("FUN_00345e08");
     void AddJumpOnAnimation(CPed* ped) __asm__("FUN_00346680");
+    s32 IsMovingFastWithoutDriver(void) __asm__("FUN_00346908");
 }; // 0x6C0 bytes
 
 class CBmx : public CBike {
