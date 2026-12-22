@@ -183,6 +183,11 @@ extern "C" {
     void* FUN_002bb658(void);
     void FUN_002bc9f8(void* heap, void* ptr);
 
+#ifdef NON_MATCHING
+    CMissionCleanup* CMissionCleanup_ctor(CMissionCleanup* self) __asm__("FUN_00253980");
+    void CMissionCleanup_Init(CMissionCleanup* self) __asm__("FUN_002539a8");
+    tCleanupEntity* CMissionCleanup_FindFree(CMissionCleanup* self, void* unused) __asm__("FUN_002539d8");
+#endif
     void FUN_002539a8(CMissionCleanup* self);
     tCleanupEntity* FUN_002539d8(CMissionCleanup* self, void* param);
     void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup* self) __asm__("FUN_00253a10");
@@ -249,6 +254,30 @@ extern "C" {
 
 extern "C" {
 
+#ifdef NON_MATCHING
+CMissionCleanup* CMissionCleanup_ctor(CMissionCleanup* self) {
+    CMissionCleanup_Init(self);
+    return self;
+}
+
+void CMissionCleanup_Init(CMissionCleanup* self) {
+    self->m_nCount = 0;
+    for (u16 i = 0; i < 50; i++) {
+        self->m_sEntities[i].m_nType = 0;
+        self->m_sEntities[i].m_nHandle = 0;
+    }
+}
+
+tCleanupEntity* CMissionCleanup_FindFree(CMissionCleanup* self, void*) {
+    tCleanupEntity* entry = self->m_sEntities;
+    for (u16 i = 0; i < 50; i++, entry++) {
+        if (entry->m_nType == 0) {
+            return entry;
+        }
+    }
+    return NULL;
+}
+#else
 CMissionCleanup* FUN_00253980(CMissionCleanup* self) {
     FUN_002539a8(self);
     return self;
@@ -272,6 +301,7 @@ tCleanupEntity* FUN_002539d8(CMissionCleanup* self, void*) {
     }
     return NULL;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
