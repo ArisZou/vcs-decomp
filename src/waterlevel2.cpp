@@ -1700,17 +1700,38 @@ extern "C" void FUN_0036ed60(u8* rwObj, s32 alpha) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 WaterLevel_GetAnimNodeAlpha(WaterAnimNode* node) __asm__("FUN_0036ed68");
+s32 WaterLevel_GetAnimNodeAlpha(WaterAnimNode* node) {
+    return node->alpha;
+}
+#else
 extern "C" s32 FUN_0036ed68(u8* rwObj) {
     return *(s32*)(rwObj + 0x14);
 }
+#endif
 
+#ifdef NON_MATCHING
+void WaterLevel_ClearNodeRenderList(void) __asm__("FUN_0036ed70");
+void WaterLevel_ClearNodeRenderList(void) {
+    FUN_0047c140(&D_006F4030);
+}
+#else
 extern "C" void FUN_0036ed70(void) {
     FUN_0047c140(&D_006F4030);
 }
+#endif
 
+#ifdef NON_MATCHING
+void WaterLevel_ClearAlphaNodeRenderList(void) __asm__("FUN_0036ed90");
+void WaterLevel_ClearAlphaNodeRenderList(void) {
+    FUN_0047c1f8(D_006F4078);
+}
+#else
 extern "C" void FUN_0036ed90(void) {
     FUN_0047c1f8(D_006F4078);
 }
+#endif
 
 extern "C" void FUN_0036edb0(void) {
     FUN_0047c140(D_006F40D0);
