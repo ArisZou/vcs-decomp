@@ -111,8 +111,10 @@ public:
     void SetupModelNodes() __asm__("FUN_0019c5e0");
     void GetComponentWorldPosition(s32 component, CVector4* pos) __asm__("FUN_0019c628");
     void PreRender() __asm__("FUN_0019c690");
+    void Render() __asm__("FUN_0019ecc8");
     void RenderWaterOutPolys() __asm__("FUN_0019ed50");
     void ProcessPedEnterExit(CPed* ped, s32 door) __asm__("FUN_001a4548");
+    void KnockOccupantsOff() __asm__("FUN_001a4b20");
     void DamageOccupants() __asm__("FUN_001a4c50");
     bool IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) __asm__("FUN_001a5068");
 };

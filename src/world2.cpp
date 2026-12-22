@@ -2108,6 +2108,18 @@ void CBoat::PreRender() {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c690);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (CBoat::Render)
+void CBoat::Render() {
+    extern s32 bWheelsOnlyCheat __asm__("D_0048A154");
+    u32 modelInfo = (m_nModelIndex < D_004CD10C) ? D_00486518[m_nModelIndex] : 0;
+    FUN_00395190(modelInfo, m_aColIndices1, m_aColIndices2);
+    m_nSetPieceExtendedRangeTime = static_cast<u32>(D_004CD104) + 3000;
+    if (bWheelsOnlyCheat == 0) {
+        FUN_003c3e58(this);
+    }
+}
+#else
 void FUN_0019ecc8(void* boat) {
     u8* p = (u8*)boat;
     s16 modelIdx = *(s16*)(p + 0x56);
@@ -2118,6 +2130,7 @@ void FUN_0019ecc8(void* boat) {
         FUN_003c3e58(boat);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CBoat::RenderWaterOutPolys)
@@ -3981,6 +3994,42 @@ tail:
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4548);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (CBoat::KnockOccupantsOff)
+void CBoat::KnockOccupantsOff() {
+    CPed* driver = m_pDriver;
+    if (driver == NULL) {
+        return;
+    }
+    const s32 state = driver->m_nPedState;
+    if (state != 0x37) {
+        return;
+    }
+
+    f32 dir[2];
+    dir[0] = -m_vecFrictionMoveSpeed.x;
+    dir[1] = -m_vecFrictionMoveSpeed.y;
+
+    s32 piece = FUN_001fbbf0(driver, dir);
+    if (m_pDriver != NULL && m_pDriver->m_nPedState == state) {
+        FUN_003f0a58(this, 0x2A, static_cast<u32>(piece) & 0xFF, m_pDriver, 0);
+    }
+
+    void* passenger = FUN_003f3968(this, 0);
+    if (passenger == NULL) {
+        return;
+    }
+    if (piece == -10) {
+        piece = FUN_001fbbf0(passenger, dir);
+    }
+
+    CPed* targetPassenger = static_cast<CPed*>(FUN_003f3968(this, 0));
+    if (targetPassenger == NULL || targetPassenger->m_nPedState != 0x37) {
+        return;
+    }
+    FUN_003f0a58(this, 0x2A, static_cast<u8>(piece), targetPassenger, 0);
+}
+#else
 void FUN_001a4b20(void* boat) {
     u8* p = (u8*)boat;
     u8* driver = *(u8**)(p + 0x384);
@@ -4023,6 +4072,7 @@ void FUN_001a4b20(void* boat) {
     FUN_003f0a58(boat, 0x2a, (u8)piece, FUN_003f3968(boat, 0), 0);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -4367,12 +4417,24 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5648);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A5FDC);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A6250);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (SetAmbientColourRGB)
+void SetAmbientColourRGB(const f32* col) __asm__("FUN_001a6258");
+void SetAmbientColourRGB(const f32* col) {
+    const f32 scale = D_004864F8 * 255.0f;
+    s32 red = FUN_0030c984(col[0] * scale);
+    s32 green = FUN_0030c984(col[1] * scale);
+    s32 blue = FUN_0030c984(col[2] * scale);
+    D_004E5C08 = red * 0x10000 + green * 0x100 + blue;
+}
+#else
 void FUN_001a6258(f32* col) {
     s32 r = FUN_0030c984(col[0] * (D_004864F8 * 255.0f));
     s32 g = FUN_0030c984(col[1] * (D_004864F8 * 255.0f));
     s32 b = FUN_0030c984(col[2] * (D_004864F8 * 255.0f));
     D_004E5C08 = r * 0x10000 + g * 0x100 + b;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A6300);
 #ifdef NON_MATCHING
