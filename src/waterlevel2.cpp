@@ -1895,6 +1895,17 @@ extern "C" f32 FUN_0036f130(CVector* param_1) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void WaterLevel_ClearListCounts(s32 enabled, s32 mask) __asm__("FUN_0036f188");
+extern "C" void WaterLevel_ClearListCounts(s32 enabled, s32 mask) {
+    if (mask == 0xFFFF && enabled != 0) {
+        D_006F4070 = 0;
+        D_006F40C8 = 0;
+        D_006F4110 = 0;
+        D_006F4158 = 0;
+    }
+}
+#else
 extern "C" void FUN_0036f188(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
         D_006F4070 = 0;
@@ -1903,10 +1914,18 @@ extern "C" void FUN_0036f188(s32 param_1, s32 param_2) {
         D_006F4158 = 0;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void WaterLevel_ResetListCounts(void) __asm__("FUN_0036f1c0");
+extern "C" void WaterLevel_ResetListCounts(void) {
+    FUN_0036f188(1, 0xFFFF);
+}
+#else
 extern "C" void FUN_0036f1c0(void) {
     FUN_0036f188(1, 0xFFFF);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2632,10 +2651,19 @@ void WaterLevel_FlipDisplay(void) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003706c8);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void WaterLevel_SetDisplayModeState(u32 value) __asm__("FUN_00370af0");
+extern "C" void WaterLevel_SetDisplayModeState(u32 value) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
+    mode->field74 = value;
+    mode->field48 = 2;
+}
+#else
 extern "C" void FUN_00370af0(u32 param) {
     *(s32*)(D_00488E88 + 0x74) = param;
     *(s32*)(D_00488E88 + 0x48) = 2;
 }
+#endif
 
 __asm__(".balign 8\n");
 
