@@ -138,6 +138,12 @@ public:
     static void DeleteAllTempObjectsInArea(const CVector& point, f32 fRadius) __asm__("FUN_00133568");
 };
 
+class CProjectile : public CObject {
+public:
+    CProjectile(s32 modelIndex, s32 projectileParam) __asm__("FUN_00261498");
+    void Destroy(u32 flags) __asm__("FUN_00261558");
+};
+
 bool IsObjectPointerValid(CObject* pObject) __asm__("FUN_001336b0");
 bool IsObjectInPool(CObject* pObject) __asm__("FUN_00133700");
 

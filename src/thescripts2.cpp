@@ -76,6 +76,26 @@ struct RwIm3DVertexStub {
     u8 r, g, b, a;
 }; // 0x18 bytes
 
+struct CPathSearchNode {
+    CPathSearchNode* m_pNext; // 0x00
+    u8 m_pad04[0x30];         // 0x04..0x33 (embedded containers)
+}; // 0x34 bytes
+
+struct CPathSearchNodeList {
+    CPathSearchNode* m_pHead;    // 0x00
+    CPathSearchNode m_aNodes[1]; // 0x04..0x37
+}; // 0x38 bytes
+
+struct CPathSearchState {
+    u16 m_nTargetNode;  // 0x00
+    u16 m_nStartNode;   // 0x02
+    s32 m_nState;       // 0x04
+    u16* m_pPathNodes;  // 0x08
+    u16 m_nMaxNodes;    // 0x0C
+    u16 m_nNumNodes;    // 0x0E
+    f32 m_fCost;        // 0x10
+};
+
 extern "C" {
     extern s32 D_004819E8;
     extern s16 ms_nCurrentScanCode __asm__("D_00486468");
@@ -162,7 +182,11 @@ extern "C" {
     extern f32* ScriptParamPointers[] __asm__("D_0050DEF8");
     extern u8 D_0050DF80[];
     extern u8 D_0050F980[];
+#ifdef NON_MATCHING
+    extern CPathSearchNodeList gPathSearchNodeList __asm__("D_00510280");
+#else
     extern u8 D_00510280[];
+#endif
     extern s32 D_005102B8;
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 DMAudio[] __asm__("D_00520D60");
@@ -497,12 +521,20 @@ extern "C" {
     s32 FUN_002609d8(s32 model);
     bool FUN_00260a78(void);
 #endif
+#ifdef NON_MATCHING
+    CPathSearchNodeList* PathSearchNodeList_Initialise(CPathSearchNodeList* list) __asm__("FUN_00261358");
+    CPathSearchNodeList* PathSearchNodeList_GetInstance(void) __asm__("FUN_002613d8");
+    void PathSearchNodeList_MoveNodeToFront(CPathSearchNodeList* list, s8 index) __asm__("FUN_00261428");
+    CPathSearchState* PathSearchState_Initialise(CPathSearchState* state, u16 targetNode, u16 startNode,
+                                                 u16* pathNodes, u16 maxNodes) __asm__("FUN_002615b0");
+#else
     void* FUN_00261358(void* self);
     void* FUN_002613d8(void);
     void FUN_00261428(u32* self, s8 idx);
     void* FUN_00261498(u8* self, void* a, s32 b);
     void FUN_00261558(u8* self, u32 flags);
     void* FUN_002615b0(u16* self, u16 a, u16 b, u32 c, u16 d);
+#endif
     void* FUN_002615d0(void* self);
     u32 FUN_002615d8(u8* self);
     void FUN_002615e0(u8* self, u16 val);
@@ -4239,19 +4271,28 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002612e8);
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_00261338);
 
 #ifdef NON_MATCHING
-void* FUN_00261358(void* self) {
-    u32* p = (u32*)self;
-    FUN_0011ca40(p + 1);
-    p[1] = 0;
-    p[0] = (u32)(p + 1);
+CPathSearchNodeList* PathSearchNodeList_Initialise(CPathSearchNodeList* list) {
+    FUN_0011ca40(&list->m_aNodes[0]);
+    list->m_aNodes[0].m_pNext = NULL;
+    list->m_pHead = &list->m_aNodes[0];
     u8 buf[16];
-    FUN_00403798(buf, p + 0xE, 0);
-    return self;
+    FUN_00403798(buf, reinterpret_cast<u8*>(list) + sizeof(CPathSearchNodeList), 0);
+    return list;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261358);
 #endif
 
+#ifdef NON_MATCHING
+CPathSearchNodeList* PathSearchNodeList_GetInstance(void) {
+    if (D_005102B8 == 0) {
+        PathSearchNodeList_Initialise(&gPathSearchNodeList);
+        D_005102B8 = 1;
+    }
+    return &gPathSearchNodeList;
+}
+__asm__(".balign 8\n");
+#else
 void* FUN_002613d8(void) {
     if (D_005102B8 == 0) {
         FUN_00261358(D_00510280);
@@ -4260,15 +4301,17 @@ void* FUN_002613d8(void) {
     return D_00510280;
 }
 __asm__(".balign 8\n");
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_00261420);
 
 #ifdef NON_MATCHING
-void FUN_00261428(u32* self, s8 idx) {
-    u32* node = (idx == -1) ? NULL : (self + idx * 13 + 1);
+void PathSearchNodeList_MoveNodeToFront(CPathSearchNodeList* list, s8 index) {
+    CPathSearchNode* base = &list->m_aNodes[0];
+    CPathSearchNode* node = (index == -1) ? NULL : (base + index);
     FUN_0011cf50(node);
-    *node = *self;
-    *self = (u32)node;
+    node->m_pNext = list->m_pHead;
+    list->m_pHead = node;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261428);
@@ -4277,24 +4320,32 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261428);
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_00261490);
 
 #ifdef NON_MATCHING
-void* FUN_00261498(u8* self, void* a, s32 b) {
-    FUN_00130dc8(self);
-    *(s32*)(self + 0x1F0) = b;
-    *(u32**)(self + 0x5C) = D_00490528;
-    *(f32*)(self + 0xD4) = 1.0f;
-    *(u32*)(self + 0xDC) = 0x3F7FFF58;
-    *(f32*)(self + 0xE0) = 0.75f;
-    *(u32*)(self + 0x158) = 0x3A51B718;
-    *(u64*)(self + 0x48) = (*(u64*)(self + 0x48) & ~0x40000ULL) | 0x40000ULL;
-    *(f32*)(self + 0xD0) = 1.0f;
-    FUN_003c2730(self, a);
-    self[0x1DC] = 2;
-    return self;
+CProjectile::CProjectile(s32 modelIndex, s32 projectileParam) : CObject() {
+    m_nProjectileParam = projectileParam;
+    m_vtable = D_00490528;
+    m_fTurnMass = 1.0f;
+    m_fAirResistance = 0.99999f;
+    m_fElasticity = 0.75f;
+    m_fPercentSubmerged = 0.0008f;
+    m_bExplosionProof = true;
+    m_fMass = 1.0f;
+    SetModelIndex(modelIndex);
+    ObjectCreatedBy = MISSION_OBJECT;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261498);
 #endif
 
+#ifdef NON_MATCHING
+void CProjectile::Destroy(u32 flags) {
+    m_vtable = D_00490528;
+    FUN_00131248(this, 0);
+    if ((flags & 1) != 0) {
+        FUN_001313d0(this);
+    }
+}
+__asm__(".balign 8\n");
+#else
 void FUN_00261558(u8* self, u32 flags) {
     *(u32**)(self + 0x5C) = D_00490528;
     FUN_00131248(self, 0);
@@ -4303,7 +4354,21 @@ void FUN_00261558(u8* self, u32 flags) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+CPathSearchState* PathSearchState_Initialise(CPathSearchState* state, u16 targetNode, u16 startNode,
+                                             u16* pathNodes, u16 maxNodes) {
+    state->m_nTargetNode = targetNode;
+    state->m_nStartNode = startNode;
+    state->m_pPathNodes = pathNodes;
+    state->m_nMaxNodes = maxNodes;
+    state->m_nState = 0;
+    state->m_nNumNodes = 0;
+    return state;
+}
+__asm__(".balign 8\n");
+#else
 void* FUN_002615b0(u16* self, u16 a, u16 b, u32 c, u16 d) {
     self[0] = a;
     self[1] = b;
@@ -4314,6 +4379,7 @@ void* FUN_002615b0(u16* self, u16 a, u16 b, u32 c, u16 d) {
     return self;
 }
 __asm__(".balign 8\n");
+#endif
 
 void* FUN_002615d0(void* self) {
     return self;
