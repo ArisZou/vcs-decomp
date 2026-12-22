@@ -97,19 +97,19 @@ extern "C" {
     void Timer2_SetFogColor(u32 color) __asm__("FUN_002f5fb8");
     void Timer2_SetFogRange(f32 fogStart, f32 fogEnd) __asm__("FUN_002f6008");
     void Timer2_EmitScissor(s32 idx, const Timer2Vec4* rect) __asm__("FUN_002f6088");
-    bool FUN_002f6190(void);
+    bool Timer2_IsStateClear(void) __asm__("FUN_002f6190");
     void Timer2_UpdateGifTag(s32 idx, u32 val) __asm__("FUN_002f61c0");
     void FUN_002f6268(s32 idx, u32 mask, s32 enable);
     void Timer2_SetTex0(s32 idx, u32 psm, u32 tbw, u32 tw, u32 th, s32 tcc, u32 tbp) __asm__("FUN_002f6968");
     void Timer2_UploadClut(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) __asm__("FUN_002f6a78");
-    u64 FUN_002f6dc8(s32 i);
+    u64 Timer2_GetTexRegister(s32 idx) __asm__("FUN_002f6dc8");
     void Timer2_SetTextureFunction(s32 idx, u32 val) __asm__("FUN_002f6de0");
     void Timer2_SetTextureMinFilter(s32 idx, u32 val) __asm__("FUN_002f6e68");
     void Timer2_SetTextureMagFilter(s32 idx, u32 val) __asm__("FUN_002f6ee0");
     void Timer2_SetTextureLod(s32 idx, u32 lodClamp, u32 lodBias, u32 lcm) __asm__("FUN_002f6f58");
     void Timer2_SetTextureMatrix(const Timer2TexMatrix* matrix) __asm__("FUN_002f7090");
     void Timer2_SetFrameBuffer(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk) __asm__("FUN_002f71a0");
-    void FUN_002f7348(void);
+    void Timer2_ResetCounters(void) __asm__("FUN_002f7348");
     void FUN_002f7370(void);
     void FUN_002f7388(u32 v);
     void FUN_002f73c0(u32 mask);
@@ -393,7 +393,7 @@ void Timer2_EmitCameraPacket(Timer2Pair32* textureBase0, Timer2Pair32* clutBase0
     p[2] = 0x1000000000000000ULL;
     D_00520F90.unk18 = reinterpret_cast<u32>(p + 3);
     D_004882A0 = 0x3E1F;
-    FUN_002f7348();
+    Timer2_ResetCounters();
     FUN_002f7370();
     if (textureBase0 != NULL) {
         D_00742B30[0].f00 = textureBase0->f00;
@@ -696,7 +696,7 @@ extern "C" void FUN_002f5e00(f32 v) {
 
 #ifdef NON_MATCHING
 void Timer2_SetStateMode(s32 enable) {
-    if (static_cast<s32>(FUN_002f6190()) != enable) {
+    if (static_cast<s32>(Timer2_IsStateClear()) != enable) {
         if (enable != 0) {
             D_00742B10.f00 = (reinterpret_cast<u32>(D_002AC878) - reinterpret_cast<u32>(func_002AC130)) >> 3;
         } else {
@@ -707,7 +707,7 @@ void Timer2_SetStateMode(s32 enable) {
 }
 #else
 extern "C" void FUN_002f5e30(s32 v) {
-    if ((s32)FUN_002f6190() != v) {
+    if ((s32)Timer2_IsStateClear() != v) {
         if (v != 0) {
             D_00742B10.f00 = ((u32)D_002AC878 - (u32)func_002AC130) >> 3;
         } else {
@@ -823,9 +823,16 @@ void Timer2_EmitScissor(s32 idx, const Timer2Vec4* rect) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6088);
 #endif
 
-bool FUN_002f6190(void) {
+#ifdef NON_MATCHING
+bool Timer2_IsStateClear(void) {
+    const u32 expected = (reinterpret_cast<u32 >(D_002AC878) - reinterpret_cast<u32 >(func_002AC130)) >> 3;
+    return (D_00742B10.f00 ^ expected) == 0;
+}
+#else
+bool Timer2_IsStateClear(void) {
     return (D_00742B10.f00 ^ (((u32)D_002AC878 - (u32)func_002AC130) >> 3)) == 0;
 }
+#endif
 __asm__("nop\n");
 
 #ifdef NON_MATCHING
@@ -1110,9 +1117,15 @@ void Timer2_UploadClut(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6a78);
 #endif
 
-u64 FUN_002f6dc8(s32 i) {
-    return D_004882E0[i];
+#ifdef NON_MATCHING
+u64 Timer2_GetTexRegister(s32 idx) {
+    return D_004882E0[idx];
 }
+#else
+u64 Timer2_GetTexRegister(s32 idx) {
+    return D_004882E0[idx];
+}
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (64-bit mask synthesis diff only)
@@ -1271,12 +1284,21 @@ void Timer2_SetZBuffer(s32 idx, u32 zbp, u32 psm, s32 zmsk) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f72c8);
 #endif
 
-void FUN_002f7348(void) {
+#ifdef NON_MATCHING
+void Timer2_ResetCounters(void) {
     D_00742B50[0] = 0;
     D_00742B50[1] = 0;
     D_00488300[0] = 0;
     D_00488300[1] = 0;
 }
+#else
+void Timer2_ResetCounters(void) {
+    D_00742B50[0] = 0;
+    D_00742B50[1] = 0;
+    D_00488300[0] = 0;
+    D_00488300[1] = 0;
+}
+#endif
 __asm__("nop\n");
 
 void FUN_002f7370(void) {
