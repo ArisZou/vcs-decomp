@@ -1018,6 +1018,21 @@ void FUN_0031ca80(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031ca80);
 #endif
 
+#ifdef NON_MATCHING
+}
+void CHud::SetMessage(u16* message, u8 flag) {
+    u16 i = 0;
+    if (*message != 0) {
+        do {
+            m_Message[i] = message[i];
+            i++;
+        } while (i <= 0xFF && message[i] != 0);
+    }
+    m_Message[i] = 0;
+    m_bMessageFlag = flag;
+}
+extern "C" {
+#else
 void FUN_0031d8a8(u8* hud, u16* text, u8 flag) {
     u16 i = 0;
     if (*text != 0) {
@@ -1031,6 +1046,7 @@ void FUN_0031d8a8(u8* hud, u16* text, u8 flag) {
     *(s16*)((u32)hud + (i << 1) + 0x1C) = 0;
     hud[0x21C] = flag;
 }
+#endif
 
 #ifdef NON_MATCHING
 }
@@ -1074,6 +1090,24 @@ void FUN_0031d910(CHud* hud, u16* message, u16 style) {
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031d910);
 #endif
 
+#ifdef NON_MATCHING
+}
+u16* CHud::GetBigMessage(u16 style) {
+    return m_BigMessage[style];
+}
+
+void CHud::SetPagerMessage(u16* message) {
+    u16 i = 0;
+    if (*message != 0) {
+        do {
+            m_PagerMessage[i] = message[i];
+            i++;
+        } while (i <= 0xFF && message[i] != 0);
+    }
+    m_PagerMessage[i] = 0;
+}
+extern "C" {
+#else
 u8* FUN_0031da80(u8* hud, u16 idx) {
     return hud + (idx * 0x200 + 0x21E);
 }
@@ -1091,6 +1125,7 @@ void FUN_0031da98(u8* hud, u16* text) {
     }
     *(s16*)((u32)hud + (i << 1) + 0x221E) = 0;
 }
+#endif
 
 void FUN_0031db00(u8* hud) {
     D_006EDE28[2] = 0.0f;

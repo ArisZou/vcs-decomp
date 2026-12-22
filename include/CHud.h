@@ -132,7 +132,10 @@ public:
     f32 DrawFadeState(DRAW_FADE_STATE fadingElement, s32 forceFadingIn);
     void Draw();
     void DrawAfterFade();
+    void SetMessage(u16* message, u8 flag) __asm__("FUN_0031d8a8");
     void SetBigMessage(u16* message, u16 style);
+    u16* GetBigMessage(u16 style) __asm__("FUN_0031da80");
+    void SetPagerMessage(u16* message) __asm__("FUN_0031da98");
     s32 DrawMeters();
     void DrawHealthBar(s16 value);
     void DrawArmourBar();
