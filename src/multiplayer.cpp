@@ -5040,9 +5040,16 @@ CPedAnimActionState* InitPedAnimActionState(CPedAnimActionState* state) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329c68);
 #endif
 
+#ifdef NON_MATCHING
+u8 GetPedAnimCurrentGroup(const CPedAnimActionState* state) __asm__("FUN_00329cb0");
+u8 GetPedAnimCurrentGroup(const CPedAnimActionState* state) {
+    return state->m_nCurrentGroup;
+}
+#else
 u8 FUN_00329cb0(s32 param_1) {
     return *(u8*)(param_1 + 8);
 }
+#endif
 
 #ifdef NON_MATCHING
 extern "C" u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 actionParam,
@@ -5524,10 +5531,19 @@ void SetAnimClipSlotValue(CMultiplayerAnimState* state, u32 index, u32 value) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b0c8);
 #endif
 
+#ifdef NON_MATCHING
+u32 GetAnimClipSlotValue(const CMultiplayerAnimState* state, u32 index) __asm__("FUN_0032b120");
+u32 GetAnimClipSlotValue(const CMultiplayerAnimState* state, u32 index) {
+    u16 slot = state->m_aClipSlots[index / 5];
+    u32 shift = (index % 5) * 3;
+    return (slot >> shift) & 7;
+}
+#else
 u32 FUN_0032b120(s32 param_1, u32 param_2) {
     u16* puVar2 = (u16*)((u8*)param_1 + (param_2 / 5) * 2);
     return (*(u16*)((u8*)puVar2 + 0x2C) >> ((param_2 % 5) * 3)) & 7;
 }
+#endif
 
 #ifdef NON_MATCHING
 u32 DoesAnimSubEntryMatchState(CMultiplayerAnimState* state, const CMultiplayerAnimSubEntry* subEntry, u32 stateValue) {
@@ -5975,6 +5991,25 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032bc90);
 #endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_0032C128);
 
+#ifdef NON_MATCHING
+void UpdatePedAnimBlendFromTable(CPedAnimActionState* state, void* ped) __asm__("FUN_0032c130");
+void UpdatePedAnimBlendFromTable(CPedAnimActionState* state, void* ped) {
+    typedef s32 (*GetGroupFn)(CPedAnimActionState*);
+    GetGroupFn getGroup = *reinterpret_cast<GetGroupFn*>(
+        static_cast<u8*>(state->m_vtable) + 0x08);
+    s32 groupId = getGroup(state);
+
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
+    struct AnimBlendEntry {
+        u32 m_nUnk00;
+        f32 m_fBlendValue;
+        u8 m_pad08[0x18];
+    };
+    AnimBlendEntry entry = *reinterpret_cast<AnimBlendEntry*>(
+        FUN_00120d50(reinterpret_cast<s32>(&animTable->m_pEntries[groupId]), ped));
+    FUN_00123600(entry.m_fBlendValue, state);
+}
+#else
 void FUN_0032c130(void* param_1, void* param_2) {
     typedef s32 (*Fn8)(void*);
     s32 iVar1 = (*(Fn8)(*(s32*)(*(s32*)((s32)param_1 + 0x28) + 8)))(param_1);
@@ -5982,6 +6017,7 @@ void FUN_0032c130(void* param_1, void* param_2) {
     AnimEntry32 entry = *(AnimEntry32*)FUN_00120d50(*(s32*)(D_00481960 + 8) + iVar1 * 0x40, param_2);
     FUN_00123600(*(f32*)((u8*)&entry + 4), param_1);
 }
+#endif
 
 s32 FUN_0032c1b0(void* param_1, s32 param_2, s32 param_3, void* param_4) {
     s32 iVar2 = (s32)FUN_001244a0(param_2, param_3);
