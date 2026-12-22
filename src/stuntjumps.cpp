@@ -5402,14 +5402,34 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275278);
 #endif
 
+#ifdef NON_MATCHING
+u32 OpenMemCardIconSys(void* mgr, s32 port, u32* fd) __asm__("FUN_002754a8");
+u32 OpenMemCardIconSys(void* mgr, s32 port, u32* fd) {
+    MemCardManager* manager = static_cast<MemCardManager*>(mgr);
+    MemCardPortSlot* slots = static_cast<MemCardPortSlot*>(mgr);
+
+    *fd = static_cast<u32>(FUN_00275918(reinterpret_cast<s32>(mgr), slots[port].port, D_004B01C0, 0x203));
+    return manager->lastResult == 0x1b;
+}
+#else
 u32 FUN_002754a8(void* mgr, s32 port, u32* fd) {
     *fd = (u32)FUN_00275918((s32)mgr, *(s32*)(port * 0x4c0 + (s32)mgr + 0xc0), D_004B01C0, 0x203);
     return *(s32*)((s32)mgr + 0x54) == 0x1b;
 }
+#endif
 
+#ifdef NON_MATCHING
+u32 CreateMemCardIcons(void* mgr, s32 port) __asm__("FUN_00275508");
+u32 CreateMemCardIcons(void* mgr, s32 port) {
+    MemCardPortSlot* slots = static_cast<MemCardPortSlot*>(mgr);
+
+    return FUN_00275628(mgr, slots[port].port) == 1;
+}
+#else
 u32 FUN_00275508(s32 mgr, s32 port) {
     return FUN_00275628((void*)mgr, *(s32*)(port * 0x4c0 + mgr + 0xc0)) == 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 u32 VerifyMemCardIconSys(void* mgr, s32 port) __asm__("FUN_00275538");
@@ -5514,6 +5534,31 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275628);
 #endif
 
+#ifdef NON_MATCHING
+u32 CloseMemCardFile(void* mgr, u32 fd) __asm__("FUN_00275890");
+u32 CloseMemCardFile(void* mgr, u32 fd) {
+    MemCardManager* manager = static_cast<MemCardManager*>(mgr);
+    s32 cmdStatus[4];
+
+    cmdStatus[0] = 3;
+    FUN_0044fa80(static_cast<s32>(fd));
+    FUN_0044fe80(0, &cmdStatus[0], &cmdStatus[1]);
+    if (cmdStatus[1] == 0) {
+        manager->lastResult = 0x1b;
+        return 0x1b;
+    }
+    if (cmdStatus[1] == -2) {
+        manager->lastResult = 1;
+        return 1;
+    }
+    if (cmdStatus[1] == -4) {
+        manager->lastResult = 4;
+        return 4;
+    }
+    manager->lastResult = 0;
+    return 0;
+}
+#else
 u32 FUN_00275890(s32 mgr, u32 fd) {
     s32 buf[4];
     buf[0] = 3;
@@ -5534,6 +5579,7 @@ u32 FUN_00275890(s32 mgr, u32 fd) {
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 OpenMemCardFile(void* mgr, s32 port, const void* path, s32 mode) __asm__("FUN_00275918");
