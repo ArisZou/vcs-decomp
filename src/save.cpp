@@ -809,6 +809,35 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003acef0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CDate* CDate_Clear(CDate* date) __asm__("FUN_003ad460");
+CDate* CDate_Clear(CDate* date) {
+    date->m_nSecond = 0;
+    date->m_nMinute = 0;
+    date->m_nHour = 0;
+    date->m_nDay = 0;
+    date->m_nMonth = 0;
+    date->m_nYear = 0;
+    return date;
+}
+
+void CDate_Reset(CDate* date) __asm__("FUN_003ad480");
+void CDate_Reset(CDate* date) {
+    date->m_nSecond = 0;
+    date->m_nMinute = 0;
+    date->m_nHour = 0;
+    date->m_nDay = 0;
+    date->m_nMonth = 0;
+    date->m_nYear = 0;
+}
+
+bool CDate_IsEmpty(const CDate* date) __asm__("FUN_003ad4a0");
+bool CDate_IsEmpty(const CDate* date) {
+    return date->m_nSecond == 0 && date->m_nMinute == 0 && date->m_nHour == 0 &&
+           date->m_nDay == 0 && date->m_nMonth == 0 && date->m_nYear == 0;
+}
+#else
 void* FUN_003ad460(u32* dt) {
     dt[0] = 0;
     dt[1] = 0;
@@ -834,6 +863,8 @@ s32 FUN_003ad4a0(s32* dt) {
     }
     return 0;
 }
+
+#endif
 
 s32 FUN_003ad4f8(u32* dt) {
     if (dt[0] < 60 && dt[1] < 60 && dt[2] < 24 && dt[3] != 0 && dt[3] < 32 && dt[4] != 0 && dt[4] < 13) {
