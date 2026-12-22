@@ -2213,6 +2213,16 @@ void FUN_0010e320(u8* param_1, u8 param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void SetSfxChannelParams(void* audioState, s32 channel, s32 sampleId, u32 flags, s32 unk234, s32 unk184) __asm__("FUN_0010e328");
+void SetSfxChannelParams(void* audioState, s32 channel, s32 sampleId, u32 flags, s32 unk234, s32 unk184) {
+    (void)audioState;
+    D_004CDC40.sampleId[channel] = sampleId;
+    D_004CDC40.unkD4[channel] = flags & 0xff;
+    D_004CDC40.unk184[channel] = unk184;
+    D_004CDC40.unk234[channel] = unk234;
+}
+#else
 void FUN_0010e328(void* param_1, s32 param_2, s32 param_3, u32 param_4, s32 param_5, s32 param_6) {
     (void)param_1;
     D_004CDC40.sampleId[param_2] = param_3;
@@ -2220,6 +2230,7 @@ void FUN_0010e328(void* param_1, s32 param_2, s32 param_3, u32 param_4, s32 para
     D_004CDC40.unk184[param_2] = param_6;
     D_004CDC40.unk234[param_2] = param_5;
 }
+#endif
 
 struct MissionAudioState {
     u8 pad00[0x04];         // 0x00
@@ -2251,6 +2262,16 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e360);
 #endif
 
+#ifdef NON_MATCHING
+s32 QueueMissionAudioSlot(void* audioState, u8 slot, s32 sampleId) __asm__("FUN_0010e3a8");
+s32 QueueMissionAudioSlot(void* audioState, u8 slot, s32 sampleId) {
+    (void)audioState;
+    if (slot < 8) {
+        return FUN_0010e418(sampleId, slot);
+    }
+    return 0;
+}
+#else
 s32 FUN_0010e3a8(void* param_1, u8 param_2, s32 param_3) {
     (void)param_1;
     if (param_2 < 8) {
@@ -2258,9 +2279,16 @@ s32 FUN_0010e3a8(void* param_1, u8 param_2, s32 param_3) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+void MissionAudioNoOp(void) __asm__("FUN_0010e3e0");
+void MissionAudioNoOp(void) {
+}
+#else
 void FUN_0010e3e0(void) {
 }
+#endif
 
 void FUN_0010e3e8(void) {
     FUN_0010e970(0xa0200, 0);
