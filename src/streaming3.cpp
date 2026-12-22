@@ -83,11 +83,19 @@ extern "C" {
     void RemoveCurrentZonesModels(CStreaming* self) __asm__("FUN_003c9b08");
     s32 RemoveLoadedZoneModel(CStreaming* self) __asm__("FUN_003c9c90");
     s32 RemoveUnusedRequestedModels(CStreaming* self, u32 flags) __asm__("FUN_003c9de8");
-    s32 FUN_003c9f10(CStreaming* self, u32 flags);
+    s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) __asm__("FUN_003c9f10");
     void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) __asm__("FUN_003ca188");
+#ifdef NON_MATCHING
+    s32 DeleteRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 size) __asm__("FUN_003caec8");
+#else
     s32 FUN_003caec8(CStreaming* self, void** list, u32 size);
+#endif
     s32 DeleteRwObjectsNotInFrustumInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 size) __asm__("FUN_003cb010");
+#ifdef NON_MATCHING
+    void DeleteAllRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list) __asm__("FUN_003cb168");
+#else
     void FUN_003cb168(CStreaming* self, void** list);
+#endif
     void FUN_003cb1d0(CStreaming* self);
     void DeleteRwObjectsAfterDeath(CStreaming* self, const CVector* pos) __asm__("FUN_003cb2c8");
     void RemoveAllUnusedModels(CStreaming* self) __asm__("FUN_003cb4d0");
@@ -124,11 +132,19 @@ static inline void CallEntityVirtual10(CEntity* entity, s32 arg) {
 
 static inline bool DeleteRwObjectsBehindCameraInSector(CStreaming* self, s32 x, s32 y, u32 size) {
     CSector* sector = CWorld::GetSector(x, y);
+#ifdef NON_MATCHING
+    if (DeleteRwObjectsInSectorList(self, &sector->m_buildings, size) != 0) return true;
+    sector = CWorld::GetSector(x, y);
+    if (DeleteRwObjectsInSectorList(self, &sector->m_dummies, size) != 0) return true;
+    sector = CWorld::GetSector(x, y);
+    if (DeleteRwObjectsInSectorList(self, &sector->m_objects, size) != 0) return true;
+#else
     if (FUN_003caec8(self, (void**)&sector->m_buildings, size) != 0) return true;
     sector = CWorld::GetSector(x, y);
     if (FUN_003caec8(self, (void**)&sector->m_dummies, size) != 0) return true;
     sector = CWorld::GetSector(x, y);
     if (FUN_003caec8(self, (void**)&sector->m_objects, size) != 0) return true;
+#endif
     return false;
 }
 
@@ -383,7 +399,65 @@ s32 RemoveUnusedRequestedModels(CStreaming* self, u32 flags) {
 INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c9de8);
 #endif
 
-s32 FUN_003c9f10(CStreaming* self, u32 flags) {
+#ifdef NON_MATCHING
+s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
+    CStreamingInfo* end = &self->m_loadedListEnd;
+    CStreamingInfo* info = end->m_next;
+    while (info != end) {
+        if ((info->m_flags & flags) == 0 && info->m_loadState != 0) {
+            s32 model = (s32)(info - self->m_aInfoForModel);
+            if (model < self->m_txdOffset) {
+                CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+                if (mi->m_refCount < 1) {
+                    FUN_003c8618(self, model);
+                    return 1;
+                }
+            } else if (model < self->m_colOffset) {
+                s32 txd = FUN_003c6710(self, model);
+                if (FUN_003a5e00(txd) < 1 && FUN_003c8b48(self, txd) == 0) {
+                    FUN_003c8618(self, model);
+                    return 1;
+                }
+            } else if (model < self->m_animOffset) {
+                FUN_003c8618(self, model);
+                return 1;
+            } else {
+                s32 anim = FUN_003c6720(self, model);
+                if (D_0048F048 == NULL) {
+                    FUN_0046fe00();
+                }
+                if (FUN_00225940(D_0048F048, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
+                    FUN_003c8618(self, model);
+                    return 1;
+                }
+            }
+        }
+        info = info->m_next;
+    }
+
+    if (self->m_numVehiclesLoaded > 4 && FUN_003c8f60(self) != 0) {
+        return 1;
+    }
+    if (RemoveUnusedRequestedModels(self, flags) != 0) {
+        return 1;
+    }
+
+    for (s32 i = self->m_txdOffset - 1; i > 0; i--) {
+        if (FUN_003c6738(self, i) != 0) {
+            CStreamingInfo* iInfo = FUN_003c66b0(self, i);
+            if ((iInfo->m_flags & flags) == 0) {
+                CBaseModelInfo* mi = CModelInfo::GetModelInfo(i);
+                if (mi->m_refCount == 0) {
+                    FUN_003c8618(self, i);
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+#else
+extern "C" s32 FUN_003c9f10(CStreaming* self, u32 flags) {
     CStreamingInfo* end = &self->m_loadedListEnd;
     CStreamingInfo* info = end->m_next;
     while (info != &self->m_loadedListEnd) {
@@ -441,6 +515,7 @@ s32 FUN_003c9f10(CStreaming* self, u32 flags) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -579,11 +654,11 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
         }
     }
 
-    while (FUN_002bbb00(D_0051F420) < size && FUN_003c9f10(self, 0x83) != 0) {
+    while (FUN_002bbb00(D_0051F420) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
         FUN_002e5790(size, 0);
     }
     FUN_002e5790(size, 1);
-    while (FUN_002bbb00(D_0051F420) < size && FUN_003c9f10(self, 0x83) != 0) {
+    while (FUN_002bbb00(D_0051F420) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
         FUN_002e5790(size, 0);
     }
 
@@ -633,7 +708,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
                 }
             }
             models[bestIdx] = -1;
-            if (RemoveLoadedZoneModel(self) != 0 || FUN_003c9f10(self, 0x83) != 0) {
+            if (RemoveLoadedZoneModel(self) != 0 || RemoveLeastUsedModel(self, 0x83) != 0) {
                 FUN_002e5790(size, 1);
             }
         }
@@ -684,7 +759,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
                     }
                 }
             }
-            if (FUN_003c8f60(self) != 0 || FUN_003c9f10(self, 0x83) != 0) {
+            if (FUN_003c8f60(self) != 0 || RemoveLeastUsedModel(self, 0x83) != 0) {
                 break;
             }
             models[bestIdx] = 1;
@@ -701,7 +776,32 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003ca188);
 
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CAEC0);
 
-s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
+#ifdef NON_MATCHING
+s32 DeleteRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 size) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* entity = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if (!entity->bStreamingDontDelete && !entity->bImBeingRendered && entity->m_pRwObject != NULL) {
+            s16 model = entity->m_nModelIndex;
+            CStreamingInfo* info = FUN_003c66b0(self, model);
+            if (info->m_next != NULL && *(CEntity**)(FUN_0024a430() + 0x530) != entity) {
+                CallEntityDeleteRwObject(entity);
+                CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+                if (mi->m_refCount == 0) {
+                    FUN_003c8618(self, model);
+                    FUN_002e5790(size, 0);
+                    if (size <= FUN_002bbb00(D_0051F420)) {
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+#else
+extern "C" s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
     u8** node = (u8**)*list;
     while (node != NULL) {
         u8* entity = node[0];
@@ -725,6 +825,7 @@ s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -759,7 +860,19 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003cb010);
 #endif
 
-void FUN_003cb168(CStreaming* self, void** list) {
+#ifdef NON_MATCHING
+void DeleteAllRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* entity = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if (!entity->bStreamingDontDelete && !entity->bImBeingRendered) {
+            CallEntityDeleteRwObject(entity);
+        }
+    }
+}
+#else
+extern "C" void FUN_003cb168(CStreaming* self, void** list) {
     u8** node = (u8**)*list;
     while (node != NULL) {
         u8* entity = node[0];
@@ -770,17 +883,27 @@ void FUN_003cb168(CStreaming* self, void** list) {
         }
     }
 }
+#endif
 
 void FUN_003cb1d0(CStreaming* self) {
     s32 x, y;
     for (x = 0; x < 50; x++) {
         for (y = 0; y < 50; y++) {
+#ifdef NON_MATCHING
+            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)FUN_00472698(x, y));
+            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x04));
+            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x0C));
+            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x10));
+            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x30));
+            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x34));
+#else
             FUN_003cb168(self, (void**)FUN_00472698(x, y));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x04));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x0C));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x10));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x30));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x34));
+#endif
         }
     }
 }
@@ -802,17 +925,17 @@ void DeleteRwObjectsAfterDeath(CStreaming* self, const CVector* pos) {
             if (absf((f32)(sx - x)) <= 3.0f) continue;
             if (absf((f32)(sy - y)) <= 3.0f) continue;
             CSector* sector = CWorld::GetSector(x, y);
-            FUN_003cb168(self, (void**)&sector->m_buildings);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_buildings);
             sector = CWorld::GetSector(x, y);
-            FUN_003cb168(self, (void**)&sector->m_buildingsOverlap);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_buildingsOverlap);
             sector = CWorld::GetSector(x, y);
-            FUN_003cb168(self, (void**)&sector->m_objects);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_objects);
             sector = CWorld::GetSector(x, y);
-            FUN_003cb168(self, (void**)&sector->m_objectsOverlap);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_objectsOverlap);
             sector = CWorld::GetSector(x, y);
-            FUN_003cb168(self, (void**)&sector->m_dummies);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_dummies);
             sector = CWorld::GetSector(x, y);
-            FUN_003cb168(self, (void**)&sector->m_dummiesOverlap);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_dummiesOverlap);
         }
     }
 }
@@ -880,7 +1003,7 @@ void FUN_003cb760(CStreaming* self, u32 size) {
         if (size <= FUN_002bbb00(D_0051F420)) {
             return;
         }
-        if (FUN_003c9f10(self, 0x83) == 0) {
+        if (RemoveLeastUsedModel(self, 0x83) == 0) {
             break;
         }
         FUN_002e5790(size, 0);
