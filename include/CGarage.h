@@ -35,7 +35,7 @@ struct CGarage {
     s32 m_bClosingWithoutTargetCar;  // 0x40
     s32 m_nTargetModelIndex;         // 0x44
     s32 m_bResprayHappened;          // 0x48
-    u8 pad4C[0x04];                  // 0x4C
+    s32 m_nModelIndex;               // 0x4C
     u8 m_bDoor1IsDummy;              // 0x50
     u8 m_bDoor2IsDummy;              // 0x51
     u8 pad52[0x02];                  // 0x52
@@ -51,7 +51,7 @@ struct CGarage {
     f32 m_fSupZ;                     // 0x78
     u8 pad7C[0x04];                  // 0x7C
     CVector m_vecSSGaragePos;        // 0x80
-    u8 pad8C[0x04];                  // 0x8C
+    f32 m_fSSGarageAngle;            // 0x8C
     f32 m_fDir1Len;                  // 0x90
     f32 m_fDir2Len;                  // 0x94
     u32 m_nTimeCrusherCraneActivated;// 0x98
