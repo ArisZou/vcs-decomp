@@ -72,7 +72,10 @@ extern "C" {
     extern u64 D_00729510[];
     extern GsRegPair D_00729510Regs[] __asm__("D_00729510");
     s32 FindEmpireSiteIndex(CEmpireMgr* mgr, const CVector* pos) __asm__("FUN_002e4ae0");
+    CEmpireSite* GetEmpireSite(CEmpireMgr* mgr, s32 index) __asm__("FUN_002e4ac8");
     CEmpireSite* InitialiseEmpireSite(CEmpireSite* site) __asm__("FUN_002e4b88");
+    void DestroyEmpireSite(CEmpireSite* site, s32 flags) __asm__("FUN_002e4bd0");
+    f32 GetEmpireSiteIncomeScale(const CEmpireSite* site) __asm__("FUN_002e4c20");
     f32 UpdateEmpireSiteModel(CEmpireSite* site, s32 (*siteModelIds)[6],
                               s32 (*siteModelIdsC)[3]) __asm__("FUN_002e4d38");
     void UpdateEmpireSiteObject(CEmpireSite* site) __asm__("FUN_002e4ef0");
@@ -693,17 +696,23 @@ void AddEmpireSiteWithHeading(CEmpireMgr* mgr, const CVectorPad* pos,
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4a60);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CEmpireSite* GetEmpireSite(CEmpireMgr* mgr, s32 index) {
+    return &mgr->m_pSitesBegin[index];
+}
+#else
 extern "C" s32 FUN_002e4ac8(u8* self, s32 index) {
     return *(s32*)(self + 0x10) + index * 0x50;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 FindEmpireSiteIndex(CEmpireMgr* mgr, const CVector* pos) {
     for (s32 i = 0; i < mgr->m_nTotalSites; i++) {
-        CEmpireSite* site = reinterpret_cast<CEmpireSite*>(
-            FUN_002e4ac8(reinterpret_cast<u8*>(mgr), i));
+        CEmpireSite* site = GetEmpireSite(mgr, i);
         if (site->m_vecPos.x == pos->x && site->m_vecPos.y == pos->y) {
             return i;
         }
@@ -739,6 +748,16 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4b88);
 extern "C" void FUN_002e5250(u8* self);
 extern "C" void FUN_002e55d0(u8* self);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void DestroyEmpireSite(CEmpireSite* site, s32 flags) {
+    FUN_002e5250(reinterpret_cast<u8*>(site));
+    FUN_002e55d0(reinterpret_cast<u8*>(site));
+    if (flags & 1) {
+        FUN_002bd1a8(site);
+    }
+}
+#else
 extern "C" void FUN_002e4bd0(u8* self, s32 flags) {
     FUN_002e5250(self);
     FUN_002e55d0(self);
@@ -747,7 +766,22 @@ extern "C" void FUN_002e4bd0(u8* self, s32 flags) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+f32 GetEmpireSiteIncomeScale(const CEmpireSite* site) {
+    switch (site->m_nLevel) {
+        case 1:
+            return (f32)site->m_nField0C * 0.5f;
+        case 2:
+            return (f32)site->m_nField0C * (1.0f / 3.0f);
+        case 3:
+            return (f32)site->m_nField0C * 0.25f;
+    }
+    return 0.0f;
+}
+#else
 extern "C" f32 FUN_002e4c20(u8* self) {
     switch (*(s32*)(self + 0x08)) {
         case 1:
@@ -760,6 +794,7 @@ extern "C" f32 FUN_002e4c20(u8* self) {
     return 0.0f;
 }
 __asm__(".balign 8\n");
+#endif
 
 extern "C" u32 FUN_002e4cb8(s32* self) {
     if (*self == -1) {
