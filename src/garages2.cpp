@@ -4390,6 +4390,18 @@ s32 ScriptCmd_ComparePeds(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416f08);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_WarpCharIntoCar(u8* script) __asm__("FUN_00417008");
+s32 ScriptCmd_WarpCharIntoCar(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    void* vehicle = GetVehicle(PARAM_I(1));
+    FUN_003bb670(ped, 0x12, vehicle);
+    FUN_00212fd0(ped, vehicle);
+    FUN_003bc8f8(ped);
+    return 0;
+}
+#else
 s32 FUN_00417008(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -4399,7 +4411,25 @@ s32 FUN_00417008(u8* script) {
     FUN_003bc8f8(ped);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_GiveWeaponToChar(u8* script) __asm__("FUN_00417098");
+s32 ScriptCmd_GiveWeaponToChar(u8* script) {
+    CollectParameters(script, 3);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s32 weaponType = PARAM_I(1);
+    s32 ammo = PARAM_I(2);
+    if (ped != NULL) {
+        if (ammo < 0) {
+            FUN_0020ed50(ped, weaponType, NULL, 0, 0);
+        } else {
+            FUN_0020ed50(ped, weaponType, &ammo, 0, 0);
+        }
+    }
+    return 0;
+}
+#else
 s32 FUN_00417098(u8* script) {
     CollectParameters(script, 3);
     u8* ped = GetPed(PARAM_I(0));
@@ -4413,43 +4443,67 @@ s32 FUN_00417098(u8* script) {
     }
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
+struct CZoneInfoScriptView {
+    u8 m_pad00[0x46];        // 0x00..0x45
+    u16 m_nPedGroup;         // 0x46
+    u8 m_pad48[0x08];        // 0x48..0x4F
+};
+
+struct CPedModelInfoScriptView {
+    u8 m_pad00[0x24];        // 0x00..0x23
+    void** m_vtable;         // 0x24
+    u8 m_pad28[0x0C];        // 0x28..0x33
+    s32 m_nPedType;          // 0x34
+
+    inline bool IsLoaded() {
+        typedef s32 (*IsLoadedFn)(CPedModelInfoScriptView*);
+        return ((IsLoadedFn)m_vtable[7])(this) != 0;
+    }
+};
+
+static inline CPedModelInfoScriptView* GetPedModelInfo(s32 modelId) {
+    if (static_cast<u32>(modelId) >= static_cast<u32>(D_004CD10C)) {
+        return NULL;
+    }
+    CPedModelInfoScriptView** modelInfoPtrs = reinterpret_cast<CPedModelInfoScriptView**>(D_00486518);
+    return modelInfoPtrs[modelId];
+}
+
 s32 ScriptCmd_CreateRandomChar(u8* script) __asm__("FUN_00417130");
 s32 ScriptCmd_CreateRandomChar(u8* script) {
     CollectParameters(script, 3);
-    f32 ppos[4];
-    FUN_0024a0d8(ppos, D_004E4910 + (u32)D_004CD128 * 100);
-    u8 zoneData[0x50];
-    FUN_00368260(D_00488C60, ppos, zoneData);
-    s32 pedType = 6;
+    CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
+    f32 playerPos[4];
+    FUN_0024a0d8(playerPos, D_004E4910 + static_cast<u32>(D_004CD128) * 100);
+    CZoneInfoScriptView zoneData;
+    FUN_00368260(D_00488C60, playerPos, &zoneData);
+    s32 pedType = PEDTYPE_COP;
     s32 modelId;
     u16 tries = 0;
     do {
-        modelId = FUN_002b35b0(*(u16*)(zoneData + 0x46));
-        u8* mi = modelId < D_004CD10C ? *(u8**)(modelId * 4 + D_00486518) : NULL;
-        void** vtbl = *(void***)(mi + 0x24);
-        if (((s32 (*)(void*))vtbl[7])(mi) != 0) {
-            u8* mi2 = modelId < D_004CD10C ? *(u8**)(modelId * 4 + D_00486518) : NULL;
-            pedType = *(s32*)(mi2 + 0x34);
+        modelId = FUN_002b35b0(zoneData.m_nPedGroup);
+        CPedModelInfoScriptView* modelInfo = GetPedModelInfo(modelId);
+        if (modelInfo->IsLoaded()) {
+            pedType = modelInfo->m_nPedType;
         }
         tries++;
-    } while ((u32)(pedType - 4) > 1 && tries < 5);
-    u8* mi = modelId < D_004CD10C ? *(u8**)(modelId * 4 + D_00486518) : NULL;
-    void** vtbl = *(void***)(mi + 0x24);
-    if (((s32 (*)(void*))vtbl[7])(mi) == 0) {
-        modelId = 0xE;
-        u8* mi2 = D_004CD10C < 0xF ? NULL : *(u8**)(D_00486518 + 0x38);
-        pedType = *(s32*)(mi2 + 0x34);
+    } while (static_cast<u32>(pedType - PEDTYPE_CIVMALE) > 1 && tries < 5);
+    CPedModelInfoScriptView* finalModelInfo = GetPedModelInfo(modelId);
+    if (!finalModelInfo->IsLoaded()) {
+        modelId = 0x0E;
+        pedType = GetPedModelInfo(modelId)->m_nPedType;
     }
-    CPed* ped = (CPed*)FUN_002d85c8(FUN_001eec40(0x960), modelId, pedType);
+    CPed* ped = reinterpret_cast<CPed*>(FUN_002d85c8(FUN_001eec40(0x960), modelId, pedType));
     if (ped == NULL) {
         PARAM_I(0) = -1;
         StoreParameters(script, 1);
         return 0;
     }
-    FUN_00219590(ped, 2);
+    FUN_00219590(ped, CPed::MISSION_CHAR);
     ped->m_nPedFlags0 &= ~0x0200000000040000ULL;
     ped->m_nPedFlags &= ~0x0000000010000000ULL;
     f32 pos[4];
@@ -4460,17 +4514,17 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
         pos[2] = FUN_00196778(pos[0], pos[1]);
     }
     pos[2] += 1.0f;
-    ResetPedRotationAndSetPos((u8*)ped, pos[0], pos[1], pos[2]);
+    ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos[0], pos[1], pos[2]);
     FUN_0025a428(pos, ped, script);
     ped->m_nZoneLevel = FUN_00367880(D_00488C60, pos);
-    if (script[0x20A] != 0) {
+    if (runningScript->m_bIsMission != 0) {
         ped->m_nFlags |= 0x80000000000ULL;
     }
     FUN_0018f8f8(ped);
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
-    if (script[0x20A] != 0) {
+    if (runningScript->m_bIsMission != 0) {
         FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
     }
     return 0;
