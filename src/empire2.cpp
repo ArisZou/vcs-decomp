@@ -5617,12 +5617,20 @@ void DestroyFrontendXtraWidget(CFrontendXtraWidget* self, u32 flags) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f07b8);
 #endif
 
+#ifdef NON_MATCHING
+void CFrontendXtraWidget::Render() {
+    FUN_00410608(this);
+    FUN_00411d88(this);
+    FUN_002f0b20(this);
+}
+#else
 extern "C" void FUN_002f0918(void* self) {
     FUN_00410608(self);
     FUN_00411d88(self);
     FUN_002f0b20(self);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
@@ -5640,6 +5648,18 @@ void CFrontendXtraWidget::RenderHighlighted() {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f0950);
 #endif
 
+#ifdef NON_MATCHING
+void CFrontendXtraWidget::SelectNext() {
+    m_nPrevSelected = m_nSelected;
+    if (m_nSelected < m_nItemCount - 1) {
+        m_nSelected++;
+    } else {
+        m_nSelected = 0;
+    }
+    FUN_002f0f68(this);
+    FUN_004109d8(this, m_nSelected);
+}
+#else
 extern "C" void FUN_002f09b0(CFrontendXtraWidget* self) {
     self->m_nPrevSelected = self->m_nSelected;
     if (self->m_nSelected < self->m_nItemCount - 1) {
@@ -5650,7 +5670,20 @@ extern "C" void FUN_002f09b0(CFrontendXtraWidget* self) {
     FUN_002f0f68(self);
     FUN_004109d8(self, self->m_nSelected);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CFrontendXtraWidget::SelectPrev() {
+    m_nPrevSelected = m_nSelected;
+    if (m_nSelected != 0) {
+        m_nSelected--;
+    } else {
+        m_nSelected = m_nItemCount - 1;
+    }
+    FUN_002f0f68(this);
+    FUN_004109d8(this, m_nSelected);
+}
+#else
 extern "C" void FUN_002f0a10(CFrontendXtraWidget* self) {
     self->m_nPrevSelected = self->m_nSelected;
     if (self->m_nSelected != 0) {
@@ -5661,6 +5694,7 @@ extern "C" void FUN_002f0a10(CFrontendXtraWidget* self) {
     FUN_002f0f68(self);
     FUN_004109d8(self, self->m_nSelected);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)

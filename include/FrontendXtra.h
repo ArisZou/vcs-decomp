@@ -49,7 +49,10 @@ public:
     u8 m_nSelected;            // 0xED
     u8 m_nPrevSelected;        // 0xEE
 
+    void Render() __asm__("FUN_002f0918");
     void RenderHighlighted() __asm__("FUN_002f0950");
+    void SelectNext() __asm__("FUN_002f09b0");
+    void SelectPrev() __asm__("FUN_002f0a10");
     void RefreshValueFromOption() __asm__("FUN_002f0a68");
 };
 
