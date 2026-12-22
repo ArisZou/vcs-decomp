@@ -4113,6 +4113,17 @@ CObject* CAutomobile::RemoveBonnetInPedCollision(void) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00140a38);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::ResetSuspension(void) {
+    for (s32 i = 0; i < 4; i++) {
+        m_aWheelSuspHeights[i] = 1.0f;
+        m_aWheelTimer[i] = 0.0f;
+        m_aWheelSkid[i] = 0.0f;
+        m_aWheelState[i] = 0;
+    }
+}
+#else
 extern "C" void FUN_00140af0(CAutomobile* self) {
     for (s32 i = 0; i < 4; i++) {
         self->m_aWheelSuspHeights[i] = 1.0f;
@@ -4121,6 +4132,7 @@ extern "C" void FUN_00140af0(CAutomobile* self) {
         self->m_aUnk804[i] = 0;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -6178,6 +6190,16 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014d070);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::ClearGroundPhysical(CEntity* entity) {
+    for (s32 i = 0; i < 4; i++) {
+        if (m_aGroundPhysical[i] == entity) {
+            m_aGroundPhysical[i] = NULL;
+        }
+    }
+}
+#else
 extern "C" void func_0014D760(CAutomobile* self, u32 val) {
     for (s32 i = 0; i < 4; i++) {
         if (self->m_aUnk774[i] == val) {
@@ -6185,6 +6207,7 @@ extern "C" void func_0014D760(CAutomobile* self, u32 val) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -6324,9 +6347,16 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014df68);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", func_0014E220);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::SetTaxiLight(bool on) {
+    m_bTaxiLight = on;
+}
+#else
 extern "C" void FUN_0014e228(CAutomobile* self, u64 val) {
     *(u64*)((u8*)self + 0x708) = (*(u64*)((u8*)self + 0x708) & ~0x80000000000ULL) | ((val & 1) << 0x2B);
 }
+#endif
 
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", func_0014E258);

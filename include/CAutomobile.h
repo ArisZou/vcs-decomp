@@ -851,6 +851,9 @@ public:
     void ProcessControlInputs(u8 pad) __asm__("FUN_0014ca80");
     void DoHoverSuspensionRatios(void);
     void Teleport(const CVectorPad& pos) __asm__("FUN_001402d8");
+    void ResetSuspension(void) __asm__("FUN_00140af0");
+    void ClearGroundPhysical(CEntity* entity) __asm__("func_0014D760");
+    void SetTaxiLight(bool on) __asm__("FUN_0014e228");
     CObject* RemoveBonnetInPedCollision(void) __asm__("FUN_00140a38");
     void AddDamagedVehicleParticles(void) __asm__("FUN_00140b28");
     void SetupSuspensionLines(void);
