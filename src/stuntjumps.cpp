@@ -3983,9 +3983,16 @@ u32 FUN_00273658(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void ShutdownCreditsList(void) __asm__("FUN_00273668");
+void ShutdownCreditsList(void) {
+    FUN_00273610();
+}
+#else
 void FUN_00273668(void) {
     FUN_00273610();
 }
+#endif
 
 #ifdef NON_MATCHING
 void ResetCreditsList(s32 shouldReset, s32 flags) __asm__("FUN_00273688");
@@ -4001,16 +4008,30 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273688);
 #endif
 
+#ifdef NON_MATCHING
+void InitCreditsList(void) __asm__("FUN_002736b8");
+void InitCreditsList(void) {
+    FUN_00273688(1, 0xffff);
+}
+#else
 void FUN_002736b8(void) {
     FUN_00273688(1, 0xffff);
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_002736D8);
 
+#ifdef NON_MATCHING
+u64 IdentityU64(u64 value) __asm__("FUN_002736e0");
+u64 IdentityU64(u64 value) {
+    return value;
+}
+#else
 u64 FUN_002736e0(u64 a0) {
     return a0;
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_002736E8);
