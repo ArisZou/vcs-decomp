@@ -1707,17 +1707,38 @@ void FUN_0031f3c0(u8* hud, s32 val) {
 }
 #endif
 
+#ifdef NON_MATCHING
+u16 CHud_GetClockTargetDuration(CHud* hud) __asm__("FUN_0031f3c8");
+u16 CHud_GetClockTargetDuration(CHud* hud) {
+    return hud->m_nClockTargetDuration;
+}
+#else
 u16 FUN_0031f3c8(u8* hud) {
     return *(u16*)(hud + 0x2C10);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CHud_SetClockTargetDuration(CHud* hud, u16 duration) __asm__("FUN_0031f3d0");
+void CHud_SetClockTargetDuration(CHud* hud, u16 duration) {
+    hud->m_nClockTargetDuration = duration;
+}
+#else
 void FUN_0031f3d0(u8* hud, s16 val) {
     *(s16*)(hud + 0x2C10) = val;
 }
+#endif
 
+#ifdef NON_MATCHING
+void CHud_SetClockTargetActive(CHud* hud, u8 active) __asm__("FUN_0031f3d8");
+void CHud_SetClockTargetActive(CHud* hud, u8 active) {
+    hud->m_bClockTargetActive = active;
+}
+#else
 void FUN_0031f3d8(u8* hud, u8 val) {
     hud[0x2C12] = val;
 }
+#endif
 
 u8 FUN_0031f3e0(u8* hud) {
     return hud[0x2C0C];
