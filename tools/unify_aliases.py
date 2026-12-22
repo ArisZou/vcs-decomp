@@ -192,6 +192,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CSprite2d_DrawRect": ("FUN_003e0b10", []),
     "CSprite2d_ctor": ("FUN_003dfb58", []),
     "TheCamera_m_WideScreenOn": ("D_006F4D14", []),
+    # --- Batch 10 ---
+    "CCarCtrl_NumRandomCars": ("D_0048A96C", []),
+    "CCarCtrl_NumMissionCars": ("D_0048A974", []),
+    "CCarCtrl_NumParkedCars": ("D_0048A978", []),
+    "CTheScripts_UsedObjectArray": ("D_0072A990", []),
+    "CParticle_m_CosTable": ("D_0072E658", []),
+    "SampleManager": ("D_004CDA08", []),
+    "MusicManager": ("D_004E41E0", []),
+    "pWorldLevel": ("D_0048F4F8", []),
+    "CParticle_AddParticleColor": ("FUN_001e9078", []),
+    "CMenuManager_GetIsMenuActive": ("FUN_003b5130", []),
+    "InitFXString": ("FUN_00471070", []),
+    "CWeapon_IsTypeMelee": ("FUN_002cea70", []),
+    "CGeneral_GetAngleBetweenPoints": ("FUN_003690b0", []),
+    "CPad_GetSteeringLeftRight": ("FUN_002852c0", []),
+    "CAutomobile_Construct": ("FUN_001337f0", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
