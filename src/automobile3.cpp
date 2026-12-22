@@ -78,6 +78,9 @@ extern "C" {
     s32 VehicleAudio_GetSample_Model2715(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00162bc0");
     s32 VehicleAudio_GetSample_Model2716(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00162d68");
     s32 VehicleAudio_GetSample_Model42(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00163780");
+    s32 VehicleAudio_GetSample_1636B0(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_001636b0");
+    s32 VehicleAudio_GetSample_166938(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00166938");
+    s32 VehicleAudio_GetSample_166A08(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00166a08");
     s32 VehicleAudio_GetSample_1638F8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_001638f8");
     s32 VehicleAudio_GetSample_163A70(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00163a70");
     s32 VehicleAudio_GetSample_163BE8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00163be8");
@@ -3503,6 +3506,28 @@ s32 VehicleAudio_GetSample_Model2713(void* unused, CAutomobile* vehicle, u16 sam
 INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00163548);
 #endif
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_1636B0(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+        case 0x77:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x134b, 3);
+            break;
+        case 0x89:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x1348, 3);
+            break;
+        case 0x8f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x1345, 3);
+            break;
+        case 0x9f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x134e, 3);
+            break;
+        default:
+            return FUN_001c2d08(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_001636b0(void* a, s32 b, u16 c) {
     s32 ret;
     switch (c) {
@@ -3523,6 +3548,7 @@ s32 FUN_001636b0(void* a, s32 b, u16 c) {
     }
     return ret;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_Model42(void* unused, CAutomobile* vehicle, u16 sampleType) {
@@ -4984,6 +5010,28 @@ s32 VehicleAudio_GetSample_1667C0(void* unused, CAutomobile* vehicle, u16 sample
 INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001667c0);
 #endif
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_166938(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+        case 0x77:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x16a9, 3);
+            break;
+        case 0x89:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x16a6, 3);
+            break;
+        case 0x8f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x16a3, 3);
+            break;
+        case 0x9f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x16ac, 3);
+            break;
+        default:
+            return FUN_001c2de0(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_00166938(void* a, s32 b, u16 c) {
     s32 ret;
     switch (c) {
@@ -5004,7 +5052,30 @@ s32 FUN_00166938(void* a, s32 b, u16 c) {
     }
     return ret;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_166A08(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+        case 0x77:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x16b5, 3);
+            break;
+        case 0x89:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x16b2, 3);
+            break;
+        case 0x8f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x16af, 3);
+            break;
+        case 0x9f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0x16b8, 3);
+            break;
+        default:
+            return FUN_001c2d08(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_00166a08(void* a, s32 b, u16 c) {
     s32 ret;
     switch (c) {
@@ -5025,6 +5096,7 @@ s32 FUN_00166a08(void* a, s32 b, u16 c) {
     }
     return ret;
 }
+#endif
 
 #ifndef NON_MATCHING
 __asm__(".balign 8\n");
