@@ -1553,12 +1553,12 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     }
     FUN_00219cb8(pPlayerPed, 0);
     s32 state = pPlayerPed->m_nPedState;
-    if (state == 0x37 || state == 0x39 || state == 0x3A) {
+    if (state == CPed::PED_DRIVING || state == CPed::PED_DIE || state == CPed::PED_DEAD) {
         FUN_00219340(pPlayerPed, 1);
     }
     FUN_002195d8(pPlayerPed, 0);
     FUN_00219418(pPlayerPed, 0);
-    FUN_003aa730((u8*)pPlayerPed + 0x900);
+    FUN_003aa730(&pPlayerPed->m_nUnk900);
     FUN_001eff60(pPlayerPed);
     pPlayerPed->m_nFlags &= ~0x200000ULL;
     FUN_0024a940(FUN_00237fb0(pPlayerPed), 0);
