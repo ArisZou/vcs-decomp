@@ -38,12 +38,15 @@ public:
     static void Init(void) __asm__("FUN_002a9568");
     static void Update(void) __asm__("FUN_002a9578");
     static u16 ReadStatus(void) __asm__("FUN_002a9df8");
+    static bool FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     static void DrawMessages(void) __asm__("FUN_002a9708");
     static void DrawTimer(u32 time, u8* color) __asm__("FUN_002a9bb0");
     static void RegisterKillByPlayer(CPed* victim, s32 weaponType, s32 headshot) __asm__("FUN_002a9e70");
+    static void RegisterKillNotByPlayer(void) __asm__("FUN_002aa040");
     static void RegisterCarBlownUpByPlayer(CVehicle* vehicle) __asm__("FUN_002aa058");
     static void StartFrenzyTimed(s32 weaponType, s32 timeLimit) __asm__("FUN_002aa180");
     static void StartFrenzy(s32 weaponType, s32 timeLimit, u16 killsNeeded, s32 model1, u16* text, s32 model2, s32 model3, s32 model4, s32 showMsg, s32 headshotOnly) __asm__("FUN_002aa4a0");
+    static void ResetModelsKilledByPlayer(void) __asm__("FUN_002aa820");
     static void DealWithWeaponChangeAtEndOfFrenzy(void) __asm__("FUN_002aa8f0");
 };
 

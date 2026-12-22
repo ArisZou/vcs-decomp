@@ -397,9 +397,15 @@ u16 FUN_002a9df8(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+bool CDarkel::FrenzyOnGoing(void) {
+    return CDarkel::Status == KILLFRENZY_ONGOING;
+}
+#else
 bool FUN_002a9e08(void) {
     return D_004CD4CA == 1;
 }
+#endif
 
 void FUN_002a9e20(void) {
     if (D_004CD4CA == 1) {
@@ -449,9 +455,15 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/darkel", FUN_002a9e70);
 #endif
 
+#ifdef NON_MATCHING
+void CDarkel::RegisterKillNotByPlayer(void) {
+    CStats::PeopleKilledByOthers++;
+}
+#else
 void FUN_002aa040(void) {
     D_004CD454++;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (uses jtbl_004B1C00)
@@ -634,11 +646,19 @@ INCLUDE_ASM("asm/nonmatchings/darkel", FUN_002aa180);
 INCLUDE_ASM("asm/nonmatchings/darkel", FUN_002aa4a0);
 #endif
 
+#ifdef NON_MATCHING
+void CDarkel::ResetModelsKilledByPlayer(void) {
+    for (s32 i = 309; i >= 0; i--) {
+        CDarkel::RegisteredKills[i] = 0;
+    }
+}
+#else
 void FUN_002aa820(void) {
     for (s32 i = 309; i >= 0; i--) {
         D_00741B98[i] = 0;
     }
 }
+#endif
 
 s16 FUN_002aa850(s32 modelIndex) {
     return D_00741B98[modelIndex];
