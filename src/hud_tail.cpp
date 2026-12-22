@@ -174,6 +174,11 @@ struct NetworkSessionInfo {
     u16 m_nLocalPlayerIndex; // 0x3C
 };
 
+struct VehicleColourTableMgr {
+    u8 m_pad00[0x0C];
+    u8* m_pColourTable;      // 0x0C
+};
+
 struct FrontendPageState {
     u8 m_pad00[0x40];
     s32 m_nAction;           // 0x40
@@ -276,7 +281,12 @@ s32   FUN_00110e78(void*, s32);
 void  CRadar_Alloc(void) __asm__("FUN_00471a48");
 void  FUN_002fac40(void*, u32);
 s32   LuaGetHandlePosition(void* luaState) __asm__("FUN_00441460");
-s32   FUN_00442108(void*);
+s32   LuaSetHandleColours(void* luaState) __asm__("FUN_00441ee0");
+s32   LuaGetVehicleColour(void* luaState) __asm__("FUN_00442010");
+s32   LuaSendHandleColourMessage(void* luaState) __asm__("FUN_00442108");
+s32   LuaCheckHandleFlag35(void* luaState) __asm__("FUN_00442180");
+s32   LuaGetHandleFloat24C(void* luaState) __asm__("FUN_00442270");
+s32   LuaGetHandleStateByte250(void* luaState) __asm__("FUN_00442308");
 s32   FUN_004423e8(void*);
 s32   FUN_00442f58(void*);
 u32   FUN_00445d28(s32, EhRegContext*);
@@ -454,13 +464,12 @@ extern u8 D_006EE258;
 extern u8 D_006EE2A0;
 extern u8 D_006EE2A8;
 extern u8 D_006EE248;
-extern u8* D_0048F04C;
+extern VehicleColourTableMgr* D_0048F04C;
 extern u32 D_0048EDE4[];
 u64   FUN_00444c10(u64, u64);
 u64   FUN_00445188(u64);
 f32   FrontendCustomWidget_GetSelectedItemY(FrontendCustomWidget*) __asm__("FUN_0043feb8");
 s32   FUN_00441158(void*);
-s32   FUN_00442270(void*);
 s32   FUN_004425f0(void*);
 s32   FUN_00442fe0(void*);
 u64   FUN_00443a50(s64);
@@ -2134,22 +2143,22 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441e20);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00441ee0(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
-    if (FUN_00109a20(param_1, 2) == 0) {
+s32 LuaSetHandleColours(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    if (FUN_00109a20(luaState, 2) == 0) {
         return 0;
     }
-    if (FUN_00109a20(param_1, 3) == 0) {
+    if (FUN_00109a20(luaState, 3) == 0) {
         return 0;
     }
     if (handle == NULL) {
         return 0;
     }
-    if (handle->m_nIndex03 != (s32)*(u16*)(D_006EDF34 + 0x3C)) {
+    if (handle->m_nIndex03 != (s32)gNetworkSession->m_nLocalPlayerIndex) {
         return 0;
     }
-    u32 color1 = (u32)FloatToInt(FUN_00109b90(param_1, 2));
-    u32 color2 = (u32)FloatToInt(FUN_00109b90(param_1, 3));
+    u32 color1 = (u32)FloatToInt(FUN_00109b90(luaState, 2));
+    u32 color2 = (u32)FloatToInt(FUN_00109b90(luaState, 3));
     handle->m_abColor1[0] = (u8)(color1 >> 24);
     handle->m_abColor1[1] = (u8)(color1 >> 16);
     handle->m_abColor1[2] = (u8)(color1 >> 8);
@@ -2165,18 +2174,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ee0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00442010(void* param_1) {
-    s32 index = (s32)FUN_00109b90(param_1, 1);
+s32 LuaGetVehicleColour(void* luaState) {
+    s32 index = (s32)FUN_00109b90(luaState, 1);
     if (D_0048F04C == NULL) {
         FUN_0046ff70();
     }
-    u8* colors = *(u8**)(D_0048F04C + 0xC);
+    u8* colors = D_0048F04C->m_pColourTable;
     u8* entry = colors + (index + 0x80) * 3;
     CRGBA col;
     SetRGBA(&col, entry[0], entry[1], entry[2], 0xFF);
-    u8* bytes = (u8*)&col;
+    u8* bytes = reinterpret_cast<u8*>(&col);
     u32 value = ((u32)bytes[0] << 24) | ((u32)bytes[1] << 16) | ((u32)bytes[2] << 8) | (u32)bytes[3];
-    FUN_00109e80(param_1, (f32)value);
+    FUN_00109e80(luaState, (f32)value);
     return 1;
 }
 #else
@@ -2184,18 +2193,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442010);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00442108(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
-    if (p != NULL) {
-        u8 msg[0x10];
-        u8 extra[0x10];
-        *(u16*)(msg + 0) = 0x0C;
-        msg[2] = D_006EE250;
-        *(s32*)(msg + 4) = *(s8*)(p + 3);
-        *(u32*)(msg + 8) = *(u16*)(p + 8);
-        if (*(s8*)(p + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
-            *(u16*)(extra + 2) = 0;
-            FUN_003289c8(msg, *(s8*)(p + 3), extra, 1);
+s32 LuaSendHandleColourMessage(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    if (handle != NULL) {
+        ScriptMessageHeader msg;
+        ScriptMessageExtra extra;
+        msg.m_nSize = 0x0C;
+        msg.m_nType = D_006EE250;
+        msg.m_nIndex = handle->m_nIndex03;
+        msg.m_nId = handle->m_nId08;
+        if (handle->m_nIndex03 == (s32)gNetworkSession->m_nLocalPlayerIndex) {
+            extra.m_nValue = 0;
+            FUN_003289c8(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -2205,31 +2214,33 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442108);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00442180(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+s32 LuaCheckHandleFlag35(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
     if (handle != NULL) {
         if (handle->m_pState == NULL) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
-            u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
-            handle->m_nUnk04 = out[0];
+            u8 stateData[0x10];
+            handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+            handle->m_nUnk04 = stateData[0];
         }
         if (handle->m_pState->m_nUnkC2 != 5) {
             if (handle->m_pState == NULL) {
                 u32 key;
                 __builtin_memcpy(&key, handle->m_abId, 4);
-                u8 out[0x10];
-                handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
-                handle->m_nUnk04 = out[0];
+                u8 stateData[0x10];
+                handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+                handle->m_nUnk04 = stateData[0];
             }
             if (((handle->m_pState->m_nFlags >> 35) & 1) == 0) {
-                FUN_0010a148(param_1, 0);
-                return 1;
+                FUN_0010a148(luaState, 0);
+            } else {
+                FUN_0010a148(luaState, 1);
             }
+            return 1;
         }
     }
-    FUN_0010a148(param_1, 1);
+    FUN_0010a148(luaState, 1);
     return 1;
 }
 #else
@@ -2237,8 +2248,8 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442180);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00442270(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+s32 LuaGetHandleFloat24C(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
     f32 value;
     if (handle == NULL) {
         value = -1.0f;
@@ -2246,13 +2257,13 @@ s32 FUN_00442270(void* param_1) {
         if (handle->m_pState == NULL) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
-            u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
-            handle->m_nUnk04 = out[0];
+            u8 stateData[0x10];
+            handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+            handle->m_nUnk04 = stateData[0];
         }
         value = handle->m_pState->m_fUnk24C;
     }
-    FUN_00109e80(param_1, value);
+    FUN_00109e80(luaState, value);
     return 1;
 }
 #else
@@ -2261,19 +2272,19 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442270);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00442308(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+s32 LuaGetHandleStateByte250(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
     if (handle == NULL) {
-        FUN_00109e80(param_1, -1.0f);
+        FUN_00109e80(luaState, -1.0f);
     } else {
         if (handle->m_pState == NULL) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
-            u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
-            handle->m_nUnk04 = out[0];
+            u8 stateData[0x10];
+            handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+            handle->m_nUnk04 = stateData[0];
         }
-        FUN_00109e80(param_1, (f32)handle->m_pState->m_nUnk250);
+        FUN_00109e80(luaState, (f32)handle->m_pState->m_nUnk250);
     }
     return 1;
 }
