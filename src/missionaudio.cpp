@@ -2378,21 +2378,44 @@ void ServiceMissionAudio(MissionAudioState* state) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e448);
 #endif
 
+#ifdef NON_MATCHING
+void PlayMissionAudioTrack(MissionAudioState* state, u32 trackId) __asm__("FUN_0010e618");
+void PlayMissionAudioTrack(MissionAudioState* state, u32 trackId) {
+    (void)state;
+    FUN_0010dd50((trackId & 0xff) | 0x90200, 0);
+}
+#else
 void FUN_0010e618(void* param_1, u32 param_2) {
     (void)param_1;
     FUN_0010dd50((param_2 & 0xff) | 0x90200, 0);
 }
+#endif
 
+#ifdef NON_MATCHING
+void StopMissionAudioTrack(void) __asm__("FUN_0010e648");
+void StopMissionAudioTrack(void) {
+    FUN_0010dd50(0x90300, 0);
+}
+#else
 void FUN_0010e648(void) {
     FUN_0010dd50(0x90300, 0);
 }
+#endif
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010E670);
 
+#ifdef NON_MATCHING
+s32 StartMissionAudioStreamAtOffset(MissionAudioState* state, u32 trackId, s32 offsetMs) __asm__("FUN_0010e678");
+s32 StartMissionAudioStreamAtOffset(MissionAudioState* state, u32 trackId, s32 offsetMs) {
+    (void)state;
+    return FUN_0010dd50((trackId & 0xff) | 0x80200, (u32)(offsetMs * 7) >> 8) == 1;
+}
+#else
 s32 FUN_0010e678(void* param_1, u32 param_2, s32 param_3) {
     (void)param_1;
     return FUN_0010dd50((param_2 & 0xff) | 0x80200, (u32)(param_3 * 7) >> 8) == 1;
 }
+#endif
 
 __asm__(".balign 8\n");
 void FUN_0010e6b8(void) {
