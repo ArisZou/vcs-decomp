@@ -37,7 +37,7 @@ extern "C" {
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s32 FUN_00179530(void* animAssocMgr, s32 groupId);
     void FUN_003cc4d8(void* unk, void* ped);
-    CAnimBlendAssociation* FUN_002159a8(void* ped, void* clump, s32 animId);
+    CAnimBlendAssociation* CPed_GetAnimAssociation(void* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
     void* FUN_001566e0(void* clump);
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
@@ -46,7 +46,7 @@ extern "C" {
     u8* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     s32 FUN_00217a88(void* ped);
     s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6, s32 b7, s32 b8) __asm__("FUN_001908c0");
-    void* FUN_001787e8(void* clump, s32 animId);
+    void* RpAnimBlendClumpGetAssociation(void* clump, s32 animId) __asm__("FUN_001787e8");
     CAnimBlendAssociation* FUN_00215868(f32 blendDelta, CPed* ped, void* clump, s32 groupId, s32 animId);
     void FUN_002186e8(void* ped, void* target);
     s32 FUN_00218b38(void* ped);
@@ -201,7 +201,7 @@ extern "C" {
     f32 FUN_0011b088(f32 x, f32 y, u32 water);
     void DMAudio_PlayOneShot(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId) __asm__("FUN_002fa458");
     s32 FUN_001d8ef8(void* ped);
-    void FUN_001d7940(f32 dmg, void* ped, s32 a, s32 type, s32 b, s32 c, s32 d);
+    void CPed_InflictDamage(f32 dmg, void* ped, s32 a, s32 type, s32 b, s32 c, s32 d) __asm__("FUN_001d7940");
     void FUN_001786b8(f32 z, void* clump, s32 flags);
     f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
     extern void* ms_pPedPool __asm__("D_00487A94");
@@ -219,12 +219,12 @@ extern void* gRadar __asm__("D_0048F548");
 extern s32 D_004CD31C;
 extern s32 D_0048800C;
 extern u8 DMAudio __asm__("D_00520D60");
-extern u8 D_0050C970;
-extern u8 D_006F4540;
-extern u8 D_006F4520;
+extern u8 CTheScripts_MissionCleanUp __asm__("D_0050C970");
+extern u8 TheCamera_Cams __asm__("D_006F4540");
+extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u64 D_004AB838;
 extern u32 D_004AB840;
-extern u32** D_0048A038;
+extern u32** CPedType_ms_apPedType __asm__("D_0048A038");
 extern s32 D_00487FFC;
 extern s16 D_004883AE;
 extern u32 m_FrameCounter __asm__("D_004CD124");
@@ -416,7 +416,7 @@ void CPed::Construct(s32 pedType) {
     u32 aud = FUN_002fa3f0(&DMAudio, 0, this);
     m_audioEntityId = aud;
     FUN_002fa430(&DMAudio, aud, 1);
-    m_fearFlags = D_0048A038[m_nPedType][1];
+    m_fearFlags = CPedType_ms_apPedType[m_nPedType][1];
     CVector zero3;
     zero3.x = 0.0f; zero3.y = 0.0f; zero3.z = 0.0f;
     FUN_00218738(this, &zero3);
@@ -576,8 +576,8 @@ void CPed::DestroyPed(s32 in_chrg) {
     if (CharCreatedBy == 2) {
         FUN_0025aee0(this, 1, 0);
         u32 idx = FUN_004701b8(ms_pPedPool, this);
-        if (FUN_0025b8a8(&D_0050C970, idx, 2) != 0) {
-            FUN_00253de0(&D_0050C970, idx, 2, 0, 1);
+        if (FUN_0025b8a8(&CTheScripts_MissionCleanUp, idx, 2) != 0) {
+            FUN_00253de0(&CTheScripts_MissionCleanUp, idx, 2, 0, 1);
         }
     }
     FUN_00186988(&m_sub8EC, 2);
@@ -997,10 +997,10 @@ CAnimBlendAssociation* CPed::BlendMoveIdleAnim(
     f32 blendDelta, CAnimBlendAssociation* animAssoc, s32 groupId) {
     void* clump = m_pRwObject;
     CAnimBlendAssociation* a =
-        static_cast<CAnimBlendAssociation*>(FUN_001787e8(clump, 6));
+        static_cast<CAnimBlendAssociation*>(RpAnimBlendClumpGetAssociation(clump, 6));
     if ((a == NULL &&
-         (a = static_cast<CAnimBlendAssociation*>(FUN_001787e8(clump, 0xFA))) == NULL &&
-         (a = static_cast<CAnimBlendAssociation*>(FUN_001787e8(clump, 0x2C))) == NULL) ||
+         (a = static_cast<CAnimBlendAssociation*>(RpAnimBlendClumpGetAssociation(clump, 0xFA))) == NULL &&
+         (a = static_cast<CAnimBlendAssociation*>(RpAnimBlendClumpGetAssociation(clump, 0x2C))) == NULL) ||
         a->m_fBlendDelta <= 0.0f) {
         if (animAssoc != NULL) {
             animAssoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
@@ -1050,9 +1050,9 @@ void CPed::ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) {
         groupId = 0x1E;
     }
     void* clump = m_pRwObject;
-    CAnimBlendAssociation* a = FUN_002159a8(this, clump, 0xD9);
+    CAnimBlendAssociation* a = CPed_GetAnimAssociation(this, clump, 0xD9);
     if (a != NULL && BlendMoveIdleAnim(8.0f, a, groupId) != NULL) return;
-    a = FUN_002159a8(this, clump, 0xC);
+    a = CPed_GetAnimAssociation(this, clump, 0xC);
     if (a != NULL) {
         if (!m_bIsInWater &&
             (m_nWaitState == 0xC || m_nWaitState == 0x14)) {
@@ -1110,10 +1110,10 @@ void CPed::ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) {
     if (newAssoc == NULL) return;
 
     if (m_leader != NULL) {
-        CAnimBlendAssociation* la = FUN_002159a8(this, m_leader->m_pRwObject, 2);
-        if (la == NULL) la = FUN_002159a8(this, m_leader->m_pRwObject, 3);
-        if (la == NULL) la = FUN_002159a8(this, m_leader->m_pRwObject, 4);
-        if (la == NULL) la = FUN_002159a8(this, m_leader->m_pRwObject, 5);
+        CAnimBlendAssociation* la = CPed_GetAnimAssociation(this, m_leader->m_pRwObject, 2);
+        if (la == NULL) la = CPed_GetAnimAssociation(this, m_leader->m_pRwObject, 3);
+        if (la == NULL) la = CPed_GetAnimAssociation(this, m_leader->m_pRwObject, 4);
+        if (la == NULL) la = CPed_GetAnimAssociation(this, m_leader->m_pRwObject, 5);
         if (la != NULL) {
             newAssoc->m_fSpeed = la->m_fSpeed;
             return;
@@ -1136,19 +1136,19 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001efa58);
 // Logic-verified against ee-gcc2.95.3
 extern "C++" {
 CAnimBlendAssociation* CPed::GetMoveAnim() {
-    CAnimBlendAssociation* assoc = FUN_002159a8(this, m_pRwObject, 2);
-    if (assoc == NULL) assoc = FUN_002159a8(this, m_pRwObject, 3);
-    if (assoc == NULL) assoc = FUN_002159a8(this, m_pRwObject, 4);
-    if (assoc == NULL) assoc = FUN_002159a8(this, m_pRwObject, 5);
+    CAnimBlendAssociation* assoc = CPed_GetAnimAssociation(this, m_pRwObject, 2);
+    if (assoc == NULL) assoc = CPed_GetAnimAssociation(this, m_pRwObject, 3);
+    if (assoc == NULL) assoc = CPed_GetAnimAssociation(this, m_pRwObject, 4);
+    if (assoc == NULL) assoc = CPed_GetAnimAssociation(this, m_pRwObject, 5);
     return assoc;
 }
 }
 #else
 void* FUN_001efe90(u8* ped) {
-    void* res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 2);
-    if (res == NULL) res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 3);
-    if (res == NULL) res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 4);
-    if (res == NULL) res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 5);
+    void* res = (void*)CPed_GetAnimAssociation(ped, *(void**)(ped + 0x50), 2);
+    if (res == NULL) res = (void*)CPed_GetAnimAssociation(ped, *(void**)(ped + 0x50), 3);
+    if (res == NULL) res = (void*)CPed_GetAnimAssociation(ped, *(void**)(ped + 0x50), 4);
+    if (res == NULL) res = (void*)CPed_GetAnimAssociation(ped, *(void**)(ped + 0x50), 5);
     return res;
 }
 #endif
@@ -1227,7 +1227,7 @@ u32 CPed::ScanForThreats() {
                     FUN_002186e8(this, shooter);
                     return 0x100000;
                 }
-                u32 shooterFlag = D_0048A038[shooter->m_nPedType][0];
+                u32 shooterFlag = CPedType_ms_apPedType[shooter->m_nPedType][0];
                 if ((flags & shooterFlag) != 0 || m_nPedType == 0xB) {
                     FUN_002186e8(this, shooter);
                     return shooterFlag;
@@ -1261,7 +1261,7 @@ u32 CPed::ScanForThreats() {
                 continue;
             }
             bool isAttacker = (other == m_pAttackEntity);
-            u32 otherFlag = D_0048A038[other->m_nPedType][0];
+            u32 otherFlag = CPedType_ms_apPedType[other->m_nPedType][0];
             if (((flags & otherFlag) == 0 || other->m_fHealth <= 0.0f) &&
                 (!isAttacker || other == NULL)) {
                 continue;
@@ -1368,7 +1368,7 @@ u32 CPed::ScanForThreats() {
                 if (occupant == NULL) break;
                 if (bestPed != NULL) break;
                 bool isAttacker = (occupant == m_pAttackEntity);
-                u32 occupantFlag = D_0048A038[occupant->m_nPedType][0];
+                u32 occupantFlag = CPedType_ms_apPedType[occupant->m_nPedType][0];
                 if (((flags & occupantFlag) != 0 && occupant->m_fHealth > 0.0f) ||
                     isAttacker) {
                     if (FUN_001ef4c0(reinterpret_cast<u8*>(this),
@@ -1610,8 +1610,8 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f0e48);
 extern "C++" {
 void CPed::MoveHeadToLook() {
     void* clump = m_pRwObject;
-    if (FUN_002159a8(this, clump, 0xAC) != 0 ||
-        FUN_002159a8(this, clump, 0xDA) != 0) {
+    if (CPed_GetAnimAssociation(this, clump, 0xAC) != 0 ||
+        CPed_GetAnimAssociation(this, clump, 0xDA) != 0) {
         FUN_001f1258(reinterpret_cast<u8*>(this));
         return;
     }
@@ -1807,8 +1807,8 @@ void FUN_001f13d0(u8* ped) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C++" {
 void CPed::AimGun() {
-    if (FUN_002159a8(this, m_pRwObject, 0xAC) != 0 ||
-        FUN_002159a8(this, m_pRwObject, 0xDA) != 0) {
+    if (CPed_GetAnimAssociation(this, m_pRwObject, 0xAC) != 0 ||
+        CPed_GetAnimAssociation(this, m_pRwObject, 0xDA) != 0) {
         return;
     }
     if (IsPedPlayer() != 0 && (m_nPedFlags0 & 0x200000000000ULL) != 0) {
@@ -2109,8 +2109,8 @@ void CPed::CalculateNewVelocity() {
     m_fTargetMoveSpeedX *= invDt;
     m_fTargetMoveSpeedY *= invDt;
 
-    if (FUN_00292b00(&D_006F4540 + (u32)D_006F4520 * 0x270) == 0 &&
-        FUN_002a2e30(&D_006F4540) == 0) {
+    if (FUN_00292b00(&TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270) == 0 &&
+        FUN_002a2e30(&TheCamera_Cams) == 0) {
         return;
     }
     if (this != static_cast<CPed*>(FindPlayerPed()) || FUN_001fdb28(this) == 0) {
@@ -2127,9 +2127,9 @@ void CPed::CalculateNewVelocity() {
         m_fTargetMoveSpeedY = GameCos(localDir) * speed;
     }
     void* clump = m_pRwObject;
-    CAnimBlendAssociation* a = FUN_002159a8(this, clump, 6);
-    if (a == NULL) a = FUN_002159a8(this, clump, 0xD9);
-    if (a == NULL) a = FUN_002159a8(this, clump, 0x2C);
+    CAnimBlendAssociation* a = CPed_GetAnimAssociation(this, clump, 6);
+    if (a == NULL) a = CPed_GetAnimAssociation(this, clump, 0xD9);
+    if (a == NULL) a = CPed_GetAnimAssociation(this, clump, 0x2C);
     if (a != NULL && 0.5f <= a->m_fBlendAmount) {
         return;
     }

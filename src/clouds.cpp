@@ -80,7 +80,7 @@ extern f32 D_006F4500;
 extern f32 D_006F4504;
 extern f32 D_006F4508;
 extern f32 D_006F450C;
-extern u8 D_006F4520;
+extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 D_006F4678[];
 
 extern s32 D_004878AC;
@@ -160,7 +160,7 @@ void FUN_0018ce80(void) {
             f32 rhw = 1.0f / screenpos.z;
             RwRenderStateSet(1, *D_00487760);
             u8 brightness = (s32)((180 - moonfadeout) * (1.0f - coverage)) & 0xFF;
-            f32 mult = ((f32)D_004878B4 + (f32)D_004878B4 + 4.0f) * *(f32*)(D_006F4678 + D_006F4520 * 0x270);
+            f32 mult = ((f32)D_004878B4 + (f32)D_004878B4 + 4.0f) * *(f32*)(D_006F4678 + TheCamera_ActiveCam * 0x270);
             FUN_003a03a8(screenpos.x, screenpos.y, screenpos.z, szx * mult, szy * mult, rhw, brightness, brightness, brightness, 255, 255);
         }
     }

@@ -313,8 +313,8 @@ extern "C" {
     extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
     extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
     extern s32 D_004CD150;
-    extern u8 D_0051D7D0[];
-    extern CPool* D_00489ECC;
+    extern u8 gFireManager[] __asm__("D_0051D7D0");
+    extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
     extern s32 D_00488194;
     extern MoveRecord D_00741EA0[];
 
@@ -357,7 +357,7 @@ extern "C" {
     void FUN_0024a940(void*, s32);
     void FUN_0037c800(void*);
     void FUN_0037c7b8(void*);
-    CAnimBlendAssociation* FUN_001787e8(void*, s32);
+    CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(void*, s32) __asm__("FUN_001787e8");
     u8* GetPad(s32) __asm__("FUN_002852a8");
     void SetPedState(u8*, s32) __asm__("FUN_00219340");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -1316,7 +1316,7 @@ void CStreaming::RelocatePointers(void) {
 
         if (tag == 0x00746578) {
             for (s32 slotIdx = 0; slotIdx < 2000; slotIdx++) {
-                TxdDef* def = D_00489ECC->GetSlot<TxdDef>(slotIdx);
+                TxdDef* def = CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(slotIdx);
                 if (def != NULL &&
                     reinterpret_cast<u8*>(def->texDict) == newAddr + sizeof(CStreamingBufferHeader)) {
                     txdSlotIndex = slotIdx;
@@ -1346,7 +1346,7 @@ void CStreaming::RelocatePointers(void) {
         }
 
         if (txdSlotIndex != -1) {
-            TxdDef* def = D_00489ECC->GetSlot<TxdDef>(txdSlotIndex);
+            TxdDef* def = CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(txdSlotIndex);
             FUN_00346a10(def->texDict, (void*)ReleaseTextureRasterData, NULL);
         }
     }
@@ -3046,7 +3046,7 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
     }
 
     FUN_003ea0e0(this, 0);
-    FUN_002bd7c8(0.8f, D_0051D7D0, this, culprit, 1, 1);
+    FUN_002bd7c8(0.8f, gFireManager, this, culprit, 1, 1);
     FUN_002aa058(this);
 
     if (static_cast<u16>(m_nModelIndex + 0x3CC) < 2) {
@@ -5161,7 +5161,7 @@ void UpdateEmpireMap(EmpireMap* map) {
         D_00520624 = 0;
         D_00520628 = NULL;
 
-        CAnimBlendAssociation* anim = FUN_001787e8(playerPed->m_pRwObject, 0xA1);
+        CAnimBlendAssociation* anim = RpAnimBlendClumpGetAssociation(playerPed->m_pRwObject, 0xA1);
         if (anim == NULL || anim->m_fBlendAmount <= 0.5f) {
             CPad* pad = CPad::GetPad(0);
             pad->DisablePlayerControls &= 0xFFBF;

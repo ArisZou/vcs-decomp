@@ -49,8 +49,8 @@ extern "C" {
     extern s32 D_00488308;
     extern u64 D_00729510[];
     extern u8 TheCamera[] __asm__("D_006F44D0");
-    extern u8 D_006F4520;
-    extern u8 D_006F4540[];
+    extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
+    extern u8 TheCamera_Cams[] __asm__("D_006F4540");
     extern CEntity* D_006F3C28;
     extern s32 D_00489EB0;
     extern u32 D_00470C20;
@@ -73,7 +73,7 @@ extern "C" {
     void FUN_0047b848(void* list, s32 size);
     void FUN_0047b938(void* list);
     void FUN_0047b990(void* list, void* item);
-    void* FUN_002bd178(s32 size);
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     void FUN_003fbac0(void);
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0032e750(CEntity* ent);
@@ -205,7 +205,7 @@ void FUN_0035c0f8(void) {
 
     i = pool->m_nSize;
     s32 idx = 0;
-    D_004887F0 = (CEntity**)FUN_002bd178(D_004887F4 * 4);
+    D_004887F0 = (CEntity**)OperatorNewArray(D_004887F4 * 4);
     while (--i != -1) {
         CEntity* ent = (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0)
             ? (CEntity*)((u8*)pool->m_pSlots + i * 0x60)
@@ -528,7 +528,7 @@ void FUN_0035cd98(void) {
         if (ent->m_nFlags1_3 == 2) {
             s32 state = *(s32*)((u8*)ent + 0x354);
             if (state == 1 || state == 2) {
-                s16 mode = *(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270);
+                s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
                 if (mode != 0xE) {
                     if (mode == 0x10) {
                         s32 zoom = FUN_003774a8(TheCamera);
@@ -647,7 +647,7 @@ void FUN_0035d308(void) {
         if (type == 2) {
             s32 state = *(s32*)((u8*)ent + 0x354);
             if (state == 1 || state == 2) {
-                s16 mode = *(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270);
+                s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
                 if (mode != 0xE) {
                     if (mode == 0x10) {
                         s32 zoom = FUN_003774a8(TheCamera);
@@ -1252,7 +1252,7 @@ void FUN_0035e620(void) {
     FUN_00175338(pts, pts, 9, frame + 0x10);
     D_004CD5AC = 0;
 
-    s16 mode = *(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270);
+    s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
     if (mode == 1 || mode == 0x25) {
         f32 rect[4];
         FUN_002bf1a8(rect);
@@ -1409,7 +1409,7 @@ s32 FUN_0035efd8(CEntity* ent) {
         }
     } else {
         if (ent != FindPlayerPed() ||
-            *(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270) != 0x10 ||
+            *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270) != 0x10 ||
             D_004E4914[PlayerInFocus * 100] != 0) {
             if (ent->m_pRwObject == NULL) {
                 return 0;
@@ -1431,7 +1431,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
             return 0;
         }
-        s32 dir = *(s32*)(D_006F45B4 + (u32)D_006F4520 * 0x270);
+        s32 dir = *(s32*)(D_006F45B4 + (u32)TheCamera_ActiveCam * 0x270);
         CEntity* ped = FindPlayerPed();
         if (*(s32*)((u8*)ped + 0x354) == 6 && (*(u64*)((u8*)FindPlayerPed() + 0x588) & 0x1000000000ULL) != 0) {
             if (ent->m_pRwObject == NULL) {
@@ -1921,7 +1921,7 @@ void FUN_003606c8(void) {
 
     FUN_00175280(xpts, xpts, 9, frame + 0x10);
 
-    s16 mode = *(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270);
+    s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
     if (mode == 1 || mode == 0x25) {
         f32 rect[4];
         FUN_002bf1a8(rect);

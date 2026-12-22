@@ -50,7 +50,7 @@ extern u8 D_004ADE20[];
 extern u8 gPlayers[] __asm__("D_004E4910");
 extern CVectorPad D_0050BFD0;
 extern s32 D_0050BFE0;
-extern u8 D_0051D7D0[];
+extern u8 gFireManager[] __asm__("D_0051D7D0");
 extern u8 D_006F44D0[];
 
 void FUN_00181b78(void);
@@ -1536,7 +1536,7 @@ void CPlayerInfo::MakePlayerSafe(bool toggle) {
         CancelPlayerEnteringCars(NULL);
         {
             CVectorPad pos = FUN_0024a0d8(reinterpret_cast<u8**>(this));
-            FUN_002be9f8(4000.0f, D_0051D7D0, &pos);
+            FUN_002be9f8(4000.0f, gFireManager, &pos);
         }
         {
             CVectorPad pos = FUN_0024a0d8(reinterpret_cast<u8**>(this));

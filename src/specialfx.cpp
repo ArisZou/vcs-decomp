@@ -236,7 +236,7 @@ extern "C" {
     void FUN_001a6df0(f32 brightness);
     void FUN_001a6ed0(void);
     void FUN_0039ec18(void* atomic);
-    void FUN_0027dd10(f32 size, f32 farClip, s32, f32, void* id, u8 r, u8 g, u8 b, s32, CVectorPad* pos, s32, s32);
+    void CCoronas_RegisterCorona(f32 size, f32 farClip, s32, f32, void* id, u8 r, u8 g, u8 b, s32, CVectorPad* pos, s32, s32) __asm__("FUN_0027dd10");
     void FUN_001a6f60(void);
     void* FUN_001b50b0(void* frame);
     void FUN_00460530(void (*fn)(void));
@@ -1743,9 +1743,9 @@ extern "C" void FUN_0016c020(void) {
                 if (bUnique) {
                     FUN_0016bc58(m);
                     if (m->m_nType == 1) {
-                        FUN_0027dd10(m->m_fSize * 2.2f, D_006F4CAC * 50.0f, 0, 1.5f, m, m->m_r, m->m_g, m->m_b, 0x84, &m->m_Matrix.pos, 0, 0);
+                        CCoronas_RegisterCorona(m->m_fSize * 2.2f, D_006F4CAC * 50.0f, 0, 1.5f, m, m->m_r, m->m_g, m->m_b, 0x84, &m->m_Matrix.pos, 0, 0);
                     } else if (m->m_nType == 2) {
-                        FUN_0027dd10(m->m_fSize * 1.2f, D_006F4CAC * 50.0f, 0, 1.5f, m, m->m_r, m->m_g, m->m_b, 0x84, &m->m_Matrix.pos, 0, 0);
+                        CCoronas_RegisterCorona(m->m_fSize * 1.2f, D_006F4CAC * 50.0f, 0, 1.5f, m, m->m_r, m->m_g, m->m_b, 0x84, &m->m_Matrix.pos, 0, 0);
                     }
                 }
             }

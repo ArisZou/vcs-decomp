@@ -75,7 +75,7 @@ extern "C" {
     void FUN_001d0198(void* ped, s32 a, s32 b);
     void FUN_001d6e00(f32 a, f32 angle, void* ped, s32 state, void* pos, u16 time);
     void FUN_001d7830(void* ped);
-    void FUN_001d7940(f32 dmg, void* ped, void* attacker, s32 type, s32 b, s32 c, s32 d);
+    void CPed_InflictDamage(f32 dmg, void* ped, void* attacker, s32 type, s32 b, s32 c, s32 d) __asm__("FUN_001d7940");
     void FUN_001d8e20(void* ped, void* outPos, s32 bone);
     void FUN_001dd560(f32 unk, void* ped, s32 weapon);
     void FUN_001e1700(void* ped);
@@ -352,7 +352,7 @@ extern "C" {
     void FUN_00215160(void);
     void FUN_00215188(void);
     void* FUN_00215928(u8* ped, void* clump, s32 group, s32 animId);
-    void* FUN_002159a8(u8* ped, void* clump, s32 animId);
+    void* CPed_GetAnimAssociation(u8* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
 }
 
 extern u8* D_00481960;
@@ -362,7 +362,7 @@ extern char D_00487408[];
 extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* D_00489190;
 extern s32 D_00489F80;
-extern CPedType* D_0048A038[];
+extern CPedType* CPedType_ms_apPedType[] __asm__("D_0048A038");
 extern s32 D_0048A638;
 extern void* D_00491E78[];
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
@@ -396,8 +396,8 @@ extern f32 D_0051F720[];
 extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 DMAudio[] __asm__("D_00520D60");
 extern u8 D_006F3CB6[];
-extern u8 D_006F4520;
-extern u8 D_006F4540[];
+extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
+extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern f32 D_006F4500[];
 extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 
@@ -890,7 +890,7 @@ void CPed::Avoid() {
         threat == m_pedInObjective) {
         return;
     }
-    if ((D_0048A038[m_nPedType]->m_nAvoid & D_0048A038[threat->m_nPedType]->m_nFlag) == 0) {
+    if ((CPedType_ms_apPedType[m_nPedType]->m_nAvoid & CPedType_ms_apPedType[threat->m_nPedType]->m_nFlag) == 0) {
         return;
     }
     f32 sinA = -GameSin(m_fRotationCur * 0.9999956f);
@@ -4314,7 +4314,7 @@ void CPed::ProcessClimb() {
     s32 phase = m_nClimbPhase;
     if (phase > CLIMB_PHASE_DISMOUNT) {
         if (phase != CLIMB_PHASE_DONE ||
-            FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x104) != NULL) {
+            CPed_GetAnimAssociation(reinterpret_cast<u8*>(this), m_pRwObject, 0x104) != NULL) {
             return;
         }
         if (m_nPedState == PED_CLIMB) {
@@ -4349,16 +4349,16 @@ void CPed::ProcessClimb() {
         m_nPhysicalFlags |= 0x8000000000000000ULL;
         SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
     } else {
-        if (FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x104) != NULL) {
+        if (CPed_GetAnimAssociation(reinterpret_cast<u8*>(this), m_pRwObject, 0x104) != NULL) {
             FUN_002180f0(this, 10);
             return;
         }
-        if (FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x103) != NULL) {
+        if (CPed_GetAnimAssociation(reinterpret_cast<u8*>(this), m_pRwObject, 0x103) != NULL) {
             FUN_002180f0(this, 0xc);
             return;
         }
-        if (FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x101) == NULL &&
-            FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x102) == NULL) {
+        if (CPed_GetAnimAssociation(reinterpret_cast<u8*>(this), m_pRwObject, 0x101) == NULL &&
+            CPed_GetAnimAssociation(reinterpret_cast<u8*>(this), m_pRwObject, 0x102) == NULL) {
             m_nClimbPhase = CLIMB_PHASE_DETECT;
             FinishClimb();
             RestorePreviousState();
@@ -4482,7 +4482,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
         if (ped->m_pCurrentPhysSurface == NULL) {
             f32 vx;
             f32 vy;
-            if (FUN_002a2e30(D_006F4540) != 0) {
+            if (FUN_002a2e30(TheCamera_Cams) != 0) {
                 f32 angle = FUN_001f24f0(ped->m_fRotationCur, ped);
                 vx = -spd * GameSin(angle);
                 vy = spd * GameCos(angle);

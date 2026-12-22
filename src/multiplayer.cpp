@@ -237,7 +237,7 @@ extern s32 D_00488770;
 extern u32 D_00488774;
 extern s32 D_00488778;
 extern u32 D_0048877C;
-extern u32** D_0048A038;
+extern u32** CPedType_ms_apPedType __asm__("D_0048A038");
 extern s32 gTextObject __asm__("D_0048A2A0");
 extern s32 D_0048F04C;
 extern s32 gpMenuPrefs __asm__("D_0048F3D0");
@@ -476,7 +476,7 @@ void FUN_002f7908(void);
 void* GetMainHeap(void) __asm__("FUN_002bb658");
 void FUN_002bca70(void*, void*, u32, s32);
 void* AllocMemory(s32) __asm__("FUN_002bd148");
-void* FUN_002bd178(s32);
+void* OperatorNewArray(s32) __asm__("FUN_002bd178");
 s32 FUN_002e07d8(void*, void*);
 void* FUN_002e0860(void*);
 s64 FloatToInt(f32) __asm__("FUN_0030c984");
@@ -492,7 +492,7 @@ void* FUN_003f4c68(void*, s32, u8);
 void* FUN_0019c200(void*, s32, u8);
 void* CAutomobile_Construct(void*, s32, u8, s32) __asm__("FUN_001337f0");
 f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
-void FUN_0043b580(void*);
+void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
 s32 FUN_00367880(void*, const CVector*);
 void CWorld_Add(void*) __asm__("FUN_0018f8f8");
 void* FUN_00361bc0(void*, void*);
@@ -572,7 +572,7 @@ void CPed_GiveWeapon(CPed*, s32, s32, s32) __asm__("FUN_001ffe90");
 void FUN_00204038(f32, CPed*, CVehicle*);
 void FUN_00205a68(CPed*, void*, s32);
 void* FUN_00215868(f32, CPed*, void*, s32, s32);
-u8* FUN_002159a8(CPed*, void*, s32);
+u8* CPed_GetAnimAssociation(CPed*, void*, s32) __asm__("FUN_002159a8");
 void ClearNextPathNode(CPed*) __asm__("FUN_00218750");
 CPed* FUN_00218990(CPed*);
 void FUN_002190c0(CPed*, s32);
@@ -2396,7 +2396,7 @@ void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
 
     vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
     vehicle->m_nFlags260 |= 0x80000000000ULL;
-    FUN_0043b580(vehicle);
+    CCarCtrl_JoinCarWithRoadSystem(vehicle);
 
     vehicle->AutoPilot.m_pad00[0x25] = 0;
     vehicle->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
@@ -2911,7 +2911,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                ped->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
                FUN_00212dd0(ped) != 0 &&
                ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE) {
-        FUN_0043b580(ped->m_pMyVehicle);
+        CCarCtrl_JoinCarWithRoadSystem(ped->m_pMyVehicle);
         ped->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
         ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
         ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 17;
@@ -3059,7 +3059,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                 if (reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver) == ped) {
                     SetPedState(ped, PED_DRIVING);
                 }
-                FUN_0043b580(ped->m_pMyVehicle);
+                CCarCtrl_JoinCarWithRoadSystem(ped->m_pMyVehicle);
                 ped->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
                 ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
                 ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 17;
@@ -3225,7 +3225,7 @@ void CCopPed_CopAI(CPed* ped) {
             bool isCriminalOrGang = (nearPed->m_nPedType == PEDTYPE_CRIMINAL) ||
                                     FUN_0020c320(nearPed) != 0;
             if (isCriminalOrGang && IsPedInControl(nearPed) != 0) {
-                if ((D_0048A038[PEDTYPE_COP][2] & D_0048A038[nearPed->m_nPedType][0]) == 0) {
+                if ((CPedType_ms_apPedType[PEDTYPE_COP][2] & CPedType_ms_apPedType[nearPed->m_nPedType][0]) == 0) {
                     bool anotherCopChasesHim = false;
                     if (nearPed->m_nPedState == PED_FLEE_ENTITY &&
                         FUN_00218a48(nearPed) != NULL) {
@@ -3816,7 +3816,7 @@ void CCopPed_ArrestPlayer(CPed* ped) {
     }
 
     void* clump = ped->m_pRwObject;
-    CAnimBlendAssocStub* anim = (CAnimBlendAssocStub*)FUN_002159a8(ped, clump, 0x97);
+    CAnimBlendAssocStub* anim = (CAnimBlendAssocStub*)CPed_GetAnimAssociation(ped, clump, 0x97);
     if (anim == NULL || anim->m_fBlendDelta < 0.0f) {
         FUN_00215868(4.0f, ped, clump, 0, 0x97);
     }
@@ -4507,7 +4507,7 @@ s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) __asm__("FUN_003
 s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) {
     GetAnimHierarchyFromSkinClump(clump);
     CColModel* colModel = static_cast<CColModel*>(FUN_00288440(AllocMemory(sizeof(CColModel))));
-    CColSphere* spheres = static_cast<CColSphere*>(FUN_002bd178(10 * sizeof(CColSphere)));
+    CColSphere* spheres = static_cast<CColSphere*>(OperatorNewArray(10 * sizeof(CColSphere)));
     CColNodeInfo* nodeInfo = D_00488670;
 
     for (s32 i = 0; i < 10; i++) {
@@ -4820,7 +4820,7 @@ void FUN_00329820(void) {
 void InitTextureUploadCache(s32 maxNodes, void* allocatorCtx) __asm__("FUN_00329840");
 void InitTextureUploadCache(s32 maxNodes, void* allocatorCtx) {
     D_006EE450 = allocatorCtx;
-    s32* header = reinterpret_cast<s32*>(FUN_002bd178(maxNodes * static_cast<s32>(sizeof(TransferNode)) + 0x10));
+    s32* header = reinterpret_cast<s32*>(OperatorNewArray(maxNodes * static_cast<s32>(sizeof(TransferNode)) + 0x10));
     *header = maxNodes;
     TransferNode* nodes = reinterpret_cast<TransferNode*>(header + 4);
     for (s32 i = 0; i < maxNodes; i++) {

@@ -27,7 +27,7 @@ extern "C" {
     extern s32 D_004CD5AC;
     extern s32 CGame_currArea __asm__("D_00489F7C");
     extern u8 D_0051F420[];
-    extern CPool* D_00489ECC;
+    extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
     extern CAnimManager* gAnimManager __asm__("D_0048F048");
 
     void FormatString(char* dst, const char* fmt, const char* arg) __asm__("FUN_0045f378");
@@ -110,7 +110,7 @@ static inline void LinkLoaded(CStreaming* self, CStreamingInfo* info) {
 }
 
 static inline TxdDef* GetTxdSlot(s16 txd) {
-    return D_00489ECC->GetSlot<TxdDef>(txd);
+    return CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(txd);
 }
 
 struct CStreamingCutsceneState {

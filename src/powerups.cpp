@@ -380,8 +380,8 @@ extern "C" {
     extern u8 D_004B5570[];
     extern u8 D_0072A590[];
     extern u8 D_007094E8[];
-    extern PowerUpPickup D_004EA740[];
-    extern u8 D_0050C970[];
+    extern PowerUpPickup CPickups_aPickUps[] __asm__("D_004EA740");
+    extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern CProjectileInfo D_004E3460[32];
@@ -1779,7 +1779,7 @@ extern "C" void* InitPowerUpNetObject(PowerUpNetObject* netObj, u32 pickupHandle
     netObj->m_pVtbl = &D_00490AA0;
     FUN_0038e350(netObj);
     s32 index = FUN_001e2ce0(netObj->m_nPickupHandle);
-    PowerUpPickup* pickup = &D_004EA740[index];
+    PowerUpPickup* pickup = &CPickups_aPickUps[index];
     pickup->m_pUnk28 = netObj;
     netObj->m_nPickupType = pickup->m_eType;
     netObj->m_nModelIndex = pickup->m_eModelIndex;
@@ -1987,7 +1987,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
         (s16)(keySeq - (u16)(selfKey >> 16)) >= 0) {
         self->m_bPendingCollect = 0;
         s32 index = FUN_001e2ce0(self->m_nPickupHandle);
-        PowerUpPickup* pickup = &D_004EA740[index];
+        PowerUpPickup* pickup = &CPickups_aPickUps[index];
         PowerUpNetSyncState* netState = (PowerUpNetSyncState*)D_006EDF34;
         if (pickup->m_bRemoved != 1) {
             if ((u8)(pickup->m_eType - 0x0f) < 2) {
@@ -2042,7 +2042,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
     PowerUpKey id = *key;
     void* state = HeapAlloc(D_007094E8, 0x30);
     s32 index = FUN_001e2ce0(self->m_nPickupHandle);
-    state = InitPowerUpSnapshot((UnkPowerUpB418*)state, &D_004EA740[index]);
+    state = InitPowerUpSnapshot((UnkPowerUpB418*)state, &CPickups_aPickUps[index]);
     FUN_0038f5c0(self, &id, state);
 }
 #else
@@ -2546,7 +2546,7 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
     ScriptParams[0] = FUN_00472e20(ms_pObjectPool, object);
     CRunningScript_StoreParameters((u8*)script, (u8*)&script->m_nIp, 1, NULL);
     if (script->m_bIsMissionScript != 0) {
-        FUN_00253d80(D_0050C970, ScriptParams[0], 3, (u8*)script);
+        FUN_00253d80(CTheScripts_MissionCleanUp, ScriptParams[0], 3, (u8*)script);
     }
     return 0;
 }
@@ -2644,7 +2644,7 @@ extern "C" s32 DeletePowerUpObject(CRunningScript* script) {
     }
     CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     if (script->m_bIsMissionScript != 0) {
-        FUN_00253de0(D_0050C970, ScriptParams[0], 3, raw, 0);
+        FUN_00253de0(CTheScripts_MissionCleanUp, ScriptParams[0], 3, raw, 0);
     }
     if (obj != NULL) {
         CWorld_Remove(obj, 1);
@@ -2750,7 +2750,7 @@ extern "C" s32 Command_DeleteObject(u8* script) {
     void* object = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     FUN_0025b1f8(object);
     if (script[0x20A] != 0) {
-        FUN_00253de0(D_0050C970, ScriptParams[0], 3, script, 0);
+        FUN_00253de0(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script, 0);
     }
     return 0;
 }
@@ -2764,7 +2764,7 @@ extern "C" s32 Command_MarkObjectAsNoLongerNeeded(u8* script) __asm__("FUN_0030d
 extern "C" s32 Command_MarkObjectAsNoLongerNeeded(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
     CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    FUN_00253de0(D_0050C970, ScriptParams[0], 3, script, 0);
+    FUN_00253de0(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script, 0);
     return 0;
 }
 #else
@@ -2804,7 +2804,7 @@ extern "C" s32 Command_CreateObject(u8* script) {
     ScriptParams[0] = FUN_00472e20(ms_pObjectPool, object);
     CRunningScript_StoreParameters(script, script + 0x10, 1, ScriptParams);
     if (script[0x20A] != 0) {
-        FUN_00253d80(D_0050C970, ScriptParams[0], 3, script);
+        FUN_00253d80(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script);
     }
     return 0;
 }

@@ -48,8 +48,8 @@ extern "C" {
     extern f32 D_00486EC8;
     extern f32 D_00486ECC;
     extern s32 D_00486F50;
-    extern f32 D_00487484;
-    extern s32 D_00487488;
+    extern f32 CDraw_ms_fFOV __asm__("D_00487484");
+    extern s32 CDraw_ms_fAspectRatio __asm__("D_00487488");
     extern s32 D_0048748C;
     extern s32 D_0048748D;
     extern s32 D_0048748E;
@@ -65,7 +65,7 @@ extern "C" {
     extern s32 D_0048916C;
     extern s32 gpShadowExplosionTex __asm__("D_0048917C");
     extern s32 D_004891A4;
-    extern s32* D_00489ECC;
+    extern s32* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
     extern s32 D_00489F24;
     extern s32 D_00489F80;
     extern s32 D_00489F84;
@@ -162,7 +162,7 @@ extern "C" {
     extern s32 D_006EDF34;
     extern u64* D_006EDFF4;
     extern s32 D_006EE230;
-    extern s32 D_006F4540;
+    extern s32 TheCamera_Cams __asm__("D_006F4540");
     extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
     extern u32 TempBufferRenderVertices[] __asm__("D_00709650");
 
@@ -200,8 +200,8 @@ extern "C" {
 #define D_006EDFEC (*(u32*)((u8*)&D_006EDF34 + 0xb8))
 #define D_006EDFF8 (*(u32*)((u8*)&D_006EDFF4 + 0x4))
 #define D_006EE000 (*(u32*)((u8*)&D_006EDFF4 + 0xc))
-#define D_006F4520 (*(u32*)((u8*)&D_006EE230 + 0x62f0))
-#define D_006F4C9C (*(u32*)((u8*)&D_006F4540 + 0x75c))
+#define TheCamera_ActiveCam (*(u32*)((u8*)&D_006EE230 + 0x62f0))
+#define D_006F4C9C (*(u32*)((u8*)&TheCamera_Cams + 0x75c))
 #define D_006F4FC4 (*(f32*)((u8*)&TheCamera_m_WideScreenOn + 0x2b0))
 
     void FUN_00104af8(...);
@@ -312,7 +312,7 @@ extern "C" {
     void FUN_00214a90(...);
     u64 FUN_00215868(f32 a, ...);
     u64 FUN_00215928(...);
-    u64 FUN_002159a8(...);
+    u64 CPed_GetAnimAssociation(...) __asm__("FUN_002159a8");
     u64 FUN_0023ac08(...);
     void FUN_0023ba70(...);
     void FUN_0023ce30(...);
@@ -348,7 +348,7 @@ extern "C" {
     u64 FUN_00277d00(...);
     void FUN_0027c418(...);
     u64 FUN_0027d488(...);
-    void FUN_0027dd10(f32 a, f32 b, s32 c, f32 d, s32 e, u32 f, u32 g, u32 h, u32 i, void* j, s32 k, s32 l);
+    void CCoronas_RegisterCorona(f32 a, f32 b, s32 c, f32 d, s32 e, u32 f, u32 g, u32 h, u32 i, void* j, s32 k, s32 l) __asm__("FUN_0027dd10");
     void FUN_002804c8(...);
     void FUN_002836b0(...);
     void FUN_00284390(...);
@@ -378,7 +378,7 @@ extern "C" {
     void FUN_002bd0c8(...);
     u64 AllocMemory(...) __asm__("FUN_002bd148");
     void FreeMemory(...) __asm__("FUN_002bd1a8");
-    void FUN_002bd1d8(...);
+    void OperatorDeleteArray(...) __asm__("FUN_002bd1d8");
     u64 FUN_002bf1a8(...);
     void CRect_Init(f32 a = 0, f32 b = 0, f32 c = 0, f32 d = 0, void* e = 0) __asm__("FUN_002bf1d8");
     u64 FUN_002bf408(...);
@@ -1270,7 +1270,7 @@ void StopPedTaskAnims(TaskPed* ped) {
   }
 
   for (s32 i = 0; animIds[i] != 0xad; i++) {
-    u64 assoc = FUN_002159a8((u64)ped, ped->assocGroupId, animIds[i]);
+    u64 assoc = CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, animIds[i]);
     if (assoc != 0) {
       FUN_0018ed00(assoc);
     }
@@ -1315,12 +1315,12 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00216690);
 #endif
 #ifdef NON_MATCHING
 void FirePedDriveByWeapon(TaskPed* ped) {
-  TaskAnimAssoc* assoc = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xeb);
+  TaskAnimAssoc* assoc = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, 0xeb);
   if (assoc != NULL && (assoc->flags & 1) != 0) {
     return;
   }
 
-  assoc = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xf2);
+  assoc = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, 0xf2);
   if (assoc != NULL && (assoc->flags & 1) != 0) {
     return;
   }
@@ -1442,7 +1442,7 @@ void UpdatePedCarDriveByAim(TaskPed* ped, f32* targetPos) {
   f32 targetY = targetPos[1];
   f32 targetZ = targetPos[2];
 
-  TaskAnimAssoc* enterAssoc = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xeb);
+  TaskAnimAssoc* enterAssoc = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, 0xeb);
   if (enterAssoc != NULL && (enterAssoc->flags & 1) != 0) {
     return;
   }
@@ -1511,7 +1511,7 @@ void UpdatePedCarDriveByAim(TaskPed* ped, f32* targetPos) {
     } else {
       currentAnimId = aimLeft ? 0xec : 0xed;
     }
-    TaskAnimAssoc* aimAssoc = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, currentAnimId);
+    TaskAnimAssoc* aimAssoc = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, currentAnimId);
     if (aimAssoc != NULL) {
       f32 minDot = aimLeft ? -1.4f : -1.2f;
       f32 maxDot = aimLeft ? 1.1f : 1.2f;
@@ -1527,7 +1527,7 @@ void UpdatePedCarDriveByAim(TaskPed* ped, f32* targetPos) {
   }
 
   if (transitionAnimId != 2) {
-    TaskAnimAssoc* existing = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, transitionAnimId);
+    TaskAnimAssoc* existing = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, transitionAnimId);
     if (existing == NULL) {
       ped->flags35C &= ~4u;
       FUN_001f0e48((u64)ped);
@@ -1577,7 +1577,7 @@ void UpdatePedBikeDriveByAim(TaskPed* ped, f32* targetPos) {
     animId = 0xcb;
   }
 
-  TaskAnimAssoc* assoc = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, animId);
+  TaskAnimAssoc* assoc = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, animId);
   if (assoc == NULL || assoc->currentTime < 0.0f) {
     typedef u64 (*GetAnimGroupFn)(TaskPedVehicle*);
     GetAnimGroupFn getAnimGroup = *(GetAnimGroupFn*)(vehicle->vtable + 0xc0);
@@ -1614,7 +1614,7 @@ void UpdatePedBoatDriveByAim(TaskPed* ped, f32* targetPos) {
     localZ *= invLen;
   }
 
-  TaskAnimAssoc* assoc = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xf9);
+  TaskAnimAssoc* assoc = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, 0xf9);
   if (assoc != NULL && (assoc->flags & 1) == 0 && localY <= 0.0f) {
     CAnimBlendAssociation_SetCurrentTime((localX + 1.0f) * 0.5f * assoc->hierarchy->totalTime, (u64)assoc);
   }
@@ -1628,9 +1628,9 @@ void StopPedDriveBy(TaskPed* ped) {
   s32 vehicleType = vehicle->vehicleType;
   if (vehicleType != 9) {
     if (vehicleType == 6) {
-      TaskAnimAssoc* assocCB = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xcb);
-      TaskAnimAssoc* assocC9 = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xc9);
-      TaskAnimAssoc* assocCA = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xca);
+      TaskAnimAssoc* assocCB = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, 0xcb);
+      TaskAnimAssoc* assocC9 = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, 0xc9);
+      TaskAnimAssoc* assocCA = (TaskAnimAssoc*)CPed_GetAnimAssociation((u64)ped, ped->assocGroupId, 0xca);
       if (assocCB != NULL) {
         assocCB->currentTime = -1000.0f;
       }
@@ -3395,7 +3395,7 @@ u64 LuaTaskDelayAndDispatch(u64 luaState, u64 unused)
     state.delayCount--;
   }
   if (state.shouldDispatch != 0) {
-    FUN_002bd1d8();
+    OperatorDeleteArray();
   }
   return 0;
 }
@@ -3755,7 +3755,7 @@ u64 ScriptCmdDrawLightBeam(u64 script)
                lightDir, 1, 1);
 
   if (skipCorona == 0) {
-    FUN_0027dd10(coronaSize * 3.0f, 50.0f, 0, 1.5f, id, r & 0xff, g & 0xff, b & 0xff,
+    CCoronas_RegisterCorona(coronaSize * 3.0f, 50.0f, 0, 1.5f, id, r & 0xff, g & 0xff, b & 0xff,
                  alpha & 0xff, startPos, 0, 0);
   }
   return 0;
@@ -4468,8 +4468,8 @@ u32 ClearAndFadeTaskCamera(u8 r1, u8 g1, u8 b1, u8 r2, u8 g2, u8 b2, s16 alpha)
   colors[1].b = b2;
   colors[1].a = alphaByte;
 
-  f32 viewWindow = FUN_0044a3c0(D_00487484 * 0.008726647f);
-  FUN_001ab9e0(viewWindow, D_00487488, D_0051E490, 0);
+  f32 viewWindow = FUN_0044a3c0(CDraw_ms_fFOV * 0.008726647f);
+  FUN_001ab9e0(viewWindow, CDraw_ms_fAspectRatio, D_0051E490, 0);
   FUN_0036ebf8(D_0051E490);
   if (FUN_002d7870(D_0051E490) == 0) {
     return 0;
@@ -4489,16 +4489,16 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021cd20);
 #ifdef NON_MATCHING
 u32 SetupTaskCameraAndFade(u16 fadeR1, u16 fadeG1, u16 fadeB1, u16 fadeR2, u16 fadeG2, u16 fadeB2, u16 fadeAlpha)
 {
-  f32 halfFovTan = FUN_0044a3c0(D_00487484 * 0.008726647f);
+  f32 halfFovTan = FUN_0044a3c0(CDraw_ms_fFOV * 0.008726647f);
   FUN_002653f0();
-  FUN_001ab9e0(halfFovTan, D_00487488, D_0051E490, 0);
+  FUN_001ab9e0(halfFovTan, CDraw_ms_fAspectRatio, D_0051E490, 0);
   FUN_0036ebf8(D_0051E490);
   if (FUN_002d7870(D_0051E490) == 0) {
     return 0;
   }
 
   bool useSpecialClear = false;
-  s16 camMode = *(s16 *)(&D_006F4540 + (u32)D_006F4520 * 0x270);
+  s16 camMode = *(s16 *)(&TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
   if (camMode == 0x10 && FindPlayerVehicle() != 0) {
     s32 vehicle = FindPlayerVehicle();
     s32 vehicleType = *(s32 *)(vehicle + 0x354);
@@ -4892,9 +4892,9 @@ LAB_0021dc8c:
   }
   else {
     piVar5 = (s32 *)0x0;
-    if (iVar1 < D_00489ECC[2]) {
-      if ((*(u8 *)(D_00489ECC[1] + iVar1) & 0x80) != 0) goto LAB_0021dc8c;
-      piVar5 = (s32 *)(*D_00489ECC + iVar1 * 0x1c);
+    if (iVar1 < CTxdStore_ms_pTxdPool[2]) {
+      if ((*(u8 *)(CTxdStore_ms_pTxdPool[1] + iVar1) & 0x80) != 0) goto LAB_0021dc8c;
+      piVar5 = (s32 *)(*CTxdStore_ms_pTxdPool + iVar1 * 0x1c);
     }
   }
   lVar3 = 0;
@@ -4915,9 +4915,9 @@ LAB_0021dd4c:
     }
     else {
       puVar2 = (u32 *)0x0;
-      if (iVar1 < D_00489ECC[2]) {
-        if ((*(u8 *)(D_00489ECC[1] + iVar1) & 0x80) != 0) goto LAB_0021dd4c;
-        puVar2 = (u32 *)(*D_00489ECC + iVar1 * 0x1c);
+      if (iVar1 < CTxdStore_ms_pTxdPool[2]) {
+        if ((*(u8 *)(CTxdStore_ms_pTxdPool[1] + iVar1) & 0x80) != 0) goto LAB_0021dd4c;
+        puVar2 = (u32 *)(*CTxdStore_ms_pTxdPool + iVar1 * 0x1c);
       }
     }
     FUN_00346a00(*puVar2);
@@ -4952,9 +4952,9 @@ void FUN_0021de00(u64 _a0, u64 _a1)
   }
   if (-1 < iVar1) {
     piVar2 = (s32 *)0x0;
-    if (D_00489ECC[2] <= iVar1) goto LAB_0021de78;
-    if ((*(u8 *)(D_00489ECC[1] + iVar1) & 0x80) == 0) {
-      piVar2 = (s32 *)(*D_00489ECC + iVar1 * 0x1c);
+    if (CTxdStore_ms_pTxdPool[2] <= iVar1) goto LAB_0021de78;
+    if ((*(u8 *)(CTxdStore_ms_pTxdPool[1] + iVar1) & 0x80) == 0) {
+      piVar2 = (s32 *)(*CTxdStore_ms_pTxdPool + iVar1 * 0x1c);
       goto LAB_0021de78;
     }
   }
@@ -5338,8 +5338,8 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
       }
       else {
         FUN_002653f0();
-        f32 fTmp_uVar4 = FUN_0044a3c0(D_00487484 * 0.008726647f);
-        FUN_001ab9e0(fTmp_uVar4,D_00487488,D_0051E490,0);
+        f32 fTmp_uVar4 = FUN_0044a3c0(CDraw_ms_fFOV * 0.008726647f);
+        FUN_001ab9e0(fTmp_uVar4,CDraw_ms_fAspectRatio,D_0051E490,0);
         FUN_0036ebf8(D_0051E490);
         FUN_002d7870(D_0051E490);
         FUN_0018f4a0(D_0051E490,0x4ff858,2);
@@ -5601,7 +5601,7 @@ void FUN_0021f348(u64 _a0, u64 _a1)
   if (lVar4 != 0) {
     iVar7 = *(s32 *)(*(char *)((s32)lVar4 + 0x789) * 0x1c + (s32)lVar4 + 0x578);
   }
-  sVar1 = *(s16 *)(&D_006F4540 + (u32)D_006F4520 * 0x270);
+  sVar1 = *(s16 *)(&TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
   bVar6 = false;
   if (((((sVar1 == 7) || (sVar1 == 0x27)) || (sVar1 == 8)) || ((sVar1 == 0x28 || (sVar1 == 0x2e))))
      || (sVar1 == 0x2f)) {
@@ -5759,7 +5759,7 @@ u8 FUN_0021f950(u64 param_1, u64 param_2)
   
   switch(param_1) {
   case 0:
-    uVar3 = FUN_0044a3c0(D_00487484 * 0.008726647f);
+    uVar3 = FUN_0044a3c0(CDraw_ms_fFOV * 0.008726647f);
     FUN_001ab9e0(uVar3,1.7777778f,D_0051E490,param_2);
   case 0x12:
   case 0x15:

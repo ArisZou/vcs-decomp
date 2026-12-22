@@ -232,7 +232,7 @@ extern "C" void FUN_0027e1c8() {
 
         if (*(f32*)(gTimeCycle + *(s32*)(gTimeCycle + 0x3368) * 0x10 + 8) > -0.2f &&
             *(f32*)(gTimeCycle + 0x3378) == 0.0f) {
-            FUN_0027dd10(1,
+            CCoronas_RegisterCorona(1,
                 gTimeCycle[0x32E0], gTimeCycle[0x32E4], gTimeCycle[0x32E8], 0xFF,
                 sunPos,
                 *(f32*)(gTimeCycle + 0x32F8) * 10.64f,
@@ -241,7 +241,7 @@ extern "C" void FUN_0027e1c8() {
 
             if (*(f32*)(gTimeCycle + *(s32*)(gTimeCycle + 0x3368) * 0x10 + 8) > 0.0f &&
                 CGame_currArea == 0) {
-                FUN_0027dd10(2,
+                CCoronas_RegisterCorona(2,
                     gTimeCycle[0x32EC], gTimeCycle[0x32F0], gTimeCycle[0x32F4], 0xFF,
                     sunPos,
                     D_00487A24 * *(f32*)(gTimeCycle + 0x32F8),
@@ -338,7 +338,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                     f32 intensity = my_sqrtf(dot) * D_004CD434;
                     worldPos.y += camDir.y;
                     worldPos.z += camDir.z;
-                    FUN_0027dd10(
+                    CCoronas_RegisterCorona(
                         (s32)self + i + 0x21,
                         (s32)(intensity * (f32)(*(s32*)(gTimeCycle + 0x32E0) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
                         (s32)(intensity * (f32)(*(s32*)(gTimeCycle + 0x32E4) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,

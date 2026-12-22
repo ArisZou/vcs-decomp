@@ -30,7 +30,7 @@ extern "C" {
     extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
     extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
     extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
-    extern s32 D_0048A038;
+    extern s32 CPedType_ms_apPedType __asm__("D_0048A038");
     extern s32 D_004CD320;
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern f32 D_0050DEFC;
@@ -282,7 +282,7 @@ extern "C" {
     extern u8 D_004BE248[];
     extern u8 D_004BE290[];
     extern u8* D_0048F04C;
-    extern u8 D_0050C970[];
+    extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     void FUN_0031c170(u8* hud, s32 val);
     void FUN_0023afb0(void* p);
     s32 FUN_0031f3b8(u8* hud);
@@ -316,7 +316,7 @@ extern "C" {
     void* FUN_00401b58(void* mem, s32 model, s32 createdBy);
     void* FUN_0019c200(void* mem, s32 model, s32 createdBy);
     void FUN_0025a428(const CVectorPad* pos, CEntity* entity, CRunningScript* script);
-    void FUN_0043b580(CVehicle* veh);
+    void CCarCtrl_JoinCarWithRoadSystem(CVehicle* veh) __asm__("FUN_0043b580");
     s32 CarGen_CheckForBlockage(CCarGenerator* gen, s32 modelIndex) __asm__("FUN_003d9e08");
 }
 
@@ -741,7 +741,7 @@ s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) {
                 CCarCtrl_NumMissionCars++;
                 CCarCtrl_NumRandomCars--;
                 if (script->m_bIsMissionScript != 0) {
-                    FUN_00253d80(D_0050C970, handle, 1, script);
+                    FUN_00253d80(CTheScripts_MissionCleanUp, handle, 1, script);
                 }
             }
         }
@@ -1040,7 +1040,7 @@ s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
     veh->m_bIsLocked = 0;
     veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
     veh->m_nFlags268 |= 0x20ULL;
-    FUN_0043b580(veh);
+    CCarCtrl_JoinCarWithRoadSystem(veh);
 
     veh->AutoPilot.m_aPathNodeInfo[0].m_nLane = 0;
     veh->AutoPilot.m_nCruiseSpeed = 9;
@@ -3422,11 +3422,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA428);
 #ifdef NON_MATCHING
 extern "C" void SetCarGenGlobal48A038(s32 value) __asm__("FUN_003da438");
 extern "C" void SetCarGenGlobal48A038(s32 value) {
-    D_0048A038 = value;
+    CPedType_ms_apPedType = value;
 }
 #else
 void FUN_003da438(s32 v) {
-    D_0048A038 = v;
+    CPedType_ms_apPedType = v;
 }
 #endif
 

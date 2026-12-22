@@ -40,7 +40,7 @@ extern s16 D_004883E2;
 extern u8 D_00488638;
 extern u8 D_00481CD8;
 extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
-extern CPool* D_00489ECC;
+extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
 extern u32 D_0048A63C;
 extern s32 HealthFlashTimer __asm__("D_0048863C");
 extern s32 D_00488640;
@@ -1937,7 +1937,7 @@ void CHud::DrawWeaponIcon() {
         }
     } else {
         CBaseModelInfo* weaponModel = (modelId < ms_numModelInfos) ? ms_modelInfoPtrs[modelId] : NULL;
-        RwTexDictionary* weaponTxd = D_00489ECC->GetSlot<TxdDef>(weaponModel->m_txdSlot)->texDict;
+        RwTexDictionary* weaponTxd = CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(weaponModel->m_txdSlot)->texDict;
         if (weaponTxd != NULL) {
             CBaseModelInfo* weaponModel2 = (modelId < ms_numModelInfos) ? ms_modelInfoPtrs[modelId] : NULL;
             RwTexture* weaponIcon = FUN_00346b00(weaponTxd, weaponModel2->m_hashKey);

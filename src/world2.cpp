@@ -242,8 +242,8 @@ extern "C" {
     extern f32 mod_Buoyancy __asm__("D_006F3F20");
     extern f32 D_006F4500;
     extern f32 D_006F4504;
-    extern u16 D_006F4520;
-    extern u8 D_006F4540[];
+    extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
+    extern u8 TheCamera_Cams[] __asm__("D_006F4540");
     extern f32 D_006F4CA0;
     extern s32 D_006F4D10;
     extern CVector D_00711730;
@@ -291,7 +291,7 @@ extern "C" {
     u32 FUN_001ce738(f32, f32, void*, s32, s32);
     void FUN_001cece8(void*, u32, u32, u32, s32, s32);
     void FUN_001ced88(void*, u8, u8, u8);
-    void FUN_001d7940(f32, CPed*, CEntity*, s32, s32, s32, s32);
+    void CPed_InflictDamage(f32, CPed*, CEntity*, s32, s32, s32, s32) __asm__("FUN_001d7940");
     void CParticle_AddParticle(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9040");
     void CParticle_AddParticleColor(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9078");
     void FUN_001f3060(void*);
@@ -465,7 +465,7 @@ extern "C" {
     RpHAnimHierarchy* RpHAnimFrameGetHierarchy(RwFrame* frame) __asm__("FUN_0024eb98");
     CMatrix* RpSkinGetSkinToBoneMatrices(RpSkin* skin) __asm__("FUN_0024eb90");
     RwFrame* RwFrameForAllChildren(RwFrame* frame, RwFrame* (*callback)(RwFrame*, void*), void* data) __asm__("FUN_001b4618");
-    void* FUN_002bd178(s32);
+    void* OperatorNewArray(s32) __asm__("FUN_002bd178");
     void FUN_001072b8(void*, void*);
 
     /* Target functions in this batch */
@@ -1548,7 +1548,7 @@ s32 BuildMeshDrawPackets(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWorld2
         chunksPerPacket += 3;
     }
 
-    void* packetBuffer = FUN_002bd178(chunksPerPacket * packetCount * 0x10);
+    void* packetBuffer = OperatorNewArray(chunksPerPacket * packetCount * 0x10);
     void* arrayMemory = AllocMemory(0x0C);
     CGenericArray* array = FUN_0019c180(reinterpret_cast<CGenericArray*>(arrayMemory),
                                        packetCount, packetBuffer);
@@ -1700,7 +1700,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", func_0019C178);
 // CGenericArray constructor helper
 CGenericArray* FUN_0019c180(CGenericArray* array, s32 count, void* extra) {
     array->count = count;
-    array->items = (void**)FUN_002bd178(count * 4);
+    array->items = (void**)OperatorNewArray(count * 4);
     array->extra = extra;
     return array;
 }
@@ -2814,7 +2814,7 @@ void CBoat::ProcessControl() {
                     m_nFlags268 |= 0x400ULL;
                     if (m_pDriver != NULL) {
                         static_cast<CPed*>(m_pDriver)->m_nPhysicalFlags |= 0x0400000000000000ULL;
-                        FUN_001d7940(ms_fTimeStep, m_pDriver, 0, 0x2E, 0, 0, 0);
+                        CPed_InflictDamage(ms_fTimeStep, m_pDriver, 0, 0x2E, 0, 0, 0);
                     }
                 }
             } else {
@@ -4157,7 +4157,7 @@ void CBoat::DamageOccupants() {
     if (driver != NULL) {
         side = FUN_001fbbf0(driver, dir);
         if (0.0f < driver->m_fHealth) {
-            FUN_001d7940(D_004864C0 * damage, driver, m_pDamageEntity, 0x2A, 0,
+            CPed_InflictDamage(D_004864C0 * damage, driver, m_pDamageEntity, 0x2A, 0,
                          static_cast<u8>(side), 0);
         }
         if (driver != NULL && driver->m_nPedState == 0x37) {
@@ -4174,7 +4174,7 @@ void CBoat::DamageOccupants() {
     }
     CPed* passenger = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
     if (0.0f < passenger->m_fHealth) {
-        FUN_001d7940(D_004864C0 * damage, static_cast<CPed*>(CVehicle_GetPassenger(this, 0)),
+        CPed_InflictDamage(D_004864C0 * damage, static_cast<CPed*>(CVehicle_GetPassenger(this, 0)),
                      m_pDamageEntity, 0x2A, 0, static_cast<u8>(side), 0);
     }
     if (CVehicle_GetPassenger(this, 0) != NULL &&

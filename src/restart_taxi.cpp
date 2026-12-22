@@ -186,11 +186,11 @@ extern "C" {
     void FUN_001152e8(void*, s32, s32);
     CPed* FUN_0024a430(void);
     void FUN_0024a8c0(CPed*, CVehicle*);
-    void FUN_0043b580(CVehicle*);
+    void CCarCtrl_JoinCarWithRoadSystem(CVehicle*) __asm__("FUN_0043b580");
     void* GetPad(s32) __asm__("FUN_002852a8");
     void FindPlayerCoors(CVectorPad*) __asm__("FUN_0024a150");
-    void* FUN_002bd178(s32);
-    void FUN_002bd1d8(void*);
+    void* OperatorNewArray(s32) __asm__("FUN_002bd178");
+    void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
     void FUN_00335a20(void*, s32);
     void FUN_003e6910(void*);
     void FUN_00337208(void*);
@@ -368,7 +368,7 @@ extern "C" {
     extern u8 D_004CD3B8;
     extern u8 D_004CD3B9;
     void CGameLogic_PassTime(s32 time) __asm__("FUN_0024d5b8");
-    extern f32 D_0048A968;
+    extern f32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
     void FUN_0036c4e8(s32);
     void FUN_00378dd8(void*);
     extern void* D_0048F050;
@@ -395,7 +395,7 @@ extern "C" {
     void FUN_002c0a40(CMatrix*, const CMatrix*, const CMatrix*);
     void FUN_0024e420(const CQuaternion*, CMatrix*);
 
-    CAnimBlendAssociation* FUN_001787e8(RwObject*, s32);
+    CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RwObject*, s32) __asm__("FUN_001787e8");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern void* gAnimManager __asm__("D_0048F048");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -1253,7 +1253,7 @@ void CGameLogic_Update(void) {
             CGameLogic_PassTime(720);
             GetHud()->m_nUnk2C20 = 0;
             GetHud()->m_nUnk2C24 = 0;
-            D_0048A968 = 1.0f;
+            CCarCtrl_CarDensityMultiplier = 1.0f;
             FUN_0036c4e8(1);
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_00378dd8(TheCamera);
@@ -1792,7 +1792,7 @@ void CGameLogic_UpdateShortCut(void) {
             pad->DisablePlayerControls &= ~0x100;
             D_004CD358->AutoPilot.m_nCarMission = 1;
             D_004CD358->AutoPilot.m_nCruiseSpeed = 0x12;
-            FUN_0043b580(D_004CD358);
+            CCarCtrl_JoinCarWithRoadSystem(D_004CD358);
             if (D_004CD358->m_nVehicleCreatedBy == 2) {
                 D_004CD358->m_nVehicleCreatedBy = 1;
                 CCarCtrl_NumMissionCars--;
@@ -1833,7 +1833,7 @@ void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) {
         if (D_004CD358->m_pDriver != NULL) {
             D_004CD358->AutoPilot.m_nCarMission = 1;
             D_004CD358->AutoPilot.m_nCruiseSpeed = 0x12;
-            FUN_0043b580(D_004CD358);
+            CCarCtrl_JoinCarWithRoadSystem(D_004CD358);
         }
         CGameLogic_ClearShortCut();
         CPad* pad = CPad::GetPad(0);
@@ -1859,7 +1859,7 @@ void CGameLogic_AbandonShortCutIfPlayerMilesAway(void) {
         if (D_004CD358->m_pDriver != NULL) {
             D_004CD358->AutoPilot.m_nCarMission = 1;
             D_004CD358->AutoPilot.m_nCruiseSpeed = 0x12;
-            FUN_0043b580(D_004CD358);
+            CCarCtrl_JoinCarWithRoadSystem(D_004CD358);
         }
         CGameLogic_ClearShortCut();
     }
@@ -2080,17 +2080,17 @@ struct UnkSkelData {
 };
 
 UnkSkelData* RpHAnimHierarchyCreate(s32 count, u32* arr2, u32* arr1, u32 flags) {
-    UnkSkelData* skel = static_cast<UnkSkelData*>(FUN_002bd178(count * 0x24 + 0x38));
+    UnkSkelData* skel = static_cast<UnkSkelData*>(OperatorNewArray(count * 0x24 + 0x38));
     ZeroMemory(skel, 0, 0x38);
     skel->flags = flags;
     skel->count = count;
     skel->unk34 = 0;
     if ((flags & 2) == 0) {
-        skel->matrices = FUN_002bd178(count << 6);
+        skel->matrices = OperatorNewArray(count << 6);
     } else {
         skel->matrices = NULL;
     }
-    skel->nodeInfo = static_cast<UnkSkelNodeInfo*>(FUN_002bd178(count << 3));
+    skel->nodeInfo = static_cast<UnkSkelNodeInfo*>(OperatorNewArray(count << 3));
 
     UnkSkelTransform* xform = skel->transforms;
     for (s32 i = 0; i < count; i++) {
@@ -2128,7 +2128,7 @@ struct RtAnimAnimation {
 
 extern "C" RtAnimAnimation* RtAnimAnimationCreate(u32 unused, s32 numFrames, s32 flags, f32 duration) __asm__("FUN_0024e7b8");
 RtAnimAnimation* RtAnimAnimationCreate(u32 unused, s32 numFrames, s32 flags, f32 duration) {
-    RtAnimAnimation* anim = static_cast<RtAnimAnimation*>(FUN_002bd178(numFrames * 0x24 + sizeof(RtAnimAnimation)));
+    RtAnimAnimation* anim = static_cast<RtAnimAnimation*>(OperatorNewArray(numFrames * 0x24 + sizeof(RtAnimAnimation)));
     anim->numFrames = numFrames;
     anim->flags = flags;
     anim->duration = duration;
@@ -2137,7 +2137,7 @@ RtAnimAnimation* RtAnimAnimationCreate(u32 unused, s32 numFrames, s32 flags, f32
 }
 #else
 void* FUN_0024e7b8(u32 a, s32 b, s32 c, f32 d) {
-    u8* ptr = (u8*)FUN_002bd178(b * 0x24 + 0x14);
+    u8* ptr = (u8*)OperatorNewArray(b * 0x24 + 0x14);
     *(s32*)(ptr + 4) = b;
     *(f32*)(ptr + 0xC) = d;
     *(s32*)(ptr + 8) = c;
@@ -2150,26 +2150,26 @@ void* FUN_0024e7b8(u32 a, s32 b, s32 c, f32 d) {
 extern "C" s32 RpHAnimHierarchyDestroy(UnkSkelData* hierarchy) __asm__("FUN_0024e818");
 s32 RpHAnimHierarchyDestroy(UnkSkelData* hierarchy) {
     if (hierarchy->matrices != NULL) {
-        FUN_002bd1d8(hierarchy->matrices);
+        OperatorDeleteArray(hierarchy->matrices);
     }
     if (hierarchy->nodeInfo != NULL) {
-        FUN_002bd1d8(hierarchy->nodeInfo);
+        OperatorDeleteArray(hierarchy->nodeInfo);
     }
     if (hierarchy != NULL) {
-        FUN_002bd1d8(hierarchy);
+        OperatorDeleteArray(hierarchy);
     }
     return 0;
 }
 #else
 s32 FUN_0024e818(u8* self) {
     if (*(void**)(self + 0x28) != NULL) {
-        FUN_002bd1d8(*(void**)(self + 0x28));
+        OperatorDeleteArray(*(void**)(self + 0x28));
     }
     if (*(void**)(self + 0x30) != NULL) {
-        FUN_002bd1d8(*(void**)(self + 0x30));
+        OperatorDeleteArray(*(void**)(self + 0x30));
     }
     if (self != NULL) {
-        FUN_002bd1d8(self);
+        OperatorDeleteArray(self);
     }
     return 0;
 }
@@ -2304,7 +2304,7 @@ UnkObject24EB* SetObjectField2C(UnkObject24EB* obj, u32 value) __asm__("FUN_0024
 
 s32 ReleaseObjectIfNotNull(void* obj) {
     if (obj != NULL) {
-        FUN_002bd1d8(obj);
+        OperatorDeleteArray(obj);
     }
     return 0;
 }
@@ -2333,7 +2333,7 @@ UnkObject24EB* SetObjectField2C(UnkObject24EB* obj, u32 value) {
 #else
 s32 FUN_0024eb68(void* ptr) {
     if (ptr != NULL) {
-        FUN_002bd1d8(ptr);
+        OperatorDeleteArray(ptr);
     }
     return 0;
 }
@@ -2533,7 +2533,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
             }
 
             CBmx_ProcessSprint(this);
-            CAnimBlendAssociation* sprintPedal = FUN_001787e8(driver->m_pRwObject, 0xCF);
+            CAnimBlendAssociation* sprintPedal = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xCF);
             if (FUN_0023a948(driver, 1) > 1.2f ||
                 (FUN_0023ab80(driver, 1) > 1.0f && sprintPedal != NULL && sprintPedal->m_fBlendAmount > 0.5f)) {
                 BikeFlags64() |= 0x0000000400000000ULL;
@@ -2676,16 +2676,16 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
     CAnimBlendAssociation* leanAssoc = NULL;
     CAnimBlendAssociation* lookAssoc = NULL;
     if (m_pDriver != NULL) {
-        leanAssoc = FUN_001787e8(((CPed*)m_pDriver)->m_pRwObject, 0xC0);
+        leanAssoc = RpAnimBlendClumpGetAssociation(((CPed*)m_pDriver)->m_pRwObject, 0xC0);
         if (leanAssoc == NULL || leanAssoc->m_fBlendAmount < 0.5f) {
-            leanAssoc = FUN_001787e8(((CPed*)m_pDriver)->m_pRwObject, 0xBF);
+            leanAssoc = RpAnimBlendClumpGetAssociation(((CPed*)m_pDriver)->m_pRwObject, 0xBF);
         }
-        lookAssoc = FUN_001787e8(((CPed*)m_pDriver)->m_pRwObject, 0xC9);
+        lookAssoc = RpAnimBlendClumpGetAssociation(((CPed*)m_pDriver)->m_pRwObject, 0xC9);
         if (lookAssoc == NULL || lookAssoc->m_fBlendAmount < 0.5f) {
-            lookAssoc = FUN_001787e8(((CPed*)m_pDriver)->m_pRwObject, 0xCA);
+            lookAssoc = RpAnimBlendClumpGetAssociation(((CPed*)m_pDriver)->m_pRwObject, 0xCA);
         }
         if (lookAssoc == NULL || lookAssoc->m_fBlendAmount < 0.5f) {
-            lookAssoc = FUN_001787e8(((CPed*)m_pDriver)->m_pRwObject, 0xCB);
+            lookAssoc = RpAnimBlendClumpGetAssociation(((CPed*)m_pDriver)->m_pRwObject, 0xCB);
         }
     }
 
@@ -2736,7 +2736,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
     m_nUnk5E9 = 1;
     m_nUnk5E8 = 1;
 
-    CAnimBlendAssociation* sprintAssoc = FUN_001787e8(driver->m_pRwObject, 0xCD);
+    CAnimBlendAssociation* sprintAssoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xCD);
     if (sprintAssoc != NULL) {
         f32 blend = sprintAssoc->m_fBlendAmount;
         f32 angle = (1.0f - blend) * m_fUnk6CC + blend * 1.5707964f;
@@ -2753,16 +2753,16 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
     const CVectorPad& fwd = GetForward();
     f32 fwdSpeed = DotProduct(m_vecFrictionMoveSpeed, fwd);
 
-    CAnimBlendAssociation* pedalAssoc = FUN_001787e8(driver->m_pRwObject, 0xCE);
-    CAnimBlendAssociation* sprintPedalAssoc = FUN_001787e8(driver->m_pRwObject, 0xCF);
-    CAnimBlendAssociation* leanL = FUN_001787e8(driver->m_pRwObject, 0xBD);
-    CAnimBlendAssociation* leanR = FUN_001787e8(driver->m_pRwObject, 0xBE);
-    CAnimBlendAssociation* leanF = FUN_001787e8(driver->m_pRwObject, 0xC0);
-    CAnimBlendAssociation* lookAssoc = FUN_001787e8(driver->m_pRwObject, 0xC9);
+    CAnimBlendAssociation* pedalAssoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xCE);
+    CAnimBlendAssociation* sprintPedalAssoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xCF);
+    CAnimBlendAssociation* leanL = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xBD);
+    CAnimBlendAssociation* leanR = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xBE);
+    CAnimBlendAssociation* leanF = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xC0);
+    CAnimBlendAssociation* lookAssoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xC9);
     if (lookAssoc == NULL) {
-        lookAssoc = FUN_001787e8(driver->m_pRwObject, 0xCA);
+        lookAssoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xCA);
         if (lookAssoc == NULL) {
-            lookAssoc = FUN_001787e8(driver->m_pRwObject, 0xCB);
+            lookAssoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xCB);
         }
     }
 
@@ -2926,7 +2926,7 @@ void CBmx_ProcessSprint(CBmx* self) {
     CAnimBlendAssociation* assoc = NULL;
     CPed* driver = static_cast<CPed*>(self->m_pDriver);
     if (driver != NULL) {
-        assoc = FUN_001787e8(driver->m_pRwObject, 0xCD);
+        assoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0xCD);
     }
     if (self->m_nEntityStatus == 0 && driver != NULL && driver->IsPlayer()) {
         CPad* pad = CPad::GetPad(0);

@@ -3,7 +3,7 @@
 
 extern "C" {
 
-void FUN_002bd178(u32 size);
+void OperatorNewArray(u32 size) __asm__("FUN_002bd178");
 u32 FloatToInt(float value) __asm__("FUN_0030c984");
 void FUN_0040c370(long param_1, long param_2);
 u32 FUN_004083b0(u32 param_1, const void* param_2, u32 param_3);
@@ -288,7 +288,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c430);
 #endif
 
 void FUN_0040c498(int param_1) {
-    FUN_002bd178(param_1 << 4);
+    OperatorNewArray(param_1 << 4);
 }
 
 __asm__(".balign 8\n");

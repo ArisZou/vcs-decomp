@@ -50,7 +50,7 @@ extern "C" {
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     void FUN_0010e320(u32 addr, u8 val);
-    void FUN_001d7940(f32 dt, void* ped, s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk5);
+    void CPed_InflictDamage(f32 dt, void* ped, s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk5) __asm__("FUN_001d7940");
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void CWorld_Remove(void* ent, s32 unk) __asm__("FUN_0018fa50");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
@@ -99,7 +99,7 @@ extern "C" {
     f32 FUN_00449d60(f32 val);
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001e9040");
     void CParticle_AddParticleColor(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 frame, s32 lifeSpan = 0) __asm__("FUN_001e9078");
-    void* FUN_002bd178(s32 size);
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     void FUN_0035aeb8(u16* p, void* veh);
@@ -114,7 +114,7 @@ extern "C" {
     void FUN_002d16a8(f32 t, CAutoPilot* ap, CVectorPad* outPos, CVector* outSpeed);
     s32 FUN_0010d438(CAutomobile* self);
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
-    void FUN_0043b580(CAutomobile* self);
+    void CCarCtrl_JoinCarWithRoadSystem(CAutomobile* self) __asm__("FUN_0043b580");
     s32 FUN_0043b858(CAutomobile* self, CVectorPad* targetPos, s32 unused);
     void FUN_002bd7c8(f32 strength, void* fireMgr, CEntity* entityOnFire, CEntity* fleeFrom, s32 propagation, s32 unk);
     void FUN_003e9568(CVehicle* self, CEntity* culprit, CVectorPad pos);
@@ -228,7 +228,7 @@ extern void* D_00486838;
 extern s32 D_00489F80;
 extern s32 D_0048A980;
 extern s32 D_0048A984;
-extern u8 D_0051D7D0[];
+extern u8 gFireManager[] __asm__("D_0051D7D0");
 extern void* ms_pObjectPool __asm__("D_00487AA4");
 extern u8* D_0048A040;
 extern f32 D_00481A60;
@@ -679,7 +679,7 @@ void CAutomobile::SetupSuspensionLines(void) {
     bool adjustColModel = false;
     if (colModel->m_pLines == NULL) {
         colModel->m_nNumLines = 4;
-        colModel->m_pLines = (CColLine*)FUN_002bd178(sizeof(CColLine) * 4);
+        colModel->m_pLines = (CColLine*)OperatorNewArray(sizeof(CColLine) * 4);
         adjustColModel = true;
     }
 
@@ -2561,7 +2561,7 @@ void CAutomobile_DrownOccupants(CAutomobile* self) {
                 }
                 FUN_0010e320(reinterpret_cast<u32>(SampleManager), static_cast<u8>(newVal));
             }
-            FUN_001d7940(ms_fTimeStep, driver, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
+            CPed_InflictDamage(ms_fTimeStep, driver, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
         }
     }
 
@@ -2572,7 +2572,7 @@ void CAutomobile_DrownOccupants(CAutomobile* self) {
             if (*reinterpret_cast<s32*>(passBytes + 0x8A4) != PED_STATE_DIE_DROWNING) {
                 *reinterpret_cast<u64*>(passBytes + 0xE8) |= PED_FLAG_IN_WATER;
                 if (IsPedPlayer(passenger) != 0 || !self->m_bWaterTight) {
-                    FUN_001d7940(ms_fTimeStep, passenger, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
+                    CPed_InflictDamage(ms_fTimeStep, passenger, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
                 }
             }
         }
@@ -2591,14 +2591,14 @@ extern "C" void FUN_00139ed8(CAutomobile* self) {
                 }
                 FUN_0010e320((u32)SampleManager, (u8)val);
             }
-            FUN_001d7940(ms_fTimeStep, *(u8**)((u8*)self + 0x384), 0, 0x2E, 0, 0, 0);
+            CPed_InflictDamage(ms_fTimeStep, *(u8**)((u8*)self + 0x384), 0, 0x2E, 0, 0, 0);
         }
     }
     for (s32 i = 0; i < (s32)*((u8*)self + 0x235); i++) {
         if (CVehicle_GetPassenger(self, i) != NULL && *(s32*)((u8*)CVehicle_GetPassenger(self, i) + 0x8A4) != 0x10) {
             *(u64*)((u8*)CVehicle_GetPassenger(self, i) + 0xE8) |= 0x400000000000000ULL;
             if (IsPedPlayer(CVehicle_GetPassenger(self, i)) != 0 || !(self->m_nFlags268 & 0x20000ULL)) {
-                FUN_001d7940(ms_fTimeStep, CVehicle_GetPassenger(self, i), 0, 0x2E, 0, 0, 0);
+                CPed_InflictDamage(ms_fTimeStep, CVehicle_GetPassenger(self, i), 0, 0x2E, 0, 0, 0);
             }
         }
     }
@@ -4775,7 +4775,7 @@ void CAutomobile::PreRender(void) {
         }
 
         if (doTaxiLight) {
-            FUN_0027dd10((u32)this + 0x11, 0x80, 0x80, 0, 0xFF, taxiPos, 0.8f, 50.0f,
+            CCoronas_RegisterCorona((u32)this + 0x11, 0x80, 0x80, 0, 0xFF, taxiPos, 0.8f, 50.0f,
                          CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                          CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f, 0, 1.5f, NULL);
             CVectorPad zeroDir(0.0f, 0.0f, 0.0f);
@@ -4865,7 +4865,7 @@ void CAutomobile::PreRender(void) {
                         u8 g = (phase == 0) ? 0 : g2;
                         u8 b = (phase == 0) ? 0 : b2;
                         u8 flare = (phase == 0 && i == 1) ? CCoronas::FLARE_HEADLIGHTS : CCoronas::FLARE_NONE;
-                        FUN_0027dd10(id, r, g, b, 0xFF, cpos, 0.4f, 50.0f, CCoronas::TYPE_STAR,
+                        CCoronas_RegisterCorona(id, r, g, b, 0xFF, cpos, 0.4f, 50.0f, CCoronas::TYPE_STAR,
                                      flare, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF,
                                      CCoronas::STREAK_OFF, 0.0f, 0, 1.5f, NULL);
                     } else {
@@ -4896,7 +4896,7 @@ void CAutomobile::PreRender(void) {
                     }
                 }
                 if (registerLight) {
-                    FUN_0027dd10((u32)this + 0x15, red, green, blue, 0xFF, pos, 0.4f, 50.0f,
+                    CCoronas_RegisterCorona((u32)this + 0x15, red, green, blue, 0xFF, pos, 0.4f, 50.0f,
                                  CCoronas::TYPE_STAR, CCoronas::FLARE_NONE,
                                  CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF,
                                  CCoronas::STREAK_OFF, 0.0f, 0, 1.5f, NULL);
@@ -4991,14 +4991,14 @@ void CAutomobile::PreRender(void) {
                 if (behindness < -0.97f && camDist < 50.0f) {
                     if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x400000) == 0) {
                         if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 6, 0xA0, 0xA0, 0x8C, 0xFF, lightL, 0.3f,
+                            CCoronas_RegisterCorona((u32)this + 6, 0xA0, 0xA0, 0x8C, 0xFF, lightL, 0.3f,
                                          camera.LODDistMultiplier * 90.0f, CCoronas::TYPE_HEADLIGHT,
                                          CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                          CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, lightAngle,
                                          0, 1.5f, NULL);
                         }
                         if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 7, 0xA0, 0xA0, 0x8C, 0xFF, lightR, 0.3f,
+                            CCoronas_RegisterCorona((u32)this + 7, 0xA0, 0xA0, 0x8C, 0xFF, lightR, 0.3f,
                                          camera.LODDistMultiplier * 90.0f, CCoronas::TYPE_HEADLIGHT,
                                          CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                          CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, lightAngle,
@@ -5006,14 +5006,14 @@ void CAutomobile::PreRender(void) {
                         }
                     } else {
                         if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 6, 0x96, 0x96, 0xC3, 0xFF, lightL, 0.3f,
+                            CCoronas_RegisterCorona((u32)this + 6, 0x96, 0x96, 0xC3, 0xFF, lightL, 0.3f,
                                          camera.LODDistMultiplier * 90.0f, CCoronas::TYPE_HEADLIGHT,
                                          CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                          CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, lightAngle,
                                          0, 1.5f, NULL);
                         }
                         if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 7, 0x96, 0x96, 0xC3, 0xFF, lightR, 0.3f,
+                            CCoronas_RegisterCorona((u32)this + 7, 0x96, 0x96, 0xC3, 0xFF, lightR, 0.3f,
                                          camera.LODDistMultiplier * 90.0f, CCoronas::TYPE_HEADLIGHT,
                                          CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                          CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, lightAngle,
@@ -5024,13 +5024,13 @@ void CAutomobile::PreRender(void) {
 
                 if (alarmOff) {
                     if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
-                        FUN_0027dd10((u32)this, 0, 0, 0, 0, lightL, headSize, 0.0f,
+                        CCoronas_RegisterCorona((u32)this, 0, 0, 0, 0, lightL, headSize, 0.0f,
                                      CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
                                      CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
                                      CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
                     }
                     if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
-                        FUN_0027dd10((u32)this + 1, 0, 0, 0, 0, lightR, headSize, 0.0f,
+                        CCoronas_RegisterCorona((u32)this + 1, 0, 0, 0, 0, lightR, headSize, 0.0f,
                                      CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
                                      CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
                                      CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
@@ -5038,7 +5038,7 @@ void CAutomobile::PreRender(void) {
                 } else if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x400000) == 0) {
                     if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
                         u8 rg = (u8)((s32)(intensity * 210.0f) & 0xFF);
-                        FUN_0027dd10((u32)this, rg, rg,
+                        CCoronas_RegisterCorona((u32)this, rg, rg,
                                      (u8)((s32)(intensity * 195.0f) & 0xFF), 0xFF, lightL,
                                      headSize, camera.LODDistMultiplier * 100.0f, CCoronas::TYPE_STREAK,
                                      CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
@@ -5047,7 +5047,7 @@ void CAutomobile::PreRender(void) {
                     }
                     if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
                         u8 rg = (u8)((s32)(intensity * 210.0f) & 0xFF);
-                        FUN_0027dd10((u32)this + 1, rg, rg,
+                        CCoronas_RegisterCorona((u32)this + 1, rg, rg,
                                      (u8)((s32)(intensity * 195.0f) & 0xFF), 0xFF, lightR,
                                      headSize, camera.LODDistMultiplier * 100.0f, CCoronas::TYPE_STREAK,
                                      CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
@@ -5057,7 +5057,7 @@ void CAutomobile::PreRender(void) {
                 } else {
                     if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
                         u8 rg = (u8)((s32)(intensity * 190.0f) & 0xFF);
-                        FUN_0027dd10((u32)this, rg, rg,
+                        CCoronas_RegisterCorona((u32)this, rg, rg,
                                      (u8)((s32)(intensity * 255.0f) & 0xFF), 0xFF, lightL,
                                      headSize, camera.LODDistMultiplier * 100.0f, CCoronas::TYPE_STREAK,
                                      CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
@@ -5066,7 +5066,7 @@ void CAutomobile::PreRender(void) {
                     }
                     if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
                         u8 rg = (u8)((s32)(intensity * 190.0f) & 0xFF);
-                        FUN_0027dd10((u32)this + 1, rg, rg,
+                        CCoronas_RegisterCorona((u32)this + 1, rg, rg,
                                      (u8)((s32)(intensity * 255.0f) & 0xFF), 0xFF, lightR,
                                      headSize, camera.LODDistMultiplier * 100.0f, CCoronas::TYPE_STREAK,
                                      CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
@@ -5113,7 +5113,7 @@ void CAutomobile::PreRender(void) {
                     tailSize += 0.3f;
                     if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
                         u8 c = (u8)((s32)((tailIntensity + 0.4f) * 128.0f) & 0xFF);
-                        FUN_0027dd10((u32)this + 0xE, c, c, c, 0xFF, lightL, tailSize,
+                        CCoronas_RegisterCorona((u32)this + 0xE, c, c, c, 0xFF, lightL, tailSize,
                                      camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STREAK,
                                      CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                      CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, lightAngle,
@@ -5121,7 +5121,7 @@ void CAutomobile::PreRender(void) {
                     }
                     if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
                         u8 c = (u8)((s32)((tailIntensity + 0.4f) * 128.0f) & 0xFF);
-                        FUN_0027dd10((u32)this + 0xF, c, c, c, 0xFF, lightR, tailSize,
+                        CCoronas_RegisterCorona((u32)this + 0xF, c, c, c, 0xFF, lightR, tailSize,
                                      camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STREAK,
                                      CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                      CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, lightAngle,
@@ -5134,20 +5134,20 @@ void CAutomobile::PreRender(void) {
                     }
                     if (alarmOff) {
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 0xE, 0, 0, 0, 0, lightL, tailSize, 0.0f,
+                            CCoronas_RegisterCorona((u32)this + 0xE, 0, 0, 0, 0, lightL, tailSize, 0.0f,
                                          CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
                                          CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
                                          CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
                         }
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 0xF, 0, 0, 0, 0, lightR, tailSize, 0.0f,
+                            CCoronas_RegisterCorona((u32)this + 0xF, 0, 0, 0, 0, lightR, tailSize, 0.0f,
                                          CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
                                          CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
                                          CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
                         }
                     } else {
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 0xE,
+                            CCoronas_RegisterCorona((u32)this + 0xE,
                                          (u8)((s32)(tailIntensity * 128.0f) & 0xFF), 0, 0, 0xFF,
                                          lightL, tailSize, camera.LODDistMultiplier * 50.0f,
                                          CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
@@ -5155,7 +5155,7 @@ void CAutomobile::PreRender(void) {
                                          CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
                         }
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 0xF,
+                            CCoronas_RegisterCorona((u32)this + 0xF,
                                          (u8)((s32)(tailIntensity * 128.0f) & 0xFF), 0, 0, 0xFF,
                                          lightR, tailSize, camera.LODDistMultiplier * 50.0f,
                                          CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
@@ -5305,14 +5305,14 @@ void CAutomobile::PreRender(void) {
                 if (behindness > 0.0f) {
                     if (m_fGasPedal < 0.0f) {
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 0xE, 0x78, 0x78, 0x78, 0xFF, lightL, 1.2f,
+                            CCoronas_RegisterCorona((u32)this + 0xE, 0x78, 0x78, 0x78, 0xFF, lightL, 1.2f,
                                          camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STAR,
                                          CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                          CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f,
                                          0, 1.5f, NULL);
                         }
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 0xF, 0x78, 0x78, 0x78, 0xFF, lightR, 1.2f,
+                            CCoronas_RegisterCorona((u32)this + 0xF, 0x78, 0x78, 0x78, 0xFF, lightR, 1.2f,
                                          camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STAR,
                                          CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                          CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f,
@@ -5320,14 +5320,14 @@ void CAutomobile::PreRender(void) {
                         }
                     } else {
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 0xE, 0x78, 0, 0, 0xFF, lightL, 1.2f,
+                            CCoronas_RegisterCorona((u32)this + 0xE, 0x78, 0, 0, 0xFF, lightL, 1.2f,
                                          camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STAR,
                                          CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                          CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f,
                                          0, 1.5f, NULL);
                         }
                         if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
-                            FUN_0027dd10((u32)this + 0xF, 0x78, 0, 0, 0xFF, lightR, 1.2f,
+                            CCoronas_RegisterCorona((u32)this + 0xF, 0x78, 0, 0, 0xFF, lightR, 1.2f,
                                          camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STAR,
                                          CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
                                          CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f,
@@ -6154,7 +6154,7 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
     }
 
     FUN_003ea0e0(this, 0);
-    FUN_002bd7c8(0.8f, D_0051D7D0, this, culprit, 1, 1);
+    FUN_002bd7c8(0.8f, gFireManager, this, culprit, 1, 1);
     FUN_002aa058(this);
 
     CVectorPad explosionPos;
@@ -8040,7 +8040,7 @@ void CAutomobile::ProcessAutoPilotRoute(void) {
 
                 switch (ap->m_nCarMission) {
                 case MISSION_CRUISE:
-                    FUN_0043b580(this);
+                    CCarCtrl_JoinCarWithRoadSystem(this);
                     return;
                 case MISSION_RAMPLAYER_FARAWAY:
                 case MISSION_RAMPLAYER_CLOSE:

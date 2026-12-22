@@ -112,11 +112,11 @@ extern "C" {
     extern u8 D_004E49E4[];
     extern u8 D_004E49E8[];
     extern u8 D_004E49EC[];
-    extern u8 D_004EA740[];
+    extern u8 CPickups_aPickUps[] __asm__("D_004EA740");
     extern u8 D_004EA778;
-    extern u8 D_0050C970[];
+    extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
-    extern u8 D_0051D7D0[];
+    extern u8 gFireManager[] __asm__("D_0051D7D0");
     extern u8 D_0051E290[];
     extern u8 D_0051E498[];
     extern u32 D_0051F750[];
@@ -307,7 +307,7 @@ extern "C" {
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_004300e0(s32);
     void FUN_00435fb8(s32, s32, s32, ...);
-    void FUN_0043b580(s32);
+    void CCarCtrl_JoinCarWithRoadSystem(s32) __asm__("FUN_0043b580");
     void FUN_0043c948(s32);
     void FUN_0043c958(s32);
     s32 FUN_00443bc8(u32, s32);
@@ -2125,7 +2125,7 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
         vehicle->m_nRemoteFlags |= 1;
     }
     if (script[0x20A] != 0) {
-        FUN_00253de0(D_0050C970, ScriptParams[0], 1, script, 0);
+        FUN_00253de0(CTheScripts_MissionCleanUp, ScriptParams[0], 1, script, 0);
     }
     if (FindPlayerVehicle() != 0) {
         PlayerPedFlags* playerPed = reinterpret_cast<PlayerPedFlags*>(FindPlayerVehicle());
@@ -3800,7 +3800,7 @@ s32 Command_IsPickupNearPoint(u8* script) {
     f32 radius = params[3].f;
 
     bool found = false;
-    CPickupEntry* pickups = (CPickupEntry*)D_004EA740;
+    CPickupEntry* pickups = (CPickupEntry*)CPickups_aPickUps;
     for (u32 i = 0; i < 0x150 && !found; i++) {
         if (pickups[i].m_bActive != 0) {
             CVector delta = pickups[i].m_vecPos - targetPos;
@@ -3856,7 +3856,7 @@ s32 Command_GetPickupModelNearPoint(u8* script) {
     f32 radius = params[3].f;
 
     bool found = false;
-    CPickupEntry* pickups = (CPickupEntry*)D_004EA740;
+    CPickupEntry* pickups = (CPickupEntry*)CPickups_aPickUps;
     for (u32 i = 0; i < 0x150 && !found; i++) {
         if (pickups[i].m_bActive != 0 && pickups[i].m_nPickupType == 4) {
             CVector delta = pickups[i].m_vecPos - targetPos;
@@ -4720,7 +4720,7 @@ void CCivilianPed::LookForDesiredCar() {
     if (bestVehicle != NULL) {
         ped->m_bEnteringDesiredCar = 1;
         ped->m_nPedFlags |= 0x20000ULL;
-        FUN_0043b580(reinterpret_cast<s32>(bestVehicle));
+        CCarCtrl_JoinCarWithRoadSystem(reinterpret_cast<s32>(bestVehicle));
         SetPedObjective(selfAddr, 0x12, reinterpret_cast<s32>(bestVehicle));
         FUN_003bb3d8(selfAddr, 10000);
     }
@@ -5240,12 +5240,12 @@ s32 FUN_002db210(void* param_1) {
 #ifdef NON_MATCHING
 s32 LuaCall_002db238(void) __asm__("FUN_002db238");
 s32 LuaCall_002db238(void) {
-    FUN_002bf0e0(D_0051D7D0);
+    FUN_002bf0e0(gFireManager);
     return 0;
 }
 #else
 s32 FUN_002db238(void) {
-    FUN_002bf0e0(D_0051D7D0);
+    FUN_002bf0e0(gFireManager);
     return 0;
 }
 __asm__("nop\n");

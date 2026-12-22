@@ -34,7 +34,7 @@ extern "C" {
     extern u32 D_004FE690;
     extern f32 D_00486120;
     extern CPool* ms_pPedPool __asm__("D_00487A94");
-    extern u8 D_0051D7D0[];
+    extern u8 gFireManager[] __asm__("D_0051D7D0");
     extern CWaterCannon D_004E3A60[NUM_WATERCANNONS];
     extern u16 D_004E4150[12];
     extern RwIm3DVertexStub D_004E4170[4];
@@ -114,7 +114,7 @@ void CWaterCannon_Update_OncePerFrame(CWaterCannon* self, s16 index) {
     for (s16 i = 0; i < NUM_SEGMENTPOINTS; i++) {
         if (self->m_abUsed[i]) {
             CVectorPad pos = self->m_avecPos[i];
-            if (FUN_002beab8(D_0051D7D0, &pos, 4.0f)) {
+            if (FUN_002beab8(gFireManager, &pos, 4.0f)) {
                 break;
             }
         }

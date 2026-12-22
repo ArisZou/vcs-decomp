@@ -113,7 +113,7 @@ extern s32 m_CodePause __asm__("D_004CD11C");
 extern s32 m_UserPause __asm__("D_004CD2AC");
 extern f32 WindClipped __asm__("D_004CD42C");
 extern u8 SampleManager[] __asm__("D_004CDA08");
-extern CPickup D_004EA740[];
+extern CPickup CPickups_aPickUps[] __asm__("D_004EA740");
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
 extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 D_006EDEC0[];
@@ -2316,7 +2316,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035bbb0);
 s32 ScriptAddBlipForPickup(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     s32 pickupIndex = FUN_001e2ce0(ScriptParams[0]);
-    CEntity* pickupObject = D_004EA740[pickupIndex].m_pObject;
+    CEntity* pickupObject = CPickups_aPickUps[pickupIndex].m_pObject;
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();

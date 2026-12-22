@@ -42,7 +42,7 @@ extern "C" {
     extern s32 bHasPlayerCheated __asm__("D_00487A54");
     extern s32 D_004CD43C;
     extern u8 D_00487A70;
-    extern CPedType** D_0048A038;
+    extern CPedType** CPedType_ms_apPedType __asm__("D_0048A038");
     extern u32 D_00488000;
     extern f32 ms_fTimeScale __asm__("D_004CD168");
     extern u8 PlayerInFocus __asm__("D_004CD128");
@@ -86,7 +86,7 @@ extern "C" {
     void FUN_00473238(f32, f32, f32, f32, void*);
     void FUN_0023a300(u8*, s32);
     void FUN_003e4238(s32);
-    void FUN_001d7940(f32, u8*, s32, s32, s32, s32, s32);
+    void CPed_InflictDamage(f32, u8*, s32, s32, s32, s32, s32) __asm__("FUN_001d7940");
     u16 FUN_00478d78(u16, u16);
     s32 FUN_002a9e08(void);
     void FUN_003cbeb8(s32);
@@ -1225,7 +1225,7 @@ void UpdatePedFearFlags(void) {
     for (s32 i = pedPool->GetSize() - 1; i != -1; i--) {
         CPed* ped = pedPool->GetSlot<CPed>(i);
         if (ped != NULL) {
-            ped->m_fearFlags = D_0048A038[ped->m_nPedType]->m_nThreats;
+            ped->m_fearFlags = CPedType_ms_apPedType[ped->m_nPedType]->m_nThreats;
         }
     }
 }
@@ -1569,9 +1569,9 @@ void MayhemCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     for (s32 i = 4; i < 0x15; i++) {
         if (D_00487A70 == 0) {
-            D_0048A038[i]->m_nThreats = 0;
+            CPedType_ms_apPedType[i]->m_nThreats = 0;
         } else {
-            D_0048A038[i]->m_nThreats = 0xFFFFF;
+            CPedType_ms_apPedType[i]->m_nThreats = 0xFFFFF;
         }
     }
     UpdatePedFearFlags();
@@ -1583,7 +1583,7 @@ void MayhemCheat(void) {
 void EverybodyAttacksPlayerCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     for (s32 i = 4; i < 0x15; i++) {
-        D_0048A038[i]->m_nThreats |= 1;
+        CPedType_ms_apPedType[i]->m_nThreats |= 1;
     }
     UpdatePedFearFlags();
     D_004CD43C += 1000;
@@ -1729,7 +1729,7 @@ void FUN_002830c8(void) {
 
 void FUN_00283178(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    FUN_001d7940(1000.0f, FindPlayerPed(), 0, 0, 0, 0, 0);
+    CPed_InflictDamage(1000.0f, FindPlayerPed(), 0, 0, 0, 0, 0);
     bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }

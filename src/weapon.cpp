@@ -192,7 +192,7 @@ extern "C" {
     void FUN_002839d0(f32 x, f32 y, f32 z, void* pad, s32 a, s32 b);
     void FUN_00319878(void* p1, void* p2);
     s32 CSprite_CalcScreenCoors(void* col, void* ent, f32* outDist, void* outMat, s32 a) __asm__("FUN_0039fc48");
-    void FUN_0027dd10(f32 a, f32 b, s32 c, f32 d, void* e, s32 f, s32 g, s32 h, s32 i, void* j, s32 k, s32 l);
+    void CCoronas_RegisterCorona(f32 a, f32 b, s32 c, f32 d, void* e, s32 f, s32 g, s32 h, s32 i, void* j, s32 k, s32 l) __asm__("FUN_0027dd10");
     void FUN_003c11e8(void* ent, s32 wt, void* pos, void* vel, s32 b);
     void FUN_00376988(f32 a, void* cam);
     void CWorld_FindObjectsInRange(f32 r, void* pos, s32 a, s16* outCount, s32 maxCount, void** outEnts, s32 b, s32 c, s32 d) __asm__("FUN_00194858");
@@ -228,7 +228,7 @@ extern "C" {
     void FUN_002cf908(void* veh);
     void FUN_002fa458(f32 arg0, f32 arg1, void* arg2, s32 arg3, s32 arg4);
     void FUN_001e2d20(s32 weaponType);
-    CAnimBlendAssociation* FUN_001787e8(void* clump, s32 animId);
+    CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(void* clump, s32 animId) __asm__("FUN_001787e8");
     CAnimBlendAssociation* FUN_00224fd0(void* mgr, void* clump, s32 group, s32 animId);
     void* FUN_00225978(void* mgr, void* clump, s32 animId);
     CPlayerInfo* FUN_00237fb0(void* ped);
@@ -851,7 +851,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     s32 stealthAnim = FUN_00476098(info, 0x2000) ? 0xD7 : (FUN_00476098(info, 0x80000) ? 0xDA : 0);
     if (stealthAnim != 0) {
         s32 animToCheck = FUN_00476098(info, 0x2000) ? 0xD7 : (FUN_00476098(info, 0x80000) ? 0xDA : 0);
-        hasStealth = FUN_001787e8(shooter->m_pRwObject, animToCheck) != NULL;
+        hasStealth = RpAnimBlendClumpGetAssociation(shooter->m_pRwObject, animToCheck) != NULL;
     }
     if (shooter == FindPlayerPed()) {
         s32 wt = weap->m_eWeaponType;
@@ -3075,7 +3075,7 @@ s32 CWeapon_LaserScopeDot(CWeapon* weap, CVectorPad* outScreenPos, f32* outSize)
     }
     f32 clamped = (screenWidth > 125.0f) ? 125.0f : screenWidth;
     *outSize = 8.0f - (1.0f - clamped * 0.008f) * 5.0f;
-    FUN_0027dd10(1.2f, 50.0f, 0, 1.5f, reinterpret_cast<u8*>(weap) + 7, 0x80, 0, 0, 0xFF,
+    CCoronas_RegisterCorona(1.2f, 50.0f, 0, 1.5f, reinterpret_cast<u8*>(weap) + 7, 0x80, 0, 0, 0xFF,
                  &colPoint, 0, 0);
     return 1;
 }
@@ -3989,11 +3989,11 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
                 (gPlayers[PlayerInFocus].m_bFastReload == 0 || !ped->IsPlayer())) {
                 s32 animId = FUN_00476098(info, 0x8000) != 0 ? 0xD8 : 0;
                 reloadAssoc = static_cast<CAnimBlendAssociation*>(
-                    FUN_001787e8(ped->m_pRwObject, animId));
+                    RpAnimBlendClumpGetAssociation(ped->m_pRwObject, animId));
                 if (reloadAssoc == NULL) {
                     animId = FUN_00476098(info, 0x8000) != 0 ? 0xD9 : 0;
                     reloadAssoc = static_cast<CAnimBlendAssociation*>(
-                        FUN_001787e8(ped->m_pRwObject, animId));
+                        RpAnimBlendClumpGetAssociation(ped->m_pRwObject, animId));
                 }
             }
         }
@@ -4296,16 +4296,16 @@ void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) {
     if (lookLeft == 0) {
         if (!lookRight) {
             CWeapon_Reload(weap);
-            CAnimBlendAssociation* a1 = FUN_001787e8(driver->m_pRwObject, leftAnim);
+            CAnimBlendAssociation* a1 = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, leftAnim);
             if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
-            CAnimBlendAssociation* a2 = FUN_001787e8(driver->m_pRwObject, rightAnim);
+            CAnimBlendAssociation* a2 = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, rightAnim);
             if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
             goto update_look;
         }
         if (driverVehicle->GetPassenger(0) == NULL || cam->Mode != 0x10) {
-            CAnimBlendAssociation* a1 = FUN_001787e8(driver->m_pRwObject, leftAnim);
+            CAnimBlendAssociation* a1 = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, leftAnim);
             if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
-            assoc = FUN_001787e8(driver->m_pRwObject, rightAnim);
+            assoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, rightAnim);
             if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
                 if (gAnimManager == NULL) CAnimManager_Alloc(0);
                 assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, rightAnim);
@@ -4313,9 +4313,9 @@ void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) {
             }
         }
     } else {
-        CAnimBlendAssociation* a2 = FUN_001787e8(driver->m_pRwObject, rightAnim);
+        CAnimBlendAssociation* a2 = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, rightAnim);
         if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
-        assoc = FUN_001787e8(driver->m_pRwObject, leftAnim);
+        assoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, leftAnim);
         if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
             if (gAnimManager == NULL) CAnimManager_Alloc(0);
             assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, leftAnim);
@@ -4382,32 +4382,32 @@ void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
                     CWeapon_Reload(weap);
                     goto clear_anims;
                 }
-                CAnimBlendAssociation* a1 = FUN_001787e8(ped->m_pRwObject, 0xC9);
+                CAnimBlendAssociation* a1 = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xC9);
                 if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
-                CAnimBlendAssociation* a2 = FUN_001787e8(ped->m_pRwObject, 0xCA);
+                CAnimBlendAssociation* a2 = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xCA);
                 if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
-                assoc = FUN_001787e8(ped->m_pRwObject, 0xCB);
+                assoc = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xCB);
                 if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
                     if (gAnimManager == NULL) CAnimManager_Alloc(0);
                     assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, (s32)animGroup, 0xCB);
                 }
             } else {
-                CAnimBlendAssociation* a1 = FUN_001787e8(ped->m_pRwObject, 0xC9);
+                CAnimBlendAssociation* a1 = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xC9);
                 if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
-                CAnimBlendAssociation* a2 = FUN_001787e8(ped->m_pRwObject, 0xCB);
+                CAnimBlendAssociation* a2 = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xCB);
                 if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
-                assoc = FUN_001787e8(ped->m_pRwObject, 0xCA);
+                assoc = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xCA);
                 if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
                     if (gAnimManager == NULL) CAnimManager_Alloc(0);
                     assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, (s32)animGroup, 0xCA);
                 }
             }
         } else {
-            CAnimBlendAssociation* a1 = FUN_001787e8(ped->m_pRwObject, 0xCA);
+            CAnimBlendAssociation* a1 = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xCA);
             if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
-            CAnimBlendAssociation* a2 = FUN_001787e8(ped->m_pRwObject, 0xCB);
+            CAnimBlendAssociation* a2 = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xCB);
             if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
-            assoc = FUN_001787e8(ped->m_pRwObject, 0xC9);
+            assoc = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xC9);
             if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
                 if (gAnimManager == NULL) CAnimManager_Alloc(0);
                 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, (s32)animGroup, 0xC9);
@@ -4422,11 +4422,11 @@ void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
         return;
     }
 clear_anims:
-    CAnimBlendAssociation* a1 = FUN_001787e8(ped->m_pRwObject, 0xC9);
+    CAnimBlendAssociation* a1 = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xC9);
     if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
-    CAnimBlendAssociation* a2 = FUN_001787e8(ped->m_pRwObject, 0xCA);
+    CAnimBlendAssociation* a2 = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xCA);
     if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
-    CAnimBlendAssociation* a3 = FUN_001787e8(ped->m_pRwObject, 0xCB);
+    CAnimBlendAssociation* a3 = RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0xCB);
     if (a3 != NULL) a3->m_fBlendDelta = -1000.0f;
 }
 #else
@@ -4463,26 +4463,26 @@ void CBoat_DoDriveByShootings(CBoat* boat) {
     if (lookLeft == 0) {
         if (!lookRight) {
             CWeapon_Reload(weap);
-            CAnimBlendAssociation* a1 = FUN_001787e8(driver->m_pRwObject, 0x69);
+            CAnimBlendAssociation* a1 = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0x69);
             if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
-            CAnimBlendAssociation* a2 = FUN_001787e8(driver->m_pRwObject, 0x6A);
+            CAnimBlendAssociation* a2 = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0x6A);
             if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
             return;
         }
         if (static_cast<CVehicle*>(driver->m_pMyVehicle)->GetPassenger(0) == NULL ||
             cam.Mode != CCam::MODE_1STPERSON) {
-            CAnimBlendAssociation* a1 = FUN_001787e8(driver->m_pRwObject, 0x69);
+            CAnimBlendAssociation* a1 = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0x69);
             if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
-            assoc = FUN_001787e8(driver->m_pRwObject, 0x6A);
+            assoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0x6A);
             if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
                 if (gAnimManager == NULL) CAnimManager_Alloc(0);
                 assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, 0x6A);
             }
         }
     } else {
-        CAnimBlendAssociation* a2 = FUN_001787e8(driver->m_pRwObject, 0x6A);
+        CAnimBlendAssociation* a2 = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0x6A);
         if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
-        assoc = FUN_001787e8(driver->m_pRwObject, 0x69);
+        assoc = RpAnimBlendClumpGetAssociation(driver->m_pRwObject, 0x69);
         if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
             if (gAnimManager == NULL) CAnimManager_Alloc(0);
             assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, 0x69);

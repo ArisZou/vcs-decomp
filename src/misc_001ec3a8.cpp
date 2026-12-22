@@ -6,8 +6,8 @@ extern "C" {
 
 extern u8* D_00486B08;
 
-void* FUN_002bd178(s32 size);
-void  FUN_002bd1d8(void* ptr);
+void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
+void  OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
 void  FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 u32   FUN_0045c298(...);
 void  ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
@@ -30,7 +30,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec3a8);
 
 void FUN_001ec4e8(CDmaChain* self, u32 flag) {
     if (self->m_pData != 0)
-        FUN_002bd1d8(self->m_pData);
+        OperatorDeleteArray(self->m_pData);
     if (flag & 1)
         FreeMemory(self);
 }

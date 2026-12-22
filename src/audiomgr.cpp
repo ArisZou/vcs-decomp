@@ -13,7 +13,7 @@ extern "C" {
     extern u32 D_004883A8;
     extern f32 D_004883B8;
     extern u32 ms_modelInfoPtrs __asm__("D_00486518");
-    extern u32 D_0048A038;
+    extern u32 CPedType_ms_apPedType __asm__("D_0048A038");
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 m_FrameCounter __asm__("D_004CD124");
@@ -123,7 +123,7 @@ extern "C" {
     void FUN_0020a3b8(f32, void*, void*, s32, s32);
     s64 FUN_003e9930(void*, void*);
     void FUN_001eff60(void*);
-    s64 FUN_002159a8(void*, u32, s32);
+    s64 CPed_GetAnimAssociation(void*, u32, s32) __asm__("FUN_002159a8");
     void CPed_ResetPedState(void*) __asm__("FUN_00201ef0");
     void FUN_00305408(void*, void*, void*);
     void FUN_00203e90(f32, void*, void*);

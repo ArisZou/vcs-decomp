@@ -13,7 +13,7 @@ extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void* ms_modelInfoPtrs __asm__("D_00486518");
     extern void* gpShadowExplosionTex __asm__("D_0048917C");
-    extern CFireManager D_0051D7D0;
+    extern CFireManager gFireManager __asm__("D_0051D7D0");
     extern const char* D_0072A590;
     extern char D_004B25D0[];
     extern u8 D_0051E1E0;
@@ -44,7 +44,7 @@ extern "C" {
     void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
     void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* rgba, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9078");
     s32 IsPedInVehicle(CEntity* ped) __asm__("FUN_00219d50");
-    s32 FUN_001d7940(f32 dmg, CEntity* ped, CEntity* attacker, s32 weaponType, s32 bodyPart, s32 a5, s32 a6);
+    s32 CPed_InflictDamage(f32 dmg, CEntity* ped, CEntity* attacker, s32 weaponType, s32 bodyPart, s32 a5, s32 a6) __asm__("FUN_001d7940");
     void FUN_003e80a0(f32 dmg, CEntity* veh, CEntity* attacker, s32 weaponType, CVectorPad* pos);
     void FUN_00132f30(f32 dmg, CEntity* obj, s32 a2);
     void FUN_00237fc8(CEntity* ped);
@@ -520,7 +520,7 @@ INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd7c8);
 
 // 0x002bdd68: CFire::ReportThisFire()
 extern "C" void FUN_002bdd68(CFire* self) {
-    D_0051D7D0.m_nTotalFires++;
+    gFireManager.m_nTotalFires++;
     CVectorPad pos = self->m_vecPos;
     FUN_002794d8(7, &pos, 1000);
 }
@@ -570,9 +570,9 @@ void CFire_ProcessFire(CFire* self) {
                 }
             } else {
                 if (self->m_pEntity == FindPlayerPed()) {
-                    FUN_001d7940(ms_fTimeStep * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0);
+                    CPed_InflictDamage(ms_fTimeStep * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0);
                 } else {
-                    if (FUN_001d7940(ms_fTimeStep * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0)) {
+                    if (CPed_InflictDamage(ms_fTimeStep * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0)) {
                         ped->m_bFlag21 = 1;
                     }
                 }
@@ -612,7 +612,7 @@ void CFire_ProcessFire(CFire* self) {
             diff.z = player->m_matrix.pos.z - self->m_vecPos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 2.0f) {
                 FUN_00237fc8(FindPlayerPed());
-                CFireManager_StartFireOnEntity(&D_0051D7D0, FindPlayerPed(), self->m_pSource, 0.8f, 1);
+                CFireManager_StartFireOnEntity(&gFireManager, FindPlayerPed(), self->m_pSource, 0.8f, 1);
             }
         }
     }
@@ -722,7 +722,7 @@ void CFire_Extinguish(CFire* self) {
         return;
     }
     if (!self->m_bIsScriptFire) {
-        D_0051D7D0.m_nTotalFires--;
+        gFireManager.m_nTotalFires--;
     }
     self->m_nExtinguishTime = 0;
     self->m_bIsOngoing = 0;
@@ -943,7 +943,7 @@ extern "C" void FUN_002bf0e0(CFireManager* self) {
 #ifdef NON_MATCHING
 extern "C" void CFireManager_Init(s32 bInit, s32 nFlags) {
     if (nFlags == 0xFFFF && bInit != 0) {
-        CFireManager_Ctor(&D_0051D7D0);
+        CFireManager_Ctor(&gFireManager);
         D_0051E1E0 = 0;
         D_0072A590 = D_004B25D0;
     }
@@ -951,7 +951,7 @@ extern "C" void CFireManager_Init(s32 bInit, s32 nFlags) {
 #else
 extern "C" void FUN_002bf140(s32 a0, s32 a1) {
     if (a1 == 0xFFFF && a0 != 0) {
-        FUN_002bd3d0(&D_0051D7D0);
+        FUN_002bd3d0(&gFireManager);
         D_0051E1E0 = 0;
         D_0072A590 = D_004B25D0;
     }

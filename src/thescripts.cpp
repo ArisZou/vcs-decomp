@@ -127,7 +127,7 @@ extern "C" {
     extern s16 D_004883AE;
     extern s16 D_004883AC;
     extern f32 D_00487FF8;
-    extern f32 D_0048A968;
+    extern f32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern s32 TheHud __asm__("D_0048F374");
     extern s32 CGame_currArea __asm__("D_00489F7C");
@@ -257,7 +257,7 @@ extern "C" {
     void FUN_0025b420(void);
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     s32 FUN_003adae0(void);
-    void FUN_0027dd10(f32 a, f32 b, s32 c, f32 d, void* e, u8 r, u8 g, u8 b2, u8 a2, void* pos, u8 f, u8 g2);
+    void CCoronas_RegisterCorona(f32 a, f32 b, s32 c, f32 d, void* e, u8 r, u8 g, u8 b2, u8 a2, void* pos, u8 f, u8 g2) __asm__("FUN_0027dd10");
     u8* GetWeaponInfoForType(s32 weapon) __asm__("FUN_00407120");
     void CStreaming_RequestModel(s32 model, s32 a, s32 b) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
@@ -457,7 +457,7 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     D_004CD334 = 0;
     D_004883AC = 1;
     D_00487FF8 = 1.0f;
-    D_0048A968 = 1.0f;
+    CCarCtrl_CarDensityMultiplier = 1.0f;
     CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
     playerPed->GetWanted()->m_fCrimeSensitivity = 1.0f;
     FUN_0040c340();
@@ -700,7 +700,7 @@ extern const char D_004AE178[];
 extern u8 D_0072F8D0[];
 extern u8* D_004CD3C4;
 extern u8* D_004CD3C8;
-extern CMissionCleanup D_0050C970;
+extern CMissionCleanup CTheScripts_MissionCleanUp __asm__("D_0050C970");
 extern u8 MusicManager[] __asm__("D_004E41E0");
 extern s32 D_004CD3E0;
 extern s32 D_004CD1CC;
@@ -1115,7 +1115,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
         script++;
     } while (reinterpret_cast<u32>(script) < 0x7404D0);
 
-    FUN_002539a8(&D_0050C970);
+    FUN_002539a8(&CTheScripts_MissionCleanUp);
     FUN_00254440(reinterpret_cast<CUpsideDownCarCheck*>(D_0072F8A0));
     CStuckCarCheck_Init(reinterpret_cast<CStuckCarCheck*>(D_0050CB10));
     FUN_0018c3d0(MusicManager);
@@ -1331,7 +1331,7 @@ void CTheScripts_Process(void) {
     s32 ms = FloatToInt(ms_fTimeStep * 20.0f);
     CUpsideDownCarCheck_UpdateTimers(reinterpret_cast<CUpsideDownCarCheck*>(D_0072F8A0));
     CStuckCarCheck_Process(reinterpret_cast<CStuckCarCheck*>(D_0050CB10));
-    CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(&D_0050C970);
+    CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(&CTheScripts_MissionCleanUp);
     CTheScripts_RenderScriptMarkers();
     if (D_004CD3F0 != 0) {
         D_004CD3F0--;
@@ -1388,7 +1388,7 @@ void CTheScripts_Process(void) {
         pos[0] = sphere->m_fX;
         pos[1] = sphere->m_fY;
         pos[2] = sphere->m_fZ;
-        FUN_0027dd10(-sphere->m_fSize, 450.0f, 0, 1.5f, sphere,
+        CCoronas_RegisterCorona(-sphere->m_fSize, 450.0f, 0, 1.5f, sphere,
                      sphere->m_nRed, sphere->m_nGreen, sphere->m_nBlue, 0xFF, pos,
                      sphere->m_nType, sphere->m_nFlareType);
         sphere = sphere->m_pNext;

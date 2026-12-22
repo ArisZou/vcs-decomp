@@ -41,8 +41,8 @@ extern f32 D_006F44E8;
 extern f32 D_006F4500;
 extern f32 D_006F4504;
 extern f32 D_006F4508;
-extern u8 D_006F4520;
-extern u8 D_006F4540[];
+extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
+extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern f32 D_006F4C98;
 extern f32 D_006F4CBC;
 extern s16 D_006F4CC0;
@@ -1156,7 +1156,7 @@ s32 FUN_00285940(u8* pad) {
     if (*(s16*)(pad + 0x96) != 0) {
         return 0;
     }
-    if (gPlayers[PlayerInFocus * 100 + 4] != 0 && *(s16*)(D_006F4540 + D_006F4520 * 0x270) == 0x10) {
+    if (gPlayers[PlayerInFocus * 100 + 4] != 0 && *(s16*)(TheCamera_Cams + TheCamera_ActiveCam * 0x270) == 0x10) {
         return 0;
     }
     void* veh = FindPlayerVehicle();
@@ -1195,7 +1195,7 @@ s32 FUN_00285ab0(u8* pad) {
     if (*(s16*)(pad + 0x96) != 0) {
         return 0;
     }
-    if (gPlayers[PlayerInFocus * 100 + 4] != 0 && *(s16*)(D_006F4540 + D_006F4520 * 0x270) == 0x10) {
+    if (gPlayers[PlayerInFocus * 100 + 4] != 0 && *(s16*)(TheCamera_Cams + TheCamera_ActiveCam * 0x270) == 0x10) {
         return 0;
     }
     void* veh = FindPlayerVehicle();
@@ -1234,7 +1234,7 @@ s32 FUN_00285c20(u8* pad) {
     if (*(s16*)(pad + 0x96) != 0) {
         return 0;
     }
-    if (gPlayers[PlayerInFocus * 100 + 4] != 0 && *(s16*)(D_006F4540 + D_006F4520 * 0x270) == 0x10) {
+    if (gPlayers[PlayerInFocus * 100 + 4] != 0 && *(s16*)(TheCamera_Cams + TheCamera_ActiveCam * 0x270) == 0x10) {
         return 0;
     }
     switch (*(u16*)(pad + 0x92)) {

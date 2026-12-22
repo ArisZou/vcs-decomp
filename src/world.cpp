@@ -90,14 +90,14 @@ extern "C" {
 
     extern CPool* ms_pVehiclePool __asm__("D_00487A98");
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
-    extern u8 D_0051D7D0[];
+    extern u8 gFireManager[] __asm__("D_0051D7D0");
 
     void FUN_00355e68(CEntity*, CEntity*);
     s32 IsPedInVehicle(CEntity*) __asm__("FUN_00219d50");
     void FUN_002bd7c8(f32, void*, CEntity*, CEntity*, s32, s32);
     s32 IsPedPlayer(CEntity*) __asm__("FUN_0020c310");
     void FUN_00205a68(CEntity*, void*, s32);
-    void FUN_001d7940(f32, CEntity*, CEntity*, s32, s32, s32, s32);
+    void CPed_InflictDamage(f32, CEntity*, CEntity*, s32, s32, s32, s32) __asm__("FUN_001d7940");
 
     f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* outFound) __asm__("FUN_001967f8");
@@ -1314,9 +1314,9 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                                 CPhysical_ApplyMoveForce(0.0f, 0.0f, 2.0f, ent);
                             }
                             s32 mult = bArg6 ? 2 : 1;
-                            FUN_001d7940(f * (f32)mult * 250.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
+                            CPed_InflictDamage(f * (f32)mult * 250.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
                         } else {
-                            FUN_001d7940(1000.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
+                            CPed_InflictDamage(1000.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
                         }
                         if (*(s32*)((u8*)ent + 0x8C4) != 0x39) {
                             FUN_002022f0(ent, 2000, d + 0x1C, 0);
@@ -2533,7 +2533,7 @@ void CWorld_SetPedsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
             AbsF(ped->GetPosition().z - z) < 5.0f &&
             AbsF(ped->GetPosition().x - x) < radius &&
             AbsF(ped->GetPosition().y - y) < radius) {
-            FUN_002bd7c8(0.8f, D_0051D7D0, ped, reason, 1, 1);
+            FUN_002bd7c8(0.8f, gFireManager, ped, reason, 1, 1);
         }
     }
 }
@@ -2553,7 +2553,7 @@ void CWorld_SetPedsChoking(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
                 fleePoint.y = y;
                 FUN_00205a68(ped, &fleePoint, 10000);
             }
-            FUN_001d7940(1.0f, ped, reason, 0x10, 0, 0, 0);
+            CPed_InflictDamage(1.0f, ped, reason, 0x10, 0, 0, 0);
         }
     }
 }
@@ -2567,7 +2567,7 @@ void CWorld_SetCarsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
             AbsF(veh->GetPosition().z - z) < 5.0f &&
             AbsF(veh->GetPosition().x - x) < radius &&
             AbsF(veh->GetPosition().y - y) < radius) {
-            FUN_002bd7c8(0.8f, D_0051D7D0, veh, reason, 1, 1);
+            FUN_002bd7c8(0.8f, gFireManager, veh, reason, 1, 1);
         }
     }
 }
@@ -2581,7 +2581,7 @@ void CWorld_SetObjectsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
             AbsF(obj->GetPosition().x - x) < radius &&
             AbsF(obj->GetPosition().y - y) < radius) {
             obj->m_nLastWeaponDamaged = 0x21;
-            FUN_002bd7c8(0.8f, D_0051D7D0, obj, reason, 1, 1);
+            FUN_002bd7c8(0.8f, gFireManager, obj, reason, 1, 1);
         }
     }
 }
@@ -2947,7 +2947,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
     CVectorPad copy = *(const CVectorPad*)pos;
     FUN_00133568(radius, &copy);
     copy = *(const CVectorPad*)pos;
-    FUN_002be9f8(radius, D_0051D7D0, &copy);
+    FUN_002be9f8(radius, gFireManager, &copy);
     copy = *(const CVectorPad*)pos;
     CWorld_ExtinguishAllCarFiresInArea(radius, (const CVector*)&copy);
     copy = *(const CVectorPad*)pos;

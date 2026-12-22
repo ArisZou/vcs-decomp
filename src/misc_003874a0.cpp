@@ -22,9 +22,9 @@ extern "C" {
     extern const char D_004B9528[];
 
     void* AllocMemory(s32) __asm__("FUN_002bd148");
-    void* FUN_002bd178(s32);
+    void* OperatorNewArray(s32) __asm__("FUN_002bd178");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
-    void FUN_002bd1d8(void*);
+    void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
     void FUN_002e09d8(TiXmlString*, const char*);
     void FUN_002e0a78(TiXmlString*, const char*);
     void FUN_002e0b30(TiXmlString*, const TiXmlString*);
@@ -83,7 +83,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_003874f8);
 
 extern "C" TiXmlStrBuf* FUN_003877f8(TiXmlStrBuf* self, const TiXmlString* str) {
     s32 len = TiXmlString_length(str);
-    self->ptr = (char*)FUN_002bd178(len + 1);
+    self->ptr = (char*)OperatorNewArray(len + 1);
     if (self->ptr != 0) {
         StrCpy(self->ptr, TiXmlString_cstr(str));
     }
@@ -92,7 +92,7 @@ extern "C" TiXmlStrBuf* FUN_003877f8(TiXmlStrBuf* self, const TiXmlString* str) 
 
 extern "C" void FUN_00387868(void* self, u32 flags) {
     if (*(void**)self != 0) {
-        FUN_002bd1d8(*(void**)self);
+        OperatorDeleteArray(*(void**)self);
     }
     if (flags & 1) {
         FreeMemory(self);

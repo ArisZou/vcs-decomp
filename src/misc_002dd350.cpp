@@ -73,7 +73,7 @@ s32 FUN_0023ada0(void*);
 void FUN_002394c0(void*, s32);
 void FUN_0023a320(void*, s32);
 void* GetPad(s32) __asm__("FUN_002852a8");
-void FUN_002bd1d8(void*);
+void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
 void FUN_001ec4e8(void*, s32);
 void FUN_002dfc10(s32, s32);
 u32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
@@ -727,7 +727,7 @@ struct Unk2DFDD8 {
 
 void FUN_002dfd90(Unk2DFDD8* p, s32 flag) {
     if (p->entries != NULL) {
-        FUN_002bd1d8(p->entries);
+        OperatorDeleteArray(p->entries);
     }
     FUN_001ec4e8(p, flag);
 }

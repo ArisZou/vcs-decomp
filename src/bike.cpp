@@ -57,12 +57,12 @@ extern "C" {
     void FUN_003f3790(void* veh);
     void FUN_003f3398(void* veh);
     f32 FUN_0044a3c0(f32 a);
-    void* FUN_002bd178(s32 size);
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     s32 FUN_00369450(f32 mod, void* water, void* ent, CVector* outBuoy, CVector* outImp);
     f32 FUN_0044aa28(f32 base, f32 exp);
     void SetFrictionMoveSpeed(void* phys, CVectorPad* vel) __asm__("FUN_003562c0");
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
-    void FUN_001d7940(f32 dt, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e);
+    void CPed_InflictDamage(f32 dt, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001d7940");
     void* FUN_0024a2d0(void);
     s32 FUN_00377520(void* cam);
     s32 FUN_003774a8(void* cam);
@@ -94,7 +94,7 @@ extern "C" {
     void* FUN_001787e8(void* clump, s32 animId);
     void FUN_0018eb70(f32 time, void* assoc);
 
-    void FUN_0027dd10(u32 id, u8 red, u8 green, u8 blue, u8 alpha, const CVectorPad& coors, f32 size, f32 drawDist, u8 type, u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo);
+    void CCoronas_RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha, const CVectorPad& coors, f32 size, f32 drawDist, u8 type, u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo) __asm__("FUN_0027dd10");
     void FUN_0027e0e8(u32 id, const CVectorPad& coors, f32 drawDist, f32 someAngle);
     void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b);
     void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle, f32 drawDist, f32 scale, void* veh, void* id, void* texture, CVectorPad* pos, u8 red, u8 green, u8 blue, s32 unk15);
@@ -292,7 +292,7 @@ CBike* CBike::Construct(s32 modelIndex, u8 createdBy) {
     CColLine* lines = colModel->GetLines();
     if (lines == NULL) {
         colModel->m_nNumLines = 4;
-        lines = static_cast<CColLine*>(FUN_002bd178(0x80));
+        lines = static_cast<CColLine*>(OperatorNewArray(0x80));
         colModel->m_pLines = lines;
     }
     lines[0].m_vecStart.z = 99999.992f;
@@ -2847,10 +2847,10 @@ void CBike::PreRender(void) {
             f32 streakColorScale = -behindness * 0.5f + 0.3f;
             if (behindness < -0.97f && camDist < 50.0f) {
                 if ((pHandling->m_nHandlingFlags & 0x400000) == 0) {
-                    FUN_0027dd10((u32)this + 6, 0xA0, 0xA0, 0x8C, 0xC0, headPos,
+                    CCoronas_RegisterCorona((u32)this + 6, 0xA0, 0xA0, 0x8C, 0xC0, headPos,
                                  1.2f, TheCamera.LODDistMultiplier * 90.0f, 4, 0, 1, 0, 0, headAngle, 0, 1.5f, NULL);
                 } else {
-                    FUN_0027dd10((u32)this + 6, 0x96, 0x96, 0xC3, 0xFF, headPos,
+                    CCoronas_RegisterCorona((u32)this + 6, 0x96, 0x96, 0xC3, 0xFF, headPos,
                                  1.2f, TheCamera.LODDistMultiplier * 90.0f, 4, 0, 1, 0, 0, headAngle, 0, 1.5f, NULL);
                 }
             }
@@ -2871,7 +2871,7 @@ void CBike::PreRender(void) {
                     a = 0xFF;
                 }
             }
-            FUN_0027dd10((u32)this, rg, rg, b, a, headPos, streakSize, streakDist, 8, 0,
+            CCoronas_RegisterCorona((u32)this, rg, rg, b, a, headPos, streakSize, streakDist, 8, 0,
                          reflStreak, 0, reflStreak, headAngle, 0, 1.5f, NULL);
         } else {
             FUN_0027e0e8((u32)this, headPos, TheCamera.LODDistMultiplier * 50.0f, headAngle);
@@ -2904,7 +2904,7 @@ void CBike::PreRender(void) {
                     a = 0xFF;
                     reflStreak = 1;
                 }
-                FUN_0027dd10((u32)this + 0xE, r, 0, 0, a, tailPos, tailSize, tailDist,
+                CCoronas_RegisterCorona((u32)this + 0xE, r, 0, 0, a, tailPos, tailSize, tailDist,
                              8, 0, reflStreak, 0, reflStreak, headAngle, 0, 1.5f, NULL);
             }
         } else {
@@ -2996,7 +2996,7 @@ void CBike::PreRender(void) {
 
                 if (dirNorm.x * m_matrix.up.x + dirNorm.y * m_matrix.up.y + dirNorm.z * m_matrix.up.z > 0.0f) {
                     if (m_fGasPedal >= 0.0f) {
-                        FUN_0027dd10((u32)this + 0xE, 0x78, 0, 0, 0xFF, tailPos,
+                        CCoronas_RegisterCorona((u32)this + 0xE, 0x78, 0, 0, 0xFF, tailPos,
                                      1.2f, TheCamera.LODDistMultiplier * 50.0f, 0, 0, 1, 0, 1, 0.0f, 0, 1.5f, NULL);
                         FUN_0016af98(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
                                      &m_sLeanMatrix.m_matrix.up, pHandling->m_nRearLights + 8, 0, 0, 0);
@@ -3326,10 +3326,10 @@ void CBike::PreRender(void) {
             u32 id = (u32)this + 0x15 + i;
             if (phase == 0) {
                 u8 flareType = (i == 1) ? 2 : 0;
-                FUN_0027dd10(id, 0xFF, 0, 0, 0xFF, lightOffsets[i],
+                CCoronas_RegisterCorona(id, 0xFF, 0, 0, 0xFF, lightOffsets[i],
                              0.4f, 50.0f, 0, flareType, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
             } else if (phase == 2) {
-                FUN_0027dd10(id, 0, 0, 0xFF, 0xFF, lightOffsets[i],
+                CCoronas_RegisterCorona(id, 0, 0, 0xFF, 0xFF, lightOffsets[i],
                              0.4f, 50.0f, 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
             } else {
                 FUN_0027e0e8(id, lightOffsets[i], 50.0f, 0.0f);

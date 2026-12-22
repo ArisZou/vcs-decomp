@@ -9,7 +9,7 @@ extern "C" {
     void FUN_00376e98(void*);
     f32 FUN_003775c8(void*);
     s32 FUN_0040d420(void);
-    void FUN_0043b580(void*);
+    void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
     void FUN_003e90e8(void*);
     void FUN_003e91b0(void*, s32);
     void FUN_002d1df0(void*, void*, void*);
@@ -19,9 +19,9 @@ extern "C" {
     s32 FUN_002dd350(void*, s32);
     void FUN_002dd378(void*, s32);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
-    void* FUN_002bd178(s32);
+    void* OperatorNewArray(s32) __asm__("FUN_002bd178");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
-    void FUN_002bd1d8(void*);
+    void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void* FUN_002bca70(void*, void*, s32, s32);
     void FUN_0042bb18(void*, s32);
@@ -104,7 +104,7 @@ void FUN_00428b70(CVehicle* veh) {
           (*(u64*)(FindPlayerPed() + 0x918) & 0x1000000000000ULL) != 0 ||
           FUN_0040d420() != 0))) {
         CAutoPilot* ap = &veh->AutoPilot;
-        FUN_0043b580(veh);
+        CCarCtrl_JoinCarWithRoadSystem(veh);
         ap->m_pad4C[0x48] = 0;
         ap->m_nCarMission = 1;
         veh->m_nFlags268 &= ~0x200000ULL;
@@ -324,7 +324,7 @@ void* FUN_0042c118(u32* param_1) {
             ((u32*)param_1[0])[i] = 0;
         }
         if ((void*)param_1[0] != NULL) {
-            FUN_002bd1d8((void*)param_1[0]);
+            OperatorDeleteArray((void*)param_1[0]);
         }
         param_1[0] = 0;
     }
@@ -351,7 +351,7 @@ s32 FUN_0042c1d8(s32* param_1, u32* param_2) {
         s32 newCap = param_1[2] + 0x10;
         void* buf;
         if (param_1[0] == 0) {
-            buf = FUN_002bd178(newCap * 4);
+            buf = OperatorNewArray(newCap * 4);
         } else {
             buf = FUN_002bca70(GetMainHeap(), (void*)param_1[0], newCap * 4, 1);
         }

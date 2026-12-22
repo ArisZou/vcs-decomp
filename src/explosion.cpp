@@ -31,7 +31,7 @@ extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern void* D_00487758[];
 extern void* D_00489170;
 extern void* gpShadowExplosionTex __asm__("D_0048917C");
-extern u8 D_0051D7D0[];
+extern u8 gFireManager[] __asm__("D_0051D7D0");
 
 extern "C" {
 CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -174,7 +174,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
             posGround.z < waterLevel && waterLevel - 6.0f < posGround.z) {
             bDontExplode = 1;
         } else if (foundGround != 0) {
-            FUN_002bd6f0(D_0051D7D0, posGround, 0.7f, 1);
+            FUN_002bd6f0(gFireManager, posGround, 0.7f, 1);
         }
         break;
     }

@@ -141,7 +141,7 @@ extern "C" {
     extern u32 D_00491A30[];
     extern u32 D_00491A60[];
     extern void* D_00491A90[];
-    extern f32 D_00487484;
+    extern f32 CDraw_ms_fFOV __asm__("D_00487484");
     extern f32 D_004C32E4;
 
     extern CVectorPad D_00712310[8];
@@ -216,9 +216,9 @@ extern "C" {
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void HeapFree(void* a, void* b) __asm__("FUN_002bc9f8");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
-    void* FUN_002bd178(s32 size);
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     void FreeMemory(void* p) __asm__("FUN_002bd1a8");
-    void FUN_002bd1d8(void* p);
+    void OperatorDeleteArray(void* p) __asm__("FUN_002bd1d8");
     void FUN_00324950(void* a, void* b, void* c, s32 d);
     void FUN_003b1070(void);
     void FUN_003aea70(u16* dst, const u16* src, s32 count);
@@ -359,7 +359,7 @@ void CKeyArray_Load(CKeyArray* self, u32 length, s32 file, s32* offset) __asm__(
 void CKeyArray_Load(CKeyArray* self, u32 length, s32 file, s32* offset) {
     u32 i = 0;
     self->numEntries = static_cast<s32>(length / sizeof(CKeyEntry));
-    self->entries = static_cast<CKeyEntry*>(FUN_002bd178(self->numEntries * sizeof(CKeyEntry)));
+    self->entries = static_cast<CKeyEntry*>(OperatorNewArray(self->numEntries * sizeof(CKeyEntry)));
     if (length != 0) {
         u8* dst = reinterpret_cast<u8*>(self->entries);
         do {
@@ -375,7 +375,7 @@ void CKeyArray_Load(CKeyArray* self, u32 length, s32 file, s32* offset) {
 void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset) {
     u32 i = 0;
     self->numEntries = length / sizeof(CKeyEntry);
-    self->entries = (CKeyEntry*)FUN_002bd178(self->numEntries * sizeof(CKeyEntry));
+    self->entries = (CKeyEntry*)OperatorNewArray(self->numEntries * sizeof(CKeyEntry));
     if (length != 0) {
         do {
             u8 byte;
@@ -390,7 +390,7 @@ void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset) {
 
 void FUN_003fa298(CKeyArray* self) {
     if (self->entries != NULL) {
-        FUN_002bd1d8(self->entries);
+        OperatorDeleteArray(self->entries);
         self->entries = NULL;
     }
     self->numEntries = 0;
@@ -484,7 +484,7 @@ CKeyEntry* CKeyArray_BinarySearch(CKeyArray* self, const char* key, CKeyEntry* e
 void CData_Load(CData* self, u32 length, s32 file, s32* offset) __asm__("FUN_003fa4b8");
 void CData_Load(CData* self, u32 length, s32 file, s32* offset) {
     self->numChars = static_cast<s32>(length >> 1);
-    self->chars = static_cast<u16*>(FUN_002bd178(self->numChars * sizeof(u16)));
+    self->chars = static_cast<u16*>(OperatorNewArray(self->numChars * sizeof(u16)));
     u8* rawChars = reinterpret_cast<u8*>(self->chars);
     for (u32 i = 0; i < length; i++) {
         u8 byte;
@@ -515,7 +515,7 @@ CKeyEntry* FUN_003fa3b8(CKeyArray* self, const char* key, CKeyEntry* entries, s1
 
 void FUN_003fa4b8(CData* self, u32 length, s32 file, s32* offset) {
     self->numChars = length >> 1;
-    self->chars = (u16*)FUN_002bd178(self->numChars * 2);
+    self->chars = (u16*)OperatorNewArray(self->numChars * 2);
     u32 i = 0;
     if (length != 0) {
         do {
@@ -531,7 +531,7 @@ void FUN_003fa4b8(CData* self, u32 length, s32 file, s32* offset) {
 
 void FUN_003fa558(CData* self) {
     if (self->chars != NULL) {
-        FUN_002bd1d8(self->chars);
+        OperatorDeleteArray(self->chars);
         self->chars = NULL;
     }
     self->numChars = 0;
@@ -1108,7 +1108,7 @@ u32 FUN_003fb4a0(u32 p) { return *(u32*)(p + 0x3c); }
 void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) __asm__("FUN_003fb4a8");
 void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) {
     if (FUN_00461b00(name, D_004C2F50) != 0) {
-        char* copy = static_cast<char*>(FUN_002bd178(StrLen(name) + 1));
+        char* copy = static_cast<char*>(OperatorNewArray(StrLen(name) + 1));
         self->m_animFileName = copy;
         StrCpy(copy, name);
     }
@@ -1116,7 +1116,7 @@ void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) {
 #else
 void FUN_003fb4a8(u8* p, const char* s) {
     if (FUN_00461b00(s, D_004C2F50) != 0) {
-        char* copy = (char*)FUN_002bd178(StrLen(s) + 1);
+        char* copy = (char*)OperatorNewArray(StrLen(s) + 1);
         *(char**)(p + 0x40) = copy;
         StrCpy(copy, s);
     }
@@ -1132,7 +1132,7 @@ void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) {
         }
         s32 animFileIndex = FUN_00224e48(gAnimManager, self->m_animFileIndex);
         if (self->m_animFileName != NULL) {
-            FUN_002bd1d8(self->m_animFileName);
+            OperatorDeleteArray(self->m_animFileName);
         }
         self->m_animFileIndex = animFileIndex;
     }
@@ -1145,7 +1145,7 @@ void FUN_003fb510(u8* p) {
         }
         s32 res = FUN_00224e48(gAnimManager, *(s32*)(p + 0x40));
         if (*(void**)(p + 0x40) != NULL) {
-            FUN_002bd1d8(*(void**)(p + 0x40));
+            OperatorDeleteArray(*(void**)(p + 0x40));
         }
         *(s32*)(p + 0x40) = res;
     }
@@ -1178,8 +1178,8 @@ bool CalcScreenCoors(const CVectorPad* in, CVectorPad* out, f32* outWidth, f32* 
         out->y = projected.y * 448.0f * invZ;
         *outWidth = invZ * 640.0f;
         *outHeight = invZ * 448.0f;
-        *outWidth = *outWidth * (70.0f / D_00487484);
-        *outHeight = *outHeight * (70.0f / D_00487484);
+        *outWidth = *outWidth * (70.0f / CDraw_ms_fFOV);
+        *outHeight = *outHeight * (70.0f / CDraw_ms_fFOV);
         return true;
     }
     return false;
@@ -3715,7 +3715,7 @@ void CListBlock_Allocate(CListBlock* list, s32 count) {
     if (list->m_pEntries != NULL) {
         HeapFree(GetMainHeap(), list->m_pEntries);
     }
-    u8* entries = (u8*)FUN_002bd178(count * 0x18);
+    u8* entries = (u8*)OperatorNewArray(count * 0x18);
     list->m_nCount = count;
     list->m_pEntries = entries;
 }
@@ -3724,7 +3724,7 @@ void FUN_00401a78(u32* p, s32 count) {
     if (p[4] != 0) {
         HeapFree(GetMainHeap(), (void*)p[4]);
     }
-    void* buf = FUN_002bd178(count * 0x18);
+    void* buf = OperatorNewArray(count * 0x18);
     p[2] = count;
     p[4] = (u32)buf;
 }

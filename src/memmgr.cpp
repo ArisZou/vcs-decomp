@@ -20,8 +20,8 @@ extern "C" {
     void FUN_0024eba0(void* a, void* b);
     s32 FUN_00461b00(const char* a, const char* b);
     u32 StrLen(const char* s) __asm__("FUN_0045d680");
-    void* FUN_002bd178(s32 size);
-    void FUN_002bd1d8(void* ptr);
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
+    void OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
     void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224e48(void* mgr, s32 idx);
@@ -327,7 +327,7 @@ INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00107048);
 extern "C" void FUN_001070d8(s32 self, const char* str) {
     if (FUN_00461b00(str, (const char*)D_00499410) != 0) {
         s32 len = StrLen(str);
-        char* p = (char*)FUN_002bd178(len + 1);
+        char* p = (char*)OperatorNewArray(len + 1);
         *(void**)(self + 0x2c) = p;
         StrCpy(p, str);
     }
@@ -339,7 +339,7 @@ extern "C" void FUN_00107140(s32 self) {
             CAnimManager_Alloc();
         s32 result = FUN_00224e48(gAnimManager, *(s32*)(self + 0x2c));
         if (*(s32*)(self + 0x2c) != 0)
-            FUN_002bd1d8(*(void**)(self + 0x2c));
+            OperatorDeleteArray(*(void**)(self + 0x2c));
         *(s32*)(self + 0x2c) = result;
     }
 }

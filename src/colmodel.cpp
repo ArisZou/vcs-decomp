@@ -7,9 +7,9 @@ extern "C" {
     void FUN_001aa938(CColBox* dst, const CColBox* src);
     void FUN_0036aa30(CColTrianglePlane* plane, const s16* verts, const CColTriangle* tri);
     void FUN_00128e90(CColModel* model);
-    void* FUN_002bd178(s32 size);
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
-    void FUN_002bd1d8(void* ptr);
+    void OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
 }
 
 #ifdef NON_MATCHING
@@ -114,17 +114,17 @@ CColModel& CColModel::operator=(const CColModel& other) {
     if (other.m_nNumSubBoxes == 0) {
         m_nNumSubBoxes = 0;
         if (m_pSubBoxes) {
-            FUN_002bd1d8(m_pSubBoxes);
+            OperatorDeleteArray(m_pSubBoxes);
         }
         m_pSubBoxes = NULL;
     } else {
         if (m_nNumSubBoxes != other.m_nNumSubBoxes) {
             m_nNumSubBoxes = other.m_nNumSubBoxes;
             if (m_pSubBoxes) {
-                FUN_002bd1d8(m_pSubBoxes);
+                OperatorDeleteArray(m_pSubBoxes);
             }
             m_pSubBoxes = static_cast<CColSubBox*>(
-                FUN_002bd178(static_cast<u32>(m_nNumSubBoxes) * sizeof(CColSubBox)));
+                OperatorNewArray(static_cast<u32>(m_nNumSubBoxes) * sizeof(CColSubBox)));
         }
         for (u16 i = 0; i < m_nNumSubBoxes; i++) {
             m_pSubBoxes[i].m_vecMin = other.m_pSubBoxes[i].m_vecMin;
@@ -138,17 +138,17 @@ CColModel& CColModel::operator=(const CColModel& other) {
     if (other.m_nNumSpheres == 0) {
         m_nNumSpheres = 0;
         if (m_pSpheres) {
-            FUN_002bd1d8(m_pSpheres);
+            OperatorDeleteArray(m_pSpheres);
         }
         m_pSpheres = NULL;
     } else {
         if (m_nNumSpheres != other.m_nNumSpheres) {
             m_nNumSpheres = other.m_nNumSpheres;
             if (m_pSpheres) {
-                FUN_002bd1d8(m_pSpheres);
+                OperatorDeleteArray(m_pSpheres);
             }
             m_pSpheres = static_cast<CColSphere*>(
-                FUN_002bd178(static_cast<u32>(m_nNumSpheres) * sizeof(CColSphere)));
+                OperatorNewArray(static_cast<u32>(m_nNumSpheres) * sizeof(CColSphere)));
         }
         for (u16 i = 0; i < m_nNumSpheres; i++) {
             m_pSpheres[i] = other.m_pSpheres[i];
@@ -159,16 +159,16 @@ CColModel& CColModel::operator=(const CColModel& other) {
     if (other.m_nLevel == 0) {
         m_nLevel = 0;
         if (m_pLines) {
-            FUN_002bd1d8(m_pLines);
+            OperatorDeleteArray(m_pLines);
         }
         m_pLines = NULL;
     } else {
         if (m_nLevel != other.m_nLevel) {
             m_nLevel = other.m_nLevel;
             if (m_pLines) {
-                FUN_002bd1d8(m_pLines);
+                OperatorDeleteArray(m_pLines);
             }
-            m_pLines = FUN_002bd178(static_cast<u32>(m_nLevel) * sizeof(CColLine));
+            m_pLines = OperatorNewArray(static_cast<u32>(m_nLevel) * sizeof(CColLine));
         }
         for (u16 i = 0; i < m_nLevel; i++) {
             GetLines()[i] = other.GetLines()[i];
@@ -179,17 +179,17 @@ CColModel& CColModel::operator=(const CColModel& other) {
     if (other.m_nNumBoxes == 0) {
         m_nNumBoxes = 0;
         if (m_pBoxes) {
-            FUN_002bd1d8(m_pBoxes);
+            OperatorDeleteArray(m_pBoxes);
         }
         m_pBoxes = NULL;
     } else {
         if (m_nNumBoxes != other.m_nNumBoxes) {
             m_nNumBoxes = other.m_nNumBoxes;
             if (m_pBoxes) {
-                FUN_002bd1d8(m_pBoxes);
+                OperatorDeleteArray(m_pBoxes);
             }
             m_pBoxes = static_cast<CColBox*>(
-                FUN_002bd178(static_cast<u32>(m_nNumBoxes) * sizeof(CColBox)));
+                OperatorNewArray(static_cast<u32>(m_nNumBoxes) * sizeof(CColBox)));
         }
         for (u16 i = 0; i < m_nNumBoxes; i++) {
             FUN_001aa938(&m_pBoxes[i], &other.m_pBoxes[i]);
@@ -200,11 +200,11 @@ CColModel& CColModel::operator=(const CColModel& other) {
     if (other.m_nNumTriangles == 0) {
         m_nNumTriangles = 0;
         if (m_pTriangles) {
-            FUN_002bd1d8(m_pTriangles);
+            OperatorDeleteArray(m_pTriangles);
         }
         m_pTriangles = NULL;
         if (m_pVertices) {
-            FUN_002bd1d8(m_pVertices);
+            OperatorDeleteArray(m_pVertices);
         }
         m_pVertices = NULL;
     } else {
@@ -222,10 +222,10 @@ CColModel& CColModel::operator=(const CColModel& other) {
         }
         s32 numVerts = maxVert + 1;
         if (m_pVertices) {
-            FUN_002bd1d8(m_pVertices);
+            OperatorDeleteArray(m_pVertices);
         }
         if (numVerts > 0) {
-            m_pVertices = static_cast<s16*>(FUN_002bd178(numVerts * 6));
+            m_pVertices = static_cast<s16*>(OperatorNewArray(numVerts * 6));
             for (u16 i = 0; static_cast<s32>(i) < numVerts; i++) {
                 s16* dst = &m_pVertices[i * 3];
                 const s16* src = &other.m_pVertices[i * 3];
@@ -237,10 +237,10 @@ CColModel& CColModel::operator=(const CColModel& other) {
         if (m_nNumTriangles != other.m_nNumTriangles) {
             m_nNumTriangles = other.m_nNumTriangles;
             if (m_pTriangles) {
-                FUN_002bd1d8(m_pTriangles);
+                OperatorDeleteArray(m_pTriangles);
             }
             m_pTriangles = static_cast<CColTriangle*>(
-                FUN_002bd178(static_cast<u32>(m_nNumTriangles) * sizeof(CColTriangle)));
+                OperatorNewArray(static_cast<u32>(m_nNumTriangles) * sizeof(CColTriangle)));
         }
         for (u16 i = 0; i < m_nNumTriangles; i++) {
             m_pTriangles[i] = other.m_pTriangles[i];
@@ -261,14 +261,14 @@ INCLUDE_ASM("asm/nonmatchings/colmodel", func_00288B00);
 void CColModel_BuildTrianglePlanes(CColModel* self) __asm__("FUN_00288b08");
 void CColModel_BuildTrianglePlanes(CColModel* self) {
     self->m_pTrianglePlanes = static_cast<CColTrianglePlane*>(
-        FUN_002bd178((self->m_nNumTriangles + 1) * sizeof(CColTrianglePlane)));
+        OperatorNewArray((self->m_nNumTriangles + 1) * sizeof(CColTrianglePlane)));
     for (s32 i = 0; i < static_cast<s32>(self->m_nNumTriangles); i++) {
         FUN_0036aa30(&self->m_pTrianglePlanes[i], self->m_pVertices, &self->m_pTriangles[i]);
     }
 }
 #else
 void FUN_00288b08(CColModel* self) {
-    self->m_pTrianglePlanes = (CColTrianglePlane*)FUN_002bd178((self->m_nNumTriangles + 1) * sizeof(CColTrianglePlane));
+    self->m_pTrianglePlanes = (CColTrianglePlane*)OperatorNewArray((self->m_nNumTriangles + 1) * sizeof(CColTrianglePlane));
     for (s32 i = 0; i < (s32)self->m_nNumTriangles; i++) {
         FUN_0036aa30(&self->m_pTrianglePlanes[i], self->m_pVertices, &self->m_pTriangles[i]);
     }
@@ -277,7 +277,7 @@ void FUN_00288b08(CColModel* self) {
 
 void FUN_00288b98(CColModel* self) {
     if (self->m_pTrianglePlanes) {
-        FUN_002bd1d8(self->m_pTrianglePlanes);
+        OperatorDeleteArray(self->m_pTrianglePlanes);
         self->m_pTrianglePlanes = NULL;
     }
 }

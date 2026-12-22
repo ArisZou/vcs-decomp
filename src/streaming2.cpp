@@ -27,7 +27,7 @@ extern "C" {
     extern s32 D_0048800C;
     extern CPool* ms_pPedPool __asm__("D_00487A94");
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
-    extern CPool* D_00489ECC;
+    extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
     extern void* gAnimManager __asm__("D_0048F048");
     extern u8 D_0051F420[];
     extern s32 D_00749130[];
@@ -611,7 +611,7 @@ void CStreaming_RequestSpecialModel(CStreaming* self, s32 model, const char* nam
     if (oldMi != NULL) {
         s16 txd = oldMi->m_txdSlot;
         if (txd != -1) {
-            TxdDef* txdDef = D_00489ECC->GetSlot<TxdDef>(txd);
+            TxdDef* txdDef = CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(txd);
             if (txdDef->texDict != 0) {
                 FUN_003a5b98(txd);
                 FUN_003c8618(self, model);

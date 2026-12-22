@@ -324,9 +324,9 @@ extern "C" {
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
-    void* FUN_002bd178(s32);
+    void* OperatorNewArray(s32) __asm__("FUN_002bd178");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
-    void FUN_002bd1d8(void*);
+    void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
     void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
     u32 FUN_002eba90(void*, s32, s32, s32, s32);
     void FUN_002ebeb8(u32);
@@ -437,7 +437,7 @@ extern "C" {
     void FUN_00410448(void*, s32);
     s32 FUN_004109a0(void*);
     s32 FUN_00410ab0(void*);
-    void FUN_0043b580(void*);
+    void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 FUN_0044a1e8(f32);
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
@@ -3364,7 +3364,7 @@ u32 BufferedFileClose(BufferedFile* file) __asm__("FUN_00272628");
 u32 BufferedFileClose(BufferedFile* file) {
     FUN_00220710(file->handle);
     if (file->buffer != NULL) {
-        FUN_002bd1d8(file->buffer);
+        OperatorDeleteArray(file->buffer);
     }
     FreeMemory(file);
     return 1;
@@ -3374,7 +3374,7 @@ u32 FUN_00272628(void* f) {
     u32* p = (u32*)f;
     FUN_00220710((void*)p[0]);
     if (p[4] != 0) {
-        FUN_002bd1d8((void*)p[4]);
+        OperatorDeleteArray((void*)p[4]);
     }
     FreeMemory(f);
     return 1;
@@ -3396,7 +3396,7 @@ u32 BufferedFileRead(u8* dst, s32 size, s32 count, BufferedFile* file) {
             position = file->position;
         } else {
             if (file->buffer == NULL) {
-                file->buffer = static_cast<u8*>(FUN_002bd178(kBlockSize));
+                file->buffer = static_cast<u8*>(OperatorNewArray(kBlockSize));
             }
             position = file->position;
             file->blockOffset = position & kBlockMask;
@@ -4751,7 +4751,7 @@ void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) {
     entity->statusFlags = (entity->statusFlags & 0xfffffffffffffe0fULL) | 0xc0;
     entity->extraFlags |= 0x80000000000ULL;
 
-    FUN_0043b580(entity);
+    CCarCtrl_JoinCarWithRoadSystem(entity);
     entity->field1a5 = 0;
     entity->field217 = 9;
     entity->field208 = 9.0f;
@@ -5476,7 +5476,7 @@ u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* ic
     u8 name2[32];
     u8 targetName[32];
 
-    void* iconBuf = FUN_002bd178(kIconSize);
+    void* iconBuf = OperatorNewArray(kIconSize);
     FUN_0045db48(name0, iconName0, 0x1f);
     FUN_0045db48(name1, iconName1, 0x1f);
     FUN_0045db48(name2, iconName2, 0x1f);
@@ -5507,27 +5507,27 @@ u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* ic
         s32 fd = FUN_00275918(reinterpret_cast<s32>(mgr), slots[port].port, targetName, 0x203);
         if (manager->lastResult != 0x1b) {
             if (iconBuf != 0) {
-                FUN_002bd1d8(iconBuf);
+                OperatorDeleteArray(iconBuf);
             }
             return 0xffffffff;
         }
         FUN_00275b70(reinterpret_cast<s32>(mgr), static_cast<u32>(fd), iconBuf, kIconSize);
         if (manager->lastResult != 0x1b) {
             if (iconBuf != 0) {
-                FUN_002bd1d8(iconBuf);
+                OperatorDeleteArray(iconBuf);
             }
             return 0xffffffff;
         }
         FUN_00275890(reinterpret_cast<s32>(mgr), static_cast<u32>(fd));
         if (manager->lastResult != 0x1b) {
             if (iconBuf != 0) {
-                FUN_002bd1d8(iconBuf);
+                OperatorDeleteArray(iconBuf);
             }
             return 0xffffffff;
         }
     }
     if (iconBuf != 0) {
-        FUN_002bd1d8(iconBuf);
+        OperatorDeleteArray(iconBuf);
     }
     return 1;
 }

@@ -63,7 +63,7 @@ extern s32 CGame_currArea __asm__("D_00489F7C");
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern char D_004C2B78[];
 extern s32 gPlayers[] __asm__("D_004E4910");
-extern u8 D_0051D7D0[];
+extern u8 gFireManager[] __asm__("D_0051D7D0");
 
 extern "C" {
     void func_001337C8(void);
@@ -175,7 +175,7 @@ extern "C" {
     void SetVehicleMatrixHeading(f32 angle, CMatrix* mat) __asm__("FUN_003f2918");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
-    void InitialiseAutoPilotPath(CVehicle* veh) __asm__("FUN_0043b580");
+    void CCarCtrl_JoinCarWithRoadSystem(CVehicle* veh) __asm__("FUN_0043b580");
     void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
     void SetFrictionMoveSpeed(CPhysical* phys, f32 x, f32 y, f32 z) __asm__("FUN_00356288");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
@@ -1847,7 +1847,7 @@ void CPlane::UpdatePlanes(void) {
             CVehicle* veh = ConstructEmpireAircraft(CVehicle_NewFromPool(0x8C0), D_004CD664, 1);
             veh->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
             SetVehicleMatrixHeading(heading, &veh->m_matrix);
-            InitialiseAutoPilotPath(veh);
+            CCarCtrl_JoinCarWithRoadSystem(veh);
             static_cast<CAutomobile*>(veh)->m_aWheelSkidUnk[1] = 0.22f;
             veh->m_nEntityStatus = 3;
             CWorld_Add(veh);
@@ -1877,7 +1877,7 @@ void CPlane::UpdatePlanes(void) {
             plane->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
             plane->m_fUnk83C = heading;
             SetVehicleMatrixHeading(heading, &plane->m_matrix);
-            InitialiseAutoPilotPath(plane);
+            CCarCtrl_JoinCarWithRoadSystem(plane);
             plane->m_nEntityStatus = 3;
             CWorld_Add(plane);
             plane->AutoPilot.m_nCarMission = 0x23;
@@ -1991,7 +1991,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
         CCarCtrl_NumFiretrucksOnDuty--;
     }
     FUN_003ea0e0(this, 0);
-    FUN_002bd7c8(0.8f, D_0051D7D0, this, culprit, 1, 1);
+    FUN_002bd7c8(0.8f, gFireManager, this, culprit, 1, 1);
     FUN_002aa058(this);
     if (m_nModelIndex == -0x3D8) {
         FUN_002e1140(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);

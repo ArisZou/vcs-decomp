@@ -571,7 +571,7 @@ extern "C" {
 
     // World-sector init / sector draw helpers.
     void* FUN_004777f0(void*, u64, void*);
-    void* FUN_002bd178(s32);
+    void* OperatorNewArray(s32) __asm__("FUN_002bd178");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void* StlPoolAlloc(u32) __asm__("FUN_0046fc98");
     void StlPoolFree(void*, u32) __asm__("FUN_0046fcf0");
@@ -591,7 +591,7 @@ extern "C" {
 
     extern f32 D_00487020;
     extern s32 D_00487010;
-    extern f32 D_00487484;
+    extern f32 CDraw_ms_fFOV __asm__("D_00487484");
     extern char D_004ADAE0[];
     extern char D_004ADB00[];
     extern char D_004ADB20[];
@@ -994,7 +994,7 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
         }
     }
 
-    ws->m_pOverlayBuffer = FUN_002bd178(0x3000);
+    ws->m_pOverlayBuffer = OperatorNewArray(0x3000);
     return ws;
 }
 #else
@@ -3557,7 +3557,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
         WorldSectors_DrawSector(ws, modelPtr, 1);
         return;
     }
-    if (D_00487484 < 60.0f) {
+    if (CDraw_ms_fFOV < 60.0f) {
         WorldSectors_DrawSector(ws, modelPtr, 0);
         return;
     }

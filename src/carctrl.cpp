@@ -38,7 +38,7 @@ extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern s32 CGame_currArea __asm__("D_00489F7C");
 extern u8 D_0048A994;
 extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
-extern f32 D_0048A968;
+extern f32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
 extern s32 D_0048A970;
 extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
 extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
@@ -54,7 +54,7 @@ extern s32 D_0048A9A8;
 extern s32 D_0048A61C;
 extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 extern u8 D_00716600[];
-extern s32 D_0051D7D0[];
+extern s32 gFireManager[] __asm__("D_0051D7D0");
 extern u8 D_004C8C00[];
 extern s32 D_00718900[];
 extern u32 D_00718908[];
@@ -95,7 +95,7 @@ extern f32 D_006F44E8;
 extern f32 D_006F4500;
 extern f32 D_006F4504;
 extern f32 D_006F4508;
-extern u8 D_006F4520;
+extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern s32 D_006F45C4[];
 extern f32 D_006F4CA0;
 
@@ -428,7 +428,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     FUN_00368260(TheZones, &playerPos, zoneFreqs);
     f32 density = (f32)(s32)((f32)zoneFreqs[0] * player->m_fRoadDensity);
     player->m_nTrafficMultiplier = (s16)(s32)density;
-    if ((f32)((s32)density & 0xFFFF) * D_0048A968 * D_0048A680 <= (f32)CCarCtrl_NumRandomCars) {
+    if ((f32)((s32)density & 0xFFFF) * CCarCtrl_CarDensityMultiplier * D_0048A680 <= (f32)CCarCtrl_NumRandomCars) {
         return;
     }
     if (D_0048A9A8 <= CCarCtrl_NumRandomCars + D_0048A970 + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty) {
@@ -2719,7 +2719,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00437408);
 #ifdef NON_MATCHING
 void CCarCtrl_Init(void) {
     D_0048A994 = 2;
-    D_0048A968 = 1.0f;
+    CCarCtrl_CarDensityMultiplier = 1.0f;
     CCarCtrl_NumRandomCars = 0;
     D_0048A970 = 0;
     CCarCtrl_NumMissionCars = 0;
@@ -2754,7 +2754,7 @@ void CCarCtrl_ReInit(void) {
     CCarCtrl_NumAmbulancesOnDuty = 0;
     CCarCtrl_NumFiretrucksOnDuty = 0;
     D_0048A994 = 2;
-    D_0048A968 = 1.0f;
+    CCarCtrl_CarDensityMultiplier = 1.0f;
     for (s32 i = 0; i < 2; i++) {
         D_00718900[i] = 0;
     }
@@ -4273,8 +4273,8 @@ void CCarCtrl_GenerateEmergencyServicesCar(void) {
         }
         if (CCarCtrl_NumFiretrucksOnDuty == 0 && D_0048A61C != 0) {
             s32 bHasFire = 0;
-            if (D_0051D7D0[0] >= 3) {
-                bHasFire = CFireManager_HasActiveFire(D_0051D7D0);
+            if (gFireManager[0] >= 3) {
+                bHasFire = CFireManager_HasActiveFire(gFireManager);
             }
             if (!bHasFire) {
                 if (CStreaming_HasModelLoaded(0xC2) == 0) {
@@ -4283,7 +4283,7 @@ void CCarCtrl_GenerateEmergencyServicesCar(void) {
             } else {
                 CVectorPad pos = FindPlayerCoors();
                 f32 dist = 30.0f;
-                CFire* pFire = CFireManager_FindNearestFire(D_0051D7D0, &pos, &dist, 1);
+                CFire* pFire = CFireManager_FindNearestFire(gFireManager, &pos, &dist, 1);
                 if (pFire != NULL &&
                     D_0048A98C + 35000 < m_snTimeInMilliseconds &&
                     CCarCtrl_CountCarsOfType(0xC2) < 2) {

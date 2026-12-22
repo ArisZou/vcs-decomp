@@ -66,7 +66,7 @@ extern "C" {
     f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     s32 FUN_002118b0(void* ped, void* ent, ...);
     void FUN_00212290(void* ped);
-    void* FUN_002159a8(void* ped, void* clump, s32 animId);
+    void* CPed_GetAnimAssociation(void* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
     void FUN_00205a68(void* ped, void* pos, s32 time);
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
@@ -79,7 +79,7 @@ extern "C" {
     void FUN_00218c20(void* outPos, void* ped);
     void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
-    void FUN_001d7940(f32 dmg, void* ped, void* attacker, s32 type, s32 b, s32 c, s32 d);
+    void CPed_InflictDamage(f32 dmg, void* ped, void* attacker, s32 type, s32 b, s32 c, s32 d) __asm__("FUN_001d7940");
     void DMAudio_PlayOneShot(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId) __asm__("FUN_002fa458");
     void FUN_001da320(f32 speed, void* ped, void* veh);
     void FUN_00209908(void* ped, void* veh, s32 a);
@@ -195,7 +195,7 @@ extern "C" {
     s32 FUN_0025da50(void* pos);
     void FUN_001b9420(void* ptr);
     void FUN_001eff08(void* ped);
-    void* FUN_001787e8(void* clump, s32 animId);
+    void* RpAnimBlendClumpGetAssociation(void* clump, s32 animId) __asm__("FUN_001787e8");
     void FUN_00215150(void* ped);
     void* FUN_00215868(f32 blendDelta, void* ped, void* clump, s32 groupId, s32 animId);
     void FUN_003f0a58(void* veh, s32 a, s32 b, void* ped, s32 c);
@@ -211,7 +211,7 @@ extern "C" {
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void FUN_003e8930(void* veh, void* ped, s32 a);
     void FUN_003e87c0(void* veh, void* ped);
-    void FUN_0043b580(void* veh);
+    void CCarCtrl_JoinCarWithRoadSystem(void* veh) __asm__("FUN_0043b580");
     void FUN_0014fda8(void* veh, s32 a, s32 b);
     void FUN_003bb4e0(void* ped, s32 a);
     void FUN_0030aac8(void* ped, void* veh, s32 isDriver);
@@ -366,8 +366,8 @@ extern u8 DMAudio __asm__("D_00520D60");
 extern f32 D_006F4500;
 extern f32 D_006F4504;
 extern f32 D_006F4508;
-extern u16 D_006F4520;
-extern u8 D_006F4540[];
+extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
+extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern f32 D_006F4CAC;
 extern f32 D_006F4CB8;
 extern f32 D_006F4CF8;
@@ -650,10 +650,10 @@ void CPed::ProcessControl() {
                                         (m_nStoredMoveState == 4 || m_nStoredMoveState == 5) &&
                                         m_vecCentreOfMass.z < 0.3f) {
                                         CAnimBlendAssociation* assoc = reinterpret_cast<CAnimBlendAssociation*>(
-                                            FUN_002159a8(this, m_pRwObject, 4));
+                                            CPed_GetAnimAssociation(this, m_pRwObject, 4));
                                         if (assoc == NULL) {
                                             assoc = reinterpret_cast<CAnimBlendAssociation*>(
-                                                FUN_002159a8(this, m_pRwObject, 5));
+                                                CPed_GetAnimAssociation(this, m_pRwObject, 5));
                                         }
                                         if (assoc != NULL && assoc->m_fBlendAmount > 0.9f &&
                                             (assoc->m_nFlags & 1) != 0) {
@@ -811,7 +811,7 @@ void CPed::ProcessControl() {
                         m_nPedFlags0 &= ~1ULL;
                         FUN_002022f0(selfBytes, 1000, d + 0x1C, 0);
                         CPed_Say(this, 0x67);
-                        FUN_001d7940(75.0f, this, collidingVehicle, 0x2A, 0, d & 0xFF, 0);
+                        CPed_InflictDamage(75.0f, this, collidingVehicle, 0x2A, 0, d & 0xFF, 0);
                     } else if (vehicleSpeedSq > 0.0025000002f) {
                         f32 impact = m_fDamageImpulse;
                         if (IsPedPlayer() != 0 && (m_nPedFlags0 & 1) != 0) {
@@ -932,7 +932,7 @@ void CPed::ProcessControl() {
                                 if (collidingVehicle->m_nModelIndex != -0x3AB) {
                                     damage = ((pedFlags0 >> 0x25) & 1) ? 10.0f : 20.0f;
                                 }
-                                FUN_001d7940(damage, this, collidingVehicle, 0x2A, 0, d & 0xFF, 0);
+                                CPed_InflictDamage(damage, this, collidingVehicle, 0x2A, 0, d & 0xFF, 0);
                                 if (m_matrix.pos.z < 0.0f && collidingVehicle->m_nModelIndex == -0x3AB) {
                                     FUN_00215190(this);
                                 }
@@ -1164,10 +1164,10 @@ void CPed::ProcessControl() {
                     if (!handled) {
                         if (IsPedPlayer() == 0) {
                             CAnimBlendAssociation* assoc = reinterpret_cast<CAnimBlendAssociation*>(
-                                FUN_002159a8(this, m_pRwObject, 0x89));
+                                CPed_GetAnimAssociation(this, m_pRwObject, 0x89));
                             if (assoc == NULL) {
                                 assoc = reinterpret_cast<CAnimBlendAssociation*>(
-                                    FUN_002159a8(this, m_pRwObject, 0x8C));
+                                    CPed_GetAnimAssociation(this, m_pRwObject, 0x8C));
                             }
                             if (assoc != NULL) {
                                 assoc->m_nFlags |= 4;
@@ -1203,10 +1203,10 @@ void CPed::ProcessControl() {
                                 m_matrix.pos.z = pz;
                             }
                             CAnimBlendAssociation* assoc = reinterpret_cast<CAnimBlendAssociation*>(
-                                FUN_002159a8(this, m_pRwObject, 0x89));
+                                CPed_GetAnimAssociation(this, m_pRwObject, 0x89));
                             if (assoc == NULL) {
                                 assoc = reinterpret_cast<CAnimBlendAssociation*>(
-                                    FUN_002159a8(this, m_pRwObject, 0x8C));
+                                    CPed_GetAnimAssociation(this, m_pRwObject, 0x8C));
                             }
                             if (assoc != NULL) {
                                 assoc->m_nFlags |= 4;
@@ -1466,10 +1466,10 @@ void CPed::ProcessControl() {
         }
         if (weaponInfo != NULL) {
             s32 anim1 = (FUN_00476098(weaponInfo, 0x8000) == 0) ? 0 : 0xD9;
-            assoc = reinterpret_cast<CAnimBlendAssociation*>(FUN_002159a8(this, m_pRwObject, anim1));
+            assoc = reinterpret_cast<CAnimBlendAssociation*>(CPed_GetAnimAssociation(this, m_pRwObject, anim1));
             if (assoc == NULL) {
                 s32 anim2 = (FUN_00476098(weaponInfo, 0x8000) == 0) ? 0 : 0xD8;
-                assoc = reinterpret_cast<CAnimBlendAssociation*>(FUN_002159a8(this, m_pRwObject, anim2));
+                assoc = reinterpret_cast<CAnimBlendAssociation*>(CPed_GetAnimAssociation(this, m_pRwObject, anim2));
             }
         }
         m_pedIK.m_nFlags &= ~0xF8;
@@ -1646,12 +1646,12 @@ void CPed::ProcessControl() {
     }
     case 0x40:
         if ((m_pedStats->m_nPedStatsFlags & 0x80) == 0) {
-            if (FUN_002159a8(this, m_pRwObject, 0x9C) == NULL) {
+            if (CPed_GetAnimAssociation(this, m_pRwObject, 0x9C) == NULL) {
                 FUN_00215928(this, m_pRwObject, 0, 0x9C);
                 CPed_Say(this, 0x76);
             }
         } else {
-            if (FUN_002159a8(this, m_pRwObject, 0x9D) == NULL) {
+            if (CPed_GetAnimAssociation(this, m_pRwObject, 0x9D) == NULL) {
                 FUN_00215928(this, m_pRwObject, 0, 0x9D);
                 FUN_00214a90(this, 0x76, 0x5DC);
             }
@@ -1921,7 +1921,7 @@ s32 CPed::ProcessEntityCollision(CEntity* collidingEnt, CColPoint* collidingPoin
                     }
 
                     CAnimBlendAssociation* fallAnim = reinterpret_cast<CAnimBlendAssociation*>(
-                        FUN_002159a8(this, m_pRwObject, 0x8B));
+                        CPed_GetAnimAssociation(this, m_pRwObject, 0x8B));
                     if (!bWasStanding) {
                         f32 speedX = m_vecFrictionMoveSpeed.x;
                         f32 speedY = m_vecFrictionMoveSpeed.y;
@@ -3375,7 +3375,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fde18);
 #ifdef NON_MATCHING
 void CPed::PedSetDraggedOutCarCB(CAnimBlendAssociation* dragAssoc, CPed* ped) {
     CAnimBlendAssociation* quickJackedAssoc =
-        reinterpret_cast<CAnimBlendAssociation*>(FUN_001787e8(ped->m_pRwObject, 0x40));
+        reinterpret_cast<CAnimBlendAssociation*>(RpAnimBlendClumpGetAssociation(ped->m_pRwObject, 0x40));
     FUN_00215150(ped);
     if (dragAssoc != NULL && dragAssoc->m_nAnimId == 0xC5 &&
         ped->m_pMyVehicle != NULL && ped->m_pMyVehicle->m_vehType != 9) {
@@ -3609,7 +3609,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
         }
         if (ped->m_objective == 0x12 && ped->CharCreatedBy == RANDOM_CHAR &&
             ped != FindPlayerPed() && ped->m_nPedType != PEDTYPE_EMERGENCY) {
-            FUN_0043b580(veh);
+            CCarCtrl_JoinCarWithRoadSystem(veh);
             veh->AutoPilot.m_nCarMission = 1;
             veh->AutoPilot.m_nCruiseSpeed = 0x19;
             veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
@@ -4317,7 +4317,7 @@ void CPed::PreRender() {
         if (m_nPedState == 0x2D || m_nPedState == 0x39 || m_nPedState == 0x3A ||
             m_nPedState == 0x10 || m_nPedState == 0x11 ||
             FUN_001d8d78(0.3f, this) == 0 ||
-            FUN_002159a8(this, m_pRwObject, 0xC) != NULL) {
+            CPed_GetAnimAssociation(this, m_pRwObject, 0xC) != NULL) {
             doRainSplash = false;
         }
     } else {
@@ -4701,7 +4701,7 @@ void CPed::ProcessDrowning() {
     } else if (assoc != NULL) {
         assoc->m_fBlendDelta = -1000.0f;
     }
-    FUN_001d7940(ms_fTimeStep * 3.0f, this, 0, 0x2E, 0, 0, 0);
+    CPed_InflictDamage(ms_fTimeStep * 3.0f, this, 0, 0x2E, 0, 0, 0);
 }
 extern "C" {
 #else

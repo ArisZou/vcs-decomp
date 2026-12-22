@@ -63,8 +63,8 @@ extern f32 D_004CD130;
 extern f32 D_00481CDC;
 extern s32 D_00481CF8;
 extern CTimeCycle* gTimeCycle __asm__("D_00486838");
-extern f32 D_00487484;
-extern f32 D_00487488;
+extern f32 CDraw_ms_fFOV __asm__("D_00487484");
+extern f32 CDraw_ms_fAspectRatio __asm__("D_00487488");
 extern u8 D_0048748F;
 extern f32 D_004887F8;
 extern f32 D_00488F6C;
@@ -340,7 +340,7 @@ s32 CCamera::Find3rdPersonCamTargetVector(f32 dist, const CVectorPad* pos,
         f32 aimX = m_f3rdPersonCHairMultX;
         f32 aimY = m_f3rdPersonCHairMultY;
         const CCam& cam = Cams[ActiveCam];
-        f32 fovScale = D_00487488 * 1.8f;
+        f32 fovScale = CDraw_ms_fAspectRatio * 1.8f;
         f32 fov = cam.FOV;
         *source = cam.Source;
         *target = cam.Front;
@@ -1380,7 +1380,7 @@ void CCamera::Process(void) {
     }
 
     if (!GetCutsceneMgr()->IsRunning() || GetCutsceneMgr()->UseLodMultiplier()) {
-        LODDistMultiplier = 70.0f / D_00487484;
+        LODDistMultiplier = 70.0f / CDraw_ms_fFOV;
 
         bool isHeliOrPlane = false;
         if (FindPlayerVehicle() != NULL) {

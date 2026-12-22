@@ -146,7 +146,7 @@ extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
 extern u8 D_006F44D0[];
 extern s32 TheHud __asm__("D_0048F374");
-extern s32 D_0048A968;
+extern s32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
 extern s32 D_00487FF8;
 extern char gString[] __asm__("D_004FF1C8");
 extern const char D_004C82B0[];
@@ -197,8 +197,8 @@ void FUN_003cba00(s32);
 void FUN_001ceb60(void*, const char*);
 void FUN_0036c4e8(s32);
 void* FUN_002bd148(s32);
-void* FUN_002bd178(s32);
-void FUN_002bd1d8(void*);
+void* OperatorNewArray(s32) __asm__("FUN_002bd178");
+void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
 void IsPedInVehicle(void*) __asm__("FUN_00219d50");
 s32 FUN_0045f400(const char*, const char*, ...);
 char* FUN_004621f0(char*, const char*);
@@ -355,7 +355,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
     mgr->m_nOldHour = gTimeCycle->m_nExtraColour;
     mgr->m_bOldWeather = (gTimeCycle->m_bExtraColourOn != 0);
     mgr->m_nOldExtraColour = D_00487FF8;
-    mgr->m_nOldExtraColourOn = D_0048A968;
+    mgr->m_nOldExtraColourOn = CCarCtrl_CarDensityMultiplier;
     mgr->m_vecOffset.x = 0.0f;
     mgr->m_vecOffset.y = 0.0f;
     mgr->m_vecOffset.z = 0.0f;
@@ -390,7 +390,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
     if (FUN_001754c0(mgr->m_nArchiveHandle, gString, &offset, &size) >= 0) {
         offset <<= 11;
         size <<= 11;
-        void* buf = FUN_002bd178(size);
+        void* buf = OperatorNewArray(size);
         FormatString(gString, D_004C82B0, D_004B8038, D_004B8038);
         s32 handle = FUN_002728b8(2, 1, gString);
         FUN_00272a00(handle, offset);
@@ -561,7 +561,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
         }
 
         if (buf != NULL) {
-            FUN_002bd1d8(buf);
+            OperatorDeleteArray(buf);
         }
 
         if (mgr->m_numCutsceneObjs != 0) {
@@ -644,7 +644,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     s32 offset;
     s32 size;
     FUN_003b0fe8(0);
-    D_0048A968 = 0;
+    CCarCtrl_CarDensityMultiplier = 0;
     D_00487FF8 = 0;
     FUN_003cbd78();
     FormatString(gString, D_004C82B0, D_004B8038, D_004B8038);
@@ -779,7 +779,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     }
     FUN_002f4ca8();
     D_00487FF8 = mgr->m_nOldExtraColour;
-    D_0048A968 = mgr->m_nOldExtraColourOn;
+    CCarCtrl_CarDensityMultiplier = mgr->m_nOldExtraColourOn;
     if (mgr->m_bOldWeather == 0) {
         FUN_001ce6c8(gTimeCycle, 0);
     } else {

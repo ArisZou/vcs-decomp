@@ -124,7 +124,7 @@ extern "C" {
     extern CPed* pStoredCopPed __asm__("D_00487AD0");
     extern const s32 D_004B1950[5];
     extern tLockOnCameraParams D_00487AD8[3];
-    extern f32 D_00487488;
+    extern f32 CDraw_ms_fAspectRatio __asm__("D_00487488");
     extern f32 D_00487E3C;
     extern f32 D_00487E40;
     extern f32 D_00487E44;
@@ -822,7 +822,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         horizontalOffset = FUN_00449d60(xCross * tanHalfFov);
 
         f32 yCross = 0.5f - TheCamera.m_f3rdPersonCHairMultY;
-        f32 invAspect = 1.0f / D_00487488;
+        f32 invAspect = 1.0f / CDraw_ms_fAspectRatio;
         f32 tanHalfFov2 = FUN_0044a3c0(halfFovRad);
         verticalOffset = FUN_00449d60((yCross + yCross) * invAspect * tanHalfFov2);
         D_00487E3C = 0.0f;
@@ -2328,7 +2328,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
         MenuPrefs_Initialise();
     }
     MenuPrefs_GetWidescreen(gpMenuPrefs);
-    f32 radiusCoeff = tanHalfFov * 1.1f * D_00487488;
+    f32 radiusCoeff = tanHalfFov * 1.1f * CDraw_ms_fAspectRatio;
     f32 nearClip = FUN_0018f448(D_0051E490);
     CVectorPad probe;
     probe.x = Source.x + nearClip * Front.x;

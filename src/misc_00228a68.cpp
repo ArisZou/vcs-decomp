@@ -11,7 +11,7 @@ extern "C" {
     extern u8 D_0048F098[];
     extern u32 D_004901A0;
     extern u8 D_004AD538[];
-    extern u8 D_004EA740[];
+    extern u8 CPickups_aPickUps[] __asm__("D_004EA740");
     struct S_006EDEC0 {
         u8 pad[0xB0];
         u8 data[4];
@@ -459,7 +459,7 @@ s32 FUN_0022c5b8(void* lua) {
         return 0;
     }
     s32 idx = FUN_001e2ce0();
-    FUN_0010a148(lua, D_004EA740[idx * 0x40 + 0x39] == 0);
+    FUN_0010a148(lua, CPickups_aPickUps[idx * 0x40 + 0x39] == 0);
     return 1;
 }
 }
@@ -479,7 +479,7 @@ s32 FUN_0022c630(void* lua) {
         return 0;
     }
     s32 idx = FUN_001e2ce0();
-    FUN_0021a2b0(lua, D_004EA740 + idx * 0x40);
+    FUN_0021a2b0(lua, CPickups_aPickUps + idx * 0x40);
     return 1;
 }
 }

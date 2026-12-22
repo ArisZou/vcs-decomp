@@ -506,7 +506,7 @@ extern u8 D_0048AFE0[];
 extern void* gRadar __asm__("D_0048F548");
 extern s32 D_0048A9C8;
 extern s32 D_00718910[0x150];
-extern CPickup D_004EA740[336];
+extern CPickup CPickups_aPickUps[336] __asm__("D_004EA740");
 extern SpecialModels* D_0048A040;
 void  LuaPushBlipHandle(void* luaState, u32 handle) __asm__("FUN_0043ec10");
 s32   LuaCreateBlipType5(void* luaState) __asm__("FUN_0043ec68");
@@ -818,7 +818,7 @@ s32 LuaCreatePickupBlips(void* script) {
         }
 
         CEntity* player = FindPlayerPed();
-        CPickup& pickup = D_004EA740[i];
+        CPickup& pickup = CPickups_aPickUps[i];
         if (pickup.m_bRemoved != 0 || pickup.m_eType == 0) {
             continue;
         }

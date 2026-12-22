@@ -56,7 +56,7 @@ extern f32 D_006F4500;
 extern f32 D_006F4504;
 extern f32 D_006F4508;
 extern f32 D_006F450C;
-extern u8 D_006F4520;
+extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 D_006F4678;
 extern u8 TheCamera __asm__("D_006F44D0");
 extern s32 D_004EFC20;
@@ -1153,7 +1153,7 @@ extern "C" void FUN_001ead88() {
     RwRenderStateSet(9, 6);
     FUN_0039ff00();
 
-    f32 screenScale = *(f32*)(&D_006F4678 + (u32)D_006F4520 * 0x270);
+    f32 screenScale = *(f32*)(&D_006F4678 + (u32)TheCamera_ActiveCam * 0x270);
 
     for (s32 sysIdx = 0; sysIdx < 90; sysIdx++) {
         tParticleSystemData* pData = &D_0070F318[sysIdx];

@@ -58,7 +58,7 @@ extern f32 D_004CD130;
 extern u32 CWorld_pIgnoreEntity __asm__("D_004CD184");
 extern s32 D_00481CF8;
 extern u32 ms_modelInfoPtrs __asm__("D_00486518");
-extern f32 D_00487484;
+extern f32 CDraw_ms_fFOV __asm__("D_00487484");
 extern u8 D_0048748C;
 extern u8 D_0048748D;
 extern u8 D_0048748E;
@@ -217,8 +217,8 @@ extern s32 D_006F44B8;
 extern s32 D_006F44BC;
 extern s32 D_006F44C0;
 extern s32 D_006F44C4;
-extern u8 D_006F4520;
-extern u8 D_006F4540[];
+extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
+extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern u32 D_006F4D64;
 extern u8 D_006F5120[];
 extern u32 D_006F5540[];
@@ -408,7 +408,7 @@ void CCamera::CalculateDerivedValues(void) {
     }
 
     const f32 matrixPad = m_cameraMatrix.right.pad;
-    f32 halfFov = D_00487484 * 0.008726389f;
+    f32 halfFov = CDraw_ms_fFOV * 0.008726389f;
     f32 c = GameCos(halfFov);
     f32 s = GameSin(halfFov);
     m_vecFrustumNormals[0].x = c;

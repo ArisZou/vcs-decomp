@@ -18,7 +18,7 @@ extern "C" {
     extern u8 func_00470C20[];
 
     void CWorld_Remove(void* ent, s32 flag) __asm__("FUN_0018fa50");
-    void FUN_002bd1d8(void* ptr);
+    void OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
     void FUN_0025f260(void);
     void FUN_00243600(void* ent, s16 type);
     void FUN_00244960(CScrollBar* self);
@@ -45,7 +45,7 @@ extern "C" {
 
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
-    void FUN_0027dd10(f32, f32, s32, f32, s32, u8, u8, u8, u8, void*, s32, s32);
+    void CCoronas_RegisterCorona(f32, f32, s32, f32, s32, u8, u8, u8, u8, void*, s32, s32) __asm__("FUN_0027dd10");
     void FUN_00471458(void);
     void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     void FUN_00244478(CMovingThing* self, CMovingThing* pThing);
@@ -151,7 +151,7 @@ void FUN_00243910(CMovingThing* self) {
                     pos[0] = fmtx[12] - dx * invLen * 10.0f;
                     pos[1] = fmtx[13] - dy * invLen * 10.0f;
                     pos[2] = fmtx[14] - dz * invLen * 10.0f;
-                    FUN_0027dd10(70.0f, 600.0f, 0, 1.5f, 0x2b, 0x80, 0x80, 100, 0xff, pos, 0, 0);
+                    CCoronas_RegisterCorona(70.0f, 600.0f, 0, 1.5f, 0x2b, 0x80, 0x80, 100, 0xff, pos, 0, 0);
                 }
             }
         }
@@ -312,7 +312,7 @@ __asm__(".balign 8\n");INCLUDE_ASM("asm/nonmatchings/misc_00243350", func_00244D
 
 void FUN_00244d98(CScriptPath* self) {
     if (self->m_pNode) {
-        FUN_002bd1d8(self->m_pNode);
+        OperatorDeleteArray(self->m_pNode);
     }
     self->m_pNode = NULL;
     self->m_numNodes = 0;

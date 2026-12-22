@@ -120,7 +120,7 @@ extern "C" {
 
     void* FUN_002bb740(void* self);
     void FUN_002bb768(void* self, void* buf, s32 size, s32 unk);
-    void* FUN_002bd178(s32 size);
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves);
     void FUN_0026f1a8(f32 x, f32 y, CVectorPad* outNormal);
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
@@ -167,7 +167,7 @@ extern "C" void* CWaterDataBuffer_Construct(CWaterDataBuffer* self) {
 extern "C" void CWaterDataBuffer_Initialise(CWaterDataBuffer* self) {
     if (self->m_pBuffer == NULL) {
         const s32 bufferSize = 0x7D000;
-        void* buf = FUN_002bd178(bufferSize);
+        void* buf = OperatorNewArray(bufferSize);
         self->m_pBuffer = buf;
         FUN_002bb768(self, buf, bufferSize, 0);
         self->m_bInitialised = 1;
@@ -189,7 +189,7 @@ extern "C" void* FUN_00369370(void* self) {
 
 extern "C" void FUN_003693a0(void* self) {
     if (*(s32*)((u8*)self + 0x130) == 0) {
-        void* buf = FUN_002bd178(0x7D000);
+        void* buf = OperatorNewArray(0x7D000);
         *(void**)((u8*)self + 0x130) = buf;
         FUN_002bb768(self, buf, 0x7D000, 0);
         *(s32*)((u8*)self + 0x12C) = 1;

@@ -64,7 +64,7 @@ extern "C" {
     extern s32 D_00487FFC;
     extern s16 D_004883AE;
     extern s32 TheZones __asm__("D_00488C60");
-    extern s32 D_0048A038;
+    extern s32 CPedType_ms_apPedType __asm__("D_0048A038");
     extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 D_0048A5D0;
     extern f32 D_0048A5D8[];
@@ -87,7 +87,7 @@ extern "C" {
     extern s32 D_004CD3E0;
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern s32 D_004FE70C;
-    extern u8 D_0050C970[];
+    extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern s32 ScriptParams[16] __asm__("D_0050DEF8");
     extern u8 D_00520F90[];
     extern u64* D_00520FA8;
@@ -117,7 +117,7 @@ extern "C" {
     void CPed_Say(void*, s32) __asm__("FUN_00174a90");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00178750(s32);
-    s32 FUN_001787e8(s32, s32);
+    s32 RpAnimBlendClumpGetAssociation(s32, s32) __asm__("FUN_001787e8");
     void FUN_0017a2b0(void*, s32, s32, s32, s32, s32, void*, void*);
     void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
     void FUN_00181ed8(void*);
@@ -133,7 +133,7 @@ extern "C" {
     void FUN_001a6b80(f32, f32, f32, void*);
     void FUN_001a6ce0(void);
     void FUN_001aaa38(void*, void*, void*);
-    void FUN_001d7940(f32, void*, s32, s32, s32, s32, s32);
+    void CPed_InflictDamage(f32, void*, s32, s32, s32, s32, s32) __asm__("FUN_001d7940");
     s32 FUN_001ddfc8(void);
     void FUN_001e1af0(void*, void*, void*, void*);
     void FUN_001e37c0(void);
@@ -231,7 +231,7 @@ extern "C" {
     s32 FUN_002b35b0(u16);
     void* FUN_002b3ca0(void*, s32);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
-    void* FUN_002bd178(s32);
+    void* OperatorNewArray(s32) __asm__("FUN_002bd178");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_002bf1a8(void*);
     void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
@@ -1684,12 +1684,12 @@ NoiseField* NoiseField_Init(f32 period, NoiseField* field, u32 shiftX, u32 shift
     field->shiftX = shiftX;
     field->shiftY = shiftY;
     for (u32 layer = 0; layer < 2; layer++) {
-        u32** rows = (u32**)FUN_002bd178(((1u << (field->shiftX & 0x1F)) + 1) * 4);
+        u32** rows = (u32**)OperatorNewArray(((1u << (field->shiftX & 0x1F)) + 1) * 4);
         field->layers[layer] = rows;
         u32 x = 0;
         do {
             s32 countY = 1 << (field->shiftY & 0x1F);
-            rows[x] = (u32*)FUN_002bd178((countY + 1) * 0x10);
+            rows[x] = (u32*)OperatorNewArray((countY + 1) * 0x10);
             x++;
         } while ((x >> (field->shiftX & 0x1F)) == 0);
         rows[x] = rows[0];
@@ -2676,7 +2676,7 @@ s32 ScriptCmd_DeleteChar(u8* script) {
     FUN_0025add8(ped);
     CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
     if (runningScript->m_bIsMission != 0) {
-        FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+        FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
     }
     return 0;
 }
@@ -2692,7 +2692,7 @@ s32 FUN_00412540(u8* script) {
     }
     FUN_0025add8(ped);
     if (script[0x20A] != 0) {
-        FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+        FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
     }
     return 0;
 }
@@ -2981,7 +2981,7 @@ s32 Script_StoreCarCharIsIn(u8* script) {
                 oldVeh->status.flags &= ~0x80000000000ULL;
                 CCarCtrl_NumRandomCars++;
                 CCarCtrl_NumMissionCars--;
-                FUN_00253de0(D_0050C970, D_004CD3C0, 1, script, 0);
+                FUN_00253de0(CTheScripts_MissionCleanUp, D_004CD3C0, 1, script, 0);
             }
         }
         u8 createdBy = veh->status.info.createdBy;
@@ -2993,13 +2993,13 @@ s32 Script_StoreCarCharIsIn(u8* script) {
             CCarCtrl_NumRandomCars--;
             D_004CD3BD = 1;
             CCarCtrl_NumMissionCars++;
-            FUN_00253d80(reinterpret_cast<s32>(D_0050C970), D_004CD3C0, 1, script);
+            FUN_00253d80(reinterpret_cast<s32>(CTheScripts_MissionCleanUp), D_004CD3C0, 1, script);
         } else if (createdBy == 3) {
             veh->status.info.createdBy = 2;
             CCarCtrl_NumParkedCars--;
             D_004CD3BD = 1;
             CCarCtrl_NumMissionCars++;
-            FUN_00253d80(reinterpret_cast<s32>(D_0050C970), D_004CD3C0, 1, script);
+            FUN_00253d80(reinterpret_cast<s32>(CTheScripts_MissionCleanUp), D_004CD3C0, 1, script);
         }
     }
     PARAM_I(0) = D_004CD3C0;
@@ -3166,7 +3166,7 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     StoreParameters(script, 1);
     CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
     if (runningScript->m_bIsMission != 0) {
-        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)CTheScripts_MissionCleanUp, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -3345,7 +3345,7 @@ s32 SetCurrentCharWeapon(u8* script) {
     if (weaponType == 0) {
         FUN_00200168(ped, 0);
         if (ped->m_nPedState != CPed::PED_DRIVING) {
-            FUN_001787e8(reinterpret_cast<s32>(ped->m_pRwObject), 6);
+            RpAnimBlendClumpGetAssociation(reinterpret_cast<s32>(ped->m_pRwObject), 6);
             if (ped->m_animGroup != 0) {
                 FUN_00219418(ped, 0);
                 FUN_001eff60(ped);
@@ -3410,7 +3410,7 @@ s32 MarkCharAsNoLongerNeeded(u8* script) {
         FUN_0025aee0(ped, 0, script);
         CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
         if (runningScript->m_bIsMission != 0) {
-            FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+            FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
         }
     }
     return 0;
@@ -3422,7 +3422,7 @@ s32 FUN_00414718(u8* script) {
     if (ped != NULL) {
         FUN_0025aee0(ped, 0, script);
         if (script[0x20A] != 0) {
-            FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+            FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
         }
     }
     return 0;
@@ -3436,7 +3436,7 @@ s32 ScriptReleaseChar(u8* script) {
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (ped != NULL) {
         FUN_00219590(ped, 2);
-        FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+        FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
     }
     return 0;
 }
@@ -3446,7 +3446,7 @@ s32 FUN_004147a0(u8* script) {
     u8* ped = GetPed(PARAM_I(0));
     if (ped != NULL) {
         FUN_00219590(ped, 2);
-        FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+        FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
     }
     return 0;
 }
@@ -3493,7 +3493,7 @@ s32 CreateCharInCar(u8* script) {
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
     StoreParameters(script, 1);
     if (script[0x20A] != 0) {
-        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)CTheScripts_MissionCleanUp, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -3888,7 +3888,7 @@ s32 ProcessCommand_GetRandomCharInArea(u8* script) {
                 FUN_00219590(ped, 2);
                 ped->m_nPedFlags0 &= ~0x40000ULL;
                 if (script[0x20A] != 0) {
-                    FUN_00253d80((s32)D_0050C970, foundHandle, 2, script);
+                    FUN_00253d80((s32)CTheScripts_MissionCleanUp, foundHandle, 2, script);
                 }
             }
         }
@@ -3950,7 +3950,7 @@ s32 ScriptFindRandomCharInZone(u8* script) {
                 FUN_00219590(ped, CPed::MISSION_CHAR);
                 ped->bRespondsToThreats = 0;
                 if (reinterpret_cast<CRunningScriptCompareView*>(script)->m_bIsMission != 0) {
-                    FUN_00253d80(reinterpret_cast<s32>(D_0050C970), foundHandle, CPed::MISSION_CHAR, script);
+                    FUN_00253d80(reinterpret_cast<s32>(CTheScripts_MissionCleanUp), foundHandle, CPed::MISSION_CHAR, script);
                 }
             }
         }
@@ -4067,7 +4067,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416438);
 s32 FUN_00416548(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    FUN_001d7940(1000.0f, ped, 0, 0x1E, 6, 0, 0);
+    CPed_InflictDamage(1000.0f, ped, 0, 0x1E, 6, 0, 0);
     return 0;
 }
 
@@ -4122,7 +4122,7 @@ s32 CommandMarkCharAsNoLongerNeeded(u8* script) {
             }
         }
         if (IsPedPlayer(ped) == 0 && script[0x20A] != 0) {
-            FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+            FUN_00253de0(CTheScripts_MissionCleanUp, PARAM_I(0), 2, script, 0);
         }
     }
     return 0;
@@ -4525,7 +4525,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
     StoreParameters(script, 1);
     if (runningScript->m_bIsMission != 0) {
-        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)CTheScripts_MissionCleanUp, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -4622,19 +4622,19 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004178c8);
 
 s32 FUN_00417998(u8* script) {
     CollectParameters(script, 2);
-    *(u32*)(*(s32*)(PARAM_I(0) * 4 + D_0048A038) + 4) |= PARAM_U(1);
+    *(u32*)(*(s32*)(PARAM_I(0) * 4 + CPedType_ms_apPedType) + 4) |= PARAM_U(1);
     return 0;
 }
 
 s32 FUN_00417a00(u8* script) {
     CollectParameters(script, 2);
-    *(u32*)(*(s32*)(PARAM_I(0) * 4 + D_0048A038) + 4) &= ~PARAM_U(1);
+    *(u32*)(*(s32*)(PARAM_I(0) * 4 + CPedType_ms_apPedType) + 4) &= ~PARAM_U(1);
     return 0;
 }
 
 s32 FUN_00417a70(u8* script) {
     CollectParameters(script, 1);
-    *(u32*)(*(s32*)(PARAM_I(0) * 4 + D_0048A038) + 4) = 0;
+    *(u32*)(*(s32*)(PARAM_I(0) * 4 + CPedType_ms_apPedType) + 4) = 0;
     return 0;
 }
 
@@ -5028,7 +5028,7 @@ s32 Script_GetRandomCopInArea(u8* script) {
                     FUN_00219590(pedBytes, CPed::MISSION_CHAR);
                     ped->m_nPedFlags0 &= ~0x40000ULL;
                     if (script[0x20A] != 0) {
-                        FUN_00253d80(reinterpret_cast<s32>(D_0050C970), foundHandle, 2, script);
+                        FUN_00253d80(reinterpret_cast<s32>(CTheScripts_MissionCleanUp), foundHandle, 2, script);
                     }
                 }
             }
@@ -5622,7 +5622,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
     StoreParameters(script, 1);
     if (script[0x20A] != 0) {
-        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)CTheScripts_MissionCleanUp, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -5668,7 +5668,7 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
     StoreParameters(script, 1);
     if (script[0x20A] != 0) {
-        FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
+        FUN_00253d80((s32)CTheScripts_MissionCleanUp, PARAM_I(0), 2, script);
     }
     return 0;
 }
@@ -5916,7 +5916,7 @@ s32 CommandGetRandomCharInAreaOffsetNoSave(u8* script) {
                 FUN_00219590(ped, 2);
                 ped->m_nPedFlags0 &= ~kPedFlag0RespondsToThreats;
                 if (script[0x20A] != 0) {
-                    FUN_00253d80((s32)D_0050C970, foundHandle, 2, script);
+                    FUN_00253d80((s32)CTheScripts_MissionCleanUp, foundHandle, 2, script);
                 }
             }
         }
@@ -5959,7 +5959,7 @@ s32 CommandHasCharAnim99(u8* script) __asm__("FUN_0041b930");
 s32 CommandHasCharAnim99(u8* script) {
     CollectParameters(script, 1);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
-    UpdateCompareFlag(script, FUN_001787e8(reinterpret_cast<s32>(ped->m_pRwObject), 0x99) != 0);
+    UpdateCompareFlag(script, RpAnimBlendClumpGetAssociation(reinterpret_cast<s32>(ped->m_pRwObject), 0x99) != 0);
     return 0;
 }
 #else
@@ -6026,7 +6026,7 @@ s32 CommandGetRandomCharInZone(u8* script) {
             FUN_00219590(ped, 2);
             ped->m_nPedFlags0 &= ~0x40000ULL;
             if (script[0x20A] != 0) {
-                FUN_00253d80(reinterpret_cast<s32>(D_0050C970), pedHandle, 2, script);
+                FUN_00253d80(reinterpret_cast<s32>(CTheScripts_MissionCleanUp), pedHandle, 2, script);
             }
         }
     }
@@ -6069,7 +6069,7 @@ s32 Script_GetRandomCharInArea(u8* script) {
             FUN_00219590(ped, 2);
             ped->bRespondsToThreats = 0;
             if (script[0x20A] != 0) {
-                FUN_00253d80((s32)D_0050C970, pedHandle, 2, script);
+                FUN_00253d80((s32)CTheScripts_MissionCleanUp, pedHandle, 2, script);
             }
         }
     }

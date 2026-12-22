@@ -324,7 +324,7 @@ extern "C" {
     extern f32 D_007490D0[];
     extern f32 D_007490F0[];
     extern WaterNode D_007477B0[];
-    extern f32 D_00487488;
+    extern f32 CDraw_ms_fAspectRatio __asm__("D_00487488");
     extern f32 D_00488EB8;
     extern f32 D_00488EBC;
     extern f32 D_00488EC0;
@@ -3201,7 +3201,7 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
         MenuPrefs_Initialise();
     }
     MenuPrefs_GetWidescreen(gpMenuPrefs);
-    f32 viewPlaneWidth = tanHalfFov * (D_00488EC4 * D_00487488);
+    f32 viewPlaneWidth = tanHalfFov * (D_00488EC4 * CDraw_ms_fAspectRatio);
     f32 near = RwCameraGetNearClipPlane(D_0051E490);
     f32 radius = near * viewPlaneWidth;
     CVectorPad center = *NewSource + Front * near;

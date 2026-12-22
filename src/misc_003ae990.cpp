@@ -16,7 +16,7 @@ extern "C" {
     extern void* D_004CD3C8;
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
-    extern u8 D_0050C970[];
+    extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
 
     void* FUN_00255168(CRunningScript* script, u32* pIp, s16 type);
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
@@ -383,7 +383,7 @@ s64 FUN_003b2048(CRunningScript* script) {
 
 s64 FUN_003b2090(CRunningScript* script) {
     if (script->m_bIsMissionScript) {
-        FUN_00253f98(D_0050C970, script, 0);
+        FUN_00253f98(CTheScripts_MissionCleanUp, script, 0);
     }
     return 0;
 }

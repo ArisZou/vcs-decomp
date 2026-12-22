@@ -3,8 +3,8 @@
 #include "misc_00408380.h"
 
 extern "C" {
-    extern f32 D_00487484;
-    extern f32 D_00487488;
+    extern f32 CDraw_ms_fFOV __asm__("D_00487484");
+    extern f32 CDraw_ms_fAspectRatio __asm__("D_00487488");
     extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
     extern void* D_0048F370;
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
@@ -30,7 +30,7 @@ extern "C" {
     void FUN_00460530(void*);
     void FUN_00263680(void*, u32, void*, s32);
     void FUN_00265918(s32, s32);
-    void FUN_002bd178(s32);
+    void OperatorNewArray(s32) __asm__("FUN_002bd178");
     void FloatToInt(f32) __asm__("FUN_0030c984");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
@@ -239,7 +239,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00262f78", func_00265278);
 INCLUDE_ASM("asm/nonmatchings/misc_00262f78", func_002653A0);
 
 void FUN_002653e0(f32 value) {
-    D_00487484 = value;
+    CDraw_ms_fFOV = value;
 }
 
 __asm__(".balign 8\n");
@@ -247,24 +247,24 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 f32 FUN_002653f0(void) {
-    D_00487488 = 0.0f;
+    CDraw_ms_fAspectRatio = 0.0f;
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
     if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
         if (TheCamera_m_WideScreenOn != 0) {
-            D_00487488 = 5.0f / 3.0f;
+            CDraw_ms_fAspectRatio = 5.0f / 3.0f;
         } else {
-            D_00487488 = 16.0f / 9.0f;
+            CDraw_ms_fAspectRatio = 16.0f / 9.0f;
         }
     } else {
         if (TheCamera_m_WideScreenOn != 0) {
-            D_00487488 = 1.25f;
+            CDraw_ms_fAspectRatio = 1.25f;
         } else {
-            D_00487488 = 4.0f / 3.0f;
+            CDraw_ms_fAspectRatio = 4.0f / 3.0f;
         }
     }
-    return D_00487488;
+    return CDraw_ms_fAspectRatio;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/misc_00262f78", FUN_002653f0);
@@ -515,7 +515,7 @@ void* FUN_00266868(s32 count) {
 }
 
 void FUN_002668d0(s32 x) {
-    FUN_002bd178(x << 4);
+    OperatorNewArray(x << 4);
 }
 
 __asm__(".balign 8\n");

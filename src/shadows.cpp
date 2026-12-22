@@ -71,8 +71,8 @@ extern "C" {
     extern u16 D_004CD5F2;
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 
-    void* FUN_002bd178(s32 size);
-    void FUN_002bd1d8(void* ptr);
+    void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
+    void OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
     void MemCpy(void* dst, const void* src, s32 size) __asm__("FUN_0045ce10");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     void FUN_00403820(void* p, s32 n);
@@ -113,10 +113,10 @@ extern "C" {
     extern f32 D_006F4504;
     extern f32 D_006F4508;
     extern f32 D_006F450C;
-    extern u8 D_006F4520;
+    extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
     extern f32 D_006F4534;
     extern f32 D_006F4538;
-    extern u16 D_006F4540[];
+    extern u16 TheCamera_Cams[] __asm__("D_006F4540");
     extern f32 D_006F4CAC;
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 D_006F4F70[];
@@ -194,7 +194,7 @@ void FUN_00389128(CStaticShadow* shadow) {
         *(CVectorPad*)&shadow->m_vecCenter = *(CVectorPad*)D_007089A0;
         s32 count = D_006FE994 - D_006FE990;
         shadow->m_nNumVerts = count;
-        shadow->m_pPolyData = FUN_002bd178(count * sizeof(CShadowPolyVert));
+        shadow->m_pPolyData = OperatorNewArray(count * sizeof(CShadowPolyVert));
         *(CVectorPad*)shadow->m_vecOffset = D_006FE980;
         MemCpy(shadow->m_pPolyData, D_006FE990, (u8*)D_006FE994 - (u8*)D_006FE990);
     }
@@ -753,7 +753,7 @@ void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle
     f32 dy = pos->y - D_006F4504;
     f32 distSq = dx * dx + dy * dy;
     bool bAlwaysDraw = true;
-    u16 camMode = D_006F4540[(u32)D_006F4520 * 0x138];
+    u16 camMode = TheCamera_Cams[(u32)TheCamera_ActiveCam * 0x138];
     if (camMode != 1 && camMode != 0x25) {
         if (gGameState == NULL) {
             CGameState_Alloc();
@@ -1314,7 +1314,7 @@ extern "C" {
 
 void FUN_0038da30(CStaticShadow* shadow) {
     if (shadow->m_pPolyData != NULL) {
-        FUN_002bd1d8(shadow->m_pPolyData);
+        OperatorDeleteArray(shadow->m_pPolyData);
     }
     shadow->m_pPolyData = NULL;
     shadow->m_nId = 0;

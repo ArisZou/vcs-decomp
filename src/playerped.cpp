@@ -81,8 +81,8 @@ extern "C" {
     extern u8* D_00481960;
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_006F44D0[];
-    extern u8 D_006F4540[];
-    extern u16 D_006F4520;
+    extern u8 TheCamera_Cams[] __asm__("D_006F4540");
+    extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
     extern s32 D_00486F78;
 
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
@@ -98,7 +98,7 @@ extern "C" {
     void FUN_0036d5e8(void* ped);
     u8* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     s32 FUN_00476098(void* info, u32 flag);
-    void* FUN_002159a8(void* ped, void* clump, s32 animId);
+    void* CPed_GetAnimAssociation(void* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
     s32 FUN_00286148(void* pad);
     void DMAudio_PlayOneShot(f32 a, f32 b, void* audio, s32 c, s32 d) __asm__("FUN_002fa458");
     u8* FUN_00120d50(void* pedTypeInfo, void* ped);
@@ -804,7 +804,7 @@ void CPlayerPed::ProcessControl(void) {
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x23));
         s32 animId = FUN_00476098(weaponInfo, 0x200000) ? 0x37 : 0xD6;
         CAnimBlendAssociation* animAssoc = static_cast<CAnimBlendAssociation*>(
-            FUN_002159a8(this, m_pRwObject, animId));
+            CPed_GetAnimAssociation(this, m_pRwObject, animId));
         f32 spin = m_fGunSpinSpeed;
         if (animAssoc != NULL &&
             animAssoc->m_fCurrentTime - animAssoc->m_fTimeStep < weaponInfo->m_fAnimLoopEnd &&
@@ -893,11 +893,11 @@ void CPlayerPed::ProcessControl(void) {
             return;
         }
         CAnimBlendAssociation* animAssoc = static_cast<CAnimBlendAssociation*>(
-            FUN_002159a8(this, m_pRwObject, 0x4B));
+            CPed_GetAnimAssociation(this, m_pRwObject, 0x4B));
         if (!(m_pMyVehicle->m_nDoorOpenFlags & 1)) {
             if (animAssoc == NULL) {
                 animAssoc = static_cast<CAnimBlendAssociation*>(
-                    FUN_002159a8(this, m_pRwObject, 0x4C));
+                    CPed_GetAnimAssociation(this, m_pRwObject, 0x4C));
             }
             if (animAssoc == NULL) {
                 if (pad == NULL ||
@@ -1105,7 +1105,7 @@ void CPlayerPed::ProcessControl(void) {
         if (pad != NULL) PlayerControlZelda(pad);
         if (bIsInTheAir) {
             CAnimBlendAssociation* animAssoc = static_cast<CAnimBlendAssociation*>(
-                FUN_002159a8(this, m_pRwObject, 0x88));
+                CPed_GetAnimAssociation(this, m_pRwObject, 0x88));
             if (animAssoc != NULL &&
                 animAssoc->m_pHierarchy->m_fTotalTime <= animAssoc->m_fCurrentTime) {
                 FUN_00215868(1.0f, this, m_pRwObject, 0, 0x8C);
@@ -1228,7 +1228,7 @@ void CPlayerPed::ReApplyMoveAnims(void) {
     }
     for (s32 i = 0; i < 6; i++) {
         CAnimBlendAssociation* curMoveAssoc = static_cast<CAnimBlendAssociation*>(
-            FUN_002159a8(this, m_pRwObject, anims[i]));
+            CPed_GetAnimAssociation(this, m_pRwObject, anims[i]));
         if (curMoveAssoc != NULL && (m_animGroup != 0 || anims[i] != 0x2C)) {
             if (gAnimManager == NULL) {
                 CAnimManager_Alloc();
@@ -1274,26 +1274,26 @@ void CPlayerPed::SetRealMoveAnim(void) {
 
     u32 bSprintNotFinished = 0;
     CAnimBlendAssociation* walkAssoc = static_cast<CAnimBlendAssociation*>(
-        FUN_002159a8(this, m_pRwObject, 2));
+        CPed_GetAnimAssociation(this, m_pRwObject, 2));
     CAnimBlendAssociation* runAssoc = static_cast<CAnimBlendAssociation*>(
-        FUN_002159a8(this, m_pRwObject, 4));
+        CPed_GetAnimAssociation(this, m_pRwObject, 4));
     CAnimBlendAssociation* sprintAssoc = static_cast<CAnimBlendAssociation*>(
-        FUN_002159a8(this, m_pRwObject, 5));
+        CPed_GetAnimAssociation(this, m_pRwObject, 5));
     CAnimBlendAssociation* runStopAssoc = static_cast<CAnimBlendAssociation*>(
-        FUN_002159a8(this, m_pRwObject, 7));
+        CPed_GetAnimAssociation(this, m_pRwObject, 7));
     CAnimBlendAssociation* idleAssoc = static_cast<CAnimBlendAssociation*>(
-        FUN_002159a8(this, m_pRwObject, 6));
+        CPed_GetAnimAssociation(this, m_pRwObject, 6));
     if (runStopAssoc != NULL) {
         bSprintNotFinished = (runStopAssoc->m_nFlags & ASSOC_RUNNING) ^ 1;
     }
     if (idleAssoc == NULL) {
         idleAssoc = static_cast<CAnimBlendAssociation*>(
-            FUN_002159a8(this, m_pRwObject, 0x2C));
+            CPed_GetAnimAssociation(this, m_pRwObject, 0x2C));
     }
     CAnimBlendAssociation* startWalkL = static_cast<CAnimBlendAssociation*>(
-        FUN_002159a8(this, m_pRwObject, 8));
+        CPed_GetAnimAssociation(this, m_pRwObject, 8));
     CAnimBlendAssociation* startWalkR = static_cast<CAnimBlendAssociation*>(
-        FUN_002159a8(this, m_pRwObject, 9));
+        CPed_GetAnimAssociation(this, m_pRwObject, 9));
 
     if (bResetWalkAnims) {
         if (walkAssoc != NULL) CAnimBlendAssociation_SetCurrentTime(0.0f, walkAssoc);
@@ -1304,10 +1304,10 @@ void CPlayerPed::SetRealMoveAnim(void) {
 
     if (idleAssoc == NULL) {
         idleAssoc = static_cast<CAnimBlendAssociation*>(
-            FUN_002159a8(this, m_pRwObject, 0xC));
+            CPed_GetAnimAssociation(this, m_pRwObject, 0xC));
         if (idleAssoc == NULL) {
             idleAssoc = static_cast<CAnimBlendAssociation*>(
-                FUN_002159a8(this, m_pRwObject, 0xD9));
+                CPed_GetAnimAssociation(this, m_pRwObject, 0xD9));
         }
     }
 
@@ -1429,10 +1429,10 @@ void CPlayerPed::SetRealMoveAnim(void) {
             if (runAssoc != NULL) CAnimBlendAssociation_SetCurrentTime(0.0f, runAssoc);
             FUN_0018ed00(idleAssoc);
             CAnimBlendAssociation* tired = static_cast<CAnimBlendAssociation*>(
-                FUN_002159a8(this, m_pRwObject, 0xC));
+                CPed_GetAnimAssociation(this, m_pRwObject, 0xC));
             if (tired != NULL ||
                 (tired = static_cast<CAnimBlendAssociation*>(
-                    FUN_002159a8(this, m_pRwObject, 0xD9))) != NULL) {
+                    CPed_GetAnimAssociation(this, m_pRwObject, 0xD9))) != NULL) {
                 FUN_0018ed00(tired);
             }
             if (sprintAssoc != NULL) {
@@ -1636,19 +1636,19 @@ f32 CPlayerPed::DoWeaponSmoothSpray(void) {
         case 4:
         case 6:
             if ((FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != 0 &&
-                FUN_002159a8(this, m_pRwObject,
+                CPed_GetAnimAssociation(this, m_pRwObject,
                     FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != NULL) {
                 return 0.01785f;
             }
             return -1.0f;
         case 0xB:
             if ((FUN_00476098(weaponInfo, 0x100000) ? 0xD8 : 0) != 0 &&
-                FUN_002159a8(this, m_pRwObject,
+                CPed_GetAnimAssociation(this, m_pRwObject,
                     FUN_00476098(weaponInfo, 0x100000) ? 0xD8 : 0) != NULL) {
                 return 0.02454369f;
             }
             if ((FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != 0 &&
-                FUN_002159a8(this, m_pRwObject,
+                CPed_GetAnimAssociation(this, m_pRwObject,
                     FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != NULL) {
                 return 0.01785f;
             }
@@ -3154,7 +3154,7 @@ void CPlayerPed::MakeChangesForNewWeapon(s32 weaponType) {
     }
     s32 animId = FUN_00476098(GetWeaponInfoForType(0x1E), 0x200000) ? 0x37 : 0xD6;
     CAnimBlendAssociation* assoc =
-        static_cast<CAnimBlendAssociation*>(FUN_002159a8(this, m_pRwObject, animId));
+        static_cast<CAnimBlendAssociation*>(CPed_GetAnimAssociation(this, m_pRwObject, animId));
     if (assoc != NULL) {
         assoc->m_nFlags |= 9;
     }
@@ -3248,7 +3248,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237a00);
 #ifdef NON_MATCHING
 void CPlayerPed::RunningLand(CPad* pad) {
     CAnimBlendAssociation* landAssoc = static_cast<CAnimBlendAssociation*>(
-        FUN_002159a8(this, m_pRwObject, 0x8D));
+        CPed_GetAnimAssociation(this, m_pRwObject, 0x8D));
     if (landAssoc != NULL && landAssoc->m_fCurrentTime == 0.0f &&
         m_fMoveSpeed > 1.5f && pad != NULL &&
         (FUN_00285690(pad) != 0 || FUN_002857e8(pad) != 0)) {

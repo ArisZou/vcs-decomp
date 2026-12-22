@@ -121,7 +121,7 @@ extern "C" {
     extern u8 D_0050C150[];
     extern s32 D_0050C950;
     extern s32 D_0050C960[];
-    extern u8 D_0050C970[];
+    extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern u8 D_0050DEB0[];
     extern u32 D_0050DEF0[];
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
@@ -266,7 +266,7 @@ extern "C" {
     s32 FUN_004256f8(void*, void*);
     s32 FUN_004257c8(f32, void*, void*);
     void FUN_0043b4e0(void*);
-    void FUN_0043b580(void*);
+    void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 FUN_0044a1e8(f32);
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
@@ -1838,7 +1838,7 @@ void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
         u8* veh = *(u8**)(ped + 0x480);
         if (veh != NULL && *(s32*)(veh + 0x354) == 0) {
             if (ped == *(u8**)(veh + 0x384)) {
-                FUN_0043b580(veh);
+                CCarCtrl_JoinCarWithRoadSystem(veh);
                 veh[0x215] = 1;
             } else {
                 if (*(f32*)(ped + 0x4E4) < 1.0f || FUN_001d8d78(-0.3f, ped) == 0 || (*(u64*)(ped + 0x1C8) & 0x400000) != 0) {
@@ -2074,7 +2074,7 @@ void FUN_0025b8f0(s32 a, s32 b) {
         D_0050C960[0] = 0;
         D_0050C960[2] = 0;
         D_0050C960[1] = 0;
-        FUN_00253980(D_0050C970);
+        FUN_00253980(CTheScripts_MissionCleanUp);
         for (s32 i = 0; i < 16; i++) {
             CSprite2d_ctor(D_0050DEB0 + i * 4);
         }

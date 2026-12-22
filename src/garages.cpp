@@ -244,7 +244,7 @@ extern "C" {
     s32 FUN_001a7fd0(s32 mi);
     s32 FUN_001a8068(s32 mi);
     s32 FUN_001a8100(s32 mi);
-    void FUN_001d7940(f32 range, void* player, s32 a, s32 b, s32 c, s32 d, s32 e);
+    void CPed_InflictDamage(f32 range, void* player, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001d7940");
     void CParticle_AddParticleColor(s32 a, s32 b, f32* pos, f32* dir, s32 c, u32* col, s32 d, s32 e, s32 f) __asm__("FUN_001e9078");
     void FUN_0024a150(CVector* out);
     CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
@@ -1450,7 +1450,7 @@ void CGarage_UpdateCrusher(CGarage* garage) {
             FindPlayerCoors().y < garage->m_fSupY &&
             FindPlayerCoors().z > garage->m_fInfZ - 1.0f &&
             FindPlayerCoors().z < garage->m_fSupZ) {
-            FUN_001d7940(300.0f, FindPlayerPed(), 0, 0x2A, 0, 0, 0);
+            CPed_InflictDamage(300.0f, FindPlayerPed(), 0, 0x2A, 0, 0, 0);
         }
     }
 }

@@ -204,11 +204,11 @@ extern "C" {
 extern u8 ScriptParams[] __asm__("D_0050DEF8");
 extern ScriptParam D_0050DEFC[];
 extern u8 TheZones[] __asm__("D_00488C60");
-extern u8 D_0048A968[];
+extern u8 CCarCtrl_CarDensityMultiplier[] __asm__("D_0048A968");
 extern u8 D_00520F90[];
 extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern u8 D_0072F8A0[];
-extern u8 D_0050C970[];
+extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
 extern void* D_00481960;
 extern u8 D_0047FA50[];
 extern u8 D_0047A7D0[];
@@ -393,7 +393,7 @@ void FUN_0025b178(void* veh);
 void FUN_001ceb00();
 void FUN_001cea90(void* self);
 void FUN_002bcf88(void* a, s32 b, s32 c);
-void FUN_0043b580(CVehicle* veh);
+void CCarCtrl_JoinCarWithRoadSystem(CVehicle* veh) __asm__("FUN_0043b580");
 s32 FUN_003da360(f32 x, f32 y, f32 z, f32 angle, s32 modelId, s32 color1, s32 color2,
                  u8 forceSpawn, u8 alarm, u8 doorlock, u16 minDelay, u16 maxDelay);
 
@@ -2475,7 +2475,7 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
 
         veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
         veh->m_nFlags260 |= 0x80000000000ULL;
-        FUN_0043b580(veh);
+        CCarCtrl_JoinCarWithRoadSystem(veh);
 
         veh->AutoPilot.m_nCruiseSpeed = 9;
         veh->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
@@ -2499,7 +2499,7 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
     }
 
     if (script->m_bIsMissionScript) {
-        FUN_00253d80(D_0050C970, params[0].i, 1, script);
+        FUN_00253d80(CTheScripts_MissionCleanUp, params[0].i, 1, script);
     }
     return 0;
 }
@@ -2515,7 +2515,7 @@ u64 CRunningScript_DeleteCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     if (script->m_bIsMissionScript) {
-        FUN_00253de0(D_0050C970, params[0].i, 1, script, 0);
+        FUN_00253de0(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
     }
     if (veh != NULL) {
         CWorld_Remove(veh, 1);
@@ -2577,7 +2577,7 @@ u64 CRunningScript_CarWanderRandomly(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
-    FUN_0043b580(veh);
+    CCarCtrl_JoinCarWithRoadSystem(veh);
     veh->AutoPilot.m_nCarMission = MISSION_CRUISE;
     veh->m_bEngineOn = true;
     if (veh->AutoPilot.m_nCruiseSpeed < 1) {
@@ -2648,7 +2648,7 @@ void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScrip
 
         switch (veh->AutoPilot.m_nCarMission) {
         case MISSION_CRUISE:
-            FUN_0043b580(veh);
+            CCarCtrl_JoinCarWithRoadSystem(veh);
             break;
         case MISSION_RAMPLAYER_FARAWAY:
         case MISSION_RAMPLAYER_CLOSE:
@@ -2823,7 +2823,7 @@ u64 CRunningScript_SetCarMission(CRunningScript* script) {
     if (!same) {
         veh->AutoPilot.m_nCarMission = static_cast<u8>(mission);
         if (mission != MISSION_EMERGENCYVEHICLE_STOP) {
-            FUN_0043b580(veh);
+            CCarCtrl_JoinCarWithRoadSystem(veh);
         }
         veh->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
     }
@@ -3098,7 +3098,7 @@ u64 CRunningScript_MarkCarAsNoLongerNeeded(CRunningScript* script) {
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     FUN_0025b178(veh);
     if (script->m_bIsMissionScript) {
-        FUN_00253de0(D_0050C970, params[0].i, 1, script, 0);
+        FUN_00253de0(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
     }
     return 0;
 }
@@ -3113,7 +3113,7 @@ u64 CRunningScript_RemoveCarFromMissionCleanup(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
     CVehiclePool_GetAt(ms_pVehiclePool, params[0].i);
-    FUN_00253de0(D_0050C970, params[0].i, 1, script, 0);
+    FUN_00253de0(CTheScripts_MissionCleanUp, params[0].i, 1, script, 0);
     return 0;
 }
 #else
@@ -3152,7 +3152,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2080);
 
 u64 FUN_003d20f8(CMenuWidget* self) {
     CRunningScript_CollectParameters(self, self->m_pad10, 1, ScriptParams);
-    *(f32*)D_0048A968 = *(f32*)ScriptParams;
+    *(f32*)CCarCtrl_CarDensityMultiplier = *(f32*)ScriptParams;
     return 0;
 }
 

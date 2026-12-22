@@ -96,8 +96,8 @@ extern u32 D_006F44EC;
 extern f32 D_006F4500;
 extern f32 D_006F4504;
 extern f32 D_006F4508;
-extern u16 D_006F4520;
-extern u8 D_006F4540[];
+extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
+extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern u8 D_006F4590[];
 extern u8 D_006F45B0[];
 extern u32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
@@ -1113,7 +1113,7 @@ void CRadar_DrawBlips(CRadar* radar) {
         SetRGBA(&col, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
         CPed* pPlayer = static_cast<CPed*>(FindPlayerPed());
         if (pPlayer->m_nPlayerMarkerEnabled != 0) {
-            if (*reinterpret_cast<s16*>(D_006F4540 + static_cast<u32>(D_006F4520) * 0x270) != 1) {
+            if (*reinterpret_cast<s16*>(TheCamera_Cams + static_cast<u32>(TheCamera_ActiveCam) * 0x270) != 1) {
                 CRadar_DrawRotatingRadarSprite(radar, radar->m_RadarSprites, screenPt[0], screenPt[1],
                              angle - (D_004D3E78 + 3.1415927f), radar->m_nRadarAlpha,
                              col.r, col.g, col.b);
@@ -1506,8 +1506,8 @@ void FUN_00114ab0(u8* radar) {
     f32 dx = D_006F44E0;
     f32 dy = D_006F44E4;
     if (FUN_003774a8(&D_006F44E0 - 4) != 3) {
-        u32 idx = (u32)D_006F4520 * 0x270;
-        u8* cam = D_006F4540 + idx;
+        u32 idx = (u32)TheCamera_ActiveCam * 0x270;
+        u8* cam = TheCamera_Cams + idx;
         if (*(s16*)cam == 0x10) {
             f32* mtx = *(f32**)(D_006F45B0 + idx);
             dx = mtx[4];

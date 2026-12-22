@@ -53,8 +53,8 @@ extern "C" {
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 D_006F4500[];
     extern u8 D_0051F710[];
-    extern u8 D_0050C970[];
-    extern u8 D_0051D7D0[];
+    extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
+    extern u8 gFireManager[] __asm__("D_0051D7D0");
     extern u8 D_0051C660[];
     extern u8 D_00716600[];
 
@@ -450,7 +450,7 @@ s32 CGame::Initialise(const char* datFile) {
     if (CTheScripts_IsPlayerOnAMission() != 0) {
         for (u32* node = D_004CD3C4; node != NULL; node = reinterpret_cast<u32*>(*node)) {
             if (reinterpret_cast<u8*>(node)[0x20A] != 0) {
-                FUN_00253f98(D_0050C970, node, 1);
+                FUN_00253f98(CTheScripts_MissionCleanUp, node, 1);
             }
         }
     }
@@ -654,7 +654,7 @@ s32 FUN_003b9b60(const char* datFile) {
     if (CTheScripts_IsPlayerOnAMission() != 0) {
         for (u32* node = D_004CD3C4; node != NULL; node = (u32*)*node) {
             if (*((u8*)node + 0x20A) != 0) {
-                FUN_00253f98(D_0050C970, node, 1);
+                FUN_00253f98(CTheScripts_MissionCleanUp, node, 1);
             }
         }
     }
@@ -1002,7 +1002,7 @@ void CGame::Process(void) {
         }
         FUN_00279240();
         FUN_001e9c90();
-        FUN_002bd478(D_0051D7D0);
+        FUN_002bd478(gFireManager);
         if (D_0048A650 == 0) {
             FUN_002f4d98();
             FUN_002afe80(1);
@@ -1121,7 +1121,7 @@ void FUN_003ba8d8(void) {
         }
         FUN_00279240();
         FUN_001e9c90();
-        FUN_002bd478(D_0051D7D0);
+        FUN_002bd478(gFireManager);
         if (D_0048A650 == 0) {
             FUN_002f4d98();
             FUN_002afe80(1);

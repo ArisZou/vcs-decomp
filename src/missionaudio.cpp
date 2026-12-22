@@ -303,7 +303,7 @@ void FUN_00288440(void*);
 void FUN_00288c30(void*);
 s32 FUN_002af450(s32);
 void HeapFree(void*, s32) __asm__("FUN_002bc9f8");
-s32 FUN_002bd178(s32);
+s32 OperatorNewArray(s32) __asm__("FUN_002bd178");
 void FUN_002e5e88(void*, s32, s32);
 void FUN_002e5f50(void*, s32);
 void FUN_002f4ca8(void);
@@ -1728,7 +1728,7 @@ s32 LoadSampleBankHeader(void) {
     }
     s32 size = FUN_00220750(fp);
     D_00481910 = (u32)size >> 2;
-    s32 mem = FUN_002bd178(D_00481910 << 2);
+    s32 mem = OperatorNewArray(D_00481910 << 2);
     D_0048190C = mem;
     if (mem == 0) {
         FUN_004719a8(D_00499930);
@@ -1826,7 +1826,7 @@ s32 InitialiseSfxSystem(SfxDriverState* driver) {
 
     if (LoadSampleBankHeader() != 0) {
         driver->m_pSampleInfo = reinterpret_cast<SfxSampleInfo*>(
-            FUN_002bd178((D_00481910 + 0x1752) * sizeof(SfxSampleInfo)));
+            OperatorNewArray((D_00481910 + 0x1752) * sizeof(SfxSampleInfo)));
         for (s32 i = 0; i < 2; i++) {
             D_004CDC40.unk0c[i] = 0;
             D_004CDC40.unk14[i] = 0;

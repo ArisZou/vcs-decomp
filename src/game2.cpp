@@ -40,7 +40,7 @@ extern "C" {
     extern s32 D_0048A620;
     extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
     extern CRunningScript* D_004CD3C4;
-    extern u8 D_0050C970[];
+    extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern void* TheHud __asm__("D_0048F374");
     extern u32 bHasPlayerCheated __asm__("D_00487A54");
@@ -54,7 +54,7 @@ extern "C" {
     extern void* gAnimManager __asm__("D_0048F048");
     extern u8 D_004CD2DC;
     extern u32 D_004CD474;
-    extern u8 D_0051D7D0[];
+    extern u8 gFireManager[] __asm__("D_0051D7D0");
 
     void FUN_002fa518(void* audio);
     void FUN_002fa3d0(void* audio);
@@ -132,7 +132,7 @@ extern "C" {
     CAnimBlendAssociation* FUN_00224fd0(void* mgr, void* rwObj, s32 grp, s32 animId);
     CAnimBlendAssociation* FUN_00225148(f32 blendDelta, void* mgr, void* rwObj, s32 grp, s32 animId);
     s32 FUN_001fbbf0(void* ped, const CVectorPad* dir);
-    void FUN_001d7940(f32 dmg, void* ped, void* attacker, s32 weaponType, u8 pieceB, s32 localDir, s32 arg6);
+    void CPed_InflictDamage(f32 dmg, void* ped, void* attacker, s32 weaponType, u8 pieceB, s32 localDir, s32 arg6) __asm__("FUN_001d7940");
     void FUN_002792c0(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32 timeout);
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
     s32 FUN_00178828(void* rwObj, s32 flags);
@@ -398,7 +398,7 @@ void ResetGameForRestart(void) {
     if (FUN_00255da8() != 0) {
         for (CRunningScript* s = D_004CD3C4; s != NULL; s = s->m_pNext) {
             if (s->m_bIsMissionScript != 0) {
-                FUN_00253f98(D_0050C970, s, 1);
+                FUN_00253f98(CTheScripts_MissionCleanUp, s, 1);
             }
         }
     }
@@ -2904,7 +2904,7 @@ void CBulletInfo::Update() {
                     dir.y = pPed->m_matrix.pos.y - point.m_vecPosition.y;
                     dir.z = pPed->m_matrix.pos.z - point.m_vecPosition.z;
                     s32 localDir = FUN_001fbbf0(pPed, &dir);
-                    FUN_001d7940((f32)pBullet->m_nDamage, pPed, pBullet->m_pSource, pBullet->m_eWeaponType, point.m_nPieceTypeB, localDir, 0);
+                    CPed_InflictDamage((f32)pBullet->m_nDamage, pPed, pBullet->m_pSource, pBullet->m_eWeaponType, point.m_nPieceTypeB, localDir, 0);
 
                     if (pPed->m_nPedType == 6) {
                         FUN_002792c0(0xC, 1, pHitEntity, pBullet->m_pSource, 1000);
@@ -2960,7 +2960,7 @@ void CBulletInfo::Update() {
                         CVectorPad zero(0.0f, 0.0f, 0.0f);
                         FUN_003e80a0((f32)pBullet->m_nDamage, pHitEntity, pBullet->m_pSource, pBullet->m_eWeaponType, &zero);
                         if (pBullet->m_eWeaponType == 0x21) {
-                            FUN_002bd7c8(D_0051D7D0, pHitEntity, pBullet->m_pSource, 0.8f, 1, 1);
+                            FUN_002bd7c8(gFireManager, pHitEntity, pBullet->m_pSource, 0.8f, 1, 1);
                         } else {
                             for (u8 j = 0; j < 0x10; j++) {
                                 CVectorPad sparkDir;

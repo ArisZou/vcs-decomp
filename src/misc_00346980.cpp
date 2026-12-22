@@ -7,7 +7,7 @@ extern "C" {
 extern void* D_004887B8;
 extern f32 D_006F2B20[4];
 extern RwLLLink D_006F2B30;
-extern CPool* D_00489ECC;
+extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
 extern char D_004B84B0[];
 
 RwTexture* FUN_00346b80(const char* name);
@@ -79,7 +79,7 @@ RwTexture* FUN_00346b80(const char* name) {
         if (tex == NULL) {
             s32 id = CTxdStore_FindTxdSlot(D_004B84B0);
             if (id != -1) {
-                TxdDef* def = D_00489ECC->GetSlot<TxdDef>(id);
+                TxdDef* def = CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(id);
                 tex = FUN_00346a80(def->texDict, name);
             }
         }
