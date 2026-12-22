@@ -1968,9 +1968,16 @@ void DrawPagerMessage(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322c08);
 #endif
 
+#ifdef NON_MATCHING
+s32 IsHudMessageActive(void) __asm__("FUN_00323008");
+s32 IsHudMessageActive(void) {
+    return 0 < D_004883E0;
+}
+#else
 s32 FUN_00323008(void) {
     return 0 < D_004883E0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (scope / binocular / camera HUD overlays)
@@ -2489,12 +2496,29 @@ void* RegisterVtableEntry(void* entry, const char* typeName, void* vtable, s32 s
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324950);
 #endif
 
+#ifdef NON_MATCHING
+void RegisterRelocatableChunk(u32 chunkPtr) __asm__("FUN_00324a18");
+void RegisterRelocatableChunk(u32 chunkPtr) {
+    D_006EE0C8[D_00488664++] = chunkPtr;
+}
+#else
 void FUN_00324a18(u32 param_1) {
     D_006EE0C8[D_00488664++] = param_1;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00324A40);
 
+#ifdef NON_MATCHING
+s32 RelocateAndInitResourceChunk(void* context, s32 headerAddr, s32 initAfterReloc) __asm__("FUN_00324a50");
+s32 RelocateAndInitResourceChunk(void* context, s32 headerAddr, s32 initAfterReloc) {
+    FUN_00324aa0(context, headerAddr);
+    if (initAfterReloc != 0) {
+        FUN_00324c00(context, (void*)headerAddr);
+    }
+    return headerAddr + 0x20;
+}
+#else
 s32 FUN_00324a50(void* param_1, s32 param_2, s32 param_3) {
     FUN_00324aa0(param_1, param_2);
     if (param_3 != 0) {
@@ -2502,6 +2526,7 @@ s32 FUN_00324a50(void* param_1, s32 param_2, s32 param_3) {
     }
     return param_2 + 0x20;
 }
+#endif
 
 void FUN_00324aa0(void* param_1, s32 param_2) {
     RelocateResourceChunk(param_1, param_2, param_2 + 0x20);
