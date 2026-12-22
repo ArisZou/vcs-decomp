@@ -272,11 +272,12 @@ f32 CPopulation_PedCreationDistMultiplier(void) __asm__("FUN_002b44c8");
 #ifdef NON_MATCHING
 bool CPopulation_IsSunbather(s32 model) __asm__("FUN_002b4588");
 bool CPopulation_IsSkate(s32 model) __asm__("FUN_002b4590");
+bool CPopulation_IsSpecialDriverModel(s32 model) __asm__("FUN_002b4598");
 #else
 s32 FUN_002b4588(s32 model);
 s32 FUN_002b4590(s32 model);
-#endif
 s32 FUN_002b4598(s32 model);
+#endif
 s32 CPopulation_ComputeRandomisedGangSize(void) __asm__("FUN_002b45c8");
 void CPopulation_PlaceGangMembers(s32 pedType, s32 pedAmount, const CVector& coors) __asm__("FUN_002b4600");
 void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const CVector& coors) __asm__("FUN_002b4680");
@@ -1901,12 +1902,18 @@ s32 FUN_002b4590(s32 model) {
 }
 #endif
 
+#ifdef NON_MATCHING
+bool CPopulation_IsSpecialDriverModel(s32 model) {
+    return model == 0x1F || model == 0x32 || model == 0x4C;
+}
+#else
 s32 FUN_002b4598(s32 model) {
     if (model == 0x1F || model == 0x32 || model == 0x4C) {
         return 1;
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
