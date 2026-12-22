@@ -633,6 +633,7 @@ extern "C" {
     u32 Font_IsShadowEnabled(CFontData* font) __asm__("FUN_00262cc8");
     CRGBA* Font_GetShadowColor(CFontData* font) __asm__("FUN_00262cd0");
     void Font_SetShadowOffset(CFontData* font, u32 val) __asm__("FUN_00262cd8");
+    u32 Font_GetShadowOffset(CFontData* font) __asm__("FUN_00262ce0");
 #else
     u32 FUN_00262c98(u8* font);
     u8* FUN_00262ca0(u8* font);
@@ -640,8 +641,8 @@ extern "C" {
     u32 FUN_00262cc8(u8* font);
     u8* FUN_00262cd0(u8* font);
     void FUN_00262cd8(u8* font, u32 val);
-#endif
     u32 FUN_00262ce0(u8* font);
+#endif
 }
 
 #ifdef NON_MATCHING
@@ -669,9 +670,6 @@ static inline CFontGlyph* Font_FindButtonGlyph(CFontData* font, u16 ch) {
     return static_cast<CFontGlyph*>(FUN_003e5e58(Font_GetFontData(font), static_cast<s16>(ch)));
 }
 
-static inline u32 Font_GetShadowOffset(CFontData* font) {
-    return FUN_00262ce0(reinterpret_cast<u8*>(font));
-}
 #endif
 
 #ifdef NON_MATCHING
@@ -5153,6 +5151,12 @@ void FUN_00262cd8(u8* font, u32 val) {
 }
 #endif
 
+#ifdef NON_MATCHING
+u32 Font_GetShadowOffset(CFontData* font) {
+    return font->m_nShadowOffset;
+}
+#else
 u32 FUN_00262ce0(u8* font) {
     return *(u32*)(font + 0x4C);
 }
+#endif
