@@ -1539,6 +1539,26 @@ void FUN_001f0cb0(f32 heading, u8* ped, u64 run, s32 force, s32 forceDead) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+void CPed::SetLookFlag(CEntity* target, u64 keepTryingToLook, s32 cancelPrevious, s32 forceDead) {
+    if ((m_nPedState != PED_FIGHT || forceDead != 0) &&
+        (m_nPedFlags0 & 0x40ULL) == 0 &&
+        (m_lookTimer < D_004CD104 || cancelPrevious != 0)) {
+        m_nPedFlags0 = (m_nPedFlags0 | 0x10ULL) & ~0x80ULL;
+        m_pLookTarget = target;
+        FUN_0036d480(target, &m_pLookTarget);
+        m_lookTimer = 0;
+        m_fLookDirection = 999999.0f;
+        m_nPedFlags0 = (m_nPedFlags0 & ~0x20ULL) | ((keepTryingToLook & 1ULL) << 5);
+        if (FUN_001f0c48(reinterpret_cast<u8*>(this)) != 0) {
+            m_pedIK.m_nFlags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
+        }
+    }
+}
+}
+#else
 void FUN_001f0d68(u8* ped, void* target, u64 run, s32 force, s32 forceDead) {
     if ((*(s32*)(ped + 0x8C4) != 0x11 || forceDead != 0) &&
         (*(u64*)(ped + 0x1C8) & 0x40ULL) == 0 &&
@@ -1555,6 +1575,7 @@ void FUN_001f0d68(u8* ped, void* target, u64 run, s32 force, s32 forceDead) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1673,6 +1694,33 @@ void CPed::MoveHeadToLook() {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f0f08);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+void CPed::RestoreHeadPosition() {
+    if (FUN_002ee4c0(&m_pedIK) != 0) {
+        m_nPedFlags0 &= ~0x80ULL;
+    }
+}
+
+void CPed::SetAimFlag(f32 heading) {
+    m_lookTimer = 0;
+    m_pLookTarget = NULL;
+    m_fLookDirection = heading;
+    m_nPedFlags0 = (m_nPedFlags0 | 0x100ULL) & ~0x200ULL;
+    FUN_00218478(this, NULL);
+    if ((m_nPedFlags0 & 0x200000000000ULL) != 0) {
+        m_pedIK.m_nFlags &= ~CPedIK::AIMS_WITH_ARM;
+    }
+    u8* wi = FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
+    if ((u8)((*(u64*)wi >> 7) & 1) != 0) {
+        m_pedIK.m_nFlags |= CPedIK::AIMS_WITH_ARM;
+    } else {
+        m_pedIK.m_nFlags &= ~CPedIK::AIMS_WITH_ARM;
+    }
+}
+}
+#else
 void FUN_001f1258(u8* ped) {
     if (FUN_002ee4c0(ped + 0x330) != 0) {
         *(u64*)(ped + 0x1C8) &= ~0x80ULL;
@@ -1698,6 +1746,7 @@ void FUN_001f1298(f32 heading, u8* ped) {
         *(s32*)(sub + 0x2C) &= ~4;
     }
 }
+#endif
 
 void FUN_001f1358(u8* ped, void* target) {
     *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) | 0x100ULL) & ~0x200ULL;

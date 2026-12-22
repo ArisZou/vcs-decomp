@@ -1323,10 +1323,13 @@ public:
     void RestartNonPartialAnims() __asm__("FUN_001eff60");
     u32 ScanForThreats() __asm__("FUN_001effb0");
     void CheckForThreats() __asm__("FUN_001f0b28");
+    void SetLookFlag(CEntity* target, u64 keepTryingToLook, s32 cancelPrevious, s32 forceDead) __asm__("FUN_001f0d68");
     void ClearLookFlag() __asm__("FUN_001f0e48");
     void StopLooking() __asm__("FUN_00203ce8");
     bool Look() __asm__("FUN_00203e30");
     void StopSeeking() __asm__("FUN_002045b0");
+    void RestoreHeadPosition() __asm__("FUN_001f1258");
+    void SetAimFlag(f32 heading) __asm__("FUN_001f1298");
     void ClearAimFlag() __asm__("FUN_001f13d0");
     void SetStoredState() __asm__("FUN_00392e68");
     void MoveHeadToLook() __asm__("FUN_001f0f08");
