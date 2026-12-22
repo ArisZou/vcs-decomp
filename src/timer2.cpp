@@ -110,10 +110,10 @@ extern "C" {
     void Timer2_SetTextureMatrix(const Timer2TexMatrix* matrix) __asm__("FUN_002f7090");
     void Timer2_SetFrameBuffer(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk) __asm__("FUN_002f71a0");
     void Timer2_ResetCounters(void) __asm__("FUN_002f7348");
-    void FUN_002f7370(void);
-    void FUN_002f7388(u32 v);
+    void Timer2_SetRenderFlagDirty(void) __asm__("FUN_002f7370");
+    void Timer2_SetRenderState(u32 flags) __asm__("FUN_002f7388");
     void FUN_002f73c0(u32 mask);
-    void FUN_002f73d8(void);
+    void Timer2_ResetCallbackState(void) __asm__("FUN_002f73d8");
     s32 FUN_002f7420(void);
     s32 Timer2_TestSphereVisibility(const void* shape, s32 flag) __asm__("FUN_002f7430");
     s32 Timer2_TestBoxVisibility(const void* box, s32 flag) __asm__("FUN_002f7528");
@@ -394,7 +394,7 @@ void Timer2_EmitCameraPacket(Timer2Pair32* textureBase0, Timer2Pair32* clutBase0
     D_00520F90.unk18 = reinterpret_cast<u32>(p + 3);
     D_004882A0 = 0x3E1F;
     Timer2_ResetCounters();
-    FUN_002f7370();
+    Timer2_SetRenderFlagDirty();
     if (textureBase0 != NULL) {
         D_00742B30[0].f00 = textureBase0->f00;
         D_00742B30[0].f04 = textureBase0->f04;
@@ -1301,6 +1301,21 @@ void Timer2_ResetCounters(void) {
 #endif
 __asm__("nop\n");
 
+#ifdef NON_MATCHING
+void Timer2_SetRenderFlagDirty(void) {
+    D_004882A0 |= 0x10;
+}
+
+void Timer2_SetRenderState(u32 flags) {
+    FUN_002f73c0(flags);
+    Timer2_FlushRenderState();
+    D_004882A0 = flags;
+}
+#else
+extern "C" {
+void FUN_002f7370(void);
+void FUN_002f7388(u32 v);
+}
 void FUN_002f7370(void) {
     D_004882A0 |= 0x10;
 }
@@ -1312,17 +1327,27 @@ void FUN_002f7388(u32 v) {
     D_004882A0 = v;
 }
 __asm__("nop\n");
+#endif
 
 void FUN_002f73c0(u32 mask) {
     D_004882A0 &= ~mask;
 }
 
+#ifdef NON_MATCHING
+void Timer2_ResetCallbackState(void) {
+    FUN_0022f6b8(D_004882D8);
+    FUN_0022f6e8(D_004882D8);
+    D_004882D4 = 7;
+}
+#else
+extern "C" void FUN_002f73d8(void);
 void FUN_002f73d8(void) {
     FUN_0022f6b8(D_004882D8);
     FUN_0022f6e8(D_004882D8);
     D_004882D4 = 7;
 }
 __asm__("nop\n");
+#endif
 
 extern "C" {
 void FUN_002f7418(void) {
