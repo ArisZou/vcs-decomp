@@ -175,9 +175,9 @@ extern "C" {
     extern u8 MusicManager[] __asm__("D_004E41E0");
     extern u8 D_00520F90[];
     extern u8 D_0050AA18[];
-    extern u32 D_004AD090[];
-    extern u32 D_004AD0A0[];
-    extern u32 D_004AD0D0[];
+    extern const char D_004AD090[];
+    extern const char D_004AD0A0[];
+    extern const char D_004AD0D0[];
     extern u32 D_004AD0E0[];
     extern u32 D_004AD0E8[];
     extern u32 D_004AD0F8[];
@@ -1131,12 +1131,15 @@ extern "C" {
     void LuaTaskError_ExecuteString(LuaErrorState* self = 0, const TaskTempString* code = 0) __asm__("FUN_00221c50");
     void luaX_next(LexState* ls = 0) __asm__("FUN_00221c88");
     void luaX_lookahead(LexState* ls = 0) __asm__("FUN_00221ce8");
-    void FUN_00221d18(u64 param_1 = 0, u64 param_2 = 0);
-    u8 FUN_00221d68(u8 * param_1 = 0, s32 param_2 = 0);
-    void FUN_00221d98(u64 param_1 = 0, u64 param_2 = 0);
-    void FUN_00221de0(u64 param_1 = 0, u64 param_2 = 0, u64 param_3 = 0, s32 param_4 = 0);
-    u32 FUN_00221ea0(u64 param_1 = 0);
-    void FUN_00221ee8(u32 * param_1 = 0, u32 param_2 = 0, u32 param_3 = 0);
+    const char* luaX_token2str(LexState* ls, s32 token) __asm__("FUN_002f2020");
+    const char* luaO_pushfstring(lua_State* L, const char* fmt, ...) __asm__("FUN_001a9ef0");
+    void luaX_syntaxerror(LexState* ls, const char* msg) __asm__("FUN_002f1f90");
+    void error_expected(LexState* ls = 0, s32 token = 0) __asm__("FUN_00221d18");
+    s32 testnext(LexState* ls = 0, s32 c = 0) __asm__("FUN_00221d68");
+    void check(LexState* ls = 0, s32 c = 0) __asm__("FUN_00221d98");
+    void check_match(LexState* ls = 0, s32 what = 0, s32 who = 0, s32 where = 0) __asm__("FUN_00221de0");
+    TString* str_checkname(LexState* ls = 0) __asm__("FUN_00221ea0");
+    void init_exp(expdesc* e = 0, expkind k = VVOID, s32 i = 0) __asm__("FUN_00221ee8");
     void FUN_00221f00(s32 param_1 = 0, u32 * param_2 = 0, u64 param_3 = 0);
     void FUN_00221f40(u64 param_1 = 0, u64 param_2 = 0);
     s32 FUN_00221f80(s32 param_1 = 0, u32 param_2 = 0);
@@ -7741,16 +7744,26 @@ void FUN_00221ce8(u8 * param_1)
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00221d18(u64 param_1, u64 param_2)
+void error_expected(LexState* ls, s32 token)
 {
-  u64 result = FUN_002f2020(param_1);
-  result = FUN_001a9ef0(*(u32 *)((u8 *)param_1 + 0x20), D_004AD090, result);
-  FUN_002f1f90(param_1, result);
+  luaX_syntaxerror(ls, luaO_pushfstring(ls->L, D_004AD090,
+                                        luaX_token2str(ls, token)));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00221d18);
 #endif
-u8 FUN_00221d68(u8 * param_1, s32 param_2)
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 testnext(LexState* ls, s32 c)
+{
+  if (ls->t.token == c) {
+    luaX_next(ls);
+    return 1;
+  }
+  return 0;
+}
+#else
+extern "C" u8 FUN_00221d68(u8 * param_1, s32 param_2)
 {
   if (*(s32 *)(param_1 + 0xC) == param_2) {
     luaX_next(reinterpret_cast<LexState*>(param_1));
@@ -7758,13 +7771,14 @@ u8 FUN_00221d68(u8 * param_1, s32 param_2)
   }
   return 0;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00221d98(u64 param_1, u64 param_2)
+void check(LexState* ls, s32 c)
 {
-  if (!FUN_00221d68((u8 *)param_1, (s32)param_2)) {
-    FUN_00221d18(param_1, param_2);
+  if (!testnext(ls, c)) {
+    error_expected(ls, c);
   }
 }
 #else
@@ -7772,38 +7786,45 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00221d98);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00221de0(u64 param_1, u64 param_2, u64 param_3, s32 param_4)
+void check_match(LexState* ls, s32 what, s32 who, s32 where)
 {
-  if (FUN_00221d68((u8 *)param_1, (s32)param_2) != 0) {
-    return;
+  if (!testnext(ls, what)) {
+    if (where == ls->linenumber) {
+      error_expected(ls, what);
+    } else {
+      luaX_syntaxerror(ls, luaO_pushfstring(ls->L, D_004AD0A0,
+                                            luaX_token2str(ls, what),
+                                            luaX_token2str(ls, who), where));
+    }
   }
-  if (param_4 == *(s32 *)((u8 *)param_1 + 4)) {
-    FUN_00221d18(param_1, param_2);
-    return;
-  }
-  u64 a = FUN_002f2020(param_1, param_2);
-  u64 b = FUN_002f2020(param_1, param_3);
-  u64 r = FUN_001a9ef0(*(u32 *)((u8 *)param_1 + 0x20), D_004AD0A0, a, b, param_4);
-  FUN_002f1f90(param_1, r);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00221de0);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u32 FUN_00221ea0(u64 param_1)
+TString* str_checkname(LexState* ls)
 {
-  if (*(u32 *)((u8 *)param_1 + 0xC) != 0x116) {
-    FUN_002f1f90(param_1, D_004AD0D0);
+  if (ls->t.token != TK_NAME) {
+    luaX_syntaxerror(ls, D_004AD0D0);
   }
-  u32 result = *(u32 *)((u8 *)param_1 + 0x10);
-  luaX_next(reinterpret_cast<LexState*>(param_1));
-  return result;
+  TString* ts = ls->t.seminfo.ts;
+  luaX_next(ls);
+  return ts;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00221ea0);
 #endif
-void FUN_00221ee8(u32 * param_1, u32 param_2, u32 param_3)
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void init_exp(expdesc* e, expkind k, s32 i)
+{
+  e->f = e->t = NO_JUMP;
+  e->k = k;
+  e->info = i;
+}
+#else
+extern "C" void FUN_00221ee8(u32 * param_1, u32 param_2, u32 param_3)
 {
   s32 *p = (s32 *)param_1;
   p[1] = (s32)param_3;
@@ -7811,17 +7832,18 @@ void FUN_00221ee8(u32 * param_1, u32 param_2, u32 param_3)
   p[0] = (s32)param_2;
   p[4] = -1;
 }
+#endif
 void FUN_00221f00(s32 param_1, u32 * param_2, u64 param_3)
 {
   u32 ret = FUN_003b31b0(*(u32 *)(param_1 + 0x1C), param_3);
-  FUN_00221ee8(param_2, 4, ret);
+  init_exp(reinterpret_cast<expdesc*>(param_2), static_cast<expkind>(4), (s32)ret);
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void FUN_00221f40(u64 param_1, u64 param_2)
 {
-  FUN_00221f00((s32)param_1, (u32 *)param_2, FUN_00221ea0(param_1));
+  FUN_00221f00((s32)param_1, (u32 *)param_2, reinterpret_cast<u64>(str_checkname(reinterpret_cast<LexState*>(param_1))));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00221f40);
@@ -7981,7 +8003,7 @@ __asm__(".balign 8\n");
 void FUN_002223d8(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
 {
   if (param_1 == 0) {
-    FUN_00221ee8((u32 *)param_3, 7, 0xff);
+    init_exp(reinterpret_cast<expdesc*>(param_3), static_cast<expkind>(7), 0xff);
   } else {
     s32 index = FUN_00222348((s32 *)param_1, (s32)param_2);
     if (index < 0) {
@@ -7996,7 +8018,7 @@ void FUN_002223d8(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
         out[0] = 6;
       }
     } else {
-      FUN_00221ee8((u32 *)param_3, 5, (u32)index);
+      init_exp(reinterpret_cast<expdesc*>(param_3), static_cast<expkind>(5), (s32)index);
       if (param_4 == 0) {
         FUN_002223a0((s32)param_1, index);
       }
@@ -8010,7 +8032,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002223d8);
 // Logic-verified against SLUS_215.90
 u64 FUN_002224d8(s32 param_1, u64 param_2, u64 param_3)
 {
-  u64 result = FUN_00221ea0(param_1);
+  u64 result = reinterpret_cast<u64>(str_checkname(reinterpret_cast<LexState*>(param_1)));
   FUN_002223d8((s64)*(s32 *)(param_1 + 0x1c), result, param_2, param_3);
   return result;
 }
@@ -8107,7 +8129,7 @@ void FUN_00222710(s32 param_1, s32 *param_2, u64 param_3)
   *(u32 *)(*(u32 *)(root + 0x10) + index * 4) = (u32)*param_2;
   *(s32 *)(node + 0x2c) = index + 1;
   u64 reg = FUN_003b43f0(node, 0x22, 0, index);
-  FUN_00221ee8((u32 *)param_3, 10, (u32)reg);
+  init_exp(reinterpret_cast<expdesc*>(param_3), static_cast<expkind>(10), (s32)reg);
   u32 count = *(u8 *)(*param_2 + 0x44);
   for (s32 i = 0; i < (s32)count; ++i) {
     u8 *entry = (u8 *)param_2 + 0x38 + i * 0x14;
@@ -8234,7 +8256,7 @@ void FUN_00222b80(u64 param_1, u64 param_2)
   luaX_next(reinterpret_cast<LexState*>(param_1));
   FUN_00223ad0(param_1, param_2);
   FUN_003b3808(*(u32 *)((u8 *)param_1 + 0x1C), param_2);
-  FUN_00221d98(param_1, 0x5D);
+  check(reinterpret_cast<LexState*>(param_1), 0x5D);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00222b80);
@@ -8255,7 +8277,7 @@ void FUN_00222bd8(u64 param_1, s32 param_2)
   } else {
     FUN_00222b80(param_1, (u64)bufA);
   }
-  FUN_00221d98(param_1, 0x3d);
+  check(reinterpret_cast<LexState*>(param_1), 0x3d);
   FUN_003b3848(node, bufA);
   FUN_00223ad0(param_1, (u64)bufB);
   s32 field = *(s32 *)(param_2 + 0x14);
@@ -8331,16 +8353,16 @@ void FUN_00222e70(u64 param_1, u64 param_2)
   u32 savedOpcode = *(u32 *)(state + 4);
   u32 reg = (u32)FUN_003b43b0(node, 10, 0, 0, 0);
   u32 buf[9];
-  FUN_00221ee8((u32 *)param_2, 10, reg);
-  FUN_00221ee8(buf, 0, 0);
+  init_exp(reinterpret_cast<expdesc*>(param_2), static_cast<expkind>(10), (s32)reg);
+  init_exp(reinterpret_cast<expdesc*>(buf), static_cast<expkind>(0), 0);
   buf[5] = (u32)param_2;
   buf[6] = 0;
   buf[7] = 0;
   buf[8] = 0;
   FUN_003b3728(*(u32 *)(state + 0x1c), param_2);
-  FUN_00221d98(param_1, 0x7b);
+  check(reinterpret_cast<LexState*>(param_1), 0x7b);
   do {
-    FUN_00221d68(state, 0x3b);
+    testnext(reinterpret_cast<LexState*>(state), 0x3b);
     if (*(s32 *)(state + 0x0c) == 0x7d) {
       break;
     }
@@ -8358,8 +8380,8 @@ void FUN_00222e70(u64 param_1, u64 param_2)
     } else {
       FUN_00222e08(param_1, (s32)buf);
     }
-  } while (FUN_00221d68(state, 0x2c) != 0 || FUN_00221d68(state, 0x3b) != 0);
-  FUN_00221de0(param_1, 0x7d, 0x7b, (s32)savedOpcode);
+  } while (testnext(reinterpret_cast<LexState*>(state), 0x2c) != 0 || testnext(reinterpret_cast<LexState*>(state), 0x3b) != 0);
+  check_match(reinterpret_cast<LexState*>(param_1), 0x7d, 0x7b, (s32)savedOpcode);
   FUN_00222d58((u64)node, (u64)buf);
   u64 fieldA = FUN_001a9a20(buf[7]);
   u8 *table = (u8 *)*(u32 *)(*(u32 *)node + 0x0c);
@@ -8384,7 +8406,7 @@ void FUN_00223080(u64 param_1)
     do {
       s32 opcode = *(s32 *)(state + 0xC);
       if (opcode == 0x116) {
-        u32 value = FUN_00221ea0(param_1);
+        u32 value = reinterpret_cast<u32>(str_checkname(reinterpret_cast<LexState*>(param_1)));
         FUN_00222020(param_1, value, count);
         ++count;
       } else if (opcode == 0x118) {
@@ -8396,7 +8418,7 @@ void FUN_00223080(u64 param_1)
       if (flag != 0) {
         break;
       }
-    } while (FUN_00221d68(state, 0x2C) != 0);
+    } while (testnext(reinterpret_cast<LexState*>(state), 0x2C) != 0);
   }
   FUN_002225e8(param_1, (u64)count, (s64)flag);
 }
@@ -8410,14 +8432,14 @@ void FUN_00223168(u64 param_1, u64 param_2, s64 param_3, u64 param_4)
   u32 buf[0x178];
   FUN_00222838((s32)param_1, (s32 *)buf);
   *(u32 *)(*(u32 *)buf + 0x3C) = (u32)param_4;
-  FUN_00221d98(param_1, 0x28);
+  check(reinterpret_cast<LexState*>(param_1), 0x28);
   if (param_3 != 0) {
     FUN_002221c0((s32)param_1, (u64)D_004AD180);
   }
   FUN_00223080(param_1);
-  FUN_00221d98(param_1, 0x29);
+  check(reinterpret_cast<LexState*>(param_1), 0x29);
   FUN_00224ce0(param_1);
-  FUN_00221de0(param_1, 0x106, 0x109, (s32)param_4);
+  check_match(reinterpret_cast<LexState*>(param_1), 0x106, 0x109, (s32)param_4);
   FUN_002228e0(param_1);
   FUN_00222710((s32)param_1, (s32 *)buf, param_2);
 }
@@ -8430,7 +8452,7 @@ s32 FUN_00223228(u64 param_1, u64 param_2)
 {
   s32 count = 1;
   FUN_00223ad0(param_1, param_2);
-  while (FUN_00221d68((u8 *)param_1, 0x2c) != 0) {
+  while (testnext(reinterpret_cast<LexState*>(param_1), 0x2c) != 0) {
     ++count;
     FUN_003b3728(*(u32 *)((u8 *)param_1 + 0x1c), param_2);
     FUN_00223ad0(param_1, param_2);
@@ -8463,7 +8485,7 @@ void FUN_002232a0(u64 param_1, u64 param_2)
       FUN_00223228(param_1, (u64)buf);
       FUN_003b3248(node, buf, -1);
     }
-    FUN_00221de0(param_1, 0x29, 0x28, savedOpcode);
+    check_match(reinterpret_cast<LexState*>(param_1), 0x29, 0x28, savedOpcode);
   } else if (opcode == 0x11f) {
     FUN_00221f00((s32)param_1, buf, *(u32 *)(state + 0x10));
     luaX_next(reinterpret_cast<LexState*>(state));
@@ -8486,7 +8508,7 @@ void FUN_002232a0(u64 param_1, u64 param_2)
     delta = (current - 1) - regIndex;
   }
   u64 reg = FUN_003b43b0(node, 0x19, regIndex, delta + 1, 2);
-  FUN_00221ee8((u32 *)param_2, 0x0c, (u32)reg);
+  init_exp(reinterpret_cast<expdesc*>(param_2), static_cast<expkind>(0x0c), (s32)reg);
   FUN_003b4298(node, savedOpcode);
   *(s32 *)(node + 0x24) = regIndex + 1;
 }
@@ -8503,7 +8525,7 @@ void FUN_00223440(u64 param_1, u64 param_2)
     u32 saved = *(u32 *)(state + 4);
     luaX_next(reinterpret_cast<LexState*>(state));
     FUN_00223ad0(param_1, param_2);
-    FUN_00221de0(param_1, 0x29, 0x28, (s32)saved);
+    check_match(reinterpret_cast<LexState*>(param_1), 0x29, 0x28, (s32)saved);
     FUN_003b32d0(*(u32 *)(state + 0x1c), param_2);
   } else if (opcode == 0x116) {
     FUN_002224d8((s32)param_1, param_2, 1);
@@ -8579,7 +8601,7 @@ void FUN_00223660(u64 param_1, u64 param_2)
       FUN_002234f8(param_1, param_2);
       return;
     }
-    FUN_00221ee8((u32 *)param_2, kind, value);
+    init_exp(reinterpret_cast<expdesc*>(param_2), static_cast<expkind>(kind), (s32)value);
   }
   luaX_next(reinterpret_cast<LexState*>(state));
 }
@@ -8736,7 +8758,7 @@ void FUN_00223c38(u64 param_1, u64 param_2, s64 param_3)
   if ((u32)(nodeInfo[1] - 5) > 3) {
     FUN_002f1f90(param_1, D_004AD210);
   }
-  if (FUN_00221d68(state, 0x2c) != 0) {
+  if (testnext(reinterpret_cast<LexState*>(state), 0x2c) != 0) {
     u32 combined[9];
     combined[0] = (u32)param_2;
     FUN_002234f8(param_1, (u64)&combined[1]);
@@ -8746,7 +8768,7 @@ void FUN_00223c38(u64 param_1, u64 param_2, s64 param_3)
     FUN_00223c38(param_1, (u64)combined, param_3 + 1);
   } else {
     u32 buf[8];
-    FUN_00221d98(param_1, 0x3d);
+    check(reinterpret_cast<LexState*>(param_1), 0x3d);
     s64 count = FUN_00223228(param_1, (u64)buf);
     if (count == param_3) {
       FUN_003b3248(*(u32 *)(state + 0x1c), buf, 1);
@@ -8761,7 +8783,7 @@ void FUN_00223c38(u64 param_1, u64 param_2, s64 param_3)
   }
   u32 node = *(u32 *)(state + 0x1c);
   u32 tailBuf[8];
-  FUN_00221ee8(tailBuf, 0xb, *(u32 *)(node + 0x24) - 1);
+  init_exp(reinterpret_cast<expdesc*>(tailBuf), static_cast<expkind>(0xb), (s32)(*(u32 *)(node + 0x24) - 1));
   FUN_003b38f0(node, param_2 + 4, (u64)tailBuf);
 }
 #else
@@ -8814,7 +8836,7 @@ void FUN_00223e00(u64 param_1, u64 param_2)
   *(s32 *)(node + 0x18) = (s32)currentIndex;
   u32 restoreBuf[8];
   FUN_00222670((s32)node, restoreBuf, 1);
-  FUN_00221d98(param_1, 0x103);
+  check(reinterpret_cast<LexState*>(param_1), 0x103);
   u32 newIndex = (u32)FUN_003b2b50(node);
   FUN_00223b40(param_1);
   FUN_003b2ed0(node, savedIndex);
@@ -8828,7 +8850,7 @@ void FUN_00223e00(u64 param_1, u64 param_2)
   for (s32 i = 0; i < moved; ++i) {
     FUN_003b42b8(node, savedEntries[i], savedOpcode);
   }
-  FUN_00221de0(param_1, 0x106, 0x115, (s32)param_2);
+  check_match(reinterpret_cast<LexState*>(param_1), 0x106, 0x115, (s32)param_2);
   FUN_00222698((u64)node);
   FUN_003b2e90(node, nodeBuf[3], newIndex);
   FUN_003b2ed0(node, nodeBuf[4]);
@@ -8848,7 +8870,7 @@ void FUN_00224010(u64 param_1, u64 param_2)
   FUN_00222670((s32)p, nodeBuf, 1);
   luaX_next(reinterpret_cast<LexState*>(state));
   FUN_00223b40(param_1);
-  FUN_00221de0(param_1, 0x114, 0x110, (s32)param_2);
+  check_match(reinterpret_cast<LexState*>(param_1), 0x114, 0x110, (s32)param_2);
   FUN_00223da0((s32)param_1, (u64)outBuf);
   FUN_003b2e90(p, *(u32 *)((u8 *)outBuf + 0x10), saved);
   FUN_00222698((u64)p);
@@ -8875,7 +8897,7 @@ void FUN_002240f8(u64 param_1, u64 param_2, u64 param_3, u64 param_4, s64 param_
   u8 *node = *(u8 **)((u8 *)param_1 + 0x1c);
   u32 buf[8];
   FUN_002220a0((s32)param_1, (s32)param_4);
-  FUN_00221d98(param_1, 0x103);
+  check(reinterpret_cast<LexState*>(param_1), 0x103);
   FUN_00222670((s32)node, buf, 1);
   u64 saved = FUN_003b2b50(node);
   FUN_00223b40(param_1);
@@ -8906,12 +8928,12 @@ void FUN_00224220(u64 param_1, u64 param_2, u64 param_3)
   FUN_00222020(param_1, param_2, 0);
   FUN_00222160(param_1, (u64)D_004AD240, 1);
   FUN_00222160(param_1, (u64)D_004AD250, 2);
-  FUN_00221d98(param_1, 0x3d);
+  check(reinterpret_cast<LexState*>(param_1), 0x3d);
   FUN_002240b8(state);
-  FUN_00221d98(param_1, 0x2c);
+  check(reinterpret_cast<LexState*>(param_1), 0x2c);
   FUN_002240b8(state);
   u32 value;
-  if (FUN_00221d68(state, 0x2c) == 0) {
+  if (testnext(reinterpret_cast<LexState*>(state), 0x2c) == 0) {
     u64 computed = FUN_003b31e0(1.0f, node);
     FUN_003b43f0(node, 1, *(u32 *)(node + 0x24), computed);
     FUN_003b3008(node, 1);
@@ -8938,12 +8960,12 @@ void FUN_00224350(u64 param_1, u64 param_2)
   FUN_00222160(param_1, (u64)D_004AD270, 1);
   FUN_00222020(param_1, param_2, 2);
   s32 count = 3;
-  while (FUN_00221d68((u8 *)param_1, 0x2c) != 0) {
-    u64 value = FUN_00221ea0(param_1);
+  while (testnext(reinterpret_cast<LexState*>(param_1), 0x2c) != 0) {
+    u64 value = reinterpret_cast<u64>(str_checkname(reinterpret_cast<LexState*>(param_1)));
     FUN_00222020(param_1, value, count);
     ++count;
   }
-  FUN_00221d98(param_1, 0x10b);
+  check(reinterpret_cast<LexState*>(param_1), 0x10b);
   u32 savedState = *(u32 *)((u8 *)param_1 + 4);
   s32 extra = (s32)FUN_00223228(param_1, (u64)buf);
   FUN_00222538((s32)param_1, count, extra, (u64)buf);
@@ -8964,7 +8986,7 @@ void FUN_00224478(u64 param_1, u64 param_2)
   u32 buf[8];
   FUN_00222670((s32)node, buf, 0);
   luaX_next(reinterpret_cast<LexState*>(state));
-  u64 value = FUN_00221ea0(param_1);
+  u64 value = reinterpret_cast<u64>(str_checkname(reinterpret_cast<LexState*>(param_1)));
   s32 opcode = *(s32 *)(state + 0xc);
   if (opcode == 0x3d) {
     FUN_00224220(param_1, value, param_2);
@@ -8973,7 +8995,7 @@ void FUN_00224478(u64 param_1, u64 param_2)
   } else {
     FUN_002f1f90(param_1, D_004AD280);
   }
-  FUN_00221de0(param_1, 0x106, 0x108, (s32)param_2);
+  check_match(reinterpret_cast<LexState*>(param_1), 0x106, 0x108, (s32)param_2);
   FUN_00222698(node);
 }
 #else
@@ -8985,7 +9007,7 @@ void FUN_00224560(u64 param_1, u64 param_2)
 {
   luaX_next(reinterpret_cast<LexState*>(param_1));
   FUN_00223da0((s32)param_1, param_2);
-  FUN_00221d98(param_1, 0x112);
+  check(reinterpret_cast<LexState*>(param_1), 0x112);
   FUN_00223b40(param_1);
 }
 #else
@@ -9020,7 +9042,7 @@ void FUN_002245b0(u64 param_1, u64 param_2)
     FUN_003b2f10(node, &result, buf[4]);
   }
   FUN_003b2ed0(node, (u32)result);
-  FUN_00221de0(param_1, 0x106, 0x10a, (s32)param_2);
+  check_match(reinterpret_cast<LexState*>(param_1), 0x106, 0x10a, (s32)param_2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002245b0);
@@ -9031,11 +9053,11 @@ void FUN_002246d8(u64 param_1)
 {
   u8 *state = (u8 *)param_1;
   s32 *node = *(s32 **)(state + 0x1c);
-  u32 value = FUN_00221ea0(param_1);
+  u32 value = reinterpret_cast<u32>(str_checkname(reinterpret_cast<LexState*>(param_1)));
   FUN_00222020(param_1, value, 0);
   u32 buf0[8];
   u32 buf1[8];
-  FUN_00221ee8(buf0, 5, *(u32 *)((u8 *)node + 0x24));
+  init_exp(reinterpret_cast<expdesc*>(buf0), static_cast<expkind>(5), (s32)*(u32 *)((u8 *)node + 0x24));
   FUN_003b3008(node, 1);
   FUN_002220a0((s32)param_1, 1);
   FUN_00223168(param_1, (u64)buf1, 0, (u64)*(u32 *)(state + 4));
@@ -9055,13 +9077,13 @@ void FUN_002247a0(u64 param_1)
   u8 *state = (u8 *)param_1;
   s32 count = 0;
   do {
-    u32 value = FUN_00221ea0(param_1);
+    u32 value = reinterpret_cast<u32>(str_checkname(reinterpret_cast<LexState*>(param_1)));
     FUN_00222020(param_1, (u64)value, count);
     ++count;
-  } while (FUN_00221d68(state, 0x2C) != 0);
+  } while (testnext(reinterpret_cast<LexState*>(state), 0x2C) != 0);
   u32 buf[8];
   s32 extra = 0;
-  if (FUN_00221d68(state, 0x3D) != 0) {
+  if (testnext(reinterpret_cast<LexState*>(state), 0x3D) != 0) {
     extra = FUN_00223228(param_1, (u64)buf);
   } else {
     buf[0] = 0;
@@ -9199,7 +9221,7 @@ u32 FUN_00224b90(u64 param_1)
     case 0x103:
       luaX_next(reinterpret_cast<LexState*>(state));
       FUN_00223b40(param_1);
-      FUN_00221de0(param_1, 0x106, 0x103, value);
+      check_match(reinterpret_cast<LexState*>(param_1), 0x106, 0x103, value);
       return 0;
     case 0x108:
       FUN_00224478(param_1, (u64)value);
@@ -9212,7 +9234,7 @@ u32 FUN_00224b90(u64 param_1)
       return 0;
     case 0x10c:
       luaX_next(reinterpret_cast<LexState*>(state));
-      if (FUN_00221d68(state, 0x109) != 0) {
+      if (testnext(reinterpret_cast<LexState*>(state), 0x109) != 0) {
         FUN_002246d8(param_1);
       } else {
         FUN_002247a0(param_1);
@@ -9254,7 +9276,7 @@ void FUN_00224ce0(u64 param_1)
       break;
     }
     result = (s32)FUN_00224b90(param_1);
-    FUN_00221d68(state, 0x3B);
+    testnext(reinterpret_cast<LexState*>(state), 0x3B);
     u8 *p = *(u8 **)(state + 0x1C);
     *(u32 *)(p + 0x24) = *(u32 *)(p + 0x34);
   }
