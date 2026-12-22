@@ -3287,10 +3287,18 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004141b0);
 #endif
 
+#ifdef NON_MATCHING
+s32 ProcessScriptCommand4142A8(u8* script, s32 command) __asm__("FUN_004142a8");
+s32 ProcessScriptCommand4142A8(u8* script, s32 command) {
+    FUN_00258258(script, command, script + 0x10);
+    return 0;
+}
+#else
 s32 FUN_004142a8(u8* script, s32 param_2) {
     FUN_00258258(script, param_2, script + 0x10);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 GiveWeaponToChar(u8* script) __asm__("FUN_004142c8");
@@ -3393,6 +3401,21 @@ s32 TurnCharToFaceCoord(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004145a0);
 #endif
 
+#ifdef NON_MATCHING
+s32 MarkCharAsNoLongerNeeded(u8* script) __asm__("FUN_00414718");
+s32 MarkCharAsNoLongerNeeded(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL) {
+        FUN_0025aee0(ped, 0, script);
+        CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
+        if (runningScript->m_bIsMission != 0) {
+            FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+        }
+    }
+    return 0;
+}
+#else
 s32 FUN_00414718(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -3404,6 +3427,7 @@ s32 FUN_00414718(u8* script) {
     }
     return 0;
 }
+#endif
 
 s32 FUN_004147a0(u8* script) {
     CollectParameters(script, 1);
