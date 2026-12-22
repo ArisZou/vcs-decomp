@@ -75,12 +75,15 @@ extern "C" {
     s32 FUN_003c79d0(CStreaming* self, void* buf, s32 model);
     s32 CStreaming_ConvertColBuffer(CStreaming* self, void* buf, s32 model) __asm__("FUN_003c79d0");
     s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf);
+    s32 CStreaming_ConvertAnimBufferThunk(CStreaming* self, s32 model, void* buf) __asm__("FUN_003c7ad8");
     s32 FUN_003c7b28(CStreaming* self, void* buf, s32 model);
     s32 CStreaming_ConvertAnimBuffer(CStreaming* self, void* buf, s32 model) __asm__("FUN_003c7b28");
     void FUN_003c7c58(CStreaming* self);
     void CStreaming_FlushRequestList(CStreaming* self) __asm__("FUN_003c7c58");
     s32 FUN_003c7d00(CStreaming* self, s32 model);
+    s32 CStreaming_AreDependenciesLoaded(CStreaming* self, s32 model) __asm__("FUN_003c7d00");
     void FUN_003c7df8(CStreaming* self, s32 model);
+    void CStreaming_RequestModelDependencies(CStreaming* self, s32 model) __asm__("FUN_003c7df8");
     void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name);
     void CStreaming_RequestModel(CStreaming* self, s32 model, u32 flags, const char* name) __asm__("FUN_003c7ed8");
     void CStreaming_RequestSpecialModel(CStreaming* self, s32 model, const char* name, u32 flags) __asm__("FUN_003c81b0");
@@ -312,6 +315,17 @@ asm(".align 3");
 INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c79d0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CStreaming_ConvertAnimBufferThunk(CStreaming* self, s32 model, void* buf) {
+    CStreaming_ConvertAnimBuffer(self, buf, model);
+    if (D_0048F048 == NULL) {
+        FUN_0046fe00();
+    }
+    FUN_00225378(D_0048F048);
+    return 1;
+}
+#else
 s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf) {
     FUN_003c7b28(self, buf, model);
     if (D_0048F048 == NULL) {
@@ -320,6 +334,7 @@ s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf) {
     FUN_00225378(D_0048F048);
     return 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (scheduling diff only)
@@ -380,6 +395,31 @@ void CStreaming_FlushRequestList(CStreaming* self) {
 INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c7c58);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CStreaming_AreDependenciesLoaded(CStreaming* self, s32 model) {
+    if (model < 0 || model >= self->m_txdOffset) {
+        return 1;
+    }
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+    s16 txd = mi->GetTxdSlot();
+    if (txd != -1) {
+        CStreamingInfo* txdInfo = FUN_003c66b0(self, self->m_txdOffset + txd);
+        if (txdInfo != NULL && txdInfo->m_size != 0) {
+            if (FUN_003c6738(self, self->m_txdOffset + txd) == 0) {
+                return 0;
+            }
+        }
+    }
+    s32 animGroup = mi->GetAnimFileIndex();
+    if (animGroup != -1) {
+        if (FUN_003c6738(self, self->m_animOffset + animGroup) == 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#else
 s32 FUN_003c7d00(CStreaming* self, s32 model) {
     if (model < 0 || model >= self->m_txdOffset) {
         return 1;
@@ -402,7 +442,26 @@ s32 FUN_003c7d00(CStreaming* self, s32 model) {
     }
     return 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CStreaming_RequestModelDependencies(CStreaming* self, s32 model) {
+    if (model < self->m_txdOffset) {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+        s16 txd = mi->GetTxdSlot();
+        if (txd != -1) {
+            CStreamingInfo* info = FUN_003c66b0(self, model);
+            FUN_003cbc38(txd, info->m_flags);
+        }
+        s32 animGroup = mi->GetAnimFileIndex();
+        if (animGroup != -1) {
+            CStreamingInfo* info = FUN_003c66b0(self, model);
+            FUN_003cbb98(animGroup, (info->m_flags & 0x20) | 4);
+        }
+    }
+}
+#else
 void FUN_003c7df8(CStreaming* self, s32 model) {
     if (model < self->m_txdOffset) {
         u8* mi = GetModelInfo(model);
@@ -418,6 +477,7 @@ void FUN_003c7df8(CStreaming* self, s32 model) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
