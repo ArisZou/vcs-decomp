@@ -1434,17 +1434,38 @@ void FUN_003cbe68(void* pos) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_RequestAtPos3c8a00(void* pPos) __asm__("FUN_003cbe90");
+void CStreaming_RequestAtPos3c8a00(void* pPos) {
+    FUN_003c8a00(D_00489FF8, pPos);
+}
+#else
 void FUN_003cbe90(void* pos) {
     FUN_003c8a00(D_00489FF8, pos);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_Call3c6780(s32 modelIndex) __asm__("FUN_003cbeb8");
+void CStreaming_Call3c6780(s32 modelIndex) {
+    FUN_003c6780(D_00489FF8, modelIndex);
+}
+#else
 void FUN_003cbeb8(s32 model) {
     FUN_003c6780(D_00489FF8, model);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_Call3c6890(s32 modelIndex) __asm__("FUN_003cbee0");
+void CStreaming_Call3c6890(s32 modelIndex) {
+    FUN_003c6890(D_00489FF8, modelIndex);
+}
+#else
 void FUN_003cbee0(s32 model) {
     FUN_003c6890(D_00489FF8, model);
 }
+#endif
 
 void FUN_003cbf08(s32 model) {
     FUN_003c68f0(D_00489FF8, model);
