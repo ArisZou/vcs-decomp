@@ -43,6 +43,7 @@ extern "C" {
     void FUN_001ffc90(u8* ped, s32 modelIdx);
     s32 FUN_001ffe90(u8* ped, s32 weaponType, s32 ammo, s32 flag);
     s32 FUN_00200148(u8* ped, s32 weaponType);
+    void FUN_00200168(u8* ped, s32 slot);
     void FUN_00201ef0(u8* ped);
     s32 FUN_00202d28(u8* ped);
     void FUN_001ffb20(u8* ped, s32 modelIdx);
@@ -3866,11 +3867,20 @@ void FUN_001ffd88(u8* ped) {
 #endif
 
 // 0x001ffe68
+#ifdef NON_MATCHING
+void GiveDelayedWeapon(CPed* ped, s32 weaponType, s32 ammo) __asm__("FUN_001ffe68");
+void GiveDelayedWeapon(CPed* ped, s32 weaponType, s32 ammo) {
+    ped->m_nDelayedWeapon = weaponType;
+    ped->m_nDelayedWeaponAmmo = static_cast<u32>(ammo);
+    FUN_001ffd88(reinterpret_cast<u8*>(ped));
+}
+#else
 void FUN_001ffe68(u8* ped, s32 weapon, s32 ammo) {
     *(s32*)(ped + 0x690) = weapon;
     *(s32*)(ped + 0x694) = ammo;
     FUN_001ffd88(ped);
 }
+#endif
 
 // 0x001ffe90
 #ifdef NON_MATCHING
@@ -3941,11 +3951,40 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001ffe90);
 #endif
 
 // 0x00200148
+#ifdef NON_MATCHING
+s32 GetWeaponSlot(CPed* ped, s32 weaponType) __asm__("FUN_00200148");
+s32 GetWeaponSlot(CPed* ped, s32 weaponType) {
+    (void)ped;
+    return *reinterpret_cast<s32*>(FUN_00407120(weaponType) + 0x68);
+}
+#else
 s32 FUN_00200148(u8* ped, s32 weaponType) {
     return *(s32*)(FUN_00407120(weaponType) + 0x68);
 }
+#endif
 
 // 0x00200168
+#ifdef NON_MATCHING
+void SetCurrentWeapon(CPed* ped, s32 slot) __asm__("FUN_00200168");
+void SetCurrentWeapon(CPed* ped, s32 slot) {
+    if (slot == -1) {
+        return;
+    }
+    if (ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType != 0) {
+        u8* info = FUN_00407120(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
+        FUN_001ffc90(reinterpret_cast<u8*>(ped), *reinterpret_cast<s32*>(info + 0x60));
+    }
+    ped->m_nActiveWeaponSlot = static_cast<s8>(slot);
+    u8* playerInfo = static_cast<u8*>(FUN_0024a430());
+    if (playerInfo != NULL && FUN_0020c310(ped) != 0) {
+        *(playerInfo + 0xCC8) = static_cast<u8>(ped->m_nActiveWeaponSlot);
+    }
+    if (ped->m_Weapons[slot].m_eWeaponType != 0) {
+        u8* info = FUN_00407120(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
+        FUN_001ffb20(reinterpret_cast<u8*>(ped), *reinterpret_cast<s32*>(info + 0x60));
+    }
+}
+#else
 void FUN_00200168(u8* ped, s32 slot) {
     if (slot == -1) {
         return;
@@ -3964,6 +4003,7 @@ void FUN_00200168(u8* ped, s32 slot) {
         FUN_001ffb20(ped, *(s32*)(info + 0x60));
     }
 }
+#endif
 
 // 0x00200238
 void FUN_00200238(u8* ped, s32 weaponType) {
