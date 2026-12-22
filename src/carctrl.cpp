@@ -4006,6 +4006,16 @@ s32 FUN_0043b4a0(u8* veh) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CCarCtrl_RemoveFromCarsToKeepList(CVehicle* vehicle) __asm__("FUN_0043b4e0");
+void CCarCtrl_RemoveFromCarsToKeepList(CVehicle* vehicle) {
+    for (s16 i = 0; i < 2; i++) {
+        if (apCarsToKeep[i] == vehicle) {
+            apCarsToKeep[i] = NULL;
+        }
+    }
+}
+#else
 void FUN_0043b4e0(u8* veh) {
     for (s16 i = 0; i < 2; i++) {
         if (D_00718900[i] == (s32)veh) {
@@ -4013,15 +4023,33 @@ void FUN_0043b4e0(u8* veh) {
         }
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CCarCtrl_ClearCarsToKeepList(void) __asm__("FUN_0043b520");
+void CCarCtrl_ClearCarsToKeepList(void) {
+    for (s32 i = 1; i >= 0; i--) {
+        apCarsToKeep[i] = NULL;
+    }
+}
+#else
 void FUN_0043b520(void) {
     for (s32 i = 1; i >= 0; i--) {
         D_00718900[i] = 0;
     }
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/carctrl", func_0043B550);
 
+#ifdef NON_MATCHING
+void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* pVehicle) {
+    pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+    pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+    pVehicle->AutoPilot.m_nAntiReverseTimer = D_004CD104;
+    pVehicle->AutoPilot.m_nTimeToStartMission = D_004CD104;
+}
+#else
 void FUN_0043b558(u8* veh) {
     u8* ap = veh + 0x180;
     *(u8*)(ap + 0x95) = 1;
@@ -4029,6 +4057,7 @@ void FUN_0043b558(u8* veh) {
     *(u32*)(ap + 0x78) = D_004CD104;
     *(u32*)(ap + 0x7C) = D_004CD104;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
