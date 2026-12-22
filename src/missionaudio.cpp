@@ -1625,18 +1625,42 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D668);
  * cMusicManager (0x0010d670 .. 0x0010ea50)
  * ================================================================ */
 
+#ifdef NON_MATCHING
+void* SfxDriverIdentity(void* driver) __asm__("FUN_0010d670");
+void* SfxDriverIdentity(void* driver) {
+    return driver;
+}
+extern "C" void* FUN_0010d670(void*);
+#else
 void* FUN_0010d670(void* param_1) {
     return param_1;
 }
+#endif
 
+#ifdef NON_MATCHING
+void SfxDriverLog(void* driver, const char* fmt, ...) __asm__("FUN_0010d678");
+void SfxDriverLog(void* driver, const char* fmt, ...) {
+    (void)driver;
+    (void)fmt;
+}
+extern "C" void FUN_0010d678(void*, const char*, ...);
+#else
 void FUN_0010d678(void* param_1, const char* param_2, ...) {
     (void)param_1;
     (void)param_2;
 }
+#endif
 
+#ifdef NON_MATCHING
+void SetSfxRegisterParam(s32 regIndex, u32 value) __asm__("FUN_0010d6b0");
+void SetSfxRegisterParam(s32 regIndex, u32 value) {
+    FUN_0010e970(0xb0300, (regIndex << 8) | value);
+}
+#else
 void FUN_0010d6b0(s32 param_1, u32 param_2) {
     FUN_0010e970(0xb0300, (param_1 << 8) | param_2);
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 MapChannelToCore(s32 channel, s32* outVoice, s32* outCore) {
