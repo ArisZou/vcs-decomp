@@ -223,9 +223,12 @@ extern "C" {
     CRunningScript* CTheScripts_StartNewScript(u32 ip) __asm__("FUN_00255950");
     void CTheScripts_StartTestScript(void) __asm__("FUN_00255d88");
     void CRunningScript_Process(CRunningScript* script) __asm__("FUN_00255fa8");
+    s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     s8 FUN_002560d8(void* script);
+    s8 CRunningScript_ProcessOneCommand(CRunningScript* script) __asm__("FUN_002560d8");
     void CRunningScript_ReturnFromGosubOrFunction(CRunningScript* script) __asm__("FUN_00256180");
     s32 FUN_002562a8(u32 idx);
+    s32 CTheScripts_GetNewScriptMarkerHandle(u32 idx) __asm__("FUN_002562a8");
     s32 FUN_002562f8(s32 handle);
     void CTheScripts_RenderScriptMarkers(void) __asm__("FUN_00256338");
     void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 oldModel, s32 newModel) __asm__("FUN_00256588");
@@ -1403,12 +1406,22 @@ void FUN_00255d88(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CTheScripts_IsPlayerOnAMission(void) {
+    u8* scriptSpace = reinterpret_cast<u8*>(D_0048741C);
+    if (D_004CD3D4 != 0 && *reinterpret_cast<s32*>(scriptSpace + D_004CD3D4) == 1) {
+        return 1;
+    }
+    return 0;
+}
+#else
 s32 FUN_00255da8(void) {
     if (D_004CD3D4 != 0 && *(s32*)(D_0048741C + D_004CD3D4) == 1) {
         return 1;
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1492,6 +1505,22 @@ struct tScriptHandler {
     s32 (*fn)(void*);
 };
 
+#ifdef NON_MATCHING
+s8 CRunningScript_ProcessOneCommand(CRunningScript* script) {
+    u8* scriptSpace = reinterpret_cast<u8*>(D_0048741C);
+    u8* instruction = scriptSpace + script->m_nIp;
+    u32 opcode = instruction[0] | (static_cast<s8>(instruction[1]) << 8);
+    script->m_nIp += 2;
+    script->m_bNotFlag = ((opcode & 0x8000) != 0) ? 1 : 0;
+    opcode &= 0x7FFF;
+    tScriptHandler entry = reinterpret_cast<tScriptHandler*>(D_004BEAF0)[opcode];
+    if (entry.idx != 0) {
+        u8* target = reinterpret_cast<u8*>(script) + entry.delta;
+        return static_cast<s8>(entry.fn(target));
+    }
+    return -1;
+}
+#else
 s8 FUN_002560d8(void* script) {
     u8* s = (u8*)script;
     u8* p = (u8*)D_0048741C + *(u32*)(s + 0x10);
@@ -1512,6 +1541,7 @@ s8 FUN_002560d8(void* script) {
     }
     return ret;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CRunningScript_ReturnFromGosubOrFunction(CRunningScript* script) {
@@ -1547,6 +1577,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256180);
 #endif
 
+#ifdef NON_MATCHING
+s32 CTheScripts_GetNewScriptMarkerHandle(u32 idx) {
+    tScriptMarker& marker = D_0050CE10[idx];
+    if (marker.gen < 0xFFFE) {
+        marker.gen++;
+    } else {
+        marker.gen = 1;
+    }
+    return idx | (static_cast<u32>(marker.gen) << 16);
+}
+#else
 s32 FUN_002562a8(u32 idx) {
     if (((tScriptMarker*)D_0050CE10)[idx].gen < 0xFFFE) {
         ((tScriptMarker*)D_0050CE10)[idx].gen += 1;
@@ -1555,6 +1596,7 @@ s32 FUN_002562a8(u32 idx) {
     }
     return idx | ((u32)((tScriptMarker*)D_0050CE10)[idx].gen << 16);
 }
+#endif
 
 s32 FUN_002562f8(s32 handle) {
     s32 idx = handle & 0xFFFF;
