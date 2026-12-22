@@ -899,6 +899,17 @@ s32 FUN_0010bbc8(u8* script) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CmdSetCharObjKillCharAnyMeans(CRunningScript* script) __asm__("FUN_0010bc60");
+s32 CmdSetCharObjKillCharAnyMeans(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* targetPed = FUN_00471788(D_00487A94, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(9, targetPed); // OBJECTIVE_KILL_CHAR_ANY_MEANS
+    return 0;
+}
+#else
 s32 FUN_0010bc60(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -907,7 +918,19 @@ s32 FUN_0010bc60(u8* script) {
     FUN_003bb670(ped, 9, ped2);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 CmdSetCharObjFleeCharOnFootAlways(CRunningScript* script) __asm__("FUN_0010bcf8");
+s32 CmdSetCharObjFleeCharOnFootAlways(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* targetPed = FUN_00471788(D_00487A94, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(11, targetPed); // OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS
+    return 0;
+}
+#else
 s32 FUN_0010bcf8(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -916,7 +939,19 @@ s32 FUN_0010bcf8(u8* script) {
     FUN_003bb670(ped, 11, ped2);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 CmdSetCharObjGotoCharOnFoot(CRunningScript* script) __asm__("FUN_0010bd90");
+s32 CmdSetCharObjGotoCharOnFoot(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* targetPed = FUN_00471788(D_00487A94, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(12, targetPed); // OBJECTIVE_GOTO_CHAR_ON_FOOT
+    return 0;
+}
+#else
 s32 FUN_0010bd90(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -925,6 +960,7 @@ s32 FUN_0010bd90(u8* script) {
     FUN_003bb670(ped, 12, ped2);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CmdSetCharObjLeaveCar(CRunningScript* script) __asm__("FUN_0010be28");
