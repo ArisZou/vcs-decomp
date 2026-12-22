@@ -67,6 +67,9 @@ extern "C" {
     s32 VehicleAudio_GetSample_161CE8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00161ce8");
     s32 VehicleAudio_GetSample_161DB8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00161db8");
     s32 VehicleAudio_GetSample_161E88(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00161e88");
+    s32 VehicleAudio_GetSample_161F50(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00161f50");
+    s32 VehicleAudio_GetSample_162018(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00162018");
+    s32 VehicleAudio_GetSample_1620E8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_001620e8");
     s32 VehicleAudio_GetSample_Model2718(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00162438");
     s32 VehicleAudio_GetSample_Model2719(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_001625e0");
     s32 VehicleAudio_GetSample_Model271A(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_00162760");
@@ -2735,6 +2738,25 @@ s32 FUN_00161e88(void* a, s32 b, u16 c) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_161F50(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+        case 0x6f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc20, 2);
+            break;
+        case 0x73:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc22, 5);
+            break;
+        case 0x9e:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc1d, 3);
+            break;
+        default:
+            return FUN_001c2d08(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_00161f50(void* a, s32 b, u16 c) {
     s32 ret;
     switch (c) {
@@ -2752,7 +2774,30 @@ s32 FUN_00161f50(void* a, s32 b, u16 c) {
     }
     return ret;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_162018(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+        case 0x77:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc2d, 3);
+            break;
+        case 0x89:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc2a, 3);
+            break;
+        case 0x8f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc27, 3);
+            break;
+        case 0x9f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc30, 3);
+            break;
+        default:
+            return FUN_001c2d08(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_00162018(void* a, s32 b, u16 c) {
     s32 ret;
     switch (c) {
@@ -2773,7 +2818,30 @@ s32 FUN_00162018(void* a, s32 b, u16 c) {
     }
     return ret;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_1620E8(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+        case 0x77:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc39, 3);
+            break;
+        case 0x89:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc36, 3);
+            break;
+        case 0x8f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc33, 3);
+            break;
+        case 0x9f:
+            FUN_001c87d8(D_00514A90, &sample, &vehicle->m_aWheelSpeed[0], 0xc3c, 3);
+            break;
+        default:
+            return FUN_001c2d08(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_001620e8(void* a, s32 b, u16 c) {
     s32 ret;
     switch (c) {
@@ -2794,6 +2862,7 @@ s32 FUN_001620e8(void* a, s32 b, u16 c) {
     }
     return ret;
 }
+#endif
 
 s32 FUN_001621b8(void* a, s32 b, u16 c) {
     s32 ret;
