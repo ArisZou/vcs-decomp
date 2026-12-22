@@ -964,13 +964,31 @@ void FUN_001ef918(u8* ped, s32 state) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+void CPed::SetPrevMoveState(s32 state) {
+    m_nPrevMoveState = state;
+}
+}
+#else
 void FUN_001ef920(u8* ped, s32 state) {
     *(s32*)(ped + 0x8DC) = state;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+void CPed::SetStoredMoveState(s32 state) {
+    m_nStoredMoveState = state;
+}
+}
+#else
 void FUN_001ef928(u8* ped, s32 state) {
     *(s32*)(ped + 0x8D8) = state;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1114,6 +1132,18 @@ void CPed::ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001efa58);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+CAnimBlendAssociation* CPed::GetMoveAnim() {
+    CAnimBlendAssociation* assoc = FUN_002159a8(this, m_pRwObject, 2);
+    if (assoc == NULL) assoc = FUN_002159a8(this, m_pRwObject, 3);
+    if (assoc == NULL) assoc = FUN_002159a8(this, m_pRwObject, 4);
+    if (assoc == NULL) assoc = FUN_002159a8(this, m_pRwObject, 5);
+    return assoc;
+}
+}
+#else
 void* FUN_001efe90(u8* ped) {
     void* res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 2);
     if (res == NULL) res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 3);
@@ -1121,6 +1151,7 @@ void* FUN_001efe90(u8* ped) {
     if (res == NULL) res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 5);
     return res;
 }
+#endif
 
 void FUN_001eff08(u8* ped) {
     u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
@@ -2037,8 +2068,7 @@ apply_move:
     newSpeed.pad = m_vecFrictionMoveSpeed.pad;
     SetFrictionMoveSpeed(newSpeed);
     if (D_0048A638 != 0) {
-        CAnimBlendAssociation* anim = static_cast<CAnimBlendAssociation*>(
-            FUN_001efe90(reinterpret_cast<u8*>(this)));
+        CAnimBlendAssociation* anim = GetMoveAnim();
         if (anim != NULL) {
             f32 speed = anim->m_fSpeed;
             if ((m_pathFind.m_nFlags & 0x1E) == 0 ||
