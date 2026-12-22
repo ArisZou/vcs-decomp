@@ -7,6 +7,7 @@
 
 class CEntity;
 class CVehicle;
+struct CPtrListDoubleLink;
 
 struct CCrane {
     enum CraneState {
@@ -59,6 +60,9 @@ struct CCrane {
 
     void Update() __asm__("FUN_0025f570");
     bool RotateCarriedCarProperly() __asm__("FUN_00260398");
+    void FindCarInSectorList(CPtrListDoubleLink* pList) __asm__("FUN_00260610");
+    bool DoesCranePickUpThisCarType(s32 model) __asm__("FUN_00260848");
+    bool GoTowardsTarget(f32 rot, f32 ext, f32 hookZ, f32 speed) __asm__("FUN_00260a90");
 }; // 0x8C bytes
 
 #endif

@@ -488,12 +488,15 @@ extern "C" {
     void FUN_0025f140(void);
     void FUN_0025f260(void);
 #endif
-    void FUN_00260610(u8* crane, s32* ptrList);
-    s32 FUN_00260848(u8* crane, s32 model);
+#ifdef NON_MATCHING
+    bool CCranes_DoesMilitaryCraneHaveThisOneAlready(s32 model) __asm__("FUN_00260920");
+    void CCranes_RegisterCarForMilitaryCrane(s32 model) __asm__("FUN_002609d8");
+    bool CCranes_HaveAllCarsBeenCollectedByMilitaryCrane(void) __asm__("FUN_00260a78");
+#else
     s32 FUN_00260920(s32 model);
     s32 FUN_002609d8(s32 model);
     bool FUN_00260a78(void);
-    s32 FUN_00260a90(f32 rot, f32 ext, f32 hookZ, f32 speed, u8* crane);
+#endif
     s32 FUN_00260ca8(f32 hookZ, f32 speed, u8* crane);
     void FUN_00260d10(f32 x, f32 y, f32 z, u8** crane, f32* outRot, f32* outExt, f32* outZ);
     void FUN_00260df8(u8** crane, f32* outX, f32* outY, f32* outZ);
@@ -3640,7 +3643,7 @@ void CCrane::Update() {
             if (m_bIsCrusher != 0) {
                 hz += 4.5f;
             }
-            if (FUN_00260a90(m_fPickupAngle, m_fPickupDistance, hz, 1.0f, craneBytes) != 0 &&
+            if (GoTowardsTarget(m_fPickupAngle, m_fPickupDistance, hz, 1.0f) != 0 &&
                 m_nTimeForNextCheck < m_snTimeInMilliseconds) {
                 if (static_cast<u16>(ms_nCurrentScanCode) < 0xFFFF) {
                     ms_nCurrentScanCode = static_cast<s16>(static_cast<u16>(ms_nCurrentScanCode) + 1);
@@ -3662,10 +3665,8 @@ void CCrane::Update() {
                 if (maxY > 49) maxY = 49;
                 for (u32 x = static_cast<u32>(minX); x <= static_cast<u32>(maxX); x++) {
                     for (u32 y = static_cast<u32>(minY); y <= static_cast<u32>(maxY); y++) {
-                        FUN_00260610(craneBytes,
-                                     reinterpret_cast<s32*>(&CWorld_GetSector(x, y)->m_vehicles));
-                        FUN_00260610(craneBytes,
-                                     reinterpret_cast<s32*>(&CWorld_GetSector(x, y)->m_vehiclesOverlap));
+                        FindCarInSectorList(&CWorld_GetSector(x, y)->m_vehicles);
+                        FindCarInSectorList(&CWorld_GetSector(x, y)->m_vehiclesOverlap);
                     }
                 }
             }
@@ -3693,7 +3694,7 @@ void CCrane::Update() {
                     FUN_00260d10(vx, vy, veh->m_matrix.pos.z + maxZ,
                                  reinterpret_cast<u8**>(this),
                                  &targetAngle, &targetDistance, &targetHeight);
-                    if (FUN_00260a90(targetAngle, targetDistance, targetHeight, 1.0f, craneBytes) != 0) {
+                    if (GoTowardsTarget(targetAngle, targetDistance, targetHeight, 1.0f) != 0) {
                         f32 dx = vx - m_vecHookCurPos.x;
                         f32 dy = vy - m_vecHookCurPos.y;
                         f32 dz = (veh->m_matrix.pos.z + maxZ) - m_vecHookCurPos.z;
@@ -3731,7 +3732,7 @@ void CCrane::Update() {
             if (m_bIsCrusher != 0) {
                 hz += 3.0f;
             }
-            if (FUN_00260a90(m_fDropoffAngle, m_fDropoffDistance, hz, 0.3f, craneBytes) != 0) {
+            if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, hz, 0.3f) != 0) {
                 m_nCraneState = ROTATING_TARGET;
             }
             CVehicle* veh = m_pVehiclePickedUp;
@@ -3756,7 +3757,7 @@ void CCrane::Update() {
         }
         case ROTATING_TARGET: {
             bool rotated = RotateCarriedCarProperly();
-            if (FUN_00260a90(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight, 0.3f, craneBytes) != 0 &&
+            if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight, 0.3f) != 0 &&
                 rotated) {
                 CVehicle* veh = m_pVehiclePickedUp;
                 f32 distanceFromPlayer = 0.0f;
@@ -3779,8 +3780,8 @@ void CCrane::Update() {
                         veh->m_nStaticFrames = 0;
                         m_nVehiclesCollected++;
                         if (m_bIsMilitaryCrane != 0) {
-                            FUN_002609d8(veh->m_nModelIndex);
-                            if (FUN_00260a78() == 0) {
+                            CCranes_RegisterCarForMilitaryCrane(veh->m_nModelIndex);
+                            if (!CCranes_HaveAllCarsBeenCollectedByMilitaryCrane()) {
                                 reinterpret_cast<CPlayerInfo*>(gPlayers)[static_cast<u8>(PlayerInFocus)].m_nMoney += 1500;
                                 FUN_0025d090(D_004AE6C0, 1500, 4000, -1);
                             }
@@ -3796,8 +3797,8 @@ void CCrane::Update() {
         case DROPPING_TARGET: {
             f32 speed = (m_bIsCrusher != 0) ? 0.6f : 0.3f;
             f32 hz = (m_bIsCrusher != 0) ? 7.0f : 2.0f;
-            if (FUN_00260a90(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight + hz,
-                             speed, craneBytes) != 0) {
+            if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight + hz,
+                                speed) != 0) {
                 m_nCraneState = IDLE;
                 m_nTimeForNextCheck = m_snTimeInMilliseconds + 10000;
             }
@@ -3937,38 +3938,38 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260398);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00260610(u8* crane, s32* ptrList) {
-    for (s32* node = (s32*)*ptrList; node != NULL; node = (s32*)node[2]) {
-        u8* veh = (u8*)node[0];
-        if (*(s16*)(veh + 0x54) != ms_nCurrentScanCode) {
-            *(s16*)(veh + 0x54) = ms_nCurrentScanCode;
-            f32 vx = *(f32*)(veh + 0x30);
-            f32 vy = *(f32*)(veh + 0x34);
-            if (vx > *(f32*)(crane + 0x08) && vx < *(f32*)(crane + 0x0C) &&
-                vy > *(f32*)(crane + 0x10) && vy < *(f32*)(crane + 0x14) &&
-                *(s32*)(veh + 0x384) == 0 &&
-                Abs(*(f32*)(veh + 0x140)) < 0.01f &&
-                Abs(*(f32*)(veh + 0x144)) < 0.01f &&
-                Abs(*(f32*)(veh + 0x148)) < 0.01f &&
-                (*(s32*)(veh + 0x354) == 0 || *(s32*)(veh + 0x354) == 6) &&
-                ((*(u64*)(veh + 0x48) >> 4) & 0x1F) != 5 &&
-                *(f32*)(veh + 0x27C) >= 250.0f) {
-                s16 model = *(s16*)(veh + 0x56);
-                if (FUN_00260848(crane, model) != 0 &&
-                    (*(s32*)(crane + 0x7C) == 0 || FUN_00260920(model) == 0)) {
-                    *(u8**)(crane + 0x6C) = veh;
-                    if (veh != NULL) {
-                        CEntity_RegisterReference(veh, crane + 0x6C);
+void CCrane::FindCarInSectorList(CPtrListDoubleLink* pList) {
+    for (CPtrNodeDoubleLink* node = pList->m_pNode; node != NULL; node = node->pPrev) {
+        CVehicle* vehicle = static_cast<CVehicle*>(node->pItem);
+        if (vehicle->m_nScanCode != ms_nCurrentScanCode) {
+            vehicle->m_nScanCode = ms_nCurrentScanCode;
+            f32 vx = vehicle->m_matrix.pos.x;
+            f32 vy = vehicle->m_matrix.pos.y;
+            if (vx > m_fPickupX1 && vx < m_fPickupX2 &&
+                vy > m_fPickupY1 && vy < m_fPickupY2 &&
+                vehicle->m_pDriver == NULL &&
+                Abs(vehicle->m_vecFrictionMoveSpeed.x) < 0.01f &&
+                Abs(vehicle->m_vecFrictionMoveSpeed.y) < 0.01f &&
+                Abs(vehicle->m_vecFrictionMoveSpeed.z) < 0.01f &&
+                (vehicle->m_vehType == 0 || vehicle->m_vehType == 6) &&
+                vehicle->m_nEntityStatus != STATUS_WRECKED &&
+                vehicle->m_fHealth >= 250.0f) {
+                s16 model = vehicle->m_nModelIndex;
+                if (DoesCranePickUpThisCarType(model) &&
+                    (m_bIsMilitaryCrane == 0 || !CCranes_DoesMilitaryCraneHaveThisOneAlready(model))) {
+                    m_pVehiclePickedUp = vehicle;
+                    if (vehicle != NULL) {
+                        CEntity_RegisterReference(vehicle, &m_pVehiclePickedUp);
                     }
-                    crane[0x75] = 1;
+                    m_nCraneState = GOING_TOWARDS_TARGET;
                 } else {
-                    if ((*(u64*)(veh + 0x260) & 0x40000000000000ULL) == 0) {
-                        *(u64*)(veh + 0x260) |= 0x40000000000000ULL;
-                        if (*(s32*)(crane + 0x7C) == 0) {
-                            FUN_0025d090(D_004AE6F8, -1, 4000, -1);
+                    if ((vehicle->m_nFlags260 & 0x40000000000000ULL) == 0) {
+                        vehicle->m_nFlags260 |= 0x40000000000000ULL;
+                        if (m_bIsMilitaryCrane == 0) {
+                            TriggerMessage(D_004AE6F8, -1, 4000, -1);
                         } else {
-                            const char* msg = FUN_00260848(crane, model) != 0 ? D_004AE6E8 : D_004AE6F0;
-                            FUN_0025d090(msg, -1, 4000, -1);
+                            const char* msg = DoesCranePickUpThisCarType(model) ? D_004AE6E8 : D_004AE6F0;
+                            TriggerMessage(msg, -1, 4000, -1);
                         }
                     }
                 }
@@ -3981,116 +3982,123 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260610);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00260848(u8* crane, s32 model) {
-    if (*(s32*)(crane + 0x78) == 0) {
-        if (*(s32*)(crane + 0x7C) == 0) {
-            return 1;
+bool CCrane::DoesCranePickUpThisCarType(s32 model) {
+    if (m_bIsCrusher == 0) {
+        if (m_bIsMilitaryCrane == 0) {
+            return true;
         }
-        if (model == 0xC2 || model == 0xE3 || model == 0xEA || model == 0xC1 ||
-            model == 0xF6 || model == 0xDA || model == 0xCF) {
-            return 1;
-        }
-    } else {
-        if (model != 0xC2 && model != 0xF1 && model != -0x3BE && model != -0x3C6 &&
-            model != -0x3B6 && model != 0xED && model != 0xEA && model != 0xDC &&
-            model != 0xD8 && model != 0xF6) {
-            return 1;
-        }
+        return model == 0xC2 || model == 0xE3 || model == 0xEA || model == 0xC1 ||
+               model == 0xF6 || model == 0xDA || model == 0xCF;
     }
-    return 0;
+    return model != 0xC2 && model != 0xF1 && model != -0x3BE && model != -0x3C6 &&
+           model != -0x3B6 && model != 0xED && model != 0xEA && model != 0xDC &&
+           model != 0xD8 && model != 0xF6;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260848);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00260920(s32 model) {
-    u32 bit = 0;
+bool CCranes_DoesMilitaryCraneHaveThisOneAlready(s32 model) {
     switch (model) {
-    case 0xC1: bit = D_0048747C & 8; break;
-    case 0xC2: bit = D_0048747C & 1; break;
-    case 0xCF: bit = D_0048747C & 0x40; break;
-    case 0xDA: bit = D_0048747C & 0x20; break;
-    case 0xE3: bit = D_0048747C & 2; break;
-    case 0xEA: bit = D_0048747C & 4; break;
-    case 0xF6: bit = D_0048747C & 0x10; break;
-    default: return 0;
+    case 0xC1: return (gScriptMilitaryCraneCarsCollected & 8) != 0;
+    case 0xC2: return (gScriptMilitaryCraneCarsCollected & 1) != 0;
+    case 0xCF: return (gScriptMilitaryCraneCarsCollected & 0x40) != 0;
+    case 0xDA: return (gScriptMilitaryCraneCarsCollected & 0x20) != 0;
+    case 0xE3: return (gScriptMilitaryCraneCarsCollected & 2) != 0;
+    case 0xEA: return (gScriptMilitaryCraneCarsCollected & 4) != 0;
+    case 0xF6: return (gScriptMilitaryCraneCarsCollected & 0x10) != 0;
+    default: return false;
     }
-    return bit != 0 ? 1 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260920);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002609d8(s32 model) {
+void CCranes_RegisterCarForMilitaryCrane(s32 model) {
     switch (model) {
-    case 0xC1: D_0048747C |= 8; break;
-    case 0xC2: D_0048747C |= 1; break;
-    case 0xCF: D_0048747C |= 0x40; break;
-    case 0xDA: D_0048747C |= 0x20; break;
-    case 0xE3: D_0048747C |= 2; break;
-    case 0xEA: D_0048747C |= 4; break;
-    case 0xF6: D_0048747C |= 0x10; break;
+    case 0xC1: gScriptMilitaryCraneCarsCollected |= 8; break;
+    case 0xC2: gScriptMilitaryCraneCarsCollected |= 1; break;
+    case 0xCF: gScriptMilitaryCraneCarsCollected |= 0x40; break;
+    case 0xDA: gScriptMilitaryCraneCarsCollected |= 0x20; break;
+    case 0xE3: gScriptMilitaryCraneCarsCollected |= 2; break;
+    case 0xEA: gScriptMilitaryCraneCarsCollected |= 4; break;
+    case 0xF6: gScriptMilitaryCraneCarsCollected |= 0x10; break;
     }
-    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002609d8);
 #endif
 
+#ifdef NON_MATCHING
+bool CCranes_HaveAllCarsBeenCollectedByMilitaryCrane(void) {
+    return (gScriptMilitaryCraneCarsCollected & 0x7F) == 0x7F;
+}
+__asm__(".balign 8\n");
+#else
 bool FUN_00260a78(void) {
     return (D_0048747C & 0x7F) == 0x7F;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-s32 FUN_00260a90(f32 rot, f32 ext, f32 hookZ, f32 speed, u8* crane) {
-    f32 dRot = rot - *(f32*)(crane + 0x40);
+bool CCrane::GoTowardsTarget(f32 rot, f32 ext, f32 hookZ, f32 speed) {
+    f32 dRot = rot - m_fHookAngle;
     while (dRot > 3.1415f) dRot -= 6.283f;
     while (dRot < -3.1415f) dRot += 6.283f;
     f32 stepRot = ms_fTimeStep * speed * 0.004f;
-    bool okRot = false;
+    bool okRot;
     if (Abs(dRot) < stepRot) {
-        *(f32*)(crane + 0x40) = rot;
+        m_fHookAngle = rot;
         okRot = true;
-    } else if (dRot < 0.0f) {
-        *(f32*)(crane + 0x40) -= stepRot;
-        if (*(f32*)(crane + 0x40) < 0.0f) {
-            *(f32*)(crane + 0x40) += 6.283f;
-        }
     } else {
-        *(f32*)(crane + 0x40) += stepRot;
-        if (*(f32*)(crane + 0x40) > 6.283f) {
-            *(f32*)(crane + 0x40) -= 6.283f;
+        if (dRot < 0.0f) {
+            m_fHookAngle -= stepRot;
+            if (m_fHookAngle < 0.0f) {
+                m_fHookAngle += 6.283f;
+            }
+        } else {
+            m_fHookAngle += stepRot;
+            if (m_fHookAngle > 6.283f) {
+                m_fHookAngle -= 6.283f;
+            }
         }
+        okRot = false;
     }
 
-    f32 dExt = ext - *(f32*)(crane + 0x44);
+    f32 dExt = ext - m_fHookOffset;
     f32 stepExt = ms_fTimeStep * speed * 0.1f;
-    bool okExt = false;
+    bool okExt;
     if (Abs(dExt) < stepExt) {
-        *(f32*)(crane + 0x44) = ext;
+        m_fHookOffset = ext;
         okExt = true;
-    } else if (dExt < 0.0f) {
-        *(f32*)(crane + 0x44) -= stepExt;
     } else {
-        *(f32*)(crane + 0x44) += stepExt;
+        if (dExt < 0.0f) {
+            m_fHookOffset -= stepExt;
+        } else {
+            m_fHookOffset += stepExt;
+        }
+        okExt = false;
     }
 
-    f32 dZ = hookZ - *(f32*)(crane + 0x48);
+    f32 dZ = hookZ - m_fHookHeight;
     f32 stepZ = ms_fTimeStep * speed * 0.06f;
-    s32 okZ = 0;
+    bool okZ;
     if (Abs(dZ) < stepZ) {
-        *(f32*)(crane + 0x48) = hookZ;
-        okZ = 1;
-    } else if (dZ < 0.0f) {
-        *(f32*)(crane + 0x48) -= stepZ;
+        m_fHookHeight = hookZ;
+        okZ = true;
     } else {
-        *(f32*)(crane + 0x48) += stepZ;
+        if (dZ < 0.0f) {
+            m_fHookHeight -= stepZ;
+        } else {
+            m_fHookHeight += stepZ;
+        }
+        okZ = false;
     }
 
-    return (okRot && okExt) ? okZ : 0;
+    return okRot && okExt && okZ;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260a90);
