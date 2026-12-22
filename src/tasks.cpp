@@ -654,15 +654,19 @@ extern "C" {
     void SetPedTaskTargetPos(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_00218500");
     void SetPedSecondaryTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002185d0");
     void FUN_00218640(s32 param_1 = 0, f32 * param_2 = 0);
+    void SetPedFleeFromPos(struct TaskPed* ped = 0, const f32* from = 0) __asm__("FUN_00218640");
     void SetPedTaskValue408(struct TaskPed* ped = 0, s32 value = 0) __asm__("FUN_002186b0");
     void SetPedLookTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002186e8");
     void FUN_00218738(s32 param_1 = 0, u32 * param_2 = 0);
-    void ClearNextPathNode(s32 param_1 = 0) __asm__("FUN_00218750");
+    void SetPedEventOrThreat(struct TaskPed* ped = 0, const f32* eventPos = 0) __asm__("FUN_00218738");
+    void ClearNextPathNode(struct TaskPed* ped = 0) __asm__("FUN_00218750");
     u32 HasPedMoveTarget(struct TaskPed* ped = 0) __asm__("FUN_00218758");
     void GetPedMoveTarget2D(struct TaskPed* ped = 0, f32* outPos = 0) __asm__("FUN_00218788");
     void GetPedMoveTarget3D(struct TaskPed* ped = 0, f32* outPos = 0) __asm__("FUN_00218818");
     void FUN_002188e0(s32 param_1 = 0, u32 param_2 = 0);
+    void SetPedPathNodeTimer(struct TaskPed* ped = 0, u32 time = 0) __asm__("FUN_002188e0");
     u32 FUN_002188e8(s32 param_1 = 0);
+    u32 GetPedPathNodeTimer(struct TaskPed* ped = 0) __asm__("FUN_002188e8");
     f32* GetPedTaskPos410(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_002188f0");
     void SetPedTaskPos410(struct TaskPed* ped = 0, const f32* pos = 0) __asm__("FUN_00218958");
     struct TaskMatrixEntity* GetPedMoveTargetEntity(struct TaskPed* ped = 0) __asm__("FUN_00218990");
@@ -670,7 +674,11 @@ extern "C" {
     struct TaskMatrixEntity* GetPedFleeFrom(struct TaskPed* ped = 0) __asm__("FUN_00218a48");
     f32* GetPedFleePosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218a98");
     void UpdatePedMoveTargetPosFromEntity(struct TaskPed* ped = 0) __asm__("FUN_00218af8");
+#ifdef NON_MATCHING
+    u32 GetThreatEntity(struct TaskPed* ped = 0) __asm__("FUN_00218b38");
+#else
     u32 GetThreatEntity(s32 param_1 = 0) __asm__("FUN_00218b38");
+#endif
     struct S8_218b40 { f32 x, y; S8_218b40() {} };
     S8_218b40 FUN_00218b40(s32 param_2);
     void SetPedRefEntity3AC(struct TaskPed* ped = 0, struct TaskMatrixEntity* entity = 0) __asm__("FUN_00218b58");
@@ -1097,9 +1105,12 @@ struct TaskPed {
   TaskMatrixEntity* moveTargetEntity;
   f32 fleePos[2];
   TaskMatrixEntity* secondaryTargetEntity;
-  u8 pad_460[0x08];
-  TaskMatrixEntity* lookTargetEntity;
-  u8 pad_46C[0x04];
+  f32 eventOrThreat[2];
+  union {
+    TaskMatrixEntity* lookTargetEntity;
+    TaskMatrixEntity* threatEntity;
+  };
+  u32 pathNodeTimer;
   void* taskRefEntity470;
   u8 pad_474[0x0C];
   TaskPedVehicle* vehicle;
@@ -1223,7 +1234,7 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
   }
 
   FUN_001effb0((u64)ped);
-  if (GetThreatEntity((s32)ped) == 0) {
+  if (GetThreatEntity(ped) == 0) {
     canDriveBy = 0;
   }
 
@@ -1234,9 +1245,9 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
     return;
   }
 
-  GetThreatEntity((s32)ped);
-  GetThreatEntity((s32)ped);
-  GetThreatEntity((s32)ped);
+  GetThreatEntity(ped);
+  GetThreatEntity(ped);
+  GetThreatEntity(ped);
 
   if ((ped->flags & 1) == 0) {
     StartPedDriveBy(ped);
@@ -1244,13 +1255,13 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
 
   vehicle = ped->vehicle;
   if (vehicle->vehicleType == 6) {
-    s32 animData = GetThreatEntity((s32)ped);
+    s32 animData = GetThreatEntity(ped);
     UpdatePedBikeDriveByAim(ped, (f32*)(animData + 0x30));
   } else if (vehicle->vehicleType == 9) {
-    s32 animData = GetThreatEntity((s32)ped);
+    s32 animData = GetThreatEntity(ped);
     UpdatePedBoatDriveByAim(ped, (f32*)(animData + 0x30));
   } else {
-    s32 animData = GetThreatEntity((s32)ped);
+    s32 animData = GetThreatEntity(ped);
     UpdatePedCarDriveByAim(ped, (f32*)(animData + 0x30));
   }
 
@@ -1332,7 +1343,7 @@ void FirePedDriveByWeapon(TaskPed* ped) {
     return;
   }
 
-  u64 target = GetThreatEntity((s32)ped);
+  u64 target = GetThreatEntity(ped);
   if (target == 0) {
     return;
   }
@@ -1349,7 +1360,7 @@ void FirePedDriveByWeapon(TaskPed* ped) {
 
   typedef u64 (*SetTargetFn)(TaskPed*, u64);
   SetTargetFn setTarget = *(SetTargetFn*)(ped->vtable + 0x7c);
-  setTarget(ped, GetThreatEntity((s32)ped));
+  setTarget(ped, GetThreatEntity(ped));
   if (shouldFire != 0) {
     FUN_00175338(muzzlePos, muzzlePos, 1, matrices + boneIdx * 0x40);
     FUN_002c0f98((u64)weapon, (u64)ped, muzzlePos);
@@ -1946,6 +1957,15 @@ void SetPedSecondaryTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002185d0);
 #endif
+#ifdef NON_MATCHING
+void SetPedFleeFromPos(TaskPed* ped, const f32* from) {
+  ped->fleePos[0] = from[0];
+  ped->fleePos[1] = from[1];
+  if (D_0048A638 != 0 && from[0] == 0.0f && from[1] == 0.0f) {
+    FUN_0017aca8((s32)ped->taskState360);
+  }
+}
+#else
 void FUN_00218640(s32 param_1, f32 * param_2)
 {
   *(f32 *)(param_1 + 0x454) = *param_2;
@@ -1955,6 +1975,7 @@ void FUN_00218640(s32 param_1, f32 * param_2)
   }
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void SetPedTaskValue408(TaskPed* ped, s32 value) {
@@ -1979,18 +2000,31 @@ void SetPedLookTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002186e8);
 #endif
+#ifdef NON_MATCHING
+void SetPedEventOrThreat(TaskPed* ped, const f32* eventPos) {
+  ped->eventOrThreat[0] = eventPos[0];
+  ped->eventOrThreat[1] = eventPos[1];
+}
+#else
 void FUN_00218738(s32 param_1, u32 * param_2)
 {
   *(f32 *)(param_1 + 0x460) = *(f32 *)param_2;
   *(f32 *)(param_1 + 0x464) = *((f32 *)param_2 + 1);
   return;
 }
+#endif
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+void ClearNextPathNode(TaskPed* ped) {
+  ped->taskValue408 = 0;
+}
+#else
 extern "C" void FUN_00218750(s32 param_1)
 {
   *(u32 *)(param_1 + 0x408) = 0;
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 struct TaskCompressedCoord {
@@ -2048,6 +2082,15 @@ void GetPedMoveTarget3D(TaskPed* ped, f32* outPos) {
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218818);
 #endif
+#ifdef NON_MATCHING
+void SetPedPathNodeTimer(TaskPed* ped, u32 time) {
+  ped->pathNodeTimer = time;
+}
+
+u32 GetPedPathNodeTimer(TaskPed* ped) {
+  return ped->pathNodeTimer;
+}
+#else
 void FUN_002188e0(s32 param_1, u32 param_2)
 {
   *(u32 *)(param_1 + 0x46c) = param_2;
@@ -2057,6 +2100,7 @@ u32 FUN_002188e8(s32 param_1)
 {
   return *(u32 *)(param_1 + 0x46c);
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 f32* GetPedTaskPos410(f32* outPos, TaskPed* ped)
@@ -2168,10 +2212,16 @@ void UpdatePedMoveTargetPosFromEntity(TaskPed* ped)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218af8);
 #endif
+#ifdef NON_MATCHING
+u32 GetThreatEntity(TaskPed* ped) {
+  return (u32)ped->threatEntity;
+}
+#else
 u32 GetThreatEntity(s32 param_1)
 {
   return *(u32 *)(param_1 + 0x468);
 }
+#endif
 __asm__(".balign 8\n");
 S8_218b40 FUN_00218b40(s32 param_2)
 {
