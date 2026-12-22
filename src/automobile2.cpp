@@ -1909,7 +1909,11 @@ s32 FUN_0015d1a0(void* param_1, s32 param_2, u16 param_3);
 s32 FUN_0015d270(void* param_1, s32 param_2, u16 param_3);
 #endif
 s32 VehicleAudio_GetSample_15D340(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("func_0015D340");
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_15D428(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d428");
+#else
 s32 FUN_0015d428(void* param_1, s32 param_2, u16 param_3);
+#endif
 s32 VehicleAudio_GetSample_Model19(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d510");
 s32 VehicleAudio_GetSample_Model15(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d688");
 s32 VehicleAudio_GetSample_Model11(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015d7e8");
@@ -3360,6 +3364,19 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015D340);
 #endif
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_15D428(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+    case 0x73: VEHICLE_MODEL_SFX_LOOKUP(0x6c7, 6);
+    case 0x77: VEHICLE_MODEL_SFX_LOOKUP(0x6c2, 3);
+    case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x6bf, 3);
+    case 0x9a: VEHICLE_MODEL_SFX_LOOKUP(0x6c5, 2);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_0015d428(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
@@ -3371,6 +3388,7 @@ s32 FUN_0015d428(void* param_1, s32 param_2, u16 param_3) {
     }
     return out;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_Model19(void* unused, CAutomobile* vehicle, u16 sampleType) {
