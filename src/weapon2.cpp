@@ -5184,21 +5184,45 @@ s32 LuaFindClosestNodePos(void* luaState) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002db0b8);
 #endif
 
+#ifdef NON_MATCHING
+s32 LuaSetGlobalValue_002db180(void* luaState) __asm__("FUN_002db180");
+s32 LuaSetGlobalValue_002db180(void* luaState) {
+    D_0048A99C = FUN_0030c984(FUN_00109b90(luaState, 1));
+    return 0;
+}
+#else
 s32 FUN_002db180(void* param_1) {
     D_0048A99C = FUN_0030c984(FUN_00109b90(param_1, 1));
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 LuaDispatchIntValue_002db1b0(void* luaState) __asm__("FUN_002db1b0");
+s32 LuaDispatchIntValue_002db1b0(void* luaState) {
+    FUN_0043c948(FUN_0030c984(FUN_00109b90(luaState, 1)));
+    return 0;
+}
+#else
 s32 FUN_002db1b0(void* param_1) {
     FUN_0043c948(FUN_0030c984(FUN_00109b90(param_1, 1)));
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 LuaSetInvertedFlag_002db1e0(void* luaState) __asm__("FUN_002db1e0");
+s32 LuaSetInvertedFlag_002db1e0(void* luaState) {
+    D_0048A64C = (FUN_00109be8(luaState, 1) == 0) ? 1 : 0;
+    return 0;
+}
+#else
 s32 FUN_002db1e0(void* param_1) {
     D_0048A64C = (FUN_00109be8(param_1, 1) == 0) ? 1 : 0;
     return 0;
 }
 __asm__("nop\n");
+#endif
 
 s32 FUN_002db210(void* param_1) {
     FUN_0043c958(FUN_00109be8(param_1, 1) != 0);
