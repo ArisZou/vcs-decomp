@@ -96,6 +96,16 @@ struct CPathSearchState {
     f32 m_fCost;        // 0x10
 };
 
+struct CFontGlyph {
+    s16 m_nLeft;              // 0x00
+    s16 m_nWidth;             // 0x02
+    s16 m_nRight;             // 0x04
+    u16 m_nHeight;            // 0x06
+    u16 m_nCharacter;         // 0x08
+    u16 m_nU;                 // 0x0A
+    u16 m_nV;                 // 0x0C
+};
+
 struct CFontData {
     u16 m_nLetterCount;       // 0x00
     u16 m_nButtonGlyphCount;  // 0x02
@@ -108,6 +118,16 @@ struct CFontData {
     u32 m_nTxdSlot;           // 0x14
     u16 m_nAtlasWidth;        // 0x18
     u16 m_nAtlasHeight;       // 0x1A
+    CRGBA m_color;            // 0x1C..0x1F
+    f32 m_fScale;             // 0x20..0x23
+    u32 m_nProportional;      // 0x24..0x27
+    u32 m_nJustify;           // 0x28..0x2B
+    char m_szName[0x10];      // 0x2C..0x3B
+    u32 m_nOutlineEnabled;    // 0x3C..0x3F
+    CRGBA m_outlineColor;     // 0x40..0x43
+    u32 m_nShadowEnabled;     // 0x44..0x47
+    CRGBA m_shadowColor;      // 0x48..0x4B
+    u32 m_nShadowOffset;      // 0x4C..0x4F
 };
 
 extern "C" {
@@ -296,8 +316,8 @@ extern "C" {
     void FUN_003b8e78(void*);
     void FUN_003b8ea0(f32, void*, void*, void*, void*);
     void FUN_003b9368(void*);
-    void FUN_003b9390(void*, void*, void*, void*);
-    void FUN_003b9418(void*, void*, void*, void*);
+    void FUN_003b9390(void*, void*, u32, void*);
+    void FUN_003b9418(void*, void*, u32, void*);
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void FUN_003bc778(void*, s32);
     void FUN_003c2730(void*, void*);
@@ -565,13 +585,13 @@ extern "C" {
     void FUN_002615f0(u8* self, u16 val);
     s16 FUN_002615f8(u8* self);
 #endif
-    s32 FUN_00261600(f32 scale, void* font, void* glyph, s32 x, s32 y, void* color, f32* rect);
-    s32 FUN_00261a58(void* font, u16 ch, s32 x, s32 y, void* color, f32* rect);
-    s32 FUN_00261af8(void* font, u16 ch, s32 x, s32 y, void* color, f32* rect);
-    void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s32 wrap, s32 noColor);
+    s32 Font_RenderGlyph(f32 scale, CFontData* font, CFontGlyph* glyph, s32 x, s32 y, CRGBA* color, CRect* rect) __asm__("FUN_00261600");
+    s32 Font_RenderChar(CFontData* font, u16 ch, s32 x, s32 y, CRGBA* color, CRect* rect) __asm__("FUN_00261a58");
+    s32 Font_RenderButtonGlyph(CFontData* font, u16 ch, s32 x, s32 y, CRGBA* color, CRect* rect) __asm__("FUN_00261af8");
+    void Font_RenderString(CFontData* font, s16* str, s32 x, s32 y, CRGBA* color, CRect* rect, s32 wrap, s32 noColor) __asm__("FUN_00261be8");
     s16 FUN_00262370(void* font, s16* str);
-    void FUN_00262398(void* font, s32 tag);
-    void FUN_00262550(u8* font, u32* color);
+    void Font_ApplyColorTag(CFontData* font, s32 tag) __asm__("FUN_00262398");
+    void Font_SetRenderColor(CFontData* font, CRGBA* color) __asm__("FUN_00262550");
     u8* FUN_00262568(u8* font);
     void FUN_00262570(f32 scale, u8* font);
     f32 FUN_00262578(u8* font);
@@ -593,6 +613,80 @@ extern "C" {
     void FUN_00262cd8(u8* font, u32 val);
     u32 FUN_00262ce0(u8* font);
 }
+
+#ifdef NON_MATCHING
+static inline CRGBA* Font_GetRenderColor(CFontData* font) {
+    return reinterpret_cast<CRGBA*>(FUN_00262568(reinterpret_cast<u8*>(font)));
+}
+
+static inline f32 Font_GetScale(CFontData* font) {
+    return FUN_00262578(reinterpret_cast<u8*>(font));
+}
+
+static inline f32 Font_GetAspectScale(void) {
+    return FUN_00262580();
+}
+
+static inline u32 Font_IsProportional(CFontData* font) {
+    return FUN_002625d8(reinterpret_cast<u8*>(font));
+}
+
+static inline u32 Font_GetJustify(CFontData* font) {
+    return FUN_002625e8(reinterpret_cast<u8*>(font));
+}
+
+static inline s32 Font_GetMaxGlyphWidth(CFontData* font) {
+    return FUN_003e5d88(Font_GetFontData(font));
+}
+
+static inline s32 Font_GetLineHeight(CFontData* font) {
+    return FUN_003e5d90(Font_GetFontData(font));
+}
+
+static inline s32 Font_GetFontDataFlag(CFontData* font) {
+    return FUN_003e5f60(Font_GetFontData(font));
+}
+
+static inline CFontGlyph* Font_FindLetterGlyph(CFontData* font, u16 ch) {
+    return static_cast<CFontGlyph*>(FUN_003e5d98(Font_GetFontData(font), static_cast<s16>(ch)));
+}
+
+static inline CFontGlyph* Font_FindButtonGlyph(CFontData* font, u16 ch) {
+    return static_cast<CFontGlyph*>(FUN_003e5e58(Font_GetFontData(font), static_cast<s16>(ch)));
+}
+
+static inline s32 Font_GetStringWidth(CFontData* font, s16* str, s32* outChars) {
+    return FUN_002625f0(font, str, outChars);
+}
+
+static inline s32 Font_MeasureString(CFontData* font, s16* str, s32* outChars, s32 x, CRect* rect, s32 wrap) {
+    return FUN_00262818(font, str, outChars, x, reinterpret_cast<u8*>(rect), wrap);
+}
+
+static inline s32 Font_CountLines(CFontData* font, s16* str, s32 x, CRect* rect, s32 wrap) {
+    return FUN_00262ac0(font, str, x, reinterpret_cast<f32*>(rect), wrap);
+}
+
+static inline u32 Font_GetShadowOffset(CFontData* font) {
+    return FUN_00262ce0(reinterpret_cast<u8*>(font));
+}
+
+static inline u32 Font_IsShadowEnabled(CFontData* font) {
+    return FUN_00262cc8(reinterpret_cast<u8*>(font));
+}
+
+static inline CRGBA* Font_GetShadowColor(CFontData* font) {
+    return reinterpret_cast<CRGBA*>(FUN_00262cd0(reinterpret_cast<u8*>(font)));
+}
+
+static inline u32 Font_IsOutlineEnabled(CFontData* font) {
+    return FUN_00262c98(reinterpret_cast<u8*>(font));
+}
+
+static inline CRGBA* Font_GetOutlineColor(CFontData* font) {
+    return reinterpret_cast<CRGBA*>(FUN_00262ca0(reinterpret_cast<u8*>(font)));
+}
+#endif
 
 #ifdef NON_MATCHING
 struct ScriptGroup {
@@ -4478,46 +4572,50 @@ __asm__(".balign 8\n");
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00261600(f32 scale, void* font, void* glyph, s32 x, s32 y, void* color, f32* rect) {
+s32 Font_RenderGlyph(f32 scale, CFontData* font, CFontGlyph* glyph, s32 x, s32 y, CRGBA* color, CRect* rect) {
     if (glyph != NULL) {
-        s16* g = (s16*)glyph;
-        f32 off = 0.0f;
-        if (FUN_002625d8((u8*)font) == 0) {
-            s32 mw = FUN_003e5d88(FUN_002615d0(font));
-            f32 sx1 = FUN_00262578((u8*)font);
-            f32 ar1 = FUN_00262580();
-            f32 sx2 = FUN_00262578((u8*)font);
-            f32 ar2 = FUN_00262580();
-            off = ((f32)mw * sx1 * ar1 - (f32)g[1] * sx2 * ar2) * 0.5f;
+        f32 centeringOffset = 0.0f;
+        if (Font_IsProportional(font) == 0) {
+            s32 maxWidth = Font_GetMaxGlyphWidth(font);
+            f32 scaleX1 = Font_GetScale(font);
+            f32 aspect1 = Font_GetAspectScale();
+            f32 scaleX2 = Font_GetScale(font);
+            f32 aspect2 = Font_GetAspectScale();
+            centeringOffset = ((f32)maxWidth * scaleX1 * aspect1
+                             - (f32)glyph->m_nWidth * scaleX2 * aspect2) * 0.5f;
         }
-        f32 r[4];
-        f32 sx3 = FUN_00262578((u8*)font);
-        f32 ar3 = FUN_00262580();
-        f32 x1 = ((f32)x - (f32)g[0] * sx3 * ar3) + off;
-        f32 sx4 = FUN_00262578((u8*)font);
-        f32 ar4 = FUN_00262580();
-        f32 x2 = (f32)x + (f32)(g[1] + g[2]) * sx4 * ar4 + off;
-        f32 y2 = (f32)y + (f32)(u16)g[3] * FUN_00262578((u8*)font);
-        Rect_Set(x1, (f32)y, x2, y2, r);
-        bool vis = false;
-        if ((r[0] >= rect[0] && r[0] <= rect[2] && r[1] >= rect[3] && r[1] <= rect[1]) ||
-            (r[0] >= rect[0] && r[0] <= rect[2] && r[3] >= rect[3] && r[3] <= rect[1]) ||
-            (r[2] >= rect[0] && r[2] <= rect[2] && r[1] >= rect[3] && r[1] <= rect[1]) ||
-            (r[2] >= rect[0] && r[2] <= rect[2] && r[3] >= rect[3] && r[3] <= rect[1])) {
-            vis = true;
+        CRect glyphRect;
+        f32 scaleX3 = Font_GetScale(font);
+        f32 aspect3 = Font_GetAspectScale();
+        f32 left = ((f32)x - (f32)glyph->m_nLeft * scaleX3 * aspect3) + centeringOffset;
+        f32 scaleX4 = Font_GetScale(font);
+        f32 aspect4 = Font_GetAspectScale();
+        f32 right = (f32)x + (f32)(glyph->m_nWidth + glyph->m_nRight) * scaleX4 * aspect4 + centeringOffset;
+        f32 bottom = (f32)y + (f32)glyph->m_nHeight * Font_GetScale(font);
+        Rect_Set(left, (f32)y, right, bottom, &glyphRect);
+        bool visible = false;
+        if ((glyphRect.left >= rect->left && glyphRect.left <= rect->right &&
+             glyphRect.top >= rect->bottom && glyphRect.top <= rect->top) ||
+            (glyphRect.left >= rect->left && glyphRect.left <= rect->right &&
+             glyphRect.bottom >= rect->bottom && glyphRect.bottom <= rect->top) ||
+            (glyphRect.right >= rect->left && glyphRect.right <= rect->right &&
+             glyphRect.top >= rect->bottom && glyphRect.top <= rect->top) ||
+            (glyphRect.right >= rect->left && glyphRect.right <= rect->right &&
+             glyphRect.bottom >= rect->bottom && glyphRect.bottom <= rect->top)) {
+            visible = true;
         }
-        if (vis) {
-            FUN_003b8ea0(scale, font, glyph, r, color);
+        if (visible) {
+            FUN_003b8ea0(scale, font, glyph, &glyphRect, color);
         }
-        s32 adv;
-        if (FUN_002625d8((u8*)font) == 0) {
-            adv = FUN_003e5d88(FUN_002615d0(font));
+        s32 advance;
+        if (Font_IsProportional(font) == 0) {
+            advance = Font_GetMaxGlyphWidth(font);
         } else {
-            adv = g[1];
+            advance = glyph->m_nWidth;
         }
-        f32 sx5 = FUN_00262578((u8*)font);
-        f32 ar5 = FUN_00262580();
-        x = (s32)((f32)x - FloorF(-((f32)adv * sx5 * ar5)));
+        f32 scaleX5 = Font_GetScale(font);
+        f32 aspect5 = Font_GetAspectScale();
+        x = (s32)((f32)x - FloorF(-((f32)advance * scaleX5 * aspect5)));
     }
     return x;
 }
@@ -4526,11 +4624,10 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261600);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00261a58(void* font, u16 ch, s32 x, s32 y, void* color, f32* rect) {
-    void* f = FUN_002615d0(font);
-    if (f != NULL) {
-        void* glyph = FUN_003e5d98(f, ch);
-        x = FUN_00261600(1.0f, font, glyph, x, y, color, rect);
+s32 Font_RenderChar(CFontData* font, u16 ch, s32 x, s32 y, CRGBA* color, CRect* rect) {
+    if (Font_GetFontData(font) != NULL) {
+        CFontGlyph* glyph = Font_FindLetterGlyph(font, ch);
+        x = Font_RenderGlyph(1.0f, font, glyph, x, y, color, rect);
     }
     return x;
 }
@@ -4539,13 +4636,12 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261a58);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00261af8(void* font, u16 ch, s32 x, s32 y, void* color, f32* rect) {
-    void* f = FUN_002615d0(font);
-    if (f != NULL) {
-        s8 c = (s8)ch;
-        f32 sc = (c == 'X' || c == 'O' || c == 'T' || c == 'S') ? 1.33f : 1.0f;
-        void* glyph = FUN_003e5e58(f, ch);
-        x = FUN_00261600(sc, font, glyph, x, y, color, rect);
+s32 Font_RenderButtonGlyph(CFontData* font, u16 ch, s32 x, s32 y, CRGBA* color, CRect* rect) {
+    if (Font_GetFontData(font) != NULL) {
+        s8 character = (s8)ch;
+        f32 scale = (character == 'X' || character == 'O' || character == 'T' || character == 'S') ? 1.33f : 1.0f;
+        CFontGlyph* glyph = Font_FindButtonGlyph(font, ch);
+        x = Font_RenderGlyph(scale, font, glyph, x, y, color, rect);
     }
     return x;
 }
@@ -4554,54 +4650,57 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261af8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s32 wrap, s32 noColor) {
-    s32 dummy = 0;
-    void* dropCol = (void*)FUN_00262ce0((u8*)font);
-    if (FUN_00262cc8((u8*)font) != 0) {
-        FUN_003b9390(font, rect, dropCol, FUN_00262cd0((u8*)font));
+void Font_RenderString(CFontData* font, s16* str, s32 x, s32 y, CRGBA* color, CRect* rect, s32 wrap, s32 noColor) {
+    s32 characterCount = 0;
+    u32 shadowOffset = Font_GetShadowOffset(font);
+    if (Font_IsShadowEnabled(font) != 0) {
+        FUN_003b9390(font, rect, shadowOffset, Font_GetShadowColor(font));
     }
-    if (FUN_00262c98((u8*)font) != 0) {
-        FUN_003b9418(font, rect, dropCol, FUN_00262ca0((u8*)font));
+    if (Font_IsOutlineEnabled(font) != 0) {
+        FUN_003b9418(font, rect, shadowOffset, Font_GetOutlineColor(font));
     }
     FUN_003b8dc8(font, rect);
     FUN_003b8ce8(font);
-    FUN_00262550((u8*)font, (u32*)color);
-    s32 curX = x;
-    if ((FUN_002625e8((u8*)font) & 1) != 0) {
-        curX = (s32)rect[0];
-    } else if ((FUN_002625e8((u8*)font) & 2) != 0) {
-        s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
-        curX = (s32)(rect[0] + ((rect[2] - rect[0]) * 0.5f - (f32)(lw / 2)));
-    } else if ((FUN_002625e8((u8*)font) & 4) != 0) {
-        if (FUN_003e5f60(FUN_002615d0(font)) == 0) {
-            f32 r2[4];
-            r2[0] = rect[0]; r2[1] = rect[1];
-            r2[2] = rect[2] + 5.0f; r2[3] = rect[3];
-            FUN_003b8dc8(font, r2);
+    Font_SetRenderColor(font, color);
+    s32 currentX = x;
+    if ((Font_GetJustify(font) & 1) != 0) {
+        currentX = (s32)rect->left;
+    } else if ((Font_GetJustify(font) & 2) != 0) {
+        s32 lineWidth = Font_MeasureString(font, str, &characterCount, (s32)rect->left, rect, wrap);
+        currentX = (s32)(rect->left + ((rect->right - rect->left) * 0.5f - (f32)(lineWidth / 2)));
+    } else if ((Font_GetJustify(font) & 4) != 0) {
+        if (Font_GetFontDataFlag(font) == 0) {
+            CRect adjustedRect;
+            adjustedRect.left = rect->left;
+            adjustedRect.top = rect->top;
+            adjustedRect.right = rect->right + 5.0f;
+            adjustedRect.bottom = rect->bottom;
+            FUN_003b8dc8(font, &adjustedRect);
         }
-        s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
-        curX = (s32)(rect[2] - (f32)lw);
+        s32 lineWidth = Font_MeasureString(font, str, &characterCount, (s32)rect->left, rect, wrap);
+        currentX = (s32)(rect->right - (f32)lineWidth);
     }
-    s32 numLines = FUN_00262ac0(font, str, curX, rect, wrap);
-    if ((FUN_002625e8((u8*)font) & 8) != 0) {
-        y = (s32)rect[3];
-    } else if ((FUN_002625e8((u8*)font) & 0x10) != 0) {
-        s32 lh = FUN_003e5d90(FUN_002615d0(font));
-        f32 sx = FUN_00262578((u8*)font);
-        f32 h = FloorF(-((f32)lh * sx));
-        y = (s32)(rect[3] + ((rect[1] - rect[3]) * 0.5f - (f32)numLines * (-h) * 0.5f));
-    } else if ((FUN_002625e8((u8*)font) & 0x20) != 0) {
-        s32 lh = FUN_003e5d90(FUN_002615d0(font));
-        f32 sx = FUN_00262578((u8*)font);
-        f32 h = FloorF(-((f32)lh * sx));
-        y = (s32)(rect[1] - (f32)numLines * (-h));
+    s32 numLines = Font_CountLines(font, str, currentX, rect, wrap);
+    if ((Font_GetJustify(font) & 8) != 0) {
+        y = (s32)rect->bottom;
+    } else if ((Font_GetJustify(font) & 0x10) != 0) {
+        s32 lineHeight = Font_GetLineHeight(font);
+        f32 scaleX = Font_GetScale(font);
+        f32 lineStep = FloorF(-((f32)lineHeight * scaleX));
+        y = (s32)(rect->bottom + ((rect->top - rect->bottom) * 0.5f
+                                   - (f32)numLines * (-lineStep) * 0.5f));
+    } else if ((Font_GetJustify(font) & 0x20) != 0) {
+        s32 lineHeight = Font_GetLineHeight(font);
+        f32 scaleX = Font_GetScale(font);
+        f32 lineStep = FloorF(-((f32)lineHeight * scaleX));
+        y = (s32)(rect->top - (f32)numLines * (-lineStep));
     }
     while (*str != 0) {
         s16 tag = FUN_00262370(font, str);
-        s8 prevCh = 0;
+        s8 previousChar = 0;
         if (tag == 0) {
-            curX = FUN_00261a58(font, *str, curX, y, FUN_00262568((u8*)font), rect);
-            prevCh = (s8)*str;
+            currentX = Font_RenderChar(font, *str, currentX, y, Font_GetRenderColor(font), rect);
+            previousChar = (s8)*str;
             str++;
         } else {
             str += 3;
@@ -4609,53 +4708,54 @@ void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s3
             case 'Y': case 'b': case 'g': case 'h': case 'l':
             case 'p': case 'r': case 't': case 'w': case 'y':
                 if (noColor == 0) {
-                    FUN_00262398(font, tag);
+                    Font_ApplyColorTag(font, tag);
                 }
                 break;
             case 'n': {
-                if ((FUN_002625e8((u8*)font) & 1) != 0) {
-                    curX = (s32)rect[0];
-                } else if ((FUN_002625e8((u8*)font) & 2) != 0) {
-                    s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
-                    curX = (s32)(rect[0] + ((rect[2] - rect[0]) * 0.5f - (f32)(lw / 2)));
-                } else if ((FUN_002625e8((u8*)font) & 4) != 0) {
-                    s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
-                    curX = (s32)(rect[2] - (f32)lw);
+                if ((Font_GetJustify(font) & 1) != 0) {
+                    currentX = (s32)rect->left;
+                } else if ((Font_GetJustify(font) & 2) != 0) {
+                    s32 lineWidth = Font_MeasureString(font, str, &characterCount, (s32)rect->left, rect, wrap);
+                    currentX = (s32)(rect->left + ((rect->right - rect->left) * 0.5f - (f32)(lineWidth / 2)));
+                } else if ((Font_GetJustify(font) & 4) != 0) {
+                    s32 lineWidth = Font_MeasureString(font, str, &characterCount, (s32)rect->left, rect, wrap);
+                    currentX = (s32)(rect->right - (f32)lineWidth);
                 } else {
-                    curX = x;
+                    currentX = x;
                 }
-                s32 lh = FUN_003e5d90(FUN_002615d0(font));
-                f32 sx = FUN_00262578((u8*)font);
-                y = (s32)((f32)y - FloorF(-((f32)lh * sx)));
+                s32 lineHeight = Font_GetLineHeight(font);
+                f32 scaleX = Font_GetScale(font);
+                y = (s32)((f32)y - FloorF(-((f32)lineHeight * scaleX)));
                 break;
             }
             default:
-                if (FUN_003e5e58(FUN_002615d0(font), tag) != NULL) {
-                    u8* col = FUN_00262568((u8*)font);
-                    u8 white[16];
-                    RGBA_Make(white, 0xFF, 0xFF, 0xFF, col[3]);
-                    curX = FUN_00261af8(font, tag, curX, y, white, rect);
+                if (Font_FindButtonGlyph(font, static_cast<u16>(tag)) != NULL) {
+                    CRGBA* textColor = Font_GetRenderColor(font);
+                    CRGBA whiteColor;
+                    RGBA_Make(&whiteColor, 0xFF, 0xFF, 0xFF, textColor->a);
+                    currentX = Font_RenderButtonGlyph(font, static_cast<u16>(tag), currentX, y,
+                                                      &whiteColor, rect);
                 }
                 break;
             }
         }
-        if (wrap != 0 && prevCh == ' ') {
-            s32 ww = FUN_002625f0(font, str, NULL);
-            if ((f32)(curX + ww) > rect[2]) {
-                if ((FUN_002625e8((u8*)font) & 1) != 0) {
-                    curX = (s32)rect[0];
-                } else if ((FUN_002625e8((u8*)font) & 2) != 0) {
-                    s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
-                    curX = (s32)(rect[0] + ((rect[2] - rect[0]) * 0.5f - (f32)(lw / 2)));
-                } else if ((FUN_002625e8((u8*)font) & 4) != 0) {
-                    s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
-                    curX = (s32)(rect[2] - (f32)lw);
+        if (wrap != 0 && previousChar == ' ') {
+            s32 wordWidth = Font_GetStringWidth(font, str, NULL);
+            if ((f32)(currentX + wordWidth) > rect->right) {
+                if ((Font_GetJustify(font) & 1) != 0) {
+                    currentX = (s32)rect->left;
+                } else if ((Font_GetJustify(font) & 2) != 0) {
+                    s32 lineWidth = Font_MeasureString(font, str, &characterCount, (s32)rect->left, rect, wrap);
+                    currentX = (s32)(rect->left + ((rect->right - rect->left) * 0.5f - (f32)(lineWidth / 2)));
+                } else if ((Font_GetJustify(font) & 4) != 0) {
+                    s32 lineWidth = Font_MeasureString(font, str, &characterCount, (s32)rect->left, rect, wrap);
+                    currentX = (s32)(rect->right - (f32)lineWidth);
                 } else {
-                    curX = x;
+                    currentX = x;
                 }
-                s32 lh = FUN_003e5d90(FUN_002615d0(font));
-                f32 sx = FUN_00262578((u8*)font);
-                y = (s32)((f32)y - FloorF(-((f32)lh * sx)));
+                s32 lineHeight = Font_GetLineHeight(font);
+                f32 scaleX = Font_GetScale(font);
+                y = (s32)((f32)y - FloorF(-((f32)lineHeight * scaleX)));
             }
         }
     }
@@ -4679,46 +4779,61 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262370);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00262398(void* font, s32 tag) {
-    u8 col[16];
+void Font_ApplyColorTag(CFontData* font, s32 tag) {
+    u8 red;
+    u8 green;
+    u8 blue;
+    volatile u8 alpha;
+    CRGBA color;
     switch (tag) {
     case 'Y':
     case 'y':
-        RGBA_Make(col, 0xED, 0x82, 0xB4, FUN_00262568((u8*)font)[3]);
+        alpha = Font_GetRenderColor(font)->a;
+        red = 0xED; green = 0x82; blue = 0xB4;
         break;
     case 'b':
-        RGBA_Make(col, 0x4D, 0x9B, 0xD2, FUN_00262568((u8*)font)[3]);
+        alpha = Font_GetRenderColor(font)->a;
+        red = 0x4D; green = 0x9B; blue = 0xD2;
         break;
     case 'g':
-        RGBA_Make(col, 0x4B, 0x97, 0x4B, FUN_00262568((u8*)font)[3]);
+        alpha = Font_GetRenderColor(font)->a;
+        red = 0x4B; green = 0x97; blue = 0x4B;
         break;
     case 'h':
-        RGBA_Make(col, 0x1E, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
+        alpha = Font_GetRenderColor(font)->a;
+        red = 0x1E; green = 0xFF; blue = 0xFF;
         break;
     case 'l':
-        RGBA_Make(col, 0, 0, 0, FUN_00262568((u8*)font)[3]);
+        alpha = Font_GetRenderColor(font)->a;
+        red = 0; green = 0; blue = 0;
         break;
     case 'p':
-        RGBA_Make(col, 0x97, 0x52, 0xC5, FUN_00262568((u8*)font)[3]);
+        alpha = Font_GetRenderColor(font)->a;
+        red = 0x97; green = 0x52; blue = 0xC5;
         break;
     case 'r':
         if (D_00487480 != 0) {
-            RGBA_Make(col, 0xED, 0x82, 0xB4, FUN_00262568((u8*)font)[3]);
+            alpha = Font_GetRenderColor(font)->a;
+            red = 0xED; green = 0x82; blue = 0xB4;
         } else {
-            RGBA_Make(col, 0xAE, 0, 0, FUN_00262568((u8*)font)[3]);
+            alpha = Font_GetRenderColor(font)->a;
+            red = 0xAE; green = 0; blue = 0;
         }
         break;
     case 't':
-        RGBA_Make(col, 0x1E, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
-        FUN_00262550((u8*)font, (u32*)col);
+        alpha = Font_GetRenderColor(font)->a;
+        RGBA_Make(&color, 0x1E, 0xFF, 0xFF, alpha);
+        Font_SetRenderColor(font, &color);
         return;
     case 'w':
-        RGBA_Make(col, 0xFF, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
+        alpha = Font_GetRenderColor(font)->a;
+        red = 0xFF; green = 0xFF; blue = 0xFF;
         break;
     default:
         return;
     }
-    FUN_00262550((u8*)font, (u32*)col);
+    RGBA_Make(&color, red, green, blue, alpha);
+    Font_SetRenderColor(font, &color);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262398);
@@ -4729,8 +4844,8 @@ struct CRGBA_s {
 };
 
 #ifdef NON_MATCHING
-void FUN_00262550(u8* font, u32* color) {
-    *(CRGBA_s*)(font + 0x1C) = *(CRGBA_s*)color;
+void Font_SetRenderColor(CFontData* font, CRGBA* color) {
+    font->m_color = *color;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262550);
