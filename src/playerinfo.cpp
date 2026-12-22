@@ -1286,6 +1286,22 @@ static inline f32 GetHeadingInline(u8* ent) {
 }
 #endif
 
+#ifdef NON_MATCHING
+CVectorPad* FindPlayerCentreOfWorldForPlayer(s32 playerId) __asm__("FUN_0024a458");
+CVectorPad* FindPlayerCentreOfWorldForPlayer(s32 playerId) {
+    if (D_0048A9A4 != 0) {
+        return &TheCamera.m_matrix.pos;
+    }
+    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[playerId];
+    if (player->m_pRemoteVehicle != NULL) {
+        return &player->m_pRemoteVehicle->m_matrix.pos;
+    }
+    if (FUN_0024a2d0() == NULL) {
+        return &player->m_pPed->m_matrix.pos;
+    }
+    return &((CVehicle*)FUN_0024a2d0())->m_matrix.pos;
+}
+#else
 void* FUN_0024a458(s32 idx) {
     u8* ent;
     if (D_0048A9A4 != 0) {
@@ -1303,6 +1319,7 @@ void* FUN_0024a458(s32 idx) {
     }
     return ent + 0x30;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (v0 vs v1 register diff only)
@@ -1337,6 +1354,17 @@ f32 FUN_0024a568(void) {
     return GetHeadingInline(slots[D_004CD128].ped);
 }
 
+#ifdef NON_MATCHING
+bool IsPlayerWasted(const CPlayerInfo* player) __asm__("FUN_0024a650");
+bool IsPlayerWasted(const CPlayerInfo* player) {
+    return player->m_WBState == WBSTATE_WASTED;
+}
+
+bool IsPlayerBusted(const CPlayerInfo* player) __asm__("FUN_0024a660");
+bool IsPlayerBusted(const CPlayerInfo* player) {
+    return player->m_WBState == WBSTATE_BUSTED;
+}
+#else
 s32 FUN_0024a650(u8* p) {
     return *(u8*)(p + 0xE0) == 1;
 }
@@ -1344,6 +1372,7 @@ s32 FUN_0024a650(u8* p) {
 s32 FUN_0024a660(u8* p) {
     return *(u8*)(p + 0xE0) == 2;
 }
+#endif
 
 void FUN_0024a670(u8* p) {
     if (*(u8*)(p + 0xE0) == 0) {
