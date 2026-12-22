@@ -1569,17 +1569,38 @@ f32 FUN_0031f270(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+f32 CHud_GetRadarHeight(void) __asm__("FUN_0031f2c0");
+f32 CHud_GetRadarHeight(void) {
+    return 48.0f;
+}
+#else
 f32 FUN_0031f2c0(void) {
     return 48.0f;
 }
+#endif
 
+#ifdef NON_MATCHING
+f32 CHud_GetRadarX(void) __asm__("FUN_0031f2d0");
+f32 CHud_GetRadarX(void) {
+    return 28.0f;
+}
+#else
 f32 FUN_0031f2d0(void) {
     return 28.0f;
 }
+#endif
 
+#ifdef NON_MATCHING
+f32 CHud_GetRadarY(void) __asm__("FUN_0031f2e0");
+f32 CHud_GetRadarY(void) {
+    return 204.0f;
+}
+#else
 f32 FUN_0031f2e0(void) {
     return 204.0f;
 }
+#endif
 
 void FUN_0031f2f0(u8* hud) {
     if (*(s32*)(hud + 0x2C18) == 0) {
