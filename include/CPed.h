@@ -174,6 +174,7 @@ struct CAnimBlendHierarchy {
     CAnimBlendSequence* m_pSequences; // 0x00..0x03
     char m_szName[0x1C];        // 0x04..0x1F
     f32 m_fTotalTime;           // 0x20..0x23
+    void* m_pLink;              // 0x24..0x27
 };
 
 enum eAnimBlendAssociationFlags {

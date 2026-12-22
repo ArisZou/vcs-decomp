@@ -7,6 +7,7 @@
 #include "CAutomobile.h"
 #include "FrontendMenu.h"
 #include "CPed.h"
+#include "CAnimManager.h"
 #include "CPool.h"
 #include "RwTexture.h"
 #include "CPad.h"
@@ -1290,8 +1291,7 @@ extern "C" {
     void FUN_00224950(u64 param_1 = 0);
     void FUN_002249c8(u64 param_1 = 0);
     void FUN_00224ad0(u64 param_1 = 0);
-    u32 FUN_00224b90(u64 param_1 = 0);
-    void FUN_00224ce0(u64 param_1 = 0);
+    u32 statement(LexState* ls = 0) __asm__("FUN_00224b90");
     void FUN_00224d80(s32 param_1 = 0, u32 param_2 = 0);
     s32 FUN_00224d90(s32 param_1 = 0, u64 param_2 = 0);
     s32 FUN_00224e48(s32 param_1 = 0, u64 param_2 = 0);
@@ -9271,47 +9271,46 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00224ad0);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00224B88);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u32 FUN_00224b90(u64 param_1)
+u32 statement(LexState* ls)
 {
-  u8 *state = (u8 *)param_1;
-  u32 value = *(u32 *)(state + 4);
-  switch (*(u32 *)(state + 0xc)) {
-    case 0x102:
-      FUN_00224ad0(param_1);
+  s32 line = ls->linenumber;
+  switch (ls->t.token) {
+    case TK_BREAK:
+      breakstat(ls);
       return 1;
-    case 0x103:
-      luaX_next(reinterpret_cast<LexState*>(state));
-      FUN_00223b40(param_1);
-      check_match(reinterpret_cast<LexState*>(param_1), 0x106, 0x103, value);
+    case TK_DO:
+      luaX_next(ls);
+      block(ls);
+      check_match(ls, TK_END, TK_DO, line);
       return 0;
-    case 0x108:
-      FUN_00224478(param_1, (u64)value);
+    case TK_FOR:
+      forstat(ls, line);
       return 0;
-    case 0x109:
-      FUN_002248d8(param_1, (u64)value);
+    case TK_FUNCTION:
+      funcstat(ls, line);
       return 0;
-    case 0x10a:
-      FUN_002245b0(param_1, (u64)value);
+    case TK_IF:
+      ifstat(ls, line);
       return 0;
-    case 0x10c:
-      luaX_next(reinterpret_cast<LexState*>(state));
-      if (testnext(reinterpret_cast<LexState*>(state), 0x109) != 0) {
-        FUN_002246d8(param_1);
+    case TK_LOCAL:
+      luaX_next(ls);
+      if (testnext(ls, TK_FUNCTION) != 0) {
+        localfunc(ls);
       } else {
-        FUN_002247a0(param_1);
+        localstat(ls);
       }
       return 0;
-    case 0x110:
-      FUN_00224010(param_1, (u64)value);
+    case TK_REPEAT:
+      repeatstat(ls, line);
       return 0;
-    case 0x111:
-      FUN_002249c8(param_1);
+    case TK_RETURN:
+      retstat(ls);
       return 1;
-    case 0x115:
-      FUN_00223e00(param_1, (u64)value);
+    case TK_WHILE:
+      whilestat(ls, line);
       return 0;
     default:
-      FUN_00224950(param_1);
+      exprstat(ls);
       return 0;
   }
 }
@@ -9320,84 +9319,79 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00224b90);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00224ce0(u64 param_1)
+void chunk(LexState* ls)
 {
-  u8 *state = (u8 *)param_1;
-  s32 result = 0;
-  s32 count = *(s32 *)(state + 0x30) + 1;
-  *(s32 *)(state + 0x30) = count;
-  if (count >= 201) {
-    FUN_002f1f90(param_1, D_004AD1F8);
+  s32 status = 0;
+  ls->nestlevel++;
+  if (ls->nestlevel >= 201) {
+    luaX_syntaxerror(ls, reinterpret_cast<const char*>(D_004AD1F8));
   }
-  while (true) {
-    if (result != 0) {
-      break;
-    }
-    if (FUN_00223af0(*(s32 *)(state + 0xC)) != 0) {
-      break;
-    }
-    result = (s32)FUN_00224b90(param_1);
-    testnext(reinterpret_cast<LexState*>(state), 0x3B);
-    u8 *p = *(u8 **)(state + 0x1C);
-    *(u32 *)(p + 0x24) = *(u32 *)(p + 0x34);
+  while (status == 0 && block_follow(ls->t.token) == 0) {
+    status = (s32)statement(ls);
+    testnext(ls, ';');
+    ls->fs->freereg = ls->fs->nactvar;
   }
-  *(s32 *)(state + 0x30) = *(s32 *)(state + 0x30) - 1;
+  ls->nestlevel--;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00224ce0);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAnimManager::Init(CAnimManagerData* pData)
+{
+  m_pData = pData;
+}
+#else
 void FUN_00224d80(s32 param_1, u32 param_2)
 {
   *(u32 *)(param_1 + 0xc) = param_2;
   return;
 }
+#endif
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00224D88);
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-s32 FUN_00224d90(s32 param_1, u64 param_2)
+// Logic-verified against SLUS_215.90
+CAnimBlock* CAnimManager::GetAnimationBlock(const char* name)
 {
-  s64 lVar1;
-  s32 iVar2;
-  s32 iVar3;
-  s32 iVar4;
-  
-  iVar4 = 0;
-  iVar2 = *(s32 *)(param_1 + 0xc);
-  if (0 < *(s32 *)(iVar2 + 0x10148)) {
-    iVar3 = 0;
-    do {
-      lVar1 = StrCaseCmp(*(s32 *)(iVar2 + 0x10140) + iVar3,param_2);
-      if (lVar1 == 0) {
-        return *(s32 *)(*(s32 *)(param_1 + 0xc) + 0x10140) + iVar3;
-      }
-      iVar2 = *(s32 *)(param_1 + 0xc);
-      iVar4 = iVar4 + 1;
-      iVar3 = iVar3 + 0x30;
-    } while (iVar4 < *(s32 *)(iVar2 + 0x10148));
+  for (s32 i = 0; i < m_pData->m_numAnimBlocks; i++) {
+    if (StrCaseCmp(m_pData->m_animBlocks[i].m_name, name) == 0) {
+      return &m_pData->m_animBlocks[i];
+    }
   }
-  return 0;
+  return NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00224d90);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_00224e48(s32 param_1, u64 param_2)
+// Logic-verified against SLUS_215.90
+s32 CAnimManager::GetAnimationBlockIndex(const char* name)
 {
-  s32 iVar1;
-  s64 lVar2;
-  
-  lVar2 = FUN_00224d90(param_1, param_2);
-  if (lVar2 == 0) {
-    iVar1 = -1;
+  CAnimBlock* animBlock = GetAnimationBlock(name);
+  if (animBlock == NULL) {
+    return -1;
   }
-  else {
-    iVar1 = ((s32)lVar2 - *(s32 *)(*(s32 *)(param_1 + 0xc) + 0x10140)) * -0x55555555 >> 4;
-  }
-  return iVar1;
+  return (s32)(animBlock - m_pData->m_animBlocks);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00224e48);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CAnimBlendHierarchy* CAnimManager::GetAnimation(const char* name, CAnimBlock* animBlock)
+{
+  CAnimBlendHierarchy* anim = &m_pData->m_pAnimations[animBlock->m_firstIndex];
+  for (s32 i = 0; i < animBlock->m_numAnims; i++) {
+    if (StrCaseCmp(anim->m_szName, name) == 0) {
+      return anim;
+    }
+    anim++;
+  }
+  return NULL;
+}
+#else
 s32 FUN_00224ea0(s32 param_1, u64 param_2, s32 param_3)
 {
   s64 lVar1;
@@ -9418,6 +9412,7 @@ s32 FUN_00224ea0(s32 param_1, u64 param_2, s32 param_3)
   }
   return 0;
 }
+#endif
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00224F40);
 s32 FUN_00224f48(s32 param_1, s32 param_2)
