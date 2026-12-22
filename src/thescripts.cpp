@@ -1792,6 +1792,38 @@ void CTheScripts_AddToBuildingSwapArray(CBuilding* pBuilding, s32 oldModel, s32 
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256868);
 #endif
 
+#ifdef NON_MATCHING
+void CTheScripts_AddToInvisibilitySwapArray(CEntity* pEntity, s32 bVisible) __asm__("FUN_00256978");
+void CTheScripts_AddToInvisibilitySwapArray(CEntity* pEntity, s32 bVisible) {
+    CEntity** invisibilitySwapArray = reinterpret_cast<CEntity**>(D_00740AE8);
+    u16 i = 0;
+    bool found = false;
+    while (i < 52 && !found) {
+        if (invisibilitySwapArray[i] == pEntity) {
+            found = true;
+        } else {
+            i++;
+        }
+    }
+    if (found) {
+        if (bVisible != 0) {
+            invisibilitySwapArray[i] = NULL;
+        }
+    } else if (bVisible == 0) {
+        i = 0;
+        while (i < 52 && !found) {
+            if (invisibilitySwapArray[i] == NULL) {
+                found = true;
+            } else {
+                i++;
+            }
+        }
+        if (found) {
+            invisibilitySwapArray[i] = pEntity;
+        }
+    }
+}
+#else
 void FUN_00256978(void* entity, s32 bVisible) {
     u16 i = 0;
     bool found = false;
@@ -1820,6 +1852,7 @@ void FUN_00256978(void* entity, s32 bVisible) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CTheScripts_UndoBuildingSwaps(void) {
@@ -1839,6 +1872,19 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256a48);
 #endif
 
+#ifdef NON_MATCHING
+void CTheScripts_UndoEntityInvisibilitySettings(void) __asm__("FUN_00256b08");
+void CTheScripts_UndoEntityInvisibilitySettings(void) {
+    CEntity** invisibilitySwapArray = reinterpret_cast<CEntity**>(D_00740AE8);
+    for (u16 i = 0; i < 52; i++) {
+        CEntity* pEntity = invisibilitySwapArray[i];
+        if (pEntity != NULL) {
+            pEntity->m_bUsesCollision = 1;
+            invisibilitySwapArray[i] = NULL;
+        }
+    }
+}
+#else
 void FUN_00256b08(void) {
     for (u16 i = 0; i < 52; i++) {
         u32 entity = D_00740AE8[i];
@@ -1848,6 +1894,7 @@ void FUN_00256b08(void) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CRunningScript_CollectLocateParameters(CRunningScript* script, u32* pIp, s32 b3d) {
