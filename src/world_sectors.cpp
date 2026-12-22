@@ -3955,15 +3955,34 @@ void WorldSectors_CancelLoad(WorldSectors* ws, s32 unload) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002418f0);
 #endif
 
+#ifdef NON_MATCHING
+void WorldSectors_Noop1(void) __asm__("FUN_002419c8");
+void WorldSectors_Noop1(void) {
+}
+#else
 extern "C" void FUN_002419c8(void) {
 }
+#endif
 
+#ifdef NON_MATCHING
+void WorldSectors_Noop2(void) __asm__("FUN_002419d0");
+void WorldSectors_Noop2(void) {
+}
+#else
 extern "C" void FUN_002419d0(void) {
 }
+#endif
 
+#ifdef NON_MATCHING
+void WorldSectors_SetFlag2(WorldSectors* ws) __asm__("FUN_002419d8");
+void WorldSectors_SetFlag2(WorldSectors* ws) {
+    ws->m_270 |= 2;
+}
+#else
 extern "C" void FUN_002419d8(void* p) {
     *(u32*)((u8*)p + 0x270) |= 2;
 }
+#endif
 
 extern "C" void FUN_002419e8(void* p) {
     *(u32*)((u8*)p + 0x270) |= 1;
