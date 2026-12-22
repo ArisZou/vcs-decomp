@@ -524,8 +524,12 @@ extern "C" {
     s32 FUN_00220778(void*, void*, s32);
     void FUN_0021fa38(void*, s32, s32, void*);
     void FUN_0023bf70(void*);
+    void WorldSectors_ResolveBuildingPointers(WorldSectors* ws) __asm__("FUN_0023bf70");
     void WorldSectors_UpdateFocus(void* p, CVector4* pos) __asm__("FUN_0023c188");
+    void FUN_0023c528(void);
+    void WorldSectors_Noop(void) __asm__("FUN_0023c528");
     void FUN_0023c6b0(void*);
+    void WorldSectors_FlushAndTick(void* p) __asm__("FUN_0023c6b0");
     void WorldSectors_UnloadWorld(WorldSectors* ws) __asm__("FUN_0023ce30");
     u32 FUN_002bc1a8(void*);
     CVectorPad FUN_0024a060(u8**);
@@ -1304,6 +1308,18 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023bf38);
 
 struct DummyBuilding { u8 pad[0x60]; };
 
+#ifdef NON_MATCHING
+void WorldSectors_ResolveBuildingPointers(WorldSectors* ws) {
+    CPool* pool = CPools::GetBuildingPool();
+    WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+    for (s32 i = 0; i < world->m_nBuildings; i++) {
+        WorldSectorBuilding* building = &world->m_pBuildings[i];
+        s32 slotIdx = static_cast<s32>(reinterpret_cast<u32>(building->m_pInstance));
+        building->m_pInstance = reinterpret_cast<u8*>(pool->GetSlot<DummyBuilding>(slotIdx));
+        world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+    }
+}
+#else
 extern "C" void FUN_0023bf70(void* p) {
     CPool* pool = D_00487A9C;
     u8* obj = *(u8**)((u8*)p + 0x1c);
@@ -1313,6 +1329,7 @@ extern "C" void FUN_0023bf70(void* p) {
         obj = *(u8**)((u8*)p + 0x1c);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void WorldSectors_ApplyCellDescriptor(void* p, void* info, u32 flags) {
@@ -1458,8 +1475,13 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c188);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023C520);
 
+#ifdef NON_MATCHING
+void WorldSectors_Noop(void) {
+}
+#else
 extern "C" void FUN_0023c528(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 void WorldSectors_TickCellTimers(void* p) {
@@ -1522,6 +1544,15 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c5b0);
 
 extern "C" void FUN_003cd8a0(void* p);
 
+#ifdef NON_MATCHING
+void WorldSectors_FlushAndTick(void* p) {
+    FUN_003cd8a0(p);
+    for (s32 i = 2; i >= 0; i--) {
+        WorldSectors_TickCellTimers(p);
+        WorldSectors_FlushQueue(p);
+    }
+}
+#else
 extern "C" void FUN_0023c6b0(void* p) {
     FUN_003cd8a0(p);
     for (int i = 2; i >= 0; i--) {
@@ -1529,6 +1560,7 @@ extern "C" void FUN_0023c6b0(void* p) {
         WorldSectors_FlushQueue(p);
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 extern "C" void FUN_0023c700(void) {
