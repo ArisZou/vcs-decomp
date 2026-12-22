@@ -263,6 +263,23 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CPointLights_AddLight": ("FUN_0040e1d0", ["AddPointLight"]),
     "CPed_SetCurrentWeapon": ("FUN_00200238", []),
     "CPed_SetLookFlag": ("FUN_001f0d68", []),
+    # --- Batch 14 ---
+    "TheCamera_m_matrix_pos_x": ("D_006F4500", []),
+    "ms_nGameClockSeconds": ("D_004CD2C4", []),
+    "CGame_nastyGame": ("D_00489F80", []),
+    "gpEmpireMgr": ("D_0048F050", []),
+    "gpEmpireHudList": ("D_0048F370", []),
+    "gStreamingHeap": ("D_0051F420", []),
+    "GsRegQueueCount": ("D_00488308", []),
+    "CCamera_IsSphereVisible": ("FUN_003816f8", []),
+    "CPed_ClearLookFlag": ("FUN_001f0e48", []),
+    "CPed_RestorePreviousState": ("FUN_00392f10", []),
+    "CDarkel_FrenzyOnGoing": ("FUN_002a9e08", []),
+    "CPed_SetWaitState": ("FUN_0020ed50", []),
+    "CTheZones_GetLevelFromPosition": ("FUN_00367880", []),
+    "AsciiToUnicode": ("FUN_001a7660", []),
+    "CPool_GetIndex": ("FUN_00478928", []),
+    "Tan": ("FUN_0044a3c0", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
