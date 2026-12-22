@@ -1557,11 +1557,24 @@ void FrontendPage_ResetSelectionWidgets(FrontendPage* page) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce260);
 #endif
 
+void FrontendPage_FocusDefaultWidget(FrontendPage* page)
+    __asm__("FUN_003ce330");
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FrontendPage_FocusDefaultWidget(FrontendPage* page) {
+    typedef void (*FocusFn)(CFrontendWidget*, s32);
+    CFrontendWidget* item = static_cast<CFrontendWidget*>(
+        FUN_003ce150(page, &page->m_sSubName));
+    page->m_pFocusedItem = item;
+    ((FocusFn)item->m_vtable[0x3C / 4])(item, 6);
+}
+#else
 void FUN_003ce330(u8* self) {
     u8* obj = (u8*)FUN_003ce150(self, self + 0x1C);
     *(void**)(self + 0x3C) = obj;
     ((void (*)(void*, s32))(*(void***)(obj + 0x28))[0x3C / 4])(obj, 6);
 }
+#endif
 
 void FrontendPage_FocusWidgetByName(FrontendPage* page, FXString* name)
     __asm__("FUN_003ce370");
@@ -2090,6 +2103,16 @@ void FrontendEffect_Destroy(FrontendEffect* self, u64 flags) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cf9d8);
 #endif
 
+CVectorPad* FrontendEffect_GetPosition(CVectorPad* out, FrontendEffect* self)
+    __asm__("FUN_003cfa80");
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CVectorPad* FrontendEffect_GetPosition(CVectorPad* out, FrontendEffect* self) {
+    FUN_003cfae0(self);
+    *out = self->m_vec30;
+    return out;
+}
+#else
 CVectorPad* FUN_003cfa80(CVectorPad* out, CMenuWidget* self) {
     FUN_003cfae0(self);
     CVectorPad* vec = (CVectorPad*)((char*)self + 0x30);
@@ -2099,6 +2122,7 @@ CVectorPad* FUN_003cfa80(CVectorPad* out, CMenuWidget* self) {
     out->pad = vec->pad;
     return out;
 }
+#endif
 __asm__(".balign 8\n");
 
 void FrontendEffect_UpdatePosition(FrontendEffect* self) __asm__("FUN_003cfae0");
@@ -2144,6 +2168,22 @@ u8* func_003CFCD0(u8* dst, u8* src) {
     return dst;
 }
 
+CVectorPad* FrontendEffect_GetEntityVelocity(CVectorPad* out, FrontendEffect* self)
+    __asm__("func_003CFCE8");
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CVectorPad* FrontendEffect_GetEntityVelocity(CVectorPad* out, FrontendEffect* self) {
+    CPhysical* ent = static_cast<CPhysical*>(self->m_pEntity);
+    if (ent != NULL && (self->m_nFlags50 & 0x800000000ULL)) {
+        *out = ent->m_vecMoveSpeed;
+    } else {
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
+    }
+    return out;
+}
+#else
 CVectorPad* func_003CFCE8(CVectorPad* out, CMenuWidget* self) {
     u8* p = (u8*)self->m_pUnk14;
     if (p != NULL && (self->m_nFlags & 0x800000000ULL)) {
@@ -2159,6 +2199,7 @@ CVectorPad* func_003CFCE8(CVectorPad* out, CMenuWidget* self) {
     }
     return out;
 }
+#endif
 __asm__(".balign 8\n");
 
 f32 FUN_003cfd48(CMenuWidget* self) {
