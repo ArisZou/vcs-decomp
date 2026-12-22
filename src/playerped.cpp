@@ -526,17 +526,36 @@ extern "C" void FUN_0022fe38(s32 playerIndex) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void ReactivatePlayerPed(s32 playerIndex) __asm__("FUN_0022fe88");
+extern "C" void ReactivatePlayerPed(s32 playerIndex) {
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    CPlayerPed* ped = players[playerIndex].m_pPed;
+    FUN_0018f8f8(ped);
+    ped->m_nPlayerFlagsCC8 &= ~0x80000000000000ULL;
+}
+#else
 extern "C" void FUN_0022fe88(s32 playerIndex) {
     FUN_0018f8f8(*(void**)(D_004E4910 + playerIndex * 0x190));
     u8* ped = *(u8**)(D_004E4910 + playerIndex * 0x190);
     *(u64*)(ped + 0xCC8) &= ~0x80000000000000ULL;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void RemovePlayerPedFromMission(CPlayerPed* ped) __asm__("FUN_0022fef0");
+extern "C" void RemovePlayerPedFromMission(CPlayerPed* ped) {
+    if (ped->m_pPlayerData != NULL) {
+        FUN_0032aa78(reinterpret_cast<u8*>(ped->m_pPlayerData) + 4, ped);
+    }
+}
+#else
 extern "C" void FUN_0022fef0(u8* ped) {
     if (*(void**)(ped + 0xCEC) != NULL) {
         FUN_0032aa78(*(u8**)(ped + 0xCEC) + 4, ped);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 namespace {
@@ -661,9 +680,16 @@ asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0022ff20);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" CPad* GetPlayerPad(void) __asm__("FUN_00230328");
+extern "C" CPad* GetPlayerPad(void) {
+    return static_cast<CPad*>(FUN_002852a8(0));
+}
+#else
 extern "C" void* FUN_00230328(void) {
     return FUN_002852a8(0);
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPlayerPed::UpdatePartnerPed(void) {
