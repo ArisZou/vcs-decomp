@@ -262,11 +262,20 @@ s32 FUN_002b3c60(u8 surfaceType);
 s32 FUN_002b3c80(s16 gangId);
 #endif
 CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) __asm__("FUN_002b3ca0");
+#ifdef NON_MATCHING
+s32 CPopulation_CanGeneratePeds(void) __asm__("FUN_002b4208");
+#else
 s32 FUN_002b4208(void);
+#endif
 void CPopulation_UpdatePedCount(s32 pedType, bool decrease) __asm__("FUN_002b4210");
 f32 CPopulation_PedCreationDistMultiplier(void) __asm__("FUN_002b44c8");
+#ifdef NON_MATCHING
+bool CPopulation_IsSunbather(s32 model) __asm__("FUN_002b4588");
+bool CPopulation_IsSkate(s32 model) __asm__("FUN_002b4590");
+#else
 s32 FUN_002b4588(s32 model);
 s32 FUN_002b4590(s32 model);
+#endif
 s32 FUN_002b4598(s32 model);
 s32 CPopulation_ComputeRandomisedGangSize(void) __asm__("FUN_002b45c8");
 void CPopulation_PlaceGangMembers(s32 pedType, s32 pedAmount, const CVector& coors) __asm__("FUN_002b4600");
@@ -366,7 +375,7 @@ INCLUDE_ASM("asm/nonmatchings/population", func_002AFE78);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CPopulation_Update(s32 addPeds) {
-    FUN_002b4208();
+    CPopulation_CanGeneratePeds();
     CPopulation_ManagePopulation();
     CPopulation_RemovePedsIfThePoolGetsFull();
     if (D_004CD3BA != 0) {
@@ -1089,7 +1098,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         }
 
         bool isSunbather = false;
-        if (FUN_002b4588(model)) {
+        if (CPopulation_IsSunbather(model)) {
             CVector testPos = spawnPos;
             testPos.z += 2.0f;
             CColPoint colPoint;
@@ -1388,7 +1397,7 @@ s32 CPopulation_ChooseCivilianOccupation(s32 group) {
             tries++;
             D_0051CFC0 = (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32);
             model = D_00488014Groups[group].m_nModels[D_0051CFC0];
-            if (!FUN_002b4588(model)) {
+            if (!CPopulation_IsSunbather(model)) {
                 return model;
             }
         } while (tries < 8);
@@ -1414,7 +1423,7 @@ s32 CPopulation_ChooseNextCivilianOccupation(s32 group) {
             }
             tries++;
             model = D_00488014Groups[group].m_nModels[D_0051CFC0];
-            if (!FUN_002b4588(model)) {
+            if (!CPopulation_IsSunbather(model)) {
                 return model;
             }
         } while (tries < 16);
@@ -1714,9 +1723,15 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3ca0);
 
 INCLUDE_ASM("asm/nonmatchings/population", func_002B4200);
 
+#ifdef NON_MATCHING
+s32 CPopulation_CanGeneratePeds(void) {
+    return 1;
+}
+#else
 s32 FUN_002b4208(void) {
     return 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump-table rodata labels in INCLUDE_ASM)
@@ -1864,13 +1879,27 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b44c8);
 #endif
 
+#ifdef NON_MATCHING
+bool CPopulation_IsSunbather(s32 model) {
+    (void)model;
+    return false;
+}
+#else
 s32 FUN_002b4588(s32 model) {
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+bool CPopulation_IsSkate(s32 model) {
+    (void)model;
+    return false;
+}
+#else
 s32 FUN_002b4590(s32 model) {
     return 0;
 }
+#endif
 
 s32 FUN_002b4598(s32 model) {
     if (model == 0x1F || model == 0x32 || model == 0x4C) {
