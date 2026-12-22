@@ -12,11 +12,11 @@ extern "C" {
     extern void* D_00490FF8;
     extern u8 D_006EDEC0[];
     extern CPtrNodeDoubleLink* D_004E4AA0;
-    extern f32 D_004CD110;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u16 D_00486468;
-    extern CBaseModelInfo** D_00486518;
-    extern s32 D_004CD10C;
+    extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 D_00487A6C;
     extern u8 D_004CD2D5;
     extern f32 D_004887BC;
@@ -32,13 +32,13 @@ extern "C" {
     void FUN_003c22e0(void* self);
     void FUN_003c26a0(void* self, s32 inChrg);
     void FUN_00356288(CPhysical* self, f32 x, f32 y, f32 z);
-    void FUN_003562c0(CPhysical* self, CVectorPad* v);
+    void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* v) __asm__("FUN_003562c0");
     void FUN_001943b8(void);
     void FUN_002bf1a8(CRect* r);
     s32 FUN_0034fd60(CPhysical* self, CEntity* other);
     s32 FUN_00354dd8(CPhysical* self, CEntity* other);
     s32 FUN_003537e0(CPhysical* self, CEntity* other);
-    CPhysical* FUN_0024a2d0(void);
+    CPhysical* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 FUN_001908c0(void* start, void* end, void* colPoint, void* colEnt, s32 b, s32 v, s32 p, s32 o);
     f32 FUN_0044aa28(f32 base, f32 exp);
     f32 FUN_0044a008(f32 x);
@@ -634,7 +634,7 @@ void CPhysical::ApplyMoveSpeedBase() {
     if ((PhysFlags64(this) & 0xC000000000000000ULL) != 0) {
         SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
     } else {
-        f32 dt = D_004CD110;
+        f32 dt = ms_fTimeStep;
         m_matrix.pos.x += m_vecFrictionMoveSpeed.x * dt;
         m_matrix.pos.y += m_vecFrictionMoveSpeed.y * dt;
         m_matrix.pos.z += m_vecFrictionMoveSpeed.z * dt;
@@ -650,11 +650,11 @@ void CPhysical::ApplyGravity() {
         return;
     }
 
-    if (D_00487A6C == 0 || FUN_0024a2d0() != this) {
+    if (D_00487A6C == 0 || FindPlayerVehicle() != this) {
         CVectorPad v;
         v.x = m_vecFrictionMoveSpeed.x;
         v.y = m_vecFrictionMoveSpeed.y;
-        v.z = m_vecFrictionMoveSpeed.z - D_004CD110 * 0.008f;
+        v.z = m_vecFrictionMoveSpeed.z - ms_fTimeStep * 0.008f;
         SetFrictionMoveSpeed(v);
         return;
     }
@@ -691,7 +691,7 @@ void CPhysical::ApplyGravity() {
         D_006F2B60.pad = colPoint.m_vecNormal.pad;
     }
 
-    f32 t = D_004CD110 * 0.5f;
+    f32 t = ms_fTimeStep * 0.5f;
     if (t < 0.05f) {
         t = 0.05f;
     } else if (t >= 0.8f) {
@@ -717,9 +717,9 @@ void CPhysical::ApplyGravity() {
     }
 
     CVectorPad newVel;
-    newVel.x = m_vecFrictionMoveSpeed.x - D_004CD110 * (D_006F2B40.x * 0.008f);
-    newVel.y = m_vecFrictionMoveSpeed.y - D_004CD110 * (D_006F2B40.y * 0.008f);
-    newVel.z = m_vecFrictionMoveSpeed.z - D_004CD110 * (D_006F2B40.z * 0.008f);
+    newVel.x = m_vecFrictionMoveSpeed.x - ms_fTimeStep * (D_006F2B40.x * 0.008f);
+    newVel.y = m_vecFrictionMoveSpeed.y - ms_fTimeStep * (D_006F2B40.y * 0.008f);
+    newVel.z = m_vecFrictionMoveSpeed.z - ms_fTimeStep * (D_006F2B40.z * 0.008f);
     SetFrictionMoveSpeed(newVel);
 }
 #else
@@ -754,7 +754,7 @@ void CPhysical::ApplyAirResistance() {
     f32 airRes = m_fAirResistance;
     CVectorPad v;
     if (airRes > 0.1f) {
-        f32 f = FUN_0044aa28(airRes, D_004CD110);
+        f32 f = FUN_0044aa28(airRes, ms_fTimeStep);
         v.x = f * m_vecFrictionMoveSpeed.x;
         v.y = f * m_vecFrictionMoveSpeed.y;
         v.z = f * m_vecFrictionMoveSpeed.z;
@@ -766,7 +766,7 @@ void CPhysical::ApplyAirResistance() {
         f32 speed = PhysSqrt(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                              m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
                              m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z);
-        f32 f = FUN_0044aa28(1.0f - airRes * speed, D_004CD110);
+        f32 f = FUN_0044aa28(1.0f - airRes * speed, ms_fTimeStep);
         v.x = f * m_vecFrictionMoveSpeed.x;
         v.y = f * m_vecFrictionMoveSpeed.y;
         v.z = f * m_vecFrictionMoveSpeed.z;
@@ -859,7 +859,7 @@ void CPhysical::ProcessControl() {
         m_vecMoveSpeedAvg.z = (m_vecMoveSpeedAvg.z + m_vecMoveSpeed.z) * 0.5f;
 
         if (!m_bFlag52) {
-            f32 step = D_004CD110 * 0.003f;
+            f32 step = ms_fTimeStep * 0.003f;
             f32 threshold = step * step;
             if (m_vecTurnFriction.MagnitudeSqr() < threshold &&
                 m_vecMoveSpeedAvg.MagnitudeSqr() < threshold) {
@@ -915,7 +915,7 @@ void CPhysical::ProcessShift() {
         }
     }
 
-    const f32 savedDt = D_004CD110;
+    const f32 savedDt = ms_fTimeStep;
     if (IsSpecialEntity()) {
         m_nFlags = (m_nFlags & ~0xC000ULL) | 0x8000ULL;
         RemoveAndAdd();
@@ -968,16 +968,16 @@ void CPhysical::ProcessShift() {
     } else if (IsVehicle()) {
         f32 denom = (m_nEntityStatus == STATUS_PLAYER) ? 0.3f : 0.4f;
         f32 speed = PhysSqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
-        steps = (u32)(s32)FUN_0044a008((speed * D_004CD110) / denom) & 0xFF;
+        steps = (u32)(s32)FUN_0044a008((speed * ms_fTimeStep) / denom) & 0xFF;
         if (steps == 0) steps = 1;
         stepDt = savedDt / (f32)steps;
         if (steps > 2) {
-            CColModel* colModel = D_00486518[m_nModelIndex]->GetColModel();
-            f32 dy = (PhysFabs(vel.x * m_matrix.up.x + vel.y * m_matrix.up.y + vel.z * m_matrix.up.z) * D_004CD110) /
+            CColModel* colModel = ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+            f32 dy = (PhysFabs(vel.x * m_matrix.up.x + vel.y * m_matrix.up.y + vel.z * m_matrix.up.z) * ms_fTimeStep) /
                      (colModel->m_boundBox.m_vecMax.y - colModel->m_boundBox.m_vecMin.y);
-            f32 dx = (PhysFabs(vel.x * m_matrix.right.x + vel.y * m_matrix.right.y + vel.z * m_matrix.right.z) * D_004CD110) /
+            f32 dx = (PhysFabs(vel.x * m_matrix.right.x + vel.y * m_matrix.right.y + vel.z * m_matrix.right.z) * ms_fTimeStep) /
                      (colModel->m_boundBox.m_vecMax.x - colModel->m_boundBox.m_vecMin.x);
-            f32 dz = (PhysFabs(vel.x * m_matrix.at.x + vel.y * m_matrix.at.y + vel.z * m_matrix.at.z) * D_004CD110) /
+            f32 dz = (PhysFabs(vel.x * m_matrix.at.x + vel.y * m_matrix.at.y + vel.z * m_matrix.at.z) * ms_fTimeStep) /
                      (colModel->m_boundBox.m_vecMax.z - colModel->m_boundBox.m_vecMin.z);
             f32 m = (dy < dx) ? dx : dy;
             if (m < dz) m = dz;
@@ -994,7 +994,7 @@ void CPhysical::ProcessShift() {
         f32 scale = 3.3333333f;
         f32 minDistSq = 0.09f;
         if (type8 == 1) {
-            CColModel* colModel = D_00486518[m_nModelIndex]->GetColModel();
+            CColModel* colModel = ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
             f32 zMax = colModel->m_boundBox.m_vecMax.z;
             f32 zMin = colModel->m_boundBox.m_vecMin.z;
             f32 tx = m_vecMoveSpeed.x + m_vecMoveSpeedAvg.x;
@@ -1024,7 +1024,7 @@ void CPhysical::ProcessShift() {
         } else {
             speedSq = vel.MagnitudeSqr();
         }
-        f32 distSq = speedSq * D_004CD110 * D_004CD110;
+        f32 distSq = speedSq * ms_fTimeStep * ms_fTimeStep;
         if (distSq >= minDistSq) {
             steps = (u32)(s32)FUN_0044a008(PhysSqrt(distSq) * scale) & 0xFF;
             stepDt = savedDt / (f32)steps;
@@ -1062,11 +1062,11 @@ void CPhysical::ProcessShift() {
 L_substep_loop:
     if (steps >= 2) {
         for (u32 step = 1; step < steps; step++) {
-            D_004CD110 = (f32)step * stepDt;
+            ms_fTimeStep = (f32)step * stepDt;
             ApplyMoveSpeed();
             ApplyTurnSpeed();
             s32 hit = FUN_0034a220(this);
-            D_004CD110 = savedDt;
+            ms_fTimeStep = savedDt;
             if (hit != 0) {
                 if (IsPed() && vel.z == 0.0f &&
                     (static_cast<CPed*>(this)->m_nPedFlags0 & 2ULL) == 0 &&
@@ -1245,13 +1245,13 @@ void CPhysical::ProcessCollision() {
            (static_cast<CPhysical*>(static_cast<CPed*>(this)->m_pCurrentPhysSurface)->m_nPhysicalFlags &
             0xC00000000ULL) != 0x400000000ULL)) ||
          D_004CD2D5 != 0)) {
-        f32 damp = FUN_0044aa28(D_004887C4, D_004CD110);
+        f32 damp = FUN_0044aa28(D_004887C4, ms_fTimeStep);
         CVectorPad dampedSpeed;
         dampedSpeed.x = damp * m_vecFrictionMoveSpeed.x;
         dampedSpeed.y = damp * m_vecFrictionMoveSpeed.y;
         dampedSpeed.z = damp * m_vecFrictionMoveSpeed.z;
         SetFrictionMoveSpeed(dampedSpeed);
-        f32 damp2 = FUN_0044aa28(D_004887C4, D_004CD110);
+        f32 damp2 = FUN_0044aa28(D_004887C4, ms_fTimeStep);
         m_vecMoveSpeed.x *= damp2;
         m_vecMoveSpeed.y *= damp2;
         m_vecMoveSpeed.z *= damp2;
@@ -1404,7 +1404,7 @@ void CPhysical::ApplyTurnSpeedBase() {
         return;
     }
 
-    CVectorPad turnVec = m_vecMoveSpeed * D_004CD110;
+    CVectorPad turnVec = m_vecMoveSpeed * ms_fTimeStep;
     m_matrix.right += CrossProduct(turnVec, m_matrix.right);
     m_matrix.up += CrossProduct(turnVec, m_matrix.up);
     m_matrix.at += CrossProduct(turnVec, m_matrix.at);

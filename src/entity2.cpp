@@ -31,14 +31,14 @@ struct CEntityModelIndices {
 
 extern "C" {
     extern CEntityModelIndices* D_0048A040;
-    extern u8** D_00486518;
+    extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     void FUN_001b4688(u8* frame);
     int FUN_0019b320(RwObject* obj);
     void* FUN_0019b478(RwObject* obj);
     void FUN_0024e8d0(void* p);
     int FUN_003c4318_ret(CEntity* e) __asm__("FUN_003c4318");
     int FUN_003c34d0(CEntity* e);
-    extern u8* D_0048F820;
+    extern u8* gGameState __asm__("D_0048F820");
     extern void* D_0048917C;
     extern void* D_0048916C;
     extern void* D_00487758[];
@@ -53,7 +53,7 @@ extern "C" {
     void FUN_001df618(CEntity* e);
     void FUN_003c4f58(CEntity* e);
     void FUN_00313480(CEntity* e);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_0038a000(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist,
                       u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
                       u64 drawOnWater, s32 drawOnBuildings, u8 pad37);
@@ -321,7 +321,7 @@ void CEntity::PreRender() {
         }
         if (model == 0x159) {
             pos = m_matrix.pos;
-            u32 rnd = FUN_00408058();
+            u32 rnd = GetRandomNumber();
             f32 flicker = (f32)(s32)(rnd & 0xF) * 0.0625f;
             FUN_0038a000(8.0f, 0.0f, 0.0f, -8.0f, 20.0f, 1.0f, 0.0f, 2,
                          D_0048917C, &pos, 0xFF,
@@ -431,10 +431,10 @@ void CEntity::Render() {
         return;
     }
     if (IsObject() && static_cast<CObject*>(this)->m_bIsPickup) {
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        if (reinterpret_cast<CRenderGlobals*>(D_0048F820)->m_nSuppressPickups != 0) {
+        if (reinterpret_cast<CRenderGlobals*>(gGameState)->m_nSuppressPickups != 0) {
             return;
         }
     }
@@ -460,10 +460,10 @@ void FUN_003c3e58(CEntity* self) {
         u64 f;
         if (EntIsPedType(self)) {
             if (((int)(*(u64*)((u8*)self + 0x1E0) >> 16) & 1) != 0) {
-                if (D_0048F820 == NULL) {
+                if (gGameState == NULL) {
                     FUN_00472cf8();
                 }
-                if (*(s32*)(D_0048F820 + 0x1C) != 0) {
+                if (*(s32*)(gGameState + 0x1C) != 0) {
                     return;
                 }
             }
@@ -707,13 +707,13 @@ INCLUDE_ASM("asm/nonmatchings/entity2", func_003C4B00);
 #ifdef NON_MATCHING
 }
 f32 CEntity::GetDistanceFromCentreOfMassToBaseOfModel() {
-    CBaseModelInfo* modelInfo = ((CBaseModelInfo**)D_00486518)[m_nModelIndex];
+    CBaseModelInfo* modelInfo = ((CBaseModelInfo**)ms_modelInfoPtrs)[m_nModelIndex];
     return -modelInfo->GetColModel()->m_boundBox.m_vecMin.z;
 }
 extern "C" {
 #else
 float FUN_003c4b08(CEntity* self) {
-    u8* mi = D_00486518[self->m_nModelIndex];
+    u8* mi = ms_modelInfoPtrs[self->m_nModelIndex];
     return -*(float*)(*(u8**)(mi + 0x14) + 0x18);
 }
 #endif

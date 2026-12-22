@@ -17,7 +17,7 @@ extern "C" {
     extern CEscalator* D_004CD2EC;
     extern u8 func_00470C20[];
 
-    void FUN_0018fa50(void* ent, s32 flag);
+    void CWorld_Remove(void* ent, s32 flag) __asm__("FUN_0018fa50");
     void FUN_002bd1d8(void* ptr);
     void FUN_0025f260(void);
     void FUN_00243600(void* ent, s16 type);
@@ -424,7 +424,7 @@ void FUN_002470b0(CEscalator* self) {
     if (self->m_bIsActive) {
         for (s32 i = 0; i < 32; i++) {
             if (self->m_pSteps[i]) {
-                FUN_0018fa50(self->m_pSteps[i], 1);
+                CWorld_Remove(self->m_pSteps[i], 1);
                 *(s32*)&D_004873F0 = 1;
                 void* step = self->m_pSteps[i];
                 if (step) {

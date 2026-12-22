@@ -19,7 +19,7 @@ extern "C" {
     f32 FUN_0044a448(f32 x);
     f32 FUN_0044a3c0(f32 x);
     f32 FUN_0044a648(f32 y, f32 x);
-    u32 FUN_0030c984(f32 x);
+    u32 FloatToInt(f32 x) __asm__("FUN_0030c984");
 
     s32 FUN_003bacc0(void);
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
@@ -31,9 +31,9 @@ extern "C" {
     void FUN_003a18f0(f32 x, f32 y, f32 z, f32 w, f32 h, f32 rhw, f32 rot, u8 r, u8 g, u8 b, u8 a, u8 fog);
     void FUN_003a22a0(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u, f32 v, f32 rhw, u8 tr, u8 tg, u8 tb, u8 br, u8 bg, u8 bb, u8 alpha);
     void FUN_003a07d8(f32 x, f32 y, f32 z, f32 w, f32 h, f32 rhw, f32 rot, u8 r, u8 g, u8 b, u8 a, u8 fog);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
 
-    void FUN_003287d8(CRGBA* col, u8 r, u8 g, u8 b, u8 a);
+    void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void FUN_002bf1d8(f32 left, f32 top, f32 right, f32 bottom, CRect* rect);
     void FUN_003e0c18(CRect* rect, CRGBA* c1, CRGBA* c2, CRGBA* c3, CRGBA* c4);
     void FUN_003e0c90(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c1, CRGBA* c2, CRGBA* c3, CRGBA* c4);
@@ -60,7 +60,7 @@ extern f32 D_004CD2BC;
 extern f32 D_004CD2C0;
 
 extern f32 D_004CD2A4;
-extern f32 D_004CD110;
+extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern f32 D_004CD14C;
 extern f32 D_004CD2C8;
 extern f32 D_004CD2CC;
@@ -68,7 +68,7 @@ extern u8 D_004CD148;
 extern u8 D_004CD149;
 extern u16 D_004CD2C4;
 
-extern CMatrix D_006F44D0;
+extern CMatrix TheCamera __asm__("D_006F44D0");
 extern f32 D_006F4CB8;
 extern f32 D_006F44E0;
 extern f32 D_006F44E4;
@@ -90,7 +90,7 @@ extern s32 D_004878B4;
 extern u32* D_00487758;
 extern u32* D_00487760;
 extern s32 D_00488370;
-extern u8* D_00486838;
+extern u8* gTimeCycle __asm__("D_00486838");
 
 extern f32 D_00486180[12];
 extern f32 D_004861B0[12];
@@ -126,7 +126,7 @@ void FUN_0018ccd8(void) {
 void FUN_0018cd88(void) {
     f32 s = FUN_0044a2d0(D_006F4CB8 - 0.85f);
     D_004CD2B0 += s * (D_004CD2A4 * 0.001f);
-    D_004CD2B4 = FUN_0030c984((f32)D_004CD2B4 + (D_004CD110 * D_004CD2A4 * 0.5f + 0.3f) * 60.0f);
+    D_004CD2B4 = FloatToInt((f32)D_004CD2B4 + (ms_fTimeStep * D_004CD2A4 * 0.5f + 0.3f) * 60.0f);
 }
 
 void FUN_0018ce80(void) {
@@ -195,7 +195,7 @@ void FUN_0018ce80(void) {
             worldpos.z = 10.0f + D_006F4508 + D_00486400[i % 9] * 80.0f;
             if (FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0)) {
                 f32 rhw = 1.0f / screenpos.z;
-                u8 c = (s32)((f32)brightness * (1.0f - (f32)(FUN_00408058() & 0x1F) * 0.015f)) & 0xFF;
+                u8 c = (s32)((f32)brightness * (1.0f - (f32)(GetRandomNumber() & 0x1F) * 0.015f)) & 0xFF;
                 FUN_0039ff48(screenpos.x, screenpos.y, screenpos.z, D_00486428[i % 9] * szx * 0.8f, D_00486428[i % 9] * szy * 0.8f, rhw, c, c, c, 255, 255);
             }
         }
@@ -210,16 +210,16 @@ void FUN_0018ce80(void) {
         worldpos.z = D_006F4508 + 10.0f;
         if (FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0)) {
             f32 rhw = 1.0f / screenpos.z;
-            u8 c = (s32)((f32)brightness * ((f32)(FUN_00408058() & 0x7F) * 0.0015625f + 0.5f)) & 0xFF;
+            u8 c = (s32)((f32)brightness * ((f32)(GetRandomNumber() & 0x7F) * 0.0015625f + 0.5f)) & 0xFF;
             FUN_003a03a8(screenpos.x, screenpos.y, screenpos.z, szx * 5.0f, szy * 5.0f, rhw, c, c, c, 255, 255);
         }
     }
 
     f32 maxcov = D_004CD14C > D_004CD2C8 ? D_004CD14C : D_004CD2C8;
     f32 lowcloudintensity = 1.0f - (maxcov > D_004CD2CC ? maxcov : D_004CD2CC);
-    s32 lcr = *(s32*)(D_00486838 + 0x3320);
-    s32 lcg = *(s32*)(D_00486838 + 0x3324);
-    u8 b = (s32)((f32)*(s32*)(D_00486838 + 0x3328) * lowcloudintensity) & 0xFF;
+    s32 lcr = *(s32*)(gTimeCycle + 0x3320);
+    s32 lcg = *(s32*)(gTimeCycle + 0x3324);
+    u8 b = (s32)((f32)*(s32*)(gTimeCycle + 0x3328) * lowcloudintensity) & 0xFF;
 
     for (s32 cloudtype = 0; cloudtype < 3; cloudtype++) {
         RwRenderStateSet(1, (u32)D_004E4838[cloudtype]);
@@ -265,12 +265,12 @@ void FUN_0018ce80(void) {
                 dx = screenpos.x - D_004878A4;
                 dy = screenpos.y - D_004878A8;
                 sundist = __builtin_sqrtf(dx * dx + dy * dy);
-                u8 tr = D_00486838[0x332C];
-                u8 tg = D_00486838[0x3330];
-                u8 tb = D_00486838[0x3334];
-                u8 br = D_00486838[0x3338];
-                u8 bg = D_00486838[0x333C];
-                u8 bb = D_00486838[0x3340];
+                u8 tr = gTimeCycle[0x332C];
+                u8 tg = gTimeCycle[0x3330];
+                u8 tb = gTimeCycle[0x3334];
+                u8 br = gTimeCycle[0x3338];
+                u8 bg = gTimeCycle[0x333C];
+                u8 bb = gTimeCycle[0x3340];
                 if (sundist < 480.0f) {
                     f32 cov = D_004CD14C > D_004CD2C8 ? D_004CD14C : D_004CD2C8;
                     hilight = (1.0f - sundist * 0.0020833334f) * (1.0f - cov);
@@ -344,8 +344,8 @@ void FUN_0018ddc0(s16 topred, s16 topgreen, s16 topblue, s16 botred, s16 botgree
     RwRenderStateSet(9, 1);
 
     CVector right;
-    CVector& up = *(CVector*)&D_006F44D0.at;
-    CVector& fwd = *(CVector*)&D_006F44D0.up;
+    CVector& up = *(CVector*)&TheCamera.at;
+    CVector& fwd = *(CVector*)&TheCamera.up;
     right.x = up.y * fwd.z - up.z * fwd.y;
     right.y = up.z * fwd.x - up.x * fwd.z;
     right.z = up.x * fwd.y - up.y * fwd.x;
@@ -387,7 +387,7 @@ void FUN_0018ddc0(s16 topred, s16 topgreen, s16 topblue, s16 botred, s16 botgree
         FUN_003e0c18(&r, &D_004E4828, &D_004E4828, &D_004E4820, &D_004E4820);
     } else {
         CRGBA bg;
-        FUN_003287d8(&bg, 32, 32, 32, 255);
+        SetRGBA(&bg, 32, 32, 32, 255);
         CRect r;
         FUN_002bf1d8(0.0f, 0.0f, 640.0f, 448.0f, &r);
         FUN_003e0c18(&r, &bg, &bg, &bg, &bg);

@@ -21,7 +21,7 @@ extern CProjectileInfo D_004E3460[32];
 extern CObject* D_0072D358[32];
 extern u16* D_0048A040;
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-extern f32 D_004CD110;
+extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u8 D_004CD180;
 extern CEntity* D_004CD184;
 extern f32 D_004A5FDC;
@@ -30,10 +30,10 @@ extern const char D_004A5F38[];
 extern "C" {
     void* FUN_00131380(u32 size);
     CObject* FUN_00261498(void* mem, s32 modelIndex, s32 unk);
-    void FUN_0036d480(CEntity* entity, CEntity** ref);
-    void FUN_003562c0(CPhysical* phys, const CVector* vel);
-    void FUN_0018f8f8(CEntity* entity);
-    void FUN_0018fa50(CEntity* entity, s32 flag);
+    void CEntity_RegisterReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
+    void SetFrictionMoveSpeed(CPhysical* phys, const CVector* vel) __asm__("FUN_003562c0");
+    void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
+    void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
     void FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, u32 time, u8 makeSound, u32 unk7, u32 unk8);
     void FUN_00473dc8(const char* msg);
     s32 FUN_0020c400(CEntity* ped);
@@ -363,13 +363,13 @@ u8 CreateProjectile(f32 elasticity, s32 weapon, CEntity* source, const CMatrix* 
     D_004E3460[i].m_eWeaponType = weapon;
     D_004E3460[i].m_pSource = source;
     if (source != NULL) {
-        FUN_0036d480(source, &D_004E3460[i].m_pSource);
+        CEntity_RegisterReference(source, &D_004E3460[i].m_pSource);
     }
 
     projectile->m_matrix = *mat;
     projectile->UpdateRW();
 
-    FUN_003562c0(projectile, velocity);
+    SetFrictionMoveSpeed(projectile, velocity);
     projectile->m_nPhysicalFlags = (projectile->m_nPhysicalFlags & ~0x200000000ULL) | ((u64)(gravity & 1) << 33);
     D_004E3460[i].m_nExplosionTime = explosionTime;
     projectile->m_fElasticity = elasticity;
@@ -378,7 +378,7 @@ u8 CreateProjectile(f32 elasticity, s32 weapon, CEntity* source, const CMatrix* 
     D_004E3460[i].m_nUnk24 = owner;
     D_004E3460[i].m_nUnk20 = explosionFlags;
     projectile->m_nObjectFlags &= ~0x400000ULL;
-    FUN_0018f8f8(projectile);
+    CWorld_Add(projectile);
     D_004E3460[i].m_vecPos = projectile->m_matrix.pos;
     if (source != NULL && source->IsPed()) {
         CPed* ped = static_cast<CPed*>(source);
@@ -455,7 +455,7 @@ void RemoveProjectile(CProjectileInfo* info, CObject* projectile, s32 bExplode) 
         }
     }
 
-    FUN_0018fa50(projectile, 1);
+    CWorld_Remove(projectile, 1);
     if (projectile != NULL) {
         typedef void (*DtorFn)(CObject*, s32);
         ((DtorFn)static_cast<void**>(projectile->m_vtable)[4])(projectile, 3);
@@ -516,8 +516,8 @@ void UpdateProjectiles(void) {
             }
         }
 
-        f32 nextX = proj->m_matrix.pos.x + D_004CD110 * proj->m_vecFrictionMoveSpeed.x;
-        f32 nextY = proj->m_matrix.pos.y + D_004CD110 * proj->m_vecFrictionMoveSpeed.y;
+        f32 nextX = proj->m_matrix.pos.x + ms_fTimeStep * proj->m_vecFrictionMoveSpeed.x;
+        f32 nextY = proj->m_matrix.pos.y + ms_fTimeStep * proj->m_vecFrictionMoveSpeed.y;
         if (nextX <= -2390.0f || nextX >= 1590.0f || nextY <= -1990.0f || nextY >= 1990.0f) {
             RemoveProjectile(info, proj, 0);
             continue;
@@ -572,7 +572,7 @@ void UpdateProjectiles(void) {
                 newVel.x = proj->m_vecFrictionMoveSpeed.x * 1.07f;
                 newVel.y = proj->m_vecFrictionMoveSpeed.y * 1.07f;
                 newVel.z = proj->m_vecFrictionMoveSpeed.z * 1.07f;
-                FUN_003562c0(proj, &newVel);
+                SetFrictionMoveSpeed(proj, &newVel);
             } else if (w == 17) {
                 CVectorPad pos = proj->m_matrix.pos;
                 CEntity* src = info->m_pSource;

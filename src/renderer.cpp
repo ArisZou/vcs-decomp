@@ -5,8 +5,8 @@
 #include "CPtrList.h"
 
 extern "C" {
-    extern CBaseModelInfo** D_00486518;
-    extern s32 D_004CD10C;
+    extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern CPool* D_00487A9C;
     extern s32 D_004887F4;
     extern CEntity** D_004887F0;
@@ -48,7 +48,7 @@ extern "C" {
     extern u8 D_00520F90[];
     extern s32 D_00488308;
     extern u64 D_00729510[];
-    extern u8 D_006F44D0[];
+    extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 D_006F4520;
     extern u8 D_006F4540[];
     extern CEntity* D_006F3C28;
@@ -66,16 +66,16 @@ extern "C" {
     extern u8 D_006F45B4[];
     extern u8 D_006F4CA4;
     extern u32 D_004E4914[];
-    extern u32 D_004CD128;
+    extern u32 PlayerInFocus __asm__("D_004CD128");
     extern u8 D_004B8900[];
 
-    s32 FUN_00219d50(void* ent);
+    s32 IsPedInVehicle(void* ent) __asm__("FUN_00219d50");
     void FUN_0047b848(void* list, s32 size);
     void FUN_0047b938(void* list);
     void FUN_0047b990(void* list, void* item);
     void* FUN_002bd178(s32 size);
     void FUN_003fbac0(void);
-    CEntity* FUN_0024a430(void);
+    CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0032e750(CEntity* ent);
     void FUN_00471458(void);
     void FUN_004714a0(void);
@@ -156,11 +156,11 @@ extern "C" {
     void FUN_003cb938(s16 modelId, void* arg);
     void FUN_003cb900(s16 modelId, s32 flags, void* arg);
     s32 FUN_003cba78(s16 modelId, s32 arg);
-    void FUN_0045cfb8(void* dst, s32 val, s32 size);
+    void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
 }
 
 static inline CBaseModelInfo* GetModelInfoById(s16 id) {
-    return ((s64)id < (s64)D_004CD10C) ? D_00486518[id] : NULL;
+    return ((s64)id < (s64)ms_numModelInfos) ? ms_modelInfoPtrs[id] : NULL;
 }
 
 extern "C" {
@@ -170,7 +170,7 @@ s32 FUN_0035c058(CEntity* entity) {
     if ((*(u64*)(ent + 0x1d8) & 0x80000000ULL) != 0) {
         return 1;
     }
-    if (FUN_00219d50(ent) != 0) {
+    if (IsPedInVehicle(ent) != 0) {
         u8* sub = *(u8**)(ent + 0x480);
         if (sub != NULL && (*(u64*)(sub + 0x268) & 0x20000000ULL) != 0) {
             return 1;
@@ -244,7 +244,7 @@ void FUN_0035e620(void);
 #ifdef NON_MATCHING
 void FUN_0035c310(void) {
     FUN_003fbac0();
-    CVectorPad* pos = (CVectorPad*)(D_006F44D0 + 0x30);
+    CVectorPad* pos = (CVectorPad*)(TheCamera + 0x30);
     D_006F3C00.x = pos->x;
     D_006F3C00.pad = pos->pad;
     D_006F3C00.y = pos->y;
@@ -263,8 +263,8 @@ extern "C" {
 #ifdef NON_MATCHING
 void FUN_0035c378(void) {
     bool bAbove = true;
-    CEntity* player = FUN_0024a430();
-    if (player != NULL && FUN_0024a430()->m_matrix.pos.z <= -50.0f) {
+    CEntity* player = FindPlayerPed();
+    if (player != NULL && FindPlayerPed()->m_matrix.pos.z <= -50.0f) {
         bAbove = false;
     }
     s32 i = 0;
@@ -514,7 +514,7 @@ void FUN_0035cd98(void) {
         bool bSkip = false;
         bool bHeli = false;
         if (ent->m_bFlag49 && *(s32*)((u8*)ent + 0x8C4) == 0x37) {
-            bHeli = (FUN_003774a8(D_006F44D0) == 3);
+            bHeli = (FUN_003774a8(TheCamera) == 3);
         }
         if (IsPedEntity(ent) || ent->m_bFlag49) {
             if (*(s32*)((u8*)ent + 0x8C4) != 0x37 && !bHeli) {
@@ -531,8 +531,8 @@ void FUN_0035cd98(void) {
                 s16 mode = *(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270);
                 if (mode != 0xE) {
                     if (mode == 0x10) {
-                        s32 zoom = FUN_003774a8(D_006F44D0);
-                        if (zoom != 3 && FUN_003774a8(D_006F44D0) != 0) {
+                        s32 zoom = FUN_003774a8(TheCamera);
+                        if (zoom != 3 && FUN_003774a8(TheCamera) != 0) {
                             goto check_render;
                         }
                     }
@@ -650,8 +650,8 @@ void FUN_0035d308(void) {
                 s16 mode = *(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270);
                 if (mode != 0xE) {
                     if (mode == 0x10) {
-                        s32 zoom = FUN_003774a8(D_006F44D0);
-                        if (zoom != 3 && FUN_003774a8(D_006F44D0) != 0) {
+                        s32 zoom = FUN_003774a8(TheCamera);
+                        if (zoom != 3 && FUN_003774a8(TheCamera) != 0) {
                             goto check_add;
                         }
                     }
@@ -1373,14 +1373,14 @@ s32 FUN_0035efd8(CEntity* ent) {
                 (*(void (**)(CEntity*))((u8*)ent->m_vtable + 0x28))(ent);
                 return 0;
             }
-            CBaseModelInfo* otherMi = (otherId < D_004CD10C) ? D_00486518[otherId] : NULL;
+            CBaseModelInfo* otherMi = (otherId < ms_numModelInfos) ? ms_modelInfoPtrs[otherId] : NULL;
             bCanRender = false;
             if ((*(s32 (**)(CBaseModelInfo*))((u8*)otherMi->vtable + 0x1C))(otherMi) != 0) {
                 (*(void (**)(CEntity*))((u8*)ent->m_vtable + 0x28))(ent);
                 return 0;
             }
         } else if (otherId != -1) {
-            CBaseModelInfo* otherMi = (otherId < D_004CD10C) ? D_00486518[otherId] : NULL;
+            CBaseModelInfo* otherMi = (otherId < ms_numModelInfos) ? ms_modelInfoPtrs[otherId] : NULL;
             if ((*(s32 (**)(CBaseModelInfo*))((u8*)otherMi->vtable + 0x1C))(otherMi) != 0) {
                 *((u8*)mi + 0x39) = 0xFF;
             }
@@ -1408,9 +1408,9 @@ s32 FUN_0035efd8(CEntity* ent) {
             return 0;
         }
     } else {
-        if (ent != FUN_0024a430() ||
+        if (ent != FindPlayerPed() ||
             *(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270) != 0x10 ||
-            D_004E4914[D_004CD128 * 100] != 0) {
+            D_004E4914[PlayerInFocus * 100] != 0) {
             if (ent->m_pRwObject == NULL) {
                 return 0;
             }
@@ -1432,8 +1432,8 @@ s32 FUN_0035efd8(CEntity* ent) {
             return 0;
         }
         s32 dir = *(s32*)(D_006F45B4 + (u32)D_006F4520 * 0x270);
-        CEntity* ped = FUN_0024a430();
-        if (*(s32*)((u8*)ped + 0x354) == 6 && (*(u64*)((u8*)FUN_0024a430() + 0x588) & 0x1000000000ULL) != 0) {
+        CEntity* ped = FindPlayerPed();
+        if (*(s32*)((u8*)ped + 0x354) == 6 && (*(u64*)((u8*)FindPlayerPed() + 0x588) & 0x1000000000ULL) != 0) {
             if (ent->m_pRwObject == NULL) {
                 return 0;
             }
@@ -1859,7 +1859,7 @@ void FUN_003606c8(void) {
     f32* viewWin = FUN_0018f4c0(D_006F4CC4);
     f32 farClip = FUN_0018f3f8(D_006F4CC4);
     CVector pts[9];
-    FUN_0045cfb8(&pts[1], 0, 0x6C);
+    ZeroMemory(&pts[1], 0, 0x6C);
     pts[1].x = -viewWin[0] * farClip;
     pts[1].y = viewWin[1] * farClip;
     pts[1].z = farClip;

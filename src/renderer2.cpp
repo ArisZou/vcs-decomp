@@ -15,9 +15,9 @@ void FUN_003e5a80(void);
 void FUN_003e5ad0(void);
 void FUN_002289f0(void);
 void FUN_00228a30(void);
-void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params);
-void FUN_00254f70(CRunningScript* script, u32* pIp, s16 count);
-u32 FUN_00408058(void);
+void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params) __asm__("FUN_00254b90");
+void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
+u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 FUN_00443bc8(u64 a, s32 b);
 void FUN_00228750(u8, u8);
 s32 FUN_002287a8(u8, u8);
@@ -59,9 +59,9 @@ void* FUN_0047bf30(void*, s32);
 void FUN_0045db48(void*, s32, s32);
 void FUN_0018c760(void*, CVector*, s32, s32);
 void FUN_0018ca28(void*, CVector*);
-void* FUN_002bd148(s32);
-void* FUN_003fb340(void*);
-void FUN_003fb1a8(void*, void*);
+void* AllocMemory(s32) __asm__("FUN_002bd148");
+void* CText_Construct(void*) __asm__("FUN_003fb340");
+void Text_Get(void*, void*) __asm__("FUN_003fb1a8");
 extern s32 D_006F3CA8[];
 extern s32 D_00488838[];
 extern CVector D_006F3C70;
@@ -79,12 +79,12 @@ extern u8 D_004B8BD8;
 extern u32 D_00488860[];
 extern const u8 D_004CB271[];
 extern void* D_00487AB0;
-extern u8 D_00520D60[];
+extern u8 DMAudio[] __asm__("D_00520D60");
 extern s32 D_0048741C;
 extern u32 D_006F4D40;
 extern u8 D_004E41E0[];
 extern u8 D_0048F288;
-extern void* D_0048A2A0;
+extern void* gTextObject __asm__("D_0048A2A0");
 extern u16 D_004819E8;
 extern u8 func_001337C8[];
 void FUN_001b47a0(void*, void*, void*);
@@ -97,9 +97,9 @@ void FUN_0039fb38(void*, void*);
 void FUN_0036ebd8(void*, s32);
 void FUN_002e56d8(void*, s32);
 void FUN_003c2b88(void*, void*);
-u32 FUN_0030c984(f32);
-void FUN_003562c0(void*, void*);
-void FUN_0018f8f8(void*);
+u32 FloatToInt(f32) __asm__("FUN_0030c984");
+void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
+void CWorld_Add(void*) __asm__("FUN_0018f8f8");
 }
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00360e98);
@@ -261,19 +261,19 @@ extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, 
         if (D_004819E8 < 0xb) {
             *(u32*)(obj + 0x1d0) = (u32)m_snTimeInMilliseconds + 20000;
         } else {
-            *(u32*)(obj + 0x1d0) = FUN_0030c984((f32)(u32)m_snTimeInMilliseconds + 10000.0f);
+            *(u32*)(obj + 0x1d0) = FloatToInt((f32)(u32)m_snTimeInMilliseconds + 10000.0f);
         }
     } else {
-        *(u32*)(obj + 0x1d0) = FUN_0030c984((f32)(u32)m_snTimeInMilliseconds + 4000.0f);
+        *(u32*)(obj + 0x1d0) = FloatToInt((f32)(u32)m_snTimeInMilliseconds + 4000.0f);
     }
 
-    FUN_003562c0(obj, param_5);
+    SetFrictionMoveSpeed(obj, param_5);
     *(u32*)(obj + 0x70) = param_6[0];
     *(u32*)(obj + 0x74) = param_6[1];
     *(u32*)(obj + 0x78) = param_6[2];
     *(u32*)(obj + 0x7c) = param_6[3];
     *(u64*)(obj + 0x48) = (*(u64*)(obj + 0x48) & ~0x200000ULL) | ((u64)(param_7 & 1) << 0x15);
-    FUN_0018f8f8(obj);
+    CWorld_Add(obj);
     return 1;
 }
 #else
@@ -416,7 +416,7 @@ extern "C" {
 s32 FUN_00365aa0(s16 gang) {
     CGangInfo* gi = &((CGangInfo*)D_006F3CA8)[gang];
     if (gi->m_nPedModelOverride == -1) {
-        if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
+        if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
             return gi->m_nPedModel1MI;
         }
         return gi->m_nPedModel2MI;
@@ -525,26 +525,26 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_00365CD8);
 
 extern "C" {
 u32 FUN_00365d20(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     FUN_00228750(ScriptParams[0].ub, ScriptParams[1].ub);
     return 0;
 }
 
 u32 FUN_00365d70(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     ScriptParams[0].i = FUN_002287a8(ScriptParams[0].ub, ScriptParams[1].ub);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00365de8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     FUN_003e4228(ScriptParams[0].h);
     return 0;
 }
 
 u32 FUN_00365e28(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     FUN_003e4238(ScriptParams[0].h);
     return 0;
 }
@@ -588,7 +588,7 @@ u32 FUN_00365ee8(void) {
 extern "C" {
 u32 FUN_00365f08(CRunningScript* script) {
     ScriptParams[0].i = D_004CD354;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 }
@@ -597,7 +597,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00365f40(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0].i != 0) {
         D_0048A620 = 1;
     } else {
@@ -688,15 +688,15 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_003664F8);
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366678(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     u8* obj = (u8*)FUN_00154b40(FUN_00154bb0(0x30));
     *(f32*)(obj + 0x10) = ScriptParams[0].f;
     *(f32*)(obj + 0x14) = ScriptParams[1].f;
     *(f32*)(obj + 0x18) = ScriptParams[2].f;
     *(s16*)(obj + 0x00) = ScriptParams[3].h;
-    *(s32*)(obj + 0x20) = FUN_002fa6c8(D_00520D60, obj);
+    *(s32*)(obj + 0x20) = FUN_002fa6c8(DMAudio, obj);
     ScriptParams[0].i = FUN_004731f0(D_00487AB0, obj);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 }
@@ -707,10 +707,10 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366678);
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366748(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     void* obj = FUN_0047bf30(D_00487AB0, ScriptParams[0].i);
     if (obj != NULL) {
-        FUN_002fa720(D_00520D60, *(s32*)((u8*)obj + 0x20));
+        FUN_002fa720(DMAudio, *(s32*)((u8*)obj + 0x20));
         FUN_00154b68(obj, 3);
     }
     return 0;
@@ -722,15 +722,15 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366748);
 
 extern "C" {
 u32 FUN_003667b0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fa908(D_00520D60, 0);
-    FUN_002fa898(D_00520D60, (u8)(ScriptParams[0].ub + 0x6d), 0, 1);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fa908(DMAudio, 0);
+    FUN_002fa898(DMAudio, (u8)(ScriptParams[0].ub + 0x6d), 0, 1);
     return 0;
 }
 
 u32 FUN_00366820(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
-    FUN_002fa7c0(ScriptParams[0].f, ScriptParams[1].f, ScriptParams[2].f, D_00520D60);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
+    FUN_002fa7c0(ScriptParams[0].f, ScriptParams[1].f, ScriptParams[2].f, DMAudio);
     return 0;
 }
 }
@@ -738,15 +738,15 @@ u32 FUN_00366820(CRunningScript* script) {
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366878(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     u32 idx = ScriptParams[0].u;
     ScriptParam sp;
-    FUN_00254b90(script, &script->m_nIp, 1, &sp);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, &sp);
     s32 p = 0;
     if (sp.i != 0) {
         p = D_0048741C + sp.i;
     }
-    FUN_002fa9c8(D_00520D60, idx & 0xFF, p);
+    FUN_002fa9c8(DMAudio, idx & 0xFF, p);
     return 0;
 }
 }
@@ -758,20 +758,20 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366878);
 extern "C" {
 u32 FUN_00366908(CRunningScript* script) {
     ScriptParam sp;
-    FUN_00254b90(script, &script->m_nIp, 1, &sp);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, &sp);
     s32 p0 = 0;
     if (sp.i != 0) {
         p0 = D_0048741C + sp.i;
     }
     char buf[64];
     FUN_0045db48(buf, p0, 8);
-    FUN_00254b90(script, &script->m_nIp, 1, &sp);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, &sp);
     s32 p1 = 0;
     if (sp.i != 0) {
         p1 = D_0048741C + sp.i;
     }
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
-    FUN_002fa998(D_00520D60, ScriptParams[0].ub, buf, ScriptParams[1].i, p1);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
+    FUN_002fa998(DMAudio, ScriptParams[0].ub, buf, ScriptParams[1].i, p1);
     return 0;
 }
 }
@@ -782,8 +782,8 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366908);
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_003669e0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    script->UpdateCompareFlag(FUN_002faab0(D_00520D60, ScriptParams[0].ub) == 1);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    script->UpdateCompareFlag(FUN_002faab0(DMAudio, ScriptParams[0].ub) == 1);
     return 0;
 }
 }
@@ -793,8 +793,8 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003669e0);
 
 extern "C" {
 u32 FUN_00366ab0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
-    FUN_002fab50(D_00520D60, ScriptParams[0].ub, ScriptParams[1].i != 0);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
+    FUN_002fab50(DMAudio, ScriptParams[0].ub, ScriptParams[1].i != 0);
     return 0;
 }
 }
@@ -802,8 +802,8 @@ u32 FUN_00366ab0(CRunningScript* script) {
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366b08(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    script->UpdateCompareFlag(FUN_002fabb0(D_00520D60, ScriptParams[0].ub) != 0);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    script->UpdateCompareFlag(FUN_002fabb0(DMAudio, ScriptParams[0].ub) != 0);
     return 0;
 }
 }
@@ -813,8 +813,8 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366b08);
 
 extern "C" {
 u32 FUN_00366bd0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
-    FUN_002faae8(D_00520D60, ScriptParams[0].ub, ScriptParams[1].f, ScriptParams[2].f, ScriptParams[3].f);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
+    FUN_002faae8(DMAudio, ScriptParams[0].ub, ScriptParams[1].f, ScriptParams[2].f, ScriptParams[3].f);
     return 0;
 }
 }
@@ -823,9 +823,9 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366c30(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    ScriptParams[0].i = FUN_002fab18(D_00520D60, ScriptParams[0].ub);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    ScriptParams[0].i = FUN_002fab18(DMAudio, ScriptParams[0].ub);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 }
@@ -835,8 +835,8 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366c30);
 
 extern "C" {
 u32 FUN_00366ca0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fabe8(D_00520D60, ScriptParams[0].ub);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fabe8(DMAudio, ScriptParams[0].ub);
     return 0;
 }
 }
@@ -845,7 +845,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366ce8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     D_006F4D40 = (ScriptParams[0].i == 0);
     return 0;
 }
@@ -856,14 +856,14 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366ce8);
 
 extern "C" {
 u32 FUN_00366d40(void) {
-    FUN_002fa908(D_00520D60, 0);
-    FUN_002fa898(D_00520D60, 0x6d, 1, 1);
+    FUN_002fa908(DMAudio, 0);
+    FUN_002fa898(DMAudio, 0x6d, 1, 1);
     return 0;
 }
 
 u32 FUN_00366d88(void) {
-    FUN_002fa978(D_00520D60);
-    FUN_002fa908(D_00520D60, 1);
+    FUN_002fa978(DMAudio);
+    FUN_002fa908(DMAudio, 1);
     return 0;
 }
 }
@@ -876,8 +876,8 @@ u32 func_00366DC8(void) {
 
 extern "C" {
 u32 FUN_00366dd0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fa870(D_00520D60, (u8)(ScriptParams[0].ub + '!'));
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fa870(DMAudio, (u8)(ScriptParams[0].ub + '!'));
     return 0;
 }
 }
@@ -886,8 +886,8 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366e20(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    script->UpdateCompareFlag(FUN_002fac88(D_00520D60, ScriptParams[0].ub) != 0);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    script->UpdateCompareFlag(FUN_002fac88(DMAudio, ScriptParams[0].ub) != 0);
     return 0;
 }
 }
@@ -897,20 +897,20 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366e20);
 
 extern "C" {
 u32 FUN_00366ee8(CRunningScript* script) {
-    ScriptParams[0].i = FUN_002fa9f8(D_00520D60);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    ScriptParams[0].i = FUN_002fa9f8(DMAudio);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00366f30(CRunningScript* script) {
-    ScriptParams[0].i = FUN_002faa30(D_00520D60);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    ScriptParams[0].i = FUN_002faa30(DMAudio);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00366f78(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002faa68(D_00520D60, ScriptParams[0].ub);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002faa68(DMAudio, ScriptParams[0].ub);
     return 0;
 }
 }
@@ -920,7 +920,7 @@ __asm__(".balign 8\n");
 extern "C" {
 u32 FUN_00366fc0(CRunningScript* script) {
     CVector pos;
-    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
     pos.x = ScriptParams[0].f;
     pos.y = ScriptParams[1].f;
     pos.z = ScriptParams[2].f;
@@ -935,7 +935,7 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366fc0);
 extern "C" {
 u32 FUN_00367030(CRunningScript* script) {
     CVector pos;
-    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
     pos.x = ScriptParams[0].f;
     pos.y = ScriptParams[1].f;
     pos.z = ScriptParams[2].f;
@@ -952,51 +952,51 @@ u32 func_00367098(void) {
 
 extern "C" {
 u32 FUN_003670a0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fad50(D_00520D60, ScriptParams[0].i);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fad50(DMAudio, ScriptParams[0].i);
     return 0;
 }
 
 u32 FUN_003670e8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fad70(D_00520D60, ScriptParams[0].i);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fad70(DMAudio, ScriptParams[0].i);
     return 0;
 }
 
 u32 FUN_00367130(CRunningScript* script) {
-    s32 r = FUN_002fad90(D_00520D60);
+    s32 r = FUN_002fad90(DMAudio);
     ScriptParams[0].i = r;
-    ScriptParams[0].i = FUN_002fae60(D_00520D60, r);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    ScriptParams[0].i = FUN_002fae60(DMAudio, r);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_003671a0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
-    FUN_002fadb0(D_00520D60, ScriptParams[0].i, ScriptParams[1].i);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
+    FUN_002fadb0(DMAudio, ScriptParams[0].i, ScriptParams[1].i);
     return 0;
 }
 
 u32 FUN_003671f8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    s32 r = FUN_002fadd0(D_00520D60, ScriptParams[0].i);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    s32 r = FUN_002fadd0(DMAudio, ScriptParams[0].i);
     ScriptParams[0].i = r;
-    ScriptParams[0].i = FUN_002fae60(D_00520D60, r);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    ScriptParams[0].i = FUN_002fae60(DMAudio, r);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00367288(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    FUN_002fadf0(D_00520D60, ScriptParams[0].i);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fadf0(DMAudio, ScriptParams[0].i);
     return 0;
 }
 
 u32 FUN_003672d0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
-    s32 r = FUN_002fae30(D_00520D60, ScriptParams[1].i);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
+    s32 r = FUN_002fae30(DMAudio, ScriptParams[1].i);
     ScriptParams[1].i = r;
-    FUN_002fae10(D_00520D60, ScriptParams[0].i, r);
+    FUN_002fae10(DMAudio, ScriptParams[0].i, r);
     return 0;
 }
 }
@@ -1005,9 +1005,9 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00367340);
 
 extern "C" {
 void FUN_003673f8(void* arg) {
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    if (gTextObject == NULL) {
+        gTextObject = CText_Construct(AllocMemory(5000));
     }
-    FUN_003fb1a8(D_0048A2A0, arg);
+    Text_Get(gTextObject, arg);
 }
 }

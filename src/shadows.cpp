@@ -103,12 +103,12 @@ extern "C" {
     void FUN_00460530(void (*fn)(void));
     void FUN_00403848(f32 a, f32 b, f32 c, s32 d, void* p);
     void FUN_002f7090(void* p);
-    s32 FUN_00219d50(void);
+    s32 IsPedInVehicle(void) __asm__("FUN_00219d50");
 
-    extern u8* D_00486838;
+    extern u8* gTimeCycle __asm__("D_00486838");
     extern s32 D_004864C8;
-    extern u8* D_0048F820;
-    extern u8* D_00486518;
+    extern u8* gGameState __asm__("D_0048F820");
+    extern u8* ms_modelInfoPtrs __asm__("D_00486518");
     extern f32 D_006F4500;
     extern f32 D_006F4504;
     extern f32 D_006F4508;
@@ -118,15 +118,15 @@ extern "C" {
     extern f32 D_006F4538;
     extern u16 D_006F4540[];
     extern f32 D_006F4CAC;
-    extern u8 D_006F44D0[];
+    extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 D_006F4F70[];
     extern s32 D_004CD340;
     extern u8 D_007169F0[];
 
     void FUN_0038b9c8(s16 idx);
     void FUN_00472cf8(void);
-    void* FUN_0024a2d0(void);
-    void* FUN_0024a430(void);
+    void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0024a150(CVectorPad* out);
     s32 FUN_003816f8(f32 r, void* a, void* b, void* c);
     u32 FUN_0019b478(u32 a);
@@ -580,17 +580,17 @@ INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038a000);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0038a118(f32* veh, s32 type) {
     void* tex = D_00489168;
-    if (*(s16*)(D_00486838 + 0x3304) == 0) {
+    if (*(s16*)(gTimeCycle + 0x3304) == 0) {
         return;
     }
     CVectorPad pos = *(CVectorPad*)(veh + 12);
     f32 dx = pos.x - D_006F4500;
     f32 dy = pos.y - D_006F4504;
     f32 distSq = dx * dx + dy * dy;
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)(D_0048F820 + 0x1C) != 0) {
+    if (*(s32*)(gGameState + 0x1C) != 0) {
         distSq /= (D_006F4CAC * D_006F4CAC * 4.0f);
     }
     f32 zDist = 4.5f;
@@ -606,13 +606,13 @@ void FUN_0038a118(f32* veh, s32 type) {
     f32 dist = my_sqrtf(distSq);
     s16 intensity;
     if (dist < maxDist * 0.75f) {
-        intensity = *(s16*)(D_00486838 + 0x3304);
+        intensity = *(s16*)(gTimeCycle + 0x3304);
     } else {
-        intensity = (s16)((f32)*(s16*)(D_00486838 + 0x3304) * (1.0f - (dist - maxDist * 0.75f) / (maxDist * 0.25f)));
+        intensity = (s16)((f32)*(s16*)(gTimeCycle + 0x3304) * (1.0f - (dist - maxDist * 0.75f) / (maxDist * 0.25f)));
     }
     u16 modelId = *(u16*)((u8*)veh + 0x56);
     f32 yOffFactor = 1.0f;
-    s32 colModel = *(s32*)(*(s32*)((s16)modelId * 4 + D_00486518) + 0x14);
+    s32 colModel = *(s32*)(*(s32*)((s16)modelId * 4 + ms_modelInfoPtrs) + 0x14);
     f32 sizeZ = *(f32*)(colModel + 0x28) - *(f32*)(colModel + 0x18);
     f32 sizeY = *(f32*)(colModel + 0x24) - *(f32*)(colModel + 0x14);
     f32 sizeX = *(f32*)(colModel + 0x20) - *(f32*)(colModel + 0x10);
@@ -683,7 +683,7 @@ void FUN_0038a118(f32* veh, s32 type) {
         tex = D_00489170;
         break;
     case 3:
-        intensity = *(s16*)(D_00486838 + 0x3304);
+        intensity = *(s16*)(gTimeCycle + 0x3304);
         tex = D_00489178;
         break;
     case 4:
@@ -727,7 +727,7 @@ void FUN_0038a118(f32* veh, s32 type) {
     }
     if (modelId >= 0xFC36 || (modelId <= 0xFC33 && modelId != 0xFC28)) {
         if (modelId != 0xFC51) {
-            FUN_0024a2d0();
+            FindPlayerVehicle();
         }
     }
     u8 col = (u8)intensity;
@@ -755,11 +755,11 @@ void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle
     bool bAlwaysDraw = true;
     u16 camMode = D_006F4540[(u32)D_006F4520 * 0x138];
     if (camMode != 1 && camMode != 0x25) {
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        if (*(s32*)(D_0048F820 + 0x1C) == 0) {
-            bAlwaysDraw = (veh == FUN_0024a2d0());
+        if (*(s32*)(gGameState + 0x1C) == 0) {
+            bAlwaysDraw = (veh == FindPlayerVehicle());
         }
     }
     if ((distSq < 729.0f || bAlwaysDraw) &&
@@ -771,7 +771,7 @@ void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle
             b = (u8)((f32)b * factor);
             g = (u8)((f32)g * factor);
         }
-        FUN_0024a2d0();
+        FindPlayerVehicle();
         FUN_0038a000(frontX, frontY, sideX, sideY, 6.0f, scale, drawDist, 2, texture, pos, 0x80, r, g, b, 0, 0, 0);
     }
 }
@@ -785,9 +785,9 @@ extern "C" {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0038ad60(f32 dispX, f32 dispY, f32 frontX, f32 frontY, f32 sideX, f32 sideY, u8* ped) {
     if ((*(u64*)(ped + 0x48) & 0x80000) != 0) {
-        s32 pedType = FUN_00219d50();
+        s32 pedType = IsPedInVehicle();
         if (pedType == 0 || *(s32*)(ped + 0x8C4) == 0x3C || *(s32*)(ped + 0x8C4) == 0x3F) {
-            if (*(s16*)(D_00486838 + 0x3304) != 0) {
+            if (*(s16*)(gTimeCycle + 0x3304) != 0) {
                 FUN_0038ae30(dispX, dispY, frontX, frontY, sideX, sideY, ped);
             }
         }
@@ -807,13 +807,13 @@ void FUN_0038ae30(f32 dispX, f32 dispY, f32 frontX, f32 frontY, f32 sideX, f32 s
     f32 dy = pos.y - D_006F4504;
     f32 distSq = dx * dx + dy * dy;
     if (distSq < 169.0f) {
-        if (ped == (u8*)FUN_0024a430() || FUN_003816f8(2.0f, D_006F44D0, ped + 0x30, D_006F4F70) != 0) {
+        if (ped == (u8*)FindPlayerPed() || FUN_003816f8(2.0f, TheCamera, ped + 0x30, D_006F4F70) != 0) {
             f32 dist = my_sqrtf(distSq);
             s16 intensity;
             if (dist < 6.5f) {
-                intensity = *(s16*)(D_00486838 + 0x3304);
+                intensity = *(s16*)(gTimeCycle + 0x3304);
             } else {
-                intensity = (s16)((f32)*(s16*)(D_00486838 + 0x3304) * (1.0f - (dist - 6.5f) * (1.0f / 6.5f)));
+                intensity = (s16)((f32)*(s16*)(gTimeCycle + 0x3304) * (1.0f - (dist - 6.5f) * (1.0f / 6.5f)));
             }
             pos.x += dispX;
             pos.y += dispY;
@@ -1042,7 +1042,7 @@ f32 FUN_0038bcb8(f32 startX, f32 startY, f32 endX, f32 endY, f32 frontX, f32 fro
                 GetBoundRectFn fn = *(GetBoundRectFn*)(*(u8**)(entity + 0x5C) + 0x2C);
                 fn(rect, entity);
                 if (startX < rect[2] && rect[0] < endX && startY < rect[3] && rect[1] < endY) {
-                    s32 colModel = *(s32*)(*(s32*)(*(s16*)(entity + 0x56) * 4 + D_00486518) + 0x14);
+                    s32 colModel = *(s32*)(*(s32*)(*(s16*)(entity + 0x56) * 4 + ms_modelInfoPtrs) + 0x14);
                     f32 z = pos->z;
                     if (z - 1.0f < *(f32*)(entity + 0x38) + *(f32*)(colModel + 0x28) &&
                         *(f32*)(entity + 0x38) + *(f32*)(colModel + 0x18) < z) {
@@ -1081,7 +1081,7 @@ f32 FUN_0038bef0(f32 startX, f32 startY, f32 endX, f32 endY, f32 frontX, f32 fro
                 GetBoundRectFn fn = *(GetBoundRectFn*)(*(u8**)(entity + 0x5C) + 0x2C);
                 fn(rect, entity);
                 if (startX < rect[2] && rect[0] < endX && startY < rect[3] && rect[1] < endY) {
-                    s32 colModel = *(s32*)(*(s32*)(*(s16*)(entity + 0x56) * 4 + D_00486518) + 0x14);
+                    s32 colModel = *(s32*)(*(s32*)(*(s16*)(entity + 0x56) * 4 + ms_modelInfoPtrs) + 0x14);
                     f32 z = pos->z;
                     if (z - 1.0f < *(f32*)(entity + 0x38) + *(f32*)(colModel + 0x28) &&
                         *(f32*)(entity + 0x38) + *(f32*)(colModel + 0x18) < z) {
@@ -1110,7 +1110,7 @@ f32 FUN_0038c0e8(f32 startX, f32 startY, f32 endX, f32 endY, f32 frontX, f32 fro
     if (D_006FB970 == 0) D_006FB970 = 1;
 
     s16 modelId = *(s16*)(entity + 0x56);
-    s32 colModel = *(s32*)(*(s32*)(modelId * 4 + D_00486518) + 0x14);
+    s32 colModel = *(s32*)(*(s32*)(modelId * 4 + ms_modelInfoPtrs) + 0x14);
     FUN_00128db0(colModel);
 
     f32* mat = (f32*)entity;
@@ -1344,12 +1344,12 @@ void FUN_0038da70(CVector* lightDir, f32* frontX, f32* frontY, f32* sideX, f32* 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0038db58(void) {
-    if (*(s16*)(D_00486838 + 0x3306) != 0) {
-        f32* veh = (f32*)FUN_0024a2d0();
+    if (*(s16*)(gTimeCycle + 0x3306) != 0) {
+        f32* veh = (f32*)FindPlayerVehicle();
         if (veh != NULL && *(s16*)((u8*)veh + 0x56) != -0x3AF && FUN_003e6938(veh) != 2) {
             u32 state = *(u32*)(veh + 0xD5);
             if (state != 6 && state != 5 && state != 1 && state != 2 &&
-                (state != 4 || *(s32*)((u8*)FUN_0024a430() + 0x8C4) != 0x3A) &&
+                (state != 4 || *(s32*)((u8*)FindPlayerPed() + 0x8C4) != 0x3A) &&
                 D_004CD340 > 0) {
                 f32* light = (f32*)D_007169F0;
                 for (s32 i = 0; i < D_004CD340; i++) {
@@ -1364,15 +1364,15 @@ void FUN_0038db58(void) {
                         f32 dist = my_sqrtf(dx * dx + dy * dy + dz * dz);
                         if (dist < range) {
                             s16 intensity;
-                            s32 base = *(s16*)(D_00486838 + 0x3306) * 5 / 8;
+                            s32 base = *(s16*)(gTimeCycle + 0x3306) * 5 / 8;
                             if (dist < range * 0.5f) {
                                 intensity = (s16)base;
                             } else {
                                 intensity = (s16)((1.0f - (dist * 2.0f - range) / range) * (f32)base);
                             }
-                            u8* pVeh = (u8*)FUN_0024a2d0();
+                            u8* pVeh = (u8*)FindPlayerVehicle();
                             CVectorPad pos = *(CVectorPad*)(pVeh + 0x30);
-                            s32 colModel = *(s32*)(*(s32*)(*(s16*)((u8*)veh + 0x56) * 4 + D_00486518) + 0x14);
+                            s32 colModel = *(s32*)(*(s32*)(*(s16*)((u8*)veh + 0x56) * 4 + ms_modelInfoPtrs) + 0x14);
                             f32 sizeY = *(f32*)(colModel + 0x24) - *(f32*)(colModel + 0x14);
                             f32 sizeX = *(f32*)(colModel + 0x20) - *(f32*)(colModel + 0x10);
                             f32 yOff = sizeY * 0.5f - *(f32*)(colModel + 0x24);

@@ -5,8 +5,8 @@
 #include "CAutomobile.h"
 
 extern "C" {
-    extern u8 D_004CD128;
-    extern CPlayerInfo D_004E4910[];
+    extern u8 PlayerInFocus __asm__("D_004CD128");
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern s32 D_004CD118;
     extern u8 D_004CD148;
     extern const char D_004B8CB8[];
@@ -14,7 +14,7 @@ extern "C" {
     void FUN_0024a150(CVectorPad* out);
     f64 FUN_00445600(f32 x);
     char* FUN_0045d568(char* dst, const char* src);
-    void FUN_0045f378(char* buf, const char* fmt, ...);
+    void FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
     s32 FUN_002287e8(s32 h1, s32 h2);
 
     void CTheZones_Update(CTheZones* self) __asm__("FUN_00367450");
@@ -64,7 +64,7 @@ extern "C" {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CTheZones_Update(CTheZones* self) {
-    CPlayerInfo& player = D_004E4910[D_004CD128];
+    CPlayerInfo& player = gPlayers[PlayerInFocus];
     if (player.m_pPed != NULL) {
         CVectorPad pos;
         CVehicle* remoteVehicle = player.m_pRemoteVehicle;
@@ -292,7 +292,7 @@ s16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
 s32 CTheZones_GetLevelFromPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->MapZoneArray)) {
-        FUN_0045f378(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
     }
     s32 level = 0;
     if (pos->z <= -100.0f) {
@@ -352,7 +352,7 @@ INCLUDE_ASM("asm/nonmatchings/thezones", FUN_003679d8);
 CZone* CTheZones_FindNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->NavigationZoneArray)) {
-        FUN_0045f378(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
     }
     CZone* found = self->NavigationZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfNavigationZones; i++) {
@@ -368,7 +368,7 @@ CZone* CTheZones_FindNavigationZoneForPosition(CTheZones* self, const CVectorPad
 CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->NavigationZoneArray)) {
-        FUN_0045f378(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
     }
     CZone* found = self->NavigationZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfNavigationZones; i++) {
@@ -386,7 +386,7 @@ CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
 CZone* CTheZones_FindInfoZoneForPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->InfoZoneArray)) {
-        FUN_0045f378(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
     }
     CZone* found = self->InfoZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfInfoZones; i++) {
@@ -402,7 +402,7 @@ CZone* CTheZones_FindInfoZoneForPosition(CTheZones* self, const CVectorPad* pos)
 CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->InfoZoneArray)) {
-        FUN_0045f378(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
+        FormatString(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
     }
     CZone* found = self->InfoZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfInfoZones; i++) {

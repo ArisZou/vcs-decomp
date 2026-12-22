@@ -17,7 +17,7 @@ extern s32 D_004818BC;
 extern s32 D_004818B8;
 extern s32 D_00488308;
 extern u8  D_004818AC;
-extern CPool* D_00487A98;
+extern CPool* ms_pVehiclePool __asm__("D_00487A98");
 extern GsRegPair D_00729510[];
 
 void* FUN_001073f8(void* self);
@@ -268,7 +268,7 @@ void FUN_001090f8(void* self) {
     FUN_0026ff38();
     FUN_002289a0();
     FUN_00108f38(self);
-    CPool* pool = D_00487A98;
+    CPool* pool = ms_pVehiclePool;
     for (s32 i = 0; i < pool->m_nSize; i++) {
         MemcardVehicleSlot* veh = pool->GetSlot<MemcardVehicleSlot>(i);
         if (veh != NULL && veh->type == 1) {

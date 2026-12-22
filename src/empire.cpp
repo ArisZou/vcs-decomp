@@ -29,12 +29,12 @@ extern "C" {
     extern u32 D_004B17A0[2];
     extern u64 D_004B17A8[2];
 
-    extern CPlayerInfo D_004E4910[];
-    extern u8 D_004CD128;
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
+    extern u8 PlayerInFocus __asm__("D_004CD128");
     extern void* D_0051E490;
 
-    extern s32 D_004CD10C;
-    extern s32 D_00486518;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern s32 ms_modelInfoPtrs __asm__("D_00486518");
 
     extern s32 D_00514970;
     extern CVectorPad D_00514960;
@@ -50,27 +50,27 @@ extern "C" {
     extern f32 D_005149C4;
     extern u8 D_006F4D54;
 
-    extern void* D_0048A2A0;
+    extern void* gTextObject __asm__("D_0048A2A0");
     extern u16 D_004FF3C8[];
     extern u16 D_004FF5C8[];
     extern const char D_004B1700[];
     extern f32 D_0072D658[];
     extern f32 D_0072E658[];
 
-    void* FUN_002bd148(s32 size);
-    void* FUN_003fb340(void* mem);
-    u16* FUN_003fb1a8(void* text, const char* key);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
+    void* CText_Construct(void* mem) __asm__("FUN_003fb340");
+    u16* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
     void FUN_001a7660(const char* src, u16* dst);
     u16* FUN_001a7690(u16* dst, u16* src);
     u16* FUN_001a76f8(u16* dst, u16* src);
     void FUN_003fb290(u16* s);
-    void* FUN_002852a8(s32 pad);
+    void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_00286180(void* pad);
     void FUN_00371938(f32 target, f32 accel, f32 maxSpeed, f32* val, f32* speed, s32 isAngle);
     f32 FUN_0044a0e0(f32 angle);
 
-    u32 FUN_00408058(void);
-    f32 FUN_004080b8(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_001e9078(f32 size, s32 type, void* pos, void* dir, s32 ent, void* col, s32 rot, s32 a7, u8 a8, s32 lifeSpan = 0);
     void FUN_00154c38(s32 soundId, void* pos, s32 unk);
@@ -93,8 +93,8 @@ extern "C" {
     void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 
     s32 FUN_002cea70(CWeapon* weap);
-    CPed* FUN_0024a430(void);
-    s32 FUN_00219d50(CPed* ped);
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+    s32 IsPedInVehicle(CPed* ped) __asm__("FUN_00219d50");
     CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* ped) __asm__("FUN_002962d8");
     s32 FUN_001908c0(void* a, void* b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i = 0, s32 j = 0, s32 k = 0, s32 l = 0, s32 m = 0);
     void FUN_002a2868(f32 a, void* b, void* c);
@@ -120,7 +120,7 @@ extern "C" {
     extern const char D_004B16E8[];
     extern const char D_004B16F0[];
     extern const char D_004B16F8[];
-    void FUN_0045f378(char* dst, const char* fmt, ...);
+    void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     f64 FUN_00445600(f32 x);
     void* FUN_004769a0(void);
     char* FUN_003fa798(u16* src);
@@ -132,8 +132,8 @@ extern "C" {
     void FUN_00404ce8(void* quat, void* axis, f32 angle);
     void FUN_00404be0(void* quat, void* vec);
 
-    extern f32 D_004CD110;
-    void* FUN_0024a2d0(void);
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 FUN_003e6938(void* veh);
     void FUN_002edcd8(void* ik, void* outPos, s32 bone);
     s32 FUN_0040d408(void);
@@ -148,7 +148,7 @@ extern "C" {
     void FUN_00470cf8(void);
     void FUN_00472cf8(void);
     u32 FUN_00428a98(void* mgr);
-    s32 FUN_0030c984(f32 val);
+    s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     f32 FUN_0044a3c0(f32 x);
     void FUN_002a5620(void* out, f32* data, u32 time, s32* marker);
     void FUN_002a5b40(f32* out, f32* data, u32 time, s32* marker);
@@ -177,8 +177,8 @@ extern "C" {
     void FUN_003861d8(void* cam, s32 flag);
     void FUN_003868c0(void* cam, s32 flag);
 
-    extern CHud* D_0048F374;
-    extern void* D_0048F820;
+    extern CHud* TheHud __asm__("D_0048F374");
+    extern void* gGameState __asm__("D_0048F820");
     extern CLockOnCameraParams D_00487AD8[3];
     extern s32 D_00489084;
     extern f32 D_005149D0;
@@ -206,7 +206,7 @@ extern "C" {
     s32 FUN_00286a20(void* pad);
     f32 FUN_0044aa28(f32 base, f32 exp);
     void FUN_00137d68(f32 val, void* veh);
-    void FUN_002c04c8(void* ptr);
+    void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
     extern s32 D_00481CF8;
     extern s32 D_00489F7C;
     extern f32 D_00487E2C;
@@ -241,10 +241,10 @@ static inline f32 sqrtf_inline(f32 x) {
 
 #ifdef NON_MATCHING
 static inline void* StatsGetTextTable(void) {
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    if (gTextObject == NULL) {
+        gTextObject = CText_Construct(AllocMemory(5000));
     }
-    return D_0048A2A0;
+    return gTextObject;
 }
 
 // Logic-verified against SLUS_215.90
@@ -399,11 +399,11 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
         for (s32 i = 0; i < 6; i++) {
             char key1[16];
             char key2[16];
-            FUN_0045f378(key1, "PROP_T%i", i + 2);
+            FormatString(key1, "PROP_T%i", i + 2);
             if (D_004CD1E8[i] == 0) {
-                FUN_0045f378(key2, "RESP_1");
+                FormatString(key2, "RESP_1");
             } else {
-                FUN_0045f378(key2, "RES_%i_%i", i + 2, (s32)D_004CD1E8[i]);
+                FormatString(key2, "RES_%i_%i", i + 2, (s32)D_004CD1E8[i]);
             }
             TEXT_ON_LEFT_IND(key1, 4);
             if (counter == rowIdx) {
@@ -511,19 +511,19 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
     TEXT_ON_LEFT_GXT("BSTSTU");
 
     switch (BestStuntJump) {
-    case 1:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "INSTUN")); return 0; } counter++; break;
-    case 2:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "FLINST")); return 0; } counter++; break;
-    case 3:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "PRINST")); return 0; } counter++; break;
-    case 4:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "DBINST")); return 0; } counter++; break;
-    case 5:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "DBFINS")); return 0; } counter++; break;
-    case 6:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "DBPINS")); return 0; } counter++; break;
-    case 7:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "TRINST")); return 0; } counter++; break;
-    case 8:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "FLTRST")); return 0; } counter++; break;
-    case 9:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "PRTRST")); return 0; } counter++; break;
-    case 10: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "QUINST")); return 0; } counter++; break;
-    case 11: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "FQUINS")); return 0; } counter++; break;
-    case 12: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "PQUINS")); return 0; } counter++; break;
-    default: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "NOSTUC")); return 0; } counter++; break;
+    case 1:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "INSTUN")); return 0; } counter++; break;
+    case 2:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLINST")); return 0; } counter++; break;
+    case 3:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRINST")); return 0; } counter++; break;
+    case 4:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBINST")); return 0; } counter++; break;
+    case 5:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBFINS")); return 0; } counter++; break;
+    case 6:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBPINS")); return 0; } counter++; break;
+    case 7:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "TRINST")); return 0; } counter++; break;
+    case 8:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLTRST")); return 0; } counter++; break;
+    case 9:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRTRST")); return 0; } counter++; break;
+    case 10: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "QUINST")); return 0; } counter++; break;
+    case 11: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FQUINS")); return 0; } counter++; break;
+    case 12: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PQUINS")); return 0; } counter++; break;
+    default: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "NOSTUC")); return 0; } counter++; break;
     }
 
     STAT_LINE_2(s32, "NOUNIF", NumberOfUniqueJumpsFound, 0, TotalNumberOfUniqueJumps, 0);
@@ -585,7 +585,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
     for (s32 i = 0; i < 9; i++) {
         if (D_007419F8[i] != 0x7fffffff) {
             char key[32];
-            FUN_0045f378(key, "ST_R_%02d", i + 1);
+            FormatString(key, "ST_R_%02d", i + 1);
             TEXT_ON_LEFT_GXT(key);
             STAT_LINE_1_IND(s32, "ST_BPOS", D_007419F8[i], 0, 2);
             FASTEST_TIME_IND(D_00741A48[i], "ST_FTIM", 2);
@@ -601,7 +601,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
                 hasHeader = true;
             }
             char key[16];
-            FUN_0045f378(key, "ST_C_%02d", i + 1);
+            FormatString(key, "ST_C_%02d", i + 1);
             TEXT_ON_LEFT_IND(key, 2);
             FASTEST_TIME_IND(D_00741B50[i], "ST_FTIM", 4);
             FASTEST_TIME_IND(D_00741B30[i], "ST_FLAP", 4);
@@ -618,7 +618,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
                 hasAny = true;
             }
             char key[16];
-            FUN_0045f378(key, "ST_C_%02d", i + 1);
+            FormatString(key, "ST_C_%02d", i + 1);
             TEXT_ON_LEFT_IND(key, 2);
             FASTEST_TIME_IND(D_00741AA0[i], "ST_FTIM", 4);
             FASTEST_TIME_IND(D_00741A70[i], "ST_FLAP", 4);
@@ -638,7 +638,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
                 hasAny = true;
             }
             char key[16];
-            FUN_0045f378(key, "ST_C_%02d", i + 1);
+            FormatString(key, "ST_C_%02d", i + 1);
             TEXT_ON_LEFT_IND(key, 2);
             FASTEST_TIME_IND(D_00741AF0[i], "ST_FTIM", 4);
             FASTEST_TIME_IND(D_00741AD0[i], "ST_FLAP", 4);
@@ -658,7 +658,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
                 hasAny = true;
             }
             char key[16];
-            FUN_0045f378(key, "ST_C_%02d", i + 1);
+            FormatString(key, "ST_C_%02d", i + 1);
             TEXT_ON_LEFT_IND(key, 2);
             FASTEST_TIME_IND(D_00741B20[i], "ST_FTIM", 4);
             FASTEST_TIME_IND(D_00741B10[i], "ST_FLAP", 4);
@@ -742,7 +742,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
                 hasHeader = true;
             }
             char key[16];
-            FUN_0045f378(key, "OUT_F%i", i + 1);
+            FormatString(key, "OUT_F%i", i + 1);
             TEXT_ON_LEFT_IND(key, 4);
         }
     }
@@ -777,9 +777,9 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
     if (flag == 1) {
         s32 value = *(s32*)val1;
         if (*(s32*)val2 < 10) {
-            FUN_0045f378(D_004FF2C8, D_004B1628, value);
+            FormatString(D_004FF2C8, D_004B1628, value);
         } else {
-            FUN_0045f378(D_004FF2C8, D_004B1630, value);
+            FormatString(D_004FF2C8, D_004B1630, value);
         }
     } else if (val2 != NULL) {
         const char* fmt = NULL;
@@ -795,34 +795,34 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
                 fmt = D_004B1688;
             }
             s32 value1 = *(s32*)val1;
-            separator = FUN_003fa808(FUN_003fb1a8(StatsGetTextTable(), D_004B1648));
-            FUN_0045f378(D_004FF2C8, fmt, value1, separator, *(s32*)val2);
+            separator = FUN_003fa808(Text_Get(StatsGetTextTable(), D_004B1648));
+            FormatString(D_004FF2C8, fmt, value1, separator, *(s32*)val2);
         } else if (mode == 1) {
             fmt = D_004B1650;
             converted1 = FUN_00445600(*(f32*)val1);
-            separator = FUN_003fa808(FUN_003fb1a8(StatsGetTextTable(), D_004B1648));
+            separator = FUN_003fa808(Text_Get(StatsGetTextTable(), D_004B1648));
         } else if (mode == 3) {
             CMenuPrefs* prefs = (CMenuPrefs*)FUN_004769a0();
             fmt = prefs->m_nLanguage == 4 ? D_004B1698 : D_004B16B0;
             converted1 = FUN_00445600(*(f32*)val1);
-            separator = FUN_003fa798(FUN_003fb1a8(StatsGetTextTable(), D_004B1648));
+            separator = FUN_003fa798(Text_Get(StatsGetTextTable(), D_004B1648));
         } else if (mode == 5) {
             fmt = D_004B1670;
-            separator = FUN_003fa808(FUN_003fb1a8(StatsGetTextTable(), D_004B1648));
+            separator = FUN_003fa808(Text_Get(StatsGetTextTable(), D_004B1648));
             converted1 = FUN_00445600(*(f32*)val1);
         }
 
         if (mode == 1 || mode == 3 || mode == 5) {
             f64 converted2 = FUN_00445600(*(f32*)val2);
-            FUN_0045f378(D_004FF2C8, fmt, converted1, separator, converted2);
+            FormatString(D_004FF2C8, fmt, converted1, separator, converted2);
         }
     } else if (val1 != NULL) {
         if (mode == 0) {
-            FUN_0045f378(D_004FF2C8, D_004B16C8, *(s32*)val1);
+            FormatString(D_004FF2C8, D_004B16C8, *(s32*)val1);
         } else if (mode == 2) {
-            FUN_0045f378(D_004FF2C8, D_004B16D8, *(s32*)val1);
+            FormatString(D_004FF2C8, D_004B16D8, *(s32*)val1);
         } else if (mode == 4) {
-            FUN_0045f378(D_004FF2C8, D_004B16E8, *(s32*)val1);
+            FormatString(D_004FF2C8, D_004B16E8, *(s32*)val1);
         } else if (mode == 1 || mode == 5 ||
                    (mode == 3 && ((CMenuPrefs*)FUN_004769a0())->m_nLanguage == 4)) {
             const char* fmt;
@@ -834,10 +834,10 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
                 fmt = D_004B16F0;
             }
             f64 converted = FUN_00445600(*(f32*)val1);
-            FUN_0045f378(D_004FF2C8, fmt, converted);
+            FormatString(D_004FF2C8, fmt, converted);
         } else if (mode == 3) {
             f64 converted = FUN_00445600(*(f32*)val1);
-            FUN_0045f378(D_004FF2C8, D_004B16F8, converted);
+            FormatString(D_004FF2C8, D_004B16F8, converted);
         }
     }
 
@@ -852,11 +852,11 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
             }
         }
         FUN_001a76f8(D_004FF3C8, buf);
-        FUN_001a7690(D_004FF3C8, FUN_003fb1a8(StatsGetTextTable(), key));
+        FUN_001a7690(D_004FF3C8, Text_Get(StatsGetTextTable(), key));
         FUN_003fb290(D_004FF3C8);
         FUN_001a7660(D_004FF2C8, D_004FF5C8);
     } else {
-        FUN_001a76f8(D_004FF3C8, FUN_003fb1a8(StatsGetTextTable(), key));
+        FUN_001a76f8(D_004FF3C8, Text_Get(StatsGetTextTable(), key));
         FUN_003fb290(D_004FF3C8);
         FUN_001a7660(D_004FF2C8, D_004FF5C8);
     }
@@ -873,7 +873,7 @@ void CStats::BuildStatLineStr(const char* key1, const char* key2, s32 indent) {
     }
 
     D_004FF5C8[0] = 0;
-    FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), key2));
+    FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), key2));
 
     if ((u32)(indent - 1) < 0xFF) {
         u16 buf[256];
@@ -886,10 +886,10 @@ void CStats::BuildStatLineStr(const char* key1, const char* key2, s32 indent) {
             }
         }
         FUN_001a76f8(D_004FF3C8, buf);
-        FUN_001a7690(D_004FF3C8, FUN_003fb1a8(StatsGetTextTable(), key1));
+        FUN_001a7690(D_004FF3C8, Text_Get(StatsGetTextTable(), key1));
         FUN_003fb290(D_004FF3C8);
     } else {
-        FUN_001a76f8(D_004FF3C8, FUN_003fb1a8(StatsGetTextTable(), key1));
+        FUN_001a76f8(D_004FF3C8, Text_Get(StatsGetTextTable(), key1));
         FUN_003fb290(D_004FF3C8);
     }
 }
@@ -1353,13 +1353,13 @@ void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) {
 
     for (s32 i = 9; i >= 0; i--) {
         f32 rangeXY = maxXY - minXY;
-        dir.x = minXY + rangeXY * FUN_004080b8();
-        dir.y = minXY + rangeXY * FUN_004080b8();
-        dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * FUN_004080b8();
-        s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        dir.x = minXY + rangeXY * RandFloat01();
+        dir.y = minXY + rangeXY * RandFloat01();
+        dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * RandFloat01();
+        s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
         D_00487ABC++;
         u8 flags = D_00487ABC & 3;
-        f32 size = (maxSize - minSize) * FUN_004080b8() + minSize;
+        f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
@@ -1382,13 +1382,13 @@ void SpawnObjectDamageEffect10(f32 speed, CVectorPad* pos, s32 owner) {
 
     for (s32 i = 9; i >= 0; i--) {
         f32 rangeXY = maxXY - minXY;
-        dir.x = minXY + rangeXY * FUN_004080b8();
-        dir.y = minXY + rangeXY * FUN_004080b8();
-        dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * FUN_004080b8();
-        s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        dir.x = minXY + rangeXY * RandFloat01();
+        dir.y = minXY + rangeXY * RandFloat01();
+        dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * RandFloat01();
+        s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
         D_00487ABC++;
         u8 flags = D_00487ABC & 3;
-        f32 size = (maxSize - minSize) * FUN_004080b8() + minSize;
+        f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
@@ -1411,13 +1411,13 @@ void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) {
 
     for (s32 i = 9; i >= 0; i--) {
         f32 rangeXY = maxXY - minXY;
-        dir.x = minXY + rangeXY * FUN_004080b8();
-        dir.y = minXY + rangeXY * FUN_004080b8();
-        dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * FUN_004080b8();
-        s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        dir.x = minXY + rangeXY * RandFloat01();
+        dir.y = minXY + rangeXY * RandFloat01();
+        dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * RandFloat01();
+        s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
         D_00487ABC++;
         u8 flags = D_00487ABC & 3;
-        f32 size = (maxSize - minSize) * FUN_004080b8() + minSize;
+        f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
@@ -1442,17 +1442,17 @@ void SpawnObjectDamageEffect2(f32 speed, CVectorPad* pos, s32 owner) {
 
     for (s32 i = 44; i >= 0; i--) {
         const f32 rangeXY = maxXY - minXY;
-        dir.x = minXY + rangeXY * FUN_004080b8();
-        dir.y = minXY + rangeXY * FUN_004080b8();
-        dir.z = forwardSpeed + FUN_004080b8() * 0.15f + 0.1f;
+        dir.x = minXY + rangeXY * RandFloat01();
+        dir.y = minXY + rangeXY * RandFloat01();
+        dir.z = forwardSpeed + RandFloat01() * 0.15f + 0.1f;
 
-        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;
 
-        const f32 size = minSize + (maxSize - minSize) * FUN_004080b8();
-        const f32 shade = FUN_004080b8() * 0.5f + 0.5f;
+        const f32 size = minSize + (maxSize - minSize) * RandFloat01();
+        const f32 shade = RandFloat01() * 0.5f + 0.5f;
         const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
         u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
         FUN_001e9078(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
@@ -1471,17 +1471,17 @@ void SpawnObjectDamageEffect3(f32 speed, CVectorPad* pos, s32 owner) {
 
     for (s32 i = 19; i >= 0; i--) {
         const f32 rangeXY = maxXY - minXY;
-        dir.x = minXY + rangeXY * FUN_004080b8();
-        dir.y = minXY + rangeXY * FUN_004080b8();
-        dir.z = forwardSpeed + FUN_004080b8() * 0.15f + 0.1f;
+        dir.x = minXY + rangeXY * RandFloat01();
+        dir.y = minXY + rangeXY * RandFloat01();
+        dir.z = forwardSpeed + RandFloat01() * 0.15f + 0.1f;
 
-        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;
 
-        const f32 size = minSize + (maxSize - minSize) * FUN_004080b8();
-        const f32 shade = FUN_004080b8() * 0.5f + 0.5f;
+        const f32 size = minSize + (maxSize - minSize) * RandFloat01();
+        const f32 shade = RandFloat01() * 0.5f + 0.5f;
         const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
         u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
         FUN_001e9078(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
@@ -1507,16 +1507,16 @@ void SpawnObjectDamageEffect5(f32 speed, CVectorPad* pos, s32 owner) {
     const f32 half = 0.5f;
 
     for (s32 i = 0; i < 16; i++) {
-        dir.x = FUN_004080b8() * 0.7f - 0.35f;
-        dir.y = FUN_004080b8() * 0.7f - 0.35f;
-        dir.z = forwardSpeed + FUN_004080b8() * 0.15f + 0.1f;
+        dir.x = RandFloat01() * 0.7f - 0.35f;
+        dir.y = RandFloat01() * 0.7f - 0.35f;
+        dir.z = forwardSpeed + RandFloat01() * 0.15f + 0.1f;
 
-        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;
 
-        const f32 size = minSize + (maxSize - minSize) * FUN_004080b8();
+        const f32 size = minSize + (maxSize - minSize) * RandFloat01();
         u32* color = &primaryColors[(D_00487ABC & 1) == 0 ? 1 : 0];
         FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
 
@@ -1548,16 +1548,16 @@ void SpawnObjectDamageEffect4(f32 speed, CVectorPad* pos, s32 owner) {
 
     for (s32 i = 31; i >= 0; i--) {
         const f32 rangeXY = maxXY - minXY;
-        dir.x = minXY + rangeXY * FUN_004080b8();
-        dir.y = minXY + rangeXY * FUN_004080b8();
-        dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * FUN_004080b8();
+        dir.x = minXY + rangeXY * RandFloat01();
+        dir.y = minXY + rangeXY * RandFloat01();
+        dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * RandFloat01();
 
-        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;
 
-        const f32 size = (maxSize - minSize) * FUN_004080b8() + minSize;
+        const f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
     }
@@ -1573,17 +1573,17 @@ void SpawnObjectDamageEffect7(CVectorPad* pos, s32 owner) {
 
     for (s32 i = 4; i >= 0; i--) {
         const f32 rangeXY = maxXY - minXY;
-        dir.x = minXY + rangeXY * FUN_004080b8();
-        dir.y = minXY + rangeXY * FUN_004080b8();
-        dir.z = minZ + -minZ * FUN_004080b8();
+        dir.x = minXY + rangeXY * RandFloat01();
+        dir.y = minXY + rangeXY * RandFloat01();
+        dir.z = minZ + -minZ * RandFloat01();
 
-        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s64 randomRange = FUN_00443bc8(GetRandomNumber(), 80);
         const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
         const u8 flags = D_00487ABC & 3;
 
-        FUN_004080b8(); // Consume one random value to keep the sequence aligned.
-        const f32 shade = FUN_004080b8() * 0.25f + 0.5f;
+        RandFloat01(); // Consume one random value to keep the sequence aligned.
+        const f32 shade = RandFloat01() * 0.25f + 0.5f;
         const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
         u32 color = channel | (channel << 8) | (channel << 16) | 0x80000000;
         FUN_001e9078(0.1f, 0x16, pos, &dir, 0, &color, rotation, 0, flags);
@@ -1615,8 +1615,8 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00291c78);
 // Logic-verified against SLUS_215.90
 void SpawnObjectDamageEffect8(CVectorPad* pos) {
     CVectorPad dir;
-    dir.x = D_006F44D0.m_matrix.pos.x - pos->x;
-    dir.y = D_006F44D0.m_matrix.pos.y - pos->y;
+    dir.x = TheCamera.m_matrix.pos.x - pos->x;
+    dir.y = TheCamera.m_matrix.pos.y - pos->y;
     dir.z = 0.0f;
     if (dir.x * dir.x + dir.y * dir.y < 0.01f) {
         dir.x = 1.0f;
@@ -1648,7 +1648,7 @@ void SpawnObjectDamageEffect8(CVectorPad* pos) {
             s * up.z + c * right.z
         );
         u32 col = 0;
-        f32 size = (2.0f - 1.5f) * FUN_004080b8() + 1.5f;
+        f32 size = (2.0f - 1.5f) * RandFloat01() + 1.5f;
         FUN_001e9078(size, 0x4F, pos, &vel, 0, &col, 0, 0, 0, 1000);
     }
     FUN_00154c38(0x27, pos, 0);
@@ -1673,7 +1673,7 @@ void CCam::ClipIfPedInFrontOfPlayer(void) {
         camAngle += 6.2831855f;
     }
 
-    CPed* player = D_004E4910[D_004CD128].m_pPed;
+    CPed* player = gPlayers[PlayerInFocus].m_pPed;
     s32 idx = 0;
     bool found = false;
     u16 numNearPeds = player->m_nNumNearPeds;
@@ -1742,7 +1742,7 @@ extern "C" s32 FUN_00292440(s32 cam, f32* outZ) {
         return 0;
     }
     s16 mi = target->m_nModelIndex;
-    s32 modelInfo = (mi < D_004CD10C) ? *(s32*)(mi * 4 + D_00486518) : 0;
+    s32 modelInfo = (mi < ms_numModelInfos) ? *(s32*)(mi * 4 + ms_modelInfoPtrs) : 0;
     s32 colModel = *(s32*)(modelInfo + 0x44);
     if (colModel != 0) {
         *outZ = *(f32*)(colModel + 0x1C);
@@ -1954,7 +1954,7 @@ INCLUDE_ASM("asm/nonmatchings/empire", func_00292D98);
 
 #ifdef NON_MATCHING
 void CCam::LookBehind(void) {
-    if (FUN_0024a2d0() != NULL && ((CVehicle*)FUN_0024a2d0())->m_vehType == 3) {
+    if (FindPlayerVehicle() != NULL && ((CVehicle*)FindPlayerVehicle())->m_vehType == 3) {
         return;
     }
 
@@ -1988,7 +1988,7 @@ void CCam::LookBehind(void) {
         Source.x = TargetCoors.x + Dist * FUN_0044a0e0(TargetOrientation);
         Source.y = TargetCoors.y + Dist * FUN_0044a2d0(TargetOrientation);
         CVectorPad OrigSource = Source;
-        FUN_00371a98(FOV, &D_006F44D0, &OrigSource, &TargetCoors, &Source);
+        FUN_00371a98(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
         Front = CVectorPad(
             CamTargetEntity->m_matrix.pos.x - Source.x,
             CamTargetEntity->m_matrix.pos.y - Source.y,
@@ -2024,9 +2024,9 @@ void CCam::LookBehind(void) {
                     CVectorPad ExtraFwd(0.0f, 0.0f, 0.0f);
                     FUN_002edcd8((u8*)veh->m_pDriver + 0x330, &ExtraFwd, 2);
                     CVectorPad vel(
-                        D_004CD110 * veh->m_vecFrictionMoveSpeed.x,
-                        D_004CD110 * veh->m_vecFrictionMoveSpeed.y,
-                        D_004CD110 * veh->m_vecFrictionMoveSpeed.z
+                        ms_fTimeStep * veh->m_vecFrictionMoveSpeed.x,
+                        ms_fTimeStep * veh->m_vecFrictionMoveSpeed.y,
+                        ms_fTimeStep * veh->m_vecFrictionMoveSpeed.z
                     );
                     f32 dot = (ExtraFwd.x + (vel.x - veh->m_matrix.pos.x)) * veh->m_matrix.up.x +
                               (ExtraFwd.y + (vel.y - veh->m_matrix.pos.y)) * veh->m_matrix.up.y +
@@ -2064,7 +2064,7 @@ void CCam::LookBehind(void) {
         Source.y = TargetCoors.y + FUN_0044a2d0(Angle) * 4.5f;
         Source.z = TargetCoors.z + 1.15f;
         CVectorPad OrigSource = Source;
-        FUN_00371a98(FOV, &D_006F44D0, &OrigSource, &TargetCoors, &Source);
+        FUN_00371a98(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
         Front = CVectorPad(TargetCoors.x - Source.x, TargetCoors.y - Source.y, TargetCoors.z - Source.z);
         GetVectorsReadyForRW();
     }
@@ -2114,10 +2114,10 @@ void CCam::LookLeftRight(s32 dir) {
             Source.y = TargetCoors.y + Dist * FUN_0044a2d0(TargetOrientation);
         }
 
-        CColModel* colModel = ((CBaseModelInfo**)D_00486518)[CamTargetEntity->m_nModelIndex]->GetColModel();
+        CColModel* colModel = ((CBaseModelInfo**)ms_modelInfoPtrs)[CamTargetEntity->m_nModelIndex]->GetColModel();
         CVectorPad OrigSource = Source;
         f32 origZ = Source.z;
-        FUN_00371a98(FOV, &D_006F44D0, &OrigSource, &TargetCoors, &Source);
+        FUN_00371a98(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
 
         CVectorPad TopCorner = CamTargetEntity->m_matrix.pos;
         if (dir == 0) {
@@ -2308,7 +2308,7 @@ void CCam::Process(void) {
     }
 
     if (CamTargetEntity == NULL) {
-        CamTargetEntity = static_cast<CEntity*>(D_006F44D0.m_pTargetEntity);
+        CamTargetEntity = static_cast<CEntity*>(TheCamera.m_pTargetEntity);
     }
 
     m_iFrameNumWereAt++;
@@ -2358,9 +2358,9 @@ void CCam::Process(void) {
         SpeedVar = TargetSpeedVar * 0.10500002f + SpeedVar * 0.895f;
 
         if (DirectionWasLooking != 3) {
-            if (FUN_00285c20(FUN_002852a8(0)) == 0 ||
-                (FUN_00285940(FUN_002852a8(0)) == 0 && FUN_00285ab0(FUN_002852a8(0)) == 0)) {
-                D_006F44D0.m_bCamDirectlyInFront = 1;
+            if (FUN_00285c20(GetPad(0)) == 0 ||
+                (FUN_00285940(GetPad(0)) == 0 && FUN_00285ab0(GetPad(0)) == 0)) {
+                TheCamera.m_bCamDirectlyInFront = 1;
             }
         }
     } else {
@@ -2478,15 +2478,15 @@ void CCam::Process(void) {
         break;
     }
 
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    f32 hudFov = D_0048F374->m_fBinocularsFOV;
-    if (D_0048F374->m_nBinocularsMode != 0 && hudFov != 0.0f) {
+    f32 hudFov = TheHud->m_fBinocularsFOV;
+    if (TheHud->m_nBinocularsMode != 0 && hudFov != 0.0f) {
         if (hudFov < FOV) {
-            FOV = FOV / ((D_004CD110 * 255.0f + 10000.0f) * 0.0001f);
+            FOV = FOV / ((ms_fTimeStep * 255.0f + 10000.0f) * 0.0001f);
         } else if (FOV < hudFov) {
-            FOV = FOV * 0.0001f * (D_004CD110 * 255.0f + 10000.0f);
+            FOV = FOV * 0.0001f * (ms_fTimeStep * 255.0f + 10000.0f);
         }
     }
     if (m_fUnk80 != 0.0f) {
@@ -2512,7 +2512,7 @@ void CCam::Process(void) {
         m_fTrueAlpha += 6.2831855f;
     }
 
-    if (D_006F44D0.m_uiTransitionState == 0) {
+    if (TheCamera.m_uiTransitionState == 0) {
         KeepTrackOfTheSpeed(Source, m_cvecTargetCoorsForFudgeInter, Up, m_fTrueAlpha, m_fTrueBeta, FOV);
     }
 
@@ -2521,7 +2521,7 @@ void CCam::Process(void) {
     LookingRight = 0;
     SourceBeforeLookBehind = Source;
 
-    if (&D_006F44D0.Cams[D_006F44D0.ActiveCam] == this) {
+    if (&TheCamera.Cams[TheCamera.ActiveCam] == this) {
         if ((Mode == MODE_CAM_ON_A_STRING || Mode == MODE_1STPERSON || Mode == MODE_BEHINDBOAT || Mode == MODE_BEHINDCAR) &&
             CamTargetEntity->IsVehicle()) {
             bool bDisableLR = false;
@@ -2534,44 +2534,44 @@ void CCam::Process(void) {
                     bDisableLROnly = (CamTargetEntity->m_nModelIndex != 0xC6);
                 }
             }
-            if (FUN_00285c20(FUN_002852a8(0)) != 0) {
+            if (FUN_00285c20(GetPad(0)) != 0) {
                 LookBehind();
                 if (DirectionWasLooking != 0) {
-                    D_006F44D0.m_bJust_Switched = 1;
+                    TheCamera.m_bJust_Switched = 1;
                 }
                 DirectionWasLooking = 0;
             } else if (bDisableLR || bDisableLROnly) {
                 if (DirectionWasLooking != 3) {
-                    D_006F44D0.m_bJust_Switched = 1;
+                    TheCamera.m_bJust_Switched = 1;
                 }
                 DirectionWasLooking = 3;
-            } else if (FUN_00285940(FUN_002852a8(0)) != 0) {
+            } else if (FUN_00285940(GetPad(0)) != 0) {
                 LookLeftRight(0);
                 if (DirectionWasLooking != 1) {
-                    D_006F44D0.m_bJust_Switched = 1;
+                    TheCamera.m_bJust_Switched = 1;
                 }
                 DirectionWasLooking = 1;
-            } else if (FUN_00285ab0(FUN_002852a8(0)) != 0) {
+            } else if (FUN_00285ab0(GetPad(0)) != 0) {
                 LookLeftRight(1);
                 if (DirectionWasLooking != 2) {
-                    D_006F44D0.m_bJust_Switched = 1;
+                    TheCamera.m_bJust_Switched = 1;
                 }
                 DirectionWasLooking = 2;
             } else {
                 if (DirectionWasLooking != 3) {
-                    D_006F44D0.m_bJust_Switched = 1;
+                    TheCamera.m_bJust_Switched = 1;
                 }
                 DirectionWasLooking = 3;
             }
         }
         if (Mode == MODE_FOLLOWPED && CamTargetEntity->IsPed()) {
-            if (FUN_00285dd0(FUN_002852a8(0)) != 0) {
+            if (FUN_00285dd0(GetPad(0)) != 0) {
                 if (static_cast<CPed*>(CamTargetEntity)->m_nPedState == 0x11) {
                     DirectionWasLooking = 3;
                 } else {
                     LookBehind();
                     if (DirectionWasLooking != 0) {
-                        D_006F44D0.m_bJust_Switched = 1;
+                        TheCamera.m_bJust_Switched = 1;
                     }
                     DirectionWasLooking = 0;
                 }
@@ -2617,7 +2617,7 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
             Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + 1.5707964f;
             m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + 1.5707964f;
         }
-        D_006F44D0.m_fAvoidTheGeometryProbsTimer = 0.0f;
+        TheCamera.m_fAvoidTheGeometryProbsTimer = 0.0f;
         D_00487E20 = 0.0f;
     }
 
@@ -2655,8 +2655,8 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
             Source.y -= ped->GetRight().y * 0.18f;
         }
 
-        f32 LookLeftRight = (f32)(-FUN_00286af0(FUN_002852a8(0)));
-        f32 LookUpDown = (f32)FUN_00286b20(FUN_002852a8(0));
+        f32 LookLeftRight = (f32)(-FUN_00286af0(GetPad(0)));
+        f32 LookUpDown = (f32)FUN_00286b20(GetPad(0));
         f32 xdir = (LookLeftRight < 0.0f) ? -1.0f : 1.0f;
         f32 ydir = (LookUpDown < 0.0f) ? -1.0f : 1.0f;
         Beta += xdir * (LookLeftRight / 100.0f) * (LookLeftRight / 100.0f) * (0.8f / 14.0f) * (FOV / 80.0f);
@@ -2722,8 +2722,8 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
         if (Rotation < 0.0f) {
             Rotation += 6.2831855f;
         }
-        ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationCur = Rotation - 1.5707964f;
-        ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationDest = Rotation - 1.5707964f;
+        ((CPed*)TheCamera.m_pTargetEntity)->m_fRotationCur = Rotation - 1.5707964f;
+        ((CPed*)TheCamera.m_pTargetEntity)->m_fRotationDest = Rotation - 1.5707964f;
     } else {
         CVehicle* veh = (CVehicle*)CamTargetEntity;
         CMatrix* matrix = &veh->m_matrix;
@@ -2733,8 +2733,8 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
         }
 
         s16 modelIndex = CamTargetEntity->m_nModelIndex;
-        CVehicleModelInfo* mi = (modelIndex < D_004CD10C)
-            ? ((CVehicleModelInfo**)D_00486518)[modelIndex]
+        CVehicleModelInfo* mi = (modelIndex < ms_numModelInfos)
+            ? ((CVehicleModelInfo**)ms_modelInfoPtrs)[modelIndex]
             : NULL;
         CVectorPad CamPos = mi->GetFrontSeatPosn();
         CamPos.x = 0.0f;
@@ -2751,9 +2751,9 @@ void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientati
         } else if ((veh->m_vehType == 6 || veh->m_vehType == 8) && veh->m_pDriver != NULL) {
             CVectorPad Neck(0.0f, 0.0f, 0.0f);
             ((CPed*)veh->m_pDriver)->m_pedIK.GetComponentPosition(Neck, 0x11);
-            Neck.x += veh->m_vecFrictionMoveSpeed.x * D_004CD110;
-            Neck.y += veh->m_vecFrictionMoveSpeed.y * D_004CD110;
-            Neck.z += veh->m_vecFrictionMoveSpeed.z * D_004CD110;
+            Neck.x += veh->m_vecFrictionMoveSpeed.x * ms_fTimeStep;
+            Neck.y += veh->m_vecFrictionMoveSpeed.y * ms_fTimeStep;
+            Neck.z += veh->m_vecFrictionMoveSpeed.z * ms_fTimeStep;
             Source.z = Neck.z + 0.15f;
         }
 
@@ -2808,13 +2808,13 @@ extern "C" CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* p
         targetMode = 2;
     }
 
-    CPed* player = FUN_0024a430();
+    CPed* player = FindPlayerPed();
     if (ped == player) {
-        CPed* p = FUN_0024a430();
+        CPed* p = FindPlayerPed();
         bool inVehicleAim = false;
         if ((p->m_nPlayerFlagsCC8 & 0x0008000000000000ULL) != 0 &&
             p->m_pMyVehicle != NULL) {
-            inVehicleAim = FUN_00219d50(p) != 0;
+            inVehicleAim = IsPedInVehicle(p) != 0;
         }
         if (inVehicleAim) {
             targetMode = 1;
@@ -2899,7 +2899,7 @@ void CCam::Process_BehindCar(const CVectorPad& CameraTarget, f32 TargetOrientati
     m_cvecTargetCoorsForFudgeInter = pos;
 
     CVectorPad src = Source;
-    FUN_00371a98(FOV, &D_006F44D0, &src, &m_cvecTargetCoorsForFudgeInter, &Source);
+    FUN_00371a98(FOV, &TheCamera, &src, &m_cvecTargetCoorsForFudgeInter, &Source);
     Front = CVectorPad(pos.x - Source.x, pos.y - Source.y, pos.z - Source.z);
     ResetStatics = 0;
     FUN_002924a0(this);
@@ -2945,7 +2945,7 @@ void CCam::Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientati
         m_bCollisionChecksOn = 1;
         m_fBufferedTargetOrientationSpeed = 0.0f;
         BetaSpeed = 0.0f;
-    } else if (FUN_00286180(FUN_002852a8(0)) != 0) {
+    } else if (FUN_00286180(GetPad(0)) != 0) {
         if ((DeltaBetaLeft < 0.0f ? -DeltaBetaLeft : DeltaBetaLeft) < (DeltaBetaRight < 0.0f ? -DeltaBetaRight : DeltaBetaRight)) {
             m_fTargetBeta = BetaLeft;
         } else {
@@ -2979,7 +2979,7 @@ void CCam::Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientati
 
     m_cvecTargetCoorsForFudgeInter = TargetCoors;
     CVectorPad OrigSource = Source;
-    FUN_00371a98(FOV, &D_006F44D0, &OrigSource, &TargetCoors, &Source);
+    FUN_00371a98(FOV, &TheCamera, &OrigSource, &TargetCoors, &Source);
 
     Front = CVectorPad(TargetCoors.x - Source.x, TargetCoors.y - Source.y, TargetCoors.z - Source.z);
     f32 lenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
@@ -3064,55 +3064,55 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00296dc8);
 void CCam::Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) {
     f32 UpAngle = 0.0f;
 
-    if (D_006F44D0.m_bCutsceneFinished != 0) {
+    if (TheCamera.m_bCutsceneFinished != 0) {
         return;
     }
 
     Up = CVectorPad(0.0f, 0.0f, 1.0f);
-    if (D_006F44D0.m_bStartingSpline != 0) {
-        if (D_0048F820 == NULL) {
+    if (TheCamera.m_bStartingSpline != 0) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        m_fTimeElapsedFloat = (f32)FUN_00428a98(D_0048F820);
+        m_fTimeElapsedFloat = (f32)FUN_00428a98(gGameState);
     } else {
         m_fTimeElapsedFloat = 0.0f;
-        m_uiFinishTime = FUN_0030c984(D_006F44D0.m_arrPathArray[2][(s32)D_006F44D0.m_arrPathArray[2][0] * 10 - 9] * 1000.0f);
-        D_006F44D0.m_bStartingSpline = 1;
+        m_uiFinishTime = FloatToInt(TheCamera.m_arrPathArray[2][(s32)TheCamera.m_arrPathArray[2][0] * 10 - 9] * 1000.0f);
+        TheCamera.m_bStartingSpline = 1;
         D_00514A08 = 11;
         D_00514A10 = 5;
         D_00514A04 = 11;
         D_00514A0C = 5;
-        D_00487E28 = D_006F44D0.m_arrPathArray[0][2];
+        D_00487E28 = TheCamera.m_arrPathArray[0][2];
         D_00514A14 = D_00487E28;
     }
 
-    u32 uiTime = (u32)FUN_0030c984(m_fTimeElapsedFloat);
+    u32 uiTime = (u32)FloatToInt(m_fTimeElapsedFloat);
     u32 uiFinishTime = m_uiFinishTime;
     if (uiTime < uiFinishTime) {
-        D_006F44D0.m_fPositionAlongSpline = (f32)uiTime / (f32)uiFinishTime;
+        TheCamera.m_fPositionAlongSpline = (f32)uiTime / (f32)uiFinishTime;
 
-        while ((f32)uiTime >= (D_006F44D0.m_arrPathArray[2][D_00514A04] - D_006F44D0.m_arrPathArray[2][1]) * 1000.0f) {
+        while ((f32)uiTime >= (TheCamera.m_arrPathArray[2][D_00514A04] - TheCamera.m_arrPathArray[2][1]) * 1000.0f) {
             D_00514A04 += 10;
         }
-        FUN_002a5620(&Source, D_006F44D0.m_arrPathArray[2], uiTime, &D_00514A04);
+        FUN_002a5620(&Source, TheCamera.m_arrPathArray[2], uiTime, &D_00514A04);
 
-        while ((f32)uiTime >= (D_006F44D0.m_arrPathArray[3][D_00514A08] - D_006F44D0.m_arrPathArray[3][1]) * 1000.0f) {
+        while ((f32)uiTime >= (TheCamera.m_arrPathArray[3][D_00514A08] - TheCamera.m_arrPathArray[3][1]) * 1000.0f) {
             D_00514A08 += 10;
         }
-        FUN_002a5620(&Front, D_006F44D0.m_arrPathArray[3], uiTime, &D_00514A08);
+        FUN_002a5620(&Front, TheCamera.m_arrPathArray[3], uiTime, &D_00514A08);
 
-        while ((f32)uiTime >= (D_006F44D0.m_arrPathArray[1][D_00514A0C] - D_006F44D0.m_arrPathArray[1][1]) * 1000.0f) {
+        while ((f32)uiTime >= (TheCamera.m_arrPathArray[1][D_00514A0C] - TheCamera.m_arrPathArray[1][1]) * 1000.0f) {
             D_00514A0C += 4;
         }
-        FUN_002a5b40(&UpAngle, D_006F44D0.m_arrPathArray[1], uiTime, &D_00514A0C);
+        FUN_002a5b40(&UpAngle, TheCamera.m_arrPathArray[1], uiTime, &D_00514A0C);
         UpAngle = UpAngle * 0.017453294f + 1.5707964f;
         Up.x = FUN_0044a0e0(UpAngle);
         Up.z = FUN_0044a2d0(UpAngle);
 
-        while ((f32)uiTime >= (D_006F44D0.m_arrPathArray[0][D_00514A10] - D_006F44D0.m_arrPathArray[0][1]) * 1000.0f) {
+        while ((f32)uiTime >= (TheCamera.m_arrPathArray[0][D_00514A10] - TheCamera.m_arrPathArray[0][1]) * 1000.0f) {
             D_00514A10 += 4;
         }
-        FUN_002a5b40(&D_00514A14, D_006F44D0.m_arrPathArray[0], uiTime, &D_00514A10);
+        FUN_002a5b40(&D_00514A14, TheCamera.m_arrPathArray[0], uiTime, &D_00514A10);
 
         m_cvecTargetCoorsForFudgeInter = Front;
         Front = CVectorPad(Front.x - Source.x, Front.y - Source.y, Front.z - Source.z);
@@ -3137,24 +3137,24 @@ void CCam::Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, 
             Front.x * Left.y - Front.y * Left.x
         );
     } else {
-        D_00514A04 = FUN_0030c984((D_006F44D0.m_arrPathArray[2][0] - 1.0f) * 10.0f + 1.0f);
-        D_00514A08 = FUN_0030c984((D_006F44D0.m_arrPathArray[3][0] - 1.0f) * 10.0f + 1.0f);
-        D_00514A0C = FUN_0030c984((D_006F44D0.m_arrPathArray[1][0] - 1.0f) * 4.0f + 1.0f);
-        D_00514A10 = FUN_0030c984((D_006F44D0.m_arrPathArray[0][0] - 1.0f) * 4.0f + 1.0f);
+        D_00514A04 = FloatToInt((TheCamera.m_arrPathArray[2][0] - 1.0f) * 10.0f + 1.0f);
+        D_00514A08 = FloatToInt((TheCamera.m_arrPathArray[3][0] - 1.0f) * 10.0f + 1.0f);
+        D_00514A0C = FloatToInt((TheCamera.m_arrPathArray[1][0] - 1.0f) * 4.0f + 1.0f);
+        D_00514A10 = FloatToInt((TheCamera.m_arrPathArray[0][0] - 1.0f) * 4.0f + 1.0f);
 
-        FUN_002a5620(&Source, D_006F44D0.m_arrPathArray[2], uiTime, &D_00514A04);
-        FUN_002a5620(&Front, D_006F44D0.m_arrPathArray[3], uiTime, &D_00514A08);
-        FUN_002a5b40(&UpAngle, D_006F44D0.m_arrPathArray[1], uiTime, &D_00514A0C);
+        FUN_002a5620(&Source, TheCamera.m_arrPathArray[2], uiTime, &D_00514A04);
+        FUN_002a5620(&Front, TheCamera.m_arrPathArray[3], uiTime, &D_00514A08);
+        FUN_002a5b40(&UpAngle, TheCamera.m_arrPathArray[1], uiTime, &D_00514A0C);
         UpAngle = UpAngle * 0.017453294f + 1.5707964f;
         Up.x = FUN_0044a0e0(UpAngle);
         Up.z = FUN_0044a2d0(UpAngle);
-        FUN_002a5b40(&D_00514A14, D_006F44D0.m_arrPathArray[0], uiTime, &D_00514A10);
+        FUN_002a5b40(&D_00514A14, TheCamera.m_arrPathArray[0], uiTime, &D_00514A10);
 
         D_00514A04 = 0;
         D_00514A08 = 0;
         D_00514A0C = 0;
         D_00514A10 = 0;
-        D_006F44D0.m_fPositionAlongSpline = 1.0f;
+        TheCamera.m_fPositionAlongSpline = 1.0f;
 
         m_cvecTargetCoorsForFudgeInter = Front;
         Front = CVectorPad(Front.x - Source.x, Front.y - Source.y, Front.z - Source.z);
@@ -3256,7 +3256,7 @@ struct CMatrixLink : public CMatrix {
 
     inline ~CMatrixLink() {
         if (m_bOwnsMatrix && m_pMatrix != NULL) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
     }
 
@@ -3351,13 +3351,13 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
         }
 
         if (Mode == MODE_SNIPER || Mode == MODE_CAMERA || Mode == 47) {
-            if (FUN_002867a8(FUN_002852a8(0)) != 0) {
+            if (FUN_002867a8(GetPad(0)) != 0) {
                 FOVSpeed = 0.0f;
-                FOV = FOV * 0.0001f * (D_004CD110 * 255.0f + 10000.0f);
+                FOV = FOV * 0.0001f * (ms_fTimeStep * 255.0f + 10000.0f);
                 D_00487E2C = FOV;
-            } else if (FUN_00286768(FUN_002852a8(0)) != 0) {
+            } else if (FUN_00286768(GetPad(0)) != 0) {
                 FOVSpeed = 0.0f;
-                FOV = FOV / ((D_004CD110 * 255.0f + 10000.0f) * 0.0001f);
+                FOV = FOV / ((ms_fTimeStep * 255.0f + 10000.0f) * 0.0001f);
                 D_00487E2C = FOV;
             } else {
                 f32 diff = D_00487E2C - FOV;
@@ -3377,28 +3377,28 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
                 }
             }
 
-            CPed* player = (CPed*)FUN_0024a430();
+            CPed* player = (CPed*)FindPlayerPed();
             if (player->GetWeapon()->m_eWeaponType != 0x26) {
-                D_006F44D0.m_Blur.m_BlurType = 1;
+                TheCamera.m_Blur.m_BlurType = 1;
             }
         } else {
             FOV = 70.0f;
         }
 
-        f32 LookLeftRight = (f32)(-FUN_00286928(FUN_002852a8(0)));
-        f32 LookUpDown = (f32)FUN_00286a20(FUN_002852a8(0));
+        f32 LookLeftRight = (f32)(-FUN_00286928(GetPad(0)));
+        f32 LookUpDown = (f32)FUN_00286a20(GetPad(0));
         f32 deltaBeta;
         f32 deltaAlpha;
         if (isAttached) {
             f32 lx = LookLeftRight / 128.0f;
             f32 ly = LookUpDown / 128.0f;
-            deltaBeta = lx * (lx < 0.0f ? -lx : lx) * (0.56f / 14.0f) * (FOV / 80.0f) * D_004CD110;
-            deltaAlpha = ly * (ly < 0.0f ? -ly : ly) * (0.48f / 14.0f) * (FOV / 80.0f) * D_004CD110;
+            deltaBeta = lx * (lx < 0.0f ? -lx : lx) * (0.56f / 14.0f) * (FOV / 80.0f) * ms_fTimeStep;
+            deltaAlpha = ly * (ly < 0.0f ? -ly : ly) * (0.48f / 14.0f) * (FOV / 80.0f) * ms_fTimeStep;
         } else {
             f32 xdir = (LookLeftRight < 0.0f) ? -1.0f : 1.0f;
             f32 ydir = (LookUpDown < 0.0f) ? -1.0f : 1.0f;
-            deltaBeta = xdir * (LookLeftRight / 100.0f) * (LookLeftRight / 100.0f) * (0.8f / 14.0f) * (FOV / 80.0f) * D_004CD110;
-            deltaAlpha = ydir * (LookUpDown / 150.0f) * (LookUpDown / 150.0f) * (1.0f / 14.0f) * (FOV / 80.0f) * D_004CD110;
+            deltaBeta = xdir * (LookLeftRight / 100.0f) * (LookLeftRight / 100.0f) * (0.8f / 14.0f) * (FOV / 80.0f) * ms_fTimeStep;
+            deltaAlpha = ydir * (LookUpDown / 150.0f) * (LookUpDown / 150.0f) * (1.0f / 14.0f) * (FOV / 80.0f) * ms_fTimeStep;
         }
 
         f32 dampParam = D_00487E30;
@@ -3406,7 +3406,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
             (LookUpDown < 0.0f ? -LookUpDown : LookUpDown) < 2.0f) {
             dampParam = D_00487E34;
         }
-        f32 damp = FUN_0044aa28(dampParam, D_004CD110);
+        f32 damp = FUN_0044aa28(dampParam, ms_fTimeStep);
         BetaSpeed = damp * BetaSpeed + (1.0f - damp) * deltaBeta * D_00487E38;
         Beta += BetaSpeed;
         AlphaSpeed = damp * AlphaSpeed + (1.0f - damp) * deltaAlpha * D_00487E38;
@@ -3453,7 +3453,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
                 Beta = TargetPed->m_attachRotStep;
                 CAutomobile* heli = (CAutomobile*)TargetPed->m_attachedTo;
                 if (heli->IsVehicle() && heli->m_vehType == 0 && heli->IsRealHeli() && heli->m_fHeliOrientation > 0.0f) {
-                    f32 heliOrient = heli->m_fHeliOrientation + D_004CD110 * 0.01f;
+                    f32 heliOrient = heli->m_fHeliOrientation + ms_fTimeStep * 0.01f;
                     if (heliOrient < 0.0f) {
                         heliOrient += 6.2831855f;
                     } else if (heliOrient > 6.2831855f) {
@@ -3465,7 +3465,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
                 Beta = -TargetPed->m_attachRotStep;
                 CAutomobile* heli = (CAutomobile*)TargetPed->m_attachedTo;
                 if (heli->IsVehicle() && heli->m_vehType == 0 && heli->IsRealHeli() && heli->m_fHeliOrientation > 0.0f) {
-                    f32 heliOrient = heli->m_fHeliOrientation - D_004CD110 * 0.01f;
+                    f32 heliOrient = heli->m_fHeliOrientation - ms_fTimeStep * 0.01f;
                     if (heliOrient < 0.0f) {
                         heliOrient += 6.2831855f;
                     } else if (heliOrient > 6.2831855f) {
@@ -3503,8 +3503,8 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
             if (Rotation < 0.0f) {
                 Rotation += 6.2831855f;
             }
-            ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationCur = Rotation - 1.5707964f;
-            ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationDest = Rotation - 1.5707964f;
+            ((CPed*)TheCamera.m_pTargetEntity)->m_fRotationCur = Rotation - 1.5707964f;
+            ((CPed*)TheCamera.m_pTargetEntity)->m_fRotationDest = Rotation - 1.5707964f;
         } else {
             TargetPed->UpdateRW();
             TargetPed->UpdateRwFrame();
@@ -3540,11 +3540,11 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
         if (Rotation < 0.0f) {
             Rotation += 6.2831855f;
         }
-        ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationCur = Rotation - 1.5707964f;
-        ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationDest = Rotation - 1.5707964f;
+        ((CPed*)TheCamera.m_pTargetEntity)->m_fRotationCur = Rotation - 1.5707964f;
+        ((CPed*)TheCamera.m_pTargetEntity)->m_fRotationDest = Rotation - 1.5707964f;
     }
 
-    CPed* player = (CPed*)FUN_0024a430();
+    CPed* player = (CPed*)FindPlayerPed();
     if (player != NULL && player->m_attachedTo != NULL) {
         CVectorPad offset(Front.x * 0.3f, Front.y * 0.3f, Front.z * 0.3f);
         Source.x += offset.x;

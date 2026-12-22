@@ -9,9 +9,9 @@ extern "C" {
     extern u32 D_00488280;
     extern s32 D_00481CF8;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern f32 D_004CD110;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 D_004CD11C;
-    extern u32 D_004CD124;
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern s8 D_004CD138;
     extern f32 D_004CD168;
     extern u32 D_004CD16C;
@@ -24,7 +24,7 @@ extern "C" {
     extern u32 s_nFrameTicks __asm__("D_004CD564");
     extern u32 D_004CD568;
     extern s32 D_00520688;
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
 
     void FUN_00450ed8(s32 a);
     s32 FUN_004519c0(void);
@@ -34,7 +34,7 @@ extern "C" {
     s64 FUN_00451c00(s32 a);
     void FUN_003703f0(void (*cb)(void), s32 a);
     void FUN_002fa8e8(void* audio);
-    s32 FUN_0030c984(f32 val);
+    s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     u64 FUN_0046e278(void);
     u64 FUN_00443c30(u64 a, u64 b);
 
@@ -119,7 +119,7 @@ void CTimer::Initialise(void) {
     }
     m_FrameCounter = 0;
     m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds;
-    FUN_002fa8e8(D_00520D60);
+    FUN_002fa8e8(DMAudio);
 }
 #else
 __asm__(".balign 8\n");
@@ -152,8 +152,8 @@ void CTimer::Update(void) {
         s_nFrameTicks = 0;
     }
     D_00488298 = currentTicks;
-    m_snTimeInMilliseconds += FUN_0030c984(ms_fTimeScale * (f32)s_nFrameTicks * millisecondsScale);
-    m_snTimeInMillisecondsNonClipped += FUN_0030c984(ms_fTimeScale * (f32)s_nFrameTicks * millisecondsScale);
+    m_snTimeInMilliseconds += FloatToInt(ms_fTimeScale * (f32)s_nFrameTicks * millisecondsScale);
+    m_snTimeInMillisecondsNonClipped += FloatToInt(ms_fTimeScale * (f32)s_nFrameTicks * millisecondsScale);
     ms_fTimeStep = (f32)s_nFrameTicks * ms_fTimeScale * timeStepScale;
     FUN_002f47c0();
     if (ms_fTimeStep < 0.5f && m_UserPause == 0 && m_CodePause == 0 && D_00481CF8 == 0) {

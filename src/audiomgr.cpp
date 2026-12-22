@@ -12,11 +12,11 @@ extern "C" {
     extern s32 D_00488370;
     extern u32 D_004883A8;
     extern f32 D_004883B8;
-    extern u32 D_00486518;
+    extern u32 ms_modelInfoPtrs __asm__("D_00486518");
     extern u32 D_0048A038;
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern s32 D_004CD10C;
-    extern s32 D_004CD124;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern s32 m_FrameCounter __asm__("D_004CD124");
     extern u8 D_004CD138;
     extern s16 D_004CD444;
     extern u8 D_00488390[];
@@ -30,7 +30,7 @@ extern "C" {
     void func_002F4F10(void);
     void FUN_002f4fa0(void);
     void FUN_00265880(void);
-    void* FUN_002bd148(s32);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
     u32 FUN_0017a080(void*);
     void FUN_0017a2e0(u32, void*, void*, s32, void*, s32, s32);
     void FUN_0017a488(u32, s32);
@@ -60,11 +60,11 @@ extern "C" {
     void* FUN_00219438(void*);
     void FUN_00219418(void*, void*);
     void FUN_003e1048(void*, void*, void*, s32);
-    void* FUN_002852a8(s32);
+    void* GetPad(s32) __asm__("FUN_002852a8");
     void* FUN_0020c310(void*);
     s64 FUN_003e9878(void*);
-    void* FUN_0024a430(void);
-    void* FUN_0024a2d0(void);
+    void* FindPlayerPed(void) __asm__("FUN_0024a430");
+    void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void FUN_002379e0(void*, s32);
     void FUN_003bc8f8(void*);
     void FUN_00154468(void*, s32);
@@ -73,7 +73,7 @@ extern "C" {
     void FUN_003e11f8(void*, s32);
     void FUN_0018ece8(void*, void*, void*);
     void FUN_003bc778(void*);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32, s32);
     void FUN_00206568(void*, s8);
     void FUN_003bb670(void*, s32, void*);
@@ -106,14 +106,14 @@ extern "C" {
     void FUN_00303800(void*, void*, u16, void*);
     void FUN_003e12a0(f32, void*, s32);
     void FUN_00215150(void*);
-    void FUN_003562c0(void*, void*);
+    void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_002190c0(void*, s32);
     void FUN_001ef918(void*, s32);
     void FUN_0030ae08(void*, s32);
     void FUN_002fe7e0(void*, s32);
     f32 FUN_0044a0e0(f32);
     f32 FUN_0044a2d0(f32);
-    void FUN_002fa458(f32, f32, void*, u32, u16);
+    void DMAudio_PlayOneShot(f32, f32, void*, u32, u16) __asm__("FUN_002fa458");
     void FUN_00215868(f32, void*, u32, u32, s32);
     void FUN_00215928(void*, u32, u32, s32);
     void FUN_001fea30(void*, void*);
@@ -129,7 +129,7 @@ extern "C" {
     void FUN_00203e90(f32, void*, void*);
     void FUN_00306fd8(void*, void*, void*);
     s64 FUN_0020c400(s32);
-    s64 FUN_00219d50(void*);
+    s64 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void FUN_00194858(f32, void*, s32, void*, s32, void*, s32, s32, s32);
     s64 FUN_003ea040(void*);
     void trap(s32);
@@ -151,11 +151,11 @@ extern "C" {
 
 #ifdef NON_MATCHING
 extern "C" void FUN_002faef8(void) {
-    u32 uVar1 = FUN_0017a080(FUN_002bd148(0x140));
+    u32 uVar1 = FUN_0017a080(AllocMemory(0x140));
     D_00488388 = uVar1;
     FUN_0017a2e0(uVar1, (void*)func_002F4F10, (void*)FUN_002f4fa0, 0, D_00488390, 0, 0);
     FUN_0017a488(D_00488388, 1);
-    uVar1 = FUN_00102d38(FUN_002bd148(0x60), D_00488388);
+    uVar1 = FUN_00102d38(AllocMemory(0x60), D_00488388);
     D_0048838C = uVar1;
     FUN_00102d70(uVar1);
     FUN_00102d80(D_0048838C, D_002AC800);

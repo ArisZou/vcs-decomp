@@ -10,16 +10,16 @@
 #include "CAutomobile.h"
 
 extern "C" {
-    extern s32 D_004CD10C;
-    extern u8** D_00486518;
-    extern CTheZones* D_00488C60;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern u8** ms_modelInfoPtrs __asm__("D_00486518");
+    extern CTheZones* TheZones __asm__("D_00488C60");
     extern s32 (*D_00488014)[16];
     extern s32 D_0048A01C;
     extern CStreaming* D_00489FF8;
-    extern CPool* D_00487A94;
-    extern CPool* D_00487AA4;
-    extern CPool* D_00487A98;
-    extern void* D_0048F048;
+    extern CPool* ms_pPedPool __asm__("D_00487A94");
+    extern CPool* ms_pObjectPool __asm__("D_00487AA4");
+    extern CPool* ms_pVehiclePool __asm__("D_00487A98");
+    extern void* gAnimManager __asm__("D_0048F048");
     extern u8 D_0051F420[];
     extern CGangInfo D_006F3CA8[];
 
@@ -63,10 +63,10 @@ extern "C" {
     s32 FUN_003c8f60(CStreaming* self);
     s32 FUN_003c9080(CStreaming* self, s32 idx);
 
-    void FUN_0018fa50(void* ped, s32 arg);
+    void CWorld_Remove(void* ped, s32 arg) __asm__("FUN_0018fa50");
     s32 FUN_001ffa80(void* veh);
     s32 FUN_00225940(void* animMgr, s32 animGroup);
-    u8* FUN_0024a430(void);
+    u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_002b33a0(void* veh);
     u32 FUN_002bbb00(void* heap);
     void FUN_002e5790(u32 size, s32 flag);
@@ -74,7 +74,7 @@ extern "C" {
     s32 FUN_003a5e00(s32 txdIndex);
     void FUN_003cd710(void);
     s32 FUN_003e69f0(void* ped);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_0046fe00(void);
     void FUN_0047ebf8(void* list);
@@ -133,7 +133,7 @@ extern "C" {
 }
 
 static inline u8* GetModelInfo(s32 id) {
-    return (id < D_004CD10C) ? D_00486518[id] : NULL;
+    return (id < ms_numModelInfos) ? ms_modelInfoPtrs[id] : NULL;
 }
 
 static inline f32 absf(f32 x) {
@@ -185,7 +185,7 @@ extern "C" {
 void StreamZoneModels(CStreaming* self, const CVector* pos) {
     CZoneInfo zone;
 
-    FUN_00368260(D_00488C60, pos, &zone);
+    FUN_00368260(TheZones, pos, &zone);
     u16 newGroup = zone.pedGroup;
     if ((u32)newGroup != (u32)self->m_currentPedGrp) {
         if (self->m_currentPedGrp != -1) {
@@ -202,7 +202,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
         for (s32 i = 1; i <= 8; i++) {
             s32 idx;
             do {
-                idx = (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32);
+                idx = (s32)((FUN_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
             } while (self->m_bIsPedFromPedGroupLoaded[idx] != 0);
             self->m_bIsPedFromPedGroupLoaded[idx] = 1;
             s32 model = D_00488014[self->m_currentPedGrp][idx];
@@ -231,7 +231,7 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
         if (i != 16 || self->m_numPedsLoaded < 8) {
             s32 idx;
             do {
-                idx = (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32);
+                idx = (s32)((FUN_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
             } while (self->m_bIsPedFromPedGroupLoaded[idx] != 0);
             if (self->m_numPedsLoaded == 8) {
                 self->m_bIsPedFromPedGroupLoaded[i] = 0;
@@ -443,10 +443,10 @@ s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
                 return 1;
             } else {
                 s32 anim = FUN_003c6720(self, model);
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                if (FUN_00225940(D_0048F048, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
+                if (FUN_00225940(gAnimManager, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
                     FUN_003c8618(self, model);
                     return 1;
                 }
@@ -500,10 +500,10 @@ extern "C" s32 FUN_003c9f10(CStreaming* self, u32 flags) {
                 return 1;
             } else {
                 s32 anim = FUN_003c6720(self, model);
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                if (FUN_00225940(D_0048F048, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
+                if (FUN_00225940(gAnimManager, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
                     FUN_003c8618(self, model);
                     return 1;
                 }
@@ -691,7 +691,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
     }
 
     if (FUN_002bbb00(D_0051F420) < size) {
-        CPool* pedPool = D_00487A94;
+        CPool* pedPool = ms_pPedPool;
         numModels = 0;
         for (i = 0; i < pedPool->m_nSize && numModels < 32; i++) {
             CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
@@ -743,7 +743,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
     }
 
     s32 done = 0;
-    CPool* vehiclePool = D_00487A98;
+    CPool* vehiclePool = ms_pVehiclePool;
     while (FUN_002bbb00(D_0051F420) < size && !done) {
         for (i = 0; i < 20; i++) {
             models[i] = 0;
@@ -782,7 +782,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
                 CVehicle* vehicle = vehiclePool->GetSlot<CVehicle>(j, 0x8C0);
                 if (vehicle != NULL && vehicle->m_nModelIndex == targetModel) {
                     if (FUN_003e69f0(vehicle) != 0) {
-                        FUN_0018fa50(vehicle, 1);
+                        CWorld_Remove(vehicle, 1);
                         CallEntityVirtual10(vehicle, 3);
                     }
                 }
@@ -813,7 +813,7 @@ s32 DeleteRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 
         if (!entity->bStreamingDontDelete && !entity->bImBeingRendered && entity->m_pRwObject != NULL) {
             s16 model = entity->m_nModelIndex;
             CStreamingInfo* info = FUN_003c66b0(self, model);
-            if (info->m_next != NULL && *(CEntity**)(FUN_0024a430() + 0x530) != entity) {
+            if (info->m_next != NULL && *(CEntity**)(FindPlayerPed() + 0x530) != entity) {
                 CallEntityDeleteRwObject(entity);
                 CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
                 if (mi->m_refCount == 0) {
@@ -837,7 +837,7 @@ extern "C" s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
         if ((*(u64*)(entity + 0x48) & 0x480000000ULL) == 0 && *(s32*)(entity + 0x50) != 0) {
             s16 model = *(s16*)(entity + 0x56);
             CStreamingInfo* info = FUN_003c66b0(self, model);
-            if (info->m_next != NULL && *(u8**)(FUN_0024a430() + 0x530) != entity) {
+            if (info->m_next != NULL && *(u8**)(FindPlayerPed() + 0x530) != entity) {
                 typedef void (*VtblFn)(void*);
                 (*(VtblFn*)(*(u8**)(entity + 0x5C) + 0x28))(entity);
                 u8* mi = GetModelInfo(model);

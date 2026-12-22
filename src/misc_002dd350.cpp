@@ -17,14 +17,14 @@ struct S_006EDEC0_2dd350 {
     u8* f74;
 };
 extern S_006EDEC0_2dd350 D_006EDEC0;
-extern u8 D_004CD128;
+extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 struct UnkPlayer2dd350 {
     u8 pad[0x160];
     s32 f160;
     u8 pad2[0x190 - 0x164];
 };
-extern UnkPlayer2dd350 D_004E4910[];
+extern UnkPlayer2dd350 gPlayers[] __asm__("D_004E4910");
 extern u32 D_0051E4F8[];
 extern u8 D_0051E4E0;
 extern u8 D_0051E4E8;
@@ -60,23 +60,23 @@ void FUN_00109788(void*, s32);
 void FUN_001097f0(void*, s32);
 void FUN_0019a318(void*, s32);
 s32 FUN_00109770(void*);
-void FUN_003287d8(void*, s32, s32, s32, s32);
+void SetRGBA(void*, s32, s32, s32, s32) __asm__("FUN_003287d8");
 void FUN_00334f68(void*, s32);
 void FUN_0042bcb8(void);
 void FUN_004718b0(void);
 s32 FUN_002dedb0(void*);
 void FUN_0022fe88(s32);
-void* FUN_0024a430(void);
+void* FindPlayerPed(void) __asm__("FUN_0024a430");
 void FUN_0023adb8(void*);
 void FUN_0023adb0(void*);
 s32 FUN_0023ada0(void*);
 void FUN_002394c0(void*, s32);
 void FUN_0023a320(void*, s32);
-void* FUN_002852a8(s32);
+void* GetPad(s32) __asm__("FUN_002852a8");
 void FUN_002bd1d8(void*);
 void FUN_001ec4e8(void*, s32);
 void FUN_002dfc10(s32, s32);
-u32 FUN_0024a2d0(void);
+u32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 void FUN_0042baa8(void*, s32);
 void FUN_002dd6d8(void*, void*);
 s32 FUN_002dd7d0(s32);
@@ -379,7 +379,7 @@ s32 FUN_002de128(void* param_1) {
 }
 
 s32 FUN_002de150(void* param_1) {
-    u8* a = (u8*)FUN_0024a430();
+    u8* a = (u8*)FindPlayerPed();
     s32 v = *(s32*)(a + 0x8c4);
     if (v == 0x3b || v == 0x3d) {
         FUN_0010a148(param_1, 1);
@@ -417,9 +417,9 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002de2e8);
 
 s32 FUN_002de350(void* param_1) {
     if (FUN_00109be8(param_1, 1)) {
-        *(u16*)((u8*)FUN_002852a8(0) + 0x96) &= ~0x20;
+        *(u16*)((u8*)GetPad(0) + 0x96) &= ~0x20;
     } else {
-        *(u16*)((u8*)FUN_002852a8(0) + 0x96) |= 0x20;
+        *(u16*)((u8*)GetPad(0) + 0x96) |= 0x20;
     }
     return 0;
 }
@@ -428,7 +428,7 @@ s32 FUN_002de350(void* param_1) {
 // Logic-verified against ee-gcc2.95.3 (regalloc diff only)
 s32 FUN_002de3a0(void* param_1) {
     f32 v = FUN_00109b90(param_1, 1);
-    D_004E4910[D_004CD128].f160 = (s32)v;
+    gPlayers[PlayerInFocus].f160 = (s32)v;
     return 0;
 }
 #else
@@ -474,25 +474,25 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002dea68);
 
 s32 FUN_002dead0(void* param_1) {
     FUN_002dd378(param_1, 1);
-    FUN_0010a148(param_1, FUN_0023ada0(FUN_0024a430()));
+    FUN_0010a148(param_1, FUN_0023ada0(FindPlayerPed()));
     return 1;
 }
 
 s32 FUN_002deb18(void* param_1) {
     FUN_002dd378(param_1, 1);
-    FUN_0023adb8(FUN_0024a430());
+    FUN_0023adb8(FindPlayerPed());
     return 0;
 }
 
 s32 FUN_002deb48(void* param_1) {
     FUN_002dd378(param_1, 1);
-    FUN_0023adb0(FUN_0024a430());
+    FUN_0023adb0(FindPlayerPed());
     return 0;
 }
 
 s32 FUN_002deb78(void* param_1) {
     s32 b = FUN_00109be8(param_1, 1) != 0;
-    *(s16*)((u8*)FUN_002852a8(0) + 0x96) = b;
+    *(s16*)((u8*)GetPad(0) + 0x96) = b;
     return 1;
 }
 
@@ -513,7 +513,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002debb0);
 s32 FUN_002debf8(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
-        u8* p = (u8*)FUN_0024a430();
+        u8* p = (u8*)FindPlayerPed();
         *(f32*)(p + 0x4E4) = FUN_00109b90(param_1, 2);
     }
     return 0;
@@ -538,12 +538,12 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002decd8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (regalloc diff only)
 s32 FUN_002ded18(void) {
-    s32 r = *(s16*)((u8*)FUN_002852a8(0) + 0x2c) != 0;
-    if (*(s16*)((u8*)FUN_002852a8(0) + 0x26) != 0) r += 2;
-    if (*(s16*)((u8*)FUN_002852a8(0) + 0x28) != 0) r += 4;
-    if (*(s16*)((u8*)FUN_002852a8(0) + 0x2a) != 0) r += 8;
-    if (*(s16*)((u8*)FUN_002852a8(0) + 0x22) != 0) r += 0x10;
-    if (*(s16*)((u8*)FUN_002852a8(0) + 0x24) != 0) r += 0x20;
+    s32 r = *(s16*)((u8*)GetPad(0) + 0x2c) != 0;
+    if (*(s16*)((u8*)GetPad(0) + 0x26) != 0) r += 2;
+    if (*(s16*)((u8*)GetPad(0) + 0x28) != 0) r += 4;
+    if (*(s16*)((u8*)GetPad(0) + 0x2a) != 0) r += 8;
+    if (*(s16*)((u8*)GetPad(0) + 0x22) != 0) r += 0x10;
+    if (*(s16*)((u8*)GetPad(0) + 0x24) != 0) r += 0x20;
     return r;
 }
 #else
@@ -584,7 +584,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002df440);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (branch scheduling diff only)
 s32 FUN_002df5f0(void* param_1) {
-    u8* p = (u8*)FUN_0024a2d0();
+    u8* p = (u8*)FindPlayerVehicle();
     if (p != NULL) {
         *(f32*)(p + 0x27C) = 249.0f;
     }
@@ -608,7 +608,7 @@ s32 FUN_002df730(void* param_1) {
 // Logic-verified against ee-gcc2.95.3 (delay-slot scheduling diff only)
 s32 FUN_002df768(void* param_1) {
     u32 t = m_snTimeInMilliseconds;
-    u8* p = (u8*)FUN_0024a430();
+    u8* p = (u8*)FindPlayerPed();
     FUN_00109e80((f32)(t - *(u32*)(p + 0xCC4)), param_1);
     return 1;
 }
@@ -618,18 +618,18 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002df768);
 #endif
 
 s32 FUN_002df7e8(void) {
-    FUN_002394c0(FUN_0024a430(), 0x7530);
+    FUN_002394c0(FindPlayerPed(), 0x7530);
     return 0;
 }
 
 s32 FUN_002df818(void) {
-    u8* a = (u8*)FUN_0024a430();
+    u8* a = (u8*)FindPlayerPed();
     *(u8*)(a + 0x154) |= 8;
     return 0;
 }
 
 s32 FUN_002df848(void) {
-    u8* a = (u8*)FUN_0024a430();
+    u8* a = (u8*)FindPlayerPed();
     *(u8*)(a + 0x154) &= 0xf7;
     return 0;
 }
@@ -663,13 +663,13 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002dfa00);
 
 s32 FUN_002dfae0(void) {
-    FUN_0023a320(FUN_0024a430(), 0);
+    FUN_0023a320(FindPlayerPed(), 0);
     return 0;
 }
 
 s32 FUN_002dfb10(void* param_1) {
-    FUN_0024a430();
-    u8* a = (u8*)FUN_0024a430();
+    FindPlayerPed();
+    u8* a = (u8*)FindPlayerPed();
     FUN_0010a148(param_1, *(s32*)(a + 0x8c4) == 0x44);
     return 1;
 }
@@ -682,7 +682,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002dfb58);
 s32 FUN_002dfba0(void* param_1) {
     FUN_002dd378(param_1, 1);
     if (FUN_00109970(param_1, 2) == 1) {
-        u8* p = (u8*)FUN_0024a430();
+        u8* p = (u8*)FindPlayerPed();
         *(s32*)(p + 0xD18) = FUN_00109be8(param_1, 2) != 0;
     }
     return 0;
@@ -758,7 +758,7 @@ struct Unk2DFEC8 {
 Unk2DFEC8* FUN_002dfec8(Unk2DFEC8* p) {
     p->f0 = 0;
     p->vtable = &D_00490930;
-    FUN_003287d8(&p->rgba, 0xFF, 0xFF, 0xFF, 0xFF);
+    SetRGBA(&p->rgba, 0xFF, 0xFF, 0xFF, 0xFF);
     p->fc = 0;
     p->f10 = 0;
     p->f14 = 0;

@@ -8,9 +8,9 @@ extern u8* D_00486B08;
 
 void* FUN_002bd178(s32 size);
 void  FUN_002bd1d8(void* ptr);
-void  FUN_002bd1a8(void* ptr);
+void  FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 u32   FUN_0045c298(...);
-void  FUN_0045cfb8(void* dst, s32 val, s32 size);
+void  ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
 s32   FUN_0046cbf8(s32 size);
 void  FUN_0046cce0(s32 id);
 void  FlushCache(s32 mode);
@@ -32,7 +32,7 @@ void FUN_001ec4e8(CDmaChain* self, u32 flag) {
     if (self->m_pData != 0)
         FUN_002bd1d8(self->m_pData);
     if (flag & 1)
-        FUN_002bd1a8(self);
+        FreeMemory(self);
 }
 
 __asm__(".balign 8\n");
@@ -58,7 +58,7 @@ s32 FUN_001ec578(CStream* s, void* buf, s32 len, s32 size) {
     s->m_nAuxChannel = handle;
     if (handle < 0)
         return 0;
-    FUN_0045cfb8(D_00486B08, 0, 0x800);
+    ZeroMemory(D_00486B08, 0, 0x800);
     FUN_001eccb0(s->m_nAuxChannel, (s32)D_00486B08, 0x800);
     FUN_001ecd30(0x3FFF);
     return 1;

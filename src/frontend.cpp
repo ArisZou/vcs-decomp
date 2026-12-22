@@ -68,12 +68,12 @@ extern void* D_0048F3D0;
 extern void* D_0048F4F8;
 extern s32 D_00489F24;
 extern u8 D_00510480;
-extern u8* D_0048F548;
-extern CHud* D_0048F374;
+extern u8* gRadar __asm__("D_0048F548");
+extern CHud* TheHud __asm__("D_0048F374");
 extern s32 D_00489F0C;
-extern u8 D_00520D60;
+extern u8 DMAudio __asm__("D_00520D60");
 extern u8 D_004CDA08;
-extern void* D_0048A2A0;
+extern void* gTextObject __asm__("D_0048A2A0");
 extern FontTexture** D_00489F70;
 extern s32 D_00488308;
 extern u32 D_00729510[];
@@ -192,7 +192,7 @@ void FUN_00471458(void);
 void FUN_00470fa8(void);
 void FUN_00470cf8(void);
 void FUN_00471a48(void);
-void* FUN_002bd148(s32 size);
+void* AllocMemory(s32 size) __asm__("FUN_002bd148");
 void FUN_002bd1a8(void* ptr);
 void FUN_0046fcf0(void* ptr);
 void* FUN_0046fc98(u32 size);
@@ -236,7 +236,7 @@ void FUN_00266738(u32 a, u32 b, s32 c, s32 d, s32 e, s32 f, u32 g, u32 h);
 s32 FUN_002af668(void* obj);
 void FUN_002af670(void* obj, s32 val);
 void FUN_002af278(void* obj, u8 val);
-void* FUN_002852a8(s32 idx);
+void* GetPad(s32 idx) __asm__("FUN_002852a8");
 s32 FUN_00286d78(void* pad);
 s32 FUN_00286d28(void* pad);
 s32 FUN_00287300(void* pad);
@@ -279,7 +279,7 @@ void FUN_0021e170(s32 a, s32 b, s32 c, s32 d);
 void FUN_003dfc50(void);
 void FUN_0019b118(void);
 void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, void* rect);
-void FUN_003287d8(void* col, u8 r, u8 g, u8 b, u8 a);
+void SetRGBA(void* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void FUN_003e0b10(void* rect, void* col, s32 a);
 void FUN_003f4000(s32 a);
 void FUN_003f3c30(void);
@@ -289,8 +289,8 @@ void FUN_003f41e0(s32 a);
 void FUN_00470e40(void* col, s32 a, s32 r, s32 g, s32 b);
 void FUN_003f4020(void* col);
 void FUN_003f40b0(f32 a);
-void* FUN_003fb340(void* mem);
-void* FUN_003fb1a8(void* obj, const char* s);
+void* CText_Construct(void* mem) __asm__("FUN_003fb340");
+void* Text_Get(void* obj, const char* s) __asm__("FUN_003fb1a8");
 void FUN_003f3d10(void* s, s32 a, s32 b);
 void FUN_00471070(void* s, const char* lit, void* tmp);
 void* FUN_002615d8(void);
@@ -390,7 +390,7 @@ void* FUN_003b9938(void* p);
 void FUN_003b9968(s32 a, s32 b);
 
 static inline CRadar* Frontend_GetRadar(void) {
-    return reinterpret_cast<CRadar*>(D_0048F548);
+    return reinterpret_cast<CRadar*>(gRadar);
 }
 
 static inline void MenuString_Free(FXString* str) {
@@ -498,7 +498,7 @@ CMenuManager* CMenuManager_Create(CMenuManager* self) {
     self->m_activeMpPage = -1;
     self->m_activePage = -1;
 
-    s32* cb = FUN_0047e960(FUN_002bd148(0x14), D_004BC8A0, self);
+    s32* cb = FUN_0047e960(AllocMemory(0x14), D_004BC8A0, self);
     if (cb != NULL) {
         *cb += 1;
     }
@@ -518,7 +518,7 @@ CMenuManager* CMenuManager_Create(CMenuManager* self) {
         } else if (bytes < 0x101) {
             newBuf = static_cast<s32**>(FUN_0046fc98(bytes));
         } else {
-            newBuf = static_cast<s32**>(FUN_002bd148(bytes));
+            newBuf = static_cast<s32**>(AllocMemory(bytes));
         }
         s32** dst = newBuf;
         for (s32** src = D_0051C798; src != cur; src++, dst++) {
@@ -706,15 +706,15 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
             }
         }
     }
-    FUN_002fa808(&D_00520D60, 0xAA, 0);
-    FUN_002fa908(&D_00520D60, 0);
-    FUN_002fa3d0(&D_00520D60);
+    FUN_002fa808(&DMAudio, 0xAA, 0);
+    FUN_002fa908(&DMAudio, 0);
+    FUN_002fa3d0(&DMAudio);
     self->m_unk88 = D_004CDA0E;
     FUN_0010e2c8(&D_004CDA08, 0x7F);
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    D_0048F548[0x1AD9] = 1;
+    gRadar[0x1AD9] = 1;
     if (self->m_unk64 == NULL) {
         if (D_0048A65C == 0) {
             FUN_003ce330(self->m_masterPage);
@@ -757,11 +757,11 @@ void CMenuManager_ShutDown(CMenuManager* self) {
         if (FUN_002af668(D_0048F3D0) != 0) {
             CMenuManager_ReloadPages(self);
         }
-        void* pad = FUN_002852a8(0);
+        void* pad = GetPad(0);
         if (FUN_00286d78(pad) != 0) {
-            u8* p0 = static_cast<u8*>(FUN_002852a8(0));
+            u8* p0 = static_cast<u8*>(GetPad(0));
             FUN_00283788(p0 + 2);
-            u8* p1 = static_cast<u8*>(FUN_002852a8(0));
+            u8* p1 = static_cast<u8*>(GetPad(0));
             FUN_00283788(p1 + 0x32);
         }
         FUN_003b6890(self);
@@ -810,7 +810,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b4eb0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CMenuManager_Deactivate(CMenuManager* self) {
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
     Frontend_GetRadar()->m_bFrontendOpen = 0;
@@ -818,14 +818,14 @@ void CMenuManager_Deactivate(CMenuManager* self) {
     D_00489F0C = 0;
     FUN_003cbd78();
     FUN_002f4d68();
-    FUN_002fa8c8(&D_00520D60);
+    FUN_002fa8c8(&DMAudio);
     if (self->m_unk80 == 9 && self->m_unk84 == 0) {
         if (D_0048F3D0 == NULL) {
             FUN_00470fa8();
         }
         FUN_002af278(D_0048F3D0, static_cast<u8>(self->m_unk80));
     }
-    FUN_002fa908(&D_00520D60, static_cast<u8>(self->m_unk7C));
+    FUN_002fa908(&DMAudio, static_cast<u8>(self->m_unk7C));
     FUN_0010e2c8(&D_004CDA08, static_cast<u8>(self->m_unk88));
     u32 pageIndex = 0;
     if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
@@ -835,10 +835,10 @@ void CMenuManager_Deactivate(CMenuManager* self) {
         } while (pageIndex < (u32)(self->m_pagesEnd - self->m_pagesBegin));
     }
     self->m_bActive = 0;
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    D_0048F374->m_nVehicleState = 1;
+    TheHud->m_nVehicleState = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b4fd8);
@@ -950,7 +950,7 @@ void CMenuManager_Draw(CMenuManager* self) {
     s32 mode = self->m_unk4C;
     if (mode == 1) {
         FUN_002bf1d8(0.0f, 0.0f, 640.0f, 448.0f, &rect);
-        FUN_003287d8(&c1, 0, 0, 0, 0xFF);
+        SetRGBA(&c1, 0, 0, 0, 0xFF);
         FUN_003e0b10(&rect, &c1, 1);
     } else if (mode == 0) {
         u32 pageCount = (u32)(self->m_pagesEnd - self->m_pagesBegin);
@@ -1293,7 +1293,7 @@ static inline void PushPage(void**& begin, void**& end, void**& cap, void* page)
         } else if (bytes < 0x101) {
             newBuf = (void**)FUN_0046fc98(bytes);
         } else {
-            newBuf = (void**)FUN_002bd148(bytes);
+            newBuf = (void**)AllocMemory(bytes);
         }
         void** dst;
         if (end == begin) {
@@ -1323,7 +1323,7 @@ static inline void PushPage(void**& begin, void**& end, void**& cap, void* page)
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003b62f0(CMenuManager* self, const char* name) {
-    void* page = FUN_003cd978(FUN_002bd148(0x4C), name);
+    void* page = FUN_003cd978(AllocMemory(0x4C), name);
     PushPage(self->m_pagesBegin, self->m_pagesEnd, self->m_pagesCap, page);
     return 1;
 }
@@ -1334,7 +1334,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b62f0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003b6488(CMenuManager* self, const char* a, const char* b) {
-    void* page = FUN_003cdae0(FUN_002bd148(0x4C), a, b);
+    void* page = FUN_003cdae0(AllocMemory(0x4C), a, b);
     PushPage(self->m_pagesBegin, self->m_pagesEnd, self->m_pagesCap, page);
     return 1;
 }
@@ -1345,7 +1345,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b6488);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003b6628(CMenuManager* self, const char* name) {
-    void* page = FUN_003cd978(FUN_002bd148(0x4C), name);
+    void* page = FUN_003cd978(AllocMemory(0x4C), name);
     PushPage(self->m_mpPagesBegin, self->m_mpPagesEnd, self->m_mpPagesCap, page);
     return 1;
 }
@@ -1416,10 +1416,10 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
         FUN_003dfc50();
         FUN_0019b118();
         FUN_002bf1d8(0.0f, 0.0f, 640.0f, 448.0f, &rect1);
-        FUN_003287d8(&col1, 0xFF, 0xFF, 0xFF, 0xFF);
+        SetRGBA(&col1, 0xFF, 0xFF, 0xFF, 0xFF);
         if (fade != 0) {
             FUN_002bf1d8(0.0f, 0.0f, 640.0f, 448.0f, &rect2);
-            FUN_003287d8(&col2, 0, 0, 0, 0xFF);
+            SetRGBA(&col2, 0, 0, 0, 0xFF);
             FUN_003e0b10(&rect2, &col2, 1);
         }
         FUN_003f4000(1);
@@ -1430,10 +1430,10 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
         FUN_00470e40(&rect2, 0x1E, 0xFF, 0xFF, 0xFF);
         FUN_003f4020(&rect2);
         FUN_003f40b0(0.7f);
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        if (gTextObject == NULL) {
+            gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, text), 0, 0);
+        FUN_003f3d10(Text_Get(gTextObject, text), 0, 0);
         FUN_0021dad8(1);
     }
 }
@@ -1632,7 +1632,7 @@ void CMenuManager_CreatePages(CMenuManager* self) {
         if (FUN_003a5830(D_004BC9F8) == -1) {
             FUN_003a57c8(D_004BC9F8);
         }
-        void* masterPage = FUN_003cd978(FUN_002bd148(0x4C), D_004BC8F0);
+        void* masterPage = FUN_003cd978(AllocMemory(0x4C), D_004BC8F0);
         void* oldMasterPage = self->m_masterPage;
         if (masterPage != oldMasterPage && oldMasterPage != NULL) {
             FUN_003cdc58(oldMasterPage, 3);
@@ -2109,7 +2109,7 @@ static inline CFrontendWidget* FindElementCast(const char* pageName, const char*
                         char* newBuf;
                         if (cap == 0) newBuf = NULL;
                         else if (cap < 0x101) newBuf = static_cast<char*>(FUN_0046fc98(cap));
-                        else newBuf = static_cast<char*>(FUN_002bd148(cap));
+                        else newBuf = static_cast<char*>(AllocMemory(cap));
                         char* p = newBuf;
                         if (s1.m_pEnd != s1.m_pBegin) {
                             p = static_cast<char*>(FUN_0045cebc(newBuf, s1.m_pBegin, static_cast<s32>(s1.m_pEnd - s1.m_pBegin))) + (s1.m_pEnd - s1.m_pBegin);
@@ -2186,7 +2186,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b89c8);
 void Font_BindTexture(void* tex) {
     FUN_003a5ad8(FUN_002615d8());
     if (D_00489F70 == NULL) {
-        D_00489F70 = static_cast<FontTexture**>(FUN_003dfb58(FUN_002bd148(4)));
+        D_00489F70 = static_cast<FontTexture**>(FUN_003dfb58(AllocMemory(4)));
     }
     FUN_003dfc10(D_00489F70, FUN_00262c70(tex), D_004BCCB0);
     u32 format = (*D_00489F70)->m_pRaster->m_nFormat;
@@ -2239,7 +2239,7 @@ void Font_DrawGlyph(f32 scale, void* tex, FontGlyph* glyph, FontRect* rect, CRGB
     u8 col[16];
     FontRect rectBuf;
     f32 half = 0.5f;
-    FUN_003287d8(col, color->r, color->g, color->b, color->a);
+    SetRGBA(col, color->r, color->g, color->b, color->a);
     FUN_002bf1d8(rect->left, rect->top, rect->right, rect->bottom, &rectBuf);
     if (FUN_003f4010() == 2) {
         rectBuf.right -= 1.0f;
@@ -2279,7 +2279,7 @@ void Font_DrawFilledRect(s32 unused, FontRect* rect, s32 pad, CRGBA* color) {
     CRGBA col;
     f32 fpad = static_cast<f32>(pad);
     FUN_002bf1d8(rect->left - fpad, rect->bottom - fpad, rect->right + fpad, rect->top + fpad, &rectBuf);
-    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    SetRGBA(&col, color->r, color->g, color->b, color->a);
     FUN_003e0b10(&rectBuf, &col, 1);
 }
 #else
@@ -2288,7 +2288,7 @@ void FUN_003b9390(s32 unused, f32* rect, s32 pad, u8* rgba) {
     u8 colBuf[16];
     f32 fpad = (f32)pad;
     FUN_002bf1d8(rect[0] - fpad, rect[3] - fpad, rect[2] + fpad, rect[1] + fpad, rectBuf);
-    FUN_003287d8(colBuf, rgba[0], rgba[1], rgba[2], rgba[3]);
+    SetRGBA(colBuf, rgba[0], rgba[1], rgba[2], rgba[3]);
     FUN_003e0b10(rectBuf, colBuf, 1);
 }
 #endif
@@ -2301,16 +2301,16 @@ void Font_DrawBorder(s32 unused, FontRect* rect, s32 pad, CRGBA* color) {
     f32 fpad = static_cast<f32>(pad);
     f32 one = 1.0f;
     FUN_002bf1d8(rect->left - fpad, rect->top - fpad, rect->right + fpad, (rect->top - fpad) + 1.0f, &rectBuf);
-    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    SetRGBA(&col, color->r, color->g, color->b, color->a);
     FUN_003e0b10(&rectBuf, &col, 1);
     FUN_002bf1d8(rect->left - fpad, rect->bottom + fpad, rect->right + fpad, (rect->bottom + fpad) - one, &rectBuf);
-    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    SetRGBA(&col, color->r, color->g, color->b, color->a);
     FUN_003e0b10(&rectBuf, &col, 1);
     FUN_002bf1d8(rect->left - fpad, rect->top - fpad, (rect->left - fpad) + one, rect->bottom + fpad, &rectBuf);
-    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    SetRGBA(&col, color->r, color->g, color->b, color->a);
     FUN_003e0b10(&rectBuf, &col, 1);
     FUN_002bf1d8(rect->right + fpad, rect->top - fpad, (rect->right + fpad) - one, rect->bottom + fpad, &rectBuf);
-    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    SetRGBA(&col, color->r, color->g, color->b, color->a);
     FUN_003e0b10(&rectBuf, &col, 1);
 }
 #else
@@ -2324,7 +2324,7 @@ void Font_RegisterTextureCallback(void) {
     if (FUN_003f4270() == 0) {
         return;
     }
-    FontReloadCallback* cb = static_cast<FontReloadCallback*>(FUN_002bd148(0xC));
+    FontReloadCallback* cb = static_cast<FontReloadCallback*>(AllocMemory(0xC));
     cb->m_pNotify = Font_OnTextureReload;
     cb->m_nRefCount = 0;
     cb->m_pVTable = &D_0048FDB8;
@@ -2344,7 +2344,7 @@ void Font_RegisterTextureCallback(void) {
         } else if (bytes < 0x101) {
             newBuf = static_cast<s32**>(FUN_0046fc98(bytes));
         } else {
-            newBuf = static_cast<s32**>(FUN_002bd148(bytes));
+            newBuf = static_cast<s32**>(AllocMemory(bytes));
         }
         s32** dst = newBuf;
         for (s32** src = D_0051C798; src != cur; ++src, ++dst) {

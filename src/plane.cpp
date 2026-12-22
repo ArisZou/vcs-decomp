@@ -9,8 +9,8 @@
 #include "CCutsceneMgr.h"
 #include "General.h"
 
-extern f32 D_004CD110;
-extern s32 D_004CD10C;
+extern f32 ms_fTimeStep __asm__("D_004CD110");
+extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern f32 D_0048A208[];
 extern s16 D_0048A23A;
 extern f32 D_0048A23C;
@@ -37,7 +37,7 @@ struct CPlaneFrame {
 };
 
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-extern u8 D_004CD128;
+extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u32 D_004CD150;
 extern s32 D_0048A980;
 extern s32 D_0048A984;
@@ -60,9 +60,9 @@ extern s32 D_0048A228;
 extern u32 D_0048A22C;
 extern s32 D_004CD664;
 extern s32 D_00489F7C;
-extern CCutsceneMgr* D_0048F820;
+extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern char D_004C2B78[];
-extern s32 D_004E4910[];
+extern s32 gPlayers[] __asm__("D_004E4910");
 extern u8 D_0051D7D0[];
 
 extern "C" {
@@ -122,7 +122,7 @@ extern CPlaneLinkListOwner* D_0048A298;
 extern u16 D_00486468;
 
 extern "C" {
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 FUN_0044a0e0(f32);
     void FUN_0024a150(CVectorPad* out);
     void FUN_001943b8(void);
@@ -133,9 +133,9 @@ extern "C" {
     void FUN_001344d0(void* self, s32 inChrg);
     void* FUN_002bd148(s32 size);
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
-    s32 FUN_0030c984(f32);
+    s32 FloatToInt(f32) __asm__("FUN_0030c984");
     void FUN_003e6910(void* self);
-    f32 FUN_004080b8(void);
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
     f32 FUN_0044a2d0(f32);
     f32 FUN_0044a648(f32, f32);
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
@@ -157,7 +157,7 @@ extern "C" {
     void FUN_003ef3b8(f32 radius, f32 zOff, void* self, s32 count);
     f32 FUN_0044a548(f32 x);
     f32 FUN_0044aa28(f32 base, f32 exp);
-    void FUN_002c04c8(void* mat);
+    void DestroyRwMatrix(void* mat) __asm__("FUN_002c04c8");
     void FUN_003f2380(f32 angle, void* frame, s32 axis, s32 reset);
     void FUN_003eee30(void* self, RwObject* obj, s32 alpha);
     void FUN_0038a118(void* veh, s32 type);
@@ -176,7 +176,7 @@ extern "C" {
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void InitialiseAutoPilotPath(CVehicle* veh) __asm__("FUN_0043b580");
-    void AddEntityToWorld(CEntity* ent) __asm__("FUN_0018f8f8");
+    void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
     void SetFrictionMoveSpeed(CPhysical* phys, f32 x, f32 y, f32 z) __asm__("FUN_00356288");
     void InitialiseCutsceneMgr(void) __asm__("FUN_00472cf8");
     s32 FUN_003e6938(void* veh);
@@ -943,11 +943,11 @@ void CPlane::ProcessFlyingCarStuff(void) {
     if (CTimer::GetTimeStep() <= 0.0f)
         return;
 
-    u32 soundStep = (u32)FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
+    u32 soundStep = (u32)FloatToInt(CTimer::GetTimeStep() * 20.0f);
     f32 minFactor = 1.0f - D_0048A254;
     f32 maxFactor = 1.0f + D_0048A254;
-    f32 randFactor = minFactor + (maxFactor - minFactor) * FUN_004080b8();
-    m_nPropSoundCounter += FUN_0030c984((f32)soundStep * randFactor);
+    f32 randFactor = minFactor + (maxFactor - minFactor) * RandFloat01();
+    m_nPropSoundCounter += FloatToInt((f32)soundStep * randFactor);
 
     f32 speedSq = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x
                 + m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y
@@ -997,7 +997,7 @@ void CPlane::ProcessFlyingCarStuff(void) {
                     if (m_fPropSpeed > 0.0f) {
                         f32 minDamageFactor = 1.0f - D_0048A25C;
                         f32 maxDamageFactor = 1.0f + D_0048A25C;
-                        f32 damageFactor = minDamageFactor + (maxDamageFactor - minDamageFactor) * FUN_004080b8();
+                        f32 damageFactor = minDamageFactor + (maxDamageFactor - minDamageFactor) * RandFloat01();
                         f32 phase = FUN_0044a2d0((f32)m_nPropSoundCounter * 6.2831855f / (f32)D_0048A260);
                         m_fPropSpeed += D_0048A258 * statusValue * statusValue * CTimer::GetTimeStep() * damageFactor * (phase - 1.0f);
                     }
@@ -1005,7 +1005,7 @@ void CPlane::ProcessFlyingCarStuff(void) {
                 case 4: {
                     m_vecPropDamage.x *= (1.0f - statusValue * 0.2f);
                     f32 amplitude = D_0048A264;
-                    f32 randomOffset = -amplitude + (amplitude - (-amplitude)) * FUN_004080b8();
+                    f32 randomOffset = -amplitude + (amplitude - (-amplitude)) * RandFloat01();
                     m_vecPropDamage.x += (f32)(damageStatus * damageStatus) * damageScale * randomOffset * CTimer::GetTimeStep();
                     propDamageX = m_vecPropDamage.x;
                     break;
@@ -1014,7 +1014,7 @@ void CPlane::ProcessFlyingCarStuff(void) {
                 case 6: {
                     m_vecPropDamage.y *= (1.0f - statusValue * 0.2f);
                     f32 amplitude = D_0048A268;
-                    f32 randomOffset = -amplitude + (amplitude - (-amplitude)) * FUN_004080b8();
+                    f32 randomOffset = -amplitude + (amplitude - (-amplitude)) * RandFloat01();
                     m_vecPropDamage.y += (f32)(damageStatus * damageStatus) * damageScale * randomOffset * CTimer::GetTimeStep();
                     propDamageY = m_vecPropDamage.y;
                     break;
@@ -1023,7 +1023,7 @@ void CPlane::ProcessFlyingCarStuff(void) {
                 case 8: {
                     m_vecPropDamage.z *= (1.0f - statusValue * 0.2f);
                     f32 amplitude = D_0048A26C;
-                    f32 randomOffset = -amplitude + (amplitude - (-amplitude)) * FUN_004080b8();
+                    f32 randomOffset = -amplitude + (amplitude - (-amplitude)) * RandFloat01();
                     m_vecPropDamage.z += (f32)(damageStatus * damageStatus) * damageScale * randomOffset * CTimer::GetTimeStep();
                     propDamageZ = m_vecPropDamage.z;
                     break;
@@ -1119,13 +1119,13 @@ struct CPlaneMatrixAttached : public CMatrix {
 
     inline ~CPlaneMatrixAttached() {
         if (m_bOwnsMatrix && m_pMatrix != NULL) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
     }
 
     inline void Attach(CMatrix* mat, bool owner = false) {
         if (m_pMatrix != NULL && m_bOwnsMatrix) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
         m_bOwnsMatrix = owner;
         m_pMatrix = mat;
@@ -1435,7 +1435,7 @@ void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVec
     f32 damageMultiplier = 0.333f;
     f32 minImpulse = D_0048A28C;
 
-    void* mi = (m_nModelIndex < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[m_nModelIndex] : NULL;
+    void* mi = (m_nModelIndex < ms_numModelInfos) ? CModelInfo::ms_modelInfoPtrs[m_nModelIndex] : NULL;
     if ((*(u32*)((u8*)mi + 0x27C) & 0x40) != 0) {
         FUN_00136c10(impulse, this, damagedPiece, damager, coors, dir, weapon);
         return;
@@ -1546,12 +1546,12 @@ void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVec
     if (bestNode < 0) {
         return;
     }
-    if (bestNode == 0x10 && (FUN_00408058() & 1) != 0) {
+    if (bestNode == 0x10 && (GetRandomNumber() & 1) != 0) {
         if (m_aCarNodes[17] == NULL) {
             if (m_aCarNodes[18] != NULL) {
                 bestNode = 0x12;
             }
-        } else if ((FUN_00408058() & 1) != 0) {
+        } else if ((GetRandomNumber() & 1) != 0) {
             bestNode = 0x11;
         } else if (m_aCarNodes[18] != NULL) {
             bestNode = 0x12;
@@ -1623,14 +1623,14 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
     do {
         CVectorPad playerPos;
         CColSphere colSphere;
-        f32 angle = (f32)((FUN_00408058() & 0xFFFF) % 360) * 0.017453294f;
+        f32 angle = (f32)((GetRandomNumber() & 0xFFFF) % 360) * 0.017453294f;
 
         FUN_0024a150(&playerPos);
         outPos->x = playerPos.x;
         outPos->y = playerPos.y;
         outPos->z = playerPos.z;
         outPos->pad = playerPos.pad;
-        *outZOffset = baseHeight + (f32)(FUN_00408058() & 0xF) + (f32)searchOffset;
+        *outZOffset = baseHeight + (f32)(GetRandomNumber() & 0xF) + (f32)searchOffset;
         outPos->x += radius * FUN_0044a0e0(angle);
         outPos->y += radius * FUN_0044a2d0(angle);
         outPos->z += *outZOffset;
@@ -1640,7 +1640,7 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
         outTarget->y = playerPos.y;
         outTarget->z = playerPos.z;
         outTarget->pad = playerPos.pad;
-        f32 targetDistance = (f32)(FUN_00408058() & 0x1F) + 20.0f;
+        f32 targetDistance = (f32)(GetRandomNumber() & 0x1F) + 20.0f;
         outTarget->x += targetDistance * TheCamera.m_matrix.up.x;
         outTarget->y += targetDistance * TheCamera.m_matrix.up.y;
         outTarget->z += targetDistance * TheCamera.m_matrix.up.z;
@@ -1755,10 +1755,10 @@ void CPlane::UpdatePlanes(void) {
             D_0048A22C = CTimer::GetTimeInMilliseconds();
             return;
         }
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             InitialiseCutsceneMgr();
         }
-        if (D_0048F820->m_bLoaded != 0) {
+        if (gGameState->m_bLoaded != 0) {
             D_0048A22C = CTimer::GetTimeInMilliseconds();
             return;
         }
@@ -1850,7 +1850,7 @@ void CPlane::UpdatePlanes(void) {
             InitialiseAutoPilotPath(veh);
             static_cast<CAutomobile*>(veh)->m_aWheelSkidUnk[1] = 0.22f;
             veh->m_nEntityStatus = 3;
-            AddEntityToWorld(veh);
+            CWorld_Add(veh);
             veh->AutoPilot.m_nCarMission = 0x20;
             CPlane* plane = static_cast<CPlane*>(veh);
             plane->m_fUnk84C = heading;
@@ -1879,7 +1879,7 @@ void CPlane::UpdatePlanes(void) {
             SetVehicleMatrixHeading(heading, &plane->m_matrix);
             InitialiseAutoPilotPath(plane);
             plane->m_nEntityStatus = 3;
-            AddEntityToWorld(plane);
+            CWorld_Add(plane);
             plane->AutoPilot.m_nCarMission = 0x23;
             plane->m_fUnk84C = heading;
             plane->m_fUnk850 = heading;
@@ -1932,10 +1932,10 @@ void CPlane::BlowUpCar(CEntity* culprit) {
     }
 
     if (culprit == (CEntity*)FUN_0024a430() || culprit == (CEntity*)FUN_0024a2d0()) {
-        s32 base = (u32)D_004CD128 * 100;
-        D_004E4910[base + 85] += 20;
-        ((f32*)D_004E4910)[base + 86] += 10.0f;
-        D_004CD150 += 4000 + (FUN_00408058() & 0xFFFF) % 6000;
+        s32 base = (u32)PlayerInFocus * 100;
+        gPlayers[base + 85] += 20;
+        ((f32*)gPlayers)[base + 86] += 10.0f;
+        D_004CD150 += 4000 + (GetRandomNumber() & 0xFFFF) % 6000;
     }
 
     if (m_nEntityStatus == 0) {

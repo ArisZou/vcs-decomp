@@ -56,13 +56,13 @@ static inline bool IsNonZeroVec(const CVectorPad& v) {
 extern "C" {
 
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-extern u32 D_004CD124;
-extern u8 D_004CD128;
+extern u32 m_FrameCounter __asm__("D_004CD124");
+extern u8 PlayerInFocus __asm__("D_004CD128");
 extern f32 D_004CD12C;
 extern f32 D_004CD130;
 extern f32 D_00481CDC;
 extern s32 D_00481CF8;
-extern CTimeCycle* D_00486838;
+extern CTimeCycle* gTimeCycle __asm__("D_00486838");
 extern f32 D_00487484;
 extern f32 D_00487488;
 extern u8 D_0048748F;
@@ -71,9 +71,9 @@ extern f32 D_00488F6C;
 extern u32 D_00488F78;
 extern f32 D_00488F90;
 extern s32 D_0048A654;
-extern CHud* D_0048F374;
-extern CCutsceneMgr* D_0048F820;
-extern CPlayerInfo D_004E4910[];
+extern CHud* TheHud __asm__("D_0048F374");
+extern CCutsceneMgr* gGameState __asm__("D_0048F820");
+extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern void* D_0051E490;
 extern u8 D_0051F420[];
 extern f32 D_0072D658[];
@@ -94,7 +94,7 @@ CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 void SetFOV(f32 fov) __asm__("FUN_002653e0");
 f32 CalcDistanceToWater(f32 x, f32 y) __asm__("FUN_002717f8");
-void* FUN_002852a8(s32);
+void* GetPad(s32) __asm__("FUN_002852a8");
 s32 FUN_00285dd0(void*);
 void FUN_00292b48(void*);
 void ProcessCam(CCam* cam) __asm__("FUN_00294540");
@@ -106,7 +106,7 @@ void FUN_002e5e88(void*, s32, s32);
 void FUN_002e5f50(void*, s32);
 void FUN_002f4ca8(void);
 void FUN_002f4cc0(void);
-void FUN_003287d8(void*, u8, u8, u8, u8);
+void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 void FUN_0037c5e0(f32);
 void FUN_003cbe90(void*);
@@ -117,7 +117,7 @@ f32 CamSin(f32 angle) __asm__("FUN_0044a2d0");
 f32 FUN_0044a3c0(f32);
 f32 FUN_0044a548(f32);
 f32 CamATan2(f32 y, f32 x) __asm__("FUN_0044a648");
-void FUN_0045cfb8(void*, s32, s32);
+void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void FUN_00470cf8(void);
 void InitialiseCutsceneMgr(void) __asm__("FUN_00472cf8");
 
@@ -195,10 +195,10 @@ void CCamera::ClearPlayerWeaponMode(void) {
         if (mode == CCam::MODE_SNIPER || mode == CCam::MODE_ROCKETLAUNCHER ||
             mode == CCam::MODE_CAMERA || mode == 0x2F ||
             mode == CCam::MODE_M16_1STPERSON) {
-            if (D_0048F374 == NULL) {
+            if (TheHud == NULL) {
                 FUN_00470cf8();
             }
-            D_0048F374->m_nUnk2C24 = 0;
+            TheHud->m_nUnk2C24 = 0;
         }
         m_PlayerWeaponMode_Mode = CCam::MODE_NONE;
     }
@@ -226,10 +226,10 @@ void FUN_00376b98(u8* cam) {
         }
         u16 mode = *(u16*)(cam + 0x7F0);
         if ((u16)(mode - 7) < 2 || (s16)mode == 0x2E || (s16)mode == 0x2F || (s16)mode == 0x22) {
-            if (D_0048F374 == NULL) {
+            if (TheHud == NULL) {
                 FUN_00470cf8();
             }
-            D_0048F374->m_nUnk2C24 = 0;
+            TheHud->m_nUnk2C24 = 0;
         }
         *(s16*)(cam + 0x7F0) = 0;
     }
@@ -258,11 +258,11 @@ void CCamera::DrawBordersForWideScreen(void) {
     const f32 borderHeight = m_fWideScreenReductionAmount * 1.36f;
 
     FUN_002bf1d8(0.0f, borderHeight, width, 0.0f, rect);
-    FUN_003287d8(col, 0, 0, 0, 0xFF);
+    SetRGBA(col, 0, 0, 0, 0xFF);
     FUN_003e0b10(rect, col, 1);
 
     FUN_002bf1d8(0.0f, height, width, height - borderHeight, rect);
-    FUN_003287d8(col + 4, 0, 0, 0, 0xFF);
+    SetRGBA(col + 4, 0, 0, 0, 0xFF);
     FUN_003e0b10(rect, col + 4, 1);
 }
 extern "C" {
@@ -272,10 +272,10 @@ void FUN_00376ca0(u8* cam) {
     u8 col[16];
     f32 w = 480.0f;
     FUN_002bf1d8(0.0f, *(f32*)(cam + 0x824) * 1.36f, w, 0.0f, rect);
-    FUN_003287d8(col, 0, 0, 0, 0xFF);
+    SetRGBA(col, 0, 0, 0, 0xFF);
     FUN_003e0b10(rect, col, 1);
     FUN_002bf1d8(0.0f, 272.0f, w, 272.0f - *(f32*)(cam + 0x824) * 1.36f, rect);
-    FUN_003287d8(col + 4, 0, 0, 0, 0xFF);
+    SetRGBA(col + 4, 0, 0, 0, 0xFF);
     FUN_003e0b10(rect, col + 4, 1);
 }
 #endif
@@ -292,9 +292,9 @@ void CCamera::Fade(f32 timeout, s16 direction) {
         FUN_0021c270();
         FUN_002bcfc0(D_0051F420);
         FUN_002e5900();
-        D_00486838->m_fExtraColourInter =
-            (D_00486838->m_bExtraColourOn == 0) ? 0.0f : 1.0f;
-        FUN_001ccf20(D_00486838);
+        gTimeCycle->m_fExtraColourInter =
+            (gTimeCycle->m_bExtraColourOn == 0) ? 0.0f : 1.0f;
+        FUN_001ccf20(gTimeCycle);
         FUN_002f4cc0();
         D_00486DE4 = 0;
     }
@@ -335,7 +335,7 @@ void FUN_00376e98(u8* cam) {
 } // extern "C"
 s32 CCamera::Find3rdPersonCamTargetVector(f32 dist, const CVectorPad* pos,
                                          CVectorPad* source, CVectorPad* target) {
-    void* pad = FUN_002852a8(0);
+    void* pad = GetPad(0);
     if (FUN_00285dd0(pad) == 0) {
         f32 aimX = m_f3rdPersonCHairMultX;
         f32 aimY = m_f3rdPersonCHairMultY;
@@ -587,7 +587,7 @@ f32 FUN_003775c8(u8* cam) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 } // extern "C"
 void CCamera::Init(void) {
-    FUN_0045cfb8(this, 0, sizeof(CCamera));
+    ZeroMemory(this, 0, sizeof(CCamera));
     m_arrPathArray[0] = NULL;
     m_pRwCamera = NULL;
     m_bPlayerWasOnBike = false;
@@ -645,7 +645,7 @@ void CCamera::Init(void) {
     m_fPedZoomValueSmooth = 0.0f;
     m_pTargetEntity = NULL;
     if (FUN_0024a2d0() == NULL) {
-        m_pTargetEntity = D_004E4910[D_004CD128].m_pPed;
+        m_pTargetEntity = gPlayers[PlayerInFocus].m_pPed;
     } else {
         m_pTargetEntity = FUN_0024a2d0();
     }
@@ -1046,10 +1046,10 @@ static inline void OrthonormaliseBasis(s16 camMode, CVectorPad& camFront, CVecto
 }
 
 static inline CCutsceneMgr* GetCutsceneMgr(void) {
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         InitialiseCutsceneMgr();
     }
-    return D_0048F820;
+    return gGameState;
 }
 } // extern "C"
 
@@ -1375,7 +1375,7 @@ void CCamera::Process(void) {
     RwFrameUpdateObjects(frame);
     UpdateWaterHeight();
 
-    if ((D_004CD124 & 0xF) == 3) {
+    if ((m_FrameCounter & 0xF) == 3) {
         DistanceToWater = CalcDistanceToWater(m_matrix.pos.x, m_matrix.pos.y);
     }
 

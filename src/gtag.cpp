@@ -17,7 +17,7 @@ extern "C" {
     extern void* gPtrNodePool __asm__("D_00487A8C");
     extern void* gColStore __asm__("D_004CD590");
     extern void* gStreamingInfo __asm__("D_0048A9A0");
-    extern void* gTheZones __asm__("D_00488C60");
+    extern void* TheZones __asm__("D_00488C60");
     extern void* gWorldSectors __asm__("D_00486464");
     extern void* gWorldLists __asm__("D_0048646C");
     extern void* gSpecialModels __asm__("D_0048A040");
@@ -31,7 +31,7 @@ extern "C" {
     extern GtagTimeCycleBlock* gTimeCycle __asm__("D_00486838");
     extern void* gCarGroups __asm__("D_00488014");
     extern void* gParticleData __asm__("D_0070F318");
-    extern void* gHud __asm__("D_0048F374");
+    extern void* TheHud __asm__("D_0048F374");
     extern void* gGameState __asm__("D_0048F820");
     extern void* gRadar __asm__("D_0048F548");
 
@@ -110,7 +110,7 @@ s32 CGTag::Load(void) {
     gPtrNodePool = table[GTAG_PTR_NODE_POOL];
     gColStore = table[GTAG_COL_STORE];
     gStreamingInfo = table[GTAG_STREAMING_INFO];
-    gTheZones = table[GTAG_THE_ZONES];
+    TheZones = table[GTAG_THE_ZONES];
     gWorldSectors = table[GTAG_WORLD_SECTORS];
     gWorldLists = table[GTAG_WORLD_LISTS];
 
@@ -154,10 +154,10 @@ s32 CGTag::Load(void) {
     gParticleData = table[GTAG_PARTICLE_DATA];
     CWeaponInfo_LoadWeaponData(table[GTAG_WEAPON_INFO]);
     if (gIsReloading == 0) {
-        if (gHud == NULL) {
+        if (TheHud == NULL) {
             CHud_Alloc();
         }
-        CHud_Init(gHud, table[GTAG_HUD]);
+        CHud_Init(TheHud, table[GTAG_HUD]);
     }
     CSpecialFX_Init(table[GTAG_SPECIAL_FX]);
     if (gGameState == NULL) {

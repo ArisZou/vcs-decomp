@@ -4,7 +4,7 @@ extern "C" {
 
 extern u8 D_004CB271[];
 extern u8* D_00486B08;
-extern void* D_0048F820;
+extern void* gGameState __asm__("D_0048F820");
 extern u32 D_004AA000;
 
 void FUN_002bd310(void*);
@@ -24,20 +24,20 @@ INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e2f88);
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e2fe8);
 
 extern "C" s32 FUN_001e3068(void) {
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    FUN_00428170(D_0048F820);
+    FUN_00428170(gGameState);
     return 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e30a8);
 
 extern "C" s32 FUN_001e3168(void) {
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    FUN_002801d8(D_0048F820);
+    FUN_002801d8(gGameState);
     return 0;
 }
 

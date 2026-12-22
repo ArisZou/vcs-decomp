@@ -113,7 +113,7 @@ struct CMoneyMessage {
 
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern f32 D_004CD110;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 D_004CD158;
     extern s32 D_004CD15C;
     extern void** D_004CD160;
@@ -158,10 +158,10 @@ extern "C" {
     extern u16 D_004A0C90[12];
     extern void* D_00481D60;
     extern u32 D_00488784;
-    extern u8* D_00486838;
-    extern u8 D_00520D60[];
+    extern u8* gTimeCycle __asm__("D_00486838");
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_006EDCA0[];
-    extern u8 D_006F44D0[];
+    extern u8 TheCamera[] __asm__("D_006F44D0");
     extern f32 D_006F4CAC;
     extern s32 D_006F50A8;
     extern s32 D_006F50AC;
@@ -207,13 +207,13 @@ extern "C" {
     void FUN_0032fd78(void);
     void FUN_00330188(void);
     void FUN_001a7660(const void* src, u16* dst);
-    void FUN_002c04c8(void* mat);
-    u32 FUN_00408058(void);
-    f32 FUN_004080b8(void);
+    void DestroyRwMatrix(void* mat) __asm__("FUN_002c04c8");
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
     s64 FUN_00443bc8(u32 a, s32 b);
-    u32 FUN_0030c984(f32 val);
-    u8* FUN_0024a430(void);
-    u8* FUN_0024a2d0(void);
+    u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
+    u8* FindPlayerPed(void) __asm__("FUN_0024a430");
+    u8* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     CVectorPad* FUN_0024a458(s32 player);
     void FUN_002fa808(void* audio, s32 sound, u32 vol);
     void FUN_00317d48(f32 x, f32 y, void* tex);
@@ -240,7 +240,7 @@ extern "C" {
     void FUN_001a6f60(void);
     void* FUN_001b50b0(void* frame);
     void FUN_00460530(void (*fn)(void));
-    void FUN_003287d8(void* rgba, u8 r, u8 g, u8 b, u8 a);
+    void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, void* rgba);
     void FUN_002bf1d8(f32 left, f32 top, f32 right, f32 bottom, void* rect);
     void FUN_003e0b10(void* rect, void* rgba, s32);
@@ -374,7 +374,7 @@ extern "C" void FUN_00166c68(void) {
 
 extern "C" void FUN_00166ca0(void) {
     if (D_004DE2E0.m_bOwnsMatrix && D_004DE2E0.m_pMatrix != NULL) {
-        FUN_002c04c8(D_004DE2E0.m_pMatrix);
+        DestroyRwMatrix(D_004DE2E0.m_pMatrix);
     }
 }
 
@@ -388,7 +388,7 @@ extern "C" void FUN_00166ce0(s32 weaponType, u8* ped) {
     }
     u8* weaponModel;
     if (ped == NULL) {
-        weaponModel = *(u8**)(FUN_0024a430() + 0x304);
+        weaponModel = *(u8**)(FindPlayerPed() + 0x304);
     } else {
         weaponModel = *(u8**)(ped + 0x304);
     }
@@ -474,14 +474,14 @@ extern "C" void FUN_001676c8(void) {
             RwRenderStateSet(8, 5);
             RwRenderStateSet(9, 6);
             u8 col1[4];
-            FUN_003287d8(col1, 200, 200, 200, 30);
+            SetRGBA(col1, 200, 200, 200, 30);
             f32 y0 = (f32)(y + D_00481D64);
             f32 y1 = (f32)(y + D_00481D64 + 2);
             FUN_003e00a8(0.0f, y0, 640.0f, y0, 0.0f, y1, 640.0f, y1, col1);
             RwRenderStateSet(8, 5);
             RwRenderStateSet(9, 6);
             u8 col2[4];
-            FUN_003287d8(col2, 0, 0, 0, 30);
+            SetRGBA(col2, 0, 0, 0, 30);
             f32 y2 = (f32)(y + 2);
             f32 y3 = (f32)(y + 3);
             FUN_003e00a8(0.0f, y2, 640.0f, y2, 0.0f, y3, 640.0f, y3, col2);
@@ -489,15 +489,15 @@ extern "C" void FUN_001676c8(void) {
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
         u8 col3[4];
-        FUN_003287d8(col3, 0, 100, 0, 60);
+        SetRGBA(col3, 0, 100, 0, 60);
         FUN_003e00a8(0.0f, 0.0f, 640.0f, 0.0f, 0.0f, 448.0f, 640.0f, 448.0f, col3);
         for (s32 i = 199; i >= 0; i--) {
-            u32 x = (FUN_00408058() & 0xFFFF) % 640;
-            u32 y = (FUN_00408058() & 0xFFFF) % 448;
+            u32 x = (GetRandomNumber() & 0xFFFF) % 640;
+            u32 y = (GetRandomNumber() & 0xFFFF) % 448;
             u8 rect[16];
             FUN_002bf1d8((f32)x, (f32)y, (f32)(x + 10), (f32)(y + 2), rect);
             u8 col4[4];
-            FUN_003287d8(col4, 0xFF, 0xFF, 0xFF, 10);
+            SetRGBA(col4, 0xFF, 0xFF, 0xFF, 10);
             FUN_003e0b10(rect, col4, 1);
         }
     }
@@ -509,9 +509,9 @@ extern "C" void FUN_001676c8(void) {
             D_00481CE8 += D_00481CEC;
             u32 minP = 0x3000U / D_00481CD8;
             s32 range = (s32)(0x6000U / D_00481CD8 - minP);
-            s32 r = (s32)((FUN_00443bc8(FUN_00408058(), range) << 1) >> 32);
+            s32 r = (s32)((FUN_00443bc8(GetRandomNumber(), range) << 1) >> 32);
             D_00481CEC = minP + r;
-            D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * FUN_004080b8() + 0.2f;
+            D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
         }
         f32 angle = ((f32)(m_snTimeInMilliseconds - D_00481CE8) * 6.2831855f) / (f32)D_00481CEC;
         D_00481CE0 = FUN_0044a0e0(angle);
@@ -537,7 +537,7 @@ extern "C" void FUN_001676c8(void) {
                 FUN_002bf1d8(0.0f, 0.0f, 480.0f, 272.0f, rect);
                 u8 v = (u8)((255 - (D_00481CF4 * 255) / 10) & 0xFF);
                 u8 col[4];
-                FUN_003287d8(col, v, v, v, v);
+                SetRGBA(col, v, v, v, v);
                 FUN_003e0b10(rect, col, 1);
                 RwRenderStateSet(8, 5);
                 RwRenderStateSet(9, 6);
@@ -545,7 +545,7 @@ extern "C" void FUN_001676c8(void) {
         } else {
             D_00481CF8 = 0;
             D_004CD168 = 1.0f;
-            FUN_001d1930(FUN_0024a430());
+            FUN_001d1930(FindPlayerPed());
         }
     }
 }
@@ -561,9 +561,9 @@ extern "C" void FUN_00167d78(u8 intensity) {
         s32 minPeriod = 0x2000 / intensity;
         D_00481CE8 = m_snTimeInMilliseconds;
         s32 range = 0x4000 / intensity - minPeriod;
-        s32 r = (s32)((FUN_00443bc8(FUN_00408058(), range) << 1) >> 32);
+        s32 r = (s32)((FUN_00443bc8(GetRandomNumber(), range) << 1) >> 32);
         D_00481CEC = minPeriod + r;
-        D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * FUN_004080b8() + 0.2f;
+        D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
     } else {
         D_006F50D0 = -1;
         D_004CD168 = 1.0f;
@@ -584,13 +584,13 @@ extern "C" void FUN_00167ea0(void) {
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00167ed0(CVectorPad* start, CVectorPad* end, s32 weaponType, void* shooter) {
-    u8* playerPed = FUN_0024a430();
-    if (shooter == playerPed || (FUN_0024a2d0() != NULL && FUN_0024a2d0() == shooter)) {
-        u8 activeCam = *(u8*)(D_006F44D0 + 0x50);
-        s16 camMode = *(s16*)(D_006F44D0 + 0x70 + activeCam * 0x270);
+    u8* playerPed = FindPlayerPed();
+    if (shooter == playerPed || (FindPlayerVehicle() != NULL && FindPlayerVehicle() == shooter)) {
+        u8 activeCam = *(u8*)(TheCamera + 0x50);
+        s16 camMode = *(s16*)(TheCamera + 0x70 + activeCam * 0x270);
         if (camMode == 0x22 || camMode == 7 || camMode == 0x2E || camMode == 8 ||
             camMode == 0x2A || camMode == 0x27 || camMode == 0x28 || camMode == 0x2D) {
-            u8* ent = FUN_0024a2d0() == NULL ? FUN_0024a430() : FUN_0024a2d0();
+            u8* ent = FindPlayerVehicle() == NULL ? FindPlayerPed() : FindPlayerVehicle();
             f32 vx = *(f32*)(ent + 0x140);
             f32 vy = *(f32*)(ent + 0x144);
             f32 vz = *(f32*)(ent + 0x148);
@@ -630,9 +630,9 @@ extern "C" void FUN_001680c8(f32 thickness, CVectorPad* start, CVectorPad* end, 
         }
     }
     if (numActive >= 10) {
-        lifeTime = FUN_0030c984((f32)lifeTime * 0.25f);
+        lifeTime = FloatToInt((f32)lifeTime * 0.25f);
     } else if (numActive >= 5) {
-        lifeTime = FUN_0030c984((f32)lifeTime * 0.5f);
+        lifeTime = FloatToInt((f32)lifeTime * 0.5f);
     }
 
     for (i = 0; i < 16; i++) {
@@ -650,10 +650,10 @@ extern "C" void FUN_001680c8(f32 thickness, CVectorPad* start, CVectorPad* end, 
         D_004DE350[i].m_nLifeTime = (s32)lifeTime / 10;
     }
 
-    CVector* camRight = (CVector*)(D_006F44D0 + 0x00);
-    CVector* camForward = (CVector*)(D_006F44D0 + 0x10);
-    CVector* camUp = (CVector*)(D_006F44D0 + 0x20);
-    CVector* camPos = (CVector*)(D_006F44D0 + 0x30);
+    CVector* camRight = (CVector*)(TheCamera + 0x00);
+    CVector* camForward = (CVector*)(TheCamera + 0x10);
+    CVector* camUp = (CVector*)(TheCamera + 0x20);
+    CVector* camPos = (CVector*)(TheCamera + 0x30);
 
     f32 sx = start->x - camPos->x;
     f32 sy = start->y - camPos->y;
@@ -677,8 +677,8 @@ extern "C" void FUN_001680c8(f32 thickness, CVectorPad* start, CVectorPad* end, 
         f32 iz = sUp + t * (eUp - sUp);
         f32 dist = __builtin_sqrtf(ix * ix + iz * iz);
         if (dist < 2.0f) {
-            u32 vol = FUN_0030c984((1.0f - dist * 0.5f) * 127.0f);
-            FUN_002fa808(D_00520D60, ix < 0.0f ? 0xBA : 0xB9, vol);
+            u32 vol = FloatToInt((1.0f - dist * 0.5f) * 127.0f);
+            FUN_002fa808(DMAudio, ix < 0.0f ? 0xBA : 0xB9, vol);
         }
     }
 }
@@ -723,8 +723,8 @@ extern "C" void FUN_00168518(void) {
             CVectorPad start = trace->m_vecStartPos;
             CVectorPad end = trace->m_vecEndPos;
 
-            CVector* camFwd = (CVector*)(D_006F44D0 + 0x10);
-            CVector* camPos = (CVector*)(D_006F44D0 + 0x30);
+            CVector* camFwd = (CVector*)(TheCamera + 0x10);
+            CVector* camPos = (CVector*)(TheCamera + 0x30);
             f32 sDist = (start.x - camPos->x) * camFwd->x + (start.y - camPos->y) * camFwd->y + (start.z - camPos->z) * camFwd->z - 0.7f;
             f32 eDist = (end.x - camPos->x) * camFwd->x + (end.y - camPos->y) * camFwd->y + (end.z - camPos->z) * camFwd->z - 0.7f;
 
@@ -921,8 +921,8 @@ extern "C" void FUN_00169148(void) {
 
 #ifdef NON_MATCHING
 extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
-    scale1 *= FUN_004080b8() * 0.2f + 1.0f;
-    scale2 *= FUN_004080b8() * 0.2f + 1.0f;
+    scale1 *= RandFloat01() * 0.2f + 1.0f;
+    scale2 *= RandFloat01() * 0.2f + 1.0f;
     u16 indices[12];
     for (s32 i = 0; i < 12; i++) {
         indices[i] = D_004A0C90[i];
@@ -943,10 +943,10 @@ extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
     up.x *= scale1; up.y *= scale1; up.z *= scale1;
     right.x *= scale1; right.y *= scale1; right.z *= scale1;
 
-    if ((s32)((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
+    if ((s32)((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
         up.x = -up.x; up.y = -up.y; up.z = -up.z;
     }
-    if ((s32)((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
+    if ((s32)((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
         right.x = -right.x; right.y = -right.y; right.z = -right.z;
     }
 
@@ -1062,7 +1062,7 @@ extern "C" void FUN_00169d18(void) {
                 bRenderStateSet = true;
                 RwRenderStateSet(10, 1);
                 RwRenderStateSet(0xB, 1);
-                RwRenderStateSet(0xC, (*(u32*)(D_00486838 + 0x32DC) << 16) | 0xFF000000 | (*(u32*)(D_00486838 + 0x32D8) << 8) | *(u32*)(D_00486838 + 0x32D4));
+                RwRenderStateSet(0xC, (*(u32*)(gTimeCycle + 0x32DC) << 16) | 0xFF000000 | (*(u32*)(gTimeCycle + 0x32D8) << 8) | *(u32*)(gTimeCycle + 0x32D4));
                 RwRenderStateSet(8, 5);
                 RwRenderStateSet(9, 6);
                 RwRenderStateSet(1, 0);
@@ -1221,7 +1221,7 @@ extern "C" void FUN_0016a260(void) {
             if (D_0070CE50 > 0x3D8 || D_0070CE54 > 0x1D8) {
                 FUN_0016af20();
             }
-            u8 rnd = (u8)FUN_00408058();
+            u8 rnd = (u8)GetRandomNumber();
             CBrightLight* bl = &D_004DE9D0[i];
             u8 r = 0, g = 0, b = 0;
             switch (bl->m_nType) {
@@ -1322,8 +1322,8 @@ extern "C" void FUN_0016a260(void) {
                 D_0070CE54 += 8;
                 break;
             case 12: {
-                CVector* camRight = (CVector*)(D_006F44D0 + 0x00);
-                CVector* camUp = (CVector*)(D_006F44D0 + 0x20);
+                CVector* camRight = (CVector*)(TheCamera + 0x00);
+                CVector* camUp = (CVector*)(TheCamera + 0x20);
                 for (s32 v = 0; v < 6; v++) {
                     RwIm3DVertexStub* vert = &D_00709650[D_0070CE54 + v];
                     vert->r = r; vert->g = g; vert->b = b; vert->a = a;
@@ -1370,7 +1370,7 @@ extern "C" void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up,
         return;
     }
     if (D_004CD158 < 32) {
-        CVector* camPos = (CVector*)(D_006F44D0 + 0x30);
+        CVector* camPos = (CVector*)(TheCamera + 0x30);
         f32 dx = pos->x - camPos->x;
         f32 dy = pos->y - camPos->y;
         f32 dz = pos->z - camPos->z;
@@ -1572,7 +1572,7 @@ extern "C" s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 
     u8* frame = *(u8**)((u8*)cloned + 4);
     if (marker->m_pMatrix != NULL) {
         if (marker->m_nFlags & 1ULL) {
-            FUN_002c04c8(marker->m_pMatrix);
+            DestroyRwMatrix(marker->m_pMatrix);
         }
     }
     marker->m_pMatrix = (CMatrix*)(frame + 0x10);
@@ -1934,7 +1934,7 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
         }
         if (marker->m_rate.m_nRotateRate != 0) {
             CVectorPad savedPos = marker->m_Matrix.pos;
-            marker->m_Matrix.SetRotateZOnly((f32)marker->m_rate.m_nRotateRate * D_004CD110 * 0.017453294f);
+            marker->m_Matrix.SetRotateZOnly((f32)marker->m_rate.m_nRotateRate * ms_fTimeStep * 0.017453294f);
             marker->m_Matrix.pos.x = savedPos.x;
             marker->m_Matrix.pos.y = savedPos.y;
             marker->m_Matrix.pos.z = savedPos.z;

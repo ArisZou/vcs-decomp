@@ -44,11 +44,11 @@ struct CWeaponEntityFlags1E0 {
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD16C;
-    extern f32 D_004CD110;
-    extern s32 D_004CD10C;
-    extern u8 D_004CD128;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern u8 PlayerInFocus __asm__("D_004CD128");
     extern s32 D_004CD558;
-    extern u8** D_00486518;
+    extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern u8 D_006F44D0[];
     extern s32 D_006F4CB0;
     extern f32 D_00488038;
@@ -59,12 +59,12 @@ extern "C" {
     extern f32 D_0048804C;
     extern u16 D_0048A560[];
     extern u8 D_004E4A78[];
-    extern CPlayerInfo D_004E4910[];
-    extern void* D_0048F048;
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
+    extern void* gAnimManager __asm__("D_0048F048");
     extern s32 D_00489F80;
-    extern u32* D_00487A94;
+    extern u32* ms_pPedPool __asm__("D_00487A94");
     extern CWeaponSpecialModels* D_0048A040;
-    extern f32 D_00520D60;
+    extern f32 DMAudio __asm__("D_00520D60");
     extern u32 D_004CD460;
     extern u32 D_004CD4AC;
     extern u32 D_0051E280;
@@ -83,12 +83,12 @@ extern "C" {
     extern u32 D_004CD49C;
     extern u32 D_00481CF4;
     extern u32 D_00481CF8;
-    extern u32* D_00487A98;
+    extern u32* ms_pVehiclePool __asm__("D_00487A98");
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 D_006F4CC0;
     extern u8* D_00486560;
     extern CColModel D_004E67F0;
-    extern u32 D_004CD124;
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8* D_006EDF3C;
     extern u8 D_006EDEC0[];
     extern u8 func_00474108[];
@@ -135,7 +135,7 @@ extern "C" {
     void* FUN_0038e9f8(void* obj, void* name, u8* outByte);
     CColModel* FUN_003291b8(CBaseModelInfo* mi, void* clump);
     u32 FUN_001fbaf8(void* col, void* dir);
-    s32 FUN_00219d50(void* ped);
+    s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void FUN_002201a0(void* ped1, void* ped2);
     void FUN_003f0a58(void* veh, s32 wt, u32 dir, void* ped, s32 a);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
@@ -218,7 +218,7 @@ extern "C" {
     s32 FUN_0020c310(void* ped);
     s32 FUN_0020c310_2(void* ped, s32 flag);
     void* FUN_003f3968(void* veh, s32 idx);
-    void* FUN_002852a8(s32 pad);
+    void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_00285940(void* pad);
     s32 FUN_00285ab0(void* pad);
     s32 FUN_00285f20(void* pad);
@@ -245,12 +245,12 @@ extern "C" {
     f32 sqrtf(f32 x);
     void FUN_001d7940(f32 dmg, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e);
     s32 FUN_003c4318(void* ent);
-    f32 FUN_004080b8(void);
-    u32 FUN_00408058(void);
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_003e80a0(f32 dmg, void* veh, s32 a, s32 b, void* c);
     void FUN_00209cd0(void* ped, void* ent, s32 a);
     void FUN_002e1140(void* ent, void* owner, s32 type, void* pos, s32 a, s32 b, s32 c, s32 d);
-    void FUN_003562c0(void* phys, void* vec);
+    void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     void FUN_00347c28(void* phys);
     void FUN_00108d58(CColPoint* dst, const CColPoint* src);
     void FUN_003931d0(CColLine* colLine, const CVectorPad* p1, const CVectorPad* p2);
@@ -450,11 +450,11 @@ void CWeapon_Initialise(CWeapon* weap, u32 type, s32 ammo) {
     s32 modelId1 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId;
     s32 modelId2 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId2;
     if (modelId1 != -1) {
-        u8* modelInfo = (modelId1 < D_004CD10C) ? D_00486518[modelId1] : NULL;
+        u8* modelInfo = (modelId1 < ms_numModelInfos) ? ms_modelInfoPtrs[modelId1] : NULL;
         FUN_001ceb00(modelInfo);
     }
     if (modelId2 != -1) {
-        u8* modelInfo = (modelId2 < D_004CD10C) ? D_00486518[modelId2] : NULL;
+        u8* modelInfo = (modelId2 < ms_numModelInfos) ? ms_modelInfoPtrs[modelId2] : NULL;
         FUN_001ceb00(modelInfo);
     }
 }
@@ -474,11 +474,11 @@ void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo) {
     s32 m1 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x60);
     s32 m2 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x64);
     if (m1 != -1) {
-        u8* mi = (m1 < D_004CD10C) ? D_00486518[m1] : NULL;
+        u8* mi = (m1 < ms_numModelInfos) ? ms_modelInfoPtrs[m1] : NULL;
         FUN_001ceb00(mi);
     }
     if (m2 != -1) {
-        u8* mi = (m2 < D_004CD10C) ? D_00486518[m2] : NULL;
+        u8* mi = (m2 < ms_numModelInfos) ? ms_modelInfoPtrs[m2] : NULL;
         FUN_001ceb00(mi);
     }
 }
@@ -489,11 +489,11 @@ void CWeapon_Shutdown(CWeapon* weap) {
     s32 modelId1 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId;
     s32 modelId2 = GetWeaponInfoForType(weap->m_eWeaponType)->m_nModelId2;
     if (modelId1 != -1) {
-        u8* modelInfo = (modelId1 < D_004CD10C) ? D_00486518[modelId1] : NULL;
+        u8* modelInfo = (modelId1 < ms_numModelInfos) ? ms_modelInfoPtrs[modelId1] : NULL;
         FUN_001ceb28(modelInfo);
     }
     if (modelId2 != -1) {
-        u8* modelInfo = (modelId2 < D_004CD10C) ? D_00486518[modelId2] : NULL;
+        u8* modelInfo = (modelId2 < ms_numModelInfos) ? ms_modelInfoPtrs[modelId2] : NULL;
         FUN_001ceb28(modelInfo);
     }
     weap->m_eWeaponType = 0;
@@ -507,11 +507,11 @@ void FUN_002c0ec0(CWeapon* weap) {
     s32 m1 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x60);
     s32 m2 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x64);
     if (m1 != -1) {
-        u8* mi = (m1 < D_004CD10C) ? D_00486518[m1] : NULL;
+        u8* mi = (m1 < ms_numModelInfos) ? ms_modelInfoPtrs[m1] : NULL;
         FUN_001ceb28(mi);
     }
     if (m2 != -1) {
-        u8* mi = (m2 < D_004CD10C) ? D_00486518[m2] : NULL;
+        u8* mi = (m2 < ms_numModelInfos) ? ms_modelInfoPtrs[m2] : NULL;
         FUN_001ceb28(mi);
     }
     weap->m_eWeaponType = 0;
@@ -542,9 +542,9 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
     }
     if (shooterPed != NULL && shooterPed->m_pMyVehicle != NULL) {
         CVehicle* shooterVehicle = shooterPed->m_pMyVehicle;
-        source->x += D_004CD110 * shooterVehicle->m_vecFrictionMoveSpeed.x;
-        source->y += D_004CD110 * shooterVehicle->m_vecFrictionMoveSpeed.y;
-        source->z += D_004CD110 * shooterVehicle->m_vecFrictionMoveSpeed.z;
+        source->x += ms_fTimeStep * shooterVehicle->m_vecFrictionMoveSpeed.x;
+        source->y += ms_fTimeStep * shooterVehicle->m_vecFrictionMoveSpeed.y;
+        source->z += ms_fTimeStep * shooterVehicle->m_vecFrictionMoveSpeed.z;
     }
     if (weap->m_bAddRotOffset != 0) {
         f32 angle = 0.0f;
@@ -567,7 +567,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
             weap->m_eWeaponState = 1;
             weap->m_nTimer = m_snTimeInMilliseconds + GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
             if (shooterPed != NULL && weap->m_eWeaponType != 0xB) {
-                PlayOneShot((f32)(weap->m_eWeaponType << 8), 1.0f, &D_00520D60, shooterPed->m_audioEntityId, 0xBD);
+                PlayOneShot((f32)(weap->m_eWeaponType << 8), 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0xBD);
             }
         }
         CWeapon_FireMelee(weap, shooter, source);
@@ -703,7 +703,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
             shooterPed->m_nPedFlags0 |= 0x800000ULL;
             isPlayer = shooterPed->IsPlayer() != 0;
         }
-        PlayOneShot(0.0f, 1.0f, &D_00520D60, shooterPed->m_audioEntityId, 0x37);
+        PlayOneShot(0.0f, 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0x37);
         if (isPlayer && CPed_GetSeekTarget(shooter) != NULL &&
             CPed_GetSeekTarget(shooter)->IsPed()) {
             CPed_Say(shooterPed, 0x73);
@@ -734,7 +734,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
         }
     }
     if (weap->m_eWeaponState == 0 && weap->m_eWeaponType == 0x21) {
-        PlayOneShot(0.0f, 1.0f, &D_00520D60, static_cast<CPhysical*>(shooter)->m_audioEntityId, 0x3A);
+        PlayOneShot(0.0f, 1.0f, &DMAudio, static_cast<CPhysical*>(shooter)->m_audioEntityId, 0x3A);
     }
     weap->m_eWeaponState = 1;
     if (weap->m_nAmmoInClip == 0) {
@@ -746,7 +746,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
         }
         weap->m_eWeaponState = 2;
         weap->m_nTimer = m_snTimeInMilliseconds + GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
-        if (shooter == FindPlayerPed() && D_004E4910[D_004CD128].m_bFastReload != 0) {
+        if (shooter == FindPlayerPed() && gPlayers[PlayerInFocus].m_bFastReload != 0) {
             s32 reloadTime = GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
             weap->m_nTimer = m_snTimeInMilliseconds + (reloadTime >> 2);
         }
@@ -805,9 +805,9 @@ s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) {
     if (vehicle != NULL) {
         CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
         if (driver == NULL) {
-            FUN_002fa458(0.0f, 1.0f, &D_00520D60, vehicle->m_audioEntityId, 0x37);
+            FUN_002fa458(0.0f, 1.0f, &DMAudio, vehicle->m_audioEntityId, 0x37);
         } else {
-            FUN_002fa458(0.0f, 1.0f, &D_00520D60, driver->m_audioEntityId, 0x37);
+            FUN_002fa458(0.0f, 1.0f, &DMAudio, driver->m_audioEntityId, 0x37);
         }
         if (driver != NULL && static_cast<void*>(driver) == FUN_0024a430()) {
             D_004CD460++;
@@ -884,7 +884,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             bool validTarget = ((hitPed->m_nPedType != shooterPed->m_nPedType ||
                                  hitPed == CPed_GetSeekTarget(shooter)) &&
                                 hitPed != shooterPed->m_leader);
-            if (!validTarget && (FUN_00408058() & 0x1F) != 0) {
+            if (!validTarget && (GetRandomNumber() & 0x1F) != 0) {
                 continue;
             }
         }
@@ -1045,16 +1045,16 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             FUN_001e9040(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
             FUN_001e9040(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
             if (isHeavyMelee) {
-                pVel.x += -0.05f + 0.1f * FUN_004080b8();
-                pVel.y += -0.05f + 0.1f * FUN_004080b8();
+                pVel.x += -0.05f + 0.1f * RandFloat01();
+                pVel.y += -0.05f + 0.1f * RandFloat01();
                 FUN_001e9040(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
-                pVel.x += -0.05f + 0.1f * FUN_004080b8();
-                pVel.y += -0.05f + 0.1f * FUN_004080b8();
+                pVel.x += -0.05f + 0.1f * RandFloat01();
+                pVel.y += -0.05f + 0.1f * RandFloat01();
                 FUN_001e9040(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
             }
             if (weap->m_eWeaponType == 0xB) {
-                if ((modelAttr == 0x3A && ((D_004CD124 + 0x11) & 3) == 0) ||
-                    (modelAttr != 0x3A && (((D_004CD124 + 0x11) ^ 1) & 1) != 0)) {
+                if ((modelAttr == 0x3A && ((m_FrameCounter + 0x11) & 3) == 0) ||
+                    (modelAttr != 0x3A && (((m_FrameCounter + 0x11) ^ 1) & 1) != 0)) {
                     CVectorPad zero;
                     zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
                     FUN_001e9040(0x3E4CCCCD, 0x51, &hitPos, &zero, 0, 0, 0, 0, 0);
@@ -1067,8 +1067,8 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                 sp.x = 0.0f; sp.y = 0.0f; sp.z = 0.01f;
                 FUN_001e9040(0, 10, &hitPos, &sp, 0, 0, 0, 0, 0);
                 if (shooter->IsPed() && weap->unk0 < 0) {
-                    FUN_002fa458(1.0f, 1.0f, &D_00520D60, shooterPed->m_audioEntityId, 0xCD);
-                    weap->unk0 = FUN_00443bc8(FUN_00408058(), 3);
+                    FUN_002fa458(1.0f, 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0xCD);
+                    weap->unk0 = FUN_00443bc8(GetRandomNumber(), 3);
                 } else {
                     weap->unk0--;
                 }
@@ -1192,7 +1192,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
         if (player->GetWeapon() == weap && hitVeh->m_nVehicleCreatedBy != 2) {
             CPed* drv = static_cast<CPed*>(hitVeh->m_pDriver);
             if (hitVeh->AutoPilot.m_nDrivingStyle == 3 ||
-                (FUN_004080b8() > 0.5f && hitVeh->AutoPilot.m_nCarMission == 1)) {
+                (RandFloat01() > 0.5f && hitVeh->AutoPilot.m_nCarMission == 1)) {
                 if (drv != NULL) {
                     s32 crime = drv->m_objective;
                     if (crime != 0x10 && crime != 8 && crime != 3) {
@@ -1355,7 +1355,7 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
         if (FUN_002d0870(&start, &end, &colPoint, &hitEnt, weap->m_eWeaponType, (s32)shooter, 0, 0, 0, 0, 0, 0, 0, 0) != 0 &&
             hitEnt != NULL && hitEnt->IsPed() &&
             (static_cast<CPed*>(hitEnt)->m_nPedFlags2 & 0x20000000) != 0 &&
-            FUN_00219d50(hitEnt) != 0) {
+            IsPedInVehicle(hitEnt) != 0) {
             hitOk = (static_cast<CPed*>(hitEnt)->m_pMyVehicle == vehicle);
         }
         if (driver != NULL) driver->m_nFlags &= ~0x200ULL;
@@ -1390,9 +1390,9 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
                 f32 s = spread * r * D_00488020 * FindPlayerPed()->m_fAttackButtonCounter;
                 if ((FindPlayerPed()->m_nPedFlags0 & 0x200000000000ULL) != 0) s *= 0.4f;
                 if (((FindPlayerPed()->m_nPlayerFlagsCC8 >> 0x33) & 1) == 0) {
-                    end.x += s * (FUN_004080b8() * 0.3f - 0.15f);
-                    end.y += s * (FUN_004080b8() * 0.3f - 0.15f);
-                    end.z += s * (FUN_004080b8() * 0.4f - 0.2f);
+                    end.x += s * (RandFloat01() * 0.3f - 0.15f);
+                    end.y += s * (RandFloat01() * 0.3f - 0.15f);
+                    end.z += s * (RandFloat01() * 0.4f - 0.2f);
                 }
                 u32 weaponDamage = (u32)info->m_nDamage;
                 u32 inc = quadDmg ? (weaponDamage * 4 < 256 ? weaponDamage * 4 : 255) : weaponDamage;
@@ -1404,9 +1404,9 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
                     if (sp > 0.33f) sp = 0.33f;
                     spread *= sp * 0.90909094f + 0.8f;
                 }
-                end.x += spread * (FUN_004080b8() * 0.4f - 0.2f);
-                end.y += spread * (FUN_004080b8() * 0.4f - 0.2f);
-                end.z += spread * (FUN_004080b8() * 0.2f - 0.1f);
+                end.x += spread * (RandFloat01() * 0.4f - 0.2f);
+                end.y += spread * (RandFloat01() * 0.4f - 0.2f);
+                end.z += spread * (RandFloat01() * 0.2f - 0.1f);
             }
             if (shooter == FindPlayerPed()) D_004CD180 = 1;
             D_004CD2D3 = 1;
@@ -1445,9 +1445,9 @@ no_target:
                 end.Normalise();
                 spread = (shooter->m_nModelIndex == 0x107) ? 0.1f : ((shooter->m_nModelIndex == 0xAD) ? 0.075f : 0.3f);
             }
-            end.x += spread * (FUN_004080b8() * 0.4f - 0.2f);
-            end.y += spread * (FUN_004080b8() * 0.4f - 0.2f);
-            end.z += spread * (FUN_004080b8() * 0.2f - 0.1f);
+            end.x += spread * (RandFloat01() * 0.4f - 0.2f);
+            end.y += spread * (RandFloat01() * 0.4f - 0.2f);
+            end.z += spread * (RandFloat01() * 0.2f - 0.1f);
             end.Normalise();
             f32 range = info->m_fRange;
             end.x = end.x * range + start.x;
@@ -1508,7 +1508,7 @@ no_target:
     } else if (shooter->IsVehicle() && static_cast<CVehicle*>(shooter)->m_pDriver != NULL) {
         FUN_002792c0(4, 2, shooter, static_cast<CVehicle*>(shooter)->m_pDriver, 1000);
     }
-    if (shooter == FindPlayerPed() && (D_004CD124 & 3) == 0) {
+    if (shooter == FindPlayerPed() && (m_FrameCounter & 3) == 0) {
         FUN_002cfea8(shooter, reinterpret_cast<CVector*>(&start), reinterpret_cast<CVector*>(&end));
     }
     if (hitEnt != NULL && hitEnt->IsObject()) {
@@ -1731,8 +1731,8 @@ void CWeapon_AddGunshell(f32 size, CEntity* shooter, CVectorPad* source, CVector
     CVectorPad velocity;
     velocity.x = -direction->x * 0.05f;
     velocity.y = -direction->y * 0.05f;
-    velocity.z = FUN_004080b8() * 0.06f + 0.02f;
-    s32 rotation = FUN_00443bc8(FUN_00408058(), 0x28) - 0x14;
+    velocity.z = RandFloat01() * 0.06f + 0.02f;
+    s32 rotation = FUN_00443bc8(GetRandomNumber(), 0x28) - 0x14;
     RwRGBA color;
     color.red = 0;
     color.green = 0;
@@ -1804,12 +1804,12 @@ void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
                 RwRGBA color = particle->m_Color;
                 u8 alpha = particle->m_nAlpha;
                 for (s32 i = 7; i >= 0; i--) {
-                    u32 random = FUN_00408058();
-                    s32 size = FUN_00443bc8(FUN_00408058(), 0x14) + 0x14;
+                    u32 random = GetRandomNumber();
+                    s32 size = FUN_00443bc8(GetRandomNumber(), 0x14) + 0x14;
                     CVectorPad velocity;
-                    velocity.x = -3.0f + 6.0f * FUN_004080b8();
-                    velocity.y = -3.0f + 6.0f * FUN_004080b8();
-                    velocity.z = -3.0f + 6.0f * FUN_004080b8();
+                    velocity.x = -3.0f + 6.0f * RandFloat01();
+                    velocity.y = -3.0f + 6.0f * RandFloat01();
+                    velocity.z = -3.0f + 6.0f * RandFloat01();
                     CParticle* spawned =
                         FUN_001e9078(0.3f, 0x3F, &particle->m_vecPosition, &velocity, 0, &color, size, 0, random & 3);
                     if (spawned != NULL) {
@@ -1865,9 +1865,9 @@ void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) {
         color.blue = 0x13;
         color.alpha = 0xFF;
         FUN_001e9078(0.0f, 0x59, colPoint, &velocity, 0, &color, 0, 0, 0);
-        pos.x += FUN_004080b8() * 0.4f - 0.2f;
-        pos.y += FUN_004080b8() * 0.4f - 0.2f;
-        pos.z += FUN_004080b8() * 0.4f - 0.2f;
+        pos.x += RandFloat01() * 0.4f - 0.2f;
+        pos.y += RandFloat01() * 0.4f - 0.2f;
+        pos.z += RandFloat01() * 0.4f - 0.2f;
         velocity.x = 0.0f;
         velocity.y = 0.0f;
         velocity.z = 0.0f;
@@ -1894,9 +1894,9 @@ void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) {
             velocity.z = colPoint->m_vecNormal.z * 0.05f;
             FUN_001e9040(0, 0, colPoint, &velocity, 0, 0, 0, 0, 0);
         }
-        pos.x += FUN_004080b8() * 0.4f - 0.2f;
-        pos.y += FUN_004080b8() * 0.4f - 0.2f;
-        pos.z += FUN_004080b8() * 0.4f - 0.2f;
+        pos.x += RandFloat01() * 0.4f - 0.2f;
+        pos.y += RandFloat01() * 0.4f - 0.2f;
+        pos.z += RandFloat01() * 0.4f - 0.2f;
         velocity.x = 0.0f;
         velocity.y = 0.0f;
         velocity.z = 0.0f;
@@ -2074,14 +2074,14 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     if (hitPed != NULL && modelAttr == 0x3A) {
                         s32 animId;
                         if (FUN_00178828(victim->m_pRwObject, 0x1000)) {
-                            if (D_0048F048 == NULL) FUN_0046fe00(0);
+                            if (gAnimManager == NULL) FUN_0046fe00(0);
                             animId = 0x2A;
                         } else {
-                            if (D_0048F048 == NULL) FUN_0046fe00(0);
+                            if (gAnimManager == NULL) FUN_0046fe00(0);
                             animId = 0x28;
                         }
                         CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
-                            FUN_00225148(8.0f, D_0048F048, victim->m_pRwObject, 0, animId));
+                            FUN_00225148(8.0f, gAnimManager, victim->m_pRwObject, 0, animId));
                         if (assoc != NULL) {
                             FUN_0018eb70(0, assoc);
                             assoc->m_nFlags = (assoc->m_nFlags & ~ASSOC_FADEOUTWHENDONE) | ASSOC_RUNNING;
@@ -2132,18 +2132,18 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                         } else if (FUN_002190c8(hitPed) != 0) {
                             if (!hitPed->IsPlayer()) {
                                 FUN_001d19e8(hitPed);
-                                if (D_0048F048 == NULL) FUN_0046fe00(0);
-                                if (FUN_00225978(D_0048F048, hitPed->m_pRwObject, dir + 0x20) == NULL) {
-                                    if (D_0048F048 == NULL) FUN_0046fe00(0);
+                                if (gAnimManager == NULL) FUN_0046fe00(0);
+                                if (FUN_00225978(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
+                                    if (gAnimManager == NULL) FUN_0046fe00(0);
                                     CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
-                                        FUN_00224fd0(D_0048F048, hitPed->m_pRwObject, 0, dir + 0x20));
+                                        FUN_00224fd0(gAnimManager, hitPed->m_pRwObject, 0, dir + 0x20));
                                     assoc->m_fBlendAmount = 0.0f;
                                     assoc->m_fBlendDelta = 8.0f;
                                 }
                             } else if (hitPed->m_nHitAnimDelayTimer < m_snTimeInMilliseconds) {
                                 FUN_001d19e8(hitPed);
-                                if (D_0048F048 == NULL) FUN_0046fe00(0);
-                                if (FUN_00225978(D_0048F048, hitPed->m_pRwObject, dir + 0x20) == NULL) {
+                                if (gAnimManager == NULL) FUN_0046fe00(0);
+                                if (FUN_00225978(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
                                     CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                                         FUN_00215928(hitPed, hitPed->m_pRwObject, 0, dir + 0x20));
                                     assoc->m_fBlendAmount = 0.0f;
@@ -2262,7 +2262,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     victim->m_nLastWeaponDamaged = (s8)weap->m_eWeaponType;
                 }
             } else if (entityType == 2) {
-                if (FUN_00443bc8(FUN_00408058(), 2) == 0 &&
+                if (FUN_00443bc8(GetRandomNumber(), 2) == 0 &&
                     colPoint->m_nPieceTypeB >= 0xD && colPoint->m_nPieceTypeB <= 0x10) {
                     static_cast<CVehicle*>(victim)->BurstTyre(colPoint->m_nPieceTypeB, 1);
                     for (u8 i = 0; i < 4; i++) {
@@ -2321,7 +2321,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
             break;
         case 3:
             if (shooter == FindPlayerPed()) CStats::BulletsThatHit++;
-            PlayOneShot(1.0f, 1.0f, &D_00520D60,
+            PlayOneShot(1.0f, 1.0f, &DMAudio,
                         static_cast<CPhysical*>(victim)->m_audioEntityId, 0x3D);
             CPed_Say(static_cast<CPed*>(victim), 0x6A);
             break;
@@ -2372,12 +2372,12 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
         }
         }
         if (impactSound >= 0) {
-            PlayOneShot(1.0f, 1.0f, &D_00520D60,
+            PlayOneShot(1.0f, 1.0f, &DMAudio,
                         static_cast<CPhysical*>(victim)->m_audioEntityId, impactSound);
         }
     }
     if (shooter == FindPlayerPed()) {
-        void* pad = FUN_002852a8(0);
+        void* pad = GetPad(0);
         CPed* playerX = FindPlayerPed();
         CPed* playerY = FindPlayerPed();
         CPed* playerZ = FindPlayerPed();
@@ -2565,11 +2565,11 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                     }
                     if (ma == 0x3A) {
                         s32 animId = FUN_00178828(victimPed->m_pRwObject, 0x1000) ? 0x2A : 0x28;
-                        if (D_0048F048 == NULL) {
+                        if (gAnimManager == NULL) {
                             FUN_0046fe00(0);
                         }
                         CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
-                            FUN_00225148(8.0f, D_0048F048, victimPed->m_pRwObject, 0, animId));
+                            FUN_00225148(8.0f, gAnimManager, victimPed->m_pRwObject, 0, animId));
                         if (assoc != NULL) {
                             FUN_0018eb70(0, assoc);
                             assoc->m_nFlags = (assoc->m_nFlags & ~ASSOC_FADEOUTWHENDONE) | ASSOC_RUNNING;
@@ -2699,7 +2699,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                 }
                 soundPlayed = 1;
             }
-            PlayOneShot(1.0f, 1.0f, &D_00520D60,
+            PlayOneShot(1.0f, 1.0f, &DMAudio,
                         static_cast<CPhysical*>(hitEnt)->m_audioEntityId, 0x3E);
             break;
         case 3:
@@ -2709,7 +2709,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                 }
                 soundPlayed = 1;
             }
-            PlayOneShot(1.0f, 1.0f, &D_00520D60, hitPedAudio->m_audioEntityId, 0x3D);
+            PlayOneShot(1.0f, 1.0f, &DMAudio, hitPedAudio->m_audioEntityId, 0x3D);
             CPed_Say(static_cast<CPed*>(hitEnt), 0x6A);
             break;
         case 4:
@@ -2725,7 +2725,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             FUN_00154c38(0x4A, &colPoint, 0);
             break;
         case 7:
-            PlayOneShot(1.0f, 1.0f, &D_00520D60,
+            PlayOneShot(1.0f, 1.0f, &DMAudio,
                         static_cast<CPhysical*>(hitEnt)->m_audioEntityId, 0x3D);
             break;
         }
@@ -2803,7 +2803,7 @@ s32 CWeapon_FireShotgun(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     }
     CWeapon_ProcessShotgunPellets(fireAngle, weap->m_eWeaponType, shooter, &origin, quadDmg, 0);
     if (shooter == FindPlayerPed()) {
-        void* pad = FUN_002852a8(0);
+        void* pad = GetPad(0);
         CPed* playerX = FindPlayerPed();
         CPed* playerY = FindPlayerPed();
         CPed* playerZ = FindPlayerPed();
@@ -2926,7 +2926,7 @@ void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) {
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    s32 rotation = FUN_00443bc8(FUN_00408058(), 0x167);
+    s32 rotation = FUN_00443bc8(GetRandomNumber(), 0x167);
     FUN_001e9040(0, 0x4A, pos, &zero, 0, 0, rotation, 0, 100);
 
     CVectorPad start = *pos;
@@ -2937,31 +2937,31 @@ void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) {
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    s32 size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    s32 size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
     FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
     FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
     FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
     FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
-    size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
     FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 }
 #else
@@ -3275,13 +3275,13 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
     if (FindPlayerPed()->bIsDucking || FindPlayerPed()->m_attachedTo != NULL) {
         shake *= 0.3f;
     }
-    cam.Beta += (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * shake;
-    cam.Alpha += (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * shake;
+    cam.Beta += (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * shake;
+    cam.Alpha += (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * shake;
     f32 rate = (20.0f - (f32)info->m_nFiringRate) * 0.0125f;
     if (rate < 0.0f) rate = 0.0f;
     if (rate > 1.0f) rate = 1.0f;
     u32 freq = (u32)(s32)(rate * 80.0f + 130.0f) & 0xFF;
-    CPad::GetPad(0)->StartShake((s16)(s32)((D_004CD110 * 20000.0f) / (f32)freq), freq);
+    CPad::GetPad(0)->StartShake((s16)(s32)((ms_fTimeStep * 20000.0f) / (f32)freq), freq);
     return 1;
 }
 #else
@@ -3345,7 +3345,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
             s32 nodeIdx = FUN_0024e880(anim, driver->m_pBoneNodeInfo->m_nBoneId);
             u8* matrices = FUN_0024e878(anim);
             FUN_00175338(&start, &start, 1, matrices + nodeIdx * 0x40);
-            start += D_004CD110 * vehicle->m_vecFrictionMoveSpeed;
+            start += ms_fTimeStep * vehicle->m_vecFrictionMoveSpeed;
             f32 range = info->m_fRange;
             if (left == 0) {
                 if (right == 0) {
@@ -3362,20 +3362,20 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
             CColModel* colModel = modelInfo->base.GetColModel();
             if (left == 0) {
                 if (right == 0) {
-                    f32 ox = (f32)(u8)FUN_00408058() * 0.001f - 0.4f;
+                    f32 ox = (f32)(u8)GetRandomNumber() * 0.001f - 0.4f;
                     f32 oy = frontSeat.y + colModel->m_boundBox.m_vecMax.y + 0.2f;
                     f32 oz = frontSeat.z + 0.55f;
                     start = vehicle->m_matrix * CVectorPad(ox, oy, oz)
-                          + D_004CD110 * vehicle->m_vecFrictionMoveSpeed;
+                          + ms_fTimeStep * vehicle->m_vecFrictionMoveSpeed;
                     f32 range = info->m_fRange;
                     f32 tz = frontSeat.z + 0.5f;
                     end = vehicle->m_matrix * CVectorPad(0.0f, range, tz);
                 } else {
                     f32 ox = colModel->m_boundBox.m_vecMax.x + 0.25f;
-                    f32 oy = frontSeat.y - 0.18f + (f32)(u8)FUN_00408058() * 0.001f;
+                    f32 oy = frontSeat.y - 0.18f + (f32)(u8)GetRandomNumber() * 0.001f;
                     f32 oz = frontSeat.z + 0.52f;
                     start = vehicle->m_matrix * CVectorPad(ox, oy, oz)
-                          + D_004CD110 * vehicle->m_vecFrictionMoveSpeed;
+                          + ms_fTimeStep * vehicle->m_vecFrictionMoveSpeed;
                     f32 range = info->m_fRange;
                     f32 ty = frontSeat.y;
                     f32 tz = frontSeat.z + 0.5f;
@@ -3383,10 +3383,10 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                 }
             } else {
                 f32 ox = -colModel->m_boundBox.m_vecMax.x - 0.25f;
-                f32 oy = frontSeat.y - 0.05f + (f32)(u8)FUN_00408058() * 0.001f;
+                f32 oy = frontSeat.y - 0.05f + (f32)(u8)GetRandomNumber() * 0.001f;
                 f32 oz = frontSeat.z + 0.63f;
                 start = vehicle->m_matrix * CVectorPad(ox, oy, oz)
-                      + D_004CD110 * vehicle->m_vecFrictionMoveSpeed;
+                      + ms_fTimeStep * vehicle->m_vecFrictionMoveSpeed;
                 f32 range = -info->m_fRange;
                 f32 ty = frontSeat.y;
                 f32 tz = frontSeat.z + 0.6f;
@@ -3407,7 +3407,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
         s32 nodeIdx = FUN_0024e880(anim, driverPed->m_pBoneNodeInfo->m_nBoneId);
         u8* matrices = FUN_0024e878(anim);
         FUN_00175338(&start, &start, 1, matrices + nodeIdx * 0x40);
-        start += D_004CD110 * vehicle->m_vecFrictionMoveSpeed;
+        start += ms_fTimeStep * vehicle->m_vecFrictionMoveSpeed;
         f32 range = info->m_fRange;
         if (left == 0) {
             end = start + range * vehicle->m_matrix.right;
@@ -3417,9 +3417,9 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
         muzzle = start;
     }
 
-    end.x += (f32)(u8)FUN_00408058() * 0.01f - 1.28f;
-    end.y += (f32)(u8)FUN_00408058() * 0.01f - 1.28f;
-    end.z += (f32)(u8)FUN_00408058() * 0.01f - 1.28f;
+    end.x += (f32)(u8)GetRandomNumber() * 0.01f - 1.28f;
+    end.y += (f32)(u8)GetRandomNumber() * 0.01f - 1.28f;
+    end.z += (f32)(u8)GetRandomNumber() * 0.01f - 1.28f;
 
     CWeapon_DoDriveByAutoAiming(FindPlayerPed(), vehicle, &start, &end);
     FUN_002792c0(4, 1, FindPlayerPed(), FindPlayerPed(), 1000);
@@ -3466,7 +3466,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                                static_cast<CEntity*>(vehicle->m_pDriver), 1, 1, 1, 1, 1, 0, 1, 1);
     D_004CD184 = NULL;
     D_004CD2D3 = 0;
-    if ((D_004CD124 & 3) == 0) {
+    if ((m_FrameCounter & 3) == 0) {
         CWeapon_MakePedsJumpAtShot(vehicle, &start, &end);
     }
 
@@ -3518,11 +3518,11 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                     FUN_002201a0(hitPed, FindPlayerPed());
                     if (FUN_002190c8(hitPed) != 0) {
                         FUN_001d19e8(hitPed);
-                        if (D_0048F048 == NULL) FUN_0046fe00(0);
-                        if (FUN_00225978(D_0048F048, hitPed->m_pRwObject, dir + 0x20) == NULL) {
-                            if (D_0048F048 == NULL) FUN_0046fe00(0);
+                        if (gAnimManager == NULL) FUN_0046fe00(0);
+                        if (FUN_00225978(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
+                            if (gAnimManager == NULL) FUN_0046fe00(0);
                             CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
-                                FUN_00224fd0(D_0048F048, hitPed->m_pRwObject, 0, dir + 0x20));
+                                FUN_00224fd0(gAnimManager, hitPed->m_pRwObject, 0, dir + 0x20));
                             assoc->m_fBlendAmount = 0.0f;
                             assoc->m_fBlendDelta = 8.0f;
                         }
@@ -3543,9 +3543,9 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                     bloodPos.z = hitEnt->m_matrix.pos.z + 0.8f;
                     for (u32 i = 0; i < 4; i++) {
                         CVectorPad bloodVel;
-                        bloodVel.x = -0.1f + 0.2f * FUN_004080b8();
-                        bloodVel.y = -0.1f + 0.2f * FUN_004080b8();
-                        bloodVel.z = -0.1f + 0.2f * FUN_004080b8();
+                        bloodVel.x = -0.1f + 0.2f * RandFloat01();
+                        bloodVel.y = -0.1f + 0.2f * RandFloat01();
+                        bloodVel.z = -0.1f + 0.2f * RandFloat01();
                         FUN_001e9040(0, 6, &bloodPos, &bloodVel, 0, 0, 0, 0, 0);
                     }
                 }
@@ -3684,7 +3684,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                 static_cast<CPed*>(vehicle->m_pDriver) == FindPlayerPed()) {
                 CStats::BulletsThatHit++;
             }
-            PlayOneShot(1.0f, 1.0f, &D_00520D60, hitPedAudio->m_audioEntityId, 0x3D);
+            PlayOneShot(1.0f, 1.0f, &DMAudio, hitPedAudio->m_audioEntityId, 0x3D);
             CPed_Say(static_cast<CPed*>(hitEnt), 0x6A);
             break;
         case 4: {
@@ -3722,7 +3722,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
             break;
         }
         if (impactSound >= 0) {
-            PlayOneShot(1.0f, 1.0f, &D_00520D60, impactAudioId, impactSound);
+            PlayOneShot(1.0f, 1.0f, &DMAudio, impactAudioId, impactSound);
         }
         if (debrisType != 0) {
             FUN_00154c38(debrisType, &colPoint, 0);
@@ -3731,7 +3731,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
 
     FUN_00167ed0(&start, &impactPos, weap->m_eWeaponType, vehicle);
     if (vehicle == FindPlayerVehicle()) {
-        void* pad = FUN_002852a8(0);
+        void* pad = GetPad(0);
         CVehicle* playerVehicleX = static_cast<CVehicle*>(FUN_0024a2d0());
         CVehicle* playerVehicleY = static_cast<CVehicle*>(FUN_0024a2d0());
         CVehicle* playerVehicleZ = static_cast<CVehicle*>(FUN_0024a2d0());
@@ -3986,7 +3986,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
         CAnimBlendAssociation* reloadAssoc = NULL;
         if (ped != NULL) {
             if (FUN_00476098(info, 0x8000) != 0 &&
-                (D_004E4910[D_004CD128].m_bFastReload == 0 || !ped->IsPlayer())) {
+                (gPlayers[PlayerInFocus].m_bFastReload == 0 || !ped->IsPlayer())) {
                 s32 animId = FUN_00476098(info, 0x8000) != 0 ? 0xD8 : 0;
                 reloadAssoc = static_cast<CAnimBlendAssociation*>(
                     FUN_001787e8(ped->m_pRwObject, animId));
@@ -4022,7 +4022,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
                 f32 totalLength = reloadAssoc->m_pHierarchy->m_fTotalTime;
                 if (soundStart <= reloadAssoc->m_fCurrentTime / totalLength &&
                     (reloadAssoc->m_fCurrentTime - reloadAssoc->m_fTimeStep) / totalLength < soundStart) {
-                    PlayOneShot((f32)(u32)weap->m_eWeaponType, 1.0f, &D_00520D60, audioEntity, 0x38);
+                    PlayOneShot((f32)(u32)weap->m_eWeaponType, 1.0f, &DMAudio, audioEntity, 0x38);
                 }
                 if (m_snTimeInMilliseconds <= weap->m_nTimer) {
                     return;
@@ -4039,7 +4039,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
         }
         u32 timePassed = weap->m_nTimer - (u32)D_0048A560[weaponType];
         if (D_004CD16C < timePassed && timePassed <= m_snTimeInMilliseconds) {
-            PlayOneShot((f32)weaponType, 1.0f, &D_00520D60, audioEntity, 0x38);
+            PlayOneShot((f32)weaponType, 1.0f, &DMAudio, audioEntity, 0x38);
         }
         if (weap->m_nTimer < m_snTimeInMilliseconds) {
             CWeapon_Reload(weap);
@@ -4056,7 +4056,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
             audioEntity >= 0) {
             u32 timePassed = weap->m_nTimer - (u32)D_0048A560[weaponType];
             if (D_004CD16C < timePassed && timePassed <= m_snTimeInMilliseconds) {
-                PlayOneShot((f32)weaponType, 1.0f, &D_00520D60, audioEntity, 0x38);
+                PlayOneShot((f32)weaponType, 1.0f, &DMAudio, audioEntity, 0x38);
             }
         }
         if (m_snTimeInMilliseconds <= weap->m_nTimer) {
@@ -4129,11 +4129,11 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
             u32 localDir = FUN_001fbbf0(victimPed, dxy);
             if (FUN_002190c8(victimPed) != 0) {
                 FUN_001d19e8(victimPed);
-                if (D_0048F048 == NULL) FUN_0046fe00(0);
-                if (FUN_00225978(D_0048F048, victimPed->m_pRwObject, localDir + 0x20) == NULL) {
-                    if (D_0048F048 == NULL) FUN_0046fe00(0);
+                if (gAnimManager == NULL) FUN_0046fe00(0);
+                if (FUN_00225978(gAnimManager, victimPed->m_pRwObject, localDir + 0x20) == NULL) {
+                    if (gAnimManager == NULL) FUN_0046fe00(0);
                     CAnimBlendAssociation* assoc =
-                        FUN_00224fd0(D_0048F048, victimPed->m_pRwObject, 0, localDir + 0x20);
+                        FUN_00224fd0(gAnimManager, victimPed->m_pRwObject, 0, localDir + 0x20);
                     assoc->m_fBlendAmount = 0.0f;
                     assoc->m_fBlendDelta = 8.0f;
                 }
@@ -4143,9 +4143,9 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
             hitPos.z += 0.8f;
             if (victimPed->GetIsOnScreen() && D_00489F80 != 0) {
                 for (u32 i = 0; i < 4; i++) {
-                    particleDir.x = -0.1f + 0.2f * FUN_004080b8();
-                    particleDir.y = -0.1f + 0.2f * FUN_004080b8();
-                    particleDir.z = -0.1f + 0.2f * FUN_004080b8();
+                    particleDir.x = -0.1f + 0.2f * RandFloat01();
+                    particleDir.y = -0.1f + 0.2f * RandFloat01();
+                    particleDir.z = -0.1f + 0.2f * RandFloat01();
                     FUN_001e9040(0, 6, &hitPos, &particleDir, 0, 0, 0, 0, 0);
                 }
             }
@@ -4163,11 +4163,11 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
         FUN_001e9040(0, 0x14, &colPoint, &particleDir, 0, 0, 0, 0, 0);
         break;
     case 2:
-        PlayOneShot(1.0f, 1.0f, &D_00520D60,
+        PlayOneShot(1.0f, 1.0f, &DMAudio,
                     static_cast<CPhysical*>(hitEnt)->m_audioEntityId, 0x3E);
         break;
     case 3:
-        PlayOneShot(1.0f, 1.0f, &D_00520D60,
+        PlayOneShot(1.0f, 1.0f, &DMAudio,
                     static_cast<CPhysical*>(hitEnt)->m_audioEntityId, 0x3D);
         CPed_Say(static_cast<CPed*>(hitEnt), 0x6A);
         break;
@@ -4307,8 +4307,8 @@ void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) {
             if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
             assoc = FUN_001787e8(driver->m_pRwObject, rightAnim);
             if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                if (D_0048F048 == NULL) FUN_0046fe00(0);
-                assoc = FUN_00224fd0(D_0048F048, driver->m_pRwObject, 0, rightAnim);
+                if (gAnimManager == NULL) FUN_0046fe00(0);
+                assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, rightAnim);
                 if (assoc != NULL) assoc->m_fSpeed = 0.8f;
             }
         }
@@ -4317,8 +4317,8 @@ void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) {
         if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
         assoc = FUN_001787e8(driver->m_pRwObject, leftAnim);
         if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-            if (D_0048F048 == NULL) FUN_0046fe00(0);
-            assoc = FUN_00224fd0(D_0048F048, driver->m_pRwObject, 0, leftAnim);
+            if (gAnimManager == NULL) FUN_0046fe00(0);
+            assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, leftAnim);
             if (assoc != NULL) assoc->m_fSpeed = 0.8f;
         }
     }
@@ -4332,12 +4332,12 @@ void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) {
 
 update_look:
     if (lookLeft == 0 && vehicle->m_fUnk7D4 > 0.0f) {
-        f32 timer = vehicle->m_fUnk7D4 - D_004CD110 * 0.1f;
+        f32 timer = vehicle->m_fUnk7D4 - ms_fTimeStep * 0.1f;
         vehicle->m_fUnk7D4 = (timer >= 0.0f) ? timer : 0.0f;
         vehicle->ProcessOpenDoor(10, 0xAD, timer);
     }
     if (!lookRight && vehicle->m_fUnk7D8 > 0.0f) {
-        f32 timer = vehicle->m_fUnk7D8 - D_004CD110 * 0.1f;
+        f32 timer = vehicle->m_fUnk7D8 - ms_fTimeStep * 0.1f;
         vehicle->m_fUnk7D8 = (timer >= 0.0f) ? timer : 0.0f;
         vehicle->ProcessOpenDoor(8, 0xAD, timer);
     }
@@ -4388,8 +4388,8 @@ void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
                 if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
                 assoc = FUN_001787e8(ped->m_pRwObject, 0xCB);
                 if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                    if (D_0048F048 == NULL) FUN_0046fe00(0);
-                    assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, (s32)animGroup, 0xCB);
+                    if (gAnimManager == NULL) FUN_0046fe00(0);
+                    assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, (s32)animGroup, 0xCB);
                 }
             } else {
                 CAnimBlendAssociation* a1 = FUN_001787e8(ped->m_pRwObject, 0xC9);
@@ -4398,8 +4398,8 @@ void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
                 if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
                 assoc = FUN_001787e8(ped->m_pRwObject, 0xCA);
                 if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                    if (D_0048F048 == NULL) FUN_0046fe00(0);
-                    assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, (s32)animGroup, 0xCA);
+                    if (gAnimManager == NULL) FUN_0046fe00(0);
+                    assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, (s32)animGroup, 0xCA);
                 }
             }
         } else {
@@ -4409,8 +4409,8 @@ void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
             if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
             assoc = FUN_001787e8(ped->m_pRwObject, 0xC9);
             if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                if (D_0048F048 == NULL) FUN_0046fe00(0);
-                assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, (s32)animGroup, 0xC9);
+                if (gAnimManager == NULL) FUN_0046fe00(0);
+                assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, (s32)animGroup, 0xC9);
             }
         }
         if (assoc == NULL || (assoc->m_nFlags & ASSOC_RUNNING) == 0) {
@@ -4475,8 +4475,8 @@ void CBoat_DoDriveByShootings(CBoat* boat) {
             if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
             assoc = FUN_001787e8(driver->m_pRwObject, 0x6A);
             if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                if (D_0048F048 == NULL) FUN_0046fe00(0);
-                assoc = FUN_00224fd0(D_0048F048, driver->m_pRwObject, 0, 0x6A);
+                if (gAnimManager == NULL) FUN_0046fe00(0);
+                assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, 0x6A);
             }
         }
     } else {
@@ -4484,8 +4484,8 @@ void CBoat_DoDriveByShootings(CBoat* boat) {
         if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
         assoc = FUN_001787e8(driver->m_pRwObject, 0x69);
         if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-            if (D_0048F048 == NULL) FUN_0046fe00(0);
-            assoc = FUN_00224fd0(D_0048F048, driver->m_pRwObject, 0, 0x69);
+            if (gAnimManager == NULL) FUN_0046fe00(0);
+            assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, 0x69);
         }
     }
     if (assoc == NULL || (assoc->m_nFlags & ASSOC_RUNNING) == 0) {
@@ -4549,7 +4549,7 @@ void CBoat_ProcessGun(CBoat* boat) {
 #else
 void FUN_002cf868(void* veh) {
     if (*(s32*)(D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270 + 0xE4) == 3) {
-        void* pad = FUN_002852a8(0);
+        void* pad = GetPad(0);
         u8* v = (u8*)veh;
         if (FUN_00285f20(pad) != 0 && (*(u64*)(v + 0x268) & 8) == 0) {
             FUN_002cf908(veh);
@@ -4616,7 +4616,7 @@ void CBoat_FireGun(CBoat* boat) {
         CWeapon_DoTankDoomAiming(boat, static_cast<CEntity*>(boat->m_pDriver), &start, &end);
         FireOneInstantHitRound(&start, &end, 0xF);
 
-        PlayOneShot(0.0f, 1.0f, &D_00520D60, boat->m_audioEntityId, 0x37);
+        PlayOneShot(0.0f, 1.0f, &DMAudio, boat->m_audioEntityId, 0x37);
         s32 count = (s8)boat->m_nAmmoInClip - 1;
         boat->m_nAmmoInClip = (u8)count;
         if (count == 0) {
@@ -4825,7 +4825,7 @@ void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
                     car->m_damageManager.ProgressPanelDamage(VEHPANEL_WINDSCREEN);
                 }
                 car->SetPanelDamage(CAR_WINDSCREEN, VEHPANEL_WINDSCREEN, true);
-                PlayOneShot(0.0f, 1.0f, &D_00520D60, vehicle->m_audioEntityId, 0xC);
+                PlayOneShot(0.0f, 1.0f, &DMAudio, vehicle->m_audioEntityId, 0xC);
             }
         }
     }

@@ -36,16 +36,16 @@ extern "C" {
     extern char D_00487780[9][0x20];
     extern const char D_004B0740[];
     extern CRegisteredCorona D_00512560[56];
-    extern u8 D_006F44D0[];
-    extern u8* D_00486838;
-    extern u8* D_0048F820;
+    extern u8 TheCamera[] __asm__("D_006F44D0");
+    extern u8* gTimeCycle __asm__("D_00486838");
+    extern u8* gGameState __asm__("D_0048F820");
     extern s32 D_00489F7C;
     extern f32 D_00487A24;
     extern f32 D_004878A4;
     extern f32 D_004878A8;
 
-    extern s32 D_004CD10C;
-    extern void** D_00486518;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern f32 D_004CD434;
     extern s32 D_004CD148;
     extern f32 D_004CD13C;
@@ -98,7 +98,7 @@ extern "C" void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
     const CVectorPad& coors, f32 size, f32 drawDist, void* tex,
     u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
     s32 useNearDist, f32 nearDist, void* pAttachedTo) {
-    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    CVectorPad* camPos = (CVectorPad*)(TheCamera + 0x30);
     f32 dx = camPos->x - coors.x;
     f32 dy = camPos->y - coors.y;
     f32 distSq2d = dx * dx + dy * dy;
@@ -163,7 +163,7 @@ extern "C" void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
     corona.alpha = alpha;
     corona.coors = coors;
     if (size > 0.0f) {
-        corona.size = size * *(f32*)(D_00486838 + 0x32FC);
+        corona.size = size * *(f32*)(gTimeCycle + 0x32FC);
     } else {
         corona.size = -size;
     }
@@ -189,7 +189,7 @@ extern "C" void FUN_0027e0e8(u32 id, const CVectorPad& coors, f32 drawDist, f32 
         f32 x;
         f32 y;
     };
-    const CamPosOff& cam = *(const CamPosOff*)D_006F44D0;
+    const CamPosOff& cam = *(const CamPosOff*)TheCamera;
     f32 dx = cam.x - coors.x;
     f32 dy = cam.y - coors.y;
     if (dx * dx + dy * dy > drawDist * drawDist) {
@@ -219,32 +219,32 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" void FUN_0027e1c8() {
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)(D_0048F820 + 0x20) == 0) {
-        CVectorPad* sunDir = (CVectorPad*)(D_00486838 + *(s32*)(D_00486838 + 0x3368) * 0x10);
-        CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    if (*(s32*)(gGameState + 0x20) == 0) {
+        CVectorPad* sunDir = (CVectorPad*)(gTimeCycle + *(s32*)(gTimeCycle + 0x3368) * 0x10);
+        CVectorPad* camPos = (CVectorPad*)(TheCamera + 0x30);
         CVectorPad sunPos = *sunDir;
         sunPos.x = sunDir->x * 150.0f + camPos->x;
         sunPos.y = sunDir->y * 150.0f + camPos->y;
         sunPos.z = sunDir->z * 150.0f + camPos->z;
 
-        if (*(f32*)(D_00486838 + *(s32*)(D_00486838 + 0x3368) * 0x10 + 8) > -0.2f &&
-            *(f32*)(D_00486838 + 0x3378) == 0.0f) {
+        if (*(f32*)(gTimeCycle + *(s32*)(gTimeCycle + 0x3368) * 0x10 + 8) > -0.2f &&
+            *(f32*)(gTimeCycle + 0x3378) == 0.0f) {
             FUN_0027dd10(1,
-                D_00486838[0x32E0], D_00486838[0x32E4], D_00486838[0x32E8], 0xFF,
+                gTimeCycle[0x32E0], gTimeCycle[0x32E4], gTimeCycle[0x32E8], 0xFF,
                 sunPos,
-                *(f32*)(D_00486838 + 0x32F8) * 10.64f,
+                *(f32*)(gTimeCycle + 0x32F8) * 10.64f,
                 999999.875f,
                 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
 
-            if (*(f32*)(D_00486838 + *(s32*)(D_00486838 + 0x3368) * 0x10 + 8) > 0.0f &&
+            if (*(f32*)(gTimeCycle + *(s32*)(gTimeCycle + 0x3368) * 0x10 + 8) > 0.0f &&
                 D_00489F7C == 0) {
                 FUN_0027dd10(2,
-                    D_00486838[0x32EC], D_00486838[0x32F0], D_00486838[0x32F4], 0xFF,
+                    gTimeCycle[0x32EC], gTimeCycle[0x32F0], gTimeCycle[0x32F4], 0xFF,
                     sunPos,
-                    D_00487A24 * *(f32*)(D_00486838 + 0x32F8),
+                    D_00487A24 * *(f32*)(gTimeCycle + 0x32F8),
                     999999.875f,
                     0, 1, 0, 1, 0, 0.0f, 0, 1.5f, (void*)1);
             }
@@ -274,8 +274,8 @@ extern "C" void FUN_0027e430(CEntity* self) {
     }
 
     u8* modelInfo = NULL;
-    if (self->m_nModelIndex < D_004CD10C) {
-        modelInfo = (u8*)D_00486518[self->m_nModelIndex];
+    if (self->m_nModelIndex < ms_numModelInfos) {
+        modelInfo = (u8*)ms_modelInfoPtrs[self->m_nModelIndex];
     }
 
     s32 nEffects = *(u8*)(modelInfo + 0x11);
@@ -307,7 +307,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                     dir.y *= invLen;
                 }
 
-                CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+                CVectorPad* camPos = (CVectorPad*)(TheCamera + 0x30);
                 CVectorPad camDir;
                 camDir.x = camPos->x - worldPos.x;
                 camDir.y = camPos->y - worldPos.y;
@@ -331,7 +331,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                     dir.y *= invLen;
                 }
 
-                f32* sunDir = (f32*)(D_00486838 + *(s32*)(D_00486838 + 0x3368) * 0x10);
+                f32* sunDir = (f32*)(gTimeCycle + *(s32*)(gTimeCycle + 0x3368) * 0x10);
                 f32 dot = -(dir.x * sunDir[0] + dir.y * sunDir[1] + dir.z * sunDir[2]);
                 if (dot > 0.0f) {
                     worldPos.x += camDir.x;
@@ -340,9 +340,9 @@ extern "C" void FUN_0027e430(CEntity* self) {
                     worldPos.z += camDir.z;
                     FUN_0027dd10(
                         (s32)self + i + 0x21,
-                        (s32)(intensity * (f32)(*(s32*)(D_00486838 + 0x32E0) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
-                        (s32)(intensity * (f32)(*(s32*)(D_00486838 + 0x32E4) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
-                        (s32)(intensity * (f32)(*(s32*)(D_00486838 + 0x32E8) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
+                        (s32)(intensity * (f32)(*(s32*)(gTimeCycle + 0x32E0) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
+                        (s32)(intensity * (f32)(*(s32*)(gTimeCycle + 0x32E4) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
+                        (s32)(intensity * (f32)(*(s32*)(gTimeCycle + 0x32E8) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
                         0xFF, worldPos,
                         D_004CD434 * my_sqrtf(camDist) * 0.5f,
                         120.0f, 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL
@@ -481,7 +481,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                 zeroDir.y = 0.0f;
                 zeroDir.z = 0.0f;
                 p1 = worldPos;
-                f32 brightness = *(f32*)(D_00486838 + 0x3300);
+                f32 brightness = *(f32*)(gTimeCycle + 0x3300);
                 FUN_0040e1d0(
                     effect->range,
                     (f32)effect->r * brightness * (1.0f / 256.0f),

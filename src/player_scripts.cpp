@@ -572,13 +572,13 @@ extern "C" {
     extern u8 D_00711E50[];
     extern tUsedObject D_0072A990[];
     extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
-    extern s32 D_004CD10C;
-    extern void** D_00486518;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern u8* D_0048741C;
     extern void* D_0048F4F8;
 
-    void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, void* params);
-    void FUN_00254f70(CRunningScript* script, u32* pIp, s16 count);
+    void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, void* params) __asm__("FUN_00254b90");
+    void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
     void FUN_003cb900(s32 modelId, s32 flags, void* arg);
     void FUN_003cb9a0(s32 slot, const char* name, s32 flags);
     s32 FUN_003cbad0(s32 slot);
@@ -863,10 +863,10 @@ extern "C" {
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (v0/v1 register & branch scheduling diff only)
     s32 FUN_0012baf8(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         ScriptParams[0].i--;
         s32 offset;
-        FUN_00254b90(script, &script->m_nIp, 1, &offset);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, &offset);
         char* str;
         if (offset == 0) {
             str = NULL;
@@ -898,7 +898,7 @@ extern "C" {
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (UpdateCompareFlag movn/beqz diff only)
     s32 FUN_0012bbe8(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 loaded = FUN_003cbad0(--ScriptParams[0].i);
         script->UpdateCompareFlag(loaded != 0);
         return 0;
@@ -908,7 +908,7 @@ extern "C" {
 #endif
 
     s32 FUN_0012bcb0(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 model = ScriptParams[0].i;
         if (model < 0) {
             model = D_0072A990[-model].index;
@@ -928,7 +928,7 @@ extern "C" {
     s32 FUN_0012bd80(CRunningScript* script) {
         s32 model = -1;
         s32 offset;
-        FUN_00254b90(script, &script->m_nIp, 1, &offset);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, &offset);
         char* name;
         if (offset == 0) {
             name = NULL;
@@ -946,7 +946,7 @@ extern "C" {
             FUN_003cb900(0x16E, 0x16, script->m_abScriptName);
         }
         ScriptParams[0].i = model;
-        FUN_00254f70(script, &script->m_nIp, 1);
+        CRunningScript_StoreParameters(script, &script->m_nIp, 1);
         return 0;
     }
 
@@ -954,7 +954,7 @@ extern "C" {
 #ifdef NON_MATCHING
     // COMMAND_HAS_MODEL_LOADED
     s32 FUN_0012be70(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 model = ScriptParams[0].i;
         if (model < 0) {
             model = D_0072A990[-model].index;
@@ -988,7 +988,7 @@ extern "C" {
     }
 
     s32 FUN_0012bff0(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 model = ScriptParams[0].i;
         if (model < 0) {
             model = D_0072A990[-model].index;
@@ -1005,7 +1005,7 @@ extern "C" {
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (v0 vs v1 register diff only)
     s32 FUN_0012c088(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 model = --ScriptParams[0].i;
         if (script->m_bIsMissionScript != 0) {
             FUN_003cbf60(model);
@@ -1021,9 +1021,9 @@ extern "C" {
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (movn vs beqz/xori diff in UpdateCompareFlag only)
     s32 FUN_0012c0f8(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 idx = ScriptParams[0].i;
-        void* mi = (idx < D_004CD10C) ? D_00486518[idx] : NULL;
+        void* mi = (idx < ms_numModelInfos) ? ms_modelInfoPtrs[idx] : NULL;
         script->UpdateCompareFlag(mi != NULL);
         return 0;
     }

@@ -2,7 +2,7 @@
 #include "CMatrix.h"
 
 extern "C" {
-    extern void* D_0048F048;
+    extern void* gAnimManager __asm__("D_0048F048");
     extern u8 D_0048F4B0[];
     extern u8 D_00499410[];
     extern u8 D_001071C0[];
@@ -55,9 +55,9 @@ extern "C" {
     void FUN_003f3d10(void* s, s32 a, s32 b);
 
     void FUN_00284390(void);
-    void* FUN_002852a8(s32 pad);
+    void* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_0021c258(void);
-    void FUN_0045cfb8(void* dst, s32 val, s32 size);
+    void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
     void FUN_0045ce10(void* dst, const char* src, s32 size);
 
     void FUN_001ce8e0(void* self, s32 type);
@@ -75,7 +75,7 @@ extern "C" {
     void FUN_003cbe38(void);
     void FUN_002bc268(void* heap);
     s32 FUN_00106dc0(const char* a);
-    void FUN_0045f378(char* dst, const char* fmt, ...);
+    void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     void FUN_00106918(u32* heap, u32 size);
     void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d);
     void FUN_00106d70(const char* d, s32 x, s32 y);
@@ -119,7 +119,7 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
         }
 
         FUN_00106ce0(0xFF, 0, 0, D_004991D8);
-        FUN_0045f378(buf, D_004991F8, size, heapName);
+        FormatString(buf, D_004991F8, size, heapName);
         FUN_00106d70(buf, 8, 0x1E);
 
         s32 x = 8;
@@ -129,23 +129,23 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
         u32 mainTotal = *mainHeap >> 10;
         u32 mainFree = FUN_002bc1a8(FUN_002bb658()) >> 10;
         u32 mainLargest = FUN_002bbb00(FUN_002bb658()) >> 10;
-        FUN_0045f378(buf, D_00499210, mainTotal, mainFree, mainLargest);
+        FormatString(buf, D_00499210, mainTotal, mainFree, mainLargest);
         FUN_00106d70(buf, 8, 0x32);
 
         u32 streamTotal = D_0051F420[0] >> 10;
         u32 streamFree = FUN_002bc1a8(D_0051F420) >> 10;
         u32 streamLargest = FUN_002bbb00(D_0051F420) >> 10;
-        FUN_0045f378(buf, D_00499240, streamTotal, streamFree, streamLargest);
+        FormatString(buf, D_00499240, streamTotal, streamFree, streamLargest);
         FUN_00106d70(buf, 8, 0x41);
 
         s32 streamCount = FUN_002bc1c8(D_0051F420);
-        FUN_0045f378(buf, D_00499270, streamCount);
+        FormatString(buf, D_00499270, streamCount);
         FUN_00106d70(buf, 8, 0x50);
 
         u32 volTotal = D_0051C660[0] >> 10;
         u32 volFree = FUN_002bc1a8(D_0051C660) >> 10;
         u32 volLargest = FUN_002bbb00(D_0051C660) >> 10;
-        FUN_0045f378(buf, D_00499290, volTotal, volFree, volLargest);
+        FormatString(buf, D_00499290, volTotal, volFree, volLargest);
         FUN_00106d70(buf, 8, 0x5F);
 
         FUN_003f40b0(0.5f);
@@ -180,7 +180,7 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
                         fmt = D_00499360;
                         break;
                     }
-                    FUN_0045f378(buf, fmt, block + 2, block[0] - 8);
+                    FormatString(buf, fmt, block + 2, block[0] - 8);
                     FUN_00106d70(buf, x, y);
                     y += 10;
                     if (y >= 0xFA) {
@@ -234,19 +234,19 @@ INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106DB8);
 extern "C" s32 FUN_00106dc0(const char* name) {
     while (1) {
         FUN_00284390();
-        u8* pad = (u8*)FUN_002852a8(0);
+        u8* pad = (u8*)GetPad(0);
         s32 b1 = 0;
         if (*(s16*)(pad + 0x22) == 0 && *(s16*)(pad + 0x52) != 0)
             b1 = 1;
         if (b1)
             return 1;
         if (name != 0) {
-            u8* pad2 = (u8*)FUN_002852a8(0);
+            u8* pad2 = (u8*)GetPad(0);
             s32 b2 = 0;
             if (*(s16*)(pad2 + 0x24) == 0 && *(s16*)(pad2 + 0x54) != 0)
                 b2 = 1;
             if (b2 && D_004818A8 < 0x14) {
-                FUN_0045cfb8(D_00728A80 + D_004818A8 * 0x80, 0, 0x80);
+                ZeroMemory(D_00728A80 + D_004818A8 * 0x80, 0, 0x80);
                 s32 len = FUN_0045d680(name);
                 FUN_0045ce10(D_00728A80 + D_004818A8 * 0x80, name,
                              len < 0x81 ? len : 0x80);
@@ -271,11 +271,11 @@ extern "C" void FUN_00106ef0(s32 self) {
         typedef s32 (*VtblFn28)(s32);
         s32 id = ((VtblFn28)*(u32*)(*(s32*)(self + 0x24) + 0x28))(self);
         if (id != -1) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
             s32 id2 = ((VtblFn28)*(u32*)(*(s32*)(self + 0x24) + 0x28))(self);
-            FUN_002258b8(D_0048F048, id2);
+            FUN_002258b8(gAnimManager, id2);
         }
     }
 }
@@ -335,9 +335,9 @@ extern "C" void FUN_001070d8(s32 self, const char* str) {
 
 extern "C" void FUN_00107140(s32 self) {
     if (*(s32*)(self + 0x2c) != -1) {
-        if (D_0048F048 == 0)
+        if (gAnimManager == 0)
             FUN_0046fe00();
-        s32 result = FUN_00224e48(D_0048F048, *(s32*)(self + 0x2c));
+        s32 result = FUN_00224e48(gAnimManager, *(s32*)(self + 0x2c));
         if (*(s32*)(self + 0x2c) != 0)
             FUN_002bd1d8(*(void**)(self + 0x2c));
         *(s32*)(self + 0x2c) = result;

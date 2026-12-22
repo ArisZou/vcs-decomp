@@ -111,11 +111,11 @@ extern "C" {
     extern f32 D_00514A38;
     extern GsBuffer00520F90 D_00520F90;
     extern u8* D_0048A040;
-    extern u8 D_004CD128;
-    extern CPlayerInfo D_004E4910[];
+    extern u8 PlayerInFocus __asm__("D_004CD128");
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern CVectorPad D_006F4D00;
     extern f32 D_00487E04;
-    extern f32 D_004CD110;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern f32 D_00487AC4;
     extern f32 D_00487AC8;
     extern f32 D_00514A48;
@@ -182,10 +182,10 @@ extern "C" {
 
     s32 FUN_0010d868(void*);
     s32 FUN_0010de78(void*, u8);
-    CPed* FUN_0024a430(void);
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     CWeaponInfo* FUN_00407120(s32);
     s32 FUN_002cea70(void*);
-    s32 FUN_00219d50(void*);
+    s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     CVectorPad* FUN_002962d8(CVectorPad*, void*, void*);
     s32 FUN_00286928(void*);
     s32 FUN_00286a20(void*);
@@ -208,8 +208,8 @@ extern "C" {
     void FUN_0010e410(void*, u8);
     void FUN_0010e448(void*);
     f32 FUN_001967f8(f32, f32, f32, s32*);
-    f32 FUN_004080b8(void);
-    void FUN_0036d480(CEntity*, CEntity**);
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
+    void CEntity_RegisterReference(CEntity*, CEntity**) __asm__("FUN_0036d480");
     void FUN_0010e1a0(void*, s32, s32);
     void FUN_0010e128(void*, s32, u32);
     u8 FUN_0010e1c8(void*, u32);
@@ -260,11 +260,11 @@ extern "C" {
     void FUN_002a9268(void*, u32*);
     u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) __asm__("FUN_002a92c0");
     u64 FUN_002a9538(u64, u8*);
-    void FUN_002bd1a8(void*);
+    void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_002f7370(void);
-    s32 FUN_0030c984(f32);
+    s32 FloatToInt(f32) __asm__("FUN_0030c984");
     void FUN_00311db8(cAudioManager*);
-    void* FUN_002852a8(s32);
+    void* GetPad(s32) __asm__("FUN_002852a8");
     s32 FUN_00285c20(void*);
     s32 FUN_00285dd0(void*);
     s32 FUN_00285940(void*);
@@ -274,7 +274,7 @@ extern "C" {
     f32 FUN_0044a648(f32, f32);
     u8 FUN_00377410(CCamera*);
     s32 FUN_003b5130(void*);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s32 FUN_0040d450(void);
     f32 FUN_0044a3c0(f32);
     void* FUN_0045ce10(void*, const void*, s32);
@@ -461,10 +461,10 @@ bool CCam::ProcessArrestCamOne(void) {
         if (targetEntity->IsPed()) {
             targetPed = static_cast<CPed*>(targetEntity);
             targetPed->m_pedIK.GetComponentPosition(targetPos, 1);
-            if (FUN_0024a430() != NULL && FUN_0024a430()->m_pArrestingCop != NULL) {
-                cop = FUN_0024a430()->m_pArrestingCop;
+            if (FindPlayerPed() != NULL && FindPlayerPed()->m_pArrestingCop != NULL) {
+                cop = FindPlayerPed()->m_pArrestingCop;
             }
-            if (cop != NULL && FUN_004080b8() > 0.5f) {
+            if (cop != NULL && RandFloat01() > 0.5f) {
                 arrestModes[0] = ARRESTCAM_OVERSHOULDER;
                 arrestModes[1] = ARRESTCAM_ALONGGROUND;
                 arrestModes[2] = ARRESTCAM_OVERSHOULDER;
@@ -484,10 +484,10 @@ bool CCam::ProcessArrestCamOne(void) {
                 targetPed = NULL;
                 targetPos = targetEntity->GetPosition();
             }
-            if (FUN_0024a430() != NULL && FUN_0024a430()->m_pArrestingCop != NULL) {
-                cop = FUN_0024a430()->m_pArrestingCop;
+            if (FindPlayerPed() != NULL && FindPlayerPed()->m_pArrestingCop != NULL) {
+                cop = FindPlayerPed()->m_pArrestingCop;
             }
-            if (cop != NULL && FUN_004080b8() > 0.65f) {
+            if (cop != NULL && RandFloat01() > 0.65f) {
                 arrestModes[0] = ARRESTCAM_OVERSHOULDER;
                 arrestModes[1] = ARRESTCAM_LAMPPOST;
                 arrestModes[2] = ARRESTCAM_ALONGGROUND;
@@ -554,7 +554,7 @@ bool CCam::ProcessArrestCamOne(void) {
                 }
                 nUsingWhichCamera = arrestModes[i];
                 if (arrestModes[i] == ARRESTCAM_ALONGGROUND) {
-                    f32 rnd = FUN_004080b8() * 5.0f;
+                    f32 rnd = RandFloat01() * 5.0f;
                     if (rnd < 1.0f) {
                         nUsingWhichCamera = ARRESTCAM_ALONGGROUND;
                     } else if (rnd < 2.0f) {
@@ -682,7 +682,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029a8f0);
 
 #ifdef NON_MATCHING
 bool CCam::ProcessArrestCamTwo(void) {
-    CPlayerPed* player = D_004E4910[D_004CD128].m_pPed;
+    CPlayerPed* player = gPlayers[PlayerInFocus].m_pPed;
     if (!ResetStatics) {
         return true;
     }
@@ -762,12 +762,12 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         cameraMode = 2;
     }
 
-    if (targetPed == FUN_0024a430()) {
-        CPed* player = FUN_0024a430();
+    if (targetPed == FindPlayerPed()) {
+        CPed* player = FindPlayerPed();
         bool useVehicleMode = false;
         if (player->m_bFreeAimActive &&
             player->m_pMyVehicle != NULL) {
-            useVehicleMode = FUN_00219d50(player) != 0;
+            useVehicleMode = IsPedInVehicle(player) != 0;
         }
         if (useVehicleMode) {
             cameraMode = 1;
@@ -851,9 +851,9 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     CVectorPad cameraOffset = CVectorPad(0.0f, 0.0f, 0.0f);
     bool skipSmoothing = false;
-    if (FUN_0024a430() != NULL) {
-        if (FUN_0024a430()->m_bForceFreeAim) {
-            if (FUN_0024a430()->m_attachedTo != NULL) {
+    if (FindPlayerPed() != NULL) {
+        if (FindPlayerPed()->m_bForceFreeAim) {
+            if (FindPlayerPed()->m_attachedTo != NULL) {
                 skipSmoothing = true;
             }
         }
@@ -945,8 +945,8 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
             verticalOffset *= scale;
         }
 
-        if (targetPed != FUN_0024a430() ||
-            (!FUN_0024a430()->m_bFreeAimActive)) {
+        if (targetPed != FindPlayerPed() ||
+            (!FindPlayerPed()->m_bFreeAimActive)) {
             targetBeta += horizontalOffset;
             targetAlpha -= verticalOffset;
         }
@@ -990,8 +990,8 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         AlphaSpeed = 0.0f;
         BetaSpeed = 0.0f;
     } else {
-        f32 lookLR = static_cast<f32>(-FUN_00286928(FUN_002852a8(0)));
-        f32 lookUD = static_cast<f32>(FUN_00286a20(FUN_002852a8(0)));
+        f32 lookLR = static_cast<f32>(-FUN_00286928(GetPad(0)));
+        f32 lookUD = static_cast<f32>(FUN_00286a20(GetPad(0)));
         f32 absLR = AbsF(lookLR);
         f32 absUD = AbsF(lookUD);
         f32 dt = CTimer::GetTimeStep();
@@ -1013,7 +1013,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         Beta += 6.2831855f;
     }
 
-    if (!FUN_0024a430()->m_bFreeAimActive) {
+    if (!FindPlayerPed()->m_bFreeAimActive) {
         f32 maxAlpha = D_00487AD8[cameraMode].m_fMaxAlpha;
         if (maxAlpha < Alpha) {
             Alpha = maxAlpha;
@@ -1228,7 +1228,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     CVectorPad targetCoors = CameraTarget;
     CEntity* hitEntity = NULL;
     CColPoint colPoint;
-    CPad* pad = static_cast<CPad*>(FUN_002852a8(0));
+    CPad* pad = static_cast<CPad*>(GetPad(0));
 
     if (D_00487E14 != 0) {
         D_00487E14 = 0;
@@ -1441,7 +1441,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     CWeaponInfo* weaponInfo = FUN_00407120(activeWeapon->m_eWeaponType);
     if (weaponInfo->m_eWeaponFire == 1 || activeWeapon->m_eWeaponType == 0x21) {
         if (FUN_002cea98(activeWeapon) != 0) {
-            if (FUN_00286148(FUN_002852a8(0)) != 0) {
+            if (FUN_00286148(GetPad(0)) != 0) {
                 behindBoost = 2.5f;
                 D_00487E10 = 1;
             }
@@ -1736,7 +1736,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
 
     FitNearClipToWorld(targetCoors, stickInUse ? 2 : 1);
-    if (FUN_00285dd0(FUN_002852a8(0)) == 0) {
+    if (FUN_00285dd0(GetPad(0)) == 0) {
         Process_PlayerInsidePed();
     }
 }
@@ -1752,7 +1752,7 @@ void CCam::Process_PlayerInsidePed(void) {
     if (entity == NULL || !entity->IsPed()) {
         return;
     }
-    if (entity == FUN_0024a430()) {
+    if (entity == FindPlayerPed()) {
         CVectorPad delta(
             D_004E52B0.x - Source.x,
             D_004E52B0.y - Source.y,
@@ -2592,16 +2592,16 @@ bool CCam::Using3rdPersonMouseCam(void) {
     if (!TheCamera.m_bPlayerIsInGarage) {
         return false;
     }
-    if (FUN_0024a430() == NULL) {
+    if (FindPlayerPed() == NULL) {
         return false;
     }
-    if (FUN_0024a430()->m_nPedState == CPed::PED_DRIVING) {
+    if (FindPlayerPed()->m_nPedState == CPed::PED_DRIVING) {
         return false;
     }
     if (Mode == MODE_TOPDOWN) {
         return false;
     }
-    if (CamTargetEntity != FUN_0024a430()) {
+    if (CamTargetEntity != FindPlayerPed()) {
         return false;
     }
     return true;
@@ -2629,7 +2629,7 @@ void CCam::ProcessSpecialHeightRoutines(void) {
         betaAngle += 6.2831855f;
     }
 
-    CPed* player = D_004E4910[D_004CD128].m_pPed;
+    CPed* player = gPlayers[PlayerInFocus].m_pPed;
     if (distOnGround > 10.0f) {
         distOnGround = 10.0f;
     }
@@ -2639,12 +2639,12 @@ void CCam::ProcessSpecialHeightRoutines(void) {
         return;
     }
 
-    if (FUN_0024a430()->m_pCurSurface != NULL &&
-        FUN_0024a430()->m_pCurSurface->IsVehicle()) {
-        CVehicle* surface = static_cast<CVehicle*>(FUN_0024a430()->m_pCurSurface);
+    if (FindPlayerPed()->m_pCurSurface != NULL &&
+        FindPlayerPed()->m_pCurSurface->IsVehicle()) {
+        CVehicle* surface = static_cast<CVehicle*>(FindPlayerPed()->m_pCurSurface);
         if (surface->m_vehType == 1) {
             standingOnBoat = true;
-        } else if (static_cast<CVehicle*>(FUN_0024a430()->m_pCurSurface)->m_vehType == 2) {
+        } else if (static_cast<CVehicle*>(FindPlayerPed()->m_pCurSurface)->m_vehType == 2) {
             standingOnBoat = true;
         }
     }
@@ -2830,7 +2830,7 @@ void CCam::Process_LightHouse(const CVectorPad& CameraTarget, f32, f32, f32) {
     if (CameraTarget.z > 57.0f && (CameraTarget - Source).Magnitude2D() > 3.2f) {
         // Outside at top
         if (D_00487E04 > 0.0f) {
-            D_00487E04 -= D_004CD110;
+            D_00487E04 -= ms_fTimeStep;
             camMode = 1;
         } else {
             D_00487E04 = -24.0f;
@@ -2839,7 +2839,7 @@ void CCam::Process_LightHouse(const CVectorPad& CameraTarget, f32, f32, f32) {
     } else if (CameraTarget.z > 57.0f) {
         // Inside at top
         if (D_00487E04 < 0.0f) {
-            D_00487E04 += D_004CD110;
+            D_00487E04 += ms_fTimeStep;
             camMode = 2;
         } else {
             D_00487E04 = 24.0f;
@@ -3221,15 +3221,15 @@ void FindSplinePathPositionVector(CVectorPad* out, const f32* spline, u32 time,
                                   u32& marker) __asm__("FUN_002a5620");
 void FindSplinePathPositionVector(CVectorPad* out, const f32* spline, u32 time,
                                   u32& marker) {
-    u32 numFrames = (u32)FUN_0030c984(spline[0]);
+    u32 numFrames = (u32)FloatToInt(spline[0]);
     bool canAdvance = (((marker - 1U) / 10U) <= numFrames);
     if (!canAdvance) {
         marker = (numFrames - 1) * 10 + 1;
     }
 
-    u32 timeDelta = (u32)FUN_0030c984(
+    u32 timeDelta = (u32)FloatToInt(
         (spline[marker] - spline[marker - 10]) * 1000.0f);
-    u32 endTime = (u32)FUN_0030c984(spline[numFrames * 10 - 9] * 1000.0f);
+    u32 endTime = (u32)FloatToInt(spline[numFrames * 10 - 9] * 1000.0f);
 
     if (time < endTime && timeDelta < 0x4c && canAdvance) {
         u32 markerValue = marker;
@@ -3240,7 +3240,7 @@ void FindSplinePathPositionVector(CVectorPad* out, const f32* spline, u32 time,
                 canAdvance = false;
             }
             markerValue = marker;
-            timeDelta = (u32)FUN_0030c984(
+            timeDelta = (u32)FloatToInt(
                 (spline[markerValue] - spline[markerValue - 10]) * 1000.0f);
             if (timeDelta >= 0x4c || !canAdvance) {
                 break;
@@ -3251,7 +3251,7 @@ void FindSplinePathPositionVector(CVectorPad* out, const f32* spline, u32 time,
     if ((f32)timeDelta <= 0.0f) {
         timeDelta = 0;
     }
-    u32 startTime = (u32)FUN_0030c984(spline[marker - 10] * 1000.0f);
+    u32 startTime = (u32)FloatToInt(spline[marker - 10] * 1000.0f);
 
     f32 ratio = ((f32)time - (f32)startTime) / (f32)timeDelta;
     if (ratio > 1.0f) {
@@ -3311,20 +3311,20 @@ void FindSplinePathPositionFloat(f32* out, const f32* spline, u32 time,
                                  u32* marker) __asm__("FUN_002a5b40");
 void FindSplinePathPositionFloat(f32* out, const f32* spline, u32 time,
                                  u32* marker) {
-    u32 numFrames = (u32)FUN_0030c984(spline[0]);
+    u32 numFrames = (u32)FloatToInt(spline[0]);
     bool canAdvance = (((*marker - 1u) >> 2) <= numFrames);
     if (!canAdvance) {
         *marker = (numFrames - 1) * 4 + 1;
     }
 
     f32 timeDeltaF = (spline[*marker] - spline[*marker - 4]) * 1000.0f;
-    u32 timeDelta = (u32)FUN_0030c984(timeDeltaF);
+    u32 timeDelta = (u32)FloatToInt(timeDeltaF);
     if (timeDelta == 0) {
         timeDeltaF = FUN_0044a1e8(-timeDeltaF);
-        timeDelta = (u32)FUN_0030c984(-timeDeltaF);
+        timeDelta = (u32)FloatToInt(-timeDeltaF);
     }
 
-    u32 endTime = (u32)FUN_0030c984(spline[numFrames * 4 - 3] * 1000.0f);
+    u32 endTime = (u32)FloatToInt(spline[numFrames * 4 - 3] * 1000.0f);
     u32 markerValue = *marker;
     if (time < endTime && timeDelta < 0x4c) {
         if (canAdvance) {
@@ -3335,7 +3335,7 @@ void FindSplinePathPositionFloat(f32* out, const f32* spline, u32 time,
                     canAdvance = false;
                 }
                 markerValue = *marker;
-                timeDelta = (u32)FUN_0030c984(
+                timeDelta = (u32)FloatToInt(
                     (spline[markerValue] - spline[markerValue - 4]) * 1000.0f);
                 if (timeDelta >= 0x4c) {
                     break;
@@ -3347,7 +3347,7 @@ void FindSplinePathPositionFloat(f32* out, const f32* spline, u32 time,
         }
     }
 
-    u32 startTime = (u32)FUN_0030c984(spline[*marker - 4] * 1000.0f);
+    u32 startTime = (u32)FloatToInt(spline[*marker - 4] * 1000.0f);
     f32 ratio = ((f32)time - (f32)startTime) / (f32)timeDelta;
     if (ratio > 1.0f) {
         ratio = 1.0f;
@@ -4068,7 +4068,7 @@ u32 cAudioManager::ComputeDopplerEffectedFrequency(u32 oldFreq, f32 position1,
                 } else if (speedOfSource < -1.5f) {
                     speedOfSource = -1.5f;
                 }
-                newFreq = (u32)FUN_0030c984(((f32)oldFreq * m_fSpeedOfSound) /
+                newFreq = (u32)FloatToInt(((f32)oldFreq * m_fSpeedOfSound) /
                                             (speedOfSource + m_fSpeedOfSound));
             }
         }
@@ -4647,7 +4647,7 @@ void cAudioManager::ProcessActiveQueues() {
 
             u32 freq = active.m_nFrequency;
             if (active.m_bIs2D == 0 && FUN_002f4d00()) {
-                freq = static_cast<u32>(FUN_0030c984(static_cast<f32>(freq) * 0.75f));
+                freq = static_cast<u32>(FloatToInt(static_cast<f32>(freq) * 0.75f));
             }
             FUN_0010e1a0(&D_004CDA08, k, freq);
 
@@ -4743,7 +4743,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8ec8);
 void cAudioManager::GenerateIntegerRandomNumberTable() {
     u32* p = m_anRandomTable;
     for (u32 i = 0; i < 5; i++, p++) {
-        *p = FUN_00408058();
+        *p = GetRandomNumber();
     }
 }
 #else
@@ -4751,7 +4751,7 @@ void cAudioManager::GenerateIntegerRandomNumberTable() {
 extern "C" void FUN_002a8f90(cAudioManager* self) {
     u32* p = self->m_anRandomTable;
     for (u32 i = 0; i < 5; i++, p++) {
-        *p = FUN_00408058();
+        *p = GetRandomNumber();
     }
 }
 #endif
@@ -4874,13 +4874,13 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9118);
 void Im3DBufferDelete(void* buffer, u32 flags) __asm__("FUN_002a9180");
 void Im3DBufferDelete(void* buffer, u32 flags) {
     if (flags & 1) {
-        FUN_002bd1a8(buffer);
+        FreeMemory(buffer);
     }
 }
 #else
 extern "C" void FUN_002a9180(void* param_1, u32 param_2) {
     if (param_2 & 1) {
-        FUN_002bd1a8(param_1);
+        FreeMemory(param_1);
     }
 }
 #endif

@@ -26,7 +26,7 @@ extern "C" {
     extern s32 D_004CD504;
     extern s32 D_004CD508;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u32 D_004CD124;
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern s32 D_004CD314;
     extern s32 D_004CD324;
     extern s32 D_004CD450;
@@ -40,7 +40,7 @@ extern "C" {
     extern s32 D_00487FFC;
     extern void* D_0048A2A0;
     extern u8** D_00486518;
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern s32 D_00741998[];
     extern s32 D_007419E0;
     extern s16 D_00741B98[];
@@ -166,14 +166,14 @@ void CDarkel::Update(void) {
             D_00487FFC = -1;
             CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
             if (CDarkel::bStandardSoundAndMessages != 0) {
-                FUN_002fa808(D_00520D60, 0x60, 0);
+                FUN_002fa808(DMAudio, 0x60, 0);
             }
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
         } else {
             s32 secs = timeLeft / 1000;
             if (secs != CDarkel::PreviousTime) {
                 if (CDarkel::PreviousTime < 12) {
-                    FUN_002fa808(D_00520D60, 0xA8, secs);
+                    FUN_002fa808(DMAudio, 0xA8, secs);
                 }
                 CDarkel::PreviousTime = secs;
             }
@@ -188,7 +188,7 @@ void CDarkel::Update(void) {
             FUN_002379c0(FUN_0024a430(), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (CDarkel::bStandardSoundAndMessages != 0) {
-                FUN_002fa808(D_00520D60, 0x5F, 0);
+                FUN_002fa808(DMAudio, 0x5F, 0);
             }
         }
     }
@@ -206,14 +206,14 @@ void FUN_002a9578(void) {
             D_00487FFC = -1;
             D_004CD4CC = m_snTimeInMilliseconds;
             if (D_004CD4D4 != 0) {
-                FUN_002fa808(D_00520D60, 0x60, 0);
+                FUN_002fa808(DMAudio, 0x60, 0);
             }
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
         } else {
             s32 secs = timeLeft / 1000;
             if (secs != D_004CD4DC) {
                 if (D_004CD4DC < 12) {
-                    FUN_002fa808(D_00520D60, 0xA8, secs);
+                    FUN_002fa808(DMAudio, 0xA8, secs);
                 }
                 D_004CD4DC = secs;
             }
@@ -228,7 +228,7 @@ void FUN_002a9578(void) {
             FUN_002379c0(FUN_0024a430(), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (D_004CD4D4 != 0) {
-                FUN_002fa808(D_00520D60, 0x5F, 0);
+                FUN_002fa808(DMAudio, 0x5F, 0);
             }
         }
     }
@@ -433,7 +433,7 @@ void CDarkel::RegisterKillByPlayer(CPed* victim, s32 weaponType, s32 headshot) {
                 model == CDarkel::ModelToKill4) {
                 if (CDarkel::bNeedHeadShot == 0 || headshot != 0) {
                     CDarkel::KillsNeeded--;
-                    PlayFrontEndSound(D_00520D60, 0x61, 0);
+                    PlayFrontEndSound(DMAudio, 0x61, 0);
                 }
             }
         }
@@ -474,7 +474,7 @@ void CDarkel::RegisterCarBlownUpByPlayer(CVehicle* vehicle) {
             model == CDarkel::ModelToKill2 || model == CDarkel::ModelToKill3 ||
             model == CDarkel::ModelToKill4) {
             CDarkel::KillsNeeded--;
-            PlayFrontEndSound(D_00520D60, 0x62, 0);
+            PlayFrontEndSound(DMAudio, 0x62, 0);
         }
     }
     CDarkel::RegisteredKills[vehicle->m_nModelIndex]++;
@@ -561,7 +561,7 @@ void CDarkel::StartFrenzyTimed(s32 weaponType, s32 timeLimit) {
         }
     }
     if (CDarkel::bStandardSoundAndMessages != 0) {
-        PlayFrontEndSound(D_00520D60, 0x5E, 0);
+        PlayFrontEndSound(DMAudio, 0x5E, 0);
     }
 }
 
@@ -638,7 +638,7 @@ void CDarkel::StartFrenzy(s32 weaponType, s32 timeLimit, u16 killsNeeded, s32 mo
         }
     }
     if (CDarkel::bStandardSoundAndMessages != 0) {
-        PlayFrontEndSound(D_00520D60, 0x5E, 0);
+        PlayFrontEndSound(DMAudio, 0x5E, 0);
     }
 }
 #else

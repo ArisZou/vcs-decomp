@@ -40,16 +40,16 @@ typedef void (*EntityVoidFn)(CEntity* self);
 extern "C" {
     extern void* D_00491680;
     extern SpecialModels* D_0048A040;
-    extern CBaseModelInfo** D_00486518;
-    extern s32 D_004CD10C;
+    extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 D_00489FF0;
 
     void* FUN_0011b680(void);
     void FUN_0011b5a8(void* a0, CEntity* entity);
     void FUN_0036d548(CEntity* entity);
-    void FUN_002c04c8(CMatrix* mat);
-    void FUN_002bd1a8(void* ptr);
-    s32 FUN_00408058(void);
+    void DestroyRwMatrix(CMatrix* mat) __asm__("FUN_002c04c8");
+    void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
+    s32 GetRandomNumber(void) __asm__("FUN_00408058");
     s32 FUN_003c3290(CEntity* entity);
     void FUN_001ceb00(CBaseModelInfo* modelInfo);
     void FUN_001ceb28(CBaseModelInfo* modelInfo);
@@ -129,7 +129,7 @@ CEntity::CEntity() {
     m_n54 = 0;
     m_nModelIndex = -1;
     m_pRwObject = NULL;
-    m_nRandomSeed = FUN_00408058();
+    m_nRandomSeed = GetRandomNumber();
     m_pEntry = NULL;
 }
 
@@ -144,10 +144,10 @@ void CEntity_Destroy(CEntity* entity, s32 deleteFlags) {
     entity->DeleteRwObject();
     FUN_0036d548(entity);
     if (entity->m_bOwnsMatrix && entity->m_pMatrix != NULL) {
-        FUN_002c04c8(entity->m_pMatrix);
+        DestroyRwMatrix(entity->m_pMatrix);
     }
     if (deleteFlags & 1) {
-        FUN_002bd1a8(entity);
+        FreeMemory(entity);
     }
 }
 #else
@@ -157,10 +157,10 @@ void FUN_003c26a0(CEntity* self, s32 inChrg) {
     self->DeleteRwObject();
     FUN_0036d548(self);
     if (self->m_bOwnsMatrix && self->m_pMatrix != NULL) {
-        FUN_002c04c8(self->m_pMatrix);
+        DestroyRwMatrix(self->m_pMatrix);
     }
     if (inChrg & 1) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 
@@ -218,7 +218,7 @@ s32 FUN_003c29d8(s32 a0, CBaseModelInfo* mi) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CEntity::CreateRwObject() {
-    CBaseModelInfo* mi = (m_nModelIndex < D_004CD10C) ? D_00486518[m_nModelIndex] : NULL;
+    CBaseModelInfo* mi = (m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[m_nModelIndex] : NULL;
     m_pRwObject = reinterpret_cast<CreateRwObjectFn*>(mi->vtable)[0x14 / 4](mi);
     if (m_pRwObject == NULL) {
         return;
@@ -232,7 +232,7 @@ void CEntity::CreateRwObject() {
         CMatrix* mat = &reinterpret_cast<RwFrame*>(m_pRwObject->parent)->modelling;
         if (m_pMatrix != NULL) {
             if (m_bOwnsMatrix) {
-                FUN_002c04c8(m_pMatrix);
+                DestroyRwMatrix(m_pMatrix);
             }
         }
         m_pMatrix = mat;
@@ -273,7 +273,7 @@ void CEntity_SetRwObject(CEntity* entity, RwObject* rwObject) {
         if (type == 1 || type == 2) {
             CMatrix* frameMatrix = reinterpret_cast<CMatrix*>(rwObject->parent + 0x10);
             if (entity->m_pMatrix != NULL && entity->m_bOwnsMatrix) {
-                FUN_002c04c8(entity->m_pMatrix);
+                DestroyRwMatrix(entity->m_pMatrix);
             }
             entity->m_pMatrix = frameMatrix;
             entity->m_bOwnsMatrix = 0;
@@ -290,7 +290,7 @@ void CEntity_SetRwObject(CEntity* entity, RwObject* rwObject) {
             entity->m_matrix.pos.y = frameMatrix->pos.y;
             entity->m_matrix.pos.z = frameMatrix->pos.z;
         }
-        CBaseModelInfo* modelInfo = (entity->m_nModelIndex < D_004CD10C) ? D_00486518[entity->m_nModelIndex] : NULL;
+        CBaseModelInfo* modelInfo = (entity->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[entity->m_nModelIndex] : NULL;
         FUN_001ceb00(modelInfo);
     }
 }
@@ -298,12 +298,12 @@ void CEntity_SetRwObject(CEntity* entity, RwObject* rwObject) {
 void CEntity_ReleaseRwObject(CEntity* entity) __asm__("FUN_003c2ca8");
 void CEntity_ReleaseRwObject(CEntity* entity) {
     if (entity->m_pRwObject != NULL) {
-        CBaseModelInfo* modelInfo = (entity->m_nModelIndex < D_004CD10C) ? D_00486518[entity->m_nModelIndex] : NULL;
+        CBaseModelInfo* modelInfo = (entity->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[entity->m_nModelIndex] : NULL;
         FUN_001ceb28(modelInfo);
     }
     entity->m_pRwObject = NULL;
     if (entity->m_pMatrix != NULL && entity->m_bOwnsMatrix) {
-        FUN_002c04c8(entity->m_pMatrix);
+        DestroyRwMatrix(entity->m_pMatrix);
     }
     entity->m_pMatrix = NULL;
 }
@@ -321,7 +321,7 @@ void FUN_003c2b88(CEntity* self, RwObject* rwObj) {
             CMatrix* mat = (CMatrix*)(rwObj->parent + 0x10);
             if (self->m_pMatrix != NULL) {
                 if (self->m_bOwnsMatrix) {
-                    FUN_002c04c8(self->m_pMatrix);
+                    DestroyRwMatrix(self->m_pMatrix);
                 }
             }
             self->m_pMatrix = mat;
@@ -340,20 +340,20 @@ void FUN_003c2b88(CEntity* self, RwObject* rwObj) {
             self->m_matrix.pos.z = mat->pos.z;
         }
     done_mat2:
-        CBaseModelInfo* mi = (self->m_nModelIndex < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
+        CBaseModelInfo* mi = (self->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
         FUN_001ceb00(mi);
     }
 }
 
 void FUN_003c2ca8(CEntity* self) {
     if (self->m_pRwObject != NULL) {
-        CBaseModelInfo* mi = (self->m_nModelIndex < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
+        CBaseModelInfo* mi = (self->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
         FUN_001ceb28(mi);
     }
     self->m_pRwObject = NULL;
     if (self->m_pMatrix != NULL) {
         if (self->m_bOwnsMatrix) {
-            FUN_002c04c8(self->m_pMatrix);
+            DestroyRwMatrix(self->m_pMatrix);
         }
     }
     self->m_pMatrix = NULL;
@@ -398,7 +398,7 @@ void* FUN_003c2d30(RpAtomic* atomic, void* data) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CEntity::DeleteRwObject() {
     if (m_pMatrix != NULL && m_bOwnsMatrix) {
-        FUN_002c04c8(m_pMatrix);
+        DestroyRwMatrix(m_pMatrix);
     }
     m_pMatrix = NULL;
 
@@ -424,7 +424,7 @@ void CEntity::DeleteRwObject() {
         m_pRwObject = NULL;
     }
 
-    CBaseModelInfo* mi = (m_nModelIndex < D_004CD10C) ? D_00486518[m_nModelIndex] : NULL;
+    CBaseModelInfo* mi = (m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[m_nModelIndex] : NULL;
     FUN_001ceb28(mi);
     if (IsBuilding()) {
         D_00489FF0--;

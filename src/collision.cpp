@@ -28,7 +28,7 @@ static inline CVectorPad operator*(f32 s, CVectorPad a) {
 }
 
 extern "C" {
-    void FUN_002c04c8(void*);
+    void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     f32 sqrtf(f32);
 }
 
@@ -45,7 +45,7 @@ struct CMatrixOwned {
     inline ~CMatrixOwned() {
         if (m_bOwnsMatrix) {
             if (m_pMatrix != NULL) {
-                FUN_002c04c8(m_pMatrix);
+                DestroyRwMatrix(m_pMatrix);
             }
         }
     }

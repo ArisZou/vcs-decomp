@@ -34,7 +34,7 @@ extern "C" {
 void* FUN_0038e9f8(void*, void*, void*);
 f32 FUN_001b56c0(void*, void*);
 void FUN_001b5740(void*, void*, f32);
-s32 FUN_0030c984(f32);
+s32 FloatToInt(f32) __asm__("FUN_0030c984");
 s8 FUN_002a7120(f32, f32, void*, u32);
 s32 FUN_002a7560(void*, s32);
 void FUN_002a7658(void*, s32);
@@ -45,10 +45,10 @@ void FUN_0046fd90(void*, void*);
 void FUN_0047b5a8(void*, void*, void*, void*);
 void* FUN_004766a8(void*);
 void* FUN_00476eb8(void*, void*, void*, void*);
-void* FUN_002bd148(u32);
-void FUN_002bd1a8(void*);
+void* AllocMemory(u32) __asm__("FUN_002bd148");
+void FreeMemory(void*) __asm__("FUN_002bd1a8");
 void* FUN_0045cebc(void*, const void*, s32);
-void FUN_0045cfb8(void*, s32, u32);
+void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
 f32 FUN_00196778(f32, f32);
 void FUN_0017c438(f32, f32, f32);
 void FUN_0017c4e0(s32);
@@ -60,9 +60,9 @@ f32 FUN_00369178(f32);
 f32 FUN_0011b088(f32, f32, u32);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_002719f8(s32);
-void FUN_00254b90(void*, void*, s16, void*);
+void CRunningScript_CollectParameters(void*, void*, s16, void*) __asm__("FUN_00254b90");
 s32 FUN_00254dc8(void*, u32);
-void FUN_00254f70(void*, void*, s16);
+void CRunningScript_StoreParameters(void*, void*, s16) __asm__("FUN_00254f70");
 void FUN_00471a48(void);
 s32 FUN_00110e78(void*, s32);
 void FUN_00111128(void*, f32);
@@ -93,22 +93,22 @@ extern u8 func_00479810[];
 extern u8 D_004865C8[];
 extern s32 D_004874E0;
 extern u32 D_00487504;
-extern void* D_00487A94;
-extern s32* D_00487A98;
-extern void* D_00487AA4;
+extern void* ms_pPedPool __asm__("D_00487A94");
+extern s32* ms_pVehiclePool __asm__("D_00487A98");
+extern void* ms_pObjectPool __asm__("D_00487AA4");
 extern f32 aWakeAlphaFade[] __asm__("D_004887D0");
 extern f32 TextureWakeAddU __asm__("D_004887E0");
 extern f32 TextureWakeAddV __asm__("D_004887E4");
 extern f32 D_004887E8;
 extern f32 D_004887EC;
 extern s32 D_00489F7C;
-extern void* D_0048F548;
+extern void* gRadar __asm__("D_0048F548");
 extern u32 D_004B86A0[];
 extern const char D_004B8798[];
 extern const char D_004B87A8[];
 extern const char D_004B87B8[];
-extern s32 D_004CD10C;
-extern f32 D_004CD110;
+extern s32 ms_numModelInfos __asm__("D_004CD10C");
+extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern s32 D_004CD11C;
 extern s32 D_004CD2AC;
 extern f32 WindClipped __asm__("D_004CD42C");
@@ -177,10 +177,10 @@ static inline f32 LoadFpuConst(f32 v) {
 }
 
 static inline CRadar* GetRadar(void) {
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    return (CRadar*)D_0048F548;
+    return (CRadar*)gRadar;
 }
 
 static inline f32 GetScriptFloatParam(s32 index) {
@@ -486,10 +486,10 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
             if (params.m_VehicleType == 6) {
                 freq = 22050;
             } else {
-                freq = FUN_0030c984(modificator * 13000.0f) + 14000;
+                freq = FloatToInt(modificator * 13000.0f) + 14000;
             }
         } else {
-            freq = FUN_0030c984(modificator * 18000.0f) + 14000 + currentGear * 1200;
+            freq = FloatToInt(modificator * 18000.0f) + 14000 + currentGear * 1200;
         }
 
         if (modificator < 0.75f) {
@@ -504,7 +504,7 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
 
     if (isGolfCart) {
         vol = static_cast<u8>(static_cast<s32>(modificator * 100.0f));
-        freq = FUN_0030c984(modificator * 2130.0f) + 0x10AE;
+        freq = FloatToInt(modificator * 2130.0f) + 0x10AE;
         m_sQueueSample.m_nCounter = 2;
     }
 
@@ -533,7 +533,7 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
         }
         if (useIdle) {
             m_sQueueSample.m_nSampleIndex = D_004B86A0[(bank - 4) * 2];
-            freq = FUN_0030c984(modificator * 10000.0f) + 22050;
+            freq = FloatToInt(modificator * 10000.0f) + 22050;
             m_sQueueSample.m_nCounter = 52;
         } else {
             m_sQueueSample.m_nSampleIndex = modelInfo->m_nAccelerationSampleIndex;
@@ -601,7 +601,7 @@ s32 cAudioManager::ProcessReverseGear(cVehicleParams& params) {
     m_sQueueSample.m_nBankIndex = 0;
     m_sQueueSample.m_bIs2D = 0;
     m_sQueueSample.m_nPriority = 3;
-    m_sQueueSample.m_nFrequency = FUN_0030c984(modificator * 6000.0f) + 0x1B58;
+    m_sQueueSample.m_nFrequency = FloatToInt(modificator * 6000.0f) + 0x1B58;
     m_sQueueSample.m_bReflections = 0;
     m_sQueueSample.m_nLoopCount = 0;
     m_sQueueSample.m_bStatic = 0;
@@ -743,7 +743,7 @@ s32 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params) {
                 case SURFACE_GRASS:
                 case SURFACE_HEDGE:
                     m_sQueueSample.m_nSampleIndex = 0xef;
-                    m_sQueueSample.m_nFrequency = FUN_0030c984(skidVal * 13000.0f + 35000.0f);
+                    m_sQueueSample.m_nFrequency = FloatToInt(skidVal * 13000.0f + 35000.0f);
                     m_sQueueSample.m_nVolume >>= 2;
                     if (m_sQueueSample.m_nVolume == 0) {
                         return 1;
@@ -755,11 +755,11 @@ s32 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params) {
                 case SURFACE_WATER:
                 case SURFACE_SAND_BEACH:
                     m_sQueueSample.m_nSampleIndex = 0xaf;
-                    m_sQueueSample.m_nFrequency = FUN_0030c984(skidVal * 3000.0f + 5000.0f);
+                    m_sQueueSample.m_nFrequency = FloatToInt(skidVal * 3000.0f + 5000.0f);
                     break;
                 default:
                     m_sQueueSample.m_nSampleIndex = 0x104;
-                    s32 freq = FUN_0030c984(skidVal * 5000.0f + 11000.0f);
+                    s32 freq = FloatToInt(skidVal * 5000.0f + 11000.0f);
                     m_sQueueSample.m_nFrequency = freq;
                     if (params.m_VehicleType == 6) {
                         m_sQueueSample.m_nFrequency = freq + 2000;
@@ -843,7 +843,7 @@ s32 cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params) {
         } else {
             m_sQueueSample.m_nSampleIndex = 0xF4;
             u32 baseFreq = (u32)FUN_0010df48(D_004CDA08, 0xF4);
-            m_sQueueSample.m_nFrequency = ((baseFreq * 3) >> 2) + FUN_0030c984((m_sQueueSample.m_fDistance * (1.0f / 140.0f)) * (f32)baseFreq);
+            m_sQueueSample.m_nFrequency = ((baseFreq * 3) >> 2) + FloatToInt((m_sQueueSample.m_fDistance * (1.0f / 140.0f)) * (f32)baseFreq);
         }
 
         m_sQueueSample.m_bReflections = 0;
@@ -1019,7 +1019,7 @@ s32 cAudioManager::ProcessVehicleBurstTyre(cVehicleParams& params) {
             m_sQueueSample.m_nBankIndex = 0;
             m_sQueueSample.m_bIs2D = 0;
             m_sQueueSample.m_nPriority = 5;
-            m_sQueueSample.m_nFrequency = FUN_0030c984(modifier * 5500.0f) + 8000;
+            m_sQueueSample.m_nFrequency = FloatToInt(modifier * 5500.0f) + 8000;
             m_sQueueSample.m_nLoopCount = 0;
             m_sQueueSample.m_fSpeedMultiplier = 2.0f;
             m_sQueueSample.m_MaxDistance = 30.0f;
@@ -1450,7 +1450,7 @@ void RemoveWaypointEntry(sWaypointManager* mgr, u32 type, u32 id) {
     while (it != end) {
         sWaypointEntry* entry = *it;
         if (entry->m_nId == type && entry->m_nType == id) {
-            FUN_002bd1a8(entry);
+            FreeMemory(entry);
             end = mgr->m_end;
             sWaypointEntry** next = it + 1;
             if (next != end) {
@@ -1481,7 +1481,7 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void AddWaypointEntry(sWaypointManager* mgr, const sWaypointData* data, u16 id) {
-    sWaypointEntry* entry = static_cast<sWaypointEntry*>(FUN_002bd148(sizeof(sWaypointEntry)));
+    sWaypointEntry* entry = static_cast<sWaypointEntry*>(AllocMemory(sizeof(sWaypointEntry)));
     CVectorPad pos(data->m_vecPos.x, data->m_vecPos.y, data->m_vecPos.z);
     CVectorPad dir(data->m_vecDir.x, data->m_vecDir.y, data->m_vecDir.z);
     CVectorPad right(data->m_vecRight.x, data->m_vecRight.y, data->m_vecRight.z);
@@ -1510,7 +1510,7 @@ void AddWaypointEntry(sWaypointManager* mgr, const sWaypointData* data, u16 id) 
     } else if (newBytes < 0x101) {
         newBegin = static_cast<sWaypointEntry**>(FUN_0046fc98(newBytes));
     } else {
-        newBegin = static_cast<sWaypointEntry**>(FUN_002bd148(newBytes));
+        newBegin = static_cast<sWaypointEntry**>(AllocMemory(newBytes));
     }
 
     sWaypointEntry** oldBegin = mgr->m_begin;
@@ -1530,7 +1530,7 @@ void AddWaypointEntry(sWaypointManager* mgr, const sWaypointData* data, u16 id) 
         if (oldBytes < 0x101) {
             FUN_0046fcf0(oldBegin, oldBytes);
         } else {
-            FUN_002bd1a8(oldBegin);
+            FreeMemory(oldBegin);
         }
     }
 
@@ -1656,7 +1656,7 @@ void RenderBoatWakes(void) {
             }
 
             f32 buf[4];
-            FUN_0045cfb8(buf, 0, sizeof(buf));
+            ZeroMemory(buf, 0, sizeof(buf));
 
             boatIdx++;
             s16 ptIdx = 1;
@@ -1757,7 +1757,7 @@ void RenderWakeSegment(f32* vecA, f32* vecB, f32* vecC, f32* vecD,
     bool useWaterLevel = (fWakeZ[0] == 0.0f);
     f32 fade = 1.0f;
     f32 zOut[4];
-    FUN_0045cfb8(zOut, 0, sizeof(zOut));
+    ZeroMemory(zOut, 0, sizeof(zOut));
 
     const CVectorPad& camPos = TheCamera.m_matrix.pos;
     f32 dx = vecA[0] - camPos.x;
@@ -1955,8 +1955,8 @@ void DecayWakeTrail(CWaypointTrail* trail) {
     for (u16 i = 0; i < 32; i++) {
         f32 val = trail->timer[i];
         if (val > 0.0f) {
-            if (val > D_004CD110) {
-                trail->timer[i] = val - D_004CD110;
+            if (val > ms_fTimeStep) {
+                trail->timer[i] = val - ms_fTimeStep;
             } else {
                 trail->timer[i] = 0.0f;
                 trail->count = i;
@@ -1976,8 +1976,8 @@ void FUN_0035ae48(u16* param_1) {
         f32* pTimer = (f32*)(pf + i * 4);
         f32 val = *pTimer;
         if (val > 0.0f) {
-            if (val > D_004CD110) {
-                *pTimer = val - D_004CD110;
+            if (val > ms_fTimeStep) {
+                *pTimer = val - ms_fTimeStep;
             } else {
                 *pTimer = 0.0f;
                 trail->count = i;
@@ -2034,17 +2034,17 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035aeb8);
 
 #ifdef NON_MATCHING
 s32 ScriptRemoveBlip(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     GetRadar()->ClearBlip(ScriptParams[0]);
     return 0;
 }
 #else
 s32 FUN_0035b038(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 1, ScriptParams);
-    if (D_0048F548 == NULL) {
+    CRunningScript_CollectParameters(param_1, param_1 + 0x10, 1, ScriptParams);
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_001153b0(D_0048F548, ScriptParams[0]);
+    FUN_001153b0(gRadar, ScriptParams[0]);
     return 0;
 }
 #endif
@@ -2057,17 +2057,17 @@ s32 ScriptClearAllBlips(void) {
 }
 #else
 s32 FUN_0035b098(void) {
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00115430(D_0048F548);
+    FUN_00115430(gRadar);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 ScriptChangeBlipColour(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     GetRadar()->ChangeBlipColour(ScriptParams[0], ScriptParams[1]);
     return 0;
 }
@@ -2077,7 +2077,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b0d8);
 
 #ifdef NON_MATCHING
 s32 ScriptChangeBlipBrightness(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     GetRadar()->ChangeBlipBrightness(ScriptParams[0], ScriptParams[1]);
     return 0;
 }
@@ -2088,7 +2088,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b148);
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForCoordOld(CRunningScript* script) __asm__("FUN_0035b1b8");
 s32 ScriptAddBlipForCoordOld(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
     f32 x = *(f32*)&ScriptParams[0];
     f32 y = *(f32*)&ScriptParams[1];
     f32 z = *(f32*)&ScriptParams[2];
@@ -2104,12 +2104,12 @@ s32 ScriptAddBlipForCoordOld(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
     ScriptParams[0] = GetRadar()->SetCoordBlip(4, &pos, ScriptParams[3], ScriptParams[4]);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
 s32 FUN_0035b1b8(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 5, ScriptParams);
+    CRunningScript_CollectParameters(param_1, param_1 + 0x10, 5, ScriptParams);
     f32 x = *(f32*)&ScriptParams[0];
     f32 y = *(f32*)&ScriptParams[1];
     f32 z = *(f32*)&ScriptParams[2];
@@ -2125,14 +2125,14 @@ s32 FUN_0035b1b8(u8* param_1) {
     pos.y = y;
     pos.z = z;
     ScriptParams[0] = GetRadar()->SetCoordBlip(4, &pos, ScriptParams[3], ScriptParams[4]);
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    CRunningScript_StoreParameters(param_1, param_1 + 0x10, 1);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 ScriptChangeBlipDisplay(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     GetRadar()->ChangeBlipDisplay(ScriptParams[0], ScriptParams[1]);
     return 0;
 }
@@ -2142,7 +2142,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b310);
 
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForCar(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     FUN_004717d0(CPools::ms_pVehiclePool, ScriptParams[0]);
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
@@ -2151,7 +2151,7 @@ s32 ScriptAddBlipForCar(CRunningScript* script) {
     s32 blip = GetRadar()->SetEntityBlip(1, ScriptParams[0], 0, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     ScriptParams[0] = blip;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2160,7 +2160,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b380);
 
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForChar(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     FUN_00471788(CPools::ms_pPedPool, ScriptParams[0]);
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
@@ -2169,7 +2169,7 @@ s32 ScriptAddBlipForChar(CRunningScript* script) {
     s32 blip = GetRadar()->SetEntityBlip(2, ScriptParams[0], 0, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     ScriptParams[0] = blip;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2178,7 +2178,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b498);
 
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForObject(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     FUN_00471818(CPools::ms_pObjectPool, ScriptParams[0]);
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
@@ -2187,7 +2187,7 @@ s32 ScriptAddBlipForObject(CRunningScript* script) {
     s32 blip = GetRadar()->SetEntityBlip(3, ScriptParams[0], 1, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     ScriptParams[0] = blip;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2196,7 +2196,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b5b0);
 
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForCoord(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
     f32 x = GetScriptFloatParam(0);
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
@@ -2214,7 +2214,7 @@ s32 ScriptAddBlipForCoord(CRunningScript* script) {
     s32 blip = GetRadar()->SetCoordBlip(4, &pos, 5, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     ScriptParams[0] = blip;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2223,7 +2223,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b6c8);
 
 #ifdef NON_MATCHING
 s32 ScriptChangeBlipScale(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     GetRadar()->ChangeBlipScale(ScriptParams[0], ScriptParams[1]);
     return 0;
 }
@@ -2233,7 +2233,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b840);
 
 #ifdef NON_MATCHING
 s32 ScriptAddSpriteBlipForContactPoint(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     f32 x = GetScriptFloatParam(0);
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
@@ -2251,7 +2251,7 @@ s32 ScriptAddSpriteBlipForContactPoint(CRunningScript* script) {
     s32 blip = GetRadar()->SetCoordBlip(5, &pos, 2, 3);
     GetRadar()->SetBlipSprite(blip, ScriptParams[3]);
     ScriptParams[0] = blip;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2260,7 +2260,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b8b0);
 
 #ifdef NON_MATCHING
 s32 ScriptAddSpriteBlipForCoord(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     f32 x = GetScriptFloatParam(0);
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
@@ -2278,7 +2278,7 @@ s32 ScriptAddSpriteBlipForCoord(CRunningScript* script) {
     s32 blip = GetRadar()->SetCoordBlip(4, &pos, 5, 3);
     GetRadar()->SetBlipSprite(blip, ScriptParams[3]);
     ScriptParams[0] = blip;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2287,7 +2287,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035ba30);
 
 #ifdef NON_MATCHING
 s32 ScriptAddShortRangeSpriteBlipForCoord(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     f32 x = GetScriptFloatParam(0);
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
@@ -2305,7 +2305,7 @@ s32 ScriptAddShortRangeSpriteBlipForCoord(CRunningScript* script) {
     s32 blip = GetRadar()->SetShortRangeCoordBlip(4, &pos, 5, 3);
     GetRadar()->SetBlipSprite(blip, ScriptParams[3]);
     ScriptParams[0] = blip;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2314,18 +2314,18 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035bbb0);
 
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForPickup(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     s32 pickupIndex = FUN_001e2ce0(ScriptParams[0]);
     CEntity* pickupObject = D_004EA740[pickupIndex].m_pObject;
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
-    s32 objectIndex = FUN_00472e20(D_00487AA4, pickupObject);
+    s32 objectIndex = FUN_00472e20(ms_pObjectPool, pickupObject);
     s32 blip = GetRadar()->SetEntityBlip(3, objectIndex, 1, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     ScriptParams[0] = blip;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2334,7 +2334,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035bd30);
 
 #ifdef NON_MATCHING
 s32 ScriptAddShortRangeSpriteBlipForContactPoint(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     f32 x = GetScriptFloatParam(0);
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
@@ -2352,7 +2352,7 @@ s32 ScriptAddShortRangeSpriteBlipForContactPoint(CRunningScript* script) {
     s32 blip = GetRadar()->SetShortRangeCoordBlip(5, &pos, 2, 3);
     GetRadar()->SetBlipSprite(blip, ScriptParams[3]);
     ScriptParams[0] = blip;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2362,19 +2362,19 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035be70);
 #ifdef NON_MATCHING
 s32 ScriptSetRadarRange(CRunningScript* script) __asm__("FUN_0035bff0");
 s32 ScriptSetRadarRange(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     f32 range = *(f32*)&ScriptParams[0];
     GetRadar()->SetRadarRange(range);
     return 0;
 }
 #else
 s32 FUN_0035bff0(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 1, ScriptParams);
+    CRunningScript_CollectParameters(param_1, param_1 + 0x10, 1, ScriptParams);
     f32 value = *(f32*)&ScriptParams[0];
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00111128(D_0048F548, value);
+    FUN_00111128(gRadar, value);
     return 0;
 }
 #endif

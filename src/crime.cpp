@@ -3,7 +3,7 @@
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u16 D_004CD4CA;
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern const char D_004BC2B0[];
 
     s32 FUN_0040d4a8(void);
@@ -177,7 +177,7 @@ void CWanted::ReportCrimeNow(eCrimeType type, const CVectorPad& coors, bool poli
     if (m_nChaos < m_nMinChaos) {
         m_nChaos = m_nMinChaos;
     }
-    FUN_002fa6a8(D_00520D60, type, &coors);
+    FUN_002fa6a8(DMAudio, type, &coors);
     FUN_003aa918(this);
 }
 

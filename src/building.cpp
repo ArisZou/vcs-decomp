@@ -20,8 +20,8 @@ extern "C" {
     extern const char D_004B7E10[];
 
     void FUN_003c26a0(void* self, s32 inChrg);
-    void FUN_0018fa50(void* self, s32 a1);
-    void FUN_0018f8f8(void* self);
+    void CWorld_Remove(void* self, s32 a1) __asm__("FUN_0018fa50");
+    void CWorld_Add(void* self) __asm__("FUN_0018f8f8");
     void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
 }
 
@@ -52,8 +52,8 @@ void CBuilding::ReplaceWithNewModel(s32 modelIndex) {
     m_n58 = modelIndex;
     m_bFlag9 = 0;
     m_bFlag9 = 1;
-    FUN_0018fa50(this, 2);
-    FUN_0018f8f8(this);
+    CWorld_Remove(this, 2);
+    CWorld_Add(this);
 }
 
 bool IsBuildingPointerValid(CBuilding* pBuilding) {

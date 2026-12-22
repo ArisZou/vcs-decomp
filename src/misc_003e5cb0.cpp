@@ -7,13 +7,13 @@ extern "C" {
     extern u32 D_00711E48;
     extern u32 D_00711E80;
     extern u8 D_00711E50[];
-    extern u8 D_006F44D0[];
+    extern u8 TheCamera[] __asm__("D_006F44D0");
 
     void FUN_0047ec58(void*, int);
     void FUN_0010cd28(void);
     void FUN_0010d138(void*, int);
     void FUN_003cba50(int);
-    void FUN_002bd1a8(void*);
+    void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_003e5f68(u8*, u16*);
 }
 
@@ -28,7 +28,7 @@ extern "C" void FUN_003e5cb0(void) {
 INCLUDE_ASM("asm/nonmatchings/misc_003e5cb0", func_003E5CF0);
 
 extern "C" void FUN_003e5cf8(void) {
-    u8* p = D_006F44D0;
+    u8* p = TheCamera;
     FUN_0010d138(p + 0x30, 0);
     FUN_003cba50(0);
 }
@@ -169,6 +169,6 @@ extern "C" u32* FUN_003e5fa8(u32* param_1) {
 
 extern "C" void FUN_003e5fd0(u8* param_1, u32 param_2) {
     if (param_2 & 1) {
-        FUN_002bd1a8(param_1);
+        FreeMemory(param_1);
     }
 }

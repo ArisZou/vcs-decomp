@@ -28,7 +28,7 @@ extern "C" {
     extern u32 D_004CD634;
     extern s32 D_004CD2F4;
     extern s32 D_0048A11C;
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern CVectorPad D_00711730;
     extern s16* D_0048A118;
     extern s32 D_004CD188;
@@ -38,7 +38,7 @@ extern "C" {
     extern u32 D_004CD640;
     extern u32 D_004CD644;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u32 D_004CD124;
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8 D_004CD148;
     extern u8 D_004CD149;
     extern u16 D_004CD2C4;
@@ -58,7 +58,7 @@ extern "C" {
     extern f32 D_004CD584;
     extern f32 D_0048A0F8[];
     extern s32 D_00489F7C;
-    extern CCutsceneMgr* D_0048F820;
+    extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 
     extern s16 D_004CD64C;
     extern s16 D_004CD64E;
@@ -87,13 +87,13 @@ extern "C" {
 
     s32 FUN_002fa3f0(void*, s32, s32);
     void FUN_002fa430(void*, s32, s32);
-    void FUN_002fa458(f32, f32, void*, s32, s32);
-    s32 FUN_0024a2d0(void);
+    void DMAudio_PlayOneShot(f32, f32, void*, s32, s32) __asm__("FUN_002fa458");
+    s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     f32* FUN_0024a238(void);
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_00472cf8(void);
-    u32 FUN_00408058(void);
-    f32 FUN_004080b8(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
     f32 FUN_001967f8(f32, f32, f32, s32*);
     f32 FUN_0044a2d0(f32);
     f32 FUN_0044a0e0(f32);
@@ -167,9 +167,9 @@ void CWeather_Init(void) {
     D_004CD60C = 0;
     D_004CD634 = 0;
     D_004CD2F4 = 0;
-    D_0048A11C = FUN_002fa3f0(D_00520D60, 3, 1);
+    D_0048A11C = FUN_002fa3f0(DMAudio, 3, 1);
     if (D_0048A11C >= 0) {
-        FUN_002fa430(D_00520D60, D_0048A11C, 1);
+        FUN_002fa430(DMAudio, D_0048A11C, 1);
     }
     CVectorPad v;
     v.x = 0.7f;
@@ -212,26 +212,26 @@ void CWeather_Update(void) {
         D_004CD2E0 = 0;
         D_004CD638 = 0;
     } else if (D_004CD638 != 0) {
-        if (static_cast<u8>(FUN_00408058()) >= 32) {
+        if (static_cast<u8>(GetRandomNumber()) >= 32) {
             if (m_snTimeInMilliseconds - D_004CD644 > 50) {
                 u32 oldFlash = D_004CD2E0;
-                D_004CD2E0 = FUN_00408058() & 1;
+                D_004CD2E0 = GetRandomNumber() & 1;
                 if (D_004CD2E0 != oldFlash) {
                     D_004CD644 = m_snTimeInMilliseconds;
                 }
             }
         } else {
             D_004CD638 = 0;
-            u32 dur = D_004CD124 - D_004CD63C;
+            u32 dur = m_FrameCounter - D_004CD63C;
             if (dur > 20) dur = 20;
             D_004CD640 = dur;
             D_004CD2E0 = 0;
             D_004CD634 = m_snTimeInMilliseconds + 150 * (20 - dur);
         }
     } else {
-        if (static_cast<u16>(FUN_00408058()) < 200) {
+        if (static_cast<u16>(GetRandomNumber()) < 200) {
             D_004CD638 = 1;
-            D_004CD63C = D_004CD124;
+            D_004CD63C = m_FrameCounter;
             D_004CD644 = m_snTimeInMilliseconds;
             D_004CD2E0 = 1;
         } else {
@@ -240,7 +240,7 @@ void CWeather_Update(void) {
     }
 
     if (D_004CD634 != 0 && m_snTimeInMilliseconds > D_004CD634) {
-        FUN_002fa458(static_cast<f32>(D_004CD640), 1.0f, D_00520D60, D_0048A11C, 0xB8);
+        DMAudio_PlayOneShot(static_cast<f32>(D_004CD640), 1.0f, DMAudio, D_0048A11C, 0xB8);
         CPad* pad0 = CPad::GetPad(0);
         pad0->StartShake(static_cast<s16>(40 * D_004CD640 + 100), static_cast<u8>(2 * D_004CD640 + 80));
         D_004CD634 = 0;
@@ -328,7 +328,7 @@ void CWeather_Update(void) {
         if (D_004CD434 < 0.0f) D_004CD434 = 0.0f;
         if (D_004CD434 >= 1.0f) D_004CD434 = 1.0f;
         if (!D_00481CF8) {
-            D_004CD434 *= (1.0f - (FUN_00408058() & 0x1F) * 0.007f);
+            D_004CD434 *= (1.0f - (GetRandomNumber() & 0x1F) * 0.007f);
         }
     }
 
@@ -356,10 +356,10 @@ void CWeather_Update(void) {
     CWeather_AddRain();
 
     if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && D_00489F7C == 0) {
-        if (!D_0048F820) {
+        if (!gGameState) {
             FUN_00472cf8();
         }
-        if (D_0048F820->m_bRunning == 0 && (D_004CD124 & 7) == 0) {
+        if (gGameState->m_bRunning == 0 && (m_FrameCounter & 7) == 0) {
             CPed* ped = FindPlayerPed();
             if (!ped->CheckIfInTheAir() ||
                 (FindPlayerPed()->CheckIfInTheAir() && FindPlayerPed()->GetPosition().z < 7.5f)) {
@@ -371,10 +371,10 @@ void CWeather_Update(void) {
     }
 
     if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && D_00489F7C == 0) {
-        if (!D_0048F820) {
+        if (!gGameState) {
             FUN_00472cf8();
         }
-        if (D_0048F820->m_bRunning == 0) {
+        if (gGameState->m_bRunning == 0) {
             CWeather_AddBeastie();
         }
     }
@@ -435,13 +435,13 @@ void CWeather_AddStreamAfterRain(void) {
         groundZ = pos.z + 0.75f;
     }
     for (s32 i = 0; i < 20; i++) {
-        f32 dist = (-10.0f + (30.0f - (-10.0f)) * FUN_004080b8()) + (u8)FUN_00408058() / 255.0f;
+        f32 dist = (-10.0f + (30.0f - (-10.0f)) * RandFloat01()) + (u8)GetRandomNumber() / 255.0f;
         f32 angle;
-        u8 rnd = FUN_00408058();
+        u8 rnd = GetRandomNumber();
         if ((rnd & 1) == 0) {
             angle = TheCamera.Orientation + (rnd - 128) / 160.0f;
         } else {
-            angle = (u8)FUN_00408058() * 0.02453125f;
+            angle = (u8)GetRandomNumber() * 0.02453125f;
         }
         pos.x = camPos.x + dist * FUN_0044a2d0(angle);
         pos.y = camPos.y + dist * FUN_0044a0e0(angle);
@@ -464,13 +464,13 @@ void CWeather_AddSplashesDuringHurricane(void) {
         groundZ = pos.z + 0.5f;
     }
     for (s32 i = 0; i < 20; i++) {
-        f32 dist = (FUN_004080b8() * 40.0f - 10.0f) + (u8)FUN_00408058() / 255.0f;
+        f32 dist = (RandFloat01() * 40.0f - 10.0f) + (u8)GetRandomNumber() / 255.0f;
         f32 angle;
-        u8 rnd = FUN_00408058();
+        u8 rnd = GetRandomNumber();
         if ((rnd & 1) == 0) {
             angle = TheCamera.Orientation + (rnd - 128) / 160.0f;
         } else {
-            angle = (u8)FUN_00408058() * 0.02453125f;
+            angle = (u8)GetRandomNumber() * 0.02453125f;
         }
         pos.x = camPos.x + dist * FUN_0044a2d0(angle);
         pos.y = camPos.y + dist * FUN_0044a0e0(angle);
@@ -493,7 +493,7 @@ void CWeather_AddRain(void) {
         return;
     }
     if (FUN_00377468(&TheCamera)) {
-        s32 veh = FUN_0024a2d0();
+        s32 veh = FindPlayerVehicle();
         if (veh && FUN_003ea5d0(veh)) {
             FUN_001ebc98(0x55);
             return;
@@ -522,29 +522,29 @@ void CWeather_AddRain(void) {
     CVector dir;
     u32 dummy = 0;
     for (s32 i = 0; i < numDrops; i++) {
-        pos.x = (f32)(FUN_00408058() % 640);
-        pos.y = (f32)(FUN_00408058() % 89);
+        pos.x = (f32)(GetRandomNumber() % 640);
+        pos.y = (f32)(GetRandomNumber() % 89);
         pos.z = 0.0f;
         dir.x = 0.0f;
-        dir.y = 30.0f + (40.0f - 30.0f) * FUN_004080b8();
+        dir.y = 30.0f + (40.0f - 30.0f) * RandFloat01();
         dir.z = 0.0f;
-        FUN_001e9078(0.1f + 0.65f * FUN_004080b8(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
+        FUN_001e9078(0.1f + 0.65f * RandFloat01(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
 
-        pos.x = (f32)(FUN_00408058() % 640);
-        pos.y = (f32)(FUN_00408058() % 135 + 89);
+        pos.x = (f32)(GetRandomNumber() % 640);
+        pos.y = (f32)(GetRandomNumber() % 135 + 89);
         pos.z = 0.0f;
         dir.x = 0.0f;
-        dir.y = 30.0f + (40.0f - 30.0f) * FUN_004080b8();
+        dir.y = 30.0f + (40.0f - 30.0f) * RandFloat01();
         dir.z = 0.0f;
-        FUN_001e9078(0.1f + 0.65f * FUN_004080b8(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
+        FUN_001e9078(0.1f + 0.65f * RandFloat01(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
 
-        pos.x = (f32)(FUN_00408058() % 640);
+        pos.x = (f32)(GetRandomNumber() % 640);
         pos.y = 0.0f;
         pos.z = 0.0f;
         dir.x = 0.0f;
-        dir.y = 30.0f + (40.0f - 30.0f) * FUN_004080b8();
+        dir.y = 30.0f + (40.0f - 30.0f) * RandFloat01();
         dir.z = 0.0f;
-        FUN_001e9078(0.1f + 0.65f * FUN_004080b8(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
+        FUN_001e9078(0.1f + 0.65f * RandFloat01(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
     }
 }
 #else
@@ -756,21 +756,21 @@ void CWeather_RenderRainStreaks(void) {
                     false);
                 if (secondsElapsed > 1.0f && secondsElapsed < 3.0f) {
                     position.z += 5.0f;
-                    position.x += static_cast<f32>(FUN_00408058() & 0x1F) * 0.02f;
-                    position.y += static_cast<f32>(FUN_00408058() & 0x1F) * 0.02f;
+                    position.x += static_cast<f32>(GetRandomNumber() & 0x1F) * 0.02f;
+                    position.y += static_cast<f32>(GetRandomNumber() & 0x1F) * 0.02f;
                 }
             }
-        } else if ((FUN_00408058() & 0xF00) == 0) {
+        } else if ((GetRandomNumber() & 0xF00) == 0) {
             streak.dir.x = 0.0f;
             streak.dir.y = 0.0f;
             streak.dir.z = -12.0f;
             streak.pos.x = cameraPos->x + TheCamera.m_matrix.up.x * 6.0f;
             streak.pos.y = cameraPos->y + TheCamera.m_matrix.up.y * 6.0f;
             streak.pos.z = cameraPos->z + TheCamera.m_matrix.up.z * 6.0f + 8.0f;
-            if (!D_0048F820) {
+            if (!gGameState) {
                 FUN_00472cf8();
             }
-            if (D_0048F820->m_bRunning == 0) {
+            if (gGameState->m_bRunning == 0) {
                 streak.pos.x += FUN_0024a238()[0] * 54.0f;
                 streak.pos.y += FUN_0024a238()[1] * 54.0f;
             } else {
@@ -778,8 +778,8 @@ void CWeather_RenderRainStreaks(void) {
                 streak.pos.y += (cameraPos->y - camera->m_RealPreviousCameraPosition.y) * 20.0f;
                 streak.pos.z += (cameraPos->z - camera->m_RealPreviousCameraPosition.z) * 20.0f;
             }
-            streak.pos.x += (static_cast<s32>(FUN_00408058() & 0xFF) - 128) * 0.04f;
-            streak.pos.y += (static_cast<s32>(FUN_00408058() & 0xFF) - 128) * 0.04f;
+            streak.pos.x += (static_cast<s32>(GetRandomNumber() & 0xFF) - 128) * 0.04f;
+            streak.pos.y += (static_cast<s32>(GetRandomNumber() & 0xFF) - 128) * 0.04f;
             streak.timer = m_snTimeInMilliseconds;
         }
     }
@@ -855,17 +855,17 @@ void FUN_003e5b18(void) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_AddBeastie(void) {
-    if (FUN_0024a2d0() != 0 || (D_004CD124 % 10) != 0 || (FUN_00408058() & 5) == 0) {
+    if (FindPlayerVehicle() != 0 || (m_FrameCounter % 10) != 0 || (GetRandomNumber() & 5) == 0) {
         return;
     }
     CVectorPad position = TheCamera.GetPosition();
-    f32 distance = 90.0f + 60.0f * FUN_004080b8();
-    u32 angle = FUN_00408058() & 0x3FF;
+    f32 distance = 90.0f + 60.0f * RandFloat01();
+    u32 angle = GetRandomNumber() & 0x3FF;
     f32 cosAngle = D_0072E658[angle];
     f32 sinAngle = D_0072D658[angle];
     position.x += distance * (cosAngle - sinAngle);
     position.y += distance * (sinAngle + cosAngle);
-    position.z += 7.5f + 22.5f * FUN_004080b8();
+    position.z += 7.5f + 22.5f * RandFloat01();
     CVector direction;
     direction.x = 0.0f;
     direction.y = 0.0f;

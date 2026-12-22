@@ -18,7 +18,7 @@ struct CEmpireHudNetSource;
 struct CEmpireHudNetPacket;
 
 extern "C" {
-    extern void* D_0048A2A0;
+    extern void* gTextObject __asm__("D_0048A2A0");
     extern u8 D_0048F110[];
     extern u8 D_0048F188[];
     extern u8 D_0048F1F0[];
@@ -29,7 +29,7 @@ extern "C" {
     extern u8 D_0051F420[];
     extern u8* D_006EDF34;
     extern s16 D_006EDF24;
-    extern f32 D_004CD110;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 D_004CD030[];
     extern const char D_00499148[];
     extern const char D_00499150[];
@@ -38,9 +38,9 @@ extern "C" {
 
     void FUN_0045f180(const char* msg);
     void FUN_004604f0(void) __attribute__((noreturn));
-    void FUN_0045cfb8(void* dst, s32 val, s32 size);
-    void* FUN_002bd148(s32 size);
-    void FUN_002bd1a8(void* ptr);
+    void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
+    void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void* FUN_002bb658(void);
     void* FUN_002bc730(void* heap, s32 size);
     void FUN_002bc9f8(void* heap, void* ptr);
@@ -92,8 +92,8 @@ extern "C" {
     void FUN_003dfb68(CSprite2d* self, u32 __in_chrg);
     void FUN_003dfbc8(CSprite2d* self, const char* name);
     void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col);
-    void* FUN_003fb340(void* mem);
-    void* FUN_003fb1a8(void* text, const void* key);
+    void* CText_Construct(void* mem) __asm__("FUN_003fb340");
+    void* Text_Get(void* text, const void* key) __asm__("FUN_003fb1a8");
     void FUN_003f3d10(void* str, s32 x, s32 y);
     void FUN_003f3c30(void);
     void FUN_003f4000(s32 style);
@@ -112,7 +112,7 @@ extern "C" {
     void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00106658");
     void FUN_003af9b8(void* a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
     void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
-    void FUN_003287d8(CRGBA* col, u8 r, u8 g, u8 b, u8 a);
+    void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale);
     f32 FUN_003e6b68(f32 denom, s32 type, f32* a, f32* b);
 }
@@ -184,7 +184,7 @@ struct EmpireHudEntry {
                 if (bytes < 0x101) {
                     newBuf = (EmpireHudSubEntry*)FUN_0046fc98(bytes);
                 } else {
-                    newBuf = (EmpireHudSubEntry*)FUN_002bd148(bytes);
+                    newBuf = (EmpireHudSubEntry*)AllocMemory(bytes);
                 }
             }
             EmpireHudSubEntry* newEnd = newBuf;
@@ -207,7 +207,7 @@ struct EmpireHudEntry {
                 if (oldBytes < 0x101) {
                     FUN_0046fcf0(m_pSubBegin, oldBytes);
                 } else {
-                    FUN_002bd1a8(m_pSubBegin);
+                    FreeMemory(m_pSubBegin);
                 }
             }
             m_pSubBegin = newBuf;
@@ -260,7 +260,7 @@ struct EmpireHudEntryVec {
                 if (bytes < 0x101) {
                     newBuf = (EmpireHudEntry**)FUN_0046fc98(bytes);
                 } else {
-                    newBuf = (EmpireHudEntry**)FUN_002bd148(bytes);
+                    newBuf = (EmpireHudEntry**)AllocMemory(bytes);
                 }
             }
             EmpireHudEntry** newEnd = newBuf;
@@ -274,7 +274,7 @@ struct EmpireHudEntryVec {
                 if (oldBytes < 0x101) {
                     FUN_0046fcf0(m_pBegin, oldBytes);
                 } else {
-                    FUN_002bd1a8(m_pBegin);
+                    FreeMemory(m_pBegin);
                 }
             }
             m_pBegin = newBuf;

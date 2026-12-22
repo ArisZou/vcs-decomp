@@ -7,7 +7,7 @@ extern "C" {
     extern u8 D_004B80F8[];
     extern u8 D_006EDEC0[];
     extern u8 D_006F2780[];
-    extern u8 D_006F44D0[];
+    extern u8 TheCamera[] __asm__("D_006F44D0");
     extern s32 D_006F4A40[];
     extern u32 D_0048A624;
     extern u32 D_0048A660;
@@ -21,8 +21,8 @@ extern "C" {
     void FUN_0021a2d8(void*, void*, s32, s32);
     void FUN_0017c438(f32, f32, f32, s32);
     void FUN_0017c4e0(void);
-    void FUN_00254b90(u8*, u32*, s16, s32*);
-    void FUN_00254f70(u8*, u32*, s16);
+    void CRunningScript_CollectParameters(u8*, u32*, s16, s32*) __asm__("FUN_00254b90");
+    void CRunningScript_StoreParameters(u8*, u32*, s16) __asm__("FUN_00254f70");
     void FUN_00359450(void*, s32);
     void FUN_002285a8(void*, s32);
     void FUN_00359a00(void*, s32);
@@ -205,17 +205,17 @@ INCLUDE_ASM("asm/nonmatchings/misc_00332648", FUN_003331f0);
 INCLUDE_ASM("asm/nonmatchings/misc_00332648", FUN_00333710);
 
 s32 FUN_00333ce8(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 6, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 6, ScriptParams);
     return 0;
 }
 
 s32 FUN_00333d18(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 1, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 1, ScriptParams);
     return 0;
 }
 
 s32 FUN_00333d48(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 1, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 1, ScriptParams);
     return 0;
 }
 
@@ -227,7 +227,7 @@ s32 FUN_00333d80(u8* script) {
     ScriptParams[0] = D_006F4A40[0];
     ScriptParams[1] = D_006F4A40[1];
     ScriptParams[2] = D_006F4A40[2];
-    FUN_00254f70(script, (u32*)(script + 0x10), 3);
+    CRunningScript_StoreParameters(script, (u32*)(script + 0x10), 3);
     return 0;
 }
 
@@ -237,10 +237,10 @@ __asm__(".balign 8\n");
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_00333dd0(u8* script) {
     f32* out = (f32*)ScriptParams;
-    out[0] = *(f32*)(D_006F44D0 + 0x570) + *(f32*)(D_006F44D0 + 0x560);
-    out[1] = *(f32*)(D_006F44D0 + 0x574) + *(f32*)(D_006F44D0 + 0x564);
-    out[2] = *(f32*)(D_006F44D0 + 0x578) + *(f32*)(D_006F44D0 + 0x568);
-    FUN_00254f70(script, (u32*)(script + 0x10), 3);
+    out[0] = *(f32*)(TheCamera + 0x570) + *(f32*)(TheCamera + 0x560);
+    out[1] = *(f32*)(TheCamera + 0x574) + *(f32*)(TheCamera + 0x564);
+    out[2] = *(f32*)(TheCamera + 0x578) + *(f32*)(TheCamera + 0x568);
+    CRunningScript_StoreParameters(script, (u32*)(script + 0x10), 3);
     return 0;
 }
 #else
@@ -272,7 +272,7 @@ s32 func_00333E68(void) {
 }
 
 s32 FUN_00333e70(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 1, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 1, ScriptParams);
     return 0;
 }
 
@@ -331,7 +331,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00332648", func_00333F10);
 #endif
 
 s32 FUN_00333fa0(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 1, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 1, ScriptParams);
     D_0048A624 = (ScriptParams[0] != 0);
     return 0;
 }
@@ -341,27 +341,27 @@ s32 func_00333FE8(void) {
 }
 
 s32 FUN_00333ff0(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 10, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 10, ScriptParams);
     return 0;
 }
 
 s32 FUN_00334020(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 6, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 6, ScriptParams);
     return 0;
 }
 
 s32 FUN_00334050(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 1, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 1, ScriptParams);
     return 0;
 }
 
 s32 FUN_00334080(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 1, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 1, ScriptParams);
     return 0;
 }
 
 s32 FUN_003340b0(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 1, ScriptParams);
+    CRunningScript_CollectParameters(script, (u32*)(script + 0x10), 1, ScriptParams);
     return 0;
 }
 

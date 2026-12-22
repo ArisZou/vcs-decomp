@@ -1,9 +1,9 @@
 #include "CPool.h"
 
 extern "C" {
-    extern void* D_00487A94; // ms_pPedPool
-    extern void* D_00487A98; // ms_pVehiclePool
-    extern void* D_00487AA4; // ms_pObjectPool
+    extern void* ms_pPedPool __asm__("D_00487A94"); // ms_pPedPool
+    extern void* ms_pVehiclePool __asm__("D_00487A98"); // ms_pVehiclePool
+    extern void* ms_pObjectPool __asm__("D_00487AA4"); // ms_pObjectPool
     extern void* D_00487AA8; // ms_pEmpirePool
     extern void* D_00487AB0; // ms_pAudioScriptObjectPool
 
@@ -13,7 +13,7 @@ extern "C" {
     extern const char D_004B0CA0[];
     extern const char D_004B0CA8[];
 
-    void* FUN_002bd148(u32 size);
+    void* AllocMemory(u32 size) __asm__("FUN_002bd148");
     CPool* FUN_00478f28(CPool* pool, s32 size, const char* name);
     CPool* FUN_00478fc0(CPool* pool, s32 size, const char* name);
     CPool* FUN_00479058(CPool* pool, s32 size, const char* name);
@@ -30,12 +30,12 @@ extern "C" {
     s32 FUN_00472e20(CPool* pool, void* item);
     void* FUN_00471818(CPool* pool, s32 handle);
 
-    void FUN_0018fa50(void* entity, s32 flag);
+    void CWorld_Remove(void* entity, s32 flag) __asm__("FUN_0018fa50");
     s32 FUN_00181be0(void* entity, s32 flag);
     void* FUN_00131380(u32 size);
     void* FUN_00130f40(void* obj, s16 modelIndex, s32 flag);
     void FUN_0045ce10(void* dst, const void* src, u32 size);
-    void FUN_0018f8f8(void* entity);
+    void CWorld_Add(void* entity) __asm__("FUN_0018f8f8");
 
 #ifndef NON_MATCHING
     void FUN_00288100(void);
@@ -52,19 +52,19 @@ extern "C" {
 
 #ifdef NON_MATCHING
 void CPools::Initialise() {
-    CPools::ms_pPedPool = FUN_00478f28((CPool*)FUN_002bd148(0x10), 70, D_004B0C80);
-    CPools::ms_pVehiclePool = FUN_00478fc0((CPool*)FUN_002bd148(0x10), 40, D_004B0C88);
-    CPools::ms_pObjectPool = FUN_00479058((CPool*)FUN_002bd148(0x10), 475, D_004B0C98);
-    D_00487AA8 = FUN_004790f0((CPool*)FUN_002bd148(0x10), 20, D_004B0CA0);
-    D_00487AB0 = FUN_00479188((CPool*)FUN_002bd148(0x10), 192, D_004B0CA8);
+    CPools::ms_pPedPool = FUN_00478f28((CPool*)AllocMemory(0x10), 70, D_004B0C80);
+    CPools::ms_pVehiclePool = FUN_00478fc0((CPool*)AllocMemory(0x10), 40, D_004B0C88);
+    CPools::ms_pObjectPool = FUN_00479058((CPool*)AllocMemory(0x10), 475, D_004B0C98);
+    D_00487AA8 = FUN_004790f0((CPool*)AllocMemory(0x10), 20, D_004B0CA0);
+    D_00487AB0 = FUN_00479188((CPool*)AllocMemory(0x10), 192, D_004B0CA8);
 }
 #else
 void FUN_00288100(void) {
-    D_00487A94 = FUN_00478f28((CPool*)FUN_002bd148(0x10), 0x46, D_004B0C80);
-    D_00487A98 = FUN_00478fc0((CPool*)FUN_002bd148(0x10), 0x28, D_004B0C88);
-    D_00487AA4 = FUN_00479058((CPool*)FUN_002bd148(0x10), 0x1DB, D_004B0C98);
-    D_00487AA8 = FUN_004790f0((CPool*)FUN_002bd148(0x10), 0x14, D_004B0CA0);
-    D_00487AB0 = FUN_00479188((CPool*)FUN_002bd148(0x10), 0xC0, D_004B0CA8);
+    ms_pPedPool = FUN_00478f28((CPool*)AllocMemory(0x10), 0x46, D_004B0C80);
+    ms_pVehiclePool = FUN_00478fc0((CPool*)AllocMemory(0x10), 0x28, D_004B0C88);
+    ms_pObjectPool = FUN_00479058((CPool*)AllocMemory(0x10), 0x1DB, D_004B0C98);
+    D_00487AA8 = FUN_004790f0((CPool*)AllocMemory(0x10), 0x14, D_004B0CA0);
+    D_00487AB0 = FUN_00479188((CPool*)AllocMemory(0x10), 0xC0, D_004B0CA8);
 }
 #endif
 
@@ -77,8 +77,8 @@ void CPools::CheckPoolsEmpty() {
 }
 #else
 void FUN_002881f0(void) {
-    FUN_00477278((CPool*)D_00487A94);
-    FUN_004772b8((CPool*)D_00487A98);
+    FUN_00477278((CPool*)ms_pPedPool);
+    FUN_004772b8((CPool*)ms_pVehiclePool);
 }
 #endif
 
@@ -88,7 +88,7 @@ s32 CPools::GetPedRef(void* ped) {
 }
 #else
 s32 FUN_00288220(void* ped) {
-    return FUN_004701b8((CPool*)D_00487A94, ped);
+    return FUN_004701b8((CPool*)ms_pPedPool, ped);
 }
 #endif
 
@@ -98,7 +98,7 @@ void* CPools::GetPed(s32 handle) {
 }
 #else
 void* FUN_00288248(s32 handle) {
-    return FUN_00471788((CPool*)D_00487A94, handle);
+    return FUN_00471788((CPool*)ms_pPedPool, handle);
 }
 #endif
 
@@ -108,7 +108,7 @@ s32 CPools::GetVehicleRef(void* vehicle) {
 }
 #else
 s32 FUN_00288270(void* vehicle) {
-    return FUN_00478928((CPool*)D_00487A98, vehicle);
+    return FUN_00478928((CPool*)ms_pVehiclePool, vehicle);
 }
 #endif
 
@@ -118,7 +118,7 @@ void* CPools::GetVehicle(s32 handle) {
 }
 #else
 void* FUN_00288298(s32 handle) {
-    return FUN_004717d0((CPool*)D_00487A98, handle);
+    return FUN_004717d0((CPool*)ms_pVehiclePool, handle);
 }
 #endif
 
@@ -128,7 +128,7 @@ s32 CPools::GetObjectRef(void* object) {
 }
 #else
 s32 FUN_002882c0(void* object) {
-    return FUN_00472e20((CPool*)D_00487AA4, object);
+    return FUN_00472e20((CPool*)ms_pObjectPool, object);
 }
 #endif
 
@@ -138,7 +138,7 @@ void* CPools::GetObject(s32 handle) {
 }
 #else
 void* FUN_002882e8(s32 handle) {
-    return FUN_00471818((CPool*)D_00487AA4, handle);
+    return FUN_00471818((CPool*)ms_pObjectPool, handle);
 }
 #endif
 
@@ -166,15 +166,15 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(s32 slot) {
 
     CObjectSlot* obj = (CObjectSlot*)pool->GetSlotRaw(slot, 0x220);
     if (obj->m_nObjectType == 3) {
-        FUN_0018fa50(obj, 1);
+        CWorld_Remove(obj, 1);
         if (obj != NULL) {
             obj->m_vtable[4](obj, 3);
         }
     } else if (FUN_00181be0(obj, 0) == 0) {
         CObjectSlot* newObj = (CObjectSlot*)FUN_00130f40(FUN_00131380(0x1F0), obj->m_nModelIndex, 0);
-        FUN_0018fa50(obj, 2);
+        CWorld_Remove(obj, 2);
         FUN_0045ce10(newObj, obj, 0x220);
-        FUN_0018f8f8(newObj);
+        CWorld_Add(newObj);
         obj->m_pRwObject = 0;
         if (obj != NULL) {
             obj->m_vtable[4](obj, 3);
@@ -184,7 +184,7 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(s32 slot) {
 }
 #else
 void FUN_00288320(s32 slot) {
-    CPool* pool = (CPool*)D_00487AA4;
+    CPool* pool = (CPool*)ms_pObjectPool;
     if (pool->m_byteMap[slot] >> 7) {
         return;
     }
@@ -197,16 +197,16 @@ void FUN_00288320(s32 slot) {
         obj = (u8*)pool->m_pSlots + slot * 0x220;
     }
     if (obj[0x1DC] == 3) {
-        FUN_0018fa50(obj, 1);
+        CWorld_Remove(obj, 1);
         if (obj != NULL) {
             typedef void (*DtorFn)(void*, s32);
             (*(DtorFn*)(*(u32*)(obj + 0x5C) + 0x10))(obj, 3);
         }
     } else if (FUN_00181be0(obj, 0) == 0) {
         u8* newObj = (u8*)FUN_00130f40(FUN_00131380(0x1F0), *(s16*)(obj + 0x56), 0);
-        FUN_0018fa50(obj, 2);
+        CWorld_Remove(obj, 2);
         FUN_0045ce10(newObj, obj, 0x220);
-        FUN_0018f8f8(newObj);
+        CWorld_Add(newObj);
         *(u32*)(obj + 0x50) = 0;
         if (obj != NULL) {
             typedef void (*DtorFn)(void*, s32);

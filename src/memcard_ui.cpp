@@ -11,7 +11,7 @@ extern void* D_0048F3D0;
 extern u8  D_0047A7D0;
 extern s32 D_0048A650;
 extern s32 D_0048A674;
-extern u8  D_00520D60[];
+extern u8  DMAudio[] __asm__("D_00520D60");
 
 extern const char D_004B59B0[];
 extern const char D_004B59C0[];
@@ -35,13 +35,13 @@ s32   FUN_0045d980(const char* a, const char* b, s32 len);
 void* FUN_003ce150(void* page, void* str);
 s32   FUN_003ce068(void* elem, const char* name, s32 val);
 void  FUN_00471070(void* out, const char* lit, void* tmp);
-void  FUN_002bd1a8(void* ptr);
+void  FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void  FUN_0046fcf0(void* ptr);
 void  FUN_001074a8(void);
 void  FUN_00108678(void);
 void  FUN_00470fa8(void);
 float FUN_003157b0(void* a, void* b);
-void* FUN_002852a8(s32 idx);
+void* GetPad(s32 idx) __asm__("FUN_002852a8");
 void  FUN_002837f0(void* pad, s32 val);
 void  FUN_00283908(void* pad, s32 a, s32 b);
 void  FUN_002ae8c8(void* obj);
@@ -107,7 +107,7 @@ s32 FUN_00316028(void* param_1) {
             if ((u32)(str[3] - str[0]) < 0x101) {
                 FUN_0046fcf0((void*)str[0]);
             } else {
-                FUN_002bd1a8((void*)str[0]);
+                FreeMemory((void*)str[0]);
             }
         }
         return 1;
@@ -175,13 +175,13 @@ s32 FUN_003163d8(void) {
         FUN_00470fa8();
     }
     FUN_002ae8c8(D_0048F3D0);
-    FUN_002fa5b0(D_00520D60, 0x50);
-    FUN_002fa538(D_00520D60, 0x70);
+    FUN_002fa5b0(DMAudio, 0x50);
+    FUN_002fa538(DMAudio, 0x70);
     s32 i = 0;
     do {
-        void* pad = FUN_002852a8(i);
+        void* pad = GetPad(i);
         FUN_002837f0(pad, 1);
-        void* pad2 = FUN_002852a8(i);
+        void* pad2 = GetPad(i);
         i++;
         *(u16*)((u8*)pad2 + 0x92) = 2;
         D_00487A5C = 0;
@@ -194,7 +194,7 @@ bool FUN_00316490(void* param_1) {
     void* page = FUN_003b5ba8(FUN_00471400());
     void* elem = FUN_003ce150(page, (u8*)param_1 + 4);
     if (elem != NULL) {
-        void* pad = FUN_002852a8(0);
+        void* pad = GetPad(0);
         FUN_00283908(pad, 0x400, 0x80);
         return 1;
     }

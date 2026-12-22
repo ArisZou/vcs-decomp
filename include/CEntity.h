@@ -121,7 +121,7 @@ public:
     void Add() __asm__("FUN_003c44e8");
     void Remove() __asm__("FUN_003c47d8");
     void CleanUpOldReference(CEntity** ref) __asm__("FUN_0036d4f8");
-    void RegisterReference(CEntity** ref) __asm__("FUN_0036d480");
+    void CEntity_RegisterReference(CEntity** ref) __asm__("FUN_0036d480");
     void ResolveReferences() __asm__("FUN_0036d548");
     void UpdateRwFrame() __asm__("FUN_003c3208");
     void UpdateRpHAnim() __asm__("FUN_003c3250");

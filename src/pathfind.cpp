@@ -11,7 +11,7 @@ static inline f32 sqrtf(f32 x) {
 
 extern "C" {
 extern s32 D_00489F7C;
-extern u32 D_004CD124;
+extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 D_00487498[];
 extern u8 D_00478B30 __asm__("FUN_00478b30");
 u8 GetCarPathLinkMaxWidth(CCarPathLink* link) __asm__("FUN_00266b70");
@@ -49,7 +49,7 @@ f32 FUN_0044a2d0(f32 x);
 f32 FUN_0044a648(f32 y, f32 x);
 s32 FUN_0018fc88(CVectorPad* p1, CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck);
 f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
-u32 FUN_00408058(void);
+u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s32 FUN_003816f8(f32 radius, void* cam, CVectorPad* pos, void* mat);
 void FUN_00478aa8(u16* begin, u16* end, void* cmp);
 void FUN_002615b0(void* a, u32 startNode, u32 targetNode, u16* pathBuf, s32 maxNodes);
@@ -64,7 +64,7 @@ void FUN_0011cbd8(void* a, void* b);
 u8 GetCarPathLinkMaxWidth(CCarPathLink* link) {
     CPathLinkInfo info;
     u16 nodeIds[8];
-    GetCarPathLinkNodes(D_00487490, link, nodeIds, &info);
+    GetCarPathLinkNodes(gThePaths, link, nodeIds, &info);
     u8 width1 = info.node1->m_width;
     u8 width2 = info.node2->m_width;
     return (width2 < width1) ? width1 : width2;
@@ -73,7 +73,7 @@ u8 GetCarPathLinkMaxWidth(CCarPathLink* link) {
 u8 FUN_00266b70(CCarPathLink* link) {
     CPathLinkInfo info;
     u16 buf[8];
-    GetCarPathLinkNodes(D_00487490, link, buf, &info);
+    GetCarPathLinkNodes(gThePaths, link, buf, &info);
     u8 w1 = info.node1->m_width;
     u8 w2 = info.node2->m_width;
     return (w2 < w1) ? w1 : w2;
@@ -84,7 +84,7 @@ u8 FUN_00266b70(CCarPathLink* link) {
 CVectorPad GetCarPathLinkCentrePosition(CCarPathLink* link) {
     CPathLinkInfo info;
     u16 buf[8];
-    GetCarPathLinkNodes(D_00487490, link, buf, &info);
+    GetCarPathLinkNodes(gThePaths, link, buf, &info);
     CVectorPad p1 = info.node1->GetPos();
     CVectorPad p2 = info.node2->GetPos();
     CVectorPad res;
@@ -102,7 +102,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00266bc0);
 void GetCarPathLinkDirection(CCarPathLink* link, s8* outX, s8* outY) {
     CPathLinkInfo info;
     u16 buf[8];
-    GetCarPathLinkNodes(D_00487490, link, buf, &info);
+    GetCarPathLinkNodes(gThePaths, link, buf, &info);
     CVectorPad p2 = info.node2->GetPos();
     CVectorPad p1 = info.node1->GetPos();
     f32 dx = p1.x - p2.x;
@@ -351,7 +351,7 @@ s32 GenerateCarCreationCoors(f32 x, f32 y, f32 dirX, f32 dirY, f32 spawnDist, f3
         return 0;
     }
     f32 maxDist = (spawnDist + 70.0f < spawnDist * 1.7f) ? spawnDist * 1.7f : spawnDist + 70.0f;
-    if ((D_004CD124 & 0x3F) == 0x3F) {
+    if ((m_FrameCounter & 0x3F) == 0x3F) {
         CVectorPad p;
         p.x = x;
         p.y = y;
@@ -490,7 +490,7 @@ s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32
     if (paths->m_numPedPathNodes == 0) {
         return 0;
     }
-    if ((D_004CD124 & 0x3F) == 0x3F) {
+    if ((m_FrameCounter & 0x3F) == 0x3F) {
         CVectorPad p;
         p.x = px;
         p.y = py;
@@ -506,7 +506,7 @@ s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32
         return 0;
     }
     u32 limit = total < 150 ? total : 150;
-    u32 randVal = FUN_00408058() & 0xF;
+    u32 randVal = GetRandomNumber() & 0xF;
     for (u32 n = 0; n < limit; n++) {
         paths->m_pedCreationIdx++;
         if ((u32)paths->m_pedCreationIdx >= (u32)paths->m_numPedCreationNodes) {
@@ -532,8 +532,8 @@ s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32
             p2.z = node2->GetZ();
             f32 t1, t2;
             if (FindSegmentCircleIntersection(maxDist, (f32*)&p1, (f32*)&p2, (f32*)pos, &t1, &t2)) {
-                u32 sr1 = D_00487498[(D_00487490->m_pathNodes[node1Idx].m_flags >> 12) & 3];
-                u32 sr2 = D_00487498[(D_00487490->m_pathNodes[node2Idx].m_flags >> 12) & 3];
+                u32 sr1 = D_00487498[(gThePaths->m_pathNodes[node1Idx].m_flags >> 12) & 3];
+                u32 sr2 = D_00487498[(gThePaths->m_pathNodes[node2Idx].m_flags >> 12) & 3];
                 u32 spawnRate = sr1 < sr2 ? sr2 : sr1;
                 if (D_00489F7C == 4) {
                     spawnRate = 9;
@@ -542,7 +542,7 @@ s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32
                 }
                 if ((s32)randVal <= (s32)spawnRate) {
                     for (s32 attempt = 0; attempt < 15; attempt++) {
-                        u8 r = FUN_00408058();
+                        u8 r = GetRandomNumber();
                         f32 t = (f32)r * (t2 - t1) * 0.00390625f + t1;
                         *outPosBetween = t;
                         f32 invT = 1.0f - t;
@@ -555,9 +555,9 @@ s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32
                         f32 dist = sqrtf(dx * dx + dy * dy);
                         s32 visible;
                         if (camMatrix != NULL) {
-                            visible = FUN_003816f8(2.0f, &D_006F44D0, &cand, camMatrix);
+                            visible = FUN_003816f8(2.0f, &TheCamera, &cand, camMatrix);
                         } else {
-                            visible = FUN_003816f8(2.0f, &D_006F44D0, &cand, &D_006F44D0.m_cameraMatrix);
+                            visible = FUN_003816f8(2.0f, &TheCamera, &cand, &TheCamera.m_cameraMatrix);
                         }
                         f32 lo = visible ? minDist : minDistOffScreen;
                         f32 hi = visible ? maxDist : maxDistOffScreen;
@@ -1182,9 +1182,9 @@ s32 HasCarStoppedBecauseOfLight(CVehicle* veh) {
     s16 nextNode = veh->AutoPilot.m_aPathNodeInfo[2].m_nAttachedNode;
     if (nextNode != 0) {
         s16 i = 0;
-        u32 numLinks = D_00487490->m_pathNodes[curNode].NumLinks();
+        u32 numLinks = gThePaths->m_pathNodes[curNode].NumLinks();
         if (numLinks != 0) {
-            u16* conns = &D_00487490->m_connections[D_00487490->m_pathNodes[curNode].m_firstLink];
+            u16* conns = &gThePaths->m_connections[gThePaths->m_pathNodes[curNode].m_firstLink];
             for (; i < (s32)numLinks; i++) {
                 if ((*conns & 0x3FFF) == nextNode) {
                     break;
@@ -1192,9 +1192,9 @@ s32 HasCarStoppedBecauseOfLight(CVehicle* veh) {
                 conns++;
             }
         }
-        if (i < (s32)D_00487490->m_pathNodes[curNode].NumLinks()) {
-            s16 linkIdx = D_00487490->m_carPathConnections[D_00487490->m_pathNodes[curNode].m_firstLink + i];
-            if ((D_00487490->m_carPathLinks[linkIdx].m_attachedToNode & 0xC000) != 0) {
+        if (i < (s32)gThePaths->m_pathNodes[curNode].NumLinks()) {
+            s16 linkIdx = gThePaths->m_carPathConnections[gThePaths->m_pathNodes[curNode].m_firstLink + i];
+            if ((gThePaths->m_carPathLinks[linkIdx].m_attachedToNode & 0xC000) != 0) {
                 return 1;
             }
         }
@@ -1202,9 +1202,9 @@ s32 HasCarStoppedBecauseOfLight(CVehicle* veh) {
     s16 prevNode = veh->AutoPilot.m_aPathNodeInfo[0].m_nAttachedNode;
     if (prevNode != 0) {
         s16 i = 0;
-        u32 numLinks = D_00487490->m_pathNodes[curNode].NumLinks();
+        u32 numLinks = gThePaths->m_pathNodes[curNode].NumLinks();
         if (numLinks != 0) {
-            u16* conns = &D_00487490->m_connections[D_00487490->m_pathNodes[curNode].m_firstLink];
+            u16* conns = &gThePaths->m_connections[gThePaths->m_pathNodes[curNode].m_firstLink];
             for (; i < (s32)numLinks; i++) {
                 if ((*conns & 0x3FFF) == prevNode) {
                     break;
@@ -1212,9 +1212,9 @@ s32 HasCarStoppedBecauseOfLight(CVehicle* veh) {
                 conns++;
             }
         }
-        if (i < (s32)D_00487490->m_pathNodes[curNode].NumLinks()) {
-            s16 linkIdx = D_00487490->m_carPathConnections[D_00487490->m_pathNodes[curNode].m_firstLink + i];
-            if ((D_00487490->m_carPathLinks[linkIdx].m_attachedToNode & 0xC000) != 0) {
+        if (i < (s32)gThePaths->m_pathNodes[curNode].NumLinks()) {
+            s16 linkIdx = gThePaths->m_carPathConnections[gThePaths->m_pathNodes[curNode].m_firstLink + i];
+            if ((gThePaths->m_carPathLinks[linkIdx].m_attachedToNode & 0xC000) != 0) {
                 return 1;
             }
         }

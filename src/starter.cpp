@@ -31,7 +31,7 @@ extern "C" {
     extern void* D_0048F1F0;
 
     void FUN_00102cc0(s32 a0, u32 a1);
-    void FUN_002bd1a8(void* ptr);
+    void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     u32 FUN_0017a748(s32 a0, u32 a1, u32* a2);
     void FUN_00367340(void* a0);
 }
@@ -65,7 +65,7 @@ extern "C" void* FUN_00102d38(StarterObj* a0, s32 a1) {
 
 extern "C" void FUN_00102d48(void* a0, s32 a1) {
     if (a1 & 1) {
-        FUN_002bd1a8(a0);
+        FreeMemory(a0);
     }
 }
 

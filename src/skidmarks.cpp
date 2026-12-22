@@ -5,7 +5,7 @@ extern "C" {
     extern u16 D_00715B80[];
     extern u8 D_00709650[];
     extern void** D_0048A5B0;
-    extern u8* D_00486838;
+    extern u8* gTimeCycle __asm__("D_00486838");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern const char D_004C37C8[];
     extern const char D_004C37D8[];
@@ -16,7 +16,7 @@ extern "C" {
     void** FUN_00346c80(const char* name, s32 arg);
     void FUN_003a5b68(void);
     void RwRenderStateSet(s32 state, s32 val) __asm__("FUN_00175198");
-    void FUN_003287d8(u32* out, u8 r, u8 g, u8 b, u8 a);
+    void SetRGBA(u32* out, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     s32 FUN_002fbfa8(void* verts, s32 numVerts, s32 a, s32 b);
     void FUN_002fc2e8(s32 prim, u16* indices, s32 numIndices);
     void FUN_002fc1f0(void);
@@ -117,21 +117,21 @@ void FUN_004076b0(void) {
             u32 col = 0xFF000000;
             switch ((s32)s->m_type) {
             case 0:
-                FUN_003287d8(&col, 0, 0, 0, 0xFF);
+                SetRGBA(&col, 0, 0, 0, 0xFF);
                 break;
             case 1:
-                FUN_003287d8(&col, 0x32, 0x1E, 9, 0xFF);
+                SetRGBA(&col, 0x32, 0x1E, 9, 0xFF);
                 break;
             case 2:
-                FUN_003287d8(&col, 0x2D, 0x2D, 0x1E, 0xFF);
+                SetRGBA(&col, 0x2D, 0x2D, 0x1E, 0xFF);
                 break;
             case 3:
-                FUN_003287d8(&col, 0x3C, 0x0F, 4, 0xFF);
+                SetRGBA(&col, 0x3C, 0x0F, 4, 0xFF);
                 break;
             }
-            u8 r = (u8)((f32)(col & 0xFF) * (*(f32*)(D_00486838 + 0x328C) + *(f32*)(D_00486838 + 0x32B0) * 0.5f));
-            u8 g = (u8)((f32)((col >> 8) & 0xFF) * (*(f32*)(D_00486838 + 0x3290) + *(f32*)(D_00486838 + 0x32B4) * 0.5f));
-            u8 b = (u8)((f32)((col >> 16) & 0xFF) * (*(f32*)(D_00486838 + 0x3294) + *(f32*)(D_00486838 + 0x32B8) * 0.5f));
+            u8 r = (u8)((f32)(col & 0xFF) * (*(f32*)(gTimeCycle + 0x328C) + *(f32*)(gTimeCycle + 0x32B0) * 0.5f));
+            u8 g = (u8)((f32)((col >> 8) & 0xFF) * (*(f32*)(gTimeCycle + 0x3290) + *(f32*)(gTimeCycle + 0x32B4) * 0.5f));
+            u8 b = (u8)((f32)((col >> 16) & 0xFF) * (*(f32*)(gTimeCycle + 0x3294) + *(f32*)(gTimeCycle + 0x32B8) * 0.5f));
 
             s32 alphaScale;
             if (s->m_state == 1 || m_snTimeInMilliseconds < s->m_fadeStart) {

@@ -77,23 +77,23 @@ static inline f32 sqrtf_ee(f32 x) {
 
 extern "C" {
     extern u8 D_004901C8;
-    extern s32 D_004CD10C;
-    extern void** D_00486518;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 D_0048A678;
-    extern u8* D_0048F820;
+    extern u8* gGameState __asm__("D_0048F820");
     extern CPlaneManager* D_00486F64;
     extern u8 D_004AD6A0[];
     extern u8 D_0050AA00;
     extern u8 D_0050AA01;
-    extern CPlayerInfo D_004E4910[];
-    extern u8 D_004CD128;
-    extern u8 D_00520D60[];
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
+    extern u8 PlayerInFocus __asm__("D_004CD128");
+    extern u8 DMAudio[] __asm__("D_00520D60");
 
     void FUN_003e5ff8(void* ptr, u8 createdBy);
     void FUN_003e66f8(void* ptr, s32 inChrg);
     void FUN_003e6910(void* ptr);
     void FUN_003e6998(void* ptr, u32 modelIndex);
-    void FUN_002c04c8(void* ptr);
+    void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
     void FUN_0039fae8(void* ptr);
     void FUN_001b4a10(void* ptr);
     void FUN_003ef900(void* ptr);
@@ -102,18 +102,18 @@ extern "C" {
     void FUN_003cba50(s32 a);
     void FUN_003cb938(s32 modelIndex, void* flags);
     void* FUN_003e68e0(s32 size);
-    void FUN_0018f8f8(void* ent);
-    CEntity* FUN_0024a430(void);
+    void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
+    CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVector* pos, s32 time, u8 makeSound, u32 unused7, s32 scaleFlag);
-    void FUN_003287d8(CRGBA* out, u8 r, u8 g, u8 b, u8 a);
-    f32 FUN_004080b8(void);
-    u32 FUN_00408058(void);
+    void SetRGBA(CRGBA* out, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_001e9078(f32 size, s32 type, const CVector* pos, const CVector* dir, CEntity* entity, CRGBA* color, s32 rot, s32 rotation, s32 frame, s32 lifeSpan);
     void FUN_0037c3f8(void* cam, u8 r, u8 g, u8 b);
     void FUN_00376d90(f32 a, void* cam, s32 b);
     void FUN_0037b620(void* cam);
-    void FUN_002fa458(f32 x, f32 y, void* audio, s32 audioEntityId, s32 soundId);
+    void DMAudio_PlayOneShot(f32 x, f32 y, void* audio, s32 audioEntityId, s32 soundId) __asm__("FUN_002fa458");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_00347740(void* phys);
     void FUN_003c3208(void* ent);
@@ -201,7 +201,7 @@ void CPlaneEntity::DeleteRwObject() {
         } else if (!m_bOwnsMatrix) {
             m_pMatrix = NULL;
         } else {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
             m_pMatrix = NULL;
         }
         RwObject* rwObj = m_pRwObject;
@@ -230,7 +230,7 @@ void CPlaneEntity::PreRender() {
     }
     FUN_003ef900(this);
 
-    const CVectorPad& camPos = D_006F44D0.m_matrix.pos;
+    const CVectorPad& camPos = TheCamera.m_matrix.pos;
     CVector lookVector;
     lookVector.x = m_matrix.pos.x - camPos.x;
     lookVector.y = m_matrix.pos.y - camPos.y;
@@ -309,10 +309,10 @@ INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022c968);
 void CPlaneEntity::Render() {
     if (D_0048A678 == 0) {
         m_bRenderFlag = 1;
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        if (*reinterpret_cast<s32*>(D_0048F820 + 0x1C) == 0) {
+        if (*reinterpret_cast<s32*>(gGameState + 0x1C) == 0) {
             FUN_003c3e58(this);
         }
     }
@@ -322,10 +322,10 @@ extern "C" {
 void FUN_0022cf80(void* self) {
     if (D_0048A678 == 0) {
         *((u8*)self + 0x3C1) = 1;
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        if (*(s32*)(D_0048F820 + 0x1C) == 0) {
+        if (*(s32*)(gGameState + 0x1C) == 0) {
             FUN_003c3e58(self);
         }
     }
@@ -402,7 +402,7 @@ void CPlaneManager::InitPlanes() {
         plane->m_nCurPathNode = 0;
         plane->m_nEntityStatus = STATUS_ABANDONED;
         plane->m_bIsLocked = true;
-        FUN_0018f8f8(plane);
+        CWorld_Add(plane);
         D_00486F64->m_apPlanes[i] = plane;
     }
 }
@@ -476,41 +476,41 @@ void CPlaneEntity::ProcessControl() {
                 pos.x = m_matrix.pos.x;
                 pos.y = m_matrix.pos.y;
                 pos.z = m_matrix.pos.z;
-                FUN_002e1140(NULL, FUN_0024a430(), 6, &pos, 0, 1, 1, 0);
+                FUN_002e1140(NULL, FindPlayerPed(), 6, &pos, 0, 1, 1, 0);
 
                 CRGBA colors[8];
-                FUN_003287d8(&colors[0], 0, 0, 0, 0xFF);
-                FUN_003287d8(&colors[1], 0xE0, 0xE6, 0xEE, 0xFF);
-                FUN_003287d8(&colors[2], 0xE0, 0xE6, 0xEE, 0xFF);
-                FUN_003287d8(&colors[3], 0, 0, 0, 0xFF);
-                FUN_003287d8(&colors[4], 0xE0, 0xE6, 0xEE, 0xFF);
-                FUN_003287d8(&colors[5], 0, 0, 0, 0xFF);
-                FUN_003287d8(&colors[6], 0, 0, 0, 0xFF);
-                FUN_003287d8(&colors[7], 0xE0, 0xE6, 0xEE, 0xFF);
+                SetRGBA(&colors[0], 0, 0, 0, 0xFF);
+                SetRGBA(&colors[1], 0xE0, 0xE6, 0xEE, 0xFF);
+                SetRGBA(&colors[2], 0xE0, 0xE6, 0xEE, 0xFF);
+                SetRGBA(&colors[3], 0, 0, 0, 0xFF);
+                SetRGBA(&colors[4], 0xE0, 0xE6, 0xEE, 0xFF);
+                SetRGBA(&colors[5], 0, 0, 0, 0xFF);
+                SetRGBA(&colors[6], 0, 0, 0, 0xFF);
+                SetRGBA(&colors[7], 0xE0, 0xE6, 0xEE, 0xFF);
 
                 for (s32 k = 39; k >= 0; k--) {
                     CVector dir;
-                    dir.x = -2.0f + 4.0f * FUN_004080b8();
-                    dir.y = -2.0f + 4.0f * FUN_004080b8();
-                    dir.z = 2.0f * FUN_004080b8();
+                    dir.x = -2.0f + 4.0f * RandFloat01();
+                    dir.y = -2.0f + 4.0f * RandFloat01();
+                    dir.z = 2.0f * RandFloat01();
 
-                    s32 rot = (s32)((FUN_00443bc8(FUN_00408058(), 0x14) << 1) >> 32) + 10;
-                    if ((FUN_00408058() & 1) != 0) {
+                    s32 rot = (s32)((FUN_00443bc8(GetRandomNumber(), 0x14) << 1) >> 32) + 10;
+                    if ((GetRandomNumber() & 1) != 0) {
                         rot = -rot;
                     }
 
                     D_0050AA00++;
                     u8 frame = D_0050AA00 & 3;
-                    f32 size = 0.9f * FUN_004080b8() + 0.1f;
+                    f32 size = 0.9f * RandFloat01() + 0.1f;
                     FUN_001e9078(size, 0x40, &pos, &dir, NULL,
                                  &colors[D_0050AA00 & 7], rot, 0, frame, 0);
                 }
             }
 
             if (elapsed - 0x28 < 0x29 && (elapsed & 1) != 0) {
-                f32 rx = (f32)(s32)((FUN_00408058() & 0x3F) - 0x20) * 0.2f;
+                f32 rx = (f32)(s32)((GetRandomNumber() & 0x3F) - 0x20) * 0.2f;
                 f32 ry = (f32)(elapsed - 0x28);
-                f32 rz = (f32)(s32)((FUN_00408058() & 0x3F) - 0x20) * 0.2f;
+                f32 rz = (f32)(s32)((GetRandomNumber() & 0x3F) - 0x20) * 0.2f;
                 CVector expPos;
                 expPos.x = m_matrix.right.x * rx + m_matrix.up.x * ry +
                            m_matrix.at.x * rz + m_matrix.pos.x;
@@ -518,17 +518,17 @@ void CPlaneEntity::ProcessControl() {
                            m_matrix.at.y * rz + m_matrix.pos.y;
                 expPos.z = m_matrix.right.z * rx + m_matrix.up.z * ry +
                            m_matrix.at.z * rz + m_matrix.pos.z;
-                FUN_002e1140(NULL, FUN_0024a430(), 6, &expPos, 0, 1, 1, 0);
+                FUN_002e1140(NULL, FindPlayerPed(), 6, &expPos, 0, 1, 1, 0);
             }
 
             if (elapsed == 0x3C) {
                 m_bFlag21 = true;
             }
             if (elapsed == 0x52) {
-                FUN_0037c3f8(&D_006F44D0, 0xFF, 0xFF, 0xFF);
-                FUN_00376d90(0.0f, &D_006F44D0, 0);
-                FUN_0037b620(&D_006F44D0);
-                FUN_00376d90(1.0f, &D_006F44D0, 1);
+                FUN_0037c3f8(&TheCamera, 0xFF, 0xFF, 0xFF);
+                FUN_00376d90(0.0f, &TheCamera, 0);
+                FUN_0037b620(&TheCamera);
+                FUN_00376d90(1.0f, &TheCamera, 1);
                 typedef void (*FlagFn)(CEntity*);
                 reinterpret_cast<FlagFn*>(m_vtable)[0x54 / 4](this);
             }
@@ -538,41 +538,41 @@ void CPlaneEntity::ProcessControl() {
                 pos.x = m_matrix.pos.x;
                 pos.y = m_matrix.pos.y;
                 pos.z = m_matrix.pos.z;
-                FUN_002e1140(NULL, FUN_0024a430(), 6, &pos, 0, 1, 1, 0);
+                FUN_002e1140(NULL, FindPlayerPed(), 6, &pos, 0, 1, 1, 0);
 
                 CRGBA colors[8];
-                FUN_003287d8(&colors[0], 0, 0, 0, 0xFF);
-                FUN_003287d8(&colors[1], 0xE0, 0xE6, 0xEE, 0xFF);
-                FUN_003287d8(&colors[2], 0xE0, 0xE6, 0xEE, 0xFF);
-                FUN_003287d8(&colors[3], 0, 0, 0, 0xFF);
-                FUN_003287d8(&colors[4], 0xFC, 0x42, 0x42, 0xFF);
-                FUN_003287d8(&colors[5], 0, 0, 0, 0xFF);
-                FUN_003287d8(&colors[6], 0, 0, 0, 0xFF);
-                FUN_003287d8(&colors[7], 0xFC, 0x42, 0x42, 0xFF);
+                SetRGBA(&colors[0], 0, 0, 0, 0xFF);
+                SetRGBA(&colors[1], 0xE0, 0xE6, 0xEE, 0xFF);
+                SetRGBA(&colors[2], 0xE0, 0xE6, 0xEE, 0xFF);
+                SetRGBA(&colors[3], 0, 0, 0, 0xFF);
+                SetRGBA(&colors[4], 0xFC, 0x42, 0x42, 0xFF);
+                SetRGBA(&colors[5], 0, 0, 0, 0xFF);
+                SetRGBA(&colors[6], 0, 0, 0, 0xFF);
+                SetRGBA(&colors[7], 0xFC, 0x42, 0x42, 0xFF);
 
                 for (s32 k = 39; k >= 0; k--) {
                     CVector dir;
-                    dir.x = -2.0f + 4.0f * FUN_004080b8();
-                    dir.y = -2.0f + 4.0f * FUN_004080b8();
-                    dir.z = 2.0f * FUN_004080b8();
+                    dir.x = -2.0f + 4.0f * RandFloat01();
+                    dir.y = -2.0f + 4.0f * RandFloat01();
+                    dir.z = 2.0f * RandFloat01();
 
-                    s32 rot = (s32)((FUN_00443bc8(FUN_00408058(), 0x14) << 1) >> 32) + 10;
-                    if ((FUN_00408058() & 1) != 0) {
+                    s32 rot = (s32)((FUN_00443bc8(GetRandomNumber(), 0x14) << 1) >> 32) + 10;
+                    if ((GetRandomNumber() & 1) != 0) {
                         rot = -rot;
                     }
 
                     D_0050AA01++;
                     u8 frame = D_0050AA01 & 3;
-                    f32 size = 0.9f * FUN_004080b8() + 0.1f;
+                    f32 size = 0.9f * RandFloat01() + 0.1f;
                     FUN_001e9078(size, 0x40, &pos, &dir, NULL,
                                  &colors[D_0050AA01 & 7], rot, 0, frame, 0);
                 }
             }
 
             if (elapsed - 0x28 < 0x15 && (elapsed & 1) != 0) {
-                f32 rx = (f32)(s32)((FUN_00408058() & 0x3F) - 0x20) * 0.1f;
+                f32 rx = (f32)(s32)((GetRandomNumber() & 0x3F) - 0x20) * 0.1f;
                 f32 ry = (f32)(elapsed - 0x28) * 0.3f;
-                f32 rz = (f32)(s32)((FUN_00408058() & 0x3F) - 0x20) * 0.1f;
+                f32 rz = (f32)(s32)((GetRandomNumber() & 0x3F) - 0x20) * 0.1f;
                 CVector expPos;
                 expPos.x = m_matrix.right.x * rx + m_matrix.up.x * ry +
                            m_matrix.at.x * rz + m_matrix.pos.x;
@@ -580,17 +580,17 @@ void CPlaneEntity::ProcessControl() {
                            m_matrix.at.y * rz + m_matrix.pos.y;
                 expPos.z = m_matrix.right.z * rx + m_matrix.up.z * ry +
                            m_matrix.at.z * rz + m_matrix.pos.z;
-                FUN_002e1140(NULL, FUN_0024a430(), 6, &expPos, 0, 1, 1, 0);
+                FUN_002e1140(NULL, FindPlayerPed(), 6, &expPos, 0, 1, 1, 0);
             }
 
             if (elapsed == 0x1E) {
                 m_bFlag21 = true;
             }
             if (elapsed == 0x3E) {
-                FUN_0037c3f8(&D_006F44D0, 200, 200, 200);
-                FUN_00376d90(0.0f, &D_006F44D0, 0);
-                FUN_0037b620(&D_006F44D0);
-                FUN_00376d90(1.0f, &D_006F44D0, 1);
+                FUN_0037c3f8(&TheCamera, 200, 200, 200);
+                FUN_00376d90(0.0f, &TheCamera, 0);
+                FUN_0037b620(&TheCamera);
+                FUN_00376d90(1.0f, &TheCamera, 1);
                 typedef void (*FlagFn)(CEntity*);
                 reinterpret_cast<FlagFn*>(m_vtable)[0x54 / 4](this);
             }
@@ -641,7 +641,7 @@ void CPlaneEntity::ProcessControl() {
         f32 prevDist = mgr->m_aOldPlanePathPosition[planeIdx];
         f32 curPlaneDist = mgr->m_aPlanePathPosition[planeIdx];
         if (curPlaneDist >= mgr->m_fLandingPoint && prevDist < mgr->m_fLandingPoint) {
-            FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x1E);
+            DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0x1E);
         }
 
         f32 segLen = nextDist - curDist;
@@ -746,8 +746,8 @@ void CPlaneEntity::ProcessControl() {
         m_bFlag15 = true;
         m_bFlag17 = false;
 
-        f32 dx = p2x - D_006F44D0.m_matrix.pos.x;
-        f32 dy = p2y - D_006F44D0.m_matrix.pos.y;
+        f32 dx = p2x - TheCamera.m_matrix.pos.x;
+        f32 dy = p2y - TheCamera.m_matrix.pos.y;
         m_isFarAway = (dx * dx + dy * dy >= 90000.0f) ? 1 : 0;
     } else if (m_isFarAway == 0 ||
                (((m_nRandomSeed + CTimer::GetFrameCounter()) & 7) == 0)) {
@@ -844,8 +844,8 @@ void CPlaneEntity::ProcessControl() {
         m_bFlag15 = true;
         m_bFlag17 = false;
 
-        f32 dx = p2x - D_006F44D0.m_matrix.pos.x;
-        f32 dy = p2y - D_006F44D0.m_matrix.pos.y;
+        f32 dx = p2x - TheCamera.m_matrix.pos.x;
+        f32 dy = p2y - TheCamera.m_matrix.pos.y;
         m_isFarAway = (dx * dx + dy * dy >= 90000.0f) ? 1 : 0;
     }
 
@@ -870,7 +870,7 @@ void CPlaneEntity::ProcessControl() {
                 if (newRw != NULL) {
                     RwFrame* frame = reinterpret_cast<RwFrame*>(newRw->parent);
                     if (m_pMatrix != NULL && m_bOwnsMatrix) {
-                        FUN_002c04c8(m_pMatrix);
+                        DestroyRwMatrix(m_pMatrix);
                     }
                     m_pMatrix = &frame->modelling;
                     m_bOwnsMatrix = false;
@@ -889,7 +889,7 @@ void CPlaneEntity::ProcessControl() {
         RwObject* rwObj = m_pRwObject;
         if (rwObj != NULL && rwObj->type == 1) {
             if (m_pMatrix != NULL && m_bOwnsMatrix) {
-                FUN_002c04c8(m_pMatrix);
+                DestroyRwMatrix(m_pMatrix);
             }
             m_pMatrix = NULL;
             if (rwObj != NULL) {
@@ -935,7 +935,7 @@ s32 CPlaneEntity::TestRocketCollision(CVector* rocketPos) {
                 plane->m_nFrameWhenHit = CTimer::GetFrameCounter();
                 CVectorPad planePosCopy = planePos;
                 CWanted_RegisterCrimeImmediately(
-                    D_004E4910[D_004CD128].m_pPed->GetWanted(),
+                    gPlayers[PlayerInFocus].m_pPed->GetWanted(),
                     CRIME_DESTROYED_CESSNA,
                     &planePosCopy,
                     i + 0x7BF,

@@ -26,14 +26,14 @@ extern u32 D_0048653C;
 extern u32 D_00487A54;
 extern u32 D_00487A58;
 extern u32 D_0048A168;
-extern u32 D_0048A2A0;
+extern u32 gTextObject __asm__("D_0048A2A0");
 extern u32 D_0048F3D0;
 extern u32 D_0048F548;
 extern CRadar* gRadar __asm__("D_0048F548");
 extern u32 D_0048FCB0;
 
 extern u32 D_004CD118;
-extern u8 D_004CD128;
+extern u8 PlayerInFocus __asm__("D_004CD128");
 extern char D_004CD1C0[];
 extern u16 D_004CD29E;
 extern u16 D_004CD2A0;
@@ -47,7 +47,7 @@ extern f32 D_006F4500[];
 extern f32 D_006F4504;
 extern f32 D_006F4508;
 
-extern u8 D_004E4910[];
+extern u8 gPlayers[] __asm__("D_004E4910");
 struct CMemoryCard {
     u8 pad0[0x54];
     s32 status;       // 0x54 -> D_005104D4
@@ -61,7 +61,7 @@ extern CMemoryCard D_00510480;
 #define D_00510514 (D_00510480.slot)
 #define D_00510554 (D_00510480.dir)
 extern u8 D_00510940[];
-extern u8 D_00520D60[];
+extern u8 DMAudio[] __asm__("D_00520D60");
 struct Float4 { f32 a, b, c, d; };
 
 struct CSaveDataBlockHeader {
@@ -189,7 +189,7 @@ void FUN_00228700(u32);
 void FUN_00228750(u8, u8);
 void FUN_00249080(void*, void*, u32*);
 void FUN_002493b0(void*, void*, u32);
-s32 FUN_0024a430(void);
+s32 FindPlayerPed(void) __asm__("FUN_0024a430");
 void FUN_0024d5b8(s32);
 void FUN_00259f70(void*, u32*);
 s32 FUN_0025a348(void*, u32);
@@ -248,26 +248,26 @@ u8 FUN_002af678(u32);
 void FUN_002af680(u32, s32);
 void* FUN_002bc730(void*, s32);
 void FUN_002bc9f8(void*, void*);
-u32 FUN_002bd148(s32);
+u32 AllocMemory(s32) __asm__("FUN_002bd148");
 void FUN_002fa538(void*, u8);
 void FUN_002fa5b0(void*, u8);
 void FUN_003cb800(void);
 void FUN_003cc030(s32);
 void FUN_003cc118(void);
 char* FUN_003fa868(void*);
-void* FUN_003fb1a8(u32, const void*);
-u32 FUN_003fb340(u32);
+void* Text_Get(u32, const void*) __asm__("FUN_003fb1a8");
+u32 CText_Construct(u32) __asm__("FUN_003fb340");
 s32 FUN_0044f1f8(void*);
 void FUN_00452208(void*);
 void FUN_0045ce10(void*, const void*, u32);
-void FUN_0045cfb8(void*, s32, u32);
+void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
 void FUN_0045d14c(char*, const char*);
 void FUN_0045d568(char*, const char*);
 u32 FUN_0045d680(const char*);
 void FUN_0045d7c8(char*, const char*, u32);
 s32 FUN_0045d980(const void*, const void*, u32);
 void FUN_0045db48(char*, const void*, u32);
-void FUN_0045f378(char*, const char*, ...);
+void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void FUN_00470fa8(void);
 void FUN_004719a8(const char*);
 void FUN_00471a48(void);
@@ -413,7 +413,7 @@ void WriteSaveDataBlock(const char* tag, const void* data, s32 size) {
     header->size = (u32)size;
 
     u8* payload = D_00489EF4 + sizeof(CSaveDataBlockHeader);
-    FUN_0045cfb8(payload, 0, alignedSize);
+    ZeroMemory(payload, 0, alignedSize);
     FUN_0045ce10(payload, data, size);
     D_00489EF4 = payload + alignedSize;
 }
@@ -1051,7 +1051,7 @@ s32 SaveGameToSlot(s32 slot) {
     FUN_0025e008(tmpBuf, &garageSize);
     WriteSaveDataBlock(D_004BC428, tmpBuf, garageSize);
 
-    FUN_00249080(D_004E4910 + (u32)D_004CD128 * 100, tmpBuf, &statsSize);
+    FUN_00249080(gPlayers + (u32)PlayerInFocus * 100, tmpBuf, &statsSize);
     WriteSaveDataBlock(D_004BC430, tmpBuf, statsSize);
 
     FUN_0028e980(tmpBuf, &pedTypeSize);
@@ -1129,10 +1129,10 @@ s32 LoadSavedGame(void) {
                             FUN_00181b78();
                             FUN_00133398();
                             if (IsSaveBlockTag(D_004BC448)) {
-                                u32 idx = D_004CD128;
+                                u32 idx = PlayerInFocus;
                                 p = GetSaveBlockData();
                                 sz = GetSaveBlockSize();
-                                FUN_002493b0(D_004E4910 + idx * 100, p, sz);
+                                FUN_002493b0(gPlayers + idx * 100, p, sz);
                                 FUN_003ac930();
                                 if (IsSaveBlockTag(D_004BC450)) {
                                     p = GetSaveBlockData();
@@ -1152,11 +1152,11 @@ s32 LoadSavedGame(void) {
                                         if (D_0048F3D0 == 0) {
                                             FUN_00470fa8();
                                         }
-                                        FUN_002fa5b0(D_00520D60, static_cast<u8>(FUN_002af310(D_0048F3D0)));
+                                        FUN_002fa5b0(DMAudio, static_cast<u8>(FUN_002af310(D_0048F3D0)));
                                         if (D_0048F3D0 == 0) {
                                             FUN_00470fa8();
                                         }
-                                        FUN_002fa538(D_00520D60, static_cast<u8>(FUN_002af320(D_0048F3D0)));
+                                        FUN_002fa538(DMAudio, static_cast<u8>(FUN_002af320(D_0048F3D0)));
                                         FUN_00275890(&D_00510480, fd);
                                         ResetSaveBuffer();
                                         return 1;
@@ -1242,7 +1242,7 @@ struct SaveCameraView {
 #ifdef NON_MATCHING
 void ResetCameraAfterLoad(void) {
     FUN_0024d5b8(0x168);
-    SaveCameraView* camera = reinterpret_cast<SaveCameraView*>(FUN_0024a430());
+    SaveCameraView* camera = reinterpret_cast<SaveCameraView*>(FindPlayerPed());
     camera->targetAngle = camera->currentAngle;
     FUN_00188a20(D_004E41E0);
 }
@@ -1257,7 +1257,7 @@ void SanitizeSaveName(char* name) {
 #else
 void ResetCameraAfterLoad(void) {
     FUN_0024d5b8(0x168);
-    s32 p = FUN_0024a430();
+    s32 p = FindPlayerPed();
     *(f32*)(p + 0xCD0) = *(f32*)(p + 0xC68);
     FUN_00188a20(D_004E41E0);
 }
@@ -1279,18 +1279,18 @@ void MakeValidSaveName(s32 slot) {
     char missionName[112];
 
     D_0070F058[0] = '\0';
-    FUN_0045f378(D_0070F058, D_004BC460, slot + 1);
+    FormatString(D_0070F058, D_004BC460, slot + 1);
     if (D_004CD1C0[0] == '\0') {
-        if (D_0048A2A0 == 0) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        if (gTextObject == 0) {
+            gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_0045d568(missionName, FUN_003fa868(FUN_003fb1a8(D_0048A2A0, D_004BC470)));
+        FUN_0045d568(missionName, FUN_003fa868(Text_Get(gTextObject, D_004BC470)));
         FUN_0045d7c8(D_0070F059, missionName, 0x15);
     } else {
-        if (D_0048A2A0 == 0) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        if (gTextObject == 0) {
+            gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_0045d568(missionName, FUN_003fa868(FUN_003fb1a8(D_0048A2A0, D_004CD1C0)));
+        FUN_0045d568(missionName, FUN_003fa868(Text_Get(gTextObject, D_004CD1C0)));
         FUN_0045d7c8(D_0070F059, missionName, 0x15);
         if (FUN_0045d680(missionName) > 0x15) {
             FUN_0045d7c8(D_0070F059, D_004BC468, 3);
@@ -1517,7 +1517,7 @@ void FUN_003ae8f8(Float4* a, u32 b, u32 c) {
 // Logic-verified against SLUS_215.90
 void ClearSaveSlotInfo(bool doClear, s32 slot) {
     if (slot == 0xFFFF && doClear) {
-        FUN_0045cfb8(D_0070EE50, 0, 0x1C);
+        ZeroMemory(D_0070EE50, 0, 0x1C);
     }
 }
 
@@ -1527,7 +1527,7 @@ void ClearAllSaveSlotInfo(void) {
 #else
 void FUN_003ae938(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
-        FUN_0045cfb8(D_0070EE50, 0, 0x1C);
+        ZeroMemory(D_0070EE50, 0, 0x1C);
     }
 }
 __asm__(".balign 8\n");

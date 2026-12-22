@@ -143,7 +143,7 @@ extern "C" {
     void Timer2_SetTextureBase(s32 tbp) __asm__("FUN_002fa118");
     s32 Timer2_GetTextureBase(void) __asm__("FUN_002fa128");
     s32 Timer2_GetProgressTier(void) __asm__("FUN_002fa2c0");
-    s32 FUN_0030c984(f32 v);
+    s32 FloatToInt(f32 v) __asm__("FUN_0030c984");
     u32 FUN_00478628(void* p);
 
     extern s32 D_00520840;
@@ -205,7 +205,7 @@ extern "C" {
     void FUN_003f9e50(void* mat);
     void FUN_003f9ea0(f32 x, f32 y, f32 z, f32 w, void* mat, s32 col);
     void FUN_003f9f48(void* mat, const void* pos);
-    void* FUN_002bd148(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     u32 FUN_0017a080(void* buf);
     void FUN_0017a488(u32 obj, s32 flag);
     void* FUN_00102d38(void* buf, u32 obj);
@@ -297,20 +297,20 @@ INCLUDE_ASM("asm/nonmatchings/timer2", func_002F4F50);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void Timer2_Initialise(void) {
-    D_004882DC = FUN_0017a080(FUN_002bd148(0x140));
+    D_004882DC = FUN_0017a080(AllocMemory(0x140));
     FUN_0017a488(D_004882DC, 0);
 
-    D_004CD56C = static_cast<u8*>(FUN_00102d38(FUN_002bd148(0x60), D_004882DC));
+    D_004CD56C = static_cast<u8*>(FUN_00102d38(AllocMemory(0x60), D_004882DC));
     FUN_00102d70(D_004CD56C);
     FUN_00102d80(D_004CD56C, D_002AC800);
     FUN_00102d80(D_004CD56C, D_002AD6E0);
     FUN_00102de0(D_004CD56C);
 
-    D_00742AB0[0] = FUN_00371808(FUN_002bd148(0x10), D_00368730, D_00368B60, D_00368B60, D_00368F60, D_00368F60, FUN_003690b0);
-    D_00742AB0[1] = FUN_00371808(FUN_002bd148(0x10), func_00289360, D_00289740, D_00289740, D_00289AF0, D_00289AF0, FUN_00289c20);
-    D_00742AB0[3] = FUN_00371808(FUN_002bd148(0x10), func_00178A28 + 0x18, D_00178CE0, D_00178CE0, D_00178FA0, D_00178FA0, FUN_001790d0);
+    D_00742AB0[0] = FUN_00371808(AllocMemory(0x10), D_00368730, D_00368B60, D_00368B60, D_00368F60, D_00368F60, FUN_003690b0);
+    D_00742AB0[1] = FUN_00371808(AllocMemory(0x10), func_00289360, D_00289740, D_00289740, D_00289AF0, D_00289AF0, FUN_00289c20);
+    D_00742AB0[3] = FUN_00371808(AllocMemory(0x10), func_00178A28 + 0x18, D_00178CE0, D_00178CE0, D_00178FA0, D_00178FA0, FUN_001790d0);
 
-    D_004882D8 = FUN_0022f660(FUN_002bd148(0x10), func_002D21E0, D_002D2590, 0x180);
+    D_004882D8 = FUN_0022f660(AllocMemory(0x10), func_002D21E0, D_002D2590, 0x180);
 
     FUN_003f9e50(D_00520860);
 
@@ -813,10 +813,10 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6008);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void Timer2_EmitScissor(s32 idx, const Timer2Vec4* rect) {
-    u32 x0 = static_cast<u32>(FUN_0030c984(rect->x));
-    u32 y0 = static_cast<u32>(FUN_0030c984(rect->y));
-    u32 x1 = static_cast<u32>(FUN_0030c984((rect->x + rect->z) - 1.0f));
-    u32 y1 = static_cast<u32>(FUN_0030c984((rect->y + rect->w) - 1.0f));
+    u32 x0 = static_cast<u32>(FloatToInt(rect->x));
+    u32 y0 = static_cast<u32>(FloatToInt(rect->y));
+    u32 x1 = static_cast<u32>(FloatToInt((rect->x + rect->z) - 1.0f));
+    u32 y1 = static_cast<u32>(FloatToInt((rect->y + rect->w) - 1.0f));
     u64 val = (static_cast<u64>(y1) << 48) | (static_cast<u64>(y0) << 32) |
               (static_cast<u64>(x1) << 16) | static_cast<u64>(x0);
     u32 i = D_00488308;
@@ -2333,7 +2333,7 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9e70);
 void Timer2_ProjectDepthToInt(f32 depth) {
     f32 numerator = D_00520A40.f28 * depth + D_00520A40.f38;
     f32 denominator = D_00520A40.f2c * depth;
-    FUN_0030c984(numerator / denominator);
+    FloatToInt(numerator / denominator);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9f58);

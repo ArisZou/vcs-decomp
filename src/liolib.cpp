@@ -93,12 +93,12 @@ extern "C" {
     void FUN_00447670(s32, s32, s32, s32);
 
     s32* FUN_0045cc80(void);
-    void* FUN_0045cfb8(void* s, s32 c, u32 n);
+    void* ZeroMemory(void* s, s32 c, u32 n) __asm__("FUN_0045cfb8");
     s32 FUN_0045dd10(void* f);
     s32 FUN_0045ddc8(void* f);
     void* FUN_0045e320(const char* filename, const char* mode);
     s32 FUN_0045e578(void* f, const char* fmt, ...);
-    s32 FUN_0045f378(char* s, const char* fmt, ...);
+    s32 FormatString(char* s, const char* fmt, ...) __asm__("FUN_0045f378");
     void FUN_00460530(void (*)(void));
     const char* FUN_00461c10(s32 errnum);
     void FlushCache(s32 mode);
@@ -352,7 +352,7 @@ s32 FUN_00317700(lua_State* L) {
 }
 
 GsBuffer00520F90* FUN_00317740(GsBuffer00520F90* buf) {
-    FUN_0045cfb8(buf, 0, sizeof(GsBuffer00520F90));
+    ZeroMemory(buf, 0, sizeof(GsBuffer00520F90));
     buf->unk08 = -1;
     buf->unk14 = -1;
     buf->unk0C = *(volatile s32*)&buf->unk08;
@@ -476,7 +476,7 @@ GsState006EDCA0* FUN_00317cc0(GsState006EDCA0* state) {
 }
 
 void FUN_00317ce8(GsState006EDCA0* state) {
-    FUN_0045cfb8(state, 0x88, sizeof(GsState006EDCA0));
+    ZeroMemory(state, 0x88, sizeof(GsState006EDCA0));
     state->unk1C[1] = NULL;
     state->unk1C[0] = NULL;
 }

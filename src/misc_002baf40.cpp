@@ -29,7 +29,7 @@ extern "C" {
     u32 FUN_002bcd50(CSimpleAllocator*, HeapNode*, u32);
     void* FUN_0039cc20(SmallBlockPool*, CSimpleAllocator*);
     void FUN_0039cd08(SmallBlockPool*, void*, u32);
-    void FUN_0045cfb8(void*, s32, u32);
+    void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
 }
 
 extern "C" void FUN_002baf40(void) {
@@ -261,7 +261,7 @@ extern "C" void* FUN_002bc730(CSimpleAllocator* self, u32 size) {
                 res = FUN_0039cc20(pool, self);
             }
             if (self->m_zeroInit != 0) {
-                FUN_0045cfb8(res, 0, pool->m_blockSize);
+                ZeroMemory(res, 0, pool->m_blockSize);
             }
         } else {
             res = FUN_002bc7e8(self, size);
@@ -413,7 +413,7 @@ extern "C" void* FUN_002bd280(s32 num, s32 size) {
     s32 total = num * size;
     void* p = FUN_002bd208(total);
     if (p) {
-        FUN_0045cfb8(p, 0, total);
+        ZeroMemory(p, 0, total);
     }
     return p;
 }

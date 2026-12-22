@@ -13,12 +13,12 @@ extern "C" {
     extern f32 D_004EA584;
     extern f32 D_004EA588;
     extern f32 D_004EA58C;
-    extern u32 D_004CD124;
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8 D_004CD149;
     extern u8 D_004CD2C4;
     extern void* D_0048F3D0;
-    extern CCutsceneMgr* D_0048F820;
-    extern CTimeCycle* D_00486838;
+    extern CCutsceneMgr* gGameState __asm__("D_0048F820");
+    extern CTimeCycle* gTimeCycle __asm__("D_00486838");
     extern f32 D_0048683C;
     extern f32 D_00486840;
     extern CVectorPad D_00711730;
@@ -31,7 +31,7 @@ extern "C" {
     void FUN_0038da70(CVectorPad*, f32*, f32*, f32*, f32*, f32*, f32*);
     s32 FUN_0040d490(void);
     s32 FUN_0040d478(void);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u64, s32);
 
 #ifdef NON_MATCHING
@@ -124,7 +124,7 @@ f32 FUN_001cce48(void* self, f32* a, f32* b) {
 #ifdef NON_MATCHING
 void FUN_001ccec0(CTimeCycle* self) {
     if ((self->m_fExtraColourInter != 0.0f && self->m_fExtraColourInter != 1.0f) ||
-        (D_004CD124 & 0xF) == 0) {
+        (m_FrameCounter & 0xF) == 0) {
         CTimeCycle_Update(self);
     }
 }
@@ -375,10 +375,10 @@ void CTimeCycle_Update(CTimeCycle* self) {
             self->m_nFogReduction = 64;
         }
     } else {
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        if (D_0048F820->m_bRunning != 0) {
+        if (gGameState->m_bRunning != 0) {
             self->m_nFogReduction++;
             if (self->m_nFogReduction > 64) {
                 self->m_nFogReduction = 64;
@@ -425,7 +425,7 @@ void CTimeCycle_StopExtraColour(CTimeCycle* self, s32 fade) {
 }
 
 u32 CTimeCycle_GetParticleColour(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha) {
-    CTimeCycle* tc = D_00486838;
+    CTimeCycle* tc = gTimeCycle;
     s32 r = (s32)((tc->m_fCurrentAmbientRed_Obj + tc->m_fCurrentDirectionalRed * mult2) * 255.0f * mult1);
     s32 g = (s32)((tc->m_fCurrentAmbientGreen_Obj + tc->m_fCurrentDirectionalGreen * mult2) * 255.0f * mult1);
     s32 b = (s32)((tc->m_fCurrentAmbientBlue_Obj + tc->m_fCurrentDirectionalBlue * mult2) * 255.0f * mult1);
@@ -440,7 +440,7 @@ u32 CTimeCycle_GetParticleColour(f32 mult1, f32 mult2, void* unused, s32 minAlph
     else if (b > 255) b = 255;
 
     return (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16) |
-           ((minAlpha + (s32)((FUN_00443bc8(FUN_00408058(), maxAlpha - minAlpha) << 1) >> 32)) << 24);
+           ((minAlpha + (s32)((FUN_00443bc8(GetRandomNumber(), maxAlpha - minAlpha) << 1) >> 32)) << 24);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce6c8);

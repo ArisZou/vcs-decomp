@@ -7,13 +7,13 @@
 
 extern "C" {
     extern u8 D_0048F848[];
-    extern CPool* D_00487AA4;
-    extern s32 D_0048F548;
-    extern s32 D_004CD10C;
-    extern void** D_00486518;
+    extern CPool* ms_pObjectPool __asm__("D_00487AA4");
+    extern s32 gRadar __asm__("D_0048F548");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern u16 D_004819E8;
     extern u16 D_0048A040[];
-    extern f32 D_004CD110;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 D_006F3F20[];
     extern char D_004FF1C8[];
     extern const char D_0049B098[];
@@ -26,7 +26,7 @@ extern "C" {
     void FUN_001152e8(s32 audioMgr, s32 type, s32 idx);
     void FUN_001ceb00(void* modelInfo);
     void FUN_001ceb28(void* modelInfo);
-    void FUN_002c04c8(void* rwMatrix);
+    void DestroyRwMatrix(void* rwMatrix) __asm__("FUN_002c04c8");
     void* FUN_00472e68(CPool* pool);
     void* FUN_00472f80(CPool* pool, s32 handle);
     void FUN_00472fb8(CPool* pool, void* ptr);
@@ -40,24 +40,24 @@ extern "C" {
     void FUN_00347d20(f32 fx, f32 fy, f32 fz, CPhysical* self);
     void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self);
     f32 FUN_0044aa28(f32 base, f32 exp);
-    void FUN_003562c0(CPhysical* self, CVectorPad* force);
-    u32 FUN_00408058();
+    void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* force) __asm__("FUN_003562c0");
+    u32 GetRandomNumber() __asm__("FUN_00408058");
     void FUN_00356288(f32 x, f32 y, f32 z, CPhysical* self);
-    s32 FUN_0024a2d0();
+    s32 FindPlayerVehicle() __asm__("FUN_0024a2d0");
     void FUN_0024a150(CVector* outPos);
     CVectorPad* FUN_0024a238();
     void FUN_00154c38(s32 soundId, const CVectorPad& pos, s32 unk);
-    void FUN_0045f378(char* dst, const char* fmt, ...);
+    void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     void FUN_0016b888(f32 x, f32 y, CVectorPad* pos, char* msg, s32 a4, s32 a5, s32 a6);
     void FUN_0028a270(s32 statId, s32 val);
     void FUN_00395190(void* modelInfo, u8* col1, u8* col2);
     void RwRenderStateSet(s32 a0, s32 a1) __asm__("FUN_00175198");
     void FUN_003c3e58(CEntity* self);
-    void FUN_0036d480(CEntity* target, CEntity** ref);
+    void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
     void FUN_00347c28(CPhysical* self);
     CMatrix* FUN_001fa7d0(CEntity* ped, u8 bone);
-    void FUN_0018fa50(CEntity* ent, s32 unk);
-    void FUN_0018f8f8(CEntity* ent);
+    void CWorld_Remove(CEntity* ent, s32 unk) __asm__("FUN_0018fa50");
+    void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
     void FUN_00196940(CEntity* ent);
     void FUN_00347ca0(CPhysical* self);
     void FUN_00472688(f32 x, f32 y, f32 z, CPlaceable* self);
@@ -197,10 +197,10 @@ CObject::~CObject() {
     if (m_pFire != NULL) {
         m_pFire->Extinguish();
     }
-    if (D_0048F548 == 0) {
+    if (gRadar == 0) {
         FUN_00471a48();
     }
-    FUN_001152e8(D_0048F548, 3, FUN_00472e20(D_00487AA4, this));
+    FUN_001152e8(gRadar, 3, FUN_00472e20(ms_pObjectPool, this));
     if (m_nRefModelIndex != -1) {
         CBaseModelInfo* modelInfo = (m_nRefModelIndex < CModelInfo::ms_numModelInfos)
             ? CModelInfo::ms_modelInfoPtrs[m_nRefModelIndex]
@@ -225,15 +225,15 @@ INCLUDE_ASM("asm/nonmatchings/object", FUN_00131248);
 #endif
 
 void* CObject::operator new(u32 sz) {
-    return FUN_00472e68(D_00487AA4);
+    return FUN_00472e68(ms_pObjectPool);
 }
 
 void* CObject::operator new(u32 sz, s32 handle) {
-    return FUN_00472f80(D_00487AA4, handle);
+    return FUN_00472f80(ms_pObjectPool, handle);
 }
 
 void CObject::operator delete(void* ptr) {
-    FUN_00472fb8(D_00487AA4, ptr);
+    FUN_00472fb8(ms_pObjectPool, ptr);
 }
 
 #ifdef NON_MATCHING
@@ -283,7 +283,7 @@ void CObject::Init() {
         m_nPhysicalFlags |= 0x400000000000000ULL;
     }
 
-    u8* modelInfo = (m_nModelIndex < D_004CD10C) ? (u8*)D_00486518[m_nModelIndex] : NULL;
+    u8* modelInfo = (m_nModelIndex < ms_numModelInfos) ? (u8*)ms_modelInfoPtrs[m_nModelIndex] : NULL;
     if (modelInfo[0x10] == 4) {
         m_bIsStreetLight = 1;
     }
@@ -352,12 +352,12 @@ void CObject::ProcessControl() {
         FUN_00347d20(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z, this);
         FUN_00347e78(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z,
                      buoyancyForce.x, buoyancyForce.y, buoyancyForce.z, this);
-        f32 damp = FUN_0044aa28(0.97f, D_004CD110);
+        f32 damp = FUN_0044aa28(0.97f, ms_fTimeStep);
         CVectorPad friction;
         friction.x = m_vecFrictionMoveSpeed.x * damp;
         friction.y = m_vecFrictionMoveSpeed.y * damp;
         friction.z = m_vecFrictionMoveSpeed.z * damp;
-        FUN_003562c0(this, &friction);
+        SetFrictionMoveSpeed(this, &friction);
         m_vecMoveSpeed.x *= damp;
         m_vecMoveSpeed.y *= damp;
         m_vecMoveSpeed.z *= damp;
@@ -365,7 +365,7 @@ void CObject::ProcessControl() {
 
     u16 mi = (u16)m_nModelIndex;
     if ((mi == D_0048A040[0x8A / 2] || mi == D_0048A040[0xBE / 2] || mi == D_0048A040[0xC0 / 2]) &&
-        m_bCollisionDamaged && m_bUsesCollision && (FUN_00408058() & 0x1F) == 10) {
+        m_bCollisionDamaged && m_bUsesCollision && (GetRandomNumber() & 0x1F) == 10) {
         m_bFlag9 = 0;
         m_bUsesCollision = 0;
         m_bFlag18 = 1;
@@ -388,12 +388,12 @@ void CObject::ProcessControl() {
         f32 speedSq = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                       m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
                       m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z;
-        f32 damp = FUN_0044aa28(1.0f - speedSq * 0.2f, D_004CD110);
+        f32 damp = FUN_0044aa28(1.0f - speedSq * 0.2f, ms_fTimeStep);
         CVectorPad friction;
         friction.x = m_vecFrictionMoveSpeed.x * damp;
         friction.y = m_vecFrictionMoveSpeed.y * damp;
         friction.z = m_vecFrictionMoveSpeed.z * damp;
-        FUN_003562c0(this, &friction);
+        SetFrictionMoveSpeed(this, &friction);
     }
 
     if (mi == D_0048A040[0xF4 / 2]) {
@@ -402,15 +402,15 @@ void CObject::ProcessControl() {
         if (vtable[0x14 / sizeof(IsVisibleFn)](this) == 0) {
             f32 xySpeed = sqrtf_inline(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                                        m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y);
-            f32 damp = FUN_0044aa28(0.95f, D_004CD110);
+            f32 damp = FUN_0044aa28(0.95f, ms_fTimeStep);
             CVectorPad friction;
             friction.x = m_vecFrictionMoveSpeed.x * damp;
             friction.y = m_vecFrictionMoveSpeed.y * damp;
             friction.pad = m_vecFrictionMoveSpeed.pad;
             friction.z = m_vecFrictionMoveSpeed.z + (xySpeed - sqrtf_inline(friction.x * friction.x + friction.y * friction.y));
-            FUN_003562c0(this, &friction);
+            SetFrictionMoveSpeed(this, &friction);
 
-            if (FUN_0024a2d0() == 0) {
+            if (FindPlayerVehicle() == 0) {
                 CVector playerPos;
                 FUN_0024a150(&playerPos);
                 f32 dx = playerPos.x - m_matrix.pos.x;
@@ -437,10 +437,10 @@ void CObject::ProcessControl() {
                             kick.x = sx * 0.4f;
                             kick.y = sy * 0.4f;
                             kick.z = 0.12f;
-                            FUN_003562c0(this, &kick);
+                            SetFrictionMoveSpeed(this, &kick);
                             FUN_00154c38(0x55, m_matrix.pos, 0);
-                            f32 r1 = (f32)(s32)((FUN_00408058() & 0xF) - 7) * 0.1f;
-                            f32 r2 = (f32)(s32)((FUN_00408058() & 0xF) - 7) * 0.1f;
+                            f32 r1 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
+                            f32 r2 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
                             m_vecMoveSpeed.x += r1;
                             m_vecMoveSpeed.y += r2;
                             m_vecMoveSpeed.z += 0.0f;
@@ -448,7 +448,7 @@ void CObject::ProcessControl() {
                                 m_nBeachballBounces++;
                             }
                             if (m_nBeachballBounces != 0) {
-                                FUN_0045f378(D_004FF1C8, D_0049B098, m_nBeachballBounces);
+                                FormatString(D_004FF1C8, D_0049B098, m_nBeachballBounces);
                                 CVectorPad msgPos = m_matrix.pos;
                                 FUN_0016b888(0.6f, 0.5f, &msgPos, D_004FF1C8, 0xFF, 0x32, 0);
                                 FUN_0028a270(0, m_nBeachballBounces);
@@ -465,12 +465,12 @@ void CObject::ProcessControl() {
                     bounce.y = m_vecFrictionMoveSpeed.y;
                     bounce.x = m_vecFrictionMoveSpeed.x;
                     bounce.z = (newZ > 0.2f) ? newZ : 0.2f;
-                    bounce.x += (f32)(s32)((FUN_00408058() & 7) - 3) * 0.01f;
-                    bounce.y += (f32)(s32)((FUN_00408058() & 7) - 3) * 0.01f;
-                    FUN_003562c0(this, &bounce);
+                    bounce.x += (f32)(s32)((GetRandomNumber() & 7) - 3) * 0.01f;
+                    bounce.y += (f32)(s32)((GetRandomNumber() & 7) - 3) * 0.01f;
+                    SetFrictionMoveSpeed(this, &bounce);
                     FUN_00154c38(0x55, m_matrix.pos, 0);
-                    f32 r1 = (f32)(s32)((FUN_00408058() & 0xF) - 7) * 0.1f;
-                    f32 r2 = (f32)(s32)((FUN_00408058() & 0xF) - 7) * 0.1f;
+                    f32 r1 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
+                    f32 r2 = (f32)(s32)((GetRandomNumber() & 0xF) - 7) * 0.1f;
                     m_vecMoveSpeed.x += r1;
                     m_vecMoveSpeed.y += r2;
                     m_vecMoveSpeed.z += 0.0f;
@@ -479,7 +479,7 @@ void CObject::ProcessControl() {
                         bounces = 0xFA;
                     }
                     m_nBeachballBounces = (u8)bounces;
-                    FUN_0045f378(D_004FF1C8, D_0049B098, bounces & 0xFF);
+                    FormatString(D_004FF1C8, D_0049B098, bounces & 0xFF);
                     CVectorPad msgPos = m_matrix.pos;
                     FUN_0016b888(0.6f, 0.5f, &msgPos, D_004FF1C8, 0xFF, 0x32, 0);
                     FUN_0028a270(0, m_nBeachballBounces);
@@ -503,7 +503,7 @@ void CObject::Render() {
     if (m_nRefModelIndex != -1 && ObjectCreatedBy == 3) {
         bool isLight = m_bIsLightObject;
         if (isLight) {
-            void* mi = (m_nRefModelIndex < D_004CD10C) ? D_00486518[m_nRefModelIndex] : NULL;
+            void* mi = (m_nRefModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[m_nRefModelIndex] : NULL;
             FUN_00395190(mi, m_aColIndices1, m_aColIndices2);
         }
     }
@@ -521,7 +521,7 @@ CEntity* CObject::AttachToEntity(CEntity* entity, CVector* offset, u8 bone) {
     }
     m_pAttachedTo = entity;
     m_nAttachBone = bone;
-    FUN_0036d480(entity, &m_pAttachedTo);
+    CEntity_RegisterReference(entity, &m_pAttachedTo);
     m_objectPlaceable.m_matrix = m_matrix;
     if (m_objectPlaceable.m_pMatrix != NULL) {
         m_objectPlaceable.m_pMatrix->right.x = m_objectPlaceable.m_matrix.right.x;
@@ -582,9 +582,9 @@ void CObject::UpdateAttach() {
         worldPos.z = mat.right.z * m_objectPlaceable.m_matrix.pos.x + mat.up.z * m_objectPlaceable.m_matrix.pos.y + mat.at.z * m_objectPlaceable.m_matrix.pos.z + boneMat->pos.z;
         CPhysical* pAttachedTo = (CPhysical*)((CPed*)target)->m_attachedTo;
         if (pAttachedTo != NULL && pAttachedTo->m_nFlags1_3 == 2) {
-            worldPos.z += D_004CD110 * pAttachedTo->m_vecFrictionMoveSpeed.z;
-            worldPos.x += D_004CD110 * pAttachedTo->m_vecFrictionMoveSpeed.x;
-            worldPos.y += D_004CD110 * pAttachedTo->m_vecFrictionMoveSpeed.y;
+            worldPos.z += ms_fTimeStep * pAttachedTo->m_vecFrictionMoveSpeed.z;
+            worldPos.x += ms_fTimeStep * pAttachedTo->m_vecFrictionMoveSpeed.x;
+            worldPos.y += ms_fTimeStep * pAttachedTo->m_vecFrictionMoveSpeed.y;
         }
     } else {
         mat.right.x = target->m_matrix.right.x;
@@ -601,7 +601,7 @@ void CObject::UpdateAttach() {
         worldPos.z = mat.right.z * m_objectPlaceable.m_matrix.pos.x + mat.up.z * m_objectPlaceable.m_matrix.pos.y + mat.at.z * m_objectPlaceable.m_matrix.pos.z + target->m_matrix.pos.z;
     }
 
-    FUN_0018fa50(this, 2);
+    CWorld_Remove(this, 2);
     m_matrix.right.x = mat.right.x * m_objectPlaceable.m_matrix.right.x + mat.up.x * m_objectPlaceable.m_matrix.right.y + mat.at.x * m_objectPlaceable.m_matrix.right.z;
     m_matrix.right.y = mat.right.y * m_objectPlaceable.m_matrix.right.x + mat.up.y * m_objectPlaceable.m_matrix.right.y + mat.at.y * m_objectPlaceable.m_matrix.right.z;
     m_matrix.right.z = mat.right.z * m_objectPlaceable.m_matrix.right.x + mat.up.z * m_objectPlaceable.m_matrix.right.y + mat.at.z * m_objectPlaceable.m_matrix.right.z;
@@ -628,11 +628,11 @@ void CObject::UpdateAttach() {
         m_pMatrix->pos.y = m_matrix.pos.y;
         m_pMatrix->pos.z = m_matrix.pos.z;
     }
-    FUN_0018f8f8(this);
+    CWorld_Add(this);
     u32 targetType = m_pAttachedTo->m_nFlags1_3;
     if (targetType == 2 || targetType == 4 || targetType == 3) {
         CPhysical* phys = (CPhysical*)m_pAttachedTo;
-        FUN_003562c0(this, &phys->m_vecFrictionMoveSpeed);
+        SetFrictionMoveSpeed(this, &phys->m_vecFrictionMoveSpeed);
         CPhysical* phys2 = (CPhysical*)m_pAttachedTo;
         m_vecMoveSpeed = phys2->m_vecMoveSpeed;
     }
@@ -740,7 +740,7 @@ bool CObject::SpecialObjectDamage(f32 amount, bool bFromExplosion) {
         CVectorPad pos = m_matrix.pos;
         DoDamageEffect((CVector*)&pos, 1);
         BreakObject();
-        FUN_0018fa50(this, 1);
+        CWorld_Remove(this, 1);
         FUN_00196940(this);
         typedef void (*DtorFn)(CObject*, s32);
         DtorFn dtor = ((DtorFn*)m_vtable)[4];
@@ -798,15 +798,15 @@ INCLUDE_ASM("asm/nonmatchings/object", FUN_001330d0);
 #endif
 
 void CObject::RefModelInfo(s32 modelId) {
-    s32* maxModel = &D_004CD10C;
+    s32* maxModel = &ms_numModelInfos;
     m_nRefModelIndex = (s16)modelId;
     __asm__ volatile("" : : : "memory");
-    void* mi = (modelId < *maxModel) ? D_00486518[modelId] : NULL;
+    void* mi = (modelId < *maxModel) ? ms_modelInfoPtrs[modelId] : NULL;
     FUN_001ceb00(mi);
 }
 
 void CObject::Teleport(const CVector& vecPos) {
-    FUN_0018fa50(this, 2);
+    CWorld_Remove(this, 2);
     FUN_00472688(vecPos.x, vecPos.y, vecPos.z, this);
     if (m_pMatrix != NULL) {
         m_pMatrix->right.x = m_matrix.right.x;
@@ -823,7 +823,7 @@ void CObject::Teleport(const CVector& vecPos) {
         m_pMatrix->pos.z = m_matrix.pos.z;
     }
     FUN_003c3208(this);
-    FUN_0018f8f8(this);
+    CWorld_Add(this);
 }
 
 static inline CObject* GetObjectSlot(CPool* pool, s32 i) {
@@ -834,12 +834,12 @@ static inline CObject* GetObjectSlot(CPool* pool, s32 i) {
 }
 
 void CObject::DeleteAllTempObjects() {
-    CPool* pool = D_00487AA4;
+    CPool* pool = ms_pObjectPool;
     s32 size = pool->m_nSize;
     for (s32 i = 0; i < size; i++) {
         CObject* obj = GetObjectSlot(pool, i);
         if (obj != NULL && obj->ObjectCreatedBy == 3) {
-            FUN_0018fa50(obj, 1);
+            CWorld_Remove(obj, 1);
             typedef void (*DtorFn)(CObject*, s32);
             DtorFn dtor = *(DtorFn*)((u8*)obj->m_vtable + 0x10);
             dtor(obj, 3);
@@ -848,12 +848,12 @@ void CObject::DeleteAllTempObjects() {
 }
 
 void CObject::DeleteAllMissionObjects() {
-    CPool* pool = D_00487AA4;
+    CPool* pool = ms_pObjectPool;
     s32 size = pool->m_nSize;
     for (s32 i = 0; i < size; i++) {
         CObject* obj = GetObjectSlot(pool, i);
         if (obj != NULL && obj->ObjectCreatedBy == 2) {
-            FUN_0018fa50(obj, 1);
+            CWorld_Remove(obj, 1);
             typedef void (*DtorFn)(CObject*, s32);
             DtorFn dtor = *(DtorFn*)((u8*)obj->m_vtable + 0x10);
             dtor(obj, 3);
@@ -864,7 +864,7 @@ void CObject::DeleteAllMissionObjects() {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CObject::DeleteAllTempObjectsInArea(const CVector& point, f32 fRadius) {
-    CPool* pool = D_00487AA4;
+    CPool* pool = ms_pObjectPool;
     s32 size = pool->m_nSize;
     for (s32 i = 0; i < size; i++) {
         CObject* obj = GetObjectSlot(pool, i);
@@ -874,7 +874,7 @@ void CObject::DeleteAllTempObjectsInArea(const CVector& point, f32 fRadius) {
             f32 dy = point.y - pos.y;
             f32 dz = point.z - pos.z;
             if (dx * dx + dy * dy + dz * dz < fRadius * fRadius) {
-                FUN_0018fa50(obj, 1);
+                CWorld_Remove(obj, 1);
                 typedef void (*DtorFn)(CObject*, s32);
                 DtorFn dtor = *(DtorFn*)((u8*)obj->m_vtable + 0x10);
                 dtor(obj, 3);
@@ -902,10 +902,10 @@ bool IsObjectInPool(CObject* pObject) {
     if (pObject == NULL) {
         isValid = false;
     } else {
-        s32 index = FUN_00473000(D_00487AA4, pObject);
+        s32 index = FUN_00473000(ms_pObjectPool, pObject);
         isValid = false;
         if (index >= 0) {
-            isValid = index <= D_00487AA4->m_nSize;
+            isValid = index <= ms_pObjectPool->m_nSize;
         }
     }
     return isValid;

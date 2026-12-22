@@ -60,10 +60,10 @@ extern "C" {
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
 
     s32* FUN_00255168(CRunningScript* script, u32* pIp, s16 type);
-    void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, s32* params);
-    void FUN_00254f70(CRunningScript* script, u32* pIp, s16 count);
-    u32 FUN_00408058(void);
-    f32 FUN_004080b8(void);
+    void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
+    void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
     f32 FUN_0044a2d0(f32 x);
     f32 FUN_0044a0e0(f32 x);
     f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
@@ -85,12 +85,12 @@ extern "C" {
 
 s64 FUN_00100080(CRunningScript* script) {
     s32* ptr = FUN_00255168(script, &script->m_nIp, 2);
-    *ptr = FUN_00408058() & 0xFFFF;
+    *ptr = GetRandomNumber() & 0xFFFF;
     return 0;
 }
 
 s64 FUN_001000c0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     register f32 x asm("$f0") = GET_FLOAT_PARAM(0);
     register CRunningScript* a0 asm("$4") = script;
     register u32* a1 asm("$5") = &script->m_nIp;
@@ -100,7 +100,7 @@ s64 FUN_001000c0(CRunningScript* script) {
     register s32 bits asm("$3");
     __asm__("mfc1 %0,%1" : "=r"(bits) : "f"(r));
     ScriptParams[0] = bits;
-    FUN_00254f70(a0, a1, a2);
+    CRunningScript_StoreParameters(a0, a1, a2);
     return 0;
 }
 __asm__(".balign 8\n");
@@ -110,22 +110,22 @@ __asm__(".balign 8\n");
 // COMMAND_GENERATE_RANDOM_FLOAT_IN_RANGE
 s64 GenerateRandomFloatInRange(CRunningScript* script) __asm__("FUN_00100138");
 s64 GenerateRandomFloatInRange(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     f32 minVal = GET_FLOAT_PARAM(0);
     f32 maxVal = GET_FLOAT_PARAM(1);
-    f32 random = FUN_004080b8();
+    f32 random = RandFloat01();
     SetFloatParam(0, minVal + (maxVal - minVal) * random);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
 s64 FUN_00100138(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     f32 lo = GET_FLOAT_PARAM(0);
     f32 hi = GET_FLOAT_PARAM(1);
-    f32 r = FUN_004080b8();
+    f32 r = RandFloat01();
     SetFloatParam(0, lo + (hi - lo) * r);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #endif
@@ -135,51 +135,51 @@ s64 FUN_00100138(CRunningScript* script) {
 // COMMAND_GENERATE_RANDOM_INT_IN_RANGE
 s64 GenerateRandomIntInRange(CRunningScript* script) __asm__("FUN_001001d0");
 s64 GenerateRandomIntInRange(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     s32 minVal = GET_INT_PARAM(0);
     s32 maxVal = GET_INT_PARAM(1);
-    u32 random = FUN_00408058();
+    u32 random = GetRandomNumber();
     GET_INT_PARAM(0) = minVal + (s32)(((u64)random * (u64)(s64)(maxVal - minVal)) >> 31);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
 s64 FUN_001001d0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     s32 minVal = GET_INT_PARAM(0);
     s32 maxVal = GET_INT_PARAM(1);
-    u32 r = FUN_00408058();
+    u32 r = GetRandomNumber();
     ScriptParams[0] = minVal + (s32)(((u64)r * (u64)(s64)(maxVal - minVal)) >> 31);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #endif
 
 s64 FUN_00100278(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     SetFloatParam(0, FUN_0044a2d0(GET_FLOAT_PARAM(0) * 0.017453294f));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_001002f8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     SetFloatParam(0, FUN_0044a0e0(GET_FLOAT_PARAM(0) * 0.017453294f));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_00100378(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     SetFloatParam(0, GET_FLOAT_PARAM(0) * (10.0f / 3.0f));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_001003f0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     ScriptParams[0] = (s32)((f32)ScriptParams[0] * (10.0f / 3.0f));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
@@ -188,7 +188,7 @@ s64 FUN_001003f0(CRunningScript* script) {
 // COMMAND_GET_DISTANCE_BETWEEN_2D_POINTS
 s64 GetDistanceBetween2DPoints(CRunningScript* script) __asm__("FUN_00100470");
 s64 GetDistanceBetween2DPoints(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     CVector2D v1;
     v1.x = GET_FLOAT_PARAM(0);
     v1.y = GET_FLOAT_PARAM(1);
@@ -197,7 +197,7 @@ s64 GetDistanceBetween2DPoints(CRunningScript* script) {
     v2.y = GET_FLOAT_PARAM(3);
     CVector2D diff = v1 - v2;
     SetFloatParam(0, diff.Magnitude());
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
@@ -205,7 +205,7 @@ s64 GetDistanceBetween2DPoints(CRunningScript* script) {
 // COMMAND_GET_DISTANCE_BETWEEN_3D_POINTS
 s64 GetDistanceBetween3DPoints(CRunningScript* script) __asm__("FUN_00100530");
 s64 GetDistanceBetween3DPoints(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 6, ScriptParams);
     CVectorPad v1;
     v1.x = GET_FLOAT_PARAM(0);
     v1.y = GET_FLOAT_PARAM(1);
@@ -216,7 +216,7 @@ s64 GetDistanceBetween3DPoints(CRunningScript* script) {
     v2.z = GET_FLOAT_PARAM(5);
     CVectorPad diff = v1 - v2;
     SetFloatParam(0, diff.Magnitude());
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -230,22 +230,22 @@ INCLUDE_ASM("asm/nonmatchings/script_math", FUN_00100530);
 // COMMAND_GET_DOT_PRODUCT_2D
 s64 GetDotProduct2D(CRunningScript* script) __asm__("FUN_00100628");
 s64 GetDotProduct2D(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     CVector2D v1(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1));
     CVector2D v2(GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3));
     SetFloatParam(0, DotProduct2D(v1, v2));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
 s64 FUN_00100628(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     f32 x1 = GET_FLOAT_PARAM(0);
     f32 y1 = GET_FLOAT_PARAM(1);
     f32 x2 = GET_FLOAT_PARAM(2);
     f32 y2 = GET_FLOAT_PARAM(3);
     SetFloatParam(0, DotProduct2D(CVector2D(x1, y1), CVector2D(x2, y2)));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #endif
@@ -255,7 +255,7 @@ s64 FUN_00100628(CRunningScript* script) {
 // COMMAND_GET_DOT_PRODUCT
 s64 GetDotProduct(CRunningScript* script) __asm__("FUN_001006c8");
 s64 GetDotProduct(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 6, ScriptParams);
     CVector v1;
     v1.x = GET_FLOAT_PARAM(0);
     v1.y = GET_FLOAT_PARAM(1);
@@ -265,12 +265,12 @@ s64 GetDotProduct(CRunningScript* script) {
     v2.y = GET_FLOAT_PARAM(4);
     v2.z = GET_FLOAT_PARAM(5);
     SetFloatParam(0, DotProduct(v1, v2));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #else
 s64 FUN_001006c8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 6, ScriptParams);
     CVectorPad v1;
     v1.x = GET_FLOAT_PARAM(0);
     v1.y = GET_FLOAT_PARAM(1);
@@ -280,39 +280,39 @@ s64 FUN_001006c8(CRunningScript* script) {
     v2.y = GET_FLOAT_PARAM(4);
     v2.z = GET_FLOAT_PARAM(5);
     SetFloatParam(0, DotProduct(v1, v2));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 #endif
 
 s64 FUN_00100780(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     SetFloatParam(0, FUN_003690b0(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3)));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_00100808(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     register s32 result asm("$3");
     result = ScriptParams[1];
     result |= ScriptParams[0];
     ScriptParams[1] = result;
     ScriptParams[0] = result;
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_00100888(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     ScriptParams[0] = (ScriptParams[1] &= ~ScriptParams[0]);
-    FUN_00254f70(script, &script->m_nIp, 1);
+    CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_00100908(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     if ((ScriptParams[1] & ScriptParams[0]) != 0) {
         script->UpdateCompareFlag(true);
     } else {

@@ -21,9 +21,9 @@ extern "C" {
     extern const char D_004B9508[];
     extern const char D_004B9528[];
 
-    void* FUN_002bd148(s32);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* FUN_002bd178(s32);
-    void FUN_002bd1a8(void*);
+    void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_002bd1d8(void*);
     void FUN_002e09d8(TiXmlString*, const char*);
     void FUN_002e0a78(TiXmlString*, const char*);
@@ -95,7 +95,7 @@ extern "C" void FUN_00387868(void* self, u32 flags) {
         FUN_002bd1d8(*(void**)self);
     }
     if (flags & 1) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 
@@ -128,7 +128,7 @@ extern "C" void FUN_00387930(TiXmlNode* self, u32 flags) {
     FUN_00476180(&self->value);
     self->base.vtbl = D_00490078;
     if (flags & 1) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 #else
@@ -285,7 +285,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00387fd8);
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00388140);
 
 extern "C" TiXmlElement* FUN_00388210(TiXmlElement* self) {
-    TiXmlElement* clone = FUN_00387d08((TiXmlElement*)FUN_002bd148(sizeof(TiXmlElement)), TiXmlString_cstr(&self->node.value));
+    TiXmlElement* clone = FUN_00387d08((TiXmlElement*)AllocMemory(sizeof(TiXmlElement)), TiXmlString_cstr(&self->node.value));
     if (clone == 0) {
         return 0;
     }
@@ -354,7 +354,7 @@ extern "C" void FUN_003885f0(TiXmlDocument* self, TiXmlDocument* copy) {
 }
 
 extern "C" TiXmlDocument* FUN_00388680(TiXmlDocument* self) {
-    TiXmlDocument* clone = (TiXmlDocument*)FUN_002bd148(sizeof(TiXmlDocument));
+    TiXmlDocument* clone = (TiXmlDocument*)AllocMemory(sizeof(TiXmlDocument));
     clone = FUN_00388288(clone);
     if (clone == 0) {
         return 0;
@@ -391,7 +391,7 @@ extern "C" void FUN_003888f0(void* a0, void* a1) {
 __asm__(".balign 8\n");
 
 extern "C" TiXmlNode* FUN_00388910(TiXmlNode* self) {
-    TiXmlNode* clone = (TiXmlNode*)FUN_002bd148(sizeof(TiXmlNode));
+    TiXmlNode* clone = (TiXmlNode*)AllocMemory(sizeof(TiXmlNode));
     FUN_003878b8(clone, 2);
     clone->base.vtbl = D_00491208;
     if (clone == 0) {
@@ -412,7 +412,7 @@ extern "C" void FUN_00388998(void* a0, void* a1) {
 __asm__(".balign 8\n");
 
 extern "C" TiXmlNode* FUN_003889b8(TiXmlNode* self) {
-    TiXmlNode* clone = (TiXmlNode*)FUN_002bd148(sizeof(TiXmlNode));
+    TiXmlNode* clone = (TiXmlNode*)AllocMemory(sizeof(TiXmlNode));
     const char* empty = D_004B9330;
     FUN_003878b8(clone, 4);
     clone->base.vtbl = D_00490040;
@@ -436,7 +436,7 @@ extern "C" void FUN_00388b68(TiXmlDeclaration* self, TiXmlDeclaration* copy) {
 }
 
 extern "C" TiXmlDeclaration* FUN_00388bc0(TiXmlDeclaration* self) {
-    TiXmlDeclaration* clone = (TiXmlDeclaration*)FUN_002bd148(sizeof(TiXmlDeclaration));
+    TiXmlDeclaration* clone = (TiXmlDeclaration*)AllocMemory(sizeof(TiXmlDeclaration));
     FUN_003878b8(&clone->node, 5);
     clone->node.base.vtbl = D_004911E8;
     TiXmlString_init(&clone->version);
@@ -462,7 +462,7 @@ extern "C" void FUN_00388cc8(void* a0, void* a1) {
 __asm__(".balign 8\n");
 
 extern "C" TiXmlNode* FUN_00388ce8(TiXmlNode* self) {
-    TiXmlNode* clone = (TiXmlNode*)FUN_002bd148(sizeof(TiXmlNode));
+    TiXmlNode* clone = (TiXmlNode*)AllocMemory(sizeof(TiXmlNode));
     FUN_003878b8(clone, 3);
     clone->base.vtbl = D_004911C8;
     if (clone == 0) {
@@ -496,7 +496,7 @@ extern "C" void FUN_00388dc0(TiXmlAttributeSet* self, u32 flags) {
     FUN_00476180(&self->sentinel.name);
     self->sentinel.base.vtbl = D_00490078;
     if (flags & 1) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 

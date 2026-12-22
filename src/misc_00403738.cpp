@@ -14,17 +14,17 @@ extern u32 D_00491D78;
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
 
 extern u32 D_00481CD4;
-extern u8* D_0048F374;
+extern u8* TheHud __asm__("D_0048F374");
 
 void FUN_003a30c0();
-void* FUN_002bd148(s32 size);
-void FUN_002bd1a8();
+void* AllocMemory(s32 size) __asm__("FUN_002bd148");
+void FreeMemory() __asm__("FUN_002bd1a8");
 void FUN_003a36b0();
 void FUN_003a3738();
 void FUN_003a4088(void* param_1, void* param_2);
 void FUN_003a4250(void* param_1, void* param_2);
 void FUN_003a4288(void* param_1, s32 param_2);
-void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, s32* params);
+void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
 void FUN_00256548(s32 param_1, CRunningScript* script);
 void FUN_0017c438(s32 param_1, f32 x, f32 y, f32 z);
 void FUN_0017c4e0();
@@ -72,7 +72,7 @@ CMatrix* FUN_004037e8(CMatrix* m) {
 
 void FUN_00403820(void* param_1, u32 param_2) {
     if (param_2 & 1) {
-        FUN_002bd1a8();
+        FreeMemory();
     }
 }
 
@@ -105,7 +105,7 @@ void* FUN_00404008(void* param_1, void* param_2);
 void* FUN_00403930(void* param_1) {
     FUN_003a36b0();
     *(u32*)((u8*)param_1 + 0x84) = (u32)&D_00491C38;
-    *(void**)((u8*)param_1 + 0x88) = FUN_00404008(FUN_002bd148(0x190), param_1);
+    *(void**)((u8*)param_1 + 0x88) = FUN_00404008(AllocMemory(0x190), param_1);
     return param_1;
 }
 #else
@@ -243,24 +243,24 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004053b0);
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004054d0);
 
 s32 FUN_00405620(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     FUN_00256548(ScriptParams[0], script);
     return 0;
 }
 
 s32 FUN_00405670(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    if (D_0048F374 == NULL) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031f3f0(D_0048F374, (s16)ScriptParams[0]);
+    FUN_0031f3f0(TheHud, (s16)ScriptParams[0]);
     return 0;
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_004056d0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] != 0) {
         D_00481CD4 = 1;
     } else {
@@ -275,7 +275,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004056d0);
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405728);
 
 s32 FUN_004057a8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
     FUN_0017c438(0, *(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1], *(f32*)&ScriptParams[2]);
     return 0;
 }
@@ -313,13 +313,13 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405fa8);
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004060a8);
 
 s32 FUN_004061f8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     FUN_00256548(ScriptParams[0], script);
     return 0;
 }
 
 s32 FUN_00406248(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     FUN_00167d78((u8)ScriptParams[0]);
     return 0;
 }
@@ -327,11 +327,11 @@ s32 FUN_00406248(CRunningScript* script) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_00406288(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    if (D_0048F374 == NULL) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    *(s32*)(D_0048F374 + 0x2C20) = ScriptParams[0];
+    *(s32*)(TheHud + 0x2C20) = ScriptParams[0];
     return 0;
 }
 #else
@@ -348,8 +348,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004063b8);
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004064a0);
 
 s32 FUN_00406518(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    D_006F44D0.Cams[D_006F44D0.ActiveCam].m_fUnk80 = *(f32*)&ScriptParams[0];
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    TheCamera.Cams[TheCamera.ActiveCam].m_fUnk80 = *(f32*)&ScriptParams[0];
     return 0;
 }
 

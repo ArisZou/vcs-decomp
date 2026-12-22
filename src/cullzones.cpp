@@ -11,7 +11,7 @@ extern "C" {
     extern u32 D_004CD684;
     extern s32 D_004CD688;
     extern s32 D_004CD68C;
-    extern u32 D_004CD124;
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern s32 D_0048A5C8;
 
     void FUN_0024a150(CVectorPad* out);
@@ -50,7 +50,7 @@ void CCullZones_Init(s32 numZones, CCullZone* zones) {
 }
 
 void CCullZones_Update(void) {
-    switch (D_004CD124 & 7) {
+    switch (m_FrameCounter & 7) {
     case 2: {
         const CVectorPad* gameCamPos = GetGameCamPosition(&TheCamera);
         CVectorPad pos(*gameCamPos);

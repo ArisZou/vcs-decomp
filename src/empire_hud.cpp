@@ -69,7 +69,7 @@ CEmpireHudNetObject* EmpireHudNetObject_Init(CEmpireHudNetObject* self) {
     for (s32 i = 3; i >= 0; i--) {
         self->m_aUnkF8[i] = 0;
     }
-    CEmpireHudObject* hudObject = static_cast<CEmpireHudObject*>(FUN_002bd148(sizeof(CEmpireHudObject)));
+    CEmpireHudObject* hudObject = static_cast<CEmpireHudObject*>(AllocMemory(sizeof(CEmpireHudObject)));
     self->m_pHudObject = EmpireHudObject_Init(hudObject, self);
     return self;
 }
@@ -86,7 +86,7 @@ CEmpireHudNetObject* EmpireHudNetObject_InitWithSource(CEmpireHudNetObject* self
     for (s32 i = 3; i >= 0; i--) {
         self->m_aUnkF8[i] = 0;
     }
-    CEmpireHudObject* hudObject = static_cast<CEmpireHudObject*>(FUN_002bd148(sizeof(CEmpireHudObject)));
+    CEmpireHudObject* hudObject = static_cast<CEmpireHudObject*>(AllocMemory(sizeof(CEmpireHudObject)));
     self->m_pHudObject = EmpireHudObject_Init(hudObject, self);
     FUN_00103290(self);
     CNetMarkerId markerId = self->m_markerId0A;
@@ -189,7 +189,7 @@ s32 EmpireHudNetObject_ProcessStateUpdate(CEmpireHudNetObject* self, CEmpireHudN
         CNetMarkerId markerId = *idA;
         CEmpireHudNetState* state = static_cast<CEmpireHudNetState*>(FUN_0038e9f8(self, &markerId, NULL));
         u32 diff[8];
-        FUN_0045cfb8(diff, -1, sizeof(diff));
+        ZeroMemory(diff, -1, sizeof(diff));
         EmpireHudWriteStatePacket(self, packet, state, diff);
         return 1;
     } else {
@@ -211,7 +211,7 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001034c8);
 // Logic-verified against SLUS_215.90
 s32 EmpireHudNetObject_WriteStateDelta(CEmpireHudNetObject* self, CEmpireHudNetPacket* packet, const CEmpireHudNetState* stateA, const CEmpireHudNetState* stateB, s32 seqDelta) {
     u32 diff[8];
-    FUN_0045cfb8(diff, 0, sizeof(diff));
+    ZeroMemory(diff, 0, sizeof(diff));
     EmpireHudCompareStates(self, stateA, stateB, seqDelta, diff);
     EmpireHudWriteStatePacket(self, packet, stateA, diff);
     return 1;
@@ -319,7 +319,7 @@ extern "C" void func_00103C40(void) {
 static inline void RotateEmpireHudFrame(CObjectPlaceable& mat, CEmpireHudFrame* frame, f32 angle) {
     if (frame != NULL) {
         if (mat.m_pMatrix != NULL && mat.m_bOwnsMatrix) {
-            FUN_002c04c8(mat.m_pMatrix);
+            DestroyRwMatrix(mat.m_pMatrix);
         }
         mat.m_bOwnsMatrix = 0;
         mat.m_matrix = frame->m_matrix;
@@ -399,7 +399,7 @@ void EmpireHudObject_ProcessUpdate(CEmpireHudObject* self) {
 
         f32 wheelRot = FUN_003e6b68(vehMi->m_wheelScale * 0.5f, 0, &wheelDir.x, &ptVel.x);
         state->m_afUnk108[0] = wheelRot;
-        state->m_afUnkE8[0] += wheelRot * D_004CD110;
+        state->m_afUnkE8[0] += wheelRot * ms_fTimeStep;
     }
 
     RotateEmpireHudFrame(mat, netObj->m_pFrameEC, state->m_aUnk2A0[2]);
@@ -424,7 +424,7 @@ CEmpireHudList* EmpireHudList_Init(CEmpireHudList* self) {
     FUN_003a57c8(D_00499148);
 
     for (s32 i = 0; i < 10; i++) {
-        EmpireHudEntry* entry = static_cast<EmpireHudEntry*>(FUN_002bd148(sizeof(EmpireHudEntry)));
+        EmpireHudEntry* entry = static_cast<EmpireHudEntry*>(AllocMemory(sizeof(EmpireHudEntry)));
         entry->m_nUnk00 = 0;
         entry->m_nX = 0;
         entry->m_nY = 0;
@@ -550,10 +550,10 @@ void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry
     textRect.top = static_cast<f32>(entry->m_nY + sub->m_nUnk10);
     textRect.bottom = textRect.top + FUN_003f4138();
 
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(0x1388));
+    if (gTextObject == NULL) {
+        gTextObject = CText_Construct(AllocMemory(0x1388));
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, sub->m_pStr04);
+    void* text = Text_Get(gTextObject, sub->m_pStr04);
 
     if (sub->m_nUnk24 == 1) {
         textRect.left = static_cast<f32>(sub->m_nUnk0C + entry->m_nX);
@@ -585,16 +585,16 @@ void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, E
         return;
     }
     if (sub->m_nCount29 == 0) {
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(0x1388));
+        if (gTextObject == NULL) {
+            gTextObject = CText_Construct(AllocMemory(0x1388));
         }
-        void* text = FUN_003fb1a8(D_0048A2A0, sub->m_pStr04);
+        void* text = Text_Get(gTextObject, sub->m_pStr04);
         FUN_003f3d10(text, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
     } else {
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(0x1388));
+        if (gTextObject == NULL) {
+            gTextObject = CText_Construct(AllocMemory(0x1388));
         }
-        void* text = FUN_003fb1a8(D_0048A2A0, sub->m_pStr04);
+        void* text = Text_Get(gTextObject, sub->m_pStr04);
         u16 buf[256];
         EmpireHudList_FormatText(self, text, buf, sub);
         FUN_003f3d10(buf, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
@@ -905,7 +905,7 @@ void EmpireHudList_DrawPaddedRect(CEmpireHudList* self, const CRect* rect, s32 p
     CRGBA col;
     f32 fpad = static_cast<f32>(pad);
     FUN_002bf1d8(rect->left - fpad, rect->bottom + fpad, rect->right + fpad, rect->top - fpad, &paddedRect);
-    FUN_003287d8(&col, rgba->r, rgba->g, rgba->b, rgba->a);
+    SetRGBA(&col, rgba->r, rgba->g, rgba->b, rgba->a);
     FUN_003e0b10(&paddedRect, &col, 1);
 }
 #else
@@ -935,7 +935,7 @@ void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* en
     FUN_003dfbc8(&sprite, static_cast<char*>(sub->m_pStr04));
 
     CRGBA col;
-    FUN_003287d8(&col, sub->m_cUnk20.r, sub->m_cUnk20.g, sub->m_cUnk20.b, sub->m_cUnk20.a);
+    SetRGBA(&col, sub->m_cUnk20.r, sub->m_cUnk20.g, sub->m_cUnk20.b, sub->m_cUnk20.a);
     FUN_003dff20(&sprite, &rect, &col);
     FUN_003a5b68();
     FUN_003dfb68(&sprite, 2);

@@ -29,7 +29,7 @@ extern "C" {
     s32 FUN_003ea5d0(void* self);
     void FUN_00134528(CAutomobile* self, u32 modelIndex);
     void FUN_001345a0(CAutomobile* self);
-    void* FUN_002bd148(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* FUN_001778a8(void* ptr);
     void FUN_001072b8(void* clump, void* nodes);
     u8* FUN_001b50b0(void* frame);
@@ -52,12 +52,12 @@ extern "C" {
     void FUN_0010e320(u32 addr, u8 val);
     void FUN_001d7940(f32 dt, void* ped, s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk5);
     void* FUN_003f3968(void* veh, s32 idx);
-    void FUN_0018fa50(void* ent, s32 unk);
+    void CWorld_Remove(void* ent, s32 unk) __asm__("FUN_0018fa50");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     f32 FUN_0044a0e0(f32 angle);
     f32 FUN_0044a2d0(f32 angle);
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
-    void FUN_0018f8f8(void* ent);
+    void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     f32 FUN_002f4608(void* door);
     s32 FUN_003f47a0(void* dmg, s32 wheel);
     void FUN_003f4790(void* dmg, s32 wheel, s32 status);
@@ -74,10 +74,10 @@ extern "C" {
     void FUN_002c01f8(void* rwObj, u32 cb, s32 data);
     void FUN_00394210(void);
     s32 FUN_0026af98(void* veh);
-    CVehicle* FUN_0024a2d0(void);
-    CEntity* FUN_0024a430(void);
+    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+    CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_002792c0(s32 type, s32 entityType, void* entity, void* criminal, s32 time);
-    void FUN_002c04c8(void* unk);
+    void DestroyRwMatrix(void* unk) __asm__("FUN_002c04c8");
     void FUN_002379e0(void* player, s32 unk);
     void D_00394158(void);
     void FUN_00394b40(void);
@@ -85,14 +85,14 @@ extern "C" {
     void FUN_0046fe00(void);
     void FUN_00225148(f32 blendDelta, void* animMgr, void* clump, s32 animGroup, s32 animId);
     f32 FUN_00369178(f32 angle);
-    void FUN_003562c0(CPhysical* phys, const CVectorPad* speed);
+    void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* speed) __asm__("FUN_003562c0");
     void FUN_002f40b0(CDoor* door, CVehicle* veh);
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
     CAnimBlendAssociation* FUN_00219438(void* ped);
     void FUN_003f3718(CVehicle* veh, s32 handbrake);
     void FUN_00237c30(void* ped);
     s32 FUN_00460530(void (*dtor)(void), void* obj);
-    void FUN_0045cfb8(void* dst, s32 val, s32 size);
+    void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
     void* FUN_0019b298(void* node);
     void FUN_0039ec18(void* atomic);
     void FUN_003eee30(void* veh, void* atomic, s32 alpha);
@@ -100,7 +100,7 @@ extern "C" {
     void FUN_001e9040(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e);
     void FUN_001e9078(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 frame, s32 lifeSpan = 0);
     void* FUN_002bd178(s32 size);
-    void* FUN_002852a8(s32 pad);
+    void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_002852c0(void* pad);
     void FUN_0035aeb8(u16* p, void* veh);
     u32 FUN_001ce738(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha);
@@ -108,7 +108,7 @@ extern "C" {
     s64 FUN_00443bc8(u32 a, s32 b);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 bTouchingWater);
     s32 FUN_002b8ed0(CAutomobile* self, CColModel* col1, CEntity* ent, CColModel* col2, CColPoint* colpoints, CColPoint* wheelColPoints, f32* wheelSuspHeights);
-    void FUN_0036d480(CEntity* target, CEntity** ref);
+    void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
     void FUN_0034a930(CEntity* self, CEntity* other);
     CVectorPad* FUN_0024a238(void);
     void FUN_002d16a8(f32 t, CAutoPilot* ap, CVectorPad* outPos, CVector* outSpeed);
@@ -132,7 +132,7 @@ extern "C" {
     void FUN_002e56d8(u32 atomic, s32 flag);
     void FUN_003c2b88(CEntity* entity, void* rwObj);
     void FUN_00133258(CObject* obj, s32 modelId);
-    s32 FUN_0030c984(f32 val);
+    s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     s32 FUN_003c42c0(CEntity* ent);
     s32 FUN_00285600(void* pad, s32 flag);
     s32 FUN_00285f70(void* pad);
@@ -193,14 +193,14 @@ extern f32 D_00481A40;
 extern f32 D_004DE2B0[];
 extern f32 D_004DE2C0[];
 
-extern void* D_0048F048;
+extern void* gAnimManager __asm__("D_0048F048");
 
 extern u32 D_004cda10;
-extern f32 D_004CD110;
+extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u32 D_004CD154;
 extern f32 D_00481A5C;
-extern u8 D_004CD128;
-extern void* D_004E4910[];
+extern u8 PlayerInFocus __asm__("D_004CD128");
+extern void* gPlayers[] __asm__("D_004E4910");
 extern u8 D_004E4920[];
 extern u32 D_004de298;
 extern void* D_004de290;
@@ -215,21 +215,21 @@ extern u32 D_004DE2A0;
 extern u16 D_00481A4C;
 extern f32 D_004DE248;
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-extern u32 D_004CD124;
+extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 D_00520D60[];
 extern u8 D_006F3F20[];
 extern u32 D_00481A08;
 extern u32 D_00481A0C;
 extern u32 D_0048A16C;
 extern u8 D_004CDA08[];
-extern void** D_00486518;
-extern s32 D_004CD10C;
+extern void** ms_modelInfoPtrs __asm__("D_00486518");
+extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern void* D_00486838;
 extern s32 D_00489F80;
 extern s32 D_0048A980;
 extern s32 D_0048A984;
 extern u8 D_0051D7D0[];
-extern void* D_00487AA4;
+extern void* ms_pObjectPool __asm__("D_00487AA4");
 extern u8* D_0048A040;
 extern f32 D_00481A60;
 extern f32 D_004CD144;
@@ -296,13 +296,13 @@ struct CAttachedMatrix {
 
     inline ~CAttachedMatrix() {
         if (m_bOwnsAttachedMatrix && m_pAttachMatrix != NULL) {
-            FUN_002c04c8(m_pAttachMatrix);
+            DestroyRwMatrix(m_pAttachMatrix);
         }
     }
 
     inline void Attach(CMatrix* rwMatrix) {
         if (m_bOwnsAttachedMatrix && m_pAttachMatrix != NULL) {
-            FUN_002c04c8(m_pAttachMatrix);
+            DestroyRwMatrix(m_pAttachMatrix);
         }
         m_bOwnsAttachedMatrix = 0;
         m_pAttachMatrix = rwMatrix;
@@ -405,7 +405,7 @@ CAutomobile* CAutomobile::Construct(s32 id, u8 createdBy, s32 bSetupSuspension) 
     m_damageManager.m_bSmashedDoorDoesntClose = 0;
 
     for (s32 i = 0; i < 6; i++) {
-        FUN_0045cfb8(&m_aDoors[i], 0, sizeof(CDoor));
+        ZeroMemory(&m_aDoors[i], 0, sizeof(CDoor));
     }
 
     CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(id));
@@ -427,13 +427,13 @@ CAutomobile* CAutomobile::Construct(s32 id, u8 createdBy, s32 bSetupSuspension) 
     tHandlingData* handling = reinterpret_cast<tHandlingData*>(m_pHandlingData);
 
     if (handling->m_nHandlingFlags & 0x800000) {
-        u16* flagData = reinterpret_cast<u16*>(FUN_002bd148(0x184));
+        u16* flagData = reinterpret_cast<u16*>(AllocMemory(0x184));
         flagData[0] = 0;
         m_pUnk2CC = flagData;
         m_pHandling168 = modelInfo->m_pHandling168;
         m_pBikeHandlingData = modelInfo->m_pBikeHandlingData;
-        m_pUnk170 = FUN_001778a8(FUN_002bd148(0x760));
-        m_pUnk174 = FUN_001778a8(FUN_002bd148(0x760));
+        m_pUnk170 = FUN_001778a8(AllocMemory(0x760));
+        m_pUnk174 = FUN_001778a8(AllocMemory(0x760));
     }
 
     m_fUnk6A4 = 0.0f;
@@ -755,7 +755,7 @@ void CAutomobile::HydraulicControl(void) {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     CColModel* normalColModel = mi->base.GetColModel();
     f32 wheelRadius = mi->m_wheelScale * 0.5f;
-    CPlayerInfo* playerInfo = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    CPlayerInfo* playerInfo = &((CPlayerInfo*)gPlayers)[PlayerInFocus];
     CColModel* specialColModel = &playerInfo->m_ColModel;
 
     float wheelPositions[4];
@@ -1140,7 +1140,7 @@ void CAutomobile::OpenDoorInternal(s32 component, s32 door, f32 openRatio) {
     CAttachedMatrix mat(&componentFrame->modelling);
     CVectorPad pos = mat.m_matrix.GetPosition();
     f32 axes[3];
-    FUN_0045cfb8(axes, 0, sizeof(axes));
+    ZeroMemory(axes, 0, sizeof(axes));
 
     CDoor& doorRef = m_aDoors[door];
     s32 wasClosed = 0;
@@ -1573,7 +1573,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
         }
     }
 
-    if (GetUp().z < 0.0f && this != FUN_0024a2d0()) {
+    if (GetUp().z < 0.0f && this != FindPlayerVehicle()) {
         if (m_bNotDamagedUpsideDown || m_bIsInWater) {
             return;
         }
@@ -1586,12 +1586,12 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
     f32 minImpulse = isRcVehicle ? 1.0f : 25.0f;
     if (impulse > minImpulse && m_nEntityStatus != STATUS_WRECKED) {
         if (m_bIsLawEnforcer &&
-            FUN_0024a2d0() != NULL &&
-            FUN_0024a2d0() == m_pDamageEntity &&
+            FindPlayerVehicle() != NULL &&
+            FindPlayerVehicle() == m_pDamageEntity &&
             m_nEntityStatus != STATUS_ABANDONED &&
-            FUN_0024a2d0()->m_vecFrictionMoveSpeed.Magnitude() >= m_vecFrictionMoveSpeed.Magnitude() &&
-            FUN_0024a2d0()->m_vecFrictionMoveSpeed.Magnitude() > 0.1f) {
-            FUN_002379e0(FUN_0024a430(), 1);
+            FindPlayerVehicle()->m_vecFrictionMoveSpeed.Magnitude() >= m_vecFrictionMoveSpeed.Magnitude() &&
+            FindPlayerVehicle()->m_vecFrictionMoveSpeed.Magnitude() > 0.1f) {
+            FUN_002379e0(FindPlayerPed(), 1);
         }
 
         if (m_nEntityStatus == STATUS_PLAYER && impulse > 50.0f) {
@@ -1601,8 +1601,8 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
         }
 
         if (m_nEntityStatus != STATUS_PLAYER && m_bOnlyDamagedByPlayer) {
-            if (m_pDamageEntity != FUN_0024a430() &&
-                m_pDamageEntity != FUN_0024a2d0()) {
+            if (m_pDamageEntity != FindPlayerPed() &&
+                m_pDamageEntity != FindPlayerVehicle()) {
                 return;
             }
         }
@@ -1774,7 +1774,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                 m_pDriver != NULL &&
                 m_pDamageEntity != NULL && m_pDamageEntity->IsVehicle()) {
                 CVehicle* damageVehicle = static_cast<CVehicle*>(m_pDamageEntity);
-                if ((this != FUN_0024a2d0() || damageVehicle->m_nVehicleCreatedBy != 2) &&
+                if ((this != FindPlayerVehicle() || damageVehicle->m_nVehicleCreatedBy != 2) &&
                     damageVehicle->m_pDriver != NULL) {
                     if (GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR) {
                         FUN_00174a90(m_pDriver, SOUND_PED_CRASH);
@@ -1785,11 +1785,11 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
             }
 
             s16 oldHealth = static_cast<s16>(m_fHealth);
-            if (this == FUN_0024a2d0()) {
+            if (this == FindPlayerVehicle()) {
                 m_fHealth -= damage * (m_bTakeLessDamage ? 0.16666667f : 0.5f);
             } else if (m_bTakeLessDamage) {
                 m_fHealth -= damage * 0.083333336f;
-            } else if (m_pDamageEntity != NULL && FUN_0024a2d0() == m_pDamageEntity) {
+            } else if (m_pDamageEntity != NULL && FindPlayerVehicle() == m_pDamageEntity) {
                 m_fHealth -= damage * 0.6666667f;
             } else {
                 m_fHealth -= damage * 0.25f;
@@ -1814,7 +1814,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
             m_fFireBlowUpTimer = 0.0f;
             m_pSetOnFireEntity = m_pDamageEntity;
             if (m_pSetOnFireEntity != NULL) {
-                FUN_0036d480(m_pSetOnFireEntity, &m_pSetOnFireEntity);
+                CEntity_RegisterReference(m_pSetOnFireEntity, &m_pSetOnFireEntity);
             }
         }
     } else if (m_nModelIndex == MODEL_BFINJECT) {
@@ -2136,10 +2136,10 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
         if (CObject::nNoTempObjects < 11) {
             obj->m_nEndOfLifeTime = m_snTimeInMilliseconds + 20000;
         } else {
-            obj->m_nEndOfLifeTime = FUN_0030c984((f32)m_snTimeInMilliseconds + 10000.0f);
+            obj->m_nEndOfLifeTime = FloatToInt((f32)m_snTimeInMilliseconds + 10000.0f);
         }
     } else {
-        obj->m_nEndOfLifeTime = FUN_0030c984((f32)m_snTimeInMilliseconds + 4000.0f);
+        obj->m_nEndOfLifeTime = FloatToInt((f32)m_snTimeInMilliseconds + 4000.0f);
     }
 
     CVectorPad speed = m_vecFrictionMoveSpeed;
@@ -2153,7 +2153,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
     }
     speed.x *= 0.75f;
     speed.y *= 0.75f;
-    FUN_003562c0(obj, &speed);
+    SetFrictionMoveSpeed(obj, &speed);
 
     obj->m_vecMoveSpeed.x = m_vecMoveSpeed.x * 2.0f;
     obj->m_vecMoveSpeed.y = m_vecMoveSpeed.y * 2.0f;
@@ -2205,7 +2205,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
         obj->m_bFlag21 = 1;
     }
 
-    FUN_0018f8f8(obj);
+    CWorld_Add(obj);
     return obj;
 }
 #else
@@ -2561,7 +2561,7 @@ void CAutomobile_DrownOccupants(CAutomobile* self) {
                 }
                 FUN_0010e320(reinterpret_cast<u32>(D_004CDA08), static_cast<u8>(newVal));
             }
-            FUN_001d7940(D_004CD110, driver, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
+            FUN_001d7940(ms_fTimeStep, driver, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
         }
     }
 
@@ -2572,7 +2572,7 @@ void CAutomobile_DrownOccupants(CAutomobile* self) {
             if (*reinterpret_cast<s32*>(passBytes + 0x8A4) != PED_STATE_DIE_DROWNING) {
                 *reinterpret_cast<u64*>(passBytes + 0xE8) |= PED_FLAG_IN_WATER;
                 if (FUN_0020c310(passenger) != 0 || !self->m_bWaterTight) {
-                    FUN_001d7940(D_004CD110, passenger, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
+                    FUN_001d7940(ms_fTimeStep, passenger, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
                 }
             }
         }
@@ -2591,14 +2591,14 @@ extern "C" void FUN_00139ed8(CAutomobile* self) {
                 }
                 FUN_0010e320((u32)D_004CDA08, (u8)val);
             }
-            FUN_001d7940(D_004CD110, *(u8**)((u8*)self + 0x384), 0, 0x2E, 0, 0, 0);
+            FUN_001d7940(ms_fTimeStep, *(u8**)((u8*)self + 0x384), 0, 0x2E, 0, 0, 0);
         }
     }
     for (s32 i = 0; i < (s32)*((u8*)self + 0x235); i++) {
         if (FUN_003f3968(self, i) != NULL && *(s32*)((u8*)FUN_003f3968(self, i) + 0x8A4) != 0x10) {
             *(u64*)((u8*)FUN_003f3968(self, i) + 0xE8) |= 0x400000000000000ULL;
             if (FUN_0020c310(FUN_003f3968(self, i)) != 0 || !(self->m_nFlags268 & 0x20000ULL)) {
-                FUN_001d7940(D_004CD110, FUN_003f3968(self, i), 0, 0x2E, 0, 0, 0);
+                FUN_001d7940(ms_fTimeStep, FUN_003f3968(self, i), 0, 0x2E, 0, 0, 0);
             }
         }
     }
@@ -2617,7 +2617,7 @@ extern "C" {
     void FUN_0014e3e0(CAutomobile* self);
     void FUN_0014fdf0(CAutomobile* self);
     s32 FUN_003e99d0(void* self);
-    s32 FUN_00219d50(void* ped);
+    s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void FUN_003bb670(void* ped, s32 objective, void* veh);
     s32 FUN_003f39f0(void* self);
     void FUN_0036c100(void* self);
@@ -2742,9 +2742,9 @@ void CAutomobile::ProcessControl(void) {
 
     m_nUnk7F0 = 0;
     if (m_bUsingSpecialColModel) {
-        colModel = (CColModel*)(D_004E4920 + (u32)D_004CD128 * sizeof(CPlayerInfo));
+        colModel = (CColModel*)(D_004E4920 + (u32)PlayerInFocus * sizeof(CPlayerInfo));
     } else {
-        colModel = ((CVehicleModelInfo*)D_00486518[m_nModelIndex])->base.GetColModel();
+        colModel = ((CVehicleModelInfo*)ms_modelInfoPtrs[m_nModelIndex])->base.GetColModel();
     }
     m_bWarnedPeds = 0;
     m_bStuckInSand = 0;
@@ -2775,8 +2775,8 @@ void CAutomobile::ProcessControl(void) {
     bool strongGrip1 = false;
     bool strongGrip2 = false;
     bool strongGripFromPlayer = false;
-    if (FUN_0024a2d0() != NULL && (CVehicle*)FUN_0024a2d0() != this) {
-        CPed* playerPed = (CPed*)FUN_0024a430();
+    if (FindPlayerVehicle() != NULL && (CVehicle*)FindPlayerVehicle() != this) {
+        CPed* playerPed = (CPed*)FindPlayerPed();
         u8 mission = AutoPilot.m_nCarMission;
         if (playerPed->m_nWantedLevel >= 3 &&
             (mission == 2 || mission == 4 || mission == 3 || mission == 5) &&
@@ -2823,7 +2823,7 @@ void CAutomobile::ProcessControl(void) {
             m_nBombTimer = 1000;
             m_pBlowUpEntity = (CEntity*)m_pBombRigger;
             if (m_pBlowUpEntity != NULL) {
-                FUN_0036d480(m_pBlowUpEntity, &m_pBlowUpEntity);
+                CEntity_RegisterReference(m_pBlowUpEntity, &m_pBlowUpEntity);
             }
             FUN_002fa458(D_00520D60, m_audioEntityId, 0x5D, 1.0f, 1.0f);
         }
@@ -2832,7 +2832,7 @@ void CAutomobile::ProcessControl(void) {
         if (IsUpsideDown() && FUN_003e99d0(this) && !FUN_0020c310(m_pDriver)) {
             bool leaderBlocks = false;
             if (((CPed*)m_pDriver)->m_leader != NULL) {
-                if (FUN_00219d50(((CPed*)m_pDriver)->m_leader) != 0) {
+                if (IsPedInVehicle(((CPed*)m_pDriver)->m_leader) != 0) {
                     leaderBlocks = true;
                 }
             }
@@ -2854,7 +2854,7 @@ void CAutomobile::ProcessControl(void) {
             pass = (CPed*)FUN_003f3968(this, i);
             if (pass->m_leader != NULL) {
                 pass = (CPed*)FUN_003f3968(this, i);
-                if (FUN_00219d50(pass->m_leader) != 0) {
+                if (IsPedInVehicle(pass->m_leader) != 0) {
                     continue;
                 }
             }
@@ -2904,7 +2904,7 @@ void CAutomobile::ProcessControl(void) {
     switch (m_nEntityStatus) {
     case STATUS_PLAYER_REMOTE: {
         if (CPad::GetPad(0)->CarGunJustDown() && D_0048A17C == 0) {
-            ((void (*)(CAutomobile*, CEntity*, s32))((void**)m_vtable)[0xA8 / 4])(this, FUN_0024a430(), 0);
+            ((void (*)(CAutomobile*, CEntity*, s32))((void**)m_vtable)[0xA8 / 4])(this, FindPlayerPed(), 0);
             FUN_002749b8(1);
         }
         if (m_nModelIndex == -0x3AF && D_0048A180 == 0) {
@@ -2912,10 +2912,10 @@ void CAutomobile::ProcessControl(void) {
             FUN_0024a150(&playerPos);
             if (FUN_0014ec30(this) != 0 || (m_nPhysicalFlags & (1ULL << 40)) != 0) {
                 FUN_002749b8(1);
-                ((void (*)(CAutomobile*, CEntity*, s32))((void**)m_vtable)[0xA8 / 4])(this, FUN_0024a430(), 0);
+                ((void (*)(CAutomobile*, CEntity*, s32))((void**)m_vtable)[0xA8 / 4])(this, FindPlayerPed(), 0);
             }
         }
-        playerRemote = (((CPlayerInfo*)D_004E4910)[D_004CD128].m_pRemoteVehicle == (CVehicle*)this);
+        playerRemote = (((CPlayerInfo*)gPlayers)[PlayerInFocus].m_pRemoteVehicle == (CVehicle*)this);
         // fall through
     }
     case STATUS_PLAYER: {
@@ -2963,7 +2963,7 @@ void CAutomobile::ProcessControl(void) {
             FUN_002cebe0(this);
         }
 
-        s32 twoWheelTime = ((CPlayerInfo*)D_004E4910)[D_004CD128].m_nTimeOnTwoWheels;
+        s32 twoWheelTime = ((CPlayerInfo*)gPlayers)[PlayerInFocus].m_nTimeOnTwoWheels;
         if (twoWheelTime < 500) {
             CentreOfMass().z = handling->m_vecCentreOfMass.z;
         } else if ((handling->m_nModelFlags & 0x2000000) != 0) {
@@ -2997,7 +2997,7 @@ void CAutomobile::ProcessControl(void) {
                             f32 rightRot = DotProduct(m_vecMoveSpeed, GetRight());
                             if ((rightRot < D_00481A1C && CPad::GetPad(0)->GetSteeringUpDown() < 0) ||
                                 (rightRot > -D_00481A1C && CPad::GetPad(0)->GetSteeringUpDown() > 0)) {
-                                f32 mag = (f32)CPad::GetPad(0)->GetSteeringUpDown() * D_004CD110 * 0.015625f * turnForce;
+                                f32 mag = (f32)CPad::GetPad(0)->GetSteeringUpDown() * ms_fTimeStep * 0.015625f * turnForce;
                                 CVectorPad force = GetUp() * mag;
                                 CVectorPad point = CentreOfMass() + GetForward();
                                 FUN_00347e78(force.x, force.y, force.z, point.x, point.y, point.z, this);
@@ -3014,7 +3014,7 @@ void CAutomobile::ProcessControl(void) {
                         f32 upRot = DotProduct(m_vecMoveSpeed, GetUp());
                         if ((upRot < D_00481A1C && CPad::GetPad(0)->GetSteeringLeftRight() < 0) ||
                             (upRot > -D_00481A1C && CPad::GetPad(0)->GetSteeringLeftRight() > 0)) {
-                            f32 mag = (f32)CPad::GetPad(0)->GetSteeringLeftRight() * D_004CD110 * 0.0078125f * turnForce;
+                            f32 mag = (f32)CPad::GetPad(0)->GetSteeringLeftRight() * ms_fTimeStep * 0.0078125f * turnForce;
                             CVectorPad force = GetRight() * mag;
                             CVectorPad point = CentreOfMass() + GetForward();
                             FUN_00347e78(force.x, force.y, force.z, point.x, point.y, point.z, this);
@@ -3023,7 +3023,7 @@ void CAutomobile::ProcessControl(void) {
                         f32 fwdRot = DotProduct(m_vecMoveSpeed, GetForward());
                         if ((fwdRot < D_00481A1C && CPad::GetPad(0)->GetSteeringLeftRight() < 0) ||
                             (fwdRot > -D_00481A1C && CPad::GetPad(0)->GetSteeringLeftRight() > 0)) {
-                            f32 mag = (f32)CPad::GetPad(0)->GetSteeringLeftRight() * D_004CD110 * 0.0078125f * turnForce;
+                            f32 mag = (f32)CPad::GetPad(0)->GetSteeringLeftRight() * ms_fTimeStep * 0.0078125f * turnForce;
                             CVectorPad force = GetRight() * mag;
                             CVectorPad point = CentreOfMass() + GetUp();
                             FUN_00347e78(force.x, force.y, force.z, point.x, point.y, point.z, this);
@@ -3033,7 +3033,7 @@ void CAutomobile::ProcessControl(void) {
                         f32 rightRot = DotProduct(m_vecMoveSpeed, GetRight());
                         if ((rightRot < D_00481A1C && CPad::GetPad(0)->GetSteeringUpDown() < 0) ||
                             (rightRot > -D_00481A1C && CPad::GetPad(0)->GetSteeringUpDown() > 0)) {
-                            f32 mag = (f32)CPad::GetPad(0)->GetSteeringUpDown() * D_004CD110 * 0.0078125f * turnForce;
+                            f32 mag = (f32)CPad::GetPad(0)->GetSteeringUpDown() * ms_fTimeStep * 0.0078125f * turnForce;
                             CVectorPad force = GetUp() * mag;
                             CVectorPad point = CentreOfMass() + GetForward();
                             FUN_00347e78(force.x, force.y, force.z, point.x, point.y, point.z, this);
@@ -3074,7 +3074,7 @@ void CAutomobile::ProcessControl(void) {
             if (CWeather::WetRoads > 0.2f) {
                 slow *= (1.2f - CWeather::WetRoads);
             }
-            f32 scale = -slow * m_fMass * D_004CD110;
+            f32 scale = -slow * m_fMass * ms_fTimeStep;
             FUN_00347d20(parallel.x * scale, parallel.y * scale, parallel.z * scale, this);
             drivingInSand = true;
         }
@@ -3122,9 +3122,9 @@ void CAutomobile::ProcessControl(void) {
                 m_bStuckInSand = 1;
                 if (CWeather::WetRoads > 0.0f) {
                     ApplyMoveForceVec(this, m_vecFrictionMoveSpeed *
-                        ((1.0f - CWeather::WetRoads) * m_fMass * -0.01f * D_004CD110));
+                        ((1.0f - CWeather::WetRoads) * m_fMass * -0.01f * ms_fTimeStep));
                 } else {
-                    ApplyMoveForceVec(this, m_vecFrictionMoveSpeed * (m_fMass * D_004CD110 * -0.01f));
+                    ApplyMoveForceVec(this, m_vecFrictionMoveSpeed * (m_fMass * ms_fTimeStep * -0.01f));
                 }
             }
         }
@@ -3244,8 +3244,8 @@ void CAutomobile::ProcessControl(void) {
 
             if (((m_nFlags >> 52) & 1) == 0) {
                 if ((m_nFlags268 & 0x20000000ULL) == 0) {
-                    f32 moveLim = moveSpeedLimit * D_004CD110;
-                    f32 turnLim = turnSpeedLimit * D_004CD110;
+                    f32 moveLim = moveSpeedLimit * ms_fTimeStep;
+                    f32 turnLim = turnSpeedLimit * ms_fTimeStep;
                     bool still = (m_vecTurnFriction.MagnitudeSqr() <= moveLim * moveLim) &&
                                  (m_vecMoveSpeedAvg.MagnitudeSqr() <= turnLim * turnLim) &&
                                  (m_fDistanceTravelled < distanceLimit) &&
@@ -3396,7 +3396,7 @@ void CAutomobile::ProcessControl(void) {
             f32 wheelRadius = 1.0f - m_aWheelSuspSpringLen[i] / m_aWheelSuspLineLen[i];
             m_aWheelSuspHeights[i] = (m_aWheelSuspHeights[i] - wheelRadius) / (1.0f - wheelRadius);
         }
-        FUN_0045cfb8(springImpulses, 0, 0x10);
+        ZeroMemory(springImpulses, 0, 0x10);
         fwdSpeed = Abs(DotProduct(m_vecFrictionMoveSpeed, GetForward()));
 
         for (s32 i = 0; i < 4; i++) {
@@ -3510,7 +3510,7 @@ void CAutomobile::ProcessControl(void) {
             if (m_aWheelSuspHeights[i] < 1.0f) {
                 m_aWheelTimer[i] = 4.0f;
             } else {
-                f32 t = m_aWheelTimer[i] - D_004CD110;
+                f32 t = m_aWheelTimer[i] - ms_fTimeStep;
                 m_aWheelTimer[i] = t > 0.0f ? t : 0.0f;
             }
             if (m_aWheelTimer[i] > 0.0f) {
@@ -3551,7 +3551,7 @@ void CAutomobile::ProcessControl(void) {
             m_fEngineEnergy = 0.0f;
         }
 
-        brake = m_fBrakePedal * handling->m_fBrakeDeceleration * D_004CD110;
+        brake = m_fBrakePedal * handling->m_fBrakeDeceleration * ms_fTimeStep;
         CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
         if (mi != NULL && (mi->m_nVehicleFlags & 0x40) != 0 &&
             (m_bUnk45 || m_nEntityStatus == STATUS_ABANDONED)) {
@@ -3568,7 +3568,7 @@ void CAutomobile::ProcessControl(void) {
             traction *= 4.0f;
         }
 
-        playerVehicle = FUN_0024a2d0();
+        playerVehicle = FindPlayerVehicle();
         if (playerVehicle == NULL || playerVehicle != this) {
             if (strongGrip1 || D_0048A15C != 0) {
                 traction *= 1.2f;
@@ -3584,7 +3584,7 @@ void CAutomobile::ProcessControl(void) {
                 if ((flags & 0x70000000000ULL) == 0x10000000000ULL) {
                     m_nBombTimer = 7000;
                     m_nAutomobileFlags = (flags & ~0x70000000000ULL) | 0x40000000000ULL;
-                    m_pBlowUpEntity = (CEntity*)FUN_0024a430();
+                    m_pBlowUpEntity = (CEntity*)FindPlayerPed();
                     FUN_0025d090(D_0049B478, -1, 3000, -1);
                     FUN_002fa458(D_00520D60, m_audioEntityId, 0x5A, 1.0f, 1.0f);
                 } else if ((flags & 0x70000000000ULL) == 0x20000000000ULL) {
@@ -3730,7 +3730,7 @@ void CAutomobile::ProcessControl(void) {
         damagePos.z += D_004DE2B0[2];
     }
 
-    if (this == FUN_0024a2d0()) {
+    if (this == FindPlayerVehicle()) {
         if (FUN_00377520(&TheCamera) != 0 && m_fHealth < 250.0f &&
             m_nEntityStatus != STATUS_WRECKED) {
             if (m_nModelIndex == 0xC2) {
@@ -3777,7 +3777,7 @@ void CAutomobile::ProcessControl(void) {
         CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
         FUN_001e9040(0.0f, 0x39, &smokePos, &zeroVel, 0, 0, 0, 0, 0);
         FUN_001e9040(0.5f, 0x38, &damagePos, &zeroVel, 0, 0, 0, 0, 0);
-        m_fFireBlowUpTimer += (f32)FUN_0030c984(D_004CD110 * 20.0f);
+        m_fFireBlowUpTimer += (f32)FloatToInt(ms_fTimeStep * 20.0f);
         if (m_fFireBlowUpTimer > 5000.0f) {
             ((void (*)(CAutomobile*, CEntity*, s32))((void**)m_vtable)[0xA8 / 4])(this, m_pSetOnFireEntity, 0);
         }
@@ -3863,7 +3863,7 @@ void CAutomobile::ProcessControl(void) {
             wheelSpin *= 0.5f;
         }
         f32 spinRate = (wheelSpin < m_fWheelSpin) ? D_0048A14C : D_0048A148;
-        f32 spinChange = FUN_0044aa28(spinRate, D_004CD110);
+        f32 spinChange = FUN_0044aa28(spinRate, ms_fTimeStep);
         m_fWheelSpin = spinChange * m_fWheelSpin + (1.0f - spinChange) * wheelSpin;
 
         if (!drivingInSand && (suspShake > 0.0f || surfShakeF > 0.0f) &&
@@ -3872,7 +3872,7 @@ void CAutomobile::ProcessControl(void) {
             if (moveSq > 0.010000001f) {
                 f32 moveSpeed = sqrtf_ee(moveSq);
                 if (suspShake > 0.0f) {
-                    f32 dur = D_004CD110 * 20000.0f;
+                    f32 dur = ms_fTimeStep * 20000.0f;
                     f32 freqF = (suspShake * moveSpeed * 200.0f * 2000.0f) / m_fMass + 100.0f;
                     if (freqF > 250.0f) {
                         freqF = 250.0f;
@@ -3880,7 +3880,7 @@ void CAutomobile::ProcessControl(void) {
                     u8 freq = (u8)(s32)freqF;
                     FUN_00283908(CPad::GetPad(0), (s16)(((s32)(dur / (f32)freq) & 0xFFFF) / 3), freq);
                 } else {
-                    f32 dur = D_004CD110 * 5000.0f;
+                    f32 dur = ms_fTimeStep * 5000.0f;
                     f32 freqF = (surfShakeF * moveSpeed * 200.0f * 2000.0f) / m_fMass + 40.0f;
                     if (freqF > 150.0f) {
                         freqF = 150.0f;
@@ -3939,7 +3939,7 @@ void CAutomobile::ProcessControl(void) {
                 SetHeading(-3.1415927f - heading);
             }
         }
-        FUN_003562c0(this, &speed);
+        SetFrictionMoveSpeed(this, &speed);
     }
 
     if (m_bInfiniteMass) {
@@ -3953,7 +3953,7 @@ void CAutomobile::ProcessControl(void) {
         if (Abs(m_vecFrictionMoveSpeed.x) < 0.005f &&
             Abs(m_vecFrictionMoveSpeed.y) < 0.005f &&
             Abs(m_vecFrictionMoveSpeed.z) < 0.005f &&
-            !(m_fDamageImpulse > 0.0f && m_pDamageEntity == (CEntity*)FUN_0024a430()) &&
+            !(m_fDamageImpulse > 0.0f && m_pDamageEntity == (CEntity*)FindPlayerPed()) &&
             (m_aWheelSuspHeightsPrev[0] < 1.0f || m_aWheelSuspHeightsPrev[1] < 1.0f ||
              m_aWheelSuspHeightsPrev[2] < 1.0f || m_aWheelSuspHeightsPrev[3] < 1.0f)) {
             FUN_00356288(0.0f, 0.0f, 0.0f, this);
@@ -3963,8 +3963,8 @@ void CAutomobile::ProcessControl(void) {
 
     if (IsRealHeli() && m_bHeliDestroyed) {
         if ((m_nFlags & (1ULL << 21)) == 0) {
-            FUN_00347d20(0.0f, 0.0f, D_004CD110 * -2.0f, this);
-            m_vecMoveSpeed.z += D_004CD110 * -0.002f;
+            FUN_00347d20(0.0f, 0.0f, ms_fTimeStep * -2.0f, this);
+            m_vecMoveSpeed.z += ms_fTimeStep * -0.002f;
             CVectorPad smokePos(0.0f, 0.0f, -10.0f);
             smokePos = m_matrix * smokePos;
             CVectorPad zero(0.0f, 0.0f, 0.0f);
@@ -3982,10 +3982,10 @@ void CAutomobile::ProcessControl(void) {
     bool isHeliFlag = false;
     if (IsRealHeli()) {
         isHeliFlag = true;
-        m_aWheelRotation[1] = FUN_0044a8e8(m_aWheelRotation[1] + m_aWheelSkidUnk[1] * D_004CD110,
+        m_aWheelRotation[1] = FUN_0044a8e8(m_aWheelRotation[1] + m_aWheelSkidUnk[1] * ms_fTimeStep,
                                            6.2831855f);
         m_aWheelRotation[3] = FUN_0044a8e8(m_aWheelRotation[3] +
-                                           m_aWheelSkidUnk[1] * D_004CD110 * -2.3f,
+                                           m_aWheelSkidUnk[1] * ms_fTimeStep * -2.3f,
                                            6.2831855f);
     }
 
@@ -4039,7 +4039,7 @@ extern "C" void FUN_00140af0(CAutomobile* self);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CAutomobile::Teleport(const CVectorPad& pos) {
-    FUN_0018fa50(this, 2);
+    CWorld_Remove(this, 2);
     SetPosn(pos.x, pos.y, pos.z);
     CVectorPad savedPos = m_matrix.pos;
     m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
@@ -4051,7 +4051,7 @@ void CAutomobile::Teleport(const CVectorPad& pos) {
     m_vecMoveSpeed.y = 0.0f;
     m_vecMoveSpeed.z = 0.0f;
     FUN_00140af0(this);
-    FUN_0018f8f8(this);
+    CWorld_Add(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001402d8);
@@ -4070,7 +4070,7 @@ void CAutomobile::ProcessSwingingDoor(s32 component, s32 door) {
     CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[component] + 0x10));
     CVectorPad pos = mat.m_matrix.GetPosition();
     f32 axes[3];
-    FUN_0045cfb8(axes, 0, sizeof(axes));
+    ZeroMemory(axes, 0, sizeof(axes));
 
     FUN_002f40b0(&m_aDoors[door], this);
     axes[m_aDoors[door].m_nAxis] = m_aDoors[door].m_fAngle;
@@ -4090,12 +4090,12 @@ void CAutomobile::ProcessSwingingDoor(s32 component, s32 door) {
                 speed.x = 0.4f * m_vecMoveSpeed.x + 0.1f * m_matrix.right.x + 0.5f * m_matrix.at.x;
                 speed.y = 0.4f * m_vecMoveSpeed.y + 0.1f * m_matrix.right.y + 0.5f * m_matrix.at.y;
                 speed.z = 0.4f * m_vecMoveSpeed.z + 0.1f * m_matrix.right.z + 0.5f * m_matrix.at.z;
-                FUN_003562c0(comp, &speed);
+                SetFrictionMoveSpeed(comp, &speed);
             } else {
                 speed.x = 0.4f * m_vecMoveSpeed.x - 0.1f * m_matrix.right.x + 0.5f * m_matrix.at.x;
                 speed.y = 0.4f * m_vecMoveSpeed.y - 0.1f * m_matrix.right.y + 0.5f * m_matrix.at.y;
                 speed.z = 0.4f * m_vecMoveSpeed.z - 0.1f * m_matrix.right.z + 0.5f * m_matrix.at.z;
-                FUN_003562c0(comp, &speed);
+                SetFrictionMoveSpeed(comp, &speed);
             }
             FUN_00347e78(10.0f * m_matrix.at.x, 10.0f * m_matrix.at.y, 10.0f * m_matrix.at.z,
                          m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, comp);
@@ -4150,10 +4150,10 @@ extern "C" void FUN_00140af0(CAutomobile* self) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CAutomobile::AddDamagedVehicleParticles(void) {
-    if (this == FUN_0024a2d0() && FUN_00377520(&TheCamera) != 0) {
+    if (this == FindPlayerVehicle() && FUN_00377520(&TheCamera) != 0) {
         return;
     }
-    if (this != FUN_0024a2d0() &&
+    if (this != FindPlayerVehicle() &&
         (((CTimer::m_FrameCounter + static_cast<u32>(m_nRandomSeed)) & 1) != 0)) {
         return;
     }
@@ -4951,8 +4951,8 @@ void CAutomobile::PreRender(void) {
         }
 
         bool playerRemote = false;
-        if (FUN_0024a2d0() == (CVehicle*)this) {
-            playerRemote = ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pRemoteVehicle != NULL;
+        if (FindPlayerVehicle() == (CVehicle*)this) {
+            playerRemote = ((CPlayerInfo*)gPlayers)[PlayerInFocus].m_pRemoteVehicle != NULL;
         }
 
             if (((((m_nFlags260 & 0x500000000000ULL) == 0x500000000000ULL) &&
@@ -4977,7 +4977,7 @@ void CAutomobile::PreRender(void) {
             CVectorPad toLight = lightR - camera.m_matrix.pos;
             if (DotProduct(toLight, GetForward()) < 0.0f) {
                 if (camera.Cams[camera.ActiveCam].Mode == CCam::MODE_1STPERSON) {
-                    if ((CVehicle*)this != FUN_0024a2d0()) {
+                    if ((CVehicle*)this != FindPlayerVehicle()) {
                         inFront = true;
                     }
                 } else {
@@ -5252,8 +5252,8 @@ void CAutomobile::PreRender(void) {
             }
 
             if (!alarmOff) {
-                if (FUN_0024a430() != 0) {
-                    CEntity* playerPed = FUN_0024a430();
+                if (FindPlayerPed() != 0) {
+                    CEntity* playerPed = FindPlayerPed();
                     f32 dx = m_matrix.pos.x - playerPed->m_matrix.pos.x;
                     f32 dy = m_matrix.pos.y - playerPed->m_matrix.pos.y;
                     f32 dz = m_matrix.pos.z - playerPed->m_matrix.pos.z;
@@ -5907,7 +5907,7 @@ s32 CAutomobile::ProcessEntityCollision(CEntity* ent, CColPoint* colpoints) {
 
     CColModel* colModel;
     if ((s64)m_nFlags260 < 0) {
-        colModel = (CColModel*)(D_004E4920 + (u32)D_004CD128 * sizeof(CPlayerInfo));
+        colModel = (CColModel*)(D_004E4920 + (u32)PlayerInFocus * sizeof(CPlayerInfo));
     } else {
         colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
     }
@@ -5937,7 +5937,7 @@ s32 CAutomobile::ProcessEntityCollision(CEntity* ent, CColPoint* colpoints) {
                 if (ent->IsVehicle() || ent->IsObject()) {
                     m_aGroundPhysical[i] = ent;
                     if (ent != NULL) {
-                        FUN_0036d480(ent, &m_aGroundPhysical[i]);
+                        CEntity_RegisterReference(ent, &m_aGroundPhysical[i]);
                     }
                     m_aGroundOffset[i] = m_aWheelColPoints[i].m_vecPosition - ent->m_matrix.pos;
                 }
@@ -5970,8 +5970,8 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014c6a8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CAutomobile::ProcessControlInputs(u8 pad) {
-    if (this == FUN_0024a2d0() &&
-        reinterpret_cast<CPlayerInfo*>(D_004E4910)[D_004CD128].m_pRemoteVehicle != NULL) {
+    if (this == FindPlayerVehicle() &&
+        reinterpret_cast<CPlayerInfo*>(gPlayers)[PlayerInFocus].m_pRemoteVehicle != NULL) {
         return;
     }
 
@@ -5989,7 +5989,7 @@ void CAutomobile::ProcessControlInputs(u8 pad) {
     }
 
     m_fSteerInput += (-static_cast<f32>(CPad::GetPad(pad)->GetSteeringLeftRight()) * 0.0078125f -
-                      m_fSteerInput) * D_004CD110 * 0.2f;
+                      m_fSteerInput) * ms_fTimeStep * 0.2f;
     D_00481A4C = 0;
     if (m_fSteerInput < -1.0f) {
         m_fSteerInput = -1.0f;
@@ -6073,7 +6073,7 @@ void CAutomobile::ProcessControlInputs(u8 pad) {
         m_fBrakePedal = 1.0f;
         FUN_003f3718(this, 1);
         m_fGasPedal = 0.0f;
-        FUN_00237c30(FUN_0024a430());
+        FUN_00237c30(FindPlayerPed());
 
         f32 spd = m_vecFrictionMoveSpeed.Magnitude();
         if (spd > 0.28f) {
@@ -6098,8 +6098,8 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
         return;
     }
 
-    if (culprit == FUN_0024a430() || culprit == (CEntity*)FUN_0024a2d0()) {
-        CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    if (culprit == FindPlayerPed() || culprit == (CEntity*)FindPlayerVehicle()) {
+        CPlayerInfo* player = &((CPlayerInfo*)gPlayers)[PlayerInFocus];
         player->m_nHavocLevel += 20;
         player->m_fMediaAttention += 10.0f;
         CStats::PropertyDamage += 4000 + (FUN_00408058() & 0xFFFF) % 6000;
@@ -6110,7 +6110,7 @@ void CAutomobile::BlowUpCar(CEntity* culprit) {
     newSpeed.y = m_vecFrictionMoveSpeed.y;
     newSpeed.z = m_vecFrictionMoveSpeed.z + 0.13f;
     newSpeed.pad = m_vecFrictionMoveSpeed.pad;
-    FUN_003562c0(this, &newSpeed);
+    SetFrictionMoveSpeed(this, &newSpeed);
 
     m_nEntityStatus = STATUS_WRECKED;
     m_bFlag21 = 1;
@@ -6400,14 +6400,14 @@ extern "C" void FUN_0014e370(CAutomobile* self) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CAutomobile::ScanForCrimes(void) {
-    if (FUN_0024a2d0() != NULL && FUN_0024a2d0()->m_vehType == 0) {
-        CVehicle* playerVehicle = FUN_0024a2d0();
+    if (FindPlayerVehicle() != NULL && FindPlayerVehicle()->m_vehType == 0) {
+        CVehicle* playerVehicle = FindPlayerVehicle();
         bool alarmOn = playerVehicle->m_nAlarmState != 0 &&
                        playerVehicle->m_nAlarmState != 0xFFFF &&
                        playerVehicle->m_nEntityStatus != STATUS_WRECKED;
         if (alarmOn) {
-            if ((FUN_0024a2d0()->GetPosition() - GetPosition()).MagnitudeSqr() < 400.0f) {
-                FUN_002379e0(((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed, 1);
+            if ((FindPlayerVehicle()->GetPosition() - GetPosition()).MagnitudeSqr() < 400.0f) {
+                FUN_002379e0(((CPlayerInfo*)gPlayers)[PlayerInFocus].m_pPed, 1);
             }
         }
     }
@@ -6580,13 +6580,13 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ec30);
 void CleanupRcbanditMatW2B(void) __asm__("FUN_0014ee28");
 void CleanupRcbanditMatW2B(void) {
     if (D_004DE250.unk48 && D_004DE250.unk40 != NULL) {
-        FUN_002c04c8(D_004DE250.unk40);
+        DestroyRwMatrix(D_004DE250.unk40);
     }
 }
 #else
 extern "C" void FUN_0014ee28(void) {
     if (D_004DE250.unk48 && D_004DE250.unk40 != NULL) {
-        FUN_002c04c8(D_004DE250.unk40);
+        DestroyRwMatrix(D_004DE250.unk40);
     }
 }
 #endif
@@ -6813,8 +6813,8 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
                                  wheelPos.y - car->GetPosition().y,
                                  wheelPos.z - car->GetPosition().z,
                                  car);
-                    if (car == (CAutomobile*)FUN_0024a2d0()) {
-                        FUN_00283908(FUN_002852a8(0), 300, 0x46);
+                    if (car == (CAutomobile*)FindPlayerVehicle()) {
+                        FUN_00283908(GetPad(0), 300, 0x46);
                     }
                 }
             }
@@ -6854,8 +6854,8 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
                                  wheelPos.y - bike->GetPosition().y,
                                  wheelPos.z - bike->GetPosition().z,
                                  bike);
-                    if (bike == (CBike*)FUN_0024a2d0()) {
-                        FUN_00283908(FUN_002852a8(0), 300, 0x46);
+                    if (bike == (CBike*)FindPlayerVehicle()) {
+                        FUN_00283908(GetPad(0), 300, 0x46);
                     }
                 }
             }
@@ -6937,7 +6937,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014fdf0);
 void CAutomobile::ForkliftControl(void) {
     const s32 FORKLIFT_NODE = 0x16;
 
-    if (this != FUN_0024a2d0()) {
+    if (this != FindPlayerVehicle()) {
         return;
     }
 
@@ -7102,7 +7102,7 @@ void CAutomobile::ForkliftControl(void) {
     }
     if ((f32)FUN_00285580(pad) > 0.0f || 0.75f < bestDist) {
         s32 stick = FUN_00285580(pad);
-        s32 delta = (s16)(s32)((f32)stick * rate * D_004CD110 * 0.0078125f);
+        s32 delta = (s16)(s32)((f32)stick * rate * ms_fTimeStep * 0.0078125f);
         s32 timer = (s32)m_nHydraulicTimer + delta;
         if (timer < 0) {
             timer = 0;
@@ -7127,17 +7127,17 @@ void CAutomobile::TankControl(void) {
     CVectorPad gunEnd(0.0f, 2.95f, 2.97f);
     CVectorPad baseToEnd = gunEnd - turrentBase;
 
-    if (this != static_cast<CAutomobile*>(FUN_0024a2d0())) {
+    if (this != static_cast<CAutomobile*>(FindPlayerVehicle())) {
         return;
     }
 
-    CPlayerInfo& playerInfo = reinterpret_cast<CPlayerInfo*>(D_004E4910)[D_004CD128];
+    CPlayerInfo& playerInfo = reinterpret_cast<CPlayerInfo*>(gPlayers)[PlayerInFocus];
     if (playerInfo.m_WBState != WBSTATE_PLAYING) {
         return;
     }
 
     f32 prevAngle = m_fUnk7DC;
-    void* pad = FUN_002852a8(0);
+    void* pad = GetPad(0);
     s32 gunLR = FUN_00285600(pad, 1);
     m_fUnk7DC = m_fUnk7DC - CTimer::ms_fTimeStep * static_cast<f32>(gunLR) * 0.00015f;
 
@@ -7151,7 +7151,7 @@ void CAutomobile::TankControl(void) {
         FUN_002fa458(D_00520D60, m_audioEntityId, 0x1C, Abs(m_fUnk7DC - prevAngle), 1.0f);
     }
 
-    pad = FUN_002852a8(0);
+    pad = GetPad(0);
     if (FUN_00285f70(pad) != 0 &&
         CTimer::m_snTimeInMilliseconds > playerInfo.m_nTankShotTimer + 800U) {
         playerInfo.m_nTankShotTimer = CTimer::m_snTimeInMilliseconds;
@@ -7178,9 +7178,9 @@ void CAutomobile::TankControl(void) {
         CVectorPad recoil = m_vecFrictionMoveSpeed - 0.06f * turretDir +
                             CVectorPad(0.0f, 0.0f, 0.05f);
         recoil.pad = 0.0f;
-        FUN_003562c0(this, &recoil);
+        SetFrictionMoveSpeed(this, &recoil);
 
-        FUN_002cd5f8(FUN_0024a2d0(), FUN_0024a430(), &point1, &point2);
+        FUN_002cd5f8(FindPlayerVehicle(), FindPlayerPed(), &point1, &point2);
 
         CEntity* hitEntity = NULL;
         CColPoint colPoint;
@@ -7188,11 +7188,11 @@ void CAutomobile::TankControl(void) {
         FUN_001908c0(&point1, &point2, pColPoint, &hitEntity, 1, 1, 1, 1, 1, 1, 0, 0, 0);
 
         if (hitEntity == NULL) {
-            FUN_002e1140(NULL, FUN_0024a430(), 10, &point2, 0, 1, 1, 0);
+            FUN_002e1140(NULL, FindPlayerPed(), 10, &point2, 0, 1, 1, 0);
         } else {
             CVectorPad hitPos = pColPoint->m_vecPosition;
             point2 = hitPos - 0.04f * (hitPos - point1);
-            FUN_002e1140(NULL, FUN_0024a430(), 10, &point2, 0, 1, 1, 0);
+            FUN_002e1140(NULL, FindPlayerPed(), 10, &point2, 0, 1, 1, 0);
         }
 
         u32 black = 0;
@@ -7281,8 +7281,8 @@ void CAutomobile::BlowUpCarsInPath(void) {
                 hitEntity->m_nModelIndex != 0xF6 &&
                 !hitEntity->m_bFlag21) {
                 CVehicle* hitVehicle = static_cast<CVehicle*>(hitEntity);
-                if (this == FUN_0024a2d0()) {
-                    FUN_002792c0(0xD, 2, hitVehicle, FUN_0024a430(), 2000);
+                if (this == FindPlayerVehicle()) {
+                    FUN_002792c0(0xD, 2, hitVehicle, FindPlayerPed(), 2000);
                 }
                 hitVehicle->BlowUpCar(this, 0);
             }
@@ -7299,8 +7299,8 @@ extern "C" void FUN_00151928(CAutomobile* self) {
                 IsVehicleEntity(self->m_aCollisionRecords[i]) &&
                 self->m_aCollisionRecords[i]->m_nModelIndex != 0xF6 &&
                 !self->m_aCollisionRecords[i]->m_bFlag21) {
-                if ((CVehicle*)self == FUN_0024a2d0()) {
-                    FUN_002792c0(0xD, 2, self->m_aCollisionRecords[i], FUN_0024a430(), 2000);
+                if ((CVehicle*)self == FindPlayerVehicle()) {
+                    FUN_002792c0(0xD, 2, self->m_aCollisionRecords[i], FindPlayerPed(), 2000);
                 }
                 ((UnkA8Fn)(*(void**)((u8*)self->m_aCollisionRecords[i]->m_vtable + 0xA8)))(self->m_aCollisionRecords[i], self, 0);
             }
@@ -7385,10 +7385,10 @@ CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
 
     ped->m_vehDoor = door;
     ped->SetPedState(1); // PED_IDLE
-    if (D_0048F048 == NULL) {
+    if (gAnimManager == NULL) {
         FUN_0046fe00();
     }
-    FUN_00225148(100.0f, D_0048F048, ped->m_pRwObject, ped->m_animGroup, 6); // ANIM_STD_IDLE
+    FUN_00225148(100.0f, gAnimManager, ped->m_pRwObject, ped->m_animGroup, 6); // ANIM_STD_IDLE
     CPed::PedSetOutCarCB(NULL, ped);
     ped->SetMoveState(1); // PEDMOVE_STILL
 
@@ -7401,7 +7401,7 @@ CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
     switch (weapon) {
     case 0:    // WEAPONTYPE_UNARMED
     case 0x30: // WEAPONTYPE_UNIDENTIFIED
-        FUN_003562c0(ped, &m_vecFrictionMoveSpeed);
+        SetFrictionMoveSpeed(ped, &m_vecFrictionMoveSpeed);
         ped->m_pCollidingEntity = this;
         anim = 0xAD; // ANIM_STD_NUM
         break;
@@ -7409,7 +7409,7 @@ CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
     case 6:    // WEAPONTYPE_BASEBALLBAT
     case 0x2A: // WEAPONTYPE_RAMMEDBYCAR
     case 0x2F: // WEAPONTYPE_FALL
-        FUN_003562c0(ped, &m_vecFrictionMoveSpeed);
+        SetFrictionMoveSpeed(ped, &m_vecFrictionMoveSpeed);
         anim = 0x1A; // ANIM_STD_SPINFORWARD_LEFT
         {
             CVectorPad force = GetRight() * 8.0f + GetUp() * 4.0f;
@@ -7439,7 +7439,7 @@ void CAutomobile::PopBoot(void) {
         CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[CAR_BOOT] + 0x10));
         CVectorPad pos = mat.m_matrix.GetPosition();
         f32 axes[3];
-        FUN_0045cfb8(axes, 0, sizeof(axes));
+        ZeroMemory(axes, 0, sizeof(axes));
         axes[m_aDoors[DOOR_BOOT].m_nAxis] = m_aDoors[DOOR_BOOT].m_fAngle;
         mat.m_matrix.SetRotate(axes[0], axes[1], axes[2]);
         mat.m_matrix.Translate(pos);
@@ -7479,7 +7479,7 @@ static inline void CloseDoorFrame(CDoor& door, void* frame, f32 targetAngle) {
         CAttachedMatrix mat(reinterpret_cast<CMatrix*>(static_cast<u8*>(frame) + 0x10));
         CVectorPad pos = mat.m_matrix.GetPosition();
         f32 axes[3];
-        FUN_0045cfb8(axes, 0, sizeof(axes));
+        ZeroMemory(axes, 0, sizeof(axes));
         axes[door.m_nAxis] = door.m_fAngle;
         mat.m_matrix.SetRotate(axes[0], axes[1], axes[2]);
         mat.m_matrix.Translate(pos);
@@ -7538,8 +7538,8 @@ extern "C" void FUN_00152908(CAutomobile* self) {
     typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);
     typedef void (*OpenDoorFn)(CAutomobile*, f32, s32, s32);
     u8* mi;
-    if ((s32)self->m_nModelIndex < D_004CD10C) {
-        mi = (u8*)D_00486518[self->m_nModelIndex];
+    if ((s32)self->m_nModelIndex < ms_numModelInfos) {
+        mi = (u8*)ms_modelInfoPtrs[self->m_nModelIndex];
     } else {
         mi = NULL;
     }
@@ -7813,12 +7813,12 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
     if (!bFront) {
         if (m_doingBurnout != 0 && driveWheels &&
             (m_aUnk804[1] == WHEEL_STATE_SPINNING || m_aUnk804[3] == WHEEL_STATE_SPINNING)) {
-            m_fTireTemperature += D_004CD110 * 0.001f;
+            m_fTireTemperature += ms_fTimeStep * 0.001f;
             if (m_fTireTemperature > 3.0f) {
                 m_fTireTemperature = 3.0f;
             }
         } else if (m_fTireTemperature > 1.0f) {
-            f32 cool = FUN_0044aa28(0.995f, D_004CD110);
+            f32 cool = FUN_0044aa28(0.995f, ms_fTimeStep);
             m_fTireTemperature = (m_fTireTemperature - 1.0f) * cool + 1.0f;
         }
     }
@@ -7837,7 +7837,7 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
         } else if (m_aWheelSkidUnk[leftWheel] > -1.0f) {
             m_aWheelSkidUnk[leftWheel] += 0.05f;
         }
-        m_aWheelSkid[leftWheel] += m_aWheelSkidUnk[leftWheel] * D_004CD110;
+        m_aWheelSkid[leftWheel] += m_aWheelSkidUnk[leftWheel] * ms_fTimeStep;
     }
 
     if (m_aWheelTimer[rightWheel] <= 0.0f) {
@@ -7850,7 +7850,7 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
         } else if (m_aWheelSkidUnk[rightWheel] > -1.0f) {
             m_aWheelSkidUnk[rightWheel] += 0.05f;
         }
-        m_aWheelSkid[rightWheel] += m_aWheelSkidUnk[rightWheel] * D_004CD110;
+        m_aWheelSkid[rightWheel] += m_aWheelSkidUnk[rightWheel] * ms_fTimeStep;
     }
 }
 #else
@@ -7876,17 +7876,17 @@ void CAutomobile::ProcessBoatPropulsion(void) {
     if (m_fGasPedal > 0.0f) {
         f32 thrust = boatHandling[0];
         CVectorPad force;
-        force.x = thrust * m_matrix.up.x * D_004CD110;
-        force.y = thrust * m_matrix.up.y * D_004CD110;
-        force.z = thrust * m_matrix.up.z * D_004CD110;
+        force.x = thrust * m_matrix.up.x * ms_fTimeStep;
+        force.y = thrust * m_matrix.up.y * ms_fTimeStep;
+        force.z = thrust * m_matrix.up.z * ms_fTimeStep;
         CPhysical_ApplyMoveForce(force.x, force.y, force.z, this);
     } else if (m_fGasPedal < 0.0f) {
         f32 thrust = -boatHandling[0];
         dirSign = -1.0f;
         CVectorPad force;
-        force.x = thrust * m_matrix.up.x * 0.75f * D_004CD110;
-        force.y = thrust * m_matrix.up.y * 0.75f * D_004CD110;
-        force.z = thrust * m_matrix.up.z * 0.75f * D_004CD110;
+        force.x = thrust * m_matrix.up.x * 0.75f * ms_fTimeStep;
+        force.y = thrust * m_matrix.up.y * 0.75f * ms_fTimeStep;
+        force.z = thrust * m_matrix.up.z * 0.75f * ms_fTimeStep;
         CPhysical_ApplyMoveForce(force.x, force.y, force.z, this);
     }
 
@@ -7895,8 +7895,8 @@ void CAutomobile::ProcessBoatPropulsion(void) {
         turnScale = 1.0f;
     }
     f32 turnFactor = boatHandling[1] * (m_fTurnMass * 0.0001f) * turnScale;
-    s32 steerInput = FUN_002852c0(FUN_002852a8(0));
-    f32 steerForce = dirSign * 0.0078125f * (f32)steerInput * D_004CD110 * turnFactor;
+    s32 steerInput = FUN_002852c0(GetPad(0));
+    f32 steerForce = dirSign * 0.0078125f * (f32)steerInput * ms_fTimeStep * turnFactor;
 
     CVectorPad turnForce;
     turnForce.x = steerForce * m_matrix.right.x;

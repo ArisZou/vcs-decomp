@@ -38,10 +38,10 @@ extern "C" {
     s32 FUN_0045d680(const char*);
     void FUN_0045f180(const char*);
 
-    void FUN_00254b90(CRunningScript*, u32*, s16, s32*);
-    void FUN_00254f70(CRunningScript*, u32*, s16);
+    void CRunningScript_CollectParameters(CRunningScript*, u32*, s16, s32*) __asm__("FUN_00254b90");
+    void CRunningScript_StoreParameters(CRunningScript*, u32*, s16) __asm__("FUN_00254f70");
     s32 FUN_00258d38(CRunningScript*, u16, u16);
-    void* FUN_002852a8(s32);
+    void* GetPad(s32) __asm__("FUN_002852a8");
     s32 FUN_00287640(void*);
     s32 FUN_00287678(void*);
 
@@ -177,7 +177,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a7a28);
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
     s32 FUN_003a7aa0(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
         script->UpdateCompareFlag(FUN_00258d38(script, (u16)ScriptParams[0], (u16)ScriptParams[1]) != 0);
         return 0;
     }
@@ -187,20 +187,20 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a7aa0);
     __asm__(".balign 8\n");
 
     s32 FUN_003a7b78(CRunningScript* script) {
-        u8* p = (u8*)FUN_002852a8(0);
+        u8* p = (u8*)GetPad(0);
         ScriptParams[0] = *(u16*)(p + 0x92);
-        FUN_00254f70(script, &script->m_nIp, 1);
+        CRunningScript_StoreParameters(script, &script->m_nIp, 1);
         return 0;
     }
 
     s32 FUN_003a7bc0(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-        void* p = FUN_002852a8(ScriptParams[0]);
+        CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+        void* p = GetPad(ScriptParams[0]);
         ScriptParams[0] = FUN_00287640(p);
         ScriptParams[1] = FUN_00287678(p);
         ScriptParams[2] = *(s16*)((u8*)p + 6);
         ScriptParams[3] = *(s16*)((u8*)p + 8);
-        FUN_00254f70(script, &script->m_nIp, 4);
+        CRunningScript_StoreParameters(script, &script->m_nIp, 4);
         return 0;
     }
     __asm__(".balign 8\n");

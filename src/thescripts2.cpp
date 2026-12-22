@@ -52,7 +52,7 @@ extern "C" {
     extern s32 D_004819E8;
     extern s16 D_00486468;
     extern u8* D_0048646C;
-    extern u8** D_00486518;
+    extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern u8* D_0048741C;
     extern u8* D_00487420;
     extern s32 D_00487430;
@@ -75,29 +75,29 @@ extern "C" {
     extern s32 D_00487478;
     extern u32 D_0048747C;
     extern s32 D_00487480;
-    extern CPool* D_00487A94;
-    extern CPool* D_00487A98;
+    extern CPool* ms_pPedPool __asm__("D_00487A94");
+    extern CPool* ms_pVehiclePool __asm__("D_00487A98");
     extern CPool* D_00487A9C;
     extern CPool* D_00487AA0;
-    extern CPool* D_00487AA4;
+    extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern CPool* D_00487AAC;
     extern u8* D_0048A040;
-    extern s32 D_0048A2A0;
+    extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 D_0048A96C;
     extern s32 D_0048A974;
-    extern u8* D_0048F374;
+    extern u8* TheHud __asm__("D_0048F374");
     extern s32 D_0048F3D0;
-    extern u8* D_0048F548;
+    extern u8* gRadar __asm__("D_0048F548");
     extern u32 D_00490528[];
     extern char D_004AE6C0[];
     extern char D_004AE6E8[];
     extern char D_004AE6F0[];
     extern char D_004AE6F8[];
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern s32 D_004CD10C;
-    extern f32 D_004CD110;
-    extern u32 D_004CD124;
-    extern u32 D_004CD128;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern u32 m_FrameCounter __asm__("D_004CD124");
+    extern u32 PlayerInFocus __asm__("D_004CD128");
     extern u32 D_004CD1CC;
     extern u8 D_004CD2A8;
     extern u32* D_004CD3C4;
@@ -116,7 +116,7 @@ extern "C" {
     extern char D_004CD418[];
     extern s32 D_004CD420;
     extern u8 D_004CDA08[];
-    extern u8 D_004E4910[];
+    extern u8 gPlayers[] __asm__("D_004E4910");
     extern u8 D_004FF3C8[];
     extern u8 D_0050C150[];
     extern s32 D_0050C950;
@@ -130,8 +130,8 @@ extern "C" {
     extern u8 D_00510280[];
     extern s32 D_005102B8;
     extern u8 AudioManager[] __asm__("D_00514A90");
-    extern u8 D_00520D60[];
-    extern u8 D_006F44D0[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
+    extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 D_00709650[];
     extern u8 D_0072A990[];
     extern u32 D_007404D0[];
@@ -154,8 +154,8 @@ extern "C" {
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_0017a818(f32, f32, f32, f32, void*);
     void FUN_00181ed8(void*);
-    void FUN_0018f8f8(void*);
-    void FUN_0018fa50(void*, s32);
+    void CWorld_Add(void*) __asm__("FUN_0018f8f8");
+    void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
     s32 FUN_001908c0(void*, void*, void*, void*, s32, s32, s32, s32);
     void FUN_001943b8(void);
     void FUN_00194858(f32, void*, s32, s16*, s32, void*, s32, s32, s32);
@@ -174,18 +174,18 @@ extern "C" {
     void FUN_0020ed50(void*, s32, s32, s32, s32);
     void FUN_00219340(void*, s32);
     void FUN_00219590(void*, s32);
-    s32 FUN_00219d50(void*);
+    s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void FUN_00219f08(void*, s32);
     void FUN_0024a150(void*);
-    void* FUN_0024a430(void);
+    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_0024a650(void*);
     s32 FUN_0024a660(void*);
     void FUN_00253980(void*);
-    s32 FUN_00254b90(void*, u32*, s16, s32*);
+    s32 CRunningScript_CollectParameters(void*, u32*, s16, s32*) __asm__("FUN_00254b90");
     s32 FUN_00255188(u32);
     void FUN_00256180(void*);
     s32 FUN_00256b58(void*, u32*, s32);
-    void* FUN_002852a8(s16);
+    void* GetPad(s16) __asm__("FUN_002852a8");
     s32 FUN_00287410(void*);
     s32 FUN_00287430(void*);
     s32 FUN_00287450(void*);
@@ -197,7 +197,7 @@ extern "C" {
     s32 FUN_002af658(s32);
     void FUN_002b33a0(void*);
     s32 FUN_002b8ed0(void*, void*, void*, void*, void*, void*, s32);
-    void* FUN_002bd148(s32);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
     s32 FUN_002fa3f0(void*, s32, s32);
     void FUN_002fa410(void*);
     void FUN_002fa430(void*, s32, s32);
@@ -207,7 +207,7 @@ extern "C" {
     void FUN_00347740(void*);
     void FUN_00347ca0(void*);
     void FUN_00356288(f32, f32, f32, void*);
-    void FUN_0036d480(void*, void*);
+    void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
     void FUN_0036d4f8(void*, void*);
     f32* FUN_00377460(void*);
     void FUN_0038e020(f32, s32, s32, f32, u32, s32, s32, void*, s32);
@@ -246,11 +246,11 @@ extern "C" {
     void FUN_003f4020(void*);
     void FUN_003f4050(void*);
     void FUN_003f41e0(s32);
-    void* FUN_003fb1a8(s32, void*);
-    s32 FUN_003fb340(void*);
+    void* Text_Get(s32, void*) __asm__("FUN_003fb1a8");
+    s32 CText_Construct(void*) __asm__("FUN_003fb340");
     void FUN_00403798(void*, void*, s32);
     void* FUN_00407120(s32);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_0041e658(void*);
     void FUN_0041e738(void*);
     void FUN_00422b18(void*, f32);
@@ -272,7 +272,7 @@ extern "C" {
     f32 FUN_0044a2d0(f32);
     f32 FUN_0044a648(f32, f32);
     f32 FUN_0044aa28(f32, f32);
-    void FUN_0045cfb8(void*, s32, s32);
+    void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     s32 FUN_0045d41c(void*, void*);
     void FUN_0045d568(void*, void*);
     void FUN_00470cf8(void);
@@ -439,7 +439,7 @@ struct ScriptPedView {
 
 static inline CEntity* GetPedOrVehicleEntity(u8* pedRaw) {
     ScriptPedView* ped = (ScriptPedView*)pedRaw;
-    if (FUN_00219d50(pedRaw) != 0 && ped->m_pMyVehicle != NULL) {
+    if (IsPedInVehicle(pedRaw) != 0 && ped->m_pMyVehicle != NULL) {
         return ped->m_pMyVehicle;
     }
     return &ped->entity;
@@ -454,7 +454,7 @@ void LocateCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode > 0x88 && opcode < 0x8F);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
+    u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
     if (!ped) {
         return;
     }
@@ -521,13 +521,13 @@ void LocateCharCommand(u8* script, s32 opcode, u32* pIp) {
             case 4:
             case 10:
             case 13:
-                result = (FUN_00219d50(ped) == 0);
+                result = (IsPedInVehicle(ped) == 0);
                 break;
             case 2:
             case 5:
             case 11:
             case 14:
-                result = (FUN_00219d50(ped) != 0);
+                result = (IsPedInVehicle(ped) != 0);
                 break;
             }
         }
@@ -552,9 +552,9 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00256e60);
 void LocateCharCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00257280");
 void LocateCharCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x91 || opcode < 0x8F);
-    FUN_00254b90(script, pIp, is2d ? 5 : 6, ScriptParams);
-    u8* ped1 = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
-    u8* ped2 = (u8*)FUN_00471788(D_00487A94, ScriptParams[1]);
+    CRunningScript_CollectParameters(script, pIp, is2d ? 5 : 6, ScriptParams);
+    u8* ped1 = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    u8* ped2 = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[1]);
     CEntity* entity1 = GetPedOrVehicleEntity(ped1);
     f32 x1 = entity1->m_matrix.pos.x;
     f32 y1 = entity1->m_matrix.pos.y;
@@ -595,11 +595,11 @@ void LocateCharCharCommand(u8* script, s32 opcode, u32* pIp) {
             break;
         case 0x87:
         case 0x90:
-            result = (FUN_00219d50(ped1) == 0);
+            result = (IsPedInVehicle(ped1) == 0);
             break;
         case 0x88:
         case 0x91:
-            result = (FUN_00219d50(ped1) != 0);
+            result = (IsPedInVehicle(ped1) != 0);
             break;
         }
     }
@@ -617,9 +617,9 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00257280);
 void LocateCharCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00257620");
 void LocateCharCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x137 || opcode < 0x135);
-    FUN_00254b90(script, pIp, is2d ? 5 : 6, ScriptParams);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
-    CEntity* vehicle = (CEntity*)FUN_004717d0(D_00487A98, ScriptParams[1]);
+    CRunningScript_CollectParameters(script, pIp, is2d ? 5 : 6, ScriptParams);
+    u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    CEntity* vehicle = (CEntity*)FUN_004717d0(ms_pVehiclePool, ScriptParams[1]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x1 = posEntity->m_matrix.pos.x;
     f32 y1 = posEntity->m_matrix.pos.y;
@@ -659,11 +659,11 @@ void LocateCharCarCommand(u8* script, s32 opcode, u32* pIp) {
             break;
         case 0x133:
         case 0x136:
-            result = (FUN_00219d50(ped) == 0);
+            result = (IsPedInVehicle(ped) == 0);
             break;
         case 0x134:
         case 0x137:
-            result = (FUN_00219d50(ped) != 0);
+            result = (IsPedInVehicle(ped) != 0);
             break;
         }
     }
@@ -681,9 +681,9 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00257620);
 void LocateCharObjectCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002579a0");
 void LocateCharObjectCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x2C6 || opcode < 0x2C4);
-    FUN_00254b90(script, pIp, is2d ? 5 : 6, ScriptParams);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
-    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, ScriptParams[1]);
+    CRunningScript_CollectParameters(script, pIp, is2d ? 5 : 6, ScriptParams);
+    u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    CEntity* object = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[1]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x1 = posEntity->m_matrix.pos.x;
     f32 y1 = posEntity->m_matrix.pos.y;
@@ -723,11 +723,11 @@ void LocateCharObjectCommand(u8* script, s32 opcode, u32* pIp) {
             break;
         case 0x2C2:
         case 0x2C5:
-            result = (FUN_00219d50(ped) == 0);
+            result = (IsPedInVehicle(ped) == 0);
             break;
         case 0x2C3:
         case 0x2C6:
-            result = (FUN_00219d50(ped) != 0);
+            result = (IsPedInVehicle(ped) != 0);
             break;
         }
     }
@@ -747,7 +747,7 @@ void LocateCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode > 0x103 && opcode < 0x106);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* vehRaw = (u8*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    u8* vehRaw = (u8*)FUN_004717d0(ms_pVehiclePool, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
     if ((opcode == 0x103 || opcode == 0x105) && FUN_0025ada0(vehRaw, script) == 0) {
         skipCheck = true;
@@ -803,7 +803,7 @@ void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00258000
 void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = (opcode == 0x305);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, ScriptParams[0]);
+    CEntity* object = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
     f32 targetX = ScriptParamFloat(1);
     f32 targetY = ScriptParamFloat(2);
     f32 targetZ = 0.0f;
@@ -854,7 +854,7 @@ void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode == 0x47 || (opcode > 0xFA && opcode < 0x100));
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
+    u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x = posEntity->m_matrix.pos.x;
     f32 y = posEntity->m_matrix.pos.y;
@@ -906,13 +906,13 @@ void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
             case 0xF9:
             case 0xFB:
             case 0xFE:
-                result = (FUN_00219d50(ped) == 0);
+                result = (IsPedInVehicle(ped) == 0);
                 break;
             case 0xF7:
             case 0xFA:
             case 0xFC:
             case 0xFF:
-                result = (FUN_00219d50(ped) != 0);
+                result = (IsPedInVehicle(ped) != 0);
                 break;
             }
         }
@@ -936,7 +936,7 @@ void CarInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode == 0x54 || opcode == 0x101);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* vehRaw = (u8*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    u8* vehRaw = (u8*)FUN_004717d0(ms_pVehiclePool, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
     if ((opcode == 0x100 || opcode == 0x101) && FUN_0025ada0(vehRaw, script) == 0) {
         skipCheck = true;
@@ -992,7 +992,7 @@ void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002
 void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = (opcode == 0x308);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, ScriptParams[0]);
+    CEntity* object = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
     f32 minZ = 0.0f;
     f32 maxZ = 0.0f;
     f32 x2, y2, drawDebug;
@@ -1052,7 +1052,7 @@ void CheckMissionSkip(u8* scriptRaw) __asm__("FUN_00258c18");
 void CheckMissionSkip(u8* scriptRaw) {
     RunningScriptView* script = (RunningScriptView*)scriptRaw;
     if (script->m_bFlag20D != 0 && D_004CD3D4 != 0 && *(s32*)(D_0048741C + D_004CD3D4) == 1) {
-        u8* playerEntry = D_004E4910 + (u8)D_004CD128 * 100;
+        u8* playerEntry = gPlayers + (u8)PlayerInFocus * 100;
         if (FUN_0024a650(playerEntry) != 0 || FUN_0024a660(playerEntry) != 0) {
             u16 stackDepth = script->m_nSP;
             while (stackDepth > 1) {
@@ -1095,7 +1095,7 @@ struct ScriptStatEntry {
 s32 GetScriptZoneStat(void* unused, s16 zoneIndex, s16 statId) __asm__("FUN_00258d38");
 s32 GetScriptZoneStat(void* unused, s16 zoneIndex, s16 statId) {
     (void)unused;
-    ScriptStatEntry* entry = (ScriptStatEntry*)FUN_002852a8(zoneIndex);
+    ScriptStatEntry* entry = (ScriptStatEntry*)GetPad(zoneIndex);
     switch (statId) {
     case 0: return FUN_00287640(entry);
     case 1: return FUN_00287678(entry);
@@ -1221,11 +1221,11 @@ void LocateGroupCommand(u8* script, s32 opcode, u32* pIp) {
                         break;
                     case 0x191:
                     case 0x194:
-                        match = (FUN_00219d50(pedRaw) == 0);
+                        match = (IsPedInVehicle(pedRaw) == 0);
                         break;
                     case 0x192:
                     case 0x195:
-                        match = (FUN_00219d50(pedRaw) != 0);
+                        match = (IsPedInVehicle(pedRaw) != 0);
                         break;
                     }
                 }
@@ -1249,8 +1249,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258ed0);
 void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002592b0");
 void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = !(opcode > 0x195 && opcode < 0x199);
-    FUN_00254b90(script, pIp, is3d ? 6 : 5, ScriptParams);
-    u8* targetPedRaw = (u8*)FUN_00471788(D_00487A94, ScriptParams[1]);
+    CRunningScript_CollectParameters(script, pIp, is3d ? 6 : 5, ScriptParams);
+    u8* targetPedRaw = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[1]);
     CEntity* targetEntity = GetPedOrVehicleEntity(targetPedRaw);
     f32 targetX = targetEntity->m_matrix.pos.x;
     f32 targetY = targetEntity->m_matrix.pos.y;
@@ -1295,11 +1295,11 @@ void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) {
         bool match = false;
         if (inArea) {
             if (opcode == 0x197) {
-                match = (FUN_00219d50(pedRaw) == 0);
+                match = (IsPedInVehicle(pedRaw) == 0);
             } else if (opcode == 0x196) {
                 match = true;
             } else if (opcode == 0x198) {
-                match = (FUN_00219d50(pedRaw) != 0);
+                match = (IsPedInVehicle(pedRaw) != 0);
             } else {
                 allMatch = false;
                 continue;
@@ -1323,8 +1323,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002592b0);
 void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002596e8");
 void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = !(opcode > 0x198 && opcode < 0x19C);
-    FUN_00254b90(script, pIp, is3d ? 6 : 5, ScriptParams);
-    CEntity* vehicle = (CEntity*)FUN_004717d0(D_00487A98, ScriptParams[1]);
+    CRunningScript_CollectParameters(script, pIp, is3d ? 6 : 5, ScriptParams);
+    CEntity* vehicle = (CEntity*)FUN_004717d0(ms_pVehiclePool, ScriptParams[1]);
     f32 targetX = vehicle->m_matrix.pos.x;
     f32 targetY = vehicle->m_matrix.pos.y;
     f32 targetZ = vehicle->m_matrix.pos.z;
@@ -1368,11 +1368,11 @@ void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) {
         bool match = false;
         if (inArea) {
             if (opcode == 0x19A) {
-                match = (FUN_00219d50(pedRaw) == 0);
+                match = (IsPedInVehicle(pedRaw) == 0);
             } else if (opcode == 0x199) {
                 match = true;
             } else if (opcode == 0x19B) {
-                match = (FUN_00219d50(pedRaw) != 0);
+                match = (IsPedInVehicle(pedRaw) != 0);
             } else {
                 allMatch = false;
                 continue;
@@ -1399,14 +1399,14 @@ void FUN_00259af8(u8* script, s32 opcode, u32* pIp) {
     f32 minZ = 0.0f, maxZ = 0.0f;
     f32 x2, y2, draw;
     if (b3d) {
-        FUN_00254b90(script, pIp, 8, ScriptParams);
+        CRunningScript_CollectParameters(script, pIp, 8, ScriptParams);
         minZ = MinF(*(f32*)&ScriptParams[3], *(f32*)&ScriptParams[6]);
         maxZ = MaxF(*(f32*)&ScriptParams[3], *(f32*)&ScriptParams[6]);
         x2 = *(f32*)&ScriptParams[4];
         y2 = *(f32*)&ScriptParams[5];
         draw = *(f32*)&ScriptParams[7];
     } else {
-        FUN_00254b90(script, pIp, 6, ScriptParams);
+        CRunningScript_CollectParameters(script, pIp, 6, ScriptParams);
         x2 = *(f32*)&ScriptParams[3];
         y2 = *(f32*)&ScriptParams[4];
         draw = *(f32*)&ScriptParams[5];
@@ -1422,7 +1422,7 @@ void FUN_00259af8(u8* script, s32 opcode, u32* pIp) {
         u8* ped = (u8*)FUN_0011b608(gangs, ScriptParams[0], i);
         if ((*(u64*)(ped + 0x48) & 0xE) == 6) {
             u8* pEnt = ped;
-            if (FUN_00219d50(ped) != 0) {
+            if (IsPedInVehicle(ped) != 0) {
                 pEnt = *(u8**)(ped + 0x480);
             }
             f32 x = *(f32*)(pEnt + 0x30);
@@ -1459,11 +1459,11 @@ void FUN_00259af8(u8* script, s32 opcode, u32* pIp) {
                         break;
                     case 2:
                     case 5:
-                        match = (FUN_00219d50(ped) == 0);
+                        match = (IsPedInVehicle(ped) == 0);
                         break;
                     case 3:
                     case 6:
-                        match = (FUN_00219d50(ped) != 0);
+                        match = (IsPedInVehicle(ped) != 0);
                         break;
                     }
                 }
@@ -1549,7 +1549,7 @@ void FUN_00259f70(u8* buf, s32* size) {
                 }
             } else if (et == 8) {
                 type = 3;
-                handle = FUN_004789c0(D_00487AA4, (void*)ent) + 1;
+                handle = FUN_004789c0(ms_pObjectPool, (void*)ent) + 1;
             } else if (et == 12) {
                 type = 4;
                 handle = FUN_004789e0(D_00487AAC, (void*)ent) + 1;
@@ -1588,7 +1588,7 @@ s32 FUN_0025a348(u8* buf) {
             if (i < 8 || FUN_00255188(i) != -1) {
                 *(u32*)(D_0048741C + i) = *(u32*)src;
             } else {
-                FUN_0045cfb8(D_0048741C + i, 0, 4);
+                ZeroMemory(D_0048741C + i, 0, 4);
             }
         }
         return 1;
@@ -1610,12 +1610,12 @@ void FUN_0025a428(f32 radius, u8* phys) {
         D_0050C950 = 1;
     }
     s16 modelIdx = *(s16*)(phys + 0x56);
-    FUN_00195380(*(f32*)(*(s32*)(D_00486518[modelIdx] + 0x14) + 0xC), phys, 0, &count, 16, entities, 0, 1, 1);
+    FUN_00195380(*(f32*)(*(s32*)(ms_modelInfoPtrs[modelIdx] + 0x14) + 0xC), phys, 0, &count, 16, entities, 0, 1, 1);
     if (count > 0) {
         for (s32 i = 0; i < count; i++) {
             u8* ent = (u8*)entities[i];
             if (ent != phys && ((*(u64*)(ent + 0x48) >> 1) & 7) == 3) {
-                if (FUN_00219d50(ent) != 0) {
+                if (IsPedInVehicle(ent) != 0) {
                     entities[i] = 0;
                 }
             }
@@ -1625,15 +1625,15 @@ void FUN_0025a428(f32 radius, u8* phys) {
             if (ent == phys || ent == NULL) {
                 continue;
             }
-            u8* mi = (modelIdx < D_004CD10C) ? D_00486518[modelIdx] : NULL;
+            u8* mi = (modelIdx < ms_numModelInfos) ? ms_modelInfoPtrs[modelIdx] : NULL;
             s32 colRes;
             if (*(u8*)(*(s32*)(mi + 0x14) + 0x35) == 0) {
-                colRes = FUN_002b8ed0(phys, *(void**)(D_00486518[modelIdx] + 0x14), ent, *(void**)(D_00486518[*(s16*)(ent + 0x56)] + 0x14), D_0050C150, 0, 0);
+                colRes = FUN_002b8ed0(phys, *(void**)(ms_modelInfoPtrs[modelIdx] + 0x14), ent, *(void**)(ms_modelInfoPtrs[*(s16*)(ent + 0x56)] + 0x14), D_0050C150, 0, 0);
             } else {
                 for (u16 j = 0; j < 4; j++) {
                     unkBuf[j] = 0x3F800000;
                 }
-                colRes = FUN_002b8ed0(phys, *(void**)(D_00486518[modelIdx] + 0x14), ent, *(void**)(D_00486518[*(s16*)(ent + 0x56)] + 0x14), D_0050C150, colBuf, 0);
+                colRes = FUN_002b8ed0(phys, *(void**)(ms_modelInfoPtrs[modelIdx] + 0x14), ent, *(void**)(ms_modelInfoPtrs[*(s16*)(ent + 0x56)] + 0x14), D_0050C150, colBuf, 0);
             }
             if (colRes > 0) {
                 u64 type = (*(u64*)(ent + 0x48) >> 1) & 7;
@@ -1650,7 +1650,7 @@ void FUN_0025a428(f32 radius, u8* phys) {
                             }
                         }
                         FUN_0043b4e0(ent);
-                        FUN_0018fa50(ent, 1);
+                        CWorld_Remove(ent, 1);
                         if (ent != NULL) {
                             typedef void (*Dtor)(void*, s32);
                             Dtor fn = *(Dtor*)(*(s32*)(ent + 0x5C) + 0x10);
@@ -1734,7 +1734,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025a930);
 
 #ifdef NON_MATCHING
 s32 FUN_0025ab70(s32 unk) {
-    u8* veh = (u8*)FUN_004717d0(D_00487A98, 0);
+    u8* veh = (u8*)FUN_004717d0(ms_pVehiclePool, 0);
     u8* driver = *(u8**)(veh + 0x384);
     if (driver != NULL && FUN_0020c310(driver) == 0 && *(s32*)(driver + 0x8F4) != 2 && *(s32*)(driver + 0x550) != 6) {
         if (FUN_0011b3f0(FUN_0011b680(), unk, driver) == 0) {
@@ -1757,8 +1757,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ab70);
 
 #ifdef NON_MATCHING
 s32 FUN_0025acc0(u8* ped, void* script) {
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        if (*(f32*)(*(u8**)(ped + 0x480) + 0x108) > D_004CD110 * 0.01f) {
+    if (IsPedInVehicle(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        if (*(f32*)(*(u8**)(ped + 0x480) + 0x108) > ms_fTimeStep * 0.01f) {
             return 0;
         }
         return 1;
@@ -1790,14 +1790,14 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025acc0);
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025AD98);
 
 s32 FUN_0025ada0(u8* veh, void* script) {
-    return *(f32*)(veh + 0x108) <= D_004CD110 * 0.01f;
+    return *(f32*)(veh + 0x108) <= ms_fTimeStep * 0.01f;
 }
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025add8(u8* ped) {
     if (ped != NULL) {
-        if (FUN_00219d50(ped) != 0) {
+        if (IsPedInVehicle(ped) != 0) {
             u8* veh = *(u8**)(ped + 0x480);
             if (veh != NULL && *(u8**)(veh + 0x384) == ped) {
                 *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x40;
@@ -1834,7 +1834,7 @@ void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
     if (*(s32*)(ped + 0x550) == 0x14) {
         *(u32*)(ped + 0x6DC) = m_snTimeInMilliseconds + 30000;
     }
-    if (FUN_00219d50(ped) != 0) {
+    if (IsPedInVehicle(ped) != 0) {
         u8* veh = *(u8**)(ped + 0x480);
         if (veh != NULL && *(s32*)(veh + 0x354) == 0) {
             if (ped == *(u8**)(veh + 0x384)) {
@@ -1870,7 +1870,7 @@ void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
     *(f32*)(ped + 0x4E4) = 100.0f;
     *(f32*)(ped + 0x828) = 100.0f;
     if (FUN_001fd9e0(ped) != 0 && bKeepWeapon == 0) {
-        u32 r = FUN_00408058();
+        u32 r = GetRandomNumber();
         FUN_00206568(ped, r & 7);
     }
     if (bSetState) {
@@ -2039,7 +2039,7 @@ s32 FUN_0025b6c8(void* a, void* b, f32* c, f32* d, f32* e, f32* f) {
             *d = 640.0f - pos2d[0];
             *e = 448.0f - pos2d[1];
             *f = pos2d[1];
-            f32* cam = (f32*)D_006F44D0;
+            f32* cam = (f32*)TheCamera;
             ray[0] = cam[12] + cam[4] + cam[4];
             ray[1] = cam[13] + cam[5] + cam[5];
             ray[2] = cam[14] + cam[6] + cam[6];
@@ -2112,9 +2112,9 @@ void FUN_0025ba40(void) {
             *(u32*)(D_0050F980 + j * 0xC0 + i * 0x30) = 0;
         }
     }
-    D_0048746C = FUN_002fa3f0(D_00520D60, 9, 1);
+    D_0048746C = FUN_002fa3f0(DMAudio, 9, 1);
     if (D_0048746C >= 0) {
-        FUN_002fa430(D_00520D60, D_0048746C, 1);
+        FUN_002fa430(DMAudio, D_0048746C, 1);
     }
 }
 #else
@@ -2125,7 +2125,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ba40);
 void FUN_0025bb58(void) {
     D_00487430 = 0;
     if (D_0048746C >= 0) {
-        FUN_002fa410(D_00520D60);
+        FUN_002fa410(DMAudio);
         D_0048746C = -5;
     }
 }
@@ -2136,22 +2136,22 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025bb58);
 #ifdef NON_MATCHING
 void FUN_0025bba8(void) {
     D_004CD40C = 0;
-    *(u32*)(D_006F44D0 + 0x800) = 0;
-    *(u32*)(D_006F44D0 + 0x7FC) = 0;
+    *(u32*)(TheCamera + 0x800) = 0;
+    *(u32*)(TheCamera + 0x7FC) = 0;
     for (s32 i = 0; i < 32; i++) {
         u8* g = D_0050DF80 + i * 0xD0;
         if (g[0x3D] != 0) {
             FUN_0041e738(g);
         }
     }
-    if ((D_004CD124 & 0xF) == 12) {
+    if ((m_FrameCounter & 0xF) == 12) {
         D_00487470++;
         if (D_00487470 >= 32) {
             D_00487470 = 0;
         }
         u8* g = D_0050DF80 + D_00487470 * 0xD0;
         if (g[0x3D] != 0) {
-            f32* cam = (f32*)D_006F44D0;
+            f32* cam = (f32*)TheCamera;
             if (Abs(cam[12] - *(f32*)(g + 0x10)) > 40.0f ||
                 Abs(cam[13] - *(f32*)(g + 0x18)) > 40.0f) {
                 FUN_004250f8(g);
@@ -2275,9 +2275,9 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
         *(u64*)(obj2 + 0x12) = (*(u64*)(obj2 + 0x12) & ~0x40000ULL) | 0x40200ULL;
     }
 
-    FUN_0018f8f8(obj0);
-    FUN_0018f8f8(obj1);
-    FUN_0018f8f8(obj2);
+    CWorld_Add(obj0);
+    CWorld_Add(obj1);
+    CWorld_Add(obj2);
     s16 idx = FUN_0025c8f8(
         c * -3.0f + ns * -3.5f + pos[0],
         s * -3.0f + c * -3.5f + pos[1],
@@ -2450,10 +2450,10 @@ void FUN_0025cd98(void) {
     u8 color[16];
     u8 rect[16];
     if (D_00487434 < m_snTimeInMilliseconds && m_snTimeInMilliseconds < D_00487438) {
-        if (D_0048F548 == NULL) {
+        if (gRadar == NULL) {
             FUN_00471a48();
         }
-        *(u32*)(D_0048F548 + 0x1AD4) = 1;
+        *(u32*)(gRadar + 0x1AD4) = 1;
         FUN_003f4000(1);
         FUN_003f3c30();
         FUN_003f41e0(2);
@@ -2463,21 +2463,21 @@ void FUN_0025cd98(void) {
         FUN_003f4050(rect);
         if (D_004CD410 < 0) {
             if (D_004CD420 < 0) {
-                if (D_0048A2A0 == 0) {
-                    D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                if (gTextObject == 0) {
+                    gTextObject = CText_Construct(AllocMemory(5000));
                 }
-                FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, D_004CD418), 0, 0xAA);
+                FUN_003f3d10(Text_Get(gTextObject, D_004CD418), 0, 0xAA);
                 return;
             }
-            if (D_0048A2A0 == 0) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            if (gTextObject == 0) {
+                gTextObject = CText_Construct(AllocMemory(5000));
             }
-            FUN_003af9b8(FUN_003fb1a8(D_0048A2A0, D_004CD418), D_004CD420, -1, -1, -1, -1, -1, D_004FF3C8);
+            FUN_003af9b8(Text_Get(gTextObject, D_004CD418), D_004CD420, -1, -1, -1, -1, -1, D_004FF3C8);
         } else {
-            if (D_0048A2A0 == 0) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            if (gTextObject == 0) {
+                gTextObject = CText_Construct(AllocMemory(5000));
             }
-            FUN_003af9b8(FUN_003fb1a8(D_0048A2A0, D_004CD418), D_004CD420, D_004CD410, -1, -1, -1, -1, D_004FF3C8);
+            FUN_003af9b8(Text_Get(gTextObject, D_004CD418), D_004CD420, D_004CD410, -1, -1, -1, -1, D_004FF3C8);
         }
         FUN_003f3d10(D_004FF3C8, 0, 0x8C);
     }
@@ -2518,20 +2518,20 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025cf90);
 
 #ifdef NON_MATCHING
 void FUN_0025d090(const char* text, s16 a, u32 duration, s16 b) {
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    if (*(s16*)(D_0048F374 + 0x21E) == 0) {
+    if (*(s16*)(TheHud + 0x21E) == 0) {
         if (FUN_0045d41c((void*)text, D_004CD418) == 0 && D_00487434 <= m_snTimeInMilliseconds && m_snTimeInMilliseconds <= D_00487438) {
             if (m_snTimeInMilliseconds - D_00487434 < 501) {
                 return;
             }
             D_00487434 = m_snTimeInMilliseconds - 500;
         } else {
-            if (D_0048A2A0 == 0) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            if (gTextObject == 0) {
+                gTextObject = CText_Construct(AllocMemory(5000));
             }
-            FUN_003af768(FUN_003fb1a8(D_0048A2A0, (void*)text), -1, -1, -1, -1, -1, -1, 0);
+            FUN_003af768(Text_Get(gTextObject, (void*)text), -1, -1, -1, -1, -1, -1, 0);
             FUN_0045d568(D_004CD418, (void*)text);
             D_00487434 = m_snTimeInMilliseconds;
         }
@@ -2551,7 +2551,7 @@ void FUN_0025d228(s16 index, u8* entity) {
         *(u32*)(g + 0xB4) = 0;
     } else {
         *(u8**)(g + 0xB4) = entity;
-        FUN_0036d480(entity, g + 0xB4);
+        CEntity_RegisterReference(entity, g + 0xB4);
         if (g[0x3E] == 5) {
             g[0x3E] = 0;
         }
@@ -2695,7 +2695,7 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025d6c8(void) {
-    u8* player = (u8*)FUN_0024a430();
+    u8* player = (u8*)FindPlayerPed();
     u8* wi = (u8*)FUN_00407120(0x24);
     s32 slot = *(s32*)(wi + 0x68);
     FUN_001ffe90(player, 0x24, 1, 1);
@@ -2710,7 +2710,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d6c8);
 #endif
 
 f32 FUN_0025d740(s32 model) {
-    u8* col = *(u8**)(D_00486518[model] + 0x14);
+    u8* col = *(u8**)(ms_modelInfoPtrs[model] + 0x14);
     return (*(f32*)(col + 0x28) - *(f32*)(col + 0x18)) - 0.1f;
 }
 __asm__(".balign 8\n");
@@ -2975,9 +2975,9 @@ void FUN_0025e2e8(u32* buf) {
     D_00487434 = 0;
     D_004CD40C = 0;
     if (D_0048746C == -5) {
-        D_0048746C = FUN_002fa3f0(D_00520D60, 9, 1);
+        D_0048746C = FUN_002fa3f0(DMAudio, 9, 1);
         if (D_0048746C >= 0) {
-            FUN_002fa430(D_00520D60, D_0048746C, 1);
+            FUN_002fa430(DMAudio, D_0048746C, 1);
         }
     }
 }
@@ -3078,7 +3078,7 @@ void FUN_0025ec40(u8* obj) {
     mat[8] = 0.0f; mat[9] = 0.0f; mat[10] = 1.0f;
     if (D_00487478 < 11) {
         u8* c = D_00741390 + D_00487478 * 0x8C;
-        FUN_0045cfb8(c, 0, 0x8C);
+        ZeroMemory(c, 0, 0x8C);
         c[0x74] = 0;
         *(u8**)(c + 0x00) = obj;
         f32 rot = (f32)D_00487478;
@@ -3186,7 +3186,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025f088);
 
 #ifdef NON_MATCHING
 void FUN_0025f140(void) {
-    f32* cam = (f32*)D_006F44D0;
+    f32* cam = (f32*)TheCamera;
     for (s16 i = 0; i < D_00487478; i++) {
         u8* c = D_00741390 + i * 0x8C;
         u8* obj = *(u8**)c;
@@ -3215,7 +3215,7 @@ void FUN_0025f260(void) {
     RwRenderStateSet(9, 6);
     RwRenderStateSet(7, 2);
     RwRenderStateSet(1, 0);
-    f32* cam = (f32*)D_006F44D0;
+    f32* cam = (f32*)TheCamera;
     for (s32 i = 0; i < D_00487478; i++) {
         u8* c = D_00741390 + i * 0x8C;
         u8* hook = *(u8**)(c + 0x04);
@@ -3249,8 +3249,8 @@ void FUN_0025f570(u8* crane) {
     u8* obj = *(u8**)crane;
     bool active = false;
     if (crane[0x74] == 1 || crane[0x74] == 2) {
-        if (Abs(FUN_00377460(D_006F44D0)[0] - *(f32*)(*(u8**)crane + 0x30)) < 150.0f &&
-            Abs(FUN_00377460(D_006F44D0)[1] - *(f32*)(*(u8**)crane + 0x34)) < 150.0f) {
+        if (Abs(FUN_00377460(TheCamera)[0] - *(f32*)(*(u8**)crane + 0x30)) < 150.0f &&
+            Abs(FUN_00377460(TheCamera)[1] - *(f32*)(*(u8**)crane + 0x34)) < 150.0f) {
             active = true;
         }
     }
@@ -3301,8 +3301,8 @@ void FUN_0025f570(u8* crane) {
                     Abs(*(f32*)(veh + 0x140)) <= 0.01f &&
                     Abs(*(f32*)(veh + 0x144)) <= 0.01f &&
                     Abs(*(f32*)(veh + 0x148)) <= 0.01f &&
-                    !(*(s32*)((u8*)FUN_0024a430() + 0x8C4) == 0x3D && *(u8**)((u8*)FUN_0024a430() + 0x484) == veh)) {
-                    f32 maxZ = *(f32*)(*(s32*)(D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x28);
+                    !(*(s32*)((u8*)FindPlayerPed() + 0x8C4) == 0x3D && *(u8**)((u8*)FindPlayerPed() + 0x484) == veh)) {
+                    f32 maxZ = *(f32*)(*(s32*)(ms_modelInfoPtrs[*(s16*)(veh + 0x56)] + 0x14) + 0x28);
                     f32 tr, te, tz;
                     FUN_00260d10(vx, vy, *(f32*)(veh + 0x38) + maxZ, (u8**)crane, &tr, &te, &tz);
                     if (FUN_00260a90(tr, te, tz, 1.0f, crane) != 0) {
@@ -3389,10 +3389,10 @@ void FUN_0025f570(u8* crane) {
                         if (*(s32*)(crane + 0x7C) != 0) {
                             FUN_002609d8(*(s16*)(veh + 0x56));
                             if (FUN_00260a78() == 0) {
-                                *(s32*)(D_004E4910 + (u8)D_004CD128 * 400 + 0xBC) += 1500;
+                                *(s32*)(gPlayers + (u8)PlayerInFocus * 400 + 0xBC) += 1500;
                                 FUN_0025d090(D_004AE6C0, 1500, 4000, -1);
                             }
-                            FUN_0018fa50(veh, 1);
+                            CWorld_Remove(veh, 1);
                             typedef void (*Dtor)(void*, s32);
                             Dtor fn = *(Dtor*)(*(s32*)(veh + 0x5C) + 0x10);
                             fn(veh, 3);
@@ -3415,17 +3415,17 @@ void FUN_0025f570(u8* crane) {
         }
         f32 tx, ty, tz;
         FUN_00260df8((u8**)crane, &tx, &ty, &tz);
-        *(f32*)(crane + 0x64) += (tx - *(f32*)(crane + 0x58)) * D_004CD110 * 0.001f;
-        *(f32*)(crane + 0x68) += (ty - *(f32*)(crane + 0x5C)) * D_004CD110 * 0.001f;
-        f32 damp = FUN_0044aa28(0.98f, D_004CD110);
+        *(f32*)(crane + 0x64) += (tx - *(f32*)(crane + 0x58)) * ms_fTimeStep * 0.001f;
+        *(f32*)(crane + 0x68) += (ty - *(f32*)(crane + 0x5C)) * ms_fTimeStep * 0.001f;
+        f32 damp = FUN_0044aa28(0.98f, ms_fTimeStep);
         *(f32*)(crane + 0x64) *= damp;
         *(f32*)(crane + 0x68) *= damp;
-        *(f32*)(crane + 0x58) += *(f32*)(crane + 0x64) * D_004CD110;
-        *(f32*)(crane + 0x5C) += *(f32*)(crane + 0x68) * D_004CD110;
+        *(f32*)(crane + 0x58) += *(f32*)(crane + 0x64) * ms_fTimeStep;
+        *(f32*)(crane + 0x5C) += *(f32*)(crane + 0x68) * ms_fTimeStep;
         *(f32*)(crane + 0x60) = tz;
         if (crane[0x75] > 1 && crane[0x75] < 5 && *(u8**)(crane + 0x6C) != NULL) {
             u8* veh = *(u8**)(crane + 0x6C);
-            f32 maxZ = *(f32*)(*(s32*)(D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x28);
+            f32 maxZ = *(f32*)(*(s32*)(ms_modelInfoPtrs[*(s16*)(veh + 0x56)] + 0x14) + 0x28);
             *(f32*)(veh + 0x30) = *(f32*)(crane + 0x58);
             *(f32*)(veh + 0x34) = *(f32*)(crane + 0x5C);
             *(f32*)(veh + 0x38) = tz - maxZ;
@@ -3456,12 +3456,12 @@ void FUN_0025f570(u8* crane) {
     } else {
         u32 r = (((u32)(*(u64*)(obj + 0x48) >> 0x36) & 0xFF) + (m_snTimeInMilliseconds >> 11)) & 0xF;
         if (r < 4) {
-            *(f32*)(crane + 0x40) -= D_004CD110 * 0.002f;
+            *(f32*)(crane + 0x40) -= ms_fTimeStep * 0.002f;
             if (*(f32*)(crane + 0x40) < 0.0f) {
                 *(f32*)(crane + 0x40) += 6.283f;
             }
         } else if (r >= 6 && r < 12) {
-            *(f32*)(crane + 0x40) += D_004CD110 * 0.002f;
+            *(f32*)(crane + 0x40) += ms_fTimeStep * 0.002f;
             if (*(f32*)(crane + 0x40) > 6.283f) {
                 *(f32*)(crane + 0x40) -= 6.283f;
             }
@@ -3501,7 +3501,7 @@ s32 FUN_00260398(u8* crane) {
             f32 diff = *(f32*)(crane + 0x24) - cur;
             while (diff < -1.5707964f) diff += 3.1415927f;
             while (diff > 1.5707964f) diff -= 3.1415927f;
-            f32 step = D_004CD110 * 0.0035f;
+            f32 step = ms_fTimeStep * 0.0035f;
             if (Abs(diff) > step) {
                 if (diff < 0.0f) {
                     step = -step;
@@ -3546,7 +3546,7 @@ void FUN_00260610(u8* crane, s32* ptrList) {
                     (*(s32*)(crane + 0x7C) == 0 || FUN_00260920(model) == 0)) {
                     *(u8**)(crane + 0x6C) = veh;
                     if (veh != NULL) {
-                        FUN_0036d480(veh, crane + 0x6C);
+                        CEntity_RegisterReference(veh, crane + 0x6C);
                     }
                     crane[0x75] = 1;
                 } else {
@@ -3637,7 +3637,7 @@ s32 FUN_00260a90(f32 rot, f32 ext, f32 hookZ, f32 speed, u8* crane) {
     f32 dRot = rot - *(f32*)(crane + 0x40);
     while (dRot > 3.1415f) dRot -= 6.283f;
     while (dRot < -3.1415f) dRot += 6.283f;
-    f32 stepRot = D_004CD110 * speed * 0.004f;
+    f32 stepRot = ms_fTimeStep * speed * 0.004f;
     bool okRot = false;
     if (Abs(dRot) < stepRot) {
         *(f32*)(crane + 0x40) = rot;
@@ -3655,7 +3655,7 @@ s32 FUN_00260a90(f32 rot, f32 ext, f32 hookZ, f32 speed, u8* crane) {
     }
 
     f32 dExt = ext - *(f32*)(crane + 0x44);
-    f32 stepExt = D_004CD110 * speed * 0.1f;
+    f32 stepExt = ms_fTimeStep * speed * 0.1f;
     bool okExt = false;
     if (Abs(dExt) < stepExt) {
         *(f32*)(crane + 0x44) = ext;
@@ -3667,7 +3667,7 @@ s32 FUN_00260a90(f32 rot, f32 ext, f32 hookZ, f32 speed, u8* crane) {
     }
 
     f32 dZ = hookZ - *(f32*)(crane + 0x48);
-    f32 stepZ = D_004CD110 * speed * 0.06f;
+    f32 stepZ = ms_fTimeStep * speed * 0.06f;
     s32 okZ = 0;
     if (Abs(dZ) < stepZ) {
         *(f32*)(crane + 0x48) = hookZ;
@@ -3687,7 +3687,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260a90);
 #ifdef NON_MATCHING
 s32 FUN_00260ca8(f32 hookZ, f32 speed, u8* crane) {
     f32 curZ = *(f32*)(crane + 0x48);
-    f32 stepZ = D_004CD110 * speed * 0.06f;
+    f32 stepZ = ms_fTimeStep * speed * 0.06f;
     if (Abs(hookZ - curZ) < stepZ) {
         *(f32*)(crane + 0x48) = hookZ;
         return 1;

@@ -3,7 +3,7 @@
 extern "C" {
 
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-extern u8 D_004CD128;
+extern u8 PlayerInFocus __asm__("D_004CD128");
 extern s32 D_004CD338;
 extern s32 D_004CD33C;
 extern u32 D_00481CD8;
@@ -17,15 +17,15 @@ extern s16 D_00487A80;
 extern s16 D_00487A82;
 extern s16 D_00487A84;
 extern s16 D_00487A86;
-extern u32 D_00487A94;
-extern u32 D_00487A98;
+extern u32 ms_pPedPool __asm__("D_00487A94");
+extern u32 ms_pVehiclePool __asm__("D_00487A98");
 extern u32 D_00488280;
 extern s32 D_00489F7C;
 extern s32 D_00489F90;
 extern s32 D_0048A9A4;
 extern u8* D_0048F3D0;
-extern u8* D_0048F820;
-extern u8 D_004E4910[];
+extern u8* gGameState __asm__("D_0048F820");
+extern u8 gPlayers[] __asm__("D_004E4910");
 extern s32 ScriptParams __asm__("D_0050DEF8");
 extern s32 D_0050DEFC;
 extern s32 D_0050DF00;
@@ -34,7 +34,7 @@ extern s32 D_0050DF08;
 extern s32 D_0050DF0C;
 extern u8 D_005147A8[];
 extern u8 D_00514950[];
-extern u8 D_006F44D0[];
+extern u8 TheCamera[] __asm__("D_006F44D0");
 extern f32 D_006F44E0;
 extern f32 D_006F44E4;
 extern f32 D_006F44E8;
@@ -47,13 +47,13 @@ extern f32 D_006F4C98;
 extern f32 D_006F4CBC;
 extern s16 D_006F4CC0;
 extern s32 D_006F4D14;
-extern u8* D_0048F374;
-extern void* D_0048A2A0;
+extern u8* TheHud __asm__("D_0048F374");
+extern void* gTextObject __asm__("D_0048A2A0");
 extern u8 D_004B0A50[];
 extern u8 D_004B0C08[];
 extern s32 D_00486454;
 extern u8* D_004901A0;
-extern f32 D_004CD110;
+extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern s32 D_004CD444;
 extern s32 D_004CD438;
 extern s32 D_00486DE4;
@@ -124,17 +124,17 @@ f32 sqrtf(f32);
 void FUN_0017a818(f32, f32, f32, f32, void*);
 f32 FUN_00196778(f32, f32);
 void FUN_0022c228(void*);
-void* FUN_0024a2d0(void);
-void* FUN_0024a430(void);
-void FUN_00254b90(void*, void*, s32, void*);
-void FUN_00254f70(void*, void*, s32);
+void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+void* FindPlayerPed(void) __asm__("FUN_0024a430");
+void CRunningScript_CollectParameters(void*, void*, s32, void*) __asm__("FUN_00254b90");
+void CRunningScript_StoreParameters(void*, void*, s32) __asm__("FUN_00254f70");
 s32 FUN_002af440(void*);
-void* FUN_002bd148(s32);
+void* AllocMemory(s32) __asm__("FUN_002bd148");
 void FUN_002bf1d8(s32, f32, f32, f32, void*);
 s32 FUN_002fcc68(s32);
-s32 FUN_0030c984(f32);
+s32 FloatToInt(f32) __asm__("FUN_0030c984");
 void FUN_0031c180(void*, void*, s32, s32, s32);
-void FUN_003287d8(void*, u8, u8, u8, u8);
+void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_00376988(f32, void*);
 void FUN_00376d90(f32, void*, s16);
 void FUN_0037bf30(void*);
@@ -164,8 +164,8 @@ void FUN_003f40b0(f32);
 s32 FUN_003f4110(void);
 void FUN_003f41e0(s32);
 s32 FUN_003f4308(void*, s32, void*, s32);
-void* FUN_003fb1a8(void*, void*);
-void* FUN_003fb340(void*);
+void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
+void* CText_Construct(void*) __asm__("FUN_003fb340");
 s32 FUN_00449488(s32, s32, void*);
 s16 FUN_00449500(s32, s32);
 s32 FUN_00449638(s32, s32);
@@ -228,7 +228,7 @@ void FUN_002842e8(s16*);
 void FUN_00284370(s16*);
 void FUN_00284390(void);
 void FUN_002843d8(u8*, s16);
-u8* FUN_002852a8(s32);
+u8* GetPad(s32) __asm__("FUN_002852a8");
 void FUN_00285258(u8*, s16);
 s32 FUN_00285700(u8*);
 s32 FUN_00285858(u8*);
@@ -337,10 +337,10 @@ void FUN_00283908(u8* pad, s16 duration, u8 strength) {
         FUN_00470fa8();
     }
     if (FUN_002af440(D_0048F3D0) != 0) {
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        if (*(s32*)(D_0048F820 + 0x1C) == 0 && D_00489F90 == 0) {
+        if (*(s32*)(gGameState + 0x1C) == 0 && D_00489F90 == 0) {
             if (strength == 0) {
                 *(u8*)(pad + 0x99) = 0;
                 *(s16*)(pad + 0x94) = 0;
@@ -361,10 +361,10 @@ void FUN_002839d0(f32 x, f32 y, f32 z, u8* pad, s16 duration, u8 strength) {
         FUN_00470fa8();
     }
     if (FUN_002af440(D_0048F3D0) != 0) {
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        if (*(s32*)(D_0048F820 + 0x1C) == 0 && D_00489F90 == 0) {
+        if (*(s32*)(gGameState + 0x1C) == 0 && D_00489F90 == 0) {
             f32 dx = D_006F4500 - x;
             f32 dy = D_006F4504 - y;
             f32 dz = D_006F4508 - z;
@@ -414,10 +414,10 @@ void FUN_00283c60(u8* pad, u8 ch) {
         pad[0xA6 + i] = pad[0xA5 + i];
     }
     pad[0xA5] = ch;
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)(D_0048F820 + 0x1C) != 0) {
+    if (*(s32*)(gGameState + 0x1C) != 0) {
         return;
     }
     if (FUN_00283b20(keyBuf, D_00481A70) == 0) {
@@ -504,13 +504,13 @@ void FUN_00283c60(u8* pad, u8 ch) {
     } else if (FUN_00283b20(keyBuf, D_00481C40) == 0 || FUN_00283b20(keyBuf, D_00481C50) == 0) {
         pad[0xA5] = 0x20;
         D_00486454 ^= 1;
-        if (D_0048F374 == NULL) {
+        if (TheHud == NULL) {
             FUN_00470cf8();
         }
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        if (gTextObject == NULL) {
+            gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, D_004B0A50), 1, 0, 1);
+        FUN_0031c180(TheHud, Text_Get(gTextObject, D_004B0A50), 1, 0, 1);
     } else if (FUN_00283b20(keyBuf, D_00481C20) == 0) {
         pad[0xA5] = 0x20;
         FUN_00283448();
@@ -573,9 +573,9 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00284370);
 #endif
 
 void FUN_00284390(void) {
-    FUN_002843d8(FUN_002852a8(0), 0);
-    FUN_00283788((s16*)(FUN_002852a8(1) + 2));
-    FUN_00283788((s16*)(FUN_002852a8(1) + 0x32));
+    FUN_002843d8(GetPad(0), 0);
+    FUN_00283788((s16*)(GetPad(1) + 2));
+    FUN_00283788((s16*)(GetPad(1) + 0x32));
 }
 
 #ifdef NON_MATCHING
@@ -619,7 +619,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
             if (state != 7 && (state == 6 || state == 2)) {
                 if (*(s16*)(pad + 0x94) != 0) {
                     if (FUN_003b5130(FUN_00471400()) == 0) {
-                        s32 dec = FUN_0030c984(D_004CD110 * 20.0f);
+                        s32 dec = FloatToInt(ms_fTimeStep * 20.0f);
                         s32 v = *(s16*)(pad + 0x94) - dec;
                         if (v < 0) v = 0;
                         *(s16*)(pad + 0x94) = (s16)v;
@@ -862,7 +862,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_002843d8);
 void FUN_00285070(void) {
     FUN_00284390();
     if (D_004CD33C != 0) {
-        *(u16*)(FUN_002852a8(0) + 0x90) = 0;
+        *(u16*)(GetPad(0) + 0x90) = 0;
         D_004CD33C = 0;
     }
 }
@@ -870,7 +870,7 @@ void FUN_00285070(void) {
 void FUN_002850d8(u8* pad, s32);
 
 void FUN_002850b0(void) {
-    FUN_002850d8(FUN_002852a8(0), 0);
+    FUN_002850d8(GetPad(0), 0);
 }
 
 static inline s32 justDown(s16 cur, s16 old) {
@@ -915,7 +915,7 @@ void FUN_002850d8(u8* pad, s32) {
 }
 
 void FUN_00285230(void) {
-    FUN_00285258(FUN_002852a8(0), 0);
+    FUN_00285258(GetPad(0), 0);
 }
 
 void FUN_00285258(u8* pad, s16 port) {
@@ -972,7 +972,7 @@ s32 FUN_002852c0(u8* pad) {
         case 2:
         case 3: {
             *(s16*)(pad + 0x62) = (s16)x;
-            void* veh = FUN_0024a2d0();
+            void* veh = FindPlayerVehicle();
             if (veh != NULL) {
                 s32 type = FUN_003e6938(veh);
                 if (type == 3 || (type == 5 && *(s16*)((u8*)veh + 0x56) != 0xC6)) {
@@ -1004,7 +1004,7 @@ s32 FUN_00285460(u8* pad) {
             return FUN_00285858(pad);
         case 2:
         case 3: {
-            void* veh = FUN_0024a2d0();
+            void* veh = FindPlayerVehicle();
             if (veh != NULL) {
                 s32 type = FUN_003e6938(veh);
                 if (type == 3 || type == 5) {
@@ -1046,7 +1046,7 @@ s32 FUN_00285580(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
     }
-    u8* veh = (u8*)FUN_0024a2d0();
+    u8* veh = (u8*)FindPlayerVehicle();
     if (veh != NULL && *(s16*)(veh + 0x56) != 0xFB) {
         return 0;
     }
@@ -1156,10 +1156,10 @@ s32 FUN_00285940(u8* pad) {
     if (*(s16*)(pad + 0x96) != 0) {
         return 0;
     }
-    if (D_004E4910[D_004CD128 * 100 + 4] != 0 && *(s16*)(D_006F4540 + D_006F4520 * 0x270) == 0x10) {
+    if (gPlayers[PlayerInFocus * 100 + 4] != 0 && *(s16*)(D_006F4540 + D_006F4520 * 0x270) == 0x10) {
         return 0;
     }
-    void* veh = FUN_0024a2d0();
+    void* veh = FindPlayerVehicle();
     if (veh != NULL) {
         s32 type = FUN_003e6938(veh);
         if (type == 3 || (type == 5 && *(s16*)((u8*)veh + 0x56) != 0xC6)) {
@@ -1195,10 +1195,10 @@ s32 FUN_00285ab0(u8* pad) {
     if (*(s16*)(pad + 0x96) != 0) {
         return 0;
     }
-    if (D_004E4910[D_004CD128 * 100 + 4] != 0 && *(s16*)(D_006F4540 + D_006F4520 * 0x270) == 0x10) {
+    if (gPlayers[PlayerInFocus * 100 + 4] != 0 && *(s16*)(D_006F4540 + D_006F4520 * 0x270) == 0x10) {
         return 0;
     }
-    void* veh = FUN_0024a2d0();
+    void* veh = FindPlayerVehicle();
     if (veh != NULL) {
         s32 type = FUN_003e6938(veh);
         if (type == 3 || (type == 5 && *(s16*)((u8*)veh + 0x56) != 0xC6)) {
@@ -1234,7 +1234,7 @@ s32 FUN_00285c20(u8* pad) {
     if (*(s16*)(pad + 0x96) != 0) {
         return 0;
     }
-    if (D_004E4910[D_004CD128 * 100 + 4] != 0 && *(s16*)(D_006F4540 + D_006F4520 * 0x270) == 0x10) {
+    if (gPlayers[PlayerInFocus * 100 + 4] != 0 && *(s16*)(D_006F4540 + D_006F4520 * 0x270) == 0x10) {
         return 0;
     }
     switch (*(u16*)(pad + 0x92)) {
@@ -1244,7 +1244,7 @@ s32 FUN_00285c20(u8* pad) {
                    (*(s16*)(pad + 0x10) != 0 || *(s16*)(pad + 0x40) != 0);
         case 2:
         case 3: {
-            void* veh = FUN_0024a2d0();
+            void* veh = FindPlayerVehicle();
             if (veh != NULL) {
                 s32 type = FUN_003e6938(veh);
                 if (type == 3 || (type == 5 && *(s16*)((u8*)veh + 0x56) != 0xC6)) {
@@ -1350,7 +1350,7 @@ s32 FUN_00285fa0(u8* pad) {
             return *(s16*)(pad + 0x0E);
         case 2:
         case 3: {
-            u8* veh = (u8*)FUN_0024a2d0();
+            u8* veh = (u8*)FindPlayerVehicle();
             if (veh != NULL && *(s16*)(veh + 0x56) == 0x113) {
                 return *(s16*)(pad + 0x2A) != 0 && *(s16*)(pad + 0x26) != 0;
             }
@@ -1632,8 +1632,8 @@ s32 FUN_00286630(u8* pad) {
         return 0;
     }
     if (FUN_00285dd0(pad) != 0) {
-        u8* p = (u8*)FUN_0024a430();
-        if (*(s32*)(p + 0x8C4) == 0x10 || *(s32*)((u8*)FUN_0024a430() + 0x8C4) == 0x11) {
+        u8* p = (u8*)FindPlayerPed();
+        if (*(s32*)(p + 0x8C4) == 0x10 || *(s32*)((u8*)FindPlayerPed() + 0x8C4) == 0x11) {
             return 0;
         }
     }
@@ -1645,7 +1645,7 @@ s32 FUN_002866a8(u8* pad) {
     if (*(s16*)(pad + 0x96) != 0) {
         return 0;
     }
-    void* veh = FUN_0024a2d0();
+    void* veh = FindPlayerVehicle();
     if (veh != NULL) {
         s32 type = FUN_003e6938(veh);
         if (type == 3 || type == 5) {
@@ -1782,7 +1782,7 @@ s16 FUN_00286af0(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
     }
-    return *(s16*)(FUN_002852a8(0) + 6);
+    return *(s16*)(GetPad(0) + 6);
 }
 
 s16 FUN_00286b20(u8* pad) {
@@ -1790,10 +1790,10 @@ s16 FUN_00286b20(u8* pad) {
         return 0;
     }
     if (D_00487A58 != 0) {
-        s32 v = *(s16*)(FUN_002852a8(0) + 8);
+        s32 v = *(s16*)(GetPad(0) + 8);
         return -v;
     }
-    return *(s16*)(FUN_002852a8(0) + 8);
+    return *(s16*)(GetPad(0) + 8);
 }
 
 #ifdef NON_MATCHING
@@ -1851,14 +1851,14 @@ s32 FUN_00286d18(u8* pad) {
 }
 
 s32 FUN_00286d28(u8* pad) {
-    if ((*(u16*)(FUN_002852a8(0) + 0x96) & 0x200) != 0) {
+    if ((*(u16*)(GetPad(0) + 0x96) & 0x200) != 0) {
         return 0;
     }
     return *(s16*)(pad + 0x2A) != 0 && *(s16*)(pad + 0x5A) == 0;
 }
 
 s32 FUN_00286d78(u8* pad) {
-    if ((*(u16*)(FUN_002852a8(0) + 0x96) & 0x200) != 0) {
+    if ((*(u16*)(GetPad(0) + 0x96) & 0x200) != 0) {
         return 0;
     }
     return *(s16*)(pad + 0x28) == 0 && *(s16*)(pad + 0x58) != 0;
@@ -1906,8 +1906,8 @@ void FUN_00286e90(void) {
     u8 rect[16];
     u8 col[16];
     D_00487A60 = 0;
-    if ((*(s16*)(FUN_002852a8(0) + 0x96) == 0 || *(s16*)(FUN_002852a8(0) + 0x96) == 0x20) &&
-        (D_006F4D14 == 0 || *(s16*)(FUN_002852a8(0) + 0x96) == 0x20)) {
+    if ((*(s16*)(GetPad(0) + 0x96) == 0 || *(s16*)(GetPad(0) + 0x96) == 0x20) &&
+        (D_006F4D14 == 0 || *(s16*)(GetPad(0) + 0x96) == 0x20)) {
         s32 changed = 0;
         if (D_004CD338 == 0 && D_004CD33C == 0) {
             if (D_00488280 - D_00487A7C > 2000) {
@@ -1928,7 +1928,7 @@ void FUN_00286e90(void) {
         D_00487A60 = (D_00487A7A != 0);
         if (D_00487A7A != 0 && D_00489F90 == 0) {
             FUN_002bf1d8(0, 76.0f, 480.0f, 196.0f, rect);
-            FUN_003287d8(col, 0x32, 0x32, 0x32, 0xD2);
+            SetRGBA(col, 0x32, 0x32, 0x32, 0xD2);
             FUN_003e0b10(rect, col, 1);
             FUN_003f40b0(0.75f);
             FUN_003f4000(1);
@@ -1938,17 +1938,17 @@ void FUN_00286e90(void) {
             FUN_003f4020(rect);
             FUN_0017a818(20.0f, 0.0f, 460.0f, 272.0f, rect);
             FUN_003f4050(rect);
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            if (gTextObject == NULL) {
+                gTextObject = CText_Construct(AllocMemory(5000));
             }
-            void* msg = FUN_003fb1a8(D_0048A2A0, D_004B0C08);
+            void* msg = Text_Get(gTextObject, D_004B0C08);
             FUN_0017a818(20.0f, 0.0f, 460.0f, 272.0f, rect);
             s32 lines = FUN_003f4308(msg, 0, rect, 1);
             s32 h = FUN_003f4110();
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            if (gTextObject == NULL) {
+                gTextObject = CText_Construct(AllocMemory(5000));
             }
-            msg = FUN_003fb1a8(D_0048A2A0, D_004B0C08);
+            msg = Text_Get(gTextObject, D_004B0C08);
             FUN_003f3d10(msg, 0xF0, (s32)(136.0f - (f32)(lines * h) * 0.5f));
         }
     }
@@ -1989,7 +1989,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287198);
 #endif
 
 s32 FUN_002872a8(void) {
-    s32 y = FUN_00287678(FUN_002852a8(0));
+    s32 y = FUN_00287678(GetPad(0));
     if (y < -15 && D_00487A80 > -6) {
         D_00487A80 = y;
         return 1;
@@ -1999,7 +1999,7 @@ s32 FUN_002872a8(void) {
 }
 
 s32 FUN_00287300(void) {
-    s32 y = FUN_00287678(FUN_002852a8(0));
+    s32 y = FUN_00287678(GetPad(0));
     if (y > 15 && D_00487A82 < 6) {
         D_00487A82 = y;
         return 1;
@@ -2009,7 +2009,7 @@ s32 FUN_00287300(void) {
 }
 
 s32 FUN_00287358(void) {
-    s32 x = FUN_00287640(FUN_002852a8(0));
+    s32 x = FUN_00287640(GetPad(0));
     if (x < -15 && D_00487A84 > -6) {
         D_00487A84 = x;
         return 1;
@@ -2019,7 +2019,7 @@ s32 FUN_00287358(void) {
 }
 
 s32 FUN_002873b0(void) {
-    s32 x = FUN_00287640(FUN_002852a8(0));
+    s32 x = FUN_00287640(GetPad(0));
     if (x > 25 && D_00487A86 < 21) {
         D_00487A86 = x;
         return 1;
@@ -2143,25 +2143,25 @@ void FUN_00287710(void) {
 
 s32 FUN_00287730(u8* script) {
     s32* params = &ScriptParams;
-    FUN_00254b90(script, script + 0x10, 1, params);
-    FUN_00376988((f32)params[0] * 0.001f, D_006F44D0);
+    CRunningScript_CollectParameters(script, script + 0x10, 1, params);
+    FUN_00376988((f32)params[0] * 0.001f, TheCamera);
     return 0;
 }
 
 s32 FUN_00287788(u8* script) {
     s32* params = &ScriptParams;
-    FUN_00254b90(script, script + 0x10, 3, params);
-    FUN_0037dda0(D_006F44D0, NULL, (s16)params[1], (s16)params[2], 1);
+    CRunningScript_CollectParameters(script, script + 0x10, 3, params);
+    FUN_0037dda0(TheCamera, NULL, (s16)params[1], (s16)params[2], 1);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s32 FUN_002877e0(u8* script) {
     s32* params = &ScriptParams;
-    FUN_00254b90(script, script + 0x10, 3, params);
-    void* ent = FUN_004717d0(D_00487A98, params[0]);
+    CRunningScript_CollectParameters(script, script + 0x10, 3, params);
+    void* ent = FUN_004717d0(ms_pVehiclePool, params[0]);
     if (ent != NULL) {
-        FUN_0037dda0(D_006F44D0, ent, (s16)params[1], (s16)params[2], 1);
+        FUN_0037dda0(TheCamera, ent, (s16)params[1], (s16)params[2], 1);
     }
     return 0;
 }
@@ -2173,10 +2173,10 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_002877e0);
 #ifdef NON_MATCHING
 s32 FUN_00287850(u8* script) {
     s32* params = &ScriptParams;
-    FUN_00254b90(script, script + 0x10, 3, params);
-    void* ent = FUN_00471788(D_00487A94, params[0]);
+    CRunningScript_CollectParameters(script, script + 0x10, 3, params);
+    void* ent = FUN_00471788(ms_pPedPool, params[0]);
     if (ent != NULL) {
-        FUN_0037dda0(D_006F44D0, ent, (s16)params[1], (s16)params[2], 1);
+        FUN_0037dda0(TheCamera, ent, (s16)params[1], (s16)params[2], 1);
     }
     return 0;
 }
@@ -2185,7 +2185,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287850);
 #endif
 
 s32 FUN_002878c0(void) {
-    FUN_0037bf30(D_006F44D0);
+    FUN_0037bf30(TheCamera);
     return 0;
 }
 
@@ -2193,14 +2193,14 @@ s32 FUN_002878e8(u8* script) {
     f32 pos[3];
     f32 target[3];
     f32* params = (f32*)&ScriptParams;
-    FUN_00254b90(script, script + 0x10, 6, params);
+    CRunningScript_CollectParameters(script, script + 0x10, 6, params);
     pos[0] = params[0];
     pos[1] = params[1];
     pos[2] = params[2];
     target[0] = params[3];
     target[1] = params[4];
     target[2] = params[5];
-    FUN_0037c3a8(D_006F44D0, pos, target);
+    FUN_0037c3a8(TheCamera, pos, target);
     return 0;
 }
 
@@ -2208,7 +2208,7 @@ s32 FUN_002878e8(u8* script) {
 s32 FUN_00287970(u8* script) {
     f32 pos[3];
     f32* params = (f32*)&ScriptParams;
-    FUN_00254b90(script, script + 0x10, 4, params);
+    CRunningScript_CollectParameters(script, script + 0x10, 4, params);
     pos[0] = params[0];
     f32 z = params[2];
     if (z == -100.0f || z <= -250.0f) {
@@ -2218,7 +2218,7 @@ s32 FUN_00287970(u8* script) {
         pos[2] = z;
         pos[1] = params[1];
     }
-    FUN_0037dea8(D_006F44D0, pos, (s16)((s32*)params)[3], 1);
+    FUN_0037dea8(TheCamera, pos, (s16)((s32*)params)[3], 1);
     return 0;
 }
 #else
@@ -2228,21 +2228,21 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287970);
 
 s32 FUN_00287a48(u8* script) {
     s32* params = &ScriptParams;
-    FUN_00254b90(script, script + 0x10, 3, params);
-    FUN_0037c3f8(D_006F44D0, (u8)params[0], (u8)params[1], (u8)params[2]);
+    CRunningScript_CollectParameters(script, script + 0x10, 3, params);
+    FUN_0037c3f8(TheCamera, (u8)params[0], (u8)params[1], (u8)params[2]);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s32 FUN_00287aa0(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, &ScriptParams);
+    CRunningScript_CollectParameters(script, script + 0x10, 2, &ScriptParams);
     f32 speed = (f32)ScriptParams;
     if (speed <= 2.0f) {
         speed = 0.0f;
     } else {
         speed = speed * 0.001f;
     }
-    FUN_00376d90(speed, D_006F44D0, (s16)((s32*)&ScriptParams)[1]);
+    FUN_00376d90(speed, TheCamera, (s16)((s32*)&ScriptParams)[1]);
     return 0;
 }
 #else
@@ -2251,7 +2251,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287aa0);
 
 #ifdef NON_MATCHING
 s32 FUN_00287b30(u8* script) {
-    s32 res = FUN_00377400(D_006F44D0) != 0;
+    s32 res = FUN_00377400(TheCamera) != 0;
     if (script[0x20C] != 0) {
         res ^= 1;
     } else {
@@ -2277,15 +2277,15 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287b30);
 #endif
 
 s32 FUN_00287bd8(void) {
-    FUN_0037c0e8(D_006F44D0);
+    FUN_0037c0e8(TheCamera);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s32 FUN_00287c00(u8* script) {
     s32* params = &ScriptParams;
-    FUN_00254b90(script, script + 0x10, 1, params);
-    u8* cam = D_006F44D0;
+    CRunningScript_CollectParameters(script, script + 0x10, 1, params);
+    u8* cam = TheCamera;
     if (*(s16*)(cam + 0x70 + cam[0x50] * 0x270) == 4) {
         FUN_0037c898(cam, (s16)params[0]);
     } else if (*(s16*)(cam + 0x70 + cam[0x50] * 0x270) == 0x12) {
@@ -2299,19 +2299,19 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287c00);
 #endif
 
 s32 FUN_00287c88(void) {
-    FUN_0037c2c8(D_006F44D0);
+    FUN_0037c2c8(TheCamera);
     return 0;
 }
 
 s32 FUN_00287cb0(void) {
-    FUN_0037c338(D_006F44D0);
+    FUN_0037c338(TheCamera);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s32 FUN_00287cd8(u8* script) {
     s32* params = &ScriptParams;
-    FUN_00254b90(script, script + 0x10, 1, params);
+    CRunningScript_CollectParameters(script, script + 0x10, 1, params);
     if (params[0] != 0) {
         D_0048A9A4 = 1;
     } else {
@@ -2326,34 +2326,34 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287cd8);
 
 s32 FUN_00287d30(u8* script) {
     f32* params = (f32*)&ScriptParams;
-    FUN_00254b90(script, script + 0x10, 1, params);
-    FUN_0037c478(params[0], D_006F44D0);
+    CRunningScript_CollectParameters(script, script + 0x10, 1, params);
+    FUN_0037c478(params[0], TheCamera);
     return 0;
 }
 
 s32 FUN_00287d78(u8* script) {
     f32* params = (f32*)&ScriptParams;
-    FUN_00254b90(script, script + 0x10, 2, params);
-    FUN_0037c5b0(params[0], 100.0f - params[0], D_006F44D0, ((s32*)params)[1]);
+    CRunningScript_CollectParameters(script, script + 0x10, 2, params);
+    FUN_0037c5b0(params[0], 100.0f - params[0], TheCamera, ((s32*)params)[1]);
     return 0;
 }
 
 s32 FUN_00287dd8(u8* script) {
-    u8* cam = D_006F44D0;
+    u8* cam = TheCamera;
     if (*(s16*)(cam + 0x70 + cam[0x50] * 0x270) == 4) {
         ScriptParams = (s32)*(f32*)(cam + 0x7EC);
     } else {
         ScriptParams = -1;
     }
-    FUN_00254f70(script, script + 0x10, 1);
+    CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s32 FUN_00287e50(u8* script) {
     s32* params = &ScriptParams;
-    FUN_00254b90(script, script + 0x10, 1, params);
-    u8* cam = D_006F44D0;
+    CRunningScript_CollectParameters(script, script + 0x10, 1, params);
+    u8* cam = TheCamera;
     if (*(s16*)(cam + 0x70 + cam[0x50] * 0x270) == 4) {
         *(f32*)(cam + 0x7EC) = (f32)params[0];
     }
@@ -2365,30 +2365,30 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287e50);
 #endif
 
 s32 FUN_00287eb8(u8* script) {
-    u8* cam = D_006F44D0;
+    u8* cam = TheCamera;
     if (*(s16*)(cam + 0x70 + cam[0x50] * 0x270) == 0x12) {
         ScriptParams = (s32)*(f32*)(cam + 0x7C8);
     } else {
         ScriptParams = -1;
     }
-    FUN_00254f70(script, script + 0x10, 1);
+    CRunningScript_StoreParameters(script, script + 0x10, 1);
     return 0;
 }
 
 s32 FUN_00287f30(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, &ScriptParams);
+    CRunningScript_CollectParameters(script, script + 0x10, 1, &ScriptParams);
     D_006F4C98 = (f32)ScriptParams;
     return 0;
 }
 
 #ifdef NON_MATCHING
 s32 FUN_00287f78(u8* script) {
-    u8* cam = D_006F44D0;
+    u8* cam = TheCamera;
     f32* params = (f32*)&ScriptParams;
     params[0] = *(f32*)(cam + 0x30);
     params[2] = *(f32*)(cam + 0x38);
     params[1] = *(f32*)(cam + 0x34);
-    FUN_00254f70(script, script + 0x10, 3);
+    CRunningScript_StoreParameters(script, script + 0x10, 3);
     return 0;
 }
 #else
@@ -2398,12 +2398,12 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287f78);
 
 #ifdef NON_MATCHING
 s32 FUN_00287fd8(u8* script) {
-    u8* cam = D_006F44D0;
+    u8* cam = TheCamera;
     f32* params = (f32*)&ScriptParams;
     params[2] = *(f32*)(cam + 0x38) + *(f32*)(cam + 0x18);
     params[0] = *(f32*)(cam + 0x30) + *(f32*)(cam + 0x10);
     params[1] = *(f32*)(cam + 0x34) + *(f32*)(cam + 0x14);
-    FUN_00254f70(script, script + 0x10, 3);
+    CRunningScript_StoreParameters(script, script + 0x10, 3);
     return 0;
 }
 #else

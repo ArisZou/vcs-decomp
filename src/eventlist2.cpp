@@ -27,10 +27,10 @@ extern "C" {
     extern const char gEmptyStr[] __asm__("D_004B0600");
     extern const char gAttrX[] __asm__("D_004B0678");
     extern const char gAttrY[] __asm__("D_004B0680");
-    extern CBaseModelInfo** D_00486518;
+    extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern f32 D_004CD110;
-    extern u32 D_004CD124;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern f32 D_004CD13C;
     extern f32 D_004CD14C;
     extern CEntity* D_004CD184;
@@ -48,7 +48,7 @@ extern "C" {
     extern void* D_0051E490;
     extern CRegisteredCorona D_00512560[56];
     extern RwIm2DVertex D_005144E0[2];
-    extern CTimeCycle* D_00486838;
+    extern CTimeCycle* gTimeCycle __asm__("D_00486838");
     extern const s32 D_004B072C;
     extern const s32 D_004B0730;
     extern const s32 D_004B0734;
@@ -62,8 +62,8 @@ extern "C" {
     void ThrowStringLengthError(void* str) __asm__("FUN_00470f88");
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
-    void* OperatorNew(u32 size) __asm__("FUN_002bd148");
-    void OperatorDelete(void* ptr, ...) __asm__("FUN_002bd1a8");
+    void* AllocMemory(u32 size) __asm__("FUN_002bd148");
+    void FreeMemory(void* ptr, ...) __asm__("FUN_002bd1a8");
     void* MemMoveBytes(void* dst, const void* src, u32 len) __asm__("FUN_0045cebc");
     void MakeXmlTokenString(FXString* out, s32 token, s32 unk) __asm__("FUN_003e29f8");
     TiXmlNode* TiXmlFirstChildByName(TiXmlNode* node, const char* name) __asm__("FUN_00387ad0");
@@ -91,7 +91,7 @@ extern "C" {
     s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
     void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
     void FUN_002fc1f0(void);
-    void FUN_003562c0(CPhysical* phys, const CVectorPad* v);
+    void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* v) __asm__("FUN_003562c0");
     s32 FUN_003e98c8(CVehicle* veh);
     void FUN_00303800(CVectorPad* out, CVehicle* veh, s32 door, CPed* ped);
     void FUN_0039fde8(void);
@@ -109,7 +109,7 @@ static inline void FreeFXString(FXString* str) {
     u32 size = (u32)(str->m_pCap - begin);
     if (begin != NULL) {
         if (size >= 0x101) {
-            OperatorDelete(begin, size);
+            FreeMemory(begin, size);
         } else {
             StlPoolFree(begin, size);
         }
@@ -132,7 +132,7 @@ void CFrontendWidget::Destroy(u32 flags) {
     m_vtable = gFrontendWidgetVtbl;
     FreeFXString(&m_name);
     if (flags & 1) {
-        OperatorDelete(this);
+        FreeMemory(this);
     }
 }
 
@@ -154,7 +154,7 @@ static inline void AssignFXString(FXString* dst, const FXString* src) {
                     u32 cap = curLen + add + 1;
                     char* newBuf = NULL;
                     if (cap != 0) {
-                        newBuf = (cap < 0x101) ? (char*)StlPoolAlloc(cap) : (char*)OperatorNew(cap);
+                        newBuf = (cap < 0x101) ? (char*)StlPoolAlloc(cap) : (char*)AllocMemory(cap);
                     }
                     char* out = newBuf;
                     if (dst->m_pEnd != dst->m_pBegin) {
@@ -306,7 +306,7 @@ bool CPed::PositionPedOutOfCollision() {
         return true;
     }
 
-    CColModel* vehCol = D_00486518[veh->m_nModelIndex]->GetColModel();
+    CColModel* vehCol = ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel();
     CVectorPad vehPos = veh->GetPosition();
     CVectorPad ourPos = GetPosition();
     bool foundAPos = false;
@@ -315,7 +315,7 @@ bool CPed::PositionPedOutOfCollision() {
     m_bFlag9 = 0;
     m_bJustCheckCollision = 1;
     CVectorPad zeroVec(0.0f, 0.0f, 0.0f);
-    FUN_003562c0(this, &zeroVec);
+    SetFrictionMoveSpeed(this, &zeroVec);
 
     if (FUN_003e98c8(veh) != 0) {
         CVectorPad newPos = vehPos;
@@ -513,18 +513,18 @@ bool CPed::PositionPedOutOfCollisionFallback() {
         return true;
     }
     if (putNearVeh) {
-        CVectorPad vehSize = D_00486518[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax;
+        CVectorPad vehSize = ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax;
         posNearVeh.z += vehSize.z;
         SetPosn(posNearVeh.x, posNearVeh.y, posNearVeh.z);
         return true;
     }
 
-    s32 foundNode = FUN_00268880(999999.9f, D_00487490, &targetPos, 1, 1, 0, 0, 0, 0);
+    s32 foundNode = FUN_00268880(999999.9f, gThePaths, &targetPos, 1, 1, 0, 0, 0, 0);
     if (foundNode < 0) {
         return false;
     }
 
-    CVectorPad nodePos = D_00487490->m_pathNodes[foundNode].GetPos();
+    CVectorPad nodePos = gThePaths->m_pathNodes[foundNode].GetPos();
     FUN_00406ef8(&nodePos, 0);
     m_matrix.SetTranslate(nodePos);
     f32 heading = m_matrix.right.y;
@@ -596,7 +596,7 @@ bool CPed::PositionAnyPedOutOfCollision() {
     if (putSomewhereClose) {
         SetPosn(posSomewhereClose.x, posSomewhereClose.y, posSomewhereClose.z);
     } else {
-        CVectorPad vehSize = D_00486518[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax;
+        CVectorPad vehSize = ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax;
         posNearVeh.z += vehSize.z;
         SetPosn(posNearVeh.x, posNearVeh.y, posNearVeh.z);
     }
@@ -637,7 +637,7 @@ static inline bool WarpPedNearPosOffScreen(CPed* ped, const CVectorPad& warpToPo
 
         if (diff1 < 3.0f || diff2 < 3.0f) {
             appropriatePos.z = zCorrectedPos.z;
-            if (!D_006F44D0.IsSphereVisible(0.6f, &appropriatePos, &D_006F44D0.m_cameraMatrix) &&
+            if (!TheCamera.IsSphereVisible(0.6f, &appropriatePos, &TheCamera.m_cameraMatrix) &&
                 FUN_0018fc88(&appropriatePos, &warpToPos, 1, 1, 0, 1, 0, 0, 0, 0) != 0) {
                 CVectorPad posCopy = appropriatePos;
                 if (FUN_00197908(0.6f, &posCopy, ped, 1, 1, 0, 1, 0, 0, 0, 0) == NULL) {
@@ -685,36 +685,36 @@ void CRegisteredCorona::Update() {
     }
 
     if (LOScheck) {
-        const CVectorPad& camPos = D_006F44D0.m_matrix.pos;
+        const CVectorPad& camPos = TheCamera.m_matrix.pos;
         if ((D_004878AC != 0 && id == CCoronas::SUN_CORONA) ||
             !(camPos.x > -2400.0f && camPos.x < 1600.0f && camPos.y > -2000.0f && camPos.y < 2000.0f) ||
             !(coors.x > -2400.0f && coors.x < 1600.0f && coors.y > -2000.0f && coors.y < 2000.0f) ||
             FUN_0018fc88(&coors, &camPos, 1, 0, 0, 0, 0, 0, 0, 0) == 0) {
-            f32 next = (f32)fadeAlpha - 15.0f * D_004CD110;
+            f32 next = (f32)fadeAlpha - 15.0f * ms_fTimeStep;
             fadeAlpha = (u8)(next > 0.0f ? next : 0.0f);
             goto done_fade;
         }
     }
 
     if (offScreen) {
-        f32 next = (f32)fadeAlpha - 15.0f * D_004CD110;
+        f32 next = (f32)fadeAlpha - 15.0f * ms_fTimeStep;
         fadeAlpha = (u8)(next > 0.0f ? next : 0.0f);
     } else {
         if (fadeAlpha < alpha) {
-            f32 next = (f32)fadeAlpha + 15.0f * D_004CD110;
+            f32 next = (f32)fadeAlpha + 15.0f * ms_fTimeStep;
             f32 target = (f32)alpha;
             fadeAlpha = (u8)(next < target ? next : target);
             if (D_004878B0 != 0) {
                 fadeAlpha = alpha;
             }
         } else if (alpha < fadeAlpha) {
-            f32 next = (f32)fadeAlpha - 15.0f * D_004CD110;
+            f32 next = (f32)fadeAlpha - 15.0f * ms_fTimeStep;
             f32 target = (f32)alpha;
             fadeAlpha = (u8)(next > target ? next : target);
         }
 
         if (id == CCoronas::SUN_CORONA) {
-            f32 next = D_004878A0 - D_004CD110 * 0.06f;
+            f32 next = D_004878A0 - ms_fTimeStep * 0.06f;
             D_004878A0 = next > 0.6f ? next : 0.6f;
         }
     }
@@ -733,15 +733,15 @@ INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027bff8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CCoronas::Update() {
-    f32 nextMult = D_004878A0 + D_004CD110 * 0.03f;
+    f32 nextMult = D_004878A0 + ms_fTimeStep * 0.03f;
     D_004878A0 = nextMult < 1.0f ? nextMult : 1.0f;
 
-    CCam& cam = D_006F44D0.Cams[D_006F44D0.ActiveCam];
+    CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
     s32 camLook = 0;
     if (cam.LookingLeft) camLook |= 1;
     if (cam.LookingRight) camLook |= 2;
     if (cam.LookingBehind) camLook |= 4;
-    if (FUN_003774a8(&D_006F44D0) == 0) camLook |= 8;
+    if (FUN_003774a8(&TheCamera) == 0) camLook |= 8;
 
     if (camLook == D_00487A20) {
         s32 nextB = D_004878B0 - 1;
@@ -806,7 +806,7 @@ void CCoronas::Render() {
             if (m_snTimeInMilliseconds > corona.lastLOScheck + 2000U) {
                 corona.lastLOScheck = m_snTimeInMilliseconds;
                 if (corona.drawStreak &&
-                    FUN_0018fc88(&corona.coors, &D_006F44D0.Cams[D_006F44D0.ActiveCam].Source, 1, 1, 0, 0, 0, 1, 0, 0) != 0) {
+                    FUN_0018fc88(&corona.coors, &TheCamera.Cams[TheCamera.ActiveCam].Source, 1, 1, 0, 0, 0, 1, 0, 0) != 0) {
                     corona.sightClear = 1;
                 } else {
                     corona.sightClear = 0;
@@ -996,7 +996,7 @@ void CCoronas::RenderReflections() {
         if (corona.reflection == 0) continue;
 
         if (corona.renderReflection) {
-            if (((D_004CD124 + i) & 0xF) == 0 &&
+            if (((m_FrameCounter + i) & 0xF) == 0 &&
                 FUN_001921a0(-1000.0f, &corona.coors, colPoint, &hitEnt, 1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
                 corona.heightAboveRoad = corona.coors.z - *(f32*)(colPoint + 8);
             }
@@ -1008,7 +1008,7 @@ void CCoronas::RenderReflections() {
         }
 
         if (corona.renderReflection && corona.heightAboveRoad < 20.0f) {
-            if (corona.coors.z - corona.heightAboveRoad <= D_006F44D0.m_matrix.pos.z) {
+            if (corona.coors.z - corona.heightAboveRoad <= TheCamera.m_matrix.pos.z) {
                 CVectorPad coors = corona.coors;
                 coors.z -= 2.0f * corona.heightAboveRoad;
                 CVectorPad spriteCoors;
@@ -1061,7 +1061,7 @@ INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027cfb8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CCoronas::RenderSunReflection() {
-    const CVectorPad& sunDir = D_00486838->m_vecDir[D_00486838->m_nCurrentStoredValue];
+    const CVectorPad& sunDir = gTimeCycle->m_vecDir[gTimeCycle->m_nCurrentStoredValue];
     if (sunDir.z <= -0.05f) {
         return;
     }
@@ -1077,16 +1077,16 @@ void CCoronas::RenderSunReflection() {
     }
 
     intensity *= 0.25f;
-    u8 r = (u8)(s32)((f32)(D_00486838->m_nCurrentSunCoronaRed + D_00486838->m_nCurrentSunCoreRed) * intensity);
-    u8 g = (u8)(s32)((f32)(D_00486838->m_nCurrentSunCoronaGreen + D_00486838->m_nCurrentSunCoreGreen) * intensity);
-    u8 b = (u8)(s32)((f32)(D_00486838->m_nCurrentSunCoronaBlue + D_00486838->m_nCurrentSunCoreBlue) * intensity);
+    u8 r = (u8)(s32)((f32)(gTimeCycle->m_nCurrentSunCoronaRed + gTimeCycle->m_nCurrentSunCoreRed) * intensity);
+    u8 g = (u8)(s32)((f32)(gTimeCycle->m_nCurrentSunCoronaGreen + gTimeCycle->m_nCurrentSunCoreGreen) * intensity);
+    u8 b = (u8)(s32)((f32)(gTimeCycle->m_nCurrentSunCoronaBlue + gTimeCycle->m_nCurrentSunCoreBlue) * intensity);
 
     CVectorPad sunPos(
-        sunDir.x * 40.0f + D_006F44D0.m_matrix.pos.x,
-        sunDir.y * 40.0f + D_006F44D0.m_matrix.pos.y,
+        sunDir.x * 40.0f + TheCamera.m_matrix.pos.x,
+        sunDir.y * 40.0f + TheCamera.m_matrix.pos.y,
         D_004CD2A4 * 0.5f + 6.1f);
 
-    CVectorPad dir = D_00486838->m_vecDir[D_00486838->m_nCurrentStoredValue];
+    CVectorPad dir = gTimeCycle->m_vecDir[gTimeCycle->m_nCurrentStoredValue];
     dir.z = 0.0f;
     f32 lenSq = dir.x * dir.x + dir.y * dir.y;
     if (lenSq <= 0.0f) {

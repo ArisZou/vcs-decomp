@@ -5,11 +5,11 @@
 #include "CModelInfo.h"
 
 extern "C" {
-    extern CBaseModelInfo** D_00486518;
-    extern s32 D_004CD10C;
+    extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 D_00481CF8;
     extern f32 D_004CD300;
-    extern f32 D_004CD110;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 D_0051F420[];
 
     void FUN_0012dd90(CEntity* e);
@@ -25,7 +25,7 @@ extern "C" {
     void* FUN_002bc730(void* heap, s32 size);
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
     void FUN_002bc9f8(void* ptr);
-    void FUN_002bd1a8(void* ptr);
+    void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void FUN_002e5e88(void* a, s32 b, s32 c);
     void FUN_002e5f50(void* a, s32 b);
 
@@ -42,8 +42,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_003c4b30", func_003C4F50);
 
 void FUN_003c4f58(CEntity* e) {
     CBaseModelInfo* mi;
-    if (e->m_nModelIndex < D_004CD10C)
-        mi = D_00486518[e->m_nModelIndex];
+    if (e->m_nModelIndex < ms_numModelInfos)
+        mi = ms_modelInfoPtrs[e->m_nModelIndex];
     else
         mi = NULL;
     if ((*(u16*)((u8*)mi + 0x3A) & 0x4000) == 0) {
@@ -87,7 +87,7 @@ void FUN_003c50a8(CEntity* e) {
                 u64 ret = (u64)FUN_003c4318(e);
                 e->m_nFlags = (e->m_nFlags & ~0x40000000000ULL) | ((ret ^ 1) & 1) << 42;
             }
-            FUN_00154d10(D_004CD110 * 0.02f, e->m_pRwObject,
+            FUN_00154d10(ms_fTimeStep * 0.02f, e->m_pRwObject,
                          (e->m_nFlags & 0x40000000000ULL) != 0);
         }
     }
@@ -104,7 +104,7 @@ s32 FUN_003c5ea0(f32 x, f32 y, f32 z, f32 radius, CEntity* e) {
     rel.x = x - e->m_matrix.pos.x;
     rel.y = y - e->m_matrix.pos.y;
     rel.z = z - e->m_matrix.pos.z;
-    CColModel* col = (CColModel*)D_00486518[e->m_nModelIndex]->m_pColModel;
+    CColModel* col = (CColModel*)ms_modelInfoPtrs[e->m_nModelIndex]->m_pColModel;
     f32 d = rel.x * e->m_matrix.right.x + rel.y * e->m_matrix.right.y + rel.z * e->m_matrix.right.z;
     if (d < col->m_boundBox.m_vecMin.x - radius) return 0;
     if (col->m_boundBox.m_vecMax.x + radius < d) return 0;
@@ -180,7 +180,7 @@ void FUN_003c6510(CStreamingRequest* req, s32 flags) {
         req->m_next = 0;
     }
     if (flags & 1)
-        FUN_002bd1a8(req);
+        FreeMemory(req);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/misc_003c4b30", FUN_003c6510);

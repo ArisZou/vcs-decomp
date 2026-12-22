@@ -4,8 +4,8 @@
 
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u32 D_004CD124;
-    extern u8 D_00520D60[];
+    extern u32 m_FrameCounter __asm__("D_004CD124");
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_004901A8[];
     extern u8 D_004901B8[];
     extern u8 D_0048F098[];
@@ -29,8 +29,8 @@ extern "C" {
     void FUN_0022bf60(s32, s32);
     void FUN_00474098(void*, s32);
     void FUN_001b4688(s32);
-    void* FUN_002bd148(s32);
-    void FUN_002bd1a8(void*);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
+    void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void* FUN_00332828(void*, s32);
     s32 FUN_00332840(void*);
     void FUN_003328c0(void*);
@@ -53,11 +53,11 @@ extern "C" {
 s32 FUN_00228a68(CParticleObject* pobj) {
     for (s32 i = 0; i < MAX_AUDIOHYDRANTS; i++) {
         if (D_0050A9C0[i].AudioEntity == AUDIO_ENTITY_NONE) {
-            D_0050A9C0[i].AudioEntity = FUN_002fa3f0(D_00520D60, 10, pobj);
+            D_0050A9C0[i].AudioEntity = FUN_002fa3f0(DMAudio, 10, pobj);
             if (D_0050A9C0[i].AudioEntity < 0) {
                 return 0;
             }
-            FUN_002fa430(D_00520D60, D_0050A9C0[i].AudioEntity, 1);
+            FUN_002fa430(DMAudio, D_0050A9C0[i].AudioEntity, 1);
             D_0050A9C0[i].pParticleObject = pobj;
             return 1;
         }
@@ -68,7 +68,7 @@ s32 FUN_00228a68(CParticleObject* pobj) {
 void FUN_00228b08(CParticleObject* pobj) {
     for (s32 i = 0; i < MAX_AUDIOHYDRANTS; i++) {
         if (D_0050A9C0[i].pParticleObject == pobj) {
-            FUN_002fa410(D_00520D60, D_0050A9C0[i].AudioEntity);
+            FUN_002fa410(DMAudio, D_0050A9C0[i].AudioEntity);
             D_0050A9C0[i].AudioEntity = AUDIO_ENTITY_NONE;
             D_0050A9C0[i].pParticleObject = NULL;
         }
@@ -182,7 +182,7 @@ void FUN_00229418(void) {
         } while (next != NULL);
     }
     u32 idx = 0;
-    u32 target = D_004CD124 & 0x1F;
+    u32 target = m_FrameCounter & 0x1F;
     CParticleObject* q = D_00486F5C;
     while (q != NULL) {
         CParticleObject* next = q->m_pNext;
@@ -211,8 +211,8 @@ void FUN_0022bd50(CParticleObject* self) {
             FUN_00228b08(self);
         }
     }
-    f32 dx = self->m_matrix.pos.x - D_006F44D0.m_matrix.pos.x;
-    f32 dy = self->m_matrix.pos.y - D_006F44D0.m_matrix.pos.y;
+    f32 dx = self->m_matrix.pos.x - TheCamera.m_matrix.pos.x;
+    f32 dy = self->m_matrix.pos.y - TheCamera.m_matrix.pos.y;
     if (dx * dx + dy * dy < 10000.0f) {
         FUN_0022bf00(&D_00486F5C, &D_00486F58, self);
         self->m_nState = POBJECTSTATE_UPDATE_CLOSE;
@@ -337,7 +337,7 @@ void* FUN_0022c098(u8* self) {
     *(void**)(self + 8) = D_004901A8;
     void** arr = (void**)(self + 0xC);
     for (s32 i = 0; i < 2; i++) {
-        arr[i] = FUN_00332828(FUN_002bd148(100), i);
+        arr[i] = FUN_00332828(AllocMemory(100), i);
     }
     return self;
 }
@@ -349,7 +349,7 @@ void FUN_0022c110(u8* self, u32 flags) {
     D_004901A0 = 0;
     *(void**)(self + 8) = D_0048F098;
     if ((flags & 1) != 0) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 

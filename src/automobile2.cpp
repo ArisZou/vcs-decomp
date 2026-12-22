@@ -43,10 +43,10 @@ extern "C" {
     s32 FUN_00178690(void);
     void FUN_0018e610(void* p, s32 flags);
     void FUN_00410380(void* self);
-    void FUN_002bd1a8(void* ptr);
+    void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void FUN_0046fcf0(void* ptr);
     void* FUN_0046fc98(u32 size);
-    void* FUN_002bd148(u32 size);
+    void* AllocMemory(u32 size) __asm__("FUN_002bd148");
     void FUN_00410448(void* self, s32 flags);
     void FUN_0017a818(f32 x1, f32 y1, f32 x2, f32 y2, void* out);
     void FUN_00411d88(void* self);
@@ -169,7 +169,7 @@ extern f32 D_004DE2B0[];
 extern f32 D_004DE2C0[];
 extern void* D_00487AB0;
 extern u8 AudioManager[] __asm__("D_00514A90");
-extern u8 D_00520D60[];
+extern u8 DMAudio[] __asm__("D_00520D60");
 extern u8* D_00481A68;
 extern void* D_0048F9A8;
 extern u16 D_004FF3C8[];
@@ -302,7 +302,7 @@ void PlayOneShotScriptObject(u8 soundId, const CVectorPad& pos, s32 owner) {
             scriptObject->AudioEntity = -5;
             scriptObject->m_nOwner = owner;
             reinterpret_cast<cAudioManager*>(AudioManager)->QueueScriptSound(soundId, pos, owner);
-            FUN_002fa740(D_00520D60, scriptObject);
+            FUN_002fa740(DMAudio, scriptObject);
         }
     }
 }
@@ -1224,7 +1224,7 @@ static inline void free_vec_buf(s32 start, s32 end) {
         if ((u32)(((end - start) >> 2) << 2) < 0x101) {
             FUN_0046fcf0((void*)start);
         } else {
-            FUN_002bd1a8((void*)start);
+            FreeMemory((void*)start);
         }
     }
 }
@@ -1234,7 +1234,7 @@ static inline void free_fx_string(FXString* str) {
         if (static_cast<u32>(str->m_pCap - str->m_pBegin) < 0x101) {
             FUN_0046fcf0(str->m_pBegin);
         } else {
-            FUN_002bd1a8(str->m_pBegin);
+            FreeMemory(str->m_pBegin);
         }
     }
 }
@@ -1647,7 +1647,7 @@ static inline void vec_push_u32(CFrontendWidgetVector* vec, u32 val) {
         } else if (new_bytes < 0x101) {
             new_buf = static_cast<u32*>(FUN_0046fc98(new_bytes));
         } else {
-            new_buf = static_cast<u32*>(FUN_002bd148(new_bytes));
+            new_buf = static_cast<u32*>(AllocMemory(new_bytes));
         }
         if (cur == vec->m_begin) {
             cur = new_buf;

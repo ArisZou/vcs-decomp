@@ -9,9 +9,9 @@
 
 extern "C" {
     extern volatile u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern f32 D_004CD110;
-    extern s32 D_004CD10C;
-    extern void* D_00486518;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern void* ms_modelInfoPtrs __asm__("D_00486518");
     extern void* D_0048917C;
     extern CFireManager D_0051D7D0;
     extern const char* D_0072A590;
@@ -22,8 +22,8 @@ extern "C" {
     u32 FUN_003f4848(void* handling);
     void FUN_003f4828(void* handling, s32 val);
     void* FUN_0038e9f8(void* modelInfo, void* a1, void* a2);
-    CEntity* FUN_0024a430();
-    CEntity* FUN_0024a2d0();
+    CEntity* FindPlayerPed() __asm__("FUN_0024a430");
+    CEntity* FindPlayerVehicle() __asm__("FUN_0024a2d0");
     void FUN_00205a68(CEntity* ped, void* pos, s32 time);
     void FUN_00205c20(CEntity* ped, CEntity* target, s32 time);
     void FUN_002185d0(CEntity* ped, s32 a1);
@@ -37,13 +37,13 @@ extern "C" {
     s32 FUN_001a7e08(s16 modelIndex);
     void FUN_0042aea8(CEntity* veh);
     s32 FUN_0020c310(CEntity* ped);
-    u32 FUN_00408058();
-    f32 FUN_004080b8();
+    u32 GetRandomNumber() __asm__("FUN_00408058");
+    f32 RandFloat01() __asm__("FUN_004080b8");
     s64 FUN_00443bc8(u64 a, s32 b);
-    void FUN_0036d480(CEntity* entity, CEntity** ref);
+    void CEntity_RegisterReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
     void FUN_001e9040(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8);
     void FUN_001e9078(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* rgba, s32 a6, s32 a7, s32 a8);
-    s32 FUN_00219d50(CEntity* ped);
+    s32 IsPedInVehicle(CEntity* ped) __asm__("FUN_00219d50");
     s32 FUN_001d7940(f32 dmg, CEntity* ped, CEntity* attacker, s32 weaponType, s32 bodyPart, s32 a5, s32 a6);
     void FUN_003e80a0(f32 dmg, CEntity* veh, CEntity* attacker, s32 weaponType, CVectorPad* pos);
     void FUN_00132f30(f32 dmg, CEntity* obj, s32 a2);
@@ -437,7 +437,7 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
     if (type == 6) {
         CPed* ped = (CPed*)entityOnFire;
         ped->m_pFire = fire;
-        if (entityOnFire != FUN_0024a430()) {
+        if (entityOnFire != FindPlayerPed()) {
             if (fleeFrom == NULL) {
                 f32 pos2d[2];
                 pos2d[0] = ped->m_matrix.pos.x;
@@ -493,19 +493,19 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
     if (entityOnFire != NULL && GetEntityType(entityOnFire) == 6 && ((CPed*)entityOnFire)->IsPlayer()) {
         fire->m_nExtinguishTime = m_snTimeInMilliseconds + 0xD05;
     } else if (GetEntityTypeShifted(entityOnFire) == 2) {
-        u32 r = (u32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
+        u32 r = (u32)((FUN_00443bc8(GetRandomNumber(), 1000) << 1) >> 32);
         fire->m_nExtinguishTime = m_snTimeInMilliseconds + r + 4000;
     } else {
-        u32 r = (u32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
+        u32 r = (u32)((FUN_00443bc8(GetRandomNumber(), 1000) << 1) >> 32);
         fire->m_nExtinguishTime = m_snTimeInMilliseconds + r + 10000;
     }
 
     fire->m_pEntity = entityOnFire;
     fire->m_nStartTime = m_snTimeInMilliseconds + 400;
-    FUN_0036d480(entityOnFire, &fire->m_pEntity);
+    CEntity_RegisterReference(entityOnFire, &fire->m_pEntity);
     fire->m_pSource = fleeFrom;
     if (fleeFrom != NULL) {
-        FUN_0036d480(fleeFrom, &fire->m_pSource);
+        CEntity_RegisterReference(fleeFrom, &fire->m_pSource);
     }
     FUN_002bdd68(fire);
     fire->m_fStrength = strength;
@@ -528,7 +528,7 @@ extern "C" void FUN_002bdd68(CFire* self) {
 // 0x002bddc8: CFire::ProcessFire()
 #ifdef NON_MATCHING
 void CFire_ProcessFire(CFire* self) {
-    self->m_fWaterExtinguishCountdown += D_004CD110 * 0.002f;
+    self->m_fWaterExtinguishCountdown += ms_fTimeStep * 0.002f;
     if (self->m_fWaterExtinguishCountdown > 1.0f) {
         self->m_fWaterExtinguishCountdown = 1.0f;
     }
@@ -542,9 +542,9 @@ void CFire_ProcessFire(CFire* self) {
             if (ped->m_bIsInWater) {
                 CVectorPad pos = self->m_vecPos;
                 CFire_Extinguish(self);
-                pos.x += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
-                pos.y += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
-                pos.z += (f32)(u8)FUN_00408058() * 0.005f;
+                pos.x += (f32)(s32)((GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
+                pos.y += (f32)(s32)((GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
+                pos.z += (f32)(u8)GetRandomNumber() * 0.005f;
                 CVectorPad dir;
                 dir.x = 0.0f;
                 dir.y = 0.0f;
@@ -564,15 +564,15 @@ void CFire_ProcessFire(CFire* self) {
                 self->m_vecPos.z -= 1.0f;
             }
             CVehicle* vehicle;
-            if (FUN_00219d50(self->m_pEntity) && (vehicle = ped->m_pMyVehicle) != NULL) {
+            if (IsPedInVehicle(self->m_pEntity) && (vehicle = ped->m_pMyVehicle) != NULL) {
                 if (vehicle->m_vehType == 0) {
                     vehicle->m_fHealth = 75.0f;
                 }
             } else {
-                if (self->m_pEntity == FUN_0024a430()) {
-                    FUN_001d7940(D_004CD110 * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0);
+                if (self->m_pEntity == FindPlayerPed()) {
+                    FUN_001d7940(ms_fTimeStep * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0);
                 } else {
-                    if (FUN_001d7940(D_004CD110 * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0)) {
+                    if (FUN_001d7940(ms_fTimeStep * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0)) {
                         ped->m_bFlag21 = 1;
                     }
                 }
@@ -588,7 +588,7 @@ void CFire_ProcessFire(CFire* self) {
                 zero.x = 0.0f;
                 zero.y = 0.0f;
                 zero.z = 0.0f;
-                FUN_003e80a0(D_004CD110 * 1.2f, self->m_pEntity, self->m_pSource, 0x21, &zero);
+                FUN_003e80a0(ms_fTimeStep * 1.2f, self->m_pEntity, self->m_pSource, 0x21, &zero);
             }
         } else if (type == 8) {
             CObject* object = (CObject*)self->m_pEntity;
@@ -597,22 +597,22 @@ void CFire_ProcessFire(CFire* self) {
                 return;
             }
             if (!self->m_bIsScriptFire && !object->m_bFireProof) {
-                FUN_00132f30(D_004CD110 + D_004CD110, self->m_pEntity, 1);
+                FUN_00132f30(ms_fTimeStep + ms_fTimeStep, self->m_pEntity, 1);
             }
         }
     }
 
-    if (FUN_0024a2d0() == NULL) {
-        if (((CPed*)FUN_0024a430())->m_pFire == NULL &&
-            !((CEntity*)FUN_0024a430())->m_bFireProof) {
-            CEntity* player = FUN_0024a430();
+    if (FindPlayerVehicle() == NULL) {
+        if (((CPed*)FindPlayerPed())->m_pFire == NULL &&
+            !((CEntity*)FindPlayerPed())->m_bFireProof) {
+            CEntity* player = FindPlayerPed();
             CVectorPad diff;
             diff.x = player->m_matrix.pos.x - self->m_vecPos.x;
             diff.y = player->m_matrix.pos.y - self->m_vecPos.y;
             diff.z = player->m_matrix.pos.z - self->m_vecPos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 2.0f) {
-                FUN_00237fc8(FUN_0024a430());
-                CFireManager_StartFireOnEntity(&D_0051D7D0, FUN_0024a430(), self->m_pSource, 0.8f, 1);
+                FUN_00237fc8(FindPlayerPed());
+                CFireManager_StartFireOnEntity(&D_0051D7D0, FindPlayerPed(), self->m_pSource, 0.8f, 1);
             }
         }
     }
@@ -671,16 +671,16 @@ void CFire_ProcessFire(CFire* self) {
         CVectorPad dir;
         dir.x = 0.0f;
         dir.y = 0.0f;
-        dir.z = minZ + (maxZ - minZ) * FUN_004080b8();
+        dir.z = minZ + (maxZ - minZ) * RandFloat01();
         FUN_001e9040(strength, 0x1B, &firePos, &dir, 0, NULL, 0, 0, 0);
 
         f32 maxOff = strength * 0.625f;
         f32 minOff = -strength * 0.625f;
         f32 span = maxOff - minOff;
         CVectorPad smokePos = firePos;
-        smokePos.x += minOff + span * FUN_004080b8();
-        smokePos.y += minOff + span * FUN_004080b8();
-        smokePos.z += maxOff + (strength * 2.5f - maxOff) * FUN_004080b8();
+        smokePos.x += minOff + span * RandFloat01();
+        smokePos.y += minOff + span * RandFloat01();
+        smokePos.z += maxOff + (strength * 2.5f - maxOff) * RandFloat01();
         CVectorPad smokeDir;
         smokeDir.x = 0.0f;
         smokeDir.y = 0.0f;
@@ -692,7 +692,7 @@ void CFire_ProcessFire(CFire* self) {
         if (m_snTimeInMilliseconds > self->m_nStartTime) {
             self->m_nStartTime = m_snTimeInMilliseconds + 400;
         }
-        s16 randNum = (s16)(FUN_00408058() & 0x7F);
+        s16 randNum = (s16)(GetRandomNumber() & 0x7F);
         CVectorPad lightPos = self->m_vecPos;
         lightPos.z += 5.0f;
         if (self->m_pEntity == NULL && !self->m_bUnk04) {
@@ -792,10 +792,10 @@ s32 CFireManager_ExtinguishPointWithWater(CFireManager* self, const CVector& poi
             f32 dz = point.z - pos.z;
             if (dx * dx + dy * dy + dz * dz < rangeSq) {
                 u32 rgba = 0x5AF0D2D2;
-                fire->m_fWaterExtinguishCountdown -= D_004CD110 * 0.012f;
-                pos.x += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
-                pos.y += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
-                pos.z += (f32)(u8)FUN_00408058() * 0.005f;
+                fire->m_fWaterExtinguishCountdown -= ms_fTimeStep * 0.012f;
+                pos.x += (f32)(s32)((GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
+                pos.y += (f32)(s32)((GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
+                pos.z += (f32)(u8)GetRandomNumber() * 0.005f;
                 CVectorPad dir;
                 dir.x = 0.0f;
                 dir.y = 0.0f;
@@ -805,9 +805,9 @@ s32 CFireManager_ExtinguishPointWithWater(CFireManager* self, const CVector& poi
                 dir.y = 0.0f;
                 dir.z = 0.05f;
                 FUN_001e9078(1.4f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
-                pos.x += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
-                pos.y += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
-                pos.z += (f32)(u8)FUN_00408058() * 0.005f;
+                pos.x += (f32)(s32)((GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
+                pos.y += (f32)(s32)((GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
+                pos.z += (f32)(u8)GetRandomNumber() * 0.005f;
                 dir.x = 0.0f;
                 dir.y = 0.0f;
                 dir.z = 0.15f;
@@ -858,7 +858,7 @@ s32 CFireManager_StartScriptFire(CFireManager* self, const CVectorPad& pos, CEnt
     fire->m_bExtinguishedWithWater = 0;
     fire->m_nStartTime = m_snTimeInMilliseconds + 400;
     if (target != NULL) {
-        FUN_0036d480(target, &fire->m_pEntity);
+        CEntity_RegisterReference(target, &fire->m_pEntity);
     }
     fire->m_fStrength = strength;
     fire->m_fWaterExtinguishCountdown = 1.0f;
@@ -869,7 +869,7 @@ s32 CFireManager_StartScriptFire(CFireManager* self, const CVectorPad& pos, CEnt
         if (GetEntityType(target) == 6) {
             CPed* ped = (CPed*)target;
             ped->m_pFire = fire;
-            if (target != FUN_0024a430()) {
+            if (target != FindPlayerPed()) {
                 f32 pos2d[2];
                 pos2d[0] = ped->m_matrix.pos.x;
                 pos2d[1] = ped->m_matrix.pos.y;

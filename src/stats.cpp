@@ -35,7 +35,7 @@ extern "C" {
     extern s32 D_004CD394;
     extern s32 D_004CD464;
     extern u8 D_004E49CC[];
-    extern u8 D_004CD128;
+    extern u8 PlayerInFocus __asm__("D_004CD128");
     extern s32 D_00487A54;
     extern s32 D_004CD43C;
     extern s32 D_004CD460;
@@ -143,7 +143,7 @@ extern "C" {
     extern s32 D_004CD25C;
     extern s32 D_004CD260;
 
-    extern CPlayerInfo D_004E4910[];
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern char D_004B0DC0[];
     extern char D_004B0DC8[];
     extern char D_004B0DD0[];
@@ -223,7 +223,7 @@ extern "C" {
     extern char D_004B1018[];
     extern char D_004B1020[];
     extern char D_004B1028[];
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
 
     f32* FUN_002facb0(void* audio);
     void InitFXString(FXString* out, const char* str, void* tmp) __asm__("FUN_00471070");
@@ -534,7 +534,7 @@ void FUN_0028a4c0(s32 idx, s32 val) { UpdateMinPosArray(D_00741B50, idx, val); }
 #ifdef NON_MATCHING
 s32 CStats_UpdatePrefs(void) {
     s32 allZero = 1;
-    f32* prefs = FUN_002facb0(D_00520D60);
+    f32* prefs = FUN_002facb0(DMAudio);
     for (s32 i = 0; i < 9; i++) {
         f32 v = prefs[i];
         D_00741B70[i] = v;
@@ -547,7 +547,7 @@ s32 CStats_UpdatePrefs(void) {
 #else
 extern "C" s32 FUN_0028a4f0(void) {
     s32 allZero = 1;
-    f32* prefs = FUN_002facb0(D_00520D60);
+    f32* prefs = FUN_002facb0(DMAudio);
     for (s32 i = 0; i < 9; i++) {
         f32 v = prefs[i];
         D_00741B70[i] = v;
@@ -835,7 +835,7 @@ FXString* FindCriminalRatingString(FXString* out) {
     } else if (rating < 1000000) {
         RET_RATING(D_004B0F78);
     } else {
-        if (D_004E4910[D_004CD128].m_nVisibleMoney > 10000000) {
+        if (gPlayers[PlayerInFocus].m_nVisibleMoney > 10000000) {
             InitFXString(out, D_004B0F80, tmp);
         } else {
             InitFXString(out, D_004B0F78, tmp);
@@ -993,10 +993,10 @@ extern "C" void FUN_0028b0c0(void) {
 
 #ifdef NON_MATCHING
 s32 CStats_FindCriminalRatingNumber(void) {
-    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
     s32 rating = D_004CD4C0 - D_004CD398 * 3 - D_004CD394 * 3 + D_004CD464 * 30 +
                  D_004CD484 + D_004CD488 + D_004CD494 * 10 + D_004CD48C * 10 + D_004CD498 +
-                 players[D_004CD128].m_nMoney / 5000;
+                 players[PlayerInFocus].m_nMoney / 5000;
     if (D_00487A54 != 0 || D_004CD43C > 0) {
         rating -= D_004CD43C;
         if (rating < -9999) {
@@ -1022,7 +1022,7 @@ s32 CStats_FindCriminalRatingNumber(void) {
 extern "C" s32 FUN_0028b0d0(void) {
     s32 rating = D_004CD4C0 - D_004CD398 * 3 - D_004CD394 * 3 + D_004CD464 * 30 +
                  D_004CD484 + D_004CD488 + D_004CD494 * 10 + D_004CD48C * 10 + D_004CD498 +
-                 ((Unk4E4910*)D_004E4910)[(u32)D_004CD128].f_bc / 5000;
+                 ((Unk4E4910*)gPlayers)[(u32)PlayerInFocus].f_bc / 5000;
     if (D_00487A54 != 0 || D_004CD43C > 0) {
         rating -= D_004CD43C;
         if (rating < -9999) {

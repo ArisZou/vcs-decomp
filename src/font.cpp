@@ -36,14 +36,14 @@ void FUN_00262ac0(void*, s32, s32, s32, void*);
 void FUN_00262c78(void*, s32, CRGBA*);
 void FUN_00262ca8(void*, s32, CRGBA*);
 void FUN_00262cd8(void*, s32);
-void* FUN_002bd148(s32);
+void* AllocMemory(s32) __asm__("FUN_002bd148");
 void FUN_003b95b0(void);
 s32 FUN_003e5d90(void*);
 void* FUN_003e5d98(void*, s32);
 void* FUN_003e5e58(void*, s32);
 void FUN_003e5f58(void*, s8);
 f32 FUN_0044a1e8(f32);
-void FUN_0045cfb8(void*, s32, s32);
+void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void FUN_00470e40(CRGBA*, u8, u8, u8, u8);
 
 s32 FUN_003f3ff0(void);
@@ -76,9 +76,9 @@ void FUN_003f3d88(s32, s32, s32, CRGBA*, CRect*, s32);
 void FUN_003f3a80(void** param_1) {
     if (D_0048A1D8 == NULL) {
         if (param_1 == NULL) {
-            void* p = FUN_002bd148(0x14);
+            void* p = AllocMemory(0x14);
             D_0048A1D8 = (void**)p;
-            FUN_0045cfb8(p, 0, 0x14);
+            ZeroMemory(p, 0, 0x14);
         } else {
             D_0048A1D8 = param_1;
         }

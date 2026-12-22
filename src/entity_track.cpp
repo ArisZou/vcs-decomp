@@ -2,9 +2,9 @@
 #include "CAutomobile.h"
 
 extern "C" {
-    u8* FUN_0024a430(void);
+    u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0024a940(void*, s32);
-    s32 FUN_0030c984(f32);
+    s32 FloatToInt(f32) __asm__("FUN_0030c984");
     u32 FUN_003773b0(void*);
     void FUN_00376e98(void*);
     f32 FUN_003775c8(void*);
@@ -18,9 +18,9 @@ extern "C" {
     u32 FUN_00109d48(void*, s32);
     s32 FUN_002dd350(void*, s32);
     void FUN_002dd378(void*, s32);
-    void* FUN_002bd148(s32);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* FUN_002bd178(s32);
-    void FUN_002bd1a8(void*);
+    void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_002bd1d8(void*);
     void* FUN_002bb658(void);
     void* FUN_002bca70(void*, void*, s32, s32);
@@ -37,9 +37,9 @@ extern "C" {
     s32 FUN_0042c058(u32* param_1);
 }
 
-extern u8 D_006F44D0[];
-extern u8 D_004E4910[];
-extern u8 D_004CD128;
+extern u8 TheCamera[] __asm__("D_006F44D0");
+extern u8 gPlayers[] __asm__("D_004E4910");
+extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 D_004CD690;
 extern u32 D_004CD694;
@@ -53,25 +53,25 @@ extern "C" {
 #ifdef NON_MATCHING
 void FUN_004289d0(u8* param_1) {
     if (*(s32*)(param_1 + 0xB4) != 0) {
-        u32 t = FUN_003773b0(D_006F44D0);
+        u32 t = FUN_003773b0(TheCamera);
         *(f32*)(param_1 + 0x38) = (f32)t * 0.001f;
-        FUN_00376e98(D_006F44D0);
+        FUN_00376e98(TheCamera);
     }
-    u8* player = FUN_0024a430();
-    u8 idx = D_004CD128;
+    u8* player = FindPlayerPed();
+    u8 idx = PlayerInFocus;
     *(u64*)(player + 0x48) |= 0x80000ULL;
-    FUN_0024a940(D_004E4910 + (u32)idx * 0x190, 0);
+    FUN_0024a940(gPlayers + (u32)idx * 0x190, 0);
 }
 
 void FUN_00428a98(u8* param_1) {
-    FUN_0030c984(*(f32*)(param_1 + 0x38) * 1000.0f);
+    FloatToInt(*(f32*)(param_1 + 0x38) * 1000.0f);
 }
 
 s32 FUN_00428ac0(u8* param_1) {
     if (*(s32*)(param_1 + 0xB4) == 0) {
         return 1;
     }
-    return FUN_003775c8(D_006F44D0) == 1.0f;
+    return FUN_003775c8(TheCamera) == 1.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_004289d0);
@@ -97,11 +97,11 @@ f32 FUN_00428b28(u8* param_1) {
 }
 
 void FUN_00428b70(CVehicle* veh) {
-    u8* player = FUN_0024a430();
+    u8* player = FindPlayerPed();
     if ((*(u64*)(player + 0x918) & 0x2000000000000ULL) != 0 ||
         ((veh->m_nFlags260 & 0x10000000000ULL) != 0 &&
-         (*(s32*)(FUN_0024a430() + 0x920) == 0 ||
-          (*(u64*)(FUN_0024a430() + 0x918) & 0x1000000000000ULL) != 0 ||
+         (*(s32*)(FindPlayerPed() + 0x920) == 0 ||
+          (*(u64*)(FindPlayerPed() + 0x918) & 0x1000000000000ULL) != 0 ||
           FUN_0040d420() != 0))) {
         CAutoPilot* ap = &veh->AutoPilot;
         FUN_0043b580(veh);
@@ -176,9 +176,9 @@ INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_0042b050);
 
 #ifdef NON_MATCHING
 s32 FUN_0042b140(u8* param_1) {
-    u8* player = FUN_0024a430();
+    u8* player = FindPlayerPed();
     if (FUN_0021a0d8(player, *(f32*)(param_1 + 0x38)) != 0) {
-        u8* ped = *(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190);
+        u8* ped = *(u8**)(gPlayers + (u32)PlayerInFocus * 0x190);
         s32 wanted = *(s32*)(ped + 0x920);
         if (wanted >= 2 && wanted < 7) {
             return 21;
@@ -189,7 +189,7 @@ s32 FUN_0042b140(u8* param_1) {
 }
 
 s32 FUN_0042b1c0(void) {
-    u8* ped = *(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190);
+    u8* ped = *(u8**)(gPlayers + (u32)PlayerInFocus * 0x190);
     s32 wanted = *(s32*)(ped + 0x920);
     if (wanted >= 2 && wanted < 7) {
         return 21;
@@ -256,7 +256,7 @@ INCLUDE_ASM("asm/nonmatchings/entity_track", func_0042C008);
 
 #ifdef NON_MATCHING
 void* FUN_0042c010(void) {
-    u32* p = (u32*)FUN_002bd148(0x10);
+    u32* p = (u32*)AllocMemory(0x10);
     p[2] = 1;
     ((u8*)p)[4] = 0xFF;
     p[0] = 0;
@@ -270,10 +270,10 @@ void* FUN_0042c010(void) {
 s32 FUN_0042c058(u32* param_1) {
     if (--param_1[2] == 0) {
         if (param_1[3] != 0) {
-            FUN_002bd1a8((void*)param_1[3]);
+            FreeMemory((void*)param_1[3]);
         }
         FUN_0042c0c8((void**)param_1, NULL);
-        FUN_002bd1a8(param_1);
+        FreeMemory(param_1);
     }
     return 1;
 }

@@ -31,7 +31,7 @@ extern "C" {
     void  FUN_001a99a0(s32 arg);
     s32   FUN_001a99e0(volatile u32* p);
 
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
 }
 
 INCLUDE_ASM("asm/nonmatchings/misc_001a8258", func_001A8258);
@@ -49,7 +49,7 @@ void FUN_001a97e8(void) {
 void FUN_001a9808(void) {
     void* v = FUN_00471400();
     if (FUN_003b62d8(v) == 1 && FUN_0018cb18() != 0) {
-        FUN_002fa8c8((void*)D_00520D60);
+        FUN_002fa8c8((void*)DMAudio);
     }
 }
 

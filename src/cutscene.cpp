@@ -36,11 +36,11 @@ extern "C" {
     void FUN_0031c180(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
     s32 FUN_001a7c50(const char* name, s32* outModelId);
     void FUN_00194ec8(f32 radius, s32 modelId, CVector* pos, s32, s16* outCount, s32 maxCount, CEntity** outEntities, s32, s32);
-    void FUN_0036d480(CEntity* ent, CEntity** ref);
+    void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
     void FUN_0036d4f8(CEntity* ent, CEntity** ref);
     void FUN_003b0fe8(s32 arg);
     void FUN_003cbd78(void);
-    void FUN_0045f378(char* dst, const char* fmt, ...);
+    void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     s32 FUN_002728b8(s32 a, s32 b, const char* path);
     s32 FUN_001754c0(s32 dir, const char* name, s32* outPos, s32* outSize);
     void FUN_003cc030(s32 size);
@@ -60,18 +60,18 @@ extern "C" {
     void FUN_001791a8(s32 fd, void* buf, s32 size);
     void FUN_00179208(s32 fd);
     void FUN_00378d90(void* cam, void* data);
-    u8* FUN_0024a430(void);
+    u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_003ab280(void* wanted);
     s32 FUN_003cba78(s32 modelId);
     void FUN_001ce6c8(void* tc, s32 a);
     void FUN_001ce6a0(void* tc, s32 hour, s32 a);
     void FUN_003af3d0(void);
-    void FUN_0018fa50(CObject* obj, s32 flag);
+    void CWorld_Remove(CObject* obj, s32 flag) __asm__("FUN_0018fa50");
     void FUN_001cf848(void* grp);
     void FUN_0037c0e8(void* cam);
     void FUN_0037c800(void* cam);
     void FUN_00376c40(void* cam);
-    u8* FUN_002852a8(s32 pad);
+    u8* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_002837f0(u8* pad, s32 a);
     void FUN_0024a940(void* playerInfo, s32 a);
     void FUN_002fa978(void* audio);
@@ -88,24 +88,24 @@ extern "C" {
     void FUN_001ffe90(CPed* ped, s32 weapon, s32 ammo, s32 a);
     void FUN_003cbf08(s32 modelId);
     void FUN_00280308(CCutsceneMgr* mgr);
-    void FUN_002bd1a8(void* ptr);
+    void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void FUN_0024a150(void* pos);
     void FUN_003cc0a8(void* pos);
     CAnimBlendAssociation* FUN_001566e0(void* rwObj);
     void FUN_00472688(f32 x, f32 y, f32 z, CObject* ent);
     f32 FUN_00478ef8(void* vec);
-    void FUN_0018f8f8(CObject* obj);
+    void CWorld_Add(CObject* obj) __asm__("FUN_0018f8f8");
     void FUN_003c3250(CObject* obj);
     void FUN_002f4960(void);
     u32 FUN_00428a98(CCutsceneMgr* mgr);
     void* FUN_002bd148(s32 size);
-    void* FUN_003fb340(void* mem);
-    void* FUN_003fb1a8(void* text, const char* key);
+    void* CText_Construct(void* mem) __asm__("FUN_003fb340");
+    void* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
     void FUN_003af160(void* str, u32 duration, s32 a, s32 b, s32 c);
     u32 FUN_003773b0(void* cam);
     void FUN_00376d90(f32 a, void* cam, s32 b);
     s32 FUN_00280478(CCutsceneMgr* mgr);
-    s32 FUN_0030c984(f32 val);
+    s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void FUN_0031d910(s32 a, s32 b, s32 c);
     void FUN_004289d0(CCutsceneMgr* mgr);
     void FUN_0036c4e8(s32 flag);
@@ -142,10 +142,10 @@ struct CCutsceneColModelEntry {
 
 extern CCutsceneNameEntry D_0048A788[];
 extern CCutsceneColModelEntry D_004DD550[];
-extern s32 D_004CD10C;
-extern CBaseModelInfo** D_00486518;
+extern s32 ms_numModelInfos __asm__("D_004CD10C");
+extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
 extern u8 D_006F44D0[];
-extern s32 D_0048F374;
+extern s32 TheHud __asm__("D_0048F374");
 extern s32 D_0048A968;
 extern s32 D_00487FF8;
 extern char D_004FF1C8[];
@@ -155,16 +155,16 @@ extern const char D_004C83B8[];
 extern const char D_004C83C0[];
 extern const char D_004C83C8[];
 extern u8 D_0051F420[];
-extern s32 D_0048F048;
+extern s32 gAnimManager __asm__("D_0048F048");
 extern u8* D_00486838;
-extern u8 D_00520D60[];
-extern u8 D_004CD128;
-extern u8 D_004E4910[];
+extern u8 DMAudio[] __asm__("D_00520D60");
+extern u8 PlayerInFocus __asm__("D_004CD128");
+extern u8 gPlayers[] __asm__("D_004E4910");
 extern const char D_004C8298[];
 extern u8 D_004CD2D4;
 extern f32 D_004CD300;
-extern f32 D_004CD110;
-extern void* D_0048A2A0;
+extern f32 ms_fTimeStep __asm__("D_004CD110");
+extern void* gTextObject __asm__("D_0048A2A0");
 extern const char D_004C8220[];
 extern const char D_004C8120[];
 extern const char D_004C8058[];
@@ -199,13 +199,13 @@ void FUN_0036c4e8(s32);
 void* FUN_002bd148(s32);
 void* FUN_002bd178(s32);
 void FUN_002bd1d8(void*);
-void FUN_00219d50(void*);
+void IsPedInVehicle(void*) __asm__("FUN_00219d50");
 s32 FUN_0045f400(const char*, const char*, ...);
 char* FUN_004621f0(char*, const char*);
 void FUN_00461fb0(char*);
 u32 FUN_0045d680(const char*);
 void FUN_00280160(void*, const char*);
-void FUN_0045cfb8(void*, s32, s32);
+void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void FUN_0045db48(char*, const char*, s32);
 s32 FUN_004605f0(const char*);
 double FUN_004605d0(const char*, char**);
@@ -334,10 +334,10 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
     FUN_002801f8(mgr);
 
     if (cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
-        FUN_002fa908(D_00520D60, 2);
+        FUN_002fa908(DMAudio, 2);
         s32 trackId = FindCutsceneAudioTrackId(mgr->m_szCutsceneName);
         if (trackId != -1) {
-            FUN_002fa930(D_00520D60, static_cast<u8>(trackId));
+            FUN_002fa930(DMAudio, static_cast<u8>(trackId));
         }
     }
 
@@ -376,22 +376,22 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
     }
 
     FUN_0036c4e8(0);
-    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+    CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
     FUN_003ab280(playerPed->GetWanted());
     playerPed->m_fBreath = playerPed->m_fMaxBreath;
     playerPed->m_bIsVisible = false;
     CPad* pad = CPad::GetPad(0);
     pad->DisablePlayerControls |= 0x80;
-    u32 playerIdx = D_004CD128;
-    reinterpret_cast<CPlayerInfo*>(D_004E4910)[playerIdx].MakePlayerSafe(true);
+    u32 playerIdx = PlayerInFocus;
+    reinterpret_cast<CPlayerInfo*>(gPlayers)[playerIdx].MakePlayerSafe(true);
 
-    FUN_0045f378(D_004FF1C8, D_004C82A8, mgr->m_szCutsceneName);
+    FormatString(D_004FF1C8, D_004C82A8, mgr->m_szCutsceneName);
     s32 offset, size;
     if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
         offset <<= 11;
         size <<= 11;
         void* buf = FUN_002bd178(size);
-        FUN_0045f378(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
+        FormatString(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
         s32 handle = FUN_002728b8(2, 1, D_004FF1C8);
         FUN_00272a00(handle, offset);
         FUN_00272a78(handle, buf, size);
@@ -437,7 +437,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                 if (match) {
                     f32 x, y, z;
                     FUN_0045f400(line + 7, D_004C8328, &x, &y, &z);
-                    FUN_00219d50(FUN_0024a430());
+                    IsPedInVehicle(FindPlayerPed());
                     mgr->m_vecOffset.x = x;
                     mgr->m_vecOffset.y = y;
                     mgr->m_vecOffset.z = z;
@@ -514,8 +514,8 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
             case CUTSECTION_PARTICLE_EFFECT: {
                 char name[32];
                 char name2[32];
-                FUN_0045cfb8(name, 0, 32);
-                FUN_0045cfb8(name2, 0, 32);
+                ZeroMemory(name, 0, 32);
+                ZeroMemory(name2, 0, 32);
                 FUN_0045db48(name, FUN_004621f0(line, D_004C8370), 31);
                 s32 iTime = FUN_004605f0(FUN_004621f0(NULL, D_004C8370));
                 s32 unk1 = FUN_004605f0(FUN_004621f0(NULL, D_004C8370));
@@ -626,7 +626,7 @@ void HideRequestedObjects(CCutsceneMgr* mgr) {
             CEntity*& storedEntity = mgr->m_pData->m_aRemovedEntities[mgr->m_numRemovedEntities];
             storedEntity = entity;
             if (storedEntity != NULL) {
-                FUN_0036d480(storedEntity, &storedEntity);
+                CEntity_RegisterReference(storedEntity, &storedEntity);
             }
             storedEntity->m_bUsesCollision = 0;
             mgr->m_numRemovedEntities++;
@@ -647,9 +647,9 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     D_0048A968 = 0;
     D_00487FF8 = 0;
     FUN_003cbd78();
-    FUN_0045f378(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
+    FormatString(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
     s32 handle = FUN_002728b8(2, 1, D_004FF1C8);
-    FUN_0045f378(D_004FF1C8, D_004C83B8, mgr->m_szCutsceneName);
+    FormatString(D_004FF1C8, D_004C83B8, mgr->m_szCutsceneName);
     if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
         FUN_003cc030(size << 11);
         FUN_00272a00(handle, offset << 11);
@@ -665,14 +665,14 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         header.zero = 0;
         void* anim = FUN_00324a50(&header, buf, 0);
         header.data = anim;
-        if (D_0048F048 == 0) {
+        if (gAnimManager == 0) {
             FUN_0046fe00();
         }
-        s32 idx = FUN_00224e48(D_0048F048, mgr->m_szCutsceneName);
-        if (D_0048F048 == 0) {
+        s32 idx = FUN_00224e48(gAnimManager, mgr->m_szCutsceneName);
+        if (gAnimManager == 0) {
             FUN_0046fe00();
         }
-        FUN_002259a8(D_0048F048, idx, anim, buf);
+        FUN_002259a8(gAnimManager, idx, anim, buf);
         FUN_002bcf88(D_0051F420, buf, 1);
         FUN_002729a8(handle, 0);
         FUN_001cf380(mgr->m_animGroup, mgr->m_szCutsceneName,
@@ -682,9 +682,9 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         mgr->m_bAnimLoaded = 0;
     }
 
-    FUN_0045f378(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
+    FormatString(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
     s32 fd = FUN_00179188(D_004FF1C8, D_004C83C0);
-    FUN_0045f378(D_004FF1C8, D_004C83C8, mgr->m_szCutsceneName);
+    FormatString(D_004FF1C8, D_004C83C8, mgr->m_szCutsceneName);
     if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
         FUN_001791d8(fd, offset << 11, 0);
         s32 camSize = size << 11;
@@ -706,7 +706,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     FUN_00179208(fd);
     mgr->m_fTime = 0.0f;
     mgr->m_nState = 2;
-    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+    CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
     FUN_003ab280(playerPed->GetWanted());
 }
 
@@ -803,7 +803,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
 
     mgr->m_numEntities--;
     while (mgr->m_numEntities != -1) {
-        FUN_0018fa50(mgr->m_pData->m_aEntities[mgr->m_numEntities], 1);
+        CWorld_Remove(mgr->m_pData->m_aEntities[mgr->m_numEntities], 1);
         CObject* obj = mgr->m_pData->m_aEntities[mgr->m_numEntities];
         CutsceneDeleteRwObject(obj);
         obj = mgr->m_pData->m_aEntities[mgr->m_numEntities];
@@ -817,14 +817,14 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
 
     FUN_001cf848(mgr->m_animGroup);
     if (mgr->m_bAnimLoaded != 0) {
-        if (D_0048F048 == 0) {
+        if (gAnimManager == 0) {
             FUN_0046fe00();
         }
-        s32 idx = FUN_00224e48(D_0048F048, mgr->m_szCutsceneName);
-        if (D_0048F048 == 0) {
+        s32 idx = FUN_00224e48(gAnimManager, mgr->m_szCutsceneName);
+        if (gAnimManager == 0) {
             FUN_0046fe00();
         }
-        FUN_00225610(D_0048F048, idx);
+        FUN_00225610(gAnimManager, idx);
     }
     mgr->m_bAnimLoaded = 0;
     mgr->m_pData->m_aEffects[0][0] = 0;
@@ -837,15 +837,15 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     mgr->m_nState = 0;
     mgr->m_bRunning = 0;
 
-    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
-    u32 playerIdx = D_004CD128;
+    CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
+    u32 playerIdx = PlayerInFocus;
     playerPed->m_bIsVisible = true;
     CPad::GetPad(0)->DisablePlayerControls &= 0xFF7F;
-    reinterpret_cast<CPlayerInfo*>(D_004E4910)[playerIdx].MakePlayerSafe(false);
+    reinterpret_cast<CPlayerInfo*>(gPlayers)[playerIdx].MakePlayerSafe(false);
 
     if (cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
-        FUN_002fa978(D_00520D60);
-        FUN_002fa908(D_00520D60, 1);
+        FUN_002fa978(DMAudio);
+        FUN_002fa908(DMAudio, 1);
     }
     FUN_003cbd78();
     D_004CD2D4 = 0;
@@ -857,7 +857,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
         FUN_003cb880();
         mgr->m_bHasStoredWeapons = 0;
 
-        CPed* restoredPed = reinterpret_cast<CPed*>(FUN_0024a430());
+        CPed* restoredPed = reinterpret_cast<CPed*>(FindPlayerPed());
         for (s32 i = 0; i < mgr->m_numRestoreItems; i++) {
             s32 weaponType = mgr->m_pData->m_aRestoreModels[i];
             CWeaponInfo* weaponInfo = FUN_00407120(weaponType);
@@ -885,7 +885,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
 
     if (mgr->m_pData != NULL) {
         FUN_00280308(mgr);
-        FUN_002bd1a8(mgr->m_pData);
+        FreeMemory(mgr->m_pData);
         mgr->m_pData = NULL;
     }
 
@@ -1062,10 +1062,10 @@ void StartCutscene(CCutsceneMgr* mgr) {
         FUN_0037c2a0(D_006F44D0, &mgr->m_vecOffset);
         FUN_0037df20(D_006F44D0, 2);
         FUN_0037c7b8(D_006F44D0);
-        if (D_0048F374 == 0) {
+        if (TheHud == 0) {
             FUN_00470cf8();
         }
-        FUN_0031c180(D_0048F374, 0, 1, 0, 1);
+        FUN_0031c180(TheHud, 0, 1, 0, 1);
     }
 }
 #else
@@ -1075,10 +1075,10 @@ extern "C" void FUN_00428170(CCutsceneMgr* mgr) {
         FUN_0037c2a0(D_006F44D0, &mgr->m_vecOffset);
         FUN_0037df20(D_006F44D0, 2);
         FUN_0037c7b8(D_006F44D0);
-        if (D_0048F374 == 0) {
+        if (TheHud == 0) {
             FUN_00470cf8();
         }
-        FUN_0031c180(D_0048F374, 0, 1, 0, 1);
+        FUN_0031c180(TheHud, 0, 1, 0, 1);
     }
 }
 #endif
@@ -1115,7 +1115,7 @@ void SetupCutsceneToStart(CCutsceneMgr* mgr) {
             }
             assoc->m_nFlags |= ASSOC_RUNNING;
         }
-        FUN_0018f8f8(mgr->m_pData->m_aEntities[idx]);
+        CWorld_Add(mgr->m_pData->m_aEntities[idx]);
         CObject* entity = mgr->m_pData->m_aEntities[idx];
         if (entity->m_pRwObject->type == 2) {
             entity->UpdateRpHAnim();
@@ -1155,7 +1155,7 @@ void UpdateCutscene(CCutsceneMgr* mgr) {
         if (!cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
             goto check_running;
         }
-        FUN_002fa958(D_00520D60);
+        FUN_002fa958(DMAudio);
         break;
     }
 check_running:
@@ -1166,10 +1166,10 @@ check_running:
     u32 ms = FUN_00428a98(mgr);
     if (mgr->m_currSubtitle < mgr->m_numSubtitles &&
         mgr->m_pData->m_aSubtitleStartTimes[mgr->m_currSubtitle] < ms) {
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        if (gTextObject == NULL) {
+            gTextObject = CText_Construct(FUN_002bd148(5000));
         }
-        void* str = FUN_003fb1a8(D_0048A2A0, mgr->m_pData->m_aSubtitleKeys[mgr->m_currSubtitle]);
+        void* str = Text_Get(gTextObject, mgr->m_pData->m_aSubtitleKeys[mgr->m_currSubtitle]);
         FUN_003af160(str, mgr->m_pData->m_aSubtitleDurations[mgr->m_currSubtitle], 1, 0, 1);
         mgr->m_currSubtitle++;
     }
@@ -1203,12 +1203,12 @@ check_running:
                     FUN_00376d90(1.0f, camera, 0);
                 }
             } else {
-                mgr->m_nSkipFadeTimer -= FUN_0030c984(D_004CD110 * 20.0f);
+                mgr->m_nSkipFadeTimer -= FloatToInt(ms_fTimeStep * 20.0f);
                 if (mgr->m_nSkipFadeTimer < 0) {
-                    if (D_0048F374 == 0) {
+                    if (TheHud == 0) {
                         FUN_00470cf8();
                     }
-                    FUN_0031d910(D_0048F374, 0, 1);
+                    FUN_0031d910(TheHud, 0, 1);
                     mgr->m_bCutsceneFinished = 1;
                     FUN_004289d0(mgr);
                     mgr->m_nSkipFadeTimer = 0;

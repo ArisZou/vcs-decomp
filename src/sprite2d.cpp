@@ -38,7 +38,7 @@ extern RwIm2DVertex D_0072A510[];
 extern "C" {
 void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
 f32 FUN_0018f448(void* camera);
-void FUN_002bd1a8(void* ptr);
+void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
 void FUN_002fbe08(s32 primType, RwIm2DVertex* verts, s32 numVerts);
 void FUN_002fbe68(s32 primType, RwIm2DVertex* verts, s32 numVerts, s16* indices, s32 numIndices);
@@ -80,7 +80,7 @@ CSprite2d* FUN_003dfb58(CSprite2d* self) {
 void FUN_003dfb68(CSprite2d* self, u32 __in_chrg) {
     FUN_003dfbb0(self);
     if (__in_chrg & 1) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 

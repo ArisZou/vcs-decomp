@@ -47,19 +47,19 @@ extern "C" {
     extern u16 D_0070C650[];
     extern u16 D_0070CA50[];
     extern u16 D_0070CC50[];
-    extern u8 D_006F44D0[];
+    extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u32* D_0048917C;
     extern u32 D_004FE7A8;
     extern u32* D_00489180;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern f32 D_004CD110;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 D_004819E0;
     extern u32 D_004819E4;
-    extern u8* D_00486838;
-    extern u32 D_004CD10C;
-    extern u8** D_00486518;
+    extern u8* gTimeCycle __asm__("D_00486838");
+    extern u32 ms_numModelInfos __asm__("D_004CD10C");
+    extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern u16 D_00486468;
-    extern u8* D_00487AA4;
+    extern u8* ms_pObjectPool __asm__("D_00487AA4");
 
     void FUN_0012c2d0(void);
     void FUN_0012c370(void);
@@ -90,15 +90,15 @@ extern "C" {
     void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
     void FUN_002fc1f0(void);
     void FUN_00154c38(s32 id, CVectorPad* pos, s32 a2);
-    f32 FUN_004080b8(void);
-    u32 FUN_00408058(void);
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_001e9078(f32 size, s32 type, CVectorPad* pos, CVector* dir, CEntity* ent, u32* col, s32 rot, s32 a7, u8 a8);
     void FUN_0019b118(void);
     void FUN_0023e720(s32 state);
     void FUN_001943b8(void);
     f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
-    u32 FUN_0030c984(f32 val);
+    u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     f32 FUN_0044a648(f32 y, f32 x);
     void FUN_00128db0(void* colModel);
     s32 FUN_002baac0(const void* sph, const void* verts, const void* tri, const void* plane);
@@ -128,15 +128,15 @@ void FUN_0012c370(void) {
 void FUN_0012c3c8(CFallingGlassPane* pane) {
     if (m_snTimeInMilliseconds >= pane->m_nTimer) {
         if (pane->m_bCarGlass) {
-            pane->m_matrix.pos.x += pane->m_vecMoveSpeed.x * D_004CD110 * 0.35f;
-            pane->m_matrix.pos.y += pane->m_vecMoveSpeed.y * D_004CD110 * 0.35f;
-            pane->m_matrix.pos.z += pane->m_vecMoveSpeed.z * D_004CD110 * 0.35f;
-            pane->m_vecMoveSpeed.z -= 0.01f * D_004CD110;
+            pane->m_matrix.pos.x += pane->m_vecMoveSpeed.x * ms_fTimeStep * 0.35f;
+            pane->m_matrix.pos.y += pane->m_vecMoveSpeed.y * ms_fTimeStep * 0.35f;
+            pane->m_matrix.pos.z += pane->m_vecMoveSpeed.z * ms_fTimeStep * 0.35f;
+            pane->m_vecMoveSpeed.z -= 0.01f * ms_fTimeStep;
         } else {
-            pane->m_matrix.pos.x += pane->m_vecMoveSpeed.x * D_004CD110;
-            pane->m_matrix.pos.y += pane->m_vecMoveSpeed.y * D_004CD110;
-            pane->m_matrix.pos.z += pane->m_vecMoveSpeed.z * D_004CD110;
-            pane->m_vecMoveSpeed.z -= 0.02f * D_004CD110;
+            pane->m_matrix.pos.x += pane->m_vecMoveSpeed.x * ms_fTimeStep;
+            pane->m_matrix.pos.y += pane->m_vecMoveSpeed.y * ms_fTimeStep;
+            pane->m_matrix.pos.z += pane->m_vecMoveSpeed.z * ms_fTimeStep;
+            pane->m_vecMoveSpeed.z -= 0.02f * ms_fTimeStep;
         }
 
         f32 rx = pane->m_matrix.right.x;
@@ -172,13 +172,13 @@ void FUN_0012c3c8(CFallingGlassPane* pane) {
                 CVectorPad pt = pos;
                 for (s32 i = 3; i >= 0; i--) {
                     CVector dir;
-                    dir.x = -0.35f + 0.7f * FUN_004080b8();
-                    dir.y = -0.35f + 0.7f * FUN_004080b8();
-                    dir.z = 0.05f + 0.15f * FUN_004080b8();
-                    s32 rot = (s32)((FUN_00443bc8(FUN_00408058(), 0x50) << 1) >> 32) - 0x28;
+                    dir.x = -0.35f + 0.7f * RandFloat01();
+                    dir.y = -0.35f + 0.7f * RandFloat01();
+                    dir.z = 0.05f + 0.15f * RandFloat01();
+                    s32 rot = (s32)((FUN_00443bc8(GetRandomNumber(), 0x50) << 1) >> 32) - 0x28;
                     D_004819E0++;
                     u8 flag = D_004819E0 & 3;
-                    FUN_001e9078(FUN_004080b8() * 0.18f + 0.02f, 0x3E, &pt, &dir, NULL, &col, rot, 0, flag);
+                    FUN_001e9078(RandFloat01() * 0.18f + 0.02f, 0x3E, &pt, &dir, NULL, &col, rot, 0, flag);
                 }
             }
         }
@@ -201,9 +201,9 @@ void FUN_0012c898(void) {
     RwRenderStateSet(6, 0);
     RwRenderStateSet(7, 2);
     RwRenderStateSet(11, 1);
-    u32 col = (*(s32*)(D_00486838 + 0x32DC) << 16) | 0xFF000000U;
-    col |= *(s32*)(D_00486838 + 0x32D8) << 8;
-    col |= *(u32*)(D_00486838 + 0x32D4);
+    u32 col = (*(s32*)(gTimeCycle + 0x32DC) << 16) | 0xFF000000U;
+    col |= *(s32*)(gTimeCycle + 0x32D8) << 8;
+    col |= *(u32*)(gTimeCycle + 0x32D4);
     RwRenderStateSet(12, col);
     RwRenderStateSet(8, 2);
     RwRenderStateSet(9, 2);
@@ -248,7 +248,7 @@ void FUN_0012ca88(CFallingGlassPane* pane) {
     normal.y = pane->m_matrix.up.y;
     normal.z = pane->m_matrix.up.z;
 
-    CVector* camPos = (CVector*)(D_006F44D0 + 0x30);
+    CVector* camPos = (CVector*)(TheCamera + 0x30);
     f32 dx = camPos->x - pane->m_matrix.pos.x;
     f32 dy = camPos->y - pane->m_matrix.pos.y;
     f32 dz = camPos->z - pane->m_matrix.pos.z;
@@ -422,8 +422,8 @@ void FUN_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* r
                     pane->m_matrix.pos.y = pos->y + (baseX + stepX * D_004DE200[tri].y) * (up->y / upLen) + (baseY + stepY * D_004DE200[tri].x) * (right->y / rightLen);
                     pane->m_matrix.pos.z = pos->z + (baseX + stepX * D_004DE200[tri].y) * (up->z / upLen) + (baseY + stepY * D_004DE200[tri].x) * (right->z / rightLen);
 
-                    pane->m_vecMoveSpeed.x = speed->x + (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * 0.0015f;
-                    pane->m_vecMoveSpeed.y = speed->y + (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * 0.0015f;
+                    pane->m_vecMoveSpeed.x = speed->x + (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.0015f;
+                    pane->m_vecMoveSpeed.y = speed->y + (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.0015f;
                     pane->m_vecMoveSpeed.z = speed->z;
 
                     if (moveSpeed > 0.0001f) {
@@ -450,15 +450,15 @@ void FUN_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* r
                         pane->m_vecMoveSpeed.z += moveSpeed * dz;
                     }
 
-                    pane->m_vecTurn.x = (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * 0.002f;
-                    pane->m_vecTurn.y = (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * 0.002f;
-                    pane->m_vecTurn.z = (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * 0.002f;
+                    pane->m_vecTurn.x = (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.002f;
+                    pane->m_vecTurn.y = (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.002f;
+                    pane->m_vecTurn.z = (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.002f;
 
                     if (type == 1) {
                         f32 dx = pane->m_matrix.pos.x - center->x;
                         f32 dy = pane->m_matrix.pos.y - center->y;
                         f32 dz = pane->m_matrix.pos.z - center->z;
-                        pane->m_nTimer = FUN_0030c984((f32)m_snTimeInMilliseconds + __builtin_sqrtf(dx * dx + dy * dy + dz * dz) * 100.0f);
+                        pane->m_nTimer = FloatToInt((f32)m_snTimeInMilliseconds + __builtin_sqrtf(dx * dx + dy * dy + dz * dz) * 100.0f);
                     } else if (type == 0 || type == 2) {
                         pane->m_nTimer = m_snTimeInMilliseconds;
                     }
@@ -489,7 +489,7 @@ void FUN_0012ddc8(CEntity* entity) {
         return;
     }
 
-    CVector* camPos = (CVector*)(D_006F44D0 + 0x30);
+    CVector* camPos = (CVector*)(TheCamera + 0x30);
     f32 dx = camPos->x - entity->m_matrix.pos.x;
     f32 dy = camPos->y - entity->m_matrix.pos.y;
     f32 dz = camPos->z - entity->m_matrix.pos.z;
@@ -513,7 +513,7 @@ void FUN_0012ddc8(CEntity* entity) {
     }
     FUN_0012e940(&normal);
 
-    u8* colModel = *(u8**)((u8*)D_00486518[entity->m_nModelIndex] + 0x14);
+    u8* colModel = *(u8**)((u8*)ms_modelInfoPtrs[entity->m_nModelIndex] + 0x14);
     if (*(u16*)(colModel + 0x32) < 2) {
         return;
     }
@@ -590,7 +590,7 @@ void FUN_0012ddc8(CEntity* entity) {
     if (dist > 30.0f) {
         refAlpha = (u8)(s32)((1.0f - (dist - 30.0f) * 0.1f) * 100.0f);
     }
-    CVector* camUp = (CVector*)(D_006F44D0 + 0x10);
+    CVector* camUp = (CVector*)(TheCamera + 0x10);
     f32 vBase = (camUp->z + camUp->z) * 0.2f;
     f32 ang = FUN_0044a648(camUp->y, camUp->x);
     if (ang < 0.0f) {
@@ -638,7 +638,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012ddc8);
 #endif
 
 static inline CVectorPad GetCameraForward(void) {
-    return *(CVectorPad*)(D_006F44D0 + 0x10);
+    return *(CVectorPad*)(TheCamera + 0x10);
 }
 
 #ifdef NON_MATCHING
@@ -706,7 +706,7 @@ void FUN_0012ec90(f32 amount, CEntity* entity, CVector* speed, CVectorPad* point
     }
     obj->m_bGlassBroken = 1;
 
-    u8* colModel = *(u8**)((u8*)D_00486518[entity->m_nModelIndex] + 0x14);
+    u8* colModel = *(u8**)((u8*)ms_modelInfoPtrs[entity->m_nModelIndex] + 0x14);
     if (*(s16*)(colModel + 0x32) == 2) {
         s16* verts = *(s16**)(colModel + 0x48);
         f32 minX = 1e9f, minY = 1e9f, minZ = 1e9f;
@@ -773,8 +773,8 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012f248);
 
 #ifdef NON_MATCHING
 void FUN_0012f2e0(CEntity* entity, CVectorPad* point) {
-    CBaseModelInfo* mi = (entity->m_nModelIndex < (s32)D_004CD10C)
-        ? (CBaseModelInfo*)D_00486518[entity->m_nModelIndex]
+    CBaseModelInfo* mi = (entity->m_nModelIndex < (s32)ms_numModelInfos)
+        ? (CBaseModelInfo*)ms_modelInfoPtrs[entity->m_nModelIndex]
         : NULL;
     bool isGlass = false;
     if (mi->m_type == 1 || mi->m_type == 3) {
@@ -827,7 +827,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012f420);
 
 #ifdef NON_MATCHING
 void FUN_0012f570(CEntity* vehicle) {
-    u8* colModel = *(u8**)((u8*)D_00486518[vehicle->m_nModelIndex] + 0x14);
+    u8* colModel = *(u8**)((u8*)ms_modelInfoPtrs[vehicle->m_nModelIndex] + 0x14);
     s32 numTris = *(u16*)(colModel + 0x32);
     if (numTris < 2) {
         return;
@@ -997,8 +997,8 @@ void FUN_001304f0(f32 x, f32 y, f32 z, CPtrNodeDoubleLink** list, f32* dist, CEn
     while (node != NULL) {
         CEntity* ent = (CEntity*)node->pItem;
         node = node->pPrev;
-        CBaseModelInfo* mi = (ent->m_nModelIndex < (s32)D_004CD10C)
-            ? (CBaseModelInfo*)D_00486518[ent->m_nModelIndex]
+        CBaseModelInfo* mi = (ent->m_nModelIndex < (s32)ms_numModelInfos)
+            ? (CBaseModelInfo*)ms_modelInfoPtrs[ent->m_nModelIndex]
             : NULL;
         bool isGlass = false;
         if (mi->m_type == 1 || mi->m_type == 3) {
@@ -1035,14 +1035,14 @@ void FUN_001305f8(f32 radius, CVectorPad* pos) {
         u8* m_pFlags;
         s32 m_nSize;
     };
-    CPoolStub* pool = (CPoolStub*)D_00487AA4;
+    CPoolStub* pool = (CPoolStub*)ms_pObjectPool;
     for (s32 i = pool->m_nSize - 1; i >= 0; i--) {
         if (pool->m_pFlags[i] & 0x80) {
             continue;
         }
         CObject* obj = (CObject*)(pool->m_pObjects + i * 0x220);
-        CBaseModelInfo* mi = (obj->m_nModelIndex < (s32)D_004CD10C)
-            ? (CBaseModelInfo*)D_00486518[obj->m_nModelIndex]
+        CBaseModelInfo* mi = (obj->m_nModelIndex < (s32)ms_numModelInfos)
+            ? (CBaseModelInfo*)ms_modelInfoPtrs[obj->m_nModelIndex]
             : NULL;
         bool isGlass = false;
         if (mi->m_type == 1 || mi->m_type == 3) {
@@ -1054,7 +1054,7 @@ void FUN_001305f8(f32 radius, CVectorPad* pos) {
         if (!isGlass || !obj->m_bFlag9) {
             continue;
         }
-        u8* colModel = *(u8**)((u8*)D_00486518[obj->m_nModelIndex] + 0x14);
+        u8* colModel = *(u8**)((u8*)ms_modelInfoPtrs[obj->m_nModelIndex] + 0x14);
         u16 numTris = *(u16*)(colModel + 0x32);
         if (numTris < 2) {
             continue;

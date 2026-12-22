@@ -90,8 +90,8 @@ extern "C" {
 
     extern u8 D_0074B6E8[256];
     extern u8 D_0074B7E8[256];
-    extern CText* D_0048A2A0;
-    extern CBaseModelInfo** D_00486518;
+    extern CText* gTextObject __asm__("D_0048A2A0");
+    extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern u32 D_004CD668;
     extern u32 D_004CD66C;
     extern s32 D_004CD670;
@@ -122,7 +122,7 @@ extern "C" {
     extern char D_004C2E98[];
     extern char D_004C2F50[];
     extern char D_004C2F58[];
-    extern u32 D_0048F048;
+    extern u32 gAnimManager __asm__("D_0048F048");
     extern void* D_00491938[];
     extern char D_00711F78[256];
     extern char D_00712078[256];
@@ -215,16 +215,16 @@ extern "C" {
     s32 FUN_00224e48(u32 a, s32 b);
     void* FUN_002bb658(void);
     void FUN_002bc9f8(void* a, void* b);
-    void* FUN_002bd148(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* FUN_002bd178(s32 size);
-    void FUN_002bd1a8(void* p);
+    void FreeMemory(void* p) __asm__("FUN_002bd1a8");
     void FUN_002bd1d8(void* p);
     void FUN_00324950(void* a, void* b, void* c, s32 d);
     void FUN_003b1070(void);
     void FUN_003aea70(u16* dst, const u16* src, s32 count);
     void CText_Unload(CText* self) __asm__("FUN_003fb130");
     void FUN_003fb130(CText* self);
-    u16* FUN_003fb1a8(CText* self, const char* key);
+    u16* Text_Get(CText* self, const char* key) __asm__("FUN_003fb1a8");
     CText* CText_Construct(CText* self) __asm__("FUN_003fb340");
     CText* FUN_003fb340(CText* self);
     u16* CText_GetCDErrorText(CText* self) __asm__("FUN_003fb3d8");
@@ -302,14 +302,14 @@ extern "C" {
     void CPedAtmAttractor_UpdatePedStateOnDeparture(CPedAttractor* self, CPed* pPed) __asm__("FUN_004018e8");
     void StaticInit_ShelterDisplacements(s32 initialize, s32 priority) __asm__("FUN_00401980");
     void CListBlock_ForEach(CListBlock* list, void (*callback)(void*, s32), s32 arg) __asm__("FUN_00401ad8");
-    u32 FUN_00408058(void);
-    f32 FUN_004080b8(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
     u64 FUN_00443bc8(u32 a, s32 b);
     s32 FUN_0045d41c(const char* a, const char* b);
     char* FUN_0045d568(char* dst, const char* src);
     s32 FUN_0045d680(const char* s);
     s32 FUN_0045d980(const char* a, const char* b, u32 n);
-    void FUN_0045f378(char* dst, const char* fmt, ...);
+    void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     s32 FUN_00461b00(const char* s, const char* sub);
     void FUN_0046fcf0(void* p, u32 size);
     void* FUN_0046fc98(u32 size);
@@ -434,7 +434,7 @@ u16* CKeyArray_Search(CKeyArray* self, const char* key, u8* result) {
     CKeyEntry* found = FUN_003fa3b8(self, key, self->entries, 0, static_cast<s16>(self->numEntries - 1));
     if (found == NULL) {
         *result = 0;
-        FUN_0045f378(errstr, D_004C2D68);
+        FormatString(errstr, D_004C2D68);
         for (u16 i = 0; i < 25; i++) {
             D_00712278[i] = errstr[i];
         }
@@ -449,7 +449,7 @@ u16* FUN_003fa310(CKeyArray* self, const char* key, u8* result) {
     CKeyEntry* found = FUN_003fa3b8(self, key, self->entries, 0, (s16)(self->numEntries - 1));
     if (found == NULL) {
         *result = 0;
-        FUN_0045f378(errstr, D_004C2D68);
+        FormatString(errstr, D_004C2D68);
         for (u16 i = 0; i < 25; i++) {
             D_00712278[i] = errstr[i];
         }
@@ -695,19 +695,19 @@ void CText_Load(CText* self) {
     s32 language = static_cast<CMenuPrefs*>(FUN_004769a0())->m_nLanguage;
     switch (language) {
     case 0:
-        FUN_0045f378(filename, D_004C2DB8);
+        FormatString(filename, D_004C2DB8);
         break;
     case 1:
-        FUN_0045f378(filename, D_004C2DC8);
+        FormatString(filename, D_004C2DC8);
         break;
     case 2:
-        FUN_0045f378(filename, D_004C2DD8);
+        FormatString(filename, D_004C2DD8);
         break;
     case 3:
-        FUN_0045f378(filename, D_004C2DE8);
+        FormatString(filename, D_004C2DE8);
         break;
     case 4:
-        FUN_0045f378(filename, D_004C2DF8);
+        FormatString(filename, D_004C2DF8);
         break;
     }
 
@@ -744,30 +744,30 @@ void CText_Load(CText* self) {
     FUN_001790f0(D_004C2D68);
     self->bIsLoaded = 1;
 
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
+    if (gTextObject == NULL) {
+        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
     }
-    FUN_003aea70(self->m_aOpenCDText, FUN_003fb1a8(D_0048A2A0, D_004C2E28), 0xFF);
+    FUN_003aea70(self->m_aOpenCDText, Text_Get(gTextObject, D_004C2E28), 0xFF);
 
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
+    if (gTextObject == NULL) {
+        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
     }
-    FUN_003aea70(self->m_aWrongCDText, FUN_003fb1a8(D_0048A2A0, D_004C2E30), 0xFF);
+    FUN_003aea70(self->m_aWrongCDText, Text_Get(gTextObject, D_004C2E30), 0xFF);
 
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
+    if (gTextObject == NULL) {
+        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
     }
-    FUN_003aea70(self->m_aNoCDText, FUN_003fb1a8(D_0048A2A0, D_004C2E38), 0xFF);
+    FUN_003aea70(self->m_aNoCDText, Text_Get(gTextObject, D_004C2E38), 0xFF);
 
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
+    if (gTextObject == NULL) {
+        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
     }
-    FUN_003aea70(self->m_aLoadIn2Text, FUN_003fb1a8(D_0048A2A0, D_004C2E40), 0xFF);
+    FUN_003aea70(self->m_aLoadIn2Text, Text_Get(gTextObject, D_004C2E40), 0xFF);
 
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
+    if (gTextObject == NULL) {
+        gTextObject = FUN_003fb340(static_cast<CText*>(AllocMemory(5000)));
     }
-    FUN_003aea70(self->m_aCDErrorText, FUN_003fb1a8(D_0048A2A0, D_004C2E48), 0xFF);
+    FUN_003aea70(self->m_aCDErrorText, Text_Get(gTextObject, D_004C2E48), 0xFF);
 
     self->m_bUnknown991 = 1;
 }
@@ -810,7 +810,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
         }
     }
 
-    FUN_0045f378(message, D_004C2E68, missionTableName);
+    FormatString(message, D_004C2E68, missionTableName);
     if (!found) {
         return;
     }
@@ -819,19 +819,19 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
     s32 language = static_cast<CMenuPrefs*>(FUN_004769a0())->m_nLanguage;
     switch (language) {
     case 0:
-        FUN_0045f378(filename, D_004C2DB8);
+        FormatString(filename, D_004C2DB8);
         break;
     case 1:
-        FUN_0045f378(filename, D_004C2DC8);
+        FormatString(filename, D_004C2DC8);
         break;
     case 2:
-        FUN_0045f378(filename, D_004C2DD8);
+        FormatString(filename, D_004C2DD8);
         break;
     case 3:
-        FUN_0045f378(filename, D_004C2DE8);
+        FormatString(filename, D_004C2DE8);
         break;
     case 4:
-        FUN_0045f378(filename, D_004C2DF8);
+        FormatString(filename, D_004C2DF8);
         break;
     default:
         break;
@@ -847,7 +847,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
         offset++;
     }
     if (FUN_0045d980(tableCheck, missionTableName, 8) != 0) {
-        FUN_0045f378(message, D_004C2E98, missionTableName);
+        FormatString(message, D_004C2E98, missionTableName);
     }
 
     do {
@@ -1127,10 +1127,10 @@ void FUN_003fb4a8(u8* p, const char* s) {
 void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) __asm__("FUN_003fb510");
 void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) {
     if (self->m_animFileIndex != -1) {
-        if (D_0048F048 == 0) {
+        if (gAnimManager == 0) {
             FUN_0046fe00();
         }
-        s32 animFileIndex = FUN_00224e48(D_0048F048, self->m_animFileIndex);
+        s32 animFileIndex = FUN_00224e48(gAnimManager, self->m_animFileIndex);
         if (self->m_animFileName != NULL) {
             FUN_002bd1d8(self->m_animFileName);
         }
@@ -1140,10 +1140,10 @@ void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) {
 #else
 void FUN_003fb510(u8* p) {
     if (*(s32*)(p + 0x40) != -1) {
-        if (D_0048F048 == 0) {
+        if (gAnimManager == 0) {
             FUN_0046fe00();
         }
-        s32 res = FUN_00224e48(D_0048F048, *(s32*)(p + 0x40));
+        s32 res = FUN_00224e48(gAnimManager, *(s32*)(p + 0x40));
         if (*(void**)(p + 0x40) != NULL) {
             FUN_002bd1d8(*(void**)(p + 0x40));
         }
@@ -1430,7 +1430,7 @@ s32 COccluder_ProcessOneOccluder(CRadarNode* node, CLineListEntry* entry) {
                      (f32)node->width * sinHalf, 0.0f);
     CVectorPad axis2(0.0f, 0.0f, (f32)node->height * 0.5f);
 
-    const CVectorPad& camPos = D_006F44D0.m_matrix.pos;
+    const CVectorPad& camPos = TheCamera.m_matrix.pos;
     CVectorPad rel = center - camPos;
 
     bool facePos0 = ((rel.x + axis0.x) * axis0.x +
@@ -1509,7 +1509,7 @@ bool COccluder_ProcessLineSegment(CRadarNode* node, s32 corner1, s32 corner2, CL
         if (D_00712420[corner2] == 0) {
             return false;
         }
-        const CMatrix& mat = D_006F44D0.m_placeable.m_matrix;
+        const CMatrix& mat = TheCamera.m_placeable.m_matrix;
         f32 clipDist2 = AbsF32(GetCameraSpaceZ(mat, D_00712310[corner2]) - 1.1f);
         f32 clipDist1 = AbsF32(GetCameraSpaceZ(mat, D_00712310[corner1]) - 1.1f);
         f32 ratio = clipDist2 / (clipDist1 + clipDist2);
@@ -1528,7 +1528,7 @@ bool COccluder_ProcessLineSegment(CRadarNode* node, s32 corner1, s32 corner2, CL
     }
 
     if (D_00712420[corner2] == 0) {
-        const CMatrix& mat = D_006F44D0.m_placeable.m_matrix;
+        const CMatrix& mat = TheCamera.m_placeable.m_matrix;
         f32 clipDist1 = AbsF32(GetCameraSpaceZ(mat, D_00712310[corner1]) - 1.1f);
         f32 clipDist2 = AbsF32(GetCameraSpaceZ(mat, D_00712310[corner2]) - 1.1f);
         f32 ratio = clipDist1 / (clipDist1 + clipDist2);
@@ -1596,9 +1596,9 @@ bool COccluder_NearCamera(CRadarNode* node) {
     f32 x = (f32)node->x;
     f32 y = (f32)node->y;
     f32 z = (f32)node->z;
-    f32 dx = D_006F44D0.m_matrix.pos.x - x;
-    f32 dy = D_006F44D0.m_matrix.pos.y - y;
-    f32 dz = D_006F44D0.m_matrix.pos.z - z;
+    f32 dx = TheCamera.m_matrix.pos.x - x;
+    f32 dy = TheCamera.m_matrix.pos.y - y;
+    f32 dz = TheCamera.m_matrix.pos.z - z;
     f32 dist = CVectorSqrt(dx * dx + dy * dy + dz * dz);
     s16 extent = node->width < node->length ? node->length : node->width;
     return dist - (f32)extent * 0.5f < 250.0f;
@@ -1636,7 +1636,7 @@ s32 CEntity_IsEntityOccluded(CEntity* self) {
         return 0;
     }
 
-    CColModel* colModel = D_00486518[self->m_nModelIndex]->GetColModel();
+    CColModel* colModel = ms_modelInfoPtrs[self->m_nModelIndex]->GetColModel();
     const CMatrix& matrix = self->m_matrix;
 
     CVectorPad centerWorld = matrix * colModel->m_boundSphere.m_vecCenter;
@@ -1920,7 +1920,7 @@ CEffectEntry* CVehicleToEffect_Copy(CEffectEntry* dst, const CEffectEntry* src) 
 void CVehicleToEffect_Destructor(CEffectEntry* self, u32 flags) {
     self->id = 0;
     if (flags & 1) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 #else
@@ -2003,7 +2003,7 @@ C2dEffect* CPedAttractorManager_GetEffectForIceCreamVan(CPedAttractorManager* se
         } else if (bytes < 0x101) {
             newBuf = static_cast<CEffectEntry*>(FUN_0046fc98(bytes));
         } else {
-            newBuf = static_cast<CEffectEntry*>(FUN_002bd148(bytes));
+            newBuf = static_cast<CEffectEntry*>(AllocMemory(bytes));
         }
 
         CEffectEntry* dst = newBuf;
@@ -2034,7 +2034,7 @@ C2dEffect* CPedAttractorManager_GetEffectForIceCreamVan(CPedAttractorManager* se
             if (oldBytes < 0x101) {
                 FUN_0046fcf0(list->begin, oldBytes);
             } else {
-                FUN_002bd1a8(list->begin);
+                FreeMemory(list->begin);
             }
         }
         list->begin = newBuf;
@@ -2123,7 +2123,7 @@ void CPedIceCreamAttractor_Destructor(CPedAttractor* self, u32 flags) {
     if (self->m_waitingQueue.m_begin != NULL) {
         u32 size = static_cast<u32>(self->m_waitingQueue.m_capacity - self->m_waitingQueue.m_begin) * sizeof(CPed*);
         if (size > 0x100) {
-            FUN_002bd1a8(self->m_waitingQueue.m_begin);
+            FreeMemory(self->m_waitingQueue.m_begin);
         } else {
             FUN_0046fcf0(self->m_waitingQueue.m_begin, size);
         }
@@ -2132,14 +2132,14 @@ void CPedIceCreamAttractor_Destructor(CPedAttractor* self, u32 flags) {
     if (self->m_approachingQueue.m_begin != NULL) {
         u32 size = static_cast<u32>(self->m_approachingQueue.m_capacity - self->m_approachingQueue.m_begin) * sizeof(CPed*);
         if (size > 0x100) {
-            FUN_002bd1a8(self->m_approachingQueue.m_begin);
+            FreeMemory(self->m_approachingQueue.m_begin);
         } else {
             FUN_0046fcf0(self->m_approachingQueue.m_begin, size);
         }
     }
 
     if (flags & 1) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 #else
@@ -2238,7 +2238,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 CPedAttractorManager* GetPedAttractorManager(void) {
     if (D_0048A4B0 == NULL) {
-        CPedAttractorManager* manager = static_cast<CPedAttractorManager*>(FUN_002bd148(0x70));
+        CPedAttractorManager* manager = static_cast<CPedAttractorManager*>(AllocMemory(0x70));
         D_0048A4B0 = manager;
 
         manager->m_seatAttractors.m_begin = NULL;
@@ -2308,10 +2308,10 @@ CVectorPad* CPedShelterAttractor_GetDisplacement(s32 qid) {
             bool overlap;
             do {
                 overlap = false;
-                f32 angle = FUN_004080b8() * 6.2831855f;
+                f32 angle = RandFloat01() * 6.2831855f;
                 f32 cosAngle = FUN_0044a0e0(angle);
                 f32 sinAngle = FUN_0044a2d0(angle);
-                f32 radius = 2.0f * FUN_004080b8();
+                f32 radius = 2.0f * RandFloat01();
                 point.x = radius * cosAngle;
                 point.y = radius * sinAngle;
                 point.z = 0.0f;
@@ -2341,7 +2341,7 @@ CVectorPad* CPedShelterAttractor_GetDisplacement(s32 qid) {
                 } else if (bytes < 0x101) {
                     newBuf = static_cast<CVectorPad*>(FUN_0046fc98(bytes));
                 } else {
-                    newBuf = static_cast<CVectorPad*>(FUN_002bd148(static_cast<s32>(bytes)));
+                    newBuf = static_cast<CVectorPad*>(AllocMemory(static_cast<s32>(bytes)));
                 }
 
                 CVectorPad* newDst = newBuf;
@@ -2362,7 +2362,7 @@ CVectorPad* CPedShelterAttractor_GetDisplacement(s32 qid) {
                     if (oldBytes < 0x101) {
                         FUN_0046fcf0(list->begin, oldBytes);
                     } else {
-                        FUN_002bd1a8(list->begin);
+                        FreeMemory(list->begin);
                     }
                 }
                 list->begin = newBuf;
@@ -2411,7 +2411,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fed40);
 void CPedShelterAttractor_ComputeAttractHeading(CPedAttractor* self, s32 qid, f32* out) {
     (void)self;
     (void)qid;
-    *out = 6.2831855f * FUN_004080b8();
+    *out = 6.2831855f * RandFloat01();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fede0);
@@ -2431,14 +2431,14 @@ void FUN_003fee20(u32 p, s32 a1, s32 flag, f32* out) {
 #ifdef NON_MATCHING
 f32 CPedAttractor_ComputeDeltaPos(CPedAttractor* self) {
     f32 maxDisp = self->m_fMaxPositionDisplacement;
-    f32 randVal = FUN_004080b8();
+    f32 randVal = RandFloat01();
     f32 minDisp = -maxDisp;
     return minDisp + (maxDisp - minDisp) * randVal;
 }
 #else
 f32 FUN_003fee40(u32 p) {
     f32 v = *(f32*)(p + 0x3c);
-    f32 r = FUN_004080b8();
+    f32 r = RandFloat01();
     f32 f = -v;
     return f + (v - f) * r;
 }
@@ -2447,14 +2447,14 @@ f32 FUN_003fee40(u32 p) {
 #ifdef NON_MATCHING
 f32 CPedAttractor_ComputeDeltaHeading(CPedAttractor* self) {
     f32 maxDisp = self->m_fMaxHeadingDisplacement;
-    f32 randVal = FUN_004080b8();
+    f32 randVal = RandFloat01();
     f32 minDisp = -maxDisp;
     return minDisp + (maxDisp - minDisp) * randVal;
 }
 #else
 f32 FUN_003fee78(u32 p) {
     f32 v = *(f32*)(p + 0x40);
-    f32 r = FUN_004080b8();
+    f32 r = RandFloat01();
     f32 f = -v;
     return f + (v - f) * r;
 }
@@ -2488,7 +2488,7 @@ s32 CPedAttractor_RegisterPed(CPedAttractor* self, CPed* pPed) {
             } else if (bytes < 0x101) {
                 newBuf = static_cast<CPed**>(FUN_0046fc98(bytes));
             } else {
-                newBuf = static_cast<CPed**>(FUN_002bd148(static_cast<s32>(bytes)));
+                newBuf = static_cast<CPed**>(AllocMemory(static_cast<s32>(bytes)));
             }
 
             CPed** dst = newBuf;
@@ -2507,7 +2507,7 @@ s32 CPedAttractor_RegisterPed(CPedAttractor* self, CPed* pPed) {
                 if (oldBytes < 0x101) {
                     FUN_0046fcf0(queue->m_begin, oldBytes);
                 } else {
-                    FUN_002bd1a8(queue->m_begin);
+                    FreeMemory(queue->m_begin);
                 }
             }
             queue->m_begin = newBuf;
@@ -2622,7 +2622,7 @@ s32 CPedAttractor_BroadcastArrival(CPedAttractor* self, CPed* pPed) {
         } else if (bytes < 0x101) {
             newBuf = static_cast<CPed**>(FUN_0046fc98(bytes));
         } else {
-            newBuf = static_cast<CPed**>(FUN_002bd148(static_cast<s32>(bytes)));
+            newBuf = static_cast<CPed**>(AllocMemory(static_cast<s32>(bytes)));
         }
 
         CPed** dst = newBuf;
@@ -2641,7 +2641,7 @@ s32 CPedAttractor_BroadcastArrival(CPedAttractor* self, CPed* pPed) {
             if (oldBytes < 0x101) {
                 FUN_0046fcf0(waiting->m_begin, oldBytes);
             } else {
-                FUN_002bd1a8(waiting->m_begin);
+                FreeMemory(waiting->m_begin);
             }
         }
         waiting->m_begin = newBuf;
@@ -3156,7 +3156,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400538);
             } else if (bytes < 0x101) { \
                 newBuf = static_cast<CPedAttractor**>(FUN_0046fc98(bytes)); \
             } else { \
-                newBuf = static_cast<CPedAttractor**>(FUN_002bd148(static_cast<s32>(bytes))); \
+                newBuf = static_cast<CPedAttractor**>(AllocMemory(static_cast<s32>(bytes))); \
             } \
             CPedAttractor** dst = newBuf; \
             if ((vec)->m_end != (vec)->m_begin) { \
@@ -3172,7 +3172,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400538);
                 if (oldBytes < 0x101) { \
                     FUN_0046fcf0((vec)->m_begin, oldBytes); \
                 } else { \
-                    FUN_002bd1a8((vec)->m_begin); \
+                    FreeMemory((vec)->m_begin); \
                 } \
             } \
             (vec)->m_begin = newBuf; \
@@ -3218,7 +3218,7 @@ CPedAttractor* CPedAttractorManager_RegisterPed(CPed* pPed, C2dEffect* pEffect,
 
     switch (pEffect->pedattr.type) {
     case ATTRACTOR_ATM: {
-        CPedAttractor* created = static_cast<CPedAttractor*>(FUN_002bd148(0x90));
+        CPedAttractor* created = static_cast<CPedAttractor*>(AllocMemory(0x90));
         CPedAttractor_Construct(created, pEffect, matrix, D_004C3218, D_004C321C, D_004C3220,
                      D_004C3224, D_004C3228, D_004C322C, D_004C3230, D_004C3234);
         created->m_vtable = reinterpret_cast<void**>(D_00491A60);
@@ -3227,7 +3227,7 @@ CPedAttractor* CPedAttractorManager_RegisterPed(CPed* pPed, C2dEffect* pEffect,
         break;
     }
     case ATTRACTOR_SEAT: {
-        CPedAttractor* created = static_cast<CPedAttractor*>(FUN_002bd148(0x90));
+        CPedAttractor* created = static_cast<CPedAttractor*>(AllocMemory(0x90));
         CPedAttractor_Construct(created, pEffect, matrix, D_004C3238, D_004C323C, D_004C3240,
                      D_004C3244, D_004C3248, D_004C324C, D_004C3250, D_004C3254);
         created->m_vtable = reinterpret_cast<void**>(D_00491A30);
@@ -3236,7 +3236,7 @@ CPedAttractor* CPedAttractorManager_RegisterPed(CPed* pPed, C2dEffect* pEffect,
         break;
     }
     case ATTRACTOR_STOP: {
-        CPedAttractor* created = static_cast<CPedAttractor*>(FUN_002bd148(0x90));
+        CPedAttractor* created = static_cast<CPedAttractor*>(AllocMemory(0x90));
         CPedAttractor_Construct(created, pEffect, matrix, D_004C3258, D_004C325C, D_004C3260,
                      D_004C3264, D_004C3268, D_004C326C, D_004C3270, D_004C3274);
         created->m_vtable = reinterpret_cast<void**>(D_00491A00);
@@ -3245,7 +3245,7 @@ CPedAttractor* CPedAttractorManager_RegisterPed(CPed* pPed, C2dEffect* pEffect,
         break;
     }
     case ATTRACTOR_PIZZA: {
-        CPedAttractor* created = static_cast<CPedAttractor*>(FUN_002bd148(0x90));
+        CPedAttractor* created = static_cast<CPedAttractor*>(AllocMemory(0x90));
         CPedAttractor_Construct(created, pEffect, matrix, D_004C3278, D_004C327C, D_004C3280,
                      D_004C3284, D_004C3288, D_004C328C, D_004C3290, D_004C3294);
         created->m_vtable = reinterpret_cast<void**>(D_004919D0);
@@ -3254,7 +3254,7 @@ CPedAttractor* CPedAttractorManager_RegisterPed(CPed* pPed, C2dEffect* pEffect,
         break;
     }
     case ATTRACTOR_SHELTER: {
-        CPedAttractor* created = static_cast<CPedAttractor*>(FUN_002bd148(0x90));
+        CPedAttractor* created = static_cast<CPedAttractor*>(AllocMemory(0x90));
         CPedAttractor_Construct(created, pEffect, matrix, D_004C329C, D_004C32A0, D_004C32A4,
                      D_004C32A8, D_004C32AC, D_004C32B0, D_004C32B4, D_004C32B8);
         created->m_vtable = reinterpret_cast<void**>(D_004919A0);
@@ -3263,7 +3263,7 @@ CPedAttractor* CPedAttractorManager_RegisterPed(CPed* pPed, C2dEffect* pEffect,
         break;
     }
     case ATTRACTOR_ICECREAM: {
-        CPedAttractor* created = static_cast<CPedAttractor*>(FUN_002bd148(0x90));
+        CPedAttractor* created = static_cast<CPedAttractor*>(AllocMemory(0x90));
         CPedAttractor_Construct(created, pEffect, matrix, D_004C32BC, D_004C32C0, D_004C32C4,
                      D_004C32C8, D_004C32CC, D_004C32D0, D_004C32D4, D_004C32D8);
         created->m_vtable = reinterpret_cast<void**>(D_00491970);
@@ -3570,7 +3570,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401830);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CPedAtmAttractor_UpdatePedStateOnDeparture(CPedAttractor* self, CPed* pPed) {
     (void)self;
-    s32 amount = static_cast<s32>((FUN_00443bc8(FUN_00408058(), 50) << 1) >> 32) + 1;
+    s32 amount = static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 50) << 1) >> 32) + 1;
     pPed->m_nPedMoney = static_cast<u16>(pPed->m_nPedMoney + amount * 20);
 }
 #else
@@ -3686,7 +3686,7 @@ void CListBlock_Destroy(CListBlock* block, u32 flags) {
         FUN_002bc9f8(FUN_002bb658(), block->m_pEntries);
     }
     if (flags & 1) {
-        FUN_002bd1a8(block);
+        FreeMemory(block);
     }
 }
 #else
@@ -3704,7 +3704,7 @@ void FUN_004019f0(u32* p, u32 flags) {
         FUN_002bc9f8(FUN_002bb658(), (void*)p[4]);
     }
     if (flags & 1) {
-        FUN_002bd1a8(p);
+        FreeMemory(p);
     }
 }
 #endif

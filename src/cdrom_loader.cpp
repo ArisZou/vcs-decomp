@@ -36,7 +36,7 @@ void FUN_00178038(s32 a);
 void FUN_00401ad8(s32 a, void* cb, u32 b);
 void FUN_001b4618(void* a, void* cb, s32* b);
 void FUN_00178930(s32* p, u32 flags);
-void FUN_002bd1a8(void* p);
+void FreeMemory(void* p) __asm__("FUN_002bd1a8");
 s32 FUN_0017a9c0(s32 a, s32* x, s32* y);
 void FUN_0017ab58(void* p);
 void FUN_0017bac8(u16* p, u32 val);
@@ -44,7 +44,7 @@ void FUN_0017c9b8(void* a, void* b, void* c);
 void FUN_00470cb0(void);
 void FUN_001067b8(void* p);
 void FUN_00106908(void* p);
-void FUN_00254b90(void* a, void* b, s32 c, u32* d);
+void CRunningScript_CollectParameters(void* a, void* b, s32 c, u32* d) __asm__("FUN_00254b90");
 extern u8 D_004E3440[];
 }
 
@@ -248,7 +248,7 @@ void FUN_001788e8(s32* p, u32 flags) {
     FUN_00178930(p, flags);
     p[9] = 0;
     if (flags & 1) {
-        FUN_002bd1a8(p);
+        FreeMemory(p);
     }
 }
 }
@@ -473,7 +473,7 @@ extern "C" {
 void FUN_0017ab10(void* p, u32 flags) {
     FUN_0017ab58(p);
     if (flags & 1) {
-        FUN_002bd1a8(p);
+        FreeMemory(p);
     }
 }
 }
@@ -803,7 +803,7 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ec00);
 
 extern "C" {
 s32 FUN_0017ee20(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, &ScriptParams);
+    CRunningScript_CollectParameters(p, p + 0x10, 1, &ScriptParams);
     D_00488060 = (ScriptParams != 0);
     return 0;
 }

@@ -9,14 +9,14 @@
 #include "CTheZones.h"
 
 extern "C" {
-    extern s32 D_004CD10C;
-    extern u8** D_00486518;
-    extern s32* D_00488C60;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern u8** ms_modelInfoPtrs __asm__("D_00486518");
+    extern s32* TheZones __asm__("D_00488C60");
     extern s32 D_004CD118;
     extern u16 D_004CD444;
     extern void* D_0048F4F8;
     extern void* D_0048F4FC;
-    extern CCutsceneMgr* D_0048F820;
+    extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     extern s32 D_004CD5AC;
     extern s32 D_00489F7C;
     extern s32 D_0048A014;
@@ -25,10 +25,10 @@ extern "C" {
     extern s32* D_0048A9A0;
     extern s32 D_0048A9AC;
     extern s32 D_0048800C;
-    extern CPool* D_00487A94;
-    extern CPool* D_00487AA4;
+    extern CPool* ms_pPedPool __asm__("D_00487A94");
+    extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern CPool* D_00489ECC;
-    extern void* D_0048F048;
+    extern void* gAnimManager __asm__("D_0048F048");
     extern u8 D_0051F420[];
     extern s32 D_00749130[];
     extern char D_00487408[];
@@ -124,7 +124,7 @@ extern "C" {
     void FUN_00108e98(void* obj);
     s32 FUN_00131708(void* ped);
     void FUN_001754c0(void* dir, const char* name, u32* outPos, s32* outSize);
-    void FUN_0018fa50(void* ped, s32 arg);
+    void CWorld_Remove(void* ped, s32 arg) __asm__("FUN_0018fa50");
     void FUN_00196940(void* ped);
     void* FUN_001a7ce8(u32 hash, s32 arg);
     void FUN_001ce9d8(CBaseModelInfo* mi, const char* name);
@@ -149,7 +149,7 @@ extern "C" {
     void FUN_0025add8(void* veh);
     void FUN_002bca70(void* heap, void* ptr, s32 size, s32 flag);
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
-    void* FUN_002bd148(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void FUN_002c01f8(void* clump, void (*cb)(void*, s32), s32 model);
     void* FUN_00324a50(void* hdr, void* buf, s32 arg);
     void FUN_003606c8(void);
@@ -181,7 +181,7 @@ extern "C" {
 }
 
 static inline u8* GetModelInfo(s32 id) {
-    return (id < D_004CD10C) ? D_00486518[id] : NULL;
+    return (id < ms_numModelInfos) ? ms_modelInfoPtrs[id] : NULL;
 }
 
 extern "C" {
@@ -217,10 +217,10 @@ s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) {
             FUN_001cea60(mi);
             s32 animGroup = mi->GetAnimFileIndex();
             if (animGroup != -1) {
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                FUN_00225888(D_0048F048, mi->GetAnimFileIndex());
+                FUN_00225888(gAnimManager, mi->GetAnimFileIndex());
             }
             u8* base = static_cast<u8*>(buf);
             u32* ptrs = reinterpret_cast<u32*>(base + hdr->m_pointerOffset);
@@ -323,19 +323,19 @@ INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c79d0);
 // Logic-verified against SLUS_215.90
 s32 CStreaming_ConvertAnimBufferThunk(CStreaming* self, s32 model, void* buf) {
     CStreaming_ConvertAnimBuffer(self, buf, model);
-    if (D_0048F048 == NULL) {
+    if (gAnimManager == NULL) {
         FUN_0046fe00();
     }
-    FUN_00225378(D_0048F048);
+    FUN_00225378(gAnimManager);
     return 1;
 }
 #else
 s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf) {
     FUN_003c7b28(self, buf, model);
-    if (D_0048F048 == NULL) {
+    if (gAnimManager == NULL) {
         FUN_0046fe00();
     }
-    FUN_00225378(D_0048F048);
+    FUN_00225378(gAnimManager);
     return 1;
 }
 #endif
@@ -362,10 +362,10 @@ s32 CStreaming_ConvertAnimBuffer(CStreaming* self, void* buf, s32 model) {
         tag.m_flags = 0;
         void* data = FUN_00324a50(&tag, buf, 0);
         tag.m_data = data;
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
-        void* animMgr = D_0048F048;
+        void* animMgr = gAnimManager;
         s32 animGroup = FUN_003c6720(self, model);
         FUN_002259a8(animMgr, animGroup, data, buf);
         FUN_002bca70(D_0051F420, buf, hdr->m_size, 0);
@@ -525,7 +525,7 @@ void CStreaming_RequestModel(CStreaming* self, s32 model, u32 flags, const char*
             }
             s32 byteSize = info->m_size << 11;
             FUN_003cb760(self, byteSize);
-            CStreamingRequest* req = FUN_003c6478(FUN_002bd148(0x18), model, byteSize);
+            CStreamingRequest* req = FUN_003c6478(AllocMemory(0x18), model, byteSize);
             s32 imageId = self->m_imageId;
             FUN_00220730(imageId, info->m_position << 11, 0);
             u32 prio = ((flags & 0x20) != 0);
@@ -589,17 +589,17 @@ void CStreaming_RequestSpecialModel(CStreaming* self, s32 model, const char* nam
         }
     }
     if (mi->m_refCount > 0) {
-        for (s32 i = D_00487A94->m_nSize - 1; i != -1 && mi->m_refCount > 0; i--) {
-            CPed* ped = D_00487A94->GetSlot<CPed>(i, 0xD20);
+        for (s32 i = ms_pPedPool->m_nSize - 1; i != -1 && mi->m_refCount > 0; i--) {
+            CPed* ped = ms_pPedPool->GetSlot<CPed>(i, 0xD20);
             if (ped != NULL && ped->m_nModelIndex == model &&
                 ped->IsPlayer() == 0 && FUN_001ffad8(ped) != 0) {
                 FUN_0025add8(ped);
             }
         }
-        for (s32 i = D_00487AA4->m_nSize - 1; i != -1 && mi->m_refCount > 0; i--) {
-            CObject* obj = D_00487AA4->GetSlot<CObject>(i, 0x220);
+        for (s32 i = ms_pObjectPool->m_nSize - 1; i != -1 && mi->m_refCount > 0; i--) {
+            CObject* obj = ms_pObjectPool->GetSlot<CObject>(i, 0x220);
             if (obj != NULL && obj->m_nModelIndex == model && obj->CanBeDeleted()) {
-                FUN_0018fa50(obj, 1);
+                CWorld_Remove(obj, 1);
                 FUN_00196940(obj);
                 obj->DestroyEntity(3);
             }
@@ -679,10 +679,10 @@ void CStreaming_RemoveModel(CStreaming* self, s32 model) {
         } else if (model < self->m_animOffset) {
             FUN_0010ce80(FUN_003c6700(self, model));
         } else {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            FUN_00225610(D_0048F048, FUN_003c6720(self, model));
+            FUN_00225610(gAnimManager, FUN_003c6720(self, model));
         }
         if (info->m_next != NULL) {
             info->m_next->m_prev = info->m_prev;
@@ -752,7 +752,7 @@ void FUN_003c89c0(CStreaming* self, void* pos) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CStreaming_LoadScene(CStreaming* self, void* pos) {
-    s32 island = FUN_00367880(D_00488C60);
+    s32 island = FUN_00367880(TheZones);
     if (island == 0) {
         island = D_004CD118;
     }
@@ -775,10 +775,10 @@ void CStreaming_LoadScene(CStreaming* self, void* pos) {
         }
     }
     FUN_003c95d0(self, pos);
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (D_0048F820->m_bLoaded == 0) {
+    if (gGameState->m_bLoaded == 0) {
         FUN_0010d138(pos, 0);
     }
     FUN_003c7048(self, 1, 0);
@@ -981,7 +981,7 @@ s32 FUN_003c9080(CStreaming* self, s32 idx) {
 #ifdef NON_MATCHING
 void CStreaming_StreamZoneCar(CStreaming* self, void* pos) {
     u8 zone[80];
-    FUN_00368260(D_00488C60, pos, zone);
+    FUN_00368260(TheZones, pos, zone);
     s32 carGroup = FUN_00432788(zone);
     s32 modelIndex = FUN_00432b38(carGroup);
     FUN_003c7ed8(self, modelIndex, 4, D_004BDA18);
@@ -989,7 +989,7 @@ void CStreaming_StreamZoneCar(CStreaming* self, void* pos) {
 #else
 void FUN_003c9090(CStreaming* self, void* pos) {
     u8 zone[80];
-    FUN_00368260(D_00488C60, pos, zone);
+    FUN_00368260(TheZones, pos, zone);
     s32 group = FUN_00432788(zone);
     s32 model = FUN_00432b38(group);
     FUN_003c7ed8(self, model, 4, D_004BDA18);
@@ -1084,7 +1084,7 @@ void CStreaming_StreamVehiclesAndPeds(CStreaming* self) {
             CVectorPad playerPos;
             CZoneInfo zone;
             FUN_0024a150(&playerPos);
-            FUN_00368260(D_00488C60, &playerPos, &zone);
+            FUN_00368260(TheZones, &playerPos, &zone);
 
             s32 bestGroup = -1;
             s32 bestScore = -1;

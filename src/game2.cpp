@@ -26,13 +26,13 @@ struct CPedAnimGroupTable {
 
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern f32 D_004CD110;
-    extern u8 D_004CD128;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern u8 PlayerInFocus __asm__("D_004CD128");
     extern s32 D_0048A638;
     extern u32 D_0070F320[];
-    extern void* D_00487A94;
+    extern void* ms_pPedPool __asm__("D_00487A94");
     extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_004CD3BB;
     extern u32 D_00488EB4;
     extern s32 D_0048A654;
@@ -42,7 +42,7 @@ extern "C" {
     extern CRunningScript* D_004CD3C4;
     extern u8 D_0050C970[];
     extern void* D_0048F3D0;
-    extern void* D_0048F374;
+    extern void* TheHud __asm__("D_0048F374");
     extern u32 D_00487A54;
     extern u32 D_00481CD4;
     extern u32 D_00488284;
@@ -51,7 +51,7 @@ extern "C" {
     extern u8 D_004CD2D2;
     extern u8 D_004CD2D3;
     extern u8 D_00489F80;
-    extern void* D_0048F048;
+    extern void* gAnimManager __asm__("D_0048F048");
     extern u8 D_004CD2DC;
     extern u32 D_004CD474;
     extern u8 D_0051D7D0[];
@@ -76,7 +76,7 @@ extern "C" {
     void FUN_0031f3d8(void* obj, s32 a);
     void FUN_0031c170(void* obj, s32 a);
 
-    void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params);
+    void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params) __asm__("FUN_00254b90");
     void* FUN_00471788(void* pool, s32 handle);
     void ResetGameForRestart(void) __asm__("FUN_003bad28");
     s32 ScriptSetPedStayInArea(CRunningScript* script) __asm__("FUN_003baf50");
@@ -112,15 +112,15 @@ extern "C" {
     void FUN_003bb670(void* ped, s32 arg, void* entity = NULL);
     void FUN_00392c18(void* ped, s16 a, s16 b);
     s32 FUN_002fce00(f32 angle, void* ped, void* target);
-    s32 FUN_00219d50(void* ped);
-    void FUN_0036d480(void* target, void* ref);
+    s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
+    void CEntity_RegisterReference(void* target, void* ref) __asm__("FUN_0036d480");
     void FUN_0036d4f8(void* target, void* ref);
     void FUN_00203a08(void* ped, void* target);
     s32 FUN_002ceb08(CWeapon* weap);
     void FUN_001009f8(void* ped, s32 arg);
     void* FUN_003f3968(void* veh, s32 idx);
     void FUN_00218478(void* ped, void* veh);
-    u8* FUN_002852a8(s32 pad);
+    u8* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_00211868(void* ped, void* leader);
     s32 FUN_0020c400(void* ped);
     s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -146,18 +146,18 @@ extern "C" {
     void* FUN_00154bb0(s32 size);
     cAudioScriptObject* FUN_00154b40(void* ptr);
     void FUN_002fa740(void* audioMgr, cAudioScriptObject* obj);
-    void FUN_002fa458(f32 vol, f32 unk, void* audioMgr, s32 audioEntity, u16 oneShot);
+    void DMAudio_PlayOneShot(f32 vol, f32 unk, void* audioMgr, s32 audioEntity, u16 oneShot) __asm__("FUN_002fa458");
     void FUN_00174a90(void* ped, s32 sayId);
     void FUN_0012f2e0(CEntity* ent, const CVectorPad* pos);
     void FUN_002d00b8(CEntity* ent);
     void FUN_002ea400(const CVectorPad* start, const CVectorPad* end);
     void FUN_003c1348(void);
     extern s16 D_004883AC;
-    extern void* D_00488C60;
+    extern void* TheZones __asm__("D_00488C60");
     extern CPedAnimGroupTable* D_00481960;
     extern f32 D_004CD144;
     extern void** D_004CD320;
-    extern CPlayerInfo D_004E4910[];
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     s32 FUN_00100ba0(void*, const CVectorPad*, const CVectorPad*, const CVectorPad*);
     s32 FUN_00101d30(void*, const CVectorPad*, const CVectorPad*, const CVectorPad*);
     void* FUN_001337f0(void*, s32, s32, s32);
@@ -377,17 +377,17 @@ extern "C" {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void ResetGameForRestart(void) {
     D_004CD3BB = 0;
-    FUN_002fa518(D_00520D60);
+    FUN_002fa518(DMAudio);
     D_00488EB4 = 0;
-    FUN_002fa3d0(D_00520D60);
+    FUN_002fa3d0(DMAudio);
     D_0048A654 = 1;
     if (FUN_0024a430() == NULL) {
         FUN_0022fc98(0, 0);
     }
     FUN_003b6b20(FUN_00471400(), 0);
     FUN_003b4e00(FUN_00471400());
-    FUN_002fa628(D_00520D60, 0);
-    FUN_002fa668(D_00520D60, 0);
+    FUN_002fa628(DMAudio, 0);
+    FUN_002fa668(DMAudio, 0);
     for (s32 i = 8; i >= 0; i--) {
         D_00741B70[i] = 0;
     }
@@ -402,30 +402,30 @@ void ResetGameForRestart(void) {
             }
         }
     }
-    FUN_002fa8e8(D_00520D60, m_snTimeInMilliseconds);
+    FUN_002fa8e8(DMAudio, m_snTimeInMilliseconds);
     FUN_00289c20();
-    D_006F44D0.m_Blur.m_imotionBlurAddAlpha = -1;
+    TheCamera.m_Blur.m_imotionBlurAddAlpha = -1;
     D_00487A54 = 0;
     D_00481CD4 = 0;
-    D_006F44D0.m_Blur.m_nUnk00 = -1;
-    D_006F44D0.m_Blur.m_nUnk08 = -1;
-    D_006F44D0.m_Blur.m_nUnk04 = -1;
+    TheCamera.m_Blur.m_nUnk00 = -1;
+    TheCamera.m_Blur.m_nUnk08 = -1;
+    TheCamera.m_Blur.m_nUnk04 = -1;
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     FUN_002af170(D_0048F3D0, 0);
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031f3d0(D_0048F374, 0);
-    if (D_0048F374 == NULL) {
+    FUN_0031f3d0(TheHud, 0);
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031f3d8(D_0048F374, 0);
-    if (D_0048F374 == NULL) {
+    FUN_0031f3d8(TheHud, 0);
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031c170(D_0048F374, 0);
+    FUN_0031c170(TheHud, 0);
     D_00488284 = 0;
 }
 #else
@@ -435,8 +435,8 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bad28);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 ScriptSetPedStayInArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[0].i));
+    CRunningScript_CollectParameters(script, &script->m_nIp, 6, ScriptParams);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
     f32 xMin = ScriptParams[1].f;
     f32 yMin = ScriptParams[2].f;
     f32 xMax = ScriptParams[3].f;
@@ -470,8 +470,8 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003baf50);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (movn vs beqz/xori diff in UpdateCompareFlag only)
 s32 ScriptHasPedHitMoveArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[0].i));
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
     script->UpdateCompareFlag(ped != NULL && ped->bHitMoveArea != 0);
     return 0;
 }
@@ -482,8 +482,8 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb0b8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (beql/movn vs beqz/xori diff in UpdateCompareFlag only)
 s32 ScriptIsPedInStayArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[0].i));
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
     script->UpdateCompareFlag(ped != NULL && ped->bStayInArea != 0);
     return 0;
 }
@@ -494,8 +494,8 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb198);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 ScriptIsPedOutsideStayArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[0].i));
+    CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
     bool outsideArea = false;
     if (ped != NULL && ped->bStayInArea != 0) {
         if (ped->m_fAreaMaxX < ped->m_matrix.pos.x ||
@@ -772,7 +772,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
             break;
         }
     } else {
-        if ((newObj == 0x10 || newObj == 0x26) && FUN_00219d50(this) == 0) {
+        if ((newObj == 0x10 || newObj == 0x26) && IsPedInVehicle(this) == 0) {
             return;
         }
     }
@@ -798,7 +798,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 2:
         FUN_00219078(this, reinterpret_cast<s32>(entity));
         if (m_pedInObjective != NULL) {
-            FUN_0036d480(m_pedInObjective, &m_pedInObjective);
+            CEntity_RegisterReference(m_pedInObjective, &m_pedInObjective);
         }
         FUN_00201ef0(this);
         FUN_00203a08(this, m_pedInObjective);
@@ -823,11 +823,11 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         CVectorPad zero(0.0f, 0.0f, 0.0f);
         FUN_00218500(this, &zero);
         if (m_pedInObjective != NULL) {
-            FUN_0036d480(m_pedInObjective, &m_pedInObjective);
+            CEntity_RegisterReference(m_pedInObjective, &m_pedInObjective);
         }
         m_pSeekTarget = pEntity;
         if (entity != NULL) {
-            FUN_0036d480(pEntity, &m_pSeekTarget);
+            CEntity_RegisterReference(pEntity, &m_pSeekTarget);
         }
         if (FUN_0020c310(this) == 0 && GetPedHostInfo()->m_pTarget != NULL &&
             GetPedHostInfo()->m_pTarget->IsPed()) {
@@ -854,14 +854,14 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         CVectorPad zero(0.0f, 0.0f, 0.0f);
         FUN_00218500(this, &zero);
         if (m_pedInObjective != NULL) {
-            FUN_0036d480(m_pedInObjective, &m_pedInObjective);
+            CEntity_RegisterReference(m_pedInObjective, &m_pedInObjective);
         }
         break;
     }
     case 0x0F:
         FUN_00219078(this, reinterpret_cast<s32>(entity));
         if (m_pedInObjective != NULL) {
-            FUN_0036d480(m_pedInObjective, &m_pedInObjective);
+            CEntity_RegisterReference(m_pedInObjective, &m_pedInObjective);
         }
         m_pedFormation = 1;
         break;
@@ -900,7 +900,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
             m_objectiveTimer = m_snTimeInMilliseconds + 10000;
         } else if (m_objective == 0x11 && CharCreatedBy == 2 &&
                    (m_carInObjective->m_nEntityStatus == 13 ||
-                    *reinterpret_cast<u16*>(FUN_002852a8(D_004CD128) + 0x96) != 0)) {
+                    *reinterpret_cast<u16*>(GetPad(PlayerInFocus) + 0x96) != 0)) {
             FUN_003bb3d8(this, 14000);
         } else {
             m_objectiveTimer = 0;
@@ -918,7 +918,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x33:
         FUN_00219078(this, reinterpret_cast<s32>(entity));
         if (m_pedInObjective != NULL) {
-            FUN_0036d480(m_pedInObjective, &m_pedInObjective);
+            CEntity_RegisterReference(m_pedInObjective, &m_pedInObjective);
         }
         break;
     default:
@@ -1297,7 +1297,7 @@ void CPed::ProcessObjective() {
     }
 
     CVectorPad curPos;
-    if (IsInVehicle()) {
+    if (IsPedInVehicle()) {
         if (m_pMyVehicle != NULL) {
             curPos = m_pMyVehicle->GetPosition();
         } else {
@@ -1314,7 +1314,7 @@ void CPed::ProcessObjective() {
     CVectorPad diffToTarget;
     if (m_pedInObjective != NULL) {
         CVectorPad targetPos;
-        if (IsInVehicle() && m_pedInObjective->m_nPedState != 0x3C &&
+        if (IsPedInVehicle() && m_pedInObjective->m_nPedState != 0x3C &&
             m_pedInObjective->m_pMyVehicle != NULL) {
             targetPos = m_pedInObjective->m_pMyVehicle->GetPosition();
         } else {
@@ -1361,7 +1361,7 @@ void CPed::ProcessObjective() {
 
     case 3:
         if (m_leaveCarTimer < m_snTimeInMilliseconds) {
-            if (IsInVehicle()) {
+            if (IsPedInVehicle()) {
                 if (m_pMyVehicle != NULL) {
                     SetPedObjectiveWithTarget(this, 0x10, m_pMyVehicle);
                     m_nPedFlags0 |= 0x8000000000ULL;
@@ -1414,7 +1414,7 @@ void CPed::ProcessObjective() {
     }
 
     case 6:
-        if (!IsInVehicle()) {
+        if (!IsPedInVehicle()) {
             m_objective = 0;
             break;
         }
@@ -1436,7 +1436,7 @@ void CPed::ProcessObjective() {
                 break;
             }
         }
-        if (IsInVehicle() && m_pMyVehicle != NULL) {
+        if (IsPedInVehicle() && m_pMyVehicle != NULL) {
             if (diffToTarget.MagnitudeSqr() < 20.0f) {
                 if (m_pMyVehicle->m_vecFrictionMoveSpeed.MagnitudeSqr() < 0.0004f) {
                     if (m_pedInObjective->IsInVehicle()) {
@@ -1459,7 +1459,7 @@ void CPed::ProcessObjective() {
                     m_pMyVehicle->m_nEntityStatus = 3;
                     if (m_nPedType == 6) {
                         tHandlingData* hd = static_cast<tHandlingData*>(m_pMyVehicle->m_pHandlingData);
-                        s32 wanted = D_004E4910[D_004CD128].m_pPed->m_nWantedLevel;
+                        s32 wanted = gPlayers[PlayerInFocus].m_pPed->m_nWantedLevel;
                         m_pMyVehicle->AutoPilot.m_nCruiseSpeed =
                             static_cast<u8>(static_cast<s32>(hd->m_fMaxCruiseVelocity * ((wanted * 0.1f + 0.6f) * 60.0f)));
                         m_pMyVehicle->AutoPilot.m_nCarMission = static_cast<u8>(FindPoliceCarMissionForWantedLevel(m_pMyVehicle));
@@ -1505,16 +1505,16 @@ void CPed::ProcessObjective() {
                     m_nPedFlags0 |= 0x4000ULL;
                 } else if (!GetIsOnScreen()) {
                     CVectorPad checkPos = myPos;
-                    s32 nodeIdx = FindNodeClosestToCoors(20.0f, D_00487490, &checkPos, 0, 0, 0, 0, 0, 0);
+                    s32 nodeIdx = FindNodeClosestToCoors(20.0f, gThePaths, &checkPos, 0, 0, 0, 0, 0, 0);
                     if (nodeIdx >= 0) {
-                        CPathNode& node = D_00487490->m_pathNodes[nodeIdx];
+                        CPathNode& node = gThePaths->m_pathNodes[nodeIdx];
                         CVectorPad nodePos = node.GetPos();
                         s16 hitCount = 0;
                         CWorld_FindObjectsKindaColliding(10.0f, &nodePos, 1, &hitCount, 2, NULL, 0, 0, 1, 1, 0);
                         if (hitCount == 0) {
                             CVectorPad zonePos = myPos;
                             CVectorPad dummyZone;
-                            CTheZones_GetZoneInfoForTimeOfDay(D_00488C60, &zonePos, &dummyZone);
+                            CTheZones_GetZoneInfoForTimeOfDay(TheZones, &zonePos, &dummyZone);
                             s32 randVal;
                             s32 modelId = ChooseModel(&dummyZone, &randVal);
                             CVehicle* spawnedVeh = NULL;
@@ -1554,7 +1554,7 @@ void CPed::ProcessObjective() {
         }
         // fall through
     case 8: {
-        if (m_objective == 8 && IsInVehicle() && m_pMyVehicle != NULL) {
+        if (m_objective == 8 && IsPedInVehicle() && m_pMyVehicle != NULL) {
             SetPedObjectiveWithTarget(this, 0x10, m_pMyVehicle);
             break;
         }
@@ -1580,7 +1580,7 @@ void CPed::ProcessObjective() {
 
     case 10:
     case 11:
-        if (IsInVehicle()) {
+        if (IsPedInVehicle()) {
             if (m_pMyVehicle != NULL) {
                 if (m_nPedState != 0x37) {
                     break;
@@ -1616,7 +1616,7 @@ void CPed::ProcessObjective() {
             break;
         }
         f32 dist = diffToTarget.Magnitude();
-        f32 stopDist = IsInVehicle() ? 3.0f : 2.0f;
+        f32 stopDist = IsPedInVehicle() ? 3.0f : 2.0f;
         if (m_objective == 14) {
             stopDist = 1.0f;
         }
@@ -1708,7 +1708,7 @@ void CPed::ProcessObjective() {
     }
 
     case 41:
-        if (!IsInVehicle()) {
+        if (!IsPedInVehicle()) {
             if (m_nPedState != 9 && m_carInObjective != NULL) {
                 RestorePreviousObjective();
                 SetFindPathAndFlee(m_carInObjective, 6000);
@@ -1721,7 +1721,7 @@ void CPed::ProcessObjective() {
             bool bLeave = false;
             bool bClear = false;
             if (FindPlayerPed() == this) {
-                if (!IsInVehicle() || m_pMyVehicle == NULL) {
+                if (!IsPedInVehicle() || m_pMyVehicle == NULL) {
                     bClear = true;
                 } else if (!CPad::GetPad(0)->GetAccelerate()) {
                     bLeave = true;
@@ -1731,7 +1731,7 @@ void CPed::ProcessObjective() {
                     bLeave = !IsVehiclePassenger(m_pMyVehicle, this);
                     bClear = !bLeave;
                 }
-            } else if (!IsInVehicle()) {
+            } else if (!IsPedInVehicle()) {
                 bClear = true;
             } else if (m_pMyVehicle == NULL) {
                 bClear = true;
@@ -1769,7 +1769,7 @@ void CPed::ProcessObjective() {
             break;
         }
         if (m_carInObjective == NULL) {
-            if (IsInVehicle()) {
+            if (IsPedInVehicle()) {
                 if (m_pMyVehicle != m_carInObjective) {
                     SetExitCar(this, m_pMyVehicle, 0);
                 }
@@ -1778,7 +1778,7 @@ void CPed::ProcessObjective() {
             }
             break;
         }
-        if (!IsInVehicle()) {
+        if (!IsPedInVehicle()) {
             if (GetNumPassengers(m_carInObjective) >= m_carInObjective->m_nMaxPassengers) {
                 RestorePreviousObjective();
                 RestorePreviousState();
@@ -1844,8 +1844,8 @@ void CPed::ProcessObjective() {
         // fall through
     case 18:
     enter_car_as_driver:
-        if (m_carInObjective == NULL || IsInVehicle()) {
-            if (IsInVehicle()) {
+        if (m_carInObjective == NULL || IsPedInVehicle()) {
+            if (IsPedInVehicle()) {
                 if (m_pMyVehicle != m_carInObjective) {
                     SetExitCar(this, m_pMyVehicle, 0);
                 }
@@ -1910,7 +1910,7 @@ void CPed::ProcessObjective() {
         }
         if (m_carInObjective != NULL && m_carInObjective->m_fHealth > 0.0f) {
             CVectorPad d = m_carInObjective->GetPosition() - GetPosition();
-            if (IsInVehicle()) {
+            if (IsPedInVehicle()) {
                 break;
             }
             if (static_cast<f32>(D_004883AC) * 50.0f < d.MagnitudeSqr()) {
@@ -1932,7 +1932,7 @@ void CPed::ProcessObjective() {
                 break;
             }
         } else {
-            if (IsInVehicle()) {
+            if (IsPedInVehicle()) {
                 break;
             }
         }
@@ -2036,7 +2036,7 @@ void CPed::ProcessObjective() {
     }
 
     case 23:
-        if (IsInVehicle() == 1 && m_pMyVehicle != NULL) {
+        if (IsPedInVehicle() == 1 && m_pMyVehicle != NULL) {
             GetCarToGoToCoors(m_pMyVehicle, &m_nextRoutePointPos);
             RegisterVehicleOfInterest(m_pMyVehicle);
             if (diffToTarget.MagnitudeSqr() < 400.0f) {
@@ -2109,7 +2109,7 @@ void CPed::ProcessObjective() {
                 }
                 CVehicle* van = GetIceCreamVanForEffect(GetPedAttractorManager(), m_attractor->m_pEffect);
                 if (van != NULL) {
-                    if (D_004CD110 * 0.05f < van->m_fDistanceTravelled ||
+                    if (ms_fTimeStep * 0.05f < van->m_fDistanceTravelled ||
                         van->m_pDriver == NULL ||
                         !van->m_pDriver->IsPlayer() ||
                         (van->m_pDriver != NULL &&
@@ -2213,7 +2213,7 @@ void CPed::ProcessObjective() {
     case 24:
     case 25:
     case 49: {
-        if (IsInVehicle() == 1 && m_pMyVehicle != NULL) {
+        if (IsPedInVehicle() == 1 && m_pMyVehicle != NULL) {
             SetPedObjectiveWithTarget(this, 0x10, m_pMyVehicle);
             break;
         }
@@ -2310,7 +2310,7 @@ void CPed::ProcessObjective() {
             if (m_nPedState != 0x1C && m_nPedState != 9 && m_nPedState != 0x14) {
                 SetSeekCar(m_carInObjective, 0);
             }
-        } else if (!IsInVehicle()) {
+        } else if (!IsPedInVehicle()) {
             SetPedObjective(this, 0);
             SetWanderPath(GetRandomNumber() & 7);
             m_objectiveTimer = m_snTimeInMilliseconds + 10000;
@@ -2365,7 +2365,7 @@ void CPed::ProcessObjective() {
 
     case 35:
     case 36:
-        if (IsInVehicle()) {
+        if (IsPedInVehicle()) {
             m_nPedFlags0 |= 0x10000000000ULL;
             RestorePreviousObjective();
             break;
@@ -2485,7 +2485,7 @@ void CPed::ProcessObjective() {
     }
 
     case 38:
-        if (m_leaveCarTimer < m_snTimeInMilliseconds && IsInVehicle() && m_pMyVehicle != NULL) {
+        if (m_leaveCarTimer < m_snTimeInMilliseconds && IsPedInVehicle() && m_pMyVehicle != NULL) {
             if (m_nPedState != 0x3F && m_nPedState != 0x3C && m_nPedState != 0x35) {
                 if (m_pMyVehicle->m_vehType == 1) {
                     SetExitBoat(this, m_pMyVehicle);
@@ -2523,7 +2523,7 @@ void CPed::ProcessObjective() {
         break;
 
     case 47:
-        if (m_leaveCarTimer < m_snTimeInMilliseconds && !IsInVehicle()) {
+        if (m_leaveCarTimer < m_snTimeInMilliseconds && !IsPedInVehicle()) {
             m_leaveCarTimer = 0;
             m_objective = 0;
             SetWanderPath(static_cast<s8>(m_nPathDir));
@@ -2539,7 +2539,7 @@ void CPed::ProcessObjective() {
 
     case 50: {
         SetPedStats(this, 0x12);
-        if (IsInVehicle()) {
+        if (IsPedInVehicle()) {
             if (m_pedInObjective != NULL &&
                 m_pedInObjective->m_pCurrentPhysSurface == m_pMyVehicle) {
                 SetPedObjectiveWithTarget(this, 0x10, m_pMyVehicle);
@@ -2561,7 +2561,7 @@ void CPed::ProcessObjective() {
             (m_pCurrentPhysSurface != NULL &&
              m_pedInObjective->m_pCurrentPhysSurface != NULL &&
              m_pedInObjective->m_pCurrentPhysSurface != m_pCurrentPhysSurface &&
-             !IsInVehicle())) {
+             !IsPedInVehicle())) {
             ClearLookFlag();
             SetMoveAnim(0);
             if (m_pCurrentPhysSurface != NULL &&
@@ -2683,7 +2683,7 @@ void CPed::ProcessObjective() {
         if (van == NULL) {
             break;
         }
-        if (D_004CD110 * 0.05f < van->m_fDistanceTravelled ||
+        if (ms_fTimeStep * 0.05f < van->m_fDistanceTravelled ||
             van->m_pDriver == NULL ||
             !van->m_pDriver->IsPlayer() ||
             (van->m_pDriver != NULL &&
@@ -2707,7 +2707,7 @@ void CPed::ProcessObjective() {
             return;
         }
         bObjectiveDone = true;
-        if (CharCreatedBy == 1 && !IsInVehicle()) {
+        if (CharCreatedBy == 1 && !IsPedInVehicle()) {
             bTimedOut = true;
         }
     }
@@ -2856,7 +2856,7 @@ void CBulletInfo::Update() {
         }
 
         CVectorPad vecOldPos = pBullet->m_vecPosition;
-        f32 halfStep = D_004CD110 * 0.5f;
+        f32 halfStep = ms_fTimeStep * 0.5f;
         CVectorPad vecNewPos;
         vecNewPos.x = vecOldPos.x + halfStep * pBullet->m_vecSpeed.x;
         vecNewPos.y = vecOldPos.y + halfStep * pBullet->m_vecSpeed.y;
@@ -2886,14 +2886,14 @@ void CBulletInfo::Update() {
                         (pPed->m_nPedFlags0 & 0x200000000000ULL) == 0 &&
                         FUN_002190c8(pPed) != 0) {
                         FUN_001d19e8(pPed);
-                        if (D_0048F048 == NULL) {
+                        if (gAnimManager == NULL) {
                             FUN_0046fe00();
                         }
-                        if (FUN_00225978(D_0048F048, pPed->m_pRwObject, 0x20) == NULL) {
-                            if (D_0048F048 == NULL) {
+                        if (FUN_00225978(gAnimManager, pPed->m_pRwObject, 0x20) == NULL) {
+                            if (gAnimManager == NULL) {
                                 FUN_0046fe00();
                             }
-                            CAnimBlendAssociation* anim = FUN_00224fd0(D_0048F048, pPed->m_pRwObject, 0, 0x20);
+                            CAnimBlendAssociation* anim = FUN_00224fd0(gAnimManager, pPed->m_pRwObject, 0, 0x20);
                             anim->m_fBlendAmount = 0.0f;
                             anim->m_fBlendDelta = 8.0f;
                         }
@@ -2927,14 +2927,14 @@ void CBulletInfo::Update() {
                         }
                     }
                     if (pPed->m_nPedState == 0x3A) {
-                        if (D_0048F048 == NULL) {
+                        if (gAnimManager == NULL) {
                             FUN_0046fe00();
                         }
                         s32 animId = (FUN_00178828(pPed->m_pRwObject, 0x1000) != 0) ? 0x2A : 0x28;
-                        if (D_0048F048 == NULL) {
+                        if (gAnimManager == NULL) {
                             FUN_0046fe00();
                         }
-                        CAnimBlendAssociation* anim = FUN_00225148(8.0f, D_0048F048, pPed->m_pRwObject, 0, animId);
+                        CAnimBlendAssociation* anim = FUN_00225148(8.0f, gAnimManager, pPed->m_pRwObject, 0, animId);
                         if (anim != NULL) {
                             FUN_0018eb70(0.0f, anim);
                             anim->m_nFlags = (anim->m_nFlags & ~8U) | 1U;
@@ -3020,20 +3020,20 @@ void CBulletInfo::Update() {
                     pAudio->Posn = pHitEntity->m_matrix.pos;
                     pAudio->AudioId = 0x48;
                     pAudio->AudioEntity = -5;
-                    FUN_002fa740(D_00520D60, pAudio);
+                    FUN_002fa740(DMAudio, pAudio);
                     break;
                 }
                 case 2:
                     if (pBullet->m_pSource == playerPed) {
                         D_004CD474++;
                     }
-                    FUN_002fa458(1.0f, 1.0f, D_00520D60, ((CPhysical*)pHitEntity)->m_audioEntityId, 0x3E);
+                    DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, ((CPhysical*)pHitEntity)->m_audioEntityId, 0x3E);
                     break;
                 case 3:
                     if (pBullet->m_pSource == playerPed) {
                         D_004CD474++;
                     }
-                    FUN_002fa458(1.0f, 1.0f, D_00520D60, ((CPhysical*)pHitEntity)->m_audioEntityId, 0x3D);
+                    DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, ((CPhysical*)pHitEntity)->m_audioEntityId, 0x3D);
                     FUN_00174a90(pHitEntity, 0x6A);
                     break;
                 case 4: {
@@ -3044,7 +3044,7 @@ void CBulletInfo::Update() {
                     pAudio->Posn = pHitEntity->m_matrix.pos;
                     pAudio->AudioId = 0x49;
                     pAudio->AudioEntity = -5;
-                    FUN_002fa740(D_00520D60, pAudio);
+                    FUN_002fa740(DMAudio, pAudio);
                     break;
                 }
                 case 6: {
@@ -3052,7 +3052,7 @@ void CBulletInfo::Update() {
                     pAudio->Posn = pHitEntity->m_matrix.pos;
                     pAudio->AudioId = 0x4A;
                     pAudio->AudioEntity = -5;
-                    FUN_002fa740(D_00520D60, pAudio);
+                    FUN_002fa740(DMAudio, pAudio);
                     break;
                 }
                 default:

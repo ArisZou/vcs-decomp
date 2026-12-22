@@ -4,7 +4,7 @@
 #include "C3dMarkers.h"
 
 extern "C" {
-    extern void* D_0048F548;
+    extern void* gRadar __asm__("D_0048F548");
     extern u8 D_006F2760;
     extern u8 D_006F2768;
     extern CScriptCommandDef D_0072A590;
@@ -25,16 +25,16 @@ extern "C" {
     void FUN_00117e38(void*, u32, u32);
     void FUN_00331660(s32, s32);
 
-    void* FUN_002bd148(s32);
-    void FUN_002bd1a8(void*);
-    void FUN_002c04c8(void*);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
+    void FreeMemory(void*) __asm__("FUN_002bd1a8");
+    void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     void FUN_003a5b40(void);
     s32 FUN_003a5830(const char*);
     void FUN_003a5ad8(s32);
     void FUN_003a5b68(void);
     void* FUN_00346c80(const char*, s32);
 
-    void FUN_0045cfb8(void*, s32, u32);
+    void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
     void FUN_0038e1f8(void*);
     void FUN_0038e350(void*);
     void FUN_0038e368(void*, s32);
@@ -63,16 +63,16 @@ extern "C" {
 }
 
 static inline C3dMarkerData* GetMarkers() {
-    if (D_0048F548 == 0) {
+    if (gRadar == 0) {
         FUN_00471a48();
     }
-    return (C3dMarkerData*)((u8*)D_0048F548 + 0x280);
+    return (C3dMarkerData*)((u8*)gRadar + 0x280);
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register-allocation/scheduling diff only)
 extern "C" void FUN_0032f528(void) {
-    D_00488784 = FUN_0032f5a0((CDollarParticles*)FUN_002bd148(sizeof(CDollarParticles)), D_004B7E50);
+    D_00488784 = FUN_0032f5a0((CDollarParticles*)AllocMemory(sizeof(CDollarParticles)), D_004B7E50);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/misc_0032f528", FUN_0032f528);
@@ -136,14 +136,14 @@ extern "C" void FUN_0032f6a0(CDollarParticles* p, s32 flags) {
             do {
                 end--;
                 if (it->m_bOwnsMatrix && it->m_pMatrix != 0) {
-                    FUN_002c04c8(it->m_pMatrix);
+                    DestroyRwMatrix(it->m_pMatrix);
                 }
                 it = (CPlaceable*)((u8*)it - sizeof(CDollarParticle));
             } while (p->m_aParticles != end);
         }
     }
     if (flags & 1) {
-        FUN_002bd1a8(p);
+        FreeMemory(p);
     }
 }
 #else
@@ -159,7 +159,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_0032f528", FUN_00330188);
 extern "C" CNet3dMarkerState* FUN_00330848(CNet3dMarkerState* state) {
     state->m_bUnk00 = 0;
     state->m_pVtbl = D_00490F00;
-    FUN_0045cfb8(&state->m_data, 0, 0x30);
+    ZeroMemory(&state->m_data, 0, 0x30);
     state->m_data.m_nUnk2C = 0xFF;
     return state;
 }
@@ -225,10 +225,10 @@ INCLUDE_ASM("asm/nonmatchings/misc_0032f528", FUN_00330938);
 extern "C" void* FUN_00330a38(void* self, void* arg) {
     FUN_0038e1f8(self);
     *(void**)((u8*)self + 0x84) = D_00490E40;
-    if (D_0048F548 == 0) {
+    if (gRadar == 0) {
         FUN_00471a48();
     }
-    *(s32*)((u8*)self + 0x88) = FUN_00110e78(D_0048F548, arg);
+    *(s32*)((u8*)self + 0x88) = FUN_00110e78(gRadar, arg);
     FUN_0038e350(self);
     CNetMarkerId id = *(CNetMarkerId*)((u8*)self + 0xA);
     CNet3dMarkerState* state = (CNet3dMarkerState*)FUN_002bc730(D_007094E8, 0x40);
@@ -342,17 +342,17 @@ INCLUDE_ASM("asm/nonmatchings/misc_0032f528", FUN_003313c8);
 extern "C" void FUN_00331590(CScriptCommandParam* p) {
     u32 d = p->m_nParam0;
     u32 e = p->m_nParam1;
-    if (D_0048F548 == 0)
+    if (gRadar == 0)
         FUN_00471a48();
-    FUN_00117e28(D_0048F548, d, e);
+    FUN_00117e28(gRadar, d, e);
 }
 
 extern "C" void FUN_003315f8(CScriptCommandParam* p) {
     u32 d = p->m_nParam0;
     u32 e = p->m_nParam1;
-    if (D_0048F548 == 0)
+    if (gRadar == 0)
         FUN_00471a48();
-    FUN_00117e38(D_0048F548, d, e);
+    FUN_00117e38(gRadar, d, e);
 }
 
 #ifdef NON_MATCHING

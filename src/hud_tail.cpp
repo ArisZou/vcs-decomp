@@ -270,7 +270,7 @@ struct EhFrameFDEList;
 extern "C" {
 void* FUN_0010a980(void*, s32);
 void  FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) __asm__("FUN_00440e08");
-s32   FUN_0030c984(f32);
+s32   FloatToInt(f32) __asm__("FUN_0030c984");
 s32   FUN_00110e78(void*, s32);
 void  FUN_00471a48(void);
 void  FUN_002fac40(void*, u32);
@@ -293,7 +293,7 @@ f32   FUN_0019a318(void*, s32);
 void  FUN_00328a20(void*, s32, void*, s32);
 void  FUN_0045d568(char*, const char*);
 s32   FUN_0045d680(const char*);
-void* FUN_002bd148(s32);
+void* AllocMemory(s32) __asm__("FUN_002bd148");
 u8*   FUN_0024b3a0(void*, void*, u8, f32, f32);
 s32   FUN_00410ab0(void*);
 u8*   FUN_0042baa8(void*, s32);
@@ -310,7 +310,7 @@ void  FUN_0021a2d8(void*, void*, s32, s32);
 s32   FUN_00109970(void*, s32);
 s32   FUN_00109be8(void*, s32);
 f32   FUN_00109b90(void*, s32);
-void  FUN_003562c0(void*, void*);
+void  SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
 void  FUN_002bd310(void*);
 void  FUN_0045ce10(void*, const void*, s32);
 s32   FUN_00109770(void*);
@@ -330,7 +330,7 @@ f32   FUN_00445400(void*);
 void  FUN_00445510(float*, void*);
 s32   FUN_0045d41c(void*, void*);
 void* FUN_002bd208(s32);
-void  FUN_0045cfb8(void*, s32, s32);
+void  ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 s32   FUN_0043f308(void*);
 s32   FUN_0043f3f0(void*);
 void  FrontendCustomWidget_OnDeactivate(FrontendCustomWidget* self) __asm__("FUN_0043fcb8");
@@ -366,7 +366,7 @@ void  FUN_00470fa8(void);
 void  FUN_00410448(void*, s32);
 void* FUN_0046fc98(void);
 void  FUN_0046fcf0(void*);
-void  FUN_002bd1a8(void*);
+void  FreeMemory(void*) __asm__("FUN_002bd1a8");
 s32   FUN_002af330(void*);
 void  FUN_0031ca18(void*, s32, s32);
 s32 FUN_0043f330(void*);
@@ -404,11 +404,11 @@ extern u32  D_00718EA8;
 extern const char D_004C8D18[];
 extern const char D_004C94B8[];
 extern const char D_004C94C8[];
-extern u8   D_00520D60[];
+extern u8   DMAudio[] __asm__("D_00520D60");
 extern u8   D_00718E50;
 extern u32  D_0072A65C;
 extern FrontendSource* D_0048FCB0;
-extern CHud* D_0048F374;
+extern CHud* TheHud __asm__("D_0048F374");
 extern void* D_0048F3D0;
 void FUN_00440090(void*);
 void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) __asm__("FUN_00440d20");
@@ -470,7 +470,7 @@ void  FUN_00115650(void*, s32, s32);
 void  FUN_00115590(void*, s32, s32);
 s32   FUN_00287490(CPad*);
 s32   FUN_002874e0(CPad*);
-CEntity* FUN_0024a430(void);
+CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
 void  FrontendCustomWidget_ReorderSelection(FrontendCustomWidget*) __asm__("FUN_004405d8");
 void  FUN_00440ab8(void*);
 void  FUN_00440ac0(void*);
@@ -492,7 +492,7 @@ void  FUN_00331590(void*, s32, void*, s32);
 void  FUN_003315f8(void*, s32, void*, s32);
 void  FUN_00109f28(void*, const char*);
 void  FUN_003289f0(void*, s32, void*, s32);
-void  FUN_003287d8(CRGBA*, u8, u8, u8, u8);
+void  SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void  FUN_0046ff70(void);
 s32   FUN_00445138(u64, u64);
 void  FUN_00446a90(EhFrameListNode*);
@@ -503,7 +503,7 @@ extern const char D_004C98F0[];
 extern const char D_004C98F8[];
 extern u8 D_0048AFD0[];
 extern u8 D_0048AFE0[];
-extern void* D_0048F548;
+extern void* gRadar __asm__("D_0048F548");
 extern s32 D_0048A9C8;
 extern s32 D_00718910[0x150];
 extern CPickup D_004EA740[336];
@@ -532,7 +532,7 @@ void  FUN_0042bbd0(void*, void*);
 void* FUN_00324388(f32, s32, void*);
 u32   FUN_00395e08(void*, u32);
 u32   FUN_00395ed0(void*, u32);
-u32   FUN_00408058(void);
+u32   GetRandomNumber(void) __asm__("FUN_00408058");
 }
 
 struct BlipAttachment {
@@ -554,7 +554,7 @@ struct BlipEntry {
 };
 
 static inline BlipEntry* GetBlipEntry(s32 index) {
-    return (BlipEntry*)((u8*)D_0048F548 + 0x2A0) + index;
+    return (BlipEntry*)((u8*)gRadar + 0x2A0) + index;
 }
 
 #ifdef NON_MATCHING
@@ -581,27 +581,27 @@ s32 LuaCreateBlipType5(void* luaState) {
     pos[2] = rawPos[2];
     pos[3] = rawPos[3];
 
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    s32 blipHandle = FUN_00114f00(D_0048F548, 5, pos, 5, 3);
-    if (D_0048F548 == NULL) {
+    s32 blipHandle = FUN_00114f00(gRadar, 5, pos, 5, 3);
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00115590(D_0048F548, blipHandle, 3);
+    FUN_00115590(gRadar, blipHandle, 3);
 
-    void* blipObj = FUN_002bd148(0x8C);
+    void* blipObj = AllocMemory(0x8C);
     BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
     void* owner = FUN_0021bf50(D_006EDEC0 + 0x88, ownerId);
     FUN_001adc18(owner, attached);
 
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    s32 blipIndex = FUN_00110e78(D_0048F548, blipHandle);
+    s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
     BlipEntry* entry = GetBlipEntry(blipIndex);
     entry->m_flags = (entry->m_flags & ~1ULL) | 1ULL;
     LuaPushBlipHandle(luaState, attached->m_handle);
@@ -628,48 +628,48 @@ s32 LuaCreateBlipType4(void* luaState) {
     pos[2] = rawPos[2];
     pos[3] = rawPos[3];
 
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    s32 blipHandle = FUN_00114f00(D_0048F548, 4, pos, sprite, 3);
+    s32 blipHandle = FUN_00114f00(gRadar, 4, pos, sprite, 3);
 
     if (FUN_00109770(luaState) > 1) {
         s32 displayMode = (s32)FUN_00109b90(luaState, 4);
-        if (D_0048F548 == NULL) {
+        if (gRadar == NULL) {
             FUN_00471a48();
         }
-        FUN_00115650(D_0048F548, blipHandle, displayMode);
-        if (D_0048F548 == NULL) {
+        FUN_00115650(gRadar, blipHandle, displayMode);
+        if (gRadar == NULL) {
             FUN_00471a48();
         }
-        FUN_00115590(D_0048F548, blipHandle, 2);
+        FUN_00115590(gRadar, blipHandle, 2);
     }
 
     if (FUN_00109770(luaState) > 3 && FUN_00109970(luaState, 5) == 1) {
-        if (D_0048F548 == NULL) {
+        if (gRadar == NULL) {
             FUN_00471a48();
         }
-        if (D_0048F548 == NULL) {
+        if (gRadar == NULL) {
             FUN_00471a48();
         }
-        s32 blipIndex = FUN_00110e78(D_0048F548, blipHandle);
+        s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
         u64 flagBit = (u64)(FUN_00109be8(luaState, 5) & 1);
         BlipEntry* entry = GetBlipEntry(blipIndex);
         entry->m_flags = (entry->m_flags & ~8ULL) | (flagBit << 3);
     }
 
-    void* blipObj = FUN_002bd148(0x8C);
+    void* blipObj = AllocMemory(0x8C);
     BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
     void* owner = FUN_0021bf50(D_006EDEC0 + 0x88, ownerId);
     FUN_001adc18(owner, attached);
 
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    s32 blipIndex = FUN_00110e78(D_0048F548, blipHandle);
+    s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
     BlipEntry* entry = GetBlipEntry(blipIndex);
     entry->m_flags = (entry->m_flags & ~1ULL) | 1ULL;
     LuaPushBlipHandle(luaState, attached->m_handle);
@@ -696,20 +696,20 @@ s32 LuaCreateBlipType4NoOwner(void* luaState) {
     pos[1] = rawPos[1];
     pos[2] = rawPos[2];
     pos[3] = rawPos[3];
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    s32 blipHandle = FUN_00114f00(D_0048F548, 4, pos, sprite, 3);
+    s32 blipHandle = FUN_00114f00(gRadar, 4, pos, sprite, 3);
     if (FUN_00109770(luaState) > 1) {
         s32 displayMode = (s32)FUN_00109b90(luaState, 3);
-        if (D_0048F548 == NULL) {
+        if (gRadar == NULL) {
             FUN_00471a48();
         }
-        FUN_00115650(D_0048F548, blipHandle, displayMode);
-        if (D_0048F548 == NULL) {
+        FUN_00115650(gRadar, blipHandle, displayMode);
+        if (gRadar == NULL) {
             FUN_00471a48();
         }
-        FUN_00115590(D_0048F548, blipHandle, 2);
+        FUN_00115590(gRadar, blipHandle, 2);
     }
     FUN_00109e80(luaState, (f32)blipHandle);
     return 1;
@@ -723,32 +723,32 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f080);
 s32 LuaClearBlipFlags(void* luaState) __asm__("FUN_0043f1e0");
 s32 LuaClearBlipFlags(void* luaState) {
     f32 blipArg = FUN_00109b90(luaState, 1);
-    s32 blipHandle = FUN_0030c984(blipArg);
-    if (D_0048F548 == NULL) {
+    s32 blipHandle = FloatToInt(blipArg);
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    s32 blipIndex = FUN_00110e78(D_0048F548, blipHandle);
-    if (D_0048F548 == NULL) {
+    s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
     BlipEntry* entry = GetBlipEntry(blipIndex);
     entry->m_flags &= ~0x4ULL;
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
     entry = GetBlipEntry(blipIndex);
     entry->m_flagsHigh = 0;
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
     entry = GetBlipEntry(blipIndex);
     entry->m_flags &= ~0xE0ULL;
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
     entry = GetBlipEntry(blipIndex);
     entry->m_flags &= ~0x10ULL;
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
     entry = GetBlipEntry(blipIndex);
@@ -803,21 +803,21 @@ s32 FUN_0043f3f0(void* param_1) {
 s32 LuaCreatePickupBlips(void* script) __asm__("FUN_0043f428");
 s32 LuaCreatePickupBlips(void* script) {
     if (D_0048A9C8 == 0) {
-        FUN_0045cfb8(D_00718910, 0, 0x540);
+        ZeroMemory(D_00718910, 0, 0x540);
         D_0048A9C8 = 1;
     }
 
     for (u32 i = 0; i < 0x150; i++) {
         s32& blip = D_00718910[i];
         if (blip != 0) {
-            if (D_0048F548 == NULL) {
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            FUN_001153b0(D_0048F548, blip);
+            FUN_001153b0(gRadar, blip);
             blip = 0;
         }
 
-        CEntity* player = FUN_0024a430();
+        CEntity* player = FindPlayerPed();
         CPickup& pickup = D_004EA740[i];
         if (pickup.m_bRemoved != 0 || pickup.m_eType == 0) {
             continue;
@@ -832,32 +832,32 @@ s32 LuaCreatePickupBlips(void* script) {
 
         if (pickup.m_eType == 0x0F &&
             pickup.m_eModelIndex == D_0048A040->m_nPickupModel84) {
-            if (D_0048F548 == NULL) {
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            s32 handle = FUN_00114f00(D_0048F548, 4, pos, 4, 3);
-            if (D_0048F548 == NULL) {
+            s32 handle = FUN_00114f00(gRadar, 4, pos, 4, 3);
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            FUN_00115650(D_0048F548, handle, 0x34);
-            if (D_0048F548 == NULL) {
+            FUN_00115650(gRadar, handle, 0x34);
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            FUN_00115590(D_0048F548, handle, 2);
+            FUN_00115590(gRadar, handle, 2);
             blip = handle;
         } else if ((u8)(pickup.m_eType - 0x0F) < 2) {
-            if (D_0048F548 == NULL) {
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            s32 handle = FUN_00114f00(D_0048F548, 4, pos, 4, 3);
-            if (D_0048F548 == NULL) {
+            s32 handle = FUN_00114f00(gRadar, 4, pos, 4, 3);
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            FUN_00115650(D_0048F548, handle, 0x0C);
-            if (D_0048F548 == NULL) {
+            FUN_00115650(gRadar, handle, 0x0C);
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            FUN_00115590(D_0048F548, handle, 2);
+            FUN_00115590(gRadar, handle, 2);
             blip = handle;
         } else {
             f32 dx = player->GetPosition().x - pickup.m_vecPos.x;
@@ -899,14 +899,14 @@ s32 LuaCreatePickupBlips(void* script) {
                 color = 0xB5FC00FFu;
             }
 
-            if (D_0048F548 == NULL) {
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            s32 handle = FUN_00114f00(D_0048F548, 4, pos, color, 3);
-            if (D_0048F548 == NULL) {
+            s32 handle = FUN_00114f00(gRadar, 4, pos, color, 3);
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            FUN_00115590(D_0048F548, handle, display);
+            FUN_00115590(gRadar, handle, display);
             blip = handle;
         }
     }
@@ -921,22 +921,22 @@ s32 LuaHudEnableToggle(void* luaState) __asm__("FUN_0043f8b0");
 s32 LuaHudEnableToggle(void* luaState) {
     if (FUN_00109970(luaState, 1) == 1) {
         if (FUN_00109be8(luaState, 1) == 0) {
-            if (D_0048F374 == NULL) {
+            if (TheHud == NULL) {
                 FUN_00470cf8();
             }
-            D_0048F374->m_nUnk2C20 = 2;
+            TheHud->m_nUnk2C20 = 2;
         } else {
-            if (D_0048F374 == NULL) {
+            if (TheHud == NULL) {
                 FUN_00470cf8();
             }
-            D_0048F374->m_nUnk2C20 = 0;
+            TheHud->m_nUnk2C20 = 0;
         }
         return 0;
     }
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0010a148(luaState, D_0048F374->m_nUnk2C20 != 2);
+    FUN_0010a148(luaState, TheHud->m_nUnk2C20 != 2);
     return 1;
 }
 #else
@@ -959,7 +959,7 @@ FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) {
     self->m_nUnkE4 = 300;
     self->m_nUnkE8 = 0x48;
     self->m_nUnkEC = 0x10;
-    FUN_003287d8(&self->m_Color108, 0xFF, 0xFF, 0xFF, 0xFF);
+    SetRGBA(&self->m_Color108, 0xFF, 0xFF, 0xFF, 0xFF);
     self->m_nUnk11C = 0;
     self->m_fUnk118 = 0.7f;
     if (D_0048F3D0 == NULL) {
@@ -973,13 +973,13 @@ FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) {
     D_0048A9CC = self;
 
     CRGBA color;
-    FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 200);
+    SetRGBA(&color, 0xFF, 0xFF, 0xFF, 200);
     self->m_Color108 = color;
-    FUN_003287d8(&color, 0xF9, 0xE8, 0x5B, 0xFF);
+    SetRGBA(&color, 0xF9, 0xE8, 0x5B, 0xFF);
     self->m_Color10C = color;
-    FUN_003287d8(&color, 0x20, 0x20, 0x20, 0xFF);
+    SetRGBA(&color, 0x20, 0x20, 0x20, 0xFF);
     self->m_Color110 = color;
-    FUN_003287d8(&color, 0xFF, 0x00, 0x00, 0xFF);
+    SetRGBA(&color, 0xFF, 0x00, 0x00, 0xFF);
     self->m_Color114 = color;
     return self;
 }
@@ -999,7 +999,7 @@ void FrontendCustomWidget_Dtor(FrontendCustomWidget* self, s32 flags) {
         if (oldBytes < 0x101) {
             FUN_0046fcf0(begin);
         } else {
-            FUN_002bd1a8(begin);
+            FreeMemory(begin);
         }
     }
     FUN_00410448(self, flags);
@@ -1060,12 +1060,12 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
             FUN_00470fa8();
         }
         u32 radio = FUN_002af270(D_0048F3D0);
-        FUN_002fac40(D_00520D60, radio);
+        FUN_002fac40(DMAudio, radio);
         if (D_0048F3D0 == NULL) {
             FUN_00470fa8();
         }
         u32 language = FUN_002af270(D_0048F3D0) & 0xFF;
-        FUN_002fa898(D_00520D60, language, 1, 0);
+        FUN_002fa898(DMAudio, language, 1, 0);
     }
     self->m_nState12C = 1;
 }
@@ -1169,7 +1169,7 @@ void FrontendCustomWidget_PopulateItems(FrontendCustomWidget* self) {
             if (newBytes <= 0x100) {
                 newBuf = (FrontendCustomWidgetItem*)FUN_0046fc98();
             } else {
-                newBuf = (FrontendCustomWidgetItem*)FUN_002bd148(newBytes);
+                newBuf = (FrontendCustomWidgetItem*)AllocMemory(newBytes);
             }
 
             FrontendCustomWidgetItem* dst = newBuf;
@@ -1190,7 +1190,7 @@ void FrontendCustomWidget_PopulateItems(FrontendCustomWidget* self) {
                 if (oldBytes <= 0x100) {
                     FUN_0046fcf0(oldBegin);
                 } else {
-                    FUN_002bd1a8(oldBegin);
+                    FreeMemory(oldBegin);
                 }
             }
             self->m_pItemsBegin = newBuf;
@@ -1413,12 +1413,12 @@ void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) {
             FUN_00470fa8();
         }
         u32 radio = FUN_002af270(D_0048F3D0);
-        FUN_002fac40(D_00520D60, radio);
+        FUN_002fac40(DMAudio, radio);
         if (D_0048F3D0 == NULL) {
             FUN_00470fa8();
         }
         u32 language = FUN_002af270(D_0048F3D0) & 0xFF;
-        FUN_002fa898(D_00520D60, language, 1, 0);
+        FUN_002fa898(DMAudio, language, 1, 0);
     }
 }
 #else
@@ -1472,7 +1472,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440d20);
 #endif
 
 void FUN_00440dd0(u8* param_1) {
-    FUN_002fa8c8(D_00520D60);
+    FUN_002fa8c8(DMAudio);
     *(u32*)(param_1 + 0x130) = 0x14;
 }
 
@@ -1488,7 +1488,7 @@ void FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) {
         FUN_00470fa8();
     }
     u32 sound = FUN_002af270(D_0048F3D0) & 0xFF;
-    FUN_002fa898(D_00520D60, sound, 1, 0);
+    FUN_002fa898(DMAudio, sound, 1, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e08);
@@ -1518,7 +1518,7 @@ s32 ScriptCmdCreateVehicle(void* luaState) {
             model = modelTable[modelId];
         }
         u8 colourCount = model->m_numColours;
-        u32 randomColour = FUN_00408058();
+        u32 randomColour = GetRandomNumber();
         u64 product = FUN_00443bc8(randomColour, colourCount);
         u32 colourIndex = (u32)((product << 1) >> 32) & 0xFF;
         u32 colour1 = FUN_00395e08(model, colourIndex);
@@ -1532,13 +1532,13 @@ s32 ScriptCmdCreateVehicle(void* luaState) {
         handle->m_abColor2[2] = (u8)(colour2 >> 16);
         handle->m_abColor2[3] = (u8)(colour2 >> 24);
     } else {
-        u32 colour1 = (u32)FUN_0030c984(FUN_00109b90(luaState, 4));
+        u32 colour1 = (u32)FloatToInt(FUN_00109b90(luaState, 4));
         handle->m_abColor1[0] = (u8)(colour1 >> 24);
         handle->m_abColor1[1] = (u8)(colour1 >> 16);
         handle->m_abColor1[2] = (u8)(colour1 >> 8);
         handle->m_abColor1[3] = (u8)colour1;
         if (FUN_00109a20(luaState, 5) != 0) {
-            u32 colour2 = (u32)FUN_0030c984(FUN_00109b90(luaState, 5));
+            u32 colour2 = (u32)FloatToInt(FUN_00109b90(luaState, 5));
             handle->m_abColor2[0] = (u8)(colour2 >> 24);
             handle->m_abColor2[1] = (u8)(colour2 >> 16);
             handle->m_abColor2[2] = (u8)(colour2 >> 8);
@@ -2049,8 +2049,8 @@ s32 FUN_00441ee0(void* param_1) {
     if (handle->m_nIndex03 != (s32)*(u16*)(D_006EDF34 + 0x3C)) {
         return 0;
     }
-    u32 color1 = (u32)FUN_0030c984(FUN_00109b90(param_1, 2));
-    u32 color2 = (u32)FUN_0030c984(FUN_00109b90(param_1, 3));
+    u32 color1 = (u32)FloatToInt(FUN_00109b90(param_1, 2));
+    u32 color2 = (u32)FloatToInt(FUN_00109b90(param_1, 3));
     handle->m_abColor1[0] = (u8)(color1 >> 24);
     handle->m_abColor1[1] = (u8)(color1 >> 16);
     handle->m_abColor1[2] = (u8)(color1 >> 8);
@@ -2074,7 +2074,7 @@ s32 FUN_00442010(void* param_1) {
     u8* colors = *(u8**)(D_0048F04C + 0xC);
     u8* entry = colors + (index + 0x80) * 3;
     CRGBA col;
-    FUN_003287d8(&col, entry[0], entry[1], entry[2], 0xFF);
+    SetRGBA(&col, entry[0], entry[1], entry[2], 0xFF);
     u8* bytes = (u8*)&col;
     u32 value = ((u32)bytes[0] << 24) | ((u32)bytes[1] << 16) | ((u32)bytes[2] << 8) | (u32)bytes[3];
     FUN_00109e80(param_1, (f32)value);
@@ -2204,7 +2204,7 @@ s32 FUN_004423e8(void* param_1) {
             vec[0] = scale * *(f32*)(sub + 0x140);
             vec[1] = scale * *(f32*)(sub + 0x144);
             vec[2] = scale * *(f32*)(sub + 0x148);
-            FUN_003562c0(sub, vec);
+            SetFrictionMoveSpeed(sub, vec);
         }
     }
     return 0;
@@ -2228,7 +2228,7 @@ s32 FUN_00442470(void* param_1) {
                 vec[0] = x * 0.925f;
                 vec[1] = y * 0.925f;
                 vec[2] = z * 0.925f;
-                FUN_003562c0(phys, vec);
+                SetFrictionMoveSpeed(phys, vec);
             }
         }
     }
@@ -2254,7 +2254,7 @@ s32 FUN_00442530(void* param_1) {
                 vec[0] = x * scale;
                 vec[1] = y * scale;
                 vec[2] = z * scale;
-                FUN_003562c0(phys, vec);
+                SetFrictionMoveSpeed(phys, vec);
             }
         }
     }
@@ -2348,7 +2348,7 @@ s32 FUN_00442860(void* param_1) {
     s32 arg1 = (s32)FUN_00109b90(param_1, 1);
     f32 x = FUN_00109b90(param_1, 2);
     f32 y = FUN_00109b90(param_1, 3);
-    u8* self = (u8*)FUN_002bd148(0x88);
+    u8* self = (u8*)AllocMemory(0x88);
     s32 arg2 = (s32)FUN_00109b90(param_1, 4);
     u8* textObj = FUN_0024b3a0(self, (void*)arg1, (u8)arg2, x, y);
     FUN_00442808(param_1, textObj);
@@ -2534,10 +2534,10 @@ s32 FUN_00442ec8(void* param_1) {
 }
 
 s32 FUN_00442f10(void) {
-    if (D_0048F374 == 0) {
+    if (TheHud == 0) {
         FUN_00470cf8();
     }
-    FUN_0031ca18(D_0048F374, -1, -1);
+    FUN_0031ca18(TheHud, -1, -1);
     return 0;
 }
 
@@ -3686,7 +3686,7 @@ void* FUN_004456c0(void) {
     if (ctx == 0) {
         FUN_00445660();
     }
-    FUN_0045cfb8(ctx, 0, sizeof(EhContext));
+    ZeroMemory(ctx, 0, sizeof(EhContext));
     ctx->m_pUnk04 = (u32)&ctx->m_nUnk10;
     return ctx;
 }
@@ -3713,7 +3713,7 @@ void FUN_00445768(void) {
 void* FUN_00445790(void) {
     if (D_00718E98 == 0) {
         D_00718E98 = 1;
-        FUN_0045cfb8(D_00718E88, 0, sizeof(EhContextStatic));
+        ZeroMemory(D_00718E88, 0, sizeof(EhContextStatic));
         EhContextStatic* ctx = (EhContextStatic*)D_00718E88;
         ctx->m_pUnk04 = (u32)&D_00718EA0;
     }
@@ -4635,7 +4635,7 @@ EhRegContext* FUN_004471f8(u32 pc, EhRegContext* outState) {
     }
 
     EhFrameState state;
-    FUN_0045cfb8(&state, 0, 0x2F8);
+    ZeroMemory(&state, 0, 0x2F8);
     u8* fdeBytes = (u8*)fde;
     state.m_Context.m_nReturnReg = (u16)cieInfo[4];
     u32 cieOffset = (u32)fde->cie_offset;

@@ -159,9 +159,9 @@ struct RwTexDictionary;
 extern "C" {
     /* External data */
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern s32 D_004CD10C;
-    extern f32 D_004CD110;
-    extern s32 D_004CD124;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern s32 m_FrameCounter __asm__("D_004CD124");
     extern u8 D_004CD138;
     extern f32 D_004CD2A4;
     extern s32 D_004CD2E0;
@@ -194,14 +194,14 @@ extern "C" {
     extern s32 D_004864E4;
     extern RwRGBAReal D_004864E8;
     extern f32 D_004864F8;
-    extern u32* D_00486518;
+    extern u32* ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 D_0048653C;
     extern u8* D_00486838;
     extern s32 gpWaterRaster __asm__("D_004874C8");
     extern f32 D_004878A0;
     extern s32 D_0048A154;
     extern s32 D_0048A170;
-    extern void* D_0048F048;
+    extern void* gAnimManager __asm__("D_0048F048");
     extern s32 D_0048F3D0;
     extern RwRGBAReal D_004A6EE0;
     extern const char D_004A6B50[];
@@ -238,7 +238,7 @@ extern "C" {
     extern s32 D_004E5C08;
     extern s32 D_004E5C10[];
     extern CWorld2TextState D_004E5C20;
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern f32 D_006F3F20;
     extern f32 D_006F4500;
     extern f32 D_006F4504;
@@ -273,8 +273,8 @@ extern "C" {
     void FUN_0018ece8(CAnimBlendAssociation*, void (*)(void*, void*), void*);
     void FUN_002fd838(void*, void*);
     void FUN_002fd668(void*, void*);
-    void FUN_0018f8f8(void*);
-    void FUN_0018fa50(void*, s32);
+    void CWorld_Add(void*) __asm__("FUN_0018f8f8");
+    void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
     s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore,
                      s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
     RwObject* GetFirstObject(RwFrame* frame) __asm__("FUN_0019b298");
@@ -306,17 +306,17 @@ extern "C" {
     void FUN_0022c068(f32, void*);
     void FUN_002379e0(void*, s32);
     void FUN_00237c30(void*);
-    void* FUN_0024a2d0(void);
-    void* FUN_0024a430(void);
+    void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FUN_0024a4d0(void);
     u32 FUN_0024ebb0(void*);
     void FUN_002c01f8(void*, void*, void*);
-    void FUN_002c04c8(void*);
+    void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     void* FUN_00265880(void);
     s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
     void FUN_00283908(void*, s16, u32);
     void FUN_002839d0(f32, f32, f32, void*, s32, s32);
-    void* FUN_002852a8(s32);
+    void* GetPad(s32) __asm__("FUN_002852a8");
     s32 FUN_002852c0(void*);
     s32 FUN_00285460(void*);
     s32 FUN_00285f20(void*);
@@ -327,7 +327,7 @@ extern "C" {
     f32 FUN_0028b270(void);
     void FUN_002aa058(void*);
     u32 FUN_002af108(s32);
-    void* FUN_002bd148(s32);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
     void FUN_002c0ce8(CWeapon*, s32, s32);
     void FUN_002c3e48(CWeapon*, void*, CVectorPad*, void*, void*, void*);
     void FUN_002c5ab0(f32, void*, CVectorPad*, CVectorPad*);
@@ -337,7 +337,7 @@ extern "C" {
     void FUN_002e1140(void*, void*, s32, void*, s32, s32, s32, s32);
     void FUN_002e56d8(RwObject*, s32);
     void FUN_002f40b0(void*, void*);
-    void FUN_002fa458(f32, f32, void*, u32, s32);
+    void DMAudio_PlayOneShot(f32, f32, void*, u32, s32) __asm__("FUN_002fa458");
     s32 FUN_002fbfa8(void*, s32, u32, s32);
     void FUN_002fc1f0(void);
     void FUN_002fc2e8(s32, void*, s32);
@@ -345,14 +345,14 @@ extern "C" {
     void FUN_003021c0(CPed*);
     void FUN_00303800(CVectorPad* out, CBoat* boat, u32 component, s32 unk);
     void FUN_00307550(CPed*, CPed*);
-    s32 FUN_0030c984(f32);
+    s32 FloatToInt(f32) __asm__("FUN_0030c984");
     s32 FUN_00346898(CBoat*, s32);
     void FUN_00346a10(void*, void*, void*);
     void FUN_00347d20(f32, f32, f32, void*);
     void FUN_00347e78(f32, f32, f32, f32, f32, f32, void*);
     void FUN_00348988(void*);
     void FUN_00356288(f32, f32, f32, void*);
-    void FUN_003562c0(void*, void*);
+    void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_0035aeb8(u16*, void*);
     void FUN_00369178(f32);
     s32 FUN_0036a090(f32, void*, void*, void*, void*, u32);
@@ -384,8 +384,8 @@ extern "C" {
     void FUN_003f3718(void*, s32);
     void* FUN_003f3968(void*, s32);
     void FUN_00403820(void*, s32);
-    u32 FUN_00408058(void);
-    f32 FUN_004080b8(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
     s32 FUN_0040d478(void);
     void FUN_0040f428(u32, u8, void*);
     void FUN_0040f4b8(u32, s32, u32, u32, u32);
@@ -399,7 +399,7 @@ extern "C" {
     f32 FUN_0044a648(f32, f32);
     f32 FUN_0044a8e8(f32, f32);
     f32 FUN_0044aa28(f32, f32);
-    void FUN_0045cfb8(void*, s32, s32);
+    void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     void FUN_0045ce10(void*, const void*, u32);
     void FUN_0045e398(void*, const char*, ...);
     void FUN_004037e8(void*);
@@ -1262,7 +1262,7 @@ RpHAnimAnimation* HAnimAnimationCreateForHierarchy(RpHAnimHierarchy* hierarchy) 
         return NULL;
     }
     CVector zero;
-    FUN_0045cfb8(&zero, 0, sizeof(CVector));
+    ZeroMemory(&zero, 0, sizeof(CVector));
     CQuaternion identity;
     identity.x = 0.0f;
     identity.y = 0.0f;
@@ -1549,7 +1549,7 @@ s32 BuildMeshDrawPackets(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWorld2
     }
 
     void* packetBuffer = FUN_002bd178(chunksPerPacket * packetCount * 0x10);
-    void* arrayMemory = FUN_002bd148(0x0C);
+    void* arrayMemory = AllocMemory(0x0C);
     CGenericArray* array = FUN_0019c180(reinterpret_cast<CGenericArray*>(arrayMemory),
                                        packetCount, packetBuffer);
 
@@ -1720,7 +1720,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", func_0019C1E8);
 CBoat* CBoat::Construct(s32 modelIndex, u8 createdBy) {
     FUN_003e5ff8(this, createdBy);
     m_vtable = &D_0048FCD8;
-    FUN_0045cfb8(&m_boom, 0, sizeof(m_boom));
+    ZeroMemory(&m_boom, 0, sizeof(m_boom));
     FUN_003e5fa8(&m_nUnk460);
 
     CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelIndex));
@@ -1777,7 +1777,7 @@ CBoat* CBoat::Construct(s32 modelIndex, u8 createdBy) {
     m_fOrientation = -9999.99f;
     m_fVolumeUnderWater = 7.0f;
 
-    u16* wakeData = reinterpret_cast<u16*>(FUN_002bd148(0x184));
+    u16* wakeData = reinterpret_cast<u16*>(AllocMemory(0x184));
     wakeData[0] = 0;
     m_pUnk2CC = wakeData;
     m_nAmmoInClip = 0x14;
@@ -1788,8 +1788,8 @@ CBoat* CBoat::Construct(s32 modelIndex, u8 createdBy) {
         m_boom.Init(-0.62831855f, 0.62831855f, 0, 2);
     }
 
-    m_pUnk170 = FUN_001778a8(FUN_002bd148(0x760));
-    m_pUnk174 = FUN_001778a8(FUN_002bd148(0x760));
+    m_pUnk170 = FUN_001778a8(AllocMemory(0x760));
+    m_pUnk174 = FUN_001778a8(AllocMemory(0x760));
     m_nUnk44C = 0;
     if (m_nModelIndex == 0xDB) {
         m_nFlags268 |= 0x1000000ULL;
@@ -1859,7 +1859,7 @@ struct CBoatMatrixAttached : public CMatrix {
 
     inline ~CBoatMatrixAttached() {
         if (m_bOwnsMatrix && m_pMatrix != NULL) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
     }
 
@@ -1872,7 +1872,7 @@ struct CBoatMatrixAttached : public CMatrix {
 
     inline void Attach(CMatrix* mat, bool owner = false) {
         if (m_pMatrix != NULL && m_bOwnsMatrix) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
         m_pMatrix = mat;
         m_bOwnsMatrix = owner;
@@ -1898,7 +1898,7 @@ void CBoat::PreRender() {
     const s16 modelIndex = m_nModelIndex;
 
     if (modelIndex == 0x116) { // MI_SKIMMER
-        m_fMovingRotation += m_fMovingSpeed * D_004CD110;
+        m_fMovingRotation += m_fMovingSpeed * ms_fTimeStep;
         m_fMovingRotation = FUN_0044a8e8(m_fMovingRotation, 6.2831855f);
 
         f32 alphaScale = (m_fMovingSpeed + m_fMovingSpeed) * 2.546479f;
@@ -2041,7 +2041,7 @@ void CBoat::PreRender() {
     if (modelIndex == 0xF9 || modelIndex == 0xF8) { // MI_RIO / MI_MARQUIS
         if (m_aBoatNodes[BOAT_FLAP_LEFT] != NULL) {
             f32 axes[3];
-            FUN_0045cfb8(axes, 0, 0xC);
+            ZeroMemory(axes, 0, 0xC);
             FUN_002f40b0(&m_boom, this);
             axes[m_boom.m_nAxis] = m_boom.m_fAngle;
 
@@ -2074,12 +2074,12 @@ void CBoat::PreRender() {
 
             m_fMovingSpeed += (D_004CD2A4 * 0.008f + 0.002f) * rot;
             f32 speed = m_fMovingSpeed;
-            f32 speedDecay = FUN_0044aa28(0.9985f, D_004CD110);
+            f32 speedDecay = FUN_0044aa28(0.9985f, ms_fTimeStep);
             f32 speedDenom = speed * 500.0f;
             speedDenom = speed * speedDenom + 1.0f;
             m_fMovingSpeed = speed * (speedDecay * (1.0f / speedDenom));
 
-            f32 angle = flapHeading + m_fMovingSpeed * D_004CD110;
+            f32 angle = flapHeading + m_fMovingSpeed * ms_fTimeStep;
             matrix.SetRotateZ(angle);
             matrix.Translate(pos);
             matrix.UpdateRW();
@@ -2094,7 +2094,7 @@ void CBoat::PreRender() {
             CVectorPad wind(0.707f, 0.707f, 0.0f);
             wind *= (D_004CD2A4 + 0.15f) * 0.4f;
             CVectorPad move = m_vecFrictionMoveSpeed + wind;
-            m_fMovingRotation += move.Magnitude() * D_004CD110;
+            m_fMovingRotation += move.Magnitude() * ms_fTimeStep;
         }
     } else if (modelIndex == 0xDB || modelIndex == 0xD6) {
         if (m_aBoatNodes[BOAT_MOVING] != NULL) {
@@ -2114,7 +2114,7 @@ void CBoat::PreRender() {
                 }
             }
         }
-        m_fMovingRotation += D_004CD110 * 0.02f;
+        m_fMovingRotation += ms_fTimeStep * 0.02f;
     }
 
     if (m_vehType == 2 && m_aBoatNodes[BOAT_MOVING] != NULL) {
@@ -2139,7 +2139,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c690);
 // Logic-verified against SLUS_215.90 (CBoat::Render)
 void CBoat::Render() {
     extern s32 bWheelsOnlyCheat __asm__("D_0048A154");
-    u32 modelInfo = (m_nModelIndex < D_004CD10C) ? D_00486518[m_nModelIndex] : 0;
+    u32 modelInfo = (m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[m_nModelIndex] : 0;
     FUN_00395190(modelInfo, m_aColIndices1, m_aColIndices2);
     m_nSetPieceExtendedRangeTime = static_cast<u32>(m_snTimeInMilliseconds) + 3000;
     if (bWheelsOnlyCheat == 0) {
@@ -2150,7 +2150,7 @@ void CBoat::Render() {
 void FUN_0019ecc8(void* boat) {
     u8* p = (u8*)boat;
     s16 modelIdx = *(s16*)(p + 0x56);
-    u32 mi = (modelIdx < D_004CD10C) ? D_00486518[modelIdx] : 0;
+    u32 mi = (modelIdx < ms_numModelInfos) ? ms_modelInfoPtrs[modelIdx] : 0;
     FUN_00395190(mi, p + 0x224, p + 0x228);
     *(s32*)(p + 0x288) = (s32)m_snTimeInMilliseconds + 3000;
     if (D_0048A154 == 0) {
@@ -2509,7 +2509,7 @@ void CBoat::ProcessControlInputs(u8 padNum) {
     if (m_vehType == 2) {
         f32 upDown = static_cast<f32>(CPad::GetPad(static_cast<s32>(padNum))->GetSteeringUpDown());
         f32 value = m_vecUnk450.x +
-                    (-upDown * 0.0078125f - m_vecUnk450.x) * D_004CD110 * 0.2f;
+                    (-upDown * 0.0078125f - m_vecUnk450.x) * ms_fTimeStep * 0.2f;
         if (value < -1.0f) {
             value = -1.0f;
         }
@@ -2520,7 +2520,7 @@ void CBoat::ProcessControlInputs(u8 padNum) {
 
         f32 leftRight = static_cast<f32>(CPad::GetPad(static_cast<s32>(padNum))->GetSteeringLeftRight());
         value = m_vecUnk450.y +
-                (-leftRight * 0.0078125f - m_vecUnk450.y) * D_004CD110 * 0.2f;
+                (-leftRight * 0.0078125f - m_vecUnk450.y) * ms_fTimeStep * 0.2f;
         if (value < -1.0f) {
             value = -1.0f;
         }
@@ -2543,14 +2543,14 @@ void CBoat::ProcessControlInputs(u8 padNum) {
         m_fBrakePedal = 1.0f;
         FUN_003f3718(this, 1);
         m_fGasPedal = 0.0f;
-        FUN_00237c30(FUN_0024a430());
+        FUN_00237c30(FindPlayerPed());
 
         CVectorPad speed = m_vecFrictionMoveSpeed;
         f32 magnitude = CVectorSqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
         if (magnitude > 0.1f) {
             f32 scale = 0.1f / magnitude;
             CVectorPad clampedSpeed(speed.x * scale, speed.y * scale, speed.z * scale);
-            FUN_003562c0(this, &clampedSpeed);
+            SetFrictionMoveSpeed(this, &clampedSpeed);
         }
     }
 
@@ -2571,13 +2571,13 @@ void CBoat::ProcessControlInputs(u8 padNum) {
 
             for (s32 i = 0; i < 2; i++) {
                 CVectorPad pos = m_matrix * gunSources[i] +
-                                 m_vecFrictionMoveSpeed * D_004CD110;
+                                 m_vecFrictionMoveSpeed * ms_fTimeStep;
                 CVectorPad dir = pos;
                 FUN_002c3e48(&weapon, this, &pos, 0, 0, 0);
                 dir.x = 0.0f;
                 dir.y = 0.1f;
                 FUN_002c5ab0(0.025f, this, &pos, &dir);
-                FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x37);
+                DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0x37);
                 m_nGunFiringTime = m_snTimeInMilliseconds;
             }
         }
@@ -2600,16 +2600,16 @@ void CBoat::ProcessControl() {
 
     bool onLand = m_fDamageImpulse > 0.0f && DamageNormal().z > 0.1f;
 
-    CPed* playerPed = static_cast<CPed*>(FUN_0024a430());
+    CPed* playerPed = static_cast<CPed*>(FindPlayerPed());
     if (playerPed->m_nWantedLevel > 0 && m_nModelIndex == 0xDB) {
-        CVehicle* playerVehicle = static_cast<CVehicle*>(FUN_0024a2d0());
+        CVehicle* playerVehicle = static_cast<CVehicle*>(FindPlayerVehicle());
         if (playerVehicle != NULL &&
             playerVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT &&
             AutoPilot.m_nCarMission > 1 &&
             (AutoPilot.m_nCarMission < 6 || AutoPilot.m_nCarMission == 0x15) &&
             m_nPoliceShoutTimer < m_snTimeInMilliseconds) {
-            FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x72);
-            u32 random = FUN_00408058();
+            DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0x72);
+            u32 random = GetRandomNumber();
             m_nPoliceShoutTimer = m_snTimeInMilliseconds + (random & 0xFFF) + 4500;
         }
     }
@@ -2633,7 +2633,7 @@ void CBoat::ProcessControl() {
             FUN_002cf868(this);
         }
         if ((m_nFlags268 & 0x800000ULL) != 0) {
-            if (FUN_00285f40(FUN_002852a8(0)) != 0) {
+            if (FUN_00285f40(GetPad(0)) != 0) {
                 FUN_002cfdf8(this);
             }
         }
@@ -2755,7 +2755,7 @@ void CBoat::ProcessControl() {
                 FUN_003a60c8(-3.1415927f - heading, this);
             }
         }
-        FUN_003562c0(this, &speed);
+        SetFrictionMoveSpeed(this, &speed);
     }
 
     CVectorPad buoyancyPoint;
@@ -2787,7 +2787,7 @@ void CBoat::ProcessControl() {
         }
     } else {
         m_nOutOfWaterCounter = 0;
-        f32 buoyancyThreshold = m_fMass * D_004CD110 * 0.00080000004f;
+        f32 buoyancyThreshold = m_fMass * ms_fTimeStep * 0.00080000004f;
         if (buoyancyThreshold * buoyancyThreshold <
             buoyancyImpulse.x * buoyancyImpulse.x +
             buoyancyImpulse.y * buoyancyImpulse.y +
@@ -2803,7 +2803,7 @@ void CBoat::ProcessControl() {
                 if (m_vehType == 2) {
                     m_nFlags268 &= ~0x400ULL;
                     FUN_001a4b20(this);
-                    f32 impulse = D_004CD110 * 10.0f;
+                    f32 impulse = ms_fTimeStep * 10.0f;
                     FUN_00347e78(impulse * m_matrix.right.x,
                                  impulse * m_matrix.right.y,
                                  impulse * m_matrix.right.z,
@@ -2814,7 +2814,7 @@ void CBoat::ProcessControl() {
                     m_nFlags268 |= 0x400ULL;
                     if (m_pDriver != NULL) {
                         static_cast<CPed*>(m_pDriver)->m_nPhysicalFlags |= 0x0400000000000000ULL;
-                        FUN_001d7940(D_004CD110, m_pDriver, 0, 0x2E, 0, 0, 0);
+                        FUN_001d7940(ms_fTimeStep, m_pDriver, 0, 0x2E, 0, 0, 0);
                     }
                 }
             } else {
@@ -2868,15 +2868,15 @@ void CBoat::ProcessControl() {
                 m_fSkimmerWakeLevel = wake;
                 if (m_nEntityStatus == STATUS_PLAYER) {
                     FUN_002839d0(m_matrix.pos.x, m_matrix.pos.y,
-                                 m_matrix.pos.z, FUN_002852a8(0), 0xF0, 0x80);
+                                 m_matrix.pos.z, GetPad(0), 0xF0, 0x80);
                 }
             }
             if (m_fSkimmerWakeLevel > 0.0f) {
                 f32 steerX = m_vecUnk450.x;
-                f32 next = m_fSkimmerWakeLevel - D_004CD110;
+                f32 next = m_fSkimmerWakeLevel - ms_fTimeStep;
                 m_fSkimmerWakeLevel = next;
                 if (steerX < 0.0f) {
-                    m_fSkimmerWakeLevel = next + steerX * D_004CD110 * D_00486484;
+                    m_fSkimmerWakeLevel = next + steerX * ms_fTimeStep * D_00486484;
                     f32 impulse = -steerX * D_00486490;
                     FUN_00347e78(impulse * m_matrix.at.x,
                                  impulse * m_matrix.at.y,
@@ -2884,11 +2884,11 @@ void CBoat::ProcessControl() {
                                  m_matrix.up.x, m_matrix.up.y,
                                  m_matrix.up.z, this);
                 } else {
-                    m_fSkimmerWakeLevel = next + steerX * D_004CD110 * D_00486480;
+                    m_fSkimmerWakeLevel = next + steerX * ms_fTimeStep * D_00486480;
                 }
                 f32 steerY = m_vecUnk450.y;
                 if (fabsf_ps2(steerY) > 0.1f) {
-                    m_fSkimmerWakeLevel -= fabsf_ps2(steerY) * D_004CD110 * D_00486488;
+                    m_fSkimmerWakeLevel -= fabsf_ps2(steerY) * ms_fTimeStep * D_00486488;
                 }
                 if (m_fSkimmerWakeLevel < 0.0f) {
                     m_fSkimmerWakeLevel = 0.0f;
@@ -2925,8 +2925,8 @@ void CBoat::ProcessControl() {
                 if (m_matrix.up.z < -0.5f &&
                     m_matrix.at.z > -0.5f &&
                     m_vecFrictionMoveSpeed.z < -0.15f &&
-                    m_fMass * D_004CD110 * 8.0000005e-05f < buoyancyImpulse.z &&
-                    buoyancyImpulse.z < m_fMass * D_004CD110 * 0.0032000002f) {
+                    m_fMass * ms_fTimeStep * 8.0000005e-05f < buoyancyImpulse.z &&
+                    buoyancyImpulse.z < m_fMass * ms_fTimeStep * 0.0032000002f) {
                     applySkimmerSpecial = true;
                 }
             } else {
@@ -2934,7 +2934,7 @@ void CBoat::ProcessControl() {
             }
             if (applySkimmerSpecial) {
                 f32 turnImpulse = m_matrix.up.z * buoyancyImpulse.z *
-                                  -0.00017f * m_fTurnMass * D_004CD110;
+                                  -0.00017f * m_fTurnMass * ms_fTimeStep;
                 FUN_00347e78(turnImpulse * m_matrix.up.x,
                              turnImpulse * m_matrix.up.y,
                              turnImpulse * m_matrix.up.z,
@@ -2965,7 +2965,7 @@ void CBoat::ProcessControl() {
                           (m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                            m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
                            m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z) *
-                          D_004CD110 * 0.5f;
+                          ms_fTimeStep * 0.5f;
             if (m_nModelIndex == 0x116) {
                 impulse = m_fGasPedal * impulse + impulse;
             } else if (m_fGasPedal > 0.05f) {
@@ -2973,7 +2973,7 @@ void CBoat::ProcessControl() {
             } else {
                 impulse = 0.0f;
             }
-            f32 limit = boatHandling->m_fAqPlaneLimit * m_fMass * 0.008f * D_004CD110;
+            f32 limit = boatHandling->m_fAqPlaneLimit * m_fMass * 0.008f * ms_fTimeStep;
             if (limit < impulse) {
                 impulse = limit;
             }
@@ -3012,7 +3012,7 @@ void CBoat::ProcessControl() {
                                      m_vecFrictionMoveSpeed.y * m_matrix.up.y +
                                      m_vecFrictionMoveSpeed.z * m_matrix.up.z);
                     if (m_vehType != 2) {
-                        if (FUN_00285fa0(FUN_002852a8(0)) != 0) {
+                        if (FUN_00285fa0(GetPad(0)) != 0) {
                             steerLoss *= 0.5f;
                         }
                     }
@@ -3024,7 +3024,7 @@ void CBoat::ProcessControl() {
                     }
                 }
 
-                CColModel* colModel = reinterpret_cast<CBaseModelInfo*>(D_00486518[m_nModelIndex])->GetColModel();
+                CColModel* colModel = reinterpret_cast<CBaseModelInfo*>(ms_modelInfoPtrs[m_nModelIndex])->GetColModel();
                 f32 boundMinY = colModel->m_boundBox.m_vecMin.y * boatHandling->m_fThrustY;
                 f32 boundMinZ = colModel->m_boundBox.m_vecMin.z * boatHandling->m_fThrustZ;
                 CVectorPad propeller;
@@ -3142,27 +3142,27 @@ void CBoat::ProcessControl() {
 
                         if (!onLand) {
                             if (m_fGasPedal < 0.0f) {
-                                FUN_00347d20(D_004CD110 * -forceX,
-                                             D_004CD110 * -forceY,
-                                             D_004CD110 * -forceZ, this);
+                                FUN_00347d20(ms_fTimeStep * -forceX,
+                                             ms_fTimeStep * -forceY,
+                                             ms_fTimeStep * -forceZ, this);
                             } else {
-                                FUN_00347d20(D_004CD110 * forceX,
-                                             D_004CD110 * forceY,
-                                             D_004CD110 * forceZ, this);
+                                FUN_00347d20(ms_fTimeStep * forceX,
+                                             ms_fTimeStep * forceY,
+                                             ms_fTimeStep * forceZ, this);
                             }
 
                             f32 thrustAppZ = boatHandling->m_fThrustAppZ;
                             if (dotForward > 0.0f) {
-                                FUN_00347e78(D_004CD110 * turnForceX,
-                                             D_004CD110 * turnForceY,
-                                             D_004CD110 * turnForceZ,
+                                FUN_00347e78(ms_fTimeStep * turnForceX,
+                                             ms_fTimeStep * turnForceY,
+                                             ms_fTimeStep * turnForceZ,
                                              propeller.x - thrustAppZ * m_matrix.at.x,
                                              propeller.y - thrustAppZ * m_matrix.at.y,
                                              propeller.z - thrustAppZ * m_matrix.at.z, this);
                             } else {
-                                FUN_00347e78(D_004CD110 * -turnForceX,
-                                             D_004CD110 * -turnForceY,
-                                             D_004CD110 * -turnForceZ,
+                                FUN_00347e78(ms_fTimeStep * -turnForceX,
+                                             ms_fTimeStep * -turnForceY,
+                                             ms_fTimeStep * -turnForceZ,
                                              propeller.x - thrustAppZ * m_matrix.at.x,
                                              propeller.y - thrustAppZ * m_matrix.at.y,
                                              propeller.z - thrustAppZ * m_matrix.at.z, this);
@@ -3172,9 +3172,9 @@ void CBoat::ProcessControl() {
                                                m_matrix.right.y * turnForceY +
                                                m_matrix.right.z * turnForceZ) *
                                              handling->m_fTractionMultiplier;
-                            FUN_00347e78(D_004CD110 * rightForce * m_matrix.right.x,
-                                         D_004CD110 * rightForce * m_matrix.right.y,
-                                         D_004CD110 * rightForce * m_matrix.right.z,
+                            FUN_00347e78(ms_fTimeStep * rightForce * m_matrix.right.x,
+                                         ms_fTimeStep * rightForce * m_matrix.right.y,
+                                         ms_fTimeStep * rightForce * m_matrix.right.z,
                                          m_matrix.at.x, m_matrix.at.y,
                                          m_matrix.at.z, this);
                         } else {
@@ -3185,9 +3185,9 @@ void CBoat::ProcessControl() {
                             if (forceZ < 0.0f) {
                                 forceZ = 0.0f;
                             }
-                            FUN_00347d20(D_004CD110 * forceX,
-                                         D_004CD110 * forceY,
-                                         D_004CD110 * forceZ, this);
+                            FUN_00347d20(ms_fTimeStep * forceX,
+                                         ms_fTimeStep * forceY,
+                                         ms_fTimeStep * forceZ, this);
                         }
 
                         f32 jetX = forceX * -0.04f;
@@ -3199,12 +3199,12 @@ void CBoat::ProcessControl() {
                                     TheCamera.Cams[TheCamera.ActiveCam].Mode == 1 ||
                                     TheCamera.WhoIsInControlOfTheCamera == 3;
                                 CColModel* playerModel =
-                                    reinterpret_cast<CBaseModelInfo*>(D_00486518[m_nModelIndex])->GetColModel();
+                                    reinterpret_cast<CBaseModelInfo*>(ms_modelInfoPtrs[m_nModelIndex])->GetColModel();
                                 volatile f32 sternY = playerModel->m_boundBox.m_vecMin.y;
                                 (void)cameraSpecial;
                                 (void)sternY;
                             } else if (FUN_003c42c0(this) != 0 &&
-                                       ((((u32)m_nRandomSeed + D_004CD124) & 1) != 0) &&
+                                       ((((u32)m_nRandomSeed + m_FrameCounter) & 1) != 0) &&
                                        FUN_0036f130(&propellerWorld) <
                                            D_006F4CA0 * D_006F4CA0 * 4900.0f) {
                                 jetX *= 3.5f;
@@ -3212,15 +3212,15 @@ void CBoat::ProcessControl() {
                                 jetZ = 0.015f;
                                 propellerWorld.z += 0.5f;
                                 CVectorPad jetDir(jetX, jetY, jetZ);
-                                f32 r1 = FUN_004080b8();
-                                f32 r2 = FUN_004080b8();
+                                f32 r1 = RandFloat01();
+                                f32 r2 = RandFloat01();
                                 FUN_001e9078(1.25f, 0x2D, &propellerWorld, &jetDir, 0,
                                              &jetColor, (s32)(r1 * 5.0f),
                                              (s32)(r2 * 90.0f), 1);
                                 CVectorPad scaledJet(jetX * 0.75f, jetY * 0.75f,
                                                      jetZ * 0.75f);
-                                f32 r3 = FUN_004080b8();
-                                f32 r4 = FUN_004080b8();
+                                f32 r3 = RandFloat01();
+                                f32 r4 = RandFloat01();
                                 FUN_001e9078(0.5f, 0x2C, &propellerWorld, &scaledJet, 0,
                                              &splashColor, (s32)(r3 * 30.0f),
                                              (s32)(r4 * 45.0f), 3);
@@ -3250,15 +3250,15 @@ void CBoat::ProcessControl() {
                         f32 slowX = m_matrix.right.x * rightForce * propellerDepth;
                         f32 slowY = m_matrix.right.y * rightForce * propellerDepth;
                         f32 slowZ = m_matrix.right.z * rightForce * propellerDepth;
-                        FUN_00347d20(D_004CD110 * slowX,
-                                     D_004CD110 * slowY,
-                                     D_004CD110 * slowZ, this);
-                        FUN_00347e78(D_004CD110 * slowX,
-                                     D_004CD110 * slowY,
-                                     D_004CD110 * slowZ,
+                        FUN_00347d20(ms_fTimeStep * slowX,
+                                     ms_fTimeStep * slowY,
+                                     ms_fTimeStep * slowZ, this);
+                        FUN_00347e78(ms_fTimeStep * slowX,
+                                     ms_fTimeStep * slowY,
+                                     ms_fTimeStep * slowZ,
                                      propeller.x, propeller.y, propeller.z, this);
                         f32 steerForce = ((rightForce * 0.75f) / steerFactor) *
-                                         maxf_ps2(D_004CD110, 0.5f);
+                                         maxf_ps2(ms_fTimeStep, 0.5f);
                         FUN_00347e78(steerForce * m_matrix.right.x,
                                      steerForce * m_matrix.right.y,
                                      steerForce * m_matrix.right.z,
@@ -3275,20 +3275,20 @@ void CBoat::ProcessControl() {
             f32 dotRight = m_vecFrictionMoveSpeed.x * rightX +
                            m_vecFrictionMoveSpeed.y * rightY;
             f32 impulse = -(handling->m_fSuspensionBias * m_fMass * 0.1f *
-                            m_fVolumeUnderWater * dotRight * D_004CD110);
+                            m_fVolumeUnderWater * dotRight * ms_fTimeStep);
             f32 dirX = rightX + 0.3f * m_matrix.up.x;
             f32 dirY = rightY + 0.3f * rightX;
             FUN_00347d20(impulse * dirX, impulse * dirY, 0.0f, this);
         }
 
         if (m_nEntityStatus == STATUS_PLAYER) {
-            if (FUN_00285fa0(FUN_002852a8(0)) != 0 && m_vehType != 2) {
+            if (FUN_00285fa0(GetPad(0)) != 0 && m_vehType != 2) {
                 f32 forwardSpeed = m_vecFrictionMoveSpeed.x * m_matrix.up.x +
                                    m_vecFrictionMoveSpeed.y * m_matrix.up.y +
                                    m_vecFrictionMoveSpeed.z * m_matrix.up.z;
                 if (forwardSpeed > 0.0f) {
                     f32 impulse = -handling->m_fSuspensionLowerLimit * forwardSpeed *
-                                  m_fMass * 0.1f * m_fVolumeUnderWater * D_004CD110;
+                                  m_fMass * 0.1f * m_fVolumeUnderWater * ms_fTimeStep;
                     FUN_00347d20(impulse * m_matrix.up.x,
                                  impulse * m_matrix.up.y,
                                  impulse * m_matrix.up.z, this);
@@ -3315,7 +3315,7 @@ void CBoat::ProcessControl() {
                 clampedSpeed.y = lowerY;
             }
         }
-        FUN_003562c0(this, &clampedSpeed);
+        SetFrictionMoveSpeed(this, &clampedSpeed);
 
         if (bBoatInWater && !onLand && !separateTurnForce) {
             ApplyWaterResistance();
@@ -3332,7 +3332,7 @@ void CBoat::ProcessControl() {
                     if (fwdSpeed2D < 0.2f) {
                         scale = (fwdSpeed2D - 0.1f) * 10.0f;
                     }
-                    if (FUN_00285fa0(FUN_002852a8(0)) == 0) {
+                    if (FUN_00285fa0(GetPad(0)) == 0) {
                         turnResZ -= m_vecUnk450.x * scale * 0.09f;
                     } else {
                         turnResZ += scale * 0.09f;
@@ -3343,9 +3343,9 @@ void CBoat::ProcessControl() {
                         turnResZ = 0.99f;
                     }
                 }
-                f32 fx = FUN_0044aa28(turnResX, D_004CD110);
-                f32 fy = FUN_0044aa28(boatHandling->m_vecTurnRes.y, D_004CD110);
-                f32 fz = FUN_0044aa28(turnResZ, D_004CD110);
+                f32 fx = FUN_0044aa28(turnResX, ms_fTimeStep);
+                f32 fy = FUN_0044aa28(boatHandling->m_vecTurnRes.y, ms_fTimeStep);
+                f32 fz = FUN_0044aa28(turnResZ, ms_fTimeStep);
                 CVectorPad turnSpeed = m_vecMoveSpeed;
                 f32 localX = m_matrix.right.x * turnSpeed.x +
                              m_matrix.right.y * turnSpeed.y +
@@ -3375,14 +3375,14 @@ void CBoat::ProcessControl() {
         if (!onLand && bBoatInWater && m_matrix.at.z > 0.0f) {
             f32 splash = (f32)deltaVolume * boatHandling->m_fWaveAudioMult;
             if (200.0f < splash) {
-                FUN_002fa458(splash, 1.0f, D_00520D60, m_audioEntityId, 0x18);
+                DMAudio_PlayOneShot(splash, 1.0f, DMAudio, m_audioEntityId, 0x18);
                 if (m_nEntityStatus == STATUS_PLAYER && 200 < deltaVolume) {
                     f32 strength = ((f32)deltaVolume * 400.0f) / m_fMass + 100.0f;
                     if (strength > 250.0f) {
                         strength = 250.0f;
                     }
                     u32 freq = (u32)(s32)strength & 0xFF;
-                    FUN_00283908(FUN_002852a8(0),
+                    FUN_00283908(GetPad(0),
                                  (s16)((40000 / (s32)freq) / 3), freq);
                 }
             }
@@ -3411,16 +3411,16 @@ void CBoat::ProcessControl() {
         m_fPrevVolumeUnderWater = volume;
     }
 
-    if (m_nModelIndex == 0x116 && D_004CD110 > 0.0f) {
+    if (m_nModelIndex == 0x116 && ms_fTimeStep > 0.0f) {
         f32 speed = m_fMovingSpeed;
         if (m_nEntityStatus == STATUS_PLAYER) {
             if (speed < 0.22f) {
-                m_fMovingSpeed = speed + D_004CD110 * 0.001f;
+                m_fMovingSpeed = speed + ms_fTimeStep * 0.001f;
             }
             FUN_003ea6c8(-9999.99f, -9999.99f, -9999.99f, -9999.99f, this, 3);
         } else {
-            if (D_004CD110 * 0.0005f < speed) {
-                m_fMovingSpeed = speed - D_004CD110 * 0.0005f;
+            if (ms_fTimeStep * 0.0005f < speed) {
+                m_fMovingSpeed = speed - ms_fTimeStep * 0.0005f;
             } else {
                 m_fMovingSpeed = 0.0f;
             }
@@ -3435,7 +3435,7 @@ void CBoat::ProcessControl() {
         velocity.y = 0.0f;
         velocity.z = m_vecFrictionMoveSpeed.z;
         velocity.pad = m_vecFrictionMoveSpeed.pad;
-        FUN_003562c0(this, &velocity);
+        SetFrictionMoveSpeed(this, &velocity);
 
         if (m_fOrientation == -9999.99f) {
             f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
@@ -3492,7 +3492,7 @@ void CBoat::UpdateSkimmerBuoyancy(s32 applyForces) {
                 speedSq = 0.1f;
             }
             f32 scale = -(steerX * m_fTurnMass * boatHandling->m_vecMoveRes.x * speedSq) *
-                        D_004CD110;
+                        ms_fTimeStep;
             CVectorPad point;
             point.x = m_vecTurnSpeedAvg.x + m_matrix.up.x;
             point.y = m_vecTurnSpeedAvg.y + m_matrix.up.y;
@@ -3512,7 +3512,7 @@ void CBoat::UpdateSkimmerBuoyancy(s32 applyForces) {
                 speedSq = 0.1f;
             }
             f32 scale = -(steerX * m_fTurnMass * boatHandling->m_vecMoveRes.y * speedSq) *
-                        D_004CD110;
+                        ms_fTimeStep;
             CVectorPad point;
             point.x = m_vecTurnSpeedAvg.x + m_matrix.up.x;
             point.y = m_vecTurnSpeedAvg.y + m_matrix.up.y;
@@ -3535,7 +3535,7 @@ void CBoat::UpdateSkimmerBuoyancy(s32 applyForces) {
         if (speedSq > 0.1f) {
             speedSq = 0.1f;
         }
-        f32 scale = -(steerY * m_fTurnMass * moveResZ * speedSq * 0.01f) * D_004CD110;
+        f32 scale = -(steerY * m_fTurnMass * moveResZ * speedSq * 0.01f) * ms_fTimeStep;
         CVectorPad point;
         point.x = m_vecTurnSpeedAvg.x + m_matrix.up.x;
         point.y = m_vecTurnSpeedAvg.y + m_matrix.up.y;
@@ -3552,7 +3552,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3150);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CBoat::Teleport)
 void CBoat::Teleport(const CVectorPad& pos) {
-    FUN_0018fa50(this, 2);
+    CWorld_Remove(this, 2);
     SetPosn(pos.x, pos.y, pos.z);
     CVectorPad savedPos = m_matrix.pos;
     m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
@@ -3564,7 +3564,7 @@ void CBoat::Teleport(const CVectorPad& pos) {
     m_vecMoveSpeed.y = 0.0f;
     m_vecMoveSpeed.z = 0.0f;
     m_vecMoveSpeed.pad = savedPos.pad;
-    FUN_0018f8f8(this);
+    CWorld_Add(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3498);
@@ -3616,7 +3616,7 @@ void CBoat::ApplyWaterResistance() {
         magic *= 0.97f;
     }
 
-    f32 halfTimeStep = D_004CD110 * 0.5f;
+    f32 halfTimeStep = ms_fTimeStep * 0.5f;
     f32 fx = FUN_0044aa28(magic * factorX, halfTimeStep);
     f32 fy = FUN_0044aa28(magic * boatHandling->m_vecMoveRes.y, halfTimeStep);
     f32 fz = FUN_0044aa28(magic * factorZ, halfTimeStep);
@@ -3666,16 +3666,16 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     }
 
     CVectorPad launchSpeed;
-    launchSpeed.x = m_vecFrictionMoveSpeed.x + FUN_004080b8() * 0.26f - 0.13f;
-    launchSpeed.y = m_vecFrictionMoveSpeed.y + FUN_004080b8() * 0.26f - 0.13f;
+    launchSpeed.x = m_vecFrictionMoveSpeed.x + RandFloat01() * 0.26f - 0.13f;
+    launchSpeed.y = m_vecFrictionMoveSpeed.y + RandFloat01() * 0.26f - 0.13f;
     launchSpeed.z = m_vecFrictionMoveSpeed.z + 0.2f;
     launchSpeed.pad = 0.0f;
     SetFrictionMoveSpeed(launchSpeed);
 
     CVectorPad moveSpeed;
-    moveSpeed.x = m_vecMoveSpeed.x + FUN_004080b8() * 0.26f - 0.13f;
-    moveSpeed.y = m_vecMoveSpeed.y + FUN_004080b8() * 0.26f - 0.13f;
-    moveSpeed.z = m_vecMoveSpeed.z + FUN_004080b8() * 0.26f - 0.13f;
+    moveSpeed.x = m_vecMoveSpeed.x + RandFloat01() * 0.26f - 0.13f;
+    moveSpeed.y = m_vecMoveSpeed.y + RandFloat01() * 0.26f - 0.13f;
+    moveSpeed.z = m_vecMoveSpeed.z + RandFloat01() * 0.26f - 0.13f;
     m_vecMoveSpeed = moveSpeed;
 
     m_fHealth = 0.0f;
@@ -3700,7 +3700,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
                 gTimeCycle->m_fCurrentDirectionalGreen * 0.5f;
     f32 blue = gTimeCycle->m_fCurrentAmbientBlue_Obj +
                gTimeCycle->m_fCurrentDirectionalBlue * 0.5f;
-    s32 alpha = static_cast<s32>((FUN_00443bc8(FUN_00408058(), 0x20) << 1) >> 32) + 0x80;
+    s32 alpha = static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 0x20) << 1) >> 32) + 0x80;
     u32 color = (static_cast<u32>(static_cast<s32>(red * 114.75f)) & 0xFF) |
                 ((static_cast<u32>(static_cast<s32>(green * 114.75f)) & 0xFF) << 8) |
                 ((static_cast<u32>(static_cast<s32>(blue * 114.75f)) & 0xFF) << 16) |
@@ -3710,7 +3710,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     CVectorPad smokeVel;
     smokeVel.x = 0.0f;
     smokeVel.y = 0.0f;
-    smokeVel.z = FUN_004080b8() * 0.3f + 0.15f;
+    smokeVel.z = RandFloat01() * 0.3f + 0.15f;
     smokeVel.pad = 0.0f;
     FUN_00228f38(0.0f, 7, &smokePos, &smokeVel, 0x4B, &color, 1);
 
@@ -3734,7 +3734,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     smokePos2.z = smokePos.z - sideOffset.z;
     FUN_00228f38(0.0f, 7, &smokePos2, &smokeVel, 0x4B, &color, 1);
 
-    FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0xA5);
+    DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0xA5);
 
     u32 effectColor = 0;
     if (fireTime != 0 && m_snTimeInMilliseconds >= fireTime) {
@@ -3747,8 +3747,8 @@ void CBoat::BlowUpCar(CEntity* culprit) {
             firePos.z += 1.0f;
             for (s32 i = 0; i < 3; i++) {
                 CVectorPad p = firePos;
-                p.x += -2.5f + 5.0f * FUN_004080b8();
-                p.y += -2.5f + 5.0f * FUN_004080b8();
+                p.x += -2.5f + 5.0f * RandFloat01();
+                p.y += -2.5f + 5.0f * RandFloat01();
                 CVectorPad vel;
                 vel.x = 0.0f;
                 vel.y = 0.0f;
@@ -3844,7 +3844,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     obj->m_matrix.pos.x += dist.x;
     obj->m_matrix.pos.y += dist.y;
     obj->m_matrix.pos.z += dist.z;
-    FUN_0018f8f8(obj);
+    CWorld_Add(obj);
 
     atomic = NULL;
     RwFrameForAllObjects(movingNode, BoatWingObjectCB, &atomic);
@@ -3862,11 +3862,11 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
     CPed* targetPed = NULL;
 
     if (m_vehType != 2) {
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
         s32 anim = FUN_00346898(this, 0);
-        task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
+        task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
         FUN_00219418(ped, task);
         FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
         return;
@@ -3877,10 +3877,10 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
             CPed* driver = m_pDriver;
             if (driver->m_nPedState == 0x37 &&
                 (driver->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                task = FUN_00225148(6.0f, D_0048F048, ped->m_pRwObject, m_nUnk460, 0xC4);
+                task = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject, m_nUnk460, 0xC4);
                 FUN_00219418(ped, task);
                 FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
                 targetPed = m_pDriver;
@@ -3900,16 +3900,16 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
             if (driver->m_nPedState == 0x37 &&
                 (driver->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
                 if (door == 2) {
-                    if (D_0048F048 == NULL) {
+                    if (gAnimManager == NULL) {
                         FUN_0046fe00();
                     }
-                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x76);
+                    task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x76);
                     FUN_00219418(ped, task);
                 } else {
-                    if (D_0048F048 == NULL) {
+                    if (gAnimManager == NULL) {
                         FUN_0046fe00();
                     }
-                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x77);
+                    task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
                     FUN_00219418(ped, task);
                 }
                 FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
@@ -3923,19 +3923,19 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
         {
             if (FUN_003f3968(this, 0) == NULL) {
                 if (door == 4) {
-                    if (D_0048F048 == NULL) {
+                    if (gAnimManager == NULL) {
                         FUN_0046fe00();
                     }
                     s32 anim = FUN_00346898(this, 1);
-                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
+                    task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
                     FUN_00219418(ped, task);
                     goto passenger_null_attach;
                 } else {
-                    if (D_0048F048 == NULL) {
+                    if (gAnimManager == NULL) {
                         FUN_0046fe00();
                     }
                     s32 anim = FUN_00346898(this, 0);
-                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
+                    task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
                     FUN_00219418(ped, task);
                 }
             passenger_null_attach:
@@ -3943,16 +3943,16 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
             } else if (static_cast<CPed*>(FUN_003f3968(this, 0))->m_nPedState == 0x37 &&
                        (static_cast<CPed*>(FUN_003f3968(this, 0))->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
                 if (door == 4) {
-                    if (D_0048F048 == NULL) {
+                    if (gAnimManager == NULL) {
                         FUN_0046fe00();
                     }
-                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x76);
+                    task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x76);
                     FUN_00219418(ped, task);
                 } else {
-                    if (D_0048F048 == NULL) {
+                    if (gAnimManager == NULL) {
                         FUN_0046fe00();
                     }
-                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x77);
+                    task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
                     FUN_00219418(ped, task);
                 }
                 FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
@@ -3965,10 +3965,10 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
         }
     } else {
         if (ped->m_vehDoor == 0x14) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            task = FUN_00225148(6.0f, D_0048F048, ped->m_pRwObject, m_nUnk460, 0xC4);
+            task = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject, m_nUnk460, 0xC4);
             goto assign_2fd838;
         }
         if (door == 2 || door == 4) {
@@ -3978,24 +3978,24 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
     }
 
 shared_anim_index1:
-    if (D_0048F048 == NULL) {
+    if (gAnimManager == NULL) {
         FUN_0046fe00();
     }
     {
         s32 anim = FUN_00346898(this, 1);
-        task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
+        task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
     }
 assign_2fd838:
     FUN_00219418(ped, task);
     goto attach_2fd838;
 
 shared_anim_index0:
-    if (D_0048F048 == NULL) {
+    if (gAnimManager == NULL) {
         FUN_0046fe00();
     }
     {
         s32 anim = FUN_00346898(this, 0);
-        task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
+        task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
     }
     FUN_00219418(ped, task);
 
@@ -4008,7 +4008,7 @@ tail:
         if (FUN_0020c320(targetPed) != 0) {
             FUN_00307550(targetPed, ped);
         }
-        if (ped->m_nPedType == 6 && targetPed == static_cast<CPed*>(FUN_0024a430()) &&
+        if (ped->m_nPedType == 6 && targetPed == static_cast<CPed*>(FindPlayerPed()) &&
             m_vehType == 6) {
             ped->m_nUnk91C = 1;
         }
@@ -4281,8 +4281,8 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
         return;
     }
     if (m_nEntityStatus != STATUS_PLAYER && m_bOnlyDamagedByPlayer &&
-        m_pDamageEntity != static_cast<CEntity*>(FUN_0024a430()) &&
-        m_pDamageEntity != static_cast<CEntity*>(FUN_0024a2d0())) {
+        m_pDamageEntity != static_cast<CEntity*>(FindPlayerPed()) &&
+        m_pDamageEntity != static_cast<CEntity*>(FindPlayerVehicle())) {
         return;
     }
 
@@ -4309,7 +4309,7 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
                     damage *= 0.5f;
                 }
 
-                if (static_cast<void*>(this) == FUN_0024a2d0()) {
+                if (static_cast<void*>(this) == FindPlayerVehicle()) {
                     f32 scale = m_bTakeLessDamage ? 0.16666667f : 0.5f;
                     m_fHealth -= (damage - 25.0f) * scale;
                 } else {
@@ -4320,13 +4320,13 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
                     m_fHealth -= (damage - 25.0f) * scale;
 
                     if (m_bIsLawEnforcer &&
-                        FUN_0024a2d0() != NULL &&
-                        m_pDamageEntity == static_cast<CEntity*>(FUN_0024a2d0()) &&
+                        FindPlayerVehicle() != NULL &&
+                        m_pDamageEntity == static_cast<CEntity*>(FindPlayerVehicle()) &&
                         m_nEntityStatus != STATUS_ABANDONED &&
                         m_vecFrictionMoveSpeed.MagnitudeSqr() <=
-                            static_cast<CVehicle*>(FUN_0024a2d0())->m_vecFrictionMoveSpeed.MagnitudeSqr() &&
-                        static_cast<CVehicle*>(FUN_0024a2d0())->m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.1f) {
-                        FUN_002379e0(FUN_0024a430(), 1);
+                            static_cast<CVehicle*>(FindPlayerVehicle())->m_vecFrictionMoveSpeed.MagnitudeSqr() &&
+                        static_cast<CVehicle*>(FindPlayerVehicle())->m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.1f) {
+                        FUN_002379e0(FindPlayerPed(), 1);
                     }
                 }
 
@@ -4403,18 +4403,18 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
             CVectorPad flameVel;
             flameVel.x = 0.0f;
             flameVel.y = 0.0f;
-            flameVel.z = FUN_004080b8() * 0.07875f + 0.01125f;
+            flameVel.z = RandFloat01() * 0.07875f + 0.01125f;
             flameVel.pad = 0.0f;
             FUN_001e9040(0.9f, 0x1B, &smokePos, &flameVel, 0, 0, 0, 0, 0);
 
             CVectorPad smokePos2 = smokePos;
-            smokePos2.x += FUN_004080b8() * 1.125f - 0.5625f;
-            smokePos2.y += FUN_004080b8() * 1.125f - 0.5625f;
-            smokePos2.z += FUN_004080b8() * 1.6875f + 0.5625f;
+            smokePos2.x += RandFloat01() * 1.125f - 0.5625f;
+            smokePos2.y += RandFloat01() * 1.125f - 0.5625f;
+            smokePos2.z += RandFloat01() * 1.6875f + 0.5625f;
             CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
             FUN_001e9040(0.0f, 0x38, &smokePos2, &zeroVel, 0, 0, 0, 0, 0);
 
-            m_fDamage += static_cast<f32>(FUN_0030c984(D_004CD110 * 20.0f));
+            m_fDamage += static_cast<f32>(FloatToInt(ms_fTimeStep * 20.0f));
             if (m_fDamage > 5000.0f) {
                 typedef void (*BlowUpCarVirtualFn)(CBoat*, CEntity*, s32);
                 union {
@@ -4427,7 +4427,7 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
         }
 
         if (speedSq < 0.25f &&
-            ((static_cast<u64>(m_nRandomSeed) + static_cast<u32>(D_004CD124)) & 1) != 0) {
+            ((static_cast<u64>(m_nRandomSeed) + static_cast<u32>(m_FrameCounter)) & 1) != 0) {
             FUN_001e9040(0.0f, 0x21, &smokePos, &smokeDir, 0, 0, 0, 0, 0);
         }
         if (speedSq < 0.25f && m_fHealth <= 390.0f) {
@@ -4449,16 +4449,16 @@ INCLUDE_ASM("asm/nonmatchings/world2", func_001A6250);
 void SetAmbientColourRGB(const f32* col) __asm__("FUN_001a6258");
 void SetAmbientColourRGB(const f32* col) {
     const f32 scale = D_004864F8 * 255.0f;
-    s32 red = FUN_0030c984(col[0] * scale);
-    s32 green = FUN_0030c984(col[1] * scale);
-    s32 blue = FUN_0030c984(col[2] * scale);
+    s32 red = FloatToInt(col[0] * scale);
+    s32 green = FloatToInt(col[1] * scale);
+    s32 blue = FloatToInt(col[2] * scale);
     D_004E5C08 = red * 0x10000 + green * 0x100 + blue;
 }
 #else
 void FUN_001a6258(f32* col) {
-    s32 r = FUN_0030c984(col[0] * (D_004864F8 * 255.0f));
-    s32 g = FUN_0030c984(col[1] * (D_004864F8 * 255.0f));
-    s32 b = FUN_0030c984(col[2] * (D_004864F8 * 255.0f));
+    s32 r = FloatToInt(col[0] * (D_004864F8 * 255.0f));
+    s32 g = FloatToInt(col[1] * (D_004864F8 * 255.0f));
+    s32 b = FloatToInt(col[2] * (D_004864F8 * 255.0f));
     D_004E5C08 = r * 0x10000 + g * 0x100 + b;
 }
 #endif
@@ -4581,14 +4581,14 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6310);
 // Logic-verified against SLUS_215.90 (LightsCreate)
 void LightsCreate(void) {
     RwRGBAReal col;
-    D_004864D0 = FUN_0022c010(FUN_002bd148(sizeof(CWorld2Light)), 1);
+    D_004864D0 = FUN_0022c010(AllocMemory(sizeof(CWorld2Light)), 1);
     World2Light(D_004864D0)->m_nFlags = 1;
     col.red = 0.25f;
     col.green = 0.25f;
     col.blue = 0.2f;
     World2Light(D_004864D0)->m_color = col;
 
-    D_004864D4 = FUN_0022c010(FUN_002bd148(sizeof(CWorld2Light)), 0);
+    D_004864D4 = FUN_0022c010(AllocMemory(sizeof(CWorld2Light)), 0);
     World2Light(D_004864D4)->m_nFlags = 1;
     col.red = 1.0f;
     col.green = 0.85f;
@@ -4604,7 +4604,7 @@ void LightsCreate(void) {
     FUN_001b4918(160.0f, frame, dir, 1);
 
     for (s32 i = 0; i < 3; i++) {
-        D_004864D8[i] = FUN_0022c010(FUN_002bd148(sizeof(CWorld2Light)), 0);
+        D_004864D8[i] = FUN_0022c010(AllocMemory(sizeof(CWorld2Light)), 0);
         World2Light(D_004864D8[i])->m_nFlags = 0;
         col.red = 1.0f;
         col.green = 0.5f;
@@ -4848,15 +4848,15 @@ void SetAmbientLightRenderState(u8* light, void* renderData) {
         return;
     }
     RwRGBAReal& col = World2Light(light)->m_color;
-    u32 b = static_cast<u32>(FUN_0030c984(col.blue * 255.0f));
-    u32 g = static_cast<u32>(FUN_0030c984(col.green * 255.0f));
-    u32 r = static_cast<u32>(FUN_0030c984(col.red * 255.0f));
+    u32 b = static_cast<u32>(FloatToInt(col.blue * 255.0f));
+    u32 g = static_cast<u32>(FloatToInt(col.green * 255.0f));
+    u32 r = static_cast<u32>(FloatToInt(col.red * 255.0f));
     CWorld2RenderManager* mgr =
         static_cast<CWorld2RenderManager*>(FUN_00265880());
     u32 pipeline = mgr->m_nPipeline;
-    r = static_cast<u32>(FUN_0030c984(static_cast<f32>(r) * 1.6f));
-    g = static_cast<u32>(FUN_0030c984(static_cast<f32>(g) * 1.6f));
-    b = static_cast<u32>(FUN_0030c984(static_cast<f32>(b) * 1.6f));
+    r = static_cast<u32>(FloatToInt(static_cast<f32>(r) * 1.6f));
+    g = static_cast<u32>(FloatToInt(static_cast<f32>(g) * 1.6f));
+    b = static_cast<u32>(FloatToInt(static_cast<f32>(b) * 1.6f));
     if (r > 0xFF) r = 0xFF;
     if (g > 0xFF) g = 0xFF;
     if (b > 0xFF) b = 0xFF;
@@ -4876,9 +4876,9 @@ void SetDirectionalLightRenderState(u8* light, u8 index, void* renderData) {
     CMatrix* frameMatrix = static_cast<CMatrix*>(FUN_001b50b0(pLight->m_pFrame));
     CVectorPad& at = frameMatrix->at;
     RwRGBAReal& col = pLight->m_color;
-    u32 b = static_cast<u32>(FUN_0030c984(col.blue * 255.0f));
-    u32 g = static_cast<u32>(FUN_0030c984(col.green * 255.0f));
-    u32 r = static_cast<u32>(FUN_0030c984(col.red * 255.0f));
+    u32 b = static_cast<u32>(FloatToInt(col.blue * 255.0f));
+    u32 g = static_cast<u32>(FloatToInt(col.green * 255.0f));
+    u32 r = static_cast<u32>(FloatToInt(col.red * 255.0f));
     if (b > 0xFF) b = 0xFF;
     if (r > 0xFF) r = 0xFF;
     if (g > 0xFF) g = 0xFF;
@@ -4938,9 +4938,9 @@ void RenderAtomicLighting(u8* atomic, void* renderData) {
                 static_cast<CWorld2RenderManager*>(FUN_00265880());
             FUN_001cece8(mgr->m_pRenderState, r, g, b, 1, 1);
         }
-        s32 r = FUN_0030c984(D_004E5BB8.red * 255.0f);
-        s32 g = FUN_0030c984(D_004E5BB8.green * 255.0f);
-        s32 b = FUN_0030c984(D_004E5BB8.blue * 255.0f);
+        s32 r = FloatToInt(D_004E5BB8.red * 255.0f);
+        s32 g = FloatToInt(D_004E5BB8.green * 255.0f);
+        s32 b = FloatToInt(D_004E5BB8.blue * 255.0f);
         CWorld2RenderManager* mgr =
             static_cast<CWorld2RenderManager*>(FUN_00265880());
         FUN_001ced88(mgr->m_pRenderState,

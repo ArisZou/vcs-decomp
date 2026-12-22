@@ -48,19 +48,19 @@ extern "C" {
     extern CFerrisWheelModels* gSpecialModels __asm__("D_0048A040");
     extern s32 D_004873F0;
     extern const char D_004A5128[];
-    extern f32 D_004CD110;
-    extern CMatrix D_006F44D0;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern CMatrix TheCamera __asm__("D_006F44D0");
     extern CWorldLevel* D_0048F4F8;
 
     void FUN_003cb900(s32 mi, s32 flags, const char* name);
     s32 FUN_003cba78(s32 mi);
     void FUN_003cbeb8(s32 mi);
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
-    void FUN_0018f8f8(void* ent);
-    void FUN_0018fa50(void* ent, s32 arg);
+    void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
+    void CWorld_Remove(void* ent, s32 arg) __asm__("FUN_0018fa50");
     void FUN_003c3208(CEntity* ent);
     void FUN_00347740(void* ent);
-    void FUN_003562c0(void* ent, CVector* speed);
+    void SetFrictionMoveSpeed(void* ent, CVector* speed) __asm__("FUN_003562c0");
     void FUN_00471458(void);
     f32 FUN_0044a8e8(f32 x, f32 y);
     void* FUN_00131380(u32 size);
@@ -149,9 +149,9 @@ void FerrisWheel_Update(void) {
         return;
     }
 
-    f32 dx = D_006F44D0.pos.x - D_00486020->m_matrix.pos.x;
-    f32 dy = D_006F44D0.pos.y - D_00486020->m_matrix.pos.y;
-    f32 dz = D_006F44D0.pos.z - D_00486020->m_matrix.pos.z;
+    f32 dx = TheCamera.pos.x - D_00486020->m_matrix.pos.x;
+    f32 dy = TheCamera.pos.y - D_00486020->m_matrix.pos.y;
+    f32 dz = TheCamera.pos.z - D_00486020->m_matrix.pos.z;
     f32 distSq = dx * dx + dy * dy + dz * dz;
     if (distSq > 90000.0f) {
         FerrisWheel_RemoveCabins();
@@ -162,7 +162,7 @@ void FerrisWheel_Update(void) {
     f32 swingImpulse = 0.0f;
     switch (D_00486030) {
     case 0:
-        D_00486024 += D_004CD110 * 0.02f * 0.01f;
+        D_00486024 += ms_fTimeStep * 0.02f * 0.01f;
         swingImpulse = D_00486034;
         if (D_00486024 >= 0.05f) {
             D_00486030 = 1;
@@ -205,9 +205,9 @@ void FerrisWheel_Update(void) {
     }
 
     if (D_0048602C > 0.0f) {
-        D_0048602C -= D_00486024 * D_004CD110 * 0.02f;
+        D_0048602C -= D_00486024 * ms_fTimeStep * 0.02f;
     }
-    f32 dAngle = D_00486024 * D_004CD110 * 0.02f;
+    f32 dAngle = D_00486024 * ms_fTimeStep * 0.02f;
     D_00486028 += dAngle;
     if (D_00486028 > 6.2831855f) {
         D_00486028 -= 6.2831855f;
@@ -296,7 +296,7 @@ void FerrisWheel_Update(void) {
                 f32 ang = D_0072D228[i];
                 f32 accel = ((D_0072D1F8[i] + swingImpulse) - ang * D_00486040) * D_00486044;
                 D_0072D1F8[i] = accel;
-                D_0072D228[i] = ang + accel * D_004CD110;
+                D_0072D228[i] = ang + accel * ms_fTimeStep;
 
                 f32 cabAng = D_00486028 + (f32)i * 0.5235988f;
                 f32 cc = FUN_0044a0e0(cabAng);
@@ -305,13 +305,13 @@ void FerrisWheel_Update(void) {
                 f32 ty = wy + cc * 0.0f + cs * radius;
                 f32 tz = wz - cs * 0.0f + cc * radius;
 
-                f32 dt = D_004CD110 > 1.0f ? D_004CD110 : 1.0f;
+                f32 dt = ms_fTimeStep > 1.0f ? ms_fTimeStep : 1.0f;
                 f32 invDt = 1.0f / dt;
                 CVector moveSpeed;
                 moveSpeed.x = (tx - cabin->m_matrix.pos.x) * invDt;
                 moveSpeed.y = (ty - cabin->m_matrix.pos.y) * invDt;
                 moveSpeed.z = (tz - cabin->m_matrix.pos.z) * invDt;
-                FUN_003562c0(cabin, &moveSpeed);
+                SetFrictionMoveSpeed(cabin, &moveSpeed);
                 cabin->SetPosn(tx, ty, tz);
 
                 CVectorPad savedPos = cabin->m_matrix.pos;
@@ -375,7 +375,7 @@ void FerrisWheel_CreateCabins(void) {
                     cabin->m_matrix.pos.x = pos.x;
                     cabin->m_matrix.pos.y = pos.y;
                     cabin->m_matrix.pos.z = pos.z;
-                    FUN_0018f8f8(cabin);
+                    CWorld_Add(cabin);
                     cabin->ObjectCreatedBy = 5;
                 }
             }
@@ -400,7 +400,7 @@ void FerrisWheel_RemoveCabins(void) {
         for (s32 i = 0; i < 12; i++) {
             D_0072D228[i] = 0.0f;
             D_0072D1F8[i] = 0.0f;
-            FUN_0018fa50(D_0072D258[i], 1);
+            CWorld_Remove(D_0072D258[i], 1);
             CObject* cabin = D_0072D258[i];
             D_004873F0 = 1;
             if (cabin != NULL) {
@@ -422,7 +422,7 @@ void FUN_00176680(void) {
         for (s32 i = 0; i < 12; i++) {
             D_0072D228[i] = 0.0f;
             D_0072D1F8[i] = 0.0f;
-            FUN_0018fa50(D_0072D258[i], 1);
+            CWorld_Remove(D_0072D258[i], 1);
             CObject* cabin = D_0072D258[i];
             D_004873F0 = 1;
             if (cabin != NULL) {

@@ -8,7 +8,7 @@ extern "C" {
     void FUN_0036aa30(CColTrianglePlane* plane, const s16* verts, const CColTriangle* tri);
     void FUN_00128e90(CColModel* model);
     void* FUN_002bd178(s32 size);
-    void FUN_002bd1a8(void* ptr);
+    void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void FUN_002bd1d8(void* ptr);
 }
 
@@ -52,7 +52,7 @@ void CColModel_Destruct(CColModel* self, s32 flags) {
     FUN_00288b98(self);
     CColModel_RemoveCollisionVolumes(self);
     if (flags & 1) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 #else
@@ -98,7 +98,7 @@ void FUN_002884f0(CColModel* self, s32 __in_chrg) {
     FUN_00288b98(self);
     FUN_00288c30(self);
     if (__in_chrg & 1) {
-        FUN_002bd1a8(self);
+        FreeMemory(self);
     }
 }
 } /* extern "C" */

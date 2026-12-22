@@ -29,11 +29,11 @@ struct RwIm3DVertexStub {
 
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern f32 D_004CD110;
-    extern u32 D_004CD124;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u32 D_004FE690;
     extern f32 D_00486120;
-    extern CPool* D_00487A94;
+    extern CPool* ms_pPedPool __asm__("D_00487A94");
     extern u8 D_0051D7D0[];
     extern CWaterCannon D_004E3A60[NUM_WATERCANNONS];
     extern u16 D_004E4150[12];
@@ -44,12 +44,12 @@ extern "C" {
     s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
     void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
     void FUN_002fc1f0(void);
-    CPed* FUN_0024a430(void);
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_001fbbf0(CPed* ped, f32* dir);
     void FUN_00347d20(f32 x, f32 y, f32 z, CPhysical* phys);
-    void FUN_003562c0(CPhysical* phys, const CVectorPad* vel);
+    void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* vel) __asm__("FUN_003562c0");
     void FUN_001e9040(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 e, s32 f, s32 g, s32 h, s32 i);
-    f32 FUN_004080b8(void);
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
 
     void CWaterCannon_Init(CWaterCannon* self) __asm__("FUN_001869e8");
     void CWaterCannon_Update_OncePerFrame(CWaterCannon* self, s16 index) __asm__("FUN_00186aa8");
@@ -104,10 +104,10 @@ void CWaterCannon_Update_OncePerFrame(CWaterCannon* self, s16 index) {
 
     for (s16 i = 0; i < NUM_SEGMENTPOINTS; i++) {
         if (self->m_abUsed[i]) {
-            self->m_avecVelocity[i].z += -WATERCANNON_GRAVITY * D_004CD110;
-            self->m_avecPos[i].x += self->m_avecVelocity[i].x * D_004CD110;
-            self->m_avecPos[i].y += self->m_avecVelocity[i].y * D_004CD110;
-            self->m_avecPos[i].z += self->m_avecVelocity[i].z * D_004CD110;
+            self->m_avecVelocity[i].z += -WATERCANNON_GRAVITY * ms_fTimeStep;
+            self->m_avecPos[i].x += self->m_avecVelocity[i].x * ms_fTimeStep;
+            self->m_avecPos[i].y += self->m_avecVelocity[i].y * ms_fTimeStep;
+            self->m_avecPos[i].z += self->m_avecVelocity[i].z * ms_fTimeStep;
         }
     }
 
@@ -120,7 +120,7 @@ void CWaterCannon_Update_OncePerFrame(CWaterCannon* self, s16 index) {
         }
     }
 
-    if (((index + D_004CD124) & 3) == 0) {
+    if (((index + m_FrameCounter) & 3) == 0) {
         CWaterCannon_PushPeds(self);
     }
 
@@ -169,7 +169,7 @@ void CWaterCannon_Render(CWaterCannon* self) {
     RwRenderStateSet(11, 1);
     RwRenderStateSet(1, D_004FE690);
 
-    D_00486120 += D_004CD110 * 0.02f * 6.0f;
+    D_00486120 += ms_fTimeStep * 0.02f * 6.0f;
     while (D_00486120 >= 1.0f) {
         D_00486120 -= 1.0f;
     }
@@ -289,10 +289,10 @@ void CWaterCannon_PushPeds(CWaterCannon* self) {
         }
     }
 
-    CPool* pool = D_00487A94;
+    CPool* pool = ms_pPedPool;
     for (s32 i = pool->m_nSize - 1; i != -1; i--) {
         CPed* ped = pool->GetSlot<CPed>(i);
-        if (ped == NULL || ped == FUN_0024a430()) {
+        if (ped == NULL || ped == FindPlayerPed()) {
             continue;
         }
 
@@ -314,7 +314,7 @@ void CWaterCannon_PushPeds(CWaterCannon* self) {
                     ped->m_nPedFlags0 &= ~1ULL;
 
                     CVectorPad moveSpeed;
-                    FUN_00347d20(0.0f, 0.0f, D_004CD110 + D_004CD110, ped);
+                    FUN_00347d20(0.0f, 0.0f, ms_fTimeStep + ms_fTimeStep, ped);
 
                     f32 vx = (ped->m_vecFrictionMoveSpeed.x + self->m_avecVelocity[j].x * 0.6f) * 0.5f;
                     f32 vy = (ped->m_vecFrictionMoveSpeed.y + self->m_avecVelocity[j].y * 0.6f) * 0.5f;
@@ -328,7 +328,7 @@ void CWaterCannon_PushPeds(CWaterCannon* self) {
                     moveSpeed.y = vy;
                     moveSpeed.z = ped->m_vecFrictionMoveSpeed.z;
                     moveSpeed.pad = ped->m_vecFrictionMoveSpeed.pad;
-                    FUN_003562c0(ped, &moveSpeed);
+                    SetFrictionMoveSpeed(ped, &moveSpeed);
 
                     ped->SetFall(2000, localDir + 0x1C, 0);
 
@@ -342,8 +342,8 @@ void CWaterCannon_PushPeds(CWaterCannon* self) {
                     pdir2.x = ped->m_vecFrictionMoveSpeed.x * -0.3f;
                     pdir2.y = ped->m_vecFrictionMoveSpeed.y * -0.3f;
                     pdir2.z = ped->m_vecFrictionMoveSpeed.z * -0.3f + 0.5f;
-                    f32 r1 = FUN_004080b8() * 10.0f;
-                    f32 r2 = FUN_004080b8() * 90.0f;
+                    f32 r1 = RandFloat01() * 10.0f;
+                    f32 r2 = RandFloat01() * 90.0f;
                     FUN_001e9040(0.5f, 0x2C, &pedPos, &pdir2, 0, (s32)r1, (s32)r2, 1, 0);
                     break;
                 }

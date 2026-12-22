@@ -16,9 +16,9 @@ extern CPlaceable TheCamera __asm__("D_006F44D0");
 extern "C" {
 
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-extern f32 D_004CD110;
-extern u8 D_004CD124;
-extern u8 D_004CD128;
+extern f32 ms_fTimeStep __asm__("D_004CD110");
+extern u8 m_FrameCounter __asm__("D_004CD124");
+extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u32 D_004CD16C;
 extern CVehicle* D_004CD358;
 extern s32 D_004CD360;
@@ -37,17 +37,17 @@ extern f32 D_004CD390;
 extern s32 D_004CD394;
 extern s32 D_004CD398;
 extern u16 D_00486468;
-extern u32* D_00486518;
+extern u32* ms_modelInfoPtrs __asm__("D_00486518");
 extern u32 D_004873F8;
 extern u32 D_004873FC;
-extern u32 D_00487490;
+extern u32 gThePaths __asm__("D_00487490");
 extern u32 D_00489F7C;
-extern u8* D_0048A2A0;
+extern u8* gTextObject __asm__("D_0048A2A0");
 extern s32 D_0048A9A4;
-extern u8* D_0048F374;
+extern u8* TheHud __asm__("D_0048F374");
 extern u8 D_004ADE18[];
 extern u8 D_004ADE20[];
-extern u8 D_004E4910[];
+extern u8 gPlayers[] __asm__("D_004E4910");
 extern CVectorPad D_0050BFD0;
 extern s32 D_0050BFE0;
 extern u8 D_0051D7D0[];
@@ -61,18 +61,18 @@ void FUN_00198d20(f32, void*);
 void FUN_00199a20(void);
 u16 FUN_00214ac0(void*);
 void FUN_00219cb8(CPed*, s32);
-s32 FUN_00219d50(void*);
+s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
 void FUN_00238038(void*);
 s32 FUN_00247258(void*);
 s32 FUN_00261280(void*);
 s32 FUN_00268880(f32, u32, void*, s32, s32, s32, s32, s32, s32);
 void FUN_002749b8(void*);
 void FUN_00285230(void);
-u8* FUN_002852a8(s32);
+u8* GetPad(s32) __asm__("FUN_002852a8");
 s32 FUN_002860b0(void*);
 s32 FUN_00286100(void*);
 void FUN_002a9e20(void);
-void* FUN_002bd148(s32);
+void* AllocMemory(s32) __asm__("FUN_002bd148");
 void FUN_002be9f8(f32, void*, void*);
 void FUN_002e3448(f32, void*);
 void FUN_002f4960(void);
@@ -102,8 +102,8 @@ s32 FUN_003e9930(CVehicle*, ...);
 CPed* FUN_003f3968(CVehicle*, s32);
 s32 FUN_003f39f0(CVehicle*);
 void FUN_003f4828(void*, s32);
-void* FUN_003fb1a8(void*, void*);
-void* FUN_003fb340(void*);
+void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
+void* CText_Construct(void*) __asm__("FUN_003fb340");
 s32 FUN_0040d420(void);
 s32 FUN_0040d438(void);
 f32 FUN_0044a648(f32, f32);
@@ -699,7 +699,7 @@ void CPlayerInfo::Process(void) {
                 CTimer::Update();
             }
             m_bInRemoteMode = 0;
-            CPlayerInfo* curPlayer = &reinterpret_cast<CPlayerInfo*>(D_004E4910)[D_004CD128];
+            CPlayerInfo* curPlayer = &reinterpret_cast<CPlayerInfo*>(gPlayers)[PlayerInFocus];
             if (curPlayer->m_pRemoteVehicle != NULL) {
                 curPlayer->m_pRemoteVehicle->m_nFlags |= 0x100000000ULL;
                 curPlayer->m_pRemoteVehicle = NULL;
@@ -796,7 +796,7 @@ void CPlayerInfo::Process(void) {
             CVectorPad pos2 = FindPlayerCoors();
             D_0050BFD0 = pos2;
             CVectorPad pos3 = FindPlayerCoors();
-            D_004873FC = (FindNodeClosestToCoors(60.0f, D_00487490, &pos3, 0, 1, 0, 0, 0, 0) != 0) ? 1 : 0;
+            D_004873FC = (FindNodeClosestToCoors(60.0f, gThePaths, &pos3, 0, 1, 0, 0, 0, 0) != 0) ? 1 : 0;
         }
         switch (wantedLevel) {
             case 1: maxDelta = 31.0f; break;
@@ -826,7 +826,7 @@ void CPlayerInfo::Process(void) {
 
 extern "C" {
 void FUN_002473c0(void) {
-    ((CPlayerInfo*)D_004E4910)[D_004CD128].Process();
+    ((CPlayerInfo*)gPlayers)[PlayerInFocus].Process();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_002473c0);
@@ -912,7 +912,7 @@ INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_00248d48);
 } // extern "C"
 // Logic-verified against SLUS_215.90
 void CPlayerInfo::SavePlayerInfo(u8* buf, u32* size) {
-    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    CPlayerInfo* player = &((CPlayerInfo*)gPlayers)[PlayerInFocus];
     *size = sizeof(CPlayerInfo);
 
 #define CopyToBuf(buf, data) __builtin_memcpy(buf, &data, sizeof(data)); buf += sizeof(data);
@@ -948,7 +948,7 @@ INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_00249080);
 } // extern "C"
 // Logic-verified against SLUS_215.90
 void CPlayerInfo::LoadPlayerInfo(u8* buf, u32 size) {
-    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    CPlayerInfo* player = &((CPlayerInfo*)gPlayers)[PlayerInFocus];
 
 #define CopyFromBuf(buf, data) __builtin_memcpy(&data, buf, sizeof(data)); buf += sizeof(data);
     CopyFromBuf(buf, player->m_nMoney);
@@ -1103,7 +1103,7 @@ CVectorPad CPlayerInfo::GetSpeed(void) {
 extern "C" {
 #else
 CVectorPad FUN_0024a060(u8** p) {
-    if (FUN_00219d50(*p) != 0) {
+    if (IsPedInVehicle(*p) != 0) {
         u8* veh = *(u8**)(*p + 0x480);
         if (veh != NULL) {
             return *(CVectorPad*)(veh + 0x140);
@@ -1129,7 +1129,7 @@ CVectorPad CPlayerInfo::GetPos(void) {
 extern "C" {
 #else
 CVectorPad FUN_0024a0d8(u8** p) {
-    if (FUN_00219d50(*p) != 0) {
+    if (IsPedInVehicle(*p) != 0) {
         u8* veh = *(u8**)(*p + 0x480);
         if (veh != NULL) {
             return *(CVectorPad*)(veh + 0x30);
@@ -1142,32 +1142,32 @@ CVectorPad FUN_0024a0d8(u8** p) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 CVectorPad FindPlayerCoors(void) {
-    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
-    if (players[D_004CD128].m_pPed->IsInVehicle()) {
-        CVehicle* veh = players[D_004CD128].m_pPed->m_pMyVehicle;
+    CPlayerInfo* players = (CPlayerInfo*)gPlayers;
+    if (players[PlayerInFocus].m_pPed->IsInVehicle()) {
+        CVehicle* veh = players[PlayerInFocus].m_pPed->m_pMyVehicle;
         if (veh != NULL) {
             return veh->m_matrix.pos;
         }
     }
-    return players[D_004CD128].m_pPed->m_matrix.pos;
+    return players[PlayerInFocus].m_pPed->m_matrix.pos;
 }
 #else
 CVectorPad FUN_0024a150(void) {
-    if (FUN_00219d50(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190)) != 0) {
-        u8* veh = *(u8**)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x480);
+    if (IsPedInVehicle(*(u8**)(gPlayers + (u32)PlayerInFocus * 0x190)) != 0) {
+        u8* veh = *(u8**)(*(u8**)(gPlayers + (u32)PlayerInFocus * 0x190) + 0x480);
         if (veh != NULL) {
             return *(CVectorPad*)(veh + 0x30);
         }
     }
-    return *(CVectorPad*)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x30);
+    return *(CVectorPad*)(*(u8**)(gPlayers + (u32)PlayerInFocus * 0x190) + 0x30);
 }
 #endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 CVectorPad* FindPlayerSpeed(void) {
-    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
-    CPed* ped = players[D_004CD128].m_pPed;
+    CPlayerInfo* players = (CPlayerInfo*)gPlayers;
+    CPed* ped = players[PlayerInFocus].m_pPed;
     if (ped->IsInVehicle()) {
         CVehicle* veh = ped->m_pMyVehicle;
         if (veh != NULL) {
@@ -1178,21 +1178,21 @@ CVectorPad* FindPlayerSpeed(void) {
 }
 #else
 void* FUN_0024a238(void) {
-    if (FUN_00219d50(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190)) != 0) {
-        u8* veh = *(u8**)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x480);
+    if (IsPedInVehicle(*(u8**)(gPlayers + (u32)PlayerInFocus * 0x190)) != 0) {
+        u8* veh = *(u8**)(*(u8**)(gPlayers + (u32)PlayerInFocus * 0x190) + 0x480);
         if (veh != NULL) {
             return veh + 0x140;
         }
     }
-    return *(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x140;
+    return *(u8**)(gPlayers + (u32)PlayerInFocus * 0x190) + 0x140;
 }
 #endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 CVehicle* FindPlayerVehicle(void) {
-    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
-    CPed* ped = players[D_004CD128].m_pPed;
+    CPlayerInfo* players = (CPlayerInfo*)gPlayers;
+    CPed* ped = players[PlayerInFocus].m_pPed;
     if (ped == NULL || !ped->IsInVehicle()) {
         return NULL;
     }
@@ -1200,22 +1200,22 @@ CVehicle* FindPlayerVehicle(void) {
 }
 #else
 void* FUN_0024a2d0(void) {
-    u8* ped = *(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190);
+    u8* ped = *(u8**)(gPlayers + (u32)PlayerInFocus * 0x190);
     if (ped == NULL) {
         return NULL;
     }
-    if (FUN_00219d50(ped) == 0) {
+    if (IsPedInVehicle(ped) == 0) {
         return NULL;
     }
-    return *(void**)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x480);
+    return *(void**)(*(u8**)(gPlayers + (u32)PlayerInFocus * 0x190) + 0x480);
 }
 #endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 CEntity* FindPlayerEntity(void) {
-    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
-    CPed* ped = players[D_004CD128].m_pPed;
+    CPlayerInfo* players = (CPlayerInfo*)gPlayers;
+    CPed* ped = players[PlayerInFocus].m_pPed;
     if (ped->IsInVehicle()) {
         CVehicle* veh = ped->m_pMyVehicle;
         if (veh != NULL) {
@@ -1226,13 +1226,13 @@ CEntity* FindPlayerEntity(void) {
 }
 #else
 void* FUN_0024a350(void) {
-    if (FUN_00219d50(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190)) != 0) {
-        u8* veh = *(u8**)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x480);
+    if (IsPedInVehicle(*(u8**)(gPlayers + (u32)PlayerInFocus * 0x190)) != 0) {
+        u8* veh = *(u8**)(*(u8**)(gPlayers + (u32)PlayerInFocus * 0x190) + 0x480);
         if (veh != NULL) {
             return veh;
         }
     }
-    return *(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190);
+    return *(u8**)(gPlayers + (u32)PlayerInFocus * 0x190);
 }
 #endif
 
@@ -1255,12 +1255,12 @@ void* FUN_0024a3e0(void) {
 
 #ifdef NON_MATCHING
 CPed* FindPlayerPed(void) {
-    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
-    return players[D_004CD128].m_pPed;
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
+    return players[PlayerInFocus].m_pPed;
 }
 #else
 void* FUN_0024a430(void) {
-    return *(void**)(D_004E4910 + (u32)D_004CD128 * 0x190);
+    return *(void**)(gPlayers + (u32)PlayerInFocus * 0x190);
 }
 #endif
 
@@ -1292,7 +1292,7 @@ CVectorPad* FindPlayerCentreOfWorldForPlayer(s32 playerId) {
     if (D_0048A9A4 != 0) {
         return &TheCamera.m_matrix.pos;
     }
-    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[playerId];
+    CPlayerInfo* player = &((CPlayerInfo*)gPlayers)[playerId];
     if (player->m_pRemoteVehicle != NULL) {
         return &player->m_pRemoteVehicle->m_matrix.pos;
     }
@@ -1307,7 +1307,7 @@ void* FUN_0024a458(s32 idx) {
     if (D_0048A9A4 != 0) {
         ent = D_006F44D0;
     } else {
-        CPlayerInfoSlot* slot = (CPlayerInfoSlot*)(D_004E4910 + idx * 0x190);
+        CPlayerInfoSlot* slot = (CPlayerInfoSlot*)(gPlayers + idx * 0x190);
         if (slot->remote != NULL) {
             return slot->remote + 0x30;
         }
@@ -1327,7 +1327,7 @@ CVectorPad* FindPlayerCentreOfWorld(void) {
     if (D_0048A9A4 != 0) {
         return &TheCamera.m_matrix.pos;
     }
-    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    CPlayerInfo* player = &((CPlayerInfo*)gPlayers)[PlayerInFocus];
     if (player->m_pRemoteVehicle != NULL) {
         return &player->m_pRemoteVehicle->m_matrix.pos;
     }
@@ -1344,14 +1344,14 @@ INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_0024a4d0);
 #endif
 
 f32 FUN_0024a568(void) {
-    CPlayerInfoSlot* slots = (CPlayerInfoSlot*)D_004E4910;
-    if (slots[D_004CD128].remote != NULL) {
-        return GetHeadingInline(slots[D_004CD128].remote);
+    CPlayerInfoSlot* slots = (CPlayerInfoSlot*)gPlayers;
+    if (slots[PlayerInFocus].remote != NULL) {
+        return GetHeadingInline(slots[PlayerInFocus].remote);
     }
     if (FUN_0024a2d0() != NULL) {
         return GetHeadingInline((u8*)FUN_0024a2d0());
     }
-    return GetHeadingInline(slots[D_004CD128].ped);
+    return GetHeadingInline(slots[PlayerInFocus].ped);
 }
 
 #ifdef NON_MATCHING
@@ -1378,18 +1378,18 @@ s32 FUN_0024a660(u8* p) {
 void SetPlayerWasted(CPlayerInfo* player) __asm__("FUN_0024a670");
 void SetPlayerWasted(CPlayerInfo* player) {
     if (player->m_WBState == WBSTATE_PLAYING) {
-        if (D_0048F374 == NULL) {
+        if (TheHud == NULL) {
             FUN_00470cf8();
         }
-        u16* scriptVar = (u16*)FUN_0031da80(D_0048F374, 0);
+        u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
         if (*scriptVar == 0) {
             player->m_WBState = WBSTATE_WASTED;
             player->m_nWBTime = CTimer::m_snTimeInMilliseconds;
             FUN_002a9e20();
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = (u8*)FUN_003fb340(FUN_002bd148(5000));
+            if (gTextObject == NULL) {
+                gTextObject = (u8*)CText_Construct(AllocMemory(5000));
             }
-            void* msg = FUN_003fb1a8(D_0048A2A0, D_004ADE18);
+            void* msg = Text_Get(gTextObject, D_004ADE18);
             FUN_003af508(msg, 4000, 2);
             D_004CD394++;
             CPed* ped = (CPed*)FUN_0024a430();
@@ -1404,19 +1404,19 @@ void SetPlayerWasted(CPlayerInfo* player) {
 void SetPlayerBusted(CPlayerInfo* player) __asm__("FUN_0024a770");
 void SetPlayerBusted(CPlayerInfo* player) {
     if (player->m_WBState == WBSTATE_PLAYING) {
-        if (D_0048F374 == NULL) {
+        if (TheHud == NULL) {
             FUN_00470cf8();
         }
-        u16* scriptVar = (u16*)FUN_0031da80(D_0048F374, 0);
+        u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
         if (*scriptVar == 0) {
             player->m_WBState = WBSTATE_BUSTED;
             player->m_nWBTime = CTimer::m_snTimeInMilliseconds;
             player->m_nBustedAudioStatus = 0;
             FUN_002a9e20();
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = (u8*)FUN_003fb340(FUN_002bd148(5000));
+            if (gTextObject == NULL) {
+                gTextObject = (u8*)CText_Construct(AllocMemory(5000));
             }
-            void* msg = FUN_003fb1a8(D_0048A2A0, D_004ADE20);
+            void* msg = Text_Get(gTextObject, D_004ADE20);
             FUN_00318f20();
             FUN_003af508(msg, 5000, 2);
             D_004CD398++;
@@ -1440,18 +1440,18 @@ void SetPlayerFailedCriticalMission(CPlayerInfo* player) {
 #else
 void FUN_0024a670(u8* p) {
     if (*(u8*)(p + 0xE0) == 0) {
-        if (D_0048F374 == NULL) {
+        if (TheHud == NULL) {
             FUN_00470cf8();
         }
-        u16* scriptVar = (u16*)FUN_0031da80(D_0048F374, 0);
+        u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
         if (*scriptVar == 0) {
             *(u8*)(p + 0xE0) = 1;
             *(u32*)(p + 0xE4) = m_snTimeInMilliseconds;
             FUN_002a9e20();
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = (u8*)FUN_003fb340(FUN_002bd148(5000));
+            if (gTextObject == NULL) {
+                gTextObject = (u8*)CText_Construct(AllocMemory(5000));
             }
-            void* msg = FUN_003fb1a8(D_0048A2A0, D_004ADE18);
+            void* msg = Text_Get(gTextObject, D_004ADE18);
             FUN_003af508(msg, 4000, 2);
             D_004CD394++;
             u8* ped = (u8*)FUN_0024a430();
@@ -1465,19 +1465,19 @@ void FUN_0024a670(u8* p) {
 
 void FUN_0024a770(u8* p) {
     if (*(u8*)(p + 0xE0) == 0) {
-        if (D_0048F374 == NULL) {
+        if (TheHud == NULL) {
             FUN_00470cf8();
         }
-        u16* scriptVar = (u16*)FUN_0031da80(D_0048F374, 0);
+        u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
         if (*scriptVar == 0) {
             *(u8*)(p + 0xE0) = 2;
             *(u32*)(p + 0xE4) = m_snTimeInMilliseconds;
             *(u8*)(p + 0x184) = 0;
             FUN_002a9e20();
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = (u8*)FUN_003fb340(FUN_002bd148(5000));
+            if (gTextObject == NULL) {
+                gTextObject = (u8*)CText_Construct(AllocMemory(5000));
             }
-            void* msg = FUN_003fb1a8(D_0048A2A0, D_004ADE20);
+            void* msg = Text_Get(gTextObject, D_004ADE20);
             FUN_00318f20();
             FUN_003af508(msg, 5000, 2);
             D_004CD398++;

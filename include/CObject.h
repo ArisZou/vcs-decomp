@@ -4,7 +4,7 @@
 #include "CPhysical.h"
 
 extern "C" {
-    void FUN_002c04c8(void* rwMatrix);
+    void DestroyRwMatrix(void* rwMatrix) __asm__("FUN_002c04c8");
 }
 
 class CDummyObject;
@@ -32,7 +32,7 @@ struct CObjectPlaceable {
 
     inline ~CObjectPlaceable() {
         if (m_bOwnsMatrix && m_pMatrix != NULL) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
     }
 };

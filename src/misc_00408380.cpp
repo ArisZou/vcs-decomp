@@ -4,7 +4,7 @@
 extern "C" {
 
 void FUN_002bd178(u32 size);
-u32 FUN_0030c984(float value);
+u32 FloatToInt(float value) __asm__("FUN_0030c984");
 void FUN_0040c370(long param_1, long param_2);
 u32 FUN_004083b0(u32 param_1, const void* param_2, u32 param_3);
 s32 FUN_00279630(s32 param_1, s32* param_2);
@@ -296,7 +296,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c4b8);
 
 void FUN_0040cc70(float param_1) {
-    FUN_0030c984(param_1 * 16.0f);
+    FloatToInt(param_1 * 16.0f);
 }
 
 float FUN_0040cc98(float param_1) {
@@ -310,7 +310,7 @@ float FUN_0040cc98(float param_1) {
 
 #ifdef NON_MATCHING
 float FUN_0040cce8(float f, u32 limit, s32* out) {
-    u32 val = FUN_0030c984(FUN_0040cc98(f));
+    u32 val = FloatToInt(FUN_0040cc98(f));
     *out = 0;
     u32 step;
     if ((val & 0x1f) == 0) {

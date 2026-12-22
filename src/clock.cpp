@@ -15,7 +15,7 @@ extern "C" {
     extern u32 D_004CD354;
     extern s32 D_0048A618;
 
-    u8* FUN_002852a8(s32 idx);
+    u8* GetPad(s32 idx) __asm__("FUN_002852a8");
 
     void FUN_00228700(u32 msPerGameMinute);
     void FUN_00228750(u8 hours, u8 mins);
@@ -116,7 +116,7 @@ void CClock::Update(void) {
         u8 pad[0xE];
         s16 rightShoulder1;
     };
-    CPadState* pad = reinterpret_cast<CPadState*>(FUN_002852a8(1));
+    CPadState* pad = reinterpret_cast<CPadState*>(GetPad(1));
     if (pad->rightShoulder1 != 0) {
         D_004CD149 += 8;
         D_004CD348 = GetTimeInMilliseconds();
@@ -160,7 +160,7 @@ s32 FUN_002287e8(u8 hourA, u8 hourB) {
 
 // CClock::Update
 void FUN_00228840(void) {
-    if (*(s16*)(FUN_002852a8(1) + 0xE) != 0) {
+    if (*(s16*)(GetPad(1) + 0xE) != 0) {
         D_004CD149 += 8;
         D_004CD348 = GetTimeInMilliseconds();
         if (D_004CD149 >= 60) {

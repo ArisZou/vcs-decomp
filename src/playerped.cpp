@@ -25,8 +25,8 @@ static inline f32 rsqrtf_ee(f32 x) {
 
 extern "C" {
     extern u8 D_004902A8[];
-    extern u8 D_004E4910[];
-    extern CAnimManager* D_0048F048;
+    extern u8 gPlayers[] __asm__("D_004E4910");
+    extern CAnimManager* gAnimManager __asm__("D_0048F048");
     extern s32 D_00486F70;
     extern u8 D_004AD778[];
     extern s32 D_004873F0;
@@ -35,7 +35,7 @@ extern "C" {
     extern u8 D_006F50A8[];
 
     void FUN_001ed840(void* ped, s32 pedType);
-    void* FUN_002bd148(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void FUN_00329c68(void* ptr);
     void FUN_001865d8(void* ptr);
     void FUN_002ec618(void* ptr);
@@ -53,7 +53,7 @@ extern "C" {
     void FUN_003cc4d8(void* ptr, void* ped);
     void FUN_003aaeb0(void* wanted);
     void FUN_00477700(void* ptr, s32 flags);
-    void FUN_0018fa50(void* ent, s32 unk);
+    void CWorld_Remove(void* ent, s32 unk) __asm__("FUN_0018fa50");
     void FUN_001ee918(void* ped, s32 flags);
     void FUN_001eec70(void* ped);
     void* FUN_001eec40(s32 size);
@@ -75,17 +75,17 @@ extern "C" {
 
     extern s32 D_004AD898[];
     extern s32 D_00489F80;
-    extern u32 D_004CD124;
-    extern f32 D_004CD110;
+    extern u32 m_FrameCounter __asm__("D_004CD124");
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u8* D_00481960;
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_006F44D0[];
     extern u8 D_006F4540[];
     extern u16 D_006F4520;
     extern s32 D_00486F78;
 
-    s32 FUN_00219d50(void* ped);
+    s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void* FUN_002ed8e8(void* ptr);
     void FUN_00238078(void* ped);
     void FUN_00238bb0(void* ped);
@@ -100,7 +100,7 @@ extern "C" {
     s32 FUN_00476098(void* info, u32 flag);
     void* FUN_002159a8(void* ped, void* clump, s32 animId);
     s32 FUN_00286148(void* pad);
-    void FUN_002fa458(f32 a, f32 b, void* audio, s32 c, s32 d);
+    void DMAudio_PlayOneShot(f32 a, f32 b, void* audio, s32 c, s32 d) __asm__("FUN_002fa458");
     u8* FUN_00120d50(void* pedTypeInfo, void* ped);
     s32 FUN_00125520(void* a, void* b);
     void FUN_0020a818(void* ped);
@@ -137,20 +137,20 @@ extern "C" {
     f32 FUN_0044a648(f32 y, f32 x);
     f32 FUN_00369178(f32 angle);
     void FUN_001f0cb0(f32 angle, void* ped, s32 a, s32 b, s32 c);
-    s32 FUN_0030c984(f32 val);
+    s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void FUN_00203a70(void* ped, s32 time);
-    void* FUN_0024a430(void);
+    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_003c3250(void* ent);
     void* FUN_00224f98(void* animMgr, s32 groupId, s32 animId);
     void FUN_0030a628(void);
 
     extern u8 D_004E4A78[];
-    extern u8 D_004CD128;
+    extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u8 D_00481CD8;
 
     s32 FUN_0023ae08(void* ped);
     void FUN_0018eb70(f32 time, void* assoc);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_00210720(void* ped);
     void FUN_0018ed00(void* assoc);
@@ -165,7 +165,7 @@ extern "C" {
     s32 FUN_002857e8(void* pad);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
     s32 FUN_00123578(void* pedTypeMgr, void* ped);
-    void FUN_003562c0(void* phys, void* vec);
+    void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     s32 FUN_00286050(void* pad);
     void FUN_001d1930(void* ped);
     void FUN_002159e8(void* ped, void* out);
@@ -209,7 +209,7 @@ extern "C" {
     f32 FUN_0044a448(f32 x);
     f32 FUN_003690e0(f32 angle);
     s32 FUN_001908c0(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4);
-    void FUN_002c04c8(void* colPoint);
+    void DestroyRwMatrix(void* colPoint) __asm__("FUN_002c04c8");
     void FUN_00201ef0(void* ped);
     s32 FUN_002ceb08(void* weap);
     s32 FUN_001d25c0(void* ped, void* target);
@@ -251,7 +251,7 @@ extern "C" {
     s32 FUN_001fa830(void* ped);
     void FUN_002edcd8(void* path, void* outPos, s32 unk);
     void* FUN_0038e9f8(void* modelInfo, void* pos, void* outIdx);
-    extern u32* D_00487A98;
+    extern u32* ms_pVehiclePool __asm__("D_00487A98");
     extern s32 D_004CD324;
     extern s32 D_00481CF8;
 
@@ -284,7 +284,7 @@ extern "C" {
     void FUN_00406ef8(CVectorPad* pos, s32 unk);
     s32 FUN_00406e18(f32 z, CVectorPad* pos, s64 a, s32 b);
     s32 FUN_00268e98(f32 r, CPathFind* pathFind, const CVectorPad* pos, s32 a, s32 max, CPathNode** outArr, s32 b, s32 c, s32 d);
-    f32 FUN_004080b8(void);
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_00238eb8(f32 dist, void* ped, f32* outPos, u8 idx);
     s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
     s32 FUN_00255da8(void);
@@ -293,7 +293,7 @@ extern "C" {
     s32 FUN_003ea040(void* veh);
     void FUN_003bb670(void* ped, s32 eventId, void* src);
     void FUN_00174a90(void* ped, s32 soundId);
-    extern u8* D_00487AA4;
+    extern u8* ms_pObjectPool __asm__("D_00487AA4");
     extern u8 D_00486F90[];
 
     u8 FUN_00239420(void* ped);
@@ -315,7 +315,7 @@ extern "C" {
     void FUN_0037bf30(void* cam);
     void FUN_001fa3d8(void* ped, void* target);
     void FUN_0036d4f8(void* ent, void* refPtr);
-    void FUN_0036d480(void* ent, void* refPtr);
+    void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void RestoreHeadingRateCB(void* assoc, void* ped) __asm__("func_00210770");
 
     void RegisterPlayerSubObjects(CPlayerPed* ped) __asm__("FUN_0022fb98");
@@ -337,7 +337,7 @@ CPlayerPed* CPlayerPed::Construct(s32 modelIndex) {
     m_nFieldD1C = 0;
     m_nPlayerMarkerEnabled = 1;
 
-    CPlayerPedData* data = static_cast<CPlayerPedData*>(FUN_002bd148(0x18B0));
+    CPlayerPedData* data = static_cast<CPlayerPedData*>(AllocMemory(0x18B0));
     data->m_nField00 = 0;
     FUN_00329c68(data->m_aSub04);
     FUN_001865d8(data->m_aTask);
@@ -393,10 +393,10 @@ CPlayerPed* CPlayerPed::Construct(s32 modelIndex) {
     }
     m_nAttackDirToCheck = 0;
     m_nFieldCE0 = 0;
-    if (D_0048F048 == NULL) {
+    if (gAnimManager == NULL) {
         FUN_0046fe00();
     }
-    D_00486F70 = FUN_00224e48(D_0048F048, D_004AD778);
+    D_00486F70 = FUN_00224e48(gAnimManager, D_004AD778);
     m_vecAimPos.x = 0.0f;
     m_vecAimPos.y = 0.0f;
     m_vecAimPos.z = 0.0f;
@@ -446,7 +446,7 @@ extern "C" void DestroyPlayerPed(CPlayerPed* ped, u32 flags) {
     }
     ped->m_pPlayerData = NULL;
     if (ped->m_pAimDummy != NULL) {
-        FUN_0018fa50(ped->m_pAimDummy, 1);
+        CWorld_Remove(ped->m_pAimDummy, 1);
         D_004873F0 = 1;
         CEntity* aimDummy = ped->m_pAimDummy;
         if (aimDummy != NULL) {
@@ -473,7 +473,7 @@ extern "C" void FUN_0022fbd8(void* ped, u32 flags) {
     *(void**)(p + 0xCEC) = NULL;
     u8* ent = *(u8**)(p + 0xCF8);
     if (ent != NULL) {
-        FUN_0018fa50(ent, 1);
+        CWorld_Remove(ent, 1);
         D_004873F0 = 1;
         ent = *(u8**)(p + 0xCF8);
         if (ent != NULL) {
@@ -492,7 +492,7 @@ extern "C" void FUN_0022fbd8(void* ped, u32 flags) {
 
 #ifdef NON_MATCHING
 void CPlayerPed::SetupPlayerPed(s32 playerIndex, s32 modelIndex) {
-    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
     CPlayerPed* mem = static_cast<CPlayerPed*>(FUN_001eec40(0xD20));
     CPlayerPed* ped = mem->Construct(modelIndex);
     players[playerIndex].m_pPed = ped;
@@ -514,30 +514,30 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0022fc98);
 #ifdef NON_MATCHING
 extern "C" void DeactivatePlayerPed(s32 playerIndex) __asm__("FUN_0022fe38");
 extern "C" void DeactivatePlayerPed(s32 playerIndex) {
-    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
     players[playerIndex].m_pPed->m_nPlayerFlagsCC8 |= 0x80000000000000ULL;
-    FUN_0018fa50(players[playerIndex].m_pPed, 0);
+    CWorld_Remove(players[playerIndex].m_pPed, 0);
 }
 #else
 extern "C" void FUN_0022fe38(s32 playerIndex) {
-    u8* ped = *(u8**)(D_004E4910 + playerIndex * 0x190);
+    u8* ped = *(u8**)(gPlayers + playerIndex * 0x190);
     *(u64*)(ped + 0xCC8) |= 0x80000000000000ULL;
-    FUN_0018fa50(*(void**)(D_004E4910 + playerIndex * 0x190), 0);
+    CWorld_Remove(*(void**)(gPlayers + playerIndex * 0x190), 0);
 }
 #endif
 
 #ifdef NON_MATCHING
 extern "C" void ReactivatePlayerPed(s32 playerIndex) __asm__("FUN_0022fe88");
 extern "C" void ReactivatePlayerPed(s32 playerIndex) {
-    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
     CPlayerPed* ped = players[playerIndex].m_pPed;
     FUN_0018f8f8(ped);
     ped->m_nPlayerFlagsCC8 &= ~0x80000000000000ULL;
 }
 #else
 extern "C" void FUN_0022fe88(s32 playerIndex) {
-    FUN_0018f8f8(*(void**)(D_004E4910 + playerIndex * 0x190));
-    u8* ped = *(u8**)(D_004E4910 + playerIndex * 0x190);
+    FUN_0018f8f8(*(void**)(gPlayers + playerIndex * 0x190));
+    u8* ped = *(u8**)(gPlayers + playerIndex * 0x190);
     *(u64*)(ped + 0xCC8) &= ~0x80000000000000ULL;
 }
 #endif
@@ -696,7 +696,7 @@ void CPlayerPed::UpdatePartnerPed(void) {
     if (m_pPointGunAt != NULL) return;
     if (D_00489F80 == 0) return;
     if (m_nPedState == 0x37) return;
-    if (IsInVehicle() != 0) return;
+    if (IsPedInVehicle() != 0) return;
     s32 curWep = GetWeapon()->m_eWeaponType;
     if ((u32)curWep < 32 && ((1U << curWep) & 0x73000U)) return;
 
@@ -818,14 +818,14 @@ void CPlayerPed::ProcessControl(void) {
             }
             if (FUN_00286148(pad) != 0 && GetWeapon()->m_nAmmoTotal > 0 &&
                 weaponInfo->m_fAnimLoopStart <= animAssoc->m_fCurrentTime) {
-                FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0xBF);
+                DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0xBF);
             } else {
-                FUN_002fa458(m_fGunSpinSpeed * 2.2222223f, 1.0f, D_00520D60,
+                DMAudio_PlayOneShot(m_fGunSpinSpeed * 2.2222223f, 1.0f, DMAudio,
                              m_audioEntityId, 0xC0);
             }
         } else if (spin > 0.0f) {
             if (spin >= 0.45f) {
-                FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0xC1);
+                DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0xC1);
             }
             f32 newSpin = m_fGunSpinSpeed - CTimer::ms_fTimeStep * 0.003f;
             m_fGunSpinSpeed = newSpin;
@@ -837,7 +837,7 @@ void CPlayerPed::ProcessControl(void) {
 
     if (GetWeapon()->m_eWeaponType == 0xB &&
         m_nPedState != 0x10 &&
-        FUN_00219d50(this) == 0) {
+        IsPedInVehicle(this) == 0) {
         CPedHostInfo* hostInfo = GetPedHostInfo();
         s32 pType = hostInfo->GetAnimGroupId();
         u8* typeInfo = FUN_00120d50(*(u8**)(D_00481960 + 8) + pType * 0x40, this);
@@ -848,19 +848,19 @@ void CPlayerPed::ProcessControl(void) {
                 CPedHostInfo* info2 = GetPedHostInfo();
                 CPedHostInfo* info3 = GetPedHostInfo();
                 if (FUN_00125520(info2, info3->m_pTarget) != 0) {
-                    FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x36);
+                    DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0x36);
                     playedTargetSound = true;
                 }
             }
             if (!playedTargetSound) {
-                FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x35);
+                DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0x35);
             }
         } else {
-            FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x34);
+            DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0x34);
         }
     }
 
-    if (FUN_00219d50(this) == 0 || m_pMyVehicle == NULL || m_pMyVehicle->m_vehType != 8) {
+    if (IsPedInVehicle(this) == 0 || m_pMyVehicle == NULL || m_pMyVehicle->m_vehType != 8) {
         s32 moveState = m_nMoveState;
         if (moveState == 4) {
             RestoreSprintEnergy(0.3f);
@@ -937,9 +937,9 @@ void CPlayerPed::ProcessControl(void) {
         s32 weaponType = GetWeapon()->m_eWeaponType;
         if (FUN_0037c568(&TheCamera) == 0 && !m_bIsInWater) {
             if ((u32)(weaponType - 0x1E) < 2) {
-                FUN_002fa808(D_00520D60, 0x3B, 0);
+                FUN_002fa808(DMAudio, 0x3B, 0);
             } else if (weaponType == 0x20) {
-                FUN_002fa808(D_00520D60, 0x3C, 0);
+                FUN_002fa808(DMAudio, 0x3C, 0);
             }
         }
     }
@@ -1175,8 +1175,8 @@ after_fire:
                     targetRot = (aim == 999999.0f || d1 < d2) ? r1 : r2;
                 }
                 FUN_001f0cb0(targetRot, this, 1, 0, 0);
-                s32 steps = FUN_0030c984(CTimer::ms_fTimeStep * 20.0f);
-                FUN_00203a70(this, FUN_0030c984((f32)steps * 5.0f));
+                s32 steps = FloatToInt(CTimer::ms_fTimeStep * 20.0f);
+                FUN_00203a70(this, FloatToInt((f32)steps * 5.0f));
             } else {
                 FUN_001f0e48(this);
             }
@@ -1201,7 +1201,7 @@ after_fire:
         m_nPlayerFlagsCC8 &= ~0x40000000000ULL;
     }
 
-    if (D_00486F78 != 0 && this == static_cast<CPed*>(FUN_0024a430())) {
+    if (D_00486F78 != 0 && this == static_cast<CPed*>(FindPlayerPed())) {
         if (FUN_002864a8(FUN_002852a8(0)) == 0) {
             D_00486F78 = 0;
         }
@@ -1230,11 +1230,11 @@ void CPlayerPed::ReApplyMoveAnims(void) {
         CAnimBlendAssociation* curMoveAssoc = static_cast<CAnimBlendAssociation*>(
             FUN_002159a8(this, m_pRwObject, anims[i]));
         if (curMoveAssoc != NULL && (m_animGroup != 0 || anims[i] != 0x2C)) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
             CAnimBlendAssociation* defAssoc = static_cast<CAnimBlendAssociation*>(
-                FUN_00224f98(D_0048F048, m_animGroup, anims[i]));
+                FUN_00224f98(gAnimManager, m_animGroup, anims[i]));
             const char* s1 = curMoveAssoc->m_pHierarchy->m_szName;
             const char* s2 = defAssoc->m_pHierarchy->m_szName;
             bool diff = false;
@@ -1336,7 +1336,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                                 FUN_00215868(4.0f, this, m_pRwObject, m_animGroup, 6));
                         }
                         m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
-                            static_cast<s32>((FUN_00443bc8(FUN_00408058(), 0x5DC) << 1) >> 32) + 0x9C4;
+                            static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
                         stamina = m_fBreath;
                     }
                     if (stamina > 0.0f || bIsAimingGun) {
@@ -1409,7 +1409,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         FUN_00215868(8.0f, this, m_pRwObject, m_animGroup, 6));
                 }
                 m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
-                    static_cast<s32>((FUN_00443bc8(FUN_00408058(), 0x5DC) << 1) >> 32) + 0x9C4;
+                    static_cast<s32>((FUN_00443bc8(GetRandomNumber(), 0x5DC) << 1) >> 32) + 0x9C4;
             }
             idleAssoc->m_fBlendAmount = 0.0f;
             idleAssoc->m_fBlendDelta = 8.0f;
@@ -1594,9 +1594,9 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00231c20);
 
 #ifdef NON_MATCHING
 void CPlayerPed::UseSprintEnergy(void) {
-    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
     if (m_fBreath > -100.0f) {
-        if (players[D_004CD128].m_bInfiniteSprint == 0 && !m_bAdrenalineActive) {
+        if (players[PlayerInFocus].m_bInfiniteSprint == 0 && !m_bAdrenalineActive) {
             m_fBreath -= CTimer::ms_fTimeStep * 0.5f;
             m_fStaminaProgress += CTimer::ms_fTimeStep * 0.5f;
         }
@@ -1832,10 +1832,10 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
         anims[i][0] = D_004AD940[i * 2];
         anims[i][1] = D_004AD940[i * 2 + 1];
     }
-    if (D_0048F048 == NULL) {
+    if (gAnimManager == NULL) {
         FUN_0046fe00();
     }
-    CAnimBlock* animBlock = D_0048F048->GetAnimBlock(D_00486F70);
+    CAnimBlock* animBlock = gAnimManager->GetAnimBlock(D_00486F70);
     s32 idleTime = FUN_002838e8(pad);
     s32 weaponType = GetWeapon()->m_eWeaponType;
     bool bHasIdleAnim = false;
@@ -1847,11 +1847,11 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
         }
         CAnimBlendAssociation* assoc = FUN_001566e0(m_pRwObject);
         while (assoc != NULL) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
             u32 hierarchyAddr = reinterpret_cast<u32>(assoc->m_pHierarchy);
-            u32 baseAddr = reinterpret_cast<u32>(D_0048F048->m_pData->m_pAnimations);
+            u32 baseAddr = reinterpret_cast<u32>(gAnimManager->m_pData->m_pAnimations);
             s32 id = (s32)(hierarchyAddr - baseAddr) / 0x28;
             if (id >= animBlock->m_firstIndex && id < animBlock->m_firstIndex + animBlock->m_numAnims) {
                 bHasIdleAnim = true;
@@ -1874,7 +1874,7 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
         }
         s32 idx = 0;
         for (s32 tries = 0; tries <= 10; tries++) {
-            idx = (s32)((FUN_00443bc8(FUN_00408058(), 5) << 1) >> 32);
+            idx = (s32)((FUN_00443bc8(GetRandomNumber(), 5) << 1) >> 32);
             if (D_00486F88 != idx) {
                 break;
             }
@@ -1989,7 +1989,7 @@ void CPlayerPed::PlayerControl1stPersonRunAround(CPad* pad) {
     f32 moveSpeed = CVectorSqrt(sx * sx + sy * sy) * 0.016666668f;
     if (moveSpeed > 0.0f) {
         m_fRotationDest = FUN_00369178(-camOrientation);
-        f32 maxAcc = D_004CD110 * 0.07f;
+        f32 maxAcc = ms_fTimeStep * 0.07f;
         if (maxAcc < moveSpeed - m_fMoveSpeed) {
             m_fMoveSpeed += maxAcc;
         } else {
@@ -2006,7 +2006,7 @@ void CPlayerPed::PlayerControl1stPersonRunAround(CPad* pad) {
             }
         } else if (m_bFlag9 && !bHitSteepSlope &&
                    (!bHitSomethingLastFrame || DamageNormal().z > 0.6f) &&
-                   m_fDistanceTravelled < D_004CD110 * 0.02f) {
+                   m_fDistanceTravelled < ms_fTimeStep * 0.02f) {
             CVectorPad& speed = m_vecFrictionMoveSpeed;
             if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.010000001f) {
                 f32 s = FUN_0044a2d0(m_fRotationCur * 0.9999956f);
@@ -2071,11 +2071,11 @@ void CPlayerPed::PlayerControlSniper(CPad* pad) {
         u32 now = m_snTimeInMilliseconds;
         u32 nextShot = (u32)((s32)m_nPadDownPressedInMilliseconds + delay);
         if (nextShot < now &&
-            now - (u32)FUN_0030c984(D_004CD110 * 20.0f) < nextShot) {
-            FUN_002fa458((f32)weapon->m_eWeaponType, 1.0f, D_00520D60, m_audioEntityId, 0x39);
+            now - (u32)FloatToInt(ms_fTimeStep * 20.0f) < nextShot) {
+            DMAudio_PlayOneShot((f32)weapon->m_eWeaponType, 1.0f, DMAudio, m_audioEntityId, 0x39);
         } else if (FUN_00286180(pad) != 0 && weapon->m_nTimer < m_snTimeInMilliseconds &&
                    FUN_002d0320(weapon) == 0) {
-            FUN_002fa808(D_00520D60, 0x3B, 0);
+            FUN_002fa808(DMAudio, 0x3B, 0);
         }
     }
     FUN_002ce018(weapon, m_audioEntityId, NULL);
@@ -2135,14 +2135,14 @@ void CPlayerPed::PlayerControlM16(CPad* pad) {
                 }
             }
         }
-        FUN_002fa808(D_00520D60, 0x3B, 0);
+        FUN_002fa808(DMAudio, 0x3B, 0);
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
             FUN_00407120(weapon->m_eWeaponType));
         weapon->m_nTimer = m_snTimeInMilliseconds + weaponInfo->m_nFiringRate;
     } else if (weapon->m_nTimer < now &&
-               now - (u32)FUN_0030c984(D_004CD110 * 20.0f) < weapon->m_nTimer &&
+               now - (u32)FloatToInt(ms_fTimeStep * 20.0f) < weapon->m_nTimer &&
                weapon->m_eWeaponState != 3) {
-        FUN_002fa458((f32)weapon->m_eWeaponType, 1.0f, D_00520D60, m_audioEntityId, 0x39);
+        DMAudio_PlayOneShot((f32)weapon->m_eWeaponType, 1.0f, DMAudio, m_audioEntityId, 0x39);
     }
 done:
     FUN_002ce018(weapon, m_audioEntityId, NULL);
@@ -2163,7 +2163,7 @@ void CPlayerPed::UpdateFreeAimDummy(CPad* pad) {
 
     CVehicle* lockTarget = m_pMyVehicle;
     bool bLockedVeh = (m_nPlayerFlagsCC8 & kPlayerFlagFreeAim) != 0 &&
-                      lockTarget != NULL && IsInVehicle() != 0;
+                      lockTarget != NULL && IsPedInVehicle() != 0;
     if (bLockedVeh) {
         lookX *= 1.5f;
         const CVectorPad& targetPos = lockTarget->m_matrix.pos;
@@ -2454,7 +2454,7 @@ after_target:
 
     u32 newType = FUN_00329cb0(m_pPlayerData->m_aSub04);
     if (newType == D_00481960[0x1C] && origType != D_00481960[0x1C] &&
-        FUN_0023ad18(this) != 0 && FUN_00219d50(this) == 0 &&
+        FUN_0023ad18(this) != 0 && IsPedInVehicle(this) == 0 &&
         m_nPedState != 0x37 && m_pMyVehicle == NULL) {
         FUN_00201dc0(this);
     }
@@ -2558,7 +2558,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
     if (m_bFreeAimActive) {
         if (FUN_002864a8(pad) == 0 && !m_bForceFreeAim) {
             bool bVehLock = (m_bFreeAimActive && m_pMyVehicle != NULL &&
-                             FUN_00219d50(this) != 0);
+                             IsPedInVehicle(this) != 0);
             if (!bVehLock) {
                 m_bFreeAimActive = false;
                 m_nPedFlags2 = (m_nPedFlags2 & ~(1ULL << 1)) | (1ULL << 2);
@@ -2625,7 +2625,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
         if (m_nChosenWeapon == m_nActiveWeaponSlot) {
             if (m_pPointGunAt != NULL && weaponInfo->m_eWeaponFire != 0) {
                 if (m_nPedState == 0x10) {
-                    m_fAttackButtonCounter *= FUN_0044aa28(D_00486F80, D_004CD110);
+                    m_fAttackButtonCounter *= FUN_0044aa28(D_00486F80, ms_fTimeStep);
                 } else {
                     m_fAttackButtonCounter = 0.0f;
                 }
@@ -2711,7 +2711,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
             if (curTarget != NULL) {
                 CPed* targetPed = static_cast<CPed*>(curTarget);
                 if (curTarget->IsPed() &&
-                    ((FUN_00219d50(this) != 0 &&
+                    ((IsPedInVehicle(this) != 0 &&
                       (targetPed->m_pMyVehicle == NULL ||
                        targetPed->m_pMyVehicle->m_vehType != 6)) ||
                      (D_00489F80 == 0 &&
@@ -3015,7 +3015,7 @@ spent_ammo_check:
         s8 prevSlot = m_nActiveWeaponSlot - 1;
         if (GetWeapon()->m_eWeaponType == 0x24) {
             CPool* vehiclePool = CPools::ms_pVehiclePool;
-            CPed* player = static_cast<CPed*>(FUN_0024a430());
+            CPed* player = static_cast<CPed*>(FindPlayerPed());
             bool foundBomb = false;
             for (s32 idx = vehiclePool->m_nSize - 1; idx != -1; idx--) {
                 CAutomobile* vehicle = vehiclePool->GetSlot<CAutomobile>(idx, 0x8C0);
@@ -3298,7 +3298,7 @@ void CPlayerPed::KeepAreaAroundPlayerClear() {
     }
 
     CVectorPad refPos;
-    if (IsInVehicle() != 0 && m_pMyVehicle != NULL) {
+    if (IsPedInVehicle() != 0 && m_pMyVehicle != NULL) {
         refPos = m_pMyVehicle->m_matrix.pos;
     } else {
         refPos = m_matrix.pos;
@@ -3336,7 +3336,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237c30);
 
 #ifdef NON_MATCHING
 CPlayerInfo* CPlayerPed::GetPlayerInfoForThisPlayerPed() {
-    CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(gPlayers);
     if (playerInfo->m_pPed != this) {
         return NULL;
     }
@@ -3344,10 +3344,10 @@ CPlayerInfo* CPlayerPed::GetPlayerInfoForThisPlayerPed() {
 }
 #else
 extern "C" void* FUN_00237fb0(void* ped) {
-    if (*(void**)D_004E4910 != ped) {
+    if (*(void**)gPlayers != ped) {
         return NULL;
     }
-    return D_004E4910;
+    return gPlayers;
 }
 #endif
 
@@ -3497,11 +3497,11 @@ void CPlayerPed::FindNewAttackPoints() {
 
     CPathNode* nodes[32];
     s32 tries = 0;
-    s32 n1 = FUN_00268e98(25.0f, D_00487490, &m_matrix.pos, 1, 0x1E, nodes, 1, 0, 0) - 1;
+    s32 n1 = FUN_00268e98(25.0f, gThePaths, &m_matrix.pos, 1, 0x1E, nodes, 1, 0, 0) - 1;
     for (s32 idx = n1; count < 6 && idx >= 0; ) {
         CVectorPad pt = nodes[idx]->GetPos();
-        pt.x += -1.0f + 2.0f * FUN_004080b8();
-        pt.y += -1.0f + 2.0f * FUN_004080b8();
+        pt.x += -1.0f + 2.0f * RandFloat01();
+        pt.y += -1.0f + 2.0f * RandFloat01();
         f32 dx = pt.x - m_matrix.pos.x;
         f32 dy = pt.y - m_matrix.pos.y;
         if (CVectorSqrt(dx * dx + dy * dy) > 3.5f) {
@@ -3520,12 +3520,12 @@ void CPlayerPed::FindNewAttackPoints() {
         }
     }
 
-    s32 n2 = FUN_00268e98(30.0f, D_00487490, &m_matrix.pos, 0, 0x1E, nodes, 1, 0, 0) - 1;
+    s32 n2 = FUN_00268e98(30.0f, gThePaths, &m_matrix.pos, 0, 0x1E, nodes, 1, 0, 0) - 1;
     for (s32 idx = n2; count < 6 && idx >= 0; ) {
         CVectorPad pt = nodes[idx]->GetPos();
         tries++;
-        pt.x += -2.0f + 4.0f * FUN_004080b8();
-        pt.y += -2.0f + 4.0f * FUN_004080b8();
+        pt.x += -2.0f + 4.0f * RandFloat01();
+        pt.y += -2.0f + 4.0f * RandFloat01();
         f32 dx = pt.x - m_matrix.pos.x;
         f32 dy = pt.y - m_matrix.pos.y;
         if (CVectorSqrt(dx * dx + dy * dy) > 3.5f) {
@@ -3680,7 +3680,7 @@ void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
                 nearPed->m_objectiveTimer = CTimer::m_snTimeInMilliseconds + 10000;
                 FUN_00174a90(nearPed, 0x93);
             }
-        } else if (FUN_002b4598(modelIndex) != 0 && IsInVehicle() != 0 &&
+        } else if (FUN_002b4598(modelIndex) != 0 && IsPedInVehicle() != 0 &&
                    m_pMyVehicle != NULL && FUN_003ea040(m_pMyVehicle) != 0) {
             CVehicle* veh = m_pMyVehicle;
             if (veh->m_vehType == 0) {
@@ -3852,7 +3852,7 @@ void CPlayerPed::StartFreeAim() {
     SetWeaponLockOnTarget(m_pAimDummy);
     D_00486F78 = 1;
     FUN_001d0198(this, m_pAimDummy, 0);
-    if (m_bFreeAimActive && m_pMyVehicle != NULL && IsInVehicle() != 0) {
+    if (m_bFreeAimActive && m_pMyVehicle != NULL && IsPedInVehicle() != 0) {
         CVehicle* veh = m_pMyVehicle;
         m_vecAimCarPos = veh->m_matrix.pos;
         FUN_00219418(this, 0);
@@ -3885,7 +3885,7 @@ CVectorPad* CPlayerPed::CalculateFreeAimTarget(CVectorPad* out) {
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
         FUN_00407120(GetWeapon()->m_eWeaponType));
     CVehicle* veh = m_pMyVehicle;
-    if (!(m_bFreeAimActive && veh != NULL && IsInVehicle() != 0)) {
+    if (!(m_bFreeAimActive && veh != NULL && IsPedInVehicle() != 0)) {
         if (m_nPedState != 0x33) {
             CEntity* target = m_pPointGunAt;
             if (target == NULL) {
@@ -4138,7 +4138,7 @@ extern "C" void FUN_0023a6d0(void* ped, s32 pedHandle) {
         if (arr[i] == pedHandle) return;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (FUN_00471818(D_00487AA4, arr[i]) == 0) {
+        if (FUN_00471818(ms_pObjectPool, arr[i]) == 0) {
             arr[i] = pedHandle;
             return;
         }
@@ -4215,8 +4215,8 @@ s32 CPlayerPed::UpdateSprintBreath(f32 amount, s32 restore) {
         m_fBreath = breath;
         return 0;
     }
-    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
-    if (players[D_004CD128].m_bInfiniteSprint != 0 || m_bAdrenalineActive || amount == 0.0f) {
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
+    if (players[PlayerInFocus].m_bInfiniteSprint != 0 || m_bAdrenalineActive || amount == 0.0f) {
         return 1;
     }
     if (m_fBreath > -100.0f) {
@@ -4371,7 +4371,7 @@ extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) {
             FUN_0036d4f8(ped->m_pSecondaryTarget, &ped->m_pSecondaryTarget);
         }
         ped->m_pSecondaryTarget = target;
-        FUN_0036d480(target, &ped->m_pSecondaryTarget);
+        CEntity_RegisterReference(target, &ped->m_pSecondaryTarget);
     }
 }
 #else
@@ -4383,7 +4383,7 @@ extern "C" void FUN_0023ad28(void* ped, void* ent) {
             FUN_0036d4f8(*(void**)(p + 0xD14), p + 0xD14);
         }
         *(void**)(p + 0xD14) = ent;
-        FUN_0036d480(ent, p + 0xD14);
+        CEntity_RegisterReference(ent, p + 0xD14);
     }
 }
 #endif

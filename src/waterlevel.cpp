@@ -59,9 +59,9 @@ extern "C" {
     extern u8 D_006F3DB8[];
     extern cBuoyancy D_006F3F20;
     extern s32 D_004CD5B0;
-    extern s32 D_004CD10C;
-    extern void** D_00486518;
-    extern f32 D_004CD110;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern void** ms_modelInfoPtrs __asm__("D_00486518");
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern f32 D_00488C64;
     extern f32 D_00488C68;
     extern s32 D_006F3F10;
@@ -75,7 +75,7 @@ extern "C" {
     extern f32 D_006F4504;
     extern f32 D_006F4508;
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u32 D_004CD124;
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern f32 D_004CD2A4;
     extern f32 D_006F4CB8;
     extern s32 D_004CD5B4;
@@ -126,12 +126,12 @@ extern "C" {
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, void* phys);
     void FUN_0024a150(CVectorPad* outPos);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 FUN_0044a2d0(f32 angle);
     f32 FUN_0044a0e0(f32 angle);
     f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
     u16 FUN_0040cff0(const CVectorPad* pos, s32* wanted);
-    s32 FUN_0030c984(f32 val);
+    s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     void FUN_003a5b40(void);
     void* FUN_003a5830(const char* name);
@@ -847,7 +847,7 @@ void CRubbish::Update(void) {
         if (target->m_state == 1) {
             target->m_moveStart = CTimer::m_snTimeInMilliseconds;
             target->m_moveDuration =
-                (u32)FUN_0030c984(D_004CD2A4 * 1500.0f + 1000.0f);
+                (u32)FloatToInt(D_004CD2A4 * 1500.0f + 1000.0f);
             target->m_animHeight = 0.2f;
             f32 dist = D_004CD2A4 * 3.0f;
             target->m_xDist = dist;
@@ -954,7 +954,7 @@ void CRubbish::Render(void) {
                         if (sheet->m_targetIsVisible != 0) {
                             visibility += t;
                         }
-                        alpha = FUN_0030c984(visibility * 100.0f);
+                        alpha = FloatToInt(visibility * 100.0f);
                     }
                 }
 
@@ -968,7 +968,7 @@ void CRubbish::Render(void) {
                 if (dist < 23.0f) {
                     if (dist >= 20.0f) {
                         f32 fa = (f32)alpha;
-                        alpha = FUN_0030c984(
+                        alpha = FloatToInt(
                             fa - fa * (dist - 20.0f) * 0.33333334f);
                     }
                     u8 ca = (u8)(((u32)alpha * (u32)RubbishVisibility) >> 8);

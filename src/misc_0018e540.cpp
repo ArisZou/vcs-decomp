@@ -18,7 +18,7 @@ void FUN_002bc9f8(void* allocator, void* ptr);
 void FUN_002805d0(CInstanceNode* node);
 void FUN_00281208(CInstanceNode* node);
 void FUN_00281288(CInstanceNode* dst, CInstanceNode* src);
-void FUN_002bd1a8(void* ptr);
+void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void FUN_001b4688(void* ptr);
 void FUN_00370c38(void);
 void FUN_002f5520(void);
@@ -29,7 +29,7 @@ void FUN_002f7418(void);
 void FUN_002f9e68(void);
 void* FUN_00281300(CInstanceNode* node);
 void FUN_00280f98(f32 alpha, CInstanceNode* node);
-void* FUN_002bd148(int size);
+void* AllocMemory(int size) __asm__("FUN_002bd148");
 void FUN_00474098(void* p, int type);
 void* FUN_0018f440(CScriptedEffect* self);
 
@@ -57,7 +57,7 @@ extern "C" void FUN_0018e610(CInstanceList* self, int flags) {
     self->m_pNext = 0;
     self->m_pPrev = 0;
     if (flags & 1)
-        FUN_002bd1a8(self);
+        FreeMemory(self);
 }
 
 INCLUDE_ASM("asm/nonmatchings/misc_0018e540", FUN_0018e680);

@@ -3,16 +3,16 @@
 
 extern "C" {
     extern void* D_0051E490;
-    extern void* D_0048F374;
-    extern void* D_0048A2A0;
+    extern void* TheHud __asm__("D_0048F374");
+    extern void* gTextObject __asm__("D_0048A2A0");
     extern void* D_00486560;
     extern u32 D_00489F7C;
     extern u32 D_004CD118;
     extern void* D_0048F370;
-    extern u8 D_004E4910[];
+    extern u8 gPlayers[] __asm__("D_004E4910");
     extern f32 D_004CD424;
-    extern void* D_0048F548;
-    extern u8 D_004CD128;
+    extern void* gRadar __asm__("D_0048F548");
+    extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u32 D_0048A620;
     extern u32 D_004CD348;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
@@ -21,9 +21,9 @@ extern "C" {
     extern u32 D_004CD614;
     extern u8 D_004CD2D0;
     extern void* D_0048F4F8;
-    extern void* D_00487A94;
-    extern void* D_00487A98;
-    extern void* D_00487AA4;
+    extern void* ms_pPedPool __asm__("D_00487A94");
+    extern void* ms_pVehiclePool __asm__("D_00487A98");
+    extern void* ms_pObjectPool __asm__("D_00487AA4");
     extern void* D_00487AA8;
     extern u8 D_0048748C;
     extern u8 D_0048748D;
@@ -33,24 +33,24 @@ extern "C" {
     extern u8 D_0051C395;
     extern u32 D_0051C78C;
     extern u32 D_0051C790;
-    extern void* D_0048F820;
+    extern void* gGameState __asm__("D_0048F820");
     extern u32 D_004CD11C;
     extern u32 D_00489F08;
     extern u32 D_00486DF0;
-    extern void* D_00488C60;
+    extern void* TheZones __asm__("D_00488C60");
     extern u32 D_00488050;
     extern void* D_0048F050;
     extern u32 D_004CD2AC;
-    extern void* D_00486838;
+    extern void* gTimeCycle __asm__("D_00486838");
     extern u32 D_0048A63C;
     extern u32 D_0048A640;
     extern u32 D_0048A648;
     extern u32 D_0048A654;
 
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_00749110[];
     extern u8 D_00480550[];
-    extern u8 D_006F44D0[];
+    extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 D_006F4500[];
     extern u8 D_0051F710[];
     extern u8 D_0050C970[];
@@ -90,8 +90,8 @@ extern "C" {
     void FUN_003f3a80(s32);
     void FUN_00470cf8(void);
     void FUN_0031bd98(void*, s32);
-    void* FUN_002bd148(u32);
-    void* FUN_003fb340(void*);
+    void* AllocMemory(u32) __asm__("FUN_002bd148");
+    void* CText_Construct(void*) __asm__("FUN_003fb340");
     void FUN_003fa960(void*);
     u32 FUN_00471400(void);
     void FUN_003b74d0(u32);
@@ -172,7 +172,7 @@ extern "C" {
     void FUN_002559c8(void);
     void FUN_00378dd8(void*);
     void FUN_003cbe90(void*);
-    u32 FUN_002852a8(s32);
+    u32 GetPad(s32) __asm__("FUN_002852a8");
     void FUN_002837f0(u32, s32);
     void FUN_002fa908(void*, s32);
     void FUN_0031bf18(void*);
@@ -202,7 +202,7 @@ extern "C" {
     void FUN_0047ea18(void*);
     void FUN_0047ea70(void*);
     void* FUN_002bf1d8(f32, f32, f32, f32, void*);
-    void* FUN_003287d8(void*, s32, s32, s32, s32);
+    void* SetRGBA(void*, s32, s32, s32, s32) __asm__("FUN_003287d8");
     void* FUN_0021dbf0(const char*);
     s32 FUN_0021cd20(s32, s32, s32, s32, s32, s32, s32);
     void FUN_0021dad8(s32);
@@ -318,10 +318,10 @@ s32 CGame::InitialiseRenderWare(void) {
     FUN_003a5770();
     FUN_003321f0();
     FUN_003f3a80(0);
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031bd98(D_0048F374, 0);
+    FUN_0031bd98(TheHud, 0);
     return 1;
 }
 #else
@@ -350,24 +350,24 @@ s32 FUN_003b99f8(void) {
     FUN_003a5770();
     FUN_003321f0();
     FUN_003f3a80(0);
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031bd98(D_0048F374, 0);
+    FUN_0031bd98(TheHud, 0);
     return 1;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 CGame::InitialiseOnceAfterRW(void) {
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    if (gTextObject == NULL) {
+        gTextObject = CText_Construct(AllocMemory(5000));
     }
-    FUN_003fa960(D_0048A2A0);
+    FUN_003fa960(gTextObject);
     FUN_003b74d0(FUN_00471400());
     FUN_002f4858();
     FUN_001b0578(D_00486560);
-    FUN_002fa390(D_00520D60);
+    FUN_002fa390(DMAudio);
     return 1;
 }
 
@@ -381,8 +381,8 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BCF58, FUN_0021deb0(), 0);
     FUN_0024c400();
     FUN_0036d428();
-    FUN_003775d0(D_006F44D0);
-    FUN_0037c6d0(D_006F44D0, D_0051E490);
+    FUN_003775d0(TheCamera);
+    FUN_0037c6d0(TheCamera, D_0051E490);
     FUN_0021af40();
     FUN_00244d00();
     FUN_003e3638();
@@ -405,7 +405,7 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_003da400();
     FUN_001aaa90();
     for (s32 playerIndex = 0; playerIndex < 1; playerIndex++) {
-        FUN_002472b0(D_004E4910 + playerIndex * 0x190);
+        FUN_002472b0(gPlayers + playerIndex * 0x190);
     }
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
@@ -421,20 +421,20 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_003cba50(0);
     FUN_0035c0c8();
     FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00110928(D_0048F548);
-    if (D_0048F548 == NULL) {
+    FUN_00110928(gRadar);
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00110a90(D_0048F548);
+    FUN_00110a90(gRadar);
     FUN_002c0d40();
     FUN_0021e170(D_004BCF40, D_004BCF80, 0, 0);
     FUN_0040a358();
     FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
     FUN_002afce8();
-    D_004CD128 = 0;
+    PlayerInFocus = 0;
     FUN_003896f8();
     FUN_00318ce0();
     FUN_00407478();
@@ -480,22 +480,22 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BCFF8, 0, 0);
     FUN_002559c8();
     FUN_0021e170(D_004BCF40, D_004BD010, 0, 0);
-    FUN_00378dd8(D_006F44D0);
+    FUN_00378dd8(TheCamera);
     FUN_0021e170(D_004BCF40, D_004BD028, 0, 0);
-    FUN_003cbe90(D_006F44D0 + 0x30);
+    FUN_003cbe90(TheCamera + 0x30);
     FUN_0021e170(D_004BCF40, D_004BD058, 0, 0);
     D_004CD614 = D_004CD118;
-    FUN_002837f0(FUN_002852a8(0), 1);
-    FUN_002837f0(FUN_002852a8(1), 1);
-    FUN_002fa908(D_00520D60, 1);
+    FUN_002837f0(GetPad(0), 1);
+    FUN_002837f0(GetPad(1), 1);
+    FUN_002fa908(DMAudio, 1);
     return result;
 }
 
 s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_00228700(1000);
     FUN_0024c400();
-    FUN_003775d0(D_006F44D0);
-    FUN_0037c6d0(D_006F44D0, D_0051E490);
+    FUN_003775d0(TheCamera);
+    FUN_0037c6d0(TheCamera, D_0051E490);
     FUN_0021af40();
     FUN_003e3638();
     FUN_0023b218();
@@ -506,14 +506,14 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_00104988(D_0048F370);
     FUN_00370db0();
     D_004CD2D0 = 0;
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031bf18(D_0048F374);
-    if (D_0048F548 == NULL) {
+    FUN_0031bf18(TheHud);
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00110928(D_0048F548);
+    FUN_00110928(gRadar);
     FUN_00437ae8();
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
@@ -529,12 +529,12 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_002791d0();
     FUN_002c0d40();
     FUN_002afce8();
-    u8* player = D_004E4910;
+    u8* player = gPlayers;
     for (s16 playerIndex = 0; playerIndex < 1; playerIndex++) {
         FUN_002472b0(player);
         player += 0x190;
     }
-    D_004CD128 = 0;
+    PlayerInFocus = 0;
     FUN_002baf40();
     FUN_0012c2d0();
     FUN_00289c20();
@@ -558,20 +558,20 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_0025eab8();
     FUN_0022d098();
     FUN_003a6858();
-    FUN_002837f0(FUN_002852a8(0), 1);
-    FUN_002837f0(FUN_002852a8(1), 1);
+    FUN_002837f0(GetPad(0), 1);
+    FUN_002837f0(GetPad(1), 1);
     return result;
 }
 #else
 s32 FUN_003b9ae0(void) {
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    if (gTextObject == NULL) {
+        gTextObject = CText_Construct(AllocMemory(5000));
     }
-    FUN_003fa960(D_0048A2A0);
+    FUN_003fa960(gTextObject);
     FUN_003b74d0(FUN_00471400());
     FUN_002f4858();
     FUN_001b0578(D_00486560);
-    FUN_002fa390(D_00520D60);
+    FUN_002fa390(DMAudio);
     return 1;
 }
 
@@ -585,8 +585,8 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BCF58, FUN_0021deb0(), 0);
     FUN_0024c400();
     FUN_0036d428();
-    FUN_003775d0(D_006F44D0);
-    FUN_0037c6d0(D_006F44D0, D_0051E490);
+    FUN_003775d0(TheCamera);
+    FUN_0037c6d0(TheCamera, D_0051E490);
     FUN_0021af40();
     FUN_00244d00();
     FUN_003e3638();
@@ -609,7 +609,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_003da400();
     FUN_001aaa90();
     for (s32 i = 0; i < 1; i++) {
-        FUN_002472b0(D_004E4910 + i * 0x190);
+        FUN_002472b0(gPlayers + i * 0x190);
     }
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
@@ -625,20 +625,20 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_003cba50(0);
     FUN_0035c0c8();
     FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00110928(D_0048F548);
-    if (D_0048F548 == NULL) {
+    FUN_00110928(gRadar);
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00110a90(D_0048F548);
+    FUN_00110a90(gRadar);
     FUN_002c0d40();
     FUN_0021e170(D_004BCF40, D_004BCF80, 0, 0);
     FUN_0040a358();
     FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
     FUN_002afce8();
-    D_004CD128 = 0;
+    PlayerInFocus = 0;
     FUN_003896f8();
     FUN_00318ce0();
     FUN_00407478();
@@ -684,22 +684,22 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BCFF8, 0, 0);
     FUN_002559c8();
     FUN_0021e170(D_004BCF40, D_004BD010, 0, 0);
-    FUN_00378dd8(D_006F44D0);
+    FUN_00378dd8(TheCamera);
     FUN_0021e170(D_004BCF40, D_004BD028, 0, 0);
-    FUN_003cbe90(D_006F44D0 + 0x30);
+    FUN_003cbe90(TheCamera + 0x30);
     FUN_0021e170(D_004BCF40, D_004BD058, 0, 0);
     D_004CD614 = D_004CD118;
-    FUN_002837f0(FUN_002852a8(0), 1);
-    FUN_002837f0(FUN_002852a8(1), 1);
-    FUN_002fa908(D_00520D60, 1);
+    FUN_002837f0(GetPad(0), 1);
+    FUN_002837f0(GetPad(1), 1);
+    FUN_002fa908(DMAudio, 1);
     return res;
 }
 
 s32 FUN_003ba0c8(s32 bRestart) {
     FUN_00228700(1000);
     FUN_0024c400();
-    FUN_003775d0(D_006F44D0);
-    FUN_0037c6d0(D_006F44D0, D_0051E490);
+    FUN_003775d0(TheCamera);
+    FUN_0037c6d0(TheCamera, D_0051E490);
     FUN_0021af40();
     FUN_003e3638();
     FUN_0023b218();
@@ -710,14 +710,14 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_00104988(D_0048F370);
     FUN_00370db0();
     D_004CD2D0 = 0;
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031bf18(D_0048F374);
-    if (D_0048F548 == NULL) {
+    FUN_0031bf18(TheHud);
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00110928(D_0048F548);
+    FUN_00110928(gRadar);
     FUN_00437ae8();
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
@@ -733,12 +733,12 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_002791d0();
     FUN_002c0d40();
     FUN_002afce8();
-    u8* player = D_004E4910;
+    u8* player = gPlayers;
     for (s16 i = 0; i < 1; i++) {
         FUN_002472b0(player);
         player += 0x190;
     }
-    D_004CD128 = 0;
+    PlayerInFocus = 0;
     FUN_002baf40();
     FUN_0012c2d0();
     FUN_00289c20();
@@ -762,17 +762,17 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_0025eab8();
     FUN_0022d098();
     FUN_003a6858();
-    FUN_002837f0(FUN_002852a8(0), 1);
-    FUN_002837f0(FUN_002852a8(1), 1);
+    FUN_002837f0(GetPad(0), 1);
+    FUN_002837f0(GetPad(1), 1);
     return res;
 }
 #endif
 
 #ifdef NON_MATCHING
 void CGame::ShutDownForRestart(void) {
-    FUN_002fa518(D_00520D60);
+    FUN_002fa518(DMAudio);
     FUN_002435b8();
-    u8* player = D_004E4910;
+    u8* player = gPlayers;
     for (s16 playerIndex = 0; playerIndex < 1; playerIndex++) {
         FUN_002472b0(player);
         player += 0x190;
@@ -785,24 +785,24 @@ void CGame::ShutDownForRestart(void) {
     FUN_0024d728();
     FUN_002f4938();
     FUN_003cb800();
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00117110(D_0048F548);
+    FUN_00117110(gRadar);
     FUN_0022be28();
     FUN_0042c2e8();
     FUN_003da448();
     FUN_00166c68();
-    FUN_004740b0(D_00487A94);
-    FUN_0047e9c0(D_00487A98);
-    FUN_0047ea18(D_00487AA4);
+    FUN_004740b0(ms_pPedPool);
+    FUN_0047e9c0(ms_pVehiclePool);
+    FUN_0047ea18(ms_pObjectPool);
     FUN_0047ea70(D_00487AA8);
 }
 #else
 void FUN_003ba350(void) {
-    FUN_002fa518(D_00520D60);
+    FUN_002fa518(DMAudio);
     FUN_002435b8();
-    u8* player = D_004E4910;
+    u8* player = gPlayers;
     for (s16 i = 0; i < 1; i++) {
         FUN_002472b0(player);
         player += 0x190;
@@ -815,17 +815,17 @@ void FUN_003ba350(void) {
     FUN_0024d728();
     FUN_002f4938();
     FUN_003cb800();
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00117110(D_0048F548);
+    FUN_00117110(gRadar);
     FUN_0022be28();
     FUN_0042c2e8();
     FUN_003da448();
     FUN_00166c68();
-    FUN_004740b0(D_00487A94);
-    FUN_0047e9c0(D_00487A98);
-    FUN_0047ea18(D_00487AA4);
+    FUN_004740b0(ms_pPedPool);
+    FUN_0047e9c0(ms_pVehiclePool);
+    FUN_0047ea18(ms_pObjectPool);
     FUN_0047ea70(D_00487AA8);
 }
 #endif
@@ -836,7 +836,7 @@ void CGame::InitialiseWhenRestarting(void) {
     u8 rect[16];
     u8 color[16];
     FUN_002bf1d8(0.0f, 0.0f, 640.0f, 448.0f, rect);
-    FUN_003287d8(color, 0xFF, 0xFF, 0xFF, 0xFF);
+    SetRGBA(color, 0xFF, 0xFF, 0xFF, 0xFF);
     D_0048748C = 0;
     D_0048748D = 0;
     D_0048748E = 0;
@@ -859,7 +859,7 @@ void CGame::InitialiseWhenRestarting(void) {
         }
     }
     D_00489F24 = 0;
-    FUN_003775d0(D_006F44D0);
+    FUN_003775d0(TheCamera);
     if (D_0048A650 != 0) {
         FUN_003ae720();
     }
@@ -867,7 +867,7 @@ void CGame::InitialiseWhenRestarting(void) {
     if (D_0048A650 != 0) {
         FUN_003ad818();
         if (res == 1) {
-            FUN_002fa8e8(D_00520D60, m_snTimeInMilliseconds);
+            FUN_002fa8e8(DMAudio, m_snTimeInMilliseconds);
             FUN_0022d098();
             FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
             FUN_0021dad8(1);
@@ -885,7 +885,7 @@ void CGame::InitialiseWhenRestarting(void) {
             for (s32 i = 0; i < 70; i++) {
                 FUN_003b6918(FUN_00471400(), D_004BD088, 1);
             }
-            FUN_0037c3f8(D_006F44D0, 0, 0, 0);
+            FUN_0037c3f8(TheCamera, 0, 0, 0);
             FUN_003ba350();
             FUN_002f4d30();
             FUN_002f4858();
@@ -900,7 +900,7 @@ void CGame::InitialiseWhenRestarting(void) {
             for (s32 i = 0; i < 70; i++) {
                 FUN_003b6918(FUN_00471400(), D_004BD090, 1);
             }
-            FUN_0037c3f8(D_006F44D0, 0, 0, 0);
+            FUN_0037c3f8(TheCamera, 0, 0, 0);
             FUN_003ba350();
             FUN_002f4d30();
             FUN_002f4858();
@@ -911,7 +911,7 @@ void CGame::InitialiseWhenRestarting(void) {
     }
     D_0048A650 = 1;
     FUN_002f4960();
-    FUN_002fa908(D_00520D60, 1);
+    FUN_002fa908(DMAudio, 1);
     D_0048A63C = 0;
     D_0048A640 = 0;
     D_0048A648 = 0;
@@ -940,11 +940,11 @@ void CGame::Process(void) {
     if (D_0048A650 != 0) {
         FUN_00255d88();
         FUN_002559c8();
-        FUN_00378dd8(D_006F44D0);
-        FUN_003cbe90(D_006F44D0 + 0x30);
+        FUN_00378dd8(TheCamera);
+        FUN_003cbe90(TheCamera + 0x30);
         D_0051C395 = 0;
-        FUN_00378dd8(D_006F44D0);
-        FUN_003cbe90(D_006F44D0 + 0x30);
+        FUN_00378dd8(TheCamera);
+        FUN_003cbe90(TheCamera + 0x30);
         D_0048A650 = 0;
     }
     FUN_00284390();
@@ -952,14 +952,14 @@ void CGame::Process(void) {
     if (audio->state == 1 && audio->subState == 0) {
         FUN_002aac20(audio, 0);
     }
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    FUN_00280450(D_0048F820);
-    if (D_0048F820 == NULL) {
+    FUN_00280450(gGameState);
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    FrontEndState* frontEnd = reinterpret_cast<FrontEndState*>(D_0048F820);
+    FrontEndState* frontEnd = reinterpret_cast<FrontEndState*>(gGameState);
     if (frontEnd->gamePaused == 0 && D_004CD11C == 0) {
         if (D_00489F08 != 0) {
             FUN_003ac960();
@@ -968,7 +968,7 @@ void CGame::Process(void) {
         FUN_003b5138(FUN_00471400());
     }
     if (D_0048A650 == 0 && D_00486DF0 == 0) {
-        FUN_00367450(D_00488C60);
+        FUN_00367450(TheZones);
         FUN_002f4d98();
         FUN_003cb9d8();
         FUN_002f4d98();
@@ -1010,10 +1010,10 @@ void CGame::Process(void) {
             FUN_002f4cf0();
         }
         FUN_002c0d88();
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        frontEnd = reinterpret_cast<FrontEndState*>(D_0048F820);
+        frontEnd = reinterpret_cast<FrontEndState*>(gGameState);
         if (frontEnd->menuActive == 0) {
             FUN_003da278();
         }
@@ -1031,10 +1031,10 @@ void CGame::Process(void) {
         FUN_0036afd0();
         FUN_00167610();
         FUN_00225b38();
-        FUN_001ccec0(D_00486838);
+        FUN_001ccec0(gTimeCycle);
         FUN_0040ce30();
         if (D_0048A650 == 0 && D_0048A654 == 0) {
-            FUN_00378dd8(D_006F44D0);
+            FUN_00378dd8(TheCamera);
         }
         FUN_0024c428();
         FUN_00175620();
@@ -1060,11 +1060,11 @@ void FUN_003ba8d8(void) {
     if (D_0048A650 != 0) {
         FUN_00255d88();
         FUN_002559c8();
-        FUN_00378dd8(D_006F44D0);
-        FUN_003cbe90(D_006F44D0 + 0x30);
+        FUN_00378dd8(TheCamera);
+        FUN_003cbe90(TheCamera + 0x30);
         D_0051C395 = 0;
-        FUN_00378dd8(D_006F44D0);
-        FUN_003cbe90(D_006F44D0 + 0x30);
+        FUN_00378dd8(TheCamera);
+        FUN_003cbe90(TheCamera + 0x30);
         D_0048A650 = 0;
     }
     FUN_00284390();
@@ -1072,14 +1072,14 @@ void FUN_003ba8d8(void) {
     if (*(u32*)(audio + 0x12C) == 1 && *(u32*)(audio + 0x130) == 0) {
         FUN_002aac20(audio, 0);
     }
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    FUN_00280450(D_0048F820);
-    if (D_0048F820 == NULL) {
+    FUN_00280450(gGameState);
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)((u8*)D_0048F820 + 0x20) == 0 && D_004CD11C == 0) {
+    if (*(s32*)((u8*)gGameState + 0x20) == 0 && D_004CD11C == 0) {
         if (D_00489F08 != 0) {
             FUN_003ac960();
             D_00489F08 = 0;
@@ -1087,7 +1087,7 @@ void FUN_003ba8d8(void) {
         FUN_003b5138(FUN_00471400());
     }
     if (D_0048A650 == 0 && D_00486DF0 == 0) {
-        FUN_00367450(D_00488C60);
+        FUN_00367450(TheZones);
         FUN_002f4d98();
         FUN_003cb9d8();
         FUN_002f4d98();
@@ -1129,10 +1129,10 @@ void FUN_003ba8d8(void) {
             FUN_002f4cf0();
         }
         FUN_002c0d88();
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        if (*(s32*)((u8*)D_0048F820 + 0x1C) == 0) {
+        if (*(s32*)((u8*)gGameState + 0x1C) == 0) {
             FUN_003da278();
         }
         FUN_0025f140();
@@ -1149,10 +1149,10 @@ void FUN_003ba8d8(void) {
         FUN_0036afd0();
         FUN_00167610();
         FUN_00225b38();
-        FUN_001ccec0(D_00486838);
+        FUN_001ccec0(gTimeCycle);
         FUN_0040ce30();
         if (D_0048A650 == 0 && D_0048A654 == 0) {
-            FUN_00378dd8(D_006F44D0);
+            FUN_00378dd8(TheCamera);
         }
         FUN_0024c428();
         FUN_00175620();

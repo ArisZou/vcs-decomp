@@ -84,6 +84,6 @@ struct CPathFind {
     u16 m_pedCreationNodes[240];     /* 0x7DAC */
 };
 
-extern CPathFind* D_00487490;
+extern CPathFind* gThePaths __asm__("D_00487490");
 
 #endif /* CPATHFIND_H */

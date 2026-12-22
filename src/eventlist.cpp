@@ -9,8 +9,8 @@ extern "C" {
     extern s32 D_004CD430;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_00489F84;
-    extern u8 D_004CD128;
-    extern CPlayerInfo D_004E4910[];
+    extern u8 PlayerInFocus __asm__("D_004CD128");
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern const char D_004B0548[];
     extern const char D_004B0580[];
 
@@ -18,7 +18,7 @@ extern "C" {
     s32 GetVehicleRef(CEntity* ent) __asm__("FUN_00288270");
     s32 GetObjectRef(CEntity* ent) __asm__("FUN_002882c0");
     void Error(const char* msg) __asm__("FUN_00473dc8");
-    void CEntityRegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
+    void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CHudSetHelpMessage(const char* text, s16 a, u32 duration, s16 b) __asm__("FUN_0025d090");
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
@@ -138,7 +138,7 @@ void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* c
         D_00511960[i].posn = ent->GetPosition();
         D_00511960[i].criminal = criminal;
         if (D_00511960[i].criminal != NULL) {
-            CEntityRegisterReference(D_00511960[i].criminal, &D_00511960[i].criminal);
+            CEntity_RegisterReference(D_00511960[i].criminal, &D_00511960[i].criminal);
         }
         if (type == EVENT_GUNSHOT) {
             D_00511960[i].state = EVENT_STATE_CLEAR;
@@ -275,7 +275,7 @@ void CEventList_ReportCrimeForEvent(s32 type, CEntity* crimeId, s32 copsDontCare
                     return;
                 }
                 CHudSetHelpMessage(D_004B0580, -1, 4000, -1);
-                D_004E4910[D_004CD128].m_nMoney += 50;
+                gPlayers[PlayerInFocus].m_nMoney += 50;
                 return;
             }
         }

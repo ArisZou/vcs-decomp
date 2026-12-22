@@ -5,7 +5,7 @@ extern "C" {
     extern u8 D_007114F0[];
     extern s32 D_0048A0E0;
     extern s32 D_00486B08;
-    extern s32 D_0048F048;
+    extern s32 gAnimManager __asm__("D_0048F048");
 
     extern const char D_004C1770[];
     extern const char D_004C1788[];
@@ -240,10 +240,10 @@ s32 FUN_003e1158(Unk003e1048* self, s32 animId) {
 void FUN_003e11f8(Unk003e1048* self, s32 param2) {
     s32 idx = FUN_003e1358(self, param2);
     s32 animId = UNK003E0D98_TABLE[idx].m_a[self->m_nOffset];
-    if (D_0048F048 == 0) {
+    if (gAnimManager == 0) {
         FUN_0046fe00();
     }
-    s32 mgr = D_0048F048;
+    s32 mgr = gAnimManager;
     u8* ped = self->m_pPed;
     s32 grp = FUN_003e1158(self, animId);
     s32 assoc = FUN_00224fd0(mgr, *(s32*)(ped + 0x50), grp, animId);
@@ -253,10 +253,10 @@ void FUN_003e11f8(Unk003e1048* self, s32 param2) {
 void FUN_003e12a0(Unk003e1048* self, s32 param2, f32 param3) {
     s32 idx = FUN_003e1358(self, param2);
     s32 animId = UNK003E0D98_TABLE[idx].m_a[self->m_nOffset];
-    if (D_0048F048 == 0) {
+    if (gAnimManager == 0) {
         FUN_0046fe00();
     }
-    s32 mgr = D_0048F048;
+    s32 mgr = gAnimManager;
     u8* ped = self->m_pPed;
     s32 grp = FUN_003e1158(self, animId);
     s32 assoc = FUN_00225148(mgr, *(s32*)(ped + 0x50), grp, animId, param3);

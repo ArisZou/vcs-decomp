@@ -1,8 +1,8 @@
 #include "common.h"
 
 extern "C" {
-    extern u32 D_00486518[];
-    extern s32 D_004CD10C;
+    extern u32 ms_modelInfoPtrs[] __asm__("D_00486518");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern u32 D_004907C8;
     extern u32 D_00490760;
     extern u32 D_004906E8;
@@ -17,7 +17,7 @@ extern "C" {
     void FUN_003a3330(void*);
     void FUN_00108d58(void*, void*);
     void FUN_003a36b0(void*);
-    void* FUN_002bd148(s32);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* FUN_002b64b0(void*, void*);
     void FUN_002b5f30(void*);
     void* FUN_002bc730(void*, s32);
@@ -42,7 +42,7 @@ extern "C" {
     f32 FUN_0044a0e0(f32);
     f32 FUN_0044a2d0(f32);
     f32 FUN_0044a648(f32, f32);
-    void FUN_0045cfb8(void*, s32, s32);
+    void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     s32 FUN_002b62d0(void*, void*, void*, void*, s32);
     void FUN_002b6360(void*, void*, void*, s32, u32*);
     void FUN_002b6398(void*, u16*, void*, u32*);
@@ -88,7 +88,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002b5d60", FUN_002b5dc0);
 void* FUN_002b5e40(void* param_1) {
     FUN_003a36b0(param_1);
     *(u32*)((u8*)param_1 + 0x84) = (u32)&D_00490760;
-    void* p = FUN_002bd148(0x180);
+    void* p = AllocMemory(0x180);
     u32 r = (u32)FUN_002b64b0(p, param_1);
     *(u32*)((u8*)param_1 + 0x88) = r;
     return param_1;
@@ -102,7 +102,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002b5d60", FUN_002b5e40);
 void* FUN_002b5e90(void* param_1, void* param_2) {
     FUN_003a36b0(param_1);
     *(u32*)((u8*)param_1 + 0x84) = (u32)&D_00490760;
-    void* p = FUN_002bd148(0x180);
+    void* p = AllocMemory(0x180);
     u32 r = (u32)FUN_002b64b0(p, param_1);
     *(u32*)((u8*)param_1 + 0x88) = r;
     FUN_002b5f30(param_1);
@@ -190,7 +190,7 @@ s32 FUN_002b6148(void* param_1, void* param_2, u32* param_3, u32* param_4) {
         u32 tmp = *param_3;
         void* obj = FUN_0038e9f8(param_1, &tmp, 0);
         u8 buf[0x24];
-        FUN_0045cfb8(buf, -1, 0x24);
+        ZeroMemory(buf, -1, 0x24);
         FUN_002b6398(param_1, (u16*)param_2, obj, (u32*)buf);
         return 1;
     } else {
@@ -209,7 +209,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002b5d60", FUN_002b6148);
 
 s32 FUN_002b62d0(void* param_1, void* param_2, void* param_3, void* param_4, s32 param_5) {
     u8 buf[0x24];
-    FUN_0045cfb8(buf, 0, 0x24);
+    ZeroMemory(buf, 0, 0x24);
     FUN_002b6360(param_1, param_3, param_4, param_5, (u32*)buf);
     FUN_002b6398(param_1, (u16*)param_2, param_3, (u32*)buf);
     return 1;
@@ -312,7 +312,7 @@ void FUN_002b6538(void* param_1) {
     u8* obj = (u8*)FUN_0038e9f8(parent, idParts, 0);
 
     s16 idx = *(s16*)((u8*)param_1 + 0x56);
-    void* entry = (idx < D_004CD10C) ? (void*)D_00486518[idx] : NULL;
+    void* entry = (idx < ms_numModelInfos) ? (void*)ms_modelInfoPtrs[idx] : NULL;
 
     FUN_003a43a0(param_1, obj, entry);
     f32 vec1[4];

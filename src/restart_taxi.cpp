@@ -152,18 +152,18 @@ extern "C" {
     extern f32 D_0072F860[16];
     extern char D_004ADF90[];
 
-    extern u8 D_004CD128;
-    extern PlayerInfoStub D_004E4910[];
+    extern u8 PlayerInFocus __asm__("D_004CD128");
+    extern PlayerInfoStub gPlayers[] __asm__("D_004E4910");
     extern u8 D_004CD148;
     extern u8 D_004CD149;
     extern s32 D_004CD354;
 
     extern s32 D_0048A974;
     extern s32 D_0048A96C;
-    extern CRadar* D_0048F548;
-    extern void* D_00487A98;
+    extern CRadar* gRadar __asm__("D_0048F548");
+    extern void* ms_pVehiclePool __asm__("D_00487A98");
 
-    void FUN_0045cfb8(void*, s32, s32);
+    void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     UnkListNode* FUN_0040d618(void*);
     UnkListNode* FUN_0040d648(void*);
     void FUN_002dfec8(void*);
@@ -187,7 +187,7 @@ extern "C" {
     CPed* FUN_0024a430(void);
     void FUN_0024a8c0(CPed*, CVehicle*);
     void FUN_0043b580(CVehicle*);
-    void* FUN_002852a8(s32);
+    void* GetPad(s32) __asm__("FUN_002852a8");
     void FUN_0024a150(CVectorPad*);
     void* FUN_002bd178(s32);
     void FUN_002bd1d8(void*);
@@ -213,10 +213,10 @@ extern "C" {
 
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD3AC;
-    extern u8 D_006F44D0[];
-    extern void* D_0048A2A0;
+    extern u8 TheCamera[] __asm__("D_006F44D0");
+    extern void* gTextObject __asm__("D_0048A2A0");
     extern const char D_004ADFA0[];
-    extern void* D_0048F374;
+    extern void* TheHud __asm__("D_0048F374");
 
     s32 FUN_003cba78(s32);
     void* FUN_003e68e0(s32);
@@ -225,7 +225,7 @@ extern "C" {
     void FUN_003a60c8(void*, f32);
     void FUN_00151a88(void*);
     void FUN_0025a428(void*, void*, s32);
-    void FUN_0018f8f8(void*);
+    void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void FUN_003e90e8(void*);
     void FUN_001151e0(void*, s32, s32, s32, s32);
     void FUN_003bb670(void*, s32, void*);
@@ -240,15 +240,15 @@ extern "C" {
     CPed* FUN_003f3968(void*, s32);
     void FUN_0037c3f8(void*, s32, s32, s32);
     void FUN_00376d90(void*, f32, s32);
-    void* FUN_002bd148(s32);
-    void* FUN_003fb340(void*);
-    void* FUN_003fb1a8(void*, const char*);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
+    void* CText_Construct(void*) __asm__("FUN_003fb340");
+    void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
     void FUN_003af508(void*, s32, s32);
     void FUN_002f4ca8(void);
     void FUN_0010d368(void*);
     void FUN_003cbe68(void*);
     void FUN_003cbe90(void*);
-    void FUN_003562c0(void*, void*);
+    void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_003af4a0(void);
     void FUN_00470cf8(s32);
     void FUN_0031ca18(void*, s32, s32);
@@ -313,7 +313,7 @@ extern "C" {
     void FUN_0022ff20(CPed*);
     void FUN_00356288(f32, f32, f32, CPed*);
     void FUN_00210720(CPed*);
-    void FUN_0018fa50(CPed*, s32);
+    void CWorld_Remove(CPed*, s32) __asm__("FUN_0018fa50");
     void CGameLogic_ClearShortCut(void) __asm__("FUN_0024d728");
     void CGameLogic_SetUpShortCut(CVector4 startPos, f32 startAngle, CVector4 endPos, f32 endAngle) __asm__("FUN_0024d658");
     void FUN_0031db00(void*);
@@ -350,7 +350,7 @@ extern "C" {
     void FUN_00300818(void*, void*, u16, s32);
     s32 FUN_0020c320(void*);
     void FUN_00307550(void*, CPed*);
-    extern CCutsceneMgr* D_0048F820;
+    extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     void FUN_00472cf8(void);
     void CGameLogic_UpdateShortCut(void) __asm__("FUN_0024d7d8");
     extern s32 D_0048A650;
@@ -358,7 +358,7 @@ extern "C" {
     void FUN_0024a770(CPlayerInfo*);
     extern u32 D_004CD16C;
     void FUN_00255de0(void);
-    s32 FUN_00219d50(CPed*);
+    s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
     void FUN_003f3918(CVehicle*, s32);
     void FUN_003e8ab8(CVehicle*, CPed*);
     void FUN_002791d0(void);
@@ -384,11 +384,11 @@ extern "C" {
     extern u8 D_004CD3BB;
     extern u8 D_004CD3BC;
     s32 FUN_00255da8(void);
-    u32 FUN_00408058(void);
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u64, u64);
     extern const char D_004ADF38[];
     extern const char D_004ADF48[];
-    void FUN_0045f378(char*, const char*, ...);
+    void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 
     s32 FUN_001b4fa8(RwFrame*);
     CMatrix* FUN_001b50b0(RwFrame*);
@@ -396,8 +396,8 @@ extern "C" {
     void FUN_0024e420(const CQuaternion*, CMatrix*);
 
     CAnimBlendAssociation* FUN_001787e8(RwObject*, s32);
-    extern f32 D_004CD110;
-    extern void* D_0048F048;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern void* gAnimManager __asm__("D_0048F048");
     void FUN_0046fe00(void);
     CAnimBlendAssociation* FUN_00225148(void*, RwObject*, s32, s32, f32);
     void FUN_0018eb70(CAnimBlendAssociation*, f32);
@@ -431,7 +431,7 @@ extern "C" {
     extern s32 D_00487410;
     void FUN_003ef900(void);
     void FUN_0038a118(void*, s32);
-    void FUN_002c04c8(void*);
+    void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     void FUN_00404ce8(CQuaternion*, CVectorPad*, f32);
     f32 FUN_0044a548(f32);
 }
@@ -444,7 +444,7 @@ UnkListMgr* PoolList_Init(UnkListMgr* self) {
     self->pool1->next = 0xFFFF;
     self->pool2->next = 0xFFFF;
     self->pool3->next = 0xFFFF;
-    FUN_0045cfb8(&self->free0, 0, 8);
+    ZeroMemory(&self->free0, 0, 8);
     return self;
 }
 #else
@@ -752,7 +752,7 @@ void FUN_0024b4a8(UnkTextObj* self, void* arg) {
 s32 TextObj_ProcessStateUpdate(UnkTextObj* self, void* outBuf, PackedKey4* keyA, PackedKey4* keyB) {
     UnkDirtyFlags dirty = *self->m_pDirtyFlags;
     if (static_cast<s16>(keyB->GetSequence() - dirty.baseFlags) < 0) {
-        FUN_0045cfb8(&dirty, -1, sizeof(dirty));
+        ZeroMemory(&dirty, -1, sizeof(dirty));
         UnkTextData* cur = static_cast<UnkTextData*>(FUN_0038e9f8(self, *keyA, NULL));
         TextData_WriteDirty(self, outBuf, cur, dirty);
         return 1;
@@ -810,7 +810,7 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b638);
 #ifdef NON_MATCHING
 s32 TextObj_ProcessDirtyData(UnkTextObj* self, void* outBuf, UnkTextData* cur, UnkTextData* prev) {
     UnkDirtyFlags dirty;
-    FUN_0045cfb8(&dirty, 0, sizeof(dirty));
+    ZeroMemory(&dirty, 0, sizeof(dirty));
     TextData_BuildDirtyFlags(self, cur, prev, &dirty);
     if (dirty.flags != 0 || dirty.baseFlags != 0) {
         TextData_WriteDirty(self, outBuf, cur, dirty);
@@ -1152,10 +1152,10 @@ void FUN_0024c400(void) {
 #endif
 
 static inline CHud* GetHud(void) {
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8(0);
     }
-    return (CHud*)D_0048F374;
+    return (CHud*)TheHud;
 }
 
 static inline CPed* GetPlayerPed(void) {
@@ -1163,7 +1163,7 @@ static inline CPed* GetPlayerPed(void) {
 }
 
 static inline void RemovePlayerFromVehicleOnWB(CPed* ped) {
-    if (FUN_00219d50(ped) != 0) {
+    if (IsPedInVehicle(ped) != 0) {
         CVehicle* veh = ped->m_pMyVehicle;
         if (veh != NULL) {
             if (veh->m_pDriver == ped) {
@@ -1181,10 +1181,10 @@ static inline void RemovePlayerFromVehicleOnWB(CPed* ped) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CGameLogic_Update(void) {
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (D_0048F820->m_bLoaded != 0) {
+    if (gGameState->m_bLoaded != 0) {
         return;
     }
     CGameLogic_UpdateShortCut();
@@ -1192,7 +1192,7 @@ void CGameLogic_Update(void) {
         return;
     }
 
-    CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&D_004E4910[D_004CD128]);
+    CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&gPlayers[PlayerInFocus]);
     CVectorPad vecRestartPos;
     f32 fRestartFloat;
 
@@ -1214,8 +1214,8 @@ void CGameLogic_Update(void) {
         u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         u32 prevTimeSinceWB = D_004CD16C - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
-            FUN_0037c3f8(D_006F44D0, 200, 200, 200);
-            FUN_00376d90(D_006F44D0, 2.0f, 0);
+            FUN_0037c3f8(TheCamera, 200, 200, 200);
+            FUN_00376d90(TheCamera, 2.0f, 0);
         }
         if (timeSinceWB >= 0x1000 && prevTimeSinceWB <= 0x1000) {
             if (pPlayerInfo->m_bGetOutOfHospitalFree == 0) {
@@ -1235,15 +1235,15 @@ void CGameLogic_Update(void) {
             FUN_0043b520();
             CVectorPad playerPos = FUN_0024a0d8(pPlayerInfo);
             FUN_001984a8(4000.0f, &playerPos, 1);
-            if (D_0048F548 == NULL) {
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            CVectorPad overridePos = D_0048F548->m_vecRadarOrigin;
+            CVectorPad overridePos = gRadar->m_vecRadarOrigin;
             if (overridePos.x != 0.0f || overridePos.y != 0.0f || overridePos.z != 0.0f) {
-                if (D_0048F548 == NULL) {
+                if (gRadar == NULL) {
                     FUN_00471a48();
                 }
-                CVectorPad pos2 = D_0048F548->m_vecRadarOrigin;
+                CVectorPad pos2 = gRadar->m_vecRadarOrigin;
                 FUN_00370fb0(&pos2, &vecRestartPos, &fRestartFloat);
             } else {
                 FUN_00370fb0(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
@@ -1256,7 +1256,7 @@ void CGameLogic_Update(void) {
             D_0048A968 = 1.0f;
             FUN_0036c4e8(1);
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
-            FUN_00378dd8(D_006F44D0);
+            FUN_00378dd8(TheCamera);
             if (D_0048F050 == NULL) {
                 FUN_0046ffb8();
             }
@@ -1264,7 +1264,7 @@ void CGameLogic_Update(void) {
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
             CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
             D_006F4C90 = 0.0f;
-            FUN_001abae0(D_006F44D0 + 0xBD8);
+            FUN_001abae0(TheCamera + 0xBD8);
             FUN_0036d640();
             D_0048A994 = 10;
             D_004CD3BA = 10;
@@ -1276,10 +1276,10 @@ void CGameLogic_Update(void) {
         if (pPlayerInfo->m_pPed != NULL && pPlayerInfo->m_pPed->m_nUnkCEC != 0) {
             FUN_0022fef0(pPlayerInfo->m_pPed);
         }
-        CPad::GetPad(D_004CD128)->DisablePlayerControls = 0;
+        CPad::GetPad(PlayerInFocus)->DisablePlayerControls = 0;
         if (D_004CD3BB != 0) {
-            FUN_0037c3f8(D_006F44D0, 200, 200, 200);
-            FUN_00376d90(D_006F44D0, 3.0f, 1);
+            FUN_0037c3f8(TheCamera, 200, 200, 200);
+            FUN_00376d90(TheCamera, 3.0f, 1);
             return;
         }
         D_004CD3BB = 1;
@@ -1289,18 +1289,18 @@ void CGameLogic_Update(void) {
         u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         u32 prevTimeSinceWB = D_004CD16C - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
-            FUN_0037c3f8(D_006F44D0, 0, 0, 0);
-            FUN_00376d90(D_006F44D0, 2.0f, 0);
+            FUN_0037c3f8(TheCamera, 0, 0, 0);
+            FUN_00376d90(TheCamera, 2.0f, 0);
         }
         if (FUN_00255da8() == 0 && pPlayerInfo->m_nBustedAudioStatus == 0) {
-            u32 r = FUN_00408058();
+            u32 r = GetRandomNumber();
             if ((s32)FUN_00443bc8(r, 4) == 0) {
                 char name[16];
                 pPlayerInfo->m_nBustedAudioStatus = 1;
                 if ((u16)pPlayerInfo->m_nCurrentBustedAudio < 10) {
-                    FUN_0045f378(name, D_004ADF38, (u16)pPlayerInfo->m_nCurrentBustedAudio);
+                    FormatString(name, D_004ADF38, (u16)pPlayerInfo->m_nCurrentBustedAudio);
                 } else {
-                    FUN_0045f378(name, D_004ADF48, (u16)pPlayerInfo->m_nCurrentBustedAudio);
+                    FormatString(name, D_004ADF48, (u16)pPlayerInfo->m_nCurrentBustedAudio);
                 }
                 u16 nextAudio = (u16)pPlayerInfo->m_nCurrentBustedAudio + 1;
                 pPlayerInfo->m_nCurrentBustedAudio = (s16)nextAudio;
@@ -1360,14 +1360,14 @@ void CGameLogic_Update(void) {
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_00200440(pPlayerInfo->m_pPed);
             CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
-            FUN_00378dd8(D_006F44D0);
+            FUN_00378dd8(TheCamera);
             if (D_0048F050 == NULL) {
                 FUN_0046ffb8();
             }
             FUN_002e4428(D_0048F050);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
             D_006F4C90 = 0.0f;
-            FUN_001abae0(D_006F44D0 + 0xBD8);
+            FUN_001abae0(TheCamera + 0xBD8);
             FUN_0036d640();
             D_0048A994 = 10;
             D_004CD3BA = 10;
@@ -1376,21 +1376,21 @@ void CGameLogic_Update(void) {
             return;
         }
         pPlayerInfo->m_WBState = WBSTATE_PLAYING;
-        CPad::GetPad(D_004CD128)->DisablePlayerControls = 0;
+        CPad::GetPad(PlayerInFocus)->DisablePlayerControls = 0;
         if (D_004CD3BC == 0) {
             D_004CD3BC = 1;
             return;
         }
-        FUN_0037c3f8(D_006F44D0, 0, 0, 0);
-        FUN_00376d90(D_006F44D0, 3.0f, 1);
+        FUN_0037c3f8(TheCamera, 0, 0, 0);
+        FUN_00376d90(TheCamera, 3.0f, 1);
         break;
     }
     case WBSTATE_FAILED_CRITICAL_MISSION: {
         u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         u32 prevTimeSinceWB = D_004CD16C - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
-            FUN_0037c3f8(D_006F44D0, 0, 0, 0);
-            FUN_00376d90(D_006F44D0, 2.0f, 0);
+            FUN_0037c3f8(TheCamera, 0, 0, 0);
+            FUN_00376d90(TheCamera, 2.0f, 0);
         }
         if (timeSinceWB >= 0x1000 && prevTimeSinceWB <= 0x1000) {
             RemovePlayerFromVehicleOnWB(pPlayerInfo->m_pPed);
@@ -1404,14 +1404,14 @@ void CGameLogic_Update(void) {
             D_004CD3B9 = 0;
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_0024e210();
-            FUN_00378dd8(D_006F44D0);
+            FUN_00378dd8(TheCamera);
             if (D_0048F050 == NULL) {
                 FUN_0046ffb8();
             }
             FUN_002e4428(D_0048F050);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
             D_006F4C90 = 0.0f;
-            FUN_001abae0(D_006F44D0 + 0xBD8);
+            FUN_001abae0(TheCamera + 0xBD8);
             FUN_0036d640();
             D_0048A994 = 10;
             D_004CD3BA = 10;
@@ -1420,9 +1420,9 @@ void CGameLogic_Update(void) {
             return;
         }
         pPlayerInfo->m_WBState = WBSTATE_PLAYING;
-        CPad::GetPad(D_004CD128)->DisablePlayerControls = 0;
-        FUN_0037c3f8(D_006F44D0, 0, 0, 0);
-        FUN_00376d90(D_006F44D0, 3.0f, 1);
+        CPad::GetPad(PlayerInFocus)->DisablePlayerControls = 0;
+        FUN_0037c3f8(TheCamera, 0, 0, 0);
+        FUN_00376d90(TheCamera, 3.0f, 1);
         break;
     }
     }
@@ -1438,7 +1438,7 @@ void CGameLogic_LoadSceneAtPos(void* pos) {
     FUN_003cbe10();
     FUN_003cc058(pos);
     FUN_002f4960();
-    FUN_0010d138(D_004E4910[D_004CD128].m_pPed + 0x30, 0);
+    FUN_0010d138(gPlayers[PlayerInFocus].m_pPed + 0x30, 0);
 }
 #else
 void FUN_0024cee8(void* pos) {
@@ -1446,7 +1446,7 @@ void FUN_0024cee8(void* pos) {
     FUN_003cbe10();
     FUN_003cc058(pos);
     FUN_002f4960();
-    FUN_0010d138(D_004E4910[D_004CD128].m_pPed + 0x30, 0);
+    FUN_0010d138(gPlayers[PlayerInFocus].m_pPed + 0x30, 0);
 }
 #endif
 
@@ -1462,7 +1462,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     pPlayerPed->m_fArmour = 0.0f;
     pPlayerPed->m_nDeathTime = 0;
     pPlayerPed->m_fHealth = 100.0f;
-    FUN_001ad600(D_006F44D0 + 0xBD8);
+    FUN_001ad600(TheCamera + 0xBD8);
     pPlayerPed->m_nFadeDrunkenness = 0;
     FUN_00238038(pPlayerPed);
     pPlayerPed->m_fBreath = pPlayerPed->m_fMaxBreath;
@@ -1506,16 +1506,16 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     FUN_00210720(pPlayerPed);
     D_00489F7C = 0;
     FUN_003cc0d0(0);
-    FUN_0037c2c8(D_006F44D0);
-    FUN_0037bf30(D_006F44D0);
+    FUN_0037c2c8(TheCamera);
+    FUN_0037bf30(TheCamera);
     FUN_0036d640();
     FUN_0025d778();
     FUN_0028b0c0();
-    FUN_0018fa50(pPlayerPed, 2);
-    FUN_0018f8f8(pPlayerPed);
-    FUN_00214900(D_004E4910[D_004CD128].m_pPed, D_00487400);
+    CWorld_Remove(pPlayerPed, 2);
+    CWorld_Add(pPlayerPed);
+    FUN_00214900(gPlayers[PlayerInFocus].m_pPed, D_00487400);
     FUN_003cbe68(&pos);
-    FUN_00214a08(D_004E4910[D_004CD128].m_pPed);
+    FUN_00214a08(gPlayers[PlayerInFocus].m_pPed);
     FUN_002f4960();
     FUN_0031db00(GetHud());
     FUN_0031c170(GetHud(), 0);
@@ -1581,12 +1581,12 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     pPlayerPed->m_fRotationDest = rad;
     FUN_003a60c8(pPlayerPed, rad);
     FUN_00210720(pPlayerPed);
-    FUN_0018fa50(pPlayerPed, 2);
-    FUN_0018f8f8(pPlayerPed);
-    if (D_0048F374 == NULL) {
+    CWorld_Remove(pPlayerPed, 2);
+    CWorld_Add(pPlayerPed);
+    if (TheHud == NULL) {
         FUN_00470cf8(0);
     }
-    FUN_0031db00(D_0048F374);
+    FUN_0031db00(TheHud);
     FUN_003af3d0();
 }
 #else
@@ -1629,12 +1629,12 @@ void CGameLogic_ClearShortCut(void) {
             D_0048A974--;
             D_0048A96C++;
         }
-        CRadar* radar = D_0048F548;
+        CRadar* radar = gRadar;
         if (radar == NULL) {
             FUN_00471a48();
-            radar = D_0048F548;
+            radar = gRadar;
         }
-        FUN_001152e8(radar, 1, FUN_00478928(D_00487A98, D_004CD358));
+        FUN_001152e8(radar, 1, FUN_00478928(ms_pVehiclePool, D_004CD358));
         D_004CD358 = NULL;
     }
     D_004CD39D = SHORTCUT_NONE;
@@ -1668,14 +1668,14 @@ void CGameLogic_UpdateShortCut(void) {
             D_0048A974++;
             D_0048A96C--;
             FUN_0025a428(&D_0050C010, taxi, 0);
-            FUN_0018f8f8(taxi);
+            CWorld_Add(taxi);
             FUN_003e90e8(taxi);
             taxi->m_nVehicleCreatedBy = 2;
-            if (D_0048F548 == NULL) {
+            if (gRadar == NULL) {
                 FUN_00471a48();
             }
-            s32 handle = FUN_00478928(D_00487A98, taxi);
-            D_0048F548->SetEntityBlip(1, handle, 2, 1);
+            s32 handle = FUN_00478928(ms_pVehiclePool, taxi);
+            gRadar->SetEntityBlip(1, handle, 2, 1);
             D_004CD39D = SHORTCUT_IDLE;
         }
         break;
@@ -1712,20 +1712,20 @@ void CGameLogic_UpdateShortCut(void) {
                     D_004CD358->m_fMaxHealth <= D_004CD358->m_fHealth) {
                     D_004CD358->AutoPilot.m_nTempAction = 8;
                     D_004CD358->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 0x9c4;
-                    FUN_0037c3f8(D_006F44D0, 0, 0, 0);
-                    FUN_00376d90(D_006F44D0, 2.5f, 0);
+                    FUN_0037c3f8(TheCamera, 0, 0, 0);
+                    FUN_00376d90(TheCamera, 2.5f, 0);
                     D_004CD3AC = m_snTimeInMilliseconds + 3000;
                     D_004CD39D = SHORTCUT_TRANSITION;
-                    if (D_0048A2A0 == NULL) {
-                        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                    if (gTextObject == NULL) {
+                        gTextObject = CText_Construct(AllocMemory(5000));
                     }
-                    void* txt = FUN_003fb1a8(D_0048A2A0, D_004ADFA0);
+                    void* txt = Text_Get(gTextObject, D_004ADFA0);
                     FUN_003af508(txt, 0x1194, 6);
-                    if (D_0048F548 == NULL) {
+                    if (gRadar == NULL) {
                         FUN_00471a48();
                     }
-                    s32 handle = FUN_00478928(D_00487A98, D_004CD358);
-                    FUN_001152e8(D_0048F548, 1, handle);
+                    s32 handle = FUN_00478928(ms_pVehiclePool, D_004CD358);
+                    FUN_001152e8(gRadar, 1, handle);
                     return;
                 }
                 FUN_003bb670(GetPlayerPed(), 0x10, D_004CD358);
@@ -1760,15 +1760,15 @@ void CGameLogic_UpdateShortCut(void) {
         D_004CD3AC = m_snTimeInMilliseconds + 500;
         FUN_003af4a0();
         FUN_0031ca18(GetHud(), 2, 2);
-        FUN_0037c3f8(D_006F44D0, 0, 0, 0);
-        FUN_00376d90(D_006F44D0, 1.5f, 1);
+        FUN_0037c3f8(TheCamera, 0, 0, 0);
+        FUN_00376d90(TheCamera, 1.5f, 1);
         D_004CD39D = SHORTCUT_ARRIVING;
         FUN_002f4cc0();
         break;
     }
     case SHORTCUT_ARRIVING: {
         if (D_004CD3AC < m_snTimeInMilliseconds) {
-            CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&D_004E4910[D_004CD128]);
+            CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&gPlayers[PlayerInFocus]);
             s32 money = pPlayerInfo->m_nMoney - 9;
             if (money < 0) {
                 money = 0;
@@ -1827,7 +1827,7 @@ void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) {
         taxi->m_fHealth < taxi->m_fMaxHealth ||
         (taxi->m_nFlags & 0x200000) != 0) {
         if (GetPlayerPed() != NULL) {
-            CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&D_004E4910[D_004CD128]);
+            CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&gPlayers[PlayerInFocus]);
             FUN_0024a8c0(pPlayerInfo->m_pPed, D_004CD358);
         }
         if (D_004CD358->m_pDriver != NULL) {
@@ -2081,7 +2081,7 @@ struct UnkSkelData {
 
 UnkSkelData* RpHAnimHierarchyCreate(s32 count, u32* arr2, u32* arr1, u32 flags) {
     UnkSkelData* skel = static_cast<UnkSkelData*>(FUN_002bd178(count * 0x24 + 0x38));
-    FUN_0045cfb8(skel, 0, 0x38);
+    ZeroMemory(skel, 0, 0x38);
     skel->flags = flags;
     skel->count = count;
     skel->unk34 = 0;
@@ -2480,7 +2480,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                         spd = 0.1f;
                     }
                     f32 force = -((m_fGasPedal * 0.5f + 0.5f) * m_fLeanInput * m_fTurnMass *
-                                  m_pBikeHandling->fLeanBackForce * spd) * D_004CD110;
+                                  m_pBikeHandling->fLeanBackForce * spd) * ms_fTimeStep;
                     const CVectorPad& up = GetUp();
                     const CVectorPad& fwd = GetForward();
                     const CVectorPad& com = CentreOfMass();
@@ -2498,7 +2498,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                     if (spd > 0.1f) {
                         spd = 0.1f;
                     }
-                    f32 force = -(m_fLeanInput * m_fTurnMass * m_pBikeHandling->fLeanFwdForce * spd) * D_004CD110;
+                    f32 force = -(m_fLeanInput * m_fTurnMass * m_pBikeHandling->fLeanFwdForce * spd) * ms_fTimeStep;
                     const CVectorPad& up = GetUp();
                     const CVectorPad& fwd = GetForward();
                     const CVectorPad& com = CentreOfMass();
@@ -2521,7 +2521,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                 f32 vertTurn = DotProduct(m_vecMoveSpeed, GetUp());
                 if ((vertTurn < 0.04f && (f32)FUN_002852c0(pad) < 0.0f) ||
                     (vertTurn > -0.04f && (f32)FUN_002852c0(pad) > 0.0f)) {
-                    f32 steerForce = (f32)FUN_002852c0(pad) * (D_004CD110 * 0.0078125f) * (m_fTurnMass * 0.002f);
+                    f32 steerForce = (f32)FUN_002852c0(pad) * (ms_fTimeStep * 0.0078125f) * (m_fTurnMass * 0.002f);
                     const CVectorPad& right = GetRight();
                     const CVectorPad& fwd = GetForward();
                     FUN_00347e78(steerForce * right.x,
@@ -2603,7 +2603,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         }
         if (m_fUnk6C4 > 0.0f) {
             f32 decay = (m_fUnk6C4 > 5.0f) ? 0.02f : 0.01f;
-            m_fUnk6C4 -= D_004CD110 * decay;
+            m_fUnk6C4 -= ms_fTimeStep * decay;
             if (m_fUnk6C4 < 0.0f) {
                 m_fUnk6C4 = 0.0f;
             }
@@ -2710,7 +2710,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
             } else if (boost < 0.0f) {
                 boost = 0.0f;
             }
-            f32 force = boost * (m_fMass * 0.3f) * (D_004CD110 * 0.008f);
+            f32 force = boost * (m_fMass * 0.3f) * (ms_fTimeStep * 0.008f);
             FUN_00347d20(force * fwd.x,
                          force * fwd.y,
                          force * fwd.z,
@@ -2776,10 +2776,10 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
         if (m_fUnk6C4 > 5.0f && animSpeed < 2.5f) {
             if (sprintPedalAssoc == NULL ||
                 (sprintPedalAssoc->m_fBlendAmount < 1.0f && sprintPedalAssoc->m_fBlendDelta <= 0.0f)) {
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                sprintPedalAssoc = FUN_00225148(D_0048F048, driver->m_pRwObject, m_nBikeAnimType, 0xCF, 4.0f);
+                sprintPedalAssoc = FUN_00225148(gAnimManager, driver->m_pRwObject, m_nBikeAnimType, 0xCF, 4.0f);
                 bCreatedAnim = true;
             }
             sprintPedalAssoc->m_nFlags |= 1U;
@@ -2793,10 +2793,10 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
         } else if (m_fGasPedal != 0.0f || m_fUnk6C4 > 0.0f || m_nEntityStatus == 2) {
             if (pedalAssoc == NULL ||
                 (pedalAssoc->m_fBlendAmount < 1.0f && pedalAssoc->m_fBlendDelta <= 0.0f)) {
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                pedalAssoc = FUN_00225148(D_0048F048, driver->m_pRwObject, m_nBikeAnimType, 0xCE, 4.0f);
+                pedalAssoc = FUN_00225148(gAnimManager, driver->m_pRwObject, m_nBikeAnimType, 0xCE, 4.0f);
                 bCreatedAnim = true;
             }
             pedalAssoc->m_fSpeed = animSpeed;
@@ -2804,10 +2804,10 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
         } else {
             if (pedalAssoc == NULL ||
                 (pedalAssoc->m_fBlendAmount < 1.0f && pedalAssoc->m_fBlendDelta <= 0.0f)) {
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                pedalAssoc = FUN_00225148(D_0048F048, driver->m_pRwObject, m_nBikeAnimType, 0xCE, 4.0f);
+                pedalAssoc = FUN_00225148(gAnimManager, driver->m_pRwObject, m_nBikeAnimType, 0xCE, 4.0f);
                 bCreatedAnim = true;
             }
             pedalAssoc->m_nFlags &= ~1U;
@@ -2844,7 +2844,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
                               pedalAssoc->m_pHierarchy->m_fTotalTime);
             }
         } else {
-            m_fUnk6CC *= FUN_0044aa28(0.97f, D_004CD110);
+            m_fUnk6CC *= FUN_0044aa28(0.97f, ms_fTimeStep);
         }
 
         if (__builtin_fabsf(m_fPedLeanAmountLR) > 0.05f || __builtin_fabsf(m_fPedLeanAmountUD) > 0.05f) {
@@ -2888,7 +2888,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
             f32 blend = leanF->m_fBlendAmount;
             m_fUnk6CC = blend * 1.5707964f + (1.0f - blend) * m_fUnk6CC;
         } else {
-            m_fUnk6CC *= FUN_0044aa28(0.97f, D_004CD110);
+            m_fUnk6CC *= FUN_0044aa28(0.97f, ms_fTimeStep);
         }
 
         if (lookAssoc != NULL) {
@@ -2933,11 +2933,11 @@ void CBmx_ProcessSprint(CBmx* self) {
         if ((pad->NewState.Cross != 0 && pad->OldState.Cross == 0) &&
             pad->DisablePlayerControls == 0 &&
             self->m_fUnk6C0 == 0.0f) {
-            self->m_fUnk6C0 += D_004CD110;
-            if (D_0048F048 == NULL) {
+            self->m_fUnk6C0 += ms_fTimeStep;
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            assoc = FUN_00225148(D_0048F048, driver->m_pRwObject, self->m_nBikeAnimType, 0xCD, 8.0f);
+            assoc = FUN_00225148(gAnimManager, driver->m_pRwObject, self->m_nBikeAnimType, 0xCD, 8.0f);
             FUN_0018eb70(assoc, 0.0f);
             assoc->m_nFlags &= ~1U;
         }
@@ -2947,7 +2947,7 @@ void CBmx_ProcessSprint(CBmx* self) {
             } else if (assoc == NULL) {
                 self->m_fUnk6C0 = 0.0f;
             } else if (pad->NewState.Cross != 0) {
-                self->m_fUnk6C0 += D_004CD110;
+                self->m_fUnk6C0 += ms_fTimeStep;
                 if (self->m_fUnk6C0 > 25.0f) {
                     self->m_fUnk6C0 = 25.0f;
                 }
@@ -3091,13 +3091,13 @@ struct CMatrixAttached : public CMatrix {
 
     inline ~CMatrixAttached() {
         if (m_bOwnsMatrix && m_pMatrix != NULL) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
     }
 
     inline void Attach(CMatrix* mat, bool owner = false) {
         if (m_pMatrix != NULL && m_bOwnsMatrix) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
         m_bOwnsMatrix = owner;
         m_pMatrix = mat;
@@ -3242,7 +3242,7 @@ void CBmx::PreRender(void) {
         f32 cz = (((CColLine*)colModel->m_pLines)[0].m_vecStart.z - minSusp * m_afSuspensionSpringLength[0]) - mi->m_wheelScale * 0.5f;
         CVectorPad ptVel = GetSpeed(CVectorPad(0.0f, cy, cz));
         m_afWheelSpeed[0] = FUN_003e6b68(mi->m_wheelScale * 0.5f, 0, &frontWheelFwd.x, &ptVel.x);
-        m_afWheelRotation[0] += m_afWheelSpeed[0] * D_004CD110;
+        m_afWheelRotation[0] += m_afWheelSpeed[0] * ms_fTimeStep;
     }
 
     if (m_afWheelTimer[2] > 0.0f || m_afWheelTimer[3] > 0.0f) {
@@ -3251,7 +3251,7 @@ void CBmx::PreRender(void) {
         f32 cz = (((CColLine*)colModel->m_pLines)[2].m_vecStart.z - minSusp * m_afSuspensionSpringLength[2]) - mi->m_wheelScale * 0.5f;
         CVectorPad ptVel = GetSpeed(CVectorPad(0.0f, cy, cz));
         m_afWheelSpeed[1] = FUN_003e6b68(mi->m_wheelScaleRear * 0.5f, m_anWheelState[1], &rearWheelFwd.x, &ptVel.x);
-        m_afWheelRotation[1] += m_afWheelSpeed[1] * D_004CD110;
+        m_afWheelRotation[1] += m_afWheelSpeed[1] * ms_fTimeStep;
     }
 
     if (m_aBikeNodes[2] != NULL) {
@@ -3406,7 +3406,7 @@ void CBmx::BlowUpCar(CEntity* culprit) {
     newSpeed.x = m_vecFrictionMoveSpeed.x;
     newSpeed.y = m_vecFrictionMoveSpeed.y;
     newSpeed.z = m_vecFrictionMoveSpeed.z + 0.1f;
-    FUN_003562c0(this, &newSpeed);
+    SetFrictionMoveSpeed(this, &newSpeed);
     BikeFlags64() &= ~0x0000000200000000ULL;
 
     f32 turnScale = m_fTurnMass * 0.1f;
@@ -3434,27 +3434,27 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
 
     if (((self->m_nFlags >> 4) & 0x1F) == 4) {
         if (state == 0x14) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            CAnimBlendAssociation* assoc = FUN_00225148(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
+            CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
             FUN_00219418(ped, assoc);
         } else {
             f32 rz = self->m_matrix.right.z;
             if (rz < 0.5f && rz > -0.5f && self->m_matrix.at.z > 0.0f) {
                 if (door == 2 || door == 4) {
-                    if (D_0048F048 == NULL) {
+                    if (gAnimManager == NULL) {
                         FUN_0046fe00();
                     }
                     s32 anim = FUN_00346898(self, 1);
-                    CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+                    CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                     FUN_00219418(ped, assoc);
                 } else {
-                    if (D_0048F048 == NULL) {
+                    if (gAnimManager == NULL) {
                         FUN_0046fe00();
                     }
                     s32 anim = FUN_00346898(self, 0);
-                    CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+                    CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                     FUN_00219418(ped, assoc);
                 }
             } else {
@@ -3464,10 +3464,10 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 } else {
                     anim = (rz < 0.0f) ? 0x73 : 0x75;
                 }
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, anim);
+                CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, anim);
                 FUN_00219418(ped, assoc);
                 FUN_0018ece8(FUN_00219438(ped), FUN_002fd098, ped);
                 return;
@@ -3481,10 +3481,10 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
     if (state == 0x14) {
         CPed* drv = static_cast<CPed*>(self->m_pDriver);
         if (drv == NULL) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            CAnimBlendAssociation* assoc = FUN_00225148(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
+            CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
             FUN_00219418(ped, assoc);
             FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
             self->BikeFlags64() |= 0x100000000ULL;
@@ -3495,21 +3495,21 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
-        CAnimBlendAssociation* assoc = FUN_00225148(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
+        CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
         ped->m_pVehicleAnim = assoc;
         FUN_0018ece8(assoc, FUN_002fd838, ped);
         target = drv;
     } else if ((u32)(door - 2) < 2) {
         CPed* drv = static_cast<CPed*>(self->m_pDriver);
         if (drv == NULL) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
             s32 anim = FUN_00346898(self, door == 2 ? 1 : 0);
-            CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+            CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
             FUN_00219418(ped, assoc);
             FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
             self->BikeFlags64() |= 0x100000000ULL;
@@ -3529,16 +3529,16 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             return;
         }
         if (door == 2) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x76);
+            CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x76);
             FUN_00219418(ped, assoc);
         } else {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x77);
+            CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
             FUN_00219418(ped, assoc);
         }
         FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
@@ -3548,18 +3548,18 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
         CPed* pass = FUN_003f3968(self, 0);
         if (pass == NULL) {
             if (door == 4) {
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
                 s32 anim = FUN_00346898(self, 1);
-                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+                CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                 FUN_00219418(ped, assoc);
             } else {
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
                 s32 anim = FUN_00346898(self, 0);
-                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+                CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                 FUN_00219418(ped, assoc);
             }
             FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
@@ -3579,16 +3579,16 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 return;
             }
             if (door == 4) {
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x76);
+                CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x76);
                 FUN_00219418(ped, assoc);
             } else {
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x77);
+                CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
                 FUN_00219418(ped, assoc);
             }
             FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);

@@ -9,13 +9,13 @@
 
 extern "C" {
     extern void* D_00490F10;
-    extern s32 D_004CD10C;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern void** D_00486518;
-    extern void* D_0048F048;
+    extern void** ms_modelInfoPtrs __asm__("D_00486518");
+    extern void* gAnimManager __asm__("D_0048F048");
 
     void FUN_003e5fd0(void* ptr, s32 inChrg);
-    void FUN_002c04c8(void* ptr);
+    void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
     void FUN_003e66f8(void* ptr, s32 inChrg);
     void FUN_003e6910(void* ptr);
     void FUN_003e6998(void* ptr, u32 modelIndex);
@@ -32,12 +32,12 @@ extern "C" {
     void FUN_0018ece8(void* assoc, void* cb, void* ped);
     void* FUN_003f3968(void* veh, s32 idx);
     void FUN_002fd838(void);
-    void FUN_0018fa50(void* ent, s32 a);
+    void CWorld_Remove(void* ent, s32 a) __asm__("FUN_0018fa50");
     void FUN_00472688(f32 x, f32 y, f32 z, void* mat);
     f32 FUN_0044a0e0(f32 a);
     f32 FUN_0044a2d0(f32 a);
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
-    void FUN_0018f8f8(void* ent);
+    void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     s32 FUN_003c3f58(void* a, void* b);
     s32 FUN_002b8ed0(void* a, void* b, void* c, void* d, void* e, void* f, void* g);
     void FUN_0036d480(void* ent, void* ref);
@@ -60,7 +60,7 @@ extern "C" {
     void* FUN_002bd178(s32 size);
     s32 FUN_00369450(f32 mod, void* water, void* ent, CVector* outBuoy, CVector* outImp);
     f32 FUN_0044aa28(f32 base, f32 exp);
-    void FUN_003562c0(void* phys, CVectorPad* vel);
+    void SetFrictionMoveSpeed(void* phys, CVectorPad* vel) __asm__("FUN_003562c0");
     s32 FUN_0020c310(void* ped);
     void FUN_001d7940(f32 dt, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e);
     void* FUN_0024a2d0(void);
@@ -73,7 +73,7 @@ extern "C" {
     s32 FUN_00197908(f32 r, CVectorPad* p, void* ign, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
     s32 FUN_001921a0(f32 z, CVectorPad* pos, void* outCol, void* outEnt, s32 a, s32 b, s32 c, s32 d, s32 e);
     void FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 a, void* outEnt);
-    void* FUN_002852a8(s32 pad);
+    void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_002860b0(void* pad);
     s32 FUN_00285fa0(void* pad);
     void FUN_003f3718(void* veh, s32 on);
@@ -160,8 +160,8 @@ extern "C" {
     extern void* D_0048917C;
     extern void* D_00489180;
     extern u32 D_0048A15C;
-    extern f32 D_004CD110;
-    extern u32 D_004CD124;
+    extern f32 ms_fTimeStep __asm__("D_004CD110");
+    extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8 D_004CD138;
     extern f32 D_004CD13C;
     extern u8 D_004CD140;
@@ -195,24 +195,24 @@ CBike* CBike::Construct(s32 modelIndex, u8 createdBy) {
 
     CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelIndex));
     s32 animGroup = mi->base.GetAnimFileIndex();
-    if (D_0048F048 == NULL) {
+    if (gAnimManager == NULL) {
         FUN_0046fe00();
     }
-    if (animGroup == FUN_00224e48(D_0048F048, D_004B83C8)) {
+    if (animGroup == FUN_00224e48(gAnimManager, D_004B83C8)) {
         m_nBikeAnimType = 4;
     } else {
         animGroup = mi->base.GetAnimFileIndex();
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
-        if (animGroup == FUN_00224e48(D_0048F048, D_004B83D0)) {
+        if (animGroup == FUN_00224e48(gAnimManager, D_004B83D0)) {
             m_nBikeAnimType = 6;
         } else {
             animGroup = mi->base.GetAnimFileIndex();
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            m_nBikeAnimType = (animGroup == FUN_00224e48(D_0048F048, D_004B83D8)) ? 5 : 3;
+            m_nBikeAnimType = (animGroup == FUN_00224e48(gAnimManager, D_004B83D8)) ? 5 : 3;
         }
     }
 
@@ -321,7 +321,7 @@ void CBike::Destroy(s32 inChrg) {
     m_vtable = &D_00490F10;
     FUN_003e5fd0(&m_nBikeAnimType, 2);
     if (m_sLeanMatrix.m_bOwnsMatrix && m_sLeanMatrix.m_pMatrix != NULL) {
-        FUN_002c04c8(m_sLeanMatrix.m_pMatrix);
+        DestroyRwMatrix(m_sLeanMatrix.m_pMatrix);
     }
     FUN_003e66f8(this, 0);
     if (inChrg & 1) {
@@ -334,7 +334,7 @@ extern "C" void FUN_00335a20(CBike* self, s32 __in_chrg) {
     FUN_003e5fd0(&self->m_nBikeAnimType, 2);
     CPlaceable* lean = &self->m_sLeanMatrix;
     if (lean->m_bOwnsMatrix && lean->m_pMatrix != NULL) {
-        FUN_002c04c8(lean->m_pMatrix);
+        DestroyRwMatrix(lean->m_pMatrix);
     }
     FUN_003e66f8(self, 0);
     if (__in_chrg & 1) {
@@ -578,7 +578,7 @@ struct CMatrixAttached : public CMatrix {
 
     inline ~CMatrixAttached() {
         if (m_bOwnsMatrix && m_pMatrix != NULL) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
     }
 
@@ -599,7 +599,7 @@ struct CMatrixAttached : public CMatrix {
 
     inline void Detach() {
         if (m_pMatrix != NULL && m_bOwnsMatrix) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
         m_bOwnsMatrix = 0;
         m_pMatrix = NULL;
@@ -607,7 +607,7 @@ struct CMatrixAttached : public CMatrix {
 
     inline void Attach(CMatrix* mat, bool owner = false) {
         if (m_pMatrix != NULL && m_bOwnsMatrix) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
         m_bOwnsMatrix = owner;
         m_pMatrix = mat;
@@ -801,9 +801,9 @@ void CBike::ProcessBuoyancy(void) {
     CPhysical_ApplyTurnForce(impulse.x, impulse.y, impulse.z,
                              point.x, point.y, point.z, this);
 
-    f32 timeStep = D_004CD110 > 0.5f ? D_004CD110 : 0.5f;
+    f32 timeStep = ms_fTimeStep > 0.5f ? ms_fTimeStep : 0.5f;
     f32 impulseRatio = impulse.z / (m_fMass * timeStep * 0.008f);
-    f32 waterResistance = Pow(1.0f - impulseRatio * 0.05f, D_004CD110);
+    f32 waterResistance = Pow(1.0f - impulseRatio * 0.05f, ms_fTimeStep);
 
     CVectorPad newVelocity;
     newVelocity.x = m_vecFrictionMoveSpeed.x * waterResistance;
@@ -850,7 +850,7 @@ void CBike::ProcessBuoyancy(void) {
                 m_afWheelSuspHeights[3] >= 1.0f) {
                 CVehicle_RemoveOccupant(this, WEAPONTYPE_DROWNING, 0, driver, 0);
             } else {
-                driver->InflictDamage(NULL, WEAPONTYPE_DROWNING, D_004CD110, 0, 0, 0);
+                driver->InflictDamage(NULL, WEAPONTYPE_DROWNING, ms_fTimeStep, 0, 0, 0);
             }
         }
     }
@@ -865,7 +865,7 @@ void CBike::ProcessBuoyancy(void) {
                     m_afWheelSuspHeights[3] >= 1.0f) {
                     CVehicle_RemoveOccupant(this, WEAPONTYPE_DROWNING, 0, GetPassenger(i), 0);
                 } else {
-                    GetPassenger(i)->InflictDamage(NULL, WEAPONTYPE_DROWNING, D_004CD110, 0, 0, 0);
+                    GetPassenger(i)->InflictDamage(NULL, WEAPONTYPE_DROWNING, ms_fTimeStep, 0, 0, 0);
                 }
             }
         }
@@ -2158,7 +2158,7 @@ extern "C" void FUN_0033d548(CBike* self);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CBike::Teleport(const CVectorPad& pos) {
-    FUN_0018fa50(this, 2);
+    CWorld_Remove(this, 2);
     SetPosn(pos.x, pos.y, pos.z);
     CVectorPad savedPos = m_matrix.pos;
     m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
@@ -2171,7 +2171,7 @@ void CBike::Teleport(const CVectorPad& pos) {
     m_vecMoveSpeed.z = 0.0f;
     m_vecMoveSpeed.pad = savedPos.pad;
     ResetSuspension();
-    FUN_0018f8f8(this);
+    CWorld_Add(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_0033d388);
@@ -2472,11 +2472,11 @@ void CBike_ProcessRiderAnims(CPed* driver, CBike* bike, CBikeRiderAnimState* ani
                     if (walkbackAssoc == NULL ||
                         (walkbackAssoc->m_fBlendAmount < 1.0f &&
                          walkbackAssoc->m_fBlendDelta <= 0.0f)) {
-                        if (D_0048F048 == NULL) {
+                        if (gAnimManager == NULL) {
                             FUN_0046fe00();
                         }
                         walkbackAssoc = CAnimManager_BlendAnimation(
-                            4.0f, D_0048F048, clump, animState->m_nBikeAnimType,
+                            4.0f, gAnimManager, clump, animState->m_nBikeAnimType,
                             CBike_GetWalkBackAnimId(bike));
                     }
                 } else {
@@ -2507,11 +2507,11 @@ void CBike_ProcessRiderAnims(CPed* driver, CBike* bike, CBikeRiderAnimState* ani
         }
     } else if (stillAssoc == NULL ||
                (stillAssoc->m_fBlendAmount < 1.0f && stillAssoc->m_fBlendDelta <= 0.0f)) {
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
         stillAssoc = CAnimManager_BlendAnimation(
-            2.0f, D_0048F048, clump, animState->m_nBikeAnimType, CBike_GetIdleAnimId(bike));
+            2.0f, gAnimManager, clump, animState->m_nBikeAnimType, CBike_GetIdleAnimId(bike));
     }
 
     if (stillAssoc != NULL) {
@@ -2663,18 +2663,18 @@ void CBike_ProcessRiderAnims(CPed* driver, CBike* bike, CBikeRiderAnimState* ani
 
     if (isPlayer != 0) {
         if (fwdAssoc == NULL) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
             fwdAssoc = CAnimManager_AddAnimation(
-                D_0048F048, clump, animState->m_nBikeAnimType, ANIM_BIKE_LEANF);
+                gAnimManager, clump, animState->m_nBikeAnimType, ANIM_BIKE_LEANF);
         }
         if (backAssoc == NULL) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
             backAssoc = CAnimManager_AddAnimation(
-                D_0048F048, clump, animState->m_nBikeAnimType, ANIM_BIKE_LEANB);
+                gAnimManager, clump, animState->m_nBikeAnimType, ANIM_BIKE_LEANB);
         }
         f32 leanUD = animState->m_fPedLeanAmountUD;
         if (leanUD >= 0.0f) {
@@ -2692,18 +2692,18 @@ void CBike_ProcessRiderAnims(CPed* driver, CBike* bike, CBikeRiderAnimState* ani
         }
     }
     if (leftAssoc == NULL) {
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
         leftAssoc = CAnimManager_AddAnimation(
-            D_0048F048, clump, animState->m_nBikeAnimType, ANIM_BIKE_LEFT);
+            gAnimManager, clump, animState->m_nBikeAnimType, ANIM_BIKE_LEFT);
     }
     if (rightAssoc == NULL) {
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
         rightAssoc = CAnimManager_AddAnimation(
-            D_0048F048, clump, animState->m_nBikeAnimType, ANIM_BIKE_RIGHT);
+            gAnimManager, clump, animState->m_nBikeAnimType, ANIM_BIKE_RIGHT);
     }
     f32 leanLR = animState->m_fPedLeanAmountLR;
     if (leanLR >= 0.0f) {
@@ -2787,8 +2787,8 @@ void CBike::PreRender(void) {
         if (m_nEntityStatus != 4) {
             m_nFlags260 = (m_nFlags260 & ~0x400000000000ULL) | (bLightsOn << 46);
         } else if ((m_nFlags260 & 0x400000000000ULL) != 0) {
-            if (BikeAbsF(D_006F44D0.m_matrix.pos.x - m_matrix.pos.x) +
-                BikeAbsF(D_006F44D0.m_matrix.pos.y - m_matrix.pos.y) > 100.0f) {
+            if (BikeAbsF(TheCamera.m_matrix.pos.x - m_matrix.pos.x) +
+                BikeAbsF(TheCamera.m_matrix.pos.y - m_matrix.pos.y) > 100.0f) {
                 m_nFlags260 &= ~0x400000000000ULL;
             }
         }
@@ -2813,9 +2813,9 @@ void CBike::PreRender(void) {
         FUN_00345200(this);
 
         CVectorPad dirToCam(
-            m_matrix.pos.x - D_006F44D0.m_matrix.pos.x,
-            m_matrix.pos.y - D_006F44D0.m_matrix.pos.y,
-            m_matrix.pos.z - D_006F44D0.m_matrix.pos.z
+            m_matrix.pos.x - TheCamera.m_matrix.pos.x,
+            m_matrix.pos.y - TheCamera.m_matrix.pos.y,
+            m_matrix.pos.z - TheCamera.m_matrix.pos.z
         );
         f32 camDist = BikeSqrtF(dirToCam.x * dirToCam.x + dirToCam.y * dirToCam.y + dirToCam.z * dirToCam.z);
         CVectorPad dirNorm;
@@ -2848,10 +2848,10 @@ void CBike::PreRender(void) {
             if (behindness < -0.97f && camDist < 50.0f) {
                 if ((pHandling->m_nHandlingFlags & 0x400000) == 0) {
                     FUN_0027dd10((u32)this + 6, 0xA0, 0xA0, 0x8C, 0xC0, headPos,
-                                 1.2f, D_006F44D0.LODDistMultiplier * 90.0f, 4, 0, 1, 0, 0, headAngle, 0, 1.5f, NULL);
+                                 1.2f, TheCamera.LODDistMultiplier * 90.0f, 4, 0, 1, 0, 0, headAngle, 0, 1.5f, NULL);
                 } else {
                     FUN_0027dd10((u32)this + 6, 0x96, 0x96, 0xC3, 0xFF, headPos,
-                                 1.2f, D_006F44D0.LODDistMultiplier * 90.0f, 4, 0, 1, 0, 0, headAngle, 0, 1.5f, NULL);
+                                 1.2f, TheCamera.LODDistMultiplier * 90.0f, 4, 0, 1, 0, 0, headAngle, 0, 1.5f, NULL);
                 }
             }
 
@@ -2859,7 +2859,7 @@ void CBike::PreRender(void) {
             u8 rg = 0, b = 0, a = 0;
             u8 reflStreak = 0;
             if (!bAlarmBlinkOff) {
-                streakDist = D_006F44D0.LODDistMultiplier * 100.0f;
+                streakDist = TheCamera.LODDistMultiplier * 100.0f;
                 reflStreak = 1;
                 if ((pHandling->m_nHandlingFlags & 0x400000) == 0) {
                     rg = (u8)((s32)(streakColorScale * 210.0f) & 0xFF);
@@ -2874,10 +2874,10 @@ void CBike::PreRender(void) {
             FUN_0027dd10((u32)this, rg, rg, b, a, headPos, streakSize, streakDist, 8, 0,
                          reflStreak, 0, reflStreak, headAngle, 0, 1.5f, NULL);
         } else {
-            FUN_0027e0e8((u32)this, headPos, D_006F44D0.LODDistMultiplier * 50.0f, headAngle);
+            FUN_0027e0e8((u32)this, headPos, TheCamera.LODDistMultiplier * 50.0f, headAngle);
         }
 
-        if (D_006F44D0.Cams[D_006F44D0.ActiveCam].Mode != 0x10 || (void*)this != FUN_0024a2d0()) {
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode != 0x10 || (void*)this != FUN_0024a2d0()) {
             FUN_0016af98(&headPos, &headMat.at, &headMat.right, &headMat.up,
                          pHandling->m_nFrontLights + 4, 0, 0, 0);
         }
@@ -2899,7 +2899,7 @@ void CBike::PreRender(void) {
                 u8 r = 0, a = 0;
                 u8 reflStreak = 0;
                 if (!bAlarmBlinkOff) {
-                    tailDist = D_006F44D0.LODDistMultiplier * 50.0f;
+                    tailDist = TheCamera.LODDistMultiplier * 50.0f;
                     r = (u8)((s32)(tailIntensity * 128.0f) & 0xFF);
                     a = 0xFF;
                     reflStreak = 1;
@@ -2978,12 +2978,12 @@ void CBike::PreRender(void) {
             CVectorPad tailPos = TransformVec(m_sLeanMatrix.m_matrix, mi->m_positions[1]);
 
             if (m_fBrakePedal <= 0.0f && m_fGasPedal >= 0.0f) {
-                FUN_0027e0e8((u32)this + 0xE, tailPos, D_006F44D0.LODDistMultiplier * 50.0f, 0.0f);
+                FUN_0027e0e8((u32)this + 0xE, tailPos, TheCamera.LODDistMultiplier * 50.0f, 0.0f);
             } else {
                 CVectorPad dirToCam(
-                    m_matrix.pos.x - D_006F44D0.m_matrix.pos.x,
-                    m_matrix.pos.y - D_006F44D0.m_matrix.pos.y,
-                    m_matrix.pos.z - D_006F44D0.m_matrix.pos.z
+                    m_matrix.pos.x - TheCamera.m_matrix.pos.x,
+                    m_matrix.pos.y - TheCamera.m_matrix.pos.y,
+                    m_matrix.pos.z - TheCamera.m_matrix.pos.z
                 );
                 f32 lenSq = dirToCam.x * dirToCam.x + dirToCam.y * dirToCam.y + dirToCam.z * dirToCam.z;
                 CVectorPad dirNorm;
@@ -2997,7 +2997,7 @@ void CBike::PreRender(void) {
                 if (dirNorm.x * m_matrix.up.x + dirNorm.y * m_matrix.up.y + dirNorm.z * m_matrix.up.z > 0.0f) {
                     if (m_fGasPedal >= 0.0f) {
                         FUN_0027dd10((u32)this + 0xE, 0x78, 0, 0, 0xFF, tailPos,
-                                     1.2f, D_006F44D0.LODDistMultiplier * 50.0f, 0, 0, 1, 0, 1, 0.0f, 0, 1.5f, NULL);
+                                     1.2f, TheCamera.LODDistMultiplier * 50.0f, 0, 0, 1, 0, 1, 0.0f, 0, 1.5f, NULL);
                         FUN_0016af98(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
                                      &m_sLeanMatrix.m_matrix.up, pHandling->m_nRearLights + 8, 0, 0, 0);
                     }
@@ -3353,7 +3353,7 @@ void CVehicle_ChooseVehicleColour(CBike* bike) {
 }
 #else
 extern "C" void FUN_00343f30(CBike* self) {
-    void* mi = (self->m_nModelIndex < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
+    void* mi = (self->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
     *(s32*)((u8*)self + 0x288) = m_snTimeInMilliseconds + 3000;
     FUN_00395190(mi, (u8*)self + 0x224, (u8*)self + 0x228);
     FUN_003c3e58(self);
@@ -3917,21 +3917,21 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
     CPed* targetPed = NULL;
     if (m_nEntityStatus == STATUS_ABANDONED) {
         if (ped->m_vehDoor == CAR_WINDSCREEN) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            s32 assoc = FUN_00225148(6.0f, D_0048F048, ped->m_pRwObject,
+            s32 assoc = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, ANIM_BIKE_KICK);
             FUN_00219418(ped, assoc);
         } else {
             f32 rightZ = m_matrix.right.z;
             if (rightZ < 0.5f && rightZ > -0.5f && m_matrix.at.z > 0.0f) {
                 s32 isLeft = (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) ? 1 : 0;
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
                 s32 anim = FUN_00346898(this, isLeft);
-                s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject,
+                s32 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject,
                                          m_nBikeAnimType, anim);
                 FUN_00219418(ped, assoc);
             } else {
@@ -3941,10 +3941,10 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
                 } else {
                     anim = (rightZ < 0.0f) ? ANIM_PICKUP_RHS : ANIM_PULLUP_RHS;
                 }
-                if (D_0048F048 == NULL) {
+                if (gAnimManager == NULL) {
                     FUN_0046fe00();
                 }
-                s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, anim);
+                s32 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, anim);
                 FUN_00219418(ped, assoc);
                 CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd098, ped);
                 return;
@@ -3958,10 +3958,10 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
     if (ped->m_vehDoor == CAR_WINDSCREEN) {
         CPed* driver = static_cast<CPed*>(m_pDriver);
         if (driver == NULL) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
-            s32 assoc = FUN_00225148(6.0f, D_0048F048, ped->m_pRwObject,
+            s32 assoc = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, ANIM_BIKE_KICK);
             FUN_00219418(ped, assoc);
             CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
@@ -3973,10 +3973,10 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             BikeFlags64() |= BIKE_FLAG_BEING_PICKED_UP;
             return;
         }
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
-        s32 assoc = FUN_00225148(6.0f, D_0048F048, ped->m_pRwObject,
+        s32 assoc = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject,
                                  m_nBikeAnimType, ANIM_BIKE_KICK);
         FUN_00219418(ped, assoc);
         CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
@@ -3984,11 +3984,11 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
     } else if (door == DOOR_FRONT_LEFT || door == DOOR_FRONT_RIGHT) {
         CPed* driver = static_cast<CPed*>(m_pDriver);
         if (driver == NULL) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
             s32 anim = FUN_00346898(this, door == DOOR_FRONT_LEFT ? 1 : 0);
-            s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject,
+            s32 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, anim);
             FUN_00219418(ped, assoc);
             CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
@@ -4007,11 +4007,11 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             BikeFlags64() |= BIKE_FLAG_BEING_PICKED_UP;
             return;
         }
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
         s32 anim = (door == DOOR_FRONT_LEFT) ? ANIM_BIKE_ELBOW_LHS : ANIM_BIKE_ELBOW_RHS;
-        s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, anim);
+        s32 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, anim);
         FUN_00219418(ped, assoc);
         CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd668, ped);
         targetPed = driver;
@@ -4019,11 +4019,11 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
     } else {
         CPed* passenger = GetPassenger(0);
         if (passenger == NULL) {
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
             s32 anim = FUN_00346898(this, (door == DOOR_REAR_LEFT) ? 1 : 0);
-            s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject,
+            s32 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject,
                                      m_nBikeAnimType, anim);
             FUN_00219418(ped, assoc);
             CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
@@ -4040,11 +4040,11 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
                 BikeFlags64() |= BIKE_FLAG_BEING_PICKED_UP;
                 return;
             }
-            if (D_0048F048 == NULL) {
+            if (gAnimManager == NULL) {
                 FUN_0046fe00();
             }
             s32 anim = (door == DOOR_REAR_LEFT) ? ANIM_BIKE_ELBOW_LHS : ANIM_BIKE_ELBOW_RHS;
-            s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, anim);
+            s32 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, anim);
             FUN_00219418(ped, assoc);
             CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd668, ped);
             targetPed = passenger;
@@ -4078,19 +4078,19 @@ extern "C" s32 FUN_00346898(CBike* self, s32 bRear);
 void CBike::AddJumpOnAnimation(CPed* ped) {
     u16 vehDoor = ped->m_vehDoor;
     if (vehDoor == CAR_DOOR_LF || vehDoor == CAR_DOOR_LR) {
-        void* animGroup = D_0048F048;
+        void* animGroup = gAnimManager;
         if (animGroup == NULL) {
             FUN_0046fe00();
-            animGroup = D_0048F048;
+            animGroup = gAnimManager;
         }
         s32 anim = FUN_00346898(this, 1);
         s32 assoc = FUN_00224fd0(animGroup, ped->m_pRwObject, m_nBikeAnimType, anim);
         FUN_00219418(ped, assoc);
     } else {
-        void* animGroup = D_0048F048;
+        void* animGroup = gAnimManager;
         if (animGroup == NULL) {
             FUN_0046fe00();
-            animGroup = D_0048F048;
+            animGroup = gAnimManager;
         }
         s32 anim = FUN_00346898(this, 0);
         s32 assoc = FUN_00224fd0(animGroup, ped->m_pRwObject, m_nBikeAnimType, anim);

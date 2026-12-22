@@ -10,17 +10,17 @@ extern "C" {
     extern char D_004B8038[];
     extern char D_004BD950[];
     extern char D_004BD980[];
-    extern s32 D_004CD10C;
-    extern u8** D_00486518;
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 D_004CD2AC;
     extern s32 D_004CD11C;
     extern void* D_0048F4F8;
     extern void* D_0048F4FC;
-    extern void* D_0048F820;
-    extern u8* D_004E4910[];
-    extern s32* D_00488C60;
+    extern void* gGameState __asm__("D_0048F820");
+    extern u8* gPlayers[] __asm__("D_004E4910");
+    extern s32* TheZones __asm__("D_00488C60");
     extern s32 D_004CD118;
-    extern u8 D_00520D60[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
     extern s32 D_00486DE4;
     extern u32 D_0048A000[];
     extern s32 D_0048A010;
@@ -28,9 +28,9 @@ extern "C" {
     extern s32 D_00489F7C;
     extern u8 D_0051F420[];
     extern CPool* D_00489ECC;
-    extern CAnimManager* D_0048F048;
+    extern CAnimManager* gAnimManager __asm__("D_0048F048");
 
-    void FUN_0045f378(char* dst, const char* fmt, const char* arg);
+    void FormatString(char* dst, const char* fmt, const char* arg) __asm__("FUN_0045f378");
     s32 FUN_002206f0(const char* path);
     void FUN_003c7c58(CStreaming* self);
     void FUN_003cb1d0(CStreaming* self);
@@ -97,7 +97,7 @@ extern "C" {
 }
 
 static inline u8* GetModelInfo(s32 id) {
-    return (id < D_004CD10C) ? D_00486518[id] : NULL;
+    return (id < ms_numModelInfos) ? ms_modelInfoPtrs[id] : NULL;
 }
 
 static inline void LinkLoaded(CStreaming* self, CStreamingInfo* info) {
@@ -119,23 +119,23 @@ struct CStreamingCutsceneState {
 };
 
 static inline CStreamingCutsceneState* GetCutsceneState() {
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    return static_cast<CStreamingCutsceneState*>(D_0048F820);
+    return static_cast<CStreamingCutsceneState*>(gGameState);
 }
 
 extern "C" {
 
 #ifdef NON_MATCHING
 void CStreaming_OpenImageFile(CStreaming* self) {
-    FUN_0045f378(D_004FF1C8, D_004BD928, D_004B8038);
+    FormatString(D_004FF1C8, D_004BD928, D_004B8038);
     self->m_imageId = FUN_002206f0(D_004FF1C8);
     self->m_bLoadingRequestedModels = 0;
 }
 #else
 void FUN_003c6598(CStreaming* self) {
-    FUN_0045f378(D_004FF1C8, D_004BD928, D_004B8038);
+    FormatString(D_004FF1C8, D_004BD928, D_004B8038);
     self->m_imageId = FUN_002206f0(D_004FF1C8);
     *(s32*)((u8*)self + 0xF4) = 0;
 }
@@ -146,7 +146,7 @@ void FUN_003c6598(CStreaming* self) {
 void CStreaming_ReInit(CStreaming* self) {
     FUN_003c7c58(self);
     FUN_003cb1d0(self);
-    for (s32 i = 0; i < D_004CD10C; i++) {
+    for (s32 i = 0; i < ms_numModelInfos; i++) {
         if (GetModelInfo(i) != NULL) {
             CStreaming_SetMissionDoesntRequireModel(self, i);
             CStreaming_SetModelNotKeepInMemory(self, i);
@@ -438,7 +438,7 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
         return;
     }
 
-    s32 targetIsland = *D_00488C60;
+    s32 targetIsland = *TheZones;
     if (targetIsland == 0 || targetIsland == D_004CD118) {
         return;
     }
@@ -446,12 +446,12 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     bool isLevel3Transition = (targetIsland == 3 || D_004CD118 == 3);
     FUN_002f4ca8();
     D_004CD118 = targetIsland;
-    FUN_002fa908(D_00520D60, 2);
-    FUN_002fa628(D_00520D60, 0);
+    FUN_002fa908(DMAudio, 2);
+    FUN_002fa628(DMAudio, 0);
     FUN_00285230();
 
     if (!isLevel3Transition && self->m_bDisableIslandLoad == 0 && D_00486DE4 == 0) {
-        FUN_002fa3d0(D_00520D60);
+        FUN_002fa3d0(DMAudio);
         FUN_0021e590(D_0048A000[D_004CD118]);
         if (D_0048F4FC == NULL) {
             FUN_004714a0();
@@ -468,25 +468,25 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     FUN_0023baf0(D_0048F4F8, D_004CD118, 1);
     FUN_003cba50(0);
     FUN_002f4cc0();
-    FUN_002fa908(D_00520D60, 1);
-    FUN_002fa628(D_00520D60, 0x7F);
+    FUN_002fa908(DMAudio, 1);
+    FUN_002fa628(DMAudio, 0x7F);
 }
 #else
 void FUN_003c6d08(CStreaming* self) {
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)((u8*)D_0048F820 + 0x20) == 0) {
-        s32 island = *D_00488C60;
+    if (*(s32*)((u8*)gGameState + 0x20) == 0) {
+        s32 island = *TheZones;
         if (island != 0 && island != D_004CD118) {
             bool isLevel3 = (island == 3 || D_004CD118 == 3);
             FUN_002f4ca8();
             D_004CD118 = island;
-            FUN_002fa908(D_00520D60, 2);
-            FUN_002fa628(D_00520D60, 0);
+            FUN_002fa908(DMAudio, 2);
+            FUN_002fa628(DMAudio, 0);
             FUN_00285230();
             if (!isLevel3 && *(s32*)((u8*)self + 0xF0) == 0 && D_00486DE4 == 0) {
-                FUN_002fa3d0(D_00520D60);
+                FUN_002fa3d0(DMAudio);
                 FUN_0021e590(D_0048A000[D_004CD118]);
                 if (D_0048F4FC == NULL) {
                     FUN_004714a0();
@@ -502,8 +502,8 @@ void FUN_003c6d08(CStreaming* self) {
             FUN_0023baf0(D_0048F4F8, D_004CD118, 1);
             FUN_003cba50(0);
             FUN_002f4cc0();
-            FUN_002fa908(D_00520D60, 1);
-            FUN_002fa628(D_00520D60, 0x7F);
+            FUN_002fa908(DMAudio, 1);
+            FUN_002fa628(DMAudio, 0x7F);
         }
     }
 }
@@ -547,10 +547,10 @@ void FUN_003c6eb8(CStreaming* self) {
         return;
     }
     if (self->m_disableStreaming == 0) {
-        if (D_0048F820 == NULL) {
+        if (gGameState == NULL) {
             FUN_00472cf8();
         }
-        if (*(s32*)((u8*)D_0048F820 + 0x20) == 0 &&
+        if (*(s32*)((u8*)gGameState + 0x20) == 0 &&
             FUN_0047ebf8((u8*)self + 0xD8) < 5 &&
             D_004CD5AC == 0 &&
             D_00489F7C == 0) {
@@ -569,10 +569,10 @@ void CStreaming_UpdateStreamingPos(CStreaming* self) {
     if (GetCutsceneState()->m_bRunning != 0) {
         return;
     }
-    if (D_004E4910[1] != NULL) {
+    if (gPlayers[1] != NULL) {
         FUN_0024a150(pos);
         FUN_0010d100(pos);
-        FUN_0010d138(D_004E4910[1] + 0x30, 0);
+        FUN_0010d138(gPlayers[1] + 0x30, 0);
     } else {
         FUN_0024a150(pos);
         FUN_0010d138(pos, 0);
@@ -581,14 +581,14 @@ void CStreaming_UpdateStreamingPos(CStreaming* self) {
 #else
 void FUN_003c6fb0(CStreaming* self) {
     u8 buf[16];
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)((u8*)D_0048F820 + 0x20) == 0) {
-        if (D_004E4910[1] != NULL) {
+    if (*(s32*)((u8*)gGameState + 0x20) == 0) {
+        if (gPlayers[1] != NULL) {
             FUN_0024a150(buf);
             FUN_0010d100(buf);
-            FUN_0010d138(D_004E4910[1] + 0x30, 0);
+            FUN_0010d138(gPlayers[1] + 0x30, 0);
         } else {
             FUN_0024a150(buf);
             FUN_0010d138(buf, 0);
@@ -798,10 +798,10 @@ s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 a
     }
 
     if (animGroup != -1) {
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
-        CAnimBlock* block = D_0048F048->GetAnimBlock(animGroup);
+        CAnimBlock* block = gAnimManager->GetAnimBlock(animGroup);
         if (block->m_bLoaded == 0) {
             return 0;
         }
@@ -809,19 +809,19 @@ s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 a
 
     FUN_003a5b98(txd);
     if (animGroup != -1) {
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
-        FUN_00225888(D_0048F048, animGroup);
+        FUN_00225888(gAnimManager, animGroup);
     }
     FUN_003a5ad8(txd);
     s32 ret = FUN_003c7678(self, buf, model);
     FUN_003a5da8(txd);
     if (animGroup != -1) {
-        if (D_0048F048 == NULL) {
+        if (gAnimManager == NULL) {
             FUN_0046fe00();
         }
-        FUN_00225910(D_0048F048, animGroup);
+        FUN_00225910(gAnimManager, animGroup);
     }
     return ret;
 }

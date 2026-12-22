@@ -392,8 +392,8 @@ struct WorldSectorDisplayState {
 
 
 extern "C" {
-    extern u8 D_004CD128;
-    extern u8* D_004E4910[];
+    extern u8 PlayerInFocus __asm__("D_004CD128");
+    extern u8* gPlayers[] __asm__("D_004E4910");
     extern u8 D_0050AA08[];
     extern u8 D_0050AA18[];
     extern u8 D_0072F658[];
@@ -414,16 +414,16 @@ extern "C" {
     extern u8 D_006F3DB8[];
     extern u8 D_004ADC80[];
     extern s32 D_00487024;
-    extern CHud* D_0048F374;
+    extern CHud* TheHud __asm__("D_0048F374");
     extern CVehicle* D_004CD358;
-    extern u8** D_00486518;
-    extern s32 D_004CD10C;
-    extern void* D_0048A2A0;
+    extern u8** ms_modelInfoPtrs __asm__("D_00486518");
+    extern s32 ms_numModelInfos __asm__("D_004CD10C");
+    extern void* gTextObject __asm__("D_0048A2A0");
     extern s32 D_0050ABB8;
     extern GsState006EDCA0 D_006EDCA0;
     extern u8 D_004ADC90[];
 
-    s32 FUN_00219d50(void*);
+    s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void WorldSectors_InitWorld(void* p, s32 mode) __asm__("FUN_0023b8e8");
     void WorldSectors_InitWorldMemory(void* p) __asm__("FUN_0023ba70");
     void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) __asm__("FUN_0023baf0");
@@ -502,9 +502,9 @@ extern "C" {
     void FUN_0031c168(CHud* hud, s32 val);
     s32 FUN_003673f8(CZone* zone);
     void FUN_0031c320(CHud* hud, void* text);
-    void* FUN_002bd148(s32);
-    void* FUN_003fb340(void*);
-    void* FUN_003fb1a8(void*, void*);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
+    void* CText_Construct(void*) __asm__("FUN_003fb340");
+    void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
     void FUN_004037e8(void*);
     void FUN_00460530(void (*)(void));
     void FUN_00317e00(GsState006EDCA0*, u32*, u32*);
@@ -536,7 +536,7 @@ extern "C" {
     void WorldSectors_UnloadWorld(WorldSectors* ws) __asm__("FUN_0023ce30");
     u32 FUN_002bc1a8(void*);
     CVectorPad FUN_0024a060(u8**);
-    void* FUN_0024a430(void);
+    void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void WorldSectors_SwapCells(WorldSectors* ws) __asm__("FUN_0023d740");
     void WorldSectors_UpdateCellOffset(WorldSectors* ws) __asm__("FUN_0023e328");
     void WorldSectors_Draw(void* p, s32 pass) __asm__("FUN_0023e748");
@@ -567,12 +567,12 @@ extern "C" {
     void ResetWorldSectorDisplayState(s32 flag, s32 id) __asm__("FUN_00242368");
     u32 FUN_00377418(void*);
     u8 FUN_00377410(void*);
-    void FUN_002c04c8(void*);
+    void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
 
     // World-sector init / sector draw helpers.
     void* FUN_004777f0(void*, u64, void*);
     void* FUN_002bd178(s32);
-    void FUN_002bd1a8(void*);
+    void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void* FUN_0046fc98(u32);
     void FUN_0046fcf0(void*, u32);
     void FUN_00241b08(void*);
@@ -601,14 +601,14 @@ extern "C" {
 
     extern f32 D_006F4508;
     extern s32 D_004CD118;
-    extern CTheZones* D_00488C60;
-    extern CCutsceneMgr* D_0048F820;
+    extern CTheZones* TheZones __asm__("D_00488C60");
+    extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 
     CVectorPad FUN_0024a0d8(u8**);
     CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) __asm__("FUN_00367c98");
     s32 FUN_002287e8(u8, u32);
     void FUN_003693a0(void*);
-    void FUN_0045cfb8(void*, s32, s32);
+    void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     void* FUN_00471400(void);
     void FUN_003b6890(void*, s32);
     void FUN_00324ac0(void*, s32, s32);
@@ -656,10 +656,10 @@ extern "C" void FUN_0023ae78(void* p) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CPlaceName_Process(void* p) {
     CPlaceName* placeName = static_cast<CPlaceName*>(p);
-    u8** player = &D_004E4910[(u32)D_004CD128 * 100];
+    u8** player = &gPlayers[(u32)PlayerInFocus * 100];
     CVectorPad pos = FUN_0024a0d8(player);
-    CZone* navigZone = CTheZones_FindSmallestNavigationZoneForPosition(D_00488C60, &pos, 0, 1);
-    CZone* defaultZone = CTheZones_FindSmallestNavigationZoneForPosition(D_00488C60, &pos, 1, 0);
+    CZone* navigZone = CTheZones_FindSmallestNavigationZoneForPosition(TheZones, &pos, 0, 1);
+    CZone* defaultZone = CTheZones_FindSmallestNavigationZoneForPosition(TheZones, &pos, 1, 0);
 
     if (navigZone == NULL) {
         placeName->m_pZone = NULL;
@@ -697,18 +697,18 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023AFA8);
 
 #ifdef NON_MATCHING
 void CPlaceName_Display(CPlaceName* placeName) {
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    if (FUN_0031c178(D_0048F374) != 0) {
-        if (D_0048F374 == NULL) {
+    if (FUN_0031c178(TheHud) != 0) {
+        if (TheHud == NULL) {
             FUN_00470cf8();
         }
-        CHud* hud = D_0048F374;
-        if (D_0048F374 == NULL) {
+        CHud* hud = TheHud;
+        if (TheHud == NULL) {
             FUN_00470cf8();
         }
-        FUN_0031c168(hud, FUN_0031c178(D_0048F374));
+        FUN_0031c168(hud, FUN_0031c178(TheHud));
         return;
     }
 
@@ -718,10 +718,10 @@ void CPlaceName_Display(CPlaceName* placeName) {
     } else if (placeName->m_pZone2 != NULL) {
         value = FUN_003673f8(placeName->m_pZone2);
     }
-    if (D_0048F374 == NULL) {
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031c168(D_0048F374, value);
+    FUN_0031c168(TheHud, value);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023afb0);
@@ -763,8 +763,8 @@ extern "C" void CCurrentVehicle_Process(CCurrentVehicle* currentVehicle) __asm__
 
 // Logic-verified against SLUS_215.90.
 void CCurrentVehicle_Process(CCurrentVehicle* currentVehicle) {
-    u8** player = &D_004E4910[(u32)D_004CD128 * 100];
-    if (FUN_00219d50(*player) != 0) {
+    u8** player = &gPlayers[(u32)PlayerInFocus * 100];
+    if (IsPedInVehicle(*player) != 0) {
         currentVehicle->m_pCurrentVehicle = *reinterpret_cast<CVehicle**>(*player + 0x480);
     } else {
         currentVehicle->m_pCurrentVehicle = NULL;
@@ -773,8 +773,8 @@ void CCurrentVehicle_Process(CCurrentVehicle* currentVehicle) {
 }
 #else
 extern "C" void FUN_0023b0c0(void** p) {
-    u8** player = &D_004E4910[(u32)D_004CD128 * 100];
-    if (FUN_00219d50(*player) != 0) {
+    u8** player = &gPlayers[(u32)PlayerInFocus * 100];
+    if (IsPedInVehicle(*player) != 0) {
         *p = *(void**)(*player + 0x480);
     } else {
         *p = NULL;
@@ -788,26 +788,26 @@ void CCurrentVehicle_Display(void* p) {
     CCurrentVehicle* currentVehicle = static_cast<CCurrentVehicle*>(p);
     CVehicle* vehicle = currentVehicle->m_pCurrentVehicle;
     if (vehicle == NULL || vehicle == D_004CD358) {
-        if (D_0048F374 == NULL) {
+        if (TheHud == NULL) {
             FUN_00470cf8();
         }
-        FUN_0031c320(D_0048F374, NULL);
+        FUN_0031c320(TheHud, NULL);
         return;
     }
 
     s32 modelIndex = vehicle->m_nModelIndex;
     CVehicleModelInfo* modelInfo = NULL;
-    if (modelIndex < D_004CD10C) {
-        modelInfo = reinterpret_cast<CVehicleModelInfo*>(D_00486518[modelIndex]);
+    if (modelIndex < ms_numModelInfos) {
+        modelInfo = reinterpret_cast<CVehicleModelInfo*>(ms_modelInfoPtrs[modelIndex]);
     }
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    if (gTextObject == NULL) {
+        gTextObject = CText_Construct(AllocMemory(5000));
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, modelInfo->m_gameName);
-    if (D_0048F374 == NULL) {
+    void* text = Text_Get(gTextObject, modelInfo->m_gameName);
+    if (TheHud == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031c320(D_0048F374, text);
+    FUN_0031c320(TheHud, text);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b128);
@@ -913,7 +913,7 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
     ws->m_cachedBytes = 0;
 
     WsHeapTail* heap = reinterpret_cast<WsHeapTail*>(D_0051C660);
-    void* callbackMem = FUN_002bd148(0x14);
+    void* callbackMem = AllocMemory(0x14);
     WsRefCounted* cb = static_cast<WsRefCounted*>(FUN_004777f0(callbackMem, D_004ADAD8, ws));
     if (cb != NULL) {
         cb->m_nRefCount++;
@@ -928,7 +928,7 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
         if (bytes < 0x101) {
             newBuf = static_cast<WsRefCounted**>(FUN_0046fc98(bytes));
         } else {
-            newBuf = static_cast<WsRefCounted**>(FUN_002bd148(bytes));
+            newBuf = static_cast<WsRefCounted**>(AllocMemory(bytes));
         }
 
         WsRefCounted** dst = newBuf;
@@ -955,7 +955,7 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
             if (elem != NULL) {
                 elem->m_nRefCount--;
                 if (elem->m_nRefCount == 0) {
-                    FUN_002bd1a8(elem);
+                    FreeMemory(elem);
                 }
             }
         }
@@ -966,7 +966,7 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
             if (oldBytes < 0x101) {
                 FUN_0046fcf0(heap->m_vecBegin, oldBytes);
             } else {
-                FUN_002bd1a8(heap->m_vecBegin);
+                FreeMemory(heap->m_vecBegin);
             }
         }
         heap->m_vecCap = reinterpret_cast<WsRefCounted**>(reinterpret_cast<u8*>(newBuf) + bytes);
@@ -990,7 +990,7 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
     if (cb != NULL) {
         cb->m_nRefCount--;
         if (cb->m_nRefCount == 0) {
-            FUN_002bd1a8(cb);
+            FreeMemory(cb);
         }
     }
 
@@ -1078,7 +1078,7 @@ void WorldSectors_InitWorld(void* p, s32 mode) {
         }
         u8* buffer = static_cast<u8*>(FUN_002bc730(D_006F3DB8, ws->m_queueSize << 2));
         ws->m_pQueue = buffer;
-        FUN_0045cfb8(buffer, 0, ws->m_queueSize << 2);
+        ZeroMemory(buffer, 0, ws->m_queueSize << 2);
         ws->m_queueHead2 = 0;
         ws->m_queueHead = 0;
         ws->m_queueTail = 0;
@@ -1722,7 +1722,7 @@ void WorldSectors_Process(void* p) {
         return;
     }
 
-    if (FUN_0024a430() == NULL) {
+    if (FindPlayerPed() == NULL) {
         return;
     }
 
@@ -1731,7 +1731,7 @@ void WorldSectors_Process(void* p) {
     leaderPos.y = camPos.y + TheCamera.m_matrix.up.y * 50.0f;
     leaderPos.z = camPos.z + TheCamera.m_matrix.up.z * 50.0f;
 
-    CVectorPad playerOffset = FUN_0024a060(&D_004E4910[(u32)D_004CD128 * 100]);
+    CVectorPad playerOffset = FUN_0024a060(&gPlayers[(u32)PlayerInFocus * 100]);
     f32 targetX = leaderPos.x + playerOffset.x * 150.0f;
     f32 targetY = leaderPos.y + playerOffset.y * 150.0f;
     f32 targetZ = leaderPos.z + playerOffset.z * 150.0f;
@@ -1920,7 +1920,7 @@ void WorldSectors_GetBuildingPosition(WorldSectors* ws, s32 buildingId,
             reinterpret_cast<WorldSectorBuildingModel*>(building->m_pInstance);
         s16 modelIndex = model->m_nModelIndex;
         CBaseModelInfo* modelInfo =
-            reinterpret_cast<CBaseModelInfo*>(D_00486518[modelIndex]);
+            reinterpret_cast<CBaseModelInfo*>(ms_modelInfoPtrs[modelIndex]);
         WorldSectorModelPlacement* placement =
             reinterpret_cast<WorldSectorModelPlacement*>(modelInfo->m_pColModel);
         const CMatrix& matrix = model->m_matrix;
@@ -2122,8 +2122,8 @@ void WorldSectors_SwapCells(WorldSectors* ws) {
 
     if (ws->m_pCell1->m_field08 <= 0 || ws->m_pCell1->m_field00 == 0 ||
         ws->m_268 != 0 ||
-        FUN_00377418(&D_006F44D0) == 2 ||
-        FUN_00377410(&D_006F44D0) != 0) {
+        FUN_00377418(&TheCamera) == 2 ||
+        FUN_00377410(&TheCamera) != 0) {
         WorldSectors_UnloadCell(ws);
     } else if (ws->m_264 <= 0) {
         ws->m_264 = 0x1DF;
@@ -2366,7 +2366,7 @@ void WorldSectors_SwapCells(WorldSectors* ws) {
             // unreachable refresh call; keep the symbol for oracle parity.
             volatile u32 unusedRefresh = 0;
             if ((unusedRefresh & 1) != 0) {
-                FUN_002c04c8(NULL);
+                DestroyRwMatrix(NULL);
             }
             renderNode++;
         }
@@ -2512,7 +2512,7 @@ void WorldSectors_QueueSectorNode(WorldSectors* ws, WorldSectorNode* node, u32 r
     pos.y = FUN_00471e20(node->m_param1);
     pos.z = FUN_00471e20(node->m_param2);
     f32 radius = FUN_00471e20(node->m_param3) * D_00487020;
-    if (!D_006F44D0.IsSphereVisible(radius, &pos, &D_006F44D0.m_cameraMatrix)) {
+    if (!TheCamera.IsSphereVisible(radius, &pos, &TheCamera.m_cameraMatrix)) {
         return;
     }
 
@@ -2520,9 +2520,9 @@ void WorldSectors_QueueSectorNode(WorldSectors* ws, WorldSectorNode* node, u32 r
         static_cast<WorldSectorOverlayPacket*>(ws->m_pOverlayWrite);
     entry->m_pSource = node;
 
-    f32 dx = pos.x - D_006F44D0.m_matrix.pos.x;
-    f32 dy = pos.y - D_006F44D0.m_matrix.pos.y;
-    f32 dz = pos.z - D_006F44D0.m_matrix.pos.z;
+    f32 dx = pos.x - TheCamera.m_matrix.pos.x;
+    f32 dy = pos.y - TheCamera.m_matrix.pos.y;
+    f32 dz = pos.z - TheCamera.m_matrix.pos.z;
     entry->m_distance = dx * dx + dy * dy + dz * dz;
 
     u32 packed = (range & 0xf) << 4;
@@ -2677,7 +2677,7 @@ static inline void WsRenderNodeVisible(void* p, WorldSectorNode* node) {
         pos.y = FUN_00471e20(node->m_param1);
         pos.z = FUN_00471e20(node->m_param2);
         f32 radius = FUN_00471e20(node->m_param3);
-        if (D_006F44D0.IsSphereVisible(radius, &pos, &D_006F44D0.m_cameraMatrix) &&
+        if (TheCamera.IsSphereVisible(radius, &pos, &TheCamera.m_cameraMatrix) &&
             node != (WorldSectorNode*)D_0048701C) {
             WorldSectors_DrawSectorNode(static_cast<WorldSectors*>(p), node);
         }
@@ -2829,7 +2829,7 @@ void WorldSectors_Draw(void* p, s32 pass) {
 
                     volatile u32 unusedRefresh = 0;
                     if ((unusedRefresh & 1) != 0) {
-                        FUN_002c04c8(NULL);
+                        DestroyRwMatrix(NULL);
                     }
                 }
                 node++;
@@ -4169,10 +4169,10 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241d28);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void WorldSectors_GridToWorld(f32 gridX, f32 gridY, CVector4* out) {
     f32 z = static_cast<f32>(static_cast<s32>(D_006F4508 + 16.0f) & ~0x1f);
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (D_0048F820->m_nState != 2) {
+    if (gGameState->m_nState != 2) {
         z = 0.0f;
     }
     if (D_004CD118 == 3) {

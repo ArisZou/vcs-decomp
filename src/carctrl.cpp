@@ -32,9 +32,9 @@ static inline f32 fabsf_c(f32 x) {
 }
 
 extern "C" {
-extern u8 D_004CD128;
+extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u8 D_004E4910[];
-extern CCutsceneMgr* D_0048F820;
+extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern s32 D_00489F7C;
 extern u8 D_0048A994;
 extern s32 D_0048A96C;
@@ -48,7 +48,7 @@ extern s32 D_0048A984;
 extern s32 D_0048A988;
 extern s32 D_0048A98C;
 extern s32 D_0048A9A4;
-extern s32 D_004CD10C;
+extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern s32 D_0048A998;
 extern s32 D_0048A9A8;
 extern s32 D_0048A61C;
@@ -59,20 +59,20 @@ extern u8 D_004C8C00[];
 extern s32 D_00718900[];
 extern u32 D_00718908[];
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-extern f32 D_004CD110;
-extern u32 D_004CD124;
+extern f32 ms_fTimeStep __asm__("D_004CD110");
+extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u32 D_004CD16C;
 extern u8 D_004CD61C;
 extern u16 D_00486468;
-extern void** D_00486518;
+extern void** ms_modelInfoPtrs __asm__("D_00486518");
 extern u32* D_00487490[];
 extern f32 D_0048A680;
 extern s32 D_0048A990;
 extern s32 D_0048A9B4;
 extern s32 D_0048A9C0;
-extern u8 D_00488C60[];
+extern u8 TheZones[] __asm__("D_00488C60");
 extern u8 D_00487498[];
-extern s32 D_0048F048;
+extern s32 gAnimManager __asm__("D_0048F048");
 extern s32 D_004CD31C;
 extern f32 D_006F4534;
 extern f32 D_006F4538;
@@ -84,7 +84,7 @@ extern u32 D_0048A9B8;
 extern u32 D_0048A9BC;
 extern s32* D_0048A9A0;
 extern s32 (*D_004CD590)[25];
-extern CPool* D_00487A98;
+extern CPool* ms_pVehiclePool __asm__("D_00487A98");
 extern s32 D_00749130[];
 extern s32 D_0074D4F0[];
 extern s32 D_0074D528[][25];
@@ -102,7 +102,7 @@ extern f32 D_006F4CA0;
 void FUN_00472cf8(void);
 void CCarCtrl_GenerateOneRandomCar(void) __asm__("FUN_00430290");
 void FUN_0043be00(void);
-u32 FUN_00408058(void);
+u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 FUN_00443bc8(u64 a, s32 b);
 s32 FUN_00432a38(s32 rating);
 CPed* FUN_0024a430(void);
@@ -117,7 +117,7 @@ s32 FUN_0047fc30(CPool* pool);
 s32 FUN_0043b4a0(u8* veh);
 s32 FUN_003e69f0(CVehicle* veh);
 s32 FUN_002612e8(CVehicle* veh);
-void FUN_0018fa50(CEntity* ent, s32 b);
+void CWorld_Remove(CEntity* ent, s32 b) __asm__("FUN_0018fa50");
 s32 FUN_0036ed68(RwObject* rwObj);
 s32 FUN_003c4318(CEntity* ent);
 s32 FUN_003774a8(CCamera* cam);
@@ -125,7 +125,7 @@ s32 FUN_0025d998(CVectorPad* pos);
 s32 FUN_00312ce0(u8* veh, s32 a);
 s32 FUN_003155b8(u8* veh);
 void FUN_002d1d90(CAutoPilot* ap);
-void FUN_003562c0(void* phys, CVector* speed);
+void SetFrictionMoveSpeed(void* phys, CVector* speed) __asm__("FUN_003562c0");
 void FUN_002d1230(f32 speed, u8* ap);
 f32 FUN_00443ae8(u32 t);
 s32 CCarCtrl_PickNextNodeAccordingStrategy(CVehicle* veh, s32 slot, s32 mode, s32 c) __asm__("FUN_00435fb8");
@@ -270,7 +270,7 @@ u8* FUN_00335298(void* mem, s32 mi, s32 a);
 u8* FUN_0024ebc8(void* mem, s32 mi, s32 a);
 u8* FUN_0019c200(void* mem, s32 mi, s32 a);
 u8* FUN_00401b58(void* mem, s32 mi, s32 a);
-f32 FUN_004080b8(void);
+f32 RandFloat01(void) __asm__("FUN_004080b8");
 u8 FUN_0042b1c0(u8* veh);
 s8 FUN_0042b210(u8* veh);
 u8 FUN_0042b050(u8* veh);
@@ -290,13 +290,13 @@ s32 FUN_00224e48(s32 txd, void* name);
 void FUN_003e91b0(u8* veh, s32 idx);
 u8* FUN_003f3968(u8* veh, s32 idx);
 s32 FUN_003e6938(u8* veh);
-void FUN_003287d8(u8* col, u8 r, u8 g, u8 b, u8 a);
+void SetRGBA(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void FUN_00395190(void* miPtr, u8* c1, u8* c2);
 s32 FUN_002b3020(CVector* pos, u8* veh);
 void FUN_00356288(f32 x, f32 y, f32 z, u8* ent);
 void FUN_003bb670(u8* ped, s32 a, u8* veh);
 void FUN_002190c0(u8* ped, s32 a);
-void FUN_0036d480(u8* ent, void* ptr);
+void CEntity_RegisterReference(u8* ent, void* ptr) __asm__("FUN_0036d480");
 s32 FUN_00432788(u16* zoneFreqs);
 s32 FUN_00432be8(void);
 s32 FUN_00432e20(s32 gang);
@@ -359,7 +359,7 @@ f32 CCarCtrl_FindMaximumSpeedForThisCarInTraffic(CVehicle* veh) __asm__("FUN_004
 
 #ifdef NON_MATCHING
 bool CCarCtrl_ShouldIgnoreDisabledPathNodes(CVehicle* veh) {
-    CPlayerInfo* player = reinterpret_cast<CPlayerInfo*>(D_004E4910) + D_004CD128;
+    CPlayerInfo* player = reinterpret_cast<CPlayerInfo*>(D_004E4910) + PlayerInFocus;
     if ((veh->m_vehType == 13 || veh->m_vehType == 24) &&
         player->m_pPed->m_nWantedLevel > 0) {
         return true;
@@ -372,10 +372,10 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004300e0);
 
 #ifdef NON_MATCHING
 void CCarCtrl_GenerateRandomCars(void) {
-    if (D_0048F820 == NULL) {
+    if (gGameState == NULL) {
         FUN_00472cf8();
     }
-    if (D_0048F820->m_bRunning != 0 || D_00489F7C == 4) {
+    if (gGameState->m_bRunning != 0 || D_00489F7C == 4) {
         D_0048A994 = 2;
         return;
     }
@@ -406,7 +406,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00430148);
 
 #ifdef NON_MATCHING
 void CCarCtrl_GenerateOneRandomCar(void) {
-    u32 playerIdx = D_004CD128;
+    u32 playerIdx = PlayerInFocus;
     CPlayerInfo* player = &g_Players[playerIdx];
     bool bEmergency = false;
     CAutoPilotPathNode node1;
@@ -425,7 +425,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     CVectorPad playerSpd = *reinterpret_cast<CVectorPad*>(FUN_0024a238());
 
     u16 zoneFreqs[40];
-    FUN_00368260(D_00488C60, &playerPos, zoneFreqs);
+    FUN_00368260(TheZones, &playerPos, zoneFreqs);
     f32 density = (f32)(s32)((f32)zoneFreqs[0] * player->m_fRoadDensity);
     player->m_nTrafficMultiplier = (s16)(s32)density;
     if ((f32)((s32)density & 0xFFFF) * D_0048A968 * D_0048A680 <= (f32)D_0048A96C) {
@@ -444,7 +444,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         D_0048A970 < (s32)playerPed->m_nMaxLawEnforcerVehicles &&
         playerPed->m_nCurrentCops < playerPed->m_nMaxCops &&
         D_00489F7C == 0) {
-        u32 rnd = FUN_00408058();
+        u32 rnd = GetRandomNumber();
         switch (wantedLevel) {
         case 2:
             bEmergency = (rnd & 0xFFFF) % 31 > 15;
@@ -497,7 +497,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             bUseDir = 1;
             dirX = TheCamera.CamFrontXNorm;
             dirY = TheCamera.CamFrontYNorm;
-            if ((D_004CD124 & 1) == 0) {
+            if ((m_FrameCounter & 1) == 0) {
                 cosAngle = 0.707f;
                 distMax = TheCamera.GenerationDistMultiplier * 110.0f;
             } else {
@@ -512,7 +512,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             if (spd > 0.4f) {
                 dirX = vx / spd;
                 dirY = vy / spd;
-                u32 m = D_004CD124 & 3;
+                u32 m = m_FrameCounter & 3;
                 if (m < 2) {
                     bUseDir = 1;
                     cosAngle = 0.85f;
@@ -529,7 +529,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             } else if (spd > 0.1f) {
                 dirX = vx / spd;
                 dirY = vy / spd;
-                u32 m = D_004CD124 & 3;
+                u32 m = m_FrameCounter & 3;
                 if (m == 0) {
                     bUseDir = 1;
                     cosAngle = 0.85f;
@@ -547,7 +547,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
                 bUseDir = 1;
                 dirX = TheCamera.CamFrontXNorm;
                 dirY = TheCamera.CamFrontYNorm;
-                if ((D_004CD124 & 1) == 0) {
+                if ((m_FrameCounter & 1) == 0) {
                     cosAngle = 0.707f;
                     distMax = TheCamera.GenerationDistMultiplier * 110.0f;
                 } else {
@@ -587,7 +587,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     if (CCarCtrl_OkToCreateVehicleAtThisPosition() == 0) {
         return;
     }
-    if (minDensity < (FUN_00408058() & 0xF)) {
+    if (minDensity < (GetRandomNumber() & 0xF)) {
         return;
     }
 
@@ -619,11 +619,11 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     }
 
     if (!bWater) {
-        s32 z1 = FUN_00367bb0(D_00488C60, &playerPos);
-        s32 z2 = FUN_00367bb0(D_00488C60, reinterpret_cast<CVectorPad*>(&spawnPos));
+        s32 z1 = FUN_00367bb0(TheZones, &playerPos);
+        s32 z2 = FUN_00367bb0(TheZones, reinterpret_cast<CVectorPad*>(&spawnPos));
         if (z1 != z2) {
             u16 spawnFreqs[40];
-            FUN_00368260(D_00488C60, reinterpret_cast<CVectorPad*>(&spawnPos), spawnFreqs);
+            FUN_00368260(TheZones, reinterpret_cast<CVectorPad*>(&spawnPos), spawnFreqs);
             if (bEmergency) {
                 model = FUN_00432be8();
                 rating = (model == 0xBF) ? 24 : 13;
@@ -692,7 +692,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     if (rating == 23) {
         vehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
         vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-        s8 spd = (s8)(FUN_004080b8() * 4.0f + 12.0f);
+        s8 spd = (s8)(RandFloat01() * 4.0f + 12.0f);
         vehicle->AutoPilot.m_nCruiseSpeed = spd;
         vehicle->AutoPilot.m_fMaxTrafficSpeed = (f32)spd;
         vehicle->AutoPilot.m_nCarMission = FUN_0042b1c0(veh);
@@ -703,7 +703,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         if (wantedLevel == 0) {
             vehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
             vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-            s8 spd = (s8)(FUN_004080b8() * 4.0f + 12.0f);
+            s8 spd = (s8)(RandFloat01() * 4.0f + 12.0f);
             vehicle->AutoPilot.m_nCruiseSpeed = spd;
             vehicle->AutoPilot.m_fMaxTrafficSpeed = (f32)spd;
         } else {
@@ -728,7 +728,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         if (wantedLevel == 0) {
             vehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
             vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-            s8 spd = (s8)(FUN_004080b8() * 4.0f + 12.0f);
+            s8 spd = (s8)(RandFloat01() * 4.0f + 12.0f);
             vehicle->AutoPilot.m_nCruiseSpeed = spd;
             vehicle->AutoPilot.m_fMaxTrafficSpeed = (f32)spd;
         } else {
@@ -740,11 +740,11 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         }
         vehicle->m_nFlags268 |= 0x1000ULL;
     } else {
-        s8 spd = (s8)(FUN_004080b8() * 5.0f + 9.0f);
+        s8 spd = (s8)(RandFloat01() * 5.0f + 9.0f);
         if (rating == 3) {
-            spd = (s8)(FUN_004080b8() * 6.0f + 12.0f);
+            spd = (s8)(RandFloat01() * 6.0f + 12.0f);
         } else if (rating == 1) {
-            spd = (s8)(FUN_004080b8() * 3.0f + 7.0f);
+            spd = (s8)(RandFloat01() * 3.0f + 7.0f);
         }
         vehicle->AutoPilot.m_nCruiseSpeed = spd;
         CVehicleModelInfo* vehicleModel =
@@ -763,7 +763,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         vehicle->m_nFlags268 |= 0x200000ULL;
     }
     node2.m_nLinkIndex = carLink;
-    node1.m_pad05 = (u8)((FUN_00408058() & 0xFFFF) % maxLanes);
+    node1.m_pad05 = (u8)((GetRandomNumber() & 0xFFFF) % maxLanes);
 
     f32 segDx = node1Path->GetX() - node2Path->GetX();
     f32 segDy = node1Path->GetY() - node2Path->GetY();
@@ -788,7 +788,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         u32 randIdx;
         do {
             u32 nl = node1Path->NumLinks();
-            randIdx = (FUN_00408058() & 0xFFFF) % nl;
+            randIdx = (GetRandomNumber() & 0xFFFF) % nl;
             prevLink = linkCarIdx[node1Path->m_firstLink + randIdx];
         } while (prevLink == carLink);
         node1.m_nDirection = ((s32)(links[node1Path->m_firstLink + randIdx] & 0x3FFF) < n1Idx) ? -1 : 1;
@@ -956,12 +956,12 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             vehicle->SetUpDriver();
             u8 maxPass = vehicle->m_nMaxPassengers;
             for (u32 p = 0; p < maxPass; p++) {
-                if (FUN_004080b8() < 0.125f) numPeds++;
+                if (RandFloat01() < 0.125f) numPeds++;
             }
             s16 miIdx = vehicle->m_nModelIndex;
             if (CModelInfo::IsCarModel(miIdx) != 0) {
-                if (D_0048F048 == 0) FUN_0046fe00(0);
-                s32 txd = FUN_00224e48(D_0048F048, D_004C8AC0);
+                if (gAnimManager == 0) FUN_0046fe00(0);
+                s32 txd = FUN_00224e48(gAnimManager, D_004C8AC0);
                 CBaseModelInfo* pMi = CModelInfo::GetModelInfo(miIdx);
                 s32 vTxd = pMi->GetAnimFileIndex();
                 if (vTxd == txd && numPeds > 0) numPeds = 1;
@@ -979,7 +979,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
 
         s32 vClass = vehicle->GetVehicleAppearance();
         u32 thresh = (vClass == 2) ? 20 : ((vClass == 4) ? 40 : 3);
-        if ((FUN_00408058() & 0x7F) < thresh || D_0048A9B4 != 0) {
+        if ((GetRandomNumber() & 0x7F) < thresh || D_0048A9B4 != 0) {
             vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
             vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
             vehicle->AutoPilot.m_nCruiseSpeed += 10;
@@ -993,11 +993,11 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         }
         if ((rating == 13 || rating == 24) && vehicle->m_nModelIndex == 0xCC) {
             u8 c0[4], c1[4], c2[4], c3[4], c4[4];
-            FUN_003287d8(c0, 0xB8, 0xB8, 0xB8, 0xFF);
-            FUN_003287d8(c1, 0x1C, 0x29, 0x48, 0xFF);
-            FUN_003287d8(c2, 0x1C, 0x37, 0x6F, 0xFF);
-            FUN_003287d8(c3, 0x8A, 0x3A, 0x42, 0xFF);
-            FUN_003287d8(c4, 0x24, 0x2F, 0x2B, 0xFF);
+            SetRGBA(c0, 0xB8, 0xB8, 0xB8, 0xFF);
+            SetRGBA(c1, 0x1C, 0x29, 0x48, 0xFF);
+            SetRGBA(c2, 0x1C, 0x37, 0x6F, 0xFF);
+            SetRGBA(c3, 0x8A, 0x3A, 0x42, 0xFF);
+            SetRGBA(c4, 0x24, 0x2F, 0x2B, 0xFF);
             CVehicleModelInfo* colorModel =
                 reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(vehicle->m_nModelIndex));
             u8* colSel = NULL;
@@ -1009,7 +1009,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
                 colorModel->SetVehicleColour(colSel, c0);
             }
         }
-        if (FUN_004080b8() >= 0.995f &&
+        if (RandFloat01() >= 0.995f &&
             CModelInfo::IsCarModel(vehicle->m_nModelIndex) != 0 &&
             (vehicle->m_nFlags260 & 0x10000000000ULL) == 0) {
             CVector dropPos;
@@ -1027,7 +1027,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
                         FUN_002190c0(reinterpret_cast<u8*>(pass), 5);
                         pass->m_pCulprit = vehicle;
                         pass->m_nPedFlags |= 0x40000000ULL;
-                        FUN_0036d480(veh, &pass->m_pCulprit);
+                        CEntity_RegisterReference(veh, &pass->m_pCulprit);
                     }
                 }
                 CPed* driver = vehicle->m_pDriver;
@@ -1037,7 +1037,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
                     driver->m_pCulprit = vehicle;
                     driver->m_nPedFlags |= 0x40000000ULL;
                     if (driver->m_pCulprit != NULL) {
-                        FUN_0036d480(reinterpret_cast<u8*>(driver->m_pCulprit), &driver->m_pCulprit);
+                        CEntity_RegisterReference(reinterpret_cast<u8*>(driver->m_pCulprit), &driver->m_pCulprit);
                     }
                 }
             }
@@ -1059,7 +1059,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432784);
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseCarRating(u16* zoneFreqs) {
     u16 total = zoneFreqs[9];
-    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), total) << 1) >> 32);
+    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), total) << 1) >> 32);
     for (s32 i = 0; i < 8; i++) {
         if (rnd < (s32)zoneFreqs[i + 1]) {
             return i;
@@ -1075,7 +1075,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432788);
 s32 CCarCtrl_ChooseBoatRating(u16* zoneFreqs) {
     u16 base = zoneFreqs[9];
     u16 total = zoneFreqs[13];
-    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), (s32)total - (s32)base) << 1) >> 32);
+    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), (s32)total - (s32)base) << 1) >> 32);
     for (s32 i = 9; i < 12; i++) {
         if ((s32)base + rnd < (s32)zoneFreqs[i + 1]) {
             return i;
@@ -1089,7 +1089,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432800);
 
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseModel(u16* zoneFreqs, s32* outRating) {
-    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
+    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 1000) << 1) >> 32);
     s32 tries = 10;
     s32 model = -1;
     while (true) {
@@ -1120,7 +1120,7 @@ s32 CCarCtrl_ChooseModel(u16* zoneFreqs, s32* outRating) {
         }
     }
     if (tries != 0) {
-        CBaseModelInfo* modelInfo = (model < D_004CD10C) ? (CBaseModelInfo*)D_00486518[model] : NULL;
+        CBaseModelInfo* modelInfo = (model < ms_numModelInfos) ? (CBaseModelInfo*)ms_modelInfoPtrs[model] : NULL;
         if (modelInfo != NULL) {
             CColModel* colModel = modelInfo->GetColModel();
             if (colModel != NULL && colModel->m_boundSphere.m_fRadius <= 20.0f) {
@@ -1143,7 +1143,7 @@ s32 CCarCtrl_ChooseCarModel(s32 rating) {
         return -1;
     }
     s32 maxVal = D_0074D528[rating][D_0074D4F0[rating] - 1];
-    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), maxVal) << 1) >> 32);
+    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), maxVal) << 1) >> 32);
     s32 index = 0;
     while (rnd > D_0074D528[rating][index]) {
         index++;
@@ -1157,7 +1157,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432a38);
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseCarModelToLoad(s32 rating) {
     s32 count = D_0048A9A0[rating];
-    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), count) << 1) >> 32);
+    s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), count) << 1) >> 32);
     return D_004CD590[rating][rnd];
 }
 #else
@@ -1190,7 +1190,7 @@ s32 CCarCtrl_ChoosePoliceCarModel(void) {
     playerPed = FUN_0024a430();
     if (FUN_003aadb0(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xEA) != 0 && FUN_003cba78(9) != 0) {
-        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 3) << 1) >> 32);
+        s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 3) << 1) >> 32);
         return (rnd == 2) ? 0xEA : 0xCF;
     }
     playerPed = FUN_0024a430();
@@ -1201,13 +1201,13 @@ s32 CCarCtrl_ChoosePoliceCarModel(void) {
     playerPed = FUN_0024a430();
     if (FUN_003aae20(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xF6) != 0 && FUN_003cba78(0xDA) != 0 && FUN_003cba78(11) != 0) {
-        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32);
+        s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32);
         return (rnd == 0) ? 0xDA : 0xF6;
     }
-    playerPed = g_Players[D_004CD128].m_pPed;
+    playerPed = g_Players[PlayerInFocus].m_pPed;
     if (playerPed->m_nWantedLevel < 2 &&
         FUN_003cba78(0xBF) != 0 && FUN_003cba78(0x77) != 0) {
-        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 3) << 1) >> 32);
+        s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), 3) << 1) >> 32);
         if (rnd == 2) {
             return 0xBF;
         }
@@ -1308,13 +1308,13 @@ void FUN_00432f08(s32 mi, s32 rating) {
 
 #ifdef NON_MATCHING
 void CCarCtrl_RemoveDistantCars(void) {
-    CPool* pool = D_00487A98;
+    CPool* pool = ms_pVehiclePool;
     for (s32 i = pool->m_nSize - 1; i != -1; i--) {
         CVehicle* veh = pool->GetSlot<CVehicle>(i, 0x8C0);
         if (veh != NULL) {
             CCarCtrl_PossiblyRemoveVehicle(veh);
             if (veh->m_bCreateRoadBlockPeds) {
-                f32* playerPos = FUN_0024a458(D_004CD128);
+                f32* playerPos = FUN_0024a458(PlayerInFocus);
                 f32 dx = veh->m_matrix.pos.x - playerPos[0];
                 f32 dy = veh->m_matrix.pos.y - playerPos[1];
                 if (sqrtf(dx * dx + dy * dy) < 51.0f) {
@@ -1331,8 +1331,8 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433008);
 
 #ifdef NON_MATCHING
 void CCarCtrl_RemoveCarsIfThePoolGetsFull(void) {
-    CPool* pool = D_00487A98;
-    if ((D_004CD124 & 7) == 2 && FUN_0047fc30(pool) < 8) {
+    CPool* pool = ms_pVehiclePool;
+    if ((m_FrameCounter & 7) == 2 && FUN_0047fc30(pool) < 8) {
         f32 minDist = 1e7f;
         CVehicle* bestVeh = NULL;
         for (s32 i = pool->m_nSize - 1; i != -1; i--) {
@@ -1353,7 +1353,7 @@ void CCarCtrl_RemoveCarsIfThePoolGetsFull(void) {
             }
         }
         if (bestVeh != NULL) {
-            FUN_0018fa50(bestVeh, 1);
+            CWorld_Remove(bestVeh, 1);
             bestVeh->DestroyEntity(3);
         }
     }
@@ -1372,11 +1372,11 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
         FUN_003e69f0(veh) != 0 &&
         FUN_002612e8(veh) == 0) {
         if (veh->m_bFadeOut && FUN_0036ed68(veh->m_pRwObject) == 0) {
-            FUN_0018fa50(veh, 1);
+            CWorld_Remove(veh, 1);
             veh->DestroyEntity(3);
             return;
         }
-        f32* pPos = FUN_0024a458(D_004CD128);
+        f32* pPos = FUN_0024a458(PlayerInFocus);
         px = pPos[0];
         py = pPos[1];
         pz = pPos[2];
@@ -1411,7 +1411,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
                     veh->m_bFadeOut = true;
                     return;
                 }
-                FUN_0018fa50(veh, 1);
+                CWorld_Remove(veh, 1);
                 veh->DestroyEntity(3);
                 return;
             }
@@ -1436,7 +1436,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
             FUN_003155b8(reinterpret_cast<u8*>(veh)) == 0) {
             CVectorPad pos = veh->m_matrix.pos;
             if (FUN_0025d998(&pos) == 0) {
-                FUN_0018fa50(veh, 1);
+                CWorld_Remove(veh, 1);
                 veh->DestroyEntity(3);
                 return;
             }
@@ -1453,7 +1453,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
         f32 vz = pos.z - pz;
         if (vx * vx + vy * vy + vz * vz > 42.25f) {
             if (FUN_0025d998(&pos) == 0) {
-                FUN_0018fa50(veh, 1);
+                CWorld_Remove(veh, 1);
                 veh->DestroyEntity(3);
             }
         }
@@ -1467,7 +1467,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", func_00433888);
 
 #ifdef NON_MATCHING
 s32 CCarCtrl_CountCarsOfType(s32 modelIndex) {
-    CPool* pool = D_00487A98;
+    CPool* pool = ms_pVehiclePool;
     s32 count = 0;
     for (s32 i = pool->m_nSize - 1; i != -1; i--) {
         CVehicle* veh = pool->GetSlot<CVehicle>(i, 0x8C0);
@@ -1492,7 +1492,7 @@ void CCarCtrl_UpdateCarOnRails(CVehicle* veh, bool bInit) {
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
-        FUN_003562c0(reinterpret_cast<u8*>(veh), &zero);
+        SetFrictionMoveSpeed(reinterpret_cast<u8*>(veh), &zero);
         FUN_002d1230(0.0f, reinterpret_cast<u8*>(ap));
         if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
@@ -1516,7 +1516,7 @@ void CCarCtrl_UpdateCarOnRails(CVehicle* veh, bool bInit) {
             speed.x *= 0.016666668f;
             speed.y *= 0.016666668f;
             speed.z *= 0.016666668f;
-            FUN_003562c0(reinterpret_cast<u8*>(veh), &speed);
+            SetFrictionMoveSpeed(reinterpret_cast<u8*>(veh), &speed);
         }
     }
 }
@@ -1635,7 +1635,7 @@ void CCarCtrl_SlowCarOnRailsDownForTrafficAndLights(CVehicle* veh) {
     if (FUN_00312ce0(reinterpret_cast<u8*>(veh), 0) == 0 &&
         FUN_003155b8(reinterpret_cast<u8*>(veh)) == 0) {
         s32 idx = FUN_00288270(reinterpret_cast<u8*>(veh));
-        if (D_004CD124 % 3 != (u32)(idx % 3)) {
+        if (m_FrameCounter % 3 != (u32)(idx % 3)) {
             return;
         }
         targetSpeed = CCarCtrl_FindMaximumSpeedForThisCarInTraffic(veh);
@@ -1649,7 +1649,7 @@ void CCarCtrl_SlowCarOnRailsDownForTrafficAndLights(CVehicle* veh) {
             if (curSpeed < 0.1f) {
                 FUN_002d1230(0.0f, reinterpret_cast<u8*>(&veh->AutoPilot));
             } else {
-                f32 nextSpeed = curSpeed - D_004CD110 * 0.7f;
+                f32 nextSpeed = curSpeed - ms_fTimeStep * 0.7f;
                 if (nextSpeed < targetSpeed) {
                     nextSpeed = targetSpeed;
                 }
@@ -1657,7 +1657,7 @@ void CCarCtrl_SlowCarOnRailsDownForTrafficAndLights(CVehicle* veh) {
             }
         }
     } else if (curSpeed < targetSpeed) {
-        f32 nextSpeed = curSpeed + D_004CD110 * 0.05f;
+        f32 nextSpeed = curSpeed + ms_fTimeStep * 0.05f;
         if (targetSpeed < nextSpeed) {
             nextSpeed = targetSpeed;
         }
@@ -2269,7 +2269,7 @@ void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathN
                 break;
             }
         }
-        linkIdx = (FUN_00408058() & 0xFFFF) % numLinks;
+        linkIdx = (GetRandomNumber() & 0xFFFF) % numLinks;
         pOutNode->m_nAttachedNode = g_pThePaths->m_connections[baseLink + linkIdx] & 0x3FFF;
         dir = CCarCtrl_FindPathDirection((s16)prevNode, curNode, pOutNode->m_nAttachedNode);
         s16 newCarLink = g_pThePaths->m_carPathConnections[baseLink + linkIdx];
@@ -2292,7 +2292,7 @@ void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathN
         s32 tries = 0;
         u16 inLanes;
         do {
-            linkIdx = (FUN_00408058() & 0xFFFF) % numLinks;
+            linkIdx = (GetRandomNumber() & 0xFFFF) % numLinks;
             pOutNode->m_nAttachedNode = g_pThePaths->m_connections[baseLink + linkIdx] & 0x3FFF;
             s16 newCarLink = g_pThePaths->m_carPathConnections[baseLink + linkIdx];
             CCarPathLink* pNewLink = &g_pThePaths->m_carPathLinks[newCarLink];
@@ -2360,13 +2360,13 @@ void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathN
     }
     s32 laneLimit = (s32)(maxLane & 7);
     if (laneLimit >= 0) {
-        if ((FUN_00408058() & 0x600) == 0) {
+        if ((GetRandomNumber() & 0x600) == 0) {
             CPathNode* pNode1 = &g_pThePaths->m_pathNodes[pCurNodeInfo->m_nAttachedNode];
             CPathNode* pNode2 = &g_pThePaths->m_pathNodes[pOutNode->m_nAttachedNode];
             f32 dx = pNode2->GetX() - pNode1->GetX();
             f32 dy = pNode2->GetY() - pNode1->GetY();
             if (dx * dx + dy * dy >= 196.0f) {
-                if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
+                if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
                     pOutNode->m_nLane += 1;
                 } else {
                     pOutNode->m_nLane -= 1;
@@ -2525,8 +2525,8 @@ found:
     if (dx * dx + dy * dy > 49.0f) {
         u8 mission = pAP->m_nCarMission;
         if (mission != 2 && mission != 4 && mission != 15 && mission != 17) {
-            if ((FUN_00408058() & 0x600) == 0) {
-                if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
+            if ((GetRandomNumber() & 0x600) == 0) {
+                if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
                     pOutNode->m_nLane += 1;
                 } else {
                     pOutNode->m_nLane -= 1;
@@ -2694,8 +2694,8 @@ s32 CCarCtrl_PickNextNodeToFollowPath(CVehicle* vehicle, s32 slot, CAutoPilotPat
     f32 dx = p1.x - p2.x;
     f32 dy = p1.y - p2.y;
     if (dx * dx + dy * dy > 49.0f) {
-        if ((FUN_00408058() & 0x600) == 0) {
-            if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
+        if ((GetRandomNumber() & 0x600) == 0) {
+            if (((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
                 outNode->m_nLane += 1;
             } else {
                 outNode->m_nLane -= 1;
@@ -3479,7 +3479,7 @@ void CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget_Stop(f32 tx, f32 ty, f32 
                                     playerSpeed.y * playerSpeed.y +
                                     playerSpeed.z * playerSpeed.z;
                 if (playerSpeedSq < 0.05f) {
-                    vehicle->m_nTimeBlocked = (u16)((f32)vehicle->m_nTimeBlocked + D_004CD110 * 16.666666f);
+                    vehicle->m_nTimeBlocked = (u16)((f32)vehicle->m_nTimeBlocked + ms_fTimeStep * 16.666666f);
                 } else {
                     vehicle->m_nTimeBlocked = 0;
                 }
@@ -3746,7 +3746,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
 
     f32 reqVx = dx * maxSpd;
     f32 reqVy = dy * maxSpd;
-    f32 damp = FUN_0044aa28(0.997f, D_004CD110);
+    f32 damp = FUN_0044aa28(0.997f, ms_fTimeStep);
     f32 dvx = reqVx - vehicle->m_vecFrictionMoveSpeed.x * damp;
     f32 dvy = reqVy - vehicle->m_vecFrictionMoveSpeed.y * damp;
     f32 dLen = sqrtf(dvx * dvx + dvy * dvy);
@@ -3757,7 +3757,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
         dvy /= dLen;
     }
 
-    f32 maxStep = D_004CD110 * 0.002f;
+    f32 maxStep = ms_fTimeStep * 0.002f;
     if (dist < 5.0f) {
         maxStep *= 0.2f;
     }
@@ -3769,8 +3769,8 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
         newSpd.x = vehicle->m_vecFrictionMoveSpeed.x * damp + dvx * maxStep;
         newSpd.y = vehicle->m_vecFrictionMoveSpeed.y * damp + dvy * maxStep;
     }
-    vehicle->m_matrix.pos.x += newSpd.x * D_004CD110;
-    vehicle->m_matrix.pos.y += newSpd.y * D_004CD110;
+    vehicle->m_matrix.pos.x += newSpd.x * ms_fTimeStep;
+    vehicle->m_matrix.pos.y += newSpd.y * ms_fTimeStep;
 
     f32 targetZ = vehicle->AutoPilot.m_vecDestinationCoors.z;
     if ((m_snTimeInMilliseconds & 0x800) != 0) {
@@ -3778,7 +3778,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
     }
     f32 reqVz = (targetZ - vehicle->m_matrix.pos.z) * 0.01f;
     f32 vz = vehicle->m_vecFrictionMoveSpeed.z;
-    f32 zStep = D_004CD110 * 0.001f;
+    f32 zStep = ms_fTimeStep * 0.001f;
     f32 dz = reqVz - vz;
     if (!heli->m_bHeliDestroyed) {
         if (fabsf_c(dz) < zStep) {
@@ -3790,10 +3790,10 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
         }
     }
     newSpd.z = vz;
-    vehicle->m_matrix.pos.z += vz * D_004CD110;
-    FUN_003562c0(vehicle, &newSpd);
+    vehicle->m_matrix.pos.z += vz * ms_fTimeStep;
+    SetFrictionMoveSpeed(vehicle, &newSpd);
 
-    f32 rotDamp = FUN_0044aa28(0.99f, D_004CD110);
+    f32 rotDamp = FUN_0044aa28(0.99f, ms_fTimeStep);
     vehicle->m_vecMoveSpeed.z *= rotDamp;
     f32 targetRotZ = 0.0f;
     if (dist >= 8.0f || heli->m_fHeliOrientation >= 0.0f) {
@@ -3811,7 +3811,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
         }
     }
     f32 curRotZ = vehicle->m_vecMoveSpeed.z;
-    f32 rotStep = D_004CD110 * 0.0002f;
+    f32 rotStep = ms_fTimeStep * 0.0002f;
     if (fabsf_c(targetRotZ - curRotZ) < rotStep) {
         vehicle->m_vecMoveSpeed.z = targetRotZ;
     } else if (targetRotZ - curRotZ < 0.0f) {
@@ -3819,7 +3819,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
     } else {
         vehicle->m_vecMoveSpeed.z = curRotZ + rotStep;
     }
-    heli->m_fOrientation = FUN_00369178(heli->m_fOrientation + D_004CD110 * vehicle->m_vecMoveSpeed.z);
+    heli->m_fOrientation = FUN_00369178(heli->m_fOrientation + ms_fTimeStep * vehicle->m_vecMoveSpeed.z);
 
     f32 tiltScale = ((vehicle->m_nFlags268 & 0x100ULL) == 0) ? 3.0f : 0.5f;
     f32 ux = vehicle->m_vecFrictionMoveSpeed.x * tiltScale;
@@ -3878,9 +3878,9 @@ void CCarCtrl_SteerAIPlaneTowardsTargetCoors(CVehicle* vehicle) {
     if (fabsf_c(diff) < 0.2f) {
         targetRot = targetRot * 5.0f * fabsf_c(diff);
     }
-    f32 curRot = plane->m_fPlaneSteer * FUN_0044aa28(0.96f, D_004CD110);
+    f32 curRot = plane->m_fPlaneSteer * FUN_0044aa28(0.96f, ms_fTimeStep);
     plane->m_fPlaneSteer = curRot;
-    f32 step = D_004CD110 * 0.003f;
+    f32 step = ms_fTimeStep * 0.003f;
     if (fabsf_c(targetRot - curRot) < step) {
         plane->m_fPlaneSteer = targetRot;
     } else if (targetRot - curRot < 0.0f) {
@@ -3888,7 +3888,7 @@ void CCarCtrl_SteerAIPlaneTowardsTargetCoors(CVehicle* vehicle) {
     } else {
         plane->m_fPlaneSteer = curRot + step;
     }
-    plane->m_fOrientation += D_004CD110 * plane->m_fPlaneSteer;
+    plane->m_fOrientation += ms_fTimeStep * plane->m_fPlaneSteer;
 
     f32 fx = FUN_0044a0e0(plane->m_fOrientation);
     f32 fy = FUN_0044a2d0(plane->m_fOrientation);
@@ -3938,14 +3938,14 @@ void CCarCtrl_SteerAIPlaneTowardsTargetCoors(CVehicle* vehicle) {
     vehicle->m_matrix.right.y = -fx * uz + fz * ux;
     vehicle->m_matrix.right.z = fx * uy - fy * ux;
 
-    f32 blend = 1.0f - FUN_0044aa28(0.95f, D_004CD110);
+    f32 blend = 1.0f - FUN_0044aa28(0.95f, ms_fTimeStep);
     f32 cruiseSpd = (f32)vehicle->AutoPilot.m_nCruiseSpeed * 0.01f;
     f32 keep = 1.0f - blend;
     CVector spd;
     spd.x = fx * cruiseSpd * blend + vehicle->m_vecFrictionMoveSpeed.x * keep;
     spd.y = fy * cruiseSpd * blend + vehicle->m_vecFrictionMoveSpeed.y * keep;
     spd.z = fz * cruiseSpd * blend + vehicle->m_vecFrictionMoveSpeed.z * keep;
-    FUN_003562c0(vehicle, &spd);
+    SetFrictionMoveSpeed(vehicle, &spd);
     vehicle->m_vecMoveSpeed.x = 0.0f;
     vehicle->m_vecMoveSpeed.y = 0.0f;
     vehicle->m_vecMoveSpeed.z = 0.0f;
@@ -4307,7 +4307,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043be00);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
-    CVectorPad* pPlayerPos = FindPlayerCoordsByIndex(D_004CD128);
+    CVectorPad* pPlayerPos = FindPlayerCoordsByIndex(PlayerInFocus);
     f32 px = pPlayerPos->x;
     f32 py = pPlayerPos->y;
     CVectorPad spawnPos;

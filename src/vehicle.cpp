@@ -19,7 +19,7 @@
 #include "CPlane.h"
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002c04c8(void* ptr);
+extern "C" void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
 
 struct CVehicleMatrixAttached : public CMatrix {
     CMatrix* m_pMatrix;
@@ -34,13 +34,13 @@ struct CVehicleMatrixAttached : public CMatrix {
 
     inline ~CVehicleMatrixAttached() {
         if (m_bOwnsMatrix && m_pMatrix != NULL) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
     }
 
     inline void Attach(CMatrix* mat, bool owner = false) {
         if (m_pMatrix != NULL && m_bOwnsMatrix) {
-            FUN_002c04c8(m_pMatrix);
+            DestroyRwMatrix(m_pMatrix);
         }
         m_bOwnsMatrix = owner;
         m_pMatrix = mat;
@@ -100,10 +100,10 @@ extern "C" {
     s64 FUN_00443bc8_Ret(u32 a, s32 b) __asm__("FUN_00443bc8");
     void FUN_0043b558(void* veh);
     void FUN_003f4828(void* dmg, s32 code);
-    void FUN_0036d480(void* ent, void* ref);
+    void CEntity_RegisterReference(void* ent, void* ref) __asm__("FUN_0036d480");
     u32 FUN_0030c984(f32 val);
     void FUN_002fa458(s32 a, u32 b, void* mgr, s32 idx, s32 snd);
-    s32 FUN_00219d50(void* ped);
+    s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void FUN_00219340(void* ped, s32 obj);
     void FUN_002fcc80(void* out, void* veh, s32 comp);
     void FUN_003cb900(s32 model, s32 a, void* str);
@@ -123,12 +123,12 @@ extern "C" {
     void FUN_0020a3b8(f32 a, f32 b, void* ped, s32 c, s32 d);
     void FUN_0023a320(void* ped, s32 a);
     f32 FUN_003f3410(void* self);
-    void FUN_0018fa50(void* ent, s32 a);
+    void CWorld_Remove(void* ent, s32 a) __asm__("FUN_0018fa50");
     u32 FUN_0047ede8(void* pool, void* ptr);
     s32 FUN_003ea008(void* ptr);
     s32 FUN_003f39f0(void* self);
     u32 FUN_003f4848(void* dmg);
-    void* FUN_002852a8(s32 pad);
+    void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_00285460(void* pad);
     s32 FUN_002852c0(void* pad);
     s32 FUN_002861d0(void* pad);
@@ -147,7 +147,7 @@ extern "C" {
     f32 Sin(f32 a) __asm__("FUN_0044a2d0");
     f32 Asin(f32 a) __asm__("FUN_0044a548");
     f32 Acos(f32 a) __asm__("FUN_0044a448");
-    void FUN_003562c0(void* phys, f32* v);
+    void SetFrictionMoveSpeed(void* phys, f32* v) __asm__("FUN_003562c0");
     void FUN_001aa8a0(CBox* a, const CVectorPad* b, const CVectorPad* c);
     void FUN_0031a1c0(f32 r, CColModel* a, CVectorPad* b);
     void FUN_0031a1e0(f32 r, void* a, void* b, s32 c, s32 d);
@@ -217,10 +217,10 @@ extern "C" {
 
 extern void* D_00491768[];
 extern f32 D_004cd104;
-extern f32 D_004CD110;
+extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u8 D_00520d60[];
 extern void* D_0048f548;
-extern void* D_00487A98;
+extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern s32 D_0048a980;
 extern s32 D_0048a984;
 extern u8* D_00489250;
@@ -246,8 +246,8 @@ extern u8 D_004E4A84;
 extern u8 D_004E4A85;
 extern s32 D_004cd150;
 extern u8 D_004C2740[];
-extern s32 D_004CD10C;
-extern void** D_00486518;
+extern s32 ms_numModelInfos __asm__("D_004CD10C");
+extern void** ms_modelInfoPtrs __asm__("D_00486518");
 extern s32 D_0048A970;
 extern f32 D_00711720;
 extern f32 D_00711724;
@@ -287,7 +287,7 @@ extern f32 D_006f4ca0;
 extern u8 D_006f44d0[];
 extern void* D_00711EB0;
 
-extern u8 gAudioManager[] __asm__("D_00520D60");
+extern u8 DMAudio[] __asm__("D_00520D60");
 extern void* gRadar __asm__("D_0048F548");
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
 extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
@@ -403,9 +403,9 @@ CVehicle::CVehicle(u8 CreatedBy) : CPhysical() {
     }
     m_nDoorLock = CARLOCK_UNLOCKED;
     m_nLastWeaponDamaged = -1;
-    m_audioEntityId = AudioManager_CreateEntity(gAudioManager, 0, this);
+    m_audioEntityId = AudioManager_CreateEntity(DMAudio, 0, this);
     if (m_audioEntityId >= 0) {
-        AudioManager_SetEntityStatus(gAudioManager, m_audioEntityId, 1);
+        AudioManager_SetEntityStatus(DMAudio, m_audioEntityId, 1);
     }
     CVehicle_InitRadioStation(this);
     m_pCurGroundEntity = NULL;
@@ -468,7 +468,7 @@ void CVehicle::Destroy(s32 inChrg) {
     m_vtable = D_00491768;
     m_nAlarmState = 0;
     if (m_audioEntityId >= 0) {
-        AudioManager_DestroyEntity(gAudioManager, m_audioEntityId);
+        AudioManager_DestroyEntity(DMAudio, m_audioEntityId);
         m_audioEntityId = -5;
     }
     if (gRadar == NULL) {
@@ -520,7 +520,7 @@ void* CVehicle_NewFromPool(void) {
 }
 #else
 void* FUN_003e68e0(void) {
-    return FUN_0047ed00(D_00487A98);
+    return FUN_0047ed00(ms_pVehiclePool);
 }
 #endif
 __asm__(".balign 8\n");
@@ -539,7 +539,7 @@ void CVehicle_DeleteFromPool(CVehicle* veh) {
 extern "C" {
 #else
 void FUN_003e6910(void* ptr) {
-    FUN_0047eda0(D_00487A98, ptr);
+    FUN_0047eda0(ms_pVehiclePool, ptr);
 }
 #endif
 
@@ -1263,7 +1263,7 @@ void CVehicle::ProcessDelayedExplosion() {
     }
     if (m_vehType == 0 && static_cast<CAutomobile*>(this)->m_nBombType == 4) {
         if (((u16)m_nBombTimer & 0xfe00) != (prev & 0xfe00)) {
-            DMAudio_PlayOneShot(0.0f, 1.0f, gAudioManager, m_audioEntityId, 0x1d);
+            DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, m_audioEntityId, 0x1d);
         }
     }
     if (m_nBombTimer == 0) {
@@ -1992,11 +1992,11 @@ extern "C" {
 void ProcessCarAlarm(CVehicle* pVehicle) __asm__("FUN_003e9e38");
 void ProcessCarAlarm(CVehicle* pVehicle) {
     if (pVehicle->m_nAlarmState != 0 && pVehicle->m_nAlarmState != 0xffff) {
-        if (pVehicle->m_nAlarmState < FUN_0030c984(D_004CD110 * 20.0f)) {
+        if (pVehicle->m_nAlarmState < FUN_0030c984(ms_fTimeStep * 20.0f)) {
             pVehicle->m_nAlarmState = 0;
             pVehicle->m_nCarHornTimer = 0;
         } else {
-            pVehicle->m_nAlarmState -= static_cast<u16>(FUN_0030c984(D_004CD110 * 20.0f));
+            pVehicle->m_nAlarmState -= static_cast<u16>(FUN_0030c984(ms_fTimeStep * 20.0f));
         }
     }
 }
@@ -2005,11 +2005,11 @@ extern "C" {
 void FUN_003e9e38(void* self) {
     u8* pu = (u8*)self;
     if (*(u16*)(pu + 0x22e) != 0 && *(u16*)(pu + 0x22e) != 0xffff) {
-        if (*(u16*)(pu + 0x22e) < FUN_0030c984(D_004CD110 * 20.0f)) {
+        if (*(u16*)(pu + 0x22e) < FUN_0030c984(ms_fTimeStep * 20.0f)) {
             *(u16*)(pu + 0x22e) = 0;
             *(u32*)(pu + 0x2b4) = 0;
         } else {
-            *(u16*)(pu + 0x22e) -= (u16)FUN_0030c984(D_004CD110 * 20.0f);
+            *(u16*)(pu + 0x22e) -= (u16)FUN_0030c984(ms_fTimeStep * 20.0f);
         }
     }
 }
@@ -2032,7 +2032,7 @@ void DestroyVehicleAndDriverAndPassengers(CVehicle* pVehicle) {
             }
         }
     }
-    FUN_0018fa50(pVehicle, 1);
+    CWorld_Remove(pVehicle, 1);
     if (pVehicle != NULL) {
         pVehicle->DestroyEntity(3);
     }
@@ -2068,13 +2068,13 @@ s32 IsVehicleInPool(CVehicle* pVehicle) {
     if (pVehicle == NULL) {
         return 0;
     }
-    return FUN_0047ede8(D_00487A98, pVehicle) < 0x29;
+    return FUN_0047ede8(ms_pVehiclePool, pVehicle) < 0x29;
 }
 extern "C" {
 #else
 s32 FUN_003ea008(void* ptr) {
     if (ptr == 0) return 0;
-    return FUN_0047ede8(D_00487A98, ptr) < 0x29;
+    return FUN_0047ede8(ms_pVehiclePool, ptr) < 0x29;
 }
 __asm__(".balign 8\n");
 #endif
@@ -3179,7 +3179,7 @@ s32 CVehicle::BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubl
                                     *reinterpret_cast<s16*>(reinterpret_cast<u8*>(this) + 0x132) = 0;
                                     *reinterpret_cast<CEntity**>(self + 0x54) = entity;
                                     self[0x43] = maxDmg;
-                                    FUN_0036d480(entity, self + 0x54);
+                                    CEntity_RegisterReference(entity, self + 0x54);
                                     self[0x48] = norm[0];
                                     self[0x49] = norm[1];
                                     self[0x4a] = norm[2];
@@ -3967,7 +3967,7 @@ after_objective:
         s32 alpha = (s32)((FUN_00443bc8_Ret(GetRandomNumber(), 0x30) << 1) >> 32) + 0x30;
         color.alpha = (u8)alpha;
 
-        DMAudio_PlayOneShot(0.0f, 1.0f, gAudioManager, ped->m_audioEntityId, 0xa4);
+        DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, ped->m_audioEntityId, 0xa4);
 
         CVectorPad splashPos = ped->m_matrix.pos + ped->m_vecFrictionMoveSpeed * 2.2f;
         f32 waterZ = 0.0f;
@@ -4663,7 +4663,7 @@ void CVehicle_SetHandbrake(CVehicle* vehicle, u64 handbrake) {
 void FUN_003f3718(void* self, u64 val) {
     u8* pu = (u8*)self;
     s16 m = *(s16*)(pu + 0x56);
-    u8* mi = ((s32)m < (s32)D_004CD10C) ? (u8*)D_00486518[m] : 0;
+    u8* mi = ((s32)m < (s32)ms_numModelInfos) ? (u8*)ms_modelInfoPtrs[m] : 0;
     if ((*(u32*)(*(u8**)(mi + 0x38) + 0xcc) & 0x10) != 0) {
         val = 0;
     }
@@ -4707,7 +4707,7 @@ void CVehicle_SetDriver(CVehicle* vehicle, CPed* driver) {
     }
     vehicle->m_pDriver = driver;
     if (driver != NULL) {
-        FUN_0036d480(driver, &vehicle->m_pDriver);
+        CEntity_RegisterReference(driver, &vehicle->m_pDriver);
     }
 }
 #else
@@ -4718,7 +4718,7 @@ void FUN_003f3918(void* self, void* drv) {
     }
     *(void**)(pu + 0x384) = drv;
     if (drv != 0) {
-        FUN_0036d480(drv, pu + 0x384);
+        CEntity_RegisterReference(drv, pu + 0x384);
     }
 }
 #endif
@@ -4742,7 +4742,7 @@ void FUN_003f3978(void* self, s32 idx, void* ped) {
     }
     v->m_apPassengers[idx] = ped;
     if (ped != 0) {
-        FUN_0036d480(ped, &v->m_apPassengers[idx]);
+        CEntity_RegisterReference(ped, &v->m_apPassengers[idx]);
     }
 }
 __asm__(".balign 8\n");

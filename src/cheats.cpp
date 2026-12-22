@@ -30,8 +30,8 @@ extern "C" {
     extern s32 D_00487A4C;
     extern s32 D_00487A50;
 
-    extern void* D_0048F374;
-    extern void* D_0048A2A0;
+    extern void* TheHud __asm__("D_0048F374");
+    extern void* gTextObject __asm__("D_0048A2A0");
     extern const char D_004B0A48[];
     extern const char D_004B0A50[];
     extern const char D_004B0A58[];
@@ -45,8 +45,8 @@ extern "C" {
     extern CPedType** D_0048A038;
     extern u32 D_00488000;
     extern f32 D_004CD168;
-    extern u8 D_004CD128;
-    extern CPlayerInfo D_004E4910[];
+    extern u8 PlayerInFocus __asm__("D_004CD128");
+    extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 D_004E4A84;
     extern u8 D_004E4A85;
     extern u32 D_0048A618;
@@ -69,16 +69,16 @@ extern "C" {
     void FUN_004277b8(void);
     void FUN_00427820(void);
     void FUN_00428470(void);
-    u8* FUN_002852a8(s32);
+    u8* GetPad(s32) __asm__("FUN_002852a8");
     void FUN_00281d90(s32);
     void FUN_0045d568(char*, const char*);
     void FUN_00470cf8(void);
-    void* FUN_002bd148(s32);
-    void* FUN_003fb340(void*);
-    void* FUN_003fb1a8(void*, const char*);
+    void* AllocMemory(s32) __asm__("FUN_002bd148");
+    void* CText_Construct(void*) __asm__("FUN_003fb340");
+    void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
     void FUN_0031c180(void*, void*, s32, s32, s32);
-    u8* FUN_0024a430(void);
-    void* FUN_0024a2d0(void);
+    u8* FindPlayerPed(void) __asm__("FUN_0024a430");
+    void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void FUN_003f4790(void*, s32, u8);
     void FUN_003f4828(void*, u32);
     void* FUN_002f1d38(void*, void*, u16*);
@@ -95,11 +95,11 @@ extern "C" {
     void* FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
     void UpdatePedFearFlags(void) __asm__("FUN_00281358");
     extern void* D_0048F3D0;
-    extern void* D_0048F548;
+    extern void* gRadar __asm__("D_0048F548");
     void FUN_00470fa8(void);
     s32 FUN_002af658(void*);
     void FUN_002bf1d8(CRect*, f32, f32, f32, f32);
-    void FUN_003287d8(CRGBA*, u8, u8, u8, u8);
+    void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
     void FUN_003e0b10(CRect*, CRGBA*, s32);
     s32 FUN_002bc1a8(void*);
     void FUN_0024a150(CVectorPad*);
@@ -114,7 +114,7 @@ extern "C" {
     extern u8 D_00490660[];
     extern u8 D_00490670[];
     extern u8 D_0048F098[];
-    extern CCutsceneMgr* D_0048F820;
+    extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 
     extern u8 D_004CDA08[];
     u32 FUN_0010df48(void*, s32);
@@ -124,7 +124,7 @@ extern "C" {
     s32 FUN_0022c180(u32);
     void FUN_001cefb0(void*);
     void FUN_001cefd0(void*, s32);
-    void FUN_002bd1a8(void*);
+    void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_00281100(CInstanceNode*, void*);
     void FUN_00281180(CInstanceNode*, void*);
     void FUN_00281208(CInstanceNode*);
@@ -146,7 +146,7 @@ extern "C" {
     s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
     void* FUN_003e68e0(s32);
     void* FUN_001337f0(void*, s32, s32, s32);
-    void FUN_0018f8f8(void*);
+    void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void FUN_001ffe90(void*, s32, s32, s32);
     f32 FUN_00471e20(u16);
     s32 FUN_002809a8(CInstanceNode*);
@@ -422,7 +422,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_0027F3D0);
 void cAudioManager::ReportCrime(s32 type, const CVectorPad& pos) {
     u32 lastCrime = 10;
     if (m_bIsInitialised && D_004E4758 != 2) {
-        CPed* playerPed = (CPed*)FUN_0024a430();
+        CPed* playerPed = (CPed*)FindPlayerPed();
         if (playerPed->m_nWantedLevel > 0 && (u32)D_00514750[type] <= m_FrameCounter) {
             for (u8 i = 0; i < 10; i++) {
                 if (m_aCrimes[i].type != 0) {
@@ -630,10 +630,10 @@ void CCutsceneMgr::Destroy(u32 flags) {
     m_vtable = D_00490660;
     FUN_001cefd0(m_animGroup, 2);
     m_vtable = D_00490670;
-    D_0048F820 = NULL;
+    gGameState = NULL;
     m_vtable = D_0048F098;
     if ((flags & 1) != 0) {
-        FUN_002bd1a8(this);
+        FreeMemory(this);
     }
 }
 #else
@@ -702,11 +702,11 @@ void CCutsceneMgr::StoreAndClearPlayerWeapons(void) {
     FUN_0024a150(&pos);
     FUN_001984a8(4000.0f, &pos, 1);
     FUN_0010d4a0();
-    if (D_0048F548 == NULL) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    FUN_00117110(D_0048F548);
-    CPed* playerPed = (CPed*)FUN_0024a430();
+    FUN_00117110(gRadar);
+    CPed* playerPed = (CPed*)FindPlayerPed();
     FUN_001dd560(-1000.0f, playerPed, 0);
     m_numRestoreItems = 0;
     for (s32 i = 0; i < 10; i++) {
@@ -732,7 +732,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002801f8);
 // Logic-verified against SLUS_215.90
 void CCutsceneMgr::RestorePlayerWeapons(void) {
     m_bWeaponsCleared = 0;
-    CPed* playerPed = (CPed*)FUN_0024a430();
+    CPed* playerPed = (CPed*)FindPlayerPed();
     for (s32 i = 0; i < m_numRestoreItems; i++) {
         s32 modelId = FUN_00407120(m_pData->m_aRestoreModels[i])->m_nModelId;
         FUN_003cbdc8(modelId);
@@ -779,7 +779,7 @@ s32 IsSkipCutsceneJustPressed(void) {
 }
 #else
 s32 FUN_00280478(void) {
-    u8* pad = FUN_002852a8(0);
+    u8* pad = GetPad(0);
     bool b = false;
     if (*(s16*)(pad + 0x2a) != 0) {
         b = *(s16*)(pad + 0x5a) == 0;
@@ -810,10 +810,10 @@ void CCutsceneMgr::DrawBorders(void) {
         CRect rect;
         CRGBA col1, col2;
         FUN_002bf1d8(&rect, 0.0f, 34.0f, 480.0f, 0.0f);
-        FUN_003287d8(&col1, 0, 0, 0, 0xFF);
+        SetRGBA(&col1, 0, 0, 0, 0xFF);
         FUN_003e0b10(&rect, &col1, 1);
         FUN_002bf1d8(&rect, 0.0f, 272.0f, 480.0f, 238.0f);
-        FUN_003287d8(&col2, 0, 0, 0, 0xFF);
+        SetRGBA(&col2, 0, 0, 0, 0xFF);
         FUN_003e0b10(&rect, &col2, 1);
     }
 }
@@ -1237,13 +1237,13 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281358);
 #ifndef SHOW_CHEAT_MSG
 #define SHOW_CHEAT_MSG(key) \
     do { \
-        if (D_0048F374 == NULL) { \
+        if (TheHud == NULL) { \
             FUN_00470cf8(); \
         } \
-        if (D_0048A2A0 == NULL) { \
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000)); \
+        if (gTextObject == NULL) { \
+            gTextObject = CText_Construct(AllocMemory(5000)); \
         } \
-        FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, key), 1, 0, 1); \
+        FUN_0031c180(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
     } while (0)
 #endif
 
@@ -1265,15 +1265,15 @@ void WeaponCheat1(void) {
     FUN_003cb900(0x168, 1, 0);
     FUN_003cba50(0);
 
-    FUN_001ffe90(FUN_0024a430(), 1, 1, 1);
-    FUN_001ffe90(FUN_0024a430(), 5, 1, 1);
-    FUN_001ffe90(FUN_0024a430(), 17, 10, 1);
-    FUN_001ffe90(FUN_0024a430(), 19, 100, 1);
-    FUN_001ffe90(FUN_0024a430(), 21, 50, 1);
-    FUN_001ffe90(FUN_0024a430(), 24, 150, 1);
-    FUN_001ffe90(FUN_0024a430(), 29, 120, 1);
-    FUN_001ffe90(FUN_0024a430(), 30, 25, 1);
-    FUN_001ffe90(FUN_0024a430(), 33, 250, 1);
+    FUN_001ffe90(FindPlayerPed(), 1, 1, 1);
+    FUN_001ffe90(FindPlayerPed(), 5, 1, 1);
+    FUN_001ffe90(FindPlayerPed(), 17, 10, 1);
+    FUN_001ffe90(FindPlayerPed(), 19, 100, 1);
+    FUN_001ffe90(FindPlayerPed(), 21, 50, 1);
+    FUN_001ffe90(FindPlayerPed(), 24, 150, 1);
+    FUN_001ffe90(FindPlayerPed(), 29, 120, 1);
+    FUN_001ffe90(FindPlayerPed(), 30, 25, 1);
+    FUN_001ffe90(FindPlayerPed(), 33, 250, 1);
 
     FUN_003cbeb8(0x14B);
     FUN_003cbeb8(0x15A);
@@ -1300,13 +1300,13 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002813f0);
 #ifndef SHOW_CHEAT_MSG
 #define SHOW_CHEAT_MSG(key) \
     do { \
-        if (D_0048F374 == NULL) { \
+        if (TheHud == NULL) { \
             FUN_00470cf8(); \
         } \
-        if (D_0048A2A0 == NULL) { \
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000)); \
+        if (gTextObject == NULL) { \
+            gTextObject = CText_Construct(AllocMemory(5000)); \
         } \
-        FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, key), 1, 0, 1); \
+        FUN_0031c180(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
     } while (0)
 #endif
 
@@ -1328,14 +1328,14 @@ void WeaponCheat2(void) {
     FUN_003cb900(0x167, 1, 0);
     FUN_003cba50(0);
 
-    FUN_001ffe90(FUN_0024a430(), 10, 0, 1);
-    FUN_001ffe90(FUN_0024a430(), 13, 10, 1);
-    FUN_001ffe90(FUN_0024a430(), 20, 40, 1);
-    FUN_001ffe90(FUN_0024a430(), 23, 25, 1);
-    FUN_001ffe90(FUN_0024a430(), 26, 100, 1);
-    FUN_001ffe90(FUN_0024a430(), 28, 150, 1);
-    FUN_001ffe90(FUN_0024a430(), 31, 21, 1);
-    FUN_001ffe90(FUN_0024a430(), 32, 5, 1);
+    FUN_001ffe90(FindPlayerPed(), 10, 0, 1);
+    FUN_001ffe90(FindPlayerPed(), 13, 10, 1);
+    FUN_001ffe90(FindPlayerPed(), 20, 40, 1);
+    FUN_001ffe90(FindPlayerPed(), 23, 25, 1);
+    FUN_001ffe90(FindPlayerPed(), 26, 100, 1);
+    FUN_001ffe90(FindPlayerPed(), 28, 150, 1);
+    FUN_001ffe90(FindPlayerPed(), 31, 21, 1);
+    FUN_001ffe90(FindPlayerPed(), 32, 5, 1);
 
     FUN_003cbeb8(0x154);
     FUN_003cbeb8(0x156);
@@ -1377,14 +1377,14 @@ void WeaponCheat3(void) {
     FUN_003cb900(0x16E, 1, 0);
     FUN_003cba50(0);
 
-    FUN_001ffe90(FUN_0024a430(), 11, 0, 1);
-    FUN_001ffe90(FUN_0024a430(), 12, 10, 1);
-    FUN_001ffe90(FUN_0024a430(), 20, 40, 1);
-    FUN_001ffe90(FUN_0024a430(), 22, 30, 1);
-    FUN_001ffe90(FUN_0024a430(), 27, 100, 1);
-    FUN_001ffe90(FUN_0024a430(), 28, 150, 1);
-    FUN_001ffe90(FUN_0024a430(), 31, 21, 1);
-    FUN_001ffe90(FUN_0024a430(), 35, 500, 1);
+    FUN_001ffe90(FindPlayerPed(), 11, 0, 1);
+    FUN_001ffe90(FindPlayerPed(), 12, 10, 1);
+    FUN_001ffe90(FindPlayerPed(), 20, 40, 1);
+    FUN_001ffe90(FindPlayerPed(), 22, 30, 1);
+    FUN_001ffe90(FindPlayerPed(), 27, 100, 1);
+    FUN_001ffe90(FindPlayerPed(), 28, 150, 1);
+    FUN_001ffe90(FindPlayerPed(), 31, 21, 1);
+    FUN_001ffe90(FindPlayerPed(), 35, 500, 1);
 
     FUN_003cbeb8(0x155);
     FUN_003cbeb8(0x156);
@@ -1412,13 +1412,13 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00281B60);
 #ifdef NON_MATCHING
 #define SHOW_CHEAT_MSG(key) \
     do { \
-        if (D_0048F374 == NULL) { \
+        if (TheHud == NULL) { \
             FUN_00470cf8(); \
         } \
-        if (D_0048A2A0 == NULL) { \
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000)); \
+        if (gTextObject == NULL) { \
+            gTextObject = CText_Construct(AllocMemory(5000)); \
         } \
-        FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, key), 1, 0, 1); \
+        FUN_0031c180(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
     } while (0)
 
 // Logic-verified against SLUS_215.90
@@ -1438,16 +1438,16 @@ void HealthCheat(u8 showMsg) {
     if (showMsg != 0) {
         SHOW_CHEAT_MSG(D_004B0A58);
     }
-    ((CPed*)FUN_0024a430())->m_fHealth = (f32)D_004E4A84;
-    if (FUN_0024a2d0() != NULL) {
-        CVehicle* veh = (CVehicle*)FUN_0024a2d0();
-        veh->m_fHealth = ((CVehicle*)FUN_0024a2d0())->m_fMaxHealth;
-        if (((CVehicle*)FUN_0024a2d0())->m_vehType == 0) {
-            FUN_003f4828(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 0);
-            FUN_003f4790(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 0, 0);
-            FUN_003f4790(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 1, 0);
-            FUN_003f4790(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 2, 0);
-            FUN_003f4790(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 3, 0);
+    ((CPed*)FindPlayerPed())->m_fHealth = (f32)D_004E4A84;
+    if (FindPlayerVehicle() != NULL) {
+        CVehicle* veh = (CVehicle*)FindPlayerVehicle();
+        veh->m_fHealth = ((CVehicle*)FindPlayerVehicle())->m_fMaxHealth;
+        if (((CVehicle*)FindPlayerVehicle())->m_vehType == 0) {
+            FUN_003f4828(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 0);
+            FUN_003f4790(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 0, 0);
+            FUN_003f4790(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 1, 0);
+            FUN_003f4790(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 2, 0);
+            FUN_003f4790(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 3, 0);
         }
     }
     D_00487A54 = 1;
@@ -1478,11 +1478,11 @@ void VehicleCheat(s32 model) {
 
         CVectorPad playerCoors;
         FUN_0024a150(&playerCoors);
-        s32 node = FUN_00268880(100.0f, D_00487490, &playerCoors, 0, 0, 0, 0, 0, 0);
+        s32 node = FUN_00268880(100.0f, gThePaths, &playerCoors, 0, 0, 0, 0, 0, 0);
         if (node >= 0) {
             CAutomobile* veh = (CAutomobile*)FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1);
             if (veh != NULL) {
-                CVectorPad pos = D_00487490->m_pathNodes[node].GetPos();
+                CVectorPad pos = gThePaths->m_pathNodes[node].GetPos();
                 veh->m_matrix.pos.x = pos.x;
                 veh->m_matrix.pos.y = pos.y;
                 veh->m_matrix.pos.z = pos.z + 4.0f;
@@ -1493,7 +1493,7 @@ void VehicleCheat(s32 model) {
 
                 veh->m_nEntityStatus = 4;
                 veh->m_nCreatedBy = 1;
-                FUN_0018f8f8(veh);
+                CWorld_Add(veh);
             }
         }
     }
@@ -1536,13 +1536,13 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 #define SHOW_CHEAT_MSG(key) \
     do { \
-        if (D_0048F374 == NULL) { \
+        if (TheHud == NULL) { \
             FUN_00470cf8(); \
         } \
-        if (D_0048A2A0 == NULL) { \
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000)); \
+        if (gTextObject == NULL) { \
+            gTextObject = CText_Construct(AllocMemory(5000)); \
         } \
-        FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, key), 1, 0, 1); \
+        FUN_0031c180(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
     } while (0)
 
 // Logic-verified against SLUS_215.90
@@ -1619,12 +1619,12 @@ void MoneyCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A68);
     D_00487A54 = 1;
     D_004CD43C += 1000;
-    D_004E4910[D_004CD128].m_nMoney += 250000;
+    gPlayers[PlayerInFocus].m_nMoney += 250000;
 }
 
 void ArmourCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A70);
-    CPed* playerPed = (CPed*)FUN_0024a430();
+    CPed* playerPed = (CPed*)FindPlayerPed();
     playerPed->m_fArmour = (f32)D_004E4A85;
     D_00487A54 = 1;
     D_004CD43C += 1000;
@@ -1632,8 +1632,8 @@ void ArmourCheat(void) {
 
 void WantedLevelUpCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A78);
-    u8* playerPed = FUN_0024a430();
-    CPed* wantedPed = (CPed*)FUN_0024a430();
+    u8* playerPed = FindPlayerPed();
+    CPed* wantedPed = (CPed*)FindPlayerPed();
     s32 level = wantedPed->m_nWantedLevel + 2;
     if (level > 5) {
         level = 6;
@@ -1645,7 +1645,7 @@ void WantedLevelUpCheat(void) {
 
 void FUN_00282958(void) {
     SHOW_CHEAT_MSG(D_004B0A78);
-    FUN_0023a300(FUN_0024a430(), 0);
+    FUN_0023a300(FindPlayerPed(), 0);
     D_00487A54 = 1;
     D_004CD43C += 1000;
 }
@@ -1729,7 +1729,7 @@ void FUN_002830c8(void) {
 
 void FUN_00283178(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    FUN_001d7940(1000.0f, FUN_0024a430(), 0, 0, 0, 0, 0);
+    FUN_001d7940(1000.0f, FindPlayerPed(), 0, 0, 0, 0, 0);
     D_00487A54 = 1;
     D_004CD43C += 1000;
 }
@@ -1808,17 +1808,17 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00283398);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void PickUpChicksCheat(void) {
-    if (FUN_0024a2d0() != NULL &&
-        (((CVehicle*)FUN_0024a2d0())->m_vehType == 0 ||
-         ((CVehicle*)FUN_0024a2d0())->m_vehType == 6)) {
-        CVehicle* veh = (CVehicle*)FUN_0024a2d0();
-        if (((CVehicle*)FUN_0024a2d0())->m_vehType == 6) {
+    if (FindPlayerVehicle() != NULL &&
+        (((CVehicle*)FindPlayerVehicle())->m_vehType == 0 ||
+         ((CVehicle*)FindPlayerVehicle())->m_vehType == 6)) {
+        CVehicle* veh = (CVehicle*)FindPlayerVehicle();
+        if (((CVehicle*)FindPlayerVehicle())->m_vehType == 6) {
             if (FUN_003f3968(veh, 0) != NULL) {
                 FUN_003bb670(FUN_003f3968(veh, 0), 0x10, veh);
             }
         }
         CVectorPad pos = veh->m_matrix.pos;
-        CPed* someoneElse = (CPed*)FUN_00197908(6.0f, &pos, FUN_0024a430(), 0, 0, 1, 0, 0, 0);
+        CPed* someoneElse = (CPed*)FUN_00197908(6.0f, &pos, FindPlayerPed(), 0, 0, 1, 0, 0, 0);
         if (someoneElse != NULL && someoneElse->m_nPedState != 0x37) {
             SHOW_CHEAT_MSG(D_004B0A50);
             FUN_003bb670(someoneElse, 0x11, veh);

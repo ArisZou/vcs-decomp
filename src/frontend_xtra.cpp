@@ -3,14 +3,14 @@
 
 extern "C" {
 
-extern void* D_0048A2A0;
+extern void* gTextObject __asm__("D_0048A2A0");
 extern const char* D_00489F38[];
 extern const char D_004B4830[];
 extern const char D_004B4838[];
 
 void FUN_0017a818(f32, f32, f32, f32, void*);
-void* FUN_002bd148(s32);
-void FUN_002bd1a8(void*);
+void* AllocMemory(s32) __asm__("FUN_002bd148");
+void FreeMemory(void*) __asm__("FUN_002bd1a8");
 void* FUN_00387ad0(void*, char*);
 void* FUN_00387e40(void*, void*);
 void* FUN_003e29f8(void*, s32, s32);
@@ -18,14 +18,14 @@ void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
 void FUN_003f4000(u16);
 void* FUN_003f4040(void);
 void FUN_003f41e0(u32);
-void* FUN_003fb1a8(void*, const char*);
-void* FUN_003fb340(void*);
+void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
+void* CText_Construct(void*) __asm__("FUN_003fb340");
 void FUN_00405210(void*, void*);
 s32 FUN_00410ab0(void);
 s32 FUN_0045cd7c(const char*, const char*);
 void* FUN_0045cebc(void*, const void*, s32);
 s32 FUN_0045d680(const char*);
-void FUN_0045f378(void*, const char*, s32);
+void FormatString(void*, const char*, s32) __asm__("FUN_0045f378");
 u8 FUN_004605f0(void*);
 void* FUN_0046fc98(s32);
 void FUN_0046fcf0(void*);
@@ -42,7 +42,7 @@ static inline void FXString_Free(FXString* str) {
         if ((u32)(str->m_pCap - str->m_pBegin) < 0x101) {
             FUN_0046fcf0(str->m_pBegin);
         } else {
-            FUN_002bd1a8(str->m_pBegin);
+            FreeMemory(str->m_pBegin);
         }
     }
 }
@@ -54,7 +54,7 @@ static inline char* FXString_Alloc(u32 size) {
     if (size < 0x101) {
         return (char*)FUN_0046fc98((s32)size);
     }
-    return (char*)FUN_002bd148((s32)size);
+    return (char*)AllocMemory((s32)size);
 }
 #endif
 
@@ -85,17 +85,17 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
     }
 
     if (isMatch) {
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        if (gTextObject == NULL) {
+            gTextObject = CText_Construct(AllocMemory(5000));
         }
         u8* net = FUN_00471400();
-        void* text = FUN_003fb1a8(D_0048A2A0, D_00489F38[*(s32*)(net + 0x78)]);
+        void* text = Text_Get(gTextObject, D_00489F38[*(s32*)(net + 0x78)]);
         FUN_003f3d88(text, self->m_x, self->m_y, col, rect, 1);
     } else {
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        if (gTextObject == NULL) {
+            gTextObject = CText_Construct(AllocMemory(5000));
         }
-        void* text = FUN_003fb1a8(D_0048A2A0, str.m_pBegin);
+        void* text = Text_Get(gTextObject, str.m_pBegin);
         FUN_003f3d88(text, self->m_x, self->m_y, col, rect, 1);
     }
 
@@ -216,7 +216,7 @@ s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
     if (node != NULL && self->m_nItemCount != 0) {
         s32 i = 0;
         do {
-            FUN_0045f378(&key, D_004B4838, i);
+            FormatString(&key, D_004B4838, i);
             void* val = FUN_00387e40(node, &key);
             if (val != NULL) {
                 FXString item;
@@ -247,7 +247,7 @@ s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
                         if (oldBytes < 0x101) {
                             FUN_0046fcf0(self->m_pItemsBegin);
                         } else {
-                            FUN_002bd1a8(self->m_pItemsBegin);
+                            FreeMemory(self->m_pItemsBegin);
                         }
                     }
                     self->m_pItemsBegin = newBuf;
