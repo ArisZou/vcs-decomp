@@ -1173,6 +1173,22 @@ void FUN_003cb968(s32 model, const char* name, u32 flags) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_LoadRequestedModelOffset(s32 model, const char* name, u32 flags) __asm__("FUN_003cb9a0");
+void CStreaming_LoadRequestedModelOffset(s32 model, const char* name, u32 flags) {
+    FUN_003c81b0(D_00489FF8, model + 0xF, name, flags);
+}
+
+void CStreaming_Process(void) __asm__("FUN_003cb9d8");
+void CStreaming_Process(void) {
+    FUN_003c6c78(D_00489FF8);
+}
+
+void CStreaming_RemoveModel(s32 model) __asm__("FUN_003cba00");
+void CStreaming_RemoveModel(s32 model) {
+    FUN_003c8618(D_00489FF8, model);
+}
+#else
 void FUN_003cb9a0(s32 model, const char* name, u32 flags) {
     FUN_003c81b0(D_00489FF8, model + 0xF, name, flags);
 }
@@ -1184,6 +1200,7 @@ void FUN_003cb9d8(void) {
 void FUN_003cba00(s32 model) {
     FUN_003c8618(D_00489FF8, model);
 }
+#endif
 
 void FUN_003cba28(void) {
     FUN_003c7048(D_00489FF8, 0, 0);
