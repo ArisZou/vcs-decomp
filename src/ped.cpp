@@ -1868,10 +1868,19 @@ void FUN_001f1610(u8* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C++" {
+u8 CPed::IsCurrentWeaponFlagBit7Set() {
+    u8* weaponInfo = FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
+    return (*reinterpret_cast<u64*>(weaponInfo) >> 7) & 1;
+}
+}
+#else
 u8 FUN_001f1698(u8* ped) {
     u8* wi = FUN_00407120(*(s32*)(*(s8*)(ped + 0x789) * 0x1C + ped + 0x578));
     return (*(u64*)wi >> 7) & 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1973,6 +1982,25 @@ asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f16d0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C++" {
+s32 CPed::CanWeChat(CPed* other) {
+    if (FUN_00218d48(this) != 0) return 0;
+    if (m_nSurfaceTouched == 1) return 0;
+    if (this == other) return 0;
+    if ((u16)(other->m_nModelIndex - 0x42) <= 2 || other->m_nModelIndex == 0x36) return 0;
+    if (m_nPedType == other->m_nPedType) return 1;
+    if (m_nPedType == PEDTYPE_CRIMINAL) return 0;
+    if (other->m_nPedType == PEDTYPE_COP) return 0;
+    if (FUN_0020c310(other) != 0) return 0;
+    if ((FUN_0020c320(this) != 0 || FUN_0020c320(other) != 0) &&
+        m_nPedType != other->m_nPedType) {
+        return 0;
+    }
+    return 1;
+}
+}
+#else
 s32 FUN_001f1c50(u8* ped1, u8* ped2) {
     if (FUN_00218d48(ped1) != 0) return 0;
     if (*(u8*)(ped1 + 0x137) == 1) return 0;
@@ -1988,6 +2016,7 @@ s32 FUN_001f1c50(u8* ped1, u8* ped2) {
     }
     return 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -2124,6 +2153,28 @@ void CPed::CalculateNewVelocity() {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1d38);
 #endif
 
+#ifdef NON_MATCHING
+extern "C++" {
+f32 CPed::WorkOutHeadingForMovingFirstPerson(f32 heading) {
+    if (FUN_0020c310(this) == 0) {
+        return 0.0f;
+    }
+    void* pad = FUN_002852a8(0);
+    f32 x = (f32)FUN_00285690(pad);
+    f32 y = (f32)FUN_002857e8(FUN_002852a8(0));
+    if (y == 0.0f) {
+        if (x > 0.0f) {
+            m_fWalkAngle = -1.5707964f;
+        } else if (x < 0.0f) {
+            m_fWalkAngle = 1.5707964f;
+        }
+    } else {
+        m_fWalkAngle = FUN_0044a648(-x, -y);
+    }
+    return FUN_00369178(heading + m_fWalkAngle);
+}
+}
+#else
 f32 FUN_001f24f0(f32 heading, u8* ped) {
     if (FUN_0020c310(ped) == 0) {
         return 0.0f;
@@ -2142,6 +2193,7 @@ f32 FUN_001f24f0(f32 heading, u8* ped) {
     }
     return FUN_00369178(heading + *(f32*)(ped + 0xCA8));
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)

@@ -1369,6 +1369,9 @@ public:
     void ClearInvalidThreat() __asm__("FUN_001f0bb0");
     s32 CanUseTorsoForLook() __asm__("FUN_001f0c48");
     void SetLookHeading(f32 heading, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0cb0");
+    u8 IsCurrentWeaponFlagBit7Set() __asm__("FUN_001f1698");
+    s32 CanWeChat(CPed* other) __asm__("FUN_001f1c50");
+    f32 WorkOutHeadingForMovingFirstPerson(f32 heading) __asm__("FUN_001f24f0");
 };
 struct CPad;
 
