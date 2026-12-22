@@ -74,7 +74,7 @@ extern "C" {
     s32 FUN_00225148(s32, s32, s32, s32, f32);
     void FUN_00219418(void*, s32);
     s32 FUN_00447dd8(s32);
-    void FUN_00471070(void*, const char*, void*);
+    void InitFXString(void*, const char*, void*) __asm__("FUN_00471070");
     s32 StrLen(const char*) __asm__("FUN_0045d680");
     s32 FUN_0045cd7c(const char*, const char*);
 }
@@ -312,28 +312,28 @@ void* FUN_003e1798(void* ret, u32 idx) {
     u8 buf[16];
     switch (idx) {
     case 0:
-        FUN_00471070(ret, D_004C1770, buf);
+        InitFXString(ret, D_004C1770, buf);
         return ret;
     case 1:
-        FUN_00471070(ret, D_004C1788, buf);
+        InitFXString(ret, D_004C1788, buf);
         return ret;
     case 2:
-        FUN_00471070(ret, D_004C17A0, buf);
+        InitFXString(ret, D_004C17A0, buf);
         return ret;
     case 3:
-        FUN_00471070(ret, D_004C17B8, buf);
+        InitFXString(ret, D_004C17B8, buf);
         return ret;
     case 4:
-        FUN_00471070(ret, D_004C17D0, buf);
+        InitFXString(ret, D_004C17D0, buf);
         return ret;
     case 5:
-        FUN_00471070(ret, D_004C17E8, buf);
+        InitFXString(ret, D_004C17E8, buf);
         return ret;
     case 6:
-        FUN_00471070(ret, D_004C1800, buf);
+        InitFXString(ret, D_004C1800, buf);
         return ret;
     default:
-        FUN_00471070(ret, D_004C1818, buf);
+        InitFXString(ret, D_004C1818, buf);
         return ret;
     }
 }
@@ -353,67 +353,67 @@ void* FUN_003e2530(void* ret, u32 idx) {
     u8 buf[16];
     switch (idx) {
     case 0:
-        FUN_00471070(ret, D_004C1BD0, buf);
+        InitFXString(ret, D_004C1BD0, buf);
         return ret;
     case 1:
-        FUN_00471070(ret, D_004C1BE0, buf);
+        InitFXString(ret, D_004C1BE0, buf);
         return ret;
     case 2:
-        FUN_00471070(ret, D_004C1BF8, buf);
+        InitFXString(ret, D_004C1BF8, buf);
         return ret;
     case 3:
-        FUN_00471070(ret, D_004C1C08, buf);
+        InitFXString(ret, D_004C1C08, buf);
         return ret;
     case 4:
-        FUN_00471070(ret, D_004C1C20, buf);
+        InitFXString(ret, D_004C1C20, buf);
         return ret;
     case 5:
-        FUN_00471070(ret, D_004C1C30, buf);
+        InitFXString(ret, D_004C1C30, buf);
         return ret;
     case 6:
-        FUN_00471070(ret, D_004C1C40, buf);
+        InitFXString(ret, D_004C1C40, buf);
         return ret;
     case 7:
-        FUN_00471070(ret, D_004C1C50, buf);
+        InitFXString(ret, D_004C1C50, buf);
         return ret;
     case 8:
-        FUN_00471070(ret, D_004C1C68, buf);
+        InitFXString(ret, D_004C1C68, buf);
         return ret;
     case 9:
-        FUN_00471070(ret, D_004C1C78, buf);
+        InitFXString(ret, D_004C1C78, buf);
         return ret;
     case 10:
-        FUN_00471070(ret, D_004C1C90, buf);
+        InitFXString(ret, D_004C1C90, buf);
         return ret;
     case 11:
-        FUN_00471070(ret, D_004C1CB0, buf);
+        InitFXString(ret, D_004C1CB0, buf);
         return ret;
     case 12:
-        FUN_00471070(ret, D_004C1CC8, buf);
+        InitFXString(ret, D_004C1CC8, buf);
         return ret;
     case 13:
-        FUN_00471070(ret, D_004C1CE0, buf);
+        InitFXString(ret, D_004C1CE0, buf);
         return ret;
     case 14:
-        FUN_00471070(ret, D_004C1CF8, buf);
+        InitFXString(ret, D_004C1CF8, buf);
         return ret;
     case 15:
-        FUN_00471070(ret, D_004C1D10, buf);
+        InitFXString(ret, D_004C1D10, buf);
         return ret;
     case 16:
-        FUN_00471070(ret, D_004C1D28, buf);
+        InitFXString(ret, D_004C1D28, buf);
         return ret;
     case 17:
-        FUN_00471070(ret, D_004C1D40, buf);
+        InitFXString(ret, D_004C1D40, buf);
         return ret;
     case 18:
-        FUN_00471070(ret, D_004C1D50, buf);
+        InitFXString(ret, D_004C1D50, buf);
         return ret;
     case 19:
-        FUN_00471070(ret, D_004C1D68, buf);
+        InitFXString(ret, D_004C1D68, buf);
         return ret;
     default:
-        FUN_00471070(ret, D_004C1818, buf);
+        InitFXString(ret, D_004C1818, buf);
         return ret;
     }
 }
@@ -455,55 +455,55 @@ void* FUN_003e2890(void* ret, u32 idx) {
     u8 buf[16];
     switch (idx) {
     case 0:
-        FUN_00471070(ret, D_004C1E68, buf);
+        InitFXString(ret, D_004C1E68, buf);
         return ret;
     case 1:
-        FUN_00471070(ret, D_004C1E78, buf);
+        InitFXString(ret, D_004C1E78, buf);
         return ret;
     case 2:
-        FUN_00471070(ret, D_004C1E90, buf);
+        InitFXString(ret, D_004C1E90, buf);
         return ret;
     case 3:
-        FUN_00471070(ret, D_004C1EA8, buf);
+        InitFXString(ret, D_004C1EA8, buf);
         return ret;
     case 4:
-        FUN_00471070(ret, D_004C1EC0, buf);
+        InitFXString(ret, D_004C1EC0, buf);
         return ret;
     case 5:
-        FUN_00471070(ret, D_004C1ED8, buf);
+        InitFXString(ret, D_004C1ED8, buf);
         return ret;
     case 6:
-        FUN_00471070(ret, D_004C1EF0, buf);
+        InitFXString(ret, D_004C1EF0, buf);
         return ret;
     case 7:
-        FUN_00471070(ret, D_004C1F08, buf);
+        InitFXString(ret, D_004C1F08, buf);
         return ret;
     case 8:
-        FUN_00471070(ret, D_004C1F20, buf);
+        InitFXString(ret, D_004C1F20, buf);
         return ret;
     case 9:
-        FUN_00471070(ret, D_004C1F38, buf);
+        InitFXString(ret, D_004C1F38, buf);
         return ret;
     case 10:
-        FUN_00471070(ret, D_004C1F50, buf);
+        InitFXString(ret, D_004C1F50, buf);
         return ret;
     case 11:
-        FUN_00471070(ret, D_004C1F68, buf);
+        InitFXString(ret, D_004C1F68, buf);
         return ret;
     case 12:
-        FUN_00471070(ret, D_004C1F80, buf);
+        InitFXString(ret, D_004C1F80, buf);
         return ret;
     case 13:
-        FUN_00471070(ret, D_004C1F98, buf);
+        InitFXString(ret, D_004C1F98, buf);
         return ret;
     case 14:
-        FUN_00471070(ret, D_004C1FB0, buf);
+        InitFXString(ret, D_004C1FB0, buf);
         return ret;
     case 15:
-        FUN_00471070(ret, D_004C1FC8, buf);
+        InitFXString(ret, D_004C1FC8, buf);
         return ret;
     default:
-        FUN_00471070(ret, D_004C1818, buf);
+        InitFXString(ret, D_004C1818, buf);
         return ret;
     }
 }

@@ -114,8 +114,8 @@ extern "C" {
     extern s32 D_00489F20;
     extern s32 D_00489F24;
     extern u32 gTextObject __asm__("D_0048A2A0");
-    extern s32 D_0048A96C;
-    extern s32 D_0048A974;
+    extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
+    extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
     extern u32 gpMenuPrefs __asm__("D_0048F3D0");
     extern u32 gRadar __asm__("D_0048F548");
     extern u32 D_0048FDB8;
@@ -241,7 +241,7 @@ extern "C" {
     extern u32 D_0070F318;
     extern u32 D_00729510[];
     extern f32 D_0072D658[];
-    extern f32 D_0072E658[];
+    extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
 
     /* PS2 Kernel */
     s32 CreateSema(void* param);
@@ -267,7 +267,7 @@ extern "C" {
     void FUN_0011a680(u32);
     void FUN_0011a690(f32, u32);
     void FUN_0011aec8(f32, f32, u32, f32*, f32*, void**);
-    void* FUN_001337f0(void*, s16, s32, s32);
+    void* CAutomobile_Construct(void*, s16, s32, s32) __asm__("FUN_001337f0");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00175408(s32, s32, s32, s32);
     u32 FUN_00179188(const char*, const char*);
@@ -388,7 +388,7 @@ extern "C" {
     void FUN_003adff8(u64);
     s32 FUN_003ae160(s32);
     s32 FUN_003ae480(s32, void*);
-    s32 FUN_003b5130(u32);
+    s32 CMenuManager_GetIsMenuActive(u32) __asm__("FUN_003b5130");
     u32 FUN_003b58d8(u32, s32);
     s32 FUN_003bacf8(void);
     f32 FUN_003c4b08(void*);
@@ -2403,8 +2403,8 @@ void UpdateWaterSeagulls(void) {
                 reinterpret_cast<u32*>(pos)[3] = camW;
                 f32 dist = RandFloat01() * 60.0f + 90.0f;
                 u32 angleIdx = GetRandomNumber() & 0x3ff;
-                pos[1] += dist * (D_0072D658[angleIdx] + D_0072E658[angleIdx]);
-                pos[0] += dist * (D_0072E658[angleIdx] - D_0072D658[angleIdx]);
+                pos[1] += dist * (D_0072D658[angleIdx] + CParticle_m_CosTable[angleIdx]);
+                pos[0] += dist * (CParticle_m_CosTable[angleIdx] - D_0072D658[angleIdx]);
                 pos[2] += RandFloat01() * 20.0f + 10.0f;
                 vel[0] = RandFloat01() * 2.0f - 1.0f;
                 vel[1] = RandFloat01() * 2.0f - 1.0f;
@@ -2467,8 +2467,8 @@ void UpdateWaterBoats(void) {
             D_00487564 = m_snTimeInMilliseconds;
             f32 dist = RandFloat01() * 300.0f + 450.0f;
             u32 angleIdx = GetRandomNumber() & 0x3ff;
-            pos[1] += dist * (D_0072D658[angleIdx] + D_0072E658[angleIdx]);
-            pos[0] += dist * (D_0072E658[angleIdx] - D_0072D658[angleIdx]);
+            pos[1] += dist * (D_0072D658[angleIdx] + CParticle_m_CosTable[angleIdx]);
+            pos[0] += dist * (CParticle_m_CosTable[angleIdx] - D_0072D658[angleIdx]);
             if (FUN_0026f108(pos[0], pos[1], waterZ) != 0 && FUN_0026ff40(pos, 1) != 0) {
                 pos[2] = waterZ[0] + 9.5f;
                 vel[1] = 0.0f;
@@ -3795,7 +3795,7 @@ void RenderCredits(void) {
     }
 
     u32 mgr = CMenuManager_GetInstance();
-    if (FUN_003b5130(mgr) != 0) {
+    if (CMenuManager_GetIsMenuActive(mgr) != 0) {
         return;
     }
 
@@ -4730,7 +4730,7 @@ void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) __asm_
 void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) {
     u8 colPoint[16];
     PreviewEntity* entity = static_cast<PreviewEntity*>(CVehicle_NewFromPool(0x820));
-    entity = static_cast<PreviewEntity*>(FUN_001337f0(entity, model, 2, 1));
+    entity = static_cast<PreviewEntity*>(CAutomobile_Construct(entity, model, 2, 1));
     f32 groundZ = CWorld_FindGroundZFor3DCoord(x, y, z + 2.0f, colPoint);
     f32 minZ = FUN_003c4b08(entity);
     f32 cosAngle = GameCos(angle);
@@ -4824,8 +4824,8 @@ void SetPlayerActionState(u32 actionParam) {
             ped->stateFlags = (ped->stateFlags & 0xfffffffffffffe0fULL) | 0x40;
         }
         players[static_cast<u32>(PlayerInFocus)].ped->actionState = 1;
-        D_0048A974 -= 1;
-        D_0048A96C += 1;
+        CCarCtrl_NumMissionCars -= 1;
+        CCarCtrl_NumRandomCars += 1;
     }
     players[static_cast<u32>(PlayerInFocus)].ped->statusFlags &= 0xfffff7ffffffffffULL;
     u32 playerIdx = PlayerInFocus;

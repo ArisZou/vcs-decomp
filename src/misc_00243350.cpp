@@ -39,7 +39,7 @@ extern "C" {
     extern f32 D_006F4500;
     extern f32 D_006F4504;
     extern f32 D_006F4508;
-    extern u8* D_0048F4F8;
+    extern u8* pWorldLevel __asm__("D_0048F4F8");
     extern f32 D_00487030[];
     extern CMovingThing D_0050B4F0;
 
@@ -170,16 +170,16 @@ void FUN_00243910(CMovingThing* self) {
         fmtx[8] = 0.0f;
         fmtx[9] = 0.0f;
         fmtx[10] = 1.0f;
-        if (D_0048F4F8 == NULL) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
         u8 subType = p[0xb];
         if (subType == 1) {
-            UpdateClockPart(D_0048F4F8, 0xab0, 0xab4, 0xa60, mtx);
+            UpdateClockPart(pWorldLevel, 0xab0, 0xab4, 0xa60, mtx);
         } else if (subType == 0) {
-            UpdateClockPart(D_0048F4F8, 0x9e0, 0x9e4, 0x990, mtx);
+            UpdateClockPart(pWorldLevel, 0x9e0, 0x9e4, 0x990, mtx);
         } else if (subType == 2) {
-            UpdateClockPart(D_0048F4F8, 0xb80, 0xb84, 0xb30, mtx);
+            UpdateClockPart(pWorldLevel, 0xb80, 0xb84, 0xb30, mtx);
         }
         break;
     }
@@ -229,11 +229,11 @@ void FUN_00243910(CMovingThing* self) {
         fmtx[8] = 0.0f;
         fmtx[9] = 0.0f;
         fmtx[10] = 1.0f;
-        if (D_0048F4F8 == NULL) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
-        UpdateClockPart(D_0048F4F8, 0x840, 0x844, 0x7f0, mtx);
-        UpdateClockPart(D_0048F4F8, 0x910, 0x914, 0x8c0, mtx);
+        UpdateClockPart(pWorldLevel, 0x840, 0x844, 0x7f0, mtx);
+        UpdateClockPart(pWorldLevel, 0x910, 0x914, 0x8c0, mtx);
         break;
     }
     default:

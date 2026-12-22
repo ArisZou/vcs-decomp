@@ -93,7 +93,7 @@ extern "C" {
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
-    void FUN_001e9078(f32 size, s32 type, CVectorPad* pos, CVector* dir, CEntity* ent, u32* col, s32 rot, s32 a7, u8 a8);
+    void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVector* dir, CEntity* ent, u32* col, s32 rot, s32 a7, u8 a8) __asm__("FUN_001e9078");
     void FUN_0019b118(void);
     void FUN_0023e720(s32 state);
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
@@ -178,7 +178,7 @@ void FUN_0012c3c8(CFallingGlassPane* pane) {
                     s32 rot = (s32)((FUN_00443bc8(GetRandomNumber(), 0x50) << 1) >> 32) - 0x28;
                     D_004819E0++;
                     u8 flag = D_004819E0 & 3;
-                    FUN_001e9078(RandFloat01() * 0.18f + 0.02f, 0x3E, &pt, &dir, NULL, &col, rot, 0, flag);
+                    CParticle_AddParticleColor(RandFloat01() * 0.18f + 0.02f, 0x3E, &pt, &dir, NULL, &col, rot, 0, flag);
                 }
             }
         }

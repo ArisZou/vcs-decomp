@@ -67,7 +67,7 @@ extern u8 D_0051D7D0[];
 
 extern "C" {
     void func_001337C8(void);
-    CPlane* FUN_001337f0(CPlane* self, s32 id, u8 createdBy, s32 a);
+    CPlane* CAutomobile_Construct(CPlane* self, s32 id, u8 createdBy, s32 a) __asm__("FUN_001337f0");
     RwObject* FUN_0019b298(void* node);
     void FUN_00394ba0(void* mi, s32 wheel, void* out, s32 flag);
     void FUN_003f3718(void* veh, s32 on);
@@ -141,7 +141,7 @@ extern "C" {
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
     f32 FUN_003f3410(void* self);
     void SetPlaneDefaultVector(s32 enabled, s32 key) __asm__("FUN_003f9d50");
-    s32 FUN_002852c0(void* pad);
+    s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     s32 FUN_00285460(void* pad);
     u32 FUN_00285ab0(void* pad);
     s32 FUN_00285940(void* pad);
@@ -621,7 +621,7 @@ s32 FUN_003f4c08(void* self, u8 idx) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 CPlane* CPlane::Construct(s32 id, u8 createdBy) {
-    FUN_001337f0(this, id, createdBy, 1);
+    CAutomobile_Construct(this, id, createdBy, 1);
     m_vtable = D_00491848;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(id);
     m_vehType = 5;

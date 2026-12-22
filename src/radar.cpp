@@ -204,7 +204,7 @@ s32 FUN_0031f3a8(void*);
 u8 FUN_0031f3e0(void*);
 void* FUN_00324a50(void*, void*, s32);
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
-f32 FUN_003690b0(f32, f32, f32, f32);
+f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 s32 FUN_003774a8(void*);
 s32 CSprite_CalcScreenCoors(void*, void*, void*, void*, s32) __asm__("FUN_0039fc48");
@@ -681,7 +681,7 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
     f32 screenPt[2];
     CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &pos.x, 1.0f);
     f32 dist = FUN_001145e8(radarBase, radarPt);
-    f32 ang = FUN_003690b0(0.0f, 0.0f, pos.x - px, pos.y - py);
+    f32 ang = CGeneral_GetAngleBetweenPoints(0.0f, 0.0f, pos.x - px, pos.y - py);
     u8 alpha = 0xFF;
     if (ang >= -170.0f && ang <= 170.0f && trace->m_nSprite != 0x10) {
         alpha = CRadar_CalculateBlipAlpha(radar, dist);

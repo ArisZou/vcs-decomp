@@ -21,7 +21,7 @@ extern "C" {
     void FUN_002dd378(void*, s32);
     s32 FUN_0025d310(s16);
     void FUN_00410380(void*);
-    void FUN_00471070(void*, void*, void*);
+    void InitFXString(void*, void*, void*) __asm__("FUN_00471070");
     s32 func_001AE0A8(s32, const u8*);
     void FUN_00474568(void*, s32 (*)(s32, const u8*), void*, s32);
     s32 FUN_00474598(s32, s32, void*);
@@ -130,8 +130,8 @@ void* FUN_001aad80(void* p) {
     FUN_00410380(p);
     *(u32*)((u8*)p + 0xDC) = 0;
     *(void**)((u8*)p + 0x28) = D_0048FE10;
-    FUN_00471070((u8*)p + 0xE0, D_004A7540, stack);
-    FUN_00471070((u8*)p + 0xF0, D_004A7540, stack + 0x10);
+    InitFXString((u8*)p + 0xE0, D_004A7540, stack);
+    InitFXString((u8*)p + 0xF0, D_004A7540, stack + 0x10);
     return p;
 }
 }

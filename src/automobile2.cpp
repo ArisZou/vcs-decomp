@@ -58,7 +58,7 @@ extern "C" {
     void FUN_003e29f8(FXString* str, s32 id, s32 unk);
     void* FUN_00387ad0(void* node, const char* str);
     const char* FUN_00387e40(void* node, const char* str);
-    void FUN_00471070(FXString* out, const char* str, void* buf);
+    void InitFXString(FXString* out, const char* str, void* buf) __asm__("FUN_00471070");
     s32 FUN_003e2780(FXString* str);
     s32 FUN_004605d0(const char* str);
     f32 FUN_004453a8(s32 str);
@@ -1414,7 +1414,7 @@ s32 FrontendScrollList_LoadFromXml(CFrontendScrollList* list, void* xmlNode) {
         const char* attr = FUN_00387e40(node, key.m_pBegin);
         free_fx_string(&key);
         if (attr != NULL) {
-            FUN_00471070(&key, attr, temp);
+            InitFXString(&key, attr, temp);
             list->m_nListType = FUN_003e2780(&key);
             free_fx_string(&key);
         }

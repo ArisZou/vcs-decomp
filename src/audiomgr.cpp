@@ -53,7 +53,7 @@ extern "C" {
     void FUN_002f97e8(void);
     s64 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
-    f32 FUN_003690b0(f32, f32, f32, f32);
+    f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
     s64 FUN_002ceb08(void*);
     void FUN_00200238(void*, s32);
     void FUN_00200168(void*, s32);
@@ -520,7 +520,7 @@ INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fcc80);
 
 #ifdef NON_MATCHING
 extern "C" u32 FUN_002fce00(f32 param_1, u8* param_2, u8* param_3) {
-    f32 angle = FUN_003690b0(*(f32*)(param_3 + 0x30), *(f32*)(param_3 + 0x34),
+    f32 angle = CGeneral_GetAngleBetweenPoints(*(f32*)(param_3 + 0x30), *(f32*)(param_3 + 0x34),
                              *(f32*)(param_2 + 0x30), *(f32*)(param_2 + 0x34)) * 0.017453294f;
     if (angle > 6.2831855f) {
         angle -= 6.2831855f;

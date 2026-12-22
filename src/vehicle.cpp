@@ -130,7 +130,7 @@ extern "C" {
     u32 FUN_003f4848(void* dmg);
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_00285460(void* pad);
-    s32 FUN_002852c0(void* pad);
+    s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     s32 FUN_002861d0(void* pad);
     s32 FUN_00286030(void* pad);
     s32 FUN_00285518(void* pad);
@@ -168,7 +168,7 @@ extern "C" {
     s32 CWorld_ProcessVerticalLine(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_001921a0");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* out, s32 a) __asm__("FUN_0026ee50");
     f32 FUN_001ce738(f32 a, f32 b, void* c, s32 d, s32 e);
-    void FUN_001e9078(f32 a, s32 b, f32* c, f32* d, s32 e, void* f, s32 g, s32 h, s32 i);
+    void CParticle_AddParticleColor(f32 a, s32 b, f32* c, f32* d, s32 e, void* f, s32 g, s32 h, s32 i) __asm__("FUN_001e9078");
     void FUN_002379e0(void* ped, s32 a);
     void CPed_Say(void* ped, s32 a) __asm__("FUN_00174a90");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -3428,15 +3428,15 @@ void CVehicle::HeliDustGenerate(f32 radius, f32 ground, CVehicle* heli, u32 rnd)
                     dir[0] += RandFloat01() * 0.2f - 0.1f;
                     dir[1] += RandFloat01() * 0.2f - 0.1f;
                     dir[2] += 0.5f;
-                    FUN_001e9078(radius * baseSize * 0.3f, 0x2c, pos, dir, 0, &splashSize,
+                    CParticle_AddParticleColor(radius * baseSize * 0.3f, 0x2c, pos, dir, 0, &splashSize,
                                  (s32)(RandFloat01() * 10.0f), (s32)(RandFloat01() * 90.0f), 1);
                 } else {
-                    FUN_001e9078(radius * baseSize * 0.25f, 0x1f, pos, dir, 0, &colour, 0, 0, 0);
+                    CParticle_AddParticleColor(radius * baseSize * 0.25f, 0x1f, pos, dir, 0, &colour, 0, 0, 0);
                 }
             } else {
                 u32 colour = 0x2000000a;
                 if (centerZ - particleZ < 20.0f) {
-                    FUN_001e9078(dustSize, 0x35, pos, dir, 0, &colour, 0, 0, 0);
+                    CParticle_AddParticleColor(dustSize, 0x35, pos, dir, 0, &colour, 0, 0, 0);
                 }
             }
             remaining = (remaining - 1) & 0xff;

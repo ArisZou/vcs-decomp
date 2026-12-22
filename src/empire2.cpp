@@ -186,7 +186,7 @@ extern "C" {
     void FUN_002bcc70(void* self, u32 value);
     void FUN_00221548(s32 a, s32 b);
     void FUN_003cd8a0(s32 a);
-    void FUN_001337f0(void* self, s32 modelIndex, u8 createdBy, s32 unk);
+    void CAutomobile_Construct(void* self, s32 modelIndex, u8 createdBy, s32 unk) __asm__("FUN_001337f0");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_00410448(void* self, s32 flags);
     void InitEmpireAircraftGunOffset(s64 enable, s64 magic) __asm__("FUN_002eba08");
@@ -202,7 +202,7 @@ extern "C" {
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
     void* FUN_002bd148(s32 size);
-    void FUN_00471070(void* out, const char* key, void* tmp);
+    void InitFXString(void* out, const char* key, void* tmp) __asm__("FUN_00471070");
     s32 FUN_00410a40(void* self, void* arg);
     void FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src);
     void* FUN_00479fd8(void* self, s32 count);
@@ -324,7 +324,7 @@ extern "C" {
     void* FUN_00346a10(void* dict, void* callback, void* data);
     s32 FUN_003f3718(void* self, s32 value);
     void SetFrictionMoveSpeed(void* self, const CVectorPad* speed) __asm__("FUN_003562c0");
-    s32 FUN_002852c0(void* pad);
+    s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     s32 FUN_00285460(void* pad);
     u32 FUN_00285ab0(void* pad);
     u32 FUN_00285940(void* pad);
@@ -5708,7 +5708,7 @@ void CFrontendXtraWidget::RefreshValueFromOption() {
     } else if (m_nValueType == 1) {
         FXString value;
         u8 allocScratch[16];
-        FUN_00471070(&value, D_004B47B0, allocScratch);
+        InitFXString(&value, D_004B47B0, allocScratch);
         FUN_00410a40(this, &value);
         FUN_002f0d10(this, m_nSelected, &value);
         if (value.m_pBegin != NULL) {

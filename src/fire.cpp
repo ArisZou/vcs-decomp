@@ -42,7 +42,7 @@ extern "C" {
     s64 FUN_00443bc8(u64 a, s32 b);
     void CEntity_RegisterReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
     void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
-    void FUN_001e9078(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* rgba, s32 a6, s32 a7, s32 a8);
+    void CParticle_AddParticleColor(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* rgba, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9078");
     s32 IsPedInVehicle(CEntity* ped) __asm__("FUN_00219d50");
     s32 FUN_001d7940(f32 dmg, CEntity* ped, CEntity* attacker, s32 weaponType, s32 bodyPart, s32 a5, s32 a6);
     void FUN_003e80a0(f32 dmg, CEntity* veh, CEntity* attacker, s32 weaponType, CVectorPad* pos);
@@ -800,18 +800,18 @@ s32 CFireManager_ExtinguishPointWithWater(CFireManager* self, const CVector& poi
                 dir.x = 0.0f;
                 dir.y = 0.0f;
                 dir.z = 0.1f;
-                FUN_001e9078(1.2f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
+                CParticle_AddParticleColor(1.2f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
                 dir.x = 0.0f;
                 dir.y = 0.0f;
                 dir.z = 0.05f;
-                FUN_001e9078(1.4f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
+                CParticle_AddParticleColor(1.4f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
                 pos.x += (f32)(s32)((GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
                 pos.y += (f32)(s32)((GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
                 pos.z += (f32)(u8)GetRandomNumber() * 0.005f;
                 dir.x = 0.0f;
                 dir.y = 0.0f;
                 dir.z = 0.15f;
-                FUN_001e9078(1.0f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
+                CParticle_AddParticleColor(1.0f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
                 fire->m_bExtinguishedWithWater = 1;
                 if (fire->m_fWaterExtinguishCountdown < 0.0f) {
                     CFire_Extinguish(fire);

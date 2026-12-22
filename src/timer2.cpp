@@ -222,7 +222,7 @@ extern "C" {
     extern u8 D_00368730[];
     extern u8 D_00368B60[];
     extern u8 D_00368F60[];
-    extern u8 FUN_003690b0[];
+    extern u8 CGeneral_GetAngleBetweenPoints[];
     extern u8 func_00289360[];
     extern u8 D_00289740[];
     extern u8 D_00289AF0[];
@@ -306,7 +306,7 @@ void Timer2_Initialise(void) {
     FUN_00102d80(D_004CD56C, D_002AD6E0);
     FUN_00102de0(D_004CD56C);
 
-    D_00742AB0[0] = FUN_00371808(AllocMemory(0x10), D_00368730, D_00368B60, D_00368B60, D_00368F60, D_00368F60, FUN_003690b0);
+    D_00742AB0[0] = FUN_00371808(AllocMemory(0x10), D_00368730, D_00368B60, D_00368B60, D_00368F60, D_00368F60, CGeneral_GetAngleBetweenPoints);
     D_00742AB0[1] = FUN_00371808(AllocMemory(0x10), func_00289360, D_00289740, D_00289740, D_00289AF0, D_00289AF0, FUN_00289c20);
     D_00742AB0[3] = FUN_00371808(AllocMemory(0x10), func_00178A28 + 0x18, D_00178CE0, D_00178CE0, D_00178FA0, D_00178FA0, FUN_001790d0);
 

@@ -30,7 +30,7 @@ u8 FUN_004605f0(void*);
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
 void StlPoolFree(void*) __asm__("FUN_0046fcf0");
 void FUN_00470f88(void*);
-void FUN_00471070(void*, void*, void*);
+void InitFXString(void*, void*, void*) __asm__("FUN_00471070");
 void FUN_004710f8(void*, void*);
 u8* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 f32 FUN_00471e20(u16);
@@ -221,7 +221,7 @@ s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
             if (val != NULL) {
                 FXString item;
                 u8 pad[16];
-                FUN_00471070(&item, val, pad);
+                InitFXString(&item, val, pad);
                 if (self->m_pItemsEnd == self->m_pItemsCap) {
                     u32 curCount = (u32)(self->m_pItemsEnd - self->m_pItemsBegin);
                     u32 addCount = (curCount != 0) ? curCount : 1;

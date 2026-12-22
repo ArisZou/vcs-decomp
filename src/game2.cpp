@@ -160,7 +160,7 @@ extern "C" {
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     s32 FUN_00100ba0(void*, const CVectorPad*, const CVectorPad*, const CVectorPad*);
     s32 FUN_00101d30(void*, const CVectorPad*, const CVectorPad*, const CVectorPad*);
-    void* FUN_001337f0(void*, s32, s32, s32);
+    void* CAutomobile_Construct(void*, s32, s32, s32) __asm__("FUN_001337f0");
     void FUN_00181f90(void*);
     void FUN_0018f8f8(void*);
     s32 FUN_00194858(f32, const CVectorPad*, s32, s16*, s32, void**, s32, s32, s32, s32, s32, s32);
@@ -204,7 +204,7 @@ extern "C" {
     s32 FUN_00268880(f32, CPathFind*, const CVectorPad*, s32, s32, s32, s32, s32, s32);
     void FUN_0027bca8(void*, void*);
     s32 FUN_002861d0(void*);
-    s32 FUN_002cea70(CWeapon*);
+    s32 CWeapon_IsTypeMelee(CWeapon*) __asm__("FUN_002cea70");
     void FUN_00300818(void*, void*, s32, s32);
     void FUN_003017e0(void*, void*, s32, s32);
     void QuitEnteringCar(void*) __asm__("FUN_003021c0");

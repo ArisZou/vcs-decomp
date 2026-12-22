@@ -82,7 +82,7 @@ extern void* D_00487AB0;
 extern u8 DMAudio[] __asm__("D_00520D60");
 extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
 extern u32 D_006F4D40;
-extern u8 D_004E41E0[];
+extern u8 MusicManager[] __asm__("D_004E41E0");
 extern u8 D_0048F288;
 extern void* gTextObject __asm__("D_0048A2A0");
 extern u16 D_004819E8;
@@ -924,7 +924,7 @@ u32 FUN_00366fc0(CRunningScript* script) {
     pos.x = ScriptParams[0].f;
     pos.y = ScriptParams[1].f;
     pos.z = ScriptParams[2].f;
-    FUN_0018c760(D_004E41E0, &pos, ScriptParams[3].i, ScriptParams[4].i);
+    FUN_0018c760(MusicManager, &pos, ScriptParams[3].i, ScriptParams[4].i);
     return 0;
 }
 }
@@ -939,7 +939,7 @@ u32 FUN_00367030(CRunningScript* script) {
     pos.x = ScriptParams[0].f;
     pos.y = ScriptParams[1].f;
     pos.z = ScriptParams[2].f;
-    FUN_0018ca28(D_004E41E0, &pos);
+    FUN_0018ca28(MusicManager, &pos);
     return 0;
 }
 }

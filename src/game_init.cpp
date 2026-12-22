@@ -83,7 +83,7 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_00488EB4;
     extern u32 D_006F4D44;
-    extern u8 D_004CDA08;
+    extern u8 SampleManager __asm__("D_004CDA08");
     extern u8 D_00487F90[];
     extern u8 D_00487FD0;
     extern u32 D_00487FD4;
@@ -93,7 +93,7 @@ extern "C" {
     extern void* D_0051E490;
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 func_003ABAA0[];
-    extern u8 D_004E41E0[];
+    extern u8 MusicManager[] __asm__("D_004E41E0");
     extern s32 D_00481910;
     extern u8 D_00486DF0;
     extern u8 D_0048A654;
@@ -172,7 +172,7 @@ extern "C" {
     s32 FUN_00286630(void*);
     s16 FUN_00286af0(void*);
     s16 FUN_00286b20(void*);
-    s32 FUN_002852c0(void*);
+    s32 CPad_GetSteeringLeftRight(void*) __asm__("FUN_002852c0");
     s32 FUN_00285460(void*);
     s32 FUN_002866a8(void*);
     s32 FUN_00377560(CCamera*, s32, s32*);
@@ -184,7 +184,7 @@ extern "C" {
     s32 FUN_0010de78(void*, u8);
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
-    s32 FUN_002cea70(void*);
+    s32 CWeapon_IsTypeMelee(void*) __asm__("FUN_002cea70");
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     CVectorPad* FUN_002962d8(CVectorPad*, void*, void*);
     s32 FUN_00286928(void*);
@@ -273,7 +273,7 @@ extern "C" {
     void FUN_00371938(f32, f32, f32, f32*, f32*, s32);
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     u8 FUN_00377410(CCamera*);
-    s32 FUN_003b5130(void*);
+    s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s32 FUN_0040d450(void);
     f32 FUN_0044a3c0(f32);
@@ -3501,7 +3501,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", func_002A6328);
 // cAudioManager::Initialise
 void cAudioManager::Initialise() {
     if (m_bIsInitialised == 0) {
-        m_bIsInitialised = static_cast<u8>(FUN_0010d868(&D_004CDA08));
+        m_bIsInitialised = static_cast<u8>(FUN_0010d868(&SampleManager));
         u32 loadingScreen = FUN_0021deb0();
         FUN_0021e170(D_004B1A78, D_004B1A90, loadingScreen, 0);
         FUN_0021e170(D_004B1A78, D_004B1AA8, 0, 0);
@@ -3509,15 +3509,15 @@ void cAudioManager::Initialise() {
         if (m_bIsInitialised != 0) {
             m_nActiveSamples = 0x25;
             FUN_001b5258(this);
-            FUN_0010de00(&D_004CDA08, 0);
+            FUN_0010de00(&SampleManager, 0);
             FUN_0021e170(D_004B1A78, D_004B1A90, 0, 0);
             FUN_00468318(1000);
-            while (FUN_0010de78(&D_004CDA08, 0) != 1) {
+            while (FUN_0010de78(&SampleManager, 0) != 1) {
                 FUN_00468318(1000);
             }
             FUN_0027f1b0(this);
             FUN_0027f1e8(this);
-            FUN_00188cc0(D_004E41E0);
+            FUN_00188cc0(MusicManager);
         }
     }
 }
@@ -3531,7 +3531,7 @@ void cAudioManager::Terminate() {
     if (!m_bIsInitialised) {
         return;
     }
-    FUN_00188ed0(D_004E41E0);
+    FUN_00188ed0(MusicManager);
     for (u32 i = 0; i < 250; i++) {
         m_asAudioEntities[i].m_bIsUsed = 0;
         m_aAudioEntityOrderList[i] = 250;
@@ -3541,11 +3541,11 @@ void cAudioManager::Terminate() {
     FUN_001b5490(this);
     for (u32 i = 0; i < 0x44; i++) {
         u8 bank = static_cast<u8>(i);
-        if (FUN_0010de78(&D_004CDA08, bank) != 0) {
-            FUN_0010e410(&D_004CDA08, bank);
+        if (FUN_0010de78(&SampleManager, bank) != 0) {
+            FUN_0010e410(&SampleManager, bank);
         }
     }
-    FUN_0010e3e8(&D_004CDA08);
+    FUN_0010e3e8(&SampleManager);
     m_bIsInitialised = 0;
     FUN_001b5590(this);
 }
@@ -3559,7 +3559,7 @@ void cAudioManager::Service() {
     FUN_002a8f90(this);
     if (m_bTimerJustReset) {
         FUN_001b5598(this, m_nTimer);
-        FUN_00189310(D_004E41E0, m_nTimer);
+        FUN_00189310(MusicManager, m_nTimer);
         m_bTimerJustReset = 0;
     }
     if (!m_bIsInitialised) {
@@ -3567,12 +3567,12 @@ void cAudioManager::Service() {
     }
     m_bWasPaused = m_bIsPaused;
     void* menu = CMenuManager_GetInstance();
-    s32 menuPaused = FUN_003b5130(menu);
+    s32 menuPaused = CMenuManager_GetIsMenuActive(menu);
     m_bIsPaused = D_00486DF0 | D_0048A654 |
                   (m_UserPause != 0 || menuPaused != 0);
     UpdateReflections();
     FUN_002a6ed0(this);
-    FUN_001893e8(D_004E41E0);
+    FUN_001893e8(MusicManager);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6538);
@@ -3785,41 +3785,41 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a69e0);
 
 #ifdef NON_MATCHING
 void cAudioManager::SetAudioFlag4(u8 value) {
-    FUN_0010e2b8(&D_004CDA08, value);
+    FUN_0010e2b8(&SampleManager, value);
 }
 #else
 extern "C" void FUN_002a6c10(void*, u8 param_2) {
-    FUN_0010e2b8(&D_004CDA08, param_2);
+    FUN_0010e2b8(&SampleManager, param_2);
 }
 #endif
 
 #ifdef NON_MATCHING
 void cAudioManager::SetAudioFlag5(u8 value) {
-    FUN_0010e2c0(&D_004CDA08, value);
+    FUN_0010e2c0(&SampleManager, value);
 }
 #else
 extern "C" void FUN_002a6c38(void*, u8 param_2) {
-    FUN_0010e2c0(&D_004CDA08, param_2);
+    FUN_0010e2c0(&SampleManager, param_2);
 }
 #endif
 
 #ifdef NON_MATCHING
 void cAudioManager::SetAudioFlag6(u8 value) {
-    FUN_0010e2c8(&D_004CDA08, value);
+    FUN_0010e2c8(&SampleManager, value);
 }
 #else
 extern "C" void FUN_002a6c60(void*, u8 param_2) {
-    FUN_0010e2c8(&D_004CDA08, param_2);
+    FUN_0010e2c8(&SampleManager, param_2);
 }
 #endif
 
 #ifdef NON_MATCHING
 void cAudioManager::SetAudioFlag7(u8 value) {
-    FUN_0010e2d0(&D_004CDA08, value);
+    FUN_0010e2d0(&SampleManager, value);
 }
 #else
 extern "C" void FUN_002a6c88(void*, u8 param_2) {
-    FUN_0010e2d0(&D_004CDA08, param_2);
+    FUN_0010e2d0(&SampleManager, param_2);
 }
 #endif
 
@@ -3842,17 +3842,17 @@ void cAudioManager::ResetTimers(u32 time) {
         for (u8 i = 0; i < 5; i++) {
             FUN_001c7208(this, i);
         }
-        FUN_0010e258(&D_004CDA08, 0x25);
+        FUN_0010e258(&SampleManager, 0x25);
         for (u32 i = 0; i < 5; i++) {
-            FUN_0010e258(&D_004CDA08, i + 0x26);
+            FUN_0010e258(&SampleManager, i + 0x26);
         }
-        FUN_0010e258(&D_004CDA08, 0x2b);
-        FUN_0010e2c8(&D_004CDA08, 0);
-        FUN_0010e2d0(&D_004CDA08, 0);
-        FUN_0010e320(&D_004CDA08, 0);
-        FUN_00188a20(D_004E41E0);
+        FUN_0010e258(&SampleManager, 0x2b);
+        FUN_0010e2c8(&SampleManager, 0);
+        FUN_0010e2d0(&SampleManager, 0);
+        FUN_0010e320(&SampleManager, 0);
+        FUN_00188a20(MusicManager);
         m_bUnk6638 = 0;
-        FUN_0010e448(&D_004CDA08);
+        FUN_0010e448(&SampleManager);
         for (s32 i = 0x39; i >= 0; i--) {
             *reinterpret_cast<s32*>(D_00485AA8 + 0x56C - i * 0x18) = 0;
         }
@@ -3902,17 +3902,17 @@ void cAudioManager::ServiceSoundEffects() {
 
     if (m_bIsPaused && !m_bWasPaused) {
         for (u32 i = 0; i < 0x25; i++) {
-            FUN_0010e258(&D_004CDA08, (s32)i);
+            FUN_0010e258(&SampleManager, (s32)i);
         }
-        FUN_0010e1a0(&D_004CDA08, 0x25, 0);
+        FUN_0010e1a0(&SampleManager, 0x25, 0);
         for (u32 i = 0; i < 5; i++) {
-            FUN_0010e1a0(&D_004CDA08, (s32)(0x26 + i), 0);
+            FUN_0010e1a0(&SampleManager, (s32)(0x26 + i), 0);
         }
-        FUN_0010e258(&D_004CDA08, 0x2b);
+        FUN_0010e258(&SampleManager, 0x2b);
 
         u32 channel = m_bIsSurround ? 0x13 : 0x26;
         for (u32 i = 0; i < 5; i++) {
-            FUN_0010e258(&D_004CDA08, (s32)(channel + i));
+            FUN_0010e258(&SampleManager, (s32)(channel + i));
         }
 
         ClearRequestedQueue();
@@ -3946,7 +3946,7 @@ void cAudioManager::ServiceSoundEffects() {
     }
 
     ProcessActiveQueues();
-    FUN_0010e448(&D_004CDA08);
+    FUN_0010e448(&SampleManager);
 
     for (s32 i = 0; i < m_nScriptObjectEntityTotal; i++) {
         s32 id = m_anScriptObjectEntityIndices[i];
@@ -4419,7 +4419,7 @@ void cAudioManager::ProcessActiveQueues() {
                 } else {
                     flag = (j & 1) == 0;
                 }
-                if (flag && FUN_0010e1c8(&D_004CDA08, j) == 0) {
+                if (flag && FUN_0010e1c8(&SampleManager, j) == 0) {
                     sample.m_bIsPlayingFinished = 1;
                     active.m_bIsPlayingFinished = 1;
                     active.m_nEntityIndex = -5;
@@ -4438,7 +4438,7 @@ void cAudioManager::ProcessActiveQueues() {
                 continue;
             }
             if (sample.m_nLoopCount == 0 &&
-                FUN_0010e1c8(&D_004CDA08, j) == 0) {
+                FUN_0010e1c8(&SampleManager, j) == 0) {
                 sample.m_bIsBeingPlayed = 0;
                 active.m_bIsBeingPlayed = 0;
                 continue;
@@ -4455,10 +4455,10 @@ void cAudioManager::ProcessActiveQueues() {
                 } else {
                     emittingVolume = sample.m_nVolume;
                 }
-                FUN_0010e1a0(&D_004CDA08, j, sample.m_nFrequency);
-                FUN_0010e128(&D_004CDA08, j, sample.m_nPan);
-                s32 sampleLength = FUN_0010d770(&D_004CDA08, active.m_nSampleIndex);
-                FUN_0010df98(&D_004CDA08, j, emittingVolume, sampleLength != 0);
+                FUN_0010e1a0(&SampleManager, j, sample.m_nFrequency);
+                FUN_0010e128(&SampleManager, j, sample.m_nPan);
+                s32 sampleLength = FUN_0010d770(&SampleManager, active.m_nSampleIndex);
+                FUN_0010df98(&SampleManager, j, emittingVolume, sampleLength != 0);
                 break;
             }
 
@@ -4487,7 +4487,7 @@ void cAudioManager::ProcessActiveQueues() {
                 if (FUN_002f4d00()) {
                     freq = static_cast<u32>(static_cast<s32>(static_cast<f32>(static_cast<s32>(freq)) * 0.75f));
                 }
-                FUN_0010e1a0(&D_004CDA08, j, freq);
+                FUN_0010e1a0(&SampleManager, j, freq);
             }
 
             if (sample.m_nVolume != active.m_nVolume) {
@@ -4528,13 +4528,13 @@ void cAudioManager::ProcessActiveQueues() {
 
             if (isPhoneCall) {
                 u32 volume = (emittingVolume * m_nGlobalSfxVolumeMultiplier) / 0x7f;
-                FUN_0010df98(&D_004CDA08, j, volume & 0xff, 0);
+                FUN_0010df98(&SampleManager, j, volume & 0xff, 0);
             } else {
                 u32 volume = emittingVolume;
                 if (m_nGlobalSfxVolumeMultiplier < 0x7f) {
                     volume = (emittingVolume * m_nGlobalSfxVolumeMultiplier) / 0x7f;
                 }
-                FUN_0010df98(&D_004CDA08, j, volume & 0xff, 0);
+                FUN_0010df98(&SampleManager, j, volume & 0xff, 0);
             }
 
             FUN_002a71c0(this, reinterpret_cast<const CVector*>(&sample.m_vecPos), &position);
@@ -4555,7 +4555,7 @@ void cAudioManager::ProcessActiveQueues() {
                 }
                 active.m_nPan = static_cast<u8>(pan);
             }
-            FUN_0010e128(&D_004CDA08, j, active.m_nPan);
+            FUN_0010e128(&SampleManager, j, active.m_nPan);
 
             if (m_bIsSurround != 0) {
                 u32 mix = FUN_002a72c8(sample.m_MaxDistance, this, &position);
@@ -4574,7 +4574,7 @@ void cAudioManager::ProcessActiveQueues() {
                     }
                     active.m_nFrontRearPan = static_cast<u8>(mix);
                 }
-                FUN_0010e3e0(&D_004CDA08, j, active.m_nFrontRearPan);
+                FUN_0010e3e0(&SampleManager, j, active.m_nFrontRearPan);
             }
             break;
         }
@@ -4583,7 +4583,7 @@ void cAudioManager::ProcessActiveQueues() {
     for (u32 i = 0; i < m_nActiveSamples; i++) {
         tSound& active = m_asActiveSamples[i];
         if (active.m_nSampleIndex != static_cast<u32>(D_00481910) + 0x1752 && active.m_bIsBeingPlayed == 0) {
-            FUN_0010e258(&D_004CDA08, i);
+            FUN_0010e258(&SampleManager, i);
             active.m_nEntityIndex = -5;
             active.m_nSampleIndex = static_cast<u32>(D_00481910) + 0x1752;
         }
@@ -4642,14 +4642,14 @@ void cAudioManager::ProcessActiveQueues() {
                 emittingVolume = active.m_nVolume;
             }
 
-            FUN_0010e328(&D_004CDA08, k, active.m_nSampleIndex,
+            FUN_0010e328(&SampleManager, k, active.m_nSampleIndex,
                          active.m_nBankIndex, 0, active.field_51_lcs != 0);
 
             u32 freq = active.m_nFrequency;
             if (active.m_bIs2D == 0 && FUN_002f4d00()) {
                 freq = static_cast<u32>(FloatToInt(static_cast<f32>(freq) * 0.75f));
             }
-            FUN_0010e1a0(&D_004CDA08, k, freq);
+            FUN_0010e1a0(&SampleManager, k, freq);
 
             bool isPhoneCall = false;
             for (u32 m = 0; m < 5; m++) {
@@ -4661,20 +4661,20 @@ void cAudioManager::ProcessActiveQueues() {
 
             if (isPhoneCall && active.m_bIs2D == 0) {
                 u32 volume = (emittingVolume * m_nGlobalSfxVolumeMultiplier) / 0x7f;
-                FUN_0010df98(&D_004CDA08, k, volume & 0xff, 0);
+                FUN_0010df98(&SampleManager, k, volume & 0xff, 0);
             } else {
                 u32 volume = emittingVolume;
                 if (m_nGlobalSfxVolumeMultiplier < 0x7f) {
                     volume = (emittingVolume * m_nGlobalSfxVolumeMultiplier) / 0x7f;
                 }
-                FUN_0010df98(&D_004CDA08, k, volume & 0xff, 0);
+                FUN_0010df98(&SampleManager, k, volume & 0xff, 0);
             }
 
-            FUN_0010e128(&D_004CDA08, k, active.m_nPan);
+            FUN_0010e128(&SampleManager, k, active.m_nPan);
             if (m_bIsSurround != 0) {
-                FUN_0010e3e0(&D_004CDA08, k, active.m_nFrontRearPan);
+                FUN_0010e3e0(&SampleManager, k, active.m_nFrontRearPan);
             }
-            FUN_0010e1f8(&D_004CDA08, k);
+            FUN_0010e1f8(&SampleManager, k);
 
             channelOffset = static_cast<u8>(channelOffset + 1);
             active.m_bIsBeingPlayed = 1;
@@ -4759,19 +4759,19 @@ extern "C" void FUN_002a8f90(cAudioManager* self) {
 #ifdef NON_MATCHING
 // cAudioManager::LoadBankIfNecessary
 s32 cAudioManager::LoadBankIfNecessary(u8 bank) {
-    if (FUN_0010de78(&D_004CDA08, bank) != 0) {
+    if (FUN_0010de78(&SampleManager, bank) != 0) {
         return 1;
     }
-    FUN_0010de00(&D_004CDA08, bank);
+    FUN_0010de00(&SampleManager, bank);
     return 0;
 }
 #else
 // cAudioManager::LoadBankIfNecessary
 extern "C" s32 FUN_002a8fd8(void* self, u8 bank) {
-    if (FUN_0010de78(&D_004CDA08, bank) != 0) {
+    if (FUN_0010de78(&SampleManager, bank) != 0) {
         return 1;
     }
-    FUN_0010de00(&D_004CDA08, bank);
+    FUN_0010de00(&SampleManager, bank);
     return 0;
 }
 #endif

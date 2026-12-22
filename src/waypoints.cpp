@@ -112,7 +112,7 @@ extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern s32 m_CodePause __asm__("D_004CD11C");
 extern s32 m_UserPause __asm__("D_004CD2AC");
 extern f32 WindClipped __asm__("D_004CD42C");
-extern u8 D_004CDA08[];
+extern u8 SampleManager[] __asm__("D_004CDA08");
 extern CPickup D_004EA740[];
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
 extern u8 AudioManager[] __asm__("D_00514A90");
@@ -842,7 +842,7 @@ s32 cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params) {
             m_sQueueSample.m_nFrequency = ((u32)(0x17A2 * vol) / 0x1E) + 0x3E80;
         } else {
             m_sQueueSample.m_nSampleIndex = 0xF4;
-            u32 baseFreq = (u32)FUN_0010df48(D_004CDA08, 0xF4);
+            u32 baseFreq = (u32)FUN_0010df48(SampleManager, 0xF4);
             m_sQueueSample.m_nFrequency = ((baseFreq * 3) >> 2) + FloatToInt((m_sQueueSample.m_fDistance * (1.0f / 140.0f)) * (f32)baseFreq);
         }
 
@@ -886,7 +886,7 @@ s32 cAudioManager::ProcessEngineDamage(cVehicleParams& params) {
     if (audioState->m_fHealth < 250.0f) {
         m_sQueueSample.m_nSampleIndex = 0x44;
         m_sQueueSample.m_nPriority = 7;
-        m_sQueueSample.m_nFrequency = FUN_0010df48(D_004CDA08, 0x44);
+        m_sQueueSample.m_nFrequency = FUN_0010df48(SampleManager, 0x44);
         vol = 0x3C;
     } else {
         m_sQueueSample.m_nSampleIndex = 0xDC;
@@ -953,7 +953,7 @@ s32 cAudioManager::ProcessVehicleDoors(cVehicleParams& params) {
             m_sQueueSample.m_nCounter = i + 6;
             u32 sampleIdx = (m_anRandomTable[1] & 3) + 0x63;
             m_sQueueSample.m_nSampleIndex = sampleIdx;
-            m_sQueueSample.m_nFrequency = FUN_0010df48(D_004CDA08, sampleIdx) + FUN_002a7560(this, 1000);
+            m_sQueueSample.m_nFrequency = FUN_0010df48(SampleManager, sampleIdx) + FUN_002a7560(this, 1000);
             m_sQueueSample.m_nBankIndex = 0;
             m_sQueueSample.m_bIs2D = 0;
             m_sQueueSample.m_nPriority = 10;
@@ -1137,7 +1137,7 @@ s32 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params) {
             if (params.m_nIndex == 0x17) {
                 m_sQueueSample.m_nFrequency = 0x317C;
             } else {
-                m_sQueueSample.m_nFrequency = FUN_0010df48(D_004CDA08, 0x101);
+                m_sQueueSample.m_nFrequency = FUN_0010df48(SampleManager, 0x101);
             }
             m_sQueueSample.m_nCounter = 0x3C;
         } else if (params.m_nIndex == 0x22) {

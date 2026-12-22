@@ -187,7 +187,7 @@ extern "C" {
     s32 FUN_0020bfa0(void* ped, void* pos);
     void* FUN_0020c198(void* ped);
     void* FUN_0020c258(void* ped);
-    s32 FUN_002cea70(void* weapon);
+    s32 CWeapon_IsTypeMelee(void* weapon) __asm__("FUN_002cea70");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     s32 FUN_0017b800(void* ped);
@@ -1333,7 +1333,7 @@ u32 CPed::ScanForThreats() {
                             bestFlag = otherFlag;
                             bestPed = other;
                         }
-                    } else if (FUN_002cea70(other->GetWeapon()) == 0) {
+                    } else if (CWeapon_IsTypeMelee(other->GetWeapon()) == 0) {
                         if (foundGun) break;
                         f32 d2 = dx * dx + dy * dy;
                         if (d2 < bestDist * bestDist) {

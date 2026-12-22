@@ -27,9 +27,9 @@ extern "C" {
     extern u8 D_004CD61D;
     extern s32 D_004CD620;
     extern u8 PlayerInFocus __asm__("D_004CD128");
-    extern s32 D_0048A96C;
-    extern s32 D_0048A974;
-    extern s32 D_0048A978;
+    extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
+    extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
+    extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
     extern s32 D_0048A038;
     extern s32 D_004CD320;
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
@@ -309,7 +309,7 @@ extern "C" {
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void* FUN_00335298(void* mem, s32 model, s32 createdBy);
-    void* FUN_001337f0(void* mem, s32 model, s32 createdBy, s32 flag);
+    void* CAutomobile_Construct(void* mem, s32 model, s32 createdBy, s32 flag) __asm__("FUN_001337f0");
     void* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
     void* FUN_003f4c68(void* mem, s32 model, s32 createdBy);
     void* FUN_0024ebc8(void* mem, s32 model, s32 createdBy);
@@ -738,8 +738,8 @@ s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) {
                                   *reinterpret_cast<f32*>(&ScriptParams[3]))) {
                 handle = FUN_00478928(ms_pVehiclePool, veh);
                 veh->m_nVehicleCreatedBy = MISSION_VEHICLE;
-                D_0048A974++;
-                D_0048A96C--;
+                CCarCtrl_NumMissionCars++;
+                CCarCtrl_NumRandomCars--;
                 if (script->m_bIsMissionScript != 0) {
                     FUN_00253d80(D_0050C970, handle, 1, script);
                 }
@@ -945,7 +945,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4030);
 s64 Command_CreateRandomCarForCarPark(CRunningScript* script) __asm__("FUN_003d40d8");
 s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
-    if (D_0048A96C >= 30) {
+    if (CCarCtrl_NumRandomCars >= 30) {
         return 0;
     }
 
@@ -1021,7 +1021,7 @@ s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
         bike->BikeFlags64() |= 0x200000000ULL;
         veh = bike;
     } else {
-        veh = static_cast<CVehicle*>(FUN_001337f0(CVehicle_NewFromPool(0x820), model, RANDOM_VEHICLE, 1));
+        veh = static_cast<CVehicle*>(CAutomobile_Construct(CVehicle_NewFromPool(0x820), model, RANDOM_VEHICLE, 1));
     }
 
     f32* params = reinterpret_cast<f32*>(ScriptParams);
@@ -3004,7 +3004,7 @@ u32 FUN_003d9470(void) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CCarGenerator::DoInternalProcessing)
 void CCarGenerator::DoInternalProcessing() {
-    if (D_0048A978 > 9) {
+    if (CCarCtrl_NumParkedCars > 9) {
         return;
     }
 
@@ -3100,7 +3100,7 @@ void CCarGenerator::DoInternalProcessing() {
             pVehicle = (CVehicle*)FUN_00401b58(CVehicle_NewFromPool(0x860), model, PARKED_VEHICLE);
             break;
         default:
-            pVehicle = (CVehicle*)FUN_001337f0(CVehicle_NewFromPool(0x820), model, PARKED_VEHICLE, 1);
+            pVehicle = (CVehicle*)CAutomobile_Construct(CVehicle_NewFromPool(0x820), model, PARKED_VEHICLE, 1);
             break;
         }
         pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();

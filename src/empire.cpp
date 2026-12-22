@@ -55,7 +55,7 @@ extern "C" {
     extern u16 D_004FF5C8[];
     extern const char D_004B1700[];
     extern f32 D_0072D658[];
-    extern f32 D_0072E658[];
+    extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
 
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
@@ -72,7 +72,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     s64 FUN_00443bc8(u32 a, s32 b);
-    void FUN_001e9078(f32 size, s32 type, void* pos, void* dir, s32 ent, void* col, s32 rot, s32 a7, u8 a8, s32 lifeSpan = 0);
+    void CParticle_AddParticleColor(f32 size, s32 type, void* pos, void* dir, s32 ent, void* col, s32 rot, s32 a7, u8 a8, s32 lifeSpan = 0) __asm__("FUN_001e9078");
     void FUN_00154c38(s32 soundId, void* pos, s32 unk);
     void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) __asm__("FUN_00291078");
     void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_00290c98");
@@ -92,7 +92,7 @@ extern "C" {
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 
-    s32 FUN_002cea70(CWeapon* weap);
+    s32 CWeapon_IsTypeMelee(CWeapon* weap) __asm__("FUN_002cea70");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 IsPedInVehicle(CPed* ped) __asm__("FUN_00219d50");
     CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* ped) __asm__("FUN_002962d8");
@@ -1362,7 +1362,7 @@ void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) {
         f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
-        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
     }
     FUN_00154c38(0x50, pos, owner);
 }
@@ -1391,7 +1391,7 @@ void SpawnObjectDamageEffect10(f32 speed, CVectorPad* pos, s32 owner) {
         f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
-        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
     }
     FUN_00154c38(0x50, pos, owner);
 }
@@ -1420,7 +1420,7 @@ void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) {
         f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
-        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
     }
 }
 
@@ -1455,7 +1455,7 @@ void SpawnObjectDamageEffect2(f32 speed, CVectorPad* pos, s32 owner) {
         const f32 shade = RandFloat01() * 0.5f + 0.5f;
         const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
         u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
-        FUN_001e9078(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
     }
     FUN_00154c38(0x51, pos, owner);
 }
@@ -1484,7 +1484,7 @@ void SpawnObjectDamageEffect3(f32 speed, CVectorPad* pos, s32 owner) {
         const f32 shade = RandFloat01() * 0.5f + 0.5f;
         const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
         u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
-        FUN_001e9078(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
     }
     FUN_00154c38(0x51, pos, owner);
 }
@@ -1518,7 +1518,7 @@ void SpawnObjectDamageEffect5(f32 speed, CVectorPad* pos, s32 owner) {
 
         const f32 size = minSize + (maxSize - minSize) * RandFloat01();
         u32* color = &primaryColors[(D_00487ABC & 1) == 0 ? 1 : 0];
-        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
 
         if (i % 7 == 0) {
             secondaryColors.packed[0] = D_004B17A8[0];
@@ -1526,7 +1526,7 @@ void SpawnObjectDamageEffect5(f32 speed, CVectorPad* pos, s32 owner) {
             secondaryDir.x = dir.x * half;
             secondaryDir.y = dir.y * half;
             secondaryDir.z = dir.z * half;
-            FUN_001e9078(0.1f, 9, pos, &secondaryDir, 0,
+            CParticle_AddParticleColor(0.1f, 9, pos, &secondaryDir, 0,
                          &secondaryColors.colors[D_00487ABC & 3], rotation, 0, 1);
         }
     }
@@ -1559,7 +1559,7 @@ void SpawnObjectDamageEffect4(f32 speed, CVectorPad* pos, s32 owner) {
 
         const f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
-        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
     }
     FUN_00154c38(0x53, pos, owner);
 }
@@ -1586,7 +1586,7 @@ void SpawnObjectDamageEffect7(CVectorPad* pos, s32 owner) {
         const f32 shade = RandFloat01() * 0.25f + 0.5f;
         const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
         u32 color = channel | (channel << 8) | (channel << 16) | 0x80000000;
-        FUN_001e9078(0.1f, 0x16, pos, &dir, 0, &color, rotation, 0, flags);
+        CParticle_AddParticleColor(0.1f, 0x16, pos, &dir, 0, &color, rotation, 0, flags);
     }
     FUN_00154c38(0x28, pos, owner);
 }
@@ -1641,7 +1641,7 @@ void SpawnObjectDamageEffect8(CVectorPad* pos) {
     for (s32 i = 0; i < 12; i++) {
         u32 idx = (s32)((f32)i * 85.333336f) & 0x3FF;
         f32 c = D_0072D658[idx] * 0.1f;
-        f32 s = D_0072E658[idx] * 0.1f;
+        f32 s = CParticle_m_CosTable[idx] * 0.1f;
         CVectorPad vel(
             s * up.x + c * right.x,
             s * up.y + c * right.y,
@@ -1649,7 +1649,7 @@ void SpawnObjectDamageEffect8(CVectorPad* pos) {
         );
         u32 col = 0;
         f32 size = (2.0f - 1.5f) * RandFloat01() + 1.5f;
-        FUN_001e9078(size, 0x4F, pos, &vel, 0, &col, 0, 0, 0, 1000);
+        CParticle_AddParticleColor(size, 0x4F, pos, &vel, 0, &col, 0, 0, 0, 1000);
     }
     FUN_00154c38(0x27, pos, 0);
 }
@@ -2804,7 +2804,7 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00295290);
 extern "C" CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* ped) {
     s32 targetMode = 0;
     CWeapon* activeWeapon = &ped->m_Weapons[ped->m_nActiveWeaponSlot];
-    if (FUN_002cea70(activeWeapon) != 0) {
+    if (CWeapon_IsTypeMelee(activeWeapon) != 0) {
         targetMode = 2;
     }
 

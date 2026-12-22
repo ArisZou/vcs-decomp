@@ -131,7 +131,7 @@ extern "C" {
     extern u32 D_006F452C;
     extern u8 D_006F4CC0[];
     extern u8 D_0072A590[];
-    extern u8 D_0072A990[];
+    extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern s32 D_00740C08;
 
     f32 FUN_00109b90(void*, s32);
@@ -247,7 +247,7 @@ extern "C" {
     s32 FUN_002aa850(s32);
     void FUN_002bf0e0(void*);
     void FUN_002ce018(s32, s32, s32);
-    s32 FUN_002cea70(s32);
+    s32 CWeapon_IsTypeMelee(s32) __asm__("FUN_002cea70");
     void FUN_002e1140(s32, s32, s32, void*, s32, s32, s32, s32);
     s32 FUN_002ef5e8(void*, void*);
     void DMAudio_PlayOneShot(s32, u32, void*, s32, s32) __asm__("FUN_002fa458");
@@ -284,7 +284,7 @@ extern "C" {
     void FUN_00392f10(s32);
     void FUN_003aace0(s32);
     void FUN_003ae8f8(void*, s32, s32);
-    s32 FUN_003b5130(s32);
+    s32 CMenuManager_GetIsMenuActive(s32) __asm__("FUN_003b5130");
     void FUN_003bb3d8(s32, s32);
     void SetPedObjective(s32, s32, s32) __asm__("FUN_003bb670");
     s32 FUN_003c42c0(s32);
@@ -1451,7 +1451,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d38c8);
 s32 ScriptCmd_CheckGlobalFlag48A65C(u8* script) __asm__("FUN_002d3978");
 s32 ScriptCmd_CheckGlobalFlag48A65C(u8* script) {
     s32 entity = CMenuManager_GetInstance();
-    bool result = (FUN_003b5130(entity) == 0 && D_0048A65C == 0);
+    bool result = (CMenuManager_GetIsMenuActive(entity) == 0 && D_0048A65C == 0);
     UpdateCompareFlag(script, result);
     return 0;
 }
@@ -3679,7 +3679,7 @@ static inline CScriptParam* GetScriptParams() {
 
 static inline s32 ResolvePickupModel(s32 model) {
     if (model < 0) {
-        const CUsedObjectEntry* usedObjects = (const CUsedObjectEntry*)D_0072A990;
+        const CUsedObjectEntry* usedObjects = (const CUsedObjectEntry*)CTheScripts_UsedObjectArray;
         return usedObjects[-model].m_nModelIndex;
     }
     return model;

@@ -20,7 +20,7 @@ extern "C" {
     extern u32 D_0048A650;
     extern u32 D_004CD614;
     extern u8 D_004CD2D0;
-    extern void* D_0048F4F8;
+    extern void* pWorldLevel __asm__("D_0048F4F8");
     extern void* ms_pPedPool __asm__("D_00487A94");
     extern void* ms_pVehiclePool __asm__("D_00487A98");
     extern void* ms_pObjectPool __asm__("D_00487AA4");
@@ -517,10 +517,10 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_00437ae8();
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    FUN_0023b860(D_0048F4F8);
+    FUN_0023b860(pWorldLevel);
     FUN_003cc0d8(0);
     FUN_003cc0e0(1);
     FUN_003cc0e0(2);
@@ -721,10 +721,10 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_00437ae8();
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    FUN_0023b860(D_0048F4F8);
+    FUN_0023b860(pWorldLevel);
     FUN_003cc0d8(0);
     FUN_003cc0e0(1);
     FUN_003cc0e0(2);

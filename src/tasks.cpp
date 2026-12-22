@@ -84,7 +84,7 @@ extern "C" {
     extern s32 D_0048F370;
     extern s32 TheHud __asm__("D_0048F374");
     extern s32 gpMenuPrefs __asm__("D_0048F3D0");
-    extern s32 D_0048F4F8;
+    extern s32 pWorldLevel __asm__("D_0048F4F8");
     extern s32 D_0048F4FC;
     extern s32 gGameState __asm__("D_0048F820");
     extern s32 D_0048FB70;
@@ -386,7 +386,7 @@ extern "C" {
     u64 FUN_002c01f8(...);
     u64 DestroyRwMatrix(...) __asm__("FUN_002c04c8");
     u64 FUN_002c0f98(...);
-    u64 FUN_002cea70(...);
+    u64 CWeapon_IsTypeMelee(...) __asm__("FUN_002cea70");
     u64 FUN_002cea98(...);
     u64 FUN_002ceb08(...);
     void FUN_002d7850(...);
@@ -502,7 +502,7 @@ extern "C" {
     u64 FUN_003b42b8(...);
     u64 FUN_003b43b0(...);
     u64 FUN_003b43f0(...);
-    u64 FUN_003b5130(...);
+    u64 CMenuManager_GetIsMenuActive(...) __asm__("FUN_003b5130");
     void FUN_003b53f8(...);
     void FUN_003b6910(...);
     void FUN_003b7860(...);
@@ -2784,7 +2784,7 @@ u32 CanPedEngageTarget(TaskPed* ped, TaskPed* target)
   }
 
   TaskPedWeapon* weapon = &ped->weapons[ped->activeWeaponSlot];
-  if (FUN_002cea70((s32)weapon) != 1) {
+  if (CWeapon_IsTypeMelee((s32)weapon) != 1) {
     return 1;
   }
 
@@ -3525,10 +3525,10 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021afc8);
 u64 ScriptCmdCollect2AndDispatch(u64 script)
 {
   CRunningScript_CollectParameters(script, (s32)script + 0x10, 2, (u64)&ScriptParams);
-  if (D_0048F4F8 == 0) {
+  if (pWorldLevel == 0) {
     FUN_00471458(0);
   }
-  FUN_0023d570(D_0048F4F8, ScriptParams, D_0050DEFC);
+  FUN_0023d570(pWorldLevel, ScriptParams, D_0050DEFC);
   return 0;
 }
 #else
@@ -3547,10 +3547,10 @@ struct ScriptCondState {
 u64 ScriptCmdCheckCondition(s32 script)
 {
   ScriptCondState* state = (ScriptCondState*)script;
-  if (D_0048F4F8 == 0) {
+  if (pWorldLevel == 0) {
     FUN_00471458();
   }
-  s64 status = FUN_0023d050(D_0048F4F8);
+  s64 status = FUN_0023d050(pWorldLevel);
   bool cond = (state->notFlag == 0) ? (status != 0) : (status != 1);
 
   u16 logicalOp = state->logicalOp;
@@ -3576,10 +3576,10 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b068);
 u64 ScriptCmdCheckConditionAlt(s32 script)
 {
   ScriptCondState* state = (ScriptCondState*)script;
-  if (D_0048F4F8 == 0) {
+  if (pWorldLevel == 0) {
     FUN_00471458();
   }
-  s64 status = FUN_002419f8(D_0048F4F8);
+  s64 status = FUN_002419f8(pWorldLevel);
   bool cond = (state->notFlag == 0) ? (status != 0) : (status != 1);
 
   u16 logicalOp = state->logicalOp;
@@ -3780,10 +3780,10 @@ u64 ScriptCmdDispatchManager2Params(u64 script)
   CRunningScript_CollectParameters(script, (s32)script + 0x10, 2, 0x50def8);
   u32 arg0 = ScriptParams;
   u32 arg1 = D_0050DEFC;
-  if (D_0048F4F8 == 0) {
+  if (pWorldLevel == 0) {
     FUN_00471458();
   }
-  FUN_0023d3a0(D_0048F4F8, arg0, arg1);
+  FUN_0023d3a0(pWorldLevel, arg0, arg1);
   return 0;
 }
 #else
@@ -3795,10 +3795,10 @@ u64 ScriptCmdQueryManagerHandle(u64 script)
   s32 paramAddr = (s32)script + 0x10;
   CRunningScript_CollectParameters(script, paramAddr, 1, 0x50def8);
   u32 arg = ScriptParams;
-  if (D_0048F4F8 == 0) {
+  if (pWorldLevel == 0) {
     FUN_00471458();
   }
-  u64 result = FUN_0023d158(D_0048F4F8, arg);
+  u64 result = FUN_0023d158(pWorldLevel, arg);
   if ((s64)result >= 0) {
     result |= 0x1000000;
   }
@@ -3815,12 +3815,12 @@ u64 ScriptCmdQueryManagerValue(u64 script)
   s32 paramAddr = (s32)script + 0x10;
   CRunningScript_CollectParameters(script, paramAddr, 1, 0x50def8);
   u32 handle = ScriptParams;
-  if (D_0048F4F8 == 0) {
+  if (pWorldLevel == 0) {
     FUN_00471458();
   }
   u8 posOut[16];
   u32 valueOut[4];
-  FUN_0023d1f0(D_0048F4F8, handle, posOut, valueOut);
+  FUN_0023d1f0(pWorldLevel, handle, posOut, valueOut);
   ScriptParams = valueOut[0];
   CRunningScript_StoreParameters(script, paramAddr, 1);
   return 0;
@@ -3834,12 +3834,12 @@ u64 ScriptCmdQueryManagerVector(u64 script)
   s32 paramAddr = (s32)script + 0x10;
   CRunningScript_CollectParameters(script, paramAddr, 1, 0x50def8);
   u32 handle = ScriptParams;
-  if (D_0048F4F8 == 0) {
+  if (pWorldLevel == 0) {
     FUN_00471458();
   }
   u32 vecOut[3];
   u8 valueOut[16];
-  FUN_0023d1f0(D_0048F4F8, handle, vecOut, valueOut);
+  FUN_0023d1f0(pWorldLevel, handle, vecOut, valueOut);
   ScriptParams = vecOut[0];
   D_0050DEFC = vecOut[1];
   D_0050DF00 = vecOut[2];
@@ -4142,10 +4142,10 @@ void FlushTaskStreamingAndQueue(u64 unused0, u64 unused1) {
   (void)unused0;
   (void)unused1;
   CStreaming_LoadAllRequestedModels(0);
-  s32 streamState = D_0048F4F8;
+  s32 streamState = pWorldLevel;
   if (streamState == 0) {
     FUN_00471458();
-    streamState = D_0048F4F8;
+    streamState = pWorldLevel;
   }
   while (FUN_002419f8(streamState) == 0) {
     FUN_002411d0(streamState, 1);
@@ -4189,10 +4189,10 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c3a8);
 #endif
 void FUN_0021c408(u64 param_1, u64 param_2)
 {
-  if (D_0048F4F8 == 0) {
+  if (pWorldLevel == 0) {
     FUN_00471458();
   }
-  FUN_0023ce30(D_0048F4F8);
+  FUN_0023ce30(pWorldLevel);
   FUN_002bc730(param_1,param_2);
   return;
 }
@@ -4273,10 +4273,10 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
   FUN_00408028(FUN_0046e278());
   ResetTaskSubsystemsAndTimers();
   FUN_002209b8();
-  if (D_0048F4F8 == 0) {
+  if (pWorldLevel == 0) {
     FUN_00471458();
   }
-  FUN_0023ba70(D_0048F4F8);
+  FUN_0023ba70(pWorldLevel);
   if (D_0048FCB0 == 0) {
     FUN_00473e30();
   }
@@ -4533,7 +4533,7 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
   (void)unused1;
 
   u64 audioObj = CMenuManager_GetInstance();
-  if (FUN_003b5130(audioObj) != 0) {
+  if (CMenuManager_GetIsMenuActive(audioObj) != 0) {
     s32 activeAudio = CMenuManager_GetInstance();
     if (*(s32 *)(activeAudio + 0x58) == 0) {
       D_00486DE0 = 0;
@@ -4649,7 +4649,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
 
   if (D_00486E24 != 0.0f) {
     u64 audioObj = CMenuManager_GetInstance();
-    if (FUN_003b5130(audioObj) == 0) {
+    if (CMenuManager_GetIsMenuActive(audioObj) == 0) {
       bool allowPrompt = true;
       if (isWhiteFade) {
         allowPrompt = false;
@@ -4727,7 +4727,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       }
 
       u64 audioObj = CMenuManager_GetInstance();
-      if (FUN_003b5130(audioObj) != 0) {
+      if (CMenuManager_GetIsMenuActive(audioObj) != 0) {
         CRect_Init(0, 76.0f, 480.0f, 196.0f, colorBuf);
         SetRGBA(barColor, 0x32, 0x32, 0x32, 0xd2);
         CSprite2d_DrawRect(colorBuf, barColor, 1);
@@ -4739,7 +4739,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       Font_PrintString(D_00486E84, 0, (s32)(136.0f - (f32)(lineCount * lineHeight) * 0.5f));
 
       audioObj = CMenuManager_GetInstance();
-      if (FUN_003b5130(audioObj) != 0 && D_00486E34 == 1) {
+      if (CMenuManager_GetIsMenuActive(audioObj) != 0 && D_00486E34 == 1) {
         s32 activeAudio = CMenuManager_GetInstance();
         s32 audioState = *(s32 *)(activeAudio + 0x4c);
         if (audioState == 0 || audioState == 3) {
@@ -4773,7 +4773,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
     }
   } else {
     u64 audioObj = CMenuManager_GetInstance();
-    if (FUN_003b5130(audioObj) != 0 && (D_00486E34 == 0 || D_00486E34 == 3)) {
+    if (CMenuManager_GetIsMenuActive(audioObj) != 0 && (D_00486E34 == 0 || D_00486E34 == 3)) {
       audioObj = CMenuManager_GetInstance();
       FUN_003b6910(audioObj, D_00486E34);
       D_00486E34 = 1;
@@ -5308,7 +5308,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
   if (D_0048A654 == 0) {
     if ((D_00486E20 == 0) && (D_00486DE4 == 0)) {
       uVar2 = CMenuManager_GetInstance();
-      lVar3 = FUN_003b5130(uVar2);
+      lVar3 = CMenuManager_GetIsMenuActive(uVar2);
       if ((lVar3 == 0) && (lVar3 = FUN_00377418(0x6f44d0), lVar3 != 2)) {
         if ((D_004CD2E0 == 0) || (lVar3 = FUN_0040d478(), lVar3 != 0)) {
           SetupTaskCameraAndFade(*(u16 *)(gTimeCycle + 0x32bc),
@@ -5489,10 +5489,10 @@ void FUN_0021efb8(u64 _a0, u64 _a1)
                 iVar1 = FUN_00476770(0x520f90);
                 if ((0x12bff < 0xe6670U - iVar1) &&
                    (iVar1 = FUN_00476770(0x520f90), 0x12bff < 0xe6670U - iVar1)) {
-                  if (D_0048F4F8 == 0) {
+                  if (pWorldLevel == 0) {
                     FUN_00471458(0);
                   }
-                  FUN_0023e748(D_0048F4F8,2);
+                  FUN_0023e748(pWorldLevel,2);
                   if (D_0048F4FC == 0) {
                     FUN_004714a0();
                   }
@@ -5707,7 +5707,7 @@ void FUN_0021f7d8(u64 _a0, u64 _a1)
   u8 auStack_20 [16];
   
   uVar1 = CMenuManager_GetInstance();
-  lVar2 = FUN_003b5130(uVar1);
+  lVar2 = CMenuManager_GetIsMenuActive(uVar1);
   if (lVar2 != 0) {
     uVar1 = CMenuManager_GetInstance();
     FUN_003b53f8(uVar1);
@@ -5924,7 +5924,7 @@ void FUN_0021fb38(u64 param_1, s32 param_2)
   if ((*(u16 *)(iVar4 + 0x14) & 0x80) != 0) {
     iVar4 = *(s32 *)(iVar9 + 0x8c4);
     if (iVar4 == 0x10) {
-      lVar6 = FUN_002cea70(iVar9 + *(char *)(iVar9 + 0x789) * 0x1c + 0x574);
+      lVar6 = CWeapon_IsTypeMelee(iVar9 + *(char *)(iVar9 + 0x789) * 0x1c + 0x574);
       if (lVar6 == 0) goto LAB_0021fd38;
       iVar4 = *(s32 *)(iVar9 + 0x8c4);
     }
@@ -5977,7 +5977,7 @@ LAB_0021fd3c:
       iVar4 = *(s32 *)(iVar9 + 0x8c4);
     }
     if (iVar4 == 0x10) {
-      lVar6 = FUN_002cea70(iVar9 + *(char *)(iVar9 + 0x789) * 0x1c + 0x574);
+      lVar6 = CWeapon_IsTypeMelee(iVar9 + *(char *)(iVar9 + 0x789) * 0x1c + 0x574);
       if (lVar6 == 0) {
         return;
       }
@@ -6193,7 +6193,7 @@ LAB_0022029c:
     iVar2 = *(s32 *)(param_1 + 0x8cc);
   }
   else {
-    lVar4 = FUN_002cea70(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574);
+    lVar4 = CWeapon_IsTypeMelee(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574);
     if (lVar4 == 0) {
       *(u32 *)(param_1 + 0x6e4) = m_snTimeInMilliseconds;
       return;
@@ -6208,7 +6208,7 @@ LAB_0022029c:
       (s64)*(char *)(*(s32 *)(param_1 + 0x554) + 0x16)) {
     SetPedObjective(param_1,10,param_2);
     SetMoveState(param_1,4);
-    lVar4 = FUN_002cea70(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574);
+    lVar4 = CWeapon_IsTypeMelee(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574);
     if (lVar4 == 0) {
       return;
     }
@@ -6254,8 +6254,8 @@ LAB_00220558:
     }
   }
   if ((iVar6 == 2) ||
-     ((lVar4 = FUN_002cea70(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574), lVar4 == 0 &&
-      (lVar4 = FUN_002cea70(param_1 + *(char *)(param_1 + 0x789) * 0x1c + 0x574), lVar4 != 0)))) {
+     ((lVar4 = CWeapon_IsTypeMelee(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574), lVar4 == 0 &&
+      (lVar4 = CWeapon_IsTypeMelee(param_1 + *(char *)(param_1 + 0x789) * 0x1c + 0x574), lVar4 != 0)))) {
     SetPedObjective(param_1,10,param_2);
     SetMoveState(param_1,4);
     return;

@@ -701,10 +701,10 @@ extern u8 D_0072F8D0[];
 extern u8* D_004CD3C4;
 extern u8* D_004CD3C8;
 extern CMissionCleanup D_0050C970;
-extern u8 D_004E41E0[];
+extern u8 MusicManager[] __asm__("D_004E41E0");
 extern s32 D_004CD3E0;
 extern s32 D_004CD1CC;
-extern u8 D_0072A990[];
+extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
 extern s32 D_004CD3E4;
 extern const char D_004AE190[];
 extern const char D_004AE198[];
@@ -1118,7 +1118,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
     FUN_002539a8(&D_0050C970);
     FUN_00254440(reinterpret_cast<CUpsideDownCarCheck*>(D_0072F8A0));
     CStuckCarCheck_Init(reinterpret_cast<CStuckCarCheck*>(D_0050CB10));
-    FUN_0018c3d0(D_004E41E0);
+    FUN_0018c3d0(MusicManager);
     D_004CD3BD = 1;
     D_004CD3E0 = -1;
     D_004CD1CC = -1;
@@ -1126,7 +1126,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
     D_004CD3D4 = 0;
     D_004CD3D0 = 0;
 
-    tUsedObject* usedObjects = reinterpret_cast<tUsedObject*>(D_0072A990);
+    tUsedObject* usedObjects = reinterpret_cast<tUsedObject*>(CTheScripts_UsedObjectArray);
     for (s32 i = 0; i < 0x131; i++) {
         for (s32 j = 0x17; j >= 0; j--) {
             usedObjects[i].name[j] = 0;
@@ -1711,7 +1711,7 @@ void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 o
     }
     f32 minDist = radius + radius;
     CBuilding* best = NULL;
-    tUsedObject* usedObjects = reinterpret_cast<tUsedObject*>(D_0072A990);
+    tUsedObject* usedObjects = reinterpret_cast<tUsedObject*>(CTheScripts_UsedObjectArray);
     if (oldModel < 0) {
         oldModel = usedObjects[-oldModel].index;
     }

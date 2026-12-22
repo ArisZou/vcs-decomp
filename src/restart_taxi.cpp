@@ -158,8 +158,8 @@ extern "C" {
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern s32 D_004CD354;
 
-    extern s32 D_0048A974;
-    extern s32 D_0048A96C;
+    extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
+    extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
     extern CRadar* gRadar __asm__("D_0048F548");
     extern void* ms_pVehiclePool __asm__("D_00487A98");
 
@@ -220,7 +220,7 @@ extern "C" {
 
     s32 CStreaming_HasModelLoaded(s32) __asm__("FUN_003cba78");
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
-    CVehicle* FUN_001337f0(void*, s32, s32, s32);
+    CVehicle* CAutomobile_Construct(void*, s32, s32, s32) __asm__("FUN_001337f0");
     void CPlaceable_SetPosn(void*, f32, f32, f32) __asm__("FUN_00472688");
     void FUN_003a60c8(void*, f32);
     void FUN_00151a88(void*);
@@ -337,7 +337,7 @@ extern "C" {
     s32 FUN_0031f3b8(void*);
     void FUN_0031f3c0(void*, s32);
     void FUN_00174848(CPed*);
-    extern u8 D_004E41E0[];
+    extern u8 MusicManager[] __asm__("D_004E41E0");
     void FUN_00188a20(void*);
     void FUN_003cc0a8(const void*);
     s32 FUN_00346898(CBike*, s32);
@@ -412,7 +412,7 @@ extern "C" {
     void FUN_0036d5e8(CEntity*);
     void FUN_002cf818(CBike*, s32*);
     void FUN_00345078(CBike*, s32*);
-    s32 FUN_002852c0(CPad*);
+    s32 CPad_GetSteeringLeftRight(CPad*) __asm__("FUN_002852c0");
     f32 FUN_0023a948(CPed*, s32);
     f32 FUN_0023ab80(CPed*, s32);
     s32 FUN_002861d0(CPad*);
@@ -1524,7 +1524,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     FUN_0031f3c0(hud, FUN_0031f3b8(GetHud()));
     GetHud()->m_nVehicleState = 3;
     FUN_00174848(pPlayerPed);
-    FUN_00188a20(D_004E41E0);
+    FUN_00188a20(MusicManager);
     FUN_003cc0a8(&pos);
 }
 #else
@@ -1626,8 +1626,8 @@ void CGameLogic_ClearShortCut(void) {
     if (D_004CD358 != NULL) {
         if (D_004CD358->m_nVehicleCreatedBy == 2) {
             D_004CD358->m_nVehicleCreatedBy = 1;
-            D_0048A974--;
-            D_0048A96C++;
+            CCarCtrl_NumMissionCars--;
+            CCarCtrl_NumRandomCars++;
         }
         CRadar* radar = gRadar;
         if (radar == NULL) {
@@ -1656,7 +1656,7 @@ void CGameLogic_UpdateShortCut(void) {
             CStreaming_LoadAllRequestedModels(0);
             return;
         }
-        CVehicle* taxi = FUN_001337f0(CVehicle_NewFromPool(0x820), 0xb7, 1, 1);
+        CVehicle* taxi = CAutomobile_Construct(CVehicle_NewFromPool(0x820), 0xb7, 1, 1);
         D_004CD358 = taxi;
         if (taxi != NULL) {
             taxi->SetPosn(D_0050C010.x, D_0050C010.y, D_0050C010.z);
@@ -1665,8 +1665,8 @@ void CGameLogic_UpdateShortCut(void) {
             taxi->m_nFlags = (taxi->m_nFlags & ~0x1f0ULL) | 0x30ULL;
             taxi->AutoPilot.m_nCarMission = 0xb;
             taxi->AutoPilot.m_nCruiseSpeed = 0;
-            D_0048A974++;
-            D_0048A96C--;
+            CCarCtrl_NumMissionCars++;
+            CCarCtrl_NumRandomCars--;
             FUN_0025a428(&D_0050C010, taxi, 0);
             CWorld_Add(taxi);
             FUN_003e90e8(taxi);
@@ -1795,8 +1795,8 @@ void CGameLogic_UpdateShortCut(void) {
             FUN_0043b580(D_004CD358);
             if (D_004CD358->m_nVehicleCreatedBy == 2) {
                 D_004CD358->m_nVehicleCreatedBy = 1;
-                D_0048A974--;
-                D_0048A96C++;
+                CCarCtrl_NumMissionCars--;
+                CCarCtrl_NumRandomCars++;
             }
             D_004CD358 = NULL;
             D_004CD39D = SHORTCUT_NONE;
@@ -2519,9 +2519,9 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
             if (m_afWheelSuspHeights[0] == 1.0f && m_afWheelSuspHeights[1] == 1.0f &&
                 m_afWheelSuspHeights[2] == 1.0f && m_afWheelSuspHeights[3] == 1.0f) {
                 f32 vertTurn = DotProduct(m_vecMoveSpeed, GetUp());
-                if ((vertTurn < 0.04f && (f32)FUN_002852c0(pad) < 0.0f) ||
-                    (vertTurn > -0.04f && (f32)FUN_002852c0(pad) > 0.0f)) {
-                    f32 steerForce = (f32)FUN_002852c0(pad) * (ms_fTimeStep * 0.0078125f) * (m_fTurnMass * 0.002f);
+                if ((vertTurn < 0.04f && (f32)CPad_GetSteeringLeftRight(pad) < 0.0f) ||
+                    (vertTurn > -0.04f && (f32)CPad_GetSteeringLeftRight(pad) > 0.0f)) {
+                    f32 steerForce = (f32)CPad_GetSteeringLeftRight(pad) * (ms_fTimeStep * 0.0078125f) * (m_fTurnMass * 0.002f);
                     const CVectorPad& right = GetRight();
                     const CVectorPad& fwd = GetForward();
                     CPhysical_ApplyTurnForce(steerForce * right.x,

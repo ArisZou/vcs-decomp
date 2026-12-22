@@ -98,10 +98,10 @@ extern "C" {
     void FUN_003eee30(void* veh, void* atomic, s32 alpha);
     f32 FUN_00449d60(f32 val);
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001e9040");
-    void FUN_001e9078(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 frame, s32 lifeSpan = 0);
+    void CParticle_AddParticleColor(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 frame, s32 lifeSpan = 0) __asm__("FUN_001e9078");
     void* FUN_002bd178(s32 size);
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
-    s32 FUN_002852c0(void* pad);
+    s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     void FUN_0035aeb8(u16* p, void* veh);
     u32 FUN_001ce738(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha);
     u32 FUN_00408058(void);
@@ -221,7 +221,7 @@ extern u8 D_006F3F20[];
 extern u32 D_00481A08;
 extern u32 D_00481A0C;
 extern u32 D_0048A16C;
-extern u8 D_004CDA08[];
+extern u8 SampleManager[] __asm__("D_004CDA08");
 extern void** ms_modelInfoPtrs __asm__("D_00486518");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern void* D_00486838;
@@ -1520,7 +1520,7 @@ void CAutomobile::dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos
         s32 frame = (s32)((FUN_00443bc8(FUN_00408058(), 4) << 1) >> 32);
         s32 rot = (s32)((FUN_00443bc8(FUN_00408058(), 0x50) << 1) >> 32) - 0x28;
         f32 size = GetRandomNumberInRange(0.02f, 0.08f);
-        FUN_001e9078(size, 0x3E, pos, &debrisVel, 0, &col, rot, 0, frame);
+        CParticle_AddParticleColor(size, 0x3E, pos, &debrisVel, 0, &col, rot, 0, frame);
     }
 }
 
@@ -2555,11 +2555,11 @@ void CAutomobile_DrownOccupants(CAutomobile* self) {
         if (*reinterpret_cast<s32*>(driverBytes + 0x8A4) != PED_STATE_DIE_DROWNING &&
             (IsPedPlayer(driver) != 0 || !self->m_bWaterTight)) {
             if (*reinterpret_cast<f32*>(driverBytes + 0x4E4) < 30.0f) {
-                s32 newVal = D_004CDA08[8] - 8;
+                s32 newVal = SampleManager[8] - 8;
                 if (newVal < 0) {
                     newVal = 0;
                 }
-                FUN_0010e320(reinterpret_cast<u32>(D_004CDA08), static_cast<u8>(newVal));
+                FUN_0010e320(reinterpret_cast<u32>(SampleManager), static_cast<u8>(newVal));
             }
             FUN_001d7940(ms_fTimeStep, driver, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
         }
@@ -2585,11 +2585,11 @@ extern "C" void FUN_00139ed8(CAutomobile* self) {
         if (*(s32*)(*(u8**)((u8*)self + 0x384) + 0x8A4) != 0x10 &&
             (IsPedPlayer(*(u8**)((u8*)self + 0x384)) != 0 || !(self->m_nFlags268 & 0x20000ULL))) {
             if (*(f32*)(*(u8**)((u8*)self + 0x384) + 0x4E4) < 30.0f) {
-                s32 val = D_004CDA08[8] - 8;
+                s32 val = SampleManager[8] - 8;
                 if (val < 0) {
                     val = 0;
                 }
-                FUN_0010e320((u32)D_004CDA08, (u8)val);
+                FUN_0010e320((u32)SampleManager, (u8)val);
             }
             FUN_001d7940(ms_fTimeStep, *(u8**)((u8*)self + 0x384), 0, 0x2E, 0, 0, 0);
         }
@@ -3969,7 +3969,7 @@ void CAutomobile::ProcessControl(void) {
             smokePos = m_matrix * smokePos;
             CVectorPad zero(0.0f, 0.0f, 0.0f);
             u32 color = 0xFF545454;
-            FUN_001e9078(0.7f, 0x37, &smokePos, &zero, 0, &color, 0, 0, 0, 3000);
+            CParticle_AddParticleColor(0.7f, 0x37, &smokePos, &zero, 0, &color, 0, 0, 0, 3000);
             CVectorPad pos = m_matrix.pos;
             s32 hit = CWorld_TestSphereAgainstWorld(10.0f, &pos, this, 1, 0, 0, 0, 0, 0, 0, 0);
             if ((hit != 0 || pos.z < 6.0f) && (m_nFlags & (1ULL << 21)) == 0) {
@@ -4331,7 +4331,7 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
         u32 col = 0xFF328A6E;
         for (s32 i = 0; i < 4; i++) {
             dir.z = GetRandomNumberInRange(0.03f, 0.06f);
-            FUN_001e9078(GetRandomNumberInRange(0.02f, 0.1f), PARTICLE_WHEEL_DIRT,
+            CParticle_AddParticleColor(GetRandomNumberInRange(0.02f, 0.1f), PARTICLE_WHEEL_DIRT,
                          &pos, &dir, 0, &col, 0, 0, 0);
         }
         return 0;
@@ -4344,7 +4344,7 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
         u32 col = 0xFF404040;
         for (s32 i = 0; i < 4; i++) {
             dir.z = GetRandomNumberInRange(0.03f, 0.06f);
-            FUN_001e9078(GetRandomNumberInRange(0.04f, 0.09f), PARTICLE_WHEEL_DIRT,
+            CParticle_AddParticleColor(GetRandomNumberInRange(0.04f, 0.09f), PARTICLE_WHEEL_DIRT,
                          &pos, &dir, 0, &col, 0, 0, 0);
         }
         return 1;
@@ -4357,7 +4357,7 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
         u32 col = 0xFF102040;
         for (s32 i = 0; i < 4; i++) {
             dir.z = GetRandomNumberInRange(0.03f, 0.06f);
-            FUN_001e9078(GetRandomNumberInRange(0.02f, 0.06f), PARTICLE_WHEEL_DIRT,
+            CParticle_AddParticleColor(GetRandomNumberInRange(0.02f, 0.06f), PARTICLE_WHEEL_DIRT,
                          &pos, &dir, 0, &col, 0, 0, 0);
         }
         return 0;
@@ -4380,7 +4380,7 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
                 f32 vz = m_vecFrictionMoveSpeed.z;
                 f32 size = sqrtf_ee(vx * vx + vy * vy + vz * vz) * 2.0f;
                 dir.z = GetRandomNumberInRange(0.02f, 0.055f);
-                FUN_001e9078(size, PARTICLE_SAND, &pos, &dir, 0, &col, 0, 0, 0);
+                CParticle_AddParticleColor(size, PARTICLE_SAND, &pos, &dir, 0, &col, 0, 0, 0);
             }
         }
         return 0;
@@ -4399,7 +4399,7 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
             vel.x = 0.0f;
             vel.y = 0.0f;
             vel.z = GetRandomNumberInRange(0.005f, 0.04f);
-            FUN_001e9078(GetRandomNumberInRange(0.1f, 0.5f), PARTICLE_WATERSPRAY,
+            CParticle_AddParticleColor(GetRandomNumberInRange(0.1f, 0.5f), PARTICLE_WATERSPRAY,
                          &sprayPos, &vel, 0, &col, 0, 0, 0);
         }
         return 0;
@@ -5451,14 +5451,14 @@ afterLights:
             mat.m_matrix.RotateY(-HALF_PI);
             if ((CTimer::GetFrameCounter() + 3) & 1) {
                 CVectorPad vel = m_vecFrictionMoveSpeed * 0.5f + GetRight() * 0.1f;
-                FUN_001e9078(0.4f, 0x1F, &m_aWheelColPoints[3].m_vecPosition, &vel, 0,
+                CParticle_AddParticleColor(0.4f, 0x1F, &m_aWheelColPoints[3].m_vecPosition, &vel, 0,
                              &hoverParticleCol, 0, 0, 0);
             } else {
                 CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f + GetRight() * 0.15f +
                                  CVectorPad(0.0f, 0.0f, 0.1f);
                 s32 rot = (s32)(FUN_004080b8() * 10.0f);
                 s32 ang = (s32)(FUN_004080b8() * 90.0f);
-                FUN_001e9078(0.15f, 0x2C, &m_aWheelColPoints[3].m_vecPosition, &vel, 0,
+                CParticle_AddParticleColor(0.15f, 0x2C, &m_aWheelColPoints[3].m_vecPosition, &vel, 0,
                              &hoverParticleCol, rot, ang, 1);
             }
         } else {
@@ -5495,14 +5495,14 @@ afterLights:
             mat.m_matrix.RotateY(HALF_PI);
             if ((CTimer::GetFrameCounter() + 1) & 1) {
                 CVectorPad vel = m_vecFrictionMoveSpeed * 0.5f - GetRight() * 0.1f;
-                FUN_001e9078(0.4f, 0x1F, &m_aWheelColPoints[1].m_vecPosition, &vel, 0,
+                CParticle_AddParticleColor(0.4f, 0x1F, &m_aWheelColPoints[1].m_vecPosition, &vel, 0,
                              &hoverParticleCol, 0, 0, 0);
             } else {
                 CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f - GetRight() * 0.15f +
                                  CVectorPad(0.0f, 0.0f, 0.1f);
                 s32 rot = (s32)(FUN_004080b8() * 10.0f);
                 s32 ang = (s32)(FUN_004080b8() * 90.0f);
-                FUN_001e9078(0.15f, 0x2C, &m_aWheelColPoints[1].m_vecPosition, &vel, 0,
+                CParticle_AddParticleColor(0.15f, 0x2C, &m_aWheelColPoints[1].m_vecPosition, &vel, 0,
                              &hoverParticleCol, rot, ang, 1);
             }
         } else {
@@ -5658,14 +5658,14 @@ afterLights:
                     mat.m_matrix.RotateY(-HALF_PI);
                     if ((CTimer::GetFrameCounter() + 2) & 1) {
                         CVectorPad vel = m_vecFrictionMoveSpeed * 0.5f + GetRight() * 0.1f;
-                        FUN_001e9078(0.4f, 0x1F, &m_aWheelColPoints[2].m_vecPosition, &vel, 0,
+                        CParticle_AddParticleColor(0.4f, 0x1F, &m_aWheelColPoints[2].m_vecPosition, &vel, 0,
                                      &hoverParticleCol, 0, 0, 0);
                     } else {
                         CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f + GetRight() * 0.15f +
                                          CVectorPad(0.0f, 0.0f, 0.1f);
                         s32 rot = (s32)(FUN_004080b8() * 10.0f);
                         s32 ang = (s32)(FUN_004080b8() * 90.0f);
-                        FUN_001e9078(0.15f, 0x2C, &m_aWheelColPoints[2].m_vecPosition, &vel, 0,
+                        CParticle_AddParticleColor(0.15f, 0x2C, &m_aWheelColPoints[2].m_vecPosition, &vel, 0,
                                      &hoverParticleCol, rot, ang, 1);
                     }
                 } else {
@@ -5707,14 +5707,14 @@ afterLights:
                     mat.m_matrix.RotateY(HALF_PI);
                     if ((CTimer::GetFrameCounter() + 0) & 1) {
                         CVectorPad vel = m_vecFrictionMoveSpeed * 0.5f - GetRight() * 0.1f;
-                        FUN_001e9078(0.4f, 0x1F, &m_aWheelColPoints[0].m_vecPosition, &vel, 0,
+                        CParticle_AddParticleColor(0.4f, 0x1F, &m_aWheelColPoints[0].m_vecPosition, &vel, 0,
                                      &hoverParticleCol, 0, 0, 0);
                     } else {
                         CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f - GetRight() * 0.15f +
                                          CVectorPad(0.0f, 0.0f, 0.1f);
                         s32 rot = (s32)(FUN_004080b8() * 10.0f);
                         s32 ang = (s32)(FUN_004080b8() * 90.0f);
-                        FUN_001e9078(0.15f, 0x2C, &m_aWheelColPoints[0].m_vecPosition, &vel, 0,
+                        CParticle_AddParticleColor(0.15f, 0x2C, &m_aWheelColPoints[0].m_vecPosition, &vel, 0,
                                      &hoverParticleCol, rot, ang, 1);
                     }
                 } else {
@@ -7207,7 +7207,7 @@ void CAutomobile::TankControl(void) {
             zero.y = 0.0f;
             zero.z = 0.0f;
             zero.pad = 0.0f;
-            FUN_001e9078(0.1f, 0x35, &pos, &zero, 0, &black, 0, 0, 0);
+            CParticle_AddParticleColor(0.1f, 0x35, &pos, &zero, 0, &black, 0, 0, 0);
         }
 
         CVectorPad shotDir = point2 - point1;
@@ -7223,7 +7223,7 @@ void CAutomobile::TankControl(void) {
             vel.pad = 0.0f;
             f32 r2 = FUN_004080b8();
             f32 size = (1.0f + 0.5f * r2) * t;
-            FUN_001e9078(size, 0x12, &pos, &vel, 0, &black, 0, 0, 3);
+            CParticle_AddParticleColor(size, 0x12, &pos, &vel, 0, &black, 0, 0, 3);
         }
 
         CVectorPad zeroDir;
@@ -7238,11 +7238,11 @@ void CAutomobile::TankControl(void) {
             flashPos.x += 5.0f * m_vecFrictionMoveSpeed.x;
             flashPos.y += 5.0f * m_vecFrictionMoveSpeed.y;
         }
-        FUN_001e9078(0.4f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
+        CParticle_AddParticleColor(0.4f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
         flashPos += 0.3f * shotDir;
-        FUN_001e9078(0.2f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
+        CParticle_AddParticleColor(0.2f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
         flashPos += 0.1f * shotDir;
-        FUN_001e9078(0.15f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
+        CParticle_AddParticleColor(0.15f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
     }
 
     RwFrame* frame = static_cast<RwFrame*>(m_aCarNodes[CAR_WINDSCREEN]);
@@ -7895,7 +7895,7 @@ void CAutomobile::ProcessBoatPropulsion(void) {
         turnScale = 1.0f;
     }
     f32 turnFactor = boatHandling[1] * (m_fTurnMass * 0.0001f) * turnScale;
-    s32 steerInput = FUN_002852c0(GetPad(0));
+    s32 steerInput = CPad_GetSteeringLeftRight(GetPad(0));
     f32 steerForce = dirSign * 0.0078125f * (f32)steerInput * ms_fTimeStep * turnFactor;
 
     CVectorPad turnForce;
@@ -7943,7 +7943,7 @@ void CAutomobile::ProcessBoatPropulsion(void) {
 
         s32 rot1 = (s32)(FUN_004080b8() * 5.0f);
         s32 ang1 = (s32)(FUN_004080b8() * 90.0f);
-        FUN_001e9078(1.25f, 0x2D, &pos, &vel, 0, &col, rot1, ang1, 1, 500);
+        CParticle_AddParticleColor(1.25f, 0x2D, &pos, &vel, 0, &col, rot1, ang1, 1, 500);
 
         CVectorPad vel2;
         vel2.x = vel.x * 0.75f;
@@ -7952,7 +7952,7 @@ void CAutomobile::ProcessBoatPropulsion(void) {
 
         s32 rot2 = (s32)(FUN_004080b8() * 30.0f);
         s32 ang2 = (s32)(FUN_004080b8() * 45.0f);
-        FUN_001e9078(0.5f, 0x2C, &pos, &vel2, 0, &col, rot2, ang2, 3, 500);
+        CParticle_AddParticleColor(0.5f, 0x2C, &pos, &vel2, 0, &col, rot2, ang2, 3, 500);
     }
 }
 #else

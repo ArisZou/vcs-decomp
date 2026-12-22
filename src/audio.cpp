@@ -2,7 +2,7 @@
 
 extern "C" {
     extern u8 AudioManager[] __asm__("D_00514A90");
-    extern u8 D_004E41E0[];
+    extern u8 MusicManager[] __asm__("D_004E41E0");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 D_00481900;
     extern u8 D_0051B0C8;
@@ -202,15 +202,15 @@ INCLUDE_ASM("asm/nonmatchings/audio", FUN_002fa808);
 #endif
 
 void FUN_002fa870(void* self, u8 arg) {
-    FUN_0018b638(D_004E41E0, arg);
+    FUN_0018b638(MusicManager, arg);
 }
 
 void FUN_002fa898(void* self, u8 a, u8 b, u8 c) {
-    FUN_0018b530(D_004E41E0, a, b, c);
+    FUN_0018b530(MusicManager, a, b, c);
 }
 
 void FUN_002fa8c8(void* self) {
-    FUN_0018b610(D_004E41E0);
+    FUN_0018b610(MusicManager);
 }
 
 void FUN_002fa8e8(void* self, s32 arg) {
@@ -218,19 +218,19 @@ void FUN_002fa8e8(void* self, s32 arg) {
 }
 
 void FUN_002fa908(void* self, u8 arg) {
-    FUN_001891a0(D_004E41E0, arg);
+    FUN_001891a0(MusicManager, arg);
 }
 
 void FUN_002fa930(void* self, u8 arg) {
-    FUN_0018b358(D_004E41E0, arg);
+    FUN_0018b358(MusicManager, arg);
 }
 
 void FUN_002fa958(void* self) {
-    FUN_0018b450(D_004E41E0);
+    FUN_0018b450(MusicManager);
 }
 
 void FUN_002fa978(void* self) {
-    FUN_0018b4b8(D_004E41E0);
+    FUN_0018b4b8(MusicManager);
 }
 
 void FUN_002fa998(void* self, u8 slot, const char* name) {
@@ -343,27 +343,27 @@ __asm__(
 );
 
 void FUN_002fac20(void* self) {
-    FUN_00188f98(D_004E41E0);
+    FUN_00188f98(MusicManager);
 }
 
 void FUN_002fac40(void* self, u32 radio) {
-    FUN_001890c0(D_004E41E0, radio);
+    FUN_001890c0(MusicManager, radio);
 }
 
 void FUN_002fac60(void* self, u8 track) {
-    FUN_00188f18(D_004E41E0, track);
+    FUN_00188f18(MusicManager, track);
 }
 
 void FUN_002fac88(void* self, u8 isStartGame) {
-    FUN_00189078(D_004E41E0, isStartGame);
+    FUN_00189078(MusicManager, isStartGame);
 }
 
 void* FUN_002facb0(void* self) {
-    return FUN_0018bb38(D_004E41E0);
+    return FUN_0018bb38(MusicManager);
 }
 
 u32 FUN_002facd0(void* self, u32 station) {
-    return FUN_0018bb50(D_004E41E0, station);
+    return FUN_0018bb50(MusicManager, station);
 }
 
 void FUN_002facf0(void* self, void* ped, u8 status) {
@@ -403,7 +403,7 @@ s32 FUN_002fadf0(void* self) {
 }
 
 void FUN_002fae10(void* self) {
-    FUN_00188f80(D_004E41E0);
+    FUN_00188f80(MusicManager);
 }
 
 s32 FUN_002fae30(void* self, s32 val) {

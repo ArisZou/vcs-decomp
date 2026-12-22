@@ -37,11 +37,11 @@ extern u8 D_004E4910[];
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern s32 CGame_currArea __asm__("D_00489F7C");
 extern u8 D_0048A994;
-extern s32 D_0048A96C;
+extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
 extern f32 D_0048A968;
 extern s32 D_0048A970;
-extern s32 D_0048A974;
-extern s32 D_0048A978;
+extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
+extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
 extern s32 D_0048A97C;
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
 extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
@@ -249,7 +249,7 @@ void* FUN_002bd520(void* fireMgr, CVectorPad* pos, f32* pDist, s32 b);
 s32 FUN_00267928(f32 x, f32 y, f32 fx, f32 fy, f32 maxDist, f32 minDist, void* pathFind, s32 type, CVector* outPos, s32* outNode1, s32* outNode2, f32* outT, s32 a, s32 b);
 void FUN_00195380(f32 radius, CVector* pos, s32 a, s16* outCount, s32 maxCount, s32 b, s32 c, s32 d, s32 e);
 void* FUN_003e68e0(s32 size);
-u8* FUN_001337f0(void* mem, s32 mi, s32 a, s32 b);
+u8* CAutomobile_Construct(void* mem, s32 mi, s32 a, s32 b) __asm__("FUN_001337f0");
 s32 FUN_0043b858(u8* veh, CVectorPad* pos, s32 unused);
 f32 FUN_003c4b08(u8* ent);
 void FUN_0018f8f8(u8* ent);
@@ -379,7 +379,7 @@ void CCarCtrl_GenerateRandomCars(void) {
         D_0048A994 = 2;
         return;
     }
-    if (D_0048A96C < 30) {
+    if (CCarCtrl_NumRandomCars < 30) {
         if (D_0048A994 == 0) {
             for (s32 i = 0; i < 6; i++) {
                 CCarCtrl_GenerateOneRandomCar();
@@ -428,10 +428,10 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     FUN_00368260(TheZones, &playerPos, zoneFreqs);
     f32 density = (f32)(s32)((f32)zoneFreqs[0] * player->m_fRoadDensity);
     player->m_nTrafficMultiplier = (s16)(s32)density;
-    if ((f32)((s32)density & 0xFFFF) * D_0048A968 * D_0048A680 <= (f32)D_0048A96C) {
+    if ((f32)((s32)density & 0xFFFF) * D_0048A968 * D_0048A680 <= (f32)CCarCtrl_NumRandomCars) {
         return;
     }
-    if (D_0048A9A8 <= D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty) {
+    if (D_0048A9A8 <= CCarCtrl_NumRandomCars + D_0048A970 + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty) {
         return;
     }
     if (FUN_002bc1a8(GetMainHeap()) < 0x19000) {
@@ -683,7 +683,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 1) {
         vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(FUN_003e68e0(0x4A0), model, 1));
     } else {
-        vehicle = reinterpret_cast<CVehicle*>(FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1));
+        vehicle = reinterpret_cast<CVehicle*>(CAutomobile_Construct(FUN_003e68e0(0x820), model, 1, 1));
     }
     u8* veh = reinterpret_cast<u8*>(vehicle);
 
@@ -2720,10 +2720,10 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00437408);
 void CCarCtrl_Init(void) {
     D_0048A994 = 2;
     D_0048A968 = 1.0f;
-    D_0048A96C = 0;
+    CCarCtrl_NumRandomCars = 0;
     D_0048A970 = 0;
-    D_0048A974 = 0;
-    D_0048A978 = 0;
+    CCarCtrl_NumMissionCars = 0;
+    CCarCtrl_NumParkedCars = 0;
     D_0048A97C = 0;
     CCarCtrl_NumAmbulancesOnDuty = 0;
     CCarCtrl_NumFiretrucksOnDuty = 0;
@@ -2746,10 +2746,10 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004379e0);
 
 #ifdef NON_MATCHING
 void CCarCtrl_ReInit(void) {
-    D_0048A96C = 0;
+    CCarCtrl_NumRandomCars = 0;
     D_0048A970 = 0;
-    D_0048A974 = 0;
-    D_0048A978 = 0;
+    CCarCtrl_NumMissionCars = 0;
+    CCarCtrl_NumParkedCars = 0;
     D_0048A97C = 0;
     CCarCtrl_NumAmbulancesOnDuty = 0;
     CCarCtrl_NumFiretrucksOnDuty = 0;
@@ -4247,7 +4247,7 @@ void CCarCtrl_GenerateEmergencyServicesCar(void) {
     if (pPlayerPed->m_nWantedLevel < 4 &&
         CGame_currArea == 0 &&
         TheCamera_m_WideScreenOn == 0 &&
-        D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty <= D_0048A9A8) {
+        CCarCtrl_NumRandomCars + D_0048A970 + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty <= D_0048A9A8) {
         if (CCarCtrl_NumAmbulancesOnDuty == 0 && D_0048A61C != 0) {
             if (CAccidentManager_CountActiveAccidents(D_00716600) < 2) {
                 if (CStreaming_HasModelLoaded(0xE3) == 0) {
@@ -4437,13 +4437,13 @@ void CCarCtrl_UpdateCarCount(CVehicle* pVehicle, bool bRemove) {
             if (pVehicle->m_bIsLawEnforcer) {
                 D_0048A970++;
             }
-            D_0048A96C++;
+            CCarCtrl_NumRandomCars++;
             break;
         case MISSION_VEHICLE:
-            D_0048A974++;
+            CCarCtrl_NumMissionCars++;
             break;
         case PARKED_VEHICLE:
-            D_0048A978++;
+            CCarCtrl_NumParkedCars++;
             break;
         case PERMANENT_VEHICLE:
             D_0048A97C++;
@@ -4458,21 +4458,21 @@ void CCarCtrl_UpdateCarCount(CVehicle* pVehicle, bool bRemove) {
                     D_0048A970 = 0;
                 }
             }
-            D_0048A96C--;
-            if (D_0048A96C < 0) {
-                D_0048A96C = 0;
+            CCarCtrl_NumRandomCars--;
+            if (CCarCtrl_NumRandomCars < 0) {
+                CCarCtrl_NumRandomCars = 0;
             }
             break;
         case MISSION_VEHICLE:
-            D_0048A974--;
-            if (D_0048A974 < 0) {
-                D_0048A974 = 0;
+            CCarCtrl_NumMissionCars--;
+            if (CCarCtrl_NumMissionCars < 0) {
+                CCarCtrl_NumMissionCars = 0;
             }
             break;
         case PARKED_VEHICLE:
-            D_0048A978--;
-            if (D_0048A978 < 0) {
-                D_0048A978 = 0;
+            CCarCtrl_NumParkedCars--;
+            if (CCarCtrl_NumParkedCars < 0) {
+                CCarCtrl_NumParkedCars = 0;
             }
             break;
         case PERMANENT_VEHICLE:

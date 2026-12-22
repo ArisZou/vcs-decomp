@@ -68,9 +68,9 @@ extern "C" {
     extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 D_0048A5D0;
     extern f32 D_0048A5D8[];
-    extern s32 D_0048A96C;
-    extern s32 D_0048A974;
-    extern s32 D_0048A978;
+    extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
+    extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
+    extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
     extern s32 gAnimManager __asm__("D_0048F048");
     extern s32 gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 gGameState __asm__("D_0048F820");
@@ -375,7 +375,7 @@ extern "C" {
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void FUN_00470f88(void*);
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
-    void FUN_00471070(void*, s32, void*);
+    void InitFXString(void*, s32, void*) __asm__("FUN_00471070");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void* CPedPool_GetAt(s32*, s32) __asm__("FUN_00471788");
     void* CVehiclePool_GetAt(s32*, s32) __asm__("FUN_004717d0");
@@ -1945,7 +1945,7 @@ GaragesNode* GaragesNode_Init(GaragesNode* node) {
     node->unk30 = 0;
     node->unk34 = 0;
     node->vtable = D_00491EB8;
-    FUN_00471070(node->label, 0x4C7AE0, scratch);
+    InitFXString(node->label, 0x4C7AE0, scratch);
     node->unk48 = 0;
     node->unk4C = 0;
     SetRGBA(&node->color, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -2253,7 +2253,7 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
         FUN_003e29f8(str1, 0xB4, 0);
         s32 typeAttr = FUN_00387e40(eventNode, str1[0]);
         FreeStr(str1);
-        FUN_00471070(str1, typeAttr, dummy);
+        InitFXString(str1, typeAttr, dummy);
         s32 listIndex = FUN_003e15e0(str1);
         FreeStr(str1);
         FUN_003e29f8(str1, 0x8F, 0);
@@ -2261,12 +2261,12 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
         FreeStr(str1);
         if (child != 0) {
             do {
-                FUN_00471070(str1, 0x4C7AE0, dummy);
-                FUN_00471070(str2, 0x4C7AE0, dummy);
+                InitFXString(str1, 0x4C7AE0, dummy);
+                InitFXString(str2, 0x4C7AE0, dummy);
                 FUN_003e29f8(tmp, 0xAD, 0);
                 s32 idAttr = FUN_00387e40(child, tmp[0]);
                 FreeStr(tmp);
-                FUN_00471070(tmp, idAttr, dummy);
+                InitFXString(tmp, idAttr, dummy);
                 s32 itemId = FUN_003e1870(tmp);
                 FreeStr(tmp);
                 s32 label1 = FUN_00387e40(child, (const void*)0x4C7B60);
@@ -2297,13 +2297,13 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
         s32 keyAttr = FUN_00387e40(textNode, str1[0]);
         FreeStr(str1);
         if (keyAttr != 0) {
-            FUN_00471070(str1, keyAttr, dummy);
+            InitFXString(str1, keyAttr, dummy);
             node->unk2C = FUN_003e20a0(str1);
             FreeStr(str1);
         }
         s32 subAttr = FUN_00387e40(textNode, (const void*)0x4C7B70);
         if (subAttr != 0) {
-            FUN_00471070(str1, subAttr, dummy);
+            InitFXString(str1, subAttr, dummy);
             node->unk30 = FUN_003e26d8(str1);
             FreeStr(str1);
         }
@@ -2333,7 +2333,7 @@ s32 GaragesNode_LoadFromXml(GaragesNode* node, s32 xmlRoot) {
         s32 valAttr = FUN_00387e40(labelNode, str1[0]);
         FreeStr(str1);
         if (valAttr != 0) {
-            FUN_00471070(str1, valAttr, dummy);
+            InitFXString(str1, valAttr, dummy);
             AssignCStr((u8**)node->label, (const char*)str1[0]);
             FreeStr(str1);
         }
@@ -2979,8 +2979,8 @@ s32 Script_StoreCarCharIsIn(u8* script) {
             if (oldVeh->status.info.createdBy == 2 && D_004CD3BD != 0) {
                 oldVeh->status.info.createdBy = 1;
                 oldVeh->status.flags &= ~0x80000000000ULL;
-                D_0048A96C++;
-                D_0048A974--;
+                CCarCtrl_NumRandomCars++;
+                CCarCtrl_NumMissionCars--;
                 FUN_00253de0(D_0050C970, D_004CD3C0, 1, script, 0);
             }
         }
@@ -2990,15 +2990,15 @@ s32 Script_StoreCarCharIsIn(u8* script) {
             D_004CD3BD = 0;
         } else if (createdBy == 1) {
             veh->status.info.createdBy = 2;
-            D_0048A96C--;
+            CCarCtrl_NumRandomCars--;
             D_004CD3BD = 1;
-            D_0048A974++;
+            CCarCtrl_NumMissionCars++;
             FUN_00253d80(reinterpret_cast<s32>(D_0050C970), D_004CD3C0, 1, script);
         } else if (createdBy == 3) {
             veh->status.info.createdBy = 2;
-            D_0048A978--;
+            CCarCtrl_NumParkedCars--;
             D_004CD3BD = 1;
-            D_0048A974++;
+            CCarCtrl_NumMissionCars++;
             FUN_00253d80(reinterpret_cast<s32>(D_0050C970), D_004CD3C0, 1, script);
         }
     }

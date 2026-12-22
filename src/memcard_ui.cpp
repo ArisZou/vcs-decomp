@@ -34,7 +34,7 @@ void  FUN_003b7898(void* self, s32 val);
 s32   FUN_0045d980(const char* a, const char* b, s32 len);
 void* FUN_003ce150(void* page, void* str);
 s32   FUN_003ce068(void* elem, const char* name, s32 val);
-void  FUN_00471070(void* out, const char* lit, void* tmp);
+void  InitFXString(void* out, const char* lit, void* tmp) __asm__("FUN_00471070");
 void  FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void  StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
 void  FUN_001074a8(void);
@@ -91,7 +91,7 @@ s32 FUN_00316028(void* param_1) {
     u8 tmp[16];
 
     if (FUN_0045d980(*(const char**)((u8*)param_1 + 4), D_004B59C0, 0x14) == 0) {
-        FUN_00471070(str, D_004B59D8, tmp);
+        InitFXString(str, D_004B59D8, tmp);
         void* page = FUN_003b5960(CMenuManager_GetInstance(), D_004B59C0);
         void* elem = FUN_003ce150(page, str);
         bool bVar4;

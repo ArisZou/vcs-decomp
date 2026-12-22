@@ -11,7 +11,7 @@ extern "C" {
     extern f32 D_0048A4B8;
     extern s32 D_0048F048;
 
-    void FUN_001337f0(void* self, s32 modelIndex, u8 createdBy, s32 unk);
+    void CAutomobile_Construct(void* self, s32 modelIndex, u8 createdBy, s32 unk) __asm__("FUN_001337f0");
     void FUN_003e5fa8(void* door);
     void FUN_003e5fd0(void* door, s32 inChrg);
     void FUN_001344d0(void* self, s32 inChrg);

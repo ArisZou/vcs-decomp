@@ -175,7 +175,7 @@ extern "C" {
     void CWeapon_DoDriveByAutoAiming(CEntity* driver, CVehicle* vehicle,
                                      CVectorPad* source, CVectorPad* target) __asm__("FUN_002cda88");
     void CWeapon_MakePedsJumpAtShot(CEntity* shooter, CVectorPad* start, CVectorPad* end) __asm__("FUN_002cfea8");
-    CParticle* FUN_001e9078(f32 a, s32 b, void* c, void* d, s32 e, void* f, s32 g, s32 h, s32 i);
+    CParticle* CParticle_AddParticleColor(f32 a, s32 b, void* c, void* d, s32 e, void* f, s32 g, s32 h, s32 i) __asm__("FUN_001e9078");
     s32 FUN_00443bc8(u32 a, s32 b);
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 FUN_0044a0e0(f32 x);
@@ -184,7 +184,7 @@ extern "C" {
     void FUN_001ebcf0(void* node, void* prev, void* list);
     void FUN_00169098(void* p, void* d, s32 a);
     void FUN_002792c0(s32 type, s32 subtype, void* ent1, void* ent2, s32 time);
-    f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
+    f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     s32 FUN_00239420(void* ped);
     void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                                        CVectorPad* fireSource, s32 quadDmg, s32 unused)
@@ -302,7 +302,7 @@ extern "C" {
     void FUN_002cdfb0(CWeapon* weap);
     void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) __asm__("FUN_002ce018");
     void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) __asm__("FUN_002ce4a0");
-    s32 FUN_002cea70(CWeapon* weap);
+    s32 CWeapon_IsTypeMelee(CWeapon* weap) __asm__("FUN_002cea70");
     bool CWeapon_IsType2Handed(CWeapon* weap) __asm__("FUN_002cea98");
     s32 FUN_002ceb08(CWeapon* weap);
 #ifdef NON_MATCHING
@@ -1750,9 +1750,9 @@ void CWeapon_AddGunshell(f32 size, CEntity* shooter, CVectorPad* source, CVector
     f32 dz = shooterPos.z - D_0051E270.z;
     if (__builtin_fabsf(dx) + __builtin_fabsf(dy) + __builtin_fabsf(dz) > 1.5f) {
         D_0051E270 = shooterPos;
-        FUN_001e9078(size, 0x45, source, &velocity, 0, &color, rotation, 0, 0);
+        CParticle_AddParticleColor(size, 0x45, source, &velocity, 0, &color, rotation, 0, 0);
     } else {
-        FUN_001e9078(size, 0x46, source, &velocity, 0, &color, rotation, 0, 0);
+        CParticle_AddParticleColor(size, 0x46, source, &velocity, 0, &color, rotation, 0, 0);
     }
 }
 #else
@@ -1811,7 +1811,7 @@ void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
                     velocity.y = -3.0f + 6.0f * RandFloat01();
                     velocity.z = -3.0f + 6.0f * RandFloat01();
                     CParticle* spawned =
-                        FUN_001e9078(0.3f, 0x3F, &particle->m_vecPosition, &velocity, 0, &color, size, 0, random & 3);
+                        CParticle_AddParticleColor(0.3f, 0x3F, &particle->m_vecPosition, &velocity, 0, &color, size, 0, random & 3);
                     if (spawned != NULL) {
                         spawned->m_nAlpha = alpha;
                     }
@@ -1864,7 +1864,7 @@ void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) {
         color.green = 0x39;
         color.blue = 0x13;
         color.alpha = 0xFF;
-        FUN_001e9078(0.0f, 0x59, colPoint, &velocity, 0, &color, 0, 0, 0);
+        CParticle_AddParticleColor(0.0f, 0x59, colPoint, &velocity, 0, &color, 0, 0, 0);
         pos.x += RandFloat01() * 0.4f - 0.2f;
         pos.y += RandFloat01() * 0.4f - 0.2f;
         pos.z += RandFloat01() * 0.4f - 0.2f;
@@ -1881,7 +1881,7 @@ void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) {
         color.green = 0x8C;
         color.blue = 0xCB;
         color.alpha = 0xFF;
-        FUN_001e9078(0.0f, 0x59, colPoint, &velocity, 0, &color, 0, 0, 0);
+        CParticle_AddParticleColor(0.0f, 0x59, colPoint, &velocity, 0, &color, 0, 0, 0);
         velocity.x = 0.0f;
         velocity.y = 0.0f;
         velocity.z = 0.0f;
@@ -2787,7 +2787,7 @@ s32 CWeapon_FireShotgun(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     f32 fireAngle = 0.0f;
     if (shooter->IsPed() && static_cast<CPed*>(shooter)->m_pPointGunAt != NULL) {
         CEntity* target = static_cast<CPed*>(shooter)->m_pPointGunAt;
-        fireAngle = FUN_003690b0(target->GetPosition().x, target->GetPosition().y,
+        fireAngle = CGeneral_GetAngleBetweenPoints(target->GetPosition().x, target->GetPosition().y,
                                  origin.x, origin.y);
     } else {
         f32 forwardX = shooter->GetForward().x;
@@ -4183,7 +4183,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002ce4a0);
 #endif
 
-s32 FUN_002cea70(CWeapon* weap) {
+extern "C" s32 FUN_002cea70(CWeapon* weap) {
     return *(s32*)(FUN_00407120(weap->m_eWeaponType) + 4) == 0;
 }
 

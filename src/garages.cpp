@@ -245,7 +245,7 @@ extern "C" {
     s32 FUN_001a8068(s32 mi);
     s32 FUN_001a8100(s32 mi);
     void FUN_001d7940(f32 range, void* player, s32 a, s32 b, s32 c, s32 d, s32 e);
-    void FUN_001e9078(s32 a, s32 b, f32* pos, f32* dir, s32 c, u32* col, s32 d, s32 e, s32 f);
+    void CParticle_AddParticleColor(s32 a, s32 b, f32* pos, f32* dir, s32 c, u32* col, s32 d, s32 e, s32 f) __asm__("FUN_001e9078");
     void FUN_0024a150(CVector* out);
     CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
     void* FUN_0024a2d0(void);
@@ -293,7 +293,7 @@ extern "C" {
     void* FUN_00401b58(void* mem, s32 mi, s32 createdBy);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    void* FUN_001337f0(void* mem, s32 mi, s32 createdBy, s32 d);
+    void* CAutomobile_Construct(void* mem, s32 mi, s32 createdBy, s32 d) __asm__("FUN_001337f0");
     f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 PowF(f32 a, f32 b) __asm__("FUN_0044aa28");
@@ -2770,7 +2770,7 @@ CVehicle* CStoredCar_RestoreCar(CStoredCar* car) {
     } else if (FUN_001a7d68(car->m_nModelIndex)) {
         pVehicle = static_cast<CVehicle*>(FUN_0019c200(CVehicle_NewFromPool(0x4A0), car->m_nModelIndex, createdBy));
     } else if (FUN_001a7e08(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_001337f0(CVehicle_NewFromPool(0x820), car->m_nModelIndex, createdBy, 1));
+        pVehicle = static_cast<CVehicle*>(CAutomobile_Construct(CVehicle_NewFromPool(0x820), car->m_nModelIndex, createdBy, 1));
     } else if (FUN_001a7fd0(car->m_nModelIndex)) {
         pVehicle = static_cast<CVehicle*>(FUN_0024ebc8(CVehicle_NewFromPool(0x6F0), car->m_nModelIndex, createdBy));
         static_cast<CBike*>(pVehicle)->BikeFlags64() |= 0x200000000ULL;
@@ -2781,7 +2781,7 @@ CVehicle* CStoredCar_RestoreCar(CStoredCar* car) {
     } else if (FUN_001a7f38(car->m_nModelIndex)) {
         pVehicle = static_cast<CVehicle*>(FUN_003f4c68(CVehicle_NewFromPool(0x8B0), car->m_nModelIndex, createdBy));
     } else {
-        pVehicle = static_cast<CVehicle*>(FUN_001337f0(CVehicle_NewFromPool(0x820), car->m_nModelIndex, createdBy, 1));
+        pVehicle = static_cast<CVehicle*>(CAutomobile_Construct(CVehicle_NewFromPool(0x820), car->m_nModelIndex, createdBy, 1));
     }
 
     pVehicle->m_nFlags = (pVehicle->m_nFlags & ~0x1F0ULL) | 0x40ULL;

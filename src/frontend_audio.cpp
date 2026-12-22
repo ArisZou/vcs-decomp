@@ -1,8 +1,8 @@
 #include "common.h"
 
 extern "C" {
-    extern u8 D_004CDA08[];
-    extern u8 D_004E41E0[];
+    extern u8 SampleManager[] __asm__("D_004CDA08");
+    extern u8 MusicManager[] __asm__("D_004E41E0");
     extern f32 D_004E4800[];
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
@@ -211,7 +211,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend_audio", FUN_001890c0);
 void FUN_00189150(u8* param_1) {
     if (FUN_00189078(param_1, 0x17) != 0) {
         param_1[0x60c] = 1;
-        *(u32*)(param_1 + 0x608) = FUN_0010e6f0(D_004CDA08);
+        *(u32*)(param_1 + 0x608) = FUN_0010e6f0(SampleManager);
     }
 }
 __asm__(".balign 8\n");
@@ -510,34 +510,34 @@ INCLUDE_ASM("asm/nonmatchings/frontend_audio", FUN_0018c760);
 INCLUDE_ASM("asm/nonmatchings/frontend_audio", FUN_0018ca28);
 
 u32 FUN_0018cb18(void) {
-    return FUN_0010e8d0(D_004CDA08) != 0;
+    return FUN_0010e8d0(SampleManager) != 0;
 }
 
 void FUN_0018cb40(u32 param_1) {
-    FUN_0010e6b8(D_004CDA08);
+    FUN_0010e6b8(SampleManager);
 }
 
 void FUN_0018cb60(u32 param_1) {
-    FUN_0010e6b8(D_004CDA08);
+    FUN_0010e6b8(SampleManager);
 }
 
 void FUN_0018cb80(u8 param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5) {
-    if (D_004E41E0[0x576] == 0x6e || D_004E41E0[0x575] == 0x6e) {
+    if (MusicManager[0x576] == 0x6e || MusicManager[0x575] == 0x6e) {
         param_4 = 1;
     }
-    FUN_0010e780(D_004CDA08, param_1, param_2, param_3, param_4, param_5);
+    FUN_0010e780(SampleManager, param_1, param_2, param_3, param_4, param_5);
 }
 
 void FUN_0018cbe8(u32 param_1, u32 param_2, u32 param_3, s32 param_4) {
     if (param_4 != 0) {
-        FUN_0010e618(D_004CDA08, (u8)param_2);
+        FUN_0010e618(SampleManager, (u8)param_2);
     } else {
-        FUN_0010e678(D_004CDA08, (u8)param_2);
+        FUN_0010e678(SampleManager, (u8)param_2);
     }
 }
 
 void FUN_0018cc28(void) {
-    FUN_0010e648(D_004CDA08);
+    FUN_0010e648(SampleManager);
 }
 
 void FUN_0018cc48(void) {
@@ -547,7 +547,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend_audio", func_0018CC50);
 
 void FUN_0018cc58(u32 param_1, u32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
-        FUN_00188940(D_004E41E0);
+        FUN_00188940(MusicManager);
         D_004E4800[0] = 300.7f;
         D_004E4800[1] = -322.0f;
         D_004E4800[2] = 12.0f;

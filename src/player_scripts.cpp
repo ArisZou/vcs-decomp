@@ -570,12 +570,12 @@ extern "C" {
     extern char D_0049AF48[];
     extern u8 D_0072A590[];
     extern u8 D_00711E50[];
-    extern tUsedObject D_0072A990[];
+    extern tUsedObject CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern u8* CTheScripts_ScriptSpace __asm__("D_0048741C");
-    extern void* D_0048F4F8;
+    extern void* pWorldLevel __asm__("D_0048F4F8");
 
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, void* params) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
@@ -911,7 +911,7 @@ extern "C" {
         CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 model = ScriptParams[0].i;
         if (model < 0) {
-            model = D_0072A990[-model].index;
+            model = CTheScripts_UsedObjectArray[-model].index;
         }
         if (script->m_bIsMissionScript != 0) {
             CStreaming_RequestModel(model, 0x16, script->m_abScriptName);
@@ -957,20 +957,20 @@ extern "C" {
         CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 model = ScriptParams[0].i;
         if (model < 0) {
-            model = D_0072A990[-model].index;
+            model = CTheScripts_UsedObjectArray[-model].index;
         }
         bool loaded = false;
         if (CStreaming_HasModelLoaded(model) != 0) {
             loaded = true;
         } else {
-            if (D_0048F4F8 == NULL) {
+            if (pWorldLevel == NULL) {
                 FUN_00471458();
             }
-            if (*(s32*)((u8*)D_0048F4F8 + 0x1C) != 0) {
-                if (D_0048F4F8 == NULL) {
+            if (*(s32*)((u8*)pWorldLevel + 0x1C) != 0) {
+                if (pWorldLevel == NULL) {
                     FUN_00471458();
                 }
-                loaded = (FUN_00241a80(D_0048F4F8, model, 0) != 0);
+                loaded = (FUN_00241a80(pWorldLevel, model, 0) != 0);
             }
         }
         script->UpdateCompareFlag(loaded);
@@ -991,7 +991,7 @@ extern "C" {
         CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         s32 model = ScriptParams[0].i;
         if (model < 0) {
-            model = D_0072A990[-model].index;
+            model = CTheScripts_UsedObjectArray[-model].index;
         }
         if (script->m_bIsMissionScript != 0) {
             FUN_003cbf08(model);
@@ -1034,10 +1034,10 @@ extern "C" {
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (UpdateCompareFlag addiu vs li/addu diff only)
     s32 FUN_0012c1e0(CRunningScript* script) {
-        if (D_0048F4F8 == NULL) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
-        if (FUN_002419f8(D_0048F4F8) == 0 || FUN_003cbcf8() >= 6) {
+        if (FUN_002419f8(pWorldLevel) == 0 || FUN_003cbcf8() >= 6) {
             script->UpdateCompareFlag(true);
         } else {
             script->UpdateCompareFlag(false);

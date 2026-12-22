@@ -14,7 +14,7 @@ extern "C" {
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 m_UserPause __asm__("D_004CD2AC");
     extern s32 m_CodePause __asm__("D_004CD11C");
-    extern void* D_0048F4F8;
+    extern void* pWorldLevel __asm__("D_0048F4F8");
     extern void* D_0048F4FC;
     extern void* gGameState __asm__("D_0048F820");
     extern u8* gPlayers[] __asm__("D_004E4910");
@@ -407,10 +407,10 @@ void* FUN_003c6c70(CStreaming* self) {
 #ifdef NON_MATCHING
 void CStreaming_Update(CStreaming* self) {
     if (m_UserPause == 0 && m_CodePause == 0) {
-        if (D_0048F4F8 == NULL) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
-        FUN_0023c820(D_0048F4F8);
+        FUN_0023c820(pWorldLevel);
         CStreaming_UpdateIslandLoading(self);
         CStreaming_UpdateRequests(self);
         CStreaming_UpdateStreamingPos(self);
@@ -420,10 +420,10 @@ void CStreaming_Update(CStreaming* self) {
 #else
 void FUN_003c6c78(CStreaming* self) {
     if (m_UserPause == 0 && m_CodePause == 0) {
-        if (D_0048F4F8 == NULL) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
-        FUN_0023c820(D_0048F4F8);
+        FUN_0023c820(pWorldLevel);
         CStreaming_UpdateIslandLoading(self);
         CStreaming_UpdateRequests(self);
         CStreaming_UpdateStreamingPos(self);
@@ -462,10 +462,10 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
         }
     }
 
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    FUN_0023baf0(D_0048F4F8, CGame_currLevel, 1);
+    FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
     CStreaming_LoadAllRequestedModels(0);
     FUN_002f4cc0();
     FUN_002fa908(DMAudio, 1);
@@ -496,10 +496,10 @@ void FUN_003c6d08(CStreaming* self) {
                     FUN_0021dbf0(FUN_0021df78(CGame_currLevel));
                 }
             }
-            if (D_0048F4F8 == NULL) {
+            if (pWorldLevel == NULL) {
                 FUN_00471458();
             }
-            FUN_0023baf0(D_0048F4F8, CGame_currLevel, 1);
+            FUN_0023baf0(pWorldLevel, CGame_currLevel, 1);
             CStreaming_LoadAllRequestedModels(0);
             FUN_002f4cc0();
             FUN_002fa908(DMAudio, 1);
@@ -512,10 +512,10 @@ void FUN_003c6d08(CStreaming* self) {
 #ifdef NON_MATCHING
 void CStreaming_UpdateRequests(CStreaming* self) {
     u8 pos[16];
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    if (FUN_002419f8(D_0048F4F8) == 0) {
+    if (FUN_002419f8(pWorldLevel) == 0) {
         D_0048A010 = 3;
     } else if (D_0048A010 != 0) {
         D_0048A010--;
@@ -535,10 +535,10 @@ void CStreaming_UpdateRequests(CStreaming* self) {
 #else
 void FUN_003c6eb8(CStreaming* self) {
     u8 buf[16];
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    if (FUN_002419f8(D_0048F4F8) == 0) {
+    if (FUN_002419f8(pWorldLevel) == 0) {
         D_0048A010 = 3;
     } else if (D_0048A010 != 0) {
         D_0048A010--;

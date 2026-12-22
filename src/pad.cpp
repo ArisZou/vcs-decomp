@@ -150,7 +150,7 @@ void FUN_0037c8e8(void*, s16);
 void FUN_0037dda0(void*, void*, s16, s16, s32);
 void FUN_0037dea8(void*, void*, s16, s32);
 s32 FUN_00377400(void*);
-s32 FUN_003b5130(void*);
+s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
 s32 FUN_003b6900(void*);
 void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void FUN_003e4260(void);
@@ -618,7 +618,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
         default:
             if (state != 7 && (state == 6 || state == 2)) {
                 if (*(s16*)(pad + 0x94) != 0) {
-                    if (FUN_003b5130(CMenuManager_GetInstance()) == 0) {
+                    if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) == 0) {
                         s32 dec = FloatToInt(ms_fTimeStep * 20.0f);
                         s32 v = *(s16*)(pad + 0x94) - dec;
                         if (v < 0) v = 0;
@@ -803,7 +803,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
     if (state == 0) {
         D_004CD338 = 1;
         *(s16*)(pad + 0x90) = 0;
-        if (FUN_003b5130(CMenuManager_GetInstance()) == 0) {
+        if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) == 0) {
             *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 1;
         }
         if (FUN_003b6900(CMenuManager_GetInstance()) != 0 || D_00486DE4 != 0) {
@@ -813,7 +813,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
         D_004CD338 = 0;
     }
     if (D_004CD33C != 0) {
-        if (FUN_003b5130(CMenuManager_GetInstance()) == 0) {
+        if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) == 0) {
             *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 1;
         }
         if (FUN_003b6900(CMenuManager_GetInstance()) != 0 || D_00486DE4 != 0) {
@@ -826,10 +826,10 @@ void FUN_002843d8(u8* pad, s16 unk) {
         *(s16*)(pad + 0x26) != 0 || *(s16*)(pad + 0x22) != 0 || *(s16*)(pad + 0x24) != 0 ||
         *(s16*)(pad + 10) != 0 || *(s32*)(pad + 0x0C) != 0 || *(s16*)(pad + 0x10) != 0 ||
         *(s16*)(pad + 0x2E) != 0 || *(s16*)(pad + 0x30) != 0) {
-        *(u32*)(pad + 0xB4) = (FUN_003b5130(CMenuManager_GetInstance()) == 0) ? m_snTimeInMilliseconds : m_snTimeInMillisecondsPauseMode;
+        *(u32*)(pad + 0xB4) = (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) == 0) ? m_snTimeInMilliseconds : m_snTimeInMillisecondsPauseMode;
     }
     if (*(s16*)(pad + 0x2A) != 0 && *(s16*)(pad + 0x5A) == 0) {
-        *(u32*)(pad + 0xC8) = (FUN_003b5130(CMenuManager_GetInstance()) == 0) ? (u32)func_00478F18 : m_snTimeInMillisecondsPauseMode;
+        *(u32*)(pad + 0xC8) = (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) == 0) ? (u32)func_00478F18 : m_snTimeInMillisecondsPauseMode;
     }
     if (*(s16*)(pad + 0x2A) == 0 && *(s16*)(pad + 0x5A) != 0) {
         *(s32*)(pad + 0xC8) = -1;
@@ -1799,7 +1799,7 @@ s16 FUN_00286b20(u8* pad) {
 #ifdef NON_MATCHING
 s32 FUN_00286b78(u8* pad) {
     u32 t = *(u32*)(pad + 0xC8);
-    if (FUN_003b5130(CMenuManager_GetInstance()) != 0) {
+    if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) != 0) {
         if (m_snTimeInMillisecondsPauseMode - t > 0x140 && *(u32*)(pad + 0xC8) != 0xFFFFFFFF) {
             return 1;
         }

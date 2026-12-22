@@ -368,7 +368,7 @@ void FUN_003a60c8(void* self, f32 heading);
 void FUN_00126110(void* self);
 void SetMoveState(void* ent, s32 a) __asm__("FUN_001ef918");
 void* CMenuManager_GetInstance() __asm__("FUN_00471400");
-s32 FUN_003b5130(CMenuManager* self);
+s32 CMenuManager_GetIsMenuActive(CMenuManager* self) __asm__("FUN_003b5130");
 void* FUN_003b5ba8(CMenuManager* self);
 f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
 void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScript* script,
@@ -382,7 +382,7 @@ void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
 void* AllocMemory(s32 size) __asm__("FUN_002bd148");
 void* MemMoveBytes(void* dst, const void* src, s32 size) __asm__("FUN_0045cebc");
 void FrontendEffect_SyncFromEntity(FrontendEffect* self) __asm__("FUN_003cf8a8");
-void FUN_00471070(FXString* out, const char* str, void* allocTmp);
+void InitFXString(FXString* out, const char* str, void* allocTmp) __asm__("FUN_00471070");
 s32 FUN_00254738(void* self, s32 carHandle, void* script);
 void FUN_00122f08(void* self, void* arg);
 void* FUN_00120d50(void* animEntry, void* arg);
@@ -404,7 +404,7 @@ CVehicle* FUN_0024ebc8(void* mem, s32 model, s32 createdBy);
 CVehicle* FUN_00401b58(void* mem, s32 model, s32 createdBy);
 CVehicle* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
 CVehicle* FUN_003f4c68(void* mem, s32 model, s32 createdBy);
-CVehicle* FUN_001337f0(void* mem, s32 model, s32 createdBy, s32 flag);
+CVehicle* CAutomobile_Construct(void* mem, s32 model, s32 createdBy, s32 flag) __asm__("FUN_001337f0");
 void CWorld_Add(CVehicle* veh) __asm__("FUN_0018f8f8");
 s32 FUN_00478928(void* pool, CVehicle* veh);
 u8 FUN_00367880(void* zones, CVectorPad* pos);
@@ -1188,11 +1188,11 @@ FrontendPage* FrontendPage_Init(FrontendPage* self, const char* name) {
     u8 allocTmp1[16];
     u8 allocTmp2[16];
     char path[1024];
-    FUN_00471070(&self->m_sName, D_004BDD10, allocTmp1);
+    InitFXString(&self->m_sName, D_004BDD10, allocTmp1);
     self->m_nWidth = 0;
     self->m_nHeight = 0;
     self->m_nUnk18 = 0;
-    FUN_00471070(&self->m_sSubName, D_004BDD10, allocTmp2);
+    InitFXString(&self->m_sSubName, D_004BDD10, allocTmp2);
     self->m_ppChildrenBegin = NULL;
     self->m_ppChildrenEnd = NULL;
     self->m_ppChildrenCap = NULL;
@@ -1244,11 +1244,11 @@ FrontendPage* FrontendPage_InitSubPage(FrontendPage* self, const char* name,
     u8 allocTmp1[16];
     u8 allocTmp2[16];
     char path[1024];
-    FUN_00471070(&self->m_sName, D_004BDD10, allocTmp1);
+    InitFXString(&self->m_sName, D_004BDD10, allocTmp1);
     self->m_nWidth = 0;
     self->m_nHeight = 0;
     self->m_nUnk18 = 0;
-    FUN_00471070(&self->m_sSubName, D_004BDD10, allocTmp2);
+    InitFXString(&self->m_sSubName, D_004BDD10, allocTmp2);
     self->m_ppChildrenBegin = NULL;
     self->m_ppChildrenEnd = NULL;
     self->m_ppChildrenCap = NULL;
@@ -1347,7 +1347,7 @@ void FrontendPage_Update(FrontendPage* page) {
         do {
             CFrontendWidget* widget = page->m_ppChildrenBegin[i];
             ((UpdateWidgetFn)widget->m_vtable[0x18 / 4])(widget);
-            if (FUN_003b5130(static_cast<CMenuManager*>(CMenuManager_GetInstance())) == 0) {
+            if (CMenuManager_GetIsMenuActive(static_cast<CMenuManager*>(CMenuManager_GetInstance())) == 0) {
                 return;
             }
             if (static_cast<CMenuManager*>(CMenuManager_GetInstance())->m_unk68 != 0) {
@@ -1444,7 +1444,7 @@ s32 FrontendPage_SetWidgetSelection(FrontendPage* page, const char* name, u8 sel
     typedef s64 (*IsAWidgetFn)(CFrontendWidget*, void*);
     FXString key;
     u8 allocTmp[16];
-    FUN_00471070(&key, name, allocTmp);
+    InitFXString(&key, name, allocTmp);
     CFrontendWidget* widget = FrontendPage_FindWidget(page, &key);
     if (widget == NULL) {
         if (key.m_pBegin != NULL) {
@@ -2458,7 +2458,7 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
         } else if (CModelInfo::IsBikeModel(model)) {
             veh = FUN_003f4c68(CVehicle_NewFromPool(0x8B0), model, 2);
         } else {
-            veh = FUN_001337f0(CVehicle_NewFromPool(0x820), model, 2, 1);
+            veh = CAutomobile_Construct(CVehicle_NewFromPool(0x820), model, 2, 1);
         }
 
         f32 x = D_0050DEFC[0].f;

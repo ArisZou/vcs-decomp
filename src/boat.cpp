@@ -109,7 +109,7 @@ extern "C" {
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
-    void FUN_001e9078(f32 size, s32 type, const CVector* pos, const CVector* dir, CEntity* entity, CRGBA* color, s32 rot, s32 rotation, s32 frame, s32 lifeSpan);
+    void CParticle_AddParticleColor(f32 size, s32 type, const CVector* pos, const CVector* dir, CEntity* entity, CRGBA* color, s32 rot, s32 rotation, s32 frame, s32 lifeSpan) __asm__("FUN_001e9078");
     void FUN_0037c3f8(void* cam, u8 r, u8 g, u8 b);
     void FUN_00376d90(f32 a, void* cam, s32 b);
     void FUN_0037b620(void* cam);
@@ -502,7 +502,7 @@ void CPlaneEntity::ProcessControl() {
                     D_0050AA00++;
                     u8 frame = D_0050AA00 & 3;
                     f32 size = 0.9f * RandFloat01() + 0.1f;
-                    FUN_001e9078(size, 0x40, &pos, &dir, NULL,
+                    CParticle_AddParticleColor(size, 0x40, &pos, &dir, NULL,
                                  &colors[D_0050AA00 & 7], rot, 0, frame, 0);
                 }
             }
@@ -564,7 +564,7 @@ void CPlaneEntity::ProcessControl() {
                     D_0050AA01++;
                     u8 frame = D_0050AA01 & 3;
                     f32 size = 0.9f * RandFloat01() + 0.1f;
-                    FUN_001e9078(size, 0x40, &pos, &dir, NULL,
+                    CParticle_AddParticleColor(size, 0x40, &pos, &dir, NULL,
                                  &colors[D_0050AA01 & 7], rot, 0, frame, 0);
                 }
             }

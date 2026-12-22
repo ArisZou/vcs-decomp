@@ -159,7 +159,7 @@ extern "C" {
     s32 FUN_002b8ed0(void* ent1, void* col1, void* ent2, void* col2, void* colPoint, s32 a, s32 b);
     void FUN_0034a930(void* phys1, void* phys2);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    void FUN_001e9078(f32 size, s32 type, void* pos, void* dir, s32 a, void* rgba, s32 b, s32 c, s32 d);
+    void CParticle_AddParticleColor(f32 size, s32 type, void* pos, void* dir, s32 a, void* rgba, s32 b, s32 c, s32 d) __asm__("FUN_001e9078");
     void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     s32 FUN_0024e880(void* hier, s32 id);
     s32 FUN_0024e878(void* hier);
@@ -332,8 +332,8 @@ extern s32 D_00489F80;
 extern u8* D_0048A040;
 extern s32 D_0048A4C0[];
 extern s32 D_0048A638;
-extern s32 D_0048A96C;
-extern s32 D_0048A978;
+extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
+extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
 extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
 extern void* gAnimManager __asm__("D_0048F048");
@@ -2100,7 +2100,7 @@ void particleProduceFootSplash(f32 size, CPed* ped, const CVectorPad& pos, s32 c
         dir.z = forward.z * -0.05f;
         dir.pad = 0.0f;
         u32 r = GetRandomNumber();
-        FUN_001e9078(size, 0x26, &p, &dir, 0, &rgba, 0, 0, r & 1);
+        CParticle_AddParticleColor(size, 0x26, &p, &dir, 0, &rgba, 0, 0, r & 1);
     }
 }
 #else
@@ -2130,7 +2130,7 @@ void particleProduceFootDust(f32 size, CPed* ped, const CVectorPad& pos, s32 cou
             dir.y = 0.0f;
             dir.z = 0.0f;
             dir.pad = 0.0f;
-            FUN_001e9078(size, 0x33, &p, &dir, 0, &rgba, 0, 0, 0);
+            CParticle_AddParticleColor(size, 0x33, &p, &dir, 0, &rgba, 0, 0, 0);
         }
         break;
     }
@@ -2457,8 +2457,8 @@ void CPed::PlayFootSteps() {
         dir.pad = 0.0f;
         u32 rgba = 0;
         SetRGBA(&rgba, 0, 0, 0, 0);
-        FUN_001e9078(size * 0.5f, 0x2C, &pos, &dir, 0, &rgba, 0, 0, 0);
-        FUN_001e9078(size, 0x42, &pos, &dir, 0, &waterColor, 0, 0, 0);
+        CParticle_AddParticleColor(size * 0.5f, 0x2C, &pos, &dir, 0, &rgba, 0, 0, 0);
+        CParticle_AddParticleColor(size, 0x42, &pos, &dir, 0, &waterColor, 0, 0, 0);
     }
     if (m_nPedState == 0x2B || m_nPedState == 0x2C) {
         CVectorPad pos;
@@ -2473,11 +2473,11 @@ void CPed::PlayFootSteps() {
         dir.pad = 0.0f;
         u32 rgba[2];
         SetRGBA(rgba, 0, 0, 0, 0);
-        FUN_001e9078(0.005f, 0x2C, &pos, &dir, 0, rgba, 0, 0, 0);
+        CParticle_AddParticleColor(0.005f, 0x2C, &pos, &dir, 0, rgba, 0, 0, 0);
         dir.x += RandFloat01() * 0.1f - 0.05f;
         dir.y += RandFloat01() * 0.1f - 0.05f;
         dir.z -= RandFloat01() * 0.025f + 0.025f;
-        FUN_001e9078(0.5f, 0x42, &pos, &dir, 0, &waterColor, 0, 0, 0);
+        CParticle_AddParticleColor(0.5f, 0x42, &pos, &dir, 0, &waterColor, 0, 0, 0);
     }
 }
 #else
@@ -3589,8 +3589,8 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
         veh->SetDriverWithFreebies(ped);
         if (veh->m_nVehicleCreatedBy == PARKED_VEHICLE) {
             veh->m_nVehicleCreatedBy = RANDOM_VEHICLE;
-            D_0048A96C++;
-            D_0048A978--;
+            CCarCtrl_NumRandomCars++;
+            CCarCtrl_NumParkedCars--;
         }
         if (veh->m_bIsAmbulanceOnDuty) {
             veh->m_bIsAmbulanceOnDuty = false;

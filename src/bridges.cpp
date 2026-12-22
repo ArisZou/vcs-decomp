@@ -50,7 +50,7 @@ extern "C" {
     extern const char D_004A5128[];
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern CMatrix TheCamera __asm__("D_006F44D0");
-    extern CWorldLevel* D_0048F4F8;
+    extern CWorldLevel* pWorldLevel __asm__("D_0048F4F8");
 
     void CStreaming_RequestModel(s32 mi, s32 flags, const char* name) __asm__("FUN_003cb900");
     s32 CStreaming_HasModelLoaded(s32 mi) __asm__("FUN_003cba78");
@@ -260,26 +260,26 @@ void FerrisWheel_Update(void) {
         D_00486020->UpdateRW();
     }
 
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    if (D_0048F4F8->m_movingObject0.m_bEnabled != 0) {
-        if (D_0048F4F8 == NULL) {
+    if (pWorldLevel->m_movingObject0.m_bEnabled != 0) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
-        CWorldMovingObject& obj = D_0048F4F8->m_movingObject0;
+        CWorldMovingObject& obj = pWorldLevel->m_movingObject0;
         obj.m_bDirty = 1;
         obj.m_matrix = D_00486020->m_matrix;
         CopyMatrixToRW(obj.m_matrix, obj.m_pMatrix);
     }
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    if (D_0048F4F8->m_movingObject1.m_bEnabled != 0) {
-        if (D_0048F4F8 == NULL) {
+    if (pWorldLevel->m_movingObject1.m_bEnabled != 0) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
-        CWorldMovingObject& obj = D_0048F4F8->m_movingObject1;
+        CWorldMovingObject& obj = pWorldLevel->m_movingObject1;
         obj.m_bDirty = 1;
         obj.m_matrix = D_00486020->m_matrix;
         CopyMatrixToRW(obj.m_matrix, obj.m_pMatrix);

@@ -405,7 +405,7 @@ extern "C" {
     extern u8 D_00520F90[];
     extern CPool* D_00487A9C;
     extern CVector4 D_006FE980;
-    extern void* D_0048F4F8;
+    extern void* pWorldLevel __asm__("D_0048F4F8");
     extern s32 D_0048702C;
     extern s32 D_00487014;
     extern s32 D_00487018;
@@ -1620,10 +1620,10 @@ void WorldSectors_Process(void* p) {
 
     if (ws->m_27c != 0) {
         if (FUN_002218f0(4) == 0) {
-            if (D_0048F4F8 == NULL) {
+            if (pWorldLevel == NULL) {
                 FUN_00471458();
             }
-            WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(D_0048F4F8), ws->m_27c);
+            WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(pWorldLevel), ws->m_27c);
         }
     }
 
@@ -3643,10 +3643,10 @@ void WorldSectors_UpdateRequest(WorldSectors* ws, s32 wait) {
             FUN_00468318(1000);
         } while (FUN_002218f0(4) != 0);
         if (ws->m_26c == 0) {
-            if (D_0048F4F8 == NULL) {
+            if (pWorldLevel == NULL) {
                 FUN_00471458();
             }
-            WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(D_0048F4F8), ws->m_27c);
+            WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(pWorldLevel), ws->m_27c);
             ws->m_270 = 0;
         } else {
             ws->m_270 = 0;
@@ -3729,17 +3729,17 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241278);
 #endif
 
 extern "C" void FUN_002413f8(s32 val) {
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(D_0048F4F8), val);
+    WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(pWorldLevel), val);
 }
 
 extern "C" void FUN_00241440(s32 val) {
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(D_0048F4F8), val);
+    WorldSectors_OnLoadComplete(static_cast<WorldSectors*>(pWorldLevel), val);
 }
 
 #ifdef NON_MATCHING

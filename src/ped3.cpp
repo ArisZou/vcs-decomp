@@ -185,7 +185,7 @@ extern "C" {
     void FUN_002962d8(void* outPos, void* cam, void* ped);
     s32 FUN_002a2e30(void* pad);
     s32 FUN_002b3ba0(void* pos);
-    s32 FUN_002cea70(void* slot, s32 fear, void* attacker);
+    s32 CWeapon_IsTypeMelee(void* slot, s32 fear, void* attacker) __asm__("FUN_002cea70");
     s32 DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
     void DMAudio_PlayOneShot(f32 a, f32 b, void* audio, s32 idx, s32 sfx) __asm__("FUN_002fa458");
     void FUN_002fab80(void* audio, void* ped);
@@ -213,7 +213,7 @@ extern "C" {
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
-    f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
+    f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     f32 FUN_003690e0(f32 deg);
     f32 FUN_00369178(f32 rad);
     u8 FUN_00369258(f32 dx, f32 dy);
@@ -3618,7 +3618,7 @@ void CPed::Wait() {
                         }
                         SetMoveState(PEDMOVE_RUN);
                         CPed_Say(0x8E);
-                    } else if (FUN_002cea70(&m_Weapons[m_nActiveWeaponSlot], fear, partner) == 0) {
+                    } else if (CWeapon_IsTypeMelee(&m_Weapons[m_nActiveWeaponSlot], fear, partner) == 0) {
                         if ((((s32)partner->m_nField79C
                               >> ((m_nPedType - 7U) & 0x1F)) ^ 1U) & 1) {
                             SetPedObjective(this, 8);
@@ -3951,7 +3951,7 @@ void CPed::Solicit() {
         static_cast<CPed*>(FindPlayerPed())->Say(0x93);
     }
     SetMoveState(PEDMOVE_STILL);
-    m_fRotationDest = FUN_003690b0(doorPos.x, doorPos.y, m_matrix.pos.x, m_matrix.pos.y) * 0.017453294f;
+    m_fRotationDest = CGeneral_GetAngleBetweenPoints(doorPos.x, doorPos.y, m_matrix.pos.x, m_matrix.pos.y) * 0.017453294f;
     f32 dx = m_matrix.pos.x - doorPos.x;
     f32 dy = m_matrix.pos.y - doorPos.y;
     f32 dz = m_matrix.pos.z - doorPos.z;
@@ -4867,8 +4867,8 @@ void* CPed::AttachPedToEntity(CEntity* ent, const CVectorPad& offset, s16 type,
     f32 dx = aimDummy->m_matrix.pos.x - targetPos.x;
     f32 dy = aimDummy->m_matrix.pos.y - targetPos.y;
     f32 dz = aimDummy->m_matrix.pos.z - targetPos.z;
-    f32 a1 = FUN_003690b0(dx, dy, 0.0f, 0.0f);
-    f32 a2 = FUN_003690b0(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f);
+    f32 a1 = CGeneral_GetAngleBetweenPoints(dx, dy, 0.0f, 0.0f);
+    f32 a2 = CGeneral_GetAngleBetweenPoints(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f);
     f32 diff = FUN_003690e0(a1 - a2);
     if (diff <= -110.0f || 110.0f <= diff) {
         f32 lengthSq = dx * dx + dy * dy + dz * dz;

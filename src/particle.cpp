@@ -17,9 +17,9 @@ void** RwTextureRead(const char*, s32) __asm__("FUN_00346c80");
 CParticle* FUN_001e9040(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
                       CEntity* pEntity, s32 nRotationSpeed,
                       s32 nRotation, s32 nCurFrame, s32 nLifeSpan);
-CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
+CParticle* CParticle_AddParticleColor(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
                       CEntity* pEntity, const RwRGBA& color, s32 nRotationSpeed,
-                      s32 nRotation, s32 nCurFrame, s32 nLifeSpan);
+                      s32 nRotation, s32 nCurFrame, s32 nLifeSpan) __asm__("FUN_001e9078");
 void FUN_001ebcf0(CParticle* pParticle, CParticle* pPrevParticle, tParticleSystemData* pPSystemData);
 u64 FUN_00443bc8(u32, u32);
 f32 FloatToInt(f32) __asm__("FUN_0030c984");
@@ -82,7 +82,7 @@ extern CParticle* D_004CD318;
 extern CParticle D_004EFC30[750];
 extern f32 D_0072D608[20];
 extern f32 D_0072D658[1024];
-extern f32 D_0072E658[1024];
+extern f32 CParticle_m_CosTable[1024] __asm__("D_0072E658");
 extern void** D_0048775C;
 extern void** D_00487770;
 extern void* D_004FE690;
@@ -237,7 +237,7 @@ extern "C" void FUN_001e81c8() {
     for (s32 i = 0; i < 1024; i++) {
         f32 angle = (f32)i * 0.3515625f * degToRad;
         D_0072D658[i] = GameSin(angle);
-        D_0072E658[i] = GameCos(angle);
+        CParticle_m_CosTable[i] = GameCos(angle);
     }
 
     s32 txd = CTxdStore_FindTxdSlot("particle");
@@ -593,7 +593,7 @@ extern "C" CParticle* FUN_001e9040(f32 fSize, s32 type, const CVectorPad& vecPos
                                  s32 nRotation, s32 nCurFrame, s32 nLifeSpan) {
     RwRGBA color;
     *(u32*)&color = 0;
-    return FUN_001e9078(fSize, type, vecPos, vecDir, pEntity, color, nRotationSpeed, nRotation, nCurFrame, nLifeSpan);
+    return CParticle_AddParticleColor(fSize, type, vecPos, vecDir, pEntity, color, nRotationSpeed, nRotation, nCurFrame, nLifeSpan);
 }
 
 #ifdef NON_MATCHING
@@ -821,7 +821,7 @@ extern "C" void FUN_001e9c90() {
         dir.z = 2.5f;
         RwRGBA col;
         SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
-        FUN_001e9078(2.0f, 0x2c, pos, dir, NULL, col, 0, 0, 1, 0);
+        CParticle_AddParticleColor(2.0f, 0x2c, pos, dir, NULL, col, 0, 0, 1, 0);
     }
 
     for (s32 sysIdx = 0; sysIdx < 90; sysIdx++) {
@@ -843,8 +843,8 @@ extern "C" void FUN_001e9c90() {
             if (pData->m_Type == 0x54) {
                 u32 idx = (u32)(s32)((f32)p->m_nRotation * 2.8444445f) & 0x3FF;
                 p->m_vecVelocity.z = D_0072D658[idx] * 0.25f;
-                p->m_vecVelocity.y = D_0072E658[idx];
-                p->m_vecVelocity.x = D_0072E658[idx] * 0.5f;
+                p->m_vecVelocity.y = CParticle_m_CosTable[idx];
+                p->m_vecVelocity.x = CParticle_m_CosTable[idx] * 0.5f;
                 f32 speed = sqrtf(p->m_vecVelocity.x * p->m_vecVelocity.x +
                                             p->m_vecVelocity.y * p->m_vecVelocity.y +
                                             p->m_vecVelocity.z * p->m_vecVelocity.z);
@@ -1045,7 +1045,7 @@ extern "C" void FUN_001e9c90() {
                                 spPos.y = p->m_vecPosition.y;
                                 spPos.z = p->m_fZGround + 0.05f;
                                 RwRGBA zeroCol; *(u32*)&zeroCol = 0;
-                                FUN_001e9078(p->m_fSize, 0x48, spPos, spVel, NULL, zeroCol, 0, 0, 0, 0);
+                                CParticle_AddParticleColor(p->m_fSize, 0x48, spPos, spVel, NULL, zeroCol, 0, 0, 0, 0);
                                 bRemove = true;
                                 FUN_00154c38(0x57, p, 0);
                             } else if (pData->m_Type == 0x45 || pData->m_Type == 0x46) {
@@ -1057,7 +1057,7 @@ extern "C" void FUN_001e9c90() {
                                 spPos.y = p->m_vecPosition.y;
                                 spPos.z = p->m_fZGround + 0.05f;
                                 RwRGBA zeroCol; *(u32*)&zeroCol = 0;
-                                FUN_001e9078(p->m_fSize, 0x47, spPos, spVel, NULL, zeroCol, p->m_nRotationStep, 0, 0, 0);
+                                CParticle_AddParticleColor(p->m_fSize, 0x47, spPos, spVel, NULL, zeroCol, p->m_nRotationStep, 0, 0, 0);
                                 bRemove = true;
                                 FUN_00154c38(0x56, p, 0);
                             } else if (pData->m_Type == 0x48) {
@@ -1265,7 +1265,7 @@ extern "C" void FUN_001ead88() {
                         }
                         f32 horiz = sqrtf(dx * dx + dy * dy);
                         if (horiz > 0.001f) {
-                            w *= D_0072E658[(s32)(horiz * 1.5707964f * 162.97466f)];
+                            w *= CParticle_m_CosTable[(s32)(horiz * 1.5707964f * 162.97466f)];
                         }
                     }
 
@@ -1458,18 +1458,18 @@ extern "C" void FUN_001ebd28(f32 fPower, f32 fSize, const CVectorPad& vecPos) {
         vel.x = f1 + (0.02f - f1) * RandFloat01();
         vel.y = f1 + (0.02f - f1) * RandFloat01();
         vel.z = f1 + (0.0f - f1) * RandFloat01();
-        FUN_001e9078(fSize, 0x2a, pos, vel, NULL, color, 0, 0, 0, 0);
+        CParticle_AddParticleColor(fSize, 0x2a, pos, vel, NULL, color, 0, 0, 0, 0);
 
         f32 range = f2 - (-0.04f);
         vel.x = range * RandFloat01() + -0.04f;
         vel.y = range * RandFloat01() + -0.04f;
         vel.z = 0.07f * RandFloat01() + 0.0f;
-        FUN_001e9078(fSize, 0x2a, pos, vel, NULL, color, 0, 0, 0, 0);
+        CParticle_AddParticleColor(fSize, 0x2a, pos, vel, NULL, color, 0, 0, 0, 0);
 
         vel.x = range * RandFloat01() + -0.04f;
         vel.y = range * RandFloat01() + -0.04f;
         vel.z = 0.07f * RandFloat01() + 0.0f;
-        FUN_001e9078(fSize, 0x2a, pos, vel, NULL, color, 0, 0, 0, 0);
+        CParticle_AddParticleColor(fSize, 0x2a, pos, vel, NULL, color, 0, 0, 0, 0);
 
         pos.x += rx + rx;
         pos.y += ry + ry;
@@ -1492,18 +1492,18 @@ extern "C" void FUN_001ec068(f32 fPower, s32 type, f32 fSize, const CVectorPad& 
         vel.x = f1 + (0.02f - f1) * RandFloat01();
         vel.y = f1 + (0.02f - f1) * RandFloat01();
         vel.z = f1 + (0.0f - f1) * RandFloat01();
-        FUN_001e9078(fSize, type, pos, vel, NULL, color, 0, 0, 0, 0);
+        CParticle_AddParticleColor(fSize, type, pos, vel, NULL, color, 0, 0, 0, 0);
 
         f32 range = f2 - (-0.04f);
         vel.x = range * RandFloat01() + -0.04f;
         vel.y = range * RandFloat01() + -0.04f;
         vel.z = 0.07f * RandFloat01() + 0.0f;
-        FUN_001e9078(fSize, type, pos, vel, NULL, color, 0, 0, 0, 0);
+        CParticle_AddParticleColor(fSize, type, pos, vel, NULL, color, 0, 0, 0, 0);
 
         vel.x = range * RandFloat01() + -0.04f;
         vel.y = range * RandFloat01() + -0.04f;
         vel.z = 0.07f * RandFloat01() + 0.0f;
-        FUN_001e9078(fSize, type, pos, vel, NULL, color, 0, 0, 0, 0);
+        CParticle_AddParticleColor(fSize, type, pos, vel, NULL, color, 0, 0, 0, 0);
 
         pos.x += vecOffset.x;
         pos.y += vecOffset.y;

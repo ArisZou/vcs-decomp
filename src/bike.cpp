@@ -67,7 +67,7 @@ extern "C" {
     s32 FUN_00377520(void* cam);
     s32 FUN_003774a8(void* cam);
     void FUN_001e9040(f32 a, s32 id, CVectorPad* pos, CVectorPad* vel, s32 e, s32 f, s32 g, s32 h, s32 i);
-    void FUN_001e9078(f32 a, s32 id, CVectorPad* pos, CVectorPad* vel, s32 e, u32* col, s32 g, s32 h, s32 i);
+    void CParticle_AddParticleColor(f32 a, s32 id, CVectorPad* pos, CVectorPad* vel, s32 e, u32* col, s32 g, s32 h, s32 i) __asm__("FUN_001e9078");
     void FUN_00303800(CVectorPad* out, void* veh, s32 door, s32 unk);
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 CWorld_TestSphereAgainstWorld(f32 r, CVectorPad* p, void* ign, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00197908");
@@ -77,7 +77,7 @@ extern "C" {
     s32 FUN_002860b0(void* pad);
     s32 FUN_00285fa0(void* pad);
     void FUN_003f3718(void* veh, s32 on);
-    s32 FUN_002852c0(void* pad);
+    s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     s32 FUN_00285460(void* pad);
     s32 FUN_002861d0(void* pad);
     s32 FUN_00286030(void* pad);
@@ -2295,7 +2295,7 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
             f32 r1 = FUN_004080b8();
             f32 r2 = FUN_004080b8();
             vel.z = (0.04f - 0.03f) * r2 + 0.03f;
-            FUN_001e9078(D_0048879C + (D_004887A0 - D_0048879C) * r1,
+            CParticle_AddParticleColor(D_0048879C + (D_004887A0 - D_0048879C) * r1,
                          3, &pos, &vel, 0, &col, 0, 0, 0);
         }
         return 0;
@@ -2309,7 +2309,7 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
             f32 r1 = FUN_004080b8();
             f32 r2 = FUN_004080b8();
             vel.z = (0.04f - 0.03f) * r2 + 0.03f;
-            FUN_001e9078(D_0048879C + (D_004887A0 - D_0048879C) * r1,
+            CParticle_AddParticleColor(D_0048879C + (D_004887A0 - D_0048879C) * r1,
                          3, &pos, &vel, 0, &col, 0, 0, 0);
         }
         return 1;
@@ -2323,7 +2323,7 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
             FUN_004080b8();
             f32 r2 = FUN_004080b8();
             vel.z = 0.03f + (0.04f - 0.03f) * r2;
-            FUN_001e9078(D_0048879C, 3, &pos, &vel, 0, &col, 0, 0, 0);
+            CParticle_AddParticleColor(D_0048879C, 3, &pos, &vel, 0, &col, 0, 0, 0);
         }
         return 0;
     }
@@ -2341,7 +2341,7 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
                 f32 sz = BikeSqrtF(vx * vx + vy * vy + vz * vz) * 0.8f;
                 f32 r = FUN_004080b8();
                 vel.z = 0.02f + (0.055f - 0.02f) * r;
-                FUN_001e9078(sz, 4, &pos, &vel, 0, &col, 0, 0, 0);
+                CParticle_AddParticleColor(sz, 4, &pos, &vel, 0, &col, 0, 0, 0);
             }
         }
         return 0;
@@ -2359,7 +2359,7 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
             zeroVel.x = 0.0f;
             zeroVel.y = 0.0f;
             zeroVel.z = FUN_004080b8() * 0.035f + 0.005f;
-            FUN_001e9078(FUN_004080b8() * 0.4f + 0.1f, 0x27,
+            CParticle_AddParticleColor(FUN_004080b8() * 0.4f + 0.1f, 0x27,
                          &vel, &zeroVel, 0, &col, 0, 0, 0);
             return 0;
         }

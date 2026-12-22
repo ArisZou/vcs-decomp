@@ -176,7 +176,7 @@ extern const char D_004BC468[];
 extern const char D_004BC470[];
 extern const char D_004BC478[];
 extern const char D_004BC480[];
-extern u8 D_004E41E0[];
+extern u8 MusicManager[] __asm__("D_004E41E0");
 
 void FUN_001181a8(u32, void*, u32*);
 void FUN_00118288(u32, void*, u32);
@@ -1244,7 +1244,7 @@ void ResetCameraAfterLoad(void) {
     FUN_0024d5b8(0x168);
     SaveCameraView* camera = reinterpret_cast<SaveCameraView*>(FindPlayerPed());
     camera->targetAngle = camera->currentAngle;
-    FUN_00188a20(D_004E41E0);
+    FUN_00188a20(MusicManager);
 }
 
 void SanitizeSaveName(char* name) {
@@ -1259,7 +1259,7 @@ void ResetCameraAfterLoad(void) {
     FUN_0024d5b8(0x168);
     s32 p = FindPlayerPed();
     *(f32*)(p + 0xCD0) = *(f32*)(p + 0xC68);
-    FUN_00188a20(D_004E41E0);
+    FUN_00188a20(MusicManager);
 }
 
 void SanitizeSaveName(char* str) {

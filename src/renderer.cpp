@@ -26,7 +26,7 @@ extern "C" {
     extern u16 D_006F3C54;
     extern u16 D_006F3C56;
     extern u8 D_006F40D0[];
-    extern void* D_0048F4F8;
+    extern void* pWorldLevel __asm__("D_0048F4F8");
     extern void* D_0048F4FC;
     extern void* D_0048F050;
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
@@ -282,10 +282,10 @@ void FUN_0035c378(void) {
         }
         i++;
     }
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    FUN_002422a8(D_0048F4F8);
+    FUN_002422a8(pWorldLevel);
 }
 #else
 }
@@ -1346,10 +1346,10 @@ s32 FUN_0035efd8(CEntity* ent) {
             CBaseModelInfo* mi2 = GetModelInfoById(ent->m_nModelIndex);
             flags = *(u16*)((u8*)mi2 + 0x3A) & 3;
         }
-        if (D_0048F4F8 == NULL) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
-        s32 res = FUN_00241a80(D_0048F4F8, ent->m_nModelIndex, flags);
+        s32 res = FUN_00241a80(pWorldLevel, ent->m_nModelIndex, flags);
         if (res != 0) {
             if (((*(s64*)((u8*)ent + 0x48) << 13) >> 32 & 1) == 0) {
                 return 0;
@@ -1357,10 +1357,10 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (FUN_003c4318(ent) == 0) {
                 return 2;
             }
-            if (D_0048F4F8 == NULL) {
+            if (pWorldLevel == NULL) {
                 FUN_00471458();
             }
-            FUN_00241d28(D_0048F4F8, res, ent);
+            FUN_00241d28(pWorldLevel, res, ent);
             return 1;
         }
     }
@@ -1578,10 +1578,10 @@ static inline bool IsType6Entity(CEntity* ent) {
 s32 FUN_0035f910(CEntity* ent, CVector* camPos) {
     CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
     if (mi->m_type == 1 && (IsType6Entity(ent) || IsObjectEntity(ent))) {
-        if (D_0048F4F8 == NULL) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
-        if (FUN_00241a80(D_0048F4F8, ent->m_nModelIndex, 0) != 0) {
+        if (FUN_00241a80(pWorldLevel, ent->m_nModelIndex, 0) != 0) {
             return 0;
         }
     }

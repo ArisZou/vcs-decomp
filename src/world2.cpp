@@ -293,7 +293,7 @@ extern "C" {
     void FUN_001ced88(void*, u8, u8, u8);
     void FUN_001d7940(f32, CPed*, CEntity*, s32, s32, s32, s32);
     void CParticle_AddParticle(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9040");
-    void FUN_001e9078(f32, s32, void*, void*, s32, void*, s32, s32, s32);
+    void CParticle_AddParticleColor(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9078");
     void FUN_001f3060(void*);
     s32 FUN_001fbbf0(void*, void*);
     s32 FUN_0020c320(CPed*);
@@ -317,7 +317,7 @@ extern "C" {
     void FUN_00283908(void*, s16, u32);
     void FUN_002839d0(f32, f32, f32, void*, s32, s32);
     void* GetPad(s32) __asm__("FUN_002852a8");
-    s32 FUN_002852c0(void*);
+    s32 CPad_GetSteeringLeftRight(void*) __asm__("FUN_002852c0");
     s32 FUN_00285460(void*);
     s32 FUN_00285f20(void*);
     s32 FUN_00285f40(void*);
@@ -3214,14 +3214,14 @@ void CBoat::ProcessControl() {
                                 CVectorPad jetDir(jetX, jetY, jetZ);
                                 f32 r1 = RandFloat01();
                                 f32 r2 = RandFloat01();
-                                FUN_001e9078(1.25f, 0x2D, &propellerWorld, &jetDir, 0,
+                                CParticle_AddParticleColor(1.25f, 0x2D, &propellerWorld, &jetDir, 0,
                                              &jetColor, (s32)(r1 * 5.0f),
                                              (s32)(r2 * 90.0f), 1);
                                 CVectorPad scaledJet(jetX * 0.75f, jetY * 0.75f,
                                                      jetZ * 0.75f);
                                 f32 r3 = RandFloat01();
                                 f32 r4 = RandFloat01();
-                                FUN_001e9078(0.5f, 0x2C, &propellerWorld, &scaledJet, 0,
+                                CParticle_AddParticleColor(0.5f, 0x2C, &propellerWorld, &scaledJet, 0,
                                              &splashColor, (s32)(r3 * 30.0f),
                                              (s32)(r4 * 45.0f), 3);
                             }
@@ -3753,7 +3753,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
                 vel.x = 0.0f;
                 vel.y = 0.0f;
                 vel.z = 0.1f;
-                FUN_001e9078(0.0f, 0x25, &p, &vel, 0, &effectColor, 0, 0, 0);
+                CParticle_AddParticleColor(0.0f, 0x25, &p, &vel, 0, &effectColor, 0, 0, 0);
             }
         }
     }

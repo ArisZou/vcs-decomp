@@ -106,7 +106,7 @@ extern "C" {
     void FUN_0020a818(void* ped);
     s32 FUN_003f4818(void* ptr, s32 n);
     f32 FUN_002861d0(void* pad);
-    f32 FUN_002852c0(void* pad);
+    f32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     f32 FUN_00286030(void* pad);
     void* FUN_00215928(void* ped, void* clump, s32 groupId, s32 animId);
     void CAnimBlendAssociation_SetFinishCallback(void* assoc, void* cb, void* ped) __asm__("FUN_0018ece8");
@@ -175,7 +175,7 @@ extern "C" {
     void FUN_003cbb98(s32 id, s32 unk);
     CAnimBlendAssociation* FUN_001566e0(void* clump);
     void FUN_003cbc88(s32 id);
-    f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
+    f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     s32 FUN_00286580(void* pad);
     s32 FUN_00286578(void* pad);
     void FUN_0030a468(void* ped, s32 unk);
@@ -901,7 +901,7 @@ void CPlayerPed::ProcessControl(void) {
             }
             if (animAssoc == NULL) {
                 if (pad == NULL ||
-                    (FUN_002861d0(pad) == 0.0f && FUN_002852c0(pad) == 0.0f &&
+                    (FUN_002861d0(pad) == 0.0f && CPad_GetSteeringLeftRight(pad) == 0.0f &&
                      FUN_00286030(pad) == 0.0f)) {
                     CVehicle* v = m_pMyVehicle;
                     v->m_nDoorOpenFlags |= 1;
@@ -1910,7 +1910,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002333c0);
 void CPlayerPed::PlayerControlFighter(CPad* pad) {
     f32 sx = (f32)FUN_00285690(pad);
     f32 sy = (f32)FUN_002857e8(pad);
-    f32 ang = FUN_003690b0(0.0f, 0.0f, -sx, sy);
+    f32 ang = CGeneral_GetAngleBetweenPoints(0.0f, 0.0f, -sx, sy);
     f32 mag = CVectorSqrt(sx * sx + sy * sy);
     if (mag > 0.0f) {
         m_fRotationDest = ang * 0.017453294f - D_006F4CB8;
@@ -2300,8 +2300,8 @@ void CPlayerPed::UpdateFreeAimDummy(CPad* pad) {
             dx = 1.0f;
         }
         f32 yawDiff = FUN_003690e0(
-            FUN_003690b0(dx, dy, 0.0f, 0.0f) -
-            FUN_003690b0(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f));
+            CGeneral_GetAngleBetweenPoints(dx, dy, 0.0f, 0.0f) -
+            CGeneral_GetAngleBetweenPoints(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f));
         if (bLockedVeh || (yawDiff <= 110.0f && yawDiff >= -110.0f) ||
             (yawDiff > 110.0f && yawDiff < D_00486F8C) ||
             (yawDiff < -110.0f && yawDiff > D_00486F8C)) {
@@ -3829,8 +3829,8 @@ void CPlayerPed::StartFreeAim() {
     f32 dx = aimPos.x - camPos.x;
     f32 dy = aimPos.y - camPos.y;
     f32 dz = aimPos.z - camPos.z;
-    f32 angle = FUN_003690b0(dx, dy, 0.0f, 0.0f) -
-                FUN_003690b0(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f);
+    f32 angle = CGeneral_GetAngleBetweenPoints(dx, dy, 0.0f, 0.0f) -
+                CGeneral_GetAngleBetweenPoints(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f);
     f32 diff = FUN_003690e0(angle);
     if (diff <= -110.0f || diff >= 110.0f) {
         f32 distSq = dx * dx + dy * dy + dz * dz;

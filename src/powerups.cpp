@@ -433,10 +433,10 @@ extern "C" {
     extern u8 D_004B5468[];
     extern u8 D_004B5470[];
     extern u8 D_004B5478[];
-    extern u8 D_004CDA08[];
+    extern u8 SampleManager[] __asm__("D_004CDA08");
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern s32 D_0050DF04;
-    extern u8 D_0072A990[];
+    extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern u8* D_0048646C;
     extern void* TheZones __asm__("D_00488C60");
     extern u8* D_0048A040;
@@ -1970,7 +1970,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
     }
     void* msg = Text_Get(gTextObject, textKey);
     FUN_003af508(msg, 1000, 1);
-    s32 frequency = FUN_0010df48(D_004CDA08, 0xB5);
+    s32 frequency = FUN_0010df48(SampleManager, 0xB5);
     FUN_002a9030(AudioManager, 0xB5, 0, 0, 1, frequency, 0x7f, 0x14, 0);
 }
 #else
@@ -2518,7 +2518,7 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)&script->m_nIp, 4, ScriptParams);
     s32 modelIndex = ScriptParams[0];
     if (modelIndex < 0) {
-        const tUsedObject* usedObjects = (const tUsedObject*)D_0072A990;
+        const tUsedObject* usedObjects = (const tUsedObject*)CTheScripts_UsedObjectArray;
         modelIndex = usedObjects[-modelIndex].index;
     }
     CObject* object = (CObject*)FUN_00130f40(FUN_00131380(0x1f0), modelIndex, 0);
@@ -2778,7 +2778,7 @@ extern "C" s32 Command_CreateObject(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 4, ScriptParams);
     s32 model = ScriptParams[0];
     if (model < 0) {
-        model = *reinterpret_cast<s32*>(D_0072A990 + (-model) * 0x1C + 0x18);
+        model = *reinterpret_cast<s32*>(CTheScripts_UsedObjectArray + (-model) * 0x1C + 0x18);
     }
     CObject* object = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), model, 0));
     object->ObjectCreatedBy = MISSION_OBJECT;
@@ -3270,7 +3270,7 @@ s32 CommandSetVisibilityOfClosestObjectOfType(CRunningScript* script) {
     f32 minDist = radius + radius;
     s32 model = *reinterpret_cast<s32*>(reinterpret_cast<u8*>(&D_0050DF04) + 4);
     if (model < 0) {
-        model = *reinterpret_cast<s32*>(D_0072A990 + (-model) * 0x1C + 0x18);
+        model = *reinterpret_cast<s32*>(CTheScripts_UsedObjectArray + (-model) * 0x1C + 0x18);
     }
     CVectorPad pos;
     pos.x = x;
@@ -4388,7 +4388,7 @@ extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEv
                     frequency = 0x2273;
                     break;
                 case 0x13:
-                    frequency = FUN_0010df48(D_004CDA08,
+                    frequency = FUN_0010df48(SampleManager,
                         audio->m_sQueueSample.m_nSampleIndex) * 2;
                     break;
                 case 0x17:
@@ -4398,7 +4398,7 @@ extern "C" void ProcessImpactCollisionSound(cAudioManager* audio, PowerUpAudioEv
                     frequency = 8000;
                     break;
                 default:
-                    frequency = FUN_0010df48(D_004CDA08,
+                    frequency = FUN_0010df48(SampleManager,
                         audio->m_sQueueSample.m_nSampleIndex);
                     break;
                 }

@@ -490,7 +490,7 @@ void* FUN_00401b58(void*, s32, u8);
 void* FUN_002e62e8(void*, s32, u8);
 void* FUN_003f4c68(void*, s32, u8);
 void* FUN_0019c200(void*, s32, u8);
-void* FUN_001337f0(void*, s32, u8, s32);
+void* CAutomobile_Construct(void*, s32, u8, s32) __asm__("FUN_001337f0");
 f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
 void FUN_0043b580(void*);
 s32 FUN_00367880(void*, const CVector*);
@@ -513,7 +513,7 @@ void FUN_003590a8(void*);
 void FUN_0039cf48(s32, s32);
 void FUN_0039d2c8(s32);
 u32 FUN_003a3038(const char*);
-s32 FUN_003b5130(void*);
+s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
 s32 FUN_003b6b18(void*);
 void Font_Reset(void) __asm__("FUN_003f3c30");
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
@@ -707,13 +707,13 @@ void FUN_00206ce8(CPed*);
 s32 FUN_00212dd0(CPed*);
 void FUN_00218af8(CPed*);
 void FUN_002ce018(CWeapon*, s32, s32);
-s32 FUN_002cea70(CWeapon*);
+s32 CWeapon_IsTypeMelee(CWeapon*) __asm__("FUN_002cea70");
 s32 FUN_002ca5a8(CWeapon*, CVector*, f32*);
 s32 FUN_00377520(void*);
 void FUN_003a03a8(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 void FUN_00119918(u8*, f32);
 void FUN_00116cd8(u8*, f32, f32, u16, u8, u8, u8, u8);
-f32 FUN_003690b0(f32, f32, f32, f32);
+f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 void FUN_00300368(CPed*, CVehicle*);
 u8* FUN_00377460(void*);
 void FUN_00392f10(CPed*);
@@ -2260,7 +2260,7 @@ void DrawScopeOverlays(CHud* hud) {
                     }
                 }
 
-                f32 heading = FUN_003690b0(0.0f, 0.0f,
+                f32 heading = CGeneral_GetAngleBetweenPoints(0.0f, 0.0f,
                                            -TheCamera.m_matrix.up.x,
                                            -TheCamera.m_matrix.up.y) + 180.0f;
                 for (s32 angle = 0; angle < 360; angle += 45) {
@@ -2381,7 +2381,7 @@ void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
     } else if (CModelInfo::IsBoatModel(modelIndex)) {
         vehicle = (CVehicle*)FUN_0019c200(CVehicle_NewFromPool(0x4A0), modelIndex, 2);
     } else if (CModelInfo::IsCarModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_001337f0(CVehicle_NewFromPool(0x820), modelIndex, 2, 1);
+        vehicle = (CVehicle*)CAutomobile_Construct(CVehicle_NewFromPool(0x820), modelIndex, 2, 1);
     }
 
     f32 x = pos->x;
@@ -3037,7 +3037,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         centre.z = ped->m_matrix.pos.z + 0.65f;
         if (CWorld_TestSphereAgainstWorld(0.35f, &centre, ped, 1, 0, 0, 0, 0, 0) == 0) {
             ped->m_nStuckCounter = 0;
-            if (FUN_002cea70(ped->GetWeapon()) != 0) {
+            if (CWeapon_IsTypeMelee(ped->GetWeapon()) != 0) {
                 for (s32 i = 3; i < 7; i++) {
                     if (ped->m_Weapons[i].m_eWeaponType != 0) {
                         FUN_00200168(ped);
@@ -3377,7 +3377,7 @@ void CCopPed_CopAI(CPed* ped) {
     }
 
     if (ped->m_bIsInPursuit == 0 &&
-        FUN_002cea70(&ped->m_Weapons[ped->m_nActiveWeaponSlot]) == 0 &&
+        CWeapon_IsTypeMelee(&ped->m_Weapons[ped->m_nActiveWeaponSlot]) == 0 &&
         FindPlayerVehicle() != 0) {
         CWeaponInfo* weaponInfo =
             GetWeaponInfoForType(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
@@ -4641,7 +4641,7 @@ u8 ChooseVehicleColour(CModelColourData* colourData, CRGBA* outColours) {
     u8 nextColour = colourData->m_nLastColour + 1;
     colourData->m_nLastColour = nextColour;
     if (nextColour >= colourData->m_nNumColours ||
-        (FUN_003b5130(CMenuManager_GetInstance()) != 0 && FUN_003b6b18(CMenuManager_GetInstance()) != 0)) {
+        (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) != 0 && FUN_003b6b18(CMenuManager_GetInstance()) != 0)) {
         colourData->m_nLastColour = 0;
     }
     for (s32 i = 0; i < 6; i++) {

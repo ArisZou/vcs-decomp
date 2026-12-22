@@ -77,7 +77,7 @@ extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern void* D_0051E490;
 extern u8 D_0051F420[];
 extern f32 D_0072D658[];
-extern f32 D_0072E658[];
+extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
 
 void RwCameraSetNearClipPlane(f32 nearClip, void* camera) __asm__("FUN_0018f3b0");
 f32 RwCameraGetFarClipPlane(void* camera) __asm__("FUN_0018f3f8");
@@ -1300,14 +1300,14 @@ void CCamera::Process(void) {
         D_00488F6C += 5.0f;
         Cams[ActiveCam].FOV *= (drunkness + 1.0f);
 
-        CamSource.x += -0.02f * drunkness * D_0072E658[tableIndex];
+        CamSource.x += -0.02f * drunkness * CParticle_m_CosTable[tableIndex];
         CamSource.z += -0.02f * drunkness * D_0072D658[tableIndex];
 
-        CamUp.x += 0.05f * drunkness * D_0072E658[tableIndex];
+        CamUp.x += 0.05f * drunkness * CParticle_m_CosTable[tableIndex];
         CamUp.y += 0.05f * drunkness * D_0072D658[tableIndex];
         NormaliseVec(CamUp);
 
-        CamFront.x += -0.1f * drunkness * D_0072E658[tableIndex];
+        CamFront.x += -0.1f * drunkness * CParticle_m_CosTable[tableIndex];
         CamFront.y += -0.1f * drunkness * D_0072D658[tableIndex];
         NormaliseVec(CamFront);
     }

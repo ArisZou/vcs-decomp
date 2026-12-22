@@ -116,7 +116,7 @@ extern "C" {
     extern u8 D_0048F098[];
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 
-    extern u8 D_004CDA08[];
+    extern u8 SampleManager[] __asm__("D_004CDA08");
     u32 FUN_0010df48(void*, s32);
     u8 FUN_0010e1c8(void*, u32);
     void FUN_0010e258(void*, s32);
@@ -145,7 +145,7 @@ extern "C" {
     void FUN_003cbee0(s32);
     s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
-    void* FUN_001337f0(void*, s32, s32, s32);
+    void* CAutomobile_Construct(void*, s32, s32, s32) __asm__("FUN_001337f0");
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
     f32 FUN_00471e20(u16);
@@ -259,12 +259,12 @@ void FUN_0027f1e8(u8* p) {
 void cAudioManager::ResetPoliceRadio() {
     if (m_bIsInitialised != 0) {
         if (m_bIsSurround == 0) {
-            if (FUN_0010e1c8(D_004CDA08, 0x25) != 0) {
-                FUN_0010e258(D_004CDA08, 0x25);
+            if (FUN_0010e1c8(SampleManager, 0x25) != 0) {
+                FUN_0010e258(SampleManager, 0x25);
             }
         } else {
-            if (FUN_0010e1c8(D_004CDA08, 0x12) != 0) {
-                FUN_0010e258(D_004CDA08, 0x12);
+            if (FUN_0010e1c8(SampleManager, 0x12) != 0) {
+                FUN_0010e258(SampleManager, 0x12);
             }
         }
         InitialisePoliceRadio();
@@ -304,7 +304,7 @@ void cAudioManager::DoPoliceRadioCrackle() {
     m_sQueueSample.m_bIs2D = 1;
     m_sQueueSample.m_nPriority = 10;
     m_sQueueSample.m_nEntityIndex = m_nPoliceChannelEntity;
-    m_sQueueSample.m_nFrequency = FUN_0010df48(D_004CDA08, 0x41);
+    m_sQueueSample.m_nFrequency = FUN_0010df48(SampleManager, 0x41);
     m_sQueueSample.m_nLoopCount = 0;
     m_sQueueSample.m_bStatic = 0;
     m_sQueueSample.m_bReflections = 0;
@@ -1480,7 +1480,7 @@ void VehicleCheat(s32 model) {
         FindPlayerCoors(&playerCoors);
         s32 node = FindNodeClosestToCoors(100.0f, gThePaths, &playerCoors, 0, 0, 0, 0, 0, 0);
         if (node >= 0) {
-            CAutomobile* veh = (CAutomobile*)FUN_001337f0(CVehicle_NewFromPool(0x820), model, 1, 1);
+            CAutomobile* veh = (CAutomobile*)CAutomobile_Construct(CVehicle_NewFromPool(0x820), model, 1, 1);
             if (veh != NULL) {
                 CVectorPad pos = gThePaths->m_pathNodes[node].GetPos();
                 veh->m_matrix.pos.x = pos.x;

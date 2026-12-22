@@ -262,7 +262,7 @@ extern u8 D_0049A058[];
 #define D_004CD98C (D_004CD980[3])
 extern u8 D_004CD990;
 extern s32 D_004CD9F0;
-extern u8 D_004CDA08[];
+extern u8 SampleManager[] __asm__("D_004CDA08");
 extern u8 D_004CDA20[];
 extern f32 D_004CDA24;
 extern f32 D_004CDA28;
@@ -275,7 +275,7 @@ extern s32 D_004CE300;
 extern u8 D_004D3D40[];
 #define D_004D3D64 (*(s32*)(D_004D3D40 + 0x24))
 
-extern u8 D_004E41E0[];
+extern u8 MusicManager[] __asm__("D_004E41E0");
 extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
 extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 D_0051F420[];
@@ -310,7 +310,7 @@ void FUN_002f4ca8(void);
 void FUN_002f4cc0(void);
 s32 FUN_003679d8(void*, void*);
 void FUN_00392f10(void*);
-s32 FUN_003b5130(void*);
+s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
 void FUN_003bb4e0(void*, s32);
 void FUN_003bb670(void*, s32, void*);
 void FUN_003bbd68(f32, void*, s32, void*);
@@ -1917,7 +1917,7 @@ s8 TriggerAudioChannel(SfxDriverState* driver, u32 channelIndex) __asm__("FUN_00
 s8 TriggerAudioChannel(SfxDriverState* driver, u32 channelIndex) {
     (void)driver;
     u8 idx = static_cast<u8>(channelIndex);
-    if (m_CodePause != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2 && idx >= 2)) {
+    if (m_CodePause != 0 || (MusicManager[0] != 0 && MusicManager[0x578] == 2 && idx >= 2)) {
         return 0;
     }
     return SendIopAudioRpcCommand(0xa0d00, (idx << 8) | 0xff);
@@ -1926,7 +1926,7 @@ s8 TriggerAudioChannel(SfxDriverState* driver, u32 channelIndex) {
 s8 FUN_0010de00(void* param_1, u32 param_2) {
     (void)param_1;
     u8 idx = (u8)param_2;
-    if (m_CodePause != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2 && idx >= 2)) {
+    if (m_CodePause != 0 || (MusicManager[0] != 0 && MusicManager[0x578] == 2 && idx >= 2)) {
         return 0;
     }
     return FUN_0010e970(0xa0d00, (idx << 8) | 0xff);
@@ -1952,7 +1952,7 @@ __asm__(".balign 8\n");
 s8 StartAudioChannel(SfxDriverState* driver, s32 channelIndex) __asm__("FUN_0010deb0");
 s8 StartAudioChannel(SfxDriverState* driver, s32 channelIndex) {
     (void)driver;
-    if (m_CodePause != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2)) {
+    if (m_CodePause != 0 || (MusicManager[0] != 0 && MusicManager[0x578] == 2)) {
         return 0;
     }
     return SendIopAudioRpcCommand(0xb0300, (channelIndex << 8) | 0xff);
@@ -1960,7 +1960,7 @@ s8 StartAudioChannel(SfxDriverState* driver, s32 channelIndex) {
 #else
 s8 FUN_0010deb0(void* param_1, s32 param_2) {
     (void)param_1;
-    if (m_CodePause != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2)) {
+    if (m_CodePause != 0 || (MusicManager[0] != 0 && MusicManager[0x578] == 2)) {
         return 0;
     }
     return FUN_0010e970(0xb0300, (param_2 << 8) | 0xff);
@@ -2185,7 +2185,7 @@ void FUN_0010e2d0(u8* param_1, u8 param_2) {
 #ifdef NON_MATCHING
 u8 GetEffectiveMasterVolume(u8* audioState) __asm__("FUN_0010e2d8");
 u8 GetEffectiveMasterVolume(u8* audioState) {
-    if (FUN_003b5130(CMenuManager_GetInstance()) != 0) {
+    if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) != 0) {
         return 0x7f;
     }
     if (audioState[8] < 0x7f) {
@@ -2195,7 +2195,7 @@ u8 GetEffectiveMasterVolume(u8* audioState) {
 }
 #else
 u8 FUN_0010e2d8(u8* param_1) {
-    if (FUN_003b5130(CMenuManager_GetInstance()) != 0) {
+    if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) != 0) {
         return 0x7f;
     }
     if (param_1[8] < 0x7f) {
@@ -2440,7 +2440,7 @@ void FUN_0010e6b8(void) {
 s32 GetMissionAudioStreamPositionMs(void) __asm__("FUN_0010e6f0");
 s32 GetMissionAudioStreamPositionMs(void) {
     s32 streamPos = FUN_0010dd50(0x90100, 0);
-    if (FUN_00189078(D_004E41E0, 0x17) != 0) {
+    if (FUN_00189078(MusicManager, 0x17) != 0) {
         if (streamPos != D_0048191C) {
             D_00481920 = m_snTimeInMilliseconds;
             D_0048191C = streamPos;
@@ -2452,7 +2452,7 @@ s32 GetMissionAudioStreamPositionMs(void) {
 #else
 s32 FUN_0010e6f0(void) {
     s32 pos = FUN_0010dd50(0x90100, 0);
-    if (FUN_00189078(D_004E41E0, 0x17) != 0) {
+    if (FUN_00189078(MusicManager, 0x17) != 0) {
         if (pos != D_0048191C) {
             D_00481920 = m_snTimeInMilliseconds;
             D_0048191C = pos;
@@ -2583,7 +2583,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e970);
 void InitSfxDriverOnEvent(s32 enabled, s32 eventId) __asm__("FUN_0010e9c8");
 void InitSfxDriverOnEvent(s32 enabled, s32 eventId) {
     if (eventId == 0xffff && enabled != 0) {
-        InitSfxDriver(reinterpret_cast<SfxDriverState*>(D_004CDA08));
+        InitSfxDriver(reinterpret_cast<SfxDriverState*>(SampleManager));
         SfxDriverIdentity(D_004CDA20);
         D_004CDA24 = (1.0f - D_00481914) * (1.0f / 3.0f);
         D_004CDA28 = (1.0f - D_00481914) * (1.0f / 12.0f);
@@ -2592,7 +2592,7 @@ void InitSfxDriverOnEvent(s32 enabled, s32 eventId) {
 #else
 void FUN_0010e9c8(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
-        InitSfxDriver(reinterpret_cast<SfxDriverState*>(D_004CDA08));
+        InitSfxDriver(reinterpret_cast<SfxDriverState*>(SampleManager));
         ((void* (*)(void*, s32, s32))FUN_0010d670)(D_004CDA20, 0x4000, 0x20);
         D_004CDA24 = (1.0f - D_00481914) * (1.0f / 3.0f);
         D_004CDA28 = (1.0f - D_00481914) * (1.0f / 12.0f);

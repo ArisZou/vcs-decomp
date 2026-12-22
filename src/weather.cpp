@@ -71,7 +71,7 @@ extern "C" {
     extern CVectorPad D_006F4CE0;
     extern f32 D_006F4DEC;
     extern f32 D_0072D658[];
-    extern f32 D_0072E658[];
+    extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
 
     extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
     extern s32 TempBufferVerticesStored __asm__("D_0070CE54");
@@ -103,7 +103,7 @@ extern "C" {
     s32 FUN_003ea5d0(s32);
     void FUN_001ebc98(s32);
     void CParticle_AddParticle(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32) __asm__("FUN_001e9040");
-    void FUN_001e9078(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32);
+    void CParticle_AddParticleColor(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32) __asm__("FUN_001e9078");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     s32 FUN_002fbfa8(void*, s32, void*, s32);
     void FUN_002fc2e8(s32, void*, s32);
@@ -447,7 +447,7 @@ void CWeather_AddStreamAfterRain(void) {
         pos.y = camPos.y + dist * GameCos(angle);
         pos.z = groundZ;
         CVector dir = { 0.0f, 0.0f, 0.015f };
-        FUN_001e9078(0.0f, 0x20, &pos, &dir, NULL, &colour, 0, 0, 0);
+        CParticle_AddParticleColor(0.0f, 0x20, &pos, &dir, NULL, &colour, 0, 0, 0);
     }
 }
 
@@ -477,7 +477,7 @@ void CWeather_AddSplashesDuringHurricane(void) {
         pos.z = groundZ;
         if (foundGround) {
             CVector dir = { -0.002f, -0.002f, 0.015f };
-            FUN_001e9078(0.0f, 0x20, &pos, &dir, NULL, &colour, 0, 0, 0);
+            CParticle_AddParticleColor(0.0f, 0x20, &pos, &dir, NULL, &colour, 0, 0, 0);
         }
     }
 }
@@ -528,7 +528,7 @@ void CWeather_AddRain(void) {
         dir.x = 0.0f;
         dir.y = 30.0f + (40.0f - 30.0f) * RandFloat01();
         dir.z = 0.0f;
-        FUN_001e9078(0.1f + 0.65f * RandFloat01(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)Rain & 3);
+        CParticle_AddParticleColor(0.1f + 0.65f * RandFloat01(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)Rain & 3);
 
         pos.x = (f32)(GetRandomNumber() % 640);
         pos.y = (f32)(GetRandomNumber() % 135 + 89);
@@ -536,7 +536,7 @@ void CWeather_AddRain(void) {
         dir.x = 0.0f;
         dir.y = 30.0f + (40.0f - 30.0f) * RandFloat01();
         dir.z = 0.0f;
-        FUN_001e9078(0.1f + 0.65f * RandFloat01(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)Rain & 3);
+        CParticle_AddParticleColor(0.1f + 0.65f * RandFloat01(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)Rain & 3);
 
         pos.x = (f32)(GetRandomNumber() % 640);
         pos.y = 0.0f;
@@ -544,7 +544,7 @@ void CWeather_AddRain(void) {
         dir.x = 0.0f;
         dir.y = 30.0f + (40.0f - 30.0f) * RandFloat01();
         dir.z = 0.0f;
-        FUN_001e9078(0.1f + 0.65f * RandFloat01(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)Rain & 3);
+        CParticle_AddParticleColor(0.1f + 0.65f * RandFloat01(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)Rain & 3);
     }
 }
 #else
@@ -861,7 +861,7 @@ void CWeather_AddBeastie(void) {
     CVectorPad position = TheCamera.GetPosition();
     f32 distance = 90.0f + 60.0f * RandFloat01();
     u32 angle = GetRandomNumber() & 0x3FF;
-    f32 cosAngle = D_0072E658[angle];
+    f32 cosAngle = CParticle_m_CosTable[angle];
     f32 sinAngle = D_0072D658[angle];
     position.x += distance * (cosAngle - sinAngle);
     position.y += distance * (sinAngle + cosAngle);

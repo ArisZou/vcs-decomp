@@ -14,7 +14,7 @@ extern "C" {
     extern s32* TheZones __asm__("D_00488C60");
     extern s32 CGame_currLevel __asm__("D_004CD118");
     extern u16 D_004CD444;
-    extern void* D_0048F4F8;
+    extern void* pWorldLevel __asm__("D_0048F4F8");
     extern void* D_0048F4FC;
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     extern s32 D_004CD5AC;
@@ -487,15 +487,15 @@ void FUN_003c7df8(CStreaming* self, s32 model) {
 // Logic-verified against SLUS_215.90
 void CStreaming_RequestModel(CStreaming* self, s32 model, u32 flags, const char* name) {
     if (model < self->m_txdOffset) {
-        if (D_0048F4F8 == NULL) {
+        if (pWorldLevel == NULL) {
             FUN_00471458();
         }
-        CWorldLevel* level = static_cast<CWorldLevel*>(D_0048F4F8);
+        CWorldLevel* level = static_cast<CWorldLevel*>(pWorldLevel);
         if (level->m_pWrldImage != NULL) {
-            if (D_0048F4F8 == NULL) {
+            if (pWorldLevel == NULL) {
                 FUN_00471458();
             }
-            level = static_cast<CWorldLevel*>(D_0048F4F8);
+            level = static_cast<CWorldLevel*>(pWorldLevel);
             if (FUN_00241a80(level, model, 0) != 0) {
                 return;
             }
@@ -757,10 +757,10 @@ void CStreaming_LoadScene(CStreaming* self, void* pos) {
         island = CGame_currLevel;
     }
     CGame_currLevel = island;
-    if (D_0048F4F8 == NULL) {
+    if (pWorldLevel == NULL) {
         FUN_00471458();
     }
-    FUN_0023c188(D_0048F4F8, pos);
+    FUN_0023c188(pWorldLevel, pos);
     if (D_0048F4FC == NULL) {
         FUN_004714a0();
     }

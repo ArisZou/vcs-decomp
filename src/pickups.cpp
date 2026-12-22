@@ -170,7 +170,7 @@ extern "C" {
     void CPickups_CreateSomeMoney(CVectorPad* pos, s32 money) __asm__("FUN_001e17f0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
-    s32 FUN_002cea70(void* weaponSlot);
+    s32 CWeapon_IsTypeMelee(void* weaponSlot) __asm__("FUN_002cea70");
     void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) __asm__("FUN_001e1af0");
     void FUN_00200440(void* ped);
 

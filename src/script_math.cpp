@@ -66,7 +66,7 @@ extern "C" {
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
-    f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
+    f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
 }
 
 #define GET_INT_PARAM(i) (ScriptParams[i])
@@ -287,7 +287,7 @@ s64 FUN_001006c8(CRunningScript* script) {
 
 s64 FUN_00100780(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
-    SetFloatParam(0, FUN_003690b0(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3)));
+    SetFloatParam(0, CGeneral_GetAngleBetweenPoints(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3)));
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }

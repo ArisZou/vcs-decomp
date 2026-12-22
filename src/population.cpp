@@ -95,11 +95,11 @@ extern CColPoint D_0051C7B0[];
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern s32 CGame_currArea __asm__("D_00489F7C");
 extern s32 D_0048A970;
-extern s32 D_0048A96C;
+extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
 extern f32 D_0048A968;
 extern s32 D_0048A9A8;
-extern s32 D_0048A974;
-extern s32 D_0048A978;
+extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
+extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
 extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
 extern s32 D_00488008;
@@ -836,8 +836,8 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         if ((D_004CD514 < (s32)maxCops || spawnSwat != 0) &&
             ((!IsPedInVehicle(playerInfo->m_pPed) &&
               ((s32)playerInfo->m_pPed->m_nMaxLawEnforcerVehicles <= D_0048A970 ||
-               (f32)(u16)playerInfo->m_nTrafficMultiplier * D_0048A968 <= (f32)D_0048A96C ||
-               D_0048A9A8 <= D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty)) ||
+               (f32)(u16)playerInfo->m_nTrafficMultiplier * D_0048A968 <= (f32)CCarCtrl_NumRandomCars ||
+               D_0048A9A8 <= CCarCtrl_NumRandomCars + D_0048A970 + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty)) ||
              spawnSwat != 0)) {
             spawnCop = true;
             minDist = CPopulation_PedCreationDistMultiplier() * 35.0f;

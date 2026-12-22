@@ -83,8 +83,8 @@ extern "C" {
     extern CPool* D_00487AAC;
     extern u8* D_0048A040;
     extern s32 gTextObject __asm__("D_0048A2A0");
-    extern s32 D_0048A96C;
-    extern s32 D_0048A974;
+    extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
+    extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
     extern u8* TheHud __asm__("D_0048F374");
     extern s32 gpMenuPrefs __asm__("D_0048F3D0");
     extern u8* gRadar __asm__("D_0048F548");
@@ -115,7 +115,7 @@ extern "C" {
     extern s32 D_004CD410;
     extern char D_004CD418[];
     extern s32 D_004CD420;
-    extern u8 D_004CDA08[];
+    extern u8 SampleManager[] __asm__("D_004CDA08");
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern u8 gUString[] __asm__("D_004FF3C8");
     extern u8 D_0050C150[];
@@ -133,7 +133,7 @@ extern "C" {
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
-    extern u8 D_0072A990[];
+    extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern u32 D_007404D0[];
     extern s32 D_00740728[];
     extern s32 D_00740AE8[];
@@ -1887,8 +1887,8 @@ void FUN_0025b178(u8* veh) {
         *(u64*)(veh + 0x260) &= ~0x80000000000ULL;
         FUN_0043b4e0(veh);
         veh[0x264] = 1;
-        D_0048A96C++;
-        D_0048A974--;
+        CCarCtrl_NumRandomCars++;
+        CCarCtrl_NumMissionCars--;
     }
 }
 __asm__(".balign 8\n");
@@ -1918,9 +1918,9 @@ void FUN_0025b260(void) {
     offset += 4;
     for (u16 i = 0; i < D_004CD3E4; i++) {
         for (u16 j = 0; j < 0x18; j++) {
-            D_0072A990[i * 0x1C + j] = space[offset++];
+            CTheScripts_UsedObjectArray[i * 0x1C + j] = space[offset++];
         }
-        *(u32*)(D_0072A990 + i * 0x1C + 0x18) = 0;
+        *(u32*)(CTheScripts_UsedObjectArray + i * 0x1C + 0x18) = 0;
     }
 }
 #else
@@ -1930,8 +1930,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b260);
 #ifdef NON_MATCHING
 void FUN_0025b380(void) {
     for (u16 i = 1; i < D_004CD3E4; i++) {
-        *(u32*)(D_0072A990 + i * 0x1C + 0x18) = 0xFFFFFFFF;
-        FUN_001a7c50(D_0072A990 + i * 0x1C, D_0072A990 + i * 0x1C + 0x18);
+        *(u32*)(CTheScripts_UsedObjectArray + i * 0x1C + 0x18) = 0xFFFFFFFF;
+        FUN_001a7c50(CTheScripts_UsedObjectArray + i * 0x1C, CTheScripts_UsedObjectArray + i * 0x1C + 0x18);
     }
 }
 #else
@@ -3322,7 +3322,7 @@ void FUN_0025f570(u8* crane) {
                             if (d < 10000) {
                                 s32 vol = FUN_002a7120(10000.0f, Sqrt((f32)d), AudioManager, 100);
                                 if (vol > 0) {
-                                    FUN_002a9030(AudioManager, 0x61, 0, 0, 1, FUN_0010df48(D_004CDA08, 0x61), vol & 0xFF, 0x23);
+                                    FUN_002a9030(AudioManager, 0x61, 0, 0, 1, FUN_0010df48(SampleManager, 0x61), vol & 0xFF, 0x23);
                                 }
                             }
                         }

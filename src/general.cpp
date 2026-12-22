@@ -23,7 +23,7 @@ extern "C" {
     f32 FUN_0044a8e8(f32 x, f32 y);
     f32 FUN_0044a1e8(f32 x);
 
-    f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
+    f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     f32 FUN_003690e0(f32 angle);
     f32 FUN_00369178(f32 angle);
     u16 FUN_00369258(f32 x, f32 y);
@@ -34,7 +34,7 @@ f32 CGeneral::GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) {
     return CVectorAtan2(x2 - x1, y1 - y2) * 57.295776f;
 }
 #else
-f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2) {
+extern "C" f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2) {
     return CVectorAtan2(x2 - x1, y1 - y2) * 57.295776f;
 }
 #endif
