@@ -2290,16 +2290,36 @@ void FUN_0010e3e0(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void ResetIopAudio(void) __asm__("FUN_0010e3e8");
+void ResetIopAudio(void) {
+    SendIopAudioRpcCommand(0xa0200, 0);
+}
+#else
 void FUN_0010e3e8(void) {
     FUN_0010e970(0xa0200, 0);
 }
+#endif
 
+#ifdef NON_MATCHING
+void MissionAudioStub(void) __asm__("FUN_0010e410");
+void MissionAudioStub(void) {
+}
+#else
 void FUN_0010e410(void) {
 }
+#endif
 
+#ifdef NON_MATCHING
+s8 SetIopAudioChannelParam(s32 channel, u32 value) __asm__("FUN_0010e418");
+s8 SetIopAudioChannelParam(s32 channel, u32 value) {
+    return static_cast<s8>(SendIopAudioRpcCommand(0xb0200, (channel << 8) | value));
+}
+#else
 s8 FUN_0010e418(s32 param_1, u32 param_2) {
     return (s8)FUN_0010e970(0xb0200, (param_1 << 8) | param_2);
 }
+#endif
 
 #ifdef NON_MATCHING
 void ServiceMissionAudio(MissionAudioState* state) __asm__("FUN_0010e448");
