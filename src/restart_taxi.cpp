@@ -2411,6 +2411,28 @@ CBmx* CBmx_Construct(CBmx* self, s32 modelIndex, u8 createdBy) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ebc8);
 #endif
 
+} // extern "C"
+
+#ifdef NON_MATCHING
+void CBmx::Destroy(s32 inChrg) {
+    m_vtable = &D_00490438;
+    CBike::Destroy(0);
+    if ((inChrg & 1) != 0) {
+        FUN_003e6910(this);
+    }
+}
+
+void CBmx::ProcessControl(void) {
+    CBike::ProcessControl();
+    CPed* driver = (CPed*)m_pDriver;
+    if (driver != NULL && *(s32*)((u8*)driver + 0x8A4) != 0x10) {
+        void** vtbl = (void**)m_vtable;
+        ((void (*)(CBmx*, CPed*, s32))vtbl[0xE0 / 4])(this, driver, 0);
+    }
+}
+#else
+extern "C" {
+
 void FUN_0024ed78(u8* self, u32 flags) {
     *(void**)(self + 0x5C) = &D_00490438;
     FUN_00335a20(self, 0);
@@ -2429,6 +2451,7 @@ void FUN_0024edd0(u8* self) {
 }
 
 } // extern "C"
+#endif
 
 __asm__(".balign 8\n");
 
@@ -3356,6 +3379,11 @@ void CBmx::PreRender(void) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250bf0);
 #endif
 
+#ifdef NON_MATCHING
+f32 CBmx::GetUnk00252F80(void) {
+    return 0.07f;
+}
+#else
 extern "C" {
 
 f32 func_00252F80(void) {
@@ -3363,6 +3391,7 @@ f32 func_00252F80(void) {
 }
 
 } // extern "C"
+#endif
 
 __asm__(".balign 8\n");
 

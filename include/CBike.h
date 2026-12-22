@@ -244,9 +244,12 @@ public:
     u8 m_pad6E4[0x0C];              // 0x6E4..0x6EF
 
     CBmx(s32 modelIndex, u8 createdBy) __asm__("FUN_0024ebc8");
+    void Destroy(s32 inChrg) __asm__("FUN_0024ed78");
+    void ProcessControl(void) __asm__("FUN_0024edd0");
     s32 ProcessControlSwitch(s32* pFlags, s32 bInit) __asm__("FUN_0024ee20");
     void ProcessRiderAnims(CPed* driver, s32 unused = 0) __asm__("FUN_0024fcd8");
     void PreRender(void) __asm__("FUN_00250bf0");
+    f32 GetUnk00252F80(void) __asm__("func_00252F80");
     void BlowUpCar(CEntity* culprit) __asm__("FUN_00252f98");
 }; // 0x6F0 bytes
 
