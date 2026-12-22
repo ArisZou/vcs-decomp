@@ -2551,12 +2551,21 @@ s32 FUN_002d6000(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_StoreStateAndCall254F70(u8* script) __asm__("FUN_002d6020");
+s32 ScriptCmd_StoreStateAndCall254F70(u8* script) {
+    D_0050DEF8[0] = D_00740C08;
+    FUN_00254f70(script, script + 0x10, 1);
+    return 0;
+}
+#else
 s32 FUN_002d6020(u8* script) {
     D_0050DEF8[0] = D_00740C08;
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
 __asm__("nop\n");
+#endif
 
 #ifdef NON_MATCHING
 namespace {
@@ -2629,10 +2638,18 @@ s32 ScriptCmd_ApplyStateFloat(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6180);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_ClearState4CD558(void) __asm__("func_002D61E8");
+s32 ScriptCmd_ClearState4CD558(void) {
+    D_004CD558 = 0;
+    return 0;
+}
+#else
 s32 func_002D61E8(void) {
     D_004CD558 = 0;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 struct WeaponTargetVehicle {
@@ -2727,9 +2744,16 @@ s32 IsTargetHostileOrAttackingPlayer(const WeaponTargetInfo* target) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6318);
 #endif
 
+#ifdef NON_MATCHING
+s32 TargetPredicateAlwaysFalse(void) __asm__("func_002D6368");
+s32 TargetPredicateAlwaysFalse(void) {
+    return 0;
+}
+#else
 s32 func_002D6368(void) {
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 IsTargetPedState2(const WeaponTargetInfo* target) __asm__("FUN_002d6370");
