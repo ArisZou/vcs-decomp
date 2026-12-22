@@ -347,6 +347,31 @@ static inline f32 GetRandomNumberInRange(f32 min, f32 max) {
 
 INCLUDE_ASM("asm/nonmatchings/automobile", func_00133758);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+struct RpAtomicHeader {
+    u8 m_type;
+    u8 m_subType;
+    u8 m_flags;
+};
+
+extern "C" void* func_001337C8(u8* atomic, void** data);
+
+void* GetFirstVisibleAtomicCallback(void* atomic, void** outAtomic) __asm__("func_001337C8");
+void* GetFirstVisibleAtomicCallback(void* atomic, void** outAtomic) {
+    RpAtomicHeader* atom = static_cast<RpAtomicHeader*>(atomic);
+    if (atom->m_flags & 4) {
+        *outAtomic = atomic;
+    }
+    return atomic;
+}
+
+void* GetFirstObjectCallback(void* obj, void** outObj) __asm__("func_001337E0");
+void* GetFirstObjectCallback(void* obj, void** outObj) {
+    *outObj = obj;
+    return NULL;
+}
+#else
 extern "C" {
 
 void* func_001337C8(u8* atomic, void** data) {
@@ -362,6 +387,7 @@ void* func_001337E0(void* obj, void** data) {
 }
 
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -589,15 +615,27 @@ asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001337f0);
 #endif
 
-extern "C" {
-
-void FUN_001344d0(CAutomobile* self, s32 __in_chrg) {
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile_Destruct(CAutomobile* self, s32 __in_chrg) __asm__("FUN_001344d0");
+void CAutomobile_Destruct(CAutomobile* self, s32 __in_chrg) {
+    self->m_vtable = D_0048F8C0;
+    FUN_003e66f8(self, 0);
+    if (__in_chrg & 1) {
+        FUN_003e6910(self);
+    }
+}
+#else
+extern "C" void FUN_001344d0(CAutomobile* self, s32 __in_chrg) {
     *(void***)((u8*)self + 0x5C) = D_0048F8C0;
     FUN_003e66f8(self, 0);
     if (__in_chrg & 1) {
         FUN_003e6910(self);
     }
 }
+#endif
+
+extern "C" {
 
 void FUN_00134528(CAutomobile* self, u32 modelIndex) {
     FUN_003e6998(self, modelIndex);
