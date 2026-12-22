@@ -497,12 +497,6 @@ extern "C" {
     s32 FUN_002609d8(s32 model);
     bool FUN_00260a78(void);
 #endif
-    s32 FUN_00260ca8(f32 hookZ, f32 speed, u8* crane);
-    void FUN_00260d10(f32 x, f32 y, f32 z, u8** crane, f32* outRot, f32* outExt, f32* outZ);
-    void FUN_00260df8(u8** crane, f32* outX, f32* outY, f32* outZ);
-    void FUN_00260e90(u8* crane);
-    s32 FUN_00261280(s32 veh);
-    s32 FUN_002612e8(s32 veh);
     void* FUN_00261358(void* self);
     void* FUN_002613d8(void);
     void FUN_00261428(u32* self, s8 idx);
@@ -3518,10 +3512,10 @@ void CCranes_ActivateCrane(f32 infX, f32 supX, f32 infY, f32 supY, f32 dropX, f3
     } else {
         midZ = CWorld_FindGroundZForCoord(midX, midY);
     }
-    FUN_00260d10(midX, midY, midZ, reinterpret_cast<u8**>(crane),
-                 &crane->m_fPickupAngle, &crane->m_fPickupDistance, &crane->m_fPickupHeight);
-    FUN_00260d10(dropX, dropY, dropZ, reinterpret_cast<u8**>(crane),
-                 &crane->m_fDropoffAngle, &crane->m_fDropoffDistance, &crane->m_fDropoffHeight);
+    crane->FindParametersForTarget(midX, midY, midZ,
+                                   &crane->m_fPickupAngle, &crane->m_fPickupDistance, &crane->m_fPickupHeight);
+    crane->FindParametersForTarget(dropX, dropY, dropZ,
+                                   &crane->m_fDropoffAngle, &crane->m_fDropoffDistance, &crane->m_fDropoffHeight);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025edd8);
@@ -3691,9 +3685,8 @@ void CCrane::Update() {
                     f32 targetAngle;
                     f32 targetDistance;
                     f32 targetHeight;
-                    FUN_00260d10(vx, vy, veh->m_matrix.pos.z + maxZ,
-                                 reinterpret_cast<u8**>(this),
-                                 &targetAngle, &targetDistance, &targetHeight);
+                    FindParametersForTarget(vx, vy, veh->m_matrix.pos.z + maxZ,
+                                            &targetAngle, &targetDistance, &targetHeight);
                     if (GoTowardsTarget(targetAngle, targetDistance, targetHeight, 1.0f) != 0) {
                         f32 dx = vx - m_vecHookCurPos.x;
                         f32 dy = vy - m_vecHookCurPos.y;
@@ -3745,7 +3738,7 @@ void CCrane::Update() {
         case GOING_TOWARDS_TARGET_ONLY_HEIGHT: {
             RotateCarriedCarProperly();
             f32 hz = (m_bIsCrusher != 0) ? 7.0f : 4.0f;
-            if (FUN_00260ca8(m_fPickupHeight + hz, 0.3f, craneBytes) != 0) {
+            if (GoTowardsHeightTarget(m_fPickupHeight + hz, 0.3f)) {
                 m_nCraneState = LIFTING_TARGET;
             }
             CVehicle* veh = m_pVehiclePickedUp;
@@ -3806,7 +3799,7 @@ void CCrane::Update() {
         }
         }
         f32 targetX, targetY, targetZ;
-        FUN_00260df8(reinterpret_cast<u8**>(this), &targetX, &targetY, &targetZ);
+        CalcHookCoordinates(&targetX, &targetY, &targetZ);
         m_vecHookVelocity.x += (targetX - m_vecHookCurPos.x) * ms_fTimeStep * 0.001f;
         m_vecHookVelocity.y += (targetY - m_vecHookCurPos.y) * ms_fTimeStep * 0.001f;
         f32 damp = PowF(0.98f, ms_fTimeStep);
@@ -3864,8 +3857,7 @@ void CCrane::Update() {
                 m_fHookAngle -= 6.283f;
             }
         }
-        FUN_00260df8(reinterpret_cast<u8**>(this),
-                     &m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z);
+        CalcHookCoordinates(&m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z);
         m_vecHookVelocity.x = 0.0f;
         m_vecHookVelocity.y = 0.0f;
     }
@@ -3891,7 +3883,7 @@ void CCrane::Update() {
         rw->pos.z = craneEntity->m_matrix.pos.z;
     }
     craneEntity->UpdateRwFrame();
-    FUN_00260e90(craneBytes);
+    SetHookMatrix();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025f570);
@@ -4105,133 +4097,140 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260a90);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00260ca8(f32 hookZ, f32 speed, u8* crane) {
-    f32 curZ = *(f32*)(crane + 0x48);
-    f32 stepZ = ms_fTimeStep * speed * 0.06f;
-    if (Abs(hookZ - curZ) < stepZ) {
-        *(f32*)(crane + 0x48) = hookZ;
-        return 1;
+bool CCrane::GoTowardsHeightTarget(f32 fTargetHeight, f32 fSpeedMultiplier) {
+    f32 fHeightDelta = fTargetHeight - m_fHookHeight;
+    f32 fHeightChange = ms_fTimeStep * fSpeedMultiplier * 0.06f;
+    if (Abs(fHeightDelta) < fHeightChange) {
+        m_fHookHeight = fTargetHeight;
+        return true;
     }
-    if (hookZ - curZ < 0.0f) {
-        *(f32*)(crane + 0x48) = curZ - stepZ;
+    if (fHeightDelta < 0.0f) {
+        m_fHookHeight -= fHeightChange;
     } else {
-        *(f32*)(crane + 0x48) = curZ + stepZ;
+        m_fHookHeight += fHeightChange;
     }
-    return 0;
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260ca8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00260d10(f32 x, f32 y, f32 z, u8** crane, f32* outRot, f32* outExt, f32* outZ) {
-    f32* obj = (f32*)*crane;
-    f32 ang = CVectorAtan2(y - obj[13], x - obj[12]);
-    *outRot = (ang < 0.0f) ? (ang + 6.2831855f) : ang;
-    f32 dy = y - obj[13];
-    f32 dx = x - obj[12];
-    *outExt = Sqrt(dx * dx + dy * dy);
-    *outZ = z;
+void CCrane::FindParametersForTarget(f32 x, f32 y, f32 z, f32* pAngle, f32* pDistance, f32* pHeight) {
+    f32 dx = x - m_pCraneEntity->m_matrix.pos.x;
+    f32 dy = y - m_pCraneEntity->m_matrix.pos.y;
+    f32 angle = CVectorAtan2(dy, dx);
+    if (angle < 0.0f) {
+        angle += 6.2831855f;
+    }
+    *pAngle = angle;
+    *pDistance = Sqrt(dx * dx + dy * dy);
+    *pHeight = z;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260d10);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00260df8(u8** crane, f32* outX, f32* outY, f32* outZ) {
-    f32 rot = *(f32*)((u8*)crane + 0x40);
-    f32 ext = *(f32*)((u8*)crane + 0x44);
-    f32* obj = (f32*)*crane;
-    *outX = obj[12] + GameCos(rot) * ext;
-    *outY = obj[13] + GameSin(rot) * ext;
-    *outZ = *(f32*)((u8*)crane + 0x48);
+void CCrane::CalcHookCoordinates(f32* pX, f32* pY, f32* pZ) {
+    *pX = m_pCraneEntity->m_matrix.pos.x + GameCos(m_fHookAngle) * m_fHookOffset;
+    *pY = m_pCraneEntity->m_matrix.pos.y + GameSin(m_fHookAngle) * m_fHookOffset;
+    *pZ = m_fHookHeight;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260df8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00260e90(u8* crane) {
-    f32* hook = *(f32**)(crane + 0x04);
-    if (hook == NULL) {
+void CCrane::SetHookMatrix() {
+    if (m_pHook == NULL) {
         return;
     }
-    hook[12] = *(f32*)(crane + 0x58);
-    hook[13] = *(f32*)(crane + 0x5C);
-    hook[14] = *(f32*)(crane + 0x60);
-    f32 ux = *(f32*)(crane + 0x4C) - *(f32*)(crane + 0x58);
-    f32 uy = *(f32*)(crane + 0x50) - *(f32*)(crane + 0x5C);
-    f32 uz = 20.0f;
-    f32 len2 = ux * ux + uy * uy + 400.0f;
-    if (len2 <= 0.0f) {
-        ux = 1.0f;
+    m_pHook->m_matrix.pos.x = m_vecHookCurPos.x;
+    m_pHook->m_matrix.pos.y = m_vecHookCurPos.y;
+    m_pHook->m_matrix.pos.z = m_vecHookCurPos.z;
+
+    f32 upX = m_vecHookInitPos.x - m_vecHookCurPos.x;
+    f32 upY = m_vecHookInitPos.y - m_vecHookCurPos.y;
+    f32 upZ = 20.0f;
+    f32 lenSq = upX * upX + upY * upY + 400.0f;
+    if (lenSq <= 0.0f) {
+        upX = 1.0f;
     } else {
-        f32 inv = 1.0f / Sqrt(len2);
-        ux *= inv;
-        uy *= inv;
-        uz *= inv;
+        f32 invLen = 1.0f / Sqrt(lenSq);
+        upX *= invLen;
+        upY *= invLen;
+        upZ *= invLen;
     }
-    f32 rx = uz;
-    f32 ry = 0.0f;
-    f32 rz = -ux;
-    f32 fx = uy * rz - uz * ry;
-    f32 fy = -ux * rz + uz * rx;
-    f32 fz = ux * ry - uy * rx;
-    hook[0] = rx; hook[1] = ry; hook[2] = rz;
-    hook[4] = fx; hook[5] = fy; hook[6] = fz;
-    hook[8] = ux; hook[9] = uy; hook[10] = uz;
-    f32 px = hook[12], py = hook[13], pz = hook[14];
-    f32 cx = GameCos(0.0f), sx = GameSin(0.0f);
-    f32 cy = GameCos(0.0f), sy = GameSin(0.0f);
-    f32 cz = GameCos(-1.5707964f), sz = GameSin(-1.5707964f);
-    hook[6] = sx;
-    hook[0] = cz * cy - sz * sx * sy;
-    hook[1] = sz * cy + cz * sx * sy;
-    hook[4] = -sz * cx;
-    hook[8] = cz * sy + sz * sx * cy;
-    hook[9] = sz * sy - cz * sx * cy;
-    hook[10] = cx * cy;
-    hook[2] = -cx * sy;
-    hook[5] = cz * cx;
-    hook[12] = px;
-    hook[13] = py;
-    hook[14] = pz;
-    f32* rw = *(f32**)(hook + 16);
+
+    f32 rightX = upZ;
+    f32 rightY = 0.0f;
+    f32 rightZ = -upX;
+    f32 forwardX = upY * rightZ - upZ * rightY;
+    f32 forwardY = -upX * rightZ + upZ * rightX;
+    f32 forwardZ = upX * rightY - upY * rightX;
+    m_pHook->m_matrix.right.x = rightX;
+    m_pHook->m_matrix.right.y = rightY;
+    m_pHook->m_matrix.right.z = rightZ;
+    m_pHook->m_matrix.up.x = forwardX;
+    m_pHook->m_matrix.up.y = forwardY;
+    m_pHook->m_matrix.up.z = forwardZ;
+    m_pHook->m_matrix.at.x = upX;
+    m_pHook->m_matrix.at.y = upY;
+    m_pHook->m_matrix.at.z = upZ;
+
+    m_pHook->m_matrix.SetRotate(0.0f, 0.0f, -1.5707964f);
+    m_pHook->m_matrix.pos.x = m_vecHookCurPos.x;
+    m_pHook->m_matrix.pos.y = m_vecHookCurPos.y;
+    m_pHook->m_matrix.pos.z = m_vecHookCurPos.z;
+
+    CMatrix* rw = m_pHook->m_pMatrix;
     if (rw != NULL) {
-        rw[0] = hook[0]; rw[1] = hook[1]; rw[2] = hook[2];
-        rw[4] = hook[4]; rw[5] = hook[5]; rw[6] = hook[6];
-        rw[8] = hook[8]; rw[9] = hook[9]; rw[10] = hook[10];
-        rw[12] = hook[12]; rw[13] = hook[13]; rw[14] = hook[14];
+        rw->right.x = m_pHook->m_matrix.right.x;
+        rw->right.y = m_pHook->m_matrix.right.y;
+        rw->right.z = m_pHook->m_matrix.right.z;
+        rw->up.x = m_pHook->m_matrix.up.x;
+        rw->up.y = m_pHook->m_matrix.up.y;
+        rw->up.z = m_pHook->m_matrix.up.z;
+        rw->at.x = m_pHook->m_matrix.at.x;
+        rw->at.y = m_pHook->m_matrix.at.y;
+        rw->at.z = m_pHook->m_matrix.at.z;
+        rw->pos.x = m_pHook->m_matrix.pos.x;
+        rw->pos.y = m_pHook->m_matrix.pos.y;
+        rw->pos.z = m_pHook->m_matrix.pos.z;
     }
-    UpdateRwFrame(hook);
-    FUN_00347740(hook);
+    m_pHook->UpdateRwFrame();
+    static_cast<CPhysical*>(m_pHook)->RemoveAndAdd();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260e90);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00261280(s32 veh) {
-    for (s32 i = 0; i < D_00487478; i++) {
-        u8* c = D_00741390 + i * 0x8C;
-        if (*(s32*)(c + 0x6C) == veh && c[0x75] > 1 && c[0x75] < 5) {
-            return 1;
+bool CCranes::IsThisCarBeingCarriedByAnyCrane(CVehicle* pVehicle) {
+    for (s32 i = 0; i < gScriptCraneCount; i++) {
+        CCrane* crane = &gScriptCranes[i];
+        if (crane->m_pVehiclePickedUp == pVehicle &&
+            (crane->m_nCraneState == CCrane::LIFTING_TARGET ||
+             crane->m_nCraneState == CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT ||
+             crane->m_nCraneState == CCrane::ROTATING_TARGET)) {
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261280);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002612e8(s32 veh) {
-    for (s32 i = 0; i < D_00487478; i++) {
-        if (*(s32*)(D_00741390 + i * 0x8C + 0x6C) == veh) {
-            return 1;
+bool CCranes::IsThisCarBeingTargettedByAnyCrane(CVehicle* pVehicle) {
+    for (s32 i = 0; i < gScriptCraneCount; i++) {
+        if (gScriptCranes[i].m_pVehiclePickedUp == pVehicle) {
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002612e8);

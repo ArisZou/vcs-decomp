@@ -63,6 +63,16 @@ struct CCrane {
     void FindCarInSectorList(CPtrListDoubleLink* pList) __asm__("FUN_00260610");
     bool DoesCranePickUpThisCarType(s32 model) __asm__("FUN_00260848");
     bool GoTowardsTarget(f32 rot, f32 ext, f32 hookZ, f32 speed) __asm__("FUN_00260a90");
+    bool GoTowardsHeightTarget(f32 fTargetHeight, f32 fSpeedMultiplier) __asm__("FUN_00260ca8");
+    void FindParametersForTarget(f32 x, f32 y, f32 z, f32* pAngle, f32* pDistance, f32* pHeight) __asm__("FUN_00260d10");
+    void CalcHookCoordinates(f32* pX, f32* pY, f32* pZ) __asm__("FUN_00260df8");
+    void SetHookMatrix() __asm__("FUN_00260e90");
 }; // 0x8C bytes
+
+class CCranes {
+public:
+    static bool IsThisCarBeingCarriedByAnyCrane(CVehicle* pVehicle) __asm__("FUN_00261280");
+    static bool IsThisCarBeingTargettedByAnyCrane(CVehicle* pVehicle) __asm__("FUN_002612e8");
+};
 
 #endif
