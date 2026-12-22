@@ -2990,9 +2990,16 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9430);
 #endif
 
+#ifdef NON_MATCHING
+u32 CCarGenerator_CalcNextGen(void) __asm__("FUN_003d9470");
+u32 CCarGenerator_CalcNextGen(void) {
+    return D_004CD104 + 4;
+}
+#else
 u32 FUN_003d9470(void) {
     return D_004CD104 + 4;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CCarGenerator::DoInternalProcessing)
@@ -3331,6 +3338,30 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da070);
 #endif
 
+#ifdef NON_MATCHING
+void CTheCarGenerators_Process(void) __asm__("FUN_003da278");
+void CTheCarGenerators_Process(void) {
+    if (FUN_0024a3e0()) {
+        return;
+    }
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    if (D_0048F820->m_bLoaded != 0) {
+        return;
+    }
+    D_004CD61D++;
+    if (D_004CD61D == 4) {
+        D_004CD61D = 0;
+    }
+    for (s32 i = D_004CD61D; i < D_004CD620; i += 4) {
+        D_00749168[i].Process();
+    }
+    if (D_004CD61C != 0) {
+        D_004CD61C--;
+    }
+}
+#else
 void FUN_003da278(void) {
     if (FUN_0024a3e0()) {
         return;
@@ -3352,6 +3383,7 @@ void FUN_003da278(void) {
         D_004CD61C--;
     }
 }
+#endif
 
 s32 FUN_003da360(f32 x, f32 y, f32 z, f32 angle,
                  s32 modelId, s32 color1, s32 color2,
@@ -3367,12 +3399,22 @@ s32 FUN_003da360(f32 x, f32 y, f32 z, f32 angle,
     return D_004CD620 - 1;
 }
 
+#ifdef NON_MATCHING
+void CTheCarGenerators_Init(void) __asm__("FUN_003da400");
+void CTheCarGenerators_Init(void) {
+    D_004CD620 = 0;
+    D_004CD618 = 0;
+    D_004CD61D = 0;
+    D_004CD61C = 0;
+}
+#else
 void FUN_003da400(void) {
     D_004CD620 = 0;
     D_004CD618 = 0;
     D_004CD61D = 0;
     D_004CD61C = 0;
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA428);
