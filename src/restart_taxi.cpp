@@ -503,6 +503,23 @@ void PoolList_ReleaseNode(UnkListMgr* mgr, UnkListNode* node) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ad58);
 #endif
 
+#ifdef NON_MATCHING
+void PoolList_UnlinkNode(UnkListMgr* mgr, UnkListNode* node) __asm__("FUN_0024ae88");
+
+void PoolList_UnlinkNode(UnkListMgr* mgr, UnkListNode* node) {
+    (void)mgr;
+    UnkListNode* prev = FUN_0040d648(node);
+    UnkListNode* next = FUN_0040d618(node);
+    if (prev != NULL) {
+        prev->next = node->next;
+    }
+    if (next != NULL) {
+        next->prev = node->prev;
+    }
+    node->next = 0xFFFF;
+    node->prev = 0xFFFF;
+}
+#else
 void FUN_0024ae88(UnkListMgr* mgr, UnkListNode* node) {
     UnkListNode* prev = (UnkListNode*)FUN_0040d648(node);
     UnkListNode* next = (UnkListNode*)FUN_0040d618(node);
@@ -515,6 +532,7 @@ void FUN_0024ae88(UnkListMgr* mgr, UnkListNode* node) {
     node->next = 0xFFFF;
     node->prev = 0xFFFF;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", func_0024AEF0);
 
@@ -593,6 +611,31 @@ UnkListNode* PoolList_GetNode(UnkListMgr* mgr, u16 index) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b080);
 #endif
 
+#ifdef NON_MATCHING
+struct PoolListLinkEntry {
+    u16 next;
+    u8 pad02[0x0A];
+};
+
+bool PoolList_HasCountRemaining(u32 unused, PoolListLinkEntry* entries, u32 index, s32 count) __asm__("FUN_0024b0f0");
+
+bool PoolList_HasCountRemaining(u32 unused, PoolListLinkEntry* entries, u32 index, s32 count) {
+    (void)unused;
+    u16 nextIndex;
+    index &= 0xFFFF;
+    if (count > 0 && index != 0xFFFF) {
+        do {
+            count--;
+            nextIndex = entries[index].next;
+            if (count < 1) {
+                break;
+            }
+            index = nextIndex;
+        } while (nextIndex != 0xFFFF);
+    }
+    return count == 0;
+}
+#else
 bool FUN_0024b0f0(u32 unused, u8* base, u32 idx, s32 count) {
     u16 next;
     idx &= 0xFFFF;
@@ -607,6 +650,7 @@ bool FUN_0024b0f0(u32 unused, u8* base, u32 idx, s32 count) {
     }
     return count == 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 UnkTextData* TextData_InitBase(UnkTextData* self) {
@@ -1089,12 +1133,23 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024c338);
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024c3a0);
 #endif
 
+#ifdef NON_MATCHING
+void RestartTaxi_ResetState(void) __asm__("FUN_0024c400");
+
+void RestartTaxi_ResetState(void) {
+    D_004CD39C = 1;
+    D_004CD39D = 0;
+    D_004CD358 = NULL;
+    D_004CD3A0 = 0;
+}
+#else
 void FUN_0024c400(void) {
     D_004CD39C = 1;
     D_004CD39D = 0;
     D_004CD358 = NULL;
     D_004CD3A0 = 0;
 }
+#endif
 
 static inline CHud* GetHud(void) {
     if (D_0048F374 == NULL) {
