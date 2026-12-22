@@ -5224,23 +5224,49 @@ s32 FUN_002db1e0(void* param_1) {
 __asm__("nop\n");
 #endif
 
+#ifdef NON_MATCHING
+s32 LuaSetFlag_002db210(void* luaState) __asm__("FUN_002db210");
+s32 LuaSetFlag_002db210(void* luaState) {
+    FUN_0043c958(FUN_00109be8(luaState, 1) != 0);
+    return 0;
+}
+#else
 s32 FUN_002db210(void* param_1) {
     FUN_0043c958(FUN_00109be8(param_1, 1) != 0);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 LuaCall_002db238(void) __asm__("FUN_002db238");
+s32 LuaCall_002db238(void) {
+    FUN_002bf0e0(D_0051D7D0);
+    return 0;
+}
+#else
 s32 FUN_002db238(void) {
     FUN_002bf0e0(D_0051D7D0);
     return 0;
 }
 __asm__("nop\n");
+#endif
 
+#ifdef NON_MATCHING
+s32 LuaSpawnEffectAtPos_002db260(void* luaState) __asm__("FUN_002db260");
+s32 LuaSpawnEffectAtPos_002db260(void* luaState) {
+    CVectorPad pos;
+    FUN_0021a2d8(&pos, luaState, 1, 1);
+    FUN_002e1140(0, 0, 0, &pos, 0, 1, 1, 0);
+    return 0;
+}
+#else
 s32 FUN_002db260(void* param_1) {
     CVectorPad pos;
     FUN_0021a2d8(&pos, param_1, 1, 1);
     FUN_002e1140(0, 0, 0, &pos, 0, 1, 1, 0);
     return 0;
 }
+#endif
 
 s32 FUN_002db2b0(void* param_1) {
     CVectorPad pos;
