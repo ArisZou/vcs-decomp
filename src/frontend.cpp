@@ -365,7 +365,7 @@ void FUN_003b6c28(CMenuManager* self, s32 a, void* b, void* c);
 void FUN_003b6d38(CMenuManager* self, s32 a, void* b, void* c);
 void CMenuManager_OpenPage(CMenuManager* self, const char* name) __asm__("FUN_003b7ba8");
 s32 FUN_003b8698(CMenuManager* self, const char* pageName, const char* elemName, u8 state);
-void FUN_003b9890(s32 mode);
+void Font_OnTextureReload(s32 mode) __asm__("FUN_003b9890");
 void CMenuManager_InitPageWidgets(CMenuManager* self) __asm__("FUN_003b6b38");
 void CMenuManager_ShowErrorPage(CMenuManager* self, s32 code, s32 flag) __asm__("FUN_003b6e48");
 void CMenuManager_ProcessRequests(CMenuManager* self) __asm__("FUN_003b7428");
@@ -2257,13 +2257,31 @@ void Font_DrawGlyph(f32 scale, void* tex, FontGlyph* glyph, FontRect* rect, CRGB
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8ea0);
 #endif
 
+#ifdef NON_MATCHING
+void Font_EndDraw(void) __asm__("FUN_003b9368");
+void Font_EndDraw(void) {
+    FUN_003dfdd8();
+}
+#else
 void FUN_003b9368(void) {
     FUN_003dfdd8();
 }
 __asm__(".balign 8\n");
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend", func_003B9388);
 
+#ifdef NON_MATCHING
+void Font_DrawFilledRect(s32 unused, FontRect* rect, s32 pad, CRGBA* color) __asm__("FUN_003b9390");
+void Font_DrawFilledRect(s32 unused, FontRect* rect, s32 pad, CRGBA* color) {
+    FontRect rectBuf;
+    CRGBA col;
+    f32 fpad = static_cast<f32>(pad);
+    FUN_002bf1d8(rect->left - fpad, rect->bottom - fpad, rect->right + fpad, rect->top + fpad, &rectBuf);
+    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    FUN_003e0b10(&rectBuf, &col, 1);
+}
+#else
 void FUN_003b9390(s32 unused, f32* rect, s32 pad, u8* rgba) {
     u8 rectBuf[16];
     u8 colBuf[16];
@@ -2272,6 +2290,7 @@ void FUN_003b9390(s32 unused, f32* rect, s32 pad, u8* rgba) {
     FUN_003287d8(colBuf, rgba[0], rgba[1], rgba[2], rgba[3]);
     FUN_003e0b10(rectBuf, colBuf, 1);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -2305,7 +2324,7 @@ void Font_RegisterTextureCallback(void) {
         return;
     }
     FontReloadCallback* cb = static_cast<FontReloadCallback*>(FUN_002bd148(0xC));
-    cb->m_pNotify = FUN_003b9890;
+    cb->m_pNotify = Font_OnTextureReload;
     cb->m_nRefCount = 0;
     cb->m_pVTable = &D_0048FDB8;
     if (cb != NULL) {
@@ -2387,6 +2406,20 @@ void Font_RegisterTextureCallback(void) {
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b95b0);
 #endif
 
+#ifdef NON_MATCHING
+void Font_OnTextureReload(s32 mode) __asm__("FUN_003b9890");
+void Font_OnTextureReload(s32 mode) {
+    s32 slot = FUN_003a5830(D_004BCCB8);
+    if (static_cast<u32>(mode - 1) < 2) {
+        FUN_003a5988(slot, 0, 0);
+    } else {
+        void* tex = FUN_002bc730(FUN_002bb658(), FUN_003f4250());
+        D_0070F314 = reinterpret_cast<s32>(tex);
+        FUN_0021fa38(tex, FUN_003f4270(), 0x100000, 0);
+        FUN_003a5f60(tex, slot);
+    }
+}
+#else
 void FUN_003b9890(s32 mode) {
     s32 slot = FUN_003a5830(D_004BCCB8);
     if ((u32)(mode - 1) < 2) {
@@ -2398,6 +2431,7 @@ void FUN_003b9890(s32 mode) {
         FUN_003a5f60(tex, slot);
     }
 }
+#endif
 
 void* FUN_003b9938(void* p) {
     return p;
