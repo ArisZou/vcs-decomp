@@ -615,6 +615,23 @@ extern "C" {
 
 extern "C" void FUN_0023ae78(void* p);
 
+#ifdef NON_MATCHING
+extern "C" CPlaceName* CPlaceName_Construct(CPlaceName* placeName) __asm__("FUN_0023ae50");
+extern "C" void CPlaceName_Init(CPlaceName* placeName) __asm__("FUN_0023ae78");
+
+// Logic-verified against SLUS_215.90.
+CPlaceName* CPlaceName_Construct(CPlaceName* placeName) {
+    CPlaceName_Init(placeName);
+    return placeName;
+}
+
+// Logic-verified against SLUS_215.90.
+void CPlaceName_Init(CPlaceName* placeName) {
+    placeName->m_nAdditionalTimer = 0;
+    placeName->m_pZone = NULL;
+    placeName->m_pZone2 = NULL;
+}
+#else
 extern "C" void* FUN_0023ae50(void* p) {
     FUN_0023ae78(p);
     return p;
@@ -626,6 +643,7 @@ extern "C" void FUN_0023ae78(void* p) {
     *(volatile u32*)(q + 0x0) = 0;
     *(volatile u32*)(q + 0x4) = 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -704,10 +722,20 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023afb0);
 
 extern "C" void FUN_0023b0b8(void* p);
 
+#ifdef NON_MATCHING
+extern "C" CCurrentVehicle* CCurrentVehicle_Construct(CCurrentVehicle* currentVehicle) __asm__("FUN_0023b090");
+
+// Logic-verified against SLUS_215.90.
+CCurrentVehicle* CCurrentVehicle_Construct(CCurrentVehicle* currentVehicle) {
+    FUN_0023b0b8(currentVehicle);
+    return currentVehicle;
+}
+#else
 extern "C" void* FUN_0023b090(void* p) {
     FUN_0023b0b8(p);
     return p;
 }
+#endif
 
 extern "C" void FUN_0023b0b8(void* p) {
     *(u32*)p = 0;
@@ -772,8 +800,8 @@ __asm__(".balign 8\n");
 // Logic-verified against SLUS_215.90 (delay-loop / scheduling diff only)
 void ResetUserDisplayState(s32 flag, s32 id) {
     if (id == 0xffff && flag != 0) {
-        FUN_0023ae50(D_0050AA08);
-        FUN_0023b090(D_0050AB78);
+        CPlaceName_Construct(reinterpret_cast<CPlaceName*>(D_0050AA08));
+        CCurrentVehicle_Construct(reinterpret_cast<CCurrentVehicle*>(D_0050AB78));
     }
 }
 #else
