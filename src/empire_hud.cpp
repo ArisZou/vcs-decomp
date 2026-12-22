@@ -41,10 +41,10 @@ CEmpireHudNetState* EmpireHudNetState_Init(CEmpireHudNetState* self, const CEmpi
         self->m_aUnkD8[i] = source->m_aUnk670[i];
     }
 
-    FUN_0045cebc(self->m_aUnkE8, source->m_aUnk590, sizeof(source->m_aUnk590));
-    FUN_0045cebc(self->m_aUnkF8, source->m_aUnk5A0, sizeof(source->m_aUnk5A0));
-    FUN_0045cebc(self->m_aUnk108, source->m_aUnk598, sizeof(source->m_aUnk598));
-    FUN_0045cebc(self->m_aUnk118, source->m_aUnk540, sizeof(source->m_aUnk540));
+    MemMoveBytes(self->m_aUnkE8, source->m_aUnk590, sizeof(source->m_aUnk590));
+    MemMoveBytes(self->m_aUnkF8, source->m_aUnk5A0, sizeof(source->m_aUnk5A0));
+    MemMoveBytes(self->m_aUnk108, source->m_aUnk598, sizeof(source->m_aUnk598));
+    MemMoveBytes(self->m_aUnk118, source->m_aUnk540, sizeof(source->m_aUnk540));
 
     for (s32 i = 0; i < 4; i++) {
         FUN_00108d58(self->m_aUnk130[i], source->m_aMat440[i]);
@@ -509,7 +509,7 @@ void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) {
     FUN_003f3c30();
     FUN_003f43b8(1, &entry->m_cUnk1C);
     FUN_003f4450(1, &entry->m_cUnk18);
-    FUN_003f4050(&rect);
+    Font_DrawRect(&rect);
     Font_PrintString(const_cast<void*>(static_cast<const void*>(D_00499158)), 0, 0);
 
     for (EmpireHudSubEntry* sub = entry->m_pSubBegin; sub != entry->m_pSubEnd; sub++) {

@@ -19,7 +19,7 @@ extern "C" {
     void FUN_001345a0(void* self);
     void FUN_00140af0(void* self);
     f32 FUN_0044aa28(f32 a, f32 b);
-    void FUN_00347e78(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, void* self);
+    void CPhysical_ApplyTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, void* self) __asm__("FUN_00347e78");
     void FUN_0013a0a0(void* self);
     void FUN_003f0a58(void* self, s32 a, s32 b, void* ped, s32 c);
     s32 FUN_0020c310(void* ped);

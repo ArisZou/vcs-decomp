@@ -322,7 +322,7 @@ void CRunningScript_StoreParameters(void* script, u32* pIp, s16 count) __asm__("
 void FUN_00254680(void* a, s32 handle, void* script);
 void FUN_002546f0(void* a, s32 handle);
 void FUN_00253de0(void* a, s32 handle, s32 b, void* script, s32 c);
-void* FUN_004717d0(void* pool, s32 handle);
+void* CVehiclePool_GetAt(void* pool, s32 handle) __asm__("FUN_004717d0");
 s32 FUN_003f39f0(void* veh);
 void FUN_00317ae0(void* p);
 void FUN_003cd710();
@@ -380,7 +380,7 @@ void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
 void* AllocMemory(s32 size) __asm__("FUN_002bd148");
-void* FUN_0045cebc(void* dst, const void* src, s32 size);
+void* MemMoveBytes(void* dst, const void* src, s32 size) __asm__("FUN_0045cebc");
 void FrontendEffect_SyncFromEntity(FrontendEffect* self) __asm__("FUN_003cf8a8");
 void FUN_00471070(FXString* out, const char* str, void* allocTmp);
 s32 FUN_00254738(void* self, s32 carHandle, void* script);
@@ -1630,7 +1630,7 @@ void FrontendPage_AddWidget(FrontendPage* page, CFrontendWidget* widget) {
         u32 oldBytes = static_cast<u32>(page->m_ppChildrenEnd - oldBegin) *
                        sizeof(CFrontendWidget*);
         newFinish = static_cast<CFrontendWidget**>(
-            FUN_0045cebc(newBuf, oldBegin, oldBytes)) +
+            MemMoveBytes(newBuf, oldBegin, oldBytes)) +
             (oldBytes / sizeof(CFrontendWidget*));
     }
     *newFinish = widget;
@@ -1707,7 +1707,7 @@ static inline void FXString_Assign(FXString* str, const char* src, u32 len) {
         }
         char* newEnd = begin + len;
         if (newEnd != end) {
-            FUN_0045cebc(newEnd, end, 1);
+            MemMoveBytes(newEnd, end, 1);
             str->m_pEnd = newEnd;
         }
         return;
@@ -1742,11 +1742,11 @@ static inline void FXString_Assign(FXString* str, const char* src, u32 len) {
         char* writePos = newBuf;
         if (str->m_pEnd != str->m_pBegin) {
             u32 curLen = (u32)(str->m_pEnd - str->m_pBegin);
-            writePos = (char*)FUN_0045cebc(newBuf, str->m_pBegin, (s32)curLen) + curLen;
+            writePos = (char*)MemMoveBytes(newBuf, str->m_pBegin, (s32)curLen) + curLen;
         }
         if (srcCur != srcEnd) {
             u32 rem = (u32)(srcEnd - srcCur);
-            writePos = (char*)FUN_0045cebc(writePos, srcCur, (s32)rem) + rem;
+            writePos = (char*)MemMoveBytes(writePos, srcCur, (s32)rem) + rem;
         }
         *writePos = '\0';
 
@@ -1765,7 +1765,7 @@ static inline void FXString_Assign(FXString* str, const char* src, u32 len) {
         char* oldEnd = str->m_pEnd;
         char* srcNext = (char*)srcCur + 1;
         if (srcEnd != srcNext) {
-            FUN_0045cebc(oldEnd + 1, srcNext, (s32)(srcEnd - srcNext));
+            MemMoveBytes(oldEnd + 1, srcNext, (s32)(srcEnd - srcNext));
             oldEnd = str->m_pEnd;
         }
         oldEnd[remaining] = '\0';
@@ -2513,7 +2513,7 @@ u64 CRunningScript_DeleteCar(CRunningScript* script) __asm__("FUN_003d0860");
 u64 CRunningScript_DeleteCar(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     if (script->m_bIsMissionScript) {
         FUN_00253de0(D_0050C970, params[0].i, 1, script, 0);
     }
@@ -2534,7 +2534,7 @@ u64 CRunningScript_CarGotoCoordinates(CRunningScript* script) __asm__("FUN_003d0
 u64 CRunningScript_CarGotoCoordinates(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     f32 x = params[1].f;
     f32 y = params[2].f;
     f32 z = params[3].f;
@@ -2576,7 +2576,7 @@ u64 CRunningScript_CarWanderRandomly(CRunningScript* script) __asm__("FUN_003d0a
 u64 CRunningScript_CarWanderRandomly(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     FUN_0043b580(veh);
     veh->AutoPilot.m_nCarMission = MISSION_CRUISE;
     veh->m_bEngineOn = true;
@@ -2596,7 +2596,7 @@ u64 CRunningScript_CarSetIdle(CRunningScript* script) __asm__("FUN_003d0b80");
 u64 CRunningScript_CarSetIdle(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     veh->AutoPilot.m_nCarMission = MISSION_NONE;
     return 0;
 }
@@ -2610,7 +2610,7 @@ u64 CRunningScript_GetCarCoordinates(CRunningScript* script) __asm__("FUN_003d0b
 u64 CRunningScript_GetCarCoordinates(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     CVectorPad pos = veh->GetPosition();
     params[0].f = pos.x;
     params[1].f = pos.y;
@@ -2703,7 +2703,7 @@ u64 CRunningScript_SetCarCoordinates(CRunningScript* script) __asm__("FUN_003d0e
 u64 CRunningScript_SetCarCoordinates(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     f32 x = params[1].f;
     f32 y = params[2].f;
     f32 z = params[3].f;
@@ -2723,7 +2723,7 @@ u64 CRunningScript_SetCarCoordinatesNoOffset(CRunningScript* script) __asm__("FU
 u64 CRunningScript_SetCarCoordinatesNoOffset(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     f32 x = params[1].f;
     f32 y = params[2].f;
     f32 z = params[3].f;
@@ -2743,7 +2743,7 @@ u64 CRunningScript_IsCarStillAlive(CRunningScript* script) __asm__("FUN_003d1048
 u64 CRunningScript_IsCarStillAlive(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     bool alive = false;
     if (veh != NULL) {
         alive = FUN_003d0370(veh) == 0;
@@ -2761,7 +2761,7 @@ u64 CRunningScript_SetCarCruiseSpeed(CRunningScript* script) __asm__("FUN_003d11
 u64 CRunningScript_SetCarCruiseSpeed(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     s8 cruiseSpeed = static_cast<s8>(static_cast<s32>(params[1].f));
     veh->AutoPilot.m_nCruiseSpeed = cruiseSpeed;
     tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
@@ -2782,7 +2782,7 @@ u64 CRunningScript_SetCarIgnoreDisabledPathNodes(CRunningScript* script)
 u64 CRunningScript_SetCarIgnoreDisabledPathNodes(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     veh->m_nFlags268 = (veh->m_nFlags268 & ~0x10000000ULL) |
                        (static_cast<u64>(params[1].ub & 1) << 28);
     return 0;
@@ -2797,7 +2797,7 @@ u64 CRunningScript_SetCarDrivingStyle(CRunningScript* script) __asm__("FUN_003d1
 u64 CRunningScript_SetCarDrivingStyle(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     veh->AutoPilot.m_nDrivingStyle = params[1].b;
     return 0;
 }
@@ -2811,7 +2811,7 @@ u64 CRunningScript_SetCarMission(CRunningScript* script) __asm__("FUN_003d1298")
 u64 CRunningScript_SetCarMission(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     s32 mission = params[1].i;
     s8 currentMission = static_cast<s8>(veh->AutoPilot.m_nCarMission);
     bool same = false;
@@ -2840,7 +2840,7 @@ u64 CRunningScript_IsCarInArea2D(CRunningScript* script) __asm__("FUN_003d1370")
 u64 CRunningScript_IsCarInArea2D(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 6, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(veh->IsWithinArea(params[1].f, params[2].f, params[3].f, params[4].f));
     if (params[5].i != 0) {
         FUN_0025a810(params[1].f, params[2].f, params[3].f, params[4].f, -100.0f,
@@ -2858,7 +2858,7 @@ u64 CRunningScript_IsCarInArea3D(CRunningScript* script) __asm__("FUN_003d1490")
 u64 CRunningScript_IsCarInArea3D(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 8, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     bool inArea = veh->IsWithinArea(params[1].f, params[2].f, params[3].f,
                                     params[4].f, params[5].f, params[6].f);
     script->UpdateCompareFlag(inArea);
@@ -2879,7 +2879,7 @@ u64 CRunningScript_IsCarDead(CRunningScript* script) __asm__("FUN_003d15c8");
 u64 CRunningScript_IsCarDead(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     bool flag = true;
     if (veh != NULL) {
         flag = FUN_003d0370(veh) != 0;
@@ -2897,7 +2897,7 @@ u64 CRunningScript_IsCarModel(CRunningScript* script) __asm__("FUN_003d16a8");
 u64 CRunningScript_IsCarModel(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(veh->m_nModelIndex == params[1].i);
     return 0;
 }
@@ -2911,7 +2911,7 @@ u64 CRunningScript_GiveCarAlarm(CRunningScript* script) __asm__("FUN_003d1788");
 u64 CRunningScript_GiveCarAlarm(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     veh->m_nAlarmState = 0xFFFF;
     return 0;
 }
@@ -2925,7 +2925,7 @@ u64 CRunningScript_SetCarAlarm(CRunningScript* script) __asm__("FUN_003d17d8");
 u64 CRunningScript_SetCarAlarm(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     veh->m_nAlarmState = 15000;
     return 0;
 }
@@ -2989,7 +2989,7 @@ u64 CRunningScript_GetCarHeading(CRunningScript* script) __asm__("FUN_003d1a28")
 u64 CRunningScript_GetCarHeading(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     f32 heading = veh->GetForward().Heading();
     heading *= 57.295776f;
     if (heading < 0.0f) {
@@ -3012,7 +3012,7 @@ u64 CRunningScript_SetCarHeading(CRunningScript* script) __asm__("FUN_003d1b28")
 u64 CRunningScript_SetCarHeading(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     veh->SetHeading(params[1].f * 0.017453294f);
     return 0;
 }
@@ -3026,7 +3026,7 @@ u64 CRunningScript_IsCarHealthGreater(CRunningScript* script) __asm__("FUN_003d1
 u64 CRunningScript_IsCarHealthGreater(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(veh->m_fHealth > static_cast<f32>(params[1].i));
     return 0;
 }
@@ -3040,7 +3040,7 @@ u64 CRunningScript_IsCarStuckOnRoof(CRunningScript* script) __asm__("FUN_003d1c9
 u64 CRunningScript_IsCarStuckOnRoof(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    FUN_004717d0(ms_pVehiclePool, params[0].i);
+    CVehiclePool_GetAt(ms_pVehiclePool, params[0].i);
     script->UpdateCompareFlag(FUN_00254738(D_0072F8A0, params[0].i, script) != 0);
     return 0;
 }
@@ -3054,7 +3054,7 @@ u64 CRunningScript_AddUpsideDownCarCheck(CRunningScript* script) __asm__("FUN_00
 u64 CRunningScript_AddUpsideDownCarCheck(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    FUN_004717d0(ms_pVehiclePool, params[0].i);
+    CVehiclePool_GetAt(ms_pVehiclePool, params[0].i);
     FUN_00254680(D_0072F8A0, params[0].i, script);
     return 0;
 }
@@ -3081,7 +3081,7 @@ u64 CRunningScript_IsCarStopped(CRunningScript* script) __asm__("FUN_003d1e40");
 u64 CRunningScript_IsCarStopped(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(FUN_0025ada0(veh, script) != 0);
     return 0;
 }
@@ -3095,7 +3095,7 @@ u64 CRunningScript_MarkCarAsNoLongerNeeded(CRunningScript* script) __asm__("FUN_
 u64 CRunningScript_MarkCarAsNoLongerNeeded(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     FUN_0025b178(veh);
     if (script->m_bIsMissionScript) {
         FUN_00253de0(D_0050C970, params[0].i, 1, script, 0);
@@ -3112,7 +3112,7 @@ u64 CRunningScript_RemoveCarFromMissionCleanup(CRunningScript* script) __asm__("
 u64 CRunningScript_RemoveCarFromMissionCleanup(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    FUN_004717d0(ms_pVehiclePool, params[0].i);
+    CVehiclePool_GetAt(ms_pVehiclePool, params[0].i);
     FUN_00253de0(D_0050C970, params[0].i, 1, script, 0);
     return 0;
 }
@@ -3126,7 +3126,7 @@ u64 CRunningScript_GetNumberOfPassengers(CRunningScript* script) __asm__("FUN_00
 u64 CRunningScript_GetNumberOfPassengers(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     params[0].i = veh->GetNumPassengers();
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
@@ -3141,7 +3141,7 @@ u64 CRunningScript_GetMaximumNumberOfPassengers(CRunningScript* script) __asm__(
 u64 CRunningScript_GetMaximumNumberOfPassengers(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     params[0].i = veh->m_nMaxPassengers;
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
@@ -3161,7 +3161,7 @@ u64 CRunningScript_SetCarHeavy(CRunningScript* script) __asm__("FUN_003d2138");
 u64 CRunningScript_SetCarHeavy(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
     if (params[1].i == 0) {
         veh->m_bIsHeavy = 0;
@@ -3189,7 +3189,7 @@ u64 CRunningScript_SetCarMassMultipliers(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, params);
     f32 massScale = params[1].f;
     f32 turnMassScale = params[2].f;
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     if (massScale == 1.0f && turnMassScale == 1.0f) {
         veh->m_bIsHeavy = 0;
     } else {
@@ -3209,7 +3209,7 @@ u64 CRunningScript_IsCarInAirProper(CRunningScript* script) __asm__("FUN_003d232
 u64 CRunningScript_IsCarInAirProper(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(veh->m_nCollisionRecords == 0);
     return 0;
 }
@@ -3222,7 +3222,7 @@ u64 CRunningScript_IsCarUpsideDown(CRunningScript* script) __asm__("FUN_003d23f8
 u64 CRunningScript_IsCarUpsideDown(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(veh->GetUp().z <= -0.97f);
     return 0;
 }
@@ -3235,7 +3235,7 @@ u64 CRunningScript_LockCarDoors(CRunningScript* script) __asm__("FUN_003d2500");
 u64 CRunningScript_LockCarDoors(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     veh->m_nDoorLock = params[1].i;
     return 0;
 }
@@ -3248,7 +3248,7 @@ u64 CRunningScript_ExplodeCar(CRunningScript* script) __asm__("FUN_003d2558");
 u64 CRunningScript_ExplodeCar(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     veh->m_bCanBeDamaged = 1;
     veh->BlowUpCar(NULL, 0);
     return 0;
@@ -3262,7 +3262,7 @@ u64 CRunningScript_IsCarUpright(CRunningScript* script) __asm__("FUN_003d25c8");
 u64 CRunningScript_IsCarUpright(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(veh->GetUp().z >= 0.0f);
     return 0;
 }
@@ -3275,7 +3275,7 @@ u64 CRunningScript_IsCarArmedWithAnyBomb(CRunningScript* script) __asm__("FUN_00
 u64 CRunningScript_IsCarArmedWithAnyBomb(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CAutomobile* veh = static_cast<CAutomobile*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(veh->m_nBombType != 0);
     return 0;
 }
@@ -3288,7 +3288,7 @@ u64 CRunningScript_SetCarHealth(CRunningScript* script) __asm__("FUN_003d27a8");
 u64 CRunningScript_SetCarHealth(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     veh->m_fHealth = static_cast<f32>(params[1].i);
     return 0;
 }
@@ -3301,7 +3301,7 @@ u64 CRunningScript_GetCarHealth(CRunningScript* script) __asm__("FUN_003d2808");
 u64 CRunningScript_GetCarHealth(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, params);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     params[0].i = static_cast<s32>(veh->m_fHealth);
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
@@ -3315,7 +3315,7 @@ u64 CRunningScript_IsCarArmedWithBomb(CRunningScript* script) __asm__("FUN_003d2
 u64 CRunningScript_IsCarArmedWithBomb(CRunningScript* script) {
     ScriptParam* params = reinterpret_cast<ScriptParam*>(ScriptParams);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, params);
-    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(ms_pVehiclePool, params[0].i));
+    CAutomobile* veh = static_cast<CAutomobile*>(CVehiclePool_GetAt(ms_pVehiclePool, params[0].i));
     script->UpdateCompareFlag(static_cast<s32>(veh->m_nBombType) == params[1].i);
     return 0;
 }

@@ -1274,7 +1274,7 @@ public:
     void SetVehicleAnim(CAnimBlendAssociation* assoc) __asm__("FUN_00219418");
     void SetCurrentWeapon(s32 weaponType) __asm__("FUN_00200238");
     void ClearWeapons() __asm__("FUN_00200440");
-    s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
+    s32 CPed_GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
     void GrantAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200268");
     void SetAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200358");
     void RemoveWeaponWhenEnteringVehicle() __asm__("FUN_002004b8");

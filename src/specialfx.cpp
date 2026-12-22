@@ -215,7 +215,7 @@ extern "C" {
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     u8* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     CVectorPad* FUN_0024a458(s32 player);
-    void FUN_002fa808(void* audio, s32 sound, u32 vol);
+    void PlayFrontEndSound(void* audio, s32 sound, u32 vol) __asm__("FUN_002fa808");
     void FUN_00317d48(f32 x, f32 y, void* tex);
     s32 FUN_0039fc48(CVectorPad* pos, CVector* outScreen, f32* outW, f32* outH, s32 flag);
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
@@ -678,7 +678,7 @@ extern "C" void FUN_001680c8(f32 thickness, CVectorPad* start, CVectorPad* end, 
         f32 dist = __builtin_sqrtf(ix * ix + iz * iz);
         if (dist < 2.0f) {
             u32 vol = FloatToInt((1.0f - dist * 0.5f) * 127.0f);
-            FUN_002fa808(DMAudio, ix < 0.0f ? 0xBA : 0xB9, vol);
+            PlayFrontEndSound(DMAudio, ix < 0.0f ? 0xBA : 0xB9, vol);
         }
     }
 }

@@ -58,7 +58,7 @@ extern "C" {
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void* ent, s32 arg) __asm__("FUN_0018fa50");
-    void FUN_003c3208(CEntity* ent);
+    void UpdateRwFrame(CEntity* ent) __asm__("FUN_003c3208");
     void FUN_00347740(void* ent);
     void SetFrictionMoveSpeed(void* ent, CVector* speed) __asm__("FUN_003562c0");
     void FUN_00471458(void);

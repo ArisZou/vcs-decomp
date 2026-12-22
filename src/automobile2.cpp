@@ -69,7 +69,7 @@ extern "C" {
     void FUN_003aff20(void* out);
     void FUN_003afbe0(void* out, u32 h);
     s32 FUN_003f4280(void* text, s32 x, s32 y, void* rect, s32 unk);
-    s32 FUN_0045cebc(void* dst, void* src, s32 size);
+    s32 MemMoveBytes(void* dst, void* src, s32 size) __asm__("FUN_0045cebc");
     s32 FUN_00285858(CPad* pad);
     s32 FUN_00285700(CPad* pad);
     s32 FUN_003f4308(void* text, u32 x, void* rect, s32 unk);
@@ -172,7 +172,7 @@ extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 DMAudio[] __asm__("D_00520D60");
 extern u8* D_00481A68;
 extern void* D_0048F9A8;
-extern u16 D_004FF3C8[];
+extern u16 gUString[] __asm__("D_004FF3C8");
 extern u16 D_004FF5C8[];
 extern u32 D_0072CB70[];
 extern s32 D_00487A60;
@@ -1533,7 +1533,7 @@ u16* FrontendScrollList_GetItemText(CFrontendScrollList* list, u32 itemIndex) {
     s32 listType = list->m_nListType;
     if (listType == 1) {
         FUN_0028b2c0(0x7fffffff);
-        return D_004FF3C8;
+        return gUString;
     }
     if (listType > 1) {
         if (listType == 2) {
@@ -1654,7 +1654,7 @@ static inline void vec_push_u32(CFrontendWidgetVector* vec, u32 val) {
         } else {
             s32 bytes = static_cast<s32>(
                 reinterpret_cast<char*>(cur) - reinterpret_cast<char*>(vec->m_begin));
-            u32* dst = reinterpret_cast<u32*>(FUN_0045cebc(new_buf, vec->m_begin, bytes));
+            u32* dst = reinterpret_cast<u32*>(MemMoveBytes(new_buf, vec->m_begin, bytes));
             cur = reinterpret_cast<u32*>(reinterpret_cast<char*>(dst) + bytes);
         }
         for (s32 i = count; i != 0; i--) {

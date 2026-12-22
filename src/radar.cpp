@@ -17,7 +17,7 @@ extern s32 D_00481928;
 extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern void* ms_pObjectPool __asm__("D_00487AA4");
-extern u32 D_00488280;
+extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
 extern u32 D_00489F7C;
 extern void* gTextObject __asm__("D_0048A2A0");
 extern CEmpireMgr* D_0048F050;
@@ -185,7 +185,7 @@ void* FUN_0024e878(void*);
 s32 FUN_0024e880(void*, u32);
 s32 FUN_00255da8(void);
 s32 FUN_002af118(void*);
-s32 FUN_002af658(void*);
+s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 void FUN_002bf1a8(void*);
 void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
@@ -246,8 +246,8 @@ void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void FUN_00470fa8(void);
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void* FUN_00471788(void*, s32);
-void* FUN_004717d0(void*, s32);
-void* FUN_00471818(void*, s32);
+void* CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
+void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
 
 void CRadar_SetMapSectionTex(CRadar* radar, void** tex) __asm__("FUN_00110a88");
 u32 CRadar_GetNewUniqueBlipIndex(CRadar* radar, u32 index) __asm__("FUN_00110e30");
@@ -783,7 +783,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
         break;
     }
     case 1: {
-        CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, trace->m_nEntityHandle));
+        CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, trace->m_nEntityHandle));
         if (vehicle == NULL) {
             return;
         }
@@ -792,7 +792,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
         break;
     }
     case 3: {
-        CObject* object = static_cast<CObject*>(FUN_00471818(ms_pObjectPool, trace->m_nEntityHandle));
+        CObject* object = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, trace->m_nEntityHandle));
         if (object == NULL) {
             return;
         }
@@ -965,8 +965,8 @@ s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
             }
         }
 
-        if (600 < static_cast<u32>(D_00488280 - D_00481924)) {
-            D_00481924 = D_00488280;
+        if (600 < static_cast<u32>(m_snTimeInMillisecondsPauseMode - D_00481924)) {
+            D_00481924 = m_snTimeInMillisecondsPauseMode;
             if (D_00481928 == 2) {
                 D_00481928 = 0;
             } else {
@@ -1294,7 +1294,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
         u32 markerId = i | (static_cast<u32>(trace->m_BlipIndex) << 16);
         switch (trace->m_eBlipType) {
         case 1: {
-            CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, trace->m_nEntityHandle));
+            CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, trace->m_nEntityHandle));
             if (vehicle != NULL && (display == 3 || display == 1)) {
                 CVectorPad pos = vehicle->GetPosition();
                 pos.z += CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]
@@ -1346,7 +1346,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
             break;
         }
         case 3: {
-            CObject* object = static_cast<CObject*>(FUN_00471818(ms_pObjectPool, trace->m_nEntityHandle));
+            CObject* object = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, trace->m_nEntityHandle));
             if (display == 4) {
                 CVectorPad pos = object->GetPosition();
                 f32 out[3];
@@ -1449,7 +1449,7 @@ void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) {
         if (D_0048F3D0 == NULL) {
             FUN_00470fa8();
         }
-        if (FUN_002af658(D_0048F3D0) == 0) {
+        if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
             dx *= 1.3333334f;
         }
         out[0] = (radar->m_fMapCentreX - 240.0f) + 240.0f + dx * scale;
@@ -1490,7 +1490,7 @@ void CRadar_TransformScreenPointToRadarSpace(CRadar* radar, f32* out, f32* in) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    if (FUN_002af658(D_0048F3D0) == 0) {
+    if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
         scale *= 1.3333334f;
     }
     out[0] = (in[0] - ((radar->m_fMapCentreX - 240.0f) + 240.0f)) / scale + (-0.42561f);
@@ -1920,7 +1920,7 @@ void CRadar_ShowRadarTraceWithHeight(CRadar* radar, f32 x, f32 y, u32 size, u8 r
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    if (FUN_002af658(D_0048F3D0) == 0) {
+    if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
         heightF *= 1.3333334f;
     }
     u32 h = FloatToInt(heightF);
@@ -1928,7 +1928,7 @@ void CRadar_ShowRadarTraceWithHeight(CRadar* radar, f32 x, f32 y, u32 size, u8 r
         CHud_Alloc();
     }
     if (FUN_0031f3a8(TheHud) == 1 && D_006F4D14 == 0 &&
-        (radar->m_bFrontendOpen == 0 || (D_00488280 % 700) > 0x15E)) {
+        (radar->m_bFrontendOpen == 0 || (m_snTimeInMillisecondsPauseMode % 700) > 0x15E)) {
         CRGBA col;
         CRect rect;
         switch (mode) {
@@ -2030,13 +2030,13 @@ void CRadar_SetEntityHasBlip(CRadar* radar, s32 idx, u8 flag) {
     CEntity* entity = NULL;
     switch (trace->m_eBlipType) {
         case 1:
-            entity = static_cast<CEntity*>(FUN_004717d0(ms_pVehiclePool, trace->m_nEntityHandle));
+            entity = static_cast<CEntity*>(CVehiclePool_GetAt(ms_pVehiclePool, trace->m_nEntityHandle));
             break;
         case 2:
             entity = static_cast<CEntity*>(FUN_00471788(ms_pPedPool, trace->m_nEntityHandle));
             break;
         case 3:
-            entity = static_cast<CEntity*>(FUN_00471818(ms_pObjectPool, trace->m_nEntityHandle));
+            entity = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, trace->m_nEntityHandle));
             break;
         default:
             return;
@@ -2052,13 +2052,13 @@ void FUN_00116a00(u8* radar, s32 idx, u8 flag) {
     u8* ent = NULL;
     switch (type) {
         case 1:
-            ent = (u8*)FUN_004717d0(ms_pVehiclePool, *(s32*)(trace + 0x288));
+            ent = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, *(s32*)(trace + 0x288));
             break;
         case 2:
             ent = (u8*)FUN_00471788(ms_pPedPool, *(s32*)(trace + 0x288));
             break;
         case 3:
-            ent = (u8*)FUN_00471818(ms_pObjectPool, *(s32*)(trace + 0x288));
+            ent = (u8*)CObjectPool_GetAt(ms_pObjectPool, *(s32*)(trace + 0x288));
             break;
         default:
             return;
@@ -2133,7 +2133,7 @@ void CRadar_DrawYouAreHereSprite(CRadar* radar, f32 x, f32 y, f32 angle) {
         case 6: x += 14.0f; break;
         case 7: y += 8.88f; x += 8.88f; break;
     }
-    if (static_cast<u32>(D_00488280 % 700) < 0x15F) {
+    if (static_cast<u32>(m_snTimeInMillisecondsPauseMode % 700) < 0x15F) {
         CRect_Init(x - 16.0f + 1.0f, y - 16.0f + 1.0f, x + 16.0f + 1.0f, y + 16.0f + 1.0f, &rect);
         SetRGBA(&col1, 0, 0, 0, radar->m_nRadarAlpha);
         FUN_003dff20(D_004D3D88[dir + 0x15], &rect, &col1);
@@ -2504,7 +2504,7 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         f32 barX = screenPt[0] + 8.0f;
         f32 barY = screenPt[1] - 2.0f;
         if (D_0048F3D0 == NULL) { FUN_00470fa8(); }
-        f32 barW = (FUN_002af658(D_0048F3D0) == 0) ? 4.0f : 3.0f;
+        f32 barW = (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) ? 4.0f : 3.0f;
         CRect rect;
         CRGBA rectCol;
         CRect_Init(barX - 1.0f, barY + 9.0f, barX + barW + 1.0f, barY - 9.0f, &rect);
@@ -2527,7 +2527,7 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         }
         if (showCursor != 0) {
             if (D_0048F3D0 == NULL) { FUN_00470fa8(); }
-            f32 tol = (FUN_002af658(D_0048F3D0) == 0) ? 16.0f : 12.0f;
+            f32 tol = (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) ? 16.0f : 12.0f;
             if (screenPt[0] >= x - tol && screenPt[0] <= x + tol &&
                 screenPt[1] >= y - 12.0f && screenPt[1] <= y + 12.0f) {
                 hx = screenPt[0];
@@ -2544,8 +2544,8 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         CRGBA textCol;
         SetRGBA(&boxCol, 0xFF, 0x8B, 0xC2, 0xB4);
         if (D_0048F3D0 == NULL) { FUN_00470fa8(); }
-        f32 tol = (FUN_002af658(D_0048F3D0) == 0) ? 16.0f : 12.0f;
-        f32 w4 = (FUN_002af658(D_0048F3D0) == 0) ? 5.3333335f : 4.0f;
+        f32 tol = (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) ? 16.0f : 12.0f;
+        f32 w4 = (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) ? 5.3333335f : 4.0f;
         CRect rect;
         CRect_Init(hx - tol - 4.0f, hy - 16.0f, hx - tol, hy - 8.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
@@ -2631,7 +2631,7 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00118360);
 
 #ifdef NON_MATCHING
 void CRadar_DrawEmpireSiteIcon(CRadar* radar, f32* pos, u32 color) {
-    u32 time = (radar->m_bFrontendOpen == 0) ? m_snTimeInMilliseconds : D_00488280;
+    u32 time = (radar->m_bFrontendOpen == 0) ? m_snTimeInMilliseconds : m_snTimeInMillisecondsPauseMode;
     u32 idx = ((time & 0x1FF) >> 7) + 0x1F;
     if (idx > 0x1F) {
         CRGBA32 col;
@@ -2672,7 +2672,7 @@ void FUN_00119918(u8* radar, f32 radius) {
                     ok = true;
                 }
             } else if (type == 1) {
-                u8* veh = (u8*)FUN_004717d0(ms_pVehiclePool, *(s32*)(trace + 0x288));
+                u8* veh = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, *(s32*)(trace + 0x288));
                 if (veh != NULL) {
                     pos[0] = *(f32*)(veh + 0x30);
                     pos[1] = *(f32*)(veh + 0x34);

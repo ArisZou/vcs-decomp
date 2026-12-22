@@ -43,8 +43,8 @@ extern s32 D_0048A970;
 extern s32 D_0048A974;
 extern s32 D_0048A978;
 extern s32 D_0048A97C;
-extern s32 D_0048A980;
-extern s32 D_0048A984;
+extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
+extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
 extern s32 D_0048A988;
 extern s32 D_0048A98C;
 extern s32 D_0048A9A4;
@@ -431,7 +431,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     if ((f32)((s32)density & 0xFFFF) * D_0048A968 * D_0048A680 <= (f32)D_0048A96C) {
         return;
     }
-    if (D_0048A9A8 <= D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + D_0048A980 + D_0048A984) {
+    if (D_0048A9A8 <= D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty) {
         return;
     }
     if (FUN_002bc1a8(GetMainHeap()) < 0x19000) {
@@ -2725,8 +2725,8 @@ void CCarCtrl_Init(void) {
     D_0048A974 = 0;
     D_0048A978 = 0;
     D_0048A97C = 0;
-    D_0048A980 = 0;
-    D_0048A984 = 0;
+    CCarCtrl_NumAmbulancesOnDuty = 0;
+    CCarCtrl_NumFiretrucksOnDuty = 0;
     D_0048A988 = 0;
     D_0048A98C = 0;
     D_0048A9A4 = 0;
@@ -2751,8 +2751,8 @@ void CCarCtrl_ReInit(void) {
     D_0048A974 = 0;
     D_0048A978 = 0;
     D_0048A97C = 0;
-    D_0048A980 = 0;
-    D_0048A984 = 0;
+    CCarCtrl_NumAmbulancesOnDuty = 0;
+    CCarCtrl_NumFiretrucksOnDuty = 0;
     D_0048A994 = 2;
     D_0048A968 = 1.0f;
     for (s32 i = 0; i < 2; i++) {
@@ -4247,8 +4247,8 @@ void CCarCtrl_GenerateEmergencyServicesCar(void) {
     if (pPlayerPed->m_nWantedLevel < 4 &&
         D_00489F7C == 0 &&
         D_006F4D14 == 0 &&
-        D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + D_0048A980 + D_0048A984 <= D_0048A9A8) {
-        if (D_0048A980 == 0 && D_0048A61C != 0) {
+        D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty <= D_0048A9A8) {
+        if (CCarCtrl_NumAmbulancesOnDuty == 0 && D_0048A61C != 0) {
             if (CAccidentManager_CountActiveAccidents(D_00716600) < 2) {
                 if (CStreaming_HasModelLoaded(0xE3) == 0) {
                     CStreaming_SetModelIsDeletable(12);
@@ -4271,7 +4271,7 @@ void CCarCtrl_GenerateEmergencyServicesCar(void) {
                 }
             }
         }
-        if (D_0048A984 == 0 && D_0048A61C != 0) {
+        if (CCarCtrl_NumFiretrucksOnDuty == 0 && D_0048A61C != 0) {
             s32 bHasFire = 0;
             if (D_0051D7D0[0] >= 3) {
                 bHasFire = CFireManager_HasActiveFire(D_0051D7D0);
@@ -4413,11 +4413,11 @@ s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
     World_Add(pVehicle);
     if (mi == 0xC2) {
         pVehicle->m_bIsFireTruckOnDuty = true;
-        D_0048A984++;
+        CCarCtrl_NumFiretrucksOnDuty++;
         CarAI_AddFiretruckOccupants(pVehicle);
     } else if (mi == 0xE3) {
         pVehicle->m_bIsAmbulanceOnDuty = true;
-        D_0048A980++;
+        CCarCtrl_NumAmbulancesOnDuty++;
         CarAI_AddAmbulanceOccupants(pVehicle);
     }
     pVehicle->m_bSirenOrAlarm = true;

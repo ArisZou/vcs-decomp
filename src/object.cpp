@@ -15,7 +15,7 @@ extern "C" {
     extern u16 D_0048A040[];
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 D_006F3F20[];
-    extern char D_004FF1C8[];
+    extern char gString[] __asm__("D_004FF1C8");
     extern const char D_0049B098[];
 
     void FUN_00346d08(void* self);
@@ -38,7 +38,7 @@ extern "C" {
     void FUN_00348988(CPhysical* self);
     s32 FUN_00369450(f32 unk, void* waterData, CEntity* ent, CVector* outBuoyancyForce, CVector* outBuoyancyPoint);
     void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
-    void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self);
+    void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
     f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* force) __asm__("FUN_003562c0");
     u32 GetRandomNumber() __asm__("FUN_00408058");
@@ -61,7 +61,7 @@ extern "C" {
     void FUN_00196940(CEntity* ent);
     void FUN_00347ca0(CPhysical* self);
     void FUN_00472688(f32 x, f32 y, f32 z, CPlaceable* self);
-    void FUN_003c3208(CEntity* self);
+    void UpdateRwFrame(CEntity* self) __asm__("FUN_003c3208");
 
     void FUN_00291250(CVectorPad* pos, CObject* obj);
     void FUN_002912b8(CVectorPad* pos, CObject* obj);
@@ -350,7 +350,7 @@ void CObject::ProcessControl() {
         m_bFlag11 = 0;
         m_nPhysicalFlags |= 0x400010000000000ULL;
         CPhysical_ApplyMoveForce(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z, this);
-        FUN_00347e78(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z,
+        CPhysical_ApplyTurnForce(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z,
                      buoyancyForce.x, buoyancyForce.y, buoyancyForce.z, this);
         f32 damp = PowF(0.97f, ms_fTimeStep);
         CVectorPad friction;
@@ -383,7 +383,7 @@ void CObject::ProcessControl() {
         upNeg.x = -m_matrix.up.x;
         upNeg.y = -m_matrix.up.y;
         upNeg.z = -m_matrix.up.z;
-        FUN_00347e78(torque.x, torque.y, torque.z, upNeg.x, upNeg.y, upNeg.z, this);
+        CPhysical_ApplyTurnForce(torque.x, torque.y, torque.z, upNeg.x, upNeg.y, upNeg.z, this);
 
         f32 speedSq = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                       m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
@@ -448,9 +448,9 @@ void CObject::ProcessControl() {
                                 m_nBeachballBounces++;
                             }
                             if (m_nBeachballBounces != 0) {
-                                FormatString(D_004FF1C8, D_0049B098, m_nBeachballBounces);
+                                FormatString(gString, D_0049B098, m_nBeachballBounces);
                                 CVectorPad msgPos = m_matrix.pos;
-                                FUN_0016b888(0.6f, 0.5f, &msgPos, D_004FF1C8, 0xFF, 0x32, 0);
+                                FUN_0016b888(0.6f, 0.5f, &msgPos, gString, 0xFF, 0x32, 0);
                                 FUN_0028a270(0, m_nBeachballBounces);
                             }
                         }
@@ -479,9 +479,9 @@ void CObject::ProcessControl() {
                         bounces = 0xFA;
                     }
                     m_nBeachballBounces = (u8)bounces;
-                    FormatString(D_004FF1C8, D_0049B098, bounces & 0xFF);
+                    FormatString(gString, D_0049B098, bounces & 0xFF);
                     CVectorPad msgPos = m_matrix.pos;
-                    FUN_0016b888(0.6f, 0.5f, &msgPos, D_004FF1C8, 0xFF, 0x32, 0);
+                    FUN_0016b888(0.6f, 0.5f, &msgPos, gString, 0xFF, 0x32, 0);
                     FUN_0028a270(0, m_nBeachballBounces);
                 }
             }
@@ -822,7 +822,7 @@ void CObject::Teleport(const CVector& vecPos) {
         m_pMatrix->pos.y = m_matrix.pos.y;
         m_pMatrix->pos.z = m_matrix.pos.z;
     }
-    FUN_003c3208(this);
+    UpdateRwFrame(this);
     CWorld_Add(this);
 }
 

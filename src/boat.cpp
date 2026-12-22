@@ -116,7 +116,7 @@ extern "C" {
     void DMAudio_PlayOneShot(f32 x, f32 y, void* audio, s32 audioEntityId, s32 soundId) __asm__("FUN_002fa458");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_00347740(void* phys);
-    void FUN_003c3208(void* ent);
+    void UpdateRwFrame(void* ent) __asm__("FUN_003c3208");
     s32 FUN_003cba78(s32 modelIndex);
     void CStreaming_RequestModel(s32 modelIndex, s32 flags, void* ptr) __asm__("FUN_003cb900");
     void CWanted_RegisterCrimeImmediately(CWanted* wanted, s32 crimeType, const CVectorPad* pos, s32 crimeId, s32 copsDontCare) __asm__("FUN_003aab08");

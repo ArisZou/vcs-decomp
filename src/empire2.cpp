@@ -310,8 +310,8 @@ extern "C" {
     extern f32 D_0048823C;
     extern f32 D_00488240;
     extern f32 D_00488244;
-    extern s32 D_0048A980;
-    extern s32 D_0048A984;
+    extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
+    extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
     extern s32 D_004CD150;
     extern u8 D_0051D7D0[];
     extern CPool* D_00489ECC;
@@ -320,7 +320,7 @@ extern "C" {
 
     s32 FUN_002bd038(void* self, u32* ptr);
     u32 FUN_00479e60(void* iterator);
-    void* FUN_0045cebc(void* dst, const void* src, s32 size);
+    void* MemMoveBytes(void* dst, const void* src, s32 size) __asm__("FUN_0045cebc");
     void* FUN_00346a10(void* dict, void* callback, void* data);
     s32 FUN_003f3718(void* self, s32 value);
     void SetFrictionMoveSpeed(void* self, const CVectorPad* speed) __asm__("FUN_003562c0");
@@ -362,11 +362,11 @@ extern "C" {
     void SetPedState(u8*, s32) __asm__("FUN_00219340");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     CAnimBlendAssociation* FUN_00225148(f32, void*, void*, s32, s32);
-    void FUN_0018ece8(void*, void*, void*);
+    void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_00154c38(s32, void*, s32);
-    void FUN_003c3208(void*);
+    void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_003a60c8(void*, f32);
@@ -1267,7 +1267,7 @@ void CStreaming::RelocatePointers(void) {
                 if (movedKeysEnd != movedKeysBegin) {
                     u32 oldBytes = oldSize * sizeof(u32);
                     newEnd = reinterpret_cast<u32*>(
-                        static_cast<u8*>(FUN_0045cebc(newBuf, movedKeysBegin, oldBytes)) + oldBytes);
+                        static_cast<u8*>(MemMoveBytes(newBuf, movedKeysBegin, oldBytes)) + oldBytes);
                 }
                 *newEnd++ = newKey;
 
@@ -3037,12 +3037,12 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
     u64 flags = m_nFlags260;
     if (flags & 0x20000000000ULL) {
         m_nFlags260 = flags & ~0x20000000000ULL;
-        D_0048A980--;
+        CCarCtrl_NumAmbulancesOnDuty--;
         flags = m_nFlags260;
     }
     if (flags & 0x40000000000ULL) {
         m_nFlags260 = flags & ~0x40000000000ULL;
-        D_0048A984--;
+        CCarCtrl_NumFiretrucksOnDuty--;
     }
 
     FUN_003ea0e0(this, 0);
@@ -5175,7 +5175,7 @@ void UpdateEmpireMap(EmpireMap* map) {
             CAnimBlendAssociation* assoc = FUN_00225148(8.0f, gAnimManager,
                 playerPed->m_pRwObject, 0, 0xA0);
             assoc->m_nFlags &= ~4;
-            FUN_0018ece8(assoc, (void*)FUN_002ef390, playerPed);
+            CAnimBlendAssociation_SetFinishCallback(assoc, (void*)FUN_002ef390, playerPed);
         }
     }
 
@@ -5254,7 +5254,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                             }
                             CAnimBlendAssociation* assoc = FUN_00225148(4.0f, gAnimManager,
                                 playerPed->m_pRwObject, 0, 0x9F);
-                            FUN_0018ece8(assoc, (void*)CompleteEmpireBuildingEntry, entry);
+                            CAnimBlendAssociation_SetFinishCallback(assoc, (void*)CompleteEmpireBuildingEntry, entry);
                             D_0052062C = 1;
                             D_00520630 = playerPed;
                         }

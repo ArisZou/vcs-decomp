@@ -6,7 +6,7 @@ extern "C" {
     extern s32 D_0048828C;
     extern s32 D_00488290;
     extern s64 D_00488298;
-    extern u32 D_00488280;
+    extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
     extern s32 D_00481CF8;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");

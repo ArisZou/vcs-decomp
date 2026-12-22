@@ -210,7 +210,7 @@ s32 FUN_0045d41c(const char* a, const char* b);
 void FUN_003ce330(void* page);
 void FUN_003cde90(void* page);
 void FUN_003cdff8(void* page);
-s32 FUN_002af658(void* obj);
+s32 MenuPrefs_GetWidescreen(void* obj) __asm__("FUN_002af658");
 s32 FUN_00276bf0(void* obj, s32 idx);
 s32 FUN_003adee0(u8 arg);
 void FUN_003ac960(void);
@@ -284,7 +284,7 @@ void FUN_003e0b10(void* rect, void* col, s32 a);
 void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
 void FUN_003f3c30(void);
 void Rect_Set(f32 a, f32 b, f32 c, f32 d, void* rect) __asm__("FUN_0017a818");
-void FUN_003f4050(void* rect);
+void Font_DrawRect(void* rect) __asm__("FUN_003f4050");
 void Font_SetJustify(s32 a) __asm__("FUN_003f41e0");
 void RGBA_Make(void* col, s32 a, s32 r, s32 g, s32 b) __asm__("FUN_00470e40");
 void Font_SetColor(void* col) __asm__("FUN_003f4020");
@@ -310,13 +310,13 @@ void FUN_003cbda0(void);
 void FUN_00189150(void);
 s32 FUN_002af270(void* obj);
 s32 FUN_002af330(void* obj);
-void FUN_002fa808(void* obj, s32 a, s32 b);
+void PlayFrontEndSound(void* obj, s32 a, s32 b) __asm__("FUN_002fa808");
 void FUN_002fa3d0(void* obj);
 void FUN_00286e90(void);
 void* FUN_003ce150(void* page, void* str);
 s32 FUN_004109a0(void* elem);
 void FUN_003e0c18(void* rect, void* c1, void* c2, void* c3, void* c4);
-void* FUN_0045cebc(void* dst, const void* src, s32 len);
+void* MemMoveBytes(void* dst, const void* src, s32 len) __asm__("FUN_0045cebc");
 void FUN_004108c8(void* elem, s32 val);
 void FUN_004106b0(void* elem, s32 a, s32 b, void* c, void* d);
 void FUN_003ce1f8(void* page, void* str);
@@ -706,7 +706,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
             }
         }
     }
-    FUN_002fa808(&DMAudio, 0xAA, 0);
+    PlayFrontEndSound(&DMAudio, 0xAA, 0);
     FUN_002fa908(&DMAudio, 0);
     FUN_002fa3d0(&DMAudio);
     self->m_unk88 = D_004CDA0E;
@@ -1053,7 +1053,7 @@ void* CMenuManager_GetMpPage(CMenuManager* self, u32 pageIndex) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    if (FUN_002af658(D_0048F3D0) != 0) {
+    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
         pageIndex += 6;
     }
     if (pageIndex < (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin)) {
@@ -1098,7 +1098,7 @@ void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outId
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    if (FUN_002af658(D_0048F3D0) != 0) {
+    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
         u32 nameLen = FUN_0045d680(name);
         u32 suffixLen = FUN_0045d680(D_004BC970);
         if (suffixLen < nameLen) {
@@ -1299,7 +1299,7 @@ static inline void PushPage(void**& begin, void**& end, void**& cap, void* page)
         if (end == begin) {
             dst = newBuf;
         } else {
-            void* p = FUN_0045cebc(newBuf, begin, (s32)end - (s32)begin);
+            void* p = MemMoveBytes(newBuf, begin, (s32)end - (s32)begin);
             dst = (void**)((u8*)p + ((s32)end - (s32)begin));
         }
         for (s32 k = one; k != 0; k--, dst++) {
@@ -1425,7 +1425,7 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
         Font_SetStyle(1);
         FUN_003f3c30();
         Rect_Set(20.0f, 20.0f, 458.0f, 250.0f, &rect2);
-        FUN_003f4050(&rect2);
+        Font_DrawRect(&rect2);
         Font_SetJustify(0x12);
         RGBA_Make(&rect2, 0x1E, 0xFF, 0xFF, 0xFF);
         Font_SetColor(&rect2);
@@ -2073,7 +2073,7 @@ s32 CMenuManager_SetPageLayout(CMenuManager* self, void* page) {
             FUN_00470fa8();
         }
         out = idx;
-        if (FUN_002af658(D_0048F3D0) != 0) {
+        if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
             out = idx + 6;
         }
     }
@@ -2112,10 +2112,10 @@ static inline CFrontendWidget* FindElementCast(const char* pageName, const char*
                         else newBuf = static_cast<char*>(AllocMemory(cap));
                         char* p = newBuf;
                         if (s1.m_pEnd != s1.m_pBegin) {
-                            p = static_cast<char*>(FUN_0045cebc(newBuf, s1.m_pBegin, static_cast<s32>(s1.m_pEnd - s1.m_pBegin))) + (s1.m_pEnd - s1.m_pBegin);
+                            p = static_cast<char*>(MemMoveBytes(newBuf, s1.m_pBegin, static_cast<s32>(s1.m_pEnd - s1.m_pBegin))) + (s1.m_pEnd - s1.m_pBegin);
                         }
                         if (s2.m_pEnd != src) {
-                            p = static_cast<char*>(FUN_0045cebc(p, src, static_cast<s32>(s2.m_pEnd - src))) + (s2.m_pEnd - src);
+                            p = static_cast<char*>(MemMoveBytes(p, src, static_cast<s32>(s2.m_pEnd - src))) + (s2.m_pEnd - src);
                         }
                         *p = '\0';
                         if (s1.m_pBegin != NULL) {
@@ -2128,7 +2128,7 @@ static inline CFrontendWidget* FindElementCast(const char* pageName, const char*
                     } else {
                         char* p2 = src + 1;
                         if (s2.m_pEnd != p2) {
-                            FUN_0045cebc(s1.m_pEnd + 1, p2, static_cast<s32>(s2.m_pEnd - p2));
+                            MemMoveBytes(s1.m_pEnd + 1, p2, static_cast<s32>(s2.m_pEnd - p2));
                         }
                         s1.m_pEnd[addLen] = '\0';
                         *s1.m_pEnd = *src;
@@ -2145,7 +2145,7 @@ static inline CFrontendWidget* FindElementCast(const char* pageName, const char*
             }
         }
         if (dst != s1.m_pEnd) {
-            FUN_0045cebc(dst, s1.m_pEnd, 1);
+            MemMoveBytes(dst, s1.m_pEnd, 1);
             s1.m_pEnd -= (end1 - dst);
         }
     }

@@ -19,7 +19,7 @@ extern s16 D_00487A84;
 extern s16 D_00487A86;
 extern u32 ms_pPedPool __asm__("D_00487A94");
 extern u32 ms_pVehiclePool __asm__("D_00487A98");
-extern u32 D_00488280;
+extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
 extern s32 D_00489F7C;
 extern s32 D_00489F90;
 extern s32 D_0048A9A4;
@@ -159,7 +159,7 @@ void FUN_003f3c30(void);
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(void*) __asm__("FUN_003f4020");
-void FUN_003f4050(void*);
+void Font_DrawRect(void*) __asm__("FUN_003f4050");
 void FUN_003f40b0(f32);
 s32 FUN_003f4110(void);
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
@@ -181,7 +181,7 @@ void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void FUN_00470fa8(void);
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* FUN_00471788(u32, s32);
-void* FUN_004717d0(u32, s32);
+void* CVehiclePool_GetAt(u32, s32) __asm__("FUN_004717d0");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void FUN_00477660(void);
 
@@ -624,7 +624,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
                         if (v < 0) v = 0;
                         *(s16*)(pad + 0x94) = (s16)v;
                     } else {
-                        s32 v = *(u16*)(pad + 0x94) - ((s32)D_00488280 - *(u16*)(pad + 0xB4));
+                        s32 v = *(u16*)(pad + 0x94) - ((s32)m_snTimeInMillisecondsPauseMode - *(u16*)(pad + 0xB4));
                         *(s16*)(pad + 0x94) = (s16)v;
                         if (*(s16*)(pad + 0x94) < 0) {
                             *(s16*)(pad + 0x94) = 0;
@@ -826,10 +826,10 @@ void FUN_002843d8(u8* pad, s16 unk) {
         *(s16*)(pad + 0x26) != 0 || *(s16*)(pad + 0x22) != 0 || *(s16*)(pad + 0x24) != 0 ||
         *(s16*)(pad + 10) != 0 || *(s32*)(pad + 0x0C) != 0 || *(s16*)(pad + 0x10) != 0 ||
         *(s16*)(pad + 0x2E) != 0 || *(s16*)(pad + 0x30) != 0) {
-        *(u32*)(pad + 0xB4) = (FUN_003b5130(CMenuManager_GetInstance()) == 0) ? m_snTimeInMilliseconds : D_00488280;
+        *(u32*)(pad + 0xB4) = (FUN_003b5130(CMenuManager_GetInstance()) == 0) ? m_snTimeInMilliseconds : m_snTimeInMillisecondsPauseMode;
     }
     if (*(s16*)(pad + 0x2A) != 0 && *(s16*)(pad + 0x5A) == 0) {
-        *(u32*)(pad + 0xC8) = (FUN_003b5130(CMenuManager_GetInstance()) == 0) ? (u32)func_00478F18 : D_00488280;
+        *(u32*)(pad + 0xC8) = (FUN_003b5130(CMenuManager_GetInstance()) == 0) ? (u32)func_00478F18 : m_snTimeInMillisecondsPauseMode;
     }
     if (*(s16*)(pad + 0x2A) == 0 && *(s16*)(pad + 0x5A) != 0) {
         *(s32*)(pad + 0xC8) = -1;
@@ -1800,7 +1800,7 @@ s16 FUN_00286b20(u8* pad) {
 s32 FUN_00286b78(u8* pad) {
     u32 t = *(u32*)(pad + 0xC8);
     if (FUN_003b5130(CMenuManager_GetInstance()) != 0) {
-        if (D_00488280 - t > 0x140 && *(u32*)(pad + 0xC8) != 0xFFFFFFFF) {
+        if (m_snTimeInMillisecondsPauseMode - t > 0x140 && *(u32*)(pad + 0xC8) != 0xFFFFFFFF) {
             return 1;
         }
     } else {
@@ -1910,13 +1910,13 @@ void FUN_00286e90(void) {
         (D_006F4D14 == 0 || *(s16*)(GetPad(0) + 0x96) == 0x20)) {
         s32 changed = 0;
         if (D_004CD338 == 0 && D_004CD33C == 0) {
-            if (D_00488280 - D_00487A7C > 2000) {
-                D_00487A7C = D_00488280;
+            if (m_snTimeInMillisecondsPauseMode - D_00487A7C > 2000) {
+                D_00487A7C = m_snTimeInMillisecondsPauseMode;
                 changed = 1;
             }
         } else {
             changed = 1;
-            D_00487A7C = D_00488280;
+            D_00487A7C = m_snTimeInMillisecondsPauseMode;
         }
         if (changed) {
             if (D_004CD338 == 0 && D_004CD33C == 0) {
@@ -1937,7 +1937,7 @@ void FUN_00286e90(void) {
             RGBA_Make(rect, 0xFF, 0xFF, 200, 200);
             Font_SetColor(rect);
             Rect_Set(20.0f, 0.0f, 460.0f, 272.0f, rect);
-            FUN_003f4050(rect);
+            Font_DrawRect(rect);
             if (gTextObject == NULL) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
@@ -2159,7 +2159,7 @@ s32 FUN_00287788(u8* script) {
 s32 FUN_002877e0(u8* script) {
     s32* params = &ScriptParams;
     CRunningScript_CollectParameters(script, script + 0x10, 3, params);
-    void* ent = FUN_004717d0(ms_pVehiclePool, params[0]);
+    void* ent = CVehiclePool_GetAt(ms_pVehiclePool, params[0]);
     if (ent != NULL) {
         FUN_0037dda0(TheCamera, ent, (s16)params[1], (s16)params[2], 1);
     }

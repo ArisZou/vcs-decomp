@@ -5,7 +5,7 @@
 #include "CAnimManager.h"
 
 extern "C" {
-    extern char D_004FF1C8[];
+    extern char gString[] __asm__("D_004FF1C8");
     extern char D_004BD928[];
     extern char D_004B8038[];
     extern char D_004BD950[];
@@ -129,14 +129,14 @@ extern "C" {
 
 #ifdef NON_MATCHING
 void CStreaming_OpenImageFile(CStreaming* self) {
-    FormatString(D_004FF1C8, D_004BD928, D_004B8038);
-    self->m_imageId = FUN_002206f0(D_004FF1C8);
+    FormatString(gString, D_004BD928, D_004B8038);
+    self->m_imageId = FUN_002206f0(gString);
     self->m_bLoadingRequestedModels = 0;
 }
 #else
 void FUN_003c6598(CStreaming* self) {
-    FormatString(D_004FF1C8, D_004BD928, D_004B8038);
-    self->m_imageId = FUN_002206f0(D_004FF1C8);
+    FormatString(gString, D_004BD928, D_004B8038);
+    self->m_imageId = FUN_002206f0(gString);
     *(s32*)((u8*)self + 0xF4) = 0;
 }
 #endif

@@ -47,7 +47,7 @@ extern "C" {
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     void FUN_0027dd10(f32, f32, s32, f32, s32, u8, u8, u8, u8, void*, s32, s32);
     void FUN_00471458(void);
-    void FUN_003c3208(void*);
+    void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     void FUN_00244478(CMovingThing* self, CMovingThing* pThing);
     void FUN_00244498(CMovingThing* self);
 }
@@ -241,7 +241,7 @@ void FUN_00243910(CMovingThing* self) {
     }
 
     CopyCMatrixToRwMatrix(mtx);
-    FUN_003c3208(mtx);
+    UpdateRwFrame(mtx);
 
     f32 dx = fmtx[12] - D_006F4500;
     f32 dy = fmtx[13] - D_006F4504;

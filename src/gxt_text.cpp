@@ -344,7 +344,7 @@ extern "C" {
                                                         CPedAttractorVector* vec) __asm__("FUN_00401210");
     s32 CPedAttractorManager_IsInQueueFromVector(CPed* pPed, CPedAttractor* pAttractor,
                                                   CPedAttractorVector* vec) __asm__("FUN_004012a8");
-    void* FUN_0045cebc(void* dst, void* src, u32 size);
+    void* MemMoveBytes(void* dst, void* src, u32 size) __asm__("FUN_0045cebc");
     bool CPedAttractorManager_IsApproachable(const C2dEffect* pEffect, const CMatrix& matrix, s32 slot, CPed* pPed) __asm__("FUN_00401458");
     void FUN_003bb4e0(CPed* pPed, s32 objective);
     u16 FUN_00369258(f32 x, f32 y);
@@ -2468,7 +2468,7 @@ s32 CPedAttractor_RegisterPed(CPedAttractor* self, CPed* pPed) {
         if (*it == pPed) {
             CPed** next = it + 1;
             if (next != queue->m_end) {
-                FUN_0045cebc(it, next, static_cast<u32>(queue->m_end - next) * sizeof(CPed*));
+                MemMoveBytes(it, next, static_cast<u32>(queue->m_end - next) * sizeof(CPed*));
             }
             queue->m_end--;
             return 0;
@@ -2494,7 +2494,7 @@ s32 CPedAttractor_RegisterPed(CPedAttractor* self, CPed* pPed) {
             CPed** dst = newBuf;
             if (queue->m_end != queue->m_begin) {
                 u32 oldBytes = static_cast<u32>(queue->m_end - queue->m_begin) * sizeof(CPed*);
-                FUN_0045cebc(newBuf, queue->m_begin, oldBytes);
+                MemMoveBytes(newBuf, queue->m_begin, oldBytes);
                 dst = newBuf + oldCount;
             }
             for (s32 i = appendCount; i != 0; --i) {
@@ -2592,7 +2592,7 @@ s32 CPedAttractor_DeRegisterPed(CPedAttractor* self, CPed* pPed, s32 flag) {
 
     CPed** next = it + 1;
     if (next != queue->m_end) {
-        FUN_0045cebc(it, next, static_cast<u32>(queue->m_end - next) * sizeof(CPed*));
+        MemMoveBytes(it, next, static_cast<u32>(queue->m_end - next) * sizeof(CPed*));
     }
     queue->m_end--;
     return 1;
@@ -2628,7 +2628,7 @@ s32 CPedAttractor_BroadcastArrival(CPedAttractor* self, CPed* pPed) {
         CPed** dst = newBuf;
         if (waiting->m_end != waiting->m_begin) {
             u32 oldBytes = static_cast<u32>(waiting->m_end - waiting->m_begin) * sizeof(CPed*);
-            FUN_0045cebc(newBuf, waiting->m_begin, oldBytes);
+            MemMoveBytes(newBuf, waiting->m_begin, oldBytes);
             dst = newBuf + oldCount;
         }
         for (s32 i = appendCount; i != 0; --i) {
@@ -2662,7 +2662,7 @@ s32 CPedAttractor_BroadcastArrival(CPedAttractor* self, CPed* pPed) {
     if (found != approaching->m_end) {
         CPed** next = found + 1;
         if (next != approaching->m_end) {
-            FUN_0045cebc(found, next, static_cast<u32>(approaching->m_end - next) * sizeof(CPed*));
+            MemMoveBytes(found, next, static_cast<u32>(approaching->m_end - next) * sizeof(CPed*));
         }
         approaching->m_end--;
     }
@@ -2769,7 +2769,7 @@ s32 CPedAttractor_BroadcastDeparture(CPedAttractor* self, CPed* pPed) {
     CPed** it = waiting->m_begin + qid;
     CPed** next = it + 1;
     if (next != waiting->m_end) {
-        FUN_0045cebc(it, next, static_cast<u32>(waiting->m_end - next) * sizeof(CPed*));
+        MemMoveBytes(it, next, static_cast<u32>(waiting->m_end - next) * sizeof(CPed*));
     }
     waiting->m_end--;
 
@@ -2865,7 +2865,7 @@ s32 CPedShelterAttractor_BroadcastDeparture(CPedAttractor* self, CPed* pPed) {
     CPed** it = waiting->m_begin + qid;
     CPed** next = it + 1;
     if (next != waiting->m_end) {
-        FUN_0045cebc(it, next, static_cast<u32>(waiting->m_end - next) * sizeof(CPed*));
+        MemMoveBytes(it, next, static_cast<u32>(waiting->m_end - next) * sizeof(CPed*));
     }
     waiting->m_end--;
 
@@ -3161,7 +3161,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400538);
             CPedAttractor** dst = newBuf; \
             if ((vec)->m_end != (vec)->m_begin) { \
                 u32 oldSize = static_cast<u32>(reinterpret_cast<u8*>((vec)->m_end) - reinterpret_cast<u8*>((vec)->m_begin)); \
-                dst = reinterpret_cast<CPedAttractor**>(static_cast<u8*>(FUN_0045cebc(newBuf, (vec)->m_begin, oldSize)) + oldSize); \
+                dst = reinterpret_cast<CPedAttractor**>(static_cast<u8*>(MemMoveBytes(newBuf, (vec)->m_begin, oldSize)) + oldSize); \
             } \
             if (dst != NULL) { \
                 *dst = (attr); \
@@ -3312,7 +3312,7 @@ s32 CPedAttractorManager_DeRegisterPedFromVector(CPed* pPed, CPedAttractor* pAtt
         if (*it == found) {
             if (it + 1 != vec->m_end) {
                 u32 remaining = static_cast<u32>(reinterpret_cast<u8*>(vec->m_end) - reinterpret_cast<u8*>(it + 1));
-                FUN_0045cebc(it, it + 1, remaining);
+                MemMoveBytes(it, it + 1, remaining);
             }
             --vec->m_end;
             break;
@@ -3376,7 +3376,7 @@ s32 CPedAttractorManager_BroadcastDepartureFromVector(CPed* pPed, CPedAttractor*
     for (CPedAttractor** it = vec->m_begin; it != vec->m_end; ++it) {
         if (*it == found) {
             if (it + 1 != vec->m_end) {
-                FUN_0045cebc(it, it + 1, (u8*)vec->m_end - (u8*)(it + 1));
+                MemMoveBytes(it, it + 1, (u8*)vec->m_end - (u8*)(it + 1));
             }
             --vec->m_end;
             break;

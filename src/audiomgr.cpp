@@ -71,7 +71,7 @@ extern "C" {
     void FUN_002022f0(void*, s32, s32, s32);
     void FUN_00327478(void*, void*);
     void FUN_003e11f8(void*, s32);
-    void FUN_0018ece8(void*, void*, void*);
+    void CAnimBlendAssociation_SetFinishCallback(void*, void*, void*) __asm__("FUN_0018ece8");
     void FUN_003bc778(void*);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32, s32);
@@ -606,7 +606,7 @@ extern "C" void FUN_002fdea8(u8* param_1) {
             FUN_003e11f8(space, 3);
             *(s32*)(driver + 0x8a4) = 0x12;
             FUN_00219cb8(driver, 0);
-            FUN_0018ece8(FUN_00219438(driver), (void*)FUN_001fedc8, driver);
+            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(driver), (void*)FUN_001fedc8, driver);
         }
     }
 }

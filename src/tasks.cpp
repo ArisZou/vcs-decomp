@@ -60,7 +60,7 @@ extern "C" {
     extern s32* ms_pPedPool __asm__("D_00487A94");
     extern s32* ms_pVehiclePool __asm__("D_00487A98");
     extern s32* ms_pObjectPool __asm__("D_00487AA4");
-    extern s32 D_00488280;
+    extern s32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
     extern s32 D_00488370;
     extern s32 D_0048916C;
     extern s32 gpShadowExplosionTex __asm__("D_0048917C");
@@ -258,7 +258,7 @@ extern "C" {
     void FUN_0018eb70(f32 a, u64 b = 0);
     void FUN_0018ec48(...);
     void FUN_0018ec98(...);
-    void FUN_0018ece8(...);
+    void CAnimBlendAssociation_SetFinishCallback(...) __asm__("FUN_0018ece8");
     void FUN_0018ed00(...);
     u64 FUN_0018ee48(...);
     u64 FUN_0018f1c8(...);
@@ -361,7 +361,7 @@ extern "C" {
     void FUN_002aacb8(...);
     void FUN_002af100(...);
     u64 FUN_002af108(...);
-    u64 FUN_002af658(...);
+    u64 MenuPrefs_GetWidescreen(...) __asm__("FUN_002af658");
     void FUN_002af660(...);
     u64 FUN_002b2908(...);
     void FUN_002bafd0(...);
@@ -547,7 +547,7 @@ extern "C" {
     void Font_PrintString(...) __asm__("FUN_003f3d10");
     void Font_SetStyle(...) __asm__("FUN_003f4000");
     void Font_SetColor(...) __asm__("FUN_003f4020");
-    void FUN_003f4050(...);
+    void Font_DrawRect(...) __asm__("FUN_003f4050");
     u64 FUN_003f4110(...);
     void Font_SetJustify(...) __asm__("FUN_003f41e0");
     u64 FUN_003f4308(...);
@@ -584,7 +584,7 @@ extern "C" {
     void FUN_0044e480(...);
     u64 FUN_0044ed60(...);
     u64 FUN_0045ce10(...);
-    u64 FUN_0045cebc(...);
+    u64 MemMoveBytes(...) __asm__("FUN_0045cebc");
     u64 ZeroMemory(...) __asm__("FUN_0045cfb8");
     u64 FUN_0045d14c(...);
     u64 FUN_0045d41c(...);
@@ -616,7 +616,7 @@ extern "C" {
     void FUN_00471458(...);
     void FUN_004714a0(...);
     u64 FUN_00471788(...);
-    u64 FUN_004717d0(...);
+    u64 CVehiclePool_GetAt(...) __asm__("FUN_004717d0");
     void FUN_004719a8(...);
     void FUN_00472688(f32 a, f32 b, f32 c, u64 d = 0);
     void CGameState_Alloc(...) __asm__("FUN_00472cf8");
@@ -1418,7 +1418,7 @@ void StartPedDriveBy(TaskPed* ped) {
       ped->stateFlags1D0 &= 0x7fffffffffffffffULL;
       animAssoc = FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, 0xeb);
     }
-    FUN_0018ece8(animAssoc, 0x2161f8, (u64)ped);
+    CAnimBlendAssociation_SetFinishCallback(animAssoc, 0x2161f8, (u64)ped);
   }
 
   u64 flags = ped->flags | 1;
@@ -1535,7 +1535,7 @@ void UpdatePedCarDriveByAim(TaskPed* ped, f32* targetPos) {
       FUN_00178770(ped->assocGroupId, 0);
       TaskAnimAssoc* newAssoc = (TaskAnimAssoc*)FUN_00215928((u64)ped, ped->assocGroupId, 0x3b, transitionAnimId);
       newAssoc->blendDelta = 0x3f19999a;
-      FUN_0018ece8((u64)newAssoc, 0x2161f8, (u64)ped);
+      CAnimBlendAssociation_SetFinishCallback((u64)newAssoc, 0x2161f8, (u64)ped);
     }
   }
 
@@ -4231,7 +4231,7 @@ u64 FlushTaskPoolsAndDispatch(u64 arg0, u64 arg1) {
 
   TaskPoolHeader* vehiclePool = (TaskPoolHeader*)ms_pVehiclePool;
   for (s32 i = 0; i < vehiclePool->size; i++) {
-    s64 entity = FUN_004717d0((s32)vehiclePool, i);
+    s64 entity = CVehiclePool_GetAt((s32)vehiclePool, i);
     if (entity != 0 && FUN_003e69f0(entity) != 0) {
       CWorld_Remove(entity, 1);
       TaskEntityDispatchFn dispatch = *(TaskEntityDispatchFn*)(((TaskPoolEntity*)entity)->vtable + 0x10);
@@ -4718,7 +4718,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       u64 fontStyle = GetPad(0);
       FUN_00285258(fontStyle, 0);
       Rect_Set(24.0f, 16.0f, 456.0f, 256.0f, rectBuf);
-      FUN_003f4050(rectBuf);
+      Font_DrawRect(rectBuf);
 
       if (D_00486E24 != 0.0f) {
         CRect_Init(0, 0, 480.0f, 272.0f, colorBuf);
@@ -4753,7 +4753,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
     if (D_00486E2C != 0.0f) {
       Font_SetJustify(4);
       Rect_Set(24.0f, 16.0f, 456.0f, 256.0f, colorBuf);
-      FUN_003f4050(colorBuf);
+      Font_DrawRect(colorBuf);
       Font_SetStyle(0);
 
       u32 promptAlpha = (s32)D_00486E2C & 0xff;
@@ -5652,7 +5652,7 @@ LAB_0021f684:
     if (D_0048F3D0 == 0) {
       FUN_00470fa8();
     }
-    lVar4 = FUN_002af658(D_0048F3D0);
+    lVar4 = MenuPrefs_GetWidescreen(D_0048F3D0);
     if (lVar4 != 0) {
       iVar5 = 0xaa;
     }
@@ -6779,7 +6779,7 @@ s32 FUN_00221190(s32 param_1, u64 param_2, u32 param_3, u32 param_4, s32 param_5
     *(u32 *)(iVar2 + 0x30) = 0;
     *(u32 *)(iVar2 + 0x28) = 0;
     if (param_5 != 0) {
-      param_5 = param_5 + D_00488280;
+      param_5 = param_5 + m_snTimeInMillisecondsPauseMode;
     }
     *(s32 *)(iVar2 + 0x24) = param_5;
     *(u32 *)(*(s32 *)(iVar2 + 4) + 8) = *(u32 *)(iVar2 + 8);
@@ -10680,7 +10680,7 @@ u16 FUN_002283c8(u32 param_1, u16 * param_2, u64 param_3, u64 param_4, u64 param
       puVar9 = puVar5;
     }
     else {
-      iVar6 = FUN_0045cebc(puVar5,puVar2,(s32)puVar9 - (s32)puVar2);
+      iVar6 = MemMoveBytes(puVar5,puVar2,(s32)puVar9 - (s32)puVar2);
       puVar9 = (u32 *)(iVar6 + ((s32)puVar9 - (s32)puVar2));
     }
     iVar6 = aiStack_58[0];
@@ -10745,7 +10745,7 @@ void FUN_002285a8(s32 param_1, u64 param_2)
     }
     else {
       if (puVar2 != puVar4) {
-        FUN_0045cebc(puVar5,puVar4,(s32)puVar2 - (s32)puVar4);
+        MemMoveBytes(puVar5,puVar4,(s32)puVar2 - (s32)puVar4);
       }
       iVar3 = *(s32 *)(param_1 + 8);
     }

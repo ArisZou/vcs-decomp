@@ -61,7 +61,7 @@ extern "C" {
     void FUN_0017b900(void* outPos);
     void FUN_0018eb70(f32 time, void* assoc);
     void FUN_0018ecd0(void* assoc, void (*cb)(void*, void*), void* arg);
-    void FUN_0018ece8(void* assoc, void (*cb)(void*, void*), void* arg);
+    void CAnimBlendAssociation_SetFinishCallback(void* assoc, void (*cb)(void*, void*), void* arg) __asm__("FUN_0018ece8");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void* ent, s32 mode) __asm__("FUN_0018fa50");
     s32 CWorld_GetIsLineOfSightClear(void* p1, void* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
@@ -98,7 +98,7 @@ extern "C" {
     s32 FUN_001fdae0(void* ped);
     void FUN_001ffb20(void* ped, s32 modelIdx);
     void FUN_001ffc90(void* ped, s32 modelIdx);
-    s32 FUN_001ffe90(void* ped, s32 weaponType, s32 ammo, s32 flag);
+    s32 CPed_GiveWeapon(void* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     s32 FUN_00200148(void* ped, s32 weaponType);
     void FUN_00200238(void* ped, s32 weaponType);
     void FUN_002004b8(void* ped);
@@ -365,8 +365,8 @@ extern s32 D_00489F80;
 extern CPedType* D_0048A038[];
 extern s32 D_0048A638;
 extern void* D_00491E78[];
-extern s32 D_0048A980;
-extern s32 D_0048A984;
+extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
+extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
 extern CAnimManager* gAnimManager __asm__("D_0048F048");
 extern const char D_004ABC20[];
 extern const char D_004ABC90[];
@@ -1679,7 +1679,7 @@ void CPed::SetEvasiveStep(CPhysical* reason, u8 animType) {
         }
         CAnimBlendAssociation* assoc = BlendAnimation(8.0f, m_pRwObject, 0, 0xF);
         assoc->m_nFlags &= ~ASSOC_DELETEFADEDOUT;
-        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(CPed::PedEvadeCB), this);
+        CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(CPed::PedEvadeCB), this);
     } else {
         f32 vehAngle = CVectorAtan2(-reason->m_vecFrictionMoveSpeed.x,
                                     reason->m_vecFrictionMoveSpeed.y);
@@ -1698,7 +1698,7 @@ void CPed::SetEvasiveStep(CPhysical* reason, u8 animType) {
         }
         CAnimBlendAssociation* assoc = BlendAnimation(8.0f, m_pRwObject, 0, animId);
         assoc->m_nFlags &= ~ASSOC_DELETEFADEDOUT;
-        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(CPed::PedEvadeCB), this);
+        CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(CPed::PedEvadeCB), this);
     }
 
     if (animType == 0) {
@@ -1799,7 +1799,7 @@ void CPed::SetEvasiveDive(CPhysical* reason, s8 flag) {
         SetStoredState();
         SetPedState(0x30);
         CAnimBlendAssociation* assoc = BlendAnimation(8.0f, m_pRwObject, 0, 0x92);
-        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(CPed::PedEvadeCB), this);
+        CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(CPed::PedEvadeCB), this);
     } else {
         m_fRotationCur = targetRot;
         ClearLookFlag();
@@ -1810,7 +1810,7 @@ void CPed::SetEvasiveDive(CPhysical* reason, s8 flag) {
         }
         CAnimBlendAssociation* assoc = BlendAnimation(8.0f, m_pRwObject, 0, 0x9C);
         assoc->m_nFlags &= ~ASSOC_DELETEFADEDOUT;
-        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(CPed::PedEvadeCB), this);
+        CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(CPed::PedEvadeCB), this);
         s32 previousLastState = m_nLastPedState;
         FUN_002190c0(this, 0);
         SetStoredState();
@@ -1964,7 +1964,7 @@ CAnimBlendAssociation* CPed::SetDie(f32 blend, f32 speed, s32 animId, s32 group)
         }
         assoc->m_nFlags &= ~ASSOC_FADEOUTWHENDONE;
         if ((assoc->m_nFlags & ASSOC_RUNNING) != 0) {
-            FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(func_0020A7E8), this);
+            CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(func_0020A7E8), this);
             bIsPedDieAnimPlaying = true;
         }
     }
@@ -2252,7 +2252,7 @@ void CPed::SetAnswerMobile() {
         SetPedState(this, PED_ANSWER_MOBILE);
         FUN_001dd560(-4.0f, this, m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
         CAnimBlendAssociation* assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x9f);
-        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_0020b048), this);
+        CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_0020b048), this);
         m_lookTimer = 0x7fffffff;
         if (m_nStoredWeapon == 0x30) {
             m_nStoredWeapon = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
@@ -2267,7 +2267,7 @@ void FUN_0020b0e0(u8* ped) {
         SetPedState(ped, 0x24);
         FUN_001dd560(-4.0f, ped, *(s32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578));
         CAnimBlendAssociation* assoc = reinterpret_cast<CPed*>(ped)->BlendAnimation(4.0f, *reinterpret_cast<void**>(ped + 0x50), 0, 0x9f);
-        FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_0020b048, ped);
+        CAnimBlendAssociation_SetFinishCallback(assoc, (void (*)(void*, void*))FUN_0020b048, ped);
         *(s32*)(ped + 0x6c8) = 0x7fffffff;
         if (*(s32*)(ped + 0x68c) == 0x30) {
             *(s32*)(ped + 0x68c) = *(s32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578);
@@ -2286,7 +2286,7 @@ void CPed::ClearAnswerMobile() {
         FUN_0020b088(NULL, reinterpret_cast<u8*>(this));
     } else {
         CAnimBlendAssociation* assoc = BlendAnimation(8.0f, m_pRwObject, 0, 0xa0);
-        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_0020b088), this);
+        CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_0020b088), this);
     }
     if (m_nPedState == PED_ANSWER_MOBILE) {
         SetPedState(PED_IDLE);
@@ -3091,7 +3091,7 @@ void PlayRandomAnimationsFromAnimBlock(CPed* ped, s32 animGroup, s32 firstAnim, 
 
     CAnimBlendAssociation* newAssoc =
         ped->BlendAnimation(3.0f, ped->m_pRwObject, animGroup, animId);
-    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), ped);
+    CAnimBlendAssociation_SetFinishCallback(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), ped);
     if ((newAssoc->m_nFlags & ASSOC_REPEAT) == 0) {
         ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 8000;
     } else {
@@ -3232,13 +3232,13 @@ void CPed::SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) {
             m_headingRate = 0.0f;
             m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
             assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x96);
-            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
+            CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             break;
         case 0xB: // WAITSTATE_SURPRISE
             m_headingRate = 0.0f;
             m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
             assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x29);
-            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
+            CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             break;
         case 0xC: // WAITSTATE_STUCK
             SetMoveState(PEDMOVE_STILL);
@@ -3305,12 +3305,12 @@ void CPed::SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) {
             break;
         case 0x15: // WAITSTATE_SIT_DOWN
             assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0xA2);
-            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
+            CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 100000;
             break;
         case 0x17: // WAITSTATE_SIT_UP
             assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0xA3);
-            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
+            CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 100000;
             break;
         case 0x18: // WAITSTATE_SIT_IDLE
@@ -3324,7 +3324,7 @@ void CPed::SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) {
             break;
         case 0x19: // WAITSTATE_USE_ATM
             assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0xA6);
-            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
+            CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             if (timePtr != NULL) {
                 m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *timePtr;
             } else {
@@ -3476,7 +3476,7 @@ void CPed::Wait() {
                     ClearWaitState();
                 } else {
                     CAnimBlendAssociation* assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x94);
-                    FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), this);
+                    CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), this);
                     m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
                 }
             }
@@ -3528,7 +3528,7 @@ void CPed::Wait() {
                 CAnimBlendAssociation* newAssoc =
                     BlendAnimation(4.0f, m_pRwObject, 0, selectedAnim);
                 if (selectedAnim == 0x96) {
-                    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), this);
+                    CAnimBlendAssociation_SetFinishCallback(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), this);
                 }
                 m_nWaitTimer = CTimer::GetTimeInMilliseconds()
                     + FUN_00443bc8(GetRandomNumber(), 0xDAC) + 0x5DC;
@@ -4197,7 +4197,7 @@ void ClimbDismountCB(CAnimBlendAssociation* assoc, CPed* ped) {
     assoc->m_fBlendDelta = -1000.0f;
     CAnimBlendAssociation* newAssoc =
         ped->BlendAnimation(1000.0f, ped->m_pRwObject, 0x3c, 0x104);
-    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(ClimbFinishCB), ped);
+    CAnimBlendAssociation_SetFinishCallback(newAssoc, reinterpret_cast<void (*)(void*, void*)>(ClimbFinishCB), ped);
     newAssoc->m_fSpeed = 1.0f;
     ped->m_nClimbPhase = CPed::CLIMB_PHASE_DISMOUNT;
 }
@@ -4210,7 +4210,7 @@ void FUN_00211bb8(u8* assoc, u8* ped) {
     FUN_002183c0(ped, 10);
     *(f32*)(assoc + 0x24) = -1000.0f;
     u8* newAssoc = reinterpret_cast<u8*>(reinterpret_cast<CPed*>(ped)->BlendAnimation(1000.0f, *reinterpret_cast<void**>(ped + 0x50), 0x3c, 0x104));
-    FUN_0018ece8(newAssoc, (void (*)(void*, void*))FUN_00211b58, ped);
+    CAnimBlendAssociation_SetFinishCallback(newAssoc, (void (*)(void*, void*))FUN_00211b58, ped);
     *(f32*)(newAssoc + 0x2c) = 1.0f;
     *(u64*)(ped + 0x1d8) = (*(u64*)(ped + 0x1d8) & ~0x700ULL) | 0x400ULL;
 }
@@ -4226,7 +4226,7 @@ void CPed::ClimbMountCB(CAnimBlendAssociation* assoc, CPed* ped) {
     assoc->m_fBlendDelta = -1000.0f;
     CAnimBlendAssociation* newAssoc =
         ped->BlendAnimation(1000.0f, ped->m_pRwObject, 0x3c, 0x103);
-    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211bb8), ped);
+    CAnimBlendAssociation_SetFinishCallback(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211bb8), ped);
     newAssoc->m_fSpeed = 1.0f;
     ped->m_nClimbPhase = CLIMB_PHASE_OVER;
 }
@@ -4239,7 +4239,7 @@ void FUN_00211c70(u8* assoc, u8* ped) {
     FUN_002183c0(ped, 0xc);
     *(f32*)(assoc + 0x24) = -1000.0f;
     u8* newAssoc = reinterpret_cast<u8*>(reinterpret_cast<CPed*>(ped)->BlendAnimation(1000.0f, *reinterpret_cast<void**>(ped + 0x50), 0x3c, 0x103));
-    FUN_0018ece8(newAssoc, (void (*)(void*, void*))FUN_00211bb8, ped);
+    CAnimBlendAssociation_SetFinishCallback(newAssoc, (void (*)(void*, void*))FUN_00211bb8, ped);
     *(f32*)(newAssoc + 0x2c) = 1.0f;
     *(u64*)(ped + 0x1d8) = (*(u64*)(ped + 0x1d8) & ~0x700ULL) | 0x300ULL;
 }
@@ -4253,7 +4253,7 @@ void CPed::ClimbStartCB(CAnimBlendAssociation* assoc, CPed* ped) {
     }
     if (ped->m_nClimbPhase != CLIMB_PHASE_STARTED) {
         ped->BlendAnimation(10.0f, ped->m_pRwObject, 0x3c, 0x105);
-        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211b58), ped);
+        CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211b58), ped);
         return;
     }
     ped->bIsStanding = false;
@@ -4262,7 +4262,7 @@ void CPed::ClimbStartCB(CAnimBlendAssociation* assoc, CPed* ped) {
     CAnimBlendAssociation* newAssoc =
         ped->BlendAnimation(1000.0f, ped->m_pRwObject, 0x3c, 0x102);
     newAssoc->m_fSpeed = 1.0f;
-    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211c70), ped);
+    CAnimBlendAssociation_SetFinishCallback(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211c70), ped);
     DMAudio_PlayOneShot(0.0f, 1.0f, DMAudio, ped->m_audioEntityId, 0x18);
 }
 #else
@@ -4281,7 +4281,7 @@ void CPed::StartClimb(CPedClimbData* data) {
         FUN_00217f60(this, data->m_pEntity, &data->m_vecPos);
         CAnimBlendAssociation* assoc =
             BlendAnimation(1000.0f, m_pRwObject, 0x3c, 0x101);
-        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(ClimbStartCB), this);
+        CAnimBlendAssociation_SetFinishCallback(assoc, reinterpret_cast<void (*)(void*, void*)>(ClimbStartCB), this);
         assoc->m_fSpeed = 1.0f;
         m_fRotationDest = m_fRotationCur;
     }
@@ -4414,7 +4414,7 @@ void CPed::SetJump() {
     SetStoredState();
     SetPedState(PED_JUMP);
     CAnimBlendAssociation* jumpAssoc = AddAnimation(m_pRwObject, 0, 0x88);
-    FUN_0018ece8(jumpAssoc, reinterpret_cast<void (*)(void*, void*)>(FinishLaunchCB), this);
+    CAnimBlendAssociation_SetFinishCallback(jumpAssoc, reinterpret_cast<void (*)(void*, void*)>(FinishLaunchCB), this);
     m_fFallDistance = 0.0f;
     m_fRotationDest = m_fRotationCur;
 }
@@ -4455,7 +4455,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
         assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
         CAnimBlendAssociation* landAssoc = ped->BlendAnimation(8.0f, ped->m_pRwObject, 0, 0x29);
         landAssoc->m_nFlags &= ~ASSOC_FADEOUTWHENDONE;
-        FUN_0018ece8(landAssoc, reinterpret_cast<void (*)(void*, void*)>(FinishHitHeadCB), ped);
+        CAnimBlendAssociation_SetFinishCallback(landAssoc, reinterpret_cast<void (*)(void*, void*)>(FinishHitHeadCB), ped);
         ped->bIsLanding = true;
         return;
     }
@@ -4670,11 +4670,11 @@ void CPed::WarpPedIntoCar(CVehicle* car) {
     CWorld_Add(this);
     if (car->m_bIsAmbulanceOnDuty) {
         car->m_bIsAmbulanceOnDuty = false;
-        D_0048A980--;
+        CCarCtrl_NumAmbulancesOnDuty--;
     }
     if (car->m_bIsFireTruckOnDuty) {
         car->m_bIsFireTruckOnDuty = false;
-        D_0048A984--;
+        CCarCtrl_NumFiretrucksOnDuty--;
     }
     if (!car->m_bEngineOn) {
         car->m_bEngineOn = true;
@@ -4730,11 +4730,11 @@ void CPed::WarpPedIntoCarAsPassenger(CVehicle* car, s32 position) {
     CWorld_Add(this);
     if (car->m_bIsAmbulanceOnDuty) {
         car->m_bIsAmbulanceOnDuty = false;
-        D_0048A980--;
+        CCarCtrl_NumAmbulancesOnDuty--;
     }
     if (car->m_bIsFireTruckOnDuty) {
         car->m_bIsFireTruckOnDuty = false;
-        D_0048A984--;
+        CCarCtrl_NumFiretrucksOnDuty--;
     }
     if (!car->m_bEngineOn) {
         car->m_bEngineOn = true;
@@ -4827,9 +4827,9 @@ void* CPed::AttachPedToEntity(CEntity* ent, const CVectorPad& offset, s16 type,
     weaponSlot = FUN_00200148(this, weapon);
     m_nField782 = static_cast<u16>(m_Weapons[weaponSlot].m_nAmmoTotal);
     if (!IsPlayer()) {
-        GiveWeapon(weapon, 30000, 1);
+        CPed_GiveWeapon(weapon, 30000, 1);
     } else {
-        GiveWeapon(weapon, 30000, 1);
+        CPed_GiveWeapon(weapon, 30000, 1);
         m_nChosenWeapon = static_cast<s8>(weapon);
         static_cast<CPlayerPed*>(this)->MakeChangesForNewWeapon(weapon);
         if (!m_bForceFreeAim) {

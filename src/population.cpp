@@ -100,8 +100,8 @@ extern f32 D_0048A968;
 extern s32 D_0048A9A8;
 extern s32 D_0048A974;
 extern s32 D_0048A978;
-extern s32 D_0048A980;
-extern s32 D_0048A984;
+extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
+extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
 extern s32 D_00488008;
 extern s32 D_00488004;
 extern f32 D_0048A67C;
@@ -154,7 +154,7 @@ void FUN_00356288(f32, f32, f32, s32);
 void FUN_00347c28(s32 ent);
 void* FUN_003a63a0(u32 size);
 CDummyObject* FUN_00102ba8(void* mem, CObject* obj);
-void FUN_003c3208(s32 ent);
+void UpdateRwFrame(s32 ent) __asm__("FUN_003c3208");
 void FUN_00195380(f32, const CVector*, s32, s16*, s16, void*, s32, s32, s32, s32, s32);
 CSector* FUN_00472698(s32 x, s32 y);
 s32 FUN_003c4170(f32 radius, s32 ent, void* pos);
@@ -837,7 +837,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             ((!IsPedInVehicle(playerInfo->m_pPed) &&
               ((s32)playerInfo->m_pPed->m_nMaxLawEnforcerVehicles <= D_0048A970 ||
                (f32)(u16)playerInfo->m_nTrafficMultiplier * D_0048A968 <= (f32)D_0048A96C ||
-               D_0048A9A8 <= D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + D_0048A980 + D_0048A984)) ||
+               D_0048A9A8 <= D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty)) ||
              spawnSwat != 0)) {
             spawnCop = true;
             minDist = CPopulation_PedCreationDistMultiplier() * 35.0f;

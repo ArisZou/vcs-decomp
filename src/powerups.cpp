@@ -254,7 +254,7 @@ extern "C" {
     void* FUN_00131380(u32);
     void* FUN_00130f40(void*, s32, s32);
     void FUN_00180f70(s32, s32);
-    void* FUN_00471818(void*, s32);
+    void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
     void* FUN_00471788(void*, s32);
     void FUN_00195d30(f32, f32, f32, f32, const CBox*, const CMatrix*, const CVectorPad*,
                       s16*, s32, CEntity**, s32, s32, s32, s32, s32);
@@ -282,8 +282,8 @@ extern "C" {
     void* FUN_00178868(void*, s32);
     void FUN_00253de0(u8*, s32, s32, u8*, s32);
     void FUN_0023a6d0(u32, s32);
-    u32 FUN_004717d0(void*, u32);
-    void FUN_002fa808(void*, s32, s32);
+    u32 CVehiclePool_GetAt(void*, u32) __asm__("FUN_004717d0");
+    void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
     s32 FUN_003ce1f8(void*, u8*);
     void FUN_0025b1f8(void*);
     void FUN_00356288(f32, f32, f32, void*);
@@ -338,7 +338,7 @@ extern "C" {
     u32 CalcScrapeCollisionVolume(cAudioManager*, PowerUpAudioEvent*) __asm__("FUN_00312560");
     void FUN_003bb3d8(CPed*, s32);
     void SetPedObjective(CPed*, s32, CPed*) __asm__("FUN_003bb670");
-    void* FUN_0045cebc(void*, const void*, s32);
+    void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
     s32 FUN_002dbef0(void);
     s32 FUN_001e2ce0(s32);
     void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
@@ -2642,7 +2642,7 @@ extern "C" s32 DeletePowerUpObject(CRunningScript* script) {
     if (ScriptParams[0] > 0x1dd00) {
         return 0;
     }
-    CEntity* obj = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     if (script->m_bIsMissionScript != 0) {
         FUN_00253de0(D_0050C970, ScriptParams[0], 3, raw, 0);
     }
@@ -2663,7 +2663,7 @@ extern "C" s32 GetPowerUpObjectHeading(CRunningScript* script) __asm__("FUN_0030
 extern "C" s32 GetPowerUpObjectHeading(CRunningScript* script) {
     u8* raw = (u8*)script;
     CRunningScript_CollectParameters(raw, raw + 0x10, 1, ScriptParams);
-    CEntity* obj = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     f32 x = obj->m_matrix.up.x;
     f32 y = obj->m_matrix.up.y;
     f32 angle = (-x == 0.0f && y == 0.0f) ? 0.0f : CVectorAtan2(-x, y);
@@ -2687,7 +2687,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d0e0);
 extern "C" s32 Command_SetObjectHeading(u8* script) __asm__("FUN_0030d1e0");
 extern "C" s32 Command_SetObjectHeading(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 2, ScriptParams);
-    CEntity* entity = static_cast<CEntity*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CEntity* entity = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     CWorld_Remove(entity, 2);
     f32 headingDeg = *reinterpret_cast<f32*>(&ScriptParams[1]);
     entity->SetHeading(headingDeg * 0.017453294f);
@@ -2705,7 +2705,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d1e0);
 extern "C" s32 Command_GetObjectCoordinates(u8* script) __asm__("FUN_0030d308");
 extern "C" s32 Command_GetObjectCoordinates(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
-    CEntity* entity = static_cast<CEntity*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CEntity* entity = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     f32* outParams = reinterpret_cast<f32*>(ScriptParams);
     outParams[0] = entity->m_matrix.pos.x;
     outParams[1] = entity->m_matrix.pos.y;
@@ -2722,7 +2722,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d308);
 extern "C" s32 Command_SetObjectCoordinates(u8* script) __asm__("FUN_0030d3c0");
 extern "C" s32 Command_SetObjectCoordinates(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 4, ScriptParams);
-    CEntity* entity = static_cast<CEntity*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CEntity* entity = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     f32* params = reinterpret_cast<f32*>(ScriptParams);
     f32 x = params[1];
     f32 y = params[2];
@@ -2747,7 +2747,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d3c0);
 extern "C" s32 Command_DeleteObject(u8* script) __asm__("FUN_0030d4c8");
 extern "C" s32 Command_DeleteObject(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
-    void* object = FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    void* object = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     FUN_0025b1f8(object);
     if (script[0x20A] != 0) {
         FUN_00253de0(D_0050C970, ScriptParams[0], 3, script, 0);
@@ -2763,7 +2763,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d4c8);
 extern "C" s32 Command_MarkObjectAsNoLongerNeeded(u8* script) __asm__("FUN_0030d548");
 extern "C" s32 Command_MarkObjectAsNoLongerNeeded(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
-    FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     FUN_00253de0(D_0050C970, ScriptParams[0], 3, script, 0);
     return 0;
 }
@@ -2817,7 +2817,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d5b8);
 extern "C" s32 CommandIsObjectOnScreen(CRunningScript* script) __asm__("FUN_0030d8f8");
 extern "C" s32 CommandIsObjectOnScreen(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CEntity* entity = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* entity = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
 
     CColModel* colModel = CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel();
     CVectorPad center = entity->m_matrix * colModel->m_boundSphere.m_vecCenter;
@@ -2840,7 +2840,7 @@ extern "C" s32 CommandRotateObject(CRunningScript* script) {
     placeable.m_nFlags &= ~1ULL;
 
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 4, ScriptParams);
-    CEntity* obj = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
 
     f32 heading = obj->m_matrix.up.Heading() * 57.295776f;
     if (heading < 0.0f) {
@@ -2955,7 +2955,7 @@ extern "C" s32 CommandSlideObject(CRunningScript* script) {
     placeable.m_nFlags &= ~1ULL;
 
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 8, ScriptParams);
-    CEntity* obj = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
 
     const f32* targetParams = reinterpret_cast<const f32*>(&ScriptParams[1]);
     const f32* stepParams = reinterpret_cast<const f32*>(&D_0050DF08);
@@ -3104,7 +3104,7 @@ extern "C" s32 ScriptCmd_SlideObject(CRunningScript* script) {
 
     f32* scriptParamsF = reinterpret_cast<f32*>(ScriptParams);
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 8, ScriptParams);
-    CEntity* obj = reinterpret_cast<CEntity*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CEntity* obj = reinterpret_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
 
     f32 targetX = scriptParamsF[1];
     f32 targetY = scriptParamsF[2];
@@ -3225,8 +3225,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030eaf0);
 extern "C" s32 ScriptCmd_AttachObjectToCar(CRunningScript* script) __asm__("FUN_0030f420");
 extern "C" s32 ScriptCmd_AttachObjectToCar(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 5, ScriptParams);
-    CPhysical* obj = reinterpret_cast<CPhysical*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
-    CPhysical* car = reinterpret_cast<CPhysical*>(FUN_004717d0(ms_pVehiclePool, ScriptParams[1]));
+    CPhysical* obj = reinterpret_cast<CPhysical*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
+    CPhysical* car = reinterpret_cast<CPhysical*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]));
     f32* scriptParamsF = reinterpret_cast<f32*>(ScriptParams);
     CVector offset;
     offset.x = scriptParamsF[2];
@@ -3244,7 +3244,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f420);
 extern "C" s32 ScriptCmd_RemoveObject(CRunningScript* script) __asm__("FUN_0030f4b0");
 extern "C" s32 ScriptCmd_RemoveObject(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, ScriptParams);
-    FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     u32 idx = PlayerInFocus;
     u32 handle = *reinterpret_cast<u32*>(gPlayers + idx * 400);
     FUN_0023a6d0(handle, ScriptParams[0]);
@@ -3320,7 +3320,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f520);
 s32 CommandIsObjectVisible(CRunningScript* script) __asm__("FUN_0030f848");
 s32 CommandIsObjectVisible(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 1, ScriptParams);
-    CEntity* obj = static_cast<CEntity*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CEntity* obj = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     bool flag = (obj->m_nFlags & 0x2080000ULL) != 0x80000ULL;
     if (script->m_bNotFlag != 0) {
         flag = !flag;
@@ -3337,7 +3337,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f848);
 s32 CommandSetObjectVelocity(CRunningScript* script) __asm__("FUN_0030f930");
 s32 CommandSetObjectVelocity(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 4, ScriptParams);
-    void* obj = FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    void* obj = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     f32* fParams = reinterpret_cast<f32*>(ScriptParams);
     FUN_00356288(fParams[1] * 0.02f, fParams[2] * 0.02f, fParams[3] * 0.02f, obj);
     return 0;
@@ -3351,7 +3351,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f930);
 s32 CommandSetObjectCollision(CRunningScript* script) __asm__("FUN_0030f9b0");
 s32 CommandSetObjectCollision(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 2, ScriptParams);
-    CObject* obj = static_cast<CObject*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CObject* obj = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     if (ScriptParams[1] != 0) {
         obj->m_nFlags |= 0x200ULL;
     } else {
@@ -3368,7 +3368,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f9b0);
 s32 CommandAddToObjectVelocity(CRunningScript* script) __asm__("FUN_0030fa30");
 s32 CommandAddToObjectVelocity(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 4, ScriptParams);
-    CPhysical* obj = static_cast<CPhysical*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CPhysical* obj = static_cast<CPhysical*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     f32* fParams = reinterpret_cast<f32*>(ScriptParams);
     CVectorPad speed = obj->m_vecFrictionMoveSpeed;
     speed.x += fParams[1] * 0.02f;
@@ -3386,7 +3386,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fa30);
 s32 CommandSetObjectDynamic(CRunningScript* script) __asm__("FUN_0030faf0");
 s32 CommandSetObjectDynamic(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(script) + 0x10, 2, ScriptParams);
-    CEntity* obj = static_cast<CEntity*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CEntity* obj = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     u64 flags = obj->m_nFlags;
     if (ScriptParams[1] == 0) {
         if ((flags & 0x800ULL) == 0) {
@@ -3408,7 +3408,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030faf0);
 extern "C" s32 Command_DoesObjectExist(CRunningScript* script) __asm__("FUN_0030fba0");
 extern "C" s32 Command_DoesObjectExist(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, ScriptParams);
-    CEntity* pObject = static_cast<CEntity*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CEntity* pObject = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     s32 nHandle = ScriptParams[0];
     bool bExists = pObject != NULL && static_cast<u32>((nHandle >> 8) - 1) < 0x1DAu;
     if (script->m_bNotFlag != 0) {
@@ -3426,7 +3426,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fba0);
 extern "C" s32 Command_GetOffsetFromObjectInWorldCoords(CRunningScript* script) __asm__("FUN_0030fc80");
 extern "C" s32 Command_GetOffsetFromObjectInWorldCoords(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 4, ScriptParams);
-    CObject* pObject = static_cast<CObject*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CObject* pObject = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     const f32* pfParams = reinterpret_cast<const f32*>(ScriptParams);
     f32* pfOut = reinterpret_cast<f32*>(ScriptParams);
     f32 fOffsetX = pfParams[1];
@@ -3448,7 +3448,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fc80);
 extern "C" s32 Command_SetObjectFlag36(CRunningScript* script) __asm__("FUN_0030fdf8");
 extern "C" s32 Command_SetObjectFlag36(CRunningScript* script) {
     CRunningScript_CollectParameters(reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 2, ScriptParams);
-    CObject* pObject = static_cast<CObject*>(FUN_00471818(ms_pObjectPool, ScriptParams[0]));
+    CObject* pObject = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     if (ScriptParams[1] != 0) {
         pObject->m_nFlags |= 0x1000000000ULL;
     } else {
@@ -3465,7 +3465,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fdf8);
 extern "C" s32 ScriptCmd_SetObjectRotation(CRunningScript* script) __asm__("FUN_0030fe80");
 extern "C" s32 ScriptCmd_SetObjectRotation(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 4, ScriptParams);
-    CEntity* pEntity = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* pEntity = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     CWorld_Remove(pEntity, 2);
 
     f32 fOldX = pEntity->m_matrix.pos.x;
@@ -3494,7 +3494,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fe80);
 extern "C" s32 ScriptCmd_SetObjectCollisionFlag(CRunningScript* script) __asm__("FUN_003100d8");
 extern "C" s32 ScriptCmd_SetObjectCollisionFlag(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    CObject* pObject = (CObject*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     if (ScriptParams[1] != 0) {
         pObject->m_nFlags = (pObject->m_nFlags & ~0x10000ULL) | 0x10000ULL;
     } else {
@@ -3511,7 +3511,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003100d8);
 extern "C" s32 ScriptCmd_HasObjectBeenDamaged(CRunningScript* script) __asm__("FUN_00310168");
 extern "C" s32 ScriptCmd_HasObjectBeenDamaged(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CPhysical* pObject = (CPhysical*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CPhysical* pObject = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     script->UpdateCompareFlag(pObject->m_nCollisionRecords != 0);
     return 0;
 }
@@ -3524,8 +3524,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310168);
 extern "C" s32 ScriptCmd_IsObjectCollidingWithEntity(CRunningScript* script) __asm__("FUN_00310238");
 extern "C" s32 ScriptCmd_IsObjectCollidingWithEntity(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    void* pObject = FUN_00471818(ms_pObjectPool, ScriptParams[0]);
-    void* pEntity = (void*)FUN_004717d0(ms_pVehiclePool, ScriptParams[1]);
+    void* pObject = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    void* pEntity = (void*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]);
     bool bResult = FUN_0034aa58(pObject, pEntity) != 0;
     if (script->m_bNotFlag != 0) {
         bResult = !bResult;
@@ -3542,7 +3542,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310238);
 extern "C" s32 ScriptCmd_ClearObjectCollisionRecords(CRunningScript* script) __asm__("FUN_00310330");
 extern "C" s32 ScriptCmd_ClearObjectCollisionRecords(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CPhysical* pObject = (CPhysical*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CPhysical* pObject = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     pObject->m_nCollisionRecords = 0;
     return 0;
 }
@@ -3555,7 +3555,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310330);
 extern "C" s32 ScriptCmd_IsObjectPhysicalFlag40Set(CRunningScript* script) __asm__("FUN_00310378");
 extern "C" s32 ScriptCmd_IsObjectPhysicalFlag40Set(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CPhysical* pObject = (CPhysical*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CPhysical* pObject = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     bool bResult = pObject != NULL && (pObject->m_nPhysicalFlags & 0x10000000000ULL) != 0;
     if (script->m_bNotFlag != 0) {
         bResult = !bResult;
@@ -3572,8 +3572,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310378);
 extern "C" s32 ScriptCmd_SetObjectCollidingEntity(CRunningScript* script) __asm__("FUN_00310460");
 extern "C" s32 ScriptCmd_SetObjectCollidingEntity(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    CObject* pObj = (CObject*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
-    pObj->m_pCollidingEntity = (CEntity*)FUN_004717d0(ms_pVehiclePool, ScriptParams[1]);
+    CObject* pObj = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    pObj->m_pCollidingEntity = (CEntity*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]);
     return 0;
 }
 #else
@@ -3604,7 +3604,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003104c8);
 extern "C" s32 ScriptCmd_SetObjectDynamic(CRunningScript* script) __asm__("FUN_003105a0");
 extern "C" s32 ScriptCmd_SetObjectDynamic(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    CPhysical* pObj = (CPhysical*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CPhysical* pObj = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     if (ScriptParams[1] == 0) {
         pObj->m_nPhysicalFlags &= ~0x4000000000000000ULL;
         if (FUN_0010d458(&pObj->m_matrix.pos) == 0) {
@@ -3625,7 +3625,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003105a0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 FUN_003106a8(u8* p) {
     CRunningScript_CollectParameters(p, p + 0x10, 4, ScriptParams);
-    CPhysical* obj = (CPhysical*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CPhysical* obj = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     obj->m_vecMoveSpeed = CVectorPad(
         *(f32*)&ScriptParams[1] * 0.02f,
         *(f32*)&ScriptParams[2] * 0.02f,
@@ -3641,7 +3641,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003106a8);
 extern "C" s32 CmdSetObjectMass(CRunningScript* script) __asm__("FUN_00310750");
 extern "C" s32 CmdSetObjectMass(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 4, ScriptParams);
-    CPhysical* obj = (CPhysical*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CPhysical* obj = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     f32 mass = *(f32*)&ScriptParams[1];
     obj->m_fMass = mass;
     obj->m_fTurnMass = *(f32*)&ScriptParams[2];
@@ -3661,7 +3661,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310750);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" s32 FUN_00310840(u8* p) {
     CRunningScript_CollectParameters(p, p + 0x10, 2, ScriptParams);
-    CEntity* obj = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     obj->m_nStatus = ScriptParams[1];
     return 0;
 }
@@ -3674,7 +3674,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310840);
 extern "C" s32 CmdHasObjectBeenDamagedByWeapon(CRunningScript* script) __asm__("FUN_003108b8");
 extern "C" s32 CmdHasObjectBeenDamagedByWeapon(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    CEntity* obj = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     bool flag = false;
     if (obj != NULL) {
         s32 weaponType = ScriptParams[1];
@@ -3696,7 +3696,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003108b8);
 extern "C" s32 CmdClearObjectLastWeaponDamage(CRunningScript* script) __asm__("FUN_003109c8");
 extern "C" s32 CmdClearObjectLastWeaponDamage(CRunningScript* script) {
     CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CEntity* obj = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     if (obj != NULL) {
         obj->m_nLastWeaponDamaged = -1;
     }
@@ -3711,7 +3711,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003109c8);
 extern "C" s32 SetObjectProofs(u8* scriptData) __asm__("FUN_00310a20");
 extern "C" s32 SetObjectProofs(u8* scriptData) {
     CRunningScript_CollectParameters(scriptData, scriptData + 0x10, 6, ScriptParams);
-    CObject* pObject = (CObject*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     if (ScriptParams[1] != 0) {
         pObject->m_nFlags |= 0x04000000ULL;
     } else {
@@ -3748,7 +3748,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310a20);
 extern "C" s32 SetObjectOnlyDamagedByPlayer(u8* scriptData) __asm__("FUN_00310b60");
 extern "C" s32 SetObjectOnlyDamagedByPlayer(u8* scriptData) {
     CRunningScript_CollectParameters(scriptData, scriptData + 0x10, 1, ScriptParams);
-    CObject* pObject = (CObject*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     pObject->m_nFlags |= 0x02000000ULL;
     return 0;
 }
@@ -3795,8 +3795,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310bb8);
 extern "C" s32 CmdAttachObjectToEntity(u8* script) __asm__("FUN_00310e00");
 extern "C" s32 CmdAttachObjectToEntity(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 5, ScriptParams);
-    CObject* obj = (CObject*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
-    CEntity* entity = (CEntity*)FUN_004717d0(ms_pVehiclePool, ScriptParams[1]);
+    CObject* obj = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    CEntity* entity = (CEntity*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]);
     f32* params = (f32*)ScriptParams;
     CVector offset;
     offset.x = params[2];
@@ -3814,7 +3814,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310e00);
 extern "C" s32 CmdDetachObject(u8* script) __asm__("FUN_00310e90");
 extern "C" s32 CmdDetachObject(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
-    CObject* obj = (CObject*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CObject* obj = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     if (obj != NULL && obj->m_pAttachedTo != NULL) {
         obj->DetachFromEntity();
     }
@@ -3830,7 +3830,7 @@ extern "C" s32 CmdGetObjectRotation(u8* script) __asm__("FUN_00310ef8");
 extern "C" s32 CmdGetObjectRotation(u8* script) {
     const f32 kRadToDeg = 57.295776f;
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
-    CEntity* entity = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* entity = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
 
     f32 pitchInput = entity->m_matrix.up.z;
     if (pitchInput < -1.0f) {
@@ -3886,7 +3886,7 @@ extern "C" s32 ScriptCmd_SetObjectRotationXYZ(u8* pScript) {
     const f32 degToRad = 0.017453294f;
     u8* pIp = pScript + 0x10;
     CRunningScript_CollectParameters(pScript, pIp, 4, ScriptParams);
-    CEntity* pObject = (CEntity*)FUN_00471818(CPools::GetObjectPool(), ScriptParams[0]);
+    CEntity* pObject = (CEntity*)CObjectPool_GetAt(CPools::GetObjectPool(), ScriptParams[0]);
     f32* fParams = (f32*)ScriptParams;
     FUN_0047aac8(pObject, fParams[2] * degToRad, fParams[1] * degToRad, fParams[3] * degToRad);
     return 0;
@@ -3939,7 +3939,7 @@ extern "C" s32 ScriptCmd_SetObjectCollisionDamageMultiplier(u8* pScript) __asm__
 extern "C" s32 ScriptCmd_SetObjectCollisionDamageMultiplier(u8* pScript) {
     u8* pIp = pScript + 0x10;
     CRunningScript_CollectParameters(pScript, pIp, 3, ScriptParams);
-    CObject* pObject = (CObject*)FUN_00471818(CPools::GetObjectPool(), ScriptParams[0]);
+    CObject* pObject = (CObject*)CObjectPool_GetAt(CPools::GetObjectPool(), ScriptParams[0]);
     if (ScriptParams[2] == 0) {
         pObject->m_nFlags &= ~0x200ULL;
         pObject->m_nCollisionDamageEffect = 0;
@@ -3959,7 +3959,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311350);
 extern "C" s32 ScriptCmd_SetObjectHealth(u8* pScript) __asm__("FUN_003113e0");
 extern "C" s32 ScriptCmd_SetObjectHealth(u8* pScript) {
     CRunningScript_CollectParameters(pScript, pScript + 0x10, 2, ScriptParams);
-    CObject* pObject = (CObject*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     pObject->m_nHealth = (s8)ScriptParams[1];
     pObject->m_nFlags = (pObject->m_nFlags & ~0x40000ULL) | 0x200ULL;
     return 0;
@@ -3974,7 +3974,7 @@ extern "C" s32 ScriptCmd_GetObjectHealth(u8* pScript) __asm__("FUN_00311460");
 extern "C" s32 ScriptCmd_GetObjectHealth(u8* pScript) {
     u8* pIp = pScript + 0x10;
     CRunningScript_CollectParameters(pScript, pIp, 1, ScriptParams);
-    CObject* pObject = (CObject*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     ScriptParams[0] = pObject->m_nHealth;
     CRunningScript_StoreParameters(pScript, pIp, 1, ScriptParams);
     return 0;
@@ -4011,7 +4011,7 @@ extern "C" s32 ScriptCmd_CreateObjectSegment(u8* pScript) {
     s32 nEntityHandle = ((s32*)&D_0050DF14)[1];
     void* pEntity = NULL;
     if (nEntityHandle != -1) {
-        pEntity = (void*)FUN_004717d0(ms_pVehiclePool, nEntityHandle);
+        pEntity = (void*)CVehiclePool_GetAt(ms_pVehiclePool, nEntityHandle);
     }
     s32 nExtra = *(s32*)&D_0050DF1C;
 
@@ -4029,7 +4029,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003114d8);
 extern "C" s32 ScriptCommand_AttachObjectToEntity(u8* pScript) __asm__("FUN_00311678");
 extern "C" s32 ScriptCommand_AttachObjectToEntity(u8* pScript) {
     CRunningScript_CollectParameters(pScript, pScript + 0x10, 6, ScriptParams);
-    CObject* pObject = (CObject*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     CEntity* pEntity = (CEntity*)FUN_00471788(ms_pPedPool, ScriptParams[1]);
     const f32* pFloatParams = (const f32*)ScriptParams;
     CVector vecOffset;
@@ -4063,7 +4063,7 @@ extern "C" s32 ScriptCommand_IsObjectDestroyed(CRunningScript* pScript) __asm__(
 extern "C" s32 ScriptCommand_IsObjectDestroyed(CRunningScript* pScript) {
     CRunningScript_CollectParameters((u8*)pScript, (u8*)pScript + 0x10, 1, ScriptParams);
     s32 nHandle = ScriptParams[0];
-    CObject* pObject = (CObject*)FUN_00471818(ms_pObjectPool, nHandle);
+    CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, nHandle);
     bool bDestroyed = pObject == NULL || (u32)((nHandle >> 8) - 1) >= 0x1DAu || pObject->m_nHealth == 0;
     if (pScript->m_bNotFlag != 0) {
         bDestroyed = !bDestroyed;
@@ -4128,7 +4128,7 @@ extern "C" s32 ProcessCommandSetObjectFlag28(u8* script) __asm__("FUN_003119c0")
 extern "C" s32 ProcessCommandSetObjectFlag28(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 1, ScriptParams);
     s32 handle = ScriptParams[0];
-    CObject* obj = static_cast<CObject*>(FUN_00471818(ms_pObjectPool, handle));
+    CObject* obj = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, handle));
     obj->m_nObjectFlags |= 0x10000000ULL;
     return 0;
 }
@@ -4207,7 +4207,7 @@ extern "C" void AddAudioCollisionEvent(PowerUpAudioEventTable* table) {
     for (u8 i = 0; i < index; i++) {
         if (table->m_sStaging.m_fDistanceSqr <
             table->m_aSlots[table->m_aOrder[i]].m_fDistanceSqr) {
-            FUN_0045cebc(&table->m_aOrder[i + 1], &table->m_aOrder[i], 13 - i);
+            MemMoveBytes(&table->m_aOrder[i + 1], &table->m_aOrder[i], 13 - i);
             table->m_aOrder[i] = index;
             return;
         }
@@ -5417,7 +5417,7 @@ extern "C" s32 PowerUpCmdSetPageFocus(u8* cmd) {
     }
     PowerUpMenuElement* elem = page->m_pActiveElement;
     elem->m_pVtbl->SetState(elem, 6);
-    FUN_002fa808(DMAudio, 0xc5, 0);
+    PlayFrontEndSound(DMAudio, 0xc5, 0);
     return 1;
 }
 #else
@@ -5433,7 +5433,7 @@ extern "C" s32 PowerUpCmdTriggerElementActionA(u8* cmd) {
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
     }
-    FUN_002fa808(DMAudio, 0xc6, 0);
+    PlayFrontEndSound(DMAudio, 0xc6, 0);
     elem->m_pVtbl->ActionA(elem);
     return 1;
 }
@@ -5450,7 +5450,7 @@ extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) {
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
     }
-    FUN_002fa808(DMAudio, 0xc6, 0);
+    PlayFrontEndSound(DMAudio, 0xc6, 0);
     elem->m_pVtbl->ActionB(elem);
     return 1;
 }
@@ -5492,7 +5492,7 @@ extern "C" s32 FUN_00315ba8(void) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 PowerUpCmdMenuBack(void) __asm__("FUN_00315bd0");
 extern "C" s32 PowerUpCmdMenuBack(void) {
-    FUN_002fa808(DMAudio, 0xc4, 0);
+    PlayFrontEndSound(DMAudio, 0xc4, 0);
     FUN_003b6250(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     CPad* padDst = CPad::GetPad(0);
     CPad* padSrc = CPad::GetPad(0);
@@ -5507,7 +5507,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315bd0);
 // Logic-verified against SLUS_215.90
 extern "C" s32 PowerUpCmdMenuSelect(void) __asm__("FUN_00315c88");
 extern "C" s32 PowerUpCmdMenuSelect(void) {
-    FUN_002fa808(DMAudio, 0xc6, 0);
+    PlayFrontEndSound(DMAudio, 0xc6, 0);
     FUN_003b6218(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();

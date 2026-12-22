@@ -261,7 +261,7 @@ extern "C" {
     f32 FUN_00318528(void*, void*, void*, void*);
     void FUN_00318870(f32, f32, void*, void*, void*, void*, void*, void*, s32, s32);
     void FUN_0031f3f0(s32, s32);
-    void FUN_00347e78(s32, s32, f32, f32, f32, s32, s32);
+    void CPhysical_ApplyTurnForce(s32, s32, f32, f32, f32, s32, s32) __asm__("FUN_00347e78");
     void FUN_00356288(s32, s32, s32, s32);
     s32 FUN_00366480(void*);
     void* FUN_00367bb0(void*, void*);
@@ -320,8 +320,8 @@ extern "C" {
     void CHud_Alloc(s32) __asm__("FUN_00470cf8");
     s32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     s32 FUN_00471788(CPool*, s32);
-    s32 FUN_004717d0(CPool*, s32);
-    s32 FUN_00471818(CPool*, s32);
+    s32 CVehiclePool_GetAt(CPool*, s32) __asm__("FUN_004717d0");
+    s32 CObjectPool_GetAt(CPool*, s32) __asm__("FUN_00471818");
     void FUN_00471a48(void);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     s32 FUN_00476898(void);
@@ -2105,7 +2105,7 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
     };
 
     FUN_00254b90(script, script + 0x10, 2, ScriptParams);
-    RemoteVehicle* vehicle = reinterpret_cast<RemoteVehicle*>(FUN_004717d0(ms_pVehiclePool, ScriptParams[0]));
+    RemoteVehicle* vehicle = reinterpret_cast<RemoteVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
     vehicle->m_nStatus = (vehicle->m_nStatus & ~0x1F0ULL) | 0xC0ULL;
     D_0048A17C = 1;
     CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(gPlayers) + PlayerInFocus;
@@ -3408,7 +3408,7 @@ s32 BuildLockOnTargetList(CWeapon2LockOnPed* ped) {
         }
     }
     for (s32 i = 0; i < 4; i++) {
-        CWeapon2LockOnObject* obj = (CWeapon2LockOnObject*)FUN_00471818(ms_pObjectPool, ped->m_anTargetObjects[i]);
+        CWeapon2LockOnObject* obj = (CWeapon2LockOnObject*)CObjectPool_GetAt(ms_pObjectPool, ped->m_anTargetObjects[i]);
         if (obj != NULL && (obj->m_nObjectFlags & 0x200000ULL) == 0) {
             AddLockOnTargetCandidate(range, ped, (CWeapon2LockOnEntity*)obj);
         }

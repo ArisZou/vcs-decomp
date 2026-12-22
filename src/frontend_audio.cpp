@@ -8,7 +8,7 @@ extern "C" {
     extern void* D_0048F3D0;
     extern u8 D_004CD2A8;
     extern u32 D_0048FCB0;
-    extern u32 D_00488280;
+    extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
     extern u8 D_00486140;
     extern f32 D_006F4508;
 
@@ -449,7 +449,7 @@ u32 FUN_0018bab8(u8* param_1, u8* param_2) {
 
 void FUN_0018bae0(u8* param_1, u32 param_2) {
     if (param_2 < 9) {
-        *(f32*)(param_1 + 0x5ac) = (f32)D_00488280;
+        *(f32*)(param_1 + 0x5ac) = (f32)m_snTimeInMillisecondsPauseMode;
     }
 }
 

@@ -47,7 +47,7 @@ void* FUN_004766a8(void*);
 void* FUN_00476eb8(void*, void*, void*, void*);
 void* AllocMemory(u32) __asm__("FUN_002bd148");
 void FreeMemory(void*) __asm__("FUN_002bd1a8");
-void* FUN_0045cebc(void*, const void*, s32);
+void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
 void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
 f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
 void FUN_0017c438(f32, f32, f32);
@@ -76,9 +76,9 @@ void FUN_00115518(void*, s32, s32);
 void FUN_00115590(void*, s32, s32);
 void FUN_001155e8(void*, s32, s32);
 void FUN_00115650(void*, s32, s32);
-void FUN_004717d0(void*, s32);
+void CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
 void FUN_00471788(void*, s32);
-void FUN_00471818(void*, s32);
+void CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
 s32 FUN_001e2ce0(s32);
 s32 FUN_00472e20(void*, void*);
 
@@ -1454,7 +1454,7 @@ void RemoveWaypointEntry(sWaypointManager* mgr, u32 type, u32 id) {
             end = mgr->m_end;
             sWaypointEntry** next = it + 1;
             if (next != end) {
-                FUN_0045cebc(it, next, static_cast<s32>(end - next) * 4);
+                MemMoveBytes(it, next, static_cast<s32>(end - next) * 4);
             }
             mgr->m_end = end - 1;
             return;
@@ -1519,7 +1519,7 @@ void AddWaypointEntry(sWaypointManager* mgr, const sWaypointData* data, u16 id) 
         newEnd = newBegin;
     } else {
         s32 oldCount = static_cast<s32>(pEnd - oldBegin);
-        newEnd = static_cast<sWaypointEntry**>(FUN_0045cebc(newBegin, oldBegin, oldCount * 4)) + oldCount;
+        newEnd = static_cast<sWaypointEntry**>(MemMoveBytes(newBegin, oldBegin, oldCount * 4)) + oldCount;
     }
 
     *newEnd = entry;
@@ -2143,7 +2143,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b310);
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_004717d0(CPools::ms_pVehiclePool, ScriptParams[0]);
+    CVehiclePool_GetAt(CPools::ms_pVehiclePool, ScriptParams[0]);
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
@@ -2179,7 +2179,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b498);
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForObject(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_00471818(CPools::ms_pObjectPool, ScriptParams[0]);
+    CObjectPool_GetAt(CPools::ms_pObjectPool, ScriptParams[0]);
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();

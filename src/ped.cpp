@@ -179,7 +179,7 @@ extern "C" {
     u32 FUN_002fa3f0(void* audio, s32 a, void* ped);
     void FUN_002fa430(void* audio, u32 id, s32 a);
     void FUN_00218738(void* ped, void* pos);
-    void FUN_001ffe90(void* ped, s32 weapon, s32 ammo, s32 flag);
+    void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     void* FUN_001d0190(void* ped);
     s32 FUN_002a9e08(void);
     void FUN_002bf1a8(void* pos);
@@ -442,7 +442,7 @@ void CPed::Construct(s32 pedType) {
         w.m_nAmmoTotal = 0;
         w.m_nTimer = 0;
     }
-    FUN_001ffe90(this, 0, 0, 1);
+    CPed_GiveWeapon(this, 0, 0, 1);
     m_nLastWeaponDamaged = -1;
     m_nField748 = 0;
     m_attachedTo = NULL;

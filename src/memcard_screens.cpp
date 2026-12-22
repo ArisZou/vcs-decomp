@@ -29,7 +29,7 @@ s32   FUN_00109368(void* self);
 void  Font_SetStyle(s32 a) __asm__("FUN_003f4000");
 void  FUN_003f3c30(void);
 CRect* Rect_Set(CRect* r, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_0017a818");
-void  FUN_003f4050(CRect* r);
+void  Font_DrawRect(CRect* r) __asm__("FUN_003f4050");
 void  FUN_003f40b0(f32 a);
 void  FUN_00410608(void);
 void  FUN_00410648(void);
@@ -65,7 +65,7 @@ void FUN_00107720(void* self) {
         s32 w = *(s32*)(p + 0x18);
         s32 h = *(s32*)(p + 0x1C);
         Rect_Set(&rect, (f32)x, (f32)y, (f32)(x + w), (f32)(y + h));
-        FUN_003f4050(&rect);
+        Font_DrawRect(&rect);
     }
     CRGBA32 col = GetMemcardCol50(self);
     u8 buf[16];

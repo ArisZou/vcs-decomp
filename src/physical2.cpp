@@ -97,7 +97,7 @@ extern "C" {
     extern f32 FUN_0036c4f8(void* colPoint);
     extern void FUN_0043b558(CPhysical* other);
     extern void CPhysical_ApplyMoveForce(f32 jx, f32 jy, f32 jz, CPhysical* self) __asm__("FUN_00347d20");
-    extern void FUN_00347e78(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self);
+    extern void CPhysical_ApplyTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
     extern void FUN_00348790(f32 jx, f32 jy, f32 jz, CPhysical* self);
     extern void FUN_00348808(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self);
     extern s32 FUN_0036c558(u8 surfaceType);
@@ -106,7 +106,7 @@ extern "C" {
     extern s32 FUN_002b8ed0(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB, CColPoint* colPoints, CColPoint* linePoints, f32* lineDists);
     extern void CWorld_Remove(CPhysical* self, s32) __asm__("FUN_0018fa50");
     extern void FUN_00472688(f32 x, f32 y, f32 z, CPhysical* self);
-    extern void FUN_003c3208(CPhysical* self);
+    extern void UpdateRwFrame(CPhysical* self) __asm__("FUN_003c3208");
     extern void CWorld_Add(CPhysical* self) __asm__("FUN_0018f8f8");
     extern u8 func_00470C20[];
     void SetFrictionMoveSpeed(CPhysical* self, const CVectorPad* v) __asm__("FUN_003562c0");
@@ -217,7 +217,7 @@ bool CPhysical::ApplyCollision(CColPoint& colPoint, f32& impulse) {
     if (IsVehicle() && CWorld::NoMoreCollisionTorque()) {
         return true;
     }
-    FUN_00347e78(j.x, j.y, j.z, pointPos.x, pointPos.y, pointPos.z, this);
+    CPhysical_ApplyTurnForce(j.x, j.y, j.z, pointPos.x, pointPos.y, pointPos.z, this);
     return true;
 }
 extern "C" {
@@ -309,7 +309,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                                 f32 jy = imp * (normal.y * 0.2f);
                                 f32 jz = imp * (normal.z * 0.2f);
                                 CPhysical_ApplyMoveForce(jx, jy, jz, this);
-                                FUN_00347e78(jx, jy, jz, r1.x, r1.y, r1.z, this);
+                                CPhysical_ApplyTurnForce(jx, jy, jz, r1.x, r1.y, r1.z, this);
                             }
                             return false;
                         }
@@ -377,7 +377,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
                     if (IsVehicle() && CWorld::NoMoreCollisionTorque()) {
                         return true;
                     }
-                    FUN_00347e78(jx, jy, jz, r1.x, r1.y, r1.z, this);
+                    CPhysical_ApplyTurnForce(jx, jy, jz, r1.x, r1.y, r1.z, this);
                     return true;
                 }
             }
@@ -469,7 +469,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
             if (!m_bInfiniteMass && !samePed) {
                 if (j1z < 0.0f) j1z = 0.0f;
                 CPhysical_ApplyMoveForce(j1x, j1y, j1z, this);
-                FUN_00347e78(j1x, j1y, j1z, r1.x, r1.y, r1.z, this);
+                CPhysical_ApplyTurnForce(j1x, j1y, j1z, r1.x, r1.y, r1.z, this);
             }
             if (other->m_bInfiniteMass) {
                 return true;
@@ -541,7 +541,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
         }
         if (!m_bInfiniteMass) {
             CPhysical_ApplyMoveForce(j1x, j1y, j1z, this);
-            FUN_00347e78(j1x, j1y, j1z, r1.x, r1.y, r1.z, this);
+            CPhysical_ApplyTurnForce(j1x, j1y, j1z, r1.x, r1.y, r1.z, this);
         }
         if (other->m_bInfiniteMass) {
             return true;
@@ -567,7 +567,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
             other->m_bIsInSafePosition = false;
         }
         CPhysical_ApplyMoveForce(j2x, j2y, j2z, other);
-        FUN_00347e78(j2x, j2y, j2z, r2.x, r2.y, r2.z, other);
+        CPhysical_ApplyTurnForce(j2x, j2y, j2z, r2.x, r2.y, r2.z, other);
         return true;
     } else if (other->m_bPedPhysics) {
         f32 m1 = m_fMass;
@@ -640,7 +640,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
             return true;
         }
         CPhysical_ApplyMoveForce(j2x, j2y, j2z, other);
-        FUN_00347e78(j2x, j2y, j2z, r2.x, r2.y, r2.z, other);
+        CPhysical_ApplyTurnForce(j2x, j2y, j2z, r2.x, r2.y, r2.z, other);
         return true;
     }
 }
@@ -804,7 +804,7 @@ bool CPhysical::ApplySpringCollision(f32 springConst, f32 springRatio, f32 bias,
     force.y = negMag * springDir.y;
     force.z = negMag * springDir.z;
     CPhysical_ApplyMoveForce(force.x, force.y, force.z, this);
-    FUN_00347e78(force.x, force.y, force.z, point.x, point.y, point.z, this);
+    CPhysical_ApplyTurnForce(force.x, force.y, force.z, point.x, point.y, point.z, this);
     return true;
 }
 extern "C" {
@@ -834,7 +834,7 @@ bool CPhysical::ApplySpringCollisionAlt(f32 springConst, f32 springRatio, f32 bi
         }
         f32 j = impulse;
         CPhysical_ApplyMoveForce(j * forceDir.x, j * forceDir.y, j * forceDir.z, this);
-        FUN_00347e78(j * forceDir.x, j * forceDir.y, j * forceDir.z, point.x, point.y, point.z, this);
+        CPhysical_ApplyTurnForce(j * forceDir.x, j * forceDir.y, j * forceDir.z, point.x, point.y, point.z, this);
     }
     return true;
 }
@@ -884,7 +884,7 @@ bool CPhysical::ApplySpringDampening(f32 damping, f32 dampingLimit, CVectorPad& 
         j = maxJ;
     }
     CPhysical_ApplyMoveForce(j * springDir.x, j * springDir.y, j * springDir.z, this);
-    FUN_00347e78(j * springDir.x, j * springDir.y, j * springDir.z, point.x, point.y, point.z, this);
+    CPhysical_ApplyTurnForce(j * springDir.x, j * springDir.y, j * springDir.z, point.x, point.y, point.z, this);
     return true;
 }
 extern "C" {

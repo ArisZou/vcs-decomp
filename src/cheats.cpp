@@ -97,7 +97,7 @@ extern "C" {
     extern void* D_0048F3D0;
     extern void* gRadar __asm__("D_0048F548");
     void FUN_00470fa8(void);
-    s32 FUN_002af658(void*);
+    s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
     void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
     void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
     void FUN_003e0b10(CRect*, CRGBA*, s32);
@@ -147,7 +147,7 @@ extern "C" {
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     void* FUN_001337f0(void*, s32, s32, s32);
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
-    void FUN_001ffe90(void*, s32, s32, s32);
+    void CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
     f32 FUN_00471e20(u16);
     s32 FUN_002809a8(CInstanceNode*);
     void FUN_00280b08(CInstanceNode*);
@@ -743,7 +743,7 @@ void CCutsceneMgr::RestorePlayerWeapons(void) {
     }
     FUN_003cba50(0);
     for (s32 i = 0; i < m_numRestoreItems; i++) {
-        FUN_001ffe90(playerPed, m_pData->m_aRestoreModels[i], m_pData->m_aRestoreTypes[i], 1);
+        CPed_GiveWeapon(playerPed, m_pData->m_aRestoreModels[i], m_pData->m_aRestoreTypes[i], 1);
     }
     m_numRestoreItems = 0;
 }
@@ -806,7 +806,7 @@ void CCutsceneMgr::DrawBorders(void) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    if (FUN_002af658(D_0048F3D0) == 0) {
+    if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
         CRect rect;
         CRGBA col1, col2;
         CRect_Init(&rect, 0.0f, 34.0f, 480.0f, 0.0f);
@@ -1265,15 +1265,15 @@ void WeaponCheat1(void) {
     CStreaming_RequestModel(0x168, 1, 0);
     FUN_003cba50(0);
 
-    FUN_001ffe90(FindPlayerPed(), 1, 1, 1);
-    FUN_001ffe90(FindPlayerPed(), 5, 1, 1);
-    FUN_001ffe90(FindPlayerPed(), 17, 10, 1);
-    FUN_001ffe90(FindPlayerPed(), 19, 100, 1);
-    FUN_001ffe90(FindPlayerPed(), 21, 50, 1);
-    FUN_001ffe90(FindPlayerPed(), 24, 150, 1);
-    FUN_001ffe90(FindPlayerPed(), 29, 120, 1);
-    FUN_001ffe90(FindPlayerPed(), 30, 25, 1);
-    FUN_001ffe90(FindPlayerPed(), 33, 250, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 1, 1, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 5, 1, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 17, 10, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 19, 100, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 21, 50, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 24, 150, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 29, 120, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 30, 25, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 33, 250, 1);
 
     FUN_003cbeb8(0x14B);
     FUN_003cbeb8(0x15A);
@@ -1328,14 +1328,14 @@ void WeaponCheat2(void) {
     CStreaming_RequestModel(0x167, 1, 0);
     FUN_003cba50(0);
 
-    FUN_001ffe90(FindPlayerPed(), 10, 0, 1);
-    FUN_001ffe90(FindPlayerPed(), 13, 10, 1);
-    FUN_001ffe90(FindPlayerPed(), 20, 40, 1);
-    FUN_001ffe90(FindPlayerPed(), 23, 25, 1);
-    FUN_001ffe90(FindPlayerPed(), 26, 100, 1);
-    FUN_001ffe90(FindPlayerPed(), 28, 150, 1);
-    FUN_001ffe90(FindPlayerPed(), 31, 21, 1);
-    FUN_001ffe90(FindPlayerPed(), 32, 5, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 10, 0, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 13, 10, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 20, 40, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 23, 25, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 26, 100, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 28, 150, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 31, 21, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 32, 5, 1);
 
     FUN_003cbeb8(0x154);
     FUN_003cbeb8(0x156);
@@ -1377,14 +1377,14 @@ void WeaponCheat3(void) {
     CStreaming_RequestModel(0x16E, 1, 0);
     FUN_003cba50(0);
 
-    FUN_001ffe90(FindPlayerPed(), 11, 0, 1);
-    FUN_001ffe90(FindPlayerPed(), 12, 10, 1);
-    FUN_001ffe90(FindPlayerPed(), 20, 40, 1);
-    FUN_001ffe90(FindPlayerPed(), 22, 30, 1);
-    FUN_001ffe90(FindPlayerPed(), 27, 100, 1);
-    FUN_001ffe90(FindPlayerPed(), 28, 150, 1);
-    FUN_001ffe90(FindPlayerPed(), 31, 21, 1);
-    FUN_001ffe90(FindPlayerPed(), 35, 500, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 11, 0, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 12, 10, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 20, 40, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 22, 30, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 27, 100, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 28, 150, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 31, 21, 1);
+    CPed_GiveWeapon(FindPlayerPed(), 35, 500, 1);
 
     FUN_003cbeb8(0x155);
     FUN_003cbeb8(0x156);

@@ -39,8 +39,8 @@ struct CPlaneFrame {
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u32 D_004CD150;
-extern s32 D_0048A980;
-extern s32 D_0048A984;
+extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
+extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
 extern s16 D_0048A238;
 extern s16 D_0048A23A;
 extern f32 D_0048A234;
@@ -1984,11 +1984,11 @@ void CPlane::BlowUpCar(CEntity* culprit) {
     FUN_0014e228(this, 0);
     if ((m_nFlags260 & 0x20000000000ULL) != 0) {
         m_nFlags260 &= 0xFFFFFDFFFFFFFFFFULL;
-        D_0048A980--;
+        CCarCtrl_NumAmbulancesOnDuty--;
     }
     if ((m_nFlags260 & 0x40000000000ULL) != 0) {
         m_nFlags260 &= 0xFFFFFBFFFFFFFFFFULL;
-        D_0048A984--;
+        CCarCtrl_NumFiretrucksOnDuty--;
     }
     FUN_003ea0e0(this, 0);
     FUN_002bd7c8(0.8f, D_0051D7D0, this, culprit, 1, 1);

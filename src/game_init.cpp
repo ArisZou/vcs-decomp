@@ -192,7 +192,7 @@ extern "C" {
     f32 FUN_00449d60(f32);
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void FUN_00470fa8(void);
-    s32 FUN_002af658(void*);
+    s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
     void FUN_004792c0(void*);
     void FUN_002a5590(CCam*, const CVector*);
     s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
@@ -278,7 +278,7 @@ extern "C" {
     s32 FUN_0040d450(void);
     f32 FUN_0044a3c0(f32);
     void* FUN_0045ce10(void*, const void*, s32);
-    void* FUN_0045cebc(void*, const void*, s32);
+    void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
     u32 FUN_00478628(void*);
     void FUN_00468318(u32);
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
@@ -1191,7 +1191,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    FUN_002af658(D_0048F3D0);
+    MenuPrefs_GetWidescreen(D_0048F3D0);
     TheCamera.m_bCamDirectlyBehind = 0;
     TheCamera.m_bCamDirectlyInFront = 0;
     FUN_004792c0(this);
@@ -1712,7 +1712,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    FUN_002af658(D_0048F3D0);
+    MenuPrefs_GetWidescreen(D_0048F3D0);
     FUN_0018f448(D_0051E490);
     FUN_004792c0(this);
     FUN_002a5590(this, reinterpret_cast<const CVector*>(&CameraTarget));
@@ -2327,7 +2327,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    FUN_002af658(D_0048F3D0);
+    MenuPrefs_GetWidescreen(D_0048F3D0);
     f32 radiusCoeff = tanHalfFov * 1.1f * D_00487488;
     f32 nearClip = FUN_0018f448(D_0051E490);
     CVectorPad probe;
@@ -3699,7 +3699,7 @@ void cAudioManager::DestroyEntity(s32 id) {
         for (u32 i = 0; i < m_nActiveEntities; i++) {
             if (static_cast<s32>(m_aAudioEntityOrderList[i]) == id) {
                 if (i < 249) {
-                    FUN_0045cebc(&m_aAudioEntityOrderList[i],
+                    MemMoveBytes(&m_aAudioEntityOrderList[i],
                                  &m_aAudioEntityOrderList[i + 1],
                                  (m_nActiveEntities - 1 - i) * 4);
                 }
@@ -3764,11 +3764,11 @@ void cAudioManager::PlayOneShot(f32 volume, f32 pitch, s32 audioEntity, u16 soun
     }
 
     if (i < count && i < 3) {
-        FUN_0045cebc(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i],
+        MemMoveBytes(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i],
                      (3 - i) * (s32)sizeof(s16));
-        FUN_0045cebc(&entity.m_afVolume[i + 1], &entity.m_afVolume[i],
+        MemMoveBytes(&entity.m_afVolume[i + 1], &entity.m_afVolume[i],
                      (3 - i) * (s32)sizeof(f32));
-        FUN_0045cebc(&entity.m_afPitch[i + 1], &entity.m_afPitch[i],
+        MemMoveBytes(&entity.m_afPitch[i + 1], &entity.m_afPitch[i],
                      (3 - i) * (s32)sizeof(f32));
     }
 
@@ -4173,7 +4173,7 @@ void cAudioManager::AddDetailsToRequestedOrderList(u8 sample) {
             }
         }
         if (i < sample) {
-            FUN_0045cebc(&m_aRequestedOrderList[m_nActiveQueue][i + 1],
+            MemMoveBytes(&m_aRequestedOrderList[m_nActiveQueue][i + 1],
                          &m_aRequestedOrderList[m_nActiveQueue][i],
                          m_nActiveSamples - i - 1);
         }

@@ -223,7 +223,7 @@ extern "C" {
     void FUN_00228e88(s32, void*, s32);
     void FUN_001330d0(f32, CEntity*, s32);
     void CPhysical_ApplyMoveForce(f32, f32, f32, CEntity*) __asm__("FUN_00347d20");
-    void FUN_00347e78(f32, f32, f32, s32, s32, f32, CEntity*);
+    void CPhysical_ApplyTurnForce(f32, f32, f32, s32, s32, f32, CEntity*) __asm__("FUN_00347e78");
     void FUN_0043b558(CEntity*);
     void FUN_003e80a0(f32, CEntity*, CEntity*, u32, void*);
     u32 FUN_001fbbf0(CEntity*, void*);
@@ -247,7 +247,7 @@ extern "C" {
     void FUN_0011c958(u64);
     void FUN_002ac0d8(void*);
     void FUN_002ac080(void*);
-    void FUN_003c3208(CEntity*);
+    void UpdateRwFrame(CEntity*) __asm__("FUN_003c3208");
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void FUN_00213fb8(CEntity*);
     void FUN_00219cb8(CEntity*, s32);
@@ -1288,7 +1288,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                     f32 colRad = *(f32*)(*(u32*)(ms_modelInfoPtrs[ent->m_nModelIndex] + 0x14) + 0x0C);
                     if (dzOff < -colRad) dzOff = -colRad;
                     if (dzOff > colRad) dzOff = colRad;
-                    FUN_00347e78(fx, fy, fz, 0, 0, dzOff, ent);
+                    CPhysical_ApplyTurnForce(fx, fy, fz, 0, 0, dzOff, ent);
                 }
                 if (ent->m_nFlags1_3 == 2) {
                     if (ent->m_nEntityStatus == 2) {
@@ -1387,7 +1387,7 @@ static inline void SyncEntityMatrix(CEntity* ent) {
         ent->m_pMatrix->pos.y = ent->m_matrix.pos.y;
         ent->m_pMatrix->pos.z = ent->m_matrix.pos.z;
     }
-    FUN_003c3208(ent);
+    UpdateRwFrame(ent);
 }
 
 static inline void EntityUpdateAnim(CEntity* ent) {

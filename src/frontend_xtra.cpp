@@ -23,7 +23,7 @@ void* CText_Construct(void*) __asm__("FUN_003fb340");
 void FUN_00405210(void*, void*);
 s32 FUN_00410ab0(void);
 s32 FUN_0045cd7c(const char*, const char*);
-void* FUN_0045cebc(void*, const void*, s32);
+void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
 s32 FUN_0045d680(const char*);
 void FormatString(void*, const char*, s32) __asm__("FUN_0045f378");
 u8 FUN_004605f0(void*);
@@ -136,11 +136,11 @@ s32 FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src) {
                     char* writePos = newBuf;
                     s32 oldLen = (s32)(dst->m_pEnd - dst->m_pBegin);
                     if (oldLen != 0) {
-                        writePos = (char*)FUN_0045cebc(writePos, dst->m_pBegin, oldLen) + oldLen;
+                        writePos = (char*)MemMoveBytes(writePos, dst->m_pBegin, oldLen) + oldLen;
                     }
                     s32 remLen = (s32)(srcEnd - srcCur);
                     if (remLen != 0) {
-                        writePos = (char*)FUN_0045cebc(writePos, srcCur, remLen) + remLen;
+                        writePos = (char*)MemMoveBytes(writePos, srcCur, remLen) + remLen;
                     }
                     *writePos = '\0';
                     FXString_Free(dst);
@@ -151,7 +151,7 @@ s32 FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src) {
                     char* oldEnd = dst->m_pEnd;
                     char* srcNext = srcCur + 1;
                     if (srcEnd != srcNext) {
-                        FUN_0045cebc(oldEnd + 1, srcNext, (s32)(srcEnd - srcNext));
+                        MemMoveBytes(oldEnd + 1, srcNext, (s32)(srcEnd - srcNext));
                         oldEnd = dst->m_pEnd;
                     }
                     oldEnd[addLen] = '\0';
@@ -165,7 +165,7 @@ s32 FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src) {
         }
         srcCur = dst->m_pEnd;
         if (dstCur != srcCur) {
-            FUN_0045cebc(dstCur, srcCur, 1);
+            MemMoveBytes(dstCur, srcCur, 1);
             dst->m_pEnd -= (srcCur - dstCur);
         }
     }

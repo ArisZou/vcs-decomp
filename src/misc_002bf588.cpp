@@ -26,7 +26,7 @@ extern "C" {
     void FUN_0025edd8(f32 x1, f32 x2, f32 y1, f32 y2, f32 dropX, f32 dropY, f32 dropZ, f32 heading, s32 isCrusher, s32 isMilitary, f32 px, f32 py);
     void FUN_00424790(void* garage);
     void FUN_004247c0(void* garage);
-    void* FUN_004717d0(void* pool, s32 handle);
+    void* CVehiclePool_GetAt(void* pool, s32 handle) __asm__("FUN_004717d0");
     void* FUN_002bd148(s32 size);
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void* FUN_002c04a8(void);
@@ -80,7 +80,7 @@ s64 FUN_002bf810(CRunningScript* script) {
     if (ScriptParams[1].i < 0) {
         FUN_0025d228(ScriptParams[0].h, 0);
     } else {
-        void* e = FUN_004717d0(ms_pVehiclePool, ScriptParams[1].i);
+        void* e = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
         FUN_0025d228(ScriptParams[0].h, e);
     }
     return 0;
@@ -232,7 +232,7 @@ s64 FUN_002bfe38(CRunningScript* script) {
 #ifdef NON_MATCHING
 s64 FUN_002bfe78(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    void* e = FUN_004717d0(ms_pVehiclePool, ScriptParams[1].i);
+    void* e = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     bool f = FUN_0025d578(ScriptParams[0].h, e) != 0;
     script->UpdateCompareFlag(f);
     return 0;

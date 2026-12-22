@@ -146,8 +146,8 @@ extern "C" {
     extern u8 D_0050CB10[];
 
     void* FUN_00471788(CPool* pool, s32 handle);
-    void* FUN_004717d0(CPool* pool, s32 handle);
-    void* FUN_00471818(CPool* pool, s32 handle);
+    void* CVehiclePool_GetAt(CPool* pool, s32 handle) __asm__("FUN_004717d0");
+    void* CObjectPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471818");
     s32 FUN_00367880(void* zones, CVectorPad* pos);
     s32 FUN_0010d490(s32 level);
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -262,7 +262,7 @@ extern "C" {
     void CStreaming_RequestModel(s32 model, s32 a, s32 b) __asm__("FUN_003cb900");
     void FUN_003cba50(s32 a);
     void FUN_003cbeb8(s32 model);
-    void FUN_001ffe90(void* ped, s32 weapon, s32 ammo, s32 b);
+    void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 b) __asm__("FUN_001ffe90");
     void FUN_00258c18(void* script);
 }
 
@@ -326,7 +326,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
         if (type == 0) continue;
         switch (type) {
         case 1: {
-            CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, p->m_nHandle));
+            CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, p->m_nHandle));
             if (veh != NULL) {
                 s32 level = FUN_00367880(TheZones, &veh->m_matrix.pos);
                 if (level == 0) level = D_004CD118;
@@ -378,7 +378,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
             break;
         }
         case 3: {
-            CObject* obj = static_cast<CObject*>(FUN_00471818(ms_pObjectPool, p->m_nHandle));
+            CObject* obj = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, p->m_nHandle));
             if (obj != NULL) {
                 s32 level = FUN_00367880(TheZones, &obj->m_matrix.pos);
                 if (level == 0) level = D_004CD118;
@@ -428,10 +428,10 @@ void CMissionCleanup_RemoveEntityFromList(CMissionCleanup* self, s32 handle, u8 
                 phys = static_cast<CPed*>(FUN_00471788(ms_pPedPool, handle));
                 break;
             case 1:
-                phys = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, handle));
+                phys = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, handle));
                 break;
             case 3:
-                phys = static_cast<CObject*>(FUN_00471818(ms_pObjectPool, handle));
+                phys = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, handle));
                 break;
             default:
                 break;
@@ -519,12 +519,12 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
                     FUN_0025aee0(ped, 0, pScript);
                 }
             } else if (type == 1) {
-                CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, self->m_sEntities[i].m_nHandle));
+                CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, self->m_sEntities[i].m_nHandle));
                 if (veh != NULL) {
                     FUN_0025b178(veh);
                 }
             } else if (type == 3) {
-                CObject* obj = static_cast<CObject*>(FUN_00471818(ms_pObjectPool, self->m_sEntities[i].m_nHandle));
+                CObject* obj = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, self->m_sEntities[i].m_nHandle));
                 if (obj != NULL) {
                     FUN_0025b1f8(obj);
                 }
@@ -568,7 +568,7 @@ void FUN_00254440(CUpsideDownCarCheck* self) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 CUpsideDownCarCheck_IsCarUpsideDown(CUpsideDownCarCheck* self, s32 carHandle) {
     (void)self;
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, carHandle));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, carHandle));
     CVectorPad up = veh->GetUp();
     if (up.z <= -0.97f) {
         const CVectorPad& frictionSpeed = veh->m_vecFrictionMoveSpeed;
@@ -590,7 +590,7 @@ s32 CUpsideDownCarCheck_IsCarUpsideDown(CUpsideDownCarCheck* self, s32 carHandle
 void CUpsideDownCarCheck_UpdateTimers(CUpsideDownCarCheck* self) {
     s32 ms = FloatToInt(ms_fTimeStep * 20.0f);
     for (u16 i = 0; i < 6; i++) {
-        CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, self->m_sCars[i].m_nVehicleIndex));
+        CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, self->m_sCars[i].m_nVehicleIndex));
         if (veh != NULL) {
             if (CUpsideDownCarCheck_IsCarUpsideDown(self, self->m_sCars[i].m_nVehicleIndex) != 0) {
                 self->m_sCars[i].m_nTime += ms;
@@ -769,7 +769,7 @@ void CStuckCarCheck_Process(CStuckCarCheck* self) {
         tStuckCar* car = &self->m_sCars[i];
         if (car->m_nVehicleIndex < 0 || curTime <= car->m_nLastCheckTime + car->m_nCheckTime)
             continue;
-        CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, car->m_nVehicleIndex));
+        CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, car->m_nVehicleIndex));
         if (veh == NULL) {
             car->m_nVehicleIndex = -1;
             car->m_vecPos = CVectorPad(-5000.0f, -5000.0f, -5000.0f);
@@ -790,7 +790,7 @@ void CStuckCarCheck_Process(CStuckCarCheck* self) {
 }
 
 void CStuckCarCheck_AddCarToCheck(f32 radius, CStuckCarCheck* self, s32 carHandle, u32 checkTime) {
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, carHandle));
+    CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, carHandle));
     if (veh == NULL)
         return;
     s32 index = 0;
@@ -1460,7 +1460,7 @@ void CTheScripts_RestorePlayerWeapons(void) {
         if ((flags & 1) == 0) {
             FUN_003cbeb8(model);
         }
-        FUN_001ffe90(playerPed, weapon, D_00740BB8.m_aAmmo[i], 1);
+        CPed_GiveWeapon(playerPed, weapon, D_00740BB8.m_aAmmo[i], 1);
     }
     D_00740BB8.m_nCount = 0;
 }

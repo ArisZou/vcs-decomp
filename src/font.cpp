@@ -51,7 +51,7 @@ void Font_SetStyle(s32) __asm__("FUN_003f4000");
 s32 FUN_003f4010(void);
 void Font_SetColor(CRGBA*) __asm__("FUN_003f4020");
 CRGBA* FUN_003f4040(void);
-void FUN_003f4050(CRect*);
+void Font_DrawRect(CRect*) __asm__("FUN_003f4050");
 CRect* FUN_003f4080(void);
 void FUN_003f4090(s32);
 s32 FUN_003f40a0(void);
@@ -109,7 +109,7 @@ void FUN_003f3c30(void) {
     RGBA_Make(&color, 0xff, 0xff, 0xff, 0xff);
     Font_SetColor(&color);
     Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
-    FUN_003f4050(&rect);
+    Font_DrawRect(&rect);
     FUN_003f4090(1);
     FUN_003f40b0(1.0f);
     FUN_003f4180(1);

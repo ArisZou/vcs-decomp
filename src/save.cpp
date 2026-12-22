@@ -242,7 +242,7 @@ u8 FUN_002af440(u32);
 void FUN_002af448(u32, s32);
 u8 FUN_002af450(u32);
 void FUN_002af458(u32, s32);
-u32 FUN_002af658(u32);
+u32 MenuPrefs_GetWidescreen(u32) __asm__("FUN_002af658");
 void FUN_002af660(u32, u32);
 u8 FUN_002af678(u32);
 void FUN_002af680(u32, s32);
@@ -593,7 +593,7 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    vars->m_nWidescreen = FUN_002af658(D_0048F3D0);
+    vars->m_nWidescreen = MenuPrefs_GetWidescreen(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }

@@ -33,7 +33,7 @@ extern "C" {
     void FUN_002bd178(s32);
     void FloatToInt(f32) __asm__("FUN_0030c984");
     void FUN_00470fa8(void);
-    s32 FUN_002af658(void*);
+    s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
     void FUN_00470cb0(void);
     void RGBA_Make(GsRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     s32 CRunningScript_CollectParameters(CRunningScript*, u32*, s16, s32*) __asm__("FUN_00254b90");
@@ -251,7 +251,7 @@ f32 FUN_002653f0(void) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
-    if (FUN_002af658(D_0048F3D0) != 0) {
+    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
         if (D_006F4D14 != 0) {
             D_00487488 = 5.0f / 3.0f;
         } else {

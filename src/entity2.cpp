@@ -42,7 +42,7 @@ extern "C" {
     extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern void* D_0048916C;
     extern void* D_00487758[];
-    void FUN_003c3208(CEntity* e);
+    void UpdateRwFrame(CEntity* e) __asm__("FUN_003c3208");
     void FUN_002bf1a8(CRect* r);
     void FUN_00175280(CVectorPad* out, const CVectorPad* in, s32 count, const CMatrix* mat);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
@@ -394,7 +394,7 @@ void CEntity::PreRender() {
 
 update_matrix:
     UpdateRW();
-    FUN_003c3208(this);
+    UpdateRwFrame(this);
 
 traffic_lights:
     {

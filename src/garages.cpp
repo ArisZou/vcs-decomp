@@ -266,7 +266,7 @@ extern "C" {
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* FUN_002e62e8(void* mem, s32 mi, s32 createdBy);
     void DMAudio_PlayOneShot(f32 a, f32 b, void* audio, s32 c, s32 d) __asm__("FUN_002fa458");
-    void FUN_002fa808(void* audio, s32 sound, s32 flag);
+    void PlayFrontEndSound(void* audio, s32 sound, s32 flag) __asm__("FUN_002fa808");
     void FUN_0031c180(void* hud, void* text, s32 a, s32 b, s32 c);
     void* FUN_00335298(void* mem, s32 mi, s32 createdBy);
     void FUN_00345080(void* bike);
@@ -278,7 +278,7 @@ extern "C" {
     void FUN_003aaed8(void* wanted);
     void CWanted_ResetPolicePursuit(CWanted* wanted) __asm__("FUN_003aaed8");
     void FUN_003b0130(void* msg, s32 time, s32 a, s32 val, s32 b, s32 c, s32 d, s32 e);
-    void FUN_003c3208(void* ent);
+    void UpdateRwFrame(void* ent) __asm__("FUN_003c3208");
     void CStreaming_RequestModel(s32 mi, s32 a, const char* name) __asm__("FUN_003cb900");
     s32 FUN_003cba78(s32 mi);
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
@@ -620,7 +620,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
         garage->m_fDoorPos2 = 0.0f;
         if (m_snTimeInMilliseconds > garage->m_nTimeToStartAction) {
             garage->m_eGarageState = GS_OPENING;
-            FUN_002fa808(DMAudio, 0x41, 1);
+            PlayFrontEndSound(DMAudio, 0x41, 1);
             bool bTakeMoney = false;
             if (FindPlayerPed()->m_nWantedLevel != 0) {
                 bTakeMoney = true;
@@ -803,14 +803,14 @@ void CGarage_UpdateRespray(CGarage* garage) {
             if (!FUN_0025cf90(FindPlayerVehicle())) {
                 FUN_0025d090(D_004C7E50, -1, 4000, -1);
                 garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
-                FUN_002fa808(DMAudio, 0x40, 1);
+                PlayFrontEndSound(DMAudio, 0x40, 1);
             } else {
                 if (D_004E4910_Players[PlayerInFocus].m_nMoney < 100 && D_00487440 == 0) {
                     if (FindPlayerVehicle()->m_fHealth / FindPlayerVehicle()->m_fMaxHealth < 0.97f ||
                         FindPlayerPed()->m_nWantedLevel != 0) {
                         FUN_0025d090(D_004C7E48, -1, 4000, -1);
                         garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
-                        FUN_002fa808(DMAudio, 0x3F, 1);
+                        PlayFrontEndSound(DMAudio, 0x3F, 1);
                         goto check_stream;
                     }
                 }
@@ -904,11 +904,11 @@ void CGarage_UpdateBombShop(CGarage* garage) {
             return;
         }
         if (type == GARAGE_BOMBSHOP2) {
-            FUN_002fa808(DMAudio, 0x44, 1);
+            PlayFrontEndSound(DMAudio, 0x44, 1);
         } else if (type == GARAGE_BOMBSHOP1) {
-            FUN_002fa808(DMAudio, 0x43, 1);
+            PlayFrontEndSound(DMAudio, 0x43, 1);
         } else if (type == GARAGE_BOMBSHOP3) {
-            FUN_002fa808(DMAudio, 0x45, 1);
+            PlayFrontEndSound(DMAudio, 0x45, 1);
         }
         garage->m_eGarageState = GS_OPENING;
         if (D_0048743C == 0) {
@@ -983,7 +983,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
                 static_cast<CAutomobile*>(FindPlayerVehicle())->m_nBombType != 0) {
                 FUN_0025d090(D_004C7EB8, -1, 4000, -1);
                 garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
-                FUN_002fa808(DMAudio, 0x42, 1);
+                PlayFrontEndSound(DMAudio, 0x42, 1);
             } else if (D_0048743C != 0 ||
                        D_004E4910_Players[PlayerInFocus].m_nMoney >= 500) {
                 garage->m_eGarageState = GS_CLOSING;
@@ -992,12 +992,12 @@ void CGarage_UpdateBombShop(CGarage* garage) {
             } else {
                 FUN_0025d090(D_004C7EB0, -1, 4000, -1);
                 garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
-                FUN_002fa808(DMAudio, 0x3F, 1);
+                PlayFrontEndSound(DMAudio, 0x3F, 1);
             }
         } else {
             FUN_0025d090(D_004C7EA8, -1, 4000, -1);
             garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
-            FUN_002fa808(DMAudio, 0x42, 1);
+            PlayFrontEndSound(DMAudio, 0x42, 1);
         }
         break;
     }

@@ -44,7 +44,7 @@ extern "C" {
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void HeapFree(void* heap, void* ptr) __asm__("FUN_002bc9f8");
-    void* FUN_0045cebc(void* dst, const void* src, s32 size);
+    void* MemMoveBytes(void* dst, const void* src, s32 size) __asm__("FUN_0045cebc");
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
     void FUN_0046f8c0(void* dst, void* str, s32 len);
@@ -98,7 +98,7 @@ extern "C" {
     void FUN_003f3c30(void);
     void Font_SetStyle(s32 style) __asm__("FUN_003f4000");
     void Font_SetColor(CRGBA* col) __asm__("FUN_003f4020");
-    void FUN_003f4050(CRect* rect);
+    void Font_DrawRect(CRect* rect) __asm__("FUN_003f4050");
     void FUN_003f40b0(f32 scale);
     f32 FUN_003f4138(void);
     void Font_SetJustify(s32 justify) __asm__("FUN_003f41e0");
@@ -266,7 +266,7 @@ struct EmpireHudEntryVec {
             EmpireHudEntry** newEnd = newBuf;
             if (m_pEnd != m_pBegin) {
                 s32 copyBytes = (s32)((u8*)m_pEnd - (u8*)m_pBegin);
-                newEnd = (EmpireHudEntry**)((u8*)FUN_0045cebc(newBuf, m_pBegin, copyBytes) + copyBytes);
+                newEnd = (EmpireHudEntry**)((u8*)MemMoveBytes(newBuf, m_pBegin, copyBytes) + copyBytes);
             }
             *newEnd++ = entry;
             if (m_pBegin != NULL) {

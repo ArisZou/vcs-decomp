@@ -282,8 +282,8 @@ extern const char D_004B7B00[];
 extern const char D_004B7C58[];
 extern const char D_004B7C88[];
 
-extern u8 D_004FF1C8[];
-extern u8 D_004FF3C8[];
+extern u8 gString[] __asm__("D_004FF1C8");
+extern u8 gUString[] __asm__("D_004FF3C8");
 extern CMultiplayerHudState D_0050AA18;
 extern CUserDisplayCounterEntry D_0050AA60[3];
 extern u8 D_0050AB74;
@@ -464,7 +464,7 @@ s16 FUN_00287640(CPad* pad);
 s16 FUN_00287678(CPad* pad);
 const char* FUN_0028ace0(f32);
 s32 FUN_002af138(s32);
-s32 FUN_002af658(s32);
+s32 MenuPrefs_GetWidescreen(s32) __asm__("FUN_002af658");
 u16* FUN_0031f3b8(CHud*);
 void FUN_00202c68(CPed*);
 s32 FUN_00225ed0(f32, s32, CVectorPad*);
@@ -568,7 +568,7 @@ void SetMoveState(CPed*, s32) __asm__("FUN_001ef918");
 void FUN_001fa3d8(CPed*, s32);
 s32 FUN_001fdae0(void*);
 void FUN_001ffe68(CPed*, s32, s32);
-void FUN_001ffe90(CPed*, s32, s32, s32);
+void CPed_GiveWeapon(CPed*, s32, s32, s32) __asm__("FUN_001ffe90");
 void FUN_00204038(f32, CPed*, CVehicle*);
 void FUN_00205a68(CPed*, void*, s32);
 void* FUN_00215868(f32, CPed*, void*, s32, s32);
@@ -584,7 +584,7 @@ s32 FUN_002af118(s32);
 s32 FUN_004726e8(void*);
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
-void FUN_002fa808(void*, s32, s32);
+void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
 void FUN_003f4450(s32, void*);
 s32 FUN_00268880(f32, u32, void*, s32, s32, s32, s32, s32, s32);
 s32 FUN_00218758(void*);
@@ -617,7 +617,7 @@ s32 FUN_0039cf10(void*);
 void FUN_003dff20(void*, void*, void*);
 void FUN_003dffd0(void*, void*, void*, void*, void*, void*);
 void FUN_003e0b10(void*, void*, s32);
-void FUN_003f4050(void*);
+void Font_DrawRect(void*) __asm__("FUN_003f4050");
 f32 FUN_003f4138(void);
 void FUN_003f4180(s32);
 s32 FUN_003f4280(void*, s32, s32, void*, s32);
@@ -797,7 +797,7 @@ void DrawHudWantedStars(CHud* hud) {
             if (D_0048F3D0 == 0) {
                 FUN_00470fa8();
             }
-            f32 stepX = (FUN_002af658(D_0048F3D0) != 0) ? 11.0f : 13.5f;
+            f32 stepX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 11.0f : 13.5f;
             posX -= stepX;
         }
     }
@@ -825,12 +825,12 @@ void DrawHudCapacityCounter(void) {
     }
     void* labelText = FUN_003fa808((void*)Text_Get(gTextObject, D_004B74B8));
     if ((s32)currentValue == (s32)D_004CD390) {
-        FormatString(D_004FF1C8, D_004B74C0, labelText, (s32)currentValue);
+        FormatString(gString, D_004B74C0, labelText, (s32)currentValue);
     } else {
-        FormatString(D_004FF1C8, D_004B74A8, labelText, (s32)currentValue, (s32)D_004CD390);
+        FormatString(gString, D_004B74A8, labelText, (s32)currentValue, (s32)D_004CD390);
     }
 
-    FUN_001a7660(D_004FF1C8, D_004FF3C8);
+    FUN_001a7660(gString, gUString);
     Font_SetStyle(2);
     FUN_003f3c30();
     Font_SetJustify(4);
@@ -840,7 +840,7 @@ void DrawHudCapacityCounter(void) {
         RGBA_Make(color, 0xCC, 0, 0xB9, 0xB4);
     }
     Font_SetColor(color);
-    Font_PrintString(D_004FF3C8, 0x1CD, 0x69);
+    Font_PrintString(gUString, 0x1CD, 0x69);
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
@@ -852,8 +852,8 @@ void DrawHudCapacityCounter(void) {
     }
     if (D_00488654 != 0) {
         D_00488654--;
-        FUN_001a7728(D_004FF3C8);
-        Font_PrintString(D_004FF3C8, 0x1CD, 0x80);
+        FUN_001a7728(gUString);
+        Font_PrintString(gUString, 0x1CD, 0x80);
     }
 }
 #else
@@ -1119,12 +1119,12 @@ void DrawOnscreenCounterLabels(CHud* hud) {
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                f32 x = (FUN_002af658(D_0048F3D0) != 0) ? 415.0f : 405.0f;
+                f32 x = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 415.0f : 405.0f;
                 f32 height = FUN_003f4138();
 
                 CRect rect;
                 Rect_Set(x, y, 454.0f, y + height, &rect);
-                FUN_003f4050(&rect);
+                Font_DrawRect(&rect);
                 Font_PrintString((void*)text, 0, 0);
             }
 
@@ -1169,7 +1169,7 @@ void DrawOnscreenTimer(CHud* hud) {
 
             CRect rect;
             Rect_Set(0.0f, y, 456.0f, y + h, &rect);
-            FUN_003f4050(&rect);
+            Font_DrawRect(&rect);
 
             Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
             s32 width = FUN_003f4280(textBuf, 0, 0, &rect, 1);
@@ -1191,13 +1191,13 @@ void DrawOnscreenTimer(CHud* hud) {
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                f32 maxX = (FUN_002af658(D_0048F3D0) != 0) ? 415.0f : 405.0f;
+                f32 maxX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 415.0f : 405.0f;
                 f32 endX = 456.0f - (f32)(width + 4);
                 f32 x = (f32)(s32)(endX < maxX ? endX : maxX);
                 f32 h2 = FUN_003f4138();
 
                 Rect_Set(0.0f, y2, x, y2 + h2, &rect);
-                FUN_003f4050(&rect);
+                Font_DrawRect(&rect);
                 Font_PrintString((void*)text, 0, 0);
             }
         }
@@ -1251,7 +1251,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 f32 height = FUN_003f4138();
                 CRect rect;
                 Rect_Set(0.0f, y, 456.0f, y + height, &rect);
-                FUN_003f4050(&rect);
+                Font_DrawRect(&rect);
 
                 CRect measureRect;
                 Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &measureRect);
@@ -1268,13 +1268,13 @@ void DrawOnscreenCounters(CHud* hud) {
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                bool widescreen = FUN_002af658(D_0048F3D0) != 0;
+                bool widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
                 rightOffset = widescreen ? 35.0f : 47.0f;
 
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                f32 borderX = (FUN_002af658(D_0048F3D0) != 0) ? 425.0f : 413.0f;
+                f32 borderX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 425.0f : 413.0f;
                 CRect rect;
                 CRect_Init(&rect, borderX, barTop - 1.0f, 456.0f, barBottom + 1.0f);
                 CRGBA color;
@@ -1284,7 +1284,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                f32 barX = (FUN_002af658(D_0048F3D0) != 0) ? 426.0f : 414.0f;
+                f32 barX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 426.0f : 414.0f;
                 CRect_Init(&rect, barX, barTop, 455.0f, barBottom);
                 FUN_003287d8(&color, counter.m_nBarColorR, counter.m_nBarColorG,
                              counter.m_nBarColorB, hud->m_HudAlpha);
@@ -1293,18 +1293,18 @@ void DrawOnscreenCounters(CHud* hud) {
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                f32 fillX = (FUN_002af658(D_0048F3D0) != 0) ? 426.0f : 414.0f;
+                f32 fillX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 426.0f : 414.0f;
                 f32 progress = (f32)progressValue * 0.01f;
 
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                f32 fillRight = (FUN_002af658(D_0048F3D0) != 0) ? 426.0f : 414.0f;
+                f32 fillRight = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 426.0f : 414.0f;
 
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                if (FUN_002af658(D_0048F3D0) == 0) {
+                if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
                     progress = progress * 41.0f;
                 } else {
                     progress = progress * 29.0f;
@@ -1332,7 +1332,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                f32 maxX = (FUN_002af658(D_0048F3D0) != 0) ? 415.0f : 405.0f;
+                f32 maxX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 415.0f : 405.0f;
                 f32 x = 456.0f - rightOffset;
                 if (x > maxX) {
                     x = maxX;
@@ -1342,7 +1342,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 f32 height = FUN_003f4138();
                 CRect rect;
                 Rect_Set(0.0f, y, x, y + height, &rect);
-                FUN_003f4050(&rect);
+                Font_DrawRect(&rect);
                 Font_PrintString((void*)text, 0, 0);
             }
         }
@@ -1450,7 +1450,7 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
             s32 wrapX = (s32)line->m_fWrapX;
             CRect rect;
             Rect_Set((f32)atX, 0.0f, (f32)(atX + wrapX), 272.0f, &rect);
-            FUN_003f4050(&rect);
+            Font_DrawRect(&rect);
 
             FUN_003f4180(line->m_bTextProportional);
             Font_PrintString(line->m_Text, atX, (s32)line->m_fAtY);
@@ -1512,7 +1512,7 @@ void DrawMessage(CHud* hud) {
 
         CRect rect;
         Rect_Set(24.0f, 217.0f, 456.0f, 272.0f, &rect);
-        FUN_003f4050(&rect);
+        Font_DrawRect(&rect);
         Font_PrintString(hud->m_Message, 0, 0);
         return;
     }
@@ -1524,7 +1524,7 @@ void DrawMessage(CHud* hud) {
 
     CRect rect;
     Rect_Set(0.0f, 221.0f, 10000.0f, 272.0f, &rect);
-    FUN_003f4050(&rect);
+    Font_DrawRect(&rect);
 
     Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
     s32 width = FUN_003f4280(hud->m_Message, 0, 0, &rect, 1);
@@ -1538,12 +1538,12 @@ void DrawMessage(CHud* hud) {
         hud->m_nUnk2C24 == 2 ||
         (f32)width <= 292.0f) {
         Rect_Set(24.0f, 221.0f, 456.0f, 267.0f, &rect);
-        FUN_003f4050(&rect);
+        Font_DrawRect(&rect);
     } else {
         f32 radarX = FUN_0031f2d0();
         f32 radarW = FUN_0031f270();
         Rect_Set(radarX + 24.0f + radarW, 221.0f, 456.0f, 267.0f, &rect);
-        FUN_003f4050(&rect);
+        Font_DrawRect(&rect);
     }
 
     Font_PrintString(hud->m_Message, 0, 0);
@@ -1575,7 +1575,7 @@ void DrawHelpMessage(CHud* hud) {
                 FUN_003aea70(hud->m_aHelpText3, hud->m_aHelpText1, 0x100);
                 hud->m_fHelpThreshold = (f32)FUN_003aea40(hud->m_aHelpText1) * 0.05f + 3.0f;
                 if (D_006F4CF4 == 0.0f) {
-                    FUN_002fa808(DMAudio, 0xB4, 0);
+                    PlayFrontEndSound(DMAudio, 0xB4, 0);
                 }
                 break;
             case 1:
@@ -1654,7 +1654,7 @@ void DrawHelpMessage(CHud* hud) {
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    bool widescreen = FUN_002af658(D_0048F3D0) != 0;
+    bool widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
     f32 right = widescreen ? 193.0f : 248.0f;
 
     CRect rect;
@@ -1915,7 +1915,7 @@ void DrawPagerMessage(CHud* hud) {
             }
         }
         if (D_006EDE90 == 0) {
-            FUN_002fa808(DMAudio, 0x65, 0);
+            PlayFrontEndSound(DMAudio, 0x65, 0);
             D_006EDE90 = 1;
         }
     } else if (D_004883E0 == 2) {
@@ -1934,7 +1934,7 @@ void DrawPagerMessage(CHud* hud) {
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    bool widescreen = FUN_002af658(D_0048F3D0) != 0;
+    bool widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
 
     CRect rect1;
     CRGBA color;
@@ -1961,13 +1961,13 @@ void DrawPagerMessage(CHud* hud) {
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    widescreen = FUN_002af658(D_0048F3D0) != 0;
+    widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
     f32 rect2Left = (widescreen ? 34.0f : 38.0f) - timer;
 
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    widescreen = FUN_002af658(D_0048F3D0) != 0;
+    widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
     f32 rect2Right = (widescreen ? 113.0f : 142.0f) - timer;
 
     Rect_Set(rect2Left, 28.0f, rect2Right, 56.0f, &rect2);
@@ -2062,11 +2062,11 @@ void DrawScopeOverlays(CHud* hud) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        f32 left = (FUN_002af658(D_0048F3D0) != 0) ? 208.0f : 197.33333f;
+        f32 left = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 208.0f : 197.33333f;
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        f32 right = (FUN_002af658(D_0048F3D0) != 0) ? 272.0f : 282.66666f;
+        f32 right = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 272.0f : 282.66666f;
         CRect_Init(&rect, left, 104.0f, right, 168.0f);
         drawSprite = &hud->m_Sprites[SPRITE_CROSSHAIR];
         drawCrosshair = true;
@@ -2087,11 +2087,11 @@ void DrawScopeOverlays(CHud* hud) {
             if (D_0048F3D0 == 0) {
                 FUN_00470fa8();
             }
-            f32 left = (FUN_002af658(D_0048F3D0) != 0) ? 208.0f : 197.33333f;
+            f32 left = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 208.0f : 197.33333f;
             if (D_0048F3D0 == 0) {
                 FUN_00470fa8();
             }
-            f32 right = (FUN_002af658(D_0048F3D0) != 0) ? 272.0f : 282.66666f;
+            f32 right = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 272.0f : 282.66666f;
             CRect_Init(&rect, left, 104.0f, right, 168.0f);
             drawSprite = &hud->m_Sprites[SPRITE_CROSSHAIR];
             drawCrosshair = true;
@@ -2104,11 +2104,11 @@ void DrawScopeOverlays(CHud* hud) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        f32 left = (FUN_002af658(D_0048F3D0) != 0) ? 217.6f : 210.13333f;
+        f32 left = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 217.6f : 210.13333f;
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        f32 right = (FUN_002af658(D_0048F3D0) != 0) ? 262.4f : 269.86667f;
+        f32 right = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 262.4f : 269.86667f;
         CRect_Init(&rect, left, 113.6f, right, 158.4f);
         drawSprite = &hud->m_Sprites[SPRITE_CROSSHAIR];
         drawCrosshair = true;
@@ -2129,7 +2129,7 @@ void DrawScopeOverlays(CHud* hud) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        if (FUN_002af658(D_0048F3D0) != 0) {
+        if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
             xOffset = 210.0f;
         }
 
@@ -2146,7 +2146,7 @@ void DrawScopeOverlays(CHud* hud) {
                 if (D_0048F3D0 == 0) {
                     FUN_00470fa8();
                 }
-                xOffset = (FUN_002af658(D_0048F3D0) != 0) ? 178.5f : 238.0f;
+                xOffset = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 178.5f : 238.0f;
                 yOffset = 102.0f;
             } else {
                 weaponPed = reinterpret_cast<CPed*>(FindPlayerPed());
@@ -2157,7 +2157,7 @@ void DrawScopeOverlays(CHud* hud) {
                     if (D_0048F3D0 == 0) {
                         FUN_00470fa8();
                     }
-                    xOffset = (FUN_002af658(D_0048F3D0) != 0) ? 180.75f : 241.0f;
+                    xOffset = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 180.75f : 241.0f;
                     yOffset = 102.0f;
                 }
             }
@@ -2232,7 +2232,7 @@ void DrawScopeOverlays(CHud* hud) {
             if (D_0048F3D0 == 0) {
                 FUN_00470fa8();
             }
-            if (FUN_002af658(D_0048F3D0) != 0) {
+            if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
                 dotSize *= 0.75f;
             }
 
@@ -2689,7 +2689,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             defaultWeapon = 0x77;
         init_default_ped:
             FUN_001eeca0(ped, defaultWeapon);
-            FUN_001ffe90(ped, 4, 1000, 1);
+            CPed_GiveWeapon(ped, 4, 1000, 1);
             FUN_001ffe68(ped, 0x13, 1000);
             ped->m_nWeaponSkill = 2000;
             ped->m_nWeaponAccuracy = 0x4B;

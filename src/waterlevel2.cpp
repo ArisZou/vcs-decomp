@@ -499,7 +499,7 @@ extern "C" {
     s32 FUN_002864a8(CPad* pad);
     s32 FUN_00292b00(CCam* cam);
     s32 FUN_00292cf0(CCam* cam);
-    void FUN_002fa808(void* audio, s32 sound, s32 arg3);
+    void PlayFrontEndSound(void* audio, s32 sound, s32 arg3) __asm__("FUN_002fa808");
     s32 GetVehicleAppearance(CEntity* veh) __asm__("FUN_003e6938");
     u8 FUN_001f1698(CPed* ped);
     s32 FUN_0040d3e0(void);
@@ -4792,10 +4792,10 @@ done_transition_update:
             cam->m_WideScreenOn == 0) {
             if (cam->WhoIsInControlOfTheCamera == 3) {
                 if (D_00488F70 == 1) {
-                    FUN_002fa808(DMAudio, 0xB4, 0);
+                    PlayFrontEndSound(DMAudio, 0xB4, 0);
                 }
             } else {
-                FUN_002fa808(DMAudio, 0xB4, 0);
+                PlayFrontEndSound(DMAudio, 0xB4, 0);
             }
         }
     }

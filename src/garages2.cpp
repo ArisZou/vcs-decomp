@@ -48,8 +48,8 @@ static inline void UpdateCompareFlag(u8* script, bool flag) {
 #define CollectParameters(script, count) CRunningScript_CollectParameters(script, (u32*)((u8*)(script) + 0x10), count, ScriptParams)
 #define StoreParameters(script, count) CRunningScript_StoreParameters(script, (u32*)((u8*)(script) + 0x10), count)
 #define GetPed(h) ((u8*)FUN_00471788(ms_pPedPool, h))
-#define GetVehicle(h) ((u8*)FUN_004717d0(ms_pVehiclePool, h))
-#define GetObject(h) ((u8*)FUN_00471818(ms_pObjectPool, h))
+#define GetVehicle(h) ((u8*)CVehiclePool_GetAt(ms_pVehiclePool, h))
+#define GetObject(h) ((u8*)CObjectPool_GetAt(ms_pObjectPool, h))
 
 extern "C" {
     extern u8 _gp[];
@@ -161,7 +161,7 @@ extern "C" {
     void FUN_001fa430(void*, void*);
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void FUN_001ffc90(void*, s32);
-    s32 FUN_001ffe90(void*, s32, s32, s32);
+    s32 CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
     void FUN_00200168(void*, s32);
     void FUN_00200268(void*, s32, s32);
     void FUN_00200358(void*, s32, s32);
@@ -326,7 +326,7 @@ extern "C" {
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
     void* FUN_003f4040(void);
-    void FUN_003f4050(void*);
+    void Font_DrawRect(void*) __asm__("FUN_003f4050");
     void FUN_003f40b0(f32);
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     s32 Text_Get(s32, void*) __asm__("FUN_003fb1a8");
@@ -355,7 +355,7 @@ extern "C" {
     void FUN_0045c1d8(void);
     void FUN_0045c298(s32, s32, s32);
     void FUN_0045ce10(void*, s32, s32);
-    void* FUN_0045cebc(void*, void*, s32);
+    void* MemMoveBytes(void*, void*, s32) __asm__("FUN_0045cebc");
     s32 FUN_0045d680(s32);
     void FormatString(void*, const char*, u32, s32) __asm__("FUN_0045f378");
     s32 FUN_004605d0(s32);
@@ -378,8 +378,8 @@ extern "C" {
     void FUN_00471070(void*, s32, void*);
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void* FUN_00471788(s32*, s32);
-    void* FUN_004717d0(s32*, s32);
-    void* FUN_00471818(s32*, s32);
+    void* CVehiclePool_GetAt(s32*, s32) __asm__("FUN_004717d0");
+    void* CObjectPool_GetAt(s32*, s32) __asm__("FUN_00471818");
     void FUN_00472688(f32, f32, f32, void*);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00473dc8(const char*);
@@ -2073,7 +2073,7 @@ s32 GaragesNode_AddListItem(GaragesNode* node, s32 listIndex, void* arg1, void* 
         s32* dst = newBuf;
         if (end != items) {
             u32 copyBytes = (u32)((u8*)end - (u8*)items);
-            dst = (s32*)((u8*)FUN_0045cebc(newBuf, items, copyBytes) + copyBytes);
+            dst = (s32*)((u8*)MemMoveBytes(newBuf, items, copyBytes) + copyBytes);
         }
         *dst++ = item;
         if (list->begin != 0) {
@@ -2207,9 +2207,9 @@ static inline void AssignCStr(u8* s[4], const char* cstr) {
                 u8* nb = cap < 0x101 ? (u8*)StlPoolAlloc(cap) : (u8*)AllocMemory(cap);
                 u8* dst = nb;
                 if (curLen != 0) {
-                    dst = (u8*)FUN_0045cebc(nb, s[0], curLen) + curLen;
+                    dst = (u8*)MemMoveBytes(nb, s[0], curLen) + curLen;
                 }
-                dst = (u8*)FUN_0045cebc(dst, (void*)rest, rem) + rem;
+                dst = (u8*)MemMoveBytes(dst, (void*)rest, rem) + rem;
                 *dst = 0;
                 FreeStr(s);
                 s[0] = nb;
@@ -2217,7 +2217,7 @@ static inline void AssignCStr(u8* s[4], const char* cstr) {
                 s[2] = nb + cap;
             } else {
                 if (rem > 1) {
-                    FUN_0045cebc(s[1] + 1, (void*)(rest + 1), rem - 1);
+                    MemMoveBytes(s[1] + 1, (void*)(rest + 1), rem - 1);
                 }
                 s[1][rem] = 0;
                 s[1][0] = *rest;
@@ -2230,7 +2230,7 @@ static inline void AssignCStr(u8* s[4], const char* cstr) {
         }
         u8* p = s[0] + len;
         if (p != s[1]) {
-            FUN_0045cebc(p, s[1], 1);
+            MemMoveBytes(p, s[1], 1);
             s[1] -= (s[1] - p);
         }
     }
@@ -2415,7 +2415,7 @@ void GaragesNode_SetupFont(GaragesNode* node) {
     Rect_Set((f32)node->x, (f32)node->y,
                  (f32)(node->x + node->w),
                  (f32)(node->y + node->h), rect);
-    FUN_003f4050(rect);
+    Font_DrawRect(rect);
     u32 c = node->color;
     u8 col[16];
     RGBA_Make(col, (u8)c, (u8)(c >> 8), (u8)(c >> 16), (u8)(c >> 24));
@@ -3305,7 +3305,7 @@ s32 GiveWeaponToChar(u8* script) __asm__("FUN_004142c8");
 s32 GiveWeaponToChar(u8* script) {
     CollectParameters(script, 3);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
-    s32 slot = FUN_001ffe90(ped, PARAM_I(1), PARAM_I(2), 1);
+    s32 slot = CPed_GiveWeapon(ped, PARAM_I(1), PARAM_I(2), 1);
     FUN_00200168(ped, slot);
     bool inVehicle = false;
     if (IsPedInVehicle(ped) != 0) {

@@ -270,7 +270,7 @@ extern "C" {
     void FUN_00174a90(void*, s32);
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00177c98(void*);
-    void FUN_0018ece8(CAnimBlendAssociation*, void (*)(void*, void*), void*);
+    void CAnimBlendAssociation_SetFinishCallback(CAnimBlendAssociation*, void (*)(void*, void*), void*) __asm__("FUN_0018ece8");
     void FUN_002fd838(void*, void*);
     void FUN_002fd668(void*, void*);
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
@@ -349,7 +349,7 @@ extern "C" {
     s32 FUN_00346898(CBoat*, s32);
     void FUN_00346a10(void*, void*, void*);
     void CPhysical_ApplyMoveForce(f32, f32, f32, void*) __asm__("FUN_00347d20");
-    void FUN_00347e78(f32, f32, f32, f32, f32, f32, void*);
+    void CPhysical_ApplyTurnForce(f32, f32, f32, f32, f32, f32, void*) __asm__("FUN_00347e78");
     void FUN_00348988(void*);
     void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
@@ -2804,7 +2804,7 @@ void CBoat::ProcessControl() {
                     m_nFlags268 &= ~0x400ULL;
                     FUN_001a4b20(this);
                     f32 impulse = ms_fTimeStep * 10.0f;
-                    FUN_00347e78(impulse * m_matrix.right.x,
+                    CPhysical_ApplyTurnForce(impulse * m_matrix.right.x,
                                  impulse * m_matrix.right.y,
                                  impulse * m_matrix.right.z,
                                  m_vecTurnSpeedAvg.x + m_matrix.at.x,
@@ -2878,7 +2878,7 @@ void CBoat::ProcessControl() {
                 if (steerX < 0.0f) {
                     m_fSkimmerWakeLevel = next + steerX * ms_fTimeStep * D_00486484;
                     f32 impulse = -steerX * D_00486490;
-                    FUN_00347e78(impulse * m_matrix.at.x,
+                    CPhysical_ApplyTurnForce(impulse * m_matrix.at.x,
                                  impulse * m_matrix.at.y,
                                  impulse * m_matrix.at.z,
                                  m_matrix.up.x, m_matrix.up.y,
@@ -2912,7 +2912,7 @@ void CBoat::ProcessControl() {
                          buoyancyImpulse.z, this);
         }
         if (separateTurnForce) {
-            FUN_00347e78(buoyancyImpulse.x * 0.4f,
+            CPhysical_ApplyTurnForce(buoyancyImpulse.x * 0.4f,
                          buoyancyImpulse.y * 0.4f,
                          buoyancyImpulse.z * 0.4f,
                          buoyancyPoint.x, buoyancyPoint.y,
@@ -2935,7 +2935,7 @@ void CBoat::ProcessControl() {
             if (applySkimmerSpecial) {
                 f32 turnImpulse = m_matrix.up.z * buoyancyImpulse.z *
                                   -0.00017f * m_fTurnMass * ms_fTimeStep;
-                FUN_00347e78(turnImpulse * m_matrix.up.x,
+                CPhysical_ApplyTurnForce(turnImpulse * m_matrix.up.x,
                              turnImpulse * m_matrix.up.y,
                              turnImpulse * m_matrix.up.z,
                              m_matrix.at.x, m_matrix.at.y,
@@ -2981,7 +2981,7 @@ void CBoat::ProcessControl() {
                          impulse * m_matrix.at.y,
                          impulse * m_matrix.at.z, this);
             f32 offset = boatHandling->m_fAqPlaneOffset;
-            FUN_00347e78(impulse * m_matrix.at.x,
+            CPhysical_ApplyTurnForce(impulse * m_matrix.at.x,
                          impulse * m_matrix.at.y,
                          impulse * m_matrix.at.z,
                          buoyancyPoint.x - offset * m_matrix.up.x,
@@ -3153,14 +3153,14 @@ void CBoat::ProcessControl() {
 
                             f32 thrustAppZ = boatHandling->m_fThrustAppZ;
                             if (dotForward > 0.0f) {
-                                FUN_00347e78(ms_fTimeStep * turnForceX,
+                                CPhysical_ApplyTurnForce(ms_fTimeStep * turnForceX,
                                              ms_fTimeStep * turnForceY,
                                              ms_fTimeStep * turnForceZ,
                                              propeller.x - thrustAppZ * m_matrix.at.x,
                                              propeller.y - thrustAppZ * m_matrix.at.y,
                                              propeller.z - thrustAppZ * m_matrix.at.z, this);
                             } else {
-                                FUN_00347e78(ms_fTimeStep * -turnForceX,
+                                CPhysical_ApplyTurnForce(ms_fTimeStep * -turnForceX,
                                              ms_fTimeStep * -turnForceY,
                                              ms_fTimeStep * -turnForceZ,
                                              propeller.x - thrustAppZ * m_matrix.at.x,
@@ -3172,7 +3172,7 @@ void CBoat::ProcessControl() {
                                                m_matrix.right.y * turnForceY +
                                                m_matrix.right.z * turnForceZ) *
                                              handling->m_fTractionMultiplier;
-                            FUN_00347e78(ms_fTimeStep * rightForce * m_matrix.right.x,
+                            CPhysical_ApplyTurnForce(ms_fTimeStep * rightForce * m_matrix.right.x,
                                          ms_fTimeStep * rightForce * m_matrix.right.y,
                                          ms_fTimeStep * rightForce * m_matrix.right.z,
                                          m_matrix.at.x, m_matrix.at.y,
@@ -3253,13 +3253,13 @@ void CBoat::ProcessControl() {
                         CPhysical_ApplyMoveForce(ms_fTimeStep * slowX,
                                      ms_fTimeStep * slowY,
                                      ms_fTimeStep * slowZ, this);
-                        FUN_00347e78(ms_fTimeStep * slowX,
+                        CPhysical_ApplyTurnForce(ms_fTimeStep * slowX,
                                      ms_fTimeStep * slowY,
                                      ms_fTimeStep * slowZ,
                                      propeller.x, propeller.y, propeller.z, this);
                         f32 steerForce = ((rightForce * 0.75f) / steerFactor) *
                                          maxf_ps2(ms_fTimeStep, 0.5f);
-                        FUN_00347e78(steerForce * m_matrix.right.x,
+                        CPhysical_ApplyTurnForce(steerForce * m_matrix.right.x,
                                      steerForce * m_matrix.right.y,
                                      steerForce * m_matrix.right.z,
                                      m_matrix.at.x, m_matrix.at.y,
@@ -3498,7 +3498,7 @@ void CBoat::UpdateSkimmerBuoyancy(s32 applyForces) {
             point.y = m_vecTurnSpeedAvg.y + m_matrix.up.y;
             point.z = m_vecTurnSpeedAvg.z + m_matrix.up.z;
             point.pad = 0.0f;
-            ApplyTurnForce(scale * m_matrix.at.x, scale * m_matrix.at.y,
+            CPhysical_ApplyTurnForce(scale * m_matrix.at.x, scale * m_matrix.at.y,
                            scale * m_matrix.at.z, point.x, point.y, point.z);
         }
     } else {
@@ -3518,7 +3518,7 @@ void CBoat::UpdateSkimmerBuoyancy(s32 applyForces) {
             point.y = m_vecTurnSpeedAvg.y + m_matrix.up.y;
             point.z = m_vecTurnSpeedAvg.z + m_matrix.up.z;
             point.pad = 0.0f;
-            ApplyTurnForce(scale * m_matrix.at.x, scale * m_matrix.at.y,
+            CPhysical_ApplyTurnForce(scale * m_matrix.at.x, scale * m_matrix.at.y,
                            scale * m_matrix.at.z, point.x, point.y, point.z);
         }
     }
@@ -3541,7 +3541,7 @@ void CBoat::UpdateSkimmerBuoyancy(s32 applyForces) {
         point.y = m_vecTurnSpeedAvg.y + m_matrix.up.y;
         point.z = m_vecTurnSpeedAvg.z + m_matrix.up.z;
         point.pad = 0.0f;
-        ApplyTurnForce(scale * m_matrix.right.x, scale * m_matrix.right.y,
+        CPhysical_ApplyTurnForce(scale * m_matrix.right.x, scale * m_matrix.right.y,
                        scale * m_matrix.right.z, point.x, point.y, point.z);
     }
 }
@@ -3647,7 +3647,7 @@ void CBoat::ApplyWaterResistance() {
     point.z = -m_matrix.at.z;
     point.pad = 0.0f;
 
-    ApplyTurnForce(force.x, force.y, force.z, point.x, point.y, point.z);
+    CPhysical_ApplyTurnForce(force.x, force.y, force.z, point.x, point.y, point.z);
 
     newSpeed.z *= fz;
     SetFrictionMoveSpeed(newSpeed);
@@ -3868,7 +3868,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
         s32 anim = FUN_00346898(this, 0);
         task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
         FUN_00219418(ped, task);
-        FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+        CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
         return;
     }
 
@@ -3882,7 +3882,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                 }
                 task = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject, m_nUnk460, 0xC4);
                 FUN_00219418(ped, task);
-                FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
                 targetPed = m_pDriver;
             } else {
                 QuitEnteringCar(ped);
@@ -3912,7 +3912,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                     task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
                     FUN_00219418(ped, task);
                 }
-                FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
+                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd668, ped);
                 targetPed = m_pDriver;
                 m_nGettingInFlags = -1;
             } else {
@@ -3939,7 +3939,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                     FUN_00219418(ped, task);
                 }
             passenger_null_attach:
-                FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
             } else if (static_cast<CPed*>(CVehicle_GetPassenger(this, 0))->m_nPedState == 0x37 &&
                        (static_cast<CPed*>(CVehicle_GetPassenger(this, 0))->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
                 if (door == 4) {
@@ -3955,7 +3955,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                     task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
                     FUN_00219418(ped, task);
                 }
-                FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
+                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd668, ped);
                 targetPed = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
                 m_nGettingInFlags = -1;
             } else {
@@ -4000,7 +4000,7 @@ shared_anim_index0:
     FUN_00219418(ped, task);
 
 attach_2fd838:
-    FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+    CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
 
 tail:
     if (targetPed != NULL) {

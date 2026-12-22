@@ -105,7 +105,7 @@ extern "C" {
     extern s32 D_00487A60;
     extern u32 D_00487A90;
     extern s32 D_00488060;
-    extern u32 D_00488280;
+    extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
     extern s32 D_00488308;
     extern u32 TheZones __asm__("D_00488C60");
     extern u32 D_00489EAC;
@@ -320,7 +320,7 @@ extern "C" {
     void FUN_002af3e0(u32, u32);
     s32 FUN_002af3e8(u32);
     void FUN_002af3f0(u32, s32);
-    s32 FUN_002af658(u32);
+    s32 MenuPrefs_GetWidescreen(u32) __asm__("FUN_002af658");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -346,7 +346,7 @@ extern "C" {
     void FUN_002f4d30(void);
     void FUN_002f7090(void*);
     void FUN_002f7b30(void);
-    void FUN_002fa808(void*, s32, s32);
+    void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
     s32 FUN_002fbfa8(void*, s32, s32, s32);
     void FUN_002fc1f0(void);
     void FUN_002fc2e8(s32, void*, s32);
@@ -409,7 +409,7 @@ extern "C" {
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
     f32* FUN_003f4040(void);
-    void FUN_003f4050(void*);
+    void Font_DrawRect(void*) __asm__("FUN_003f4050");
     void FUN_003f40b0(f32);
     s32 FUN_003f4110(void);
     f32 FUN_003f4138(void);
@@ -842,7 +842,7 @@ void DrawMapBackground(void* self) {
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    s32 isWidescreen = FUN_002af658(D_0048F3D0);
+    s32 isWidescreen = MenuPrefs_GetWidescreen(D_0048F3D0);
     f32 aspectScale = isWidescreen != 0 ? 1.0f : 1.3333334f;
     f32 zoom = *reinterpret_cast<f32*>(page + 0xf0);
     f32 centerX = *reinterpret_cast<f32*>(page + 0xe4);
@@ -894,7 +894,7 @@ void DrawMapBackground(void* self) {
             }
             FUN_00113418(gRadar);
         } else {
-            s32 isActive = static_cast<u32>(*reinterpret_cast<s32*>(page + 0xec) + 0x4b0) <= D_00488280;
+            s32 isActive = static_cast<u32>(*reinterpret_cast<s32*>(page + 0xec) + 0x4b0) <= m_snTimeInMillisecondsPauseMode;
             if (gRadar == 0) {
                 CRadar_Alloc();
             }
@@ -1014,7 +1014,7 @@ void UpdateMapScreen(PauseMapPage* page) {
 
     if (page->initialized == 0) {
         if (FindPlayerPed() != NULL) {
-            page->zoomStartTime = D_00488280;
+            page->zoomStartTime = m_snTimeInMillisecondsPauseMode;
         }
         page->initialized = 1;
         radar = GetRadar();
@@ -1067,8 +1067,8 @@ void UpdateMapScreen(PauseMapPage* page) {
     bool autoZoomOut = false;
     bool autoZoomIn = false;
     f32 zoomDelta = 0.0f;
-    if (page->zoomStartTime != 0 && D_00488280 < page->zoomStartTime + 0x4b0U) {
-        f32 t = 1.0f - FUN_0026dcb8(static_cast<f32>(static_cast<s32>(page->zoomStartTime - (D_00488280 - 0x4b0))) * 0.00083333335f);
+    if (page->zoomStartTime != 0 && m_snTimeInMillisecondsPauseMode < page->zoomStartTime + 0x4b0U) {
+        f32 t = 1.0f - FUN_0026dcb8(static_cast<f32>(static_cast<s32>(page->zoomStartTime - (m_snTimeInMillisecondsPauseMode - 0x4b0))) * 0.00083333335f);
         if (page->zoom > 400.0f) {
             autoZoomOut = true;
         } else if (page->zoom < 400.0f) {
@@ -1148,7 +1148,7 @@ void UpdateMapScreen(PauseMapPage* page) {
 
     pad = GetPad(0);
     if (*reinterpret_cast<s16*>(pad + 0x26) != 0 && *reinterpret_cast<s16*>(pad + 0x56) == 0) {
-        FUN_002fa808(DMAudio, 0xaa, 0);
+        PlayFrontEndSound(DMAudio, 0xaa, 0);
         if (FUN_002af168(GetMenu()) == 0) {
             f32 screenPos[2];
             f32 radarPos[4];
@@ -1450,7 +1450,7 @@ void UpdateMapScreen(PauseMapPage* page) {
     if (scrolled) {
         if (page->playScrollSfx != 0) {
             page->playScrollSfx = 0;
-            FUN_002fa808(DMAudio, 0xc5, 0);
+            PlayFrontEndSound(DMAudio, 0xc5, 0);
         }
     } else {
         page->playScrollSfx = 1;
@@ -3818,7 +3818,7 @@ void RenderCredits(void) {
     FUN_003f3c30();
     Font_SetJustify(2);
     Rect_Set(40.0f, 0.0f, 440.0f, 272.0f, rect);
-    FUN_003f4050(rect);
+    Font_DrawRect(rect);
 
     CreditEntry* entries = reinterpret_cast<CreditEntry*>(D_00510450[0]);
     for (s32 i = 0; i < GetCreditsBuffer()->count; i++) {

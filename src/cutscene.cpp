@@ -85,7 +85,7 @@ extern "C" {
     void CStreaming_RequestModel(s32 modelId, s32 flags, const char* msg) __asm__("FUN_003cb900");
     void FUN_003cba50(s32 a);
     void FUN_003cbeb8(s32 modelId);
-    void FUN_001ffe90(CPed* ped, s32 weapon, s32 ammo, s32 a);
+    void CPed_GiveWeapon(CPed* ped, s32 weapon, s32 ammo, s32 a) __asm__("FUN_001ffe90");
     void FUN_003cbf08(s32 modelId);
     void FUN_00280308(CCutsceneMgr* mgr);
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
@@ -148,7 +148,7 @@ extern u8 D_006F44D0[];
 extern s32 TheHud __asm__("D_0048F374");
 extern s32 D_0048A968;
 extern s32 D_00487FF8;
-extern char D_004FF1C8[];
+extern char gString[] __asm__("D_004FF1C8");
 extern const char D_004C82B0[];
 extern const char D_004B8038[];
 extern const char D_004C83B8[];
@@ -385,14 +385,14 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
     u32 playerIdx = PlayerInFocus;
     reinterpret_cast<CPlayerInfo*>(gPlayers)[playerIdx].MakePlayerSafe(true);
 
-    FormatString(D_004FF1C8, D_004C82A8, mgr->m_szCutsceneName);
+    FormatString(gString, D_004C82A8, mgr->m_szCutsceneName);
     s32 offset, size;
-    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
+    if (FUN_001754c0(mgr->m_nArchiveHandle, gString, &offset, &size) >= 0) {
         offset <<= 11;
         size <<= 11;
         void* buf = FUN_002bd178(size);
-        FormatString(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
-        s32 handle = FUN_002728b8(2, 1, D_004FF1C8);
+        FormatString(gString, D_004C82B0, D_004B8038, D_004B8038);
+        s32 handle = FUN_002728b8(2, 1, gString);
         FUN_00272a00(handle, offset);
         FUN_00272a78(handle, buf, size);
 
@@ -647,10 +647,10 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     D_0048A968 = 0;
     D_00487FF8 = 0;
     FUN_003cbd78();
-    FormatString(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
-    s32 handle = FUN_002728b8(2, 1, D_004FF1C8);
-    FormatString(D_004FF1C8, D_004C83B8, mgr->m_szCutsceneName);
-    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
+    FormatString(gString, D_004C82B0, D_004B8038, D_004B8038);
+    s32 handle = FUN_002728b8(2, 1, gString);
+    FormatString(gString, D_004C83B8, mgr->m_szCutsceneName);
+    if (FUN_001754c0(mgr->m_nArchiveHandle, gString, &offset, &size) >= 0) {
         FUN_003cc030(size << 11);
         FUN_00272a00(handle, offset << 11);
     }
@@ -682,10 +682,10 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         mgr->m_bAnimLoaded = 0;
     }
 
-    FormatString(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
-    s32 fd = FUN_00179188(D_004FF1C8, D_004C83C0);
-    FormatString(D_004FF1C8, D_004C83C8, mgr->m_szCutsceneName);
-    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
+    FormatString(gString, D_004C82B0, D_004B8038, D_004B8038);
+    s32 fd = FUN_00179188(gString, D_004C83C0);
+    FormatString(gString, D_004C83C8, mgr->m_szCutsceneName);
+    if (FUN_001754c0(mgr->m_nArchiveHandle, gString, &offset, &size) >= 0) {
         FUN_001791d8(fd, offset << 11, 0);
         s32 camSize = size << 11;
         FUN_003cc030(camSize);
@@ -872,7 +872,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
             if (!(flags & 1)) {
                 FUN_003cbeb8(weaponModelId);
             }
-            FUN_001ffe90(restoredPed,
+            CPed_GiveWeapon(restoredPed,
                 mgr->m_pData->m_aRestoreModels[i],
                 mgr->m_pData->m_aRestoreTypes[i], 1);
         }

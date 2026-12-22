@@ -9,7 +9,7 @@ extern "C" {
 
     s32 CRunningScript_CollectParameters(void* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
     void* FUN_00471788(CPool* pool, s32 handle);
-    void* FUN_004717d0(CPool* pool, s32 handle);
+    void* CVehiclePool_GetAt(CPool* pool, s32 handle) __asm__("FUN_004717d0");
     void FUN_0037c0e8(u8* cam);
 }
 
@@ -20,7 +20,7 @@ extern "C" s32 FUN_00288050(void* script) {
         TheCamera.m_pTargetEntity = FUN_00471788(ms_pPedPool, ScriptParams[0]);
     }
     if (ScriptParams[1] > 0) {
-        TheCamera.m_pTargetEntity = FUN_004717d0(ms_pVehiclePool, ScriptParams[1]);
+        TheCamera.m_pTargetEntity = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]);
     }
     if (ScriptParams[2] != 0) {
         TheCamera.m_bTargetIsEntity = 1;

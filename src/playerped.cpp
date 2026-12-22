@@ -109,12 +109,12 @@ extern "C" {
     f32 FUN_002852c0(void* pad);
     f32 FUN_00286030(void* pad);
     void* FUN_00215928(void* ped, void* clump, s32 groupId, s32 animId);
-    void FUN_0018ece8(void* assoc, void* cb, void* ped);
+    void CAnimBlendAssociation_SetFinishCallback(void* assoc, void* cb, void* ped) __asm__("FUN_0018ece8");
     void FUN_00237a00(void* ped);
     void FUN_00237ab8(void* ped, void* pad);
     s32 FUN_00286180(void* pad);
     s32 FUN_0037c568(void* cam);
-    void FUN_002fa808(void* audio, s32 a, s32 b);
+    void PlayFrontEndSound(void* audio, s32 a, s32 b) __asm__("FUN_002fa808");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     s32 FUN_002a2e30(void* ptr);
     s32 FUN_0023ad18(void* ped);
@@ -306,7 +306,7 @@ extern "C" {
     void FUN_001d8e20(void* ped, void* outPos, s32 boneId);
     void FUN_00201300(void* ped);
     void FUN_003aac38(void* wanted);
-    s32 FUN_00471818(void* pool, s32 handle);
+    s32 CObjectPool_GetAt(void* pool, s32 handle) __asm__("FUN_00471818");
     s32 FUN_002861f0(void* pad);
     void* FUN_0023ac08(void* ped);
     void FUN_00217188(void* ped, void* pos);
@@ -908,7 +908,7 @@ void CPlayerPed::ProcessControl(void) {
                     s32 doorAnimId = v->m_bLowVehicle ? 0x4C : 0x4B;
                     CAnimBlendAssociation* doorAnim = static_cast<CAnimBlendAssociation*>(
                         FUN_00215928(this, m_pRwObject, 0, doorAnimId));
-                    FUN_0018ece8(doorAnim, (void*)FUN_0030a628, this);
+                    CAnimBlendAssociation_SetFinishCallback(doorAnim, (void*)FUN_0030a628, this);
                 }
                 return;
             }
@@ -937,9 +937,9 @@ void CPlayerPed::ProcessControl(void) {
         s32 weaponType = GetWeapon()->m_eWeaponType;
         if (FUN_0037c568(&TheCamera) == 0 && !m_bIsInWater) {
             if ((u32)(weaponType - 0x1E) < 2) {
-                FUN_002fa808(DMAudio, 0x3B, 0);
+                PlayFrontEndSound(DMAudio, 0x3B, 0);
             } else if (weaponType == 0x20) {
-                FUN_002fa808(DMAudio, 0x3C, 0);
+                PlayFrontEndSound(DMAudio, 0x3C, 0);
             }
         }
     }
@@ -2075,7 +2075,7 @@ void CPlayerPed::PlayerControlSniper(CPad* pad) {
             DMAudio_PlayOneShot((f32)weapon->m_eWeaponType, 1.0f, DMAudio, m_audioEntityId, 0x39);
         } else if (FUN_00286180(pad) != 0 && weapon->m_nTimer < m_snTimeInMilliseconds &&
                    FUN_002d0320(weapon) == 0) {
-            FUN_002fa808(DMAudio, 0x3B, 0);
+            PlayFrontEndSound(DMAudio, 0x3B, 0);
         }
     }
     FUN_002ce018(weapon, m_audioEntityId, NULL);
@@ -2135,7 +2135,7 @@ void CPlayerPed::PlayerControlM16(CPad* pad) {
                 }
             }
         }
-        FUN_002fa808(DMAudio, 0x3B, 0);
+        PlayFrontEndSound(DMAudio, 0x3B, 0);
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
             GetWeaponInfoForType(weapon->m_eWeaponType));
         weapon->m_nTimer = m_snTimeInMilliseconds + weaponInfo->m_nFiringRate;
@@ -3258,7 +3258,7 @@ void CPlayerPed::RunningLand(CPad* pad) {
         jumpLandAssoc->m_fBlendDelta = landAssoc->m_fBlendDelta;
         jumpLandAssoc->m_nFlags = landAssoc->m_nFlags;
         FUN_0018ec48(jumpLandAssoc, landAssoc);
-        FUN_0018ece8(jumpLandAssoc, (void*)FinishJumpCB, this);
+        CAnimBlendAssociation_SetFinishCallback(jumpLandAssoc, (void*)FinishJumpCB, this);
         landAssoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
         landAssoc->m_fBlendDelta = -1000.0f;
         if (m_nPedState == 0x2B || m_nPedState == 0x2C) {
@@ -3868,7 +3868,7 @@ void CPlayerPed::StartFreeAim() {
                 assoc = static_cast<CAnimBlendAssociation*>(
                     FUN_00215928(this, m_pRwObject, 0x3B, 0xEB));
             }
-            FUN_0018ece8(assoc, (void*)FUN_002161f8, this);
+            CAnimBlendAssociation_SetFinishCallback(assoc, (void*)FUN_002161f8, this);
         }
         CVectorPad targetPos;
         CalculateFreeAimTarget(&targetPos);
@@ -4125,7 +4125,7 @@ void CPlayerPed::AddTargettableObject(s32 objectHandle) {
         }
     }
     for (s32 i = 0; i < 4; i++) {
-        if (FUN_00471818(CPools::ms_pObjectPool, m_anTargettableObjects[i]) == 0) {
+        if (CObjectPool_GetAt(CPools::ms_pObjectPool, m_anTargettableObjects[i]) == 0) {
             m_anTargettableObjects[i] = objectHandle;
             return;
         }
@@ -4138,7 +4138,7 @@ extern "C" void FUN_0023a6d0(void* ped, s32 pedHandle) {
         if (arr[i] == pedHandle) return;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (FUN_00471818(ms_pObjectPool, arr[i]) == 0) {
+        if (CObjectPool_GetAt(ms_pObjectPool, arr[i]) == 0) {
             arr[i] = pedHandle;
             return;
         }

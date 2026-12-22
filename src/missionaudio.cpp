@@ -357,8 +357,8 @@ void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void FUN_004716a8(void*);
 void FUN_00471740(void*, s32);
 void* FUN_00471788(void*, s32);
-void* FUN_004717d0(void*, s32);
-void* FUN_00471818(void*, s32);
+void* CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
+void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
 void FUN_004719a8(const char*, ...);
 s32 FUN_00189078(void*, s32);
 
@@ -970,7 +970,7 @@ s32 CmdSetCharObjLeaveCar(CRunningScript* script) __asm__("FUN_0010be28");
 s32 CmdSetCharObjLeaveCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
-    void* vehicle = FUN_004717d0(ms_pVehiclePool, ScriptParams[1].i);
+    void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
     ped->SetObjective(16, vehicle); // OBJECTIVE_LEAVE_CAR
     return 0;
@@ -985,7 +985,7 @@ s32 CmdSetCharObjEnterCarAsPassenger(CRunningScript* script) __asm__("FUN_0010be
 s32 CmdSetCharObjEnterCarAsPassenger(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
-    void* vehicle = FUN_004717d0(ms_pVehiclePool, ScriptParams[1].i);
+    void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
     ped->SetObjective(17, vehicle); // OBJECTIVE_ENTER_CAR_AS_PASSENGER
     return 0;
@@ -999,7 +999,7 @@ s32 CmdSetCharObjEnterCarAsDriver(CRunningScript* script) __asm__("FUN_0010bf48"
 s32 CmdSetCharObjEnterCarAsDriver(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
-    void* vehicle = FUN_004717d0(ms_pVehiclePool, ScriptParams[1].i);
+    void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
     ped->SetObjective(18, vehicle); // OBJECTIVE_ENTER_CAR_AS_DRIVER
     return 0;
@@ -1013,7 +1013,7 @@ s32 CmdSetCharObjDestroyObject(CRunningScript* script) __asm__("FUN_0010bfd8");
 s32 CmdSetCharObjDestroyObject(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
-    void* object = FUN_00471818(ms_pObjectPool, ScriptParams[1].i);
+    void* object = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
     ped->SetObjective(21, object); // OBJECTIVE_DESTROY_OBJECT
     return 0;
@@ -1027,7 +1027,7 @@ s32 CmdSetCharObjDestroyCar(CRunningScript* script) __asm__("FUN_0010c068");
 s32 CmdSetCharObjDestroyCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
-    void* vehicle = FUN_004717d0(ms_pVehiclePool, ScriptParams[1].i);
+    void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
     ped->SetObjective(22, vehicle); // OBJECTIVE_DESTROY_CAR
     return 0;
@@ -1145,7 +1145,7 @@ s32 CmdSetCharObjFleeCar(CRunningScript* script) __asm__("FUN_0010c490");
 s32 CmdSetCharObjFleeCar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
-    void* vehicle = FUN_004717d0(ms_pVehiclePool, ScriptParams[1].i);
+    void* vehicle = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
     ped->SetObjective(41, vehicle); // OBJECTIVE_FLEE_CAR
     return 0;
@@ -1279,7 +1279,7 @@ s32 ScriptCmd_TryPutCharInCarSeat(u8* script) {
     CVector diff;
     CRunningScript_CollectParameters(script, script + 0x10, 2, ScriptParams);
     CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
-    void* veh = FUN_004717d0(ms_pVehiclePool, ScriptParams[1].i);
+    void* veh = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ScriptParams[0].i = 0;
     if (ped->m_nPedState == 0 && (ped->m_nPedFlags1 & 0x10000) == 0) {
         s32 seat = FUN_003fe038(FUN_003fe718(), veh, &ped->m_vecPos);

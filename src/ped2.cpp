@@ -41,7 +41,7 @@ extern "C" {
     void FUN_001f0d68(void* ped, void* target, u64 run, s32 force, s32 forceDead);
     void FUN_00203a70(u8* ped, s32 time);
     void FUN_001ffc90(u8* ped, s32 modelIdx);
-    s32 FUN_001ffe90(u8* ped, s32 weaponType, s32 ammo, s32 flag);
+    s32 CPed_GiveWeapon(u8* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     s32 FUN_00200148(u8* ped, s32 weaponType);
     void FUN_00200168(u8* ped, s32 slot);
     void FUN_00201ef0(u8* ped);
@@ -255,7 +255,7 @@ extern "C" {
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     u8* FUN_00224f98(void* animMgr, s32 groupId, s32 animId);
     void FUN_001786f8(f32 delta, void* clump, s32 flags, s32 mask);
-    void FUN_0018ece8(void* assoc, void* cb, void* data);
+    void CAnimBlendAssociation_SetFinishCallback(void* assoc, void* cb, void* data) __asm__("FUN_0018ece8");
     void* FUN_00406e88(void* pos);
     s32 FUN_001f1698(void* ped);
     void FUN_002097b8(void* ped);
@@ -334,8 +334,8 @@ extern s32 D_0048A4C0[];
 extern s32 D_0048A638;
 extern s32 D_0048A96C;
 extern s32 D_0048A978;
-extern s32 D_0048A980;
-extern s32 D_0048A984;
+extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
+extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
 extern void* gAnimManager __asm__("D_0048F048");
 extern u8 D_00491E78;
 extern u8 D_004ABBD8;
@@ -3594,11 +3594,11 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
         }
         if (veh->m_bIsAmbulanceOnDuty) {
             veh->m_bIsAmbulanceOnDuty = false;
-            D_0048A980--;
+            CCarCtrl_NumAmbulancesOnDuty--;
         }
         if (veh->m_bIsFireTruckOnDuty) {
             veh->m_bIsFireTruckOnDuty = false;
-            D_0048A984--;
+            CCarCtrl_NumFiretrucksOnDuty--;
         }
         if (ped->m_nPedType == PEDTYPE_COP && FUN_003ea160(veh) != 0) {
             FUN_003ea0e0(veh, 1);
@@ -3841,7 +3841,7 @@ void CPed::ProcessDelayedWeapon() {
         }
         if ((modelId1 == -1 || FUN_003cba78(modelId1) != 0) &&
             (modelId2 == -1 || FUN_003cba78(modelId2) != 0)) {
-            FUN_001ffe90(reinterpret_cast<u8*>(this), m_nDelayedWeapon, m_nDelayedWeaponAmmo, 1);
+            CPed_GiveWeapon(reinterpret_cast<u8*>(this), m_nDelayedWeapon, m_nDelayedWeaponAmmo, 1);
             m_nDelayedWeapon = 0x30;
         }
     }
@@ -3860,7 +3860,7 @@ void FUN_001ffd88(u8* ped) {
             CStreaming_RequestModel(m2, 4, &D_004ABBD8);
         }
         if ((m1 == -1 || FUN_003cba78(m1) != 0) && (m2 == -1 || FUN_003cba78(m2) != 0)) {
-            FUN_001ffe90(ped, *(s32*)(ped + 0x690), *(s32*)(ped + 0x694), 1);
+            CPed_GiveWeapon(ped, *(s32*)(ped + 0x690), *(s32*)(ped + 0x694), 1);
             *(s32*)(ped + 0x690) = 0x30;
         }
     }
@@ -4967,7 +4967,7 @@ void CPed::SetLanding() {
     if (landAssoc == NULL) {
         PedLandCB(NULL, this);
     } else {
-        FUN_0018ece8(landAssoc, (void*)CPed::PedLandCB, this);
+        CAnimBlendAssociation_SetFinishCallback(landAssoc, (void*)CPed::PedLandCB, this);
     }
 }
 extern "C" {
@@ -5059,7 +5059,7 @@ void CPed::SetGetUp() {
     if (m_nWaitState == 0x1C) {
         m_headingRate = 0.0f;
         CAnimBlendAssociation* assoc = BlendAnimation(1000.0f, m_pRwObject, 0, 0x84);
-        FUN_0018ece8(assoc, func_001FDB98 + 8, this);
+        CAnimBlendAssociation_SetFinishCallback(assoc, func_001FDB98 + 8, this);
         return;
     }
     if (GetAnimAssociation(m_pRwObject, 0x79) != NULL) {
@@ -5101,7 +5101,7 @@ void CPed::SetGetUp() {
         assoc->m_fSpeed = 1.0f;
         assoc->m_nFlags = (assoc->m_nFlags & ~ASSOC_REPEAT) | ASSOC_FADEOUTWHENDONE;
     }
-    FUN_0018ece8(assoc, func_001FDB98 + 8, this);
+    CAnimBlendAssociation_SetFinishCallback(assoc, func_001FDB98 + 8, this);
 }
 extern "C" {
 #else

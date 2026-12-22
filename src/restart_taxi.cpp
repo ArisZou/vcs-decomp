@@ -291,7 +291,7 @@ extern "C" {
     void FUN_001b1f60(UnkStream*, void*);
     void FUN_00335298(CBmx*, s32, u8);
     void FUN_002c0988(void*, void*, s32);
-    void FUN_00347e78(f32, f32, f32, f32, f32, f32, CPhysical*);
+    void CPhysical_ApplyTurnForce(f32, f32, f32, f32, f32, f32, CPhysical*) __asm__("FUN_00347e78");
     void FUN_003e9568(CVehicle*, CEntity*);
     extern u8 D_007094E8[];
     extern u8 D_006EDEC0[];
@@ -401,7 +401,7 @@ extern "C" {
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     CAnimBlendAssociation* FUN_00225148(void*, RwObject*, s32, s32, f32);
     void FUN_0018eb70(CAnimBlendAssociation*, f32);
-    void FUN_0018ece8(CAnimBlendAssociation*, void (*)(void*, void*), void*);
+    void CAnimBlendAssociation_SetFinishCallback(CAnimBlendAssociation*, void (*)(void*, void*), void*) __asm__("FUN_0018ece8");
     void CBmx_ApplySprintImpulse(void*, void*) __asm__("FUN_00250a88");
     void CBmx_CalcWheelSuspension(CBmx*, f32*, f32*) __asm__("FUN_00250b68");
     void CBmx_ProcessPedEnterExit(CBmx*, CPed*, s32) __asm__("FUN_00253118");
@@ -2484,7 +2484,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                     const CVectorPad& up = GetUp();
                     const CVectorPad& fwd = GetForward();
                     const CVectorPad& com = CentreOfMass();
-                    FUN_00347e78(force * up.x, force * up.y, force * up.z,
+                    CPhysical_ApplyTurnForce(force * up.x, force * up.y, force * up.z,
                                  com.x + fwd.x,
                                  com.y + fwd.y,
                                  com.z + fwd.z,
@@ -2502,7 +2502,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                     const CVectorPad& up = GetUp();
                     const CVectorPad& fwd = GetForward();
                     const CVectorPad& com = CentreOfMass();
-                    FUN_00347e78(force * up.x, force * up.y, force * up.z,
+                    CPhysical_ApplyTurnForce(force * up.x, force * up.y, force * up.z,
                                  com.x + fwd.x,
                                  com.y + fwd.y,
                                  com.z + fwd.z,
@@ -2524,7 +2524,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                     f32 steerForce = (f32)FUN_002852c0(pad) * (ms_fTimeStep * 0.0078125f) * (m_fTurnMass * 0.002f);
                     const CVectorPad& right = GetRight();
                     const CVectorPad& fwd = GetForward();
-                    FUN_00347e78(steerForce * right.x,
+                    CPhysical_ApplyTurnForce(steerForce * right.x,
                                  steerForce * right.y,
                                  steerForce * right.z,
                                  fwd.x, fwd.y, fwd.z,
@@ -2954,7 +2954,7 @@ void CBmx_ProcessSprint(CBmx* self) {
                 FUN_0018eb70(assoc, 0.06f);
             } else {
                 assoc->m_nFlags |= 1U;
-                FUN_0018ece8(assoc, CBmx_ApplySprintImpulse, self);
+                CAnimBlendAssociation_SetFinishCallback(assoc, CBmx_ApplySprintImpulse, self);
             }
         } else if (assoc != NULL) {
             assoc->m_nFlags |= 5U;
@@ -3412,7 +3412,7 @@ void CBmx::BlowUpCar(CEntity* culprit) {
     f32 turnScale = m_fTurnMass * 0.1f;
     m_fHealth = 0.0f;
     f32 moveScale = m_fTurnMass * 0.01f;
-    FUN_00347e78(turnScale * m_matrix.at.x,
+    CPhysical_ApplyTurnForce(turnScale * m_matrix.at.x,
                  turnScale * m_matrix.at.y,
                  turnScale * m_matrix.at.z,
                  moveScale * m_matrix.right.x,
@@ -3469,11 +3469,11 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 }
                 CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, anim);
                 FUN_00219418(ped, assoc);
-                FUN_0018ece8(FUN_00219438(ped), FUN_002fd098, ped);
+                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd098, ped);
                 return;
             }
         }
-        FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+        CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
         self->BikeFlags64() |= 0x100000000ULL;
         return;
     }
@@ -3486,7 +3486,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             }
             CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
             FUN_00219418(ped, assoc);
-            FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
@@ -3500,7 +3500,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
         }
         CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
         ped->m_pVehicleAnim = assoc;
-        FUN_0018ece8(assoc, FUN_002fd838, ped);
+        CAnimBlendAssociation_SetFinishCallback(assoc, FUN_002fd838, ped);
         target = drv;
     } else if ((u32)(door - 2) < 2) {
         CPed* drv = static_cast<CPed*>(self->m_pDriver);
@@ -3511,7 +3511,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             s32 anim = FUN_00346898(self, door == 2 ? 1 : 0);
             CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
             FUN_00219418(ped, assoc);
-            FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
@@ -3541,7 +3541,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
             FUN_00219418(ped, assoc);
         }
-        FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
+        CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd668, ped);
         target = drv;
         self->m_nGettingInFlags = -1;
     } else {
@@ -3562,7 +3562,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                 FUN_00219418(ped, assoc);
             }
-            FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
         } else {
             f32 spd = sqrtf_ee(self->m_vecFrictionMoveSpeed.x * self->m_vecFrictionMoveSpeed.x
                              + self->m_vecFrictionMoveSpeed.y * self->m_vecFrictionMoveSpeed.y
@@ -3591,7 +3591,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
                 FUN_00219418(ped, assoc);
             }
-            FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
+            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd668, ped);
             target = CVehicle_GetPassenger(self, 0);
             self->m_nGettingInFlags = -1;
         }

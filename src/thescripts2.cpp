@@ -117,7 +117,7 @@ extern "C" {
     extern s32 D_004CD420;
     extern u8 D_004CDA08[];
     extern u8 gPlayers[] __asm__("D_004E4910");
-    extern u8 D_004FF3C8[];
+    extern u8 gUString[] __asm__("D_004FF3C8");
     extern u8 D_0050C150[];
     extern s32 D_0050C950;
     extern s32 D_0050C960[];
@@ -168,7 +168,7 @@ extern "C" {
     void SetMoveState(void*, u32) __asm__("FUN_001ef918");
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     s32 FUN_001ffa80(void*);
-    void FUN_001ffe90(void*, s32, s32, s32);
+    void CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
     void FUN_00206568(void*, u32);
     s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
     void FUN_0020ed50(void*, s32, s32, s32, s32);
@@ -194,7 +194,7 @@ extern "C" {
     s32 FUN_00287678(void*);
     s32 FUN_002a7120(f32, f32, void*, s32);
     void FUN_002a9030(void*, s32, s32, s32, s32, s32, u32, s32);
-    s32 FUN_002af658(s32);
+    s32 MenuPrefs_GetWidescreen(s32) __asm__("FUN_002af658");
     void FUN_002b33a0(void*);
     s32 FUN_002b8ed0(void*, void*, void*, void*, void*, void*, s32);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -226,7 +226,7 @@ extern "C" {
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void FUN_003bc778(void*, s32);
     void FUN_003c2730(void*, void*);
-    void FUN_003c3208(void*);
+    void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     void CStreaming_RequestModel(s16, s32, s32) __asm__("FUN_003cb900");
     void FUN_003dfb58(void*);
     s32 FUN_003e5d88(void*);
@@ -244,7 +244,7 @@ extern "C" {
     void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
-    void FUN_003f4050(void*);
+    void Font_DrawRect(void*) __asm__("FUN_003f4050");
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     void* Text_Get(s32, void*) __asm__("FUN_003fb1a8");
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
@@ -279,8 +279,8 @@ extern "C" {
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void FUN_00470fa8(void);
     void* FUN_00471788(CPool*, s32);
-    void* FUN_004717d0(CPool*, s32);
-    void* FUN_00471818(CPool*, s32);
+    void* CVehiclePool_GetAt(CPool*, s32) __asm__("FUN_004717d0");
+    void* CObjectPool_GetAt(CPool*, s32) __asm__("FUN_00471818");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00472688(f32, f32, f32, void*);
     void* FUN_00472698(s32, s32);
@@ -619,7 +619,7 @@ void LocateCharCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x137 || opcode < 0x135);
     CRunningScript_CollectParameters(script, pIp, is2d ? 5 : 6, ScriptParams);
     u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    CEntity* vehicle = (CEntity*)FUN_004717d0(ms_pVehiclePool, ScriptParams[1]);
+    CEntity* vehicle = (CEntity*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x1 = posEntity->m_matrix.pos.x;
     f32 y1 = posEntity->m_matrix.pos.y;
@@ -683,7 +683,7 @@ void LocateCharObjectCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x2C6 || opcode < 0x2C4);
     CRunningScript_CollectParameters(script, pIp, is2d ? 5 : 6, ScriptParams);
     u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    CEntity* object = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[1]);
+    CEntity* object = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[1]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x1 = posEntity->m_matrix.pos.x;
     f32 y1 = posEntity->m_matrix.pos.y;
@@ -747,7 +747,7 @@ void LocateCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode > 0x103 && opcode < 0x106);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* vehRaw = (u8*)FUN_004717d0(ms_pVehiclePool, ScriptParams[0]);
+    u8* vehRaw = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
     if ((opcode == 0x103 || opcode == 0x105) && FUN_0025ada0(vehRaw, script) == 0) {
         skipCheck = true;
@@ -803,7 +803,7 @@ void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00258000
 void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = (opcode == 0x305);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    CEntity* object = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* object = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     f32 targetX = ScriptParamFloat(1);
     f32 targetY = ScriptParamFloat(2);
     f32 targetZ = 0.0f;
@@ -936,7 +936,7 @@ void CarInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode == 0x54 || opcode == 0x101);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* vehRaw = (u8*)FUN_004717d0(ms_pVehiclePool, ScriptParams[0]);
+    u8* vehRaw = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
     if ((opcode == 0x100 || opcode == 0x101) && FUN_0025ada0(vehRaw, script) == 0) {
         skipCheck = true;
@@ -992,7 +992,7 @@ void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002
 void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = (opcode == 0x308);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    CEntity* object = (CEntity*)FUN_00471818(ms_pObjectPool, ScriptParams[0]);
+    CEntity* object = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
     f32 minZ = 0.0f;
     f32 maxZ = 0.0f;
     f32 x2, y2, drawDebug;
@@ -1324,7 +1324,7 @@ void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002596
 void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = !(opcode > 0x198 && opcode < 0x19C);
     CRunningScript_CollectParameters(script, pIp, is3d ? 6 : 5, ScriptParams);
-    CEntity* vehicle = (CEntity*)FUN_004717d0(ms_pVehiclePool, ScriptParams[1]);
+    CEntity* vehicle = (CEntity*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]);
     f32 targetX = vehicle->m_matrix.pos.x;
     f32 targetY = vehicle->m_matrix.pos.y;
     f32 targetZ = vehicle->m_matrix.pos.z;
@@ -1734,7 +1734,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025a930);
 
 #ifdef NON_MATCHING
 s32 FUN_0025ab70(s32 unk) {
-    u8* veh = (u8*)FUN_004717d0(ms_pVehiclePool, 0);
+    u8* veh = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, 0);
     u8* driver = *(u8**)(veh + 0x384);
     if (driver != NULL && IsPedPlayer(driver) == 0 && *(s32*)(driver + 0x8F4) != 2 && *(s32*)(driver + 0x550) != 6) {
         if (FUN_0011b3f0(FUN_0011b680(), unk, driver) == 0) {
@@ -2201,7 +2201,7 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
             rw[8] = obj0[8]; rw[9] = obj0[9]; rw[10] = obj0[10];
             rw[12] = obj0[12]; rw[13] = obj0[13]; rw[14] = obj0[14];
         }
-        FUN_003c3208(obj0);
+        UpdateRwFrame(obj0);
         *(u64*)(obj0 + 0x3A) = (*(u64*)(obj0 + 0x3A) & ~0x200000000ULL) | 0x800000000ULL;
         *(u64*)(obj0 + 0x12) = (*(u64*)(obj0 + 0x12) & ~0x40000ULL) | 0x40200ULL;
     }
@@ -2235,7 +2235,7 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
             rw[8] = obj1[8]; rw[9] = obj1[9]; rw[10] = obj1[10];
             rw[12] = obj1[12]; rw[13] = obj1[13]; rw[14] = obj1[14];
         }
-        FUN_003c3208(obj1);
+        UpdateRwFrame(obj1);
         *(u64*)(obj1 + 0x3A) = (*(u64*)(obj1 + 0x3A) & ~0x200000000ULL) | 0x800000000ULL;
         *(u64*)(obj1 + 0x12) = (*(u64*)(obj1 + 0x12) & ~0x40000ULL) | 0x40200ULL;
     }
@@ -2270,7 +2270,7 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
             rw[12] = obj2[12]; rw[13] = obj2[13]; rw[14] = obj2[14];
         }
         *(u64*)(obj2 + 0x3A) |= 0x800000000ULL;
-        FUN_003c3208(obj2);
+        UpdateRwFrame(obj2);
         *(u64*)(obj2 + 0x3A) &= ~0x200000000ULL;
         *(u64*)(obj2 + 0x12) = (*(u64*)(obj2 + 0x12) & ~0x40000ULL) | 0x40200ULL;
     }
@@ -2460,7 +2460,7 @@ void FUN_0025cd98(void) {
         RGBA_Make(color, 0x1B, 0x59, 0x82, 0xFF);
         Font_SetColor(color);
         Rect_Set(24.0f, 0.0f, 456.0f, 272.0f, rect);
-        FUN_003f4050(rect);
+        Font_DrawRect(rect);
         if (D_004CD410 < 0) {
             if (D_004CD420 < 0) {
                 if (gTextObject == 0) {
@@ -2472,14 +2472,14 @@ void FUN_0025cd98(void) {
             if (gTextObject == 0) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
-            FUN_003af9b8(Text_Get(gTextObject, D_004CD418), D_004CD420, -1, -1, -1, -1, -1, D_004FF3C8);
+            FUN_003af9b8(Text_Get(gTextObject, D_004CD418), D_004CD420, -1, -1, -1, -1, -1, gUString);
         } else {
             if (gTextObject == 0) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
-            FUN_003af9b8(Text_Get(gTextObject, D_004CD418), D_004CD420, D_004CD410, -1, -1, -1, -1, D_004FF3C8);
+            FUN_003af9b8(Text_Get(gTextObject, D_004CD418), D_004CD420, D_004CD410, -1, -1, -1, -1, gUString);
         }
-        Font_PrintString(D_004FF3C8, 0, 0x8C);
+        Font_PrintString(gUString, 0, 0x8C);
     }
 }
 #else
@@ -2698,7 +2698,7 @@ void FUN_0025d6c8(void) {
     u8* player = (u8*)FindPlayerPed();
     u8* wi = (u8*)GetWeaponInfoForType(0x24);
     s32 slot = *(s32*)(wi + 0x68);
-    FUN_001ffe90(player, 0x24, 1, 1);
+    CPed_GiveWeapon(player, 0x24, 1, 1);
     *(u32*)(slot * 0x1C + player + 0x57C) = 0;
     player[0xCC8] = (u8)slot;
     if (*(s32*)(player + 0x68C) != 0x30) {
@@ -2833,7 +2833,7 @@ void FUN_0025dae0(void) {
                     rw[8] = m[8]; rw[9] = m[9]; rw[10] = m[10];
                     rw[12] = m[12]; rw[13] = m[13]; rw[14] = m[14];
                 }
-                FUN_003c3208(d1);
+                UpdateRwFrame(d1);
             }
             u8* d2 = *(u8**)(g + 0x04);
             if (d2 != NULL) {
@@ -2862,7 +2862,7 @@ void FUN_0025dae0(void) {
                     rw[8] = m[8]; rw[9] = m[9]; rw[10] = m[10];
                     rw[12] = m[12]; rw[13] = m[13]; rw[14] = m[14];
                 }
-                FUN_003c3208(d2);
+                UpdateRwFrame(d2);
             }
         }
     }
@@ -3482,7 +3482,7 @@ void FUN_0025f570(u8* crane) {
         rw[8] = om[8]; rw[9] = om[9]; rw[10] = om[10];
         rw[12] = om[12]; rw[13] = om[13]; rw[14] = om[14];
     }
-    FUN_003c3208(obj);
+    UpdateRwFrame(obj);
     FUN_00260e90(crane);
 }
 #else
@@ -3783,7 +3783,7 @@ void FUN_00260e90(u8* crane) {
         rw[8] = hook[8]; rw[9] = hook[9]; rw[10] = hook[10];
         rw[12] = hook[12]; rw[13] = hook[13]; rw[14] = hook[14];
     }
-    FUN_003c3208(hook);
+    UpdateRwFrame(hook);
     FUN_00347740(hook);
 }
 #else
@@ -4204,7 +4204,7 @@ f32 FUN_00262580(void) {
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    return FUN_002af658(D_0048F3D0) == 0 ? 1.0f : 0.75f;
+    return MenuPrefs_GetWidescreen(D_0048F3D0) == 0 ? 1.0f : 0.75f;
 }
 __asm__(".balign 8\n");
 

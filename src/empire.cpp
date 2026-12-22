@@ -51,7 +51,7 @@ extern "C" {
     extern u8 D_006F4D54;
 
     extern void* gTextObject __asm__("D_0048A2A0");
-    extern u16 D_004FF3C8[];
+    extern u16 gUString[] __asm__("D_004FF3C8");
     extern u16 D_004FF5C8[];
     extern const char D_004B1700[];
     extern f32 D_0072D658[];
@@ -138,7 +138,7 @@ extern "C" {
     void FUN_002edcd8(void* ik, void* outPos, s32 bone);
     s32 FUN_0040d408(void);
     void FUN_0020c468(void* ped);
-    void FUN_003c3208(void* ent);
+    void UpdateRwFrame(void* ent) __asm__("FUN_003c3208");
     void FUN_003c3250(void* ent);
 
     s32 FUN_00285c20(void* pad);
@@ -511,19 +511,19 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
     TEXT_ON_LEFT_GXT("BSTSTU");
 
     switch (BestStuntJump) {
-    case 1:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "INSTUN")); return 0; } counter++; break;
-    case 2:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLINST")); return 0; } counter++; break;
-    case 3:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRINST")); return 0; } counter++; break;
-    case 4:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBINST")); return 0; } counter++; break;
-    case 5:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBFINS")); return 0; } counter++; break;
-    case 6:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBPINS")); return 0; } counter++; break;
-    case 7:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "TRINST")); return 0; } counter++; break;
-    case 8:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLTRST")); return 0; } counter++; break;
-    case 9:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRTRST")); return 0; } counter++; break;
-    case 10: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "QUINST")); return 0; } counter++; break;
-    case 11: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FQUINS")); return 0; } counter++; break;
-    case 12: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PQUINS")); return 0; } counter++; break;
-    default: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "NOSTUC")); return 0; } counter++; break;
+    case 1:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "INSTUN")); return 0; } counter++; break;
+    case 2:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLINST")); return 0; } counter++; break;
+    case 3:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRINST")); return 0; } counter++; break;
+    case 4:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBINST")); return 0; } counter++; break;
+    case 5:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBFINS")); return 0; } counter++; break;
+    case 6:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "DBPINS")); return 0; } counter++; break;
+    case 7:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "TRINST")); return 0; } counter++; break;
+    case 8:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FLTRST")); return 0; } counter++; break;
+    case 9:  if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PRTRST")); return 0; } counter++; break;
+    case 10: if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "QUINST")); return 0; } counter++; break;
+    case 11: if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "FQUINS")); return 0; } counter++; break;
+    case 12: if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "PQUINS")); return 0; } counter++; break;
+    default: if (counter == rowIdx) { gUString[0] = 0; FUN_001a76f8(D_004FF5C8, Text_Get(StatsGetTextTable(), "NOSTUC")); return 0; } counter++; break;
     }
 
     STAT_LINE_2(s32, "NOUNIF", NumberOfUniqueJumpsFound, 0, TotalNumberOfUniqueJumps, 0);
@@ -851,13 +851,13 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
                 FUN_001a7690(buf, space);
             }
         }
-        FUN_001a76f8(D_004FF3C8, buf);
-        FUN_001a7690(D_004FF3C8, Text_Get(StatsGetTextTable(), key));
-        FUN_003fb290(D_004FF3C8);
+        FUN_001a76f8(gUString, buf);
+        FUN_001a7690(gUString, Text_Get(StatsGetTextTable(), key));
+        FUN_003fb290(gUString);
         FUN_001a7660(D_004FF2C8, D_004FF5C8);
     } else {
-        FUN_001a76f8(D_004FF3C8, Text_Get(StatsGetTextTable(), key));
-        FUN_003fb290(D_004FF3C8);
+        FUN_001a76f8(gUString, Text_Get(StatsGetTextTable(), key));
+        FUN_003fb290(gUString);
         FUN_001a7660(D_004FF2C8, D_004FF5C8);
     }
 }
@@ -885,12 +885,12 @@ void CStats::BuildStatLineStr(const char* key1, const char* key2, s32 indent) {
                 FUN_001a7690(buf, space);
             }
         }
-        FUN_001a76f8(D_004FF3C8, buf);
-        FUN_001a7690(D_004FF3C8, Text_Get(StatsGetTextTable(), key1));
-        FUN_003fb290(D_004FF3C8);
+        FUN_001a76f8(gUString, buf);
+        FUN_001a7690(gUString, Text_Get(StatsGetTextTable(), key1));
+        FUN_003fb290(gUString);
     } else {
-        FUN_001a76f8(D_004FF3C8, Text_Get(StatsGetTextTable(), key1));
-        FUN_003fb290(D_004FF3C8);
+        FUN_001a76f8(gUString, Text_Get(StatsGetTextTable(), key1));
+        FUN_003fb290(gUString);
     }
 }
 #else
@@ -2177,7 +2177,7 @@ void CCam::LookLeftRight(s32 dir) {
                 driver->m_pMatrix->pos.y = driver->m_matrix.pos.y;
                 driver->m_pMatrix->pos.z = driver->m_matrix.pos.z;
             }
-            FUN_003c3208(driver);
+            UpdateRwFrame(driver);
             FUN_003c3250(driver);
             FUN_002edcd8(&driver->m_pedIK, &neck, 0x11);
             if (dir == 0) {
