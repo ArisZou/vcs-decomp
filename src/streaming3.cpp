@@ -1260,6 +1260,22 @@ u8 FUN_003cbaf8(s32 idx) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CStreaming_GetStreamIndexType0(s32 idx) __asm__("FUN_003cbb20");
+s32 CStreaming_GetStreamIndexType0(s32 idx) {
+    return FUN_003c66d0(D_00489FF8, idx);
+}
+
+s32 CStreaming_GetStreamIndexType1(s32 idx) __asm__("FUN_003cbb48");
+s32 CStreaming_GetStreamIndexType1(s32 idx) {
+    return FUN_003c66e0(D_00489FF8, idx);
+}
+
+s32 CStreaming_GetStreamIndexType2(s32 idx) __asm__("FUN_003cbb70");
+s32 CStreaming_GetStreamIndexType2(s32 idx) {
+    return FUN_003c66f0(D_00489FF8, idx);
+}
+#else
 s32 FUN_003cbb20(s32 idx) {
     return FUN_003c66d0(D_00489FF8, idx);
 }
@@ -1271,6 +1287,7 @@ s32 FUN_003cbb48(s32 idx) {
 s32 FUN_003cbb70(s32 idx) {
     return FUN_003c66f0(D_00489FF8, idx);
 }
+#endif
 
 void FUN_003cbb98(s32 idx, u32 flags) {
     FUN_003c7ed8(D_00489FF8, FUN_003c66f0(D_00489FF8, idx), flags, NULL);
