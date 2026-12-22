@@ -785,9 +785,21 @@ void FUN_002d1e40(u8* param_1, s32 param_2, CVectorPad* param_3) {
 
 #endif
 
+#ifdef NON_MATCHING
+struct CWeaponByteHolder {
+    u8 m_pad00[0x3E];
+    u8 m_nValue; // 0x3E
+};
+
+void SetWeaponByte(CWeaponByteHolder* obj, u8 value) __asm__("FUN_002d1e68");
+void SetWeaponByte(CWeaponByteHolder* obj, u8 value) {
+    obj->m_nValue = value;
+}
+#else
 void FUN_002d1e68(u8* param_1, u8 param_2) {
     param_1[0x3E] = param_2;
 }
+#endif
 
 #ifdef NON_MATCHING
 struct CWindSource {
@@ -876,9 +888,16 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2178);
 
 void FUN_002d2178(s32, s32);
 
+#ifdef NON_MATCHING
+void ResetWeaponEffects(void) __asm__("FUN_002d21b8");
+void ResetWeaponEffects(void) {
+    FUN_002d2178(1, 0xFFFF);
+}
+#else
 void FUN_002d21b8(void) {
     FUN_002d2178(1, 0xFFFF);
 }
+#endif
 __asm__("nop\nnop\n");
 
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D21E0);
@@ -1234,10 +1253,18 @@ s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3368);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_CallNoArgs(void) __asm__("FUN_002d3450");
+s32 ScriptCmd_CallNoArgs(void) {
+    FUN_002aa820();
+    return 0;
+}
+#else
 s32 FUN_002d3450(void) {
     FUN_002aa820();
     return 0;
 }
+#endif
 
 s32 FUN_002d3470(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
