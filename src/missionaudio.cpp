@@ -1349,9 +1349,16 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ccc0);
  * Zone / Building / Empire Helpers (0x0010cd28 .. 0x0010d668)
  * ================================================================ */
 
+#ifdef NON_MATCHING
+void ClearZoneStreamingFlag(void) __asm__("FUN_0010cd28");
+void ClearZoneStreamingFlag(void) {
+    D_004CD9F0 = 0;
+}
+#else
 void FUN_0010cd28(void) {
     D_004CD9F0 = 0;
 }
+#endif
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010CD38);
 
@@ -1417,11 +1424,29 @@ void ClearZoneBuildings(u32 zoneIndex) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ce80);
 #endif
 
+#ifdef NON_MATCHING
+u8* GetZoneStreamRect(s32 zoneIndex) __asm__("FUN_0010d0a0");
+u8* GetZoneStreamRect(s32 zoneIndex) {
+    return GetZoneSlot(zoneIndex) + 8;
+}
+#else
 u8* FUN_0010d0a0(s32 param_1) {
     return GetZoneSlot(param_1) + 8;
 }
+#endif
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D0F0);
 
+#ifdef NON_MATCHING
+void SetZoneStreamingRect(const f32* rect) __asm__("FUN_0010d100");
+void SetZoneStreamingRect(const f32* rect) {
+    f32* streamRect = (f32*)D_004CD980;
+    D_004CD9F0 = 1;
+    streamRect[0] = rect[0];
+    streamRect[1] = rect[1];
+    streamRect[2] = rect[2];
+    streamRect[3] = rect[3];
+}
+#else
 void FUN_0010d100(f32* param_1) {
     D_004CD9F0 = 1;
     ((f32*)D_004CD980)[0] = param_1[0];
@@ -1429,6 +1454,7 @@ void FUN_0010d100(f32* param_1) {
     ((f32*)D_004CD980)[2] = param_1[2];
     ((f32*)D_004CD980)[3] = param_1[3];
 }
+#endif
 
 #ifdef NON_MATCHING
 void UpdateZoneStreaming(f32* pos) __asm__("FUN_0010d138");
@@ -1446,7 +1472,7 @@ void UpdateZoneStreaming(f32* pos) {
             if (slot != NULL && FUN_0010d598(i) != 0) {
                 void* p = FUN_003cbb20(i);
                 if (FUN_003cba78(p) == 0) {
-                    f32* rect = (f32*)FUN_0010d0a0(i);
+                    f32* rect = (f32*)GetZoneStreamRect(i);
                     f32 x = pos[0];
                     f32 y = pos[1];
                     if (rect[0] <= x && x <= rect[2] && rect[3] <= y && y <= rect[1]) {
