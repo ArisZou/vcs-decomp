@@ -3464,21 +3464,43 @@ void AddLockOnTargetCandidate(f32 maxRange, CWeapon2LockOnPed* shooter, CWeapon2
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7628);
 #endif
 
+#ifdef NON_MATCHING
+void Weapon2_Call18F450(s32 arg) __asm__("FUN_002d7850");
+void Weapon2_Call18F450(s32 arg) {
+    FUN_0018f450(arg, 0, 0);
+}
+#else
 void FUN_002d7850(s32 param_1) {
     FUN_0018f450(param_1, 0, 0);
 }
+#endif
 
+#ifdef NON_MATCHING
+bool Weapon2_IsActive18EE48(void) __asm__("FUN_002d7870");
+bool Weapon2_IsActive18EE48(void) {
+    return FUN_0018ee48() != 0;
+}
+#else
 bool FUN_002d7870(void) {
     return FUN_0018ee48() != 0;
 }
+#endif
 
 s32 FUN_002d78e0(s32 param_1, s32 param_2);
 
+#ifdef NON_MATCHING
+s32 RsEventHandlerCase1(s32 param) __asm__("FUN_002d7890");
+s32 RsEventHandlerCase1(s32 param) {
+    FUN_002d78e0(2, param);
+    return 1;
+}
+#else
 s32 FUN_002d7890(s32 param_1) {
     FUN_002d78e0(2, param_1);
     return 1;
 }
 __asm__("nop\n");
+#endif
 
 bool FUN_002d78b8(s32 param_1) {
     return FUN_0045d41c(param_1, D_004B2C30) == 0;
@@ -3516,7 +3538,7 @@ s32 RsEventHandler(s32 event, s32 param) {
     if (result == 2) {
         switch (event) {
         case 1:
-            return FUN_002d7890(param) != 0;
+            return RsEventHandlerCase1(param) != 0;
         case 3:
             return result;
         case 8:
