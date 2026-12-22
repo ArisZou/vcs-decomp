@@ -63,6 +63,8 @@ static inline f32 fast_sqrtf(f32 x) {
 }
 #define sqrtf fast_sqrtf
 
+struct CRope;
+
 extern "C" {
     extern s32 D_00481960;
     extern s32 D_00481CD4;
@@ -706,7 +708,7 @@ extern "C" {
     f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     f32 Tan(f32 a) __asm__("FUN_0044a3c0");
     f32 FUN_0044a8e8(f32 a, f32 b);
-    f32 PowF(f32 a) __asm__("FUN_0044aa28");
+    f32 PowF(f32 a, f32 b) __asm__("FUN_0044aa28");
     void FUN_0044e480(...);
     u64 FUN_0044ed60(...);
     u64 MemCpy(...) __asm__("FUN_0045ce10");
@@ -1322,12 +1324,12 @@ extern "C" {
     void CRopes_Update(void) __asm__("FUN_00225b38");
     void FUN_00225b90(u64 _a0 = 0, u64 _a1 = 0);
     void CRopes_Render(void) __asm__("FUN_00225b90");
-    u32 * FUN_00225be8(s32 param_1 = 0);
-    u32 FUN_00225c20(s32 param_1 = 0, u32 param_2 = 0, u32 * param_3 = 0, u32 param_4 = 0, s64 param_5 = 0);
-    void FUN_00225e70(s32 param_1 = 0, u32 * param_2 = 0);
-    u32 FUN_00225ed0(f32 param_1 = 0, s32 param_2 = 0, f32 * param_3 = 0);
-    u64 FUN_00226000(u64 param_1 = 0);
-    void FUN_00226060(u64 param_1 = 0);
+    CRope* CRopes_FindRopeById(u32 id = 0) __asm__("FUN_00225be8");
+    u32 CRopes_RegisterRope(u32 id = 0, u32 ropeType = 0, const CVectorPad* pos = 0, u32 unk = 0, s64 setUpdateTimer = 0) __asm__("FUN_00225c20");
+    void CRopes_SetSpeedOfTopNode(u32 id = 0, const CVectorPad* speed = 0) __asm__("FUN_00225e70");
+    u32 CRopes_FindCoorsAlongRope(f32 t = 0, u32 id = 0, CVectorPad* coors = 0) __asm__("FUN_00225ed0");
+    CRope* CRope_ClearEntityRefs(CRope* rope = 0) __asm__("FUN_00226000");
+    void CRope_Update(CRope* rope = 0) __asm__("FUN_00226060");
     void FUN_00226360(u64 param_1 = 0);
     void FUN_00227008(u32 * param_1 = 0);
     void FUN_00227348(s32 param_1 = 0);
@@ -9761,10 +9763,21 @@ struct CRopeParam {
 };
 
 struct CRope {
-  s32 m_nType;          // 0x00
-  u32 m_bActive;        // 0x04
-  u32 m_bWasRegistered; // 0x08
-  u8 m_pad0C[0x434];    // 0x0C..0x43F
+  s32 m_nType;             // 0x00
+  u32 m_bActive;           // 0x04
+  u32 m_bWasRegistered;    // 0x08
+  u32 m_unk;               // 0x0C
+  u32 m_nId;               // 0x10
+  u32 m_nUpdateTimer;      // 0x14
+  u8 m_pad18[0x08];        // 0x18..0x1F
+  CVectorPad m_pos[32];    // 0x20..0x21F
+  CVectorPad m_speed[32];  // 0x220..0x41F
+  u32 m_nOwner;            // 0x420
+  u32 m_pEntity;           // 0x424
+  u32 m_pSecondaryEntity;  // 0x428
+  u32 m_nUnk42C;           // 0x42C
+  f32 m_fUnk430;           // 0x430
+  u8 m_pad434[0x0C];       // 0x434..0x43F
 };
 
 extern "C" {
@@ -9834,7 +9847,7 @@ void CRopes_Update(void)
   CRope* ropeEnd = rope + 8;
   do {
     if (rope->m_bActive != 0) {
-      FUN_00226060(reinterpret_cast<u64>(rope));
+      CRope_Update(rope);
     }
     rope++;
   } while (rope < ropeEnd);
@@ -9858,294 +9871,153 @@ void CRopes_Render(void)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225b90);
 #endif
 #ifdef NON_MATCHING
-u32 * FUN_00225be8(s32 param_1)
+CRope* CRopes_FindRopeById(u32 id)
 {
-  s32 iVar1;
-  u32 *puVar2;
-  
-  puVar2 = D_00505C00;
-  iVar1 = D_00505C10;
-  while( true ) {
-    if (iVar1 == param_1) {
-      return puVar2;
+  for (s32 i = 0; i < 8; i++) {
+    CRope* rope = &CRopes_aRopes[i];
+    if (rope->m_nId == id) {
+      return rope;
     }
-    if (0x507dff < (s32)(puVar2 + 0x110)) break;
-    iVar1 = puVar2[0x114];
-    puVar2 = puVar2 + 0x110;
   }
-  return (u32 *)0x0;
+  return NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225be8);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00225c20(s32 param_1, u32 param_2, u32 * param_3, u32 param_4, s64 param_5)
+u32 CRopes_RegisterRope(u32 id, u32 ropeType, const CVectorPad* pos, u32 unk, s64 setUpdateTimer)
 {
-  s32 iVar1;
-  s32 iVar2;
-  f32 *pfVar3;
-  s32 iVar4;
-  u32 *puVar5;
-  u32 uVar6;
-  u32 uVar7;
-  f32 fVar8;
-  f32 fVar9;
-  f32 fStack_54;
-  
-  iVar2 = D_00505C04;
-  puVar5 = D_00505C00;
-  while ((iVar2 == 0 || (puVar5[4] != param_1))) {
-    if (0x507dff < (s32)(puVar5 + 0x110)) {
-      iVar2 = 0;
-      puVar5 = D_00505C00;
-      iVar4 = 0;
-      while (iVar2 = iVar2 + 1, puVar5[1] != 0) {
-        puVar5 = puVar5 + 0x110;
-        iVar4 = iVar4 + 0x440;
-        if (7 < iVar2) {
-          return 0;
-        }
-      }
-      puVar5[4] = param_1;
-      *puVar5 = param_2;
-      puVar5[8] = *param_3;
-      puVar5[9] = param_3[1];
-      puVar5[10] = param_3[2];
-      uVar7 = param_3[3];
-      puVar5[0x108] = param_4;
-      puVar5[0xb] = uVar7;
-      FUN_002276a8((s32)puVar5);
-      if (param_5 == 0) {
-        puVar5[5] = 0;
-      }
-      else {
-        puVar5[5] = m_snTimeInMilliseconds + 20000;
-      }
-      uVar6 = 1;
-      iVar2 = 0x10;
-      pfVar3 = (f32 *)(&D_00505C30 + iVar4);
-      do {
-        fVar8 = (f32)FUN_00225af0(*(u32 *)((s32)D_00505C00 + iVar4));
-        if ((uVar6 & 1) == 0) {
-          fVar9 = pfVar3[-3];
-          fVar8 = pfVar3[-4] - fVar8 * 0.03125f;
-        }
-        else {
-          fVar9 = pfVar3[-3];
-          fVar8 = pfVar3[-4] + fVar8 * 0.03125f;
-        }
-        pfVar3[1] = fVar9;
-        *pfVar3 = fVar8;
-        pfVar3[2] = pfVar3[-2];
-        pfVar3[3] = fStack_54;
-        iVar1 = iVar2 + iVar4;
-        uVar6 = uVar6 + 1;
-        *(u32 *)(iVar1 + 0x505e20) = 0;
-        pfVar3 = pfVar3 + 4;
-        iVar2 = iVar2 + 0x10;
-        *(u32 *)(iVar1 + 0x505e24) = 0;
-        *(u32 *)(iVar1 + 0x505e28) = 0;
-        *(f32 *)(iVar1 + 0x505e2c) = fStack_54;
-      } while ((s32)uVar6 < 0x20);
-      puVar5[1] = 1;
-LAB_00225e20:
-      FUN_00227560(puVar5);
+  for (s32 i = 0; i < 8; i++) {
+    CRope* rope = &CRopes_aRopes[i];
+    if (rope->m_bActive != 0 && rope->m_nId == id) {
+      rope->m_pos[0] = *pos;
+      rope->m_speed[0] = CVectorPad(0.0f, 0.0f, 0.0f);
+      rope->m_bWasRegistered = 1;
+      FUN_00227560((u32*)rope);
       return 1;
     }
-    iVar2 = puVar5[0x111];
-    puVar5 = puVar5 + 0x110;
   }
-  puVar5[8] = *param_3;
-  puVar5[9] = param_3[1];
-  puVar5[10] = param_3[2];
-  uVar7 = param_3[3];
-  puVar5[0x88] = 0;
-  puVar5[0xb] = uVar7;
-  puVar5[0x8a] = 0;
-  *(f32*)&puVar5[0x8b] = fStack_54;
-  puVar5[2] = 1;
-  puVar5[0x89] = 0;
-  goto LAB_00225e20;
+
+  for (s32 i = 0; i < 8; i++) {
+    CRope* rope = &CRopes_aRopes[i];
+    if (rope->m_bActive == 0) {
+      rope->m_nId = id;
+      rope->m_nType = ropeType;
+      rope->m_pos[0] = *pos;
+      rope->m_nOwner = unk;
+      FUN_002276a8((s32)rope);
+      if (setUpdateTimer != 0) {
+        rope->m_nUpdateTimer = m_snTimeInMilliseconds + 20000;
+      } else {
+        rope->m_nUpdateTimer = 0;
+      }
+
+      f32 delta = GetRopeNodeSpacing(rope->m_nType) * 0.03125f;
+      for (s32 j = 1; j < 32; j++) {
+        rope->m_pos[j] = rope->m_pos[j - 1];
+        if ((j & 1) != 0) {
+          rope->m_pos[j].x += delta;
+        } else {
+          rope->m_pos[j].x -= delta;
+        }
+        rope->m_speed[j] = CVectorPad(0.0f, 0.0f, 0.0f);
+      }
+      rope->m_bActive = 1;
+      FUN_00227560((u32*)rope);
+      return 1;
+    }
+  }
+  return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225c20);
 #endif
 #ifdef NON_MATCHING
-void FUN_00225e70(s32 param_1, u32 * param_2)
+void CRopes_SetSpeedOfTopNode(u32 id, const CVectorPad* speed)
 {
-  s32 iVar1;
-  u32 *puVar2;
-  
-  puVar2 = D_00505C00;
-  iVar1 = D_00505C04;
-  while ((iVar1 == 0 || (puVar2[4] != param_1))) {
-    if (0x507dff < (s32)(puVar2 + 0x110)) {
+  for (s32 i = 0; i < 8; i++) {
+    CRope* rope = &CRopes_aRopes[i];
+    if (rope->m_bActive != 0 && rope->m_nId == id) {
+      rope->m_speed[0] = *speed;
       return;
     }
-    iVar1 = puVar2[0x111];
-    puVar2 = puVar2 + 0x110;
   }
-  puVar2[0x88] = *param_2;
-  puVar2[0x89] = param_2[1];
-  puVar2[0x8a] = param_2[2];
-  puVar2[0x8b] = param_2[3];
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225e70);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00225ed0(f32 param_1, s32 param_2, f32 * param_3)
+u32 CRopes_FindCoorsAlongRope(f32 t, u32 id, CVectorPad* coors)
 {
-  u32 *puVar1;
-  s32 iVar2;
-  s32 iVar3;
-  f32 fVar4;
-  s32 iVar5;
-  f32 fVar6;
-  f32 fVar7;
-  f32 fVar8;
-  f32 fVar9;
-  f32 fVar10;
-  f32 fVar11;
-  f32 fVar12;
-  f32 fStack_24;
-  
-  puVar1 = D_00505C00;
-  iVar3 = 0;
-  while ((puVar1[1] == 0 || (puVar1[4] != param_2))) {
-    puVar1 = puVar1 + 0x110;
-    iVar3 = iVar3 + 0x440;
-    if (0x507dff < (s32)puVar1) {
-      return 0;
+  for (s32 i = 0; i < 8; i++) {
+    CRope* rope = &CRopes_aRopes[i];
+    if (rope->m_bActive != 0 && rope->m_nId == id) {
+      if (t < 0.0f) {
+        t = 0.0f;
+      } else if (t >= 0.999f) {
+        t = 0.999f;
+      }
+
+      f32 scaled = t * 31.0f;
+      s32 node = (s32)scaled;
+      f32 frac = scaled - (f32)node;
+      f32 oneMinusFrac = 1.0f - frac;
+      const CVectorPad& p0 = rope->m_pos[node];
+      const CVectorPad& p1 = rope->m_pos[node + 1];
+      coors->x = oneMinusFrac * p0.x + frac * p1.x;
+      coors->y = oneMinusFrac * p0.y + frac * p1.y;
+      coors->z = oneMinusFrac * p0.z + frac * p1.z;
+      coors->pad = 0.0f;
+      return 1;
     }
   }
-  param_1 = (f32)((s32)param_1 * (u32)(0.0f < param_1));
-  fVar8 = (f32)((s32)param_1 * (u32)(param_1 < 0.999f) | (u32)(param_1 >= 0.999f) * 0x3f7fbe77) *
-          31.0f;
-  iVar5 = (s32)fVar8;
-  iVar2 = iVar5 * 0x10 + iVar3;
-  fVar8 = fVar8 - (f32)iVar5;
-  fVar10 = *(f32 *)((s32)&D_00505C28 + iVar2);
-  fVar11 = *(f32 *)((s32)&D_00505C20 + iVar2);
-  iVar3 = (iVar5 + 1) * 0x10 + iVar3;
-  fVar6 = *(f32 *)((s32)&D_00505C24 + iVar2);
-  fVar4 = 1.0f - fVar8;
-  fVar7 = *(f32 *)((s32)&D_00505C28 + iVar3);
-  fVar9 = *(f32 *)((s32)&D_00505C20 + iVar3);
-  fVar12 = *(f32 *)((s32)&D_00505C24 + iVar3);
-  param_3[3] = fStack_24;
-  param_3[2] = fVar4 * fVar10 + fVar8 * fVar7;
-  *param_3 = fVar4 * fVar11 + fVar8 * fVar9;
-  param_3[1] = fVar4 * fVar6 + fVar8 * fVar12;
-  return 1;
+  return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225ed0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00226000(u64 param_1)
+CRope* CRope_ClearEntityRefs(CRope* rope)
 {
-  bool bVar1;
-  s32 iVar2;
-  
-  iVar2 = 0x1e;
-  do {
-    bVar1 = iVar2 != -1;
-    iVar2 = iVar2 + -1;
-  } while (bVar1);
-  iVar2 = 0x1e;
-  do {
-    bVar1 = iVar2 != -1;
-    iVar2 = iVar2 + -1;
-  } while (bVar1);
-  *(u32 *)((s32)param_1 + 0x424) = 0;
-  *(u32 *)((s32)param_1 + 0x428) = 0;
-  return param_1;
+  rope->m_pEntity = 0;
+  rope->m_pSecondaryEntity = 0;
+  return rope;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00226000);
 #endif
 #ifdef NON_MATCHING
-void FUN_00226060(u64 param_1)
+void CRope_Update(CRope* rope)
 {
-  f32 *pfVar1;
-  s32 *piVar2;
-  s32 iVar3;
-  f32 fVar4;
-  f32 fVar5;
-  f32 fVar6;
-  f32 fVar7;
-  f32 fVar8;
-  f32 fVar9;
-  f32 fVar10;
-  f32 fVar11;
-  f32 fStack_74;
-  
-  if (0.0f < ms_fTimeStep) {
-    fVar5 = (f32)PowF(0.85f);
-    piVar2 = (s32 *)param_1;
-    if ((piVar2[2] == 0) && ((u32)piVar2[5] < m_snTimeInMilliseconds)) {
-      piVar2[0x8a] = (s32)((f32)piVar2[0x8a] - ms_fTimeStep * 0.0015f);
-      fVar6 = ms_fTimeStep * (f32)piVar2[0x8a];
-      fVar4 = ms_fTimeStep * (f32)piVar2[0x89];
-      piVar2[8] = (s32)((f32)piVar2[8] + ms_fTimeStep * (f32)piVar2[0x88]);
-      piVar2[9] = (s32)((f32)piVar2[9] + fVar4);
-      piVar2[10] = (s32)((f32)piVar2[10] + fVar6);
-    }
-    pfVar1 = (f32 *)(piVar2 + 0xc);
-    iVar3 = 0x1e;
-    do {
-      iVar3 = iVar3 + -1;
-      fVar4 = *pfVar1;
-      fVar9 = ms_fTimeStep * pfVar1[0x81];
-      fVar11 = pfVar1[2];
-      fVar10 = pfVar1[1];
-      fVar6 = fVar11 + fVar5 * ms_fTimeStep * pfVar1[0x82];
-      *pfVar1 = fVar4 + fVar5 * ms_fTimeStep * pfVar1[0x80];
-      pfVar1[1] = fVar10 + fVar5 * fVar9;
-      pfVar1[2] = fVar6;
-      pfVar1[2] = fVar6 - ms_fTimeStep * 0.05f;
-      fVar9 = (f32)FUN_00225af0(*piVar2);
-      fVar8 = *pfVar1 - pfVar1[-4];
-      fVar7 = pfVar1[1] - pfVar1[-3];
-      fVar6 = pfVar1[2] - pfVar1[-2];
-      pfVar1[3] = fStack_74;
-      fVar9 = (fVar9 * 0.03125f) / sqrtf(fVar8 * fVar8 + fVar7 * fVar7 + fVar6 * fVar6);
-      fVar6 = pfVar1[-2] + fVar9 * fVar6;
-      fVar8 = pfVar1[-4] + fVar9 * fVar8;
-      fVar7 = pfVar1[-3] + fVar9 * fVar7;
-      pfVar1[2] = fVar6;
-      *pfVar1 = fVar8;
-      pfVar1[1] = fVar7;
-      fVar9 = 1.0f / ms_fTimeStep;
-      pfVar1[0x83] = fStack_74;
-      pfVar1[0x82] = fVar9 * (fVar6 - fVar11);
-      pfVar1[0x80] = fVar9 * (fVar8 - fVar4);
-      pfVar1[0x81] = fVar9 * (fVar7 - fVar10);
-      pfVar1 = pfVar1 + 4;
-    } while (-1 < iVar3);
-    if (*piVar2 < 2) {
-      iVar3 = piVar2[2];
-    }
-    else {
-      FUN_00226360(param_1);
-      iVar3 = piVar2[2];
-    }
-    if (iVar3 == 0) {
-      if ((f32)piVar2[10] < 0.0f) {
-        FUN_00227700((u32*)param_1);
-        piVar2[2] = 0;
-      }
-      else {
-        piVar2[2] = 0;
-      }
-    }
-    else {
-      piVar2[2] = 0;
-    }
+  if (ms_fTimeStep <= 0.0f) {
+    return;
   }
-  return;
+
+  f32 step = PowF(0.85f, ms_fTimeStep);
+  if (rope->m_bWasRegistered == 0 && rope->m_nUpdateTimer < (u32)m_snTimeInMilliseconds) {
+    rope->m_speed[0].z -= 0.0015f * ms_fTimeStep;
+    rope->m_pos[0] += rope->m_speed[0] * ms_fTimeStep;
+  }
+
+  for (s32 i = 1; i < 32; i++) {
+    CVectorPad prevPos = rope->m_pos[i];
+    rope->m_pos[i] += rope->m_speed[i] * step * ms_fTimeStep;
+    rope->m_pos[i].z -= 0.05f * ms_fTimeStep;
+
+    CVectorPad dist = rope->m_pos[i] - rope->m_pos[i - 1];
+    f32 spacing = GetRopeNodeSpacing(rope->m_nType) * 0.03125f;
+    f32 scale = spacing / sqrtf(dist.x * dist.x + dist.y * dist.y + dist.z * dist.z);
+    rope->m_pos[i] = rope->m_pos[i - 1] + dist * scale;
+    rope->m_speed[i] = (rope->m_pos[i] - prevPos) * (1.0f / ms_fTimeStep);
+  }
+
+  if (rope->m_nType >= 2) {
+    FUN_00226360(reinterpret_cast<u64>(rope));
+  }
+  if (rope->m_bWasRegistered == 0 && rope->m_pos[0].z < 0.0f) {
+    FUN_00227700((u32*)rope);
+  }
+  rope->m_bWasRegistered = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00226060);
@@ -10724,7 +10596,7 @@ u32 FUN_00227448(u64 param_1)
     uStack_2c = puVar3[1];
     uStack_28 = puVar3[2];
     uStack_24 = puVar3[3];
-    lVar2 = FUN_00225c20(D_00486F50 + 100,1,(u32*)&uStack_30,0,1);
+    lVar2 = CRopes_RegisterRope(D_00486F50 + 100, 1, (CVectorPad*)&uStack_30, 0, 1);
     if (lVar2 != 0) {
       iVar1 = FUN_002b2908(6,3,param_1,0,1);
       *(u32 *)(iVar1 + 0x930) = 1;
@@ -11122,7 +10994,7 @@ void FUN_00228328(s64 param_1, s64 param_2)
     puVar1 = D_00505C00;
     do {
       iVar2 = iVar2 + -1;
-      FUN_00226000((u64)puVar1);
+      CRope_ClearEntityRefs(reinterpret_cast<CRope*>(puVar1));
       puVar1 = puVar1 + 0x110;
     } while (iVar2 != -1);
   }
