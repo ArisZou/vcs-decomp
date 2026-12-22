@@ -2688,6 +2688,25 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b18);
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b38);
 #endif
 
+#ifdef NON_MATCHING
+s16 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
+s16 WaterLevel_GetDisplayXOffset(void) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
+    return mode->xOffset;
+}
+
+s16 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
+s16 WaterLevel_GetDisplayWidth(void) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
+    return mode->width;
+}
+
+s16 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
+s16 WaterLevel_GetDisplayHeight(void) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
+    return mode->height;
+}
+#else
 extern "C" s16 FUN_00370b60(void) {
     return *(s16*)(D_00488E88 + 0x4C);
 }
@@ -2699,6 +2718,7 @@ extern "C" s16 FUN_00370b70(void) {
 extern "C" s16 FUN_00370b80(void) {
     return *(s16*)(D_00488E88 + 0x5C);
 }
+#endif
 
 extern "C" s16 FUN_00370b90(void) {
     return *(s16*)(D_00488E88 + 0x58);
