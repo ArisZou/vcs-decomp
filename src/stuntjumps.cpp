@@ -6164,6 +6164,30 @@ u32 FUN_00276528(s32 mgr, s32 port, s32* out) {
 }
 #endif
 
+#ifdef NON_MATCHING
+u32 MemoryCard_ChangeToRoot(McManager* cardMgr, s32 port, s32* outResult) __asm__("FUN_002765b8");
+u32 MemoryCard_ChangeToRoot(McManager* cardMgr, s32 port, s32* outResult) {
+    const s32 kMcOk = 0x1b;
+    const s32 kMcNoFormat = 1;
+    const s32 kMcCmdChdir = 0x12;
+
+    s32 cmd[4];
+    *outResult = 0;
+    cmd[0] = kMcCmdChdir;
+    FUN_004508c8(port, 0, D_004B01D8);
+    FUN_0044fe80(0, cmd, outResult);
+    if (*outResult >= 0) {
+        cardMgr->status = kMcOk;
+        return 1;
+    }
+    if (*outResult == -2) {
+        cardMgr->status = kMcNoFormat;
+        return 0;
+    }
+    cardMgr->status = 0;
+    return 0;
+}
+#else
 u32 FUN_002765b8(s32 mgr, s32 port, s32* out) {
     s32 buf[4];
     *out = 0;
@@ -6181,13 +6205,24 @@ u32 FUN_002765b8(s32 mgr, s32 port, s32* out) {
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+u32 MemoryCard_HasRootDir(McManager* cardMgr, s32 port) __asm__("FUN_00276648");
+u32 MemoryCard_HasRootDir(McManager* cardMgr, s32 port) {
+    s32 result[4];
+    result[0] = 0;
+    MemoryCard_ChangeToRoot(cardMgr, port, result);
+    return result[0] > 0;
+}
+#else
 u32 FUN_00276648(void* mgr, s32 port) {
     s32 cnt[4];
     cnt[0] = 0;
     FUN_002765b8((s32)mgr, port, cnt);
     return cnt[0] > 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 struct McSaveDirEntry {
@@ -6241,9 +6276,16 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276670);
 #endif
 
+#ifdef NON_MATCHING
+s32 MemoryCard_GetSaveState(void) __asm__("FUN_002767f0");
+s32 MemoryCard_GetSaveState(void) {
+    return D_00489F20;
+}
+#else
 s32 FUN_002767f0(void) {
     return D_00489F20;
 }
+#endif
 
 #ifdef NON_MATCHING
 u32 MemoryCard_CreateSaveDir(void* mgr, s32 slot, u32 saveSlot, s32* outFd) __asm__("FUN_00276800");
