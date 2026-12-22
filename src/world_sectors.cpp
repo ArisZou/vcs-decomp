@@ -994,18 +994,46 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b3a8);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" s32 WorldSectors_GetEntryAddr(WorldSectors* ws, s32 index) __asm__("FUN_0023b810");
+extern "C" s32 WorldSectors_GetEntryAddr(WorldSectors* ws, s32 index) {
+    s32 base = *static_cast<s32*>(ws->m_pWorld);
+    return base + index * 0xc;
+}
+extern "C" int FUN_0023b810(void* p, int index);
+#else
 extern "C" int FUN_0023b810(void* p, int index) {
     return **(int**)((u8*)p + 0x1c) + index * 0xc;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" s32 WorldSectors_Identity(WorldSectors* ws, s32 value) __asm__("FUN_0023b828");
+extern "C" s32 WorldSectors_Identity(WorldSectors* ws, s32 value) {
+    (void)ws;
+    return value;
+}
+extern "C" int FUN_0023b828(void* p, int value);
+#else
 extern "C" int FUN_0023b828(void* p, int value) {
     return value;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void WorldSectors_PushQueue(WorldSectors* ws, u32 value) __asm__("FUN_0023b830");
+extern "C" void WorldSectors_PushQueue(WorldSectors* ws, u32 value) {
+    u32* queue = static_cast<u32*>(ws->m_pQueue);
+    queue[ws->m_queueHead2] = value;
+    ws->m_queueHead2 = (ws->m_queueHead2 + 1) & static_cast<u32>(ws->m_queueSize - 1);
+}
+extern "C" void FUN_0023b830(void* p, u32 value);
+#else
 extern "C" void FUN_0023b830(void* p, u32 value) {
     *(u32*)(*(u32*)((u8*)p + 0x5ac) + *(u32*)((u8*)p + 0x5bc) * 4) = value;
     *(u32*)((u8*)p + 0x5bc) = (*(u32*)((u8*)p + 0x5bc) + 1) & (*(u32*)((u8*)p + 0x5c0) - 1);
 }
+#endif
 
 #ifdef NON_MATCHING
 void WorldSectors_Reset(WorldSectors* ws) {
