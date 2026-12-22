@@ -2168,10 +2168,29 @@ void FUN_0010e2c8(u8* param_1, u8 param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void SetMasterVolume(u8* audioState, u8 volume) __asm__("FUN_0010e2d0");
+void SetMasterVolume(u8* audioState, u8 volume) {
+    audioState[7] = volume;
+}
+#else
 void FUN_0010e2d0(u8* param_1, u8 param_2) {
     param_1[7] = param_2;
 }
+#endif
 
+#ifdef NON_MATCHING
+u8 GetEffectiveMasterVolume(u8* audioState) __asm__("FUN_0010e2d8");
+u8 GetEffectiveMasterVolume(u8* audioState) {
+    if (FUN_003b5130(FUN_00471400()) != 0) {
+        return 0x7f;
+    }
+    if (audioState[8] < 0x7f) {
+        return audioState[8];
+    }
+    return audioState[7];
+}
+#else
 u8 FUN_0010e2d8(u8* param_1) {
     if (FUN_003b5130(FUN_00471400()) != 0) {
         return 0x7f;
@@ -2181,10 +2200,18 @@ u8 FUN_0010e2d8(u8* param_1) {
     }
     return param_1[7];
 }
+#endif
 
+#ifdef NON_MATCHING
+void SetFadeVolume(u8* audioState, u8 volume) __asm__("FUN_0010e320");
+void SetFadeVolume(u8* audioState, u8 volume) {
+    audioState[8] = volume;
+}
+#else
 void FUN_0010e320(u8* param_1, u8 param_2) {
     param_1[8] = param_2;
 }
+#endif
 
 void FUN_0010e328(void* param_1, s32 param_2, s32 param_3, u32 param_4, s32 param_5, s32 param_6) {
     (void)param_1;
