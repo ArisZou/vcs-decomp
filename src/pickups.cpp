@@ -153,8 +153,8 @@ extern "C" {
     s32 FUN_003fb4a0(void* modelInfo);
     void FUN_0018fa50(CEntity* ent, s32 arg);
     s32 CPickups_GenerateNewOne(CVectorPad* pos, u32 model, u8 type, s32 quantity, s32 rate, s32 highPriority, s32 textKey) __asm__("FUN_001ddb38");
-    u32 FUN_001ddfc8(s32 weaponType);
-    s32 FUN_001ddfe8(s32 model);
+    u32 CPickups_ModelForWeapon(s32 weaponType) __asm__("FUN_001ddfc8");
+    s32 CPickups_WeaponForModel(s32 model) __asm__("FUN_001ddfe8");
     void FUN_001df590(CPickup* pickup);
     void FUN_001e2e78(s32 a, s32 b);
     s32 FUN_004760e8(CPool* pool);
@@ -263,7 +263,7 @@ extern "C" {
     void CPickups_Update(void) __asm__("FUN_001dd978");
     s32 FUN_001dde40(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity, s32 unk5, s32 unk6);
     s32 CPickups_TryToMerge_WeaponType(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity) __asm__("FUN_001dded0");
-    s32 FUN_001de078(s32 pickupId);
+    s32 CPickups_IsPickUpPickedUp(s32 pickupId) __asm__("FUN_001de078");
     void CPickups_RemovePickUp(s32 pickupIndex) __asm__("FUN_001de0b8");
     s32 CPickups_ClearPowerUpPickups(void) __asm__("FUN_001de198");
     s32 CPickups_IsPlayerNearPickup(f32 rangeSq, const CVectorPad* pos) __asm__("FUN_001decd0");
@@ -430,13 +430,13 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001ddb38);
 
 s32 FUN_001dde40(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity, s32 unk5, s32 unk6) {
     CVectorPad localPos = *pos;
-    u32 model = FUN_001ddfc8(weaponType);
+    u32 model = CPickups_ModelForWeapon(weaponType);
     return CPickups_GenerateNewOne(&localPos, model, type, quantity, 0, unk5, unk6);
 }
 
 #ifdef NON_MATCHING
 s32 CPickups_TryToMerge_WeaponType(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity) {
-    u32 model = FUN_001ddfc8(weaponType);
+    u32 model = CPickups_ModelForWeapon(weaponType);
     for (s32 i = 0; i < 336; i++) {
         CPickup& pickup = D_004EA740[i];
         if (pickup.m_eType == type && pickup.m_eModelIndex == model) {
@@ -457,11 +457,36 @@ s32 CPickups_TryToMerge_WeaponType(CVectorPad* pos, s32 weaponType, u8 type, s32
 INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001dded0);
 #endif
 
+#ifdef NON_MATCHING
+u32 CPickups_ModelForWeapon(s32 weaponType) {
+    return (u32)GetWeaponInfoForType(weaponType)->m_nModelId;
+}
+#else
+extern "C" {
 u32 FUN_001ddfc8(s32 weaponType) {
     u8* info = FUN_00407120(weaponType);
     return *(u32*)(info + 0x60);
 }
+}
+#endif
 
+#ifdef NON_MATCHING
+s32 CPickups_WeaponForModel(s32 model) {
+    if (model == gpModelIndices->m_nPickupBodyArmour) {
+        return 0x29;
+    } else if (model == gpModelIndices->m_nPickupHealth) {
+        return 0x28;
+    } else if (model == gpModelIndices->m_nPickupAdrenaline) {
+        return 0x29;
+    }
+    if (model != -1) {
+        void* mi = (model < D_004CD10C) ? D_00486518[model] : NULL;
+        return FUN_003fb4a0(mi);
+    }
+    return 0;
+}
+#else
+extern "C" {
 s32 FUN_001ddfe8(s32 model) {
     if (model == *(u16*)(D_0048A040 + 0x9E)) {
         return 0x29;
@@ -476,7 +501,21 @@ s32 FUN_001ddfe8(s32 model) {
     }
     return 0;
 }
+}
+#endif
 
+#ifdef NON_MATCHING
+s32 CPickups_IsPickUpPickedUp(s32 pickupId) {
+    for (u32 i = 0; i < 20; i++) {
+        if (D_0072D3F8[i] == pickupId) {
+            D_0072D3F8[i] = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+extern "C" {
 s32 FUN_001de078(s32 pickupId) {
     for (u32 i = 0; i < 20; i++) {
         if (D_0072D3F8[i] == pickupId) {
@@ -486,6 +525,8 @@ s32 FUN_001de078(s32 pickupId) {
     }
     return 0;
 }
+}
+#endif
 
 #ifdef NON_MATCHING
 void CPickups_RemovePickUp(s32 pickupIndex) {
@@ -659,7 +700,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
             canPickUp = false;
         }
         if (canPickUp) {
-            s32 weaponType = FUN_001ddfe8(pickup->m_pObject->m_nModelIndex);
+            s32 weaponType = CPickups_WeaponForModel(pickup->m_pObject->m_nModelIndex);
             if (weaponType < 0x28) {
                 if (FUN_002a9e08() != 0) {
                     u16 m = pickup->m_pObject->m_nModelIndex;
@@ -807,7 +848,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
         model != gpModelIndices->m_nPickupPropertyForSale) {
         FUN_00283908(FUN_002852a8(0), 0x78, 100);
     }
-    s32 weaponType = FUN_001ddfe8(model);
+    s32 weaponType = CPickups_WeaponForModel(model);
 
     switch (pickup->m_eType) {
         case 1: {
@@ -953,7 +994,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001ded90);
 
 #ifdef NON_MATCHING
 void CPickup_ExtractAmmoFromPickup(CPickup* pickup, CPed* ped) {
-    u32 weaponType = FUN_001ddfe8(pickup->m_pObject->m_nModelIndex);
+    u32 weaponType = CPickups_WeaponForModel(pickup->m_pObject->m_nModelIndex);
     s32 weaponSlot = GetWeaponInfoForType(weaponType)->m_nWeaponSlot;
     if (pickup->m_eType != 1 && (u32)(weaponSlot - 4) < 3) {
         if (pickup->m_nQuantity != 0) {
@@ -1069,7 +1110,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
                umodel == gpModelIndices->m_nPickupSpecial2) {
         doEffects = false;
     } else {
-        colorIdx = FUN_001ddfe8(umodel);
+        colorIdx = CPickups_WeaponForModel(umodel);
     }
 
     CVectorPad pos = pickup->m_vecPos;
@@ -1157,7 +1198,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
                 msg->y = screenPos.y;
                 msg->distX = distX;
                 msg->distY = distY;
-                msg->weaponType = FUN_001ddfe8(ent->m_nModelIndex);
+                msg->weaponType = CPickups_WeaponForModel(ent->m_nModelIndex);
                 const CPickupColor& col = D_00486990[colorIdx];
                 msg->r = col.r;
                 msg->g = col.g;
@@ -1885,7 +1926,7 @@ void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** ou
                 pickup->m_eModelIndex == gpModelIndices->m_nPickupAdrenaline) {
                 object->m_nCostValue = 0;
             } else {
-                s32 weaponType = FUN_001ddfe8(pickup->m_eModelIndex);
+                s32 weaponType = CPickups_WeaponForModel(pickup->m_eModelIndex);
                 object->m_nCostValue = D_00486930[weaponType];
             }
             break;
@@ -1952,7 +1993,7 @@ void FUN_001e2d20(s32 weaponType) {
         CPickup* p = D_004EA740;
         for (s32 i = 335; i >= 0; i--, p++) {
             if ((u8)(p->m_eType - 3) < 3 && p->m_pObject != NULL) {
-                s32 w = FUN_001ddfe8(p->m_pObject->m_nModelIndex);
+                s32 w = CPickups_WeaponForModel(p->m_pObject->m_nModelIndex);
                 if (slot == *(s32*)(FUN_00407120(w) + 0x68) && p->m_nQuantity == 0) {
                     FUN_0018fa50(p->m_pObject, 1);
                     if (p->m_pObject != NULL) {
