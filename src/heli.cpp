@@ -145,6 +145,8 @@ extern "C" {
     void AddHeliDoorAnimation(void* animInfo, CHeli* heli, s32* doorData, tFlyingHandlingData* handling, s32 flags) __asm__("FUN_0033e238");
     void ClumpForAllAtomics(RwObject* rwObject, void (*callback)(), s32 data) __asm__("FUN_002c01f8");
     void SetAtomicRenderCallback() __asm__("FUN_00394210");
+    void SetupHeliRotorNode(CHeli* heli, s32 nodeId, s32 a, s32 b) __asm__("FUN_00137e28");
+    void SetupHeliRearRotorNode(CHeli* heli, s32 nodeId, s32 a, s32 b) __asm__("FUN_00137ff8");
     void NotifyTargetPedJacked(CHeliPed* targetPed, CHeliPed* attackerPed) __asm__("FUN_00307550");
     CHeliPed* FindPlayerPed() __asm__("FUN_0024a430");
 }
@@ -562,6 +564,17 @@ void FUN_00402d28(void* self) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CHeli_RenderRotorEffects(CHeli* heli) __asm__("FUN_00402e18");
+void CHeli_RenderRotorEffects(CHeli* heli) {
+    if (heli->m_aCarNodes[0xD] != NULL) {
+        SetupHeliRotorNode(heli, 0xD, 5, 0);
+    }
+    if (heli->m_aCarNodes[0xE] != NULL) {
+        SetupHeliRearRotorNode(heli, 0xE, 0, 0);
+    }
+}
+#else
 void FUN_00402e18(void* self) {
     u8* p = (u8*)self;
     if (*(s32*)(p + 0x524) != 0) {
@@ -571,6 +584,7 @@ void FUN_00402e18(void* self) {
         FUN_00137ff8(self, 0xE, 0, 0);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CHeli_StartPedEnterCarAnim(CHeli* heli, CHeliPed* ped, s32 door) __asm__("FUN_00402e70");
@@ -764,6 +778,23 @@ asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/heli", FUN_00402e70);
 #endif
 
+#ifdef NON_MATCHING
+void CHeli_StartPedExitCarAnim(CHeli* heli, CHeliPed* ped) __asm__("FUN_00403640");
+void CHeli_StartPedExitCarAnim(CHeli* heli, CHeliPed* ped) {
+    const u16 DOOR_NODE_LEFT_ALT = 10;
+    const u16 DOOR_NODE_RIGHT_ALT = 11;
+
+    s32 animId = (ped->m_nDoorNode == DOOR_NODE_LEFT_ALT || ped->m_nDoorNode == DOOR_NODE_RIGHT_ALT) ? 0xC2 : 0xC3;
+    if (gPedAnimGroup == 0) {
+        EnsurePedAnimGroup();
+    }
+    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, animId);
+    SetPedPrimaryTask(ped, task);
+    SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+    heli->m_nGettingInFlags = -1;
+    heli->m_bIsBeingCarJacked = 1;
+}
+#else
 void FUN_00403640(void* self, void* ped) {
     u8* p = (u8*)self;
     u8* pedPtr = (u8*)ped;
@@ -793,4 +824,5 @@ done:;
     *(s8*)(p + 0x26C) = -1;
     *(u64*)(p + 0x260) |= 0x1000000000000000ULL;
 }
+#endif
 }
