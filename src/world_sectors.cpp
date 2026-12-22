@@ -2538,13 +2538,27 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e548);
 
 extern "C" void FUN_002f6268(s32, s32, void*);
 
+#ifdef NON_MATCHING
+extern "C" void WorldSectors_SetRenderFlag40(void* value) __asm__("FUN_0023e6f8");
+void WorldSectors_SetRenderFlag40(void* value) {
+    FUN_002f6268(0, 0x40, value);
+}
+#else
 extern "C" void FUN_0023e6f8(void* p) {
     FUN_002f6268(0, 0x40, p);
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void WorldSectors_SetRenderFlag10(void* value) __asm__("FUN_0023e720");
+void WorldSectors_SetRenderFlag10(void* value) {
+    FUN_002f6268(0, 0x10, value);
+}
+#else
 extern "C" void FUN_0023e720(void* p) {
     FUN_002f6268(0, 0x10, p);
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -2875,7 +2889,7 @@ void WorldSectors_Draw(void* p, s32 pass) {
                  static_cast<s32>((bgColor >> 8) & 0xff),
                  static_cast<s32>(bgColor & 0xff));
 
-    FUN_0023e720(reinterpret_cast<void*>(1));
+    WorldSectors_SetRenderFlag10(reinterpret_cast<void*>(1));
     FUN_002f5d40(0xd);
     FUN_002f5ea0(0x80ffffffU);
     render = static_cast<WsRenderManager*>(FUN_00265880());
@@ -3604,8 +3618,14 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00240ed8);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_002411B8);
 
+#ifdef NON_MATCHING
+extern "C" void WorldSectors_NoOp(void* worldSectors) __asm__("FUN_002411c0");
+void WorldSectors_NoOp(void* worldSectors) {
+}
+#else
 extern "C" void FUN_002411c0(void* p) {
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_002411C8);
 
