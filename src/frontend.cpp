@@ -1933,6 +1933,21 @@ void CMenuManager_UpdatePage(CMenuManager* self, const char* name) {
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8248);
 #endif
 
+#ifdef NON_MATCHING
+void CMenuManager_LoadMpFrontendTxd(CMenuManager* self) __asm__("FUN_003b8320");
+void CMenuManager_LoadMpFrontendTxd(CMenuManager* self) {
+    if (self->m_bMpTxdLoaded == 0) {
+        if (FUN_003a5830(D_004BC9F8) == -1) {
+            FUN_003a57c8(D_004BC9F8);
+        }
+        FUN_003b6488(self, D_004BCAD8, D_004BCC08);
+        FUN_003b6488(self, D_004BCAD8, D_004BCC10);
+        FUN_003b6488(self, D_004BCAD8, D_004BCC20);
+        FUN_003b6488(self, D_004BCAD8, D_004BCC30);
+        self->m_bMpTxdLoaded = 1;
+    }
+}
+#else
 void FUN_003b8320(CMenuManager* self) {
     if (self->m_bMpTxdLoaded == 0) {
         if (FUN_003a5830(D_004BC9F8) == -1) {
@@ -1945,7 +1960,23 @@ void FUN_003b8320(CMenuManager* self) {
         self->m_bMpTxdLoaded = 1;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CMenuManager_UnloadFrontendTxd(CMenuManager* self) __asm__("FUN_003b83d8");
+void CMenuManager_UnloadFrontendTxd(CMenuManager* self) {
+    if (self->m_bTxdLoaded != 0) {
+        s32 slot = FUN_003a5830(D_004BC9F8);
+        if (slot != -1) {
+            self->m_bTxdLoaded = 0;
+            FUN_003a5da8(slot);
+        }
+        FUN_003a5988(slot, 0, 0);
+        CMenuManager_DestroyPages(self);
+        self->m_bActive = 0;
+    }
+}
+#else
 void FUN_003b83d8(CMenuManager* self) {
     if (self->m_bTxdLoaded != 0) {
         s32 slot = FUN_003a5830(D_004BC9F8);
@@ -1958,6 +1989,7 @@ void FUN_003b83d8(CMenuManager* self) {
         self->m_bActive = 0;
     }
 }
+#endif
 
 s32 FUN_003b8450(CMenuManager* self) {
     if (FUN_00276bf0(&D_00510480, 0) != 0) {
@@ -1975,6 +2007,22 @@ s32 FUN_003b84a0(CMenuManager* self) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+s32 CMenuManager_HandleModeSelect(CMenuManager* self, u8 arg) __asm__("FUN_003b84f0");
+s32 CMenuManager_HandleModeSelect(CMenuManager* self, u8 arg) {
+    if (FUN_003adee0(arg) != 0) {
+        CMenuManager* mgr = (CMenuManager*)FUN_00471400();
+        mgr->m_unk58 = 1;
+        FUN_003ac960();
+        D_00489F24 = 1;
+    } else {
+        CMenuManager* mgr = (CMenuManager*)FUN_00471400();
+        CMenuManager_SwitchPage(mgr, D_004BCC60);
+        CMenuManager_ActivatePage((CMenuManager*)FUN_00471400());
+    }
+    return 0;
+}
+#else
 s32 FUN_003b84f0(CMenuManager* self, u8 arg) {
     if (FUN_003adee0(arg) != 0) {
         CMenuManager* mgr = (CMenuManager*)FUN_00471400();
@@ -1988,6 +2036,7 @@ s32 FUN_003b84f0(CMenuManager* self, u8 arg) {
     }
     return 0;
 }
+#endif
 
 s32 FUN_003b8568(CMenuManager* self) {
     CMenuManager_SwitchPage(self, D_004BCC78);
