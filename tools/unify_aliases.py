@@ -247,6 +247,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "RwIm3DTransform": ("FUN_002fbfa8", []),
     "RwIm3DRenderIndexedPrimitive": ("FUN_002fc2e8", []),
     "RwIm3DEnd": ("FUN_002fc1f0", []),
+    # --- Batch 13 ---
+    "TheCamera_m_matrix_pos_y": ("D_006F4504", []),
+    "TheCamera_m_matrix_pos_z": ("D_006F4508", []),
+    "CPopulation_m_AllRandomPedsThisType": ("D_00487FFC", []),
+    "bGripCheat": ("D_0048A15C", []),
+    "CTimer_Update": ("FUN_002f4960", []),
+    "CTimer_Stop": ("FUN_002f4d30", []),
+    "CVehicle_SetHandbrake": ("FUN_003f3718", []),
+    "CVehicle_SetDriver": ("FUN_003f3918", []),
+    "CVehicle_DeleteFromPool": ("FUN_003e6910", ["FreeVehicleMemory"]),
+    "CEntity_GetIsOnScreen": ("FUN_003c4318", ["FUN_003c4318_ret"]),
+    "CExplosion_AddExplosion": ("FUN_002e1140", []),
+    "CEventList_RegisterEvent": ("FUN_002792c0", []),
+    "CPointLights_AddLight": ("FUN_0040e1d0", ["AddPointLight"]),
+    "CPed_SetCurrentWeapon": ("FUN_00200238", []),
+    "CPed_SetLookFlag": ("FUN_001f0d68", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
