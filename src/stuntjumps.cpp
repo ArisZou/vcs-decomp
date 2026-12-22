@@ -3139,6 +3139,24 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002721f8);
 #endif
 
+#ifdef NON_MATCHING
+void DmaChainAppend(u32 addr, u32 tag) __asm__("FUN_00272268");
+void DmaChainAppend(u32 addr, u32 tag) {
+    if (D_00510438 == 0) {
+        D_00510438 = addr;
+        D_0051043C = tag;
+        return;
+    }
+    u32 phys = addr & 0xcfffffff;
+    if ((phys & 0xc0000000) != 0) {
+        phys += 0x40000000;
+    }
+    u8* tailTag = reinterpret_cast<u8*>(D_0051043C);
+    tailTag[3] = 0x20;
+    *reinterpret_cast<u32*>(tailTag + 4) = phys;
+    D_0051043C = tag;
+}
+#else
 void FUN_00272268(u32 addr, u32 tag) {
     if (D_00510438 == 0) {
         D_00510438 = addr;
@@ -3153,7 +3171,26 @@ void FUN_00272268(u32 addr, u32 tag) {
     *(u32*)(D_0051043C + 4) = phys;
     D_0051043C = tag;
 }
+#endif
 
+#ifdef NON_MATCHING
+void DmaChainPrepend(u32 addr, u32 tag) __asm__("FUN_002722c8");
+void DmaChainPrepend(u32 addr, u32 tag) {
+    if (D_00510438 == 0) {
+        D_00510438 = addr;
+        D_0051043C = tag;
+        return;
+    }
+    u32 phys = D_00510438 & 0xcfffffff;
+    if ((phys & 0xc0000000) != 0) {
+        phys += 0x40000000;
+    }
+    u8* newTag = reinterpret_cast<u8*>(tag);
+    *reinterpret_cast<u32*>(newTag + 4) = phys;
+    newTag[3] = 0x20;
+    D_00510438 = addr;
+}
+#else
 void FUN_002722c8(u32 addr, s32 tag) {
     if (D_00510438 == 0) {
         D_00510438 = addr;
@@ -3168,6 +3205,7 @@ void FUN_002722c8(u32 addr, s32 tag) {
     *(u8*)(tag + 3) = 0x20;
     D_00510438 = addr;
 }
+#endif
 
 #ifdef NON_MATCHING
 void InitDmacState(void) __asm__("FUN_00272318");
@@ -3313,16 +3351,6 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272510);
 #endif
 
-u32 FUN_00272628(void* f) {
-    u32* p = (u32*)f;
-    FUN_00220710((void*)p[0]);
-    if (p[4] != 0) {
-        FUN_002bd1d8((void*)p[4]);
-    }
-    FUN_002bd1a8(f);
-    return 1;
-}
-
 #ifdef NON_MATCHING
 struct BufferedFile {
     void* handle;     // 0x00
@@ -3332,6 +3360,28 @@ struct BufferedFile {
     u8* buffer;       // 0x10
 };
 
+u32 BufferedFileClose(BufferedFile* file) __asm__("FUN_00272628");
+u32 BufferedFileClose(BufferedFile* file) {
+    FUN_00220710(file->handle);
+    if (file->buffer != NULL) {
+        FUN_002bd1d8(file->buffer);
+    }
+    FUN_002bd1a8(file);
+    return 1;
+}
+#else
+u32 FUN_00272628(void* f) {
+    u32* p = (u32*)f;
+    FUN_00220710((void*)p[0]);
+    if (p[4] != 0) {
+        FUN_002bd1d8((void*)p[4]);
+    }
+    FUN_002bd1a8(f);
+    return 1;
+}
+#endif
+
+#ifdef NON_MATCHING
 u32 BufferedFileRead(u8* dst, s32 size, s32 count, BufferedFile* file) __asm__("FUN_00272670");
 u32 BufferedFileRead(u8* dst, s32 size, s32 count, BufferedFile* file) {
     const u32 kBlockSize = 0x8000u;
