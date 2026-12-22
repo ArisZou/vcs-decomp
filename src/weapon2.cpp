@@ -32,21 +32,31 @@ static inline f32 ClampF(f32 v, f32 lo, f32 hi) {
     return v;
 }
 
+struct CRunningScriptCompare {
+    u8 pad_000[0x206];
+    u16 m_nAndOrState;      // 0x206
+    u8 pad_208;
+    u8 m_bCondResult;       // 0x209
+    u8 pad_20A[2];
+    u8 m_bNotFlag;          // 0x20C
+};
+
 static inline void UpdateCompareFlag(u8* script, bool flag) {
-    if (script[0x20C] != 0) {
+    CRunningScriptCompare* rs = (CRunningScriptCompare*)script;
+    if (rs->m_bNotFlag != 0) {
         flag = !flag;
     }
-    u16 op = *(u16*)(script + 0x206);
+    u16 op = rs->m_nAndOrState;
     if (op == 0) {
-        script[0x209] = flag ? 1 : 0;
+        rs->m_bCondResult = flag ? 1 : 0;
     } else {
-        *(u16*)(script + 0x206) = op - 1;
+        rs->m_nAndOrState = op - 1;
         if (op < 9) {
-            script[0x209] = (script[0x209] != 0) ? (flag ? 1 : 0) : 0;
+            rs->m_bCondResult = (rs->m_bCondResult != 0) ? (flag ? 1 : 0) : 0;
         } else {
-            script[0x209] = (script[0x209] == 0) ? (flag ? 1 : 0) : 1;
-            if (*(u16*)(script + 0x206) < 0x15) {
-                *(u16*)(script + 0x206) = 0;
+            rs->m_bCondResult = (rs->m_bCondResult == 0) ? (flag ? 1 : 0) : 1;
+            if (rs->m_nAndOrState < 0x15) {
+                rs->m_nAndOrState = 0;
             }
         }
     }
@@ -728,6 +738,33 @@ void SyncWeaponArcStartTime(SWeaponArcState* state) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1d90);
 #endif
 
+#ifdef NON_MATCHING
+struct CAutoPilotTarget {
+    u8 pad_00[0x38];
+    s32 m_pTargetEntity;    // 0x38
+    u8 pad_3C[4];
+    CVectorPad m_vecDestination; // 0x40
+};
+
+void SetAutoPilotTargetEntity(CAutoPilotTarget* ap, s32 veh, s32 entity) __asm__("FUN_002d1df0");
+void SetAutoPilotTargetEntity(CAutoPilotTarget* ap, s32 veh, s32 entity) {
+    if (ap->m_pTargetEntity != 0) {
+        FUN_0036d4f8(ap->m_pTargetEntity, &ap->m_pTargetEntity);
+    }
+    ap->m_pTargetEntity = entity;
+    if (entity != 0) {
+        FUN_0036d480(entity, &ap->m_pTargetEntity);
+    }
+}
+
+void SetAutoPilotDestination(CAutoPilotTarget* ap, s32 veh, const CVectorPad* pos) __asm__("FUN_002d1e40");
+void SetAutoPilotDestination(CAutoPilotTarget* ap, s32 veh, const CVectorPad* pos) {
+    ap->m_vecDestination.x = pos->x;
+    ap->m_vecDestination.y = pos->y;
+    ap->m_vecDestination.z = pos->z;
+    ap->m_vecDestination.pad = pos->pad;
+}
+#else
 void FUN_002d1df0(u8* param_1, s32 param_2, s32 param_3) {
     if (*(s32*)(param_1 + 0x38) != 0) {
         FUN_0036d4f8(*(s32*)(param_1 + 0x38), param_1 + 0x38);
@@ -745,6 +782,8 @@ void FUN_002d1e40(u8* param_1, s32 param_2, CVectorPad* param_3) {
     dst->z = param_3->z;
     dst->pad = param_3->pad;
 }
+
+#endif
 
 void FUN_002d1e68(u8* param_1, u8 param_2) {
     param_1[0x3E] = param_2;
