@@ -599,6 +599,9 @@ public:
     void RemoveDriver() __asm__("FUN_003e8f50");
     CPed* SetUpDriver() __asm__("FUN_003e90e8");
     CPed* SetupPassenger(s32 seat) __asm__("FUN_003e91b0");
+    bool IsPassenger(CPed* ped) __asm__("FUN_003e9418");
+    bool IsPassenger(s32 modelIndex) __asm__("FUN_003e9498");
+    bool IsDriver(CPed* ped) __asm__("FUN_003e9520");
     void MakeNonDraggedPedsLeaveVehicle(CPed* ped1, CPed* ped2, CPed** player, CPed** cop) __asm__("FUN_003ef018");
     static void HeliDustGenerate(f32 radius, f32 ground, CVehicle* heli, u32 rnd) __asm__("FUN_003ef3b8");
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");

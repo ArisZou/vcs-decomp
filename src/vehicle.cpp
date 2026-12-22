@@ -1580,6 +1580,43 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e91b0);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::IsPassenger(CPed* ped) {
+    if (ped == NULL) {
+        return false;
+    }
+    for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
+        if (GetPassenger(i) == ped) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Logic-verified against SLUS_215.90
+bool CVehicle::IsPassenger(s32 modelIndex) {
+    for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
+        if (GetPassenger(i) != NULL) {
+            CPed* passenger = GetPassenger(i);
+            if (passenger->m_nModelIndex == modelIndex) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Logic-verified against SLUS_215.90
+bool CVehicle::IsDriver(CPed* ped) {
+    if (ped == NULL) {
+        return false;
+    }
+    return ped == m_pDriver;
+}
+extern "C" {
+#else
 s32 FUN_003e9418(void* self, void* ped) {
     if (ped == 0) return 0;
     u8* pu = (u8*)self;
@@ -1608,6 +1645,7 @@ s32 FUN_003e9520(void* self, void* ped) {
     if (ped == 0) return 0;
     return ped == *(void**)((u8*)self + 0x384);
 }
+#endif
 
 s32 FUN_003e9540(void* self, s32 modelIndex) {
     void* drv = *(void**)((u8*)self + 0x384);
