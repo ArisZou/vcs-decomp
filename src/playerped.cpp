@@ -4193,9 +4193,16 @@ extern "C" void* func_0023A838(void* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void* GetPlayerDataTask(CPlayerPed* ped) __asm__("FUN_0023a860");
+extern "C" void* GetPlayerDataTask(CPlayerPed* ped) {
+    return ped->m_pPlayerData->m_aTask;
+}
+#else
 extern "C" void* FUN_0023a860(void* ped) {
     return *(u8**)((u8*)ped + 0xCEC) + 0x9C;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CPlayerPed::UpdateSprintBreath(f32 amount, s32 restore) {
@@ -4310,9 +4317,16 @@ f32 CPlayerPed::GetSprintSpeedMultiplier(s32 type) {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023ab80);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" CObject* GetPlayerAimDummy(CPlayerPed* ped) __asm__("FUN_0023ac08");
+extern "C" CObject* GetPlayerAimDummy(CPlayerPed* ped) {
+    return ped->m_pAimDummy;
+}
+#else
 extern "C" void* FUN_0023ac08(void* ped) {
     return *(void**)((u8*)ped + 0xCF8);
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPlayerPed::ProcessAimTarget(void) {
@@ -4348,6 +4362,19 @@ asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023ad18);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) __asm__("FUN_0023ad28");
+extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) {
+    FUN_001fa3d8(ped, target);
+    if (D_00489F80 == 0 && target != NULL) {
+        if (ped->m_pSecondaryTarget != NULL) {
+            FUN_0036d4f8(ped->m_pSecondaryTarget, &ped->m_pSecondaryTarget);
+        }
+        ped->m_pSecondaryTarget = target;
+        FUN_0036d480(target, &ped->m_pSecondaryTarget);
+    }
+}
+#else
 extern "C" void FUN_0023ad28(void* ped, void* ent) {
     u8* p = (u8*)ped;
     FUN_001fa3d8(ped, ent);
@@ -4359,6 +4386,7 @@ extern "C" void FUN_0023ad28(void* ped, void* ent) {
         FUN_0036d480(ent, p + 0xD14);
     }
 }
+#endif
 
 extern "C" u8 FUN_0023ada0(void* ped) {
     return (((u8*)ped)[0xD12] >> 5) & 1;
