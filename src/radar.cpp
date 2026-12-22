@@ -1870,12 +1870,22 @@ void FUN_001155e8(u8* radar, s32 blipIndex, u32 scale) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+void CRadar_SetBlipSprite(CRadar* radar, s32 blipIndex, s32 sprite) __asm__("FUN_00115650");
+void CRadar_SetBlipSprite(CRadar* radar, s32 blipIndex, s32 sprite) {
+    s32 idx = radar->GetBlipIndex(blipIndex);
+    if (idx != -1) {
+        radar->m_RadarTrace[idx].m_nSprite = static_cast<u8>(sprite);
+    }
+}
+#else
 void FUN_00115650(u8* radar, s32 blipIndex, s32 sprite) {
     s32 idx = FUN_00110e78(radar, blipIndex);
     if (idx != -1) {
         radar[idx * 0x30 + 0x2A9] = (u8)sprite;
     }
 }
+#endif
 __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/radar", func_001156A0);
@@ -2013,6 +2023,29 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00116928);
 INCLUDE_ASM("asm/nonmatchings/radar", func_00116958);
 #endif
 
+#ifdef NON_MATCHING
+void CRadar_SetEntityHasBlip(CRadar* radar, s32 idx, u8 flag) __asm__("FUN_00116a00");
+void CRadar_SetEntityHasBlip(CRadar* radar, s32 idx, u8 flag) {
+    sRadarTrace* trace = &radar->m_RadarTrace[idx];
+    CEntity* entity = NULL;
+    switch (trace->m_eBlipType) {
+        case 1:
+            entity = static_cast<CEntity*>(FUN_004717d0(D_00487A98, trace->m_nEntityHandle));
+            break;
+        case 2:
+            entity = static_cast<CEntity*>(FUN_00471788(D_00487A94, trace->m_nEntityHandle));
+            break;
+        case 3:
+            entity = static_cast<CEntity*>(FUN_00471818(D_00487AA4, trace->m_nEntityHandle));
+            break;
+        default:
+            return;
+    }
+    if (entity != NULL) {
+        entity->m_bFlag22 = flag & 1;
+    }
+}
+#else
 void FUN_00116a00(u8* radar, s32 idx, u8 flag) {
     u8* trace = radar + idx * 0x30;
     s32 type = *(s32*)(trace + 0x284);
@@ -2035,6 +2068,7 @@ void FUN_00116a00(u8* radar, s32 idx, u8 flag) {
         *flags = (*flags & ~(1ULL << 22)) | ((u64)(flag & 1) << 22);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CRadar_DrawRotatingRadarSprite(CRadar* radar, CRadarSprite* sprite, f32 x, f32 y, f32 angle, u8 a, u8 r, u8 g, u8 b) {
@@ -2121,8 +2155,14 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00116e08);
 
 INCLUDE_ASM("asm/nonmatchings/radar", func_00117108);
 
+#ifdef NON_MATCHING
+void CRadar_NullSub(void) __asm__("FUN_00117110");
+void CRadar_NullSub(void) {
+}
+#else
 void FUN_00117110(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 void CRadar_GetTextureCorners(s32 x, s32 y, f32* out) {
