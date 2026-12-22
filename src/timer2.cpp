@@ -87,9 +87,9 @@ extern "C" {
     void FUN_002f5c38(f32 a, f32 b);
     void FUN_002f5c80(s32 v);
     void Timer2_SetShaderProgram(u8* program) __asm__("FUN_002f5cd8");
-    void FUN_002f5d40(s32 v);
-    void FUN_002f5d68(s32 v);
-    void FUN_002f5d90(s32 v);
+    void Timer2_SetRenderMode(s32 mode) __asm__("FUN_002f5d40");
+    void Timer2_SetBlendFlag(s32 flag) __asm__("FUN_002f5d68");
+    void Timer2_SetAlphaTestEnable(s32 enable) __asm__("FUN_002f5d90");
     void FUN_002f5e00(f32 v);
     void FUN_002f5e30(s32 v);
     void Timer2_SetBackgroundColor(u32 v) __asm__("FUN_002f5ea0");
@@ -349,7 +349,7 @@ void Timer2_Initialise(void) {
     Timer2_UpdateGifTag(0, 0xC);
     Timer2_UpdateGifTag(1, 0xC);
     FUN_002f5e30(1);
-    FUN_002f5d90(0);
+    Timer2_SetAlphaTestEnable(0);
     FUN_002f5e00(1.0f);
     FUN_002f5f10(0, 0);
     FUN_002f5f10(1, 0);
@@ -359,8 +359,8 @@ void Timer2_Initialise(void) {
     FUN_002f6268(0, 0x20, 0);
     FUN_002f6268(1, 0x20, 0);
     Timer2_SetShaderProgram(D_004CD56C);
-    FUN_002f5d40(1);
-    FUN_002f5d68(0);
+    Timer2_SetRenderMode(1);
+    Timer2_SetBlendFlag(0);
 
     D_00520D50[0] = 0x3E1DB380;
     D_00520D50[1] = 0xBF847A00;
@@ -617,21 +617,54 @@ extern "C" void FUN_002f5cd8(u8* p) {
 }
 #endif
 
-void FUN_002f5d40(s32 v) {
+#ifdef NON_MATCHING
+void Timer2_SetRenderMode(s32 mode) {
+    if (mode != D_004882AC) {
+        D_004882AC = mode;
+        D_004882A0 |= 4;
+    }
+}
+#else
+extern "C" void FUN_002f5d40(s32 v) {
     if (v != D_004882AC) {
         D_004882AC = v;
         D_004882A0 |= 4;
     }
 }
+#endif
 
-void FUN_002f5d68(s32 v) {
+#ifdef NON_MATCHING
+void Timer2_SetBlendFlag(s32 flag) {
+    if (flag != D_004CD57C) {
+        D_004CD57C = flag;
+        D_004882A0 |= 0x2000;
+    }
+}
+#else
+extern "C" void FUN_002f5d68(s32 v) {
     if (v != D_004CD57C) {
         D_004CD57C = v;
         D_004882A0 |= 0x2000;
     }
 }
+#endif
 
-void FUN_002f5d90(s32 v) {
+#ifdef NON_MATCHING
+void Timer2_SetAlphaTestEnable(s32 enable) {
+    if (enable != 0) {
+        if (!(D_00742AE0.f34 & 1)) {
+            D_00742AE0.f34 |= 1;
+            D_004882A0 |= 8;
+        }
+    } else {
+        if (D_00742AE0.f34 & 1) {
+            D_00742AE0.f34 &= ~1;
+            D_004882A0 |= 8;
+        }
+    }
+}
+#else
+extern "C" void FUN_002f5d90(s32 v) {
     if (v != 0) {
         if (!(D_00742AE0.f34 & 1)) {
             D_00742AE0.f34 |= 1;
@@ -644,6 +677,7 @@ void FUN_002f5d90(s32 v) {
         }
     }
 }
+#endif
 
 void FUN_002f5e00(f32 v) {
     if (D_00742AE0.f3c != v)
