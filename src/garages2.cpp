@@ -3733,6 +3733,20 @@ s32 FUN_00415438(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415438);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharFlag30(u8* script) __asm__("FUN_00415510");
+s32 ScriptCmd_SetCharFlag30(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    const u64 kFlag30 = 0x40000000ULL;
+    if (PARAM_I(1) != 0) {
+        ped->m_nFlags |= kFlag30;
+    } else {
+        ped->m_nFlags &= ~kFlag30;
+    }
+    return 0;
+}
+#else
 s32 FUN_00415510(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -3743,6 +3757,7 @@ s32 FUN_00415510(u8* script) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetCharProofs(u8* script) __asm__("FUN_00415590");
@@ -3904,36 +3919,38 @@ s32 ScriptFindRandomCharInZone(u8* script) {
     FUN_0024a150(playerPos);
 
     s32 pedCount = D_00487A94[2];
+    const u64 kEntityFlag32 = 0x100000000ULL;
+    const f32 kMaxZDiff = 5.0f;
     for (s32 i = pedCount - 1; i >= 0 && foundHandle == -1; i--) {
         CPed* ped = NULL;
-        if (i < D_00487A94[2] && !(((u8*)D_00487A94[1])[i] & 0x80)) {
-            ped = (CPed*)(D_00487A94[0] + i * 0xD20);
+        if (i < D_00487A94[2] && !(reinterpret_cast<u8*>(D_00487A94[1])[i] & 0x80)) {
+            ped = reinterpret_cast<CPed*>(D_00487A94[0] + i * 0xD20);
         }
-        u8* pedBytes = (u8*)ped;
+        u8* pedBytes = reinterpret_cast<u8*>(ped);
         if (ped != NULL &&
             FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
-            *(s32*)(pedBytes + 0x8F4) == 1 &&
+            *reinterpret_cast<s32*>(pedBytes + 0x8F4) == CPed::RANDOM_CHAR &&
             FUN_001fd9e0(ped) != 0 &&
-            (*(u64*)(pedBytes + 0x48) & 0x100000000ULL) == 0 &&
+            (ped->m_nFlags & kEntityFlag32) == 0 &&
             !ped->bFadeOut &&
-            *(s32*)(pedBytes + 0x8CC) == 0 &&
-            FUN_0025b668(script, *(s32*)(pedBytes + 0x550), PARAM_F(0), PARAM_F(1), PARAM_F(2)) != 0 &&
+            *reinterpret_cast<s32*>(pedBytes + 0x8CC) == 0 &&
+            FUN_0025b668(script, *reinterpret_cast<s32*>(pedBytes + 0x550), PARAM_F(0), PARAM_F(1), PARAM_F(2)) != 0 &&
             !ped->bIsLeader &&
-            *(s32*)(pedBytes + 0x2A4) == 0) {
+            *reinterpret_cast<s32*>(pedBytes + 0x2A4) == 0) {
             f32 pedPos[4];
-            pedPos[0] = *(f32*)(pedBytes + 0x30);
-            pedPos[1] = *(f32*)(pedBytes + 0x34);
-            pedPos[2] = *(f32*)(pedBytes + 0x38);
-            pedPos[3] = *(f32*)(pedBytes + 0x3C);
+            pedPos[0] = *reinterpret_cast<f32*>(pedBytes + 0x30);
+            pedPos[1] = *reinterpret_cast<f32*>(pedBytes + 0x34);
+            pedPos[2] = *reinterpret_cast<f32*>(pedBytes + 0x38);
+            pedPos[3] = *reinterpret_cast<f32*>(pedBytes + 0x3C);
             if (FUN_00367528(D_00488C60, pedPos, zone) != 0 &&
-                pedPos[2] >= playerPos[2] - 5.0f &&
-                pedPos[2] <= playerPos[2] + 5.0f) {
+                pedPos[2] >= playerPos[2] - kMaxZDiff &&
+                pedPos[2] <= playerPos[2] + kMaxZDiff) {
                 foundHandle = FUN_004701b8(D_00487A94, ped);
                 D_004CD3E0 = foundHandle;
-                FUN_00219590(ped, 2);
+                FUN_00219590(ped, CPed::MISSION_CHAR);
                 ped->bRespondsToThreats = 0;
-                if (script[0x20A] != 0) {
-                    FUN_00253d80((s32)D_0050C970, foundHandle, 2, script);
+                if (reinterpret_cast<CRunningScriptCompareView*>(script)->m_bIsMission != 0) {
+                    FUN_00253d80(reinterpret_cast<s32>(D_0050C970), foundHandle, CPed::MISSION_CHAR, script);
                 }
             }
         }
@@ -3987,6 +4004,15 @@ s32 ScriptIsCharModel(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004161c8);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharIsRunning(u8* script) __asm__("FUN_004162a8");
+s32 ScriptCmd_SetCharIsRunning(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bIsRunning = (PARAM_I(1) != 0);
+    return 0;
+}
+#else
 s32 FUN_004162a8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -3997,6 +4023,7 @@ s32 FUN_004162a8(u8* script) {
     }
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
