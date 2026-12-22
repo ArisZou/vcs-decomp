@@ -866,12 +866,22 @@ s32 FUN_003ad4a0(s32* dt) {
 
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 IsDateValid(const CDate* date) __asm__("FUN_003ad4f8");
+s32 IsDateValid(const CDate* date) {
+    u32 sec = date->m_nSecond, min = date->m_nMinute, hour = date->m_nHour;
+    u32 day = date->m_nDay, mon = date->m_nMonth;
+    return sec < 60 && min < 60 && hour < 24 && day != 0 && day < 32 && mon != 0 && mon < 13;
+}
+#else
 s32 FUN_003ad4f8(u32* dt) {
     if (dt[0] < 60 && dt[1] < 60 && dt[2] < 24 && dt[3] != 0 && dt[3] < 32 && dt[4] != 0 && dt[4] < 13) {
         return 1;
     }
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -898,6 +908,23 @@ bool GetLocalDate(CDate* date) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad560);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 IsDateLater(const CDate* a, const CDate* b) __asm__("FUN_003ad668");
+s32 IsDateLater(const CDate* a, const CDate* b) {
+    if (static_cast<u32>(a->m_nYear) > static_cast<u32>(b->m_nYear)) return 1;
+    if (a->m_nYear != b->m_nYear) return 0;
+    if (static_cast<u32>(a->m_nMonth) > static_cast<u32>(b->m_nMonth)) return 1;
+    if (a->m_nMonth != b->m_nMonth) return 0;
+    if (static_cast<u32>(a->m_nDay) > static_cast<u32>(b->m_nDay)) return 1;
+    if (a->m_nDay != b->m_nDay) return 0;
+    if (static_cast<u32>(a->m_nHour) > static_cast<u32>(b->m_nHour)) return 1;
+    if (a->m_nHour != b->m_nHour) return 0;
+    if (static_cast<u32>(a->m_nMinute) > static_cast<u32>(b->m_nMinute)) return 1;
+    if (a->m_nMinute != b->m_nMinute) return 0;
+    return static_cast<u32>(a->m_nSecond) > static_cast<u32>(b->m_nSecond);
+}
+#else
 s32 FUN_003ad668(u32* a, u32* b) {
     if (a[5] > b[5]) return 1;
     if (a[5] == b[5]) {
@@ -915,7 +942,25 @@ s32 FUN_003ad668(u32* a, u32* b) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 IsDateEarlier(const CDate* a, const CDate* b) __asm__("FUN_003ad720");
+s32 IsDateEarlier(const CDate* a, const CDate* b) {
+    if (static_cast<u32>(a->m_nYear) < static_cast<u32>(b->m_nYear)) return 1;
+    if (a->m_nYear != b->m_nYear) return 0;
+    if (static_cast<u32>(a->m_nMonth) < static_cast<u32>(b->m_nMonth)) return 1;
+    if (a->m_nMonth != b->m_nMonth) return 0;
+    if (static_cast<u32>(a->m_nDay) < static_cast<u32>(b->m_nDay)) return 1;
+    if (a->m_nDay != b->m_nDay) return 0;
+    if (static_cast<u32>(a->m_nHour) < static_cast<u32>(b->m_nHour)) return 1;
+    if (a->m_nHour != b->m_nHour) return 0;
+    if (static_cast<u32>(a->m_nMinute) < static_cast<u32>(b->m_nMinute)) return 1;
+    if (a->m_nMinute != b->m_nMinute) return 0;
+    return static_cast<u32>(a->m_nSecond) < static_cast<u32>(b->m_nSecond);
+}
+#else
 s32 FUN_003ad720(u32* a, u32* b) {
     if (a[5] < b[5]) return 1;
     if (a[5] == b[5]) {
@@ -933,6 +978,7 @@ s32 FUN_003ad720(u32* a, u32* b) {
     }
     return 0;
 }
+#endif
 __asm__(".balign 8\n\tnop\n\tnop\n");
 
 void FUN_003ad7e0(s32* dt, s8* s, s8* m, s8* h, s8* d, s8* mo, s16 y) {
@@ -1228,7 +1274,7 @@ s32 PopulateSlotSaveDate(s32 slot) {
                     CDate* slotDate = reinterpret_cast<CDate*>(
                         D_00510940 + D_00510514 * 0x4C0 + slot * 0x18);
                     if (FUN_003ad4a0(reinterpret_cast<s32*>(&simpleVars.m_Date)) == 0 &&
-                        FUN_003ad4f8(reinterpret_cast<u32*>(&simpleVars.m_Date)) != 0) {
+                        IsDateValid(&simpleVars.m_Date) != 0) {
                         *slotDate = simpleVars.m_Date;
                     } else {
                         *slotDate = defaultDate;
