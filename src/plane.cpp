@@ -402,6 +402,23 @@ inc:
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CDamageManager::GetDoorStatus(s32 door) {
+    return m_anDoorStatus[door];
+}
+
+void CDamageManager::SetEngineStatus(s32 status) {
+    if ((u32)status > 0xFA) {
+        m_nEngineStatus = 0xFA;
+    } else {
+        m_nEngineStatus = status;
+    }
+}
+
+u8 CDamageManager::GetEngineStatus(void) {
+    return m_nEngineStatus;
+}
+#else
 extern "C" {
 
 s32 FUN_003f4818(void* self, s32 door) {
@@ -419,6 +436,11 @@ void FUN_003f4828(void* self, u32 status) {
 u8 FUN_003f4848(void* self) {
     return ((u8*)self)[5];
 }
+
+}
+#endif
+
+extern "C" {
 
 s32 FUN_003f4850(void* self, u8 door) {
     s32 status = FUN_003f4818(self, door);
