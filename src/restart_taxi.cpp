@@ -2286,15 +2286,21 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e8d0);
 
 #ifdef NON_MATCHING
 struct UnkObject24EB {
-    u8 m_pad00[0x0C];
+    u8 m_pad00[0x08];
+    u32 m_nField08;
     u32 m_nField0C;
-    u8 m_pad10[0x94];
+    u8 m_pad10[0x1C];
+    u32 m_nField2C;
+    u8 m_pad30[0x74];
     u32 m_nFieldA4;
 };
 
 s32 ReleaseObjectIfNotNull(void* obj) __asm__("FUN_0024eb68");
 u32 GetObjectField0C(const UnkObject24EB* obj) __asm__("FUN_0024eb90");
 u32 GetObjectFieldA4(const UnkObject24EB* obj) __asm__("FUN_0024eb98");
+s32 SetObjectField08(UnkObject24EB* obj, u32 value) __asm__("FUN_0024eba0");
+u32 GetObjectField2C(const UnkObject24EB* obj) __asm__("FUN_0024ebb0");
+UnkObject24EB* SetObjectField2C(UnkObject24EB* obj, u32 value) __asm__("FUN_0024ebb8");
 
 s32 ReleaseObjectIfNotNull(void* obj) {
     if (obj != NULL) {
@@ -2309,6 +2315,20 @@ u32 GetObjectField0C(const UnkObject24EB* obj) {
 
 u32 GetObjectFieldA4(const UnkObject24EB* obj) {
     return obj->m_nFieldA4;
+}
+
+s32 SetObjectField08(UnkObject24EB* obj, u32 value) {
+    obj->m_nField08 = value;
+    return 1;
+}
+
+u32 GetObjectField2C(const UnkObject24EB* obj) {
+    return obj->m_nField2C;
+}
+
+UnkObject24EB* SetObjectField2C(UnkObject24EB* obj, u32 value) {
+    obj->m_nField2C = value;
+    return obj;
 }
 #else
 s32 FUN_0024eb68(void* ptr) {
@@ -2325,7 +2345,6 @@ u32 FUN_0024eb90(u8* self) {
 u32 FUN_0024eb98(u8* self) {
     return *(u32*)(self + 0xA4);
 }
-#endif
 
 s32 FUN_0024eba0(u8* self, u32 val) {
     *(u32*)(self + 8) = val;
@@ -2340,6 +2359,7 @@ u8* FUN_0024ebb8(u8* self, u32 val) {
     *(u32*)(self + 0x2C) = val;
     return self;
 }
+#endif
 
 __asm__(".balign 8\n");
 
