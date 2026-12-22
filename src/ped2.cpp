@@ -294,6 +294,7 @@ extern "C" {
     void FUN_00306680(void* assoc, void* data);
     void D_00306010(void* assoc, void* data);
     void FUN_001ffd88(u8* ped);
+    void FUN_00200238(u8* ped, s32 weaponType);
     void FUN_002004b8(u8* ped);
     void FUN_002005c8(u8* ped);
     void FUN_00201fd0(u8* ped);
@@ -4006,9 +4007,17 @@ void FUN_00200168(u8* ped, s32 slot) {
 #endif
 
 // 0x00200238
+#ifdef NON_MATCHING
+} // extern "C"
+void CPed::SetCurrentWeapon(s32 weaponType) {
+    FUN_00200168(reinterpret_cast<u8*>(this), FUN_00200148(reinterpret_cast<u8*>(this), weaponType));
+}
+extern "C" {
+#else
 void FUN_00200238(u8* ped, s32 weaponType) {
     FUN_00200168(ped, FUN_00200148(ped, weaponType));
 }
+#endif
 
 // 0x00200268
 #ifdef NON_MATCHING
@@ -4063,6 +4072,17 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00200358);
 #endif
 
 // 0x00200440
+#ifdef NON_MATCHING
+} // extern "C"
+void CPed::ClearWeapons() {
+    FUN_001ffc90(reinterpret_cast<u8*>(this), -1);
+    for (s16 i = 0; i < 10; i++) {
+        FUN_002c0ec0(&m_Weapons[i]);
+    }
+    SetCurrentWeapon(0);
+}
+extern "C" {
+#else
 void FUN_00200440(u8* ped) {
     FUN_001ffc90(ped, -1);
     for (s16 i = 0; i < 10; i++) {
@@ -4070,6 +4090,7 @@ void FUN_00200440(u8* ped) {
     }
     FUN_00200238(ped, 0);
 }
+#endif
 
 // 0x002004b8
 #ifdef NON_MATCHING
@@ -4101,6 +4122,21 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002004b8);
 #endif
 
 // 0x002005c8
+#ifdef NON_MATCHING
+} // extern "C"
+void CPed::ReplaceWeaponWhenExitingVehicle() {
+    s32 curWeapon = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
+    if (!IsPlayer() || FUN_00200148(reinterpret_cast<u8*>(this), curWeapon) != 5) {
+        CWeaponInfo* info = reinterpret_cast<CWeaponInfo*>(FUN_00407120(curWeapon));
+        FUN_001ffb20(reinterpret_cast<u8*>(this), info->m_nModelId);
+    }
+    if (m_nStoredWeapon != 0x30) {
+        SetCurrentWeapon(m_nStoredWeapon);
+        m_nStoredWeapon = 0x30;
+    }
+}
+extern "C" {
+#else
 void FUN_002005c8(u8* ped) {
     if (FUN_0020c310(ped) == 0 ||
         FUN_00200148(ped, *(s32*)(ped + *(s8*)(ped + 0x789) * 0x1C + 0x578)) != 5) {
@@ -4112,6 +4148,7 @@ void FUN_002005c8(u8* ped) {
         *(s32*)(ped + 0x68C) = 0x30;
     }
 }
+#endif
 
 // 0x00200660
 #ifdef NON_MATCHING

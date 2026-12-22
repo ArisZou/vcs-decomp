@@ -1261,11 +1261,13 @@ public:
     void SetCarInObjective(CVehicle* car) __asm__("FUN_00219688");
     void SetLeader(CEntity* leader) __asm__("FUN_00211868");
     void SetVehicleAnim(CAnimBlendAssociation* assoc) __asm__("FUN_00219418");
+    void SetCurrentWeapon(s32 weaponType) __asm__("FUN_00200238");
     void ClearWeapons() __asm__("FUN_00200440");
     s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
     void GrantAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200268");
     void SetAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200358");
     void RemoveWeaponWhenEnteringVehicle() __asm__("FUN_002004b8");
+    void ReplaceWeaponWhenExitingVehicle() __asm__("FUN_002005c8");
     void PreRender() __asm__("FUN_00200660");
     void Render() __asm__("FUN_00201300");
     void ResetToIdle() __asm__("FUN_00201dc0");
