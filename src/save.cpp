@@ -336,9 +336,14 @@ u16* GetSlotSaveName(s32 slot) __asm__("FUN_003ae148");
 s32 PopulateSlotSaveDate(s32 slot) __asm__("FUN_003ae160");
 s32 CheckDataNotCorrupt(s32 slot, char* name) __asm__("FUN_003ae480");
 bool RestoreForStartLoad(void) __asm__("FUN_003ae720");
+#ifdef NON_MATCHING
+s32 AlignSaveSize(s32 size) __asm__("FUN_003ae810");
+void SetSaveHeader(const Float4* header, u32 b, u32 c) __asm__("FUN_003ae8f8");
+#else
 s32 FUN_003ae810(s32 size);
-s32 FindMostRecentSavedGame(void) __asm__("FUN_003ae820");
 void FUN_003ae8f8(Float4* a, u32 b, u32 c);
+#endif
+s32 FindMostRecentSavedGame(void) __asm__("FUN_003ae820");
 void FUN_003ae938(s32 a, s32 b);
 void FUN_003ae970(void);
 }
@@ -1059,11 +1064,11 @@ s32 SaveGameToSlot(s32 slot) {
     WriteSaveDataBlock(D_004BC440, tmpBuf, pedTypeSize);
 
     checksum = 0;
-    FUN_00275b70(&D_00510480, slot, GetSaveBuffer(), FUN_003ae810(0x17FFC));
+    FUN_00275b70(&D_00510480, slot, GetSaveBuffer(), AlignSaveSize(0x17FFC));
     if (D_005104D4 == 0x1B) {
         u8* p = (u8*)GetSaveBuffer();
         u8* base = (u8*)GetSaveBuffer();
-        s32 size = (s32)FUN_003ae810(0x17FFC);
+        s32 size = (s32)AlignSaveSize(0x17FFC);
         while (p - base < size) {
             checksum += *p++;
         }
@@ -1227,11 +1232,18 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/save", func_003ADF58);
 
+struct SaveCameraView {
+    u8 pad0[0xC68];
+    f32 currentAngle;
+    u8 pad1[0x64];
+    f32 targetAngle;
+};
+
 #ifdef NON_MATCHING
 void ResetCameraAfterLoad(void) {
     FUN_0024d5b8(0x168);
-    s32 p = FUN_0024a430();
-    *(f32*)(p + 0xCD0) = *(f32*)(p + 0xC68);
+    SaveCameraView* camera = reinterpret_cast<SaveCameraView*>(FUN_0024a430());
+    camera->targetAngle = camera->currentAngle;
     FUN_00188a20(D_004E41E0);
 }
 
@@ -1389,12 +1401,12 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
             FUN_0045d568(name, path);
             s32 block = 0;
             do {
-                u32 chunkSize = FUN_003ae810(0x17FFC);
+                u32 chunkSize = AlignSaveSize(0x17FFC);
                 if (!ReadFromMemCard(fd, buf, chunkSize)) {
                     FUN_002bc9f8(D_0051F420, buf);
                     goto close_fail;
                 }
-                for (u8* p = buf; p - buf < static_cast<s32>(FUN_003ae810(0x17FFC)); p++) {
+                for (u8* p = buf; p - buf < static_cast<s32>(AlignSaveSize(0x17FFC)); p++) {
                     bytesRead++;
                     D_0070F050 += *p;
                 }
@@ -1452,9 +1464,15 @@ bool RestoreForStartLoad(void) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae720);
 #endif
 
+#ifdef NON_MATCHING
+s32 AlignSaveSize(s32 size) {
+    return (size + 3) & -4;
+}
+#else
 s32 FUN_003ae810(s32 size) {
     return (size + 3) & -4;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1475,6 +1493,16 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae820);
 
 INCLUDE_ASM("asm/nonmatchings/save", func_003AE8F0);
 
+#ifdef NON_MATCHING
+void SetSaveHeader(const Float4* header, u32 b, u32 c) {
+    D_0070EE40.a = header->a;
+    D_0070EE40.b = header->b;
+    D_0070EE40.c = header->c;
+    D_0070EE40.d = header->d;
+    D_00489EFC = b;
+    D_00489F00 = c;
+}
+#else
 void FUN_003ae8f8(Float4* a, u32 b, u32 c) {
     D_0070EE40.a = a->a;
     D_0070EE40.b = a->b;
@@ -1483,6 +1511,7 @@ void FUN_003ae8f8(Float4* a, u32 b, u32 c) {
     D_00489EFC = b;
     D_00489F00 = c;
 }
+#endif
 
 void FUN_003ae938(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
