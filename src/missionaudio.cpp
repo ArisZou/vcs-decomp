@@ -2418,12 +2418,35 @@ s32 FUN_0010e678(void* param_1, u32 param_2, s32 param_3) {
 #endif
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+void StopMissionAudioStreamIfPlaying(void) __asm__("FUN_0010e6b8");
+void StopMissionAudioStreamIfPlaying(void) {
+    if (FUN_0010dd50(0x80e00, 0) != 0) {
+        FUN_0010dd50(0x80700, 0);
+    }
+}
+#else
 void FUN_0010e6b8(void) {
     if (FUN_0010dd50(0x80e00, 0) != 0) {
         FUN_0010dd50(0x80700, 0);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 GetMissionAudioStreamPositionMs(void) __asm__("FUN_0010e6f0");
+s32 GetMissionAudioStreamPositionMs(void) {
+    s32 streamPos = FUN_0010dd50(0x90100, 0);
+    if (FUN_00189078(D_004E41E0, 0x17) != 0) {
+        if (streamPos != D_0048191C) {
+            D_00481920 = D_004CD104;
+            D_0048191C = streamPos;
+        }
+        streamPos += D_004CD104 - D_00481920;
+    }
+    return (streamPos << 8) / 7;
+}
+#else
 s32 FUN_0010e6f0(void) {
     s32 pos = FUN_0010dd50(0x90100, 0);
     if (FUN_00189078(D_004E41E0, 0x17) != 0) {
@@ -2435,6 +2458,7 @@ s32 FUN_0010e6f0(void) {
     }
     return (pos << 8) / 7;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -2477,6 +2501,17 @@ void SetMissionAudioStreamVolume(MissionAudioState* state, u8 volume, u8 pan, s3
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e780);
 #endif
 
+#ifdef NON_MATCHING
+s32 GetMissionAudioStreamLengthMs(MissionAudioState* state, u8 trackId) __asm__("FUN_0010e880");
+s32 GetMissionAudioStreamLengthMs(MissionAudioState* state, u8 trackId) {
+    (void)state;
+    s32 length = FUN_0010dd50(0x90000, trackId);
+    if (length == -1) {
+        return 0;
+    }
+    return (length << 8) / 7;
+}
+#else
 s32 FUN_0010e880(void* param_1, u8 param_2) {
     (void)param_1;
     s32 res = FUN_0010dd50(0x90000, param_2);
@@ -2485,6 +2520,7 @@ s32 FUN_0010e880(void* param_1, u8 param_2) {
     }
     return (res << 8) / 7;
 }
+#endif
 
 s32 FUN_0010e8d0(void) {
     return FUN_0010dd50(0x80e00, 0) != 0;
