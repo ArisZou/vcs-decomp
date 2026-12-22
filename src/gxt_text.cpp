@@ -453,6 +453,40 @@ u16* FUN_003fa310(CKeyArray* self, const char* key, u8* result) {
 }
 #endif
 
+#ifdef NON_MATCHING
+CKeyEntry* CKeyArray_BinarySearch(CKeyArray* self, const char* key, CKeyEntry* entries, s16 low, s16 high) __asm__("FUN_003fa3b8");
+CKeyEntry* CKeyArray_BinarySearch(CKeyArray* self, const char* key, CKeyEntry* entries, s16 low, s16 high) {
+    if (low > high) {
+        return NULL;
+    }
+    u16 mid = static_cast<u16>((low + high) / 2);
+    CKeyEntry* entry = &entries[mid];
+    s32 diff = FUN_0045d41c(key, entry->key);
+    if (diff == 0) {
+        return entry;
+    }
+    if (diff < 0) {
+        return CKeyArray_BinarySearch(self, key, entries, low, static_cast<s16>(mid - 1));
+    }
+    if (diff > 0) {
+        return CKeyArray_BinarySearch(self, key, entries, static_cast<s16>(mid + 1), high);
+    }
+    return NULL;
+}
+
+void CData_Load(CData* self, u32 length, s32 file, s32* offset) __asm__("FUN_003fa4b8");
+void CData_Load(CData* self, u32 length, s32 file, s32* offset) {
+    self->numChars = static_cast<s32>(length >> 1);
+    self->chars = static_cast<u16*>(FUN_002bd178(self->numChars * sizeof(u16)));
+    u8* rawChars = reinterpret_cast<u8*>(self->chars);
+    for (u32 i = 0; i < length; i++) {
+        u8 byte;
+        FUN_001791a8(file, &byte, 1);
+        rawChars[i] = byte;
+        (*offset)++;
+    }
+}
+#else
 CKeyEntry* FUN_003fa3b8(CKeyArray* self, const char* key, CKeyEntry* entries, s16 low, s16 high) {
     if (low > high) {
         return NULL;
@@ -486,6 +520,7 @@ void FUN_003fa4b8(CData* self, u32 length, s32 file, s32* offset) {
         } while (i < length);
     }
 }
+#endif
 
 void FUN_003fa558(CData* self) {
     if (self->chars != NULL) {
@@ -612,6 +647,18 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa868);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FA8D8);
 
+#ifdef NON_MATCHING
+void CText_ReadChunkHeader(CText* self, ChunkHeader* buf, s32 file, s32* offset) __asm__("FUN_003fa8e0");
+void CText_ReadChunkHeader(CText* self, ChunkHeader* buf, s32 file, s32* offset) {
+    u8* raw = reinterpret_cast<u8*>(buf);
+    for (u16 i = 0; i < sizeof(ChunkHeader); i++) {
+        u8 byte;
+        FUN_001791a8(file, &byte, 1);
+        raw[i] = byte;
+        (*offset)++;
+    }
+}
+#else
 void FUN_003fa8e0(CText* self, ChunkHeader* buf, s32 file, s32* offset) {
     u8* raw = (u8*)buf;
     for (u16 i = 0; i < sizeof(ChunkHeader); i++) {
@@ -621,6 +668,7 @@ void FUN_003fa8e0(CText* self, ChunkHeader* buf, s32 file, s32* offset) {
         (*offset)++;
     }
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -659,7 +707,7 @@ void CText_Load(CText* self) {
     s32 file = FUN_00179188(filename, D_004C2E08);
 
     do {
-        FUN_003fa8e0(self, &header, file, &offset);
+        CText_ReadChunkHeader(self, &header, file, &offset);
         if (header.size != 0) {
             if (FUN_0045d980(header.magic, D_004C2E10, 4) == 0) {
                 CMissionTextOffsets_Load(&self->MissionTextOffsets, static_cast<u32>(header.size), file, &offset);
@@ -668,7 +716,7 @@ void CText_Load(CText* self) {
                 FUN_003fa1e8(&self->keyArray, static_cast<u32>(header.size), file, &offset);
                 tkeyLoaded = true;
             } else if (FUN_0045d980(header.magic, D_004C2E20, 4) == 0) {
-                FUN_003fa4b8(&self->data, static_cast<u32>(header.size), file, &offset);
+                CData_Load(&self->data, static_cast<u32>(header.size), file, &offset);
                 tdatLoaded = true;
             } else {
                 u32 skip = static_cast<u32>(header.size);
@@ -797,13 +845,13 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
 
     do {
         ChunkHeader header;
-        FUN_003fa8e0(self, &header, file, &offset);
+        CText_ReadChunkHeader(self, &header, file, &offset);
         if (header.size != 0) {
             if (FUN_0045d980(header.magic, D_004C2E18, 4) == 0) {
                 FUN_003fa1e8(&self->mission_keyArray, static_cast<u32>(header.size), file, &offset);
                 tkeyLoaded = true;
             } else if (FUN_0045d980(header.magic, D_004C2E20, 4) == 0) {
-                FUN_003fa4b8(&self->mission_data, static_cast<u32>(header.size), file, &offset);
+                CData_Load(&self->mission_data, static_cast<u32>(header.size), file, &offset);
                 tdatLoaded = true;
             } else {
                 u32 skip = static_cast<u32>(header.size);
