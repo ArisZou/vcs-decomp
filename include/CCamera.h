@@ -408,6 +408,9 @@ struct CCamera {
     void StartTransition(s16 newMode);
     void Fade(f32 timeout, s16 direction) __asm__("FUN_00376d90");
     void CamShake(f32 strength, f32 x, f32 y, f32 z) __asm__("FUN_00376a28");
+    u32 GetCutSceneFinishTime(void) __asm__("FUN_003773b0");
+    u8 GetFading(void) __asm__("FUN_00377400");
+    u8 GetJustSwitched(void) __asm__("FUN_00377410");
     u32 GetScreenFadeStatus(void) __asm__("FUN_00377418");
     s32 Find3rdPersonCamTargetVector(f32 dist, const CVectorPad* pos, CVectorPad* source, CVectorPad* target) __asm__("FUN_00376ed8");
     f32 Find3rdPersonQuickAimPitch(void) __asm__("FUN_00377308");

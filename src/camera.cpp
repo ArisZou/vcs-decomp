@@ -396,6 +396,24 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377308);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+u32 CCamera::GetCutSceneFinishTime() {
+    if (Cams[ActiveCam].Mode == CCam::MODE_FLYBY) {
+        return Cams[ActiveCam].m_uiFinishTime;
+    }
+    u8 other = (ActiveCam + 1) & 1;
+    if (Cams[other].Mode == CCam::MODE_FLYBY) {
+        return Cams[other].m_uiFinishTime;
+    }
+    return 0;
+}
+
+u8 CCamera::GetFading() {
+    return m_bFadeActive;
+}
+extern "C" {
+#else
 s32 FUN_003773b0(u8* cam) {
     u8 active = *(u8*)(cam + 0x50);
     if (*(s16*)(cam + active * 0x270 + 0x70) == 0x11) {
@@ -411,12 +429,21 @@ s32 FUN_003773b0(u8* cam) {
 u8 FUN_00377400(u8* cam) {
     return *(u8*)(cam + 0xAF1);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/camera", func_00377408);
 
+#ifdef NON_MATCHING
+} // extern "C"
+u8 CCamera::GetJustSwitched() {
+    return m_bJust_Switched;
+}
+extern "C" {
+#else
 u8 FUN_00377410(u8* cam) {
     return *(u8*)(cam + 0x884);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling nop diff only)
