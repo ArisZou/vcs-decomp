@@ -329,6 +329,17 @@ void FUN_0031c168(u8* hud, s32 val) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CHud_SetUnk18(CHud* hud, s32 val) __asm__("FUN_0031c170");
+void CHud_SetUnk18(CHud* hud, s32 val) {
+    hud->m_nUnk18 = val;
+}
+
+s32 CHud_GetUnk18(CHud* hud) __asm__("FUN_0031c178");
+s32 CHud_GetUnk18(CHud* hud) {
+    return hud->m_nUnk18;
+}
+#else
 void FUN_0031c170(u8* hud, s32 val) {
     *(s32*)(hud + 0x18) = val;
 }
@@ -336,6 +347,7 @@ void FUN_0031c170(u8* hud, s32 val) {
 s32 FUN_0031c178(u8* hud) {
     return *(s32*)(hud + 0x18);
 }
+#endif
 
 #ifdef NON_MATCHING
 void CHud_SetHelpMessage(CHud* hud, u16* message, s32 quick, s32 displayForever, s32 addToBrief) {
@@ -382,9 +394,16 @@ void CHud_SetHelpMessage(CHud* hud, u16* message, s32 quick, s32 displayForever,
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031c180);
 #endif
 
+#ifdef NON_MATCHING
+s32 CHud_IsHelpMessageDisplayed(CHud* hud) __asm__("FUN_0031c310");
+s32 CHud_IsHelpMessageDisplayed(CHud* hud) {
+    return hud->m_nHelpState != 0;
+}
+#else
 s32 FUN_0031c310(u8* hud) {
     return *(s32*)(hud + 0x2A78) != 0;
 }
+#endif
 
 void FUN_0031c320(u8* hud, s32 val) {
     *(s32*)(hud + 0x2A88) = val;
