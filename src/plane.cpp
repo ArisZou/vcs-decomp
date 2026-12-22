@@ -1143,10 +1143,11 @@ struct CPlaneMatrixAttached : public CMatrix {
 };
 
 static inline void PlaneRotateControlNode(CPlaneMatrixAttached& mat, void* node, s32 axis, f32 angle) {
-    if (node == NULL) {
+    RwFrame* frame = static_cast<RwFrame*>(node);
+    if (frame == NULL) {
         return;
     }
-    mat.Attach((CMatrix*)((u8*)node + 0x10));
+    mat.Attach(&frame->modelling);
     CVectorPad savedPos = mat.GetPosition();
     if (axis == 2) {
         mat.SetRotateZ(angle);
