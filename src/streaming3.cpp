@@ -1533,9 +1533,16 @@ void FUN_003cbfe0(s32 model) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_Call3c6778(void) __asm__("FUN_003cc008");
+void CStreaming_Call3c6778(void) {
+    FUN_003c6778(D_00489FF8);
+}
+#else
 void FUN_003cc008(void) {
     FUN_003c6778(D_00489FF8);
 }
+#endif
 
 void FUN_003cc030(u32 size) {
 #ifdef NON_MATCHING
@@ -1557,11 +1564,23 @@ void FUN_003cc0a8(void* pos) {
     StreamZoneModels(D_00489FF8, static_cast<CVector*>(pos));
 }
 
+#ifdef NON_MATCHING
+void CStreaming_LoadAllRequestedModelsStub(void) __asm__("FUN_003cc0d0");
+void CStreaming_LoadAllRequestedModelsStub(void) {
+}
+#else
 void FUN_003cc0d0(void) {
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_UnusedStub_3cc0d8(void) __asm__("FUN_003cc0d8");
+void CStreaming_UnusedStub_3cc0d8(void) {
+}
+#else
 void FUN_003cc0d8(void) {
 }
+#endif
 
 void FUN_003cc0e0(void) {
 }
