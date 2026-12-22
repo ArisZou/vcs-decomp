@@ -1769,12 +1769,23 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040feb8);
 #endif
 
+#ifdef NON_MATCHING
+void NoiseField_Reset(NoiseField* field) __asm__("FUN_00410228");
+void NoiseField_SetPeriod(f32 period, NoiseField* field) __asm__("FUN_0040ff90");
+void NoiseField_SetPeriod(f32 period, NoiseField* field) {
+    if (field->period != period) {
+        field->period = period;
+        NoiseField_Reset(field);
+    }
+}
+#else
 void FUN_0040ff90(f32 param_1, u8* param_2) {
     if (*(f32*)(param_2 + 0x20) != param_1) {
         *(f32*)(param_2 + 0x20) = param_1;
         FUN_00410228((u32*)param_2);
     }
 }
+#endif
 
 f32 FUN_004101d8(f32 param_1);
 
@@ -1837,6 +1848,18 @@ f32 NoiseField_Floor(f32 value) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004101d8);
 #endif
 
+#ifdef NON_MATCHING
+void NoiseField_Reset(NoiseField* field) __asm__("FUN_00410228");
+void NoiseField_Reset(NoiseField* field) {
+    for (u32 layer = 0; layer < 2; layer++) {
+        FUN_00410290(reinterpret_cast<u32*>(field), layer);
+    }
+    field->nextIdx = 1;
+    field->timer1 = field->period;
+    field->currIdx = 0;
+    field->timer0 = 0.0f;
+}
+#else
 void FUN_00410228(u32* param_1) {
     for (u32 i = 0; i < 2; i++) {
         FUN_00410290(param_1, i);
@@ -1846,6 +1869,7 @@ void FUN_00410228(u32* param_1) {
     param_1[4] = 0;
     param_1[6] = 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 void NoiseField_FillLayer(NoiseField* field, s32 layerIdx) __asm__("FUN_00410290");
@@ -1989,12 +2013,22 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410448);
 void FUN_00411d88(u8* param_1);
 void FUN_00411f08(u8* param_1);
 
+#ifdef NON_MATCHING
+void GaragesNode_Render(GaragesNode* node) __asm__("FUN_00410608");
+void GaragesNode_Render(GaragesNode* node) {
+    if (node->unk34 != 0) {
+        FUN_00411d88(reinterpret_cast<u8*>(node));
+        FUN_00411f08(reinterpret_cast<u8*>(node));
+    }
+}
+#else
 void FUN_00410608(u8* param_1) {
     if (*(s32*)(param_1 + 0x34) != 0) {
         FUN_00411d88(param_1);
         FUN_00411f08(param_1);
     }
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
