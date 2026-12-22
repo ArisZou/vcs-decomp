@@ -315,6 +315,20 @@ void FUN_003f4700(void* self, u32 light, u32 status) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CDamageManager::GetLightStatus(s32 light) {
+    return (m_nLightStatus >> (light << 1)) & 3;
+}
+
+void CDamageManager::SetPanelStatus(u32 panel, u32 status) {
+    u32 shift = (panel << 2) & 0xFF;
+    m_nPanelStatus = (m_nPanelStatus & ~(0xFu << shift)) | (status << shift);
+}
+
+s32 CDamageManager::GetPanelStatus(s32 panel) {
+    return (m_nPanelStatus >> (panel << 2)) & 0xF;
+}
+#else
 extern "C" {
 
 s32 FUN_003f4730(void* self, u32 light) {
@@ -330,6 +344,11 @@ void FUN_003f4748(void* self, u32 panel, u32 status) {
 s32 FUN_003f4778(void* self, u32 panel) {
     return (*(u32*)((u8*)self + 0x14) >> (panel << 2)) & 0xF;
 }
+
+}
+#endif
+
+extern "C" {
 
 void FUN_003f4790(void* self, s32 wheel, u8 status) {
     *(u8*)((u8*)self + wheel + 6) = status;

@@ -212,6 +212,7 @@ struct CDamageManager {
     bool GetComponentGroup(s32 component, u32* group, u8* subComp) __asm__("FUN_003f4600");
     void SetLightStatus(u32 light, u32 status) __asm__("FUN_003f4700");
     s32 GetLightStatus(s32 light) __asm__("FUN_003f4730");
+    void SetPanelStatus(u32 panel, u32 status) __asm__("FUN_003f4748");
     s32 GetPanelStatus(s32 panel) __asm__("FUN_003f4778");
     s32 GetWheelStatus(s32 wheel) __asm__("FUN_003f47a0");
     void SetWheelStatus(s32 wheel, s32 status) __asm__("FUN_003f4790");
