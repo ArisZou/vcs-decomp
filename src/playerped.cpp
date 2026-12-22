@@ -3803,10 +3803,16 @@ void FUN_002394b8(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void PlayerPed_Stub002394c0(void) __asm__("FUN_002394c0");
+extern "C" void PlayerPed_Stub002394c0(void) {
+}
+#else
 extern "C" {
 void FUN_002394c0(void) {
 }
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/playerped", func_002394C8);
 
@@ -3982,15 +3988,31 @@ CVectorPad* CPlayerPed::CalculateFreeAimTarget(CVectorPad* out) {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00239888);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void CPlayerPed_UpdateIfNotFlag51(CPed* ped) __asm__("FUN_0023a2c8");
+extern "C" void CPlayerPed_UpdateIfNotFlag51(CPed* ped) {
+    if (!(ped->m_nFlags & 0x8000000000000ULL)) {
+        FUN_00201300(ped);
+    }
+}
+#else
 extern "C" void FUN_0023a2c8(void* ped) {
     if (!(*(u64*)((u8*)ped + 0x48) & 0x8000000000000ULL)) {
         FUN_00201300(ped);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void CPlayerPed_UpdateSubobject900(CPed* ped) __asm__("FUN_0023a300");
+extern "C" void CPlayerPed_UpdateSubobject900(CPed* ped) {
+    FUN_003aac38(&ped->m_nUnk900);
+}
+#else
 extern "C" void FUN_0023a300(void* ped) {
     FUN_003aac38((u8*)ped + 0x900);
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPlayerPed::ClearWeaponTarget(s32 keepTarget) {
