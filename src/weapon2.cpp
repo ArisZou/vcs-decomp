@@ -1266,12 +1266,22 @@ s32 FUN_002d3450(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_ConvertScriptParam(u8* script) __asm__("FUN_002d3470");
+s32 ScriptCmd_ConvertScriptParam(u8* script) {
+    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    D_0050DEF8[0] = FUN_002aa850(D_0050DEF8[0]);
+    FUN_00254f70(script, script + 0x10, 1);
+    return 0;
+}
+#else
 s32 FUN_002d3470(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     D_0050DEF8[0] = FUN_002aa850(D_0050DEF8[0]);
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 struct W2VehicleModelInfo {
@@ -1595,11 +1605,25 @@ s32 ScriptCmd_GetPedWeaponAmmo(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3df0);
 #endif
 
+#ifdef NON_MATCHING
+struct W2CamFlags {
+    u8 pad0[0x96];
+    u16 m_flags; // 0x96
+};
+
+s32 ScriptCmd_ClearCamFlag(void) __asm__("FUN_002d3e90");
+s32 ScriptCmd_ClearCamFlag(void) {
+    W2CamFlags* cam = reinterpret_cast<W2CamFlags*>(FUN_002852a8(0));
+    cam->m_flags &= 0xFFFE;
+    return 0;
+}
+#else
 s32 FUN_002d3e90(void) {
     s32 cam = FUN_002852a8(0);
     *(u16*)(cam + 0x96) &= 0xFFFE;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedCoordAndHeading(u8* script) __asm__("FUN_002d3ec0");
@@ -1898,11 +1922,20 @@ s32 ScriptCmd2D4A10(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4a10);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_ResetTwoSystems(void) __asm__("FUN_002d4a98");
+s32 ScriptCmd_ResetTwoSystems(void) {
+    FUN_0024d728();
+    FUN_0024e210();
+    return 0;
+}
+#else
 s32 FUN_002d4a98(void) {
     FUN_0024d728();
     FUN_0024e210();
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptAddPedStat174(u8* script) __asm__("FUN_002d4ac0");
