@@ -4514,6 +4514,36 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f29d8);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+extern "C" bool IsSpecialVehicleType(CVehicle* vehicle) __asm__("FUN_003f3300");
+bool IsSpecialVehicleType(CVehicle* vehicle) {
+    s32 vehType = vehicle->m_vehType;
+    if (vehType == 6 || vehType == 1 || vehType == 2 || vehType == 9 || vehType == 8) {
+        return true;
+    }
+    return vehicle->m_nModelIndex == 0xAA;
+}
+
+extern "C" u32 GetBoatField428() __asm__("FUN_003f3348");
+u32 GetBoatField428() {
+    CBoat* boat = static_cast<CBoat*>(FUN_00225be8());
+    if (boat != NULL) {
+        return static_cast<u32>(boat->m_nUnk428);
+    }
+    return 0;
+}
+
+extern "C" u32 GetBoatField424() __asm__("FUN_003f3370");
+u32 GetBoatField424() {
+    CBoat* boat = static_cast<CBoat*>(FUN_00225be8());
+    if (boat != NULL) {
+        return boat->m_nBoatFlags;
+    }
+    return 0;
+}
+extern "C" {
+#else
 s32 FUN_003f3300(void* self) {
     s32 vt = *(s32*)((u8*)self + 0x354);
     if (vt == 6 || vt == 1 || vt == 2 || vt == 9 || vt == 8) return 1;
@@ -4532,6 +4562,7 @@ u32 FUN_003f3370(void) {
     if (p != 0) return *(u32*)(p + 0x424);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
