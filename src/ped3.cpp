@@ -4752,10 +4752,16 @@ void CPed::WarpPedIntoCarAsPassenger(CVehicle* car, s32 position) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00213308);
 #endif
 
+#ifdef NON_MATCHING
+bool CPed::HasAttractor() const {
+    return m_attractor != NULL;
+}
+#else
 bool FUN_00213648(u8* ped) {
     return *(s32*)(ped + 0x53c) != 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 void CPed::SetNewAttraction(CPedAttractor* pAttractor, const CVectorPad& pos, s32 qid,
@@ -5048,6 +5054,28 @@ void CPed::Undress(const char* name) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00214900);
 #endif
 
+#ifdef NON_MATCHING
+void CPed::ResetModelAndState() {
+    s16 oldModel = m_nModelIndex;
+    m_nModelIndex = -1;
+    typedef void (*SetModelIndexFn)(CPed*, s16);
+    ((SetModelIndexFn)((void**)m_vtable)[0x1c / 4])(this, oldModel);
+    FUN_00219340((u8*)this, 1);
+    FUN_002190c0((u8*)this, 0);
+    m_objective = 0;
+    m_prevObjective = 0;
+    FUN_0020ed50((u8*)this, 0, NULL, 0, 0);
+    FUN_0018f8f8((u8*)this);
+    FUN_00210720((u8*)this);
+}
+
+void CPed::SetDelayedSound(u16 soundId, s32 delay) {
+    if (m_nDelayedSoundId == -1) {
+        m_nDelayedSoundId = soundId;
+        m_nDelayedSoundTimer = D_004CD104 + delay;
+    }
+}
+#else
 void FUN_00214a08(u8* ped) {
     s16 oldModel = *(s16*)(ped + 0x56);
     *(s16*)(ped + 0x56) = -1;
@@ -5067,6 +5095,7 @@ void FUN_00214a90(u8* ped, u16 a, s32 time) {
         *(u32*)(ped + 0x7a4) = D_004CD104 + time;
     }
 }
+#endif
 
 u16 FUN_00214ac0(u8* ped) {
     return *(u16*)(ped + 0x77c);

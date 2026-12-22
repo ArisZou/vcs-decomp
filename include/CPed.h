@@ -1377,6 +1377,9 @@ public:
     u8 IsCurrentWeaponFlagBit7Set() __asm__("FUN_001f1698");
     s32 CanWeChat(CPed* other) __asm__("FUN_001f1c50");
     f32 WorkOutHeadingForMovingFirstPerson(f32 heading) __asm__("FUN_001f24f0");
+    bool HasAttractor() const __asm__("FUN_00213648");
+    void ResetModelAndState() __asm__("FUN_00214a08");
+    void SetDelayedSound(u16 soundId, s32 delay) __asm__("FUN_00214a90");
 };
 struct CPad;
 
