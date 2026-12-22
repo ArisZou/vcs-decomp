@@ -1398,20 +1398,41 @@ s32 FUN_003cbdf8(void) {
 
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBE08);
 
+#ifdef NON_MATCHING
+void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
+void CStreaming_Update3c7c58(void) {
+    FUN_003c7c58(D_00489FF8);
+}
+#else
 void FUN_003cbe10(void) {
     FUN_003c7c58(D_00489FF8);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_Update3cb7d8(void) __asm__("FUN_003cbe38");
+void CStreaming_Update3cb7d8(void) {
+    FUN_003cb7d8(D_00489FF8);
+}
+#else
 void FUN_003cbe38(void) {
     FUN_003cb7d8(D_00489FF8);
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBE60);
 
+#ifdef NON_MATCHING
+void CStreaming_RequestAtPos3c89c0(void* pPos) __asm__("FUN_003cbe68");
+void CStreaming_RequestAtPos3c89c0(void* pPos) {
+    FUN_003c89c0(D_00489FF8, pPos);
+}
+#else
 void FUN_003cbe68(void* pos) {
     FUN_003c89c0(D_00489FF8, pos);
 }
+#endif
 
 void FUN_003cbe90(void* pos) {
     FUN_003c8a00(D_00489FF8, pos);
