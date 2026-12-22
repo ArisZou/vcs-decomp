@@ -3586,14 +3586,32 @@ extern "C" void func_00401940(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void CPedAttractorManager_UnusedStub_00401948(void) __asm__("func_00401948");
+extern "C" void CPedAttractorManager_UnusedStub_00401948(void) {
+}
+#else
 extern "C" void func_00401948(void) {
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void CPedAttractorManager_UnusedStub_00401950(void) __asm__("func_00401950");
+extern "C" void CPedAttractorManager_UnusedStub_00401950(void) {
+}
+#else
 extern "C" void func_00401950(void) {
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void CPedAttractorManager_UnusedStub_00401958(void) __asm__("func_00401958");
+extern "C" void CPedAttractorManager_UnusedStub_00401958(void) {
+}
+#else
 extern "C" void func_00401958(void) {
 }
+#endif
 
 void func_00401960(u32 a, u8* b) {
     if (*(u16*)(b + 0x77E) >= 0xB) {
