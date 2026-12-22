@@ -1041,9 +1041,23 @@ u16* CText_GetOpenCDText(CText* self) {
 s32 FUN_003fb3f0(s32 p) { return p + 0xF8C; }
 #endif
 
+#ifdef NON_MATCHING
+u16* CText_GetNoCDText(CText* self) __asm__("FUN_003fb3f8");
+u16* CText_GetNoCDText(CText* self) {
+    return self->m_aNoCDText;
+}
+#else
 s32 FUN_003fb3f8(s32 p) { return p + 0x118A; }
+#endif
 
+#ifdef NON_MATCHING
+u8 CText_GetUnknown991(CText* self) __asm__("FUN_003fb400");
+u8 CText_GetUnknown991(CText* self) {
+    return self->m_bUnknown991;
+}
+#else
 u8 FUN_003fb400(u32 p) { return *(u8*)(p + 0x991); }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1077,7 +1091,14 @@ void InitOcclusionTables(void) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb408);
 #endif
 
+#ifdef NON_MATCHING
+CSimpleModelInfo* CSimpleModelInfo_GetRelatedModel(CSimpleModelInfo* self) __asm__("FUN_003fb4a0");
+CSimpleModelInfo* CSimpleModelInfo_GetRelatedModel(CSimpleModelInfo* self) {
+    return self->m_relatedModel;
+}
+#else
 u32 FUN_003fb4a0(u32 p) { return *(u32*)(p + 0x3c); }
+#endif
 
 void FUN_003fb4a8(u8* p, const char* s) {
     if (FUN_00461b00(s, D_004C2F50) != 0) {
