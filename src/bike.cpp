@@ -30,7 +30,7 @@ extern "C" {
     void CPed_SetVehicleAnim(void* ped, s32 assoc) __asm__("FUN_00219418");
     void* CPed_GetVehicleAnim(void* ped) __asm__("FUN_00219438");
     void FUN_0018ece8(void* assoc, void* cb, void* ped);
-    void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
+    void* BikeGetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void OnEnterCarTaskComplete(void) __asm__("FUN_002fd838");
     void CWorld_Remove(void* ent, s32 a) __asm__("FUN_0018fa50");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* mat) __asm__("FUN_00472688");
@@ -771,9 +771,9 @@ extern u8 gAudioManager[] __asm__("D_00520D60");
 s32 cBuoyancy_ProcessBuoyancy(f32 buoyancy, cBuoyancy* self, CPhysical* entity,
                               CVectorPad* outPoint, CVectorPad* outImpulse)
     __asm__("FUN_00369450");
-void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self)
+void BikeApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self)
     __asm__("FUN_00347d20");
-void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self)
+void BikeApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self)
     __asm__("FUN_00347e78");
 f32 Pow(f32 base, f32 exponent) __asm__("FUN_0044aa28");
 void CVehicle_RemoveOccupant(CVehicle* veh, s32 exitType, s32 dir, CPed* ped, s32 doCrime)
@@ -797,8 +797,8 @@ void CBike::ProcessBuoyancy(void) {
     }
 
     m_bTouchingWater = true;
-    CPhysical_ApplyMoveForce(impulse.x, impulse.y, impulse.z, this);
-    CPhysical_ApplyTurnForce(impulse.x, impulse.y, impulse.z,
+    BikeApplyMoveForce(impulse.x, impulse.y, impulse.z, this);
+    BikeApplyTurnForce(impulse.x, impulse.y, impulse.z,
                              point.x, point.y, point.z, this);
 
     f32 timeStep = ms_fTimeStep > 0.5f ? ms_fTimeStep : 0.5f;
@@ -1016,7 +1016,7 @@ s32 CVehicle_ProcessControlInit(CVehicle* self) __asm__("FUN_003e6be8");
 void CVehicle_ProcessAlarm(CVehicle* self) __asm__("FUN_003e9e38");
 void CRubbish_StirUp(CVehicle* self) __asm__("FUN_0036c100");
 void CVehicle_UpdateClumpAlpha(CVehicle* self) __asm__("FUN_003eee68");
-void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
+void BikeRegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
 void CPhysical_PruneReferences(CPhysical* self) __asm__("FUN_0036d5e8");
 void CVehicle_DoDriveByShootings(CVehicle* self) __asm__("FUN_002cf818");
 void CCarAI_UpdateCarAI(CVehicle* self) __asm__("FUN_00428c48");
@@ -1098,7 +1098,7 @@ void CBike::ProcessControl(void) {
             m_nBombTimer = 1000;
             m_pBlowUpEntity = m_pBombRigger;
             if (m_pBlowUpEntity != NULL) {
-                CEntity_RegisterReference(m_pBlowUpEntity, &m_pBlowUpEntity);
+                BikeRegisterReference(m_pBlowUpEntity, &m_pBlowUpEntity);
             }
             DMAudio_PlayOneShot(1.0f, 1.0f, gAudioManager, m_audioEntityId, 0x5D);
         }
@@ -1145,7 +1145,7 @@ void CBike::ProcessControl(void) {
                             m_pBikeHandling->fLeanBackForce * BikeMinF(spd, 0.1f);
                 }
                 f32 mag = -force * CTimer::GetTimeStep();
-                CPhysical_ApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+                BikeApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
                                          CentreOfMass().x + m_matrix.up.x, CentreOfMass().y + m_matrix.up.y,
                                          CentreOfMass().z + m_matrix.up.z, this);
             }
@@ -1156,7 +1156,7 @@ void CBike::ProcessControl(void) {
                                     m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
                                     m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z);
                 f32 mag = -(m_fLeanInput * m_fTurnMass * m_pBikeHandling->fLeanFwdForce * BikeMinF(spd, 0.1f)) * CTimer::GetTimeStep();
-                CPhysical_ApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+                BikeApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
                                          CentreOfMass().x + m_matrix.up.x, CentreOfMass().y + m_matrix.up.y,
                                          CentreOfMass().z + m_matrix.up.z, this);
             }
@@ -1187,7 +1187,7 @@ void CBike::ProcessControl(void) {
                 parallelSpeed.z -= dFwd * m_matrix.up.z;
             }
             f32 scale = m_fMass * CTimer::GetTimeStep() * -0.02f;
-            CPhysical_ApplyMoveForce(parallelSpeed.x * scale, parallelSpeed.y * scale, parallelSpeed.z * scale, this);
+            BikeApplyMoveForce(parallelSpeed.x * scale, parallelSpeed.y * scale, parallelSpeed.z * scale, this);
         }
         goto after_switch;
     }
@@ -1328,12 +1328,12 @@ after_switch:
 
         CVectorPad worldCOM = BikeMul3x3(m_matrix, CentreOfMass());
         f32 fy = -turnY * m_fTurnMass;
-        CPhysical_ApplyTurnForce(fy * m_matrix.at.x, fy * m_matrix.at.y, fy * m_matrix.at.z,
+        BikeApplyTurnForce(fy * m_matrix.at.x, fy * m_matrix.at.y, fy * m_matrix.at.z,
                                  m_matrix.right.x + worldCOM.x, m_matrix.right.y + worldCOM.y,
                                  m_matrix.right.z + worldCOM.z, this);
 
         f32 fx = turnX * m_fTurnMass;
-        CPhysical_ApplyTurnForce(fx * m_matrix.at.x, fx * m_matrix.at.y, fx * m_matrix.at.z,
+        BikeApplyTurnForce(fx * m_matrix.at.x, fx * m_matrix.at.y, fx * m_matrix.at.z,
                                  m_matrix.up.x + worldCOM.x, m_matrix.up.y + worldCOM.y,
                                  m_matrix.up.z + worldCOM.z, this);
 
@@ -1498,7 +1498,7 @@ after_switch:
                     m_fAirResistance *= 0.6f;
                     if (m_fGasPedal > 0.5f && BikeDot(m_vecFrictionMoveSpeed, m_matrix.up) > 0.25f) {
                         f32 boost = m_fMass * CTimer::GetTimeStep() * 0.0016f;
-                        CPhysical_ApplyMoveForce(boost * m_matrix.up.x, boost * m_matrix.up.y, boost * m_matrix.up.z, this);
+                        BikeApplyMoveForce(boost * m_matrix.up.x, boost * m_matrix.up.y, boost * m_matrix.up.z, this);
                         BikeFlags64() |= BIKE_FLAG_EXTRA_SPEED;
                     }
                 }
@@ -1795,14 +1795,14 @@ after_switch:
                 rearTraction = 0.0f;
                 if (m_nModelIndex != 0xB3 && m_nModelIndex != 0xB2) {
                     f32 mag = m_fSteerAngle * m_fTurnMass * -0.0007f;
-                    CPhysical_ApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                    BikeApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
                                              mag * m_matrix.right.x, mag * m_matrix.right.y,
                                              mag * m_matrix.right.z, this);
                 }
             } else if (m_fTireTemperature < 1.0f && m_fGasPedal > 0.75f) {
                 rearTraction *= m_fTireTemperature;
                 f32 mag = (1.0f - m_fTireTemperature) * m_fSteerAngle * m_fTurnMass * -0.0007f;
-                CPhysical_ApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                BikeApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
                                          mag * m_matrix.right.x, mag * m_matrix.right.y,
                                          mag * m_matrix.right.z, this);
             }
@@ -1905,13 +1905,13 @@ after_switch:
             if (m_afWheelSuspHeights[2] < 1.0f || m_afWheelSuspHeights[3] < 1.0f) {
                 f32 clampedSpd = BikeMinF(BikeMaxF(fwdSpeed, 0.5f), 0.2f);
                 f32 forceMag = Sin(m_fBrakeDestabilization) * clampedSpd * m_fTurnMass * 0.03f;
-                CPhysical_ApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                BikeApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
                                          forceMag * m_matrix.right.x, forceMag * m_matrix.right.y,
                                          forceMag * m_matrix.right.z, this);
             } else {
                 f32 clampedSpd = BikeMinF(BikeMaxF(fwdSpeed, 0.5f), 0.2f);
                 f32 forceMag = Sin(m_fBrakeDestabilization) * clampedSpd * m_fTurnMass * 0.007f;
-                CPhysical_ApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                BikeApplyTurnForce(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
                                          forceMag * m_matrix.right.x, forceMag * m_matrix.right.y,
                                          forceMag * m_matrix.right.z, this);
             }
@@ -2096,13 +2096,13 @@ after_switch:
         CVectorPad worldCOM = BikeMul3x3(m_matrix, CentreOfMass());
         if (bBalancedByRider) {
             f32 mag = -0.07f * onSideness * m_fTurnMass * CTimer::GetTimeStep();
-            CPhysical_ApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+            BikeApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
                                      worldCOM.x + m_matrix.right.x, worldCOM.y + m_matrix.right.y,
                                      worldCOM.z + m_matrix.right.z, this);
             BikeFlags64() &= ~BIKE_FLAG_STANDING;
         } else {
             f32 mag = -0.1f * onSideness * m_fTurnMass * CTimer::GetTimeStep();
-            CPhysical_ApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+            BikeApplyTurnForce(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
                                      worldCOM.x + m_matrix.right.x, worldCOM.y + m_matrix.right.y,
                                      worldCOM.z + m_matrix.right.z, this);
         }
@@ -2118,11 +2118,11 @@ after_switch:
                 }
                 f32 spd = BikeSqrtF(BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed));
                 f32 stab = 0.5f * CTimer::GetTimeStep() * m_pBikeHandling->fWheelieStabMult * BikeMinF(spd, 0.1f) * wheelie * m_fTurnMass;
-                CPhysical_ApplyTurnForce(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
+                BikeApplyTurnForce(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
                                          worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y,
                                          worldCOM.z + m_matrix.up.z, this);
                 f32 steer = 0.5f * CTimer::GetTimeStep() * m_fWheelAngle * m_pBikeHandling->fWheelieSteer * m_fTurnMass;
-                CPhysical_ApplyTurnForce(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
+                BikeApplyTurnForce(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
                                          worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y,
                                          worldCOM.z + m_matrix.up.z, this);
             } else if (m_afWheelTimer[2] == 0.0f && m_afWheelTimer[3] == 0.0f && m_matrix.up.z < 0.0f &&
@@ -2135,11 +2135,11 @@ after_switch:
                 }
                 f32 spd = BikeSqrtF(BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed));
                 f32 stab = 0.5f * CTimer::GetTimeStep() * m_pBikeHandling->fStoppieStabMult * BikeMinF(spd, 0.1f) * stoppie * m_fTurnMass;
-                CPhysical_ApplyTurnForce(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
+                BikeApplyTurnForce(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
                                          worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y,
                                          worldCOM.z + m_matrix.up.z, this);
                 f32 steer = 0.5f * BikeMinF(5.0f * spd, 1.0f) * CTimer::GetTimeStep() * m_fWheelAngle * m_pBikeHandling->fWheelieSteer * m_fTurnMass;
-                CPhysical_ApplyTurnForce(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
+                BikeApplyTurnForce(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
                                          worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y,
                                          worldCOM.z + m_matrix.up.z, this);
             }
@@ -2726,15 +2726,37 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_0033e238);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
+void CVehicle_PreRenderNoOp(void) __asm__("FUN_003ef900");
+void CWorld_AddSkidMark(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos,
+                        s32 type, u32* pStop) __asm__("FUN_00407b68");
+void CCoronas_RemoveCorona(u32 id, const CVectorPad& coors, f32 drawDist,
+                           f32 someAngle) __asm__("FUN_0027e0e8");
+void CVehicle_UpdateLightTextures(CVectorPad* pos, CVectorPad* right,
+                                  CVectorPad* up, CVectorPad* at, u8 type,
+                                  u8 r, u8 g, u8 b) __asm__("FUN_0016af98");
+void CShadows_AddShadow(f32 frontX, f32 frontY, f32 sideX, f32 sideY,
+                        f32 maxViewAngle, f32 drawDist, f32 scale, void* veh,
+                        void* id, void* texture, CVectorPad* pos, u8 red,
+                        u8 green, u8 blue, s32 unk15) __asm__("FUN_0038aa58");
+void CVehicle_UpdateVisualDamage(void* veh, s32 type) __asm__("FUN_0038a118");
+void Quaternion_SetFromAxisAngle(void* quat, void* axis, f32 angle)
+    __asm__("FUN_00404ce8");
+void Quaternion_ToMatrix(void* quat, void* mat) __asm__("FUN_00404d70");
+extern f32 fSmokeParticleSize __asm__("D_004887A4");
+extern f32 fExhaustParticleThreshold __asm__("D_004887A8");
+extern f32 fWheelMatrixTiltScale __asm__("D_00487A68");
+extern void* pHeadlightShadowTexture __asm__("D_00489180");
+extern f32 fBikeSpeedSqScratch __asm__("D_006F2B18");
+
 void CBike::PreRender(void) {
-    FUN_003ef900();
+    CVehicle_PreRenderNoOp();
 
     // Rear wheel skidmarks & burnout smoke
     if (m_anWheelState[1] != 0 && m_aWheelColPoints[3].m_nSurfaceTypeB != 0x13) {
         if (m_afWheelTimer[3] > 0.0f) {
             CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[m_nModelIndex]);
             CColModel* colModel = mi->base.GetColModel();
-            f32 wheelLat = colModel->m_boundBox.m_vecMin.z * FUN_0044a2d0(m_fLeanLRAngle) * 0.8f;
+            f32 wheelLat = colModel->m_boundBox.m_vecMin.z * GameSin(m_fLeanLRAngle) * 0.8f;
 
             CVectorPad groundPos = m_aWheelColPoints[3].m_vecPosition;
             if (m_afWheelSuspHeightsPrev[2] < 1.0f) {
@@ -2748,38 +2770,38 @@ void CBike::PreRender(void) {
 
             CVectorPad smokePos(groundPos.x, groundPos.y, groundPos.z + 0.25f);
             CVectorPad smokeVel(0.0f, 0.0f, 0.25f);
-            FUN_001e9040(D_004887A4, 0x42, &smokePos, &smokeVel, 0, 0, 0, 0, 0);
-            FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this, &groundPos, m_anWheelSkidmarkType[1], (u32*)&m_abWheelSkidmarkBloody[1]);
+            CParticle_AddParticle(fSmokeParticleSize, 0x42, &smokePos, &smokeVel, 0, 0, 0, 0, 0);
+            CWorld_AddSkidMark(m_matrix.up.x, m_matrix.up.y, reinterpret_cast<s32>(this), &groundPos, m_anWheelSkidmarkType[1], reinterpret_cast<u32*>(&m_abWheelSkidmarkBloody[1]));
 
             if (m_anWheelState[1] == 1 &&
-                (FUN_0036c558(m_aWheelColPoints[3].m_nSurfaceTypeB) == 1 ||
-                 FUN_0036c558(m_aWheelColPoints[3].m_nSurfaceTypeB) == 2)) {
-                FUN_001e9040(0.0f, 0x43, &smokePos, &smokeVel, 0, 0, 0, 0, 0);
+                (CSurfaceTable_GetAdhesionGroup(m_aWheelColPoints[3].m_nSurfaceTypeB) == 1 ||
+                 CSurfaceTable_GetAdhesionGroup(m_aWheelColPoints[3].m_nSurfaceTypeB) == 2)) {
+                CParticle_AddParticle(0.0f, 0x43, &smokePos, &smokeVel, 0, 0, 0, 0, 0);
                 smokeVel.z = 0.05f;
-                FUN_001e9040(0.0f, 0x43, &smokePos, &smokeVel, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0.0f, 0x43, &smokePos, &smokeVel, 0, 0, 0, 0, 0);
             }
         }
     } else if (m_abWheelSkidmarkBloody[1] != 0 || m_abWheelSkidmarkUnk[1] != 0) {
         CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[m_nModelIndex]);
         CColModel* colModel = mi->base.GetColModel();
-        f32 wheelLat = colModel->m_boundBox.m_vecMin.z * FUN_0044a2d0(m_fLeanLRAngle) * 0.8f;
+        f32 wheelLat = colModel->m_boundBox.m_vecMin.z * GameSin(m_fLeanLRAngle) * 0.8f;
 
         CVectorPad groundPos;
         groundPos.x = m_aWheelColPoints[3].m_vecPosition.x + wheelLat * m_matrix.right.x;
         groundPos.y = m_aWheelColPoints[3].m_vecPosition.y + wheelLat * m_matrix.right.y;
         groundPos.z = m_aWheelColPoints[3].m_vecPosition.z + wheelLat * m_matrix.right.z;
-        FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this, &groundPos, m_anWheelSkidmarkType[1], (u32*)&m_abWheelSkidmarkBloody[1]);
+        CWorld_AddSkidMark(m_matrix.up.x, m_matrix.up.y, reinterpret_cast<s32>(this), &groundPos, m_anWheelSkidmarkType[1], reinterpret_cast<u32*>(&m_abWheelSkidmarkBloody[1]));
     }
 
     // Automatic lights & alarm state
     u64 bLightsOn = 0;
-    u32 randBits = (u32)m_nRandomSeed;
+    u32 randBits = static_cast<u32>(m_nRandomSeed);
     if (ms_nGameClockHours > 20 ||
-        (ms_nGameClockHours > 19 && (randBits & 0x3F) < (u32)ms_nGameClockMinutes) ||
+        (ms_nGameClockHours > 19 && (randBits & 0x3F) < static_cast<u32>(ms_nGameClockMinutes)) ||
         ms_nGameClockHours < 7 ||
-        (ms_nGameClockHours < 8 && (u32)ms_nGameClockMinutes < (randBits & 0x3F)) ||
-        (f32)randBits * 2e-05f < Foggyness ||
-        (f32)randBits * 2e-05f < WetRoads) {
+        (ms_nGameClockHours < 8 && static_cast<u32>(ms_nGameClockMinutes) < (randBits & 0x3F)) ||
+        static_cast<f32>(randBits) * 2e-05f < Foggyness ||
+        static_cast<f32>(randBits) * 2e-05f < WetRoads) {
         bLightsOn = 1;
     }
 
@@ -2796,7 +2818,7 @@ void CBike::PreRender(void) {
 
     bool bAlarmBlinkOn = false;
     bool bAlarmBlinkOff = false;
-    s16 alarm = (s16)m_nAlarmState;
+    s16 alarm = static_cast<s16>(m_nAlarmState);
     if (alarm != 0 && alarm != -1 && m_nEntityStatus != 5) {
         if ((CTimer::GetTimeInMilliseconds() & 0x100) == 0) {
             bAlarmBlinkOff = true;
@@ -2806,11 +2828,11 @@ void CBike::PreRender(void) {
     }
 
     CMatrixAttached headMat;
-    tHandlingData* pHandling = (tHandlingData*)m_pHandlingData;
+    tHandlingData* pHandling = static_cast<tHandlingData*>(m_pHandlingData);
 
     if (((((m_nFlags260 & 0x500000000000ULL) == 0x500000000000ULL) && m_bGarageTurnedLightsOff == 0) ||
          bAlarmBlinkOn || bAlarmBlinkOff)) {
-        FUN_00345200(this);
+        CalculateLeanMatrix();
 
         CVectorPad dirToCam(
             m_matrix.pos.x - TheCamera.m_matrix.pos.x,
@@ -2847,10 +2869,10 @@ void CBike::PreRender(void) {
             f32 streakColorScale = -behindness * 0.5f + 0.3f;
             if (behindness < -0.97f && camDist < 50.0f) {
                 if ((pHandling->m_nHandlingFlags & 0x400000) == 0) {
-                    CCoronas_RegisterCorona((u32)this + 6, 0xA0, 0xA0, 0x8C, 0xC0, headPos,
+                    CCoronas_RegisterCorona(reinterpret_cast<u32>(this) + 6, 0xA0, 0xA0, 0x8C, 0xC0, headPos,
                                  1.2f, TheCamera.LODDistMultiplier * 90.0f, 4, 0, 1, 0, 0, headAngle, 0, 1.5f, NULL);
                 } else {
-                    CCoronas_RegisterCorona((u32)this + 6, 0x96, 0x96, 0xC3, 0xFF, headPos,
+                    CCoronas_RegisterCorona(reinterpret_cast<u32>(this) + 6, 0x96, 0x96, 0xC3, 0xFF, headPos,
                                  1.2f, TheCamera.LODDistMultiplier * 90.0f, 4, 0, 1, 0, 0, headAngle, 0, 1.5f, NULL);
                 }
             }
@@ -2862,23 +2884,23 @@ void CBike::PreRender(void) {
                 streakDist = TheCamera.LODDistMultiplier * 100.0f;
                 reflStreak = 1;
                 if ((pHandling->m_nHandlingFlags & 0x400000) == 0) {
-                    rg = (u8)((s32)(streakColorScale * 210.0f) & 0xFF);
-                    b = (u8)((s32)(streakColorScale * 195.0f) & 0xFF);
+                    rg = static_cast<u8>(static_cast<s32>(streakColorScale * 210.0f) & 0xFF);
+                    b = static_cast<u8>(static_cast<s32>(streakColorScale * 195.0f) & 0xFF);
                     a = 0xFF;
                 } else {
-                    rg = (u8)((s32)(streakColorScale * 190.0f) & 0xFF);
-                    b = (u8)((s32)(streakColorScale * 255.0f) & 0xFF);
+                    rg = static_cast<u8>(static_cast<s32>(streakColorScale * 190.0f) & 0xFF);
+                    b = static_cast<u8>(static_cast<s32>(streakColorScale * 255.0f) & 0xFF);
                     a = 0xFF;
                 }
             }
-            CCoronas_RegisterCorona((u32)this, rg, rg, b, a, headPos, streakSize, streakDist, 8, 0,
+            CCoronas_RegisterCorona(reinterpret_cast<u32>(this), rg, rg, b, a, headPos, streakSize, streakDist, 8, 0,
                          reflStreak, 0, reflStreak, headAngle, 0, 1.5f, NULL);
         } else {
-            FUN_0027e0e8((u32)this, headPos, TheCamera.LODDistMultiplier * 50.0f, headAngle);
+            CCoronas_RemoveCorona(reinterpret_cast<u32>(this), headPos, TheCamera.LODDistMultiplier * 50.0f, headAngle);
         }
 
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode != 0x10 || (void*)this != FUN_0024a2d0()) {
-            FUN_0016af98(&headPos, &headMat.at, &headMat.right, &headMat.up,
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode != 0x10 || this != FindPlayerVehicle()) {
+            CVehicle_UpdateLightTextures(&headPos, &headMat.at, &headMat.right, &headMat.up,
                          pHandling->m_nFrontLights + 4, 0, 0, 0);
         }
 
@@ -2900,18 +2922,18 @@ void CBike::PreRender(void) {
                 u8 reflStreak = 0;
                 if (!bAlarmBlinkOff) {
                     tailDist = TheCamera.LODDistMultiplier * 50.0f;
-                    r = (u8)((s32)(tailIntensity * 128.0f) & 0xFF);
+                    r = static_cast<u8>(static_cast<s32>(tailIntensity * 128.0f) & 0xFF);
                     a = 0xFF;
                     reflStreak = 1;
                 }
-                CCoronas_RegisterCorona((u32)this + 0xE, r, 0, 0, a, tailPos, tailSize, tailDist,
+                CCoronas_RegisterCorona(reinterpret_cast<u32>(this) + 0xE, r, 0, 0, a, tailPos, tailSize, tailDist,
                              8, 0, reflStreak, 0, reflStreak, headAngle, 0, 1.5f, NULL);
             }
         } else {
-            FUN_0027e0e8((u32)this + 0xE, tailPos, 50.0f, headAngle);
+            CCoronas_RemoveCorona(reinterpret_cast<u32>(this) + 0xE, tailPos, 50.0f, headAngle);
         }
 
-        FUN_0016af98(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
+        CVehicle_UpdateLightTextures(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
                      &m_sLeanMatrix.m_matrix.up, pHandling->m_nRearLights + 8, 0, 0, 0);
 
         if (!bAlarmBlinkOff) {
@@ -2925,18 +2947,18 @@ void CBike::PreRender(void) {
                 m_matrix.pos.y + (localHeadPos.y + 6.0f) * fy,
                 m_matrix.pos.z + 2.0f
             );
-            FUN_0038aa58(fx * 4.5f, fy * 4.5f, fy * 2.0f, fx * -2.0f, 7.0f, 0.0f, 1.0f,
-                         this, (u8*)this + 0x16, D_00489180, &shPos, 0x91, 0x91, 0x91, 0);
+            CShadows_AddShadow(fx * 4.5f, fy * 4.5f, fy * 2.0f, fx * -2.0f, 7.0f, 0.0f, 1.0f,
+                         this, reinterpret_cast<u8*>(this) + 0x16, pHeadlightShadowTexture, &shPos, 0x91, 0x91, 0x91, 0);
 
             f32 backDist = (localHeadPos.y + 8.0f) - localTailPos.y;
             shPos.x -= backDist * fx;
             shPos.y -= backDist * fy;
-            FUN_0038aa58(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 0.0f, 1.0f,
-                         this, (u8*)this + 0x19, gpShadowExplosionTex, &shPos, 0x28, 0, 0, 0);
+            CShadows_AddShadow(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 0.0f, 1.0f,
+                         this, reinterpret_cast<u8*>(this) + 0x19, gpShadowExplosionTex, &shPos, 0x28, 0, 0, 0);
 
             bool bAddLights = true;
-            if (FUN_0024a430() != NULL) {
-                CPlaceable* playerPed = (CPlaceable*)FUN_0024a430();
+            if (FindPlayerPed() != NULL) {
+                CPlaceable* playerPed = static_cast<CPlaceable*>(FindPlayerPed());
                 f32 dx = m_matrix.pos.x - playerPed->m_matrix.pos.x;
                 f32 dy = m_matrix.pos.y - playerPed->m_matrix.pos.y;
                 f32 dz = m_matrix.pos.z - playerPed->m_matrix.pos.z;
@@ -2973,12 +2995,12 @@ void CBike::PreRender(void) {
             }
         }
         if (!bSkipBrake) {
-            FUN_00345200(this);
+            CalculateLeanMatrix();
             CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
             CVectorPad tailPos = TransformVec(m_sLeanMatrix.m_matrix, mi->m_positions[1]);
 
             if (m_fBrakePedal <= 0.0f && m_fGasPedal >= 0.0f) {
-                FUN_0027e0e8((u32)this + 0xE, tailPos, TheCamera.LODDistMultiplier * 50.0f, 0.0f);
+                CCoronas_RemoveCorona(reinterpret_cast<u32>(this) + 0xE, tailPos, TheCamera.LODDistMultiplier * 50.0f, 0.0f);
             } else {
                 CVectorPad dirToCam(
                     m_matrix.pos.x - TheCamera.m_matrix.pos.x,
@@ -2996,13 +3018,13 @@ void CBike::PreRender(void) {
 
                 if (dirNorm.x * m_matrix.up.x + dirNorm.y * m_matrix.up.y + dirNorm.z * m_matrix.up.z > 0.0f) {
                     if (m_fGasPedal >= 0.0f) {
-                        CCoronas_RegisterCorona((u32)this + 0xE, 0x78, 0, 0, 0xFF, tailPos,
+                        CCoronas_RegisterCorona(reinterpret_cast<u32>(this) + 0xE, 0x78, 0, 0, 0xFF, tailPos,
                                      1.2f, TheCamera.LODDistMultiplier * 50.0f, 0, 0, 1, 0, 1, 0.0f, 0, 1.5f, NULL);
-                        FUN_0016af98(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
+                        CVehicle_UpdateLightTextures(&tailPos, &m_sLeanMatrix.m_matrix.at, &m_sLeanMatrix.m_matrix.right,
                                      &m_sLeanMatrix.m_matrix.up, pHandling->m_nRearLights + 8, 0, 0, 0);
                     }
                 } else {
-                    FUN_0027e0e8((u32)this + 0xE, tailPos, TheCamera_LODDistMultiplier * 50.0f, 0.0f);
+                    CCoronas_RemoveCorona(reinterpret_cast<u32>(this) + 0xE, tailPos, TheCamera_LODDistMultiplier * 50.0f, 0.0f);
                 }
             }
         }
@@ -3020,7 +3042,7 @@ void CBike::PreRender(void) {
         bool bDirtSurf = (surf == 2 || surf == 4 || surf == 0x12 || surf == 0x21);
 
         if (m_anWheelStatus[i] == 1 && m_afWheelSuspHeightsPrev[suspIdx] < 1.0f &&
-            (D_006F2B18 = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+            (fBikeSpeedSqScratch = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                           m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
                           m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z) > 0.01f &&
             !bDirtSurf) {
@@ -3032,13 +3054,13 @@ void CBike::PreRender(void) {
                 (m_vecFrictionMoveSpeed.y - dotN * m_aWheelColPoints[suspIdx].m_vecNormal.y) * 0.25f,
                 (m_vecFrictionMoveSpeed.z - dotN * m_aWheelColPoints[suspIdx].m_vecNormal.z) * 0.25f
             );
-            FUN_001e9040(0.0f, 1, &m_aWheelColPoints[suspIdx].m_vecPosition, &sparkVel, 0, 0, 0, 0, 0);
-            if (D_006F2B18 > 0.04f) {
-                FUN_001e9040(0.0f, 1, &m_aWheelColPoints[suspIdx].m_vecPosition, &sparkVel, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0.0f, 1, &m_aWheelColPoints[suspIdx].m_vecPosition, &sparkVel, 0, 0, 0, 0, 0);
+            if (fBikeSpeedSqScratch > 0.04f) {
+                CParticle_AddParticle(0.0f, 1, &m_aWheelColPoints[suspIdx].m_vecPosition, &sparkVel, 0, 0, 0, 0, 0);
             }
-            if (D_006F2B18 > 0.16f) {
-                FUN_001e9040(0.0f, 1, &m_aWheelColPoints[suspIdx].m_vecPosition, &sparkVel, 0, 0, 0, 0, 0);
-                FUN_001e9040(0.0f, 1, &m_aWheelColPoints[suspIdx].m_vecPosition, &sparkVel, 0, 0, 0, 0, 0);
+            if (fBikeSpeedSqScratch > 0.16f) {
+                CParticle_AddParticle(0.0f, 1, &m_aWheelColPoints[suspIdx].m_vecPosition, &sparkVel, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0.0f, 1, &m_aWheelColPoints[suspIdx].m_vecPosition, &sparkVel, 0, 0, 0, 0, 0);
             }
         } else if (m_afWheelSuspHeightsPrev[suspIdx] < 1.0f &&
                    (fwdSpeed > 0.2f || m_anWheelState[i] == 1) && bDirtSurf) {
@@ -3047,14 +3069,14 @@ void CBike::PreRender(void) {
     }
 
     AddDamagedVehicleParticles();
-    FUN_0038a118(this, 1);
+    CVehicle_UpdateVisualDamage(this, 1);
 
     // Wheel rotation updates
     CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
     CColModel* colModel = mi->base.GetColModel();
     CColLine* colLines = colModel->GetLines();
 
-    f32 sinSteer = FUN_0044a2d0(m_fSteerAngle);
+    f32 sinSteer = GameSin(m_fSteerAngle);
     f32 cosSteer = GameCos(m_fSteerAngle);
     CVectorPad frontWheelRight(
         m_matrix.right.x * -sinSteer + m_matrix.up.x * cosSteer,
@@ -3074,7 +3096,7 @@ void CBike::PreRender(void) {
             (-turn.x * cz) + m_vecFrictionMoveSpeed.y + m_vecMoveFriction.y,
             (turn.x * cy) + m_vecFrictionMoveSpeed.z + m_vecMoveFriction.z
         );
-        m_afWheelSpeed[0] = FUN_003e6b68(mi->m_wheelScale * 0.5f, 0, &frontWheelRight.x, &ptVel.x);
+        m_afWheelSpeed[0] = CVehicle_ProcessWheelRotation(mi->m_wheelScale * 0.5f, 0, &frontWheelRight.x, &ptVel.x);
         m_afWheelRotation[0] += m_afWheelSpeed[0];
     }
 
@@ -3089,7 +3111,7 @@ void CBike::PreRender(void) {
             (-turn.x * cz) + m_vecFrictionMoveSpeed.y + m_vecMoveFriction.y,
             (turn.x * cy) + m_vecFrictionMoveSpeed.z + m_vecMoveFriction.z
         );
-        m_afWheelSpeed[1] = FUN_003e6b68(mi->m_wheelScale * 0.5f, m_anWheelState[1], &rearWheelRight.x, &ptVel.x);
+        m_afWheelSpeed[1] = CVehicle_ProcessWheelRotation(mi->m_wheelScale * 0.5f, m_anWheelState[1], &rearWheelRight.x, &ptVel.x);
         m_afWheelRotation[1] += m_afWheelSpeed[1];
     }
 
@@ -3101,11 +3123,11 @@ void CBike::PreRender(void) {
     // Front forks (node 2)
     CMatrixAttached forkRot;
     if (m_aBikeNodes[2] != NULL) {
-        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[2] + 0x10));
+        compMat.Attach(&reinterpret_cast<RwFrame*>(m_aBikeNodes[2])->modelling);
         CVectorPad origPos = compMat.pos;
         forkRot.SetUnity();
 
-        f32 s = FUN_0044a2d0(mi->m_bikeSteerAngle * 0.017453294f);
+        f32 s = GameSin(mi->m_bikeSteerAngle * 0.017453294f);
         f32 c = -GameCos(mi->m_bikeSteerAngle * 0.017453294f);
         f32 lenSq = s * s + c * c;
         CVectorPad axis;
@@ -3116,8 +3138,8 @@ void CBike::PreRender(void) {
             axis = CVectorPad(0.0f, s * invLen, c * invLen);
         }
         f32 quat[4];
-        FUN_00404ce8(quat, &axis, -m_fWheelAngle);
-        FUN_00404d70(quat, &forkRot);
+        Quaternion_SetFromAxisAngle(quat, &axis, -m_fWheelAngle);
+        Quaternion_ToMatrix(quat, &forkRot);
 
         CMatrixAttached unityMat;
         unityMat.SetUnity();
@@ -3129,7 +3151,7 @@ void CBike::PreRender(void) {
 
     // Handlebars (node 7)
     if (m_aBikeNodes[7] != NULL) {
-        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[7] + 0x10));
+        compMat.Attach(&reinterpret_cast<RwFrame*>(m_aBikeNodes[7])->modelling);
         CVectorPad origPos = compMat.pos;
         if (m_nEntityStatus == 4 || m_nEntityStatus == 5) {
             CMatrixAttached unityMat;
@@ -3147,8 +3169,8 @@ void CBike::PreRender(void) {
     CVectorPad rearWheelPos;
     if (m_aBikeNodes[3] != NULL) {
         f32 ratio = BikeClampF((m_afWheelPosition[1] - m_afWheelBasePosition[1]) / m_fRearForkLength, -1.0f, 1.0f);
-        f32 swingAngle = FUN_0044a548(ratio);
-        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[3] + 0x10));
+        f32 swingAngle = Asin(ratio);
+        compMat.Attach(&reinterpret_cast<RwFrame*>(m_aBikeNodes[3])->modelling);
         CVectorPad origPos = compMat.pos;
         compMat.SetRotate(-swingAngle, 0.0f, 0.0f);
         compMat.pos = origPos;
@@ -3157,23 +3179,23 @@ void CBike::PreRender(void) {
 
     // Front wheel (node 4)
     {
-        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[4] + 0x10));
+        compMat.Attach(&reinterpret_cast<RwFrame*>(m_aBikeNodes[4])->modelling);
         CVectorPad origPos = compMat.pos;
         rearWheelPos.z = m_afWheelPosition[0] - m_fFrontForkZ;
         rearWheelPos.y = ((colLines[0].m_vecStart.y + colLines[1].m_vecStart.y) * 0.5f - m_fFrontForkY) -
                          (m_afWheelPosition[0] - m_afWheelBasePosition[0]) * m_fFrontForkSlope;
         if (m_anWheelStatus[0] == 1) {
-            compMat.SetRotate(m_afWheelRotation[0], 0.0f, FUN_0044a2d0(m_afWheelRotation[0]) * 0.05f);
+            compMat.SetRotate(m_afWheelRotation[0], 0.0f, GameSin(m_afWheelRotation[0]) * 0.05f);
         } else {
             compMat.SetRotateX(m_afWheelRotation[0]);
         }
-        if (D_00487A68 != 1.0f) {
-            compMat.right.y *= D_00487A68;
-            compMat.right.z *= D_00487A68;
-            compMat.up.y *= D_00487A68;
-            compMat.up.z *= D_00487A68;
-            compMat.at.y *= D_00487A68;
-            compMat.at.z *= D_00487A68;
+        if (fWheelMatrixTiltScale != 1.0f) {
+            compMat.right.y *= fWheelMatrixTiltScale;
+            compMat.right.z *= fWheelMatrixTiltScale;
+            compMat.up.y *= fWheelMatrixTiltScale;
+            compMat.up.z *= fWheelMatrixTiltScale;
+            compMat.at.y *= fWheelMatrixTiltScale;
+            compMat.at.z *= fWheelMatrixTiltScale;
         }
         compMat.Translate(origPos.x, rearWheelPos.y, rearWheelPos.z);
         compMat.UpdateRW();
@@ -3181,7 +3203,7 @@ void CBike::PreRender(void) {
 
     // Mudguard (node 6)
     {
-        u8* mudNode = (u8*)m_aBikeNodes[6];
+        RwFrame* mudNode = reinterpret_cast<RwFrame*>(m_aBikeNodes[6]);
         compMat.Detach();
         compMat.SetUnity();
         if (m_nModelIndex == 0xD4) {
@@ -3190,7 +3212,7 @@ void CBike::PreRender(void) {
             compMat.at = CVectorPad(-1.0f, 0.0f, 0.0f);
         }
         compMat.pos = CVectorPad(0.0f, rearWheelPos.y, rearWheelPos.z);
-        CMatrix* mudMat = (CMatrix*)(mudNode + 0x10);
+        CMatrix* mudMat = &mudNode->modelling;
         if (mudMat != NULL) {
             compMat.CopyToMatrix(mudMat);
             mudMat->pos.x = 0.0f;
@@ -3201,20 +3223,20 @@ void CBike::PreRender(void) {
 
     // Rear wheel (node 5)
     {
-        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[5] + 0x10));
+        compMat.Attach(&reinterpret_cast<RwFrame*>(m_aBikeNodes[5])->modelling);
         CVectorPad origPos = compMat.pos;
         if (m_anWheelStatus[1] == 1) {
-            compMat.SetRotate(m_afWheelRotation[1], 0.0f, FUN_0044a2d0(m_afWheelRotation[1]) * 0.07f);
+            compMat.SetRotate(m_afWheelRotation[1], 0.0f, GameSin(m_afWheelRotation[1]) * 0.07f);
         } else {
             compMat.SetRotateX(m_afWheelRotation[1]);
         }
-        if (D_00487A68 != 1.0f) {
-            compMat.right.y *= D_00487A68;
-            compMat.right.z *= D_00487A68;
-            compMat.up.y *= D_00487A68;
-            compMat.up.z *= D_00487A68;
-            compMat.at.y *= D_00487A68;
-            compMat.at.z *= D_00487A68;
+        if (fWheelMatrixTiltScale != 1.0f) {
+            compMat.right.y *= fWheelMatrixTiltScale;
+            compMat.right.z *= fWheelMatrixTiltScale;
+            compMat.up.y *= fWheelMatrixTiltScale;
+            compMat.up.z *= fWheelMatrixTiltScale;
+            compMat.at.y *= fWheelMatrixTiltScale;
+            compMat.at.z *= fWheelMatrixTiltScale;
         }
         compMat.Translate(origPos);
         compMat.UpdateRW();
@@ -3222,7 +3244,7 @@ void CBike::PreRender(void) {
 
     // Kickstand / chassis node (node 1)
     if (m_aBikeNodes[1] != NULL) {
-        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[1] + 0x10));
+        compMat.Attach(&reinterpret_cast<RwFrame*>(m_aBikeNodes[1])->modelling);
         CVectorPad origPos = compMat.pos;
         origPos.z = colModel->m_boundBox.m_vecMin.z * (1.0f - GameCos(m_fLeanLRAngle)) * 0.9f;
         compMat.SetRotateX(BikeAbsF(m_fLeanLRAngle) * -0.05f);
@@ -3242,14 +3264,14 @@ void CBike::PreRender(void) {
             if (exhOffset.x != 0.0f || exhOffset.y != 0.0f || exhOffset.z != 0.0f) {
                 CVectorPad exhVel(0.0f, 0.0f, 0.0f);
                 if (exhSpeed < 10.0f) {
-                    f32 s = -FUN_0044a2d0(m_fSteerAngle);
+                    f32 s = -GameSin(m_fSteerAngle);
                     f32 c = GameCos(m_fSteerAngle);
                     CVectorPad steerFwd(
                         m_matrix.right.x * s + m_matrix.up.x * c,
                         m_matrix.right.y * s + m_matrix.up.y * c,
                         m_matrix.right.z * s + m_matrix.up.z * c
                     );
-                    f32 mag = FUN_004080b8() * 0.03f - 0.06f;
+                    f32 mag = RandFloat01() * 0.03f - 0.06f;
                     exhVel.x = steerFwd.x * mag;
                     exhVel.y = steerFwd.y * mag;
                 } else {
@@ -3265,10 +3287,10 @@ void CBike::PreRender(void) {
                     exhPos2 = TransformVec(m_matrix, exhOffset2);
                 }
 
-                if ((m_fGasPedal + 1.1f) * (FUN_004080b8() * 2.0f + 1.0f) > D_004887A8) {
-                    FUN_001e9040(0.0f, 0x41, &exhPos1, &exhVel, 0, 0, 0, 0, 0);
+                if ((m_fGasPedal + 1.1f) * (RandFloat01() * 2.0f + 1.0f) > fExhaustParticleThreshold) {
+                    CParticle_AddParticle(0.0f, 0x41, &exhPos1, &exhVel, 0, 0, 0, 0, 0);
                     if (bDoubleExhaust) {
-                        FUN_001e9040(0.0f, 0x41, &exhPos2, &exhVel, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0.0f, 0x41, &exhPos2, &exhVel, 0, 0, 0, 0, 0);
                     }
                 }
             }
@@ -3296,14 +3318,14 @@ void CBike::PreRender(void) {
 
         u32 t = CTimer::GetTimeInMilliseconds() & 0x1FF;
         if (t < 100) {
-            red = (u32)((s32)((f32)red * 0.01f * (f32)t) & 0xFF);
-            green = (u32)((s32)((f32)t * 0.0f) & 0xFF);
-            blue = (u32)((s32)((f32)blue * 0.01f * (f32)t) & 0xFF);
+            red = static_cast<u32>(static_cast<s32>(static_cast<f32>(red) * 0.01f * static_cast<f32>(t)) & 0xFF);
+            green = static_cast<u32>(static_cast<s32>(static_cast<f32>(t) * 0.0f) & 0xFF);
+            blue = static_cast<u32>(static_cast<s32>(static_cast<f32>(blue) * 0.01f * static_cast<f32>(t)) & 0xFF);
         } else if (t > 0x19C) {
             u32 rem = 0x200 - t;
-            red = (u32)((s32)((f32)red * 0.01f * (f32)rem) & 0xFF);
-            green = (u32)((s32)((f32)rem * 0.0f) & 0xFF);
-            blue = (u32)((s32)((f32)blue * 0.01f * (f32)rem) & 0xFF);
+            red = static_cast<u32>(static_cast<s32>(static_cast<f32>(red) * 0.01f * static_cast<f32>(rem)) & 0xFF);
+            green = static_cast<u32>(static_cast<s32>(static_cast<f32>(rem) * 0.0f) & 0xFF);
+            blue = static_cast<u32>(static_cast<s32>(static_cast<f32>(blue) * 0.01f * static_cast<f32>(rem)) & 0xFF);
         }
 
         CVectorPad plPos(
@@ -3312,7 +3334,7 @@ void CBike::PreRender(void) {
             m_matrix.pos.z + m_matrix.at.z * 2.0f
         );
         CVectorPad zeroDir(0.0f, 0.0f, 0.0f);
-        CPointLights_AddLight(12.0f, (f32)red * 0.02f, (f32)green * 0.02f, (f32)blue * 0.02f, 0, &plPos, &zeroDir, 0, 1);
+        CPointLights_AddLight(12.0f, static_cast<f32>(red) * 0.02f, static_cast<f32>(green) * 0.02f, static_cast<f32>(blue) * 0.02f, 0, &plPos, &zeroDir, 0, 1);
 
         for (u32 i = 0; i < 5; i++) {
             if (i < 2) {
@@ -3323,7 +3345,7 @@ void CBike::PreRender(void) {
             }
 
             u32 phase = (CTimer::GetTimeInMilliseconds() + i * 0x40) >> 8 & 3;
-            u32 id = (u32)this + 0x15 + i;
+            u32 id = reinterpret_cast<u32>(this) + 0x15 + i;
             if (phase == 0) {
                 u8 flareType = (i == 1) ? 2 : 0;
                 CCoronas_RegisterCorona(id, 0xFF, 0, 0, 0xFF, lightOffsets[i],
@@ -3332,7 +3354,7 @@ void CBike::PreRender(void) {
                 CCoronas_RegisterCorona(id, 0, 0, 0xFF, 0xFF, lightOffsets[i],
                              0.4f, 50.0f, 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
             } else {
-                FUN_0027e0e8(id, lightOffsets[i], 50.0f, 0.0f);
+                CCoronas_RemoveCorona(id, lightOffsets[i], 50.0f, 0.0f);
             }
         }
     }
@@ -3366,7 +3388,7 @@ s32 CCollision_ProcessColModels(CBike* bike, CColModel* bikeColModel, CEntity* e
                                 CColModel* entColModel, CColPoint* colPoints,
                                 CColPoint* wheelColPoints, f32* wheelSuspHeights)
     __asm__("FUN_002b8ed0");
-void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
+void BikeRegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
 
 s32 CBike::ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) {
     if (m_nEntityStatus != STATUS_SIMPLE) {
@@ -3406,7 +3428,7 @@ s32 CBike::ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) {
                 if (ent->IsVehicle() || ent->IsObject()) {
                     m_aGroundPhysical[i] = static_cast<CPhysical*>(ent);
                     if (ent != NULL) {
-                        CEntity_RegisterReference(ent, reinterpret_cast<CEntity**>(&m_aGroundPhysical[i]));
+                        BikeRegisterReference(ent, reinterpret_cast<CEntity**>(&m_aGroundPhysical[i]));
                     }
                     m_aWheelColPos[i].x = m_aWheelColPoints[i].m_vecPosition.x - ent->m_matrix.pos.x;
                     m_aWheelColPos[i].y = m_aWheelColPoints[i].m_vecPosition.y - ent->m_matrix.pos.y;
@@ -3619,8 +3641,8 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
     return true;
 }
 
-void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
-void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
+void BikeApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
+void BikeApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
 void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId) __asm__("FUN_002fa458");
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
 void CBike_KnockOffRider(CBike* bike, s32 weapon, s32 direction, CPed* ped, s32 getBackOn) __asm__("FUN_003f0a58");
@@ -3652,12 +3674,12 @@ void CBike::BurstTyre(u8 wheel, bool applyForces) {
             f32 r = RandFloat01();
             f32 range = D_004887AC;
             f32 mag = (-range + (range - (-range)) * r) * m_fMass;
-            CPhysical_ApplyMoveForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
+            BikeApplyMoveForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
                                      mag * m_matrix.right.z, this);
             r = RandFloat01();
             range = D_004887AC;
             mag = (-range + (range - (-range)) * r) * m_fTurnMass;
-            CPhysical_ApplyTurnForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
+            BikeApplyTurnForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
                                      mag * m_matrix.right.z,
                                      m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, this);
         }
@@ -3692,7 +3714,7 @@ void CBike::BurstTyre(u8 wheel, bool applyForces) {
             }
         } else {
             f32 scale = 2.0f * D_004887AC * m_fTurnMass;
-            CPhysical_ApplyTurnForce(scale * m_matrix.right.x, scale * m_matrix.right.y,
+            BikeApplyTurnForce(scale * m_matrix.right.x, scale * m_matrix.right.y,
                                      scale * m_matrix.right.z,
                                      m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, this);
         }
@@ -4134,7 +4156,7 @@ extern "C" s32 FUN_003468f0(CBike* self) {
 
 #ifdef NON_MATCHING
 s32 CBike::IsMovingFastWithoutDriver(void) {
-    if (CVehicle_GetPassenger(this, 0) != NULL) {
+    if (BikeGetPassenger(this, 0) != NULL) {
         return 0;
     }
     const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
@@ -4146,7 +4168,7 @@ s32 CBike::IsMovingFastWithoutDriver(void) {
 }
 #else
 extern "C" s32 FUN_00346908(CBike* self) {
-    if (CVehicle_GetPassenger(self, 0) != NULL) {
+    if (BikeGetPassenger(self, 0) != NULL) {
         return 0;
     }
     CVectorPad* v = &self->m_vecFrictionMoveSpeed;

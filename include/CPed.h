@@ -1166,6 +1166,7 @@ public:
     void SetInVehicle(s32 inVehicle) __asm__("FUN_00219cb8");
     void QuitEnteringCar() __asm__("FUN_003021c0");
     s32 IsPedPlayer() __asm__("FUN_0020c310");
+    s32 IsPlayer() { return IsPedPlayer(); }
     bool IsGangMember() const __asm__("FUN_0020c320");
     bool IsPointerValid() __asm__("FUN_0020c400");
     CPed* CheckForDeadPeds() __asm__("FUN_0020c258");
