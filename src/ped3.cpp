@@ -1987,11 +1987,21 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020a3b8);
 #endif
 
+#ifdef NON_MATCHING
+void FinishedDieAnimCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("func_0020A7E8");
+void FinishedDieAnimCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    (void)assoc;
+    if (ped->bIsPedDieAnimPlaying) {
+        ped->bIsPedDieAnimPlaying = false;
+    }
+}
+#else
 void func_0020A7E8(void* assoc, u8* ped) {
     if ((*(u64*)(ped + 0x1c8) & 0x20000000ULL) != 0) {
         *(u64*)(ped + 0x1c8) &= ~0x20000000ULL;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPed::SetDead() {
@@ -2043,6 +2053,20 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020a818);
 #endif
 
+#ifdef NON_MATCHING
+void CPed::SetChat(CEntity* chatWith, u32 time) {
+    if (m_nPedState != PED_CHAT) {
+        FUN_002190c0(this, 0);
+        FUN_00392e68(this);
+    }
+    SetPedState(PED_CHAT);
+    FUN_001ef918(this, 1);
+    m_lookTimer = 0;
+    SetLookFlag(chatWith, 1, 1, 0);
+    m_chatTimer = D_004CD104 + time;
+    m_lookTimer = D_004CD104 + 3000;
+}
+#else
 void FUN_0020aab0(u8* ped, u8* other, s32 time) {
     if (*(s32*)(ped + 0x8c4) != 0x14) {
         FUN_002190c0(ped, 0);
@@ -2055,6 +2079,7 @@ void FUN_0020aab0(u8* ped, u8* other, s32 time) {
     *(u32*)(ped + 0x6cc) = D_004CD104 + time;
     *(u32*)(ped + 0x6c8) = D_004CD104 + 3000;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPed::Chat() {
@@ -2177,11 +2202,21 @@ bool CPed::MakePhonecall() {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020afe0);
 #endif
 
+#ifdef NON_MATCHING
+void FinishStartAnswerMobileCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_0020b048");
+void FinishStartAnswerMobileCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    (void)assoc;
+    if (ped->m_nPedState == CPed::PED_ANSWER_MOBILE) {
+        ped->BlendAnimation(4.0f, ped->m_pRwObject, 0, 0xa1);
+    }
+}
+#else
 void FUN_0020b048(void* assoc, u8* ped) {
     if (*(s32*)(ped + 0x8c4) == 0x24) {
         reinterpret_cast<CPed*>(ped)->BlendAnimation(4.0f, *reinterpret_cast<void**>(ped + 0x50), 0, 0xa1);
     }
 }
+#endif
 
 void FUN_0020b088(void* assoc, u8* ped) {
     if (*(s32*)(ped + 0x68c) == 0x30) {
