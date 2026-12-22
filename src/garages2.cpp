@@ -13,7 +13,8 @@ struct CRunningScriptCompareView {
     u16 m_nAndOrState;   // 0x206
     u8 pad208;           // 0x208
     u8 m_bCondResult;    // 0x209
-    u8 pad20A[2];        // 0x20A..0x20B
+    u8 m_bIsMission;     // 0x20A
+    u8 pad20B;           // 0x20B
     u8 m_bNotFlag;       // 0x20C
 };
 
@@ -2661,6 +2662,25 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004120d8);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_DeleteChar(u8* script) __asm__("FUN_00412540");
+s32 ScriptCmd_DeleteChar(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped == NULL) {
+        return 0;
+    }
+    if (FUN_0020c310(ped) != 0) {
+        return 0;
+    }
+    FUN_0025add8(ped);
+    CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
+    if (runningScript->m_bIsMission != 0) {
+        FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+    }
+    return 0;
+}
+#else
 s32 FUN_00412540(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -2676,6 +2696,7 @@ s32 FUN_00412540(u8* script) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 namespace {
@@ -3074,18 +3095,44 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413660);
 #endif
 
+#ifdef NON_MATCHING
+namespace {
+struct ScriptPedFlags2ACView {
+    u8 pad00[0x2AC];
+    u32 m_nFlags2AC;
+};
+
+struct ScriptVehicleCreateView : public CEntity {
+    u8 pad60[0x215 - sizeof(CEntity)];
+    u8 m_nLockState;         // 0x215
+    u8 pad216[0x260 - 0x216];
+    u64 m_nVehicleFlags;     // 0x260
+    u8 pad268[0x354 - 0x268];
+    s32 m_nVehicleClass;     // 0x354
+};
+} // namespace
+
+s32 ScriptCmd_SetPedFlags2AC(u8* script) __asm__("FUN_00413780");
+s32 ScriptCmd_SetPedFlags2AC(u8* script) {
+    CollectParameters(script, 2);
+    ScriptPedFlags2ACView* ped = reinterpret_cast<ScriptPedFlags2ACView*>(GetPed(PARAM_I(0)));
+    ped->m_nFlags2AC |= PARAM_U(1);
+    return 0;
+}
+#else
 s32 FUN_00413780(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
     *(u32*)(ped + 0x2AC) |= PARAM_U(1);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptCmd_CreateCharInsideCar(u8* script) __asm__("FUN_004137e8");
 s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     CollectParameters(script, 3);
-    u8* vehicle = GetVehicle(PARAM_I(0));
+    ScriptVehicleCreateView* vehicle = reinterpret_cast<ScriptVehicleCreateView*>(GetVehicle(PARAM_I(0)));
     CPed* ped = static_cast<CPed*>(CreatePedForScript(PARAM_I(2), PARAM_I(1)));
     if (ped == NULL) {
         PARAM_I(0) = -1;
@@ -3096,21 +3143,20 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     ped->m_nPedFlags &= ~0x0000000010000000ULL;
     u64 pedFlags = ped->m_nPedFlags0;
     ped->m_nPedFlags0 = pedFlags & ~0x0200000000040000ULL;
-    if (*(u64*)(vehicle + 0x260) & 0x2000000000000ULL) {
+    if (vehicle->m_nVehicleFlags & 0x2000000000000ULL) {
         ped->m_nPedFlags0 = pedFlags & ~0x02000000000C0000ULL;
     }
-    CEntity* vehEntity = reinterpret_cast<CEntity*>(vehicle);
-    CVectorPad pos = vehEntity->GetPosition();
+    CVectorPad pos = vehicle->GetPosition();
     ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos.x, pos.y, pos.z);
     FUN_002195d8(ped, vehicle);
     FUN_003f3918(vehicle, ped);
     FUN_00219cb8(ped, 1);
     FUN_00219340(ped, CPed::PED_DRIVING);
-    vehEntity->m_nFlags = (vehEntity->m_nFlags & ~0x1F0ULL) | 0x30ULL;
-    if (*(s32*)(vehicle + 0x354) != 1 && *(s32*)(vehicle + 0x354) != 2) {
-        vehicle[0x215] = 1;
+    vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
+    if (vehicle->m_nVehicleClass != 1 && vehicle->m_nVehicleClass != 2) {
+        vehicle->m_nLockState = 1;
     }
-    *(u64*)(vehicle + 0x260) |= 0x100000000000ULL;
+    vehicle->m_nVehicleFlags |= 0x100000000000ULL;
     ped->m_nFlags &= ~0x200ULL;
     FUN_0030aac8(ped, vehicle, 1);
     ped->m_nZoneLevel = FUN_00367880(D_00488C60, &pos.x);
@@ -3118,7 +3164,8 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
-    if (script[0x20A] != 0) {
+    CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
+    if (runningScript->m_bIsMission != 0) {
         FUN_00253d80((s32)D_0050C970, PARAM_I(0), 2, script);
     }
     return 0;
