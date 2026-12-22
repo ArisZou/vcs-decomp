@@ -485,10 +485,34 @@ void FUN_0040d740(void) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", func_0040D748);
 
+#ifdef NON_MATCHING
+f32 GetDefaultOffsetZ(void) __asm__("FUN_0040d750");
+f32 GetDefaultOffsetZ(void) {
+    return 0.3f;
+}
+#else
 f32 FUN_0040d750(void) {
     return 0.3f;
 }
+#endif
 
+#ifdef NON_MATCHING
+struct SlotFlagsView {
+    u16 m_aSlots[2];
+    s32 m_nFlags;
+};
+
+void ClearSlotFlagsAndReset(SlotFlagsView* view) __asm__("FUN_0040d768");
+void ClearSlotFlagsAndReset(SlotFlagsView* view) {
+    view->m_nFlags &= ~0x02;
+    view->m_nFlags &= ~0x04;
+    view->m_nFlags &= ~0x08;
+    view->m_nFlags &= ~0x10;
+    view->m_nFlags &= ~0x20;
+    view->m_aSlots[0] = 0xFFFF;
+    view->m_aSlots[1] = 0xFFFF;
+}
+#else
 void FUN_0040d768(u16* param_1) {
     s32* q = (s32*)(param_1 + 2);
     *q &= -3;
@@ -499,12 +523,21 @@ void FUN_0040d768(u16* param_1) {
     param_1[0] = 0xFFFF;
     param_1[1] = 0xFFFF;
 }
+#endif
 
+#ifdef NON_MATCHING
+void* CallVtableSlot3(void* obj, VirtualDispatchView* dispatch) __asm__("FUN_0040d7a8");
+void* CallVtableSlot3(void* obj, VirtualDispatchView* dispatch) {
+    dispatch->m_vtable[3](obj);
+    return obj;
+}
+#else
 void* FUN_0040d7a8(void* param_1, u8* param_2) {
     void** vtbl = *(void***)(param_2 + 8);
     ((void (*)(void*))vtbl[3])(param_1);
     return param_1;
 }
+#endif
 
 void FUN_0040d7d8(void) {
     FUN_001e37c0();
