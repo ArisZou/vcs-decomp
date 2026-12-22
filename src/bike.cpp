@@ -3714,12 +3714,24 @@ extern "C" void FUN_00345078(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CBike_Fix(CBike* self) __asm__("FUN_00345080");
+
+void CBike_Fix(CBike* self) {
+    self->m_anWheelStatus[1] = 0;
+    self->m_anWheelStatus[0] = 0;
+    self->m_nFlags260 &= ~0x0200000000000000ULL;
+    self->BikeFlags64() &= ~0x0000000800000000ULL;
+}
+#else
 extern "C" void FUN_00345080(CBike* self) {
     self->m_anWheelStatus[1] = 0;
     self->m_anWheelStatus[0] = 0;
     self->m_nFlags260 &= ~0x0200000000000000ULL;
     *(u64*)((u8*)self + 0x588) &= ~0x0000000800000000ULL;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -3761,6 +3773,20 @@ void CBike::PlayCarHorn(void) {
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_003450d0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CBike_PlayHornIfNecessary(CBike* self) __asm__("FUN_003451a8");
+
+void CBike_PlayHornIfNecessary(CBike* self) {
+    const u64 flags = *reinterpret_cast<const u64*>(reinterpret_cast<const u8*>(self) + 0x218);
+    if ((flags & (1ULL << 17)) || (flags & (1ULL << 16))) {
+        u8* vtable = *reinterpret_cast<u8**>(reinterpret_cast<u8*>(self) + 0x5C);
+        typedef void (*HornFn)(CBike*);
+        HornFn fn = *reinterpret_cast<HornFn*>(vtable + 200);
+        fn(self);
+    }
+}
+#else
 extern "C" void FUN_003451a8(CBike* self) {
     if (((u32)(*(u64*)((u8*)self + 0x218) >> 17) & 1) || ((u32)(*(u64*)((u8*)self + 0x218) >> 16) & 1)) {
         typedef void (*Fn)(CBike*);
@@ -3768,6 +3794,7 @@ extern "C" void FUN_003451a8(CBike* self) {
         fn(self);
     }
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/bike", func_003451F8);
 
@@ -4077,12 +4104,25 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_00346680);
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_00346780);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CBike_GetOpenDoorAnim(CBike* self, s32 isLeft) __asm__("FUN_00346898");
+
+s32 CBike_GetOpenDoorAnim(CBike* self, s32 isLeft) {
+    const u64 flags = *reinterpret_cast<const u64*>(reinterpret_cast<const u8*>(self) + 0xE8);
+    if (self->m_nUnk354 == 2 && (flags & (1ULL << 40))) {
+        return isLeft ? 0xD0 : 0xD1;
+    }
+    return isLeft ? 0xC2 : 0xC3;
+}
+#else
 extern "C" s32 FUN_00346898(CBike* self, s32 bRear) {
     if (self->m_nUnk354 == 2 && ((u32)(*(u64*)((u8*)self + 0xE8) >> 40) & 1)) {
         return (!bRear) ? 0xD1 : 0xD0;
     }
     return (!bRear) ? 0xC3 : 0xC2;
 }
+#endif
 
 extern "C" s32 FUN_003468d8(CBike* self) {
     return (self->m_nUnk354 != 2) ? 0xC1 : 0xD2;
