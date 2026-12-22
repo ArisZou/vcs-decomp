@@ -16,6 +16,8 @@ struct CSprite2d {
     RwTexture* m_pTexture;
 };
 
+struct FileReadRequest;
+
 struct TaskTempString {
     s32 m_nLength;
     char* m_pData;
@@ -179,6 +181,7 @@ extern "C" {
     extern s32 D_004FF858;
     extern CSprite2d D_004FF868;
     extern s32 D_004FF880;
+    extern u8 D_004FF890[];
     extern s32 D_004FF8A0;
     extern u32 D_005038A8[];
     extern u32 D_005058A8[];
@@ -996,11 +999,17 @@ extern "C" {
     void FUN_002206f0(u64 _a0 = 0, u64 _a1 = 0);
     s32 CFileMgr_OpenFile(const char* path = 0) __asm__("FUN_002206f0");
     void FUN_00220710(s32 _a0 = 0, u64 _a1 = 0);
+    void FileClose(s32 fileId = 0) __asm__("FUN_00220710");
     void FUN_00220730(s32 _a0 = 0, s32 _a1 = 0, s32 _a2 = 0);
+    void FileSeek(s32 fileId = 0, s32 offset = 0, s32 whence = 0) __asm__("FUN_00220730");
     void FUN_00220750(s32 _a0 = 0, u64 _a1 = 0);
+    u32 FileGetSize(s32 fileId = 0) __asm__("FUN_00220750");
     u32 FUN_00220778(u64 param_1 = 0, u64 param_2 = 0, u32 param_3 = 0);
+    u32 FileRead(s32 fileId = 0, void* dst = 0, u32 size = 0) __asm__("FUN_00220778");
     u32 FUN_00220840(s64 param_1 = 0, u32 * param_2 = 0);
+    u32 FileReleaseRequest(FileReadRequest* request = 0, u32* outResult = 0) __asm__("FUN_00220840");
     void FUN_00220890(u64 _a0 = 0, u64 _a1 = 0);
+    void ProcessFileLoader() __asm__("FUN_00220890");
     void FUN_002208d0(u64 param_1 = 0);
     void FUN_00220918(u64 param_1 = 0, u64 param_2 = 0);
     void FUN_00220970(u64 param_1 = 0);
@@ -6631,68 +6640,105 @@ extern "C" void FUN_002206f0(u64 _a0, u64 _a1)
   return;
 }
 #endif
+#ifdef NON_MATCHING
+void FileClose(s32 fileId)
+{
+    FUN_00220dc0(fileId);
+}
+#else
 void FUN_00220710(s32 _a0, u64 _a1)
 {
   FUN_00220dc0(_a0);
   return;
 }
+#endif
+#ifdef NON_MATCHING
+void FileSeek(s32 fileId, s32 offset, s32 whence)
+{
+    FUN_00220df0(fileId, offset, whence);
+}
+#else
 void FUN_00220730(s32 _a0, s32 _a1, s32 _a2)
 {
   FUN_00220df0(_a0, _a1, _a2);
   return;
 }
+#endif
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+u32 FileGetSize(s32 fileId)
+{
+    return FUN_00220e88(fileId);
+}
+#else
 void FUN_00220750(s32 _a0, u64 _a1)
 {
   FUN_00220e88(_a0);
   return;
 }
+#endif
+
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00220770);
 #ifdef NON_MATCHING
-u32 FUN_00220778(u64 param_1, u64 param_2, u32 param_3)
+u32 FileRead(s32 fileId, void* dst, u32 size)
 {
-  s64 lVar1;
-  u32 uVar2;
-  
-  uVar2 = param_3 + 0xf & 0xfffffff0;
-  if (uVar2 != param_3) {
-    MemCpy(0x4ff890,(s32)param_2 + param_3,uVar2 - param_3);
+  u32 alignedSize = (size + 0xF) & ~0xFU;
+  u8* dstBytes = static_cast<u8*>(dst);
+
+  if (alignedSize != size) {
+    MemCpy(D_004FF890, dstBytes + size, alignedSize - size);
   }
-  FUN_00220ec8(param_1,param_2,param_3,0,5);
-  while (lVar1 = FUN_002218f0(5), lVar1 != 0) {
+  FUN_00220ec8(fileId, reinterpret_cast<u64>(dst), static_cast<s32>(size), 0, 5);
+  while (FUN_002218f0(5) != 0) {
     UpdateLoadingScreenFrame();
     FUN_00468318(1000);
   }
-  if (uVar2 != param_3) {
-    MemCpy((s32)param_2 + param_3,0x4ff890,uVar2 - param_3);
+  if (alignedSize != size) {
+    MemCpy(dstBytes + size, D_004FF890, alignedSize - size);
   }
-  return param_3;
+  return size;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00220778);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0022083C);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00220840(s64 param_1, u32 * param_2)
+struct FileReadRequest {
+  u8 m_pad00[4];
+  FileReadRequest* m_pNext;
+  FileReadRequest* m_pPrev;
+  u8 m_pad0C[0x20];
+  u32 m_nResult;
+  u8 m_pad30[4];
+  s32 m_nCallback;
+};
+
+u32 FileReleaseRequest(FileReadRequest* request, u32* outResult)
 {
-  s32 iVar1;
-  
-  iVar1 = (s32)param_1;
-  *param_2 = *(u32 *)(iVar1 + 0x2c);
-  if (param_1 != 0) {
-    if (*(s32 *)(iVar1 + 4) != 0) {
-      *(u32 *)(*(s32 *)(iVar1 + 4) + 8) = *(u32 *)(iVar1 + 8);
-      *(u32 *)(*(s32 *)(iVar1 + 8) + 4) = *(u32 *)(iVar1 + 4);
-      *(u32 *)(iVar1 + 4) = 0;
+  *outResult = request->m_nResult;
+  if (request != NULL) {
+    if (request->m_pNext != NULL) {
+      request->m_pNext->m_pPrev = request->m_pPrev;
+      request->m_pPrev->m_pNext = request->m_pNext;
+      request->m_pNext = NULL;
     }
-    FreeMemory();
+    FreeMemory(request);
   }
   return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00220840);
 #endif
+#ifdef NON_MATCHING
+void ProcessFileLoader()
+{
+  if (D_00490158 == 0) {
+    FUN_00477300();
+  }
+  FUN_00220fa8(D_00490158);
+}
+#else
 void FUN_00220890(u64 _a0, u64 _a1)
 {
   if (D_00490158 == 0) {
@@ -6701,6 +6747,7 @@ void FUN_00220890(u64 _a0, u64 _a1)
   FUN_00220fa8(D_00490158);
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_002208d0(u64 param_1)
@@ -7204,7 +7251,7 @@ u64 FUN_002213d0(u64 param_1, u64 param_2, u64 param_3, u64 param_4, s64 param_5
       FUN_00477300(0);
     }
     uVar1 = FUN_00221190(D_00490158,param_1,param_2,param_3,param_4,param_6);
-    FUN_00220890();
+    ProcessFileLoader();
   }
   else {
     uVar1 = AllocMemory(0x38);
