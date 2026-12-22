@@ -88,7 +88,6 @@ make -j$(nproc) && make check
 
 ## Mirrors
 
-* **GitHub:** `[https://github.com/ArisZou/vcs-decomp](https://github.com/ArisZou/vcs-decomp)`
 * **Radicle (P2P):** `rad:zg1G4aSP8M9xJN8PteEhRmkZyZSq`
 
 ---
