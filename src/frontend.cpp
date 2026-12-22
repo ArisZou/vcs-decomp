@@ -2481,9 +2481,16 @@ void FUN_003b9968(s32 a, s32 b) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void Frontend_NotifyReloadDefault(void) __asm__("FUN_003b9998");
+void Frontend_NotifyReloadDefault(void) {
+    FUN_003b9968(1, 0xFFFF);
+}
+#else
 void FUN_003b9998(void) {
     FUN_003b9968(1, 0xFFFF);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend", func_003B99B8);
 
