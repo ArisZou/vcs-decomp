@@ -2294,10 +2294,19 @@ extern "C" void WritePowerUpAttrs(u8* rawSet, PowerUpCommand* cmd) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c448);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void WritePowerUpInts(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) __asm__("FUN_0030c4f0");
+extern "C" void WritePowerUpInts(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) {
+    FUN_0030c310(cmdSet->m_nIntCount, cmd);
+    FUN_0030c2b8(cmdSet->m_nIntArray, cmdSet->m_nIntCount * sizeof(u32), cmd);
+}
+#else
 extern "C" void FUN_0030c4f0(u8* p, PowerUpCommand* cmd) {
     FUN_0030c310(*(u32*)(p + 0x30), cmd);
     FUN_0030c2b8(*(u32*)(p + 0x14), *(u32*)(p + 0x30) << 2, cmd);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2350,7 +2359,7 @@ extern "C" void WritePowerUpCommandSet(PowerUpCommandSet* cmdSet, u32 excluded, 
     FUN_0030c2e8(cmdSet->m_aFlags[1], cmd);
     FUN_0030c2e8(cmdSet->m_aFlags[2], cmd);
     FUN_0030c2e8(cmdSet->m_aFlags[3], cmd);
-    FUN_0030c4f0((u8*)cmdSet, cmd);
+    WritePowerUpInts(cmdSet, cmd);
     WritePowerUpAttrs((u8*)cmdSet, cmd);
     WritePowerUpStrings(cmdSet, cmd);
     WritePowerUpEntries(cmdSet, cmd);
@@ -2381,6 +2390,18 @@ extern "C" void WritePowerUpHeader(PowerUpCommand* cmd) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c798);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void WritePowerUpDocument(u32 headerArg0, PowerUpCommandSet* cmdSet, u32 headerArg1, u32 headerArg2) __asm__("FUN_0030c860");
+extern "C" void WritePowerUpDocument(u32 headerArg0, PowerUpCommandSet* cmdSet, u32 headerArg1, u32 headerArg2) {
+    u32 writer[3];
+    writer[0] = headerArg0;
+    writer[1] = headerArg1;
+    writer[2] = headerArg2;
+    FUN_0030c798(writer);
+    WritePowerUpCommandSet(cmdSet, 0, (PowerUpCommand*)writer);
+}
+#else
 extern "C" void FUN_0030c860(u32 a, u32 b, u32 c, u32 d) {
     u32 s[3];
     s[0] = a;
@@ -2390,6 +2411,7 @@ extern "C" void FUN_0030c860(u32 a, u32 b, u32 c, u32 d) {
     WritePowerUpCommandSet((PowerUpCommandSet*)b, 0, (PowerUpCommand*)s);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2563,11 +2585,21 @@ extern "C" s32 ProcessCreatePickupScriptCommand(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030cce0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 ProcessSetProjectileStateScriptCommand(CRunningScript* script) __asm__("FUN_0030ce00");
+extern "C" s32 ProcessSetProjectileStateScriptCommand(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)&script->m_nIp, 2, D_0050DEF8);
+    FUN_00180f70(D_0050DEF8[0], D_0050DEF8[1] != 0);
+    return 0;
+}
+#else
 extern "C" s32 FUN_0030ce00(u8* p) {
     FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
     FUN_00180f70(D_0050DEF8[0], D_0050DEF8[1] != 0);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
