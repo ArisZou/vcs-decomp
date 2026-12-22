@@ -1977,6 +1977,15 @@ s8 FUN_0010df18(void* param_1, s32 param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 GetSampleInfoUnk08(SfxDriverState* driver, s32 sampleIndex) __asm__("FUN_0010df48");
+s32 GetSampleInfoUnk08(SfxDriverState* driver, s32 sampleIndex) {
+    if (driver->m_pSampleInfo == NULL) {
+        return 0;
+    }
+    return driver->m_pSampleInfo[sampleIndex].unk08;
+}
+#else
 s32 FUN_0010df48(u8* param_1, s32 param_2) {
     s32 base = *(s32*)(param_1 + 0x14);
     if (base == 0) {
@@ -1984,7 +1993,17 @@ s32 FUN_0010df48(u8* param_1, s32 param_2) {
     }
     return *(s32*)(base + param_2 * 0xc + 8);
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 GetSampleInfoUnk04(SfxDriverState* driver, s32 sampleIndex) __asm__("FUN_0010df70");
+s32 GetSampleInfoUnk04(SfxDriverState* driver, s32 sampleIndex) {
+    if (driver->m_pSampleInfo == NULL) {
+        return 0;
+    }
+    return driver->m_pSampleInfo[sampleIndex].unk04;
+}
+#else
 s32 FUN_0010df70(u8* param_1, s32 param_2) {
     s32 base = *(s32*)(param_1 + 0x14);
     if (base == 0) {
@@ -1992,6 +2011,7 @@ s32 FUN_0010df70(u8* param_1, s32 param_2) {
     }
     return *(s32*)(base + param_2 * 0xc + 4);
 }
+#endif
 
 #ifdef NON_MATCHING
 void SetChannelVolume(SfxDriverState* driver, s32 channel, u32 volume, s32 useAltVolume) {
@@ -2041,6 +2061,16 @@ void SetChannelPan(SfxDriverState* driver, s32 channel, u32 pan) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e128);
 #endif
 
+#ifdef NON_MATCHING
+void SetChannelFrequency(SfxDriverState* driver, s32 channel, u32 frequency) __asm__("FUN_0010e1a0");
+void SetChannelFrequency(SfxDriverState* driver, s32 channel, u32 frequency) {
+    (void)driver;
+    if (frequency > 44000) {
+        frequency = 44000;
+    }
+    D_004CDC40.freq[channel] = static_cast<s32>(frequency);
+}
+#else
 void FUN_0010e1a0(void* param_1, s32 param_2, u32 param_3) {
     (void)param_1;
     if (param_3 > 44000) {
@@ -2048,6 +2078,7 @@ void FUN_0010e1a0(void* param_1, s32 param_2, u32 param_3) {
     }
     D_004CDC40.freq[param_2] = (s32)param_3;
 }
+#endif
 
 u8 FUN_0010e1c8(void* param_1, u32 param_2) {
     (void)param_1;
