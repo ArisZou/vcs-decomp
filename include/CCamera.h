@@ -373,6 +373,8 @@ struct CCamera {
     inline const CVectorPad& GetPosition() const { return m_matrix.pos; }
     inline const CVectorPad& GetForward() const { return m_matrix.up; }
     void Init(void) __asm__("FUN_003775d0");
+    void ClearPlayerWeaponMode(void) __asm__("FUN_00376b98");
+    void DeleteCutSceneCamDataMemory(void) __asm__("FUN_00376c40");
     s32 GetArrPosForVehicleType(s32 appearance, s32* index) __asm__("FUN_00377560");
     bool IsItTimeForNewcam(s32 obbeMode, u32 time) __asm__("FUN_00377938");
     void Process(void) __asm__("FUN_00378dd8");

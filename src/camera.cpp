@@ -183,6 +183,40 @@ INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376988);
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376a28);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CCamera::ClearPlayerWeaponMode(void) {
+    if (D_00481CF8 != 1) {
+        if (m_Blur.m_BlurType == 1) {
+            m_Blur.m_BlurType = 0;
+        }
+        s16 mode = m_PlayerWeaponMode_Mode;
+        if (mode == CCam::MODE_SNIPER || mode == CCam::MODE_ROCKETLAUNCHER ||
+            mode == CCam::MODE_CAMERA || mode == 0x2F ||
+            mode == CCam::MODE_M16_1STPERSON) {
+            if (D_0048F374 == NULL) {
+                FUN_00470cf8();
+            }
+            *(u32*)(D_0048F374 + 0x2C24) = 0;
+        }
+        m_PlayerWeaponMode_Mode = CCam::MODE_NONE;
+    }
+}
+
+void CCamera::DeleteCutSceneCamDataMemory(void) {
+    if (m_arrPathArray[0] != NULL) {
+        FUN_002e5f50(&m_arrPathArray[0], 0);
+        FUN_002bc9f8(D_0051F420, (u8*)m_arrPathArray[0] - 0x20);
+        m_arrPathArray[0] = NULL;
+    }
+}
+
+void ResetObbeCameraFlag(void) __asm__("FUN_00376c90");
+void ResetObbeCameraFlag(void) {
+    D_00488F78 = 0;
+}
+extern "C" {
+#else
 void FUN_00376b98(u8* cam) {
     if (D_00481CF8 != 1) {
         u8* sub = cam + 0xBD8;
@@ -211,6 +245,7 @@ void FUN_00376c40(u8* cam) {
 void FUN_00376c90(void) {
     D_00488F78 = 0;
 }
+#endif
 
 void FUN_00376ca0(u8* cam) {
     u8 rect[16];
@@ -466,7 +501,7 @@ void CCamera::Init(void) {
     Cams[0].m_fFollowPedZoomOffset3 = -0.07f;
     Cams[0].m_fMinRealGroundDist = 1.85f;
     Cams[0].Mode = CCam::MODE_FOLLOWPED;
-    FUN_00376b98(reinterpret_cast<u8*>(this));
+    ClearPlayerWeaponMode();
     m_fFractionInterToStopMoving = 0.25f;
     m_fFractionInterToStopCatchUp = 0.75f;
     m_iModeObbeCamIsInForCar = 0x1E; // OBBE_INVALID
@@ -848,7 +883,11 @@ INCLUDE_ASM("asm/nonmatchings/camera", func_0037799C);
 #endif
 
 void FUN_00378d90(u8* cam, void* data) {
+#ifdef NON_MATCHING
+    reinterpret_cast<CCamera*>(cam)->DeleteCutSceneCamDataMemory();
+#else
     FUN_00376c40(cam);
+#endif
     *(void**)(cam + 0xA90) = data;
     *(u8*)(cam + 0x89C) = 0;
     FUN_002e5e88(cam + 0xA90, 0, 1);
