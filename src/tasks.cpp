@@ -702,13 +702,17 @@ extern "C" {
     void CPed_SetLastPedState(struct TaskPed* ped = 0, u32 state = 0) __asm__("FUN_002190c0");
     u32 CheckPedTaskState(struct TaskPed* ped = 0) __asm__("FUN_002190c8");
     void RandomizePedStateFlag38(struct TaskPed* ped = 0) __asm__("FUN_00219148");
+#ifdef NON_MATCHING
+    s32 WrapPedStateStep(u64 ped = 0, s32 step = 0) __asm__("FUN_002191b0");
+#else
     s32 FUN_002191b0(u64 param_1 = 0, s32 param_2 = 0);
+#endif
     void StepPedStateBits34To36(struct TaskPed* ped = 0) __asm__("FUN_002191d0");
     void StepPedStateBits34To36Reverse(struct TaskPed* ped = 0) __asm__("FUN_00219258");
     u32 CheckPedTaskStateFlags(struct TaskPed* ped = 0) __asm__("FUN_002192e0");
     void SetPedState(struct TaskPed* ped = 0, s32 newState = 0) __asm__("FUN_00219340");
     void CPed_SetVehicleAnim(struct TaskPed* ped = 0, struct TaskAnimAssoc* animAssoc = 0) __asm__("FUN_00219418");
-    u32 CPed_GetVehicleAnim(s32 param_1 = 0) __asm__("FUN_00219438");
+    u32 CPed_GetVehicleAnim(s32 pedAddress = 0) __asm__("FUN_00219438");
     void CopyPedState860(struct TaskPed* ped = 0, const struct TaskPedState860* src = 0) __asm__("FUN_00219440");
     void SetPedTaskState8F4(struct TaskPed* ped = 0, s32 newState = 0) __asm__("FUN_00219590");
     void CPed_SetMyVehicle(struct TaskPed* ped = 0, struct TaskPedVehicle* vehicle = 0) __asm__("FUN_002195d8");
@@ -717,16 +721,24 @@ extern "C" {
     void TriggerPedEntityAction(struct TaskPed* ped = 0) __asm__("FUN_002197b0");
     void UpdatePedSafePositions(struct TaskPed* ped = 0) __asm__("FUN_00219898");
     u64 GetPedDefaultTaskIfUnset(struct TaskPed* ped = 0) __asm__("FUN_00219a38");
+#ifdef NON_MATCHING
+    u8 IsPedTypeBodyguard(s64 pedType = 0) __asm__("FUN_00219a68");
+#else
     u8 FUN_00219a68(s64 param_1 = 0);
+#endif
     u32 CanPedEngageTarget(struct TaskPed* ped = 0, struct TaskPed* target = 0) __asm__("FUN_00219a78");
     void CleanupPedAnimAssocs(struct TaskPed* ped = 0) __asm__("FUN_00219c00");
-    void SetInVehicle(u64 _a0 = 0, u64 _a1 = 0) __asm__("FUN_00219cb8");
+    void SetInVehicle(struct TaskPed* ped = 0, s32 inCar = 0) __asm__("FUN_00219cb8");
     u8 IsPedInVehicleTaskState(struct TaskPed* ped = 0) __asm__("FUN_00219cc0");
     u64 IsPedInVehicle(struct TaskPed* ped = 0) __asm__("FUN_00219d50");
     u32 IsPedSpecialType(struct TaskPed* ped = 0) __asm__("FUN_00219d80");
     void SetPedPositionToHandBone(struct TaskPed* ped = 0) __asm__("FUN_00219dd8");
     void RemovePedFromVehicle(struct TaskPed* ped = 0, u64 taskState = 0) __asm__("FUN_00219f08");
+#ifdef NON_MATCHING
+    void CPed_HandleDamage(struct TaskPed* ped = 0, u64 flags = 0) __asm__("FUN_00219ff8");
+#else
     void FUN_00219ff8(u64 _a0 = 0, u64 _a1 = 0);
+#endif
     u32 GetPedWeaponAnimGroup(struct TaskPed* ped = 0) __asm__("FUN_0021a000");
     u32 IsPedWithinVehicleDropHeight(f32 groundZ = 0.0f, struct TaskPed* ped = 0) __asm__("FUN_0021a0d8");
     void IsPedWithinEntityDropHeight(struct TaskMatrixEntity* entity = 0, struct TaskPed* ped = 0) __asm__("FUN_0021a158");
@@ -2574,6 +2586,16 @@ void RandomizePedStateFlag38(TaskPed* ped) {
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219148);
 #endif
+#ifdef NON_MATCHING
+s32 WrapPedStateStep(u64 ped, s32 step)
+{
+  (void)ped;
+  if (step >= 8) {
+    return 0;
+  }
+  return (step < 0) ? 7 : step;
+}
+#else
 s32 FUN_002191b0(u64 param_1, s32 param_2)
 {
   s32 iVar1;
@@ -2587,6 +2609,7 @@ s32 FUN_002191b0(u64 param_1, s32 param_2)
   }
   return iVar1;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void StepPedStateBits34To36(TaskPed* ped) {
@@ -2597,7 +2620,7 @@ void StepPedStateBits34To36(TaskPed* ped) {
   } else {
     value += 1;
   }
-  u64 wrapped = (u64)FUN_002191b0((u64)ped, value);
+  u64 wrapped = (u64)WrapPedStateStep((u64)ped, value);
   ped->stateFlags1C8 = (ped->stateFlags1C8 & ~0x1c00000000ULL) | ((wrapped & 7) << 34);
 }
 #else
@@ -2612,7 +2635,7 @@ void StepPedStateBits34To36Reverse(TaskPed* ped) {
   } else {
     value -= 1;
   }
-  u64 wrapped = (u64)FUN_002191b0((u64)ped, value);
+  u64 wrapped = (u64)WrapPedStateStep((u64)ped, value);
   ped->stateFlags1C8 = (ped->stateFlags1C8 & ~0x1c00000000ULL) | ((wrapped & 7) << 34);
 }
 #else
@@ -2687,10 +2710,17 @@ void CPed_SetVehicleAnim(TaskPed* ped, TaskAnimAssoc* animAssoc)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219418);
 #endif
+#ifdef NON_MATCHING
+u32 CPed_GetVehicleAnim(s32 pedAddress)
+{
+  return (u32)((TaskPed*)pedAddress)->currentAnimAssoc;
+}
+#else
 extern "C" u32 FUN_00219438(s32 param_1)
 {
   return *(u32 *)(param_1 + 0x30c);
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void CopyPedState860(TaskPed* ped, const TaskPedState860* src)
@@ -2874,10 +2904,17 @@ u64 GetPedDefaultTaskIfUnset(TaskPed* ped)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219a38);
 #endif
+#ifdef NON_MATCHING
+u8 IsPedTypeBodyguard(s64 pedType)
+{
+  return pedType == 10;
+}
+#else
 u8 FUN_00219a68(s64 param_1)
 {
   return param_1 == 10;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u32 CanPedEngageTarget(TaskPed* ped, TaskPed* target)
@@ -2964,10 +3001,18 @@ void CleanupPedAnimAssocs(TaskPed* ped)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219c00);
 #endif
+#ifdef NON_MATCHING
+void SetInVehicle(TaskPed* ped, s32 inCar)
+{
+  (void)ped;
+  (void)inCar;
+}
+#else
 extern "C" void FUN_00219cb8(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u8 IsPedInVehicleTaskState(TaskPed* ped)
@@ -3076,10 +3121,18 @@ void RemovePedFromVehicle(TaskPed* ped, u64 taskState) {
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219f08);
 #endif
+#ifdef NON_MATCHING
+void CPed_HandleDamage(TaskPed* ped, u64 flags)
+{
+  (void)ped;
+  (void)flags;
+}
+#else
 void FUN_00219ff8(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u32 GetPedWeaponAnimGroup(TaskPed* ped) {
