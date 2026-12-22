@@ -6781,6 +6781,21 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002778a8);
 #endif
 
+#ifdef NON_MATCHING
+void MemCardSetSaveSlotInfo(s32 mgr, s32 slot) __asm__("FUN_002779f0");
+void MemCardSetSaveSlotInfo(s32 mgr, s32 slot) {
+    u8* bytes = reinterpret_cast<u8*>(mgr);
+    s32 selectedPort = *reinterpret_cast<s32*>(bytes + 0x94);
+    s32 state = *reinterpret_cast<s32*>(bytes + 0x54);
+    void* slotData = bytes + selectedPort * 0x4c0 + 0xd4;
+
+    FUN_002751d8(reinterpret_cast<s32>(D_00510480), 0, slotData);
+    if (state == 0x1b) {
+        u32 slotName = FUN_003fa868(&D_0070F0B8[slot * 0x1e]);
+        FUN_00275aa8(reinterpret_cast<s32>(D_00510480), 0, reinterpret_cast<void*>(slotName));
+    }
+}
+#else
 void FUN_002779f0(s32 mgr, s32 slot) {
     FUN_002751d8((s32)D_00510480, 0, (void*)(*(s32*)(mgr + 0x94) * 0x4c0 + mgr + 0xd4));
     if (*(s32*)(mgr + 0x54) == 0x1b) {
@@ -6788,6 +6803,7 @@ void FUN_002779f0(s32 mgr, s32 slot) {
         FUN_00275aa8((s32)D_00510480, 0, (void*)name);
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277A88);
@@ -6810,6 +6826,18 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277a90);
 #endif
 
+#ifdef NON_MATCHING
+void MemCardCopyAsciiToWide(void* mgr, const u8* src, u16* dst) __asm__("FUN_00277b20");
+void MemCardCopyAsciiToWide(void* mgr, const u8* src, u16* dst) {
+    (void)mgr;
+    if (src != NULL) {
+        while (*src != 0) {
+            *dst++ = *src++;
+        }
+        *dst = 0;
+    }
+}
+#else
 void FUN_00277b20(void* mgr, const u8* src, u16* dst) {
     if (src != NULL) {
         while (*src != 0) {
@@ -6818,6 +6846,7 @@ void FUN_00277b20(void* mgr, const u8* src, u16* dst) {
         *dst = 0;
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277B60);
@@ -6896,11 +6925,20 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277d00);
 
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277DAC);
 
+#ifdef NON_MATCHING
+void MemCardNotifyResult(s32 success, s32 errorCode) __asm__("FUN_00277db0");
+void MemCardNotifyResult(s32 success, s32 errorCode) {
+    if (errorCode == 0xffff && success != 0) {
+        FUN_00274b70(D_00510480);
+    }
+}
+#else
 void FUN_00277db0(s32 a0, s32 a1) {
     if (a1 == 0xffff && a0 != 0) {
         FUN_00274b70(D_00510480);
     }
 }
+#endif
 
 void FUN_00277de0(void) {
     FUN_00277db0(1, 0xffff);
