@@ -611,12 +611,21 @@ extern "C" {
     u32 FUN_002625d8(u8* font);
     void FUN_002625e0(u8* font, u32 val);
 #endif
+#ifdef NON_MATCHING
+    u32 Font_GetJustify(CFontData* font) __asm__("FUN_002625e8");
+    s32 Font_GetStringWidth(CFontData* font, s16* str, s32* outChars) __asm__("FUN_002625f0");
+    s32 Font_MeasureString(CFontData* font, s16* str, s32* outChars, s32 x, CRect* rect, s32 wrap) __asm__("FUN_00262818");
+    s32 Font_CountLines(CFontData* font, s16* str, s32 x, CRect* rect, s32 wrap) __asm__("FUN_00262ac0");
+    char* Font_GetName(CFontData* font) __asm__("FUN_00262c70");
+    void Font_SetOutline(CFontData* font, u32 enabled, CRGBA* color) __asm__("FUN_00262c78");
+#else
     u32 FUN_002625e8(u8* font);
     s32 FUN_002625f0(void* font, s16* str, s32* outChars);
     s32 FUN_00262818(void* font, s16* str, s32* outChars, s32 x, u8* rect, s32 wrap);
     s32 FUN_00262ac0(void* font, s16* str, s32 x, f32* rect, s32 wrap);
     u8* FUN_00262c70(u8* font);
     void FUN_00262c78(u8* font, u32 a, u32* b);
+#endif
     u32 FUN_00262c98(u8* font);
     u8* FUN_00262ca0(u8* font);
     void FUN_00262ca8(u8* font, u32 a, u32* b);
@@ -629,10 +638,6 @@ extern "C" {
 #ifdef NON_MATCHING
 static inline f32 Font_GetAspectScale(void) {
     return FUN_00262580();
-}
-
-static inline u32 Font_GetJustify(CFontData* font) {
-    return FUN_002625e8(reinterpret_cast<u8*>(font));
 }
 
 static inline s32 Font_GetMaxGlyphWidth(CFontData* font) {
@@ -653,18 +658,6 @@ static inline CFontGlyph* Font_FindLetterGlyph(CFontData* font, u16 ch) {
 
 static inline CFontGlyph* Font_FindButtonGlyph(CFontData* font, u16 ch) {
     return static_cast<CFontGlyph*>(FUN_003e5e58(Font_GetFontData(font), static_cast<s16>(ch)));
-}
-
-static inline s32 Font_GetStringWidth(CFontData* font, s16* str, s32* outChars) {
-    return FUN_002625f0(font, str, outChars);
-}
-
-static inline s32 Font_MeasureString(CFontData* font, s16* str, s32* outChars, s32 x, CRect* rect, s32 wrap) {
-    return FUN_00262818(font, str, outChars, x, reinterpret_cast<u8*>(rect), wrap);
-}
-
-static inline s32 Font_CountLines(CFontData* font, s16* str, s32 x, CRect* rect, s32 wrap) {
-    return FUN_00262ac0(font, str, x, reinterpret_cast<f32*>(rect), wrap);
 }
 
 static inline u32 Font_GetShadowOffset(CFontData* font) {
@@ -4925,26 +4918,32 @@ void FUN_002625e0(u8* font, u32 val) {
 __asm__(".balign 8\n");
 #endif
 
+#ifdef NON_MATCHING
+u32 Font_GetJustify(CFontData* font) {
+    return font->m_nJustify;
+}
+#else
 u32 FUN_002625e8(u8* font) {
     return *(u32*)(font + 0x28);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-s32 FUN_002625f0(void* font, s16* str, s32* outChars) {
-    s32 w = 0;
+s32 Font_GetStringWidth(CFontData* font, s16* str, s32* outChars) {
+    s32 width = 0;
     if (outChars != NULL) {
         *outChars = 0;
     }
     while (*str != 0 && *str != ' ') {
         s16 tag = FUN_00262370(font, str);
         if (tag == 0) {
-            void* glyph = FUN_003e5d98(FUN_002615d0(font), *str);
+            CFontGlyph* glyph = Font_FindLetterGlyph(font, *str);
             if (glyph != NULL) {
-                s32 adv = Font_IsProportional(static_cast<CFontData*>(font)) == 0 ? FUN_003e5d88(FUN_002615d0(font)) : *(s16*)((u8*)glyph + 2);
-                f32 sx = Font_GetScale(static_cast<CFontData*>(font));
-                f32 ar = FUN_00262580();
-                w = (s32)((f32)w - FloorF(-((f32)adv * sx * ar)));
+                s32 advance = Font_IsProportional(font) == 0 ? Font_GetMaxGlyphWidth(font) : glyph->m_nWidth;
+                f32 scale = Font_GetScale(font);
+                f32 aspect = Font_GetAspectScale();
+                width = (s32)((f32)width - FloorF(-((f32)advance * scale * aspect)));
             }
             str++;
             if (outChars != NULL) {
@@ -4959,14 +4958,14 @@ s32 FUN_002625f0(void* font, s16* str, s32* outChars) {
                 if (outChars != NULL) {
                     *outChars += 3;
                 }
-                return w == 0 ? 1 : w;
+                return width == 0 ? 1 : width;
             default: {
-                void* glyph = FUN_003e5e58(FUN_002615d0(font), tag);
+                CFontGlyph* glyph = Font_FindButtonGlyph(font, tag);
                 if (glyph != NULL) {
-                    s32 adv = Font_IsProportional(static_cast<CFontData*>(font)) == 0 ? FUN_003e5d88(FUN_002615d0(font)) : *(s16*)((u8*)glyph + 2);
-                    f32 sx = Font_GetScale(static_cast<CFontData*>(font));
-                    f32 ar = FUN_00262580();
-                    w = (s32)((f32)w - FloorF(-((f32)adv * sx * ar)));
+                    s32 advance = Font_IsProportional(font) == 0 ? Font_GetMaxGlyphWidth(font) : glyph->m_nWidth;
+                    f32 scale = Font_GetScale(font);
+                    f32 aspect = Font_GetAspectScale();
+                    width = (s32)((f32)width - FloorF(-((f32)advance * scale * aspect)));
                 }
                 break;
             }
@@ -4977,7 +4976,7 @@ s32 FUN_002625f0(void* font, s16* str, s32* outChars) {
             }
         }
     }
-    return w;
+    return width;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002625f0);
@@ -4986,21 +4985,21 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002625f0);
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_00262810);
 
 #ifdef NON_MATCHING
-s32 FUN_00262818(void* font, s16* str, s32* outChars, s32 x, u8* rect, s32 wrap) {
-    s32 w = 0;
+s32 Font_MeasureString(CFontData* font, s16* str, s32* outChars, s32 x, CRect* rect, s32 wrap) {
+    s32 width = 0;
     s32 wordChars = 0;
     if (outChars != NULL) {
         *outChars = 0;
     }
     while (*str != 0) {
-        s32 ww = FUN_002625f0(font, str, &wordChars);
+        s32 wordWidth = Font_GetStringWidth(font, str, &wordChars);
         if (wordChars > 0) {
-            if ((f32)(x + w + ww) > *(f32*)(rect + 8) && wrap != 0) {
-                if (w != 0) {
+            if ((f32)(x + width + wordWidth) > rect->right && wrap != 0) {
+                if (width != 0) {
                     str--;
                     break;
                 }
-                w = ww;
+                width = wordWidth;
                 if (outChars != NULL) {
                     *outChars += wordChars;
                 }
@@ -5011,18 +5010,18 @@ s32 FUN_00262818(void* font, s16* str, s32* outChars, s32 x, u8* rect, s32 wrap)
             if (outChars != NULL) {
                 *outChars += wordChars;
             }
-            w += ww;
+            width += wordWidth;
             if (FUN_00262370(font, str - 3) == 'n') {
                 str--;
                 break;
             }
         } else if (*str == ' ') {
-            void* glyph = FUN_003e5d98(FUN_002615d0(font), *str);
+            CFontGlyph* glyph = Font_FindLetterGlyph(font, *str);
             if (glyph != NULL) {
-                s32 adv = Font_IsProportional(static_cast<CFontData*>(font)) == 0 ? FUN_003e5d88(FUN_002615d0(font)) : *(s16*)((u8*)glyph + 2);
-                f32 sx = Font_GetScale(static_cast<CFontData*>(font));
-                f32 ar = FUN_00262580();
-                w = (s32)((f32)w - FloorF(-((f32)adv * sx * ar)));
+                s32 advance = Font_IsProportional(font) == 0 ? Font_GetMaxGlyphWidth(font) : glyph->m_nWidth;
+                f32 scale = Font_GetScale(font);
+                f32 aspect = Font_GetAspectScale();
+                width = (s32)((f32)width - FloorF(-((f32)advance * scale * aspect)));
             }
             str++;
             if (outChars != NULL) {
@@ -5034,39 +5033,38 @@ s32 FUN_00262818(void* font, s16* str, s32* outChars, s32 x, u8* rect, s32 wrap)
         str--;
     }
     while (*str == ' ') {
-        void* glyph = FUN_003e5d98(FUN_002615d0(font), *str);
+        CFontGlyph* glyph = Font_FindLetterGlyph(font, *str);
         if (glyph != NULL) {
-            s32 adv = Font_IsProportional(static_cast<CFontData*>(font)) == 0 ? FUN_003e5d88(FUN_002615d0(font)) : *(s16*)((u8*)glyph + 2);
-            f32 sx = Font_GetScale(static_cast<CFontData*>(font));
-            f32 ar = FUN_00262580();
-            w = (s32)((f32)w + FloorF(-((f32)adv * sx * ar)));
+            s32 advance = Font_IsProportional(font) == 0 ? Font_GetMaxGlyphWidth(font) : glyph->m_nWidth;
+            f32 scale = Font_GetScale(font);
+            f32 aspect = Font_GetAspectScale();
+            width = (s32)((f32)width + FloorF(-((f32)advance * scale * aspect)));
         }
         str--;
     }
-    return w;
+    return width;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262818);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00262ac0(void* font, s16* str, s32 x, f32* rect, s32 wrap) {
+s32 Font_CountLines(CFontData* font, s16* str, s32 x, CRect* rect, s32 wrap) {
     s32 lines = 0;
     s32 lineChars = 0;
     s32 dummy = 0;
     s32 curX = x;
-    while (*str != 0 && FUN_00262818(font, str, &lineChars, curX, (u8*)rect, wrap) >= 1) {
+    while (*str != 0 && Font_MeasureString(font, str, &lineChars, curX, rect, wrap) >= 1) {
         lines++;
         str += lineChars;
-        u32 flags = FUN_002625e8((u8*)font);
-        if ((flags & 1) != 0) {
-            curX = (s32)rect[0];
-        } else if ((flags & 2) != 0) {
-            s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
-            curX = (s32)(rect[0] + ((rect[2] - rect[0]) * 0.5f - (f32)(lw / 2)));
-        } else if ((flags & 4) != 0) {
-            s32 lw = FUN_00262818(font, str, &dummy, (s32)rect[0], (u8*)rect, wrap);
-            curX = (s32)(rect[2] - (f32)lw);
+        if ((Font_GetJustify(font) & 1) != 0) {
+            curX = (s32)rect->left;
+        } else if ((Font_GetJustify(font) & 2) != 0) {
+            s32 lineWidth = Font_MeasureString(font, str, &dummy, (s32)rect->left, rect, wrap);
+            curX = (s32)(rect->left + ((rect->right - rect->left) * 0.5f - (f32)(lineWidth / 2)));
+        } else if ((Font_GetJustify(font) & 4) != 0) {
+            s32 lineWidth = Font_MeasureString(font, str, &dummy, (s32)rect->left, rect, wrap);
+            curX = (s32)(rect->right - (f32)lineWidth);
         } else {
             curX = x;
         }
@@ -5079,15 +5077,21 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262ac0);
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_00262C64);
 
+#ifdef NON_MATCHING
+char* Font_GetName(CFontData* font) {
+    return font->m_szName;
+}
+#else
 u8* FUN_00262c70(u8* font) {
     return font + 0x2C;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_00262c78(u8* font, u32 a, u32* b) {
-    *(u32*)(font + 0x3C) = a;
-    *(CRGBA_s*)(font + 0x40) = *(CRGBA_s*)b;
+void Font_SetOutline(CFontData* font, u32 enabled, CRGBA* color) {
+    font->m_nOutlineEnabled = enabled;
+    font->m_outlineColor = *color;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262c78);
