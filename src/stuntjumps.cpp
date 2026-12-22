@@ -738,6 +738,29 @@ void FUN_0026b8a0(void* self) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void MenuMapScreenUpdateIcons(void) __asm__("FUN_0026b8c0");
+void MenuMapScreenUpdateIcons(void) {
+    u32 menuRoot = FUN_00471400();
+    u32 mapWidget = FUN_003b58d8(menuRoot, 4);
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af168(D_0048F3D0) != 0) {
+        FUN_003ce068(mapWidget, D_004AFD48, 0);
+    } else {
+        FUN_003ce068(mapWidget, D_004AFD48, 1);
+    }
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af148(D_0048F3D0) != 0) {
+        FUN_003ce068(mapWidget, D_004AFD58, 0);
+    } else {
+        FUN_003ce068(mapWidget, D_004AFD58, 1);
+    }
+}
+#else
 void FUN_0026b8c0(void) {
     u32 uVar1 = FUN_00471400();
     uVar1 = FUN_003b58d8(uVar1, 4);
@@ -758,18 +781,34 @@ void FUN_0026b8c0(void) {
         FUN_003ce068(uVar1, D_004AFD58, 1);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void MenuMapScreenRefresh(void* self) __asm__("FUN_0026b998");
+void MenuMapScreenRefresh(void* self) {
+    FUN_0026b8c0();
+    FUN_0026be00(self);
+}
+#else
 void FUN_0026b998(void* self) {
     FUN_0026b8c0();
     FUN_0026be00(self);
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_0026B9C8);
 
+#ifdef NON_MATCHING
+u32 MenuMapScreenIsActive(void* self) __asm__("FUN_0026ba40");
+u32 MenuMapScreenIsActive(void* self) {
+    return FUN_00410ab0(self) != 0;
+}
+#else
 u32 FUN_0026ba40(void* self) {
     return FUN_00410ab0(self) != 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 void DrawMapBackground(void* self) __asm__("FUN_0026ba60");
