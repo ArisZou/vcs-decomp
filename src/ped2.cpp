@@ -3072,12 +3072,18 @@ bool CPed::CanUsePartialAnim(CAnimBlendAssociation* assoc) {
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fda30);
 #endif
 
-extern "C" {
 // 0x001fda78
+#ifdef NON_MATCHING
+bool CPed::IsPedShootable() {
+    return m_nPedState < 50;
+}
+#else
+extern "C" {
 bool FUN_001fda78(u8* ped) {
     return *(s32*)(ped + 0x8C4) < 0x32;
 }
 }
+#endif
 
 // 0x001fda88
 #ifdef NON_MATCHING
@@ -3763,6 +3769,31 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001ffb20);
 #endif
 
 // 0x001ffc90
+#ifdef NON_MATCHING
+} // extern "C"
+void CPed::RemoveWeaponModel(s32 modelId) {
+    if (m_pWeaponModel != NULL) {
+        if (modelId == -1 ||
+            FUN_0036da30(m_pWeaponModel) == CModelInfo::GetModelInfo(modelId)) {
+            void* modelInfo = FUN_0036da30(m_pWeaponModel);
+            FUN_001ceb28(modelInfo);
+            void* frame = static_cast<void**>(m_pWeaponModel)[1];
+            FUN_0039fae8(m_pWeaponModel);
+            FUN_001b4a10(frame);
+            m_pWeaponModel = NULL;
+        }
+    }
+    if (IsPlayer() != 0 && (modelId == -1 || modelId == 0x16A)) {
+        if (m_pMinigunTopAtomic != NULL) {
+            void* frame = static_cast<void**>(m_pMinigunTopAtomic)[1];
+            FUN_0039fae8(m_pMinigunTopAtomic);
+            FUN_001b4a10(frame);
+            m_pMinigunTopAtomic = NULL;
+        }
+    }
+}
+extern "C" {
+#else
 void FUN_001ffc90(u8* ped, s32 modelIdx) {
     if (*(u8**)(ped + 0x304) != NULL) {
         if (modelIdx != -1) {
@@ -3790,8 +3821,31 @@ check_extra:
         }
     }
 }
+#endif
 
 // 0x001ffd88
+#ifdef NON_MATCHING
+} // extern "C"
+void CPed::ProcessDelayedWeapon() {
+    if (m_nDelayedWeapon != 0x30) {
+        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(m_nDelayedWeapon));
+        s32 modelId1 = weaponInfo->m_nModelId;
+        s32 modelId2 = reinterpret_cast<CWeaponInfo*>(FUN_00407120(m_nDelayedWeapon))->m_nModelId2;
+        if (modelId1 != -1) {
+            FUN_003cb900(modelId1, 4, &D_004ABBD8);
+        }
+        if (modelId2 != -1) {
+            FUN_003cb900(modelId2, 4, &D_004ABBD8);
+        }
+        if ((modelId1 == -1 || FUN_003cba78(modelId1) != 0) &&
+            (modelId2 == -1 || FUN_003cba78(modelId2) != 0)) {
+            FUN_001ffe90(reinterpret_cast<u8*>(this), m_nDelayedWeapon, m_nDelayedWeaponAmmo, 1);
+            m_nDelayedWeapon = 0x30;
+        }
+    }
+}
+extern "C" {
+#else
 void FUN_001ffd88(u8* ped) {
     s32 w = *(s32*)(ped + 0x690);
     if (w != 0x30) {
@@ -3809,6 +3863,7 @@ void FUN_001ffd88(u8* ped) {
         }
     }
 }
+#endif
 
 // 0x001ffe68
 void FUN_001ffe68(u8* ped, s32 weapon, s32 ammo) {
