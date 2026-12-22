@@ -514,6 +514,8 @@ extern "C" {
     s32 FUN_00242078(void*, s32, s32);
     s32 WorldSectors_IsCellCurrent(WorldSectors* ws, s32 x, s32 y) __asm__("FUN_00242078");
     void FUN_0023cfe8(void*);
+    void WorldSectors_ReleaseQuad(WorldSectors* ws) __asm__("FUN_0023cfe8");
+    bool WorldSectors_ReloadCurrentCell(WorldSectors* ws) __asm__("FUN_0023d050");
     bool FUN_002419f8(void*);
     void FUN_002208d0(s32);
 
@@ -530,6 +532,7 @@ extern "C" {
     void WorldSectors_Noop(void) __asm__("FUN_0023c528");
     void FUN_0023c6b0(void*);
     void WorldSectors_FlushAndTick(void* p) __asm__("FUN_0023c6b0");
+    void WorldSectors_ShutdownSectorQuad(void) __asm__("FUN_0023c700");
     void WorldSectors_UnloadWorld(WorldSectors* ws) __asm__("FUN_0023ce30");
     u32 FUN_002bc1a8(void*);
     CVectorPad FUN_0024a060(u8**);
@@ -1563,9 +1566,15 @@ extern "C" void FUN_0023c6b0(void* p) {
 #endif
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+void WorldSectors_ShutdownSectorQuad(void) {
+    FUN_00403820(D_0050AB88, 2);
+}
+#else
 extern "C" void FUN_0023c700(void) {
     FUN_00403820(D_0050AB88, 2);
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -1573,7 +1582,7 @@ void WorldSectors_DrawSectorQuad(f32 width, f32 height) {
     if (D_0050ABB8 == 0) {
         FUN_004037e8(D_0050AB88);
         D_0050ABB8 = 1;
-        FUN_00460530(FUN_0023c700);
+        FUN_00460530(WorldSectors_ShutdownSectorQuad);
     }
     u32 flags[2];
     FUN_00317e00(&D_006EDCA0, &flags[0], &flags[1]);
@@ -1793,6 +1802,17 @@ void WorldSectors_UnloadCell(WorldSectors* ws) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ced0);
 #endif
 
+#ifdef NON_MATCHING
+void WorldSectors_ReleaseQuad(WorldSectors* ws) {
+    WorldSectorQuad* quad = ws->m_pQuad1;
+    u8* data = static_cast<u8*>(quad->m_pData);
+    if (data != NULL && quad->m_field00 != 0) {
+        WorldSectors_ReleaseCellDescriptor(ws, data + 0x20);
+        ws->m_pQuad1->m_field00 = 0;
+        FUN_002411c0(ws);
+    }
+}
+#else
 extern "C" void FUN_0023cfe8(void* p) {
     u8* base = (u8*)p;
     u8* sub = *(u8**)(base + 0x254);
@@ -1803,10 +1823,25 @@ extern "C" void FUN_0023cfe8(void* p) {
         FUN_002411c0(p);
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023D040);
 
+#ifdef NON_MATCHING
+bool WorldSectors_ReloadCurrentCell(WorldSectors* ws) {
+    FUN_002411c0(ws);
+    if (ws->m_264 != 0) {
+        return false;
+    }
+    WorldSectors_CancelLoad(ws, 1);
+    ws->m_268 = 1;
+    WorldSectorCell* cell = ws->m_pCell0;
+    FUN_002415b0(ws, cell->m_field08, cell->m_field0C);
+    FUN_002411c0(ws);
+    return true;
+}
+#else
 extern "C" bool FUN_0023d050(void* p) {
     u8* base = (u8*)p;
     FUN_002411c0(p);
@@ -1820,6 +1855,7 @@ extern "C" bool FUN_0023d050(void* p) {
     FUN_002411c0(p);
     return true;
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
