@@ -230,7 +230,10 @@ extern "C" {
     s32 FUN_002562a8(u32 idx);
     s32 CTheScripts_GetNewScriptMarkerHandle(u32 idx) __asm__("FUN_002562a8");
     s32 FUN_002562f8(s32 handle);
+    s32 CTheScripts_GetScriptMarkerIndex(s32 handle) __asm__("FUN_002562f8");
     void CTheScripts_RenderScriptMarkers(void) __asm__("FUN_00256338");
+    s32 CTheScripts_CreateScriptMarker(s32 baseId, tScriptMarkerPos* pos, u8 type, f32 size) __asm__("FUN_002564a8");
+    void CTheScripts_RemoveScriptMarker(s32 handle) __asm__("FUN_00256548");
     void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 oldModel, s32 newModel) __asm__("FUN_00256588");
     void CTheScripts_AddToBuildingSwapArray(CBuilding* pBuilding, s32 oldModel, s32 newModel) __asm__("FUN_00256868");
     void CTheScripts_UndoBuildingSwaps(void) __asm__("FUN_00256a48");
@@ -1598,6 +1601,18 @@ s32 FUN_002562a8(u32 idx) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CTheScripts_GetScriptMarkerIndex(s32 handle) {
+    if (handle == -1) {
+        return -1;
+    }
+    s32 idx = handle & 0xFFFF;
+    if (static_cast<u32>(handle) >> 16 != D_0050CE10[idx].gen) {
+        return -1;
+    }
+    return idx;
+}
+#else
 s32 FUN_002562f8(s32 handle) {
     s32 idx = handle & 0xFFFF;
     if (handle == -1)
@@ -1606,6 +1621,7 @@ s32 FUN_002562f8(s32 handle) {
         return -1;
     return idx;
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -1634,6 +1650,24 @@ void CTheScripts_RenderScriptMarkers(void) {
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256338);
 #endif
 
+#ifdef NON_MATCHING
+s32 CTheScripts_CreateScriptMarker(s32 baseId, tScriptMarkerPos* pos, u8 type, f32 size) {
+    u32 idx = 0;
+    while (D_0050CE10[idx].active != 0 && idx < 16) {
+        idx++;
+    }
+    tScriptMarker& marker = D_0050CE10[idx];
+    marker.id = baseId + idx;
+    marker.active = 1;
+    marker.pos.x = pos->x;
+    marker.pos.y = pos->y;
+    marker.pos.z = pos->z;
+    marker.pos.pad = pos->pad;
+    marker.m_fSize = size;
+    marker.type = type;
+    return CTheScripts_GetNewScriptMarkerHandle(idx);
+}
+#else
 s32 FUN_002564a8(s32 b, tScriptMarkerPos* pos, u8 type, float a) {
     u32 i = 0;
     while (((tScriptMarker*)D_0050CE10)[i].active != 0 && i < 16)
@@ -1649,7 +1683,17 @@ s32 FUN_002564a8(s32 b, tScriptMarkerPos* pos, u8 type, float a) {
     marker->type = type;
     return FUN_002562a8(i);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CTheScripts_RemoveScriptMarker(s32 handle) {
+    s32 idx = CTheScripts_GetScriptMarkerIndex(handle);
+    if (idx != -1) {
+        D_0050CE10[idx].active = 0;
+        D_0050CE10[idx].id = 0;
+    }
+}
+#else
 void FUN_00256548(s32 handle) {
     s32 idx = FUN_002562f8(handle);
     if (idx != -1) {
@@ -1657,6 +1701,7 @@ void FUN_00256548(s32 handle) {
         ((tScriptMarker*)D_0050CE10)[idx].id = 0;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 
