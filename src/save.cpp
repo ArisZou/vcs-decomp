@@ -289,12 +289,21 @@ u32 FUN_003ac838(void);
 #define IsSaveBlockTag FUN_003ac800
 #define GetSaveBlockSize FUN_003ac838
 #endif
-void WriteSaveDataBlock(const char* tag, const void* data, s32 size) __asm__("FUN_003ac710");
+#ifdef NON_MATCHING
+void* GetSaveBlockData(void) __asm__("FUN_003ac848");
+void ReadSaveDataBlock(void* dst, u32 maxSize) __asm__("FUN_003ac8c0");
+void ResetSaveBuffer(void) __asm__("FUN_003ac960");
+#else
 void* FUN_003ac848(void);
-bool ReadSaveDataBlockChecked(void* dst, u32 maxSize) __asm__("FUN_003ac858");
 void FUN_003ac8c0(void* dst, u32 maxSize);
-void FUN_003ac930(void);
 void FUN_003ac960(void);
+#define GetSaveBlockData FUN_003ac848
+#define ReadSaveDataBlock FUN_003ac8c0
+#define ResetSaveBuffer FUN_003ac960
+#endif
+void WriteSaveDataBlock(const char* tag, const void* data, s32 size) __asm__("FUN_003ac710");
+bool ReadSaveDataBlockChecked(void* dst, u32 maxSize) __asm__("FUN_003ac858");
+void FUN_003ac930(void);
 void SaveSimpleVars(CSaveSimpleVars* vars) __asm__("FUN_003ac9c8");
 void LoadSimpleVars(CSaveSimpleVars* vars) __asm__("FUN_003acef0");
 void* FUN_003ad460(u32* dt);
@@ -421,9 +430,15 @@ u32 FUN_003ac838(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void* GetSaveBlockData(void) {
+    return D_00489EF8 + sizeof(CSaveDataBlockHeader);
+}
+#else
 void* FUN_003ac848(void) {
     return D_00489EF8 + 8;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -442,6 +457,19 @@ bool ReadSaveDataBlockChecked(void* dst, u32 maxSize) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac858);
 #endif
 
+#ifdef NON_MATCHING
+void ReadSaveDataBlock(void* dst, u32 maxSize) {
+    CSaveDataBlockHeader* header = (CSaveDataBlockHeader*)D_00489EF8;
+    u32 size = header->size;
+    u8* data = D_00489EF8 + sizeof(CSaveDataBlockHeader);
+    if (maxSize < size) {
+        FUN_0045ce10(dst, data, maxSize);
+    } else {
+        FUN_0045ce10(dst, data, size);
+    }
+    D_00489EF8 += size + sizeof(CSaveDataBlockHeader);
+}
+#else
 void FUN_003ac8c0(void* dst, u32 maxSize) {
     u8* p = D_00489EF8;
     u32 sz = *(u32*)(p + 4);
@@ -453,12 +481,28 @@ void FUN_003ac8c0(void* dst, u32 maxSize) {
     }
     D_00489EF8 += sz + 8;
 }
+#endif
 
 void FUN_003ac930(void) {
     D_00489EF8 += ((*(u32*)(D_00489EF8 + 4) + 3) & ~3U) + 8;
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void ResetSaveBuffer(void) {
+    if (GetSaveBuffer() != NULL) {
+        FUN_003ac6b0(GetSaveBuffer());
+        D_00489EF0 = NULL;
+        D_00489EF4 = NULL;
+        D_00489EF8 = NULL;
+        D_00489F04 = 0;
+    }
+    u32* pendingCount = &D_00489F10;
+    D_00489F14 = 0;
+    *pendingCount = 0;
+}
+#else
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003ac960(void) {
     if (GetSaveBuffer() != NULL) {
@@ -472,6 +516,7 @@ void FUN_003ac960(void) {
     D_00489F14 = 0;
     *f10 = 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 
@@ -885,7 +930,7 @@ s32 SaveGameToSlot(s32 slot) {
     u32 checksum = 0;
 
     void* tmpBuf = FUN_003ac678(0x18000);
-    FUN_003ac960();
+    ResetSaveBuffer();
     void* workBuf = FUN_003ac678(0x18000);
     FUN_003ac6d8(workBuf, 0x18000);
     FUN_003ad460((u32*)&simpleVars.m_Date);
@@ -926,7 +971,7 @@ s32 SaveGameToSlot(s32 slot) {
             if (tmpBuf != NULL) {
                 FUN_003ac6b0(tmpBuf);
             }
-            FUN_003ac960();
+            ResetSaveBuffer();
             return 1;
         }
     }
@@ -934,7 +979,7 @@ s32 SaveGameToSlot(s32 slot) {
     if (tmpBuf != NULL) {
         FUN_003ac6b0(tmpBuf);
     }
-    FUN_003ac960();
+    ResetSaveBuffer();
     return 0;
 }
 #else
@@ -961,15 +1006,15 @@ s32 LoadSavedGame(void) {
         if (D_005104D4 == 0x1B) {
             FUN_003ad460(reinterpret_cast<u32*>(&simpleVars.m_Date));
             if (IsSaveBlockTag(D_004BC418)) {
-                FUN_003ac8c0(&simpleVars, sizeof(simpleVars));
+                ReadSaveDataBlock(&simpleVars, sizeof(simpleVars));
                 if (IsSaveBlockTag(D_004BC420)) {
-                    void* p = FUN_003ac848();
+                    void* p = GetSaveBlockData();
                     u32 sz = GetSaveBlockSize();
                     if (FUN_0025a348(p, sz) != 0) {
                         FUN_003ac930();
                         LoadSimpleVars(&simpleVars);
                         if (IsSaveBlockTag(D_004BC428)) {
-                            p = FUN_003ac848();
+                            p = GetSaveBlockData();
                             sz = GetSaveBlockSize();
                             FUN_0025e2e8(p, sz);
                             FUN_003ac930();
@@ -977,12 +1022,12 @@ s32 LoadSavedGame(void) {
                             FUN_00133398();
                             if (IsSaveBlockTag(D_004BC448)) {
                                 u32 idx = D_004CD128;
-                                p = FUN_003ac848();
+                                p = GetSaveBlockData();
                                 sz = GetSaveBlockSize();
                                 FUN_002493b0(D_004E4910 + idx * 100, p, sz);
                                 FUN_003ac930();
                                 if (IsSaveBlockTag(D_004BC450)) {
-                                    p = FUN_003ac848();
+                                    p = GetSaveBlockData();
                                     sz = GetSaveBlockSize();
                                     FUN_0028fab8(p, sz);
                                     FUN_003ac930();
@@ -991,7 +1036,7 @@ s32 LoadSavedGame(void) {
                                             FUN_00471a48();
                                         }
                                         u32 mgr = D_0048F548;
-                                        p = FUN_003ac848();
+                                        p = GetSaveBlockData();
                                         sz = GetSaveBlockSize();
                                         FUN_00118288(mgr, p, sz);
                                         FUN_003ac930();
@@ -1005,7 +1050,7 @@ s32 LoadSavedGame(void) {
                                         }
                                         FUN_002fa538(D_00520D60, static_cast<u8>(FUN_002af320(D_0048F3D0)));
                                         FUN_00275890(&D_00510480, fd);
-                                        FUN_003ac960();
+                                        ResetSaveBuffer();
                                         return 1;
                                     }
                                 }
@@ -1014,10 +1059,10 @@ s32 LoadSavedGame(void) {
                     }
                 }
             }
-            FUN_003ac960();
+            ResetSaveBuffer();
         } else {
             FUN_00275890(&D_00510480, fd);
-            FUN_003ac960();
+            ResetSaveBuffer();
         }
     }
     return 0;
@@ -1134,7 +1179,7 @@ s32 PopulateSlotSaveDate(s32 slot) {
     FUN_00274eb0(&D_00510480, D_00510514, 0, 0, 1, 1);
     s32 res = D_005104D4;
     if (D_005104D4 == 0x1B) {
-        FUN_003ac960();
+        ResetSaveBuffer();
         FUN_003ad480(reinterpret_cast<u32*>(D_00510940 + slot * 0x18 + D_00510514 * 0x4C0));
         FUN_0045d568(name, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
         FUN_0045db48(path, D_00510554 + D_00510514 * 0x4C0, 99);
@@ -1157,18 +1202,18 @@ s32 PopulateSlotSaveDate(s32 slot) {
                     } else {
                         *slotDate = defaultDate;
                     }
-                    FUN_003ac960();
+                    ResetSaveBuffer();
                     FUN_00275890(&D_00510480, fd);
                     res = 0x1B;
                 } else {
                     FUN_00275890(&D_00510480, fd);
-                    FUN_003ac960();
+                    ResetSaveBuffer();
                     FUN_004719a8(D_004BC480);
                     res = D_005104D4;
                 }
             } else {
                 FUN_00275890(&D_00510480, fd);
-                FUN_003ac960();
+                ResetSaveBuffer();
                 res = D_005104D4;
             }
         } else {
