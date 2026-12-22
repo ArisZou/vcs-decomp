@@ -85,13 +85,16 @@ extern "C" {
 #ifdef NON_MATCHING
     void CFireManager_RemoveAllScriptFires(CFireManager* self) __asm__("FUN_002bf080");
     void CFireManager_ExtinguishAllFires(CFireManager* self) __asm__("FUN_002bf0e0");
+    void CFireManager_Init(s32 bInit, s32 nFlags) __asm__("FUN_002bf140");
+    void CFireManager_Reset() __asm__("FUN_002bf188");
+    CRect* CRect_Ctor(CRect* rect) __asm__("FUN_002bf1a8");
 #else
     void FUN_002bf080(CFireManager* self);
     void FUN_002bf0e0(CFireManager* self);
-#endif
     void FUN_002bf140(s32 a0, s32 a1);
     void FUN_002bf188();
     CRect* FUN_002bf1a8(CRect* r);
+#endif
     CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
 }
 
@@ -936,6 +939,15 @@ extern "C" void FUN_002bf0e0(CFireManager* self) {
 #endif
 
 // 0x002bf140
+#ifdef NON_MATCHING
+extern "C" void CFireManager_Init(s32 bInit, s32 nFlags) {
+    if (nFlags == 0xFFFF && bInit != 0) {
+        CFireManager_Ctor(&D_0051D7D0);
+        D_0051E1E0 = 0;
+        D_0072A590 = D_004B25D0;
+    }
+}
+#else
 extern "C" void FUN_002bf140(s32 a0, s32 a1) {
     if (a1 == 0xFFFF && a0 != 0) {
         FUN_002bd3d0(&D_0051D7D0);
@@ -943,13 +955,29 @@ extern "C" void FUN_002bf140(s32 a0, s32 a1) {
         D_0072A590 = D_004B25D0;
     }
 }
+#endif
 
 // 0x002bf188
+#ifdef NON_MATCHING
+extern "C" void CFireManager_Reset() {
+    CFireManager_Init(1, 0xFFFF);
+}
+#else
 extern "C" void FUN_002bf188() {
     FUN_002bf140(1, 0xFFFF);
 }
+#endif
 
 // 0x002bf1a8
+#ifdef NON_MATCHING
+extern "C" CRect* CRect_Ctor(CRect* rect) {
+    rect->left = 1000000.0f;
+    rect->right = -1000000.0f;
+    rect->bottom = 1000000.0f;
+    rect->top = -1000000.0f;
+    return rect;
+}
+#else
 extern "C" CRect* FUN_002bf1a8(CRect* r) {
     r->left = 1000000.0f;
     r->right = -1000000.0f;
@@ -957,6 +985,7 @@ extern "C" CRect* FUN_002bf1a8(CRect* r) {
     r->top = -1000000.0f;
     return r;
 }
+#endif
 
 // 0x002bf1d8
 extern "C" CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 top) {
