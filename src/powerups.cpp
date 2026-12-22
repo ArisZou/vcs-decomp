@@ -3505,8 +3505,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003100d8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 ScriptCmd_HasObjectBeenDamaged(CRunningScript* script) __asm__("FUN_00310168");
 extern "C" s32 ScriptCmd_HasObjectBeenDamaged(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CPhysical* pObject = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, ScriptParams);
+    CPhysical* pObject = reinterpret_cast<CPhysical*>(
+        CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     script->UpdateCompareFlag(pObject->m_nCollisionRecords != 0);
     return 0;
 }
@@ -3518,10 +3520,13 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310168);
 // Logic-verified against SLUS_215.90
 extern "C" s32 ScriptCmd_IsObjectCollidingWithEntity(CRunningScript* script) __asm__("FUN_00310238");
 extern "C" s32 ScriptCmd_IsObjectCollidingWithEntity(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    void* pObject = CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    void* pEntity = (void*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]);
-    bool bResult = FUN_0034aa58(pObject, pEntity) != 0;
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 2, ScriptParams);
+    CPhysical* pObject = reinterpret_cast<CPhysical*>(
+        CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
+    CEntity* pEntity = reinterpret_cast<CEntity*>(
+        CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]));
+    bool bResult = pObject->GetHasCollidedWith(pEntity);
     if (script->m_bNotFlag != 0) {
         bResult = !bResult;
     }
@@ -3536,8 +3541,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310238);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" s32 ScriptCmd_ClearObjectCollisionRecords(CRunningScript* script) __asm__("FUN_00310330");
 extern "C" s32 ScriptCmd_ClearObjectCollisionRecords(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CPhysical* pObject = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, ScriptParams);
+    CPhysical* pObject = reinterpret_cast<CPhysical*>(
+        CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     pObject->m_nCollisionRecords = 0;
     return 0;
 }
@@ -3549,9 +3556,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310330);
 // Logic-verified against SLUS_215.90
 extern "C" s32 ScriptCmd_IsObjectPhysicalFlag40Set(CRunningScript* script) __asm__("FUN_00310378");
 extern "C" s32 ScriptCmd_IsObjectPhysicalFlag40Set(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CPhysical* pObject = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    bool bResult = pObject != NULL && (pObject->m_nPhysicalFlags & 0x10000000000ULL) != 0;
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, ScriptParams);
+    CPhysical* pObject = reinterpret_cast<CPhysical*>(
+        CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
+    bool bResult = pObject != NULL && pObject->m_bIsInWater != 0;
     if (script->m_bNotFlag != 0) {
         bResult = !bResult;
     }
@@ -3566,9 +3575,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310378);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" s32 ScriptCmd_SetObjectCollidingEntity(CRunningScript* script) __asm__("FUN_00310460");
 extern "C" s32 ScriptCmd_SetObjectCollidingEntity(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    CObject* pObj = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    pObj->m_pCollidingEntity = (CEntity*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]);
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 2, ScriptParams);
+    CObject* pObject = reinterpret_cast<CObject*>(
+        CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
+    pObject->m_pCollidingEntity = reinterpret_cast<CEntity*>(
+        CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]));
     return 0;
 }
 #else
@@ -3579,11 +3591,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310460);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 ScriptCmd_CheckPointInArea(CRunningScript* script) __asm__("FUN_003104c8");
 extern "C" s32 ScriptCmd_CheckPointInArea(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 3, ScriptParams);
-    bool bResult = FUN_00130280(
-        *(f32*)&ScriptParams[0],
-        *(f32*)&ScriptParams[1],
-        *(f32*)&ScriptParams[2]) != 0;
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 3, ScriptParams);
+    const f32* pParams = reinterpret_cast<const f32*>(ScriptParams);
+    bool bResult = FUN_00130280(pParams[0], pParams[1], pParams[2]) != 0;
     if (script->m_bNotFlag != 0) {
         bResult = !bResult;
     }
