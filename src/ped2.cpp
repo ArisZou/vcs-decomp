@@ -5503,6 +5503,23 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002045f0);
 #endif
 
 // 0x00204620
+#ifdef NON_MATCHING
+void AdjustMoveStateForPath(f32 dist, CPed* ped, s32* moveState) __asm__("FUN_00204620");
+void AdjustMoveStateForPath(f32 dist, CPed* ped, s32* moveState) {
+    if (D_0048A638 != 0 && FUN_0017b800(&ped->m_pathFind) == 0) {
+        f32 lookDist = FUN_0017bb18(&ped->m_pathFind);
+        if (dist < lookDist) {
+            if (*moveState >= 2) {
+                *moveState = 1;
+            }
+        } else if (dist < lookDist + lookDist) {
+            if (*moveState >= 3) {
+                *moveState = 2;
+            }
+        }
+    }
+}
+#else
 void FUN_00204620(f32 dist, u8* ped, s32* moveState) {
     if (D_0048A638 != 0 && FUN_0017b800(ped + 0x360) == 0) {
         f32 lookDist = FUN_0017bb18(ped + 0x360);
@@ -5517,6 +5534,7 @@ void FUN_00204620(f32 dist, u8* ped, s32* moveState) {
         }
     }
 }
+#endif
 
 // 0x002046d0
 #ifdef NON_MATCHING
