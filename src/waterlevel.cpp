@@ -203,9 +203,16 @@ extern "C" void FUN_00369400(s32 init, s32 prio) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void CWaterLevel_InitStatic(void) __asm__("FUN_00369430");
+extern "C" void CWaterLevel_InitStatic(void) {
+    FUN_00369400(1, 0xFFFF);
+}
+#else
 extern "C" void FUN_00369430(void) {
     FUN_00369400(1, 0xFFFF);
 }
+#endif
 
 extern "C" {
     s32 cBuoyancy_ProcessBuoyancy(f32 buoyancy, cBuoyancy* self, CPhysical* entity, CVectorPad* outPoint, CVector* outImpulse) __asm__("FUN_00369450");
@@ -586,6 +593,15 @@ extern "C" s32 cBuoyancy_ProcessBuoyancyBoat(f32 buoyancy, cBuoyancy* self, CBoa
 INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036a090);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void cBuoyancy_StaticInit(s32 init, s32 prio) __asm__("FUN_0036a9d8");
+extern "C" void cBuoyancy_StaticInit(s32 init, s32 prio) {
+    if (prio == 0xFFFF && init != 0) {
+        D_006F3F20.m_pAttachMatrix = NULL;
+        D_006F3F20.m_bOwnsAttachedMatrix = 0;
+    }
+}
+#else
 extern "C" void FUN_0036a9d8(s32 init, s32 prio) {
     if (prio == 0xFFFF && init != 0) {
         struct CMatrixAttach {
@@ -601,10 +617,18 @@ extern "C" void FUN_0036a9d8(s32 init, s32 prio) {
         ma->owns = 0;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void cBuoyancy_InitStatic(void) __asm__("FUN_0036aa10");
+extern "C" void cBuoyancy_InitStatic(void) {
+    cBuoyancy_StaticInit(1, 0xFFFF);
+}
+#else
 extern "C" void FUN_0036aa10(void) {
     FUN_0036a9d8(1, 0xFFFF);
 }
+#endif
 
 __asm__(".balign 8\n");
 static inline f32 abs_f(f32 v) {
