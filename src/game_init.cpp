@@ -1662,7 +1662,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         FUN_001908c0(&targetCoors, &Source, &colPoint, &hitEntity,
                      1, 1, 1, 1, 0, 0, 1, 0, 0) != 0) {
         D_00487E58 = 2;
-        f32 margin = FUN_002a4d38(reinterpret_cast<u8*>(this)) + 0.01f;
+        f32 margin = GetNearClipMargin() + 0.01f;
         Source = colPoint.m_vecPosition;
         Source.x += margin * colPoint.m_vecNormal.x;
         Source.y += margin * colPoint.m_vecNormal.y;
@@ -3049,11 +3049,19 @@ void CCam::Process_Circle(const CVectorPad& CameraTarget, f32, f32, f32) {
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4b50);
 #endif
 
+#ifdef NON_MATCHING
+f32 CCam::GetNearClipMargin() {
+    f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
+    f32 nearClip = FUN_0018f448(D_0051E490);
+    return (nearClip * tanHalfFov) * 1.15f;
+}
+#else
 extern "C" f32 FUN_002a4d38(u8* self) {
     f32 a = FUN_0044a3c0(*(f32*)(self + 0x134) * 0.008726647f);
     f32 b = FUN_0018f448(D_0051E490);
     return (b * a) * 1.15f;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CCam::AdjustNearClipForGeometry(f32 minNear) {
@@ -3706,12 +3714,21 @@ void cAudioManager::DestroyEntity(s32 id) {
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a68c0);
 #endif
 
+#ifdef NON_MATCHING
+void cAudioManager::SetEntityStatus(s32 id, u8 status) {
+    if (m_bIsInitialised != 0 && id >= 0 && id < 250 &&
+        m_asAudioEntities[id].m_bIsUsed != 0) {
+        m_asAudioEntities[id].m_bStatus = status;
+    }
+}
+#else
 extern "C" void FUN_002a69a8(u8* param_1, s32 param_2, u8 param_3) {
     if (param_1[0] != '\0' && param_2 >= 0 && param_2 < 0xfa &&
         param_1[param_2 * 0x38 + 0x2a98] != '\0') {
         param_1[param_2 * 0x38 + 0x2a99] = param_3;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void cAudioManager::PlayOneShot(f32 volume, f32 pitch, s32 audioEntity, u16 soundId) {
@@ -3766,9 +3783,15 @@ void cAudioManager::PlayOneShot(f32 volume, f32 pitch, s32 audioEntity, u16 soun
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a69e0);
 #endif
 
+#ifdef NON_MATCHING
+void cAudioManager::SetAudioFlag4(u8 value) {
+    FUN_0010e2b8(&D_004CDA08, value);
+}
+#else
 extern "C" void FUN_002a6c10(void*, u8 param_2) {
     FUN_0010e2b8(&D_004CDA08, param_2);
 }
+#endif
 
 extern "C" void FUN_002a6c38(void*, u8 param_2) {
     FUN_0010e2c0(&D_004CDA08, param_2);
