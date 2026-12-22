@@ -318,7 +318,7 @@ extern "C" {
     void FUN_0036d480(void* ent, void* refPtr);
     void RestoreHeadingRateCB(void* assoc, void* ped) __asm__("func_00210770");
 
-    void FUN_0022fb98(void* ped);
+    void RegisterPlayerSubObjects(CPlayerPed* ped) __asm__("FUN_0022fb98");
     void FUN_0022ff20(void* ped);
 }
 
@@ -415,7 +415,7 @@ CPlayerPed* CPlayerPed::Construct(s32 modelIndex) {
     };
     CPedTask* task = static_cast<CPedTask*>(FUN_0023a860(this));
     task->m_pVtable->m_pAddPed(task, this);
-    FUN_0022fb98(this);
+    RegisterPlayerSubObjects(this);
     FUN_002d66c8(this);
     return this;
 }
@@ -423,12 +423,46 @@ CPlayerPed* CPlayerPed::Construct(s32 modelIndex) {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0022f708);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void RegisterPlayerSubObjects(CPlayerPed* ped) {
+    FUN_0032aa78(ped->m_pPlayerData->m_aSub04, ped);
+    FUN_003cc4d8(&ped->m_sub7E0, ped);
+}
+#else
 extern "C" void FUN_0022fb98(void* ped) {
     u8* p = (u8*)ped;
     FUN_0032aa78(*(u8**)(p + 0xCEC) + 4, ped);
     FUN_003cc4d8(p + 0x7E0, ped);
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void DestroyPlayerPed(CPlayerPed* ped, u32 flags) __asm__("FUN_0022fbd8");
+extern "C" void DestroyPlayerPed(CPlayerPed* ped, u32 flags) {
+    ped->m_vtable = D_004902A8;
+    FUN_003aaeb0(ped->GetWanted());
+    if (ped->m_pPlayerData != NULL) {
+        FUN_00477700(ped->m_pPlayerData, 3);
+    }
+    ped->m_pPlayerData = NULL;
+    if (ped->m_pAimDummy != NULL) {
+        FUN_0018fa50(ped->m_pAimDummy, 1);
+        D_004873F0 = 1;
+        CEntity* aimDummy = ped->m_pAimDummy;
+        if (aimDummy != NULL) {
+            typedef void (*DtorFn)(void*, s32);
+            void** vtable = static_cast<void**>(aimDummy->m_vtable);
+            ((DtorFn)vtable[4])(aimDummy, 3);
+        }
+        D_004873F0 = 0;
+        ped->m_pAimDummy = NULL;
+    }
+    FUN_001ee918(ped, 0);
+    if (flags & 1) {
+        FUN_001eec70(ped);
+    }
+}
+#else
 extern "C" void FUN_0022fbd8(void* ped, u32 flags) {
     u8* p = (u8*)ped;
     *(void**)(p + 0x5C) = D_004902A8;
@@ -454,6 +488,7 @@ extern "C" void FUN_0022fbd8(void* ped, u32 flags) {
         FUN_001eec70(ped);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPlayerPed::SetupPlayerPed(s32 playerIndex, s32 modelIndex) {
@@ -470,17 +505,26 @@ void CPlayerPed::SetupPlayerPed(s32 playerIndex, s32 modelIndex) {
 
     FUN_0018f8f8(players[playerIndex].m_pPed);
     players[playerIndex].m_pPed->m_nWeaponAccuracy = 100;
-    FUN_0022fb98(players[playerIndex].m_pPed);
+    RegisterPlayerSubObjects(players[playerIndex].m_pPed);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0022fc98);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void DeactivatePlayerPed(s32 playerIndex) __asm__("FUN_0022fe38");
+extern "C" void DeactivatePlayerPed(s32 playerIndex) {
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    players[playerIndex].m_pPed->m_nPlayerFlagsCC8 |= 0x80000000000000ULL;
+    FUN_0018fa50(players[playerIndex].m_pPed, 0);
+}
+#else
 extern "C" void FUN_0022fe38(s32 playerIndex) {
     u8* ped = *(u8**)(D_004E4910 + playerIndex * 0x190);
     *(u64*)(ped + 0xCC8) |= 0x80000000000000ULL;
     FUN_0018fa50(*(void**)(D_004E4910 + playerIndex * 0x190), 0);
 }
+#endif
 
 extern "C" void FUN_0022fe88(s32 playerIndex) {
     FUN_0018f8f8(*(void**)(D_004E4910 + playerIndex * 0x190));
