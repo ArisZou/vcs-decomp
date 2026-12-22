@@ -750,22 +750,45 @@ extern "C" {
     s32 ReadLuaColorRGBA(u64 luaState = 0, u64 stackIndex = 0) __asm__("FUN_0021a520");
     u64 ReadLuaVector3OrScalar(u64 outVec = 0, u64 luaState = 0, u64 stackIndex = 0) __asm__("FUN_0021a7a8");
     u32 LuaGetTableIntAtIndex(u64 luaState = 0) __asm__("FUN_0021a960");
+#ifdef NON_MATCHING
+    u32 LuaPushIsTaskStackEmpty(u64 luaState = 0) __asm__("FUN_0021a9b8");
+#else
     u32 FUN_0021a9b8(u64 param_1 = 0);
+#endif
     u32 LuaPopStackInt(u64 luaState = 0, u64 unused = 0) __asm__("FUN_0021a9e8");
     u32 LuaBitwiseAndShift(u64 luaState = 0) __asm__("FUN_0021aa78");
+#ifdef NON_MATCHING
     void SendTaskNetIntMessage(u32 value = 0) __asm__("FUN_0021ab40");
+#else
     void FUN_0021ab40(u32 value = 0);
+#endif
     u64 LuaSendTaskNetIntMessage(u64 luaState = 0) __asm__("FUN_0021ab90");
     u64 LuaTaskDelayAndDispatch(u64 luaState = 0, u64 unused = 0) __asm__("FUN_0021abe0");
     u64 LuaSetTaskIntVar(u64 luaState = 0) __asm__("FUN_0021ac60");
     u8 LuaGetTaskIntVar(u64 luaState = 0) __asm__("FUN_0021acf0");
     u64 LuaSetTaskBoolVar(u64 luaState = 0) __asm__("FUN_0021ad68");
+#ifdef NON_MATCHING
+    u64 LuaUpdateStreaming(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021ae08");
+#else
     u64 FUN_0021ae08(u64 _a0 = 0, u64 _a1 = 0);
+#endif
+#ifdef NON_MATCHING
+    u32 LuaReadVector3ArgsAndReturnFalse(u64 luaState = 0) __asm__("FUN_0021ae28");
+#else
     u32 FUN_0021ae28(u64 param_1 = 0);
+#endif
     u32 LuaPushIsFlagZero(u64 luaState = 0) __asm__("FUN_0021ae88");
     u32 LuaPushCounterFloat(u64 luaState = 0) __asm__("FUN_0021aec8");
+#ifdef NON_MATCHING
+    void ResetTaskScriptFlag(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021af40");
+#else
     void FUN_0021af40(u64 _a0 = 0, u64 _a1 = 0);
+#endif
+#ifdef NON_MATCHING
+    void TaskNoOpCallback(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021af50");
+#else
     void FUN_0021af50(u64 _a0 = 0, u64 _a1 = 0);
+#endif
     u64 ScriptCmdReadAndDispatch6(u64 script = 0) __asm__("FUN_0021af58");
     u64 ScriptCmdCollect4Params(s32 script = 0) __asm__("FUN_0021afc8");
     u64 ScriptCmdCollect2AndDispatch(u64 script = 0) __asm__("FUN_0021aff8");
@@ -3446,11 +3469,25 @@ u32 LuaGetTableIntAtIndex(u64 luaState)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a960);
 #endif
-u32 FUN_0021a9b8(u64 param_1)
+#ifdef NON_MATCHING
+struct LuaTaskStack {
+  u32* data;
+  s32 count;
+};
+
+u32 LuaPushIsTaskStackEmpty(u64 luaState)
+{
+  LuaTaskStack* stack = (LuaTaskStack*)D_006EDFF4;
+  FUN_0010a148(luaState, stack->count == 0);
+  return 1;
+}
+#else
+extern "C" u32 FUN_0021a9b8(u64 param_1)
 {
   FUN_0010a148(param_1,*(s32 *)((u8 *)D_006EDFF4 + 4) == 0);
   return 1;
 }
+#endif
 #ifdef NON_MATCHING
 u32 LuaPopStackInt(u64 luaState, u64 unused)
 {
@@ -3513,15 +3550,20 @@ void SendTaskNetIntMessage(u32 value)
     u8 pad[2];
     u16 flags;
   };
+  struct TaskNetManager {
+    u8 pad[0x3c];
+    u16 channelId;
+  };
 
   TaskNetIntMsg msg;
   TaskNetReply reply;
+  TaskNetManager* manager = (TaskNetManager*)D_006EDF34;
 
   msg.senderId = D_006EE230;
   msg.type = 8;
   reply.flags = 0;
   msg.value = value;
-  FUN_00328978(&msg, *(u16*)(D_006EDF34 + 0x3c), &reply, 1);
+  FUN_00328978(&msg, manager->channelId, &reply, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ab40);
@@ -3602,12 +3644,34 @@ u64 LuaSetTaskBoolVar(u64 luaState)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ad68);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021AE00);
 #endif
-u64 FUN_0021ae08(u64 _a0, u64 _a1)
+#ifdef NON_MATCHING
+u64 LuaUpdateStreaming(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+  FUN_003cbe38();
+  return 0;
+}
+#else
+extern "C" u64 FUN_0021ae08(u64 _a0, u64 _a1)
 {
   FUN_003cbe38();
   return 0;
 }
-u32 FUN_0021ae28(u64 param_1)
+#endif
+#ifdef NON_MATCHING
+u32 LuaReadVector3ArgsAndReturnFalse(u64 luaState)
+{
+  f32 unusedVector[4];
+
+  ReadLuaVector3((u64)unusedVector, luaState, 1, 1);
+  FUN_00109b90(luaState, 2);
+  FUN_00109b90(luaState, 3);
+  FUN_0010a148(luaState, 0);
+  return 1;
+}
+#else
+extern "C" u32 FUN_0021ae28(u64 param_1)
 {
   u8 auStack_30 [32];
   
@@ -3617,6 +3681,7 @@ u32 FUN_0021ae28(u64 param_1)
   FUN_0010a148(param_1,0);
   return 1;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u32 LuaPushIsFlagZero(u64 luaState) {
@@ -3644,15 +3709,32 @@ u32 LuaPushCounterFloat(u64 luaState) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021aec8);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021AF30);
 #endif
-void FUN_0021af40(u64 _a0, u64 _a1)
+#ifdef NON_MATCHING
+void ResetTaskScriptFlag(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+  D_004CD32C = 0;
+}
+#else
+extern "C" void FUN_0021af40(u64 _a0, u64 _a1)
 {
   D_004CD32C = 0;
   return;
 }
-void FUN_0021af50(u64 _a0, u64 _a1)
+#endif
+#ifdef NON_MATCHING
+void TaskNoOpCallback(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+}
+#else
+extern "C" void FUN_0021af50(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u64 ScriptCmdReadAndDispatch6(u64 script) {
@@ -4995,7 +5077,7 @@ void FUN_0021dad8(s64 param_1)
   }
   D_00486E24 = 0.0f;
 LAB_0021db7c:
-  FUN_0021af50();
+  TaskNoOpCallback();
   FUN_0018f1c8(D_0051E490);
   FUN_002d7850(D_0051E490);
   return;
