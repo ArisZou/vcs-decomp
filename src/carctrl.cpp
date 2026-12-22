@@ -4529,8 +4529,15 @@ void FUN_0043c948(u32 limit) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CCarCtrl_SetGenerateCarsToggle(u32 toggle) __asm__("FUN_0043c958");
+void CCarCtrl_SetGenerateCarsToggle(u32 toggle) {
+    D_0048A9BC = toggle;
+}
+#else
 void FUN_0043c958(u32 toggle) {
     D_0048A9BC = toggle;
 }
+#endif
 
 } // extern "C"
