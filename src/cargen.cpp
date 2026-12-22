@@ -3707,10 +3707,18 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003daa60);
 #endif
 
+#ifdef NON_MATCHING
+s64 ScriptCmd_ClearAllPrints(void) __asm__("FUN_003dab38");
+s64 ScriptCmd_ClearAllPrints(void) {
+    FUN_003af3d0();
+    return 0;
+}
+#else
 s64 FUN_003dab38(void) {
     FUN_003af3d0();
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -3849,6 +3857,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db008);
 #endif
 
+#ifdef NON_MATCHING
+s64 ScriptCmd_Wait(CRunningScript* script) __asm__("FUN_003db100");
+s64 ScriptCmd_Wait(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    script->m_nWakeTime = D_004CD104 + D_0050DEF8[0];
+    if (D_0050DEF8[1] != 0) {
+        script->m_bSkipWakeTime = 1;
+    }
+    return 1;
+}
+#else
 s64 FUN_003db100(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     u8* self = (u8*)script;
@@ -3857,6 +3876,7 @@ s64 FUN_003db100(CRunningScript* script) {
         *(u8*)(self + 0x20B) = 1;
     return 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -4378,6 +4398,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc3d0);
 #endif
 
+#ifdef NON_MATCHING
+s64 ScriptCmd_ClearSmallPrints(void) __asm__("FUN_003dc440");
+s64 ScriptCmd_ClearSmallPrints(void) {
+    FUN_003af468();
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031c968(D_0048F374);
+    return 0;
+}
+#else
 s64 FUN_003dc440(void) {
     FUN_003af468();
     if (D_0048F374 == 0)
@@ -4385,6 +4416,7 @@ s64 FUN_003dc440(void) {
     FUN_0031c968(D_0048F374);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003dc488(CRunningScript* script) {
