@@ -346,6 +346,25 @@ extern "C" {
     s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
     s32 FUN_00199600(f32 maxZDiff, const CVectorPad* p1, const CVectorPad* p2, s32 maxSteps);
 
+#ifdef NON_MATCHING
+void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset);
+void CKeyArray_Load(CKeyArray* self, u32 length, s32 file, s32* offset) __asm__("FUN_003fa1e8");
+void CKeyArray_Load(CKeyArray* self, u32 length, s32 file, s32* offset) {
+    u32 i = 0;
+    self->numEntries = static_cast<s32>(length / sizeof(CKeyEntry));
+    self->entries = static_cast<CKeyEntry*>(FUN_002bd178(self->numEntries * sizeof(CKeyEntry)));
+    if (length != 0) {
+        u8* dst = reinterpret_cast<u8*>(self->entries);
+        do {
+            u8 byte;
+            FUN_001791a8(file, &byte, 1);
+            dst[i] = byte;
+            i++;
+            (*offset)++;
+        } while (i < length);
+    }
+}
+#else
 void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset) {
     u32 i = 0;
     self->numEntries = length / sizeof(CKeyEntry);
@@ -360,6 +379,7 @@ void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset) {
         } while (i < length);
     }
 }
+#endif
 
 void FUN_003fa298(CKeyArray* self) {
     if (self->entries != NULL) {
@@ -369,6 +389,21 @@ void FUN_003fa298(CKeyArray* self) {
     self->numEntries = 0;
 }
 
+#ifdef NON_MATCHING
+void FUN_003fa2d8(CKeyArray* self, u32 chars);
+void CKeyArray_Update(CKeyArray* self, u32 chars) __asm__("FUN_003fa2d8");
+void CKeyArray_Update(CKeyArray* self, u32 chars) {
+    u32 i = 0;
+    CKeyEntry* entry = self->entries;
+    if (self->numEntries != 0) {
+        do {
+            i++;
+            entry->value = reinterpret_cast<u16*>(chars + reinterpret_cast<u32>(entry->value));
+            entry++;
+        } while (i < static_cast<u32>(self->numEntries));
+    }
+}
+#else
 void FUN_003fa2d8(CKeyArray* self, u32 chars) {
     u32 i = 0;
     CKeyEntry* entry = self->entries;
@@ -380,9 +415,28 @@ void FUN_003fa2d8(CKeyArray* self, u32 chars) {
         } while (i < (u32)self->numEntries);
     }
 }
+#endif
 
 CKeyEntry* FUN_003fa3b8(CKeyArray* self, const char* key, CKeyEntry* entries, s16 low, s16 high);
 
+#ifdef NON_MATCHING
+u16* FUN_003fa310(CKeyArray* self, const char* key, u8* result);
+u16* CKeyArray_Search(CKeyArray* self, const char* key, u8* result) __asm__("FUN_003fa310");
+u16* CKeyArray_Search(CKeyArray* self, const char* key, u8* result) {
+    char errstr[25];
+    CKeyEntry* found = FUN_003fa3b8(self, key, self->entries, 0, static_cast<s16>(self->numEntries - 1));
+    if (found == NULL) {
+        *result = 0;
+        FUN_0045f378(errstr, D_004C2D68);
+        for (u16 i = 0; i < 25; i++) {
+            D_00712278[i] = errstr[i];
+        }
+        return D_00712278;
+    }
+    *result = 1;
+    return found->value;
+}
+#else
 u16* FUN_003fa310(CKeyArray* self, const char* key, u8* result) {
     char errstr[25];
     CKeyEntry* found = FUN_003fa3b8(self, key, self->entries, 0, (s16)(self->numEntries - 1));
@@ -397,6 +451,7 @@ u16* FUN_003fa310(CKeyArray* self, const char* key, u8* result) {
     *result = 1;
     return found->value;
 }
+#endif
 
 CKeyEntry* FUN_003fa3b8(CKeyArray* self, const char* key, CKeyEntry* entries, s16 low, s16 high) {
     if (low > high) {
