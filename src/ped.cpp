@@ -39,7 +39,7 @@ extern "C" {
     void FUN_003cc4d8(void* unk, void* ped);
     CAnimBlendAssociation* FUN_002159a8(void* ped, void* clump, s32 animId);
     void* FUN_001566e0(void* clump);
-    void FUN_0036d4f8(void* ent, void* refPtr);
+    void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void FUN_00218478(void* ped, void* target);
     s32 FUN_002eeed0(void* unk);
@@ -78,7 +78,7 @@ extern "C" {
     void FUN_002201a0(void* target, void* ped);
     u32 FUN_001effb0(u8* ped);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
-    void FUN_003021c0(void* ped);
+    void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_003f3918(void* veh, void* driver);
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void FUN_003f3978(void* veh, s32 idx, void* ped);
@@ -192,10 +192,10 @@ extern "C" {
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     s32 FUN_0017b800(void* ped);
     s32 FUN_00369450(f32 density, cBuoyancy* water, CPed* ped, CVectorPad* outPoint, CVectorPad* outImpulse);
-    s32 FUN_001921a0(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5);
-    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 flag);
+    s32 CWorld_ProcessVerticalLine(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
+    s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 flag) __asm__("FUN_0026ee50");
     f32 FUN_00449d60(f32 x);
-    void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void SetRGBA(RwRGBA* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void FUN_001d8e20(void* ped, void* outPos, s32 boneId);
     f32 FUN_0011b088(f32 x, f32 y, u32 water);
@@ -1754,7 +1754,7 @@ extern "C++" {
 void CPed::SetAimFlag(CEntity* target) {
     m_nPedFlags0 = (m_nPedFlags0 | 0x100ULL) & ~0x200ULL;
     if (m_pLookTarget != NULL) {
-        FUN_0036d4f8(m_pLookTarget, &m_pLookTarget);
+        CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
     }
     m_pLookTarget = target;
     CEntity_RegisterReference(target, &m_pLookTarget);
@@ -1766,7 +1766,7 @@ void CPed::SetAimFlag(CEntity* target) {
 void FUN_001f1358(u8* ped, void* target) {
     *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) | 0x100ULL) & ~0x200ULL;
     if (*(void**)(ped + 0x6B4) != NULL) {
-        FUN_0036d4f8(*(void**)(ped + 0x6B4), ped + 0x6B4);
+        CleanUpOldReference(*(void**)(ped + 0x6B4), ped + 0x6B4);
     }
     *(void**)(ped + 0x6B4) = target;
     CEntity_RegisterReference(target, ped + 0x6B4);
@@ -2577,7 +2577,7 @@ void CPed::ProcessBuoyancy() {
     f32 probeY = pos.y + m_matrix.at.y * probeRadius + m_matrix.up.y * 0.2f;
     f32 probeZ = pos.z + m_matrix.at.z * probeRadius + m_matrix.up.z * 0.2f;
     f32 waterZ = 0.0f;
-    FUN_0026ee50(probeX, probeY, probeZ, &waterZ, m_bTouchingWater ? 1 : 0);
+    CWaterLevel_GetWaterLevel(probeX, probeY, probeZ, &waterZ, m_bTouchingWater ? 1 : 0);
     if (m_nPedState == 0x44 && waterZ < probeZ) {
         SetPedState(1);
     }
@@ -2633,7 +2633,7 @@ void CPed::ProcessBuoyancy() {
         UpdateRW();
     }
 
-    ApplyMoveForce(buoyForce.x, buoyForce.y, buoyForce.z);
+    CPhysical_ApplyMoveForce(buoyForce.x, buoyForce.y, buoyForce.z);
 
     RwRGBA waterColor;
     SetRGBA(&waterColor, particleColor.red, particleColor.green,
@@ -2781,7 +2781,7 @@ void CPed::ProcessBuoyancy() {
             splashPos.y = m_matrix.pos.y + newSpeed.y * 2.2f;
             splashPos.z = m_matrix.pos.z + newSpeed.z * 2.2f;
             f32 waterZ = 0.0f;
-            if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
+            if (CWaterLevel_GetWaterLevel(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
                 splashPos.z = waterZ;
             }
             CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.1f);
@@ -2798,7 +2798,7 @@ void CPed::ProcessBuoyancy() {
     if (D_00486DBC != 0 && D_00486DBC <= m_snTimeInMilliseconds) {
         CVectorPad splashPos = m_matrix.pos;
         f32 waterZ = 0.0f;
-        if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
+        if (CWaterLevel_GetWaterLevel(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
             splashPos.z = waterZ;
         }
         if (splashPos.z != 0.0f) {
@@ -2817,7 +2817,7 @@ void CPed::ProcessBuoyancy() {
     if (D_00486DB8 != 0 && D_00486DB8 <= m_snTimeInMilliseconds) {
         CVectorPad splashPos = m_matrix.pos;
         f32 waterZ = 0.0f;
-        if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
+        if (CWaterLevel_GetWaterLevel(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
             splashPos.z = waterZ;
         }
         if (splashPos.z >= 0.0f) {

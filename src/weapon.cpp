@@ -138,7 +138,7 @@ extern "C" {
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void FUN_002201a0(void* ped1, void* ped2);
     void FUN_003f0a58(void* veh, s32 wt, u32 dir, void* ped, s32 a);
-    void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void FUN_002022f0(void* ped, s32 time, u32 anim, s32 a);
     void FUN_00218478(void* ped1, void* ped2);
     s32 FUN_003ea160(void* veh);
@@ -233,7 +233,7 @@ extern "C" {
     void* FUN_00225978(void* mgr, void* clump, s32 animId);
     CPlayerInfo* FUN_00237fb0(void* ped);
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
-    void FUN_001e9040(s32 a, s32 b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i);
+    void CParticle_AddParticle(s32 a, s32 b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
     void FUN_0040e1d0(f32 a, f32 b, f32 c, s32 d, s32 e, void* f, void* g, s32 h, s32 i);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves) __asm__("FUN_0026ee50");
@@ -1041,31 +1041,31 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             pVel.x = sphereDiff.x * invLen;
             pVel.y = sphereDiff.y * invLen;
             pVel.z = sphereDiff.z * invLen;
-            FUN_001e9040(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
-            FUN_001e9040(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
-            FUN_001e9040(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
             if (isHeavyMelee) {
                 pVel.x += -0.05f + 0.1f * RandFloat01();
                 pVel.y += -0.05f + 0.1f * RandFloat01();
-                FUN_001e9040(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
                 pVel.x += -0.05f + 0.1f * RandFloat01();
                 pVel.y += -0.05f + 0.1f * RandFloat01();
-                FUN_001e9040(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 6, &hitPos, &pVel, 0, 0, 0, 0, 0);
             }
             if (weap->m_eWeaponType == 0xB) {
                 if ((modelAttr == 0x3A && ((m_FrameCounter + 0x11) & 3) == 0) ||
                     (modelAttr != 0x3A && (((m_FrameCounter + 0x11) ^ 1) & 1) != 0)) {
                     CVectorPad zero;
                     zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-                    FUN_001e9040(0x3E4CCCCD, 0x51, &hitPos, &zero, 0, 0, 0, 0, 0);
+                    CParticle_AddParticle(0x3E4CCCCD, 0x51, &hitPos, &zero, 0, 0, 0, 0, 0);
                 }
                 CVectorPad sp;
                 sp.x = pVel.x; sp.y = pVel.y; sp.z = pVel.z;
-                FUN_001e9040(0, 7, &hitPos, &sp, 0, 0, 0, 0, 0);
-                FUN_001e9040(0, 6, &hitPos, &sp, 0, 0, 0, 0, 0);
-                FUN_001e9040(0, 6, &hitPos, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 7, &hitPos, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 6, &hitPos, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 6, &hitPos, &sp, 0, 0, 0, 0, 0);
                 sp.x = 0.0f; sp.y = 0.0f; sp.z = 0.01f;
-                FUN_001e9040(0, 10, &hitPos, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 10, &hitPos, &sp, 0, 0, 0, 0, 0);
                 if (shooter->IsPed() && weap->unk0 < 0) {
                     FUN_002fa458(1.0f, 1.0f, &DMAudio, shooterPed->m_audioEntityId, 0xCD);
                     weap->unk0 = FUN_00443bc8(GetRandomNumber(), 3);
@@ -1077,9 +1077,9 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                 pVel.x += shooter->m_matrix.right.x * 0.05f + shooter->m_matrix.at.x * 0.1f;
                 pVel.y += shooter->m_matrix.right.y * 0.05f + shooter->m_matrix.at.y * 0.1f;
                 pVel.z += shooter->m_matrix.right.z * 0.05f + shooter->m_matrix.at.z * 0.1f;
-                FUN_001e9040(0, 8, &hitPos, &pVel, 0, 0, 0, 0, 0);
-                FUN_001e9040(0, 8, &hitPos, &pVel, 0, 0, 0, 0, 0);
-                FUN_001e9040(0, 8, &hitPos, &pVel, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 8, &hitPos, &pVel, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 8, &hitPos, &pVel, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 8, &hitPos, &pVel, 0, 0, 0, 0, 0);
             }
         }
         if (hitPed != NULL) {
@@ -1165,11 +1165,11 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             for (s32 i = 0; i < 4; i++) {
                 CVectorPad sp;
                 sp.x = 0.0f; sp.y = 0.0f; sp.z = 0.3f;
-                FUN_001e9040(0, 1, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 1, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
                 sp.x = D_004E52B0.m_vecNormal.x * 0.1f;
                 sp.y = D_004E52B0.m_vecNormal.y * 0.1f;
                 sp.z = D_004E52B0.m_vecNormal.z * 0.1f;
-                FUN_001e9040(0, 0, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 0, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
             }
         }
         u32 weaponDamage = (u32)info->m_nDamage;
@@ -1234,11 +1234,11 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             for (s32 i = 0; i < 4; i++) {
                 CVectorPad sp;
                 sp.x = 0.0f; sp.y = 0.0f; sp.z = 0.3f;
-                FUN_001e9040(0, 1, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 1, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
                 sp.x = D_004E52B0.m_vecNormal.x * 0.1f;
                 sp.y = D_004E52B0.m_vecNormal.y * 0.1f;
                 sp.z = D_004E52B0.m_vecNormal.z * 0.1f;
-                FUN_001e9040(0, 0, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 0, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
             }
             if (hitType == 0) {
                 weap->m_eWeaponState = 4;
@@ -1463,7 +1463,7 @@ no_target:
                 CVectorPad zero;
                 zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
                 for (u32 i = 0; i < 16; i++) {
-                    FUN_001e9040(0, 0, &wp, &zero, 0, wType, 0, 0, 0);
+                    CParticle_AddParticle(0, 0, &wp, &zero, 0, wType, 0, 0, 0);
                 }
             }
         } else {
@@ -1491,7 +1491,7 @@ no_target:
                 CVectorPad zero;
                 zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
                 for (s32 i = 0; i < 16; i++) {
-                    FUN_001e9040(0, 0, &wp, &zero, 0, wType, 0, 0, 0);
+                    CParticle_AddParticle(0, 0, &wp, &zero, 0, wType, 0, 0, 0);
                 }
             }
         }
@@ -1526,7 +1526,7 @@ no_target:
         CVectorPad zero;
         zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
         for (u32 i = 0; i < 16; i++) {
-            FUN_001e9040(0, 0, &wp, &zero, 0, wType, 0, 0, 0);
+            CParticle_AddParticle(0, 0, &wp, &zero, 0, wType, 0, 0, 0);
         }
     }
     CVector2D dir2d;
@@ -1871,7 +1871,7 @@ void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) {
         velocity.x = 0.0f;
         velocity.y = 0.0f;
         velocity.z = 0.0f;
-        FUN_001e9040(0, 0x44, &pos, &velocity, 0, 0, 0, 0, 0);
+        CParticle_AddParticle(0, 0x44, &pos, &velocity, 0, 0, 0, 0, 0);
         break;
     case 0x13:
         velocity.x = 0.0f;
@@ -1885,14 +1885,14 @@ void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) {
         velocity.x = 0.0f;
         velocity.y = 0.0f;
         velocity.z = 0.0f;
-        FUN_001e9040(0, 0x24, colPoint, &velocity, 0, 0, 0, 0, 0);
+        CParticle_AddParticle(0, 0x24, colPoint, &velocity, 0, 0, 0, 0, 0);
         break;
     default:
         for (u32 i = 0; i < 10; i++) {
             velocity.x = colPoint->m_vecNormal.x * 0.05f;
             velocity.y = colPoint->m_vecNormal.y * 0.05f;
             velocity.z = colPoint->m_vecNormal.z * 0.05f;
-            FUN_001e9040(0, 0, colPoint, &velocity, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0, 0, colPoint, &velocity, 0, 0, 0, 0, 0);
         }
         pos.x += RandFloat01() * 0.4f - 0.2f;
         pos.y += RandFloat01() * 0.4f - 0.2f;
@@ -1900,7 +1900,7 @@ void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) {
         velocity.x = 0.0f;
         velocity.y = 0.0f;
         velocity.z = 0.0f;
-        FUN_001e9040(0, 0x44, &pos, &velocity, 0, 0, 0, 0, 0);
+        CParticle_AddParticle(0, 0x44, &pos, &velocity, 0, 0, 0, 0, 0);
         break;
     }
 }
@@ -2069,7 +2069,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                         sp.x = colPoint->m_vecPosition.x;
                         sp.y = colPoint->m_vecPosition.y;
                         sp.z = colPoint->m_vecPosition.z + 0.15f;
-                        FUN_001e9040(0, 7, &sp, &sv, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0, 7, &sp, &sv, 0, 0, 0, 0, 0);
                     }
                     if (hitPed != NULL && modelAttr == 0x3A) {
                         s32 animId;
@@ -2210,7 +2210,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     bv.z = 0.01f;
                     if (victim->GetIsOnScreen()) {
                         for (u8 i = 0; i < cnt; i++) {
-                            FUN_001e9040(0, 7, colPoint, &bv, 0, 0, 0, 0, 0);
+                            CParticle_AddParticle(0, 7, colPoint, &bv, 0, 0, 0, 0, 0);
                         }
                     }
                     if (weap->m_eWeaponType == 0x23) {
@@ -2218,15 +2218,15 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                         zero.x = 0.0f;
                         zero.y = 0.0f;
                         zero.z = 0.0f;
-                        FUN_001e9040(0, 0x51, colPoint, &zero, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0, 0x51, colPoint, &zero, 0, 0, 0, 0, 0);
                         CVectorPad pA;
                         pA.x = colPoint->m_vecPosition.x + 0.2f;
                         pA.y = colPoint->m_vecPosition.y - 0.2f;
                         pA.z = colPoint->m_vecPosition.z;
-                        FUN_001e9040(0, 0x51, &pA, &zero, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0, 0x51, &pA, &zero, 0, 0, 0, 0, 0);
                         pA.x = colPoint->m_vecPosition.x - 0.2f;
                         pA.y = colPoint->m_vecPosition.y + 0.2f;
-                        FUN_001e9040(0, 0x51, &pA, &zero, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0, 0x51, &pA, &zero, 0, 0, 0, 0, 0);
                     }
                 }
             }
@@ -2270,7 +2270,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                         sv.x = colPoint->m_vecNormal.x * 0.05f;
                         sv.y = colPoint->m_vecNormal.y * 0.05f;
                         sv.z = colPoint->m_vecNormal.z * 0.05f;
-                        FUN_001e9040(0, 0x44, colPoint, &sv, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0, 0x44, colPoint, &sv, 0, 0, 0, 0, 0);
                     }
                 } else {
                     u32 weaponDamage = (u32)weaponInfo->m_nDamage;
@@ -2282,7 +2282,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                         sv.x = colPoint->m_vecNormal.x * 0.05f;
                         sv.y = colPoint->m_vecNormal.y * 0.05f;
                         sv.z = colPoint->m_vecNormal.z * 0.05f;
-                        FUN_001e9040(0, 0, colPoint, &sv, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0, 0, colPoint, &sv, 0, 0, 0, 0, 0);
                     }
                     CVector d;
                     d.x = colPoint->m_vecPosition.x - source->x;
@@ -2298,7 +2298,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     zero.x = 0.0f;
                     zero.y = 0.0f;
                     zero.z = 0.0f;
-                    FUN_001e9040(0, 0x44, &sp, &zero, 0, 0, 0, 0, 0);
+                    CParticle_AddParticle(0, 0x44, &sp, &zero, 0, 0, 0, 0, 0);
                 }
                 CPed* attackerPed = static_cast<CPed*>(shooter);
                 if ((((attackerPed->m_nFlags >> 1) & 7) == 3) &&
@@ -2560,7 +2560,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                             sp.x = colPoint.m_vecPosition.x;
                             sp.y = colPoint.m_vecPosition.y;
                             sp.z = colPoint.m_vecPosition.z + 0.15f;
-                            FUN_001e9040(0, 7, &sp, &sv, 0, 0, 0, 0, 0);
+                            CParticle_AddParticle(0, 7, &sp, &sv, 0, 0, 0, 0, 0);
                         }
                     }
                     if (ma == 0x3A) {
@@ -2614,7 +2614,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                 sv.z = 0.01f;
                 if (hitEnt->GetIsOnScreen()) {
                     for (u8 b = 0; b < cnt; b++) {
-                        FUN_001e9040(0, 7, &colPoint, &sv, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0, 7, &colPoint, &sv, 0, 0, 0, 0, 0);
                     }
                 }
                 continue;
@@ -2634,7 +2634,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                     sv.x = colPoint.m_vecNormal.x * 0.05f;
                     sv.y = colPoint.m_vecNormal.y * 0.05f;
                     sv.z = colPoint.m_vecNormal.z * 0.05f;
-                    FUN_001e9040(0, 0, &colPoint, &sv, 0, 0, 0, 0, 0);
+                    CParticle_AddParticle(0, 0, &colPoint, &sv, 0, 0, 0, 0, 0);
                 }
                 CVector d;
                 d.x = colPoint.m_vecPosition.x - fireSource->x;
@@ -2652,7 +2652,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                 zeroVel.x = 0.0f;
                 zeroVel.y = 0.0f;
                 zeroVel.z = 0.0f;
-                FUN_001e9040(0, 0x44, &sp, &zeroVel, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 0x44, &sp, &zeroVel, 0, 0, 0, 0, 0);
                 CPhysical* hitPhysical = static_cast<CPhysical*>(hitEnt);
                 if (!hitPhysical->m_bInfiniteMass) {
                     if (hitEnt->GetIsStatic()) {
@@ -2761,20 +2761,20 @@ s32 CWeapon_FireShotgun(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     offset.x = rot.x * 0.1f;
     offset.y = rot.y * 0.1f;
     offset.z = 0.0f;
-    FUN_001e9040(0x3DCCCCCD, 0x12, &flashPos, &offset, 0, 0, 0, 0, 0);
+    CParticle_AddParticle(0x3DCCCCCD, 0x12, &flashPos, &offset, 0, 0, 0, 0, 0);
     CVectorPad smokeDir1, smokeDir2, smokeDir3;
     smokeDir1.x = rot.x * 0.15f;
     smokeDir1.y = rot.y * 0.15f;
     smokeDir1.z = 0.0f;
-    FUN_001e9040(0x3DCCCCCD, 0x12, &flashPos, &smokeDir1, 0, 0, 0, 0, 0);
+    CParticle_AddParticle(0x3DCCCCCD, 0x12, &flashPos, &smokeDir1, 0, 0, 0, 0, 0);
     smokeDir2.x = rot.x * 0.2f;
     smokeDir2.y = rot.y * 0.2f;
     smokeDir2.z = 0.0f;
-    FUN_001e9040(0x3DCCCCCD, 0x12, &flashPos, &smokeDir2, 0, 0, 0, 0, 0);
+    CParticle_AddParticle(0x3DCCCCCD, 0x12, &flashPos, &smokeDir2, 0, 0, 0, 0, 0);
     smokeDir3.x = rot.x * 0.25f;
     smokeDir3.y = rot.y * 0.25f;
     smokeDir3.z = 0.0f;
-    FUN_001e9040(0x3DCCCCCD, 0x12, &flashPos, &smokeDir3, 0, 0, 0, 0, 0);
+    CParticle_AddParticle(0x3DCCCCCD, 0x12, &flashPos, &smokeDir3, 0, 0, 0, 0, 0);
     FUN_002792c0(4, 1, shooter, shooter, 1000);
 
     CVectorPad lightPos = origin;
@@ -2927,7 +2927,7 @@ void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) {
     zero.y = 0.0f;
     zero.z = 0.0f;
     s32 rotation = FUN_00443bc8(GetRandomNumber(), 0x167);
-    FUN_001e9040(0, 0x4A, pos, &zero, 0, 0, rotation, 0, 100);
+    CParticle_AddParticle(0, 0x4A, pos, &zero, 0, 0, rotation, 0, 100);
 
     CVectorPad start = *pos;
     CVectorPad velocity = *dir;
@@ -2938,31 +2938,31 @@ void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) {
     dir->y *= 0.9f;
     dir->z *= 0.9f;
     s32 size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
-    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
+    CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
     size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
-    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
+    CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
     size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
-    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
+    CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
     size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
-    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
+    CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 
     dir->x *= 0.9f;
     dir->y *= 0.9f;
     dir->z *= 0.9f;
     size = FUN_00443bc8(GetRandomNumber(), 10) + 0x55;
-    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
+    CParticle_AddParticle(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c9d70);
@@ -3257,7 +3257,7 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
     if (FUN_002eb720(&source, &target, &waterPos, waterType, 0) != 0) {
         CVectorPad zero(0.0f, 0.0f, 0.0f);
         for (u32 i = 0; i < 16; i++) {
-            FUN_001e9040(0, 0, &waterPos, &zero, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0, 0, &waterPos, &zero, 0, 0, 0, 0, 0);
         }
     }
 
@@ -3546,7 +3546,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                         bloodVel.x = -0.1f + 0.2f * RandFloat01();
                         bloodVel.y = -0.1f + 0.2f * RandFloat01();
                         bloodVel.z = -0.1f + 0.2f * RandFloat01();
-                        FUN_001e9040(0, 6, &bloodPos, &bloodVel, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0, 6, &bloodPos, &bloodVel, 0, 0, 0, 0, 0);
                     }
                 }
 
@@ -4090,7 +4090,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
     f32 waterLevel;
 
     particleDir.x = 0.0f; particleDir.y = 0.0f; particleDir.z = 0.0f;
-    FUN_001e9040(0, 0xF, source, &particleDir, 0, 0, 0, 0, 0);
+    CParticle_AddParticle(0, 0xF, source, &particleDir, 0, 0, 0, 0, 0);
 
     lightDir = *source;
     particleDir.x = 0.0f; particleDir.y = 0.0f; particleDir.z = 0.0f;
@@ -4104,7 +4104,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
     lightDir.x = particleDir.x * 0.15f;
     lightDir.y = particleDir.y * 0.15f;
     lightDir.z = particleDir.z * 0.15f;
-    FUN_001e9040(0, 0x36, source, &lightDir, 0, 0, 0, 0, 0);
+    CParticle_AddParticle(0, 0x36, source, &lightDir, 0, 0, 0, 0, 0);
 
     if (hitEnt == NULL) {
         if (CWaterLevel_GetWaterLevel(target->x, target->y, target->z + 10.0f, &waterLevel, 0) != 0) {
@@ -4113,7 +4113,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
             hitPos.z = waterLevel;
             hitPos.pad = target->pad;
             particleDir.x = 0.0f; particleDir.y = 0.0f; particleDir.z = 0.01f;
-            FUN_001e9040(0, 0x2D, &hitPos, &particleDir, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0, 0x2D, &hitPos, &particleDir, 0, 0, 0, 0, 0);
             FUN_00154c38(0x4B, &hitPos, 0);
         }
         return;
@@ -4146,7 +4146,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
                     particleDir.x = -0.1f + 0.2f * RandFloat01();
                     particleDir.y = -0.1f + 0.2f * RandFloat01();
                     particleDir.z = -0.1f + 0.2f * RandFloat01();
-                    FUN_001e9040(0, 6, &hitPos, &particleDir, 0, 0, 0, 0, 0);
+                    CParticle_AddParticle(0, 6, &hitPos, &particleDir, 0, 0, 0, 0, 0);
                 }
             }
         }
@@ -4160,7 +4160,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
     case 5:
         FUN_00154c38(0x48, &colPoint, 0);
         particleDir.x = 0.0f; particleDir.y = 0.0f; particleDir.z = 0.01f;
-        FUN_001e9040(0, 0x14, &colPoint, &particleDir, 0, 0, 0, 0, 0);
+        CParticle_AddParticle(0, 0x14, &colPoint, &particleDir, 0, 0, 0, 0, 0);
         break;
     case 2:
         PlayOneShot(1.0f, 1.0f, &DMAudio,

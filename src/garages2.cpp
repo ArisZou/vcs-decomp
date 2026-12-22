@@ -124,8 +124,8 @@ extern "C" {
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
     s32 CWorld_GetIsLineOfSightClear(void*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
-    s32 FUN_001921a0(f32, void*, void*, void*, s32, s32, s32, s32, s32);
-    f32 FUN_00196778(f32, f32);
+    s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
+    f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
     void FUN_00196940(void*);
     void FUN_00198ae0(f32, f32, f32, f32, f32, f32);
@@ -244,7 +244,7 @@ extern "C" {
     void FUN_002f7370(void*);
     void FUN_002facf0(s32, void*, s32);
     void FUN_002fdea8(void*);
-    void FUN_003021c0(void*);
+    void QuitEnteringCar(void*) __asm__("FUN_003021c0");
     void FUN_0030a150(void*, s32, s32);
     void FUN_0030a468(void*, s32);
     void FUN_0030aac8(void*, void*, s32);
@@ -328,7 +328,7 @@ extern "C" {
     void* FUN_003f4040(void);
     void FUN_003f4050(void*);
     void FUN_003f40b0(f32);
-    void FUN_003f41e0(s32);
+    void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     s32 Text_Get(s32, void*) __asm__("FUN_003fb1a8");
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
     void* FUN_003fe718(void);
@@ -1177,7 +1177,7 @@ void CPointLights_RenderFogEffect(void) {
                                         rayStart[2] = z0 + 10.0f;
                                         f32 colPoint[12];
                                         s32 hitEntity;
-                                        if (FUN_001921a0(rayStart[2] - 20.0f, rayStart, colPoint, &hitEntity, 1, 0, 0, 0, 1)) {
+                                        if (CWorld_ProcessVerticalLine(rayStart[2] - 20.0f, rayStart, colPoint, &hitEntity, 1, 0, 0, 0, 1)) {
                                             f32 pz = colPoint[2] + 1.3f;
                                             f32 dz = pz - z0;
                                             f32 dot3d = dx * light->dir[0] + dy * light->dir[1] + dz * light->dir[2];
@@ -1298,7 +1298,7 @@ s32 CPointLights_ProcessVerticalLineUsingCache(const f32* coors, f32* groundZ) {
 
     f32 colPoint[12];
     s32 hitEntity;
-    if (FUN_001921a0(coors[2] - 20.0f, const_cast<f32*>(coors), colPoint, &hitEntity, 1, 0, 0, 0, 1) == 0) {
+    if (CWorld_ProcessVerticalLine(coors[2] - 20.0f, const_cast<f32*>(coors), colPoint, &hitEntity, 1, 0, 0, 0, 1) == 0) {
         return 0;
     }
 
@@ -2422,9 +2422,9 @@ void GaragesNode_SetupFont(GaragesNode* node) {
     Font_SetColor(col);
     FUN_003f40b0(node->paramB);
     if (node->unk60 == 2) {
-        FUN_003f41e0(4);
+        Font_SetJustify(4);
     } else if (node->unk60 == 1) {
-        FUN_003f41e0(2);
+        Font_SetJustify(2);
     }
 }
 #else
@@ -2474,7 +2474,7 @@ struct MenuTextNode {
 extern "C" void MenuTextNode_Draw(MenuTextNode* node) __asm__("FUN_00411f08");
 void MenuTextNode_Draw(MenuTextNode* node) {
     Font_SetStyle(node->fontStyle);
-    FUN_003f41e0(4);
+    Font_SetJustify(4);
     f32 x = (f32)(node->posX + node->offsetX);
     f32 y = (f32)(node->posY + node->offsetY);
     u8 rect[16];
@@ -2495,7 +2495,7 @@ void MenuTextNode_Draw(MenuTextNode* node) {
 #else
 void FUN_00411f08(u8* param_1) {
     Font_SetStyle(*(u16*)(param_1 + 0x68));
-    FUN_003f41e0(4);
+    Font_SetJustify(4);
     f32 x = (f32)(*(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x48));
     f32 y = (f32)(*(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x4C));
     u8 rect[16];
@@ -2639,7 +2639,7 @@ s32 ProcessCreateCharCommand(u8* script) {
     pos[1] = PARAM_F(3);
     pos[2] = PARAM_F(4);
     if (pos[2] == -100.0f || pos[2] <= -250.0f) {
-        pos[2] = FUN_00196778(pos[0], pos[1]);
+        pos[2] = CWorld_FindGroundZForCoord(pos[0], pos[1]);
     }
     pos[2] += 1.0f;
     ResetPedRotationAndSetPos((u8*)ped, pos[0], pos[1], pos[2]);
@@ -2862,7 +2862,7 @@ s32 ScriptCmd_SetCharCoordinates(u8* script) {
     f32 pos[4] = { x, y, z, 0.0f };
     FUN_0010d138(pos, 0);
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     Script_SetCharCoordinates(x, y, z, script, ped, (s32)(script + 0x20F), 0);
     return 0;
@@ -2880,7 +2880,7 @@ s32 ScriptCmd_SetCharCoordinatesNoOffset(u8* script) {
     f32 y = PARAM_F(2);
     f32 z = PARAM_F(3);
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     Script_SetCharCoordinates(x, y, z, script, ped, (s32)(script + 0x20F), 1);
     return 0;
@@ -4272,7 +4272,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
     f32 posZ = PARAM_F(3);
 
     if (posZ == -100.0f || posZ <= -250.0f) {
-        posZ = FUN_00196778(posX, posY);
+        posZ = CWorld_FindGroundZForCoord(posX, posY);
     }
 
     if (IsPedInVehicle(pedRaw) != 0 && ped->vehicle != NULL) {
@@ -4511,7 +4511,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
     pos[1] = PARAM_F(1);
     pos[2] = PARAM_F(2);
     if (pos[2] == -100.0f || pos[2] <= -250.0f) {
-        pos[2] = FUN_00196778(pos[0], pos[1]);
+        pos[2] = CWorld_FindGroundZForCoord(pos[0], pos[1]);
     }
     pos[2] += 1.0f;
     ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos[0], pos[1], pos[2]);
@@ -5781,7 +5781,7 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
         FUN_00219418(ped, 0);
         FUN_001eff60(ped);
         if (ped->m_nPedState == 0x3D || ped->m_nPedState == 0x3B) {
-            FUN_003021c0(ped);
+            QuitEnteringCar(ped);
         }
         FUN_00178750((s32)ped->m_pRwObject);
         SetPedState(ped, 1);

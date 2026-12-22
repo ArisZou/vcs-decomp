@@ -224,7 +224,7 @@ void FUN_003e0720(s32, void*, void*, void*);
 void FUN_003e0820(s32, void*);
 void FUN_003e0b10(void*, void*, s32);
 void FUN_003f3c30(void);
-void FUN_003f3d10(void*, s32, s32);
+void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(void*) __asm__("FUN_003f4020");
 void FUN_003f40b0(f32);
@@ -1073,7 +1073,7 @@ s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
     }
 
     if (text != NULL) {
-        FUN_003f3d10(text, x + 0xF, y);
+        Font_PrintString(text, x + 0xF, y);
     }
     return 1;
 }
@@ -2616,12 +2616,12 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         }
         s32 tx = (s32)boxX1;
         s32 ty = (s32)triY2;
-        FUN_003f3d10(FUN_003fb1a8(gTextObject, D_0049A7E0), tx + 10, ty + 5);
-        FUN_003f3d10(FUN_003fb1a8(gTextObject, rankStr), tx + 0x5A, ty + 5);
-        FUN_003f3d10(FUN_003fb1a8(gTextObject, D_0049A7E8), tx + 10, ty + 0x14);
-        FUN_003f3d10(FUN_003fb1a8(gTextObject, active ? gangStr : D_0049A7A0), tx + 0x5A, ty + 0x14);
-        FUN_003f3d10(FUN_003fb1a8(gTextObject, D_0049A7F0), tx + 10, ty + 0x23);
-        FUN_003f3d10(FUN_003fb1a8(gTextObject, active ? levelStr : D_0049A7A0), tx + 0x5A, ty + 0x23);
+        Font_PrintString(FUN_003fb1a8(gTextObject, D_0049A7E0), tx + 10, ty + 5);
+        Font_PrintString(FUN_003fb1a8(gTextObject, rankStr), tx + 0x5A, ty + 5);
+        Font_PrintString(FUN_003fb1a8(gTextObject, D_0049A7E8), tx + 10, ty + 0x14);
+        Font_PrintString(FUN_003fb1a8(gTextObject, active ? gangStr : D_0049A7A0), tx + 0x5A, ty + 0x14);
+        Font_PrintString(FUN_003fb1a8(gTextObject, D_0049A7F0), tx + 10, ty + 0x23);
+        Font_PrintString(FUN_003fb1a8(gTextObject, active ? levelStr : D_0049A7A0), tx + 0x5A, ty + 0x23);
         FUN_00175408(sx, sy, sw, sh);
     }
 }

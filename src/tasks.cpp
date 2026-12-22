@@ -268,7 +268,7 @@ extern "C" {
     void CWorld_Add(...) __asm__("FUN_0018f8f8");
     void CWorld_Remove(...) __asm__("FUN_0018fa50");
     u64 CWorld_ProcessLineOfSight(...) __asm__("FUN_001908c0");
-    u64 FUN_00196778(...);
+    u64 CWorld_FindGroundZForCoord(...) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32 a, f32 b, f32 c, void* d) __asm__("FUN_001967f8");
     void FUN_00199d68(...);
     f32 FUN_0019a318(u64 a, u64 b);
@@ -443,7 +443,7 @@ extern "C" {
     void FUN_0035d560(...);
     void FUN_0036b7e0(...);
     void CEntity_RegisterReference(...) __asm__("FUN_0036d480");
-    void FUN_0036d4f8(...);
+    void CleanUpOldReference(...) __asm__("FUN_0036d4f8");
     void FUN_0036ebf8(...);
     void FUN_0036ef38(...);
     u64 FUN_003703a8(...);
@@ -544,12 +544,12 @@ extern "C" {
     u64 CVehicle_GetPassenger(...) __asm__("FUN_003f3968");
     void FUN_003f3c20(...);
     void FUN_003f3c30(...);
-    void FUN_003f3d10(...);
+    void Font_PrintString(...) __asm__("FUN_003f3d10");
     void Font_SetStyle(...) __asm__("FUN_003f4000");
     void Font_SetColor(...) __asm__("FUN_003f4020");
     void FUN_003f4050(...);
     u64 FUN_003f4110(...);
-    void FUN_003f41e0(...);
+    void Font_SetJustify(...) __asm__("FUN_003f41e0");
     u64 FUN_003f4308(...);
     void FUN_003fa960(...);
     void FUN_003fb130(...);
@@ -1777,7 +1777,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217e58);
 void SetTaskTargetEntityAndPos(TaskPed* ped, TaskMatrixEntity* target, f32* worldPos)
 {
   if (ped->targetEntity != NULL) {
-    FUN_0036d4f8((s32)ped->targetEntity, (u64)&ped->targetEntity);
+    CleanUpOldReference((s32)ped->targetEntity, (u64)&ped->targetEntity);
   }
   ped->targetEntity = target;
   if (target == NULL) {
@@ -1892,7 +1892,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218400);
 #ifdef NON_MATCHING
 void SetPedTaskTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
   if (ped->moveTargetEntity != NULL) {
-    FUN_0036d4f8((s32)ped->moveTargetEntity, (s32)&ped->moveTargetEntity);
+    CleanUpOldReference((s32)ped->moveTargetEntity, (s32)&ped->moveTargetEntity);
   }
   ped->moveTargetEntity = target;
   if (target != NULL) {
@@ -1933,7 +1933,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218500);
 #ifdef NON_MATCHING
 void SetPedSecondaryTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
   if (ped->secondaryTargetEntity != NULL) {
-    FUN_0036d4f8((s32)ped->secondaryTargetEntity, (s32)&ped->secondaryTargetEntity);
+    CleanUpOldReference((s32)ped->secondaryTargetEntity, (s32)&ped->secondaryTargetEntity);
   }
   ped->secondaryTargetEntity = target;
   if (target != NULL) {
@@ -1969,7 +1969,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002186b0);
 #ifdef NON_MATCHING
 void SetPedLookTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
   if (ped->lookTargetEntity != NULL) {
-    FUN_0036d4f8((s32)ped->lookTargetEntity, (s32)&ped->lookTargetEntity);
+    CleanUpOldReference((s32)ped->lookTargetEntity, (s32)&ped->lookTargetEntity);
   }
   ped->lookTargetEntity = target;
   if (target != NULL) {
@@ -2181,7 +2181,7 @@ S8_218b40 FUN_00218b40(s32 param_2)
 void SetPedRefEntity3AC(TaskPed* ped, TaskMatrixEntity* entity)
 {
   if (ped->refEntity3AC != NULL) {
-    FUN_0036d4f8((s32)ped->refEntity3AC, (s32)&ped->refEntity3AC);
+    CleanUpOldReference((s32)ped->refEntity3AC, (s32)&ped->refEntity3AC);
   }
   ped->refEntity3AC = entity;
   if (entity != NULL) {
@@ -2539,7 +2539,7 @@ void SetPedState(TaskPed* ped, s32 newState) {
 
   if (oldState == 0xb) {
     if (ped->taskRefEntity470 != NULL) {
-      FUN_0036d4f8((s32)ped->taskRefEntity470, (s32)&ped->taskRefEntity470);
+      CleanUpOldReference((s32)ped->taskRefEntity470, (s32)&ped->taskRefEntity470);
       ped->taskRefEntity470 = NULL;
     }
     FUN_002097b8((u64)ped);
@@ -2589,7 +2589,7 @@ __asm__(".balign 8\n");
 void CopyPedState860(TaskPed* ped, const TaskPedState860* src)
 {
   if (ped->state860.refEntity10 != NULL) {
-    FUN_0036d4f8((s32)ped->state860.refEntity10, (s32)&ped->state860.refEntity10);
+    CleanUpOldReference((s32)ped->state860.refEntity10, (s32)&ped->state860.refEntity10);
   }
   ped->state860.data00[0] = src->data00[0];
   ped->state860.data00[1] = src->data00[1];
@@ -2644,13 +2644,13 @@ void SetPedVehicle(TaskPed* ped, TaskPedVehicle* vehicle)
         oldVehicle = ped->vehicle;
       }
       if (oldVehicle != NULL) {
-        FUN_0036d4f8((s32)oldVehicle, (s32)&ped->vehicle);
+        CleanUpOldReference((s32)oldVehicle, (s32)&ped->vehicle);
       }
       ped->vehicle = NULL;
       oldVehicle = ped->vehicle;
     }
     if (oldVehicle != NULL) {
-      FUN_0036d4f8((s32)oldVehicle, (s32)&ped->vehicle);
+      CleanUpOldReference((s32)oldVehicle, (s32)&ped->vehicle);
     }
     ped->vehicle = vehicle;
     if (vehicle != NULL) {
@@ -2664,7 +2664,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002195d8);
 #ifdef NON_MATCHING
 void SetPedRefEntity484(TaskPed* ped, void* refEntity) {
   if (ped->refEntity484 != NULL) {
-    FUN_0036d4f8((s32)ped->refEntity484, (s32)&ped->refEntity484);
+    CleanUpOldReference((s32)ped->refEntity484, (s32)&ped->refEntity484);
   }
   ped->refEntity484 = refEntity;
   if (refEntity != NULL) {
@@ -4713,7 +4713,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
         RGBA_Make(colorBuf, 0xed, 0x82, 0xb4, 0xff);
       }
       Font_SetColor(colorBuf);
-      FUN_003f41e0(2);
+      Font_SetJustify(2);
 
       u64 fontStyle = GetPad(0);
       FUN_00285258(fontStyle, 0);
@@ -4736,7 +4736,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       Rect_Set(20.0f, 0, 460.0f, 272.0f, colorBuf);
       s32 lineCount = FUN_003f4308(D_00486E84, 0, colorBuf, 1);
       s32 lineHeight = FUN_003f4110();
-      FUN_003f3d10(D_00486E84, 0, (s32)(136.0f - (f32)(lineCount * lineHeight) * 0.5f));
+      Font_PrintString(D_00486E84, 0, (s32)(136.0f - (f32)(lineCount * lineHeight) * 0.5f));
 
       audioObj = CMenuManager_GetInstance();
       if (FUN_003b5130(audioObj) != 0 && D_00486E34 == 1) {
@@ -4751,7 +4751,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
     }
 
     if (D_00486E2C != 0.0f) {
-      FUN_003f41e0(4);
+      Font_SetJustify(4);
       Rect_Set(24.0f, 16.0f, 456.0f, 256.0f, colorBuf);
       FUN_003f4050(colorBuf);
       Font_SetStyle(0);
@@ -4769,7 +4769,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
         gTextObject = CText_Construct(promptText);
       }
       u64 promptStr = FUN_003fb3e0(gTextObject);
-      FUN_003f3d10(promptStr, 0x18, 0x10);
+      Font_PrintString(promptStr, 0x18, 0x10);
     }
   } else {
     u64 audioObj = CMenuManager_GetInstance();
@@ -5100,14 +5100,14 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
       if (D_00486E64 != 0) {
         Font_SetStyle(1);
         FUN_003f3c30();
-        FUN_003f41e0(2);
+        Font_SetJustify(2);
         if (D_00486E64 == 1) {
           if (gTextObject == 0) {
             uVar4 = AllocMemory(5000);
             gTextObject = CText_Construct(uVar4);
           }
           uVar4 = Text_Get(gTextObject,0x4ac690);
-          FUN_003f3d10(uVar4,0,0xf0);
+          Font_PrintString(uVar4,0,0xf0);
         }
         else if (D_00486E64 == 2) {
           if (gTextObject == 0) {
@@ -5115,7 +5115,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
             gTextObject = CText_Construct(uVar4);
           }
           uVar4 = Text_Get(gTextObject,0x4ac698);
-          FUN_003f3d10(uVar4,0,0x60);
+          Font_PrintString(uVar4,0,0x60);
         }
         else if (D_00486E64 == 3) {
           if (gTextObject == 0) {
@@ -5123,13 +5123,13 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
             gTextObject = CText_Construct(uVar4);
           }
           uVar4 = Text_Get(gTextObject,0x4ac6a0);
-          FUN_003f3d10(uVar4,0,0x60);
+          Font_PrintString(uVar4,0,0x60);
           if (gTextObject == 0) {
             uVar4 = AllocMemory(5000);
             gTextObject = CText_Construct(uVar4);
           }
           uVar4 = Text_Get(gTextObject,0x4ac6a8);
-          FUN_003f3d10(uVar4,0,0x96);
+          Font_PrintString(uVar4,0,0x96);
         }
       }
       if (param_1 != 0) {
@@ -5149,7 +5149,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
         FUN_0021dfb0(D_00486E04 * fVar2);
         Font_SetStyle(1);
         FUN_003f3c30();
-        FUN_003f41e0(4);
+        Font_SetJustify(4);
       }
       FUN_0021dad8(0);
     }
@@ -10778,7 +10778,7 @@ u64 FUN_00228648(u32 param_1, u64 param_2, u16 param_3, u32 * param_4, u32 * par
   *(char *)((s32)puVar1 + 0x35) = (char)((u32)param_6 >> 8);
   *(char *)(puVar1 + 0x1b) = (char)param_6;
   if (*(f32 *)(puVar1 + 0xc) <= -100.0f) {
-    uVar2 = FUN_00196778(*(u32 *)(puVar1 + 8),*(u32 *)(puVar1 + 10));
+    uVar2 = CWorld_FindGroundZForCoord(*(u32 *)(puVar1 + 8),*(u32 *)(puVar1 + 10));
     *(u32 *)(puVar1 + 0xc) = uVar2;
   }
   return param_2;

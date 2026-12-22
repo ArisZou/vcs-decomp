@@ -220,10 +220,10 @@ extern "C" {
     s32 FUN_0039fc48(CVectorPad* pos, CVector* outScreen, f32* outW, f32* outH, s32 flag);
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void FUN_003f3c30(void);
-    void FUN_003f41e0(s32);
+    void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     void RGBA_Make(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     void Font_SetColor(void* rgba) __asm__("FUN_003f4020");
-    void FUN_003f3d10(u16* text, f32 x, f32 y);
+    void Font_PrintString(u16* text, f32 x, f32 y) __asm__("FUN_003f3d10");
     void FUN_002c01f8(void* clump, void* cb, void* data);
     void* FUN_0039e3f8(void* atomic, s32);
     void* FUN_001b46b0(void);
@@ -1493,11 +1493,11 @@ extern "C" void FUN_0016b660(CMoneyMessage* msg) {
             h *= scale;
             Font_SetStyle(1);
             FUN_003f3c30();
-            FUN_003f41e0(2);
+            Font_SetJustify(2);
             u8 rgba[4];
             RGBA_Make(rgba, msg->m_r, msg->m_g, msg->m_b, (u8)((s32)((255.0f - frac * 255.0f) * msg->m_fSize)));
             Font_SetColor(rgba);
-            FUN_003f3d10(msg->m_aText, screenPos.x, screenPos.y);
+            Font_PrintString(msg->m_aText, screenPos.x, screenPos.y);
         }
     } else {
         msg->m_nTimeRegistered = 0;

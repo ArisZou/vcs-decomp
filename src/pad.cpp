@@ -122,7 +122,7 @@ extern u8 D_00481CA0[];
 
 f32 sqrtf(f32);
 void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
-f32 FUN_00196778(f32, f32);
+f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
 void FUN_0022c228(void*);
 void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -156,13 +156,13 @@ void FUN_003e0b10(void*, void*, s32);
 void FUN_003e4260(void);
 s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
 void FUN_003f3c30(void);
-void FUN_003f3d10(void*, s32, s32);
+void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(void*) __asm__("FUN_003f4020");
 void FUN_003f4050(void*);
 void FUN_003f40b0(f32);
 s32 FUN_003f4110(void);
-void FUN_003f41e0(s32);
+void Font_SetJustify(s32) __asm__("FUN_003f41e0");
 s32 FUN_003f4308(void*, s32, void*, s32);
 void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
@@ -1933,7 +1933,7 @@ void FUN_00286e90(void) {
             FUN_003f40b0(0.75f);
             Font_SetStyle(1);
             FUN_003f3c30();
-            FUN_003f41e0(2);
+            Font_SetJustify(2);
             RGBA_Make(rect, 0xFF, 0xFF, 200, 200);
             Font_SetColor(rect);
             Rect_Set(20.0f, 0.0f, 460.0f, 272.0f, rect);
@@ -1949,7 +1949,7 @@ void FUN_00286e90(void) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
             msg = Text_Get(gTextObject, D_004B0C08);
-            FUN_003f3d10(msg, 0xF0, (s32)(136.0f - (f32)(lines * h) * 0.5f));
+            Font_PrintString(msg, 0xF0, (s32)(136.0f - (f32)(lines * h) * 0.5f));
         }
     }
 }
@@ -2213,7 +2213,7 @@ s32 FUN_00287970(u8* script) {
     f32 z = params[2];
     if (z == -100.0f || z <= -250.0f) {
         pos[1] = params[1];
-        pos[2] = FUN_00196778(params[0], params[1]);
+        pos[2] = CWorld_FindGroundZForCoord(params[0], params[1]);
     } else {
         pos[2] = z;
         pos[1] = params[1];

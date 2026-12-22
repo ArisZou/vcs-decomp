@@ -102,7 +102,7 @@ extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern u8 D_004CD121;
     extern u8 PlayerInFocus __asm__("D_004CD128");
-    extern f32 D_004CD144;
+    extern f32 Rain __asm__("D_004CD144");
     extern s32 D_004CD358;
     extern s32 D_004CD480;
     extern s32 D_004CD558;
@@ -150,9 +150,9 @@ extern "C" {
     s32 FUN_0018ee48(void);
     void FUN_0018f450(s32, s32, s32);
     void CWorld_Remove(s32, s32) __asm__("FUN_0018fa50");
-    void FUN_001921a0(u32, s32, void*, void*, s32, s32, s32, s32, s32);
+    void CWorld_ProcessVerticalLine(u32, s32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
     void FUN_00194858(f32, void*, s32, s16*, s32, s32*, s32, s32, s32);
-    f32 FUN_00196778(f32, f32);
+    f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void FUN_00199a20(void);
     s32 FUN_001a7e08(s32);
     s32 FUN_001a8100(s32);
@@ -267,7 +267,7 @@ extern "C" {
     void* FUN_00367bb0(void*, void*);
     f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     void CEntity_RegisterReference(s32, void*) __asm__("FUN_0036d480");
-    void FUN_0036d4f8(s32, void*);
+    void CleanUpOldReference(s32, void*) __asm__("FUN_0036d4f8");
     s32 FUN_00370b18(void);
     s32 FUN_00370b60(void);
     s32 FUN_00370b70(void);
@@ -749,7 +749,7 @@ struct CAutoPilotTarget {
 void SetAutoPilotTargetEntity(CAutoPilotTarget* ap, s32 veh, s32 entity) __asm__("FUN_002d1df0");
 void SetAutoPilotTargetEntity(CAutoPilotTarget* ap, s32 veh, s32 entity) {
     if (ap->m_pTargetEntity != 0) {
-        FUN_0036d4f8(ap->m_pTargetEntity, &ap->m_pTargetEntity);
+        CleanUpOldReference(ap->m_pTargetEntity, &ap->m_pTargetEntity);
     }
     ap->m_pTargetEntity = entity;
     if (entity != 0) {
@@ -767,7 +767,7 @@ void SetAutoPilotDestination(CAutoPilotTarget* ap, s32 veh, const CVectorPad* po
 #else
 void FUN_002d1df0(u8* param_1, s32 param_2, s32 param_3) {
     if (*(s32*)(param_1 + 0x38) != 0) {
-        FUN_0036d4f8(*(s32*)(param_1 + 0x38), param_1 + 0x38);
+        CleanUpOldReference(*(s32*)(param_1 + 0x38), param_1 + 0x38);
     }
     *(s32*)(param_1 + 0x38) = param_3;
     if (param_3 != 0) {
@@ -968,7 +968,7 @@ s32 ScriptCmd_CreatePedObjVehicle(u8* script) {
     f32 y = scriptParamsF[2];
     f32 z = scriptParamsF[3];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 veh = FUN_00274740(x, y, z, scriptParamsF[4] * kDegToRad, 0xFC51);
     scriptParams[0] = FUN_00478928(ms_pVehiclePool, veh);
@@ -1241,7 +1241,7 @@ s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) {
     pos.y = paramFloats[1];
     pos.z = paramFloats[2];
     if (pos.z == -100.0f || pos.z <= -250.0f) {
-        pos.z = FUN_00196778(pos.x, pos.y);
+        pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y);
     }
     FUN_00371730(ScriptParams[3], &pos.x);
     s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
@@ -1636,7 +1636,7 @@ s32 ScriptCmd_SetPedCoordAndHeading(u8* script) {
     f32 y = fParams[2];
     f32 z = fParams[3];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     f32 headingRad = fParams[4] * 0.017453294f;
     FUN_00274740(x, y, z, headingRad, (u16)ScriptParams[5]);
@@ -3698,7 +3698,7 @@ s32 Command_CreatePickup(u8* script) {
     pos.y = params[3].f;
     pos.z = params[4].f;
     if (pos.z == -100.0f || pos.z <= -250.0f) {
-        pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
+        pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y) + 0.5f;
     }
     FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
     params[0].i = FUN_001ddb38(&pos, model, (u8)params[1].i, 0, 0, 0, 0);
@@ -3749,7 +3749,7 @@ s32 Command_CreateMoneyPickup(u8* script) {
     pos.y = params[1].f;
     pos.z = params[2].f;
     if (pos.z == -100.0f || pos.z <= -250.0f) {
-        pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
+        pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y) + 0.5f;
     }
     FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
     s16 moneyModel = modelIndices->m_nMoneyPickupModel;
@@ -3775,7 +3775,7 @@ s32 Command_CreatePickupWithAmmo(u8* script) {
     pos.y = params[4].f;
     pos.z = params[5].f;
     if (pos.z == -100.0f || pos.z <= -250.0f) {
-        pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
+        pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y) + 0.5f;
     }
     FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
     params[0].i = FUN_001ddb38(&pos, model, (u8)params[1].i, params[2].i, 0, 0, 0);
@@ -3829,7 +3829,7 @@ s32 Command_CreateAssetPickup(u8* script) {
     pos.y = params[1].f;
     pos.z = params[2].f;
     if (pos.z == -100.0f || pos.z <= -250.0f) {
-        pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
+        pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y) + 0.5f;
     }
     FUN_001e2ce0(FUN_00254dc8(runningScript, runningScript->m_nIp));
     s16 assetModel = modelIndices->m_nAssetPickupModel;
@@ -4539,7 +4539,7 @@ void CCivilianPed::LookForInterestingNodes() {
     s32 selfAddr = reinterpret_cast<s32>(this);
     CVector attractorPos;
 
-    if ((D_004CD144 < 0.2f && ped->m_bForceAttractorScan == 0) || FUN_00213648(selfAddr) != 0) {
+    if ((Rain < 0.2f && ped->m_bForceAttractorScan == 0) || FUN_00213648(selfAddr) != 0) {
         return;
     }
     if (D_004C32EC != ped->m_nAttractorScanTimer) {
@@ -5058,7 +5058,7 @@ void ProcessClearVehiclesInArea(const CClearVehiclesInAreaCmd* cmd) {
     CVector pos = cmd->m_vecPos;
     f32 radius = cmd->m_fRadius;
     if (pos.z <= -100.0f) {
-        pos.z = FUN_00196778(pos.x, pos.y);
+        pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y);
     }
     s32 entities[16];
     s16 numEntities;
@@ -5133,7 +5133,7 @@ s32 LuaIsAreaClear(void* luaState) {
     FUN_0021a2d8(&pos, luaState, 1, 1);
     f32 radius = FUN_00109b90(luaState, 2);
     if (pos.z <= -100.0f) {
-        pos.z = FUN_00196778(pos.x, pos.y);
+        pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y);
     }
 
     s32 entities[32];

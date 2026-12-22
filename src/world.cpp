@@ -54,7 +54,7 @@ extern "C" {
     void FUN_00347c28(CEntity*);
     void FUN_00347ca0(CEntity*);
     void FUN_003e6660(CEntity*);
-    void FUN_003021c0(CEntity*);
+    void QuitEnteringCar(CEntity*) __asm__("FUN_003021c0");
     void FUN_00219f08(CEntity*, s32);
 
     extern u16 D_00486468;
@@ -137,7 +137,7 @@ extern "C" {
     s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat, s32 ignoreCameraObjects = 0);
     s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32, s32 ignoreSomeObjects = 0, s32 ignoreCameraObjects = 0);
     f32 FUN_0044a1e8(f32);
-    s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
+    s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
 
     void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag) __asm__("FUN_001984a8");
     void CWorld_ClearCarsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) __asm__("FUN_001988a8");
@@ -222,7 +222,7 @@ extern "C" {
     void FUN_0012f420(CEntity*, void*);
     void FUN_00228e88(s32, void*, s32);
     void FUN_001330d0(f32, CEntity*, s32);
-    void FUN_00347d20(f32, f32, f32, CEntity*);
+    void CPhysical_ApplyMoveForce(f32, f32, f32, CEntity*) __asm__("FUN_00347d20");
     void FUN_00347e78(f32, f32, f32, s32, s32, f32, CEntity*);
     void FUN_0043b558(CEntity*);
     void FUN_003e80a0(f32, CEntity*, CEntity*, u32, void*);
@@ -464,7 +464,7 @@ void CWorld_Remove(CEntity* entity, s32 flag) {
         if (ped->m_pMyVehicle != NULL) {
             FUN_00219f08(entity, 1);
         } else if (ped->m_nPedState == 0x3D) {
-            FUN_003021c0(entity);
+            QuitEnteringCar(entity);
         }
     }
     if (entity->m_nFlags1_3 == 2 || entity->m_nFlags1_3 == 3) {
@@ -1282,7 +1282,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                 f32 fz = scale * dz;
                 if (fz < 0.0f) fz = 0.0f;
                 if (ent == FindPlayerPed() && fz > 1.0f) fz = 1.0f;
-                FUN_00347d20(fx, fy, fz, ent);
+                CPhysical_ApplyMoveForce(fx, fy, fz, ent);
                 if (!ent->m_bUsesCollision) {
                     f32 dzOff = pos->z - ez;
                     f32 colRad = *(f32*)(*(u32*)(ms_modelInfoPtrs[ent->m_nModelIndex] + 0x14) + 0x0C);
@@ -1311,7 +1311,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                         if (veh == NULL || (veh->m_nFlags1_3 == 2 && veh->m_nEntityStatus != 5)) {
                             if (veh == NULL) {
                                 *(u64*)((u8*)ent + 0x1C8) &= ~1ULL;
-                                FUN_00347d20(0.0f, 0.0f, 2.0f, ent);
+                                CPhysical_ApplyMoveForce(0.0f, 0.0f, 2.0f, ent);
                             }
                             s32 mult = bArg6 ? 2 : 1;
                             FUN_001d7940(f * (f32)mult * 250.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
@@ -1620,7 +1620,7 @@ void CWorld_Process(void) {
                 if ((deadOrIncapacitated && pedState != 0x35) || pedState == 0x3D || pedState == 0x3B) {
                     if (ped->m_pMyVehicle == NULL) {
                         FUN_00219cb8(ent, 0);
-                        FUN_003021c0(ent);
+                        QuitEnteringCar(ent);
                         continue;
                     }
                     switch (pedState) {
@@ -3207,7 +3207,7 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
             pos.y = p1->y + diff.y * s;
             pos.z = p1->z + diff.z * s;
             f32 level;
-            if (FUN_0026ee50(pos.x, pos.y, pos.z, &level, 0)) {
+            if (CWaterLevel_GetWaterLevel(pos.x, pos.y, pos.z, &level, 0)) {
                 CVector checkPos;
                 checkPos.x = pos.x;
                 checkPos.y = pos.y;

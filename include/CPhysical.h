@@ -112,7 +112,7 @@ public:
     void SetFrictionMoveSpeed(f32 x, f32 y, f32 z) __asm__("FUN_00356288");
     void SetFrictionMoveSpeed(const CVectorPad& speed) __asm__("FUN_003562c0");
     void RemoveRefsToEntity(CEntity* entity) __asm__("FUN_00355e68");
-    void ApplyMoveForce(f32 jx, f32 jy, f32 jz) __asm__("FUN_00347d20");
+    void CPhysical_ApplyMoveForce(f32 jx, f32 jy, f32 jz) __asm__("FUN_00347d20");
     void ApplyTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz) __asm__("FUN_00347e78");
     void ApplyMoveSpeedBase() __asm__("FUN_00348098");
     void ApplyTurnSpeedBase() __asm__("func_0034AAB0");

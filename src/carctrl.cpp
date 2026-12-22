@@ -276,7 +276,7 @@ s8 FUN_0042b210(u8* veh);
 u8 FUN_0042b050(u8* veh);
 u8 FUN_0042b140(u8* veh);
 void FUN_00108d58(CVector* outNorm, CVectorPad* colPoint);
-s32 FUN_0026ee50(f32 x, f32* outZ, s32 a);
+s32 CWaterLevel_GetWaterLevel(f32 x, f32* outZ, s32 a) __asm__("FUN_0026ee50");
 s32 FUN_001a7d68(s16 mi);
 void FUN_003c61e0(u8* ent, CVector* norm);
 void FUN_003ea0e0(u8* veh, s32 a);
@@ -860,7 +860,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             testPos.z = estZ;
         } else {
             testPos.z = estZ;
-            if (FUN_0026ee50(testPos.x, &hitZ, 1) == 0) {
+            if (CWaterLevel_GetWaterLevel(testPos.x, &hitZ, 1) == 0) {
                 goto cleanup;
             }
         }

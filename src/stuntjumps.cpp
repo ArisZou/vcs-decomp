@@ -275,11 +275,11 @@ extern "C" {
     void FUN_00179208(u32);
     void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
-    f32 FUN_00196778(f32, f32);
+    f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, void*) __asm__("FUN_001967f8");
     void FUN_0019b118(void);
     void FUN_001a76f8(void*, u32);
-    void FUN_001e9040(s32, s32, void*, void*, s32, s32, s32, s32, s32);
+    void CParticle_AddParticle(s32, s32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001e9040");
     void* FUN_002206f0(const char*);
     void FUN_00220710(void*);
     void FUN_00220730(void*, u32, s32);
@@ -401,10 +401,10 @@ extern "C" {
     void FUN_003dfbc8(void*, void*);
     void FUN_003dff20(void*, void*, void*);
     void FUN_003e0b10(void*, void*, s32);
-    void* FUN_003e68e0(s32);
+    void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void FUN_003f3c30(void);
-    void FUN_003f3d10(u32, s32, s32);
+    void Font_PrintString(u32, s32, s32) __asm__("FUN_003f3d10");
     void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
@@ -413,7 +413,7 @@ extern "C" {
     void FUN_003f40b0(f32);
     s32 FUN_003f4110(void);
     f32 FUN_003f4138(void);
-    void FUN_003f41e0(s32);
+    void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     s32 FUN_003f4308(u32, s32, void*, s32);
     void FUN_003f9e48(void*);
     void FUN_003f9e50(void*);
@@ -1618,7 +1618,7 @@ void DrawPauseMapInfo(u8* page) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         u32 legendTitle2 = Text_Get(gTextObject, D_004AFD68);
-        FUN_003f3d10(legendTitle2, 0x2b, static_cast<s32>((boxHeight + 45.0f) - titleOffset));
+        Font_PrintString(legendTitle2, 0x2b, static_cast<s32>((boxHeight + 45.0f) - titleOffset));
     }
 
     if (gRadar == 0) {
@@ -1661,7 +1661,7 @@ void DrawPauseMapInfo(u8* page) {
     Font_SetStyle(2);
     FUN_003f3c30();
     FUN_003f40b0(*reinterpret_cast<f32*>(page + 0x5c));
-    FUN_003f41e0(1);
+    Font_SetJustify(1);
 
     f32 boxLeft = static_cast<f32>(viewLeft) + 20.0f;
     f32 boxTop = static_cast<f32>(viewTop) + 20.0f;
@@ -1716,7 +1716,7 @@ void DrawPauseMapLegend(u8* page) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     u32 titleText = Text_Get(gTextObject, D_004AFD78);
-    FUN_003f3d10(titleText, 0x2b, 0x3b);
+    Font_PrintString(titleText, 0x2b, 0x3b);
 
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
@@ -1726,7 +1726,7 @@ void DrawPauseMapLegend(u8* page) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         u32 valueText = Text_Get(gTextObject, D_004AFD80);
-        FUN_003f3d10(valueText, 0x139, 0x3b);
+        Font_PrintString(valueText, 0x139, 0x3b);
     } else {
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
@@ -1742,7 +1742,7 @@ void DrawPauseMapLegend(u8* page) {
         s32 selectedIdx = FUN_002af3e8(D_0048F3D0);
         const char* label = *reinterpret_cast<const char**>(legendTable + selectedIdx * 8);
         u32 valueText = Text_Get(textBuf, label);
-        FUN_003f3d10(valueText, 0x139, 0x3b);
+        Font_PrintString(valueText, 0x139, 0x3b);
     }
 
     s32 nextY = static_cast<s32>(static_cast<f32>(0x3b) + 16.0f);
@@ -1755,7 +1755,7 @@ void DrawPauseMapLegend(u8* page) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         u32 optText = Text_Get(gTextObject, D_004AFD88);
-        FUN_003f3d10(optText, 0x2b, nextY);
+        Font_PrintString(optText, 0x2b, nextY);
 
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
@@ -1765,13 +1765,13 @@ void DrawPauseMapLegend(u8* page) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
             u32 stateText = Text_Get(gTextObject, D_004AFD90);
-            FUN_003f3d10(stateText, 0x139, nextY);
+            Font_PrintString(stateText, 0x139, nextY);
         } else {
             if (gTextObject == 0) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
             u32 stateText = Text_Get(gTextObject, D_004AFD80);
-            FUN_003f3d10(stateText, 0x139, nextY);
+            Font_PrintString(stateText, 0x139, nextY);
         }
     }
 }
@@ -2409,7 +2409,7 @@ void UpdateWaterSeagulls(void) {
                 vel[0] = RandFloat01() * 2.0f - 1.0f;
                 vel[1] = RandFloat01() * 2.0f - 1.0f;
                 vel[2] = 0.0f;
-                FUN_001e9040(0, 0x52, pos, vel, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 0x52, pos, vel, 0, 0, 0, 0, 0);
             }
         } else {
             reinterpret_cast<u32*>(D_00510390)[3] = camW;
@@ -2475,7 +2475,7 @@ void UpdateWaterBoats(void) {
                 vel[2] = 0.0f;
                 vel[0] = RandFloat01() * 0.2f - 0.1f;
                 u32 variant = GetRandomNumber();
-                FUN_001e9040(0, 0x53, pos, vel, 0, 0, 0, variant & 7, 0);
+                CParticle_AddParticle(0, 0x53, pos, vel, 0, 0, 0, variant & 7, 0);
             }
         }
     } else {
@@ -3703,7 +3703,7 @@ u64 ScriptSetCoordWithGroundZ_1(ScriptCoordArgs* script) {
     CRunningScript_CollectParameters(script, script->buffer, 4, ScriptParams);
     pos[0] = ScriptParams[0];
     if (ScriptParams[2] == -100.0f || ScriptParams[2] <= -250.0f) {
-        pos[2] = FUN_00196778(ScriptParams[0], ScriptParams[1]);
+        pos[2] = CWorld_FindGroundZForCoord(ScriptParams[0], ScriptParams[1]);
     } else {
         pos[2] = ScriptParams[2];
     }
@@ -3723,7 +3723,7 @@ u64 ScriptSetCoordWithGroundZ_2(ScriptCoordArgs* script) {
     CRunningScript_CollectParameters(script, script->buffer, 4, ScriptParams);
     pos[0] = ScriptParams[0];
     if (ScriptParams[2] == -100.0f || ScriptParams[2] <= -250.0f) {
-        pos[2] = FUN_00196778(ScriptParams[0], ScriptParams[1]);
+        pos[2] = CWorld_FindGroundZForCoord(ScriptParams[0], ScriptParams[1]);
     } else {
         pos[2] = ScriptParams[2];
     }
@@ -3743,7 +3743,7 @@ u64 ScriptSetCoordWithGroundZ_3(ScriptCoordArgs* script) {
     CRunningScript_CollectParameters(script, script->buffer, 4, ScriptParams);
     pos[0] = ScriptParams[0];
     if (ScriptParams[2] == -100.0f || ScriptParams[2] <= -250.0f) {
-        pos[2] = FUN_00196778(ScriptParams[0], ScriptParams[1]);
+        pos[2] = CWorld_FindGroundZForCoord(ScriptParams[0], ScriptParams[1]);
     } else {
         pos[2] = ScriptParams[2];
     }
@@ -3816,7 +3816,7 @@ void RenderCredits(void) {
 
     Font_SetStyle(1);
     FUN_003f3c30();
-    FUN_003f41e0(2);
+    Font_SetJustify(2);
     Rect_Set(40.0f, 0.0f, 440.0f, 272.0f, rect);
     FUN_003f4050(rect);
 
@@ -3850,7 +3850,7 @@ u32 PrintCreditText(f32 scale, f32 scrollY, u32 text, u64 offsetY) {
         RGBA_Make(col, 0xdc, 0xdc, 0xdc, 0xff);
         FUN_003f40b0(scale);
         Font_SetColor(col);
-        FUN_003f3d10(text, 0x132, static_cast<s32>(lineY - 1.0f));
+        Font_PrintString(text, 0x132, static_cast<s32>(lineY - 1.0f));
         return 1;
     }
     return 0;
@@ -4729,7 +4729,7 @@ struct PreviewEntity {
 void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) __asm__("FUN_00274740");
 void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) {
     u8 colPoint[16];
-    PreviewEntity* entity = static_cast<PreviewEntity*>(FUN_003e68e0(0x820));
+    PreviewEntity* entity = static_cast<PreviewEntity*>(CVehicle_NewFromPool(0x820));
     entity = static_cast<PreviewEntity*>(FUN_001337f0(entity, model, 2, 1));
     f32 groundZ = CWorld_FindGroundZFor3DCoord(x, y, z + 2.0f, colPoint);
     f32 minZ = FUN_003c4b08(entity);

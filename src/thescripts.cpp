@@ -241,7 +241,7 @@ extern "C" {
     void CRunningScript_CharInAngledArea2DCheck(CRunningScript* script) __asm__("FUN_00256c20");
     void* FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 bl, u8 al, u16 pulsePeriod);
     void* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 bl, u8 al, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);
-    f32 FUN_00196778(f32 x, f32 y);
+    f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     void FUN_00194ec8(f32 radius, s32 model, CVectorPad* pos, s32 a, s16* outCount, s32 maxCount, CEntity** outEnts, s32 b, s32 c);
     void FUN_00195288(f32 radius, s32 model, void* sectorList, CVectorPad* pos, s32 a, s16* outCount, s32 maxCount, CEntity** outEnts);
     void FUN_0032e660(CBuilding* building, s32 model);
@@ -250,7 +250,7 @@ extern "C" {
     s32 FUN_00179188(const char* a, const char* b);
     void FUN_001791a8(s32 fd, void* buf, s32 size);
     void FUN_002e5688(void);
-    void* FUN_002bc730(void* heap, s32 size);
+    void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
     void FUN_0025b260(s32 a);
     void FUN_0025b380(s32 a);
@@ -1147,7 +1147,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
         FUN_002e5688();
     }
     s32 totalSize = D_004CD3D8 + D_004CD3DC;
-    void* buf = FUN_002bc730(GetMainHeap(), totalSize);
+    void* buf = HeapAlloc(GetMainHeap(), totalSize);
     D_0048741C = reinterpret_cast<s32>(buf);
     ZeroMemory(buf, 0, D_004CD3D8 + D_004CD3DC);
     FUN_001791a8(fd, reinterpret_cast<void*>(D_0048741C), D_004CD3D8);
@@ -1707,7 +1707,7 @@ void FUN_00256548(s32 handle) {
 
 void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 oldModel, s32 newModel) {
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     f32 minDist = radius + radius;
     CBuilding* best = NULL;

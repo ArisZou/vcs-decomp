@@ -66,7 +66,7 @@ extern "C" {
     void CWorld_Remove(void* ent, s32 mode) __asm__("FUN_0018fa50");
     s32 CWorld_GetIsLineOfSightClear(void* p1, void* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* hitEnt, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_001908c0");
-    s32 FUN_001921a0(f32 z, void* p2, void* colPoint, void* hitEnt, s32 a, s32 b, s32 c, s32 d, s32 e);
+    s32 CWorld_ProcessVerticalLine(f32 z, void* p2, void* colPoint, void* hitEnt, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001921a0");
     void FUN_00194858(f32 radius, void* pos, s32 a, s16* count, s32 max, void* out, s32 b, s32 c, s32 d);
     s32 CWorld_TestSphereAgainstWorld(f32 radius, void* pos, void* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00197908");
     void* FUN_0019b478(void* clump);
@@ -194,7 +194,7 @@ extern "C" {
     void FUN_002fe7e0(void* ped, s32 flag);
     void FUN_00300368(void* ped, void* veh);
     void FUN_003017e0(void* ped, void* veh, s16 door, s32 a);
-    void FUN_003021c0(void* ped);
+    void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_00303800(void* outPos, void* veh, s16 door, void* ped);
     void FUN_00305408(void* ped, void* veh, void* outPos);
     s32 FUN_00305978(void* ped, void* veh, void* outPos);
@@ -210,7 +210,7 @@ extern "C" {
     s32 FUN_0031a208(void* sphere, void* start, void* dir, void* out1, void* out2);
     void FUN_00345200(void* veh);
     s32 FUN_00346898(void* veh, s32 a);
-    void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
@@ -218,7 +218,7 @@ extern "C" {
     f32 FUN_00369178(f32 rad);
     u8 FUN_00369258(f32 dx, f32 dy);
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
-    void FUN_0036d4f8(void* ent, void* refPtr);
+    void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void FUN_00376b98(void* playerInfo);
     void FUN_0037c3a8(void* playerInfo, void* vec1, void* vec2);
     void FUN_0037c488(void* playerInfo, s32 a, s32 b, s32 c);
@@ -383,7 +383,7 @@ extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern f32 D_004CD144;
+extern f32 Rain __asm__("D_004CD144");
 extern s32 ms_nGameClockHours __asm__("D_004CD148");
 extern u8* gPlayers[] __asm__("D_004E4910");
 extern s32 D_004E49CC[];
@@ -3734,7 +3734,7 @@ void CPed::Wait() {
                 m_nPedFlags |= 0x100000ULL;
                 SetGetUp();
                 ClearWaitState();
-            } else if (D_004CD144 > 0.1f) {
+            } else if (Rain > 0.1f) {
                 FUN_00218750(this);
                 m_nPedFlags |= 0x100000ULL;
                 SetGetUp();
@@ -4906,7 +4906,7 @@ void CPed::DettachPedFromEntity() {
     m_attachedTo = NULL;
     if (m_nPedState == PED_DIE) {
         m_pCollidingEntity = attachedEntity;
-        ApplyMoveForce(attachedEntity->m_matrix.up.x * -4.0f,
+        CPhysical_ApplyMoveForce(attachedEntity->m_matrix.up.x * -4.0f,
                        attachedEntity->m_matrix.up.y * -4.0f,
                        attachedEntity->m_matrix.up.z * -4.0f + 4.0f);
         bIsStanding = false;

@@ -42,7 +42,7 @@ extern "C" {
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
-    void* FUN_002bc730(void* heap, s32 size);
+    void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void HeapFree(void* heap, void* ptr) __asm__("FUN_002bc9f8");
     void* FUN_0045cebc(void* dst, const void* src, s32 size);
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
@@ -57,7 +57,7 @@ extern "C" {
     void FUN_00220710(s32 fp);
     void FUN_003cc030(u32 size);
     void FUN_003a5f60(void* buf, s32 txdIndex);
-    void* FUN_003e68e0(s32 size);
+    void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void* FUN_0024ebc8(void* mem, s32 modelIndex, s32 createdBy);
     void FUN_00346d08(void* self);
     void FUN_003470f0(void* self);
@@ -94,14 +94,14 @@ extern "C" {
     void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col);
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     void* Text_Get(void* text, const void* key) __asm__("FUN_003fb1a8");
-    void FUN_003f3d10(void* str, s32 x, s32 y);
+    void Font_PrintString(void* str, s32 x, s32 y) __asm__("FUN_003f3d10");
     void FUN_003f3c30(void);
     void Font_SetStyle(s32 style) __asm__("FUN_003f4000");
     void Font_SetColor(CRGBA* col) __asm__("FUN_003f4020");
     void FUN_003f4050(CRect* rect);
     void FUN_003f40b0(f32 scale);
     f32 FUN_003f4138(void);
-    void FUN_003f41e0(s32 justify);
+    void Font_SetJustify(s32 justify) __asm__("FUN_003f41e0");
     s32 FUN_003f4280(void* str, s32 x, s32 y, CRect* rect, s32 unk);
     void FUN_003f43b8(s32 enable, CRGBA* col);
     void FUN_003f4450(s32 enable, CRGBA* col);

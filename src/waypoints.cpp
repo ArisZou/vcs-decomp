@@ -49,7 +49,7 @@ void* AllocMemory(u32) __asm__("FUN_002bd148");
 void FreeMemory(void*) __asm__("FUN_002bd1a8");
 void* FUN_0045cebc(void*, const void*, s32);
 void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
-f32 FUN_00196778(f32, f32);
+f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
 void FUN_0017c438(f32, f32, f32);
 void FUN_0017c4e0(s32);
 f32 GameSin(f32) __asm__("FUN_0044a2d0");
@@ -1571,7 +1571,7 @@ sWaypointEntry* InitWaypointEntry(sWaypointEntry* entry, u16 id, u16 type,
     entry->m_nUnk4C = unk4C;
     entry->m_nUnk50 = unk50;
     if (entry->m_vecPos.z <= -100.0f) {
-        entry->m_vecPos.z = FUN_00196778(entry->m_vecPos.x, entry->m_vecPos.y);
+        entry->m_vecPos.z = CWorld_FindGroundZForCoord(entry->m_vecPos.x, entry->m_vecPos.y);
     }
     if (D_006EDFB8 == 1) {
         FUN_0017c438(entry->m_vecPos.x, entry->m_vecPos.y, entry->m_vecPos.z);
@@ -2093,7 +2093,7 @@ s32 ScriptAddBlipForCoordOld(CRunningScript* script) {
     f32 y = *(f32*)&ScriptParams[1];
     f32 z = *(f32*)&ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
@@ -2114,7 +2114,7 @@ s32 FUN_0035b1b8(u8* param_1) {
     f32 y = *(f32*)&ScriptParams[1];
     f32 z = *(f32*)&ScriptParams[2];
     if (z == -100.0f || z <= LoadFpuConst(-250.0f)) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
     if (GetRadar()->GetBlipIndex(thread) != -1) {
@@ -2201,7 +2201,7 @@ s32 ScriptAddBlipForCoord(CRunningScript* script) {
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
@@ -2238,7 +2238,7 @@ s32 ScriptAddSpriteBlipForContactPoint(CRunningScript* script) {
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
@@ -2265,7 +2265,7 @@ s32 ScriptAddSpriteBlipForCoord(CRunningScript* script) {
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
@@ -2292,7 +2292,7 @@ s32 ScriptAddShortRangeSpriteBlipForCoord(CRunningScript* script) {
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
@@ -2339,7 +2339,7 @@ s32 ScriptAddShortRangeSpriteBlipForContactPoint(CRunningScript* script) {
     f32 y = GetScriptFloatParam(1);
     f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {

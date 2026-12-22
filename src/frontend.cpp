@@ -285,13 +285,13 @@ void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
 void FUN_003f3c30(void);
 void Rect_Set(f32 a, f32 b, f32 c, f32 d, void* rect) __asm__("FUN_0017a818");
 void FUN_003f4050(void* rect);
-void FUN_003f41e0(s32 a);
+void Font_SetJustify(s32 a) __asm__("FUN_003f41e0");
 void RGBA_Make(void* col, s32 a, s32 r, s32 g, s32 b) __asm__("FUN_00470e40");
 void Font_SetColor(void* col) __asm__("FUN_003f4020");
 void FUN_003f40b0(f32 a);
 void* CText_Construct(void* mem) __asm__("FUN_003fb340");
 void* Text_Get(void* obj, const char* s) __asm__("FUN_003fb1a8");
-void FUN_003f3d10(void* s, s32 a, s32 b);
+void Font_PrintString(void* s, s32 a, s32 b) __asm__("FUN_003f3d10");
 void FUN_00471070(void* s, const char* lit, void* tmp);
 void* FUN_002615d8(void);
 s32 FUN_002615e8(void* tex);
@@ -301,7 +301,7 @@ void FUN_003dfce8(f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3
 f32 FUN_0044a1e8(f32 x);
 void* GetMainHeap(void) __asm__("FUN_002bb658");
 s32 FUN_003f4250(void);
-void* FUN_002bc730(void* a, s32 b);
+void* HeapAlloc(void* a, s32 b) __asm__("FUN_002bc730");
 s32 FUN_003f4270(void);
 s32* FUN_0047e960(void* mem, void* a, void* b);
 void FUN_0018a240(void* obj);
@@ -1426,14 +1426,14 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
         FUN_003f3c30();
         Rect_Set(20.0f, 20.0f, 458.0f, 250.0f, &rect2);
         FUN_003f4050(&rect2);
-        FUN_003f41e0(0x12);
+        Font_SetJustify(0x12);
         RGBA_Make(&rect2, 0x1E, 0xFF, 0xFF, 0xFF);
         Font_SetColor(&rect2);
         FUN_003f40b0(0.7f);
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_003f3d10(Text_Get(gTextObject, text), 0, 0);
+        Font_PrintString(Text_Get(gTextObject, text), 0, 0);
         FUN_0021dad8(1);
     }
 }
@@ -2414,7 +2414,7 @@ void Font_OnTextureReload(s32 mode) {
     if (static_cast<u32>(mode - 1) < 2) {
         FUN_003a5988(slot, 0, 0);
     } else {
-        void* tex = FUN_002bc730(GetMainHeap(), FUN_003f4250());
+        void* tex = HeapAlloc(GetMainHeap(), FUN_003f4250());
         D_0070F314 = reinterpret_cast<s32>(tex);
         FUN_0021fa38(tex, FUN_003f4270(), 0x100000, 0);
         FUN_003a5f60(tex, slot);
@@ -2426,7 +2426,7 @@ void FUN_003b9890(s32 mode) {
     if ((u32)(mode - 1) < 2) {
         FUN_003a5988(slot, 0, 0);
     } else {
-        void* tex = FUN_002bc730(GetMainHeap(), FUN_003f4250());
+        void* tex = HeapAlloc(GetMainHeap(), FUN_003f4250());
         D_0070F314 = (s32)tex;
         FUN_0021fa38(tex, FUN_003f4270(), 0x100000, 0);
         FUN_003a5f60(tex, slot);

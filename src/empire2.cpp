@@ -105,7 +105,7 @@ extern "C" {
     u32 FUN_0019c1c8(s32 drawId);
     void* FUN_0019c1d0(s32 drawId, u32 idx);
     void CEntity_RegisterReference(void* a, void* b) __asm__("FUN_0036d480");
-    void FUN_0036d4f8(void* a, void* b);
+    void CleanUpOldReference(void* a, void* b) __asm__("FUN_0036d4f8");
     void FUN_003af028(void* a, s32 b, s32 c);
     void SetMoveState(void* a, s32 b) __asm__("FUN_001ef918");
 
@@ -144,9 +144,9 @@ extern "C" {
     s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self);
     s32 FUN_002eea28(f32 a, f32 b, u8* self);
     s32 IsPedPlayer(void* self) __asm__("FUN_0020c310");
-    void* FUN_003e68e0(s32 size);
+    void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void FUN_002d1df0(void* ap, void* a, void* b);
-    f32 FUN_00196778(f32 x, f32 y);
+    f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     void FUN_003e90e8(void* self);
     s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* out);
@@ -2668,10 +2668,10 @@ CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) {
     s32 modelIndex;
     CEmpireAircraft* aircraft;
     if (arg != 0) {
-        aircraft = reinterpret_cast<CEmpireAircraft*>(FUN_003e68e0(0x8C0));
+        aircraft = reinterpret_cast<CEmpireAircraft*>(CVehicle_NewFromPool(0x8C0));
         modelIndex = 0x104;
     } else {
-        aircraft = reinterpret_cast<CEmpireAircraft*>(FUN_003e68e0(0x8C0));
+        aircraft = reinterpret_cast<CEmpireAircraft*>(CVehicle_NewFromPool(0x8C0));
         modelIndex = 0x105;
     }
     aircraft->Construct(modelIndex, 1);
@@ -2689,7 +2689,7 @@ CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) {
         pos.y += GameSin(angle) * 250.0f;
     }
 
-    f32 groundZ = FUN_00196778(pos.x, pos.y) + 20.0f;
+    f32 groundZ = CWorld_FindGroundZForCoord(pos.x, pos.y) + 20.0f;
     pos.z += 50.0f;
     if (pos.z < groundZ) {
         pos.z = groundZ;
@@ -3894,7 +3894,7 @@ void CompactNearbyPedGrid(void* unused, CNearbyEntityGrids* self) {
             continue;
         }
 
-        FUN_0036d4f8(src->m_pEntity, &src->m_pEntity);
+        CleanUpOldReference(src->m_pEntity, &src->m_pEntity);
 
         CEntityGridEntry* dst = &grid->m_aEntries[dstIndex];
         dst->m_vecVelocity = src->m_vecVelocity;

@@ -483,7 +483,7 @@ s64 FloatToInt(f32) __asm__("FUN_0030c984");
 void FUN_003cbe10(void);
 void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
 void FUN_003cba50(s32);
-void* FUN_003e68e0(s32);
+void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
 void* FUN_00335298(void*, s32, u8);
 void* FUN_0024ebc8(void*, s32, u8);
 void* FUN_00401b58(void*, s32, u8);
@@ -491,7 +491,7 @@ void* FUN_002e62e8(void*, s32, u8);
 void* FUN_003f4c68(void*, s32, u8);
 void* FUN_0019c200(void*, s32, u8);
 void* FUN_001337f0(void*, s32, u8, s32);
-f32 FUN_00196778(f32, f32);
+f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
 void FUN_0043b580(void*);
 s32 FUN_00367880(void*, const CVector*);
 void CWorld_Add(void*) __asm__("FUN_0018f8f8");
@@ -516,12 +516,12 @@ u32 FUN_003a3038(const char*);
 s32 FUN_003b5130(void*);
 s32 FUN_003b6b18(void*);
 void FUN_003f3c30(void);
-void FUN_003f3d10(void*, s32, s32);
+void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(void*) __asm__("FUN_003f4020");
 void FUN_003f40b0(f32);
-void FUN_003f41e0(s32);
+void Font_SetJustify(s32) __asm__("FUN_003f41e0");
 s32 FUN_003f4308(void*, s32, void*, s32);
 void* FUN_003fa808(void*);
 s32 Text_Get(s32, const char*) __asm__("FUN_003fb1a8");
@@ -833,14 +833,14 @@ void DrawHudCapacityCounter(void) {
     FUN_001a7660(D_004FF1C8, D_004FF3C8);
     Font_SetStyle(2);
     FUN_003f3c30();
-    FUN_003f41e0(4);
+    Font_SetJustify(4);
     if ((m_snTimeInMilliseconds & 0x200) == 0) {
         RGBA_Make(color, 0xB2, 0, 0xA2, 0xB4);
     } else {
         RGBA_Make(color, 0xCC, 0, 0xB9, 0xB4);
     }
     Font_SetColor(color);
-    FUN_003f3d10(D_004FF3C8, 0x1CD, 0x69);
+    Font_PrintString(D_004FF3C8, 0x1CD, 0x69);
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
@@ -853,7 +853,7 @@ void DrawHudCapacityCounter(void) {
     if (D_00488654 != 0) {
         D_00488654--;
         FUN_001a7728(D_004FF3C8);
-        FUN_003f3d10(D_004FF3C8, 0x1CD, 0x80);
+        Font_PrintString(D_004FF3C8, 0x1CD, 0x80);
     }
 }
 #else
@@ -952,7 +952,7 @@ void DrawHudZoneName(CHud* hud) {
         hud->m_nUnk2420 += delta;
         Font_SetStyle(0);
         FUN_003f3c30();
-        FUN_003f41e0(0x14);
+        Font_SetJustify(0x14);
         FUN_003f40b0(1.0f);
         if (D_004CD121 == 0 && hud->m_pZoneToPrint != NULL) {
             CRGBA color;
@@ -1058,7 +1058,7 @@ void DrawVehicleName(CHud* hud) {
 
         Font_SetStyle(0);
         FUN_003f3c30();
-        FUN_003f41e0(0x14);
+        Font_SetJustify(0x14);
         FUN_003f40b0(1.0f);
 
         CRGBA color;
@@ -1125,7 +1125,7 @@ void DrawOnscreenCounterLabels(CHud* hud) {
                 CRect rect;
                 Rect_Set(x, y, 454.0f, y + height, &rect);
                 FUN_003f4050(&rect);
-                FUN_003f3d10((void*)text, 0, 0);
+                Font_PrintString((void*)text, 0, 0);
             }
 
             if (counter->m_aCounterText2[0] != 0) {
@@ -1173,7 +1173,7 @@ void DrawOnscreenTimer(CHud* hud) {
 
             Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
             s32 width = FUN_003f4280(textBuf, 0, 0, &rect, 1);
-            FUN_003f3d10(textBuf, 0, 0);
+            Font_PrintString(textBuf, 0, 0);
 
             if (D_0050AA18.m_aText2[0] != 0) {
                 if (gTextObject == 0) {
@@ -1198,7 +1198,7 @@ void DrawOnscreenTimer(CHud* hud) {
 
                 Rect_Set(0.0f, y2, x, y2 + h2, &rect);
                 FUN_003f4050(&rect);
-                FUN_003f3d10((void*)text, 0, 0);
+                Font_PrintString((void*)text, 0, 0);
             }
         }
 
@@ -1257,7 +1257,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &measureRect);
                 s32 width = FUN_003f4280(textBuf, 0, 0, &measureRect, 1);
                 rightOffset = (f32)(width + 4);
-                FUN_003f3d10(textBuf, 0, 0);
+                Font_PrintString(textBuf, 0, 0);
             } else {
                 s16 progressValue = (s16)FUN_004605f0(counter.m_aCounterBuffer);
                 f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
@@ -1343,7 +1343,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 CRect rect;
                 Rect_Set(0.0f, y, x, y + height, &rect);
                 FUN_003f4050(&rect);
-                FUN_003f3d10((void*)text, 0, 0);
+                Font_PrintString((void*)text, 0, 0);
             }
         }
 
@@ -1437,13 +1437,13 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
             Font_SetColor(&color);
 
             if (line->m_bJustify) {
-                FUN_003f41e0(1);
+                Font_SetJustify(1);
             }
             if (line->m_bRightJustify) {
-                FUN_003f41e0(4);
+                Font_SetJustify(4);
             }
             if (line->m_bCentered) {
-                FUN_003f41e0(2);
+                Font_SetJustify(2);
             }
 
             s32 atX = (s32)line->m_fAtX;
@@ -1453,7 +1453,7 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
             FUN_003f4050(&rect);
 
             FUN_003f4180(line->m_bTextProportional);
-            FUN_003f3d10(line->m_Text, atX, (s32)line->m_fAtY);
+            Font_PrintString(line->m_Text, atX, (s32)line->m_fAtY);
         }
     }
 
@@ -1493,7 +1493,7 @@ void DrawMessage(CHud* hud) {
 
     Font_SetStyle(1);
     FUN_003f3c30();
-    FUN_003f41e0(10);
+    Font_SetJustify(10);
     FUN_003f40b0(0.61f);
 
     if (D_006F4D14 != 0) {
@@ -1513,7 +1513,7 @@ void DrawMessage(CHud* hud) {
         CRect rect;
         Rect_Set(24.0f, 217.0f, 456.0f, 272.0f, &rect);
         FUN_003f4050(&rect);
-        FUN_003f3d10(hud->m_Message, 0, 0);
+        Font_PrintString(hud->m_Message, 0, 0);
         return;
     }
 
@@ -1546,7 +1546,7 @@ void DrawMessage(CHud* hud) {
         FUN_003f4050(&rect);
     }
 
-    FUN_003f3d10(hud->m_Message, 0, 0);
+    Font_PrintString(hud->m_Message, 0, 0);
 
     if (gRadar == NULL) {
         CRadar_Alloc();
@@ -1644,7 +1644,7 @@ void DrawHelpMessage(CHud* hud) {
 
     Font_SetStyle(1);
     FUN_003f3c30();
-    FUN_003f41e0(9);
+    Font_SetJustify(9);
     FUN_003f40b0(0.6f);
 
     CRGBA color;
@@ -1687,7 +1687,7 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
 
     Font_SetStyle(2);
     FUN_003f3c30();
-    FUN_003f41e0(2);
+    Font_SetJustify(2);
 
     D_006EDE28[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
     if (D_006EDE48[0] < 460.0f) {
@@ -1752,7 +1752,7 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
     }
 
     D_00487480 = 1;
-    FUN_003f3d10(text, 0xF0, (s32)y);
+    Font_PrintString(text, 0xF0, (s32)y);
     D_00487480 = 0;
 }
 #else
@@ -1772,7 +1772,7 @@ void DrawMultiplayerBigMessage7(CHud* hud) {
     D_00487480 = 1;
     Font_SetStyle(1);
     FUN_003f3c30();
-    FUN_003f41e0(2);
+    Font_SetJustify(2);
 
     CRGBA color;
     RGBA_Make(&color, 0xED, 0x82, 0xB4, alpha);
@@ -1822,10 +1822,10 @@ void DrawMultiplayerBigMessage2(CHud* hud) {
     CRGBA color;
     Font_SetStyle(2);
     FUN_003f3c30();
-    FUN_003f41e0(2);
+    Font_SetJustify(2);
     RGBA_Make(&color, 0, 0xDC, 0x87, (s32)alpha);
     Font_SetColor(&color);
-    FUN_003f3d10(hud->m_BigMessage[2], 0, 0x4C);
+    Font_PrintString(hud->m_BigMessage[2], 0, 0x4C);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322760);
@@ -1849,7 +1849,7 @@ void DrawBigMessage6(CHud* hud) {
 
     Font_SetStyle(0);
     FUN_003f3c30();
-    FUN_003f41e0(4);
+    Font_SetJustify(4);
 
     D_006EDE28[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
     if (D_006EDE48[6] < 620.0f) {
@@ -1873,7 +1873,7 @@ void DrawBigMessage6(CHud* hud) {
     CRGBA color;
     RGBA_Make(&color, 0xDC, 0xAC, 2, 0xFF);
     Font_SetColor(&color);
-    FUN_003f3d10(hud->m_BigMessage[6], 0, 0x10C);
+    Font_PrintString(hud->m_BigMessage[6], 0, 0x10C);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322900);
@@ -1949,7 +1949,7 @@ void DrawPagerMessage(CHud* hud) {
 
     FUN_003f3c30();
     Font_SetStyle(3);
-    FUN_003f41e0(0);
+    Font_SetJustify(0);
     FUN_003f40b0(0.4f);
 
     RGBA_Make(&color, 0, 0, 0, 0x80);
@@ -2366,29 +2366,29 @@ void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
 
     CVehicle* vehicle = NULL;
     if (CModelInfo::IsPlaneModel(modelIndex)) { // FUN_001a8100
-        vehicle = (CVehicle*)FUN_00335298(FUN_003e68e0(0x6C0), modelIndex, 2);
+        vehicle = (CVehicle*)FUN_00335298(CVehicle_NewFromPool(0x6C0), modelIndex, 2);
         ((CBike*)vehicle)->BikeFlags64() |= 0x200000000ULL;
     } else if (CModelInfo::IsBmxModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_0024ebc8(FUN_003e68e0(0x6F0), modelIndex, 2);
+        vehicle = (CVehicle*)FUN_0024ebc8(CVehicle_NewFromPool(0x6F0), modelIndex, 2);
         ((CBike*)vehicle)->BikeFlags64() |= 0x200000000ULL;
     } else if (CModelInfo::IsHeliModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_00401b58(FUN_003e68e0(0x860), modelIndex, 2);
+        vehicle = (CVehicle*)FUN_00401b58(CVehicle_NewFromPool(0x860), modelIndex, 2);
     } else if (CModelInfo::IsTrainModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_002e62e8(FUN_003e68e0(0x8C0), modelIndex, 2);
+        vehicle = (CVehicle*)FUN_002e62e8(CVehicle_NewFromPool(0x8C0), modelIndex, 2);
         *((u8*)vehicle + 0x820) = 0;
     } else if (CModelInfo::IsBikeModel(modelIndex)) { // FUN_001a7f38
-        vehicle = (CVehicle*)FUN_003f4c68(FUN_003e68e0(0x8B0), modelIndex, 2);
+        vehicle = (CVehicle*)FUN_003f4c68(CVehicle_NewFromPool(0x8B0), modelIndex, 2);
     } else if (CModelInfo::IsBoatModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_0019c200(FUN_003e68e0(0x4A0), modelIndex, 2);
+        vehicle = (CVehicle*)FUN_0019c200(CVehicle_NewFromPool(0x4A0), modelIndex, 2);
     } else if (CModelInfo::IsCarModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_001337f0(FUN_003e68e0(0x820), modelIndex, 2, 1);
+        vehicle = (CVehicle*)FUN_001337f0(CVehicle_NewFromPool(0x820), modelIndex, 2, 1);
     }
 
     f32 x = pos->x;
     f32 y = pos->y;
     f32 z = pos->z;
     if (z <= -100.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
     vehicle->SetPosn(x, y, z);

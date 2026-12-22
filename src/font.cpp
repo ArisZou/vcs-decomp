@@ -60,7 +60,7 @@ f32 FUN_003f4100(void);
 s32 FUN_003f4110(void);
 void FUN_003f4180(s32);
 s32 FUN_003f41d0(void);
-void FUN_003f41e0(s32);
+void Font_SetJustify(s32) __asm__("FUN_003f41e0");
 s32 FUN_003f4230(void);
 void* FUN_003f4380(void);
 void FUN_003f43b8(s32, CRGBA*);
@@ -113,7 +113,7 @@ void FUN_003f3c30(void) {
     FUN_003f4090(1);
     FUN_003f40b0(1.0f);
     FUN_003f4180(1);
-    FUN_003f41e0(0);
+    Font_SetJustify(0);
     RGBA_Make(&color, 0xff, 0, 0, 0xff);
     FUN_003f43b8(0, &color);
     RGBA_Make(&color, 0, 0, 0, 0x80);

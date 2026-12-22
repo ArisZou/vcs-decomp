@@ -451,7 +451,7 @@ extern "C" {
     void WorldSectors_GridToWorld(f32 gridX, f32 gridY, CVector4* out) __asm__("FUN_00241f00");
     void WorldSectors_ResetBuildingStates(WorldSectors* ws) __asm__("FUN_0023d4d0");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
-    void* FUN_002bc730(void*, s32);
+    void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_002aac20(void*, s32);
     void* FUN_00324a50(void*, void*, s32);
     void FUN_00403820(void*, s32);
@@ -1068,7 +1068,7 @@ void WorldSectors_InitWorld(void* p, s32 mode) {
         FUN_003693a0(D_006F3DB8);
     }
     if (mode == 3 || mode == 0) {
-        u8* mem = static_cast<u8*>(FUN_002bc730(GetMainHeap(), 0x370000));
+        u8* mem = static_cast<u8*>(HeapAlloc(GetMainHeap(), 0x370000));
         ws->m_pSectorMem = mem;
         if (ws->m_pCell0->m_pData == NULL) {
             ws->m_cells[1].m_pData = mem + 0xdc000;
@@ -1076,7 +1076,7 @@ void WorldSectors_InitWorld(void* p, s32 mode) {
             ws->m_quads[1].m_pData = mem + 0x294000;
             ws->m_cells[0].m_pData = mem;
         }
-        u8* buffer = static_cast<u8*>(FUN_002bc730(D_006F3DB8, ws->m_queueSize << 2));
+        u8* buffer = static_cast<u8*>(HeapAlloc(D_006F3DB8, ws->m_queueSize << 2));
         ws->m_pQueue = buffer;
         ZeroMemory(buffer, 0, ws->m_queueSize << 2);
         ws->m_queueHead2 = 0;
@@ -1112,7 +1112,7 @@ void WorldSectors_InitWorldMemory(void* p) {
     WorldSectors* ws = static_cast<WorldSectors*>(p);
     if (ws->m_pWorldMem == NULL) {
         ws->m_nWorldMemSize = 0x63d400;
-        u8* mem = static_cast<u8*>(FUN_002bc730(GetMainHeap(), ws->m_nWorldMemSize));
+        u8* mem = static_cast<u8*>(HeapAlloc(GetMainHeap(), ws->m_nWorldMemSize));
         ws->m_pWorldMem = mem;
         ws->m_270 = 0;
         ws->m_quads[0].m_pData = mem + 0x561400;
@@ -3444,7 +3444,7 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
                         endTag->m_data0 = 0;
                         endTag->m_data1 = 0;
                         endTag->m_data2 = 0;
-                        void* block = FUN_002bc730(D_006F3DB8, static_cast<s32>(allocSize));
+                        void* block = HeapAlloc(D_006F3DB8, static_cast<s32>(allocSize));
                         modelEntry->m_pCachedBlock = block;
                         void* heap = GetMainHeap();
                         s32 used = FUN_002bb8f0(heap, block);
@@ -3583,7 +3583,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
                 tail->m_data1 = 0;
                 tail->m_data2 = 0;
 
-                void* block = FUN_002bc730(&D_006F3DB8, allocSize);
+                void* block = HeapAlloc(&D_006F3DB8, allocSize);
                 modelEntry->m_pCachedBlock = block;
                 void* heap = GetMainHeap();
                 s32 used = FUN_002bb8f0(heap, block);

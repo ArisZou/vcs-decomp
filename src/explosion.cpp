@@ -48,7 +48,7 @@ void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
 void FUN_002792c0(s32 type, s32 entityType, CEntity* entity, CEntity* criminal, s32 time);
 s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* outWaterLevel);
 void FUN_002bd6f0(void* fireMgr, const CVectorPad& pos, f32 size, u8 propagation);
-void FUN_001e9040(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e);
+void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001e9040");
 void FUN_001e9078(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 b);
 void FUN_001ebd28(f32 fPower, f32 fSize, const CVectorPad& vecPos);
 void FUN_00192760(f32 radius, f32 power, const CVectorPad* pos, CEntity* creator, s32 bProcessRemote, s32 unk, s32 soundType);
@@ -452,7 +452,7 @@ void CExplosion::Update() {
                         point1.z += 2.0f;
                         CColPoint colPoint;
                         CEntity* pEnt = NULL;
-                        if (FUN_001921a0(-1000.0f, point1, &colPoint, &pEnt,
+                        if (CWorld_ProcessVerticalLine(-1000.0f, point1, &colPoint, &pEnt,
                                          1, 0, 0, 0, 1) != 0) {
                             explosion.m_fZshift = colPoint.m_vecPosition.z;
                         } else {
@@ -489,7 +489,7 @@ void CExplosion::Update() {
                     GetRandomNumber();
                     for (s32 j = 0; j < 4; j++) {
                         CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
-                        FUN_001e9040(0.0f, 0x39, &p, &zeroVel, 0, 0, 0, 0, 0);
+                        CParticle_AddParticle(0.0f, 0x39, &p, &zeroVel, 0, 0, 0, 0, 0);
                     }
                 }
                 if (explosion.m_nActiveCounter == 7) {

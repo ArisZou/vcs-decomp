@@ -52,7 +52,7 @@ extern "C" {
     void FUN_003f3c30(void);
     void FUN_003f40b0(f32 a);
     void FUN_001a7660(const char* src, u16* dst);
-    void FUN_003f3d10(void* s, s32 a, s32 b);
+    void Font_PrintString(void* s, s32 a, s32 b) __asm__("FUN_003f3d10");
 
     void FUN_00284390(void);
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
@@ -219,13 +219,13 @@ extern "C" void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d) {
     FUN_003f40b0(0.75f);
     u16 buf[512];
     FUN_001a7660(d, buf);
-    FUN_003f3d10(buf, 8, 8);
+    Font_PrintString(buf, 8, 8);
 }
 
 extern "C" void FUN_00106d70(const char* d, s32 x, s32 y) {
     u16 buf[512];
     FUN_001a7660(d, buf);
-    FUN_003f3d10(buf, x, y);
+    Font_PrintString(buf, x, y);
 }
 
 __asm__(".balign 8\n");

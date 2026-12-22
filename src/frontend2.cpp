@@ -340,7 +340,7 @@ s32 FUN_00125f78(void* p);
 void FUN_00122cc0(void* a, void* b, s32 c);
 u64 FUN_00121688(void* a, void* b, u64 c, u64 d, s32 e, void* f);
 u8 FUN_00179578(void* a, void* b);
-void FUN_0036d4f8(void* a, void* b);
+void CleanUpOldReference(void* a, void* b) __asm__("FUN_0036d4f8");
 void CWorld_Remove(void* a, s32 b) __asm__("FUN_0018fa50");
 void FUN_00196940(void* a);
 s32 FUN_0045d41c(const char* a, const char* b);
@@ -370,7 +370,7 @@ void SetMoveState(void* ent, s32 a) __asm__("FUN_001ef918");
 void* CMenuManager_GetInstance() __asm__("FUN_00471400");
 s32 FUN_003b5130(CMenuManager* self);
 void* FUN_003b5ba8(CMenuManager* self);
-f32 FUN_00196778(f32 x, f32 y);
+f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
 void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScript* script,
                                              CVehicle* veh, s32 skipModelOffset)
     __asm__("FUN_003d0c80");
@@ -397,7 +397,7 @@ void FUN_0043b580(CVehicle* veh);
 s32 FUN_003da360(f32 x, f32 y, f32 z, f32 angle, s32 modelId, s32 color1, s32 color2,
                  u8 forceSpawn, u8 alarm, u8 doorlock, u16 minDelay, u16 maxDelay);
 
-void* FUN_003e68e0(s32 size);
+void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
 CVehicle* FUN_0019c200(void* mem, s32 model, s32 createdBy);
 CVehicle* FUN_00335298(void* mem, s32 model, s32 createdBy);
 CVehicle* FUN_0024ebc8(void* mem, s32 model, s32 createdBy);
@@ -2086,10 +2086,10 @@ void FrontendEffect_Destroy(FrontendEffect* self, u64 flags)
 void FrontendEffect_Destroy(FrontendEffect* self, u64 flags) {
     self->m_pVtable08 = reinterpret_cast<void**>(D_00491718);
     if (self->m_pEntity != NULL) {
-        FUN_0036d4f8(self->m_pEntity, reinterpret_cast<void*>(&self->m_pEntity));
+        CleanUpOldReference(self->m_pEntity, reinterpret_cast<void*>(&self->m_pEntity));
     }
     if (self->m_pField1C != NULL) {
-        FUN_0036d4f8(self->m_pField1C, reinterpret_cast<void*>(&self->m_pField1C));
+        CleanUpOldReference(self->m_pField1C, reinterpret_cast<void*>(&self->m_pField1C));
     }
     self->m_nFlags50 &= ~0x8000000000ULL;
     self->m_fTimer20 = 90000000.0f;
@@ -2261,7 +2261,7 @@ u32 FrontendEffect_TestCollision(FrontendEffect* self, FrontendEffect* other, u3
             CEntity* otherEntity = other->m_pEntity;
             if (self->m_pEntity != otherEntity) {
                 if (self->m_pEntity != NULL) {
-                    FUN_0036d4f8(self->m_pEntity,
+                    CleanUpOldReference(self->m_pEntity,
                                  reinterpret_cast<void*>(&self->m_pEntity));
                 }
                 ((RefreshEffectFn)self->m_pVtable08[0x20 / 4])(self);
@@ -2304,7 +2304,7 @@ void FrontendEffect_Clear(FrontendEffect* self) {
         }
     }
     if (self->m_pField1C != NULL) {
-        FUN_0036d4f8(self->m_pField1C,
+        CleanUpOldReference(self->m_pField1C,
                      reinterpret_cast<void*>(&self->m_pField1C));
     }
     self->m_pField1C = NULL;
@@ -2415,13 +2415,13 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
     CVehicle* veh;
 
     if (CModelInfo::IsBoatModel(model)) {
-        veh = FUN_0019c200(FUN_003e68e0(0x4A0), model, 2);
+        veh = FUN_0019c200(CVehicle_NewFromPool(0x4A0), model, 2);
 
         f32 x = params[1].f;
         f32 y = params[2].f;
         f32 z = params[3].f;
         if (z == -100.0f || z <= -250.0f) {
-            z = FUN_00196778(x, y);
+            z = CWorld_FindGroundZForCoord(x, y);
         }
         z += veh->GetDistanceFromCentreOfMassToBaseOfModel();
 
@@ -2446,26 +2446,26 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
         CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     } else {
         if (CModelInfo::IsPlaneModel(model)) {
-            veh = FUN_00335298(FUN_003e68e0(0x6C0), model, 2);
+            veh = FUN_00335298(CVehicle_NewFromPool(0x6C0), model, 2);
             reinterpret_cast<CBike*>(veh)->BikeFlags64() |= 0x200000000ULL;
         } else if (CModelInfo::IsBmxModel(model)) {
-            veh = FUN_0024ebc8(FUN_003e68e0(0x6F0), model, 2);
+            veh = FUN_0024ebc8(CVehicle_NewFromPool(0x6F0), model, 2);
             reinterpret_cast<CBike*>(veh)->BikeFlags64() |= 0x200000000ULL;
         } else if (CModelInfo::IsHeliModel(model)) {
-            veh = FUN_00401b58(FUN_003e68e0(0x860), model, 2);
+            veh = FUN_00401b58(CVehicle_NewFromPool(0x860), model, 2);
         } else if (CModelInfo::IsTrainModel(model)) {
-            veh = FUN_002e62e8(FUN_003e68e0(0x8C0), model, 2);
+            veh = FUN_002e62e8(CVehicle_NewFromPool(0x8C0), model, 2);
         } else if (CModelInfo::IsBikeModel(model)) {
-            veh = FUN_003f4c68(FUN_003e68e0(0x8B0), model, 2);
+            veh = FUN_003f4c68(CVehicle_NewFromPool(0x8B0), model, 2);
         } else {
-            veh = FUN_001337f0(FUN_003e68e0(0x820), model, 2, 1);
+            veh = FUN_001337f0(CVehicle_NewFromPool(0x820), model, 2, 1);
         }
 
         f32 x = D_0050DEFC[0].f;
         f32 y = D_0050DEFC[1].f;
         f32 z = D_0050DEFC[2].f;
         if (z == -100.0f || z <= -250.0f) {
-            z = FUN_00196778(x, y);
+            z = CWorld_FindGroundZForCoord(x, y);
         }
         z += veh->GetDistanceFromCentreOfMassToBaseOfModel();
 
@@ -2539,7 +2539,7 @@ u64 CRunningScript_CarGotoCoordinates(CRunningScript* script) {
     f32 y = params[2].f;
     f32 z = params[3].f;
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     z += veh->GetDistanceFromCentreOfMassToBaseOfModel();
     CVectorPad target(x, y, z);
@@ -2708,7 +2708,7 @@ u64 CRunningScript_SetCarCoordinates(CRunningScript* script) {
     f32 y = params[2].f;
     f32 z = params[3].f;
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     CRunningScript_SetCarCoordinatesInternal(x, y, z, script, veh, 0);
     return 0;
@@ -2728,7 +2728,7 @@ u64 CRunningScript_SetCarCoordinatesNoOffset(CRunningScript* script) {
     f32 y = params[2].f;
     f32 z = params[3].f;
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     CRunningScript_SetCarCoordinatesInternal(x, y, z, script, veh, 1);
     return 0;

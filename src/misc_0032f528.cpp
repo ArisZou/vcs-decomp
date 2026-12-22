@@ -40,7 +40,7 @@ extern "C" {
     void FUN_0038e368(void*, s32);
     void FUN_0038e778(void*);
     s32 FUN_00110e78(void*, void*);
-    void* FUN_002bc730(void*, s32);
+    void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_0038f5c0(void*, CNetMarkerId, void*);
     CNet3dMarkerState* FUN_0038e9f8(void*, CNetMarkerId, s32);
     CNet3dMarkerState* FUN_0038e928(void*, CNetMarkerId);
@@ -231,7 +231,7 @@ extern "C" void* FUN_00330a38(void* self, void* arg) {
     *(s32*)((u8*)self + 0x88) = FUN_00110e78(gRadar, arg);
     FUN_0038e350(self);
     CNetMarkerId id = *(CNetMarkerId*)((u8*)self + 0xA);
-    CNet3dMarkerState* state = (CNet3dMarkerState*)FUN_002bc730(D_007094E8, 0x40);
+    CNet3dMarkerState* state = (CNet3dMarkerState*)HeapAlloc(D_007094E8, 0x40);
     FUN_0038f5c0(self, id, FUN_00330898(state, &GetMarkers()[*(s32*)((u8*)self + 0x88)]));
     return self;
 }
@@ -285,7 +285,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_0032f528", FUN_00330d80);
 // Logic-verified against ee-gcc2.95.3
 extern "C" void FUN_00330ee8(void* self, CNetMarkerId* idPtr) {
     CNetMarkerId id = *idPtr;
-    CNet3dMarkerState* state = (CNet3dMarkerState*)FUN_002bc730(D_007094E8, 0x40);
+    CNet3dMarkerState* state = (CNet3dMarkerState*)HeapAlloc(D_007094E8, 0x40);
     FUN_0038f5c0(self, id, FUN_00330898(state, &GetMarkers()[*(s32*)((u8*)self + 0x88)]));
 }
 #else

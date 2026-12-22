@@ -90,7 +90,7 @@ CEmpireHudNetObject* EmpireHudNetObject_InitWithSource(CEmpireHudNetObject* self
     self->m_pHudObject = EmpireHudObject_Init(hudObject, self);
     FUN_00103290(self);
     CNetMarkerId markerId = self->m_markerId0A;
-    void* mem = FUN_002bc730(D_007094E8, sizeof(CEmpireHudNetState));
+    void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));
     CEmpireHudNetState* state = EmpireHudNetState_Init(static_cast<CEmpireHudNetState*>(mem), source);
     FUN_0038f5c0(self, markerId, state);
     return self;
@@ -143,11 +143,11 @@ void EmpireHudNetObject_ProcessNetworkEvent(CEmpireHudNetObject* self, u32 sende
             self->m_nUnk04 = outBuf[0];
             unk78 = self->m_pUnk78;
         }
-        void* vehicle = FUN_003e68e0(0x6F0);
+        void* vehicle = CVehicle_NewFromPool(0x6F0);
         FUN_0024ebc8(vehicle, self->m_pHudObject->m_nModelIndex, unk78->m_nUnk28C);
         const CEmpireHudNetSource* source = self->m_pNetSource;
         CNetMarkerId id = self->m_markerId0A;
-        void* mem = FUN_002bc730(D_007094E8, sizeof(CEmpireHudNetState));
+        void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));
         CEmpireHudNetState* state = EmpireHudNetState_Init(static_cast<CEmpireHudNetState*>(mem), source);
         FUN_0038f5c0(self, id, state);
     }
@@ -172,7 +172,7 @@ void EmpireHudNetObject_SetMarker(CEmpireHudNetObject* self, CNetMarkerId* marke
         }
     } else {
         CNetMarkerId id = *markerId;
-        void* mem = FUN_002bc730(D_007094E8, sizeof(CEmpireHudNetState));
+        void* mem = HeapAlloc(D_007094E8, sizeof(CEmpireHudNetState));
         CEmpireHudNetState* state = EmpireHudNetState_Init(static_cast<CEmpireHudNetState*>(mem), self->m_pNetSource);
         FUN_0038f5c0(self, id, state);
     }
@@ -510,13 +510,13 @@ void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) {
     FUN_003f43b8(1, &entry->m_cUnk1C);
     FUN_003f4450(1, &entry->m_cUnk18);
     FUN_003f4050(&rect);
-    FUN_003f3d10(const_cast<void*>(static_cast<const void*>(D_00499158)), 0, 0);
+    Font_PrintString(const_cast<void*>(static_cast<const void*>(D_00499158)), 0, 0);
 
     for (EmpireHudSubEntry* sub = entry->m_pSubBegin; sub != entry->m_pSubEnd; sub++) {
         Font_SetStyle(sub->m_nUnk18);
         FUN_003f40b0(sub->m_fUnk1C);
         Font_SetColor(&sub->m_cUnk20);
-        FUN_003f41e0(sub->m_nUnk14);
+        Font_SetJustify(sub->m_nUnk14);
         FUN_00175408(
             static_cast<s32>(static_cast<f32>(entry->m_nX) * self->m_fScaleX),
             static_cast<s32>(static_cast<f32>(entry->m_nY) * self->m_fScaleY),
@@ -589,7 +589,7 @@ void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, E
             gTextObject = CText_Construct(AllocMemory(0x1388));
         }
         void* text = Text_Get(gTextObject, sub->m_pStr04);
-        FUN_003f3d10(text, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
+        Font_PrintString(text, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
     } else {
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(0x1388));
@@ -597,7 +597,7 @@ void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, E
         void* text = Text_Get(gTextObject, sub->m_pStr04);
         u16 buf[256];
         EmpireHudList_FormatText(self, text, buf, sub);
-        FUN_003f3d10(buf, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
+        Font_PrintString(buf, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
     }
 }
 #else
@@ -966,7 +966,7 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         s32 file = FUN_002206f0(static_cast<char*>(str.m_pData));
         s32 size = FUN_00220750(file);
         FUN_003cc030(size);
-        void* buf = FUN_002bc730(D_0051F420, size);
+        void* buf = HeapAlloc(D_0051F420, size);
         FUN_00220778(file, buf, size);
         FUN_00220710(file);
         FUN_003a5f60(buf, txdSlot);

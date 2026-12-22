@@ -17,7 +17,7 @@ void* FUN_003e29f8(void*, s32, s32);
 void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
 void Font_SetStyle(u16) __asm__("FUN_003f4000");
 void* FUN_003f4040(void);
-void FUN_003f41e0(u32);
+void Font_SetJustify(u32) __asm__("FUN_003f41e0");
 void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
 void FUN_00405210(void*, void*);
@@ -64,7 +64,7 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
     FXString str;
     FUN_004710f8(&str, &self->m_pItemsBegin[self->m_nSelected]);
     Font_SetStyle(self->m_nUnk68);
-    FUN_003f41e0(1 << (self->m_nFlagMask & 0x1F));
+    Font_SetJustify(1 << (self->m_nFlagMask & 0x1F));
     f32 rect[4];
     Rect_Set((f32)self->m_x, (f32)self->m_y,
                  (f32)self->m_x + (f32)self->m_w,

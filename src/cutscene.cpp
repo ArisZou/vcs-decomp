@@ -37,7 +37,7 @@ extern "C" {
     s32 FUN_001a7c50(const char* name, s32* outModelId);
     void FUN_00194ec8(f32 radius, s32 modelId, CVector* pos, s32, s16* outCount, s32 maxCount, CEntity** outEntities, s32, s32);
     void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
-    void FUN_0036d4f8(CEntity* ent, CEntity** ref);
+    void CleanUpOldReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d4f8");
     void FUN_003b0fe8(s32 arg);
     void FUN_003cbd78(void);
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
@@ -47,7 +47,7 @@ extern "C" {
     void FUN_00272a00(s32 handle, s32 pos);
     void FUN_00272a78(s32 handle, void* buf, s32 size);
     void FUN_002729a8(s32 handle, s32 flag);
-    void* FUN_002bc730(void* heap, s32 size);
+    void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
     void* FUN_00324a50(void* hdr, void* buf, s32 flag);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -657,7 +657,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
     if (size != 0) {
         s32 byteSize = size << 11;
         FUN_003cc030(byteSize);
-        void* buf = FUN_002bc730(D_0051F420, byteSize);
+        void* buf = HeapAlloc(D_0051F420, byteSize);
         FUN_00272a78(handle, buf, byteSize);
 
         CutsceneStreamHeader header;
@@ -689,7 +689,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         FUN_001791d8(fd, offset << 11, 0);
         s32 camSize = size << 11;
         FUN_003cc030(camSize);
-        void* buf = FUN_002bc730(D_0051F420, camSize);
+        void* buf = HeapAlloc(D_0051F420, camSize);
         FUN_001791a8(fd, buf, camSize);
 
         CutsceneStreamHeader header;
@@ -789,7 +789,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     for (s32 i = 0; i < mgr->m_numRemovedEntities; i++) {
         CEntity*& entity = mgr->m_pData->m_aRemovedEntities[i];
         if (entity != NULL) {
-            FUN_0036d4f8(entity, &entity);
+            CleanUpOldReference(entity, &entity);
             entity->m_bUsesCollision = 1;
         }
     }

@@ -292,7 +292,7 @@ extern "C" {
     void FUN_001cece8(void*, u32, u32, u32, s32, s32);
     void FUN_001ced88(void*, u8, u8, u8);
     void FUN_001d7940(f32, CPed*, CEntity*, s32, s32, s32, s32);
-    void FUN_001e9040(f32, s32, void*, void*, s32, void*, s32, s32, s32);
+    void CParticle_AddParticle(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9040");
     void FUN_001e9078(f32, s32, void*, void*, s32, void*, s32, s32, s32);
     void FUN_001f3060(void*);
     s32 FUN_001fbbf0(void*, void*);
@@ -313,7 +313,7 @@ extern "C" {
     void FUN_002c01f8(void*, void*, void*);
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     void* FUN_00265880(void);
-    s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
+    s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
     void FUN_00283908(void*, s16, u32);
     void FUN_002839d0(f32, f32, f32, void*, s32, s32);
     void* GetPad(s32) __asm__("FUN_002852a8");
@@ -342,13 +342,13 @@ extern "C" {
     void FUN_002fc1f0(void);
     void FUN_002fc2e8(s32, void*, s32);
     void FUN_00300818(CPed*, CBoat*, s16, s32);
-    void FUN_003021c0(CPed*);
+    void QuitEnteringCar(CPed*) __asm__("FUN_003021c0");
     void FUN_00303800(CVectorPad* out, CBoat* boat, u32 component, s32 unk);
     void FUN_00307550(CPed*, CPed*);
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
     s32 FUN_00346898(CBoat*, s32);
     void FUN_00346a10(void*, void*, void*);
-    void FUN_00347d20(f32, f32, f32, void*);
+    void CPhysical_ApplyMoveForce(f32, f32, f32, void*) __asm__("FUN_00347d20");
     void FUN_00347e78(f32, f32, f32, f32, f32, f32, void*);
     void FUN_00348988(void*);
     void FUN_00356288(f32, f32, f32, void*);
@@ -2904,11 +2904,11 @@ void CBoat::ProcessControl() {
         if (m_nModelIndex == 0x116 && m_matrix.at.z < -0.5f &&
             fabsf_ps2(m_vecFrictionMoveSpeed.x) < 0.2f &&
             fabsf_ps2(m_vecFrictionMoveSpeed.y) < 0.2f) {
-            FUN_00347d20(buoyancyImpulse.x * 0.03f,
+            CPhysical_ApplyMoveForce(buoyancyImpulse.x * 0.03f,
                          buoyancyImpulse.y * 0.03f,
                          buoyancyImpulse.z * 0.03f, this);
         } else {
-            FUN_00347d20(buoyancyImpulse.x, buoyancyImpulse.y,
+            CPhysical_ApplyMoveForce(buoyancyImpulse.x, buoyancyImpulse.y,
                          buoyancyImpulse.z, this);
         }
         if (separateTurnForce) {
@@ -2945,7 +2945,7 @@ void CBoat::ProcessControl() {
                                    m_vecFrictionMoveSpeed.y * m_matrix.up.y +
                                    m_vecFrictionMoveSpeed.z * m_matrix.up.z) *
                                   m_fTurnMass * -0.5f;
-                FUN_00347d20(moveImpulse * m_matrix.up.x,
+                CPhysical_ApplyMoveForce(moveImpulse * m_matrix.up.x,
                              moveImpulse * m_matrix.up.y,
                              moveImpulse * m_matrix.up.z, this);
                 if (m_fSkimmerThingTimer == 0.0f) {
@@ -2977,7 +2977,7 @@ void CBoat::ProcessControl() {
             if (limit < impulse) {
                 impulse = limit;
             }
-            FUN_00347d20(impulse * m_matrix.at.x,
+            CPhysical_ApplyMoveForce(impulse * m_matrix.at.x,
                          impulse * m_matrix.at.y,
                          impulse * m_matrix.at.z, this);
             f32 offset = boatHandling->m_fAqPlaneOffset;
@@ -3042,7 +3042,7 @@ void CBoat::ProcessControl() {
                 f32 steerSin = GameSin(-m_fSteerAngle * steerFactor);
                 f32 steerCos = GameCos(-m_fSteerAngle * steerFactor);
                 f32 waterLevel = 0.0f;
-                FUN_0026ee50(propellerWorld.x, propellerWorld.y, propellerWorld.z, &waterLevel, 1);
+                CWaterLevel_GetWaterLevel(propellerWorld.x, propellerWorld.y, propellerWorld.z, &waterLevel, 1);
 
                 if (waterLevel <= propellerWorld.z - 0.5f) {
                     bPropellerInWater = false;
@@ -3129,7 +3129,7 @@ void CBoat::ProcessControl() {
 
                         if (forceZ > 0.8f) {
                             f32 groundZ = 0.0f;
-                            s32 hit = FUN_0026ee50(m_matrix.pos.x, m_matrix.pos.y,
+                            s32 hit = CWaterLevel_GetWaterLevel(m_matrix.pos.x, m_matrix.pos.y,
                                                    m_matrix.pos.z, &groundZ, 0);
                             if (hit == 0 || groundZ <= m_matrix.pos.z) {
                                 forceX *= D_00486494;
@@ -3142,11 +3142,11 @@ void CBoat::ProcessControl() {
 
                         if (!onLand) {
                             if (m_fGasPedal < 0.0f) {
-                                FUN_00347d20(ms_fTimeStep * -forceX,
+                                CPhysical_ApplyMoveForce(ms_fTimeStep * -forceX,
                                              ms_fTimeStep * -forceY,
                                              ms_fTimeStep * -forceZ, this);
                             } else {
-                                FUN_00347d20(ms_fTimeStep * forceX,
+                                CPhysical_ApplyMoveForce(ms_fTimeStep * forceX,
                                              ms_fTimeStep * forceY,
                                              ms_fTimeStep * forceZ, this);
                             }
@@ -3185,7 +3185,7 @@ void CBoat::ProcessControl() {
                             if (forceZ < 0.0f) {
                                 forceZ = 0.0f;
                             }
-                            FUN_00347d20(ms_fTimeStep * forceX,
+                            CPhysical_ApplyMoveForce(ms_fTimeStep * forceX,
                                          ms_fTimeStep * forceY,
                                          ms_fTimeStep * forceZ, this);
                         }
@@ -3250,7 +3250,7 @@ void CBoat::ProcessControl() {
                         f32 slowX = m_matrix.right.x * rightForce * propellerDepth;
                         f32 slowY = m_matrix.right.y * rightForce * propellerDepth;
                         f32 slowZ = m_matrix.right.z * rightForce * propellerDepth;
-                        FUN_00347d20(ms_fTimeStep * slowX,
+                        CPhysical_ApplyMoveForce(ms_fTimeStep * slowX,
                                      ms_fTimeStep * slowY,
                                      ms_fTimeStep * slowZ, this);
                         FUN_00347e78(ms_fTimeStep * slowX,
@@ -3278,7 +3278,7 @@ void CBoat::ProcessControl() {
                             m_fVolumeUnderWater * dotRight * ms_fTimeStep);
             f32 dirX = rightX + 0.3f * m_matrix.up.x;
             f32 dirY = rightY + 0.3f * rightX;
-            FUN_00347d20(impulse * dirX, impulse * dirY, 0.0f, this);
+            CPhysical_ApplyMoveForce(impulse * dirX, impulse * dirY, 0.0f, this);
         }
 
         if (m_nEntityStatus == STATUS_PLAYER) {
@@ -3289,7 +3289,7 @@ void CBoat::ProcessControl() {
                 if (forwardSpeed > 0.0f) {
                     f32 impulse = -handling->m_fSuspensionLowerLimit * forwardSpeed *
                                   m_fMass * 0.1f * m_fVolumeUnderWater * ms_fTimeStep;
-                    FUN_00347d20(impulse * m_matrix.up.x,
+                    CPhysical_ApplyMoveForce(impulse * m_matrix.up.x,
                                  impulse * m_matrix.up.y,
                                  impulse * m_matrix.up.z, this);
                 }
@@ -3403,7 +3403,7 @@ void CBoat::ProcessControl() {
             splashDir.z = fwdSpeed2D * 0.25f;
             splashDir.pad = 0.0f;
             f32 waterZ = 0.0f;
-            FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 1);
+            CWaterLevel_GetWaterLevel(splashPos.x, splashPos.y, splashPos.z, &waterZ, 1);
             splashPos.z = waterZ;
             FUN_00228f38(0.0f, 7, &splashPos, &splashDir, 0x41, &splashColor, 1);
             volume = m_fVolumeUnderWater;
@@ -3740,7 +3740,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     if (fireTime != 0 && m_snTimeInMilliseconds >= fireTime) {
         CVectorPad firePos = m_matrix.pos;
         f32 groundZ = 0.0f;
-        if (FUN_0026ee50(firePos.x, firePos.y, firePos.z, &groundZ, 0) != 0) {
+        if (CWaterLevel_GetWaterLevel(firePos.x, firePos.y, firePos.z, &groundZ, 0) != 0) {
             firePos.z = groundZ;
         }
         if (firePos.z != 0.0f) {
@@ -3761,7 +3761,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     if (splashTime != 0 && m_snTimeInMilliseconds >= splashTime) {
         CVectorPad splashPos = m_matrix.pos;
         f32 waterZ = 0.0f;
-        if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
+        if (CWaterLevel_GetWaterLevel(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
             splashPos.z = waterZ;
         }
         if (splashPos.z >= 0.0f) {
@@ -3885,7 +3885,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                 FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
                 targetPed = m_pDriver;
             } else {
-                FUN_003021c0(ped);
+                QuitEnteringCar(ped);
             }
             goto tail;
         }
@@ -3916,7 +3916,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                 targetPed = m_pDriver;
                 m_nGettingInFlags = -1;
             } else {
-                FUN_003021c0(ped);
+                QuitEnteringCar(ped);
             }
             goto tail;
         }
@@ -3959,7 +3959,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                 targetPed = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
                 m_nGettingInFlags = -1;
             } else {
-                FUN_003021c0(ped);
+                QuitEnteringCar(ped);
             }
             goto tail;
         }
@@ -4259,7 +4259,7 @@ bool CBoat::IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) {
         }
         groundZ = colPoint.m_vecPosition.z;
     } else {
-        FUN_0026ee50(doorPos.x, doorPos.y, doorPos.z, &groundZ, 0);
+        CWaterLevel_GetWaterLevel(doorPos.x, doorPos.y, doorPos.z, &groundZ, 0);
     }
 
     if (roofZ != 0.0f && roofZ < groundZ) {
@@ -4405,14 +4405,14 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
             flameVel.y = 0.0f;
             flameVel.z = RandFloat01() * 0.07875f + 0.01125f;
             flameVel.pad = 0.0f;
-            FUN_001e9040(0.9f, 0x1B, &smokePos, &flameVel, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0.9f, 0x1B, &smokePos, &flameVel, 0, 0, 0, 0, 0);
 
             CVectorPad smokePos2 = smokePos;
             smokePos2.x += RandFloat01() * 1.125f - 0.5625f;
             smokePos2.y += RandFloat01() * 1.125f - 0.5625f;
             smokePos2.z += RandFloat01() * 1.6875f + 0.5625f;
             CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
-            FUN_001e9040(0.0f, 0x38, &smokePos2, &zeroVel, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0.0f, 0x38, &smokePos2, &zeroVel, 0, 0, 0, 0, 0);
 
             m_fDamage += static_cast<f32>(FloatToInt(ms_fTimeStep * 20.0f));
             if (m_fDamage > 5000.0f) {
@@ -4428,13 +4428,13 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
 
         if (speedSq < 0.25f &&
             ((static_cast<u64>(m_nRandomSeed) + static_cast<u32>(m_FrameCounter)) & 1) != 0) {
-            FUN_001e9040(0.0f, 0x21, &smokePos, &smokeDir, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0.0f, 0x21, &smokePos, &smokeDir, 0, 0, 0, 0, 0);
         }
         if (speedSq < 0.25f && m_fHealth <= 390.0f) {
             smokeDir.x *= 1.25f;
             smokeDir.y *= 1.25f;
             smokeDir.z *= 1.25f;
-            FUN_001e9040(0.0f, 0x37, &smokePos, &smokeDir, 0, 0, 0, 0, 0);
+            CParticle_AddParticle(0.0f, 0x37, &smokePos, &smokeDir, 0, 0, 0, 0, 0);
         }
     }
 }

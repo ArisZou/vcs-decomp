@@ -79,7 +79,7 @@ extern "C" {
     void FUN_001152e8(void* unk, s32 a, void* b);
     void FUN_002bd1a8(void* ptr);
     void FUN_002be8d0(void* ptr);
-    void FUN_0036d4f8(void* ptr, void* ref);
+    void CleanUpOldReference(void* ptr, void* ref) __asm__("FUN_0036d4f8");
     void* FUN_0047ed00(void* pool);
     void FUN_0047eda0(void* pool, void* ptr);
     void FUN_003c2730(void* self, u32 modelIndex);
@@ -89,7 +89,7 @@ extern "C" {
     void FUN_003ef910(void* self, void* attacker);
     void FUN_003f3918(void* self, void* drv);
     void FUN_003f3978(void* self, s32 idx, void* ped);
-    void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void FUN_00347e78(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys);
     void* FUN_0024a430(void);
     void* FUN_0024a2d0(void);
@@ -157,7 +157,7 @@ extern "C" {
     u8 FUN_001fbbf0(void* ped, f32* dir);
     void FUN_001d7940(f32 dmg, void* ped, void* src, s32 type, s32 a, u8 b, s32 c);
     s32 FUN_003c4318(void* ent);
-    void FUN_001e9040(f32 a, s32 b, f32* c, f32* d, s32 e, s32 f, s32 g, s32 h, s32 i);
+    void CParticle_AddParticle(f32 a, s32 b, f32* c, f32* d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
     void FUN_0034ac70(void* phys, void* col, f32* out);
     void FUN_002fa7e0(f32 a, f32 b, void* mgr, void* v1, void* v2, s32 c, s32 d);
     void FUN_00120c40(void* atomic, void* cb);
@@ -165,8 +165,8 @@ extern "C" {
     void FUN_0036ed60(void* rwObj, s32 alpha);
     s32 CWorld_ProcessLineOfSight(const CVectorPad* a, const CVectorPad* b, CColPoint* c, CEntity** d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_001908c0");
     void SetPedObjective(void* ped, s32 obj, void* veh) __asm__("FUN_003bb670");
-    s32 FUN_001921a0(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
-    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* out, s32 a);
+    s32 CWorld_ProcessVerticalLine(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_001921a0");
+    s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* out, s32 a) __asm__("FUN_0026ee50");
     f32 FUN_001ce738(f32 a, f32 b, void* c, s32 d, s32 e);
     void FUN_001e9078(f32 a, s32 b, f32* c, f32* d, s32 e, void* f, s32 g, s32 h, s32 i);
     void FUN_002379e0(void* ped, s32 a);
@@ -180,7 +180,7 @@ extern "C" {
     void FUN_002fd098(void* anim, void* ped);
     void FUN_002a9030(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
     void FUN_003ef018(void* self, void* ped, void* target, void** out1, void** out2);
-    void FUN_003021c0(void* ped);
+    void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_00327478(void* a, void* b);
     void FUN_00300818(void* ped, void* veh, u16 door, s32 a);
     s32 FUN_0020c320(void* ped);
@@ -877,7 +877,7 @@ void CVehicle::ProcessWheel(f32 thrust, f32 brake, f32 adhesion,
     f32 imp1 = len1 * m_fMass;
     f32 imp2 = len2 * (1.0f / (1.0f / m_fMass + (cx * cx + cy * cy + cz * cz) / m_fTurnMass));
 
-    ApplyMoveForce(imp1 * vx, imp1 * vy, imp1 * vz);
+    CPhysical_ApplyMoveForce(imp1 * vx, imp1 * vy, imp1 * vz);
     ApplyTurnForce(imp2 * vx2, imp2 * vy2, imp2 * vz2,
                    wheelContactPoint.x, wheelContactPoint.y, wheelContactPoint.z);
 }
@@ -1025,7 +1025,7 @@ void CVehicle::ProcessBikeWheel(f32 thrust, f32 brake, f32 adhesion, f32 destabT
     f32 len = CVectorSqrt(velocitySq);
     f32 imp1 = len * m_fMass;
     f32 imp2 = len * (1.0f / (1.0f / m_fMass + (cx * cx + cy * cy + cz * cz) / m_fTurnMass));
-    ApplyMoveForce(imp1 * nx, imp1 * ny, imp1 * nz);
+    CPhysical_ApplyMoveForce(imp1 * nx, imp1 * ny, imp1 * nz);
     f32 r0 = m_matrix.right.x, r1 = m_matrix.right.y, r2 = m_matrix.right.z;
     f32 px = wheelContactPoint.x, py = wheelContactPoint.y, pz = wheelContactPoint.z;
     f32 d1 = px * r0 + py * r1 + pz * r2;
@@ -1439,7 +1439,7 @@ void CVehicle::SetDriverWithFreebies(CPed* driver) {
     }
     if (m_vehType == 6 || m_vehType == 8) {
         f32 force = driver->m_fMass * -0.02f;
-        ApplyMoveForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z);
+        CPhysical_ApplyMoveForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z);
     } else {
         ApplyTurnForce(0.0f, 0.0f, driver->m_fMass * -0.02f,
                        driver->m_matrix.pos.x - m_matrix.pos.x,
@@ -2373,7 +2373,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         ApplyTurnForce(m_matrix.right.x * turnImpulse, m_matrix.right.y * turnImpulse, m_matrix.right.z * turnImpulse,
                        m_matrix.up.x * -4.0f, m_matrix.up.y * -4.0f, m_matrix.up.z * -4.0f);
         f32 impulse = sideSpeed * magic * 0.2f * m_fMass * CTimer::GetTimeStep();
-        ApplyMoveForce(m_matrix.right.x * impulse, m_matrix.right.y * impulse, m_matrix.right.z * impulse);
+        CPhysical_ApplyMoveForce(m_matrix.right.x * impulse, m_matrix.right.y * impulse, m_matrix.right.z * impulse);
         ApplyTurnForce(m_matrix.right.x * impulse, m_matrix.right.y * impulse, m_matrix.right.z * impulse,
                        m_matrix.at.x * 2.0f, m_matrix.at.y * 2.0f, m_matrix.at.z * 2.0f);
 
@@ -2392,7 +2392,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             GetFlyingHeightLimit(m_matrix.pos.z, 0, flightModel) > 0.0f) {
             lift = CTimer::GetTimeStep() * m_fMass * 0.0072f;
         }
-        ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
+        CPhysical_ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
         ApplyTurnForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z,
                        m_matrix.at.x * 2.0f + comX, m_matrix.at.y * 2.0f + comY, m_matrix.at.z * 2.0f + comZ);
         m_vecMoveSpeed.y *= PowF(0.9f, CTimer::GetTimeStep());
@@ -2447,7 +2447,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
 
         if (flightModel == 1) {
             f32 zForce = m_fMass * 0.004f * CTimer::GetTimeStep();
-            ApplyMoveForce(0.0f, 0.0f, zForce);
+            CPhysical_ApplyMoveForce(0.0f, 0.0f, zForce);
         }
 
         if (throttle == -9999.99f) {
@@ -2533,12 +2533,12 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         }
 
         f32 thrustImpulse = m_fMass * thrust * 0.008f * CTimer::GetTimeStep();
-        ApplyMoveForce(thrustDirX * thrustImpulse, thrustDirY * thrustImpulse, thrustDirZ * thrustImpulse);
+        CPhysical_ApplyMoveForce(thrustDirX * thrustImpulse, thrustDirY * thrustImpulse, thrustDirZ * thrustImpulse);
 
         f32 sideSpeed = -(vx * m_matrix.right.x + vy * m_matrix.right.y + vz * m_matrix.right.z);
         f32 sideDrag = flyingHandling->m_fSideSlip * sideSpeed * (sideSpeed < 0.0f ? -sideSpeed : sideSpeed) *
                        m_fMass * CTimer::GetTimeStep();
-        ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
+        CPhysical_ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
 
         f32 tx = m_vecMoveSpeed.x + m_vecMoveFriction.x;
         f32 ty = m_vecMoveSpeed.y + m_vecMoveFriction.y;
@@ -2622,7 +2622,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
             if (heightScale < 0.0f) heightScale = 0.0f;
             lift = heightScale * CTimer::GetTimeStep() * 0.008f * m_fMass;
         }
-        ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
+        CPhysical_ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
     } else if (flightModel == 2 || flightModel == 6 || flightModel == 8) {
         CAutomobile* automobile = static_cast<CAutomobile*>(this);
         f32 damping = PowF(flyingHandling->m_fMoveRes, CTimer::GetTimeStep());
@@ -2649,7 +2649,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 thrust = flyingHandling->m_fThrust * rev;
             }
             f32 thrustImpulse = m_fMass * thrust * CTimer::GetTimeStep();
-            ApplyMoveForce(thrustImpulse * m_matrix.up.x, thrustImpulse * m_matrix.up.y, thrustImpulse * m_matrix.up.z);
+            CPhysical_ApplyMoveForce(thrustImpulse * m_matrix.up.x, thrustImpulse * m_matrix.up.y, thrustImpulse * m_matrix.up.z);
 
             f32 dirX = m_matrix.at.x - m_matrix.up.x * 0.25f;
             f32 dirY = m_matrix.at.y - m_matrix.up.y * 0.25f;
@@ -2676,7 +2676,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 liftScale = hoverFactor;
             }
             f32 liftImpulse = (liftScale * 4.5f - dirSpeed * 0.75f) * 0.008f * m_fMass * CTimer::GetTimeStep();
-            ApplyMoveForce(dirX * liftImpulse, dirY * liftImpulse, dirZ * liftImpulse);
+            CPhysical_ApplyMoveForce(dirX * liftImpulse, dirY * liftImpulse, dirZ * liftImpulse);
         } else {
             f32 thrustDirX = m_matrix.at.x;
             f32 thrustDirY = m_matrix.at.y;
@@ -2710,7 +2710,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 }
             }
             f32 zDamp = (0.5f - m_vecFrictionMoveSpeed.z) * 0.008f * m_fMass * CTimer::GetTimeStep();
-            ApplyMoveForce(0.0f, 0.0f, zDamp);
+            CPhysical_ApplyMoveForce(0.0f, 0.0f, zDamp);
 
             f32 liftMag = (flyingHandling->m_fThrust * throttle + 0.45f) - flyingHandling->m_fThrustFallOff * dirSpeed;
             f32 h = GetFlyingHeightLimit(m_matrix.pos.z, 0, flightModel);
@@ -2718,7 +2718,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 liftMag *= (10.0f / (h + 10.0f));
             }
             f32 liftImpulse = liftMag * 0.008f * m_fMass * CTimer::GetTimeStep();
-            ApplyMoveForce(thrustDirX * liftImpulse, thrustDirY * liftImpulse, thrustDirZ * liftImpulse);
+            CPhysical_ApplyMoveForce(thrustDirX * liftImpulse, thrustDirY * liftImpulse, thrustDirZ * liftImpulse);
         }
 
         if (0.0f < m_matrix.at.z) {
@@ -2832,7 +2832,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         f32 sideSpeed = -(vx * m_matrix.right.x + vy * m_matrix.right.y + vz * m_matrix.right.z);
         f32 absSide = (sideSpeed < 0.0f) ? -sideSpeed : sideSpeed;
         f32 sideDrag = flyingHandling->m_fSideSlip * sideSpeed * absSide * m_fMass * CTimer::GetTimeStep();
-        ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
+        CPhysical_ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
 
         f32 yawBack = (flyingHandling->m_fYaw * steerLR + flyingHandling->m_fYawStab * sideSpeed * absSide) *
                       m_fTurnMass * CTimer::GetTimeStep();
@@ -3106,20 +3106,20 @@ s32 CVehicle::BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubl
                         u8 localDir = FUN_001fbbf0(entity, dir);
                         if (entF[0x216] == 0.0f) {
                             *reinterpret_cast<u32*>(reinterpret_cast<u8*>(entity) + 0x1c8) &= ~1u;
-                            FUN_00347d20(dir[0] * -5.0f, dir[1] * -5.0f, 5.0f, entity);
+                            CPhysical_ApplyMoveForce(dir[0] * -5.0f, dir[1] * -5.0f, 5.0f, entity);
                             FUN_001d7940(1000.0f, entity, this, 0x2b, 0, localDir, 0);
                             if (D_00489f80 != 0) {
                                 f32 vel[3] = { dir[0] * 0.01f, dir[1] * 0.01f, 0.01f };
                                 f32 pos[3] = { entF[0xc], entF[0xd], entF[0xe] };
                                 if (FUN_003c4318(entity) != 0) {
                                     for (s32 i = 0; i < 16; i++) {
-                                        FUN_001e9040(0.0f, 7, pos, vel, 0, 0, 0, 0, 0);
+                                        CParticle_AddParticle(0.0f, 7, pos, vel, 0, 0, 0, 0, 0);
                                     }
                                     f32 v1[3] = { 0.0f, 0.0f, 0.02f };
-                                    FUN_001e9040(0.1f, 0x51, pos, v1, 0, 0, 0, 0, 0);
+                                    CParticle_AddParticle(0.1f, 0x51, pos, v1, 0, 0, 0, 0, 0);
                                     f32 p2[3] = { pos[0], pos[1], pos[2] + 0.2f };
                                     f32 v2[3] = { 0.0f, 0.0f, -0.01f };
-                                    FUN_001e9040(0.1f, 0x51, p2, v2, 0, 0, 0, 0, 0);
+                                    CParticle_AddParticle(0.1f, 0x51, p2, v2, 0, 0, 0, 0, 0);
                                 }
                             }
                         }
@@ -3157,9 +3157,9 @@ s32 CVehicle::BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubl
                                         (tangY + self[0x51]) * 0.5f,
                                         (tangZ + self[0x52]) * 0.5f
                                     };
-                                    FUN_001e9040(0.0f, 1, colpos, sparkVel, 0, 0, 0, 0, 0);
+                                    CParticle_AddParticle(0.0f, 1, colpos, sparkVel, 0, 0, 0, 0, 0);
                                     f32 normVel[3] = { norm[0] * 0.1f, norm[1] * 0.1f, norm[2] * 0.1f };
-                                    FUN_001e9040(0.0f, 0, colpos, normVel, 0, 0, 0, 0, 0);
+                                    CParticle_AddParticle(0.0f, 0, colpos, normVel, 0, 0, 0, 0, 0);
                                 }
                                 if (self[0xd5] == 0.0f) {
                                     f32 rotorSpeed = self[0x1c0];
@@ -3405,7 +3405,7 @@ void CVehicle::HeliDustGenerate(f32 radius, f32 ground, CVehicle* heli, u32 rnd)
         if (i < 0x20 && i == ((CTimer::GetFrameCounter() & 7) << 2)) {
             CColPoint colPoint;
             CEntity* hitEntity;
-            if (FUN_001921a0(ground - 10.0f, pos, &colPoint, &hitEntity, 1, 0, 0, 0, 1) == 0) {
+            if (CWorld_ProcessVerticalLine(ground - 10.0f, pos, &colPoint, &hitEntity, 1, 0, 0, 0, 1) == 0) {
                 remaining = 0;
             } else {
                 remaining = rnd & 0xff;
@@ -3413,7 +3413,7 @@ void CVehicle::HeliDustGenerate(f32 radius, f32 ground, CVehicle* heli, u32 rnd)
                 surface = colPoint.m_nSurfaceTypeB;
             }
             f32 waterLevel = 0.0f;
-            if (FUN_0026ee50(pos[0], pos[1], pos[2], &waterLevel, 0) != 0 && particleZ < waterLevel) {
+            if (CWaterLevel_GetWaterLevel(pos[0], pos[1], pos[2], &waterLevel, 0) != 0 && particleZ < waterLevel) {
                 surface = SURFACE_WATER;
                 remaining = rnd & 0xff;
                 particleZ = waterLevel;
@@ -3971,7 +3971,7 @@ after_objective:
 
         CVectorPad splashPos = ped->m_matrix.pos + ped->m_vecFrictionMoveSpeed * 2.2f;
         f32 waterZ = 0.0f;
-        if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
+        if (CWaterLevel_GetWaterLevel(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
             splashPos.z = waterZ;
         }
         CVectorPad splashDir;
@@ -4099,7 +4099,7 @@ after_objective:
         CVectorPad testPos = ped->m_matrix.pos;
         CColPoint colPointLocal;
         CEntity* hitEntity = NULL;
-        if (FUN_001921a0(ped->m_matrix.pos.z - 2.0f, &testPos.x, &colPointLocal, &hitEntity,
+        if (CWorld_ProcessVerticalLine(ped->m_matrix.pos.z - 2.0f, &testPos.x, &colPointLocal, &hitEntity,
                          1, 0, 0, 0, 0) != 0) {
             ped->SetMyVehicle(this);
             FUN_0027a2a8(ped);
@@ -4455,7 +4455,7 @@ void CVehicle::AddWaterSplashes(f32 deltaVolume, const RwRGBA* jetColor, const R
 
     f32 waterZ = 0.0f;
     dirLeft.z += deltaVolume * 0.0003f;
-    FUN_0026ee50(splashPosLeft.x, splashPosLeft.y, splashPosLeft.z, &waterZ, 1);
+    CWaterLevel_GetWaterLevel(splashPosLeft.x, splashPosLeft.y, splashPosLeft.z, &waterZ, 1);
     if (splashPosLeft.z - waterZ < 3.0f &&
         CVisibilityPlugins_GetDistanceSquaredFromCamera(&splashPosLeft) <
             TheCamera.GenerationDistMultiplier * TheCamera.GenerationDistMultiplier * 4900.0f) {
@@ -4482,7 +4482,7 @@ void CVehicle::AddWaterSplashes(f32 deltaVolume, const RwRGBA* jetColor, const R
 
     waterZ = 0.0f;
     dirRight.z += deltaVolume * 0.0003f;
-    FUN_0026ee50(splashPosRight.x, splashPosRight.y, splashPosRight.z, &waterZ, 1);
+    CWaterLevel_GetWaterLevel(splashPosRight.x, splashPosRight.y, splashPosRight.z, &waterZ, 1);
     if (splashPosRight.z - waterZ < 3.0f &&
         CVisibilityPlugins_GetDistanceSquaredFromCamera(&splashPosRight) <
             TheCamera.GenerationDistMultiplier * TheCamera.GenerationDistMultiplier * 4900.0f) {
@@ -4588,7 +4588,7 @@ f32 CVehicle::GetHeightAboveGround() {
     f32 waterZ = 0.0f;
     f32 groundZ = CWorld::FindGroundZFor3DCoord(m_matrix.pos.x, m_matrix.pos.y,
                                                 m_matrix.pos.z, &groundFound);
-    if (FUN_0026ee50(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &waterZ, 1) != 0 &&
+    if (CWaterLevel_GetWaterLevel(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &waterZ, 1) != 0 &&
         groundZ < waterZ) {
         groundZ = waterZ;
     }
@@ -4703,7 +4703,7 @@ extern "C" {
 void CVehicle_SetDriver(CVehicle* vehicle, CPed* driver) __asm__("FUN_003f3918");
 void CVehicle_SetDriver(CVehicle* vehicle, CPed* driver) {
     if (vehicle->m_pDriver != NULL) {
-        FUN_0036d4f8(vehicle->m_pDriver, &vehicle->m_pDriver);
+        CleanUpOldReference(vehicle->m_pDriver, &vehicle->m_pDriver);
     }
     vehicle->m_pDriver = driver;
     if (driver != NULL) {
@@ -4714,7 +4714,7 @@ void CVehicle_SetDriver(CVehicle* vehicle, CPed* driver) {
 void FUN_003f3918(void* self, void* drv) {
     u8* pu = (u8*)self;
     if (*(void**)(pu + 0x384) != 0) {
-        FUN_0036d4f8(*(void**)(pu + 0x384), pu + 0x384);
+        CleanUpOldReference(*(void**)(pu + 0x384), pu + 0x384);
     }
     *(void**)(pu + 0x384) = drv;
     if (drv != 0) {
@@ -4738,7 +4738,7 @@ void* FUN_003f3968(void* self, s32 idx) {
 void FUN_003f3978(void* self, s32 idx, void* ped) {
     CVehicle* v = (CVehicle*)self;
     if (v->m_apPassengers[idx] != 0) {
-        FUN_0036d4f8(v->m_apPassengers[idx], &v->m_apPassengers[idx]);
+        CleanUpOldReference(v->m_apPassengers[idx], &v->m_apPassengers[idx]);
     }
     v->m_apPassengers[idx] = ped;
     if (ped != 0) {

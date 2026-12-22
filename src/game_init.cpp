@@ -195,7 +195,7 @@ extern "C" {
     s32 FUN_002af658(void*);
     void FUN_004792c0(void*);
     void FUN_002a5590(CCam*, const CVector*);
-    s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
+    s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
     s32 FUN_0026f108(f32, f32, f32, f32*);
     void FUN_0010de00(void*, u8);
     void FUN_0010e258(void*, s32);
@@ -3207,7 +3207,7 @@ extern "C" void FUN_002a5590(CCam* cam, const CVector* targetPos) {
         return;
     }
     f32 waterLevel = -6000.0f;
-    if (FUN_0026ee50(cam->Source.x, cam->Source.y, cam->Source.z, &waterLevel, 0) != 0 &&
+    if (CWaterLevel_GetWaterLevel(cam->Source.x, cam->Source.y, cam->Source.z, &waterLevel, 0) != 0 &&
         cam->Source.z < waterLevel + 0.5f) {
         cam->Source.z = waterLevel + 0.5f;
     }

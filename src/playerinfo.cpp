@@ -78,7 +78,7 @@ void FUN_002e3448(f32, void*);
 void FUN_002f4960(void);
 void FUN_002f4d30(void);
 void FUN_003017e0(CPed*, CVehicle*, s16, s32);
-void FUN_003021c0(void);
+void QuitEnteringCar(void) __asm__("FUN_003021c0");
 void FUN_00302430(CPed*);
 s32 FUN_00303f38(void*, void*, void*);
 s32 FUN_00304438(void*, void*, void*);
@@ -1505,7 +1505,7 @@ void FUN_0024a880(u8* p) {
 void CPlayerInfo::CancelPlayerEnteringCars(CVehicle* car) {
     if (car == NULL || car == m_pPed->m_pMyVehicle) {
         if (m_pPed->m_nPedState == 0x3B || m_pPed->m_nPedState == 0x3D) {
-            FUN_003021c0();
+            QuitEnteringCar();
         }
     }
     if (m_pPed->m_objective == 0x11 || m_pPed->m_objective == 0x12) {

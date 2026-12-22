@@ -22,7 +22,7 @@ extern "C" {
     s32 FUN_003a6748(CEntity* e);
     s32 FUN_003e9fb0(CEntity* e);
     s32 FUN_003c4318(CEntity* e);
-    void* FUN_002bc730(void* heap, s32 size);
+    void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
     void HeapFree(void* ptr) __asm__("FUN_002bc9f8");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
@@ -156,7 +156,7 @@ CStreamingRequest* FUN_003c6478(CStreamingRequest* req, s32 model, s32 size) {
     void* buf;
     req->m_modelIndex = model;
     req->m_next = 0;
-    buf = (size != 0) ? FUN_002bc730(D_0051F420, size) : 0;
+    buf = (size != 0) ? HeapAlloc(D_0051F420, size) : 0;
     req->m_buffer = buf;
     req->m_requestHandle = 0;
     if (buf != 0) {

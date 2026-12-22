@@ -330,7 +330,7 @@ extern "C" {
     void FUN_003b6250(CMenuManager*);
     s32 FUN_0010d458(void*);
     s32 FUN_00258e60(void*, s32, s32);
-    f32 FUN_00196778(f32, f32);
+    f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void FUN_0025a428(const CVectorPad*, CEntity*, u8*);
     u8 FUN_0017f008(f32, CEntity*, s32, const CVectorPad*, u32);
     u32 FUN_002a7120(f32, f32, void*, u32);
@@ -341,7 +341,7 @@ extern "C" {
     void* FUN_0045cebc(void*, const void*, s32);
     s32 FUN_002dbef0(void);
     s32 FUN_001e2ce0(s32);
-    void* FUN_002bc730(void*, s32);
+    void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_0038e350(void*);
     void FUN_0038f5c0(void*, void*, void*);
     void func_00473250(void);
@@ -1785,7 +1785,7 @@ extern "C" void* InitPowerUpNetObject(PowerUpNetObject* netObj, u32 pickupHandle
     netObj->m_nModelIndex = pickup->m_eModelIndex;
     netObj->m_nQuantity = (u8)pickup->m_nQuantity;
     u32 id = netObj->m_nNetId;
-    void* state = FUN_002bc730(D_007094E8, 0x30);
+    void* state = HeapAlloc(D_007094E8, 0x30);
     state = InitPowerUpSnapshot((UnkPowerUpB418*)state, pickup);
     FUN_0038f5c0(netObj, &id, state);
     return netObj;
@@ -2040,7 +2040,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
         }
     }
     PowerUpKey id = *key;
-    void* state = FUN_002bc730(D_007094E8, 0x30);
+    void* state = HeapAlloc(D_007094E8, 0x30);
     s32 index = FUN_001e2ce0(self->m_nPickupHandle);
     state = InitPowerUpSnapshot((UnkPowerUpB418*)state, &D_004EA740[index]);
     FUN_0038f5c0(self, &id, state);
@@ -2529,7 +2529,7 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
     f32 y = posParams[1];
     f32 z = posParams[2];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     z += object->GetDistanceFromCentreOfMassToBaseOfModel();
 
@@ -2565,7 +2565,7 @@ extern "C" s32 ProcessCreatePickupScriptCommand(CRunningScript* script) {
     f32 y = floatParams[2];
     f32 z = floatParams[3];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     f32 speed = floatParams[4];
     s32 entityHandle = ScriptParams[5];
@@ -2728,7 +2728,7 @@ extern "C" s32 Command_SetObjectCoordinates(u8* script) {
     f32 y = params[2];
     f32 z = params[3];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     CVectorPad pos;
     pos.x = x;
@@ -2788,7 +2788,7 @@ extern "C" s32 Command_CreateObject(u8* script) {
     f32 y = params[2];
     f32 z = params[3];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
 
     object->m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
@@ -3264,7 +3264,7 @@ s32 CommandSetVisibilityOfClosestObjectOfType(CRunningScript* script) {
     f32 y = fParams[1];
     f32 z = fParams[2];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     f32 radius = *reinterpret_cast<f32*>(&D_0050DF04);
     f32 minDist = radius + radius;
@@ -3995,7 +3995,7 @@ extern "C" s32 ScriptCmd_CreateObjectSegment(u8* pScript) {
     vecStart.y = fParams[2];
     vecStart.z = fParams[3];
     if (vecStart.z == -100.0f || vecStart.z <= -250.0f) {
-        vecStart.z = FUN_00196778(vecStart.x, vecStart.y);
+        vecStart.z = CWorld_FindGroundZForCoord(vecStart.x, vecStart.y);
     }
 
     f32* fPos2 = (f32*)&D_0050DF08;
@@ -4004,7 +4004,7 @@ extern "C" s32 ScriptCmd_CreateObjectSegment(u8* pScript) {
     vecEnd.y = fPos2[1];
     vecEnd.z = fPos2[2];
     if (vecEnd.z == -100.0f || vecEnd.z <= -250.0f) {
-        vecEnd.z = FUN_00196778(vecEnd.x, vecEnd.y);
+        vecEnd.z = CWorld_FindGroundZForCoord(vecEnd.x, vecEnd.y);
     }
 
     f32 fRadius = *(f32*)&D_0050DF14;
@@ -4086,14 +4086,14 @@ extern "C" s32 ScriptCommand_CreateSphereOrTrigger(u8* pScript) {
     f32 fStartY = pFloatParams[2];
     f32 fStartZ = pFloatParams[3];
     if (fStartZ == -100.0f || fStartZ <= -250.0f) {
-        fStartZ = FUN_00196778(fStartX, fStartY);
+        fStartZ = CWorld_FindGroundZForCoord(fStartX, fStartY);
     }
 
     f32 fEndX = pFloatParams[4];
     f32 fEndY = pFloatParams[5];
     f32 fEndZ = pFloatParams[6];
     if (fEndZ == -100.0f || fEndZ <= -250.0f) {
-        fEndZ = FUN_00196778(fEndX, fEndY);
+        fEndZ = CWorld_FindGroundZForCoord(fEndX, fEndY);
     }
 
     f32 fRadius = pFloatParams[7];

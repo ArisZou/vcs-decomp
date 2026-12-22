@@ -160,7 +160,7 @@ extern "C" {
     void FUN_001943b8(void);
     void FUN_00194858(f32, void*, s32, s16*, s32, void*, s32, s32, s32);
     void FUN_00195380(f32, void*, s32, s16*, s32, void*, s32, s32, s32);
-    f32 FUN_00196778(f32, f32);
+    f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void FUN_00196940(void*);
     void FUN_001a7c50(void*, void*);
     s32 FUN_001b56c0(void*, void*);
@@ -208,7 +208,7 @@ extern "C" {
     void FUN_00347ca0(void*);
     void FUN_00356288(f32, f32, f32, void*);
     void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
-    void FUN_0036d4f8(void*, void*);
+    void CleanUpOldReference(void*, void*) __asm__("FUN_0036d4f8");
     f32* FUN_00377460(void*);
     void FUN_0038e020(f32, s32, s32, f32, u32, s32, s32, void*, s32);
     s32 FUN_0039fc48(void*, f32*, void*, void*, s32);
@@ -241,11 +241,11 @@ extern "C" {
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void FUN_003f3978(void*, s32, s32);
     void FUN_003f3c30(void);
-    void FUN_003f3d10(void*, s32, s32);
+    void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
     void FUN_003f4050(void*);
-    void FUN_003f41e0(s32);
+    void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     void* Text_Get(s32, void*) __asm__("FUN_003fb1a8");
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
     void FUN_00403798(void*, void*, s32);
@@ -484,7 +484,7 @@ void LocateCharCommand(u8* script, s32 opcode, u32* pIp) {
     if (is3d) {
         targetZ = ScriptParamFloat(3);
         if (targetZ == -100.0f || targetZ <= -250.0f) {
-            targetZ = FUN_00196778(targetX, targetY);
+            targetZ = CWorld_FindGroundZForCoord(targetX, targetY);
         }
         radiusX = ScriptParamFloat(4);
         radiusY = ScriptParamFloat(5);
@@ -536,7 +536,7 @@ void LocateCharCommand(u8* script, s32 opcode, u32* pIp) {
     if (drawDebug != 0.0f) {
         if (is3d) {
             if (targetZ == -100.0f || targetZ <= -250.0f) {
-                targetZ = FUN_00196778(targetX, targetY);
+                targetZ = CWorld_FindGroundZForCoord(targetX, targetY);
             }
             FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
         } else {
@@ -1680,7 +1680,7 @@ void FUN_0025a810(f32 x1, f32 y1, f32 x2, f32 y2, f32 z, u32 dbg) {
     pos[0] = (minX + maxX) * 0.5f;
     pos[1] = (minY + maxY) * 0.5f;
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(pos[0], pos[1]) + 2.0f;
+        z = CWorld_FindGroundZForCoord(pos[0], pos[1]) + 2.0f;
     }
     pos[2] = z;
     FUN_0038e020(maxX - pos[0], 0, 0, pos[1] - maxY, dbg, 2, 0, pos, 0);
@@ -2456,7 +2456,7 @@ void FUN_0025cd98(void) {
         *(u32*)(gRadar + 0x1AD4) = 1;
         Font_SetStyle(1);
         FUN_003f3c30();
-        FUN_003f41e0(2);
+        Font_SetJustify(2);
         RGBA_Make(color, 0x1B, 0x59, 0x82, 0xFF);
         Font_SetColor(color);
         Rect_Set(24.0f, 0.0f, 456.0f, 272.0f, rect);
@@ -2466,7 +2466,7 @@ void FUN_0025cd98(void) {
                 if (gTextObject == 0) {
                     gTextObject = CText_Construct(AllocMemory(5000));
                 }
-                FUN_003f3d10(Text_Get(gTextObject, D_004CD418), 0, 0xAA);
+                Font_PrintString(Text_Get(gTextObject, D_004CD418), 0, 0xAA);
                 return;
             }
             if (gTextObject == 0) {
@@ -2479,7 +2479,7 @@ void FUN_0025cd98(void) {
             }
             FUN_003af9b8(Text_Get(gTextObject, D_004CD418), D_004CD420, D_004CD410, -1, -1, -1, -1, D_004FF3C8);
         }
-        FUN_003f3d10(D_004FF3C8, 0, 0x8C);
+        Font_PrintString(D_004FF3C8, 0, 0x8C);
     }
 }
 #else
@@ -2569,7 +2569,7 @@ void FUN_0025d2a8(u8 a, s16 index, u8* entity) {
     *(u32*)(g + 0xBC) = 0;
     if (entity == NULL) {
         if (*(void**)(g + 0x08) != NULL) {
-            FUN_0036d4f8(*(void**)(g + 0x08), g + 0x08);
+            CleanUpOldReference(*(void**)(g + 0x08), g + 0x08);
         }
         *(u32*)(g + 0x08) = 0;
     }
@@ -3153,7 +3153,7 @@ void FUN_0025edd8(f32 x1, f32 x2, f32 y1, f32 y2, f32 dropX, f32 dropY, f32 drop
     } else if (isMilitary != 0) {
         midZ = 10.7862f;
     } else {
-        midZ = FUN_00196778(midX, midY);
+        midZ = CWorld_FindGroundZForCoord(midX, midY);
     }
     FUN_00260d10(midX, midY, midZ, (u8**)c, (f32*)(c + 0x28), (f32*)(c + 0x30), (f32*)(c + 0x38));
     FUN_00260d10(dropX, dropY, dropZ, (u8**)c, (f32*)(c + 0x2C), (f32*)(c + 0x34), (f32*)(c + 0x3C));

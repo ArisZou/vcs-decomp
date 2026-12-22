@@ -41,7 +41,7 @@ extern "C" {
     f32 RandFloat01() __asm__("FUN_004080b8");
     s64 FUN_00443bc8(u64 a, s32 b);
     void CEntity_RegisterReference(CEntity* entity, CEntity** ref) __asm__("FUN_0036d480");
-    void FUN_001e9040(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8);
+    void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
     void FUN_001e9078(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* rgba, s32 a6, s32 a7, s32 a8);
     s32 IsPedInVehicle(CEntity* ped) __asm__("FUN_00219d50");
     s32 FUN_001d7940(f32 dmg, CEntity* ped, CEntity* attacker, s32 weaponType, s32 bodyPart, s32 a5, s32 a6);
@@ -549,11 +549,11 @@ void CFire_ProcessFire(CFire* self) {
                 dir.x = 0.0f;
                 dir.y = 0.0f;
                 dir.z = 0.2f;
-                FUN_001e9040(0.5f, 0x1F, &pos, &dir, 0, NULL, 0, 0, 0);
+                CParticle_AddParticle(0.5f, 0x1F, &pos, &dir, 0, NULL, 0, 0, 0);
                 dir.x = 0.0f;
                 dir.y = 0.0f;
                 dir.z = 0.1f;
-                FUN_001e9040(0.8f, 0x1F, &pos, &dir, 0, NULL, 0, 0, 0);
+                CParticle_AddParticle(0.8f, 0x1F, &pos, &dir, 0, NULL, 0, 0, 0);
                 return;
             }
             if (ped->m_pFire != self) {
@@ -672,7 +672,7 @@ void CFire_ProcessFire(CFire* self) {
         dir.x = 0.0f;
         dir.y = 0.0f;
         dir.z = minZ + (maxZ - minZ) * RandFloat01();
-        FUN_001e9040(strength, 0x1B, &firePos, &dir, 0, NULL, 0, 0, 0);
+        CParticle_AddParticle(strength, 0x1B, &firePos, &dir, 0, NULL, 0, 0, 0);
 
         f32 maxOff = strength * 0.625f;
         f32 minOff = -strength * 0.625f;
@@ -685,7 +685,7 @@ void CFire_ProcessFire(CFire* self) {
         smokeDir.x = 0.0f;
         smokeDir.y = 0.0f;
         smokeDir.z = 0.0f;
-        FUN_001e9040(0.3f, 0x39, &firePos, &smokeDir, 0, NULL, 0, 0, 0);
+        CParticle_AddParticle(0.3f, 0x39, &firePos, &smokeDir, 0, NULL, 0, 0, 0);
     }
 
     if (m_snTimeInMilliseconds < self->m_nExtinguishTime || self->m_bIsScriptFire) {

@@ -558,7 +558,7 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 extern "C" void FUN_002fcf98(u8* param_1, u8* param_2) {
-    void FUN_003021c0(void*);
+    void QuitEnteringCar(void*) __asm__("FUN_003021c0");
     u8* veh = *(u8**)(param_2 + 0x480);
     if (param_1 != NULL) {
         if (param_1 == (u8*)FUN_00219438(param_2)) {
@@ -579,7 +579,7 @@ extern "C" void FUN_002fcf98(u8* param_1, u8* param_2) {
         } else if (state == 0x37) {
             return;
         }
-        FUN_003021c0(param_2);
+        QuitEnteringCar(param_2);
     }
 }
 #else

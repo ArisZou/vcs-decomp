@@ -71,8 +71,8 @@ extern "C" {
     void FUN_00303800(CVectorPad* out, void* veh, s32 door, s32 unk);
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 CWorld_TestSphereAgainstWorld(f32 r, CVectorPad* p, void* ign, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00197908");
-    s32 FUN_001921a0(f32 z, CVectorPad* pos, void* outCol, void* outEnt, s32 a, s32 b, s32 c, s32 d, s32 e);
-    void FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 a, void* outEnt);
+    s32 CWorld_ProcessVerticalLine(f32 z, CVectorPad* pos, void* outCol, void* outEnt, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001921a0");
+    void CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 a, void* outEnt) __asm__("FUN_0026ee50");
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     s32 FUN_002860b0(void* pad);
     s32 FUN_00285fa0(void* pad);
@@ -85,7 +85,7 @@ extern "C" {
     void FUN_00237c30(void* ped);
     s32 FUN_00225148(f32 speed, void* mgr, void* clump, s32 grp, s32 anim);
     void FUN_002fd098(void);
-    void FUN_003021c0(void* ped);
+    void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_002022f0(void* ped, s32 a, s32 b, s32 c);
     void FUN_002fd668(void);
     void FUN_00300818(void* ped, void* veh, s16 door, s32 a);
@@ -3869,7 +3869,7 @@ bool CBike::IsRoomForPedToLeaveCar(s32 component, CVectorPad* doorOffset) {
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
     f32 roofZ = 0.0f;
-    if (FUN_001921a0(1000.0f, &target, &colPoint, &hitEntity, 1, 0, 0, 1, 0) != 0) {
+    if (CWorld_ProcessVerticalLine(1000.0f, &target, &colPoint, &hitEntity, 1, 0, 0, 1, 0) != 0) {
         roofZ = colPoint.m_vecPosition.z;
         if (target.z < roofZ && roofZ < target.z + 0.6f) {
             return false;
@@ -3878,12 +3878,12 @@ bool CBike::IsRoomForPedToLeaveCar(s32 component, CVectorPad* doorOffset) {
 
     f32 groundZ;
     if (!m_bIsInWater) {
-        if (FUN_001921a0(-1000.0f, &target, &colPoint, &hitEntity, 1, 0, 0, 1, 0) == 0) {
+        if (CWorld_ProcessVerticalLine(-1000.0f, &target, &colPoint, &hitEntity, 1, 0, 0, 1, 0) == 0) {
             return false;
         }
         groundZ = colPoint.m_vecPosition.z;
     } else {
-        FUN_0026ee50(target.x, target.y, target.z, &groundZ, 0, &hitEntity);
+        CWaterLevel_GetWaterLevel(target.x, target.y, target.z, &groundZ, 0, &hitEntity);
     }
     if (roofZ != 0.0f && groundZ > roofZ) {
         return false;
@@ -3969,7 +3969,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
             return;
         }
         if (driver->m_nPedState != PED_STATE_DRIVING || driver->bDontDragMeOutCar) {
-            FUN_003021c0(ped);
+            QuitEnteringCar(ped);
             BikeFlags64() |= BIKE_FLAG_BEING_PICKED_UP;
             return;
         }
@@ -3997,13 +3997,13 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
         }
         f32 speed = BikeSqrtF(m_vecFrictionMoveSpeed.MagnitudeSqr());
         if (speed > 0.2f) {
-            FUN_003021c0(ped);
+            QuitEnteringCar(ped);
             FUN_002022f0(ped, 1000,
                          (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) ? 0x1F : 0x1D, 0);
             return;
         }
         if (driver->m_nPedState != PED_STATE_DRIVING || driver->bDontDragMeOutCar) {
-            FUN_003021c0(ped);
+            QuitEnteringCar(ped);
             BikeFlags64() |= BIKE_FLAG_BEING_PICKED_UP;
             return;
         }
@@ -4030,13 +4030,13 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
         } else {
             f32 speed = BikeSqrtF(m_vecFrictionMoveSpeed.MagnitudeSqr());
             if (speed > 0.2f) {
-                FUN_003021c0(ped);
+                QuitEnteringCar(ped);
                 FUN_002022f0(ped, 1000,
                              (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) ? 0x1F : 0x1D, 0);
                 return;
             }
             if (passenger->m_nPedState != PED_STATE_DRIVING || passenger->bDontDragMeOutCar) {
-                FUN_003021c0(ped);
+                QuitEnteringCar(ped);
                 BikeFlags64() |= BIKE_FLAG_BEING_PICKED_UP;
                 return;
             }

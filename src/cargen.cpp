@@ -79,7 +79,7 @@ extern "C" {
     void FUN_00347c28(CEntity* entity);
     void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
     void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
-    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
+    s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 unk) __asm__("FUN_0026ee50");
     void FUN_00225c20(CVehicle* veh, s32 id, CVectorPad* pos, CVehicle* target, s32 flag);
     s32 FUN_002af0f8(void* p);
     void FUN_003af768(void* text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
@@ -211,7 +211,7 @@ extern "C" {
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00198c78(s32 toggle);
     void FUN_00198d20(f32 radius, const CVector* pos);
-    f32 FUN_00196778(f32 x, f32 y);
+    f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     void* Text_Get(void* text, s32 key) __asm__("FUN_003fb1a8");
@@ -307,7 +307,7 @@ extern "C" {
     s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
                      s32 a, s32 b, s32 c, s32 d, s32 e);
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
-    void* FUN_003e68e0(s32 size);
+    void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void* FUN_00335298(void* mem, s32 model, s32 createdBy);
     void* FUN_001337f0(void* mem, s32 model, s32 createdBy, s32 flag);
     void* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
@@ -491,7 +491,7 @@ s64 ScriptCommand_CarGotoCoordinatesAccurate(CRunningScript* script) {
     f32 y = *reinterpret_cast<f32*>(&ScriptParams[2]);
     f32 z = *reinterpret_cast<f32*>(&ScriptParams[3]);
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
     if (vehicle->AutoPilot.m_nCarMission >= MISSION_GOTOCOORDS_ACCURATE &&
@@ -565,7 +565,7 @@ s64 ScriptCommand_BoatGotoCoords(CRunningScript* script) {
     f32 y = *reinterpret_cast<f32*>(&ScriptParams[2]);
     f32 z = *reinterpret_cast<f32*>(&ScriptParams[3]);
     if (z == -100.0f || z <= -250.0f) {
-        FUN_0026ee50(x, y, z, &z, 0);
+        CWaterLevel_GetWaterLevel(x, y, z, &z, 0);
     }
     vehicle->AutoPilot.m_vecDestinationCoors.x = x;
     vehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;
@@ -1017,11 +1017,11 @@ s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
 
     CVehicle* veh;
     if (CModelInfo::IsPlaneModel(model)) {
-        CBike* bike = static_cast<CBike*>(FUN_00335298(FUN_003e68e0(0x6C0), model, RANDOM_VEHICLE));
+        CBike* bike = static_cast<CBike*>(FUN_00335298(CVehicle_NewFromPool(0x6C0), model, RANDOM_VEHICLE));
         bike->BikeFlags64() |= 0x200000000ULL;
         veh = bike;
     } else {
-        veh = static_cast<CVehicle*>(FUN_001337f0(FUN_003e68e0(0x820), model, RANDOM_VEHICLE, 1));
+        veh = static_cast<CVehicle*>(FUN_001337f0(CVehicle_NewFromPool(0x820), model, RANDOM_VEHICLE, 1));
     }
 
     f32* params = reinterpret_cast<f32*>(ScriptParams);
@@ -3044,9 +3044,9 @@ void CCarGenerator::DoInternalProcessing() {
     CVehicle* pVehicle;
     f32 z = m_vecPosZ;
     if (CModelInfo::IsBoatModel(model)) {
-        pVehicle = (CVehicle*)FUN_0019c200(FUN_003e68e0(0x4A0), model, PARKED_VEHICLE);
+        pVehicle = (CVehicle*)FUN_0019c200(CVehicle_NewFromPool(0x4A0), model, PARKED_VEHICLE);
         if (z == -100.0f || z <= -250.0f) {
-            z = FUN_00196778(m_vecPosX, m_vecPosY);
+            z = CWorld_FindGroundZForCoord(m_vecPosX, m_vecPosY);
         }
         pVehicle->m_bExtendedRange = 1;
     } else {
@@ -3060,7 +3060,7 @@ void CCarGenerator::DoInternalProcessing() {
                 pos.z = 1000.0f;
                 CColPoint colPoint;
                 CEntity* hitEntity = NULL;
-                groundFound = FUN_001921a0(-1000.0f, pos, &colPoint, &hitEntity,
+                groundFound = CWorld_ProcessVerticalLine(-1000.0f, pos, &colPoint, &hitEntity,
                                             1, 0, 0, 0, 0) != 0;
                 if (!groundFound) {
                     return;
@@ -3079,28 +3079,28 @@ void CCarGenerator::DoInternalProcessing() {
         modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(model);
         switch (modelInfo->m_vehicleType) {
         case 4:
-            pVehicle = (CVehicle*)FUN_002e62e8(FUN_003e68e0(0x8C0), model, PARKED_VEHICLE);
+            pVehicle = (CVehicle*)FUN_002e62e8(CVehicle_NewFromPool(0x8C0), model, PARKED_VEHICLE);
             break;
         case 5:
-            pVehicle = (CVehicle*)FUN_003f4c68(FUN_003e68e0(0x8B0), model, PARKED_VEHICLE);
+            pVehicle = (CVehicle*)FUN_003f4c68(CVehicle_NewFromPool(0x8B0), model, PARKED_VEHICLE);
             break;
         case 6: {
-            CBike* pBike = (CBike*)FUN_00335298(FUN_003e68e0(0x6C0), model, PARKED_VEHICLE);
+            CBike* pBike = (CBike*)FUN_00335298(CVehicle_NewFromPool(0x6C0), model, PARKED_VEHICLE);
             pBike->BikeFlags64() |= 0x200000000ULL;
             pVehicle = pBike;
             break;
         }
         case 8: {
-            CBmx* pBmx = (CBmx*)FUN_0024ebc8(FUN_003e68e0(0x6F0), model, PARKED_VEHICLE);
+            CBmx* pBmx = (CBmx*)FUN_0024ebc8(CVehicle_NewFromPool(0x6F0), model, PARKED_VEHICLE);
             pBmx->BikeFlags64() |= 0x200000000ULL;
             pVehicle = pBmx;
             break;
         }
         case 9:
-            pVehicle = (CVehicle*)FUN_00401b58(FUN_003e68e0(0x860), model, PARKED_VEHICLE);
+            pVehicle = (CVehicle*)FUN_00401b58(CVehicle_NewFromPool(0x860), model, PARKED_VEHICLE);
             break;
         default:
-            pVehicle = (CVehicle*)FUN_001337f0(FUN_003e68e0(0x820), model, PARKED_VEHICLE, 1);
+            pVehicle = (CVehicle*)FUN_001337f0(CVehicle_NewFromPool(0x820), model, PARKED_VEHICLE, 1);
             break;
         }
         pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
@@ -5107,7 +5107,7 @@ s64 ScriptCmd_SetBlipCoordinates(CRunningScript* script) {
     f32 y = *(f32*)&ScriptParams[2];
     f32 z = *(f32*)&ScriptParams[3];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     void* manager = FUN_0011b680();
     CVector pos;
@@ -5144,7 +5144,7 @@ s64 ScriptCmd_SetBlipArea(CRunningScript* script) {
     }
     f32 midX = (minX + maxX) * 0.5f;
     f32 midY = (minY + maxY) * 0.5f;
-    f32 z = FUN_00196778(midX, midY);
+    f32 z = CWorld_FindGroundZForCoord(midX, midY);
     f32 halfWidth = midX - minX;
     f32 halfHeight = midY - minY;
     f32 radius = (halfWidth > halfHeight) ? halfWidth : halfHeight;
@@ -5326,7 +5326,7 @@ s64 ScriptCmd_AddAreaTarget(CRunningScript* script) {
     }
     f32 midX = (minX + maxX) * 0.5f;
     f32 midY = (minY + maxY) * 0.5f;
-    f32 groundZ = FUN_00196778(midX, midY);
+    f32 groundZ = CWorld_FindGroundZForCoord(midX, midY);
     f32 halfWidth = midX - minX;
     f32 halfHeight = midY - minY;
     f32 radius = (halfWidth > halfHeight) ? halfWidth : halfHeight;
@@ -5350,7 +5350,7 @@ s64 ScriptCmd_AddPointTarget(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
     f32 x = reinterpret_cast<const f32&>(ScriptParams[1]);
     f32 y = reinterpret_cast<const f32&>(ScriptParams[2]);
-    f32 groundZ = FUN_00196778(x, y);
+    f32 groundZ = CWorld_FindGroundZForCoord(x, y);
     void* manager = FUN_0011b680();
     CVector position;
     position.x = x;
@@ -5448,7 +5448,7 @@ s64 ScriptCmd_SendEventWithGroundPos31(CRunningScript* script) {
     yBits.i = ScriptParams[2];
     f32 x = xBits.f;
     f32 y = yBits.f;
-    f32 z = FUN_00196778(x, y);
+    f32 z = CWorld_FindGroundZForCoord(x, y);
     void* manager = FUN_0011b680();
     CVector pos;
     pos.x = x;
@@ -5479,7 +5479,7 @@ s64 ScriptCmd_SendEventWithGroundPos19(CRunningScript* script) {
     yBits.i = ScriptParams[2];
     f32 x = xBits.f;
     f32 y = yBits.f;
-    f32 z = FUN_00196778(x, y);
+    f32 z = CWorld_FindGroundZForCoord(x, y);
     void* manager = FUN_0011b680();
     CVector pos;
     pos.x = x;
@@ -5509,7 +5509,7 @@ s64 ScriptCmd_AddGangZone(CRunningScript* script) {
     f32 y = *(f32*)&ScriptParams[2];
     f32 z = *(f32*)&ScriptParams[3];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
     s32 mode = 2;
     if ((&D_0050DF08)[1] == 1) {
@@ -5633,7 +5633,7 @@ s64 ScriptCmd_CheckAreaAtGroundCoord(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
     f32 x = *(f32*)&ScriptParams[1];
     f32 y = *(f32*)&ScriptParams[2];
-    f32 z = FUN_00196778(x, y);
+    f32 z = CWorld_FindGroundZForCoord(x, y);
     f32 radius = *(f32*)&ScriptParams[3];
     s32 result = FUN_0025a930(ScriptParams[0], script, x, y, z, radius);
     script->UpdateCompareFlag(result != 0);

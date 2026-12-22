@@ -73,7 +73,7 @@ extern "C" {
     f32 DoubleToFloat(u64 val) __asm__("FUN_004453a8");
     s32 FUN_0034a220(CPhysical* phys);
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk8, s32 unk9) __asm__("FUN_0018fc88");
-    s32 FUN_001921a0(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore);
+    s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
     void* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk9, s32 unk10) __asm__("FUN_00197908");
     s32 FUN_003774a8(CCamera* cam);
     void FUN_00406ef8(CVectorPad* pos, s32 unk);
@@ -997,11 +997,11 @@ void CCoronas::RenderReflections() {
 
         if (corona.renderReflection) {
             if (((m_FrameCounter + i) & 0xF) == 0 &&
-                FUN_001921a0(-1000.0f, &corona.coors, colPoint, &hitEnt, 1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
+                CWorld_ProcessVerticalLine(-1000.0f, &corona.coors, colPoint, &hitEnt, 1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
                 corona.heightAboveRoad = corona.coors.z - *(f32*)(colPoint + 8);
             }
         } else {
-            if (FUN_001921a0(-1000.0f, &corona.coors, colPoint, &hitEnt, 1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
+            if (CWorld_ProcessVerticalLine(-1000.0f, &corona.coors, colPoint, &hitEnt, 1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
                 corona.heightAboveRoad = corona.coors.z - *(f32*)(colPoint + 8);
                 corona.renderReflection = 1;
             }

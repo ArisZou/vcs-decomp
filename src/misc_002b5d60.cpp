@@ -20,7 +20,7 @@ extern "C" {
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* FUN_002b64b0(void*, void*);
     void FUN_002b5f30(void*);
-    void* FUN_002bc730(void*, s32);
+    void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void* FUN_002b5dc0(void*, void*);
     void* FUN_0038e928(void*, void*);
     void* FUN_0038e9f8(void*, void*, void*);
@@ -36,7 +36,7 @@ extern "C" {
     void FUN_003a42b0(void*);
     void FUN_003a4398(void);
     void FUN_003a43a0(void*, void*, void*);
-    void* FUN_003e68e0(s32);
+    void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     void FUN_003f1fa8(f32, f32, void*, void*, s32);
     void FUN_00401b58(void*, s16, u8);
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
@@ -107,7 +107,7 @@ void* FUN_002b5e90(void* param_1, void* param_2) {
     *(u32*)((u8*)param_1 + 0x88) = r;
     FUN_002b5f30(param_1);
     u32 tmp = *(u32*)((u8*)param_1 + 0xA);
-    void* m = FUN_002bc730(&D_007094E8, 0x370);
+    void* m = HeapAlloc(&D_007094E8, 0x370);
     m = FUN_002b5dc0(m, param_2);
     FUN_0038f5c0(param_1, &tmp, m);
     return param_1;
@@ -144,13 +144,13 @@ void FUN_002b5f80(void* param_1, u32 param_2, void* param_3, u32* param_4) {
             *(void**)(p + 0x78) = obj;
             p[4] = out[0];
         }
-        void* mgr = FUN_003e68e0(0x860);
+        void* mgr = CVehicle_NewFromPool(0x860);
         FUN_00401b58(mgr, *(s16*)(*(u8**)(p + 0x88) + 0x56), *((u8*)obj + 0x28C));
         void* msrc = *(void**)(p + 0x80);
         u32 tmp = *param_4;
         FUN_003a3c88(param_1, param_2, param_3, &tmp);
         u32 id2 = *(u32*)(p + 0xA);
-        void* m = FUN_002bc730(&D_007094E8, 0x370);
+        void* m = HeapAlloc(&D_007094E8, 0x370);
         m = FUN_002b5dc0(m, msrc);
         FUN_0038f5c0(param_1, &id2, m);
     } else {
@@ -172,7 +172,7 @@ void FUN_002b60c0(void* param_1, void* param_2) {
         }
     } else {
         u32 tmp = *(u32*)param_2;
-        void* m = FUN_002bc730(&D_007094E8, 0x370);
+        void* m = HeapAlloc(&D_007094E8, 0x370);
         m = FUN_002b5dc0(m, *(void**)((u8*)param_1 + 0x80));
         FUN_0038f5c0(param_1, &tmp, m);
     }

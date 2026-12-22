@@ -110,7 +110,7 @@ void FUN_003dfc10(void*, const char*, const char*);
 void FUN_003dff20(void* sprite, CRect* rect, CRGBA* col);
 void FUN_003e0b10(CRect* rect, CRGBA* col, s32 bScale);
 void FUN_003f3c30(void);
-void FUN_003f3d10(void*, s32, s32);
+void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void FUN_003f3d88(u16*, s32, s32, CRGBA*, CRect*, s32);
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(CRGBA*) __asm__("FUN_003f4020");
@@ -119,7 +119,7 @@ void FUN_003f40b0(f32);
 f32 FUN_003f4138(void);
 void FUN_003f4180(s32);
 void RGBA_Make(CRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
-void FUN_003f41e0(s32);
+void Font_SetJustify(s32) __asm__("FUN_003f41e0");
 s32 FUN_003f4280(u16*, s32, s32, CRect*, s32);
 void FUN_003f44e8(s32);
 CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
@@ -757,7 +757,7 @@ void CHud::DrawAfterFade() {
 
         Font_SetStyle(1);
         FUN_003f3c30();
-        FUN_003f41e0(2);
+        Font_SetJustify(2);
 
         if (D_006F4D14 == 0) {
             if (D_00488638 != 0) {
@@ -777,14 +777,14 @@ void CHud::DrawAfterFade() {
             if (FUN_002af118(D_0048F3D0) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 || (f32)width <= 292.0f) {
                 Rect_Set(&rect, 24.0f, 0.0f, 456.0f, 272.0f);
                 FUN_003f4050(&rect);
-                FUN_003f3d10(m_Message, 0, 0xDD);
+                Font_PrintString(m_Message, 0, 0xDD);
             } else {
                 f32 radarX = FUN_0031f2d0();
                 f32 radarW = FUN_0031f270();
                 s32 margin = (s32)((480.0f - (456.0f - (radarX + 24.0f + radarW))) * 0.5f);
                 Rect_Set(&rect, (f32)margin, 0.0f, (f32)(480 - margin), 272.0f);
                 FUN_003f4050(&rect);
-                FUN_003f3d10(m_Message, 0, 0xDD);
+                Font_PrintString(m_Message, 0, 0xDD);
             }
 
             if (gRadar == NULL) {
@@ -804,7 +804,7 @@ void CHud::DrawAfterFade() {
                     CRect rect;
                     Rect_Set(&rect, 24.0f, 0.0f, 456.0f, 272.0f);
                     FUN_003f4050(&rect);
-                    FUN_003f3d10(m_Message, 0, 0xD9);
+                    Font_PrintString(m_Message, 0, 0xD9);
                 }
             }
         }
@@ -822,13 +822,13 @@ void CHud::DrawAfterFade() {
             Font_SetColor(&col);
 
             if (line->m_bJustify) {
-                FUN_003f41e0(1);
+                Font_SetJustify(1);
             }
             if (line->m_bRightJustify) {
-                FUN_003f41e0(4);
+                Font_SetJustify(4);
             }
             if (line->m_bCentered) {
-                FUN_003f41e0(2);
+                Font_SetJustify(2);
             }
 
             s32 wrapX = (s32)line->m_fWrapX;
@@ -850,7 +850,7 @@ void CHud::DrawAfterFade() {
 
             Rect_Set(&rect, 0.0f, 0.0f, (f32)wrapX, 272.0f);
             FUN_003f4050(&rect);
-            FUN_003f3d10(line->m_Text, atX, (s32)line->m_fAtY);
+            Font_PrintString(line->m_Text, atX, (s32)line->m_fAtY);
         }
     }
 
@@ -872,7 +872,7 @@ void CHud::DrawAfterFade() {
     if (m_BigMessage[3][0] != 0) {
         Font_SetStyle(1);
         FUN_003f3c30();
-        FUN_003f41e0(10);
+        Font_SetJustify(10);
 
         CRGBA col;
         RGBA_Make(&col, 0, 0x6A, 0xA4, m_HudAlpha);
@@ -897,18 +897,18 @@ void CHud::DrawAfterFade() {
             Rect_Set(&rect, radarX + 24.0f + radarW, 196.0f, 480.0f, 272.0f);
             FUN_003f4050(&rect);
         }
-        FUN_003f3d10(m_BigMessage[3], 0, 0);
+        Font_PrintString(m_BigMessage[3], 0, 0);
     }
 
     if (m_BigMessage[1][0] == 0 && m_BigMessage[6][0] == 0 && m_BigMessage[4][0] != 0) {
         Font_SetStyle(1);
         FUN_003f3c30();
-        FUN_003f41e0(2);
+        Font_SetJustify(2);
 
         CRGBA col;
         RGBA_Make(&col, 8, 0x8F, 0x3B, m_HudAlpha);
         Font_SetColor(&col);
-        FUN_003f3d10(m_BigMessage[4], 0, 0xC4);
+        Font_PrintString(m_BigMessage[4], 0, 0xC4);
     }
 
     if (D_006EDE98 > 0.0f) {
@@ -958,8 +958,8 @@ void CHud::DrawAfterFade() {
         if (m_BigMessage[1][0] == 0 && m_BigMessage[6][0] == 0) {
             Font_SetStyle(1);
             FUN_003f3c30();
-            FUN_003f41e0(2);
-            FUN_003f3d10(m_BigMessage[5], 0, 200);
+            Font_SetJustify(2);
+            Font_PrintString(m_BigMessage[5], 0, 200);
         }
     }
 
@@ -1001,7 +1001,7 @@ void CHud::DrawAfterFade() {
     RGBA_Make(&col, 0xDC, 0xAC, 2, 0xFF);
     Font_SetStyle(0);
     FUN_003f3c30();
-    FUN_003f41e0(4);
+    Font_SetJustify(4);
     Font_SetColor(&col);
     FUN_003f40b0(1.2f);
 
@@ -1237,14 +1237,14 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
                 FUN_00470fa8();
             }
             s32 x = (FUN_002af658(D_0048F3D0) != 0) ? 0x181 : 0x172;
-            FUN_003f3d10(plusStr, x, plusYBig);
+            Font_PrintString(plusStr, x, plusYBig);
         } else {
             FUN_003f40b0(0.7f);
             if (D_0048F3D0 == NULL) {
                 FUN_00470fa8();
             }
             s32 x = (FUN_002af658(D_0048F3D0) != 0) ? 0x185 : 0x176;
-            FUN_003f3d10(plusStr, x, plusYSmall);
+            Font_PrintString(plusStr, x, plusYSmall);
         }
     }
 }
@@ -1651,14 +1651,14 @@ void CHud_SetFontTitleStyle(void) __asm__("FUN_0031f368");
 void CHud_SetFontTitleStyle(void) {
     Font_SetStyle(1);
     FUN_003f3c30();
-    FUN_003f41e0(0x14);
+    Font_SetJustify(0x14);
     FUN_003f40b0(0.6f);
 }
 #else
 void FUN_0031f368(void) {
     Font_SetStyle(1);
     FUN_003f3c30();
-    FUN_003f41e0(0x14);
+    Font_SetJustify(0x14);
     FUN_003f40b0(0.6f);
 }
 #endif
@@ -1961,7 +1961,7 @@ void CHud::DrawWeaponIcon() {
         Font_SetStyle(3);
         FUN_003f3c30();
         FUN_003f40b0(0.24f);
-        FUN_003f41e0(0x12);
+        Font_SetJustify(0x12);
 
         s32 diff = ammoTotal - playerPed->GetWeapon()->m_nAmmoInClip;
         s32 clamped = 10000;
@@ -2035,28 +2035,28 @@ void CHud::DrawWeaponIcon() {
 
             Rect_Set(&textRect, 414.0f, 39.0f, 438.0f, 53.0f);
             FUN_003f4050(&textRect);
-            FUN_003f41e0(0x14);
+            Font_SetJustify(0x14);
             FUN_001a7660(totalBuf, wBuf);
-            FUN_003f3d10(wBuf, 0, 0);
+            Font_PrintString(wBuf, 0, 0);
 
             Rect_Set(&textRect, xOff * 0.5f + 438.0f, 39.0f, xOff * 0.5f + 444.0f, 53.0f);
             FUN_003f4050(&textRect);
-            FUN_003f41e0(0x12);
+            Font_SetJustify(0x12);
             FUN_001a7660(sepBuf, wBuf);
-            FUN_003f3d10(wBuf, 0, 0);
+            Font_PrintString(wBuf, 0, 0);
 
             Rect_Set(&textRect, xOff + 444.0f, 39.0f, xOff + 462.0f, 53.0f);
             FUN_003f4050(&textRect);
-            FUN_003f41e0(0x11);
+            Font_SetJustify(0x11);
             FUN_001a7660(clipBuf, wBuf);
-            FUN_003f3d10(wBuf, 0, 0);
+            Font_PrintString(wBuf, 0, 0);
         } else {
             char singleBuf[208];
             FormatString(singleBuf, D_004B6ED8, ammoTotal);
             FUN_001a7660(singleBuf, wBuf);
             Rect_Set((CRect*)&col, 411.0f, 39.0f, 462.0f, 53.0f);
             FUN_003f4050((CRect*)&col);
-            FUN_003f3d10(wBuf, 0, 0);
+            Font_PrintString(wBuf, 0, 0);
         }
     }
 }

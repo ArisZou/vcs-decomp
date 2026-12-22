@@ -46,9 +46,9 @@ extern "C" {
     void FUN_002fc1f0(void);
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_001fbbf0(CPed* ped, f32* dir);
-    void FUN_00347d20(f32 x, f32 y, f32 z, CPhysical* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, CPhysical* phys) __asm__("FUN_00347d20");
     void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* vel) __asm__("FUN_003562c0");
-    void FUN_001e9040(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 e, s32 f, s32 g, s32 h, s32 i);
+    void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
 
     void CWaterCannon_Init(CWaterCannon* self) __asm__("FUN_001869e8");
@@ -314,7 +314,7 @@ void CWaterCannon_PushPeds(CWaterCannon* self) {
                     ped->m_nPedFlags0 &= ~1ULL;
 
                     CVectorPad moveSpeed;
-                    FUN_00347d20(0.0f, 0.0f, ms_fTimeStep + ms_fTimeStep, ped);
+                    CPhysical_ApplyMoveForce(0.0f, 0.0f, ms_fTimeStep + ms_fTimeStep, ped);
 
                     f32 vx = (ped->m_vecFrictionMoveSpeed.x + self->m_avecVelocity[j].x * 0.6f) * 0.5f;
                     f32 vy = (ped->m_vecFrictionMoveSpeed.y + self->m_avecVelocity[j].y * 0.6f) * 0.5f;
@@ -336,7 +336,7 @@ void CWaterCannon_PushPeds(CWaterCannon* self) {
                     pdir.x = ped->m_vecFrictionMoveSpeed.x * 0.3f;
                     pdir.y = ped->m_vecFrictionMoveSpeed.y * 0.3f;
                     pdir.z = ped->m_vecFrictionMoveSpeed.z * 0.3f;
-                    FUN_001e9040(0.5f, 0x1F, &pedPos, &pdir, 0, 0, 0, 0, 0);
+                    CParticle_AddParticle(0.5f, 0x1F, &pedPos, &pdir, 0, 0, 0, 0, 0);
 
                     CVectorPad pdir2;
                     pdir2.x = ped->m_vecFrictionMoveSpeed.x * -0.3f;
@@ -344,7 +344,7 @@ void CWaterCannon_PushPeds(CWaterCannon* self) {
                     pdir2.z = ped->m_vecFrictionMoveSpeed.z * -0.3f + 0.5f;
                     f32 r1 = RandFloat01() * 10.0f;
                     f32 r2 = RandFloat01() * 90.0f;
-                    FUN_001e9040(0.5f, 0x2C, &pedPos, &pdir2, 0, (s32)r1, (s32)r2, 1, 0);
+                    CParticle_AddParticle(0.5f, 0x2C, &pedPos, &pdir2, 0, (s32)r1, (s32)r2, 1, 0);
                     break;
                 }
             }

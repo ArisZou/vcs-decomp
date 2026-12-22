@@ -23,7 +23,7 @@ CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos, const CVe
 void FUN_001ebcf0(CParticle* pParticle, CParticle* pPrevParticle, tParticleSystemData* pPSystemData);
 u64 FUN_00443bc8(u32, u32);
 f32 FloatToInt(f32) __asm__("FUN_0030c984");
-s32 FUN_001921a0(f32, const void*, void*, void*, s32, s32, s32, s32, s32);
+s32 CWorld_ProcessVerticalLine(f32, const void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
 f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
 f32 PowF(f32, f32) __asm__("FUN_0044aa28");
 void FUN_00229418();
@@ -579,7 +579,7 @@ extern "C" void FUN_001e8e70(s32 type, const CVectorPad& vecStart, const CVector
         pos.x = vecStart.x + t * dx * invSteps;
         pos.y = vecStart.y + t * dy * invSteps;
         pos.z = vecStart.z + t * dz * invSteps;
-        FUN_001e9040(fSize, type, pos, vecDir, pEntity, nRotationSpeed, nRotation, nCurFrame, nLifeSpan);
+        CParticle_AddParticle(fSize, type, pos, vecDir, pEntity, nRotationSpeed, nRotation, nCurFrame, nLifeSpan);
     }
 }
 #else
@@ -741,7 +741,7 @@ extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos
             start.y = p->m_vecPosition.y;
             start.z = p->m_vecPosition.z + 0.5f;
             D_00486D74 = 0;
-            if (FUN_001921a0(-100.0f, &start, &colPos, colPoint, 1, 1, 0, 0, 1) == 0) {
+            if (CWorld_ProcessVerticalLine(-100.0f, &start, &colPos, colPoint, 1, 1, 0, 0, 1) == 0) {
                 return NULL;
             }
             if (p->m_vecPosition.z <= colPos.z) {
@@ -983,7 +983,7 @@ extern "C" void FUN_001e9c90() {
                                             CVectorPad spVel;
                                             spVel.x = 0.0f; spVel.y = 0.0f; spVel.z = 0.0f;
                                             s32 spType = ((r & 0xFFFF) % 5 == 0) ? 0x24 : 0x26;
-                                            FUN_001e9040(0.0f, spType, spPos, spVel, NULL, 0, 0, 0, 0);
+                                            CParticle_AddParticle(0.0f, spType, spPos, spVel, NULL, 0, 0, 0, 0);
                                         }
                                         break;
                                     }
@@ -1013,7 +1013,7 @@ extern "C" void FUN_001e9c90() {
                                         spPos.z = p->m_fZGround + 0.05f;
                                         CVectorPad spVel;
                                         spVel.x = 0.0f; spVel.y = 0.0f; spVel.z = 0.0f;
-                                        FUN_001e9040(0.0f, spType, spPos, spVel, NULL, 0, 0, 0, 0);
+                                        CParticle_AddParticle(0.0f, spType, spPos, spVel, NULL, 0, 0, 0, 0);
                                         break;
                                     }
                                     default:
@@ -1023,7 +1023,7 @@ extern "C" void FUN_001e9c90() {
                         } else if ((pData->Flags & 2) != 0) {
                             CVectorPad colPos;
                             u8 colPoint[16];
-                            if (FUN_001921a0(nextPos.z, p, &colPos, colPoint, 1, 1, 0, 0, 1) != 0 &&
+                            if (CWorld_ProcessVerticalLine(nextPos.z, p, &colPos, colPoint, 1, 1, 0, 0, 1) != 0 &&
                                 nextPos.z <= colPos.z) {
                                 nextPos.z = colPos.z;
                                 if (pData->m_Type == 10) {
@@ -1072,14 +1072,14 @@ extern "C" void FUN_001e9c90() {
                     } else if ((pData->Flags & 2) != 0) {
                         CVectorPad colPos;
                         u8 colPoint[16];
-                        if (FUN_001921a0(nextPos.z, p, &colPos, colPoint, 1, 0, 0, 0, 1) != 0 &&
+                        if (CWorld_ProcessVerticalLine(nextPos.z, p, &colPos, colPoint, 1, 0, 0, 0, 1) != 0 &&
                             nextPos.z <= colPos.z) {
                             nextPos.z = colPos.z;
                             if (pData->m_Type == 0x36) {
                                 CVectorPad spVel;
                                 spVel.x = 0.0f; spVel.y = 0.0f; spVel.z = 0.05f;
                                 bRemove = true;
-                                FUN_001e9040(0.2f, 0x1c, nextPos, spVel, NULL, 0, 0, 0, 0);
+                                CParticle_AddParticle(0.2f, 0x1c, nextPos, spVel, NULL, 0, 0, 0, 0);
                                 goto next_particle;
                             }
                         }

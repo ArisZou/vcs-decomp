@@ -337,7 +337,7 @@ extern "C" {
     CMatrix* FUN_001b50b0(void*);
     RwFrame* FUN_0018f440(void*);
     void FUN_00120c40(void*, void*, u32);
-    f32 FUN_00196778(f32, f32);
+    f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* FUN_001ec3a8(void*, void*, void*, u32, s32);
@@ -824,7 +824,7 @@ s32 CommandGetClosestCharNode(CRunningScript* script) {
     f32 y = ScriptParams[1];
     f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
 
     CVector pos;
@@ -853,7 +853,7 @@ s32 CommandGetClosestCarNode(CRunningScript* script) {
     f32 y = ScriptParams[1];
     f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
 
     CVector pos;
@@ -897,7 +897,7 @@ s32 CommandGetClosestCarNodeWithHeading(CRunningScript* script) {
     f32 y = ScriptParams[1];
     f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
 
     CVector pos;
@@ -1009,7 +1009,7 @@ s32 CommandGetNthClosestCarNode(CRunningScript* script) {
     f32 y = ScriptParams[1];
     f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
 
     CVector pos;
@@ -1040,7 +1040,7 @@ s32 CommandGetNthClosestCharNode(CRunningScript* script) {
     f32 y = ScriptParams[1];
     f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
 
     CVector pos;
@@ -1074,7 +1074,7 @@ s32 CommandGetClosestWaterNode(CRunningScript* script) {
     f32 y = ScriptParams[1];
     f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+        z = CWorld_FindGroundZForCoord(x, y);
     }
 
     CVector pos;

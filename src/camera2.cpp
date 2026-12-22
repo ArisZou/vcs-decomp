@@ -275,7 +275,7 @@ void* FUN_0018f440(void*);
 f32 FUN_0018f448(void*);
 s32 CWorld_GetIsLineOfSightClear(void*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
-s32 FUN_001921a0(f32, void*, void*, void*, s32, s32, s32, s32, s32);
+s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
 f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
 f32 FUN_00196898(f32, f32, f32, s32*);
 void FUN_00194858(f32, const CVector*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
@@ -295,7 +295,7 @@ void* FUN_0024a350(void);
 void* FUN_0024a430(void);
 void FUN_00254b90(void*, void*, s32, void*);
 void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s32 count, u32* params) __asm__("FUN_00254b90");
-s32 FUN_0026ee50(f32, f32, f32, void*, s32);
+s32 CWaterLevel_GetWaterLevel(f32, f32, f32, void*, s32) __asm__("FUN_0026ee50");
 s32 FUN_0026f108(f32, f32, f32, f32*);
 void FUN_00292b48(void*);
 void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
@@ -313,7 +313,7 @@ void FUN_00365a60(s16, f32);
 void FUN_00365b18(s16, u16, u16);
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void CEntity_RegisterReference(CEntity*, CEntity**) __asm__("FUN_0036d480");
-void FUN_0036d4f8(CEntity*, CEntity**);
+void CleanUpOldReference(CEntity*, CEntity**) __asm__("FUN_0036d4f8");
 s32 FUN_00377560(void*, s32, void*);
 void FUN_003775d0(void*);
 s32 FUN_00377938(void*, s32, u32);
@@ -1757,7 +1757,7 @@ s32 IsCameraUnderwater(void) __asm__("FUN_0037e198");
 s32 IsCameraUnderwater(void) {
     const CVectorPad& pos = TheCamera.Cams[TheCamera.ActiveCam].Source;
     f32 waterLevel[4];
-    if (FUN_0026ee50(pos.x, pos.y, pos.z, waterLevel, 1) == 0) {
+    if (CWaterLevel_GetWaterLevel(pos.x, pos.y, pos.z, waterLevel, 1) == 0) {
         return 0;
     }
     if (waterLevel[0] < pos.z) {
@@ -1772,7 +1772,7 @@ s32 FUN_0037e198(void) {
     f32 z[4];
     u8* c = cam + 0x90;
     f32* pos = (f32*)(c + idx);
-    if (FUN_0026ee50(pos[0], pos[1], pos[2], z, 1) == 0) {
+    if (CWaterLevel_GetWaterLevel(pos[0], pos[1], pos[2], z, 1) == 0) {
         return 0;
     }
     if (z[0] < pos[2]) {
@@ -2783,7 +2783,7 @@ f32 GetGroundHeightAtCameraPos(CCamera* camera, s32 mode) {
         pos.z = 1000.0f;
         CColPoint colPoint;
         CEntity* entity;
-        if (FUN_001921a0(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1) != 0) {
+        if (CWorld_ProcessVerticalLine(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1) != 0) {
             g_ObbeCamVerticalHitZ = colPoint.m_vecPosition.z;
             CColModel* colModel =
                 CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel();

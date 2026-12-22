@@ -216,7 +216,7 @@ extern "C" {
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void SetFrictionMoveSpeed(CEntity* ent, CVectorPad* speed) __asm__("FUN_003562c0");
     void FUN_003c3208(CEntity* ent);
-    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
+    s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 unk) __asm__("FUN_0026ee50");
     s32 FUN_003c5ea0(f32 x, f32 y, f32 z, f32 radius, void* veh);
     void FUN_002fa808(void* audio, s32 sound, s32 arg3);
     s32 FUN_002a9e08(void);
@@ -243,10 +243,10 @@ extern "C" {
     void FUN_001a7660(void* src, void* dst);
     void Font_SetStyle(s32 arg) __asm__("FUN_003f4000");
     void FUN_003f3c30(void);
-    void FUN_003f41e0(s32 arg);
+    void Font_SetJustify(s32 arg) __asm__("FUN_003f41e0");
     void RGBA_Make(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     void Font_SetColor(u8* col) __asm__("FUN_003f4020");
-    void FUN_003f3d10(void* str, s32 x, s32 y);
+    void Font_PrintString(void* str, s32 x, s32 y) __asm__("FUN_003f3d10");
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* a, CVectorPad* b, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
     s32 CWorld_TestSphereAgainstWorld(f32 radius, CVectorPad* pos, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     void FUN_003af508(void* text, s32 time, s32 flag);
@@ -657,7 +657,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
             pickup->m_pObject->UpdateRwFrame();
             f32 groundZ;
             obj = static_cast<CPhysical*>(pickup->m_pObject);
-            if (FUN_0026ee50(obj->m_matrix.pos.x, obj->m_matrix.pos.y, obj->m_matrix.pos.z + 5.0f, &groundZ, 0) != 0) {
+            if (CWaterLevel_GetWaterLevel(obj->m_matrix.pos.x, obj->m_matrix.pos.y, obj->m_matrix.pos.z + 5.0f, &groundZ, 0) != 0) {
                 if (pickup->m_pObject->m_matrix.pos.z <= groundZ) {
                     pickup->m_eType = 10;
                 }
@@ -665,7 +665,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
         } else if (pickup->m_eType == 10) {
             f32 groundZ;
             CPhysical* obj = static_cast<CPhysical*>(pickup->m_pObject);
-            if (FUN_0026ee50(obj->m_matrix.pos.x, obj->m_matrix.pos.y, obj->m_matrix.pos.z + 5.0f, &groundZ, 0) != 0) {
+            if (CWaterLevel_GetWaterLevel(obj->m_matrix.pos.x, obj->m_matrix.pos.y, obj->m_matrix.pos.z + 5.0f, &groundZ, 0) != 0) {
                 pickup->m_pObject->m_matrix.pos.z = groundZ;
             }
             obj = static_cast<CPhysical*>(pickup->m_pObject);
@@ -1468,10 +1468,10 @@ void CPickups_RenderPickUpText(void) {
         if (text != NULL) {
             Font_SetStyle(1);
             FUN_003f3c30();
-            FUN_003f41e0(2);
+            Font_SetJustify(2);
             RGBA_Make(color, D_0072D448[i].r, D_0072D448[i].g, D_0072D448[i].b, D_0072D448[i].a);
             Font_SetColor(color);
-            FUN_003f3d10(text, static_cast<s32>(D_0072D448[i].x), static_cast<s32>(D_0072D448[i].y));
+            Font_PrintString(text, static_cast<s32>(D_0072D448[i].x), static_cast<s32>(D_0072D448[i].y));
         }
     }
     D_004CD304 = 0;

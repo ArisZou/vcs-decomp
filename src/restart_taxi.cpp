@@ -219,7 +219,7 @@ extern "C" {
     extern void* TheHud __asm__("D_0048F374");
 
     s32 FUN_003cba78(s32);
-    void* FUN_003e68e0(s32);
+    void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     CVehicle* FUN_001337f0(void*, s32, s32, s32);
     void FUN_00472688(void*, f32, f32, f32);
     void FUN_003a60c8(void*, f32);
@@ -273,11 +273,11 @@ extern "C" {
     void CGameLogic_Update(void) __asm__("FUN_0024c428");
     void CGameLogic_RestorePlayerAfterRespawn(CPed*, CVectorPad, f32) __asm__("FUN_0024cf50");
     void FUN_0038e350(void*);
-    void* FUN_002bc730(void*, s32);
+    void* HeapAlloc(void*, s32) __asm__("FUN_002bc730");
     void FUN_0038f5c0(void*, PackedKey4, void*);
     void* FUN_0021bf50(void*, void*);
     void FUN_001adc18(void*, void*);
-    void FUN_00347d20(f32, f32, f32, CPhysical*);
+    void CPhysical_ApplyMoveForce(f32, f32, f32, CPhysical*) __asm__("FUN_00347d20");
     void* FUN_0038e928(void*, PackedKey4);
     s32 FUN_0045cd7c(const void*, const void*, s32);
     void FUN_002e0270(void*, UnkTextData*, UnkTextData*, u16*);
@@ -299,7 +299,7 @@ extern "C" {
     void FUN_0036d548(void*);
     void FUN_00238038(CPed*);
     void FUN_002be8d0(CFire*);
-    void FUN_003021c0(CPed*);
+    void QuitEnteringCar(CPed*) __asm__("FUN_003021c0");
     void FUN_00219cb8(CPed*, s32);
     void SetPedState(CPed*, s32) __asm__("FUN_00219340");
     void FUN_002195d8(CPed*, s32);
@@ -725,7 +725,7 @@ UnkTextObj* TextObj_Create(UnkTextObj* self, void* owner, u8 style, f32 x, f32 y
     self->m_vtable = &D_00490368;
     FUN_0038e350(self);
     PackedKey4 key = *reinterpret_cast<PackedKey4*>(self->key);
-    UnkTextData* data = static_cast<UnkTextData*>(FUN_002bc730(D_007094E8, sizeof(UnkTextData)));
+    UnkTextData* data = static_cast<UnkTextData*>(HeapAlloc(D_007094E8, sizeof(UnkTextData)));
     data = TextData_Init(data, style, x, y);
     FUN_0038f5c0(self, key, data);
     FUN_001adc18(FUN_0021bf50(D_006EDEC0 + 0x88, owner), self);
@@ -1470,7 +1470,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
         FUN_002be8d0(pPlayerPed->m_pFire);
     }
     if (pPlayerPed->m_objective == 0x11 || pPlayerPed->m_objective == 0x12) {
-        FUN_003021c0(pPlayerPed);
+        QuitEnteringCar(pPlayerPed);
     }
     FUN_00219cb8(pPlayerPed, 0);
     if (pPlayerPed->m_nPedState == 0x37) {
@@ -1549,7 +1549,7 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
         pPlayerPed->m_pFire = NULL;
     }
     if (pPlayerPed->m_objective == 0x11 || pPlayerPed->m_objective == 0x12) {
-        FUN_003021c0(pPlayerPed);
+        QuitEnteringCar(pPlayerPed);
     }
     FUN_00219cb8(pPlayerPed, 0);
     s32 state = pPlayerPed->m_nPedState;
@@ -1656,7 +1656,7 @@ void CGameLogic_UpdateShortCut(void) {
             FUN_003cba50(0);
             return;
         }
-        CVehicle* taxi = FUN_001337f0(FUN_003e68e0(0x820), 0xb7, 1, 1);
+        CVehicle* taxi = FUN_001337f0(CVehicle_NewFromPool(0x820), 0xb7, 1, 1);
         D_004CD358 = taxi;
         if (taxi != NULL) {
             taxi->SetPosn(D_0050C010.x, D_0050C010.y, D_0050C010.z);
@@ -2711,7 +2711,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                 boost = 0.0f;
             }
             f32 force = boost * (m_fMass * 0.3f) * (ms_fTimeStep * 0.008f);
-            FUN_00347d20(force * fwd.x,
+            CPhysical_ApplyMoveForce(force * fwd.x,
                          force * fwd.y,
                          force * fwd.z,
                          this);
@@ -2993,7 +2993,7 @@ void CBmx_ApplySprintImpulse(void* unused, void* selfPtr) {
             scale = 1.0f;
         }
         f32 impulse = (scale + 1.0f) * (self->m_fMass * 0.06f);
-        FUN_00347d20(impulse * self->m_matrix.at.x,
+        CPhysical_ApplyMoveForce(impulse * self->m_matrix.at.x,
                      impulse * self->m_matrix.at.y,
                      impulse * self->m_matrix.at.z,
                      self);
@@ -3491,7 +3491,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             return;
         }
         if (drv->m_nPedState != 0x37 || (drv->m_nPedFlags0 & 0x0004000000000000ULL)) {
-            FUN_003021c0(ped);
+            QuitEnteringCar(ped);
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
@@ -3519,12 +3519,12 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                          + self->m_vecFrictionMoveSpeed.y * self->m_vecFrictionMoveSpeed.y
                          + self->m_vecFrictionMoveSpeed.z * self->m_vecFrictionMoveSpeed.z);
         if (spd > 0.2f) {
-            FUN_003021c0(ped);
+            QuitEnteringCar(ped);
             FUN_002022f0(ped, 1000, (state == 10 || state == 11) ? 0x1F : 0x1D, 0);
             return;
         }
         if (drv->m_nPedState != 0x37 || (drv->m_nPedFlags0 & 0x0004000000000000ULL)) {
-            FUN_003021c0(ped);
+            QuitEnteringCar(ped);
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
@@ -3568,13 +3568,13 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                              + self->m_vecFrictionMoveSpeed.y * self->m_vecFrictionMoveSpeed.y
                              + self->m_vecFrictionMoveSpeed.z * self->m_vecFrictionMoveSpeed.z);
             if (spd > 0.2f) {
-                FUN_003021c0(ped);
+                QuitEnteringCar(ped);
                 FUN_002022f0(ped, 1000, (state == 10 || state == 11) ? 0x1F : 0x1D, 0);
                 return;
             }
             if (CVehicle_GetPassenger(self, 0)->m_nPedState != 0x37 ||
                 (CVehicle_GetPassenger(self, 0)->m_nPedFlags0 & 0x0004000000000000ULL)) {
-                FUN_003021c0(ped);
+                QuitEnteringCar(ped);
                 self->BikeFlags64() |= 0x100000000ULL;
                 return;
             }

@@ -37,7 +37,7 @@ extern "C" {
 
     void FUN_00348988(CPhysical* self);
     s32 FUN_00369450(f32 unk, void* waterData, CEntity* ent, CVector* outBuoyancyForce, CVector* outBuoyancyPoint);
-    void FUN_00347d20(f32 fx, f32 fy, f32 fz, CPhysical* self);
+    void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
     void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self);
     f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* force) __asm__("FUN_003562c0");
@@ -270,7 +270,7 @@ void CObject::Init() {
 
     u8 colPoint[64];
     CEntity* groundEnt;
-    if (FUN_001921a0(m_matrix.pos.z - 10.0f, m_matrix.pos, colPoint, &groundEnt, 1, 0, 0, 0, 0) == 0) {
+    if (CWorld_ProcessVerticalLine(m_matrix.pos.z - 10.0f, m_matrix.pos, colPoint, &groundEnt, 1, 0, 0, 0, 0) == 0) {
         m_pCurSurface = NULL;
     } else {
         m_pCurSurface = groundEnt;
@@ -349,7 +349,7 @@ void CObject::ProcessControl() {
     if (FUN_00369450(m_fBuoyancy, D_006F3F20, this, &buoyancyForce, &buoyancyPoint) != 0) {
         m_bFlag11 = 0;
         m_nPhysicalFlags |= 0x400010000000000ULL;
-        FUN_00347d20(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z, this);
+        CPhysical_ApplyMoveForce(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z, this);
         FUN_00347e78(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z,
                      buoyancyForce.x, buoyancyForce.y, buoyancyForce.z, this);
         f32 damp = PowF(0.97f, ms_fTimeStep);

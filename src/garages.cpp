@@ -273,7 +273,7 @@ extern "C" {
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void SetFrictionMoveSpeed(void* phys, CVector* spd) __asm__("FUN_003562c0");
     void CEntity_RegisterReference(void* ent, void* ref) __asm__("FUN_0036d480");
-    void FUN_0036d4f8(void* ent, void* ref);
+    void CleanUpOldReference(void* ent, void* ref) __asm__("FUN_0036d4f8");
     void FUN_0037c2c8(void* cam);
     void FUN_003aaed8(void* wanted);
     void CWanted_ResetPolicePursuit(CWanted* wanted) __asm__("FUN_003aaed8");
@@ -281,7 +281,7 @@ extern "C" {
     void FUN_003c3208(void* ent);
     void CStreaming_RequestModel(s32 mi, s32 a, const char* name) __asm__("FUN_003cb900");
     s32 FUN_003cba78(s32 mi);
-    void* FUN_003e68e0(s32 size);
+    void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     s32 FUN_003e69f0(void* veh);
     void FUN_003e9ec8(void* veh);
     void FUN_003f3398(void* veh);
@@ -1271,14 +1271,14 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
         CVehicle* pVehicle = pSSVehicle->m_pVehicle;
         if (pVehicle != NULL && CGarage_IsEntityEntirelyInside3D(0.0f, garage, pVehicle)) {
             if (garage->m_pSSTargetCar != NULL) {
-                FUN_0036d4f8(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
+                CleanUpOldReference(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
             }
             garage->m_pSSTargetCar = pSSVehicle->m_pVehicle;
             if (garage->m_pSSTargetCar == NULL) return;
             CEntity_RegisterReference(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
         } else {
             if (garage->m_pSSTargetCar != NULL) {
-                FUN_0036d4f8(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
+                CleanUpOldReference(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
             }
             garage->m_pSSTargetCar = NULL;
         }
@@ -1287,7 +1287,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
             if (CGarage_IsEntityEntirelyOutside(6.0f, garage, FindPlayerPed()) &&
                 FindPlayerPed()->m_fHealth > 0.0f) {
                 if (garage->m_pSSTargetCar != NULL) {
-                    FUN_0036d4f8(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
+                    CleanUpOldReference(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
                 }
                 CWorld_Remove(garage->m_pSSTargetCar, 0);
                 if (garage->m_pSSTargetCar != NULL) {
@@ -1320,7 +1320,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
                 garage->m_pSSVehicle->m_pVehicle != NULL &&
                 CGarage_IsEntityEntirelyInside3D(0.0f, garage, garage->m_pSSTargetCar)) {
                 if (garage->m_pSSTargetCar != NULL) {
-                    FUN_0036d4f8(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
+                    CleanUpOldReference(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
                 }
                 CWorld_Remove(garage->m_pSSTargetCar, 1);
                 if (garage->m_pSSTargetCar != NULL) {
@@ -2765,23 +2765,23 @@ CVehicle* CStoredCar_RestoreCar(CStoredCar* car) {
     D_00489250[7] = car->m_nVariationB;
     CVehicle* pVehicle;
     if (FUN_001a8100(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_00335298(FUN_003e68e0(0x6C0), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(FUN_00335298(CVehicle_NewFromPool(0x6C0), car->m_nModelIndex, createdBy));
         static_cast<CBike*>(pVehicle)->BikeFlags64() |= 0x200000000ULL;
     } else if (FUN_001a7d68(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_0019c200(FUN_003e68e0(0x4A0), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(FUN_0019c200(CVehicle_NewFromPool(0x4A0), car->m_nModelIndex, createdBy));
     } else if (FUN_001a7e08(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_001337f0(FUN_003e68e0(0x820), car->m_nModelIndex, createdBy, 1));
+        pVehicle = static_cast<CVehicle*>(FUN_001337f0(CVehicle_NewFromPool(0x820), car->m_nModelIndex, createdBy, 1));
     } else if (FUN_001a7fd0(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_0024ebc8(FUN_003e68e0(0x6F0), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(FUN_0024ebc8(CVehicle_NewFromPool(0x6F0), car->m_nModelIndex, createdBy));
         static_cast<CBike*>(pVehicle)->BikeFlags64() |= 0x200000000ULL;
     } else if (FUN_001a8068(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_00401b58(FUN_003e68e0(0x860), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(FUN_00401b58(CVehicle_NewFromPool(0x860), car->m_nModelIndex, createdBy));
     } else if (FUN_001a7ea0(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_002e62e8(FUN_003e68e0(0x8C0), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(FUN_002e62e8(CVehicle_NewFromPool(0x8C0), car->m_nModelIndex, createdBy));
     } else if (FUN_001a7f38(car->m_nModelIndex)) {
-        pVehicle = static_cast<CVehicle*>(FUN_003f4c68(FUN_003e68e0(0x8B0), car->m_nModelIndex, createdBy));
+        pVehicle = static_cast<CVehicle*>(FUN_003f4c68(CVehicle_NewFromPool(0x8B0), car->m_nModelIndex, createdBy));
     } else {
-        pVehicle = static_cast<CVehicle*>(FUN_001337f0(FUN_003e68e0(0x820), car->m_nModelIndex, createdBy, 1));
+        pVehicle = static_cast<CVehicle*>(FUN_001337f0(CVehicle_NewFromPool(0x820), car->m_nModelIndex, createdBy, 1));
     }
 
     pVehicle->m_nFlags = (pVehicle->m_nFlags & ~0x1F0ULL) | 0x40ULL;

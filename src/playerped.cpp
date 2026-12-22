@@ -163,7 +163,7 @@ extern "C" {
 
     s32 FUN_00285690(void* pad);
     s32 FUN_002857e8(void* pad);
-    void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     s32 FUN_00123578(void* pedTypeMgr, void* ped);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     s32 FUN_00286050(void* pad);
@@ -274,7 +274,7 @@ extern "C" {
     s32 FUN_003c4318(void* ped, void* target);
     void FUN_00205c20(void* ped, void* attacker, s32 time);
     void FUN_00218750(void* ped);
-    void FUN_003021c0(void* ped);
+    void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_003bc778(void* ped);
     void FUN_00194858(f32 r, const CVectorPad* pos, s32 a, s16* outCount, s32 max, CEntity** outArr, s32 b, s32 c, s32 d);
     void FUN_00433378(void* veh);
@@ -314,7 +314,7 @@ extern "C" {
     void FUN_00217950(void* ped);
     void FUN_0037bf30(void* cam);
     void FUN_001fa3d8(void* ped, void* target);
-    void FUN_0036d4f8(void* ent, void* refPtr);
+    void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void RestoreHeadingRateCB(void* assoc, void* ped) __asm__("func_00210770");
 
@@ -1737,7 +1737,7 @@ void CPlayerPed::PlayerControlZelda(CPad* pad) {
             if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.010000001f) {
                 f32 s = GameSin(m_fRotationCur * 0.9999956f);
                 f32 c = GameCos(m_fRotationCur * 0.9999956f);
-                ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
+                CPhysical_ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
             }
         }
     }
@@ -2011,7 +2011,7 @@ void CPlayerPed::PlayerControl1stPersonRunAround(CPad* pad) {
             if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.010000001f) {
                 f32 s = GameSin(m_fRotationCur * 0.9999956f);
                 f32 c = GameCos(m_fRotationCur * 0.9999956f);
-                ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
+                CPhysical_ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
             }
         }
     }
@@ -4368,7 +4368,7 @@ extern "C" void SetPlayerSecondaryTarget(CPlayerPed* ped, CEntity* target) {
     FUN_001fa3d8(ped, target);
     if (D_00489F80 == 0 && target != NULL) {
         if (ped->m_pSecondaryTarget != NULL) {
-            FUN_0036d4f8(ped->m_pSecondaryTarget, &ped->m_pSecondaryTarget);
+            CleanUpOldReference(ped->m_pSecondaryTarget, &ped->m_pSecondaryTarget);
         }
         ped->m_pSecondaryTarget = target;
         CEntity_RegisterReference(target, &ped->m_pSecondaryTarget);
@@ -4380,7 +4380,7 @@ extern "C" void FUN_0023ad28(void* ped, void* ent) {
     FUN_001fa3d8(ped, ent);
     if (D_00489F80 == 0 && ent != NULL) {
         if (*(void**)(p + 0xD14) != NULL) {
-            FUN_0036d4f8(*(void**)(p + 0xD14), p + 0xD14);
+            CleanUpOldReference(*(void**)(p + 0xD14), p + 0xD14);
         }
         *(void**)(p + 0xD14) = ent;
         CEntity_RegisterReference(ent, p + 0xD14);

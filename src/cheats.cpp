@@ -144,7 +144,7 @@ extern "C" {
     s32 FUN_003cba78(s32);
     void FUN_003cbee0(s32);
     s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
-    void* FUN_003e68e0(s32);
+    void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     void* FUN_001337f0(void*, s32, s32, s32);
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void FUN_001ffe90(void*, s32, s32, s32);
@@ -1480,7 +1480,7 @@ void VehicleCheat(s32 model) {
         FindPlayerCoors(&playerCoors);
         s32 node = FUN_00268880(100.0f, gThePaths, &playerCoors, 0, 0, 0, 0, 0, 0);
         if (node >= 0) {
-            CAutomobile* veh = (CAutomobile*)FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1);
+            CAutomobile* veh = (CAutomobile*)FUN_001337f0(CVehicle_NewFromPool(0x820), model, 1, 1);
             if (veh != NULL) {
                 CVectorPad pos = gThePaths->m_pathNodes[node].GetPos();
                 veh->m_matrix.pos.x = pos.x;

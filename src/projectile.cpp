@@ -40,7 +40,7 @@ extern "C" {
     CEntity* IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
     CEntity* FUN_00218990(CEntity* ped);
     s32 FUN_00200148(CEntity* ped, s32 weaponType);
-    void FUN_001e9040(s32 a, s32 type, const CVectorPad* pos, const CVector* vel, s32 e, f32 f, s32 g, s32 h, s32 i);
+    void CParticle_AddParticle(s32 a, s32 type, const CVectorPad* pos, const CVector* vel, s32 e, f32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
     void FUN_001e8e70(f32 a, s32 b, s32 type, const CVectorPad* p1, const CVectorPad* p2, const CVector* vel, s32 g, s32 h, s32 i, s32 j);
     void FUN_00196cf0(f32 x, f32 y, f32 z, f32 radius, CEntity* source);
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
@@ -526,11 +526,11 @@ void UpdateProjectiles(void) {
         if (info->m_eWeaponType == 16 && info->m_nExplosionTime - 19500 < m_snTimeInMilliseconds) {
             CVector vel;
             vel.x = 0.2f; vel.y = tearGasOffset; vel.z = 0.0f;
-            FUN_001e9040(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
+            CParticle_AddParticle(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
             vel.x = -0.2f; vel.y = tearGasOffset; vel.z = 0.0f;
-            FUN_001e9040(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
+            CParticle_AddParticle(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
             vel.x = tearGasOffset; vel.y = tearGasOffset; vel.z = 0.0f;
-            FUN_001e9040(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
+            CParticle_AddParticle(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
             if (m_snTimeInMilliseconds & 0x200) {
                 FUN_00196cf0(proj->m_matrix.pos.x, proj->m_matrix.pos.y, proj->m_matrix.pos.z, 6.0f, info->m_pSource);
             }

@@ -282,7 +282,7 @@ extern u8 D_0051F420[];
 extern u8 D_006F4FD4;
 
 void FUN_00128ef8(void);
-f32 FUN_00196778(f32 x, f32 y);
+f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
 s32 FUN_001c7138(void*, u32);
 s32 FUN_001c71b0(void*, u32);
 void FUN_001f2f40(void*);
@@ -821,7 +821,7 @@ s32 CmdSetCharObjGuardSpot(CRunningScript* script) {
     pos.y = ScriptParams[2].f;
     pos.z = ScriptParams[3].f;
     if (pos.z == -100.0f || pos.z <= -250.0f) {
-        pos.z = FUN_00196778(pos.x, pos.y);
+        pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y);
     }
     ped->bScriptObjectiveCompleted = 0;
     ped->SetObjective(4, pos); // OBJECTIVE_GUARD_SPOT
@@ -1316,7 +1316,7 @@ s32 ScriptCmd_SetCharGoToCoord(u8* script) {
         targetPos[1] = ScriptParams[2].f;
         targetPos[2] = ScriptParams[3].f;
         if (targetPos[2] == -100.0f || targetPos[2] <= -250.0f) {
-            targetPos[2] = FUN_00196778(targetPos[0], targetPos[1]);
+            targetPos[2] = CWorld_FindGroundZForCoord(targetPos[0], targetPos[1]);
         }
         s32 moveMode = 2;
         if (ScriptParams[5].i != 0 && ScriptParams[5].i == 1) {

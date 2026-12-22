@@ -69,7 +69,7 @@ extern "C" {
     void* FUN_002159a8(void* ped, void* clump, s32 animId);
     void FUN_00205a68(void* ped, void* pos, s32 time);
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
-    void FUN_0036d4f8(void* ent, void* refPtr);
+    void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void FUN_00205df8(void* ped);
     s32 FUN_00268880(f32 dist, void* paths, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
     void FUN_002189e0(void* outPos, void* ped);
@@ -89,7 +89,7 @@ extern "C" {
     void FUN_00205c20(void* ped, void* ent, s32 time);
     void SetMoveState(void* ped, ...) __asm__("FUN_001ef918");
     void FUN_001d9268(void* ped, void* other);
-    s32 FUN_001921a0(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5);
+    s32 CWorld_ProcessVerticalLine(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5) __asm__("FUN_001921a0");
     void* GetPad(s32 padIdx) __asm__("FUN_002852a8");
     s32 FUN_00286050(void* pad);
     s32 FUN_00285690(void* pad);
@@ -98,7 +98,7 @@ extern "C" {
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void SetPedState(void* ped, s32 state) __asm__("FUN_00219340");
     s32 FloatToInt(f32 v) __asm__("FUN_0030c984");
-    void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ped);
     void FUN_0030a318(void* ped);
     void SetPedObjective(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
@@ -138,7 +138,7 @@ extern "C" {
     void FUN_002be8d0(void* ptr);
     void FUN_0020b280(void* ped);
     void FUN_00212030(void* ped);
-    void FUN_003021c0(void* ped);
+    void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_00219cb8(void* ped, s32 unk);
     void FUN_001dd4b0(void* ped);
     void FUN_0020d7f0(void* ped);
@@ -237,7 +237,7 @@ extern "C" {
     s32 FUN_003a8270(s32 id);
     void FUN_002c04e8(void* mat, void* scale, s32 a);
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
-    void FUN_001e9040(f32 size, s32 type, void* pos, void* dir, s32 a, void* rgba, s32 b, s32 c, s32 d);
+    void CParticle_AddParticle(f32 size, s32 type, void* pos, void* dir, s32 a, void* rgba, s32 b, s32 c, s32 d) __asm__("FUN_001e9040");
     void* FUN_0024a238(void);
     s32 FUN_001d8d78(f32 a, void* ped);
     void FUN_00329630(void* modelInfo, void* nodes);
@@ -346,7 +346,7 @@ extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u8 D_004CD140;
-extern f32 D_004CD144;
+extern f32 Rain __asm__("D_004CD144");
 extern s32 CWorld_pIgnoreEntity __asm__("D_004CD184");
 extern u8* D_004CD320;
 extern s32 D_004CD324;
@@ -610,7 +610,7 @@ void CPed::ProcessControl() {
                                 if (m_pedInObjective != NULL && (m_objective == 0xC || m_objective == 8)) {
                                     if (IsPedPlayer() == 0) {
                                         if (m_pLookTarget != NULL) {
-                                            FUN_0036d4f8(m_pLookTarget, &m_pLookTarget);
+                                            CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
                                         }
                                         m_pLookTarget = m_pedInObjective;
                                         if (m_pLookTarget != NULL) {
@@ -619,7 +619,7 @@ void CPed::ProcessControl() {
                                         FUN_00203e30(selfBytes);
                                     } else if (angleDiff >= 0.34906587f && m_nPanicCounter < 0xB) {
                                         if (m_pLookTarget != NULL) {
-                                            FUN_0036d4f8(m_pLookTarget, &m_pLookTarget);
+                                            CleanUpOldReference(m_pLookTarget, &m_pLookTarget);
                                         }
                                         m_pLookTarget = m_pedInObjective;
                                         if (m_pLookTarget != NULL) {
@@ -1069,7 +1069,7 @@ void CPed::ProcessControl() {
             bool isJumpOrFall = (pedState == 0x2B || pedState == 0x2C);
             if (!isJumpOrFall && m_fDamageImpulse > 0.0f) {
                 f32 forceScale = ((m_nPedFlags0 & 1) == 0) ? 0.5f : 4.0f;
-                FUN_00347d20(m_vecCentreOfMass.x * forceScale, m_vecCentreOfMass.y * forceScale, 0.0f, this);
+                CPhysical_ApplyMoveForce(m_vecCentreOfMass.x * forceScale, m_vecCentreOfMass.y * forceScale, 0.0f, this);
             }
             pedFlags0 = m_nPedFlags0;
             if ((pedFlags0 & 0x1000) != 0) {
@@ -1113,7 +1113,7 @@ void CPed::ProcessControl() {
                     pos.pad = m_matrix.pos.pad;
                     CColPoint hit;
                     CEntity* hitEnt = NULL;
-                    if (FUN_001921a0(m_matrix.pos.z - 1.04f, &pos, &hit, &hitEnt, 1, 1, 0, 1, 0) != 0) {
+                    if (CWorld_ProcessVerticalLine(m_matrix.pos.z - 1.04f, &pos, &hit, &hitEnt, 1, 1, 0, 1, 0) != 0) {
                         if ((m_nPedFlags & 0x20000000ULL) == 0 || hit.m_vecPosition.z + 1.04f < m_matrix.pos.z) {
                             m_matrix.pos.z = hit.m_vecPosition.z + 1.04f;
                             UpdateRW();
@@ -1243,14 +1243,14 @@ void CPed::ProcessControl() {
                 p1.x = m_matrix.pos.x + sideX;
                 p1.y = m_matrix.pos.y + sideY;
                 p1.z = m_matrix.pos.z + sideZ;
-                if (FUN_001921a0(-20.0f, &p1, &hit1, &hitEnt, 1, 0, 0, 0, 0) != 0) {
+                if (CWorld_ProcessVerticalLine(-20.0f, &p1, &hit1, &hitEnt, 1, 0, 0, 0, 0) != 0) {
                     z1 = hit1.m_vecPosition.z;
                 }
                 CVectorPad p2;
                 p2.x = m_matrix.pos.x - sideX;
                 p2.y = m_matrix.pos.y - sideY;
                 p2.z = m_matrix.pos.z - sideZ;
-                if (FUN_001921a0(-20.0f, &p2, &hit2, &hitEnt, 1, 0, 0, 0, 0) != 0) {
+                if (CWorld_ProcessVerticalLine(-20.0f, &p2, &hit2, &hitEnt, 1, 0, 0, 0, 0) != 0) {
                     z2 = hit2.m_vecPosition.z;
                 }
                 s32 side = 0;
@@ -1277,7 +1277,7 @@ void CPed::ProcessControl() {
                     sideX = -sideX;
                     sideY = -sideY;
                 }
-                FUN_00347d20(sideX * 4.0f, sideY * 4.0f, 4.0f, this);
+                CPhysical_ApplyMoveForce(sideX * 4.0f, sideY * 4.0f, 4.0f, this);
                 SetPosn(m_matrix.pos.x + sideX * 0.25f, m_matrix.pos.y + sideY * 0.25f,
                         m_matrix.pos.z + sideZ * 0.25f);
                 f32 angle = NormaliseAngle(CVectorAtan2(-sideX, sideY));
@@ -1329,9 +1329,9 @@ void CPed::ProcessControl() {
                         nx = 1.0f;
                     }
                     if ((pedState == 0x2B || pedState == 0x2C) && m_nWaitTimer < 300) {
-                        FUN_00347d20(nx * -4.0f, ny * -4.0f, 0.0f, this);
+                        CPhysical_ApplyMoveForce(nx * -4.0f, ny * -4.0f, 0.0f, this);
                     } else {
-                        FUN_00347d20(nx + nx, ny + ny, 0.0f, this);
+                        CPhysical_ApplyMoveForce(nx + nx, ny + ny, 0.0f, this);
                     }
                 }
             }
@@ -1619,7 +1619,7 @@ void CPed::ProcessControl() {
         CVehicle* vehicle = m_pMyVehicle;
         if (vehicle == NULL) {
             if (m_objective == 0x11 || m_objective == 0x12) {
-                FUN_003021c0(this);
+                QuitEnteringCar(this);
             }
             FUN_00219cb8(this, 0);
             SetPedState(this, 0);
@@ -1690,7 +1690,7 @@ void CPed::ProcessControl() {
     FUN_00174858(this);
     if (IsPedInVehicle() != 0 && m_pMyVehicle == NULL) {
         if (m_objective == 0x11 || m_objective == 0x12) {
-            FUN_003021c0(this);
+            QuitEnteringCar(this);
         }
         FUN_00219cb8(this, 0);
     }
@@ -2045,7 +2045,7 @@ extern "C" {
 // 0x001fa3d8
 void FUN_001fa3d8(u8* ped, void* ent) {
     if (*(void**)(ped + 0x820) != NULL) {
-        FUN_0036d4f8(*(void**)(ped + 0x820), ped + 0x820);
+        CleanUpOldReference(*(void**)(ped + 0x820), ped + 0x820);
     }
     *(void**)(ped + 0x820) = ent;
     if (ent != NULL) {
@@ -2061,7 +2061,7 @@ void SetPedAttackEntity(CPed* ped, CEntity* ent) __asm__("FUN_001fa430");
 #ifdef NON_MATCHING
 void SetPedAttackEntity(CPed* ped, CEntity* ent) {
     if (ped->m_pAttackEntity != NULL) {
-        FUN_0036d4f8(ped->m_pAttackEntity, &ped->m_pAttackEntity);
+        CleanUpOldReference(ped->m_pAttackEntity, &ped->m_pAttackEntity);
     }
     ped->m_pAttackEntity = ent;
     if (ent != NULL) {
@@ -2072,7 +2072,7 @@ void SetPedAttackEntity(CPed* ped, CEntity* ent) {
 extern "C" {
 void FUN_001fa430(u8* ped, void* ent) {
     if (*(void**)(ped + 0x824) != NULL) {
-        FUN_0036d4f8(*(void**)(ped + 0x824), ped + 0x824);
+        CleanUpOldReference(*(void**)(ped + 0x824), ped + 0x824);
     }
     *(void**)(ped + 0x824) = ent;
     if (ent != NULL) {
@@ -2299,7 +2299,7 @@ void CPed::PlayFootSteps() {
                     FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.1f, right.y * 0.1f,
                                  4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
                 }
-                if (D_004CD144 <= 0.1f || FUN_0040d478() != 0 || FUN_0040d490() != 0) {
+                if (Rain <= 0.1f || FUN_0040d478() != 0 || FUN_0040d490() != 0) {
                     if (IsPedPlayer() != 0) {
                         particleProduceFootDust(0.0f, this, pos, 4);
                     }
@@ -2332,7 +2332,7 @@ void CPed::PlayFootSteps() {
                     FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
                                  4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
                 }
-                if (D_004CD144 <= 0.1f || FUN_0040d478() != 0 || FUN_0040d490() != 0) {
+                if (Rain <= 0.1f || FUN_0040d478() != 0 || FUN_0040d490() != 0) {
                     if (IsPedPlayer() != 0) {
                         particleProduceFootDust(0.0f, this, pos, 4);
                     }
@@ -4296,11 +4296,11 @@ void CPed::PreRender() {
         }
 
         for (u8 i = 0; i < 4; i++) {
-            FUN_001e9040(0.0f, 8, &bloodPos, &bloodDir, 0, NULL, 0, 0, 0);
+            CParticle_AddParticle(0.0f, 8, &bloodPos, &bloodDir, 0, NULL, 0, 0, 0);
         }
     }
 
-    if (D_004CD144 <= 0.3f || TheCamera.SoundDistUp <= 15.0f) {
+    if (Rain <= 0.3f || TheCamera.SoundDistUp <= 15.0f) {
         return;
     }
     f32 dx = TheCamera.m_matrix.pos.x - m_matrix.pos.x;
@@ -4780,7 +4780,7 @@ bool CPed::CheckIfInTheAir() {
     }
     CColPoint colPoint;
     CEntity* hitEnt = NULL;
-    if (FUN_001921a0(pos.z - 1.54f, &pos, &colPoint, &hitEnt, 1, 1, 0, 1, 0) != 0) {
+    if (CWorld_ProcessVerticalLine(pos.z - 1.54f, &pos, &colPoint, &hitEnt, 1, 1, 0, 1, 0) != 0) {
         return false;
     }
     if (m_nPedState == 0x2B || m_nPedState == 0x2C) {
@@ -4881,7 +4881,7 @@ void CPed::InTheAir() {
     if (m_vecFrictionMoveSpeed.z < 0.0f && !bIsPedDieAnimPlaying &&
         m_nPedState != 0x39 && m_nPedState != PED_DEAD) {
         m_fFallDistance += m_fDistanceTravelled;
-        if (FUN_001921a0(pos.z - 4.04f, &pos, &colPoint, &hitEnt, 1, 1, 0, 1, 0) == 0) {
+        if (CWorld_ProcessVerticalLine(pos.z - 4.04f, &pos, &colPoint, &hitEnt, 1, 1, 0, 1, 0) == 0) {
             if (m_nPedState != 0x29) {
                 if (!m_bIsInWater) {
                     if (m_fFallDistance > 10.0f) {
@@ -4939,7 +4939,7 @@ void CPed::SetLanding() {
             if (!m_bIsInWater) {
                 landAssoc = static_cast<CAnimBlendAssociation*>(FUN_00215928(this, m_pRwObject, 0, 0x8B));
             } else {
-                ApplyMoveForce(0.0f, 0.0f, -25.0f);
+                CPhysical_ApplyMoveForce(0.0f, 0.0f, -25.0f);
             }
             if (IsPedPlayer() != 0) {
                 Say(0x69);

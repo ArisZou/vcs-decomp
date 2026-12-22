@@ -169,7 +169,7 @@ extern "C" {
     void CStreaming_RequestModel(s32 model, s32 flags, const char* name) __asm__("FUN_003cb900");
     void SetModelIsDeletable(s32 model) __asm__("FUN_003cbeb8");
     void SetModelTxdIsDeletable(s32 model) __asm__("FUN_003cbee0");
-    void* AllocateVehicleSlot(s32 size) __asm__("FUN_003e68e0");
+    void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     CVehicle* ConstructEmpireAircraft(void* mem, s32 id, u8 createdBy) __asm__("FUN_002e62e8");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     void SetVehicleMatrixHeading(f32 angle, CMatrix* mat) __asm__("FUN_003f2918");
@@ -1844,7 +1844,7 @@ void CPlane::UpdatePlanes(void) {
             CVectorPad spawnPos, targetPos;
             f32 heading, zOffset;
             FindPlaneSpawnPosition(&spawnPos, &targetPos, &heading, &zOffset, 0);
-            CVehicle* veh = ConstructEmpireAircraft(AllocateVehicleSlot(0x8C0), D_004CD664, 1);
+            CVehicle* veh = ConstructEmpireAircraft(CVehicle_NewFromPool(0x8C0), D_004CD664, 1);
             veh->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
             SetVehicleMatrixHeading(heading, &veh->m_matrix);
             InitialiseAutoPilotPath(veh);
@@ -1873,7 +1873,7 @@ void CPlane::UpdatePlanes(void) {
             CVectorPad spawnPos, targetPos;
             f32 heading, zOffset;
             FindPlaneSpawnPosition(&spawnPos, &targetPos, &heading, &zOffset, bBig);
-            CPlane* plane = static_cast<CPlane*>(AllocateVehicleSlot(0x8B0))->Construct(D_004CD664, 1);
+            CPlane* plane = static_cast<CPlane*>(CVehicle_NewFromPool(0x8B0))->Construct(D_004CD664, 1);
             plane->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
             plane->m_fUnk83C = heading;
             SetVehicleMatrixHeading(heading, &plane->m_matrix);

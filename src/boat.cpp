@@ -101,7 +101,7 @@ extern "C" {
     void FUN_003c3e58(void* ptr);
     void FUN_003cba50(s32 a);
     void FUN_003cb938(s32 modelIndex, void* flags);
-    void* FUN_003e68e0(s32 size);
+    void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVector* pos, s32 time, u8 makeSound, u32 unused7, s32 scaleFlag);
@@ -395,7 +395,7 @@ void CPlaneManager::InitPlanes() {
     FUN_003cba50(0);
 
     for (s32 i = 0; i < 3; i++) {
-        CPlaneEntity* plane = reinterpret_cast<CPlaneEntity*>(FUN_003e68e0(0x3D0));
+        CPlaneEntity* plane = reinterpret_cast<CPlaneEntity*>(CVehicle_NewFromPool(0x3D0));
         plane = plane->Construct(0x118, 4);
         plane->m_nPlaneId = (s16)i;
         plane->m_matrix.SetUnity();

@@ -114,7 +114,7 @@ extern "C" {
     s32 FUN_002fce00(f32 angle, void* ped, void* target);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void CEntity_RegisterReference(void* target, void* ref) __asm__("FUN_0036d480");
-    void FUN_0036d4f8(void* target, void* ref);
+    void CleanUpOldReference(void* target, void* ref) __asm__("FUN_0036d4f8");
     void FUN_00203a08(void* ped, void* target);
     s32 FUN_002ceb08(CWeapon* weap);
     void FUN_001009f8(void* ped, s32 arg);
@@ -134,7 +134,7 @@ extern "C" {
     s32 FUN_001fbbf0(void* ped, const CVectorPad* dir);
     void FUN_001d7940(f32 dmg, void* ped, void* attacker, s32 weaponType, u8 pieceB, s32 localDir, s32 arg6);
     void FUN_002792c0(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32 timeout);
-    void FUN_001e9040(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8);
+    void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
     s32 FUN_00178828(void* rwObj, s32 flags);
     void FUN_0018eb70(f32 time, CAnimBlendAssociation* anim);
     u32 FUN_00408058(void);
@@ -142,7 +142,7 @@ extern "C" {
     void FUN_003e80a0(f32 dmg, void* veh, void* attacker, s32 weaponType, const CVectorPad* pos);
     void* FUN_002bd7c8(void* fireMgr, void* entityOnFire, void* fleeFrom, f32 strength, s32 propagation, s32 unk);
     void FUN_00347c28(CPhysical* phys);
-    void FUN_00347d20(f32 x, f32 y, f32 z, CPhysical* phys);
+    void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, CPhysical* phys) __asm__("FUN_00347d20");
     void* FUN_00154bb0(s32 size);
     cAudioScriptObject* FUN_00154b40(void* ptr);
     void FUN_002fa740(void* audioMgr, cAudioScriptObject* obj);
@@ -155,7 +155,7 @@ extern "C" {
     extern s16 D_004883AC;
     extern void* TheZones __asm__("D_00488C60");
     extern CPedAnimGroupTable* D_00481960;
-    extern f32 D_004CD144;
+    extern f32 Rain __asm__("D_004CD144");
     extern void** D_004CD320;
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     s32 FUN_00100ba0(void*, const CVectorPad*, const CVectorPad*, const CVectorPad*);
@@ -207,7 +207,7 @@ extern "C" {
     s32 FUN_002cea70(CWeapon*);
     void FUN_00300818(void*, void*, s32, s32);
     void FUN_003017e0(void*, void*, s32, s32);
-    void FUN_003021c0(void*);
+    void QuitEnteringCar(void*) __asm__("FUN_003021c0");
     void FUN_00302430(void*, void*);
     void FUN_003028b8(void*, void*, s32);
     void FUN_00303800(CVectorPad*, void*, s32, void*);
@@ -813,10 +813,10 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         FUN_00218750(this);
         m_nPedFlags0 &= ~0x40000000ULL;
         if (m_pedInObjective != NULL) {
-            FUN_0036d4f8(m_pedInObjective, &m_pedInObjective);
+            CleanUpOldReference(m_pedInObjective, &m_pedInObjective);
         }
         if (m_pSeekTarget != NULL) {
-            FUN_0036d4f8(m_pSeekTarget, &m_pSeekTarget);
+            CleanUpOldReference(m_pSeekTarget, &m_pSeekTarget);
         }
         m_pSeekTarget = pEntity;
         FUN_00219078(this, reinterpret_cast<s32>(entity));
@@ -848,7 +848,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x0E:
     case 0x1C: {
         if (m_pedInObjective != NULL) {
-            FUN_0036d4f8(m_pedInObjective, &m_pedInObjective);
+            CleanUpOldReference(m_pedInObjective, &m_pedInObjective);
         }
         FUN_00219078(this, reinterpret_cast<s32>(entity));
         CVectorPad zero(0.0f, 0.0f, 0.0f);
@@ -2098,7 +2098,7 @@ void CPed::ProcessObjective() {
                     SetMoveState(2);
                     m_nPedFlags0 &= ~0x4000ULL;
                 }
-                if (D_004CD144 < 0.2f && m_attractor != NULL) {
+                if (Rain < 0.2f && m_attractor != NULL) {
                     DeRegisterPed(GetPedAttractorManager(), this, m_attractor, 0);
                     return;
                 }
@@ -2532,7 +2532,7 @@ void CPed::ProcessObjective() {
 
     case 48:
         SetIdle();
-        if (m_attractor != NULL && D_004CD144 < 0.2f) {
+        if (m_attractor != NULL && Rain < 0.2f) {
             DeRegisterPed(GetPedAttractorManager(), this, m_attractor, 0);
         }
         break;
@@ -2923,7 +2923,7 @@ void CBulletInfo::Update() {
                     if (pPed->GetIsOnScreen()) {
                         for (u8 j = 0; j < 8; j++) {
                             CVectorPad pos = point.m_vecPosition;
-                            FUN_001e9040(0.0f, 7, &pos, &bloodDir, 0, 0, 0, 0, 0);
+                            CParticle_AddParticle(0.0f, 7, &pos, &bloodDir, 0, 0, 0, 0, 0);
                         }
                     }
                     if (pPed->m_nPedState == 0x3A) {
@@ -2954,7 +2954,7 @@ void CBulletInfo::Update() {
                             smokeDir.x = point.m_vecNormal.x * 0.05f;
                             smokeDir.y = point.m_vecNormal.y * 0.05f;
                             smokeDir.z = point.m_vecNormal.z * 0.05f;
-                            FUN_001e9040(0.0f, 0x44, &point.m_vecPosition, &smokeDir, 0, 0, 0, 0, 0);
+                            CParticle_AddParticle(0.0f, 0x44, &point.m_vecPosition, &smokeDir, 0, 0, 0, 0, 0);
                         }
                     } else {
                         CVectorPad zero(0.0f, 0.0f, 0.0f);
@@ -2967,7 +2967,7 @@ void CBulletInfo::Update() {
                                 sparkDir.x = point.m_vecNormal.x * 0.05f;
                                 sparkDir.y = point.m_vecNormal.y * 0.05f;
                                 sparkDir.z = point.m_vecNormal.z * 0.05f;
-                                FUN_001e9040(0.0f, 0, &point.m_vecPosition, &sparkDir, 0, 0, 0, 0, 0);
+                                CParticle_AddParticle(0.0f, 0, &point.m_vecPosition, &sparkDir, 0, 0, 0, 0, 0);
                             }
                         }
                     }
@@ -2978,7 +2978,7 @@ void CBulletInfo::Update() {
                     sparkDir.x = point.m_vecNormal.x * 0.05f;
                     sparkDir.y = point.m_vecNormal.y * 0.05f;
                     sparkDir.z = point.m_vecNormal.z * 0.05f;
-                    FUN_001e9040(0.0f, 0, &point.m_vecPosition, &sparkDir, 0, 0, 0, 0, 0);
+                    CParticle_AddParticle(0.0f, 0, &point.m_vecPosition, &sparkDir, 0, 0, 0, 0, 0);
                 }
                 CEntity* source = pBullet->m_pSource;
                 if (source == NULL || !source->IsPed() || ((CPed*)source)->m_attachedTo != pHitEntity) {
@@ -2992,7 +2992,7 @@ void CBulletInfo::Update() {
                                 FUN_00347c28(pHitObject);
                             }
                             if ((pHitObject->m_nFlags & 0x80000000800ULL) == 0) {
-                                FUN_00347d20(point.m_vecNormal.x * -7.5f,
+                                CPhysical_ApplyMoveForce(point.m_vecNormal.x * -7.5f,
                                              point.m_vecNormal.y * -7.5f,
                                              point.m_vecNormal.z * -7.5f,
                                              pHitObject);
