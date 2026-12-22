@@ -1986,6 +1986,22 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9d68);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void ProcessCarAlarm(CVehicle* pVehicle) __asm__("FUN_003e9e38");
+void ProcessCarAlarm(CVehicle* pVehicle) {
+    if (pVehicle->m_nAlarmState != 0 && pVehicle->m_nAlarmState != 0xffff) {
+        if (pVehicle->m_nAlarmState < FUN_0030c984(D_004CD110 * 20.0f)) {
+            pVehicle->m_nAlarmState = 0;
+            pVehicle->m_nCarHornTimer = 0;
+        } else {
+            pVehicle->m_nAlarmState -= static_cast<u16>(FUN_0030c984(D_004CD110 * 20.0f));
+        }
+    }
+}
+extern "C" {
+#else
 void FUN_003e9e38(void* self) {
     u8* pu = (u8*)self;
     if (*(u16*)(pu + 0x22e) != 0 && *(u16*)(pu + 0x22e) != 0xffff) {
@@ -1997,6 +2013,7 @@ void FUN_003e9e38(void* self) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -2043,11 +2060,24 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9fb0);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+s32 IsVehicleInPool(CVehicle* pVehicle) __asm__("FUN_003ea008");
+s32 IsVehicleInPool(CVehicle* pVehicle) {
+    if (pVehicle == NULL) {
+        return 0;
+    }
+    return FUN_0047ede8(D_00487A98, pVehicle) < 0x29;
+}
+extern "C" {
+#else
 s32 FUN_003ea008(void* ptr) {
     if (ptr == 0) return 0;
     return FUN_0047ede8(D_00487A98, ptr) < 0x29;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -2072,6 +2102,25 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ea040);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void SetIsLawEnforcer(CVehicle* pVehicle, u8 bIsLawEnforcer) __asm__("FUN_003ea0e0");
+void SetIsLawEnforcer(CVehicle* pVehicle, u8 bIsLawEnforcer) {
+    if (bIsLawEnforcer) {
+        if (!pVehicle->m_bIsLawEnforcer) {
+            pVehicle->m_bIsLawEnforcer = 1;
+            D_0048A970++;
+        }
+    } else {
+        if (pVehicle->m_bIsLawEnforcer) {
+            pVehicle->m_bIsLawEnforcer = 0;
+            D_0048A970--;
+        }
+    }
+}
+extern "C" {
+#else
 void FUN_003ea0e0(void* self, u8 on) {
     u8* pu = (u8*)self;
     if (on) {
@@ -2086,6 +2135,7 @@ void FUN_003ea0e0(void* self, u8 on) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
