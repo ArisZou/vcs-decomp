@@ -35,7 +35,7 @@ extern "C" {
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u8 D_004E4910[];
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
-extern s32 D_00489F7C;
+extern s32 CGame_currArea __asm__("D_00489F7C");
 extern u8 D_0048A994;
 extern s32 D_0048A96C;
 extern f32 D_0048A968;
@@ -63,7 +63,7 @@ extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
 extern u8 D_004CD61C;
-extern u16 D_00486468;
+extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 extern void** ms_modelInfoPtrs __asm__("D_00486518");
 extern u32* D_00487490[];
 extern f32 D_0048A680;
@@ -189,7 +189,7 @@ s64 FUN_0043c928(void);
 f32 FUN_00449d60(f32 x);
 f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
-void FUN_00472688(f32 x, f32 y, f32 z, u8* ent);
+void CPlaceable_SetPosn(f32 x, f32 y, f32 z, u8* ent) __asm__("FUN_00472688");
 void FUN_0024a150(CVector* outPos);
 void FUN_0043a0a8(f32 tx, f32 ty, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake);
 void FUN_0043a320(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
@@ -375,7 +375,7 @@ void CCarCtrl_GenerateRandomCars(void) {
     if (gGameState == NULL) {
         CGameState_Alloc();
     }
-    if (gGameState->m_bRunning != 0 || D_00489F7C == 4) {
+    if (gGameState->m_bRunning != 0 || CGame_currArea == 4) {
         D_0048A994 = 2;
         return;
     }
@@ -443,7 +443,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     if (wantedLevel > 1 &&
         D_0048A970 < (s32)playerPed->m_nMaxLawEnforcerVehicles &&
         playerPed->m_nCurrentCops < playerPed->m_nMaxCops &&
-        D_00489F7C == 0) {
+        CGame_currArea == 0) {
         u32 rnd = GetRandomNumber();
         switch (wantedLevel) {
         case 2:
@@ -1547,11 +1547,11 @@ f32 CCarCtrl_FindMaximumSpeedForThisCarInTraffic(CVehicle* veh) {
         if (yStart > 49) yStart = 49;
         if (yEnd < 0) yEnd = 0;
         if (yEnd > 49) yEnd = 49;
-        if (D_00486468 < 0xFFFF) {
-            D_00486468++;
+        if (ms_nCurrentScanCode < 0xFFFF) {
+            ms_nCurrentScanCode++;
         } else {
             CWorld_ClearScanCodes();
-            D_00486468 = 1;
+            ms_nCurrentScanCode = 1;
         }
         speed = (f32)veh->AutoPilot.m_nCruiseSpeed * veh->AutoPilot.m_fCruiseSpeedMultiplier;
         for (s32 y = yStart; y <= yEnd; y++) {
@@ -1602,11 +1602,11 @@ void CCarCtrl_ScanForPedDanger(CVehicle* veh) {
     if (yStart > 49) yStart = 49;
     if (yEnd < 0) yEnd = 0;
     if (yEnd > 49) yEnd = 49;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     f32 speed = (f32)veh->AutoPilot.m_nCruiseSpeed;
     for (s32 y = yStart; y <= yEnd; y++) {
@@ -1678,8 +1678,8 @@ void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
     while (node != NULL) {
         CPed* ped = reinterpret_cast<CPed*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ped->m_nScanCode != D_00486468 && ped->UsesCollision()) {
-            ped->m_nScanCode = D_00486468;
+        if ((u16)ped->m_nScanCode != ms_nCurrentScanCode && ped->UsesCollision()) {
+            ped->m_nScanCode = ms_nCurrentScanCode;
             f32 px = ped->m_matrix.pos.x;
             f32 py = ped->m_matrix.pos.y;
             if (xMin < px && px < xMax && yMin < py && py < yMax) {
@@ -1791,8 +1791,8 @@ void CCarCtrl_SlowCarDownForCarsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
     while (node != NULL) {
         CVehicle* ent = reinterpret_cast<CVehicle*>(node->pItem);
         node = node->pPrev;
-        if (ent != veh && (u16)ent->m_nScanCode != D_00486468 && ent->UsesCollision()) {
-            ent->m_nScanCode = D_00486468;
+        if (ent != veh && (u16)ent->m_nScanCode != ms_nCurrentScanCode && ent->UsesCollision()) {
+            ent->m_nScanCode = ms_nCurrentScanCode;
             CColModel* colModel =
                 reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex])->base.GetColModel();
             const CVector& center = colModel->m_boundSphere.m_vecCenter;
@@ -2024,11 +2024,11 @@ f32 CCarCtrl_FindAngleToWeaveThroughTraffic(f32 angleToTarget, f32 angleForward,
 
     f32 angleLeft = angleToTarget;
     f32 angleRight = angleToTarget;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     f32 diffAngle = angleForward - angleToTarget;
     if (angleLeft != -9999.9f || angleRight != -9999.9f) {
@@ -2074,10 +2074,10 @@ void CCarCtrl_WeaveThroughCarsSectorList(CPtrListDoubleLink* list, CVehicle* pVe
     while (node != NULL) {
         CVehicle* pTestVehicle = reinterpret_cast<CVehicle*>(node->pItem);
         node = node->pPrev;
-        if ((u16)pTestVehicle->m_nScanCode != D_00486468 &&
+        if ((u16)pTestVehicle->m_nScanCode != ms_nCurrentScanCode &&
             pTestVehicle->m_bFlag11 &&
             pTestVehicle != pTarget) {
-            pTestVehicle->m_nScanCode = D_00486468;
+            pTestVehicle->m_nScanCode = ms_nCurrentScanCode;
             const CColModel* colModel = CModelInfo::ms_modelInfoPtrs[pTestVehicle->m_nModelIndex]->GetColModel();
             const CVector& center = colModel->m_boundSphere.m_vecCenter;
             f32 wx = pTestVehicle->m_matrix.right.x * center.x + pTestVehicle->m_matrix.up.x * center.y +
@@ -2104,10 +2104,10 @@ void CCarCtrl_WeaveThroughPedsSectorList(CPtrListDoubleLink* list, CVehicle* pVe
     while (node != NULL) {
         CPed* pPed = reinterpret_cast<CPed*>(node->pItem);
         node = node->pPrev;
-        if ((u16)pPed->m_nScanCode != D_00486468 &&
+        if ((u16)pPed->m_nScanCode != ms_nCurrentScanCode &&
             pPed->m_bFlag11 &&
             pPed != pTarget) {
-            pPed->m_nScanCode = D_00486468;
+            pPed->m_nScanCode = ms_nCurrentScanCode;
             if (xMin < pPed->m_matrix.pos.x && pPed->m_matrix.pos.x < xMax &&
                 yMin < pPed->m_matrix.pos.y && pPed->m_matrix.pos.y < yMax &&
                 fabsf_c(pPed->m_matrix.pos.z - pVehicle->m_matrix.pos.z) < 4.0f &&
@@ -2127,9 +2127,9 @@ void CCarCtrl_WeaveThroughObjectsSectorList(CPtrListDoubleLink* list, CVehicle* 
     while (node != NULL) {
         CObject* pObject = reinterpret_cast<CObject*>(node->pItem);
         node = node->pPrev;
-        if ((u16)pObject->m_nScanCode != D_00486468 &&
+        if ((u16)pObject->m_nScanCode != ms_nCurrentScanCode &&
             pObject->m_bFlag11) {
-            pObject->m_nScanCode = D_00486468;
+            pObject->m_nScanCode = ms_nCurrentScanCode;
             if (xMin < pObject->m_matrix.pos.x && pObject->m_matrix.pos.x < xMax &&
                 yMin < pObject->m_matrix.pos.y && pObject->m_matrix.pos.y < yMax &&
                 fabsf_c(pObject->m_matrix.pos.z - pVehicle->m_matrix.pos.z) < 8.0f &&
@@ -2861,7 +2861,7 @@ void CCarCtrl_DragCarToPoint(CVehicle* vehicle, CVectorPad* targetPos) {
     f32 cy = (ty + ry) * 0.5f;
     f32 cz = (frontZ + rearZ) * 0.5f;
     f32 h = vehicle->GetHeightAboveRoad();
-    FUN_00472688(cx, cy, cz + h, reinterpret_cast<u8*>(vehicle));
+    CPlaceable_SetPosn(cx, cy, cz + h, reinterpret_cast<u8*>(vehicle));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00437b98);
@@ -4245,7 +4245,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043bac8);
 void CCarCtrl_GenerateEmergencyServicesCar(void) {
     CPed* pPlayerPed = FindPlayerPed();
     if (pPlayerPed->m_nWantedLevel < 4 &&
-        D_00489F7C == 0 &&
+        CGame_currArea == 0 &&
         D_006F4D14 == 0 &&
         D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty <= D_0048A9A8) {
         if (CCarCtrl_NumAmbulancesOnDuty == 0 && D_0048A61C != 0) {

@@ -69,7 +69,7 @@ extern "C" {
     extern CPermanentShadow D_006FDD80[MAX_PERMANENTSHADOWS];
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u16 D_004CD5F2;
-    extern u16 D_00486468;
+    extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 
     void* FUN_002bd178(s32 size);
     void FUN_002bd1d8(void* ptr);
@@ -900,11 +900,11 @@ void FUN_0038b248(void) {
                     if (minSecY < 0) minSecY = 0;
                     if (maxSecY < 0) maxSecY = 0;
 
-                    if (D_00486468 < 0xFFFF) {
-                        D_00486468++;
+                    if (ms_nCurrentScanCode < 0xFFFF) {
+                        ms_nCurrentScanCode++;
                     } else {
                         CWorld_ClearScanCodes();
-                        D_00486468 = 1;
+                        ms_nCurrentScanCode = 1;
                     }
 
                     FUN_00388ff0((CVector*)&pos);
@@ -1004,11 +1004,11 @@ void FUN_0038b9c8(s16 idx) {
     if (minSecY < 0) minSecY = 0;
     if (maxSecY < 0) maxSecY = 0;
 
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
 
     FUN_00388ff0((CVector*)&pos);
@@ -1033,8 +1033,8 @@ f32 FUN_0038bcb8(f32 startX, f32 startY, f32 endX, f32 endY, f32 frontX, f32 fro
     while (node != NULL) {
         u8* entity = (u8*)node[0];
         node = (u32*)node[2];
-        if (*(u16*)(entity + 0x54) != D_00486468) {
-            *(u16*)(entity + 0x54) = D_00486468;
+        if (*(u16*)(entity + 0x54) != ms_nCurrentScanCode) {
+            *(u16*)(entity + 0x54) = ms_nCurrentScanCode;
             u64 flags = *(u64*)(entity + 0x48);
             if (((flags >> 9) & 1) && ((flags & 0x20000000000ULL) == 0) && *(f32*)(entity + 0x28) > 0.97f) {
                 f32 rect[4];
@@ -1072,8 +1072,8 @@ f32 FUN_0038bef0(f32 startX, f32 startY, f32 endX, f32 endY, f32 frontX, f32 fro
     while (node != NULL) {
         u8* entity = (u8*)node[0];
         node = (u32*)node[2];
-        if (*(u16*)(entity + 0x54) != D_00486468) {
-            *(u16*)(entity + 0x54) = D_00486468;
+        if (*(u16*)(entity + 0x54) != ms_nCurrentScanCode) {
+            *(u16*)(entity + 0x54) = ms_nCurrentScanCode;
             u64 flags = *(u64*)(entity + 0x48);
             if (((flags >> 9) & 1) && *(f32*)(entity + 0x28) > 0.97f) {
                 f32 rect[4];

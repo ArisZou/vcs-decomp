@@ -49,7 +49,7 @@ extern "C" {
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 D_004E4A84;
     extern u8 D_004E4A85;
-    extern u32 D_0048A618;
+    extern u32 gbFastTime __asm__("D_0048A618");
     extern u32 D_0048A15C;
     extern u32 D_00488320;
     extern u32 D_00488324;
@@ -94,9 +94,9 @@ extern "C" {
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void* CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     void UpdatePedFearFlags(void) __asm__("FUN_00281358");
-    extern void* D_0048F3D0;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern void* gRadar __asm__("D_0048F548");
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
     void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
     void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
@@ -140,8 +140,8 @@ extern "C" {
     CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     u64 FUN_003cbdc8(s32);
     void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
-    void FUN_003cba50(s32);
-    s32 FUN_003cba78(s32);
+    void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
+    s32 CStreaming_HasModelLoaded(s32) __asm__("FUN_003cba78");
     void FUN_003cbee0(s32);
     s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
@@ -741,7 +741,7 @@ void CCutsceneMgr::RestorePlayerWeapons(void) {
             CStreaming_RequestModel(GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId2, 1, D_004B0920);
         }
     }
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
     for (s32 i = 0; i < m_numRestoreItems; i++) {
         CPed_GiveWeapon(playerPed, m_pData->m_aRestoreModels[i], m_pData->m_aRestoreTypes[i], 1);
     }
@@ -803,10 +803,10 @@ void CCutsceneMgr::DrawBorders(void) {
     if (m_nState == 0) {
         return;
     }
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) == 0) {
         CRect rect;
         CRGBA col1, col2;
         CRect_Init(&rect, 0.0f, 34.0f, 480.0f, 0.0f);
@@ -1263,7 +1263,7 @@ void WeaponCheat1(void) {
     CStreaming_RequestModel(0x15C, 1, 0);
     CStreaming_RequestModel(0x165, 1, 0);
     CStreaming_RequestModel(0x168, 1, 0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 
     CPed_GiveWeapon(FindPlayerPed(), 1, 1, 1);
     CPed_GiveWeapon(FindPlayerPed(), 5, 1, 1);
@@ -1326,7 +1326,7 @@ void WeaponCheat2(void) {
     CStreaming_RequestModel(0x160, 1, 0);
     CStreaming_RequestModel(0x166, 1, 0);
     CStreaming_RequestModel(0x167, 1, 0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 
     CPed_GiveWeapon(FindPlayerPed(), 10, 0, 1);
     CPed_GiveWeapon(FindPlayerPed(), 13, 10, 1);
@@ -1375,7 +1375,7 @@ void WeaponCheat3(void) {
     CStreaming_RequestModel(0x166, 1, 0);
     CStreaming_RequestModel(0x16A, 1, 0);
     CStreaming_RequestModel(0x16E, 1, 0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 
     CPed_GiveWeapon(FindPlayerPed(), 11, 0, 1);
     CPed_GiveWeapon(FindPlayerPed(), 12, 10, 1);
@@ -1467,9 +1467,9 @@ void VehicleCheat(s32 model) {
     SHOW_CHEAT_MSG(D_004B0A50);
     u64 flags = FUN_003cbdc8(model);
     CStreaming_RequestModel(model, 1, 0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 
-    if (FUN_003cba78(model) != 0) {
+    if (CStreaming_HasModelLoaded(model) != 0) {
         SHOW_CHEAT_MSG(D_004B0A50);
         if (!(flags & 1)) {
             FUN_003cbeb8(model);
@@ -1688,7 +1688,7 @@ void FUN_00282cb0(void) {
 void FUN_00282d58(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
-    D_0048A618 ^= 1;
+    gbFastTime ^= 1;
     D_004CD43C += 1000;
 }
 

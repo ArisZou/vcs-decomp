@@ -55,7 +55,7 @@ extern u8 D_004CD2C4;
 extern s32 m_UserPause __asm__("D_004CD2AC");
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern u8 DMAudio[] __asm__("D_00520D60");
-extern void* D_0048F3D0;
+extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern CRadar* gRadar __asm__("D_0048F548");
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern intro_text_line D_0050D010[20];
@@ -128,7 +128,7 @@ void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_003dff80(void* sprite, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
 f32 FUN_0044a008(f32);
 f32 FUN_0044a8e8(f32, f32);
-void FUN_00470fa8(void);
+void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void* FUN_004769a0(void);
@@ -545,10 +545,10 @@ void CHud::Draw() {
                 FUN_00323fe8(this);
             }
             if (m_bDrawRadar == 1) {
-                if (D_0048F3D0 == NULL) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == NULL) {
+                    MenuPrefs_Initialise();
                 }
-                if (FUN_002af138(D_0048F3D0) != 0) {
+                if (FUN_002af138(gpMenuPrefs) != 0) {
                     DrawMoneyCounter();
                 }
                 FUN_0031f478(this);
@@ -576,10 +576,10 @@ void CHud::Draw() {
                 FUN_00320710(this);
 
                 if (m_nClockState == 1) {
-                    if (D_0048F3D0 == NULL) {
-                        FUN_00470fa8();
+                    if (gpMenuPrefs == NULL) {
+                        MenuPrefs_Initialise();
                     }
-                    if (FUN_002af138(D_0048F3D0) != 0) {
+                    if (FUN_002af138(gpMenuPrefs) != 0) {
                         DrawClock();
                     }
                 }
@@ -771,10 +771,10 @@ void CHud::DrawAfterFade() {
             Rect_Set(&rect, 0.0f, 0.0f, 478.0f, 270.0f);
             s32 width = FUN_003f4280(m_Message, 0, 0, &rect, 1);
 
-            if (D_0048F3D0 == NULL) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == NULL) {
+                MenuPrefs_Initialise();
             }
-            if (FUN_002af118(D_0048F3D0) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 || (f32)width <= 292.0f) {
+            if (FUN_002af118(gpMenuPrefs) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 || (f32)width <= 292.0f) {
                 Rect_Set(&rect, 24.0f, 0.0f, 456.0f, 272.0f);
                 Font_DrawRect(&rect);
                 Font_PrintString(m_Message, 0, 0xDD);
@@ -793,10 +793,10 @@ void CHud::DrawAfterFade() {
             gRadar->m_bHudMessageActive = 1;
         } else {
             D_00488638 = messageFlag;
-            if (D_0048F3D0 == NULL) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == NULL) {
+                MenuPrefs_Initialise();
             }
-            if (FUN_002af0f8(D_0048F3D0) != 0) {
+            if (FUN_002af0f8(gpMenuPrefs) != 0) {
                 if (gGameState == NULL) {
                     CGameState_Alloc();
                 }
@@ -884,10 +884,10 @@ void CHud::DrawAfterFade() {
         Rect_Set(&rect, 0.0f, 0.0f, 478.0f, 270.0f);
         s32 width = FUN_003f4280(m_BigMessage[3], 0, 0, &rect, 1);
 
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af118(D_0048F3D0) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 ||
+        if (FUN_002af118(gpMenuPrefs) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 ||
             m_bDrawRadar != 1 || (f32)width <= 292.0f) {
             Rect_Set(&rect, 0.0f, 196.0f, 480.0f, 272.0f);
             Font_DrawRect(&rect);
@@ -1165,37 +1165,37 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
         fWidth = 64.0f;
     }
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    fWidth *= (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 0.68f : 0.85f;
+    fWidth *= (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 0.68f : 0.85f;
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 x1 = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 375.0f : 360.0f;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    f32 x1 = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 375.0f : 360.0f;
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 x2 = fWidth + ((MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 375.0f : 360.0f);
+    f32 x2 = fWidth + ((MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 375.0f : 360.0f);
     CRect rect;
     CRect_Init(&rect, x1, y1, x2, y2);
     CRGBA col1;
     SetRGBA(&col1, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
     FUN_003dff80(&hud->m_Sprites[insideIdx], &rect, &col1, 0.0f, 0.0f, u, 0.0f, 0.0f, 1.0f, u, 1.0f);
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 base1 = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 375.0f : 360.0f;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    f32 base1 = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 375.0f : 360.0f;
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 base2 = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 375.0f : 360.0f;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    f32 base2 = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 375.0f : 360.0f;
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 endX = base2 + ((MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 43.52f : 54.4f);
+    f32 endX = base2 + ((MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 43.52f : 54.4f);
     CRect rect2;
     CRect_Init(&rect2, fWidth + base1, y1, endX, y2);
     rect = rect2;
@@ -1203,18 +1203,18 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
     SetRGBA(&col2, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
     FUN_003dff80(&hud->m_Sprites[darkIdx], &rect, &col2, u, 0.0f, 1.0f, 0.0f, u, 1.0f, 1.0f, 1.0f);
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    x1 = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 375.0f : 360.0f;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    x1 = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 375.0f : 360.0f;
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    base2 = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 375.0f : 360.0f;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    base2 = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 375.0f : 360.0f;
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    endX = base2 + ((MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 43.52f : 54.4f);
+    endX = base2 + ((MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 43.52f : 54.4f);
     CRect rect3;
     CRect_Init(&rect3, x1, y1, endX, y2);
     rect = rect3;
@@ -1233,17 +1233,17 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
         plusStr[1] = 0;
         if (maxVal > 125.0f) {
             FUN_003f40b0(0.9f);
-            if (D_0048F3D0 == NULL) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == NULL) {
+                MenuPrefs_Initialise();
             }
-            s32 x = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 0x181 : 0x172;
+            s32 x = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 0x181 : 0x172;
             Font_PrintString(plusStr, x, plusYBig);
         } else {
             FUN_003f40b0(0.7f);
-            if (D_0048F3D0 == NULL) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == NULL) {
+                MenuPrefs_Initialise();
             }
-            s32 x = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 0x185 : 0x176;
+            s32 x = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 0x185 : 0x176;
             Font_PrintString(plusStr, x, plusYSmall);
         }
     }
@@ -1299,15 +1299,15 @@ s32 CHud::DrawMeters() {
         }
     }
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 x1 = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 375.0f : 360.0f;
+    f32 x1 = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 375.0f : 360.0f;
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 x2 = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 439.0f : 424.0f;
+    f32 x2 = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 439.0f : 424.0f;
 
     CRect rect;
     CRect_Init(&rect, x1, 39.0f, x2, 29.0f);
@@ -1350,10 +1350,10 @@ void CHud::DrawArmourBar() {
         return;
     }
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af138(D_0048F3D0) == 0) {
+    if (FUN_002af138(gpMenuPrefs) == 0) {
         return;
     }
 
@@ -1408,10 +1408,10 @@ void CHud::DrawMoneyCounter() {
     } else {
         y = 53.0f;
     }
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 x = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 386.0f : 373.0f;
+    f32 x = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 386.0f : 373.0f;
     DrawTimeAndCashNumbers(buf, x, y, 1);
 }
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1453,10 +1453,10 @@ void CHud::DrawClock() {
     m_nClockBeepState = 0;
     char buf[208];
     FormatString(buf, D_004B73A8, ms_nGameClockHours, ms_nGameClockMinutes);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 x = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 386.0f : 373.0f;
+    f32 x = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 386.0f : 373.0f;
     DrawTimeAndCashNumbers(buf, x, 17.0f, 0);
 }
 extern "C" {
@@ -1483,19 +1483,19 @@ void CHud::DrawTimeAndCashNumbers(const char* str, f32 x, f32 y, u8 secondSet) {
     SetRGBA(&color, 0xFF, 0xFF, 0xFF, m_HudAlpha);
 
     f32 width;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        width = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 9.0f : 8.25f;
+        width = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 9.0f : 8.25f;
     } else {
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        width = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 12.0f : 11.0f;
+        width = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 12.0f : 11.0f;
     }
 
     while (*str != '\0') {
@@ -1549,20 +1549,20 @@ INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031ef08);
 #ifdef NON_MATCHING
 f32 CHud_GetRadarWidth(void) __asm__("FUN_0031f270");
 f32 CHud_GetRadarWidth(void) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
         return 48.0f;
     }
     return 64.0f;
 }
 #else
 f32 FUN_0031f270(void) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
         return 48.0f;
     }
     return 64.0f;
@@ -1893,43 +1893,43 @@ void CHud::DrawWeaponIcon() {
     s32 weaponType = playerPed->GetWeapon()->m_eWeaponType;
     CWeaponInfo* weaponInfo = GetWeaponInfoForType(weaponType);
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    f32 right = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 465.0f : 470.0f;
+    f32 right = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 465.0f : 470.0f;
 
     f32 left;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        left = right - ((MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 45.5f : 59.0f);
+        left = right - ((MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 45.5f : 59.0f);
     } else {
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        left = right - ((MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 40.5f : 54.0f);
+        left = right - ((MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 40.5f : 54.0f);
     }
 
     CRect rect;
     CRect_Init(&rect, left, 16.0f, right, 60.0f);
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af138(D_0048F3D0) == 0) {
+    if (FUN_002af138(gpMenuPrefs) == 0) {
         return;
     }
 
     s32 modelId = weaponInfo->m_nModelId;
     if (modelId <= 0 || weaponType == 0xD) {
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af138(D_0048F3D0) != 0) {
+        if (FUN_002af138(gpMenuPrefs) != 0) {
             s32 spriteIdx = (weaponType == 0) ? 0 : 0x45;
             CRGBA col;
             SetRGBA(&col, 0xFF, 0xFF, 0xFF, (u8)(s32)alpha);
@@ -1987,10 +1987,10 @@ void CHud::DrawWeaponIcon() {
         RGBA_Make(&col, 0xFF, 0xFF, 0xFF, (u8)(s32)alpha);
         Font_SetColor(&col);
 
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af138(D_0048F3D0) == 0) {
+        if (FUN_002af138(gpMenuPrefs) == 0) {
             return;
         }
 

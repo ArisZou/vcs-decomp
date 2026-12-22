@@ -208,7 +208,7 @@ extern "C" {
     void FUN_00137d68(f32 val, void* veh);
     void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
     extern s32 D_00481CF8;
-    extern s32 D_00489F7C;
+    extern s32 CGame_currArea __asm__("D_00489F7C");
     extern f32 D_00487E2C;
     extern f32 D_00487E30;
     extern f32 D_00487E34;
@@ -3552,7 +3552,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
         Source.z += offset.z;
     }
 
-    if (D_00489F7C == 0 || D_00489F7C == 4) {
+    if (CGame_currArea == 0 || CGame_currArea == 4) {
         FUN_0018f3b0(0.125f, D_0051E490);
     } else {
         FUN_0018f3b0(0.05f, D_0051E490);

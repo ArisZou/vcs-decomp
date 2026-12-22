@@ -58,7 +58,7 @@ extern "C" {
     extern u8* gTimeCycle __asm__("D_00486838");
     extern u32 ms_numModelInfos __asm__("D_004CD10C");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
-    extern u16 D_00486468;
+    extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u8* ms_pObjectPool __asm__("D_00487AA4");
 
     void FUN_0012c2d0(void);
@@ -966,11 +966,11 @@ u32 FUN_00130280(f32 x, f32 y, f32 z) {
 
     f32 dist = 20.0f;
     CEntity* entity = NULL;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     for (s32 sy = startY; sy <= endY; sy++) {
         for (s32 sx = startX; sx <= endX; sx++) {
@@ -1007,8 +1007,8 @@ void FUN_001304f0(f32 x, f32 y, f32 z, CPtrNodeDoubleLink** list, f32* dist, CEn
                 isGlass = true;
             }
         }
-        if (isGlass && ent->m_n54 != (s16)D_00486468) {
-            ent->m_n54 = (s16)D_00486468;
+        if (isGlass && ent->m_n54 != (s16)ms_nCurrentScanCode) {
+            ent->m_n54 = (s16)ms_nCurrentScanCode;
             f32 dx = x - ent->m_matrix.pos.x;
             f32 dy = y - ent->m_matrix.pos.y;
             f32 dz = z - ent->m_matrix.pos.z;

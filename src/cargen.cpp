@@ -42,7 +42,7 @@ extern "C" {
     extern s32 TheHud __asm__("D_0048F374");
     extern u8 D_0050AB75;
     extern u8 D_0050AA18[];
-    extern s32 D_0048741C;
+    extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern s32 D_00487434;
     extern s32 D_00487438;
     extern u8 DMAudio[] __asm__("D_00520D60");
@@ -62,7 +62,7 @@ extern "C" {
     extern s32 D_004BE2F0[];
     extern s32 D_0050DF08;
     extern void* gTextObject __asm__("D_0048A2A0");
-    extern void* D_0048F3D0;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern u8* D_0048A040;
     extern void* TheZones __asm__("D_00488C60");
     extern u8 D_004BE350[];
@@ -83,7 +83,7 @@ extern "C" {
     void FUN_00225c20(CVehicle* veh, s32 id, CVectorPad* pos, CVehicle* target, s32 flag);
     s32 FUN_002af0f8(void* p);
     void FUN_003af768(void* text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     bool FUN_00254b40(void* self, s32 carHandle, CRunningScript* script);
     s32 FUN_0025ab70(s32 a, s32 b, CRunningScript* script);
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
@@ -302,7 +302,7 @@ extern "C" {
     void FUN_00368260(void* zones, CVectorPad* pos, void* outZone);
     s32 FUN_00432788(void* zone);
     s32 FUN_00432a38(s32 rating);
-    s32 FUN_003cba78(s32 model);
+    s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
     void CStreaming_RequestModel(s32 model, s32 flags, void* name) __asm__("FUN_003cb900");
     s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
                      s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -3010,7 +3010,7 @@ void CCarGenerator::DoInternalProcessing() {
 
     s32 model = m_nModelIndex;
     if (model < 0) {
-        if (model == -1 || FUN_003cba78(-model) == 0) {
+        if (model == -1 || CStreaming_HasModelLoaded(-model) == 0) {
             CVectorPad playerPos = FindPlayerCoors();
             u8 zone[0x50];
             FUN_00368260(TheZones, &playerPos, zone);
@@ -3037,7 +3037,7 @@ void CCarGenerator::DoInternalProcessing() {
         model = m_nModelIndex;
     }
 
-    if (FUN_003cba78(model) == 0) {
+    if (CStreaming_HasModelLoaded(model) == 0) {
         return;
     }
 
@@ -3629,7 +3629,7 @@ s64 ScriptCmd_ShowTextWithOffset(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
@@ -3651,7 +3651,7 @@ s64 Cmd_PrintText_003da8a8(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
@@ -3673,7 +3673,7 @@ s64 Cmd_PrintText_003da980(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
@@ -3695,7 +3695,7 @@ s64 Cmd_PrintText_003daa60(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
@@ -3730,7 +3730,7 @@ s64 ScriptPrintBig(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
@@ -3753,7 +3753,7 @@ s64 ScriptPrint(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
@@ -3776,7 +3776,7 @@ s64 ScriptPrintNow(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
@@ -3799,7 +3799,7 @@ s64 ScriptCmd_PrintText3Args(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
@@ -3822,7 +3822,7 @@ s64 ScriptCmd_PrintText2Args(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
@@ -3844,7 +3844,7 @@ s64 ScriptCmd_PrintText3ArgsStyled(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
@@ -3888,7 +3888,7 @@ s64 ScriptCmd_PrintWith2Numbers(CRunningScript* script) {
     s32 textKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
@@ -3911,7 +3911,7 @@ s64 ScriptCmd_PrintBigWith2Numbers(CRunningScript* script) {
     s32 textKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
@@ -3934,7 +3934,7 @@ s64 ScriptCmd_PrintWith2NumbersNow(CRunningScript* script) {
     s32 textKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
@@ -3957,7 +3957,7 @@ s64 ScriptCmd_PrintWith3Numbers(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
@@ -3984,7 +3984,7 @@ s64 ScriptCmd_PrintBigWith3Numbers(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
@@ -4011,7 +4011,7 @@ s64 ScriptCmd_PrintWith4Numbers(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 6, ScriptParams);
@@ -4039,7 +4039,7 @@ s64 CommandPrintWith6Numbers(CRunningScript* script) {
     s32 textKey = 0;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
     CRunningScript_CollectParameters(script, &script->m_nIp, 8, ScriptParams);
@@ -4070,7 +4070,7 @@ s64 CommandDisplayText(CRunningScript* script) {
     s32 textKey = 0;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     u16* text = static_cast<u16*>(Text_Get(gTextObject, textKey));
     if (D_004CD3F8 < 20) {
@@ -4228,7 +4228,7 @@ s64 ScriptCommand_PrintWithNumber(CRunningScript* script) {
     s32 textKey = 0;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
@@ -4254,7 +4254,7 @@ s64 ScriptCommand_PrintWith3Numbers(CRunningScript* script) {
     s32 textKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
     CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
@@ -4281,7 +4281,7 @@ s64 ScriptCommand_PrintWithString(CRunningScript* script) {
     s32 textKeys[2];
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKeys[0]);
     if (textKeys[0] != 0) {
-        textKeys[0] += D_0048741C;
+        textKeys[0] += CTheScripts_ScriptSpace;
     }
     void* text1 = Text_Get(gTextObject, textKeys[0]);
     if (gTextObject == NULL) {
@@ -4289,7 +4289,7 @@ s64 ScriptCommand_PrintWithString(CRunningScript* script) {
     }
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKeys[1]);
     if (textKeys[1] != 0) {
-        textKeys[1] += D_0048741C;
+        textKeys[1] += CTheScripts_ScriptSpace;
     }
     void* text2 = Text_Get(gTextObject, textKeys[1]);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
@@ -4313,7 +4313,7 @@ s64 ScriptCommand_ClearThisPrint(CRunningScript* script) {
     s32 textKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     FUN_003b0990(Text_Get(gTextObject, textKey));
     return 0;
@@ -4332,7 +4332,7 @@ s64 Script_Cmd_SetHelpMessage(CRunningScript* script) {
     s32 textKey = 0;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     FUN_003b0c80(Text_Get(gTextObject, textKey));
     return 0;
@@ -4366,7 +4366,7 @@ s64 Script_Cmd_SetHudMessage(CRunningScript* script) {
     s32 textKey = 0;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
     if (TheHud == 0) {
@@ -4444,7 +4444,7 @@ s64 CommandDisplayTextWithNumber(CRunningScript* script) {
     s32 textKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
     intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(D_0050D010);
@@ -4476,7 +4476,7 @@ s64 CommandDisplayTextWith2Numbers(CRunningScript* script) {
     s32 textKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKey);
     intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(D_0050D010);
@@ -4507,7 +4507,7 @@ s64 CommandPrintHelpForever(CRunningScript* script) {
     s32 textKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     s32 message = reinterpret_cast<s32>(Text_Get(gTextObject, textKey));
     if (TheHud == 0) {
@@ -4563,7 +4563,7 @@ s64 ScriptCmd_PrintHelp(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
@@ -4591,7 +4591,7 @@ s64 ScriptCmd_PrintHelpForever(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
@@ -4615,14 +4615,14 @@ s64 ScriptCmd_PrintMessageQueued(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af0f8(D_0048F3D0) == 0) {
+    if (FUN_002af0f8(gpMenuPrefs) == 0) {
         FUN_003af768(text, -1, -1, -1, -1, -1, -1, 0);
     } else {
         FUN_003af160(text, ScriptParams[0], (u16)ScriptParams[1], 0, 1);
@@ -4644,14 +4644,14 @@ s64 ScriptCmd_PrintMessageNow(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af0f8(D_0048F3D0) == 0) {
+    if (FUN_002af0f8(gpMenuPrefs) == 0) {
         FUN_003af768(text, -1, -1, -1, -1, -1, -1, 0);
     } else {
         FUN_003af160(text, ScriptParams[0], (u16)ScriptParams[1], 1, 1);
@@ -4673,7 +4673,7 @@ s64 ScriptCmd_PrintMessage(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
@@ -4695,7 +4695,7 @@ s64 ProcessPrintWithNumber(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
@@ -4718,7 +4718,7 @@ s64 ProcessPrintWith2Numbers(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 4, ScriptParams);
@@ -4741,7 +4741,7 @@ s64 ProcessPrintHelp(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
@@ -4765,7 +4765,7 @@ s64 ScriptCmd_PrintHelpQueued(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
@@ -4793,7 +4793,7 @@ s64 ScriptCmd_PrintHelpNow(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
@@ -4821,7 +4821,7 @@ s64 ScriptCommand_PrintTextWithFlag(CRunningScript* script) {
     s32 textKeyOffset;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKeyOffset);
     if (textKeyOffset != 0) {
-        textKeyOffset += D_0048741C;
+        textKeyOffset += CTheScripts_ScriptSpace;
     }
     void* text = Text_Get(gTextObject, textKeyOffset);
     if (TheHud == 0) {
@@ -4842,12 +4842,12 @@ s64 ScriptCommand_CompareStrings(CRunningScript* script) {
     s32 firstStrOffset;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &firstStrOffset);
     if (firstStrOffset != 0) {
-        firstStrOffset += D_0048741C;
+        firstStrOffset += CTheScripts_ScriptSpace;
     }
     s32 secondStrOffset;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &secondStrOffset);
     if (secondStrOffset != 0) {
-        secondStrOffset += D_0048741C;
+        secondStrOffset += CTheScripts_ScriptSpace;
     }
     script->UpdateCompareFlag(FUN_0045d41c((const char*)firstStrOffset, (const char*)secondStrOffset) == 0);
     return 0;
@@ -4864,7 +4864,7 @@ s64 ScriptCommand_FormatIntInString(CRunningScript* script) {
     s32 bufferOffset;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &bufferOffset);
     if (bufferOffset != 0) {
-        bufferOffset += D_0048741C;
+        bufferOffset += CTheScripts_ScriptSpace;
     }
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
     s32 value = ScriptParams[0];
@@ -4888,11 +4888,11 @@ s64 ScriptCmd_CallWithTwoTextKeys(CRunningScript* script) __asm__("FUN_003dd5a0"
 s64 ScriptCmd_CallWithTwoTextKeys(CRunningScript* script) {
     s32 key1;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key1);
-    const char* textKey1 = (key1 != 0) ? (const char*)(key1 + D_0048741C) : NULL;
+    const char* textKey1 = (key1 != 0) ? (const char*)(key1 + CTheScripts_ScriptSpace) : NULL;
 
     s32 key2;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key2);
-    const char* textKey2 = (key2 != 0) ? (const char*)(key2 + D_0048741C) : NULL;
+    const char* textKey2 = (key2 != 0) ? (const char*)(key2 + CTheScripts_ScriptSpace) : NULL;
 
     FUN_0045d568((char*)textKey1, (char*)textKey2);
     return 0;
@@ -4913,7 +4913,7 @@ s64 ScriptCmd_GetTextLength(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
 
     u16* str = static_cast<u16*>(Text_Get(gTextObject, key));
@@ -4943,7 +4943,7 @@ s64 ScriptCmd_SetHudZoneText(CRunningScript* script) {
     s32 key;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key);
     if (key != 0) {
-        key += D_0048741C;
+        key += CTheScripts_ScriptSpace;
     }
 
     void* text = Text_Get(gTextObject, key);
@@ -5000,7 +5000,7 @@ s64 ScriptCmd_DisplayText(CRunningScript* script) {
     s32 textKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &textKey);
     if (textKey != 0) {
-        textKey += D_0048741C;
+        textKey += CTheScripts_ScriptSpace;
     }
     u16* text = (u16*)Text_Get(gTextObject, textKey);
     if (D_004CD3F8 < 0x14) {
@@ -5790,7 +5790,7 @@ s64 FUN_003df3e8(void) {
 #ifdef NON_MATCHING
 s64 ScriptCmd_SetEntryActive(CRunningScript* script) __asm__("FUN_003df410");
 s64 ScriptCmd_SetEntryActive(CRunningScript* script) {
-    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - CTheScripts_ScriptSpace;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0) {
         FUN_003967a8(D_0050AA18, entryIndex, 0, 0);
@@ -5806,7 +5806,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df410);
 
 s64 FUN_003df4b8(CRunningScript* script) {
     s32 ret = FUN_00255168(script, &script->m_nIp, 2);
-    FUN_00396ac0(D_0050AA18, ret - D_0048741C);
+    FUN_00396ac0(D_0050AA18, ret - CTheScripts_ScriptSpace);
     return 0;
 }
 
@@ -5814,7 +5814,7 @@ s64 FUN_003df4b8(CRunningScript* script) {
 s64 FUN_003df4f8(CRunningScript* script) {
     s32 ret = FUN_00255168(script, &script->m_nIp, 2);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_003968e8(D_0050AA18, ret - D_0048741C, (s16)ScriptParams[0], 0, 0, -1, 0, 0);
+    FUN_003968e8(D_0050AA18, ret - CTheScripts_ScriptSpace, (s16)ScriptParams[0], 0, 0, -1, 0, 0);
     return 0;
 }
 #else
@@ -5824,7 +5824,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df4f8);
 
 s64 FUN_003df588(CRunningScript* script) {
     s32 ret = FUN_00255168(script, &script->m_nIp, 2);
-    FUN_00396b20(D_0050AA18, ret - D_0048741C);
+    FUN_00396b20(D_0050AA18, ret - CTheScripts_ScriptSpace);
     return 0;
 }
 
@@ -5852,13 +5852,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df600);
 #ifdef NON_MATCHING
 s64 ScriptCmd_SetEntryActiveWithParam(CRunningScript* script) __asm__("FUN_003df658");
 s64 ScriptCmd_SetEntryActiveWithParam(CRunningScript* script) {
-    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - CTheScripts_ScriptSpace;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     s32 isEnabled = (ScriptParams[0] != 0);
     s32 targetIndex;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &targetIndex);
     if (targetIndex != 0) {
-        targetIndex = D_0048741C + targetIndex;
+        targetIndex = CTheScripts_ScriptSpace + targetIndex;
     }
     FUN_003967a8(D_0050AA18, entryIndex, targetIndex, isEnabled);
     return 0;
@@ -5872,13 +5872,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df658);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetEntryParamsBasic(CRunningScript* script) __asm__("FUN_003df720");
 s64 ScriptCmd_SetEntryParamsBasic(CRunningScript* script) {
-    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - CTheScripts_ScriptSpace;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     u16 type = static_cast<u16>(ScriptParams[0]);
     s32 targetKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &targetKey);
     if (targetKey != 0) {
-        targetKey += D_0048741C;
+        targetKey += CTheScripts_ScriptSpace;
     }
     FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, 0, -1, 0, 0);
     return 0;
@@ -5889,7 +5889,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df720);
 #endif
 
 s64 FUN_003df7f8(CRunningScript* script) {
-    s32 idx = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+    s32 idx = FUN_00255168(script, &script->m_nIp, 2) - CTheScripts_ScriptSpace;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     FUN_00396b88(D_0050AA18, idx, ScriptParams[0] != 0);
     return 0;
@@ -5899,13 +5899,13 @@ s64 FUN_003df7f8(CRunningScript* script) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetEntryParamsWithId(CRunningScript* script) __asm__("FUN_003df878");
 s64 ScriptCmd_SetEntryParamsWithId(CRunningScript* script) {
-    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - CTheScripts_ScriptSpace;
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     u16 type = static_cast<u16>(ScriptParams[1]);
     s32 targetKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &targetKey);
     if (targetKey != 0) {
-        targetKey += D_0048741C;
+        targetKey += CTheScripts_ScriptSpace;
     }
     FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, 0, ScriptParams[0], 0, 0);
     return 0;
@@ -5919,18 +5919,18 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df878);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetEntryParamsFull(CRunningScript* script) __asm__("FUN_003df960");
 s64 ScriptCmd_SetEntryParamsFull(CRunningScript* script) {
-    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - CTheScripts_ScriptSpace;
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
     u16 type = static_cast<u16>(ScriptParams[1]);
     s32 secondaryKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &secondaryKey);
     if (secondaryKey != 0) {
-        secondaryKey += D_0048741C;
+        secondaryKey += CTheScripts_ScriptSpace;
     }
     s32 primaryKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &primaryKey);
     if (primaryKey != 0) {
-        primaryKey += D_0048741C;
+        primaryKey += CTheScripts_ScriptSpace;
     }
     FUN_003968e8(D_0050AA18, entryIndex, type, primaryKey, 0, ScriptParams[0], secondaryKey,
                  static_cast<u16>(ScriptParams[2]));
@@ -5945,13 +5945,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df960);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetEntryParamsWithIndex(CRunningScript* script) __asm__("FUN_003dfa68");
 s64 ScriptCmd_SetEntryParamsWithIndex(CRunningScript* script) {
-    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - CTheScripts_ScriptSpace;
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     u16 type = static_cast<u16>(ScriptParams[0]);
     s32 targetKey;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &targetKey);
     if (targetKey != 0) {
-        targetKey += D_0048741C;
+        targetKey += CTheScripts_ScriptSpace;
     }
     FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, static_cast<u16>(ScriptParams[1] - 1),
                  -1, 0, 0);

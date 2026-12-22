@@ -116,7 +116,7 @@ extern "C" {
     extern u32 gTextObject __asm__("D_0048A2A0");
     extern s32 D_0048A96C;
     extern s32 D_0048A974;
-    extern u32 D_0048F3D0;
+    extern u32 gpMenuPrefs __asm__("D_0048F3D0");
     extern u32 gRadar __asm__("D_0048F548");
     extern u32 D_0048FDB8;
     extern u32 D_004905E8;
@@ -471,7 +471,7 @@ extern "C" {
     void StlPoolFree(void*) __asm__("FUN_0046fcf0");
     void FUN_0046fe48(void*, const void*, s32);
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     u32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_004719a8(const char*, ...);
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
@@ -665,30 +665,30 @@ void* MenuMapScreenCtor(void* self) {
     *reinterpret_cast<u32*>(bytes + 0x10c) = 1;
     bytes[0x110] = 0;
 
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    *reinterpret_cast<u32*>(FUN_002af3c8(D_0048F3D0)) = reinterpret_cast<u32>(D_004AFD30);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    *reinterpret_cast<u32*>(FUN_002af3c8(gpMenuPrefs)) = reinterpret_cast<u32>(D_004AFD30);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    *reinterpret_cast<s16*>(FUN_002af3c8(D_0048F3D0) + 4) = 0x30;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    *reinterpret_cast<s16*>(FUN_002af3c8(gpMenuPrefs) + 4) = 0x30;
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    *reinterpret_cast<u32*>(FUN_002af3c8(D_0048F3D0) + 8) = reinterpret_cast<u32>(D_004AFD38);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    *reinterpret_cast<u32*>(FUN_002af3c8(gpMenuPrefs) + 8) = reinterpret_cast<u32>(D_004AFD38);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    *reinterpret_cast<s16*>(FUN_002af3c8(D_0048F3D0) + 0xc) = 0x31;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    *reinterpret_cast<s16*>(FUN_002af3c8(gpMenuPrefs) + 0xc) = 0x31;
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    *reinterpret_cast<u32*>(FUN_002af3c8(D_0048F3D0) + 0x10) = reinterpret_cast<u32>(D_004AFD40);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    *reinterpret_cast<u32*>(FUN_002af3c8(gpMenuPrefs) + 0x10) = reinterpret_cast<u32>(D_004AFD40);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    *reinterpret_cast<s16*>(FUN_002af3c8(D_0048F3D0) + 0x14) = 0x32;
+    *reinterpret_cast<s16*>(FUN_002af3c8(gpMenuPrefs) + 0x14) = 0x32;
     return self;
 }
 #else
@@ -743,18 +743,18 @@ void MenuMapScreenUpdateIcons(void) __asm__("FUN_0026b8c0");
 void MenuMapScreenUpdateIcons(void) {
     u32 menuRoot = CMenuManager_GetInstance();
     u32 mapWidget = FUN_003b58d8(menuRoot, 4);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af168(D_0048F3D0) != 0) {
+    if (FUN_002af168(gpMenuPrefs) != 0) {
         FUN_003ce068(mapWidget, D_004AFD48, 0);
     } else {
         FUN_003ce068(mapWidget, D_004AFD48, 1);
     }
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af148(D_0048F3D0) != 0) {
+    if (FUN_002af148(gpMenuPrefs) != 0) {
         FUN_003ce068(mapWidget, D_004AFD58, 0);
     } else {
         FUN_003ce068(mapWidget, D_004AFD58, 1);
@@ -764,18 +764,18 @@ void MenuMapScreenUpdateIcons(void) {
 void FUN_0026b8c0(void) {
     u32 uVar1 = CMenuManager_GetInstance();
     uVar1 = FUN_003b58d8(uVar1, 4);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af168(D_0048F3D0) != 0) {
+    if (FUN_002af168(gpMenuPrefs) != 0) {
         FUN_003ce068(uVar1, D_004AFD48, 0);
     } else {
         FUN_003ce068(uVar1, D_004AFD48, 1);
     }
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af148(D_0048F3D0) != 0) {
+    if (FUN_002af148(gpMenuPrefs) != 0) {
         FUN_003ce068(uVar1, D_004AFD58, 0);
     } else {
         FUN_003ce068(uVar1, D_004AFD58, 1);
@@ -839,10 +839,10 @@ void DrawMapBackground(void* self) {
     RwRenderStateSet(7, 2);
     RwRenderStateSet(2, 1);
 
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    s32 isWidescreen = MenuPrefs_GetWidescreen(D_0048F3D0);
+    s32 isWidescreen = MenuPrefs_GetWidescreen(gpMenuPrefs);
     f32 aspectScale = isWidescreen != 0 ? 1.0f : 1.3333334f;
     f32 zoom = *reinterpret_cast<f32*>(page + 0xf0);
     f32 centerX = *reinterpret_cast<f32*>(page + 0xe4);
@@ -859,33 +859,33 @@ void DrawMapBackground(void* self) {
     }
 
     if (gPlayers[static_cast<u32>(PlayerInFocus) * 100] != 0) {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af3e8(D_0048F3D0) != -1) {
+        if (FUN_002af3e8(gpMenuPrefs) != -1) {
             if (gRadar == 0) {
                 CRadar_Alloc();
             }
             s32 radarPtr = gRadar;
-            if (D_0048F3D0 == 0) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == 0) {
+                MenuPrefs_Initialise();
             }
-            s32 selectedIdx = FUN_002af3e8(D_0048F3D0);
-            if (D_0048F3D0 == 0) {
-                FUN_00470fa8();
+            s32 selectedIdx = FUN_002af3e8(gpMenuPrefs);
+            if (gpMenuPrefs == 0) {
+                MenuPrefs_Initialise();
             }
-            u8* legendTable = FUN_002af3c8(D_0048F3D0);
-            if (D_0048F3D0 == 0) {
-                FUN_00470fa8();
+            u8* legendTable = FUN_002af3c8(gpMenuPrefs);
+            if (gpMenuPrefs == 0) {
+                MenuPrefs_Initialise();
             }
-            s32 iconIdx = FUN_002af3e8(D_0048F3D0);
+            s32 iconIdx = FUN_002af3e8(gpMenuPrefs);
             FUN_00117f90(radarPtr, selectedIdx, *reinterpret_cast<s16*>(legendTable + iconIdx * 8 + 4));
         }
 
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        u32 showMarker = FUN_002af3d0(D_0048F3D0);
+        u32 showMarker = FUN_002af3d0(gpMenuPrefs);
         if (showMarker == 0 || D_00488060 == 0) {
             FUN_00175408(*reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
                          *reinterpret_cast<s32*>(page + 0x18), *reinterpret_cast<s32*>(page + 0x1c));
@@ -906,10 +906,10 @@ void DrawMapBackground(void* self) {
         }
 
         FUN_0026de08(reinterpret_cast<s32>(page));
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af158(D_0048F3D0) != 0) {
+        if (FUN_002af158(gpMenuPrefs) != 0) {
             FUN_0026e488(reinterpret_cast<s32>(page));
         }
     }
@@ -976,10 +976,10 @@ static inline u32 GetRadar(void) {
 }
 
 static inline u32 GetMenu(void) {
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    return D_0048F3D0;
+    return gpMenuPrefs;
 }
 
 static inline void CalcMapCursorScreenPos(const PauseMapPage* page, f32* out) {
@@ -1534,10 +1534,10 @@ void DrawPauseMapInfo(u8* page) {
     u8 clipRect2[16];
     u8 bgColor[16];
 
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af148(D_0048F3D0) != 0) {
+    if (FUN_002af148(gpMenuPrefs) != 0) {
         f32 boxHeight = 22.0f;
         if (gRadar == 0) {
             CRadar_Alloc();
@@ -1718,10 +1718,10 @@ void DrawPauseMapLegend(u8* page) {
     u32 titleText = Text_Get(gTextObject, D_004AFD78);
     Font_PrintString(titleText, 0x2b, 0x3b);
 
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af3e8(D_0048F3D0) == -1) {
+    if (FUN_002af3e8(gpMenuPrefs) == -1) {
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
@@ -1732,14 +1732,14 @@ void DrawPauseMapLegend(u8* page) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         u32 textBuf = gTextObject;
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        u8* legendTable = FUN_002af3c8(D_0048F3D0);
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        u8* legendTable = FUN_002af3c8(gpMenuPrefs);
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        s32 selectedIdx = FUN_002af3e8(D_0048F3D0);
+        s32 selectedIdx = FUN_002af3e8(gpMenuPrefs);
         const char* label = *reinterpret_cast<const char**>(legendTable + selectedIdx * 8);
         u32 valueText = Text_Get(textBuf, label);
         Font_PrintString(valueText, 0x139, 0x3b);
@@ -1757,10 +1757,10 @@ void DrawPauseMapLegend(u8* page) {
         u32 optText = Text_Get(gTextObject, D_004AFD88);
         Font_PrintString(optText, 0x2b, nextY);
 
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af3d0(D_0048F3D0) != 0) {
+        if (FUN_002af3d0(gpMenuPrefs) != 0) {
             if (gTextObject == 0) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }

@@ -56,7 +56,7 @@ extern "C" {
     extern u8 D_002F18C0[];
     extern s32 ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 D_00486B08;
-    extern s32 D_0048741C;
+    extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern s32* ms_pPedPool __asm__("D_00487A94");
     extern s32* ms_pVehiclePool __asm__("D_00487A98");
     extern s32* ms_pObjectPool __asm__("D_00487AA4");
@@ -72,7 +72,7 @@ extern "C" {
     extern s32 D_0048A974;
     extern s32 D_0048A978;
     extern s32 gAnimManager __asm__("D_0048F048");
-    extern s32 D_0048F3D0;
+    extern s32 gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 gGameState __asm__("D_0048F820");
     extern u8 D_00491EB8[];
     extern const char D_004C7C60[];
@@ -302,7 +302,7 @@ extern "C" {
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void FUN_003bc8f8(void*);
     f32 FUN_003c4b08(void*);
-    void FUN_003cba50(s32);
+    void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     s32 FUN_003d0370(void*);
     s32 FUN_003e15e0(void*);
     s32 FUN_003e1870(void*);
@@ -374,13 +374,13 @@ extern "C" {
     s32 FUN_004701b8(s32*, void*);
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void FUN_00470f88(void*);
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void FUN_00471070(void*, s32, void*);
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void* CPedPool_GetAt(s32*, s32) __asm__("FUN_00471788");
     void* CVehiclePool_GetAt(s32*, s32) __asm__("FUN_004717d0");
     void* CObjectPool_GetAt(s32*, s32) __asm__("FUN_00471818");
-    void FUN_00472688(f32, f32, f32, void*);
+    void CPlaceable_SetPosn(f32, f32, f32, void*) __asm__("FUN_00472688");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00473dc8(const char*);
     u32 FUN_00478628(void*);
@@ -2137,10 +2137,10 @@ s32 MenuWidget_IsFocused(CMenuWidget* widget) {
 void MenuWidget_SetOptionValue(CMenuWidget* widget, s32 value) __asm__("FUN_004109d8");
 void MenuWidget_SetOptionValue(CMenuWidget* widget, s32 value) {
     if (widget->m_nOptionId != 0) {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        FUN_002aef38(D_0048F3D0, widget->m_nOptionId, value);
+        FUN_002aef38(gpMenuPrefs, widget->m_nOptionId, value);
     }
 }
 
@@ -2149,10 +2149,10 @@ s32 MenuWidget_GetOptionValue(CMenuWidget* widget, s32 arg) {
     if (widget->m_nOptionId == 0) {
         return -1;
     }
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    return FUN_002ae958(D_0048F3D0, widget->m_nOptionId, arg);
+    return FUN_002ae958(gpMenuPrefs, widget->m_nOptionId, arg);
 }
 #else
 s32 FUN_004109a0(u8* param_1) {
@@ -2163,10 +2163,10 @@ s32 FUN_004109a0(u8* param_1) {
 
 void FUN_004109d8(u8* param_1, s32 param_2) {
     if (*(s32*)(param_1 + 0x2C) != 0) {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        FUN_002aef38(D_0048F3D0, *(s32*)(param_1 + 0x2C), param_2);
+        FUN_002aef38(gpMenuPrefs, *(s32*)(param_1 + 0x2C), param_2);
     }
 }
 
@@ -2174,10 +2174,10 @@ s32 FUN_00410a40(u8* param_1, s32 param_2) {
     if (*(s32*)(param_1 + 0x2C) == 0) {
         return -1;
     }
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    return FUN_002ae958(D_0048F3D0, *(s32*)(param_1 + 0x2C), param_2);
+    return FUN_002ae958(gpMenuPrefs, *(s32*)(param_1 + 0x2C), param_2);
 }
 #endif
 
@@ -2606,7 +2606,7 @@ static inline void* CreatePedForScript(s32 pedType, s32 modelId) {
 }
 
 static inline void ResetPedRotationAndSetPos(u8* ped, f32 x, f32 y, f32 z) {
-    FUN_00472688(x, y, z, ped);
+    CPlaceable_SetPosn(x, y, z, ped);
     f32* m = (f32*)ped;
     f32 px = m[12], py = m[13], pz = m[14];
     f32 sx = GameCos(0.0f), cx = GameSin(0.0f);
@@ -3183,7 +3183,7 @@ s32 ScriptCmd_IsCharInZone(u8* script) {
     CollectParameters(script, 1);
     s32 zoneOffset = PARAM_I(0);
     if (zoneOffset != 0) {
-        zoneOffset = D_0048741C + zoneOffset;
+        zoneOffset = CTheScripts_ScriptSpace + zoneOffset;
     }
     u16 zoneIndex = FUN_003675c0(TheZones, zoneOffset, 0);
     CEntity* entity = ped;
@@ -3908,7 +3908,7 @@ s32 ScriptFindRandomCharInZone(u8* script) {
     CollectParameters(script, 1);
     s32 zoneOffset = PARAM_I(0);
     if (zoneOffset != 0) {
-        zoneOffset = D_0048741C + zoneOffset;
+        zoneOffset = CTheScripts_ScriptSpace + zoneOffset;
     }
     u16 zoneIndex = FUN_003675c0(TheZones, zoneOffset, 0);
     s32 zone = FUN_00368230(TheZones, zoneIndex);
@@ -4155,7 +4155,7 @@ s32 ScriptCommand_UndressAndDressChar(u8* script) {
 
     CollectParameters(script, 1);
     s32 strOffset = PARAM_I(0);
-    u8* text = strOffset != 0 ? reinterpret_cast<u8*>(D_0048741C + strOffset) : NULL;
+    u8* text = strOffset != 0 ? reinterpret_cast<u8*>(CTheScripts_ScriptSpace + strOffset) : NULL;
 
     for (u8 i = 0; text[i] != 0; i++) {
         if (static_cast<u8>(text[i] - 'A') < 26) {
@@ -4165,7 +4165,7 @@ s32 ScriptCommand_UndressAndDressChar(u8* script) {
 
     FUN_00214900(ped);
     FUN_002f4d30();
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_002f4960();
     FUN_00214a08(ped);
     return 0;

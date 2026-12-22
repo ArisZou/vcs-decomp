@@ -208,7 +208,7 @@ extern s32 D_004CD58C;
 extern s32 gPlayers[] __asm__("D_004E4910");
 extern f32 D_004E4A68[];
 
-extern s32 D_00489F7C;
+extern s32 CGame_currArea __asm__("D_00489F7C");
 extern s32 D_00481960;
 extern f32 D_00481CE0;
 extern f32 D_00481CE4;
@@ -240,7 +240,7 @@ extern u32 D_0048877C;
 extern u32** D_0048A038;
 extern s32 gTextObject __asm__("D_0048A2A0");
 extern s32 D_0048F04C;
-extern s32 D_0048F3D0;
+extern s32 gpMenuPrefs __asm__("D_0048F3D0");
 extern void* gRadar __asm__("D_0048F548");
 extern s32 gGameState __asm__("D_0048F820");
 extern u32 D_00490CA8;
@@ -482,7 +482,7 @@ void* FUN_002e0860(void*);
 s64 FloatToInt(f32) __asm__("FUN_0030c984");
 void FUN_003cbe10(void);
 void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
-void FUN_003cba50(s32);
+void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
 void* FUN_00335298(void*, s32, u8);
 void* FUN_0024ebc8(void*, s32, u8);
@@ -553,7 +553,7 @@ void FUN_0046cea0(void);
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
 void FUN_0046ff70(void);
 void RGBA_Make(void*, s32, s32, s32, s32) __asm__("FUN_00470e40");
-void FUN_00470fa8(void);
+void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* CPedPool_GetAt(s32, u32) __asm__("FUN_00471788");
 u32 FUN_00478628(void*);
@@ -751,10 +751,10 @@ void DrawHudHealth(CHud* hud) {
     s16 health = static_cast<s16>(static_cast<s32>(playerPed->m_fHealth));
     bool flashActive = (m_FrameCounter & 8) != 0;
     if ((hud->m_ItemToFlash != ITEM_HEALTH || flashActive) && (health >= 10 || flashActive)) {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af138(D_0048F3D0) != 0) {
+        if (FUN_002af138(gpMenuPrefs) != 0) {
             FUN_0031db20(hud, health);
             FUN_0031ef00(hud);
         }
@@ -782,10 +782,10 @@ void DrawHudWantedStars(CHud* hud) {
         starText[1] = 0;
         f32 posX = 441.0f;
         for (s32 starIndex = 0; starIndex < 6; starIndex++) {
-            if (D_0048F3D0 == 0) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == 0) {
+                MenuPrefs_Initialise();
             }
-            if (FUN_002af138(D_0048F3D0) != 0 && hud->m_aHudItems[5] != 0) {
+            if (FUN_002af138(gpMenuPrefs) != 0 && hud->m_aHudItems[5] != 0) {
                 bool flashOn = (m_FrameCounter & 4) != 0;
                 u32 lastChangeTime = static_cast<u32>(playerPed->m_nUnk90C);
                 if (starIndex < wantedLevel && (lastChangeTime + 2000U < m_snTimeInMilliseconds || flashOn)) {
@@ -794,10 +794,10 @@ void DrawHudWantedStars(CHud* hud) {
                     FUN_0031ef08(posX, 63.0f, hud, starText, 1);
                 }
             }
-            if (D_0048F3D0 == 0) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == 0) {
+                MenuPrefs_Initialise();
             }
-            f32 stepX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 11.0f : 13.5f;
+            f32 stepX = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 11.0f : 13.5f;
             posX -= stepX;
         }
     }
@@ -1116,10 +1116,10 @@ void DrawOnscreenCounterLabels(CHud* hud) {
 
                 f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 31u
                             + (u32)hud->m_nOnscreenLineCount * 20u + 100u);
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                f32 x = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 415.0f : 405.0f;
+                f32 x = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 415.0f : 405.0f;
                 f32 height = FUN_003f4138();
 
                 CRect rect;
@@ -1188,10 +1188,10 @@ void DrawOnscreenTimer(CHud* hud) {
 
                 f32 y2 = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
                              + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                f32 maxX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 415.0f : 405.0f;
+                f32 maxX = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 415.0f : 405.0f;
                 f32 endX = 456.0f - (f32)(width + 4);
                 f32 x = (f32)(s32)(endX < maxX ? endX : maxX);
                 f32 h2 = FUN_003f4138();
@@ -1265,46 +1265,46 @@ void DrawOnscreenCounters(CHud* hud) {
                 f32 barTop = y + 1.0f;
                 f32 barBottom = barTop + 11.0f;
 
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                bool widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
+                bool widescreen = MenuPrefs_GetWidescreen(gpMenuPrefs) != 0;
                 rightOffset = widescreen ? 35.0f : 47.0f;
 
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                f32 borderX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 425.0f : 413.0f;
+                f32 borderX = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 425.0f : 413.0f;
                 CRect rect;
                 CRect_Init(&rect, borderX, barTop - 1.0f, 456.0f, barBottom + 1.0f);
                 CRGBA color;
                 FUN_003287d8(&color, 0, 0, 0, hud->m_HudAlpha);
                 FUN_003e0b10(&rect, &color, 1);
 
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                f32 barX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 426.0f : 414.0f;
+                f32 barX = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 426.0f : 414.0f;
                 CRect_Init(&rect, barX, barTop, 455.0f, barBottom);
                 FUN_003287d8(&color, counter.m_nBarColorR, counter.m_nBarColorG,
                              counter.m_nBarColorB, hud->m_HudAlpha);
                 FUN_003e0b10(&rect, &color, 1);
 
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                f32 fillX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 426.0f : 414.0f;
+                f32 fillX = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 426.0f : 414.0f;
                 f32 progress = (f32)progressValue * 0.01f;
 
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                f32 fillRight = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 426.0f : 414.0f;
+                f32 fillRight = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 426.0f : 414.0f;
 
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
+                if (MenuPrefs_GetWidescreen(gpMenuPrefs) == 0) {
                     progress = progress * 41.0f;
                 } else {
                     progress = progress * 29.0f;
@@ -1329,10 +1329,10 @@ void DrawOnscreenCounters(CHud* hud) {
 
                 f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
                             + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                f32 maxX = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 415.0f : 405.0f;
+                f32 maxX = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 415.0f : 405.0f;
                 f32 x = 456.0f - rightOffset;
                 if (x > maxX) {
                     x = maxX;
@@ -1367,11 +1367,11 @@ struct CCutsceneSubtitleState {
 void DrawRadar(CHud* hud) __asm__("FUN_00321500");
 void DrawRadar(CHud* hud) {
     if (hud->m_aHudItems[8] != 0) {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
 
-        if (FUN_002af118(D_0048F3D0) != 2 &&
+        if (FUN_002af118(gpMenuPrefs) != 2 &&
             hud->m_nUnk2C20 != 2 &&
             hud->m_nUnk2C24 != 2) {
             if (hud->m_ItemToFlash != 8 || (m_FrameCounter & 8) != 0) {
@@ -1498,10 +1498,10 @@ void DrawMessage(CHud* hud) {
 
     if (D_006F4D14 != 0) {
         D_00488658 = 1;
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af0f8(D_0048F3D0) == 0) {
+        if (FUN_002af0f8(gpMenuPrefs) == 0) {
             if (gGameState == 0) {
                 CGameState_Alloc();
             }
@@ -1529,11 +1529,11 @@ void DrawMessage(CHud* hud) {
     Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
     s32 width = FUN_003f4280(hud->m_Message, 0, 0, &rect, 1);
 
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
 
-    if (FUN_002af118(D_0048F3D0) == 2 ||
+    if (FUN_002af118(gpMenuPrefs) == 2 ||
         hud->m_nUnk2C20 == 2 ||
         hud->m_nUnk2C24 == 2 ||
         (f32)width <= 292.0f) {
@@ -1651,10 +1651,10 @@ void DrawHelpMessage(CHud* hud) {
     RGBA_Make(&color, 0, 0, 0, 0x80);
     FUN_003f4450(1, &color);
 
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    bool widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
+    bool widescreen = MenuPrefs_GetWidescreen(gpMenuPrefs) != 0;
     f32 right = widescreen ? 193.0f : 248.0f;
 
     CRect rect;
@@ -1931,10 +1931,10 @@ void DrawPagerMessage(CHud* hud) {
     }
 
     f32 timer = D_006EDE8C;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    bool widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
+    bool widescreen = MenuPrefs_GetWidescreen(gpMenuPrefs) != 0;
 
     CRect rect1;
     CRGBA color;
@@ -1958,16 +1958,16 @@ void DrawPagerMessage(CHud* hud) {
     s32 textY = (s32)(34.0f - timer);
     RGBA_Make(&color, 0x32, 0x32, 0x32, 0xFF);
 
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
+    widescreen = MenuPrefs_GetWidescreen(gpMenuPrefs) != 0;
     f32 rect2Left = (widescreen ? 34.0f : 38.0f) - timer;
 
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    widescreen = MenuPrefs_GetWidescreen(D_0048F3D0) != 0;
+    widescreen = MenuPrefs_GetWidescreen(gpMenuPrefs) != 0;
     f32 rect2Right = (widescreen ? 113.0f : 142.0f) - timer;
 
     Rect_Set(rect2Left, 28.0f, rect2Right, 56.0f, &rect2);
@@ -2059,14 +2059,14 @@ void DrawScopeOverlays(CHud* hud) {
     s16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 
     if (mode == CCam::MODE_M16_1STPERSON || mode == CCam::MODE_M16_1STPERSON_RUNABOUT) {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        f32 left = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 208.0f : 197.33333f;
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        f32 left = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 208.0f : 197.33333f;
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        f32 right = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 272.0f : 282.66666f;
+        f32 right = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 272.0f : 282.66666f;
         CRect_Init(&rect, left, 104.0f, right, 168.0f);
         drawSprite = &hud->m_Sprites[SPRITE_CROSSHAIR];
         drawCrosshair = true;
@@ -2084,14 +2084,14 @@ void DrawScopeOverlays(CHud* hud) {
                 CRadar_Alloc();
             }
             FUN_00119918(reinterpret_cast<u8*>(gRadar), 40.0f);
-            if (D_0048F3D0 == 0) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == 0) {
+                MenuPrefs_Initialise();
             }
-            f32 left = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 208.0f : 197.33333f;
-            if (D_0048F3D0 == 0) {
-                FUN_00470fa8();
+            f32 left = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 208.0f : 197.33333f;
+            if (gpMenuPrefs == 0) {
+                MenuPrefs_Initialise();
             }
-            f32 right = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 272.0f : 282.66666f;
+            f32 right = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 272.0f : 282.66666f;
             CRect_Init(&rect, left, 104.0f, right, 168.0f);
             drawSprite = &hud->m_Sprites[SPRITE_CROSSHAIR];
             drawCrosshair = true;
@@ -2101,14 +2101,14 @@ void DrawScopeOverlays(CHud* hud) {
             CRadar_Alloc();
         }
         FUN_00119918(reinterpret_cast<u8*>(gRadar), 130.0f);
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        f32 left = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 217.6f : 210.13333f;
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        f32 left = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 217.6f : 210.13333f;
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        f32 right = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 262.4f : 269.86667f;
+        f32 right = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 262.4f : 269.86667f;
         CRect_Init(&rect, left, 113.6f, right, 158.4f);
         drawSprite = &hud->m_Sprites[SPRITE_CROSSHAIR];
         drawCrosshair = true;
@@ -2126,10 +2126,10 @@ void DrawScopeOverlays(CHud* hud) {
         f32 xOffset = 280.0f;
         f32 yOffset = 210.0f;
 
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
+        if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
             xOffset = 210.0f;
         }
 
@@ -2143,10 +2143,10 @@ void DrawScopeOverlays(CHud* hud) {
             if (weaponType == WEAPON_CAMERA) {
                 hud->m_nHudFadeTimer = 5;
                 spriteIndex = SPRITE_CAMERA_OVERLAY;
-                if (D_0048F3D0 == 0) {
-                    FUN_00470fa8();
+                if (gpMenuPrefs == 0) {
+                    MenuPrefs_Initialise();
                 }
-                xOffset = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 178.5f : 238.0f;
+                xOffset = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 178.5f : 238.0f;
                 yOffset = 102.0f;
             } else {
                 weaponPed = reinterpret_cast<CPed*>(FindPlayerPed());
@@ -2154,10 +2154,10 @@ void DrawScopeOverlays(CHud* hud) {
                 if (weaponType == WEAPON_BINOCULARS || hud->m_nBinocularsMode != 0) {
                     hud->m_nHudFadeTimer = 5;
                     spriteIndex = SPRITE_BINOCULARS;
-                    if (D_0048F3D0 == 0) {
-                        FUN_00470fa8();
+                    if (gpMenuPrefs == 0) {
+                        MenuPrefs_Initialise();
                     }
-                    xOffset = (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) ? 180.75f : 241.0f;
+                    xOffset = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 180.75f : 241.0f;
                     yOffset = 102.0f;
                 }
             }
@@ -2229,10 +2229,10 @@ void DrawScopeOverlays(CHud* hud) {
             dotPos.y = 224.0f;
             dotPos.z = 90.0f;
 
-            if (D_0048F3D0 == 0) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == 0) {
+                MenuPrefs_Initialise();
             }
-            if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
+            if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
                 dotSize *= 0.75f;
             }
 
@@ -2362,7 +2362,7 @@ void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) __as
 void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
     FUN_003cbe10();
     CStreaming_RequestModel(modelIndex, 0x16, NULL);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 
     CVehicle* vehicle = NULL;
     if (CModelInfo::IsPlaneModel(modelIndex)) { // FUN_001a8100
@@ -2795,7 +2795,7 @@ void CCopPed_ProcessControl(CPed* ped) {
     FUN_001f4bf0(ped);
 
     if (ped->m_bThrowsSpikeTrap != 0) {
-        if (D_00489F7C == AREA_MALL) {
+        if (CGame_currArea == AREA_MALL) {
             return;
         }
         CCopPed_ProcessStinger(ped);
@@ -2804,7 +2804,7 @@ void CCopPed_ProcessControl(CPed* ped) {
 
     CStinger* stinger = ped->m_pStinger;
     if (stinger != NULL && stinger->m_bIsDeployed != 0 &&
-        stinger->m_nSpikeState == STINGERSTATE_DEPLOYED && D_00489F7C != AREA_MALL) {
+        stinger->m_nSpikeState == STINGERSTATE_DEPLOYED && CGame_currArea != AREA_MALL) {
         stinger->Process();
     }
 

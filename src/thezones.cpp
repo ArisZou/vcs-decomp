@@ -7,7 +7,7 @@
 extern "C" {
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
-    extern s32 D_004CD118;
+    extern s32 CGame_currLevel __asm__("D_004CD118");
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern const char D_004B8CB8[];
 
@@ -303,7 +303,7 @@ s32 CTheZones_GetLevelFromPosition(CTheZones* self, const CVectorPad* pos) {
         if (FUN_00367528(self, pos, z)) {
             s32 zLevel = z->level;
             self->m_CurrZoneIndex = i;
-            if (zLevel == D_004CD118) {
+            if (zLevel == CGame_currLevel) {
                 return zLevel;
             }
             if ((u32)(zLevel - 1) < 3) {
@@ -320,7 +320,7 @@ INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367880);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 CTheZones_GetLevelFromPosition2D(CTheZones* self, const CVectorPad* pos) {
-    s32 level = D_004CD118;
+    s32 level = CGame_currLevel;
     if (pos->z <= -100.0f) {
         return 3;
     }
@@ -336,7 +336,7 @@ s32 CTheZones_GetLevelFromPosition2D(CTheZones* self, const CVectorPad* pos) {
                 zLevel = 2;
             }
             level = zLevel;
-            if (level == D_004CD118) {
+            if (level == CGame_currLevel) {
                 return level;
             }
         }

@@ -329,7 +329,7 @@ extern "C" {
     extern f32 D_00488EBC;
     extern f32 D_00488EC0;
     extern f32 D_00488EC4;
-    extern void* D_0048F3D0;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern void* D_0051E490;
     extern CColPoint D_004E52B0;
@@ -478,7 +478,7 @@ extern "C" {
     extern s32 D_00488F84;
     extern f32 D_00488F88;
     extern s32 D_00488EB4;
-    extern s32 D_00489F7C;
+    extern s32 CGame_currArea __asm__("D_00489F7C");
     extern s32 D_0048A658;
     extern s32 m_UserPause __asm__("D_004CD2AC");
     extern s32 m_CodePause __asm__("D_004CD11C");
@@ -3197,10 +3197,10 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
     }
 
     f32 tanHalfFov = Tan(FOV * 0.008726647f);
-    if (D_0048F3D0 == NULL) {
+    if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    MenuPrefs_GetWidescreen(D_0048F3D0);
+    MenuPrefs_GetWidescreen(gpMenuPrefs);
     f32 viewPlaneWidth = tanHalfFov * (D_00488EC4 * D_00487488);
     f32 near = RwCameraGetNearClipPlane(D_0051E490);
     f32 radius = near * viewPlaneWidth;
@@ -3750,7 +3750,7 @@ void CCamera::CamControl(void) {
                     (cam->m_bLookingAtPlayer == 1 || cam->WhoIsInControlOfTheCamera == 3) &&
                     cam->m_WideScreenOn == 0 && cam->m_bFailedCullZoneTestPreviously == 0 &&
                     cam->m_bFirstPersonBeingUsed == 0 && cam->m_bFreezePedZoomSwitch == 0 &&
-                    D_00489F7C == 0) {
+                    CGame_currArea == 0) {
                     cam->PedZoomIndicator -= 1.0f;
                 }
                 pad = CPad::GetPad(0);
@@ -3758,7 +3758,7 @@ void CCamera::CamControl(void) {
                     (cam->m_bLookingAtPlayer == 1 || cam->WhoIsInControlOfTheCamera == 3) &&
                     cam->m_WideScreenOn == 0 && cam->m_bFailedCullZoneTestPreviously == 0 &&
                     cam->m_bFirstPersonBeingUsed == 0 && cam->m_bFreezePedZoomSwitch == 0 &&
-                    D_00489F7C == 0) {
+                    CGame_currArea == 0) {
                     cam->PedZoomIndicator += 1.0f;
                 }
                 if (cam->PedZoomIndicator > 3.0f) {

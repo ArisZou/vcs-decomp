@@ -19,7 +19,7 @@ extern u32 D_00489F10;
 extern u32 D_00489F14;
 extern u32 D_00489F20;
 extern u32 D_00489F24;
-extern u32 D_00489F7C;
+extern u32 CGame_currArea __asm__("D_00489F7C");
 extern f32 D_00489EE4;
 extern u32 D_00488284;
 extern u32 D_0048653C;
@@ -27,19 +27,19 @@ extern u32 bHasPlayerCheated __asm__("D_00487A54");
 extern u32 D_00487A58;
 extern u32 D_0048A168;
 extern u32 gTextObject __asm__("D_0048A2A0");
-extern u32 D_0048F3D0;
+extern u32 gpMenuPrefs __asm__("D_0048F3D0");
 extern u32 D_0048F548;
 extern CRadar* gRadar __asm__("D_0048F548");
 extern u32 D_0048FCB0;
 
-extern u32 D_004CD118;
+extern u32 CGame_currLevel __asm__("D_004CD118");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern char D_004CD1C0[];
 extern u16 D_004CD29E;
 extern u16 D_004CD2A0;
 extern u8 D_004CD2C4;
-extern u32 D_004CD344;
-extern u32 D_004CD348;
+extern u32 CClock_ms_nMillisecondsPerGameMinute __asm__("D_004CD344");
+extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
 extern u16 D_004CD608;
 extern u32 D_004CD60C;
 
@@ -268,7 +268,7 @@ void FUN_0045d7c8(char*, const char*, u32);
 s32 FUN_0045d980(const void*, const void*, u32);
 void FUN_0045db48(char*, const void*, u32);
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
-void FUN_00470fa8(void);
+void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void FUN_004719a8(const char*);
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void FUN_00473e30(void);
@@ -538,11 +538,11 @@ __asm__(".balign 8\n");
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void SaveSimpleVars(CSaveSimpleVars* vars) {
     vars->m_nVersion = 3;
-    vars->m_nGameLevel = D_004CD118;
-    vars->m_nGameArea = D_00489F7C;
+    vars->m_nGameLevel = CGame_currLevel;
+    vars->m_nGameArea = CGame_currArea;
     vars->m_nUnk10 = FUN_004769a0()[1];
-    vars->m_nUnk14 = D_004CD344;
-    vars->m_nUnk18 = D_004CD348;
+    vars->m_nUnk14 = CClock_ms_nMillisecondsPerGameMinute;
+    vars->m_nUnk18 = CClock_ms_nLastClockTick;
     vars->m_nClockHour = CClock::ms_nGameClockHours;
     vars->m_nClockMinute = CClock::ms_nGameClockMinutes;
     vars->m_nUnk1E = D_004CD2C4;
@@ -565,87 +565,87 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
     vars->m_nUnk5C = gTimeCycle->m_nExtraColour;
     vars->m_nUnk60 = gTimeCycle->m_bExtraColourOn;
     vars->m_fUnk64 = gTimeCycle->m_fExtraColourInter;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nUnk68 = FUN_002af108(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_nUnk68 = FUN_002af108(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_bUnk6C = FUN_002af138(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_bUnk6C = FUN_002af138(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_bSubtitles = FUN_002af0f8(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_bSubtitles = FUN_002af0f8(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nUnk70 = FUN_002af118(D_0048F3D0);
+    vars->m_nUnk70 = FUN_002af118(gpMenuPrefs);
     vars->m_nUnk74 = D_0048653C;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nUnk78 = FUN_002af420(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_nUnk78 = FUN_002af420(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nUnk7C = FUN_002af430(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_nUnk7C = FUN_002af430(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nWidescreen = MenuPrefs_GetWidescreen(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_nWidescreen = MenuPrefs_GetWidescreen(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nMusicVolume = FUN_002af310(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_nMusicVolume = FUN_002af310(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nSfxVolume = FUN_002af320(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_nSfxVolume = FUN_002af320(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nUnk8C = FUN_002af270(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_nUnk8C = FUN_002af270(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_bUnk8D = FUN_002af450(D_0048F3D0);
+    vars->m_bUnk8D = FUN_002af450(gpMenuPrefs);
     vars->m_nUnk_B8 = CPad::GetPad(0)->Mode;
     vars->m_nUnkBC = D_00487A58;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_bUnkC0 = FUN_002af440(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_bUnkC0 = FUN_002af440(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_VectorAndFlag.m_Parts.m_bFlag = FUN_002af678(D_0048F3D0);
+    vars->m_VectorAndFlag.m_Parts.m_bFlag = FUN_002af678(gpMenuPrefs);
     vars->m_nUnkC8 = D_0048A168;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_bUnkCC = FUN_002af168(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_bUnkCC = FUN_002af168(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nUnkD0 = FUN_002af3a8(D_0048F3D0)[0];
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_nUnkD0 = FUN_002af3a8(gpMenuPrefs)[0];
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nUnkD4 = FUN_002af3a8(D_0048F3D0)[1];
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_nUnkD4 = FUN_002af3a8(gpMenuPrefs)[1];
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_nUnk90 = (FUN_002af330(D_0048F3D0) != 0);
+    vars->m_nUnk90 = (FUN_002af330(gpMenuPrefs) != 0);
     vars->m_nUnkC4 = bHasPlayerCheated;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_bUnkD8 = FUN_002af3e8(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    vars->m_bUnkD8 = FUN_002af3e8(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    vars->m_bUnkD9 = FUN_002af3d0(D_0048F3D0);
+    vars->m_bUnkD9 = FUN_002af3d0(gpMenuPrefs);
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
@@ -671,8 +671,8 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
     u32 blipData[3];
 
     FUN_004769a0();
-    D_004CD118 = vars->m_nGameLevel;
-    D_00489F7C = vars->m_nGameArea;
+    CGame_currLevel = vars->m_nGameLevel;
+    CGame_currArea = vars->m_nGameArea;
     D_00488284 = vars->m_nGameTimer;
     CTimer::ms_fTimeScale = vars->m_fTimeScale;
     CTimer::ms_fTimeStep = vars->m_fTimeStep;
@@ -692,125 +692,125 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
     gTimeCycle->m_nExtraColour = vars->m_nUnk5C;
     gTimeCycle->m_bExtraColourOn = vars->m_nUnk60;
     gTimeCycle->m_fExtraColourInter = vars->m_fUnk64;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af110(D_0048F3D0, vars->m_nUnk68);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af110(gpMenuPrefs, vars->m_nUnk68);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af140(D_0048F3D0, vars->m_bUnk6C != 0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af140(gpMenuPrefs, vars->m_bUnk6C != 0);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af100(D_0048F3D0, vars->m_bSubtitles != 0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af100(gpMenuPrefs, vars->m_bSubtitles != 0);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af120(D_0048F3D0, static_cast<u8>(vars->m_nUnk70));
+    FUN_002af120(gpMenuPrefs, static_cast<u8>(vars->m_nUnk70));
     D_0048653C = vars->m_nUnk74;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af428(D_0048F3D0, vars->m_nUnk78);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af428(gpMenuPrefs, vars->m_nUnk78);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af438(D_0048F3D0, vars->m_nUnk7C);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af438(gpMenuPrefs, vars->m_nUnk7C);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af660(D_0048F3D0, vars->m_nWidescreen);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af660(gpMenuPrefs, vars->m_nWidescreen);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    u32 x = FUN_002af420(D_0048F3D0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    u32 x = FUN_002af420(gpMenuPrefs);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    u32 y = FUN_002af430(D_0048F3D0);
+    u32 y = FUN_002af430(gpMenuPrefs);
     FUN_0018f1a8(x, y);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af318(D_0048F3D0, vars->m_nMusicVolume);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af318(gpMenuPrefs, vars->m_nMusicVolume);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af328(D_0048F3D0, vars->m_nSfxVolume);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af328(gpMenuPrefs, vars->m_nSfxVolume);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af278(D_0048F3D0, vars->m_nUnk8C);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af278(gpMenuPrefs, vars->m_nUnk8C);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af458(D_0048F3D0, vars->m_bUnk8D != 0);
+    FUN_002af458(gpMenuPrefs, vars->m_bUnk8D != 0);
     CPad::GetPad(0)->Mode = vars->m_nUnk_B8;
     D_00487A58 = vars->m_nUnkBC;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af680(D_0048F3D0, vars->m_VectorAndFlag.m_Parts.m_bFlag != 0);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af680(gpMenuPrefs, vars->m_VectorAndFlag.m_Parts.m_bFlag != 0);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af448(D_0048F3D0, vars->m_bUnkC0 != 0);
+    FUN_002af448(gpMenuPrefs, vars->m_bUnkC0 != 0);
     D_0048A168 = vars->m_nUnkC8;
     bHasPlayerCheated = vars->m_nUnkC4;
     if (vars->m_bUnkCC == 0) {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        FUN_002af170(D_0048F3D0, 0);
+        FUN_002af170(gpMenuPrefs, 0);
     } else {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
         ipodData[0] = vars->m_nUnkD0;
         ipodData[1] = vars->m_nUnkD4;
-        FUN_002af3b0(D_0048F3D0, ipodData);
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        FUN_002af3b0(gpMenuPrefs, ipodData);
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
         blipData[0] = vars->m_nUnkD0;
-        u32 prefs = D_0048F3D0;
+        u32 prefs = gpMenuPrefs;
         blipData[1] = vars->m_nUnkD4;
         blipData[2] = 0;
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
         FUN_002af130(prefs, FUN_00115030(D_0048F548, blipData));
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af128(D_0048F3D0) != 0) {
-            if (D_0048F3D0 == 0) {
-                FUN_00470fa8();
+        if (FUN_002af128(gpMenuPrefs) != 0) {
+            if (gpMenuPrefs == 0) {
+                MenuPrefs_Initialise();
             }
-            FUN_002af170(D_0048F3D0, 1);
+            FUN_002af170(gpMenuPrefs, 1);
         }
     }
     if (vars->m_nUnk90 != 0 && D_0048FCB0 == 0) {
         FUN_00473e30();
     }
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af338(D_0048F3D0, 0);
+    FUN_002af338(gpMenuPrefs, 0);
     if (D_0048FCB0 == 0) {
         FUN_00473e30();
     }
     FUN_00228700(vars->m_nUnk14);
     FUN_00228750(vars->m_nClockHour, vars->m_nClockMinute);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af3f0(D_0048F3D0, vars->m_bUnkD8);
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    FUN_002af3f0(gpMenuPrefs, vars->m_bUnkD8);
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af3e0(D_0048F3D0, vars->m_bUnkD9);
+    FUN_002af3e0(gpMenuPrefs, vars->m_bUnkD9);
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
@@ -1149,14 +1149,14 @@ s32 LoadSavedGame(void) {
                                         FUN_00118288(mgr, p, sz);
                                         FUN_003ac930();
                                         FUN_003cb800();
-                                        if (D_0048F3D0 == 0) {
-                                            FUN_00470fa8();
+                                        if (gpMenuPrefs == 0) {
+                                            MenuPrefs_Initialise();
                                         }
-                                        FUN_002fa5b0(DMAudio, static_cast<u8>(FUN_002af310(D_0048F3D0)));
-                                        if (D_0048F3D0 == 0) {
-                                            FUN_00470fa8();
+                                        FUN_002fa5b0(DMAudio, static_cast<u8>(FUN_002af310(gpMenuPrefs)));
+                                        if (gpMenuPrefs == 0) {
+                                            MenuPrefs_Initialise();
                                         }
-                                        FUN_002fa538(DMAudio, static_cast<u8>(FUN_002af320(D_0048F3D0)));
+                                        FUN_002fa538(DMAudio, static_cast<u8>(FUN_002af320(gpMenuPrefs)));
                                         FUN_00275890(&D_00510480, fd);
                                         ResetSaveBuffer();
                                         return 1;
@@ -1455,7 +1455,7 @@ bool RestoreForStartLoad(void) {
         return false;
     __builtin_memcpy(&D_006F4500[0], buf + 0x3C, sizeof(f32));
     __builtin_memcpy(&D_006F4500[1], buf + 0x40, sizeof(f32));
-    __builtin_memcpy(&D_004CD118, buf + 0x38, sizeof(u32));
+    __builtin_memcpy(&CGame_currLevel, buf + 0x38, sizeof(u32));
     __builtin_memcpy(&D_006F4500[2], buf + 0x44, sizeof(f32));
     FUN_00275890(&D_00510480, fd);
     return D_005104D4 == 0x1B;
@@ -1483,7 +1483,7 @@ s32 FindMostRecentSavedGame(void) {
         CheckDataNotCorrupt(0, D_0070F2B8) == 1) {
         D_00489F24 = 1;
         FUN_0045d568(D_0070F298, D_0070F2B8);
-        D_004CD118 = FUN_002767f0(&D_00510480);
+        CGame_currLevel = FUN_002767f0(&D_00510480);
     }
     return 0;
 }

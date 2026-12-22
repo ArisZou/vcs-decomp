@@ -29,7 +29,7 @@ extern "C" {
     extern void* D_0048F4F8;
     extern void* D_0048F4FC;
     extern void* D_0048F050;
-    extern u16 D_00486468;
+    extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern s32 D_004864C8;
     extern s32 D_004864CC;
     extern u8 D_00489EA8;
@@ -155,7 +155,7 @@ extern "C" {
     s32 FUN_003cc008(void);
     void FUN_003cb938(s16 modelId, void* arg);
     void CStreaming_RequestModel(s16 modelId, s32 flags, void* arg) __asm__("FUN_003cb900");
-    s32 FUN_003cba78(s16 modelId, s32 arg);
+    s32 CStreaming_HasModelLoaded(s16 modelId, s32 arg) __asm__("FUN_003cba78");
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
 }
 
@@ -1201,12 +1201,12 @@ void FUN_0035e620(void) {
     u8* frame = FUN_0018f440(D_006F4CC4);
     D_004CD5A8 = NULL;
     FUN_0036edb0();
-    s16 scanCode = D_00486468 + 1;
-    if (D_00486468 == (u16)-1) {
+    s16 scanCode = ms_nCurrentScanCode + 1;
+    if (ms_nCurrentScanCode == (u16)-1) {
         CWorld_ClearScanCodes();
         scanCode = 1;
     }
-    D_00486468 = scanCode;
+    ms_nCurrentScanCode = scanCode;
 
     f32 dx = D_006F4500.x - D_006F3BC0.x;
     f32 dy = D_006F4500.y - D_006F3BC0.y;
@@ -1616,8 +1616,8 @@ void FUN_0035fae8(CSector* sector) {
         while (node != NULL) {
             CEntity* ent = (CEntity*)node->pItem;
             node = node->pPrev;
-            if ((u16)ent->m_n54 != D_00486468) {
-                ent->m_n54 = D_00486468;
+            if ((u16)ent->m_n54 != ms_nCurrentScanCode) {
+                ent->m_n54 = ms_nCurrentScanCode;
                 *(u64*)((u8*)ent + 0x48) &= ~0x40000000000ULL;
                 s32 vis = FUN_0035efd8(ent);
                 if (ent->m_bFlag50) {
@@ -1688,8 +1688,8 @@ void FUN_0035fed0(CSector* sector) {
         while (node != NULL) {
             CEntity* ent = (CEntity*)node->pItem;
             node = node->pPrev;
-            if ((u16)ent->m_n54 != D_00486468) {
-                ent->m_n54 = D_00486468;
+            if ((u16)ent->m_n54 != ms_nCurrentScanCode) {
+                ent->m_n54 = ms_nCurrentScanCode;
                 *(u64*)((u8*)ent + 0x48) &= ~0x40000000000ULL;
                 s32 vis = FUN_0035efd8(ent);
                 if (ent->m_bFlag50) {
@@ -1744,11 +1744,11 @@ void FUN_0035fed0(CSector* sector) {
                     }
                 } else if (vis == 3 && FUN_003cc008() == 0) {
                     s32 flags = 0;
-                    if (ent->m_nFlags1_3 == 4 && FUN_003cba78(ent->m_nModelIndex, 0) == 0) {
+                    if (ent->m_nFlags1_3 == 4 && CStreaming_HasModelLoaded(ent->m_nModelIndex, 0) == 0) {
                         flags = 0x20;
                     }
                     CStreaming_RequestModel(ent->m_nModelIndex, flags, D_004B8900);
-                    if (FUN_003cba78(ent->m_nModelIndex, 0) == 0) {
+                    if (CStreaming_HasModelLoaded(ent->m_nModelIndex, 0) == 0) {
                         D_004CD5AC = 1;
                     }
                 }
@@ -1767,8 +1767,8 @@ void FUN_003602f8(CSector* sector) {
         while (node != NULL) {
             CEntity* ent = (CEntity*)node->pItem;
             node = node->pPrev;
-            if ((u16)ent->m_n54 != D_00486468) {
-                ent->m_n54 = D_00486468;
+            if ((u16)ent->m_n54 != ms_nCurrentScanCode) {
+                ent->m_n54 = ms_nCurrentScanCode;
                 u32 type = ent->m_nFlags1_3;
                 if (ent->m_bFlag35 || type == 2 || type == 3 || ent->m_bFlag49) {
                     s32 vis = FUN_0035efd8(ent);
@@ -1843,8 +1843,8 @@ void FUN_00360600(CSector* sector) {
         while (node != NULL) {
             CEntity* ent = (CEntity*)node->pItem;
             node = node->pPrev;
-            if ((u16)ent->m_n54 != D_00486468) {
-                ent->m_n54 = D_00486468;
+            if ((u16)ent->m_n54 != ms_nCurrentScanCode) {
+                ent->m_n54 = ms_nCurrentScanCode;
                 if (FUN_0035f910(ent, (CVector*)&D_006F3C00) != 0) {
                     FUN_003cb938(ent->m_nModelIndex, D_004B8900);
                 }
@@ -1882,12 +1882,12 @@ void FUN_003606c8(void) {
     }
 
     u8* frame = FUN_0018f440(D_006F4CC4);
-    s16 scanCode = D_00486468 + 1;
-    if (D_00486468 == (u16)-1) {
+    s16 scanCode = ms_nCurrentScanCode + 1;
+    if (ms_nCurrentScanCode == (u16)-1) {
         CWorld_ClearScanCodes();
         scanCode = 1;
     }
-    D_00486468 = scanCode;
+    ms_nCurrentScanCode = scanCode;
     D_006F3C00 = D_006F4500;
 
     CVector v1, v2;

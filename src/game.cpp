@@ -6,15 +6,15 @@ extern "C" {
     extern void* TheHud __asm__("D_0048F374");
     extern void* gTextObject __asm__("D_0048A2A0");
     extern void* D_00486560;
-    extern u32 D_00489F7C;
-    extern u32 D_004CD118;
+    extern u32 CGame_currArea __asm__("D_00489F7C");
+    extern u32 CGame_currLevel __asm__("D_004CD118");
     extern void* D_0048F370;
     extern u8 gPlayers[] __asm__("D_004E4910");
     extern f32 D_004CD424;
     extern void* gRadar __asm__("D_0048F548");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u32 D_0048A620;
-    extern u32 D_004CD348;
+    extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32* D_004CD3C4;
     extern u32 D_0048A650;
@@ -129,7 +129,7 @@ extern "C" {
     void FUN_001aaa90(void);
     void FUN_002472b0(void*);
     void FUN_002653e0(f32);
-    s32 FUN_003cba50(s32);
+    s32 CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     void FUN_003cb880(void);
     void FUN_003cb828(void);
     void FUN_003ab6d8(void);
@@ -376,8 +376,8 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_0045d568(D_00749110, datFile);
     FUN_001a9930(D_00480550, 0x40000040);
     FUN_00288100();
-    D_004CD118 = 1;
-    D_00489F7C = 0;
+    CGame_currLevel = 1;
+    CGame_currArea = 0;
     FUN_0021e170(D_004BCF40, D_004BCF58, FUN_0021deb0(), 0);
     FUN_0024c400();
     FUN_0036d428();
@@ -410,15 +410,15 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
     FUN_0021e170(D_004BCF40, D_004BCF70, 0, 0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_003cb880();
     FUN_003cb828();
-    FUN_003cba50(0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_003ab6d8();
     FUN_002791d0();
     FUN_003cb8a8();
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_0035c0c8();
     FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
     if (gRadar == NULL) {
@@ -444,7 +444,7 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BCF98, 0, 0);
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
-        D_004CD348 = m_snTimeInMilliseconds;
+        CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     }
     FUN_00228700(1000);
     if (CTheScripts_IsPlayerOnAMission() != 0) {
@@ -484,7 +484,7 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BD028, 0, 0);
     FUN_003cbe90(TheCamera + 0x30);
     FUN_0021e170(D_004BCF40, D_004BD058, 0, 0);
-    D_004CD614 = D_004CD118;
+    D_004CD614 = CGame_currLevel;
     FUN_002837f0(GetPad(0), 1);
     FUN_002837f0(GetPad(1), 1);
     FUN_002fa908(DMAudio, 1);
@@ -524,8 +524,8 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_003cc0d8(0);
     FUN_003cc0e0(1);
     FUN_003cc0e0(2);
-    FUN_003cba50(0);
-    D_00489F7C = 0;
+    CStreaming_LoadAllRequestedModels(0);
+    CGame_currArea = 0;
     FUN_002791d0();
     FUN_002c0d40();
     FUN_002afce8();
@@ -580,8 +580,8 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0045d568(D_00749110, datFile);
     FUN_001a9930(D_00480550, 0x40000040);
     FUN_00288100();
-    D_004CD118 = 1;
-    D_00489F7C = 0;
+    CGame_currLevel = 1;
+    CGame_currArea = 0;
     FUN_0021e170(D_004BCF40, D_004BCF58, FUN_0021deb0(), 0);
     FUN_0024c400();
     FUN_0036d428();
@@ -614,15 +614,15 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
     FUN_0021e170(D_004BCF40, D_004BCF70, 0, 0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_003cb880();
     FUN_003cb828();
-    FUN_003cba50(0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_003ab6d8();
     FUN_002791d0();
     FUN_003cb8a8();
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_0035c0c8();
     FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
     if (gRadar == NULL) {
@@ -648,7 +648,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BCF98, 0, 0);
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
-        D_004CD348 = m_snTimeInMilliseconds;
+        CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     }
     FUN_00228700(1000);
     if (CTheScripts_IsPlayerOnAMission() != 0) {
@@ -688,7 +688,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BD028, 0, 0);
     FUN_003cbe90(TheCamera + 0x30);
     FUN_0021e170(D_004BCF40, D_004BD058, 0, 0);
-    D_004CD614 = D_004CD118;
+    D_004CD614 = CGame_currLevel;
     FUN_002837f0(GetPad(0), 1);
     FUN_002837f0(GetPad(1), 1);
     FUN_002fa908(DMAudio, 1);
@@ -728,8 +728,8 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_003cc0d8(0);
     FUN_003cc0e0(1);
     FUN_003cc0e0(2);
-    FUN_003cba50(0);
-    D_00489F7C = 0;
+    CStreaming_LoadAllRequestedModels(0);
+    CGame_currArea = 0;
     FUN_002791d0();
     FUN_002c0d40();
     FUN_002afce8();
@@ -890,7 +890,7 @@ void CGame::InitialiseWhenRestarting(void) {
             FUN_002f4d30();
             FUN_002f4858();
             FUN_003ba0c8(0);
-            D_004CD118 = 0;
+            CGame_currLevel = 0;
             FUN_003e5cf8();
         } else {
             FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
@@ -905,7 +905,7 @@ void CGame::InitialiseWhenRestarting(void) {
             FUN_002f4d30();
             FUN_002f4858();
             FUN_003ba0c8(0);
-            D_004CD118 = 0;
+            CGame_currLevel = 0;
             FUN_003e5cf8();
         }
     }
@@ -1053,7 +1053,7 @@ void CGame::Process(void) {
 }
 
 s32 CGame::CanSeeWaterFromCurrArea(void) {
-    return (D_00489F7C == 0 || D_00489F7C == 4 || D_00489F7C == 2 || D_00489F7C == 1);
+    return (CGame_currArea == 0 || CGame_currArea == 4 || CGame_currArea == 2 || CGame_currArea == 1);
 }
 #else
 void FUN_003ba8d8(void) {
@@ -1170,16 +1170,16 @@ void FUN_003ba8d8(void) {
     }
 }
 s32 FUN_003bacc0(void) {
-    return (D_00489F7C == 0 || D_00489F7C == 4 || D_00489F7C == 2 || D_00489F7C == 1);
+    return (CGame_currArea == 0 || CGame_currArea == 4 || CGame_currArea == 2 || CGame_currArea == 1);
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 CGame::CanSeeWaterArea(void) {
-    return (D_00489F7C == 0 || D_00489F7C == 2 || D_00489F7C == 1);
+    return (CGame_currArea == 0 || CGame_currArea == 2 || CGame_currArea == 1);
 }
 #else
 s32 FUN_003bacf8(void) {
-    return (D_00489F7C == 0 || D_00489F7C == 2 || D_00489F7C == 1);
+    return (CGame_currArea == 0 || CGame_currArea == 2 || CGame_currArea == 1);
 }
 #endif

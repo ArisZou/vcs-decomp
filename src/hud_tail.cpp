@@ -362,7 +362,7 @@ void* FUN_0019a088(void*, s32, const char*);
 void  FUN_002fa8c8(void*);
 void  FUN_00473e30(void);
 void  CHud_Alloc(void) __asm__("FUN_00470cf8");
-void  FUN_00470fa8(void);
+void  MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void  FUN_00410448(void*, s32);
 void* StlPoolAlloc(void) __asm__("FUN_0046fc98");
 void  StlPoolFree(void*) __asm__("FUN_0046fcf0");
@@ -409,7 +409,7 @@ extern u8   D_00718E50;
 extern u32  D_0072A65C;
 extern FrontendSource* D_0048FCB0;
 extern CHud* TheHud __asm__("D_0048F374");
-extern void* D_0048F3D0;
+extern void* gpMenuPrefs __asm__("D_0048F3D0");
 void FUN_00440090(void*);
 void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) __asm__("FUN_00440d20");
 s32  LuaSendHandleIntMessage(void* luaState) __asm__("FUN_00441778");
@@ -962,10 +962,10 @@ FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) {
     SetRGBA(&self->m_Color108, 0xFF, 0xFF, 0xFF, 0xFF);
     self->m_nUnk11C = 0;
     self->m_fUnk118 = 0.7f;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    s32 mode = FUN_002af330(D_0048F3D0);
+    s32 mode = FUN_002af330(gpMenuPrefs);
     self->m_nFlag128 = 0;
     self->m_nState12C = 0;
     self->m_nUnk124 = mode ^ 1;
@@ -1010,10 +1010,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fb88);
 
 #ifdef NON_MATCHING
 void FrontendCustomWidget_OnActivate(void* self) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af330(D_0048F3D0) == 1) {
+    if (FUN_002af330(gpMenuPrefs) == 1) {
         FUN_00411d88(self);
         FUN_004405b0((s32)self);
         FUN_00440090(self);
@@ -1056,15 +1056,15 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
             FUN_00440ac8((s32)(u32)self, self->m_nUnk11C);
         }
     } else if (self->m_nState12C == 0) {
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        u32 radio = FUN_002af270(D_0048F3D0);
+        u32 radio = FUN_002af270(gpMenuPrefs);
         FUN_002fac40(DMAudio, radio);
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        u32 language = FUN_002af270(D_0048F3D0) & 0xFF;
+        u32 language = FUN_002af270(gpMenuPrefs) & 0xFF;
         FUN_002fa898(DMAudio, language, 1, 0);
     }
     self->m_nState12C = 1;
@@ -1386,21 +1386,21 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440af8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) __asm__("FUN_00440b60");
 void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    s32 mode = FUN_002af330(D_0048F3D0);
+    s32 mode = FUN_002af330(gpMenuPrefs);
     if (mode == self->m_nUnk124) {
         return;
     }
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    self->m_nUnk124 = FUN_002af330(D_0048F3D0);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    self->m_nUnk124 = FUN_002af330(gpMenuPrefs);
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    mode = FUN_002af330(D_0048F3D0);
+    mode = FUN_002af330(gpMenuPrefs);
     if (mode == 1) {
         if (D_0048FCB0 == NULL) {
             FUN_00473e30();
@@ -1409,15 +1409,15 @@ void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) {
         if (D_0048FCB0 == NULL) {
             FUN_00473e30();
         }
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        u32 radio = FUN_002af270(D_0048F3D0);
+        u32 radio = FUN_002af270(gpMenuPrefs);
         FUN_002fac40(DMAudio, radio);
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        u32 language = FUN_002af270(D_0048F3D0) & 0xFF;
+        u32 language = FUN_002af270(gpMenuPrefs) & 0xFF;
         FUN_002fa898(DMAudio, language, 1, 0);
     }
 }
@@ -1432,10 +1432,10 @@ void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) {
     if (self->m_nFlag128 == 0) {
         FUN_00411e70(self, action);
     }
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af330(D_0048F3D0) != 1) {
+    if (FUN_002af330(gpMenuPrefs) != 1) {
         FrontendPageState* page = (FrontendPageState*)FUN_003b5ba8(CMenuManager_GetInstance());
         if (action == 6) {
             FUN_00411e70(self, page->m_nAction);
@@ -1484,10 +1484,10 @@ void FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) {
         self->m_nTimer130 -= 1;
         return;
     }
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    u32 sound = FUN_002af270(D_0048F3D0) & 0xFF;
+    u32 sound = FUN_002af270(gpMenuPrefs) & 0xFF;
     FUN_002fa898(DMAudio, sound, 1, 0);
 }
 #else

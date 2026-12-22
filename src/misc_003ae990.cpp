@@ -8,7 +8,7 @@ static inline f32 AbsF(f32 x) {
 }
 
 extern "C" {
-    extern s32 D_0048741C;
+    extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern s32 D_004CD3D4;
     extern s32 D_004CD3D8;
     extern u8 D_004CD3E7;
@@ -390,7 +390,7 @@ s64 FUN_003b2090(CRunningScript* script) {
 
 s64 FUN_003b20c8(CRunningScript* script) {
     s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
-    s32 diff = (s32)p - D_0048741C;
+    s32 diff = (s32)p - CTheScripts_ScriptSpace;
     D_004CD3D4 = diff;
     return 0;
 }
@@ -416,7 +416,7 @@ s64 FUN_003b2168(CRunningScript* script) {
     if (param[0] == 0) {
         name = 0;
     } else {
-        name = (const char*)(D_0048741C + param[0]);
+        name = (const char*)(CTheScripts_ScriptSpace + param[0]);
     }
     FUN_0045db48(script->m_abScriptName, name, 8);
     for (u8 i = 0; i < 8; i++) {

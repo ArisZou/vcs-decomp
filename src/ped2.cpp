@@ -99,7 +99,7 @@ extern "C" {
     void SetPedState(void* ped, s32 state) __asm__("FUN_00219340");
     s32 FloatToInt(f32 v) __asm__("FUN_0030c984");
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
-    void FUN_00472688(f32 x, f32 y, f32 z, void* ped);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ped) __asm__("FUN_00472688");
     void FUN_0030a318(void* ped);
     void SetPedObjective(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
     void FUN_001f2f40(void* ped);
@@ -217,9 +217,9 @@ extern "C" {
     void FUN_0030aac8(void* ped, void* veh, s32 isDriver);
     s32 FUN_0043b4a0(void* veh);
     void FUN_002792c0(s32 a, s32 b, void* veh, void* ped, s32 time);
-    s32 FUN_003cba78(s32 id);
+    s32 CStreaming_HasModelLoaded(s32 id) __asm__("FUN_003cba78");
     void CStreaming_RequestModel(s32 id, s32 flags, void* unk) __asm__("FUN_003cb900");
-    void FUN_003cba50(s32 a);
+    void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void FUN_00476968(const char* fmt, ...);
     void FUN_001ceb00(void* modelInfo);
     void* FUN_0036da30(void* atomic);
@@ -3749,9 +3749,9 @@ void CPed::AddWeaponModel(s32 modelId) {
     if (m_pWeaponModel != NULL) {
         FUN_001ffc90(reinterpret_cast<u8*>(this), -1);
     }
-    if (FUN_003cba78(modelId) == 0) {
+    if (CStreaming_HasModelLoaded(modelId) == 0) {
         CStreaming_RequestModel(modelId, 4, &D_004ABBD8);
-        FUN_003cba50(0);
+        CStreaming_LoadAllRequestedModels(0);
     }
     if (mi->m_pName == NULL) {
         for (s32 i = 99; i >= 0; i--) {
@@ -3839,8 +3839,8 @@ void CPed::ProcessDelayedWeapon() {
         if (modelId2 != -1) {
             CStreaming_RequestModel(modelId2, 4, &D_004ABBD8);
         }
-        if ((modelId1 == -1 || FUN_003cba78(modelId1) != 0) &&
-            (modelId2 == -1 || FUN_003cba78(modelId2) != 0)) {
+        if ((modelId1 == -1 || CStreaming_HasModelLoaded(modelId1) != 0) &&
+            (modelId2 == -1 || CStreaming_HasModelLoaded(modelId2) != 0)) {
             CPed_GiveWeapon(reinterpret_cast<u8*>(this), m_nDelayedWeapon, m_nDelayedWeaponAmmo, 1);
             m_nDelayedWeapon = 0x30;
         }
@@ -3859,7 +3859,7 @@ void FUN_001ffd88(u8* ped) {
         if (m2 != -1) {
             CStreaming_RequestModel(m2, 4, &D_004ABBD8);
         }
-        if ((m1 == -1 || FUN_003cba78(m1) != 0) && (m2 == -1 || FUN_003cba78(m2) != 0)) {
+        if ((m1 == -1 || CStreaming_HasModelLoaded(m1) != 0) && (m2 == -1 || CStreaming_HasModelLoaded(m2) != 0)) {
             CPed_GiveWeapon(ped, *(s32*)(ped + 0x690), *(s32*)(ped + 0x694), 1);
             *(s32*)(ped + 0x690) = 0x30;
         }
@@ -3922,15 +3922,15 @@ s32 CPed::GiveWeapon(s32 weaponType, s32 ammo, s32 unused) {
         if (weaponType != 0) {
             s32 modelId1 = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weaponType))->m_nModelId;
             s32 modelId2 = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weaponType))->m_nModelId2;
-            if ((modelId1 >= 0 && FUN_003cba78(modelId1) == 0) ||
-                (modelId2 >= 0 && FUN_003cba78(modelId2) == 0)) {
+            if ((modelId1 >= 0 && CStreaming_HasModelLoaded(modelId1) == 0) ||
+                (modelId2 >= 0 && CStreaming_HasModelLoaded(modelId2) == 0)) {
                 if (modelId1 >= 0) {
                     CStreaming_RequestModel(modelId1, 4, &D_004ABBD8);
                 }
                 if (modelId2 >= 0) {
                     CStreaming_RequestModel(modelId2, 4, &D_004ABBD8);
                 }
-                FUN_003cba50(0);
+                CStreaming_LoadAllRequestedModels(0);
             }
         }
         FUN_002c0dc0(weapon, weaponType, ammo);

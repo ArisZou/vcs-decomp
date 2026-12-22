@@ -108,7 +108,7 @@ extern "C" {
     void FUN_002fcc80(void* out, void* veh, s32 comp);
     void CStreaming_RequestModel(s32 model, s32 a, void* str) __asm__("FUN_003cb900");
     s32 FUN_00235760(void* ped, s32 a, s32 b);
-    s32 FUN_003cba78(s32 model);
+    s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
     void FUN_00200268(void* ped, s32 a, s32 b);
     void CPed_GiveWeapon(void* ped, s32 a, s32 b, s32 c) __asm__("FUN_001ffe90");
     void FUN_003cbeb8(s32 model);
@@ -199,7 +199,7 @@ extern "C" {
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_002022f0(void* ped, s32 a, s32 b, s32 c);
     s32 CWorld_TestSphereAgainstWorld(f32 r, CVectorPad* pos, void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_00197908");
-    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void FUN_0027a2a8(void* ped);
     void FUN_001b47a0(void* frame, u32 cb, s32 data);
     void FUN_00178038(void* obj);
@@ -271,7 +271,7 @@ extern f32 D_0048a1c0;
 extern s32 D_00489f80;
 extern u8 D_004e4ab0[];
 extern u8 D_00520d60[];
-extern u16 D_00486468;
+extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 extern s32 D_00711ee4;
 extern void* D_00711ee8;
 extern CColModel gRotorColModel __asm__("D_00711EB0");
@@ -1462,7 +1462,7 @@ void CVehicle::RemoveDriver() {
     CPed* driver = m_pDriver;
     if (driver == FindPlayerPed()) {
         s16 model = m_nModelIndex;
-        if (model == 0xcf && FUN_003cba78(0x15d) != 0) {
+        if (model == 0xcf && CStreaming_HasModelLoaded(0x15d) != 0) {
             if (m_bFreebies) {
                 if (static_cast<CPlayerPed*>(driver)->DoesPlayerWantNewWeapon(0x15, true) == 0) {
                     FUN_00200268(driver, 0x15, 5);
@@ -1472,7 +1472,7 @@ void CVehicle::RemoveDriver() {
                 m_bFreebies = false;
             }
             FUN_003cbeb8(0x15d);
-        } else if (model == -1000 && FUN_003cba78(0x14d) != 0) {
+        } else if (model == -1000 && CStreaming_HasModelLoaded(0x14d) != 0) {
             if (static_cast<CPlayerPed*>(driver)->DoesPlayerWantNewWeapon(3, true) != 0) {
                 CPed_GiveWeapon(driver, 3, 1, 1);
             }

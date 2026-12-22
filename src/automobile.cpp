@@ -53,7 +53,7 @@ extern "C" {
     void FUN_001d7940(f32 dt, void* ped, s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk5);
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void CWorld_Remove(void* ent, s32 unk) __asm__("FUN_0018fa50");
-    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
@@ -6607,10 +6607,10 @@ s32 CAutomobile::RcbanditCheck1CarWheels(CPtrListDoubleLink& list) {
     for (CPtrNodeDoubleLink* node = list.m_pNode; node != NULL; node = node->pNext) {
         CAutomobile* car = (CAutomobile*)node->pItem;
         if (car == this || car->m_vehType != 0 || car->m_nModelIndex == -0x3AF ||
-            (u16)car->m_n54 == D_00486468) {
+            (u16)car->m_n54 == ms_nCurrentScanCode) {
             continue;
         }
-        car->m_n54 = D_00486468;
+        car->m_n54 = ms_nCurrentScanCode;
 
         if (Abs(m_matrix.pos.x - car->m_matrix.pos.x) >= 10.0f ||
             Abs(m_matrix.pos.y - car->m_matrix.pos.y) >= 10.0f) {
@@ -6740,10 +6740,10 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
 
     for (CPtrNodeDoubleLink* node = list.m_pNode; node != NULL; node = node->pPrev) {
         CVehicle* veh = (CVehicle*)node->pItem;
-        if ((u16)veh->m_n54 == D_00486468) {
+        if ((u16)veh->m_n54 == ms_nCurrentScanCode) {
             continue;
         }
-        veh->m_n54 = (s16)D_00486468;
+        veh->m_n54 = (s16)ms_nCurrentScanCode;
 
         if (Abs(GetPosition().x - veh->GetPosition().x) >= 10.0f ||
             Abs(GetPosition().y - veh->GetPosition().y) >= 10.0f) {

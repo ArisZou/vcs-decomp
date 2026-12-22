@@ -60,7 +60,7 @@ extern "C" {
     void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
     void FUN_00196940(CEntity* ent);
     void FUN_00347ca0(CPhysical* self);
-    void FUN_00472688(f32 x, f32 y, f32 z, CPlaceable* self);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CPlaceable* self) __asm__("FUN_00472688");
     void UpdateRwFrame(CEntity* self) __asm__("FUN_003c3208");
 
     void FUN_00291250(CVectorPad* pos, CObject* obj);
@@ -807,7 +807,7 @@ void CObject::RefModelInfo(s32 modelId) {
 
 void CObject::Teleport(const CVector& vecPos) {
     CWorld_Remove(this, 2);
-    FUN_00472688(vecPos.x, vecPos.y, vecPos.z, this);
+    CPlaceable_SetPosn(vecPos.x, vecPos.y, vecPos.z, this);
     if (m_pMatrix != NULL) {
         m_pMatrix->right.x = m_matrix.right.x;
         m_pMatrix->right.y = m_matrix.right.y;

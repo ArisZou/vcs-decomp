@@ -19,13 +19,13 @@ extern "C" {
     extern void* gGameState __asm__("D_0048F820");
     extern u8* gPlayers[] __asm__("D_004E4910");
     extern s32* TheZones __asm__("D_00488C60");
-    extern s32 D_004CD118;
+    extern s32 CGame_currLevel __asm__("D_004CD118");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern s32 D_00486DE4;
     extern u32 D_0048A000[];
     extern s32 D_0048A010;
     extern s32 D_004CD5AC;
-    extern s32 D_00489F7C;
+    extern s32 CGame_currArea __asm__("D_00489F7C");
     extern u8 D_0051F420[];
     extern CPool* D_00489ECC;
     extern CAnimManager* gAnimManager __asm__("D_0048F048");
@@ -58,7 +58,7 @@ extern "C" {
     s32 FUN_0021df78(s32 level);
     void FUN_0021dbf0(s32 arg);
     void FUN_0023baf0(void* obj, s32 a, s32 b);
-    void FUN_003cba50(s32 arg);
+    void CStreaming_LoadAllRequestedModels(s32 arg) __asm__("FUN_003cba50");
     s32 FUN_002419f8(void* obj);
     u32 FUN_0047ebf8(void* obj);
     void FUN_003c90e8(CStreaming* self);
@@ -439,34 +439,34 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
     }
 
     s32 targetIsland = *TheZones;
-    if (targetIsland == 0 || targetIsland == D_004CD118) {
+    if (targetIsland == 0 || targetIsland == CGame_currLevel) {
         return;
     }
 
-    bool isLevel3Transition = (targetIsland == 3 || D_004CD118 == 3);
+    bool isLevel3Transition = (targetIsland == 3 || CGame_currLevel == 3);
     FUN_002f4ca8();
-    D_004CD118 = targetIsland;
+    CGame_currLevel = targetIsland;
     FUN_002fa908(DMAudio, 2);
     FUN_002fa628(DMAudio, 0);
     FUN_00285230();
 
     if (!isLevel3Transition && self->m_bDisableIslandLoad == 0 && D_00486DE4 == 0) {
         FUN_002fa3d0(DMAudio);
-        FUN_0021e590(D_0048A000[D_004CD118]);
+        FUN_0021e590(D_0048A000[CGame_currLevel]);
         if (D_0048F4FC == NULL) {
             FUN_004714a0();
         }
         FUN_00108e98(D_0048F4FC);
-        if (D_004CD118 != 0) {
-            FUN_0021dbf0(FUN_0021df78(D_004CD118));
+        if (CGame_currLevel != 0) {
+            FUN_0021dbf0(FUN_0021df78(CGame_currLevel));
         }
     }
 
     if (D_0048F4F8 == NULL) {
         FUN_00471458();
     }
-    FUN_0023baf0(D_0048F4F8, D_004CD118, 1);
-    FUN_003cba50(0);
+    FUN_0023baf0(D_0048F4F8, CGame_currLevel, 1);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_002f4cc0();
     FUN_002fa908(DMAudio, 1);
     FUN_002fa628(DMAudio, 0x7F);
@@ -478,29 +478,29 @@ void FUN_003c6d08(CStreaming* self) {
     }
     if (*(s32*)((u8*)gGameState + 0x20) == 0) {
         s32 island = *TheZones;
-        if (island != 0 && island != D_004CD118) {
-            bool isLevel3 = (island == 3 || D_004CD118 == 3);
+        if (island != 0 && island != CGame_currLevel) {
+            bool isLevel3 = (island == 3 || CGame_currLevel == 3);
             FUN_002f4ca8();
-            D_004CD118 = island;
+            CGame_currLevel = island;
             FUN_002fa908(DMAudio, 2);
             FUN_002fa628(DMAudio, 0);
             FUN_00285230();
             if (!isLevel3 && *(s32*)((u8*)self + 0xF0) == 0 && D_00486DE4 == 0) {
                 FUN_002fa3d0(DMAudio);
-                FUN_0021e590(D_0048A000[D_004CD118]);
+                FUN_0021e590(D_0048A000[CGame_currLevel]);
                 if (D_0048F4FC == NULL) {
                     FUN_004714a0();
                 }
                 FUN_00108e98(D_0048F4FC);
-                if (D_004CD118 != 0) {
-                    FUN_0021dbf0(FUN_0021df78(D_004CD118));
+                if (CGame_currLevel != 0) {
+                    FUN_0021dbf0(FUN_0021df78(CGame_currLevel));
                 }
             }
             if (D_0048F4F8 == NULL) {
                 FUN_00471458();
             }
-            FUN_0023baf0(D_0048F4F8, D_004CD118, 1);
-            FUN_003cba50(0);
+            FUN_0023baf0(D_0048F4F8, CGame_currLevel, 1);
+            CStreaming_LoadAllRequestedModels(0);
             FUN_002f4cc0();
             FUN_002fa908(DMAudio, 1);
             FUN_002fa628(DMAudio, 0x7F);
@@ -526,7 +526,7 @@ void CStreaming_UpdateRequests(CStreaming* self) {
     if (GetCutsceneState()->m_bRunning == 0 &&
         FUN_0047ebf8(&self->m_requestList) < 5 &&
         D_004CD5AC == 0 &&
-        D_00489F7C == 0) {
+        CGame_currArea == 0) {
         FUN_003c90e8(self);
         FindPlayerCoors(pos);
         FUN_003c95d0(self, pos);
@@ -553,7 +553,7 @@ void FUN_003c6eb8(CStreaming* self) {
         if (*(s32*)((u8*)gGameState + 0x20) == 0 &&
             FUN_0047ebf8((u8*)self + 0xD8) < 5 &&
             D_004CD5AC == 0 &&
-            D_00489F7C == 0) {
+            CGame_currArea == 0) {
             FUN_003c90e8(self);
             FindPlayerCoors(buf);
             FUN_003c95d0(self, buf);

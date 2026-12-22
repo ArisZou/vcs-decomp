@@ -7,7 +7,7 @@
 class CEntity;
 struct CColPoint;
 
-extern u16 D_00486468;
+extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 extern "C" {
     extern u8 D_004CD2D1;
 }
@@ -24,13 +24,13 @@ public:
     static inline s32 GetSectorIndexY(f32 y) { return (s32)(y * 0.0125f + 25.0f); }
     static inline CSector* GetSector(s32 x, s32 y) { return ::CWorld_GetSector(x, y); }
     static void CWorld_ClearScanCodes() __asm__("FUN_001943b8");
-    static inline u16 GetCurrentScanCode() { return D_00486468; }
+    static inline u16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static inline void AdvanceCurrentScanCode() {
-        if (D_00486468 < 0xFFFF) {
-            D_00486468++;
+        if (ms_nCurrentScanCode < 0xFFFF) {
+            ms_nCurrentScanCode++;
         } else {
             CWorld_ClearScanCodes();
-            D_00486468 = 1;
+            ms_nCurrentScanCode = 1;
         }
     }
 

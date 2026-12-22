@@ -121,7 +121,7 @@ void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 
-extern u32 D_004CD118;
+extern u32 CGame_currLevel __asm__("D_004CD118");
 extern u32 D_00486DE4;
 
 void FUN_00378dd8(u8* cam);
@@ -288,7 +288,7 @@ void CCamera::Fade(f32 timeout, s16 direction) {
         FUN_002f4ca8();
         FUN_00378dd8(reinterpret_cast<u8*>(this));
         FUN_003cbe90(&m_matrix.pos);
-        FUN_0021dbf0(FUN_0021df78(D_004CD118));
+        FUN_0021dbf0(FUN_0021df78(CGame_currLevel));
         FUN_0021c270();
         FUN_002bcfc0(D_0051F420);
         FUN_002e5900();

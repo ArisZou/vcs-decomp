@@ -12,13 +12,13 @@ extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32* TheZones __asm__("D_00488C60");
-    extern s32 D_004CD118;
+    extern s32 CGame_currLevel __asm__("D_004CD118");
     extern u16 D_004CD444;
     extern void* D_0048F4F8;
     extern void* D_0048F4FC;
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     extern s32 D_004CD5AC;
-    extern s32 D_00489F7C;
+    extern s32 CGame_currArea __asm__("D_00489F7C");
     extern s32 D_0048A014;
     extern char* D_0048A048[];
     extern char* D_0048A090[];
@@ -754,9 +754,9 @@ void FUN_003c89c0(CStreaming* self, void* pos) {
 void CStreaming_LoadScene(CStreaming* self, void* pos) {
     s32 island = FUN_00367880(TheZones);
     if (island == 0) {
-        island = D_004CD118;
+        island = CGame_currLevel;
     }
-    D_004CD118 = island;
+    CGame_currLevel = island;
     if (D_0048F4F8 == NULL) {
         FUN_00471458();
     }
@@ -769,7 +769,7 @@ void CStreaming_LoadScene(CStreaming* self, void* pos) {
     D_004CD5AC = 0;
     FUN_003cb1d0(self);
     FUN_003606c8();
-    if (D_00489F7C == 0) {
+    if (CGame_currArea == 0) {
         for (s32 i = 4; i >= 0; i--) {
             FUN_003c9090(self, pos);
         }
@@ -1099,7 +1099,7 @@ void CStreaming_StreamVehiclesAndPeds(CStreaming* self) {
             s32 model = FUN_00432b38(bestGroup);
             if (FUN_003c6738(self, model) == 0) {
                 CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model));
-                if ((mi->m_nLevelFlags & (1 << ((D_004CD118 - 1) & 0x1F))) != 0) {
+                if ((mi->m_nLevelFlags & (1 << ((CGame_currLevel - 1) & 0x1F))) != 0) {
                     CStreaming_RequestModel(self, model, FLAG_DEPENDENCY, D_004BDAA0);
                     D_0048A014 = 0x15E;
                 }

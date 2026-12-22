@@ -270,7 +270,7 @@ extern "C" {
     void WritePowerUpCommandSet(PowerUpCommandSet* cmdSet, u32 excluded, PowerUpCommand* cmd) __asm__("FUN_0030c6e0");
     void FUN_004710f8(void*, u32);
     s32 FUN_004605f0(u32);
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void FUN_002af140(void*, s32);
     void FUN_003bad28(void);
     void FUN_00132318(u8*);
@@ -366,7 +366,7 @@ extern "C" {
     extern u32 D_00490B00;
     extern u32 D_00490B70;
     extern u8 D_004818AC;
-    extern void* D_0048F3D0;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 D_00486DDC;
     extern f32 D_004CD2A4;
     extern s32 D_004883C0;
@@ -5509,10 +5509,10 @@ extern "C" s32 PowerUpCmdMenuSelect(void) __asm__("FUN_00315c88");
 extern "C" s32 PowerUpCmdMenuSelect(void) {
     PlayFrontEndSound(DMAudio, 0xc6, 0);
     FUN_003b6218(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af668(D_0048F3D0) != 0) {
+    if (FUN_002af668(gpMenuPrefs) != 0) {
         FUN_003b7938(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     }
     CPad* padDst = CPad::GetPad(0);
@@ -5554,20 +5554,20 @@ extern "C" u64 FUN_00315e00(void) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 extern "C" s32 PowerUpCmdTriggerFrontendReset(void) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af140(D_0048F3D0, 1);
+    FUN_002af140(gpMenuPrefs, 1);
     FUN_003bad28();
     D_00486DDC = 1;
     return 0;
 }
 #else
 extern "C" s32 FUN_00315e08(void) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af140(D_0048F3D0, 1);
+    FUN_002af140(gpMenuPrefs, 1);
     FUN_003bad28();
     D_00486DDC = 1;
     return 0;

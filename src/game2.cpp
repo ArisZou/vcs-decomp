@@ -38,10 +38,10 @@ extern "C" {
     extern s32 D_0048A654;
     extern u32 D_00741B70[];
     extern s32 D_0048A620;
-    extern u32 D_004CD348;
+    extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
     extern CRunningScript* D_004CD3C4;
     extern u8 D_0050C970[];
-    extern void* D_0048F3D0;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern void* TheHud __asm__("D_0048F374");
     extern u32 bHasPlayerCheated __asm__("D_00487A54");
     extern u32 D_00481CD4;
@@ -69,7 +69,7 @@ extern "C" {
     void FUN_00253f98(void* cleanup, void* script, s32 flag);
     void FUN_002fa8e8(void* audio, u32 time);
     void FUN_00289c20(void);
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void FUN_002af170(void* obj, s32 a);
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_0031f3d0(void* obj, s32 a);
@@ -248,7 +248,7 @@ extern "C" {
     f32 FUN_0044a448(f32);
     f32 FUN_0044a548(f32);
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
-    void FUN_00472688(f32, f32, f32, void*);
+    void CPlaceable_SetPosn(f32, f32, f32, void*) __asm__("FUN_00472688");
 
     // Named external helpers used by CPed::ProcessObjective. The asm labels
     // preserve the original retail symbol linkage while giving the C++ code
@@ -393,7 +393,7 @@ void ResetGameForRestart(void) {
     }
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
-        D_004CD348 = m_snTimeInMilliseconds;
+        CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     }
     if (FUN_00255da8() != 0) {
         for (CRunningScript* s = D_004CD3C4; s != NULL; s = s->m_pNext) {
@@ -410,10 +410,10 @@ void ResetGameForRestart(void) {
     TheCamera.m_Blur.m_nUnk00 = -1;
     TheCamera.m_Blur.m_nUnk08 = -1;
     TheCamera.m_Blur.m_nUnk04 = -1;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af170(D_0048F3D0, 0);
+    FUN_002af170(gpMenuPrefs, 0);
     if (TheHud == NULL) {
         CHud_Alloc();
     }

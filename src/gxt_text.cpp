@@ -1295,12 +1295,12 @@ static inline CRadarNode* GetOccluder(s16 index) {
 }
 
 void COcclusion_ProcessBeforeRendering(void) {
-    extern u32 D_00489F7C;
+    extern u32 CGame_currArea __asm__("D_00489F7C");
     extern f32 D_0074B964[];
     enum { kEntryFloatStride = sizeof(CLineListEntry) / sizeof(f32) };
 
     D_004CD670 = 0;
-    if (D_00489F7C != 0) {
+    if (CGame_currArea != 0) {
         return;
     }
 

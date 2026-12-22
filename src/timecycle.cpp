@@ -16,14 +16,14 @@ extern "C" {
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern u8 D_004CD2C4;
-    extern void* D_0048F3D0;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     extern CTimeCycle* gTimeCycle __asm__("D_00486838");
     extern f32 D_0048683C;
     extern f32 D_00486840;
     extern CVectorPad D_00711730;
 
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     s32 FUN_002af678(void*);
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
@@ -202,10 +202,10 @@ void CTimeCycle_Update(CTimeCycle* self) {
     self->m_fCurrentWaterBlue = CTimeCycle_Interpolate(self, self->m_fWaterBlue[hour1], self->m_fWaterBlue[hour2]);
     self->m_fCurrentWaterAlpha = CTimeCycle_Interpolate(self, self->m_fWaterAlpha[hour1], self->m_fWaterAlpha[hour2]);
 
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af678(D_0048F3D0) == 1) {
+    if (FUN_002af678(gpMenuPrefs) == 1) {
         self->m_nCurrentRadiosityIntensity = (s32)(D_0048683C * CTimeCycle_Interpolate(self, self->m_nRadiosityIntensity[hour1], self->m_nRadiosityIntensity[hour2]));
         self->m_nCurrentRadiosityLimit = (s32)(D_00486840 * CTimeCycle_Interpolate(self, self->m_nRadiosityLimit[hour1], self->m_nRadiosityLimit[hour2]));
     } else {

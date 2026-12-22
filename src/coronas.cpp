@@ -39,7 +39,7 @@ extern "C" {
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8* gTimeCycle __asm__("D_00486838");
     extern u8* gGameState __asm__("D_0048F820");
-    extern s32 D_00489F7C;
+    extern s32 CGame_currArea __asm__("D_00489F7C");
     extern f32 D_00487A24;
     extern f32 D_004878A4;
     extern f32 D_004878A8;
@@ -240,7 +240,7 @@ extern "C" void FUN_0027e1c8() {
                 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
 
             if (*(f32*)(gTimeCycle + *(s32*)(gTimeCycle + 0x3368) * 0x10 + 8) > 0.0f &&
-                D_00489F7C == 0) {
+                CGame_currArea == 0) {
                 FUN_0027dd10(2,
                     gTimeCycle[0x32EC], gTimeCycle[0x32F0], gTimeCycle[0x32F4], 0xFF,
                     sunPos,

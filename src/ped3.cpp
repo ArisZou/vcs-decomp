@@ -241,7 +241,7 @@ extern "C" {
     void FUN_003bc9a8(void* ped);
     s32 FUN_003c4fe8(void* ped);
     void CStreaming_RequestModel(s32 modelIdx, s32 a, const char* str) __asm__("FUN_003cb900");
-    void FUN_003cba50(s32 a);
+    void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void FUN_003cbb98(s32 a, s32 b);
     void FUN_003cbf08(s16 modelIdx);
     void FUN_003cbf88(s16 modelIdx);
@@ -271,7 +271,7 @@ extern "C" {
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_004701b8(void* pool, void* ent);
-    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void FUN_00472790(void* colLine, void* p1);
     void FUN_004727f0(void* colLine);
     void FUN_00473dc8(const char* fmt, ...);
@@ -5236,7 +5236,7 @@ void CPed::SetField78B() {
 void ResetPedSubsystems() __asm__("FUN_00215160");
 void ResetPedSubsystems() {
     FUN_003cbb98(0, 6);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 }
 #else
 void FUN_00215150(u8* ped) {
@@ -5245,7 +5245,7 @@ void FUN_00215150(u8* ped) {
 
 void FUN_00215160(void) {
     FUN_003cbb98(0, 6);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 }
 #endif
 

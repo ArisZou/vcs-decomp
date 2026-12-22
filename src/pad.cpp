@@ -20,10 +20,10 @@ extern s16 D_00487A86;
 extern u32 ms_pPedPool __asm__("D_00487A94");
 extern u32 ms_pVehiclePool __asm__("D_00487A98");
 extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
-extern s32 D_00489F7C;
+extern s32 CGame_currArea __asm__("D_00489F7C");
 extern s32 D_00489F90;
 extern s32 D_0048A9A4;
-extern u8* D_0048F3D0;
+extern u8* gpMenuPrefs __asm__("D_0048F3D0");
 extern u8* gGameState __asm__("D_0048F820");
 extern u8 gPlayers[] __asm__("D_004E4910");
 extern s32 ScriptParams __asm__("D_0050DEF8");
@@ -60,7 +60,7 @@ extern s32 D_00486DE4;
 extern s32 D_00489F78;
 extern u8 D_00514958[];
 extern u8 func_00478F18[];
-extern u32 D_0048A618;
+extern u32 gbFastTime __asm__("D_0048A618");
 extern u32 D_00488000;
 extern u32 D_004883C0;
 extern u32 D_004CD440;
@@ -178,7 +178,7 @@ s32 FUN_00449bf8(s32, s32);
 s32 FUN_00449c78(s32, s32);
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
-void FUN_00470fa8(void);
+void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* CPedPool_GetAt(u32, s32) __asm__("FUN_00471788");
 void* CVehiclePool_GetAt(u32, s32) __asm__("FUN_004717d0");
@@ -333,10 +333,10 @@ void FUN_00283900(u8* pad, s32 mode) {
 
 #ifdef NON_MATCHING
 void FUN_00283908(u8* pad, s16 duration, u8 strength) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af440(D_0048F3D0) != 0) {
+    if (FUN_002af440(gpMenuPrefs) != 0) {
         if (gGameState == NULL) {
             CGameState_Alloc();
         }
@@ -357,10 +357,10 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00283908);
 
 #ifdef NON_MATCHING
 void FUN_002839d0(f32 x, f32 y, f32 z, u8* pad, s16 duration, u8 strength) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af440(D_0048F3D0) != 0) {
+    if (FUN_002af440(gpMenuPrefs) != 0) {
         if (gGameState == NULL) {
             CGameState_Alloc();
         }
@@ -1271,7 +1271,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285c20);
 #endif
 
 s32 FUN_00285dd0(u8* pad) {
-    if (D_00489F7C != 0) {
+    if (CGame_currArea != 0) {
         return 0;
     }
     if (*(u16*)(pad + 0x96) != 0) {
@@ -1961,7 +1961,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286e90);
 #ifdef NON_MATCHING
 void FUN_00287198(void) {
     FUN_003e4260();
-    D_0048A618 = 0;
+    gbFastTime = 0;
     D_00488000 = 0;
     D_004883C0 = 0;
     D_004CD440 = 0;

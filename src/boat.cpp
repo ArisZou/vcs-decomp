@@ -99,7 +99,7 @@ extern "C" {
     void FUN_003ef900(void* ptr);
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_003c3e58(void* ptr);
-    void FUN_003cba50(s32 a);
+    void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void FUN_003cb938(s32 modelIndex, void* flags);
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
@@ -117,7 +117,7 @@ extern "C" {
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_00347740(void* phys);
     void UpdateRwFrame(void* ent) __asm__("FUN_003c3208");
-    s32 FUN_003cba78(s32 modelIndex);
+    s32 CStreaming_HasModelLoaded(s32 modelIndex) __asm__("FUN_003cba78");
     void CStreaming_RequestModel(s32 modelIndex, s32 flags, void* ptr) __asm__("FUN_003cb900");
     void CWanted_RegisterCrimeImmediately(CWanted* wanted, s32 crimeType, const CVectorPad* pos, s32 crimeId, s32 copsDontCare) __asm__("FUN_003aab08");
     void FUN_001ec3a8(void* ptr, void* a, void* b, void* c, s32 d);
@@ -390,9 +390,9 @@ void CPlaneManager::InitPlanes() {
     for (s32 i = 0; i < 3; i++) {
         D_00486F64->m_apPlanes[i] = NULL;
     }
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_003cb938(0x118, D_004AD6A0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 
     for (s32 i = 0; i < 3; i++) {
         CPlaneEntity* plane = reinterpret_cast<CPlaneEntity*>(CVehicle_NewFromPool(0x3D0));
@@ -881,7 +881,7 @@ void CPlaneEntity::ProcessControl() {
             }
         }
     } else {
-        if (FUN_003cba78(modelIdx) == 0) {
+        if (CStreaming_HasModelLoaded(modelIdx) == 0) {
             CStreaming_RequestModel(modelIdx, 4, D_004AD6A0);
             return;
         }

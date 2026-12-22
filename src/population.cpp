@@ -90,10 +90,10 @@ extern u32 D_00489184;
 extern u32 D_00489188;
 extern u32 D_0048918C;
 extern u8 D_0051CFB0;
-extern s16 D_00486468;
+extern s16 ms_nCurrentScanCode __asm__("D_00486468");
 extern CColPoint D_0051C7B0[];
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
-extern s32 D_00489F7C;
+extern s32 CGame_currArea __asm__("D_00489F7C");
 extern s32 D_0048A970;
 extern s32 D_0048A96C;
 extern f32 D_0048A968;
@@ -176,7 +176,7 @@ s32 GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
 s32 FUN_0023adf0(s32 ped);
 void FUN_002ec698(s32, s32);
 void FUN_00479418(void*, s32);
-s32 FUN_003cba78(s32 model);
+s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
 s32 FUN_00406e18(f32 radius, const CVector* pos, s32 maxCount, void* out);
 f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
 s32 FUN_003816f8(f32, void*, const CVector*, void*);
@@ -187,7 +187,7 @@ void FUN_00211868(s32, s32);
 void FUN_0036ed60(u32, s32);
 void* FUN_001eec40(s32 size);
 CPed* FUN_002d85c8(void* mem, s32 pedType, s32 model);
-void FUN_00472688(f32, f32, f32, CEntity* entity);
+void CPlaceable_SetPosn(f32, f32, f32, CEntity* entity) __asm__("FUN_00472688");
 void FUN_001ffe68(CPed* ped, s32 weapon, s32 delay);
 CPed* FUN_00324d08(void* mem, s32 model, s32 copType);
 void FUN_00200168(CPed* ped, s32 weaponSlot);
@@ -760,8 +760,8 @@ s32 CPopulation_TestSafeForRealObject(CDummyObject* dummy) {
             CSector* sector = CWorld_GetSector(x, y);
             for (CPtrNodeDoubleLink* node = sector->m_vehicles.m_pNode; node != NULL; node = node->pPrev) {
                 CEntity* ent = static_cast<CEntity*>(node->pItem);
-                if (ent->m_nScanCode != D_00486468 && ent->GetIsTouching(center, radius)) {
-                    ent->m_nScanCode = D_00486468;
+                if (ent->m_nScanCode != ms_nCurrentScanCode && ent->GetIsTouching(center, radius)) {
+                    ent->m_nScanCode = ms_nCurrentScanCode;
                     CColModel* entCol = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
                     if (CCollision_ProcessColModels(&dummy->m_matrix, col, &ent->m_matrix, entCol, D_0051C7B0, NULL, NULL) > 0) {
                         return 0;
@@ -770,8 +770,8 @@ s32 CPopulation_TestSafeForRealObject(CDummyObject* dummy) {
             }
             for (CPtrNodeDoubleLink* node = sector->m_vehiclesOverlap.m_pNode; node != NULL; node = node->pPrev) {
                 CEntity* ent = static_cast<CEntity*>(node->pItem);
-                if (ent->m_nScanCode != D_00486468 && ent->GetIsTouching(center, radius)) {
-                    ent->m_nScanCode = D_00486468;
+                if (ent->m_nScanCode != ms_nCurrentScanCode && ent->GetIsTouching(center, radius)) {
+                    ent->m_nScanCode = ms_nCurrentScanCode;
                     CColModel* entCol = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
                     if (CCollision_ProcessColModels(&dummy->m_matrix, col, &ent->m_matrix, entCol, D_0051C7B0, NULL, NULL) > 0) {
                         return 0;
@@ -825,12 +825,12 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
 
     CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
     if (playerPed->m_nWantedLevel > 2) {
-        if (D_00489F7C == 0) {
+        if (CGame_currArea == 0) {
             if ((GetRandomNumber() & 0x1F) == 0) {
                 spawnSwat = (FindPlayerVehicle() != NULL) ? 1 : 0;
             }
         }
-        u32 maxCops = (D_00489F7C != 0)
+        u32 maxCops = (CGame_currArea != 0)
             ? ((u32)((s32)((f32)playerInfo->m_pPed->m_nMaxCops * 1.6f)) & 0xFF)
             : (u32)playerInfo->m_pPed->m_nMaxCops;
         if ((D_004CD514 < (s32)maxCops || spawnSwat != 0) &&
@@ -866,7 +866,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
     f32 areaMult;
     if (inCarZone == NULL) {
         areaMult = D_0048A67C;
-        if (D_00489F7C == 0) {
+        if (CGame_currArea == 0) {
             maxPeds = D_00488004;
         }
     } else {
@@ -985,7 +985,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
     CPathNode* pathNodes = gThePaths->m_pathNodes;
     FUN_0026b510(&pathNodes[node1], &pathNodes[node2], GetRandomNumber(), &spawnPos.x, &spawnPos.y);
 
-    if (D_00489F7C == 4 && (pedType == 4 || pedType == 5 || pedType == 0x12) && RandFloat01() > 0.5f) {
+    if (CGame_currArea == 4 && (pedType == 4 || pedType == 5 || pedType == 0x12) && RandFloat01() > 0.5f) {
         CPopulation_PlaceMallPedsAsStationaryGroup(spawnPos, zoneInfo.pedGroup);
         return 0;
     }
@@ -1035,19 +1035,19 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                 if (model == 6) {
                     loadModel = 0x77;
                 } else if (model == 1) {
-                    if (!FUN_003cba78(10)) return 0;
+                    if (!CStreaming_HasModelLoaded(10)) return 0;
                     loadModel = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x1B))->m_nModelId;
                 } else if (model == 2) {
-                    if (!FUN_003cba78(9)) return 0;
+                    if (!CStreaming_HasModelLoaded(9)) return 0;
                     loadModel = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x19))->m_nModelId;
                 } else if (model == 4) {
-                    if (!FUN_003cba78(0xB)) return 0;
+                    if (!CStreaming_HasModelLoaded(0xB)) return 0;
                     CWeaponInfo* w = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x1B));
-                    if (!FUN_003cba78(w->m_nModelId)) return 0;
+                    if (!CStreaming_HasModelLoaded(w->m_nModelId)) return 0;
                     loadModel = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0xC))->m_nModelId;
                 }
             }
-            if (!FUN_003cba78(loadModel)) return 0;
+            if (!CStreaming_HasModelLoaded(loadModel)) return 0;
         } else {
             CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
             if (modelInfo->GetRwObject() == NULL) {
@@ -1201,7 +1201,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
         case 4:
         case 5: {
             ped = FUN_002d85c8(FUN_001eec40(0x960), pedType, modelOrCopType);
-            FUN_00472688(pos->x, pos->y, pos->z, ped);
+            CPlaceable_SetPosn(pos->x, pos->y, pos->z, ped);
             SetRotateZero(&ped->m_matrix);
             CWorld_Add(ped);
             if (D_00488000 == 0) return reinterpret_cast<s32>(ped);
@@ -1218,7 +1218,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
         }
         case 6: {
             ped = FUN_00324d08(FUN_001eec40(0x950), modelOrCopType, modifier);
-            FUN_00472688(pos->x, pos->y, pos->z, ped);
+            CPlaceable_SetPosn(pos->x, pos->y, pos->z, ped);
             SetRotateZero(&ped->m_matrix);
             CWorld_Add(ped);
             return reinterpret_cast<s32>(ped);
@@ -1233,7 +1233,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
         case 14:
         case 15: {
             ped = FUN_002d85c8(FUN_001eec40(0x960), pedType, modelOrCopType);
-            FUN_00472688(pos->x, pos->y, pos->z, ped);
+            CPlaceable_SetPosn(pos->x, pos->y, pos->z, ped);
             SetRotateZero(&ped->m_matrix);
             CWorld_Add(ped);
             s32 r = (s32)((FUN_00443bc8(GetRandomNumber(), 100) << 1) >> 32);
@@ -1249,14 +1249,14 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
         }
         case 16: {
             ped = FUN_00408f90(FUN_001eec40(0x920), 16);
-            FUN_00472688(pos->x, pos->y, pos->z, ped);
+            CPlaceable_SetPosn(pos->x, pos->y, pos->z, ped);
             SetRotateZero(&ped->m_matrix);
             CWorld_Add(ped);
             return reinterpret_cast<s32>(ped);
         }
         case 17: {
             ped = FUN_00408f90(FUN_001eec40(0x920), 17);
-            FUN_00472688(pos->x, pos->y, pos->z, ped);
+            CPlaceable_SetPosn(pos->x, pos->y, pos->z, ped);
             SetRotateZero(&ped->m_matrix);
             CWorld_Add(ped);
             return reinterpret_cast<s32>(ped);
@@ -1264,7 +1264,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
         case 18:
         case 20: {
             ped = FUN_002d85c8(FUN_001eec40(0x960), pedType, modelOrCopType);
-            FUN_00472688(pos->x, pos->y, pos->z, ped);
+            CPlaceable_SetPosn(pos->x, pos->y, pos->z, ped);
             SetRotateZero(&ped->m_matrix);
             CWorld_Add(ped);
             if (D_00488000 != 0 && pedType == 20) {
@@ -2160,7 +2160,7 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b4bc0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group) {
-    if (D_00489F7C != 4) return;
+    if (CGame_currArea != 4) return;
     s32 pedAmount = (s32)((FUN_00443bc8(GetRandomNumber(), 4) << 1) >> 32) + 3;
     f32 stepAngle = 6.2831855f / (f32)pedAmount;
     f32 radius = sqrtf(0.5f / (1.0f - GameCos(stepAngle)));

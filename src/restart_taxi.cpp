@@ -180,7 +180,7 @@ extern "C" {
     void FUN_00228750(u8, u8);
     void FUN_001e2348(s32);
     void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
-    void FUN_003cba50(s32);
+    void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     s32 FUN_00478928(void*, void*);
     void FUN_001152e8(void*, s32, s32);
@@ -218,10 +218,10 @@ extern "C" {
     extern const char D_004ADFA0[];
     extern void* TheHud __asm__("D_0048F374");
 
-    s32 FUN_003cba78(s32);
+    s32 CStreaming_HasModelLoaded(s32) __asm__("FUN_003cba78");
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     CVehicle* FUN_001337f0(void*, s32, s32, s32);
-    void FUN_00472688(void*, f32, f32, f32);
+    void CPlaceable_SetPosn(void*, f32, f32, f32) __asm__("FUN_00472688");
     void FUN_003a60c8(void*, f32);
     void FUN_00151a88(void*);
     void FUN_0025a428(void*, void*, s32);
@@ -321,7 +321,7 @@ extern "C" {
     void FUN_001ad600(void*);
     void FUN_0043b520(void);
     void FUN_001984a8(f32, const void*, s32);
-    extern u32 D_00489F7C;
+    extern u32 CGame_currArea __asm__("D_00489F7C");
     void FUN_003cc0d0(s32);
     void FUN_0037c2c8(void*);
     void FUN_0037bf30(void*);
@@ -1504,7 +1504,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     FUN_0025a428(&pos, pPlayerPed, 0);
     FUN_001984a8(4000.0f, &pos, 1);
     FUN_00210720(pPlayerPed);
-    D_00489F7C = 0;
+    CGame_currArea = 0;
     FUN_003cc0d0(0);
     FUN_0037c2c8(TheCamera);
     FUN_0037bf30(TheCamera);
@@ -1619,7 +1619,7 @@ void CGameLogic_SetUpShortCut(CVector4 startPos, f32 startAngle, CVector4 endPos
     D_0050C020 = endPos;
     D_004CD3A8 = endAngle;
     CStreaming_RequestModel(0xB7, 8, D_004ADF90);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 }
 
 void CGameLogic_ClearShortCut(void) {
@@ -1651,9 +1651,9 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024d728);
 void CGameLogic_UpdateShortCut(void) {
     switch (D_004CD39D) {
     case SHORTCUT_INIT: {
-        if (FUN_003cba78(0xb7) == 0) {
+        if (CStreaming_HasModelLoaded(0xb7) == 0) {
             CStreaming_RequestModel(0xb7, 8, D_004ADF90);
-            FUN_003cba50(0);
+            CStreaming_LoadAllRequestedModels(0);
             return;
         }
         CVehicle* taxi = FUN_001337f0(CVehicle_NewFromPool(0x820), 0xb7, 1, 1);

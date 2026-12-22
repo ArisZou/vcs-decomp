@@ -7,7 +7,7 @@ extern "C" {
     extern f32 D_00487488;
     extern s32 D_006F4D14;
     extern void* D_0048F370;
-    extern void* D_0048F3D0;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern u8 D_004905A0[];
     extern u8 D_005102C0[];
     extern s32 D_005102EC;
@@ -32,7 +32,7 @@ extern "C" {
     void FUN_00265918(s32, s32);
     void FUN_002bd178(s32);
     void FloatToInt(f32) __asm__("FUN_0030c984");
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
     void FUN_00470cb0(void);
     void RGBA_Make(GsRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
@@ -248,10 +248,10 @@ __asm__(".balign 8\n");
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 f32 FUN_002653f0(void) {
     D_00487488 = 0.0f;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
         if (D_006F4D14 != 0) {
             D_00487488 = 5.0f / 3.0f;
         } else {

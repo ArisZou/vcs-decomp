@@ -33,7 +33,7 @@ extern "C" {
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void FUN_002fd838(void);
     void CWorld_Remove(void* ent, s32 a) __asm__("FUN_0018fa50");
-    void FUN_00472688(f32 x, f32 y, f32 z, void* mat);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* mat) __asm__("FUN_00472688");
     f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
     f32 FUN_0044a2d0(f32 a);
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);

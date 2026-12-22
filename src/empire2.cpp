@@ -86,7 +86,7 @@ extern "C" {
     void EnsureStreamingMemory(u32 target, s64 force) __asm__("FUN_002e5790");
     void CStreaming_RequestModel(s32 id, s32 a, void* b) __asm__("FUN_003cb900");
     void FUN_003cba00(s32 id);
-    s32 FUN_003cba78(s32 id);
+    s32 CStreaming_HasModelLoaded(s32 id) __asm__("FUN_003cba78");
     s32 FUN_002f7528(void* a, s32 b);
     u32 FUN_00478628(void* a);
     void FUN_003a7a28(s32 a);
@@ -243,7 +243,7 @@ extern "C" {
     f32 FUN_00129ef0(const CVectorPad* l0, const CVectorPad* l1, const CVector* point);
     void* FUN_0017ef10(s32 size);
     CPhysical* FUN_0017ee68(void* obj);
-    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     s64 FUN_00443bc8(u64 a, s64 b);
     void* func_001337C8(u8* atomic, void** data);
@@ -251,7 +251,7 @@ extern "C" {
 
     extern s32 D_004881A4;
     extern LimbMovementInfo D_004881A8;
-    extern s32 D_00489F7C;
+    extern s32 CGame_currArea __asm__("D_00489F7C");
     extern s32 D_004CD560;
 
     extern f32 D_00488198;
@@ -572,7 +572,7 @@ void UpdateEmpireSites(CEmpireMgr* mgr) {
 
         s32 id = site->m_nModelId;
         if (id >= 0) {
-            if (FUN_003cba78(id) == 0) {
+            if (CStreaming_HasModelLoaded(id) == 0) {
                 if (dist < bestDist) {
                     bestId = id;
                     bestDist = dist;
@@ -847,7 +847,7 @@ f32 UpdateEmpireSiteModel(CEmpireSite* site, s32 (*siteModelIds)[6],
 
     if (distSq > 160000.0f) {
         s32 modelId = site->m_nModelId;
-        if (modelId >= 0 && FUN_003cba78(modelId) == 0) {
+        if (modelId >= 0 && CStreaming_HasModelLoaded(modelId) == 0) {
             FUN_003cba00(modelId);
         }
         site->m_nModelId = -1;
@@ -892,11 +892,11 @@ void UpdateEmpireSiteObject(CEmpireSite* site) {
 
     if (site->m_pObject != NULL &&
         site->m_pObject->m_nModelIndex != modelId &&
-        (site->m_nField40 == 0 || FUN_003cba78(modelId) != 0)) {
+        (site->m_nField40 == 0 || CStreaming_HasModelLoaded(modelId) != 0)) {
         FUN_002e5250(reinterpret_cast<u8*>(site));
     }
 
-    if (FUN_003cba78(modelId) == 0) {
+    if (CStreaming_HasModelLoaded(modelId) == 0) {
         if (site->m_nField18 != 0) {
             CStreaming_RequestModel(modelId, 0xD, D_004B45A8);
         }
@@ -979,7 +979,7 @@ void UpdateEmpireSiteWorkshop(CEmpireSite* site, s32 modelId) {
     }
 
     CStreaming_RequestModel(modelId, 0xC, D_004B45A8);
-    if (FUN_003cba78(modelId) == 0) {
+    if (CStreaming_HasModelLoaded(modelId) == 0) {
         return;
     }
     if (site->m_pWorkshop != NULL) {
@@ -2547,7 +2547,7 @@ void UpdateEmpireAircraft(void) {
         }
     }
 
-    if (FUN_0040d490() != 0 || D_00489F7C != 0) {
+    if (FUN_0040d490() != 0 || CGame_currArea != 0) {
         maxActive = 0;
     }
     if (D_00488190 == 0) {
@@ -2557,7 +2557,7 @@ void UpdateEmpireAircraft(void) {
     for (s32 delay = 3; delay >= 0; delay--) {
     }
 
-    if (FUN_003cba78(0x105) != 0 && D_004CD560 < m_snTimeInMilliseconds) {
+    if (CStreaming_HasModelLoaded(0x105) != 0 && D_004CD560 < m_snTimeInMilliseconds) {
         D_004CD560 = m_snTimeInMilliseconds + 15000;
         if (activeCount < maxActive) {
             player = reinterpret_cast<CPed*>(FUN_0024a430());
@@ -2837,7 +2837,7 @@ s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) {
     if (self->m_bIsInWater) {
         return 0;
     }
-    if (FUN_003cba78(9) == 0) {
+    if (CStreaming_HasModelLoaded(9) == 0) {
         return 0;
     }
     if ((GetRandomNumber() & 0x7F) != 0) {

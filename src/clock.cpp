@@ -6,14 +6,14 @@ extern "C" {
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern u16 D_004CD2C4;
-    extern u32 D_004CD344;
-    extern u32 D_004CD348;
+    extern u32 CClock_ms_nMillisecondsPerGameMinute __asm__("D_004CD344");
+    extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
     extern s32 D_004CD34C;
     extern u8 D_004CD350;
     extern u8 D_004CD351;
     extern u16 D_004CD352;
     extern u32 D_004CD354;
-    extern s32 D_0048A618;
+    extern s32 gbFastTime __asm__("D_0048A618");
 
     u8* GetPad(s32 idx) __asm__("FUN_002852a8");
 
@@ -50,8 +50,8 @@ public:
 };
 
 void CClock::Initialise(u32 msPerGameMinute) {
-    D_004CD344 = msPerGameMinute;
-    D_004CD348 = GetTimeInMilliseconds();
+    CClock_ms_nMillisecondsPerGameMinute = msPerGameMinute;
+    CClock_ms_nLastClockTick = GetTimeInMilliseconds();
     ms_nGameClockHours = 12;
     ms_nGameClockMinutes = 0;
     D_004CD2C4 = 0;
@@ -60,7 +60,7 @@ void CClock::Initialise(u32 msPerGameMinute) {
 }
 
 void CClock::SetGameClock(u8 hours, u8 minutes) {
-    D_004CD348 = GetTimeInMilliseconds();
+    CClock_ms_nLastClockTick = GetTimeInMilliseconds();
     ms_nGameClockHours = hours % 24;
     ms_nGameClockMinutes = minutes % 60;
     D_004CD2C4 = 0;
@@ -77,8 +77,8 @@ u32 CClock::GetGameClockMinutesUntil(u8 hours, u8 minutes) {
 #else
 // CClock::Initialise
 void FUN_00228700(u32 msPerGameMinute) {
-    D_004CD344 = msPerGameMinute;
-    D_004CD348 = m_snTimeInMilliseconds;
+    CClock_ms_nMillisecondsPerGameMinute = msPerGameMinute;
+    CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     ms_nGameClockHours = 12;
     ms_nGameClockMinutes = 0;
     D_004CD2C4 = 0;
@@ -87,7 +87,7 @@ void FUN_00228700(u32 msPerGameMinute) {
 }
 
 void FUN_00228750(u8 hours, u8 mins) {
-    D_004CD348 = m_snTimeInMilliseconds;
+    CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     ms_nGameClockHours = hours % 24;
     ms_nGameClockMinutes = mins % 60;
     D_004CD2C4 = 0;
@@ -119,7 +119,7 @@ void CClock::Update(void) {
     CPadState* pad = reinterpret_cast<CPadState*>(GetPad(1));
     if (pad->rightShoulder1 != 0) {
         ms_nGameClockMinutes += 8;
-        D_004CD348 = GetTimeInMilliseconds();
+        CClock_ms_nLastClockTick = GetTimeInMilliseconds();
         if (ms_nGameClockMinutes >= 60) {
             ms_nGameClockMinutes = 0;
             ms_nGameClockHours++;
@@ -127,11 +127,11 @@ void CClock::Update(void) {
                 ms_nGameClockHours = 0;
             }
         }
-    } else if (GetTimeInMilliseconds() - D_004CD348 > D_004CD344 || D_0048A618 != 0) {
+    } else if (GetTimeInMilliseconds() - CClock_ms_nLastClockTick > CClock_ms_nMillisecondsPerGameMinute || gbFastTime != 0) {
         ms_nGameClockMinutes++;
-        D_004CD348 += D_004CD344;
-        if (D_0048A618 != 0) {
-            D_004CD348 = GetTimeInMilliseconds();
+        CClock_ms_nLastClockTick += CClock_ms_nMillisecondsPerGameMinute;
+        if (gbFastTime != 0) {
+            CClock_ms_nLastClockTick = GetTimeInMilliseconds();
         }
         if (ms_nGameClockMinutes >= 60) {
             ms_nGameClockMinutes = 0;
@@ -142,7 +142,7 @@ void CClock::Update(void) {
             }
         }
     }
-    D_004CD2C4 = 60 * (GetTimeInMilliseconds() - D_004CD348) / D_004CD344;
+    D_004CD2C4 = 60 * (GetTimeInMilliseconds() - CClock_ms_nLastClockTick) / CClock_ms_nMillisecondsPerGameMinute;
 }
 #else
 s32 FUN_002287e8(u8 hourA, u8 hourB) {
@@ -162,7 +162,7 @@ s32 FUN_002287e8(u8 hourA, u8 hourB) {
 void FUN_00228840(void) {
     if (*(s16*)(GetPad(1) + 0xE) != 0) {
         ms_nGameClockMinutes += 8;
-        D_004CD348 = GetTimeInMilliseconds();
+        CClock_ms_nLastClockTick = GetTimeInMilliseconds();
         if (ms_nGameClockMinutes >= 60) {
             ms_nGameClockMinutes = 0;
             ms_nGameClockHours++;
@@ -170,11 +170,11 @@ void FUN_00228840(void) {
                 ms_nGameClockHours = 0;
             }
         }
-    } else if (GetTimeInMilliseconds() - D_004CD348 > D_004CD344 || D_0048A618 != 0) {
+    } else if (GetTimeInMilliseconds() - CClock_ms_nLastClockTick > CClock_ms_nMillisecondsPerGameMinute || gbFastTime != 0) {
         ms_nGameClockMinutes++;
-        D_004CD348 += D_004CD344;
-        if (D_0048A618 != 0) {
-            D_004CD348 = GetTimeInMilliseconds();
+        CClock_ms_nLastClockTick += CClock_ms_nMillisecondsPerGameMinute;
+        if (gbFastTime != 0) {
+            CClock_ms_nLastClockTick = GetTimeInMilliseconds();
         }
         if (ms_nGameClockMinutes >= 60) {
             ms_nGameClockMinutes = 0;
@@ -185,7 +185,7 @@ void FUN_00228840(void) {
             }
         }
     }
-    D_004CD2C4 = 60 * (GetTimeInMilliseconds() - D_004CD348) / D_004CD344;
+    D_004CD2C4 = 60 * (GetTimeInMilliseconds() - CClock_ms_nLastClockTick) / CClock_ms_nMillisecondsPerGameMinute;
 }
 #endif
 

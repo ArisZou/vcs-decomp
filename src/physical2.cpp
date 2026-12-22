@@ -74,7 +74,7 @@ extern "C" {
     extern u8 D_006EDEC0[];
     extern s32 D_006F3B90;
     extern s32 D_006F3380;
-    extern u16 D_00486468;
+    extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u8 D_006F3390[];
     extern u8 D_006F2B80[];
     extern u8 D_00520D60[];
@@ -105,7 +105,7 @@ extern "C" {
     extern s32 FUN_003c3f58(CPhysical* self, CEntity* other);
     extern s32 FUN_002b8ed0(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB, CColPoint* colPoints, CColPoint* linePoints, f32* lineDists);
     extern void CWorld_Remove(CPhysical* self, s32) __asm__("FUN_0018fa50");
-    extern void FUN_00472688(f32 x, f32 y, f32 z, CPhysical* self);
+    extern void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CPhysical* self) __asm__("FUN_00472688");
     extern void UpdateRwFrame(CPhysical* self) __asm__("FUN_003c3208");
     extern void CWorld_Add(CPhysical* self) __asm__("FUN_0018f8f8");
     extern u8 func_00470C20[];
@@ -1295,7 +1295,7 @@ s32 CPhysical::ProcessCollisionSectorList(CPtrListDoubleLink* sectorLists) {
 
             if (this == D_004CD2D8 || other == D_004CD2D8 ||
                 !other->UsesCollision() ||
-                other->m_n54 == (s16)D_00486468 || other == this) {
+                other->m_n54 == (s16)ms_nCurrentScanCode || other == this) {
                 continue;
             }
 
@@ -1609,7 +1609,7 @@ skip_common:
             }
 
             if (!UsesCollision() || skipCollision) {
-                other->m_n54 = (s16)D_00486468;
+                other->m_n54 = (s16)ms_nCurrentScanCode;
                 s32 numCols = CallProcessEntityCollision(this, other, colPoints);
                 if (m_bJustCheckCollision && numCols > 0) {
                     return 1;
@@ -1629,7 +1629,7 @@ skip_common:
             }
 
             if (otherType == 2 || other->m_bIsStuck || other->m_phy_flagA08 || altCollision) {
-                other->m_n54 = (s16)D_00486468;
+                other->m_n54 = (s16)ms_nCurrentScanCode;
                 s32 numCols = CallProcessEntityCollision(this, other, colPoints);
                 if (numCols <= 0) {
                     continue;
@@ -1818,7 +1818,7 @@ skip_common:
                 continue;
             }
 
-            other->m_n54 = (s16)D_00486468;
+            other->m_n54 = (s16)ms_nCurrentScanCode;
             s32 numCols = CallProcessEntityCollision(this, other, colPoints);
             if (numCols <= 0) {
                 continue;

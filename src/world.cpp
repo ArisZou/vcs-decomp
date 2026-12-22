@@ -57,7 +57,7 @@ extern "C" {
     void QuitEnteringCar(CEntity*) __asm__("FUN_003021c0");
     void FUN_00219f08(CEntity*, s32);
 
-    extern u16 D_00486468;
+    extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u32* ms_modelInfoPtrs __asm__("D_00486518");
 
     void FUN_001943b8(void);
@@ -506,11 +506,11 @@ s32 CWorld_GetIsLineOfSightClear(const CVector* p1, const CVector* p2,
                                  s32 buildings, s32 vehicles, s32 peds,
                                  s32 objects, s32 dummies, s32 doSeeThroughCheck,
                                  s32 ignoreSomeObjects, s32 ignoreCameraObjects) {
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
 
     f32 x1f = p1->x;
@@ -696,11 +696,11 @@ s32 CWorld_ProcessLineOfSight(const CVector* point1, const CVector* point2,
                               s32 checkObjects, s32 checkDummies, s32 ignoreSeeThrough,
                               s32 ignoreSomeObjects, s32 ignoreShootThrough,
                               s32 ignoreCameraObjects) {
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     *entity = NULL;
     if (point1->x <= -2400.0f || point1->x >= 1600.0f ||
@@ -975,11 +975,11 @@ s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colL
         while (node != NULL) {
             CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
-            if ((u16)ent->m_nScanCode != D_00486468 &&
+            if ((u16)ent->m_nScanCode != ms_nCurrentScanCode &&
                 ent != reinterpret_cast<CEntity*>(CWorld_pIgnoreEntity) &&
                 (ent->m_bUsesCollision || bPedCheck || bDeadCheck) &&
                 (!ignoreSomeObjects || FUN_00199b00(ent) == 0)) {
-                ent->m_nScanCode = D_00486468;
+                ent->m_nScanCode = ms_nCurrentScanCode;
                 f32 tmpDist = dist;
                 CColModel* colModel = NULL;
                 if (ent->m_nFlags1_3 == 3) {
@@ -1073,11 +1073,11 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00191c00);
 s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity,
                                s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies,
                                s32 seeThrough, CStoredCollPoly* poly, s32 ignore) {
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     s32 x = (s32)(pos->x * 0.0125f + 30.0f);
     s32 y = (s32)(pos->y * 0.0125f + 25.0f);
@@ -1157,8 +1157,8 @@ s32 CWorld_ProcessVerticalLineSectorList(CPtrListDoubleLink* list, CColLine* col
                 !static_cast<CObject*>(ent)->m_bCollisionStreetLight ||
                 !ignore ||
                 ent->m_matrix.at.z >= 0.66f) {
-                if ((u16)ent->m_nScanCode != D_00486468 && ent->m_bUsesCollision) {
-                    ent->m_nScanCode = D_00486468;
+                if ((u16)ent->m_nScanCode != ms_nCurrentScanCode && ent->m_bUsesCollision) {
+                    ent->m_nScanCode = ms_nCurrentScanCode;
                     CColModel* colModel = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
                     if (FUN_002b8508(colLine, ent, colModel, colPoint, &dist, 0, seeThrough, poly)) {
                         *entity = ent;
@@ -1867,8 +1867,8 @@ s32 CWorld_GetIsLineOfSightSectorListClear(CPtrListDoubleLink* list, CColLine* c
                     static_cast<CPed*>(ent)->m_nPedState == 0x3A) {
                     canCheck = false;
                 }
-                if (canCheck && (u16)ent->m_nScanCode != D_00486468 && ent->m_bUsesCollision) {
-                    ent->m_nScanCode = (s16)D_00486468;
+                if (canCheck && (u16)ent->m_nScanCode != ms_nCurrentScanCode && ent->m_bUsesCollision) {
+                    ent->m_nScanCode = (s16)ms_nCurrentScanCode;
                     if (ent != reinterpret_cast<CEntity*>(CWorld_pIgnoreEntity)) {
                         if ((!ignoreSomeObjects || FUN_00199b00(ent) == 0) &&
                             FUN_002b7a10(colLine, &ent->m_matrix,
@@ -1905,11 +1905,11 @@ void CWorld_FindObjectsInRange(f32 radius, const CVector* pos, s32 b2D, s16* out
     if (maxY < 0) maxY = 0;
     if (minY < 1) minY = 0;
     if (maxY > 49) maxY = 49;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
@@ -1951,8 +1951,8 @@ void CWorld_FindObjectsInRangeSectorList(f32 radius, CPtrListDoubleLink* list, c
     while (node != NULL) {
         CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ent->m_nScanCode != D_00486468) {
-            ent->m_nScanCode = (s16)D_00486468;
+        if ((u16)ent->m_nScanCode != ms_nCurrentScanCode) {
+            ent->m_nScanCode = (s16)ms_nCurrentScanCode;
             f32 dx = pos->x - ent->m_matrix.pos.x;
             f32 dy = pos->y - ent->m_matrix.pos.y;
             f32 dz = pos->z - ent->m_matrix.pos.z;
@@ -1976,8 +1976,8 @@ void CWorld_FindAttachedEntitiesInRangeSectorList(f32 radius, CPtrListDoubleLink
     while (node != NULL) {
         CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ent->m_nScanCode != D_00486468) {
-            ent->m_nScanCode = (s16)D_00486468;
+        if ((u16)ent->m_nScanCode != ms_nCurrentScanCode) {
+            ent->m_nScanCode = (s16)ms_nCurrentScanCode;
             CSpecialCarAttachment* attachment =
                 static_cast<CSpecialCarEntity*>(ent)->m_pAttachedEntity;
             bool match = false;
@@ -2024,11 +2024,11 @@ void CWorld_FindObjectsOfTypeInRange(f32 radius, s32 modelId, const CVector* pos
     if (maxY < 0) maxY = 0;
     if (minY < 1) minY = 0;
     if (maxY > 50) maxY = 50;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
@@ -2068,8 +2068,8 @@ void CWorld_FindObjectsOfTypeInRangeSectorList(f32 radius, s16 modelId, CPtrList
     while (node != NULL) {
         CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ent->m_nScanCode != D_00486468 && ent->m_nModelIndex == modelId) {
-            ent->m_nScanCode = (s16)D_00486468;
+        if ((u16)ent->m_nScanCode != ms_nCurrentScanCode && ent->m_nModelIndex == modelId) {
+            ent->m_nScanCode = (s16)ms_nCurrentScanCode;
             f32 dx = pos->x - ent->m_matrix.pos.x;
             f32 dy = pos->y - ent->m_matrix.pos.y;
             f32 dz = pos->z - ent->m_matrix.pos.z;
@@ -2108,11 +2108,11 @@ void CWorld_FindObjectsKindaColliding(f32 radius, const CVector* pos, s32 b2D, s
     if (maxY < 0) maxY = 0;
     if (minY < 1) minY = 0;
     if (maxY > 50) maxY = 50;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
@@ -2156,8 +2156,8 @@ void FUN_00195760(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 
     while (node != NULL) {
         CEntity* ent = (CEntity*)node->pItem;
         node = node->pPrev;
-        if ((u16)ent->m_n54 != D_00486468) {
-            ent->m_n54 = D_00486468;
+        if ((u16)ent->m_n54 != ms_nCurrentScanCode) {
+            ent->m_n54 = ms_nCurrentScanCode;
             f32 dx = pos->x - ent->m_matrix.pos.x;
             f32 dy = pos->y - ent->m_matrix.pos.y;
             f32 dz = pos->z - ent->m_matrix.pos.z;
@@ -2199,11 +2199,11 @@ void CWorld_FindObjectsIntersectingCube(const CVector* minPos, const CVector* ma
     if (maxX < 0) maxX = 0;
     if (maxY > 50) maxY = 50;
     if (maxX > 50) maxX = 50;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
@@ -2244,8 +2244,8 @@ void CWorld_FindObjectsIntersectingCubeSectorList(CPtrListDoubleLink* list, cons
     while (node != NULL) {
         CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ent->m_nScanCode != D_00486468) {
-            ent->m_nScanCode = (s16)D_00486468;
+        if ((u16)ent->m_nScanCode != ms_nCurrentScanCode) {
+            ent->m_nScanCode = (s16)ms_nCurrentScanCode;
             f32 colRad = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius;
             if (minPos->x <= ent->m_matrix.pos.x + colRad && ent->m_matrix.pos.x - colRad <= maxPos->x &&
                 minPos->y <= ent->m_matrix.pos.y + colRad && ent->m_matrix.pos.y - colRad <= maxPos->y &&
@@ -2283,11 +2283,11 @@ void CWorld_FindObjectsIntersectingAngledCollisionBox(f32 minXf, f32 minYf, f32 
     if (maxY < 0) maxY = 0;
     if (minY < 1) minY = 0;
     if (maxY > 50) maxY = 50;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
@@ -2324,8 +2324,8 @@ void CWorld_FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrListDoubleLi
     while (node != NULL) {
         CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ent->m_nScanCode != D_00486468) {
-            ent->m_nScanCode = (s16)D_00486468;
+        if ((u16)ent->m_nScanCode != ms_nCurrentScanCode) {
+            ent->m_nScanCode = (s16)ms_nCurrentScanCode;
             f32 dx = ent->m_matrix.pos.x - origin->x;
             f32 dy = ent->m_matrix.pos.y - origin->y;
             f32 dz = ent->m_matrix.pos.z - origin->z;
@@ -2365,11 +2365,11 @@ void CWorld_FindMissionEntitiesIntersectingCube(const CVector* minPos, const CVe
     if (maxY < 0) maxY = 0;
     if (minY < 1) minY = 0;
     if (maxY > 50) maxY = 50;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
@@ -2394,10 +2394,10 @@ void CWorld_FindMissionEntitiesIntersectingCube(const CVector* minPos, const CVe
 void CWorld_FindMissionEntitiesIntersectingCubeSectorList(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 bIsVehicleList, s32 bIsPedList) {
     for (CPtrNodeDoubleLink* node = list->m_pNode; node != NULL; node = node->pPrev) {
         CEntity* ent = static_cast<CEntity*>(node->pItem);
-        if ((u16)ent->m_nScanCode == D_00486468) {
+        if ((u16)ent->m_nScanCode == ms_nCurrentScanCode) {
             continue;
         }
-        ent->m_nScanCode = D_00486468;
+        ent->m_nScanCode = ms_nCurrentScanCode;
 
         bool bIsMissionEntity;
         if (bIsVehicleList) {
@@ -2705,11 +2705,11 @@ CEntity* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntit
     if (maxY < 0) maxY = 0;
     if (minY < 1) minY = 0;
     if (maxY > 50) maxY = 50;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         FUN_001943b8();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
@@ -2830,8 +2830,8 @@ CEntity* CWorld_TestSphereAgainstSectorList(f32 radius, CPtrListDoubleLink* list
                 ignoreStreetLights != 0 && ent->m_matrix.at.z < 0.66f) {
                 continue;
             }
-            if ((u16)ent->m_n54 != D_00486468) {
-                ent->m_n54 = D_00486468;
+            if ((u16)ent->m_n54 != ms_nCurrentScanCode) {
+                ent->m_n54 = ms_nCurrentScanCode;
                 if (ent != ignore && ent->m_bUsesCollision) {
                     if (ignoreSomeObjects == 0 || FUN_00199b00(ent) == 0) {
                         CColModel* colModel = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();

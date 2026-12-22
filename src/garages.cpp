@@ -165,7 +165,7 @@ enum {
 extern "C" {
     extern s32 D_0048A688[];
     extern u32 D_00487450[];
-    extern u16 D_00486468;
+    extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u32 ms_modelInfoPtrs __asm__("D_00486518");
     extern u8* D_00489250;
     extern CPool* ms_pPedPool __asm__("D_00487A94");
@@ -280,7 +280,7 @@ extern "C" {
     void FUN_003b0130(void* msg, s32 time, s32 a, s32 val, s32 b, s32 c, s32 d, s32 e);
     void UpdateRwFrame(void* ent) __asm__("FUN_003c3208");
     void CStreaming_RequestModel(s32 mi, s32 a, const char* name) __asm__("FUN_003cb900");
-    s32 FUN_003cba78(s32 mi);
+    s32 CStreaming_HasModelLoaded(s32 mi) __asm__("FUN_003cba78");
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     s32 FUN_003e69f0(void* veh);
     void FUN_003e9ec8(void* veh);
@@ -298,7 +298,7 @@ extern "C" {
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 PowF(f32 a, f32 b) __asm__("FUN_0044aa28");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
-    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
     u8 FUN_00472e20(CPool* pool, void* ent);
     s32 FUN_00478928(CPool* pool, void* ent);
@@ -899,7 +899,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
     case GS_FULLYCLOSED: {
         if (m_snTimeInMilliseconds <= garage->m_nTimeToStartAction) return;
         u8 type = garage->m_eGarageType;
-        if (type == GARAGE_BOMBSHOP3 && !FUN_003cba78(0x16B)) {
+        if (type == GARAGE_BOMBSHOP3 && !CStreaming_HasModelLoaded(0x16B)) {
             CStreaming_RequestModel(0x16B, 1, D_004C7EC0);
             return;
         }
@@ -2306,11 +2306,11 @@ void CGarage_FindDoorsEntities(CGarage* garage) {
     if (xMax < 0) xMax = 0;
     if (yMax < 0) yMax = 0;
 
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
 
     for (s32 y = yMin; y <= yMax; y++) {
@@ -2349,8 +2349,8 @@ void CGarage_FindDoorsEntities(CGarage* garage) {
 void CGarage_FindDoorsEntitiesSectorList(CGarage* garage, CPtrListDoubleLink* list, s32 isDummy) {
     for (CPtrNodeDoubleLink* node = list->m_pNode; node != NULL; node = node->pPrev) {
         CEntity* pEntity = static_cast<CEntity*>(node->pItem);
-        if (pEntity->m_nScanCode != D_00486468) {
-            pEntity->m_nScanCode = D_00486468;
+        if (pEntity->m_nScanCode != ms_nCurrentScanCode) {
+            pEntity->m_nScanCode = ms_nCurrentScanCode;
             if (pEntity != NULL && FUN_0025e6a0(pEntity->m_nModelIndex)) {
                 f32 cx = (garage->m_fInfX + garage->m_fSupX) * 0.5f;
                 f32 cy = (garage->m_fInfY + garage->m_fSupY) * 0.5f;
@@ -2597,7 +2597,7 @@ void CGarage_CenterCarInGarage(CGarage* garage, CVehicle* pVehicle) {
         pVehicle->m_matrix.pos.x = posX + dx * scale;
     }
     if (!CGarage_IsEntityEntirelyInside3D(0.3f, garage, pVehicle)) {
-        FUN_00472688(posX, posY, posZ, pVehicle);
+        CPlaceable_SetPosn(posX, posY, posZ, pVehicle);
     }
 }
 
@@ -2758,7 +2758,7 @@ void CStoredCar_StoreCar(CStoredCar* out, CVehicle* pVehicle) {
 CVehicle* CStoredCar_RestoreCar(CStoredCar* car) {
     CStreaming_RequestModel(car->m_nModelIndex, 4, D_004C8008);
     s32 createdBy = (car->m_nFlags & 0x8000) ? 2 : 1;
-    if (!FUN_003cba78(car->m_nModelIndex)) {
+    if (!CStreaming_HasModelLoaded(car->m_nModelIndex)) {
         return NULL;
     }
     D_00489250[6] = car->m_nVariationA;

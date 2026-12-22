@@ -5,7 +5,7 @@ extern "C" {
     extern u8 D_004E41E0[];
     extern f32 D_004E4800[];
     extern u8 AudioManager[] __asm__("D_00514A90");
-    extern void* D_0048F3D0;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern u8 D_004CD2A8;
     extern u32 D_0048FCB0;
     extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
@@ -34,7 +34,7 @@ extern "C" {
     void* FUN_001b5768(void*);
     u8 FUN_002af270(void*);
     void FUN_00468318(s32);
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void FUN_00473e30(void);
 }
 
@@ -242,10 +242,10 @@ void FUN_00189328(u8* param_1) {
         param_1[0x575] = val;
         u8 cur = param_1[0x575];
         if (cur == 0x6f) {
-            if (D_0048F3D0 == NULL) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == NULL) {
+                MenuPrefs_Initialise();
             }
-            u8 ret = FUN_002af270(D_0048F3D0);
+            u8 ret = FUN_002af270(gpMenuPrefs);
             param_1[0x575] = ret;
             if (veh != NULL) {
                 veh[0x2ba] = ret;
@@ -397,10 +397,10 @@ u8 FUN_0018b820(u8* param_1) {
         FUN_00473e30();
     }
     if (veh[0x2ba] == 0x6f) {
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        return FUN_002af270(D_0048F3D0);
+        return FUN_002af270(gpMenuPrefs);
     }
     return veh[0x2ba];
 }

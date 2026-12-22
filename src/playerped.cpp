@@ -115,7 +115,7 @@ extern "C" {
     s32 FUN_00286180(void* pad);
     s32 FUN_0037c568(void* cam);
     void PlayFrontEndSound(void* audio, s32 a, s32 b) __asm__("FUN_002fa808");
-    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     s32 FUN_002a2e30(void* ptr);
     s32 FUN_0023ad18(void* ped);
     s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");

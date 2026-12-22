@@ -62,7 +62,7 @@ extern "C" {
     void FUN_00378d90(void* cam, void* data);
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_003ab280(void* wanted);
-    s32 FUN_003cba78(s32 modelId);
+    s32 CStreaming_HasModelLoaded(s32 modelId) __asm__("FUN_003cba78");
     void FUN_001ce6c8(void* tc, s32 a);
     void FUN_001ce6a0(void* tc, s32 hour, s32 a);
     void FUN_003af3d0(void);
@@ -83,7 +83,7 @@ extern "C" {
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     u64 FUN_003cbdc8(s32 modelId);
     void CStreaming_RequestModel(s32 modelId, s32 flags, const char* msg) __asm__("FUN_003cb900");
-    void FUN_003cba50(s32 a);
+    void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void FUN_003cbeb8(s32 modelId);
     void CPed_GiveWeapon(CPed* ped, s32 weapon, s32 ammo, s32 a) __asm__("FUN_001ffe90");
     void FUN_003cbf08(s32 modelId);
@@ -92,7 +92,7 @@ extern "C" {
     void FindPlayerCoors(void* pos) __asm__("FUN_0024a150");
     void FUN_003cc0a8(void* pos);
     CAnimBlendAssociation* FUN_001566e0(void* rwObj);
-    void FUN_00472688(f32 x, f32 y, f32 z, CObject* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CObject* ent) __asm__("FUN_00472688");
     f32 FUN_00478ef8(void* vec);
     void CWorld_Add(CObject* obj) __asm__("FUN_0018f8f8");
     void FUN_003c3250(CObject* obj);
@@ -344,7 +344,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
     for (s32 i = 0x17c; i < 0x186; i++) {
         CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(i);
         if (modelInfo->m_refCount < 1) {
-            if (FUN_003cba78(i) != 0) {
+            if (CStreaming_HasModelLoaded(i) != 0) {
                 FUN_003cba00(i);
             }
             modelInfo = CModelInfo::GetModelInfo(i);
@@ -575,7 +575,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                         mgr->m_pData->m_aModelIds[i] = specialId + 0x17c;
                         specialId++;
                         FUN_003cb968(mgr->m_pData->m_aModelIds[i], objName, 0xe);
-                        while (FUN_003cba78(specialId + 0x17c) != 0) {
+                        while (CStreaming_HasModelLoaded(specialId + 0x17c) != 0) {
                             specialId++;
                         }
                     } else {
@@ -586,7 +586,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                     mgr->m_pData->m_aModelIds[i] = mgr->m_pData->m_aModelIds[i - 1];
                 }
             }
-            FUN_003cba50(0);
+            CStreaming_LoadAllRequestedModels(0);
             mgr->m_nState = 1;
             return;
         }
@@ -713,7 +713,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
 void LoadCutsceneData_loading(CCutsceneMgr* mgr) {
     for (s32 i = 0; i < mgr->m_numCutsceneObjs; i++) {
         s32 modelId = mgr->m_pData->m_aModelIds[i];
-        if ((u32)(modelId - 0x17C) < 10 && FUN_003cba78(modelId) == 0) {
+        if ((u32)(modelId - 0x17C) < 10 && CStreaming_HasModelLoaded(modelId) == 0) {
             return;
         }
     }
@@ -864,10 +864,10 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
             s32 weaponModelId = weaponInfo->m_nModelId;
             u64 flags = FUN_003cbdc8(weaponModelId);
             CStreaming_RequestModel(weaponModelId, 1, NULL);
-            FUN_003cba50(0);
+            CStreaming_LoadAllRequestedModels(0);
             if (GetWeaponInfoForType(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
                 CStreaming_RequestModel(GetWeaponInfoForType(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2, 0, NULL);
-                FUN_003cba50(0);
+                CStreaming_LoadAllRequestedModels(0);
             }
             if (!(flags & 1)) {
                 FUN_003cbeb8(weaponModelId);
@@ -892,7 +892,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     CVectorPad pos;
     FindPlayerCoors(&pos);
     FUN_003cc0a8(&pos);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
     FUN_002f4cc0();
 }
 #else

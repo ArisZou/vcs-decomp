@@ -202,7 +202,7 @@ extern "C" {
     extern s32 D_0048A154;
     extern s32 D_0048A170;
     extern void* gAnimManager __asm__("D_0048F048");
-    extern s32 D_0048F3D0;
+    extern s32 gpMenuPrefs __asm__("D_0048F3D0");
     extern RwRGBAReal D_004A6EE0;
     extern const char D_004A6B50[];
     extern const char D_004A6B58[];
@@ -408,8 +408,8 @@ extern "C" {
     void FUN_00317ce8(void*);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void FUN_0046ffa8(void);
-    void FUN_00470fa8(void);
-    void FUN_00472688(f32, f32, f32, void*);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
+    void CPlaceable_SetPosn(f32, f32, f32, void*) __asm__("FUN_00472688");
 
     /* Lua auxlib helpers */
     const char* FUN_001099a0(void*, s32);
@@ -4523,22 +4523,22 @@ void SetLightsWithTimeOfDayColour(void) {
         mat.up.z = tangent.z;
         FUN_001b48d8(World2Light(D_004864D4)->m_pFrame, &mat, 0);
     }
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    u32 brightness = FUN_002af108(D_0048F3D0);
+    u32 brightness = FUN_002af108(gpMenuPrefs);
     if (brightness > 0x100) {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        u32 b1 = FUN_002af108(D_0048F3D0);
+        u32 b1 = FUN_002af108(gpMenuPrefs);
         f32 objectFactor = static_cast<f32>(b1) * 0.00390625f - 1.0f;
         objectFactor = (objectFactor + objectFactor) * 0.6f + 1.0f;
 
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        u32 b2 = FUN_002af108(D_0048F3D0);
+        u32 b2 = FUN_002af108(gpMenuPrefs);
         f32 ambientFactor = static_cast<f32>(b2) * 0.00390625f - 1.0f;
         ambientFactor = ambientFactor * 1.8f + 1.0f;
 

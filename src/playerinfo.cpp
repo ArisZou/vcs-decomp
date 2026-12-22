@@ -36,12 +36,12 @@ extern f32 D_004CD38C;
 extern f32 D_004CD390;
 extern s32 D_004CD394;
 extern s32 D_004CD398;
-extern u16 D_00486468;
+extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 extern u32* ms_modelInfoPtrs __asm__("D_00486518");
 extern u32 D_004873F8;
 extern u32 D_004873FC;
 extern u32 gThePaths __asm__("D_00487490");
-extern u32 D_00489F7C;
+extern u32 CGame_currArea __asm__("D_00489F7C");
 extern u8* gTextObject __asm__("D_0048A2A0");
 extern s32 D_0048A9A4;
 extern u8* TheHud __asm__("D_0048F374");
@@ -808,7 +808,7 @@ void CPlayerInfo::Process(void) {
             default: break;
         }
         f32 inc = (maxDelta - m_fMediaAttention) * 0.0001f * CTimer::GetTimeStep();
-        if (inc < 0.0f || (D_004873F8 != 0 && D_004873FC != 0 && CCullZones_NoPolice() == 0 && CCullZones_PoliceAbandonCars() == 0 && D_00489F7C == 0)) {
+        if (inc < 0.0f || (D_004873F8 != 0 && D_004873FC != 0 && CCullZones_NoPolice() == 0 && CCullZones_PoliceAbandonCars() == 0 && CGame_currArea == 0)) {
             m_fMediaAttention += inc;
         }
     }
@@ -997,11 +997,11 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, f32 min
         CEntity* ent = (CEntity*)node->pItem;
         node = node->pPrev;
         s32 cond = FUN_00247258(ent);
-        if (ent->m_nScanCode != D_00486468) {
+        if (ent->m_nScanCode != ms_nCurrentScanCode) {
             u64 flags = ent->m_nFlags;
             u64 type = flags & 0xE;
             if (ent->m_bFlag9 && (type == 4 || cond != 0)) {
-                ent->m_nScanCode = D_00486468;
+                ent->m_nScanCode = ms_nCurrentScanCode;
                 u64 flags2;
                 if (type == 0xE) {
                     CSpecialCarEntity* special = (CSpecialCarEntity*)ent;

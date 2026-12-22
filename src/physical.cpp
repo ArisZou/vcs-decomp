@@ -14,7 +14,7 @@ extern "C" {
     extern CPtrNodeDoubleLink* D_004E4AA0;
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u16 D_00486468;
+    extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 D_00487A6C;
@@ -1153,11 +1153,11 @@ INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348d40);
 } // extern "C"
 s32 CPhysical::CheckCollision() {
     m_nFlags &= ~0x400ULL;
-    if (D_00486468 > 0xFFFE) {
+    if (ms_nCurrentScanCode > 0xFFFE) {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     } else {
-        D_00486468++;
+        ms_nCurrentScanCode++;
     }
     CEntryInfoNode* entry = m_pEntryInfoList;
     while (entry != NULL) {
@@ -1171,11 +1171,11 @@ s32 CPhysical::CheckCollision() {
 
 s32 CPhysical::CheckCollision_SimpleCar() {
     m_nFlags &= ~0x400ULL;
-    if (D_00486468 > 0xFFFE) {
+    if (ms_nCurrentScanCode > 0xFFFE) {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     } else {
-        D_00486468++;
+        ms_nCurrentScanCode++;
     }
     CEntryInfoNode* entry = m_pEntryInfoList;
     while (entry != NULL) {
@@ -1191,11 +1191,11 @@ extern "C" {
 // CPhysical::ProcessCollision
 s32 FUN_0034a220(CPhysical* self) {
     *(u64*)((u8*)self + 0x48) &= ~0x400ULL;
-    if (D_00486468 > 0xFFFE) {
+    if (ms_nCurrentScanCode > 0xFFFE) {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     } else {
-        D_00486468++;
+        ms_nCurrentScanCode++;
     }
     CEntryInfoNode* entry = self->m_pEntryInfoList;
     while (entry != NULL) {
@@ -1210,11 +1210,11 @@ s32 FUN_0034a220(CPhysical* self) {
 // CPhysical::ProcessShift / CheckCollisionAlt
 s32 FUN_0034a2b8(CPhysical* self) {
     *(u64*)((u8*)self + 0x48) &= ~0x400ULL;
-    if (D_00486468 > 0xFFFE) {
+    if (ms_nCurrentScanCode > 0xFFFE) {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     } else {
-        D_00486468++;
+        ms_nCurrentScanCode++;
     }
     CEntryInfoNode* entry = self->m_pEntryInfoList;
     while (entry != NULL) {
@@ -1262,11 +1262,11 @@ void CPhysical::ProcessCollision() {
     ApplyTurnSpeed();
     OrthonormalizeMatrix(&m_matrix);
 
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
+    if (ms_nCurrentScanCode < 0xFFFF) {
+        ms_nCurrentScanCode++;
     } else {
         CWorld_ClearScanCodes();
-        D_00486468 = 1;
+        ms_nCurrentScanCode = 1;
     }
 
     bool anyHit = false;
@@ -1281,12 +1281,12 @@ void CPhysical::ProcessCollision() {
     m_bIsVehicleBeingShifted = false;
 
     if (anyHit) {
-        u16 next = D_00486468 + 1;
-        if (D_00486468 == 0xFFFF) {
+        u16 next = ms_nCurrentScanCode + 1;
+        if (ms_nCurrentScanCode == 0xFFFF) {
             CWorld_ClearScanCodes();
             next = 1;
         }
-        D_00486468 = next;
+        ms_nCurrentScanCode = next;
         bool colHit = false;
         for (CEntryInfoNode* entry = m_pEntryInfoList; entry != NULL; entry = entry->m_pNext) {
             if (ProcessCollisionSectorList(&entry->m_pSector->m_buildings) != 0) {

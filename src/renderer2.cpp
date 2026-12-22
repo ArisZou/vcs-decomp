@@ -68,7 +68,7 @@ extern CVector D_006F3C70;
 extern CVector D_006F3C80;
 extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
 extern s32 D_004CD354;
-extern s32 D_004CD348;
+extern s32 CClock_ms_nLastClockTick __asm__("D_004CD348");
 extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 D_0048A620;
 extern u8 D_006F3DA8;
@@ -80,7 +80,7 @@ extern u32 D_00488860[];
 extern const u8 D_004CB271[];
 extern void* D_00487AB0;
 extern u8 DMAudio[] __asm__("D_00520D60");
-extern s32 D_0048741C;
+extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
 extern u32 D_006F4D40;
 extern u8 D_004E41E0[];
 extern u8 D_0048F288;
@@ -602,7 +602,7 @@ u32 FUN_00365f40(CRunningScript* script) {
         D_0048A620 = 1;
     } else {
         D_0048A620 = 0;
-        D_004CD348 = m_snTimeInMilliseconds;
+        CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     }
     return 0;
 }
@@ -744,7 +744,7 @@ u32 FUN_00366878(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &sp);
     s32 p = 0;
     if (sp.i != 0) {
-        p = D_0048741C + sp.i;
+        p = CTheScripts_ScriptSpace + sp.i;
     }
     FUN_002fa9c8(DMAudio, idx & 0xFF, p);
     return 0;
@@ -761,14 +761,14 @@ u32 FUN_00366908(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &sp);
     s32 p0 = 0;
     if (sp.i != 0) {
-        p0 = D_0048741C + sp.i;
+        p0 = CTheScripts_ScriptSpace + sp.i;
     }
     char buf[64];
     FUN_0045db48(buf, p0, 8);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &sp);
     s32 p1 = 0;
     if (sp.i != 0) {
-        p1 = D_0048741C + sp.i;
+        p1 = CTheScripts_ScriptSpace + sp.i;
     }
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     FUN_002fa998(DMAudio, ScriptParams[0].ub, buf, ScriptParams[1].i, p1);

@@ -67,7 +67,7 @@ extern "C" {
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern u8 D_00486F78;
     extern u8 D_00487400[8];
-    extern s32 D_0048741C;
+    extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern u8 D_00487468;
     extern s32* gThePaths __asm__("D_00487490");
     extern CPool* ms_pPedPool __asm__("D_00487A94");
@@ -1328,7 +1328,7 @@ s32 ScriptCmd_LoadAndLowerString(u8* script) {
     s32 strOffset;
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     FUN_00254b90(script, script + 0x10, 1, &strOffset);
-    u8* str = (strOffset == 0) ? (u8*)NULL : (u8*)(D_0048741C + strOffset);
+    u8* str = (strOffset == 0) ? (u8*)NULL : (u8*)(CTheScripts_ScriptSpace + strOffset);
     u32 idx = 0;
     if (*str != 0) {
         u8* ch = str;
@@ -1846,7 +1846,7 @@ s32 ScriptIsPedModelNameHash(u8* script) {
     s32 strOffset;
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     FUN_00254b90(script, script + 0x10, 1, &strOffset);
-    u8* name = (strOffset == 0) ? NULL : (u8*)(D_0048741C + strOffset);
+    u8* name = (strOffset == 0) ? NULL : (u8*)(CTheScripts_ScriptSpace + strOffset);
     u32 idx = 0;
     if (*name != 0) {
         u8* cursor = name;
@@ -2000,7 +2000,7 @@ s32 ScriptCmd_IsPedInNamedArea(u8* script) {
     s32 ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
     s32 pedEntity = FUN_00237fb0(ped);
     FUN_00254b90(script, script + 0x10, 1, &strOffset);
-    s32 strPtr = (strOffset == 0) ? 0 : (D_0048741C + strOffset);
+    s32 strPtr = (strOffset == 0) ? 0 : (CTheScripts_ScriptSpace + strOffset);
     targetHash = 0;
     FUN_0045d568(&targetHash, strPtr);
     FUN_0024a0d8(&pedPos, pedEntity);
@@ -2228,7 +2228,7 @@ s32 ProcessScriptCommandCopyScriptString(u8* script) __asm__("FUN_002d5688");
 s32 ProcessScriptCommandCopyScriptString(u8* script) {
     s32 strOffset;
     FUN_00254b90(script, script + 0x10, 1, &strOffset);
-    const u8* src = (strOffset == 0) ? NULL : reinterpret_cast<const u8*>(D_0048741C + strOffset);
+    const u8* src = (strOffset == 0) ? NULL : reinterpret_cast<const u8*>(CTheScripts_ScriptSpace + strOffset);
     for (s32 i = 0; i < 8; i++) {
         D_00487400[i] = src[i];
     }

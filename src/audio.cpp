@@ -3,7 +3,7 @@
 extern "C" {
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 D_004E41E0[];
-    extern void* D_0048F3D0;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 D_00481900;
     extern u8 D_0051B0C8;
 
@@ -64,7 +64,7 @@ extern "C" {
     u8 FUN_001c7158(void*, u8);
     void FUN_001c7208(void*, u8);
 
-    void FUN_00470fa8(void*);
+    void MenuPrefs_Initialise(void*) __asm__("FUN_00470fa8");
     void FUN_002af318(void*, s32);
     void FUN_002af328(void*, s32);
     s64 FUN_004431f8(s64, s32);
@@ -117,10 +117,10 @@ void FUN_002fa538(void* self, u8 volume) {
         vol = 0x7F;
     }
     FUN_002a6c10(AudioManager, vol);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8(D_0048F3D0);
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise(gpMenuPrefs);
     }
-    FUN_002af328(D_0048F3D0, vol);
+    FUN_002af328(gpMenuPrefs, vol);
 }
 #else
 __asm__(".balign 8\n");
@@ -134,10 +134,10 @@ void FUN_002fa5b0(void* self, u8 volume) {
         vol = 0x7F;
     }
     FUN_002a6c38(AudioManager, vol);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8(D_0048F3D0);
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise(gpMenuPrefs);
     }
-    FUN_002af318(D_0048F3D0, vol);
+    FUN_002af318(gpMenuPrefs, vol);
 }
 #else
 __asm__(".balign 8\n");

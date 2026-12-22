@@ -7,7 +7,7 @@ extern s32 D_004818B4;
 extern s32 D_0070F098[];
 extern s32 D_00487A5C;
 extern s32 D_00487A58;
-extern void* D_0048F3D0;
+extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern u8  D_0047A7D0;
 extern s32 D_0048A650;
 extern s32 D_0048A674;
@@ -39,7 +39,7 @@ void  FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void  StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
 void  FUN_001074a8(void);
 void  FUN_00108678(void);
-void  FUN_00470fa8(void);
+void  MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 float FUN_003157b0(void* a, void* b);
 void* GetPad(s32 idx) __asm__("FUN_002852a8");
 void  FUN_002837f0(void* pad, s32 val);
@@ -171,10 +171,10 @@ s32 FUN_00316388(void* self) {
 }
 
 s32 FUN_003163d8(void) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    FUN_002ae8c8(D_0048F3D0);
+    FUN_002ae8c8(gpMenuPrefs);
     FUN_002fa5b0(DMAudio, 0x50);
     FUN_002fa538(DMAudio, 0x70);
     s32 i = 0;

@@ -83,7 +83,7 @@ extern "C" {
     extern s32 gAnimManager __asm__("D_0048F048");
     extern s32 D_0048F370;
     extern s32 TheHud __asm__("D_0048F374");
-    extern s32 D_0048F3D0;
+    extern s32 gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 D_0048F4F8;
     extern s32 D_0048F4FC;
     extern s32 gGameState __asm__("D_0048F820");
@@ -126,7 +126,7 @@ extern "C" {
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    extern s32 D_004CD118;
+    extern s32 CGame_currLevel __asm__("D_004CD118");
     extern s32 m_CodePause __asm__("D_004CD11C");
     extern s32 D_004CD2DC;
     extern s32 D_004CD2E0;
@@ -520,8 +520,8 @@ extern "C" {
     void SetPedObjective(...) __asm__("FUN_003bb670");
     u64 FUN_003c6000(...);
     void FUN_003cba28(...);
-    void FUN_003cba50(...);
-    u64 FUN_003cba78(...);
+    void CStreaming_LoadAllRequestedModels(...) __asm__("FUN_003cba50");
+    u64 CStreaming_HasModelLoaded(...) __asm__("FUN_003cba78");
     void FUN_003cbc88(...);
     void FUN_003cbe38(...);
     void FUN_003cc030(...);
@@ -611,14 +611,14 @@ extern "C" {
     void CHud_Alloc(...) __asm__("FUN_00470cf8");
     void FUN_00470d40(...);
     void RGBA_Make(...) __asm__("FUN_00470e40");
-    void FUN_00470fa8(...);
+    void MenuPrefs_Initialise(...) __asm__("FUN_00470fa8");
     u64 CMenuManager_GetInstance(...) __asm__("FUN_00471400");
     void FUN_00471458(...);
     void FUN_004714a0(...);
     u64 CPedPool_GetAt(...) __asm__("FUN_00471788");
     u64 CVehiclePool_GetAt(...) __asm__("FUN_004717d0");
     void FUN_004719a8(...);
-    void FUN_00472688(f32 a, f32 b, f32 c, u64 d = 0);
+    void CPlaceable_SetPosn(f32 a, f32 b, f32 c, u64 d = 0) __asm__("FUN_00472688");
     void CGameState_Alloc(...) __asm__("FUN_00472cf8");
     void FUN_00473b68(...);
     void FUN_00473e30(...);
@@ -1833,7 +1833,7 @@ void MovePedToAlignTargetWithPoint(TaskPed* ped, u64 pointArg)
   f32 newX = ped->matrix[12] - dx;
   f32 newY = ped->matrix[13] - dy;
   f32 newZ = ped->matrix[14] - dz;
-  FUN_00472688(newX, newY, newZ, (u64)ped);
+  CPlaceable_SetPosn(newX, newY, newZ, (u64)ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002180f0);
@@ -1858,7 +1858,7 @@ void SetPedPosToTaskTarget(TaskPed* ped)
     targetWorldPos[2] = m[2] * ox + m[6] * oy + m[10] * oz + m[14];
   }
 
-  FUN_00472688(targetWorldPos[0], targetWorldPos[1], targetWorldPos[2]);
+  CPlaceable_SetPosn(targetWorldPos[0], targetWorldPos[1], targetWorldPos[2]);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218298);
@@ -2727,7 +2727,7 @@ void UpdatePedSafePositions(TaskPed* ped) {
       bool useAltPos = ((entity->flags >> 10) & 1) != 0;
       if (result < 3) {
         u32* pos = useAltPos ? ped->safePos7D0 : ped->safePos7C0;
-        FUN_00472688(pos[0], pos[1], pos[2]);
+        CPlaceable_SetPosn(pos[0], pos[1], pos[2]);
         return;
       }
       if (!useAltPos) {
@@ -2738,7 +2738,7 @@ void UpdatePedSafePositions(TaskPed* ped) {
         ped->safePos7C0[3] = curPos[3];
         return;
       }
-      FUN_00472688(ped->safePos7D0[0], ped->safePos7D0[1], ped->safePos7D0[2]);
+      CPlaceable_SetPosn(ped->safePos7D0[0], ped->safePos7D0[1], ped->safePos7D0[2]);
       return;
     }
   }
@@ -2934,7 +2934,7 @@ void SetPedPositionToHandBone(TaskPed* ped) {
   u64 clump = GetAnimHierarchyFromSkinClump(ped->assocGroupId);
   s32 boneIdx = FUN_0024e880(clump, ped->handBoneInfo->handBoneId);
   f32* boneMatrix = (f32*)(FUN_0024e878(clump) + boneIdx * 0x40);
-  FUN_00472688(*(u32*)&boneMatrix[12], *(u32*)&boneMatrix[13],
+  CPlaceable_SetPosn(*(u32*)&boneMatrix[12], *(u32*)&boneMatrix[13],
                *(u32*)&ped->matrix[14], (u64)ped);
 }
 #else
@@ -3644,7 +3644,7 @@ u64 ScriptCmdCheckIntParamAndUpdateCond(u64 script)
 {
   ScriptCondState* state = (ScriptCondState*)script;
   CRunningScript_CollectParameters(script, (s32)script + 0x10, 1, 0x50def8);
-  bool cond = (D_004CD118 == ScriptParams);
+  bool cond = (CGame_currLevel == ScriptParams);
   if (state->notFlag != 0) {
     cond = !cond;
   }
@@ -4141,7 +4141,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c260);
 void FlushTaskStreamingAndQueue(u64 unused0, u64 unused1) {
   (void)unused0;
   (void)unused1;
-  FUN_003cba50(0);
+  CStreaming_LoadAllRequestedModels(0);
   s32 streamState = D_0048F4F8;
   if (streamState == 0) {
     FUN_00471458();
@@ -4335,15 +4335,15 @@ void ResetTaskSubsystemsAndTimers(u64 unused0, u64 unused1)
   D_00489F88 = 0;
   D_00489F80 = 1;
 
-  if (D_0048F3D0 == 0) {
-    FUN_00470fa8();
+  if (gpMenuPrefs == 0) {
+    MenuPrefs_Initialise();
   }
-  FUN_002af100(D_0048F3D0, 0);
+  FUN_002af100(gpMenuPrefs, 0);
 
-  if (D_0048F3D0 == 0) {
-    FUN_00470fa8();
+  if (gpMenuPrefs == 0) {
+    MenuPrefs_Initialise();
   }
-  FUN_002af660(D_0048F3D0, 0);
+  FUN_002af660(gpMenuPrefs, 0);
 
   FUN_00277d00(0x510480);
   D_00489F80 = 1;
@@ -4542,10 +4542,10 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
   }
 
   if (D_00486DE0 == 0 && D_0048748F == 0) {
-    if (D_0048F3D0 == 0) {
-      FUN_00470fa8(0);
+    if (gpMenuPrefs == 0) {
+      MenuPrefs_Initialise(0);
     }
-    if (FUN_002af108(D_0048F3D0) > 0xff) {
+    if (FUN_002af108(gpMenuPrefs) > 0xff) {
       return;
     }
   }
@@ -4553,11 +4553,11 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
   u64 overlayTex = FUN_0021dbf0(0);
   u32 fadeAlpha = (u32)D_0048748F;
   FUN_002bf1a8();
-  if (D_0048F3D0 == 0) {
-    FUN_00470fa8();
+  if (gpMenuPrefs == 0) {
+    MenuPrefs_Initialise();
   }
 
-  u32 camFade = FUN_002af108(D_0048F3D0);
+  u32 camFade = FUN_002af108(gpMenuPrefs);
   if (camFade > 0x100) {
     camFade = 0x100;
   }
@@ -5170,7 +5170,7 @@ void FUN_0021e590(u64 _a0, u64 _a1)
   u8 auStack_70 [16];
   u8 auStack_60 [16];
   
-  uVar2 = FUN_0021df78(D_004CD118);
+  uVar2 = FUN_0021df78(CGame_currLevel);
   uVar2 = FUN_0021dbf0(uVar2);
   lVar3 = FUN_0021cd20(0,0,0,0,0,0,0xff);
   if (lVar3 != 0) {
@@ -5399,7 +5399,7 @@ void FUN_0021ed88(u64 _a0, u64 _a1)
   FUN_0021e720();
   FUN_003ae820();
   if (D_00489F24 != 0) {
-    uVar1 = FUN_0021df78(D_004CD118);
+    uVar1 = FUN_0021df78(CGame_currLevel);
     FUN_0021dbf0(uVar1);
   }
   FUN_002f4960();
@@ -5649,10 +5649,10 @@ LAB_0021f570:
   iVar5 = 0xd2;
   if (iVar7 == 0x27) {
 LAB_0021f684:
-    if (D_0048F3D0 == 0) {
-      FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+      MenuPrefs_Initialise();
     }
-    lVar4 = MenuPrefs_GetWidescreen(D_0048F3D0);
+    lVar4 = MenuPrefs_GetWidescreen(gpMenuPrefs);
     if (lVar4 != 0) {
       iVar5 = 0xaa;
     }
@@ -5711,10 +5711,10 @@ void FUN_0021f7d8(u64 _a0, u64 _a1)
   if (lVar2 != 0) {
     uVar1 = CMenuManager_GetInstance();
     FUN_003b53f8(uVar1);
-    if (D_0048F3D0 == 0) {
-      FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+      MenuPrefs_Initialise();
     }
-    uVar3 = FUN_002af108(D_0048F3D0);
+    uVar3 = FUN_002af108(gpMenuPrefs);
     if ((s64)uVar3 < 0) {
       fVar6 = (f32)(s32)(uVar3 & 0xffffffff);
     }
@@ -9783,7 +9783,7 @@ void FUN_00226360(u64 param_1)
       fStack_158 = pfVar4[0xe] + fStack_168;
       fStack_160 = pfVar4[0xc] + fStack_170;
       fStack_15c = pfVar4[0xd] + fStack_16c;
-      FUN_00472688(fStack_160,fStack_15c,fStack_158,(u64)pfVar4);
+      CPlaceable_SetPosn(fStack_160,fStack_15c,fStack_158,(u64)pfVar4);
       fStack_120 = fStack_190 - *(f32 *)(iVar5 + 0x20);
       fStack_154 = pfVar4[0x53];
       fStack_140 = *(f32 *)(iVar5 + 0x20) - fStack_190;
@@ -10135,7 +10135,7 @@ void FUN_00227008(u32 * param_1)
     iVar2 = param_1[0x10a];
   }
   fVar4 = (f32)FUN_002277d8(iVar3);
-  FUN_00472688(*(f32 *)(iVar2 + 0x20) * fVar4 + *(f32 *)(iVar2 + 0x30),
+  CPlaceable_SetPosn(*(f32 *)(iVar2 + 0x20) * fVar4 + *(f32 *)(iVar2 + 0x30),
                *(f32 *)(iVar2 + 0x24) * fVar4 + *(f32 *)(iVar2 + 0x34),
                *(f32 *)(iVar2 + 0x28) * fVar4 + *(f32 *)(iVar2 + 0x38),param_1[0x109]);
   *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffffdffULL;
@@ -10203,7 +10203,7 @@ u32 FUN_00227448(u64 param_1)
   f32 uStack_28;
   u32 uStack_24;
   
-  lVar2 = FUN_003cba78(9);
+  lVar2 = CStreaming_HasModelLoaded(9);
   if (lVar2 != 0) {
     puVar3 = (u32 *)param_1;
     uStack_30 = *puVar3;
@@ -10263,7 +10263,7 @@ void FUN_00227560(u32 * param_1)
   if (lVar3 != 0) {
     CEntity_RegisterReference(lVar3,param_1 + 0x109);
   }
-  FUN_00472688(param_1[0x84],param_1[0x85],param_1[0x86],param_1[0x109]);
+  CPlaceable_SetPosn(param_1[0x84],param_1[0x85],param_1[0x86],param_1[0x109]);
   *(u8 *)(param_1[0x109] + 0x1dc) = 5;
   *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffffdffULL | 0x200
   ;
@@ -10571,7 +10571,7 @@ void FUN_00227e80(u32 * param_1)
     fVar6 = (f32)FUN_002277d8(iVar5);
     fVar7 = (f32)FUN_00227800(param_1[0x109]);
     fVar6 = fVar6 - fVar7;
-    FUN_00472688(*(f32 *)(iVar1 + 0x20) * fVar6 + *(f32 *)(iVar1 + 0x30),
+    CPlaceable_SetPosn(*(f32 *)(iVar1 + 0x20) * fVar6 + *(f32 *)(iVar1 + 0x30),
                  *(f32 *)(iVar1 + 0x24) * fVar6 + *(f32 *)(iVar1 + 0x34),
                  *(f32 *)(iVar1 + 0x28) * fVar6 + *(f32 *)(iVar1 + 0x38),param_1[0x109]);
     *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffffdffULL;

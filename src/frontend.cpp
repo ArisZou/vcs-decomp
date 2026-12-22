@@ -64,7 +64,7 @@ extern s32 D_0070F310;
 extern s32 D_0070F314;
 extern u8 D_0070F318;
 extern const char* D_0072A67C;
-extern void* D_0048F3D0;
+extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern void* D_0048F4F8;
 extern s32 D_00489F24;
 extern u8 D_00510480;
@@ -189,7 +189,7 @@ extern const char D_004BCCB8[];
 // External functions
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void FUN_00471458(void);
-void FUN_00470fa8(void);
+void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void* AllocMemory(s32 size) __asm__("FUN_002bd148");
@@ -689,20 +689,20 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
             self->m_unk7C = 1;
         }
         FUN_00189150();
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        s32 lang = FUN_002af270(D_0048F3D0);
+        s32 lang = FUN_002af270(gpMenuPrefs);
         self->m_unk80 = lang;
         if (lang == 9) {
-            if (D_0048F3D0 == NULL) {
-                FUN_00470fa8();
+            if (gpMenuPrefs == NULL) {
+                MenuPrefs_Initialise();
             }
-            if (FUN_002af330(D_0048F3D0) != 1) {
-                if (D_0048F3D0 == NULL) {
-                    FUN_00470fa8();
+            if (FUN_002af330(gpMenuPrefs) != 1) {
+                if (gpMenuPrefs == NULL) {
+                    MenuPrefs_Initialise();
                 }
-                FUN_002af278(D_0048F3D0, 0);
+                FUN_002af278(gpMenuPrefs, 0);
             }
         }
     }
@@ -751,10 +751,10 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b4b30);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CMenuManager_ShutDown(CMenuManager* self) {
     if (self->m_unk54 == 0) {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
-        if (FUN_002af668(D_0048F3D0) != 0) {
+        if (FUN_002af668(gpMenuPrefs) != 0) {
             CMenuManager_ReloadPages(self);
         }
         void* pad = GetPad(0);
@@ -820,10 +820,10 @@ void CMenuManager_Deactivate(CMenuManager* self) {
     FUN_002f4d68();
     FUN_002fa8c8(&DMAudio);
     if (self->m_unk80 == 9 && self->m_unk84 == 0) {
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        FUN_002af278(D_0048F3D0, static_cast<u8>(self->m_unk80));
+        FUN_002af278(gpMenuPrefs, static_cast<u8>(self->m_unk80));
     }
     FUN_002fa908(&DMAudio, static_cast<u8>(self->m_unk7C));
     FUN_0010e2c8(&D_004CDA08, static_cast<u8>(self->m_unk88));
@@ -1050,10 +1050,10 @@ INCLUDE_ASM("asm/nonmatchings/frontend", func_003B58B0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void* CMenuManager_GetMpPage(CMenuManager* self, u32 pageIndex) {
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
         pageIndex += 6;
     }
     if (pageIndex < (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin)) {
@@ -1095,10 +1095,10 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b5960);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outIdx) {
     char wideName[256];
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
         u32 nameLen = FUN_0045d680(name);
         u32 suffixLen = FUN_0045d680(D_004BC970);
         if (suffixLen < nameLen) {
@@ -1723,10 +1723,10 @@ void CMenuManager_ReloadPages(CMenuManager* self) {
     FUN_0021e160(1);
     FUN_0021e170(0, 0, 0, 0);
     FUN_0021e170(0, 0, 0, 0);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    FUN_002af670(D_0048F3D0, 0);
+    FUN_002af670(gpMenuPrefs, 0);
     CMenuManager_DestroyPages(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     CMenuManager_CreatePages(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     CMenuManager_ResetPageWidgets(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
@@ -2069,11 +2069,11 @@ s32 CMenuManager_SetPageLayout(CMenuManager* self, void* page) {
     if (idx < 0 || (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin) <= (u32)idx) {
         out = (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin);
     } else {
-        if (D_0048F3D0 == 0) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == 0) {
+            MenuPrefs_Initialise();
         }
         out = idx;
-        if (MenuPrefs_GetWidescreen(D_0048F3D0) != 0) {
+        if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
             out = idx + 6;
         }
     }

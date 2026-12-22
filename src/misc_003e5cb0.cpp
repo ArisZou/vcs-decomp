@@ -12,7 +12,7 @@ extern "C" {
     void FUN_0047ec58(void*, int);
     void FUN_0010cd28(void);
     void FUN_0010d138(void*, int);
-    void FUN_003cba50(int);
+    void CStreaming_LoadAllRequestedModels(int) __asm__("FUN_003cba50");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_003e5f68(u8*, u16*);
 }
@@ -30,7 +30,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003e5cb0", func_003E5CF0);
 extern "C" void FUN_003e5cf8(void) {
     u8* p = TheCamera;
     FUN_0010d138(p + 0x30, 0);
-    FUN_003cba50(0);
+    CStreaming_LoadAllRequestedModels(0);
 }
 
 extern "C" void FUN_003e5d28(int param_1, int param_2) {

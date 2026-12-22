@@ -57,7 +57,7 @@ extern "C" {
     extern f32 D_00711724;
     extern f32 D_004CD584;
     extern f32 D_0048A0F8[];
-    extern s32 D_00489F7C;
+    extern s32 CGame_currArea __asm__("D_00489F7C");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 
     extern s16 D_004CD64C;
@@ -355,7 +355,7 @@ void CWeather_Update(void) {
 
     CWeather_AddRain();
 
-    if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && D_00489F7C == 0) {
+    if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && CGame_currArea == 0) {
         if (!gGameState) {
             CGameState_Alloc();
         }
@@ -370,7 +370,7 @@ void CWeather_Update(void) {
         }
     }
 
-    if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && D_00489F7C == 0) {
+    if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && CGame_currArea == 0) {
         if (!gGameState) {
             CGameState_Alloc();
         }

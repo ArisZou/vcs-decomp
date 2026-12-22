@@ -18,11 +18,11 @@ extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern void* ms_pObjectPool __asm__("D_00487AA4");
 extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
-extern u32 D_00489F7C;
+extern u32 CGame_currArea __asm__("D_00489F7C");
 extern void* gTextObject __asm__("D_0048A2A0");
 extern CEmpireMgr* D_0048F050;
 extern void* TheHud __asm__("D_0048F374");
-extern void* D_0048F3D0;
+extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern CRadar* gRadar __asm__("D_0048F548");
 extern u8 D_0048F550[];
 extern s32 D_0049A730;
@@ -243,7 +243,7 @@ void StlPoolFree(void*, s32) __asm__("FUN_0046fcf0");
 void FUN_0046ffb8(void);
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
-void FUN_00470fa8(void);
+void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
 void* CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
@@ -561,10 +561,10 @@ void FUN_00110eb0(u8* radar) {
         D_004D3E6C = D_006F4504;
         *(f32*)(radar + 0x1AC8) = 256.0f;
     }
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af118(D_0048F3D0) != 1) {
+    if (FUN_002af118(gpMenuPrefs) != 1) {
         if (TheHud == NULL) {
             CHud_Alloc();
         }
@@ -1300,7 +1300,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                 pos.z += CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]
                              ->GetColModel()->m_boundBox.m_vecMax.z * 1.2f + 2.5f;
                 u32 col = (trace->m_nColor == 0) ? D_0049A810 : D_0049A818;
-                u32 markerType = (D_00489F7C != 0) ? 2 : 1;
+                u32 markerType = (CGame_currArea != 0) ? 2 : 1;
                 FUN_0016c4b0(2.5f, 0.2f, 0.0f, markerId, markerType, &pos,
                              static_cast<u8>(col), static_cast<u8>(col >> 8),
                              static_cast<u8>(col >> 16), radar->m_nRadarAlpha,
@@ -1320,8 +1320,8 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                 }
             }
             if (display == 3 || display == 1) {
-                f32 height = (D_00489F7C == 0) ? 1.5f : 0.5f;
-                f32 heightOffset = (D_00489F7C == 0) ? 1.0f : 0.8f;
+                f32 height = (CGame_currArea == 0) ? 1.5f : 0.5f;
+                f32 heightOffset = (CGame_currArea == 0) ? 1.0f : 0.8f;
                 CVectorPad pos = entity->GetPosition();
                 pos.z += height + heightOffset;
                 u32 col = (trace->m_nColor == 0) ? D_0049A810 : D_0049A818;
@@ -1337,7 +1337,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                             CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]
                                 ->GetColModel()->m_boundBox.m_vecMax.z * 1.2f + height;
                 }
-                u32 markerType = (D_00489F7C != 0) ? 2 : 1;
+                u32 markerType = (CGame_currArea != 0) ? 2 : 1;
                 FUN_0016c4b0(height, 0.2f, 0.0f, markerId, markerType, &pos,
                              static_cast<u8>(col), static_cast<u8>(col >> 8),
                              static_cast<u8>(col >> 16), radar->m_nRadarAlpha,
@@ -1369,17 +1369,17 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                 }
             }
             if (display == 3 || display == 1) {
-                f32 height = (D_00489F7C == 0) ? 1.0f : 0.5f;
+                f32 height = (CGame_currArea == 0) ? 1.0f : 0.5f;
                 CVectorPad pos = object->GetPosition();
                 pos.z += CModelInfo::ms_modelInfoPtrs[object->m_nModelIndex]
                              ->GetColModel()->m_boundBox.m_vecMax.z + height;
-                if (D_00489F7C == 0) {
+                if (CGame_currArea == 0) {
                     pos.z += 0.5f;
                 }
                 s32 colorIdx = trace->m_nColor;
                 u32 col = (colorIdx == 0) ? D_0049A810
                                           : (colorIdx == 2 ? D_0049A818 : D_0049A820);
-                u32 markerType = (D_00489F7C != 0) ? 2 : 1;
+                u32 markerType = (CGame_currArea != 0) ? 2 : 1;
                 FUN_0016c4b0(height, 0.2f, 0.0f, markerId, markerType, &pos,
                              static_cast<u8>(col), static_cast<u8>(col >> 8),
                              static_cast<u8>(col >> 16), radar->m_nRadarAlpha,
@@ -1446,10 +1446,10 @@ void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) {
     if (radar->m_bFrontendOpen != 0) {
         f32 scale = radar->m_fMapZoom * 0.56f;
         f32 dx = in[0] - (-0.42561f);
-        if (D_0048F3D0 == NULL) {
-            FUN_00470fa8();
+        if (gpMenuPrefs == NULL) {
+            MenuPrefs_Initialise();
         }
-        if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
+        if (MenuPrefs_GetWidescreen(gpMenuPrefs) == 0) {
             dx *= 1.3333334f;
         }
         out[0] = (radar->m_fMapCentreX - 240.0f) + 240.0f + dx * scale;
@@ -1487,10 +1487,10 @@ void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) {
 
 void CRadar_TransformScreenPointToRadarSpace(CRadar* radar, f32* out, f32* in) {
     f32 scale = radar->m_fMapZoom * 0.56f;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) == 0) {
         scale *= 1.3333334f;
     }
     out[0] = (in[0] - ((radar->m_fMapCentreX - 240.0f) + 240.0f)) / scale + (-0.42561f);
@@ -1917,10 +1917,10 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_001156a8);
 void CRadar_ShowRadarTraceWithHeight(CRadar* radar, f32 x, f32 y, u32 size, u8 r, u8 g, u8 b, u8 a, u8 mode) {
     u32 w = FloatToInt(static_cast<f32>(size) * 0.85f);
     f32 heightF = static_cast<f32>(size) * 0.85f;
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    if (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) {
+    if (MenuPrefs_GetWidescreen(gpMenuPrefs) == 0) {
         heightF *= 1.3333334f;
     }
     u32 h = FloatToInt(heightF);
@@ -2503,8 +2503,8 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
 
         f32 barX = screenPt[0] + 8.0f;
         f32 barY = screenPt[1] - 2.0f;
-        if (D_0048F3D0 == NULL) { FUN_00470fa8(); }
-        f32 barW = (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) ? 4.0f : 3.0f;
+        if (gpMenuPrefs == NULL) { MenuPrefs_Initialise(); }
+        f32 barW = (MenuPrefs_GetWidescreen(gpMenuPrefs) == 0) ? 4.0f : 3.0f;
         CRect rect;
         CRGBA rectCol;
         CRect_Init(barX - 1.0f, barY + 9.0f, barX + barW + 1.0f, barY - 9.0f, &rect);
@@ -2526,8 +2526,8 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
             CRadar_DrawEmpireSiteIcon(radar, screenPt, iconCol.color32);
         }
         if (showCursor != 0) {
-            if (D_0048F3D0 == NULL) { FUN_00470fa8(); }
-            f32 tol = (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) ? 16.0f : 12.0f;
+            if (gpMenuPrefs == NULL) { MenuPrefs_Initialise(); }
+            f32 tol = (MenuPrefs_GetWidescreen(gpMenuPrefs) == 0) ? 16.0f : 12.0f;
             if (screenPt[0] >= x - tol && screenPt[0] <= x + tol &&
                 screenPt[1] >= y - 12.0f && screenPt[1] <= y + 12.0f) {
                 hx = screenPt[0];
@@ -2543,9 +2543,9 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         CRGBA boxCol;
         CRGBA textCol;
         SetRGBA(&boxCol, 0xFF, 0x8B, 0xC2, 0xB4);
-        if (D_0048F3D0 == NULL) { FUN_00470fa8(); }
-        f32 tol = (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) ? 16.0f : 12.0f;
-        f32 w4 = (MenuPrefs_GetWidescreen(D_0048F3D0) == 0) ? 5.3333335f : 4.0f;
+        if (gpMenuPrefs == NULL) { MenuPrefs_Initialise(); }
+        f32 tol = (MenuPrefs_GetWidescreen(gpMenuPrefs) == 0) ? 16.0f : 12.0f;
+        f32 w4 = (MenuPrefs_GetWidescreen(gpMenuPrefs) == 0) ? 5.3333335f : 4.0f;
         CRect rect;
         CRect_Init(hx - tol - 4.0f, hy - 16.0f, hx - tol, hy - 8.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);

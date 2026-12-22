@@ -133,8 +133,8 @@ extern "C" {
     extern f32 D_00487E50;
     extern CVectorPad D_00514A20;
     extern s32 D_00514A30;
-    extern void* D_0048F3D0;
-    extern s32 D_00489F7C;
+    extern void* gpMenuPrefs __asm__("D_0048F3D0");
+    extern s32 CGame_currArea __asm__("D_00489F7C");
     extern f32 D_00487E54;
     extern s32 D_00487E58;
     extern f32 D_00487E08;
@@ -191,7 +191,7 @@ extern "C" {
     s32 FUN_00286a20(void*);
     f32 FUN_00449d60(f32);
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
     void FUN_004792c0(void*);
     void FUN_002a5590(CCam*, const CVector*);
@@ -1188,10 +1188,10 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     CWorld_pIgnoreEntity = NULL;
     FUN_0044a3c0(FOV * 0.008726647f);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    MenuPrefs_GetWidescreen(D_0048F3D0);
+    MenuPrefs_GetWidescreen(gpMenuPrefs);
     TheCamera.m_bCamDirectlyBehind = 0;
     TheCamera.m_bCamDirectlyInFront = 0;
     FUN_004792c0(this);
@@ -1220,7 +1220,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         return;
     }
 
-    if (D_00489F7C != 0 && D_00489F7C != 4) {
+    if (CGame_currArea != 0 && CGame_currArea != 4) {
         FUN_0018f3b0(0.3f, D_0051E490);
         FUN_0018f400(1000.0f, D_0051E490);
     }
@@ -1295,8 +1295,8 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
 
     s32 areaIndex = 0;
-    if (D_00489F7C != 0) {
-        areaIndex = (D_00489F7C != 4) ? 1 : 0;
+    if (CGame_currArea != 0) {
+        areaIndex = (CGame_currArea != 4) ? 1 : 0;
     }
     tFollowPedCamTuning* tuning = &D_00487B30[areaIndex];
 
@@ -1709,10 +1709,10 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     CWorld_pIgnoreEntity = NULL;
     FUN_0044a3c0(FOV * 0.008726647f);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    MenuPrefs_GetWidescreen(D_0048F3D0);
+    MenuPrefs_GetWidescreen(gpMenuPrefs);
     FUN_0018f448(D_0051E490);
     FUN_004792c0(this);
     FUN_002a5590(this, reinterpret_cast<const CVector*>(&CameraTarget));
@@ -1730,7 +1730,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     TheCamera.m_bCamDirectlyInFront = 0;
     ResetStatics = 0;
 
-    if (D_00489F7C != 0 && D_00489F7C != 4) {
+    if (CGame_currArea != 0 && CGame_currArea != 4) {
         FUN_0018f3b0(0.3f, D_0051E490);
         FUN_0018f400(1000.0f, D_0051E490);
     }
@@ -2324,10 +2324,10 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     CWorld_pIgnoreEntity = NULL;
 
     f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
-    if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == NULL) {
+        MenuPrefs_Initialise();
     }
-    MenuPrefs_GetWidescreen(D_0048F3D0);
+    MenuPrefs_GetWidescreen(gpMenuPrefs);
     f32 radiusCoeff = tanHalfFov * 1.1f * D_00487488;
     f32 nearClip = FUN_0018f448(D_0051E490);
     CVectorPad probe;

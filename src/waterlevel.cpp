@@ -123,7 +123,7 @@ extern "C" {
     void* FUN_002bd178(s32 size);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves);
     void FUN_0026f1a8(f32 x, f32 y, CVectorPad* outNormal);
-    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, void* phys);
     void FUN_0024a150(CVectorPad* outPos);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");

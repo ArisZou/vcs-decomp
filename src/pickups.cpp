@@ -212,7 +212,7 @@ extern "C" {
     extern u32 D_004CD314;
     extern u8 D_006EE250;
 
-    void FUN_00472688(f32 x, f32 y, f32 z, CEntity* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, CEntity* ent) __asm__("FUN_00472688");
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void SetFrictionMoveSpeed(CEntity* ent, CVectorPad* speed) __asm__("FUN_003562c0");
     void UpdateRwFrame(CEntity* ent) __asm__("FUN_003c3208");
@@ -220,7 +220,7 @@ extern "C" {
     s32 FUN_003c5ea0(f32 x, f32 y, f32 z, f32 radius, void* veh);
     void PlayFrontEndSound(void* audio, s32 sound, s32 arg3) __asm__("FUN_002fa808");
     s32 FUN_002a9e08(void);
-    s32 FUN_003cba78(u16 model);
+    s32 CStreaming_HasModelLoaded(u16 model) __asm__("FUN_003cba78");
     void FUN_002cdfb0(void* weaponSlot);
     void CHud_Alloc(s32 arg) __asm__("FUN_00470cf8");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
@@ -722,7 +722,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                         if (info->m_nWeaponSlot == curInfo->m_nWeaponSlot &&
                             FindPlayerPed()->m_Weapons[slot].m_nAmmoTotal <= 0) {
                             canPickUp = true;
-                        } else if (FUN_003cba78(pickup->m_pObject->m_nModelIndex) == 0) {
+                        } else if (CStreaming_HasModelLoaded(pickup->m_pObject->m_nModelIndex) == 0) {
                             canPickUp = false;
                         } else if (curWeapon == 0) {
                             CPed* player = FindPlayerPed();

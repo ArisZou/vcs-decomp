@@ -116,11 +116,11 @@ extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern void* ms_pObjectPool __asm__("D_00487AA4");
 extern void* TheZones __asm__("D_00488C60");
-extern s32 D_0048F3D0;
+extern s32 gpMenuPrefs __asm__("D_0048F3D0");
 
 extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
-extern s32 D_004CD118;
+extern s32 CGame_currLevel __asm__("D_004CD118");
 extern s32 m_CodePause __asm__("D_004CD11C");
 extern u32 D_004CD980[];
 
@@ -317,8 +317,8 @@ void FUN_003bbd68(f32, void*, s32, void*);
 void FUN_003bc028(void*, s32, s16, s16);
 void FUN_003bc148(void*, s32, void*);
 void FUN_003bc778(void*);
-void FUN_003cba50(s32);
-s32 FUN_003cba78(void*);
+void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
+s32 CStreaming_HasModelLoaded(void*) __asm__("FUN_003cba78");
 u32 FUN_003cbaf8(s32);
 void* FUN_003cbb20(s32);
 void FUN_003cbbe8(s32, s32);
@@ -352,7 +352,7 @@ s32 FUN_0046ced8(const char*);
 s32 FUN_0046d1b0(const char*, s32, s32, void*);
 s32 FUN_0046d348(void);
 s32 FUN_0046d398(const char*);
-void FUN_00470fa8(void);
+void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void FUN_004716a8(void*);
 void FUN_00471740(void*, s32);
@@ -1474,7 +1474,7 @@ void UpdateZoneStreaming(f32* pos) {
             ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
             if (slot != NULL && FUN_0010d598(i) != 0) {
                 void* p = FUN_003cbb20(i);
-                if (FUN_003cba78(p) == 0) {
+                if (CStreaming_HasModelLoaded(p) == 0) {
                     f32* rect = (f32*)GetZoneStreamRect(i);
                     f32 x = pos[0];
                     f32 y = pos[1];
@@ -1488,7 +1488,7 @@ void UpdateZoneStreaming(f32* pos) {
         D_004CD9F0 = 0;
         if (found) {
             FUN_002f4ca8();
-            FUN_003cba50(1);
+            CStreaming_LoadAllRequestedModels(1);
             FUN_0025cc80();
             FUN_002f4cc0();
         }
@@ -1529,11 +1529,11 @@ s32 FUN_0010d438(s32 param_1) {
 
 #ifdef NON_MATCHING
 s32 IsPosInCurrentZone(void* pos) {
-    return FUN_003679d8(TheZones, pos) == D_004CD118;
+    return FUN_003679d8(TheZones, pos) == CGame_currLevel;
 }
 #else
 s32 FUN_0010d458(void* param_1) {
-    return FUN_003679d8(TheZones, param_1) == D_004CD118;
+    return FUN_003679d8(TheZones, param_1) == CGame_currLevel;
 }
 #endif
 
@@ -1581,7 +1581,7 @@ s32 IsZoneSlotActive(s32 zoneIndex) {
         if (zoneIndex < 0x18) {
             return 1;
         }
-        return zoneIndex == D_004CD118 + 0x17;
+        return zoneIndex == CGame_currLevel + 0x17;
     }
     return 0;
 }
@@ -1591,7 +1591,7 @@ s32 FUN_0010d598(s32 param_1) {
         if (param_1 < 0x18) {
             return 1;
         }
-        return param_1 == D_004CD118 + 0x17;
+        return param_1 == CGame_currLevel + 0x17;
     }
     return 0;
 }
@@ -2049,10 +2049,10 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010df98);
 #ifdef NON_MATCHING
 void SetChannelPan(SfxDriverState* driver, s32 channel, u32 pan) {
     (void)driver;
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    if (FUN_002af450(D_0048F3D0) != 0) {
+    if (FUN_002af450(gpMenuPrefs) != 0) {
         pan = 0x3f;
     }
     if (pan > 0x7e) {

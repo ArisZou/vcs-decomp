@@ -574,7 +574,7 @@ extern "C" {
     extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
-    extern u8* D_0048741C;
+    extern u8* CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern void* D_0048F4F8;
 
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, void* params) __asm__("FUN_00254b90");
@@ -591,7 +591,7 @@ extern "C" {
     s32 FUN_001a7c50(const char* name, s32* outModelId);
     void FUN_003da510(CVectorPad* out, void* base, s16 idx);
     s32 FUN_003da5e8(void* base, s16 node, s32 dir, u16* outNode);
-    s32 FUN_003cba78(s32 model);
+    s32 CStreaming_HasModelLoaded(s32 model) __asm__("FUN_003cba78");
     s32 FUN_00241a80(void* worldStream, s32 model, s32 arg);
     void FUN_00471458(void);
     s32 FUN_002419f8(void* p);
@@ -608,7 +608,7 @@ extern "C" {
     void FUN_00472de0(void* list, void* node);
     void FUN_002f4d30(void);
     void FUN_002f4960(void);
-    void FUN_003cba50(s32 a);
+    void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void* FUN_002f4ea8(void);
     void FUN_00128d38(s32 arg0, s32 arg1);
 
@@ -871,7 +871,7 @@ extern "C" {
         if (offset == 0) {
             str = NULL;
         } else {
-            str = (char*)(D_0048741C + offset);
+            str = (char*)(CTheScripts_ScriptSpace + offset);
         }
         if (*str != '\0') {
             u8 i = 0;
@@ -933,7 +933,7 @@ extern "C" {
         if (offset == 0) {
             name = NULL;
         } else {
-            name = (char*)(D_0048741C + offset);
+            name = (char*)(CTheScripts_ScriptSpace + offset);
         }
         FUN_001a7c50(name, &model);
         if (script->m_bIsMissionScript != 0) {
@@ -960,7 +960,7 @@ extern "C" {
             model = D_0072A990[-model].index;
         }
         bool loaded = false;
-        if (FUN_003cba78(model) != 0) {
+        if (CStreaming_HasModelLoaded(model) != 0) {
             loaded = true;
         } else {
             if (D_0048F4F8 == NULL) {
@@ -982,7 +982,7 @@ extern "C" {
 
     s32 FUN_0012bfc0(void) {
         FUN_002f4d30();
-        FUN_003cba50(0);
+        CStreaming_LoadAllRequestedModels(0);
         FUN_002f4960();
         return 0;
     }

@@ -50,10 +50,10 @@ static inline void UpdateCompareFlag(u8* script, bool flag) {
 
 extern "C" {
     extern s32 D_004819E8;
-    extern s16 D_00486468;
+    extern s16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u8* D_0048646C;
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
-    extern u8* D_0048741C;
+    extern u8* CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern u8* D_00487420;
     extern s32 D_00487430;
     extern u32 D_00487434;
@@ -86,7 +86,7 @@ extern "C" {
     extern s32 D_0048A96C;
     extern s32 D_0048A974;
     extern u8* TheHud __asm__("D_0048F374");
-    extern s32 D_0048F3D0;
+    extern s32 gpMenuPrefs __asm__("D_0048F3D0");
     extern u8* gRadar __asm__("D_0048F548");
     extern u32 D_00490528[];
     extern char D_004AE6C0[];
@@ -277,12 +277,12 @@ extern "C" {
     void FUN_0045d568(void*, void*);
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
-    void FUN_00470fa8(void);
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     void* CPedPool_GetAt(CPool*, s32) __asm__("FUN_00471788");
     void* CVehiclePool_GetAt(CPool*, s32) __asm__("FUN_004717d0");
     void* CObjectPool_GetAt(CPool*, s32) __asm__("FUN_00471818");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
-    void FUN_00472688(f32, f32, f32, void*);
+    void CPlaceable_SetPosn(f32, f32, f32, void*) __asm__("FUN_00472688");
     void* CWorld_GetSector(s32, s32) __asm__("FUN_00472698");
     s32 FUN_00478980(CPool*, void*);
     s32 FUN_004789a0(CPool*, void*);
@@ -1051,7 +1051,7 @@ struct RunningScriptView {
 void CheckMissionSkip(u8* scriptRaw) __asm__("FUN_00258c18");
 void CheckMissionSkip(u8* scriptRaw) {
     RunningScriptView* script = (RunningScriptView*)scriptRaw;
-    if (script->m_bFlag20D != 0 && D_004CD3D4 != 0 && *(s32*)(D_0048741C + D_004CD3D4) == 1) {
+    if (script->m_bFlag20D != 0 && D_004CD3D4 != 0 && *(s32*)(CTheScripts_ScriptSpace + D_004CD3D4) == 1) {
         u8* playerEntry = gPlayers + (u8)PlayerInFocus * 100;
         if (FUN_0024a650(playerEntry) != 0 || FUN_0024a660(playerEntry) != 0) {
             u16 stackDepth = script->m_nSP;
@@ -1062,7 +1062,7 @@ void CheckMissionSkip(u8* scriptRaw) {
             FUN_00256180(scriptRaw);
             script->m_nField1FC = 0;
             FUN_003af468();
-            *(u32*)(D_0048741C + D_004CD3D4) = 0;
+            *(u32*)(CTheScripts_ScriptSpace + D_004CD3D4) = 0;
             script->m_bFlag20E = 1;
             script->m_nField200 = 0;
         }
@@ -1489,7 +1489,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00259af8);
 #ifdef NON_MATCHING
 void FUN_00259f70(u8* buf, s32* size) {
     s32 numScripts = 0;
-    u32 scriptSpaceSize = *(u32*)(D_0048741C + 3);
+    u32 scriptSpaceSize = *(u32*)(CTheScripts_ScriptSpace + 3);
     for (u32* s = D_004CD3C4; s != NULL; s = (u32*)*s) {
         numScripts++;
     }
@@ -1503,7 +1503,7 @@ void FUN_00259f70(u8* buf, s32* size) {
     *(u32*)(buf + 8) = scriptSpaceSize;
     u8* dst = buf + 0xC;
     for (u32 i = 0; i < scriptSpaceSize; i++) {
-        *dst++ = D_0048741C[i];
+        *dst++ = CTheScripts_ScriptSpace[i];
     }
     u32* dst32 = (u32*)dst;
     dst32[0] = 0x6B8;
@@ -1583,12 +1583,12 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00259f70);
 s32 FUN_0025a348(u8* buf) {
     u32 size = *(u32*)(buf + 8);
     u8* src = buf + 0xC;
-    if (D_0048741C[0] == src[0] && D_0048741C[4] == src[4]) {
+    if (CTheScripts_ScriptSpace[0] == src[0] && CTheScripts_ScriptSpace[4] == src[4]) {
         for (u32 i = 0; i < size; i += 4, src += 4) {
             if (i < 8 || FUN_00255188(i) != -1) {
-                *(u32*)(D_0048741C + i) = *(u32*)src;
+                *(u32*)(CTheScripts_ScriptSpace + i) = *(u32*)src;
             } else {
-                ZeroMemory(D_0048741C + i, 0, 4);
+                ZeroMemory(CTheScripts_ScriptSpace + i, 0, 4);
             }
         }
         return 1;
@@ -1909,7 +1909,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b1f8);
 
 #ifdef NON_MATCHING
 void FUN_0025b260(void) {
-    u8* space = D_0048741C;
+    u8* space = CTheScripts_ScriptSpace;
     s32 offset = *(s32*)(space + 3) + 0xC;
     D_00487420 = space + offset;
     D_004CD3CC = *(s32*)(space + *(s32*)(space + 3) + 8);
@@ -1940,7 +1940,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b380);
 
 #ifdef NON_MATCHING
 void FUN_0025b420(void) {
-    u8* space = D_0048741C;
+    u8* space = CTheScripts_ScriptSpace;
     s32 offset = *(s32*)(space + *(s32*)(space + 3) + 3);
     D_004CD404 = *(u16*)(space + offset + 8);
     D_004CD406 = *(u16*)(space + offset + 10);
@@ -2176,7 +2176,7 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
     CStreaming_RequestModel(m0, 4, 0);
     f32* obj0 = (f32*)FUN_00130f40(FUN_00131380(0x1F0), m0, 0);
     *(u8*)(obj0 + 0x77) = 2;
-    FUN_00472688(pos[0], pos[1], pos[2], obj0);
+    CPlaceable_SetPosn(pos[0], pos[1], pos[2], obj0);
     {
         f32 px = obj0[12], py = obj0[13], pz = obj0[14];
         f32 cx = GameCos(0.0f), sx = GameSin(0.0f);
@@ -2210,7 +2210,7 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
     CStreaming_RequestModel(m1, 4, 0);
     f32* obj1 = (f32*)FUN_00130f40(FUN_00131380(0x1F0), m1, 0);
     *(u8*)(obj1 + 0x77) = 2;
-    FUN_00472688(pos[0] + ns * 5.64f, pos[1] + c * 5.64f, pos[2] + 5.168f, obj1);
+    CPlaceable_SetPosn(pos[0] + ns * 5.64f, pos[1] + c * 5.64f, pos[2] + 5.168f, obj1);
     {
         f32 px = obj1[12], py = obj1[13], pz = obj1[14];
         f32 cx = GameCos(0.0f), sx = GameSin(0.0f);
@@ -2244,7 +2244,7 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
     CStreaming_RequestModel(m2, 4, 0);
     f32* obj2 = (f32*)FUN_00130f40(FUN_00131380(0x1F0), m2, 0);
     *(u8*)(obj2 + 0x77) = 2;
-    FUN_00472688(pos[0] + ns * -5.64f, pos[1] + c * -5.64f, pos[2] + 5.168f, obj2);
+    CPlaceable_SetPosn(pos[0] + ns * -5.64f, pos[1] + c * -5.64f, pos[2] + 5.168f, obj2);
     {
         f32 px = obj2[12], py = obj2[13], pz = obj2[14];
         f32 cx = GameCos(0.0f), sx = GameSin(0.0f);
@@ -3266,10 +3266,10 @@ void FUN_0025f570(u8* crane) {
             }
             if (FUN_00260a90(*(f32*)(crane + 0x28), *(f32*)(crane + 0x30), hz, 1.0f, crane) != 0 &&
                 *(u32*)(crane + 0x70) < m_snTimeInMilliseconds) {
-                D_00486468++;
-                if (D_00486468 == -1) {
+                ms_nCurrentScanCode++;
+                if (ms_nCurrentScanCode == -1) {
                     CWorld_ClearScanCodes();
-                    D_00486468 = 1;
+                    ms_nCurrentScanCode = 1;
                 }
                 s32 minX = (s32)(*(f32*)(crane + 0x08) * 0.0125f + 30.0f);
                 s32 maxX = (s32)(*(f32*)(crane + 0x0C) * 0.0125f + 30.0f);
@@ -3528,8 +3528,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260398);
 void FUN_00260610(u8* crane, s32* ptrList) {
     for (s32* node = (s32*)*ptrList; node != NULL; node = (s32*)node[2]) {
         u8* veh = (u8*)node[0];
-        if (*(s16*)(veh + 0x54) != D_00486468) {
-            *(s16*)(veh + 0x54) = D_00486468;
+        if (*(s16*)(veh + 0x54) != ms_nCurrentScanCode) {
+            *(s16*)(veh + 0x54) = ms_nCurrentScanCode;
             f32 vx = *(f32*)(veh + 0x30);
             f32 vy = *(f32*)(veh + 0x34);
             if (vx > *(f32*)(crane + 0x08) && vx < *(f32*)(crane + 0x0C) &&
@@ -4201,10 +4201,10 @@ f32 FUN_00262578(u8* font) {
 __asm__(".balign 8\n");
 
 f32 FUN_00262580(void) {
-    if (D_0048F3D0 == 0) {
-        FUN_00470fa8();
+    if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
     }
-    return MenuPrefs_GetWidescreen(D_0048F3D0) == 0 ? 1.0f : 0.75f;
+    return MenuPrefs_GetWidescreen(gpMenuPrefs) == 0 ? 1.0f : 0.75f;
 }
 __asm__(".balign 8\n");
 

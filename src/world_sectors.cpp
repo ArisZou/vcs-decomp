@@ -600,7 +600,7 @@ extern "C" {
     extern char D_004ADB80[];
 
     extern f32 D_006F4508;
-    extern s32 D_004CD118;
+    extern s32 CGame_currLevel __asm__("D_004CD118");
     extern CTheZones* TheZones __asm__("D_00488C60");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 
@@ -1382,8 +1382,8 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c0d0);
 // Updates the streaming focus cell from the camera/world position.
 void WorldSectors_UpdateFocus(void* p, CVector4* pos) {
     WorldSectors* ws = static_cast<WorldSectors*>(p);
-    if (ws->m_nLevel != D_004CD118) {
-        WorldSectors_LoadLevel(p, D_004CD118, 0);
+    if (ws->m_nLevel != CGame_currLevel) {
+        WorldSectors_LoadLevel(p, CGame_currLevel, 0);
     }
 
     s32 rowInt = (s32)((pos->y + 2000.0f) * 0.009237875f);
@@ -4175,7 +4175,7 @@ void WorldSectors_GridToWorld(f32 gridX, f32 gridY, CVector4* out) {
     if (gGameState->m_nState != 2) {
         z = 0.0f;
     }
-    if (D_004CD118 == 3) {
+    if (CGame_currLevel == 3) {
         z = -230.0f;
     }
     f32 parity = static_cast<f32>(static_cast<s32>(gridY) & 1);

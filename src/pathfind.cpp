@@ -10,7 +10,7 @@ static inline f32 sqrtf(f32 x) {
 }
 
 extern "C" {
-extern s32 D_00489F7C;
+extern s32 CGame_currArea __asm__("D_00489F7C");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 D_00487498[];
 extern u8 D_00478B30 __asm__("FUN_00478b30");
@@ -535,7 +535,7 @@ s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32
                 u32 sr1 = D_00487498[(gThePaths->m_pathNodes[node1Idx].m_flags >> 12) & 3];
                 u32 sr2 = D_00487498[(gThePaths->m_pathNodes[node2Idx].m_flags >> 12) & 3];
                 u32 spawnRate = sr1 < sr2 ? sr2 : sr1;
-                if (D_00489F7C == 4) {
+                if (CGame_currArea == 4) {
                     spawnRate = 9;
                 } else if (bLowSpawnRate != 0) {
                     spawnRate = 12;
@@ -765,7 +765,7 @@ s32 RecordNodesInSquare(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 typ
                         bWaterPath == 2) {
                         CPathNode* node = &paths->m_pathNodes[nodeId];
                         f32 nz = node->GetZ();
-                        if ((D_00489F7C == 4 && nz < -50.0f) || nz > -50.0f) {
+                        if ((CGame_currArea == 4 && nz < -50.0f) || nz > -50.0f) {
                             f32 dx = pos->x - node->GetX();
                             f32 dy = pos->y - node->GetY();
                             if (dx < 0.0f) dx = -dx;

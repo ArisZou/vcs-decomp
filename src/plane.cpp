@@ -59,7 +59,7 @@ extern s32 D_0048A230;
 extern s32 D_0048A228;
 extern u32 D_0048A22C;
 extern s32 D_004CD664;
-extern s32 D_00489F7C;
+extern s32 CGame_currArea __asm__("D_00489F7C");
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern char D_004C2B78[];
 extern s32 gPlayers[] __asm__("D_004E4910");
@@ -119,7 +119,7 @@ struct CPlaneLinkListOwner {
 
 extern CPlaneLinkListOwner* D_0048A298;
 
-extern u16 D_00486468;
+extern u16 ms_nCurrentScanCode __asm__("D_00486468");
 
 extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -171,7 +171,7 @@ extern "C" {
     void SetModelTxdIsDeletable(s32 model) __asm__("FUN_003cbee0");
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     CVehicle* ConstructEmpireAircraft(void* mem, s32 id, u8 createdBy) __asm__("FUN_002e62e8");
-    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void SetVehicleMatrixHeading(f32 angle, CMatrix* mat) __asm__("FUN_003f2918");
     f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
@@ -1661,11 +1661,11 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
         rayEnd.y = outTarget->y + targetOffset.y;
         rayEnd.z = outTarget->z + targetOffset.z;
 
-        if (D_00486468 < 0xFFFF) {
-            D_00486468++;
+        if (ms_nCurrentScanCode < 0xFFFF) {
+            ms_nCurrentScanCode++;
         } else {
             CWorld_ClearScanCodes();
-            D_00486468 = 1;
+            ms_nCurrentScanCode = 1;
         }
         colSphere.Set(15.0f, *outPos, 0, 0);
         if (CWorld_GetIsLineOfSightClear(outPos, &rayEnd, 1, 0, 0, 0, 0, 0) == 0) {
@@ -1751,7 +1751,7 @@ void CPlane::UpdatePlanes(void) {
 
     s32 numPlanes = CountFlyingVehicles();
     if (D_0048A228 == 0) {
-        if (D_00489F7C != 0 || numPlanes >= 5 || IsCameraInPlaneNoSpawnZone()) {
+        if (CGame_currArea != 0 || numPlanes >= 5 || IsCameraInPlaneNoSpawnZone()) {
             D_0048A22C = CTimer::GetTimeInMilliseconds();
             return;
         }

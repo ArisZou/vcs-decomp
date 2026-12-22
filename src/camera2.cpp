@@ -321,7 +321,7 @@ void FUN_0037c9c8(void*, s16);
 void FUN_0037dda0(void*, void*, s16, s16, s32);
 s32 FUN_0037e210(void*, s32);
 void InitPlaceableBase(CCamera* camera) __asm__("FUN_003a6070");
-void FUN_003cba50(s32);
+void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 s32 GetVehicleAppearance(void) __asm__("FUN_003e6938");
 s32 FUN_003e9930(CVehicle*, CPed*);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -467,7 +467,7 @@ void CCamera::ProcessFade(void) {
             m_fFLOATingFade = 0.0f;
         } else {
             m_fFLOATingFade -= (ms_fTimeStep * 0.02f * 255.0f) / m_fTimeToFadeOut;
-            FUN_003cba50(1);
+            CStreaming_LoadAllRequestedModels(1);
         }
         targetFade = 0.0f;
         reachedTarget = (m_fFLOATingFade <= 0.0f);

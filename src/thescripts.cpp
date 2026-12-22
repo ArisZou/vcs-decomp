@@ -118,7 +118,7 @@ extern "C" {
     extern CPool* ms_pVehiclePool __asm__("D_00487A98");
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern void* TheZones __asm__("D_00488C60");
-    extern s32 D_004CD118;
+    extern s32 CGame_currLevel __asm__("D_004CD118");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD330;
@@ -130,7 +130,7 @@ extern "C" {
     extern f32 D_0048A968;
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern s32 TheHud __asm__("D_0048F374");
-    extern s32 D_00489F7C;
+    extern s32 CGame_currArea __asm__("D_00489F7C");
     extern void* gTimeCycle __asm__("D_00486838");
     extern u8 D_0050AB75;
     extern f32 D_00489EC4;
@@ -260,7 +260,7 @@ extern "C" {
     void FUN_0027dd10(f32 a, f32 b, s32 c, f32 d, void* e, u8 r, u8 g, u8 b2, u8 a2, void* pos, u8 f, u8 g2);
     u8* GetWeaponInfoForType(s32 weapon) __asm__("FUN_00407120");
     void CStreaming_RequestModel(s32 model, s32 a, s32 b) __asm__("FUN_003cb900");
-    void FUN_003cba50(s32 a);
+    void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void FUN_003cbeb8(s32 model);
     void CPed_GiveWeapon(void* ped, s32 weapon, s32 ammo, s32 b) __asm__("FUN_001ffe90");
     void FUN_00258c18(void* script);
@@ -329,7 +329,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
             CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, p->m_nHandle));
             if (veh != NULL) {
                 s32 level = FUN_00367880(TheZones, &veh->m_matrix.pos);
-                if (level == 0) level = D_004CD118;
+                if (level == 0) level = CGame_currLevel;
                 if (FUN_0010d490(level) != 0) {
                     if (veh->m_bFlag43) {
                         veh->m_bFlag43 = 0;
@@ -354,7 +354,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
             CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, p->m_nHandle));
             if (ped != NULL) {
                 s32 level = FUN_00367880(TheZones, &ped->m_matrix.pos);
-                if (level == 0) level = D_004CD118;
+                if (level == 0) level = CGame_currLevel;
                 CEntity* attached = ped->m_attachedTo;
                 if (!ped->m_bFlag43) {
                     if ((attached == NULL || attached->m_bFlag43 || attached->m_bFlag11) &&
@@ -381,7 +381,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
             CObject* obj = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, p->m_nHandle));
             if (obj != NULL) {
                 s32 level = FUN_00367880(TheZones, &obj->m_matrix.pos);
-                if (level == 0) level = D_004CD118;
+                if (level == 0) level = CGame_currLevel;
                 if (FUN_0010d490(level) == 0) {
                     if (!obj->m_bFlag43 && !obj->m_bFlag11) {
                         obj->RemoveFromMovingList();
@@ -470,7 +470,7 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     FUN_0031f3d0(TheHud, 0);
     if (TheHud == 0) CHud_Alloc();
     FUN_0031f3d8(TheHud, 0);
-    if (D_00489F7C == 0 || bForce != 0) {
+    if (CGame_currArea == 0 || bForce != 0) {
         FUN_001ce6c8(gTimeCycle, 0);
     }
     for (u16 i = 0; i < 5; i++) {
@@ -687,7 +687,7 @@ bool FUN_00254738(CUpsideDownCarCheck* self, s32 carHandle) {
 }
 #endif
 
-extern s32 D_0048741C;
+extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
 extern u8 D_0050C140[];
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
 extern s32 D_0050DEFC[];
@@ -855,7 +855,7 @@ s32 CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count
     while (remaining != 0) {
         remaining--;
         u32 ip = *pIp;
-        u8* scriptSpace = (u8*)D_0048741C;
+        u8* scriptSpace = (u8*)CTheScripts_ScriptSpace;
         u8 type = scriptSpace[ip];
         *pIp = ip + 1;
         switch (type) {
@@ -912,7 +912,7 @@ s32 CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count
 }
 
 s32 CRunningScript_CollectNextParameterWithoutIncreasingPC(CRunningScript* script, u32 ip) {
-    u8* scriptSpace = (u8*)D_0048741C;
+    u8* scriptSpace = (u8*)CTheScripts_ScriptSpace;
     u8 type = scriptSpace[ip];
     u32 next = ip + 1;
     switch (type) {
@@ -976,17 +976,17 @@ void FUN_00254f70(void* script, u32* pIp, s16 count) {
 #ifdef NON_MATCHING
 s32 CRunningScript_GetScriptSpaceOffset(CRunningScript* script, s32 ptr) {
     (void)script;
-    return ptr - D_0048741C;
+    return ptr - CTheScripts_ScriptSpace;
 }
 #else
 s32 FUN_00254fe8(void* script, s32 ptr) {
-    return ptr - D_0048741C;
+    return ptr - CTheScripts_ScriptSpace;
 }
 #endif
 
 #ifdef NON_MATCHING
 void* GetPointerToScriptVariable(CRunningScript* script, u32* pIp) {
-    u8* scriptSpace = (u8*)D_0048741C;
+    u8* scriptSpace = (u8*)CTheScripts_ScriptSpace;
     u32 ip = *pIp;
     u8 type = scriptSpace[ip];
     *pIp = ip + 1;
@@ -1090,12 +1090,12 @@ void CTheScripts_Shutdown(void) {
         FUN_00179208();
         D_00487418 = -1;
     }
-    if (D_0048741C != 0) {
-        void* scriptSpace = reinterpret_cast<void*>(D_0048741C);
+    if (CTheScripts_ScriptSpace != 0) {
+        void* scriptSpace = reinterpret_cast<void*>(CTheScripts_ScriptSpace);
         HeapFree(GetMainHeap(), scriptSpace);
         D_004CD3D0 = 0;
         D_004CD3D4 = 0;
-        D_0048741C = 0;
+        CTheScripts_ScriptSpace = 0;
     }
 }
 #else
@@ -1135,7 +1135,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
     }
 
     D_004CD3E4 = 0;
-    if (D_0048741C != 0) {
+    if (CTheScripts_ScriptSpace != 0) {
         CTheScripts_Shutdown();
     }
     FUN_001790f0(D_004AE190);
@@ -1148,9 +1148,9 @@ s32 CTheScripts_Init(s32 bLoadData) {
     }
     s32 totalSize = D_004CD3D8 + D_004CD3DC;
     void* buf = HeapAlloc(GetMainHeap(), totalSize);
-    D_0048741C = reinterpret_cast<s32>(buf);
+    CTheScripts_ScriptSpace = reinterpret_cast<s32>(buf);
     ZeroMemory(buf, 0, D_004CD3D8 + D_004CD3DC);
-    FUN_001791a8(fd, reinterpret_cast<void*>(D_0048741C), D_004CD3D8);
+    FUN_001791a8(fd, reinterpret_cast<void*>(CTheScripts_ScriptSpace), D_004CD3D8);
     D_00487418 = fd;
     FUN_001790f0(D_004AE0A0);
     FUN_0025b260(0);
@@ -1326,7 +1326,7 @@ void* FUN_00255950(u32 ip) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CTheScripts_Process(void) {
-    if (D_0048741C == 0) return;
+    if (CTheScripts_ScriptSpace == 0) return;
 
     s32 ms = FloatToInt(ms_fTimeStep * 20.0f);
     CUpsideDownCarCheck_UpdateTimers(reinterpret_cast<CUpsideDownCarCheck*>(D_0072F8A0));
@@ -1411,7 +1411,7 @@ void FUN_00255d88(void) {
 
 #ifdef NON_MATCHING
 s32 CTheScripts_IsPlayerOnAMission(void) {
-    u8* scriptSpace = reinterpret_cast<u8*>(D_0048741C);
+    u8* scriptSpace = reinterpret_cast<u8*>(CTheScripts_ScriptSpace);
     if (D_004CD3D4 != 0 && *reinterpret_cast<s32*>(scriptSpace + D_004CD3D4) == 1) {
         return 1;
     }
@@ -1419,7 +1419,7 @@ s32 CTheScripts_IsPlayerOnAMission(void) {
 }
 #else
 s32 FUN_00255da8(void) {
-    if (D_004CD3D4 != 0 && *(s32*)(D_0048741C + D_004CD3D4) == 1) {
+    if (D_004CD3D4 != 0 && *(s32*)(CTheScripts_ScriptSpace + D_004CD3D4) == 1) {
         return 1;
     }
     return 0;
@@ -1450,12 +1450,12 @@ void CTheScripts_RestorePlayerWeapons(void) {
         s32 model = pWeaponInfo->m_nModelId;
         u64 flags = FUN_003cbdc8(model);
         CStreaming_RequestModel(model, 1, 0);
-        FUN_003cba50(0);
+        CStreaming_LoadAllRequestedModels(0);
         pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
         if (pWeaponInfo->m_nModelId2 != -1) {
             pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
             CStreaming_RequestModel(pWeaponInfo->m_nModelId2, 0, 0);
-            FUN_003cba50(0);
+            CStreaming_LoadAllRequestedModels(0);
         }
         if ((flags & 1) == 0) {
             FUN_003cbeb8(model);
@@ -1510,7 +1510,7 @@ struct tScriptHandler {
 
 #ifdef NON_MATCHING
 s8 CRunningScript_ProcessOneCommand(CRunningScript* script) {
-    u8* scriptSpace = reinterpret_cast<u8*>(D_0048741C);
+    u8* scriptSpace = reinterpret_cast<u8*>(CTheScripts_ScriptSpace);
     u8* instruction = scriptSpace + script->m_nIp;
     u32 opcode = instruction[0] | (static_cast<s8>(instruction[1]) << 8);
     script->m_nIp += 2;
@@ -1526,7 +1526,7 @@ s8 CRunningScript_ProcessOneCommand(CRunningScript* script) {
 #else
 s8 FUN_002560d8(void* script) {
     u8* s = (u8*)script;
-    u8* p = (u8*)D_0048741C + *(u32*)(s + 0x10);
+    u8* p = (u8*)CTheScripts_ScriptSpace + *(u32*)(s + 0x10);
     u8 b0 = p[0];
     s32 b1 = (s8)p[1] << 8;
     u32 opcode = b0 | b1;
@@ -1548,7 +1548,7 @@ s8 FUN_002560d8(void* script) {
 
 #ifdef NON_MATCHING
 void CRunningScript_ReturnFromGosubOrFunction(CRunningScript* script) {
-    u8* scriptSpace = reinterpret_cast<u8*>(D_0048741C);
+    u8* scriptSpace = reinterpret_cast<u8*>(CTheScripts_ScriptSpace);
     u16 sp = --script->m_nStackPointer;
     u32 retIp = script->m_anStack[sp];
     script->m_nIp = retIp;
@@ -1900,7 +1900,7 @@ void FUN_00256b08(void) {
 s32 CRunningScript_CollectLocateParameters(CRunningScript* script, u32* pIp, s32 b3d) {
     CRunningScript_CollectParameters(script, pIp, 1, ScriptParams);
     u32 ip = *pIp;
-    u8* scriptSpace = reinterpret_cast<u8*>(D_0048741C);
+    u8* scriptSpace = reinterpret_cast<u8*>(CTheScripts_ScriptSpace);
     s32 parameterPtr = reinterpret_cast<s32>(script) + ip;
     if (scriptSpace[ip] > 12) {
         u32 tmpIp = ip;
