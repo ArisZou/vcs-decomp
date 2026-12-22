@@ -135,22 +135,22 @@ static inline f32 Sqrt(f32 x) {
     return res;
 }
 
-static inline u8* GetVehicleAudioState(CVehicle* veh) {
-    u8* p160 = (u8*)veh->m_pHandlingData;
-    u8* p78 = *(u8**)(p160 + 0x78);
-    if (p78 == NULL) {
-        Unaligned4Pad tmp1;
-        u8 tmp2[16];
-        tmp1.v = *(Unaligned4*)(p160 + 10);
-        p78 = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
-        *(u8**)(p160 + 0x78) = p78;
-        p160[4] = tmp2[0];
+static inline cVehicleAudioState* GetVehicleAudioState(CVehicle* veh) {
+    cVehicleAudioHandling* audioHandling = reinterpret_cast<cVehicleAudioHandling*>(veh->m_pHandlingData);
+    cVehicleAudioState* audioState = audioHandling->m_pAudioState;
+    if (audioState == NULL) {
+        Unaligned4Pad key;
+        u8 outFlags[16];
+        key.v = *reinterpret_cast<Unaligned4*>(audioHandling->m_aUnk0A);
+        audioState = static_cast<cVehicleAudioState*>(FUN_0038e9f8(audioHandling, &key, outFlags));
+        audioHandling->m_pAudioState = audioState;
+        audioHandling->m_nUnk04 = outFlags[0];
     }
-    return p78;
+    return audioState;
 }
 
 static inline cVehicleAudioState* GetVehicleAudioStateData(CVehicle* veh) {
-    return reinterpret_cast<cVehicleAudioState*>(GetVehicleAudioState(veh));
+    return GetVehicleAudioState(veh);
 }
 
 static inline f32 Fabs(f32 x) {
@@ -196,7 +196,8 @@ static inline f32 GetScriptFloatParam(s32 index) {
 sWaypointManager* InitWaypointManager(sWaypointManager* mgr) __asm__("FUN_003590a8");
 u32 AddWaypoint(sWaypointManager* mgr, u32 type, const CVector* pos, const CVector* dir,
                 const CVector* right, f32 f2A, u32 flags, f32 f32Val, u32 unk36, u32 unk3A) __asm__("FUN_00359128");
-s32 FUN_00358fe8(void* param_1, s32* param_2);
+s32 UsesSiren(cAudioManager* audioMgr, const cVehicleParams* params) __asm__("FUN_00358fe8");
+void RemoveWaypointByData(sWaypointManager* mgr, const sWaypointData* data, u32 type) __asm__("FUN_003597a8");
 void MarkWaypointHit(sWaypointManager* mgr, s32 key) __asm__("FUN_00359380");
 void RemoveWaypoint(sWaypointManager* mgr, s32 key) __asm__("FUN_00359450");
 void RemoveWaypointEntry(sWaypointManager* mgr, u32 type, u32 id) __asm__("FUN_003596e0");
@@ -1121,7 +1122,7 @@ s32 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params) {
     }
 
     m_sQueueSample.m_nCounter = 5;
-    if (FUN_00358fe8(this, reinterpret_cast<s32*>(&params)) == 0) {
+    if (UsesSiren(this, &params) == 0) {
         m_sQueueSample.m_nSampleIndex = modelInfo->m_nHornSample;
         m_sQueueSample.m_nFrequency = modelInfo->m_nHornFrequency;
     } else {
@@ -1163,6 +1164,29 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358d18);
 #endif
 
+#ifdef NON_MATCHING
+s32 UsesSiren(cAudioManager* audioMgr, const cVehicleParams* params) {
+    (void)audioMgr;
+    s16 model = params->m_pVehicle->m_nModelIndex;
+    switch (model) {
+    case -0x3e0:
+    case -0x3a7:
+    case -0x3a6:
+    case 0xbf:
+    case 0xc1:
+    case 0xc2:
+    case 0xcc:
+    case 0xcf:
+    case 0xdb:
+    case 0xe3:
+    case 0xea:
+    case 0xf4:
+        return 1;
+    default:
+        return 0;
+    }
+}
+#else
 s32 FUN_00358fe8(void* param_1, s32* param_2) {
     s16 model = *(s16*)(*(u8**)&param_2[3] + 0x56);
     switch (model) {
@@ -1184,6 +1208,7 @@ s32 FUN_00358fe8(void* param_1, s32* param_2) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 sWaypointManager* InitWaypointManager(sWaypointManager* mgr) {
@@ -1441,10 +1466,16 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003596e0);
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", func_00359780);
 
+#ifdef NON_MATCHING
+void RemoveWaypointByData(sWaypointManager* mgr, const sWaypointData* data, u32 type) {
+    RemoveWaypointEntry(mgr, type, data->m_nId);
+}
+#else
 void FUN_003597a8(u8* param_1, u8* param_2, u32 param_3) {
     RemoveWaypointEntry(reinterpret_cast<sWaypointManager*>(param_1), param_3, *(u16*)(param_2 + 4));
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 void AddWaypointEntry(sWaypointManager* mgr, const sWaypointData* data, u16 id) {

@@ -224,7 +224,10 @@ struct cVehicleAudioState {
 struct cVehicleAudioHandling {
     u8 m_pad00[0x03];               // 0x00..0x02
     s8 m_nUnk03;                    // 0x03
-    u8 m_pad04[0x74];               // 0x04..0x77
+    u8 m_nUnk04;                    // 0x04
+    u8 m_pad05[0x05];               // 0x05..0x09
+    u8 m_aUnk0A[4];                 // 0x0A..0x0D
+    u8 m_pad0E[0x6A];               // 0x0E..0x77
     cVehicleAudioState* m_pAudioState; // 0x78
     u8 m_pad7C[0x08];               // 0x7C..0x83
     VehicleTypeCheckFunc* m_pTypeCheckTable; // 0x84
