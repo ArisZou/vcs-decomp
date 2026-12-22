@@ -602,6 +602,8 @@ public:
     void MakeNonDraggedPedsLeaveVehicle(CPed* ped1, CPed* ped2, CPed** player, CPed** cop) __asm__("FUN_003ef018");
     static void HeliDustGenerate(f32 radius, f32 ground, CVehicle* heli, u32 rnd) __asm__("FUN_003ef3b8");
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");
+    void SetModelIndex(u32 modelIndex) __asm__("FUN_003e6998");
+    s32 TestAndClearFlag26() __asm__("FUN_003e6be8");
     void SetDriver(CPed* driver) __asm__("FUN_003f3918");
     CPed* GetPassenger(s32 idx) __asm__("FUN_003f3968");
     void SetPassenger(s32 idx, CPed* ped) __asm__("FUN_003f3978");

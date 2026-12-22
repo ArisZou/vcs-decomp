@@ -543,6 +543,33 @@ void FUN_003e6910(void* ptr) {
 }
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+s32 CVehicle::GetVehicleAppearance(void) {
+    u32 modelFlags = static_cast<tHandlingData*>(m_pHandlingData)->m_nModelFlags;
+    if (modelFlags & 0x1000000) {
+        return 2;
+    }
+    if (modelFlags & 0x2000000) {
+        return 3;
+    }
+    if (modelFlags & 0x4000000) {
+        return 5;
+    }
+    if (modelFlags & 0x8000000) {
+        return 4;
+    }
+    return 1;
+}
+
+void CVehicle::SetModelIndex(u32 modelIndex) {
+    CEntity::SetModelIndex(modelIndex);
+    m_nVariationA = D_00489250[4];
+    m_nVariationB = D_00489250[5];
+    m_nMaxPassengers = FUN_00395868(modelIndex);
+}
+extern "C" {
+#else
 s32 FUN_003e6938(void* self) {
     u32 flags = *(u32*)(*(u8**)((u8*)self + 0x160) + 0xd0);
     if (flags & 0x1000000) return 2;
@@ -559,6 +586,7 @@ void FUN_003e6998(void* self, u32 modelIndex) {
     p[0x22d] = D_00489250[5];
     p[0x235] = FUN_00395868(modelIndex);
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -634,6 +662,17 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e6b68);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+s32 CVehicle::TestAndClearFlag26(void) {
+    if ((m_nFlags268 & 0x04000000ULL) != 0) {
+        m_nFlags268 &= ~0x04000000ULL;
+        return 1;
+    }
+    return 0;
+}
+extern "C" {
+#else
 s32 FUN_003e6be8(void* self) {
     u8* p = (u8*)self;
     if ((*(u64*)(p + 0x268) & 0x04000000ULL) != 0) {
@@ -642,6 +681,7 @@ s32 FUN_003e6be8(void* self) {
     }
     return 0;
 }
+#endif
 
 } // extern "C"
 
