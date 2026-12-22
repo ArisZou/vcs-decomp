@@ -240,11 +240,11 @@ extern "C" {
     void FUN_0028a3e0(s32 idx, s32 val);
     void FUN_0028a410(s32 idx, s32 val);
     void CStats_UpdateMinPosStat(s32 val) __asm__("FUN_0028a440");
-    void FUN_0028a468(s32 val);
+    void CStats_UpdateMinPosStat2(s32 val) __asm__("FUN_0028a468");
     void FUN_0028a490(s32 idx, s32 val);
     void FUN_0028a4c0(s32 idx, s32 val);
-    s32 FUN_0028a4f0(void);
-    f32 FUN_0028a560(s32 idx);
+    s32 CStats_UpdatePrefs(void) __asm__("FUN_0028a4f0");
+    f32 CStats_GetPref(s32 idx) __asm__("FUN_0028a560");
     s32 FUN_0028a578(void);
     s32 FUN_0028a5c8(void);
     void FUN_0028a618(void);
@@ -374,7 +374,7 @@ void CStats_Init(void) {
     D_004CD26C = 0;
     D_004CD188 = 0;
     D_004CD440 = 0;
-    FUN_0028a4f0();
+    CStats_UpdatePrefs();
     D_004CD4C8 = 0;
     D_004CD1E2 = 0;
     D_004CD1E0 = 0;
@@ -502,7 +502,8 @@ extern "C" void FUN_0028a440(s32 val) {
 }
 #endif
 
-void FUN_0028a468(s32 val) {
+#ifdef NON_MATCHING
+void CStats_UpdateMinPosStat2(s32 val) {
     s32 cur = D_004CD4BC;
     if (cur == 0) {
         D_004CD4BC = val;
@@ -513,11 +514,25 @@ void FUN_0028a468(s32 val) {
     }
     D_004CD4BC = cur;
 }
+#else
+extern "C" void FUN_0028a468(s32 val) {
+    s32 cur = D_004CD4BC;
+    if (cur == 0) {
+        D_004CD4BC = val;
+        return;
+    }
+    if (val <= cur) {
+        cur = val;
+    }
+    D_004CD4BC = cur;
+}
+#endif
 
 void FUN_0028a490(s32 idx, s32 val) { UpdateMinPosArray(D_00741B30, idx, val); }
 void FUN_0028a4c0(s32 idx, s32 val) { UpdateMinPosArray(D_00741B50, idx, val); }
 
-s32 FUN_0028a4f0(void) {
+#ifdef NON_MATCHING
+s32 CStats_UpdatePrefs(void) {
     s32 allZero = 1;
     f32* prefs = FUN_002facb0(D_00520D60);
     for (s32 i = 0; i < 9; i++) {
@@ -529,10 +544,30 @@ s32 FUN_0028a4f0(void) {
     }
     return allZero;
 }
+#else
+extern "C" s32 FUN_0028a4f0(void) {
+    s32 allZero = 1;
+    f32* prefs = FUN_002facb0(D_00520D60);
+    for (s32 i = 0; i < 9; i++) {
+        f32 v = prefs[i];
+        D_00741B70[i] = v;
+        if (v != 0.0f) {
+            allZero = 0;
+        }
+    }
+    return allZero;
+}
+#endif
 
-f32 FUN_0028a560(s32 idx) {
+#ifdef NON_MATCHING
+f32 CStats_GetPref(s32 idx) {
     return D_00741B70[idx];
 }
+#else
+extern "C" f32 FUN_0028a560(s32 idx) {
+    return D_00741B70[idx];
+}
+#endif
 
 s32 FUN_0028a578(void) {
     s32 bestIdx = 0;
