@@ -280,6 +280,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "AsciiToUnicode": ("FUN_001a7660", []),
     "CPool_GetIndex": ("FUN_00478928", []),
     "Tan": ("FUN_0044a3c0", []),
+    # --- Batch 15 ---
+    "CCarCtrl_NumLawEnforcerCars": ("D_0048A970", []),
+    "CVehicle_ChangeLawEnforcerState": ("FUN_003ea0e0", []),
+    "Font_GetHeight": ("FUN_003f4138", []),
+    "CCamera_GetLookDirection": ("FUN_003774a8", []),
+    "CCullZones_CamNoRain": ("FUN_0040d478", []),
+    "CCullZones_PlayerNoRain": ("FUN_0040d490", []),
+    "CStats_CheatedCount": ("D_004CD43C", []),
+    "CHud_SetHelpMessage": ("FUN_0031c180", []),
+    "WeaponInfoHasFlag": ("FUN_00476098", []),
+    "CSurfaceTable_GetAdhesionGroup": ("FUN_0036c558", []),
+    "GetThreatEntity": ("FUN_00218b38", []),
+    "CPed_GetWeaponSlot": ("FUN_00200148", []),
+    "CPed_RemoveWeaponModel": ("FUN_001ffc90", []),
+    "CDamageManager_SetDoorStatus": ("FUN_003f47b0", []),
+    "OnEnterCarTaskComplete": ("FUN_002fd838", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
