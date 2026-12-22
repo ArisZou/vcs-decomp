@@ -1164,10 +1164,18 @@ s32 CCarCtrl_ChooseCarModelToLoad(s32 rating) {
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432b38);
 #endif
 
+#ifdef NON_MATCHING
+s32 CCarCtrl_ChooseBoatModel(s32 rating) __asm__("FUN_00432bb0");
+s32 CCarCtrl_ChooseBoatModel(s32 rating) {
+    D_00749130[rating]++;
+    return FUN_00432a38(rating);
+}
+#else
 s32 FUN_00432bb0(s32 rating) {
     D_00749130[rating]++;
     return FUN_00432a38(rating);
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChoosePoliceCarModel(void) {
@@ -1211,6 +1219,16 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432be8);
 #endif
 
+#ifdef NON_MATCHING
+s32 CCarCtrl_ChooseGangCarModel(s32 gang) __asm__("FUN_00432e20");
+s32 CCarCtrl_ChooseGangCarModel(s32 gang) {
+    if (CStreaming_HasModelLoaded(D_006F3CA8[gang][1]) == 0 ||
+        CStreaming_HasModelLoaded(D_006F3CA8[gang][2]) == 0) {
+        return -1;
+    }
+    return D_006F3CA8[gang][0];
+}
+#else
 s32 FUN_00432e20(s32 gang) {
     if (FUN_003cba78(D_006F3CA8[gang][1]) == 0 ||
         FUN_003cba78(D_006F3CA8[gang][2]) == 0) {
@@ -1218,10 +1236,23 @@ s32 FUN_00432e20(s32 gang) {
     }
     return D_006F3CA8[gang][0];
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432E88);
 
+#ifdef NON_MATCHING
+void CCarCtrl_AddToLoadedVehicleArray(s32 modelIndex, s32 rating, s32 frequency) __asm__("FUN_00432e90");
+void CCarCtrl_AddToLoadedVehicleArray(s32 modelIndex, s32 rating, s32 frequency) {
+    s32 count = D_0074D4F0[rating];
+    D_0074DA40[rating][count] = modelIndex;
+    D_0074D528[rating][count] = frequency;
+    if (count != 0) {
+        D_0074D528[rating][count] += D_0074D528[rating][count - 1];
+    }
+    D_0074D4F0[rating] = count + 1;
+}
+#else
 void FUN_00432e90(s32 mi, s32 rating, s32 freq) {
     D_0074DA40[rating][D_0074D4F0[rating]] = mi;
     D_0074D528[rating][D_0074D4F0[rating]] = freq;
@@ -1230,6 +1261,7 @@ void FUN_00432e90(s32 mi, s32 rating, s32 freq) {
     }
     D_0074D4F0[rating]++;
 }
+#endif
 
 void FUN_00432f08(s32 mi, s32 rating) {
     s32 index = 0;
