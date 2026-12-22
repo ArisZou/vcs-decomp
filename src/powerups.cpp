@@ -210,8 +210,8 @@ extern "C" {
     s32 PowerUpCmdSetPageFocus(u8* cmd) __asm__("FUN_003159d8");
     s32 PowerUpCmdTriggerElementActionA(u8* cmd) __asm__("FUN_00315a50");
     s32 PowerUpCmdTriggerElementActionB(u8* cmd) __asm__("FUN_00315ae0");
-    s32 FUN_00315b70(u8*);
-    s32 FUN_00315ba8(void);
+    s32 PowerUpCmdSetMenuPage(u8* cmd) __asm__("FUN_00315b70");
+    s32 PowerUpCmdResetMenuState(void) __asm__("FUN_00315ba8");
     s32 PowerUpCmdMenuBack(void) __asm__("FUN_00315bd0");
     s32 PowerUpCmdMenuSelect(void) __asm__("FUN_00315c88");
     s32 PowerUpCmdActivateElement(u8* cmd) __asm__("FUN_00315d78");
@@ -5332,10 +5332,18 @@ extern "C" void PowerUpDualString_Destroy(PowerUpDualString* self, u32 flags) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003156f8);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" f32 PowerUpGetFloatValue(u32 unused, const u32* valuePtr) __asm__("FUN_003157b0");
+extern "C" f32 PowerUpGetFloatValue(u32 unused, const u32* valuePtr) {
+    (void)unused;
+    return static_cast<f32>(FUN_004605f0(*valuePtr));
+}
+#else
 extern "C" f32 FUN_003157b0(u32 a0, u32* a1) {
     return (f32)FUN_004605f0(*a1);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -5345,8 +5353,8 @@ extern "C" s32 DispatchPowerUpCommand(u8* cmd) {
     case 0:  return PowerUpCmdSetPageFocus(cmd);
     case 1:  return PowerUpCmdTriggerElementActionA(cmd);
     case 2:  return PowerUpCmdTriggerElementActionB(cmd);
-    case 3:  return FUN_00315b70(cmd);
-    case 4:  return FUN_00315ba8();
+    case 3:  return PowerUpCmdSetMenuPage(cmd);
+    case 4:  return PowerUpCmdResetMenuState();
     case 5:  return PowerUpCmdMenuBack();
     case 6:  return PowerUpCmdMenuSelect();
     case 7:  return PowerUpCmdActivateElement(cmd);
@@ -5449,17 +5457,35 @@ extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315ae0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" s32 PowerUpCmdSetMenuPage(u8* cmd) __asm__("FUN_00315b70");
+extern "C" s32 PowerUpCmdSetMenuPage(u8* cmd) {
+    CMenuManager* menuMgr = static_cast<CMenuManager*>(FUN_00471400());
+    FUN_003b5bd8(menuMgr, *reinterpret_cast<const u32*>(cmd + 4));
+    return 1;
+}
+#else
 extern "C" s32 FUN_00315b70(u8* p) {
     void* v = FUN_00471400();
     FUN_003b5bd8(v, *(u32*)(p + 4));
     return 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" s32 PowerUpCmdResetMenuState(void) __asm__("FUN_00315ba8");
+extern "C" s32 PowerUpCmdResetMenuState(void) {
+    u8* menuMgr = static_cast<u8*>(FUN_00471400());
+    *reinterpret_cast<s8*>(menuMgr + 0x24) = -1;
+    return 1;
+}
+#else
 extern "C" s32 FUN_00315ba8(void) {
     u8* p = (u8*)FUN_00471400();
     *(s8*)(p + 0x24) = -1;
     return 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
