@@ -606,16 +606,34 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ee918);
 
 extern "C" {
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+void* CPed::AllocFromPool(void) {
+    return FUN_004767b0(D_00487A94);
+}
+}
+#else
 void* FUN_001eec40(void) {
     return FUN_004767b0(D_00487A94);
 }
+#endif
 
 asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped", func_001EEC68);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+void CPed::FreeToPool(void* ptr) {
+    FUN_00476850(D_00487A94, ptr);
+}
+}
+#else
 void FUN_001eec70(void* ptr) {
     FUN_00476850(D_00487A94, ptr);
 }
+#endif
 
 asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped", func_001EEC98);
@@ -659,6 +677,23 @@ void CPed::SetModelIndex(u32 modelIndex) {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001eeca0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+void CPed::SetPedStats(s32 pedStatType) {
+    bool changed = false;
+    if (FUN_0020c310(this) == 0 && m_pedStats != NULL) {
+        s32 g1 = FUN_00179530(D_004860E0, pedStatType);
+        s32 g2 = FUN_00179530(D_004860E0, m_pedStats->m_ePedStatType);
+        changed = (g1 != g2);
+    }
+    m_pedStats = reinterpret_cast<CPedStats*>(D_004CD320[pedStatType]);
+    if (changed) {
+        FUN_003cc4d8(&m_sub7E0, this);
+    }
+}
+}
+#else
 void FUN_001eedf0(u8* ped, s32 animGroup) {
     bool changed = false;
     if (FUN_0020c310(ped) == 0 && *(s32*)(ped + 0x554) != 0) {
@@ -671,6 +706,7 @@ void FUN_001eedf0(u8* ped, s32 animGroup) {
         FUN_003cc4d8(ped + 0x7E0, ped);
     }
 }
+#endif
 
 void FUN_001eee98(void* ped) {
     FUN_003c2d98(ped);

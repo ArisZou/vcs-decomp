@@ -338,7 +338,8 @@ struct CPedBoneNodeInfo {
 };
 
 struct CPedStats {
-    u8 m_pad00[0x08];           // 0x00..0x07
+    s32 m_ePedStatType;         // 0x00..0x03
+    u8 m_pad04[0x04];           // 0x04..0x07
     f32 m_fHeadingChangeRate;   // 0x08..0x0B
     u8 m_pad0C[0x08];           // 0x0C..0x13
     u16 m_nPedStatsFlags;       // 0x14..0x15
@@ -1307,6 +1308,9 @@ public:
     void SetStoredMoveState(s32 state) __asm__("FUN_001ef928");
     void SetPrevMoveState(s32 state) __asm__("FUN_001ef920");
     void SetModelIndex(u32 modelIndex) __asm__("FUN_001eeca0");
+    static void* AllocFromPool(void) __asm__("FUN_001eec40");
+    static void FreeToPool(void* ptr) __asm__("FUN_001eec70");
+    void SetPedStats(s32 pedStatType) __asm__("FUN_001eedf0");
     void BuildPedLists() __asm__("FUN_001eeeb8");
     bool IsLineOfSightClearTo(CEntity* target, s32 checkBuildingsOnly) __asm__("FUN_001ef590");
     void SortPeds(CPed** list, s32 min, s32 max) __asm__("FUN_001ef6c0");
