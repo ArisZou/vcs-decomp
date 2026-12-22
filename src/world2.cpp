@@ -561,9 +561,15 @@ extern "C" {
 #endif
     void FUN_001a6d28(f32 mult);
     void FUN_001a6df0(void);
+#ifdef NON_MATCHING
+    void RestoreWorldLights(void) __asm__("FUN_001a6ed0");
+    void DeActivateDirectional(void) __asm__("FUN_001a6f50");
+    void ActivateDirectional(void) __asm__("FUN_001a6f60");
+#else
     void FUN_001a6ed0(void);
     void FUN_001a6f50(void);
     void FUN_001a6f60(void);
+#endif
     void FUN_001a6f78(void);
     void FUN_001a6fb0(void);
     void FUN_001a7000(void);
@@ -4740,6 +4746,25 @@ void FUN_001a6df0(void) {
     __asm__ __volatile__("nop");
 }
 
+#ifdef NON_MATCHING
+void RestoreWorldLights(void) {
+    struct RpLightHeader {
+        u8 pad00[0x18];
+        RwRGBAReal color;
+    };
+    reinterpret_cast<RpLightHeader*>(D_004864D0)->color = D_004E5BB8;
+    FUN_001a6258(&D_004E5BB8.red);
+    reinterpret_cast<RpLightHeader*>(D_004864D4)->color = D_004E5BD8;
+}
+
+void DeActivateDirectional(void) {
+    D_004864D4[2] = 0;
+}
+
+void ActivateDirectional(void) {
+    D_004864D4[2] = 1;
+}
+#else
 void FUN_001a6ed0(void) {
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BB8;
     FUN_001a6258(&D_004E5BB8.red);
@@ -4753,6 +4778,7 @@ void FUN_001a6f50(void) {
 void FUN_001a6f60(void) {
     D_004864D4[2] = 1;
 }
+#endif
 
 void FUN_001a6f78(void) {
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004864E8;
