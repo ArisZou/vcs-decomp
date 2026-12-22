@@ -1466,13 +1466,28 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026be00);
 #endif
 
+#ifdef NON_MATCHING
+f32 SmoothStepEase(f32 t) __asm__("FUN_0026dcb8");
+f32 SmoothStepEase(f32 t) {
+    f32 t2 = t * t;
+    f32 t3 = t2 * t;
+    return 1.0f - (((t3 + t3) - t2 * 3.0f) + 1.0f);
+}
+#else
 f32 FUN_0026dcb8(f32 t) {
     f32 t3 = t * t * t;
     return 1.0f - (((t3 + t3) - t * t * 3.0f) + 1.0f);
 }
+#endif
 
+#ifdef NON_MATCHING
+void MenuMapScreenDrawOverlayNoop(void) __asm__("FUN_0026dce8");
+void MenuMapScreenDrawOverlayNoop(void) {
+}
+#else
 void FUN_0026dce8(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 struct PauseMapPageView {
@@ -1765,6 +1780,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026e488);
 #endif
 
+#ifdef NON_MATCHING
+void MenuMapScreenLoadTexture(void* self) __asm__("FUN_0026e948");
+void MenuMapScreenLoadTexture(void* self) {
+    u8* bytes = static_cast<u8*>(self);
+    FUN_003a5b40();
+    u32 txdSlot = FUN_003a5830(*reinterpret_cast<void**>(D_004874A4));
+    FUN_003a5ad8(txdSlot);
+    FUN_003dfbc8(bytes + 0xe0, *reinterpret_cast<void**>(D_004874A0));
+    FUN_003a5b68();
+}
+#else
 void FUN_0026e948(s32 self) {
     FUN_003a5b40();
     u32 uVar1 = FUN_003a5830(*(void**)D_004874A4);
@@ -1772,6 +1798,7 @@ void FUN_0026e948(s32 self) {
     FUN_003dfbc8((void*)(self + 0xe0), *(void**)D_004874A0);
     FUN_003a5b68();
 }
+#endif
 
 void FUN_0026e998(void* a0, u32 a1) {
     D_004874C0 = a1;
