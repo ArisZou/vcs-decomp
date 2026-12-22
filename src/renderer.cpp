@@ -154,7 +154,7 @@ extern "C" {
     s32 FUN_003fd028(CEntity* ent);
     s32 FUN_003cc008(void);
     void FUN_003cb938(s16 modelId, void* arg);
-    void FUN_003cb900(s16 modelId, s32 flags, void* arg);
+    void CStreaming_RequestModel(s16 modelId, s32 flags, void* arg) __asm__("FUN_003cb900");
     s32 FUN_003cba78(s16 modelId, s32 arg);
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
 }
@@ -1747,7 +1747,7 @@ void FUN_0035fed0(CSector* sector) {
                     if (ent->m_nFlags1_3 == 4 && FUN_003cba78(ent->m_nModelIndex, 0) == 0) {
                         flags = 0x20;
                     }
-                    FUN_003cb900(ent->m_nModelIndex, flags, D_004B8900);
+                    CStreaming_RequestModel(ent->m_nModelIndex, flags, D_004B8900);
                     if (FUN_003cba78(ent->m_nModelIndex, 0) == 0) {
                         D_004CD5AC = 1;
                     }

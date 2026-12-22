@@ -431,8 +431,8 @@ CEmpireHudList* EmpireHudList_Init(CEmpireHudList* self) {
         entry->m_nW = 0;
         entry->m_nH = 0;
         entry->m_nUnk14 = 0;
-        FUN_00470e40(&entry->m_cUnk18, 0x7F, 0x7F, 0x7F, 0x7F);
-        FUN_00470e40(&entry->m_cUnk1C, 0, 0, 0, 0xFF);
+        RGBA_Make(&entry->m_cUnk18, 0x7F, 0x7F, 0x7F, 0x7F);
+        RGBA_Make(&entry->m_cUnk1C, 0, 0, 0, 0xFF);
         entry->m_pSubBegin = NULL;
         entry->m_pSubEnd = NULL;
         entry->m_pSubCap = NULL;
@@ -456,7 +456,7 @@ void EmpireHudList_Clear(CEmpireHudList* self) {
         EmpireHudSubEntry* end = entry->m_pSubEnd;
         for (EmpireHudSubEntry* sub = begin; sub != end; sub++) {
             if (sub->m_pStr04 != static_cast<void*>(D_004CD030)) {
-                FUN_002bc9f8(GetMainHeap(), sub->m_pStr04);
+                HeapFree(GetMainHeap(), sub->m_pStr04);
             }
         }
         entry->m_pSubEnd = begin;
@@ -498,14 +498,14 @@ void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) {
     }
 
     CRect rect;
-    FUN_0017a818(
+    Rect_Set(
         &rect,
         static_cast<f32>(entry->m_nX),
         static_cast<f32>(entry->m_nY),
         static_cast<f32>(entry->m_nX + entry->m_nW),
         static_cast<f32>(entry->m_nY + entry->m_nH)
     );
-    FUN_003f4000(1);
+    Font_SetStyle(1);
     FUN_003f3c30();
     FUN_003f43b8(1, &entry->m_cUnk1C);
     FUN_003f4450(1, &entry->m_cUnk18);
@@ -513,9 +513,9 @@ void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) {
     FUN_003f3d10(const_cast<void*>(static_cast<const void*>(D_00499158)), 0, 0);
 
     for (EmpireHudSubEntry* sub = entry->m_pSubBegin; sub != entry->m_pSubEnd; sub++) {
-        FUN_003f4000(sub->m_nUnk18);
+        Font_SetStyle(sub->m_nUnk18);
         FUN_003f40b0(sub->m_fUnk1C);
-        FUN_003f4020(&sub->m_cUnk20);
+        Font_SetColor(&sub->m_cUnk20);
         FUN_003f41e0(sub->m_nUnk14);
         FUN_00175408(
             static_cast<s32>(static_cast<f32>(entry->m_nX) * self->m_fScaleX),
@@ -535,7 +535,7 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104bd0);
 // Logic-verified against SLUS_215.90
 void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
     CRect rect;
-    FUN_0017a818(
+    Rect_Set(
         &rect,
         static_cast<f32>(entry->m_nX),
         static_cast<f32>(entry->m_nY),
@@ -680,9 +680,9 @@ s32 EmpireHudList_AddSubEntrySprite(
     sub.m_nUnk14 = 0;
     sub.m_nUnk18 = 1;
     sub.m_fUnk1C = 1.0f;
-    FUN_00470e40(&sub.m_cUnk20, 0xFF, 0xFF, 0xFF, 0xFF);
+    RGBA_Make(&sub.m_cUnk20, 0xFF, 0xFF, 0xFF, 0xFF);
     sub.m_nUnk24 = 0;
-    FUN_00470e40(&sub.m_cUnk25, 0xFF, 0, 0, 0x40);
+    RGBA_Make(&sub.m_cUnk25, 0xFF, 0, 0, 0x40);
     sub.m_nCount29 = 0;
     sub.m_nUnk2C = 0;
     sub.m_nUnk30 = 0;
@@ -700,7 +700,7 @@ s32 EmpireHudList_AddSubEntrySprite(
 
     s32 id = sub.m_nId;
     if (sub.m_pStr04 != static_cast<void*>(D_004CD030)) {
-        FUN_002bc9f8(GetMainHeap(), sub.m_pStr04);
+        HeapFree(GetMainHeap(), sub.m_pStr04);
     }
     return id;
 }
@@ -735,9 +735,9 @@ s32 EmpireHudList_AddSubEntryText(
     sub.m_nUnk14 = 0;
     sub.m_nUnk18 = 1;
     sub.m_fUnk1C = 1.0f;
-    FUN_00470e40(&sub.m_cUnk20, 0xFF, 0xFF, 0xFF, 0xFF);
+    RGBA_Make(&sub.m_cUnk20, 0xFF, 0xFF, 0xFF, 0xFF);
     sub.m_nUnk24 = 0;
-    FUN_00470e40(&sub.m_cUnk25, 0xFF, 0, 0, 0x40);
+    RGBA_Make(&sub.m_cUnk25, 0xFF, 0, 0, 0x40);
     sub.m_nCount29 = 0;
     sub.m_nUnk2C = 0;
     sub.m_nUnk30 = 0;
@@ -759,7 +759,7 @@ s32 EmpireHudList_AddSubEntryText(
 
     s32 id = sub.m_nId;
     if (sub.m_pStr04 != static_cast<void*>(D_004CD030)) {
-        FUN_002bc9f8(GetMainHeap(), sub.m_pStr04);
+        HeapFree(GetMainHeap(), sub.m_pStr04);
     }
     return id;
 }
@@ -776,7 +776,7 @@ void EmpireHudList_ClearSubEntries(CEmpireHudList* self, u32 index) {
     if (sub != end) {
         do {
             if (sub->m_pStr04 != static_cast<void*>(D_004CD030)) {
-                FUN_002bc9f8(GetMainHeap(), sub->m_pStr04);
+                HeapFree(GetMainHeap(), sub->m_pStr04);
             }
             sub++;
         } while (sub != end);
@@ -885,7 +885,7 @@ void EmpireHudList_RemoveSubEntry(CEmpireHudList* self, s32 id) {
     }
     entry->m_pSubEnd--;
     if (entry->m_pSubEnd->m_pStr04 != static_cast<void*>(D_004CD030)) {
-        FUN_002bc9f8(GetMainHeap(), entry->m_pSubEnd->m_pStr04);
+        HeapFree(GetMainHeap(), entry->m_pSubEnd->m_pStr04);
     }
 }
 #else
@@ -971,7 +971,7 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         FUN_00220710(file);
         FUN_003a5f60(buf, txdSlot);
         if (str.m_pData != static_cast<void*>(D_004CD030)) {
-            FUN_002bc9f8(GetMainHeap(), str.m_pData);
+            HeapFree(GetMainHeap(), str.m_pData);
         }
     } else {
         self->m_nUnk28 = 0;

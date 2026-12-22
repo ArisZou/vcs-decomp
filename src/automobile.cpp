@@ -123,7 +123,7 @@ extern "C" {
     void FUN_00376a28(f32 force, f32 x, f32 y, f32 z, CCamera* cam);
     s32 FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, s32 time, u8 makeSound, u32 unk7, s32 unk8);
     void FUN_00303800(CVectorPad* out, CAutomobile* self, u32 component, s32 unk);
-    s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+    s32 CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_00197908");
     void FUN_00283908(void* pad, s16 duration, u8 strength);
     u8* FUN_001b46b0(void);
     u32 FUN_0039e3f8(u32 atomic, s32 flag);
@@ -137,7 +137,7 @@ extern "C" {
     s32 FUN_00285600(void* pad, s32 flag);
     s32 FUN_00285f70(void* pad);
     void FUN_002cd5f8(CVehicle* veh, CEntity* ped, const CVectorPad* start, CVectorPad* end);
-    s32 FUN_001908c0(const CVectorPad* start, const CVectorPad* end, void* colPoint, CEntity** hitEnt, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
+    s32 CWorld_ProcessLineOfSight(const CVectorPad* start, const CVectorPad* end, void* colPoint, CEntity** hitEnt, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001908c0");
     u32 FUN_00107280(void* obj, u32 key);
     s32 FUN_00285580(void* pad);
     s32 FUN_00377520(void* cam);
@@ -2889,7 +2889,7 @@ void CAutomobile::ProcessControl(void) {
             CVectorPad parkPos = m_matrix.pos + GetForward() * 10.0f + GetRight() * 3.0f;
             CColPoint colPoint;
             CEntity* hit = NULL;
-            s32 hitRes = FUN_001908c0(&m_matrix.pos, &parkPos, &colPoint, &hit, 1, 1, 1, 0, 0, 0, 0, 0, 0);
+            s32 hitRes = CWorld_ProcessLineOfSight(&m_matrix.pos, &parkPos, &colPoint, &hit, 1, 1, 1, 0, 0, 0, 0, 0, 0);
             if (hitRes != 0) {
                 if (hit == (CEntity*)this) {
                     FUN_0042ab40(this, &parkPos);
@@ -3971,7 +3971,7 @@ void CAutomobile::ProcessControl(void) {
             u32 color = 0xFF545454;
             FUN_001e9078(0.7f, 0x37, &smokePos, &zero, 0, &color, 0, 0, 0, 3000);
             CVectorPad pos = m_matrix.pos;
-            s32 hit = FUN_00197908(10.0f, &pos, this, 1, 0, 0, 0, 0, 0, 0, 0);
+            s32 hit = CWorld_TestSphereAgainstWorld(10.0f, &pos, this, 1, 0, 0, 0, 0, 0, 0, 0);
             if ((hit != 0 || pos.z < 6.0f) && (m_nFlags & (1ULL << 21)) == 0) {
                 FUN_002e1140(this, NULL, 3, &pos, 0, 1, 1, 0);
                 m_nFlags |= (1ULL << 21);
@@ -6483,7 +6483,7 @@ bool CAutomobile::IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) 
     if (CWorld::GetIsLineOfSightClear(&seatPos, &pedPos, 1, 0, 0, 1, 0, 0, 0, 1) == 0) {
         return false;
     }
-    if (FUN_00197908(0.6f, &doorPos, this, 1, 1, 0, 1, 0, 0, 0, 1) != 0) {
+    if (CWorld_TestSphereAgainstWorld(0.6f, &doorPos, this, 1, 1, 0, 1, 0, 0, 0, 1) != 0) {
         return false;
     }
 
@@ -7185,7 +7185,7 @@ void CAutomobile::TankControl(void) {
         CEntity* hitEntity = NULL;
         CColPoint colPoint;
         CColPoint* pColPoint = &colPoint;
-        FUN_001908c0(&point1, &point2, pColPoint, &hitEntity, 1, 1, 1, 1, 1, 1, 0, 0, 0);
+        CWorld_ProcessLineOfSight(&point1, &point2, pColPoint, &hitEntity, 1, 1, 1, 1, 1, 1, 0, 0, 0);
 
         if (hitEntity == NULL) {
             FUN_002e1140(NULL, FindPlayerPed(), 10, &point2, 0, 1, 1, 0);

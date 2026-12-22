@@ -56,7 +56,7 @@ extern "C" {
     void FUN_003a5ad8(s32 slot);
     void* FUN_00346c80(const char* name, const char* mask);
     void FUN_003a5b68();
-    void FUN_00472cf8();
+    void CGameState_Alloc() __asm__("FUN_00472cf8");
     s32 FUN_0039fc48(CVectorPad* pos, f32* out2d, f32* w, f32* h, s32 check);
     void* FUN_00476898();
     void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8);
@@ -220,7 +220,7 @@ __asm__(".balign 8\n");
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" void FUN_0027e1c8() {
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (*(s32*)(gGameState + 0x20) == 0) {
         CVectorPad* sunDir = (CVectorPad*)(gTimeCycle + *(s32*)(gTimeCycle + 0x3368) * 0x10);

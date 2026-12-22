@@ -214,7 +214,7 @@ extern "C" {
     void FUN_001ce8e0(void* p, s32 n);
     s32 FUN_00224e48(u32 a, s32 b);
     void* GetMainHeap(void) __asm__("FUN_002bb658");
-    void FUN_002bc9f8(void* a, void* b);
+    void HeapFree(void* a, void* b) __asm__("FUN_002bc9f8");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* FUN_002bd178(s32 size);
     void FreeMemory(void* p) __asm__("FUN_002bd1a8");
@@ -311,8 +311,8 @@ extern "C" {
     s32 FUN_0045d980(const char* a, const char* b, u32 n);
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     s32 FUN_00461b00(const char* s, const char* sub);
-    void FUN_0046fcf0(void* p, u32 size);
-    void* FUN_0046fc98(u32 size);
+    void StlPoolFree(void* p, u32 size) __asm__("FUN_0046fcf0");
+    void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     bool CalcScreenCoors(const CVectorPad* in, CVectorPad* out, f32* outWidth, f32* outHeight) __asm__("FUN_003fb610");
     bool CalcScreenCoorsNoSize(const CVectorPad* in, CVectorPad* out) __asm__("FUN_003fb778");
@@ -2001,7 +2001,7 @@ C2dEffect* CPedAttractorManager_GetEffectForIceCreamVan(CPedAttractorManager* se
             newBuf = NULL;
             bytes = 0;
         } else if (bytes < 0x101) {
-            newBuf = static_cast<CEffectEntry*>(FUN_0046fc98(bytes));
+            newBuf = static_cast<CEffectEntry*>(StlPoolAlloc(bytes));
         } else {
             newBuf = static_cast<CEffectEntry*>(AllocMemory(bytes));
         }
@@ -2032,7 +2032,7 @@ C2dEffect* CPedAttractorManager_GetEffectForIceCreamVan(CPedAttractorManager* se
         if (list->begin != NULL) {
             u32 oldBytes = static_cast<u32>((list->capacity - list->begin) * sizeof(CEffectEntry));
             if (oldBytes < 0x101) {
-                FUN_0046fcf0(list->begin, oldBytes);
+                StlPoolFree(list->begin, oldBytes);
             } else {
                 FreeMemory(list->begin);
             }
@@ -2125,7 +2125,7 @@ void CPedIceCreamAttractor_Destructor(CPedAttractor* self, u32 flags) {
         if (size > 0x100) {
             FreeMemory(self->m_waitingQueue.m_begin);
         } else {
-            FUN_0046fcf0(self->m_waitingQueue.m_begin, size);
+            StlPoolFree(self->m_waitingQueue.m_begin, size);
         }
     }
 
@@ -2134,7 +2134,7 @@ void CPedIceCreamAttractor_Destructor(CPedAttractor* self, u32 flags) {
         if (size > 0x100) {
             FreeMemory(self->m_approachingQueue.m_begin);
         } else {
-            FUN_0046fcf0(self->m_approachingQueue.m_begin, size);
+            StlPoolFree(self->m_approachingQueue.m_begin, size);
         }
     }
 
@@ -2339,7 +2339,7 @@ CVectorPad* CPedShelterAttractor_GetDisplacement(s32 qid) {
                     newBuf = NULL;
                     bytes = 0;
                 } else if (bytes < 0x101) {
-                    newBuf = static_cast<CVectorPad*>(FUN_0046fc98(bytes));
+                    newBuf = static_cast<CVectorPad*>(StlPoolAlloc(bytes));
                 } else {
                     newBuf = static_cast<CVectorPad*>(AllocMemory(static_cast<s32>(bytes)));
                 }
@@ -2360,7 +2360,7 @@ CVectorPad* CPedShelterAttractor_GetDisplacement(s32 qid) {
                 if (list->begin != NULL) {
                     u32 oldBytes = static_cast<u32>(list->capacity - list->begin) * sizeof(CVectorPad);
                     if (oldBytes < 0x101) {
-                        FUN_0046fcf0(list->begin, oldBytes);
+                        StlPoolFree(list->begin, oldBytes);
                     } else {
                         FreeMemory(list->begin);
                     }
@@ -2486,7 +2486,7 @@ s32 CPedAttractor_RegisterPed(CPedAttractor* self, CPed* pPed) {
                 newBuf = NULL;
                 bytes = 0;
             } else if (bytes < 0x101) {
-                newBuf = static_cast<CPed**>(FUN_0046fc98(bytes));
+                newBuf = static_cast<CPed**>(StlPoolAlloc(bytes));
             } else {
                 newBuf = static_cast<CPed**>(AllocMemory(static_cast<s32>(bytes)));
             }
@@ -2505,7 +2505,7 @@ s32 CPedAttractor_RegisterPed(CPedAttractor* self, CPed* pPed) {
             if (queue->m_begin != NULL) {
                 u32 oldBytes = static_cast<u32>(queue->m_capacity - queue->m_begin) * sizeof(CPed*);
                 if (oldBytes < 0x101) {
-                    FUN_0046fcf0(queue->m_begin, oldBytes);
+                    StlPoolFree(queue->m_begin, oldBytes);
                 } else {
                     FreeMemory(queue->m_begin);
                 }
@@ -2620,7 +2620,7 @@ s32 CPedAttractor_BroadcastArrival(CPedAttractor* self, CPed* pPed) {
             newBuf = NULL;
             bytes = 0;
         } else if (bytes < 0x101) {
-            newBuf = static_cast<CPed**>(FUN_0046fc98(bytes));
+            newBuf = static_cast<CPed**>(StlPoolAlloc(bytes));
         } else {
             newBuf = static_cast<CPed**>(AllocMemory(static_cast<s32>(bytes)));
         }
@@ -2639,7 +2639,7 @@ s32 CPedAttractor_BroadcastArrival(CPedAttractor* self, CPed* pPed) {
         if (waiting->m_begin != NULL) {
             u32 oldBytes = static_cast<u32>(waiting->m_capacity - waiting->m_begin) * sizeof(CPed*);
             if (oldBytes < 0x101) {
-                FUN_0046fcf0(waiting->m_begin, oldBytes);
+                StlPoolFree(waiting->m_begin, oldBytes);
             } else {
                 FreeMemory(waiting->m_begin);
             }
@@ -3154,7 +3154,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400538);
                 newBuf = NULL; \
                 bytes = 0; \
             } else if (bytes < 0x101) { \
-                newBuf = static_cast<CPedAttractor**>(FUN_0046fc98(bytes)); \
+                newBuf = static_cast<CPedAttractor**>(StlPoolAlloc(bytes)); \
             } else { \
                 newBuf = static_cast<CPedAttractor**>(AllocMemory(static_cast<s32>(bytes))); \
             } \
@@ -3170,7 +3170,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400538);
             if ((vec)->m_begin != NULL) { \
                 u32 oldBytes = static_cast<u32>(reinterpret_cast<u8*>((vec)->m_capacity) - reinterpret_cast<u8*>((vec)->m_begin)); \
                 if (oldBytes < 0x101) { \
-                    FUN_0046fcf0((vec)->m_begin, oldBytes); \
+                    StlPoolFree((vec)->m_begin, oldBytes); \
                 } else { \
                     FreeMemory((vec)->m_begin); \
                 } \
@@ -3683,7 +3683,7 @@ void CListBlock_Destroy(CListBlock* block, u32 flags) {
     block->m_pNext = NULL;
     block->m_pPrev = NULL;
     if (entries != NULL) {
-        FUN_002bc9f8(GetMainHeap(), block->m_pEntries);
+        HeapFree(GetMainHeap(), block->m_pEntries);
     }
     if (flags & 1) {
         FreeMemory(block);
@@ -3701,7 +3701,7 @@ void FUN_004019f0(u32* p, u32 flags) {
     p[0] = 0;
     p[1] = 0;
     if (buf != NULL) {
-        FUN_002bc9f8(GetMainHeap(), (void*)p[4]);
+        HeapFree(GetMainHeap(), (void*)p[4]);
     }
     if (flags & 1) {
         FreeMemory(p);
@@ -3713,7 +3713,7 @@ void FUN_004019f0(u32* p, u32 flags) {
 void CListBlock_Allocate(CListBlock* list, s32 count) __asm__("FUN_00401a78");
 void CListBlock_Allocate(CListBlock* list, s32 count) {
     if (list->m_pEntries != NULL) {
-        FUN_002bc9f8(GetMainHeap(), list->m_pEntries);
+        HeapFree(GetMainHeap(), list->m_pEntries);
     }
     u8* entries = (u8*)FUN_002bd178(count * 0x18);
     list->m_nCount = count;
@@ -3722,7 +3722,7 @@ void CListBlock_Allocate(CListBlock* list, s32 count) {
 #else
 void FUN_00401a78(u32* p, s32 count) {
     if (p[4] != 0) {
-        FUN_002bc9f8(GetMainHeap(), (void*)p[4]);
+        HeapFree(GetMainHeap(), (void*)p[4]);
     }
     void* buf = FUN_002bd178(count * 0x18);
     p[2] = count;

@@ -97,7 +97,7 @@ extern "C" {
     extern s32 D_00481910;
     extern u8 D_00486DF0;
     extern u8 D_0048A654;
-    extern s32 D_004CD2AC;
+    extern s32 m_UserPause __asm__("D_004CD2AC");
     extern u8 D_004B1A78[];
     extern u8 D_004B1A90[];
     extern u8 D_004B1AA8[];
@@ -119,7 +119,7 @@ extern "C" {
     extern f32 D_00487AC4;
     extern f32 D_00487AC8;
     extern f32 D_00514A48;
-    extern CEntity* D_004CD184;
+    extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern s32 nUsingWhichCamera __asm__("D_00487ACC");
     extern CPed* pStoredCopPed __asm__("D_00487AD0");
     extern const s32 D_004B1950[5];
@@ -190,7 +190,7 @@ extern "C" {
     s32 FUN_00286928(void*);
     s32 FUN_00286a20(void*);
     f32 FUN_00449d60(f32);
-    f32 FUN_0044aa28(f32, f32);
+    f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void FUN_00470fa8(void);
     s32 FUN_002af658(void*);
     void FUN_004792c0(void*);
@@ -231,7 +231,7 @@ extern "C" {
     void FUN_001893e8(u8*);
     f32 FUN_0018f448(void*);
     void FUN_0018f3b0(f32, void*);
-    CEntity* FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
+    CEntity* CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     void FUN_001b5258(cAudioManager*);
     void FUN_001b5490(void*);
     void FUN_001b5590(void*);
@@ -416,11 +416,11 @@ bool CCam::Process_WheelCam(const CVectorPad&, f32, f32, f32) {
 
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
-    D_004CD184 = target;
+    CWorld_pIgnoreEntity = target;
     s32 blocked = CWorld::ProcessLineOfSight(&Source, &target->GetPosition(),
                                              &colPoint, &hitEntity,
                                              1, 0, 0, 1, 0, 0, 0, 0, 0);
-    D_004CD184 = NULL;
+    CWorld_pIgnoreEntity = NULL;
     return blocked == 0;
 }
 #else
@@ -625,7 +625,7 @@ bool CCam::ProcessArrestCamOne(void) {
             right.z = -right.z;
         }
         probe = camSource + right * 0.5f;
-        if (FUN_00197908(0.4f, &probe, static_cast<CEntity*>(TheCamera.m_pTargetEntity),
+        if (CWorld_TestSphereAgainstWorld(0.4f, &probe, static_cast<CEntity*>(TheCamera.m_pTargetEntity),
                          1, 1, 0, 1, 0, 1) == 0) {
             foundPos = 1;
             camSource += right * (CTimer::GetTimeStep() * 0.1f);
@@ -653,7 +653,7 @@ bool CCam::ProcessArrestCamOne(void) {
         Front.z = 0.0f;
         Front.Normalise();
         probe = camSource + Front * 0.5f;
-        if (FUN_00197908(0.4f, &probe, static_cast<CEntity*>(TheCamera.m_pTargetEntity),
+        if (CWorld_TestSphereAgainstWorld(0.4f, &probe, static_cast<CEntity*>(TheCamera.m_pTargetEntity),
                          1, 1, 0, 1, 0, 1) == 0) {
             foundPos = 1;
             camSource += Front * (CTimer::GetTimeStep() * 0.1f);
@@ -802,7 +802,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
     if (weaponInfo->m_eWeaponFire == 0) {
         if (ResetStatics == 0) {
             if (TheCamera.m_uiTransitionState == 0) {
-                f32 f = FUN_0044aa28(0.96f, CTimer::GetTimeStep());
+                f32 f = PowF(0.96f, CTimer::GetTimeStep());
                 D_00487E3C = f * D_00487E3C;
                 D_00487E44 = f * D_00487E44 + (1.0f - f) * 20.0f;
                 D_00487E40 = f * D_00487E40 + (1.0f - f) * 3.0f;
@@ -908,7 +908,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         }
 
         if (smoothAimPoint) {
-            f32 f = FUN_0044aa28(0.9f, CTimer::GetTimeStep());
+            f32 f = PowF(0.9f, CTimer::GetTimeStep());
             f32 inv = 1.0f - f;
             D_00514A20.x = f * D_00514A20.x + inv * gunPoint.x;
             D_00514A20.y = f * D_00514A20.y + inv * gunPoint.y;
@@ -1001,7 +1001,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         if (absLR < 2.0f && absUD < 2.0f) {
             dampParam = D_00487E50;
         }
-        f32 factor = FUN_0044aa28(dampParam, CTimer::GetTimeStep());
+        f32 factor = PowF(dampParam, CTimer::GetTimeStep());
         AlphaSpeed = factor * AlphaSpeed + (1.0f - factor) * alphaDelta;
         BetaSpeed = factor * BetaSpeed + (1.0f - factor) * betaDelta;
         Alpha += AlphaSpeed;
@@ -1054,8 +1054,8 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
     Source.pad = targetCoors.pad;
     m_cvecTargetCoorsForFudgeInter = targetCoors;
 
-    D_004CD184 = CamTargetEntity;
-    s32 losHit = FUN_001908c0(&targetCoors, &Source, &colPoint, &hitEntity,
+    CWorld_pIgnoreEntity = CamTargetEntity;
+    s32 losHit = CWorld_ProcessLineOfSight(&targetCoors, &Source, &colPoint, &hitEntity,
                               1, 1, 1, 1, 0, 0, 1, 0, 0);
 
     if (losHit != 0) {
@@ -1078,7 +1078,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
                 CVectorPad probe = targetCoors + direction * (probeDistance + 0.5f);
                 Source = probe;
 
-                s32 probeHit = FUN_001908c0(&targetCoors, &Source, &colPoint, &hitEntity,
+                s32 probeHit = CWorld_ProcessLineOfSight(&targetCoors, &Source, &colPoint, &hitEntity,
                                             1, 1, 1, 1, 0, 0, 1, 0, 0);
                 if (probeHit == 0) {
                     break;
@@ -1134,8 +1134,8 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
             f32 remainingDistance = cameraDistance - colDistance;
 
             if (hitEntity->IsPed() && remainingDistance > 0.2125f) {
-                D_004CD184 = hitEntity;
-                s32 secondHit = FUN_001908c0(&colPoint.m_vecPosition, &Source,
+                CWorld_pIgnoreEntity = hitEntity;
+                s32 secondHit = CWorld_ProcessLineOfSight(&colPoint.m_vecPosition, &Source,
                                              &colPoint, &hitEntity,
                                              1, 1, 1, 1, 0, 0, 1, 0, 0);
                 if (secondHit == 0) {
@@ -1186,7 +1186,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         }
     }
 
-    D_004CD184 = NULL;
+    CWorld_pIgnoreEntity = NULL;
     FUN_0044a3c0(FOV * 0.008726647f);
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
@@ -1265,7 +1265,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
         s32 blockedCount = 0;
         for (s32 i = 0; i < 5; i++) {
-            if (FUN_001908c0(&probeStart, &Source, &colPoint, &hitEntity,
+            if (CWorld_ProcessLineOfSight(&probeStart, &Source, &colPoint, &hitEntity,
                              1, 0, 0, 0, 0, 0, 0, 0, 0) != 0) {
                 CVectorPad delta = Source - colPoint.m_vecPosition;
                 if (FUN_0018f448(D_0051E490) < delta.Magnitude()) {
@@ -1508,7 +1508,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         f32 excess = (AbsF(targetBeta - standBeta) - 1.5707964f) * 0.76394373f;
         if (excess > 1.0f) excess = 1.0f;
         f32 limit = 1.5707964f - excess * 1.2217305f;
-        f32 smooth = FUN_0044aa28(0.9f, CTimer::GetTimeStep());
+        f32 smooth = PowF(0.9f, CTimer::GetTimeStep());
         if (limit < camPitch) {
             camPitch = smooth * camPitch + (1.0f - smooth) * limit;
         } else if (camPitch < -limit) {
@@ -1535,7 +1535,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         camPitch = -maxPitchDown;
     }
 
-    f32 alphaEase = FUN_0044aa28(tuning->m_fAlphaSmooth, CTimer::GetTimeStep());
+    f32 alphaEase = PowF(tuning->m_fAlphaSmooth, CTimer::GetTimeStep());
     f32 alphaStepLimit = tuning->m_fAlphaStep * CTimer::GetTimeStep();
     f32 alphaDelta = (1.0f - alphaEase) * (camPitch - Alpha);
     if (alphaDelta > alphaStepLimit) {
@@ -1553,7 +1553,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     f32 fov = FOV;
     f32 alphaStick = AbsF(lookUD) * lookUD * 4.9e-5f * 0.0005357144f * fov;
-    f32 speedSmooth = FUN_0044aa28(tuning->m_fSpeedSmooth, CTimer::GetTimeStep());
+    f32 speedSmooth = PowF(tuning->m_fSpeedSmooth, CTimer::GetTimeStep());
     f32 betaStick = AbsF(lookLR) * lookLR * 4.9e-5f * 0.0008928572f * fov;
 
     betaSpeed += betaStick;
@@ -1656,10 +1656,10 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     m_vecSourcePoint1.pad = targetCoors.pad;
 
     m_cvecTargetCoorsForFudgeInter = targetCoors;
-    D_004CD184 = CamTargetEntity;
+    CWorld_pIgnoreEntity = CamTargetEntity;
 
     if (shouldPullIn &&
-        FUN_001908c0(&targetCoors, &Source, &colPoint, &hitEntity,
+        CWorld_ProcessLineOfSight(&targetCoors, &Source, &colPoint, &hitEntity,
                      1, 1, 1, 1, 0, 0, 1, 0, 0) != 0) {
         D_00487E58 = 2;
         f32 margin = GetNearClipMargin() + 0.01f;
@@ -1672,8 +1672,8 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         f32 colDist = colToTarget.Magnitude();
         bool hitPed = hitEntity->IsPed();
         if (hitPed && camDist - colDist > 0.2125f) {
-            D_004CD184 = hitEntity;
-            if (FUN_001908c0(&colPoint.m_vecPosition, &Source, &colPoint, &hitEntity,
+            CWorld_pIgnoreEntity = hitEntity;
+            if (CWorld_ProcessLineOfSight(&colPoint.m_vecPosition, &Source, &colPoint, &hitEntity,
                              1, 1, 1, 1, 0, 0, 1, 0, 0) == 0) {
                 f32 nearClip = (camDist - colDist) - 0.35f;
                 if (nearClip > 0.9f) nearClip = 0.9f;
@@ -1707,7 +1707,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         }
     }
 
-    D_004CD184 = NULL;
+    CWorld_pIgnoreEntity = NULL;
     FUN_0044a3c0(FOV * 0.008726647f);
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
@@ -1748,7 +1748,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029dab0);
 // CCam::Process_PlayerInsidePed / hide player when camera is inside them
 void CCam::Process_PlayerInsidePed(void) {
     CVectorPad probe = Source;
-    CEntity* entity = FUN_00197908(1.0f, &probe, NULL, 0, 0, 0, 1, 0, 0);
+    CEntity* entity = CWorld_TestSphereAgainstWorld(1.0f, &probe, NULL, 0, 0, 0, 1, 0, 0);
     if (entity == NULL || !entity->IsPed()) {
         return;
     }
@@ -1868,7 +1868,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
         }
         f32 fovNow = FOV;
         if (fovNow > 70.0f) {
-            f32 fade = FUN_0044aa28(0.98f, CTimer::GetTimeStep());
+            f32 fade = PowF(0.98f, CTimer::GetTimeStep());
             FOV = (FOV - 70.0f) * fade + 70.0f;
         }
         if (FOV > 100.0f) {
@@ -2111,7 +2111,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
         }
     }
 
-    f32 alphaEase = FUN_0044aa28(tuning->m_fAlphaPow, CTimer::GetTimeStep());
+    f32 alphaEase = PowF(tuning->m_fAlphaPow, CTimer::GetTimeStep());
     f32 alphaStep = tuning->m_fAlphaStep * CTimer::GetTimeStep();
     f32 alphaDelta = (1.0f - alphaEase) * (targetAlpha - Alpha);
     if (alphaDelta > alphaStep) {
@@ -2156,7 +2156,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     f32 stickScale = tuning->m_fStickScale;
     f32 alphaSpeedTarget = alphaStick * stickScale;
-    f32 speedPow = FUN_0044aa28(tuning->m_fSpeedPow, CTimer::GetTimeStep());
+    f32 speedPow = PowF(tuning->m_fSpeedPow, CTimer::GetTimeStep());
     betaSpeedTarget += betaStick * stickScale;
     f32 speedLimit = tuning->m_fSpeedLimit;
     if (betaSpeedTarget > speedLimit) {
@@ -2287,17 +2287,17 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     m_vecSourcePoint1.z = targetCoors.z - finalNewDistance * dirSinPitch1;
     m_vecSourcePoint1.pad = targetCoors.pad;
 
-    f32 speedEase = FUN_0044aa28(0.99f, CTimer::GetTimeStep());
+    f32 speedEase = PowF(0.99f, CTimer::GetTimeStep());
     D_00487E98 = speedEase * D_00487E98 +
                  (1.0f - speedEase) * car->m_vecFrictionMoveSpeed.Magnitude();
     if (D_00487E98 < 0.1f) {
         avoidCollision = 1;
     }
 
-    D_004CD184 = CamTargetEntity;
+    CWorld_pIgnoreEntity = CamTargetEntity;
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
-    if (FUN_001908c0(&targetCoors, &Source, &colPoint, &hitEntity,
+    if (CWorld_ProcessLineOfSight(&targetCoors, &Source, &colPoint, &hitEntity,
                      1, avoidCollision, 0, 1, 0, 1, 1, 0, 0) != 0) {
         CVectorPad colDelta = targetCoors - colPoint.m_vecPosition;
         f32 colDist = colDelta.Magnitude();
@@ -2307,8 +2307,8 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
                 FUN_0018f3b0(MaxF(colDist - 0.3f, 0.05f), D_0051E490);
             }
         } else {
-            D_004CD184 = hitEntity;
-            if (FUN_001908c0(&colPoint.m_vecPosition, &Source, &colPoint, &hitEntity,
+            CWorld_pIgnoreEntity = hitEntity;
+            if (CWorld_ProcessLineOfSight(&colPoint.m_vecPosition, &Source, &colPoint, &hitEntity,
                              1, avoidCollision, 0, 1, 0, 1, 1, 0, 0) == 0) {
                 FUN_0018f3b0(MinF((finalNewDistance - colDist) - 0.35f, 0.9f), D_0051E490);
             } else {
@@ -2321,7 +2321,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
             }
         }
     }
-    D_004CD184 = NULL;
+    CWorld_pIgnoreEntity = NULL;
 
     f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
     if (D_0048F3D0 == NULL) {
@@ -2335,7 +2335,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     probe.y = Source.y + nearClip * Front.y;
     probe.z = Source.z + nearClip * Front.z;
     probe.pad = Source.pad;
-    if (FUN_00197908(nearClip * radiusCoeff, &probe, 0, 1, 1, 0, 1, 0, 1) != 0) {
+    if (CWorld_TestSphereAgainstWorld(nearClip * radiusCoeff, &probe, 0, 1, 1, 0, 1, 0, 1) != 0) {
         s32 iteration = 0;
         f32 moveFactor = 0.3f;
         do {
@@ -2369,7 +2369,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
             probe.y = Source.y + nearClip * Front.y;
             probe.z = Source.z + nearClip * Front.z;
             probe.pad = Source.pad;
-            if (FUN_00197908(nearClip * tanFov, &probe, 0, 1, 1, 0, 1, 0, 1) == 0) {
+            if (CWorld_TestSphereAgainstWorld(nearClip * tanFov, &probe, 0, 1, 1, 0, 1, 0, 1) == 0) {
                 break;
             }
             if (iteration > 5) {
@@ -2417,7 +2417,7 @@ void CCam::ProcessPedsDeadBaby(void) {
 
         CVectorPad probe = camPos;
         probe.z += 0.2f;
-        if (FUN_00197908(0.3f, &probe, TheCamera.m_pTargetEntity, 1, 1, 0, 1, 0, 1) == 0) {
+        if (CWorld_TestSphereAgainstWorld(0.3f, &probe, TheCamera.m_pTargetEntity, 1, 1, 0, 1, 0, 1) == 0) {
             camPos.z += CTimer::ms_fTimeStep * 0.04f;
         }
 
@@ -3075,7 +3075,7 @@ void CCam::AdjustNearClipForGeometry(f32 minNear) {
             Source.x + Front.x * nearClip,
             Source.y + Front.y * nearClip,
             Source.z + Front.z * nearClip);
-        if (FUN_00197908(nearClip * tanHalfFov * 1.15f, &probe,
+        if (CWorld_TestSphereAgainstWorld(nearClip * tanHalfFov * 1.15f, &probe,
                          CamTargetEntity, 1, 0, 0, 0, 0, 0) == 0) {
             return;
         }
@@ -3107,7 +3107,7 @@ s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
 
         s32 i = 0;
         for (;;) {
-            if (FUN_00197908(radius, &probe, CamTargetEntity,
+            if (CWorld_TestSphereAgainstWorld(radius, &probe, CamTargetEntity,
                              1, 0, 0, 0, 0, 0) == 0) {
                 break;
             }
@@ -3119,7 +3119,7 @@ s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
 
         s32 blocked = 0;
         if (i == 4 &&
-            FUN_00197908(radius, &probe, CamTargetEntity,
+            CWorld_TestSphereAgainstWorld(radius, &probe, CamTargetEntity,
                          1, 0, 0, 0, 0, 0) != 0) {
             blocked = 1;
         }
@@ -3127,7 +3127,7 @@ s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
         if (!blocked) {
             CColPoint colPoint;
             CEntity* hitEntity = NULL;
-            if (FUN_001908c0(&probe, &m_vecUnk90, &colPoint, &hitEntity,
+            if (CWorld_ProcessLineOfSight(&probe, &m_vecUnk90, &colPoint, &hitEntity,
                              1, 0, 0, 0, 0, 0, 0, 0, 0) != 0) {
                 CVectorPad delta = colPoint.m_vecPosition - probe;
                 if (DotProduct(delta, colPoint.m_vecNormal) > 0.0f) {
@@ -3569,7 +3569,7 @@ void cAudioManager::Service() {
     void* menu = CMenuManager_GetInstance();
     s32 menuPaused = FUN_003b5130(menu);
     m_bIsPaused = D_00486DF0 | D_0048A654 |
-                  (D_004CD2AC != 0 || menuPaused != 0);
+                  (m_UserPause != 0 || menuPaused != 0);
     UpdateReflections();
     FUN_002a6ed0(this);
     FUN_001893e8(D_004E41E0);

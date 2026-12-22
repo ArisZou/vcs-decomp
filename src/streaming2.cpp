@@ -175,7 +175,7 @@ extern "C" {
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_00471458(void);
     void FUN_004714a0(void);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00476968(const char* fmt, s32 arg);
     u32 FUN_0047ebf8(void* list);
 }
@@ -776,7 +776,7 @@ void CStreaming_LoadScene(CStreaming* self, void* pos) {
     }
     FUN_003c95d0(self, pos);
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (gGameState->m_bLoaded == 0) {
         FUN_0010d138(pos, 0);

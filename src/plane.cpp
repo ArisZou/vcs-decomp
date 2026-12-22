@@ -156,7 +156,7 @@ extern "C" {
     void FUN_00140b28(void* self);
     void FUN_003ef3b8(f32 radius, f32 zOff, void* self, s32 count);
     f32 FUN_0044a548(f32 x);
-    f32 FUN_0044aa28(f32 base, f32 exp);
+    f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     void DestroyRwMatrix(void* mat) __asm__("FUN_002c04c8");
     void FUN_003f2380(f32 angle, void* frame, s32 axis, s32 reset);
     void FUN_003eee30(void* self, RwObject* obj, s32 alpha);
@@ -166,7 +166,7 @@ extern "C" {
     bool IsCameraInAirfieldZone(void) __asm__("FUN_003f8eb8");
     void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget, f32* outHeading, f32* outZOffset, s32 bBig) __asm__("FUN_003f88b8");
     s32 IsModelLoaded(s32 model) __asm__("FUN_003cba78");
-    void RequestModel(s32 model, s32 flags, const char* name) __asm__("FUN_003cb900");
+    void CStreaming_RequestModel(s32 model, s32 flags, const char* name) __asm__("FUN_003cb900");
     void SetModelIsDeletable(s32 model) __asm__("FUN_003cbeb8");
     void SetModelTxdIsDeletable(s32 model) __asm__("FUN_003cbee0");
     void* AllocateVehicleSlot(s32 size) __asm__("FUN_003e68e0");
@@ -178,8 +178,8 @@ extern "C" {
     void InitialiseAutoPilotPath(CVehicle* veh) __asm__("FUN_0043b580");
     void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
     void SetFrictionMoveSpeed(CPhysical* phys, f32 x, f32 y, f32 z) __asm__("FUN_00356288");
-    void InitialiseCutsceneMgr(void) __asm__("FUN_00472cf8");
-    s32 FUN_003e6938(void* veh);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
+    s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
 }
 
 extern "C" {
@@ -1372,7 +1372,7 @@ void CPlane::PreRender(void) {
             mat.at.y = ClampPlaneControl(fwdDot, -D_0048A278, D_0048A278);
             mat.at.x = ClampPlaneControl(rightDot, -D_0048A278, D_0048A278);
 
-            f32 fDamp = FUN_0044aa28(D_0048A27C, CTimer::GetTimeStep());
+            f32 fDamp = PowF(D_0048A27C, CTimer::GetTimeStep());
             CColLine* lines = (CColLine*)colModel->m_pLines;
 
             f32 pitchTarget = (((m_aWheelPosition[0] - m_aWheelPosition[1]) + (m_aWheelPosition[2] - m_aWheelPosition[3])) * 0.5f)
@@ -1756,7 +1756,7 @@ void CPlane::UpdatePlanes(void) {
             return;
         }
         if (gGameState == NULL) {
-            InitialiseCutsceneMgr();
+            CGameState_Alloc();
         }
         if (gGameState->m_bLoaded != 0) {
             D_0048A22C = CTimer::GetTimeInMilliseconds();
@@ -1837,7 +1837,7 @@ void CPlane::UpdatePlanes(void) {
         D_0048A228 = 1;
     } else if (D_0048A228 == 1) {
         if (IsModelLoaded(D_004CD664) == 0) {
-            RequestModel(D_004CD664, 4, D_004C2B78);
+            CStreaming_RequestModel(D_004CD664, 4, D_004C2B78);
             return;
         }
         if (D_004CD664 == 0x105) {

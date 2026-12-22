@@ -423,11 +423,11 @@ s32 FUN_001244f8(s32);
 void FUN_00125568(void*);
 s32 FUN_00125f78(void*);
 void FUN_00175338(void*, void*, s32, void*);
-void FUN_0017a818(f32, f32, f32, f32, void*);
+void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
 void FUN_0019a058(void*, const char*);
 void* FUN_0019a088(void*, s32, const char*);
 void* FUN_0019b478(void*);
-s32 FUN_001fd9e0(void*);
+s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
 u8* FUN_0024e878(void*);
 s32 FUN_0024e880(void*, s32);
 void FUN_002c0988(void*, void*, s32);
@@ -481,7 +481,7 @@ s32 FUN_002e07d8(void*, void*);
 void* FUN_002e0860(void*);
 s64 FloatToInt(f32) __asm__("FUN_0030c984");
 void FUN_003cbe10(void);
-void FUN_003cb900(s32, s32, const char*);
+void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
 void FUN_003cba50(s32);
 void* FUN_003e68e0(s32);
 void* FUN_00335298(void*, s32, u8);
@@ -518,8 +518,8 @@ s32 FUN_003b6b18(void*);
 void FUN_003f3c30(void);
 void FUN_003f3d10(void*, s32, s32);
 void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
-void FUN_003f4000(s32);
-void FUN_003f4020(void*);
+void Font_SetStyle(s32) __asm__("FUN_003f4000");
+void Font_SetColor(void*) __asm__("FUN_003f4020");
 void FUN_003f40b0(f32);
 void FUN_003f41e0(s32);
 s32 FUN_003f4308(void*, s32, void*, s32);
@@ -550,9 +550,9 @@ void FUN_0046bfc0(u32);
 s32 FUN_0046c138(s32, s32, s32);
 s32 FUN_0046c378(s32, void*, u32);
 void FUN_0046cea0(void);
-void* FUN_0046fc98(s32);
+void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
 void FUN_0046ff70(void);
-void FUN_00470e40(void*, s32, s32, s32, s32);
+void RGBA_Make(void*, s32, s32, s32, s32) __asm__("FUN_00470e40");
 void FUN_00470fa8(void);
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* FUN_00471788(s32, u32);
@@ -564,7 +564,7 @@ void FUN_00113418(void*);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_001ed840(CPed*, s32);
 void FUN_001eeca0(CPed*, s32);
-void FUN_001ef918(CPed*, s32);
+void SetMoveState(CPed*, s32) __asm__("FUN_001ef918");
 void FUN_001fa3d8(CPed*, s32);
 s32 FUN_001fdae0(void*);
 void FUN_001ffe68(CPed*, s32, s32);
@@ -576,13 +576,13 @@ u8* FUN_002159a8(CPed*, void*, s32);
 void FUN_00218750(CPed*);
 CPed* FUN_00218990(CPed*);
 void FUN_002190c0(CPed*, s32);
-void FUN_00219340(CPed*, s32);
+void SetPedState(CPed*, s32) __asm__("FUN_00219340");
 void FUN_00219418(CPed*, s32);
 s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
 void FUN_00266738(u32, u32, s32, s32, s32, s32, u32, u32);
 s32 FUN_002af118(s32);
 s32 FUN_004726e8(void*);
-void FUN_00472cf8(void);
+void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
 void FUN_002fa808(void*, s32, s32);
 void FUN_003f4450(s32, void*);
@@ -622,7 +622,7 @@ f32 FUN_003f4138(void);
 void FUN_003f4180(s32);
 s32 FUN_003f4280(void*, s32, s32, void*, s32);
 void FUN_003dff80(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32);
-void FUN_00471a48(void);
+void CRadar_Alloc(void) __asm__("FUN_00471a48");
 
 struct VtableRegistryEntry {
     u32 m_nHash;      // 0x00
@@ -698,8 +698,8 @@ void FUN_00218400(f32, CPed*);
 void FUN_002189e0(CVectorPad*, CPed*);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 FUN_00443bc8(u64, s32);
-s32 FUN_001908c0(void*, CVectorPad*, void*, void*, s32, s32, s32, s32);
-s32 FUN_00197908(f32, CVectorPad*, CPed*, s32, s32, s32, s32, s32, s32);
+s32 CWorld_ProcessLineOfSight(void*, CVectorPad*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
+s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CPed*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
 void FUN_001d0970(CPed*, CPed*);
 void FUN_00200168(CPed*);
 void FUN_00206568(CPed*, s8);
@@ -831,15 +831,15 @@ void DrawHudCapacityCounter(void) {
     }
 
     FUN_001a7660(D_004FF1C8, D_004FF3C8);
-    FUN_003f4000(2);
+    Font_SetStyle(2);
     FUN_003f3c30();
     FUN_003f41e0(4);
     if ((m_snTimeInMilliseconds & 0x200) == 0) {
-        FUN_00470e40(color, 0xB2, 0, 0xA2, 0xB4);
+        RGBA_Make(color, 0xB2, 0, 0xA2, 0xB4);
     } else {
-        FUN_00470e40(color, 0xCC, 0, 0xB9, 0xB4);
+        RGBA_Make(color, 0xCC, 0, 0xB9, 0xB4);
     }
-    FUN_003f4020(color);
+    Font_SetColor(color);
     FUN_003f3d10(D_004FF3C8, 0x1CD, 0x69);
 
     if (gTextObject == 0) {
@@ -950,16 +950,16 @@ void DrawHudZoneName(CHud* hud) {
         D_006EDE28[2] == 0.0f) {
         s32 delta = (s32)FloatToInt(ms_fTimeStep * 20.0f);
         hud->m_nUnk2420 += delta;
-        FUN_003f4000(0);
+        Font_SetStyle(0);
         FUN_003f3c30();
         FUN_003f41e0(0x14);
         FUN_003f40b0(1.0f);
         if (D_004CD121 == 0 && hud->m_pZoneToPrint != NULL) {
             CRGBA color;
-            FUN_00470e40(&color, 0xFF, 0xFF, 0xFF, (s32)alpha & 0xFF);
+            RGBA_Make(&color, 0xFF, 0xFF, 0xFF, (s32)alpha & 0xFF);
             f32 height = FUN_003f4138();
             CRect rect;
-            FUN_0017a818(0.0f, 234.0f, 456.0f, height + 234.0f, &rect);
+            Rect_Set(0.0f, 234.0f, 456.0f, height + 234.0f, &rect);
             FUN_003f3d88(hud->m_pZoneToPrint, 0, 0, &color, &rect, 1);
         }
     } else {
@@ -1056,17 +1056,17 @@ void DrawVehicleName(CHud* hud) {
         s32 delta = (s32)FloatToInt(ms_fTimeStep * 20.0f);
         hud->m_VehicleNameTimer += delta;
 
-        FUN_003f4000(0);
+        Font_SetStyle(0);
         FUN_003f3c30();
         FUN_003f41e0(0x14);
         FUN_003f40b0(1.0f);
 
         CRGBA color;
-        FUN_00470e40(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        RGBA_Make(&color, 0xFF, 0xFF, 0xFF, 0xFF);
         f32 height = FUN_003f4138();
 
         CRect rect;
-        FUN_0017a818(0.0f, 210.0f, 456.0f, height + 210.0f, &rect);
+        Rect_Set(0.0f, 210.0f, 456.0f, height + 210.0f, &rect);
         FUN_003f3d88(hud->m_pVehicleNameToPrint, 0, 0, &color, &rect, 1);
     }
 }
@@ -1111,8 +1111,8 @@ void DrawOnscreenCounterLabels(CHud* hud) {
                 FUN_0031f368(hud);
 
                 CRGBA color;
-                FUN_00470e40(&color, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
-                FUN_003f4020(&color);
+                RGBA_Make(&color, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
+                Font_SetColor(&color);
 
                 f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 31u
                             + (u32)hud->m_nOnscreenLineCount * 20u + 100u);
@@ -1123,7 +1123,7 @@ void DrawOnscreenCounterLabels(CHud* hud) {
                 f32 height = FUN_003f4138();
 
                 CRect rect;
-                FUN_0017a818(x, y, 454.0f, y + height, &rect);
+                Rect_Set(x, y, 454.0f, y + height, &rect);
                 FUN_003f4050(&rect);
                 FUN_003f3d10((void*)text, 0, 0);
             }
@@ -1159,19 +1159,19 @@ void DrawOnscreenTimer(CHud* hud) {
             FUN_003f4180(0);
 
             CRGBA color;
-            FUN_00470e40(&color, D_0050AA18.m_nColorR, D_0050AA18.m_nColorG,
+            RGBA_Make(&color, D_0050AA18.m_nColorR, D_0050AA18.m_nColorG,
                          D_0050AA18.m_nColorB, hud->m_HudAlpha);
-            FUN_003f4020(&color);
+            Font_SetColor(&color);
 
             f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
                         + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
             f32 h = FUN_003f4138();
 
             CRect rect;
-            FUN_0017a818(0.0f, y, 456.0f, y + h, &rect);
+            Rect_Set(0.0f, y, 456.0f, y + h, &rect);
             FUN_003f4050(&rect);
 
-            FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, &rect);
+            Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
             s32 width = FUN_003f4280(textBuf, 0, 0, &rect, 1);
             FUN_003f3d10(textBuf, 0, 0);
 
@@ -1182,9 +1182,9 @@ void DrawOnscreenTimer(CHud* hud) {
                 s32 text = Text_Get(gTextObject, D_0050AA18.m_aText2);
 
                 FUN_003f4180(1);
-                FUN_00470e40(&color, D_0050AA18.m_nColorR, D_0050AA18.m_nColorG,
+                RGBA_Make(&color, D_0050AA18.m_nColorR, D_0050AA18.m_nColorG,
                              D_0050AA18.m_nColorB, hud->m_HudAlpha);
-                FUN_003f4020(&color);
+                Font_SetColor(&color);
 
                 f32 y2 = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
                              + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
@@ -1196,7 +1196,7 @@ void DrawOnscreenTimer(CHud* hud) {
                 f32 x = (f32)(s32)(endX < maxX ? endX : maxX);
                 f32 h2 = FUN_003f4138();
 
-                FUN_0017a818(0.0f, y2, x, y2 + h2, &rect);
+                Rect_Set(0.0f, y2, x, y2 + h2, &rect);
                 FUN_003f4050(&rect);
                 FUN_003f3d10((void*)text, 0, 0);
             }
@@ -1242,19 +1242,19 @@ void DrawOnscreenCounters(CHud* hud) {
                 FUN_003f4180(0);
 
                 CRGBA color;
-                FUN_00470e40(&color, counter.m_nColorR, counter.m_nColorG,
+                RGBA_Make(&color, counter.m_nColorR, counter.m_nColorG,
                              counter.m_nColorB, hud->m_HudAlpha);
-                FUN_003f4020(&color);
+                Font_SetColor(&color);
 
                 f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
                             + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
                 f32 height = FUN_003f4138();
                 CRect rect;
-                FUN_0017a818(0.0f, y, 456.0f, y + height, &rect);
+                Rect_Set(0.0f, y, 456.0f, y + height, &rect);
                 FUN_003f4050(&rect);
 
                 CRect measureRect;
-                FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, &measureRect);
+                Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &measureRect);
                 s32 width = FUN_003f4280(textBuf, 0, 0, &measureRect, 1);
                 rightOffset = (f32)(width + 4);
                 FUN_003f3d10(textBuf, 0, 0);
@@ -1323,9 +1323,9 @@ void DrawOnscreenCounters(CHud* hud) {
 
                 FUN_0031f368(hud);
                 CRGBA color;
-                FUN_00470e40(&color, counter.m_nColorR, counter.m_nColorG,
+                RGBA_Make(&color, counter.m_nColorR, counter.m_nColorG,
                              counter.m_nColorB, hud->m_HudAlpha);
-                FUN_003f4020(&color);
+                Font_SetColor(&color);
 
                 f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
                             + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
@@ -1341,7 +1341,7 @@ void DrawOnscreenCounters(CHud* hud) {
 
                 f32 height = FUN_003f4138();
                 CRect rect;
-                FUN_0017a818(0.0f, y, x, y + height, &rect);
+                Rect_Set(0.0f, y, x, y + height, &rect);
                 FUN_003f4050(&rect);
                 FUN_003f3d10((void*)text, 0, 0);
             }
@@ -1378,11 +1378,11 @@ void DrawRadar(CHud* hud) {
                 RwRenderStateSet(7, 2);
 
                 if (gRadar == NULL) {
-                    FUN_00471a48();
+                    CRadar_Alloc();
                 }
                 FUN_00110eb0(gRadar);
                 if (gRadar == NULL) {
-                    FUN_00471a48();
+                    CRadar_Alloc();
                 }
 
                 f32 x1 = FUN_0031f2d0() - 4.0f;
@@ -1404,13 +1404,13 @@ void DrawRadar(CHud* hud) {
                 FUN_003dffd0(&hud->m_Sprites[50], &rect, &c0, &c1, &c2, &c3);
 
                 if (gRadar == NULL) {
-                    FUN_00471a48();
+                    CRadar_Alloc();
                 }
                 FUN_00113418(gRadar);
             }
 
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             ((CRadarOverlayState*)gRadar)->m_bShiftSubtitleForRadar = 0;
         }
@@ -1428,13 +1428,13 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
     for (s32 i = 0; i < 20; i++) {
         intro_text_line* line = &D_0050D010[i];
         if (line->m_Text[0] != 0 && line->m_bTextBeforeFade) {
-            FUN_003f4000(line->m_nFont);
+            Font_SetStyle(line->m_nFont);
             FUN_003f3c30();
             FUN_003f40b0(line->m_fScaleY);
 
             CRGBA color;
-            FUN_00470e40(&color, line->m_sColor.r, line->m_sColor.g, line->m_sColor.b, line->m_sColor.a);
-            FUN_003f4020(&color);
+            RGBA_Make(&color, line->m_sColor.r, line->m_sColor.g, line->m_sColor.b, line->m_sColor.a);
+            Font_SetColor(&color);
 
             if (line->m_bJustify) {
                 FUN_003f41e0(1);
@@ -1449,7 +1449,7 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
             s32 atX = (s32)line->m_fAtX;
             s32 wrapX = (s32)line->m_fWrapX;
             CRect rect;
-            FUN_0017a818((f32)atX, 0.0f, (f32)(atX + wrapX), 272.0f, &rect);
+            Rect_Set((f32)atX, 0.0f, (f32)(atX + wrapX), 272.0f, &rect);
             FUN_003f4050(&rect);
 
             FUN_003f4180(line->m_bTextProportional);
@@ -1491,7 +1491,7 @@ void DrawMessage(CHud* hud) {
         hud->m_nVehicleState = 3;
     }
 
-    FUN_003f4000(1);
+    Font_SetStyle(1);
     FUN_003f3c30();
     FUN_003f41e0(10);
     FUN_003f40b0(0.61f);
@@ -1503,7 +1503,7 @@ void DrawMessage(CHud* hud) {
         }
         if (FUN_002af0f8(D_0048F3D0) == 0) {
             if (gGameState == 0) {
-                FUN_00472cf8();
+                CGameState_Alloc();
             }
             if (((CCutsceneSubtitleState*)gGameState)->m_bHideSubtitle != 0) {
                 return;
@@ -1511,7 +1511,7 @@ void DrawMessage(CHud* hud) {
         }
 
         CRect rect;
-        FUN_0017a818(24.0f, 217.0f, 456.0f, 272.0f, &rect);
+        Rect_Set(24.0f, 217.0f, 456.0f, 272.0f, &rect);
         FUN_003f4050(&rect);
         FUN_003f3d10(hud->m_Message, 0, 0);
         return;
@@ -1523,10 +1523,10 @@ void DrawMessage(CHud* hud) {
     D_00488658 = 0;
 
     CRect rect;
-    FUN_0017a818(0.0f, 221.0f, 10000.0f, 272.0f, &rect);
+    Rect_Set(0.0f, 221.0f, 10000.0f, 272.0f, &rect);
     FUN_003f4050(&rect);
 
-    FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, &rect);
+    Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
     s32 width = FUN_003f4280(hud->m_Message, 0, 0, &rect, 1);
 
     if (D_0048F3D0 == 0) {
@@ -1537,19 +1537,19 @@ void DrawMessage(CHud* hud) {
         hud->m_nUnk2C20 == 2 ||
         hud->m_nUnk2C24 == 2 ||
         (f32)width <= 292.0f) {
-        FUN_0017a818(24.0f, 221.0f, 456.0f, 267.0f, &rect);
+        Rect_Set(24.0f, 221.0f, 456.0f, 267.0f, &rect);
         FUN_003f4050(&rect);
     } else {
         f32 radarX = FUN_0031f2d0();
         f32 radarW = FUN_0031f270();
-        FUN_0017a818(radarX + 24.0f + radarW, 221.0f, 456.0f, 267.0f, &rect);
+        Rect_Set(radarX + 24.0f + radarW, 221.0f, 456.0f, 267.0f, &rect);
         FUN_003f4050(&rect);
     }
 
     FUN_003f3d10(hud->m_Message, 0, 0);
 
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     ((CRadarOverlayState*)gRadar)->m_bShiftSubtitleForRadar = 1;
 }
@@ -1642,13 +1642,13 @@ void DrawHelpMessage(CHud* hud) {
     s32 delta = (s32)FloatToInt(ms_fTimeStep * 20.0f);
     hud->m_nHelpTimer += delta;
 
-    FUN_003f4000(1);
+    Font_SetStyle(1);
     FUN_003f3c30();
     FUN_003f41e0(9);
     FUN_003f40b0(0.6f);
 
     CRGBA color;
-    FUN_00470e40(&color, 0, 0, 0, 0x80);
+    RGBA_Make(&color, 0, 0, 0, 0x80);
     FUN_003f4450(1, &color);
 
     if (D_0048F3D0 == 0) {
@@ -1658,12 +1658,12 @@ void DrawHelpMessage(CHud* hud) {
     f32 right = widescreen ? 193.0f : 248.0f;
 
     CRect rect;
-    FUN_0017a818(28.0f, 20.0f, right, 272.0f, &rect);
+    Rect_Set(28.0f, 20.0f, right, 272.0f, &rect);
     s32 lines = FUN_003f4308(hud->m_aHelpText3, (s32)rect.left, &rect, 1);
     f32 lineHeight = FUN_003f4138();
     rect.top = (f32)((s32)((f32)lines * lineHeight) + 20);
 
-    FUN_00470e40(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+    RGBA_Make(&color, 0xFF, 0xFF, 0xFF, 0xFF);
     FUN_003f3d88(hud->m_aHelpText3, 0, 0, &color, &rect, 1);
 }
 #else
@@ -1685,7 +1685,7 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
         return;
     }
 
-    FUN_003f4000(2);
+    Font_SetStyle(2);
     FUN_003f3c30();
     FUN_003f41e0(2);
 
@@ -1738,14 +1738,14 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
 
     CRGBA color;
     if (different) {
-        FUN_00470e40(&color, 0xFF, 0xE3, 0x4F, (s32)alpha);
-        FUN_003f4020(&color);
+        RGBA_Make(&color, 0xFF, 0xE3, 0x4F, (s32)alpha);
+        Font_SetColor(&color);
         if (hud->m_BigMessage[2][0] == 0) {
             y = 98.0f;
         }
     } else {
-        FUN_00470e40(&color, 0xED, 0x82, 0xB4, (s32)alpha);
-        FUN_003f4020(&color);
+        RGBA_Make(&color, 0xED, 0x82, 0xB4, (s32)alpha);
+        Font_SetColor(&color);
         if (hud->m_BigMessage[2][0] == 0) {
             y = 110.0f;
         }
@@ -1770,15 +1770,15 @@ void DrawMultiplayerBigMessage7(CHud* hud) {
     f32 y = (hud->m_BigMessage[2][0] == 0) ? 150.0f : 175.0f;
 
     D_00487480 = 1;
-    FUN_003f4000(1);
+    Font_SetStyle(1);
     FUN_003f3c30();
     FUN_003f41e0(2);
 
     CRGBA color;
-    FUN_00470e40(&color, 0xED, 0x82, 0xB4, alpha);
+    RGBA_Make(&color, 0xED, 0x82, 0xB4, alpha);
 
     CRect rect;
-    FUN_0017a818(24.0f, 0.0f, 456.0f, 272.0f, &rect);
+    Rect_Set(24.0f, 0.0f, 456.0f, 272.0f, &rect);
 
     FUN_003f3d88(hud->m_BigMessage[7], 0, (s32)y, &color, &rect, 1);
     D_00487480 = 0;
@@ -1820,11 +1820,11 @@ void DrawMultiplayerBigMessage2(CHud* hud) {
     }
 
     CRGBA color;
-    FUN_003f4000(2);
+    Font_SetStyle(2);
     FUN_003f3c30();
     FUN_003f41e0(2);
-    FUN_00470e40(&color, 0, 0xDC, 0x87, (s32)alpha);
-    FUN_003f4020(&color);
+    RGBA_Make(&color, 0, 0xDC, 0x87, (s32)alpha);
+    Font_SetColor(&color);
     FUN_003f3d10(hud->m_BigMessage[2], 0, 0x4C);
 }
 #else
@@ -1847,7 +1847,7 @@ void DrawBigMessage6(CHud* hud) {
         return;
     }
 
-    FUN_003f4000(0);
+    Font_SetStyle(0);
     FUN_003f3c30();
     FUN_003f41e0(4);
 
@@ -1871,8 +1871,8 @@ void DrawBigMessage6(CHud* hud) {
     }
 
     CRGBA color;
-    FUN_00470e40(&color, 0xDC, 0xAC, 2, 0xFF);
-    FUN_003f4020(&color);
+    RGBA_Make(&color, 0xDC, 0xAC, 2, 0xFF);
+    Font_SetColor(&color);
     FUN_003f3d10(hud->m_BigMessage[6], 0, 0x10C);
 }
 #else
@@ -1948,15 +1948,15 @@ void DrawPagerMessage(CHud* hud) {
                  0.001f, 0.999f, 1.0f, 0.999f);
 
     FUN_003f3c30();
-    FUN_003f4000(3);
+    Font_SetStyle(3);
     FUN_003f41e0(0);
     FUN_003f40b0(0.4f);
 
-    FUN_00470e40(&color, 0, 0, 0, 0x80);
+    RGBA_Make(&color, 0, 0, 0, 0x80);
     FUN_003f4450(0, &color);
 
     s32 textY = (s32)(34.0f - timer);
-    FUN_00470e40(&color, 0x32, 0x32, 0x32, 0xFF);
+    RGBA_Make(&color, 0x32, 0x32, 0x32, 0xFF);
 
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
@@ -1970,7 +1970,7 @@ void DrawPagerMessage(CHud* hud) {
     widescreen = FUN_002af658(D_0048F3D0) != 0;
     f32 rect2Right = (widescreen ? 113.0f : 142.0f) - timer;
 
-    FUN_0017a818(rect2Left, 28.0f, rect2Right, 56.0f, &rect2);
+    Rect_Set(rect2Left, 28.0f, rect2Right, 56.0f, &rect2);
     FUN_003f3d88(hud->m_PagerMessage, textY, 0x1C, &rect1, &rect2, 0);
 }
 #else
@@ -2081,7 +2081,7 @@ void DrawScopeOverlays(CHud* hud) {
             drawRocketSight = true;
         } else {
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             FUN_00119918(reinterpret_cast<u8*>(gRadar), 40.0f);
             if (D_0048F3D0 == 0) {
@@ -2098,7 +2098,7 @@ void DrawScopeOverlays(CHud* hud) {
         }
     } else if (mode == CCam::MODE_1STPERSON_RUNABOUT) {
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         FUN_00119918(reinterpret_cast<u8*>(gRadar), 130.0f);
         if (D_0048F3D0 == 0) {
@@ -2190,7 +2190,7 @@ void DrawScopeOverlays(CHud* hud) {
                      0.99f, 0.01f, 0.01f, 0.01f);
 
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         FUN_00119918(reinterpret_cast<u8*>(gRadar), 130.0f);
 
@@ -2275,7 +2275,7 @@ void DrawScopeOverlays(CHud* hud) {
                         FUN_003e0b10(&rect, &color, 1);
                         if (160.0f < heading && heading < 200.0f) {
                             if (gRadar == NULL) {
-                                FUN_00471a48();
+                                CRadar_Alloc();
                             }
                             FUN_00116cd8(reinterpret_cast<u8*>(gRadar), rel, 16.0f, 3, 0x96, 0, 0xFF, 0);
                         }
@@ -2361,7 +2361,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00324380);
 void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) __asm__("FUN_00324388");
 void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
     FUN_003cbe10();
-    FUN_003cb900(modelIndex, 0x16, NULL);
+    CStreaming_RequestModel(modelIndex, 0x16, NULL);
     FUN_003cba50(0);
 
     CVehicle* vehicle = NULL;
@@ -2450,7 +2450,7 @@ void InitMultiplayerLists(s32 enabled, s32 flags) {
     if (flags == 0xFFFF && enabled != 0) {
         D_006EDF2A = 0;
         D_006EDF3C = 0;
-        D_006EDF3C = (u32*)FUN_0046fc98(0x18);
+        D_006EDF3C = (u32*)StlPoolAlloc(0x18);
         D_006EDF40 = 0;
         D_006EDF44 = 0;
         D_006EDF3C[0] = 0;
@@ -2459,7 +2459,7 @@ void InitMultiplayerLists(s32 enabled, s32 flags) {
         D_006EDF3C[3] = (u32)D_006EDF3C;
         FUN_0047ae48(D_006EDF48);
         D_006EDF88 = 0;
-        D_006EDF88 = (u32*)FUN_0046fc98(0x18);
+        D_006EDF88 = (u32*)StlPoolAlloc(0x18);
         D_006EDF8C = 0;
         D_006EDF90 = 0;
         D_006EDF88[0] = 0;
@@ -2850,7 +2850,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             FUN_00327478(ped, playerPed);
             return;
         }
-        if (FUN_001fd9e0(ped) != 0) {
+        if (IsPedInControl(ped) != 0) {
             CPedHostInfo* hostInfo = ped->GetPedHostInfo();
             s32 animGroupId = hostInfo->GetAnimGroupId();
             CPedAnimGroupInfo* animGroupTable =
@@ -2899,7 +2899,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         }
     }
 
-    if (FUN_001fd9e0(ped) != 0) {
+    if (IsPedInControl(ped) != 0) {
         s32 copType = ped->m_nCopType;
         if (copType >= COP_STREET &&
             (copType < COP_HELI_SWAT || (copType >= COP_ARMY && copType < 7))) {
@@ -2917,7 +2917,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 17;
     }
 
-    if (FUN_001fd9e0(ped) != 0 || ped->m_nPedState == PED_DRIVING) {
+    if (IsPedInControl(ped) != 0 || ped->m_nPedState == PED_DRIVING) {
         FUN_00326e18(reinterpret_cast<s32>(ped));
     }
 
@@ -2979,7 +2979,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                             }
                         }
                     } else {
-                        FUN_001ef918(ped, CPed::PEDMOVE_STILL);
+                        SetMoveState(ped, CPed::PEDMOVE_STILL);
                     }
                 }
             }
@@ -3012,7 +3012,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             lookPos.z = ped->m_matrix.pos.z + 0.7f;
             u8 foundCol[64];
             u8* camPos = FUN_00377460(&TheCamera);
-            FUN_001908c0(camPos, &lookPos, foundCol, &foundBuilding, 1, 0, 0, 0);
+            CWorld_ProcessLineOfSight(camPos, &lookPos, foundCol, &foundBuilding, 1, 0, 0, 0);
             if (foundBuilding != 0) {
                 dontShoot = true;
                 ped->CEntity::FlagToDestroyWhenNextProcessed();
@@ -3035,7 +3035,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         centre.x = ped->m_matrix.pos.x;
         centre.y = ped->m_matrix.pos.y;
         centre.z = ped->m_matrix.pos.z + 0.65f;
-        if (FUN_00197908(0.35f, &centre, ped, 1, 0, 0, 0, 0, 0) == 0) {
+        if (CWorld_TestSphereAgainstWorld(0.35f, &centre, ped, 1, 0, 0, 0, 0, 0) == 0) {
             ped->m_nStuckCounter = 0;
             if (FUN_002cea70(ped->GetWeapon()) != 0) {
                 for (s32 i = 3; i < 7; i++) {
@@ -3044,7 +3044,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                         break;
                     }
                 }
-                FUN_001ef918(ped, CPed::PEDMOVE_STILL);
+                SetMoveState(ped, CPed::PEDMOVE_STILL);
                 ped->bStopAndShoot = true;
             }
         } else {
@@ -3057,7 +3057,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                 FUN_00206568(ped, static_cast<s8>((rnd << 1) >> 32));
             } else {
                 if (reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver) == ped) {
-                    FUN_00219340(ped, PED_DRIVING);
+                    SetPedState(ped, PED_DRIVING);
                 }
                 FUN_0043b580(ped->m_pMyVehicle);
                 ped->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
@@ -3177,7 +3177,7 @@ void CCopPed_CopAI(CPed* ped) {
         if (ped->m_bIsInPursuit != 0) {
             FUN_003271e8(ped);
         }
-        if (FUN_001fd9e0(ped) == 0) {
+        if (IsPedInControl(ped) == 0) {
             return;
         }
 
@@ -3224,7 +3224,7 @@ void CCopPed_CopAI(CPed* ped) {
 
             bool isCriminalOrGang = (nearPed->m_nPedType == PEDTYPE_CRIMINAL) ||
                                     FUN_0020c320(nearPed) != 0;
-            if (isCriminalOrGang && FUN_001fd9e0(nearPed) != 0) {
+            if (isCriminalOrGang && IsPedInControl(nearPed) != 0) {
                 if ((D_0048A038[PEDTYPE_COP][2] & D_0048A038[nearPed->m_nPedType][0]) == 0) {
                     bool anotherCopChasesHim = false;
                     if (nearPed->m_nPedState == PED_FLEE_ENTITY &&
@@ -3246,7 +3246,7 @@ void CCopPed_CopAI(CPed* ped) {
 
             if (nearPed->m_nPedType == PEDTYPE_COP ||
                 IsPedPlayer(nearPed) != 0 ||
-                FUN_001fd9e0(nearPed) == 0 ||
+                IsPedInControl(nearPed) == 0 ||
                 ped->m_nHassleTimer >= static_cast<u32>(m_snTimeInMilliseconds)) {
                 continue;
             }
@@ -3295,7 +3295,7 @@ void CCopPed_CopAI(CPed* ped) {
 
                 u8 foundCol[64];
                 s32 foundEnt = 0;
-                s32 hit = FUN_001908c0(&gunPos, &targetEntity->m_matrix.pos, foundCol,
+                s32 hit = CWorld_ProcessLineOfSight(&gunPos, &targetEntity->m_matrix.pos, foundCol,
                                        &foundEnt, 0, 1, 0, 0);
                 if (hit == 0 || (foundEnt != 0 && foundEnt == reinterpret_cast<s32>(targetEntity))) {
                     ped->SetWeaponLockOnTarget(targetEntity);
@@ -3306,7 +3306,7 @@ void CCopPed_CopAI(CPed* ped) {
                 s64 rnd = FUN_00443bc8(GetRandomNumber(), 100);
                 FUN_00203a98(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
             }
-            FUN_001ef918(ped, PEDMOVE_STILL);
+            SetMoveState(ped, PEDMOVE_STILL);
             return;
         }
 
@@ -3409,7 +3409,7 @@ void CCopPed_CopAI(CPed* ped) {
 
                 if (dirX * vx + dirY * vy > 0.8f) {
                     FUN_001f0d68(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
-                    FUN_001ef918(ped, PEDMOVE_STILL);
+                    SetMoveState(ped, PEDMOVE_STILL);
                     if (FUN_00203e30(ped) != 0) {
                         FUN_001d0970(ped, reinterpret_cast<CPed*>(FindPlayerVehicle()));
                         s64 rnd = FUN_00443bc8(GetRandomNumber(), 500);
@@ -3556,7 +3556,7 @@ void CCopPed_SetPursuit(CPed* ped, s32 force) {
     if (ped->m_nUnk908 != 0) {
         return;
     }
-    if (FUN_001fd9e0(ped) == 0) {
+    if (IsPedInControl(ped) == 0) {
         return;
     }
     if (playerPed->m_nCurrentCops >= playerPed->m_nMaxCops && force == 0) {
@@ -3656,7 +3656,7 @@ void CCopPed_ClearPursuit(CPed* ped) {
     ped->m_nPedFlags0 &= 0xFFFFF5FFFFFFBFFFULL;
     FUN_003bc778(ped);
 
-    if (FUN_001fd9e0(ped) != 0) {
+    if (IsPedInControl(ped) != 0) {
         CVehicle* veh = ped->m_pMyVehicle;
         if (veh != NULL) {
             if (playerPed->m_nWantedLevel == 0) {
@@ -3682,7 +3682,7 @@ void CCopPed_ClearPursuit(CPed* ped) {
         FUN_00205a68(ped, pos, 10000);
         ped->m_nPedFlags0 |= 0x40000000ULL;
         FUN_00218750(ped);
-        FUN_001ef918(ped, 2);
+        SetMoveState(ped, 2);
     }
 }
 #else
@@ -3691,7 +3691,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003271e8);
 #ifdef NON_MATCHING
 void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) __asm__("FUN_00327478");
 void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
-    if (FUN_001fd9e0(ped) == 0) {
+    if (IsPedInControl(ped) == 0) {
         return;
     }
     if (target == NULL) {
@@ -3720,7 +3720,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     } else if (state == 0x11) {
         FUN_002190c0(target, 1);
         FUN_0032c298(target->m_nUnkCEC + 4);
-        FUN_00219340(target, 0x41);
+        SetPedState(target, 0x41);
     } else if (state != 0x39 && state != 0x3A && state != 0x41) {
         if (state == 0x37) {
             FUN_002190c0(target, 0);
@@ -3728,7 +3728,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
             FUN_002190c0(target, state);
         }
         hadVehicle = IsPedInVehicle(target) != 0;
-        FUN_00219340(target, 0x41);
+        SetPedState(target, 0x41);
 
         CPed* leader = reinterpret_cast<CPed*>(FindPlayerPed());
         leader->m_nPlayerFlagsCC8 &= 0xFFFFEFFFFFFFFFFFULL;
@@ -3753,7 +3753,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     CPedHostInfo* hostInfo2 = ped->GetPedHostInfo();
     hostInfo2->SetPartner(ped, NULL, 1);
 
-    FUN_00219340(ped, 0x36);
+    SetPedState(ped, 0x36);
     FUN_003bb4e0(ped, 0);
     ped->m_prevObjective = 0;
     ped->m_nPedFlags0 &= ~8ULL;
@@ -3796,7 +3796,7 @@ void CCopPed_ArrestPlayer(CPed* ped) {
     }
 
     if (FUN_001fdae0(target) != 0) {
-        FUN_00219340(target, 0x41);
+        SetPedState(target, 0x41);
     }
 
     if (IsPedInVehicle(target) != 0 &&
@@ -3861,7 +3861,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327740);
 void CCopPed_ProcessHeliSwat(CPed* ped) __asm__("FUN_003279c8");
 void CCopPed_ProcessHeliSwat(CPed* ped) {
     CVectorPad groundPos = ped->m_matrix.pos;
-    FUN_00219340(ped, 0x29);
+    SetPedState(ped, 0x29);
     FUN_00406ef8(&groundPos, 0);
 
     if (ped->m_matrix.pos.z - 2.0f < groundPos.z || ped->m_nUnk930 == 0) {
@@ -3872,7 +3872,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) {
         zero.z = 0.0f;
         zero.pad = 0.0f;
         SetFrictionMoveSpeed(ped, &zero);
-        FUN_00219340(ped, 1);
+        SetPedState(ped, 1);
         ped->m_nUnk928 = 2;
         FUN_00202c68(ped);
         ped->m_nPedFlags |= 1ULL;
@@ -3942,7 +3942,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) {
         zero.z = 0.0f;
         zero.pad = 0.0f;
         SetFrictionMoveSpeed(ped, &zero);
-        FUN_00219340(ped, 1);
+        SetPedState(ped, 1);
         ped->m_nUnk928 = 2;
         FUN_00202c68(ped);
         ped->m_nPedFlags |= 1ULL;

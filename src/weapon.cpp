@@ -76,7 +76,7 @@ extern "C" {
     extern f32 D_00488034;
     extern u32 D_0048802C;
     extern u32 D_004CD180;
-    extern void* D_004CD184;
+    extern void* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern u8 D_004CD2D2;
     extern u8 D_004CD2D3;
     extern u32 D_004CD46C;
@@ -115,13 +115,13 @@ extern "C" {
     void FUN_00200238(void* ped, s32 wt);
     s32 CWorld_GetIsLineOfSightClear(void* p1, void* p2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 st) __asm__("FUN_0018fc88");
     void FUN_0017f008(f32 dist, void* ent, s32 wt, void* pos, s32 b);
-    CEntity* FUN_00197908(f32 r, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+    CEntity* CWorld_TestSphereAgainstWorld(f32 r, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_00197908");
     void FUN_00181170(void* ent, s32 wt, void* pos);
     s32 FUN_002a2e30(void* cam);
     void FUN_00376ed8(f32 range, void* cam, void* p1, void* p2, void* p3);
     void FUN_002edcd8(void* col, void* outPos, s32 a);
     void FUN_00179708(void* ent, s32 wt, void* p1, void* p2);
-    s32 FUN_001fd9e0(void* ped);
+    s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");
     void FUN_00205c20(void* ped, void* target, s32 time);
     void FUN_002a9030(void* snd, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
     void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
@@ -232,7 +232,7 @@ extern "C" {
     CAnimBlendAssociation* FUN_00224fd0(void* mgr, void* clump, s32 group, s32 animId);
     void* FUN_00225978(void* mgr, void* clump, s32 animId);
     CPlayerInfo* FUN_00237fb0(void* ped);
-    s32 FUN_003e6938(void* veh);
+    s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     void FUN_001e9040(s32 a, s32 b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i);
     void FUN_0040e1d0(f32 a, f32 b, f32 c, s32 d, s32 e, void* f, void* g, s32 h, s32 i);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
@@ -1140,7 +1140,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
         numPeds = shooterPed->m_nNumNearPeds;
     }
     CVectorPad qPos = *source;
-    CEntity* hitSpecial = FUN_00197908(info->m_fRadius, &qPos, 0, 0, 0, 0, 0, 0, 0);
+    CEntity* hitSpecial = CWorld_TestSphereAgainstWorld(info->m_fRadius, &qPos, 0, 0, 0, 0, 0, 0, 0);
     if (hitSpecial != NULL && hitSpecial->IsSpecialEntity()) {
         CSpecialCarEntity* special = static_cast<CSpecialCarEntity*>(hitSpecial);
         CSpecialCarAttachment* col = special->m_pAttachedEntity;
@@ -1151,7 +1151,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
         }
     }
     qPos = *source;
-    CVehicle* hitVeh = static_cast<CVehicle*>(FUN_00197908(info->m_fRadius, &qPos, 0, 0, 1, 0, 0, 0, 0));
+    CVehicle* hitVeh = static_cast<CVehicle*>(CWorld_TestSphereAgainstWorld(info->m_fRadius, &qPos, 0, 0, 1, 0, 0, 0, 0));
     if (hitVeh != NULL && hitVeh->m_vehType == 0) {
         weap->m_eWeaponState = 4;
         if (shooter == FindPlayerPed() && FUN_003ea160(hitVeh) != 0) {
@@ -1229,7 +1229,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     }
     if (weap->m_eWeaponType == 0xB) {
         qPos = *source;
-        CObject* hitObj3 = static_cast<CObject*>(FUN_00197908(info->m_fRadius, &qPos, 0, 1, 0, 0, 1, 0, 0));
+        CObject* hitObj3 = static_cast<CObject*>(CWorld_TestSphereAgainstWorld(info->m_fRadius, &qPos, 0, 1, 0, 0, 1, 0, 0));
         if (hitObj3 != NULL) {
             for (s32 i = 0; i < 4; i++) {
                 CVectorPad sp;
@@ -1453,9 +1453,9 @@ no_target:
             end.x = end.x * range + start.x;
             end.y = end.y * range + start.y;
             end.z = end.z * range + start.z;
-            D_004CD184 = shooter;
+            CWorld_pIgnoreEntity = shooter;
             FUN_002d0870(&start, &end, &colPoint, &hitEnt, weap->m_eWeaponType, (s32)shooter, 1, 1, 1, 1, 1, 0, 1, 1);
-            D_004CD184 = NULL;
+            CWorld_pIgnoreEntity = NULL;
             s32 wt = weap->m_eWeaponType;
             s32 wType = (wt == 0x1C) ? 4 : ((wt == 0x22) ? 2 : 1);
             CVectorPad wp;
@@ -2111,7 +2111,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     }
                     u32 weaponDamage = (u32)weaponInfo->m_nDamage;
                     u32 dmg = quadDmg ? (weaponDamage * 4 < 256 ? weaponDamage * 4 : 255) : weaponDamage;
-                    if (FUN_001fd9e0(hitPed) != 0 && !hitPed->bIsDucking &&
+                    if (IsPedInControl(hitPed) != 0 && !hitPed->bIsDucking &&
                         (hitPed->m_nPedFlags2 & 0x800ULL) == 0) {
                         if (hitPed->bCanBeShotInVehicle &&
                             (weap->m_eWeaponType == 0x17 || weap->m_eWeaponType == 0x16 ||
@@ -2880,7 +2880,7 @@ s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPa
         sourcePos.z = source->z - dot2 * shooter->GetForward().z;
     }
 
-    D_004CD184 = shooter;
+    CWorld_pIgnoreEntity = shooter;
     if (CWorld_GetIsLineOfSightClear(&sourcePos, &targetPos, 1, 1, 0, 1, 0, 0) != 0) {
         projectileSource = *source;
         FUN_0017f008(power, shooter, weaponType, &projectileSource, quadDmg);
@@ -2892,7 +2892,7 @@ s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPa
             sourcePos.y = shooter->GetPosition().y - shooter->GetForward().y;
             sourcePos.z = shooter->GetPosition().z - shooter->GetForward().z - 0.4f;
             projectileSource = sourcePos;
-            if (FUN_00197908(0.5f, &projectileSource, 0, 0, 0, 1, 0, 0, 0) == 0) {
+            if (CWorld_TestSphereAgainstWorld(0.5f, &projectileSource, 0, 0, 0, 1, 0, 0, 0) == 0) {
                 projectileSource = sourcePos;
                 FUN_0017f008(0.0f, shooter, 0xC, &projectileSource, quadDmg);
                 removeProjectile = false;
@@ -2907,7 +2907,7 @@ s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPa
             FUN_00181170(shooter, eventWeaponType, &projectileSource);
         }
     }
-    D_004CD184 = NULL;
+    CWorld_pIgnoreEntity = NULL;
     if (shooter->IsPed()) {
         FUN_002792c0(4, 1, shooter, shooter, 1000);
     } else if (shooter->IsVehicle() && static_cast<CVehicle*>(shooter)->m_pDriver != NULL) {
@@ -3032,7 +3032,7 @@ s32 CWeapon_FireAreaEffect(CWeapon* weap, CEntity* shooter, CVectorPad* source) 
         for (u32 i = 0; i < FindPlayerPed()->m_nNumNearPeds; i++) {
             CPed* nearPed = FindPlayerPed()->m_apNearPeds[i];
             if (nearPed->CharCreatedBy == 1 &&
-                FUN_001fd9e0(FindPlayerPed()->m_apNearPeds[i]) != 0 &&
+                IsPedInControl(FindPlayerPed()->m_apNearPeds[i]) != 0 &&
                 FindPlayerPed()->m_apNearPeds[i]->m_nPedState != 9) {
                 FUN_00205c20(FindPlayerPed()->m_apNearPeds[i], shooter, 10000);
             }
@@ -3218,7 +3218,7 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
     D_004CD2D3 = 1;
     D_004CD180 = 1;
     D_004CD2D2 = 1;
-    D_004CD184 = shooter;
+    CWorld_pIgnoreEntity = shooter;
     CColPoint colPoint;
     CEntity* hitEnt = NULL;
     s32 hit = CWeapon_ProcessLineOfSight(&source, &target, &colPoint, &hitEnt,
@@ -3231,7 +3231,7 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
     D_004CD180 = 0;
     D_004CD2D3 = 0;
     D_004CD2D2 = 0;
-    D_004CD184 = NULL;
+    CWorld_pIgnoreEntity = NULL;
 
     CVector2D dir2d;
     f32 dx = cam.Front.x;
@@ -3459,12 +3459,12 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
     FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &lightPos, &zeroDir, 0, 0);
 
     D_004CD2D3 = 1;
-    D_004CD184 = vehicle;
+    CWorld_pIgnoreEntity = vehicle;
     CColPoint colPoint;
     CEntity* hitEnt = NULL;
     CWeapon_ProcessLineOfSight(&start, &end, &colPoint, &hitEnt, weap->m_eWeaponType,
                                static_cast<CEntity*>(vehicle->m_pDriver), 1, 1, 1, 1, 1, 0, 1, 1);
-    D_004CD184 = NULL;
+    CWorld_pIgnoreEntity = NULL;
     D_004CD2D3 = 0;
     if ((m_FrameCounter & 3) == 0) {
         CWeapon_MakePedsJumpAtShot(vehicle, &start, &end);

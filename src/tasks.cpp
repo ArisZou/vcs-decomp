@@ -63,7 +63,7 @@ extern "C" {
     extern s32 D_00488280;
     extern s32 D_00488370;
     extern s32 D_0048916C;
-    extern s32 D_0048917C;
+    extern s32 gpShadowExplosionTex __asm__("D_0048917C");
     extern s32 D_004891A4;
     extern s32* D_00489ECC;
     extern s32 D_00489F24;
@@ -127,7 +127,7 @@ extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 D_004CD118;
-    extern s32 D_004CD11C;
+    extern s32 m_CodePause __asm__("D_004CD11C");
     extern s32 D_004CD2DC;
     extern s32 D_004CD2E0;
     extern s32 D_004CD328;
@@ -242,7 +242,7 @@ extern "C" {
     void FUN_00178770(...);
     void FUN_00179230(...);
     void FUN_00179268(...);
-    void FUN_0017a818(f32 a, f32 b, f32 c, f32 d, void* e);
+    void Rect_Set(f32 a, f32 b, f32 c, f32 d, void* e) __asm__("FUN_0017a818");
     void FUN_0017aca8(...);
     u64 FUN_0017b900(...);
     u64 FUN_0017c1a0(...);
@@ -267,7 +267,7 @@ extern "C" {
     void FUN_0018f4a8(...);
     void CWorld_Add(...) __asm__("FUN_0018f8f8");
     void CWorld_Remove(...) __asm__("FUN_0018fa50");
-    u64 FUN_001908c0(...);
+    u64 CWorld_ProcessLineOfSight(...) __asm__("FUN_001908c0");
     u64 FUN_00196778(...);
     f32 CWorld_FindGroundZFor3DCoord(f32 a, f32 b, f32 c, void* d) __asm__("FUN_001967f8");
     void FUN_00199d68(...);
@@ -291,12 +291,12 @@ extern "C" {
     u64 FUN_001ddb38(...);
     void FUN_001e10e8(...);
     void FUN_001ead88(...);
-    void FUN_001ef918(...);
+    void SetMoveState(...) __asm__("FUN_001ef918");
     u64 FUN_001effb0(...);
     void FUN_001f0d68(...);
     void FUN_001f0e48(...);
     void FUN_001f13d0(...);
-    u64 FUN_001fd9e0(...);
+    u64 IsPedInControl(...) __asm__("FUN_001fd9e0");
     u64 FUN_001ffa80(...);
     void FUN_00201ef0(...);
     void FUN_00203a70(...);
@@ -371,7 +371,7 @@ extern "C" {
     u64 FUN_002bc1c8(...);
     void FUN_002bc220(...);
     u64 FUN_002bc730(...);
-    void FUN_002bc9f8(...);
+    void HeapFree(...) __asm__("FUN_002bc9f8");
     void FUN_002bcc50(...);
     void FUN_002bcf88(...);
     void FUN_002bcfc0(...);
@@ -545,8 +545,8 @@ extern "C" {
     void FUN_003f3c20(...);
     void FUN_003f3c30(...);
     void FUN_003f3d10(...);
-    void FUN_003f4000(...);
-    void FUN_003f4020(...);
+    void Font_SetStyle(...) __asm__("FUN_003f4000");
+    void Font_SetColor(...) __asm__("FUN_003f4020");
     void FUN_003f4050(...);
     u64 FUN_003f4110(...);
     void FUN_003f41e0(...);
@@ -580,7 +580,7 @@ extern "C" {
     f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     f32 FUN_0044a3c0(f32 a);
     f32 FUN_0044a8e8(f32 a, f32 b);
-    f32 FUN_0044aa28(f32 a);
+    f32 PowF(f32 a) __asm__("FUN_0044aa28");
     void FUN_0044e480(...);
     u64 FUN_0044ed60(...);
     u64 FUN_0045ce10(...);
@@ -603,14 +603,14 @@ extern "C" {
     u64 FUN_0046c9e8(...);
     u64 FUN_0046e278(...);
     void FUN_0046f8c0(...);
-    u64 FUN_0046fc98(...);
-    void FUN_0046fcf0(...);
+    u64 StlPoolAlloc(...) __asm__("FUN_0046fc98");
+    void StlPoolFree(...) __asm__("FUN_0046fcf0");
     void FUN_0046fd28(...);
     void CAnimManager_Alloc(...) __asm__("FUN_0046fe00");
     void FUN_00470cb0(...);
     void CHud_Alloc(...) __asm__("FUN_00470cf8");
     void FUN_00470d40(...);
-    void FUN_00470e40(...);
+    void RGBA_Make(...) __asm__("FUN_00470e40");
     void FUN_00470fa8(...);
     u64 CMenuManager_GetInstance(...) __asm__("FUN_00471400");
     void FUN_00471458(...);
@@ -619,7 +619,7 @@ extern "C" {
     u64 FUN_004717d0(...);
     void FUN_004719a8(...);
     void FUN_00472688(f32 a, f32 b, f32 c, u64 d = 0);
-    void FUN_00472cf8(...);
+    void CGameState_Alloc(...) __asm__("FUN_00472cf8");
     void FUN_00473b68(...);
     void FUN_00473e30(...);
     u64 FUN_00474188(...);
@@ -698,7 +698,7 @@ extern "C" {
     void StepPedStateBits34To36(struct TaskPed* ped = 0) __asm__("FUN_002191d0");
     void StepPedStateBits34To36Reverse(struct TaskPed* ped = 0) __asm__("FUN_00219258");
     u32 CheckPedTaskStateFlags(struct TaskPed* ped = 0) __asm__("FUN_002192e0");
-    void SetPedTaskState(struct TaskPed* ped = 0, s32 newState = 0) __asm__("FUN_00219340");
+    void SetPedState(struct TaskPed* ped = 0, s32 newState = 0) __asm__("FUN_00219340");
     void SetPedCurrentAnimAssoc(struct TaskPed* ped = 0, struct TaskAnimAssoc* animAssoc = 0) __asm__("FUN_00219418");
     u32 FUN_00219438(s32 param_1 = 0);
     void CopyPedState860(struct TaskPed* ped = 0, const struct TaskPedState860* src = 0) __asm__("FUN_00219440");
@@ -2531,7 +2531,7 @@ u32 CheckPedTaskStateFlags(TaskPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002192e0);
 #endif
 #ifdef NON_MATCHING
-void SetPedTaskState(TaskPed* ped, s32 newState) {
+void SetPedState(TaskPed* ped, s32 newState) {
   s32 oldState = ped->taskState8C4;
   if (newState == oldState) {
     return;
@@ -2963,7 +2963,7 @@ void RemovePedFromVehicle(TaskPed* ped, u64 taskState) {
       FUN_002fcc80(exitPos, (u32)ped->vehicle, 9);
     }
   }
-  SetPedTaskState(ped, taskState);
+  SetPedState(ped, taskState);
   SetPedVehicle(ped, NULL);
 }
 #else
@@ -3729,7 +3729,7 @@ u64 ScriptCmdDrawLightBeam(u64 script)
   u8 colPoint[16];
 
   if (skipLineOfSight == 0 &&
-      FUN_001908c0(startPos, endPos, colPos, colPoint, 1, 0, 0, 0) != 0) {
+      CWorld_ProcessLineOfSight(startPos, endPos, colPos, colPoint, 1, 0, 0, 0) != 0) {
     hitPos[0] = colPos[0];
     hitPos[1] = colPos[1];
     hitPos[2] = colPos[2] + radius + radius;
@@ -3738,7 +3738,7 @@ u64 ScriptCmdDrawLightBeam(u64 script)
       hitPos[2] = startPos[2];
     }
     FUN_003899b0(radius + radius, 0, 0, -(radius + radius), 12.0f, 1.0f, 80.0f, 0, id, 2,
-                 D_0048917C, hitPos, (s16)alpha, r & 0xff, g & 0xff, b & 0xff);
+                 gpShadowExplosionTex, hitPos, (s16)alpha, r & 0xff, g & 0xff, b & 0xff);
   }
 
   f32 lightPos[4];
@@ -3939,7 +3939,7 @@ u64 ScriptCmdRegisterProjectedCorona(s32 script)
   coronaPos[0] = startPos[0];
   coronaPos[1] = startPos[1];
   coronaPos[2] = startPos[2];
-  s64 hit = FUN_001908c0(startPos, endPos, hitPos, colPoint, 1, 0, 0, 0);
+  s64 hit = CWorld_ProcessLineOfSight(startPos, endPos, hitPos, colPoint, 1, 0, 0, 0);
   if (hit != 0) {
     coronaPos[0] = hitPos[0];
     coronaPos[1] = hitPos[1];
@@ -4089,7 +4089,7 @@ void RbTreeEraseByKey(u64 mapPtr, s32 key) {
     RbTreeNode* next = (RbTreeNode*)FUN_004766a8(it);
     s64 removed = FUN_00476eb8(it, &header->parent, &header->left, &header->right);
     if (removed != 0) {
-      FUN_0046fcf0(removed, 0x18);
+      StlPoolFree(removed, 0x18);
     }
     map->size--;
     it = next;
@@ -4641,7 +4641,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
   }
 
   f32 waitDelay = (D_00486E28 != 0) ? 5.0f : 1.0f;
-  D_004CD11C = FUN_002209e0();
+  m_CodePause = FUN_002209e0();
   s32 prevShowPrompt = D_00486E30;
   D_00486E30 = 0;
 
@@ -4703,21 +4703,21 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
   u8 barColor[12];
 
   if (showLoadingText || D_00486E2C != 0.0f) {
-    FUN_003f4000(1);
+    Font_SetStyle(1);
     FUN_003f3c30();
 
     if (showLoadingText) {
       if (isWhiteFade) {
-        FUN_00470e40(colorBuf, 0, 0, 0, 0xff);
+        RGBA_Make(colorBuf, 0, 0, 0, 0xff);
       } else {
-        FUN_00470e40(colorBuf, 0xed, 0x82, 0xb4, 0xff);
+        RGBA_Make(colorBuf, 0xed, 0x82, 0xb4, 0xff);
       }
-      FUN_003f4020(colorBuf);
+      Font_SetColor(colorBuf);
       FUN_003f41e0(2);
 
       u64 fontStyle = GetPad(0);
       FUN_00285258(fontStyle, 0);
-      FUN_0017a818(24.0f, 16.0f, 456.0f, 256.0f, rectBuf);
+      Rect_Set(24.0f, 16.0f, 456.0f, 256.0f, rectBuf);
       FUN_003f4050(rectBuf);
 
       if (D_00486E24 != 0.0f) {
@@ -4733,7 +4733,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
         FUN_003e0b10(colorBuf, barColor, 1);
       }
 
-      FUN_0017a818(20.0f, 0, 460.0f, 272.0f, colorBuf);
+      Rect_Set(20.0f, 0, 460.0f, 272.0f, colorBuf);
       s32 lineCount = FUN_003f4308(D_00486E84, 0, colorBuf, 1);
       s32 lineHeight = FUN_003f4110();
       FUN_003f3d10(D_00486E84, 0, (s32)(136.0f - (f32)(lineCount * lineHeight) * 0.5f));
@@ -4752,17 +4752,17 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
 
     if (D_00486E2C != 0.0f) {
       FUN_003f41e0(4);
-      FUN_0017a818(24.0f, 16.0f, 456.0f, 256.0f, colorBuf);
+      Rect_Set(24.0f, 16.0f, 456.0f, 256.0f, colorBuf);
       FUN_003f4050(colorBuf);
-      FUN_003f4000(0);
+      Font_SetStyle(0);
 
       u32 promptAlpha = (s32)D_00486E2C & 0xff;
       if (isWhiteFade) {
-        FUN_00470e40(colorBuf, 0, 0, 0, promptAlpha);
+        RGBA_Make(colorBuf, 0, 0, 0, promptAlpha);
       } else {
-        FUN_00470e40(colorBuf, 0xed, 0x82, 0xb4, promptAlpha);
+        RGBA_Make(colorBuf, 0xed, 0x82, 0xb4, promptAlpha);
       }
-      FUN_003f4020(colorBuf);
+      Font_SetColor(colorBuf);
 
       if (gTextObject == 0) {
         u64 promptText = AllocMemory(5000);
@@ -4925,7 +4925,7 @@ LAB_0021dd4c:
     FUN_002e5e88(0x4ff868,1,1);
     if (puStack_3c != (u8*)&D_004CD030) {
       uVar4 = GetMainHeap();
-      FUN_002bc9f8(uVar4,puStack_3c);
+      HeapFree(uVar4,puStack_3c);
     }
   }
   iVar1 = CMenuManager_GetInstance();
@@ -5098,7 +5098,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
       uStack_80 = uStack_60;
       uStack_78 = uStack_58;
       if (D_00486E64 != 0) {
-        FUN_003f4000(1);
+        Font_SetStyle(1);
         FUN_003f3c30();
         FUN_003f41e0(2);
         if (D_00486E64 == 1) {
@@ -5147,7 +5147,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
           fVar2 = 0.09090909f;
         }
         FUN_0021dfb0(D_00486E04 * fVar2);
-        FUN_003f4000(1);
+        Font_SetStyle(1);
         FUN_003f3c30();
         FUN_003f41e0(4);
       }
@@ -5593,7 +5593,7 @@ void FUN_0021f348(u64 _a0, u64 _a1)
     FUN_00376ca0(0x6f44d0);
   }
   if (gGameState == 0) {
-    FUN_00472cf8(0);
+    CGameState_Alloc(0);
   }
   iVar7 = 0;
   FUN_002804c8(gGameState);
@@ -5871,7 +5871,7 @@ void FUN_0021fb38(u64 param_1, s32 param_2)
   if (lVar6 != 0) {
     return;
   }
-  lVar6 = FUN_001fd9e0(param_1);
+  lVar6 = IsPedInControl(param_1);
   if (lVar6 == 0) {
     return;
   }
@@ -5937,7 +5937,7 @@ void FUN_0021fb38(u64 param_1, s32 param_2)
         FUN_00214a90(param_1,0x76,0x5dc);
         *(s32 *)(iVar9 + 0x6b4) = param_2;
         CEntity_RegisterReference(param_2,iVar9 + 0x6b4);
-        FUN_001ef918(param_1,0);
+        SetMoveState(param_1,0);
         return;
       }
       iVar4 = *(s32 *)(iVar9 + 0x550);
@@ -6008,7 +6008,7 @@ LAB_0021fd3c:
       FUN_00174a90(param_1,0x76);
       *(s32 *)(iVar9 + 0x6b4) = param_2;
       CEntity_RegisterReference(param_2,iVar9 + 0x6b4);
-      FUN_001ef918(param_1,0);
+      SetMoveState(param_1,0);
       if (*(s32 *)(iVar9 + 0x8c4) == 9) {
         SetPedSecondaryTargetEntity((TaskPed*)param_1, (TaskMatrixEntity*)param_2);
       }
@@ -6155,7 +6155,7 @@ LAB_0022029c:
       goto LAB_0022029c;
     }
   }
-  lVar4 = FUN_001fd9e0(param_1);
+  lVar4 = IsPedInControl(param_1);
   if (lVar4 == 0) {
     if (*(s32 *)(param_1 + 0x8c4) != 0x37) {
       return;
@@ -6207,7 +6207,7 @@ LAB_0022029c:
   if ((s64)(100 - *(char *)(*(s32 *)(iVar7 + 0x554) + 0x17)) <
       (s64)*(char *)(*(s32 *)(param_1 + 0x554) + 0x16)) {
     SetPedObjective(param_1,10,param_2);
-    FUN_001ef918(param_1,4);
+    SetMoveState(param_1,4);
     lVar4 = FUN_002cea70(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574);
     if (lVar4 == 0) {
       return;
@@ -6224,7 +6224,7 @@ LAB_0022029c:
   }
   if (unaff_s4 != 0) {
     SetPedObjective(param_1,10,param_2);
-    FUN_001ef918(param_1,4);
+    SetMoveState(param_1,4);
     return;
   }
   lVar4 = FUN_0020c320(param_1);
@@ -6257,7 +6257,7 @@ LAB_00220558:
      ((lVar4 = FUN_002cea70(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574), lVar4 == 0 &&
       (lVar4 = FUN_002cea70(param_1 + *(char *)(param_1 + 0x789) * 0x1c + 0x574), lVar4 != 0)))) {
     SetPedObjective(param_1,10,param_2);
-    FUN_001ef918(param_1,4);
+    SetMoveState(param_1,4);
     return;
   }
 LAB_002205e8:
@@ -6999,7 +6999,7 @@ switchD_002216b4_default:
   D_00486E80 = param_1;
   D_00486E84 = uVar1;
   if (iVar3 != 0) {
-    D_004CD11C = iVar3;
+    m_CodePause = iVar3;
   }
   return;
 }
@@ -7102,11 +7102,11 @@ void FUN_00221a08(s64 param_1, u64 param_2)
     FUN_00477490(iVar1 + 0xc,auStack_70);
     if (puStack_6c != (u8*)&D_004CD030) {
       uVar2 = GetMainHeap();
-      FUN_002bc9f8(uVar2,puStack_6c);
+      HeapFree(uVar2,puStack_6c);
     }
     if (puStack_5c != (u8*)&D_004CD030) {
       uVar2 = GetMainHeap();
-      FUN_002bc9f8(uVar2,puStack_5c);
+      HeapFree(uVar2,puStack_5c);
     }
   }
   if (D_0048FB70 == 0) {
@@ -7120,11 +7120,11 @@ void FUN_00221a08(s64 param_1, u64 param_2)
   FUN_00477490(iVar1 + 0xc,auStack_70);
   if (puStack_6c != (u8*)&D_004CD030) {
     uVar2 = GetMainHeap();
-    FUN_002bc9f8(uVar2,puStack_6c);
+    HeapFree(uVar2,puStack_6c);
   }
   if (puStack_4c != (u8*)&D_004CD030) {
     uVar2 = GetMainHeap();
-    FUN_002bc9f8(uVar2,puStack_4c);
+    HeapFree(uVar2,puStack_4c);
   }
   return;
 }
@@ -9149,7 +9149,7 @@ LAB_0022576c:
       }
     }
     FUN_002e5f50(iVar9 + 0x24,4);
-    FUN_002bc9f8(0x51f420,*(u32 *)(iVar9 + 0x24));
+    HeapFree(0x51f420,*(u32 *)(iVar9 + 0x24));
   }
   *(u16 *)(iVar9 + 0x18) = 0;
   *(u32 *)(iVar9 + 0x24) = 0;
@@ -9569,7 +9569,7 @@ void FUN_00226060(u64 param_1)
   f32 fStack_74;
   
   if (0.0f < ms_fTimeStep) {
-    fVar5 = (f32)FUN_0044aa28(0.85f);
+    fVar5 = (f32)PowF(0.85f);
     piVar2 = (s32 *)param_1;
     if ((piVar2[2] == 0) && ((u32)piVar2[5] < m_snTimeInMilliseconds)) {
       piVar2[0x8a] = (s32)((f32)piVar2[0x8a] - ms_fTimeStep * 0.0015f);
@@ -10670,7 +10670,7 @@ u16 FUN_002283c8(u32 param_1, u16 * param_2, u64 param_3, u64 param_4, u64 param
       uVar4 = 0;
     }
     else if (uVar4 < 0x101) {
-      puVar5 = (u32 *)FUN_0046fc98(uVar4);
+      puVar5 = (u32 *)StlPoolAlloc(uVar4);
     }
     else {
       puVar5 = (u32 *)AllocMemory(uVar4);
@@ -10697,7 +10697,7 @@ u16 FUN_002283c8(u32 param_1, u16 * param_2, u64 param_3, u64 param_4, u64 param
     }
     if (*(s32 *)puVar10 != 0) {
       if ((u32)((iVar6 - *(s32 *)puVar10 >> 2) << 2) < 0x101) {
-        FUN_0046fcf0();
+        StlPoolFree();
       }
       else {
         FreeMemory();

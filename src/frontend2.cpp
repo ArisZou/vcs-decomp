@@ -366,7 +366,7 @@ s32 FUN_0017b800(void* target);
 void FUN_0040d740(void* a, void* b, void* c);
 void FUN_003a60c8(void* self, f32 heading);
 void FUN_00126110(void* self);
-void FUN_001ef918(void* ent, s32 a);
+void SetMoveState(void* ent, s32 a) __asm__("FUN_001ef918");
 void* CMenuManager_GetInstance() __asm__("FUN_00471400");
 s32 FUN_003b5130(CMenuManager* self);
 void* FUN_003b5ba8(CMenuManager* self);
@@ -376,9 +376,9 @@ void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScrip
     __asm__("FUN_003d0c80");
 s32 FUN_003b5758(void* a, s32* out);
 void FUN_003cf570(CMenuWidget* self, s32 value);
-void FUN_0046fcf0(void* ptr, u32 size);
+void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
-void* FUN_0046fc98(u32 size);
+void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
 void* AllocMemory(s32 size) __asm__("FUN_002bd148");
 void* FUN_0045cebc(void* dst, const void* src, s32 size);
 void FrontendEffect_SyncFromEntity(FrontendEffect* self) __asm__("FUN_003cf8a8");
@@ -1069,7 +1069,7 @@ void FrontendWidgetAnim_Stop(FrontendWidgetAnimState* self, CPed* ped) {
     if (((self->m_nFlags08 >> 10) & 1) == 0 &&
         ((self->m_nFlags08 >> 9) & 1) == 0 &&
         self->m_nField04 == 0) {
-        FUN_001ef918(ped, 1);
+        SetMoveState(ped, 1);
         ped->SetMoveAnim(0);
     }
     self->m_nAnimIndex = 0xFF;
@@ -1308,7 +1308,7 @@ void FrontendPage_Destroy(FrontendPage* page, u32 flags) {
     if (page->m_ppChildrenBegin != NULL) {
         u32 size = static_cast<u32>(page->m_ppChildrenCap - page->m_ppChildrenBegin) * 4;
         if (size < 0x101) {
-            FUN_0046fcf0(page->m_ppChildrenBegin, size);
+            StlPoolFree(page->m_ppChildrenBegin, size);
         } else {
             FreeMemory(page->m_ppChildrenBegin);
         }
@@ -1316,7 +1316,7 @@ void FrontendPage_Destroy(FrontendPage* page, u32 flags) {
     if (page->m_sSubName.m_pBegin != NULL) {
         u32 size = static_cast<u32>(page->m_sSubName.m_pCap - page->m_sSubName.m_pBegin);
         if (size < 0x101) {
-            FUN_0046fcf0(page->m_sSubName.m_pBegin, size);
+            StlPoolFree(page->m_sSubName.m_pBegin, size);
         } else {
             FreeMemory(page->m_sSubName.m_pBegin);
         }
@@ -1324,7 +1324,7 @@ void FrontendPage_Destroy(FrontendPage* page, u32 flags) {
     if (page->m_sName.m_pBegin != NULL) {
         u32 size = static_cast<u32>(page->m_sName.m_pCap - page->m_sName.m_pBegin);
         if (size < 0x101) {
-            FUN_0046fcf0(page->m_sName.m_pBegin, size);
+            StlPoolFree(page->m_sName.m_pBegin, size);
         } else {
             FreeMemory(page->m_sName.m_pBegin);
         }
@@ -1450,7 +1450,7 @@ s32 FrontendPage_SetWidgetSelection(FrontendPage* page, const char* name, u8 sel
         if (key.m_pBegin != NULL) {
             u32 size = static_cast<u32>(key.m_pCap - key.m_pBegin);
             if (size < 0x101) {
-                FUN_0046fcf0(key.m_pBegin, size);
+                StlPoolFree(key.m_pBegin, size);
             } else {
                 FreeMemory(key.m_pBegin);
             }
@@ -1467,7 +1467,7 @@ s32 FrontendPage_SetWidgetSelection(FrontendPage* page, const char* name, u8 sel
     if (key.m_pBegin != NULL) {
         u32 size = static_cast<u32>(key.m_pCap - key.m_pBegin);
         if (size < 0x101) {
-            FUN_0046fcf0(key.m_pBegin, size);
+            StlPoolFree(key.m_pBegin, size);
         } else {
             FreeMemory(key.m_pBegin);
         }
@@ -1589,7 +1589,7 @@ void FrontendPage_FocusWidgetByName(FrontendPage* page, FXString* name) {
         if (size >= 0x101) {
             FreeMemory(ptr);
         } else {
-            FUN_0046fcf0(ptr, size);
+            StlPoolFree(ptr, size);
         }
     }
 }
@@ -1617,7 +1617,7 @@ void FrontendPage_AddWidget(FrontendPage* page, CFrontendWidget* widget) {
     if (bytes == 0) {
         newBuf = NULL;
     } else if (bytes < 0x101) {
-        newBuf = static_cast<CFrontendWidget**>(FUN_0046fc98(bytes));
+        newBuf = static_cast<CFrontendWidget**>(StlPoolAlloc(bytes));
     } else {
         newBuf = static_cast<CFrontendWidget**>(AllocMemory(bytes));
     }
@@ -1640,7 +1640,7 @@ void FrontendPage_AddWidget(FrontendPage* page, CFrontendWidget* widget) {
         u32 oldSize = static_cast<u32>(page->m_ppChildrenCap - oldBegin) *
                       sizeof(CFrontendWidget*);
         if (oldSize < 0x101) {
-            FUN_0046fcf0(oldBegin, oldSize);
+            StlPoolFree(oldBegin, oldSize);
         } else {
             FreeMemory(oldBegin);
         }
@@ -1689,7 +1689,7 @@ static inline void FXString_Free(FXString* str) {
     if (str->m_pBegin != NULL) {
         u32 size = (u32)(str->m_pCap - str->m_pBegin);
         if (size < 0x101) {
-            FUN_0046fcf0(str->m_pBegin, size);
+            StlPoolFree(str->m_pBegin, size);
         } else {
             FreeMemory(str->m_pBegin);
         }
@@ -1734,7 +1734,7 @@ static inline void FXString_Assign(FXString* str, const char* src, u32 len) {
         if (newCap == 0) {
             newBuf = NULL;
         } else if (newCap < 0x101) {
-            newBuf = (char*)FUN_0046fc98(newCap);
+            newBuf = (char*)StlPoolAlloc(newCap);
         } else {
             newBuf = (char*)AllocMemory((s32)newCap);
         }
@@ -1753,7 +1753,7 @@ static inline void FXString_Assign(FXString* str, const char* src, u32 len) {
         if (str->m_pBegin != NULL) {
             u32 oldCap = (u32)(str->m_pCap - str->m_pBegin);
             if (oldCap < 0x101) {
-                FUN_0046fcf0(str->m_pBegin, oldCap);
+                StlPoolFree(str->m_pBegin, oldCap);
             } else {
                 FreeMemory(str->m_pBegin);
             }

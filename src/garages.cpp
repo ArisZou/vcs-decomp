@@ -279,7 +279,7 @@ extern "C" {
     void CWanted_ResetPolicePursuit(CWanted* wanted) __asm__("FUN_003aaed8");
     void FUN_003b0130(void* msg, s32 time, s32 a, s32 val, s32 b, s32 c, s32 d, s32 e);
     void FUN_003c3208(void* ent);
-    void FUN_003cb900(s32 mi, s32 a, const char* name);
+    void CStreaming_RequestModel(s32 mi, s32 a, const char* name) __asm__("FUN_003cb900");
     s32 FUN_003cba78(s32 mi);
     void* FUN_003e68e0(s32 size);
     s32 FUN_003e69f0(void* veh);
@@ -296,7 +296,7 @@ extern "C" {
     void* FUN_001337f0(void* mem, s32 mi, s32 createdBy, s32 d);
     f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
-    f32 FUN_0044aa28(f32 a, f32 b);
+    f32 PowF(f32 a, f32 b) __asm__("FUN_0044aa28");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     CSector* FUN_00472698(s32 x, s32 y);
@@ -900,7 +900,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
         if (m_snTimeInMilliseconds <= garage->m_nTimeToStartAction) return;
         u8 type = garage->m_eGarageType;
         if (type == GARAGE_BOMBSHOP3 && !FUN_003cba78(0x16B)) {
-            FUN_003cb900(0x16B, 1, D_004C7EC0);
+            CStreaming_RequestModel(0x16B, 1, D_004C7EC0);
             return;
         }
         if (type == GARAGE_BOMBSHOP2) {
@@ -1017,7 +1017,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
         }
         CGarage_UpdateDoorsHeight(garage);
         if (garage->m_eGarageType == GARAGE_BOMBSHOP3) {
-            FUN_003cb900(0x16B, 1, D_004C7EC0);
+            CStreaming_RequestModel(0x16B, 1, D_004C7EC0);
         }
         break;
     }
@@ -1397,7 +1397,7 @@ void CGarage_UpdateCrusher(CGarage* garage) {
                 pTarget->m_bAffectedByGravity = 0;
                 pTarget->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
             } else {
-                f32 f = FUN_0044aa28(0.8f, CTimer::GetTimeStep());
+                f32 f = PowF(0.8f, CTimer::GetTimeStep());
                 CVectorPad spd = pTarget->m_vecFrictionMoveSpeed * f;
                 pTarget->SetFrictionMoveSpeed(spd);
             }
@@ -2756,7 +2756,7 @@ void CStoredCar_StoreCar(CStoredCar* out, CVehicle* pVehicle) {
 }
 
 CVehicle* CStoredCar_RestoreCar(CStoredCar* car) {
-    FUN_003cb900(car->m_nModelIndex, 4, D_004C8008);
+    CStreaming_RequestModel(car->m_nModelIndex, 4, D_004C8008);
     s32 createdBy = (car->m_nFlags & 0x8000) ? 2 : 1;
     if (!FUN_003cba78(car->m_nModelIndex)) {
         return NULL;

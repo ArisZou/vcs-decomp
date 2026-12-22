@@ -21,7 +21,7 @@ extern "C" {
     extern u8 D_004CD140;
     extern u8 D_004CD2D4;
     extern u8 D_004CD2D5;
-    extern u32 D_004CD184;
+    extern u32 CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern u8 func_00474108[];
     extern u8 func_00470C20[];
     extern CPhysical* D_004CD2D8;
@@ -38,7 +38,7 @@ extern "C" {
     extern u8 DMAudio[] __asm__("D_00520D60");
 
     void FUN_00175600(void);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_002801d8(void*);
     void FUN_0046ffb8(s32);
     void FUN_002e43c8(void*);
@@ -129,7 +129,7 @@ extern "C" {
     void FUN_001e15f0(f32, const CVector*);
     void FUN_003ea548(CVehicle* veh);
     void SetFrictionMoveSpeed(CEntity*, void*) __asm__("FUN_003562c0");
-    s32 FUN_001fd9e0(CEntity*);
+    s32 IsPedInControl(CEntity*) __asm__("FUN_001fd9e0");
     void FUN_002190c0(CEntity*, s32);
     void FUN_003271e8(CEntity*);
     void FUN_00201ef0(CEntity*);
@@ -248,7 +248,7 @@ extern "C" {
     void FUN_002ac0d8(void*);
     void FUN_002ac080(void*);
     void FUN_003c3208(CEntity*);
-    f32 FUN_0044aa28(f32, f32);
+    f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void FUN_00213fb8(CEntity*);
     void FUN_00219cb8(CEntity*, s32);
     void FUN_00301dd8(CEntity*);
@@ -299,7 +299,7 @@ void CWorld_Initialise(void) {
     D_004CD140 = 0;
     D_004CD2D4 = 0;
     D_004CD2D5 = 0;
-    D_004CD184 = 0;
+    CWorld_pIgnoreEntity = 0;
     D_004CD2D8 = 0;
     D_004CD2DC = 0;
 }
@@ -313,7 +313,7 @@ void FUN_0018f570(void) {
     D_004CD140 = 0;
     D_004CD2D4 = 0;
     D_004CD2D5 = 0;
-    D_004CD184 = 0;
+    CWorld_pIgnoreEntity = 0;
     D_004CD2D8 = 0;
     D_004CD2DC = 0;
 }
@@ -326,11 +326,11 @@ void CWorld_ShutDown(void) {
     D_004891B0 = 1;
     FUN_00175600();
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (reinterpret_cast<CCutsceneMgr*>(gGameState)->m_nState == 2) {
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         FUN_002801d8(gGameState);
     }
@@ -976,7 +976,7 @@ s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colL
             CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
             if ((u16)ent->m_nScanCode != D_00486468 &&
-                ent != reinterpret_cast<CEntity*>(D_004CD184) &&
+                ent != reinterpret_cast<CEntity*>(CWorld_pIgnoreEntity) &&
                 (ent->m_bUsesCollision || bPedCheck || bDeadCheck) &&
                 (!ignoreSomeObjects || FUN_00199b00(ent) == 0)) {
                 ent->m_nScanCode = D_00486468;
@@ -1446,7 +1446,7 @@ void CWorld_Process(void) {
             node = node->pPrev;
             if (!ent->m_bFlag32) {
                 if (gGameState == NULL) {
-                    FUN_00472cf8();
+                    CGameState_Alloc();
                 }
                 CCutsceneMgr* cutsceneMgr = reinterpret_cast<CCutsceneMgr*>(gGameState);
                 bool doControl = true;
@@ -1593,7 +1593,7 @@ void CWorld_Process(void) {
                     if (!ent->m_bFlag47) {
                         ent->m_bFlag14 = 1;
                         if (ent->m_nEntityStatus == 0) {
-                            f32 damping = FUN_0044aa28(D_00486474, ms_fTimeStep);
+                            f32 damping = PowF(D_00486474, ms_fTimeStep);
                             CPhysical* phys = static_cast<CPhysical*>(ent);
                             CVectorPad speed;
                             speed.x = damping * phys->m_vecFrictionMoveSpeed.x;
@@ -1680,7 +1680,7 @@ void CWorld_Process(void) {
     } else {
         for (s32 i = 0; i < 0x32; i++) {
             if (gGameState == NULL) {
-                FUN_00472cf8();
+                CGameState_Alloc();
             }
             CEntity* ent = reinterpret_cast<CCutsceneMgr*>(gGameState)->GetCutsceneObject(i);
             if (ent != NULL && static_cast<CPhysical*>(ent)->m_pEntryInfoList != NULL) {
@@ -1869,7 +1869,7 @@ s32 CWorld_GetIsLineOfSightSectorListClear(CPtrListDoubleLink* list, CColLine* c
                 }
                 if (canCheck && (u16)ent->m_nScanCode != D_00486468 && ent->m_bUsesCollision) {
                     ent->m_nScanCode = (s16)D_00486468;
-                    if (ent != reinterpret_cast<CEntity*>(D_004CD184)) {
+                    if (ent != reinterpret_cast<CEntity*>(CWorld_pIgnoreEntity)) {
                         if ((!ignoreSomeObjects || FUN_00199b00(ent) == 0) &&
                             FUN_002b7a10(colLine, &ent->m_matrix,
                                          CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel(),
@@ -3144,7 +3144,7 @@ void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f3
                     if (pedState != 0x3A && pedState != 0x39) {
                         s32 objective = ped->m_objective;
                         if (objective == 8 || objective == 0x12 || objective == 9) {
-                            if (FUN_001fd9e0(ped) == 0) {
+                            if (IsPedInControl(ped) == 0) {
                                 ped->m_prevObjective = 0;
                                 FUN_002190c0(ped, 1);
                             } else {

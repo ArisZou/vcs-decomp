@@ -44,11 +44,11 @@ extern "C" {
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern RwIm3DVertexStub D_0070AE50[];
     extern RwIm3DVertexStub D_0070BA50[];
-    extern u16 D_0070C650[];
+    extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
     extern u16 D_0070CA50[];
     extern u16 D_0070CC50[];
     extern u8 TheCamera[] __asm__("D_006F44D0");
-    extern u32* D_0048917C;
+    extern u32* gpShadowExplosionTex __asm__("D_0048917C");
     extern u32 D_004FE7A8;
     extern u32* D_00489180;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
@@ -312,12 +312,12 @@ void FUN_0012ca88(CFallingGlassPane* pane) {
     TempBufferRenderVertices[v + 2].x = vx2; TempBufferRenderVertices[v + 2].y = vy2; TempBufferRenderVertices[v + 2].z = vz2;
 
     s32 idx = D_004DE228;
-    D_0070C650[idx + 0] = (u16)v;
-    D_0070C650[idx + 1] = (u16)(v + 1);
-    D_0070C650[idx + 2] = (u16)(v + 2);
-    D_0070C650[idx + 3] = (u16)v;
-    D_0070C650[idx + 4] = (u16)(v + 2);
-    D_0070C650[idx + 5] = (u16)(v + 1);
+    TempBufferRenderIndexList[idx + 0] = (u16)v;
+    TempBufferRenderIndexList[idx + 1] = (u16)(v + 1);
+    TempBufferRenderIndexList[idx + 2] = (u16)(v + 2);
+    TempBufferRenderIndexList[idx + 3] = (u16)v;
+    TempBufferRenderIndexList[idx + 4] = (u16)(v + 2);
+    TempBufferRenderIndexList[idx + 5] = (u16)(v + 1);
     D_004DE228 += 6;
     D_004DE22C += 3;
 
@@ -348,12 +348,12 @@ void FUN_0012ca88(CFallingGlassPane* pane) {
         TempBufferRenderVertices[sv + 2].x = vx2; TempBufferRenderVertices[sv + 2].y = vy2; TempBufferRenderVertices[sv + 2].z = vz2;
 
         s32 sidx = D_004DE230;
-        D_0070C650[sidx + 0] = (u16)(sv - 256);
-        D_0070C650[sidx + 1] = (u16)(sv - 255);
-        D_0070C650[sidx + 2] = (u16)(sv - 254);
-        D_0070C650[sidx + 3] = (u16)(sv - 256);
-        D_0070C650[sidx + 4] = (u16)(sv - 254);
-        D_0070C650[sidx + 5] = (u16)(sv - 255);
+        TempBufferRenderIndexList[sidx + 0] = (u16)(sv - 256);
+        TempBufferRenderIndexList[sidx + 1] = (u16)(sv - 255);
+        TempBufferRenderIndexList[sidx + 2] = (u16)(sv - 254);
+        TempBufferRenderIndexList[sidx + 3] = (u16)(sv - 256);
+        TempBufferRenderIndexList[sidx + 4] = (u16)(sv - 254);
+        TempBufferRenderIndexList[sidx + 5] = (u16)(sv - 255);
         D_004DE230 += 6;
         D_004DE234 += 3;
     }
@@ -567,18 +567,18 @@ void FUN_0012ddc8(CEntity* entity) {
             TempBufferRenderVertices[sv + i].z = points[i].z;
         }
         s32 sidx = D_004DE230;
-        D_0070C650[sidx + 0] = (u16)(sv - 256);
-        D_0070C650[sidx + 1] = (u16)(sv - 255);
-        D_0070C650[sidx + 2] = (u16)(sv - 254);
-        D_0070C650[sidx + 3] = (u16)(sv - 253);
-        D_0070C650[sidx + 4] = (u16)(sv - 252);
-        D_0070C650[sidx + 5] = (u16)(sv - 251);
-        D_0070C650[sidx + 6] = (u16)(sv - 256);
-        D_0070C650[sidx + 7] = (u16)(sv - 254);
-        D_0070C650[sidx + 8] = (u16)(sv - 255);
-        D_0070C650[sidx + 9] = (u16)(sv - 253);
-        D_0070C650[sidx + 10] = (u16)(sv - 251);
-        D_0070C650[sidx + 11] = (u16)(sv - 252);
+        TempBufferRenderIndexList[sidx + 0] = (u16)(sv - 256);
+        TempBufferRenderIndexList[sidx + 1] = (u16)(sv - 255);
+        TempBufferRenderIndexList[sidx + 2] = (u16)(sv - 254);
+        TempBufferRenderIndexList[sidx + 3] = (u16)(sv - 253);
+        TempBufferRenderIndexList[sidx + 4] = (u16)(sv - 252);
+        TempBufferRenderIndexList[sidx + 5] = (u16)(sv - 251);
+        TempBufferRenderIndexList[sidx + 6] = (u16)(sv - 256);
+        TempBufferRenderIndexList[sidx + 7] = (u16)(sv - 254);
+        TempBufferRenderIndexList[sidx + 8] = (u16)(sv - 255);
+        TempBufferRenderIndexList[sidx + 9] = (u16)(sv - 253);
+        TempBufferRenderIndexList[sidx + 10] = (u16)(sv - 251);
+        TempBufferRenderIndexList[sidx + 11] = (u16)(sv - 252);
         D_004DE230 += 12;
         D_004DE234 += 6;
     }
@@ -618,18 +618,18 @@ void FUN_0012ddc8(CEntity* entity) {
         TempBufferRenderVertices[rv + i].z = points[i].z;
     }
     s32 ridx = D_004DE238;
-    D_0070C650[ridx + 0] = (u16)(rv - 384);
-    D_0070C650[ridx + 1] = (u16)(rv - 383);
-    D_0070C650[ridx + 2] = (u16)(rv - 382);
-    D_0070C650[ridx + 3] = (u16)(rv - 381);
-    D_0070C650[ridx + 4] = (u16)(rv - 380);
-    D_0070C650[ridx + 5] = (u16)(rv - 379);
-    D_0070C650[ridx + 6] = (u16)(rv - 384);
-    D_0070C650[ridx + 7] = (u16)(rv - 382);
-    D_0070C650[ridx + 8] = (u16)(rv - 383);
-    D_0070C650[ridx + 9] = (u16)(rv - 381);
-    D_0070C650[ridx + 10] = (u16)(rv - 379);
-    D_0070C650[ridx + 11] = (u16)(rv - 380);
+    TempBufferRenderIndexList[ridx + 0] = (u16)(rv - 384);
+    TempBufferRenderIndexList[ridx + 1] = (u16)(rv - 383);
+    TempBufferRenderIndexList[ridx + 2] = (u16)(rv - 382);
+    TempBufferRenderIndexList[ridx + 3] = (u16)(rv - 381);
+    TempBufferRenderIndexList[ridx + 4] = (u16)(rv - 380);
+    TempBufferRenderIndexList[ridx + 5] = (u16)(rv - 379);
+    TempBufferRenderIndexList[ridx + 6] = (u16)(rv - 384);
+    TempBufferRenderIndexList[ridx + 7] = (u16)(rv - 382);
+    TempBufferRenderIndexList[ridx + 8] = (u16)(rv - 383);
+    TempBufferRenderIndexList[ridx + 9] = (u16)(rv - 381);
+    TempBufferRenderIndexList[ridx + 10] = (u16)(rv - 379);
+    TempBufferRenderIndexList[ridx + 11] = (u16)(rv - 380);
     D_004DE238 += 12;
     D_004DE23C += 6;
 }
@@ -657,9 +657,9 @@ void FUN_0012ea80(void) {
     if (D_004DE22C != 0) {
         RwRenderStateSet(8, 2);
         RwRenderStateSet(9, 2);
-        RwRenderStateSet(1, *D_0048917C);
+        RwRenderStateSet(1, *gpShadowExplosionTex);
         if (FUN_002fbfa8(TempBufferRenderVertices, D_004DE22C, 0, 1)) {
-            FUN_002fc2e8(3, D_0070C650, D_004DE228);
+            FUN_002fc2e8(3, TempBufferRenderIndexList, D_004DE228);
             FUN_002fc1f0();
         }
         D_004DE228 = 0;

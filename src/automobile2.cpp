@@ -44,11 +44,11 @@ extern "C" {
     void FUN_0018e610(void* p, s32 flags);
     void FUN_00410380(void* self);
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
-    void FUN_0046fcf0(void* ptr);
-    void* FUN_0046fc98(u32 size);
+    void StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
+    void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void* AllocMemory(u32 size) __asm__("FUN_002bd148");
     void FUN_00410448(void* self, s32 flags);
-    void FUN_0017a818(f32 x1, f32 y1, f32 x2, f32 y2, void* out);
+    void Rect_Set(f32 x1, f32 y1, f32 x2, f32 y2, void* out) __asm__("FUN_0017a818");
     void FUN_00411d88(void* self);
     s32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     s32 FUN_003b62d8(s32 unk);
@@ -1222,7 +1222,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001568f8);
 static inline void free_vec_buf(s32 start, s32 end) {
     if (start != 0) {
         if ((u32)(((end - start) >> 2) << 2) < 0x101) {
-            FUN_0046fcf0((void*)start);
+            StlPoolFree((void*)start);
         } else {
             FreeMemory((void*)start);
         }
@@ -1232,7 +1232,7 @@ static inline void free_vec_buf(s32 start, s32 end) {
 static inline void free_fx_string(FXString* str) {
     if (str->m_pBegin != NULL) {
         if (static_cast<u32>(str->m_pCap - str->m_pBegin) < 0x101) {
-            FUN_0046fcf0(str->m_pBegin);
+            StlPoolFree(str->m_pBegin);
         } else {
             FreeMemory(str->m_pBegin);
         }
@@ -1273,7 +1273,7 @@ void FrontendScrollList_Update(CFrontendScrollList* list) {
     s32 totalLineCount = 0;
     if ((static_cast<u32>(list->m_nListType) - 1) > 1 && list->m_nOrientation != 0) {
         f32 rect[4];
-        FUN_0017a818(
+        Rect_Set(
             static_cast<f32>(list->m_x), static_cast<f32>(list->m_y),
             static_cast<f32>(list->m_x) + static_cast<f32>(list->m_w),
             static_cast<f32>(list->m_y) + static_cast<f32>(list->m_h),
@@ -1345,7 +1345,7 @@ void FrontendScrollList_Draw(CFrontendScrollList* list) {
     f32 rect[4];
     u8 color[4];
     FUN_00411d88(list);
-    FUN_0017a818(
+    Rect_Set(
         static_cast<f32>(list->m_x), static_cast<f32>(list->m_y),
         static_cast<f32>(list->m_x) + static_cast<f32>(list->m_w),
         static_cast<f32>(list->m_y) + static_cast<f32>(list->m_h),
@@ -1596,7 +1596,7 @@ f32 FrontendScrollList_GetItemTextWidth(CFrontendScrollList* list, u16 itemIndex
 f32 FrontendScrollList_GetItemTextWidth(CFrontendScrollList* list, u16 itemIndex) {
     u16* text = FrontendScrollList_GetItemText(list, itemIndex);
     f32 rect[4];
-    FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, rect);
+    Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
     s32 width = FUN_003f4280(text, 0, 0, rect, 1);
     return static_cast<f32>(width);
 }
@@ -1645,7 +1645,7 @@ static inline void vec_push_u32(CFrontendWidgetVector* vec, u32 val) {
             new_buf = NULL;
             new_bytes = 0;
         } else if (new_bytes < 0x101) {
-            new_buf = static_cast<u32*>(FUN_0046fc98(new_bytes));
+            new_buf = static_cast<u32*>(StlPoolAlloc(new_bytes));
         } else {
             new_buf = static_cast<u32*>(AllocMemory(new_bytes));
         }
@@ -1777,7 +1777,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157988);
 void FrontendScrollList_RecalculateLineCounts(CFrontendScrollList* list) {
     f32 rect[4];
     FUN_00411d88(list);
-    FUN_0017a818(
+    Rect_Set(
         static_cast<f32>(list->m_x),
         static_cast<f32>(list->m_y),
         static_cast<f32>(list->m_x) + static_cast<f32>(list->m_w),

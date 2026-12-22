@@ -26,21 +26,21 @@ void  FUN_00107720(void* self);
 void  FUN_00107880(void* self);
 void  FUN_00108f38(void* self);
 s32   FUN_00109368(void* self);
-void  FUN_003f4000(s32 a);
+void  Font_SetStyle(s32 a) __asm__("FUN_003f4000");
 void  FUN_003f3c30(void);
-CRect* FUN_0017a818(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
+CRect* Rect_Set(CRect* r, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_0017a818");
 void  FUN_003f4050(CRect* r);
 void  FUN_003f40b0(f32 a);
 void  FUN_00410608(void);
 void  FUN_00410648(void);
 s32   FUN_00410ab0(void);
 void  FUN_004714a0(void);
-void  FUN_00470e40(u8* col, u8 r, u8 g, u8 b, u8 a);
-void  FUN_003f4020(u8* col);
+void  RGBA_Make(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
+void  Font_SetColor(u8* col) __asm__("FUN_003f4020");
 void  FUN_002d0fa0(s32 a, u32 b, s32 c);
 void  FUN_002d10b0(u64 a);
 void  FUN_002f7908(void);
-void* FUN_0046fc98(s32 size);
+void* StlPoolAlloc(s32 size) __asm__("FUN_0046fc98");
 void  FUN_004714e8(void* list);
 void  FUN_0026ff38(void);
 void  FUN_002289a0(void);
@@ -56,7 +56,7 @@ static inline CRGBA32 GetMemcardCol50(void* self) {
 // Logic-verified against ee-gcc2.95.3 (addiu v0,sp,0x10 CSE diff on col return slot only)
 void FUN_00107720(void* self) {
     u8* p = (u8*)self;
-    FUN_003f4000(*(u16*)(p + 0x68));
+    Font_SetStyle(*(u16*)(p + 0x68));
     FUN_003f3c30();
     {
         CRect rect;
@@ -64,13 +64,13 @@ void FUN_00107720(void* self) {
         s32 y = *(s32*)(p + 0x14);
         s32 w = *(s32*)(p + 0x18);
         s32 h = *(s32*)(p + 0x1C);
-        FUN_0017a818(&rect, (f32)x, (f32)y, (f32)(x + w), (f32)(y + h));
+        Rect_Set(&rect, (f32)x, (f32)y, (f32)(x + w), (f32)(y + h));
         FUN_003f4050(&rect);
     }
     CRGBA32 col = GetMemcardCol50(self);
     u8 buf[16];
-    FUN_00470e40(buf, col.r, col.g, col.b, col.a);
-    FUN_003f4020(buf);
+    RGBA_Make(buf, col.r, col.g, col.b, col.a);
+    Font_SetColor(buf);
     FUN_003f40b0(*(f32*)(p + 0x5C));
 }
 #else
@@ -93,8 +93,8 @@ void FUN_00107810(void* self) {
     FUN_00107720(self);
     CRGBA32 col = GetMemcardCol(self);
     u8 buf[16];
-    FUN_00470e40(buf, col.r, col.g, col.b, col.a);
-    FUN_003f4020(buf);
+    RGBA_Make(buf, col.r, col.g, col.b, col.a);
+    Font_SetColor(buf);
     D_004818AC = *(u8*)((u8*)self + 0xDC) - 1;
     FUN_00107880(self);
 }
@@ -185,7 +185,7 @@ void* FUN_00108e08(void* self) {
     *(void**)(p + 0x8) = (void*)D_0048F500;
     u32* list1 = (u32*)(p + 0x20);
     list1[1] = 0;
-    u32* node1 = (u32*)FUN_0046fc98(0xC);
+    u32* node1 = (u32*)StlPoolAlloc(0xC);
     node1[0] = (u32)node1;
     node1[1] = (u32)node1;
     list1[1] = (u32)node1;
@@ -194,7 +194,7 @@ void* FUN_00108e08(void* self) {
     *(u32*)(p + 0x34) = 0;
     u32* list2 = (u32*)(p + 0x38);
     list2[1] = 0;
-    u32* node2 = (u32*)FUN_0046fc98(0xC);
+    u32* node2 = (u32*)StlPoolAlloc(0xC);
     node2[0] = (u32)node2;
     node2[1] = (u32)node2;
     list2[1] = (u32)node2;

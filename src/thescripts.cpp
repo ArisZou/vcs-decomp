@@ -181,7 +181,7 @@ extern "C" {
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     void FUN_00179208(void);
     void* GetMainHeap(void) __asm__("FUN_002bb658");
-    void FUN_002bc9f8(void* heap, void* ptr);
+    void HeapFree(void* heap, void* ptr) __asm__("FUN_002bc9f8");
 
 #ifdef NON_MATCHING
     CMissionCleanup* CMissionCleanup_ctor(CMissionCleanup* self) __asm__("FUN_00253980");
@@ -259,7 +259,7 @@ extern "C" {
     s32 FUN_003adae0(void);
     void FUN_0027dd10(f32 a, f32 b, s32 c, f32 d, void* e, u8 r, u8 g, u8 b2, u8 a2, void* pos, u8 f, u8 g2);
     u8* GetWeaponInfoForType(s32 weapon) __asm__("FUN_00407120");
-    void FUN_003cb900(s32 model, s32 a, s32 b);
+    void CStreaming_RequestModel(s32 model, s32 a, s32 b) __asm__("FUN_003cb900");
     void FUN_003cba50(s32 a);
     void FUN_003cbeb8(s32 model);
     void FUN_001ffe90(void* ped, s32 weapon, s32 ammo, s32 b);
@@ -1092,7 +1092,7 @@ void CTheScripts_Shutdown(void) {
     }
     if (D_0048741C != 0) {
         void* scriptSpace = reinterpret_cast<void*>(D_0048741C);
-        FUN_002bc9f8(GetMainHeap(), scriptSpace);
+        HeapFree(GetMainHeap(), scriptSpace);
         D_004CD3D0 = 0;
         D_004CD3D4 = 0;
         D_0048741C = 0;
@@ -1449,12 +1449,12 @@ void CTheScripts_RestorePlayerWeapons(void) {
         CWeaponInfo* pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
         s32 model = pWeaponInfo->m_nModelId;
         u64 flags = FUN_003cbdc8(model);
-        FUN_003cb900(model, 1, 0);
+        CStreaming_RequestModel(model, 1, 0);
         FUN_003cba50(0);
         pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
         if (pWeaponInfo->m_nModelId2 != -1) {
             pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
-            FUN_003cb900(pWeaponInfo->m_nModelId2, 0, 0);
+            CStreaming_RequestModel(pWeaponInfo->m_nModelId2, 0, 0);
             FUN_003cba50(0);
         }
         if ((flags & 1) == 0) {

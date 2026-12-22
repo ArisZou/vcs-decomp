@@ -171,14 +171,14 @@ extern "C" {
     void FUN_001eeca0(s32, s16);
     s32 FUN_001ef4c0(s32, s32, s32);
     s32 FUN_001ef590(s32, s32, s32);
-    void FUN_001ef918(s32, ...);
+    void SetMoveState(s32, ...) __asm__("FUN_001ef918");
     void FUN_001f0b28(s32);
     void FUN_001f0bb0(s32);
     void FUN_001f0cb0(f32, s32, s32, s32, s32);
     void FUN_001f0d68(s32, s32, s32, s32, s32);
     void FUN_001f16d0(s32);
     void FUN_001f4bf0(s32);
-    s32 FUN_001fd9e0(s32);
+    s32 IsPedInControl(s32) __asm__("FUN_001fd9e0");
     void FUN_00201dc0(s32);
     void FUN_00201ef0(s32);
     void FUN_00201fd0(s32);
@@ -204,7 +204,7 @@ extern "C" {
     s32 FUN_00218990(s32);
     s32 FUN_00218b38(s32);
     void FUN_00218b40(void*, s32);
-    void FUN_00219340(s32, s32);
+    void SetPedState(s32, s32) __asm__("FUN_00219340");
     s32 IsPedInVehicle(s32) __asm__("FUN_00219d50");
     void FUN_0021a2b0(void*, void*);
     void FUN_0021a2d8(void*, void*, s32, s32);
@@ -290,7 +290,7 @@ extern "C" {
     s32 FUN_003c42c0(s32);
     s32 FUN_003c44a8(s32);
     void FUN_003cb968(s32, void*, s32);
-    s32 FUN_003e6938(s32);
+    s32 GetVehicleAppearance(s32) __asm__("FUN_003e6938");
     s32 FUN_003e9878(s32);
     s32 FUN_003e98c8(s32);
     s32 FUN_003e99d0(s32);
@@ -315,7 +315,7 @@ extern "C" {
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     s32 FUN_0045d41c(s32, void*);
     void FUN_0045d568(void*, s32);
-    void* FUN_0046fc98(s32);
+    void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
     void FUN_00470150(s32);
     void CHud_Alloc(s32) __asm__("FUN_00470cf8");
     s32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
@@ -323,7 +323,7 @@ extern "C" {
     s32 FUN_004717d0(CPool*, s32);
     s32 FUN_00471818(CPool*, s32);
     void FUN_00471a48(void);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     s32 FUN_00476898(void);
     s32 FUN_00478928(CPool*, ...);
     void FUN_00479958(s32, s32);
@@ -1512,7 +1512,7 @@ s32 ScriptCmd_SetPedFlagAndState(u8* script) {
     cam->m_nFlags96 |= 0x80;
     FUN_0024a940(obj, 1);
     if (gGameState == 0) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     ((W2State48F820*)gGameState)->m_nFlag20 = 1;
     return 0;
@@ -1691,7 +1691,7 @@ static inline bool IsPedInState(s32 pedHandle, s32 expectedState) {
     if (IsPedInVehicle(reinterpret_cast<s32>(wrapper->m_pData)) != 0) {
         s32 stateObj = wrapper->m_pData->m_pStateObj;
         if (stateObj != 0) {
-            return FUN_003e6938(stateObj) == expectedState;
+            return GetVehicleAppearance(stateObj) == expectedState;
         }
     }
     return false;
@@ -1777,7 +1777,7 @@ s32 ScriptIsPedInStateType3Or5(u8* script) {
     if (IsPedInVehicle((s32)info->entity) != 0) {
         s32 stateObj = info->entity->stateObj;
         if (stateObj != 0) {
-            s32 stateType = FUN_003e6938(stateObj);
+            s32 stateType = GetVehicleAppearance(stateObj);
             if (stateType == 5 || stateType == 3) {
                 result = true;
             }
@@ -2115,7 +2115,7 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
                      reinterpret_cast<s32*>(&playerInfo->m_pRemoteVehicle));
     }
     CPlayerInfo* currentPlayer = reinterpret_cast<CPlayerInfo*>(gPlayers) + PlayerInFocus;
-    s32 vehicleType = FUN_003e6938(reinterpret_cast<s32>(currentPlayer->m_pRemoteVehicle));
+    s32 vehicleType = GetVehicleAppearance(reinterpret_cast<s32>(currentPlayer->m_pRemoteVehicle));
     s32 remoteMode = (ScriptParams[1] == 0) ? 2 : 1;
     if (vehicleType == 5 || vehicleType == 3) {
         FUN_0037dda0(TheCamera, reinterpret_cast<s32>(vehicle), 0x12, remoteMode, 1);
@@ -3443,7 +3443,7 @@ void AddLockOnTargetCandidate(f32 maxRange, CWeapon2LockOnPed* shooter, CWeapon2
             angleY = -angleY;
         }
         CWeapon2LockOnCandidateNode* head = shooter->m_pTargetList->m_pHead;
-        CWeapon2LockOnCandidateNode* node = (CWeapon2LockOnCandidateNode*)FUN_0046fc98(0x24);
+        CWeapon2LockOnCandidateNode* node = (CWeapon2LockOnCandidateNode*)StlPoolAlloc(0x24);
         if (node != (CWeapon2LockOnCandidateNode*)-8) {
             node->m_fDirX = nx;
             node->m_fDirY = ny;
@@ -4549,7 +4549,7 @@ void CCivilianPed::LookForInterestingNodes() {
     ped->m_nAttractorScanTimer = 0;
 
     if ((ped->m_nPedFlags & 0x10000ULL) != 0 ||
-        FUN_001fd9e0(selfAddr) == 0 ||
+        IsPedInControl(selfAddr) == 0 ||
         ped->m_nObjective != 0 ||
         ped->m_nPedAttractor != 0 ||
         (ped->m_nPedFlags0 & 0x2000000000000ULL) != 0 ||
@@ -4657,7 +4657,7 @@ void CCivilianPed::LookForDesiredCar() {
     }
     ped->m_nDesiredCarScanTimer = 0;
 
-    if (FUN_001fd9e0(selfAddr) == 0 || ped->m_nObjective != 0) {
+    if (IsPedInControl(selfAddr) == 0 || ped->m_nObjective != 0) {
         return;
     }
 

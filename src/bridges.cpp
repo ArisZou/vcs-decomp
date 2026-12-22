@@ -52,7 +52,7 @@ extern "C" {
     extern CMatrix TheCamera __asm__("D_006F44D0");
     extern CWorldLevel* D_0048F4F8;
 
-    void FUN_003cb900(s32 mi, s32 flags, const char* name);
+    void CStreaming_RequestModel(s32 mi, s32 flags, const char* name) __asm__("FUN_003cb900");
     s32 FUN_003cba78(s32 mi);
     void FUN_003cbeb8(s32 mi);
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
@@ -357,7 +357,7 @@ void FerrisWheel_CreateCabins(void) {
     if (D_00486032 == 0) {
         s32 cabinModel = gSpecialModels->m_nCabinModel;
         if (D_00486033 == 0) {
-            FUN_003cb900(cabinModel, 1, D_004A5128);
+            CStreaming_RequestModel(cabinModel, 1, D_004A5128);
             D_00486033 = 1;
         }
         if (FUN_003cba78(cabinModel) != 0) {

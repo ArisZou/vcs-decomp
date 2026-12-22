@@ -208,7 +208,7 @@ extern "C" {
     s64 FUN_003df228(void*, s32);
     s64 FUN_003df3e8(void);
     s32 FUN_0024a3e0(void);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00198c78(s32 toggle);
     void FUN_00198d20(f32 radius, const CVector* pos);
     f32 FUN_00196778(f32 x, f32 y);
@@ -303,7 +303,7 @@ extern "C" {
     s32 FUN_00432788(void* zone);
     s32 FUN_00432a38(s32 rating);
     s32 FUN_003cba78(s32 model);
-    void FUN_003cb900(s32 model, s32 flags, void* name);
+    void CStreaming_RequestModel(s32 model, s32 flags, void* name) __asm__("FUN_003cb900");
     s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
                      s32 a, s32 b, s32 c, s32 d, s32 e);
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
@@ -3033,7 +3033,7 @@ void CCarGenerator::DoInternalProcessing() {
             m_nTimer += 4;
             return;
         }
-        FUN_003cb900(m_nModelIndex, 0xC, D_004BE350);
+        CStreaming_RequestModel(m_nModelIndex, 0xC, D_004BE350);
         model = m_nModelIndex;
     }
 
@@ -3345,7 +3345,7 @@ void CTheCarGenerators_Process(void) {
         return;
     }
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (gGameState->m_bLoaded != 0) {
         return;
@@ -3367,7 +3367,7 @@ void FUN_003da278(void) {
         return;
     }
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (gGameState->m_bLoaded != 0) {
         return;

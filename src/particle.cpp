@@ -25,7 +25,7 @@ u64 FUN_00443bc8(u32, u32);
 f32 FloatToInt(f32) __asm__("FUN_0030c984");
 s32 FUN_001921a0(f32, const void*, void*, void*, s32, s32, s32, s32, s32);
 f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
-f32 FUN_0044aa28(f32, f32);
+f32 PowF(f32, f32) __asm__("FUN_0044aa28");
 void FUN_00229418();
 void SetRGBA(RwRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_0026f108(f32, f32, f32, f32*);
@@ -45,8 +45,8 @@ void FUN_003a18f0(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 void FUN_0039ff48(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 }
 
-extern s32 D_004CD2AC;
-extern s32 D_004CD11C;
+extern s32 m_UserPause __asm__("D_004CD2AC");
+extern s32 m_CodePause __asm__("D_004CD11C");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern f32 D_004CD2A4;
@@ -601,7 +601,7 @@ extern "C" CParticle* FUN_001e9040(f32 fSize, s32 type, const CVectorPad& vecPos
 extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
                                  CEntity* pEntity, const RwRGBA& color, s32 nRotationSpeed,
                                  s32 nRotation, s32 nCurFrame, s32 nLifeSpan) {
-    if (D_004CD2AC != 0 || D_004CD11C != 0) {
+    if (m_UserPause != 0 || m_CodePause != 0) {
         return NULL;
     }
     CParticle* p = D_004CD318;
@@ -799,16 +799,16 @@ extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos
 }
 
 extern "C" void FUN_001e9c90() {
-    if (D_004CD2AC != 0 || D_004CD11C != 0) {
+    if (m_UserPause != 0 || m_CodePause != 0) {
         return;
     }
     f32 dt = ms_fTimeStep;
-    f32 f50 = FUN_0044aa28(0.5f, dt);
-    f32 f80 = FUN_0044aa28(0.8f, dt);
-    f32 f90 = FUN_0044aa28(0.9f, dt);
-    f32 f95 = FUN_0044aa28(0.95f, dt);
-    f32 f96 = FUN_0044aa28(0.96f, dt);
-    f32 f99 = FUN_0044aa28(0.99f, dt);
+    f32 f50 = PowF(0.5f, dt);
+    f32 f80 = PowF(0.8f, dt);
+    f32 f90 = PowF(0.9f, dt);
+    f32 f95 = PowF(0.95f, dt);
+    f32 f96 = PowF(0.96f, dt);
+    f32 f99 = PowF(0.99f, dt);
     FUN_00229418();
 
     if (ms_nGameClockHours == 0x17 && (ms_nGameClockMinutes == 0 || ms_nGameClockMinutes == 0xf || ms_nGameClockMinutes == 0x1e || ms_nGameClockMinutes == 0x2d)) {

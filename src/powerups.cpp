@@ -235,7 +235,7 @@ extern "C" {
     s32 FUN_003163d8(void);
     bool FUN_00316490(void*);
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
-    void FUN_0046fcf0(void*);
+    void StlPoolFree(void*) __asm__("FUN_0046fcf0");
     void WritePowerUpStrings(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) __asm__("FUN_0030c538");
     void WritePowerUpEntries(PowerUpCommandSet* cmdSet, PowerUpCommand* cmd) __asm__("FUN_0030c5b8");
     void CreatePowerUpOverlay(s32 enable, s32 mode) __asm__("FUN_0030b3a0");
@@ -322,9 +322,9 @@ extern "C" {
     s32 FUN_002af668(void*);
     void FUN_003b6218(CMenuManager*);
     void FUN_003b7938(CMenuManager*);
-    s32 FUN_001fd9e0(CPed*);
+    s32 IsPedInControl(CPed*) __asm__("FUN_001fd9e0");
     void FUN_00218400(f32, CPed*);
-    void FUN_00219340(CPed*, s32);
+    void SetPedState(CPed*, s32) __asm__("FUN_00219340");
     void FUN_00219688(CPed*, CVehicle*);
     void FUN_00392e68(CPed*);
     void FUN_003b6250(CMenuManager*);
@@ -417,7 +417,7 @@ extern "C" {
     void FUN_0046f8c0(void*, const void*, s32);
     void FUN_00221c50(void*, void*);
     void* GetMainHeap(void) __asm__("FUN_002bb658");
-    void FUN_002bc9f8(void*, void*);
+    void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
     void FUN_00473b68(void);
     void FUN_002a9030(void*, s32, s32, s32, s32, s32, u32, s32, s32);
     void FUN_00194ec8(f32, s32, f32*, s32, s16*, s32, void**, s32, s32);
@@ -1329,7 +1329,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a628);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" void StartPedEnteringVehicleAsDriver(CPed* ped, CVehicle* vehicle) __asm__("FUN_0030a700");
 extern "C" void StartPedEnteringVehicleAsDriver(CPed* ped, CVehicle* vehicle) {
-    if (FUN_001fd9e0(ped) != 0 &&
+    if (IsPedInControl(ped) != 0 &&
         ped->m_nPedState != 0x19 &&
         vehicle->m_pDriver == NULL) {
         FUN_00392e68(ped);
@@ -1344,7 +1344,7 @@ extern "C" void StartPedEnteringVehicleAsDriver(CPed* ped, CVehicle* vehicle) {
             }
             FUN_00218400(dist, ped);
         }
-        FUN_00219340(ped, 0x19);
+        SetPedState(ped, 0x19);
     }
 }
 #else
@@ -1905,7 +1905,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
             return;
         }
         void* obj = GetMainHeap();
-        FUN_002bc9f8(obj, outStr.m_pEnd);
+        HeapFree(obj, outStr.m_pEnd);
         return;
     }
     if (ped == NULL) {
@@ -5312,14 +5312,14 @@ extern "C" void PowerUpDualString_Destroy(PowerUpDualString* self, u32 flags) {
     self->m_vtable = (void**)&D_00490B70;
     if (self->m_str1.m_pBegin != NULL) {
         if ((u32)(self->m_str1.m_pCap - self->m_str1.m_pBegin) < 0x101) {
-            FUN_0046fcf0(self->m_str1.m_pBegin);
+            StlPoolFree(self->m_str1.m_pBegin);
         } else {
             FreeMemory(self->m_str1.m_pBegin);
         }
     }
     if (self->m_str0.m_pBegin != NULL) {
         if ((u32)(self->m_str0.m_pCap - self->m_str0.m_pBegin) < 0x101) {
-            FUN_0046fcf0(self->m_str0.m_pBegin);
+            StlPoolFree(self->m_str0.m_pBegin);
         } else {
             FreeMemory(self->m_str0.m_pBegin);
         }

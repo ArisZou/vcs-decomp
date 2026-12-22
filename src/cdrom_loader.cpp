@@ -10,7 +10,7 @@ u32 FUN_002bd208(s32 size);
 void FUN_002bd310(void* p);
 u32 GetMainHeap() __asm__("FUN_002bb658");
 void FUN_002bca70(u32 a, u32 b, u32 c, u32 d);
-void FUN_002bc9f8(u32 a, u32 b);
+void HeapFree(u32 a, u32 b) __asm__("FUN_002bc9f8");
 void FUN_00272860(const char* s);
 u32 FUN_002727b0(u32 a, u32 b);
 void FUN_0010aff0(s32 a, s32 b, const char* c, s32 d);
@@ -268,7 +268,7 @@ void FUN_001789b0(u32 a, u32 b, u32 c) {
 
 extern "C" {
 void FUN_001789f8(u32 a) {
-    FUN_002bc9f8(GetMainHeap(), a);
+    HeapFree(GetMainHeap(), a);
 }
 }
 

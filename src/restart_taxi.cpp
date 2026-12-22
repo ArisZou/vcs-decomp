@@ -179,9 +179,9 @@ extern "C" {
     void FUN_0010d138(void*, s32);
     void FUN_00228750(u8, u8);
     void FUN_001e2348(s32);
-    void FUN_003cb900(s32, s32, const char*);
+    void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
     void FUN_003cba50(s32);
-    void FUN_00471a48(void);
+    void CRadar_Alloc(void) __asm__("FUN_00471a48");
     s32 FUN_00478928(void*, void*);
     void FUN_001152e8(void*, s32, s32);
     CPed* FUN_0024a430(void);
@@ -301,7 +301,7 @@ extern "C" {
     void FUN_002be8d0(CFire*);
     void FUN_003021c0(CPed*);
     void FUN_00219cb8(CPed*, s32);
-    void FUN_00219340(CPed*, s32);
+    void SetPedState(CPed*, s32) __asm__("FUN_00219340");
     void FUN_002195d8(CPed*, s32);
     void FUN_00219418(CPed*, CAnimBlendAssociation*);
     void FUN_003aa730(void*);
@@ -351,7 +351,7 @@ extern "C" {
     s32 FUN_0020c320(void*);
     void FUN_00307550(void*, CPed*);
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CGameLogic_UpdateShortCut(void) __asm__("FUN_0024d7d8");
     extern s32 D_0048A650;
     void FUN_0024a670(CPlayerInfo*);
@@ -406,9 +406,9 @@ extern "C" {
     void CBmx_CalcWheelSuspension(CBmx*, f32*, f32*) __asm__("FUN_00250b68");
     void CBmx_ProcessPedEnterExit(CBmx*, CPed*, s32) __asm__("FUN_00253118");
     void CBmx_ProcessSprint(CBmx*) __asm__("FUN_002507a8");
-    void FUN_001ef918(CPed*, s32);
+    void SetMoveState(CPed*, s32) __asm__("FUN_001ef918");
     void FUN_0033e238(CPed*, CBike*, s32*, tBikeHandlingData*, s32);
-    f32 FUN_0044aa28(f32, f32);
+    f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void FUN_0036d5e8(CEntity*);
     void FUN_002cf818(CBike*, s32*);
     void FUN_00345078(CBike*, s32*);
@@ -1182,7 +1182,7 @@ static inline void RemovePlayerFromVehicleOnWB(CPed* ped) {
 // Logic-verified against SLUS_215.90
 void CGameLogic_Update(void) {
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (gGameState->m_bLoaded != 0) {
         return;
@@ -1236,12 +1236,12 @@ void CGameLogic_Update(void) {
             CVectorPad playerPos = FUN_0024a0d8(pPlayerInfo);
             FUN_001984a8(4000.0f, &playerPos, 1);
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             CVectorPad overridePos = gRadar->m_vecRadarOrigin;
             if (overridePos.x != 0.0f || overridePos.y != 0.0f || overridePos.z != 0.0f) {
                 if (gRadar == NULL) {
-                    FUN_00471a48();
+                    CRadar_Alloc();
                 }
                 CVectorPad pos2 = gRadar->m_vecRadarOrigin;
                 FUN_00370fb0(&pos2, &vecRestartPos, &fRestartFloat);
@@ -1474,7 +1474,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     }
     FUN_00219cb8(pPlayerPed, 0);
     if (pPlayerPed->m_nPedState == 0x37) {
-        FUN_00219340(pPlayerPed, 1);
+        SetPedState(pPlayerPed, 1);
     }
     FUN_002195d8(pPlayerPed, 0);
     FUN_00219418(pPlayerPed, 0);
@@ -1554,7 +1554,7 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     FUN_00219cb8(pPlayerPed, 0);
     s32 state = pPlayerPed->m_nPedState;
     if (state == CPed::PED_DRIVING || state == CPed::PED_DIE || state == CPed::PED_DEAD) {
-        FUN_00219340(pPlayerPed, 1);
+        SetPedState(pPlayerPed, 1);
     }
     FUN_002195d8(pPlayerPed, 0);
     FUN_00219418(pPlayerPed, 0);
@@ -1618,7 +1618,7 @@ void CGameLogic_SetUpShortCut(CVector4 startPos, f32 startAngle, CVector4 endPos
     D_004CD3A4 = startAngle;
     D_0050C020 = endPos;
     D_004CD3A8 = endAngle;
-    FUN_003cb900(0xB7, 8, D_004ADF90);
+    CStreaming_RequestModel(0xB7, 8, D_004ADF90);
     FUN_003cba50(0);
 }
 
@@ -1631,7 +1631,7 @@ void CGameLogic_ClearShortCut(void) {
         }
         CRadar* radar = gRadar;
         if (radar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
             radar = gRadar;
         }
         FUN_001152e8(radar, 1, FUN_00478928(ms_pVehiclePool, D_004CD358));
@@ -1652,7 +1652,7 @@ void CGameLogic_UpdateShortCut(void) {
     switch (D_004CD39D) {
     case SHORTCUT_INIT: {
         if (FUN_003cba78(0xb7) == 0) {
-            FUN_003cb900(0xb7, 8, D_004ADF90);
+            CStreaming_RequestModel(0xb7, 8, D_004ADF90);
             FUN_003cba50(0);
             return;
         }
@@ -1672,7 +1672,7 @@ void CGameLogic_UpdateShortCut(void) {
             FUN_003e90e8(taxi);
             taxi->m_nVehicleCreatedBy = 2;
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             s32 handle = FUN_00478928(ms_pVehiclePool, taxi);
             gRadar->SetEntityBlip(1, handle, 2, 1);
@@ -1722,7 +1722,7 @@ void CGameLogic_UpdateShortCut(void) {
                     void* txt = Text_Get(gTextObject, D_004ADFA0);
                     FUN_003af508(txt, 0x1194, 6);
                     if (gRadar == NULL) {
-                        FUN_00471a48();
+                        CRadar_Alloc();
                     }
                     s32 handle = FUN_00478928(ms_pVehiclePool, D_004CD358);
                     FUN_001152e8(gRadar, 1, handle);
@@ -2747,7 +2747,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
     }
 
     if (driver->IsPlayer()) {
-        FUN_001ef918(driver, 0);
+        SetMoveState(driver, 0);
     }
 
     const CVectorPad& fwd = GetForward();
@@ -2844,7 +2844,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
                               pedalAssoc->m_pHierarchy->m_fTotalTime);
             }
         } else {
-            m_fUnk6CC *= FUN_0044aa28(0.97f, ms_fTimeStep);
+            m_fUnk6CC *= PowF(0.97f, ms_fTimeStep);
         }
 
         if (__builtin_fabsf(m_fPedLeanAmountLR) > 0.05f || __builtin_fabsf(m_fPedLeanAmountUD) > 0.05f) {
@@ -2888,7 +2888,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
             f32 blend = leanF->m_fBlendAmount;
             m_fUnk6CC = blend * 1.5707964f + (1.0f - blend) * m_fUnk6CC;
         } else {
-            m_fUnk6CC *= FUN_0044aa28(0.97f, ms_fTimeStep);
+            m_fUnk6CC *= PowF(0.97f, ms_fTimeStep);
         }
 
         if (lookAssoc != NULL) {

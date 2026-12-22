@@ -51,7 +51,7 @@ extern "C" {
     void FUN_002f9388(void);
     void FUN_002f95e0(s32, s32, void*, void*);
     void FUN_002f97e8(void);
-    s64 FUN_003e6938(void*);
+    s64 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     f32 FUN_003690b0(f32, f32, f32, f32);
     s64 FUN_002ceb08(void*);
@@ -99,7 +99,7 @@ extern "C" {
     s64 FUN_002d07f0(void*);
     void FUN_00392e68(void*);
     void FUN_00218478(void*, void*);
-    void FUN_00219340(void*, s32);
+    void SetPedState(void*, s32) __asm__("FUN_00219340");
     void* FUN_00218990(void*);
     void FUN_002195d8(void*, void*);
     void FUN_00214a90(void*, s32, s32);
@@ -108,7 +108,7 @@ extern "C" {
     void FUN_00215150(void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_002190c0(void*, s32);
-    void FUN_001ef918(void*, s32);
+    void SetMoveState(void*, s32) __asm__("FUN_001ef918");
     void FUN_0030ae08(void*, s32);
     void FUN_002fe7e0(void*, s32);
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
@@ -119,7 +119,7 @@ extern "C" {
     void FUN_001fea30(void*, void*);
     s64 FUN_00261280(void*);
     void FUN_00392f10(void*);
-    s64 FUN_001fd9e0(void*);
+    s64 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void FUN_0020a3b8(f32, void*, void*, s32, s32);
     s64 FUN_003e9930(void*, void*);
     void FUN_001eff60(void*);
@@ -676,7 +676,7 @@ extern "C" void FUN_00305f68(void* param_1, u8* param_2) {
     pos2[2] = pos[2];
     pos2[3] = pos[3];
     FUN_00203e90(0.5f, param_1, pos2);
-    FUN_001ef918(param_1, 4);
+    SetMoveState(param_1, 4);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_00305f68);

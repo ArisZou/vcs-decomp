@@ -122,7 +122,7 @@ s32 FUN_00367710(void* zones, const char* name, s32 type);
 void* FUN_00368218(void* zones, u16 idx);
 s32 FUN_00367528(void* zones, const CVector* pos, void* zone);
 void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
-void FUN_00472cf8(void);
+void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 s64 FUN_00443bc8(u64 val, s32 range);
@@ -160,7 +160,7 @@ CSector* FUN_00472698(s32 x, s32 y);
 s32 FUN_003c4170(f32 radius, s32 ent, void* pos);
 s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB,
                                 CColPoint* colPoints, CColPoint* linePoints, f32* lineDists) __asm__("FUN_002b8ed0");
-void FUN_00219340(s32 ped, s32 obj);
+void SetPedState(s32 ped, s32 obj) __asm__("FUN_00219340");
 void FUN_001248d8(CPedHostInfo* hostInfo, s32, CPed* ped, s32);
 void FUN_0017aca8(CPedPathFindData* pathFind);
 void FUN_001921a0(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32, s32, s32, s32, s32, s32 = 0, void* = NULL);
@@ -389,7 +389,7 @@ void CPopulation_Update(s32 addPeds) {
         D_004CD52C = D_004CD51C + D_004CD520 + D_004CD524 + D_004CD534 + D_004CD538 + D_004CD53C + D_004CD540 + D_004CD544 + D_004CD548;
         D_004CD550 = D_004CD528 + D_004CD52C + D_004CD514 + D_004CD518 + D_004CD54C - D_004CD31C;
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (gGameState->m_bLoaded == 0 && addPeds != 0) {
             f32 minD = CPopulation_PedCreationDistMultiplier() * 35.0f * TheCamera.GenerationDistMultiplier;
@@ -1158,8 +1158,8 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             leaderPed = newPed;
         } else {
             FUN_00211868(reinterpret_cast<s32>(newPed), reinterpret_cast<s32>(leaderPed));
-            FUN_00219340(reinterpret_cast<s32>(newPed), 0x25);
-            FUN_00219340(reinterpret_cast<s32>(leaderPed), 0x25);
+            SetPedState(reinterpret_cast<s32>(newPed), 0x25);
+            SetPedState(reinterpret_cast<s32>(leaderPed), 0x25);
         }
         FUN_0036ed60(reinterpret_cast<u32>(newPed->m_pRwObject), 0);
         if (groupSize < nextIdx || groupSize < 2) {
@@ -2145,7 +2145,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
             CPed* mid = peds[(count - 1) / 2];
             f32 heading = CVectorAtan2(peds[0]->GetPosition().x - mid->GetPosition().x, mid->GetPosition().y - peds[0]->GetPosition().y);
             FUN_003a60c8(heading, reinterpret_cast<s32>(mid));
-            FUN_00219340(reinterpret_cast<s32>(mid), 0x25);
+            SetPedState(reinterpret_cast<s32>(mid), 0x25);
         }
         peds[0]->bIsLeader = true;
         for (s32 i = 1; i < count; i++) {
@@ -2248,7 +2248,7 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
             CPed* mid = peds[(count - 1) / 2];
             f32 heading = CVectorAtan2(peds[0]->GetPosition().x - mid->GetPosition().x, mid->GetPosition().y - peds[0]->GetPosition().y);
             FUN_003a60c8(heading, reinterpret_cast<s32>(mid));
-            FUN_00219340(reinterpret_cast<s32>(mid), 0x25);
+            SetPedState(reinterpret_cast<s32>(mid), 0x25);
         }
         if (count > 1) {
             peds[0]->bIsLeader = true;

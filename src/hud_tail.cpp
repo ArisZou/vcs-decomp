@@ -272,7 +272,7 @@ void* FUN_0010a980(void*, s32);
 void  FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) __asm__("FUN_00440e08");
 s32   FloatToInt(f32) __asm__("FUN_0030c984");
 s32   FUN_00110e78(void*, s32);
-void  FUN_00471a48(void);
+void  CRadar_Alloc(void) __asm__("FUN_00471a48");
 void  FUN_002fac40(void*, u32);
 s32   LuaGetHandlePosition(void* luaState) __asm__("FUN_00441460");
 s32   FUN_00442108(void*);
@@ -364,8 +364,8 @@ void  FUN_00473e30(void);
 void  CHud_Alloc(void) __asm__("FUN_00470cf8");
 void  FUN_00470fa8(void);
 void  FUN_00410448(void*, s32);
-void* FUN_0046fc98(void);
-void  FUN_0046fcf0(void*);
+void* StlPoolAlloc(void) __asm__("FUN_0046fc98");
+void  StlPoolFree(void*) __asm__("FUN_0046fcf0");
 void  FreeMemory(void*) __asm__("FUN_002bd1a8");
 s32   FUN_002af330(void*);
 void  FUN_0031ca18(void*, s32, s32);
@@ -440,7 +440,7 @@ void  FUN_0024bff0(f32, f32, void*);
 void* FUN_0024c070(void*);
 void  FUN_0046f8c0(void*, const char*, s32);
 void* GetMainHeap(void) __asm__("FUN_002bb658");
-void  FUN_002bc9f8(void*, void*);
+void  HeapFree(void*, void*) __asm__("FUN_002bc9f8");
 extern u8 D_004C8F58[];
 extern u8 D_004CD030[];
 extern u8 D_006EE238;
@@ -582,11 +582,11 @@ s32 LuaCreateBlipType5(void* luaState) {
     pos[3] = rawPos[3];
 
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     s32 blipHandle = FUN_00114f00(gRadar, 5, pos, 5, 3);
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_00115590(gRadar, blipHandle, 3);
 
@@ -596,10 +596,10 @@ s32 LuaCreateBlipType5(void* luaState) {
     FUN_001adc18(owner, attached);
 
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
     BlipEntry* entry = GetBlipEntry(blipIndex);
@@ -629,28 +629,28 @@ s32 LuaCreateBlipType4(void* luaState) {
     pos[3] = rawPos[3];
 
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     s32 blipHandle = FUN_00114f00(gRadar, 4, pos, sprite, 3);
 
     if (FUN_00109770(luaState) > 1) {
         s32 displayMode = (s32)FUN_00109b90(luaState, 4);
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         FUN_00115650(gRadar, blipHandle, displayMode);
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         FUN_00115590(gRadar, blipHandle, 2);
     }
 
     if (FUN_00109770(luaState) > 3 && FUN_00109970(luaState, 5) == 1) {
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
         u64 flagBit = (u64)(FUN_00109be8(luaState, 5) & 1);
@@ -664,10 +664,10 @@ s32 LuaCreateBlipType4(void* luaState) {
     FUN_001adc18(owner, attached);
 
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
     BlipEntry* entry = GetBlipEntry(blipIndex);
@@ -697,17 +697,17 @@ s32 LuaCreateBlipType4NoOwner(void* luaState) {
     pos[2] = rawPos[2];
     pos[3] = rawPos[3];
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     s32 blipHandle = FUN_00114f00(gRadar, 4, pos, sprite, 3);
     if (FUN_00109770(luaState) > 1) {
         s32 displayMode = (s32)FUN_00109b90(luaState, 3);
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         FUN_00115650(gRadar, blipHandle, displayMode);
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         FUN_00115590(gRadar, blipHandle, 2);
     }
@@ -725,31 +725,31 @@ s32 LuaClearBlipFlags(void* luaState) {
     f32 blipArg = FUN_00109b90(luaState, 1);
     s32 blipHandle = FloatToInt(blipArg);
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     BlipEntry* entry = GetBlipEntry(blipIndex);
     entry->m_flags &= ~0x4ULL;
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     entry = GetBlipEntry(blipIndex);
     entry->m_flagsHigh = 0;
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     entry = GetBlipEntry(blipIndex);
     entry->m_flags &= ~0xE0ULL;
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     entry = GetBlipEntry(blipIndex);
     entry->m_flags &= ~0x10ULL;
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     entry = GetBlipEntry(blipIndex);
     entry->m_nUnk09 = 0;
@@ -811,7 +811,7 @@ s32 LuaCreatePickupBlips(void* script) {
         s32& blip = D_00718910[i];
         if (blip != 0) {
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             FUN_001153b0(gRadar, blip);
             blip = 0;
@@ -833,29 +833,29 @@ s32 LuaCreatePickupBlips(void* script) {
         if (pickup.m_eType == 0x0F &&
             pickup.m_eModelIndex == D_0048A040->m_nPickupModel84) {
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             s32 handle = FUN_00114f00(gRadar, 4, pos, 4, 3);
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             FUN_00115650(gRadar, handle, 0x34);
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             FUN_00115590(gRadar, handle, 2);
             blip = handle;
         } else if ((u8)(pickup.m_eType - 0x0F) < 2) {
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             s32 handle = FUN_00114f00(gRadar, 4, pos, 4, 3);
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             FUN_00115650(gRadar, handle, 0x0C);
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             FUN_00115590(gRadar, handle, 2);
             blip = handle;
@@ -900,11 +900,11 @@ s32 LuaCreatePickupBlips(void* script) {
             }
 
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             s32 handle = FUN_00114f00(gRadar, 4, pos, color, 3);
             if (gRadar == NULL) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             FUN_00115590(gRadar, handle, display);
             blip = handle;
@@ -997,7 +997,7 @@ void FrontendCustomWidget_Dtor(FrontendCustomWidget* self, s32 flags) {
     if (begin != NULL) {
         u32 oldBytes = (u32)(self->m_pItemsCap - begin) * sizeof(FrontendCustomWidgetItem);
         if (oldBytes < 0x101) {
-            FUN_0046fcf0(begin);
+            StlPoolFree(begin);
         } else {
             FreeMemory(begin);
         }
@@ -1167,7 +1167,7 @@ void FrontendCustomWidget_PopulateItems(FrontendCustomWidget* self) {
 
             FrontendCustomWidgetItem* newBuf;
             if (newBytes <= 0x100) {
-                newBuf = (FrontendCustomWidgetItem*)FUN_0046fc98();
+                newBuf = (FrontendCustomWidgetItem*)StlPoolAlloc();
             } else {
                 newBuf = (FrontendCustomWidgetItem*)AllocMemory(newBytes);
             }
@@ -1188,7 +1188,7 @@ void FrontendCustomWidget_PopulateItems(FrontendCustomWidget* self) {
             u32 oldBytes = (u32)(self->m_pItemsCap - oldBegin) * sizeof(FrontendCustomWidgetItem);
             if (oldBegin != NULL) {
                 if (oldBytes <= 0x100) {
-                    FUN_0046fcf0(oldBegin);
+                    StlPoolFree(oldBegin);
                 } else {
                     FreeMemory(oldBegin);
                 }
@@ -2399,7 +2399,7 @@ s32 FUN_004429e8(void* param_1) {
     FUN_0024bf20(obj, &outStr);
     if (outStr.m_pEnd != (char*)D_004CD030) {
         void* heap = GetMainHeap();
-        FUN_002bc9f8(heap, outStr.m_pEnd);
+        HeapFree(heap, outStr.m_pEnd);
     }
     return 0;
 }

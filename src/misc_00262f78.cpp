@@ -35,7 +35,7 @@ extern "C" {
     void FUN_00470fa8(void);
     s32 FUN_002af658(void*);
     void FUN_00470cb0(void);
-    void FUN_00470e40(GsRGBA*, u8, u8, u8, u8);
+    void RGBA_Make(GsRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     s32 CRunningScript_CollectParameters(CRunningScript*, u32*, s16, s32*) __asm__("FUN_00254b90");
     void FUN_00104988(void*);
     void FUN_00105118(void*, s32, s32, s32);
@@ -333,7 +333,7 @@ s32 FUN_00265ca0(CRunningScript* script) {
     GsRGBA tmp;
     GsRGBA col;
     CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
-    FUN_00470e40(&tmp, (u8)ScriptParams[1], (u8)ScriptParams[2], (u8)ScriptParams[3], (u8)ScriptParams[4]);
+    RGBA_Make(&tmp, (u8)ScriptParams[1], (u8)ScriptParams[2], (u8)ScriptParams[3], (u8)ScriptParams[4]);
     col.r = tmp.r;
     col.g = tmp.g;
     col.b = tmp.b;
@@ -349,7 +349,7 @@ s32 FUN_00265d48(CRunningScript* script) {
     GsRGBA tmp;
     GsRGBA col;
     CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
-    FUN_00470e40(&tmp, (u8)ScriptParams[1], (u8)ScriptParams[2], (u8)ScriptParams[3], (u8)ScriptParams[4]);
+    RGBA_Make(&tmp, (u8)ScriptParams[1], (u8)ScriptParams[2], (u8)ScriptParams[3], (u8)ScriptParams[4]);
     col.r = tmp.r;
     col.g = tmp.g;
     col.b = tmp.b;
@@ -380,7 +380,7 @@ s32 FUN_002660e0(CRunningScript* script) {
     GsRGBA tmp;
     GsRGBA col;
     CRunningScript_CollectParameters(script, &script->m_nIp, 5, ScriptParams);
-    FUN_00470e40(&tmp, (u8)ScriptParams[1], (u8)ScriptParams[2], (u8)ScriptParams[3], (u8)ScriptParams[4]);
+    RGBA_Make(&tmp, (u8)ScriptParams[1], (u8)ScriptParams[2], (u8)ScriptParams[3], (u8)ScriptParams[4]);
     col.r = tmp.r;
     col.g = tmp.g;
     col.b = tmp.b;
@@ -458,7 +458,7 @@ s32 FUN_002663b0(CRunningScript* script) {
     GsRGBA tmp;
     GsRGBA col;
     CRunningScript_CollectParameters(script, &script->m_nIp, 6, ScriptParams);
-    FUN_00470e40(&tmp, (u8)ScriptParams[2], (u8)ScriptParams[3], (u8)ScriptParams[4], (u8)ScriptParams[5]);
+    RGBA_Make(&tmp, (u8)ScriptParams[2], (u8)ScriptParams[3], (u8)ScriptParams[4], (u8)ScriptParams[5]);
     col.r = tmp.r;
     col.g = tmp.g;
     col.b = tmp.b;

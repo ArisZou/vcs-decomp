@@ -54,7 +54,7 @@ extern u8 D_0051D7D0[];
 extern u8 D_006F44D0[];
 
 void FUN_00181b78(void);
-s32 FUN_001908c0(void*, void*, void*, void*, s32, s32, s32, s32);
+s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
 void FUN_001943b8(void);
 void FUN_00198c78(s32);
 void FUN_00198d20(f32, void*);
@@ -97,7 +97,7 @@ void FUN_003af508(void*, s32, s32);
 void FUN_003bb670(CPed*, s32, ...);
 void FUN_003cba50(s32);
 void FUN_003bc778(void);
-s32 FUN_003e6938(CVehicle*);
+s32 GetVehicleAppearance(CVehicle*) __asm__("FUN_003e6938");
 s32 FUN_003e9930(CVehicle*, ...);
 CPed* CVehicle_GetPassenger(CVehicle*, s32) __asm__("FUN_003f3968");
 s32 FUN_003f39f0(CVehicle*);
@@ -1040,7 +1040,7 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, f32 min
                                 if (checkLOS != 0) {
                                     u8 colPoint[4];
                                     CVectorPad c3 = GetEntityBoundCentre(ent);
-                                    if (FUN_001908c0(&ped->m_matrix.pos, &c3, colPoint, &centre, 1, 0, 0, 0) == 1) {
+                                    if (CWorld_ProcessLineOfSight(&ped->m_matrix.pos, &c3, colPoint, &centre, 1, 0, 0, 0) == 1) {
                                         continue;
                                     }
                                 }

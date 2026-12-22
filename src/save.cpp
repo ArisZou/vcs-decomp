@@ -247,7 +247,7 @@ void FUN_002af660(u32, u32);
 u8 FUN_002af678(u32);
 void FUN_002af680(u32, s32);
 void* FUN_002bc730(void*, s32);
-void FUN_002bc9f8(void*, void*);
+void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
 u32 AllocMemory(s32) __asm__("FUN_002bd148");
 void FUN_002fa538(void*, u8);
 void FUN_002fa5b0(void*, u8);
@@ -270,7 +270,7 @@ void FUN_0045db48(char*, const void*, u32);
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void FUN_00470fa8(void);
 void FUN_004719a8(const char*);
-void FUN_00471a48(void);
+void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void FUN_00473e30(void);
 u32* FUN_004769a0(void);
 
@@ -356,7 +356,7 @@ void* AllocSaveBuffer(s32 size) {
 }
 
 void FreeSaveBuffer(void* buffer) {
-    FUN_002bc9f8(D_0051F420, buffer);
+    HeapFree(D_0051F420, buffer);
 }
 
 void InitSaveBuffer(void* buffer, u32 size) {
@@ -373,7 +373,7 @@ void* FUN_003ac678(s32 size) {
 __asm__(".balign 8\n");
 
 void FUN_003ac6b0(void* ptr) {
-    FUN_002bc9f8(D_0051F420, ptr);
+    HeapFree(D_0051F420, ptr);
 }
 __asm__(".balign 8\n");
 
@@ -647,15 +647,15 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
     }
     vars->m_bUnkD9 = FUN_002af3d0(D_0048F3D0);
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     vars->m_VectorAndFlag.m_Float4.a = gRadar->m_vecRadarOrigin.x;
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     vars->m_VectorAndFlag.m_Float4.b = gRadar->m_vecRadarOrigin.y;
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     vars->m_VectorAndFlag.m_Float4.c = gRadar->m_vecRadarOrigin.z;
     GetLocalDate(&vars->m_Date);
@@ -778,7 +778,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
         blipData[1] = vars->m_nUnkD4;
         blipData[2] = 0;
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         FUN_002af130(prefs, FUN_00115030(D_0048F548, blipData));
         if (D_0048F3D0 == 0) {
@@ -812,7 +812,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
     }
     FUN_002af3e0(D_0048F3D0, vars->m_bUnkD9);
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     gRadar->m_vecRadarOrigin.x = vars->m_VectorAndFlag.m_Float4.a;
     gRadar->m_vecRadarOrigin.y = vars->m_VectorAndFlag.m_Float4.b;
@@ -1058,7 +1058,7 @@ s32 SaveGameToSlot(s32 slot) {
     WriteSaveDataBlock(D_004BC438, tmpBuf, pedTypeSize);
 
     if (D_0048F548 == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_001181a8(D_0048F548, tmpBuf, &pedTypeSize);
     WriteSaveDataBlock(D_004BC440, tmpBuf, pedTypeSize);
@@ -1141,7 +1141,7 @@ s32 LoadSavedGame(void) {
                                     FUN_003ac930();
                                     if (IsSaveBlockTag(D_004BC458)) {
                                         if (D_0048F548 == 0) {
-                                            FUN_00471a48();
+                                            CRadar_Alloc();
                                         }
                                         u32 mgr = D_0048F548;
                                         p = GetSaveBlockData();
@@ -1403,7 +1403,7 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
             do {
                 u32 chunkSize = AlignSaveSize(0x17FFC);
                 if (!ReadFromMemCard(fd, buf, chunkSize)) {
-                    FUN_002bc9f8(D_0051F420, buf);
+                    HeapFree(D_0051F420, buf);
                     goto close_fail;
                 }
                 for (u8* p = buf; p - buf < static_cast<s32>(AlignSaveSize(0x17FFC)); p++) {
@@ -1415,7 +1415,7 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
                 }
                 block++;
             } while (0x18000U - bytesRead > 4 && block < 8);
-            FUN_002bc9f8(D_0051F420, buf);
+            HeapFree(D_0051F420, buf);
             if (!ReadFromMemCard(fd, &fileChecksum, 4)) {
 close_fail:
                 FUN_00275890(&D_00510480, fd);
@@ -1429,11 +1429,11 @@ close_fail:
                 }
             }
         } else if (buf != NULL) {
-            FUN_002bc9f8(D_0051F420, buf);
+            HeapFree(D_0051F420, buf);
             return 0;
         }
     } else if (buf != NULL) {
-        FUN_002bc9f8(D_0051F420, buf);
+        HeapFree(D_0051F420, buf);
         return 0;
     }
     return 0;

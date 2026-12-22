@@ -70,7 +70,7 @@ extern "C" {
     void FUN_001e9078(f32 a, s32 id, CVectorPad* pos, CVectorPad* vel, s32 e, u32* col, s32 g, s32 h, s32 i);
     void FUN_00303800(CVectorPad* out, void* veh, s32 door, s32 unk);
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
-    s32 FUN_00197908(f32 r, CVectorPad* p, void* ign, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+    s32 CWorld_TestSphereAgainstWorld(f32 r, CVectorPad* p, void* ign, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00197908");
     s32 FUN_001921a0(f32 z, CVectorPad* pos, void* outCol, void* outEnt, s32 a, s32 b, s32 c, s32 d, s32 e);
     void FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 a, void* outEnt);
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
@@ -157,7 +157,7 @@ extern "C" {
     extern f32 D_004887AC;
     extern f32 D_004887B0;
     extern f32 D_004887B4;
-    extern void* D_0048917C;
+    extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern void* D_00489180;
     extern u32 D_0048A15C;
     extern f32 ms_fTimeStep __asm__("D_004CD110");
@@ -2932,7 +2932,7 @@ void CBike::PreRender(void) {
             shPos.x -= backDist * fx;
             shPos.y -= backDist * fy;
             FUN_0038aa58(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 0.0f, 1.0f,
-                         this, (u8*)this + 0x19, D_0048917C, &shPos, 0x28, 0, 0, 0);
+                         this, (u8*)this + 0x19, gpShadowExplosionTex, &shPos, 0x28, 0, 0, 0);
 
             bool bAddLights = true;
             if (FUN_0024a430() != NULL) {
@@ -3862,7 +3862,7 @@ bool CBike::IsRoomForPedToLeaveCar(s32 component, CVectorPad* doorOffset) {
     if (CWorld_GetIsLineOfSightClear(&seatWorld, &rayEnd, 1, 0, 0, 1, 0, 0) == 0) {
         return false;
     }
-    if (FUN_00197908(0.6f, &target, this, 1, 1, 0, 1, 0, 0) != 0) {
+    if (CWorld_TestSphereAgainstWorld(0.6f, &target, this, 1, 1, 0, 1, 0, 0) != 0) {
         return false;
     }
 

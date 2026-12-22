@@ -152,11 +152,11 @@ extern "C" {
     void* FUN_00131380(s32);
     void FUN_001313d0(void*);
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
-    void FUN_0017a818(f32, f32, f32, f32, void*);
+    void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
     void FUN_00181ed8(void*);
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
-    s32 FUN_001908c0(void*, void*, void*, void*, s32, s32, s32, s32);
+    s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
     void FUN_001943b8(void);
     void FUN_00194858(f32, void*, s32, s16*, s32, void*, s32, s32, s32);
     void FUN_00195380(f32, void*, s32, s16*, s32, void*, s32, s32, s32);
@@ -165,14 +165,14 @@ extern "C" {
     void FUN_001a7c50(void*, void*);
     s32 FUN_001b56c0(void*, void*);
     s32 FUN_001d8d78(f32, void*);
-    void FUN_001ef918(void*, u32);
-    s32 FUN_001fd9e0(void*);
+    void SetMoveState(void*, u32) __asm__("FUN_001ef918");
+    s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     s32 FUN_001ffa80(void*);
     void FUN_001ffe90(void*, s32, s32, s32);
     void FUN_00206568(void*, u32);
     s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
     void FUN_0020ed50(void*, s32, s32, s32, s32);
-    void FUN_00219340(void*, s32);
+    void SetPedState(void*, s32) __asm__("FUN_00219340");
     void FUN_00219590(void*, s32);
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void FUN_00219f08(void*, s32);
@@ -227,7 +227,7 @@ extern "C" {
     void FUN_003bc778(void*, s32);
     void FUN_003c2730(void*, void*);
     void FUN_003c3208(void*);
-    void FUN_003cb900(s16, s32, s32);
+    void CStreaming_RequestModel(s16, s32, s32) __asm__("FUN_003cb900");
     void FUN_003dfb58(void*);
     s32 FUN_003e5d88(void*);
     s32 FUN_003e5d90(void*);
@@ -242,8 +242,8 @@ extern "C" {
     void FUN_003f3978(void*, s32, s32);
     void FUN_003f3c30(void);
     void FUN_003f3d10(void*, s32, s32);
-    void FUN_003f4000(s32);
-    void FUN_003f4020(void*);
+    void Font_SetStyle(s32) __asm__("FUN_003f4000");
+    void Font_SetColor(void*) __asm__("FUN_003f4020");
     void FUN_003f4050(void*);
     void FUN_003f41e0(s32);
     void* Text_Get(s32, void*) __asm__("FUN_003fb1a8");
@@ -271,17 +271,17 @@ extern "C" {
     f32 FUN_0044a1e8(f32);
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
-    f32 FUN_0044aa28(f32, f32);
+    f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     s32 FUN_0045d41c(void*, void*);
     void FUN_0045d568(void*, void*);
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
-    void FUN_00470e40(void*, u8, u8, u8, u8);
+    void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void FUN_00470fa8(void);
     void* FUN_00471788(CPool*, s32);
     void* FUN_004717d0(CPool*, s32);
     void* FUN_00471818(CPool*, s32);
-    void FUN_00471a48(void);
+    void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00472688(f32, f32, f32, void*);
     void* FUN_00472698(s32, s32);
     s32 FUN_00478980(CPool*, void*);
@@ -1869,13 +1869,13 @@ void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
     *(u64*)(ped + 0x1D0) &= ~0x10000000000ULL;
     *(f32*)(ped + 0x4E4) = 100.0f;
     *(f32*)(ped + 0x828) = 100.0f;
-    if (FUN_001fd9e0(ped) != 0 && bKeepWeapon == 0) {
+    if (IsPedInControl(ped) != 0 && bKeepWeapon == 0) {
         u32 r = GetRandomNumber();
         FUN_00206568(ped, r & 7);
     }
     if (bSetState) {
-        FUN_00219340(ped, state);
-        FUN_001ef918(ped, moveState);
+        SetPedState(ped, state);
+        SetMoveState(ped, moveState);
     }
 }
 #else
@@ -2043,7 +2043,7 @@ s32 FUN_0025b6c8(void* a, void* b, f32* c, f32* d, f32* e, f32* f) {
             ray[0] = cam[12] + cam[4] + cam[4];
             ray[1] = cam[13] + cam[5] + cam[5];
             ray[2] = cam[14] + cam[6] + cam[6];
-            if (FUN_001908c0(ray, b, colBuf, tmp, 1, 1, 1, 1) != 1) {
+            if (CWorld_ProcessLineOfSight(ray, b, colBuf, tmp, 1, 1, 1, 1) != 1) {
                 return 1;
             }
         }
@@ -2173,7 +2173,7 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
     f32 ns = -s;
 
     s16 m0 = *(s16*)(D_0048A040 + 0x126);
-    FUN_003cb900(m0, 4, 0);
+    CStreaming_RequestModel(m0, 4, 0);
     f32* obj0 = (f32*)FUN_00130f40(FUN_00131380(0x1F0), m0, 0);
     *(u8*)(obj0 + 0x77) = 2;
     FUN_00472688(pos[0], pos[1], pos[2], obj0);
@@ -2207,7 +2207,7 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
     }
 
     s16 m1 = *(s16*)(D_0048A040 + 0x128);
-    FUN_003cb900(m1, 4, 0);
+    CStreaming_RequestModel(m1, 4, 0);
     f32* obj1 = (f32*)FUN_00130f40(FUN_00131380(0x1F0), m1, 0);
     *(u8*)(obj1 + 0x77) = 2;
     FUN_00472688(pos[0] + ns * 5.64f, pos[1] + c * 5.64f, pos[2] + 5.168f, obj1);
@@ -2241,7 +2241,7 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
     }
 
     s16 m2 = *(s16*)(D_0048A040 + 0x12A);
-    FUN_003cb900(m2, 4, 0);
+    CStreaming_RequestModel(m2, 4, 0);
     f32* obj2 = (f32*)FUN_00130f40(FUN_00131380(0x1F0), m2, 0);
     *(u8*)(obj2 + 0x77) = 2;
     FUN_00472688(pos[0] + ns * -5.64f, pos[1] + c * -5.64f, pos[2] + 5.168f, obj2);
@@ -2451,15 +2451,15 @@ void FUN_0025cd98(void) {
     u8 rect[16];
     if (D_00487434 < m_snTimeInMilliseconds && m_snTimeInMilliseconds < D_00487438) {
         if (gRadar == NULL) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         *(u32*)(gRadar + 0x1AD4) = 1;
-        FUN_003f4000(1);
+        Font_SetStyle(1);
         FUN_003f3c30();
         FUN_003f41e0(2);
-        FUN_00470e40(color, 0x1B, 0x59, 0x82, 0xFF);
-        FUN_003f4020(color);
-        FUN_0017a818(24.0f, 0.0f, 456.0f, 272.0f, rect);
+        RGBA_Make(color, 0x1B, 0x59, 0x82, 0xFF);
+        Font_SetColor(color);
+        Rect_Set(24.0f, 0.0f, 456.0f, 272.0f, rect);
         FUN_003f4050(rect);
         if (D_004CD410 < 0) {
             if (D_004CD420 < 0) {
@@ -3417,7 +3417,7 @@ void FUN_0025f570(u8* crane) {
         FUN_00260df8((u8**)crane, &tx, &ty, &tz);
         *(f32*)(crane + 0x64) += (tx - *(f32*)(crane + 0x58)) * ms_fTimeStep * 0.001f;
         *(f32*)(crane + 0x68) += (ty - *(f32*)(crane + 0x5C)) * ms_fTimeStep * 0.001f;
-        f32 damp = FUN_0044aa28(0.98f, ms_fTimeStep);
+        f32 damp = PowF(0.98f, ms_fTimeStep);
         *(f32*)(crane + 0x64) *= damp;
         *(f32*)(crane + 0x68) *= damp;
         *(f32*)(crane + 0x58) += *(f32*)(crane + 0x64) * ms_fTimeStep;
@@ -3947,7 +3947,7 @@ s32 FUN_00261600(f32 scale, void* font, void* glyph, s32 x, s32 y, void* color, 
         f32 ar4 = FUN_00262580();
         f32 x2 = (f32)x + (f32)(g[1] + g[2]) * sx4 * ar4 + off;
         f32 y2 = (f32)y + (f32)(u16)g[3] * FUN_00262578((u8*)font);
-        FUN_0017a818(x1, (f32)y, x2, y2, r);
+        Rect_Set(x1, (f32)y, x2, y2, r);
         bool vis = false;
         if ((r[0] >= rect[0] && r[0] <= rect[2] && r[1] >= rect[3] && r[1] <= rect[1]) ||
             (r[0] >= rect[0] && r[0] <= rect[2] && r[3] >= rect[3] && r[3] <= rect[1]) ||
@@ -4082,7 +4082,7 @@ void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s3
                 if (FUN_003e5e58(FUN_002615d0(font), tag) != NULL) {
                     u8* col = FUN_00262568((u8*)font);
                     u8 white[16];
-                    FUN_00470e40(white, 0xFF, 0xFF, 0xFF, col[3]);
+                    RGBA_Make(white, 0xFF, 0xFF, 0xFF, col[3]);
                     curX = FUN_00261af8(font, tag, curX, y, white, rect);
                 }
                 break;
@@ -4133,36 +4133,36 @@ void FUN_00262398(void* font, s32 tag) {
     switch (tag) {
     case 'Y':
     case 'y':
-        FUN_00470e40(col, 0xED, 0x82, 0xB4, FUN_00262568((u8*)font)[3]);
+        RGBA_Make(col, 0xED, 0x82, 0xB4, FUN_00262568((u8*)font)[3]);
         break;
     case 'b':
-        FUN_00470e40(col, 0x4D, 0x9B, 0xD2, FUN_00262568((u8*)font)[3]);
+        RGBA_Make(col, 0x4D, 0x9B, 0xD2, FUN_00262568((u8*)font)[3]);
         break;
     case 'g':
-        FUN_00470e40(col, 0x4B, 0x97, 0x4B, FUN_00262568((u8*)font)[3]);
+        RGBA_Make(col, 0x4B, 0x97, 0x4B, FUN_00262568((u8*)font)[3]);
         break;
     case 'h':
-        FUN_00470e40(col, 0x1E, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
+        RGBA_Make(col, 0x1E, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
         break;
     case 'l':
-        FUN_00470e40(col, 0, 0, 0, FUN_00262568((u8*)font)[3]);
+        RGBA_Make(col, 0, 0, 0, FUN_00262568((u8*)font)[3]);
         break;
     case 'p':
-        FUN_00470e40(col, 0x97, 0x52, 0xC5, FUN_00262568((u8*)font)[3]);
+        RGBA_Make(col, 0x97, 0x52, 0xC5, FUN_00262568((u8*)font)[3]);
         break;
     case 'r':
         if (D_00487480 != 0) {
-            FUN_00470e40(col, 0xED, 0x82, 0xB4, FUN_00262568((u8*)font)[3]);
+            RGBA_Make(col, 0xED, 0x82, 0xB4, FUN_00262568((u8*)font)[3]);
         } else {
-            FUN_00470e40(col, 0xAE, 0, 0, FUN_00262568((u8*)font)[3]);
+            RGBA_Make(col, 0xAE, 0, 0, FUN_00262568((u8*)font)[3]);
         }
         break;
     case 't':
-        FUN_00470e40(col, 0x1E, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
+        RGBA_Make(col, 0x1E, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
         FUN_00262550((u8*)font, (u32*)col);
         return;
     case 'w':
-        FUN_00470e40(col, 0xFF, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
+        RGBA_Make(col, 0xFF, 0xFF, 0xFF, FUN_00262568((u8*)font)[3]);
         break;
     default:
         return;

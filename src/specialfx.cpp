@@ -182,7 +182,7 @@ extern "C" {
     extern RwIm3DVertexStub D_004E19E0[4];
 
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
-    extern u16 D_0070C650[];
+    extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
     extern s32 D_0070CE50;
     extern s32 D_0070CE54;
 
@@ -218,11 +218,11 @@ extern "C" {
     void FUN_002fa808(void* audio, s32 sound, u32 vol);
     void FUN_00317d48(f32 x, f32 y, void* tex);
     s32 FUN_0039fc48(CVectorPad* pos, CVector* outScreen, f32* outW, f32* outH, s32 flag);
-    void FUN_003f4000(s32);
+    void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void FUN_003f3c30(void);
     void FUN_003f41e0(s32);
-    void FUN_00470e40(void* rgba, u8 r, u8 g, u8 b, u8 a);
-    void FUN_003f4020(void* rgba);
+    void RGBA_Make(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
+    void Font_SetColor(void* rgba) __asm__("FUN_003f4020");
     void FUN_003f3d10(u16* text, f32 x, f32 y);
     void FUN_002c01f8(void* clump, void* cb, void* data);
     void* FUN_0039e3f8(void* atomic, s32);
@@ -1285,7 +1285,7 @@ extern "C" void FUN_0016a260(void) {
                     vert->v = 0.0f;
                 }
                 for (s32 k = 0; k < 12; k++) {
-                    D_0070C650[D_0070CE50 + k] = (u16)(D_0070CE54 + D_00481D98[k]);
+                    TempBufferRenderIndexList[D_0070CE50 + k] = (u16)(D_0070CE54 + D_00481D98[k]);
                 }
                 D_0070CE50 += 12;
                 D_0070CE54 += 6;
@@ -1316,7 +1316,7 @@ extern "C" void FUN_0016a260(void) {
                     vert->v = 0.0f;
                 }
                 for (s32 k = 0; k < 36; k++) {
-                    D_0070C650[D_0070CE50 + k] = (u16)(D_0070CE54 + D_00481F30[k]);
+                    TempBufferRenderIndexList[D_0070CE50 + k] = (u16)(D_0070CE54 + D_00481F30[k]);
                 }
                 D_0070CE50 += 36;
                 D_0070CE54 += 8;
@@ -1334,7 +1334,7 @@ extern "C" void FUN_0016a260(void) {
                     vert->v = 0.0f;
                 }
                 for (s32 k = 0; k < 12; k++) {
-                    D_0070C650[D_0070CE50 + k] = (u16)(D_0070CE54 + D_00481D98[k]);
+                    TempBufferRenderIndexList[D_0070CE50 + k] = (u16)(D_0070CE54 + D_00481D98[k]);
                 }
                 D_0070CE50 += 12;
                 D_0070CE54 += 6;
@@ -1356,7 +1356,7 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016a260);
 extern "C" void FUN_0016af20(void) {
     if (D_0070CE50 != 0) {
         if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1)) {
-            FUN_002fc2e8(3, D_0070C650, D_0070CE50);
+            FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
             FUN_002fc1f0();
         }
         D_0070CE54 = 0;
@@ -1443,12 +1443,12 @@ extern "C" void FUN_0016b140(void) {
                 vert->a = 0xFF;
             }
             u16 base = (u16)D_0070CE54;
-            D_0070C650[D_0070CE50 + 0] = base;
-            D_0070C650[D_0070CE50 + 1] = base + 1;
-            D_0070C650[D_0070CE50 + 2] = base + 2;
-            D_0070C650[D_0070CE50 + 3] = base + 2;
-            D_0070C650[D_0070CE50 + 4] = base + 1;
-            D_0070C650[D_0070CE50 + 5] = base + 3;
+            TempBufferRenderIndexList[D_0070CE50 + 0] = base;
+            TempBufferRenderIndexList[D_0070CE50 + 1] = base + 1;
+            TempBufferRenderIndexList[D_0070CE50 + 2] = base + 2;
+            TempBufferRenderIndexList[D_0070CE50 + 3] = base + 2;
+            TempBufferRenderIndexList[D_0070CE50 + 4] = base + 1;
+            TempBufferRenderIndexList[D_0070CE50 + 5] = base + 3;
             D_0070CE50 += 6;
             D_0070CE54 += 4;
         }
@@ -1468,7 +1468,7 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b140);
 extern "C" void FUN_0016b5e8(void) {
     if (D_0070CE50 != 0) {
         if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1)) {
-            FUN_002fc2e8(3, D_0070C650, D_0070CE50);
+            FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
             FUN_002fc1f0();
         }
         D_0070CE54 = 0;
@@ -1491,12 +1491,12 @@ extern "C" void FUN_0016b660(CMoneyMessage* msg) {
             f32 scale = (frac * 0.7f + 2.0f) * msg->m_fOpacity;
             w *= scale;
             h *= scale;
-            FUN_003f4000(1);
+            Font_SetStyle(1);
             FUN_003f3c30();
             FUN_003f41e0(2);
             u8 rgba[4];
-            FUN_00470e40(rgba, msg->m_r, msg->m_g, msg->m_b, (u8)((s32)((255.0f - frac * 255.0f) * msg->m_fSize)));
-            FUN_003f4020(rgba);
+            RGBA_Make(rgba, msg->m_r, msg->m_g, msg->m_b, (u8)((s32)((255.0f - frac * 255.0f) * msg->m_fSize)));
+            Font_SetColor(rgba);
             FUN_003f3d10(msg->m_aText, screenPos.x, screenPos.y);
         }
     } else {

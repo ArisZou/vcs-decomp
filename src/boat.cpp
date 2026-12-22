@@ -97,7 +97,7 @@ extern "C" {
     void FUN_0039fae8(void* ptr);
     void FUN_001b4a10(void* ptr);
     void FUN_003ef900(void* ptr);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_003c3e58(void* ptr);
     void FUN_003cba50(s32 a);
     void FUN_003cb938(s32 modelIndex, void* flags);
@@ -118,7 +118,7 @@ extern "C" {
     void FUN_00347740(void* phys);
     void FUN_003c3208(void* ent);
     s32 FUN_003cba78(s32 modelIndex);
-    void FUN_003cb900(s32 modelIndex, s32 flags, void* ptr);
+    void CStreaming_RequestModel(s32 modelIndex, s32 flags, void* ptr) __asm__("FUN_003cb900");
     void CWanted_RegisterCrimeImmediately(CWanted* wanted, s32 crimeType, const CVectorPad* pos, s32 crimeId, s32 copsDontCare) __asm__("FUN_003aab08");
     void FUN_001ec3a8(void* ptr, void* a, void* b, void* c, s32 d);
     void FUN_001a98f0(void* ptr);
@@ -310,7 +310,7 @@ void CPlaneEntity::Render() {
     if (D_0048A678 == 0) {
         m_bRenderFlag = 1;
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (*reinterpret_cast<s32*>(gGameState + 0x1C) == 0) {
             FUN_003c3e58(this);
@@ -323,7 +323,7 @@ void FUN_0022cf80(void* self) {
     if (D_0048A678 == 0) {
         *((u8*)self + 0x3C1) = 1;
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (*(s32*)(gGameState + 0x1C) == 0) {
             FUN_003c3e58(self);
@@ -882,7 +882,7 @@ void CPlaneEntity::ProcessControl() {
         }
     } else {
         if (FUN_003cba78(modelIdx) == 0) {
-            FUN_003cb900(modelIdx, 4, D_004AD6A0);
+            CStreaming_RequestModel(modelIdx, 4, D_004AD6A0);
             return;
         }
 

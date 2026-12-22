@@ -43,14 +43,14 @@ extern "C" {
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void* GetMainHeap(void) __asm__("FUN_002bb658");
     void* FUN_002bc730(void* heap, s32 size);
-    void FUN_002bc9f8(void* heap, void* ptr);
+    void HeapFree(void* heap, void* ptr) __asm__("FUN_002bc9f8");
     void* FUN_0045cebc(void* dst, const void* src, s32 size);
-    void* FUN_0046fc98(u32 size);
-    void FUN_0046fcf0(void* ptr, u32 size);
+    void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
+    void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
     void FUN_0046f8c0(void* dst, void* str, s32 len);
     void FUN_0046fe48(void* dst, const void* src, s32 len);
     void FUN_00470d40(void* str, const char* src);
-    void FUN_00470e40(CRGBA* col, u8 r, u8 g, u8 b, u8 a);
+    void RGBA_Make(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     s32 FUN_002206f0(const char* path);
     s32 FUN_00220750(s32 fp);
     s32 FUN_00220778(s32 fp, void* buf, s32 size);
@@ -96,8 +96,8 @@ extern "C" {
     void* Text_Get(void* text, const void* key) __asm__("FUN_003fb1a8");
     void FUN_003f3d10(void* str, s32 x, s32 y);
     void FUN_003f3c30(void);
-    void FUN_003f4000(s32 style);
-    void FUN_003f4020(CRGBA* col);
+    void Font_SetStyle(s32 style) __asm__("FUN_003f4000");
+    void Font_SetColor(CRGBA* col) __asm__("FUN_003f4020");
     void FUN_003f4050(CRect* rect);
     void FUN_003f40b0(f32 scale);
     f32 FUN_003f4138(void);
@@ -106,7 +106,7 @@ extern "C" {
     void FUN_003f43b8(s32 enable, CRGBA* col);
     void FUN_003f4450(s32 enable, CRGBA* col);
     CRect* FUN_0017a7e8(CRect* r);
-    CRect* FUN_0017a818(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
+    CRect* Rect_Set(CRect* r, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_0017a818");
     void FUN_00175408(s32 x, s32 y, s32 w, s32 h);
     void EmpireHudList_FormatText(CEmpireHudList* self, void* format, void* outBuf, EmpireHudSubEntry* sub) __asm__("FUN_001050a0");
     void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00106658");
@@ -182,7 +182,7 @@ struct EmpireHudEntry {
             } else {
                 u32 bytes = newCap * sizeof(EmpireHudSubEntry);
                 if (bytes < 0x101) {
-                    newBuf = (EmpireHudSubEntry*)FUN_0046fc98(bytes);
+                    newBuf = (EmpireHudSubEntry*)StlPoolAlloc(bytes);
                 } else {
                     newBuf = (EmpireHudSubEntry*)AllocMemory(bytes);
                 }
@@ -199,13 +199,13 @@ struct EmpireHudEntry {
             newEnd++;
             for (EmpireHudSubEntry* p = m_pSubBegin; p != m_pSubEnd; p++) {
                 if (p->m_pStr04 != (void*)D_004CD030) {
-                    FUN_002bc9f8(GetMainHeap(), p->m_pStr04);
+                    HeapFree(GetMainHeap(), p->m_pStr04);
                 }
             }
             if (m_pSubBegin != NULL) {
                 u32 oldBytes = (u32)(m_pSubCap - m_pSubBegin) * sizeof(EmpireHudSubEntry);
                 if (oldBytes < 0x101) {
-                    FUN_0046fcf0(m_pSubBegin, oldBytes);
+                    StlPoolFree(m_pSubBegin, oldBytes);
                 } else {
                     FreeMemory(m_pSubBegin);
                 }
@@ -258,7 +258,7 @@ struct EmpireHudEntryVec {
             } else {
                 u32 bytes = newCap * sizeof(EmpireHudEntry*);
                 if (bytes < 0x101) {
-                    newBuf = (EmpireHudEntry**)FUN_0046fc98(bytes);
+                    newBuf = (EmpireHudEntry**)StlPoolAlloc(bytes);
                 } else {
                     newBuf = (EmpireHudEntry**)AllocMemory(bytes);
                 }
@@ -272,7 +272,7 @@ struct EmpireHudEntryVec {
             if (m_pBegin != NULL) {
                 u32 oldBytes = (u32)(m_pCap - m_pBegin) * sizeof(EmpireHudEntry*);
                 if (oldBytes < 0x101) {
-                    FUN_0046fcf0(m_pBegin, oldBytes);
+                    StlPoolFree(m_pBegin, oldBytes);
                 } else {
                     FreeMemory(m_pBegin);
                 }

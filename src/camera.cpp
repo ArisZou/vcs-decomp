@@ -98,7 +98,7 @@ void* GetPad(s32) __asm__("FUN_002852a8");
 s32 FUN_00285dd0(void*);
 void FUN_00292b48(void*);
 void ProcessCam(CCam* cam) __asm__("FUN_00294540");
-void FUN_002bc9f8(void*, void*);
+void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
 void FUN_002bcfc0(void*);
 void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
 void FUN_002e5900(void);
@@ -119,7 +119,7 @@ f32 FUN_0044a548(f32);
 f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
-void InitialiseCutsceneMgr(void) __asm__("FUN_00472cf8");
+void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 
 extern u32 D_004CD118;
 extern u32 D_00486DE4;
@@ -207,7 +207,7 @@ void CCamera::ClearPlayerWeaponMode(void) {
 void CCamera::DeleteCutSceneCamDataMemory(void) {
     if (m_arrPathArray[0] != NULL) {
         FUN_002e5f50(&m_arrPathArray[0], 0);
-        FUN_002bc9f8(D_0051F420, (u8*)m_arrPathArray[0] - 0x20);
+        HeapFree(D_0051F420, (u8*)m_arrPathArray[0] - 0x20);
         m_arrPathArray[0] = NULL;
     }
 }
@@ -238,7 +238,7 @@ void FUN_00376b98(u8* cam) {
 void FUN_00376c40(u8* cam) {
     if (*(void**)(cam + 0xA90) != NULL) {
         FUN_002e5f50(cam + 0xA90, 0);
-        FUN_002bc9f8(D_0051F420, *(u8**)(cam + 0xA90) - 0x20);
+        HeapFree(D_0051F420, *(u8**)(cam + 0xA90) - 0x20);
         *(void**)(cam + 0xA90) = NULL;
     }
 }
@@ -1047,7 +1047,7 @@ static inline void OrthonormaliseBasis(s16 camMode, CVectorPad& camFront, CVecto
 
 static inline CCutsceneMgr* GetCutsceneMgr(void) {
     if (gGameState == NULL) {
-        InitialiseCutsceneMgr();
+        CGameState_Alloc();
     }
     return gGameState;
 }

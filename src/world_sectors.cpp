@@ -485,7 +485,7 @@ extern "C" {
     s32 FUN_002218f0(s32);
     void FUN_0032e750(s32, s32);
     void WorldSectors_UnloadCell(WorldSectors* ws) __asm__("FUN_0023ced0");
-    void FUN_002bc9f8(void*, void*);
+    void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
     void WorldSectors_UpdateRequest(WorldSectors* ws, s32 wait) __asm__("FUN_002411d0");
     void FUN_002419c8(void);
     void FUN_002419d0(void);
@@ -573,8 +573,8 @@ extern "C" {
     void* FUN_004777f0(void*, u64, void*);
     void* FUN_002bd178(s32);
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
-    void* FUN_0046fc98(u32);
-    void FUN_0046fcf0(void*, u32);
+    void* StlPoolAlloc(u32) __asm__("FUN_0046fc98");
+    void StlPoolFree(void*, u32) __asm__("FUN_0046fcf0");
     void FUN_00241b08(void*);
     void FUN_0039cda0(f32, void*);
     void FUN_002f5e30(s32);
@@ -613,7 +613,7 @@ extern "C" {
     void FUN_003b6890(void*, s32);
     void FUN_00324ac0(void*, s32, s32);
     void FUN_00220840(s32, s32*);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_002419d8(void*);
     void FUN_002419e8(void*);
     void WorldSectors_DispatchPendingEvent(WorldSectors* ws, WorldSectorPendingEvent* event) __asm__("FUN_00241488");
@@ -926,7 +926,7 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
         u32 bytes = static_cast<u32>(capacity) * 4;
         WsRefCounted** newBuf;
         if (bytes < 0x101) {
-            newBuf = static_cast<WsRefCounted**>(FUN_0046fc98(bytes));
+            newBuf = static_cast<WsRefCounted**>(StlPoolAlloc(bytes));
         } else {
             newBuf = static_cast<WsRefCounted**>(AllocMemory(bytes));
         }
@@ -964,7 +964,7 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
             u32 oldBytes = static_cast<u32>(reinterpret_cast<u8*>(heap->m_vecCap) -
                                             reinterpret_cast<u8*>(heap->m_vecBegin));
             if (oldBytes < 0x101) {
-                FUN_0046fcf0(heap->m_vecBegin, oldBytes);
+                StlPoolFree(heap->m_vecBegin, oldBytes);
             } else {
                 FreeMemory(heap->m_vecBegin);
             }
@@ -1163,7 +1163,7 @@ void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
             for (s32 i = 0; i < modelCount; i++) {
                 WorldModelEntry* entry = &world->m_pEntries[i];
                 if (entry->m_pCachedBlock != NULL) {
-                    FUN_002bc9f8(D_006F3DB8, entry->m_pCachedBlock);
+                    HeapFree(D_006F3DB8, entry->m_pCachedBlock);
                 }
                 world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
                 entry = &world->m_pEntries[i];
@@ -1517,7 +1517,7 @@ void WorldSectors_FlushQueue(void* p) {
             while (cur != end) {
                 s32 value = *cur;
                 if (value != 0) {
-                    FUN_002bc9f8(D_006F3DB8, reinterpret_cast<void*>(static_cast<u32>(value)));
+                    HeapFree(D_006F3DB8, reinterpret_cast<void*>(static_cast<u32>(value)));
                 }
                 *cur = 0;
                 cur++;
@@ -1530,7 +1530,7 @@ void WorldSectors_FlushQueue(void* p) {
         while (cur != end) {
             s32 value = *cur;
             if (value != 0) {
-                FUN_002bc9f8(D_006F3DB8, reinterpret_cast<void*>(static_cast<u32>(value)));
+                HeapFree(D_006F3DB8, reinterpret_cast<void*>(static_cast<u32>(value)));
             }
             *cur = 0;
             cur++;
@@ -1754,7 +1754,7 @@ void WorldSectors_UnloadWorld(WorldSectors* ws) {
     for (s32 i = 0; i < world->m_nModelEntries; i++) {
         WorldModelEntry* entry = &world->m_pEntries[i];
         if (entry->m_pCachedBlock != NULL) {
-            FUN_002bc9f8(D_006F3DB8, entry->m_pCachedBlock);
+            HeapFree(D_006F3DB8, entry->m_pCachedBlock);
             world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
             entry = &world->m_pEntries[i];
         }
@@ -4170,7 +4170,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241d28);
 void WorldSectors_GridToWorld(f32 gridX, f32 gridY, CVector4* out) {
     f32 z = static_cast<f32>(static_cast<s32>(D_006F4508 + 16.0f) & ~0x1f);
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (gGameState->m_nState != 2) {
         z = 0.0f;

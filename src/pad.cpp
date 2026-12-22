@@ -121,7 +121,7 @@ extern u8 D_00481C90[];
 extern u8 D_00481CA0[];
 
 f32 sqrtf(f32);
-void FUN_0017a818(f32, f32, f32, f32, void*);
+void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
 f32 FUN_00196778(f32, f32);
 void FUN_0022c228(void*);
 void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
@@ -154,11 +154,11 @@ s32 FUN_003b5130(void*);
 s32 FUN_003b6900(void*);
 void FUN_003e0b10(void*, void*, s32);
 void FUN_003e4260(void);
-s32 FUN_003e6938(void*);
+s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
 void FUN_003f3c30(void);
 void FUN_003f3d10(void*, s32, s32);
-void FUN_003f4000(s32);
-void FUN_003f4020(void*);
+void Font_SetStyle(s32) __asm__("FUN_003f4000");
+void Font_SetColor(void*) __asm__("FUN_003f4020");
 void FUN_003f4050(void*);
 void FUN_003f40b0(f32);
 s32 FUN_003f4110(void);
@@ -177,12 +177,12 @@ s32 FUN_00449a70(s32, s32, void*);
 s32 FUN_00449bf8(s32, s32);
 s32 FUN_00449c78(s32, s32);
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
-void FUN_00470e40(void*, u8, u8, u8, u8);
+void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void FUN_00470fa8(void);
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* FUN_00471788(u32, s32);
 void* FUN_004717d0(u32, s32);
-void FUN_00472cf8(void);
+void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void FUN_00477660(void);
 
 void FUN_002813f0(void);
@@ -338,7 +338,7 @@ void FUN_00283908(u8* pad, s16 duration, u8 strength) {
     }
     if (FUN_002af440(D_0048F3D0) != 0) {
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (*(s32*)(gGameState + 0x1C) == 0 && D_00489F90 == 0) {
             if (strength == 0) {
@@ -362,7 +362,7 @@ void FUN_002839d0(f32 x, f32 y, f32 z, u8* pad, s16 duration, u8 strength) {
     }
     if (FUN_002af440(D_0048F3D0) != 0) {
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (*(s32*)(gGameState + 0x1C) == 0 && D_00489F90 == 0) {
             f32 dx = D_006F4500 - x;
@@ -415,7 +415,7 @@ void FUN_00283c60(u8* pad, u8 ch) {
     }
     pad[0xA5] = ch;
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (*(s32*)(gGameState + 0x1C) != 0) {
         return;
@@ -974,7 +974,7 @@ s32 FUN_002852c0(u8* pad) {
             *(s16*)(pad + 0x62) = (s16)x;
             void* veh = FindPlayerVehicle();
             if (veh != NULL) {
-                s32 type = FUN_003e6938(veh);
+                s32 type = GetVehicleAppearance(veh);
                 if (type == 3 || (type == 5 && *(s16*)((u8*)veh + 0x56) != 0xC6)) {
                     break;
                 }
@@ -1006,7 +1006,7 @@ s32 FUN_00285460(u8* pad) {
         case 3: {
             void* veh = FindPlayerVehicle();
             if (veh != NULL) {
-                s32 type = FUN_003e6938(veh);
+                s32 type = GetVehicleAppearance(veh);
                 if (type == 3 || type == 5) {
                     return FUN_00287678(pad);
                 }
@@ -1161,7 +1161,7 @@ s32 FUN_00285940(u8* pad) {
     }
     void* veh = FindPlayerVehicle();
     if (veh != NULL) {
-        s32 type = FUN_003e6938(veh);
+        s32 type = GetVehicleAppearance(veh);
         if (type == 3 || (type == 5 && *(s16*)((u8*)veh + 0x56) != 0xC6)) {
             return *(s16*)(pad + 0x10) == 0 && *(s16*)(pad + 0x0C) != 0;
         }
@@ -1200,7 +1200,7 @@ s32 FUN_00285ab0(u8* pad) {
     }
     void* veh = FindPlayerVehicle();
     if (veh != NULL) {
-        s32 type = FUN_003e6938(veh);
+        s32 type = GetVehicleAppearance(veh);
         if (type == 3 || (type == 5 && *(s16*)((u8*)veh + 0x56) != 0xC6)) {
             return *(s16*)(pad + 0x10) != 0 && *(s16*)(pad + 0x0C) == 0;
         }
@@ -1246,7 +1246,7 @@ s32 FUN_00285c20(u8* pad) {
         case 3: {
             void* veh = FindPlayerVehicle();
             if (veh != NULL) {
-                s32 type = FUN_003e6938(veh);
+                s32 type = GetVehicleAppearance(veh);
                 if (type == 3 || (type == 5 && *(s16*)((u8*)veh + 0x56) != 0xC6)) {
                     return (*(s16*)(pad + 10) != 0 || *(s16*)(pad + 0x3A) != 0) &&
                            (*(s16*)(pad + 0x0E) != 0 || *(s16*)(pad + 0x3E) != 0);
@@ -1647,7 +1647,7 @@ s32 FUN_002866a8(u8* pad) {
     }
     void* veh = FindPlayerVehicle();
     if (veh != NULL) {
-        s32 type = FUN_003e6938(veh);
+        s32 type = GetVehicleAppearance(veh);
         if (type == 3 || type == 5) {
             return FUN_00287430(pad) != 0;
         }
@@ -1931,18 +1931,18 @@ void FUN_00286e90(void) {
             SetRGBA(col, 0x32, 0x32, 0x32, 0xD2);
             FUN_003e0b10(rect, col, 1);
             FUN_003f40b0(0.75f);
-            FUN_003f4000(1);
+            Font_SetStyle(1);
             FUN_003f3c30();
             FUN_003f41e0(2);
-            FUN_00470e40(rect, 0xFF, 0xFF, 200, 200);
-            FUN_003f4020(rect);
-            FUN_0017a818(20.0f, 0.0f, 460.0f, 272.0f, rect);
+            RGBA_Make(rect, 0xFF, 0xFF, 200, 200);
+            Font_SetColor(rect);
+            Rect_Set(20.0f, 0.0f, 460.0f, 272.0f, rect);
             FUN_003f4050(rect);
             if (gTextObject == NULL) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
             void* msg = Text_Get(gTextObject, D_004B0C08);
-            FUN_0017a818(20.0f, 0.0f, 460.0f, 272.0f, rect);
+            Rect_Set(20.0f, 0.0f, 460.0f, 272.0f, rect);
             s32 lines = FUN_003f4308(msg, 0, rect, 1);
             s32 h = FUN_003f4110();
             if (gTextObject == NULL) {

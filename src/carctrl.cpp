@@ -99,7 +99,7 @@ extern u8 D_006F4520;
 extern s32 D_006F45C4[];
 extern f32 D_006F4CA0;
 
-void FUN_00472cf8(void);
+void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void CCarCtrl_GenerateOneRandomCar(void) __asm__("FUN_00430290");
 void FUN_0043be00(void);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -160,9 +160,9 @@ void FUN_00209908(u8* ped, u8* veh, s32 a);
 f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
 f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
 void FUN_00205c20(u8* ped, u8* veh, s32 t);
-void FUN_001ef918(u8* ped, s32 a);
+void SetMoveState(u8* ped, s32 a) __asm__("FUN_001ef918");
 s32 IsPedPlayer(u8* ped) __asm__("FUN_0020c310");
-s32 FUN_001fd9e0(u8* ped);
+s32 IsPedInControl(u8* ped) __asm__("FUN_001fd9e0");
 void FUN_00237ff8(u8* ped, s32 a);
 void FUN_001f0d68(u8* ped, u8* veh, s32 a, s32 b, s32 c);
 void FUN_00203a70(u8* ped, s32 a);
@@ -232,7 +232,7 @@ s32 FUN_003e9878(u8* veh);
 void FUN_0042ad80(u8* veh);
 CEntity* FUN_0024a350(void);
 void FUN_002cf908(CVehicle* veh);
-f32 FUN_0044aa28(f32 base, f32 exp);
+f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
 s32 FUN_00269600(f32 fx, f32 fy, void* pathFind, CVectorPad* pos, s32 a);
 void FUN_0043bac8(u8* veh, void* node1, void* node2);
 void FUN_002d1bc0(u8* ap, void* n1, void* n2, u8* veh, s32 b);
@@ -289,7 +289,7 @@ void CAnimManager_Alloc(s32 a) __asm__("FUN_0046fe00");
 s32 FUN_00224e48(s32 txd, void* name);
 void FUN_003e91b0(u8* veh, s32 idx);
 u8* CVehicle_GetPassenger(u8* veh, s32 idx) __asm__("FUN_003f3968");
-s32 FUN_003e6938(u8* veh);
+s32 GetVehicleAppearance(u8* veh) __asm__("FUN_003e6938");
 void SetRGBA(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void FUN_00395190(void* miPtr, u8* c1, u8* c2);
 s32 FUN_002b3020(CVector* pos, u8* veh);
@@ -373,7 +373,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004300e0);
 #ifdef NON_MATCHING
 void CCarCtrl_GenerateRandomCars(void) {
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (gGameState->m_bRunning != 0 || D_00489F7C == 4) {
         D_0048A994 = 2;
@@ -1735,11 +1735,11 @@ void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
                                     if (diff < 1.5707964f || veh->m_nCarHornTimer != 0) {
                                         FUN_00205c20(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 2000);
                                         ped->bUsePedNodeSeek = false;
-                                        FUN_001ef918(reinterpret_cast<u8*>(ped), 4);
+                                        SetMoveState(reinterpret_cast<u8*>(ped), 4);
                                     }
                                 } else if (IsPedPlayer(reinterpret_cast<u8*>(ped)) != 0 &&
                                            fwdProj < frontDist + 3.0f &&
-                                           FUN_001fd9e0(reinterpret_cast<u8*>(ped)) != 0 &&
+                                           IsPedInControl(reinterpret_cast<u8*>(ped)) != 0 &&
                                            ped->m_fMoveSpeed < 1.0f &&
                                            !ped->bIsLooking &&
                                            ped->m_lookTimer < m_snTimeInMilliseconds) {
@@ -3746,7 +3746,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
 
     f32 reqVx = dx * maxSpd;
     f32 reqVy = dy * maxSpd;
-    f32 damp = FUN_0044aa28(0.997f, ms_fTimeStep);
+    f32 damp = PowF(0.997f, ms_fTimeStep);
     f32 dvx = reqVx - vehicle->m_vecFrictionMoveSpeed.x * damp;
     f32 dvy = reqVy - vehicle->m_vecFrictionMoveSpeed.y * damp;
     f32 dLen = sqrtf(dvx * dvx + dvy * dvy);
@@ -3793,7 +3793,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
     vehicle->m_matrix.pos.z += vz * ms_fTimeStep;
     SetFrictionMoveSpeed(vehicle, &newSpd);
 
-    f32 rotDamp = FUN_0044aa28(0.99f, ms_fTimeStep);
+    f32 rotDamp = PowF(0.99f, ms_fTimeStep);
     vehicle->m_vecMoveSpeed.z *= rotDamp;
     f32 targetRotZ = 0.0f;
     if (dist >= 8.0f || heli->m_fHeliOrientation >= 0.0f) {
@@ -3878,7 +3878,7 @@ void CCarCtrl_SteerAIPlaneTowardsTargetCoors(CVehicle* vehicle) {
     if (fabsf_c(diff) < 0.2f) {
         targetRot = targetRot * 5.0f * fabsf_c(diff);
     }
-    f32 curRot = plane->m_fPlaneSteer * FUN_0044aa28(0.96f, ms_fTimeStep);
+    f32 curRot = plane->m_fPlaneSteer * PowF(0.96f, ms_fTimeStep);
     plane->m_fPlaneSteer = curRot;
     f32 step = ms_fTimeStep * 0.003f;
     if (fabsf_c(targetRot - curRot) < step) {
@@ -3938,7 +3938,7 @@ void CCarCtrl_SteerAIPlaneTowardsTargetCoors(CVehicle* vehicle) {
     vehicle->m_matrix.right.y = -fx * uz + fz * ux;
     vehicle->m_matrix.right.z = fx * uy - fy * ux;
 
-    f32 blend = 1.0f - FUN_0044aa28(0.95f, ms_fTimeStep);
+    f32 blend = 1.0f - PowF(0.95f, ms_fTimeStep);
     f32 cruiseSpd = (f32)vehicle->AutoPilot.m_nCruiseSpeed * 0.01f;
     f32 keep = 1.0f - blend;
     CVector spd;

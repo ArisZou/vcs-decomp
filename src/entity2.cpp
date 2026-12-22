@@ -39,13 +39,13 @@ extern "C" {
     int FUN_003c4318_ret(CEntity* e) __asm__("FUN_003c4318");
     int FUN_003c34d0(CEntity* e);
     extern u8* gGameState __asm__("D_0048F820");
-    extern void* D_0048917C;
+    extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern void* D_0048916C;
     extern void* D_00487758[];
     void FUN_003c3208(CEntity* e);
     void FUN_002bf1a8(CRect* r);
     void FUN_00175280(CVectorPad* out, const CVectorPad* in, s32 count, const CMatrix* mat);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_0027e430(CEntity* e);
     void FUN_003c4b30(CEntity* e);
     void FUN_001e0b38(CEntity* e);
@@ -324,7 +324,7 @@ void CEntity::PreRender() {
             u32 rnd = GetRandomNumber();
             f32 flicker = (f32)(s32)(rnd & 0xF) * 0.0625f;
             FUN_0038a000(8.0f, 0.0f, 0.0f, -8.0f, 20.0f, 1.0f, 0.0f, 2,
-                         D_0048917C, &pos, 0xFF,
+                         gpShadowExplosionTex, &pos, 0xFF,
                          (u8)((s32)(flicker * 200.0f) & 0xFF),
                          (u8)((s32)(flicker * 160.0f) & 0xFF),
                          (u8)((s32)(flicker * 120.0f) & 0xFF),
@@ -432,7 +432,7 @@ void CEntity::Render() {
     }
     if (IsObject() && static_cast<CObject*>(this)->m_bIsPickup) {
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (reinterpret_cast<CRenderGlobals*>(gGameState)->m_nSuppressPickups != 0) {
             return;
@@ -461,7 +461,7 @@ void FUN_003c3e58(CEntity* self) {
         if (EntIsPedType(self)) {
             if (((int)(*(u64*)((u8*)self + 0x1E0) >> 16) & 1) != 0) {
                 if (gGameState == NULL) {
-                    FUN_00472cf8();
+                    CGameState_Alloc();
                 }
                 if (*(s32*)(gGameState + 0x1C) != 0) {
                     return;

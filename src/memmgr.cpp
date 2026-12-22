@@ -48,7 +48,7 @@ extern "C" {
     void FUN_0021cd20(u8 p1, u8 p2, u8 p3, u8 p4, u8 p5, u8 p6, s16 p7);
     void FUN_003dfc50(void);
     void FUN_0019b118(void);
-    void FUN_003f4000(s32 a);
+    void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
     void FUN_003f3c30(void);
     void FUN_003f40b0(f32 a);
     void FUN_001a7660(const char* src, u16* dst);
@@ -214,7 +214,7 @@ extern "C" void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d) {
     FUN_0021cd20(a, b, c, a, b, c, 0xff);
     FUN_003dfc50();
     FUN_0019b118();
-    FUN_003f4000(1);
+    Font_SetStyle(1);
     FUN_003f3c30();
     FUN_003f40b0(0.75f);
     u16 buf[512];

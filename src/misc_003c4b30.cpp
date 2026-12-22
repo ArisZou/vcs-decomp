@@ -24,7 +24,7 @@ extern "C" {
     s32 FUN_003c4318(CEntity* e);
     void* FUN_002bc730(void* heap, s32 size);
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
-    void FUN_002bc9f8(void* ptr);
+    void HeapFree(void* ptr) __asm__("FUN_002bc9f8");
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
     void FUN_002e5e88(void* a, s32 b, s32 c);
     void FUN_002e5f50(void* a, s32 b);
@@ -172,7 +172,7 @@ void FUN_003c6510(CStreamingRequest* req, s32 flags) {
     CStreamingRequest* next;
     FUN_002e5f50(&req->m_buffer, 0);
     if (req->m_buffer != 0)
-        FUN_002bc9f8(D_0051F420);
+        HeapFree(D_0051F420);
     next = req->m_next;
     if (next != 0) {
         next->m_prev = req->m_prev;

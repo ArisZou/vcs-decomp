@@ -12,8 +12,8 @@ extern "C" {
     extern char D_004BD980[];
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
-    extern s32 D_004CD2AC;
-    extern s32 D_004CD11C;
+    extern s32 m_UserPause __asm__("D_004CD2AC");
+    extern s32 m_CodePause __asm__("D_004CD11C");
     extern void* D_0048F4F8;
     extern void* D_0048F4FC;
     extern void* gGameState __asm__("D_0048F820");
@@ -41,7 +41,7 @@ extern "C" {
     void FUN_00476968(const char* fmt, s32 arg);
     void FUN_00471458(void);
     void FUN_004714a0(void);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void FUN_0023c820(void* obj);
     void FindPlayerCoors(void* vec) __asm__("FUN_0024a150");
@@ -120,7 +120,7 @@ struct CStreamingCutsceneState {
 
 static inline CStreamingCutsceneState* GetCutsceneState() {
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     return static_cast<CStreamingCutsceneState*>(gGameState);
 }
@@ -406,7 +406,7 @@ void* FUN_003c6c70(CStreaming* self) {
 
 #ifdef NON_MATCHING
 void CStreaming_Update(CStreaming* self) {
-    if (D_004CD2AC == 0 && D_004CD11C == 0) {
+    if (m_UserPause == 0 && m_CodePause == 0) {
         if (D_0048F4F8 == NULL) {
             FUN_00471458();
         }
@@ -419,7 +419,7 @@ void CStreaming_Update(CStreaming* self) {
 }
 #else
 void FUN_003c6c78(CStreaming* self) {
-    if (D_004CD2AC == 0 && D_004CD11C == 0) {
+    if (m_UserPause == 0 && m_CodePause == 0) {
         if (D_0048F4F8 == NULL) {
             FUN_00471458();
         }
@@ -474,7 +474,7 @@ void CStreaming_UpdateIslandLoading(CStreaming* self) {
 #else
 void FUN_003c6d08(CStreaming* self) {
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (*(s32*)((u8*)gGameState + 0x20) == 0) {
         s32 island = *TheZones;
@@ -548,7 +548,7 @@ void FUN_003c6eb8(CStreaming* self) {
     }
     if (self->m_disableStreaming == 0) {
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (*(s32*)((u8*)gGameState + 0x20) == 0 &&
             FUN_0047ebf8((u8*)self + 0xD8) < 5 &&
@@ -582,7 +582,7 @@ void CStreaming_UpdateStreamingPos(CStreaming* self) {
 void FUN_003c6fb0(CStreaming* self) {
     u8 buf[16];
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (*(s32*)((u8*)gGameState + 0x20) == 0) {
         if (gPlayers[1] != NULL) {

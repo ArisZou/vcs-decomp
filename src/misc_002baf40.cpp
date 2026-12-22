@@ -25,7 +25,7 @@ extern "C" {
     void* FUN_002bc730(CSimpleAllocator*, u32);
     void* FUN_002bc7e8(CSimpleAllocator*, u32);
     void* FUN_002bc890(void*, u32, u32);
-    void FUN_002bc9f8(CSimpleAllocator*, void*);
+    void HeapFree(CSimpleAllocator*, void*) __asm__("FUN_002bc9f8");
     u32 FUN_002bcd50(CSimpleAllocator*, HeapNode*, u32);
     void* FUN_0039cc20(SmallBlockPool*, CSimpleAllocator*);
     void FUN_0039cd08(SmallBlockPool*, void*, u32);
@@ -392,11 +392,11 @@ extern "C" void* FUN_002bd178(u32 size) {
 }
 
 extern "C" void FUN_002bd1a8(void* ptr) {
-    FUN_002bc9f8((CSimpleAllocator*)FUN_002bb658(), ptr);
+    HeapFree((CSimpleAllocator*)FUN_002bb658(), ptr);
 }
 
 extern "C" void FUN_002bd1d8(void* ptr) {
-    FUN_002bc9f8((CSimpleAllocator*)FUN_002bb658(), ptr);
+    HeapFree((CSimpleAllocator*)FUN_002bb658(), ptr);
 }
 
 extern "C" void* FUN_002bd208(u32 size) {
@@ -427,5 +427,5 @@ extern "C" void FUN_002bd2f0(void* unused, s32 a, s32 b) {
 }
 
 extern "C" void FUN_002bd310(void* ptr) {
-    FUN_002bc9f8((CSimpleAllocator*)FUN_002bb658(), ptr);
+    HeapFree((CSimpleAllocator*)FUN_002bb658(), ptr);
 }

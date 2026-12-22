@@ -12,13 +12,13 @@ extern "C" {
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void* ms_modelInfoPtrs __asm__("D_00486518");
-    extern void* D_0048917C;
+    extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern CFireManager D_0051D7D0;
     extern const char* D_0072A590;
     extern char D_004B25D0[];
     extern u8 D_0051E1E0;
 
-    s32 FUN_001fd9e0(CEntity* ped);
+    s32 IsPedInControl(CEntity* ped) __asm__("FUN_001fd9e0");
     u32 FUN_003f4848(void* handling);
     void FUN_003f4828(void* handling, s32 val);
     void* FUN_0038e9f8(void* modelInfo, void* a1, void* a2);
@@ -29,8 +29,8 @@ extern "C" {
     void FUN_002185d0(CEntity* ped, s32 a1);
     void FUN_003bb4e0(CEntity* ped, s32 a1);
     void FUN_00218478(CEntity* ped, s32 a1);
-    void FUN_001ef918(CEntity* ped, s32 a1);
-    void FUN_00219340(CEntity* ped, s32 a1);
+    void SetMoveState(CEntity* ped, s32 a1) __asm__("FUN_001ef918");
+    void SetPedState(CEntity* ped, s32 a1) __asm__("FUN_00219340");
     void FUN_002792c0(s32 type, s32 entityType, CEntity* victim, CEntity* criminal, s32 time);
     void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
     s32 FUN_001a8100(s16 modelIndex);
@@ -372,7 +372,7 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
         if (ped->m_pFire != NULL) {
             return NULL;
         }
-        if (!FUN_001fd9e0(entityOnFire)) {
+        if (!IsPedInControl(entityOnFire)) {
             return NULL;
         }
     } else if (type == 8) {
@@ -697,7 +697,7 @@ void CFire_ProcessFire(CFire* self) {
         lightPos.z += 5.0f;
         if (self->m_pEntity == NULL && !self->m_bUnk04) {
             u8 c = (u8)(randNum >> 1);
-            FUN_003899b0(7.0f, 0.0f, 0.0f, -7.0f, 10.0f, 1.0f, 40.0f, 0, self, 2, D_0048917C, &lightPos, 0, c, c, 0);
+            FUN_003899b0(7.0f, 0.0f, 0.0f, -7.0f, 10.0f, 1.0f, 40.0f, 0, self, 2, gpShadowExplosionTex, &lightPos, 0, c, c, 0);
         }
         f32 col = (f32)randNum * 0.0078125f;
         CVectorPad pos = self->m_vecPos;

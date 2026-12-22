@@ -33,7 +33,7 @@ extern "C" {
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern f32 D_004CD13C;
     extern f32 D_004CD14C;
-    extern CEntity* D_004CD184;
+    extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern f32 D_004CD2A4;
     extern f32 D_004CD2C8;
     extern f32 D_004878A0;
@@ -54,7 +54,7 @@ extern "C" {
     extern const s32 D_004B0734;
     extern const s32 D_004B0738;
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
-    extern u16 D_0070C650[];
+    extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
     extern s32 D_0070CE50;
     extern s32 D_0070CE54;
 
@@ -74,7 +74,7 @@ extern "C" {
     s32 FUN_0034a220(CPhysical* phys);
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk8, s32 unk9) __asm__("FUN_0018fc88");
     s32 FUN_001921a0(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore);
-    void* FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk9, s32 unk10);
+    void* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk9, s32 unk10) __asm__("FUN_00197908");
     s32 FUN_003774a8(CCamera* cam);
     void FUN_00406ef8(CVectorPad* pos, s32 unk);
     s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
@@ -311,7 +311,7 @@ bool CPed::PositionPedOutOfCollision() {
     CVectorPad ourPos = GetPosition();
     bool foundAPos = false;
 
-    D_004CD184 = veh;
+    CWorld_pIgnoreEntity = veh;
     m_bFlag9 = 0;
     m_bJustCheckCollision = 1;
     CVectorPad zeroVec(0.0f, 0.0f, 0.0f);
@@ -430,7 +430,7 @@ bool CPed::PositionPedOutOfCollision() {
         }
     }
 
-    D_004CD184 = NULL;
+    CWorld_pIgnoreEntity = NULL;
     m_bFlag9 = 1;
     m_bJustCheckCollision = 0;
     bDonePositionOutOfCollision = 1;
@@ -483,13 +483,13 @@ bool CPed::PositionPedOutOfCollisionFallback() {
             CVectorPad testPos(targetPos.x + scaledDiff.x, targetPos.y + scaledDiff.y, targetPos.z + scaledDiff.z);
             if (CWorld_GetIsLineOfSightClear(&targetPos, &testPos, 1, 0, 0, 1, 0, 0, 0, 0) != 0) {
                 CVectorPad posCopy(potentialPos);
-                if (FUN_00197908(0.6f, &posCopy, this, 1, 0, 0, 1, 0, 0, 0, 0) == NULL) {
+                if (CWorld_TestSphereAgainstWorld(0.6f, &posCopy, this, 1, 0, 0, 1, 0, 0, 0, 0) == NULL) {
                     f32 dx = potentialPos.x - GetPosition().x;
                     f32 dy = potentialPos.y - GetPosition().y;
                     f32 dz = potentialPos.z - GetPosition().z;
                     f32 potentialChangeSqr = dx * dx + dy * dy + dz * dz;
                     CVectorPad posCopy2(potentialPos);
-                    veh = (CVehicle*)FUN_00197908(0.6f, &posCopy2, this, 0, 1, 0, 0, 0, 0, 0, 0);
+                    veh = (CVehicle*)CWorld_TestSphereAgainstWorld(0.6f, &posCopy2, this, 0, 1, 0, 0, 0, 0, 0, 0);
                     if (veh != NULL) {
                         if (potentialChangeSqr < (f32)smallestDistNearVeh) {
                             posNearVeh = potentialPos;
@@ -565,13 +565,13 @@ bool CPed::PositionAnyPedOutOfCollision() {
         for (s32 xTry = 0; xTry < 15; xTry++) {
             FUN_00406ef8(&potentialPos, 0);
             CVectorPad posCopy(potentialPos);
-            if (FUN_00197908(0.6f, &posCopy, this, 1, 0, 0, 1, 0, 0, 0, 0) == NULL) {
+            if (CWorld_TestSphereAgainstWorld(0.6f, &posCopy, this, 1, 0, 0, 1, 0, 0, 0, 0) == NULL) {
                 f32 dx = potentialPos.x - GetPosition().x;
                 f32 dy = potentialPos.y - GetPosition().y;
                 f32 dz = potentialPos.z - GetPosition().z;
                 f32 potentialChangeSqr = dx * dx + dy * dy + dz * dz;
                 CVectorPad posCopy2(potentialPos);
-                veh = (CVehicle*)FUN_00197908(0.6f, &posCopy2, this, 0, 1, 0, 0, 0, 0, 0, 0);
+                veh = (CVehicle*)CWorld_TestSphereAgainstWorld(0.6f, &posCopy2, this, 0, 1, 0, 0, 0, 0, 0, 0);
                 if (veh != NULL) {
                     if (potentialChangeSqr < (f32)smallestDistNearVeh) {
                         posNearVeh = potentialPos;
@@ -640,7 +640,7 @@ static inline bool WarpPedNearPosOffScreen(CPed* ped, const CVectorPad& warpToPo
             if (!TheCamera.IsSphereVisible(0.6f, &appropriatePos, &TheCamera.m_cameraMatrix) &&
                 CWorld_GetIsLineOfSightClear(&appropriatePos, &warpToPos, 1, 1, 0, 1, 0, 0, 0, 0) != 0) {
                 CVectorPad posCopy = appropriatePos;
-                if (FUN_00197908(0.6f, &posCopy, ped, 1, 1, 0, 1, 0, 0, 0, 0) == NULL) {
+                if (CWorld_TestSphereAgainstWorld(0.6f, &posCopy, ped, 1, 1, 0, 1, 0, 0, 0, 0) == NULL) {
                     teleported = true;
                     CVectorPad tpPos = appropriatePos;
                     ped->Teleport(tpPos);
@@ -1100,12 +1100,12 @@ void CCoronas::RenderSunReflection() {
     f32 zOff = 0.3f;
     D_0070CE54 = 0;
     s32 base = D_0070CE54;
-    D_0070C650[0] = (u16)(base + 2);
-    D_0070C650[1] = (u16)(base + 1);
-    D_0070C650[2] = (u16)base;
-    D_0070C650[3] = (u16)(base + 2);
-    D_0070C650[4] = (u16)(base + 3);
-    D_0070C650[5] = (u16)(base + 1);
+    TempBufferRenderIndexList[0] = (u16)(base + 2);
+    TempBufferRenderIndexList[1] = (u16)(base + 1);
+    TempBufferRenderIndexList[2] = (u16)base;
+    TempBufferRenderIndexList[3] = (u16)(base + 2);
+    TempBufferRenderIndexList[4] = (u16)(base + 3);
+    TempBufferRenderIndexList[5] = (u16)(base + 1);
 
     f32 sideY30 = dir.y * 30.0f;
     f32 sideX30 = dir.x * 30.0f;
@@ -1159,12 +1159,12 @@ void CCoronas::RenderSunReflection() {
     for (s32 i = 0; i < 20; i++) {
         s32 idx = D_0070CE50;
         u16 vtx = (u16)D_0070CE54;
-        D_0070C650[idx + 0] = vtx;
-        D_0070C650[idx + 1] = vtx - 1;
-        D_0070C650[idx + 2] = vtx - 2;
-        D_0070C650[idx + 3] = vtx;
-        D_0070C650[idx + 4] = vtx + 1;
-        D_0070C650[idx + 5] = vtx - 1;
+        TempBufferRenderIndexList[idx + 0] = vtx;
+        TempBufferRenderIndexList[idx + 1] = vtx - 1;
+        TempBufferRenderIndexList[idx + 2] = vtx - 2;
+        TempBufferRenderIndexList[idx + 3] = vtx;
+        TempBufferRenderIndexList[idx + 4] = vtx + 1;
+        TempBufferRenderIndexList[idx + 5] = vtx - 1;
 
         f32 fwdLen = (f32)(i * 72 + 60);
         f32 wave = GameSin((f32)((m_snTimeInMilliseconds + i * 900) & 0x7FF) * 0.0030679617f);
@@ -1208,7 +1208,7 @@ void CCoronas::RenderSunReflection() {
     RwRenderStateSet(1, *(s32*)D_00487758[4]);
 
     if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1) != 0) {
-        FUN_002fc2e8(3, D_0070C650, D_0070CE50);
+        FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
         FUN_002fc1f0();
     }
 

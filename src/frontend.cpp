@@ -191,11 +191,11 @@ void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void FUN_00471458(void);
 void FUN_00470fa8(void);
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
-void FUN_00471a48(void);
+void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void* AllocMemory(s32 size) __asm__("FUN_002bd148");
 void FUN_002bd1a8(void* ptr);
-void FUN_0046fcf0(void* ptr);
-void* FUN_0046fc98(u32 size);
+void StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
+void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
 void FUN_003a5b40(void);
 s32 FUN_003a5830(const char* name);
 s32 FUN_003a57c8(const char* name);
@@ -281,13 +281,13 @@ void FUN_0019b118(void);
 void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, void* rect) __asm__("FUN_002bf1d8");
 void SetRGBA(void* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void FUN_003e0b10(void* rect, void* col, s32 a);
-void FUN_003f4000(s32 a);
+void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
 void FUN_003f3c30(void);
-void FUN_0017a818(f32 a, f32 b, f32 c, f32 d, void* rect);
+void Rect_Set(f32 a, f32 b, f32 c, f32 d, void* rect) __asm__("FUN_0017a818");
 void FUN_003f4050(void* rect);
 void FUN_003f41e0(s32 a);
-void FUN_00470e40(void* col, s32 a, s32 r, s32 g, s32 b);
-void FUN_003f4020(void* col);
+void RGBA_Make(void* col, s32 a, s32 r, s32 g, s32 b) __asm__("FUN_00470e40");
+void Font_SetColor(void* col) __asm__("FUN_003f4020");
 void FUN_003f40b0(f32 a);
 void* CText_Construct(void* mem) __asm__("FUN_003fb340");
 void* Text_Get(void* obj, const char* s) __asm__("FUN_003fb1a8");
@@ -396,7 +396,7 @@ static inline CRadar* Frontend_GetRadar(void) {
 static inline void MenuString_Free(FXString* str) {
     if (str->m_pBegin != NULL) {
         if ((u32)(str->m_pCap - str->m_pBegin) < 0x101) {
-            FUN_0046fcf0(str->m_pBegin);
+            StlPoolFree(str->m_pBegin);
         } else {
             FUN_002bd1a8(str->m_pBegin);
         }
@@ -516,7 +516,7 @@ CMenuManager* CMenuManager_Create(CMenuManager* self) {
             bytes = 0;
             newBuf = NULL;
         } else if (bytes < 0x101) {
-            newBuf = static_cast<s32**>(FUN_0046fc98(bytes));
+            newBuf = static_cast<s32**>(StlPoolAlloc(bytes));
         } else {
             newBuf = static_cast<s32**>(AllocMemory(bytes));
         }
@@ -560,7 +560,7 @@ CMenuManager* CMenuManager_Create(CMenuManager* self) {
         }
         if (D_0051C798 != NULL) {
             if (((u32)((s32)D_0051C7A4 - (s32)D_0051C798)) < 0x101) {
-                FUN_0046fcf0(D_0051C798);
+                StlPoolFree(D_0051C798);
             } else {
                 FUN_002bd1a8(D_0051C798);
             }
@@ -604,7 +604,7 @@ void CMenuManager_Destroy(CMenuManager* self, s32 deleteFlag) {
     if (self->m_mpPagesBegin != NULL) {
         u32 bytes = (u32)(self->m_mpPagesCap - self->m_mpPagesBegin) * 4;
         if (bytes < 0x101) {
-            FUN_0046fcf0(self->m_mpPagesBegin);
+            StlPoolFree(self->m_mpPagesBegin);
         } else {
             FUN_002bd1a8(self->m_mpPagesBegin);
         }
@@ -612,7 +612,7 @@ void CMenuManager_Destroy(CMenuManager* self, s32 deleteFlag) {
     if (self->m_pagesBegin != NULL) {
         u32 bytes = (u32)(self->m_pagesCap - self->m_pagesBegin) * 4;
         if (bytes < 0x101) {
-            FUN_0046fcf0(self->m_pagesBegin);
+            StlPoolFree(self->m_pagesBegin);
         } else {
             FUN_002bd1a8(self->m_pagesBegin);
         }
@@ -712,7 +712,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
     self->m_unk88 = D_004CDA0E;
     FUN_0010e2c8(&D_004CDA08, 0x7F);
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     gRadar[0x1AD9] = 1;
     if (self->m_unk64 == NULL) {
@@ -811,7 +811,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b4eb0);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CMenuManager_Deactivate(CMenuManager* self) {
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     Frontend_GetRadar()->m_bFrontendOpen = 0;
     self->m_unk70 = 0;
@@ -1291,7 +1291,7 @@ static inline void PushPage(void**& begin, void**& end, void**& cap, void* page)
             newBuf = NULL;
             bytes = 0;
         } else if (bytes < 0x101) {
-            newBuf = (void**)FUN_0046fc98(bytes);
+            newBuf = (void**)StlPoolAlloc(bytes);
         } else {
             newBuf = (void**)AllocMemory(bytes);
         }
@@ -1306,7 +1306,7 @@ static inline void PushPage(void**& begin, void**& end, void**& cap, void* page)
             *dst = page;
         }
         if (begin != NULL) {
-            if ((u32)((s32)cap - (s32)begin) < 0x101) FUN_0046fcf0(begin);
+            if ((u32)((s32)cap - (s32)begin) < 0x101) StlPoolFree(begin);
             else FUN_002bd1a8(begin);
         }
         begin = newBuf;
@@ -1422,13 +1422,13 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
             SetRGBA(&col2, 0, 0, 0, 0xFF);
             FUN_003e0b10(&rect2, &col2, 1);
         }
-        FUN_003f4000(1);
+        Font_SetStyle(1);
         FUN_003f3c30();
-        FUN_0017a818(20.0f, 20.0f, 458.0f, 250.0f, &rect2);
+        Rect_Set(20.0f, 20.0f, 458.0f, 250.0f, &rect2);
         FUN_003f4050(&rect2);
         FUN_003f41e0(0x12);
-        FUN_00470e40(&rect2, 0x1E, 0xFF, 0xFF, 0xFF);
-        FUN_003f4020(&rect2);
+        RGBA_Make(&rect2, 0x1E, 0xFF, 0xFF, 0xFF);
+        Font_SetColor(&rect2);
         FUN_003f40b0(0.7f);
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
@@ -1489,7 +1489,7 @@ static inline void SetConfirmActionHelper(CMenuManager* self, s32 op, s32 action
     CFrontendWidget* widget = (CFrontendWidget*)FUN_003ce150(self->m_pagesBegin[self->m_activePage], &nameStr);
     if (nameStr.m_pBegin != NULL) {
         if ((u32)(nameStr.m_pCap - nameStr.m_pBegin) < 0x101) {
-            FUN_0046fcf0(nameStr.m_pBegin);
+            StlPoolFree(nameStr.m_pBegin);
         } else {
             FUN_002bd1a8(nameStr.m_pBegin);
         }
@@ -1525,7 +1525,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b6d38);
 static inline void FreeString(s32* str) {
     if (str[0] != 0) {
         if ((u32)(str[3] - str[0]) < 0x101) {
-            FUN_0046fcf0((void*)str[0]);
+            StlPoolFree((void*)str[0]);
         } else {
             FUN_002bd1a8((void*)str[0]);
         }
@@ -2108,7 +2108,7 @@ static inline CFrontendWidget* FindElementCast(const char* pageName, const char*
                         u32 cap = curLen + maxLen + 1;
                         char* newBuf;
                         if (cap == 0) newBuf = NULL;
-                        else if (cap < 0x101) newBuf = static_cast<char*>(FUN_0046fc98(cap));
+                        else if (cap < 0x101) newBuf = static_cast<char*>(StlPoolAlloc(cap));
                         else newBuf = static_cast<char*>(AllocMemory(cap));
                         char* p = newBuf;
                         if (s1.m_pEnd != s1.m_pBegin) {
@@ -2119,7 +2119,7 @@ static inline CFrontendWidget* FindElementCast(const char* pageName, const char*
                         }
                         *p = '\0';
                         if (s1.m_pBegin != NULL) {
-                            if (static_cast<u32>(s1.m_pCap - s1.m_pBegin) < 0x101) FUN_0046fcf0(s1.m_pBegin);
+                            if (static_cast<u32>(s1.m_pCap - s1.m_pBegin) < 0x101) StlPoolFree(s1.m_pBegin);
                             else FUN_002bd1a8(s1.m_pBegin);
                         }
                         s1.m_pCap = newBuf + cap;
@@ -2342,7 +2342,7 @@ void Font_RegisterTextureCallback(void) {
             bytes = 0;
             newBuf = NULL;
         } else if (bytes < 0x101) {
-            newBuf = static_cast<s32**>(FUN_0046fc98(bytes));
+            newBuf = static_cast<s32**>(StlPoolAlloc(bytes));
         } else {
             newBuf = static_cast<s32**>(AllocMemory(bytes));
         }
@@ -2376,7 +2376,7 @@ void Font_RegisterTextureCallback(void) {
         if (D_0051C798 != NULL) {
             u32 oldBytes = static_cast<u32>(D_0051C7A4 - D_0051C798) * 4;
             if (oldBytes < 0x101) {
-                FUN_0046fcf0(D_0051C798);
+                StlPoolFree(D_0051C798);
             } else {
                 FUN_002bd1a8(D_0051C798);
             }

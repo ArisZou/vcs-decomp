@@ -579,7 +579,7 @@ extern "C" {
 
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, void* params) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
-    void FUN_003cb900(s32 modelId, s32 flags, void* arg);
+    void CStreaming_RequestModel(s32 modelId, s32 flags, void* arg) __asm__("FUN_003cb900");
     void FUN_003cb9a0(s32 slot, const char* name, s32 flags);
     s32 FUN_003cbad0(s32 slot);
     s32 FUN_003cbcf8(void);
@@ -914,13 +914,13 @@ extern "C" {
             model = D_0072A990[-model].index;
         }
         if (script->m_bIsMissionScript != 0) {
-            FUN_003cb900(model, 0x16, script->m_abScriptName);
+            CStreaming_RequestModel(model, 0x16, script->m_abScriptName);
         } else {
-            FUN_003cb900(model, 0x94, script->m_abScriptName);
+            CStreaming_RequestModel(model, 0x94, script->m_abScriptName);
         }
         FUN_003cc158(model, *(u16*)((u8*)script + 8));
         if (model == 0x16A) {
-            FUN_003cb900(0x16E, 0x16, script->m_abScriptName);
+            CStreaming_RequestModel(0x16E, 0x16, script->m_abScriptName);
         }
         return 0;
     }
@@ -937,13 +937,13 @@ extern "C" {
         }
         FUN_001a7c50(name, &model);
         if (script->m_bIsMissionScript != 0) {
-            FUN_003cb900(model, 0x16, script->m_abScriptName);
+            CStreaming_RequestModel(model, 0x16, script->m_abScriptName);
         } else {
-            FUN_003cb900(model, 0x94, script->m_abScriptName);
+            CStreaming_RequestModel(model, 0x94, script->m_abScriptName);
         }
         FUN_003cc158(model, *(u16*)((u8*)script + 8));
         if (model == 0x16A) {
-            FUN_003cb900(0x16E, 0x16, script->m_abScriptName);
+            CStreaming_RequestModel(0x16E, 0x16, script->m_abScriptName);
         }
         ScriptParams[0].i = model;
         CRunningScript_StoreParameters(script, &script->m_nIp, 1);

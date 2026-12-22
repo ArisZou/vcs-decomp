@@ -96,7 +96,7 @@ extern "C" {
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 IsPedInVehicle(CPed* ped) __asm__("FUN_00219d50");
     CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* ped) __asm__("FUN_002962d8");
-    s32 FUN_001908c0(void* a, void* b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i = 0, s32 j = 0, s32 k = 0, s32 l = 0, s32 m = 0);
+    s32 CWorld_ProcessLineOfSight(void* a, void* b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i = 0, s32 j = 0, s32 k = 0, s32 l = 0, s32 m = 0) __asm__("FUN_001908c0");
     void FUN_002a2868(f32 a, void* b, void* c);
     void FUN_00371a98(f32 a, void* b, void* c, void* d, void* e);
     void FUN_002924a0(void* cam);
@@ -134,7 +134,7 @@ extern "C" {
 
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    s32 FUN_003e6938(void* veh);
+    s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     void FUN_002edcd8(void* ik, void* outPos, s32 bone);
     s32 FUN_0040d408(void);
     void FUN_0020c468(void* ped);
@@ -146,7 +146,7 @@ extern "C" {
     s32 FUN_00285ab0(void* pad);
     s32 FUN_00285dd0(void* pad);
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     u32 FUN_00428a98(void* mgr);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     f32 FUN_0044a3c0(f32 x);
@@ -204,7 +204,7 @@ extern "C" {
     s32 FUN_00286768(void* pad);
     s32 FUN_00286928(void* pad);
     s32 FUN_00286a20(void* pad);
-    f32 FUN_0044aa28(f32 base, f32 exp);
+    f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     void FUN_00137d68(f32 val, void* veh);
     void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
     extern s32 D_00481CF8;
@@ -2018,7 +2018,7 @@ void CCam::LookBehind(void) {
             Source.z += Front.z * -0.275f;
             Front = CVectorPad(-Front.x, -Front.y, -Front.z);
         } else {
-            if (FUN_003e6938(veh) == 2) {
+            if (GetVehicleAppearance(veh) == 2) {
                 f32 FrontDist = 1.1f;
                 if (veh->m_pDriver != NULL) {
                     CVectorPad ExtraFwd(0.0f, 0.0f, 0.0f);
@@ -2038,7 +2038,7 @@ void CCam::LookBehind(void) {
                 Source.z += FrontDist * Front.z;
                 Front = CVectorPad(-Front.x, -Front.y, -Front.z);
                 Up = veh->m_matrix.at;
-            } else if (FUN_003e6938(veh) == 3) {
+            } else if (GetVehicleAppearance(veh) == 3) {
                 Front = CVectorPad(-veh->m_matrix.at.x, -veh->m_matrix.at.y, -veh->m_matrix.at.z);
                 Up = veh->m_matrix.up;
                 Source.x += Front.x * 0.25f;
@@ -2209,7 +2209,7 @@ void CCam::LookLeftRight(s32 dir) {
 
     Front.Normalise();
 
-    if (FUN_003e6938(CamTargetEntity) == 2) {
+    if (GetVehicleAppearance(CamTargetEntity) == 2) {
         Source += Front * -1.45f;
     }
 }
@@ -2527,10 +2527,10 @@ void CCam::Process(void) {
             bool bDisableLR = false;
             bool bDisableLROnly = false;
             if (CamTargetEntity != NULL) {
-                if (FUN_003e6938(CamTargetEntity) == 3 || CamTargetEntity->m_nModelIndex == -0x3D8) {
+                if (GetVehicleAppearance(CamTargetEntity) == 3 || CamTargetEntity->m_nModelIndex == -0x3D8) {
                     bDisableLR = true;
                 }
-                if (FUN_003e6938(CamTargetEntity) == 5) {
+                if (GetVehicleAppearance(CamTargetEntity) == 5) {
                     bDisableLROnly = (CamTargetEntity->m_nModelIndex != 0xC6);
                 }
             }
@@ -3071,7 +3071,7 @@ void CCam::Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, 
     Up = CVectorPad(0.0f, 0.0f, 1.0f);
     if (TheCamera.m_bStartingSpline != 0) {
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         m_fTimeElapsedFloat = (f32)FUN_00428a98(gGameState);
     } else {
@@ -3406,7 +3406,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
             (LookUpDown < 0.0f ? -LookUpDown : LookUpDown) < 2.0f) {
             dampParam = D_00487E34;
         }
-        f32 damp = FUN_0044aa28(dampParam, ms_fTimeStep);
+        f32 damp = PowF(dampParam, ms_fTimeStep);
         BetaSpeed = damp * BetaSpeed + (1.0f - damp) * deltaBeta * D_00487E38;
         Beta += BetaSpeed;
         AlphaSpeed = damp * AlphaSpeed + (1.0f - damp) * deltaAlpha * D_00487E38;
@@ -3571,7 +3571,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
     );
     CColPoint colPoint;
     for (s32 i = 0; i < 2; i++) {
-        if (FUN_001908c0(&origSource, &Source, &colPoint, &hitEnt, 1, 0, 0, 0, 0, 0, 1, 0, 0) == 0) {
+        if (CWorld_ProcessLineOfSight(&origSource, &Source, &colPoint, &hitEnt, 1, 0, 0, 0, 0, 0, 1, 0, 0) == 0) {
             break;
         }
         origSource = Source;

@@ -92,7 +92,7 @@ extern "C" {
     void FUN_003cbeb8(s32);
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
-    void* FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
+    void* CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     void UpdatePedFearFlags(void) __asm__("FUN_00281358");
     extern void* D_0048F3D0;
     extern void* gRadar __asm__("D_0048F548");
@@ -105,7 +105,7 @@ extern "C" {
     void FindPlayerCoors(CVectorPad*) __asm__("FUN_0024a150");
     void FUN_001984a8(f32, CVectorPad*, s32);
     void FUN_0010d4a0(void);
-    void FUN_00471a48(void);
+    void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00117110(void*);
     void FUN_001dd560(f32, void*, s32);
     void FUN_00200440(void*);
@@ -139,7 +139,7 @@ extern "C" {
     extern const char D_004B0920[];
     CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     u64 FUN_003cbdc8(s32);
-    void FUN_003cb900(s32, s32, const char*);
+    void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
     void FUN_003cba50(s32);
     s32 FUN_003cba78(s32);
     void FUN_003cbee0(s32);
@@ -703,7 +703,7 @@ void CCutsceneMgr::StoreAndClearPlayerWeapons(void) {
     FUN_001984a8(4000.0f, &pos, 1);
     FUN_0010d4a0();
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_00117110(gRadar);
     CPed* playerPed = (CPed*)FindPlayerPed();
@@ -736,9 +736,9 @@ void CCutsceneMgr::RestorePlayerWeapons(void) {
     for (s32 i = 0; i < m_numRestoreItems; i++) {
         s32 modelId = GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId;
         FUN_003cbdc8(modelId);
-        FUN_003cb900(modelId, 1, D_004B0920);
+        CStreaming_RequestModel(modelId, 1, D_004B0920);
         if (GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
-            FUN_003cb900(GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId2, 1, D_004B0920);
+            CStreaming_RequestModel(GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId2, 1, D_004B0920);
         }
     }
     FUN_003cba50(0);
@@ -1254,15 +1254,15 @@ void WeaponCheat1(void) {
     }
     SHOW_CHEAT_MSG(D_004B0A48);
 
-    FUN_003cb900(0x14B, 1, 0);
-    FUN_003cb900(0x14F, 1, 0);
-    FUN_003cb900(0x158, 1, 0);
-    FUN_003cb900(0x15A, 1, 0);
-    FUN_003cb900(0x15D, 1, 0);
-    FUN_003cb900(0x161, 1, 0);
-    FUN_003cb900(0x15C, 1, 0);
-    FUN_003cb900(0x165, 1, 0);
-    FUN_003cb900(0x168, 1, 0);
+    CStreaming_RequestModel(0x14B, 1, 0);
+    CStreaming_RequestModel(0x14F, 1, 0);
+    CStreaming_RequestModel(0x158, 1, 0);
+    CStreaming_RequestModel(0x15A, 1, 0);
+    CStreaming_RequestModel(0x15D, 1, 0);
+    CStreaming_RequestModel(0x161, 1, 0);
+    CStreaming_RequestModel(0x15C, 1, 0);
+    CStreaming_RequestModel(0x165, 1, 0);
+    CStreaming_RequestModel(0x168, 1, 0);
     FUN_003cba50(0);
 
     FUN_001ffe90(FindPlayerPed(), 1, 1, 1);
@@ -1317,15 +1317,15 @@ void WeaponCheat2(void) {
     }
     SHOW_CHEAT_MSG(D_004B0A48);
 
-    FUN_003cb900(0x154, 1, 0);
-    FUN_003cb900(0x156, 1, 0);
-    FUN_003cb900(0x16B, 1, 0);
-    FUN_003cb900(0x15B, 1, 0);
-    FUN_003cb900(0x15F, 1, 0);
-    FUN_003cb900(0x163, 1, 0);
-    FUN_003cb900(0x160, 1, 0);
-    FUN_003cb900(0x166, 1, 0);
-    FUN_003cb900(0x167, 1, 0);
+    CStreaming_RequestModel(0x154, 1, 0);
+    CStreaming_RequestModel(0x156, 1, 0);
+    CStreaming_RequestModel(0x16B, 1, 0);
+    CStreaming_RequestModel(0x15B, 1, 0);
+    CStreaming_RequestModel(0x15F, 1, 0);
+    CStreaming_RequestModel(0x163, 1, 0);
+    CStreaming_RequestModel(0x160, 1, 0);
+    CStreaming_RequestModel(0x166, 1, 0);
+    CStreaming_RequestModel(0x167, 1, 0);
     FUN_003cba50(0);
 
     FUN_001ffe90(FindPlayerPed(), 10, 0, 1);
@@ -1366,15 +1366,15 @@ void WeaponCheat3(void) {
     }
     SHOW_CHEAT_MSG(D_004B0A48);
 
-    FUN_003cb900(0x155, 1, 0);
-    FUN_003cb900(0x156, 1, 0);
-    FUN_003cb900(0x15B, 1, 0);
-    FUN_003cb900(0x15E, 1, 0);
-    FUN_003cb900(0x164, 1, 0);
-    FUN_003cb900(0x160, 1, 0);
-    FUN_003cb900(0x166, 1, 0);
-    FUN_003cb900(0x16A, 1, 0);
-    FUN_003cb900(0x16E, 1, 0);
+    CStreaming_RequestModel(0x155, 1, 0);
+    CStreaming_RequestModel(0x156, 1, 0);
+    CStreaming_RequestModel(0x15B, 1, 0);
+    CStreaming_RequestModel(0x15E, 1, 0);
+    CStreaming_RequestModel(0x164, 1, 0);
+    CStreaming_RequestModel(0x160, 1, 0);
+    CStreaming_RequestModel(0x166, 1, 0);
+    CStreaming_RequestModel(0x16A, 1, 0);
+    CStreaming_RequestModel(0x16E, 1, 0);
     FUN_003cba50(0);
 
     FUN_001ffe90(FindPlayerPed(), 11, 0, 1);
@@ -1466,7 +1466,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281c20);
 void VehicleCheat(s32 model) {
     SHOW_CHEAT_MSG(D_004B0A50);
     u64 flags = FUN_003cbdc8(model);
-    FUN_003cb900(model, 1, 0);
+    CStreaming_RequestModel(model, 1, 0);
     FUN_003cba50(0);
 
     if (FUN_003cba78(model) != 0) {
@@ -1818,7 +1818,7 @@ void PickUpChicksCheat(void) {
             }
         }
         CVectorPad pos = veh->m_matrix.pos;
-        CPed* someoneElse = (CPed*)FUN_00197908(6.0f, &pos, FindPlayerPed(), 0, 0, 1, 0, 0, 0);
+        CPed* someoneElse = (CPed*)CWorld_TestSphereAgainstWorld(6.0f, &pos, FindPlayerPed(), 0, 0, 1, 0, 0, 0);
         if (someoneElse != NULL && someoneElse->m_nPedState != 0x37) {
             SHOW_CHEAT_MSG(D_004B0A50);
             SetPedObjective(someoneElse, 0x11, veh);

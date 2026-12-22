@@ -46,7 +46,7 @@ extern "C" {
     extern u32 D_00487A54;
     extern u32 D_00481CD4;
     extern u32 D_00488284;
-    extern void* D_004CD184;
+    extern void* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern u8 D_004CD180;
     extern u8 D_004CD2D2;
     extern u8 D_004CD2D3;
@@ -97,7 +97,7 @@ extern "C" {
 
     void FUN_001d0820(void* ped);
     s32 FUN_001d8d78(f32 val, void* ped);
-    void FUN_001ef918(void* ped, s32 moveState);
+    void SetMoveState(void* ped, s32 moveState) __asm__("FUN_001ef918");
     s32 FUN_001fd9e0(void* ped);
     void FUN_00201ef0(void* ped);
     s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
@@ -196,7 +196,7 @@ extern "C" {
     CEntity* FUN_00218b38(void*);
     void FUN_00218bc8(CVectorPad*, void*);
     void FUN_00219018(f32, void*);
-    void FUN_00219340(void*, s32);
+    void SetPedState(void*, s32) __asm__("FUN_00219340");
     void FUN_002195d8(void*, void*);
     s32 FUN_00219cb8(void*, s32);
     void FUN_002201a0(void*, void*);
@@ -668,7 +668,7 @@ void CPed::SetObjective(s32 newObj) {
         case 0x20:
             m_nWaitTimer = 0;
             FUN_00201ef0(this);
-            FUN_001ef918(this, 1);
+            SetMoveState(this, 1);
             break;
         default:
             break;
@@ -881,7 +881,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x11:
     case 0x12:
         if (m_nMoveState == 1) {
-            FUN_001ef918(this, 4);
+            SetMoveState(this, 4);
         }
         if ((pVehicle->m_vehType == 1 || pVehicle->m_vehType == 2) &&
             m_pCurrentPhysSurface != pVehicle && IsPedPlayer(this) == 0) {
@@ -1084,7 +1084,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
     case 4:
         m_vecSpotToGuard = dest;
         m_radiusToGuard = 5.0f;
-        FUN_001ef918(this, 1);
+        SetMoveState(this, 1);
         break;
     case 0x17:
     case 0x18:
@@ -1222,7 +1222,7 @@ void CPed::ClearObjective() {
     FUN_00219688(this, 0);
     if (m_nPedState != 0x37 || m_pMyVehicle == NULL) {
         FUN_00201ef0(this);
-        FUN_001ef918(this, 1);
+        SetMoveState(this, 1);
         return;
     }
 
@@ -2869,7 +2869,7 @@ void CBulletInfo::Update() {
             continue;
         }
 
-        D_004CD184 = pBullet->m_pSource;
+        CWorld_pIgnoreEntity = pBullet->m_pSource;
         D_004CD180 = 1;
         D_004CD2D2 = 1;
         D_004CD2D3 = 1;
@@ -3068,7 +3068,7 @@ void CBulletInfo::Update() {
         D_004CD180 = 0;
         D_004CD2D2 = 0;
         D_004CD2D3 = 0;
-        D_004CD184 = NULL;
+        CWorld_pIgnoreEntity = NULL;
 
         if (pBullet->m_eWeaponType == 0x1E || pBullet->m_eWeaponType == 0x1F) {
             PlayerSniperBulletStart = pBullet->m_vecPosition;

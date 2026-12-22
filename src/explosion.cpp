@@ -30,7 +30,7 @@ extern u8 PlayerInFocus __asm__("D_004CD128");
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern void* D_00487758[];
 extern void* D_00489170;
-extern void* D_0048917C;
+extern void* gpShadowExplosionTex __asm__("D_0048917C");
 extern u8 D_0051D7D0[];
 
 extern "C" {
@@ -480,7 +480,7 @@ void CExplosion::Update() {
                     shadowPos.z = explosion.m_fZshift + 0.01f;
                     FUN_003899b0(7.0f, 0.0f, 0.0f, -7.0f, 10.0f, 1.0f, 40.0f,
                                  0.0f, reinterpret_cast<u32>(&explosion), 2,
-                                 D_0048917C, &shadowPos, 100, 0x3C, 0x3C, 0xFF,
+                                 gpShadowExplosionTex, &shadowPos, 100, 0x3C, 0x3C, 0xFF,
                                  0, 0.0f, 0.0f);
                 } else {
                     CVectorPad p = explosion.m_vecPosition;
@@ -514,7 +514,7 @@ void CExplosion::Update() {
                     FUN_003899b0(fShadowRadius + 1.8f, 0.0f, 0.0f,
                                  -1.8f - fShadowRadius, 10.0f, 1.0f, 40.0f,
                                  0.0f, reinterpret_cast<u32>(&explosion) + 1, 2,
-                                 D_0048917C, &shadowPos, 0xFF, nAlpha, nAlpha,
+                                 gpShadowExplosionTex, &shadowPos, 0xFF, nAlpha, nAlpha,
                                  0, 0, 0.0f, 0.0f);
                 }
                 break;

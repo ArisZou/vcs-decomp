@@ -24,7 +24,7 @@ extern CRect D_00711F38;
 extern CRGBA D_00711F48;
 extern CRGBA D_00711F50;
 
-void FUN_0017a818(f32, f32, f32, f32, CRect*);
+void Rect_Set(f32, f32, f32, f32, CRect*) __asm__("FUN_0017a818");
 void FUN_0017c328(void*, s32);
 void* FUN_002615d0(void*);
 void FUN_00261be8(void*, s32, s32, s32, void*, void*, s32, s32);
@@ -44,12 +44,12 @@ void* FUN_003e5e58(void*, s32);
 void FUN_003e5f58(void*, s8);
 f32 FUN_0044a1e8(f32);
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-void FUN_00470e40(CRGBA*, u8, u8, u8, u8);
+void RGBA_Make(CRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 
 s32 FUN_003f3ff0(void);
-void FUN_003f4000(s32);
+void Font_SetStyle(s32) __asm__("FUN_003f4000");
 s32 FUN_003f4010(void);
-void FUN_003f4020(CRGBA*);
+void Font_SetColor(CRGBA*) __asm__("FUN_003f4020");
 CRGBA* FUN_003f4040(void);
 void FUN_003f4050(CRect*);
 CRect* FUN_003f4080(void);
@@ -106,17 +106,17 @@ void FUN_003f3c20(void) {
 void FUN_003f3c30(void) {
     CRGBA color;
     CRect rect;
-    FUN_00470e40(&color, 0xff, 0xff, 0xff, 0xff);
-    FUN_003f4020(&color);
-    FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, &rect);
+    RGBA_Make(&color, 0xff, 0xff, 0xff, 0xff);
+    Font_SetColor(&color);
+    Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &rect);
     FUN_003f4050(&rect);
     FUN_003f4090(1);
     FUN_003f40b0(1.0f);
     FUN_003f4180(1);
     FUN_003f41e0(0);
-    FUN_00470e40(&color, 0xff, 0, 0, 0xff);
+    RGBA_Make(&color, 0xff, 0, 0, 0xff);
     FUN_003f43b8(0, &color);
-    FUN_00470e40(&color, 0, 0, 0, 0x80);
+    RGBA_Make(&color, 0, 0, 0, 0x80);
     FUN_003f4450(0, &color);
     FUN_003f44e8(2);
 }
@@ -147,15 +147,15 @@ void FUN_003f3d88(s32 param_1, s32 param_2, s32 param_3, CRGBA* param_4, CRect* 
     CRect tmpRect;
     s32 style = FUN_003f4010();
     if (style == 0 || FUN_003f4010() == 2) {
-        FUN_00470e40(&tmpColor, 0, 0, 0, param_4->a);
+        RGBA_Make(&tmpColor, 0, 0, 0, param_4->a);
         s32 off = (FUN_003f4010() == 0) ? (s32)(FUN_003f4100() * 2.0f) : (s32)(FUN_003f4100() * 3.0f);
-        FUN_0017a818(param_5->left + off, param_5->bottom + off, param_5->right + off, param_5->top + off, &tmpRect);
+        Rect_Set(param_5->left + off, param_5->bottom + off, param_5->right + off, param_5->top + off, &tmpRect);
         FUN_00261be8(font, param_1, param_2 + off, param_3 + off, &tmpColor, &tmpRect, param_6, 1);
     }
     FUN_00261be8(font, param_1, param_2, param_3, param_4, param_5, param_6, 0);
-    FUN_00470e40(&tmpColor, 0xff, 0, 0, 0xff);
+    RGBA_Make(&tmpColor, 0xff, 0, 0, 0xff);
     FUN_003f43b8(0, &tmpColor);
-    FUN_00470e40(&tmpColor, 0, 0, 0, 0x80);
+    RGBA_Make(&tmpColor, 0, 0, 0, 0x80);
     FUN_003f4450(0, &tmpColor);
 }
 #else
@@ -326,10 +326,10 @@ s32 FUN_003f4538(void) {
 
 void FUN_003f4548(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
-        FUN_00470e40(&D_00711F30, 0xff, 0xff, 0xff, 0xff);
-        FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, &D_00711F38);
-        FUN_00470e40(&D_00711F48, 0xff, 0, 0, 0xff);
-        FUN_00470e40(&D_00711F50, 0, 0, 0, 0x80);
+        RGBA_Make(&D_00711F30, 0xff, 0xff, 0xff, 0xff);
+        Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, &D_00711F38);
+        RGBA_Make(&D_00711F48, 0xff, 0, 0, 0xff);
+        RGBA_Make(&D_00711F50, 0, 0, 0, 0x80);
     }
 }
 

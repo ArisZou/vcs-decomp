@@ -84,7 +84,7 @@ extern "C" {
     void UpdateEmpireSiteObject(CEmpireSite* site) __asm__("FUN_002e4ef0");
     void UpdateEmpireSiteWorkshop(CEmpireSite* site, s32 modelId) __asm__("FUN_002e52a8");
     void EnsureStreamingMemory(u32 target, s64 force) __asm__("FUN_002e5790");
-    void FUN_003cb900(s32 id, s32 a, void* b);
+    void CStreaming_RequestModel(s32 id, s32 a, void* b) __asm__("FUN_003cb900");
     void FUN_003cba00(s32 id);
     s32 FUN_003cba78(s32 id);
     s32 FUN_002f7528(void* a, s32 b);
@@ -107,7 +107,7 @@ extern "C" {
     void CEntity_RegisterReference(void* a, void* b) __asm__("FUN_0036d480");
     void FUN_0036d4f8(void* a, void* b);
     void FUN_003af028(void* a, s32 b, s32 c);
-    void FUN_001ef918(void* a, s32 b);
+    void SetMoveState(void* a, s32 b) __asm__("FUN_001ef918");
 
     extern u8 D_00490968[];
     extern u8 D_00490948[];
@@ -199,8 +199,8 @@ extern "C" {
     void FUN_004109d8(void* self, u8 idx);
     void FUN_00411d88(void* self);
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
-    void* FUN_0046fc98(u32 size);
-    void FUN_0046fcf0(void* ptr, u32 size);
+    void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
+    void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
     void* FUN_002bd148(s32 size);
     void FUN_00471070(void* out, const char* key, void* tmp);
     s32 FUN_00410a40(void* self, void* arg);
@@ -359,7 +359,7 @@ extern "C" {
     void FUN_0037c7b8(void*);
     CAnimBlendAssociation* FUN_001787e8(void*, s32);
     u8* GetPad(s32) __asm__("FUN_002852a8");
-    void FUN_00219340(u8*, s32);
+    void SetPedState(u8*, s32) __asm__("FUN_00219340");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     CAnimBlendAssociation* FUN_00225148(f32, void*, void*, s32, s32);
     void FUN_0018ece8(void*, void*, void*);
@@ -367,7 +367,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_00154c38(s32, void*, s32);
     void FUN_003c3208(void*);
-    s32 FUN_001fd9e0(void*);
+    s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_003a60c8(void*, f32);
     void FUN_002ef390(u8* self, u8* ped);
@@ -384,8 +384,8 @@ extern "C" {
     void* FUN_002ef490(void* self);
     f32 FUN_0044a448(f32 x);
     void FUN_00410648(void* self);
-    void FUN_00470e40(void* dst, u8 b0, u8 b1, u8 b2, u8 b3);
-    void FUN_003f4020(void* buf);
+    void RGBA_Make(void* dst, u8 b0, u8 b1, u8 b2, u8 b3) __asm__("FUN_00470e40");
+    void Font_SetColor(void* buf) __asm__("FUN_003f4020");
 
     extern const char* D_00488068[];
     extern const char* D_00488120[];
@@ -440,7 +440,7 @@ CEmpireMgr* InitializeEmpireMgr(CEmpireMgr* mgr) {
                 CBaseModelInfo* info = CModelInfo::GetModelInfo(
                     D_00488120[row * 3 + col], &mgr->m_aSiteModelIdsC[row][col]);
                 if (info != NULL) {
-                    FUN_003cb900(mgr->m_aSiteModelIdsC[row][col], 5, D_004B45A8);
+                    CStreaming_RequestModel(mgr->m_aSiteModelIdsC[row][col], 5, D_004B45A8);
                 }
             }
         }
@@ -528,7 +528,7 @@ void DestroyEmpireMgr(CEmpireMgr* mgr, u32 flags) {
         s32 count = mgr->m_pSitesCap - mgr->m_pSitesBegin;
         u32 bytes = (u32)(count * sizeof(CEmpireSite));
         if (bytes < 0x101) {
-            FUN_0046fcf0(sites, bytes);
+            StlPoolFree(sites, bytes);
         } else {
             FreeMemory(sites);
         }
@@ -585,7 +585,7 @@ void UpdateEmpireSites(CEmpireMgr* mgr) {
     }
 
     if (bestId >= 0) {
-        FUN_003cb900(bestId, 0xC, D_004B45A8);
+        CStreaming_RequestModel(bestId, 0xC, D_004B45A8);
     }
 
     if (count > 0) {
@@ -629,7 +629,7 @@ s32 AddEmpireSite(CEmpireMgr* mgr, const CVectorPad* pos, f32 angle) {
         if (newCap != 0) {
             u32 bytes = (u32)(newCap * sizeof(CEmpireSite));
             if (bytes < 0x101) {
-                newBuf = reinterpret_cast<CEmpireSite*>(FUN_0046fc98(bytes));
+                newBuf = reinterpret_cast<CEmpireSite*>(StlPoolAlloc(bytes));
             } else {
                 newBuf = reinterpret_cast<CEmpireSite*>(FUN_002bd148((s32)bytes));
             }
@@ -652,7 +652,7 @@ s32 AddEmpireSite(CEmpireMgr* mgr, const CVectorPad* pos, f32 angle) {
         if (mgr->m_pSitesBegin != NULL) {
             u32 oldBytes = (u32)(mgr->m_pSitesCap - mgr->m_pSitesBegin) * sizeof(CEmpireSite);
             if (oldBytes < 0x101) {
-                FUN_0046fcf0(mgr->m_pSitesBegin, oldBytes);
+                StlPoolFree(mgr->m_pSitesBegin, oldBytes);
             } else {
                 FreeMemory(mgr->m_pSitesBegin);
             }
@@ -898,7 +898,7 @@ void UpdateEmpireSiteObject(CEmpireSite* site) {
 
     if (FUN_003cba78(modelId) == 0) {
         if (site->m_nField18 != 0) {
-            FUN_003cb900(modelId, 0xD, D_004B45A8);
+            CStreaming_RequestModel(modelId, 0xD, D_004B45A8);
         }
         return;
     }
@@ -978,7 +978,7 @@ void UpdateEmpireSiteWorkshop(CEmpireSite* site, s32 modelId) {
         return;
     }
 
-    FUN_003cb900(modelId, 0xC, D_004B45A8);
+    CStreaming_RequestModel(modelId, 0xC, D_004B45A8);
     if (FUN_003cba78(modelId) == 0) {
         return;
     }
@@ -1257,7 +1257,7 @@ void CStreaming::RelocatePointers(void) {
                 if (newCap != 0) {
                     u32 bytes = newCap * sizeof(u32);
                     if (bytes < 0x101) {
-                        newBuf = static_cast<u32*>(FUN_0046fc98(bytes));
+                        newBuf = static_cast<u32*>(StlPoolAlloc(bytes));
                     } else {
                         newBuf = static_cast<u32*>(FUN_002bd148((s32)bytes));
                     }
@@ -1274,7 +1274,7 @@ void CStreaming::RelocatePointers(void) {
                 if (movedKeysBegin != NULL) {
                     u32 capacityBytes = (u32)(movedKeysCap - movedKeysBegin) * sizeof(u32);
                     if (capacityBytes < 0x101) {
-                        FUN_0046fcf0(movedKeysBegin, capacityBytes);
+                        StlPoolFree(movedKeysBegin, capacityBytes);
                     } else {
                         FreeMemory(movedKeysBegin);
                     }
@@ -1354,7 +1354,7 @@ void CStreaming::RelocatePointers(void) {
     if (movedKeysBegin != NULL) {
         u32 capacityBytes = (u32)(movedKeysCap - movedKeysBegin) * sizeof(u32);
         if (capacityBytes < 0x101) {
-            FUN_0046fcf0(movedKeysBegin, capacityBytes);
+            StlPoolFree(movedKeysBegin, capacityBytes);
         } else {
             FreeMemory(movedKeysBegin);
         }
@@ -5026,7 +5026,7 @@ extern "C" void FinishAnimBlendCallback(CAnimBlendAssociation* assoc, CPed* ped)
         ped->m_nPedFlags0 |= 0x200000ULL;
     }
     if (ped->m_nPedState == 0x13) {
-        FUN_00219340(reinterpret_cast<u8*>(ped), 1);
+        SetPedState(reinterpret_cast<u8*>(ped), 1);
     }
 }
 #else
@@ -5041,7 +5041,7 @@ extern "C" void FUN_002ef390(u8* self, u8* ped) {
         *(u64*)(ped + 0x1C8) |= 0x200000ULL;
     }
     if (*(s32*)(ped + 0x8C4) == 0x13) {
-        FUN_00219340(ped, 1);
+        SetPedState(ped, 1);
     }
 }
 #endif
@@ -5581,7 +5581,7 @@ void DestroyFrontendXtraWidget(CFrontendXtraWidget* self, u32 flags) {
         if (p->m_pBegin != NULL) {
             u32 bytes = (u32)(p->m_pCap - p->m_pBegin);
             if (bytes < 0x101) {
-                FUN_0046fcf0(p->m_pBegin, bytes);
+                StlPoolFree(p->m_pBegin, bytes);
             } else {
                 FreeMemory(p->m_pBegin);
             }
@@ -5595,7 +5595,7 @@ void DestroyFrontendXtraWidget(CFrontendXtraWidget* self, u32 flags) {
         if (p->m_pBegin != NULL) {
             u32 bytes = (u32)(p->m_pCap - p->m_pBegin);
             if (bytes < 0x101) {
-                FUN_0046fcf0(p->m_pBegin, bytes);
+                StlPoolFree(p->m_pBegin, bytes);
             } else {
                 FreeMemory(p->m_pBegin);
             }
@@ -5605,7 +5605,7 @@ void DestroyFrontendXtraWidget(CFrontendXtraWidget* self, u32 flags) {
     if (begin != NULL) {
         u32 bytes = (u32)(self->m_pItemsCap - begin) * sizeof(FXString);
         if (bytes < 0x101) {
-            FUN_0046fcf0(begin, bytes);
+            StlPoolFree(begin, bytes);
         } else {
             FreeMemory(begin);
         }
@@ -5639,9 +5639,9 @@ void CFrontendXtraWidget::RenderHighlighted() {
     FUN_00411d88(this);
 
     u8 colorBuf[16];
-    FUN_00470e40(colorBuf, m_cHighlightColor.r, m_cHighlightColor.g,
+    RGBA_Make(colorBuf, m_cHighlightColor.r, m_cHighlightColor.g,
                  m_cHighlightColor.b, m_cHighlightColor.a);
-    FUN_003f4020(colorBuf);
+    Font_SetColor(colorBuf);
     FUN_002f0b20(this);
 }
 #else
@@ -5714,7 +5714,7 @@ void CFrontendXtraWidget::RefreshValueFromOption() {
         if (value.m_pBegin != NULL) {
             u32 capacity = static_cast<u32>(value.m_pCap - value.m_pBegin);
             if (capacity < 0x101) {
-                FUN_0046fcf0(value.m_pBegin, capacity);
+                StlPoolFree(value.m_pBegin, capacity);
             } else {
                 FreeMemory(value.m_pBegin);
             }

@@ -24,7 +24,7 @@ extern "C" {
     extern CVectorPad D_00711730;
 
     void FUN_00470fa8(void);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     s32 FUN_002af678(void*);
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
@@ -376,7 +376,7 @@ void CTimeCycle_Update(CTimeCycle* self) {
         }
     } else {
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (gGameState->m_bRunning != 0) {
             self->m_nFogReduction++;

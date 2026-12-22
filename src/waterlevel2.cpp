@@ -480,8 +480,8 @@ extern "C" {
     extern s32 D_00488EB4;
     extern s32 D_00489F7C;
     extern s32 D_0048A658;
-    extern s32 D_004CD2AC;
-    extern s32 D_004CD11C;
+    extern s32 m_UserPause __asm__("D_004CD2AC");
+    extern s32 m_CodePause __asm__("D_004CD11C");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern f32 D_004B9288[];
     extern f32 D_004B92A0[];
@@ -500,7 +500,7 @@ extern "C" {
     s32 FUN_00292b00(CCam* cam);
     s32 FUN_00292cf0(CCam* cam);
     void FUN_002fa808(void* audio, s32 sound, s32 arg3);
-    s32 FUN_003e6938(CEntity* veh);
+    s32 GetVehicleAppearance(CEntity* veh) __asm__("FUN_003e6938");
     u8 FUN_001f1698(CPed* ped);
     s32 FUN_0040d3e0(void);
     s32 FUN_0040d3f0(void);
@@ -3326,7 +3326,7 @@ void CCamera::CamControl(void) {
         player->m_bIsVisible = true;
     }
 
-    if (D_004CD2AC == 0 && D_004CD11C == 0 && cam->m_bIdleOn == 0) {
+    if (m_UserPause == 0 && m_CodePause == 0 && cam->m_bIdleOn == 0) {
         if (cam->m_bTargetJustBeenOnTrain == 1) {
             target = static_cast<CEntity*>(cam->m_pTargetEntity);
             bool notTrain = true;
@@ -3662,7 +3662,7 @@ void CCamera::CamControl(void) {
                     D_006F43E0 = 0x16;
                 }
 
-                s32 vehicleAppearance = FUN_003e6938(static_cast<CEntity*>(cam->m_pTargetEntity));
+                s32 vehicleAppearance = GetVehicleAppearance(static_cast<CEntity*>(cam->m_pTargetEntity));
                 s32 arrPos = 0;
                 FUN_00377560(cam, vehicleAppearance, &arrPos);
                 if (cam->CarZoomIndicator == 0.0f) {
@@ -4110,7 +4110,7 @@ void CCamera::CamControl(void) {
                                     fixedPos.x += GameCos(camAngle) * fixedModeDist;
                                     fixedPos.y += GameSin(camAngle) * fixedModeDist;
                                     fixedPos.z += 1.15f;
-                                    if (FUN_001908c0(&target->m_matrix.pos, &fixedPos, &colPoint,
+                                    if (CWorld_ProcessLineOfSight(&target->m_matrix.pos, &fixedPos, &colPoint,
                                                      &hitEntity, 1, 0, 0, 1, 0, 1, 1, 0, 0) == 0) {
                                         zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
                                         FUN_0037c3a8(cam, &fixedPos, &zeroVec);
@@ -4296,8 +4296,8 @@ void CCamera::CamControl(void) {
         if (skipToSelection) {
             target = static_cast<CEntity*>(cam->m_pTargetEntity);
             if (target->IsVehicle()) {
-                s32 app = FUN_003e6938(target);
-                if (app == 3 || FUN_003e6938(static_cast<CEntity*>(cam->m_pTargetEntity)) == 5) {
+                s32 app = GetVehicleAppearance(target);
+                if (app == 3 || GetVehicleAppearance(static_cast<CEntity*>(cam->m_pTargetEntity)) == 5) {
                     FUN_0037bc38(cam);
                     goto obbe_done;
                 }

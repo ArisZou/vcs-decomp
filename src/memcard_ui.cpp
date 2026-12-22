@@ -36,7 +36,7 @@ void* FUN_003ce150(void* page, void* str);
 s32   FUN_003ce068(void* elem, const char* name, s32 val);
 void  FUN_00471070(void* out, const char* lit, void* tmp);
 void  FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
-void  FUN_0046fcf0(void* ptr);
+void  StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
 void  FUN_001074a8(void);
 void  FUN_00108678(void);
 void  FUN_00470fa8(void);
@@ -105,7 +105,7 @@ s32 FUN_00316028(void* param_1) {
         FUN_003b5bd8(CMenuManager_GetInstance(), *(const char**)((u8*)param_1 + 4));
         if (str[0] != 0) {
             if ((u32)(str[3] - str[0]) < 0x101) {
-                FUN_0046fcf0((void*)str[0]);
+                StlPoolFree((void*)str[0]);
             } else {
                 FreeMemory((void*)str[0]);
             }

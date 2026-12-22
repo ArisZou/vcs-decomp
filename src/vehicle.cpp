@@ -104,9 +104,9 @@ extern "C" {
     u32 FUN_0030c984(f32 val);
     void FUN_002fa458(s32 a, u32 b, void* mgr, s32 idx, s32 snd);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
-    void FUN_00219340(void* ped, s32 obj);
+    void SetPedState(void* ped, s32 obj) __asm__("FUN_00219340");
     void FUN_002fcc80(void* out, void* veh, s32 comp);
-    void FUN_003cb900(s32 model, s32 a, void* str);
+    void CStreaming_RequestModel(s32 model, s32 a, void* str) __asm__("FUN_003cb900");
     s32 FUN_00235760(void* ped, s32 a, s32 b);
     s32 FUN_003cba78(s32 model);
     void FUN_00200268(void* ped, s32 a, s32 b);
@@ -137,7 +137,7 @@ extern "C" {
     s32 FUN_00285ab0(void* pad);
     s32 FUN_00285940(void* pad);
     s32 FUN_00285600(void* pad, s32 a);
-    f32 Pow(f32 base, f32 exponent) __asm__("FUN_0044aa28");
+    f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 FUN_0044a0e0(f32 a);
     f32 FUN_0044a2d0(f32 a);
@@ -163,7 +163,7 @@ extern "C" {
     void FUN_00120c40(void* atomic, void* cb);
     s32 FUN_0036ed68(void* rwObj);
     void FUN_0036ed60(void* rwObj, s32 alpha);
-    s32 FUN_001908c0(const CVectorPad* a, const CVectorPad* b, CColPoint* c, CEntity** d, s32 e, s32 f, s32 g, s32 h);
+    s32 CWorld_ProcessLineOfSight(const CVectorPad* a, const CVectorPad* b, CColPoint* c, CEntity** d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_001908c0");
     void SetPedObjective(void* ped, s32 obj, void* veh) __asm__("FUN_003bb670");
     s32 FUN_001921a0(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* out, s32 a);
@@ -193,12 +193,12 @@ extern "C" {
     CAnimBlendAssociation* FUN_00178868(void* obj, u32 tag);
     void FUN_00225148(f32 blendDelta, void* mgr, void* clump, s32 group, s32 anim);
     void FUN_001fde18(s32 a, void* ped);
-    void FUN_001ef918(void* ped, s32 a);
+    void SetMoveState(void* ped, s32 a) __asm__("FUN_001ef918");
     f32 NormaliseAngle(f32 ang) __asm__("FUN_00369178");
     void FUN_003a60c8(f32 ang, void* ent);
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_002022f0(void* ped, s32 a, s32 b, s32 c);
-    s32 FUN_00197908(f32 r, CVectorPad* pos, void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+    s32 CWorld_TestSphereAgainstWorld(f32 r, CVectorPad* pos, void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_00197908");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     void FUN_0027a2a8(void* ped);
     void FUN_001b47a0(void* frame, u32 cb, s32 data);
@@ -1403,13 +1403,13 @@ void CVehicle::SetDriverWithFreebies(CPed* driver) {
         m_bFreebies = false;
         switch (model) {
         case 0xcf: // Police
-            FUN_003cb900(0x15d, 1, D_004C2740);
+            CStreaming_RequestModel(0x15d, 1, D_004C2740);
             m_bFreebies = true;
             break;
         case -1000: // Caddy
             if (driver->IsPlayer() == 0 ||
                 static_cast<CPlayerPed*>(driver)->DoesPlayerWantNewWeapon(3, true) != 0) {
-                FUN_003cb900(0x14d, 1, D_004C2740);
+                CStreaming_RequestModel(0x14d, 1, D_004C2740);
             }
             break;
         case -0x3bf:
@@ -2395,7 +2395,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
         ApplyTurnForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z,
                        m_matrix.at.x * 2.0f + comX, m_matrix.at.y * 2.0f + comY, m_matrix.at.z * 2.0f + comZ);
-        m_vecMoveSpeed.y *= Pow(0.9f, CTimer::GetTimeStep());
+        m_vecMoveSpeed.y *= PowF(0.9f, CTimer::GetTimeStep());
     } else if (flightModel == 1 || flightModel == 3 || flightModel == 4 || flightModel == 5) {
         if (steerLR == -9999.99f) {
             steerLR = 0.0f;
@@ -2625,7 +2625,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
         ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
     } else if (flightModel == 2 || flightModel == 6 || flightModel == 8) {
         CAutomobile* automobile = static_cast<CAutomobile*>(this);
-        f32 damping = Pow(flyingHandling->m_fMoveRes, CTimer::GetTimeStep());
+        f32 damping = PowF(flyingHandling->m_fMoveRes, CTimer::GetTimeStep());
         CVectorPad newSpeed = m_vecFrictionMoveSpeed;
         newSpeed.x *= damping;
         newSpeed.y *= damping;
@@ -2670,7 +2670,7 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                 if (dirSpeed > 0.0f) dirSpeed = 0.0f;
                 f32& hoverFactor = automobile->m_aWheelSkidUnk[1];
                 hoverFactor -= dirSpeed * CTimer::GetTimeStep() * 0.006f;
-                hoverFactor *= Pow(0.997f, CTimer::GetTimeStep());
+                hoverFactor *= PowF(0.997f, CTimer::GetTimeStep());
                 if (hoverFactor > 0.4f) hoverFactor = 0.4f;
                 else if (hoverFactor < 0.08f) hoverFactor = 0.08f;
                 liftScale = hoverFactor;
@@ -2844,9 +2844,9 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
                        m_matrix.right.x + comX, m_matrix.right.y + comY, m_matrix.right.z + comZ);
     }
 
-    f32 dampX = Pow(flyingHandling->m_vecTurnRes.x, CTimer::GetTimeStep());
-    f32 dampY = Pow(flyingHandling->m_vecTurnRes.y, CTimer::GetTimeStep());
-    f32 dampZ = Pow(flyingHandling->m_vecTurnRes.z, CTimer::GetTimeStep());
+    f32 dampX = PowF(flyingHandling->m_vecTurnRes.x, CTimer::GetTimeStep());
+    f32 dampY = PowF(flyingHandling->m_vecTurnRes.y, CTimer::GetTimeStep());
+    f32 dampZ = PowF(flyingHandling->m_vecTurnRes.z, CTimer::GetTimeStep());
     f32 localSpeedX = m_matrix.right.x * m_vecMoveSpeed.x + m_matrix.right.y * m_vecMoveSpeed.y +
                       m_matrix.right.z * m_vecMoveSpeed.z;
     f32 localSpeedY = m_matrix.up.x * m_vecMoveSpeed.x + m_matrix.up.y * m_vecMoveSpeed.y +
@@ -2870,21 +2870,21 @@ void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle,
     f32 turnForceZ = 0.0f;
     if (0.0f < flyingHandling->m_vecSpeedRes.x) {
         f32 res = dampX / (flyingHandling->m_vecSpeedRes.x * localSpeedX * localSpeedX + 1.0f);
-        turnForceX = localSpeedX * Pow(res, CTimer::GetTimeStep()) - localSpeedX;
+        turnForceX = localSpeedX * PowF(res, CTimer::GetTimeStep()) - localSpeedX;
     } else {
-        localSpeedX *= Pow(dampX, scale);
+        localSpeedX *= PowF(dampX, scale);
     }
     if (0.0f < flyingHandling->m_vecSpeedRes.y) {
         f32 res = dampY / (flyingHandling->m_vecSpeedRes.y * localSpeedY * localSpeedY + 1.0f);
-        turnForceY = localSpeedY * Pow(res, CTimer::GetTimeStep()) - localSpeedY;
+        turnForceY = localSpeedY * PowF(res, CTimer::GetTimeStep()) - localSpeedY;
     } else {
-        localSpeedY *= Pow(dampY, scale);
+        localSpeedY *= PowF(dampY, scale);
     }
     if (0.0f < flyingHandling->m_vecSpeedRes.z) {
         f32 res = dampZ / (flyingHandling->m_vecSpeedRes.z * localSpeedZ * localSpeedZ + 1.0f);
-        turnForceZ = localSpeedZ * Pow(res, CTimer::GetTimeStep()) - localSpeedZ;
+        turnForceZ = localSpeedZ * PowF(res, CTimer::GetTimeStep()) - localSpeedZ;
     } else {
-        localSpeedZ *= Pow(dampZ, scale);
+        localSpeedZ *= PowF(dampZ, scale);
     }
     m_vecMoveSpeed.x = m_matrix.right.x * localSpeedX + m_matrix.up.x * localSpeedY + m_matrix.at.x * localSpeedZ;
     m_vecMoveSpeed.y = m_matrix.right.y * localSpeedX + m_matrix.up.y * localSpeedY + m_matrix.at.y * localSpeedZ;
@@ -3266,7 +3266,7 @@ bool CVehicle::IsClearToDriveAway() {
     CVectorPad endPos = m_matrix.pos + m_matrix.up * dist;
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
-    if (FUN_001908c0(&endPos, &m_matrix.pos, &colPoint, &hitEntity, 1, 1, 0, 0) == 0 || hitEntity == this) {
+    if (CWorld_ProcessLineOfSight(&endPos, &m_matrix.pos, &colPoint, &hitEntity, 1, 1, 0, 0) == 0 || hitEntity == this) {
         return true;
     }
     return false;
@@ -4068,13 +4068,13 @@ after_objective:
     bool hitWorld = false;
     collisionPos = ped->m_matrix.pos;
     collisionPos.z += 0.5f;
-    if (FUN_00197908(0.4f, &collisionPos, 0, 1, 0, 0, 0, 0, 0) != 0) {
+    if (CWorld_TestSphereAgainstWorld(0.4f, &collisionPos, 0, 1, 0, 0, 0, 0, 0) != 0) {
         hitWorld = true;
     }
     if (!hitWorld) {
         collisionPos = ped->m_matrix.pos;
         collisionPos.z += 0.8f;
-        if (FUN_00197908(0.4f, &collisionPos, 0, 1, 0, 0, 0, 0, 0) != 0) {
+        if (CWorld_TestSphereAgainstWorld(0.4f, &collisionPos, 0, 1, 0, 0, 0, 0, 0) != 0) {
             hitWorld = true;
         }
     }
@@ -4083,14 +4083,14 @@ after_objective:
         basePos = ped->m_matrix.pos + ped->m_vecFrictionMoveSpeed * CTimer::GetTimeStep();
         collisionPos = basePos;
         collisionPos.z += 0.5f;
-        if (FUN_00197908(0.4f, &collisionPos, 0, 1, 0, 0, 0, 0, 0) != 0) {
+        if (CWorld_TestSphereAgainstWorld(0.4f, &collisionPos, 0, 1, 0, 0, 0, 0, 0) != 0) {
             hitWorld = true;
         }
     }
     if (!hitWorld) {
         collisionPos = basePos;
         collisionPos.z += 0.8f;
-        if (FUN_00197908(0.4f, &collisionPos, 0, 1, 0, 0, 0, 0, 0) != 0) {
+        if (CWorld_TestSphereAgainstWorld(0.4f, &collisionPos, 0, 1, 0, 0, 0, 0, 0) != 0) {
             hitWorld = true;
         }
     }
@@ -4115,7 +4115,7 @@ after_objective:
     } else {
         CVectorPad highPos = ped->m_matrix.pos;
         highPos.z += 1.3f;
-        if (FUN_00197908(0.6f, &highPos, 0, 1, 0, 0, 0, 0, 0) == 0) {
+        if (CWorld_TestSphereAgainstWorld(0.6f, &highPos, 0, 1, 0, 0, 0, 0, 0) == 0) {
             CVectorPad newPos = ped->m_matrix.pos;
             newPos.z += 0.5f;
             ped->SetPosn(newPos.x, newPos.y, newPos.z);

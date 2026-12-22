@@ -175,7 +175,7 @@ extern "C" {
     void FUN_00200440(void* ped);
 
     extern CVector D_006F4500;
-    extern void* D_0048917C;
+    extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     extern void* TheHud __asm__("D_0048F374");
@@ -237,18 +237,18 @@ extern "C" {
     u8 FUN_00200148(void* ped, s32 weaponType);
     void FormatString(void* dst, void* fmt, ...) __asm__("FUN_0045f378");
     void FUN_00174a90(void* ped, s32 arg);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_0040e1d0(f32, f32, f32, f32, s32, CVectorPad*, CVectorPad*, s32, s32);
     s32 FUN_0039fc48(CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 arg5);
     void FUN_001a7660(void* src, void* dst);
-    void FUN_003f4000(s32 arg);
+    void Font_SetStyle(s32 arg) __asm__("FUN_003f4000");
     void FUN_003f3c30(void);
     void FUN_003f41e0(s32 arg);
-    void FUN_00470e40(u8* col, u8 r, u8 g, u8 b, u8 a);
-    void FUN_003f4020(u8* col);
+    void RGBA_Make(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
+    void Font_SetColor(u8* col) __asm__("FUN_003f4020");
     void FUN_003f3d10(void* str, s32 x, s32 y);
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* a, CVectorPad* b, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
-    s32 FUN_00197908(f32 radius, CVectorPad* pos, s32, s32, s32, s32, s32, s32, s32);
+    s32 CWorld_TestSphereAgainstWorld(f32 radius, CVectorPad* pos, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
     void FUN_003af508(void* text, s32 time, s32 flag);
     void FUN_002394c0(void* ped, s32 time);
     void FUN_003289c8(void* msg, u32, void* arg3, s32 arg4);
@@ -1076,7 +1076,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
         return;
     }
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (gGameState->m_bRunning != 0) {
         return;
@@ -1164,7 +1164,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
                          (u8)(s32)((f32)col.g * 0.45f),
                          (u8)(s32)((f32)col.b * 0.45f), 0xFF, &pos, 7, 0);
             FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
-                         D_0048917C, &pos, 0,
+                         gpShadowExplosionTex, &pos, 0,
                          (u8)(s32)((f32)col.r * 0.3f),
                          (u8)(s32)((f32)col.g * 0.3f),
                          (u8)(s32)((f32)col.b * 0.3f));
@@ -1190,7 +1190,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
                          (u8)(s32)((f32)col.b * 0.55f), 0xFF, &pos, 7, 0);
             if (!corona1) {
                 FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
-                             D_0048917C, &pos, 0,
+                             gpShadowExplosionTex, &pos, 0,
                              (u8)(s32)((f32)col.r * 0.25f),
                              (u8)(s32)((f32)col.g * 0.25f),
                              (u8)(s32)((f32)col.b * 0.25f));
@@ -1390,7 +1390,7 @@ void CPickups_DoCollectableEffects(CEntity* entity) {
     if (dist < 14.0f) {
         f32 s = GameSin(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x7FF) * 0.0030664064f);
         u8 intensity = static_cast<u8>(static_cast<s32>((s * 0.5f + 0.5f) * (14.0f - dist) * 0.071428575f * 255.0f));
-        FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, D_0048917C, &pos, 0, intensity, intensity, intensity);
+        FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, gpShadowExplosionTex, &pos, 0, intensity, intensity, intensity);
         FUN_0027dd10(-0.6f, 40.0f, 0, 1.5f, entity, intensity, intensity, intensity, 0xFF, &pos, 5, 0);
     }
     f32 angle = static_cast<f32>(m_snTimeInMilliseconds & 0xFFF) * 0.0015283204f;
@@ -1410,7 +1410,7 @@ void CPickups_DoMoneyEffects(CEntity* entity) {
     if (dist < 20.0f) {
         f32 s = GameSin(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x3FF) * 0.0061328127f);
         u8 intensity = static_cast<u8>(static_cast<s32>((s * 0.2f + 0.3f) * (20.0f - dist) * 0.05f * 64.0f));
-        FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, D_0048917C, &pos, 0, 0, intensity, 0);
+        FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, gpShadowExplosionTex, &pos, 0, 0, intensity, 0);
         FUN_0027dd10(-0.4f, 40.0f, 0, 1.5f, entity, 0, intensity, 0, 0xFF, &pos, 7, 0);
     }
     f32 angle = static_cast<f32>(m_snTimeInMilliseconds & 0x7FF) * 0.0030566407f;
@@ -1466,11 +1466,11 @@ void CPickups_RenderPickUpText(void) {
             }
         }
         if (text != NULL) {
-            FUN_003f4000(1);
+            Font_SetStyle(1);
             FUN_003f3c30();
             FUN_003f41e0(2);
-            FUN_00470e40(color, D_0072D448[i].r, D_0072D448[i].g, D_0072D448[i].b, D_0072D448[i].a);
-            FUN_003f4020(color);
+            RGBA_Make(color, D_0072D448[i].r, D_0072D448[i].g, D_0072D448[i].b, D_0072D448[i].a);
+            Font_SetColor(color);
             FUN_003f3d10(text, static_cast<s32>(D_0072D448[i].x), static_cast<s32>(D_0072D448[i].y));
         }
     }
@@ -1642,7 +1642,7 @@ void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) {
                         testPos.y = y;
                         testPos.z = z;
                         testPos.pad = ped->m_matrix.pos.pad;
-                        if (fallback || FUN_00197908(1.2f, &testPos, 0, 0, 1, 0, 0, 0, 0) == 0) {
+                        if (fallback || CWorld_TestSphereAgainstWorld(1.2f, &testPos, 0, 0, 1, 0, 0, 0, 0) == 0) {
                             *outX = x;
                             *outY = y;
                             *outZ = z;

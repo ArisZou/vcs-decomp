@@ -8,14 +8,14 @@ extern const char* D_00489F38[];
 extern const char D_004B4830[];
 extern const char D_004B4838[];
 
-void FUN_0017a818(f32, f32, f32, f32, void*);
+void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 void FreeMemory(void*) __asm__("FUN_002bd1a8");
 void* FUN_00387ad0(void*, char*);
 void* FUN_00387e40(void*, void*);
 void* FUN_003e29f8(void*, s32, s32);
 void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
-void FUN_003f4000(u16);
+void Font_SetStyle(u16) __asm__("FUN_003f4000");
 void* FUN_003f4040(void);
 void FUN_003f41e0(u32);
 void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
@@ -27,8 +27,8 @@ void* FUN_0045cebc(void*, const void*, s32);
 s32 FUN_0045d680(const char*);
 void FormatString(void*, const char*, s32) __asm__("FUN_0045f378");
 u8 FUN_004605f0(void*);
-void* FUN_0046fc98(s32);
-void FUN_0046fcf0(void*);
+void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
+void StlPoolFree(void*) __asm__("FUN_0046fcf0");
 void FUN_00470f88(void*);
 void FUN_00471070(void*, void*, void*);
 void FUN_004710f8(void*, void*);
@@ -40,7 +40,7 @@ void FUN_00473238(f32, f32, f32, f32, void*);
 static inline void FXString_Free(FXString* str) {
     if (str->m_pBegin != NULL) {
         if ((u32)(str->m_pCap - str->m_pBegin) < 0x101) {
-            FUN_0046fcf0(str->m_pBegin);
+            StlPoolFree(str->m_pBegin);
         } else {
             FreeMemory(str->m_pBegin);
         }
@@ -52,7 +52,7 @@ static inline char* FXString_Alloc(u32 size) {
         return NULL;
     }
     if (size < 0x101) {
-        return (char*)FUN_0046fc98((s32)size);
+        return (char*)StlPoolAlloc((s32)size);
     }
     return (char*)AllocMemory((s32)size);
 }
@@ -63,10 +63,10 @@ static inline char* FXString_Alloc(u32 size) {
 void FUN_002f0b20(CFrontendXtraWidget* self) {
     FXString str;
     FUN_004710f8(&str, &self->m_pItemsBegin[self->m_nSelected]);
-    FUN_003f4000(self->m_nUnk68);
+    Font_SetStyle(self->m_nUnk68);
     FUN_003f41e0(1 << (self->m_nFlagMask & 0x1F));
     f32 rect[4];
-    FUN_0017a818((f32)self->m_x, (f32)self->m_y,
+    Rect_Set((f32)self->m_x, (f32)self->m_y,
                  (f32)self->m_x + (f32)self->m_w,
                  (f32)self->m_y + (f32)self->m_h, rect);
     u8* rawCol = (u8*)FUN_003f4040();
@@ -245,7 +245,7 @@ s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
                     if (self->m_pItemsBegin != NULL) {
                         u32 oldBytes = (u32)(self->m_pItemsCap - self->m_pItemsBegin) * sizeof(FXString);
                         if (oldBytes < 0x101) {
-                            FUN_0046fcf0(self->m_pItemsBegin);
+                            StlPoolFree(self->m_pItemsBegin);
                         } else {
                             FreeMemory(self->m_pItemsBegin);
                         }

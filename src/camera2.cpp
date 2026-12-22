@@ -55,7 +55,7 @@ extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern f32 D_004CD12C;
 extern f32 D_004CD130;
-extern u32 D_004CD184;
+extern u32 CWorld_pIgnoreEntity __asm__("D_004CD184");
 extern s32 D_00481CF8;
 extern u32 ms_modelInfoPtrs __asm__("D_00486518");
 extern f32 D_00487484;
@@ -274,12 +274,12 @@ void* FUN_0018f3f0(void*);
 void* FUN_0018f440(void*);
 f32 FUN_0018f448(void*);
 s32 CWorld_GetIsLineOfSightClear(void*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
-s32 FUN_001908c0(void*, void*, void*, void*, s32, s32, s32, s32);
+s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
 s32 FUN_001921a0(f32, void*, void*, void*, s32, s32, s32, s32, s32);
 f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
 f32 FUN_00196898(f32, f32, f32, s32*);
 void FUN_00194858(f32, const CVector*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
-s32 FUN_00197908(f32, void*, s32, s32, s32, s32, s32, s32, s32);
+s32 CWorld_TestSphereAgainstWorld(f32, void*, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
 void InitCMBlur(CMBlur* blur) __asm__("FUN_001abaa8");
 void FUN_001ace40(void*, void*);
 void FUN_001ad5c8(void*, void*);
@@ -322,7 +322,7 @@ void FUN_0037dda0(void*, void*, s16, s16, s32);
 s32 FUN_0037e210(void*, s32);
 void InitPlaceableBase(CCamera* camera) __asm__("FUN_003a6070");
 void FUN_003cba50(s32);
-s32 FUN_003e6938(void);
+s32 GetVehicleAppearance(void) __asm__("FUN_003e6938");
 s32 FUN_003e9930(CVehicle*, CPed*);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
@@ -358,7 +358,7 @@ s32 CheckObbeCamFrame(f32 t, CCam* cam, s32 mode, CVectorPad* camPos, CVectorPad
 } // extern "C"
 
 static inline void SetIgnoredCollisionEntity(CEntity* entity) {
-    D_004CD184 = reinterpret_cast<u32>(entity);
+    CWorld_pIgnoreEntity = reinterpret_cast<u32>(entity);
 }
 
 #ifdef NON_MATCHING
@@ -3244,12 +3244,12 @@ s32 Process_ObbeCamFixed(CCam* cam) {
             data.m_vecCandidatePosA.x += s2 * data.m_fLateralOffset * right.x;
 
             CVectorPad testPos = data.m_vecCandidatePosB;
-            if (FUN_00197908(data.m_fCandidateRadius, &testPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
+            if (CWorld_TestSphereAgainstWorld(data.m_fCandidateRadius, &testPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
                 CColPoint colPoint;
                 CEntity* hitEntity;
-                s32 hit = FUN_001908c0(&pos, &data.m_vecCandidatePosB, &colPoint, &hitEntity,
+                s32 hit = CWorld_ProcessLineOfSight(&pos, &data.m_vecCandidatePosB, &colPoint, &hitEntity,
                                        1, 1, 0, 0);
-                D_004CD184 = 0;
+                CWorld_pIgnoreEntity = 0;
                 if (hit != 1) {
                     found = 1;
                     break;
@@ -3315,7 +3315,7 @@ s32 Process_ObbeCamFixed(CCam* cam) {
 
     f32 roll = t * data.m_fRollSpeed;
     if (data.m_bRecoveryActive == 0 &&
-        FUN_00197908(D_00489088, &prevPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
+        CWorld_TestSphereAgainstWorld(D_00489088, &prevPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
         // No recovery needed.
     } else {
         if (D_006F4420 == 0) {
@@ -3343,8 +3343,8 @@ s32 Process_ObbeCamFixed(CCam* cam) {
     if (data.m_bStopped == 0) {
         CColPoint colPoint;
         CEntity* hitEntity;
-        s32 hit = FUN_001908c0(&pos, &prevPos, &colPoint, &hitEntity, 1, 1, 0, 0);
-        D_004CD184 = 0;
+        s32 hit = CWorld_ProcessLineOfSight(&pos, &prevPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        CWorld_pIgnoreEntity = 0;
         if (hit == 1) {
             data.m_bCollisionDetected = 1;
             if (data.m_bFovBlendActive == 0) {
@@ -3570,9 +3570,9 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
     {
         u8 col[64];
         u8 entTmp[16];
-        D_004CD184 = (u32)ent1;
-        s32 hit = FUN_001908c0(&pos, &prevPos, col, entTmp, 1, 1, 0, 0);
-        D_004CD184 = 0;
+        CWorld_pIgnoreEntity = (u32)ent1;
+        s32 hit = CWorld_ProcessLineOfSight(&pos, &prevPos, col, entTmp, 1, 1, 0, 0);
+        CWorld_pIgnoreEntity = 0;
         if (hit == 1) {
             D_006F4444--;
             if (D_006F4444 == -1) {
@@ -3804,9 +3804,9 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
 
     {
         u8 entTmp[16];
-        D_004CD184 = (u32)ent1;
-        s32 hit = FUN_001908c0(&pos, &prevPos, sweepPos, entTmp, 1, 1, 0, 0);
-        D_004CD184 = 0;
+        CWorld_pIgnoreEntity = (u32)ent1;
+        s32 hit = CWorld_ProcessLineOfSight(&pos, &prevPos, sweepPos, entTmp, 1, 1, 0, 0);
+        CWorld_pIgnoreEntity = 0;
         if (hit == 1) {
             D_006F4474--;
             if (D_006F4474 == -1) {
@@ -3879,9 +3879,9 @@ s32 Process_ObbeFlyBy(CCam* cam) {
             camPos.x += half + (D_004890EC - half) * RandFloat01();
             half = D_004890EC * 0.5f;
             camPos.y += half + (D_004890EC - half) * RandFloat01();
-            D_004CD184 = (u32)ent1;
-            blocked = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
-            D_004CD184 = 0;
+            CWorld_pIgnoreEntity = (u32)ent1;
+            blocked = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
+            CWorld_pIgnoreEntity = 0;
             if (blocked == 0) {
                 g_ObbeCamFlyByPos = colPoint.m_vecPosition;
                 g_ObbeCamFlyByPos.z += 2.0f;
@@ -3939,9 +3939,9 @@ s32 Process_ObbeFlyBy(CCam* cam) {
     {
         CColPoint colPoint;
         CEntity* hitEntity;
-        D_004CD184 = (u32)ent1;
-        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
-        D_004CD184 = 0;
+        CWorld_pIgnoreEntity = (u32)ent1;
+        s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        CWorld_pIgnoreEntity = 0;
         if (D_006F44A0 == 0) {
             D_006F44A0 = 1;
             D_006F449C = D_00489104;
@@ -4052,7 +4052,7 @@ s32 CheckObbeCam26(CCam* cam) {
 
         CColPoint colPoint;
         CEntity* hitEntity;
-        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
         if (hit != 0) {
             D_00489060[6] = 1;
@@ -4102,7 +4102,7 @@ s32 CheckObbeCam26(CCam* cam) {
         CColPoint colPoint;
         CEntity* hitEntity;
         SetIgnoredCollisionEntity(ent1);
-        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
         if (D_006F44AC == 0) {
             D_006F44AC = 1;
@@ -4173,7 +4173,7 @@ s32 CheckObbeCam27(CCam* cam) {
 
         CColPoint colPoint;
         CEntity* hitEntity;
-        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
         if (hit != 0) {
             D_00489060[7] = 1;
@@ -4223,7 +4223,7 @@ s32 CheckObbeCam27(CCam* cam) {
         CColPoint colPoint;
         CEntity* hitEntity;
         SetIgnoredCollisionEntity(ent1);
-        u32 los = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
+        u32 los = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
         SetIgnoredCollisionEntity(NULL);
         if (D_006F44BC == 0) {
             D_006F44BC = 1;
@@ -4294,7 +4294,7 @@ s32 CheckObbeCam28(CCam* cam) {
 
         CColPoint colPoint;
         CEntity* hitEntity;
-        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
         if (hit != 0) {
             D_00489060[8] = 1;
@@ -4318,7 +4318,7 @@ s32 CheckObbeCam28(CCam* cam) {
         CColPoint colPoint;
         CEntity* hitEntity;
         SetIgnoredCollisionEntity(ent1);
-        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
         if (D_006F44C4 == 0) {
             D_006F44C4 = 1;
@@ -4369,7 +4369,7 @@ s32 CheckObbeCamFrame(f32 t, CCam* cam, s32 mode, CVectorPad* camPos, CVectorPad
             SetIgnoredCollisionEntity(cam->CamTargetEntity);
             CColPoint colPoint;
             CEntity* hitEntity;
-            los = FUN_001908c0(targetPos, camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
+            los = CWorld_ProcessLineOfSight(targetPos, camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
             SetIgnoredCollisionEntity(NULL);
         }
         if (mode > 0x1C) {

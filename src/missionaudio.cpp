@@ -121,7 +121,7 @@ extern s32 D_0048F3D0;
 extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern s32 D_004CD118;
-extern s32 D_004CD11C;
+extern s32 m_CodePause __asm__("D_004CD11C");
 extern u32 D_004CD980[];
 
 extern void** D_0048D36C;
@@ -286,7 +286,7 @@ f32 FUN_00196778(f32 x, f32 y);
 s32 FUN_001c7138(void*, u32);
 s32 FUN_001c71b0(void*, u32);
 void FUN_001f2f40(void*);
-s32 FUN_001fd9e0(void*);
+s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
 void FUN_00206568(void*, s8);
 void FUN_002071a0(s32, void*, void*, s32, s32, s32, s32);
 void FUN_002097b8(void*);
@@ -302,7 +302,7 @@ void FUN_0025cc80(void);
 void FUN_00288440(void*);
 void FUN_00288c30(void*);
 s32 FUN_002af450(s32);
-void FUN_002bc9f8(void*, s32);
+void HeapFree(void*, s32) __asm__("FUN_002bc9f8");
 s32 FUN_002bd178(s32);
 void FUN_002e5e88(void*, s32, s32);
 void FUN_002e5f50(void*, s32);
@@ -1311,7 +1311,7 @@ s32 ScriptCmd_SetCharGoToCoord(u8* script) {
     f32 targetPos[3];
     CRunningScript_CollectParameters(script, script + 0x10, 6, ScriptParams);
     CPed* ped = (CPed*)FUN_00471788(ms_pPedPool, ScriptParams[0].i);
-    if (ped->m_nActionState != 16 && FUN_001fd9e0(ped) != 0 && ped->m_nActionState != 17) {
+    if (ped->m_nActionState != 16 && IsPedInControl(ped) != 0 && ped->m_nActionState != 17) {
         targetPos[0] = ScriptParams[1].f;
         targetPos[1] = ScriptParams[2].f;
         targetPos[2] = ScriptParams[3].f;
@@ -1419,7 +1419,7 @@ void ClearZoneBuildings(u32 zoneIndex) {
     if (slot->unk44 != 0) {
         FUN_00128ef8();
         FUN_002e5f50(&slot->unk44, 1);
-        FUN_002bc9f8(D_0051F420, slot->unk44);
+        HeapFree(D_0051F420, slot->unk44);
         slot->unk44 = 0;
     }
 }
@@ -1917,7 +1917,7 @@ s8 TriggerAudioChannel(SfxDriverState* driver, u32 channelIndex) __asm__("FUN_00
 s8 TriggerAudioChannel(SfxDriverState* driver, u32 channelIndex) {
     (void)driver;
     u8 idx = static_cast<u8>(channelIndex);
-    if (D_004CD11C != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2 && idx >= 2)) {
+    if (m_CodePause != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2 && idx >= 2)) {
         return 0;
     }
     return SendIopAudioRpcCommand(0xa0d00, (idx << 8) | 0xff);
@@ -1926,7 +1926,7 @@ s8 TriggerAudioChannel(SfxDriverState* driver, u32 channelIndex) {
 s8 FUN_0010de00(void* param_1, u32 param_2) {
     (void)param_1;
     u8 idx = (u8)param_2;
-    if (D_004CD11C != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2 && idx >= 2)) {
+    if (m_CodePause != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2 && idx >= 2)) {
         return 0;
     }
     return FUN_0010e970(0xa0d00, (idx << 8) | 0xff);
@@ -1952,7 +1952,7 @@ __asm__(".balign 8\n");
 s8 StartAudioChannel(SfxDriverState* driver, s32 channelIndex) __asm__("FUN_0010deb0");
 s8 StartAudioChannel(SfxDriverState* driver, s32 channelIndex) {
     (void)driver;
-    if (D_004CD11C != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2)) {
+    if (m_CodePause != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2)) {
         return 0;
     }
     return SendIopAudioRpcCommand(0xb0300, (channelIndex << 8) | 0xff);
@@ -1960,7 +1960,7 @@ s8 StartAudioChannel(SfxDriverState* driver, s32 channelIndex) {
 #else
 s8 FUN_0010deb0(void* param_1, s32 param_2) {
     (void)param_1;
-    if (D_004CD11C != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2)) {
+    if (m_CodePause != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2)) {
         return 0;
     }
     return FUN_0010e970(0xb0300, (param_2 << 8) | 0xff);

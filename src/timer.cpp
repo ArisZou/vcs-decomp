@@ -10,13 +10,13 @@ extern "C" {
     extern s32 D_00481CF8;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    extern s32 D_004CD11C;
+    extern s32 m_CodePause __asm__("D_004CD11C");
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern s8 D_004CD138;
     extern f32 D_004CD168;
     extern u32 D_004CD16C;
     extern f32 D_004CD174;
-    extern s32 D_004CD2AC;
+    extern s32 m_UserPause __asm__("D_004CD2AC");
     extern f32 D_004CD300;
     extern s32 D_004CD444;
     extern u32 D_004CD448;
@@ -242,7 +242,7 @@ void CTimer::StartUserPause(void) {
 }
 #else
 void FUN_002f4d58(void) {
-    D_004CD2AC = 1;
+    m_UserPause = 1;
 }
 #endif
 
@@ -252,7 +252,7 @@ void CTimer::EndUserPause(void) {
 }
 #else
 void FUN_002f4d68(void) {
-    D_004CD2AC = 0;
+    m_UserPause = 0;
 }
 #endif
 

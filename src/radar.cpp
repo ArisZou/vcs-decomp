@@ -225,8 +225,8 @@ void FUN_003e0820(s32, void*);
 void FUN_003e0b10(void*, void*, s32);
 void FUN_003f3c30(void);
 void FUN_003f3d10(void*, s32, s32);
-void FUN_003f4000(s32);
-void FUN_003f4020(void*);
+void Font_SetStyle(s32) __asm__("FUN_003f4000");
+void Font_SetColor(void*) __asm__("FUN_003f4020");
 void FUN_003f40b0(f32);
 void* FUN_003fb1a8(void*, const char*);
 void* CText_Construct(void*) __asm__("FUN_003fb340");
@@ -238,13 +238,13 @@ f32 GameSin(f32) __asm__("FUN_0044a2d0");
 f32 FUN_0044a448(f32);
 f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
 void FormatString(void*, const char*, ...) __asm__("FUN_0045f378");
-void* FUN_0046fc98(s32);
-void FUN_0046fcf0(void*, s32);
+void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
+void StlPoolFree(void*, s32) __asm__("FUN_0046fcf0");
 void FUN_0046ffb8(void);
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
-void FUN_00470e40(void*, u8, u8, u8, u8);
+void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void FUN_00470fa8(void);
-void FUN_00471a48(void);
+void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void* FUN_00471788(void*, s32);
 void* FUN_004717d0(void*, s32);
 void* FUN_00471818(void*, s32);
@@ -362,7 +362,7 @@ CRadar* CRadar_Construct(CRadar* radar) {
     radar->m_fMapCentreY = 0.0f;
     radar->m_fMapZoom = 0.0f;
     radar->m_pMapEntityList = NULL;
-    sRadarMapEntry* node = static_cast<sRadarMapEntry*>(FUN_0046fc98(sizeof(sRadarMapEntry)));
+    sRadarMapEntry* node = static_cast<sRadarMapEntry*>(StlPoolAlloc(sizeof(sRadarMapEntry)));
     node->m_pNext = node;
     node->m_pPrev = node;
     radar->m_pMapEntityList = node;
@@ -2377,7 +2377,7 @@ u32 CRadar_RemoveMapEntity(CRadar* radar, s8 type, u32 id) {
                     prev->m_pNext = nextEntry;
                     nextEntry->m_pPrev = prev;
                     if (entry != NULL) {
-                        FUN_0046fcf0(entry, 0xC);
+                        StlPoolFree(entry, 0xC);
                     }
                 }
                 entry = nextEntry;
@@ -2589,12 +2589,12 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         } else {
             FUN_003e00a8(hx + tol + 4.0f, triY1, boxX1, boxY1, boxX1, boxY2, boxX1, boxY2, &boxCol);
         }
-        FUN_003f4000(1);
+        Font_SetStyle(1);
         FUN_003f3c30();
         FUN_003f40b0(scale);
         CRGBA fontCol;
-        FUN_00470e40(&fontCol, (u8)textColor, (u8)(textColor >> 16), (u8)(textColor >> 8), (u8)(textColor >> 24));
-        FUN_003f4020(&fontCol);
+        RGBA_Make(&fontCol, (u8)textColor, (u8)(textColor >> 16), (u8)(textColor >> 8), (u8)(textColor >> 24));
+        Font_SetColor(&fontCol);
         if (D_0048F050 == NULL) { FUN_0046ffb8(); }
         CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(D_0048F050, hovered));
         u8 rank = D_0048F050->m_aSiteRank[site->m_nOwnerId];
@@ -2732,7 +2732,7 @@ void CRadar_InitialiseSpritePointers(s32 bInit, s32 spriteIndex) {
     if (spriteIndex == 0xFFFF && bInit != 0) {
         D_004D3D88[0] = NULL;
         #define SET_RADAR_SPRITE(i) \
-            if (gRadar == NULL) { FUN_00471a48(); } \
+            if (gRadar == NULL) { CRadar_Alloc(); } \
             D_004D3D88[(i) + 1] = &gRadar->m_RadarSprites[i]
         SET_RADAR_SPRITE(0);  SET_RADAR_SPRITE(1);  SET_RADAR_SPRITE(2);  SET_RADAR_SPRITE(3);
         SET_RADAR_SPRITE(4);  SET_RADAR_SPRITE(5);  SET_RADAR_SPRITE(6);  SET_RADAR_SPRITE(7);

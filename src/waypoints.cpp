@@ -39,8 +39,8 @@ s8 FUN_002a7120(f32, f32, void*, u32);
 s32 FUN_002a7560(void*, s32);
 void FUN_002a7658(void*, s32);
 u32 FUN_0010df48(void*, s32);
-void* FUN_0046fc98(u32);
-void FUN_0046fcf0(void*, u32);
+void* StlPoolAlloc(u32) __asm__("FUN_0046fc98");
+void StlPoolFree(void*, u32) __asm__("FUN_0046fcf0");
 void FUN_0046fd90(void*, void*);
 void FUN_0047b5a8(void*, void*, void*, void*);
 void* FUN_004766a8(void*);
@@ -63,7 +63,7 @@ void FUN_002719f8(s32);
 void CRunningScript_CollectParameters(void*, void*, s16, void*) __asm__("FUN_00254b90");
 s32 FUN_00254dc8(void*, u32);
 void CRunningScript_StoreParameters(void*, void*, s16) __asm__("FUN_00254f70");
-void FUN_00471a48(void);
+void CRadar_Alloc(void) __asm__("FUN_00471a48");
 s32 FUN_00110e78(void*, s32);
 void FUN_00111128(void*, f32);
 s32 FUN_00114f00(void*, s32, void*, s32, s32);
@@ -109,8 +109,8 @@ extern const char D_004B87A8[];
 extern const char D_004B87B8[];
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
-extern s32 D_004CD11C;
-extern s32 D_004CD2AC;
+extern s32 m_CodePause __asm__("D_004CD11C");
+extern s32 m_UserPause __asm__("D_004CD2AC");
 extern f32 WindClipped __asm__("D_004CD42C");
 extern u8 D_004CDA08[];
 extern CPickup D_004EA740[];
@@ -178,7 +178,7 @@ static inline f32 LoadFpuConst(f32 v) {
 
 static inline CRadar* GetRadar(void) {
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     return (CRadar*)gRadar;
 }
@@ -1217,7 +1217,7 @@ sWaypointManager* InitWaypointManager(sWaypointManager* mgr) {
     mgr->m_nNextId = 0;
     mgr->m_map.m_head = NULL;
 
-    sWaypointMapNode* head = reinterpret_cast<sWaypointMapNode*>(FUN_0046fc98(sizeof(sWaypointMapNode)));
+    sWaypointMapNode* head = reinterpret_cast<sWaypointMapNode*>(StlPoolAlloc(sizeof(sWaypointMapNode)));
     mgr->m_map.m_size = 0;
     mgr->m_map.m_head = head;
     mgr->m_map.m_unk0C = 0;
@@ -1432,7 +1432,7 @@ void RemoveWaypoint(sWaypointManager* mgr, s32 key) {
             sWaypointMapNode* head = map->m_head;
             void* node = FUN_00476eb8(toErase, &head->m_parent, &head->m_left, &head->m_right);
             if (node != NULL) {
-                FUN_0046fcf0(node, 0x1c);
+                StlPoolFree(node, 0x1c);
             }
             map->m_size--;
         }
@@ -1508,7 +1508,7 @@ void AddWaypointEntry(sWaypointManager* mgr, const sWaypointData* data, u16 id) 
         newBegin = NULL;
         newBytes = 0;
     } else if (newBytes < 0x101) {
-        newBegin = static_cast<sWaypointEntry**>(FUN_0046fc98(newBytes));
+        newBegin = static_cast<sWaypointEntry**>(StlPoolAlloc(newBytes));
     } else {
         newBegin = static_cast<sWaypointEntry**>(AllocMemory(newBytes));
     }
@@ -1528,7 +1528,7 @@ void AddWaypointEntry(sWaypointManager* mgr, const sWaypointData* data, u16 id) 
     if (oldBegin != NULL) {
         u32 oldBytes = (u32)((mgr->m_capEnd - oldBegin) * 4);
         if (oldBytes < 0x101) {
-            FUN_0046fcf0(oldBegin, oldBytes);
+            StlPoolFree(oldBegin, oldBytes);
         } else {
             FreeMemory(oldBegin);
         }
@@ -1606,7 +1606,7 @@ void FUN_00359ba0(void) {
 
 #ifdef NON_MATCHING
 void UpdateBoatWakes(f32 windAddUV, f32 angle) {
-    if (D_004CD2AC == 0 && D_004CD11C == 0) {
+    if (m_UserPause == 0 && m_CodePause == 0) {
         TextureWakeAddU -= windAddUV + GameSin(angle) * 0.0003f;
         TextureWakeAddV += windAddUV + GameCos(angle * 0.7f) * 0.0003f;
     }
@@ -2042,7 +2042,7 @@ s32 ScriptRemoveBlip(CRunningScript* script) {
 s32 FUN_0035b038(u8* param_1) {
     CRunningScript_CollectParameters(param_1, param_1 + 0x10, 1, ScriptParams);
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_001153b0(gRadar, ScriptParams[0]);
     return 0;
@@ -2058,7 +2058,7 @@ s32 ScriptClearAllBlips(void) {
 #else
 s32 FUN_0035b098(void) {
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_00115430(gRadar);
     return 0;
@@ -2372,7 +2372,7 @@ s32 FUN_0035bff0(u8* param_1) {
     CRunningScript_CollectParameters(param_1, param_1 + 0x10, 1, ScriptParams);
     f32 value = *(f32*)&ScriptParams[0];
     if (gRadar == NULL) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_00111128(gRadar, value);
     return 0;

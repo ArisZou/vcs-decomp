@@ -10,7 +10,7 @@ extern u32 D_004AA000;
 void FUN_002bd310(void*);
 void FUN_002801d8(void*);
 void FUN_00428170(void*);
-void FUN_00472cf8(void);
+void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void FUN_001e3888(s32, s32);
 void* GetMainHeap(void) __asm__("FUN_002bb658");
 void* FUN_002bc890(void*, u32, u32);
@@ -25,7 +25,7 @@ INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e2fe8);
 
 extern "C" s32 FUN_001e3068(void) {
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     FUN_00428170(gGameState);
     return 0;
@@ -35,7 +35,7 @@ INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e30a8);
 
 extern "C" s32 FUN_001e3168(void) {
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     FUN_002801d8(gGameState);
     return 0;

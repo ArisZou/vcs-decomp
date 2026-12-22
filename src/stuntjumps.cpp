@@ -178,11 +178,11 @@ extern "C" {
     extern const char D_004B0418[];
     extern u8 D_004CD030[];
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern s32 D_004CD11C;
+    extern s32 m_CodePause __asm__("D_004CD11C");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern s32 D_004CD2A0;
-    extern s32 D_004CD2AC;
+    extern s32 m_UserPause __asm__("D_004CD2AC");
     extern u8 D_004CD428;
     extern f32 D_004CD42C;
     extern u8 gPlayers[] __asm__("D_004E4910");
@@ -229,7 +229,7 @@ extern "C" {
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern f32 D_006FE980[];
     extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
-    extern u8 D_0070C650[];
+    extern u8 TempBufferRenderIndexList[] __asm__("D_0070C650");
     extern s32 D_0070CE50;
     extern s32 D_0070CE54;
     extern u16 D_0070EE70[];
@@ -273,7 +273,7 @@ extern "C" {
     u32 FUN_00179188(const char*, const char*);
     void FUN_001791a8(u32, void*, s32);
     void FUN_00179208(u32);
-    void FUN_0017a818(f32, f32, f32, f32, void*);
+    void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     f32 FUN_00196778(f32, f32);
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, void*) __asm__("FUN_001967f8");
@@ -322,7 +322,7 @@ extern "C" {
     void FUN_002af3f0(u32, s32);
     s32 FUN_002af658(u32);
     void* GetMainHeap(void) __asm__("FUN_002bb658");
-    void FUN_002bc9f8(void*, void*);
+    void HeapFree(void*, void*) __asm__("FUN_002bc9f8");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* FUN_002bd178(s32);
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
@@ -402,12 +402,12 @@ extern "C" {
     void FUN_003dff20(void*, void*, void*);
     void FUN_003e0b10(void*, void*, s32);
     void* FUN_003e68e0(s32);
-    s32 FUN_003e6938(void*);
+    s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void FUN_003f3c30(void);
     void FUN_003f3d10(u32, s32, s32);
     void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
-    void FUN_003f4000(s32);
-    void FUN_003f4020(void*);
+    void Font_SetStyle(s32) __asm__("FUN_003f4000");
+    void Font_SetColor(void*) __asm__("FUN_003f4020");
     f32* FUN_003f4040(void);
     void FUN_003f4050(void*);
     void FUN_003f40b0(f32);
@@ -467,14 +467,14 @@ extern "C" {
     void FormatString(void*, const char*, ...) __asm__("FUN_0045f378");
     void FUN_0046d4a8(void);
     void FUN_0046d4f8(void);
-    void* FUN_0046fc98(u32);
-    void FUN_0046fcf0(void*);
+    void* StlPoolAlloc(u32) __asm__("FUN_0046fc98");
+    void StlPoolFree(void*) __asm__("FUN_0046fcf0");
     void FUN_0046fe48(void*, const void*, s32);
-    void FUN_00470e40(void*, u8, u8, u8, u8);
+    void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void FUN_00470fa8(void);
     u32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_004719a8(const char*, ...);
-    void FUN_00471a48(void);
+    void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00474188(void*, const char*, s32, const void*, s32);
     u32 FUN_00478628(void*);
     void FUN_00478bf0(u32);
@@ -822,17 +822,17 @@ void DrawMapBackground(void* self) {
                  *reinterpret_cast<s32*>(page + 0x18), *reinterpret_cast<s32*>(page + 0x1c));
 
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_00111130(gRadar);
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     s32 radar = gRadar;
     *reinterpret_cast<u32*>(radar + 0x1adc) = *reinterpret_cast<u32*>(page + 0xe4);
     *reinterpret_cast<u32*>(radar + 0x1ae0) = *reinterpret_cast<u32*>(page + 0xe8);
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     *reinterpret_cast<u32*>(gRadar + 0x1ae4) = *reinterpret_cast<u32*>(page + 0xf0);
 
@@ -864,7 +864,7 @@ void DrawMapBackground(void* self) {
         }
         if (FUN_002af3e8(D_0048F3D0) != -1) {
             if (gRadar == 0) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             s32 radarPtr = gRadar;
             if (D_0048F3D0 == 0) {
@@ -890,13 +890,13 @@ void DrawMapBackground(void* self) {
             FUN_00175408(*reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
                          *reinterpret_cast<s32*>(page + 0x18), *reinterpret_cast<s32*>(page + 0x1c));
             if (gRadar == 0) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             FUN_00113418(gRadar);
         } else {
             s32 isActive = static_cast<u32>(*reinterpret_cast<s32*>(page + 0xec) + 0x4b0) <= D_00488280;
             if (gRadar == 0) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             FUN_00118360(*reinterpret_cast<f32*>(page + 0xf4), *reinterpret_cast<f32*>(page + 0xf8),
                          0.6f, gRadar,
@@ -915,7 +915,7 @@ void DrawMapBackground(void* self) {
     }
 
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_001112b8(gRadar);
     FUN_00317e20(D_006EDCA0, 0, 0);
@@ -970,7 +970,7 @@ static inline f32 MaxF(f32 a, f32 b) {
 
 static inline u32 GetRadar(void) {
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     return gRadar;
 }
@@ -1540,7 +1540,7 @@ void DrawPauseMapInfo(u8* page) {
     if (FUN_002af148(D_0048F3D0) != 0) {
         f32 boxHeight = 22.0f;
         if (gRadar == 0) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         u16 count = *reinterpret_cast<u16*>(gRadar + 0x268);
         f32 negHalfCount = -static_cast<f32>(count - 1) * 0.5f;
@@ -1549,13 +1549,13 @@ void DrawPauseMapInfo(u8* page) {
             boxHeight += 16.0f;
         }
 
-        FUN_003f4000(1);
+        Font_SetStyle(1);
         FUN_003f3c30();
         FUN_003f40b0(0.6f);
 
         u8* col = page + 0x50;
-        FUN_00470e40(color, col[0], col[1], col[2], col[3]);
-        FUN_003f4020(color);
+        RGBA_Make(color, col[0], col[1], col[2], col[3]);
+        Font_SetColor(color);
 
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
@@ -1566,7 +1566,7 @@ void DrawPauseMapInfo(u8* page) {
         s32 idx = 1;
         s32 colCount = 0;
 
-        FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, clipRect1);
+        Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, clipRect1);
         FUN_003f4308(legendTitle, 0, clipRect1, 1);
 
         s32 titleLines = static_cast<s32>(FUN_003f4138());
@@ -1580,17 +1580,17 @@ void DrawPauseMapInfo(u8* page) {
 
         while (true) {
             if (gRadar == 0) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             if (idx >= *reinterpret_cast<u16*>(gRadar + 0x268)) {
                 break;
             }
             if (gRadar == 0) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             s32 radarPtr = gRadar;
             if (gRadar == 0) {
-                FUN_00471a48();
+                CRadar_Alloc();
             }
             u64 iconEntry = *reinterpret_cast<u64*>(gRadar + idx * 8 + 0x0c);
             if (FUN_00112498(radarPtr, x, y, iconEntry) != 0) {
@@ -1610,7 +1610,7 @@ void DrawPauseMapInfo(u8* page) {
         }
 
         if (gRadar == 0) {
-            FUN_00471a48();
+            CRadar_Alloc();
         }
         ZeroMemory(reinterpret_cast<void*>(gRadar + 0x264), 0, 4);
 
@@ -1622,7 +1622,7 @@ void DrawPauseMapInfo(u8* page) {
     }
 
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     s32 viewLeft = *reinterpret_cast<s32*>(page + 0x10);
     s32 viewTop = *reinterpret_cast<s32*>(page + 0x14);
@@ -1636,7 +1636,7 @@ void DrawPauseMapInfo(u8* page) {
     FUN_00114978(gRadar, reinterpret_cast<f32*>(color), screenPos);
 
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_00114d80(1.0f, gRadar, outPos, reinterpret_cast<f32*>(color));
 
@@ -1658,7 +1658,7 @@ void DrawPauseMapInfo(u8* page) {
         FUN_001a76f8(textOut, Text_Get(gTextObject, D_004AFD70));
     }
 
-    FUN_003f4000(2);
+    Font_SetStyle(2);
     FUN_003f3c30();
     FUN_003f40b0(*reinterpret_cast<f32*>(page + 0x5c));
     FUN_003f41e0(1);
@@ -1667,7 +1667,7 @@ void DrawPauseMapInfo(u8* page) {
     f32 boxTop = static_cast<f32>(viewTop) + 20.0f;
     f32 boxRight = static_cast<f32>(viewLeft + viewRight) - 20.0f;
     f32 boxBottom = static_cast<f32>(viewTop + viewBottom);
-    FUN_0017a818(boxLeft, boxTop, boxRight, boxBottom, clipRect2);
+    Rect_Set(boxLeft, boxTop, boxRight, boxBottom, clipRect2);
 
     u8* fontCol = reinterpret_cast<u8*>(FUN_003f4040());
     u8* dstCol = reinterpret_cast<u8*>(screenPos);
@@ -1700,17 +1700,17 @@ void DrawPauseMapLegend(u8* page) {
     SetRGBA(bgColor, 100, 100, 100, 190);
     FUN_003e0b10(rect, bgColor, 1);
 
-    FUN_003f4000(1);
+    Font_SetStyle(1);
     FUN_003f3c30();
     FUN_003f40b0(0.6f);
 
     u8* col = page + 0x54;
-    FUN_00470e40(fontColor, col[0], col[1], col[2], col[3]);
-    FUN_003f4020(fontColor);
+    RGBA_Make(fontColor, col[0], col[1], col[2], col[3]);
+    Font_SetColor(fontColor);
 
     u8* titleCol = (page[0xdc] != 0) ? (page + 0x50) : (page + 0x54);
-    FUN_00470e40(fontColor, titleCol[0], titleCol[1], titleCol[2], titleCol[3]);
-    FUN_003f4020(fontColor);
+    RGBA_Make(fontColor, titleCol[0], titleCol[1], titleCol[2], titleCol[3]);
+    Font_SetColor(fontColor);
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
@@ -1748,8 +1748,8 @@ void DrawPauseMapLegend(u8* page) {
     s32 nextY = static_cast<s32>(static_cast<f32>(0x3b) + 16.0f);
     if (D_00488060 != 0) {
         u8* optCol = (page[0xdc] == 1) ? (page + 0x54) : (page + 0x50);
-        FUN_00470e40(fontColor, optCol[0], optCol[1], optCol[2], optCol[3]);
-        FUN_003f4020(fontColor);
+        RGBA_Make(fontColor, optCol[0], optCol[1], optCol[2], optCol[3]);
+        Font_SetColor(fontColor);
 
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
@@ -1881,7 +1881,7 @@ void InitialiseWaterLevel(void) {
         WaterEventCallback** newBegin = NULL;
         if (newCount != 0) {
             if (newBytes <= 0x100) {
-                newBegin = static_cast<WaterEventCallback**>(FUN_0046fc98(newBytes));
+                newBegin = static_cast<WaterEventCallback**>(StlPoolAlloc(newBytes));
             } else {
                 newBegin = static_cast<WaterEventCallback**>(AllocMemory(static_cast<s32>(newBytes)));
             }
@@ -1908,7 +1908,7 @@ void InitialiseWaterLevel(void) {
         if (listeners->begin != NULL) {
             u32 oldBytes = static_cast<u32>(listeners->capacity - listeners->begin) * sizeof(WaterEventCallback*);
             if (oldBytes <= 0x100) {
-                FUN_0046fcf0(listeners->begin);
+                StlPoolFree(listeners->begin);
             } else {
                 FreeMemory(listeners->begin);
             }
@@ -2092,7 +2092,7 @@ void UpdateWaterWaves(void) __asm__("FUN_0026f358");
 void UpdateWaterWaves(void) {
     f32 waveStep = D_004CD42C * 0.0005f + 0.0006f;
     f32 waveAngle = static_cast<f32>(m_snTimeInMilliseconds & 0xfff) * 0.0015339808f;
-    if (D_004CD2AC == 0 && D_004CD11C == 0) {
+    if (m_UserPause == 0 && m_CodePause == 0) {
         D_00487548 += waveStep;
         D_0048754C += waveStep;
         D_00487550 += waveStep * 1.1f + GameSin(waveAngle) * 0.0005f;
@@ -2959,7 +2959,7 @@ void FlushWaterRenderBatch(s32 flag) {
             FUN_00403848(1.0f, D_00487558, 1.0f, D_0048755C, state);
         }
         FUN_002f7090(state);
-        FUN_002fc2e8(3, D_0070C650, D_0070CE50);
+        FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
         FUN_002fc1f0();
         FUN_00403820(state, 2);
     }
@@ -3322,14 +3322,14 @@ void* OpenBufferedFile(const void* path, const char* mode) {
     FUN_0046fe48(&resolved, formatted.data, formatted.length);
     if (formatted.data != D_004CD030) {
         void* alloc = GetMainHeap();
-        FUN_002bc9f8(alloc, formatted.data);
+        HeapFree(alloc, formatted.data);
     }
 
     void* handle = FUN_002206f0(reinterpret_cast<const char*>(resolved.data));
     if (handle == 0) {
         if (resolved.data != D_004CD030) {
             void* alloc = GetMainHeap();
-            FUN_002bc9f8(alloc, resolved.data);
+            HeapFree(alloc, resolved.data);
         }
         return 0;
     }
@@ -3342,7 +3342,7 @@ void* OpenBufferedFile(const void* path, const char* mode) {
 
     if (resolved.data != D_004CD030) {
         void* alloc = GetMainHeap();
-        FUN_002bc9f8(alloc, resolved.data);
+        HeapFree(alloc, resolved.data);
     }
     return file;
 }
@@ -3814,10 +3814,10 @@ void RenderCredits(void) {
         D_004875B4 += 0x14;
     }
 
-    FUN_003f4000(1);
+    Font_SetStyle(1);
     FUN_003f3c30();
     FUN_003f41e0(2);
-    FUN_0017a818(40.0f, 0.0f, 440.0f, 272.0f, rect);
+    Rect_Set(40.0f, 0.0f, 440.0f, 272.0f, rect);
     FUN_003f4050(rect);
 
     CreditEntry* entries = reinterpret_cast<CreditEntry*>(D_00510450[0]);
@@ -3846,10 +3846,10 @@ u32 PrintCreditText(f32 scale, f32 scrollY, u32 text, u64 offsetY) {
     u8 col[16];
     f32 lineY = (static_cast<f32>(static_cast<u32>(offsetY)) + 498.0f) - scrollY;
     if (-206.0f < lineY && lineY < 398.0f) {
-        FUN_003f4000(1);
-        FUN_00470e40(col, 0xdc, 0xdc, 0xdc, 0xff);
+        Font_SetStyle(1);
+        RGBA_Make(col, 0xdc, 0xdc, 0xdc, 0xff);
         FUN_003f40b0(scale);
-        FUN_003f4020(col);
+        Font_SetColor(col);
         FUN_003f3d10(text, 0x132, static_cast<s32>(lineY - 1.0f));
         return 1;
     }
@@ -3887,10 +3887,10 @@ void BuildCreditsList(s32 startIdx) {
             FormatString(lineKey, D_004AFFC0, nextStart + 1, 1);
         }
 
-        FUN_003f4000(1);
+        Font_SetStyle(1);
         FUN_003f40b0(0.6f);
         u32 text = Text_Get(reinterpret_cast<u32>(GetCreditsBuffer()), lineKey);
-        FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, rect);
+        Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
         s32 numLines = FUN_003f4308(text, 0, rect, 1);
         f32 lineHeight = FUN_003f4138();
         s32 stepY = static_cast<s32>(static_cast<f32>(numLines) * lineHeight);
@@ -3916,7 +3916,7 @@ void BuildCreditsList(s32 startIdx) {
             u64* newBegin = NULL;
             if (newCount != 0) {
                 if (newBytes <= 0x100) {
-                    newBegin = static_cast<u64*>(FUN_0046fc98(newBytes));
+                    newBegin = static_cast<u64*>(StlPoolAlloc(newBytes));
                 } else {
                     newBegin = static_cast<u64*>(AllocMemory(static_cast<s32>(newBytes)));
                 }
@@ -3937,7 +3937,7 @@ void BuildCreditsList(s32 startIdx) {
             if (begin != NULL) {
                 u32 oldBytes = static_cast<u32>(cap - begin) * sizeof(u64);
                 if (oldBytes <= 0x100) {
-                    FUN_0046fcf0(begin);
+                    StlPoolFree(begin);
                 } else {
                     FreeMemory(begin);
                 }
@@ -4776,7 +4776,7 @@ void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) {
         CEntity_RegisterReference(*previewSlot, previewSlot);
     }
 
-    s32 type = FUN_003e6938(*previewSlot);
+    s32 type = GetVehicleAppearance(*previewSlot);
     if (type == 5 || type == 3) {
         FUN_0037dda0(TheCamera, entity, 0x12, 1, 1);
         FUN_0037c8e8(TheCamera, 0);

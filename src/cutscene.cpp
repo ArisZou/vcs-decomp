@@ -82,7 +82,7 @@ extern "C" {
     void FUN_003cb880(void);
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     u64 FUN_003cbdc8(s32 modelId);
-    void FUN_003cb900(s32 modelId, s32 flags, const char* msg);
+    void CStreaming_RequestModel(s32 modelId, s32 flags, const char* msg) __asm__("FUN_003cb900");
     void FUN_003cba50(s32 a);
     void FUN_003cbeb8(s32 modelId);
     void FUN_001ffe90(CPed* ped, s32 weapon, s32 ammo, s32 a);
@@ -580,7 +580,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                         }
                     } else {
                         mgr->m_pData->m_aModelIds[i] = modelId;
-                        FUN_003cb900(modelId, 0xe, D_004C8380);
+                        CStreaming_RequestModel(modelId, 0xe, D_004C8380);
                     }
                 } else if (mgr->m_pData->m_aModelIds[i] == CUTMODEL_REPEATED) {
                     mgr->m_pData->m_aModelIds[i] = mgr->m_pData->m_aModelIds[i - 1];
@@ -863,10 +863,10 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
             CWeaponInfo* weaponInfo = GetWeaponInfoForType(weaponType);
             s32 weaponModelId = weaponInfo->m_nModelId;
             u64 flags = FUN_003cbdc8(weaponModelId);
-            FUN_003cb900(weaponModelId, 1, NULL);
+            CStreaming_RequestModel(weaponModelId, 1, NULL);
             FUN_003cba50(0);
             if (GetWeaponInfoForType(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
-                FUN_003cb900(GetWeaponInfoForType(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2, 0, NULL);
+                CStreaming_RequestModel(GetWeaponInfoForType(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2, 0, NULL);
                 FUN_003cba50(0);
             }
             if (!(flags & 1)) {

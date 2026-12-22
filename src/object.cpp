@@ -21,7 +21,7 @@ extern "C" {
     void FUN_00346d08(void* self);
     void FUN_003470f0(void* self, s32 inChrg);
     void FUN_002be8d0(void* ptr);
-    void FUN_00471a48();
+    void CRadar_Alloc() __asm__("FUN_00471a48");
     s32 FUN_00472e20(CPool* pool, void* ptr);
     void FUN_001152e8(s32 audioMgr, s32 type, s32 idx);
     void FUN_001ceb00(void* modelInfo);
@@ -39,7 +39,7 @@ extern "C" {
     s32 FUN_00369450(f32 unk, void* waterData, CEntity* ent, CVector* outBuoyancyForce, CVector* outBuoyancyPoint);
     void FUN_00347d20(f32 fx, f32 fy, f32 fz, CPhysical* self);
     void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self);
-    f32 FUN_0044aa28(f32 base, f32 exp);
+    f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* force) __asm__("FUN_003562c0");
     u32 GetRandomNumber() __asm__("FUN_00408058");
     void FUN_00356288(f32 x, f32 y, f32 z, CPhysical* self);
@@ -198,7 +198,7 @@ CObject::~CObject() {
         m_pFire->Extinguish();
     }
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     FUN_001152e8(gRadar, 3, FUN_00472e20(ms_pObjectPool, this));
     if (m_nRefModelIndex != -1) {
@@ -352,7 +352,7 @@ void CObject::ProcessControl() {
         FUN_00347d20(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z, this);
         FUN_00347e78(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z,
                      buoyancyForce.x, buoyancyForce.y, buoyancyForce.z, this);
-        f32 damp = FUN_0044aa28(0.97f, ms_fTimeStep);
+        f32 damp = PowF(0.97f, ms_fTimeStep);
         CVectorPad friction;
         friction.x = m_vecFrictionMoveSpeed.x * damp;
         friction.y = m_vecFrictionMoveSpeed.y * damp;
@@ -388,7 +388,7 @@ void CObject::ProcessControl() {
         f32 speedSq = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                       m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
                       m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z;
-        f32 damp = FUN_0044aa28(1.0f - speedSq * 0.2f, ms_fTimeStep);
+        f32 damp = PowF(1.0f - speedSq * 0.2f, ms_fTimeStep);
         CVectorPad friction;
         friction.x = m_vecFrictionMoveSpeed.x * damp;
         friction.y = m_vecFrictionMoveSpeed.y * damp;
@@ -402,7 +402,7 @@ void CObject::ProcessControl() {
         if (vtable[0x14 / sizeof(IsVisibleFn)](this) == 0) {
             f32 xySpeed = sqrtf_inline(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                                        m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y);
-            f32 damp = FUN_0044aa28(0.95f, ms_fTimeStep);
+            f32 damp = PowF(0.95f, ms_fTimeStep);
             CVectorPad friction;
             friction.x = m_vecFrictionMoveSpeed.x * damp;
             friction.y = m_vecFrictionMoveSpeed.y * damp;

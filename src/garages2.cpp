@@ -119,7 +119,7 @@ extern "C" {
     void FUN_00178750(s32);
     s32 FUN_001787e8(s32, s32);
     void FUN_0017a2b0(void*, s32, s32, s32, s32, s32, void*, void*);
-    void FUN_0017a818(f32, f32, f32, f32, void*);
+    void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
     void FUN_00181ed8(void*);
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
@@ -152,14 +152,14 @@ extern "C" {
     void* FUN_001eec40(s32);
     void FUN_001eedf0(void*, s32);
     s32 FUN_001ef4c0(void*, void*, s32);
-    void FUN_001ef918(void*, s32);
+    void SetMoveState(void*, s32) __asm__("FUN_001ef918");
     void FUN_001ef928(void*, s32);
     void FUN_001eff60(void*);
     void FUN_001f0d68(void*, void*, s32, s32, s32);
     void FUN_001f0e48(void*);
     void FUN_001f13d0(void*);
     void FUN_001fa430(void*, void*);
-    s32 FUN_001fd9e0(void*);
+    s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void FUN_001ffc90(void*, s32);
     s32 FUN_001ffe90(void*, s32, s32, s32);
     void FUN_00200168(void*, s32);
@@ -188,7 +188,7 @@ extern "C" {
     void FUN_00218750(void*);
     void* FUN_00218b38(void*);
     void FUN_002190c0(void*, s32);
-    void FUN_00219340(void*, s32);
+    void SetPedState(void*, s32) __asm__("FUN_00219340");
     void FUN_00219418(void*, s32);
     u8* FUN_00219438(void*);
     void FUN_00219590(void*, s32);
@@ -312,7 +312,7 @@ extern "C" {
     void FUN_003e2ce8(s32, s32, s32, s32, s32);
     void FUN_003e3570(s32);
     void FUN_003e35d8(void);
-    s32 FUN_003e6938(void*);
+    s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void FUN_003e87c0(void*, void*);
     void FUN_003e8930(void*, void*, u8);
     void FUN_003e8ab8(void*, void*);
@@ -323,8 +323,8 @@ extern "C" {
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void FUN_003f3c30(void);
     void FUN_003f3d88(s32, s32, s32, void*, void*, s32);
-    void FUN_003f4000(s32);
-    void FUN_003f4020(void*);
+    void Font_SetStyle(s32) __asm__("FUN_003f4000");
+    void Font_SetColor(void*) __asm__("FUN_003f4020");
     void* FUN_003f4040(void);
     void FUN_003f4050(void*);
     void FUN_003f40b0(f32);
@@ -368,11 +368,11 @@ extern "C" {
     void FUN_004683e0(s32, s32);
     void FUN_0046a530(s32);
     void FUN_0046cb70(void);
-    void* FUN_0046fc98(u32);
-    void FUN_0046fcf0(void*);
+    void* StlPoolAlloc(u32) __asm__("FUN_0046fc98");
+    void StlPoolFree(void*) __asm__("FUN_0046fcf0");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_004701b8(s32*, void*);
-    void FUN_00470e40(void*, u8, u8, u8, u8);
+    void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void FUN_00470f88(void*);
     void FUN_00470fa8(void);
     void FUN_00471070(void*, s32, void*);
@@ -381,7 +381,7 @@ extern "C" {
     void* FUN_004717d0(s32*, s32);
     void* FUN_00471818(s32*, s32);
     void FUN_00472688(f32, f32, f32, void*);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00473dc8(const char*);
     u32 FUN_00478628(void*);
     s32 FUN_00478928(s32*, void*);
@@ -1123,7 +1123,7 @@ void CPointLights_RenderFogEffect(void) {
     const f32 halfMaxCamDist = 11.0f;
 
     if (gGameState == 0) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     CutsceneMgrState* cutsceneMgr = reinterpret_cast<CutsceneMgrState*>(gGameState);
     if (cutsceneMgr->isRunning != 0) {
@@ -1990,7 +1990,7 @@ void GaragesNode_Destroy(GaragesNode* node, s32 flags) {
         GaragesList* list = &node->lists[i];
         if (list->begin != 0) {
             if ((list->capacity - list->begin) < 0x101) {
-                FUN_0046fcf0((void*)list->begin);
+                StlPoolFree((void*)list->begin);
             } else {
                 FreeMemory((void*)list->begin);
             }
@@ -2000,7 +2000,7 @@ void GaragesNode_Destroy(GaragesNode* node, s32 flags) {
     u32 strBuf = labelVec[0];
     if (strBuf != 0) {
         if ((labelVec[3] - strBuf) < 0x101) {
-            FUN_0046fcf0((void*)strBuf);
+            StlPoolFree((void*)strBuf);
         } else {
             FreeMemory((void*)strBuf);
         }
@@ -2039,8 +2039,8 @@ void GaragesNode_RenderColored(GaragesNode* node) {
         FUN_00411d88((u8*)node);
         u32 color = node->unk54;
         u8 colBuf[16];
-        FUN_00470e40(colBuf, (u8)color, (u8)(color >> 8), (u8)(color >> 16), (u8)(color >> 24));
-        FUN_003f4020(colBuf);
+        RGBA_Make(colBuf, (u8)color, (u8)(color >> 8), (u8)(color >> 16), (u8)(color >> 24));
+        Font_SetColor(colBuf);
         FUN_00411f08((u8*)node);
     }
 }
@@ -2068,7 +2068,7 @@ s32 GaragesNode_AddListItem(GaragesNode* node, s32 listIndex, void* arg1, void* 
         u32 newCap = (cur + add) * 4;
         s32* newBuf = NULL;
         if (newCap != 0) {
-            newBuf = newCap < 0x101 ? (s32*)FUN_0046fc98(newCap) : (s32*)AllocMemory(newCap);
+            newBuf = newCap < 0x101 ? (s32*)StlPoolAlloc(newCap) : (s32*)AllocMemory(newCap);
         }
         s32* dst = newBuf;
         if (end != items) {
@@ -2078,7 +2078,7 @@ s32 GaragesNode_AddListItem(GaragesNode* node, s32 listIndex, void* arg1, void* 
         *dst++ = item;
         if (list->begin != 0) {
             if ((list->capacity - list->begin) < 0x101) {
-                FUN_0046fcf0((void*)list->begin);
+                StlPoolFree((void*)list->begin);
             } else {
                 FreeMemory((void*)list->begin);
             }
@@ -2184,7 +2184,7 @@ s32 FUN_00410a40(u8* param_1, s32 param_2) {
 static inline void FreeStr(u8* s[4]) {
     if (s[0] != NULL) {
         if ((u32)(s[2] - s[0]) < 0x101) {
-            FUN_0046fcf0(s[0]);
+            StlPoolFree(s[0]);
         } else {
             FreeMemory(s[0]);
         }
@@ -2204,7 +2204,7 @@ static inline void AssignCStr(u8* s[4], const char* cstr) {
             if ((u32)(s[2] - s[0]) - 1 < curLen + rem) {
                 u32 add = rem > curLen ? rem : curLen;
                 u32 cap = curLen + add + 1;
-                u8* nb = cap < 0x101 ? (u8*)FUN_0046fc98(cap) : (u8*)AllocMemory(cap);
+                u8* nb = cap < 0x101 ? (u8*)StlPoolAlloc(cap) : (u8*)AllocMemory(cap);
                 u8* dst = nb;
                 if (curLen != 0) {
                     dst = (u8*)FUN_0045cebc(nb, s[0], curLen) + curLen;
@@ -2409,17 +2409,17 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410ab0);
 #ifdef NON_MATCHING
 void GaragesNode_SetupFont(GaragesNode* node) __asm__("FUN_00411d88");
 void GaragesNode_SetupFont(GaragesNode* node) {
-    FUN_003f4000(node->unk68);
+    Font_SetStyle(node->unk68);
     FUN_003f3c30();
     u8 rect[16];
-    FUN_0017a818((f32)node->x, (f32)node->y,
+    Rect_Set((f32)node->x, (f32)node->y,
                  (f32)(node->x + node->w),
                  (f32)(node->y + node->h), rect);
     FUN_003f4050(rect);
     u32 c = node->color;
     u8 col[16];
-    FUN_00470e40(col, (u8)c, (u8)(c >> 8), (u8)(c >> 16), (u8)(c >> 24));
-    FUN_003f4020(col);
+    RGBA_Make(col, (u8)c, (u8)(c >> 8), (u8)(c >> 16), (u8)(c >> 24));
+    Font_SetColor(col);
     FUN_003f40b0(node->paramB);
     if (node->unk60 == 2) {
         FUN_003f41e0(4);
@@ -2473,12 +2473,12 @@ struct MenuTextNode {
 
 extern "C" void MenuTextNode_Draw(MenuTextNode* node) __asm__("FUN_00411f08");
 void MenuTextNode_Draw(MenuTextNode* node) {
-    FUN_003f4000(node->fontStyle);
+    Font_SetStyle(node->fontStyle);
     FUN_003f41e0(4);
     f32 x = (f32)(node->posX + node->offsetX);
     f32 y = (f32)(node->posY + node->offsetY);
     u8 rect[16];
-    FUN_0017a818(x - (f32)node->width, y, x, y + (f32)node->height, rect);
+    Rect_Set(x - (f32)node->width, y, x, y + (f32)node->height, rect);
     u8* currentColor = (u8*)FUN_003f4040();
     u8 color[4];
     color[0] = currentColor[0];
@@ -2494,12 +2494,12 @@ void MenuTextNode_Draw(MenuTextNode* node) {
 }
 #else
 void FUN_00411f08(u8* param_1) {
-    FUN_003f4000(*(u16*)(param_1 + 0x68));
+    Font_SetStyle(*(u16*)(param_1 + 0x68));
     FUN_003f41e0(4);
     f32 x = (f32)(*(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x48));
     f32 y = (f32)(*(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x4C));
     u8 rect[16];
-    FUN_0017a818(x - (f32)*(s32*)(param_1 + 0x18), y, x, y + (f32)*(s32*)(param_1 + 0x1C), rect);
+    Rect_Set(x - (f32)*(s32*)(param_1 + 0x18), y, x, y + (f32)*(s32*)(param_1 + 0x1C), rect);
     u8* pcol = (u8*)FUN_003f4040();
     u8 col[4];
     col[0] = pcol[0]; col[1] = pcol[1]; col[2] = pcol[2]; col[3] = pcol[3];
@@ -3151,7 +3151,7 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     FUN_002195d8(ped, vehicle);
     FUN_003f3918(vehicle, ped);
     FUN_00219cb8(ped, 1);
-    FUN_00219340(ped, CPed::PED_DRIVING);
+    SetPedState(ped, CPed::PED_DRIVING);
     vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
     if (vehicle->m_nVehicleClass != 1 && vehicle->m_nVehicleClass != 2) {
         vehicle->m_nLockState = 1;
@@ -3486,7 +3486,7 @@ s32 CreateCharInCar(u8* script) {
     }
     FUN_002195d8(ped, vehicle);
     FUN_00219cb8(ped, 1);
-    FUN_00219340(ped, CPed::PED_DRIVING);
+    SetPedState(ped, CPed::PED_DRIVING);
     ped->m_nFlags &= ~0x200ULL;
     FUN_0030aac8(ped, vehicle, 0);
     FUN_00412088(ped);
@@ -3874,7 +3874,7 @@ s32 ProcessCommand_GetRandomCharInArea(u8* script) {
         if (ped != NULL &&
             FUN_004701b8(ms_pPedPool, ped) != D_004CD3E0 &&
             *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x8F4) == 1 &&
-            FUN_001fd9e0(ped) != 0 &&
+            IsPedInControl(ped) != 0 &&
             (*reinterpret_cast<u64*>(reinterpret_cast<u8*>(ped) + 0x48) & 0x100000000ULL) == 0 &&
             static_cast<s64>(ped->m_nPedFlags0) >= 0 &&
             *reinterpret_cast<s32*>(reinterpret_cast<u8*>(ped) + 0x8CC) == 0 &&
@@ -3930,7 +3930,7 @@ s32 ScriptFindRandomCharInZone(u8* script) {
         if (ped != NULL &&
             FUN_004701b8(ms_pPedPool, ped) != D_004CD3E0 &&
             *reinterpret_cast<s32*>(pedBytes + 0x8F4) == CPed::RANDOM_CHAR &&
-            FUN_001fd9e0(ped) != 0 &&
+            IsPedInControl(ped) != 0 &&
             (ped->m_nFlags & kEntityFlag32) == 0 &&
             !ped->bFadeOut &&
             *reinterpret_cast<s32*>(pedBytes + 0x8CC) == 0 &&
@@ -4343,7 +4343,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
 
     FUN_0030ae08(pedRaw, 1);
     FUN_00219cb8(pedRaw, 0);
-    FUN_00219340(pedRaw, 1);
+    SetPedState(pedRaw, 1);
     FUN_002190c0(pedRaw, 0);
     FUN_002195d8(pedRaw, NULL);
     ped->entityFlags = (ped->entityFlags & ~0x200ULL) | 0x200ULL;
@@ -4359,7 +4359,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
 
     FUN_00219418(pedRaw, 0);
     FUN_001eff60(pedRaw);
-    FUN_001ef918(pedRaw, 0);
+    SetMoveState(pedRaw, 0);
 
     if (gAnimManager == 0) {
         CAnimManager_Alloc();
@@ -4612,7 +4612,7 @@ s32 FUN_00417888(u8* script) {
 s32 FUN_004178c8(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, FUN_001fd9e0(ped) != 0);
+    UpdateCompareFlag(script, IsPedInControl(ped) != 0);
     return 0;
 }
 #else
@@ -5014,7 +5014,7 @@ s32 Script_GetRandomCopInArea(u8* script) {
                          PARAM_F(6), PARAM_F(7), PARAM_F(8)) != 0 &&
             *reinterpret_cast<s32*>(pedBytes + 0x8F4) == CPed::RANDOM_CHAR) {
             const s32 pedState = *reinterpret_cast<s32*>(pedBytes + 0x8C4);
-            if (FUN_001fd9e0(pedBytes) != 0 || pedState == CPed::PED_DRIVING || pedState == 0x29) {
+            if (IsPedInControl(pedBytes) != 0 || pedState == CPed::PED_DRIVING || pedState == 0x29) {
                 CPed* ped = reinterpret_cast<CPed*>(pedBytes);
                 if ((*reinterpret_cast<u64*>(pedBytes + 0x48) & 0x100000000ULL) == 0 &&
                     *reinterpret_cast<s64*>(&ped->m_nPedFlags0) >= 0 &&
@@ -5082,7 +5082,7 @@ s32 ProcessCommand_IsCharInAnyCarState2(u8* script) {
     if (IsPedInVehicle(ped) != 0) {
         CVehicle* vehicle = ped->m_pMyVehicle;
         if (vehicle != NULL) {
-            result = (FUN_003e6938(vehicle) == 2);
+            result = (GetVehicleAppearance(vehicle) == 2);
         }
     }
     UpdateCompareFlag(script, result);
@@ -5608,7 +5608,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
     pos[3] = *(f32*)(vehicle + 0x3C);
     FUN_002195d8(ped, vehicle);
     FUN_00219cb8(ped, 1);
-    FUN_00219340(ped, CPed::PED_DRIVING);
+    SetPedState(ped, CPed::PED_DRIVING);
     FUN_0030aac8(ped, vehicle, 1);
     FUN_003f3918(vehicle, ped);
     *(u64*)(vehicle + 0x48) = (*(u64*)(vehicle + 0x48) & ~0x1F0ULL) | 0x30ULL;
@@ -5662,7 +5662,7 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     }
     FUN_002195d8(ped, vehicle);
     FUN_00219cb8(ped, 1);
-    FUN_00219340(ped, CPed::PED_DRIVING);
+    SetPedState(ped, CPed::PED_DRIVING);
     FUN_0030aac8(ped, vehicle, 0);
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
@@ -5784,8 +5784,8 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
             FUN_003021c0(ped);
         }
         FUN_00178750((s32)ped->m_pRwObject);
-        FUN_00219340(ped, 1);
-        FUN_001ef918(ped, 1);
+        SetPedState(ped, 1);
+        SetMoveState(ped, 1);
         FUN_002190c0(ped, 0);
         ped->bIsInTheAir = false;
         ped->bIsLanding = false;
@@ -5898,7 +5898,7 @@ s32 CommandGetRandomCharInAreaOffsetNoSave(u8* script) {
         if (ped != NULL &&
             FUN_004701b8(ms_pPedPool, ped) != D_004CD3E0 &&
             ped->CharCreatedBy == 1 &&
-            FUN_001fd9e0(ped) != 0 &&
+            IsPedInControl(ped) != 0 &&
             (ped->m_nFlags & kEntityFlagInVehicle) == 0 &&
             static_cast<s64>(ped->m_nPedFlags0) >= 0 &&
             ped->m_nWaitState == 0 &&
@@ -6287,7 +6287,7 @@ s32 ScriptGetRandomCharInCube(u8* script) {
         }
         if (ped != NULL &&
             ped->CharCreatedBy == CPed::RANDOM_CHAR &&
-            FUN_001fd9e0(ped) != 0 &&
+            IsPedInControl(ped) != 0 &&
             (ped->m_nFlags & 0x100000000ULL) == 0 &&
             (s64)ped->m_nPedFlags0 >= 0 &&
             (ped->m_nModelIndex == model1 || ped->m_nModelIndex == model2) &&

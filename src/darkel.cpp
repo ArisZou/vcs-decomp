@@ -85,7 +85,7 @@ extern "C" {
     u8 FUN_0031f3e0(s32 font);
     void FUN_001a7660(const char* src, u16* dst);
     void FUN_0017a818(f32 x1, f32 y1, f32 x2, f32 y2, void* rect);
-    s32 FUN_003e6938(void* veh);
+    s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     u8* FUN_00407120(s32 weaponType);
     void FUN_001ceb00(u8* model);
     void FUN_001ceb28(u8* model);

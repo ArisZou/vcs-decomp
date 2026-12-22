@@ -23,7 +23,7 @@ extern u16* D_0048A040;
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u8 D_004CD180;
-extern CEntity* D_004CD184;
+extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
 extern f32 D_004A5FDC;
 extern const char D_004A5F38[];
 
@@ -559,14 +559,14 @@ void UpdateProjectiles(void) {
                 CVectorPad pos = proj->m_matrix.pos;
                 u8 oldIgnore = D_004CD180;
                 D_004CD180 = 0;
-                D_004CD184 = proj;
+                CWorld_pIgnoreEntity = proj;
                 if (proj->m_bFlag20 ||
                     !CWorld_GetIsLineOfSightClear(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0) ||
                     FUN_002eb1b8(&pos, &proj->m_vecFrictionMoveSpeed) ||
                     FUN_0022f4b8(&pos)) {
                     RemoveProjectile(info, proj, 1);
                 }
-                D_004CD184 = NULL;
+                CWorld_pIgnoreEntity = NULL;
                 D_004CD180 = oldIgnore;
                 CVector newVel;
                 newVel.x = proj->m_vecFrictionMoveSpeed.x * 1.07f;
@@ -587,13 +587,13 @@ void UpdateProjectiles(void) {
                         check = true;
                     }
                 }
-                D_004CD184 = proj;
+                CWorld_pIgnoreEntity = proj;
                 if (check) {
                     if (proj->m_bFlag20 || !CWorld_GetIsLineOfSightClear(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0)) {
                         RemoveProjectile(info, proj, 1);
                     }
                 }
-                D_004CD184 = NULL;
+                CWorld_pIgnoreEntity = NULL;
             } else if (w == 14 || w == 15) {
                 if (proj->m_nLastWeaponDamaged != -1) {
                     RemoveProjectile(info, proj, 1);

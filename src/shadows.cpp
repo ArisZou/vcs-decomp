@@ -35,7 +35,7 @@ extern "C" {
     extern void* D_00489170;
     extern void* D_00489174;
     extern void* D_00489178;
-    extern void* D_0048917C;
+    extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern void* D_00489180;
     extern void* D_00489184;
     extern void* D_00489188;
@@ -124,7 +124,7 @@ extern "C" {
     extern u8 D_007169F0[];
 
     void FUN_0038b9c8(s16 idx);
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
@@ -137,7 +137,7 @@ extern "C" {
     f32 FUN_0038bcb8(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, void* list, CVectorPad* pos);
     f32 FUN_0038bef0(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, void* list, CVectorPad* pos);
     f32 FUN_0038c0e8(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, u8* entity, CVectorPad* pos);
-    s32 FUN_003e6938(void* veh);
+    s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
@@ -344,7 +344,7 @@ void FUN_003896f8(void) {
     D_00489170 = FUN_00346c80(D_004B95A0, 0);
     D_00489174 = FUN_00346c80(D_004B95B0, 0);
     D_00489178 = FUN_00346c80(D_004B95C0, 0);
-    D_0048917C = FUN_00346c80(D_004B95D0, 0);
+    gpShadowExplosionTex = FUN_00346c80(D_004B95D0, 0);
     D_00489180 = FUN_00346c80(D_004B95E0, 0);
     D_00489184 = FUN_00346c80(D_004B95F8, 0);
     D_00489188 = FUN_00346c80(D_004B9608, 0);
@@ -513,7 +513,7 @@ extern "C" void func_00389E88(u8 type, CVectorPad* pos, f32 frontX, f32 frontY, 
         break;
     case 3:
         shadowType = 2;
-        tex = D_0048917C;
+        tex = gpShadowExplosionTex;
         break;
     case 4:
         shadowType = 1;
@@ -588,7 +588,7 @@ void FUN_0038a118(f32* veh, s32 type) {
     f32 dy = pos.y - D_006F4504;
     f32 distSq = dx * dx + dy * dy;
     if (gGameState == NULL) {
-        FUN_00472cf8();
+        CGameState_Alloc();
     }
     if (*(s32*)(gGameState + 0x1C) != 0) {
         distSq /= (D_006F4CAC * D_006F4CAC * 4.0f);
@@ -756,7 +756,7 @@ void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle
     u16 camMode = D_006F4540[(u32)D_006F4520 * 0x138];
     if (camMode != 1 && camMode != 0x25) {
         if (gGameState == NULL) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (*(s32*)(gGameState + 0x1C) == 0) {
             bAlwaysDraw = (veh == FindPlayerVehicle());
@@ -1346,7 +1346,7 @@ void FUN_0038da70(CVector* lightDir, f32* frontX, f32* frontY, f32* sideX, f32* 
 void FUN_0038db58(void) {
     if (*(s16*)(gTimeCycle + 0x3306) != 0) {
         f32* veh = (f32*)FindPlayerVehicle();
-        if (veh != NULL && *(s16*)((u8*)veh + 0x56) != -0x3AF && FUN_003e6938(veh) != 2) {
+        if (veh != NULL && *(s16*)((u8*)veh + 0x56) != -0x3AF && GetVehicleAppearance(veh) != 2) {
             u32 state = *(u32*)(veh + 0xD5);
             if (state != 6 && state != 5 && state != 1 && state != 2 &&
                 (state != 4 || *(s32*)((u8*)FindPlayerPed() + 0x8C4) != 0x3A) &&

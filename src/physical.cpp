@@ -39,11 +39,11 @@ extern "C" {
     s32 FUN_00354dd8(CPhysical* self, CEntity* other);
     s32 FUN_003537e0(CPhysical* self, CEntity* other);
     CPhysical* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    s32 FUN_001908c0(void* start, void* end, void* colPoint, void* colEnt, s32 b, s32 v, s32 p, s32 o);
-    f32 FUN_0044aa28(f32 base, f32 exp);
+    s32 CWorld_ProcessLineOfSight(void* start, void* end, void* colPoint, void* colEnt, s32 b, s32 v, s32 p, s32 o) __asm__("FUN_001908c0");
+    f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     f32 FUN_0044a008(f32 x);
     s32 IsPedPlayer(CPhysical* self) __asm__("FUN_0020c310");
-    s32 FUN_003e6938(CPhysical* self);
+    s32 GetVehicleAppearance(CPhysical* self) __asm__("FUN_003e6938");
     s32 FUN_0034a220(CPhysical* self);
     s32 FUN_0034a2b8(CPhysical* self);
     void FUN_0043b558(CPhysical* self);
@@ -754,7 +754,7 @@ void CPhysical::ApplyAirResistance() {
     f32 airRes = m_fAirResistance;
     CVectorPad v;
     if (airRes > 0.1f) {
-        f32 f = FUN_0044aa28(airRes, ms_fTimeStep);
+        f32 f = PowF(airRes, ms_fTimeStep);
         v.x = f * m_vecFrictionMoveSpeed.x;
         v.y = f * m_vecFrictionMoveSpeed.y;
         v.z = f * m_vecFrictionMoveSpeed.z;
@@ -766,7 +766,7 @@ void CPhysical::ApplyAirResistance() {
         f32 speed = PhysSqrt(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                              m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
                              m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z);
-        f32 f = FUN_0044aa28(1.0f - airRes * speed, ms_fTimeStep);
+        f32 f = PowF(1.0f - airRes * speed, ms_fTimeStep);
         v.x = f * m_vecFrictionMoveSpeed.x;
         v.y = f * m_vecFrictionMoveSpeed.y;
         v.z = f * m_vecFrictionMoveSpeed.z;
@@ -1245,13 +1245,13 @@ void CPhysical::ProcessCollision() {
            (static_cast<CPhysical*>(static_cast<CPed*>(this)->m_pCurrentPhysSurface)->m_nPhysicalFlags &
             0xC00000000ULL) != 0x400000000ULL)) ||
          D_004CD2D5 != 0)) {
-        f32 damp = FUN_0044aa28(D_004887C4, ms_fTimeStep);
+        f32 damp = PowF(D_004887C4, ms_fTimeStep);
         CVectorPad dampedSpeed;
         dampedSpeed.x = damp * m_vecFrictionMoveSpeed.x;
         dampedSpeed.y = damp * m_vecFrictionMoveSpeed.y;
         dampedSpeed.z = damp * m_vecFrictionMoveSpeed.z;
         SetFrictionMoveSpeed(dampedSpeed);
-        f32 damp2 = FUN_0044aa28(D_004887C4, ms_fTimeStep);
+        f32 damp2 = PowF(D_004887C4, ms_fTimeStep);
         m_vecMoveSpeed.x *= damp2;
         m_vecMoveSpeed.y *= damp2;
         m_vecMoveSpeed.z *= damp2;

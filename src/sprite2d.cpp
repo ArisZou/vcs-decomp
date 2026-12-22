@@ -32,7 +32,7 @@ extern s32 D_004CD628;
 extern f32 D_004CD62C;
 extern u32 D_004CD630;
 extern RwIm2DVertex TempBufferRenderVertices[] __asm__("D_00709650");
-extern s16 D_0070C650[];
+extern s16 TempBufferRenderIndexList[] __asm__("D_0070C650");
 extern RwIm2DVertex D_0072A510[];
 
 extern "C" {
@@ -122,7 +122,7 @@ INCLUDE_ASM("asm/nonmatchings/sprite2d", func_003DFCE0);
 
 void FUN_003dfce8(CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
     FUN_003e0888(&TempBufferRenderVertices[D_004CD624], rect, col, col, col, col, u0, v0, u1, v1, u3, v3, u2, v2);
-    s16* pIndexList = &D_0070C650[D_004CD628];
+    s16* pIndexList = &TempBufferRenderIndexList[D_004CD628];
     pIndexList[0] = D_004CD624;
     pIndexList[1] = D_004CD624 + 1;
     pIndexList[2] = D_004CD624 + 2;
@@ -143,7 +143,7 @@ s32 FUN_003dfda0(void) {
 void FUN_003dfdd8(void) {
     if (D_004CD624 > 0) {
         RwRenderStateSet(7, 2);
-        FUN_002fbe68(3, TempBufferRenderVertices, D_004CD624, D_0070C650, D_004CD628);
+        FUN_002fbe68(3, TempBufferRenderVertices, D_004CD624, TempBufferRenderIndexList, D_004CD628);
         D_004CD624 = 0;
         D_004CD628 = 0;
     }

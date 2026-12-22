@@ -75,13 +75,13 @@ extern "C" {
 
     extern s32 D_0070CE50;
     extern s32 D_0070CE54;
-    extern u16 D_0070C650[];
+    extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern f32 D_00711710;
     extern f32 D_00711714;
     extern f32 D_00711718;
-    extern s32 D_004CD2AC;
-    extern s32 D_004CD11C;
+    extern s32 m_UserPause __asm__("D_004CD2AC");
+    extern s32 m_CodePause __asm__("D_004CD11C");
     extern tRainStreak D_00711740[];
     extern s32* D_004FE7B8;
 
@@ -91,7 +91,7 @@ extern "C" {
     s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     f32* FUN_0024a238(void);
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void FUN_00472cf8(void);
+    void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
@@ -357,7 +357,7 @@ void CWeather_Update(void) {
 
     if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && D_00489F7C == 0) {
         if (!gGameState) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (gGameState->m_bRunning == 0 && (m_FrameCounter & 7) == 0) {
             CPed* ped = FindPlayerPed();
@@ -372,7 +372,7 @@ void CWeather_Update(void) {
 
     if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && D_00489F7C == 0) {
         if (!gGameState) {
-            FUN_00472cf8();
+            CGameState_Alloc();
         }
         if (gGameState->m_bRunning == 0) {
             CWeather_AddBeastie();
@@ -591,18 +591,18 @@ void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unu
 
     s32 idx = D_0070CE50;
     s32 vtx = D_0070CE54;
-    D_0070C650[idx + 0] = vtx + 0;
-    D_0070C650[idx + 1] = vtx + 2;
-    D_0070C650[idx + 2] = vtx + 1;
-    D_0070C650[idx + 3] = vtx + 0;
-    D_0070C650[idx + 4] = vtx + 3;
-    D_0070C650[idx + 5] = vtx + 2;
-    D_0070C650[idx + 6] = vtx + 1;
-    D_0070C650[idx + 7] = vtx + 2;
-    D_0070C650[idx + 8] = vtx + 4;
-    D_0070C650[idx + 9] = vtx + 2;
-    D_0070C650[idx + 10] = vtx + 3;
-    D_0070C650[idx + 11] = vtx + 4;
+    TempBufferRenderIndexList[idx + 0] = vtx + 0;
+    TempBufferRenderIndexList[idx + 1] = vtx + 2;
+    TempBufferRenderIndexList[idx + 2] = vtx + 1;
+    TempBufferRenderIndexList[idx + 3] = vtx + 0;
+    TempBufferRenderIndexList[idx + 4] = vtx + 3;
+    TempBufferRenderIndexList[idx + 5] = vtx + 2;
+    TempBufferRenderIndexList[idx + 6] = vtx + 1;
+    TempBufferRenderIndexList[idx + 7] = vtx + 2;
+    TempBufferRenderIndexList[idx + 8] = vtx + 4;
+    TempBufferRenderIndexList[idx + 9] = vtx + 2;
+    TempBufferRenderIndexList[idx + 10] = vtx + 3;
+    TempBufferRenderIndexList[idx + 11] = vtx + 4;
 
     TempBufferRenderVertices[vtx + 0].r = 0;
     TempBufferRenderVertices[vtx + 0].g = 0;
@@ -662,7 +662,7 @@ void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unu
     u *= distCoeff;
     v *= distCoeff;
 
-    if (!D_004CD2AC && !D_004CD11C) {
+    if (!m_UserPause && !m_CodePause) {
         D_00711710 = 0.0f;
         D_00711714 = 0.0f;
         D_00711718 = 0.0f;
@@ -693,7 +693,7 @@ void CWeather_RenderRainStreaks(void) {
         return;
     }
     s32 baseIntensity = static_cast<s32>(255.0f * D_004CD144);
-    if (D_004CD11C != 0) {
+    if (m_CodePause != 0) {
         return;
     }
     baseIntensity = static_cast<s32>(
@@ -768,7 +768,7 @@ void CWeather_RenderRainStreaks(void) {
             streak.pos.y = cameraPos->y + TheCamera.m_matrix.up.y * 6.0f;
             streak.pos.z = cameraPos->z + TheCamera.m_matrix.up.z * 6.0f + 8.0f;
             if (!gGameState) {
-                FUN_00472cf8();
+                CGameState_Alloc();
             }
             if (gGameState->m_bRunning == 0) {
                 streak.pos.x += FUN_0024a238()[0] * 54.0f;
@@ -793,7 +793,7 @@ void CWeather_RenderRainStreaks(void) {
         RwRenderStateSet(10, 1);
         RwRenderStateSet(1, *D_004FE7B8);
         if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, NULL, 1)) {
-            FUN_002fc2e8(3, D_0070C650, D_0070CE50);
+            FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
             FUN_002fc1f0();
         }
         RwRenderStateSet(6, 1);

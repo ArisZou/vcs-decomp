@@ -20,7 +20,7 @@ extern "C" {
     extern u8 D_00490EA0[];
     extern u8 D_007094E8[];
 
-    void FUN_00471a48(void);
+    void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00117e28(void*, u32, u32);
     void FUN_00117e38(void*, u32, u32);
     void FUN_00331660(s32, s32);
@@ -64,7 +64,7 @@ extern "C" {
 
 static inline C3dMarkerData* GetMarkers() {
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     return (C3dMarkerData*)((u8*)gRadar + 0x280);
 }
@@ -226,7 +226,7 @@ extern "C" void* FUN_00330a38(void* self, void* arg) {
     FUN_0038e1f8(self);
     *(void**)((u8*)self + 0x84) = D_00490E40;
     if (gRadar == 0) {
-        FUN_00471a48();
+        CRadar_Alloc();
     }
     *(s32*)((u8*)self + 0x88) = FUN_00110e78(gRadar, arg);
     FUN_0038e350(self);
@@ -343,7 +343,7 @@ extern "C" void FUN_00331590(CScriptCommandParam* p) {
     u32 d = p->m_nParam0;
     u32 e = p->m_nParam1;
     if (gRadar == 0)
-        FUN_00471a48();
+        CRadar_Alloc();
     FUN_00117e28(gRadar, d, e);
 }
 
@@ -351,7 +351,7 @@ extern "C" void FUN_003315f8(CScriptCommandParam* p) {
     u32 d = p->m_nParam0;
     u32 e = p->m_nParam1;
     if (gRadar == 0)
-        FUN_00471a48();
+        CRadar_Alloc();
     FUN_00117e38(gRadar, d, e);
 }
 

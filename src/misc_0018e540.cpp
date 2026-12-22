@@ -14,7 +14,7 @@ void FUN_0018ea80(CInstanceList* self, int count);
 void FUN_0018eaf8(CInstanceList* self);
 void* GetMainHeap(void) __asm__("FUN_002bb658");
 void* FUN_002bc890(void* allocator, int size, int align);
-void FUN_002bc9f8(void* allocator, void* ptr);
+void HeapFree(void* allocator, void* ptr) __asm__("FUN_002bc9f8");
 void FUN_002805d0(CInstanceNode* node);
 void FUN_00281208(CInstanceNode* node);
 void FUN_00281288(CInstanceNode* dst, CInstanceNode* src);

@@ -369,7 +369,7 @@ extern "C" {
     void FUN_003c2b88(void*, s32);
     void FUN_003c3e58(void*);
     s32 FUN_003c42c0(void*);
-    s32 FUN_003e6938(void*);
+    s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void FUN_003e86d0(void*);
     void FUN_003e9568(void*, void*);
     void FUN_003e9e38(void*);
@@ -398,7 +398,7 @@ extern "C" {
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     f32 FUN_0044a8e8(f32, f32);
-    f32 FUN_0044aa28(f32, f32);
+    f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     void FUN_0045ce10(void*, const void*, u32);
     void FUN_0045e398(void*, const char*, ...);
@@ -2074,7 +2074,7 @@ void CBoat::PreRender() {
 
             m_fMovingSpeed += (D_004CD2A4 * 0.008f + 0.002f) * rot;
             f32 speed = m_fMovingSpeed;
-            f32 speedDecay = FUN_0044aa28(0.9985f, ms_fTimeStep);
+            f32 speedDecay = PowF(0.9985f, ms_fTimeStep);
             f32 speedDenom = speed * 500.0f;
             speedDenom = speed * speedDenom + 1.0f;
             m_fMovingSpeed = speed * (speedDecay * (1.0f / speedDenom));
@@ -3343,9 +3343,9 @@ void CBoat::ProcessControl() {
                         turnResZ = 0.99f;
                     }
                 }
-                f32 fx = FUN_0044aa28(turnResX, ms_fTimeStep);
-                f32 fy = FUN_0044aa28(boatHandling->m_vecTurnRes.y, ms_fTimeStep);
-                f32 fz = FUN_0044aa28(turnResZ, ms_fTimeStep);
+                f32 fx = PowF(turnResX, ms_fTimeStep);
+                f32 fy = PowF(boatHandling->m_vecTurnRes.y, ms_fTimeStep);
+                f32 fz = PowF(turnResZ, ms_fTimeStep);
                 CVectorPad turnSpeed = m_vecMoveSpeed;
                 f32 localX = m_matrix.right.x * turnSpeed.x +
                              m_matrix.right.y * turnSpeed.y +
@@ -3617,9 +3617,9 @@ void CBoat::ApplyWaterResistance() {
     }
 
     f32 halfTimeStep = ms_fTimeStep * 0.5f;
-    f32 fx = FUN_0044aa28(magic * factorX, halfTimeStep);
-    f32 fy = FUN_0044aa28(magic * boatHandling->m_vecMoveRes.y, halfTimeStep);
-    f32 fz = FUN_0044aa28(magic * factorZ, halfTimeStep);
+    f32 fx = PowF(magic * factorX, halfTimeStep);
+    f32 fy = PowF(magic * boatHandling->m_vecMoveRes.y, halfTimeStep);
+    f32 fz = PowF(magic * factorZ, halfTimeStep);
 
     f32 localX = DotProduct(m_matrix.right, m_vecFrictionMoveSpeed) * fx;
     f32 localY = DotProduct(m_matrix.up, m_vecFrictionMoveSpeed) * fy;

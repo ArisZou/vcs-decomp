@@ -39,12 +39,12 @@ extern "C" {
     void FUN_00329c68(void* ptr);
     void FUN_001865d8(void* ptr);
     void FUN_002ec618(void* ptr);
-    void* FUN_0046fc98(s32 size);
+    void* StlPoolAlloc(s32 size) __asm__("FUN_0046fc98");
     void FUN_002ec690(void* ptr, void* ped);
     void FUN_001eeca0(void* ped, s32 modelIndex);
     void FUN_003aa608(void* wanted);
     void FUN_0023ad28(void* ped, void* target);
-    void FUN_00219340(void* ped, s32 state);
+    void SetPedState(void* ped, s32 state) __asm__("FUN_00219340");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224e48(void* animMgr, void* name);
     void* FUN_0023a860(void* ped);
@@ -67,7 +67,7 @@ extern "C" {
     void FUN_001f0e48(void* ped);
     void FUN_002be8d0(void* ptr);
     void FUN_00178750(void* clump);
-    void FUN_001ef918(void* ped, s32 state);
+    void SetMoveState(void* ped, s32 state) __asm__("FUN_001ef918");
     void FUN_002190c0(void* ped, s32 unk);
     void* FUN_00131380(s32 size);
     void* FUN_00130f40(void* mem, s16 modelId, s32 unk);
@@ -89,7 +89,7 @@ extern "C" {
     void* FUN_002ed8e8(void* ptr);
     void FUN_00238078(void* ped);
     void FUN_00238bb0(void* ped);
-    void* FUN_00197908(f32 r, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+    void* CWorld_TestSphereAgainstWorld(f32 r, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00197908");
     void FUN_001ad5e0(f32 alpha, void* ptr);
     void FUN_001f4bf0(void* ped);
     void FUN_00230348(void* ped);
@@ -118,7 +118,7 @@ extern "C" {
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     s32 FUN_002a2e30(void* ptr);
     s32 FUN_0023ad18(void* ped);
-    s32 FUN_001fd9e0(void* ped);
+    s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");
     void* FUN_00218990(void* ped);
     s32 FUN_00204c40(void* ped);
     void FUN_00392f10(void* ped);
@@ -208,7 +208,7 @@ extern "C" {
     void FUN_002962d8(void* out, void* cam, void* ped);
     f32 FUN_0044a448(f32 x);
     f32 FUN_003690e0(f32 angle);
-    s32 FUN_001908c0(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4);
+    s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4) __asm__("FUN_001908c0");
     void DestroyRwMatrix(void* colPoint) __asm__("FUN_002c04c8");
     void FUN_00201ef0(void* ped);
     s32 FUN_002ceb08(void* weap);
@@ -237,7 +237,7 @@ extern "C" {
     s32 FUN_00286100(void* pad);
     void FUN_001d0198(CPed* ped, CObject* aimDummy, s32 flags);
     void FUN_00392e68(void* ped);
-    f32 FUN_0044aa28(f32 a, f32 b);
+    f32 PowF(f32 a, f32 b) __asm__("FUN_0044aa28");
     void FUN_001d0970(void* ped, void* target);
     s32 FUN_00286e30(void* pad);
     s32 FUN_002d7240(void* ped);
@@ -343,7 +343,7 @@ CPlayerPed* CPlayerPed::Construct(s32 modelIndex) {
     FUN_001865d8(data->m_aTask);
     FUN_002ec618(data->m_aSubB0);
     data->m_pListHead = NULL;
-    void** list = static_cast<void**>(FUN_0046fc98(0x24));
+    void** list = static_cast<void**>(StlPoolAlloc(0x24));
     list[0] = list;
     list[1] = list;
     data->m_pListHead = list;
@@ -768,7 +768,7 @@ void CPlayerPed::ProcessControl(void) {
         bTryingToReachDryLand = true;
     } else if (((m_nRandomSeed + CTimer::m_FrameCounter) & 0xF) == 0) {
         CVectorPad pos = m_matrix.pos;
-        CEntity* hit = static_cast<CEntity*>(FUN_00197908(7.0f, &pos, 0, 0, 1, 0, 0, 0, 0));
+        CEntity* hit = static_cast<CEntity*>(CWorld_TestSphereAgainstWorld(7.0f, &pos, 0, 0, 1, 0, 0, 0, 0));
         if (hit != NULL && static_cast<CVehicle*>(hit)->m_vehType == 1) {
             bTryingToReachDryLand = true;
         } else {
@@ -926,7 +926,7 @@ void CPlayerPed::ProcessControl(void) {
     }
 
     if (m_objective == 0) {
-        FUN_001ef918(this, 1);
+        SetMoveState(this, 1);
     }
     FUN_00237a00(this);
     if (m_nPedFlags0 & 0x2000ULL) {
@@ -960,7 +960,7 @@ void CPlayerPed::ProcessControl(void) {
             if ((weaponType == 0x18 || weaponType == 0x19 ||
                  weaponType == 0x1A || weaponType == 0x1B) &&
                 (m_nPedFlags2 & 8)) {
-                FUN_00219340(this, 0x32);
+                SetPedState(this, 0x32);
                 StartFreeAim();
                 m_nPlayerFlagsCC8 &= ~0x10000000000000ULL;
             }
@@ -999,7 +999,7 @@ void CPlayerPed::ProcessControl(void) {
             }
         }
         if (m_nPedState != 0x32) {
-            if (FUN_001fd9e0(this) == 0) break;
+            if (IsPedInControl(this) == 0) break;
             if (m_nPedState == 0x24) goto after_switch;
         }
         if (pad != NULL) {
@@ -1030,7 +1030,7 @@ void CPlayerPed::ProcessControl(void) {
         SetRealMoveAnim();
         if (FUN_00204c40(this) != 0) {
             FUN_00392f10(this);
-            FUN_001ef918(this, 1);
+            SetMoveState(this, 1);
         }
     }
         goto after_switch;
@@ -1041,7 +1041,7 @@ void CPlayerPed::ProcessControl(void) {
         } else {
             if (pad != NULL) PlayerControlM16(pad);
         }
-        if (FUN_001fd9e0(this) != 0) {
+        if (IsPedInControl(this) != 0) {
             if (pad != NULL) {
                 ProcessPlayerWeapon(pad);
                 goto after_switch;
@@ -1323,7 +1323,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         bool bTired = false;
                         if (stamina < 0.0f && !bIsAimingGun) {
                             CVectorPad pos = m_matrix.pos;
-                            if (FUN_00197908(0.5f, &pos, 0, 1, 0, 0, 0, 0, 0) == NULL &&
+                            if (CWorld_TestSphereAgainstWorld(0.5f, &pos, 0, 1, 0, 0, 0, 0, 0) == NULL &&
                                 !m_bIsInWater) {
                                 bTired = (m_nPedState != 0x11);
                             }
@@ -1350,7 +1350,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         bool bTired = false;
                         if (stamina < 0.0f && !bIsAimingGun && idleAssoc->m_nAnimId != 0xC) {
                             CVectorPad pos = m_matrix.pos;
-                            if (FUN_00197908(0.5f, &pos, 0, 1, 0, 0, 0, 0, 0) == NULL &&
+                            if (CWorld_TestSphereAgainstWorld(0.5f, &pos, 0, 1, 0, 0, 0, 0, 0) == NULL &&
                                 !m_bIsInWater) {
                                 bTired = true;
                             }
@@ -1368,7 +1368,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         }
                     }
                 after_idle:
-                    FUN_001ef918(this, 1);
+                    SetMoveState(this, 1);
                     if (runStopAssoc != NULL && runStopAssoc->m_fBlendDelta == 0.0f &&
                         runStopAssoc->m_fBlendAmount == 1.0f &&
                         idleAssoc != NULL && idleAssoc->m_fBlendAmount == 0.0f &&
@@ -1396,7 +1396,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                 bool bTired = false;
                 if (m_fBreath < 0.0f && !bIsAimingGun) {
                     CVectorPad pos = m_matrix.pos;
-                    if (FUN_00197908(0.5f, &pos, 0, 1, 0, 0, 0, 0, 0) == NULL &&
+                    if (CWorld_TestSphereAgainstWorld(0.5f, &pos, 0, 1, 0, 0, 0, 0, 0) == NULL &&
                         !m_bIsInWater) {
                         bTired = true;
                     }
@@ -1439,7 +1439,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                 FUN_0018e610(sprintAssoc, 3);
                 sprintAssoc = NULL;
             }
-            FUN_001ef918(this, 2);
+            SetMoveState(this, 2);
         }
         if (startWalkL != NULL) {
             FUN_0018e610(startWalkL, 3);
@@ -1470,10 +1470,10 @@ void CPlayerPed::SetRealMoveAnim(void) {
         if (m_nMoveState == 5) {
             if (m_fBreath < 0.0f &&
                 (m_fBreath <= -100.0f || sprintAssoc == NULL || sprintAssoc->m_fBlendDelta < 0.0f)) {
-                FUN_001ef918(this, 1);
+                SetMoveState(this, 1);
             }
             if (runStopAssoc != NULL) {
-                FUN_001ef918(this, 1);
+                SetMoveState(this, 1);
             }
         }
         if (sprintAssoc != NULL) {
@@ -1545,7 +1545,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                     runAssoc->m_fBlendAmount = 1.0f;
                     walkAssoc->m_fBlendDelta = 0.0f;
                     runAssoc->m_fBlendDelta = 0.0f;
-                    FUN_001ef918(this, 4);
+                    SetMoveState(this, 4);
                     goto after_anim_update;
                 } else {
                     walkAssoc->m_fBlendAmount = 2.0f - speed;
@@ -1554,7 +1554,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                 }
                 walkAssoc->m_fBlendDelta = 0.0f;
                 runAssoc->m_fBlendDelta = 0.0f;
-                FUN_001ef918(this, moveState);
+                SetMoveState(this, moveState);
             } else {
                 walkAssoc->m_nFlags &= ~ASSOC_RUNNING;
                 runAssoc->m_nFlags &= ~ASSOC_RUNNING;
@@ -1960,7 +1960,7 @@ void CPlayerPed::CheckPlayerJump(CPad* pad) {
             return;
         }
         if (!(m_nPedFlags2 & 0x80ULL)) {
-            FUN_001ef918(this, 5);
+            SetMoveState(this, 5);
         }
     }
 }
@@ -1974,7 +1974,7 @@ extern "C" void FUN_00233920(void* ped, void* pad) {
             return;
         }
         if (!(*(u64*)(p + 0x1D8) & 0x80ULL)) {
-            FUN_001ef918(ped, 5);
+            SetMoveState(ped, 5);
         }
     }
 }
@@ -2312,7 +2312,7 @@ void CPlayerPed::UpdateFreeAimDummy(CPad* pad) {
 
     CColPoint colPoint;
     CEntity* hitEnt = NULL;
-    if (FUN_001908c0(&camAimPos, &aimDummy->m_matrix.pos, &colPoint, &hitEnt, 1, 1, 1, 1) != 0) {
+    if (CWorld_ProcessLineOfSight(&camAimPos, &aimDummy->m_matrix.pos, &colPoint, &hitEnt, 1, 1, 1, 1) != 0) {
         if (hitEnt != this && hitEnt != m_pMyVehicle) {
             f32 tx = aimDummy->m_matrix.pos.x;
             f32 ty = aimDummy->m_matrix.pos.y;
@@ -2588,7 +2588,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                 SetWeaponCameraMode();
                 m_fMoveSpeed = 0.0f;
                 FUN_00215868(1000.0f, this, m_pRwObject, m_animGroup, 6);
-                FUN_00219340(this, 0xC);
+                SetPedState(this, 0xC);
                 return;
             }
             if (FUN_0037c568(&TheCamera) == 0) {
@@ -2625,7 +2625,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
         if (m_nChosenWeapon == m_nActiveWeaponSlot) {
             if (m_pPointGunAt != NULL && weaponInfo->m_eWeaponFire != 0) {
                 if (m_nPedState == 0x10) {
-                    m_fAttackButtonCounter *= FUN_0044aa28(D_00486F80, ms_fTimeStep);
+                    m_fAttackButtonCounter *= PowF(D_00486F80, ms_fTimeStep);
                 } else {
                     m_fAttackButtonCounter = 0.0f;
                 }
@@ -3558,7 +3558,7 @@ void CPlayerPed::UpdateMeleeAttackers() {
             m_pPlayerData->m_apMeleeList[dir] = this;
         } else {
             CPed* cur = m_pPlayerData->m_apMeleeList[dir];
-            if (FUN_00197908(0.4f, &attackCoord, cur, 1, 1, 0, 1, 0, 0) != NULL) {
+            if (CWorld_TestSphereAgainstWorld(0.4f, &attackCoord, cur, 1, 1, 0, 1, 0, 0) != NULL) {
                 m_pPlayerData->m_apMeleeList[dir] = this;
             } else if (m_pPlayerData->m_apMeleeList[dir] == this) {
                 m_pPlayerData->m_apMeleeList[dir] = NULL;
@@ -4343,7 +4343,7 @@ void CPlayerPed::ProcessAimTarget(void) {
         FUN_00217950(this);
         ClearWeaponTarget(0);
         FUN_001f0e48(this);
-        FUN_00219340(this, 0x33);
+        SetPedState(this, 0x33);
         FUN_002190c0(this, 0x33);
         FUN_0037bf30(D_006F44D0);
     }
