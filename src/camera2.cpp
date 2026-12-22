@@ -935,6 +935,24 @@ void FUN_0037c488(u8* cam, s16 mode) {
 } // extern "C"
 #endif
 
+#ifdef NON_MATCHING
+bool CCamera::Using1stPersonWeaponMode(void) {
+    s16 mode = m_PlayerWeaponMode_Mode;
+    return mode == CCam::MODE_SNIPER ||
+           mode == CCam::MODE_M16_1STPERSON ||
+           mode == CCam::MODE_ROCKETLAUNCHER ||
+           mode == CCam::MODE_HELICANNON_1STPERSON ||
+           mode == 0x2F ||
+           mode == CCam::MODE_CAMERA;
+}
+
+void CCamera::SetParametersForScriptInterpolation(f32 stopMovingPercent, f32 catchUpPercent, u32 time) {
+    m_fScriptTimeForInterPolation = time;
+    m_bScriptParametersSetForInterPol = 1;
+    m_fScriptPercentageInterToStopMoving = stopMovingPercent * 0.01f;
+    m_fScriptPercentageInterToCatchUp = catchUpPercent * 0.01f;
+}
+#else
 extern "C" {
 
 s32 FUN_0037c568(u8* cam) {
@@ -952,6 +970,11 @@ void FUN_0037c5b0(f32 p1, f32 p2, u8* cam, u32 p4) {
     *(f32*)(cam + 0xBC0) = p2 * 0.01f;
 }
 __asm__("nop\n");
+
+} // extern "C"
+#endif
+
+extern "C" {
 
 #ifdef NON_MATCHING
 } // extern "C"

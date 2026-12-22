@@ -408,6 +408,8 @@ struct CCamera {
     void SetFadeColour(u8 r, u8 g, u8 b) __asm__("FUN_0037c3f8");
     void SetNearClipScript(f32 nearClip) __asm__("FUN_0037c478");
     void SetNewPlayerWeaponMode(s16 mode) __asm__("FUN_0037c488");
+    bool Using1stPersonWeaponMode(void) __asm__("FUN_0037c568");
+    void SetParametersForScriptInterpolation(f32 stopMovingPercent, f32 catchUpPercent, u32 time) __asm__("FUN_0037c5b0");
     void CalculateDerivedValues(void) __asm__("FUN_0037b2c8");
     void UpdateWaterHeight(void) __asm__("FUN_0037d6f0");
     void TakeControl(CEntity* target, s16 mode, s16 typeOfSwitch, s32 controller) __asm__("FUN_0037dda0");
