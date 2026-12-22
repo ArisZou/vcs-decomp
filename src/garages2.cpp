@@ -5460,6 +5460,16 @@ s32 FUN_004199b0(u8* script) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_GetCharArmour(u8* script) __asm__("FUN_00419a30");
+s32 ScriptCmd_GetCharArmour(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    PARAM_I(0) = static_cast<s32>(ped->m_fArmour);
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
 s32 FUN_00419a30(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -5467,6 +5477,7 @@ s32 FUN_00419a30(u8* script) {
     StoreParameters(script, 1);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 ScriptSetCharCrouch(u8* script) __asm__("FUN_00419aa8");
@@ -5612,6 +5623,19 @@ s32 ScriptIsCharInState44(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a0a0);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharStayInCarWhenJacked(u8* script) __asm__("FUN_0041a180");
+s32 ScriptCmd_SetCharStayInCarWhenJacked(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (PARAM_I(1) != 0) {
+        ped->bStayInCarOnJack = 1;
+    } else {
+        ped->bStayInCarOnJack = 0;
+    }
+    return 0;
+}
+#else
 s32 FUN_0041a180(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -5622,7 +5646,21 @@ s32 FUN_0041a180(u8* script) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharAnsweringMobile(u8* script) __asm__("FUN_0041a208");
+s32 ScriptCmd_SetCharAnsweringMobile(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (PARAM_I(1) != 0) {
+        ped->SetAnswerMobile();
+    } else {
+        ped->ClearAnswerMobile();
+    }
+    return 0;
+}
+#else
 s32 FUN_0041a208(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -5633,7 +5671,17 @@ s32 FUN_0041a208(u8* script) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharInPlayersGroupCanFight(u8* script) __asm__("FUN_0041a280");
+s32 ScriptCmd_SetCharInPlayersGroupCanFight(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bDontFight = (PARAM_I(1) == 0);
+    return 0;
+}
+#else
 s32 FUN_0041a280(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -5644,6 +5692,7 @@ s32 FUN_0041a280(u8* script) {
     }
     return 0;
 }
+#endif
 
 s32 FUN_0041a308(u8* script) {
     CollectParameters(script, 1);
@@ -5704,6 +5753,19 @@ s32 CmdIsPedOfModelNearChar3D(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a470);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharCanBeShotInVehicle(u8* script) __asm__("FUN_0041a698");
+s32 ScriptCmd_SetCharCanBeShotInVehicle(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (PARAM_I(1) != 0) {
+        ped->bCanBeShotInVehicle = 1;
+    } else {
+        ped->bCanBeShotInVehicle = 0;
+    }
+    return 0;
+}
+#else
 s32 FUN_0041a698(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -5714,7 +5776,19 @@ s32 FUN_0041a698(u8* script) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_ClearCharLastDamageEntity(u8* script) __asm__("FUN_0041a720");
+s32 ScriptCmd_ClearCharLastDamageEntity(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped != NULL) {
+        ped->m_pLastDamageEntity = NULL;
+    }
+    return 0;
+}
+#else
 s32 FUN_0041a720(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -5723,6 +5797,7 @@ s32 FUN_0041a720(u8* script) {
     }
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING

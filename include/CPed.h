@@ -612,7 +612,8 @@ public:
             u64 bHeadStuckInCollision : 1; // 0x1D0 bit 29
             u64 bDeadPedInFrontOfCar : 1;         // 0x1D0 bit 30 (0x40000000)
             u64 bStayInCarOnJack : 1;             // 0x1D0 bit 31 (0x80000000)
-            u64 m_nPedFlagsPad32_33 : 2;
+            u64 bDontFight : 1;                   // 0x1D0 bit 32 (0x100000000)
+            u64 bDoomAim : 1;                     // 0x1D0 bit 33 (0x200000000)
             u64 bCanBeShotInVehicle : 1;          // 0x1D0 bit 34 (0x400000000)
             u64 m_nPedFlagsPad35 : 1;
             u64 bMakeFleeScream : 1;              // 0x1D0 bit 36 (0x1000000000)
@@ -839,7 +840,10 @@ public:
     };
     CPed* m_apNearPeds[10];     // 0x6F8..0x71F
     CPedNearObject* m_apNearObjects[10]; // 0x720..0x747
-    u32 m_nField748;            // 0x748..0x74B
+    union {
+        u32 m_nField748;            // 0x748..0x74B
+        CEntity* m_pLastDamageEntity;
+    };
     u8 m_pad74C[0x04];          // 0x74C..0x74F
     CVectorPad m_vecAttachOffset; // 0x750..0x75F
     f32 m_attachRotStep;        // 0x760..0x763
