@@ -4946,6 +4946,19 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274c08);
 #endif
 
+#ifdef NON_MATCHING
+u32 MemCard_CompareFileTimes(MemCardManager* mgr, void* firstTime, void* secondTime) __asm__("FUN_00274c98");
+u32 MemCard_CompareFileTimes(MemCardManager* mgr, void* firstTime, void* secondTime) {
+    (void)mgr;
+    if (FUN_003ad668(firstTime, secondTime) != 0) {
+        return 1;
+    }
+    if (FUN_003ad720(firstTime, secondTime) != 0) {
+        return 2;
+    }
+    return 0;
+}
+#else
 u32 FUN_00274c98(void* mgr, void* a, void* b) {
     if (FUN_003ad668(a, b) != 0) {
         return 1;
@@ -4955,7 +4968,39 @@ u32 FUN_00274c98(void* mgr, void* a, void* b) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+u32 MemCard_GetInfo(MemCardManager* mgr, s32 port) __asm__("FUN_00274cf0");
+u32 MemCard_GetInfo(MemCardManager* mgr, s32 port) {
+    s32 cardType = 0;
+    s32 formatted = 0;
+    s32 syncCmd = 1;
+    s32 syncResult = 0;
+
+    FUN_0044ffa0(mgr->ports[port].portIndex, 0, &cardType, 0, &formatted);
+    FUN_0044fe80(0, &syncCmd, &syncResult);
+
+    if (cardType == 2) {
+        if (syncResult == -1 || syncResult == 0) {
+            mgr->lastResult = (formatted == 0) ? 1 : 0x1b;
+            return static_cast<u32>(mgr->lastResult);
+        }
+        if (syncResult == -2) {
+            mgr->lastResult = 1;
+            return 1;
+        }
+        if (syncResult == -5) {
+            mgr->lastResult = 2;
+            return 2;
+        }
+    }
+
+    FUN_004719a8(D_004B0128, port);
+    mgr->lastResult = 0;
+    return 0;
+}
+#else
 u32 FUN_00274cf0(s32 mgr, s32 port) {
     s32 buf[4];
     buf[2] = 1;
@@ -4985,7 +5030,37 @@ u32 FUN_00274cf0(s32 mgr, s32 port) {
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+u32 MemCard_CheckCard(MemCardManager* mgr, s32 port) __asm__("FUN_00274de8");
+u32 MemCard_CheckCard(MemCardManager* mgr, s32 port) {
+    s32 cardType = 0;
+    s32 syncCmd = 1;
+    s32 syncResult = 0;
+
+    FUN_0044ffa0(mgr->ports[port].portIndex, 0, &cardType, 0, 0);
+    FUN_0044fe80(0, &syncCmd, &syncResult);
+
+    if (cardType == 2) {
+        if (syncResult == -1 || syncResult == 0) {
+            mgr->lastResult = 0x1b;
+            return 0x1b;
+        }
+        if (syncResult == -2) {
+            mgr->lastResult = 1;
+            return 1;
+        }
+        if (syncResult == -5) {
+            mgr->lastResult = 2;
+            return 2;
+        }
+    }
+
+    mgr->lastResult = 0;
+    return 0;
+}
+#else
 u32 FUN_00274de8(s32 mgr, s32 port) {
     s32 buf[4];
     buf[1] = 1;
@@ -5009,6 +5084,7 @@ u32 FUN_00274de8(s32 mgr, s32 port) {
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
+#endif
 
 u32 FUN_00274eb0(s32 mgr, s32 port, s32 a2, s32 a3, s32 a4, s32 a5) {
     s32 b[4];
