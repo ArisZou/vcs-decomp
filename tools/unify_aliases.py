@@ -164,9 +164,20 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CPhysical_ApplyTurnForce": ("FUN_00347e78", ["ApplyTurnForce"]),
     "Font_DrawRect": ("FUN_003f4050", []),
     "UpdateRwFrame": ("FUN_003c3208", []),
+    # --- Batch 8 ---
+    "ms_nCurrentScanCode": ("D_00486468", []),
+    "gpMenuPrefs": ("D_0048F3D0", []),
+    "MenuPrefs_Initialise": ("FUN_00470fa8", []),
+    "CGame_currArea": ("D_00489F7C", []),
+    "CGame_currLevel": ("D_004CD118", []),
+    "CTheScripts_ScriptSpace": ("D_0048741C", []),
+    "CClock_ms_nLastClockTick": ("D_004CD348", []),
+    "CClock_ms_nMillisecondsPerGameMinute": ("D_004CD344", []),
+    "gbFastTime": ("D_0048A618", []),
+    "CPlaceable_SetPosn": ("FUN_00472688", []),
+    "CStreaming_HasModelLoaded": ("FUN_003cba78", []),
+    "CStreaming_LoadAllRequestedModels": ("FUN_003cba50", []),
     # --- Commented out (tentative / ambiguous / short names) ---
-    # "gMenuPrefs": ("D_0048F3D0", []),          # Tentative: verify FUN_002ae8c8 defaults
-    # "MenuPrefs_Initialise": ("FUN_00470fa8", []),
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
     # "GetRandomNumberInRange": ("FUN_00443bc8", ["Mul64", "MultiplyRandomHigh", "FUN_00443bc8_Ret"]),
