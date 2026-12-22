@@ -44,10 +44,10 @@ extern "C" {
     void* FUN_00288248(s32 handle);
     s32 FUN_00288270(void* vehicle);
     void* FUN_00288298(s32 handle);
-#endif
     s32 FUN_002882c0(void* object);
     void* FUN_002882e8(s32 handle);
     void FUN_00288320(s32 slot);
+#endif
 }
 
 #ifdef NON_MATCHING
@@ -122,16 +122,67 @@ void* FUN_00288298(s32 handle) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CPools::GetObjectRef(void* object) {
+    return FUN_00472e20(CPools::ms_pObjectPool, object);
+}
+#else
 s32 FUN_002882c0(void* object) {
     return FUN_00472e20((CPool*)D_00487AA4, object);
 }
+#endif
 
+#ifdef NON_MATCHING
+void* CPools::GetObject(s32 handle) {
+    return FUN_00471818(CPools::ms_pObjectPool, handle);
+}
+#else
 void* FUN_002882e8(s32 handle) {
     return FUN_00471818((CPool*)D_00487AA4, handle);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/pools", func_00288310);
 
+#ifdef NON_MATCHING
+struct CObjectSlot {
+    u8 pad00[0x44];
+    u32 field_44;       // 0x44
+    u8 pad48[0x08];
+    u32 m_pRwObject;    // 0x50
+    u8 pad54[0x02];
+    s16 m_nModelIndex;  // 0x56
+    u8 pad58[0x04];
+    void (**m_vtable)(void*, s32); // 0x5C
+    u8 pad60[0x17C];
+    u8 m_nObjectType;   // 0x1DC
+};
+
+void CPools::MakeSureSlotInObjectPoolIsEmpty(s32 slot) {
+    CPool* pool = CPools::ms_pObjectPool;
+    if (pool->m_byteMap[slot] >> 7) {
+        return;
+    }
+
+    CObjectSlot* obj = (CObjectSlot*)pool->GetSlotRaw(slot, 0x220);
+    if (obj->m_nObjectType == 3) {
+        FUN_0018fa50(obj, 1);
+        if (obj != NULL) {
+            obj->m_vtable[4](obj, 3);
+        }
+    } else if (FUN_00181be0(obj, 0) == 0) {
+        CObjectSlot* newObj = (CObjectSlot*)FUN_00130f40(FUN_00131380(0x1F0), obj->m_nModelIndex, 0);
+        FUN_0018fa50(obj, 2);
+        FUN_0045ce10(newObj, obj, 0x220);
+        FUN_0018f8f8(newObj);
+        obj->m_pRwObject = 0;
+        if (obj != NULL) {
+            obj->m_vtable[4](obj, 3);
+        }
+        newObj->field_44 = 0;
+    }
+}
+#else
 void FUN_00288320(s32 slot) {
     CPool* pool = (CPool*)D_00487AA4;
     if (pool->m_byteMap[slot] >> 7) {
@@ -164,3 +215,4 @@ void FUN_00288320(s32 slot) {
         *(u32*)(newObj + 0x44) = 0;
     }
 }
+#endif

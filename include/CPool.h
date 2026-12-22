@@ -50,6 +50,9 @@ public:
     static void* GetPed(s32 handle) __asm__("FUN_00288248");
     static s32 GetVehicleRef(void* vehicle) __asm__("FUN_00288270");
     static void* GetVehicle(s32 handle) __asm__("FUN_00288298");
+    static s32 GetObjectRef(void* object) __asm__("FUN_002882c0");
+    static void* GetObject(s32 handle) __asm__("FUN_002882e8");
+    static void MakeSureSlotInObjectPoolIsEmpty(s32 slot) __asm__("FUN_00288320");
 };
 
 extern "C" {
