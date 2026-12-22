@@ -215,9 +215,9 @@ extern "C" {
     s32 PowerUpCmdMenuBack(void) __asm__("FUN_00315bd0");
     s32 PowerUpCmdMenuSelect(void) __asm__("FUN_00315c88");
     s32 PowerUpCmdActivateElement(u8* cmd) __asm__("FUN_00315d78");
-    u64 FUN_00315e00(void);
-    s32 FUN_00315e08(void);
-    void FUN_00315e60(void);
+    u64 PowerUpCmdNoOp(void) __asm__("FUN_00315e00");
+    s32 PowerUpCmdTriggerFrontendReset(void) __asm__("FUN_00315e08");
+    void PowerUpCmdSetMenuFlag(void) __asm__("FUN_00315e60");
     s32 FUN_00315e90(void);
     s32 FUN_00315ec0(void);
     s32 FUN_00315ec8(u8*);
@@ -5358,9 +5358,9 @@ extern "C" s32 DispatchPowerUpCommand(u8* cmd) {
     case 5:  return PowerUpCmdMenuBack();
     case 6:  return PowerUpCmdMenuSelect();
     case 7:  return PowerUpCmdActivateElement(cmd);
-    case 8:  return (s32)FUN_00315e00();
-    case 9:  return FUN_00315e08();
-    case 10: FUN_00315e60(); return 0;
+    case 8:  return (s32)PowerUpCmdNoOp();
+    case 9:  return PowerUpCmdTriggerFrontendReset();
+    case 10: PowerUpCmdSetMenuFlag(); return 0;
     case 11: return FUN_00315e90();
     case 12: return FUN_00315ec0();
     case 13: return FUN_00315ec8(cmd);
@@ -5539,10 +5539,29 @@ extern "C" s32 PowerUpCmdActivateElement(u8* cmd) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315d78);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" u64 PowerUpCmdNoOp(void) {
+    return 0;
+}
+#else
 extern "C" u64 FUN_00315e00(void) {
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 PowerUpCmdTriggerFrontendReset(void) {
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    FUN_002af140(D_0048F3D0, 1);
+    FUN_003bad28();
+    D_00486DDC = 1;
+    return 0;
+}
+#else
 extern "C" s32 FUN_00315e08(void) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
@@ -5552,10 +5571,18 @@ extern "C" s32 FUN_00315e08(void) {
     D_00486DDC = 1;
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void PowerUpCmdSetMenuFlag(void) {
+    FUN_003b8568(FUN_00471400(), D_004818AC);
+}
+#else
 extern "C" void FUN_00315e60(void) {
     FUN_003b8568(FUN_00471400(), D_004818AC);
 }
+#endif
 
 extern "C" s32 FUN_00315e90(void) {
     void* p = FUN_00471400();
