@@ -99,7 +99,9 @@ extern "C" {
     extern s32 D_0048746C;
     extern s32 D_00487470;
     extern s32 D_00487478;
+    extern s32 gScriptCraneCount __asm__("D_00487478");
     extern u32 D_0048747C;
+    extern u32 gScriptMilitaryCraneCarsCollected __asm__("D_0048747C");
     extern s32 D_00487480;
     extern CPool* ms_pPedPool __asm__("D_00487A94");
     extern CPool* ms_pVehiclePool __asm__("D_00487A98");
@@ -166,6 +168,7 @@ extern "C" {
     extern s32 D_00740728[];
     extern s32 D_00740AE8[];
     extern u8 D_00741390[];
+    extern CCrane gScriptCranes[] __asm__("D_00741390");
 
     // External functions
     s32 FUN_0010df48(void*, s32);
@@ -451,12 +454,21 @@ extern "C" {
     void FUN_0025e008(u32* buf, u32* size);
     void FUN_0025e2e8(u32* buf);
 #endif
+#ifdef NON_MATCHING
+    bool CGarages_IsModelIndexADoor(u32 model) __asm__("FUN_0025e6a0");
+    void ScriptGaragesStaticInit(s32 initialize, s32 priority) __asm__("FUN_0025e7d0");
+    void ScriptGaragesGlobalInit(void) __asm__("FUN_0025e870");
+    void CCranes_ResetCranes(void) __asm__("FUN_0025ea40");
+    void CCranes_InitCranes(void) __asm__("FUN_0025eab8");
+    void CCranes_AddThisOneCrane(CEntity* entity) __asm__("FUN_0025ec40");
+#else
     bool FUN_0025e6a0(u32 model);
     void FUN_0025e7d0(s32 a, s32 b);
     void FUN_0025e870(void);
     void FUN_0025ea40(void);
     void FUN_0025eab8(void);
     void FUN_0025ec40(u8* obj);
+#endif
     void FUN_0025edd0(u8* crane);
     void FUN_0025edd8(f32 x1, f32 x2, f32 y1, f32 y2, f32 dropX, f32 dropY, f32 dropZ, f32 heading, s32 isCrusher, s32 isMilitary, f32 px, f32 py);
     s32 FUN_0025f088(f32 x, f32 y, s32 status);
@@ -3268,6 +3280,33 @@ void LoadScriptGarages(u32* buf) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025e2e8);
 #endif
 
+#ifdef NON_MATCHING
+struct ScriptCraneSpecialModels {
+    u8 pad00[0x1E];
+    u16 m_nCraneModel1;          // 0x1E
+    u16 m_nCraneModel2;          // 0x20
+    u16 m_nCraneModel3;          // 0x22
+    u8 pad24[2];                 // 0x24..0x25
+    u16 m_nCraneModel4;          // 0x26
+    u16 m_nCraneModel5;          // 0x28
+    u8 pad2A[0x54 - 0x2A];       // 0x2A..0x53
+    u16 m_aGarageDoorModels[23]; // 0x54..0x81
+    u8 pad82[0x12A - 0x82];      // 0x82..0x129
+    u16 m_nExtraGarageDoorModel; // 0x12A
+};
+
+bool CGarages_IsModelIndexADoor(u32 model) {
+    const ScriptCraneSpecialModels* specialModels =
+        reinterpret_cast<const ScriptCraneSpecialModels*>(D_0048A040);
+    for (s32 i = 0; i < 23; i++) {
+        if (model == specialModels->m_aGarageDoorModels[i]) {
+            return true;
+        }
+    }
+    return model == specialModels->m_nExtraGarageDoorModel;
+}
+__asm__(".balign 8\n");
+#else
 bool FUN_0025e6a0(u32 model) {
     u16* m = (u16*)D_0048A040;
     if (model == m[0x54 / 2] || model == m[0x56 / 2] || model == m[0x58 / 2] || model == m[0x5A / 2] ||
@@ -3281,12 +3320,13 @@ bool FUN_0025e6a0(u32 model) {
     return model == m[0x12A / 2];
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_0025e7d0(s32 a, s32 b) {
-    if (b == 0xFFFF && a != 0) {
+void ScriptGaragesStaticInit(s32 initialize, s32 priority) {
+    if (priority == 0xFFFF && initialize != 0) {
         for (s32 i = 0; i < 32; i++) {
-            FUN_0041e658(D_0050DF80 + i * 0xD0);
+            FUN_0041e658(&gScriptGarages[i]);
         }
     }
 }
@@ -3294,10 +3334,17 @@ void FUN_0025e7d0(s32 a, s32 b) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025e7d0);
 #endif
 
+#ifdef NON_MATCHING
+void ScriptGaragesGlobalInit(void) {
+    ScriptGaragesStaticInit(1, 0xFFFF);
+}
+__asm__(".balign 8\n");
+#else
 void FUN_0025e870(void) {
     FUN_0025e7d0(1, 0xFFFF);
 }
 __asm__(".balign 8\n");
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025E890);
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025E8B8);
@@ -3306,12 +3353,12 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025E8D8);
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025E8E8);
 
 #ifdef NON_MATCHING
-void FUN_0025ea40(void) {
-    for (s32 i = 0; i < D_00487478; i++) {
-        u8* c = D_00741390 + i * 0x8C;
-        c[0x75] = c[0x89];
-        c[0x74] = c[0x88];
-        FUN_0025edd0(c);
+void CCranes_ResetCranes(void) {
+    for (s32 i = 0; i < gScriptCraneCount; i++) {
+        CCrane* crane = &gScriptCranes[i];
+        crane->m_nCraneState = crane->m_nSavedCraneState;
+        crane->m_nCraneStatus = crane->m_nSavedCraneStatus;
+        FUN_0025edd0(reinterpret_cast<u8*>(crane));
     }
 }
 #else
@@ -3319,33 +3366,39 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ea40);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025eab8(void) {
-    if (D_00487478 != 0) {
-        FUN_0025ea40();
+void CCranes_InitCranes(void) {
+    if (gScriptCraneCount != 0) {
+        CCranes_ResetCranes();
         return;
     }
-    D_00487478 = 0;
-    D_0048747C = 0;
-    u16* m = (u16*)D_0048A040;
+    gScriptCraneCount = 0;
+    gScriptMilitaryCraneCarsCollected = 0;
     for (s16 y = 0; y < 50; y++) {
         for (s16 x = 0; x < 50; x++) {
-            s32** nodePtr = (s32**)CWorld_GetSector(x, y);
-            for (s32* node = *nodePtr; node != NULL; node = (s32*)node[2]) {
-                u8* obj = (u8*)node[0];
-                u32 model = (u32)*(s16*)(obj + 0x56);
-                if (model == m[0x1E / 2] || model == m[0x20 / 2] || model == m[0x22 / 2] ||
-                    model == m[0x26 / 2] || model == m[0x28 / 2]) {
-                    FUN_0025ec40(obj);
+            CSector* sector = CWorld_GetSector(x, y);
+            for (CPtrNodeDoubleLink* node = sector->m_buildings.m_pNode; node != NULL; node = node->pPrev) {
+                CEntity* entity = static_cast<CEntity*>(node->pItem);
+                const ScriptCraneSpecialModels* specialModels =
+                    reinterpret_cast<const ScriptCraneSpecialModels*>(D_0048A040);
+                s16 model = entity->m_nModelIndex;
+                if (model == specialModels->m_nCraneModel1 || model == specialModels->m_nCraneModel2 ||
+                    model == specialModels->m_nCraneModel3 || model == specialModels->m_nCraneModel4 ||
+                    model == specialModels->m_nCraneModel5) {
+                    CCranes_AddThisOneCrane(entity);
                 }
             }
         }
     }
-    for (s32* node = *(s32**)(D_0048646C + 8); node != NULL; node = (s32*)node[2]) {
-        u8* obj = (u8*)node[0];
-        u32 model = (u32)*(s16*)(obj + 0x56);
-        if (model == m[0x1E / 2] || model == m[0x20 / 2] || model == m[0x22 / 2] ||
-            model == m[0x26 / 2] || model == m[0x28 / 2]) {
-            FUN_0025ec40(obj);
+    CPtrNodeDoubleLink** bigBuildingLists = reinterpret_cast<CPtrNodeDoubleLink**>(D_0048646C);
+    for (CPtrNodeDoubleLink* node = bigBuildingLists[2]; node != NULL; node = node->pPrev) {
+        CEntity* entity = static_cast<CEntity*>(node->pItem);
+        const ScriptCraneSpecialModels* specialModels =
+            reinterpret_cast<const ScriptCraneSpecialModels*>(D_0048A040);
+        s16 model = entity->m_nModelIndex;
+        if (model == specialModels->m_nCraneModel1 || model == specialModels->m_nCraneModel2 ||
+            model == specialModels->m_nCraneModel3 || model == specialModels->m_nCraneModel4 ||
+            model == specialModels->m_nCraneModel5) {
+            CCranes_AddThisOneCrane(entity);
         }
     }
 }
@@ -3354,33 +3407,40 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025eab8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025ec40(u8* obj) {
-    f32* mat = (f32*)obj;
-    mat[0] = 1.0f; mat[1] = 0.0f; mat[2] = 0.0f;
-    mat[4] = 0.0f; mat[5] = 1.0f; mat[6] = 0.0f;
-    mat[8] = 0.0f; mat[9] = 0.0f; mat[10] = 1.0f;
-    if (D_00487478 < 11) {
-        u8* c = D_00741390 + D_00487478 * 0x8C;
-        ZeroMemory(c, 0, 0x8C);
-        c[0x74] = 0;
-        *(u8**)(c + 0x00) = obj;
-        f32 rot = (f32)D_00487478;
-        while (rot > 6.283f) {
-            rot -= 6.283f;
+void CCranes_AddThisOneCrane(CEntity* entity) {
+    entity->m_matrix.right.x = 1.0f;
+    entity->m_matrix.right.y = 0.0f;
+    entity->m_matrix.right.z = 0.0f;
+    entity->m_matrix.up.x = 0.0f;
+    entity->m_matrix.up.y = 1.0f;
+    entity->m_matrix.up.z = 0.0f;
+    entity->m_matrix.at.x = 0.0f;
+    entity->m_matrix.at.y = 0.0f;
+    entity->m_matrix.at.z = 1.0f;
+    if (gScriptCraneCount < 11) {
+        CCrane* crane = &gScriptCranes[gScriptCraneCount];
+        ZeroMemory(crane, 0, sizeof(CCrane));
+        crane->m_nCraneStatus = 0;
+        crane->m_pCraneEntity = entity;
+        f32 hookAngle = static_cast<f32>(gScriptCraneCount);
+        while (hookAngle > 6.283f) {
+            hookAngle -= 6.283f;
         }
-        *(f32*)(c + 0x40) = rot;
-        *(f32*)(c + 0x44) = 20.0f;
-        *(f32*)(c + 0x48) = 20.0f;
-        *(u32*)(c + 0x70) = 0;
-        c[0x75] = 0;
-        *(u32*)(c + 0x80) = 0;
-        if (*(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0x1E)) {
-            c[0x84] = 0;
+        crane->m_fHookAngle = hookAngle;
+        crane->m_fHookOffset = 20.0f;
+        crane->m_fHookHeight = 20.0f;
+        crane->m_nTimeForNextCheck = 0;
+        crane->m_nCraneState = 0;
+        crane->m_bWasMilitaryCrane = 0;
+        const ScriptCraneSpecialModels* specialModels =
+            reinterpret_cast<const ScriptCraneSpecialModels*>(D_0048A040);
+        if (entity->m_nModelIndex == specialModels->m_nCraneModel1) {
+            crane->m_bIsTop = 0;
         } else {
-            c[0x84] = 1;
+            crane->m_bIsTop = 1;
         }
-        FUN_0025edd0(c);
-        D_00487478++;
+        FUN_0025edd0(reinterpret_cast<u8*>(crane));
+        gScriptCraneCount++;
     }
 }
 #else
