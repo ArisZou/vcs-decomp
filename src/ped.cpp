@@ -1442,6 +1442,26 @@ void FUN_001f0b28(u8* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C++" {
+void CPed::ClearInvalidThreat() {
+    if (FUN_00218b38(this) != 0) {
+        if (FUN_003c4fe8(FUN_00218b38(this)) == 0) {
+            m_nThreatFlags = 0;
+            FUN_002186e8(this, NULL);
+        }
+    }
+    if (m_pThreatEntity != NULL && FUN_003c4fe8(reinterpret_cast<s32>(m_pThreatEntity)) == 0) {
+        m_nThreatFlags = 0;
+        m_pThreatEntity = NULL;
+    }
+    if (FUN_00218b38(this) == 0 && m_pThreatEntity == NULL) {
+        m_nThreatFlags = 0;
+    }
+}
+}
+#else
 void FUN_001f0bb0(u8* ped) {
     if (FUN_00218b38(ped) != 0) {
         if (FUN_003c4fe8(FUN_00218b38(ped)) == 0) {
@@ -1457,7 +1477,21 @@ void FUN_001f0bb0(u8* ped) {
         *(s32*)(ped + 0x76C) = 0;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C++" {
+s32 CPed::CanUseTorsoForLook() {
+    if (m_nPedState == PED_DRIVING || m_nPedState == 0x3C || m_nPedState == PED_FIGHT ||
+        bIsDucking != 0 ||
+        m_animGroup == 0x2F || m_animGroup == 0x2C || m_animGroup == 0) {
+        return 0;
+    }
+    return 1;
+}
+}
+#else
 s32 FUN_001f0c48(u8* ped) {
     s32 state = *(s32*)(ped + 0x8C4);
     if (state == 0x37 || state == 0x3C || state == 0x11 ||
@@ -1467,7 +1501,27 @@ s32 FUN_001f0c48(u8* ped) {
     }
     return 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C++" {
+void CPed::SetLookHeading(f32 heading, u64 run, s32 force, s32 forceDead) {
+    if ((m_nPedState != PED_FIGHT || forceDead != 0) &&
+        (m_nPedFlags0 & 0x40ULL) == 0 &&
+        (m_lookTimer < D_004CD104 || force != 0)) {
+        m_pLookTarget = NULL;
+        m_lookTimer = 0;
+        m_fLookDirection = heading;
+        m_nPedFlags0 = (m_nPedFlags0 | 0x10ULL) & ~0x80ULL;
+        m_nPedFlags0 = (m_nPedFlags0 & ~0x20ULL) | ((run & 1ULL) << 5);
+        if (CanUseTorsoForLook() != 0) {
+            m_pedIK.m_nFlags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
+        }
+    }
+}
+}
+#else
 void FUN_001f0cb0(f32 heading, u8* ped, u64 run, s32 force, s32 forceDead) {
     if ((*(s32*)(ped + 0x8C4) != 0x11 || forceDead != 0) &&
         (*(u64*)(ped + 0x1C8) & 0x40ULL) == 0 &&
@@ -1483,6 +1537,7 @@ void FUN_001f0cb0(f32 heading, u8* ped, u64 run, s32 force, s32 forceDead) {
         }
     }
 }
+#endif
 
 void FUN_001f0d68(u8* ped, void* target, u64 run, s32 force, s32 forceDead) {
     if ((*(s32*)(ped + 0x8C4) != 0x11 || forceDead != 0) &&

@@ -1361,6 +1361,9 @@ public:
     s32 IsFreeAimBlocked() __asm__("FUN_001fa830");
     void PlayFootSteps() __asm__("FUN_001fa930");
     static u32 GetLocalDirection(f32 heading, const CVector2D& posOffset) __asm__("FUN_001fbaf8");
+    void ClearInvalidThreat() __asm__("FUN_001f0bb0");
+    s32 CanUseTorsoForLook() __asm__("FUN_001f0c48");
+    void SetLookHeading(f32 heading, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0cb0");
 };
 struct CPad;
 
