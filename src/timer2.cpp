@@ -90,10 +90,10 @@ extern "C" {
     void Timer2_SetRenderMode(s32 mode) __asm__("FUN_002f5d40");
     void Timer2_SetBlendFlag(s32 flag) __asm__("FUN_002f5d68");
     void Timer2_SetAlphaTestEnable(s32 enable) __asm__("FUN_002f5d90");
-    void FUN_002f5e00(f32 v);
-    void FUN_002f5e30(s32 v);
+    void Timer2_SetStateFloat(f32 value) __asm__("FUN_002f5e00");
+    void Timer2_SetStateMode(s32 enable) __asm__("FUN_002f5e30");
     void Timer2_SetBackgroundColor(u32 v) __asm__("FUN_002f5ea0");
-    void FUN_002f5f10(s32 a, s32 b);
+    void Timer2_SetStateFlag2(s32 idx, s32 enable) __asm__("FUN_002f5f10");
     void Timer2_SetFogColor(u32 color) __asm__("FUN_002f5fb8");
     void Timer2_SetFogRange(f32 fogStart, f32 fogEnd) __asm__("FUN_002f6008");
     void Timer2_EmitScissor(s32 idx, const Timer2Vec4* rect) __asm__("FUN_002f6088");
@@ -348,11 +348,11 @@ void Timer2_Initialise(void) {
 
     Timer2_UpdateGifTag(0, 0xC);
     Timer2_UpdateGifTag(1, 0xC);
-    FUN_002f5e30(1);
+    Timer2_SetStateMode(1);
     Timer2_SetAlphaTestEnable(0);
-    FUN_002f5e00(1.0f);
-    FUN_002f5f10(0, 0);
-    FUN_002f5f10(1, 0);
+    Timer2_SetStateFloat(1.0f);
+    Timer2_SetStateFlag2(0, 0);
+    Timer2_SetStateFlag2(1, 0);
     Timer2_SetBackgroundColor(0x80808080);
 
     D_00742AE0.f34 &= ~2;
@@ -679,13 +679,34 @@ extern "C" void FUN_002f5d90(s32 v) {
 }
 #endif
 
-void FUN_002f5e00(f32 v) {
+#ifdef NON_MATCHING
+void Timer2_SetStateFloat(f32 value) {
+    if (D_00742AE0.f3c != value) {
+        D_004882A0 |= 8;
+    }
+    D_00742AE0.f3c = value;
+}
+#else
+extern "C" void FUN_002f5e00(f32 v) {
     if (D_00742AE0.f3c != v)
         D_004882A0 |= 8;
     D_00742AE0.f3c = v;
 }
+#endif
 
-void FUN_002f5e30(s32 v) {
+#ifdef NON_MATCHING
+void Timer2_SetStateMode(s32 enable) {
+    if (static_cast<s32>(FUN_002f6190()) != enable) {
+        if (enable != 0) {
+            D_00742B10.f00 = (reinterpret_cast<u32>(D_002AC878) - reinterpret_cast<u32>(func_002AC130)) >> 3;
+        } else {
+            D_00742B10.f00 = (reinterpret_cast<u32>(D_002AC820) - reinterpret_cast<u32>(func_002AC130)) >> 3;
+        }
+        D_004882A0 |= 8;
+    }
+}
+#else
+extern "C" void FUN_002f5e30(s32 v) {
     if ((s32)FUN_002f6190() != v) {
         if (v != 0) {
             D_00742B10.f00 = ((u32)D_002AC878 - (u32)func_002AC130) >> 3;
@@ -695,6 +716,7 @@ void FUN_002f5e30(s32 v) {
         D_004882A0 |= 8;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (instruction scheduling diff only)
@@ -714,7 +736,27 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5ea0);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F5F00);
 
-void FUN_002f5f10(s32 a, s32 b) {
+#ifdef NON_MATCHING
+void Timer2_SetStateFlag2(s32 idx, s32 enable) {
+    if (D_00488314 != 0) {
+        enable = 0;
+    }
+    if (enable != 0) {
+        if (!(D_00742AE0.f34 & 2)) {
+            D_00742AE0.f34 |= 2;
+            D_004882A0 |= 8;
+            FUN_002f6268(idx, 0x20, 1);
+        }
+    } else {
+        if (D_00742AE0.f34 & 2) {
+            D_00742AE0.f34 &= ~2;
+            D_004882A0 |= 8;
+            FUN_002f6268(idx, 0x20, 0);
+        }
+    }
+}
+#else
+extern "C" void FUN_002f5f10(s32 a, s32 b) {
     if (D_00488314 != 0) {
         b = 0;
     }
@@ -732,6 +774,7 @@ void FUN_002f5f10(s32 a, s32 b) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register allocation diff only)
