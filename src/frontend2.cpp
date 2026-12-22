@@ -828,6 +828,17 @@ s32 FrontendWidgetAnim_SelectAnimation(FrontendWidgetAnimState* self,
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc6d0);
 #endif
 
+void FrontendWidgetAnim_GetEntryAnimId(FrontendWidgetAnimState* self, CPed* ped, u8 index)
+    __asm__("FUN_003ccd30");
+#ifdef NON_MATCHING
+void FrontendWidgetAnim_GetEntryAnimId(FrontendWidgetAnimState* self, CPed* ped, u8 index) {
+    u8 animCategory = self->m_nAnimCategory;
+    FrontendAnimGroupConfig* config = reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960);
+    FrontendAnimEntry* entry =
+        static_cast<FrontendAnimEntry*>(FUN_001244a0(&config->m_pCategories[animCategory], index));
+    FUN_00121fa0(self, ped, animCategory, entry->m_nAnimId, 1);
+}
+#else
 void FUN_003ccd30(u8* self, void* arg1, u8 arg2) {
     u8 idx = self[0x08];
     void* obj = *(void**)((u8*)D_00481960 + 0x08);
@@ -835,6 +846,7 @@ void FUN_003ccd30(u8* self, void* arg1, u8 arg2) {
     FUN_00121fa0(self, arg1, idx, res[0x0C], 1);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1005,10 +1017,17 @@ void FrontendWidgetAnim_UpdateFrame(FrontendWidgetAnimState* self,
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cd208);
 #endif
 
+void FrontendWidgetAnim_Clear(FrontendWidgetAnimState* self) __asm__("FUN_003cd4e0");
+#ifdef NON_MATCHING
+void FrontendWidgetAnim_Clear(FrontendWidgetAnimState* self) {
+    FUN_003cc210(self);
+}
+#else
 void FUN_003cd4e0(CMenuWidget* self) {
     FUN_003cc210(self);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1115,10 +1134,18 @@ void FrontendXfer_Flush() {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cd710);
 #endif
 
+void FrontendXfer_ClearAll() __asm__("FUN_003cd8a0");
+#ifdef NON_MATCHING
+void FrontendXfer_ClearAll() {
+    FUN_00317ae0(D_00520F90);
+    FUN_003cd710();
+}
+#else
 void FUN_003cd8a0() {
     FUN_00317ae0(D_00520F90);
     FUN_003cd710();
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", func_003CD8C8);
 
