@@ -318,6 +318,7 @@ struct lua_State {
 #define MAXVARS        200
 #define MAXUPVALUES    32
 #define MAXPARAMS      100
+#define LFIELDS_PER_FLUSH 32
 #define LUA_MAXPARSERLEVEL 200
 #define NO_REG         MAXARG_A
 
