@@ -3258,9 +3258,16 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371a98);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" bool IsSpecialZoomVehicleModel(u32 modelIndex) __asm__("FUN_00372440");
+bool IsSpecialZoomVehicleModel(u32 modelIndex) {
+    return modelIndex == 0xAD;
+}
+#else
 extern "C" bool FUN_00372440(u32 param) {
     return param == 0xAD;
 }
+#endif
 
 __asm__(".balign 8\n");
 
@@ -3354,7 +3361,7 @@ void CCamera::CamControl(void) {
                     if (zoom == 4.0f) {
                         cam->CarZoomIndicator = zoom - 1.0f;
                     }
-                    if (cam->CarZoomIndicator == 1.0f && FUN_00372440(target->m_nModelIndex)) {
+                    if (cam->CarZoomIndicator == 1.0f && IsSpecialZoomVehicleModel(target->m_nModelIndex)) {
                         cam->CarZoomIndicator = cam->CarZoomIndicator - 1.0f;
                     }
                 }
