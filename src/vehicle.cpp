@@ -4228,8 +4228,14 @@ extern "C" {
 
 } // extern "C"
 
+#ifdef NON_MATCHING
+extern "C" void CVehicle_UnusedStub_003F2338(void) __asm__("func_003F2338");
+extern "C" void CVehicle_UnusedStub_003F2338(void) {
+}
+#else
 extern "C" void func_003F2338(void) {
 }
+#endif
 
 extern "C" {
 
@@ -4315,6 +4321,20 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f2380);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+void CMatrix_SetRotateZOnly(f32 angle, CMatrix* matrix) __asm__("FUN_003f2918");
+void CMatrix_SetRotateZOnly(f32 angle, CMatrix* matrix) {
+    matrix->right.x = FUN_0044a2d0(angle);
+    matrix->right.y = -FUN_0044a0e0(angle);
+    matrix->right.z = 0.0f;
+    matrix->up.x = FUN_0044a0e0(angle);
+    matrix->up.y = FUN_0044a2d0(angle);
+    matrix->up.z = 0.0f;
+    matrix->at.x = 0.0f;
+    matrix->at.y = 0.0f;
+    matrix->at.z = 1.0f;
+}
+#else
 void FUN_003f2918(f32 ang, f32* m) {
     m[0] = FUN_0044a2d0(ang);
     m[1] = -FUN_0044a0e0(ang);
@@ -4326,12 +4346,25 @@ void FUN_003f2918(f32 ang, f32* m) {
     m[9] = 0.0f;
     m[10] = 1.0f;
 }
+#endif
 
+#ifdef NON_MATCHING
+void CVehicle_CleanupHandles(CVehicle* vehicle) __asm__("FUN_003f2990");
+void CVehicle_CleanupHandles(CVehicle* vehicle) {
+    if (vehicle->m_pUnk170 != NULL) {
+        FUN_00178038(vehicle->m_pUnk170);
+    }
+    if (vehicle->m_pUnk174 != NULL) {
+        FUN_00178038(vehicle->m_pUnk174);
+    }
+}
+#else
 void FUN_003f2990(void* self) {
     u8* pu = (u8*)self;
     if (*(void**)(pu + 0x170) != 0) FUN_00178038(*(void**)(pu + 0x170));
     if (*(void**)(pu + 0x174) != 0) FUN_00178038(*(void**)(pu + 0x174));
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
