@@ -1733,10 +1733,18 @@ extern "C" void FUN_0036ed90(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void WaterLevel_ClearEntityRenderLists(void) __asm__("FUN_0036edb0");
+void WaterLevel_ClearEntityRenderLists(void) {
+    FUN_0047c140(D_006F40D0);
+    FUN_0047c140(D_006F4118);
+}
+#else
 extern "C" void FUN_0036edb0(void) {
     FUN_0047c140(D_006F40D0);
     FUN_0047c140(D_006F4118);
 }
+#endif
 
 __asm__(".balign 8\n");
 
@@ -1845,6 +1853,18 @@ extern "C" void FUN_0036f0a0(void) {
     WaterLevel_RenderAlphaEntities(reinterpret_cast<AlphaList*>(D_006F40D0));
 }
 
+#ifdef NON_MATCHING
+f32 WaterLevel_GetFrameDistanceSqr(RwFrame* frame) __asm__("FUN_0036f0c0");
+f32 WaterLevel_GetFrameDistanceSqr(RwFrame* frame) {
+    CMatrix* matrix = static_cast<CMatrix*>(FUN_001b50b0(frame));
+    CVector* pos = reinterpret_cast<CVector*>(&matrix->pos);
+    CVector diff;
+    diff.x = pos->x - D_00488E0C[0];
+    diff.y = pos->y - D_00488E0C[1];
+    diff.z = pos->z - D_00488E0C[2];
+    return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
+}
+#else
 extern "C" f32 FUN_0036f0c0(void* param_1) {
     u8* m = (u8*)FUN_001b50b0(param_1);
     CVector* pos = (CVector*)(m + 0x30);
@@ -1854,7 +1874,18 @@ extern "C" f32 FUN_0036f0c0(void* param_1) {
     diff.z = pos->z - D_00488E0C[2];
     return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
 }
+#endif
 
+#ifdef NON_MATCHING
+f32 WaterLevel_GetPointDistanceSqr(const CVector* pos) __asm__("FUN_0036f130");
+f32 WaterLevel_GetPointDistanceSqr(const CVector* pos) {
+    CVector diff;
+    diff.x = pos->x - D_00488E0C[0];
+    diff.y = pos->y - D_00488E0C[1];
+    diff.z = pos->z - D_00488E0C[2];
+    return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
+}
+#else
 extern "C" f32 FUN_0036f130(CVector* param_1) {
     CVector diff;
     diff.x = param_1->x - D_00488E0C[0];
@@ -1862,6 +1893,7 @@ extern "C" f32 FUN_0036f130(CVector* param_1) {
     diff.z = param_1->z - D_00488E0C[2];
     return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
 }
+#endif
 
 extern "C" void FUN_0036f188(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
