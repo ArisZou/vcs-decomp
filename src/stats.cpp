@@ -251,10 +251,10 @@ extern "C" {
     void CStats_IncrementStat4CD488(void) __asm__("FUN_0028a630");
     void CStats_IncrementStat4CD498(void) __asm__("FUN_0028a648");
     void CStats_UpdateMaxStat4CD490(s32 val) __asm__("FUN_0028a660");
-    void FUN_0028a678(s32 val);
-    void FUN_0028a690(s32 val);
+    void CStats_UpdateMaxStat4CD494(s32 val) __asm__("FUN_0028a678");
+    void CStats_UpdateMaxStat4CD48C(s32 val) __asm__("FUN_0028a690");
     FXString* FindCriminalRatingString(FXString* out) __asm__("FUN_0028a6b0");
-    char* FUN_0028ace0(f32 val);
+    char* CStats_FindChaseRatingString(f32 val) __asm__("FUN_0028ace0");
     void FUN_0028afc0(void);
     void FUN_0028afd8(s32 val);
     void FUN_0028afe8(void);
@@ -669,21 +669,41 @@ extern "C" void FUN_0028a660(s32 val) {
 }
 #endif
 
-void FUN_0028a678(s32 val) {
+#ifdef NON_MATCHING
+void CStats_UpdateMaxStat4CD494(s32 val) {
     s32 cur = D_004CD494;
     if (cur <= val) {
         cur = val;
     }
     D_004CD494 = cur;
 }
+#else
+extern "C" void FUN_0028a678(s32 val) {
+    s32 cur = D_004CD494;
+    if (cur <= val) {
+        cur = val;
+    }
+    D_004CD494 = cur;
+}
+#endif
 
-void FUN_0028a690(s32 val) {
+#ifdef NON_MATCHING
+void CStats_UpdateMaxStat4CD48C(s32 val) {
     s32 cur = D_004CD48C;
     if (cur <= val) {
         cur = val;
     }
     D_004CD48C = cur;
 }
+#else
+extern "C" void FUN_0028a690(s32 val) {
+    s32 cur = D_004CD48C;
+    if (cur <= val) {
+        cur = val;
+    }
+    D_004CD48C = cur;
+}
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/stats", func_0028A6A8);
 
@@ -833,7 +853,32 @@ static inline f32 LoadFpuConst(f32 v) {
     return v;
 }
 
-char* FUN_0028ace0(f32 val) {
+#ifdef NON_MATCHING
+char* CStats_FindChaseRatingString(f32 val) {
+    if (val < 20.0f) return D_004B0F88;
+    if (val < 50.0f) return D_004B0F90;
+    if (val < 75.0f) return D_004B0F98;
+    if (val < 100.0f) return D_004B0FA0;
+    if (val < 150.0f) return D_004B0FA8;
+    if (val < 200.0f) return D_004B0FB0;
+    if (val < 250.0f) return D_004B0FB8;
+    if (val < 300.0f) return D_004B0FC0;
+    if (val < 350.0f) return D_004B0FC8;
+    if (val < 400.0f) return D_004B0FD0;
+    if (val < 500.0f) return D_004B0FD8;
+    if (val < 600.0f) return D_004B0FE0;
+    if (val < 700.0f) return D_004B0FE8;
+    if (val < 800.0f) return D_004B0FF0;
+    if (val < 900.0f) return D_004B0FF8;
+    if (val < 1000.0f) return D_004B1000;
+    if (val < 1200.0f) return D_004B1008;
+    if (val < 1400.0f) return D_004B1010;
+    if (val < 1600.0f) return D_004B1018;
+    if (val < 1800.0f) return D_004B1020;
+    return D_004B1028;
+}
+#else
+extern "C" char* FUN_0028ace0(f32 val) {
     if (val < LoadFpuConst(20.0f)) return D_004B0F88;
     if (val < LoadFpuConst(50.0f)) return D_004B0F90;
     if (val < LoadFpuConst(75.0f)) return D_004B0F98;
@@ -856,6 +901,7 @@ char* FUN_0028ace0(f32 val) {
     if (val < LoadFpuConst(1800.0f)) return D_004B1020;
     return D_004B1028;
 }
+#endif
 
 void FUN_0028afc0(void) {
     D_004CD4A0++;
