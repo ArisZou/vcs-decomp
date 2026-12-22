@@ -43,6 +43,10 @@ public:
     static inline CPool* GetObjectPool() { return ms_pObjectPool; }
     static inline CPool* GetBuildingPool() { return ms_pBuildingPool; }
     static inline CPool* GetTreadablePool() { return ms_pTreadablePool; }
+
+    static void Initialise() __asm__("FUN_00288100");
+    static void CheckPoolsEmpty() __asm__("FUN_002881f0");
+    static s32 GetPedRef(void* ped) __asm__("FUN_00288220");
 };
 
 extern "C" {

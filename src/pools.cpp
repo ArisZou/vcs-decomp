@@ -37,9 +37,11 @@ extern "C" {
     void FUN_0045ce10(void* dst, const void* src, u32 size);
     void FUN_0018f8f8(void* entity);
 
+#ifndef NON_MATCHING
     void FUN_00288100(void);
     void FUN_002881f0(void);
     s32 FUN_00288220(void* ped);
+#endif
     void* FUN_00288248(s32 handle);
     s32 FUN_00288270(void* vehicle);
     void* FUN_00288298(s32 handle);
@@ -48,6 +50,15 @@ extern "C" {
     void FUN_00288320(s32 slot);
 }
 
+#ifdef NON_MATCHING
+void CPools::Initialise() {
+    CPools::ms_pPedPool = FUN_00478f28((CPool*)FUN_002bd148(0x10), 70, D_004B0C80);
+    CPools::ms_pVehiclePool = FUN_00478fc0((CPool*)FUN_002bd148(0x10), 40, D_004B0C88);
+    CPools::ms_pObjectPool = FUN_00479058((CPool*)FUN_002bd148(0x10), 475, D_004B0C98);
+    D_00487AA8 = FUN_004790f0((CPool*)FUN_002bd148(0x10), 20, D_004B0CA0);
+    D_00487AB0 = FUN_00479188((CPool*)FUN_002bd148(0x10), 192, D_004B0CA8);
+}
+#else
 void FUN_00288100(void) {
     D_00487A94 = FUN_00478f28((CPool*)FUN_002bd148(0x10), 0x46, D_004B0C80);
     D_00487A98 = FUN_00478fc0((CPool*)FUN_002bd148(0x10), 0x28, D_004B0C88);
@@ -55,17 +66,31 @@ void FUN_00288100(void) {
     D_00487AA8 = FUN_004790f0((CPool*)FUN_002bd148(0x10), 0x14, D_004B0CA0);
     D_00487AB0 = FUN_00479188((CPool*)FUN_002bd148(0x10), 0xC0, D_004B0CA8);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/pools", func_002881E8);
 
+#ifdef NON_MATCHING
+void CPools::CheckPoolsEmpty() {
+    FUN_00477278(CPools::ms_pPedPool);
+    FUN_004772b8(CPools::ms_pVehiclePool);
+}
+#else
 void FUN_002881f0(void) {
     FUN_00477278((CPool*)D_00487A94);
     FUN_004772b8((CPool*)D_00487A98);
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 CPools::GetPedRef(void* ped) {
+    return FUN_004701b8(CPools::ms_pPedPool, ped);
+}
+#else
 s32 FUN_00288220(void* ped) {
     return FUN_004701b8((CPool*)D_00487A94, ped);
 }
+#endif
 
 void* FUN_00288248(s32 handle) {
     return FUN_00471788((CPool*)D_00487A94, handle);
