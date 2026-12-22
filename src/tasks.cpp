@@ -9,6 +9,8 @@
 #include "CPool.h"
 #include "RwTexture.h"
 #include "CPad.h"
+#include "CHud.h"
+#include "CTimeCycle.h"
 
 struct CSprite2d {
     RwTexture* m_pTexture;
@@ -32,7 +34,6 @@ extern "C" {
     extern s32 D_004864C8;
     extern s32 ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 D_00486520;
-    extern u8* gTimeCycle __asm__("D_00486838");
     extern s32 D_00486DDC;
     extern s32 D_00486DE0;
     extern s32 D_00486DE4;
@@ -125,6 +126,11 @@ extern "C" {
     extern const char D_004AC6A0[];
     extern const char D_004AC6A8[];
     extern const char D_004AC788[];
+    extern char D_004AC770[];
+    extern u8 DMAudio[] __asm__("D_00520D60");
+    extern u8 MusicManager[] __asm__("D_004E41E0");
+    extern u8 D_00520F90[];
+    extern u8 D_0050AA18[];
     extern u32 D_004AD090[];
     extern u32 D_004AD0A0[];
     extern u32 D_004AD0D0[];
@@ -293,9 +299,9 @@ extern "C" {
     void FUN_0018ed00(...);
     u64 FUN_0018ee48(...);
     u64 FUN_0018f1c8(...);
-    void FUN_0018f400(f32 a, u64 b);
+    void FUN_0018f400(u64 self, f32 value);
     u64 FUN_0018f4a0(...);
-    void FUN_0018f4a8(...);
+    void FUN_0018f4a8(u64 self, f32 value);
     void CWorld_Add(...) __asm__("FUN_0018f8f8");
     void CWorld_Remove(...) __asm__("FUN_0018fa50");
     u64 CWorld_ProcessLineOfSight(...) __asm__("FUN_001908c0");
@@ -951,12 +957,21 @@ extern "C" {
     void FUN_0021e728(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021e948(u64 _a0 = 0, u64 _a1 = 0);
 #endif
+#ifdef NON_MATCHING
+    u32 ProcessTaskFrame(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021e950");
+    void RunTaskMainLoop(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021ed88");
+    void RenderTaskSky(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021eef0");
+    void TaskFrameNoOp(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021efb0");
+    void PreRenderTaskScene(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021efb8");
+    void RenderTask2D(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021f348");
+#else
     u32 FUN_0021e950(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021ed88(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021eef0(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021efb0(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021efb8(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021f348(u64 _a0 = 0, u64 _a1 = 0);
+#endif
     void FUN_0021f7d8(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021f900(u64 _a0 = 0, u64 _a1 = 0);
     u8 FUN_0021f950(u64 param_1 = 0, u64 param_2 = 0);
@@ -4670,7 +4685,7 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
     ResetTaskScratchpadAndBuffers();
     FUN_0021cad0(0);
     FUN_003b9ae0();
-    FUN_0021ed88();
+    RunTaskMainLoop();
   }
   return 0;
 }
@@ -5676,16 +5691,14 @@ void FUN_0021e948(u64 _a0, u64 _a1)
 #endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u32 FUN_0021e950(u64 _a0, u64 _a1)
+u32 ProcessTaskFrame(u64 unused0, u64 unused1)
 {
-  s32 iVar1;
-  u64 uVar2;
-  s64 lVar3;
-  u32 uVar4;
-  
+  (void)unused0;
+  (void)unused1;
+
   FUN_002217f0();
-  uVar2 = GetMainHeap();
-  FUN_002bbca0(uVar2);
+  u64 mainHeap = GetMainHeap();
+  FUN_002bbca0(mainHeap);
   FUN_002bbca0(0x51f420);
   if (D_0051C790 != 0) {
     FUN_002bbca0();
@@ -5696,65 +5709,65 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
   FUN_003ba8d8();
   D_00486E28 = 0;
   if (D_0048A650 == 0) {
-    FUN_002fa3d0(0x520d60);
+    FUN_002fa3d0(DMAudio);
   }
   FUN_001a6310();
+
   if (D_00486DDC != 0) {
-    FUN_00376d90(0,0x6f44d0,0);
-    uVar2 = (u64)GetRandomSplashScreen();
-    LoadSplash((const char*)uVar2);
+    TheCamera.Fade(0.0f, 0);
+    LoadSplash(GetRandomSplashScreen());
     D_0048748F = 0xff;
-    D_006F4C9C = 1;
+    TheCamera.m_bFadeToBlack = 1;
     D_00486DDC = 0;
   }
-  lVar3 = FUN_00377418(0x6f44d0);
-  if ((lVar3 == 2) && (FUN_003b10c8(), D_00486DF0 != 0)) {
-    D_0048A654 = 1;
-    D_00486DF0 = 0;
-    D_0048A650 = 1;
+
+  if (TheCamera.GetScreenFadeStatus() == 2) {
+    FUN_003b10c8();
+    if (D_00486DF0 != 0) {
+      D_0048A654 = 1;
+      D_00486DF0 = 0;
+      D_0048A650 = 1;
+    }
   }
+
   if (D_0048A654 == 0) {
-    if ((D_00486E20 == 0) && (D_00486DE4 == 0)) {
-      uVar2 = CMenuManager_GetInstance();
-      lVar3 = CMenuManager_GetIsMenuActive(uVar2);
-      if ((lVar3 == 0) && (lVar3 = FUN_00377418(0x6f44d0), lVar3 != 2)) {
-        if ((D_004CD2E0 == 0) || (lVar3 = CCullZones_CamNoRain(), lVar3 != 0)) {
-          SetupTaskCameraAndFade(*(u16 *)(gTimeCycle + 0x32bc),
-                       *(u16 *)(gTimeCycle + 0x32c0),
-                       *(u16 *)(gTimeCycle + 0x32c4),
-                       *(u16 *)(gTimeCycle + 13000),
-                       *(u16 *)(gTimeCycle + 0x32cc),
-                       *(u16 *)(gTimeCycle + 0x32d0),0xff);
-        }
-        else {
-          SetupTaskCameraAndFade(0xff,0xff,0xff,0xff,0xff,0xff,0xff);
+    if (D_00486E20 == 0 && D_00486DE4 == 0) {
+      u64 menu = CMenuManager_GetInstance();
+      if (CMenuManager_GetIsMenuActive(menu) == 0 && TheCamera.GetScreenFadeStatus() != 2) {
+        if (D_004CD2E0 == 0 || CCullZones_CamNoRain() != 0) {
+          SetupTaskCameraAndFade((s16)gTimeCycle->m_nCurrentSkyTopRed,
+                                 (s16)gTimeCycle->m_nCurrentSkyTopGreen,
+                                 (s16)gTimeCycle->m_nCurrentSkyTopBlue,
+                                 (s16)gTimeCycle->m_nCurrentSkyBottomRed,
+                                 (s16)gTimeCycle->m_nCurrentSkyBottomGreen,
+                                 (s16)gTimeCycle->m_nCurrentSkyBottomBlue,
+                                 0xff);
+        } else {
+          SetupTaskCameraAndFade(0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
         }
         FUN_0019b118();
-        FUN_0018f400(2000.0f,D_0051E490);
-        FUN_0018f4a8(*(u32 *)(gTimeCycle + 0x3310),D_0051E490);
-        FUN_0021eef0();
-        iVar1 = FUN_00476770(0x520f90);
-        if (0x12bff < 0xe6670U - iVar1) {
-          FUN_0021efb8();
+        FUN_0018f400(D_0051E490, 2000.0f);
+        FUN_0018f4a8(D_0051E490, gTimeCycle->m_fCurrentFarClip);
+        RenderTaskSky();
+        if (0x12bffU < 0xe6670U - (u32)FUN_00476770(D_00520F90)) {
+          PreRenderTaskScene();
         }
-        FUN_0021efb0();
-        iVar1 = FUN_00476770(0x520f90);
-        if (0x12bff < 0xe6670U - iVar1) {
-          FUN_0037bf10(0x6f44d0);
+        TaskFrameNoOp();
+        if (0x12bffU < 0xe6670U - (u32)FUN_00476770(D_00520F90)) {
+          TheCamera.RenderMotionBlur();
         }
-        FUN_0021f348();
-      }
-      else {
+        RenderTask2D();
+      } else {
         FUN_002653f0();
-        f32 fTmp_uVar4 = Tan(CDraw_ms_fFOV * 0.008726647f);
-        FUN_001ab9e0(fTmp_uVar4,CDraw_ms_fAspectRatio,D_0051E490,0);
+        f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
+        FUN_001ab9e0(halfFovTan, CDraw_ms_fAspectRatio, D_0051E490, 0);
         FUN_0036ebf8(D_0051E490);
         FUN_002d7870(D_0051E490);
-        FUN_0018f4a0(D_0051E490,0x4ff858,2);
+        FUN_0018f4a0(D_0051E490, &D_004FF858, 2);
       }
       FUN_0021f7d8();
       RenderTaskFadeOverlay();
-      if ((D_00486DDC == 0) && (D_0048A650 == 1)) {
+      if (D_00486DDC == 0 && D_0048A650 == 1) {
         EndTaskFrame(1);
         return 0;
       }
@@ -5766,79 +5779,81 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
       EndTaskFrame(1);
     }
     if (D_00486DDC != 0) {
-      uVar2 = (u64)GetRandomSplashScreen();
-      LoadSplash((const char*)uVar2);
-      FUN_00376d90(0,0x6f44d0,0);
-      D_006F4C9C = 1;
+      LoadSplash(GetRandomSplashScreen());
+      TheCamera.Fade(0.0f, 0);
+      TheCamera.m_bFadeToBlack = 1;
       D_0048748F = 0xff;
       D_00486DDC = 0;
     }
     CTimer_Update();
     TaskGameLoopNoOpCallback2();
-    uVar4 = 1;
+    u32 result = 1;
     if (D_00487A48 != 0) {
       ProcessSlowMode();
-      uVar4 = 1;
+      result = 1;
     }
-  }
-  else {
-    D_00486E24 = 0;
+    return result;
+  } else {
+    D_00486E24 = 0.0f;
     D_00486DE4 = 1;
-    FUN_00376d90(0,0x6f44d0,0);
-    D_006F4C9C = 1;
-    FUN_0037b620(0x6f44d0);
-    LoadingScreen(0,0,0,0);
-    uVar4 = 0;
+    TheCamera.Fade(0.0f, 0);
+    TheCamera.m_bFadeToBlack = 1;
+    TheCamera.ProcessFade();
+    LoadingScreen(0, 0, 0, 0);
+    return 0;
   }
-  return uVar4;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021e950);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021ed88(u64 _a0, u64 _a1)
+void RunTaskMainLoop(u64 unused0, u64 unused1)
 {
-  u64 uVar1;
-  
+  (void)unused0;
+  (void)unused1;
+
   SetLoadingScreenText(0);
   FUN_002f4858();
-  FUN_003b9b60(0x4ac770);
+  FUN_003b9b60(D_004AC770);
   LoadingScreen(D_004AC788, 0, 0, 0);
   TaskGameLoopNoOpCallback1();
   FUN_003ae820();
   if (D_00489F24 != 0) {
-    uVar1 = (u64)GetLevelSplashScreen(CGame_currLevel);
-    LoadSplash((const char*)uVar1);
+    LoadSplash(GetLevelSplashScreen(CGame_currLevel));
   }
   CTimer_Update();
-  while( true ) {
+  while (true) {
     FUN_001a7d60();
-    while ((D_0048A654 != 1 && (D_00489F24 != 1))) {
-      FUN_0021e950();
+    while (D_0048A654 != 1 && D_00489F24 != 1) {
+      ProcessTaskFrame();
     }
     FUN_00287198();
     FUN_00285230();
-    cDMAudio_ChangeMusicMode(0x520d60,3);
+    cDMAudio_ChangeMusicMode(DMAudio, 3);
     FUN_003ba350();
     CTimer_Stop();
-    if ((D_0048A654 != 1) && (D_00489F24 != 1)) break;
+    if (D_0048A654 != 1 && D_00489F24 != 1) {
+      break;
+    }
     if (D_00489F24 == 1) {
       D_0048A654 = D_00489F24;
       D_0048A650 = D_00489F24;
     }
     FUN_003ba478();
     D_0048A654 = 0;
-    cDMAudio_ChangeMusicMode(0x520d60,1);
+    cDMAudio_ChangeMusicMode(DMAudio, 1);
   }
-  FUN_002fa3b0(0x520d60);
-  return;
+  FUN_002fa3b0(DMAudio);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ed88);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021eef0(u64 _a0, u64 _a1)
+void RenderTaskSky(u64 unused0, u64 unused1)
 {
+  (void)unused0;
+  (void)unused1;
+
   FUN_0018ce80();
   RenderTaskClouds();
   FUN_00108dc8();
@@ -5854,234 +5869,245 @@ void FUN_0021eef0(u64 _a0, u64 _a1)
   FUN_001091d0(D_0048F4FC);
   FUN_0032cd20();
   FUN_0019b118();
-  FUN_0023e3c0(7,0xf0,0xff,1);
+  FUN_0023e3c0(7, 0xf0, 0xff, 1);
   FUN_0036ef38();
-  FUN_0023e3c0(7,0x10,0xff,0);
-  return;
+  FUN_0023e3c0(7, 0x10, 0xff, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021eef0);
 #endif
+#ifdef NON_MATCHING
+void TaskFrameNoOp(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+}
+#else
 void FUN_0021efb0(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_0021efb8(u64 _a0, u64 _a1)
+void PreRenderTaskScene(u64 unused0, u64 unused1)
 {
-  s32 iVar1;
-  
-  iVar1 = FUN_00476770(0x520f90);
-  if (0x12bff < 0xe6670U - iVar1) {
-    FUN_0012c898();
-    iVar1 = FUN_00476770(0x520f90);
-    if (0x12bff < 0xe6670U - iVar1) {
-      FUN_0038b850();
-      iVar1 = FUN_00476770(0x520f90);
-      if (0x12bff < 0xe6670U - iVar1) {
-        FUN_0035cd78();
-        iVar1 = FUN_00476770(0x520f90);
-        if (0x12bff < 0xe6670U - iVar1) {
-          FUN_0038b248();
-          iVar1 = FUN_00476770(0x520f90);
-          if (0x12bff < 0xe6670U - iVar1) {
-            FUN_004076b0();
-            iVar1 = FUN_00476770(0x520f90);
-            if (0x12bff < 0xe6670U - iVar1) {
-              FUN_0036b7e0();
-              iVar1 = FUN_00476770(0x520f90);
-              if (0x12bff < 0xe6670U - iVar1) {
-                FUN_0019b118();
-                FUN_0035cd98();
-                iVar1 = FUN_00476770(0x520f90);
-                if ((0x12bff < 0xe6670U - iVar1) &&
-                   (iVar1 = FUN_00476770(0x520f90), 0x12bff < 0xe6670U - iVar1)) {
-                  if (pWorldLevel == 0) {
-                    FUN_00471458(0);
-                  }
-                  FUN_0023e748(pWorldLevel,2);
-                  if (D_0048F4FC == 0) {
-                    FUN_004714a0();
-                  }
-                  FUN_00108f30(D_0048F4FC);
-                  iVar1 = FUN_00476770(0x520f90);
-                  if (0x12bff < 0xe6670U - iVar1) {
-                    FUN_0035d0d0();
-                    FUN_0019b118();
-                    FUN_0023e3c0(7,0xf0,0xff,1);
-                    iVar1 = FUN_00476770(0x520f90);
-                    if (0x12bff < 0xe6670U - iVar1) {
-                      FUN_0036ef38();
-                      FUN_0023e3c0(7,0x10,0xff,0);
-                      FUN_0019b118();
-                      iVar1 = FUN_00476770(0x520f90);
-                      if (0x12bff < 0xe6670U - iVar1) {
-                        FUN_003e52c8();
-                        FUN_0027d488();
-                        D_004864C8 = 0;
-                        iVar1 = FUN_00476770(0x520f90);
-                        if (0x12bff < 0xe6670U - iVar1) {
-                          FUN_00187960();
-                          iVar1 = FUN_00476770(0x520f90);
-                          if (0x12bff < 0xe6670U - iVar1) {
-                            FUN_002bafd0();
-                            iVar1 = FUN_00476770(0x520f90);
-                            if (0x12bff < 0xe6670U - iVar1) {
-                              FUN_00167650();
-                              FUN_00225b90();
-                              iVar1 = FUN_00476770(0x520f90);
-                              if (0x12bff < 0xe6670U - iVar1) {
-                                FUN_0027c418();
-                                iVar1 = FUN_00476770(0x520f90);
-                                if (0x12bff < 0xe6670U - iVar1) {
-                                  FUN_001ead88();
-                                  iVar1 = FUN_00476770(0x520f90);
-                                  if (0x12bff < 0xe6670U - iVar1) {
-                                    FUN_00318f38();
-                                    iVar1 = FUN_00476770(0x520f90);
-                                    if (0x12bff < 0xe6670U - iVar1) {
-                                      FUN_0040e600();
-                                      iVar1 = FUN_00476770(0x520f90);
-                                      if (0x12bff < 0xe6670U - iVar1) {
-                                        FUN_002438a0();
-                                        iVar1 = FUN_00476770(0x520f90);
-                                        if ((0x12bff < 0xe6670U - iVar1) &&
-                                           (iVar1 = FUN_00476770(0x520f90),
-                                           0x12bff < 0xe6670U - iVar1)) {
-                                          FUN_0035d560();
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
+  (void)unused0;
+  (void)unused1;
+
+#define TASK_FRAME_BUDGET_OK() (0x12bffU < 0xe6670U - (u32)FUN_00476770(D_00520F90))
+
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
   }
-  return;
+  FUN_0012c898();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0038b850();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0035cd78();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0038b248();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_004076b0();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0036b7e0();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0019b118();
+  FUN_0035cd98();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  if (pWorldLevel == 0) {
+    FUN_00471458(0);
+  }
+  FUN_0023e748(pWorldLevel, 2);
+  if (D_0048F4FC == 0) {
+    FUN_004714a0();
+  }
+  FUN_00108f30(D_0048F4FC);
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0035d0d0();
+  FUN_0019b118();
+  FUN_0023e3c0(7, 0xf0, 0xff, 1);
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0036ef38();
+  FUN_0023e3c0(7, 0x10, 0xff, 0);
+  FUN_0019b118();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_003e52c8();
+  FUN_0027d488();
+  D_004864C8 = 0;
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_00187960();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_002bafd0();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_00167650();
+  FUN_00225b90();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0027c418();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_001ead88();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_00318f38();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0040e600();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_002438a0();
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  if (!TASK_FRAME_BUDGET_OK()) {
+    return;
+  }
+  FUN_0035d560();
+
+#undef TASK_FRAME_BUDGET_OK
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021efb8);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021f348(u64 _a0, u64 _a1)
+void RenderTask2D(u64 unused0, u64 unused1)
 {
-  s16 sVar1;
-  u32 uVar2;
-  u32 uVar3;
-  s64 lVar4;
-  s32 iVar5;
-  bool bVar6;
-  s32 iVar7;
-  u8 auStack_70 [16];
-  u8 auStack_60 [16];
-  
-  RwRenderStateSet(4,0);
-  RwRenderStateSet(6,0);
-  RwRenderStateSet(10,1);
-  RwRenderStateSet(8,5);
-  RwRenderStateSet(9,6);
+  (void)unused0;
+  (void)unused1;
+
+  RwRenderStateSet(4, 0);
+  RwRenderStateSet(6, 0);
+  RwRenderStateSet(10, 1);
+  RwRenderStateSet(8, 5);
+  RwRenderStateSet(9, 6);
   if (D_00481CD4 != 0) {
     FUN_001676c8();
   }
   FUN_001e10e8();
-  if (TheCamera_m_WideScreenOn != 0) {
-    FUN_00376ca0(0x6f44d0);
+  if (TheCamera.m_WideScreenOn != 0) {
+    TheCamera.DrawBordersForWideScreen();
   }
   if (gGameState == 0) {
     CGameState_Alloc(0);
   }
-  iVar7 = 0;
   FUN_002804c8(gGameState);
-  lVar4 = FindPlayerPed();
-  if (lVar4 != 0) {
-    iVar7 = *(s32 *)(*(char *)((s32)lVar4 + 0x789) * 0x1c + (s32)lVar4 + 0x578);
+
+  s32 weaponType = 0;
+  CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
+  if (playerPed != NULL) {
+    weaponType = playerPed->m_Weapons[playerPed->m_nActiveWeaponSlot].m_eWeaponType;
   }
-  sVar1 = *(s16 *)(&TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
-  bVar6 = false;
-  if (((((sVar1 == 7) || (sVar1 == 0x27)) || (sVar1 == 8)) || ((sVar1 == 0x28 || (sVar1 == 0x2e))))
-     || (sVar1 == 0x2f)) {
-    bVar6 = true;
-  }
-  if ((((iVar7 != 0x1e) && (iVar7 != 0x12)) && ((iVar7 != 0x1f && (iVar7 != 0x27)))) || (!bVar6)) {
+
+  s32 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+  bool isScopeCamera = (camMode == CCam::MODE_SNIPER || camMode == 0x27 ||
+                        camMode == CCam::MODE_ROCKETLAUNCHER || camMode == 0x28 ||
+                        camMode == CCam::MODE_CAMERA || camMode == 0x2f);
+  bool drawScopeMask = isScopeCamera &&
+      (weaponType == 0x1e || weaponType == 0x12 ||
+       weaponType == 0x1f || weaponType == 0x27);
+
+  if (!drawScopeMask) {
     if (TheHud == 0) {
       CHud_Alloc();
     }
-    if (*(s32 *)(TheHud + 0x2c28) == 0) goto LAB_0021f72c;
-  }
-  SetRGBA(auStack_70,0,0,0,0xff);
-  if (iVar7 == 0x12) {
-    uVar2 = 0x43f00000;
-    CRect_Init(0,0,480.0f,-44.0f,auStack_60);
-    CSprite2d_DrawRect(auStack_60,auStack_70,1);
-    uVar3 = 0x43990000;
-LAB_0021f5bc:
-    CRect_Init(0,uVar3,uVar2,272.0f,auStack_60);
-    CSprite2d_DrawRect(auStack_60,auStack_70,1);
-  }
-  else {
-    if (iVar7 == 0x27) {
-LAB_0021f570:
-      uVar2 = 0x43f00000;
-      CRect_Init(0,0,480.0f,40.0f,auStack_60);
-      CSprite2d_DrawRect(auStack_60,auStack_70,1);
-      uVar3 = 0x43680000;
-      goto LAB_0021f5bc;
-    }
-    if (TheHud == 0) {
-      CHud_Alloc();
-      iVar5 = *(s32 *)(TheHud + 0x2c28);
-    }
-    else {
-      iVar5 = *(s32 *)(TheHud + 0x2c28);
-    }
-    if (iVar5 != 0) goto LAB_0021f570;
-    uVar2 = 0x43f00000;
-    CRect_Init(0,0,480.0f,-74.0f,auStack_60);
-    CSprite2d_DrawRect(auStack_60,auStack_70,1);
-    CRect_Init(0,346.0f,uVar2,272.0f,auStack_60);
-    CSprite2d_DrawRect(auStack_60,auStack_70,1);
-  }
-  iVar5 = 0xd2;
-  if (iVar7 == 0x27) {
-LAB_0021f684:
-    if (gpMenuPrefs == 0) {
-      MenuPrefs_Initialise();
-    }
-    lVar4 = MenuPrefs_GetWidescreen(gpMenuPrefs);
-    if (lVar4 != 0) {
-      iVar5 = 0xaa;
+    CHud* hud = reinterpret_cast<CHud*>(TheHud);
+    if (hud->m_nBinocularsMode == 0) {
+      goto skip_scope_mask;
     }
   }
-  else {
-    if (TheHud == 0) {
-      CHud_Alloc();
-      iVar7 = *(s32 *)(TheHud + 0x2c28);
+
+  {
+    CRect rect;
+    CRGBA color;
+    SetRGBA(&color, 0, 0, 0, 0xff);
+
+    if (weaponType == 0x12) {
+      CRect_Init(0.0f, 0.0f, 480.0f, -44.0f, &rect);
+      CSprite2d_DrawRect(&rect, &color, 1);
+      CRect_Init(0.0f, 306.0f, 480.0f, 272.0f, &rect);
+      CSprite2d_DrawRect(&rect, &color, 1);
+    } else if (weaponType == 0x27) {
+      CRect_Init(0.0f, 0.0f, 480.0f, 40.0f, &rect);
+      CSprite2d_DrawRect(&rect, &color, 1);
+      CRect_Init(0.0f, 232.0f, 480.0f, 272.0f, &rect);
+      CSprite2d_DrawRect(&rect, &color, 1);
+    } else {
+      if (TheHud == 0) {
+        CHud_Alloc();
+      }
+      CHud* hud = reinterpret_cast<CHud*>(TheHud);
+      if (hud->m_nBinocularsMode != 0) {
+        CRect_Init(0.0f, 0.0f, 480.0f, 40.0f, &rect);
+        CSprite2d_DrawRect(&rect, &color, 1);
+        CRect_Init(0.0f, 232.0f, 480.0f, 272.0f, &rect);
+        CSprite2d_DrawRect(&rect, &color, 1);
+      } else {
+        CRect_Init(0.0f, 0.0f, 480.0f, -74.0f, &rect);
+        CSprite2d_DrawRect(&rect, &color, 1);
+        CRect_Init(0.0f, 346.0f, 480.0f, 272.0f, &rect);
+        CSprite2d_DrawRect(&rect, &color, 1);
+      }
     }
-    else {
-      iVar7 = *(s32 *)(TheHud + 0x2c28);
+
+    s32 sideBarWidth = 210;
+    if (weaponType != 0x27) {
+      if (TheHud == 0) {
+        CHud_Alloc();
+      }
     }
-    if (iVar7 != 0) goto LAB_0021f684;
+    CHud* hud = reinterpret_cast<CHud*>(TheHud);
+    if (weaponType == 0x27 || hud->m_nBinocularsMode != 0) {
+      if (gpMenuPrefs == 0) {
+        MenuPrefs_Initialise();
+      }
+      if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
+        sideBarWidth = 170;
+      }
+    }
+
+    CRect_Init(0.0f, 0.0f, 240.0f - (f32)sideBarWidth, 272.0f, &rect);
+    CSprite2d_DrawRect(&rect, &color, 1);
+    CRect_Init(240.0f + (f32)sideBarWidth, 0.0f, 480.0f, 272.0f, &rect);
+    CSprite2d_DrawRect(&rect, &color, 1);
   }
-  uVar2 = 0x43880000;
-  CRect_Init(0,0,(f32)(0xf0 - iVar5),0x43880000,auStack_60);
-  CSprite2d_DrawRect(auStack_60,auStack_70,1);
-  CRect_Init((f32)(iVar5 + 0xf0),0,0x43f00000,uVar2,auStack_60);
-  CSprite2d_DrawRect(auStack_60,auStack_70,1);
-LAB_0021f72c:
-  FUN_0018bbe0(0x4e41e0);
+
+skip_scope_mask:
+  FUN_0018bbe0(MusicManager);
   if (gpEmpireHudList == 0) {
     FUN_00470cb0();
   }
@@ -6093,11 +6119,10 @@ LAB_0021f72c:
   if (D_00481CD4 == 0) {
     FUN_001676c8();
   }
-  FUN_00396670(0x50aa18);
+  FUN_00396670(D_0050AA18);
   FUN_003aee80();
   FUN_002a9708();
   FUN_0025cd98();
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021f348);
