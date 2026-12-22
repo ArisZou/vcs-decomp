@@ -571,6 +571,15 @@ extern "C" {
     void FUN_001a6f60(void);
 #endif
     void FUN_001a6f78(void);
+#ifdef NON_MATCHING
+    void SetAmbientColours(void) __asm__("FUN_001a6fb0");
+    void FUN_001a7000(void);
+    void ResetLights(void) __asm__("FUN_001a7038");
+    void SetAmbientLightRenderState(u8* light, void* renderData) __asm__("FUN_001a70b0");
+    void SetDirectionalLightRenderState(u8* light, u8 index, void* renderData) __asm__("FUN_001a7260");
+    void RenderAtomicLighting(u8* atomic, void* renderData) __asm__("FUN_001a73e0");
+    void AsciiToUnicode(const char* src, u16* dst) __asm__("FUN_001a7660");
+#else
     void FUN_001a6fb0(void);
     void FUN_001a7000(void);
     void FUN_001a7038(void);
@@ -578,6 +587,7 @@ extern "C" {
     void SetDirectionalLightRenderState(u8* light, u8 index, void* renderData) __asm__("FUN_001a7260");
     void RenderAtomicLighting(u8* atomic, void* renderData) __asm__("FUN_001a73e0");
     void FUN_001a7660(const char* src, u16* dst);
+#endif
     u16* UnicodeStrcat(u16* dst, u16* src) __asm__("FUN_001a7690");
     u16* FUN_001a76f8(u16* dst, u16* src);
     u16* FUN_001a7728(u16* dst, u16* src);
@@ -4785,16 +4795,33 @@ void FUN_001a6f78(void) {
     __asm__ __volatile__("nop");
 }
 
+#ifdef NON_MATCHING
+void SetAmbientColours(void) {
+    World2Light(D_004864D0)->m_color = D_004E5BB8;
+    FUN_001a6258(&D_004E5BB8.red);
+}
+#else
 void FUN_001a6fb0(void) {
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BB8;
     FUN_001a6258(&D_004E5BB8.red);
 }
+#endif
 
 void FUN_001a7000(void) {
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BC8;
     __asm__ __volatile__("nop");
 }
 
+#ifdef NON_MATCHING
+void ResetLights(void) {
+    CWorld2RenderManager* mgr = static_cast<CWorld2RenderManager*>(FUN_00265880());
+    u32 pipeline = mgr->m_nPipeline;
+    FUN_0040f530(pipeline, 0, 0, 0);
+    for (s32 i = 0; i < 4; i++) {
+        FUN_0040f4b8(pipeline, i, 0, 0, 0);
+    }
+}
+#else
 __asm__(".balign 8\n");
 void FUN_001a7038(void) {
     u8* mgr = (u8*)FUN_00265880();
@@ -4806,6 +4833,7 @@ void FUN_001a7038(void) {
         i++;
     } while (i != 4);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (ee-as delay-slot scheduling diff only)
@@ -4913,7 +4941,7 @@ void RenderAtomicLighting(u8* atomic, void* renderData) {
         FUN_001ced88(mgr->m_pRenderState,
                      static_cast<u8>(r), static_cast<u8>(g), static_cast<u8>(b));
     } else {
-        FUN_001a7038();
+        ResetLights();
     }
 }
 #else
@@ -4922,12 +4950,21 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a73e0);
 
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7650);
 
+#ifdef NON_MATCHING
+void AsciiToUnicode(const char* src, u16* dst) {
+    while (*src != '\0') {
+        *dst++ = static_cast<u16>(static_cast<u8>(*src++));
+    }
+    *dst = 0;
+}
+#else
 void FUN_001a7660(const char* src, u16* dst) {
     while (*src != '\0') {
         *dst++ = (u16)(u8)*src++;
     }
     *dst = 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register diff only: a2 copy of src)
