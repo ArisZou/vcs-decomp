@@ -358,6 +358,211 @@ s32 FUN_003b99f8(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CGame::InitialiseOnceAfterRW(void) {
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    FUN_003fa960(D_0048A2A0);
+    FUN_003b74d0(FUN_00471400());
+    FUN_002f4858();
+    FUN_001b0578(D_00486560);
+    FUN_002fa390(D_00520D60);
+    return 1;
+}
+
+s32 CGame::Initialise(const char* datFile) {
+    FUN_0021df88();
+    FUN_0045d568(D_00749110, datFile);
+    FUN_001a9930(D_00480550, 0x40000040);
+    FUN_00288100();
+    D_004CD118 = 1;
+    D_00489F7C = 0;
+    FUN_0021e170(D_004BCF40, D_004BCF58, FUN_0021deb0(), 0);
+    FUN_0024c400();
+    FUN_0036d428();
+    FUN_003775d0(D_006F44D0);
+    FUN_0037c6d0(D_006F44D0, D_0051E490);
+    FUN_0021af40();
+    FUN_00244d00();
+    FUN_003e3638();
+    FUN_003e5cb0();
+    FUN_0042c2e8();
+    FUN_0023b218();
+    FUN_003ae990();
+    if (D_0048F370 == NULL) {
+        FUN_00470cb0();
+    }
+    FUN_00104988(D_0048F370);
+    FUN_003b1070();
+    FUN_002fcc28();
+    FUN_00370db0();
+    FUN_0018f570();
+    FUN_0027dc40();
+    FUN_001e81c8();
+    FUN_004379e0();
+    FUN_001dd8f0();
+    FUN_003da400();
+    FUN_001aaa90();
+    for (s32 playerIndex = 0; playerIndex < 1; playerIndex++) {
+        FUN_002472b0(D_004E4910 + playerIndex * 0x190);
+    }
+    FUN_002653e0(120.0f);
+    D_004CD424 = 500.0f;
+    FUN_0021e170(D_004BCF40, D_004BCF70, 0, 0);
+    FUN_003cba50(0);
+    FUN_003cb880();
+    FUN_003cb828();
+    FUN_003cba50(0);
+    FUN_003cba50(0);
+    FUN_003ab6d8();
+    FUN_002791d0();
+    FUN_003cb8a8();
+    FUN_003cba50(0);
+    FUN_0035c0c8();
+    FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    FUN_00110928(D_0048F548);
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    FUN_00110a90(D_0048F548);
+    FUN_002c0d40();
+    FUN_0021e170(D_004BCF40, D_004BCF80, 0, 0);
+    FUN_0040a358();
+    FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
+    FUN_002afce8();
+    D_004CD128 = 0;
+    FUN_003896f8();
+    FUN_00318ce0();
+    FUN_00407478();
+    FUN_002baf40();
+    FUN_0012c2d0();
+    FUN_002ef4c0(D_0051F710);
+    FUN_0021e170(D_004BCF40, D_004BCF98, 0, 0);
+    if (D_0048A620 != 0) {
+        D_0048A620 = 0;
+        D_004CD348 = D_004CD104;
+    }
+    FUN_00228700(1000);
+    if (FUN_00255da8() != 0) {
+        for (u32* node = D_004CD3C4; node != NULL; node = reinterpret_cast<u32*>(*node)) {
+            if (reinterpret_cast<u8*>(node)[0x20A] != 0) {
+                FUN_00253f98(D_0050C970, node, 1);
+            }
+        }
+    }
+    FUN_00289c20();
+    FUN_0025ba40();
+    s32 result = FUN_00255308(D_0048A650);
+    D_0048A650 = 0;
+    FUN_00365898();
+    FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
+    FUN_002e9c50();
+    FUN_0025eab8();
+    FUN_00243350();
+    FUN_002a9568();
+    FUN_0036ae10();
+    FUN_0018ccd8();
+    FUN_00166ae0();
+    FUN_00225b08();
+    FUN_00187770();
+    FUN_001755e0();
+    FUN_0021e170(D_004BCF40, D_004BCFA8, 0, 0);
+    FUN_0021e170(D_004BCF40, D_004BCFC8, 0, 0);
+    FUN_0022d098();
+    FUN_00273668();
+    FUN_002fcc40();
+    FUN_0021e170(D_004BCF40, D_004BCFE8, FUN_0021deb0(), 0);
+    FUN_00255d88();
+    FUN_0021e170(D_004BCF40, D_004BCFF8, 0, 0);
+    FUN_002559c8();
+    FUN_0021e170(D_004BCF40, D_004BD010, 0, 0);
+    FUN_00378dd8(D_006F44D0);
+    FUN_0021e170(D_004BCF40, D_004BD028, 0, 0);
+    FUN_003cbe90(D_006F44D0 + 0x30);
+    FUN_0021e170(D_004BCF40, D_004BD058, 0, 0);
+    D_004CD614 = D_004CD118;
+    FUN_002837f0(FUN_002852a8(0), 1);
+    FUN_002837f0(FUN_002852a8(1), 1);
+    FUN_002fa908(D_00520D60, 1);
+    return result;
+}
+
+s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
+    FUN_00228700(1000);
+    FUN_0024c400();
+    FUN_003775d0(D_006F44D0);
+    FUN_0037c6d0(D_006F44D0, D_0051E490);
+    FUN_0021af40();
+    FUN_003e3638();
+    FUN_0023b218();
+    FUN_003ae990();
+    if (D_0048F370 == NULL) {
+        FUN_00470cb0();
+    }
+    FUN_00104988(D_0048F370);
+    FUN_00370db0();
+    D_004CD2D0 = 0;
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    FUN_0031bf18(D_0048F374);
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    FUN_00110928(D_0048F548);
+    FUN_00437ae8();
+    FUN_002653e0(120.0f);
+    D_004CD424 = 500.0f;
+    if (D_0048F4F8 == NULL) {
+        FUN_00471458();
+    }
+    FUN_0023b860(D_0048F4F8);
+    FUN_003cc0d8(0);
+    FUN_003cc0e0(1);
+    FUN_003cc0e0(2);
+    FUN_003cba50(0);
+    D_00489F7C = 0;
+    FUN_002791d0();
+    FUN_002c0d40();
+    FUN_002afce8();
+    u8* player = D_004E4910;
+    for (s16 playerIndex = 0; playerIndex < 1; playerIndex++) {
+        FUN_002472b0(player);
+        player += 0x190;
+    }
+    D_004CD128 = 0;
+    FUN_002baf40();
+    FUN_0012c2d0();
+    FUN_00289c20();
+    FUN_002ef4c0(D_0051F710);
+    s32 result = FUN_00255308(bRestart);
+    FUN_00365898();
+    FUN_002f4858();
+    FUN_003da400();
+    FUN_002e9c50();
+    FUN_00243350();
+    FUN_002a9568();
+    FUN_001dd8f0();
+    if (bRestart == 0) {
+        FUN_0025ba40();
+    }
+    FUN_00166ae0();
+    FUN_00225b08();
+    FUN_00187770();
+    FUN_00244d00();
+    FUN_001e80e0();
+    FUN_0025eab8();
+    FUN_0022d098();
+    FUN_003a6858();
+    FUN_002837f0(FUN_002852a8(0), 1);
+    FUN_002837f0(FUN_002852a8(1), 1);
+    return result;
+}
+#else
 s32 FUN_003b9ae0(void) {
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
@@ -561,6 +766,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_002837f0(FUN_002852a8(1), 1);
     return res;
 }
+#endif
 
 void FUN_003ba350(void) {
     FUN_002fa518(D_00520D60);
