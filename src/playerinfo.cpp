@@ -1374,6 +1374,70 @@ s32 FUN_0024a660(u8* p) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void SetPlayerWasted(CPlayerInfo* player) __asm__("FUN_0024a670");
+void SetPlayerWasted(CPlayerInfo* player) {
+    if (player->m_WBState == WBSTATE_PLAYING) {
+        if (D_0048F374 == NULL) {
+            FUN_00470cf8();
+        }
+        u16* scriptVar = (u16*)FUN_0031da80(D_0048F374, 0);
+        if (*scriptVar == 0) {
+            player->m_WBState = WBSTATE_WASTED;
+            player->m_nWBTime = CTimer::m_snTimeInMilliseconds;
+            FUN_002a9e20();
+            if (D_0048A2A0 == NULL) {
+                D_0048A2A0 = (u8*)FUN_003fb340(FUN_002bd148(5000));
+            }
+            void* msg = FUN_003fb1a8(D_0048A2A0, D_004ADE18);
+            FUN_003af508(msg, 4000, 2);
+            D_004CD394++;
+            CPed* ped = (CPed*)FUN_0024a430();
+            if (ped != NULL) {
+                ped->m_nPedFlags &= ~1ULL;
+                ped->m_nPedFlags &= ~0x0000040000000000ULL;
+            }
+        }
+    }
+}
+
+void SetPlayerBusted(CPlayerInfo* player) __asm__("FUN_0024a770");
+void SetPlayerBusted(CPlayerInfo* player) {
+    if (player->m_WBState == WBSTATE_PLAYING) {
+        if (D_0048F374 == NULL) {
+            FUN_00470cf8();
+        }
+        u16* scriptVar = (u16*)FUN_0031da80(D_0048F374, 0);
+        if (*scriptVar == 0) {
+            player->m_WBState = WBSTATE_BUSTED;
+            player->m_nWBTime = CTimer::m_snTimeInMilliseconds;
+            player->m_nBustedAudioStatus = 0;
+            FUN_002a9e20();
+            if (D_0048A2A0 == NULL) {
+                D_0048A2A0 = (u8*)FUN_003fb340(FUN_002bd148(5000));
+            }
+            void* msg = FUN_003fb1a8(D_0048A2A0, D_004ADE20);
+            FUN_00318f20();
+            FUN_003af508(msg, 5000, 2);
+            D_004CD398++;
+            CPed* ped = (CPed*)FUN_0024a430();
+            if (ped != NULL) {
+                ped->m_nPedFlags &= ~1ULL;
+                ped->m_nPedFlags &= ~0x0000040000000000ULL;
+            }
+        }
+    }
+}
+
+void SetPlayerFailedCriticalMission(CPlayerInfo* player) __asm__("FUN_0024a880");
+void SetPlayerFailedCriticalMission(CPlayerInfo* player) {
+    if (player->m_WBState == WBSTATE_PLAYING) {
+        player->m_WBState = WBSTATE_FAILED_CRITICAL_MISSION;
+        player->m_nWBTime = CTimer::m_snTimeInMilliseconds;
+        FUN_002a9e20();
+    }
+}
+#else
 void FUN_0024a670(u8* p) {
     if (*(u8*)(p + 0xE0) == 0) {
         if (D_0048F374 == NULL) {
@@ -1433,6 +1497,7 @@ void FUN_0024a880(u8* p) {
         FUN_002a9e20();
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
