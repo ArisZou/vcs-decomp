@@ -117,6 +117,7 @@ public:
     CVectorPad GetPos(void) __asm__("FUN_0024a0d8");
     void CancelPlayerEnteringCars(CVehicle* car) __asm__("FUN_0024a8c0");
     void MakePlayerSafe(bool toggle) __asm__("FUN_0024a940");
+    void BlowUpRCBuggy(bool bExplode) __asm__("FUN_0024abc0");
 };
 
 #endif /* CPLAYERINFO_H */

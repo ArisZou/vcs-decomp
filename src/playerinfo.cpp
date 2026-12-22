@@ -1567,6 +1567,19 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_0024a940);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CPlayerInfo::BlowUpRCBuggy(bool bExplode) {
+    if (!m_pRemoteVehicle || m_pRemoteVehicle->bRemoveFromWorld)
+        return;
+    FUN_002749b8((void*)(s32)bExplode);
+    if (bExplode) {
+        typedef void (*BlowUpCarFn)(CVehicle*, void*, s32);
+        ((BlowUpCarFn)((void**)m_pRemoteVehicle->m_vtable)[0xA8 / 4])(m_pRemoteVehicle, FUN_0024a430(), 0);
+    }
+}
+extern "C" {
+#else
 void FUN_0024abc0(u8* p, u8* attacker) {
     u8* veh = *(u8**)(p + 4);
     if (veh != NULL && (*(u64*)(veh + 0x48) & 0x100000000ULL) == 0) {
@@ -1578,6 +1591,7 @@ void FUN_0024abc0(u8* p, u8* attacker) {
         }
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/playerinfo", func_0024AC40);
