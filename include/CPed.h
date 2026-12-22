@@ -618,7 +618,9 @@ public:
             u64 m_nPedFlagsPad35 : 1;
             u64 bMakeFleeScream : 1;              // 0x1D0 bit 36 (0x1000000000)
             u64 bPushedAlongByCar : 1;            // 0x1D0 bit 37 (0x2000000000)
-            u64 m_nPedFlagsPad38_40 : 3;
+            u64 m_nPedFlagsPad38 : 1;             // 0x1D0 bit 38
+            u64 bIgnoreThreatsBehindObjects : 1;  // 0x1D0 bit 39 (0x8000000000)
+            u64 bNeverEverTargetThisPed : 1;      // 0x1D0 bit 40 (0x10000000000)
             u64 bCrouchWhenScared : 1;           // 0x1D0 bit 41 (0x20000000000)
             u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
             u64 m_nPedFlagsPad43_45 : 3;

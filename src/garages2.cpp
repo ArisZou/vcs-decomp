@@ -1,6 +1,7 @@
 #include "common.h"
 #include "CEntity.h"
 #include "CPed.h"
+#include "CAutomobile.h"
 
 static inline f32 Sqrt(f32 x) {
     f32 res;
@@ -231,7 +232,7 @@ extern "C" {
     s32 FUN_002ae958(s32, s32, s32);
     void FUN_002aef38(s32, s32, s32);
     s32 FUN_002b35b0(u16);
-    void* FUN_002b3ca0(void*, s32);
+    CPed* CPopulation_AddPedInCar(CVehicle* vehicle, bool isDriver) __asm__("FUN_002b3ca0");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* OperatorNewArray(s32) __asm__("FUN_002bd178");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
@@ -334,6 +335,9 @@ extern "C" {
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     s32 Text_Get(s32, void*) __asm__("FUN_003fb1a8");
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
+    CPedAttractorManager* GetPedAttractorManager(void) __asm__("FUN_003fe718");
+    s32 CPedAttractorManager_DeRegisterPed(CPedAttractorManager* manager, CPed* ped,
+                                           CPedAttractor* attractor, s32 flag) __asm__("FUN_003ffee8");
     void* FUN_003fe718(void);
     void FUN_003ffee8(void*, void*, s32, s32);
     CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
@@ -5804,8 +5808,8 @@ __asm__(".balign 8\n");
 s32 CmdCreateRandomCharAsDriver(u8* script) __asm__("FUN_0041a770");
 s32 CmdCreateRandomCharAsDriver(u8* script) {
     CollectParameters(script, 1);
-    u8* vehicle = GetVehicle(PARAM_I(0));
-    CPed* ped = (CPed*)FUN_002b3ca0(vehicle, 1);
+    CVehicle* vehicle = reinterpret_cast<CVehicle*>(GetVehicle(PARAM_I(0)));
+    CPed* ped = CPopulation_AddPedInCar(vehicle, true);
     if (ped == NULL) {
         PARAM_I(0) = -1;
         StoreParameters(script, 1);
@@ -5813,32 +5817,28 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
     }
     FUN_00219590(ped, 2);
     ped->m_nPedFlags &= ~0x0000000010000000ULL;
-    u64 flags = ped->m_nPedFlags0;
-    ped->m_nPedFlags0 = flags & ~0x0200000000040000ULL;
-    if (*(u64*)(vehicle + 0x260) & 0x2000000000000ULL) {
-        ped->m_nPedFlags0 = flags & ~0x02000000000C0000ULL;
+    u64 pedFlags = ped->m_nPedFlags0;
+    ped->m_nPedFlags0 = pedFlags & ~0x0200000000040000ULL;
+    if (vehicle->m_nFlags260 & 0x2000000000000ULL) {
+        ped->m_nPedFlags0 = pedFlags & ~0x02000000000C0000ULL;
     }
-    f32 pos[4];
-    pos[0] = *(f32*)(vehicle + 0x30);
-    pos[1] = *(f32*)(vehicle + 0x34);
-    pos[2] = *(f32*)(vehicle + 0x38);
-    pos[3] = *(f32*)(vehicle + 0x3C);
+    CVectorPad pos = vehicle->GetPosition();
     CPed_SetMyVehicle(ped, vehicle);
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     FUN_0030aac8(ped, vehicle, 1);
     CVehicle_SetDriver(vehicle, ped);
-    *(u64*)(vehicle + 0x48) = (*(u64*)(vehicle + 0x48) & ~0x1F0ULL) | 0x30ULL;
-    s32 vehicleType = *(s32*)(vehicle + 0x354);
-    if (vehicleType != 1 && vehicleType != 2) {
-        vehicle[0x215] = 0;
+    vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
+    if (vehicle->m_vehType != 1 && vehicle->m_vehType != 2) {
+        vehicle->AutoPilot.m_nCarMission = 0;
     }
-    *(u64*)(vehicle + 0x260) |= 0x100000000000ULL;
-    ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, pos);
+    vehicle->m_nFlags260 |= 0x100000000000ULL;
+    ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, &pos.x);
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
     StoreParameters(script, 1);
-    if (script[0x20A] != 0) {
+    CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
+    if (runningScript->m_bIsMission != 0) {
         FUN_00253d80((s32)CTheScripts_MissionCleanUp, PARAM_I(0), 2, script);
     }
     return 0;
@@ -5851,8 +5851,8 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a770);
 s32 CmdCreateRandomCharAsPassenger(u8* script) __asm__("FUN_0041a9a8");
 s32 CmdCreateRandomCharAsPassenger(u8* script) {
     CollectParameters(script, 2);
-    u8* vehicle = GetVehicle(PARAM_I(0));
-    CPed* ped = (CPed*)FUN_002b3ca0(vehicle, 0);
+    CVehicle* vehicle = reinterpret_cast<CVehicle*>(GetVehicle(PARAM_I(0)));
+    CPed* ped = CPopulation_AddPedInCar(vehicle, false);
     if (ped == NULL) {
         PARAM_I(0) = -1;
         StoreParameters(script, 1);
@@ -5860,22 +5860,18 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     }
     FUN_00219590(ped, 2);
     ped->m_nPedFlags &= ~0x0000000010000000ULL;
-    u64 flags = ped->m_nPedFlags0;
-    ped->m_nPedFlags0 = flags & ~0x0200000000040000ULL;
-    if (*(u64*)(vehicle + 0x260) & 0x2000000000000ULL) {
-        ped->m_nPedFlags0 = flags & ~0x02000000000C0000ULL;
+    u64 pedFlags = ped->m_nPedFlags0;
+    ped->m_nPedFlags0 = pedFlags & ~0x0200000000040000ULL;
+    if (vehicle->m_nFlags260 & 0x2000000000000ULL) {
+        ped->m_nPedFlags0 = pedFlags & ~0x02000000000C0000ULL;
     }
-    f32 pos[4];
-    pos[0] = *(f32*)(vehicle + 0x30);
-    pos[1] = *(f32*)(vehicle + 0x34);
-    pos[2] = *(f32*)(vehicle + 0x38);
-    pos[3] = *(f32*)(vehicle + 0x3C);
-    ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, pos);
+    CVectorPad pos = vehicle->GetPosition();
+    ped->m_nZoneLevel = CTheZones_GetLevelFromPosition(TheZones, &pos.x);
     s32 seat = PARAM_I(1);
     if (seat < 0) {
-        FUN_003e87c0(vehicle, ped);
+        vehicle->AddPassenger(ped);
     } else {
-        FUN_003e8930(vehicle, ped, (u8)seat);
+        vehicle->AddPassenger(ped, static_cast<u8>(seat));
     }
     CPed_SetMyVehicle(ped, vehicle);
     SetInVehicle(ped, 1);
@@ -5884,7 +5880,8 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(ms_pPedPool, ped);
     StoreParameters(script, 1);
-    if (script[0x20A] != 0) {
+    CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
+    if (runningScript->m_bIsMission != 0) {
         FUN_00253d80((s32)CTheScripts_MissionCleanUp, PARAM_I(0), 2, script);
     }
     return 0;
@@ -5893,6 +5890,15 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a9a8);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharIgnoreThreatsBehindObjects(u8* script) __asm__("FUN_0041abc8");
+s32 ScriptCmd_SetCharIgnoreThreatsBehindObjects(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bIgnoreThreatsBehindObjects = (PARAM_I(1) != 0);
+    return 0;
+}
+#else
 s32 FUN_0041abc8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -5903,7 +5909,17 @@ s32 FUN_0041abc8(u8* script) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharNeverTargetted(u8* script) __asm__("FUN_0041ac50");
+s32 ScriptCmd_SetCharNeverTargetted(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bNeverEverTargetThisPed = (PARAM_I(1) != 0);
+    return 0;
+}
+#else
 s32 FUN_0041ac50(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -5914,7 +5930,17 @@ s32 FUN_0041ac50(u8* script) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharCrouchWhenThreatened(u8* script) __asm__("FUN_0041acd8");
+s32 ScriptCmd_SetCharCrouchWhenThreatened(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bCrouchWhenScared = (PARAM_I(1) != 0);
+    return 0;
+}
+#else
 s32 FUN_0041acd8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -5925,6 +5951,7 @@ s32 FUN_0041acd8(u8* script) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CmdIsCharInAnyCarNotModelDB(u8* script) __asm__("FUN_0041ad60");
@@ -6023,6 +6050,18 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b0e0);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_ClearCharIceCreamPurchase(u8* script) __asm__("FUN_0041b220");
+s32 ScriptCmd_ClearCharIceCreamPurchase(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped->m_attractor != NULL) {
+        CPedAttractorManager* manager = GetPedAttractorManager();
+        CPedAttractorManager_DeRegisterPed(manager, ped, ped->m_attractor, 0);
+    }
+    return 0;
+}
+#else
 s32 FUN_0041b220(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -6032,6 +6071,7 @@ s32 FUN_0041b220(u8* script) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CommandHasCharAlreadyUsedAttractor(u8* script) __asm__("FUN_0041b290");
