@@ -2334,11 +2334,23 @@ void FUN_0026fef8(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void WaterInitStub(void) __asm__("FUN_0026ff30");
+void WaterInitStub(void) {
+}
+#else
 void FUN_0026ff30(void) {
 }
+#endif
 
+#ifdef NON_MATCHING
+void WaterShutdownStub(void) __asm__("FUN_0026ff38");
+void WaterShutdownStub(void) {
+}
+#else
 void FUN_0026ff38(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 u32 IsOutsideWaterGridMargin(f32* pos, s32 margin) __asm__("FUN_0026ff40");
@@ -2787,6 +2799,21 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002705c8);
 #endif
 
+#ifdef NON_MATCHING
+void DrawWaterSurfaceTile(f32 x, f32 y, f32 z) __asm__("FUN_00271420");
+void DrawWaterSurfaceTile(f32 x, f32 y, f32 z) {
+    u8 transform[64];
+    f32 pos[4];
+    FUN_003f9e48(transform);
+    FUN_003f9e50(transform);
+    pos[0] = x + D_006FE980[0];
+    pos[1] = y + D_006FE980[1];
+    pos[2] = (z - 0.5f) + D_006FE980[2];
+    pos[3] = 1.0f;
+    FUN_003f9f48(transform, pos);
+    FUN_002ec1e0(D_004874B8, transform);
+}
+#else
 void FUN_00271420(f32 x, f32 y, f32 z) {
     u8 mat[64];
     f32 pos[4];
@@ -2799,6 +2826,7 @@ void FUN_00271420(f32 x, f32 y, f32 z) {
     FUN_003f9f48(mat, pos);
     FUN_002ec1e0(D_004874B8, mat);
 }
+#endif
 
 void FUN_002714c8(f32 x, f32 y, f32 z) {
     u8 mat[64];
