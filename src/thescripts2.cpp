@@ -273,6 +273,7 @@ extern "C" {
     s32 FUN_004256f8(void*, void*);
     s32 FUN_004257c8(f32, void*, void*);
     void FUN_0043b4e0(void*);
+    void CCarCtrl_RemoveFromInterestingVehicleList(void*) __asm__("FUN_0043b4e0");
     void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
@@ -321,12 +322,15 @@ extern "C" {
     bool IsPedStopped(CPed* ped) __asm__("FUN_0025acc0");
     bool IsVehicleStopped(CVehicle* vehicle) __asm__("FUN_0025ada0");
     void RemoveThisPed(CPed* ped) __asm__("FUN_0025add8");
-    void FUN_0025aee0(u8* ped, s32 bKeepWeapon);
+    void CleanUpThisPed(CPed* ped, s32 bKeepWeapon) __asm__("FUN_0025aee0");
+#ifndef NON_MATCHING
     void FUN_0025b178(u8* veh);
-    void FUN_0025b1f8(u8* obj);
-    void FUN_0025b260(void);
-    void FUN_0025b380(void);
-    void FUN_0025b420(void);
+#endif
+    void CleanUpThisVehicle(CVehicle* vehicle) __asm__("FUN_0025b178");
+    void CleanUpThisObject(CObject* object) __asm__("FUN_0025b1f8");
+    void ReadObjectNamesFromScript(void) __asm__("FUN_0025b260");
+    void UpdateObjectIndices(void) __asm__("FUN_0025b380");
+    void ReadMultiScriptFileOffsetsFromScript(void) __asm__("FUN_0025b420");
     s32 FUN_0025b5b8(void* a, u32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
     s32 FUN_0025b668(void* a, s32 b, s32 c, s32 d, s32 e);
     s32 FUN_0025b6c8(void* a, void* b, f32* c, f32* d, f32* e, f32* f);
@@ -1890,62 +1894,78 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025add8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
-    if (ped == NULL || *(s32*)(ped + 0x8F4) != 2) {
+void CleanUpThisPed(CPed* ped, s32 bKeepWeapon) __asm__("FUN_0025aee0");
+void CleanUpThisPed(CPed* ped, s32 bKeepWeapon) {
+    if (ped == NULL || ped->CharCreatedBy != CPed::MISSION_CHAR) {
         return;
     }
-    FUN_00219590(ped, 1);
-    if (*(s32*)(ped + 0x550) == 0x14) {
-        *(u32*)(ped + 0x6DC) = m_snTimeInMilliseconds + 30000;
+    ped->SetCharCreatedBy(CPed::RANDOM_CHAR);
+    if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
+        ped->m_objectiveTimer = m_snTimeInMilliseconds + 30000;
     }
-    if (IsPedInVehicle(ped) != 0) {
-        u8* veh = *(u8**)(ped + 0x480);
-        if (veh != NULL && *(s32*)(veh + 0x354) == 0) {
-            if (ped == *(u8**)(veh + 0x384)) {
-                CCarCtrl_JoinCarWithRoadSystem(veh);
-                veh[0x215] = 1;
+    if (ped->IsPedInVehicle() != 0) {
+        CVehicle* vehicle = ped->m_pMyVehicle;
+        if (vehicle != NULL && vehicle->m_vehType == 0) {
+            if (vehicle->m_pDriver == ped) {
+                CCarCtrl_JoinCarWithRoadSystem(vehicle);
+                vehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
             } else {
-                if (*(f32*)(ped + 0x4E4) < 1.0f || FUN_001d8d78(-0.3f, ped) == 0 || (*(u64*)(ped + 0x1C8) & 0x400000) != 0) {
-                    SetPedObjective(ped, 0x26, veh);
-                    *(u64*)(ped + 0x1C8) &= ~0x1000000000000ULL;
+                if (ped->m_fHealth < 1.0f || !ped->IsPedHeadAbovePos(-0.3f) ||
+                    (ped->m_nPedFlags0 & 0x400000ULL) != 0) {
+                    SetPedObjective(ped, 0x26, vehicle);
+                    ped->bWanderPathAfterExitingCar = false;
                 } else {
-                    SetPedObjective(ped, 0x10, veh);
-                    *(u64*)(ped + 0x1C8) |= 0x1000000000000ULL;
+                    SetPedObjective(ped, 0x10, vehicle);
+                    ped->bWanderPathAfterExitingCar = true;
                 }
             }
         }
     }
-    s32 state = *(s32*)(ped + 0x8C4);
-    bool bSetState = false;
-    u32 moveState = 0;
-    if (state == 8 || state == 9) {
-        moveState = *(u32*)(ped + 0x8D4);
-        bSetState = true;
-    } else {
-        state = 0;
+    s32 pedState = ped->m_nPedState;
+    bool restoreFleeState = false;
+    s32 moveState = 0;
+    if (pedState == CPed::PED_FLEE_POS || pedState == CPed::PED_FLEE_ENTITY) {
+        moveState = ped->m_nMoveState;
+        restoreFleeState = true;
     }
-    if ((*(u64*)(ped + 0x1D0) & 0x80000000000000ULL) == 0) {
-        FUN_003bc778(ped, 0);
+    if ((ped->m_nPedFlags & 0x0080000000000000ULL) == 0) {
+        ped->ClearObjective();
     }
-    CPed_SetWaitState(ped, 0, 0, 0, 0);
-    *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x30000000000ULL) | 0x40000;
-    FUN_00181ed8(ped);
-    *(u64*)(ped + 0x1D0) &= ~0x10000000000ULL;
-    *(f32*)(ped + 0x4E4) = 100.0f;
-    *(f32*)(ped + 0x828) = 100.0f;
-    if (IsPedInControl(ped) != 0 && bKeepWeapon == 0) {
-        u32 r = GetRandomNumber();
-        CPed_SetWanderPath(ped, r & 7);
+    ped->SetWaitState(0, NULL, 0, 0);
+    ped->bRespondsToThreats = true;
+    ped->bScriptObjectiveCompleted = false;
+    ped->bKindaStayInSamePlace = false;
+    ped->ClearLeader();
+    ped->m_nPedFlags &= ~0x0000010000000000ULL;
+    ped->m_fHealth = 100.0f;
+    ped->m_fField828 = 100.0f;
+    if (ped->IsPedInControl() && bKeepWeapon == 0) {
+        u32 randomNumber = GetRandomNumber();
+        ped->CPed_SetWanderPath(static_cast<s8>(randomNumber & 7));
     }
-    if (bSetState) {
-        SetPedState(ped, state);
-        SetMoveState(ped, moveState);
+    if (restoreFleeState) {
+        ped->SetPedState(pedState);
+        ped->SetMoveState(moveState);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025aee0);
 #endif
 
+#ifdef NON_MATCHING
+void CleanUpThisVehicle(CVehicle* vehicle) __asm__("FUN_0025b178");
+void CleanUpThisVehicle(CVehicle* vehicle) {
+    if (vehicle == NULL || vehicle->m_nVehicleCreatedBy != MISSION_VEHICLE) {
+        return;
+    }
+    vehicle->m_bIsLocked = false;
+    CCarCtrl_RemoveFromInterestingVehicleList(vehicle);
+    vehicle->m_nVehicleCreatedBy = RANDOM_VEHICLE;
+    CCarCtrl_NumRandomCars++;
+    CCarCtrl_NumMissionCars--;
+}
+__asm__(".balign 8\n");
+#else
 void FUN_0025b178(u8* veh) {
     if (veh != NULL && veh[0x264] == 2) {
         *(u64*)(veh + 0x260) &= ~0x80000000000ULL;
@@ -1956,35 +1976,53 @@ void FUN_0025b178(u8* veh) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_0025b1f8(u8* obj) {
-    if (obj != NULL && obj[0x1DC] == 2) {
-        obj[0x1DC] = 3;
-        *(u32*)(obj + 0x1D0) = m_snTimeInMilliseconds + 20000000;
-        *(u64*)(obj + 0x1E0) &= ~0x800000ULL;
-        *(u16*)(obj + 0x1D6) = 0xFFFF;
-        D_004819E8++;
+void CleanUpThisObject(CObject* object) __asm__("FUN_0025b1f8");
+void CleanUpThisObject(CObject* object) {
+    if (object == NULL || object->ObjectCreatedBy != MISSION_OBJECT) {
+        return;
     }
+    object->ObjectCreatedBy = TEMP_OBJECT;
+    object->m_nEndOfLifeTime = m_snTimeInMilliseconds + 20000000;
+    object->m_bIsLightObject = false;
+    object->m_nRefModelIndex = -1;
+    CObject::nNoTempObjects++;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b1f8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025b260(void) {
-    u8* space = CTheScripts_ScriptSpace;
-    s32 offset = *(s32*)(space + 3) + 0xC;
-    D_00487420 = space + offset;
-    D_004CD3CC = *(s32*)(space + *(s32*)(space + 3) + 8);
-    offset += D_004CD3CC * 2;
-    D_004CD3E4 = *(u16*)(space + offset);
-    offset += 4;
+static inline u32 ReadScriptU32(const u8* p) {
+    return (u32)p[0] | ((u32)p[1] << 8) | ((u32)p[2] << 16) | ((u32)p[3] << 24);
+}
+
+static inline s32 ReadScriptS32(const u8* p) {
+    return static_cast<s32>(ReadScriptU32(p));
+}
+
+static inline u16 ReadScriptU16(const u8* p) {
+    return static_cast<u16>(p[0] | (p[1] << 8));
+}
+
+void ReadObjectNamesFromScript(void) __asm__("FUN_0025b260");
+void ReadObjectNamesFromScript(void) {
+    u8* scriptSpace = CTheScripts_ScriptSpace;
+    s32 varSpaceSize = ReadScriptS32(scriptSpace + 3);
+    s32 ip = varSpaceSize + 0xC;
+    D_00487420 = scriptSpace + ip;
+    D_004CD3CC = ReadScriptS32(scriptSpace + varSpaceSize + 8);
+    ip += D_004CD3CC * 2;
+    D_004CD3E4 = ReadScriptU16(scriptSpace + ip);
+    ip += 4;
+    tUsedObject* usedObjects = reinterpret_cast<tUsedObject*>(CTheScripts_UsedObjectArray);
     for (u16 i = 0; i < D_004CD3E4; i++) {
         for (u16 j = 0; j < 0x18; j++) {
-            CTheScripts_UsedObjectArray[i * 0x1C + j] = space[offset++];
+            usedObjects[i].name[j] = scriptSpace[ip++];
         }
-        *(u32*)(CTheScripts_UsedObjectArray + i * 0x1C + 0x18) = 0;
+        usedObjects[i].index = 0;
     }
 }
 #else
@@ -1992,10 +2030,12 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b260);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025b380(void) {
+void UpdateObjectIndices(void) __asm__("FUN_0025b380");
+void UpdateObjectIndices(void) {
+    tUsedObject* usedObjects = reinterpret_cast<tUsedObject*>(CTheScripts_UsedObjectArray);
     for (u16 i = 1; i < D_004CD3E4; i++) {
-        *(u32*)(CTheScripts_UsedObjectArray + i * 0x1C + 0x18) = 0xFFFFFFFF;
-        FUN_001a7c50(CTheScripts_UsedObjectArray + i * 0x1C, CTheScripts_UsedObjectArray + i * 0x1C + 0x18);
+        usedObjects[i].index = -1;
+        CModelInfo::GetModelInfo(usedObjects[i].name, &usedObjects[i].index);
     }
 }
 #else
@@ -2003,18 +2043,20 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b380);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025b420(void) {
-    u8* space = CTheScripts_ScriptSpace;
-    s32 offset = *(s32*)(space + *(s32*)(space + 3) + 3);
-    D_004CD404 = *(u16*)(space + offset + 8);
-    D_004CD406 = *(u16*)(space + offset + 10);
-    D_004CD3E8 = *(u32*)(space + offset + 12);
-    D_004CD3EE = *(s16*)(space + offset + 16);
-    D_004CD3EC = *(u16*)(space + offset + 18);
-    offset += 0x14;
+void ReadMultiScriptFileOffsetsFromScript(void) __asm__("FUN_0025b420");
+void ReadMultiScriptFileOffsetsFromScript(void) {
+    u8* scriptSpace = CTheScripts_ScriptSpace;
+    s32 varSpaceSize = ReadScriptS32(scriptSpace + 3);
+    s32 ip = ReadScriptS32(scriptSpace + varSpaceSize + 3);
+    D_004CD404 = ReadScriptU16(scriptSpace + ip + 8);
+    D_004CD406 = ReadScriptU16(scriptSpace + ip + 10);
+    D_004CD3E8 = ReadScriptU32(scriptSpace + ip + 12);
+    D_004CD3EE = static_cast<s16>(ReadScriptU16(scriptSpace + ip + 16));
+    D_004CD3EC = ReadScriptU16(scriptSpace + ip + 18);
+    ip += 0x14;
     for (u16 i = 0; (s32)i < D_004CD3EE; i++) {
-        D_007404D0[i] = *(u32*)(space + offset);
-        offset += 4;
+        D_007404D0[i] = ReadScriptU32(scriptSpace + ip);
+        ip += 4;
     }
 }
 #else

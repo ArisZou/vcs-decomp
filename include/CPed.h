@@ -1162,6 +1162,8 @@ public:
 
     void SetDirectionToWalkAroundObject(CEntity* obj) __asm__("FUN_001fbcb0");
     bool IsPedInControl() __asm__("FUN_001fd9e0");
+    bool IsPedHeadAbovePos(f32 zOffset) __asm__("FUN_001d8d78");
+    void SetCharCreatedBy(s32 createdBy) __asm__("FUN_00219590");
     bool CanUsePartialAnim(CAnimBlendAssociation* assoc) __asm__("FUN_001fda30");
     bool IsPedShootable() __asm__("FUN_001fda78");
     bool CanPedReturnToState() __asm__("FUN_001fda88");
