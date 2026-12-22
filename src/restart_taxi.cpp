@@ -2004,6 +2004,33 @@ CQuaternion* FUN_0024e468(f32 angle, CQuaternion* quat, const CVector* axis, s32
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e468);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+struct AnimUserDataObj {
+    u8 pad00[0x18];
+    u32 userData;
+};
+
+struct AnimHeader {
+    u32 flags;
+};
+
+u32 AnimObj_GetUserData(const AnimUserDataObj* obj) __asm__("FUN_0024e650");
+u32 AnimObj_GetUserData(const AnimUserDataObj* obj) {
+    return obj->userData;
+}
+
+AnimUserDataObj* AnimObj_SetUserData(AnimUserDataObj* obj, u32 value) __asm__("FUN_0024e658");
+AnimUserDataObj* AnimObj_SetUserData(AnimUserDataObj* obj, u32 value) {
+    obj->userData = value;
+    return obj;
+}
+
+u32 AnimHeader_GetFlags(const AnimHeader* header) __asm__("FUN_0024e668");
+u32 AnimHeader_GetFlags(const AnimHeader* header) {
+    return header->flags;
+}
+#else
 u32 FUN_0024e650(u8* self) {
     return *(u32*)(self + 0x18);
 }
@@ -2016,6 +2043,7 @@ u8* FUN_0024e658(u8* self, u32 val) {
 u32 FUN_0024e668(u32* self) {
     return *self;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
