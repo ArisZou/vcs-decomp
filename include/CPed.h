@@ -219,6 +219,10 @@ struct CAnimBlendAssociation {
     s32 m_nCallbackType;        // 0x34..0x37
     void (*m_pCallback)(CAnimBlendAssociation*, void*); // 0x38..0x3B
     void* m_pCallbackArg;       // 0x3C..0x3F
+    u32 m_nUnk40;               // 0x40..0x43
+
+    void Start(f32 time) __asm__("FUN_0018ec98");
+    void SyncAnimation(CAnimBlendAssociation* other) __asm__("FUN_0018ec48");
 
     enum {
         CB_NONE = 0,

@@ -9415,188 +9415,171 @@ s32 FUN_00224ea0(s32 param_1, u64 param_2, s32 param_3)
 #endif
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00224F40);
+#ifdef NON_MATCHING
+const char* CAnimManager::GetAnimGroupName(s32 groupId)
+{
+  return m_pData->m_aAnimAssocDefinitions[groupId].m_szName;
+}
+#else
 s32 FUN_00224f48(s32 param_1, s32 param_2)
 {
   return *(s32 *)(param_1 + 0xc) + param_2 * 0x34;
 }
+#endif
+#ifdef NON_MATCHING
+CAnimBlendAssociation* CAnimManager::CreateAnimAssociation(s32 groupId, s32 animId)
+{
+  return m_pData->m_pAnimAssocGroups[groupId].CopyAnimation(animId);
+}
+#else
 u64 FUN_00224f60(s32 param_1, s32 param_2, u64 param_3)
 {
   return FUN_001cfa90(*(s32 *)(*(s32 *)(param_1 + 0xc) + 0x1014c) + param_2 * 0x14,param_3);
   
 }
+#endif
+#ifdef NON_MATCHING
+CAnimBlendAssociation* CAnimManager::GetAnimAssociation(s32 groupId, s32 animId)
+{
+  return m_pData->m_pAnimAssocGroups[groupId].GetAnimation(animId);
+}
+#else
 u64 FUN_00224f98(s32 param_1, s32 param_2, u64 param_3)
 {
   return FUN_001cf9d0(*(s32 *)(*(s32 *)(param_1 + 0xc) + 0x1014c) + param_2 * 0x14,param_3);
   
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 FUN_00224fd0(u64 param_1, s32 param_2, u64 param_3, u64 param_4)
+struct CRpClumpAnimPlugin {
+  u8 m_pad00[0x18];                 // 0x00..0x17
+  CAnimBlendClumpData* m_pAnimData; // 0x18..0x1B
+};
+
+static inline void PrependAnimAssociation(CAnimBlendClumpData* clumpData,
+                                          CAnimBlendAssociation* anim)
 {
-  s32 *piVar1;
-  s32 *piVar2;
-  s32 iVar3;
-  u64 uVar4;
-  s32 *piVar5;
-  
-  uVar4 = FUN_00224f60(param_1,param_3,param_4);
-  piVar5 = (s32 *)uVar4;
-  piVar1 = *(s32 **)(param_2 + 0x18);
-  if ((piVar5[2] & 0x20U) == 0) {
-    FUN_0018ec98(0,uVar4);
+  if (clumpData->m_pNext != NULL) {
+    clumpData->m_pNext->m_pPrev = anim;
   }
-  else {
-    for (piVar2 = (s32 *)*piVar1; piVar2 != (s32 *)0x0; piVar2 = (s32 *)*piVar2) {
-      if ((piVar2[2] & 0x20U) != 0) {
-        if (piVar2 != (s32 *)0x0) {
-          FUN_0018ec48(uVar4);
-          piVar5[2] = piVar5[2] | 1;
-          goto LAB_00225064;
-        }
+  anim->m_pNext = clumpData->m_pNext;
+  anim->m_pPrev = reinterpret_cast<CAnimBlendAssociation*>(clumpData);
+  clumpData->m_pNext = anim;
+}
+
+CAnimBlendAssociation* CAnimManager::AddAnimation(void* clump, s32 groupId, s32 animId)
+{
+  CAnimBlendAssociation* anim = CreateAnimAssociation(groupId, animId);
+  CAnimBlendClumpData* clumpData = reinterpret_cast<CRpClumpAnimPlugin*>(clump)->m_pAnimData;
+
+  if ((anim->m_nFlags & ASSOC_MOVEMENT) == 0) {
+    anim->Start(0.0f);
+  } else {
+    CAnimBlendAssociation* syncanim = NULL;
+    for (CAnimBlendAssociation* link = clumpData->m_pNext; link != NULL; link = link->m_pNext) {
+      if ((link->m_nFlags & ASSOC_MOVEMENT) != 0) {
+        syncanim = link;
         break;
       }
     }
-    FUN_0018ec98(0,uVar4);
+    if (syncanim != NULL) {
+      anim->SyncAnimation(syncanim);
+      anim->m_nFlags |= ASSOC_RUNNING;
+    } else {
+      anim->Start(0.0f);
+    }
   }
-LAB_00225064:
-  piVar5[0x10] = 1;
-  if (*piVar1 != 0) {
-    *(s32 **)(*piVar1 + 4) = piVar5;
-  }
-  iVar3 = *piVar1;
-  piVar5[1] = (s32)piVar1;
-  *piVar5 = iVar3;
-  *piVar1 = (s32)piVar5;
-  return uVar4;
+
+  anim->m_nUnk40 = 1;
+  PrependAnimAssociation(clumpData, anim);
+  return anim;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00224fd0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_002250a0(u64 param_1, s32 param_2, s64 param_3, u64 param_4, u64 param_5)
+CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(void* clump, CAnimBlendAssociation* syncanim,
+                                                         s32 groupId, s32 animId)
 {
-  s32 *piVar1;
-  s32 iVar2;
-  u64 uVar3;
-  s32 *piVar4;
-  
-  uVar3 = FUN_00224f60(param_1,param_4,param_5);
-  piVar4 = (s32 *)uVar3;
-  piVar1 = *(s32 **)(param_2 + 0x18);
-  if (((piVar4[2] & 0x20U) == 0) || (param_3 == 0)) {
-    FUN_0018ec98(0,uVar3);
+  CAnimBlendAssociation* anim = CreateAnimAssociation(groupId, animId);
+  CAnimBlendClumpData* clumpData = reinterpret_cast<CRpClumpAnimPlugin*>(clump)->m_pAnimData;
+
+  if ((anim->m_nFlags & ASSOC_MOVEMENT) != 0 && syncanim != NULL) {
+    anim->SyncAnimation(syncanim);
+    anim->m_nFlags |= ASSOC_RUNNING;
+  } else {
+    anim->Start(0.0f);
   }
-  else {
-    FUN_0018ec48(uVar3,param_3);
-    piVar4[2] = piVar4[2] | 1;
-  }
-  if (*piVar1 != 0) {
-    *(s32 **)(*piVar1 + 4) = piVar4;
-  }
-  iVar2 = *piVar1;
-  piVar4[1] = (s32)piVar1;
-  *piVar4 = iVar2;
-  *piVar1 = (s32)piVar4;
-  piVar4[0x10] = 1;
-  return uVar3;
+
+  PrependAnimAssociation(clumpData, anim);
+  anim->m_nUnk40 = 1;
+  return anim;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002250a0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00225148(f32 param_1, u64 param_2, s32 param_3, u64 param_4, s16 param_5)
+CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump, s32 groupId, s32 animId, f32 delta)
 {
-  s16 sVar1;
-  u32 *puVar2;
-  u32 uVar3;
-  bool bVar4;
-  bool bVar5;
-  s32 iVar6;
-  u32 uVar7;
-  u32 *puVar8;
-  u32 *puVar9;
-  u32 *puVar10;
-  f32 fVar11;
-  
-  puVar8 = (u32 *)0x0;
-  bVar5 = false;
-  puVar10 = (u32 *)0x0;
-  puVar2 = *(u32 **)(param_3 + 0x18);
-  iVar6 = FUN_00224f98(param_2,param_4,param_5);
-  uVar3 = *(u32 *)(iVar6 + 8);
-  iVar6 = FUN_00224f98(param_2,param_4,param_5);
-  bVar4 = (*(u32 *)(iVar6 + 8) & 0x10) != 0;
-  iVar6 = FUN_00224f98(param_2,param_4,param_5);
-  if ((*(u32 *)(iVar6 + 8) & 0x100000) == 0) {
-    puVar2 = (u32 *)*puVar2;
-    while (puVar2 != (u32 *)0x0) {
-      if ((uVar3 & 0x20) == 0) {
-        sVar1 = *(s16 *)(puVar2 + 0xc);
+  CAnimBlendAssociation* found = NULL;
+  CAnimBlendAssociation* movementAnim = NULL;
+  bool removePrevAnim = false;
+  CAnimBlendClumpData* clumpData = reinterpret_cast<CRpClumpAnimPlugin*>(clump)->m_pAnimData;
+
+  CAnimBlendAssociation* templateAnim = GetAnimAssociation(groupId, animId);
+  bool isMovement = (templateAnim->m_nFlags & ASSOC_MOVEMENT) != 0;
+  templateAnim = GetAnimAssociation(groupId, animId);
+  bool isPartial = (templateAnim->m_nFlags & ASSOC_PARTIAL) != 0;
+  templateAnim = GetAnimAssociation(groupId, animId);
+
+  if ((templateAnim->m_nFlags & 0x100000) == 0 && clumpData->m_pNext != NULL) {
+    CAnimBlendAssociation* link;
+    for (link = clumpData->m_pNext; link != NULL; link = link->m_pNext) {
+      if (isMovement && (link->m_nFlags & ASSOC_MOVEMENT) != 0) {
+        movementAnim = link;
       }
-      else {
-        if ((puVar2[2] & 0x20) != 0) {
-          puVar10 = puVar2;
+
+      if (link->m_nAnimId == animId) {
+        found = link;
+        continue;
+      }
+      if ((link->m_nFlags & 0x100000) != 0) {
+        continue;
+      }
+      if (((link->m_nFlags & ASSOC_PARTIAL) != 0) != isPartial) {
+        continue;
+      }
+
+      if (link->m_fBlendAmount > 0.0f) {
+        f32 blendDelta = -delta * link->m_fBlendAmount;
+        if (blendDelta < link->m_fBlendDelta || !isPartial) {
+          link->m_fBlendDelta = blendDelta;
         }
-        sVar1 = *(s16 *)(puVar2 + 0xc);
+      } else {
+        link->m_fBlendDelta = -1.0f;
       }
-      puVar9 = puVar2;
-      if (sVar1 == param_5) {
-LAB_002252a0:
-        puVar2 = (u32 *)*puVar2;
-        puVar8 = puVar9;
-      }
-      else if ((puVar2[2] & 0x100000) == 0) {
-        if (((puVar2[2] & 0x10) != 0) == bVar4) {
-          if (0.0f < *(f32*)&puVar2[4]) {
-            fVar11 = -param_1 * *(f32*)&puVar2[4];
-            if (fVar11 < *(f32*)&puVar2[9]) {
-              *(f32*)&puVar2[9] = fVar11;
-              goto LAB_00225290;
-            }
-            if (!bVar4) {
-              *(f32*)&puVar2[9] = fVar11;
-              goto LAB_00225290;
-            }
-            uVar7 = puVar2[2];
-          }
-          else {
-            puVar2[9] = 0xbf800000;
-LAB_00225290:
-            uVar7 = puVar2[2];
-          }
-          bVar5 = true;
-          puVar2[2] = uVar7 | 4;
-          puVar9 = puVar8;
-          goto LAB_002252a0;
-        }
-        puVar2 = (u32 *)*puVar2;
-      }
-      else {
-        puVar2 = (u32 *)*puVar2;
-      }
+      removePrevAnim = true;
+      link->m_nFlags |= ASSOC_DELETEFADEDOUT;
     }
   }
-  if (puVar8 == (u32 *)0x0) {
-    puVar8 = (u32 *)FUN_002250a0(param_2,param_3,(s64)puVar10,param_4,param_5);
-    if (bVar5) {
-      *(f32*)&puVar8[9] = param_1;
+
+  if (found == NULL) {
+    found = AddAnimationAndSync(clump, movementAnim, groupId, animId);
+    if (!removePrevAnim && !isPartial) {
+      found->m_fBlendAmount = 1.0f;
+      return found;
     }
-    else {
-      if (!bVar4) {
-        puVar8[4] = 0x3f800000;
-        return (u64)puVar8;
-      }
-      *(f32*)&puVar8[9] = param_1;
-    }
-    *(f32*)&puVar8[4] = 0;
-  }
-  else {
-    *(f32*)&puVar8[9] = (1.0f - *(f32*)&puVar8[4]) * param_1;
-    if (((puVar8[2] & 1) == 0) && ((f32)puVar8[10] == *(f32 *)(puVar8[8] + 0x20))) {
-      FUN_0018ec98(0,puVar8);
+    found->m_fBlendDelta = delta;
+    found->m_fBlendAmount = 0.0f;
+  } else {
+    found->m_fBlendDelta = (1.0f - found->m_fBlendAmount) * delta;
+    if ((found->m_nFlags & ASSOC_RUNNING) == 0 &&
+        found->m_fCurrentTime == found->m_pHierarchy->m_fTotalTime) {
+      found->Start(0.0f);
     }
   }
-  return (u64)puVar8;
+  return found;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225148);
