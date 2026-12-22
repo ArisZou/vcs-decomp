@@ -1099,9 +1099,16 @@ f32 CPointLights_GenerateLightsAffectingObject(const f32* objCoors) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e380);
 #endif
 
+#ifdef NON_MATCHING
+void CPointLights_Process(void) __asm__("FUN_0040e5e0");
+void CPointLights_Process(void) {
+    FUN_001a6ce0();
+}
+#else
 void FUN_0040e5e0(void) {
     FUN_001a6ce0();
 }
+#endif
 
 s32 CPointLights_ProcessVerticalLineUsingCache(const f32* coors, f32* groundZ) __asm__("FUN_0040f0f0");
 
@@ -1326,9 +1333,16 @@ void LightBuffer_Sync(s32 enable, s32 lightIndex) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f280);
 #endif
 
+#ifdef NON_MATCHING
+void LightSet_ResetAll(void) __asm__("FUN_0040f2e8");
+void LightSet_ResetAll(void) {
+    FUN_0040f280(1, 0xFFFF);
+}
+#else
 void FUN_0040f2e8(void) {
     FUN_0040f280(1, 0xFFFF);
 }
+#endif
 
 struct LightSet {
     f32 dirX[4];
@@ -1362,12 +1376,21 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f308);
 #endif
 
+#ifdef NON_MATCHING
+void LightSet_Destroy(LightSet* lightSet, u32 flags) __asm__("FUN_0040f400");
+void LightSet_Destroy(LightSet* lightSet, u32 flags) {
+    if (flags & 1) {
+        FUN_002bd1a8(lightSet);
+    }
+}
+#else
 void FUN_0040f400(void* param_1, u32 param_2) {
     if (param_2 & 1) {
         FUN_002bd1a8(param_1);
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 void LightSet_SetDirection(LightSet* lightSet, s32 index, const f32* direction) {
