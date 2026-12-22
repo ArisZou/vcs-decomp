@@ -3623,6 +3623,16 @@ s32 ScriptSetCharHealthOrKill(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415038);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_GetCharHealth(u8* script) __asm__("FUN_00415118");
+s32 ScriptCmd_GetCharHealth(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    PARAM_I(0) = static_cast<s32>(ped->m_fHealth);
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
 s32 FUN_00415118(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -3630,7 +3640,20 @@ s32 FUN_00415118(u8* script) {
     StoreParameters(script, 1);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharLookAtChar(u8* script) __asm__("FUN_00415190");
+s32 ScriptCmd_SetCharLookAtChar(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CPed* target = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
+    FUN_001f0d68(ped, target, 1, 1, 0);
+    FUN_00203a70(ped, 60000);
+    ped->m_nPedFlags0 |= 0x40ULL;
+    return 0;
+}
+#else
 s32 FUN_00415190(u8* script) {
     CollectParameters(script, 2);
     u8* ped1 = GetPed(PARAM_I(0));
@@ -3640,6 +3663,7 @@ s32 FUN_00415190(u8* script) {
     *(u64*)(ped1 + 0x1C8) |= 0x40ULL;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptClearCharLookOrAim(u8* script) __asm__("FUN_00415230");
@@ -3666,6 +3690,16 @@ s32 FUN_004152c0(u8* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetAnimGroupForChar(u8* script) __asm__("FUN_00415320");
+s32 ScriptCmd_SetAnimGroupForChar(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->m_animGroup = PARAM_I(1);
+    ped->m_nPedFlags &= ~0x0010000000000000ULL;
+    return 0;
+}
+#else
 s32 FUN_00415320(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -3673,6 +3707,7 @@ s32 FUN_00415320(u8* script) {
     *(u64*)(ped + 0x1D0) &= ~0x0010000000000000ULL;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetCharRespondsToThreats(u8* script) __asm__("FUN_004153a8");
