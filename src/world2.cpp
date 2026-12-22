@@ -589,8 +589,13 @@ extern "C" {
     void FUN_001a7660(const char* src, u16* dst);
 #endif
     u16* UnicodeStrcat(u16* dst, u16* src) __asm__("FUN_001a7690");
+#ifdef NON_MATCHING
+    u16* UnicodeStrcpy(u16* dst, u16* src) __asm__("FUN_001a76f8");
+    u16* UnicodeStrcpyUpper(u16* dst, u16* src) __asm__("FUN_001a7728");
+#else
     u16* FUN_001a76f8(u16* dst, u16* src);
     u16* FUN_001a7728(u16* dst, u16* src);
+#endif
 }
 
 /* Stock Lua 5.0 lauxlib (non-Rockstar library — kept as INCLUDE_ASM per AGENTS.md) */
@@ -4983,6 +4988,16 @@ u16* UnicodeStrcat(u16* dst, u16* src) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7690);
 #endif
 
+#ifdef NON_MATCHING
+u16* UnicodeStrcpy(u16* dst, u16* src) {
+    u16* p = dst;
+    while (*src != 0) {
+        *p++ = *src++;
+    }
+    *p = 0;
+    return dst;
+}
+#else
 u16* FUN_001a76f8(u16* dst, u16* src) {
     u16* p = dst;
     while (*src != 0) {
@@ -4991,7 +5006,23 @@ u16* FUN_001a76f8(u16* dst, u16* src) {
     *p = 0;
     return dst;
 }
+#endif
 
+#ifdef NON_MATCHING
+u16* UnicodeStrcpyUpper(u16* dst, u16* src) {
+    u16* p = dst;
+    u16 ch = *src;
+    while (ch != 0) {
+        if (ch >= 'a' && ch <= 'z') {
+            ch -= ('a' - 'A');
+        }
+        *p++ = ch;
+        ch = *++src;
+    }
+    *p = 0;
+    return dst;
+}
+#else
 u16* FUN_001a7728(u16* dst, u16* src) {
     u16* p = dst;
     u16 c = *src;
@@ -5010,6 +5041,7 @@ u16* FUN_001a7728(u16* dst, u16* src) {
     *p = 0;
     return dst;
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
