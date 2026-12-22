@@ -114,6 +114,12 @@ extern "C" {
     void StreamingNoOp(CStreaming* self) __asm__("FUN_003cb7d8");
     void InitStreamingInstance(CStreaming* instance) __asm__("FUN_003cb7e0");
     void ShutdownStreamingInstance(void) __asm__("FUN_003cb800");
+    s32 CStreaming_RemoveLoadedVehicle(CStreaming* self) __asm__("FUN_003c8f60");
+    void CStreaming_EnableStreaming(CStreaming* self) __asm__("FUN_003c6760");
+    void CStreaming_DisableStreaming(CStreaming* self) __asm__("FUN_003c6768");
+    void RemoveLoadedVehicle(void) __asm__("FUN_003cbd20");
+    void EnableStreaming(void) __asm__("FUN_003cbd78");
+    void DisableStreaming(void) __asm__("FUN_003cbda0");
 #endif
     void FUN_003cb7d8(CStreaming* self);
     void FUN_003cb900(s32 model, u32 flags, const char* name);
@@ -1347,9 +1353,15 @@ void FUN_003cbcf8(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void RemoveLoadedVehicle(void) {
+    CStreaming_RemoveLoadedVehicle(D_00489FF8);
+}
+#else
 void FUN_003cbd20(void) {
     FUN_003c8f60(D_00489FF8);
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBD48);
@@ -1358,6 +1370,15 @@ void FUN_003cbd50(void) {
     RemoveAllUnusedModels(D_00489FF8);
 }
 
+#ifdef NON_MATCHING
+void EnableStreaming(void) {
+    CStreaming_EnableStreaming(D_00489FF8);
+}
+
+void DisableStreaming(void) {
+    CStreaming_DisableStreaming(D_00489FF8);
+}
+#else
 void FUN_003cbd78(void) {
     FUN_003c6760(D_00489FF8);
 }
@@ -1365,6 +1386,7 @@ void FUN_003cbd78(void) {
 void FUN_003cbda0(void) {
     FUN_003c6768(D_00489FF8);
 }
+#endif
 
 u8 FUN_003cbdc8(s32 model) {
     return FUN_003c66b0(D_00489FF8, model)->m_flags;
