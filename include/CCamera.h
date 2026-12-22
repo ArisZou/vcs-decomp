@@ -412,6 +412,9 @@ struct CCamera {
     u8 GetFading(void) __asm__("FUN_00377400");
     u8 GetJustSwitched(void) __asm__("FUN_00377410");
     u32 GetScreenFadeStatus(void) __asm__("FUN_00377418");
+    CVectorPad* GetGameCamPosition(void) __asm__("FUN_00377460");
+    s32 GetLookingLRBFirstPerson(void) __asm__("FUN_00377468");
+    s32 GetLookDirection(void) __asm__("FUN_003774a8");
     s32 Find3rdPersonCamTargetVector(f32 dist, const CVectorPad* pos, CVectorPad* source, CVectorPad* target) __asm__("FUN_00376ed8");
     f32 Find3rdPersonQuickAimPitch(void) __asm__("FUN_00377308");
     bool IsSphereVisible(f32 radius, const CVectorPad* pos, const CMatrix* mat) __asm__("FUN_003816f8");

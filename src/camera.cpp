@@ -463,6 +463,34 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377418);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+CVectorPad* CCamera::GetGameCamPosition(void) {
+    return &m_vecGameCamPos;
+}
+
+s32 CCamera::GetLookingLRBFirstPerson(void) {
+    CCam& activeCam = Cams[ActiveCam];
+    if (activeCam.Mode == CCam::MODE_1STPERSON && activeCam.DirectionWasLooking != 3) {
+        return 1;
+    }
+    return 0;
+}
+
+s32 CCamera::GetLookDirection(void) {
+    CCam& activeCam = Cams[ActiveCam];
+    if (activeCam.Mode == CCam::MODE_CAM_ON_A_STRING ||
+        activeCam.Mode == CCam::MODE_1STPERSON ||
+        activeCam.Mode == CCam::MODE_BEHINDBOAT ||
+        activeCam.Mode == CCam::MODE_FOLLOWPED) {
+        if (activeCam.DirectionWasLooking != 3) {
+            return activeCam.DirectionWasLooking;
+        }
+    }
+    return 3;
+}
+extern "C" {
+#else
 u8* FUN_00377460(u8* cam) {
     return cam + 0xA50;
 }
@@ -490,6 +518,7 @@ s32 FUN_003774a8(u8* cam) {
     return 3;
 }
 #undef ACTIVE_CAM
+#endif
 
 // Logic-verified against ee-gcc2.95.3 (trailing alignment nop before INCLUDE_ASM)
 s32 FUN_00377520(u8* cam) {
