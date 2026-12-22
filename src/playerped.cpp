@@ -3778,6 +3778,19 @@ asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00239450);
 #endif
 
+#ifdef NON_MATCHING
+void CPlayerPed_Stub2394a8() __asm__("FUN_002394a8");
+void CPlayerPed_Stub2394a8() {
+}
+
+void CPlayerPed_Stub2394b0() __asm__("FUN_002394b0");
+void CPlayerPed_Stub2394b0() {
+}
+
+void CPlayerPed_Stub2394b8() __asm__("FUN_002394b8");
+void CPlayerPed_Stub2394b8() {
+}
+#else
 extern "C" {
 void FUN_002394a8(void) {
 }
@@ -3787,7 +3800,10 @@ void FUN_002394b0(void) {
 
 void FUN_002394b8(void) {
 }
+}
+#endif
 
+extern "C" {
 void FUN_002394c0(void) {
 }
 }
