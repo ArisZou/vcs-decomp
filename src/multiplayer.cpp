@@ -4381,9 +4381,24 @@ void MultiplayerNoOp_003289b8(void) {}
 #else
 void FUN_003289b8(void) {}
 #endif
+#ifdef NON_MATCHING
+void MultiplayerNoOp_003289c0(void) __asm__("FUN_003289c0");
+void MultiplayerNoOp_003289c0(void) {}
+#else
 void FUN_003289c0(void) {}
+#endif
+#ifdef NON_MATCHING
+void MultiplayerNoOp_003289c8(void) __asm__("FUN_003289c8");
+void MultiplayerNoOp_003289c8(void) {}
+#else
 void FUN_003289c8(void) {}
+#endif
+#ifdef NON_MATCHING
+void MultiplayerNoOp_003289d0(void) __asm__("FUN_003289d0");
+void MultiplayerNoOp_003289d0(void) {}
+#else
 void FUN_003289d0(void) {}
+#endif
 void FUN_003289d8(void) {}
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_003289E0);
 void FUN_003289f0(void) {}
