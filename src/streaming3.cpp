@@ -1231,6 +1231,22 @@ s32 FUN_003cba78(s32 model) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CStreaming_GetModelStatusById(s32 idx) __asm__("FUN_003cbaa0");
+s32 CStreaming_GetModelStatusById(s32 idx) {
+    return FUN_003c6738(D_00489FF8, FUN_003cbb70(idx));
+}
+
+s32 CStreaming_GetOffsetModelStatus(s32 model) __asm__("FUN_003cbad0");
+s32 CStreaming_GetOffsetModelStatus(s32 model) {
+    return FUN_003c6738(D_00489FF8, model + 0xF);
+}
+
+u8 CStreaming_IsModelLoadedById(s32 idx) __asm__("FUN_003cbaf8");
+u8 CStreaming_IsModelLoadedById(s32 idx) {
+    return FUN_003cbdc8(FUN_003cbb20(idx));
+}
+#else
 s32 FUN_003cbaa0(s32 idx) {
     return FUN_003c6738(D_00489FF8, FUN_003cbb70(idx));
 }
@@ -1242,6 +1258,7 @@ s32 FUN_003cbad0(s32 model) {
 u8 FUN_003cbaf8(s32 idx) {
     return FUN_003cbdc8(FUN_003cbb20(idx));
 }
+#endif
 
 s32 FUN_003cbb20(s32 idx) {
     return FUN_003c66d0(D_00489FF8, idx);
