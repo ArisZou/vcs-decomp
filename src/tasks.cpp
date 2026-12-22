@@ -5,6 +5,7 @@
 #include "CRect.h"
 #include "CCamera.h"
 #include "CAutomobile.h"
+#include "CObject.h"
 #include "FrontendMenu.h"
 #include "CPed.h"
 #include "CAnimManager.h"
@@ -109,6 +110,7 @@ extern "C" {
     extern const char D_004ACF70[];
     extern f32 D_00486EC8;
     extern f32 D_00486ECC;
+    extern u32 D_00486ED0[];
     extern s32 D_00486F50;
     extern f32 CDraw_ms_fFOV __asm__("D_00487484");
     extern s32 CDraw_ms_fAspectRatio __asm__("D_00487488");
@@ -132,7 +134,7 @@ extern "C" {
     extern s32 CGame_nastyGame __asm__("D_00489F80");
     extern s32 D_00489F84;
     extern s32 D_00489F88;
-    extern s32 D_0048A040;
+    extern u8* D_0048A040;
     extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 D_0048A62C;
     extern s32 D_0048A638;
@@ -258,7 +260,7 @@ extern "C" {
     extern s32 D_006EE230;
     extern s32 TheCamera_Cams __asm__("D_006F4540");
     extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
-    extern u32 TempBufferRenderVertices[] __asm__("D_00709650");
+    extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
 
 #define D_00486EA4 (*(u32*)((u8*)&D_00486E98 + 0xc))
 #define D_004AC010 ((u32*)((u8*)D_004ABFD0 + 0x40))
@@ -479,7 +481,6 @@ extern "C" {
     u64 FUN_002bf408(...);
     void RpClumpDestroy(void* clump) __asm__("FUN_002c0178");
     u64 RpClumpForAllAtomics(...) __asm__("FUN_002c01f8");
-    u64 DestroyRwMatrix(...) __asm__("FUN_002c04c8");
     u64 FUN_002c0f98(...);
     u64 CWeapon_IsTypeMelee(...) __asm__("FUN_002cea70");
     u64 FUN_002cea98(...);
@@ -1331,12 +1332,12 @@ extern "C" {
     CRope* CRope_ClearEntityRefs(CRope* rope = 0) __asm__("FUN_00226000");
     void CRope_Update(CRope* rope = 0) __asm__("FUN_00226060");
     void CRope_UpdateAttachedEntities(CRope* rope = 0) __asm__("FUN_00226360");
-    void FUN_00227008(u32 * param_1 = 0);
-    void FUN_00227348(s32 param_1 = 0);
-    u32 FUN_00227448(u64 param_1 = 0);
-    void FUN_00227560(u32 * param_1 = 0);
-    void FUN_002276a8(s32 param_1 = 0);
-    void FUN_00227700(u32 * param_1 = 0);
+    void CRope_AttachToVehicle(CRope* rope = 0) __asm__("FUN_00227008");
+    void CRope_Render(CRope* rope = 0) __asm__("FUN_00227348");
+    u32 CRopes_CreateRopeWithSwatComingDown(CVectorPad* pos = 0) __asm__("FUN_00227448");
+    void CRope_CreateVisualObject(CRope* rope = 0) __asm__("FUN_00227560");
+    void CRope_Init(CRope* rope = 0) __asm__("FUN_002276a8");
+    void CRope_Destroy(CRope* rope = 0) __asm__("FUN_00227700");
     void FUN_00227770(s32 param_1 = 0);
     f32 FUN_002277d8(s32 param_1 = 0);
     f32 FUN_00227800(s32 param_1 = 0);
@@ -9862,7 +9863,7 @@ void CRopes_Render(void)
   CRope* ropeEnd = rope + 8;
   do {
     if (rope->m_bActive != 0) {
-      FUN_00227348(reinterpret_cast<s32>(rope));
+      CRope_Render(rope);
     }
     rope++;
   } while (rope < ropeEnd);
@@ -9893,7 +9894,7 @@ u32 CRopes_RegisterRope(u32 id, u32 ropeType, const CVectorPad* pos, u32 unk, s6
       rope->m_pos[0] = *pos;
       rope->m_speed[0] = CVectorPad(0.0f, 0.0f, 0.0f);
       rope->m_bWasRegistered = 1;
-      FUN_00227560((u32*)rope);
+      CRope_CreateVisualObject(rope);
       return 1;
     }
   }
@@ -9905,7 +9906,7 @@ u32 CRopes_RegisterRope(u32 id, u32 ropeType, const CVectorPad* pos, u32 unk, s6
       rope->m_nType = ropeType;
       rope->m_pos[0] = *pos;
       rope->m_nOwner = unk;
-      FUN_002276a8((s32)rope);
+      CRope_Init(rope);
       if (setUpdateTimer != 0) {
         rope->m_nUpdateTimer = m_snTimeInMilliseconds + 20000;
       } else {
@@ -9923,7 +9924,7 @@ u32 CRopes_RegisterRope(u32 id, u32 ropeType, const CVectorPad* pos, u32 unk, s6
         rope->m_speed[j] = CVectorPad(0.0f, 0.0f, 0.0f);
       }
       rope->m_bActive = 1;
-      FUN_00227560((u32*)rope);
+      CRope_CreateVisualObject(rope);
       return 1;
     }
   }
@@ -10015,7 +10016,7 @@ void CRope_Update(CRope* rope)
     CRope_UpdateAttachedEntities(rope);
   }
   if (rope->m_bWasRegistered == 0 && rope->m_pos[0].z < 0.0f) {
-    FUN_00227700((u32*)rope);
+    CRope_Destroy(rope);
   }
   rope->m_bWasRegistered = 0;
 }
@@ -10251,7 +10252,7 @@ void CRope_UpdateAttachedEntities(CRope* rope)
   secondary = reinterpret_cast<CPhysical*>(rope->m_pSecondaryEntity);
   if (secondary == NULL) {
     if (rope->m_nUnk42C == 0) {
-      FUN_00227008(reinterpret_cast<u32*>(rope));
+      CRope_AttachToVehicle(rope);
       FUN_00227e80(reinterpret_cast<u32*>(rope));
     } else {
       rope->m_nUnk42C--;
@@ -10279,245 +10280,222 @@ void CRope_UpdateAttachedEntities(CRope* rope)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00226360);
 #endif
 #ifdef NON_MATCHING
-void FUN_00227008(u32 * param_1)
+// Logic-verified against SLUS_215.90
+void CRope_AttachToVehicle(CRope* rope)
 {
-  s32 *piVar1;
-  s32 iVar2;
-  s32 iVar3;
-  f32 fVar4;
-  f32 fVar5;
-  f32 fVar6;
-  f32 fVar7;
-  f32 fVar8;
-  f32 fVar9;
-  
-  piVar1 = ms_pVehiclePool;
-  iVar2 = ((s32*)ms_pVehiclePool)[2];
-  do {
-    do {
-      iVar2 = iVar2 + -1;
-      if (iVar2 == -1) {
-        return;
-      }
-      iVar3 = 0;
-      if (((-1 < iVar2) && (iVar2 < piVar1[2])) && ((*(u8 *)(piVar1[1] + iVar2) & 0x80) == 0)) {
-        iVar3 = *piVar1 + iVar2 * 0x8c0;
-      }
-    } while ((((iVar3 == 0) || ((*(u64 *)(iVar3 + 0x48) >> 0x35 & 1) == 0)) ||
-             ((*(s32 *)(iVar3 + 0x354) != 0 && (*(s32 *)(iVar3 + 0x354) != 6)))) ||
-            ((*(u64 *)(iVar3 + 0x48) & 0x200000) != 0));
-    fVar4 = (f32)param_1[0x84];
-    fVar6 = (f32)param_1[0x85];
-    fVar5 = (f32)param_1[0x86];
-    fVar7 = (f32)FUN_002277d8(iVar3);
-    fVar9 = 0.0f;
-    fVar4 = (*(f32 *)(iVar3 + 0x20) * fVar7 + *(f32 *)(iVar3 + 0x30)) - fVar4;
-    fVar6 = (*(f32 *)(iVar3 + 0x24) * fVar7 + *(f32 *)(iVar3 + 0x34)) - fVar6;
-    fVar7 = *(f32 *)(iVar3 + 0x28) * fVar7 + *(f32 *)(iVar3 + 0x38);
-    fVar8 = fVar7 - fVar5;
-  } while (1.5f <= sqrtf(fVar4 * fVar4 + fVar6 * fVar6 + fVar8 * fVar8));
-  param_1[0x10a] = iVar3;
-  CEntity_RegisterReference(iVar3,param_1 + 0x10a);
-  *(u64 *)(param_1[0x10a] + 0xe8) = *(u64 *)(param_1[0x10a] + 0xe8) | 0x2000000000000000ULL;
-  if (((s64)(*(u64 *)(iVar3 + 0x48) << 0x1c) >> 0x20 & 0x1fU) == 2) {
-    *(u64 *)(iVar3 + 0x48) = *(u64 *)(iVar3 + 0x48) & 0xfffffffffffffe0fULL | 0x30;
-    iVar2 = param_1[0x10a];
+  CPool* vehiclePool = reinterpret_cast<CPool*>(ms_pVehiclePool);
+  CVehicle* attachedVehicle = NULL;
+  f32 attachZ = 0.0f;
+
+  for (s32 i = vehiclePool->m_nSize - 1; i >= 0; i--) {
+    CVehicle* vehicle = vehiclePool->GetSlot<CVehicle>(i, 0x8c0);
+    if (vehicle == NULL ||
+        !vehicle->m_bFlag53 ||
+        (vehicle->m_vehType != 0 && vehicle->m_vehType != 6) ||
+        vehicle->m_bFlag21) {
+      continue;
+    }
+
+    f32 height = FUN_002277d8(reinterpret_cast<s32>(vehicle));
+    f32 candidateX = vehicle->m_matrix.at.x * height + vehicle->m_matrix.pos.x;
+    f32 candidateY = vehicle->m_matrix.at.y * height + vehicle->m_matrix.pos.y;
+    f32 candidateZ = vehicle->m_matrix.at.z * height + vehicle->m_matrix.pos.z;
+    f32 dx = candidateX - rope->m_pos[31].x;
+    f32 dy = candidateY - rope->m_pos[31].y;
+    f32 dz = candidateZ - rope->m_pos[31].z;
+    if (sqrtf(dx * dx + dy * dy + dz * dz) >= 1.5f) {
+      continue;
+    }
+
+    attachedVehicle = vehicle;
+    attachZ = candidateZ;
+    break;
   }
-  else {
-    iVar2 = param_1[0x10a];
+
+  if (attachedVehicle == NULL) {
+    return;
   }
-  fVar4 = (f32)FUN_002277d8(iVar3);
-  CPlaceable_SetPosn(*(f32 *)(iVar2 + 0x20) * fVar4 + *(f32 *)(iVar2 + 0x30),
-               *(f32 *)(iVar2 + 0x24) * fVar4 + *(f32 *)(iVar2 + 0x34),
-               *(f32 *)(iVar2 + 0x28) * fVar4 + *(f32 *)(iVar2 + 0x38),param_1[0x109]);
-  *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffffdffULL;
-  fVar5 = fVar5 - fVar7;
-  if (fVar9 < fVar5) {
-    fVar4 = (f32)FUN_00225af0(*param_1);
-    fVar4 = ((f32)param_1[0x10c] - fVar5 / fVar4) - (fVar4 * 0.03125f) / fVar4;
-    param_1[0x10c] = (u32)(fVar4 < 0.01f) * 0x3c23d70a | (s32)fVar4 * (u32)(fVar4 >= 0.01f);
+
+  rope->m_pSecondaryEntity = reinterpret_cast<u32>(attachedVehicle);
+  CEntity_RegisterReference(attachedVehicle,
+                            reinterpret_cast<CEntity**>(&rope->m_pSecondaryEntity));
+  attachedVehicle->m_nPhysicalFlags |= 0x2000000000000000ULL;
+  if (attachedVehicle->m_nEntityStatus == STATUS_SIMPLE) {
+    attachedVehicle->m_nEntityStatus = STATUS_PHYSICS;
   }
-  return;
+
+  f32 height = FUN_002277d8(reinterpret_cast<s32>(attachedVehicle));
+  CPlaceable_SetPosn(attachedVehicle->m_matrix.at.x * height + attachedVehicle->m_matrix.pos.x,
+                     attachedVehicle->m_matrix.at.y * height + attachedVehicle->m_matrix.pos.y,
+                     attachedVehicle->m_matrix.at.z * height + attachedVehicle->m_matrix.pos.z,
+                     rope->m_pEntity);
+  reinterpret_cast<CEntity*>(rope->m_pEntity)->m_bFlag9 = 0;
+
+  f32 zDelta = rope->m_pos[31].z - attachZ;
+  if (zDelta > 0.0f) {
+    f32 spacing = GetRopeNodeSpacing(rope->m_nType);
+    f32 value = rope->m_fUnk430 - zDelta / spacing - (spacing * 0.03125f) / spacing;
+    if (value < 0.01f) {
+      value = 0.01f;
+    }
+    rope->m_fUnk430 = value;
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227008);
 #endif
 #ifdef NON_MATCHING
-void FUN_00227348(s32 param_1)
+// Logic-verified against SLUS_215.90
+void CRope_Render(CRope* rope)
 {
-  u32 *puVar1;
-  s64 lVar2;
-  s32 iVar3;
-  u32 uVar4;
-  u32 uVar5;
-  
-  lVar2 = CCamera_IsSphereVisible(20.0f,0x6f44d0,param_1 + 0x120,0x6f4f70);
-  if (lVar2 != 0) {
-    puVar1 = TempBufferRenderVertices;
-    iVar3 = 0x1f;
-    do {
-      *(u8 *)(puVar1 + 5) = 0x80;
-      iVar3 = iVar3 + -1;
-      *(u8 *)((s32)puVar1 + 0x15) = 0x80;
-      *(u8 *)((s32)puVar1 + 0x16) = 0x80;
-      *(u8 *)((s32)puVar1 + 0x17) = 100;
-      uVar4 = *(u32 *)(param_1 + 0x24);
-      uVar5 = *(u32 *)(param_1 + 0x28);
-      *puVar1 = *(u32 *)(param_1 + 0x20);
-      param_1 = param_1 + 0x10;
-      puVar1[1] = uVar4;
-      puVar1[2] = uVar5;
-      puVar1 = puVar1 + 6;
-    } while (-1 < iVar3);
-    RwRenderStateSet(10,1);
-    RwRenderStateSet(8,5);
-    RwRenderStateSet(9,6);
-    RwRenderStateSet(1,0);
-    lVar2 = RwIm3DTransform(0x709650,0x20,0,0x18);
-    if (lVar2 != 0) {
-      RwIm3DRenderIndexedPrimitive(2,0x486ed0,0x3e);
-      RwIm3DEnd();
-    }
+  if (CCamera_IsSphereVisible(20.0f, &TheCamera, &rope->m_pos[16],
+                              &TheCamera.m_cameraMatrix) == 0) {
+    return;
   }
-  return;
+
+  RwIm3DVertexStub* vertex = TempBufferRenderVertices;
+  for (s32 i = 0; i < 32; i++) {
+    vertex->x = rope->m_pos[i].x;
+    vertex->y = rope->m_pos[i].y;
+    vertex->z = rope->m_pos[i].z;
+    vertex->r = 0x80;
+    vertex->g = 0x80;
+    vertex->b = 0x80;
+    vertex->a = 100;
+    vertex++;
+  }
+
+  RwRenderStateSet(10, 1);
+  RwRenderStateSet(8, 5);
+  RwRenderStateSet(9, 6);
+  RwRenderStateSet(1, 0);
+  if (RwIm3DTransform(TempBufferRenderVertices, 0x20, 0, 0x18) != 0) {
+    RwIm3DRenderIndexedPrimitive(2, D_00486ED0, 0x3e);
+    RwIm3DEnd();
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227348);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00227448(u64 param_1)
+// Logic-verified against SLUS_215.90
+u32 CRopes_CreateRopeWithSwatComingDown(CVectorPad* pos)
 {
-  s32 iVar1;
-  s64 lVar2;
-  u32 *puVar3;
-  f32 uStack_30;
-  f32 uStack_2c;
-  f32 uStack_28;
-  u32 uStack_24;
-  
-  lVar2 = CStreaming_HasModelLoaded(9);
-  if (lVar2 != 0) {
-    puVar3 = (u32 *)param_1;
-    uStack_30 = *puVar3;
-    uStack_2c = puVar3[1];
-    uStack_28 = puVar3[2];
-    uStack_24 = puVar3[3];
-    lVar2 = CRopes_RegisterRope(D_00486F50 + 100, 1, (CVectorPad*)&uStack_30, 0, 1);
-    if (lVar2 != 0) {
-      iVar1 = FUN_002b2908(6,3,param_1,0,1);
-      *(u32 *)(iVar1 + 0x930) = 1;
-      *(u64 *)(iVar1 + 0x48) = *(u64 *)(iVar1 + 0x48) & 0xfffffffffffffdffULL;
-      *(u32 *)(iVar1 + 0x934) = D_00486F50 + 100;
-      if (gAnimManager == 0) {
-        CAnimManager_Alloc(0);
-      }
-      CAnimManager_BlendAnimation(4.0f,gAnimManager,*(u32 *)(iVar1 + 0x50),0,0xa7);
-      D_00486F50 = D_00486F50 + 1 & 0xff;
-      return 1;
-    }
+  if (CStreaming_HasModelLoaded(9) == 0) {
+    return 0;
   }
-  return 0;
+
+  CVectorPad ropePos = *pos;
+  if (CRopes_RegisterRope(D_00486F50 + 100, 1, &ropePos, 0, 1) == 0) {
+    return 0;
+  }
+
+  CPed* swat = reinterpret_cast<CPed*>(FUN_002b2908(6, 3, pos, 0, 1));
+  swat->m_nUnk930 = 1;
+  swat->m_bFlag9 = 0;
+  swat->m_nUnk934 = D_00486F50 + 100;
+  if (gAnimManager == 0) {
+    CAnimManager_Alloc(0);
+  }
+  CAnimManager_BlendAnimation(4.0f, gAnimManager,
+                              reinterpret_cast<s32>(swat->m_pRwObject), 0, 0xa7);
+  D_00486F50 = (D_00486F50 + 1) & 0xff;
+  return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227448);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00227558);
 #endif
 #ifdef NON_MATCHING
-void FUN_00227560(u32 * param_1)
+struct CRopeModelIndices {
+  u8 m_pad00[0x8C];          // 0x00..0x8B
+  u16 m_nRopeModelType3;     // 0x8C
+  u16 m_nRopeModelType4;     // 0x8E
+  u16 m_nRopeModelType2;     // 0x90
+};
+
+// Logic-verified against SLUS_215.90
+void CRope_CreateVisualObject(CRope* rope)
 {
-  s32 iVar1;
-  u64 uVar2;
-  s64 lVar3;
-  u16 uVar4;
-  
-  if (param_1[0x109] != 0) {
+  if (rope->m_pEntity != 0) {
     return;
   }
-  iVar1 = *param_1;
-  if (iVar1 == 3) {
-    uVar4 = *(u16 *)(D_0048A040 + 0x8c);
-  }
-  else if (iVar1 < 4) {
-    if (iVar1 != 2) {
+
+  u16 modelIndex;
+  switch (rope->m_nType) {
+    case 3:
+      modelIndex = reinterpret_cast<const CRopeModelIndices*>(D_0048A040)
+                       ->m_nRopeModelType3;
+      break;
+    case 2:
+      modelIndex = reinterpret_cast<const CRopeModelIndices*>(D_0048A040)
+                       ->m_nRopeModelType2;
+      break;
+    case 4:
+      modelIndex = reinterpret_cast<const CRopeModelIndices*>(D_0048A040)
+                       ->m_nRopeModelType4;
+      break;
+    default:
       return;
-    }
-    uVar4 = *(u16 *)(D_0048A040 + 0x90);
   }
-  else {
-    if (iVar1 != 4) {
-      return;
-    }
-    uVar4 = *(u16 *)(D_0048A040 + 0x8e);
+
+  void* memory = reinterpret_cast<void*>(FUN_00131380(0x1f0));
+  CObject* object = reinterpret_cast<CObject*>(FUN_00130f40(memory, modelIndex, 1));
+  rope->m_pEntity = reinterpret_cast<u32>(object);
+  if (object != NULL) {
+    CEntity_RegisterReference(object,
+                              reinterpret_cast<CEntity**>(&rope->m_pEntity));
   }
-  uVar2 = FUN_00131380(0x1f0);
-  lVar3 = FUN_00130f40(uVar2,uVar4,1);
-  param_1[0x109] = (s32)lVar3;
-  if (lVar3 != 0) {
-    CEntity_RegisterReference(lVar3,param_1 + 0x109);
-  }
-  CPlaceable_SetPosn(param_1[0x84],param_1[0x85],param_1[0x86],param_1[0x109]);
-  *(u8 *)(param_1[0x109] + 0x1dc) = 5;
-  *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffffdffULL | 0x200
-  ;
-  *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffffe0fULL | 0x30;
-  CWorld_Add(param_1[0x109]);
-  *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffff7ffULL;
-  CPhysical_AddToMovingList(param_1[0x109]);
-  param_1[0x10b] = 0;
-  param_1[0x10a] = 0;
-  return;
+  CPlaceable_SetPosn(rope->m_pos[31].x, rope->m_pos[31].y, rope->m_pos[31].z,
+                     reinterpret_cast<u64>(object));
+  object->ObjectCreatedBy = 5;
+  object->m_bFlag9 = 1;
+  object->m_nEntityStatus = STATUS_PHYSICS;
+  CWorld_Add(object);
+  object->m_bFlag11 = 0;
+  CPhysical_AddToMovingList(object);
+  rope->m_nUnk42C = 0;
+  rope->m_pSecondaryEntity = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227560);
 #endif
 #ifdef NON_MATCHING
-void FUN_002276a8(s32 param_1)
+// Logic-verified against SLUS_215.90
+void CRope_Init(CRope* rope)
 {
-  u32 uStack_4;
-  
-  *(u32 *)(param_1 + 0x220) = 0;
-  *(u32 *)(param_1 + 0x224) = 0;
-  *(u32 *)(param_1 + 0x228) = 0;
-  *(u32 *)(param_1 + 0x22c) = uStack_4;
-  *(u32 *)(param_1 + 0x430) = 0x3f000000;
-  *(u32 *)(param_1 + 8) = 1;
-  *(u32 *)(param_1 + 0xc) = 0;
-  *(u32 *)(param_1 + 0x424) = 0;
-  *(u32 *)(param_1 + 0x428) = 0;
-  return;
+  rope->m_speed[0].x = 0.0f;
+  rope->m_speed[0].y = 0.0f;
+  rope->m_speed[0].z = 0.0f;
+  rope->m_speed[0].pad = 0.0f;
+  rope->m_fUnk430 = 0.5f;
+  rope->m_bWasRegistered = 1;
+  rope->m_unk = 0;
+  rope->m_pEntity = 0;
+  rope->m_pSecondaryEntity = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002276a8);
 #endif
 #ifdef NON_MATCHING
-void FUN_00227700(u32 * param_1)
+// Logic-verified against SLUS_215.90
+void CRope_Destroy(CRope* rope)
 {
-  s32 iVar1;
-  
-  *param_1 = 0;
-  if (param_1[0x10a] == 0) {
-    iVar1 = param_1[0x109];
+  rope->m_nType = 0;
+  if (rope->m_pSecondaryEntity != 0) {
+    FUN_00227770(reinterpret_cast<s32>(rope));
   }
-  else {
-    FUN_00227770();
-    iVar1 = param_1[0x109];
-  }
-  if (iVar1 == 0) {
-    param_1[1] = 0;
-  }
-  else {
-    CWorld_Remove(iVar1,1);
-    iVar1 = param_1[0x109];
-    if (iVar1 == 0) {
-      param_1[0x109] = 0;
+
+  CEntity* entity = reinterpret_cast<CEntity*>(rope->m_pEntity);
+  if (entity != NULL) {
+    CWorld_Remove(entity, 1);
+    entity = reinterpret_cast<CEntity*>(rope->m_pEntity);
+    if (entity != NULL) {
+      entity->DestroyEntity(3);
     }
-    else {
-      (**(u64 (**)(...))(*(s32 *)(iVar1 + 0x5c) + 0x10))(iVar1,3);
-      param_1[0x109] = 0;
-    }
-    param_1[1] = 0;
   }
-  return;
+  rope->m_pEntity = 0;
+  rope->m_bActive = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227700);
