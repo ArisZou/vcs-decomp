@@ -607,8 +607,16 @@ void FUN_0040d8b8(void* param_1, u32 param_2, s32 param_3) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void MoviePlayer_OnSoftReset(void) __asm__("FUN_0040d928");
+void MoviePlayer_OnSoftReset(void) {
+}
+#else
 void FUN_0040d928(void) {
 }
+#endif
+
+void FUN_0040d928(void);
 
 void FUN_0040dc30(void);
 s32 MoviePlayer_IsAudioReady(void) __asm__("FUN_0040dc50");
@@ -895,12 +903,25 @@ void MoviePlayer_YieldThread(void) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e110);
 #endif
 
+#ifdef NON_MATCHING
+void MoviePlayer_NullStub(void) __asm__("FUN_0040e130");
+void MoviePlayer_NullStub(void) {
+}
+#else
 void FUN_0040e130(void) {
 }
+#endif
 
+#ifdef NON_MATCHING
+void MoviePlayer_UpdateAudio(void) __asm__("FUN_0040e138");
+void MoviePlayer_UpdateAudio(void) {
+    FUN_001ec910(reinterpret_cast<void*>(D_00486B08 + 0x673038));
+}
+#else
 void FUN_0040e138(void) {
     FUN_001ec910((void*)(D_00486B08 + 0x673038));
 }
+#endif
 
 #ifdef NON_MATCHING
 void ClearPointLightArray(void) __asm__("FUN_0040e168");
