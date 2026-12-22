@@ -65,7 +65,10 @@ extern "C" {
     extern s32 D_00486E94;
     extern s32 D_00486E98;
     extern s32 D_00486EA0;
-    extern s32 D_004ACEF8;
+    extern char D_004ACEF8[];
+    extern const char D_004ACF00[];
+    extern const char D_004ACF08[];
+    extern const char D_004ACF10[];
     extern f32 D_00486EC8;
     extern f32 D_00486ECC;
     extern s32 D_00486F50;
@@ -183,7 +186,9 @@ extern "C" {
     extern s32 D_004FF880;
     extern u8 D_004FF890[];
     extern s32 D_004FF8A0;
+    extern char D_004FF8A8[];
     extern u32 D_005038A8[];
+    extern u32 D_005038B4[];
     extern u32 D_005058A8[];
     extern s32 D_00505B80;
     extern s32 D_00505BC0;
@@ -1011,11 +1016,17 @@ extern "C" {
     void FUN_00220890(u64 _a0 = 0, u64 _a1 = 0);
     void ProcessFileLoader() __asm__("FUN_00220890");
     void FUN_002208d0(u64 param_1 = 0);
+    void CFileMgr_CancelReadRequest(s32 requestHandle = 0) __asm__("FUN_002208d0");
     void FUN_00220918(u64 param_1 = 0, u64 param_2 = 0);
+    u32 CFileMgr_PollReadRequest(s32 requestHandle = 0, u32* outSize = 0) __asm__("FUN_00220918");
     void FUN_00220970(u64 param_1 = 0);
+    u32 CFileMgr_WaitReadRequest(s32 requestHandle = 0) __asm__("FUN_00220970");
     void FUN_002209b8(u64 _a0 = 0, u64 _a1 = 0);
+    void CFileMgr_BuildDiscIndex() __asm__("FUN_002209b8");
     u8 FUN_002209e0(u64 _a0 = 0, u64 _a1 = 0);
+    u8 IsLoadingScreenTextActive() __asm__("FUN_002209e0");
     void FUN_002209f0(u64 param_1 = 0);
+    void IndexDiscDirectoryRecursive(const char* path = 0) __asm__("FUN_002209f0");
     void FUN_00220b88(u8 * param_1 = 0, char * param_2 = 0);
     s32 FUN_00220c68(u64 param_1 = 0);
     u64 FUN_00220dc0(s32 param_1 = 0);
@@ -4689,7 +4700,7 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
 
   FUN_00408028(FUN_0046e278());
   ResetTaskSubsystemsAndTimers();
-  FUN_002209b8();
+  CFileMgr_BuildDiscIndex();
   if (pWorldLevel == 0) {
     FUN_00471458();
   }
@@ -5067,7 +5078,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
   }
 
   f32 waitDelay = (D_00486E28 != 0) ? 5.0f : 1.0f;
-  m_CodePause = FUN_002209e0();
+  m_CodePause = IsLoadingScreenTextActive();
   s32 prevShowPrompt = D_00486E30;
   D_00486E30 = 0;
 
@@ -5111,7 +5122,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
   }
 
   bool showLoadingText = false;
-  if (FUN_002209e0() == 0) {
+  if (IsLoadingScreenTextActive() == 0) {
     D_00486E38 = 0.0f;
   } else {
     if (D_00486E38 == 0.0f) {
@@ -5230,7 +5241,7 @@ void UpdateLoadingScreenFrame(u64 unused0, u64 unused1)
   if (FUN_003fb400(gTextObject) == 0) {
     return;
   }
-  if (D_00486E24 == 0.0f && FUN_002209e0(0) == 0) {
+  if (D_00486E24 == 0.0f && IsLoadingScreenTextActive() == 0) {
     return;
   }
   if (ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xff) == 0) {
@@ -6750,29 +6761,36 @@ void FUN_00220890(u64 _a0, u64 _a1)
 #endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_002208d0(u64 param_1)
+void CFileMgr_CancelReadRequest(s32 requestHandle)
 {
   if (D_00490158 == 0) {
     FUN_00477300();
   }
-  FUN_00221278(D_00490158,param_1);
-  return;
+  FUN_00221278(D_00490158, requestHandle);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002208d0);
 #endif
 #ifdef NON_MATCHING
-void FUN_00220918(u64 param_1, u64 param_2)
+u32 CFileMgr_PollReadRequest(s32 requestHandle, u32* outSize)
 {
   if (D_00490158 == 0) {
     FUN_00477300();
   }
-  FUN_002212e0(D_00490158,param_1,param_2);
-  return;
+  return FUN_002212e0(D_00490158, requestHandle, reinterpret_cast<s64>(outSize));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00220918);
 #endif
+#ifdef NON_MATCHING
+u32 CFileMgr_WaitReadRequest(s32 requestHandle)
+{
+  if (D_00490158 == 0) {
+    FUN_00477300();
+  }
+  return FUN_00221368(D_00490158, requestHandle);
+}
+#else
 void FUN_00220970(u64 param_1)
 {
   if (D_00490158 == 0) {
@@ -6781,65 +6799,96 @@ void FUN_00220970(u64 param_1)
   FUN_00221368(D_00490158,param_1);
   return;
 }
+#endif
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+void CFileMgr_BuildDiscIndex()
+{
+  FUN_0044ed60(0);
+  IndexDiscDirectoryRecursive(D_004ACEF8);
+}
+#else
 void FUN_002209b8(u64 _a0, u64 _a1)
 {
   FUN_0044ed60(0);
   FUN_002209f0((u64)&D_004ACEF8);
   return;
 }
+#endif
+#ifdef NON_MATCHING
+u8 IsLoadingScreenTextActive()
+{
+  return D_00486E80 != 0;
+}
+#else
 u8 FUN_002209e0(u64 _a0, u64 _a1)
 {
   return D_00486E80 != 0;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_002209f0(u64 param_1)
+struct PS2FileStatus {
+  u32 st_mode;
+  u8 m_pad04[0x3C];
+};
+
+struct PS2DirEntry {
+  PS2FileStatus d_stat;
+  char d_name[256];
+};
+
+struct PS2CdFileInfo {
+  u32 m_nLsn;
+  u32 m_nSize;
+};
+
+struct DiscIndexEntry {
+  char* m_pName;
+  u32 m_nUnused;
+  u32 m_nLsn;
+  u32 m_nSize;
+};
+
+void IndexDiscDirectoryRecursive(const char* path)
 {
-  s32 iVar1;
-  s64 lVar2;
-  s64 lVar3;
-  s64 lVar4;
-  s32 iVar5;
-  s32 iVar6;
-  u32 uVar7;
-  u8 auStack_2d0 [7];
-  u8 auStack_2c9 [249];
-  u32 auStack_1d0 [16];
-  u8 auStack_190 [272];
-  u32 uStack_80;
-  u32 uStack_7c;
-  
-  lVar2 = FUN_0046c7b8();
-  if (-1 < lVar2) {
-    do {
-      lVar3 = FUN_0046c9e8(lVar2,auStack_1d0);
-      if (lVar3 == 0) break;
-      uVar7 = auStack_1d0[0] & 0xf000;
-      StrCpy(auStack_2d0,param_1);
-      FUN_0045d14c(auStack_2d0,0x4acf00);
-      FUN_0045d14c(auStack_2d0,auStack_190);
-      if (uVar7 == 0x2000) {
-        iVar6 = D_00486E88 + 0x4ff8a8;
-        StrCpy(iVar6,auStack_2c9);
-        FUN_0044e480(&uStack_80,iVar6);
-        iVar5 = D_00486E8C * 0x10;
-        *(s32 *)((u8*)D_005038A8 + iVar5) = iVar6;
-        iVar1 = D_00486E88;
-        *(u32 *)(&D_005038B0 + iVar5) = uStack_80;
-        *(u32 *)(iVar5 + 0x5038b4) = uStack_7c;
-        iVar5 = StrLen(iVar6);
-        D_00486E88 = iVar1 + 1 + iVar5;
-        D_00486E8C = D_00486E8C + 1;
-      }
-      if (((uVar7 == 0x1000) && (lVar4 = StrCmp(auStack_190,0x4acf08), lVar4 != 0)) &&
-         (lVar4 = StrCmp(auStack_190,0x4acf10), lVar4 != 0)) {
-        FUN_002209f0((u64)auStack_2d0);
-      }
-    } while (lVar3 != 0);
-    FUN_0046c880(lVar2);
+  s32 dirHandle = static_cast<s32>(FUN_0046c7b8(path));
+  if (dirHandle < 0) {
+    return;
   }
-  return;
+
+  char fullPath[0x100];
+  PS2DirEntry entry;
+  PS2CdFileInfo fileInfo;
+
+  while (FUN_0046c9e8(dirHandle, &entry) != 0) {
+    u32 mode = entry.d_stat.st_mode & 0xF000;
+    StrCpy(fullPath, path);
+    FUN_0045d14c(fullPath, D_004ACF00);
+    FUN_0045d14c(fullPath, entry.d_name);
+
+    if (mode == 0x2000) {
+      char* name = D_004FF8A8 + D_00486E88;
+      StrCpy(name, fullPath + 7);
+      FUN_0044e480(&fileInfo, name);
+
+      DiscIndexEntry* entries = reinterpret_cast<DiscIndexEntry*>(D_005038A8);
+      s32 index = D_00486E8C;
+      entries[index].m_pName = name;
+      entries[index].m_nLsn = fileInfo.m_nLsn;
+      D_005038B4[index * 4] = fileInfo.m_nSize;
+
+      D_00486E88 += static_cast<s32>(StrLen(name)) + 1;
+      D_00486E8C = index + 1;
+    }
+
+    if (mode == 0x1000 && StrCmp(entry.d_name, D_004ACF08) != 0 &&
+        StrCmp(entry.d_name, D_004ACF10) != 0) {
+      IndexDiscDirectoryRecursive(fullPath);
+    }
+  }
+
+  FUN_0046c880(dirHandle);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002209f0);
