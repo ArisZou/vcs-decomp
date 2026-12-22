@@ -104,6 +104,19 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "SetMoveState": ("FUN_001ef918", []),
     "SetPedState": ("FUN_00219340", ["SetPedTaskState"]),
     "GetVehicleAppearance": ("FUN_003e6938", []),
+    # --- Batch 4 ---
+    "Rain": ("D_004CD144", []),
+    "CParticle_AddParticle": ("FUN_001e9040", []),
+    "CWorld_FindGroundZForCoord": ("FUN_00196778", []),
+    "Font_PrintString": ("FUN_003f3d10", []),
+    "CPhysical_ApplyMoveForce": ("FUN_00347d20", ["ApplyMoveForce"]),
+    "Font_SetJustify": ("FUN_003f41e0", []),
+    "CVehicle_NewFromPool": ("FUN_003e68e0", ["AllocateVehicleSlot"]),
+    "CleanUpOldReference": ("FUN_0036d4f8", []),
+    "HeapAlloc": ("FUN_002bc730", []),
+    "CWaterLevel_GetWaterLevel": ("FUN_0026ee50", ["GetWaterLevel"]),
+    "CWorld_ProcessVerticalLine": ("FUN_001921a0", ["ProcessVerticalLine", "World_ProcessVerticalLineSimple"]),
+    "QuitEnteringCar": ("FUN_003021c0", ["ClearPedEnterCarState"]),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "gMenuPrefs": ("D_0048F3D0", []),          # Tentative: verify FUN_002ae8c8 defaults
     # "MenuPrefs_Initialise": ("FUN_00470fa8", []),
