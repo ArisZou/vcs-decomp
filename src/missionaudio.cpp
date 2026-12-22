@@ -2579,6 +2579,17 @@ s32 SendIopAudioRpcCommand(u32 command, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e970);
 #endif
 
+#ifdef NON_MATCHING
+void InitSfxDriverOnEvent(s32 enabled, s32 eventId) __asm__("FUN_0010e9c8");
+void InitSfxDriverOnEvent(s32 enabled, s32 eventId) {
+    if (eventId == 0xffff && enabled != 0) {
+        InitSfxDriver(reinterpret_cast<SfxDriverState*>(D_004CDA08));
+        SfxDriverIdentity(D_004CDA20);
+        D_004CDA24 = (1.0f - D_00481914) * (1.0f / 3.0f);
+        D_004CDA28 = (1.0f - D_00481914) * (1.0f / 12.0f);
+    }
+}
+#else
 void FUN_0010e9c8(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
         InitSfxDriver(reinterpret_cast<SfxDriverState*>(D_004CDA08));
@@ -2587,10 +2598,18 @@ void FUN_0010e9c8(s32 param_1, s32 param_2) {
         D_004CDA28 = (1.0f - D_00481914) * (1.0f / 12.0f);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void TriggerSfxDriverInit(void) __asm__("FUN_0010ea50");
+void TriggerSfxDriverInit(void) {
+    InitSfxDriverOnEvent(1, 0xffff);
+}
+#else
 void FUN_0010ea50(void) {
     FUN_0010e9c8(1, 0xffff);
 }
+#endif
 
 /* ================================================================
  * Stock Lua 5.0 lbaselib.c (0x0010ea70 .. 0x00110498) - skipped per AGENTS.md
