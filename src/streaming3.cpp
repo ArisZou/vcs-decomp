@@ -1107,6 +1107,26 @@ void FUN_003cb800(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_RequestInitialPeds(void) __asm__("FUN_003cb828");
+void CStreaming_RequestInitialPeds(void) {
+    FUN_003cb900(0x0E, 1, D_004BDB20);
+    FUN_003cb900(0x08, 1, D_004BDB20);
+    FUN_003cb900(0x23, 1, D_004BDB20);
+}
+
+void CStreaming_ProcessQueuedRequests(void) __asm__("FUN_003cb880");
+void CStreaming_ProcessQueuedRequests(void) {
+    FUN_003c8ca8(D_00489FF8);
+}
+
+void CStreaming_RequestInitialVehicles(void) __asm__("FUN_003cb8a8");
+void CStreaming_RequestInitialVehicles(void) {
+    FUN_003cb900(0x14E, 1, D_004BDB30);
+    FUN_003cb900(0x16C, 1, D_004BDB30);
+    FUN_003cb900(0x159, 1, D_004BDB30);
+}
+#else
 void FUN_003cb828(void) {
     FUN_003cb900(0xE, 1, D_004BDB20);
     FUN_003cb900(0x8, 1, D_004BDB20);
@@ -1122,6 +1142,7 @@ void FUN_003cb8a8(void) {
     FUN_003cb900(0x16C, 1, D_004BDB30);
     FUN_003cb900(0x159, 1, D_004BDB30);
 }
+#endif
 
 void FUN_003cb900(s32 model, u32 flags, const char* name) {
     FUN_003c7ed8(D_00489FF8, model, flags, name);
