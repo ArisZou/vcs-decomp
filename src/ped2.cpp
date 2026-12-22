@@ -2052,7 +2052,22 @@ void FUN_001fa3d8(u8* ped, void* ent) {
     }
 }
 
+}
+
 // 0x001fa430
+void SetPedAttackEntity(CPed* ped, CEntity* ent) __asm__("FUN_001fa430");
+#ifdef NON_MATCHING
+void SetPedAttackEntity(CPed* ped, CEntity* ent) {
+    if (ped->m_pAttackEntity != NULL) {
+        FUN_0036d4f8(ped->m_pAttackEntity, &ped->m_pAttackEntity);
+    }
+    ped->m_pAttackEntity = ent;
+    if (ent != NULL) {
+        FUN_0036d480(ent, &ped->m_pAttackEntity);
+    }
+}
+#else
+extern "C" {
 void FUN_001fa430(u8* ped, void* ent) {
     if (*(void**)(ped + 0x824) != NULL) {
         FUN_0036d4f8(*(void**)(ped + 0x824), ped + 0x824);
@@ -2062,8 +2077,8 @@ void FUN_001fa430(u8* ped, void* ent) {
         FUN_0036d480(ent, ped + 0x824);
     }
 }
-
 }
+#endif
 
 // 0x001fa480
 void particleProduceFootSplash(f32 size, CPed* ped, const CVectorPad& pos, s32 count) __asm__("FUN_001fa480");
@@ -2134,9 +2149,17 @@ void CPed::TransformToNode(CVectorPad& pos, s32 node) {
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa740);
 #endif
 
-extern "C" {
-
 // 0x001fa7d0
+s32 GetPedBoneMatrix(CPed* ped, s32 boneId) __asm__("FUN_001fa7d0");
+#ifdef NON_MATCHING
+s32 GetPedBoneMatrix(CPed* ped, s32 boneId) {
+    void* hier = FUN_0019b478(ped->m_pRwObject);
+    s32 idx = FUN_0024e880(hier, boneId);
+    s32 mats = FUN_0024e878(hier);
+    return mats + idx * 0x40;
+}
+#else
+extern "C" {
 s32 FUN_001fa7d0(u8* ped, s32 boneId) {
     void* hier = FUN_0019b478(*(void**)(ped + 0x50));
     s32 idx = FUN_0024e880(hier, boneId);
@@ -2144,6 +2167,7 @@ s32 FUN_001fa7d0(u8* ped, s32 boneId) {
     return mats + idx * 0x40;
 }
 }
+#endif
 extern "C" {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped2", func_001FA828);
@@ -2486,7 +2510,23 @@ u32 FUN_001fbbf0(u8* ped, f32* dir) {
     return CPed::GetLocalDirection(*reinterpret_cast<f32*>(ped + 0x8E0), *reinterpret_cast<CVector2D*>(dir));
 }
 
+}
+
 // 0x001fbc10
+void SetPedAvoidObject(CPed* ped, CEntity* ent) __asm__("FUN_001fbc10");
+#ifdef NON_MATCHING
+void SetPedAvoidObject(CPed* ped, CEntity* ent) {
+    f32 pos[4];
+    if (ped->IsPathAvoidanceEnabled() == 0) {
+        s32 time = (ped->m_nMoveState == 2 || ped->m_nMoveState == 6) ? 2000 : 250;
+        FUN_00218990(ped);
+        CPed* obj = ped->m_pedInObjective;
+        FUN_002189e0(pos, ped);
+        FUN_002071a0(0.0f, ped, pos, ped->m_nMoveState, ent, reinterpret_cast<s32>(obj), time);
+    }
+}
+#else
+extern "C" {
 void FUN_001fbc10(u8* ped, void* ent) {
     f32 pos[4];
     if (reinterpret_cast<CPed*>(ped)->IsPathAvoidanceEnabled() == 0) {
@@ -2497,8 +2537,8 @@ void FUN_001fbc10(u8* ped, void* ent) {
         FUN_002071a0(0.0f, ped, pos, *(s32*)(ped + 0x8D4), ent, obj, time);
     }
 }
-
 }
+#endif
 
 // 0x001fbcb0
 #ifdef NON_MATCHING
