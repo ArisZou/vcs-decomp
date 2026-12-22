@@ -3776,14 +3776,36 @@ extern "C" void FUN_002ec528(u8* self) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void SetEmpireMapRenderColor(EmpireMapRender* self, u32 color) __asm__("FUN_002ec538");
+void SetEmpireMapRenderColor(EmpireMapRender* self, u32 color) {
+    self->m_nColor = color;
+}
+#else
 extern "C" void FUN_002ec538(u8* self, u32 value) {
     *(u32*)(self + 0x80) = value;
 }
+#endif
 
+#ifdef NON_MATCHING
+void SetEmpireMapRenderAlpha(EmpireMapRender* self, u8 alpha) __asm__("FUN_002ec540");
+void SetEmpireMapRenderAlpha(EmpireMapRender* self, u8 alpha) {
+    self->m_nAlpha = alpha;
+}
+#else
 extern "C" void FUN_002ec540(u8* self, u8 value) {
     *(u8*)(self + 0x84) = value;
 }
+#endif
 
+#ifdef NON_MATCHING
+void SetEmpireMapRenderRegisterObjColor(EmpireMapRender* self, s32 color) __asm__("FUN_002ec548");
+void SetEmpireMapRenderRegisterObjColor(EmpireMapRender* self, s32 color) {
+    if (self->m_pRegisterObj != NULL) {
+        FUN_002abd80(self->m_pRegisterObj, (s8)color, (s8)(color >> 8), (s8)(color >> 16));
+    }
+}
+#else
 extern "C" void FUN_002ec548(u8* self, s32 color) {
     void* obj = *(void**)(self + 0x3C);
     if (obj != NULL) {
@@ -3791,6 +3813,7 @@ extern "C" void FUN_002ec548(u8* self, s32 color) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 extern "C" void FUN_002ec588(u8* self, f32 a, f32 b, f32 c) {
     void* obj = *(void**)(self + 0x3C);
