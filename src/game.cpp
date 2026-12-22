@@ -286,6 +286,45 @@ extern "C" {
     s32 FUN_003bacf8(void);
 }
 
+#ifdef NON_MATCHING
+void ValidateVersion(void) __asm__("FUN_003b99c0");
+void ValidateVersion(void) {
+    u8 versionBuffer[0x120];
+    (void)versionBuffer;
+}
+
+s32 CGame::InitialiseOnceBeforeRW(void) {
+    FUN_001790d0(); // CFileMgr::Initialise
+    FUN_002215a0(6); // CdStreamInit(MAX_CDCHANNELS)
+    return 1;
+}
+
+s32 CGame::InitialiseRenderWare(void) {
+    ValidateVersion();
+
+    const s32 screenWidth = 640;
+    const s32 screenHeight = 448;
+    void* camera = FUN_001aba60(screenWidth, screenHeight, 1); // CameraCreate
+    D_0051E490 = camera;
+    if (camera == NULL) {
+        return 0;
+    }
+
+    FUN_0018f400(2000.0f, camera); // RwCameraSetFarClipPlane
+    FUN_0018f3b0(0.9f, D_0051E490); // RwCameraSetNearClipPlane
+    FUN_001ab9e0(0.7f, 1.3333334f, D_0051E490, 0); // CameraSize
+    FUN_001a6920();
+    FUN_0036d838();
+    FUN_003a5770();
+    FUN_003321f0();
+    FUN_003f3a80(0);
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    FUN_0031bd98(D_0048F374, 0);
+    return 1;
+}
+#else
 void FUN_003b99c0(void) {
     u8 buf[0x120];
 }
@@ -317,6 +356,7 @@ s32 FUN_003b99f8(void) {
     FUN_0031bd98(D_0048F374, 0);
     return 1;
 }
+#endif
 
 s32 FUN_003b9ae0(void) {
     if (D_0048A2A0 == NULL) {
