@@ -595,6 +595,9 @@ extern "C" {
     s32 luaK_numberK(FuncState* fs = 0, lua_Number r = 0) __asm__("FUN_003b31e0");
     void luaK_dischargevars(FuncState* fs = 0, expdesc* e = 0) __asm__("FUN_003b32d0");
     void luaK_self(FuncState* fs = 0, expdesc* e = 0, expdesc* key = 0) __asm__("FUN_003b3a10");
+    void luaK_prefix(FuncState* fs = 0, UnOpr op = OPR_NOUNOPR, expdesc* e = 0) __asm__("FUN_003b3e40");
+    void luaK_infix(FuncState* fs = 0, BinOpr op = OPR_NOBINOPR, expdesc* v = 0) __asm__("FUN_003b3f08");
+    void luaK_posfix(FuncState* fs = 0, BinOpr op = OPR_NOBINOPR, expdesc* v1 = 0, expdesc* v2 = 0) __asm__("FUN_003b4058");
     void luaK_fixline(FuncState* fs = 0, s32 line = 0) __asm__("FUN_003b4298");
     void luaK_nil(FuncState* fs, s32 from, s32 n) __asm__("FUN_003b2938");
     void luaK_patchtohere(FuncState* fs, s32 list) __asm__("FUN_003b2ed0");
@@ -1224,6 +1227,12 @@ extern "C" {
     void primaryexp(LexState* ls = 0, expdesc* v = 0) __asm__("FUN_002234f8");
     void simpleexp(LexState* ls = 0, expdesc* v = 0) __asm__("FUN_00223660");
     UnOpr getunopr(s32 op = 0) __asm__("FUN_002237b8");
+    BinOpr getbinopr(s32 op = 0) __asm__("FUN_002237e8");
+    BinOpr subexpr(LexState* ls = 0, expdesc* v = 0, s32 limit = 0) __asm__("FUN_00223950");
+    s32 block_follow(s32 token = 0) __asm__("FUN_00223af0");
+    void block(LexState* ls = 0) __asm__("FUN_00223b40");
+    struct LHS_assign;
+    void check_conflict(LexState* ls = 0, LHS_assign* lh = 0, expdesc* v = 0) __asm__("FUN_00223b90");
     s32 FUN_00223228(u64 param_1 = 0, u64 param_2 = 0);
     void FUN_002232a0(u64 param_1 = 0, u64 param_2 = 0);
     void FUN_00223440(u64 param_1 = 0, u64 param_2 = 0);
@@ -8654,25 +8663,25 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002237b8);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u32 FUN_002237e8(s32 param_1)
+BinOpr getbinopr(s32 op)
 {
-  switch (param_1) {
-    case 0x101: return 0xc;
-    case 0x2f: return 3;
-    case 0x2b: return 0;
-    case 0x2a: return 2;
-    case 0x2d: return 1;
-    case 0x3e: return 0xa;
-    case 0x3c: return 8;
-    case 0x5e: return 4;
-    case 0x11a: return 0xb;
-    case 0x117: return 5;
-    case 0x10f: return 0xd;
-    case 0x119: return 7;
-    case 0x11b: return 9;
-    case 0x11c: return 6;
-    case 0x11d: return 6;
-    default: return 0xe;
+  switch (op) {
+    case '+': return OPR_ADD;
+    case '-': return OPR_SUB;
+    case '*': return OPR_MULT;
+    case '/': return OPR_DIV;
+    case '^': return OPR_POW;
+    case TK_CONCAT: return OPR_CONCAT;
+    case TK_NE:
+    case TK_NE2: return OPR_NE;
+    case TK_EQ: return OPR_EQ;
+    case '<': return OPR_LT;
+    case TK_LE: return OPR_LE;
+    case '>': return OPR_GT;
+    case TK_GE: return OPR_GE;
+    case TK_AND: return OPR_AND;
+    case TK_OR: return OPR_OR;
+    default: return OPR_NOBINOPR;
   }
 }
 #else
@@ -8680,99 +8689,114 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002237e8);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_00223950(u64 param_1, u64 param_2, s64 param_3)
+BinOpr subexpr(LexState* ls, expdesc* v, s32 limit)
 {
-  u8 *state = (u8 *)param_1;
-  u8 *table = (u8 *)D_004AD300;
-  u32 buf[8];
-  s32 count = *(s32 *)(state + 0x30) + 1;
-  *(s32 *)(state + 0x30) = count;
-  if (count >= 0xc9) {
-    FUN_002f1f90(param_1, D_004AD1F8);
+  const u8* priority = reinterpret_cast<const u8*>(D_004AD300);
+  expdesc v2;
+
+  s32 nestlevel = ls->nestlevel + 1;
+  ls->nestlevel = nestlevel;
+  if (nestlevel >= 0xc9) {
+    luaX_syntaxerror(ls, reinterpret_cast<const char*>(D_004AD1F8));
   }
-  u32 kind = FUN_002237b8(*(s32 *)(state + 0xc));
-  if (kind == 2) {
-    FUN_00223660(param_1, param_2);
+
+  UnOpr uop = getunopr(ls->t.token);
+  if (uop == OPR_NOUNOPR) {
+    simpleexp(ls, v);
   } else {
-    luaX_next(reinterpret_cast<LexState*>(state));
-    FUN_00223950(param_1, param_2, 8);
-    FUN_003b3e40(*(u32 *)(state + 0x1c), kind, param_2);
+    luaX_next(ls);
+    subexpr(ls, v, 8);
+    luaK_prefix(ls->fs, uop, v);
   }
-  s64 result = (s64)FUN_002237e8(*(s32 *)(state + 0xc));
-  if (result != 0xe) {
-    u32 limit = table[result * 2];
-    while (param_3 < (s64)limit) {
-      luaX_next(reinterpret_cast<LexState*>(state));
-      FUN_003b3f08(*(u32 *)(state + 0x1c), (u64)result, param_2);
-      s64 next = FUN_00223950(param_1, (u64)buf, (s64)table[result * 2 + 1]);
-      FUN_003b4058(*(u32 *)(state + 0x1c), (u64)result, param_2, (u64)buf);
-      result = next;
-      if (result == 0xe) {
-        break;
-      }
-      limit = table[result * 2];
-    }
+
+  BinOpr op = getbinopr(ls->t.token);
+  while (op != OPR_NOBINOPR && static_cast<s32>(priority[op * 2]) > limit) {
+    luaX_next(ls);
+    luaK_infix(ls->fs, op, v);
+    BinOpr nextop = subexpr(ls, &v2, priority[op * 2 + 1]);
+    luaK_posfix(ls->fs, op, v, &v2);
+    op = nextop;
   }
-  *(s32 *)(state + 0x30) = *(s32 *)(state + 0x30) - 1;
-  return result;
+
+  ls->nestlevel = ls->nestlevel - 1;
+  return op;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00223950);
 #endif
+#ifdef NON_MATCHING
+void expr(LexState* ls, expdesc* v)
+{
+  subexpr(ls, v, -1);
+}
+#else
 void FUN_00223ad0(u64 param_1, u64 param_2)
 {
   FUN_00223950(param_1, param_2, -1);
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u32 FUN_00223af0(s32 param_1)
+s32 block_follow(s32 token)
 {
-  if (param_1 == 0x114 || param_1 == 0x120) {
-    return 1;
+  switch (token) {
+    case TK_ELSE:
+    case TK_ELSEIF:
+    case TK_END:
+    case TK_UNTIL:
+    case TK_EOS:
+      return 1;
+    default:
+      return 0;
   }
-  return (u32)(param_1 >= 0x104 && param_1 < 0x107);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00223af0);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00223b40(u64 param_1)
+void block(LexState* ls)
 {
-  u32 buf[8];
-  s32 node = *(s32 *)((u8 *)param_1 + 0x1C);
-  enterblock(reinterpret_cast<FuncState*>(node),
-             reinterpret_cast<BlockCnt*>(buf), 0);
-  FUN_00224ce0(param_1);
-  leaveblock(reinterpret_cast<FuncState*>(node));
+  FuncState* fs = ls->fs;
+  BlockCnt bl;
+
+  enterblock(fs, &bl, 0);
+  chunk(ls);
+  leaveblock(fs);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00223b40);
 #endif
 #ifdef NON_MATCHING
+struct LHS_assign {
+  LHS_assign* prev;
+  expdesc v;
+};
+
 // Logic-verified against SLUS_215.90
-void FUN_00223b90(s32 param_1, u32 *param_2, s32 param_3)
+void check_conflict(LexState* ls, LHS_assign* lh, expdesc* v)
 {
-  u8 *p = *(u8 **)(param_1 + 0x1C);
-  u32 newValue = *(u32 *)(p + 0x24);
-  bool found = false;
-  while (param_2 != NULL) {
-    if (param_2[1] == 8) {
-      if (param_2[2] == *(u32 *)(param_3 + 4)) {
-        param_2[2] = newValue;
-        found = true;
+  FuncState* fs = ls->fs;
+  s32 extra = fs->freereg;
+  bool conflict = false;
+
+  for (; lh; lh = lh->prev) {
+    if (lh->v.k == VINDEXED) {
+      if (lh->v.info == v->info) {
+        conflict = true;
+        lh->v.info = extra;
       }
-      if (param_2[3] == *(u32 *)(param_3 + 4)) {
-        param_2[3] = newValue;
-        found = true;
+      if (lh->v.aux == v->info) {
+        conflict = true;
+        lh->v.aux = extra;
       }
     }
-    param_2 = (u32 *)*param_2;
   }
-  if (found) {
-    FUN_003b43b0((s32)p, 0, *(u32 *)(p + 0x24), *(u32 *)(param_3 + 4), 0);
-    FUN_003b3008(p, 1);
+
+  if (conflict) {
+    luaK_codeABC(fs, OP_MOVE, fs->freereg, v->info, 0);
+    luaK_reserveregs(fs, 1);
   }
 }
 #else
