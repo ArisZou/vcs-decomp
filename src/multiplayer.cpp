@@ -2726,6 +2726,22 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324d08);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (CCopPed::~CCopPed)
+void CCopPed_Destroy(CPed* ped, u32 flags) __asm__("FUN_00324f50");
+void CCopPed_Destroy(CPed* ped, u32 flags) {
+    ped->m_vtable = &D_00490CE0;
+    CCopPed_ClearPursuit(ped);
+    FUN_0039d2c8(ped->m_nUnk940);
+    if (ped->m_nUnk940 != 0) {
+        FUN_0039cf48(ped->m_nUnk940, 3);
+    }
+    FUN_001ee918(ped, 0);
+    if ((flags & 1) != 0) {
+        FUN_001eec70(ped);
+    }
+}
+#else
 void FUN_00324f50(void* param_1, u32 param_2) {
     s32 iVar1 = (s32)param_1;
     *(void**)(iVar1 + 0x5C) = &D_00490CE0;
@@ -2739,6 +2755,7 @@ void FUN_00324f50(void* param_1, u32 param_2) {
         FUN_001eec70(param_1);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CCopPed::ProcessControl)
@@ -4086,12 +4103,28 @@ void* LuaCheckSoundObject(void* luaState, s32 argIndex) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328278);
 #endif
 
+struct LuaSoundObject {
+    u8 m_pad00[8]; // 0x00..0x07
+    u16 m_nId;     // 0x08
+};
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void LuaPushSoundObject(void* luaState, const LuaSoundObject* obj) __asm__("FUN_003282a8");
+void LuaPushSoundObject(void* luaState, const LuaSoundObject* obj) {
+    u32* userdata = static_cast<u32*>(FUN_0010a980(luaState, 4));
+    *userdata = obj->m_nId;
+    FUN_0019a058(luaState, D_004B77A0);
+    FUN_0010a520(luaState, -2);
+}
+#else
 void FUN_003282a8(void* param_1, void* param_2) {
     u32* puVar1 = (u32*)FUN_0010a980(param_1, 4);
     *puVar1 = *(u16*)((u8*)param_2 + 8);
     FUN_0019a058(param_1, D_004B77A0);
     FUN_0010a520(param_1, -2);
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 LuaCreateSoundObject(void* luaState) __asm__("FUN_00328300");
@@ -4135,6 +4168,24 @@ s32 LuaWidget_Alpha(void* luaState) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003283d0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 LuaWidget_ByteValue(void* luaState) __asm__("FUN_003284b0");
+s32 LuaWidget_ByteValue(void* luaState) {
+    void* widget = FUN_00328278(luaState, 1);
+    if (widget == NULL) {
+        return 0;
+    }
+    if (FUN_00109a20(luaState, 2) == 0) {
+        s32 value = FUN_00406b30(widget);
+        FUN_00109e80(static_cast<f32>(value), luaState);
+        return 1;
+    }
+    f32 value = FUN_00109b90(luaState, 2);
+    FUN_00406ac8(widget, static_cast<s32>(value) & 0xFF);
+    return 0;
+}
+#else
 s32 FUN_003284b0(void* param_1) {
     void* lVar2 = FUN_00328278(param_1, 1);
     if (lVar2 != 0) {
@@ -4147,6 +4198,7 @@ s32 FUN_003284b0(void* param_1) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 LuaWidget_Flag(void* luaState) __asm__("FUN_00328540");
