@@ -236,17 +236,35 @@ void FUN_002f4d30(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CTimer::StartUserPause(void) {
+    m_UserPause = 1;
+}
+#else
 void FUN_002f4d58(void) {
     D_004CD2AC = 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+void CTimer::EndUserPause(void) {
+    m_UserPause = 0;
+}
+#else
 void FUN_002f4d68(void) {
     D_004CD2AC = 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+u64 CTimer::GetCurrentTimeInCycles(void) {
+    return FUN_0046e278();
+}
+#else
 u64 FUN_002f4d78(void) {
     return FUN_0046e278();
 }
+#endif
 
 s32 FUN_002f4d98(void) {
     return (s32)FUN_00443c30(FUN_002f4d78(), FUN_002f4cf0()) * 1000;

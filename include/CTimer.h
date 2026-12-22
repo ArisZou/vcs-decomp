@@ -28,6 +28,9 @@ public:
     static u32 GetCyclesPerMillisecond(void) __asm__("FUN_002f4cf0");
     static bool GetIsSlowMotionActive(void) __asm__("FUN_002f4d00");
     static void Stop(void) __asm__("FUN_002f4d30");
+    static void StartUserPause(void) __asm__("FUN_002f4d58");
+    static void EndUserPause(void) __asm__("FUN_002f4d68");
+    static u64 GetCurrentTimeInCycles(void) __asm__("FUN_002f4d78");
     static f32 GetCurrentTimeInSeconds(void) __asm__("FUN_002f4de8");
 
     static inline u32 GetTimeInMilliseconds() { return m_snTimeInMilliseconds; }
