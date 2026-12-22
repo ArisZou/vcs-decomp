@@ -337,6 +337,8 @@ struct cAudioManager {
     void ProcessActiveQueues() __asm__("FUN_002a84c0");
     void ClearRequestedQueue() __asm__("FUN_002a8e70");
     void ClearActiveSamples() __asm__("FUN_002a8ec8");
+    void GenerateIntegerRandomNumberTable() __asm__("FUN_002a8f90");
+    s32 LoadBankIfNecessary(u8 bank) __asm__("FUN_002a8fd8");
     void DirectlyEnqueueSample(u32 sample, u8 bank, u32 counter, u32 priority, u32 freq, u8 volume, u8 framesToPlay, u32 notStereo = 0) __asm__("FUN_002a9030");
     void ProcessVehicle(CVehicle* veh) __asm__("FUN_00356448");
     void UpdateGasPedalAudio(CVehicle* veh, s32 vehType) __asm__("FUN_00356808");

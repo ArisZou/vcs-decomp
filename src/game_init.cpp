@@ -4738,6 +4738,15 @@ void cAudioManager::ClearActiveSamples() {
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8ec8);
 #endif
 
+#ifdef NON_MATCHING
+// cAudioManager::GenerateIntegerRandomNumberTable
+void cAudioManager::GenerateIntegerRandomNumberTable() {
+    u32* p = m_anRandomTable;
+    for (u32 i = 0; i < 5; i++, p++) {
+        *p = FUN_00408058();
+    }
+}
+#else
 // cAudioManager::GenerateIntegerRandomNumberTable
 extern "C" void FUN_002a8f90(cAudioManager* self) {
     u32* p = self->m_anRandomTable;
@@ -4745,7 +4754,18 @@ extern "C" void FUN_002a8f90(cAudioManager* self) {
         *p = FUN_00408058();
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+// cAudioManager::LoadBankIfNecessary
+s32 cAudioManager::LoadBankIfNecessary(u8 bank) {
+    if (FUN_0010de78(&D_004CDA08, bank) != 0) {
+        return 1;
+    }
+    FUN_0010de00(&D_004CDA08, bank);
+    return 0;
+}
+#else
 // cAudioManager::LoadBankIfNecessary
 extern "C" s32 FUN_002a8fd8(void* self, u8 bank) {
     if (FUN_0010de78(&D_004CDA08, bank) != 0) {
@@ -4754,6 +4774,7 @@ extern "C" s32 FUN_002a8fd8(void* self, u8 bank) {
     FUN_0010de00(&D_004CDA08, bank);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -4784,11 +4805,20 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9030);
 #endif
 
+#ifdef NON_MATCHING
+static void ConstructAudioManagerIfNeeded(u32 shouldConstruct, u32 flag) __asm__("FUN_002a90c8");
+static void ConstructAudioManagerIfNeeded(u32 shouldConstruct, u32 flag) {
+    if (flag == 0xffff && shouldConstruct != 0) {
+        ConstructAudioManager(reinterpret_cast<cAudioManager*>(D_00514A90));
+    }
+}
+#else
 extern "C" void FUN_002a90c8(u32 param_1, u32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
         ConstructAudioManager(reinterpret_cast<cAudioManager*>(D_00514A90));
     }
 }
+#endif
 
 extern "C" void FUN_002a90f8(void) {
     FUN_002a90c8(1, 0xffff);
