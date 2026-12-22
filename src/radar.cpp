@@ -1705,6 +1705,22 @@ s32 CRadar_SetEntityBlip(CRadar* radar, u32 type, s32 handle, u32 color, u64 dis
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_001151e0);
 #endif
 
+#ifdef NON_MATCHING
+void CRadar_ClearBlipForEntity(CRadar* radar, s32 type, s32 handle) __asm__("FUN_001152e8");
+void CRadar_ClearBlipForEntity(CRadar* radar, s32 type, s32 handle) {
+    for (u32 i = 0; i < 75; i++) {
+        sRadarTrace* trace = &radar->m_RadarTrace[i];
+        if (trace->m_eBlipType == type && trace->m_nEntityHandle == handle) {
+            FUN_00116a00(reinterpret_cast<u8*>(radar), static_cast<s32>(i), 0);
+            trace->m_eBlipType = 0;
+            trace->m_nSprite = 0;
+            trace->m_bInUse = false;
+            trace->m_bFriendly = false;
+            trace->m_eBlipDisplay = 0;
+        }
+    }
+}
+#else
 void FUN_001152e8(u8* radar, s32 type, s32 handle) {
     for (u32 i = 0; i < 75; i++) {
         u8* trace = radar + i * 0x30;
@@ -1720,7 +1736,23 @@ void FUN_001152e8(u8* radar, s32 type, s32 handle) {
         }
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CRadar_ClearBlip(CRadar* radar, s32 blipIndex) __asm__("FUN_001153b0");
+void CRadar_ClearBlip(CRadar* radar, s32 blipIndex) {
+    s32 idx = radar->GetBlipIndex(blipIndex);
+    if (idx != -1) {
+        FUN_00116a00(reinterpret_cast<u8*>(radar), idx, 0);
+        sRadarTrace* trace = &radar->m_RadarTrace[idx];
+        trace->m_nSprite = 0;
+        trace->m_eBlipType = 0;
+        trace->m_bInUse = false;
+        trace->m_bFriendly = false;
+        trace->m_eBlipDisplay = 0;
+    }
+}
+#else
 void FUN_001153b0(u8* radar, s32 blipIndex) {
     s32 idx = FUN_00110e78(radar, blipIndex);
     if (idx != -1) {
@@ -1735,7 +1767,22 @@ void FUN_001153b0(u8* radar, s32 blipIndex) {
         *(u64*)(trace + 0x2A0) = flags;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CRadar_ClearAllBlips(CRadar* radar) __asm__("FUN_00115430");
+void CRadar_ClearAllBlips(CRadar* radar) {
+    for (s32 i = 0; i < 75; i++) {
+        FUN_00116a00(reinterpret_cast<u8*>(radar), i, 0);
+        sRadarTrace* trace = &radar->m_RadarTrace[i];
+        trace->m_eBlipType = 0;
+        trace->m_nSprite = 0;
+        trace->m_bInUse = false;
+        trace->m_bFriendly = false;
+        trace->m_eBlipDisplay = 0;
+    }
+}
+#else
 void FUN_00115430(u8* radar) {
     for (s32 i = 0; i < 75; i++) {
         FUN_00116a00(radar, i, 0);
@@ -1749,6 +1796,7 @@ void FUN_00115430(u8* radar) {
         *(u64*)(trace + 0x2A0) = flags;
     }
 }
+#endif
 
 void FUN_001154c8(u8* radar, s32 blipIndex, u32 color) {
     s32 idx = FUN_00110e78(radar, blipIndex);

@@ -98,6 +98,7 @@ struct CRadar {
     s32 SetCoordBlip(s32 type, CVector* pos, s32 colour, s32 display) __asm__("FUN_00114f00");
     s32 SetShortRangeCoordBlip(s32 type, CVector* pos, s32 colour, s32 display) __asm__("FUN_00115150");
     s32 SetEntityBlip(s32 type, s32 handle, s32 colour, s32 display) __asm__("FUN_001151e0");
+    void ClearBlipForEntity(s32 type, s32 handle) __asm__("FUN_001152e8");
     void ClearBlip(s32 blip) __asm__("FUN_001153b0");
     void ClearAllBlips(void) __asm__("FUN_00115430");
     void ChangeBlipColour(s32 blip, s32 colour) __asm__("FUN_001154c8");
