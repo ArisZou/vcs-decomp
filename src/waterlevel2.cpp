@@ -3008,6 +3008,17 @@ void CRestart_FindClosestPoliceRestartPoint(const CVectorPad* pos,
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371370);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void SetWaterColorAndLevel(f32 level, const f32* color) __asm__("FUN_00371730");
+extern "C" void SetWaterColorAndLevel(f32 level, const f32* color) {
+    D_006F43D0[0] = color[0];
+    D_006F43D0[1] = color[1];
+    D_006F43D0[2] = color[2];
+    D_006F43D0[3] = color[3];
+    D_004CD5E8 = level;
+    D_004CD5F0 = 1;
+}
+#else
 extern "C" void FUN_00371730(f32 param_1, f32* param_2) {
     D_006F43D0[0] = param_2[0];
     D_006F43D0[1] = param_2[1];
@@ -3016,6 +3027,7 @@ extern "C" void FUN_00371730(f32 param_1, f32* param_2) {
     D_004CD5E8 = param_1;
     D_004CD5F0 = 1;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00371770);
 
@@ -3035,9 +3047,16 @@ extern "C" void FUN_00371780(s32 param_1, s32 param_2) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371780);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void FlushVuPipeline(void) __asm__("FUN_003717e8");
+extern "C" void FlushVuPipeline(void) {
+    FUN_00371780(1, 0xFFFF);
+}
+#else
 extern "C" void FUN_003717e8(void) {
     FUN_00371780(1, 0xFFFF);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Builds three VU1 microcode upload packet lists (logic-verified against SLUS_215.90)
@@ -3106,9 +3125,16 @@ void WellBufferMe(f32 Target, f32 MaxSpeed, f32 Acceleration,
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371938);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void NormaliseAnglePtr(f32* angle) __asm__("FUN_00371a68");
+extern "C" void NormaliseAnglePtr(f32* angle) {
+    *angle = FUN_00369178(*angle);
+}
+#else
 extern "C" void FUN_00371a68(f32* param_1) {
     *param_1 = FUN_00369178(*param_1);
 }
+#endif
 
 __asm__(".balign 8\n");
 
