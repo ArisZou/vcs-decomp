@@ -1263,6 +1263,28 @@ void FUN_00432e90(s32 mi, s32 rating, s32 freq) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CCarCtrl_RemoveFromLoadedVehicleArray(s32 modelIndex, s32 rating) __asm__("FUN_00432f08");
+void CCarCtrl_RemoveFromLoadedVehicleArray(s32 modelIndex, s32 rating) {
+    s32 index = 0;
+    while (D_0074DA40[rating][index] != -1) {
+        if (D_0074DA40[rating][index] == modelIndex) {
+            break;
+        }
+        index++;
+    }
+    s32 freq = D_0074D528[rating][index];
+    if (index > 0) {
+        freq -= D_0074D528[rating][index - 1];
+    }
+    while (D_0074DA40[rating][index + 1] != -1) {
+        D_0074DA40[rating][index] = D_0074DA40[rating][index + 1];
+        D_0074D528[rating][index] = D_0074D528[rating][index + 1] - freq;
+        index++;
+    }
+    D_0074D4F0[rating]--;
+}
+#else
 void FUN_00432f08(s32 mi, s32 rating) {
     s32 index = 0;
     while (D_0074DA40[rating][index] != -1) {
@@ -1282,6 +1304,7 @@ void FUN_00432f08(s32 mi, s32 rating) {
     }
     D_0074D4F0[rating]--;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CCarCtrl_RemoveDistantCars(void) {
@@ -3148,12 +3171,21 @@ void CCarCtrl_SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, f32* pSwerve,
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438420);
 #endif
 
+#ifdef NON_MATCHING
+f32 CCarCtrl_FindMaxSteerAngle(CVehicle* vehicle) {
+    if (vehicle->m_nModelIndex == 0xEA) {
+        return 0.7f;
+    }
+    return 0.5f;
+}
+#else
 f32 FUN_00438a50(u8* veh) {
     if (*(s16*)(veh + 0x56) == 0xEA) {
         return 0.7f;
     }
     return 0.5f;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CCarCtrl_SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
@@ -3953,6 +3985,17 @@ void CCarCtrl_RegisterVehicleOfInterest(CVehicle* pVehicle) {
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b370);
 #endif
 
+#ifdef NON_MATCHING
+s32 CCarCtrl_IsThisVehicleOnTheCarsToKeepList(CVehicle* vehicle) __asm__("FUN_0043b4a0");
+s32 CCarCtrl_IsThisVehicleOnTheCarsToKeepList(CVehicle* vehicle) {
+    for (s16 i = 0; i < 2; i++) {
+        if (D_00718900[i] == reinterpret_cast<s32>(vehicle)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 s32 FUN_0043b4a0(u8* veh) {
     for (s16 i = 0; i < 2; i++) {
         if (D_00718900[i] == (s32)veh) {
@@ -3961,6 +4004,7 @@ s32 FUN_0043b4a0(u8* veh) {
     }
     return 0;
 }
+#endif
 
 void FUN_0043b4e0(u8* veh) {
     for (s16 i = 0; i < 2; i++) {
