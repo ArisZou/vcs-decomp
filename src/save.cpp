@@ -1513,6 +1513,18 @@ void FUN_003ae8f8(Float4* a, u32 b, u32 c) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void ClearSaveSlotInfo(bool doClear, s32 slot) {
+    if (slot == 0xFFFF && doClear) {
+        FUN_0045cfb8(D_0070EE50, 0, 0x1C);
+    }
+}
+
+void ClearAllSaveSlotInfo(void) {
+    ClearSaveSlotInfo(true, 0xFFFF);
+}
+#else
 void FUN_003ae938(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
         FUN_0045cfb8(D_0070EE50, 0, 0x1C);
@@ -1523,3 +1535,4 @@ __asm__(".balign 8\n");
 void FUN_003ae970(void) {
     FUN_003ae938(1, 0xFFFF);
 }
+#endif
