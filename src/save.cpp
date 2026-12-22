@@ -329,10 +329,10 @@ s32 FUN_003addf8(s32* outFd, s32* outSize);
 #endif
 bool ReadFromMemCard(s32 fd, void* buf, s32 size) __asm__("FUN_003ade98");
 bool FUN_003adee0(s32 slot);
-void FUN_003adf68(void);
-void FUN_003adfa0(char* str);
+void ResetCameraAfterLoad(void) __asm__("FUN_003adf68");
+void SanitizeSaveName(char* name) __asm__("FUN_003adfa0");
 void MakeValidSaveName(s32 slot) __asm__("FUN_003adff8");
-u16* FUN_003ae148(s32 slot);
+u16* GetSlotSaveName(s32 slot) __asm__("FUN_003ae148");
 s32 PopulateSlotSaveDate(s32 slot) __asm__("FUN_003ae160");
 s32 CheckDataNotCorrupt(s32 slot, char* name) __asm__("FUN_003ae480");
 bool RestoreForStartLoad(void) __asm__("FUN_003ae720");
@@ -1227,14 +1227,30 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/save", func_003ADF58);
 
-void FUN_003adf68(void) {
+#ifdef NON_MATCHING
+void ResetCameraAfterLoad(void) {
     FUN_0024d5b8(0x168);
     s32 p = FUN_0024a430();
     *(f32*)(p + 0xCD0) = *(f32*)(p + 0xC68);
     FUN_00188a20(D_004E41E0);
 }
 
-void FUN_003adfa0(char* str) {
+void SanitizeSaveName(char* name) {
+    for (; *name != '\0' && *name != '\n'; name++) {
+        if (*name == '?') {
+            *name = ' ';
+        }
+    }
+}
+#else
+void ResetCameraAfterLoad(void) {
+    FUN_0024d5b8(0x168);
+    s32 p = FUN_0024a430();
+    *(f32*)(p + 0xCD0) = *(f32*)(p + 0xC68);
+    FUN_00188a20(D_004E41E0);
+}
+
+void SanitizeSaveName(char* str) {
     while (*str != '\0' && *str != '\n') {
         if (*str == '?') {
             *str = ' ';
@@ -1242,6 +1258,7 @@ void FUN_003adfa0(char* str) {
         str++;
     }
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -1267,15 +1284,21 @@ void MakeValidSaveName(s32 slot) {
             FUN_0045d7c8(D_0070F059, D_004BC468, 3);
         }
     }
-    FUN_003adfa0(D_0070F058);
+    SanitizeSaveName(D_0070F058);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003adff8);
 #endif
 
-u16* FUN_003ae148(s32 slot) {
+#ifdef NON_MATCHING
+u16* GetSlotSaveName(s32 slot) {
     return D_0070F0B8 + slot * 0x1E;
 }
+#else
+u16* GetSlotSaveName(s32 slot) {
+    return D_0070F0B8 + slot * 0x1E;
+}
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
