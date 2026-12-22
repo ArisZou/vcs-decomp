@@ -1084,6 +1084,21 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_00249f38);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+CVectorPad CPlayerInfo::GetSpeed(void) {
+    CPed* ped = m_pPed;
+    if (ped->IsInVehicle()) {
+        CVehicle* veh = ped->m_pMyVehicle;
+        if (veh != NULL) {
+            return veh->m_vecFrictionMoveSpeed;
+        }
+    }
+    return ped->m_vecFrictionMoveSpeed;
+}
+extern "C" {
+#else
 CVectorPad FUN_0024a060(u8** p) {
     if (FUN_00219d50(*p) != 0) {
         u8* veh = *(u8**)(*p + 0x480);
@@ -1093,7 +1108,23 @@ CVectorPad FUN_0024a060(u8** p) {
     }
     return *(CVectorPad*)(*p + 0x140);
 }
+#endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+CVectorPad CPlayerInfo::GetPos(void) {
+    CPed* ped = m_pPed;
+    if (ped->IsInVehicle()) {
+        CVehicle* veh = ped->m_pMyVehicle;
+        if (veh != NULL) {
+            return veh->m_matrix.pos;
+        }
+    }
+    return ped->m_matrix.pos;
+}
+extern "C" {
+#else
 CVectorPad FUN_0024a0d8(u8** p) {
     if (FUN_00219d50(*p) != 0) {
         u8* veh = *(u8**)(*p + 0x480);
@@ -1103,7 +1134,21 @@ CVectorPad FUN_0024a0d8(u8** p) {
     }
     return *(CVectorPad*)(*p + 0x30);
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CVectorPad FindPlayerCoors(void) {
+    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    if (players[D_004CD128].m_pPed->IsInVehicle()) {
+        CVehicle* veh = players[D_004CD128].m_pPed->m_pMyVehicle;
+        if (veh != NULL) {
+            return veh->m_matrix.pos;
+        }
+    }
+    return players[D_004CD128].m_pPed->m_matrix.pos;
+}
+#else
 CVectorPad FUN_0024a150(void) {
     if (FUN_00219d50(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190)) != 0) {
         u8* veh = *(u8**)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x480);
@@ -1113,6 +1158,7 @@ CVectorPad FUN_0024a150(void) {
     }
     return *(CVectorPad*)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190) + 0x30);
 }
+#endif
 
 void* FUN_0024a238(void) {
     if (FUN_00219d50(*(u8**)(D_004E4910 + (u32)D_004CD128 * 0x190)) != 0) {

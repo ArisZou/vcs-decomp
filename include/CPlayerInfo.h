@@ -17,6 +17,7 @@ class CVehicle;
 class CPlayerPed;
 class CPtrList;
 struct CSpecialCarEntity;
+struct CVectorPad;
 
 class CPlayerInfo {
 public:
@@ -112,6 +113,8 @@ public:
     void CheckSpecialCarEntry(CSpecialCarEntity* car) __asm__("FUN_00248d48");
     void FindClosestCarSectorList(CPtrList& carList, CPed* ped, f32 minX, f32 minY, f32 maxX, f32 maxY, f32* lastCloseness, CVehicle** closestCarOutput, s32 checkLOS) __asm__("FUN_002496b8");
     void EvaluateCarPosition(f32 dist, CEntity* carToTest, CPed* ped, f32* lastCloseness, CVehicle** closestCarOutput) __asm__("FUN_00249f38");
+    CVectorPad GetSpeed(void) __asm__("FUN_0024a060");
+    CVectorPad GetPos(void) __asm__("FUN_0024a0d8");
     void CancelPlayerEnteringCars(CVehicle* car) __asm__("FUN_0024a8c0");
     void MakePlayerSafe(bool toggle) __asm__("FUN_0024a940");
 };
