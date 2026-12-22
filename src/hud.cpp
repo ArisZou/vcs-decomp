@@ -1789,6 +1789,23 @@ void FUN_0031f3f0(u8* hud, s16 val) {
 }
 #endif
 
+#ifdef NON_MATCHING
+}
+
+void CHud::SetHudItemState(u8 item, s32 state) {
+    m_aHudItems[item] = state;
+}
+
+s32 CHud::GetUnk2C14() {
+    return m_nUnk2C14;
+}
+
+void CHud::SetUnk2C14(s32 val) {
+    m_nUnk2C14 = val;
+}
+
+extern "C" {
+#else
 void FUN_0031f430(u8* hud, u8 idx, s32 val) {
     hud += idx * 4;
     *(s32*)(hud + 0x243C) = val;
@@ -1801,6 +1818,7 @@ s32 FUN_0031f448(u8* hud) {
 void FUN_0031f450(u8* hud, s32 val) {
     *(s32*)(hud + 0x2C14) = val;
 }
+#endif
 
 void FUN_0031f458(u8* hud, s32 val) {
     *(s32*)(hud + 0x2430) = val;

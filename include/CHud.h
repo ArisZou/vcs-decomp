@@ -105,7 +105,8 @@ public:
     u8 m_pad2C0F;                      // 0x2C0F
     u16 m_nClockTargetDuration;        // 0x2C10
     u8 m_bClockTargetActive;           // 0x2C12
-    u8 m_pad2C13[5];                   // 0x2C13..0x2C17
+    u8 m_pad2C13;                      // 0x2C13
+    s32 m_nUnk2C14;                    // 0x2C14..0x2C17
     s32 m_nHudFadeTimer;               // 0x2C18..0x2C1B
     union {
         u8 m_bUnk2C1C;                 // 0x2C1C (legacy name used by hud.cpp)
@@ -143,6 +144,9 @@ public:
     void DrawClock();
     void DrawTimeAndCashNumbers(const char* str, f32 x, f32 y, u8 secondSet);
     void DrawWeaponIcon();
+    void SetHudItemState(u8 item, s32 state) __asm__("FUN_0031f430");
+    s32 GetUnk2C14() __asm__("FUN_0031f448");
+    void SetUnk2C14(s32 val) __asm__("FUN_0031f450");
 };
 
 #endif /* CHUD_H */
