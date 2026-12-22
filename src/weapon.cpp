@@ -266,6 +266,11 @@ extern "C" {
     void FUN_00137ee0(void* veh, s32 a, s32 b, s32 c);
     s32 FUN_001908c0(void* p1, void* p2, void* colPoint, void* entity, s32 b, s32 v, s32 p, s32 o, s32 d, s32 st, s32 ig, s32 rp, s32 unk);
 
+#ifdef NON_MATCHING
+    CWeapon* CWeapon_Construct(CWeapon* weap, s32 type, s32 ammo) __asm__("FUN_002c0ce8");
+    void CWeapon_InitialiseWeapons(void) __asm__("FUN_002c0d40");
+    void CWeapon_UpdateWeapons(void) __asm__("FUN_002c0d88");
+#endif
     CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo);
     void FUN_002c0d40(void);
     void FUN_002c0d88(void);
@@ -341,6 +346,19 @@ extern "C" {
     void CWorld_UseDetonator(CEntity* shooter) __asm__("FUN_001977c0");
 }
 
+#ifdef NON_MATCHING
+CWeapon* CWeapon_Construct(CWeapon* weap, s32 type, s32 ammo) {
+    weap->unk0 = 0;
+    weap->m_eWeaponState = 0;
+    weap->m_nAmmoInClip = 0;
+    weap->m_eWeaponType = type;
+    weap->m_nAmmoTotal = (ammo > 99999) ? 99999 : ammo;
+    CWeapon_Reload(weap);
+    weap->m_nTimer = 0;
+    weap->m_bAddRotOffset = 0;
+    return weap;
+}
+#else
 CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo) {
     weap->unk0 = 0;
     weap->m_eWeaponState = 0;
@@ -352,7 +370,17 @@ CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo) {
     weap->m_bAddRotOffset = 0;
     return weap;
 }
+#endif
 
+#ifdef NON_MATCHING
+void CWeapon_InitialiseWeapons(void) {
+    FUN_00179650();
+    FUN_002e0fc8();
+    FUN_0017efa8();
+    FUN_003c11b0();
+    D_004CD558 = 0;
+}
+#else
 void FUN_002c0d40(void) {
     FUN_00179650();
     FUN_002e0fc8();
@@ -360,16 +388,26 @@ void FUN_002c0d40(void) {
     FUN_003c11b0();
     D_004CD558 = 0;
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/weapon", func_002C0D80);
 
+#ifdef NON_MATCHING
+void CWeapon_UpdateWeapons(void) {
+    FUN_00179b58();
+    FUN_002e23a0();
+    FUN_00181208();
+    FUN_003c1348();
+}
+#else
 void FUN_002c0d88(void) {
     FUN_00179b58();
     FUN_002e23a0();
     FUN_00181208();
     FUN_003c1348();
 }
+#endif
 
 void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo) {
     if (type > 0x35) {
