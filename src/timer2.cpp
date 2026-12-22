@@ -118,8 +118,13 @@ extern "C" {
     s32 Timer2_TestSphereVisibility(const void* shape, s32 flag) __asm__("FUN_002f7430");
     s32 Timer2_TestBoxVisibility(const void* box, s32 flag) __asm__("FUN_002f7528");
     void FUN_002f8028(void);
+#ifdef NON_MATCHING
+    void Timer2_ResetDmaCallState(void) __asm__("FUN_002f8048");
+    void Timer2_SetPendingDmaCall(s32 dmaCall) __asm__("FUN_002f8070");
+#else
     void FUN_002f8048(void);
     void FUN_002f8070(s32 v);
+#endif
     void FUN_002f80a0(void* packet);
     void Timer2_SubmitWorldGeometry(void* packet, u32 qwc) __asm__("FUN_002f7eb0");
     void Timer2_ClipAndDrawLine(s32 context, s32 primType, Timer2Im3dVertex* v0, Timer2Im3dVertex* v1) __asm__("FUN_002f95e0");
@@ -1654,6 +1659,21 @@ void FUN_002f8028(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void Timer2_ResetDmaCallState(void) {
+    D_004882B0 = 0;
+    D_0048830C = 0;
+    D_004882A0 |= 4;
+}
+
+void Timer2_SetPendingDmaCall(s32 dmaCall) {
+    if (D_0048830C != dmaCall) {
+        D_004882A0 |= 0x80000000;
+        D_0048830C = dmaCall;
+    }
+}
+#else
 void FUN_002f8048(void) {
     D_004882B0 = 0;
     D_0048830C = 0;
@@ -1667,6 +1687,7 @@ void FUN_002f8070(s32 v) {
         D_0048830C = v;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2094,10 +2115,16 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f95e0);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F97E0);
 
+#ifdef NON_MATCHING
+extern "C" void Timer2_NoOp(void) __asm__("FUN_002f97e8");
+void Timer2_NoOp(void) {
+}
+#else
 extern "C" {
 void FUN_002f97e8(void) {
 }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
