@@ -1127,6 +1127,15 @@ void FUN_0031da98(u8* hud, u16* text) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CHud_ClearBigMessages0And2(CHud* hud) __asm__("FUN_0031db00");
+void CHud_ClearBigMessages0And2(CHud* hud) {
+    D_006EDE28[2] = 0.0f;
+    hud->m_BigMessage[2][0] = 0;
+    D_006EDE28[0] = 0.0f;
+    hud->m_BigMessage[0][0] = 0;
+}
+#else
 void FUN_0031db00(u8* hud) {
     D_006EDE28[2] = 0.0f;
     *(s16*)(hud + 0x61E) = 0;
@@ -1134,6 +1143,7 @@ void FUN_0031db00(u8* hud) {
     *(s16*)(hud + 0x21E) = 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 }
@@ -1456,8 +1466,14 @@ INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031ed10);
 #endif
 INCLUDE_ASM("asm/nonmatchings/hud", func_0031EEF0);
 
+#ifdef NON_MATCHING
+void CHud_UnusedDrawHook(void) __asm__("FUN_0031ef00");
+void CHud_UnusedDrawHook(void) {
+}
+#else
 void FUN_0031ef00(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 }
@@ -1530,6 +1546,18 @@ void FUN_0031ef08(f32 x, f32 y, void* hud, const char* str, s32 secondSet) {
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031ef08);
 #endif
 
+#ifdef NON_MATCHING
+f32 CHud_GetRadarWidth(void) __asm__("FUN_0031f270");
+f32 CHud_GetRadarWidth(void) {
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af658(D_0048F3D0) != 0) {
+        return 48.0f;
+    }
+    return 64.0f;
+}
+#else
 f32 FUN_0031f270(void) {
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
@@ -1539,6 +1567,7 @@ f32 FUN_0031f270(void) {
     }
     return 64.0f;
 }
+#endif
 
 f32 FUN_0031f2c0(void) {
     return 48.0f;
