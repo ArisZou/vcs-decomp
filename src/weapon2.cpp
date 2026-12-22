@@ -3502,10 +3502,17 @@ s32 FUN_002d7890(s32 param_1) {
 __asm__("nop\n");
 #endif
 
+#ifdef NON_MATCHING
+bool RsEventHandlerCase21(s32 param) __asm__("FUN_002d78b8");
+bool RsEventHandlerCase21(s32 param) {
+    return FUN_0045d41c(param, D_004B2C30) == 0;
+}
+#else
 bool FUN_002d78b8(s32 param_1) {
     return FUN_0045d41c(param_1, D_004B2C30) == 0;
 }
 __asm__("nop\n");
+#endif
 
 struct RsGlobalType {
     const void* appName;    // 0x00
@@ -3524,7 +3531,7 @@ struct RsGlobalType {
     s32 field_34;           // 0x34
 };
 
-void FUN_002d79c0(void);
+void RsRwTerminate(void) __asm__("FUN_002d79c0");
 s32 RsEventHandler(s32 event, s32 param) __asm__("FUN_002d78e0");
 s32 RsRwInitialize(s32 param) __asm__("FUN_002d79f0");
 s32 RsInitialize(void) __asm__("FUN_002d7aa0");
@@ -3548,12 +3555,12 @@ s32 RsEventHandler(s32 event, s32 param) {
         case 0x11:
             return RsRwInitialize(param) != 0;
         case 0x12:
-            FUN_002d79c0();
+            RsRwTerminate();
             return 1;
         case 0x14:
             return RsInitialize() != 0;
         case 0x21:
-            return FUN_002d78b8(param) != 0;
+            return RsEventHandlerCase21(param) != 0;
         default:
             return result;
         }
@@ -3564,12 +3571,21 @@ s32 RsEventHandler(s32 event, s32 param) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d78e0);
 #endif
 
+#ifdef NON_MATCHING
+void RsRwTerminate(void) __asm__("FUN_002d79c0");
+void RsRwTerminate(void) {
+    FUN_001753f0();
+    FUN_001753f8();
+    FUN_00175400();
+}
+#else
 void FUN_002d79c0(void) {
     FUN_001753f0();
     FUN_001753f8();
     FUN_00175400();
 }
 __asm__("nop\n");
+#endif
 
 #ifdef NON_MATCHING
 s32 RsRwInitialize(s32 param) {
@@ -3703,11 +3719,22 @@ s32 FUN_002d7c48(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7c48);
 #endif
 
+#ifdef NON_MATCHING
+s32 Command_RemovePickup(u8* script) __asm__("FUN_002d7d08");
+s32 Command_RemovePickup(u8* script) {
+    CPickupScriptState* runningScript = (CPickupScriptState*)script;
+    CScriptParam* params = GetScriptParams();
+    FUN_00254b90(runningScript, &runningScript->m_nIp, 1, params);
+    FUN_001de0b8(params[0].i);
+    return 0;
+}
+#else
 s32 FUN_002d7d08(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     FUN_001de0b8(D_0050DEF8[0]);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 Command_CreateMoneyPickup(u8* script) __asm__("FUN_002d7d48");
