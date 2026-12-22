@@ -456,7 +456,7 @@ s32 FUN_0023ad18(void*);
 s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
 void CRunningScript_CollectParameters(void*, s32, s32, void*) __asm__("FUN_00254b90");
-s32 FUN_00255da8(void);
+s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
 void* FUN_00288440(void*);
 s16 FUN_002875d0(CPad* pad);
 s16 FUN_00287608(CPad* pad);
@@ -555,7 +555,7 @@ void FUN_0046ff70(void);
 void RGBA_Make(void*, s32, s32, s32, s32) __asm__("FUN_00470e40");
 void FUN_00470fa8(void);
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-void* FUN_00471788(s32, u32);
+void* CPedPool_GetAt(s32, u32) __asm__("FUN_00471788");
 u32 FUN_00478628(void*);
 void FUN_0047ae48(void*);
 
@@ -573,7 +573,7 @@ void FUN_00204038(f32, CPed*, CVehicle*);
 void FUN_00205a68(CPed*, void*, s32);
 void* FUN_00215868(f32, CPed*, void*, s32, s32);
 u8* FUN_002159a8(CPed*, void*, s32);
-void FUN_00218750(CPed*);
+void ClearNextPathNode(CPed*) __asm__("FUN_00218750");
 CPed* FUN_00218990(CPed*);
 void FUN_002190c0(CPed*, s32);
 void SetPedState(CPed*, s32) __asm__("FUN_00219340");
@@ -691,7 +691,7 @@ void DrawScreenOverlayBorder(u32 color) __asm__("FUN_0032cd60");
 // Declarations for FUN_00324fc8 helpers
 void FUN_001f4bf0(CPed*);
 void FUN_001f0d68(CPed*, CPed*, s32, s32, s32);
-void FUN_00201ef0(CPed*);
+void CPed_ResetPedState(CPed*) __asm__("FUN_00201ef0");
 void FUN_00203a70(CPed*, s32);
 s32 FUN_00204c40(CPed*);
 void FUN_00218400(f32, CPed*);
@@ -702,7 +702,7 @@ s32 CWorld_ProcessLineOfSight(void*, CVectorPad*, void*, void*, s32, s32, s32, s
 s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CPed*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
 void FUN_001d0970(CPed*, CPed*);
 void FUN_00200168(CPed*);
-void FUN_00206568(CPed*, s8);
+void CPed_SetWanderPath(CPed*, s8) __asm__("FUN_00206568");
 void FUN_00206ce8(CPed*);
 s32 FUN_00212dd0(CPed*);
 void FUN_00218af8(CPed*);
@@ -815,7 +815,7 @@ void DrawHudCapacityCounter(void) {
     }
 
     f32 currentValue = D_004E4A68[PlayerInFocus * 100];
-    if (currentValue <= D_004CD390 * 0.7f || currentValue <= 40.0f || FUN_00255da8() != 0) {
+    if (currentValue <= D_004CD390 * 0.7f || currentValue <= 40.0f || CTheScripts_IsPlayerOnAMission() != 0) {
         D_00488654 = 0;
         return;
     }
@@ -2857,7 +2857,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                 *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
             if (((animGroupTable[animGroupId].m_nFlags >> 34) & 1) == 0) {
                 ped->GetPedHostInfo()->SetPartner(ped, NULL, 1);
-                FUN_00201ef0(ped);
+                CPed_ResetPedState(ped);
             }
         }
     }
@@ -2944,7 +2944,7 @@ void CCopPed_ProcessControl(CPed* ped) {
         }
     } else if (state == PED_SEEK_POS) {
         if (reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_ARRESTED) {
-            FUN_00201ef0(ped);
+            CPed_ResetPedState(ped);
             FUN_001f0d68(ped, players[PlayerInFocus].m_pPed, 0, 0, 0);
             FUN_00203a70(ped, 1000);
             FUN_003bc8f8(ped);
@@ -3054,7 +3054,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             FUN_003bb4e0(ped, OBJECTIVE_NONE);
             if (IsPedInVehicle(ped) == 0) {
                 s64 rnd = FUN_00443bc8(GetRandomNumber(), 8);
-                FUN_00206568(ped, static_cast<s8>((rnd << 1) >> 32));
+                CPed_SetWanderPath(ped, static_cast<s8>((rnd << 1) >> 32));
             } else {
                 if (reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver) == ped) {
                     SetPedState(ped, PED_DRIVING);
@@ -3130,7 +3130,7 @@ void CCopPed_CopAI(CPed* ped) {
         ped->bIsRunning = false;
         ped->bNotAllowedToDuck = false;
         ped->bCrouchWhenShooting = false;
-        FUN_00201ef0(ped);
+        CPed_ResetPedState(ped);
         FUN_003bc778(ped);
         FUN_003271e8(ped);
         ped->m_prevObjective = OBJECTIVE_NONE;
@@ -3186,7 +3186,7 @@ void CCopPed_CopAI(CPed* ped) {
                 FUN_003bc778(ped);
                 FUN_002195d8(ped, NULL);
                 u32 rnd = GetRandomNumber();
-                FUN_00206568(ped, static_cast<s8>(rnd & 7));
+                CPed_SetWanderPath(ped, static_cast<s8>(rnd & 7));
                 return;
             }
             CPed* driver = reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver);
@@ -3681,7 +3681,7 @@ void CCopPed_ClearPursuit(CPed* ped) {
         pos[1] = leader->m_matrix.pos.y;
         FUN_00205a68(ped, pos, 10000);
         ped->m_nPedFlags0 |= 0x40000000ULL;
-        FUN_00218750(ped);
+        ClearNextPathNode(ped);
         SetMoveState(ped, 2);
     }
 }
@@ -6107,7 +6107,7 @@ void FUN_0032c298(s32 param_1) {
 s32 ScriptSetEntityFlag40(CRunningScript* script) __asm__("FUN_0032c2d8");
 s32 ScriptSetEntityFlag40(CRunningScript* script) {
     CRunningScript_CollectParameters(script, (s32)&script->m_nIp, 2, ScriptParams);
-    CPed* ped = (CPed*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    CPed* ped = (CPed*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     if (ScriptParams[1] != 0) {
         ped->m_nPedFlags2 |= 0x40ULL;
     } else {
@@ -6133,8 +6133,8 @@ s32 ScriptSetEntityTarget(CRunningScript* script) {
     typedef CEntityController* (*GetControllerFn)(CEntity*);
 
     CRunningScript_CollectParameters(script, (s32)&script->m_nIp, 2, ScriptParams);
-    CEntity* entity = (CEntity*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    void* target = (*(f32*)&ScriptParams[1] == -1.0f) ? NULL : FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    CEntity* entity = (CEntity*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
+    void* target = (*(f32*)&ScriptParams[1] == -1.0f) ? NULL : CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     CEntityController* controller = ((GetControllerFn)((void**)entity->m_vtable)[0x70 / 4])(entity);
     controller->m_vtable->m_pfnSetTarget(controller, entity, target, 0);
     return 0;
@@ -6152,7 +6152,7 @@ s32 ScriptCheckEntityState11(CRunningScript* script) {
     };
 
     CRunningScript_CollectParameters(script, (s32)&script->m_nIp, 1, ScriptParams);
-    CEntityState* entity = (CEntityState*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    CEntityState* entity = (CEntityState*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     bool matches = (entity != NULL) && (entity->m_nState == 0x11);
     script->UpdateCompareFlag(matches);
     return 0;
@@ -6172,7 +6172,7 @@ s32 ScriptCheckEntityFlag9Ped(CRunningScript* script) {
     typedef CEntityController* (*GetControllerFn)(CEntity*);
 
     CRunningScript_CollectParameters(script, (s32)&script->m_nIp, 1, ScriptParams);
-    CEntity* entity = (CEntity*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    CEntity* entity = (CEntity*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     bool matches = false;
     if (entity != NULL) {
         GetControllerFn getController = (GetControllerFn)((void**)entity->m_vtable)[0x70 / 4];
@@ -6205,7 +6205,7 @@ s32 ScriptCheckEntityFlag10Ped(CRunningScript* script) {
     typedef CEntityController* (*GetControllerFn)(CEntity*);
 
     CRunningScript_CollectParameters(script, (s32)&script->m_nIp, 1, ScriptParams);
-    CEntity* entity = (CEntity*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    CEntity* entity = (CEntity*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     bool matches = false;
     if (entity != NULL) {
         GetControllerFn getController = (GetControllerFn)((void**)entity->m_vtable)[0x70 / 4];

@@ -29,7 +29,7 @@ extern "C" {
     void FUN_0025d2a8(u8, s16, s32);
     void FUN_0018f2d8(s32, f32*);
     extern u8 D_0050DF80[];
-    extern f32 D_004CD168;
+    extern f32 ms_fTimeScale __asm__("D_004CD168");
     extern u8 D_0048FE10[];
     extern u8 D_004A7540[];
     extern u8 D_0048FEB8[];
@@ -376,7 +376,7 @@ INCLUDE_ASM("asm/nonmatchings/lparser", FUN_001ad5e0);
 
 extern "C" {
 void FUN_001ad600(void* p) {
-    D_004CD168 = 1.0f;
+    ms_fTimeScale = 1.0f;
     *(s32*)((u8*)p + 0x10) = 0;
 }
 }

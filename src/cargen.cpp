@@ -74,7 +74,7 @@ extern "C" {
     CRect* FUN_002bf1a8(CRect* r);
     CRect* CRect_Init(CRect* r, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_002bf1d8");
     void FUN_0025b6c8(CRunningScript* script, const CVectorPad* pt, s32* out0, s32* out1, s32* out2, s32* out3);
-    f32 FUN_0044a548(f32 x);
+    f32 Asin(f32 x) __asm__("FUN_0044a548");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void FUN_00347c28(CEntity* entity);
     void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
@@ -242,7 +242,7 @@ extern "C" {
     s32 FUN_003da360(f32, f32, f32, f32, s32, s32, s32, u8, u8, u8, u16, u16);
     void FUN_003968e8(void*, s32, u16, s32, s32, s64, s32, s32);
     void FUN_002d1e68(void*, u8);
-    void* FUN_00471788(void*, s32);
+    void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
     void FUN_0011b5a8(void*, void*);
     void FUN_0011b510(void*, s32, void*);
     void FUN_0011c1f8(void*, s32, s32, s32, f32);
@@ -1707,7 +1707,7 @@ s64 ScriptCommand_HasCarBeenDamagedByChar(CRunningScript* script) __asm__("FUN_0
 s64 ScriptCommand_HasCarBeenDamagedByChar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CVehicle* vehicle = (CVehicle*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
-    CPed* ped = (CPed*)FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    CPed* ped = (CPed*)CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     bool damaged = false;
     if (vehicle != NULL && vehicle->m_pLastDamageEntity != NULL) {
         damaged = vehicle->m_pLastDamageEntity == ped;
@@ -2078,7 +2078,7 @@ s64 ScriptCommand_ApplyPedImpactToVehicle(CRunningScript* script) __asm__("FUN_0
 s64 ScriptCommand_ApplyPedImpactToVehicle(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     CVehicle* veh = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]));
-    CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[1]));
+    CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[1]));
     f32 random = RandFloat01();
     f32 impulseZ = (random * (-1.2f - -0.8f) + -0.8f) * ped->m_fMass;
     CPhysical_ApplyTurnForce(
@@ -2217,7 +2217,7 @@ s64 ScriptCommand_GetCarOrientation(CRunningScript* script) {
     } else if (pitchInput > 1.0f) {
         pitchInput = 1.0f;
     }
-    f32 pitch = FUN_0044a548(pitchInput) * 57.295776f;
+    f32 pitch = Asin(pitchInput) * 57.295776f;
 
     f32 yaw = 0.0f;
     if (-veh->m_matrix.up.x != 0.0f || veh->m_matrix.up.y != 0.0f) {
@@ -5173,7 +5173,7 @@ s64 FUN_003ddfb0(CRunningScript* script) {
 s64 ScriptCmd_SetBlipEntityType8(CRunningScript* script) __asm__("FUN_003de000");
 s64 ScriptCmd_SetBlipEntityType8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    void* ped = FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    void* ped = CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     void* manager = FUN_0011b680();
     FUN_0011b840(manager, ScriptParams[0], 8, ped);
     return 0;
@@ -5188,7 +5188,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de000);
 s64 ScriptCmd_SetBlipEntityType9(CRunningScript* script) __asm__("FUN_003de070");
 s64 ScriptCmd_SetBlipEntityType9(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    void* ped = FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    void* ped = CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     void* manager = FUN_0011b680();
     FUN_0011b840(manager, ScriptParams[0], 9, ped);
     return 0;
@@ -5203,7 +5203,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de070);
 s64 ScriptCmd_SetBlipEntityTypeB(CRunningScript* script) __asm__("FUN_003de0e0");
 s64 ScriptCmd_SetBlipEntityTypeB(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    void* ped = FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    void* ped = CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     void* manager = FUN_0011b680();
     FUN_0011b840(manager, ScriptParams[0], 0xB, ped);
     return 0;
@@ -5218,7 +5218,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de0e0);
 s64 ScriptCmd_SetBlipEntityTypeC(CRunningScript* script) __asm__("FUN_003de150");
 s64 ScriptCmd_SetBlipEntityTypeC(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    void* ped = FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    void* ped = CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     void* manager = FUN_0011b680();
     FUN_0011b840(manager, ScriptParams[0], 0xC, ped);
     return 0;
@@ -5369,7 +5369,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de500);
 s64 ScriptCmd_AssignPedTask(CRunningScript* script) __asm__("FUN_003de598");
 s64 ScriptCmd_AssignPedTask(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
-    CPed* targetPed = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[1]));
+    CPed* targetPed = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[1]));
     void* manager = FUN_0011b680();
     FUN_0011bef0(manager, ScriptParams[0], targetPed, ScriptParams[2]);
     return 0;
@@ -5413,7 +5413,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de6b0);
 s64 ScriptCmd_AssignTaskWithPed(CRunningScript* script) __asm__("FUN_003de720");
 s64 ScriptCmd_AssignTaskWithPed(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    CPed* targetPed = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[1]));
+    CPed* targetPed = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[1]));
     void* manager = FUN_0011b680();
     FUN_0011b840(manager, ScriptParams[0], 0xD, targetPed);
     return 0;
@@ -5428,7 +5428,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de720);
 s64 ScriptCmd_SendEventWithPed2E(CRunningScript* script) __asm__("FUN_003de790");
 s64 ScriptCmd_SendEventWithPed2E(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    CPed* targetPed = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[1]));
+    CPed* targetPed = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[1]));
     void* manager = FUN_0011b680();
     FUN_0011b840(manager, ScriptParams[0], 0x2E, targetPed);
     return 0;
@@ -5572,7 +5572,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003deb70);
 s64 ScriptCmd_IsPedInGangZone(CRunningScript* script) __asm__("FUN_003debf0");
 s64 ScriptCmd_IsPedInGangZone(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    void* ped = FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    void* ped = CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     void* manager = FUN_0011b680();
     s32 out[2];
     s32 result = FUN_0011b3a0(manager, ScriptParams[0], ped, &out[0], &out[1]);
@@ -5589,7 +5589,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003debf0);
 s64 ScriptCmd_IsPedInGangZoneEx(CRunningScript* script) __asm__("FUN_003dece8");
 s64 ScriptCmd_IsPedInGangZoneEx(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    void* ped = FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    void* ped = CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     void* manager = FUN_0011b680();
     s32 result = FUN_0011b3f0(manager, ScriptParams[0], ped);
     script->UpdateCompareFlag(result != 0);
@@ -5604,7 +5604,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dece8);
 s64 ScriptCmd_AddPedToGangZone(CRunningScript* script) __asm__("FUN_003dedd8");
 s64 ScriptCmd_AddPedToGangZone(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    void* ped = FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    void* ped = CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     void* manager = FUN_0011b680();
     FUN_0011b510(manager, ScriptParams[0], ped);
     return 0;
@@ -5613,7 +5613,7 @@ s64 ScriptCmd_AddPedToGangZone(CRunningScript* script) {
 s64 ScriptCmd_RemovePedFromGangZone(CRunningScript* script) __asm__("FUN_003dee40");
 s64 ScriptCmd_RemovePedFromGangZone(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    void* ped = FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    void* ped = CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     void* manager = FUN_0011b680();
     FUN_0011b5a8(manager, ped);
     return 0;

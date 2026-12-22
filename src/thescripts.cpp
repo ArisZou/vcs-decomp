@@ -145,7 +145,7 @@ extern "C" {
     extern u8 D_0072F8A0[];
     extern u8 D_0050CB10[];
 
-    void* FUN_00471788(CPool* pool, s32 handle);
+    void* CPedPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471788");
     void* CVehiclePool_GetAt(CPool* pool, s32 handle) __asm__("FUN_004717d0");
     void* CObjectPool_GetAt(CPool* pool, s32 handle) __asm__("FUN_00471818");
     s32 FUN_00367880(void* zones, CVectorPad* pos);
@@ -351,7 +351,7 @@ void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup*
             break;
         }
         case 2: {
-            CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, p->m_nHandle));
+            CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, p->m_nHandle));
             if (ped != NULL) {
                 s32 level = FUN_00367880(TheZones, &ped->m_matrix.pos);
                 if (level == 0) level = D_004CD118;
@@ -425,7 +425,7 @@ void CMissionCleanup_RemoveEntityFromList(CMissionCleanup* self, s32 handle, u8 
             CPhysical* phys = NULL;
             switch (t) {
             case 2:
-                phys = static_cast<CPed*>(FUN_00471788(ms_pPedPool, handle));
+                phys = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, handle));
                 break;
             case 1:
                 phys = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, handle));
@@ -514,7 +514,7 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
         u8 type = self->m_sEntities[i].m_nType;
         if (type != 0) {
             if (type == 2) {
-                CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, self->m_sEntities[i].m_nHandle));
+                CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, self->m_sEntities[i].m_nHandle));
                 if (ped != NULL) {
                     FUN_0025aee0(ped, 0, pScript);
                 }
@@ -1916,7 +1916,7 @@ s32 CRunningScript_CollectLocateParameters(CRunningScript* script, u32* pIp, s32
 
 void CRunningScript_CharInAngledArea2DCheck(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 9, ScriptParams);
-    CPed* pPed = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0]));
+    CPed* pPed = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0]));
     if (pPed != NULL) {
         const CVectorPad& pedPos = pPed->m_matrix.pos;
         f32* params = reinterpret_cast<f32*>(ScriptParams);

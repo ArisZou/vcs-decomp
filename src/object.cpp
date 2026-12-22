@@ -14,7 +14,7 @@ extern "C" {
     extern u16 D_004819E8;
     extern u16 D_0048A040[];
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    extern u8 D_006F3F20[];
+    extern u8 mod_Buoyancy[] __asm__("D_006F3F20");
     extern char gString[] __asm__("D_004FF1C8");
     extern const char D_0049B098[];
 
@@ -346,7 +346,7 @@ void CObject::ProcessControl() {
 
     CVector buoyancyForce;
     CVector buoyancyPoint;
-    if (FUN_00369450(m_fBuoyancy, D_006F3F20, this, &buoyancyForce, &buoyancyPoint) != 0) {
+    if (FUN_00369450(m_fBuoyancy, mod_Buoyancy, this, &buoyancyForce, &buoyancyPoint) != 0) {
         m_bFlag11 = 0;
         m_nPhysicalFlags |= 0x400010000000000ULL;
         CPhysical_ApplyMoveForce(buoyancyPoint.x, buoyancyPoint.y, buoyancyPoint.z, this);
@@ -822,7 +822,7 @@ void CObject::Teleport(const CVector& vecPos) {
         m_pMatrix->pos.y = m_matrix.pos.y;
         m_pMatrix->pos.z = m_matrix.pos.z;
     }
-    UpdateRwFrame(this);
+    UpdateRwFrame();
     CWorld_Add(this);
 }
 

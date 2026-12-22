@@ -40,7 +40,7 @@ void FUN_0039fbf0(f32);
 void FUN_003a2c08(f32, f32, f32, f32, f32, const RwRGBA*, u8, u8);
 void FUN_003a2ac0(f32, f32, f32, f32, const RwRGBA*, u8, u8);
 s32 FUN_0039fc48(const void*, void*, f32*, f32*, s32);
-f32 FUN_0044a548(f32);
+f32 Asin(f32) __asm__("FUN_0044a548");
 void FUN_003a18f0(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 void FUN_0039ff48(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 }
@@ -1316,7 +1316,7 @@ extern "C" void FUN_001ead88() {
                             f32 ca = dx / len;
                             if (ca < -1.0f) ca = -1.0f;
                             else if (ca > 1.0f) ca = 1.0f;
-                            ang = FUN_0044a548(ca);
+                            ang = Asin(ca);
                             if (dy < 0.0f) {
                                 ang = 3.1415927f - ang;
                             }
@@ -1350,7 +1350,7 @@ extern "C" void FUN_001ead88() {
                             f32 ca = dx / tw;
                             if (ca < -1.0f) ca = -1.0f;
                             else if (ca > 1.0f) ca = 1.0f;
-                            th = FUN_0044a548(ca);
+                            th = Asin(ca);
                             if (dy < 0.0f) {
                                 th = 3.1415927f - th;
                             }

@@ -157,7 +157,7 @@ extern "C" {
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
     s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void FUN_00194858(f32, void*, s32, s16*, s32, void*, s32, s32, s32);
     void FUN_00195380(f32, void*, s32, s16*, s32, void*, s32, s32, s32);
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
@@ -169,7 +169,7 @@ extern "C" {
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     s32 FUN_001ffa80(void*);
     void CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
-    void FUN_00206568(void*, u32);
+    void CPed_SetWanderPath(void*, u32) __asm__("FUN_00206568");
     s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
     void FUN_0020ed50(void*, s32, s32, s32, s32);
     void SetPedState(void*, s32) __asm__("FUN_00219340");
@@ -278,7 +278,7 @@ extern "C" {
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void FUN_00470fa8(void);
-    void* FUN_00471788(CPool*, s32);
+    void* CPedPool_GetAt(CPool*, s32) __asm__("FUN_00471788");
     void* CVehiclePool_GetAt(CPool*, s32) __asm__("FUN_004717d0");
     void* CObjectPool_GetAt(CPool*, s32) __asm__("FUN_00471818");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
@@ -454,7 +454,7 @@ void LocateCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode > 0x88 && opcode < 0x8F);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     if (!ped) {
         return;
     }
@@ -553,8 +553,8 @@ void LocateCharCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002572
 void LocateCharCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x91 || opcode < 0x8F);
     CRunningScript_CollectParameters(script, pIp, is2d ? 5 : 6, ScriptParams);
-    u8* ped1 = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    u8* ped2 = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    u8* ped1 = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
+    u8* ped2 = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     CEntity* entity1 = GetPedOrVehicleEntity(ped1);
     f32 x1 = entity1->m_matrix.pos.x;
     f32 y1 = entity1->m_matrix.pos.y;
@@ -618,7 +618,7 @@ void LocateCharCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_0025762
 void LocateCharCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x137 || opcode < 0x135);
     CRunningScript_CollectParameters(script, pIp, is2d ? 5 : 6, ScriptParams);
-    u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x1 = posEntity->m_matrix.pos.x;
@@ -682,7 +682,7 @@ void LocateCharObjectCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_0025
 void LocateCharObjectCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x2C6 || opcode < 0x2C4);
     CRunningScript_CollectParameters(script, pIp, is2d ? 5 : 6, ScriptParams);
-    u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     CEntity* object = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[1]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x1 = posEntity->m_matrix.pos.x;
@@ -854,7 +854,7 @@ void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode == 0x47 || (opcode > 0xFA && opcode < 0x100));
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* ped = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[0]);
+    u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x = posEntity->m_matrix.pos.x;
     f32 y = posEntity->m_matrix.pos.y;
@@ -1250,7 +1250,7 @@ void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00259
 void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = !(opcode > 0x195 && opcode < 0x199);
     CRunningScript_CollectParameters(script, pIp, is3d ? 6 : 5, ScriptParams);
-    u8* targetPedRaw = (u8*)FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    u8* targetPedRaw = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     CEntity* targetEntity = GetPedOrVehicleEntity(targetPedRaw);
     f32 targetX = targetEntity->m_matrix.pos.x;
     f32 targetY = targetEntity->m_matrix.pos.y;
@@ -1871,7 +1871,7 @@ void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
     *(f32*)(ped + 0x828) = 100.0f;
     if (IsPedInControl(ped) != 0 && bKeepWeapon == 0) {
         u32 r = GetRandomNumber();
-        FUN_00206568(ped, r & 7);
+        CPed_SetWanderPath(ped, r & 7);
     }
     if (bSetState) {
         SetPedState(ped, state);
@@ -3268,7 +3268,7 @@ void FUN_0025f570(u8* crane) {
                 *(u32*)(crane + 0x70) < m_snTimeInMilliseconds) {
                 D_00486468++;
                 if (D_00486468 == -1) {
-                    FUN_001943b8();
+                    CWorld_ClearScanCodes();
                     D_00486468 = 1;
                 }
                 s32 minX = (s32)(*(f32*)(crane + 0x08) * 0.0125f + 30.0f);

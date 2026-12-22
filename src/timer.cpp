@@ -13,8 +13,8 @@ extern "C" {
     extern s32 m_CodePause __asm__("D_004CD11C");
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern s8 D_004CD138;
-    extern f32 D_004CD168;
-    extern u32 D_004CD16C;
+    extern f32 ms_fTimeScale __asm__("D_004CD168");
+    extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
     extern f32 D_004CD174;
     extern s32 m_UserPause __asm__("D_004CD2AC");
     extern f32 D_004CD300;
@@ -222,7 +222,7 @@ bool CTimer::GetIsSlowMotionActive(void) {
 }
 #else
 bool FUN_002f4d00(void) {
-    return D_004CD168 < 1.0f;
+    return ms_fTimeScale < 1.0f;
 }
 #endif
 

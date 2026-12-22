@@ -57,7 +57,7 @@ extern "C" {
 
 extern "C" {
     extern u8 D_006F3DB8[];
-    extern cBuoyancy D_006F3F20;
+    extern cBuoyancy mod_Buoyancy __asm__("D_006F3F20");
     extern s32 D_004CD5B0;
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
@@ -597,8 +597,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036a090);
 extern "C" void cBuoyancy_StaticInit(s32 init, s32 prio) __asm__("FUN_0036a9d8");
 extern "C" void cBuoyancy_StaticInit(s32 init, s32 prio) {
     if (prio == 0xFFFF && init != 0) {
-        D_006F3F20.m_pAttachMatrix = NULL;
-        D_006F3F20.m_bOwnsAttachedMatrix = 0;
+        mod_Buoyancy.m_pAttachMatrix = NULL;
+        mod_Buoyancy.m_bOwnsAttachedMatrix = 0;
     }
 }
 #else
@@ -611,7 +611,7 @@ extern "C" void FUN_0036a9d8(s32 init, s32 prio) {
             u64 owns : 1;
             u32 pad4C;
         };
-        u32 base = (u32)&D_006F3F20;
+        u32 base = (u32)&mod_Buoyancy;
         CMatrixAttach* ma = (CMatrixAttach*)(base + 0x20);
         ma->pAttach = NULL;
         ma->owns = 0;

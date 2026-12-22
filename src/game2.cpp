@@ -77,7 +77,7 @@ extern "C" {
     void FUN_0031c170(void* obj, s32 a);
 
     void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params) __asm__("FUN_00254b90");
-    void* FUN_00471788(void* pool, s32 handle);
+    void* CPedPool_GetAt(void* pool, s32 handle) __asm__("FUN_00471788");
     void ResetGameForRestart(void) __asm__("FUN_003bad28");
     s32 ScriptSetPedStayInArea(CRunningScript* script) __asm__("FUN_003baf50");
     s32 ScriptHasPedHitMoveArea(CRunningScript* script) __asm__("FUN_003bb0b8");
@@ -136,7 +136,7 @@ extern "C" {
     void FUN_002792c0(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32 timeout);
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
     s32 FUN_00178828(void* rwObj, s32 flags);
-    void FUN_0018eb70(f32 time, CAnimBlendAssociation* anim);
+    void CAnimBlendAssociation_SetCurrentTime(f32 time, CAnimBlendAssociation* anim) __asm__("FUN_0018eb70");
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u64 a, s32 b);
     void FUN_003e80a0(f32 dmg, void* veh, void* attacker, s32 weaponType, const CVectorPad* pos);
@@ -436,7 +436,7 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bad28);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 ScriptSetPedStayInArea(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 6, ScriptParams);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
+    CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     f32 xMin = ScriptParams[1].f;
     f32 yMin = ScriptParams[2].f;
     f32 xMax = ScriptParams[3].f;
@@ -471,7 +471,7 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003baf50);
 // Logic-verified against ee-gcc2.95.3 (movn vs beqz/xori diff in UpdateCompareFlag only)
 s32 ScriptHasPedHitMoveArea(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
+    CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     script->UpdateCompareFlag(ped != NULL && ped->bHitMoveArea != 0);
     return 0;
 }
@@ -483,7 +483,7 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb0b8);
 // Logic-verified against ee-gcc2.95.3 (beql/movn vs beqz/xori diff in UpdateCompareFlag only)
 s32 ScriptIsPedInStayArea(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
+    CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     script->UpdateCompareFlag(ped != NULL && ped->bStayInArea != 0);
     return 0;
 }
@@ -495,7 +495,7 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb198);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 ScriptIsPedOutsideStayArea(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, ScriptParams[0].i));
+    CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     bool outsideArea = false;
     if (ped != NULL && ped->bStayInArea != 0) {
         if (ped->m_fAreaMaxX < ped->m_matrix.pos.x ||
@@ -2936,7 +2936,7 @@ void CBulletInfo::Update() {
                         }
                         CAnimBlendAssociation* anim = FUN_00225148(8.0f, gAnimManager, pPed->m_pRwObject, 0, animId);
                         if (anim != NULL) {
-                            FUN_0018eb70(0.0f, anim);
+                            CAnimBlendAssociation_SetCurrentTime(0.0f, anim);
                             anim->m_nFlags = (anim->m_nFlags & ~8U) | 1U;
                         }
                     }

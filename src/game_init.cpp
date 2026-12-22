@@ -178,7 +178,7 @@ extern "C" {
     s32 FUN_00377560(CCamera*, s32, s32*);
     f32 FUN_003f3410(CVehicle*);
     s32 FUN_002cea98(CWeapon*);
-    f32 FUN_0044a548(f32);
+    f32 Asin(f32) __asm__("FUN_0044a548");
 
     s32 FUN_0010d868(void*);
     s32 FUN_0010de78(void*, u8);
@@ -1501,7 +1501,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     if (pitchInput > 1.0f) pitchInput = 1.0f;
     if (pitchInput < -1.0f) pitchInput = -1.0f;
     f32 betaSpeed = (standBeta - Beta) / ((1.0f < CTimer::GetTimeStep()) ? CTimer::GetTimeStep() : 1.0f);
-    f32 camPitch = FUN_0044a548(pitchInput);
+    f32 camPitch = Asin(pitchInput);
 
     if (AbsF(targetBeta - standBeta) > 1.5707964f &&
         targetPed->m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.002f) {
@@ -2003,7 +2003,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     if (frontZ < -1.0f) {
         frontZ = -1.0f;
     }
-    f32 targetAlpha = FUN_0044a548(frontZ);
+    f32 targetAlpha = Asin(frontZ);
     f32 betaSpeedTarget = (targetBeta - Beta) /
                           ((CTimer::GetTimeStep() > 1.0f) ? CTimer::GetTimeStep() : 1.0f);
 
@@ -2043,7 +2043,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
             } else if (bendAngle > 1.0f) {
                 bendAngle = 1.0f;
             }
-            bendAngle = FUN_0044a548(bendAngle);
+            bendAngle = Asin(bendAngle);
 
             f32 cosVal;
             f32 numerator;

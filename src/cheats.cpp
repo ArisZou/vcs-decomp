@@ -44,7 +44,7 @@ extern "C" {
     extern u8 D_00487A70;
     extern CPedType** D_0048A038;
     extern u32 D_00488000;
-    extern f32 D_004CD168;
+    extern f32 ms_fTimeScale __asm__("D_004CD168");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 D_004E4A84;
@@ -1599,8 +1599,8 @@ void FUN_002824b0(void) {
 
 void FUN_00282560(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    if (D_004CD168 < 4.0f) {
-        D_004CD168 += D_004CD168;
+    if (ms_fTimeScale < 4.0f) {
+        ms_fTimeScale += ms_fTimeScale;
     }
     D_00487A54 = 1;
     D_004CD43C += 1000;
@@ -1608,8 +1608,8 @@ void FUN_00282560(void) {
 
 void FUN_00282628(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    if (D_004CD168 > 0.25f) {
-        D_004CD168 *= 0.5f;
+    if (ms_fTimeScale > 0.25f) {
+        ms_fTimeScale *= 0.5f;
     }
     D_00487A54 = 1;
     D_004CD43C += 1000;

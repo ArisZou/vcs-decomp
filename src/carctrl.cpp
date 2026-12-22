@@ -61,7 +61,7 @@ extern u32 D_00718908[];
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u32 m_FrameCounter __asm__("D_004CD124");
-extern u32 D_004CD16C;
+extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
 extern u8 D_004CD61C;
 extern u16 D_00486468;
 extern void** ms_modelInfoPtrs __asm__("D_00486518");
@@ -143,7 +143,7 @@ void CCarCtrl_ScanForPedDanger(CVehicle* veh) __asm__("FUN_00433eb0");
 void CCarCtrl_SlowCarOnRailsDownForTrafficAndLights(CVehicle* veh) __asm__("FUN_00434178");
 void FUN_002d16a8(f32 t, u8* ap, CVectorPad* outPos, CVector* outSpeed);
 void CCarCtrl_DragCarToPoint(CVehicle* vehicle, CVectorPad* pos) __asm__("FUN_00437b98");
-void FUN_001943b8(void);
+void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
 CSector* FUN_00472698(s32 x, s32 y);
 void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, CPtrListDoubleLink* list, CVehicle* veh, f32* pSpeed) __asm__("FUN_004342d8");
 void CCarCtrl_SlowCarDownForCarsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, CPtrListDoubleLink* list, CVehicle* veh, f32* pSpeed) __asm__("FUN_00434948");
@@ -396,7 +396,7 @@ void CCarCtrl_GenerateRandomCars(void) {
             }
         }
     }
-    if ((m_snTimeInMilliseconds & 0xFFFFF000) != (D_004CD16C & 0xFFFFF000)) {
+    if ((m_snTimeInMilliseconds & 0xFFFFF000) != (m_snPreviousTimeInMilliseconds & 0xFFFFF000)) {
         FUN_0043be00();
     }
 }
@@ -1550,7 +1550,7 @@ f32 CCarCtrl_FindMaximumSpeedForThisCarInTraffic(CVehicle* veh) {
         if (D_00486468 < 0xFFFF) {
             D_00486468++;
         } else {
-            FUN_001943b8();
+            CWorld_ClearScanCodes();
             D_00486468 = 1;
         }
         speed = (f32)veh->AutoPilot.m_nCruiseSpeed * veh->AutoPilot.m_fCruiseSpeedMultiplier;
@@ -1605,7 +1605,7 @@ void CCarCtrl_ScanForPedDanger(CVehicle* veh) {
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     }
     f32 speed = (f32)veh->AutoPilot.m_nCruiseSpeed;
@@ -2027,7 +2027,7 @@ f32 CCarCtrl_FindAngleToWeaveThroughTraffic(f32 angleToTarget, f32 angleForward,
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     }
     f32 diffAngle = angleForward - angleToTarget;

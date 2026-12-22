@@ -239,7 +239,7 @@ extern "C" {
     extern s32 D_004E5C10[];
     extern CWorld2TextState D_004E5C20;
     extern u8 DMAudio[] __asm__("D_00520D60");
-    extern f32 D_006F3F20;
+    extern f32 mod_Buoyancy __asm__("D_006F3F20");
     extern f32 D_006F4500;
     extern f32 D_006F4504;
     extern u16 D_006F4520;
@@ -2769,7 +2769,7 @@ void CBoat::ProcessControl() {
     buoyancyImpulse.z = 0.0f;
     buoyancyImpulse.pad = 0.0f;
 
-    s32 hasWater = FUN_0036a090(m_fPercentSubmerged, &D_006F3F20, this,
+    s32 hasWater = FUN_0036a090(m_fPercentSubmerged, &mod_Buoyancy, this,
                                 &buoyancyPoint, &buoyancyImpulse, separateTurnForce);
     if (hasWater == 0) {
         if (m_nOutOfWaterCounter < 5) {
@@ -2900,7 +2900,7 @@ void CBoat::ProcessControl() {
             }
         }
 
-        m_fVolumeUnderWater = D_006F3F20;
+        m_fVolumeUnderWater = mod_Buoyancy;
         if (m_nModelIndex == 0x116 && m_matrix.at.z < -0.5f &&
             fabsf_ps2(m_vecFrictionMoveSpeed.x) < 0.2f &&
             fabsf_ps2(m_vecFrictionMoveSpeed.y) < 0.2f) {

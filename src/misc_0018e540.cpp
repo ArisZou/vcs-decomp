@@ -7,7 +7,7 @@ extern "C" {
 extern u32 D_00486450;
 extern u8 D_00520F90[];
 
-void FUN_0018eb70(f32 alpha, CInstanceList* self);
+void CAnimBlendAssociation_SetCurrentTime(f32 alpha, CInstanceList* self) __asm__("FUN_0018eb70");
 void FUN_0018e610(CInstanceList* self, int flags);
 void FUN_0018e9d0(CInstanceList* self, CInstanceList* src);
 void FUN_0018ea80(CInstanceList* self, int count);
@@ -85,7 +85,7 @@ extern "C" CInstanceNode* FUN_0018ec88(CInstanceList* self, int index) {
 
 extern "C" void FUN_0018ec98(CInstanceList* self, f32 alpha) {
     self->m_nFlags |= 1;
-    FUN_0018eb70(alpha, self);
+    CAnimBlendAssociation_SetCurrentTime(alpha, self);
 }
 
 INCLUDE_ASM("asm/nonmatchings/misc_0018e540", func_0018ECC0);

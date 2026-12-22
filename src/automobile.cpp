@@ -179,7 +179,7 @@ extern "C" {
     s32 FUN_0040d490(void);
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* outFound) __asm__("FUN_001967f8");
     void FUN_003f29d8(f32 p1, void* self, void* p3, void* p4);
-    f32 FUN_0044a448(f32 x);
+    f32 Acos(f32 x) __asm__("FUN_0044a448");
     f32 FUN_0044a548(f32 x);
     f32 FUN_0044a008(f32 x);
     void FUN_00407b68(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos, s32 type, u32* pStop);
@@ -4966,7 +4966,7 @@ void CAutomobile::PreRender(void) {
             }
             f32 behindness = DotProduct(lookVector, GetForward());
             behindness = ClampF(behindness, -1.0f, 1.0f);
-            f32 lightAngle = Abs(FUN_0044a448(behindness));
+            f32 lightAngle = Abs(Acos(behindness));
 
             CVehicleModelInfo* lightMi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
             CVectorPad headLightPos = lightMi->m_positions[0];

@@ -26,7 +26,7 @@ extern "C" {
     CObject* FUN_0031acd8(void* mem);
     void FUN_0031ae30(CObject* obj);
     CEntryInfoNode* FUN_001cfa48(void* group);
-    void FUN_0018eb70(CEntryInfoNode* node, f32 time);
+    void CAnimBlendAssociation_SetCurrentTime(CEntryInfoNode* node, f32 time) __asm__("FUN_0018eb70");
     void* FUN_0019b478(void* clump);
     void* FUN_0024e880(void* hier, s32 boneId);
     void FUN_0037c2a0(void* cam, CVectorPad* pos);
@@ -1010,7 +1010,7 @@ INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427f50);
 void AddCutsceneAnimation(CCutsceneMgr* mgr, const char* unused, CObject* obj) {
     u8* rwObj = reinterpret_cast<u8*>(obj->m_pRwObject);
     CAnimBlendAssociation* assoc = reinterpret_cast<CAnimBlendAssociation*>(FUN_001cfa48(mgr->m_animGroup));
-    FUN_0018eb70(reinterpret_cast<CEntryInfoNode*>(assoc), 0.0f);
+    CAnimBlendAssociation_SetCurrentTime(reinterpret_cast<CEntryInfoNode*>(assoc), 0.0f);
     assoc->m_nFlags = (assoc->m_nFlags | 0x40) & ~1;
     CAnimBlendAssociation** headPtr = *reinterpret_cast<CAnimBlendAssociation***>(rwObj + 0x18);
     if (*headPtr != NULL) {
@@ -1024,7 +1024,7 @@ void AddCutsceneAnimation(CCutsceneMgr* mgr, const char* unused, CObject* obj) {
 extern "C" void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj) {
     u8* rwObj = *(u8**)((u8*)obj + 0x50);
     s32* assoc = (s32*)FUN_001cfa48(mgr->m_animGroup);
-    FUN_0018eb70((CEntryInfoNode*)assoc, 0.0f);
+    CAnimBlendAssociation_SetCurrentTime((CEntryInfoNode*)assoc, 0.0f);
     assoc[2] = (assoc[2] | 0x40) & ~1;
     s32* headPtr = *(s32**)(rwObj + 0x18);
     if (*headPtr != 0) {

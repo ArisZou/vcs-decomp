@@ -168,7 +168,7 @@ s32 GetMainHeap(void) __asm__("FUN_002bb658");
 u32 FUN_002bc1a8(s32);
 void FUN_00368260(void* zones, const CVector* pos, void* zoneInfo);
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
-s32 FUN_00255da8(void);
+s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
 s32 FUN_00268048(f32, f32, f32, f32, CPathFind*, CVector*, s32, CVector*, s32*, s32*, void*, s32);
 s32 FUN_00367bb0(void* zones, const CVector* pos);
 void FUN_0026b510(CPathNode*, CPathNode*, u32, f32*, f32*);
@@ -181,7 +181,7 @@ s32 FUN_00406e18(f32 radius, const CVector* pos, s32 maxCount, void* out);
 f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
 s32 FUN_003816f8(f32, void*, const CVector*, void*);
 void FUN_0020ed50(s32, s32, s32, s32, s32);
-void FUN_00206568(s32, s8);
+void CPed_SetWanderPath(s32, s8) __asm__("FUN_00206568");
 s32 CWorld_GetIsLineOfSightClear(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 void FUN_00211868(s32, s32);
 void FUN_0036ed60(u32, s32);
@@ -846,7 +846,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
     }
 
     f32 rainFactor = 1.0f - sqrtf(Rain) * 0.8f;
-    if (FUN_00255da8() != 0) {
+    if (CTheScripts_IsPlayerOnAMission() != 0) {
         CPed* pp = reinterpret_cast<CPed*>(FindPlayerPed());
         if (pp != NULL && IsPedInVehicle(pp)) {
             CVehicle* veh = pp->m_pMyVehicle;
@@ -1128,7 +1128,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             FUN_00443bc8(GetRandomNumber(), 2);
             FUN_0020ed50(reinterpret_cast<s32>(newPed), 0x1C, 0, 0, 0);
         } else {
-            FUN_00206568(reinterpret_cast<s32>(newPed),
+            CPed_SetWanderPath(reinterpret_cast<s32>(newPed),
                          (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
             CPedModelInfo* pedModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(newPed->m_nModelIndex));
             if (pedModelInfo->m_pedStatType == 0x27) {
@@ -1974,7 +1974,7 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
         return;
     }
     FUN_003bb4e0(reinterpret_cast<s32>(leader), 0);
-    FUN_00206568(reinterpret_cast<s32>(leader), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
+    CPed_SetWanderPath(reinterpret_cast<s32>(leader), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
     leader->bIsLeader = true;
     f32 acc = (f32)gangInfo[gIdx].m_nUnknown0D * 1.25f;
     if (acc >= 100.0f) acc = 100.0f;
@@ -2138,7 +2138,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
                 FUN_0020aab0(reinterpret_cast<s32>(peds[i]), reinterpret_cast<s32>(peds[count - 1 - i]), 100000);
                 FUN_0020aab0(reinterpret_cast<s32>(peds[count - 1 - i]), reinterpret_cast<s32>(peds[i]), 100000);
             } else if (i == 0) {
-                FUN_00206568(reinterpret_cast<s32>(peds[0]), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
+                CPed_SetWanderPath(reinterpret_cast<s32>(peds[0]), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
             }
         }
         if (count & 1) {
@@ -2292,7 +2292,7 @@ void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 woman
     CPed* man = reinterpret_cast<CPed*>(CPopulation_AddPed(4, manModel, &p1, 0, 1));
     if (man == NULL) return;
     FUN_003bb4e0(reinterpret_cast<s32>(man), 0);
-    FUN_00206568(reinterpret_cast<s32>(man), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
+    CPed_SetWanderPath(reinterpret_cast<s32>(man), (s8)((FUN_00443bc8(GetRandomNumber(), 8) << 1) >> 32));
     man->bIsLeader = true;
     FUN_0036ed60(reinterpret_cast<u32>(man->m_pRwObject), 0);
 

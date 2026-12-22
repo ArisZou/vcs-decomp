@@ -118,7 +118,7 @@ extern "C" {
     extern s32 D_004CD15C;
     extern void** D_004CD160;
     extern s32 D_004CD164;
-    extern f32 D_004CD168;
+    extern f32 ms_fTimeScale __asm__("D_004CD168");
 
     extern u8 D_00481CC0;
     extern u32* D_00481CC4;
@@ -520,7 +520,7 @@ extern "C" void FUN_001676c8(void) {
         f32 base = (f32)(255 - (s32)D_00481CD8 * 10);
         f32 delta = D_00481CE0 * (f32)D_00481CD8 * 10.0f;
         D_00481CDC = D_00481CE4 * D_00481CF0 + 9.0f;
-        D_004CD168 = 0.7f;
+        ms_fTimeScale = 0.7f;
         D_006F50AC = (s32)(base - delta);
         D_006F50A8 = (s32)(base + delta);
         D_006F50B0 = 0xFF;
@@ -529,7 +529,7 @@ extern "C" void FUN_001676c8(void) {
     if (D_00481CF8 != 0) {
         D_00481CF4++;
         if (D_00481CF4 < 21) {
-            D_004CD168 = 0.0f;
+            ms_fTimeScale = 0.0f;
             if (D_00481CF4 < 10) {
                 RwRenderStateSet(8, 2);
                 RwRenderStateSet(9, 2);
@@ -544,7 +544,7 @@ extern "C" void FUN_001676c8(void) {
             }
         } else {
             D_00481CF8 = 0;
-            D_004CD168 = 1.0f;
+            ms_fTimeScale = 1.0f;
             FUN_001d1930(FindPlayerPed());
         }
     }
@@ -566,7 +566,7 @@ extern "C" void FUN_00167d78(u8 intensity) {
         D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
     } else {
         D_006F50D0 = -1;
-        D_004CD168 = 1.0f;
+        ms_fTimeScale = 1.0f;
         D_006F50A8 = -1;
         D_006F50B0 = -1;
         D_006F50AC = -1;

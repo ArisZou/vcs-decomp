@@ -19,7 +19,7 @@ extern "C" {
     void CPedSetLastPedState(CPed* ped, s32 state) __asm__("FUN_002190c0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s32 GetRandomNumberInRange(u32 a, s32 b) __asm__("FUN_00443bc8");
-    bool CPedSetWanderPath(CPed* ped, s8 pathStateDest) __asm__("FUN_00206568");
+    bool CPed_SetWanderPath(CPed* ped, s8 pathStateDest) __asm__("FUN_00206568");
 
 #ifdef NON_MATCHING
     void CWanted_Initialise(CWanted* wanted) __asm__("FUN_003aa608");
@@ -505,7 +505,7 @@ void CWanted_ResetPolicePursuit(CWanted* wanted) {
             } else {
                 u32 rnd = GetRandomNumber();
                 s32 path = GetRandomNumberInRange(rnd, 8);
-                CPedSetWanderPath(cop, (s8)path);
+                CPed_SetWanderPath(cop, (s8)path);
                 wanted->m_pCops[i] = NULL;
             }
         }

@@ -75,7 +75,7 @@ extern "C" {
     void FUN_003bc778(void*);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32, s32);
-    void FUN_00206568(void*, s8);
+    void CPed_SetWanderPath(void*, s8) __asm__("FUN_00206568");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void FUN_00174a90(void*, s32);
     void FUN_00212e80(void*);
@@ -95,7 +95,7 @@ extern "C" {
     s64 FUN_003efd00(void*);
     s64 FUN_003f4818(void*, s32);
     void FUN_003f47b0(void*, s32, s32);
-    void FUN_00218750(void*);
+    void ClearNextPathNode(void*) __asm__("FUN_00218750");
     s64 FUN_002d07f0(void*);
     void FUN_00392e68(void*);
     void FUN_00218478(void*, void*);
@@ -124,7 +124,7 @@ extern "C" {
     s64 FUN_003e9930(void*, void*);
     void FUN_001eff60(void*);
     s64 FUN_002159a8(void*, u32, s32);
-    void FUN_00201ef0(void*);
+    void CPed_ResetPedState(void*) __asm__("FUN_00201ef0");
     void FUN_00305408(void*, void*, void*);
     void FUN_00203e90(f32, void*, void*);
     void FUN_00306fd8(void*, void*, void*);

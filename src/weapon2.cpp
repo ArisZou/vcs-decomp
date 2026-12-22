@@ -180,7 +180,7 @@ extern "C" {
     void FUN_001f4bf0(s32);
     s32 IsPedInControl(s32) __asm__("FUN_001fd9e0");
     void FUN_00201dc0(s32);
-    void FUN_00201ef0(s32);
+    void CPed_ResetPedState(s32) __asm__("FUN_00201ef0");
     void FUN_00201fd0(s32);
     void FUN_002038b0(s32);
     void FUN_00203a70(s32, s32);
@@ -188,7 +188,7 @@ extern "C" {
     s32 FUN_00204c40(s32);
     void FUN_00205a68(s32, void*, s32);
     void FUN_00205c20(s32, s32, s32);
-    void FUN_00206568(s32, s32);
+    void CPed_SetWanderPath(s32, s32) __asm__("FUN_00206568");
     void FUN_00206ce8(s32);
     s32 FUN_0020ae78(s32);
     s32 FUN_0020afe0(s32);
@@ -199,7 +199,7 @@ extern "C" {
     void FUN_00210a78(s32);
     s32 FUN_00213648(s32);
     void FUN_00218500(s32, s32);
-    void FUN_00218750(s32);
+    void ClearNextPathNode(s32) __asm__("FUN_00218750");
     s32 FUN_00218758(s32);
     s32 FUN_00218990(s32);
     s32 FUN_00218b38(s32);
@@ -311,7 +311,7 @@ extern "C" {
     void FUN_0043c948(s32);
     void FUN_0043c958(s32);
     s32 FUN_00443bc8(u32, s32);
-    f32 FUN_0044a448(f32);
+    f32 Acos(f32) __asm__("FUN_0044a448");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     s32 FUN_0045d41c(s32, void*);
     void FUN_0045d568(void*, s32);
@@ -3436,9 +3436,9 @@ void AddLockOnTargetCandidate(f32 maxRange, CWeapon2LockOnPed* shooter, CWeapon2
             nx = dx * inv;
         }
         f32 forwardDot = ClampF(nx * shooter->m_fForwardX + ny * shooter->m_fForwardY, -1.0f, 1.0f);
-        f32 angleToForward = FUN_0044a448(forwardDot);
+        f32 angleToForward = Acos(forwardDot);
         f32 northDot = ClampF(ny, -1.0f, 1.0f);
-        f32 angleY = FUN_0044a448(northDot);
+        f32 angleY = Acos(northDot);
         if (nx < 0.0f) {
             angleY = -angleY;
         }
@@ -4186,7 +4186,7 @@ public:
         SetPedObjective(reinterpret_cast<s32>(this), objective, reinterpret_cast<s32>(target));
     }
     inline void ClearThreatOrStartFleePath() {
-        FUN_00218750(reinterpret_cast<s32>(this));
+        ClearNextPathNode(reinterpret_cast<s32>(this));
     }
 };
 
@@ -4223,7 +4223,7 @@ void CCivilianPed::ProcessControl() {
         if (Seek()) {
             if (IsCivilianAttractorOrAreaObjective(m_objective) &&
                 FUN_00218758(reinterpret_cast<s32>(this)) != 0) {
-                FUN_00218750(reinterpret_cast<s32>(this));
+                ClearNextPathNode(reinterpret_cast<s32>(this));
                 break;
             }
             if (m_nField790 == 1) {
@@ -4257,7 +4257,7 @@ void CCivilianPed::ProcessControl() {
                 break;
             }
             if (IsCivilianAttractorOrAreaObjective(m_objective)) {
-                SetIdle();
+                CPed_ResetPedState();
                 break;
             }
             RestorePreviousState();
@@ -4270,7 +4270,7 @@ void CCivilianPed::ProcessControl() {
         break;
     case CIV_PED_MAKE_CALL:
         if (MakePhonecall()) {
-            SetWanderPath(static_cast<s8>(GetRandomNumber() & 7));
+            CPed_SetWanderPath(static_cast<s8>(GetRandomNumber() & 7));
         }
         break;
     case CIV_PED_MUG:
@@ -4836,7 +4836,7 @@ void CCivilianPed::CivilianAI() {
             if (eventHeading < 0.0f) {
                 eventHeading += 6.2831855f;
             }
-            SetWanderPath(static_cast<s8>(static_cast<s32>(
+            CPed_SetWanderPath(static_cast<s8>(static_cast<s32>(
                 static_cast<f32>(static_cast<s8>(static_cast<s32>(eventHeading))) * 0.125f)));
         }
         return;

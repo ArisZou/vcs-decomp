@@ -31,7 +31,7 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_FrameCounter __asm__("D_004CD124");
-    extern f32 D_004CD13C;
+    extern f32 WetRoads __asm__("D_004CD13C");
     extern f32 D_004CD14C;
     extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern f32 D_004CD2A4;
@@ -972,7 +972,7 @@ INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027c418);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CCoronas::RenderReflections() {
-    if (D_004CD13C <= 0.0f) {
+    if (WetRoads <= 0.0f) {
         for (s32 i = 0; i < 56; i++) {
             D_00512560[i].renderReflection = 0;
         }
@@ -1026,7 +1026,7 @@ void CCoronas::RenderReflections() {
                             if (distanceFade > 1.0f) distanceFade = 1.0f;
                             if (distanceFade < 0.0f) distanceFade = 0.0f;
                         }
-                        s16 intensity = (s16)(distanceFade * D_004CD13C * (20.0f - corona.heightAboveRoad) * 230.0f * ((f32)corona.fadeAlpha * 0.00019607844f));
+                        s16 intensity = (s16)(distanceFade * WetRoads * (20.0f - corona.heightAboveRoad) * 230.0f * ((f32)corona.fadeAlpha * 0.00019607844f));
                         f32 recipz = 1.0f / FUN_0018f448(D_0051E490);
                         FUN_0039ff48(
                             spriteCoors.x, spriteCoors.y, (f32)(s32)0x00FFFFFE,

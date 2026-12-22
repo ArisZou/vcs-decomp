@@ -1217,7 +1217,7 @@ public:
     }
     void ClearFlee() __asm__("FUN_00205db8");
     void Flee() __asm__("FUN_00205df8");
-    bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
+    bool CPed_SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
     void WanderPath() __asm__("FUN_00206878");
     void Avoid() __asm__("FUN_00206ce8");
     CVectorPad* SeekFollowingPath() __asm__("FUN_00206fd0");
@@ -1282,7 +1282,7 @@ public:
     void PreRender() __asm__("FUN_00200660");
     void Render() __asm__("FUN_00201300");
     void ResetToIdle() __asm__("FUN_00201dc0");
-    void SetIdle() __asm__("FUN_00201ef0");
+    void CPed_ResetPedState() __asm__("FUN_00201ef0");
     void Idle() __asm__("FUN_00201fd0");
     void Pause() __asm__("FUN_002021b8");
     void SetDrowning() __asm__("FUN_00202208");

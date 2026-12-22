@@ -47,7 +47,7 @@ static inline void UpdateCompareFlag(u8* script, bool flag) {
 #define PARAM_F(n) (*(f32*)&ScriptParams[n])
 #define CollectParameters(script, count) CRunningScript_CollectParameters(script, (u32*)((u8*)(script) + 0x10), count, ScriptParams)
 #define StoreParameters(script, count) CRunningScript_StoreParameters(script, (u32*)((u8*)(script) + 0x10), count)
-#define GetPed(h) ((u8*)FUN_00471788(ms_pPedPool, h))
+#define GetPed(h) ((u8*)CPedPool_GetAt(ms_pPedPool, h))
 #define GetVehicle(h) ((u8*)CVehiclePool_GetAt(ms_pVehiclePool, h))
 #define GetObject(h) ((u8*)CObjectPool_GetAt(ms_pObjectPool, h))
 
@@ -185,7 +185,7 @@ extern "C" {
     void FUN_00214a08(void*);
     void FUN_00215928(void*, s32, s32, s32);
     void FUN_00217af8(void*, void*, s32);
-    void FUN_00218750(void*);
+    void ClearNextPathNode(void*) __asm__("FUN_00218750");
     void* FUN_00218b38(void*);
     void FUN_002190c0(void*, s32);
     void SetPedState(void*, s32) __asm__("FUN_00219340");
@@ -377,7 +377,7 @@ extern "C" {
     void FUN_00470fa8(void);
     void FUN_00471070(void*, s32, void*);
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-    void* FUN_00471788(s32*, s32);
+    void* CPedPool_GetAt(s32*, s32) __asm__("FUN_00471788");
     void* CVehiclePool_GetAt(s32*, s32) __asm__("FUN_004717d0");
     void* CObjectPool_GetAt(s32*, s32) __asm__("FUN_00471818");
     void FUN_00472688(f32, f32, f32, void*);
@@ -4688,7 +4688,7 @@ s32 SetCharUsePedNodeSeek(u8* script) {
         ped->m_pathFind.m_nUnk19 = 0x1E;
         ped->m_pathFind.m_nUnk18 = 0x0F;
     } else {
-        FUN_00218750(ped);
+        ClearNextPathNode(ped);
         ped->bUsePedNodeSeek = 1;
         ped->m_pathFind.m_nUnk19 = 0x0F;
         ped->m_pathFind.m_nUnk18 = 2;
@@ -4732,7 +4732,7 @@ s32 SetCharAvoidance(u8* script) {
         ped->m_pathFind.m_nUnk19 = 0x1E;
         ped->m_pathFind.m_nUnk18 = 0x0F;
     } else {
-        FUN_00218750(ped);
+        ClearNextPathNode(ped);
         ped->bUsePedNodeSeek = 1;
         ped->m_pathFind.m_nUnk19 = 0x0F;
         ped->m_pathFind.m_nUnk18 = 2;
@@ -6736,7 +6736,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ded8);
 s32 Script_SetPedFlag6F0Bit33(u8* script) __asm__("FUN_0041df58");
 s32 Script_SetPedFlag6F0Bit33(u8* script) {
     CollectParameters(script, 2);
-    CPed* ped = reinterpret_cast<CPed*>(FUN_00471788(ms_pPedPool, PARAM_I(0)));
+    CPed* ped = reinterpret_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, PARAM_I(0)));
     if (ped != NULL) {
         if (PARAM_I(1) == 0) {
             ped->m_nFlags6F0 &= ~0x200000000ULL;
@@ -6784,7 +6784,7 @@ s32 FUN_0041e0d0(u8* script) {
 s32 Script_IsCharOnFire(u8* script) __asm__("FUN_0041e158");
 s32 Script_IsCharOnFire(u8* script) {
     CollectParameters(script, 1);
-    CPed* ped = reinterpret_cast<CPed*>(FUN_00471788(ms_pPedPool, PARAM_I(0)));
+    CPed* ped = reinterpret_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, PARAM_I(0)));
     UpdateCompareFlag(script, ped->m_pFire != NULL);
     return 0;
 }
@@ -6796,7 +6796,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e158);
 s32 Script_SetPedFlags2Bit35(u8* script) __asm__("FUN_0041e228");
 s32 Script_SetPedFlags2Bit35(u8* script) {
     CollectParameters(script, 2);
-    CPed* ped = reinterpret_cast<CPed*>(FUN_00471788(ms_pPedPool, PARAM_I(0)));
+    CPed* ped = reinterpret_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, PARAM_I(0)));
     if (PARAM_I(1) == 0) {
         ped->m_nPedFlags2 &= ~0x800000000ULL;
     } else {

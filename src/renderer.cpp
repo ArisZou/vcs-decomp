@@ -138,7 +138,7 @@ extern "C" {
     f32* FUN_0018f4c0(void* cam);
     f32 FUN_0018f3f8(void* cam);
     u8* FUN_0018f440(void* cam);
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void FUN_00175338(void* dst, void* src, s32 n, void* mat);
     void FUN_00175280(void* dst, void* src, s32 n, void* mat);
     void FUN_002bf1a8(void* rect);
@@ -1203,7 +1203,7 @@ void FUN_0035e620(void) {
     FUN_0036edb0();
     s16 scanCode = D_00486468 + 1;
     if (D_00486468 == (u16)-1) {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         scanCode = 1;
     }
     D_00486468 = scanCode;
@@ -1884,7 +1884,7 @@ void FUN_003606c8(void) {
     u8* frame = FUN_0018f440(D_006F4CC4);
     s16 scanCode = D_00486468 + 1;
     if (D_00486468 == (u16)-1) {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         scanCode = 1;
     }
     D_00486468 = scanCode;

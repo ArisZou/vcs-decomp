@@ -356,7 +356,7 @@ extern "C" {
     extern s32 D_0048A650;
     void FUN_0024a670(CPlayerInfo*);
     void FUN_0024a770(CPlayerInfo*);
-    extern u32 D_004CD16C;
+    extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
     void FUN_00255de0(void);
     s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
     void FUN_003f3918(CVehicle*, s32);
@@ -383,7 +383,7 @@ extern "C" {
     void FUN_0022fef0(CPed*);
     extern u8 D_004CD3BB;
     extern u8 D_004CD3BC;
-    s32 FUN_00255da8(void);
+    s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u64, u64);
     extern const char D_004ADF38[];
@@ -400,7 +400,7 @@ extern "C" {
     extern void* gAnimManager __asm__("D_0048F048");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     CAnimBlendAssociation* FUN_00225148(void*, RwObject*, s32, s32, f32);
-    void FUN_0018eb70(CAnimBlendAssociation*, f32);
+    void CAnimBlendAssociation_SetCurrentTime(CAnimBlendAssociation*, f32) __asm__("FUN_0018eb70");
     void CAnimBlendAssociation_SetFinishCallback(CAnimBlendAssociation*, void (*)(void*, void*), void*) __asm__("FUN_0018ece8");
     void CBmx_ApplySprintImpulse(void*, void*) __asm__("FUN_00250a88");
     void CBmx_CalcWheelSuspension(CBmx*, f32*, f32*) __asm__("FUN_00250b68");
@@ -433,7 +433,7 @@ extern "C" {
     void FUN_0038a118(void*, s32);
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
     void FUN_00404ce8(CQuaternion*, CVectorPad*, f32);
-    f32 FUN_0044a548(f32);
+    f32 Asin(f32) __asm__("FUN_0044a548");
 }
 
 extern "C" {
@@ -1212,7 +1212,7 @@ void CGameLogic_Update(void) {
     }
     case WBSTATE_WASTED: {
         u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
-        u32 prevTimeSinceWB = D_004CD16C - pPlayerInfo->m_nWBTime;
+        u32 prevTimeSinceWB = m_snPreviousTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
             FUN_0037c3f8(TheCamera, 200, 200, 200);
             FUN_00376d90(TheCamera, 2.0f, 0);
@@ -1287,12 +1287,12 @@ void CGameLogic_Update(void) {
     }
     case WBSTATE_BUSTED: {
         u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
-        u32 prevTimeSinceWB = D_004CD16C - pPlayerInfo->m_nWBTime;
+        u32 prevTimeSinceWB = m_snPreviousTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
             FUN_0037c3f8(TheCamera, 0, 0, 0);
             FUN_00376d90(TheCamera, 2.0f, 0);
         }
-        if (FUN_00255da8() == 0 && pPlayerInfo->m_nBustedAudioStatus == 0) {
+        if (CTheScripts_IsPlayerOnAMission() == 0 && pPlayerInfo->m_nBustedAudioStatus == 0) {
             u32 r = GetRandomNumber();
             if ((s32)FUN_00443bc8(r, 4) == 0) {
                 char name[16];
@@ -1387,7 +1387,7 @@ void CGameLogic_Update(void) {
     }
     case WBSTATE_FAILED_CRITICAL_MISSION: {
         u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
-        u32 prevTimeSinceWB = D_004CD16C - pPlayerInfo->m_nWBTime;
+        u32 prevTimeSinceWB = m_snPreviousTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
             FUN_0037c3f8(TheCamera, 0, 0, 0);
             FUN_00376d90(TheCamera, 2.0f, 0);
@@ -2837,7 +2837,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
                 if (norm < 0.0f) {
                     norm += 1.0f;
                 }
-                FUN_0018eb70(pedalAssoc, norm * pedalAssoc->m_pHierarchy->m_fTotalTime);
+                CAnimBlendAssociation_SetCurrentTime(pedalAssoc, norm * pedalAssoc->m_pHierarchy->m_fTotalTime);
                 m_fUnk6CC = norm;
             } else {
                 m_fUnk6CC = -((pedalAssoc->m_fCurrentTime * 6.2831855f) /
@@ -2938,7 +2938,7 @@ void CBmx_ProcessSprint(CBmx* self) {
                 CAnimManager_Alloc();
             }
             assoc = FUN_00225148(gAnimManager, driver->m_pRwObject, self->m_nBikeAnimType, 0xCD, 8.0f);
-            FUN_0018eb70(assoc, 0.0f);
+            CAnimBlendAssociation_SetCurrentTime(assoc, 0.0f);
             assoc->m_nFlags &= ~1U;
         }
         if (self->m_fUnk6C0 > 0.0f) {
@@ -2951,7 +2951,7 @@ void CBmx_ProcessSprint(CBmx* self) {
                 if (self->m_fUnk6C0 > 25.0f) {
                     self->m_fUnk6C0 = 25.0f;
                 }
-                FUN_0018eb70(assoc, 0.06f);
+                CAnimBlendAssociation_SetCurrentTime(assoc, 0.06f);
             } else {
                 assoc->m_nFlags |= 1U;
                 CAnimBlendAssociation_SetFinishCallback(assoc, CBmx_ApplySprintImpulse, self);
@@ -3295,7 +3295,7 @@ void CBmx::PreRender(void) {
 
     if (m_aBikeNodes[3] != NULL) {
         f32 ratio = BmxClampF((m_afWheelPosition[1] - m_afWheelBasePosition[1]) / m_fRearForkLength, -1.0f, 1.0f);
-        f32 swingAngle = FUN_0044a548(ratio);
+        f32 swingAngle = Asin(ratio);
         compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[3] + 0x10));
         CVectorPad origPos = compMat.pos;
         compMat.SetRotate(-swingAngle, 0.0f, 0.0f);

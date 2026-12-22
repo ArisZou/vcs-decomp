@@ -227,7 +227,7 @@ extern "C" {
     void* CText_Construct(void* arg) __asm__("FUN_003fb340");
     void* Text_Get(void* text, void* key) __asm__("FUN_003fb1a8");
     void FUN_0031c180(void* hud, void* msg, s32 arg3, s32 arg4, s32 arg5);
-    s32 FUN_00255da8(void);
+    s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32 unused, s16 modelOverride) __asm__("FUN_001ded90");
     void FUN_00283908(void* pad, s32 duration, s32 freq);
     void FUN_0025d090(void* key, s32 arg2, s32 time, s32 arg4);
@@ -790,7 +790,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                 }
             }
             if (m == gpModelIndices->m_nPickupKillFrenzy || m == gpModelIndices->m_nPickupKillFrenzy2) {
-                if (FUN_00255da8() != 0) {
+                if (CTheScripts_IsPlayerOnAMission() != 0) {
                     goto check_timeout;
                 }
             }
@@ -954,7 +954,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
             if (D_00486988 == 0) {
                 return 0;
             }
-            if (FUN_00255da8() != 0) {
+            if (CTheScripts_IsPlayerOnAMission() != 0) {
                 if (TheHud == NULL) {
                     CHud_Alloc(0);
                 }
@@ -1086,7 +1086,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
     s16 model = ent->m_nModelIndex;
     if (model == gpModelIndices->m_nPickupKillFrenzy ||
         model == gpModelIndices->m_nPickupKillFrenzy2) {
-        if (FUN_00255da8() == 0 && FUN_002a9e08() == 0) {
+        if (CTheScripts_IsPlayerOnAMission() == 0 && FUN_002a9e08() == 0) {
             ent->m_bDoNotRender = 0;
         } else {
             ent->m_bDoNotRender = 1;

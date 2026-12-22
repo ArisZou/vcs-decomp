@@ -48,7 +48,7 @@ extern "C" {
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern f32 D_004CD434;
     extern s32 ms_nGameClockHours __asm__("D_004CD148");
-    extern f32 D_004CD13C;
+    extern f32 WetRoads __asm__("D_004CD13C");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 
     void FUN_003a5b40();
@@ -379,7 +379,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
             }
             break;
         case 3:
-            if (ms_nGameClockHours > 18 || ms_nGameClockHours < 7 || D_004CD13C > 0.5f) {
+            if (ms_nGameClockHours > 18 || ms_nGameClockHours < 7 || WetRoads > 0.5f) {
                 if ((self->m_nRandomSeed ^ m_snTimeInMilliseconds) & 0x60) {
                     lightOn = true;
                 } else {

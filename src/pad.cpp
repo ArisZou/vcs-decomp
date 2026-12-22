@@ -68,7 +68,7 @@ extern u32 D_00486D8C;
 extern u32 D_00486D90;
 extern u32 D_00486D94;
 extern u32 D_00486D98;
-extern f32 D_004CD168;
+extern f32 ms_fTimeScale __asm__("D_004CD168");
 extern u32 D_0048A154;
 extern u32 D_0048A158;
 extern u32 D_0048A15C;
@@ -180,7 +180,7 @@ void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void FUN_00470fa8(void);
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-void* FUN_00471788(u32, s32);
+void* CPedPool_GetAt(u32, s32) __asm__("FUN_00471788");
 void* CVehiclePool_GetAt(u32, s32) __asm__("FUN_004717d0");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void FUN_00477660(void);
@@ -1969,7 +1969,7 @@ void FUN_00287198(void) {
     D_00486D90 = 0;
     D_00486D94 = 0;
     D_00486D98 = 0;
-    D_004CD168 = 1.0f;
+    ms_fTimeScale = 1.0f;
     D_0048A154 = 0;
     D_0048A158 = 0;
     D_0048A15C = 0;
@@ -2174,7 +2174,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_002877e0);
 s32 FUN_00287850(u8* script) {
     s32* params = &ScriptParams;
     CRunningScript_CollectParameters(script, script + 0x10, 3, params);
-    void* ent = FUN_00471788(ms_pPedPool, params[0]);
+    void* ent = CPedPool_GetAt(ms_pPedPool, params[0]);
     if (ent != NULL) {
         FUN_0037dda0(TheCamera, ent, (s16)params[1], (s16)params[2], 1);
     }

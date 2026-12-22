@@ -255,7 +255,7 @@ extern "C" {
     void* FUN_00130f40(void*, s32, s32);
     void FUN_00180f70(s32, s32);
     void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
-    void* FUN_00471788(void*, s32);
+    void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
     void FUN_00195d30(f32, f32, f32, f32, const CBox*, const CMatrix*, const CVectorPad*,
                       s16*, s32, CEntity**, s32, s32, s32, s32, s32);
     CEntity* FUN_00132198(CObject*, CEntity*, CVector*, s32);
@@ -395,7 +395,7 @@ extern "C" {
     f32 GetCollisionSoundStrength(void* ctx, s32 type, f32 value) __asm__("func_00312820");
     s32 FUN_003132b0(void);
     s32 FUN_00313318(void);
-    f32 FUN_0044a548(f32);
+    f32 Asin(f32) __asm__("FUN_0044a548");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_00215150(CPed*);
     void FUN_00219418(CPed*, void*);
@@ -2570,7 +2570,7 @@ extern "C" s32 ProcessCreatePickupScriptCommand(CRunningScript* script) {
     f32 speed = floatParams[4];
     s32 entityHandle = ScriptParams[5];
     if (entityHandle != -1) {
-        FUN_00471788(ms_pPedPool, entityHandle);
+        CPedPool_GetAt(ms_pPedPool, entityHandle);
     }
     CVectorPad pos;
     pos.x = x;
@@ -3838,7 +3838,7 @@ extern "C" s32 CmdGetObjectRotation(u8* script) {
     } else if (pitchInput > 1.0f) {
         pitchInput = 1.0f;
     }
-    f32 pitch = FUN_0044a548(pitchInput) * kRadToDeg;
+    f32 pitch = Asin(pitchInput) * kRadToDeg;
 
     f32 yaw = 0.0f;
     if (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f) {
@@ -4030,7 +4030,7 @@ extern "C" s32 ScriptCommand_AttachObjectToEntity(u8* pScript) __asm__("FUN_0031
 extern "C" s32 ScriptCommand_AttachObjectToEntity(u8* pScript) {
     CRunningScript_CollectParameters(pScript, pScript + 0x10, 6, ScriptParams);
     CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    CEntity* pEntity = (CEntity*)FUN_00471788(ms_pPedPool, ScriptParams[1]);
+    CEntity* pEntity = (CEntity*)CPedPool_GetAt(ms_pPedPool, ScriptParams[1]);
     const f32* pFloatParams = (const f32*)ScriptParams;
     CVector vecOffset;
     vecOffset.x = pFloatParams[3];
@@ -4100,7 +4100,7 @@ extern "C" s32 ScriptCommand_CreateSphereOrTrigger(u8* pScript) {
     s32 nEntityHandle = ScriptParams[8];
     void* pEntity = NULL;
     if (nEntityHandle != -1) {
-        pEntity = FUN_00471788(ms_pPedPool, nEntityHandle);
+        pEntity = CPedPool_GetAt(ms_pPedPool, nEntityHandle);
     }
     s32 nExtra = ScriptParams[9];
 

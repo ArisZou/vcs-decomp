@@ -255,7 +255,7 @@ extern "C" {
     u64 FUN_0018ce80(...);
     u64 FUN_0018ddc0(...);
     void FUN_0018e380(...);
-    void FUN_0018eb70(f32 a, u64 b = 0);
+    void CAnimBlendAssociation_SetCurrentTime(f32 a, u64 b = 0) __asm__("FUN_0018eb70");
     void FUN_0018ec48(...);
     void FUN_0018ec98(...);
     void CAnimBlendAssociation_SetFinishCallback(...) __asm__("FUN_0018ece8");
@@ -298,7 +298,7 @@ extern "C" {
     void FUN_001f13d0(...);
     u64 IsPedInControl(...) __asm__("FUN_001fd9e0");
     u64 FUN_001ffa80(...);
-    void FUN_00201ef0(...);
+    void CPed_ResetPedState(...) __asm__("FUN_00201ef0");
     void FUN_00203a70(...);
     void FUN_00203a98(...);
     void FUN_00203ba0(...);
@@ -615,7 +615,7 @@ extern "C" {
     u64 CMenuManager_GetInstance(...) __asm__("FUN_00471400");
     void FUN_00471458(...);
     void FUN_004714a0(...);
-    u64 FUN_00471788(...);
+    u64 CPedPool_GetAt(...) __asm__("FUN_00471788");
     u64 CVehiclePool_GetAt(...) __asm__("FUN_004717d0");
     void FUN_004719a8(...);
     void FUN_00472688(f32 a, f32 b, f32 c, u64 d = 0);
@@ -657,7 +657,7 @@ extern "C" {
     void SetPedTaskValue408(struct TaskPed* ped = 0, s32 value = 0) __asm__("FUN_002186b0");
     void SetPedLookTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002186e8");
     void FUN_00218738(s32 param_1 = 0, u32 * param_2 = 0);
-    void FUN_00218750(s32 param_1 = 0);
+    void ClearNextPathNode(s32 param_1 = 0) __asm__("FUN_00218750");
     u32 HasPedMoveTarget(struct TaskPed* ped = 0) __asm__("FUN_00218758");
     void GetPedMoveTarget2D(struct TaskPed* ped = 0, f32* outPos = 0) __asm__("FUN_00218788");
     void GetPedMoveTarget3D(struct TaskPed* ped = 0, f32* outPos = 0) __asm__("FUN_00218818");
@@ -1161,7 +1161,7 @@ void SwimClimbFinishCB(TaskAnimAssoc* assoc, TaskPed* ped) {
 
   if (blendAnim) {
     TaskAnimAssoc* nextAssoc = (TaskAnimAssoc*)FUN_00215868(4.0f, (u64)ped, ped->assocGroupId, 0x3b, targetId);
-    FUN_0018eb70(nextAssoc->hierarchy->totalTime * 0.5f, (u64)nextAssoc);
+    CAnimBlendAssociation_SetCurrentTime(nextAssoc->hierarchy->totalTime * 0.5f, (u64)nextAssoc);
     nextAssoc->blendDelta = 0;
     return;
   }
@@ -1522,7 +1522,7 @@ void UpdatePedCarDriveByAim(TaskPed* ped, f32* targetPos) {
         clamped = maxDot;
       }
       f32 progress = 1.0f - (clamped - minDot) / (maxDot - minDot);
-      FUN_0018eb70(aimAssoc->hierarchy->totalTime * progress, (u64)aimAssoc);
+      CAnimBlendAssociation_SetCurrentTime(aimAssoc->hierarchy->totalTime * progress, (u64)aimAssoc);
     }
   }
 
@@ -1616,7 +1616,7 @@ void UpdatePedBoatDriveByAim(TaskPed* ped, f32* targetPos) {
 
   TaskAnimAssoc* assoc = (TaskAnimAssoc*)FUN_002159a8((u64)ped, ped->assocGroupId, 0xf9);
   if (assoc != NULL && (assoc->flags & 1) == 0 && localY <= 0.0f) {
-    FUN_0018eb70((localX + 1.0f) * 0.5f * assoc->hierarchy->totalTime, (u64)assoc);
+    CAnimBlendAssociation_SetCurrentTime((localX + 1.0f) * 0.5f * assoc->hierarchy->totalTime, (u64)assoc);
   }
 }
 #else
@@ -1737,7 +1737,7 @@ void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarge
     u64 animHandle = FUN_00219438((s32)ped);
     f32 targetDot = dirX * rightX + dirY * rightY + dirZ * 0.0f + 1.0f;
     f32 desiredTime = (targetDot * 0.5f) * totalTime;
-    FUN_0018eb70(curTime + (desiredTime - curTime) * 0.1f, animHandle);
+    CAnimBlendAssociation_SetCurrentTime(curTime + (desiredTime - curTime) * 0.1f, animHandle);
     TaskAnimAssoc* updatedAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
     updatedAssoc->flags &= ~1u;
   }
@@ -1986,7 +1986,7 @@ void FUN_00218738(s32 param_1, u32 * param_2)
   return;
 }
 __asm__(".balign 8\n");
-void FUN_00218750(s32 param_1)
+extern "C" void FUN_00218750(s32 param_1)
 {
   *(u32 *)(param_1 + 0x408) = 0;
   return;
@@ -2689,7 +2689,7 @@ void DetachPedTaskIfState11(TaskPed* ped) {
     if (((store->entries[modelIdx].flags >> 0x22) & 1) == 0 && ped->taskState8C4 == 0x11) {
       entity = getEntity(ped);
       entity->vtable->removeRef(entity, ped, 0, 1);
-      FUN_00201ef0((u64)ped);
+      CPed_ResetPedState((u64)ped);
     }
   }
 }
@@ -4221,7 +4221,7 @@ u64 FlushTaskPoolsAndDispatch(u64 arg0, u64 arg1) {
 
   TaskPoolHeader* pedPool = (TaskPoolHeader*)ms_pPedPool;
   for (s32 i = 0; i < pedPool->size; i++) {
-    s64 entity = FUN_00471788((s32)pedPool, i);
+    s64 entity = CPedPool_GetAt((s32)pedPool, i);
     if (entity != 0 && FUN_001ffa80(entity) != 0) {
       CWorld_Remove(entity, 1);
       TaskEntityDispatchFn dispatch = *(TaskEntityDispatchFn*)(((TaskPoolEntity*)entity)->vtable + 0x10);

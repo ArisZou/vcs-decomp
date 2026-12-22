@@ -151,7 +151,7 @@ extern "C" {
     void FUN_001aa8a0(CBox* a, const CVectorPad* b, const CVectorPad* c);
     void FUN_0031a1c0(f32 r, CColModel* a, CVectorPad* b);
     void FUN_0031a1e0(f32 r, void* a, void* b, s32 c, s32 d);
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void* FUN_00328fe8(void* mi, void* clump);
     s32 FUN_002b8ed0(CMatrix* a, CColModel* b, CEntity* ent, CColModel* col, void* out, s32 c, s32 d);
     u8 FUN_001fbbf0(void* ped, f32* dir);
@@ -188,7 +188,7 @@ extern "C" {
     s32 FUN_003ea5d0(void* self);
     s32 FUN_003efd00(void* self);
     void FUN_003bb4e0(void* ped, s32 a);
-    s32 FUN_00255da8(void);
+    s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     CAnimBlendAssociation* FUN_00178828(void* clump, u32 tag);
     CAnimBlendAssociation* FUN_00178868(void* obj, u32 tag);
     void FUN_00225148(f32 blendDelta, void* mgr, void* clump, s32 group, s32 anim);
@@ -3866,14 +3866,14 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                 if (ped->CharCreatedBy != CPed::MISSION_CHAR &&
                     ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE &&
                     FindPlayerPed()->m_carInObjective == ped->m_pMyVehicle &&
-                    FUN_00255da8() == 0) {
+                    CTheScripts_IsPlayerOnAMission() == 0) {
                     SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
                     goto after_objective;
                 }
                 if (ped->m_pedStats->m_fear < ped->m_pedStats->m_temper) {
                     if (ped->CharCreatedBy == CPed::MISSION_CHAR ||
                         ped->m_pMyVehicle->m_nVehicleCreatedBy == MISSION_VEHICLE ||
-                        FUN_00255da8() != 0) {
+                        CTheScripts_IsPlayerOnAMission() != 0) {
                         goto after_objective;
                     }
                     SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
@@ -3882,7 +3882,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
             }
             if (ped->CharCreatedBy != CPed::MISSION_CHAR &&
                 ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE &&
-                FUN_00255da8() == 0) {
+                CTheScripts_IsPlayerOnAMission() == 0) {
                 FUN_003bb4e0(ped, OBJECTIVE_WANDER);
                 ped->m_nPathDir = (u8)(s32)((FUN_00443bc8_Ret(GetRandomNumber(), 8) << 1) >> 32);
             }

@@ -132,7 +132,7 @@ extern "C" {
     u32 FUN_0019b478(u32 a);
     s32 FUN_0024e880(u32 a, s32 b);
     u8* FUN_0024e878(u32 a);
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void* FUN_00472698(s32 x, s32 y);
     f32 FUN_0038bcb8(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, void* list, CVectorPad* pos);
     f32 FUN_0038bef0(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, void* list, CVectorPad* pos);
@@ -903,7 +903,7 @@ void FUN_0038b248(void) {
                     if (D_00486468 < 0xFFFF) {
                         D_00486468++;
                     } else {
-                        FUN_001943b8();
+                        CWorld_ClearScanCodes();
                         D_00486468 = 1;
                     }
 
@@ -1007,7 +1007,7 @@ void FUN_0038b9c8(s16 idx) {
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     }
 

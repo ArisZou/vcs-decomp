@@ -77,7 +77,7 @@ void FUN_00115590(void*, s32, s32);
 void FUN_001155e8(void*, s32, s32);
 void FUN_00115650(void*, s32, s32);
 void CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
-void FUN_00471788(void*, s32);
+void CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
 void CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
 s32 FUN_001e2ce0(s32);
 s32 FUN_00472e20(void*, void*);
@@ -2161,7 +2161,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b380);
 #ifdef NON_MATCHING
 s32 ScriptAddBlipForChar(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_00471788(CPools::ms_pPedPool, ScriptParams[0]);
+    CPedPool_GetAt(CPools::ms_pPedPool, ScriptParams[0]);
     s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();

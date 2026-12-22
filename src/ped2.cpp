@@ -44,7 +44,7 @@ extern "C" {
     s32 CPed_GiveWeapon(u8* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     s32 FUN_00200148(u8* ped, s32 weaponType);
     void FUN_00200168(u8* ped, s32 slot);
-    void FUN_00201ef0(u8* ped);
+    void CPed_ResetPedState(u8* ped) __asm__("FUN_00201ef0");
     s32 FUN_00202d28(u8* ped);
     void FUN_001ffb20(u8* ped, s32 modelIdx);
     s32 FUN_00292b00(void* cut);
@@ -78,7 +78,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_00218c20(void* outPos, void* ped);
     void FUN_00174a90(void* ped, s32 soundId);
-    void FUN_00218750(void* ped);
+    void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void FUN_001d7940(f32 dmg, void* ped, void* attacker, s32 type, s32 b, s32 c, s32 d);
     void DMAudio_PlayOneShot(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId) __asm__("FUN_002fa458");
     void FUN_001da320(f32 speed, void* ped, void* veh);
@@ -103,7 +103,7 @@ extern "C" {
     void FUN_0030a318(void* ped);
     void SetPedObjective(void* ped, s32 obj, ...) __asm__("FUN_003bb670");
     void FUN_001f2f40(void* ped);
-    void FUN_00206568(void* ped, s32 a);
+    void CPed_SetWanderPath(void* ped, s32 a) __asm__("FUN_00206568");
     f32 PowF(f32 x, f32 y) __asm__("FUN_0044aa28");
     void FUN_0020a818(void* ped);
     void FUN_001f1d38(void* ped);
@@ -179,7 +179,7 @@ extern "C" {
     s32 FUN_0020c320(void* ped);
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_00219078(void* ped, void* target);
-    s32 FUN_00255da8(...);
+    s32 CTheScripts_IsPlayerOnAMission(...) __asm__("FUN_00255da8");
     void FUN_003bc778(void* ped);
     void FUN_003bb3d8(void* ped, s32 time);
     s32 FUN_00219cc0(void* ped);
@@ -249,7 +249,7 @@ extern "C" {
     void FUN_001f0e48(void* ped);
     void FUN_001f13d0(void* ped);
     void FUN_00392e68(void* ped);
-    void FUN_0018eb70(f32 time, void* assoc);
+    void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
     void* FUN_00178828(void* clump, s32 flags);
     void FUN_001d1930(void* ped);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -774,7 +774,7 @@ void CPed::ProcessControl() {
                                 }
                             }
                             if (m_nPedState != 5 && m_nPedState != 9) {
-                                FUN_00218750(this);
+                                ClearNextPathNode(this);
                             }
                         set_hit_flag:
                             m_nPedFlags0 |= 0x8000ULL;
@@ -1368,7 +1368,7 @@ void CPed::ProcessControl() {
             }
         } else {
             FUN_001f2f40(this);
-            FUN_00206568(this, static_cast<s8>(m_nPathDir));
+            CPed_SetWanderPath(this, static_cast<s8>(m_nPathDir));
             m_nPedFlags0 &= ~0x800000000000000ULL;
         }
     }
@@ -1521,7 +1521,7 @@ void CPed::ProcessControl() {
         CPed* target = reinterpret_cast<CPed*>(FUN_00218a48(this));
         if (target == NULL) {
             m_nPedFlags &= ~0x1000000000ULL;
-            FUN_00201ef0(selfBytes);
+            CPed_ResetPedState(selfBytes);
         } else if (m_nPedStateTimer < m_snTimeInMilliseconds) {
             CPed* targetAgain = reinterpret_cast<CPed*>(FUN_00218a48(this));
             D_004FE998[0] = targetAgain->m_matrix.pos.x;
@@ -1579,7 +1579,7 @@ void CPed::ProcessControl() {
             u8* fire = reinterpret_cast<u8*>(m_pFire);
             if (fire == NULL) {
                 FUN_002190c0(this, 0);
-                FUN_00206568(this, 0);
+                CPed_SetWanderPath(this, 0);
                 FUN_0020ed50(this, 0x14, NULL, 0, 0);
             } else if (m_fleeTimer < m_snTimeInMilliseconds && fire[1] == 0) {
                 FUN_002be8d0(fire);
@@ -2576,7 +2576,7 @@ void CPed::SetDirectionToWalkAroundObject(CEntity* obj) {
         bool isRunning = (m_nMoveState == 4 || m_nMoveState == 5);
         FUN_00205c20(this, obj, 5000);
         m_nPedFlags0 |= 0x40000000ULL;
-        FUN_00218750(this);
+        ClearNextPathNode(this);
         if (!isRunning) {
             SetMoveState(this, 2);
         }
@@ -3196,7 +3196,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
     ped->SetMyVehicle(NULL);
     if (oldPedState == 0x3F) {
         if (ped->m_nPedType == PEDTYPE_COP) {
-            FUN_00201ef0(reinterpret_cast<u8*>(ped));
+            CPed_ResetPedState(reinterpret_cast<u8*>(ped));
             if (ped->m_nUnk928 == 5 && veh != NULL && veh->m_pDriver == ped) {
                 DMAudio_PlayOneShot(0.0f, 1.0f, &DMAudio, ped->m_audioEntityId, 0x6E);
             }
@@ -3211,7 +3211,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 f32 fleePos[2] = {veh->m_matrix.pos.x, veh->m_matrix.pos.y};
                 FUN_00205a68(ped, fleePos, 12000);
                 ped->bUsePedNodeSeek = true;
-                FUN_00218750(ped);
+                ClearNextPathNode(ped);
                 if ((GetRandomNumber() & 1) == 0 && ped->m_pedStats->m_fear < 'G') {
                     ped->SetMoveState(4);
                     FUN_00174a90(ped, 0x8E);
@@ -3223,7 +3223,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 FUN_002190c0(ped, 5);
             } else if (ped->bWanderPathAfterExitingCar) {
                 s64 r = FUN_00443bc8(GetRandomNumber(), 8);
-                FUN_00206568(ped, (s8)((u64)(r << 1) >> 0x20));
+                CPed_SetWanderPath(ped, (s8)((u64)(r << 1) >> 0x20));
                 ped->bWanderPathAfterExitingCar = false;
                 if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
                     FUN_003bb3d8(ped, 30000);
@@ -3254,7 +3254,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                                 }
                             }
                         } else {
-                            enterCar = (FUN_00255da8() == 0);
+                            enterCar = (CTheScripts_IsPlayerOnAMission() == 0);
                         }
                     }
                     if (enterCar) {
@@ -3265,7 +3265,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                         FUN_00205a68(ped, vehPos, 14000);
                     }
                     ped->bUsePedNodeSeek = true;
-                    FUN_00218750(ped);
+                    ClearNextPathNode(ped);
                     FUN_00174a90(ped, 0x8E);
                 } else if (ped->m_objective != 8) {
                     SetPedObjective(ped, 8);
@@ -3277,10 +3277,10 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
             } else if (ped->m_objective == 0 && ped->CharCreatedBy != 2 &&
                        ped->m_nPedState == 1 && !ped->IsPlayer()) {
                 s64 r = FUN_00443bc8(GetRandomNumber(), 8);
-                FUN_00206568(ped, (s8)((u64)(r << 1) >> 0x20));
+                CPed_SetWanderPath(ped, (s8)((u64)(r << 1) >> 0x20));
             }
         } else {
-            FUN_00201ef0(reinterpret_cast<u8*>(ped));
+            CPed_ResetPedState(reinterpret_cast<u8*>(ped));
         }
     } else if (ped->m_nPedState == PED_DRIVING) {
         ped->SetPedState(1);
@@ -4453,7 +4453,7 @@ void CPed::ResetToIdle() {
     SetPedState(0x45);
     SetMyVehicle(NULL);
     m_nFlags |= 0x200ULL;
-    SetIdle();
+    CPed_ResetPedState();
 
     struct ClumpAnimView {
         u8 pad00[0x18];
@@ -4641,13 +4641,13 @@ void CPed::SetFall(s32 time, s32 animId, u8 evenIfNotInControl) {
             }
             assoc = BlendAnimation(8.0f, m_pRwObject, 0, animId);
         } else {
-            FUN_0018eb70(0.0f, assoc);
+            CAnimBlendAssociation_SetCurrentTime(0.0f, assoc);
             assoc->m_fBlendAmount = 0.0f;
             assoc->m_fBlendDelta = 8.0f;
             assoc->m_nFlags |= ASSOC_RUNNING;
         }
         if (animId == 0x79) {
-            FUN_0018eb70(0.4f, assoc);
+            CAnimBlendAssociation_SetCurrentTime(0.4f, assoc);
         }
     }
     if (time == -1) {
@@ -4736,7 +4736,7 @@ void CPed::Fall() {
             if (assoc->m_fBlendAmount > 0.3f && assoc->m_fBlendDelta >= 0.0f &&
                 assoc->m_fCurrentTime > 0.667f &&
                 assoc->m_fCurrentTime - assoc->m_fTimeStep <= 0.667f) {
-                FUN_0018eb70(0.0f, assoc);
+                CAnimBlendAssociation_SetCurrentTime(0.0f, assoc);
                 assoc->m_nFlags |= ASSOC_RUNNING;
             }
             return;
@@ -5114,10 +5114,10 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00203240);
 void CPed::Mug() {
     CPed* target = static_cast<CPed*>(FUN_00218990(this));
     if (target == NULL || !static_cast<CPed*>(FUN_00218990(this))->IsPed()) {
-        SetIdle();
+        CPed_ResetPedState();
     } else {
         if ((u32)(m_attackTimer - 2000) < m_snTimeInMilliseconds) {
-            FUN_00206568(this, GetRandomNumber() & 7);
+            CPed_SetWanderPath(this, GetRandomNumber() & 7);
             SetFindPathAndFlee(static_cast<CPed*>(FUN_00218990(this)), 20000);
         } else {
             CPed* seekTarget = static_cast<CPed*>(FUN_00218990(this));
@@ -5491,7 +5491,7 @@ void FUN_002045b0(u8* ped) {
 #ifdef NON_MATCHING
 } // extern "C"
 void CPed::ClearSeek() {
-    SetIdle();
+    CPed_ResetPedState();
     m_nField790 = 0;
     m_nCurPathNodeId = 0;
     m_nNumPathNodes = 0;
@@ -5733,7 +5733,7 @@ bool CPed::Seek() {
     if (m_objective == 0xF && m_pedInObjective == NULL) {
         m_objective = 0;
         ClearObjective();
-        FUN_00206568(this, 0);
+        CPed_SetWanderPath(this, 0);
         return false;
     }
     bool doAvoid = false;
@@ -5968,7 +5968,7 @@ after_avoid:
         if (FUN_00218758(this) == 0) {
             m_nPedFlags0 |= 0x10000000000ULL;
         } else {
-            FUN_00218750(this);
+            ClearNextPathNode(this);
         }
         m_nPedFlags0 |= 0x40000000ULL;
     }

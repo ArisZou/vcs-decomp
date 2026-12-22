@@ -235,7 +235,7 @@ extern "C" {
     void FUN_00395190(void* modelInfo, void* col1, void* col2);
     void FUN_001b47a0(void* frame, void* cb, void* data);
     void FUN_003eee30(void* self, void* atomic, s32 alpha);
-    f32 FUN_0044a548(f32 x);
+    f32 Asin(f32 x) __asm__("FUN_0044a548");
     f32 NormaliseAngle(f32 x) __asm__("FUN_00369178");
     s32 FUN_0040d490(void);
     s32 FUN_003aae58(void* ptr);
@@ -271,7 +271,7 @@ extern "C" {
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 m_FrameCounter __asm__("D_004CD124");
-    extern u32 D_004CD16C;
+    extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern f32 D_006F4500;
@@ -382,7 +382,7 @@ extern "C" {
                                   f32 headingCos) __asm__("FUN_002e4a60");
     void FUN_002e5250(u8* self);
     void* FUN_002ef490(void* self);
-    f32 FUN_0044a448(f32 x);
+    f32 Acos(f32 x) __asm__("FUN_0044a448");
     void FUN_00410648(void* self);
     void RGBA_Make(void* dst, u8 b0, u8 b1, u8 b2, u8 b3) __asm__("FUN_00470e40");
     void Font_SetColor(void* buf) __asm__("FUN_003f4020");
@@ -692,7 +692,7 @@ void AddEmpireSiteWithHeading(CEmpireMgr* mgr, const CVectorPad* pos,
     } else if (v > 1.0f) {
         v = 1.0f;
     }
-    f32 angle = FUN_0044a448(v);
+    f32 angle = Acos(v);
     AddEmpireSite(mgr, pos, angle + angle);
 }
 #else
@@ -1728,7 +1728,7 @@ void CEmpireAircraft::ProcessControl() {
 
                     s32 lastTime = m_nDeliveryTimer;
                     if ((u32)(lastTime + threshold) < (u32)m_snTimeInMilliseconds) {
-                        if ((u32)(lastTime + threshold) >= (u32)D_004CD16C) {
+                        if ((u32)(lastTime + threshold) >= (u32)m_snPreviousTimeInMilliseconds) {
                             if (CWorld::GetIsLineOfSightClear(&point, &targetPos, 1, 0, 0, 0, 0, 0) == 0) {
                                 m_nUnk2A4 = m_snTimeInMilliseconds;
                                 m_nDeliveryTimer = m_snTimeInMilliseconds;
@@ -4454,13 +4454,13 @@ static inline f32 ClampUnit(f32 v) {
 }
 
 void CPedIK::ExtractYawAndPitchWorld(CMatrix* matrix, f32* yaw, f32* pitch) {
-    f32 yawAngle = FUN_0044a448(ClampUnit(matrix->up.y));
+    f32 yawAngle = Acos(ClampUnit(matrix->up.y));
     *yaw = yawAngle;
     if (matrix->up.x > 0.0f) {
         *yaw = -yawAngle;
     }
 
-    f32 pitchAngle = FUN_0044a448(ClampUnit(matrix->right.z));
+    f32 pitchAngle = Acos(ClampUnit(matrix->right.z));
     *pitch = pitchAngle;
     if (matrix->up.z > 0.0f) {
         *pitch = -pitchAngle;
@@ -4583,7 +4583,7 @@ bool CPedIK::LookInDirection(f32 targetYaw, f32 targetPitch) {
         } else if (pitchRatio > 1.0f) {
             pitchRatio = 1.0f;
         }
-        m_headOrient.pitch = FUN_0044a548(pitchRatio);
+        m_headOrient.pitch = Asin(pitchRatio);
     }
 
     ped = m_ped;
@@ -4605,7 +4605,7 @@ bool CPedIK::LookInDirection(f32 targetYaw, f32 targetPitch) {
     } else if (pitchRatio > 1.0f) {
         pitchRatio = 1.0f;
     }
-    f32 currentPitch = FUN_0044a548(pitchRatio);
+    f32 currentPitch = Asin(pitchRatio);
 
     f32 yawDelta = NormaliseAngle(targetYaw - currentYaw);
     f32 pitchDelta = NormaliseAngle(targetPitch - currentPitch);
@@ -4818,7 +4818,7 @@ bool CPedIK::PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) {
     } else if (upZ > 1.0f) {
         upZ = 1.0f;
     }
-    f32 currentPitch = FUN_0044a548(upZ);
+    f32 currentPitch = Asin(upZ);
 
     f32 yawDelta = NormaliseAngle((targetYaw - currentYaw) - D_0048823C);
     f32 pitchDelta = NormaliseAngle((targetPitch - currentPitch) - D_00488240);
@@ -4943,7 +4943,7 @@ void CPedIK::ExtractAnimFrameYawAndPitch(CPedAnimFrameData* frame, f32* yaw, f32
     } else if (atZ > 1.0f) {
         atZ = 1.0f;
     }
-    f32 angle = FUN_0044a448(atZ);
+    f32 angle = Acos(atZ);
     *yaw = angle;
     if (matrix->at.y > 0.0f) {
         *yaw = -angle;
@@ -4955,7 +4955,7 @@ void CPedIK::ExtractAnimFrameYawAndPitch(CPedAnimFrameData* frame, f32* yaw, f32
     } else if (rightX > 1.0f) {
         rightX = 1.0f;
     }
-    f32 angle2 = FUN_0044a448(rightX);
+    f32 angle2 = Acos(rightX);
     *pitch = angle2;
     if (matrix->up.x > 0.0f) {
         *pitch = -angle2;
@@ -5211,7 +5211,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                 u32 sndBlink = 0;
                 if (D_0052062C == 0) {
                     blink = (m_snTimeInMilliseconds / 0x758) & 1;
-                    sndBlink = (D_004CD16C / 0x758) & 1;
+                    sndBlink = (m_snPreviousTimeInMilliseconds / 0x758) & 1;
                 }
                 CBuilding* building = entry->m_pBuilding;
                 if (blink == 0) {
@@ -5268,7 +5268,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                 }
                 break;
             case 9: {
-                u32 sndBlink = (D_004CD16C / 0x758) & 1;
+                u32 sndBlink = (m_snPreviousTimeInMilliseconds / 0x758) & 1;
                 CBuilding* building = entry->m_pBuilding;
                 if (((m_snTimeInMilliseconds / 0x758) & 1) == 0) {
                     building->m_matrix.at.z = 1.0f;

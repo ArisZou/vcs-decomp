@@ -51,9 +51,9 @@ extern "C" {
     void FUN_003899b0(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, void* id, s32 type, void* tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b);
     void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8);
     s32 FUN_001fdae0(CEntity* ped);
-    void FUN_00201ef0(CEntity* ped);
+    void CPed_ResetPedState(CEntity* ped) __asm__("FUN_00201ef0");
     void FUN_002190c0(CEntity* ped, s32 a1);
-    void FUN_00206568(CEntity* ped, s32 a1);
+    void CPed_SetWanderPath(CEntity* ped, s32 a1) __asm__("FUN_00206568");
     void FUN_0020ed50(CEntity* ped, s32 a1, s32 a2, s32 a3, s32 a4);
 
 #ifdef NON_MATCHING
@@ -737,11 +737,11 @@ void CFire_Extinguish(CFire* self) {
             if (ped->m_nPedState == 0x2D) {
                 ped->m_pFire = NULL;
             } else if (IsPedPlayer(self->m_pEntity)) {
-                FUN_00201ef0(self->m_pEntity);
+                CPed_ResetPedState(self->m_pEntity);
                 ped->m_pFire = NULL;
             } else {
                 FUN_002190c0(self->m_pEntity, 0);
-                FUN_00206568(self->m_pEntity, 0);
+                CPed_SetWanderPath(self->m_pEntity, 0);
                 FUN_0020ed50(self->m_pEntity, 0x14, 0, 0, 0);
                 ped->m_pFire = NULL;
             }

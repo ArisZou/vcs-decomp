@@ -33,7 +33,7 @@ extern "C" {
     void FUN_003c26a0(void* self, s32 inChrg);
     void FUN_00356288(CPhysical* self, f32 x, f32 y, f32 z);
     void SetFrictionMoveSpeed(CPhysical* self, CVectorPad* v) __asm__("FUN_003562c0");
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void FUN_002bf1a8(CRect* r);
     s32 FUN_0034fd60(CPhysical* self, CEntity* other);
     s32 FUN_00354dd8(CPhysical* self, CEntity* other);
@@ -1154,7 +1154,7 @@ INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348d40);
 s32 CPhysical::CheckCollision() {
     m_nFlags &= ~0x400ULL;
     if (D_00486468 > 0xFFFE) {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     } else {
         D_00486468++;
@@ -1172,7 +1172,7 @@ s32 CPhysical::CheckCollision() {
 s32 CPhysical::CheckCollision_SimpleCar() {
     m_nFlags &= ~0x400ULL;
     if (D_00486468 > 0xFFFE) {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     } else {
         D_00486468++;
@@ -1192,7 +1192,7 @@ extern "C" {
 s32 FUN_0034a220(CPhysical* self) {
     *(u64*)((u8*)self + 0x48) &= ~0x400ULL;
     if (D_00486468 > 0xFFFE) {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     } else {
         D_00486468++;
@@ -1211,7 +1211,7 @@ s32 FUN_0034a220(CPhysical* self) {
 s32 FUN_0034a2b8(CPhysical* self) {
     *(u64*)((u8*)self + 0x48) &= ~0x400ULL;
     if (D_00486468 > 0xFFFE) {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     } else {
         D_00486468++;
@@ -1265,7 +1265,7 @@ void CPhysical::ProcessCollision() {
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     }
 
@@ -1283,7 +1283,7 @@ void CPhysical::ProcessCollision() {
     if (anyHit) {
         u16 next = D_00486468 + 1;
         if (D_00486468 == 0xFFFF) {
-            FUN_001943b8();
+            CWorld_ClearScanCodes();
             next = 1;
         }
         D_00486468 = next;

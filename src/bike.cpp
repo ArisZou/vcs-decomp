@@ -106,7 +106,7 @@ extern "C" {
     void FUN_00407b68(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos, s32 type, u32* pStop);
     s32 FUN_0036c558(u8 surfaceType);
     void FUN_003ef900(void);
-    f32 FUN_0044a448(f32 x);
+    f32 Acos(f32 x) __asm__("FUN_0044a448");
     f32 FUN_0044a548(f32 x);
 
     s32 FUN_003e6be8(void* self);
@@ -163,7 +163,7 @@ extern "C" {
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8 D_004CD138;
-    extern f32 D_004CD13C;
+    extern f32 WetRoads __asm__("D_004CD13C");
     extern u8 D_004CD140;
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
@@ -2347,7 +2347,7 @@ s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
         return 0;
     }
     default:
-        if (D_004CD13C > 0.01f) {
+        if (WetRoads > 0.01f) {
             pos = colpoint->m_vecPosition;
             pos.z += 0.25f;
             u32 col = 0x00403030;
@@ -2779,7 +2779,7 @@ void CBike::PreRender(void) {
         ms_nGameClockHours < 7 ||
         (ms_nGameClockHours < 8 && (u32)ms_nGameClockMinutes < (randBits & 0x3F)) ||
         (f32)randBits * 2e-05f < D_004CD14C ||
-        (f32)randBits * 2e-05f < D_004CD13C) {
+        (f32)randBits * 2e-05f < WetRoads) {
         bLightsOn = 1;
     }
 
@@ -2827,7 +2827,7 @@ void CBike::PreRender(void) {
         }
 
         f32 behindness = dirNorm.x * m_matrix.up.x + dirNorm.y * m_matrix.up.y + dirNorm.z * m_matrix.up.z;
-        f32 headAngle = BikeAbsF(FUN_0044a448(BikeClampF(BikeAbsF(behindness), -1.0f, 1.0f)));
+        f32 headAngle = BikeAbsF(Acos(BikeClampF(BikeAbsF(behindness), -1.0f, 1.0f)));
 
         CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
         CVectorPad localHeadPos = mi->m_positions[0];

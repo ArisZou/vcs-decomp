@@ -115,7 +115,7 @@ s32 CamStairsForPlayer(void) __asm__("FUN_0040d3f0");
 f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
 f32 FUN_0044a3c0(f32);
-f32 FUN_0044a548(f32);
+f32 Asin(f32) __asm__("FUN_0044a548");
 f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
@@ -389,7 +389,7 @@ f32 CCamera::Find3rdPersonQuickAimPitch() {
     f32 frontZ = cam.Front.z;
     if (frontZ > 1.0f) frontZ = 1.0f;
     if (frontZ < -1.0f) frontZ = -1.0f;
-    f32 pitch = FUN_0044a548(frontZ);
+    f32 pitch = Asin(frontZ);
     return -((0.5f - aimY) * fov * 0.9f * 0.017453294f + pitch);
 }
 extern "C" {

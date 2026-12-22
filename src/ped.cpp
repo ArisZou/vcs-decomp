@@ -99,7 +99,7 @@ extern "C" {
     u64 FUN_002ee5c8(void* path, void* pos);
     void FUN_002155f0(CPed* ped, void* clump, s32* outGroup, s32* outAnim);
     void FUN_00215560(CPed* ped, void* clump, s32* outGroup, s32* outAnim);
-    void FUN_0018eb70(f32 time, CAnimBlendAssociation* assoc);
+    void CAnimBlendAssociation_SetCurrentTime(f32 time, CAnimBlendAssociation* assoc) __asm__("FUN_0018eb70");
     void FUN_001eedf0(u8* ped, s32 animGroup);
     s32 FUN_001f0c48(u8* ped);
     void FUN_001f0d68(u8* ped, void* target, u64 run, s32 force, s32 forceDead);
@@ -171,7 +171,7 @@ extern "C" {
     void FUN_003cc198(void* unk);
     void FUN_00186970(void* unk);
     void FUN_00219078(void* ped, s32 unk);
-    void FUN_00218750(void* ped);
+    void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void FUN_002188e0(void* ped, s32 unk);
     void FUN_002190c0(void* ped, s32 unk);
     s64 FUN_00443bc8(u32 a, s32 b);
@@ -229,7 +229,7 @@ extern s32 D_00487FFC;
 extern s16 D_004883AE;
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 D_0048A638;
-extern cBuoyancy D_006F3F20;
+extern cBuoyancy mod_Buoyancy __asm__("D_006F3F20");
 extern u32 D_00487504;
 extern u8 D_004AB848[4];
 extern u32 D_00486DBC;
@@ -349,7 +349,7 @@ void CPed::Construct(s32 pedType) {
     m_routeStartPoint = 0;
     m_routePointsPassed = 0;
     m_routeType = 0;
-    FUN_00218750(this);
+    ClearNextPathNode(this);
     FUN_002188e0(this, 0);
     m_nWaitMoveState = 0;
     m_nField784 = -1;
@@ -2460,7 +2460,7 @@ void CPed::UpdateSwimmingAnims() {
             newAssoc->m_fBlendDelta = blendDelta;
             f32 newTime = (assoc->m_fCurrentTime / assoc->m_pHierarchy->m_fTotalTime) *
                           newAssoc->m_pHierarchy->m_fTotalTime;
-            FUN_0018eb70(newTime, newAssoc);
+            CAnimBlendAssociation_SetCurrentTime(newTime, newAssoc);
             newAssoc->m_fSpeed = assoc->m_fSpeed;
             assoc->m_fBlendDelta = -8.0f;
             assoc->m_nFlags |= ASSOC_DELETEFADEDOUT | ASSOC_FADEOUTWHENDONE;
@@ -2469,7 +2469,7 @@ void CPed::UpdateSwimmingAnims() {
     }
     if ((m_nPedState == 0x3A || m_nPedState == 0x39) && m_bIsInWater) {
         CAnimBlendAssociation* newAssoc = FUN_00215868(1000.0f, this, clump, 0, 0x98);
-        FUN_0018eb70(newAssoc->m_pHierarchy->m_fTotalTime * 0.95f, newAssoc);
+        CAnimBlendAssociation_SetCurrentTime(newAssoc->m_pHierarchy->m_fTotalTime * 0.95f, newAssoc);
         newAssoc->m_fBlendAmount = 0.99f;
         newAssoc->m_fBlendDelta = 0.0001f;
         newAssoc->m_fSpeed = 0.0f;
@@ -2505,7 +2505,7 @@ void CPed::ProcessBuoyancy() {
 
     CVectorPad buoyPos;
     CVectorPad buoyForce;
-    if (FUN_00369450(m_fMass * height * 0.008f, &D_006F3F20, this,
+    if (FUN_00369450(m_fMass * height * 0.008f, &mod_Buoyancy, this,
                      &buoyPos, &buoyForce) == 0) {
         bool wasInWater = m_bIsInWater;
         m_bTouchingWater = false;
@@ -2615,7 +2615,7 @@ void CPed::ProcessBuoyancy() {
     f32 probeDy = probeY - pos.y;
     f32 probeDist = CVectorSqrt(probeDx * probeDx + probeDy * probeDy);
     if (probeDist != 0.0f) {
-        f32 angle = FUN_00449d60((waterZ - D_006F3F20.m_waterlevel) / probeDist);
+        f32 angle = FUN_00449d60((waterZ - mod_Buoyancy.m_waterlevel) / probeDist);
         f32 cosAngle = GameCos(angle);
         f32 sinAngle = GameSin(angle);
         f32 oldUpX = m_matrix.up.x;
@@ -2753,7 +2753,7 @@ void CPed::ProcessBuoyancy() {
     f32 speedFactor = 0.0f;
     f32 buoyancyRatio = buoyForce.z / m_fMass;
     if (ms_fTimeStep * 0.008f < buoyancyRatio ||
-        m_matrix.pos.z + 0.6f < D_006F3F20.m_waterlevel) {
+        m_matrix.pos.z + 0.6f < mod_Buoyancy.m_waterlevel) {
         speedFactor = PowF(0.9f, ms_fTimeStep);
         CVectorPad newSpeed;
         newSpeed.x = speedFactor * m_vecFrictionMoveSpeed.x;

@@ -19,7 +19,7 @@ extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u8 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern u32 D_004CD16C;
+extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
 extern CVehicle* D_004CD358;
 extern s32 D_004CD360;
 extern f32 D_004CD364;
@@ -55,7 +55,7 @@ extern u8 D_006F44D0[];
 
 void FUN_00181b78(void);
 s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
-void FUN_001943b8(void);
+void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
 void FUN_00198c78(s32);
 void FUN_00198d20(f32, void*);
 void FUN_00199a20(void);

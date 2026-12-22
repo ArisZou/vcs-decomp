@@ -16,7 +16,7 @@ extern "C" {
 
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
-    f32 FUN_0044a448(f32 x);
+    f32 Acos(f32 x) __asm__("FUN_0044a448");
     f32 FUN_0044a3c0(f32 x);
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     u32 FloatToInt(f32 x) __asm__("FUN_0030c984");
@@ -367,7 +367,7 @@ void FUN_0018ddc0(s16 topred, s16 topgreen, s16 topblue, s16 botred, s16 botgree
     if (c < -1.0f) {
         c = -1.0f;
     }
-    D_004CD2B8 = FUN_0044a448(c);
+    D_004CD2B8 = Acos(c);
     if (right.z < 0.0f) {
         D_004CD2B8 = -D_004CD2B8;
     }

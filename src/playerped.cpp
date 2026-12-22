@@ -30,7 +30,7 @@ extern "C" {
     extern s32 D_00486F70;
     extern u8 D_004AD778[];
     extern s32 D_004873F0;
-    extern f32 D_004CD168;
+    extern f32 ms_fTimeScale __asm__("D_004CD168");
     extern u8* D_0048A040;
     extern u8 D_006F50A8[];
 
@@ -149,7 +149,7 @@ extern "C" {
     extern u8 D_00481CD8;
 
     s32 FUN_0023ae08(void* ped);
-    void FUN_0018eb70(f32 time, void* assoc);
+    void CAnimBlendAssociation_SetCurrentTime(f32 time, void* assoc) __asm__("FUN_0018eb70");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_00210720(void* ped);
@@ -206,11 +206,11 @@ extern "C" {
     s32 FUN_00286928(void* pad);
     s32 FUN_00286a20(void* pad);
     void FUN_002962d8(void* out, void* cam, void* ped);
-    f32 FUN_0044a448(f32 x);
+    f32 Acos(f32 x) __asm__("FUN_0044a448");
     f32 FUN_003690e0(f32 angle);
     s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4) __asm__("FUN_001908c0");
     void DestroyRwMatrix(void* colPoint) __asm__("FUN_002c04c8");
-    void FUN_00201ef0(void* ped);
+    void CPed_ResetPedState(void* ped) __asm__("FUN_00201ef0");
     s32 FUN_002ceb08(void* weap);
     s32 FUN_001d25c0(void* ped, void* target);
     s32 FUN_001243d0(void* pedTypeMgr, void* weap);
@@ -273,7 +273,7 @@ extern "C" {
     void FUN_001eeeb8(void* ped);
     s32 FUN_003c4318(void* ped, void* target);
     void FUN_00205c20(void* ped, void* attacker, s32 time);
-    void FUN_00218750(void* ped);
+    void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_003bc778(void* ped);
     void FUN_00194858(f32 r, const CVectorPad* pos, s32 a, s16* outCount, s32 max, CEntity** outArr, s32 b, s32 c, s32 d);
@@ -287,7 +287,7 @@ extern "C" {
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_00238eb8(f32 dist, void* ped, f32* outPos, u8 idx);
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
-    s32 FUN_00255da8(void);
+    s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     s32 FUN_002b4590(u16 modelId);
     s32 FUN_002b4598(u16 modelId);
     s32 FUN_003ea040(void* veh);
@@ -1296,9 +1296,9 @@ void CPlayerPed::SetRealMoveAnim(void) {
         FUN_002159a8(this, m_pRwObject, 9));
 
     if (bResetWalkAnims) {
-        if (walkAssoc != NULL) FUN_0018eb70(0.0f, walkAssoc);
-        if (runAssoc != NULL) FUN_0018eb70(0.0f, runAssoc);
-        if (sprintAssoc != NULL) FUN_0018eb70(0.0f, sprintAssoc);
+        if (walkAssoc != NULL) CAnimBlendAssociation_SetCurrentTime(0.0f, walkAssoc);
+        if (runAssoc != NULL) CAnimBlendAssociation_SetCurrentTime(0.0f, runAssoc);
+        if (sprintAssoc != NULL) CAnimBlendAssociation_SetCurrentTime(0.0f, sprintAssoc);
         bResetWalkAnims = false;
     }
 
@@ -1425,8 +1425,8 @@ void CPlayerPed::SetRealMoveAnim(void) {
                 runStopAssoc->m_fBlendDelta = 0.0f;
                 runStopAssoc->m_fBlendAmount = 1.0f;
             }
-            if (walkAssoc != NULL) FUN_0018eb70(0.0f, walkAssoc);
-            if (runAssoc != NULL) FUN_0018eb70(0.0f, runAssoc);
+            if (walkAssoc != NULL) CAnimBlendAssociation_SetCurrentTime(0.0f, walkAssoc);
+            if (runAssoc != NULL) CAnimBlendAssociation_SetCurrentTime(0.0f, runAssoc);
             FUN_0018ed00(idleAssoc);
             CAnimBlendAssociation* tired = static_cast<CAnimBlendAssociation*>(
                 FUN_002159a8(this, m_pRwObject, 0xC));
@@ -2241,7 +2241,7 @@ void CPlayerPed::UpdateFreeAimDummy(CPad* pad) {
     } else {
         lx = 1.0f;
     }
-    f32 curPitch = FUN_0044a448(lz) * 57.295776f;
+    f32 curPitch = Acos(lz) * 57.295776f;
 
     if (lookY != 0.0f) {
         f32 dx = targetPos.x - camAimPos.x;
@@ -2260,7 +2260,7 @@ void CPlayerPed::UpdateFreeAimDummy(CPad* pad) {
         } else {
             nlx = 1.0f;
         }
-        f32 newPitch = FUN_0044a448(nlz) * 57.295776f;
+        f32 newPitch = Acos(nlz) * 57.295776f;
         if ((newPitch >= minPitch || newPitch > curPitch) && (newPitch <= maxPitch || newPitch < curPitch)) {
             targetPos = newPos;
             aimDummy->SetPosn(targetPos.x, targetPos.y, targetPos.z);
@@ -2327,7 +2327,7 @@ void CPlayerPed::UpdateFreeAimDummy(CPad* pad) {
             } else {
                 lx2 = 1.0f;
             }
-            f32 deg = FUN_0044a448(lz2) * 57.295776f;
+            f32 deg = Acos(lz2) * 57.295776f;
             if (deg >= 45.0f && deg <= 124.0f) {
                 aimDummy->SetPosn(colPoint.m_vecPosition.x,
                                   colPoint.m_vecPosition.y,
@@ -2397,7 +2397,7 @@ void CPlayerPed::UpdatePlayerTaskState(CPad* pad) {
                 }
                 if (m_nPedState == 0x11) {
                     hostInfo->SetPartner(this, NULL, 1);
-                    FUN_00201ef0(this);
+                    CPed_ResetPedState(this);
                 } else {
                     CPed* partner = reinterpret_cast<CPed*>(hostInfo->m_pTarget);
                     if (partner != NULL && partner->IsPed()) {
@@ -3287,7 +3287,7 @@ void CPlayerPed::KeepAreaAroundPlayerClear() {
         } else if (nearPed->m_objective == 0) {
             nearPed->SetFindPathAndFlee(this, 5000);
             nearPed->m_nPedFlags0 |= 0x40000000ULL;
-            FUN_00218750(nearPed);
+            ClearNextPathNode(nearPed);
             nearPed->SetMoveState(2);
         } else {
             if (nearState == 0x3B || nearState == 0x3D) {
@@ -3405,7 +3405,7 @@ extern "C" void FUN_00238038(void* ped) {
     u8* p = (u8*)ped;
     if ((*(u64*)(p + 0xCC8) & 0x80000000000ULL) && *(s32*)(p + 0xC88) != 0) {
         *(s32*)(p + 0xC88) = 0;
-        D_004CD168 = 1.0f;
+        ms_fTimeScale = 1.0f;
     }
 }
 #endif
@@ -3664,7 +3664,7 @@ void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
         if (nearPed == NULL || nearPed->m_objectiveTimer >= CTimer::m_snTimeInMilliseconds) {
             continue;
         }
-        if (FUN_00255da8() != 0) {
+        if (CTheScripts_IsPlayerOnAMission() != 0) {
             continue;
         }
         s16 modelIndex = nearPed->m_nModelIndex;
@@ -3904,7 +3904,7 @@ CVectorPad* CPlayerPed::CalculateFreeAimTarget(CVectorPad* out) {
             CVectorPad toTarget = target->m_matrix.pos - m_matrix.pos;
             toTarget.Normalise();
             f32 dot = DotProduct(forward, toTarget);
-            FUN_0044a448(dot);
+            Acos(dot);
 
             CMatrix invPedMat;
             invPedMat.right.x = m_matrix.right.x;

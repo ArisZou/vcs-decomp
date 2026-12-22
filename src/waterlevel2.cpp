@@ -281,7 +281,7 @@ extern "C" {
     extern f32* D_00488E0C;
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
-    extern f32 D_004CD13C;
+    extern f32 WetRoads __asm__("D_004CD13C");
     extern f32* D_004CD594;
     extern WaterNode* D_004CD5B8;
     extern f32 D_004CD5CC;
@@ -658,11 +658,11 @@ f32 CSurfaceTable_GetWetMultiplier(u8 surface) {
             break;
         case SURFACE_SAND:
         case SURFACE_SAND_BEACH:
-            return D_004CD13C * 0.5f + 1.0f;
+            return WetRoads * 0.5f + 1.0f;
         default:
             return 1.0f;
     }
-    return 1.0f - D_004CD13C * wetRoadsScale;
+    return 1.0f - WetRoads * wetRoadsScale;
 }
 
 // Logic-verified against ee-gcc2.95.3 (slti vs sltiu diff)

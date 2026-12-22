@@ -233,7 +233,7 @@ extern "C" {
     void FUN_00152908(void* autoVeh);
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void* ent, s32 flag) __asm__("FUN_0018fa50");
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void FUN_00195880(const CVector* minPt, const CVector* maxPt, s16* count, s32 maxCount, CEntity** out, s32 a, s32 b, s32 c);
     void FUN_00198e30(f32 minX, f32 minY, f32 maxX, f32 maxY);
     void* FUN_0019c200(void* mem, s32 mi, s32 createdBy);
@@ -254,7 +254,7 @@ extern "C" {
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0024a8c0(void* playerInfo, void* veh);
     void* FUN_0024ebc8(void* mem, s32 mi, s32 createdBy);
-    s32 FUN_00255da8(void);
+    s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     s32 FUN_0025cf90(void* veh);
     void FUN_0025d090(const char* key, s32 a, s32 time, s32 b);
     void FUN_0025d6c8(void);
@@ -1157,7 +1157,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
     }
 
     case GS_FULLYCLOSED:
-        if (FUN_00255da8()) {
+        if (CTheScripts_IsPlayerOnAMission()) {
             garage->m_pTarget = NULL;
             return;
         }
@@ -2309,7 +2309,7 @@ void CGarage_FindDoorsEntities(CGarage* garage) {
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     }
 

@@ -42,7 +42,7 @@ extern "C" {
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern u16 D_004CD2C4;
-    extern f32 D_004CD13C;
+    extern f32 WetRoads __asm__("D_004CD13C");
     extern f32 Rain __asm__("D_004CD144");
     extern f32 D_004CD2C8;
     extern f32 D_004CD14C;
@@ -248,15 +248,15 @@ void CWeather_Update(void) {
 
     if (D_004CD29E == 2 || D_004CD29E == 5) {
         if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
-            D_004CD13C = 1.0f;
+            WetRoads = 1.0f;
         } else {
-            D_004CD13C = 1.0f - D_004CD2F0;
+            WetRoads = 1.0f - D_004CD2F0;
         }
     } else {
         if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
-            D_004CD13C = D_004CD2F0;
+            WetRoads = D_004CD2F0;
         } else {
-            D_004CD13C = 0.0f;
+            WetRoads = 0.0f;
         }
     }
 
@@ -348,7 +348,7 @@ void CWeather_Update(void) {
     } else {
         D_004CD584 = 1.0f;
     }
-    if (D_004CD13C > D_004CD584) D_004CD584 = D_004CD13C;
+    if (WetRoads > D_004CD584) D_004CD584 = WetRoads;
     if (D_004CD14C > D_004CD584) D_004CD584 = D_004CD14C;
     if (Rain > D_004CD584) D_004CD584 = Rain;
     D_00711724 = D_00711720;

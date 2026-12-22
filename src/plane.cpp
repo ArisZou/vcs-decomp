@@ -125,7 +125,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 FUN_0044a0e0(f32);
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void FUN_0031a1e0(f32 r, void* out, void* pos, s32 a, s32 b);
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     void FUN_0013a0a0(void* self);
@@ -155,7 +155,7 @@ extern "C" {
     void FUN_00152a60(void* self);
     void FUN_00140b28(void* self);
     void FUN_003ef3b8(f32 radius, f32 zOff, void* self, s32 count);
-    f32 FUN_0044a548(f32 x);
+    f32 Asin(f32 x) __asm__("FUN_0044a548");
     f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     void DestroyRwMatrix(void* mat) __asm__("FUN_002c04c8");
     void FUN_003f2380(f32 angle, void* frame, s32 axis, s32 reset);
@@ -1208,7 +1208,7 @@ void CPlane::PreRender(void) {
                           + m_aWheelColPoints[i].m_vecNormal.y * m_matrix.up.y
                           + m_aWheelColPoints[i].m_vecNormal.z * m_matrix.up.z;
                     d = ClampPlaneControl(d, -1.0f, 1.0f);
-                    rot = -FUN_0044a548(d);
+                    rot = -Asin(d);
                 } else {
                     rot = m_aWheelSkid[i] * 0.95f;
                 }
@@ -1664,7 +1664,7 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
         if (D_00486468 < 0xFFFF) {
             D_00486468++;
         } else {
-            FUN_001943b8();
+            CWorld_ClearScanCodes();
             D_00486468 = 1;
         }
         colSphere.Set(15.0f, *outPos, 0, 0);

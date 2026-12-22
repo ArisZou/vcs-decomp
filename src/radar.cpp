@@ -183,7 +183,7 @@ void* FUN_0024a4d0(void);
 f32 FUN_0024a568(void);
 void* FUN_0024e878(void*);
 s32 FUN_0024e880(void*, u32);
-s32 FUN_00255da8(void);
+s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
 s32 FUN_002af118(void*);
 s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -235,7 +235,7 @@ f32 FUN_0044a008(f32);
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
 f32 FUN_0044a1e8(f32);
 f32 GameSin(f32) __asm__("FUN_0044a2d0");
-f32 FUN_0044a448(f32);
+f32 Acos(f32) __asm__("FUN_0044a448");
 f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
 void FormatString(void*, const char*, ...) __asm__("FUN_0045f378");
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
@@ -245,7 +245,7 @@ void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void FUN_00470fa8(void);
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
-void* FUN_00471788(void*, s32);
+void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
 void* CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
 void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
 
@@ -632,7 +632,7 @@ void FUN_001112b8(void) {
 void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
     u8* radarBase = reinterpret_cast<u8*>(radar);
     sRadarTrace* trace = &radar->m_RadarTrace[idx];
-    if (trace->m_eBlipType == 5 && FUN_00255da8() != 0) {
+    if (trace->m_eBlipType == 5 && CTheScripts_IsPlayerOnAMission() != 0) {
         return;
     }
     u32 col = CRadar_GetRadarTraceColour(radar, trace->m_nColor, static_cast<u32>(trace->m_bDim));
@@ -775,7 +775,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
 
     switch (trace->m_eBlipType) {
     case 2: {
-        CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, trace->m_nEntityHandle));
+        CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, trace->m_nEntityHandle));
         if (ped != NULL) {
             entity = ped->IsInVehicle() ? static_cast<CEntity*>(ped->m_pMyVehicle) : static_cast<CEntity*>(ped);
             isMissionEntity = (ped->CharCreatedBy == 2);
@@ -1309,7 +1309,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
             break;
         }
         case 2: {
-            CPed* ped = static_cast<CPed*>(FUN_00471788(ms_pPedPool, trace->m_nEntityHandle));
+            CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, trace->m_nEntityHandle));
             CEntity* entity = NULL;
             bool inVehicle = false;
             if (ped != NULL) {
@@ -1388,7 +1388,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
             break;
         }
         case 5:
-            if (FUN_00255da8() == 0 && (display == 3 || display == 1)) {
+            if (CTheScripts_IsPlayerOnAMission() == 0 && (display == 3 || display == 1)) {
                 u8 alpha = static_cast<u8>(static_cast<f32>(radar->m_nRadarAlpha) * 0.8941177f);
                 FUN_0016eb38(2.0f, 0.2f, markerId, 6, &trace->m_vecPos,
                              D_0049A808[0], D_0049A808[1], D_0049A808[2],
@@ -2033,7 +2033,7 @@ void CRadar_SetEntityHasBlip(CRadar* radar, s32 idx, u8 flag) {
             entity = static_cast<CEntity*>(CVehiclePool_GetAt(ms_pVehiclePool, trace->m_nEntityHandle));
             break;
         case 2:
-            entity = static_cast<CEntity*>(FUN_00471788(ms_pPedPool, trace->m_nEntityHandle));
+            entity = static_cast<CEntity*>(CPedPool_GetAt(ms_pPedPool, trace->m_nEntityHandle));
             break;
         case 3:
             entity = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, trace->m_nEntityHandle));
@@ -2055,7 +2055,7 @@ void FUN_00116a00(u8* radar, s32 idx, u8 flag) {
             ent = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, *(s32*)(trace + 0x288));
             break;
         case 2:
-            ent = (u8*)FUN_00471788(ms_pPedPool, *(s32*)(trace + 0x288));
+            ent = (u8*)CPedPool_GetAt(ms_pPedPool, *(s32*)(trace + 0x288));
             break;
         case 3:
             ent = (u8*)CObjectPool_GetAt(ms_pObjectPool, *(s32*)(trace + 0x288));
@@ -2662,7 +2662,7 @@ void FUN_00119918(u8* radar, f32 radius) {
             f32 pos[4];
             bool ok = false;
             if (type == 2) {
-                u8* ped = (u8*)FUN_00471788(ms_pPedPool, *(s32*)(trace + 0x288));
+                u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, *(s32*)(trace + 0x288));
                 if (ped != NULL) {
                     u8* ent = (IsPedInVehicle(ped) != 0) ? *(u8**)(ped + 0x480) : ped;
                     pos[0] = *(f32*)(ent + 0x30);
@@ -2701,7 +2701,7 @@ void FUN_00119918(u8* radar, f32 radius) {
                             out[0] *= inv;
                             out[1] *= inv;
                         }
-                        f32 ang = FUN_0044a448(-out[0]) + 3.1415927f;
+                        f32 ang = Acos(-out[0]) + 3.1415927f;
                         if (out[1] < 0.0f) {
                             ang = -ang;
                         }

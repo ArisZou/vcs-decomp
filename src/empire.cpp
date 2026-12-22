@@ -128,7 +128,7 @@ extern "C" {
 
     extern u8 D_00481CD8;
     extern f32 D_00481CE4;
-    f32 FUN_0044a448(f32 x);
+    f32 Acos(f32 x) __asm__("FUN_0044a448");
     void FUN_00404ce8(void* quat, void* axis, f32 angle);
     void FUN_00404be0(void* quat, void* vec);
 
@@ -1767,7 +1767,7 @@ void CCam::GetVectorsReadyForRW(void) {
         if (targetUp.z < 0.0f) {
             targetUp.z = -targetUp.z;
         }
-        f32 angle = FUN_0044a448(Up.x * targetUp.x + Up.y * targetUp.y + Up.z * targetUp.z);
+        f32 angle = Acos(Up.x * targetUp.x + Up.y * targetUp.y + Up.z * targetUp.z);
         if ((angle < 0.0f ? -angle : angle) >= maxAngle) {
             CVectorPad axis(
                 Up.y * targetUp.z - Up.z * targetUp.y,

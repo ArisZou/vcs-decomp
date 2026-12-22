@@ -43,7 +43,7 @@ struct CWeaponEntityFlags1E0 {
 
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u32 D_004CD16C;
+    extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern u8 PlayerInFocus __asm__("D_004CD128");
@@ -149,12 +149,12 @@ extern "C" {
     void FUN_001330d0(f32 dmg, void* obj, s32 a);
     void FUN_0021fb38(void* tgt, void* ped);
     void FUN_00167ed0(void* p1, void* p2, s32 wt, void* ent);
-    f32 FUN_0044a448(f32 x);
+    f32 Acos(f32 x) __asm__("FUN_0044a448");
     void FUN_00203a98(void* ped, u32 snd);
     void FUN_0012f2e0(void* ent, void* pos);
     s32 FUN_00178828(void* clump, s32 flag);
     void* FUN_00225148(f32 speed, void* mgr, void* clump, s32 group, s32 animId);
-    void FUN_0018eb70(s32 a, void* assoc);
+    void CAnimBlendAssociation_SetCurrentTime(s32 a, void* assoc) __asm__("FUN_0018eb70");
     s32 FUN_001d5878(void* ped1, void* ped2, s32* outFlag);
     void* FUN_00215928(void* ped, void* clump, s32 group, s32 animId);
     void FUN_00219ff8(void* ped);
@@ -1993,7 +1993,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     f32 ang = 3.1415927f;
                     if (dot > 0.35f) {
                         f32 clampedDot = dot < -1.0f ? -1.0f : (dot > 1.0f ? 1.0f : dot);
-                        ang = FUN_0044a448(clampedDot);
+                        ang = Acos(clampedDot);
                     }
                     if (ang <= 0.7853982f && (ang <= 0.2617994f || l2 / l1 >= 0.75f) && l2 / l1 >= 0.99f) {
                         shooterPed->m_shotTime = 0;
@@ -2083,7 +2083,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                         CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                             FUN_00225148(8.0f, gAnimManager, victim->m_pRwObject, 0, animId));
                         if (assoc != NULL) {
-                            FUN_0018eb70(0, assoc);
+                            CAnimBlendAssociation_SetCurrentTime(0, assoc);
                             assoc->m_nFlags = (assoc->m_nFlags & ~ASSOC_FADEOUTWHENDONE) | ASSOC_RUNNING;
                         }
                     }
@@ -2525,7 +2525,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                     f32 ang = 3.1415927f;
                     if (dot > 0.35f) {
                         f32 clampedDot = dot < -1.0f ? -1.0f : (dot > 1.0f ? 1.0f : dot);
-                        ang = FUN_0044a448(clampedDot);
+                        ang = Acos(clampedDot);
                     }
                     if (ang <= 0.7853982f &&
                         (ang <= 0.2617994f || l2 / l1 >= 0.75f) && l2 / l1 >= 0.99f) {
@@ -2571,7 +2571,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                         CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                             FUN_00225148(8.0f, gAnimManager, victimPed->m_pRwObject, 0, animId));
                         if (assoc != NULL) {
-                            FUN_0018eb70(0, assoc);
+                            CAnimBlendAssociation_SetCurrentTime(0, assoc);
                             assoc->m_nFlags = (assoc->m_nFlags & ~ASSOC_FADEOUTWHENDONE) | ASSOC_RUNNING;
                         }
                     }
@@ -4038,7 +4038,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
             }
         }
         u32 timePassed = weap->m_nTimer - (u32)D_0048A560[weaponType];
-        if (D_004CD16C < timePassed && timePassed <= m_snTimeInMilliseconds) {
+        if (m_snPreviousTimeInMilliseconds < timePassed && timePassed <= m_snTimeInMilliseconds) {
             PlayOneShot((f32)weaponType, 1.0f, &DMAudio, audioEntity, 0x38);
         }
         if (weap->m_nTimer < m_snTimeInMilliseconds) {
@@ -4055,7 +4055,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
         if ((weaponType == 0x17 || weaponType == 0x16 || weaponType == 0x15) &&
             audioEntity >= 0) {
             u32 timePassed = weap->m_nTimer - (u32)D_0048A560[weaponType];
-            if (D_004CD16C < timePassed && timePassed <= m_snTimeInMilliseconds) {
+            if (m_snPreviousTimeInMilliseconds < timePassed && timePassed <= m_snTimeInMilliseconds) {
                 PlayOneShot((f32)weaponType, 1.0f, &DMAudio, audioEntity, 0x38);
             }
         }

@@ -149,7 +149,7 @@ extern "C" {
     void FUN_0012c2d0(void);
     void FUN_002ef4c0(void*);
     void FUN_00228700(s32);
-    s32 FUN_00255da8(void);
+    s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     void FUN_00253f98(void*, void*, s32);
     void FUN_00289c20(void);
     void FUN_0025ba40(void);
@@ -447,7 +447,7 @@ s32 CGame::Initialise(const char* datFile) {
         D_004CD348 = m_snTimeInMilliseconds;
     }
     FUN_00228700(1000);
-    if (FUN_00255da8() != 0) {
+    if (CTheScripts_IsPlayerOnAMission() != 0) {
         for (u32* node = D_004CD3C4; node != NULL; node = reinterpret_cast<u32*>(*node)) {
             if (reinterpret_cast<u8*>(node)[0x20A] != 0) {
                 FUN_00253f98(D_0050C970, node, 1);
@@ -651,7 +651,7 @@ s32 FUN_003b9b60(const char* datFile) {
         D_004CD348 = m_snTimeInMilliseconds;
     }
     FUN_00228700(1000);
-    if (FUN_00255da8() != 0) {
+    if (CTheScripts_IsPlayerOnAMission() != 0) {
         for (u32* node = D_004CD3C4; node != NULL; node = (u32*)*node) {
             if (*((u8*)node + 0x20A) != 0) {
                 FUN_00253f98(D_0050C970, node, 1);

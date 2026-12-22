@@ -96,7 +96,7 @@ extern "C" {
     void FUN_001e9078(f32 size, s32 type, CVectorPad* pos, CVector* dir, CEntity* ent, u32* col, s32 rot, s32 a7, u8 a8);
     void FUN_0019b118(void);
     void FUN_0023e720(s32 state);
-    void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
@@ -969,7 +969,7 @@ u32 FUN_00130280(f32 x, f32 y, f32 z) {
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
     } else {
-        FUN_001943b8();
+        CWorld_ClearScanCodes();
         D_00486468 = 1;
     }
     for (s32 sy = startY; sy <= endY; sy++) {

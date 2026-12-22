@@ -47,7 +47,7 @@ extern "C" {
     void FUN_00133480(void);
     void FUN_002b0da8(void);
     void FUN_002472b0(void*);
-    void* FUN_00471788(CPool*, u32);
+    void* CPedPool_GetAt(CPool*, u32) __asm__("FUN_00471788");
     void FUN_004740b0(CPool*);
     void FUN_002881f0(void);
     void FUN_002fa430(void*, u32, s32);
@@ -132,7 +132,7 @@ extern "C" {
     s32 IsPedInControl(CEntity*) __asm__("FUN_001fd9e0");
     void FUN_002190c0(CEntity*, s32);
     void FUN_003271e8(CEntity*);
-    void FUN_00201ef0(CEntity*);
+    void CPed_ResetPedState(CEntity*) __asm__("FUN_00201ef0");
     void FUN_003bb4e0(CEntity*, s32);
     s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat, s32 ignoreCameraObjects = 0);
     s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32, s32 ignoreSomeObjects = 0, s32 ignoreCameraObjects = 0);
@@ -401,7 +401,7 @@ void CWorld_ShutDown(void) {
     } while (k >= 0);
 
     for (u32 idx = 0; idx < (u32)ms_pPedPool->m_nSize; idx++) {
-        CEntity* ped = static_cast<CEntity*>(FUN_00471788(ms_pPedPool, idx));
+        CEntity* ped = static_cast<CEntity*>(CPedPool_GetAt(ms_pPedPool, idx));
         if (ped != NULL) {
             CWorld_Remove(ped, 1);
             ped->DestroyEntity(3);
@@ -3151,7 +3151,7 @@ void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f3
                                 if (ped->m_nPedType == 6) {
                                     FUN_003271e8(ped);
                                 } else {
-                                    FUN_00201ef0(ped);
+                                    CPed_ResetPedState(ped);
                                 }
                                 FUN_003bb4e0(ped, 0);
                             }
