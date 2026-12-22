@@ -329,7 +329,7 @@ extern "C" {
     s32 COccluder_ProcessOneOccluder(CRadarNode* node, CLineListEntry* entry) __asm__("FUN_003fbfc8");
     bool COccluder_ProcessLineSegment(CRadarNode* node, s32 corner1, s32 corner2, CLineListEntry* entry) __asm__("FUN_003fc978");
     bool COccluder_NearCamera(CRadarNode* node) __asm__("FUN_003fce88");
-    s32 FUN_00400498(CPedAttractorManager* self, CPed* pPed);
+    s32 CPedAttractorManager_IsPedRegisteredWithAnyAttractor(CPedAttractorManager* self, CPed* pPed) __asm__("FUN_00400498");
     CPedAttractor* CPedAttractorManager_RegisterPed(CPed* pPed, C2dEffect* pEffect,
                                                     const CMatrix& matrix,
                                                     CPedAttractorVector* vec) __asm__("FUN_004005c8");
@@ -2444,12 +2444,21 @@ f32 FUN_003fee40(u32 p) {
 }
 #endif
 
+#ifdef NON_MATCHING
+f32 CPedAttractor_ComputeDeltaHeading(CPedAttractor* self) {
+    f32 maxDisp = self->m_fMaxHeadingDisplacement;
+    f32 randVal = FUN_004080b8();
+    f32 minDisp = -maxDisp;
+    return minDisp + (maxDisp - minDisp) * randVal;
+}
+#else
 f32 FUN_003fee78(u32 p) {
     f32 v = *(f32*)(p + 0x40);
     f32 r = FUN_004080b8();
     f32 f = -v;
     return f + (v - f) * r;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -2905,7 +2914,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffd40);
 CPedAttractor* CPedAttractorManager_RegisterPedWithAttractor(CPedAttractorManager* self, CPed* pPed,
                                                              C2dEffect* pEffect,
                                                              const CMatrix& matrix) {
-    if (pEffect->type != EFFECT_PED_ATTRACTOR || FUN_00400498(self, pPed) != 0) {
+    if (pEffect->type != EFFECT_PED_ATTRACTOR || CPedAttractorManager_IsPedRegisteredWithAnyAttractor(self, pPed) != 0) {
         return NULL;
     }
     switch (pEffect->pedattr.type) {
@@ -2933,7 +2942,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffdb0);
 s32 CPedAttractorManager_DeRegisterPed(CPedAttractorManager* self, CPed* pPed,
                                        CPedAttractor* pAttractor, s32 flag) {
     if (pAttractor == NULL || pAttractor->m_pEffect->type != EFFECT_PED_ATTRACTOR ||
-        FUN_00400498(self, pPed) == 0) {
+        CPedAttractorManager_IsPedRegisteredWithAnyAttractor(self, pPed) == 0) {
         return 0;
     }
     CPedAttractorVector* vec;
@@ -2969,7 +2978,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffee8);
 s32 CPedAttractorManager_BroadcastArrival(CPedAttractorManager* self, CPed* pPed,
                                           CPedAttractor* pAttractor) {
     if (pAttractor == NULL || pAttractor->m_pEffect->type != EFFECT_PED_ATTRACTOR ||
-        FUN_00400498(self, pPed) == 0) {
+        CPedAttractorManager_IsPedRegisteredWithAnyAttractor(self, pPed) == 0) {
         return 0;
     }
     switch (pAttractor->m_pEffect->pedattr.type) {
@@ -2997,7 +3006,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffff8);
 s32 CPedAttractorManager_BroadcastDeparture(CPedAttractorManager* self, CPed* pPed,
                                             CPedAttractor* pAttractor) {
     if (pAttractor == NULL || pAttractor->m_pEffect->type != EFFECT_PED_ATTRACTOR ||
-        FUN_00400498(self, pPed) == 0) {
+        CPedAttractorManager_IsPedRegisteredWithAnyAttractor(self, pPed) == 0) {
         return 0;
     }
     switch (pAttractor->m_pEffect->pedattr.type) {
@@ -3025,7 +3034,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400120);
 s32 CPedAttractorManager_IsAtHeadOfQueue(CPedAttractorManager* self, CPed* pPed,
                                          CPedAttractor* pAttractor) {
     if (pAttractor == NULL || pAttractor->m_pEffect->type != EFFECT_PED_ATTRACTOR ||
-        FUN_00400498(self, pPed) == 0) {
+        CPedAttractorManager_IsPedRegisteredWithAnyAttractor(self, pPed) == 0) {
         return 0;
     }
     switch (pAttractor->m_pEffect->pedattr.type) {
@@ -3053,7 +3062,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400248);
 s32 CPedAttractorManager_IsInQueue(CPedAttractorManager* self, CPed* pPed,
                                    CPedAttractor* pAttractor) {
     if (pAttractor == NULL || pAttractor->m_pEffect->type != EFFECT_PED_ATTRACTOR ||
-        FUN_00400498(self, pPed) == 0) {
+        CPedAttractorManager_IsPedRegisteredWithAnyAttractor(self, pPed) == 0) {
         return 0;
     }
     switch (pAttractor->m_pEffect->pedattr.type) {
@@ -3077,6 +3086,26 @@ s32 CPedAttractorManager_IsInQueue(CPedAttractorManager* self, CPed* pPed,
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400370);
 #endif
 
+#ifdef NON_MATCHING
+s32 CPedAttractorManager_IsPedRegisteredWithAnyAttractor(CPedAttractorManager* self, CPed* pPed) {
+    if (CPedAttractorManager_IsPedRegistered(pPed, &self->m_seatAttractors) != 0) {
+        return 1;
+    }
+    if (CPedAttractorManager_IsPedRegistered(pPed, &self->m_atmAttractors) != 0) {
+        return 1;
+    }
+    if (CPedAttractorManager_IsPedRegistered(pPed, &self->m_stopAttractors) != 0) {
+        return 1;
+    }
+    if (CPedAttractorManager_IsPedRegistered(pPed, &self->m_pizzaAttractors) != 0) {
+        return 1;
+    }
+    if (CPedAttractorManager_IsPedRegistered(pPed, &self->m_shelterAttractors) != 0) {
+        return 1;
+    }
+    return CPedAttractorManager_IsPedRegistered(pPed, &self->m_iceCreamAttractors) != 0;
+}
+#else
 s32 FUN_00400498(CPedAttractorManager* self, CPed* pPed) {
     if (CPedAttractorManager_IsPedRegistered(pPed, &self->m_seatAttractors) != 0) {
         return 1;
@@ -3095,6 +3124,7 @@ s32 FUN_00400498(CPedAttractorManager* self, CPed* pPed) {
     }
     return CPedAttractorManager_IsPedRegistered(pPed, &self->m_iceCreamAttractors) != 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -3547,8 +3577,14 @@ void CPedAtmAttractor_UpdatePedStateOnDeparture(CPedAttractor* self, CPed* pPed)
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004018e8);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void CPedAttractorManager_UnusedStub_00401940(void) __asm__("func_00401940");
+extern "C" void CPedAttractorManager_UnusedStub_00401940(void) {
+}
+#else
 extern "C" void func_00401940(void) {
 }
+#endif
 
 extern "C" void func_00401948(void) {
 }
