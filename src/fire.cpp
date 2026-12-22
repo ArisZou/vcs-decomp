@@ -65,7 +65,11 @@ extern "C" {
     CFireManager* FUN_002bd3d0(CFireManager* self);
     s32 FUN_002bd438(CFireManager* self);
     void CFireManager_Update(CFireManager* self) __asm__("FUN_002bd478");
+#ifdef NON_MATCHING
+    s32 CFireManager_IsAnyFireActive(CFireManager* self) __asm__("FUN_002bd4d8");
+#else
     s32 FUN_002bd4d8(CFireManager* self);
+#endif
     CFire* CFireManager_FindNearestFire(CFireManager* self, const CVector& vecPos, f32* pDistance, s32 bOnlyWithEntity) __asm__("FUN_002bd520");
     CFire* CFireManager_FindFurthestFire_NeverMindFireMen(CFireManager* self, const CVector& coords, f32 minRange, f32 maxRange) __asm__("FUN_002bd608");
     void CFireManager_StartFire(CFireManager* self, const CVectorPad& pos, f32 size, u8 propagation) __asm__("FUN_002bd6f0");
@@ -78,8 +82,13 @@ extern "C" {
     s32 CFireManager_StartScriptFire(CFireManager* self, const CVectorPad& pos, CEntity* target, f32 strength, u8 propagation) __asm__("FUN_002bee00");
     bool FUN_002bf020(CFireManager* self, s16 index);
     void FUN_002bf038(CFireManager* self, s16 index);
+#ifdef NON_MATCHING
+    void CFireManager_RemoveAllScriptFires(CFireManager* self) __asm__("FUN_002bf080");
+    void CFireManager_ExtinguishAllFires(CFireManager* self) __asm__("FUN_002bf0e0");
+#else
     void FUN_002bf080(CFireManager* self);
     void FUN_002bf0e0(CFireManager* self);
+#endif
     void FUN_002bf140(s32 a0, s32 a1);
     void FUN_002bf188();
     CRect* FUN_002bf1a8(CRect* r);
@@ -252,6 +261,16 @@ INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd478);
 #endif
 
 // 0x002bd4d8: CFireManager::IsAnyFireActive()
+#ifdef NON_MATCHING
+s32 CFireManager_IsAnyFireActive(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsOngoing && !self->m_aFires[i].m_bIsScriptFire && self->m_aFires[i].m_pEntity != NULL) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 extern "C" s32 FUN_002bd4d8(CFireManager* self) {
     for (s32 i = 0; i < 40; i++) {
         if (self->m_aFires[i].m_bIsOngoing && !self->m_aFires[i].m_bIsScriptFire && self->m_aFires[i].m_pEntity != NULL) {
@@ -260,6 +279,7 @@ extern "C" s32 FUN_002bd4d8(CFireManager* self) {
     }
     return 0;
 }
+#endif
 
 // 0x002bd520: CFireManager::FindNearestFire()
 #ifdef NON_MATCHING
@@ -876,6 +896,16 @@ extern "C" void FUN_002bf038(CFireManager* self, s16 index) {
 }
 
 // 0x002bf080: CFireManager::RemoveAllScriptFires()
+#ifdef NON_MATCHING
+void CFireManager_RemoveAllScriptFires(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsScriptFire) {
+            CFire_Extinguish(&self->m_aFires[i]);
+            self->m_aFires[i].m_bIsScriptFire = 0;
+        }
+    }
+}
+#else
 extern "C" void FUN_002bf080(CFireManager* self) {
     for (s32 i = 0; i < 40; i++) {
         if (self->m_aFires[i].m_bIsScriptFire) {
@@ -884,8 +914,18 @@ extern "C" void FUN_002bf080(CFireManager* self) {
         }
     }
 }
+#endif
 
 // 0x002bf0e0: CFireManager::ExtinguishAllFires()
+#ifdef NON_MATCHING
+void CFireManager_ExtinguishAllFires(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsOngoing) {
+            CFire_Extinguish(&self->m_aFires[i]);
+        }
+    }
+}
+#else
 extern "C" void FUN_002bf0e0(CFireManager* self) {
     for (s32 i = 0; i < 40; i++) {
         if (self->m_aFires[i].m_bIsOngoing) {
@@ -893,6 +933,7 @@ extern "C" void FUN_002bf0e0(CFireManager* self) {
         }
     }
 }
+#endif
 
 // 0x002bf140
 extern "C" void FUN_002bf140(s32 a0, s32 a1) {
