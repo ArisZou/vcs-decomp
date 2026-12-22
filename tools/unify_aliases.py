@@ -117,6 +117,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CWaterLevel_GetWaterLevel": ("FUN_0026ee50", ["GetWaterLevel"]),
     "CWorld_ProcessVerticalLine": ("FUN_001921a0", ["ProcessVerticalLine", "World_ProcessVerticalLineSimple"]),
     "QuitEnteringCar": ("FUN_003021c0", ["ClearPedEnterCarState"]),
+    # --- Batch 5 ---
+    "gUString": ("D_004FF3C8", []),
+    "gString": ("D_004FF1C8", []),
+    "m_snTimeInMillisecondsPauseMode": ("D_00488280", []),
+    "CCarCtrl_NumAmbulancesOnDuty": ("D_0048A980", []),
+    "CCarCtrl_NumFiretrucksOnDuty": ("D_0048A984", []),
+    "CVehiclePool_GetAt": ("FUN_004717d0", []),
+    "CObjectPool_GetAt": ("FUN_00471818", []),
+    "MenuPrefs_GetWidescreen": ("FUN_002af658", []),
+    "CAnimBlendAssociation_SetFinishCallback": ("FUN_0018ece8", []),
+    "PlayFrontEndSound": ("FUN_002fa808", []),
+    "MemMoveBytes": ("FUN_0045cebc", []),
+    "CPed_GiveWeapon": ("FUN_001ffe90", ["GiveWeapon"]),
+    "CPhysical_ApplyTurnForce": ("FUN_00347e78", ["ApplyTurnForce"]),
+    "Font_DrawRect": ("FUN_003f4050", []),
+    "UpdateRwFrame": ("FUN_003c3208", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "gMenuPrefs": ("D_0048F3D0", []),          # Tentative: verify FUN_002ae8c8 defaults
     # "MenuPrefs_Initialise": ("FUN_00470fa8", []),
