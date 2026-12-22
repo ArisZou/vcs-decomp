@@ -321,7 +321,7 @@ void FUN_004108c8(void* elem, s32 val);
 void FUN_004106b0(void* elem, s32 a, s32 b, void* c, void* d);
 void FUN_003ce1f8(void* page, void* str);
 void FUN_0017c408(void* obj, s64 a, s64 b);
-void FUN_00175198(s32 a, s32 b);
+void RwRenderStateSet(s32 a, s32 b) __asm__("FUN_00175198");
 s32 FUN_00277688(void* obj, s32 idx);
 void FUN_00474258(void* str);
 void FUN_00470f88(void* str);
@@ -1809,9 +1809,9 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
         CMenuManager_OpenPage(self, D_004BCBC0);
         for (s32 i = 0x59; i >= 0; i--) {
             FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
-            FUN_00175198(7, 2);
+            RwRenderStateSet(7, 2);
             CMenuManager_UpdatePage(self, D_004BCBC0);
-            FUN_00175198(7, 1);
+            RwRenderStateSet(7, 1);
             FUN_0021dad8(0);
         }
         s32 st = FUN_00277688(&D_00510480, 0);
@@ -1863,7 +1863,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
             D_0048A674 = 0;
         }
         FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
-        FUN_00175198(7, 2);
+        RwRenderStateSet(7, 2);
         if (D_004CD338 == 0 && D_004CD33C == 0 && D_00489F5C == 0) {
             if ((D_00489F64 == 0 || --D_00489F64 == 0) && pageName != NULL) {
                 CMenuManager_UpdatePage(self, pageName);
@@ -1888,7 +1888,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
             CMenuManager_SetWidgetSelected(self, D_004BCBD0, D_004BCBE0, 0);
             CMenuManager_UpdatePage(self, D_004BCBD0);
         }
-        FUN_00175198(7, 1);
+        RwRenderStateSet(7, 1);
         FUN_0021dad8(0);
     } while (D_004CD338 != 0 || D_004CD33C != 0 || D_00489F5C != 0 || (D_0048A674 != 1 && done == 0));
     FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);

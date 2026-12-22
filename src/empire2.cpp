@@ -269,7 +269,7 @@ extern "C" {
     u8* FUN_002e5710(u8* self);
 
     extern u8 D_004CD128;
-    extern s32 D_004CD104;
+    extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_004CD124;
     extern u32 D_004CD16C;
     extern CPlayerInfo D_004E4910[];
@@ -1518,13 +1518,13 @@ CEmpireAircraft* CEmpireAircraft::Construct(s32 modelIndex, u8 createdBy) {
     for (s32 i = 3; i >= 0; i--) {
         m_aSlotTimers[i] = 0;
     }
-    m_nLastHistoryUpdate = D_004CD104;
+    m_nLastHistoryUpdate = m_snTimeInMilliseconds;
     for (s32 i = 5; i >= 0; i--) {
         m_aTrackHistoryX[i] = 0.0f;
         m_aTrackHistoryY[i] = 0.0f;
     }
     m_nDeliveryTimer = 0;
-    m_nNextDropoffTime = D_004CD104;
+    m_nNextDropoffTime = m_snTimeInMilliseconds;
     m_nFlags268 |= 0x100000ULL;
     AutoPilot.m_nUnk219 = 10;
     m_nUnk850 = 0;
@@ -1642,7 +1642,7 @@ void CEmpireAircraft::ProcessControl() {
                 targetVel = m_vecFrictionMoveSpeed;
             }
 
-            s32 delta = D_004CD104 - m_nLastHistoryUpdate;
+            s32 delta = m_snTimeInMilliseconds - m_nLastHistoryUpdate;
             while (delta > 1000) {
                 delta -= 1000;
                 for (s32 k = 5; k > 0; k--) {
@@ -1681,12 +1681,12 @@ void CEmpireAircraft::ProcessControl() {
             f32 tdx = targetPos.x - interpX;
             f32 tdy = targetPos.y - interpY;
             if (closeness < 0.9f || tdx * tdx + tdy * tdy > 49.0f) {
-                m_nUnk2A4 = D_004CD104;
-                m_nDeliveryTimer = D_004CD104;
-            } else if ((u32)m_nNextDropoffTime < (u32)D_004CD104) {
+                m_nUnk2A4 = m_snTimeInMilliseconds;
+                m_nDeliveryTimer = m_snTimeInMilliseconds;
+            } else if ((u32)m_nNextDropoffTime < (u32)m_snTimeInMilliseconds) {
                 FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x71);
                 m_nNextDropoffTime =
-                    D_004CD104 + (s32)(CGeneral::GetRandomNumber() & 0xFFF) + 0x1194;
+                    m_snTimeInMilliseconds + (s32)(CGeneral::GetRandomNumber() & 0xFFF) + 0x1194;
             }
 
             if (bCanDeliver && driver != NULL && driver->m_fHealth > 0.0f) {
@@ -1720,24 +1720,24 @@ void CEmpireAircraft::ProcessControl() {
 
                 playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
                 if ((playerPed->m_nPedFlags3 & 0x1000000000000ULL) != 0) {
-                    m_nUnk2A4 = D_004CD104;
-                    m_nDeliveryTimer = D_004CD104;
+                    m_nUnk2A4 = m_snTimeInMilliseconds;
+                    m_nDeliveryTimer = m_snTimeInMilliseconds;
                 } else {
                     CVectorPad point = m_matrix * CVectorPad(0.0f, 3.5f, -1.0f);
                     point.pad = 0.0f;
 
                     s32 lastTime = m_nDeliveryTimer;
-                    if ((u32)(lastTime + threshold) < (u32)D_004CD104) {
+                    if ((u32)(lastTime + threshold) < (u32)m_snTimeInMilliseconds) {
                         if ((u32)(lastTime + threshold) >= (u32)D_004CD16C) {
                             if (CWorld::GetIsLineOfSightClear(&point, &targetPos, 1, 0, 0, 0, 0, 0) == 0) {
-                                m_nUnk2A4 = D_004CD104;
-                                m_nDeliveryTimer = D_004CD104;
+                                m_nUnk2A4 = m_snTimeInMilliseconds;
+                                m_nDeliveryTimer = m_snTimeInMilliseconds;
                             }
                             lastTime = m_nDeliveryTimer;
                         }
 
-                        if ((u32)(lastTime + threshold) < (u32)D_004CD104 &&
-                            m_nUnk2A4 < (u32)D_004CD104) {
+                        if ((u32)(lastTime + threshold) < (u32)m_snTimeInMilliseconds &&
+                            m_nUnk2A4 < (u32)m_snTimeInMilliseconds) {
                             CVectorPad spawnPos = targetPos;
                             spawnPos.x += (f32)((s32)(CGeneral::GetRandomNumber() & 0xFF) - 0x80) * 0.02f;
                             spawnPos.y += (f32)((s32)(CGeneral::GetRandomNumber() & 0xFF) - 0x80) * 0.02f;
@@ -1767,9 +1767,9 @@ void CEmpireAircraft::ProcessControl() {
                             FUN_002ce4a0(&p1, &p2, 0x14);
                             FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x37);
                             if (FUN_004080b8() < D_00488198) {
-                                m_nUnk2A4 = D_004CD104 + 400;
+                                m_nUnk2A4 = m_snTimeInMilliseconds + 400;
                             } else {
-                                m_nUnk2A4 = D_004CD104 + 0x96;
+                                m_nUnk2A4 = m_snTimeInMilliseconds + 0x96;
                             }
                         }
                     }
@@ -2141,7 +2141,7 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
 
         u8* pad = FUN_002852a8(0);
         if (FUN_00285f20(pad) != 0 &&
-            static_cast<u32>(self->m_nGunFiringTime + 0x5A) < static_cast<u32>(D_004CD104)) {
+            static_cast<u32>(self->m_nGunFiringTime + 0x5A) < static_cast<u32>(m_snTimeInMilliseconds)) {
             CWeapon weapon;
             FUN_002c0ce8(&weapon, 0x1C, 5000);
 
@@ -2155,7 +2155,7 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
                 dir.y = 0.1f;
                 FUN_002c5ab0(0.1f, self, &pos, &dir);
                 FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0x37);
-                self->m_nGunFiringTime = static_cast<u32>(D_004CD104);
+                self->m_nGunFiringTime = static_cast<u32>(m_snTimeInMilliseconds);
             }
         }
     }
@@ -2177,7 +2177,7 @@ s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
 
         u8* pad = FUN_002852a8(0);
         if (FUN_00285f40(pad) != 0 &&
-            static_cast<u32>(self->m_nGunFiringTime + 350) < static_cast<u32>(D_004CD104)) {
+            static_cast<u32>(self->m_nGunFiringTime + 350) < static_cast<u32>(m_snTimeInMilliseconds)) {
             CWeapon weapon;
             FUN_002c0ce8(&weapon, 0x20, 100);
 
@@ -2201,7 +2201,7 @@ s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
         if (FUN_00285fa0(pad) == 0) {
             return 0;
         }
-        if (static_cast<u32>(self->m_nGunFiringTime + 60) >= static_cast<u32>(D_004CD104)) {
+        if (static_cast<u32>(self->m_nGunFiringTime + 60) >= static_cast<u32>(m_snTimeInMilliseconds)) {
             return 0;
         }
 
@@ -2225,7 +2225,7 @@ s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
         if (FUN_00285f20(pad) == 0) {
             return 0;
         }
-        if (static_cast<u32>(self->m_nGunFiringTime + 40) >= static_cast<u32>(D_004CD104)) {
+        if (static_cast<u32>(self->m_nGunFiringTime + 40) >= static_cast<u32>(m_snTimeInMilliseconds)) {
             return 0;
         }
 
@@ -2242,7 +2242,7 @@ s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
     FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0x37);
 
 fireDone:
-    self->m_nGunFiringTime = static_cast<u32>(D_004CD104);
+    self->m_nGunFiringTime = static_cast<u32>(m_snTimeInMilliseconds);
     return 1;
 }
 #else
@@ -2422,7 +2422,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e8aa0);
 void CEmpireAircraft::Render() {
     CVehicleModelInfo* modelInfo =
         reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
-    m_nSetPieceExtendedRangeTime = static_cast<u32>(D_004CD104 + 3000);
+    m_nSetPieceExtendedRangeTime = static_cast<u32>(m_snTimeInMilliseconds + 3000);
     modelInfo->SetVehicleColour(m_aColIndices1, m_aColIndices2);
 
     f32 speed = m_aWheelSkidUnk[1];
@@ -2557,8 +2557,8 @@ void UpdateEmpireAircraft(void) {
     for (s32 delay = 3; delay >= 0; delay--) {
     }
 
-    if (FUN_003cba78(0x105) != 0 && D_004CD560 < D_004CD104) {
-        D_004CD560 = D_004CD104 + 15000;
+    if (FUN_003cba78(0x105) != 0 && D_004CD560 < m_snTimeInMilliseconds) {
+        D_004CD560 = m_snTimeInMilliseconds + 15000;
         if (activeCount < maxActive) {
             player = reinterpret_cast<CPed*>(FUN_0024a430());
             CEmpireAircraft* aircraft = CreateEmpireAircraft(player, 0);
@@ -3004,7 +3004,7 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
 
     m_nEntityStatus = STATUS_WRECKED;
     m_bFlag21 = 1;
-    m_nTimeOfDeath = static_cast<u32>(D_004CD104);
+    m_nTimeOfDeath = static_cast<u32>(m_snTimeInMilliseconds);
     m_damageManager.FuckCarCompletely();
 
     if (static_cast<u16>(m_nModelIndex + 0x3CC) >= 2) {
@@ -3183,7 +3183,7 @@ s32 CheckProjectileHitEmpireAircraft(const CVectorPad* pos, const CVectorPad* ve
             f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
             aircraft->m_fPlaneSteer = sign * 0.1f - 0.05f;
             aircraft->m_nFlags820 = (aircraft->m_nFlags820 & ~0xFFu) | 3u;
-            aircraft->m_nUnk8AC = D_004CD104 + 10000;
+            aircraft->m_nUnk8AC = m_snTimeInMilliseconds + 10000;
         }
     }
 
@@ -4982,7 +4982,7 @@ void CompleteEmpireBuildingEntry(CAnimBlendAssociation* assoc, void* entryData) 
     }
 
     D_00520624 = 1;
-    D_00520620 = D_004CD104 + (s32)totalDelay;
+    D_00520620 = m_snTimeInMilliseconds + (s32)totalDelay;
     D_0052062C = 0;
     D_00520628 = entry;
 
@@ -4990,7 +4990,7 @@ void CompleteEmpireBuildingEntry(CAnimBlendAssociation* assoc, void* entryData) 
         entry->m_nState = 7;
     } else {
         entry->m_nState = 8;
-        entry->m_nStateTime = D_004CD104;
+        entry->m_nStateTime = m_snTimeInMilliseconds;
     }
 
     D_00520630->SetMoveState(1);
@@ -5155,7 +5155,7 @@ void UpdateEmpireMap(EmpireMap* map) {
     u32 playerIdx = D_004CD128;
     CPlayerInfo* playerInfo = &D_004E4910[playerIdx];
 
-    if (D_00520624 != 0 && D_00520620 < D_004CD104) {
+    if (D_00520624 != 0 && D_00520620 < m_snTimeInMilliseconds) {
         playerInfo->MakePlayerSafe(false);
         FUN_0037c800(D_006F44D0);
         D_00520624 = 0;
@@ -5210,7 +5210,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                 u32 blink = 0;
                 u32 sndBlink = 0;
                 if (D_0052062C == 0) {
-                    blink = (D_004CD104 / 0x758) & 1;
+                    blink = (m_snTimeInMilliseconds / 0x758) & 1;
                     sndBlink = (D_004CD16C / 0x758) & 1;
                 }
                 CBuilding* building = entry->m_pBuilding;
@@ -5263,14 +5263,14 @@ void UpdateEmpireMap(EmpireMap* map) {
                 break;
             }
             case 8:
-                if (D_004CD104 - entry->m_nStateTime > 60000) {
+                if (m_snTimeInMilliseconds - entry->m_nStateTime > 60000) {
                     entry->m_nState = 6;
                 }
                 break;
             case 9: {
                 u32 sndBlink = (D_004CD16C / 0x758) & 1;
                 CBuilding* building = entry->m_pBuilding;
-                if (((D_004CD104 / 0x758) & 1) == 0) {
+                if (((m_snTimeInMilliseconds / 0x758) & 1) == 0) {
                     building->m_matrix.at.z = 1.0f;
                 } else {
                     u32 r = FUN_00408058();

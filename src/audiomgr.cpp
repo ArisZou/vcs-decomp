@@ -14,7 +14,7 @@ extern "C" {
     extern f32 D_004883B8;
     extern u32 D_00486518;
     extern u32 D_0048A038;
-    extern s32 D_004CD104;
+    extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_004CD10C;
     extern s32 D_004CD124;
     extern u8 D_004CD138;

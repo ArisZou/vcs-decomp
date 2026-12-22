@@ -58,7 +58,7 @@ extern s32 D_0051D7D0[];
 extern u8 D_004C8C00[];
 extern s32 D_00718900[];
 extern u32 D_00718908[];
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_004CD110;
 extern u32 D_004CD124;
 extern u32 D_004CD16C;
@@ -396,7 +396,7 @@ void CCarCtrl_GenerateRandomCars(void) {
             }
         }
     }
-    if ((D_004CD104 & 0xFFFFF000) != (D_004CD16C & 0xFFFFF000)) {
+    if ((m_snTimeInMilliseconds & 0xFFFFF000) != (D_004CD16C & 0xFFFFF000)) {
         FUN_0043be00();
     }
 }
@@ -826,7 +826,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         vehicle->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
         FUN_002d1bc0(reinterpret_cast<u8*>(&vehicle->AutoPilot), &node1, &node2, veh, 0);
         CVector initSpd;
-        FUN_002d16a8((f32)(D_004CD104 - vehicle->AutoPilot.m_nTimeEnteredCurve) /
+        FUN_002d16a8((f32)(m_snTimeInMilliseconds - vehicle->AutoPilot.m_nTimeEnteredCurve) /
                          (f32)vehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve,
                      reinterpret_cast<u8*>(&vehicle->AutoPilot),
                      reinterpret_cast<CVectorPad*>(&spawnPos), &initSpd);
@@ -878,7 +878,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             FUN_003c61e0(veh, &hitNorm);
         }
         FUN_002d1bc0(reinterpret_cast<u8*>(&vehicle->AutoPilot), &node1, &node2, veh, 0);
-        FUN_002d16a8((f32)(D_004CD104 - vehicle->AutoPilot.m_nTimeEnteredCurve) /
+        FUN_002d16a8((f32)(m_snTimeInMilliseconds - vehicle->AutoPilot.m_nTimeEnteredCurve) /
                          (f32)vehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve,
                      reinterpret_cast<u8*>(&vehicle->AutoPilot),
                      reinterpret_cast<CVectorPad*>(&spawnPos), &initSpd);
@@ -985,7 +985,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             vehicle->AutoPilot.m_nCruiseSpeed += 10;
         }
         if (rating == 13 || rating == 24) {
-            D_0048A990 = D_004CD104;
+            D_0048A990 = m_snTimeInMilliseconds;
         }
         if (vehicle->m_nModelIndex == -1000) {
             vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
@@ -1181,7 +1181,7 @@ s32 FUN_00432bb0(s32 rating) {
 s32 CCarCtrl_ChoosePoliceCarModel(void) {
     CPed* playerPed = FUN_0024a430();
     if (FUN_003aada0(playerPed->GetWanted()) != 0 &&
-        D_0048A9B0 + 120000U < D_004CD104 &&
+        D_0048A9B0 + 120000U < m_snTimeInMilliseconds &&
         FUN_003cba78(0xCC) != 0 &&
         D_0048A9AC < 4 && D_0048A9AC >= 0 &&
         FUN_003cba78(0x75) != 0 && FUN_003cba78(0x76) != 0) {
@@ -1393,7 +1393,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
             veh->m_nModelIndex != 0xE3 &&
             veh->m_nModelIndex != 0xC2 &&
             (veh->m_nFlags268 & 0x20ULL) == 0 &&
-            veh->m_nSetPieceExtendedRangeTime <= D_004CD104) {
+            veh->m_nSetPieceExtendedRangeTime <= m_snTimeInMilliseconds) {
             maxDist = 60.0f;
         } else {
             maxDist = TheCamera.GenerationDistMultiplier * 160.0f;
@@ -1423,8 +1423,8 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
          (status == STATUS_PHYSICS &&
           (drivingStyle == DRIVINGSTYLE_STOP_FOR_CARS ||
            drivingStyle == DRIVINGSTYLE_STOP_FOR_CARS_IGNORE_LIGHTS))) &&
-        D_004CD104 - veh->AutoPilot.m_nTimeToStartMission >= 5001 &&
-        veh->m_nSetPieceExtendedRangeTime < D_004CD104 &&
+        m_snTimeInMilliseconds - veh->AutoPilot.m_nTimeToStartMission >= 5001 &&
+        veh->m_nSetPieceExtendedRangeTime < m_snTimeInMilliseconds &&
         FUN_003c4318(veh) == 0) {
         f32 vx = veh->m_matrix.pos.x - px;
         f32 vy = veh->m_matrix.pos.y - py;
@@ -1444,8 +1444,8 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
     }
     if (status == STATUS_WRECKED &&
         veh->m_nTimeOfDeath != 0 &&
-        veh->m_nTimeOfDeath + 60000U < D_004CD104 &&
-        veh->m_nSetPieceExtendedRangeTime < D_004CD104 &&
+        veh->m_nTimeOfDeath + 60000U < m_snTimeInMilliseconds &&
+        veh->m_nSetPieceExtendedRangeTime < m_snTimeInMilliseconds &&
         FUN_003c4318(veh) == 0) {
         CVectorPad pos = veh->m_matrix.pos;
         f32 vx = pos.x - px;
@@ -1494,13 +1494,13 @@ void CCarCtrl_UpdateCarOnRails(CVehicle* veh, bool bInit) {
         zero.z = 0.0f;
         FUN_003562c0(reinterpret_cast<u8*>(veh), &zero);
         FUN_002d1230(0.0f, reinterpret_cast<u8*>(ap));
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
-            ap->m_nAntiReverseTimer = D_004CD104;
-            ap->m_nTimeToStartMission = D_004CD104;
+            ap->m_nAntiReverseTimer = m_snTimeInMilliseconds;
+            ap->m_nTimeToStartMission = m_snTimeInMilliseconds;
         }
     } else {
-        if ((f32)(ap->m_nTimeEnteredCurve + ap->m_nTimeToSpendOnCurrentCurve) <= FUN_00443ae8(D_004CD104)) {
+        if ((f32)(ap->m_nTimeEnteredCurve + ap->m_nTimeToSpendOnCurrentCurve) <= FUN_00443ae8(m_snTimeInMilliseconds)) {
             CCarCtrl_PickNextNodeAccordingStrategy(veh, 2, 1, 0);
         }
         ap->m_fPositionAlongCurrentCurve = FUN_0047fc60(ap);
@@ -1508,7 +1508,7 @@ void CCarCtrl_UpdateCarOnRails(CVehicle* veh, bool bInit) {
         if (veh->m_nEntityStatus != STATUS_PHYSICS) {
             CVectorPad targetPos;
             CVector speed;
-            FUN_002d16a8((f32)(s32)(D_004CD104 - ap->m_nTimeEnteredCurve) /
+            FUN_002d16a8((f32)(s32)(m_snTimeInMilliseconds - ap->m_nTimeEnteredCurve) /
                              (f32)ap->m_nTimeToSpendOnCurrentCurve,
                          reinterpret_cast<u8*>(ap), &targetPos, &speed);
             targetPos.pad = 15.0f;
@@ -1742,7 +1742,7 @@ void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
                                            FUN_001fd9e0(reinterpret_cast<u8*>(ped)) != 0 &&
                                            ped->m_fMoveSpeed < 1.0f &&
                                            !ped->bIsLooking &&
-                                           ped->m_lookTimer < D_004CD104) {
+                                           ped->m_lookTimer < m_snTimeInMilliseconds) {
                                     FUN_00237ff8(reinterpret_cast<u8*>(ped), 0);
                                     FUN_001f0d68(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 1, 0, 0);
                                     FUN_00203a70(reinterpret_cast<u8*>(ped), 0x5DC);
@@ -1769,7 +1769,7 @@ void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
                                     veh->AutoPilot.m_nFlags |= 0x20000ULL;
                                     if (distInFront < 2.0f) {
                                         veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
-                                        veh->AutoPilot.m_nTimeTempAction = D_004CD104 + 3000;
+                                        veh->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 3000;
                                     }
                                 }
                             }
@@ -1857,8 +1857,8 @@ void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, 
         }
         if (t >= 0.0f && t < 0.5f &&
             other->IsVehicle() &&
-            D_004CD104 - veh->AutoPilot.m_nTimeToStartMission > 15000 &&
-            D_004CD104 - other->AutoPilot.m_nTimeToStartMission > 15000) {
+            m_snTimeInMilliseconds - veh->AutoPilot.m_nTimeToStartMission > 15000 &&
+            m_snTimeInMilliseconds - other->AutoPilot.m_nTimeToStartMission > 15000) {
             f32 dot = veh->m_matrix.up.x * other->m_matrix.up.x +
                       veh->m_matrix.up.y * other->m_matrix.up.y;
             if (reinterpret_cast<u8*>(other) != FUN_0024a2d0() && dot < -0.5f && veh < other) {
@@ -1871,7 +1871,7 @@ void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, 
                     FUN_0043b558(reinterpret_cast<u8*>(veh));
                 }
                 veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-                veh->AutoPilot.m_nTimeTempAction = D_004CD104 + 1000;
+                veh->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 1000;
             }
         }
     }
@@ -2898,10 +2898,10 @@ void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) {
     switch (ap->m_nTempAction) {
     case TEMPACT_WAIT:
         brake = 0.2f;
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
-            ap->m_nAntiReverseTimer = D_004CD104;
-            ap->m_nTimeToStartMission = D_004CD104;
+            ap->m_nAntiReverseTimer = m_snTimeInMilliseconds;
+            ap->m_nTimeToStartMission = m_snTimeInMilliseconds;
         }
         break;
     case TEMPACT_REVERSE: {
@@ -2918,7 +2918,7 @@ void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) {
             accel = -0.5f;
             brake = 0.0f;
         }
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
             if (vehicle->m_nVehicleCreatedBy == MISSION_VEHICLE &&
                 ap->m_nDrivingStyle != 0) {
@@ -2930,40 +2930,40 @@ void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) {
     case TEMPACT_HANDBRAKETURNLEFT:
         swerve = 1.0f;
         handbrake = 1;
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
         }
         break;
     case TEMPACT_HANDBRAKETURNRIGHT:
         swerve = -1.0f;
         handbrake = 1;
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
         }
         break;
     case TEMPACT_HANDBRAKESTRAIGHT:
         handbrake = 1;
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
         }
         break;
     case TEMPACT_TURNLEFT:
         swerve = 1.0f;
         accel = 1.0f;
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
         }
         break;
     case TEMPACT_TURNRIGHT:
         swerve = -1.0f;
         accel = 1.0f;
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
         }
         break;
     case TEMPACT_GOFORWARD:
         accel = 0.5f;
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
         }
         break;
@@ -2971,10 +2971,10 @@ void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) {
     case TEMPACT_SWERVERIGHT:
         swerve = (ap->m_nTempAction == TEMPACT_SWERVERIGHT) ? 0.15f : -0.15f;
         brake = 0.001f;
-        if (ap->m_nTimeTempAction - 1000 < D_004CD104) {
+        if (ap->m_nTimeTempAction - 1000 < m_snTimeInMilliseconds) {
             swerve = -swerve;
         }
-        if (ap->m_nTimeTempAction < D_004CD104) {
+        if (ap->m_nTimeTempAction < m_snTimeInMilliseconds) {
             ap->m_nTempAction = TEMPACT_NONE;
         }
         break;
@@ -3063,7 +3063,7 @@ void CCarCtrl_SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, f32* pSwerve,
                 if (sqrtf(dx * dx + dy * dy) < sqrtf(dvx * dvx + dvy * dvy + dvz * dvz) * 12.0f + 2.0f &&
                     ap->m_nTempAction == TEMPACT_NONE) {
                     ap->m_nTempAction = ((vehicle->m_nRandomSeed & 2) != 0) ? TEMPACT_TURNLEFT : TEMPACT_TURNRIGHT;
-                    ap->m_nTimeTempAction = D_004CD104 + 250;
+                    ap->m_nTimeTempAction = m_snTimeInMilliseconds + 250;
                 }
             }
         }
@@ -3773,7 +3773,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
     vehicle->m_matrix.pos.y += newSpd.y * D_004CD110;
 
     f32 targetZ = vehicle->AutoPilot.m_vecDestinationCoors.z;
-    if ((D_004CD104 & 0x800) != 0) {
+    if ((m_snTimeInMilliseconds & 0x800) != 0) {
         targetZ += 2.0f;
     }
     f32 reqVz = (targetZ - vehicle->m_matrix.pos.z) * 0.01f;
@@ -3959,14 +3959,14 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043ad78);
 void CCarCtrl_RegisterVehicleOfInterest(CVehicle* pVehicle) {
     for (s32 i = 0; i < 2; i++) {
         if (apCarsToKeep[i] == pVehicle) {
-            aCarsToKeepTime[i] = D_004CD104;
+            aCarsToKeepTime[i] = m_snTimeInMilliseconds;
             return;
         }
     }
     for (s32 i = 0; i < 2; i++) {
         if (apCarsToKeep[i] == NULL) {
             apCarsToKeep[i] = pVehicle;
-            aCarsToKeepTime[i] = D_004CD104;
+            aCarsToKeepTime[i] = m_snTimeInMilliseconds;
             return;
         }
     }
@@ -3979,7 +3979,7 @@ void CCarCtrl_RegisterVehicleOfInterest(CVehicle* pVehicle) {
         }
     }
     apCarsToKeep[oldestIdx] = pVehicle;
-    aCarsToKeepTime[oldestIdx] = D_004CD104;
+    aCarsToKeepTime[oldestIdx] = m_snTimeInMilliseconds;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b370);
@@ -4046,16 +4046,16 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", func_0043B550);
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* pVehicle) {
     pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
     pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-    pVehicle->AutoPilot.m_nAntiReverseTimer = D_004CD104;
-    pVehicle->AutoPilot.m_nTimeToStartMission = D_004CD104;
+    pVehicle->AutoPilot.m_nAntiReverseTimer = m_snTimeInMilliseconds;
+    pVehicle->AutoPilot.m_nTimeToStartMission = m_snTimeInMilliseconds;
 }
 #else
 void FUN_0043b558(u8* veh) {
     u8* ap = veh + 0x180;
     *(u8*)(ap + 0x95) = 1;
     *(u8*)(ap + 0x96) = 0;
-    *(u32*)(ap + 0x78) = D_004CD104;
-    *(u32*)(ap + 0x7C) = D_004CD104;
+    *(u32*)(ap + 0x78) = m_snTimeInMilliseconds;
+    *(u32*)(ap + 0x7C) = m_snTimeInMilliseconds;
 }
 #endif
 
@@ -4259,13 +4259,13 @@ void CCarCtrl_GenerateEmergencyServicesCar(void) {
                 CAccident* pAccident = CAccidentManager_FindNearestAccident(D_00716600, &pos, &dist);
                 if (pAccident != NULL &&
                     CCarCtrl_CountCarsOfType(0xE3) < 2 &&
-                    D_0048A988 + 30000 < D_004CD104) {
+                    D_0048A988 + 30000 < m_snTimeInMilliseconds) {
                     CStreaming_RequestModel(0xE3, 4, D_004C8C00);
                     CStreaming_RequestModel(12, 1, D_004C8C00);
                     if (CStreaming_HasModelLoaded(0xE3) != 0 && CStreaming_HasModelLoaded(12) != 0) {
                         CVectorPad targetPos = pAccident->m_pVictim->m_matrix.pos;
                         if (CCarCtrl_GenerateOneEmergencyServicesCar(0xE3, &targetPos) != 0) {
-                            D_0048A988 = D_004CD104;
+                            D_0048A988 = m_snTimeInMilliseconds;
                         }
                     }
                 }
@@ -4285,14 +4285,14 @@ void CCarCtrl_GenerateEmergencyServicesCar(void) {
                 f32 dist = 30.0f;
                 CFire* pFire = CFireManager_FindNearestFire(D_0051D7D0, &pos, &dist, 1);
                 if (pFire != NULL &&
-                    D_0048A98C + 35000 < D_004CD104 &&
+                    D_0048A98C + 35000 < m_snTimeInMilliseconds &&
                     CCarCtrl_CountCarsOfType(0xC2) < 2) {
                     CStreaming_RequestModel(0xC2, 4, D_004C8C00);
                     CStreaming_RequestModel(13, 1, D_004C8C00);
                     if (CStreaming_HasModelLoaded(0xC2) != 0 && CStreaming_HasModelLoaded(13) != 0) {
                         CVectorPad targetPos = pFire->m_vecPos;
                         if (CCarCtrl_GenerateOneEmergencyServicesCar(0xC2, &targetPos) != 0) {
-                            D_0048A98C = D_004CD104;
+                            D_0048A98C = m_snTimeInMilliseconds;
                         }
                     }
                 }

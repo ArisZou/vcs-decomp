@@ -49,7 +49,7 @@ extern "C" {
     extern f32 D_004CD434;
     extern s32 D_004CD148;
     extern f32 D_004CD13C;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 
     void FUN_003a5b40();
     s32 FUN_003a5830(const char* name);
@@ -369,49 +369,49 @@ extern "C" void FUN_0027e430(CEntity* self) {
             }
             break;
         case 2:
-            if ((self->m_nRandomSeed ^ D_004CD104) & 0x60) {
+            if ((self->m_nRandomSeed ^ m_snTimeInMilliseconds) & 0x60) {
                 lightOn = true;
             } else {
                 lightFlickering = true;
             }
-            if ((self->m_nRandomSeed ^ (D_004CD104 >> 11)) & 3) {
+            if ((self->m_nRandomSeed ^ (m_snTimeInMilliseconds >> 11)) & 3) {
                 lightOn = true;
             }
             break;
         case 3:
             if (D_004CD148 > 18 || D_004CD148 < 7 || D_004CD13C > 0.5f) {
-                if ((self->m_nRandomSeed ^ D_004CD104) & 0x60) {
+                if ((self->m_nRandomSeed ^ m_snTimeInMilliseconds) & 0x60) {
                     lightOn = true;
                 } else {
                     lightFlickering = true;
                 }
-                if ((self->m_nRandomSeed ^ (D_004CD104 >> 11)) & 3) {
+                if ((self->m_nRandomSeed ^ (m_snTimeInMilliseconds >> 11)) & 3) {
                     lightOn = true;
                 }
             }
             break;
         case 4:
-            lightOn = ((D_004CD104 + i * 0x80) & 0x200) != 0;
+            lightOn = ((m_snTimeInMilliseconds + i * 0x80) & 0x200) != 0;
             break;
         case 5:
             if (D_004CD148 > 18 || D_004CD148 < 7) {
-                lightOn = ((D_004CD104 + i * 0x80) & 0x200) != 0;
+                lightOn = ((m_snTimeInMilliseconds + i * 0x80) & 0x200) != 0;
             }
             break;
         case 6:
-            lightOn = ((D_004CD104 + i * 0x100) & 0x400) != 0;
+            lightOn = ((m_snTimeInMilliseconds + i * 0x100) & 0x400) != 0;
             break;
         case 7:
             if (D_004CD148 > 18 || D_004CD148 < 7) {
-                lightOn = ((D_004CD104 + i * 0x100) & 0x400) != 0;
+                lightOn = ((m_snTimeInMilliseconds + i * 0x100) & 0x400) != 0;
             }
             break;
         case 8:
-            lightOn = ((D_004CD104 + i * 0x200) & 0x800) != 0;
+            lightOn = ((m_snTimeInMilliseconds + i * 0x200) & 0x800) != 0;
             break;
         case 9:
             if (D_004CD148 > 18 || D_004CD148 < 7) {
-                lightOn = ((D_004CD104 + i * 0x200) & 0x800) != 0;
+                lightOn = ((m_snTimeInMilliseconds + i * 0x200) & 0x800) != 0;
             }
             break;
         case 10: {
@@ -419,12 +419,12 @@ extern "C" void FUN_0027e430(CEntity* self) {
             if (seed > 16) {
                 lightOn = true;
             } else {
-                if ((D_004CD104 ^ (seed << 3)) & 0x60) {
+                if ((m_snTimeInMilliseconds ^ (seed << 3)) & 0x60) {
                     lightOn = true;
                 } else {
                     lightFlickering = true;
                 }
-                if (((D_004CD104 >> 11) ^ seed) & 3) {
+                if (((m_snTimeInMilliseconds >> 11) ^ seed) & 3) {
                     lightOn = true;
                 }
             }
@@ -436,12 +436,12 @@ extern "C" void FUN_0027e430(CEntity* self) {
                 if (seed > 16) {
                     lightOn = true;
                 } else {
-                    if ((D_004CD104 ^ (seed << 3)) & 0x60) {
+                    if ((m_snTimeInMilliseconds ^ (seed << 3)) & 0x60) {
                         lightOn = true;
                     } else {
                         lightFlickering = true;
                     }
-                    if (((D_004CD104 >> 11) ^ seed) & 3) {
+                    if (((m_snTimeInMilliseconds >> 11) ^ seed) & 3) {
                         lightOn = true;
                     }
                 }

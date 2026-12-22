@@ -49,7 +49,7 @@ static inline CVectorPad TransformPoint(const CMatrix& mat, const CVectorPad& pt
 
 extern "C" {
 
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_004CD110;
 extern u32 D_004CD124;
 extern u8 D_004CD128;
@@ -171,7 +171,7 @@ extern f32 D_004B92A0[];
 extern f32 D_004B92B8[];
 extern u32 D_004E4910[];
 extern CPlayerInfo D_004E4910_PlayerInfo[] __asm__("D_004E4910");
-extern u32 D_0050DEF8[];
+extern u32 ScriptParams[] __asm__("D_0050DEF8");
 extern u8 D_0051E490[];
 extern u8 D_00520D60[];
 extern CVectorPad g_ObbeCamGroundQueryPos __asm__("D_006F43F0");
@@ -566,7 +566,7 @@ void CCamera::ProcessObbeCinemaCameraCar(void) {
         }
         tries++;
     }
-    D_00488F98 = D_004CD104;
+    D_00488F98 = m_snTimeInMilliseconds;
     if (tries > 13) {
         D_00488F94 = 14;
         FUN_0037e210(this, D_00488EC8[14]);
@@ -599,7 +599,7 @@ void CCamera::ProcessObbeCinemaCameraBoat(void) {
         }
         tries++;
     }
-    D_00488FA0 = D_004CD104;
+    D_00488FA0 = m_snTimeInMilliseconds;
     if (tries > 9) {
         D_00488F9C = 10;
         FUN_0037e210(this, D_00488F08[10]);
@@ -640,12 +640,12 @@ void CCamera::ProcessObbeCinemaCameraHeli(void) {
         tries++;
     }
     if (tries < 7) {
-        D_00488FA8 = D_004CD104;
+        D_00488FA8 = m_snTimeInMilliseconds;
     } else {
         D_00488FA4 = 7;
         if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING) {
             FUN_0037e210(this, 0x1D);
-            D_00488FA8 = D_004CD104;
+            D_00488FA8 = m_snTimeInMilliseconds;
         }
     }
     m_iModeObbeCamIsInForCar = D_00488FA4;
@@ -668,7 +668,7 @@ void CCamera::ProcessObbeCinemaCameraPed(void) {
     do {
         D_00488FAC = (D_00488FAC + 1) % 5;
     } while (FUN_0037e210(this, D_00488F58[D_00488FAC]) == 0);
-    D_00488FB0 = D_004CD104;
+    D_00488FB0 = m_snTimeInMilliseconds;
     D_00488F78 = 1;
 }
 #else
@@ -1364,7 +1364,7 @@ void CCamera::StartTransition(s16 newMode) {
     }
 
     m_uiTransitionState = 1;
-    m_uiTimeTransitionStart = D_004CD104;
+    m_uiTimeTransitionStart = m_snTimeInMilliseconds;
     if (m_vecDoingSpecialInterPolation != 0) {
         CopyVec4(m_cvecStartingSourceForInterPol, SourceDuringInter);
         CopyVec4(m_cvecStartingTargetForInterPol, TargetDuringInter);
@@ -1384,7 +1384,7 @@ void CCamera::StartTransition(s16 newMode) {
     Cams[ActiveCam].Mode = newMode;
     Cams[ActiveCam].CamTargetEntity = (CEntity*)m_pTargetEntity;
     m_uiTransitionState = 1;
-    m_uiTimeTransitionStart = D_004CD104;
+    m_uiTimeTransitionStart = m_snTimeInMilliseconds;
     m_fStartingFOVForInterPol = Cams[ActiveCam].FOV;
     CopyVec4(m_cvecSourceSpeedAtStartInter, Cams[ActiveCam].m_cvecSourceSpeedOverOneFrame);
     CopyVec4(m_cvecTargetSpeedAtStartInter, Cams[ActiveCam].m_cvecTargetSpeedOverOneFrame);
@@ -3212,10 +3212,10 @@ s32 Process_ObbeCamFixed(CCam* cam) {
     GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &prevPos, &up, &right, &front,
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, NULL);
 
-    s32 curTime = D_004CD104;
+    s32 curTime = m_snTimeInMilliseconds;
     if (D_00489084 != 0x30 || D_00488FD8 < (u32)D_004CD124 - 1U) {
-        D_00488FDC = D_004CD104;
-        D_00488FE0 = D_004CD104 + D_00488FE8;
+        D_00488FDC = m_snTimeInMilliseconds;
+        D_00488FE0 = m_snTimeInMilliseconds + D_00488FE8;
         D_00489084 = 0x30;
         D_00489060[0] = 0;
         InitObbeCamFixedData(&data);
@@ -3452,7 +3452,7 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
     FUN_00381af0((u8*)this, &ent1, &ent2, (u32*)&pos, (u32*)&prevPos, (u32*)&up, (u32*)&right,
                  (u32*)&front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
 
-    s32 curTime = D_004CD104;
+    s32 curTime = m_snTimeInMilliseconds;
     if (D_006F4440 == 0) {
         D_006F4440 = 1;
     }
@@ -3638,7 +3638,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
     FUN_00381af0((u8*)this, &ent1, &ent2, (u32*)&pos, (u32*)&prevPos, (u32*)&up, (u32*)&right,
                  (u32*)&front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
 
-    s32 curTime = D_004CD104;
+    s32 curTime = m_snTimeInMilliseconds;
     if (D_006F4470 == 0) {
         D_006F4470 = 1;
     }
@@ -3860,7 +3860,7 @@ s32 Process_ObbeFlyBy(CCam* cam) {
     GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &camPos, &up, &right, &front,
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
 
-    s32 curTime = D_004CD104;
+    s32 curTime = m_snTimeInMilliseconds;
     if (D_006F4490 == 0) {
         D_006F4490 = 1;
     }
@@ -4037,7 +4037,7 @@ s32 CheckObbeCam26(CCam* cam) {
     GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &camPos, &up, &right, &front,
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
 
-    s32 curTime = D_004CD104;
+    s32 curTime = m_snTimeInMilliseconds;
     if (pos.z < D_0048910C) {
         D_00489078 = 1;
         return 0;
@@ -4158,7 +4158,7 @@ s32 CheckObbeCam27(CCam* cam) {
     GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &camPos, &up, &right, &front,
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
 
-    s32 curTime = D_004CD104;
+    s32 curTime = m_snTimeInMilliseconds;
     if (pos.z < D_00489134) {
         D_0048907C = 1;
         return 0;
@@ -4279,7 +4279,7 @@ s32 CheckObbeCam28(CCam* cam) {
     GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &camPos, &up, &right, &front,
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
 
-    s32 curTime = D_004CD104;
+    s32 curTime = m_snTimeInMilliseconds;
     if (pos.z < D_00489150) {
         D_00489080 = 1;
         return 0;
@@ -4384,7 +4384,7 @@ s32 CheckObbeCamFrame(f32 t, CCam* cam, s32 mode, CVectorPad* camPos, CVectorPad
         if (los == 0) {
             return 1;
         }
-        if (D_004CD104 <= (u32)D_00488FE0) {
+        if (m_snTimeInMilliseconds <= (u32)D_00488FE0) {
             return 0;
         }
     }
@@ -4428,14 +4428,14 @@ void FUN_00387020(void) {
 s32 ScriptSetTableEntryPair12(CRunningScript* script) __asm__("FUN_00387040");
 #ifdef NON_MATCHING
 s32 ScriptSetTableEntryPair12(CRunningScript* script) {
-    CRunningScript_CollectParameters(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_003659d0(static_cast<s16>(D_0050DEF8[0]), D_0050DEF8[1], D_0050DEF8[2]);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
+    FUN_003659d0(static_cast<s16>(ScriptParams[0]), ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #else
 s32 FUN_00387040(u8* L) {
-    FUN_00254b90(L, L + 0x10, 3, D_0050DEF8);
-    FUN_003659d0((s16)D_0050DEF8[0], D_0050DEF8[1], D_0050DEF8[2]);
+    FUN_00254b90(L, L + 0x10, 3, ScriptParams);
+    FUN_003659d0((s16)ScriptParams[0], ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #endif
@@ -4443,14 +4443,14 @@ s32 FUN_00387040(u8* L) {
 s32 ScriptSetTableEntryField0(CRunningScript* script) __asm__("FUN_00387090");
 #ifdef NON_MATCHING
 s32 ScriptSetTableEntryField0(CRunningScript* script) {
-    CRunningScript_CollectParameters(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_003659a8(static_cast<s16>(D_0050DEF8[0]), D_0050DEF8[1]);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
+    FUN_003659a8(static_cast<s16>(ScriptParams[0]), ScriptParams[1]);
     return 0;
 }
 #else
 s32 FUN_00387090(u8* L) {
-    FUN_00254b90(L, L + 0x10, 2, D_0050DEF8);
-    FUN_003659a8((s16)D_0050DEF8[0], D_0050DEF8[1]);
+    FUN_00254b90(L, L + 0x10, 2, ScriptParams);
+    FUN_003659a8((s16)ScriptParams[0], ScriptParams[1]);
     return 0;
 }
 #endif
@@ -4458,14 +4458,14 @@ s32 FUN_00387090(u8* L) {
 s32 ScriptSetTableEntryPair45(CRunningScript* script) __asm__("FUN_003870e0");
 #ifdef NON_MATCHING
 s32 ScriptSetTableEntryPair45(CRunningScript* script) {
-    CRunningScript_CollectParameters(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_003659f8(static_cast<s16>(D_0050DEF8[0]), D_0050DEF8[1], D_0050DEF8[2]);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
+    FUN_003659f8(static_cast<s16>(ScriptParams[0]), ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #else
 s32 FUN_003870e0(u8* L) {
-    FUN_00254b90(L, L + 0x10, 3, D_0050DEF8);
-    FUN_003659f8((s16)D_0050DEF8[0], D_0050DEF8[1], D_0050DEF8[2]);
+    FUN_00254b90(L, L + 0x10, 3, ScriptParams);
+    FUN_003659f8((s16)ScriptParams[0], ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #endif
@@ -4473,14 +4473,14 @@ s32 FUN_003870e0(u8* L) {
 #ifdef NON_MATCHING
 s32 ScriptSetZoneFlag(CRunningScript* script) __asm__("FUN_00387130");
 s32 ScriptSetZoneFlag(CRunningScript* script) {
-    CRunningScript_CollectParameters(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_00365a20(static_cast<s16>(D_0050DEF8[0]), static_cast<u8>(D_0050DEF8[1]));
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
+    FUN_00365a20(static_cast<s16>(ScriptParams[0]), static_cast<u8>(ScriptParams[1]));
     return 0;
 }
 #else
 s32 FUN_00387130(u8* L) {
-    FUN_00254b90(L, L + 0x10, 2, D_0050DEF8);
-    FUN_00365a20((s16)D_0050DEF8[0], (u8)D_0050DEF8[1]);
+    FUN_00254b90(L, L + 0x10, 2, ScriptParams);
+    FUN_00365a20((s16)ScriptParams[0], (u8)ScriptParams[1]);
     return 0;
 }
 __asm__(".balign 8\n");
@@ -4490,7 +4490,7 @@ s32 ScriptSetNavigationArrow(CRunningScript* script) __asm__("FUN_00387180");
 
 #ifdef NON_MATCHING
 s32 ScriptSetNavigationArrow(CRunningScript* script) {
-    CRunningScript_CollectParameters(script, &script->m_nIp, 3, D_0050DEF8);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
     // The three float target coordinates are collected but unused by the original stub.
     return 0;
 }
@@ -4501,14 +4501,14 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00387180);
 #ifdef NON_MATCHING
 s32 ScriptSetZoneParams(CRunningScript* script) __asm__("FUN_003871d8");
 s32 ScriptSetZoneParams(CRunningScript* script) {
-    CRunningScript_CollectParameters(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_00365b18(static_cast<s16>(D_0050DEF8[0]), static_cast<u16>(D_0050DEF8[1]), static_cast<u16>(D_0050DEF8[2]));
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
+    FUN_00365b18(static_cast<s16>(ScriptParams[0]), static_cast<u16>(ScriptParams[1]), static_cast<u16>(ScriptParams[2]));
     return 0;
 }
 #else
 s32 FUN_003871d8(u8* L) {
-    FUN_00254b90(L, L + 0x10, 3, D_0050DEF8);
-    FUN_00365b18((s16)D_0050DEF8[0], (u16)D_0050DEF8[1], (u16)D_0050DEF8[2]);
+    FUN_00254b90(L, L + 0x10, 3, ScriptParams);
+    FUN_00365b18((s16)ScriptParams[0], (u16)ScriptParams[1], (u16)ScriptParams[2]);
     return 0;
 }
 #endif
@@ -4516,19 +4516,19 @@ s32 FUN_003871d8(u8* L) {
 #ifdef NON_MATCHING
 s32 ScriptSetZoneFloatParam(CRunningScript* script) __asm__("FUN_00387228");
 s32 ScriptSetZoneFloatParam(CRunningScript* script) {
-    CRunningScript_CollectParameters(script, &script->m_nIp, 2, D_0050DEF8);
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
     union {
         s32 i;
         f32 f;
     } value;
-    value.i = D_0050DEF8[1];
-    FUN_00365a60(static_cast<s16>(D_0050DEF8[0]), value.f);
+    value.i = ScriptParams[1];
+    FUN_00365a60(static_cast<s16>(ScriptParams[0]), value.f);
     return 0;
 }
 #else
 s32 FUN_00387228(u8* L) {
-    FUN_00254b90(L, L + 0x10, 2, D_0050DEF8);
-    FUN_00365a60((s16)D_0050DEF8[0], *(f32*)&D_0050DEF8[1]);
+    FUN_00254b90(L, L + 0x10, 2, ScriptParams);
+    FUN_00365a60((s16)ScriptParams[0], *(f32*)&ScriptParams[1]);
     return 0;
 }
 __asm__(".balign 8\n");

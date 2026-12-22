@@ -58,7 +58,7 @@ extern "C" {
     extern u8* D_0070D528;
     extern const char D_004BB610[];
     extern const char D_004BB618[];
-    extern s32 D_0050DEF8[];
+    extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern void* D_0048F524;
     extern void* D_00491650;
     extern const char D_004BBD88[];
@@ -177,8 +177,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a7a28);
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
     s32 FUN_003a7aa0(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-        script->UpdateCompareFlag(FUN_00258d38(script, (u16)D_0050DEF8[0], (u16)D_0050DEF8[1]) != 0);
+        FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+        script->UpdateCompareFlag(FUN_00258d38(script, (u16)ScriptParams[0], (u16)ScriptParams[1]) != 0);
         return 0;
     }
 #else
@@ -188,18 +188,18 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a7aa0);
 
     s32 FUN_003a7b78(CRunningScript* script) {
         u8* p = (u8*)FUN_002852a8(0);
-        D_0050DEF8[0] = *(u16*)(p + 0x92);
+        ScriptParams[0] = *(u16*)(p + 0x92);
         FUN_00254f70(script, &script->m_nIp, 1);
         return 0;
     }
 
     s32 FUN_003a7bc0(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-        void* p = FUN_002852a8(D_0050DEF8[0]);
-        D_0050DEF8[0] = FUN_00287640(p);
-        D_0050DEF8[1] = FUN_00287678(p);
-        D_0050DEF8[2] = *(s16*)((u8*)p + 6);
-        D_0050DEF8[3] = *(s16*)((u8*)p + 8);
+        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        void* p = FUN_002852a8(ScriptParams[0]);
+        ScriptParams[0] = FUN_00287640(p);
+        ScriptParams[1] = FUN_00287678(p);
+        ScriptParams[2] = *(s16*)((u8*)p + 6);
+        ScriptParams[3] = *(s16*)((u8*)p + 8);
         FUN_00254f70(script, &script->m_nIp, 4);
         return 0;
     }

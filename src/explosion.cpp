@@ -23,7 +23,7 @@ extern CUnk72A590 D_0072A590;
 extern const char D_004B41E0[];
 extern const char D_004B4148[];
 
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_004CD110;
 extern u32 D_004CD124;
 extern u8 D_004CD128;
@@ -707,9 +707,12 @@ void FUN_002e34c8(s32 initialize_p, s32 priority) {
         D_0072A590.name = name;
         D_0051F410 = 0x32;
     }
-}
-#endif
-
+}
+
+#endif
+
+
+
 #ifdef NON_MATCHING
 void InitialiseExplosionsDefaultPriority(void) __asm__("FUN_002e3528");
 void InitialiseExplosionsDefaultPriority(void) {

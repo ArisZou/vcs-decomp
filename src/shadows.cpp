@@ -67,14 +67,14 @@ extern "C" {
     extern CStoredShadow D_006FB980[MAX_STOREDSHADOWS];
     extern CStaticShadow D_006FC580[MAX_STATICSHADOWS];
     extern CPermanentShadow D_006FDD80[MAX_PERMANENTSHADOWS];
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u16 D_004CD5F2;
     extern u16 D_00486468;
 
     void* FUN_002bd178(s32 size);
     void FUN_002bd1d8(void* ptr);
     void FUN_0045ce10(void* dst, const void* src, s32 size);
-    void FUN_00175198(s32 state, s32 value);
+    void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     void FUN_00403820(void* p, s32 n);
     void FUN_003a5b40(void);
     void* FUN_003a5830(const char* name);
@@ -216,17 +216,17 @@ INCLUDE_ASM("asm/nonmatchings/shadows", FUN_00389200);
 #endif
 
 void FUN_00389270(void) {
-    FUN_00175198(6, 0);
-    FUN_00175198(4, 1);
-    FUN_00175198(10, 1);
-    FUN_00175198(2, 1);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(2, 1);
 }
 
 void FUN_003892b8(void) {
-    FUN_00175198(10, 0);
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 1);
-    FUN_00175198(2, 0);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(2, 0);
 }
 
 void FUN_00389300(void) {
@@ -267,7 +267,7 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
         D_006F5610[6] = 0.0f;
         D_006F5610[14] = 0.0f;
         D_006F5610[13] = 0.0f;
-        FUN_00175198(0xB, 0);
+        RwRenderStateSet(0xB, 0);
         if ((u32)numVerts < 0x400) {
             CShadowMeshVert* dst = (CShadowMeshVert*)D_006F5650;
             u8 r = (color & 0xFF) >> 2;
@@ -384,7 +384,7 @@ void FUN_003898e8(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
         s->m_vecPos.y = pos->y;
         s->m_vecPos.z = pos->z;
         s->m_vecPos.pad = pos->pad;
-        s->m_nTimeCreated = D_004CD104;
+        s->m_nTimeCreated = m_snTimeInMilliseconds;
         s->m_fFrontX = frontX;
         s->m_fFrontY = frontY;
         s->m_fSideX = sideX;
@@ -409,7 +409,7 @@ INCLUDE_ASM("asm/nonmatchings/shadows", FUN_003898e8);
 s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist, f32 unk8,
                  u32 id, u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
                  s32 temp, f32 upDist, f32 unk19) {
-    u32 time = D_004CD104;
+    u32 time = m_snTimeInMilliseconds;
     f32 dx = pos->x - D_006F4500;
     f32 dy = pos->y - D_006F4504;
     f32 distSq = dx * dx + dy * dy;
@@ -483,7 +483,7 @@ s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 sc
     s->m_fSideX = sideX;
     s->m_fSideY = sideY;
     s->m_bJustCreated = 1;
-    s->m_nTimeCreated = D_004CD104;
+    s->m_nTimeCreated = m_snTimeInMilliseconds;
     s->m_bTemp = temp;
     s->m_fSomething = unk19;
     s->m_fUpDistance = upDist;
@@ -843,19 +843,19 @@ void FUN_0038b170(u8 type) {
     D_004864C8 = 0;
     switch (type) {
     case 1:
-        FUN_00175198(0xB, 1);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
+        RwRenderStateSet(0xB, 1);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
         break;
     case 2:
-        FUN_00175198(0xB, 0);
-        FUN_00175198(8, 2);
-        FUN_00175198(9, 2);
+        RwRenderStateSet(0xB, 0);
+        RwRenderStateSet(8, 2);
+        RwRenderStateSet(9, 2);
         break;
     case 3:
-        FUN_00175198(0xB, 0);
-        FUN_00175198(8, 1);
-        FUN_00175198(9, 4);
+        RwRenderStateSet(0xB, 0);
+        RwRenderStateSet(8, 1);
+        RwRenderStateSet(9, 4);
         break;
     }
 }
@@ -876,7 +876,7 @@ void FUN_0038b248(void) {
         u64* flags64 = (u64*)&s->m_nIntensity;
         if (((*flags64 >> 49) & 1) == 0) {
             FUN_0038b170(s->m_ShadowType);
-            FUN_00175198(1, *(s32*)s->m_pTexture);
+            RwRenderStateSet(1, *(s32*)s->m_pTexture);
             for (s32 j = i; j < (s32)D_004CD5F2; j++) {
                 CStoredShadow* s2 = &D_006FB980[j];
                 if (s2->m_ShadowType == s->m_ShadowType && s2->m_pTexture == s->m_pTexture) {
@@ -959,7 +959,7 @@ void FUN_0038b850(void) {
     for (CStaticShadow* s = D_006FC580; s != &D_006FC580[MAX_STATICSHADOWS]; s++) {
         if (s->m_pPolyData != NULL && s->m_bRendered == 0) {
             FUN_0038b170(s->m_nType);
-            FUN_00175198(1, *(s32*)s->m_pTexture);
+            RwRenderStateSet(1, *(s32*)s->m_pTexture);
             for (CStaticShadow* s2 = s; s2 != &D_006FC580[MAX_STATICSHADOWS]; s2++) {
                 if (s2->m_pPolyData != NULL && s2->m_nType == s->m_nType && s2->m_pTexture == s->m_pTexture) {
                     FUN_00389308();
@@ -1265,7 +1265,7 @@ void FUN_0038d710(void) {
         if (s->m_pPolyData == NULL) {
             s->m_bJustCreated = 0;
         } else if (s->m_bJustCreated == 0) {
-            if (s->m_bTemp == 0 || s->m_nTimeCreated + 5000 < D_004CD104) {
+            if (s->m_bTemp == 0 || s->m_nTimeCreated + 5000 < m_snTimeInMilliseconds) {
                 FUN_0038da30(s);
             }
             s->m_bJustCreated = 0;
@@ -1281,7 +1281,7 @@ void FUN_0038d7a0(void) {
     CPermanentShadow* s = D_006FDD80;
     for (s32 i = MAX_PERMANENTSHADOWS - 1; i >= 0; i--) {
         if (s->m_nType != 0) {
-            u32 elapsed = D_004CD104 - s->m_nTimeCreated;
+            u32 elapsed = m_snTimeInMilliseconds - s->m_nTimeCreated;
             if (elapsed < s->m_nLifeTime) {
                 if (elapsed < (s->m_nLifeTime * 3) >> 2) {
                     if (FUN_003899b0(s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, s->m_fZDistance, 1.0f, 40.0f, 0.0f, (u32)s, s->m_nType, s->m_pTexture, &s->m_vecPos, s->m_nIntensity, s->m_nRed, s->m_nGreen, s->m_nBlue, 0, 0.0f, 0.0f) == 0) {

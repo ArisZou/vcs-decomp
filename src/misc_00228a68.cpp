@@ -3,7 +3,7 @@
 #include "CCamera.h"
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD124;
     extern u8 D_00520D60[];
     extern u8 D_004901A8[];
@@ -204,7 +204,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_002294a8);
 extern "C" {
 
 void FUN_0022bd50(CParticleObject* self) {
-    if (self->m_nRemoveTimer != 0 && self->m_nRemoveTimer < D_004CD104) {
+    if (self->m_nRemoveTimer != 0 && self->m_nRemoveTimer < m_snTimeInMilliseconds) {
         FUN_0022bf00(&D_00486F5C, &D_00486F60, self);
         self->m_nState = POBJECTSTATE_FREE;
         if (self->m_Type == POBJECT_FIRE_HYDRANT) {

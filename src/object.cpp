@@ -51,7 +51,7 @@ extern "C" {
     void FUN_0016b888(f32 x, f32 y, CVectorPad* pos, char* msg, s32 a4, s32 a5, s32 a6);
     void FUN_0028a270(s32 statId, s32 val);
     void FUN_00395190(void* modelInfo, u8* col1, u8* col2);
-    void FUN_00175198(s32 a0, s32 a1);
+    void RwRenderStateSet(s32 a0, s32 a1) __asm__("FUN_00175198");
     void FUN_003c3e58(CEntity* self);
     void FUN_0036d480(CEntity* target, CEntity** ref);
     void FUN_00347c28(CPhysical* self);
@@ -508,7 +508,7 @@ void CObject::Render() {
         }
     }
     if (ObjectCreatedBy == 4) {
-        FUN_00175198(0xB, 0);
+        RwRenderStateSet(0xB, 0);
     }
     FUN_003c3e58(this);
 }

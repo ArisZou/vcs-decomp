@@ -45,7 +45,7 @@ extern u32 D_0048A63C;
 extern s32 HealthFlashTimer __asm__("D_0048863C");
 extern s32 D_00488640;
 extern u8 D_004CD128;
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern s32 D_004CD10C;
 extern u32 D_004CD124;
 extern f32 D_004CD110;
@@ -79,7 +79,7 @@ extern u16 D_006EDEB0[];
 extern u32 D_006EDEB8;
 
 void FUN_00113d50(void*);
-void FUN_00175198(s32, s32);
+void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_0017a818(CRect*, f32, f32, f32, f32);
 void FUN_001a7660(const char*, u16*);
 s32 FUN_002a9e08(void);
@@ -535,9 +535,9 @@ void CHud::Draw() {
     if (D_0048A63C == 0) {
         FUN_00317e20(D_006EDCA0, 1, 1);
         FUN_0031f2f0((u8*)this);
-        FUN_00175198(7, 1);
-        FUN_00175198(2, 1);
-        FUN_00175198(10, 0);
+        RwRenderStateSet(7, 1);
+        RwRenderStateSet(2, 1);
+        RwRenderStateSet(10, 0);
 
         if (D_006F44D0.m_WideScreenOn == 0) {
             FUN_00323018(this);
@@ -734,9 +734,9 @@ void FUN_0031ca18(u8* hud, s16 a, s16 b) {
 }
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CHud::DrawAfterFade() {
-    FUN_00175198(7, 1);
-    FUN_00175198(2, 1);
-    FUN_00175198(10, 0);
+    RwRenderStateSet(7, 1);
+    RwRenderStateSet(2, 1);
+    RwRenderStateSet(10, 0);
 
     if (D_004CD2AC != 0) {
         return;
@@ -1359,7 +1359,7 @@ void CHud::DrawArmourBar() {
 
     u32 armourLossTime = (u32)players[D_004CD128].m_nUpsideDownCounter;
     if (armourLossTime != 0) {
-        if (armourLossTime + 2000U >= D_004CD104 && (D_004CD124 & 4) == 0) {
+        if (armourLossTime + 2000U >= m_snTimeInMilliseconds && (D_004CD124 & 4) == 0) {
             return;
         }
     }
@@ -1942,8 +1942,8 @@ void CHud::DrawWeaponIcon() {
             CBaseModelInfo* weaponModel2 = (modelId < D_004CD10C) ? D_00486518[modelId] : NULL;
             RwTexture* weaponIcon = FUN_00346b00(weaponTxd, weaponModel2->m_hashKey);
             if (weaponIcon != NULL) {
-                FUN_00175198(4, 0);
-                FUN_00175198(1, (s32)weaponIcon->raster);
+                RwRenderStateSet(4, 0);
+                RwRenderStateSet(1, (s32)weaponIcon->raster);
                 rect.top *= 1.6470588f;
                 rect.bottom *= 1.6470588f;
                 rect.right *= 1.3333334f;
@@ -1952,7 +1952,7 @@ void CHud::DrawWeaponIcon() {
                 f32 halfH = (rect.top - rect.bottom) * 0.5f;
                 FUN_003a03a8(rect.left + halfW, rect.bottom + halfH, 1.0f, halfW, halfH, 1.0f,
                              0xFF, 0xFF, 0xFF, 0xFF, m_HudAlpha);
-                FUN_00175198(6, 0);
+                RwRenderStateSet(6, 0);
             }
         }
     }

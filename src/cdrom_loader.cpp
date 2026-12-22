@@ -26,7 +26,7 @@ extern void* D_00487AA8;
 extern u32 D_00486118;
 extern void* D_0048605C;
 extern void* D_0048F370;
-extern u32 D_0050DEF8;
+extern u32 ScriptParams __asm__("D_0050DEF8");
 extern u32 D_00488060;
 void FUN_0042db40(void* p);
 u32 FUN_0024aca0();
@@ -803,8 +803,8 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ec00);
 
 extern "C" {
 s32 FUN_0017ee20(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, &D_0050DEF8);
-    D_00488060 = (D_0050DEF8 != 0);
+    FUN_00254b90(p, p + 0x10, 1, &ScriptParams);
+    D_00488060 = (ScriptParams != 0);
     return 0;
 }
 }

@@ -207,7 +207,7 @@ extern "C" {
     extern void* D_00487A94;
 extern void* D_004860E0;
 extern s32* D_004CD320;
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_004CD110;
 extern void* D_0048F048;
 extern u8* D_00481960;
@@ -1414,7 +1414,7 @@ void CPed::CheckForThreats() {
             m_nThreatFlags = 0;
             m_nThreatCheckTimer = 0;
         } else {
-            m_nThreatCheckTimer = D_004CD104 + m_nThreatCheckInterval;
+            m_nThreatCheckTimer = m_snTimeInMilliseconds + m_nThreatCheckInterval;
         }
     } else {
         m_nThreatCheckTimer = 0;
@@ -1433,7 +1433,7 @@ void FUN_001f0b28(u8* ped) {
                 *(s32*)(ped + 0x76C) = 0;
                 *(u32*)(ped + 0x770) = 0;
             } else {
-                *(u32*)(ped + 0x770) = D_004CD104 + *(s32*)(ped + 0x774);
+                *(u32*)(ped + 0x770) = m_snTimeInMilliseconds + *(s32*)(ped + 0x774);
             }
         } else {
             *(u32*)(ped + 0x770) = 0;
@@ -1509,7 +1509,7 @@ extern "C++" {
 void CPed::SetLookHeading(f32 heading, u64 run, s32 force, s32 forceDead) {
     if ((m_nPedState != PED_FIGHT || forceDead != 0) &&
         (m_nPedFlags0 & 0x40ULL) == 0 &&
-        (m_lookTimer < D_004CD104 || force != 0)) {
+        (m_lookTimer < m_snTimeInMilliseconds || force != 0)) {
         m_pLookTarget = NULL;
         m_lookTimer = 0;
         m_fLookDirection = heading;
@@ -1525,7 +1525,7 @@ void CPed::SetLookHeading(f32 heading, u64 run, s32 force, s32 forceDead) {
 void FUN_001f0cb0(f32 heading, u8* ped, u64 run, s32 force, s32 forceDead) {
     if ((*(s32*)(ped + 0x8C4) != 0x11 || forceDead != 0) &&
         (*(u64*)(ped + 0x1C8) & 0x40ULL) == 0 &&
-        (*(u32*)(ped + 0x6C8) < D_004CD104 || force != 0)) {
+        (*(u32*)(ped + 0x6C8) < m_snTimeInMilliseconds || force != 0)) {
         *(s32*)(ped + 0x6B4) = 0;
         *(u32*)(ped + 0x6C8) = 0;
         *(f32*)(ped + 0x6B8) = heading;
@@ -1545,7 +1545,7 @@ extern "C++" {
 void CPed::SetLookFlag(CEntity* target, u64 keepTryingToLook, s32 cancelPrevious, s32 forceDead) {
     if ((m_nPedState != PED_FIGHT || forceDead != 0) &&
         (m_nPedFlags0 & 0x40ULL) == 0 &&
-        (m_lookTimer < D_004CD104 || cancelPrevious != 0)) {
+        (m_lookTimer < m_snTimeInMilliseconds || cancelPrevious != 0)) {
         m_nPedFlags0 = (m_nPedFlags0 | 0x10ULL) & ~0x80ULL;
         m_pLookTarget = target;
         FUN_0036d480(target, &m_pLookTarget);
@@ -1562,7 +1562,7 @@ void CPed::SetLookFlag(CEntity* target, u64 keepTryingToLook, s32 cancelPrevious
 void FUN_001f0d68(u8* ped, void* target, u64 run, s32 force, s32 forceDead) {
     if ((*(s32*)(ped + 0x8C4) != 0x11 || forceDead != 0) &&
         (*(u64*)(ped + 0x1C8) & 0x40ULL) == 0 &&
-        (*(u32*)(ped + 0x6C8) < D_004CD104 || force != 0)) {
+        (*(u32*)(ped + 0x6C8) < m_snTimeInMilliseconds || force != 0)) {
         *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) | 0x10ULL) & ~0x80ULL;
         *(void**)(ped + 0x6B4) = target;
         FUN_0036d480(target, ped + 0x6B4);
@@ -1589,9 +1589,9 @@ void CPed::ClearLookFlag() {
         }
         u32 timer;
         if (IsPlayer() != 0) {
-            timer = D_004CD104 + 2000;
+            timer = m_snTimeInMilliseconds + 2000;
         } else {
-            timer = D_004CD104 + 4000;
+            timer = m_snTimeInMilliseconds + 4000;
         }
         m_lookTimer = timer;
         if (m_nPedState == 3 || m_nPedState == 2) {
@@ -1615,7 +1615,7 @@ void CPed::MoveHeadToLook() {
         FUN_001f1258(reinterpret_cast<u8*>(this));
         return;
     }
-    if (m_lookTimer == 0 || D_004CD104 <= m_lookTimer) {
+    if (m_lookTimer == 0 || m_snTimeInMilliseconds <= m_lookTimer) {
         if (FUN_001f0c48(reinterpret_cast<u8*>(this)) == 0) {
             m_pedIK.m_nFlags |= 2;
         }
@@ -1651,7 +1651,7 @@ void CPed::MoveHeadToLook() {
     if ((m_nPedFlags & 0x100ULL) == 0 ||
         (m_nPedFlags0 & 0x300ULL) != 0 ||
         m_nPedState == 0x24 ||
-        999 < (s32)(m_lookTimer - D_004CD104)) {
+        999 < (s32)(m_lookTimer - m_snTimeInMilliseconds)) {
         return;
     }
     s32 animId = 0xAD;
@@ -1893,7 +1893,7 @@ void CPed::ScanForInterestingStuff() {
     FUN_0020d9b8(this);
     if (FUN_0020db30(this) != 0) return;
 
-    if (m_nPedType == 0x12 && m_carJackTimer < D_004CD104) {
+    if (m_nPedType == 0x12 && m_carJackTimer < m_snTimeInMilliseconds) {
         if ((FUN_00408058() & 0xFFFF) % 100 < 10) {
             CVectorPad pos = m_matrix.pos;
             u32 bestVal = 0;
@@ -1921,7 +1921,7 @@ void CPed::ScanForInterestingStuff() {
             }
             if (bestVal >= 0x7D1 && bestIdx != -1 && vehicles[bestIdx] != NULL) {
                 FUN_003bb670(this, 0x12, vehicles[bestIdx]);
-                m_carJackTimer = D_004CD104 + 5000;
+                m_carJackTimer = m_snTimeInMilliseconds + 5000;
                 return;
             }
         } else if (m_objective != 0x25 && (FUN_00408058() & 7) == 0) {
@@ -1946,13 +1946,13 @@ void CPed::ScanForInterestingStuff() {
                 FUN_003bb670(this, 0x25, target);
             }
         }
-        m_carJackTimer = D_004CD104 + 5000;
+        m_carJackTimer = m_snTimeInMilliseconds + 5000;
     }
 
     if (m_nPedState == 5) {
         if (0.5f <= FUN_004080b8()) {
-            m_chatTimer = D_004CD104 + 200;
-        } else if (m_chatTimer < D_004CD104) {
+            m_chatTimer = m_snTimeInMilliseconds + 200;
+        } else if (m_chatTimer < m_snTimeInMilliseconds) {
             for (s32 i = 0; i < (s32)m_nNumNearPeds; i++) {
                 CPed* other = m_apNearPeds[i];
                 if (other != NULL && other->m_nPedState == 5) {
@@ -2640,7 +2640,7 @@ void CPed::ProcessBuoyancy() {
                  particleColor.blue, 100);
 
     if (m_nMoveState == 1 || m_nPedState == 0x3A) {
-        u32 t = (D_004CD104 >> 6) & 0xF;
+        u32 t = (m_snTimeInMilliseconds >> 6) & 0xF;
         if (t == 0 || t == 7) {
             CVectorPad splashPos;
             FUN_001d8e20(this, &splashPos, 1);
@@ -2671,7 +2671,7 @@ void CPed::ProcessBuoyancy() {
             splashDir.y += static_cast<f32>(side) * m_matrix.right.y * 0.001f;
             splashDir.z = -0.001f;
         }
-        s32 particleType = ((D_004CD104 & 1) == 0) ? 0x4D : 0x4C;
+        s32 particleType = ((m_snTimeInMilliseconds & 1) == 0) ? 0x4D : 0x4C;
         CParticle::AddParticle(particleType, splashPos, splashDir, NULL,
                                0.0f, waterColor, 0, 0, 0, 0x2BC);
     }
@@ -2787,15 +2787,15 @@ void CPed::ProcessBuoyancy() {
             CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.1f);
             CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, splashPos,
                                        splashDir, 0.0f, 0xC8, particleColor, true);
-            D_00486DBC = D_004CD104 + 100;
-            D_00486DB8 = D_004CD104 + 0x50;
+            D_00486DBC = m_snTimeInMilliseconds + 100;
+            D_00486DB8 = m_snTimeInMilliseconds + 0x50;
         } else if (newSpeed.z < -0.04f) {
             newSpeed.z = -0.02f;
         }
         SetFrictionMoveSpeed(newSpeed);
     }
 
-    if (D_00486DBC != 0 && D_00486DBC <= D_004CD104) {
+    if (D_00486DBC != 0 && D_00486DBC <= m_snTimeInMilliseconds) {
         CVectorPad splashPos = m_matrix.pos;
         f32 waterZ = 0.0f;
         if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
@@ -2814,7 +2814,7 @@ void CPed::ProcessBuoyancy() {
         }
     }
 
-    if (D_00486DB8 != 0 && D_00486DB8 <= D_004CD104) {
+    if (D_00486DB8 != 0 && D_00486DB8 <= m_snTimeInMilliseconds) {
         CVectorPad splashPos = m_matrix.pos;
         f32 waterZ = 0.0f;
         if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {

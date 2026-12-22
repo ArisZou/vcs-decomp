@@ -4,7 +4,7 @@ extern "C" {
     extern u8 D_004CDA08[];
     extern u8 D_004E41E0[];
     extern f32 D_004E4800[];
-    extern u8 D_00514A90[];
+    extern u8 AudioManager[] __asm__("D_00514A90");
     extern void* D_0048F3D0;
     extern u8 D_004CD2A8;
     extern u32 D_0048FCB0;
@@ -157,7 +157,7 @@ __asm__(".balign 8\n");
 u8 FUN_00188f98(u8* param_1) {
     if (*param_1 != 0) {
         if (FUN_0018b738() != 0) {
-            u8* veh = (u8*)FUN_001b5768(D_00514A90);
+            u8* veh = (u8*)FUN_001b5768(AudioManager);
             if (veh != NULL) {
                 if (FUN_0018ba10(param_1, veh) == 0 && FUN_0018bab8(param_1, veh) == 0) {
                     if (D_0048FCB0 == 0) {
@@ -193,7 +193,7 @@ void FUN_001890c0(u8* param_1, u8 param_2) {
         if (FUN_0018b738() == 0) {
             param_1[0x574] = param_2;
         } else {
-            u8* veh = (u8*)FUN_001b5768(D_00514A90);
+            u8* veh = (u8*)FUN_001b5768(AudioManager);
             if (veh != NULL) {
                 if (FUN_0018ba10(param_1, veh) != 0 || FUN_0018bab8(param_1, veh) != 0) {
                     param_1[0x574] = param_2;
@@ -234,7 +234,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend_audio", func_00189320);
 #ifdef NON_MATCHING
 void FUN_00189328(u8* param_1) {
     if (param_1[0x575] == 0x6f) {
-        u8* veh = (u8*)FUN_001b5768(D_00514A90);
+        u8* veh = (u8*)FUN_001b5768(AudioManager);
         u8 val = 10;
         if (veh != NULL) {
             val = veh[0x2ba];
@@ -383,7 +383,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend_audio", FUN_0018b738);
 
 #ifdef NON_MATCHING
 u8 FUN_0018b820(u8* param_1) {
-    u8* veh = (u8*)FUN_001b5768(D_00514A90);
+    u8* veh = (u8*)FUN_001b5768(AudioManager);
     if (veh == NULL) {
         return 9;
     }

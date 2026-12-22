@@ -304,7 +304,7 @@ extern "C" {
     extern u8 D_002ACD68[];
     extern u8 D_002AD570[];
     extern u8 func_002AC130[];
-    extern f32 D_0050DEF8[];
+    extern f32 ScriptParams[] __asm__("D_0050DEF8");
     extern AlphaList D_006F4030;
     extern s32 D_006F4070;
     extern u8 D_006F4078[];
@@ -338,7 +338,7 @@ extern "C" {
     RwFrame* FUN_0018f440(void*);
     void FUN_00120c40(void*, void*, u32);
     f32 FUN_00196778(f32, f32);
-    void FUN_00175198(s32, s32);
+    void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void* FUN_002bd148(s32);
     void* FUN_001ec3a8(void*, void*, void*, u32, s32);
     void* FUN_0024a2d0(void);
@@ -680,26 +680,26 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c650);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CommandSwitchRoadsOn(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
 
-    f32 minX = D_0050DEF8[0];
-    f32 maxX = D_0050DEF8[3];
+    f32 minX = ScriptParams[0];
+    f32 maxX = ScriptParams[3];
     if (maxX < minX) {
         f32 tmp = minX;
         minX = maxX;
         maxX = tmp;
     }
 
-    f32 minY = D_0050DEF8[1];
-    f32 maxY = D_0050DEF8[4];
+    f32 minY = ScriptParams[1];
+    f32 maxY = ScriptParams[4];
     if (maxY < minY) {
         f32 tmp = minY;
         minY = maxY;
         maxY = tmp;
     }
 
-    f32 minZ = D_0050DEF8[2];
-    f32 maxZ = D_0050DEF8[5];
+    f32 minZ = ScriptParams[2];
+    f32 maxZ = ScriptParams[5];
     if (maxZ < minZ) {
         f32 tmp = minZ;
         minZ = maxZ;
@@ -712,26 +712,26 @@ s32 CommandSwitchRoadsOn(CRunningScript* script) {
 
 // Logic-verified against SLUS_215.90
 s32 CommandSwitchRoadsOff(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
 
-    f32 minX = D_0050DEF8[0];
-    f32 maxX = D_0050DEF8[3];
+    f32 minX = ScriptParams[0];
+    f32 maxX = ScriptParams[3];
     if (maxX < minX) {
         f32 tmp = minX;
         minX = maxX;
         maxX = tmp;
     }
 
-    f32 minY = D_0050DEF8[1];
-    f32 maxY = D_0050DEF8[4];
+    f32 minY = ScriptParams[1];
+    f32 maxY = ScriptParams[4];
     if (maxY < minY) {
         f32 tmp = minY;
         minY = maxY;
         maxY = tmp;
     }
 
-    f32 minZ = D_0050DEF8[2];
-    f32 maxZ = D_0050DEF8[5];
+    f32 minZ = ScriptParams[2];
+    f32 maxZ = ScriptParams[5];
     if (maxZ < minZ) {
         f32 tmp = minZ;
         minZ = maxZ;
@@ -744,26 +744,26 @@ s32 CommandSwitchRoadsOff(CRunningScript* script) {
 
 // Logic-verified against SLUS_215.90
 s32 CommandSwitchPedRoadsOn(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
 
-    f32 minX = D_0050DEF8[0];
-    f32 maxX = D_0050DEF8[3];
+    f32 minX = ScriptParams[0];
+    f32 maxX = ScriptParams[3];
     if (maxX < minX) {
         f32 tmp = minX;
         minX = maxX;
         maxX = tmp;
     }
 
-    f32 minY = D_0050DEF8[1];
-    f32 maxY = D_0050DEF8[4];
+    f32 minY = ScriptParams[1];
+    f32 maxY = ScriptParams[4];
     if (maxY < minY) {
         f32 tmp = minY;
         minY = maxY;
         maxY = tmp;
     }
 
-    f32 minZ = D_0050DEF8[2];
-    f32 maxZ = D_0050DEF8[5];
+    f32 minZ = ScriptParams[2];
+    f32 maxZ = ScriptParams[5];
     if (maxZ < minZ) {
         f32 tmp = minZ;
         minZ = maxZ;
@@ -776,26 +776,26 @@ s32 CommandSwitchPedRoadsOn(CRunningScript* script) {
 
 // Logic-verified against SLUS_215.90
 s32 CommandSwitchPedRoadsOff(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
 
-    f32 x1 = D_0050DEF8[0];
-    f32 x2 = D_0050DEF8[3];
+    f32 x1 = ScriptParams[0];
+    f32 x2 = ScriptParams[3];
     if (x2 < x1) {
         f32 tmp = x1;
         x1 = x2;
         x2 = tmp;
     }
 
-    f32 y1 = D_0050DEF8[1];
-    f32 y2 = D_0050DEF8[4];
+    f32 y1 = ScriptParams[1];
+    f32 y2 = ScriptParams[4];
     if (y2 < y1) {
         f32 tmp = y1;
         y1 = y2;
         y2 = tmp;
     }
 
-    f32 z1 = D_0050DEF8[2];
-    f32 z2 = D_0050DEF8[5];
+    f32 z1 = ScriptParams[2];
+    f32 z2 = ScriptParams[5];
     if (z2 < z1) {
         f32 tmp = z1;
         z1 = z2;
@@ -818,11 +818,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c8a8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CommandGetClosestCharNode(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
 
-    f32 x = D_0050DEF8[0];
-    f32 y = D_0050DEF8[1];
-    f32 z = D_0050DEF8[2];
+    f32 x = ScriptParams[0];
+    f32 y = ScriptParams[1];
+    f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -834,9 +834,9 @@ s32 CommandGetClosestCharNode(CRunningScript* script) {
 
     s32 nodeIdx = FUN_00268880(800.0f, D_00487490, &pos, 1, 1, 0, 0, 0, 0);
     CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
-    D_0050DEF8[0] = node->GetX();
-    D_0050DEF8[1] = node->GetY();
-    D_0050DEF8[2] = node->GetZ();
+    ScriptParams[0] = node->GetX();
+    ScriptParams[1] = node->GetY();
+    ScriptParams[2] = node->GetZ();
     FUN_00254f70(script, &script->m_nIp, 3);
     return 0;
 }
@@ -847,11 +847,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c958);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CommandGetClosestCarNode(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
 
-    f32 x = D_0050DEF8[0];
-    f32 y = D_0050DEF8[1];
-    f32 z = D_0050DEF8[2];
+    f32 x = ScriptParams[0];
+    f32 y = ScriptParams[1];
+    f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -864,9 +864,9 @@ s32 CommandGetClosestCarNode(CRunningScript* script) {
     s32 result = FUN_00268880(800.0f, D_00487490, &pos, 0, 1, 1, 0, 0, 0);
     FUN_0026b200(&pos, D_00487490, result);
 
-    D_0050DEF8[0] = pos.x;
-    D_0050DEF8[1] = pos.y;
-    D_0050DEF8[2] = pos.z;
+    ScriptParams[0] = pos.x;
+    ScriptParams[1] = pos.y;
+    ScriptParams[2] = pos.z;
     FUN_00254f70(script, &script->m_nIp, 3);
     return 0;
 }
@@ -877,11 +877,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036caf0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 extern "C" s32 FUN_0036cc28(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 7, (s32*)D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 7, (s32*)ScriptParams);
     FUN_0026a6e0(
-        D_0050DEF8[0], D_0050DEF8[1], D_0050DEF8[2],
-        D_0050DEF8[3], D_0050DEF8[4], D_0050DEF8[5],
-        D_0050DEF8[6], D_00487490, 0, 0);
+        ScriptParams[0], ScriptParams[1], ScriptParams[2],
+        ScriptParams[3], ScriptParams[4], ScriptParams[5],
+        ScriptParams[6], D_00487490, 0, 0);
     return 0;
 }
 #else
@@ -891,11 +891,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036cc28);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CommandGetClosestCarNodeWithHeading(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
 
-    f32 x = D_0050DEF8[0];
-    f32 y = D_0050DEF8[1];
-    f32 z = D_0050DEF8[2];
+    f32 x = ScriptParams[0];
+    f32 y = ScriptParams[1];
+    f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -908,10 +908,10 @@ s32 CommandGetClosestCarNodeWithHeading(CRunningScript* script) {
     s32 result = FUN_00268880(800.0f, D_00487490, &pos, 0, 1, 1, 0, 0, 0);
     FUN_0026b200(&pos, D_00487490, result);
 
-    D_0050DEF8[0] = pos.x;
-    D_0050DEF8[1] = pos.y;
-    D_0050DEF8[2] = pos.z;
-    D_0050DEF8[3] = FUN_0026a0d8(D_00487490, result);
+    ScriptParams[0] = pos.x;
+    ScriptParams[1] = pos.y;
+    ScriptParams[2] = pos.z;
+    ScriptParams[3] = FUN_0026a0d8(D_00487490, result);
     FUN_00254f70(script, &script->m_nIp, 4);
     return 0;
 }
@@ -922,26 +922,26 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036cc98);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CommandMarkRoadsBetweenLevels(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
 
-    f32 x1 = D_0050DEF8[0];
-    f32 x2 = D_0050DEF8[3];
+    f32 x1 = ScriptParams[0];
+    f32 x2 = ScriptParams[3];
     if (x2 < x1) {
         f32 tmp = x1;
         x1 = x2;
         x2 = tmp;
     }
 
-    f32 y1 = D_0050DEF8[1];
-    f32 y2 = D_0050DEF8[4];
+    f32 y1 = ScriptParams[1];
+    f32 y2 = ScriptParams[4];
     if (y2 < y1) {
         f32 tmp = y1;
         y1 = y2;
         y2 = tmp;
     }
 
-    f32 z1 = D_0050DEF8[2];
-    f32 z2 = D_0050DEF8[5];
+    f32 z1 = ScriptParams[2];
+    f32 z2 = ScriptParams[5];
     if (z2 < z1) {
         f32 tmp = z1;
         z1 = z2;
@@ -958,40 +958,40 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036cdf0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CommandGetClosestStraightRoad(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
 
     CVector pos;
-    pos.x = D_0050DEF8[0];
-    pos.y = D_0050DEF8[1];
-    pos.z = D_0050DEF8[2];
+    pos.x = ScriptParams[0];
+    pos.y = ScriptParams[1];
+    pos.z = ScriptParams[2];
 
     u32 node1;
     u32 node2;
     f32 angle;
     FUN_00269978(
-        D_0050DEF8[3], D_0050DEF8[4], D_00487490, &pos,
+        ScriptParams[3], ScriptParams[4], D_00487490, &pos,
         0, &node1, &node2, &angle, 1, 1, 0);
 
     if (node1 == 0xFFFFFFFFu) {
-        D_0050DEF8[0] = 0.0f;
-        D_0050DEF8[1] = 0.0f;
-        D_0050DEF8[2] = 0.0f;
-        D_0050DEF8[3] = 0.0f;
-        D_0050DEF8[4] = 0.0f;
-        D_0050DEF8[5] = 0.0f;
-        D_0050DEF8[6] = 0.0f;
+        ScriptParams[0] = 0.0f;
+        ScriptParams[1] = 0.0f;
+        ScriptParams[2] = 0.0f;
+        ScriptParams[3] = 0.0f;
+        ScriptParams[4] = 0.0f;
+        ScriptParams[5] = 0.0f;
+        ScriptParams[6] = 0.0f;
     } else {
         FUN_0026b200(&pos, D_00487490, node1);
-        D_0050DEF8[0] = pos.x;
-        D_0050DEF8[1] = pos.y;
-        D_0050DEF8[2] = pos.z;
+        ScriptParams[0] = pos.x;
+        ScriptParams[1] = pos.y;
+        ScriptParams[2] = pos.z;
 
         CVector pos2;
         FUN_0026b200(&pos2, D_00487490, node2);
-        D_0050DEF8[3] = pos2.x;
-        D_0050DEF8[4] = pos2.y;
-        D_0050DEF8[5] = pos2.z;
-        D_0050DEF8[6] = angle;
+        ScriptParams[3] = pos2.x;
+        ScriptParams[4] = pos2.y;
+        ScriptParams[5] = pos2.z;
+        ScriptParams[6] = angle;
     }
     FUN_00254f70(script, &script->m_nIp, 7);
     return 0;
@@ -1003,11 +1003,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ce98);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CommandGetNthClosestCarNode(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
 
-    f32 x = D_0050DEF8[0];
-    f32 y = D_0050DEF8[1];
-    f32 z = D_0050DEF8[2];
+    f32 x = ScriptParams[0];
+    f32 y = ScriptParams[1];
+    f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -1017,13 +1017,13 @@ s32 CommandGetNthClosestCarNode(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
 
-    s32 skipCount = reinterpret_cast<s32*>(D_0050DEF8)[3] - 1;
+    s32 skipCount = reinterpret_cast<s32*>(ScriptParams)[3] - 1;
     s32 result = FUN_00268cf0(999999.9f, D_00487490, &pos, 0, 1, 1, skipCount, 0);
     FUN_0026b200(&pos, D_00487490, result);
 
-    D_0050DEF8[0] = pos.x;
-    D_0050DEF8[1] = pos.y;
-    D_0050DEF8[2] = pos.z;
+    ScriptParams[0] = pos.x;
+    ScriptParams[1] = pos.y;
+    ScriptParams[2] = pos.z;
     FUN_00254f70(script, &script->m_nIp, 3);
     return 0;
 }
@@ -1034,11 +1034,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d008);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CommandGetNthClosestCharNode(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
 
-    f32 x = D_0050DEF8[0];
-    f32 y = D_0050DEF8[1];
-    f32 z = D_0050DEF8[2];
+    f32 x = ScriptParams[0];
+    f32 y = ScriptParams[1];
+    f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -1048,16 +1048,16 @@ s32 CommandGetNthClosestCharNode(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
 
-    s32 skipCount = reinterpret_cast<s32*>(D_0050DEF8)[3] - 1;
+    s32 skipCount = reinterpret_cast<s32*>(ScriptParams)[3] - 1;
     s32 nodeIdx = FUN_00268cf0(999999.9f, D_00487490, &pos, 1, 1, 1, skipCount, 0);
     CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
     pos.x = node->GetX();
     pos.y = node->GetY();
     pos.z = node->GetZ();
 
-    D_0050DEF8[0] = pos.x;
-    D_0050DEF8[1] = pos.y;
-    D_0050DEF8[2] = pos.z;
+    ScriptParams[0] = pos.x;
+    ScriptParams[1] = pos.y;
+    ScriptParams[2] = pos.z;
     FUN_00254f70(script, &script->m_nIp, 3);
     return 0;
 }
@@ -1068,11 +1068,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d140);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 CommandGetClosestWaterNode(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
 
-    f32 x = D_0050DEF8[0];
-    f32 y = D_0050DEF8[1];
-    f32 z = D_0050DEF8[2];
+    f32 x = ScriptParams[0];
+    f32 y = ScriptParams[1];
+    f32 z = ScriptParams[2];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -1085,9 +1085,9 @@ s32 CommandGetClosestWaterNode(CRunningScript* script) {
     s32 result = FUN_00268880(800.0f, D_00487490, &pos, 0, 1, 1, 0, 1, 0);
     FUN_0026b200(&pos, D_00487490, result);
 
-    D_0050DEF8[0] = pos.x;
-    D_0050DEF8[1] = pos.y;
-    D_0050DEF8[2] = pos.z;
+    ScriptParams[0] = pos.x;
+    ScriptParams[1] = pos.y;
+    ScriptParams[2] = pos.z;
     FUN_00254f70(script, &script->m_nIp, 3);
     return 0;
 }
@@ -1833,12 +1833,12 @@ void WaterLevel_RenderAlphaEntities(AlphaList* list) {
             CSimpleModelInfo* mi = static_cast<CSimpleModelInfo*>(
                 CModelInfo::GetModelInfo(entity->m_nModelIndex));
             if (mi->m_type == MITYPE_SIMPLE && mi->IsNoZwrite()) {
-                FUN_00175198(6, 0);
+                RwRenderStateSet(6, 0);
             }
             FUN_0035d610(entity, 1);
             if (mi->m_type == MITYPE_SIMPLE) {
                 if (mi->IsNoZwrite()) {
-                    FUN_00175198(6, 1);
+                    RwRenderStateSet(6, 1);
                 }
             }
         }

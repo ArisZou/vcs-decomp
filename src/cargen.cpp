@@ -20,7 +20,7 @@ enum {
 };
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD110;
     extern s32 D_004CD618;
     extern u8 D_004CD61C;
@@ -32,7 +32,7 @@ extern "C" {
     extern s32 D_0048A978;
     extern s32 D_0048A038;
     extern s32 D_004CD320;
-    extern s32 D_0050DEF8[];
+    extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern f32 D_0050DEFC;
     extern CVectorPad D_0051F700;
     extern u8 D_0050CB10[];
@@ -329,10 +329,10 @@ struct VehicleColourTableMgr {
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_ChangeCarColour(CRunningScript* script) __asm__("FUN_003d2970");
 s64 ScriptCmd_ChangeCarColour(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    s32 color1 = D_0050DEF8[1];
-    s32 color2 = D_0050DEF8[2];
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    s32 color1 = ScriptParams[1];
+    s32 color2 = ScriptParams[2];
     char errorBuf[256];
     if (color1 >= 0x100 || color2 >= 0x100) {
         FUN_0045f378(errorBuf, reinterpret_cast<const char*>(D_004BE1D0), 0x100);
@@ -372,9 +372,9 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 s64 ScriptCmd_ArmCarWithBomb(CRunningScript* script) __asm__("FUN_003d2af8");
 s64 ScriptCmd_ArmCarWithBomb(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    veh->m_nBombType = (u8)D_0050DEF8[1] & 7;
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    veh->m_nBombType = (u8)ScriptParams[1] & 7;
     veh->m_pBombRigger = FUN_0024a430();
     return 0;
 }
@@ -387,9 +387,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2af8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarFixedColour(CRunningScript* script) __asm__("FUN_003d2b80");
 s64 ScriptCmd_SetCarFixedColour(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    veh->m_bFixedColour = (D_0050DEF8[1] == 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    veh->m_bFixedColour = (ScriptParams[1] == 0);
     return 0;
 }
 #else
@@ -400,8 +400,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2b80);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 FUN_003d2c00(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag(veh->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT);
     return 0;
 }
@@ -414,9 +414,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2c00);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarOnlyDamagedByPlayer(CRunningScript* script) __asm__("FUN_003d2cd8");
 s64 ScriptCmd_SetCarOnlyDamagedByPlayer(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         veh->m_nFlags &= ~0x40000000ULL;
     } else {
         veh->m_nFlags |= 0x40000000ULL;
@@ -432,29 +432,29 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2cd8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarProofs(CRunningScript* script) __asm__("FUN_003d2d58");
 s64 ScriptCmd_SetCarProofs(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         veh->m_nFlags &= ~0x4000000ULL;
     } else {
         veh->m_nFlags |= 0x4000000ULL;
     }
-    if (D_0050DEF8[2] == 0) {
+    if (ScriptParams[2] == 0) {
         veh->m_nFlags &= ~0x8000000ULL;
     } else {
         veh->m_nFlags |= 0x8000000ULL;
     }
-    if (D_0050DEF8[3] == 0) {
+    if (ScriptParams[3] == 0) {
         veh->m_nFlags &= ~0x40000ULL;
     } else {
         veh->m_nFlags |= 0x40000ULL;
     }
-    if (D_0050DEF8[4] == 0) {
+    if (ScriptParams[4] == 0) {
         veh->m_nFlags &= ~0x10000000ULL;
     } else {
         veh->m_nFlags |= 0x10000000ULL;
     }
-    if (D_0050DEF8[5] == 0) {
+    if (ScriptParams[5] == 0) {
         veh->m_nFlags &= ~0x20000000ULL;
     } else {
         veh->m_nFlags |= 0x20000000ULL;
@@ -470,8 +470,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2d58);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCommand_IsCarInWater(CRunningScript* script) __asm__("FUN_003d2e98");
 s64 ScriptCommand_IsCarInWater(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     bool isInWater = (vehicle != NULL) && (vehicle->m_bIsInWater != 0);
     script->UpdateCompareFlag(isInWater);
     return 0;
@@ -485,11 +485,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2e98);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_CarGotoCoordinatesAccurate(CRunningScript* script) __asm__("FUN_003d2f80");
 s64 ScriptCommand_CarGotoCoordinatesAccurate(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    f32 x = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
-    f32 y = *reinterpret_cast<f32*>(&D_0050DEF8[2]);
-    f32 z = *reinterpret_cast<f32*>(&D_0050DEF8[3]);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    f32 x = *reinterpret_cast<f32*>(&ScriptParams[1]);
+    f32 y = *reinterpret_cast<f32*>(&ScriptParams[2]);
+    f32 z = *reinterpret_cast<f32*>(&ScriptParams[3]);
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -515,7 +515,7 @@ s64 ScriptCommand_CarGotoCoordinatesAccurate(CRunningScript* script) {
     if (vehicle->AutoPilot.m_nCruiseSpeed < 2) {
         vehicle->AutoPilot.m_nCruiseSpeed = 1;
     }
-    vehicle->AutoPilot.m_nAntiReverseTimer = D_004CD104;
+    vehicle->AutoPilot.m_nAntiReverseTimer = m_snTimeInMilliseconds;
     return 0;
 }
 #else
@@ -527,8 +527,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2f80);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_IsCarOnScreen(CRunningScript* script) __asm__("FUN_003d3150");
 s64 ScriptCommand_IsCarOnScreen(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     CBaseModelInfo* model = CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex];
     CColModel* colModel = model->GetColModel();
     const CVector& center = colModel->m_boundSphere.m_vecCenter;
@@ -559,11 +559,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3150);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_BoatGotoCoords(CRunningScript* script) __asm__("FUN_003d3330");
 s64 ScriptCommand_BoatGotoCoords(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    f32 x = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
-    f32 y = *reinterpret_cast<f32*>(&D_0050DEF8[2]);
-    f32 z = *reinterpret_cast<f32*>(&D_0050DEF8[3]);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    f32 x = *reinterpret_cast<f32*>(&ScriptParams[1]);
+    f32 y = *reinterpret_cast<f32*>(&ScriptParams[2]);
+    f32 z = *reinterpret_cast<f32*>(&ScriptParams[3]);
     if (z == -100.0f || z <= -250.0f) {
         FUN_0026ee50(x, y, z, &z, 0);
     }
@@ -576,7 +576,7 @@ s64 ScriptCommand_BoatGotoCoords(CRunningScript* script) {
     if (vehicle->AutoPilot.m_nCruiseSpeed < 2) {
         vehicle->AutoPilot.m_nCruiseSpeed = 1;
     }
-    vehicle->AutoPilot.m_nAntiReverseTimer = D_004CD104;
+    vehicle->AutoPilot.m_nAntiReverseTimer = m_snTimeInMilliseconds;
     return 0;
 }
 #else
@@ -588,8 +588,8 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 s64 ScriptCommand_BoatStop(CRunningScript* script) __asm__("FUN_003d3450");
 s64 ScriptCommand_BoatStop(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     vehicle->AutoPilot.m_nCarMission = MISSION_NONE;
     vehicle->m_bEngineOn = false;
     vehicle->m_nEntityStatus = STATUS_PHYSICS;
@@ -604,10 +604,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3450);
 #ifdef NON_MATCHING
 s64 ScriptCommand_SetBoatCruiseSpeed(CRunningScript* script) __asm__("FUN_003d34d8");
 s64 ScriptCommand_SetBoatCruiseSpeed(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     vehicle->AutoPilot.m_nCruiseSpeed =
-        static_cast<s8>(static_cast<s32>(*reinterpret_cast<f32*>(&D_0050DEF8[1])));
+        static_cast<s8>(static_cast<s32>(*reinterpret_cast<f32*>(&ScriptParams[1])));
     return 0;
 }
 #else
@@ -619,8 +619,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d34d8);
 // Logic-verified against SLUS_215.90
 extern "C" s64 Command_GetCarSpeed(CRunningScript* script) __asm__("FUN_003d3538");
 s64 Command_GetCarSpeed(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     f32 speedX = vehicle->m_vecFrictionMoveSpeed.x;
     f32 speedY = vehicle->m_vecFrictionMoveSpeed.y;
     f32 speedZ = vehicle->m_vecFrictionMoveSpeed.z;
@@ -630,7 +630,7 @@ s64 Command_GetCarSpeed(CRunningScript* script) {
     if (forwardDot < 0.0f) {
         speed = -speed;
     }
-    *reinterpret_cast<f32*>(&D_0050DEF8[0]) = speed;
+    *reinterpret_cast<f32*>(&ScriptParams[0]) = speed;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -643,11 +643,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3538);
 // Logic-verified against SLUS_215.90
 extern "C" s64 Command_GetCarForwardX(CRunningScript* script) __asm__("FUN_003d3628");
 s64 Command_GetCarForwardX(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     f32 forwardX = vehicle->m_matrix.up.x;
     f32 forwardY = vehicle->m_matrix.up.y;
-    *reinterpret_cast<f32*>(&D_0050DEF8[0]) =
+    *reinterpret_cast<f32*>(&ScriptParams[0]) =
         forwardX / CVectorSqrt(forwardX * forwardX + forwardY * forwardY);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
@@ -661,11 +661,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3628);
 // Logic-verified against SLUS_215.90
 extern "C" s64 Command_GetCarForwardY(CRunningScript* script) __asm__("FUN_003d36c0");
 s64 Command_GetCarForwardY(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     f32 forwardX = vehicle->m_matrix.up.x;
     f32 forwardY = vehicle->m_matrix.up.y;
-    *reinterpret_cast<f32*>(&D_0050DEF8[0]) =
+    *reinterpret_cast<f32*>(&ScriptParams[0]) =
         forwardY / CVectorSqrt(forwardX * forwardX + forwardY * forwardY);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
@@ -679,9 +679,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d36c0);
 // Logic-verified against SLUS_215.90
 s64 ProcessHasCarBeenDamagedByWeapon(CRunningScript* script) __asm__("FUN_003d3758");
 s64 ProcessHasCarBeenDamagedByWeapon(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CEntity* entity = static_cast<CEntity*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    s32 weapon = D_0050DEF8[1];
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CEntity* entity = static_cast<CEntity*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    s32 weapon = ScriptParams[1];
     bool flag = false;
     if (entity != NULL) {
         if (static_cast<u32>(weapon - 0x31) < 2U) {
@@ -702,9 +702,9 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 s64 ProcessSetBikeFlag420(CRunningScript* script) __asm__("FUN_003d3868");
 s64 ProcessSetBikeFlag420(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CBike* bike = static_cast<CBike*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0)
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CBike* bike = static_cast<CBike*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0)
         bike->BikeFlags420() &= ~0x400000000ULL;
     else
         bike->BikeFlags420() |= 0x400000000ULL;
@@ -719,7 +719,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3868);
 // Logic-verified against SLUS_215.90
 s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) __asm__("FUN_003d38f0");
 s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
     CPool* pool = static_cast<CPool*>(D_00487A98);
     s32 handle = -1;
     for (s32 i = pool->m_nSize - 1; i != -1 && handle == -1; i--) {
@@ -730,12 +730,12 @@ s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) {
         if (veh->GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR ||
             veh->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE) {
             if (!veh->m_bIsLawEnforcer &&
-                (veh->m_nModelIndex == D_0050DEF8[4] || D_0050DEF8[4] < 0) &&
+                (veh->m_nModelIndex == ScriptParams[4] || ScriptParams[4] < 0) &&
                 veh->m_nVehicleCreatedBy == RANDOM_VEHICLE &&
-                veh->IsWithinArea(*reinterpret_cast<f32*>(&D_0050DEF8[0]),
-                                  *reinterpret_cast<f32*>(&D_0050DEF8[1]),
-                                  *reinterpret_cast<f32*>(&D_0050DEF8[2]),
-                                  *reinterpret_cast<f32*>(&D_0050DEF8[3]))) {
+                veh->IsWithinArea(*reinterpret_cast<f32*>(&ScriptParams[0]),
+                                  *reinterpret_cast<f32*>(&ScriptParams[1]),
+                                  *reinterpret_cast<f32*>(&ScriptParams[2]),
+                                  *reinterpret_cast<f32*>(&ScriptParams[3]))) {
                 handle = FUN_00478928(D_00487A98, veh);
                 veh->m_nVehicleCreatedBy = MISSION_VEHICLE;
                 D_0048A974++;
@@ -746,7 +746,7 @@ s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) {
             }
         }
     }
-    D_0050DEF8[0] = handle;
+    ScriptParams[0] = handle;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -758,9 +758,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d38f0);
 #ifdef NON_MATCHING
 s64 ScriptCmd_CarSetTarget(CRunningScript* script) __asm__("FUN_003d3ae0");
 s64 ScriptCmd_CarSetTarget(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    CVehicle* target = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[1]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    CVehicle* target = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[1]));
     FUN_0042afd8(veh, target);
     return 0;
 }
@@ -773,9 +773,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3ae0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarBigWheels(CRunningScript* script) __asm__("FUN_003d3b58");
 s64 ScriptCmd_SetCarBigWheels(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0)
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0)
         veh->m_bBigWheels = 0;
     else
         veh->m_bBigWheels = 1;
@@ -790,9 +790,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3b58);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarEntityFlag19(CRunningScript* script) __asm__("FUN_003d3be0");
 s64 ScriptCmd_SetCarEntityFlag19(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0)
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0)
         veh->m_nFlags &= ~0x80000ULL;
     else
         veh->m_nFlags |= 0x80000ULL;
@@ -806,8 +806,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3be0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 FUN_003d3c60(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] != 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] != 0) {
         FUN_002fa908(D_00520D60, 1);
     } else {
         FUN_002fa908(D_00520D60, 0);
@@ -823,9 +823,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3c60);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 Script_SwitchCarSiren(CRunningScript* script) __asm__("FUN_003d3cc8");
 s64 Script_SwitchCarSiren(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    veh->m_bSirenOrAlarm = (D_0050DEF8[1] != 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    veh->m_bSirenOrAlarm = (ScriptParams[1] != 0);
     return 0;
 }
 #else
@@ -837,10 +837,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3cc8);
 // Logic-verified against SLUS_215.90
 s64 Script_SetCarWaterTight(CRunningScript* script) __asm__("FUN_003d3d48");
 s64 Script_SetCarWaterTight(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     if (veh->m_vehType == 0 || veh->m_vehType == 6) {
-        veh->m_bWaterTight = (D_0050DEF8[1] != 0);
+        veh->m_bWaterTight = (ScriptParams[1] != 0);
     }
     return 0;
 }
@@ -855,14 +855,14 @@ s64 Script_TurnCarToFaceCoord(CRunningScript* script) __asm__("FUN_003d3df8");
 s64 Script_TurnCarToFaceCoord(CRunningScript* script) {
     const f32 kTwoPi = 6.2831855f;
     const f32 kHalfPi = 1.5707964f;
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     union {
         s32 i;
         f32 f;
     } targetX, targetY;
-    targetX.i = D_0050DEF8[1];
-    targetY.i = D_0050DEF8[2];
+    targetX.i = ScriptParams[1];
+    targetY.i = ScriptParams[2];
     f32 angle = CVectorAtan2(
         veh->m_matrix.pos.y - targetY.f,
         veh->m_matrix.pos.x - targetX.f);
@@ -883,9 +883,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3df8);
 
 #ifdef NON_MATCHING
 s64 FUN_003d3f20(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CEntity* veh = (CEntity*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    veh->m_nEntityStatus = D_0050DEF8[1] & 0x1F;
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CEntity* veh = (CEntity*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    veh->m_nEntityStatus = ScriptParams[1] & 0x1F;
     return 0;
 }
 #else
@@ -895,9 +895,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3f20);
 
 #ifdef NON_MATCHING
 s64 FUN_003d3f98(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    veh->m_bTakeLessDamage = (D_0050DEF8[1] != 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    veh->m_bTakeLessDamage = (ScriptParams[1] != 0);
     return 0;
 }
 #else
@@ -909,8 +909,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3f98);
 // Logic-verified against SLUS_215.90
 s64 Command_ClearAreaOfCars(CRunningScript* script) __asm__("FUN_003d4030");
 s64 Command_ClearAreaOfCars(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
-    f32* params = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
+    f32* params = reinterpret_cast<f32*>(ScriptParams);
     f32 x1 = params[0];
     f32 y1 = params[1];
     f32 z1 = params[2];
@@ -944,7 +944,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4030);
 // Logic-verified against SLUS_215.90
 s64 Command_CreateRandomCarForCarPark(CRunningScript* script) __asm__("FUN_003d40d8");
 s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
     if (D_0048A96C >= 30) {
         return 0;
     }
@@ -1024,7 +1024,7 @@ s64 Command_CreateRandomCarForCarPark(CRunningScript* script) {
         veh = static_cast<CVehicle*>(FUN_001337f0(FUN_003e68e0(0x820), model, RANDOM_VEHICLE, 1));
     }
 
-    f32* params = reinterpret_cast<f32*>(D_0050DEF8);
+    f32* params = reinterpret_cast<f32*>(ScriptParams);
     f32 x = params[0];
     f32 y = params[1];
     f32 z = params[2] + veh->GetHeightAboveRoad();
@@ -1065,8 +1065,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d40d8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 FUN_003d4688(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag(veh->m_bIsDamaged);
     return 0;
 }
@@ -1078,9 +1078,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4688);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 FUN_003d4768(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    FUN_002549b0(*(f32*)&D_0050DEF8[1], (void*)D_0050CB10, D_0050DEF8[0], D_0050DEF8[2], script);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    FUN_004717d0(D_00487A98, ScriptParams[0]);
+    FUN_002549b0(*(f32*)&ScriptParams[1], (void*)D_0050CB10, ScriptParams[0], ScriptParams[2], script);
     return 0;
 }
 #else
@@ -1089,8 +1089,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4768);
 #endif
 
 s64 FUN_003d47e0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_00254ab0(D_0050CB10, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_00254ab0(D_0050CB10, ScriptParams[0]);
     return 0;
 }
 
@@ -1098,9 +1098,9 @@ s64 FUN_003d47e0(CRunningScript* script) {
 // Logic-verified against SLUS_215.90
 s64 Command_IsCarStuck(CRunningScript* script) __asm__("FUN_003d4828");
 s64 Command_IsCarStuck(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    bool bStuck = FUN_00254b40(D_0050CB10, D_0050DEF8[0], script);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_004717d0(D_00487A98, ScriptParams[0]);
+    bool bStuck = FUN_00254b40(D_0050CB10, ScriptParams[0], script);
     script->UpdateCompareFlag(bStuck);
     return 0;
 }
@@ -1113,9 +1113,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4828);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarNotDamagedUpsideDown(CRunningScript* script) __asm__("FUN_003d4908");
 s64 ScriptCmd_SetCarNotDamagedUpsideDown(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    veh->m_bNotDamagedUpsideDown = (D_0050DEF8[1] != 0) ? 1 : 0;
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    veh->m_bNotDamagedUpsideDown = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1126,8 +1126,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4908);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 FUN_003d4990(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_004717d0(D_00487A98, ScriptParams[0]);
     FUN_00254f70(script, &script->m_nIp, 2);
     return 0;
 }
@@ -1140,8 +1140,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4990);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetTrafficModeAndClearRadius(CRunningScript* script) __asm__("FUN_003d4a00");
 s64 ScriptCmd_SetTrafficModeAndClearRadius(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] == 0) {
         FUN_00198c78(0);
         CVectorPad pos = FUN_0024a150();
         FUN_00198d20(4000.0f, reinterpret_cast<const CVector*>(&pos));
@@ -1159,9 +1159,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4a00);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetCarCanBeDamaged(CRunningScript* script) __asm__("FUN_003d4a70");
 s64 ScriptCmd_SetCarCanBeDamaged(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         FUN_003ea548(veh);
         veh->m_bCanBeDamaged = false;
     } else {
@@ -1177,9 +1177,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4a70);
 #ifdef NON_MATCHING
 s64 ScriptCmd_GetOffsetFromCarInWorldCoords(CRunningScript* script) __asm__("FUN_003d4b38");
 s64 ScriptCmd_GetOffsetFromCarInWorldCoords(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    f32* scriptParamsFloat = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    f32* scriptParamsFloat = reinterpret_cast<f32*>(ScriptParams);
     f32 offsetX = scriptParamsFloat[1];
     f32 offsetY = scriptParamsFloat[2];
     f32 offsetZ = scriptParamsFloat[3];
@@ -1202,16 +1202,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4b38);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarZoneParam(CRunningScript* script) __asm__("FUN_003d4cb0");
 s64 ScriptCmd_SetCarZoneParam(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    s32 zoneIndex = D_0050DEF8[1];
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    s32 zoneIndex = ScriptParams[1];
     if (zoneIndex != -1) {
         zoneIndex = FUN_002fae30(D_00520D60, zoneIndex);
-        D_0050DEF8[1] = zoneIndex;
+        ScriptParams[1] = zoneIndex;
     }
     if (D_0048FCB0 == 0) {
         FUN_00473e30();
     }
-    FUN_002fac60(D_00520D60, static_cast<u8>(D_0050DEF8[0]), zoneIndex);
+    FUN_002fac60(D_00520D60, static_cast<u8>(ScriptParams[0]), zoneIndex);
     return 0;
 }
 #else
@@ -1223,9 +1223,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4cb0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarTraction(CRunningScript* script) __asm__("FUN_003d4d40");
 s64 ScriptCmd_SetCarTraction(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    f32* scriptParamsFloat = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    f32* scriptParamsFloat = reinterpret_cast<f32*>(ScriptParams);
     f32 traction = scriptParamsFloat[1];
     if (vehicle->m_vehType == 6) {
         static_cast<CBike*>(vehicle)->m_fTraction = traction;
@@ -1243,9 +1243,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4d40);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetCarStayInCurrentLevel(CRunningScript* script) __asm__("FUN_003d4db8");
 s64 ScriptCmd_SetCarStayInCurrentLevel(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         vehicle->AutoPilot.m_nFlags &= ~0x40000ULL;
     } else {
         vehicle->AutoPilot.m_nFlags |= 0x40000ULL;
@@ -1261,11 +1261,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4db8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_IsCarPassengerSeatFree(CRunningScript* script) __asm__("FUN_003d4e50");
 s64 ScriptCmd_IsCarPassengerSeatFree(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     bool isSeatFree = false;
-    if (D_0050DEF8[1] < static_cast<s32>(vehicle->m_nMaxPassengers)) {
-        isSeatFree = FUN_003f3968(vehicle, D_0050DEF8[1]) == NULL;
+    if (ScriptParams[1] < static_cast<s32>(vehicle->m_nMaxPassengers)) {
+        isSeatFree = FUN_003f3968(vehicle, ScriptParams[1]) == NULL;
     }
     script->UpdateCompareFlag(isSeatFree);
     return 0;
@@ -1278,9 +1278,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4e50);
 #ifdef NON_MATCHING
 s64 ScriptCmd_GetCarModel(CRunningScript* script) __asm__("FUN_003d4f48");
 s64 ScriptCmd_GetCarModel(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CEntity* vehicle = static_cast<CEntity*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    D_0050DEF8[0] = vehicle->m_nModelIndex;
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CEntity* vehicle = static_cast<CEntity*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    ScriptParams[0] = vehicle->m_nModelIndex;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -1291,8 +1291,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4f48);
 
 #ifdef NON_MATCHING
 s64 FUN_003d4fc0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    void* p = FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    void* p = FUN_004717d0(D_00487A98, ScriptParams[0]);
     FUN_0042ad80(p);
     return 0;
 }
@@ -1305,9 +1305,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4fc0);
 // Logic-verified against SLUS_215.90
 s64 CommandSetCarStayInFastLane(CRunningScript* script) __asm__("FUN_003d5010");
 s64 CommandSetCarStayInFastLane(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    vehicle->AutoPilot.m_bStayInFastLane = (D_0050DEF8[1] == 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    vehicle->AutoPilot.m_bStayInFastLane = (ScriptParams[1] == 0);
     return 0;
 }
 #else
@@ -1319,8 +1319,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5010);
 // Logic-verified against SLUS_215.90
 s64 CommandClearCarLastWeaponDamage(CRunningScript* script) __asm__("FUN_003d50a8");
 s64 CommandClearCarLastWeaponDamage(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     if (vehicle != NULL) {
         vehicle->m_nLastWeaponDamaged = -1;
     }
@@ -1336,12 +1336,12 @@ __asm__(".balign 8\n");
 // Logic-verified against SLUS_215.90
 s64 CommandGetDriverOfCar(CRunningScript* script) __asm__("FUN_003d5100");
 s64 CommandGetDriverOfCar(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     if (vehicle->m_pDriver == NULL) {
-        D_0050DEF8[0] = -1;
+        ScriptParams[0] = -1;
     } else {
-        D_0050DEF8[0] = FUN_004701b8(D_00487A94, vehicle->m_pDriver);
+        ScriptParams[0] = FUN_004701b8(D_00487A94, vehicle->m_pDriver);
     }
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
@@ -1355,11 +1355,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5100);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandSetCarTempAction(CRunningScript* script) __asm__("FUN_003d5188");
 s64 CommandSetCarTempAction(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     CAutoPilot& autoPilot = vehicle->AutoPilot;
-    autoPilot.m_nTempAction = static_cast<u8>(D_0050DEF8[1]);
-    autoPilot.m_nTimeTempAction = D_004CD104 + static_cast<u32>(D_0050DEF8[2]);
+    autoPilot.m_nTempAction = static_cast<u8>(ScriptParams[1]);
+    autoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + static_cast<u32>(ScriptParams[2]);
     return 0;
 }
 #else
@@ -1368,8 +1368,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5188);
 #endif
 
 s64 FUN_003d51f8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    D_004883AC = (s16)*(f32*)&D_0050DEF8[0];
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    D_004883AC = (s16)*(f32*)&ScriptParams[0];
     return 0;
 }
 
@@ -1377,9 +1377,9 @@ s64 FUN_003d51f8(CRunningScript* script) {
 // Logic-verified against SLUS_215.90
 s64 CommandSetCarRouteSeed(CRunningScript* script) __asm__("FUN_003d5240");
 s64 CommandSetCarRouteSeed(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    vehicle->m_nRouteSeed = static_cast<s16>(D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    vehicle->m_nRouteSeed = static_cast<s16>(ScriptParams[1]);
     return 0;
 }
 #else
@@ -1391,9 +1391,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5240);
 // Logic-verified against SLUS_215.90
 s64 CommandSetCarAutomobileFlag47(CRunningScript* script) __asm__("FUN_003d5298");
 s64 CommandSetCarAutomobileFlag47(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* vehicle = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CAutomobile* vehicle = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         vehicle->m_nAutomobileFlags &= ~0x800000000000ULL;
     } else {
         vehicle->m_nAutomobileFlags |= 0x800000000000ULL;
@@ -1409,8 +1409,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5298);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_IsCarOnFire(CRunningScript* script) __asm__("FUN_003d5328");
 s64 ScriptCmd_IsCarOnFire(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     bool isOnFire = (vehicle->m_pCarFire != NULL);
     if (vehicle->m_vehType == 0 &&
         static_cast<CAutomobile*>(vehicle)->m_damageManager.GetEngineStatus() >= ENGINE_STATUS_ON_FIRE) {
@@ -1431,35 +1431,35 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5328);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_IsCarTyreBurst(CRunningScript* script) __asm__("FUN_003d5450");
 s64 ScriptCmd_IsCarTyreBurst(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     bool isBurst = false;
     if (vehicle->m_vehType == 6) {
         CBike* bike = static_cast<CBike*>(vehicle);
-        if (D_0050DEF8[1] == 4) {
+        if (ScriptParams[1] == 4) {
             for (s32 wheel = 0; wheel < 2; wheel++) {
                 if (bike->m_anWheelStatus[wheel] == WHEEL_STATUS_BURST) {
                     isBurst = true;
                 }
             }
         } else {
-            if (D_0050DEF8[1] == 2) {
-                D_0050DEF8[1] = 0;
-            } else if (D_0050DEF8[1] == 3) {
-                D_0050DEF8[1] = 1;
+            if (ScriptParams[1] == 2) {
+                ScriptParams[1] = 0;
+            } else if (ScriptParams[1] == 3) {
+                ScriptParams[1] = 1;
             }
-            isBurst = bike->m_anWheelStatus[D_0050DEF8[1]] == WHEEL_STATUS_BURST;
+            isBurst = bike->m_anWheelStatus[ScriptParams[1]] == WHEEL_STATUS_BURST;
         }
     } else {
         CAutomobile* car = static_cast<CAutomobile*>(vehicle);
-        if (D_0050DEF8[1] == 4) {
+        if (ScriptParams[1] == 4) {
             for (s32 wheel = 0; wheel < 4; wheel++) {
                 if (car->m_damageManager.GetWheelStatus(wheel) == WHEEL_STATUS_BURST) {
                     isBurst = true;
                 }
             }
         } else {
-            isBurst = car->m_damageManager.GetWheelStatus(D_0050DEF8[1]) == WHEEL_STATUS_BURST;
+            isBurst = car->m_damageManager.GetWheelStatus(ScriptParams[1]) == WHEEL_STATUS_BURST;
         }
     }
     script->UpdateCompareFlag(isBurst);
@@ -1472,9 +1472,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5450);
 
 #ifdef NON_MATCHING
 s64 FUN_003d5618(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
-    void* p = FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    FUN_00137c78(p, (u8)D_0050DEF8[4], *(f32*)&D_0050DEF8[1], *(f32*)&D_0050DEF8[2], *(f32*)&D_0050DEF8[3]);
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    void* p = FUN_004717d0(D_00487A98, ScriptParams[0]);
+    FUN_00137c78(p, (u8)ScriptParams[4], *(f32*)&ScriptParams[1], *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3]);
     return 0;
 }
 #else
@@ -1486,8 +1486,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5618);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarForwardSpeed(CRunningScript* script) __asm__("FUN_003d5680");
 s64 ScriptCmd_SetCarForwardSpeed(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     f32 speedScale = D_0050DEFC * (1.0f / 60.0f);
     CVectorPad speed;
     speed.x = speedScale * vehicle->m_matrix.up.x;
@@ -1509,9 +1509,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5680);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandSetCarFlag268Bit7(CRunningScript* script) __asm__("FUN_003d5758");
 s64 CommandSetCarFlag268Bit7(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         veh->m_nFlags268 &= ~0x80ULL;
     } else {
         veh->m_nFlags268 |= 0x80ULL;
@@ -1529,8 +1529,8 @@ s64 CommandSetCarHeadingNormalized(CRunningScript* script) __asm__("FUN_003d57d8
 s64 CommandSetCarHeadingNormalized(CRunningScript* script) {
     const f32 degToRad = 0.017453294f;
     const f32 twoPi = 6.2831855f;
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     f32 angle = (D_0050DEFC - 90.0f) * degToRad;
     while (angle < 0.0f) {
         angle += twoPi;
@@ -1548,8 +1548,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d57d8);
 
 #ifdef NON_MATCHING
 s64 FUN_003d58d0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    void* p = FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    void* p = FUN_004717d0(D_00487A98, ScriptParams[0]);
     FUN_00137d70(p);
     return 0;
 }
@@ -1560,9 +1560,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d58d0);
 
 #ifdef NON_MATCHING
 s64 FUN_003d5920(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
-    void* p = FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    FUN_00137d80(p, (u8)D_0050DEF8[4], *(f32*)&D_0050DEF8[1], *(f32*)&D_0050DEF8[2], *(f32*)&D_0050DEF8[3]);
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    void* p = FUN_004717d0(D_00487A98, ScriptParams[0]);
+    FUN_00137d80(p, (u8)ScriptParams[4], *(f32*)&ScriptParams[1], *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3]);
     return 0;
 }
 #else
@@ -1574,9 +1574,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5920);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandSetCarFlag268Bit8(CRunningScript* script) __asm__("FUN_003d5988");
 s64 CommandSetCarFlag268Bit8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         veh->m_nFlags268 &= ~0x100ULL;
     } else {
         veh->m_nFlags268 |= 0x100ULL;
@@ -1590,9 +1590,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5988);
 
 #ifdef NON_MATCHING
 s64 FUN_003d5a08(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    u8* p = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    FUN_002d1e68(p + 0x180, (u8)D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    u8* p = (u8*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    FUN_002d1e68(p + 0x180, (u8)ScriptParams[1]);
     return 0;
 }
 #else
@@ -1602,8 +1602,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5a08);
 
 #ifdef NON_MATCHING
 s64 FUN_003d5a68(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    void* p = FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    void* p = FUN_004717d0(D_00487A98, ScriptParams[0]);
     FUN_00152070(p);
     return 0;
 }
@@ -1616,16 +1616,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5a68);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_BurstCarTyre(CRunningScript* script) __asm__("FUN_003d5ab8");
 s64 ScriptCmd_BurstCarTyre(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     if (vehicle->m_vehType == 6) {
-        if (D_0050DEF8[1] == 2) {
-            D_0050DEF8[1] = 0;
-        } else if (D_0050DEF8[1] == 3) {
-            D_0050DEF8[1] = 1;
+        if (ScriptParams[1] == 2) {
+            ScriptParams[1] = 0;
+        } else if (ScriptParams[1] == 3) {
+            ScriptParams[1] = 1;
         }
     }
-    vehicle->BurstTyre(static_cast<u8>(D_0050DEF8[1]), 1);
+    vehicle->BurstTyre(static_cast<u8>(ScriptParams[1]), 1);
     return 0;
 }
 #else
@@ -1635,9 +1635,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ab8);
 
 #ifdef NON_MATCHING
 s64 FUN_003d5b78(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    D_00489250[6] = (s8)D_0050DEF8[1];
-    D_00489250[7] = (s8)D_0050DEF8[2];
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    D_00489250[6] = (s8)ScriptParams[1];
+    D_00489250[7] = (s8)ScriptParams[2];
     return 0;
 }
 #else
@@ -1649,8 +1649,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5b78);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_UpdateVehicleTypeState(CRunningScript* script) __asm__("FUN_003d5bd0");
 s64 ScriptCmd_UpdateVehicleTypeState(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     s32 vehType = vehicle->m_vehType;
     if (vehType == 0) {
         FUN_00152908(vehicle);
@@ -1667,8 +1667,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5bd0);
 
 #ifdef NON_MATCHING
 s64 FUN_003d5c50(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    void* p = FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    void* p = FUN_004717d0(D_00487A98, ScriptParams[0]);
     FUN_00152338(p);
     return 0;
 }
@@ -1682,9 +1682,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5c50);
 s64 ScriptCmd_SetVehicleFrozen(CRunningScript* script) __asm__("FUN_003d5ca0");
 s64 ScriptCmd_SetVehicleFrozen(CRunningScript* script) {
     typedef void (*VehicleVtblFn)(CVehicle*);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         vehicle->m_nPhysicalFlags &= 0xBFFFFFFBFFFFFFFFULL;
         if (FUN_0010d458(&vehicle->m_matrix.pos) == 0) {
             vehicle->m_nFlags &= 0xFFEFFFFFFFFFFFFFULL;
@@ -1705,9 +1705,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ca0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_HasCarBeenDamagedByChar(CRunningScript* script) __asm__("FUN_003d5da0");
 s64 ScriptCommand_HasCarBeenDamagedByChar(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    CPed* ped = (CPed*)FUN_00471788(D_00487A94, ScriptParams[1]);
     bool damaged = false;
     if (vehicle != NULL && vehicle->m_pLastDamageEntity != NULL) {
         damaged = vehicle->m_pLastDamageEntity == ped;
@@ -1729,9 +1729,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5da0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_HasCarBeenDamagedByCar(CRunningScript* script) __asm__("FUN_003d5ee0");
 s64 ScriptCommand_HasCarBeenDamagedByCar(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    CVehicle* otherVehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    CVehicle* otherVehicle = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[1]);
     bool damaged = false;
     if (vehicle != NULL && vehicle->m_pLastDamageEntity != NULL) {
         damaged = vehicle->m_pLastDamageEntity == otherVehicle;
@@ -1750,9 +1750,9 @@ s64 ScriptCommand_StoreClampedAreaOrValue(CRunningScript* script) __asm__("FUN_0
 s64 ScriptCommand_StoreClampedAreaOrValue(CRunningScript* script) {
     u32 result = FUN_002fac20(D_00520D60);
     if (result < 9 || result == 0x6F) {
-        D_0050DEF8[0] = result;
+        ScriptParams[0] = result;
     } else {
-        D_0050DEF8[0] = -1;
+        ScriptParams[0] = -1;
     }
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
@@ -1766,7 +1766,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5fe8);
 // Logic-verified against SLUS_215.90
 s64 CommandGetRandomCarOfTypeInArea(CRunningScript* script) __asm__("FUN_003d6058");
 s64 CommandGetRandomCarOfTypeInArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
     s32 handle = -1;
     CPool* pool = CPools::GetVehiclePool();
     for (s32 i = pool->m_nSize - 1; i != -1 && handle == -1; i--) {
@@ -1776,15 +1776,15 @@ s64 CommandGetRandomCarOfTypeInArea(CRunningScript* script) {
         }
         if (veh->GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR ||
             veh->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE) {
-            if ((veh->m_nModelIndex == D_0050DEF8[4] || D_0050DEF8[4] < 0) &&
+            if ((veh->m_nModelIndex == ScriptParams[4] || ScriptParams[4] < 0) &&
                 veh->m_nVehicleCreatedBy == 1 &&
-                veh->IsWithinArea(*(f32*)&D_0050DEF8[0], *(f32*)&D_0050DEF8[1],
-                                  *(f32*)&D_0050DEF8[2], *(f32*)&D_0050DEF8[3])) {
+                veh->IsWithinArea(*(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1],
+                                  *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3])) {
                 handle = FUN_00478928(pool, veh);
             }
         }
     }
-    D_0050DEF8[0] = handle;
+    ScriptParams[0] = handle;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -1797,9 +1797,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6058);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandSetCarTyresCanBurst(CRunningScript* script) __asm__("FUN_003d61e0");
 s64 CommandSetCarTyresCanBurst(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(CPools::GetVehiclePool(), D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(CPools::GetVehiclePool(), ScriptParams[0]);
+    if (ScriptParams[1] == 0)
         veh->m_nFlags268 |= 0x800ULL;
     else
         veh->m_nFlags268 &= ~0x800ULL;
@@ -1814,9 +1814,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d61e0);
 // Logic-verified against SLUS_215.90
 s64 CommandFireCarGun(CRunningScript* script) __asm__("FUN_003d6260");
 s64 CommandFireCarGun(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(CPools::GetVehiclePool(), D_0050DEF8[0]);
-    if ((veh->m_nGunFiringTime + 0x96) < D_004CD104) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(CPools::GetVehiclePool(), ScriptParams[0]);
+    if ((veh->m_nGunFiringTime + 0x96) < m_snTimeInMilliseconds) {
         CWeapon weapon;
         FUN_002c0ce8(&weapon, 0x25, 5000);
         CVectorPad pos = veh->m_matrix * D_0051F700 +
@@ -1827,7 +1827,7 @@ s64 CommandFireCarGun(CRunningScript* script) {
         dir.y = 0.1f;
         FUN_002c5ab0(0.025f, veh, &pos, &dir);
         FUN_002fa458(0.0f, 1.0f, D_00520D60, veh->m_audioEntityId, 0x37);
-        veh->m_nGunFiringTime = D_004CD104;
+        veh->m_nGunFiringTime = m_snTimeInMilliseconds;
     }
     return 0;
 }
@@ -1839,8 +1839,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6260);
 #ifdef NON_MATCHING
 s64 Command_ClearCarLastDamageEntity(CRunningScript* script) __asm__("FUN_003d6478");
 s64 Command_ClearCarLastDamageEntity(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     if (vehicle != NULL) {
         vehicle->m_pLastDamageEntity = NULL;
     }
@@ -1855,10 +1855,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6478);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_IsCarHandleValid(CRunningScript* script) __asm__("FUN_003d64c8");
 s64 ScriptCmd_IsCarHandleValid(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     bool isValid = (vehicle != NULL) &&
-                   (static_cast<u32>(D_0050DEF8[0] >> 8) - 1U) < 0x27U;
+                   (static_cast<u32>(ScriptParams[0] >> 8) - 1U) < 0x27U;
     script->UpdateCompareFlag(isValid);
     return 0;
 }
@@ -1869,8 +1869,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d64c8);
 
 #ifdef NON_MATCHING
 s64 FUN_003d65a8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] != 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] != 0) {
         D_0048A168 = 1;
     } else {
         D_0048A168 = 0;
@@ -1885,9 +1885,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d65a8);
 #ifdef NON_MATCHING
 s64 ScriptCmd_FreezeCarPosition(CRunningScript* script) __asm__("FUN_003d6600");
 s64 ScriptCmd_FreezeCarPosition(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         vehicle->m_nPhysicalFlags &= 0xBFFFFFFBFFFFFFFFULL;
         if (FUN_0010d458(&vehicle->m_matrix.pos) == 0) {
             vehicle->m_nFlags &= 0xFFEFFFFFFFFFFFFFULL;
@@ -1914,9 +1914,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6600);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetCarCollision(CRunningScript* script) __asm__("FUN_003d6748");
 s64 ScriptCmd_SetCarCollision(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         vehicle->m_nPhysicalFlags |= 0x200000000000ULL;
         if (vehicle->m_bFlag43) {
             vehicle->m_bFlag43 = 0;
@@ -1943,11 +1943,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6748);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_MarkCarsInAreaAsNoLongerNeeded(CRunningScript* script) __asm__("FUN_003d6860");
 s64 ScriptCmd_MarkCarsInAreaAsNoLongerNeeded(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    f32 x1 = *reinterpret_cast<f32*>(&D_0050DEF8[0]);
-    f32 y1 = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
-    f32 x2 = *reinterpret_cast<f32*>(&D_0050DEF8[2]);
-    f32 y2 = *reinterpret_cast<f32*>(&D_0050DEF8[3]);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    f32 x1 = *reinterpret_cast<f32*>(&ScriptParams[0]);
+    f32 y1 = *reinterpret_cast<f32*>(&ScriptParams[1]);
+    f32 x2 = *reinterpret_cast<f32*>(&ScriptParams[2]);
+    f32 y2 = *reinterpret_cast<f32*>(&ScriptParams[3]);
     CPool* pool = static_cast<CPool*>(D_00487A98);
     for (s32 i = pool->m_nSize - 1; i >= 0; i--) {
         CVehicle* vehicle = static_cast<CVehicle*>(pool->GetSlotRaw(i, 0x8C0));
@@ -1965,9 +1965,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6860);
 #ifdef NON_MATCHING
 s64 ScriptCmd_SetCarRwObjectState(CRunningScript* script) __asm__("FUN_003d6990");
 s64 ScriptCmd_SetCarRwObjectState(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    FUN_0036ed60(reinterpret_cast<s32>(vehicle->m_pRwObject), D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    FUN_0036ed60(reinterpret_cast<s32>(vehicle->m_pRwObject), ScriptParams[1]);
     return 0;
 }
 #else
@@ -1979,8 +1979,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6990);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCommand_ClearCarBomb(CRunningScript* script) __asm__("FUN_003d69f0");
 s64 ScriptCommand_ClearCarBomb(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     if (veh->m_vehType == 0 && veh->m_nBombType != 0) {
         veh->m_pBombRigger = NULL;
         veh->m_nBombType = 0;
@@ -1996,8 +1996,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d69f0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_IsVehicleModelInRange(CRunningScript* script) __asm__("FUN_003d6a78");
 s64 ScriptCommand_IsVehicleModelInRange(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     u16 model = static_cast<u16>(veh->m_nModelIndex);
     bool flag = model > 0xA9 && model < 0xFC4D;
     script->UpdateCompareFlag(flag);
@@ -2011,8 +2011,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6a78);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 FUN_003d6b60(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag(veh->m_vehType == 6);
     return 0;
 }
@@ -2024,8 +2024,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6b60);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 FUN_003d6c30(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag(veh->m_vehType == 5);
     return 0;
 }
@@ -2037,8 +2037,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6c30);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 FUN_003d6d00(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag(veh->m_vehType == 4);
     return 0;
 }
@@ -2050,8 +2050,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6d00);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 FUN_003d6dd0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CBike* bike = (CBike*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CBike* bike = (CBike*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag((bike->BikeFlags420() & 0x100000000ULL) != 0);
     return 0;
 }
@@ -2063,8 +2063,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6dd0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 FUN_003d6eb0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag(veh->m_bIsBeingCarJacked != 0);
     return 0;
 }
@@ -2076,9 +2076,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6eb0);
 #ifdef NON_MATCHING
 s64 ScriptCommand_ApplyPedImpactToVehicle(CRunningScript* script) __asm__("FUN_003d6f90");
 s64 ScriptCommand_ApplyPedImpactToVehicle(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[1]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[1]));
     f32 random = FUN_004080b8();
     f32 impulseZ = (random * (-1.2f - -0.8f) + -0.8f) * ped->m_fMass;
     FUN_00347e78(
@@ -2097,19 +2097,19 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6f90);
 #ifdef NON_MATCHING
 extern "C" s64 Script_GetRandomCarInArea(CRunningScript* script) __asm__("FUN_003d7088");
 s64 Script_GetRandomCarInArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
     CPool* pool = static_cast<CPool*>(D_00487A98);
     s32 handle = -1;
     for (s32 i = pool->m_nSize - 1; i != -1 && handle == -1; i--) {
         CVehicle* veh = static_cast<CVehicle*>(pool->GetSlotRaw(i, 0x8C0));
         if (veh != NULL) {
-            f32* area = reinterpret_cast<f32*>(D_0050DEF8);
+            f32* area = reinterpret_cast<f32*>(ScriptParams);
             if (veh->IsWithinArea(area[0], area[1], area[2], area[3])) {
                 handle = FUN_00478928(D_00487A98, veh);
             }
         }
     }
-    D_0050DEF8[0] = handle;
+    ScriptParams[0] = handle;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2122,13 +2122,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7088);
 // Logic-verified against SLUS_215.90
 extern "C" s64 Script_GetCarLastDamageEntity(CRunningScript* script) __asm__("FUN_003d71d0");
 s64 Script_GetCarLastDamageEntity(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     if (veh != NULL) {
         if (veh->m_pLastDamageEntity == NULL) {
-            D_0050DEF8[0] = -1;
+            ScriptParams[0] = -1;
         } else {
-            D_0050DEF8[0] = FUN_00478928(D_00487A98, veh->m_pLastDamageEntity);
+            ScriptParams[0] = FUN_00478928(D_00487A98, veh->m_pLastDamageEntity);
             veh->m_pLastDamageEntity = NULL;
         }
     }
@@ -2144,8 +2144,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d71d0);
 // Logic-verified against SLUS_215.90
 extern "C" s64 Script_WreckCar(CRunningScript* script) __asm__("FUN_003d7270");
 s64 Script_WreckCar(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     veh->m_fHealth = 0.0f;
     veh->m_nFlags = (veh->m_nFlags & ~0x1F1ULL) | 0x200050ULL;
     if (veh->m_vehType == 0) {
@@ -2178,9 +2178,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7270);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_SetCarVelocity(CRunningScript* script) __asm__("FUN_003d7418");
 s64 ScriptCommand_SetCarVelocity(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    const f32* params = reinterpret_cast<const f32*>(D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    const f32* params = reinterpret_cast<const f32*>(ScriptParams);
     veh->m_vecMoveSpeed = CVectorPad(params[1] * 0.02f, params[2] * 0.02f, params[3] * 0.02f);
     return 0;
 }
@@ -2193,9 +2193,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7418);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCommand_ApplyVelocityToCar(CRunningScript* script) __asm__("FUN_003d74c0");
 s64 ScriptCommand_ApplyVelocityToCar(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    const f32* params = reinterpret_cast<const f32*>(D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    const f32* params = reinterpret_cast<const f32*>(ScriptParams);
     FUN_00356288(params[1] * 0.02f, params[2] * 0.02f, params[3] * 0.02f, veh);
     return 0;
 }
@@ -2208,8 +2208,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d74c0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_GetCarOrientation(CRunningScript* script) __asm__("FUN_003d7540");
 s64 ScriptCommand_GetCarOrientation(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
 
     f32 pitchInput = veh->m_matrix.up.z;
     if (pitchInput < -1.0f) {
@@ -2247,7 +2247,7 @@ s64 ScriptCommand_GetCarOrientation(CRunningScript* script) {
         yaw -= 360.0f;
     }
 
-    f32* outParams = reinterpret_cast<f32*>(D_0050DEF8);
+    f32* outParams = reinterpret_cast<f32*>(ScriptParams);
     outParams[0] = roll;
     outParams[1] = pitch;
     outParams[2] = yaw;
@@ -2262,12 +2262,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7540);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 FUN_003d7798(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     FUN_0047aac8(veh,
-        *(f32*)&D_0050DEF8[2] * 0.017453294f,
-        *(f32*)&D_0050DEF8[1] * 0.017453294f,
-        *(f32*)&D_0050DEF8[3] * 0.017453294f);
+        *(f32*)&ScriptParams[2] * 0.017453294f,
+        *(f32*)&ScriptParams[1] * 0.017453294f,
+        *(f32*)&ScriptParams[3] * 0.017453294f);
     return 0;
 }
 #else
@@ -2278,8 +2278,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7798);
 #ifdef NON_MATCHING
 s64 OpenCarRearDoors(CRunningScript* script) __asm__("FUN_003d7830");
 s64 OpenCarRearDoors(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     veh->ProcessOpenDoor(CAR_DOOR_RR, ANIM_STD_VAN_OPEN_DOOR_REAR_RHS, 1.0f);
     veh->ProcessOpenDoor(CAR_DOOR_LR, ANIM_STD_VAN_OPEN_DOOR_REAR_LHS, 1.0f);
     return 0;
@@ -2293,7 +2293,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7830);
 // Logic-verified against SLUS_215.90
 s64 GetRandomCarInArea(CRunningScript* script) __asm__("FUN_003d78c0");
 s64 GetRandomCarInArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
     s32 handle = -1;
     CPool* pool = (CPool*)D_00487A98;
     for (s32 i = pool->m_nSize - 1; i != -1 && handle == -1; i--) {
@@ -2304,16 +2304,16 @@ s64 GetRandomCarInArea(CRunningScript* script) {
         if (veh->GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR ||
             veh->GetVehicleAppearance() == VEHICLE_APPEARANCE_BIKE) {
             if (veh->m_fHealth != 0.0f) {
-                if ((veh->m_nModelIndex == D_0050DEF8[4] || D_0050DEF8[4] < 0) &&
+                if ((veh->m_nModelIndex == ScriptParams[4] || ScriptParams[4] < 0) &&
                     veh->m_nVehicleCreatedBy == 1 &&
-                    veh->IsWithinArea(*(f32*)&D_0050DEF8[0], *(f32*)&D_0050DEF8[1],
-                                      *(f32*)&D_0050DEF8[2], *(f32*)&D_0050DEF8[3])) {
+                    veh->IsWithinArea(*(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1],
+                                      *(f32*)&ScriptParams[2], *(f32*)&ScriptParams[3])) {
                     handle = FUN_00478928(pool, veh);
                 }
             }
         }
     }
-    D_0050DEF8[0] = handle;
+    ScriptParams[0] = handle;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2326,8 +2326,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d78c0);
 // Logic-verified against SLUS_215.90
 s64 PopCarBoot(CRunningScript* script) __asm__("FUN_003d7a68");
 s64 PopCarBoot(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     FUN_003f47b0(&veh->m_damageManager, DOOR_BOOT, DOOR_STATUS_SMASHED);
     FUN_00137ff8(veh, CAR_BOOT, DOOR_BOOT, true);
     FUN_003f47b0(&veh->m_damageManager, DOOR_BOOT, DOOR_STATUS_MISSING);
@@ -2341,8 +2341,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7a68);
 
 #ifdef NON_MATCHING
 s64 FUN_003d7b08(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     if (veh->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI) {
         ((CAutomobile*)veh)->m_aWheelSkidUnk[1] = 0.22f;
     }
@@ -2357,9 +2357,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7b08);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetCarFlags268Bit16(CRunningScript* script) __asm__("FUN_003d7b78");
 s64 ScriptCmd_SetCarFlags268Bit16(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         vehicle->m_nFlags268 &= ~0x10000ULL;
     } else {
         vehicle->m_nFlags268 |= 0x10000ULL;
@@ -2374,8 +2374,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7b78);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 FUN_003d7bf8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag(veh->m_bSirenOrAlarm);
     return 0;
 }
@@ -2388,9 +2388,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7bf8);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetCarHealth(CRunningScript* script) __asm__("FUN_003d7cd0");
 s64 ScriptCmd_SetCarHealth(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    f32 health = static_cast<f32>(D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    f32 health = static_cast<f32>(ScriptParams[1]);
     vehicle->m_fHealth = health;
     vehicle->m_fMaxHealth = health;
     return 0;
@@ -2404,9 +2404,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7cd0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_GetCarHealth(CRunningScript* script) __asm__("FUN_003d7d38");
 s64 ScriptCmd_GetCarHealth(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    D_0050DEF8[0] = static_cast<s32>(vehicle->m_fMaxHealth);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    ScriptParams[0] = static_cast<s32>(vehicle->m_fMaxHealth);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2419,9 +2419,9 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 s64 ScriptCmd_SetCarFlag268Bit23(CRunningScript* script) __asm__("FUN_003d7db0");
 s64 ScriptCmd_SetCarFlag268Bit23(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         vehicle->m_nFlags268 &= ~0x800000ULL;
     } else {
         vehicle->m_nFlags268 |= 0x800000ULL;
@@ -2437,8 +2437,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7db0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_DamageCarRandomly(CRunningScript* script) __asm__("FUN_003d7e30");
 s64 ScriptCmd_DamageCarRandomly(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* vehicle = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CAutomobile* vehicle = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     for (s32 nodeId = 5; nodeId <= 17; nodeId++) {
         if (FUN_004080b8() <= 0.6f) {
             vehicle->m_damageManager.ApplyDamage(nodeId, 128.0f, D_0050DEFC);
@@ -2496,8 +2496,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7e30);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_HasCarFlag268Bit25(CRunningScript* script) __asm__("FUN_003d7ff8");
 s64 ScriptCmd_HasCarFlag268Bit25(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     bool flag = (vehicle->m_nFlags268 & 0x2000000ULL) != 0;
     if (flag) {
         vehicle->m_nFlags268 &= ~0x2000000ULL;
@@ -2516,8 +2516,8 @@ s64 ScriptCmd_GetCarScreenBounds(CRunningScript* script) __asm__("FUN_003d80f0")
 s64 ScriptCmd_GetCarScreenBounds(CRunningScript* script) {
     CRect rect;
     FUN_002bf1a8(&rect);
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     CColModel* colModel = CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel();
     CVectorPad localCenter(colModel->m_boundSphere.m_vecCenter.x,
                            colModel->m_boundSphere.m_vecCenter.y,
@@ -2538,10 +2538,10 @@ s64 ScriptCmd_GetCarScreenBounds(CRunningScript* script) {
     pt = CVectorPad(worldCenter.x, worldCenter.y, rect.bottom);
     FUN_0025b6c8(script, &pt, &dummy, &dummy, &dummy, &y2);
 
-    D_0050DEF8[0] = x1;
-    D_0050DEF8[1] = x2;
-    D_0050DEF8[2] = y1;
-    D_0050DEF8[3] = y2;
+    ScriptParams[0] = x1;
+    ScriptParams[1] = x2;
+    ScriptParams[2] = y1;
+    ScriptParams[3] = y2;
     FUN_00254f70(script, &script->m_nIp, 4);
     return 0;
 }
@@ -2554,9 +2554,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d80f0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetCarColour1(CRunningScript* script) __asm__("FUN_003d83c8");
 s64 ScriptCmd_SetCarColour1(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    s32 colourIndex = D_0050DEF8[1];
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    s32 colourIndex = ScriptParams[1];
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     CVehicleModelInfo* model = (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->m_nModelIndex);
     char buf[256];
     if (colourIndex >= (s32)model->m_numColours) {
@@ -2593,9 +2593,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d83c8);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetCarColour2(CRunningScript* script) __asm__("FUN_003d8588");
 s64 ScriptCmd_SetCarColour2(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    s32 colourIndex = D_0050DEF8[1];
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    s32 colourIndex = ScriptParams[1];
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     CVehicleModelInfo* model = (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->m_nModelIndex);
     char buf[256];
     if (colourIndex >= (s32)model->m_numScriptColours) {
@@ -2631,9 +2631,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8588);
 #ifdef NON_MATCHING
 s64 ScriptCmd_GetCarColour1(CRunningScript* script) __asm__("FUN_003d8748");
 s64 ScriptCmd_GetCarColour1(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    D_0050DEF8[0] = veh->m_currentColour1;
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    ScriptParams[0] = veh->m_currentColour1;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2645,9 +2645,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8748);
 #ifdef NON_MATCHING
 s64 ScriptCmd_GetCarColour2(CRunningScript* script) __asm__("FUN_003d87c0");
 s64 ScriptCmd_GetCarColour2(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    D_0050DEF8[0] = veh->m_currentColour2;
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    ScriptParams[0] = veh->m_currentColour2;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2660,10 +2660,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d87c0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_GetNumCarColours(CRunningScript* script) __asm__("FUN_003d8838");
 s64 ScriptCmd_GetNumCarColours(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     CVehicleModelInfo* model = (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->m_nModelIndex);
-    D_0050DEF8[0] = model->m_numColours;
+    ScriptParams[0] = model->m_numColours;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2676,10 +2676,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8838);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_GetNumCarColours(CRunningScript* script) __asm__("FUN_003d88d0");
 s64 ScriptCommand_GetNumCarColours(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     CVehicleModelInfo* model = (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->m_nModelIndex);
-    D_0050DEF8[0] = model->m_numScriptColours;
+    ScriptParams[0] = model->m_numScriptColours;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2691,8 +2691,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d88d0);
 #ifdef NON_MATCHING
 s64 ScriptCommand_PopCarBonnet(CRunningScript* script) __asm__("FUN_003d8968");
 s64 ScriptCommand_PopCarBonnet(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     if (veh->m_damageManager.GetDoorStatus(DOOR_BONNET) != 0 &&
         veh->m_aCarNodes[CAR_BONNET] != NULL) {
         veh->m_damageManager.SetDoorStatus(DOOR_BONNET, DOOR_STATUS_MISSING);
@@ -2709,9 +2709,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8968);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_TriggerCarEffectAtOffset(CRunningScript* script) __asm__("FUN_003d8a00");
 s64 ScriptCommand_TriggerCarEffectAtOffset(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    veh->m_nUnk360 = D_0050DEF8[1];
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
+    veh->m_nUnk360 = ScriptParams[1];
     if (veh->m_nUnk360 != 0) {
         CVectorPad pos = veh->m_matrix * veh->m_vecUnk370;
         FUN_00225c20(veh, veh->m_nUnk360, &pos, veh, 0);
@@ -2726,8 +2726,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8a00);
 #ifdef NON_MATCHING
 s64 ScriptCmd_ClearCarUnk360(CRunningScript* script) __asm__("FUN_003d8b38");
 s64 ScriptCmd_ClearCarUnk360(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     vehicle->m_nUnk360 = 0;
     return 0;
 }
@@ -2740,13 +2740,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8b38);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_GetObjectAttachedToCar(CRunningScript* script) __asm__("FUN_003d8b80");
 s64 ScriptCmd_GetObjectAttachedToCar(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     CEntity* entity = static_cast<CEntity*>(FUN_003f3348(vehicle));
     if (entity == NULL || !entity->IsObject()) {
-        D_0050DEF8[0] = -1;
+        ScriptParams[0] = -1;
     } else {
-        D_0050DEF8[0] = FUN_00472e20(D_00487AA4, entity);
+        ScriptParams[0] = FUN_00472e20(D_00487AA4, entity);
     }
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
@@ -2760,13 +2760,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8b80);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_GetVehicleAttachedToCar(CRunningScript* script) __asm__("FUN_003d8c38");
 s64 ScriptCmd_GetVehicleAttachedToCar(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     CEntity* entity = static_cast<CEntity*>(FUN_003f3348(vehicle));
     if (entity == NULL || !entity->IsVehicle()) {
-        D_0050DEF8[0] = -1;
+        ScriptParams[0] = -1;
     } else {
-        D_0050DEF8[0] = FUN_00478928(D_00487A98, entity);
+        ScriptParams[0] = FUN_00478928(D_00487A98, entity);
     }
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
@@ -2780,9 +2780,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8c38);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandSetCharFlag53(CRunningScript* script) __asm__("FUN_003d8cf8");
 s64 CommandSetCharFlag53(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CEntity* entity = static_cast<CEntity*>(FUN_00471818(D_00487AA4, D_0050DEF8[0]));
-    entity->m_bFlag53 = (D_0050DEF8[1] != 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CEntity* entity = static_cast<CEntity*>(FUN_00471818(D_00487AA4, ScriptParams[0]));
+    entity->m_bFlag53 = (ScriptParams[1] != 0);
     return 0;
 }
 #else
@@ -2794,9 +2794,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8cf8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandSetCarFlag53(CRunningScript* script) __asm__("FUN_003d8d88");
 s64 CommandSetCarFlag53(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    vehicle->m_bFlag53 = (D_0050DEF8[1] != 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    vehicle->m_bFlag53 = (ScriptParams[1] != 0);
     return 0;
 }
 #else
@@ -2808,15 +2808,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8d88);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandSetCarUnk370(CRunningScript* script) __asm__("FUN_003d8e18");
 s64 CommandSetCarUnk370(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     union {
         s32 i;
         f32 f;
     } paramX, paramY, paramZ;
-    paramX.i = D_0050DEF8[1];
-    paramY.i = D_0050DEF8[2];
-    paramZ.i = D_0050DEF8[3];
+    paramX.i = ScriptParams[1];
+    paramY.i = ScriptParams[2];
+    paramZ.i = ScriptParams[3];
     vehicle->m_vecUnk370.x = paramX.f;
     vehicle->m_vecUnk370.y = paramY.f;
     vehicle->m_vecUnk370.z = paramZ.f;
@@ -2831,9 +2831,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8e18);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandGetVehiclePoolItem(CRunningScript* script) __asm__("FUN_003d8e88");
 s64 CommandGetVehiclePoolItem(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    D_0050DEF8[0] = FUN_00472e20(D_00487AA4, FUN_003f3370(vehicle));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    ScriptParams[0] = FUN_00472e20(D_00487AA4, FUN_003f3370(vehicle));
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -2846,9 +2846,9 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 s64 CommandSetBikeFlag33(CRunningScript* script) __asm__("FUN_003d8f10");
 s64 CommandSetBikeFlag33(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CBike* bike = static_cast<CBike*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    if (D_0050DEF8[1] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CBike* bike = static_cast<CBike*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    if (ScriptParams[1] == 0) {
         bike->BikeFlags64() &= ~0x200000000ULL;
     } else {
         bike->BikeFlags64() |= 0x200000000ULL;
@@ -2863,8 +2863,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8f10);
 #ifdef NON_MATCHING
 s64 CommandResetVehicleRwObject(CRunningScript* script) __asm__("FUN_003d8f90");
 s64 CommandResetVehicleRwObject(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CEntity* entity = static_cast<CEntity*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CEntity* entity = static_cast<CEntity*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     FUN_0036ed60(reinterpret_cast<s32>(entity->m_pRwObject), 0);
     return 0;
 }
@@ -2896,8 +2896,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8fe0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 FUN_003d9068(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag(IsVehicleDoingStunt(veh, 1));
     return 0;
 }
@@ -2909,8 +2909,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9068);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 FUN_003d9140(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     script->UpdateCompareFlag(IsVehicleDoingStunt(veh, 0));
     return 0;
 }
@@ -2922,9 +2922,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9140);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandDetachCarDoor(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
-    s32 doorIndex = D_0050DEF8[1];
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
+    s32 doorIndex = ScriptParams[1];
     s32 vehType = veh->m_vehType;
     if (vehType == 0 || vehType == 4 || vehType == 5) {
         FUN_003f47b0(&veh->m_damageManager, D_004BE2E0[doorIndex], DOOR_STATUS_MISSING);
@@ -2939,8 +2939,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9218);
 
 #ifdef NON_MATCHING
 s64 FUN_003d9320(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] != 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] != 0) {
         D_0048A678 = 0;
     } else {
         D_0048A678 = 1;
@@ -2955,11 +2955,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9320);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 CommandGetCarNextPathNodeCoords(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     f32 pos[3];
-    FUN_002d13d0(&veh->AutoPilot, D_0050DEF8[1], pos);
-    f32* outParams = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_002d13d0(&veh->AutoPilot, ScriptParams[1], pos);
+    f32* outParams = reinterpret_cast<f32*>(ScriptParams);
     outParams[0] = pos[0];
     outParams[1] = pos[1];
     outParams[2] = pos[2];
@@ -2993,11 +2993,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9430);
 #ifdef NON_MATCHING
 u32 CCarGenerator_CalcNextGen(void) __asm__("FUN_003d9470");
 u32 CCarGenerator_CalcNextGen(void) {
-    return D_004CD104 + 4;
+    return m_snTimeInMilliseconds + 4;
 }
 #else
 u32 FUN_003d9470(void) {
-    return D_004CD104 + 4;
+    return m_snTimeInMilliseconds + 4;
 }
 #endif
 
@@ -3190,7 +3190,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9480);
 // Logic-verified against SLUS_215.90 (CCarGenerator::Process)
 void CCarGenerator::Process() {
     if (m_nVehicleHandle == -1) {
-        if ((D_004CD61C != 0 || m_nTimer <= D_004CD104) &&
+        if ((D_004CD61C != 0 || m_nTimer <= m_snTimeInMilliseconds) &&
             m_nUsesRemaining != 0 &&
             CarGen_CheckIfWithinRangeOfAnyPlayers(this)) {
             DoInternalProcessing();
@@ -3240,7 +3240,7 @@ void CCarGenerator::Setup(f32 x, f32 y, f32 z, f32 angle,
     m_nVehicleHandle = -1;
     m_bIsBlocking = 0;
     m_nUsesRemaining = 0;
-    m_nTimer = D_004CD104 + 1;
+    m_nTimer = m_snTimeInMilliseconds + 1;
 }
 #else
 __asm__(".balign 8\n");
@@ -3632,8 +3632,8 @@ s64 ScriptCmd_ShowTextWithOffset(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_003af508(text, D_0050DEF8[0], (u16)(D_0050DEF8[1] - 1));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_003af508(text, ScriptParams[0], (u16)(ScriptParams[1] - 1));
     return 0;
 }
 #else
@@ -3654,8 +3654,8 @@ s64 Cmd_PrintText_003da8a8(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_003af028(text, D_0050DEF8[0], (u16)D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_003af028(text, ScriptParams[0], (u16)ScriptParams[1]);
     return 0;
 }
 #else
@@ -3676,8 +3676,8 @@ s64 Cmd_PrintText_003da980(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_003af160(text, D_0050DEF8[0], (u16)D_0050DEF8[1], 0, 1);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_003af160(text, ScriptParams[0], (u16)ScriptParams[1], 0, 1);
     return 0;
 }
 #else
@@ -3698,8 +3698,8 @@ s64 Cmd_PrintText_003daa60(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_003af240(text, D_0050DEF8[0], (u16)D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_003af240(text, ScriptParams[0], (u16)ScriptParams[1]);
     return 0;
 }
 #else
@@ -3733,8 +3733,8 @@ s64 ScriptPrintBig(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_003b05b0(text, D_0050DEF8[1], (u16)(D_0050DEF8[2] - 1), D_0050DEF8[0],
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    FUN_003b05b0(text, ScriptParams[1], (u16)(ScriptParams[2] - 1), ScriptParams[0],
                  -1, -1, -1, -1, -1);
     return 0;
 }
@@ -3756,8 +3756,8 @@ s64 ScriptPrint(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_003b0130(text, D_0050DEF8[1], (u16)D_0050DEF8[2], D_0050DEF8[0],
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    FUN_003b0130(text, ScriptParams[1], (u16)ScriptParams[2], ScriptParams[0],
                  -1, -1, -1, -1, -1);
     return 0;
 }
@@ -3779,8 +3779,8 @@ s64 ScriptPrintNow(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_003b02b8(text, D_0050DEF8[1], (u16)D_0050DEF8[2], D_0050DEF8[0],
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    FUN_003b02b8(text, ScriptParams[1], (u16)ScriptParams[2], ScriptParams[0],
                  -1, -1, -1, -1, -1, 1);
     return 0;
 }
@@ -3802,8 +3802,8 @@ s64 ScriptCmd_PrintText3Args(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_003b03d0(text, D_0050DEF8[1], (u16)D_0050DEF8[2], D_0050DEF8[0],
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    FUN_003b03d0(text, ScriptParams[1], (u16)ScriptParams[2], ScriptParams[0],
                  -1, -1, -1, -1, -1);
     return 0;
 }
@@ -3825,8 +3825,8 @@ s64 ScriptCmd_PrintText2Args(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_003af608(text, D_0050DEF8[0], (u16)(D_0050DEF8[1] - 1));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_003af608(text, ScriptParams[0], (u16)(ScriptParams[1] - 1));
     return 0;
 }
 #else
@@ -3847,8 +3847,8 @@ s64 ScriptCmd_PrintText3ArgsStyled(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_003b0700(text, D_0050DEF8[1], (u16)(D_0050DEF8[2] - 1), D_0050DEF8[0],
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    FUN_003b0700(text, ScriptParams[1], (u16)(ScriptParams[2] - 1), ScriptParams[0],
                  -1, -1, -1, -1, -1);
     return 0;
 }
@@ -3860,19 +3860,19 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db008);
 #ifdef NON_MATCHING
 s64 ScriptCmd_Wait(CRunningScript* script) __asm__("FUN_003db100");
 s64 ScriptCmd_Wait(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    script->m_nWakeTime = D_004CD104 + D_0050DEF8[0];
-    if (D_0050DEF8[1] != 0) {
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    script->m_nWakeTime = m_snTimeInMilliseconds + ScriptParams[0];
+    if (ScriptParams[1] != 0) {
         script->m_bSkipWakeTime = 1;
     }
     return 1;
 }
 #else
 s64 FUN_003db100(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
     u8* self = (u8*)script;
-    *(u32*)(self + 0x200) = D_004CD104 + D_0050DEF8[0];
-    if (D_0050DEF8[1] != 0)
+    *(u32*)(self + 0x200) = m_snTimeInMilliseconds + ScriptParams[0];
+    if (ScriptParams[1] != 0)
         *(u8*)(self + 0x20B) = 1;
     return 1;
 }
@@ -3891,9 +3891,9 @@ s64 ScriptCmd_PrintWith2Numbers(CRunningScript* script) {
         textKey += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, textKey);
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    FUN_003b0130(text, D_0050DEF8[2], (u16)D_0050DEF8[3], D_0050DEF8[0],
-                 D_0050DEF8[1], -1, -1, -1, -1);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    FUN_003b0130(text, ScriptParams[2], (u16)ScriptParams[3], ScriptParams[0],
+                 ScriptParams[1], -1, -1, -1, -1);
     return 0;
 }
 #else
@@ -3914,9 +3914,9 @@ s64 ScriptCmd_PrintBigWith2Numbers(CRunningScript* script) {
         textKey += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, textKey);
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    FUN_003b02b8(text, D_0050DEF8[2], (u16)D_0050DEF8[3], D_0050DEF8[0],
-                 D_0050DEF8[1], -1, -1, -1, -1, 1);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    FUN_003b02b8(text, ScriptParams[2], (u16)ScriptParams[3], ScriptParams[0],
+                 ScriptParams[1], -1, -1, -1, -1, 1);
     return 0;
 }
 #else
@@ -3937,9 +3937,9 @@ s64 ScriptCmd_PrintWith2NumbersNow(CRunningScript* script) {
         textKey += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, textKey);
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    FUN_003b03d0(text, D_0050DEF8[2], (u16)D_0050DEF8[3], D_0050DEF8[0],
-                 D_0050DEF8[1], -1, -1, -1, -1);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    FUN_003b03d0(text, ScriptParams[2], (u16)ScriptParams[3], ScriptParams[0],
+                 ScriptParams[1], -1, -1, -1, -1);
     return 0;
 }
 #else
@@ -3960,12 +3960,12 @@ s64 ScriptCmd_PrintWith3Numbers(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
-    s32 number1 = D_0050DEF8[0];
-    s32 number2 = D_0050DEF8[1];
-    s32 number3 = D_0050DEF8[2];
-    s32 time = D_0050DEF8[3];
-    u16 style = (u16)D_0050DEF8[4];
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    s32 number1 = ScriptParams[0];
+    s32 number2 = ScriptParams[1];
+    s32 number3 = ScriptParams[2];
+    s32 time = ScriptParams[3];
+    u16 style = (u16)ScriptParams[4];
     FUN_003b0130(text, time, style, number1, number2, number3, -1, -1, -1);
     return 0;
 }
@@ -3987,12 +3987,12 @@ s64 ScriptCmd_PrintBigWith3Numbers(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
-    s32 number1 = D_0050DEF8[0];
-    s32 number2 = D_0050DEF8[1];
-    s32 number3 = D_0050DEF8[2];
-    s32 time = D_0050DEF8[3];
-    u16 style = (u16)D_0050DEF8[4];
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    s32 number1 = ScriptParams[0];
+    s32 number2 = ScriptParams[1];
+    s32 number3 = ScriptParams[2];
+    s32 time = ScriptParams[3];
+    u16 style = (u16)ScriptParams[4];
     FUN_003b02b8(text, time, style, number1, number2, number3, -1, -1, -1, 1);
     return 0;
 }
@@ -4014,13 +4014,13 @@ s64 ScriptCmd_PrintWith4Numbers(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
-    s32 number1 = D_0050DEF8[0];
-    s32 number2 = D_0050DEF8[1];
-    s32 number3 = D_0050DEF8[2];
-    s32 number4 = D_0050DEF8[3];
-    s32 time = D_0050DEF8[4];
-    u16 style = (u16)D_0050DEF8[5];
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
+    s32 number1 = ScriptParams[0];
+    s32 number2 = ScriptParams[1];
+    s32 number3 = ScriptParams[2];
+    s32 number4 = ScriptParams[3];
+    s32 time = ScriptParams[4];
+    u16 style = (u16)ScriptParams[5];
     FUN_003b0130(text, time, style, number1, number2, number3, number4, -1, -1);
     return 0;
 }
@@ -4042,15 +4042,15 @@ s64 CommandPrintWith6Numbers(CRunningScript* script) {
         textKey += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, textKey);
-    FUN_00254b90(script, &script->m_nIp, 8, D_0050DEF8);
-    s32 num1 = D_0050DEF8[0];
-    s32 num2 = D_0050DEF8[1];
-    s32 num3 = D_0050DEF8[2];
-    s32 num4 = D_0050DEF8[3];
-    s32 num5 = D_0050DEF8[4];
-    s32 num6 = D_0050DEF8[5];
-    s32 time = D_0050DEF8[6];
-    u16 style = static_cast<u16>(D_0050DEF8[7]);
+    FUN_00254b90(script, &script->m_nIp, 8, ScriptParams);
+    s32 num1 = ScriptParams[0];
+    s32 num2 = ScriptParams[1];
+    s32 num3 = ScriptParams[2];
+    s32 num4 = ScriptParams[3];
+    s32 num5 = ScriptParams[4];
+    s32 num6 = ScriptParams[5];
+    s32 time = ScriptParams[6];
+    u16 style = static_cast<u16>(ScriptParams[7]);
     FUN_003b0130(text, time, style, num1, num2, num3, num4, num5, num6);
     return 0;
 }
@@ -4063,7 +4063,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db720);
 // Logic-verified against SLUS_215.90
 s64 CommandDisplayText(CRunningScript* script) __asm__("FUN_003db810");
 s64 CommandDisplayText(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
@@ -4076,7 +4076,7 @@ s64 CommandDisplayText(CRunningScript* script) {
     if (D_004CD3F8 < 20) {
         intro_text_line* introLines = reinterpret_cast<intro_text_line*>(D_0050D010);
         intro_text_line& line = introLines[D_004CD3F8];
-        f32* floatParams = reinterpret_cast<f32*>(D_0050DEF8);
+        f32* floatParams = reinterpret_cast<f32*>(ScriptParams);
         line.m_fAtX = floatParams[0];
         line.m_fAtY = floatParams[1];
         line.m_bTextBeforeFade = false;
@@ -4111,10 +4111,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db810);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 CommandSetTextScale(CRunningScript* script) __asm__("FUN_003dba28");
 s64 CommandSetTextScale(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
     intro_text_line* introLines = reinterpret_cast<intro_text_line*>(D_0050D010);
     intro_text_line& line = introLines[D_004CD3F8];
-    f32* floatParams = reinterpret_cast<f32*>(D_0050DEF8);
+    f32* floatParams = reinterpret_cast<f32*>(ScriptParams);
     line.m_fScaleX = floatParams[0];
     line.m_fScaleY = floatParams[1];
     return 0;
@@ -4128,13 +4128,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dba28);
 // Logic-verified against SLUS_215.90
 s64 ScriptCommand_SetIntroTextColor(CRunningScript* script) __asm__("FUN_003dbaa0");
 s64 ScriptCommand_SetIntroTextColor(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
     CRGBA color;
     FUN_003287d8(&color,
-                 static_cast<u8>(D_0050DEF8[0]),
-                 static_cast<u8>(D_0050DEF8[1]),
-                 static_cast<u8>(D_0050DEF8[2]),
-                 static_cast<u8>(D_0050DEF8[3]));
+                 static_cast<u8>(ScriptParams[0]),
+                 static_cast<u8>(ScriptParams[1]),
+                 static_cast<u8>(ScriptParams[2]),
+                 static_cast<u8>(ScriptParams[3]));
     intro_text_line* lines = reinterpret_cast<intro_text_line*>(D_0050D010);
     lines[D_004CD3F8].m_sColor = color;
     return 0;
@@ -4146,8 +4146,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbaa0);
 
 #ifdef NON_MATCHING
 s64 FUN_003dbb60(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] == 0)
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] == 0)
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bJustify = false;
     else
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bJustify = true;
@@ -4160,8 +4160,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbb60);
 
 #ifdef NON_MATCHING
 s64 FUN_003dbbf0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] == 0)
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] == 0)
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bCentered = false;
     else
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bCentered = true;
@@ -4176,10 +4176,10 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 s64 ScriptCommand_SetIntroTextWrapX(CRunningScript* script) __asm__("FUN_003dbc80");
 s64 ScriptCommand_SetIntroTextWrapX(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     intro_text_line* lines = reinterpret_cast<intro_text_line*>(D_0050D010);
     intro_text_line& line = lines[D_004CD3F8];
-    line.m_fWrapX = *reinterpret_cast<const f32*>(&D_0050DEF8[0]);
+    line.m_fWrapX = *reinterpret_cast<const f32*>(&ScriptParams[0]);
     if (line.m_fWrapX > 480.0f) {
         line.m_fWrapX = 480.0f;
     }
@@ -4192,8 +4192,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbc80);
 
 #ifdef NON_MATCHING
 s64 FUN_003dbd08(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] == 0)
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] == 0)
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bBackground = false;
     else
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bBackground = true;
@@ -4206,8 +4206,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbd08);
 
 #ifdef NON_MATCHING
 s64 FUN_003dbd98(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] == 0)
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] == 0)
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bTextProportional = false;
     else
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bTextProportional = true;
@@ -4231,11 +4231,11 @@ s64 ScriptCommand_PrintWithNumber(CRunningScript* script) {
         textKey += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, textKey);
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    s32 number = D_0050DEF8[0];
-    s32 number2 = D_0050DEF8[1];
-    s32 duration = D_0050DEF8[2];
-    u16 style = static_cast<u16>(D_0050DEF8[3] - 1);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    s32 number = ScriptParams[0];
+    s32 number2 = ScriptParams[1];
+    s32 duration = ScriptParams[2];
+    u16 style = static_cast<u16>(ScriptParams[3] - 1);
     FUN_003b05b0(text, duration, style, number, number2, -1, -1, -1, -1);
     return 0;
 }
@@ -4257,12 +4257,12 @@ s64 ScriptCommand_PrintWith3Numbers(CRunningScript* script) {
         textKey += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, textKey);
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
-    s32 number1 = D_0050DEF8[0];
-    s32 number2 = D_0050DEF8[1];
-    s32 number3 = D_0050DEF8[2];
-    s32 duration = D_0050DEF8[3];
-    u16 style = static_cast<u16>(D_0050DEF8[4] - 1);
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    s32 number1 = ScriptParams[0];
+    s32 number2 = ScriptParams[1];
+    s32 number3 = ScriptParams[2];
+    s32 duration = ScriptParams[3];
+    u16 style = static_cast<u16>(ScriptParams[4] - 1);
     FUN_003b05b0(text, duration, style, number1, number2, number3, -1, -1, -1);
     return 0;
 }
@@ -4292,9 +4292,9 @@ s64 ScriptCommand_PrintWithString(CRunningScript* script) {
         textKeys[1] += D_0048741C;
     }
     void* text2 = FUN_003fb1a8(D_0048A2A0, textKeys[1]);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    s32 duration = D_0050DEF8[0];
-    u16 style = static_cast<u16>(D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    s32 duration = ScriptParams[0];
+    u16 style = static_cast<u16>(ScriptParams[1]);
     FUN_003b08b8(text1, duration, style, text2);
     return 0;
 }
@@ -4344,8 +4344,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc1f0);
 
 #ifdef NON_MATCHING
 s64 FUN_003dc280(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] == 0)
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] == 0)
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bRightJustify = false;
     else
         ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bRightJustify = true;
@@ -4420,8 +4420,8 @@ s64 FUN_003dc440(void) {
 
 #ifdef NON_MATCHING
 s64 FUN_003dc488(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] == 0) {
         D_004CD3FA = 1;
     } else {
         D_004CD3FA = 2;
@@ -4437,7 +4437,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc488);
 // Logic-verified against SLUS_215.90
 s64 CommandDisplayTextWithNumber(CRunningScript* script) __asm__("FUN_003dc4d8");
 s64 CommandDisplayTextWithNumber(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
@@ -4449,12 +4449,12 @@ s64 CommandDisplayTextWithNumber(CRunningScript* script) {
     void* text = FUN_003fb1a8(D_0048A2A0, textKey);
     intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(D_0050D010);
     intro_text_line& line = introTextLines[D_004CD3F8];
-    line.m_fAtX = *reinterpret_cast<f32*>(&D_0050DEF8[0]);
-    line.m_fAtY = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
+    line.m_fAtX = *reinterpret_cast<f32*>(&ScriptParams[0]);
+    line.m_fAtY = *reinterpret_cast<f32*>(&ScriptParams[1]);
     line.m_bTextBeforeFade = false;
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     if (D_004CD3F8 < 0x14) {
-        FUN_003af9b8(text, D_0050DEF8[0], -1, -1, -1, -1, -1,
+        FUN_003af9b8(text, ScriptParams[0], -1, -1, -1, -1, -1,
                      introTextLines[D_004CD3F8].m_Text);
         D_004CD3F8++;
     }
@@ -4469,7 +4469,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc4d8);
 // Logic-verified against SLUS_215.90
 s64 CommandDisplayTextWith2Numbers(CRunningScript* script) __asm__("FUN_003dc660");
 s64 CommandDisplayTextWith2Numbers(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
@@ -4481,12 +4481,12 @@ s64 CommandDisplayTextWith2Numbers(CRunningScript* script) {
     void* text = FUN_003fb1a8(D_0048A2A0, textKey);
     intro_text_line* introTextLines = reinterpret_cast<intro_text_line*>(D_0050D010);
     intro_text_line& line = introTextLines[D_004CD3F8];
-    line.m_fAtX = *reinterpret_cast<f32*>(&D_0050DEF8[0]);
-    line.m_fAtY = *reinterpret_cast<f32*>(&D_0050DEF8[1]);
+    line.m_fAtX = *reinterpret_cast<f32*>(&ScriptParams[0]);
+    line.m_fAtY = *reinterpret_cast<f32*>(&ScriptParams[1]);
     line.m_bTextBeforeFade = false;
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
     if (D_004CD3F8 < 0x14) {
-        FUN_003af9b8(text, D_0050DEF8[0], D_0050DEF8[1], -1, -1, -1, -1,
+        FUN_003af9b8(text, ScriptParams[0], ScriptParams[1], -1, -1, -1, -1,
                      introTextLines[D_004CD3F8].m_Text);
         D_004CD3F8++;
     }
@@ -4618,14 +4618,14 @@ s64 ScriptCmd_PrintMessageQueued(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af0f8(D_0048F3D0) == 0) {
         FUN_003af768(text, -1, -1, -1, -1, -1, -1, 0);
     } else {
-        FUN_003af160(text, D_0050DEF8[0], (u16)D_0050DEF8[1], 0, 1);
+        FUN_003af160(text, ScriptParams[0], (u16)ScriptParams[1], 0, 1);
     }
     return 0;
 }
@@ -4647,14 +4647,14 @@ s64 ScriptCmd_PrintMessageNow(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af0f8(D_0048F3D0) == 0) {
         FUN_003af768(text, -1, -1, -1, -1, -1, -1, 0);
     } else {
-        FUN_003af160(text, D_0050DEF8[0], (u16)D_0050DEF8[1], 1, 1);
+        FUN_003af160(text, ScriptParams[0], (u16)ScriptParams[1], 1, 1);
     }
     return 0;
 }
@@ -4676,8 +4676,8 @@ s64 ScriptCmd_PrintMessage(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_003af160(text, D_0050DEF8[0], (u16)D_0050DEF8[1], 0, 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_003af160(text, ScriptParams[0], (u16)ScriptParams[1], 0, 0);
     return 0;
 }
 #else
@@ -4698,8 +4698,8 @@ s64 ProcessPrintWithNumber(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_003b02b8(text, D_0050DEF8[1], (u16)D_0050DEF8[2], D_0050DEF8[0],
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    FUN_003b02b8(text, ScriptParams[1], (u16)ScriptParams[2], ScriptParams[0],
                  -1, -1, -1, -1, -1, 0);
     return 0;
 }
@@ -4721,8 +4721,8 @@ s64 ProcessPrintWith2Numbers(CRunningScript* script) {
         key += D_0048741C;
     }
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    FUN_003b02b8(text, D_0050DEF8[2], (u16)D_0050DEF8[3], D_0050DEF8[0], D_0050DEF8[1],
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    FUN_003b02b8(text, ScriptParams[2], (u16)ScriptParams[3], ScriptParams[0], ScriptParams[1],
                  -1, -1, -1, -1, 0);
     return 0;
 }
@@ -4866,10 +4866,10 @@ s64 ScriptCommand_FormatIntInString(CRunningScript* script) {
     if (bufferOffset != 0) {
         bufferOffset += D_0048741C;
     }
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    s32 value = D_0050DEF8[0];
-    s32 width = D_0050DEF8[1];
-    s32 charOffset = D_0050DEF8[2];
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    s32 value = ScriptParams[0];
+    s32 width = ScriptParams[1];
+    s32 charOffset = ScriptParams[2];
     char* cursor = (char*)(bufferOffset + width + charOffset);
     while (width > 0) {
         *--cursor = (char)(value % 10) + '0';
@@ -4922,7 +4922,7 @@ s64 ScriptCmd_GetTextLength(CRunningScript* script) {
         str++;
         length++;
     }
-    D_0050DEF8[0] = length;
+    ScriptParams[0] = length;
 
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
@@ -4947,10 +4947,10 @@ s64 ScriptCmd_SetHudZoneText(CRunningScript* script) {
     }
 
     void* text = FUN_003fb1a8(D_0048A2A0, key);
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
 
     CHud* hud = reinterpret_cast<CHud*>(D_0048F374);
-    if (D_0050DEF8[0] != 0) {
+    if (ScriptParams[0] != 0) {
         if (hud == NULL) {
             FUN_00470cf8();
         }
@@ -4993,7 +4993,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd710);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_DisplayText(CRunningScript* script) __asm__("FUN_003dd8b0");
 s64 ScriptCmd_DisplayText(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
@@ -5006,8 +5006,8 @@ s64 ScriptCmd_DisplayText(CRunningScript* script) {
     if (D_004CD3F8 < 0x14) {
         intro_text_line* introLines = (intro_text_line*)D_0050D010;
         intro_text_line* line = &introLines[D_004CD3F8];
-        line->m_fAtX = *(f32*)&D_0050DEF8[0];
-        line->m_fAtY = *(f32*)&D_0050DEF8[1];
+        line->m_fAtX = *(f32*)&ScriptParams[0];
+        line->m_fAtY = *(f32*)&ScriptParams[1];
         line->m_bTextBeforeFade = true;
         s32 len = 0;
         if (*text != 0) {
@@ -5040,8 +5040,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd8b0);
 
 #ifdef NON_MATCHING
 s64 FUN_003ddac0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    D_0050D010[D_004CD3F8 * 0xA8 + 0x18] = (u8)D_0050DEF8[0];
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    D_0050D010[D_004CD3F8 * 0xA8 + 0x18] = (u8)ScriptParams[0];
     return 0;
 }
 #else
@@ -5050,22 +5050,22 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddac0);
 #endif
 
 s64 FUN_003ddb18(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    D_0050DEF8[0] = FUN_002efeb0(D_0051F710, *(f32*)&D_0050DEF8[0], *(f32*)&D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    ScriptParams[0] = FUN_002efeb0(D_0051F710, *(f32*)&ScriptParams[0], *(f32*)&ScriptParams[1]);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_003ddb98(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_002f0128(D_0051F710, D_0050DEF8[0], 0, 0, 0, 0, 0, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002f0128(D_0051F710, ScriptParams[0], 0, 0, 0, 0, 0, 0);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_003ddbf8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    ((s32*)(D_0051F710 + (D_0050DEF8[0] << 6)))[16] = 9;
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    ((s32*)(D_0051F710 + (ScriptParams[0] << 6)))[16] = 9;
     return 0;
 }
 #else
@@ -5077,23 +5077,23 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DDC48);
 
 s64 FUN_003ddce0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011be20(p, D_0050DEF8[0]);
+    FUN_0011be20(p, ScriptParams[0]);
     return 0;
 }
 
 s64 FUN_003ddd28(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011b6c8(p, D_0050DEF8[0], 1);
+    FUN_0011b6c8(p, ScriptParams[0], 1);
     return 0;
 }
 
 s64 FUN_003ddd78(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011b6c8(p, D_0050DEF8[0], 3);
+    FUN_0011b6c8(p, ScriptParams[0], 3);
     return 0;
 }
 
@@ -5101,11 +5101,11 @@ s64 FUN_003ddd78(CRunningScript* script) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetBlipCoordinates(CRunningScript* script) __asm__("FUN_003dddc8");
 s64 ScriptCmd_SetBlipCoordinates(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    s32 id = D_0050DEF8[0];
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = *(f32*)&D_0050DEF8[3];
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    s32 id = ScriptParams[0];
+    f32 x = *(f32*)&ScriptParams[1];
+    f32 y = *(f32*)&ScriptParams[2];
+    f32 z = *(f32*)&ScriptParams[3];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -5126,12 +5126,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dddc8);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetBlipArea(CRunningScript* script) __asm__("FUN_003ddea0");
 s64 ScriptCmd_SetBlipArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
-    s32 id = D_0050DEF8[0];
-    f32 x1 = *(f32*)&D_0050DEF8[1];
-    f32 y1 = *(f32*)&D_0050DEF8[2];
-    f32 x2 = *(f32*)&D_0050DEF8[3];
-    f32 y2 = *(f32*)&D_0050DEF8[4];
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    s32 id = ScriptParams[0];
+    f32 x1 = *(f32*)&ScriptParams[1];
+    f32 y1 = *(f32*)&ScriptParams[2];
+    f32 x2 = *(f32*)&ScriptParams[3];
+    f32 y2 = *(f32*)&ScriptParams[4];
     f32 minX = x1, maxX = x2;
     if (x2 < x1) {
         minX = x2;
@@ -5162,9 +5162,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddea0);
 #endif
 
 s64 FUN_003ddfb0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011b6c8(p, D_0050DEF8[0], 6);
+    FUN_0011b6c8(p, ScriptParams[0], 6);
     return 0;
 }
 
@@ -5172,10 +5172,10 @@ s64 FUN_003ddfb0(CRunningScript* script) {
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SetBlipEntityType8(CRunningScript* script) __asm__("FUN_003de000");
 s64 ScriptCmd_SetBlipEntityType8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* ped = FUN_00471788(D_00487A94, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 8, ped);
+    FUN_0011b840(manager, ScriptParams[0], 8, ped);
     return 0;
 }
 #else
@@ -5187,10 +5187,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de000);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetBlipEntityType9(CRunningScript* script) __asm__("FUN_003de070");
 s64 ScriptCmd_SetBlipEntityType9(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* ped = FUN_00471788(D_00487A94, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 9, ped);
+    FUN_0011b840(manager, ScriptParams[0], 9, ped);
     return 0;
 }
 #else
@@ -5202,10 +5202,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de070);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetBlipEntityTypeB(CRunningScript* script) __asm__("FUN_003de0e0");
 s64 ScriptCmd_SetBlipEntityTypeB(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* ped = FUN_00471788(D_00487A94, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0xB, ped);
+    FUN_0011b840(manager, ScriptParams[0], 0xB, ped);
     return 0;
 }
 #else
@@ -5217,10 +5217,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de0e0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetBlipEntityTypeC(CRunningScript* script) __asm__("FUN_003de150");
 s64 ScriptCmd_SetBlipEntityTypeC(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* ped = FUN_00471788(D_00487A94, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0xC, ped);
+    FUN_0011b840(manager, ScriptParams[0], 0xC, ped);
     return 0;
 }
 #else
@@ -5232,10 +5232,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de150);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetBlipEntityType10(CRunningScript* script) __asm__("FUN_003de1c0");
 s64 ScriptCmd_SetBlipEntityType10(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* vehicle = FUN_004717d0(D_00487A98, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0x10, vehicle);
+    FUN_0011b840(manager, ScriptParams[0], 0x10, vehicle);
     return 0;
 }
 #else
@@ -5247,10 +5247,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de1c0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetBlipEntityType11(CRunningScript* script) __asm__("FUN_003de230");
 s64 ScriptCmd_SetBlipEntityType11(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* vehicle = FUN_004717d0(D_00487A98, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0x11, vehicle);
+    FUN_0011b840(manager, ScriptParams[0], 0x11, vehicle);
     return 0;
 }
 #else
@@ -5262,10 +5262,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de230);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetBlipEntityType12(CRunningScript* script) __asm__("FUN_003de2a0");
 s64 ScriptCmd_SetBlipEntityType12(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* vehicle = FUN_004717d0(D_00487A98, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0x12, vehicle);
+    FUN_0011b840(manager, ScriptParams[0], 0x12, vehicle);
     return 0;
 }
 #else
@@ -5277,10 +5277,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de2a0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SetBlipEntityType15(CRunningScript* script) __asm__("FUN_003de310");
 s64 ScriptCmd_SetBlipEntityType15(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* object = FUN_00471818(D_00487AA4, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* object = FUN_00471818(D_00487AA4, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0x15, object);
+    FUN_0011b840(manager, ScriptParams[0], 0x15, object);
     return 0;
 }
 #else
@@ -5292,10 +5292,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de310);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_AddVehicleTarget(CRunningScript* script) __asm__("FUN_003de380");
 s64 ScriptCmd_AddVehicleTarget(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* vehicle = FUN_004717d0(D_00487A98, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0x16, vehicle);
+    FUN_0011b840(manager, ScriptParams[0], 0x16, vehicle);
     return 0;
 }
 #else
@@ -5307,11 +5307,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de380);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_AddAreaTarget(CRunningScript* script) __asm__("FUN_003de3f0");
 s64 ScriptCmd_AddAreaTarget(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
-    f32 x1 = reinterpret_cast<const f32&>(D_0050DEF8[1]);
-    f32 y1 = reinterpret_cast<const f32&>(D_0050DEF8[2]);
-    f32 x2 = reinterpret_cast<const f32&>(D_0050DEF8[3]);
-    f32 y2 = reinterpret_cast<const f32&>(D_0050DEF8[4]);
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    f32 x1 = reinterpret_cast<const f32&>(ScriptParams[1]);
+    f32 y1 = reinterpret_cast<const f32&>(ScriptParams[2]);
+    f32 x2 = reinterpret_cast<const f32&>(ScriptParams[3]);
+    f32 y2 = reinterpret_cast<const f32&>(ScriptParams[4]);
     f32 minX = x1;
     f32 maxX = x2;
     if (x2 < x1) {
@@ -5335,7 +5335,7 @@ s64 ScriptCmd_AddAreaTarget(CRunningScript* script) {
     center.x = midX;
     center.y = midY;
     center.z = groundZ;
-    FUN_0011bae0(manager, D_0050DEF8[0], 0x18, &center, radius);
+    FUN_0011bae0(manager, ScriptParams[0], 0x18, &center, radius);
     return 0;
 }
 #else
@@ -5347,16 +5347,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de3f0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_AddPointTarget(CRunningScript* script) __asm__("FUN_003de500");
 s64 ScriptCmd_AddPointTarget(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    f32 x = reinterpret_cast<const f32&>(D_0050DEF8[1]);
-    f32 y = reinterpret_cast<const f32&>(D_0050DEF8[2]);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    f32 x = reinterpret_cast<const f32&>(ScriptParams[1]);
+    f32 y = reinterpret_cast<const f32&>(ScriptParams[2]);
     f32 groundZ = FUN_00196778(x, y);
     void* manager = FUN_0011b680();
     CVector position;
     position.x = x;
     position.y = y;
     position.z = groundZ;
-    FUN_0011b980(manager, D_0050DEF8[0], 0x18, &position);
+    FUN_0011b980(manager, ScriptParams[0], 0x18, &position);
     return 0;
 }
 #else
@@ -5368,10 +5368,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de500);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_AssignPedTask(CRunningScript* script) __asm__("FUN_003de598");
 s64 ScriptCmd_AssignPedTask(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    CPed* targetPed = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[1]));
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    CPed* targetPed = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[1]));
     void* manager = FUN_0011b680();
-    FUN_0011bef0(manager, D_0050DEF8[0], targetPed, D_0050DEF8[2]);
+    FUN_0011bef0(manager, ScriptParams[0], targetPed, ScriptParams[2]);
     return 0;
 }
 #else
@@ -5380,16 +5380,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de598);
 #endif
 
 s64 FUN_003de610(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011b6c8(p, D_0050DEF8[0], 0x23);
+    FUN_0011b6c8(p, ScriptParams[0], 0x23);
     return 0;
 }
 
 s64 FUN_003de660(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011b6c8(p, D_0050DEF8[0], 0x10);
+    FUN_0011b6c8(p, ScriptParams[0], 0x10);
     return 0;
 }
 
@@ -5397,10 +5397,10 @@ s64 FUN_003de660(CRunningScript* script) {
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_AssignTaskWithVehicle(CRunningScript* script) __asm__("FUN_003de6b0");
 s64 ScriptCmd_AssignTaskWithVehicle(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* targetVehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[1]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CVehicle* targetVehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[1]));
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0x29, targetVehicle);
+    FUN_0011b840(manager, ScriptParams[0], 0x29, targetVehicle);
     return 0;
 }
 #else
@@ -5412,10 +5412,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de6b0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_AssignTaskWithPed(CRunningScript* script) __asm__("FUN_003de720");
 s64 ScriptCmd_AssignTaskWithPed(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CPed* targetPed = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[1]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CPed* targetPed = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[1]));
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0xD, targetPed);
+    FUN_0011b840(manager, ScriptParams[0], 0xD, targetPed);
     return 0;
 }
 #else
@@ -5427,10 +5427,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de720);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_SendEventWithPed2E(CRunningScript* script) __asm__("FUN_003de790");
 s64 ScriptCmd_SendEventWithPed2E(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CPed* targetPed = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[1]));
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    CPed* targetPed = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[1]));
     void* manager = FUN_0011b680();
-    FUN_0011b840(manager, D_0050DEF8[0], 0x2E, targetPed);
+    FUN_0011b840(manager, ScriptParams[0], 0x2E, targetPed);
     return 0;
 }
 #else
@@ -5442,10 +5442,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de790);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SendEventWithGroundPos31(CRunningScript* script) __asm__("FUN_003de800");
 s64 ScriptCmd_SendEventWithGroundPos31(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
     union { s32 i; f32 f; } xBits, yBits;
-    xBits.i = D_0050DEF8[1];
-    yBits.i = D_0050DEF8[2];
+    xBits.i = ScriptParams[1];
+    yBits.i = ScriptParams[2];
     f32 x = xBits.f;
     f32 y = yBits.f;
     f32 z = FUN_00196778(x, y);
@@ -5454,7 +5454,7 @@ s64 ScriptCmd_SendEventWithGroundPos31(CRunningScript* script) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    FUN_0011b980(manager, D_0050DEF8[0], 0x31, &pos);
+    FUN_0011b980(manager, ScriptParams[0], 0x31, &pos);
     return 0;
 }
 #else
@@ -5463,9 +5463,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de800);
 #endif
 
 s64 FUN_003de898(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011bc48(p, D_0050DEF8[0], 0x1E, (s16)D_0050DEF8[1], (s16)D_0050DEF8[2]);
+    FUN_0011bc48(p, ScriptParams[0], 0x1E, (s16)ScriptParams[1], (s16)ScriptParams[2]);
     return 0;
 }
 
@@ -5473,10 +5473,10 @@ s64 FUN_003de898(CRunningScript* script) {
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_SendEventWithGroundPos19(CRunningScript* script) __asm__("FUN_003de8f8");
 s64 ScriptCmd_SendEventWithGroundPos19(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
     union { s32 i; f32 f; } xBits, yBits;
-    xBits.i = D_0050DEF8[1];
-    yBits.i = D_0050DEF8[2];
+    xBits.i = ScriptParams[1];
+    yBits.i = ScriptParams[2];
     f32 x = xBits.f;
     f32 y = yBits.f;
     f32 z = FUN_00196778(x, y);
@@ -5485,7 +5485,7 @@ s64 ScriptCmd_SendEventWithGroundPos19(CRunningScript* script) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    FUN_0011b980(manager, D_0050DEF8[0], 0x19, &pos);
+    FUN_0011b980(manager, ScriptParams[0], 0x19, &pos);
     return 0;
 }
 #else
@@ -5494,9 +5494,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de8f8);
 #endif
 
 s64 FUN_003de990(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011b6c8(p, D_0050DEF8[0], 0x20);
+    FUN_0011b6c8(p, ScriptParams[0], 0x20);
     return 0;
 }
 
@@ -5504,10 +5504,10 @@ s64 FUN_003de990(CRunningScript* script) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_AddGangZone(CRunningScript* script) __asm__("FUN_003de9e0");
 s64 ScriptCmd_AddGangZone(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = *(f32*)&D_0050DEF8[3];
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
+    f32 x = *(f32*)&ScriptParams[1];
+    f32 y = *(f32*)&ScriptParams[2];
+    f32 z = *(f32*)&ScriptParams[3];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -5520,7 +5520,7 @@ s64 ScriptCmd_AddGangZone(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
     void* manager = FUN_0011b680();
-    FUN_0011c040(manager, D_0050DEF8[0], &pos, mode, *(f32*)&D_0050DF08);
+    FUN_0011c040(manager, ScriptParams[0], &pos, mode, *(f32*)&D_0050DF08);
     return 0;
 }
 #else
@@ -5529,16 +5529,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de9e0);
 #endif
 
 s64 FUN_003deae0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011c158(p, D_0050DEF8[0]);
+    FUN_0011c158(p, ScriptParams[0]);
     return 0;
 }
 
 s64 FUN_003deb28(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011b490(p, D_0050DEF8[0]);
+    FUN_0011b490(p, ScriptParams[0]);
     return 0;
 }
 
@@ -5555,10 +5555,10 @@ struct CGangManager {
 
 s64 ScriptCmd_GetGangStat(CRunningScript* script) __asm__("FUN_003deb70");
 s64 ScriptCmd_GetGangStat(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     CGangManager* manager = static_cast<CGangManager*>(FUN_0011b680());
-    s32 gangIndex = D_0050DEF8[0];
-    D_0050DEF8[0] = manager->m_aGangs[gangIndex].m_nStat;
+    s32 gangIndex = ScriptParams[0];
+    ScriptParams[0] = manager->m_aGangs[gangIndex].m_nStat;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -5571,11 +5571,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003deb70);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s64 ScriptCmd_IsPedInGangZone(CRunningScript* script) __asm__("FUN_003debf0");
 s64 ScriptCmd_IsPedInGangZone(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* ped = FUN_00471788(D_00487A94, ScriptParams[1]);
     void* manager = FUN_0011b680();
     s32 out[2];
-    s32 result = FUN_0011b3a0(manager, D_0050DEF8[0], ped, &out[0], &out[1]);
+    s32 result = FUN_0011b3a0(manager, ScriptParams[0], ped, &out[0], &out[1]);
     script->UpdateCompareFlag(result != 0);
     return 0;
 }
@@ -5588,10 +5588,10 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003debf0);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_IsPedInGangZoneEx(CRunningScript* script) __asm__("FUN_003dece8");
 s64 ScriptCmd_IsPedInGangZoneEx(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* ped = FUN_00471788(D_00487A94, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    s32 result = FUN_0011b3f0(manager, D_0050DEF8[0], ped);
+    s32 result = FUN_0011b3f0(manager, ScriptParams[0], ped);
     script->UpdateCompareFlag(result != 0);
     return 0;
 }
@@ -5603,17 +5603,17 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dece8);
 #ifdef NON_MATCHING
 s64 ScriptCmd_AddPedToGangZone(CRunningScript* script) __asm__("FUN_003dedd8");
 s64 ScriptCmd_AddPedToGangZone(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* ped = FUN_00471788(D_00487A94, ScriptParams[1]);
     void* manager = FUN_0011b680();
-    FUN_0011b510(manager, D_0050DEF8[0], ped);
+    FUN_0011b510(manager, ScriptParams[0], ped);
     return 0;
 }
 
 s64 ScriptCmd_RemovePedFromGangZone(CRunningScript* script) __asm__("FUN_003dee40");
 s64 ScriptCmd_RemovePedFromGangZone(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    void* ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     void* manager = FUN_0011b680();
     FUN_0011b5a8(manager, ped);
     return 0;
@@ -5630,12 +5630,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dee40);
 // Logic-verified against SLUS_215.90
 s64 ScriptCmd_CheckAreaAtGroundCoord(CRunningScript* script) __asm__("FUN_003dee98");
 s64 ScriptCmd_CheckAreaAtGroundCoord(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    f32 x = *(f32*)&ScriptParams[1];
+    f32 y = *(f32*)&ScriptParams[2];
     f32 z = FUN_00196778(x, y);
-    f32 radius = *(f32*)&D_0050DEF8[3];
-    s32 result = FUN_0025a930(D_0050DEF8[0], script, x, y, z, radius);
+    f32 radius = *(f32*)&ScriptParams[3];
+    s32 result = FUN_0025a930(ScriptParams[0], script, x, y, z, radius);
     script->UpdateCompareFlag(result != 0);
     return 0;
 }
@@ -5647,8 +5647,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dee98);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s64 FUN_003defa0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    s32 result = FUN_0025ab70(D_0050DEF8[0], D_0050DEF8[1], script);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    s32 result = FUN_0025ab70(ScriptParams[0], ScriptParams[1], script);
     script->UpdateCompareFlag(result != 0);
     return 0;
 }
@@ -5670,10 +5670,10 @@ struct CGangZoneManager {
 
 s64 ScriptCmd_AreAllGangZonePedsReady(CRunningScript* script) __asm__("FUN_003df078");
 s64 ScriptCmd_AreAllGangZonePedsReady(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     bool allReady = true;
     CGangZoneManager* manager = static_cast<CGangZoneManager*>(FUN_0011b680());
-    s32 zoneIndex = D_0050DEF8[0];
+    s32 zoneIndex = ScriptParams[0];
     s32 count = manager->m_aZones[zoneIndex].m_nPedCount;
     for (s32 i = 0; i < count; i++) {
         CPed* ped = static_cast<CPed*>(FUN_0011b608(manager, zoneIndex, i));
@@ -5746,9 +5746,9 @@ s64 FUN_003df228(void* self, s32 arg) {
 
 #ifdef NON_MATCHING
 s64 FUN_003df248(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     void* p = FUN_0011b680();
-    script->UpdateCompareFlag(FUN_0011c2f8(p, D_0050DEF8[0]));
+    script->UpdateCompareFlag(FUN_0011c2f8(p, ScriptParams[0]));
     return 0;
 }
 #else
@@ -5757,16 +5757,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df248);
 #endif
 
 s64 FUN_003df318(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011c1f8(p, D_0050DEF8[0], D_0050DEF8[1], 1, (f32)D_0050DEF8[2]);
+    FUN_0011c1f8(p, ScriptParams[0], ScriptParams[1], 1, (f32)ScriptParams[2]);
     return 0;
 }
 
 s64 FUN_003df380(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
     void* p = FUN_0011b680();
-    FUN_0011c1f8(p, D_0050DEF8[0], D_0050DEF8[1], 2, (f32)D_0050DEF8[2]);
+    FUN_0011c1f8(p, ScriptParams[0], ScriptParams[1], 2, (f32)ScriptParams[2]);
     return 0;
 }
 
@@ -5791,8 +5791,8 @@ s64 FUN_003df3e8(void) {
 s64 ScriptCmd_SetEntryActive(CRunningScript* script) __asm__("FUN_003df410");
 s64 ScriptCmd_SetEntryActive(CRunningScript* script) {
     s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] == 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] == 0) {
         FUN_003967a8(D_0050AA18, entryIndex, 0, 0);
     } else {
         FUN_003967a8(D_0050AA18, entryIndex, 0, 1);
@@ -5813,8 +5813,8 @@ s64 FUN_003df4b8(CRunningScript* script) {
 #ifdef NON_MATCHING
 s64 FUN_003df4f8(CRunningScript* script) {
     s32 ret = FUN_00255168(script, &script->m_nIp, 2);
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_003968e8(D_0050AA18, ret - D_0048741C, (s16)D_0050DEF8[0], 0, 0, -1, 0, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_003968e8(D_0050AA18, ret - D_0048741C, (s16)ScriptParams[0], 0, 0, -1, 0, 0);
     return 0;
 }
 #else
@@ -5829,15 +5829,15 @@ s64 FUN_003df588(CRunningScript* script) {
 }
 
 s64 FUN_003df5c8(CRunningScript* script) {
-    D_0050DEF8[0] = D_004CD104;
+    ScriptParams[0] = m_snTimeInMilliseconds;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_003df600(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0] != 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0] != 0) {
         D_0050AB75 = 1;
     } else {
         D_0050AB75 = 0;
@@ -5853,8 +5853,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df600);
 s64 ScriptCmd_SetEntryActiveWithParam(CRunningScript* script) __asm__("FUN_003df658");
 s64 ScriptCmd_SetEntryActiveWithParam(CRunningScript* script) {
     s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    s32 isEnabled = (D_0050DEF8[0] != 0);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    s32 isEnabled = (ScriptParams[0] != 0);
     s32 targetIndex;
     FUN_00254b90(script, &script->m_nIp, 1, &targetIndex);
     if (targetIndex != 0) {
@@ -5873,8 +5873,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df658);
 s64 ScriptCmd_SetEntryParamsBasic(CRunningScript* script) __asm__("FUN_003df720");
 s64 ScriptCmd_SetEntryParamsBasic(CRunningScript* script) {
     s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u16 type = static_cast<u16>(D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    u16 type = static_cast<u16>(ScriptParams[0]);
     s32 targetKey;
     FUN_00254b90(script, &script->m_nIp, 1, &targetKey);
     if (targetKey != 0) {
@@ -5890,8 +5890,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df720);
 
 s64 FUN_003df7f8(CRunningScript* script) {
     s32 idx = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_00396b88(D_0050AA18, idx, D_0050DEF8[0] != 0);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_00396b88(D_0050AA18, idx, ScriptParams[0] != 0);
     return 0;
 }
 
@@ -5900,14 +5900,14 @@ s64 FUN_003df7f8(CRunningScript* script) {
 s64 ScriptCmd_SetEntryParamsWithId(CRunningScript* script) __asm__("FUN_003df878");
 s64 ScriptCmd_SetEntryParamsWithId(CRunningScript* script) {
     s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    u16 type = static_cast<u16>(D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    u16 type = static_cast<u16>(ScriptParams[1]);
     s32 targetKey;
     FUN_00254b90(script, &script->m_nIp, 1, &targetKey);
     if (targetKey != 0) {
         targetKey += D_0048741C;
     }
-    FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, 0, D_0050DEF8[0], 0, 0);
+    FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, 0, ScriptParams[0], 0, 0);
     return 0;
 }
 #else
@@ -5920,8 +5920,8 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df878);
 s64 ScriptCmd_SetEntryParamsFull(CRunningScript* script) __asm__("FUN_003df960");
 s64 ScriptCmd_SetEntryParamsFull(CRunningScript* script) {
     s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    u16 type = static_cast<u16>(D_0050DEF8[1]);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    u16 type = static_cast<u16>(ScriptParams[1]);
     s32 secondaryKey;
     FUN_00254b90(script, &script->m_nIp, 1, &secondaryKey);
     if (secondaryKey != 0) {
@@ -5932,8 +5932,8 @@ s64 ScriptCmd_SetEntryParamsFull(CRunningScript* script) {
     if (primaryKey != 0) {
         primaryKey += D_0048741C;
     }
-    FUN_003968e8(D_0050AA18, entryIndex, type, primaryKey, 0, D_0050DEF8[0], secondaryKey,
-                 static_cast<u16>(D_0050DEF8[2]));
+    FUN_003968e8(D_0050AA18, entryIndex, type, primaryKey, 0, ScriptParams[0], secondaryKey,
+                 static_cast<u16>(ScriptParams[2]));
     return 0;
 }
 #else
@@ -5946,14 +5946,14 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df960);
 s64 ScriptCmd_SetEntryParamsWithIndex(CRunningScript* script) __asm__("FUN_003dfa68");
 s64 ScriptCmd_SetEntryParamsWithIndex(CRunningScript* script) {
     s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    u16 type = static_cast<u16>(D_0050DEF8[0]);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    u16 type = static_cast<u16>(ScriptParams[0]);
     s32 targetKey;
     FUN_00254b90(script, &script->m_nIp, 1, &targetKey);
     if (targetKey != 0) {
         targetKey += D_0048741C;
     }
-    FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, static_cast<u16>(D_0050DEF8[1] - 1),
+    FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, static_cast<u16>(ScriptParams[1] - 1),
                  -1, 0, 0);
     return 0;
 }

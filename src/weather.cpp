@@ -37,7 +37,7 @@ extern "C" {
     extern u32 D_004CD63C;
     extern u32 D_004CD640;
     extern u32 D_004CD644;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD124;
     extern u8 D_004CD148;
     extern u8 D_004CD149;
@@ -104,7 +104,7 @@ extern "C" {
     void FUN_001ebc98(s32);
     void FUN_001e9040(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32);
     void FUN_001e9078(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32);
-    void FUN_00175198(s32, s32);
+    void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     s32 FUN_002fbfa8(void*, s32, void*, s32);
     void FUN_002fc2e8(s32, void*, s32);
     void FUN_002fc1f0(void);
@@ -213,11 +213,11 @@ void CWeather_Update(void) {
         D_004CD638 = 0;
     } else if (D_004CD638 != 0) {
         if (static_cast<u8>(FUN_00408058()) >= 32) {
-            if (D_004CD104 - D_004CD644 > 50) {
+            if (m_snTimeInMilliseconds - D_004CD644 > 50) {
                 u32 oldFlash = D_004CD2E0;
                 D_004CD2E0 = FUN_00408058() & 1;
                 if (D_004CD2E0 != oldFlash) {
-                    D_004CD644 = D_004CD104;
+                    D_004CD644 = m_snTimeInMilliseconds;
                 }
             }
         } else {
@@ -226,20 +226,20 @@ void CWeather_Update(void) {
             if (dur > 20) dur = 20;
             D_004CD640 = dur;
             D_004CD2E0 = 0;
-            D_004CD634 = D_004CD104 + 150 * (20 - dur);
+            D_004CD634 = m_snTimeInMilliseconds + 150 * (20 - dur);
         }
     } else {
         if (static_cast<u16>(FUN_00408058()) < 200) {
             D_004CD638 = 1;
             D_004CD63C = D_004CD124;
-            D_004CD644 = D_004CD104;
+            D_004CD644 = m_snTimeInMilliseconds;
             D_004CD2E0 = 1;
         } else {
             D_004CD2E0 = 0;
         }
     }
 
-    if (D_004CD634 != 0 && D_004CD104 > D_004CD634) {
+    if (D_004CD634 != 0 && m_snTimeInMilliseconds > D_004CD634) {
         FUN_002fa458(static_cast<f32>(D_004CD640), 1.0f, D_00520D60, D_0048A11C, 0xB8);
         CPad* pad0 = CPad::GetPad(0);
         pad0->StartShake(static_cast<s16>(40 * D_004CD640 + 100), static_cast<u8>(2 * D_004CD640 + 80));
@@ -262,12 +262,12 @@ void CWeather_Update(void) {
 
     f32 fNewRain;
     if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
-        fNewRain = ((static_cast<u16>(D_004CD104) >> 14) & 1) * 0.33f;
+        fNewRain = ((static_cast<u16>(m_snTimeInMilliseconds) >> 14) & 1) * 0.33f;
         if (D_004CD29E != 2 && D_004CD29E != 5) {
             if (D_004CD2F0 < 0.4f) {
                 fNewRain = 0.5f;
             } else {
-                fNewRain = 0.25f + ((static_cast<u16>(D_004CD104) >> 14) & 1) * 0.25f;
+                fNewRain = 0.25f + ((static_cast<u16>(m_snTimeInMilliseconds) >> 14) & 1) * 0.25f;
             }
         }
         if (fNewRain < 0.5f) {
@@ -711,7 +711,7 @@ void CWeather_RenderRainStreaks(void) {
     for (s32 i = 0; i < 35; i++) {
         tRainStreak& streak = D_00711740[i];
         if (streak.timer) {
-            f32 secondsElapsed = (D_004CD104 - streak.timer) / 1024.0f;
+            f32 secondsElapsed = (m_snTimeInMilliseconds - streak.timer) / 1024.0f;
             if (secondsElapsed > 4.0f) {
                 streak.timer = 0;
             } else {
@@ -780,28 +780,28 @@ void CWeather_RenderRainStreaks(void) {
             }
             streak.pos.x += (static_cast<s32>(FUN_00408058() & 0xFF) - 128) * 0.04f;
             streak.pos.y += (static_cast<s32>(FUN_00408058() & 0xFF) - 128) * 0.04f;
-            streak.timer = D_004CD104;
+            streak.timer = m_snTimeInMilliseconds;
         }
     }
     if (D_0070CE50) {
-        FUN_00175198(6, 0);
-        FUN_00175198(4, 1);
-        FUN_00175198(0xB, 0);
-        FUN_00175198(0xD, 1);
-        FUN_00175198(8, 2);
-        FUN_00175198(9, 2);
-        FUN_00175198(10, 1);
-        FUN_00175198(1, *D_004FE7B8);
+        RwRenderStateSet(6, 0);
+        RwRenderStateSet(4, 1);
+        RwRenderStateSet(0xB, 0);
+        RwRenderStateSet(0xD, 1);
+        RwRenderStateSet(8, 2);
+        RwRenderStateSet(9, 2);
+        RwRenderStateSet(10, 1);
+        RwRenderStateSet(1, *D_004FE7B8);
         if (FUN_002fbfa8(D_00709650, D_0070CE54, NULL, 1)) {
             FUN_002fc2e8(3, D_0070C650, D_0070CE50);
             FUN_002fc1f0();
         }
-        FUN_00175198(6, 1);
-        FUN_00175198(4, 1);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
-        FUN_00175198(0xB, 0);
-        FUN_00175198(10, 0);
+        RwRenderStateSet(6, 1);
+        RwRenderStateSet(4, 1);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
+        RwRenderStateSet(0xB, 0);
+        RwRenderStateSet(10, 0);
     }
     D_0070CE50 = 0;
     D_0070CE54 = 0;

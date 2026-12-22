@@ -214,7 +214,7 @@ extern UnkDE250 D_004DE250;
 extern u32 D_004DE2A0;
 extern u16 D_00481A4C;
 extern f32 D_004DE248;
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 D_004CD124;
 extern u8 D_00520D60[];
 extern u8 D_006F3F20[];
@@ -2134,12 +2134,12 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
     CObject::nNoTempObjects++;
     if (CObject::nNoTempObjects < 21) {
         if (CObject::nNoTempObjects < 11) {
-            obj->m_nEndOfLifeTime = D_004CD104 + 20000;
+            obj->m_nEndOfLifeTime = m_snTimeInMilliseconds + 20000;
         } else {
-            obj->m_nEndOfLifeTime = FUN_0030c984((f32)D_004CD104 + 10000.0f);
+            obj->m_nEndOfLifeTime = FUN_0030c984((f32)m_snTimeInMilliseconds + 10000.0f);
         }
     } else {
-        obj->m_nEndOfLifeTime = FUN_0030c984((f32)D_004CD104 + 4000.0f);
+        obj->m_nEndOfLifeTime = FUN_0030c984((f32)m_snTimeInMilliseconds + 4000.0f);
     }
 
     CVectorPad speed = m_vecFrictionMoveSpeed;
@@ -5853,7 +5853,7 @@ static inline void RenderCarNodeAtomic(void* node) {
 // Logic-verified against SLUS_215.90
 void CAutomobile::Render(void) {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-    m_nSetPieceExtendedRangeTime = D_004CD104 + 3000;
+    m_nSetPieceExtendedRangeTime = m_snTimeInMilliseconds + 3000;
     mi->SetVehicleColour(&m_aColIndices1[0], &m_aColIndices2[0]);
 
     if (IsRealHeli()) {
@@ -6873,9 +6873,9 @@ void CAutomobile::SetBusDoorTimer(u32 duration, u8 type) {
         duration = 1000;
     }
     if (type == 0) {
-        m_nBusDoorTimerStart = D_004CD104;
+        m_nBusDoorTimerStart = m_snTimeInMilliseconds;
     } else {
-        m_nBusDoorTimerStart = D_004CD104 - 500;
+        m_nBusDoorTimerStart = m_snTimeInMilliseconds - 500;
     }
     m_nBusDoorTimerEnd = m_nBusDoorTimerStart + duration;
 }
@@ -6885,9 +6885,9 @@ extern "C" void FUN_0014fda8(CAutomobile* self, u32 duration, u8 type) {
         duration = 1000;
     }
     if (type == 0) {
-        self->m_nBusDoorTimerStart = D_004CD104;
+        self->m_nBusDoorTimerStart = m_snTimeInMilliseconds;
     } else {
-        self->m_nBusDoorTimerStart = D_004CD104 - 500;
+        self->m_nBusDoorTimerStart = m_snTimeInMilliseconds - 500;
     }
     self->m_nBusDoorTimerEnd = self->m_nBusDoorTimerStart + duration;
 }
@@ -6896,24 +6896,24 @@ extern "C" void FUN_0014fda8(CAutomobile* self, u32 duration, u8 type) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CAutomobile::ProcessAutoBusDoors(void) {
-    if (D_004CD104 < m_nBusDoorTimerEnd) {
-        if (m_nBusDoorTimerEnd != 0 && m_nBusDoorTimerEnd - 500 < D_004CD104) {
+    if (m_snTimeInMilliseconds < m_nBusDoorTimerEnd) {
+        if (m_nBusDoorTimerEnd != 0 && m_nBusDoorTimerEnd - 500 < m_snTimeInMilliseconds) {
             if (!IsDoorMissingV(DOOR_FRONT_LEFT) && (m_nGettingInDoorFlags & 1) == 0) {
                 if (IsDoorClosed(DOOR_FRONT_LEFT)) {
-                    m_nBusDoorTimerEnd = D_004CD104;
+                    m_nBusDoorTimerEnd = m_snTimeInMilliseconds;
                     OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
                 } else {
                     OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT,
-                        1.0f - (f32)(D_004CD104 + 500 - m_nBusDoorTimerEnd) / 500.0f);
+                        1.0f - (f32)(m_snTimeInMilliseconds + 500 - m_nBusDoorTimerEnd) / 500.0f);
                 }
             }
             if (!IsDoorMissingV(DOOR_FRONT_RIGHT) && (m_nGettingInDoorFlags & 4) == 0) {
                 if (IsDoorClosed(DOOR_FRONT_RIGHT)) {
-                    m_nBusDoorTimerEnd = D_004CD104;
+                    m_nBusDoorTimerEnd = m_snTimeInMilliseconds;
                     OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
                 } else {
                     OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT,
-                        1.0f - (f32)(D_004CD104 + 500 - m_nBusDoorTimerEnd) / 500.0f);
+                        1.0f - (f32)(m_snTimeInMilliseconds + 500 - m_nBusDoorTimerEnd) / 500.0f);
                 }
             }
         }

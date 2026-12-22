@@ -93,7 +93,7 @@ extern "C" {
     extern char D_004AE6E8[];
     extern char D_004AE6F0[];
     extern char D_004AE6F8[];
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_004CD10C;
     extern f32 D_004CD110;
     extern u32 D_004CD124;
@@ -124,12 +124,12 @@ extern "C" {
     extern u8 D_0050C970[];
     extern u8 D_0050DEB0[];
     extern u32 D_0050DEF0[];
-    extern s32 D_0050DEF8[];
+    extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern u8 D_0050DF80[];
     extern u8 D_0050F980[];
     extern u8 D_00510280[];
     extern s32 D_005102B8;
-    extern u8 D_00514A90[];
+    extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 D_00520D60[];
     extern u8 D_006F44D0[];
     extern u8 D_00709650[];
@@ -151,7 +151,7 @@ extern "C" {
     void FUN_00131248(void*, s32);
     void* FUN_00131380(s32);
     void FUN_001313d0(void*);
-    void FUN_00175198(s32, s32);
+    void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_0017a818(f32, f32, f32, f32, void*);
     void FUN_00181ed8(void*);
     void FUN_0018f8f8(void*);
@@ -446,7 +446,7 @@ static inline CEntity* GetPedOrVehicleEntity(u8* pedRaw) {
 }
 
 static inline f32 ScriptParamFloat(s32 index) {
-    return *(f32*)&D_0050DEF8[index];
+    return *(f32*)&ScriptParams[index];
 }
 
 void LocateCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00256e60");
@@ -454,7 +454,7 @@ void LocateCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode > 0x88 && opcode < 0x8F);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    u8* ped = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
     if (!ped) {
         return;
     }
@@ -552,9 +552,9 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00256e60);
 void LocateCharCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00257280");
 void LocateCharCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x91 || opcode < 0x8F);
-    FUN_00254b90(script, pIp, is2d ? 5 : 6, D_0050DEF8);
-    u8* ped1 = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    u8* ped2 = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, pIp, is2d ? 5 : 6, ScriptParams);
+    u8* ped1 = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
+    u8* ped2 = (u8*)FUN_00471788(D_00487A94, ScriptParams[1]);
     CEntity* entity1 = GetPedOrVehicleEntity(ped1);
     f32 x1 = entity1->m_matrix.pos.x;
     f32 y1 = entity1->m_matrix.pos.y;
@@ -617,9 +617,9 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00257280);
 void LocateCharCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00257620");
 void LocateCharCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x137 || opcode < 0x135);
-    FUN_00254b90(script, pIp, is2d ? 5 : 6, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    CEntity* vehicle = (CEntity*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    FUN_00254b90(script, pIp, is2d ? 5 : 6, ScriptParams);
+    u8* ped = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
+    CEntity* vehicle = (CEntity*)FUN_004717d0(D_00487A98, ScriptParams[1]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x1 = posEntity->m_matrix.pos.x;
     f32 y1 = posEntity->m_matrix.pos.y;
@@ -681,9 +681,9 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00257620);
 void LocateCharObjectCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002579a0");
 void LocateCharObjectCommand(u8* script, s32 opcode, u32* pIp) {
     bool is2d = (opcode > 0x2C6 || opcode < 0x2C4);
-    FUN_00254b90(script, pIp, is2d ? 5 : 6, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[1]);
+    FUN_00254b90(script, pIp, is2d ? 5 : 6, ScriptParams);
+    u8* ped = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
+    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, ScriptParams[1]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x1 = posEntity->m_matrix.pos.x;
     f32 y1 = posEntity->m_matrix.pos.y;
@@ -747,7 +747,7 @@ void LocateCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode > 0x103 && opcode < 0x106);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* vehRaw = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    u8* vehRaw = (u8*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
     if ((opcode == 0x103 || opcode == 0x105) && FUN_0025ada0(vehRaw, script) == 0) {
         skipCheck = true;
@@ -803,7 +803,7 @@ void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_00258000
 void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = (opcode == 0x305);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, ScriptParams[0]);
     f32 targetX = ScriptParamFloat(1);
     f32 targetY = ScriptParamFloat(2);
     f32 targetZ = 0.0f;
@@ -854,7 +854,7 @@ void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode == 0x47 || (opcode > 0xFA && opcode < 0x100));
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    u8* ped = (u8*)FUN_00471788(D_00487A94, ScriptParams[0]);
     CEntity* posEntity = GetPedOrVehicleEntity(ped);
     f32 x = posEntity->m_matrix.pos.x;
     f32 y = posEntity->m_matrix.pos.y;
@@ -936,7 +936,7 @@ void CarInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = (opcode == 0x54 || opcode == 0x101);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    u8* vehRaw = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    u8* vehRaw = (u8*)FUN_004717d0(D_00487A98, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
     if ((opcode == 0x100 || opcode == 0x101) && FUN_0025ada0(vehRaw, script) == 0) {
         skipCheck = true;
@@ -992,7 +992,7 @@ void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002
 void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = (opcode == 0x308);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    CEntity* object = (CEntity*)FUN_00471818(D_00487AA4, ScriptParams[0]);
     f32 minZ = 0.0f;
     f32 maxZ = 0.0f;
     f32 x2, y2, drawDebug;
@@ -1167,8 +1167,8 @@ void LocateGroupCommand(u8* script, s32 opcode, u32* pIp) {
     bool skipCheck = false;
     bool is3d = !(opcode >= 0x190 && opcode < 0x196);
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
-    f32 targetX = **(f32**)&D_0050DEF8[1];
-    f32 targetY = **(f32**)&D_0050DEF8[2];
+    f32 targetX = **(f32**)&ScriptParams[1];
+    f32 targetY = **(f32**)&ScriptParams[2];
     f32 targetZ = 0.0f;
     f32 radiusX, radiusY, radiusZ = 0.0f, drawDebug;
     if (!is3d) {
@@ -1183,7 +1183,7 @@ void LocateGroupCommand(u8* script, s32 opcode, u32* pIp) {
         drawDebug = ScriptParamFloat(7);
     }
     u8* groupMgr = (u8*)FUN_0011b680();
-    s32 groupIndex = D_0050DEF8[0];
+    s32 groupIndex = ScriptParams[0];
     s32 count = *(s32*)(groupIndex * 0x1C + groupMgr + 0x108);
     bool allMatch = true;
     for (s32 i = 0; i < count; i++) {
@@ -1249,8 +1249,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258ed0);
 void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002592b0");
 void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = !(opcode > 0x195 && opcode < 0x199);
-    FUN_00254b90(script, pIp, is3d ? 6 : 5, D_0050DEF8);
-    u8* targetPedRaw = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, pIp, is3d ? 6 : 5, ScriptParams);
+    u8* targetPedRaw = (u8*)FUN_00471788(D_00487A94, ScriptParams[1]);
     CEntity* targetEntity = GetPedOrVehicleEntity(targetPedRaw);
     f32 targetX = targetEntity->m_matrix.pos.x;
     f32 targetY = targetEntity->m_matrix.pos.y;
@@ -1267,7 +1267,7 @@ void LocateGroupCharCommand(u8* script, s32 opcode, u32* pIp) {
     }
     bool allMatch = true;
     u8* groupMgr = (u8*)FUN_0011b680();
-    s32 groupIndex = D_0050DEF8[0];
+    s32 groupIndex = ScriptParams[0];
     s32 count = *(s32*)(groupIndex * 0x1C + groupMgr + 0x108);
     for (u16 i = 0; (s32)i < count && allMatch; i++) {
         u8* pedRaw = (u8*)FUN_0011b608(groupMgr, groupIndex, i);
@@ -1323,8 +1323,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002592b0);
 void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) __asm__("FUN_002596e8");
 void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) {
     bool is3d = !(opcode > 0x198 && opcode < 0x19C);
-    FUN_00254b90(script, pIp, is3d ? 6 : 5, D_0050DEF8);
-    CEntity* vehicle = (CEntity*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    FUN_00254b90(script, pIp, is3d ? 6 : 5, ScriptParams);
+    CEntity* vehicle = (CEntity*)FUN_004717d0(D_00487A98, ScriptParams[1]);
     f32 targetX = vehicle->m_matrix.pos.x;
     f32 targetY = vehicle->m_matrix.pos.y;
     f32 targetZ = vehicle->m_matrix.pos.z;
@@ -1340,7 +1340,7 @@ void LocateGroupCarCommand(u8* script, s32 opcode, u32* pIp) {
     }
     bool allMatch = true;
     u8* groupMgr = (u8*)FUN_0011b680();
-    s32 groupIndex = D_0050DEF8[0];
+    s32 groupIndex = ScriptParams[0];
     s32 count = *(s32*)(groupIndex * 0x1C + groupMgr + 0x108);
     for (u16 i = 0; (s32)i < count && allMatch; i += 2) {
         u8* pedRaw = (u8*)FUN_0011b608(groupMgr, groupIndex, i);
@@ -1399,27 +1399,27 @@ void FUN_00259af8(u8* script, s32 opcode, u32* pIp) {
     f32 minZ = 0.0f, maxZ = 0.0f;
     f32 x2, y2, draw;
     if (b3d) {
-        FUN_00254b90(script, pIp, 8, D_0050DEF8);
-        minZ = MinF(*(f32*)&D_0050DEF8[3], *(f32*)&D_0050DEF8[6]);
-        maxZ = MaxF(*(f32*)&D_0050DEF8[3], *(f32*)&D_0050DEF8[6]);
-        x2 = *(f32*)&D_0050DEF8[4];
-        y2 = *(f32*)&D_0050DEF8[5];
-        draw = *(f32*)&D_0050DEF8[7];
+        FUN_00254b90(script, pIp, 8, ScriptParams);
+        minZ = MinF(*(f32*)&ScriptParams[3], *(f32*)&ScriptParams[6]);
+        maxZ = MaxF(*(f32*)&ScriptParams[3], *(f32*)&ScriptParams[6]);
+        x2 = *(f32*)&ScriptParams[4];
+        y2 = *(f32*)&ScriptParams[5];
+        draw = *(f32*)&ScriptParams[7];
     } else {
-        FUN_00254b90(script, pIp, 6, D_0050DEF8);
-        x2 = *(f32*)&D_0050DEF8[3];
-        y2 = *(f32*)&D_0050DEF8[4];
-        draw = *(f32*)&D_0050DEF8[5];
+        FUN_00254b90(script, pIp, 6, ScriptParams);
+        x2 = *(f32*)&ScriptParams[3];
+        y2 = *(f32*)&ScriptParams[4];
+        draw = *(f32*)&ScriptParams[5];
     }
-    f32 minX = MinF(*(f32*)&D_0050DEF8[1], x2);
-    f32 maxX = MaxF(*(f32*)&D_0050DEF8[1], x2);
-    f32 minY = MinF(*(f32*)&D_0050DEF8[2], y2);
-    f32 maxY = MaxF(*(f32*)&D_0050DEF8[2], y2);
+    f32 minX = MinF(*(f32*)&ScriptParams[1], x2);
+    f32 maxX = MaxF(*(f32*)&ScriptParams[1], x2);
+    f32 minY = MinF(*(f32*)&ScriptParams[2], y2);
+    f32 maxY = MaxF(*(f32*)&ScriptParams[2], y2);
     bool allMatch = true;
     u8* gangs = (u8*)FUN_0011b680();
-    s32 count = *(s32*)(D_0050DEF8[0] * 0x1C + gangs + 0x108);
+    s32 count = *(s32*)(ScriptParams[0] * 0x1C + gangs + 0x108);
     for (u16 i = 0; (s32)i < count && allMatch; i += 2) {
-        u8* ped = (u8*)FUN_0011b608(gangs, D_0050DEF8[0], i);
+        u8* ped = (u8*)FUN_0011b608(gangs, ScriptParams[0], i);
         if ((*(u64*)(ped + 0x48) & 0xE) == 6) {
             u8* pEnt = ped;
             if (FUN_00219d50(ped) != 0) {
@@ -1832,7 +1832,7 @@ void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
     }
     FUN_00219590(ped, 1);
     if (*(s32*)(ped + 0x550) == 0x14) {
-        *(u32*)(ped + 0x6DC) = D_004CD104 + 30000;
+        *(u32*)(ped + 0x6DC) = m_snTimeInMilliseconds + 30000;
     }
     if (FUN_00219d50(ped) != 0) {
         u8* veh = *(u8**)(ped + 0x480);
@@ -1897,7 +1897,7 @@ __asm__(".balign 8\n");
 void FUN_0025b1f8(u8* obj) {
     if (obj != NULL && obj[0x1DC] == 2) {
         obj[0x1DC] = 3;
-        *(u32*)(obj + 0x1D0) = D_004CD104 + 20000000;
+        *(u32*)(obj + 0x1D0) = m_snTimeInMilliseconds + 20000000;
         *(u64*)(obj + 0x1E0) &= ~0x800000ULL;
         *(u16*)(obj + 0x1D6) = 0xFFFF;
         D_004819E8++;
@@ -2437,7 +2437,7 @@ void FUN_0025cd30(s16 index, s32 target) {
     } else {
         *(f32*)(g + 0x9C) = 0.0f;
         g[0x3E] = 0;
-        *(u32*)(g + 0xAC) = D_004CD104 + 2000;
+        *(u32*)(g + 0xAC) = m_snTimeInMilliseconds + 2000;
         FUN_00423fe8(g);
     }
 }
@@ -2449,7 +2449,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025cd30);
 void FUN_0025cd98(void) {
     u8 color[16];
     u8 rect[16];
-    if (D_00487434 < D_004CD104 && D_004CD104 < D_00487438) {
+    if (D_00487434 < m_snTimeInMilliseconds && m_snTimeInMilliseconds < D_00487438) {
         if (D_0048F548 == NULL) {
             FUN_00471a48();
         }
@@ -2522,18 +2522,18 @@ void FUN_0025d090(const char* text, s16 a, u32 duration, s16 b) {
         FUN_00470cf8();
     }
     if (*(s16*)(D_0048F374 + 0x21E) == 0) {
-        if (FUN_0045d41c((void*)text, D_004CD418) == 0 && D_00487434 <= D_004CD104 && D_004CD104 <= D_00487438) {
-            if (D_004CD104 - D_00487434 < 501) {
+        if (FUN_0045d41c((void*)text, D_004CD418) == 0 && D_00487434 <= m_snTimeInMilliseconds && m_snTimeInMilliseconds <= D_00487438) {
+            if (m_snTimeInMilliseconds - D_00487434 < 501) {
                 return;
             }
-            D_00487434 = D_004CD104 - 500;
+            D_00487434 = m_snTimeInMilliseconds - 500;
         } else {
             if (D_0048A2A0 == 0) {
                 D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
             }
             FUN_003af768(FUN_003fb1a8(D_0048A2A0, (void*)text), -1, -1, -1, -1, -1, -1, 0);
             FUN_0045d568(D_004CD418, (void*)text);
-            D_00487434 = D_004CD104;
+            D_00487434 = m_snTimeInMilliseconds;
         }
         D_00487438 = D_00487434 + (duration & 0xFFFF);
         D_004CD410 = b;
@@ -3208,13 +3208,13 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025f140);
 
 #ifdef NON_MATCHING
 void FUN_0025f260(void) {
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 1);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
-    FUN_00175198(7, 2);
-    FUN_00175198(1, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(1, 0);
     f32* cam = (f32*)D_006F44D0;
     for (s32 i = 0; i < D_00487478; i++) {
         u8* c = D_00741390 + i * 0x8C;
@@ -3265,7 +3265,7 @@ void FUN_0025f570(u8* crane) {
                 hz += 4.5f;
             }
             if (FUN_00260a90(*(f32*)(crane + 0x28), *(f32*)(crane + 0x30), hz, 1.0f, crane) != 0 &&
-                *(u32*)(crane + 0x70) < D_004CD104) {
+                *(u32*)(crane + 0x70) < m_snTimeInMilliseconds) {
                 D_00486468++;
                 if (D_00486468 == -1) {
                     FUN_001943b8();
@@ -3318,11 +3318,11 @@ void FUN_0025f570(u8* crane) {
                             if (*(s32*)(crane + 0x78) != 0) {
                                 *(u64*)(veh + 0x48) |= 0x10000000ULL;
                             }
-                            s32 d = FUN_001b56c0(D_00514A90, *(u8**)crane + 0x30);
+                            s32 d = FUN_001b56c0(AudioManager, *(u8**)crane + 0x30);
                             if (d < 10000) {
-                                s32 vol = FUN_002a7120(10000.0f, Sqrt((f32)d), D_00514A90, 100);
+                                s32 vol = FUN_002a7120(10000.0f, Sqrt((f32)d), AudioManager, 100);
                                 if (vol > 0) {
-                                    FUN_002a9030(D_00514A90, 0x61, 0, 0, 1, FUN_0010df48(D_004CDA08, 0x61), vol & 0xFF, 0x23);
+                                    FUN_002a9030(AudioManager, 0x61, 0, 0, 1, FUN_0010df48(D_004CDA08, 0x61), vol & 0xFF, 0x23);
                                 }
                             }
                         }
@@ -3408,7 +3408,7 @@ void FUN_0025f570(u8* crane) {
             f32 hz = (*(s32*)(crane + 0x78) != 0) ? 7.0f : 2.0f;
             if (FUN_00260a90(*(f32*)(crane + 0x2C), *(f32*)(crane + 0x34), *(f32*)(crane + 0x3C) + hz, speed, crane) != 0) {
                 crane[0x75] = 0;
-                *(u32*)(crane + 0x70) = D_004CD104 + 10000;
+                *(u32*)(crane + 0x70) = m_snTimeInMilliseconds + 10000;
             }
             break;
         }
@@ -3454,7 +3454,7 @@ void FUN_0025f570(u8* crane) {
             vm[8] = ux; vm[9] = uy; vm[10] = uz;
         }
     } else {
-        u32 r = (((u32)(*(u64*)(obj + 0x48) >> 0x36) & 0xFF) + (D_004CD104 >> 11)) & 0xF;
+        u32 r = (((u32)(*(u64*)(obj + 0x48) >> 0x36) & 0xFF) + (m_snTimeInMilliseconds >> 11)) & 0xF;
         if (r < 4) {
             *(f32*)(crane + 0x40) -= D_004CD110 * 0.002f;
             if (*(f32*)(crane + 0x40) < 0.0f) {

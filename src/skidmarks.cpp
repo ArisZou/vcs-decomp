@@ -6,7 +6,7 @@ extern "C" {
     extern u8 D_00709650[];
     extern void** D_0048A5B0;
     extern u8* D_00486838;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern const char D_004C37C8[];
     extern const char D_004C37D8[];
 
@@ -15,7 +15,7 @@ extern "C" {
     void FUN_003a5ad8(s32 slot);
     void** FUN_00346c80(const char* name, s32 arg);
     void FUN_003a5b68(void);
-    void FUN_00175198(s32 state, s32 val);
+    void RwRenderStateSet(s32 state, s32 val) __asm__("FUN_00175198");
     void FUN_003287d8(u32* out, u8 r, u8 g, u8 b, u8 a);
     s32 FUN_002fbfa8(void* verts, s32 numVerts, s32 a, s32 b);
     void FUN_002fc2e8(s32 prim, u16* indices, s32 numIndices);
@@ -67,7 +67,7 @@ INCLUDE_ASM("asm/nonmatchings/skidmarks", func_00407580);
 
 // Byte-matched against ee-gcc2.95.3
 void FUN_00407590(void) {
-    u32 now = D_004CD104;
+    u32 now = m_snTimeInMilliseconds;
     u32 t1 = now + 2500;
     u32 t2 = now + 5000;
     u32 t3 = now + 10000;
@@ -105,11 +105,11 @@ void FUN_00407590(void) {
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_004076b0(void) {
-    FUN_00175198(6, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
-    FUN_00175198(1, (s32)*D_0048A5B0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
+    RwRenderStateSet(1, (s32)*D_0048A5B0);
 
     for (s32 i = 0; i < NUMSKIDMARKS; i++) {
         CSkidmark* s = &D_00712780[i];
@@ -134,10 +134,10 @@ void FUN_004076b0(void) {
             u8 b = (u8)((f32)((col >> 16) & 0xFF) * (*(f32*)(D_00486838 + 0x3294) + *(f32*)(D_00486838 + 0x32B8) * 0.5f));
 
             s32 alphaScale;
-            if (s->m_state == 1 || D_004CD104 < s->m_fadeStart) {
+            if (s->m_state == 1 || m_snTimeInMilliseconds < s->m_fadeStart) {
                 alphaScale = 190;
             } else {
-                alphaScale = (s16)(((s32)(s->m_fadeEnd - D_004CD104) * 190) / (s32)(s->m_fadeEnd - s->m_fadeStart));
+                alphaScale = (s16)(((s32)(s->m_fadeEnd - m_snTimeInMilliseconds) * 190) / (s32)(s->m_fadeEnd - s->m_fadeStart));
             }
 
             s32 numParts = (s16)s->m_numParts;
@@ -179,9 +179,9 @@ void FUN_004076b0(void) {
         }
     }
 
-    FUN_00175198(10, 0);
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 1);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/skidmarks", FUN_004076b0);
@@ -193,7 +193,7 @@ INCLUDE_ASM("asm/nonmatchings/skidmarks", func_00407B60);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00407b68(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos, s32 type, u32* pStop) {
-    u32 now = D_004CD104;
+    u32 now = m_snTimeInMilliseconds;
     for (s32 i = 0; i < NUMSKIDMARKS; i++) {
         CSkidmark* s = &D_00712780[i];
         if (s->m_state == 1 && s->m_id == id) {

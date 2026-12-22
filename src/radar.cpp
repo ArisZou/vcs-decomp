@@ -78,7 +78,7 @@ extern u8 D_0049A808[];
 extern u32 D_0049A810;
 extern u32 D_0049A818;
 extern u32 D_0049A820;
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u8 D_004CD120;
 extern u8 D_004CD121;
 extern CRadarSprite* D_004D3D88[];
@@ -170,7 +170,7 @@ void FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type,
                   s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);
 void FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos,
                   u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s32 unk);
-void FUN_00175198(s32, s32);
+void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_00175408(s32, s32, s32, s32);
 void* FUN_0019b2e8(void*);
 void* FUN_0019b478(void*);
@@ -1095,12 +1095,12 @@ void CRadar_DrawBlips(CRadar* radar) {
     if (FUN_0031f3a8(D_0048F374) == 0) {
         return;
     }
-    FUN_00175198(6, 0);
-    FUN_00175198(4, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
-    FUN_00175198(0xB, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
+    RwRenderStateSet(0xB, 0);
 
     f32 zero[2];
     zero[0] = 0.0f;
@@ -1353,19 +1353,19 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                 f32 width = 0.0f;
                 f32 height = 0.0f;
                 if (FUN_0039fc48(&pos, out, &width, &height, 1) != 0) {
-                    FUN_00175198(6, 0);
-                    FUN_00175198(4, 0);
-                    FUN_00175198(10, 1);
-                    FUN_00175198(8, 5);
-                    FUN_00175198(9, 6);
-                    FUN_00175198(1, *static_cast<s32*>(D_006EDD94[0]));
+                    RwRenderStateSet(6, 0);
+                    RwRenderStateSet(4, 0);
+                    RwRenderStateSet(10, 1);
+                    RwRenderStateSet(8, 5);
+                    RwRenderStateSet(9, 6);
+                    RwRenderStateSet(1, *static_cast<s32*>(D_006EDD94[0]));
                     u32 col = CRadar_GetRadarTraceColour(radar, trace->m_nColor, (trace->m_nFlags >> 1) & 1);
                     FUN_003a03a8(out[0], out[1], out[2], 10.0f, 10.0f, 1.0f / out[2],
                                  static_cast<u8>(col >> 24), static_cast<u8>(col >> 16),
                                  static_cast<u8>(col >> 8), 0xFF, 0xFF);
-                    FUN_00175198(10, 0);
-                    FUN_00175198(6, 1);
-                    FUN_00175198(4, 1);
+                    RwRenderStateSet(10, 0);
+                    RwRenderStateSet(6, 1);
+                    RwRenderStateSet(4, 1);
                 }
             }
             if (display == 3 || display == 1) {
@@ -2231,11 +2231,11 @@ void CRadar_DrawRadarSection(CRadar* radar, u32 x, s32 y) {
     }
     CRGBA col;
     if (D_004CD121 == 0) {
-        FUN_00175198(1, *static_cast<s32*>(*tex));
+        RwRenderStateSet(1, *static_cast<s32*>(*tex));
         FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
         FUN_003e0720(4, screenPts, texPts, &col);
     } else {
-        FUN_00175198(1, 0);
+        RwRenderStateSet(1, 0);
         FUN_003287d8(&col, 0xCC, 0xCC, 0xCC, radar->m_nRadarAlpha);
         FUN_003e0720(4, screenPts, texPts, &col);
     }
@@ -2245,15 +2245,15 @@ void CRadar_DrawRadarSection(CRadar* radar, u32 x, s32 y) {
 void CRadar_DrawRadarMask(CRadar* radar) {
     f32 corners[8] = { 1.0f, -1.0f, 1.0f, 1.0f, -1.0f, 1.0f, -1.0f, -1.0f };
     f32 fan[16];
-    FUN_00175198(1, 0);
-    FUN_00175198(8, 1);
-    FUN_00175198(9, 2);
-    FUN_00175198(0xB, 0);
-    FUN_00175198(7, 2);
-    FUN_00175198(5, 1);
-    FUN_00175198(4, 1);
-    FUN_00175198(6, 1);
-    FUN_00175198(10, 1);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(0xB, 0);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(5, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(10, 1);
     for (s32 i = 0; i < 4; i++) {
         f32 in[2] = { corners[i * 2], corners[i * 2 + 1] };
         CRadar_TransformRadarPointToScreenSpace(radar, &fan[0], in);
@@ -2312,16 +2312,16 @@ void CRadar_DrawRadarMap(CRadar* radar) {
     if (floorMinY == floorMaxY && (minTileY - FUN_0044a1e8(minTileY)) < (FUN_0044a008(maxTileY) - maxTileY)) {
         floorMinY -= 1.0f;
     }
-    FUN_00175198(0xB, 0);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
-    FUN_00175198(7, 2);
-    FUN_00175198(5, 1);
-    FUN_00175198(4, 1);
-    FUN_00175198(6, 1);
-    FUN_00175198(10, 0);
-    FUN_00175198(2, 1);
-    FUN_00175198(3, 0);
+    RwRenderStateSet(0xB, 0);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(5, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(2, 1);
+    RwRenderStateSet(3, 0);
     f32 radarMin[2] = { -1.0f, -1.0f };
     f32 radarMax[2] = { 1.0f, 1.0f };
     f32 screenMin[2];
@@ -2338,8 +2338,8 @@ void CRadar_DrawRadarMap(CRadar* radar) {
     CRadar_DrawRadarSection(radar, tileX, tileY + 1);
     CRadar_DrawRadarSection(radar, tileX + 1, tileY + 1);
     FUN_00175408(0, 0, 640, 448);
-    FUN_00175198(4, 0);
-    FUN_00175198(6, 0);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(6, 0);
     FUN_00317e20(&D_006EDCA0, 1, 1);
 }
 #else
@@ -2631,7 +2631,7 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00118360);
 
 #ifdef NON_MATCHING
 void CRadar_DrawEmpireSiteIcon(CRadar* radar, f32* pos, u32 color) {
-    u32 time = (radar->m_bFrontendOpen == 0) ? D_004CD104 : D_00488280;
+    u32 time = (radar->m_bFrontendOpen == 0) ? m_snTimeInMilliseconds : D_00488280;
     u32 idx = ((time & 0x1FF) >> 7) + 0x1F;
     if (idx > 0x1F) {
         CRGBA32 col;
@@ -2649,11 +2649,11 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_001197c0);
 
 #ifdef NON_MATCHING
 void FUN_00119918(u8* radar, f32 radius) {
-    FUN_00175198(6, 0);
-    FUN_00175198(4, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
     for (s32 i = 0; i < 75; i++) {
         u8* trace = radar + i * 0x30;
         u64 flags = *(u64*)(trace + 0x2A0);
@@ -2684,7 +2684,7 @@ void FUN_00119918(u8* radar, f32 radius) {
             if (ok) {
                 if (-(D_006F44E0 * pos[0] + D_006F44E4 * pos[1] + D_006F44E8 * pos[2]) <
                     -(D_006F44E0 * D_006F4500 + D_006F44E4 * D_006F4504 + D_006F44E8 * D_006F4508)) {
-                    FUN_00175198(1, *(s32*)D_006EDD90);
+                    RwRenderStateSet(1, *(s32*)D_006EDD90);
                     f32 out[3];
                     f32 w = 0.0f, h = 0.0f;
                     FUN_0039fc48(pos, out, &w, &h, 1);
@@ -2719,9 +2719,9 @@ void FUN_00119918(u8* radar, f32 radius) {
             }
         }
     }
-    FUN_00175198(10, 0);
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 1);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00119918);

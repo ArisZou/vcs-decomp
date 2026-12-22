@@ -211,7 +211,7 @@ extern "C" {
     void FUN_00473238(f32, f32, f32, f32, CQuaternion*);
     void FUN_00404d70(const CQuaternion*, CMatrix*);
 
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD3AC;
     extern u8 D_006F44D0[];
     extern void* D_0048A2A0;
@@ -1211,7 +1211,7 @@ void CGameLogic_Update(void) {
         break;
     }
     case WBSTATE_WASTED: {
-        u32 timeSinceWB = D_004CD104 - pPlayerInfo->m_nWBTime;
+        u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         u32 prevTimeSinceWB = D_004CD16C - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
             FUN_0037c3f8(D_006F44D0, 200, 200, 200);
@@ -1286,7 +1286,7 @@ void CGameLogic_Update(void) {
         break;
     }
     case WBSTATE_BUSTED: {
-        u32 timeSinceWB = D_004CD104 - pPlayerInfo->m_nWBTime;
+        u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         u32 prevTimeSinceWB = D_004CD16C - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
             FUN_0037c3f8(D_006F44D0, 0, 0, 0);
@@ -1386,7 +1386,7 @@ void CGameLogic_Update(void) {
         break;
     }
     case WBSTATE_FAILED_CRITICAL_MISSION: {
-        u32 timeSinceWB = D_004CD104 - pPlayerInfo->m_nWBTime;
+        u32 timeSinceWB = m_snTimeInMilliseconds - pPlayerInfo->m_nWBTime;
         u32 prevTimeSinceWB = D_004CD16C - pPlayerInfo->m_nWBTime;
         if (timeSinceWB > 0x800 && prevTimeSinceWB <= 0x800) {
             FUN_0037c3f8(D_006F44D0, 0, 0, 0);
@@ -1711,10 +1711,10 @@ void CGameLogic_UpdateShortCut(void) {
                 if (GetPlayerPed() == NULL ||
                     D_004CD358->m_fMaxHealth <= D_004CD358->m_fHealth) {
                     D_004CD358->AutoPilot.m_nTempAction = 8;
-                    D_004CD358->AutoPilot.m_nTimeTempAction = D_004CD104 + 0x9c4;
+                    D_004CD358->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 0x9c4;
                     FUN_0037c3f8(D_006F44D0, 0, 0, 0);
                     FUN_00376d90(D_006F44D0, 2.5f, 0);
-                    D_004CD3AC = D_004CD104 + 3000;
+                    D_004CD3AC = m_snTimeInMilliseconds + 3000;
                     D_004CD39D = SHORTCUT_TRANSITION;
                     if (D_0048A2A0 == NULL) {
                         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
@@ -1735,7 +1735,7 @@ void CGameLogic_UpdateShortCut(void) {
         break;
     }
     case SHORTCUT_TRANSITION: {
-        if (D_004CD104 <= D_004CD3AC) {
+        if (m_snTimeInMilliseconds <= D_004CD3AC) {
             return;
         }
         FUN_002f4ca8();
@@ -1757,7 +1757,7 @@ void CGameLogic_UpdateShortCut(void) {
         vel.y = forward.y * 0.4f;
         vel.z = forward.z * 0.4f;
         D_004CD358->SetFrictionMoveSpeed(vel);
-        D_004CD3AC = D_004CD104 + 500;
+        D_004CD3AC = m_snTimeInMilliseconds + 500;
         FUN_003af4a0();
         FUN_0031ca18(GetHud(), 2, 2);
         FUN_0037c3f8(D_006F44D0, 0, 0, 0);
@@ -1767,7 +1767,7 @@ void CGameLogic_UpdateShortCut(void) {
         break;
     }
     case SHORTCUT_ARRIVING: {
-        if (D_004CD3AC < D_004CD104) {
+        if (D_004CD3AC < m_snTimeInMilliseconds) {
             CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&D_004E4910[D_004CD128]);
             s32 money = pPlayerInfo->m_nMoney - 9;
             if (money < 0) {

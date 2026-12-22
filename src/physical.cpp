@@ -13,7 +13,7 @@ extern "C" {
     extern u8 D_006EDEC0[];
     extern CPtrNodeDoubleLink* D_004E4AA0;
     extern f32 D_004CD110;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u16 D_00486468;
     extern CBaseModelInfo** D_00486518;
     extern s32 D_004CD10C;
@@ -1331,7 +1331,7 @@ void CPhysical::AddCollisionRecord(CEntity* ent) {
     FUN_0034a8e8(this, ent);
     m_bFlag20 = true;
     ent->m_bFlag20 = true;
-    m_nLastTimeCollided = D_004CD104;
+    m_nLastTimeCollided = m_snTimeInMilliseconds;
 
     if (IsVehicle() && ent->IsVehicle()) {
         CVehicle* selfVehicle = static_cast<CVehicle*>(this);

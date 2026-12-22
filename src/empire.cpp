@@ -216,7 +216,7 @@ extern "C" {
     s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 ignoreSomeObjectsFlag, s32 ignoreCameraObjectsFlag);
     void FUN_002a4d90(CCam* cam, f32 radius);
 
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_00488284;
     extern s32 D_00488060;
     extern s32 D_00489F80;
@@ -324,14 +324,14 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
     }
 
     if (rowIdx == 2) {
-        u32 mins = D_004CD104 / 60000;
+        u32 mins = m_snTimeInMilliseconds / 60000;
         s32 hour = (s32)mins / 60;
         s32 minute = (s32)mins % 60;
         BuildStatLine("ST_TIME", &hour, 0, &minute, 1, 0);
         return 0;
     }
 
-    u32 totalMins = (D_004CD104 + D_00488284) / 60000;
+    u32 totalMins = (m_snTimeInMilliseconds + D_00488284) / 60000;
     if (rowIdx == 3) {
         s32 hour = (s32)totalMins / 60;
         s32 minute = (s32)totalMins % 60;
@@ -438,7 +438,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
 
     if (D_00487AB4 != DaysPassed) {
         D_00487AB4 = DaysPassed;
-        D_00487AB8 = (s32)((f32)((u32)(D_004CD104 & 0xFF) + 80) * 255.44f);
+        D_00487AB8 = (s32)((f32)((u32)(m_snTimeInMilliseconds & 0xFF) + 80) * 255.44f);
     }
     STAT_LINE_1(f32, "DAYPLC", (f32)D_00487AB8, 3);
 

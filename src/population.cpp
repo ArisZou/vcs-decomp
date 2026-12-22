@@ -77,7 +77,7 @@ extern u8* D_00487A94;
 extern u16 D_004CD124;
 extern u8 D_004CD128;
 extern u8* D_0048A040;
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_006F4500;
 extern f32 D_006F4504;
 extern f32 D_006F4508;

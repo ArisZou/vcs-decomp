@@ -28,7 +28,7 @@ extern "C" {
     extern const char gAttrX[] __asm__("D_004B0678");
     extern const char gAttrY[] __asm__("D_004B0680");
     extern CBaseModelInfo** D_00486518;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD110;
     extern u32 D_004CD124;
     extern f32 D_004CD13C;
@@ -79,7 +79,7 @@ extern "C" {
     void FUN_00406ef8(CVectorPad* pos, s32 unk);
     s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
     f32 FUN_0044a648(f32 y, f32 x);
-    void FUN_00175198(s32 state, s32 value);
+    void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     s32 FUN_0039fc48(const CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 checkSize);
     f32 FUN_0018f448(void* camera);
     f32 FUN_0018f3f8(void* camera);
@@ -648,13 +648,13 @@ static inline bool WarpPedNearPosOffScreen(CPed* ped, const CVectorPad& warpToPo
             }
         }
     }
-    ped->m_leaveCarTimer = D_004CD104 + 3000;
+    ped->m_leaveCarTimer = m_snTimeInMilliseconds + 3000;
     return teleported;
 }
 
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 bool CPed::WarpPedToNearLeaderOffScreen() {
-    if (GetIsOnScreen() || m_leaveCarTimer > D_004CD104) {
+    if (GetIsOnScreen() || m_leaveCarTimer > m_snTimeInMilliseconds) {
         return false;
     }
     CVectorPad warpToPos = m_leader->GetPosition();
@@ -667,7 +667,7 @@ INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027b958);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 bool CPed::WarpPedToNearEntityOffScreen(CEntity* warpTo) {
-    if (GetIsOnScreen() || m_leaveCarTimer > D_004CD104) {
+    if (GetIsOnScreen() || m_leaveCarTimer > m_snTimeInMilliseconds) {
         return false;
     }
     CVectorPad warpToPos = warpTo->GetPosition();
@@ -768,10 +768,10 @@ INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027c308);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CCoronas::Render() {
-    FUN_00175198(6, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 2);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 2);
 
     for (s16 i = 0; i < 56; i++) {
         CRegisteredCorona& corona = D_00512560[i];
@@ -803,8 +803,8 @@ void CCoronas::Render() {
             corona.offScreen = 1;
             corona.sightClear = 0;
         } else {
-            if (D_004CD104 > corona.lastLOScheck + 2000U) {
-                corona.lastLOScheck = D_004CD104;
+            if (m_snTimeInMilliseconds > corona.lastLOScheck + 2000U) {
+                corona.lastLOScheck = m_snTimeInMilliseconds;
                 if (corona.drawStreak &&
                     FUN_0018fc88(&corona.coors, &D_006F44D0.Cams[D_006F44D0.ActiveCam].Source, 1, 1, 0, 0, 0, 1, 0, 0) != 0) {
                     corona.sightClear = 1;
@@ -838,9 +838,9 @@ void CCoronas::Render() {
             s16 totalFade = (s16)((f32)corona.fadeAlpha * distanceFade);
 
             if (corona.LOScheck == 0) {
-                FUN_00175198(4, 1);
+                RwRenderStateSet(4, 1);
             } else if (corona.LOScheck == 1) {
-                FUN_00175198(4, 0);
+                RwRenderStateSet(4, 0);
             }
 
             if (corona.texture != NULL) {
@@ -849,7 +849,7 @@ void CCoronas::Render() {
                 if (corona.id == SUN_CORE) {
                     spriteCoors.z = FUN_0018f3f8(D_0051E490) * 0.95f;
                 }
-                FUN_00175198(1, *(s32*)corona.texture);
+                RwRenderStateSet(1, *(s32*)corona.texture);
                 spriteCoors.z -= corona.nearDist;
 
                 if (corona.texture == D_00487758[8]) {
@@ -902,7 +902,7 @@ void CCoronas::Render() {
                 case 2: flare = D_00487958; break;
                 }
                 while (flare->texture != 0) {
-                    FUN_00175198(1, *(s32*)D_00487758[flare->texture + 4]);
+                    RwRenderStateSet(1, *(s32*)D_00487758[flare->texture + 4]);
                     FUN_003a03a8(
                         (f32)D_004B0734 + flare->position * (spriteCoors.x - (f32)D_004B0734),
                         (f32)D_004B0738 + flare->position * (spriteCoors.y - (f32)D_004B0738),
@@ -921,12 +921,12 @@ void CCoronas::Render() {
         }
     }
 
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 2);
-    FUN_00175198(1, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(1, 0);
 
     for (s16 i = 0; i < 56; i++) {
         CRegisteredCorona& corona = D_00512560[i];
@@ -957,9 +957,9 @@ void CCoronas::Render() {
         }
     }
 
-    FUN_00175198(10, 0);
-    FUN_00175198(4, 1);
-    FUN_00175198(6, 1);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(6, 1);
 }
 
 extern "C" void FUN_0027c418(void) {
@@ -979,13 +979,13 @@ void CCoronas::RenderReflections() {
         return;
     }
 
-    FUN_00175198(0xB, 0);
-    FUN_00175198(6, 0);
-    FUN_00175198(4, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 2);
-    FUN_00175198(1, *(s32*)D_00487764);
+    RwRenderStateSet(0xB, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(1, *(s32*)D_00487764);
 
     u8 colPoint[80];
     CEntity* hitEnt;
@@ -1044,11 +1044,11 @@ void CCoronas::RenderReflections() {
     }
 
     FUN_0039fde8();
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
-    FUN_00175198(10, 0);
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 1);
 }
 
 extern "C" void FUN_0027cfb8(void) {
@@ -1167,7 +1167,7 @@ void CCoronas::RenderSunReflection() {
         D_0070C650[idx + 5] = vtx - 1;
 
         f32 fwdLen = (f32)(i * 72 + 60);
-        f32 wave = FUN_0044a2d0((f32)((D_004CD104 + i * 900) & 0x7FF) * 0.0030679617f);
+        f32 wave = FUN_0044a2d0((f32)((m_snTimeInMilliseconds + i * 900) & 0x7FF) * 0.0030679617f);
         f32 sideLen = (f32)((i * 970) / 20 + 30) + wave * 10.0f;
         if (zOff > 0.0f) {
             zOff -= 0.05f;
@@ -1198,26 +1198,26 @@ void CCoronas::RenderSunReflection() {
         D_0070CE54 += 2;
     }
 
-    FUN_00175198(6, 0);
-    FUN_00175198(4, 1);
-    FUN_00175198(0xB, 0);
-    FUN_00175198(0xD, 1);
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 2);
-    FUN_00175198(10, 1);
-    FUN_00175198(1, *(s32*)D_00487758[4]);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(0xB, 0);
+    RwRenderStateSet(0xD, 1);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(1, *(s32*)D_00487758[4]);
 
     if (FUN_002fbfa8(D_00709650, D_0070CE54, 0, 1) != 0) {
         FUN_002fc2e8(3, D_0070C650, D_0070CE50);
         FUN_002fc1f0();
     }
 
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
-    FUN_00175198(0xB, 0);
-    FUN_00175198(10, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
+    RwRenderStateSet(0xB, 0);
+    RwRenderStateSet(10, 0);
     D_0070CE50 = 0;
     D_0070CE54 = 0;
 }

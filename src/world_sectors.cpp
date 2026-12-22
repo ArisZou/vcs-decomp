@@ -2394,7 +2394,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e328);
 
 extern "C" void WorldSectors_SetTestRegister(u32 mode, u32 control, u32 alpha, s32 enableDate)
     __asm__("FUN_0023e3c0");
-extern "C" void FUN_00175198(s32, s32);
+extern "C" void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0023e3a0(s32 value);
@@ -2402,11 +2402,11 @@ extern "C" void WorldSectors_SetRenderStateFlag(s32 disable) __asm__("FUN_0023e3
 
 // Logic-verified against SLUS_215.90.
 void WorldSectors_SetRenderStateFlag(s32 disable) {
-    FUN_00175198(6, disable ^ 1);
+    RwRenderStateSet(6, disable ^ 1);
 }
 #else
 extern "C" void FUN_0023e3a0(s32 value) {
-    FUN_00175198(6, value ^ 1);
+    RwRenderStateSet(6, value ^ 1);
 }
 #endif
 
@@ -2608,8 +2608,8 @@ static inline void WsApplyRangeMode(WorldSectors* ws, s32 mode) {
         ws->m_drawState = 1;
         FUN_0023e4c0();
         WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 2);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 2);
         ws->m_drawLevel = 2.0f;
         FUN_0023e4c8(2.0f);
         FUN_0023e3a0(1);
@@ -2643,8 +2643,8 @@ static inline void WsResetRangeMode(WorldSectors* ws, s32 mode) {
         break;
     case 6:
         WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
         ws->m_drawState = 0;
         FUN_0023e4c0();
         ws->m_drawLevel = 0.0f;
@@ -2837,9 +2837,9 @@ void WorldSectors_Draw(void* p, s32 pass) {
         }
     }
 
-    FUN_00175198(0xb, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(0xb, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
     FUN_001a6f50();
     FUN_001a6fb0();
 
@@ -3200,8 +3200,8 @@ void WorldSectors_DrawOverlayPacket(void* p, WorldSectorOverlayPacket* entry,
 
     if (prevMode == 6) {
         WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
         ws->m_drawState = 0;
         FUN_0023e4c0();
         ws->m_drawLevel = 0.0f;
@@ -3240,8 +3240,8 @@ void WorldSectors_DrawOverlayPacket(void* p, WorldSectorOverlayPacket* entry,
         ws->m_drawState = 1;
         FUN_0023e4c0();
         WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 2);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 2);
         ws->m_drawLevel = 2.0f;
         FUN_0023e4c8(2.0f);
         FUN_0023e3a0(1);

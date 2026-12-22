@@ -22,7 +22,7 @@ extern "C" {
     u32 FUN_0030c984(f32 x);
 
     s32 FUN_003bacc0(void);
-    void FUN_00175198(s32 state, u32 val);
+    void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
     void FUN_0039fed8(void);
     void FUN_0039fde8(void);
     s32 FUN_0039fc48(CVectorPad* world, CVectorPad* screen, f32* szx, f32* szy, s32 check);
@@ -138,11 +138,11 @@ void FUN_0018ce80(void) {
     f32 rot_sin = FUN_0044a2d0(D_004CD2B0);
     f32 rot_cos = FUN_0044a0e0(D_004CD2B0);
 
-    FUN_00175198(6, 0);
-    FUN_00175198(4, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 2);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 2);
     FUN_0039fed8();
 
     f32 minute = (f32)(D_004CD149 + D_004CD148 * 60) + (f32)D_004CD2C4 * 0.016666668f;
@@ -158,7 +158,7 @@ void FUN_0018ce80(void) {
         worldpos.z = D_006F4508 + 15.0f;
         if (FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0)) {
             f32 rhw = 1.0f / screenpos.z;
-            FUN_00175198(1, *D_00487760);
+            RwRenderStateSet(1, *D_00487760);
             u8 brightness = (s32)((180 - moonfadeout) * (1.0f - coverage)) & 0xFF;
             f32 mult = ((f32)D_004878B4 + (f32)D_004878B4 + 4.0f) * *(f32*)(D_006F4678 + D_006F4520 * 0x270);
             FUN_003a03a8(screenpos.x, screenpos.y, screenpos.z, szx * mult, szy * mult, rhw, brightness, brightness, brightness, 255, 255);
@@ -181,7 +181,7 @@ void FUN_0018ce80(void) {
     if (starintens != 0) {
         f32 coverage = D_004CD14C > D_004CD2C8 ? D_004CD14C : D_004CD2C8;
         s32 brightness = (s32)((f32)starintens * (1.0f - coverage));
-        FUN_00175198(1, *D_00487758);
+        RwRenderStateSet(1, *D_00487758);
         for (s32 i = 0; i < 11; i++) {
             CVectorPad worldpos;
             CVectorPad screenpos;
@@ -201,7 +201,7 @@ void FUN_0018ce80(void) {
         }
         FUN_0039fde8();
 
-        FUN_00175198(1, *D_00487758);
+        RwRenderStateSet(1, *D_00487758);
         CVectorPad worldpos;
         CVectorPad screenpos;
         f32 szx, szy;
@@ -222,7 +222,7 @@ void FUN_0018ce80(void) {
     u8 b = (s32)((f32)*(s32*)(D_00486838 + 0x3328) * lowcloudintensity) & 0xFF;
 
     for (s32 cloudtype = 0; cloudtype < 3; cloudtype++) {
-        FUN_00175198(1, (u32)D_004E4838[cloudtype]);
+        RwRenderStateSet(1, (u32)D_004E4838[cloudtype]);
         for (s32 i = cloudtype; i < 12; i += 3) {
             CVectorPad worldpos;
             CVectorPad screenpos;
@@ -245,9 +245,9 @@ void FUN_0018ce80(void) {
         f32 dx = 0.0f;
         f32 dy = 0.0f;
 
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
-        FUN_00175198(1, (u32)D_004E4838[4]);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
+        RwRenderStateSet(1, (u32)D_004E4838[4]);
 
         for (s32 i = 0; i < 37; i++) {
             CVectorPad worldpos;
@@ -294,9 +294,9 @@ void FUN_0018ce80(void) {
         }
         FUN_0039fde8();
 
-        FUN_00175198(8, 2);
-        FUN_00175198(9, 2);
-        FUN_00175198(1, (u32)D_004E4838[3]);
+        RwRenderStateSet(8, 2);
+        RwRenderStateSet(9, 2);
+        RwRenderStateSet(1, (u32)D_004E4838[3]);
         for (s32 i = 0; i < 37; i++) {
             CVectorPad worldpos;
             CVectorPad screenpos;
@@ -320,11 +320,11 @@ void FUN_0018ce80(void) {
         FUN_0039fde8();
     }
 
-    FUN_00175198(10, 0);
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
 }
 #else
 __asm__(".balign 8\n");
@@ -340,8 +340,8 @@ s32 FUN_0018dd90(void) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0018ddc0(s16 topred, s16 topgreen, s16 topblue, s16 botred, s16 botgreen, s16 botblue, s16 alpha) {
     D_00488370 = 0;
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 1);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 1);
 
     CVector right;
     CVector& up = *(CVector*)&D_006F44D0.at;

@@ -7,7 +7,7 @@
 extern "C" {
     extern CEvent D_00511960[NUMEVENTS];
     extern s32 D_004CD430;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_00489F84;
     extern u8 D_004CD128;
     extern CPlayerInfo D_004E4910[];
@@ -74,7 +74,7 @@ INCLUDE_ASM("asm/nonmatchings/eventlist", FUN_002791d0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CEventList_Update(void) {
-    u32 now = D_004CD104;
+    u32 now = m_snTimeInMilliseconds;
     D_004CD430 = 0;
     CEvent* e = D_00511960;
     do {
@@ -120,7 +120,7 @@ void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* c
         if (D_00511960[i].type == type &&
             D_00511960[i].entityType == entityType &&
             D_00511960[i].entityRef == ref) {
-            D_00511960[i].timeout = D_004CD104 + timeout;
+            D_00511960[i].timeout = m_snTimeInMilliseconds + timeout;
             found = true;
         }
     }
@@ -133,7 +133,7 @@ void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* c
         D_004CD430 = i;
         D_00511960[i].type = type;
         D_00511960[i].entityType = entityType;
-        D_00511960[i].timeout = D_004CD104 + timeout;
+        D_00511960[i].timeout = m_snTimeInMilliseconds + timeout;
         D_00511960[i].entityRef = ref;
         D_00511960[i].posn = ent->GetPosition();
         D_00511960[i].criminal = criminal;
@@ -165,7 +165,7 @@ void CEventList_RegisterEventAtPos(s32 type, const CVectorPad* posn, s32 timeout
             D_00511960[i].posn.y == posn->y &&
             D_00511960[i].posn.z == posn->z &&
             D_00511960[i].entityType == EVENT_ENTITY_NONE) {
-            D_00511960[i].timeout = D_004CD104 + timeout;
+            D_00511960[i].timeout = m_snTimeInMilliseconds + timeout;
             return;
         }
     }
@@ -175,7 +175,7 @@ void CEventList_RegisterEventAtPos(s32 type, const CVectorPad* posn, s32 timeout
         D_004CD430 = i;
         D_00511960[i].type = type;
         D_00511960[i].entityType = EVENT_ENTITY_NONE;
-        D_00511960[i].timeout = D_004CD104 + timeout;
+        D_00511960[i].timeout = m_snTimeInMilliseconds + timeout;
         D_00511960[i].posn = *posn;
         D_00511960[i].entityRef = 0;
         if (type == EVENT_GUNSHOT) {

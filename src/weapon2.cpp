@@ -98,7 +98,7 @@ extern "C" {
     extern f32 D_004C32E0;
     extern f32 D_004C32E8;
     extern s32 D_004C32EC;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_004CD10C;
     extern u8 D_004CD121;
     extern u8 D_004CD128;
@@ -115,7 +115,7 @@ extern "C" {
     extern u8 D_004EA740[];
     extern u8 D_004EA778;
     extern u8 D_0050C970[];
-    extern s32 D_0050DEF8[];
+    extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern u8 D_0051D7D0[];
     extern u8 D_0051E290[];
     extern u8 D_0051E498[];
@@ -455,7 +455,7 @@ PathController* InitPathController(PathController* ctrl) {
     ctrl->field_95 = 0;
     ctrl->field_96 = 0;
     ctrl->field_97 = 10;
-    u32 now = D_004CD104;
+    u32 now = m_snTimeInMilliseconds;
     ctrl->lastTimeB = now;
     ctrl->lastTimeC = now;
     ctrl->lastTimeA = now;
@@ -470,11 +470,11 @@ void SetPathControllerSpeed(f32 speed, PathController* ctrl) __asm__("FUN_002d12
 void SetPathControllerSpeed(f32 speed, PathController* ctrl) {
     f32 clampedSpeed = MaxF(speed, 0.01f);
     f32 distance = ctrl->distance;
-    u32 now = D_004CD104;
+    u32 now = m_snTimeInMilliseconds;
     s32 oldDuration = ctrl->durationMs;
     ctrl->speed = clampedSpeed;
     ctrl->durationMs = (s32)((distance / clampedSpeed) * 1000.0f);
-    ctrl->startTime = (s32)((f32)D_004CD104 - (((f32)now - (f32)ctrl->startTime) / (f32)oldDuration) * (f32)ctrl->durationMs);
+    ctrl->startTime = (s32)((f32)m_snTimeInMilliseconds - (((f32)now - (f32)ctrl->startTime) / (f32)oldDuration) * (f32)ctrl->durationMs);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1230);
@@ -698,7 +698,7 @@ void SetWeaponArcEnd(SWeaponArcState* state, const SWeaponArcRef* endRef, SWeapo
         FUN_002d13d0(state, i, (f32*)&pts[i]);
     }
     f32 progress = FUN_003181d0(&pts[0], &pts[1], &pts[2], &pts[3], &pos);
-    state->m_nStartTime = (s32)((f32)D_004CD104 - (f32)state->m_nDuration * progress);
+    state->m_nStartTime = (s32)((f32)m_snTimeInMilliseconds - (f32)state->m_nDuration * progress);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1a20);
@@ -723,7 +723,7 @@ void InitWeaponArc(SWeaponArcState* state, const SWeaponArcRef* startRef, const 
         FUN_002d13d0(state, i, (f32*)&pts[i]);
     }
     f32 progress = FUN_003181d0(&pts[0], &pts[1], &pts[2], &pts[3], &pos);
-    state->m_nStartTime = (s32)((f32)D_004CD104 - (f32)state->m_nDuration * progress);
+    state->m_nStartTime = (s32)((f32)m_snTimeInMilliseconds - (f32)state->m_nDuration * progress);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1bc0);
@@ -732,7 +732,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1bc0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void SyncWeaponArcStartTime(SWeaponArcState* state) {
-    state->m_nStartTime = (s32)((f32)D_004CD104 - (f32)state->m_nDuration * state->m_fProgress);
+    state->m_nStartTime = (s32)((f32)m_snTimeInMilliseconds - (f32)state->m_nDuration * state->m_fProgress);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1d90);
@@ -911,7 +911,7 @@ struct CPedScriptObj {
 #ifdef NON_MATCHING
 s32 ScriptCmd_AddPedObjValue(u8* script) __asm__("FUN_002d2798");
 s32 ScriptCmd_AddPedObjValue(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     FUN_00254b90(script, script + 0x10, 2, scriptParams);
     s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
@@ -929,7 +929,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2798);
 #ifdef NON_MATCHING
 s32 ScriptCmd_IsPedObjValueGreaterThan(u8* script) __asm__("FUN_002d2810");
 s32 ScriptCmd_IsPedObjValueGreaterThan(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     FUN_00254b90(script, script + 0x10, 2, scriptParams);
     s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
@@ -943,7 +943,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2810);
 #ifdef NON_MATCHING
 s32 ScriptCmd_GetPedObjValue(u8* script) __asm__("FUN_002d28f8");
 s32 ScriptCmd_GetPedObjValue(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     FUN_00254b90(script, script + 0x10, 1, scriptParams);
     s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
@@ -959,8 +959,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d28f8);
 s32 ScriptCmd_CreatePedObjVehicle(u8* script) __asm__("FUN_002d2978");
 s32 ScriptCmd_CreatePedObjVehicle(u8* script) {
     static const f32 kDegToRad = 0.017453294f;
-    s32* scriptParams = D_0050DEF8;
-    f32* scriptParamsF = reinterpret_cast<f32*>(D_0050DEF8);
+    s32* scriptParams = ScriptParams;
+    f32* scriptParamsF = reinterpret_cast<f32*>(ScriptParams);
     FUN_00254b90(script, script + 0x10, 5, scriptParams);
     s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
     FUN_00237fb0(ped);
@@ -982,7 +982,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2978);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedObjParamA(u8* script) __asm__("FUN_002d2a90");
 s32 ScriptCmd_SetPedObjParamA(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     FUN_00254b90(script, script + 0x10, 2, scriptParams);
     s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
@@ -996,7 +996,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2a90);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedObjParamB(u8* script) __asm__("FUN_002d2af8");
 s32 ScriptCmd_SetPedObjParamB(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     FUN_00254b90(script, script + 0x10, 2, scriptParams);
     s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
@@ -1010,7 +1010,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2af8);
 #ifdef NON_MATCHING
 s32 ScriptCmd_CheckPedObjCounter(u8* script) __asm__("FUN_002d2b60");
 s32 ScriptCmd_CheckPedObjCounter(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     FUN_00254b90(script, script + 0x10, 2, scriptParams);
     s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
@@ -1027,7 +1027,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2b60);
 #ifdef NON_MATCHING
 s32 ScriptCmd_ResetPedObjParamA(u8* script) __asm__("FUN_002d2c48");
 s32 ScriptCmd_ResetPedObjParamA(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     FUN_00254b90(script, script + 0x10, 1, scriptParams);
     s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
     CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
@@ -1041,7 +1041,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2c48);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetScriptFlag20D(u8* script) __asm__("FUN_002d2ca0");
 s32 ScriptCmd_SetScriptFlag20D(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     FUN_00254b90(script, script + 0x10, 1, scriptParams);
     script[0x20D] = (scriptParams[0] != 0) ? 1 : 0;
     return 0;
@@ -1083,8 +1083,8 @@ static inline bool IsPlayerPedInVehicle(s32 playerPed) {
 
 s32 ProcessScriptCheckPedObjState(u8* script) __asm__("FUN_002d2d80");
 s32 ProcessScriptCheckPedObjState(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     PedObjStateView* obj = (PedObjStateView*)FUN_00237fb0(ped);
     UpdateCompareFlag(script, obj->state == 2);
     return 0;
@@ -1118,13 +1118,13 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2e58);
 #ifdef NON_MATCHING
 s32 ProcessScriptSetPedObjFlag(u8* script) __asm__("FUN_002d2f08");
 s32 ProcessScriptSetPedObjFlag(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     s32 obj = FUN_00237fb0(ped);
     if (FUN_0024a430() != 0) {
         FUN_00210720(FUN_0024a430());
     }
-    if (D_0050DEF8[1] == 0) {
+    if (ScriptParams[1] == 0) {
         if (IsPlayerPedInVehicle(FUN_0024a430())) {
             CamFlagsView* cam = (CamFlagsView*)FUN_002852a8(0);
             cam->flags |= 0x20;
@@ -1164,10 +1164,10 @@ struct PedObjTargetHandle {
 
 s32 ProcessScriptGetPedObjTargetValue(u8* script) __asm__("FUN_002d30b8");
 s32 ProcessScriptGetPedObjTargetValue(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     PedObjTargetHandle* handle = (PedObjTargetHandle*)FUN_00237fb0(ped);
-    D_0050DEF8[0] = handle->target->value920;
+    ScriptParams[0] = handle->target->value920;
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
@@ -1178,8 +1178,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d30b8);
 #ifdef NON_MATCHING
 s32 ProcessScriptTriggerState3aace0(u8* script) __asm__("FUN_002d3138");
 s32 ProcessScriptTriggerState3aace0(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    FUN_003aace0(D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    FUN_003aace0(ScriptParams[0]);
     return 0;
 }
 #else
@@ -1189,11 +1189,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3138);
 #ifdef NON_MATCHING
 s32 ProcessScriptSetPedObjTargetFlag(u8* script) __asm__("FUN_002d3178");
 s32 ProcessScriptSetPedObjTargetFlag(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     PedObjTargetHandle* handle = (PedObjTargetHandle*)FUN_00237fb0(ped);
     PedObjTargetView* target = handle->target;
-    if (D_0050DEF8[1] == 0) {
+    if (ScriptParams[1] == 0) {
         target->flags918 &= ~0x1000000000000ULL;
     } else {
         target->flags918 |= 0x1000000000000ULL;
@@ -1208,10 +1208,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3178);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetCameraFlagA4(u8* script) __asm__("FUN_002d3228");
 s32 ScriptCmd_SetCameraFlagA4(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
     s32 cam = FUN_002852a8(0);
     u8* camFlag = reinterpret_cast<u8*>(cam) + 0xA4;
-    *camFlag = (D_0050DEF8[1] != 0) ? 1 : 0;
+    *camFlag = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1221,8 +1221,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3228);
 #ifdef NON_MATCHING
 s32 ScriptCmd_CheckCharState(u8* script) __asm__("FUN_002d3290");
 s32 ScriptCmd_CheckCharState(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     s32 pedData = FUN_00237fb0(ped);
     UpdateCompareFlag(script, FUN_00248d28(pedData) != 0);
     return 0;
@@ -1235,16 +1235,16 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3290);
 s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) __asm__("FUN_002d3368");
 s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    f32* paramFloats = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 4, ScriptParams);
+    f32* paramFloats = reinterpret_cast<f32*>(ScriptParams);
     pos.x = paramFloats[0];
     pos.y = paramFloats[1];
     pos.z = paramFloats[2];
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = FUN_00196778(pos.x, pos.y);
     }
-    FUN_00371730(D_0050DEF8[3], &pos.x);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00371730(ScriptParams[3], &pos.x);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     s32 pedData = FUN_00237fb0(ped);
     FUN_0024a880(pedData);
     return 0;
@@ -1269,15 +1269,15 @@ s32 FUN_002d3450(void) {
 #ifdef NON_MATCHING
 s32 ScriptCmd_ConvertScriptParam(u8* script) __asm__("FUN_002d3470");
 s32 ScriptCmd_ConvertScriptParam(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_0050DEF8[0] = FUN_002aa850(D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    ScriptParams[0] = FUN_002aa850(ScriptParams[0]);
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
 #else
 s32 FUN_002d3470(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_0050DEF8[0] = FUN_002aa850(D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    ScriptParams[0] = FUN_002aa850(ScriptParams[0]);
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
@@ -1302,9 +1302,9 @@ struct W2PedExtFlags {
 
 s32 ScriptCmd_IsCharInSpecialVehicle(u8* script) __asm__("FUN_002d34d8");
 s32 ScriptCmd_IsCharInSpecialVehicle(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     bool inSpecialVehicle = false;
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     FUN_00237fb0(ped);
     if (FUN_00219d50(ped) != 0) {
         W2VehicleModelInfo* vehicle = ((W2PedVehicleInfo*)ped)->m_pVehicle;
@@ -1326,7 +1326,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d34d8);
 s32 ScriptCmd_LoadAndLowerString(u8* script) __asm__("FUN_002d3600");
 s32 ScriptCmd_LoadAndLowerString(u8* script) {
     s32 strOffset;
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     FUN_00254b90(script, script + 0x10, 1, &strOffset);
     u8* str = (strOffset == 0) ? (u8*)NULL : (u8*)(D_0048741C + strOffset);
     u32 idx = 0;
@@ -1341,9 +1341,9 @@ s32 ScriptCmd_LoadAndLowerString(u8* script) {
         } while (str[idx] != 0);
     }
     if (script[0x20A] == 0) {
-        FUN_003cb968(D_0050DEF8[0], str, 0x84);
+        FUN_003cb968(ScriptParams[0], str, 0x84);
     } else {
-        FUN_003cb968(D_0050DEF8[0], str, 6);
+        FUN_003cb968(ScriptParams[0], str, 6);
     }
     return 0;
 }
@@ -1354,10 +1354,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3600);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedFlag168(u8* script) __asm__("FUN_002d36e0");
 s32 ScriptCmd_SetPedFlag168(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     W2PedExtFlags* pedExt = (W2PedExtFlags*)FUN_00237fb0(ped);
-    pedExt->m_flag168 = (D_0050DEF8[1] != 0) ? 1 : 0;
+    pedExt->m_flag168 = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1367,10 +1367,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d36e0);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedFlag16C(u8* script) __asm__("FUN_002d3758");
 s32 ScriptCmd_SetPedFlag16C(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     W2PedExtFlags* pedExt = (W2PedExtFlags*)FUN_00237fb0(ped);
-    pedExt->m_flag16C = (D_0050DEF8[1] != 0) ? 1 : 0;
+    pedExt->m_flag16C = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1389,11 +1389,11 @@ struct W2PedExtOwner {
 
 s32 ScriptCmd_SetPedOwnerFlag918(u8* script) __asm__("FUN_002d37d0");
 s32 ScriptCmd_SetPedOwnerFlag918(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     W2PedExtOwner* pedExt = (W2PedExtOwner*)FUN_00237fb0(ped);
     W2PedOwnerFlags918* owner = pedExt->m_owner;
-    if (D_0050DEF8[1] == 0) {
+    if (ScriptParams[1] == 0) {
         owner->m_flags918 &= ~0x2000000000000ULL;
     } else {
         owner->m_flags918 |= 0x2000000000000ULL;
@@ -1413,9 +1413,9 @@ struct W2PlayerPed914 {
 
 s32 ScriptCmd_SetPlayerPedFloat914(u8* script) __asm__("FUN_002d3880");
 s32 ScriptCmd_SetPlayerPedFloat914(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     W2PlayerPed914* ped = (W2PlayerPed914*)FUN_0024a430();
-    ped->m_value914 = *(f32*)D_0050DEF8;
+    ped->m_value914 = *(f32*)ScriptParams;
     return 0;
 }
 #else
@@ -1471,8 +1471,8 @@ struct W2PedStateCheck {
 
 s32 ScriptCmd_IsPedInNormalState(u8* script) __asm__("FUN_002d3a40");
 s32 ScriptCmd_IsPedInNormalState(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    W2PedStateCheck* ped = (W2PedStateCheck*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    W2PedStateCheck* ped = (W2PedStateCheck*)FUN_00471788(D_00487A94, ScriptParams[0]);
     s32 pedState = ped->m_nPedState;
     bool inNormalState = false;
     if ((pedState < 4 || pedState > 0x27 || pedState == 0x24) &&
@@ -1505,10 +1505,10 @@ struct W2State48F820 {
 
 s32 ScriptCmd_SetPedFlagAndState(u8* script) __asm__("FUN_002d3ba8");
 s32 ScriptCmd_SetPedFlagAndState(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     s32 obj = FUN_00237fb0(ped);
-    W2CamFlags96* cam = (W2CamFlags96*)FUN_002852a8(D_0050DEF8[0]);
+    W2CamFlags96* cam = (W2CamFlags96*)FUN_002852a8(ScriptParams[0]);
     cam->m_nFlags96 |= 0x80;
     FUN_0024a940(obj, 1);
     if (D_0048F820 == 0) {
@@ -1524,11 +1524,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3ba8);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedCameraParam(u8* script) __asm__("FUN_002d3c50");
 s32 ScriptCmd_SetPedCameraParam(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     FUN_00237fb0(ped);
     s32 cam = FUN_002852a8(0);
-    FUN_00283900(cam, D_0050DEF8[1]);
+    FUN_00283900(cam, ScriptParams[1]);
     return 0;
 }
 #else
@@ -1546,10 +1546,10 @@ struct W2PedObjFlags {
 
 s32 ScriptCmd_SetPedObjFlag178(u8* script) __asm__("FUN_002d3d00");
 s32 ScriptCmd_SetPedObjFlag178(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     W2PedObjFlags* obj = (W2PedObjFlags*)FUN_00237fb0(ped);
-    obj->m_nFlag178 = (D_0050DEF8[1] != 0) ? 1 : 0;
+    obj->m_nFlag178 = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1559,10 +1559,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3d00);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedObjFlag17C(u8* script) __asm__("FUN_002d3d78");
 s32 ScriptCmd_SetPedObjFlag17C(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     W2PedObjFlags* obj = (W2PedObjFlags*)FUN_00237fb0(ped);
-    obj->m_nFlag17C = (D_0050DEF8[1] != 0) ? 1 : 0;
+    obj->m_nFlag17C = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1588,14 +1588,14 @@ struct W2PlayerInfoVehicle {
 #ifdef NON_MATCHING
 s32 ScriptCmd_GetPedWeaponAmmo(u8* script) __asm__("FUN_002d3df0");
 s32 ScriptCmd_GetPedWeaponAmmo(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 weaponType = D_0050DEF8[1];
-    D_0050DEF8[0] = 0;
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
+    s32 weaponType = ScriptParams[1];
+    ScriptParams[0] = 0;
     W2WeaponSlot* slot = (W2WeaponSlot*)(ped + 0x574);
     for (s32 i = 9; i >= 0; i--, slot++) {
         if (slot->m_nWeaponType == weaponType) {
-            D_0050DEF8[0] = slot->m_nAmmoTotal;
+            ScriptParams[0] = slot->m_nAmmoTotal;
         }
     }
     FUN_00254f70(script, script + 0x10, 1);
@@ -1628,10 +1628,10 @@ s32 FUN_002d3e90(void) {
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetPedCoordAndHeading(u8* script) __asm__("FUN_002d3ec0");
 s32 ScriptCmd_SetPedCoordAndHeading(u8* script) {
-    FUN_00254b90(script, script + 0x10, 6, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 6, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     FUN_00237fb0(ped);
-    f32* fParams = (f32*)D_0050DEF8;
+    f32* fParams = (f32*)ScriptParams;
     f32 x = fParams[1];
     f32 y = fParams[2];
     f32 z = fParams[3];
@@ -1639,7 +1639,7 @@ s32 ScriptCmd_SetPedCoordAndHeading(u8* script) {
         z = FUN_00196778(x, y);
     }
     f32 headingRad = fParams[4] * 0.017453294f;
-    FUN_00274740(x, y, z, headingRad, (u16)D_0050DEF8[5]);
+    FUN_00274740(x, y, z, headingRad, (u16)ScriptParams[5]);
     return 0;
 }
 #else
@@ -1649,13 +1649,13 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3ec0);
 #ifdef NON_MATCHING
 s32 ScriptCmd_GetPlayerVehicleHandle(u8* script) __asm__("FUN_002d3fa8");
 s32 ScriptCmd_GetPlayerVehicleHandle(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     W2PlayerInfoVehicle* players = (W2PlayerInfoVehicle*)D_004E4910;
-    s32 vehicle = players[D_0050DEF8[0]].m_pVehicle;
+    s32 vehicle = players[ScriptParams[0]].m_pVehicle;
     if (vehicle == 0) {
-        D_0050DEF8[0] = -1;
+        ScriptParams[0] = -1;
     } else {
-        D_0050DEF8[0] = FUN_00478928(D_00487A98, vehicle);
+        ScriptParams[0] = FUN_00478928(D_00487A98, vehicle);
     }
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
@@ -1667,8 +1667,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3fa8);
 #ifdef NON_MATCHING
 s32 ScriptSetFlagInverted(u8* script) __asm__("FUN_002d4038");
 s32 ScriptSetFlagInverted(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_0048A17C = (D_0050DEF8[0] == 0) ? 1 : 0;
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    D_0048A17C = (ScriptParams[0] == 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1699,8 +1699,8 @@ static inline bool IsPedInState(s32 pedHandle, s32 expectedState) {
 
 s32 ScriptIsPedState4(u8* script) __asm__("FUN_002d4090");
 s32 ScriptIsPedState4(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    UpdateCompareFlag(script, IsPedInState(D_0050DEF8[0], 4));
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    UpdateCompareFlag(script, IsPedInState(ScriptParams[0], 4));
     return 0;
 }
 #else
@@ -1710,8 +1710,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4090);
 #ifdef NON_MATCHING
 s32 ScriptIsPedState3(u8* script) __asm__("FUN_002d41a0");
 s32 ScriptIsPedState3(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    UpdateCompareFlag(script, IsPedInState(D_0050DEF8[0], 3));
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    UpdateCompareFlag(script, IsPedInState(ScriptParams[0], 3));
     return 0;
 }
 #else
@@ -1721,8 +1721,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d41a0);
 #ifdef NON_MATCHING
 s32 ScriptIsPedState5(u8* script) __asm__("FUN_002d42b0");
 s32 ScriptIsPedState5(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    UpdateCompareFlag(script, IsPedInState(D_0050DEF8[0], 5));
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    UpdateCompareFlag(script, IsPedInState(ScriptParams[0], 5));
     return 0;
 }
 #else
@@ -1743,8 +1743,8 @@ struct PedScriptInfo {
 #ifdef NON_MATCHING
 s32 ScriptClearPedField154(u8* script) __asm__("FUN_002d43c0");
 s32 ScriptClearPedField154(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     PedScriptInfo* info = (PedScriptInfo*)FUN_00237fb0(ped);
     info->field_154 = 0;
     return 0;
@@ -1756,10 +1756,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d43c0);
 #ifdef NON_MATCHING
 s32 ScriptGetPedField154(u8* script) __asm__("FUN_002d4410");
 s32 ScriptGetPedField154(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     PedScriptInfo* info = (PedScriptInfo*)FUN_00237fb0(ped);
-    D_0050DEF8[0] = info->field_154;
+    ScriptParams[0] = info->field_154;
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
@@ -1770,9 +1770,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4410);
 #ifdef NON_MATCHING
 s32 ScriptIsPedInStateType3Or5(u8* script) __asm__("FUN_002d4490");
 s32 ScriptIsPedInStateType3Or5(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     bool result = false;
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     PedScriptInfo* info = (PedScriptInfo*)FUN_00237fb0(ped);
     if (FUN_00219d50((s32)info->entity) != 0) {
         s32 stateObj = info->entity->stateObj;
@@ -1793,8 +1793,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4490);
 #ifdef NON_MATCHING
 s32 ScriptSetFlag48A180FromInverseParam(u8* script) __asm__("FUN_002d45c0");
 s32 ScriptSetFlag48A180FromInverseParam(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_0048A180 = (D_0050DEF8[0] == 0) ? 1 : 0;
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    D_0048A180 = (ScriptParams[0] == 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1806,10 +1806,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D4618);
 #ifdef NON_MATCHING
 s32 ScriptPedTriggerEvent2FAD18(u8* script) __asm__("FUN_002d46f0");
 s32 ScriptPedTriggerEvent2FAD18(u8* script) {
-    FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 3, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     FUN_00237fb0(ped);
-    FUN_002fad18(D_00520D60, (u8)D_0050DEF8[1], D_0050DEF8[2]);
+    FUN_002fad18(D_00520D60, (u8)ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #else
@@ -1844,7 +1844,7 @@ struct ScriptPedWrapper {
 s32 ScriptIsPedModelNameHash(u8* script) __asm__("FUN_002d4760");
 s32 ScriptIsPedModelNameHash(u8* script) {
     s32 strOffset;
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     FUN_00254b90(script, script + 0x10, 1, &strOffset);
     u8* name = (strOffset == 0) ? NULL : (u8*)(D_0048741C + strOffset);
     u32 idx = 0;
@@ -1858,7 +1858,7 @@ s32 ScriptIsPedModelNameHash(u8* script) {
             cursor = name + idx;
         } while (name[idx] != 0);
     }
-    s32 pedHandle = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    s32 pedHandle = FUN_00471788(D_00487A94, ScriptParams[0]);
     ScriptPedWrapper* pedObj = (ScriptPedWrapper*)FUN_00237fb0(pedHandle);
     s16 modelIdx = pedObj->m_ped->m_modelIndex;
     ScriptModelInfoHeader* modelInfo =
@@ -1874,10 +1874,10 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4760);
 #ifdef NON_MATCHING
 s32 ScriptSetPedFlag180(u8* script) __asm__("FUN_002d48f8");
 s32 ScriptSetPedFlag180(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 pedHandle = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 pedHandle = FUN_00471788(D_00487A94, ScriptParams[1]);
     ScriptPedWrapper* pedObj = (ScriptPedWrapper*)FUN_00237fb0(pedHandle);
-    pedObj->m_flag180 = (D_0050DEF8[1] != 0) ? 1 : 0;
+    pedObj->m_flag180 = (ScriptParams[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1887,11 +1887,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d48f8);
 #ifdef NON_MATCHING
 s32 ScriptSetPedStateCCA(u8* script) __asm__("FUN_002d4968");
 s32 ScriptSetPedStateCCA(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 pedHandle = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 pedHandle = FUN_00471788(D_00487A94, ScriptParams[0]);
     ScriptPedWrapper* pedObj = (ScriptPedWrapper*)FUN_00237fb0(pedHandle);
     u8* stateCCA = (u8*)&pedObj->m_ped->m_stateFlags64 + 2;
-    *stateCCA = (u8)D_0050DEF8[1];
+    *stateCCA = (u8)ScriptParams[1];
     pedObj->m_ped->m_stateFlags64 &= ~0x10000000000ULL;
     if (*stateCCA == 0) {
         FUN_001ad600(D_006F4CC0 + 0x3E8);
@@ -1907,15 +1907,15 @@ s32 ScriptCmd2D4A10(u8* script) __asm__("FUN_002d4a10");
 s32 ScriptCmd2D4A10(u8* script) {
     CVector vec1;
     CVector vec2;
-    FUN_00254b90(script, script + 0x10, 8, D_0050DEF8);
-    f32* floatParams = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 8, ScriptParams);
+    f32* floatParams = reinterpret_cast<f32*>(ScriptParams);
     vec1.x = floatParams[0];
     vec1.y = floatParams[1];
     vec1.z = floatParams[2];
     vec2.x = floatParams[4];
     vec2.y = floatParams[5];
     vec2.z = floatParams[6];
-    FUN_0024d658(D_0050DEF8[3], D_0050DEF8[7], &vec1, &vec2);
+    FUN_0024d658(ScriptParams[3], ScriptParams[7], &vec1, &vec2);
     return 0;
 }
 #else
@@ -1940,11 +1940,11 @@ s32 FUN_002d4a98(void) {
 #ifdef NON_MATCHING
 s32 ScriptAddPedStat174(u8* script) __asm__("FUN_002d4ac0");
 s32 ScriptAddPedStat174(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 pedHandle = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 pedHandle = FUN_00471788(D_00487A94, ScriptParams[0]);
     ScriptPedWrapper* pedObj = static_cast<ScriptPedWrapper*>(
         reinterpret_cast<void*>(FUN_00237fb0(pedHandle)));
-    u8 newValue = static_cast<u8>(pedObj->m_stat174 + static_cast<u8>(D_0050DEF8[1]));
+    u8 newValue = static_cast<u8>(pedObj->m_stat174 + static_cast<u8>(ScriptParams[1]));
     pedObj->m_stat174 = newValue;
     pedObj->m_ped->m_stat4E4 = static_cast<f32>(newValue);
     if (D_0048F374 == 0) {
@@ -1960,11 +1960,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4ac0);
 #ifdef NON_MATCHING
 s32 ScriptAddPedStat175(u8* script) __asm__("FUN_002d4b70");
 s32 ScriptAddPedStat175(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 pedHandle = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 pedHandle = FUN_00471788(D_00487A94, ScriptParams[0]);
     ScriptPedWrapper* pedObj = static_cast<ScriptPedWrapper*>(
         reinterpret_cast<void*>(FUN_00237fb0(pedHandle)));
-    u8 newValue = static_cast<u8>(pedObj->m_stat175 + static_cast<u8>(D_0050DEF8[1]));
+    u8 newValue = static_cast<u8>(pedObj->m_stat175 + static_cast<u8>(ScriptParams[1]));
     pedObj->m_stat175 = newValue;
     pedObj->m_ped->m_stat4E8 = static_cast<f32>(newValue);
     if (D_0048F374 == 0) {
@@ -1982,8 +1982,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D4C20);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetBool004CD121(u8* script) __asm__("FUN_002d4cd0");
 s32 ScriptCmd_SetBool004CD121(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_004CD121 = D_0050DEF8[0] != 0;
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    D_004CD121 = ScriptParams[0] != 0;
     return 0;
 }
 #else
@@ -1996,8 +1996,8 @@ s32 ScriptCmd_IsPedInNamedArea(u8* script) {
     CVectorPad queryPos, pedPos;
     s32 strOffset;
     s64 targetHash;
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     s32 pedEntity = FUN_00237fb0(ped);
     FUN_00254b90(script, script + 0x10, 1, &strOffset);
     s32 strPtr = (strOffset == 0) ? 0 : (D_0048741C + strOffset);
@@ -2017,11 +2017,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4d28);
 s32 ScriptCmd_ApplyAtPosition(u8* script) __asm__("FUN_002d4e90");
 s32 ScriptCmd_ApplyAtPosition(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    pos.x = *(f32*)&D_0050DEF8[0];
-    pos.y = *(f32*)&D_0050DEF8[1];
-    pos.z = *(f32*)&D_0050DEF8[2];
-    FUN_0024e168(D_0050DEF8[3], &pos);
+    FUN_00254b90(script, script + 0x10, 4, ScriptParams);
+    pos.x = *(f32*)&ScriptParams[0];
+    pos.y = *(f32*)&ScriptParams[1];
+    pos.z = *(f32*)&ScriptParams[2];
+    FUN_0024e168(ScriptParams[3], &pos);
     return 0;
 }
 #else
@@ -2032,12 +2032,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4e90);
 s32 ProcessScriptCommandSetCoord(u8* script) __asm__("FUN_002d4ef8");
 s32 ProcessScriptCommandSetCoord(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    f32* floatParams = reinterpret_cast<f32*>(D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 4, ScriptParams);
+    f32* floatParams = reinterpret_cast<f32*>(ScriptParams);
     pos.x = floatParams[0];
     pos.y = floatParams[1];
     pos.z = floatParams[2];
-    FUN_0024e1d0(D_0050DEF8[3], &pos);
+    FUN_0024e1d0(ScriptParams[3], &pos);
     return 0;
 }
 #else
@@ -2047,9 +2047,9 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4ef8);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandIsPedInCurrentVehicle(u8* script) __asm__("FUN_002d4f60");
 s32 ProcessScriptCommandIsPedInCurrentVehicle(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     bool isInVehicle = false;
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     s32* pedObj = reinterpret_cast<s32*>(FUN_00237fb0(ped));
     if (FUN_00219d50(*pedObj) != 0) {
         s32 vehicle = *reinterpret_cast<s32*>(*pedObj + 0x480);
@@ -2065,14 +2065,14 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4f60);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandSetGlobalFloat(u8* script) __asm__("FUN_002d5068");
 s32 ProcessScriptCommandSetGlobalFloat(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_0048A150 = *reinterpret_cast<const f32*>(&D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    D_0048A150 = *reinterpret_cast<const f32*>(&ScriptParams[0]);
     return 0;
 }
 #else
 s32 FUN_002d5068(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_0048A150 = *(f32*)&D_0050DEF8[0];
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    D_0048A150 = *(f32*)&ScriptParams[0];
     return 0;
 }
 #endif
@@ -2080,8 +2080,8 @@ s32 FUN_002d5068(u8* script) {
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandCheckPedFlag(u8* script) __asm__("FUN_002d50a8");
 s32 ProcessScriptCommandCheckPedFlag(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     FUN_00237fb0(ped);
     UpdateCompareFlag(script, FUN_0037c568(D_006F44D0) != 0);
     return 0;
@@ -2104,8 +2104,8 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
         u64 m_nFlags;
     };
 
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    RemoteVehicle* vehicle = reinterpret_cast<RemoteVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    RemoteVehicle* vehicle = reinterpret_cast<RemoteVehicle*>(FUN_004717d0(D_00487A98, ScriptParams[0]));
     vehicle->m_nStatus = (vehicle->m_nStatus & ~0x1F0ULL) | 0xC0ULL;
     D_0048A17C = 1;
     CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(D_004E4910) + D_004CD128;
@@ -2116,7 +2116,7 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
     }
     CPlayerInfo* currentPlayer = reinterpret_cast<CPlayerInfo*>(D_004E4910) + D_004CD128;
     s32 vehicleType = FUN_003e6938(reinterpret_cast<s32>(currentPlayer->m_pRemoteVehicle));
-    s32 remoteMode = (D_0050DEF8[1] == 0) ? 2 : 1;
+    s32 remoteMode = (ScriptParams[1] == 0) ? 2 : 1;
     if (vehicleType == 5 || vehicleType == 3) {
         FUN_0037dda0(D_006F44D0, reinterpret_cast<s32>(vehicle), 0x12, remoteMode, 1);
         FUN_0037c8e8(D_006F44D0, 0);
@@ -2125,7 +2125,7 @@ s32 ProcessScriptCommandSetPlayerRemoteVehicle(u8* script) {
         vehicle->m_nRemoteFlags |= 1;
     }
     if (script[0x20A] != 0) {
-        FUN_00253de0(D_0050C970, D_0050DEF8[0], 1, script, 0);
+        FUN_00253de0(D_0050C970, ScriptParams[0], 1, script, 0);
     }
     if (FUN_0024a2d0() != 0) {
         PlayerPedFlags* playerPed = reinterpret_cast<PlayerPedFlags*>(FUN_0024a2d0());
@@ -2163,8 +2163,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d53a8);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandSetCameraFlag(u8* script) __asm__("FUN_002d5450");
 s32 ProcessScriptCommandSetCameraFlag(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_006F452C = (D_0050DEF8[0] != 0) ? 1 : 0;
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    D_006F452C = (ScriptParams[0] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -2192,14 +2192,14 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D5558);
 #ifdef NON_MATCHING
 s32 ProcessScriptCommandSetGlobalByte(u8* script) __asm__("FUN_002d55e8");
 s32 ProcessScriptCommandSetGlobalByte(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_00487468 = static_cast<u8>(D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    D_00487468 = static_cast<u8>(ScriptParams[0]);
     return 0;
 }
 #else
 s32 FUN_002d55e8(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_00487468 = (u8)D_0050DEF8[0];
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    D_00487468 = (u8)ScriptParams[0];
     return 0;
 }
 #endif
@@ -2212,11 +2212,11 @@ s32 ProcessScriptCommandSetCameraParams(u8* script) {
         s32 m_param0;
         s32 m_param1;
     };
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
     CameraParams* cam = reinterpret_cast<CameraParams*>(FUN_002852a8(0));
-    cam->m_param0 = D_0050DEF8[0];
+    cam->m_param0 = ScriptParams[0];
     cam = reinterpret_cast<CameraParams*>(FUN_002852a8(0));
-    cam->m_param1 = D_0050DEF8[1];
+    cam->m_param1 = ScriptParams[1];
     return 0;
 }
 #else
@@ -2252,11 +2252,11 @@ s32 ProcessScriptCommandSetPlayerWeaponAmmo(u8* script) {
         u8 pad_6E0[0xA9];
         s8 m_currentWeapon;
     };
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     PlayerPedWeaponView* ped = reinterpret_cast<PlayerPedWeaponView*>(FUN_0024a430());
     WeaponSlot* slot = &ped->m_weapons[ped->m_currentWeapon];
-    if (slot != NULL && D_0050DEF8[0] != 0) {
-        slot->m_ammo = D_0050DEF8[0];
+    if (slot != NULL && ScriptParams[0] != 0) {
+        slot->m_ammo = ScriptParams[0];
     }
     return 0;
 }
@@ -2271,10 +2271,10 @@ s32 ProcessScriptCommandGetPedField68C(u8* script) {
         u8 pad_00[0x68C];
         s32 m_field68C;
     };
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     PedObjectView** obj = reinterpret_cast<PedObjectView**>(FUN_00237fb0(ped));
-    D_0050DEF8[0] = (*obj)->m_field68C;
+    ScriptParams[0] = (*obj)->m_field68C;
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
@@ -2307,8 +2307,8 @@ s32 ScriptCmd_SetPedTargetIgnoreFlag(u8* script) {
     const u64 kIgnoreFlag = 0x4000000000000000ULL;
     const u64 kActiveFlag = 0x10000000000000ULL;
 
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 targetPed = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 targetPed = FUN_00471788(D_00487A94, ScriptParams[0]);
     if (FUN_0020c310(targetPed) != 0) {
         s32 poolSize = D_00487A94->m_nSize;
         for (s32 i = 0; i < poolSize; i++) {
@@ -2316,7 +2316,7 @@ s32 ScriptCmd_SetPedTargetIgnoreFlag(u8* script) {
             if (candidate != NULL && FUN_0020c348(reinterpret_cast<s32>(candidate)) != 0 &&
                 (candidate->m_targetPed2A4 == targetPed ||
                  (candidate->m_targetPed8A0 == targetPed && candidate->m_state8A4 == 0xF))) {
-                if (D_0050DEF8[1] == 0) {
+                if (ScriptParams[1] == 0) {
                     candidate->m_flagsE8 &= ~kIgnoreFlag;
                     if (FUN_0010d458(candidate->m_subObject30) == 0) {
                         candidate->m_flags48 &= ~kActiveFlag;
@@ -2344,11 +2344,11 @@ s32 ScriptCmd_SetPedFlagCC8(u8* script) {
 
     const u64 kFlagBit = 0x10000000000000ULL;
 
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 ped = FUN_00471788(D_00487A94, ScriptParams[0]);
     PedFlagView** obj = reinterpret_cast<PedFlagView**>(FUN_00237fb0(ped));
     PedFlagView* pedObj = *obj;
-    if (D_0050DEF8[1] != 0) {
+    if (ScriptParams[1] != 0) {
         pedObj->m_flagsCC8 |= kFlagBit;
     } else {
         pedObj->m_flagsCC8 &= ~kFlagBit;
@@ -2367,8 +2367,8 @@ s32 ScriptCmd_SetRadarMarkerPos(u8* script) {
         CVectorPad m_markerPos;
     };
 
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    if (D_0050DEF8[0] == 0) {
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    if (ScriptParams[0] == 0) {
         if (D_0048F548 == 0) {
             FUN_00471a48();
         }
@@ -2401,9 +2401,9 @@ s32 ScriptCmd_SetPlayerFlag170(u8* script) {
         u8 pad_00[0x170];
         u32 m_nFlag170;
     };
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
     PlayerInfoFlagStub* playerInfo = (PlayerInfoFlagStub*)(D_004E4910 + D_004CD128 * 400);
-    playerInfo->m_nFlag170 = (D_0050DEF8[0] != 0) ? 1 : 0;
+    playerInfo->m_nFlag170 = (ScriptParams[0] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -2414,12 +2414,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5b50);
 s32 ScriptCmd_SetPosWithFlags(u8* script) __asm__("FUN_002d5bb0");
 s32 ScriptCmd_SetPosWithFlags(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 5, D_0050DEF8);
-    f32* params = (f32*)D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 5, ScriptParams);
+    f32* params = (f32*)ScriptParams;
     pos.x = params[0];
     pos.y = params[1];
     pos.z = params[2];
-    FUN_003ae8f8(&pos, D_0050DEF8[3] != 0, D_0050DEF8[4]);
+    FUN_003ae8f8(&pos, ScriptParams[3] != 0, ScriptParams[4]);
     return 0;
 }
 #else
@@ -2436,12 +2436,12 @@ s32 ScriptCmd_SetPlayerForceFreeAiming(u8* script) {
     struct PlayerPedRefStub {
         PedAimFlagsStub* m_pPed;
     };
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 pedHandle = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    s32 pedHandle = FUN_00471788(D_00487A94, ScriptParams[0]);
     PlayerPedRefStub* playerRef = (PlayerPedRefStub*)FUN_00237fb0(pedHandle);
     PedAimFlagsStub* ped = playerRef->m_pPed;
     const u64 forceFreeAimFlag = 0x20000000000000ULL;
-    if (D_0050DEF8[1] == 0) {
+    if (ScriptParams[1] == 0) {
         ped->m_nFlagsCC8 &= ~forceFreeAimFlag;
         FUN_0023adc0((s32)playerRef->m_pPed);
     } else {
@@ -2470,8 +2470,8 @@ s32 ScriptCmd_IsCharHoldingHeavyWeapon(u8* script) {
         u8 pad_6E4[0xA5];
         s8 m_nCurrentWeapon;
     };
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 pedHandle = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    s32 pedHandle = FUN_00471788(D_00487A94, ScriptParams[0]);
     FUN_00237fb0(pedHandle);
     PedWeaponStub* ped = (PedWeaponStub*)pedHandle;
     bool result = false;
@@ -2497,16 +2497,16 @@ s32 ScriptCmd_SetCharFlagsAndLock(u8* script) {
         u8 pad_50[0xC78];
         u64 m_nFlagsCC8;
     };
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    PedFlagsStub* ped = (PedFlagsStub*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 2, ScriptParams);
+    PedFlagsStub* ped = (PedFlagsStub*)FUN_00471788(D_00487A94, ScriptParams[0]);
     const u64 mask48 = 0x7C040000ULL;
     const u64 maskCC8 = 0x100000000000ULL;
-    if (D_0050DEF8[1] == 0) {
+    if (ScriptParams[1] == 0) {
         ped->m_nFlags48 |= mask48;
     } else {
         ped->m_nFlags48 &= ~mask48;
     }
-    if (D_0050DEF8[1] & 1) {
+    if (ScriptParams[1] & 1) {
         ped->m_nFlagsCC8 |= maskCC8;
     } else {
         ped->m_nFlagsCC8 &= ~maskCC8;
@@ -2524,8 +2524,8 @@ s32 ScriptCmd_SetTargetPosition(u8* script) {
         u8 pad_00[0x1B00];
         CVectorPad m_vecTargetPos;
     };
-    FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
-    f32* params = (f32*)D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 3, ScriptParams);
+    f32* params = (f32*)ScriptParams;
     CVectorPad pos(params[0], params[1], params[2]);
     if (D_0048F548 == 0) {
         FUN_00471a48();
@@ -2554,13 +2554,13 @@ s32 FUN_002d6000(void) {
 #ifdef NON_MATCHING
 s32 ScriptCmd_StoreStateAndCall254F70(u8* script) __asm__("FUN_002d6020");
 s32 ScriptCmd_StoreStateAndCall254F70(u8* script) {
-    D_0050DEF8[0] = D_00740C08;
+    ScriptParams[0] = D_00740C08;
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
 #else
 s32 FUN_002d6020(u8* script) {
-    D_0050DEF8[0] = D_00740C08;
+    ScriptParams[0] = D_00740C08;
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
@@ -2591,7 +2591,7 @@ extern "C" {
 
 s32 ScriptCmd_SetPedSubObjFlag164(u8* script) __asm__("FUN_002d6058");
 s32 ScriptCmd_SetPedSubObjFlag164(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     Weapon2CollectParams(script, script + 0x10, 2, scriptParams);
     s32 ped = Weapon2GetPedFromPool(D_00487A94, scriptParams[0]);
     Weapon2ScriptObj* subObj = Weapon2GetPedSubObj(ped);
@@ -2605,7 +2605,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6058);
 #ifdef NON_MATCHING
 s32 ScriptCmd_SetState1AF0Vector(u8* script) __asm__("FUN_002d60d0");
 s32 ScriptCmd_SetState1AF0Vector(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     Weapon2CollectParams(script, script + 0x10, 3, scriptParams);
     f32* floatParams = reinterpret_cast<f32*>(scriptParams);
     CVectorPad pos;
@@ -2625,7 +2625,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d60d0);
 #ifdef NON_MATCHING
 s32 ScriptCmd_ApplyStateFloat(u8* script) __asm__("FUN_002d6180");
 s32 ScriptCmd_ApplyStateFloat(u8* script) {
-    s32* scriptParams = D_0050DEF8;
+    s32* scriptParams = ScriptParams;
     Weapon2CollectParams(script, script + 0x10, 1, scriptParams);
     f32 value = *reinterpret_cast<f32*>(scriptParams);
     if (gWeapon2State1AF0 == NULL) {
@@ -3674,7 +3674,7 @@ union CScriptParam {
 };
 
 static inline CScriptParam* GetScriptParams() {
-    return (CScriptParam*)D_0050DEF8;
+    return (CScriptParam*)ScriptParams;
 }
 
 static inline s32 ResolvePickupModel(s32 model) {
@@ -3711,8 +3711,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7b00);
 
 #ifdef NON_MATCHING
 s32 FUN_002d7c48(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    UpdateCompareFlag(script, FUN_001de078(D_0050DEF8[0]) != 0);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    UpdateCompareFlag(script, FUN_001de078(ScriptParams[0]) != 0);
     return 0;
 }
 #else
@@ -3730,8 +3730,8 @@ s32 Command_RemovePickup(u8* script) {
 }
 #else
 s32 FUN_002d7d08(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    FUN_001de0b8(D_0050DEF8[0]);
+    FUN_00254b90(script, script + 0x10, 1, ScriptParams);
+    FUN_001de0b8(ScriptParams[0]);
     return 0;
 }
 #endif

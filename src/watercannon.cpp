@@ -28,7 +28,7 @@ struct RwIm3DVertexStub {
 }; // 0x18 bytes
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD110;
     extern u32 D_004CD124;
     extern u32 D_004FE690;
@@ -40,7 +40,7 @@ extern "C" {
     extern RwIm3DVertexStub D_004E4170[4];
 
     s32 FUN_002beab8(void* fireMgr, const CVectorPad* pos, f32 range);
-    void FUN_00175198(s32 state, u32 val);
+    void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
     s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
     void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
     void FUN_002fc1f0(void);
@@ -67,7 +67,7 @@ extern "C" {
 void CWaterCannon_Init(CWaterCannon* self) {
     self->m_nId = 0;
     self->m_nCur = 0;
-    self->m_nTimeCreated = D_004CD104;
+    self->m_nTimeCreated = m_snTimeInMilliseconds;
     for (s32 i = NUM_SEGMENTPOINTS - 1; i >= 0; i--) {
         self->m_abUsed[i] = 0;
     }
@@ -97,7 +97,7 @@ void CWaterCannon_Init(CWaterCannon* self) {
 
 // 0x00186aa8: CWaterCannon::Update_OncePerFrame(short)
 void CWaterCannon_Update_OncePerFrame(CWaterCannon* self, s16 index) {
-    if (D_004CD104 > self->m_nTimeCreated + WATERCANNON_LIFETIME) {
+    if (m_snTimeInMilliseconds > self->m_nTimeCreated + WATERCANNON_LIFETIME) {
         self->m_nCur = (self->m_nCur + 1) % NUM_SEGMENTPOINTS;
         self->m_abUsed[self->m_nCur] = 0;
     }
@@ -164,10 +164,10 @@ extern "C" void FUN_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CV
 #ifdef NON_MATCHING
 // 0x00186d30: CWaterCannon::Render()
 void CWaterCannon_Render(CWaterCannon* self) {
-    FUN_00175198(6, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(11, 1);
-    FUN_00175198(1, D_004FE690);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(11, 1);
+    RwRenderStateSet(1, D_004FE690);
 
     D_00486120 += D_004CD110 * 0.02f * 6.0f;
     while (D_00486120 >= 1.0f) {
@@ -263,9 +263,9 @@ void CWaterCannon_Render(CWaterCannon* self) {
         }
     }
 
-    FUN_00175198(6, 1);
-    FUN_00175198(10, 0);
-    FUN_00175198(11, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(11, 0);
 }
 
 // 0x00187250: CWaterCannon::PushPeds()

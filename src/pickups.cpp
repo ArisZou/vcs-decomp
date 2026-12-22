@@ -123,7 +123,7 @@ extern "C" {
     extern s32 D_00486888;
     extern u32 D_004CD124;
     extern u8 D_004CD128;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u8* D_0048A040;
     extern CPickupModelIndices* gpModelIndices __asm__("D_0048A040");
     extern s32 D_004CD10C;
@@ -396,21 +396,21 @@ s32 CPickups_GenerateNewOne(CVectorPad* pos, u32 model, u8 type, s32 quantity, s
     pickup.m_eType = type;
     pickup.m_bRemoved = 0;
     pickup.m_nQuantity = quantity;
-    pickup.m_nTimer = D_004CD104;
+    pickup.m_nTimer = m_snTimeInMilliseconds;
     pickup.m_bWasAmmoCollected = highPriority & 1;
     pickup.m_nUnk3C = -1;
 
     if (type == 16) {
-        pickup.m_nTimer = D_004CD104 + quantity * 1000;
+        pickup.m_nTimer = m_snTimeInMilliseconds + quantity * 1000;
     }
     if (type == 4) {
-        pickup.m_nTimer = D_004CD104 + 20000;
+        pickup.m_nTimer = m_snTimeInMilliseconds + 20000;
     }
     if (type == 5) {
-        pickup.m_nTimer = D_004CD104 + 120000;
+        pickup.m_nTimer = m_snTimeInMilliseconds + 120000;
     }
     if (type == 8) {
-        pickup.m_nTimer = D_004CD104 + 22000;
+        pickup.m_nTimer = m_snTimeInMilliseconds + 22000;
     }
     pickup.m_eModelIndex = model;
     pickup.m_vecPos = *pos;
@@ -596,7 +596,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
     }
 
     if (pickup->m_bRemoved != 0) {
-        if (D_004CD104 <= pickup->m_nTimer) {
+        if (m_snTimeInMilliseconds <= pickup->m_nTimer) {
             return ret;
         }
         CVectorPad camPos1, camPos2, camPos3, camPos4;
@@ -726,7 +726,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                             canPickUp = false;
                         } else if (curWeapon == 0) {
                             CPed* player = FindPlayerPed();
-                            if ((u32)(D_004CD104 - player->m_nPadDownPressedInMilliseconds) < 1500) {
+                            if ((u32)(m_snTimeInMilliseconds - player->m_nPadDownPressedInMilliseconds) < 1500) {
                                 D_00486888 = 6;
                                 canPickUp = false;
                             }
@@ -756,7 +756,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                                 FUN_0031c180(D_0048F374, NULL, 0, 0, 1);
                             }
                             CPed* player = FindPlayerPed();
-                            if ((u32)(D_004CD104 - player->m_nPadDownPressedInMilliseconds) < 1500) {
+                            if ((u32)(m_snTimeInMilliseconds - player->m_nPadDownPressedInMilliseconds) < 1500) {
                                 canPickUp = false;
                             }
                         }
@@ -808,7 +808,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
 check_timeout:
     if (pickup->m_bRemoved == 0 &&
         (pickup->m_eType == 16 || pickup->m_eType == 4 || pickup->m_eType == 5 || pickup->m_eType == 8) &&
-        pickup->m_nTimer < D_004CD104) {
+        pickup->m_nTimer < m_snTimeInMilliseconds) {
         CPickup_GetRidOfObjects(pickup);
         pickup->m_eType = 0;
         pickup->m_bRemoved = 1;
@@ -869,7 +869,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
             gPlayers[playerId].m_nMoney -= cost;
             CPickup_GetRidOfObjects(pickup);
             pickup->m_bRemoved = 1;
-            pickup->m_nTimer = D_004CD104 + 5000;
+            pickup->m_nTimer = m_snTimeInMilliseconds + 5000;
             break;
         }
         case 2:
@@ -886,7 +886,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                                 D_004CD30C = 1;
                                 D_004CD308 = FindPlayerVehicle();
                                 D_004EFB40 = pickup->m_pObject->m_matrix.pos;
-                                D_004CD310 = D_004CD104;
+                                D_004CD310 = m_snTimeInMilliseconds;
                             }
                         }
                     } else {
@@ -904,10 +904,10 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                 }
             }
             if (pickup->m_eType == 2) {
-                pickup->m_nTimer = D_004CD104 + 30000;
+                pickup->m_nTimer = m_snTimeInMilliseconds + 30000;
             } else if (pickup->m_eType == 11) {
                 s32 delay = (model == gpModelIndices->m_nPickupBribe) ? 300000 : 360000;
-                pickup->m_nTimer = D_004CD104 + delay;
+                pickup->m_nTimer = m_snTimeInMilliseconds + delay;
             }
             ret = 1;
             CPickup_GetRidOfObjects(pickup);
@@ -1134,7 +1134,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
 
     CVectorPad pos = pickup->m_vecPos;
     if (doEffects) {
-        u32 timerVal = (D_004CD104 >> 9) & 7;
+        u32 timerVal = (m_snTimeInMilliseconds >> 9) & 7;
         bool corona1 = false;
         if (timerVal > 2) {
             corona1 = true;
@@ -1255,7 +1255,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
         scale = 1.2f;
     }
 
-    f32 angle = (f32)(D_004CD104 & 0x7FF) * 0.0030566407f;
+    f32 angle = (f32)(m_snTimeInMilliseconds & 0x7FF) * 0.0030566407f;
     f32 cosAngle = FUN_0044a0e0(angle) * scale;
     f32 sinAngle = FUN_0044a2d0(angle);
     ent->m_matrix.right.x = cosAngle;
@@ -1388,12 +1388,12 @@ void CPickups_DoCollectableEffects(CEntity* entity) {
     f32 dz = D_006F4500.z - pos.z;
     f32 dist = VecMag(dx, dy, dz);
     if (dist < 14.0f) {
-        f32 s = FUN_0044a2d0(static_cast<f32>((D_004CD104 + reinterpret_cast<u32>(entity)) & 0x7FF) * 0.0030664064f);
+        f32 s = FUN_0044a2d0(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x7FF) * 0.0030664064f);
         u8 intensity = static_cast<u8>(static_cast<s32>((s * 0.5f + 0.5f) * (14.0f - dist) * 0.071428575f * 255.0f));
         FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, D_0048917C, &pos, 0, intensity, intensity, intensity);
         FUN_0027dd10(-0.6f, 40.0f, 0, 1.5f, entity, intensity, intensity, intensity, 0xFF, &pos, 5, 0);
     }
-    f32 angle = static_cast<f32>(D_004CD104 & 0xFFF) * 0.0015283204f;
+    f32 angle = static_cast<f32>(m_snTimeInMilliseconds & 0xFFF) * 0.0015283204f;
     entity->m_matrix.SetRotateZOnly(angle);
 }
 #else
@@ -1408,12 +1408,12 @@ void CPickups_DoMoneyEffects(CEntity* entity) {
     f32 dz = D_006F4500.z - pos.z;
     f32 dist = VecMag(dx, dy, dz);
     if (dist < 20.0f) {
-        f32 s = FUN_0044a2d0(static_cast<f32>((D_004CD104 + reinterpret_cast<u32>(entity)) & 0x3FF) * 0.0061328127f);
+        f32 s = FUN_0044a2d0(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x3FF) * 0.0061328127f);
         u8 intensity = static_cast<u8>(static_cast<s32>((s * 0.2f + 0.3f) * (20.0f - dist) * 0.05f * 64.0f));
         FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, D_0048917C, &pos, 0, 0, intensity, 0);
         FUN_0027dd10(-0.4f, 40.0f, 0, 1.5f, entity, 0, intensity, 0, 0xFF, &pos, 7, 0);
     }
-    f32 angle = static_cast<f32>(D_004CD104 & 0x7FF) * 0.0030566407f;
+    f32 angle = static_cast<f32>(m_snTimeInMilliseconds & 0x7FF) * 0.0030566407f;
     entity->m_matrix.SetRotateZOnly(angle);
 }
 #else
@@ -1686,7 +1686,7 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
     if (model == gpModelIndices->m_nPickupAdrenaline) {
         player->m_nPlayerFlagsCC8 |= 0x80000000000ULL;
         player->m_fBreath = player->m_fMaxBreath;
-        player->m_nAdrenalineTime = D_004CD104 + 20000;
+        player->m_nAdrenalineTime = m_snTimeInMilliseconds + 20000;
         FUN_002fa808(D_00520D60, 0x52, 0);
         return 1;
     }

@@ -4,7 +4,7 @@
 #include "CAutomobile.h"
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_00489EE8;
     extern s32 D_00489EEC;
     extern s32 D_004CD470;
@@ -125,23 +125,23 @@ void FUN_003aa730(CWanted* wanted) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWanted_Update(CWanted* wanted) {
-    if (D_004CD104 > wanted->m_nLastTimeSuspended + 20000) {
+    if (m_snTimeInMilliseconds > wanted->m_nLastTimeSuspended + 20000) {
         wanted->m_nMinChaos = 0;
         wanted->m_nMinWantedLevel = 0;
     }
 
-    if (D_004CD104 - (u32)wanted->m_nLastUpdateTime > 1000) {
+    if (m_snTimeInMilliseconds - (u32)wanted->m_nLastUpdateTime > 1000) {
         if (wanted->m_nWantedLevel < 2) {
             CVectorPad pos;
             FindPlayerCoors(&pos);
             if (!CWanted_WorkOutPolicePresence(18.0f, &pos)) {
                 s32 chaos = wanted->m_nChaos - 1;
-                wanted->m_nLastUpdateTime = D_004CD104;
+                wanted->m_nLastUpdateTime = m_snTimeInMilliseconds;
                 wanted->m_nChaos = (chaos < 0) ? 0 : chaos;
                 CWanted_UpdateWantedLevel(wanted);
             }
         } else {
-            wanted->m_nLastUpdateTime = D_004CD104;
+            wanted->m_nLastUpdateTime = m_snTimeInMilliseconds;
         }
 
         FUN_003ab388(wanted);
@@ -243,7 +243,7 @@ void CWanted_UpdateWantedLevel(CWanted* wanted) {
     }
 
     if (oldLevel != wanted->m_nWantedLevel) {
-        wanted->m_nLastWantedLevelChange = D_004CD104;
+        wanted->m_nLastWantedLevelChange = m_snTimeInMilliseconds;
     }
 }
 #else
@@ -300,7 +300,7 @@ void FUN_003aa918(CWanted* wanted) {
     }
 
     if (oldLevel != wanted->m_nWantedLevel) {
-        wanted->m_nLastWantedLevelChange = D_004CD104;
+        wanted->m_nLastWantedLevelChange = m_snTimeInMilliseconds;
     }
 }
 #endif

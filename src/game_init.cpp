@@ -80,7 +80,7 @@ struct tCarCamTuning {
 struct Im3DBlock;
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_00488EB4;
     extern u32 D_006F4D44;
     extern u8 D_004CDA08;
@@ -91,7 +91,7 @@ extern "C" {
     extern u8 D_003ABB38[];
     extern u8 D_003AC670[];
     extern void* D_0051E490;
-    extern u8 D_00514A90[];
+    extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 func_003ABAA0[];
     extern u8 D_004E41E0[];
     extern s32 D_00481910;
@@ -3617,10 +3617,10 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a65f8);
 void cAudioManager::QueueScriptSound(u8 soundId, const CVectorPad& pos, s32 owner) {
     for (u32 i = 0; i < 10; i++) {
         tAudioScriptQueueEntry& entry = m_aScriptSoundQueue[i];
-        if (entry.m_nExpireTime < D_004CD104) {
+        if (entry.m_nExpireTime < m_snTimeInMilliseconds) {
             entry.m_nSoundId = soundId;
             entry.m_vecPos = pos;
-            entry.m_nExpireTime = D_004CD104 + 0xfa;
+            entry.m_nExpireTime = m_snTimeInMilliseconds + 0xfa;
             entry.m_nOwner = owner;
             return;
         }
@@ -3641,7 +3641,7 @@ s32 cAudioManager::IsScriptSoundPlaying(u32 soundId, const CVectorPad& pos, s32 
             entry.m_vecPos.y == pos.y &&
             entry.m_vecPos.z == pos.z &&
             entry.m_nOwner == owner &&
-            D_004CD104 < entry.m_nExpireTime) {
+            m_snTimeInMilliseconds < entry.m_nExpireTime) {
             return 1;
         }
     }
@@ -3657,8 +3657,8 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6740);
 void cAudioManager::AddScriptOneShot(u32 soundId, u32 owner) {
     for (u32 i = 0; i < 15; i++) {
         tAudioScriptOneShotSlot& slot = m_aScriptOneShotSlots[i];
-        if (slot.m_nExpireTime < D_004CD104) {
-            slot.m_nExpireTime = D_004CD104 + 0xfa;
+        if (slot.m_nExpireTime < m_snTimeInMilliseconds) {
+            slot.m_nExpireTime = m_snTimeInMilliseconds + 0xfa;
             slot.m_nSoundId = soundId;
             slot.m_nOwner = owner;
             return;
@@ -3677,10 +3677,10 @@ s32 cAudioManager::IsScriptOneShotPlaying(u32 soundId, u32 owner) {
     for (u32 i = 0; i < 15; i++) {
         tAudioScriptOneShotSlot& slot = m_aScriptOneShotSlots[i];
         if (slot.m_nSoundId == maskedSound && slot.m_nOwner == owner &&
-            D_004CD104 < slot.m_nExpireTime) {
+            m_snTimeInMilliseconds < slot.m_nExpireTime) {
             return 1;
         }
-        if (slot.m_nOwner == owner && D_004CD104 < slot.m_nExpireTime - 200) {
+        if (slot.m_nOwner == owner && m_snTimeInMilliseconds < slot.m_nExpireTime - 200) {
             return 1;
         }
     }
@@ -4794,10 +4794,10 @@ void cAudioManager::DirectlyEnqueueSample(u32 sample, u8 bank, u32 counter,
     m_sQueueSample.m_nVolume = volume;
     m_sQueueSample.m_nPriority = priority;
     m_sQueueSample.m_nFramesToPlay = static_cast<u8>(framesToPlay);
-    reinterpret_cast<cAudioManager*>(D_00514A90)->AddSampleToRequestedQueue(0);
+    reinterpret_cast<cAudioManager*>(AudioManager)->AddSampleToRequestedQueue(0);
     if (notStereo == 0) {
         m_sQueueSample.m_nPan = 0x7f;
-        reinterpret_cast<cAudioManager*>(D_00514A90)->AddSampleToRequestedQueue(0);
+        reinterpret_cast<cAudioManager*>(AudioManager)->AddSampleToRequestedQueue(0);
     }
 }
 #else
@@ -4809,13 +4809,13 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9030);
 static void ConstructAudioManagerIfNeeded(u32 shouldConstruct, u32 flag) __asm__("FUN_002a90c8");
 static void ConstructAudioManagerIfNeeded(u32 shouldConstruct, u32 flag) {
     if (flag == 0xffff && shouldConstruct != 0) {
-        ConstructAudioManager(reinterpret_cast<cAudioManager*>(D_00514A90));
+        ConstructAudioManager(reinterpret_cast<cAudioManager*>(AudioManager));
     }
 }
 #else
 extern "C" void FUN_002a90c8(u32 param_1, u32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
-        ConstructAudioManager(reinterpret_cast<cAudioManager*>(D_00514A90));
+        ConstructAudioManager(reinterpret_cast<cAudioManager*>(AudioManager));
     }
 }
 #endif

@@ -35,7 +35,7 @@ extern "C" {
     void FUN_002470b0(CEscalator* self);
     void FUN_00247158(s32 a0, s32 a1);
 
-    extern s32 D_004CD104;
+    extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_006F4500;
     extern f32 D_006F4504;
     extern f32 D_006F4508;
@@ -127,7 +127,7 @@ void FUN_00243910(CMovingThing* self) {
 
     switch (*(u16*)(p + 8)) {
     case 1: {
-        f32 ang = (f32)(D_004CD104 & 0x3fff) * 0.0003834952f;
+        f32 ang = (f32)(m_snTimeInMilliseconds & 0x3fff) * 0.0003834952f;
         f32 s = FUN_0044a0e0(ang);
         f32 c = FUN_0044a2d0(ang);
         fmtx[0] = -c;
@@ -158,7 +158,7 @@ void FUN_00243910(CMovingThing* self) {
         break;
     }
     case 2: {
-        f32 ang = (f32)(D_004CD104 & 0x7ff) * 0.0030679617f;
+        f32 ang = (f32)(m_snTimeInMilliseconds & 0x7ff) * 0.0030679617f;
         f32 s = FUN_0044a0e0(ang);
         f32 c = FUN_0044a2d0(ang);
         fmtx[0] = s;
@@ -184,7 +184,7 @@ void FUN_00243910(CMovingThing* self) {
         break;
     }
     case 3: {
-        f32 ang = (f32)(D_004CD104 & 0x3ff) * 0.0061359233f;
+        f32 ang = (f32)(m_snTimeInMilliseconds & 0x3ff) * 0.0061359233f;
         f32 s = FUN_0044a0e0(ang);
         f32 c = FUN_0044a2d0(ang);
         fmtx[0] = s;
@@ -199,7 +199,7 @@ void FUN_00243910(CMovingThing* self) {
         break;
     }
     case 4: {
-        f32 ang = (f32)(D_004CD104 & 0x3ffff) * 2.396845e-05f;
+        f32 ang = (f32)(m_snTimeInMilliseconds & 0x3ffff) * 2.396845e-05f;
         f32 s = FUN_0044a0e0(ang);
         f32 c = FUN_0044a2d0(ang);
         fmtx[0] = -s;
@@ -217,7 +217,7 @@ void FUN_00243910(CMovingThing* self) {
         break;
     }
     case 5: {
-        f32 ang = (f32)(D_004CD104 & 0x7ffff) * 1.1984248e-05f;
+        f32 ang = (f32)(m_snTimeInMilliseconds & 0x7ffff) * 1.1984248e-05f;
         f32 s = FUN_0044a0e0(ang);
         f32 c = FUN_0044a2d0(ang);
         fmtx[0] = s;

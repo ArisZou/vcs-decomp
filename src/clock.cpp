@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD114;
     extern u8 D_004CD148;
     extern u8 D_004CD149;
@@ -34,7 +34,7 @@ static inline f32 AbsF(f32 x) {
 }
 
 static inline u32 GetTimeInMilliseconds(void) {
-    return D_004CD104;
+    return m_snTimeInMilliseconds;
 }
 
 #ifdef NON_MATCHING
@@ -78,7 +78,7 @@ u32 CClock::GetGameClockMinutesUntil(u8 hours, u8 minutes) {
 // CClock::Initialise
 void FUN_00228700(u32 msPerGameMinute) {
     D_004CD344 = msPerGameMinute;
-    D_004CD348 = D_004CD104;
+    D_004CD348 = m_snTimeInMilliseconds;
     D_004CD148 = 12;
     D_004CD149 = 0;
     D_004CD2C4 = 0;
@@ -87,7 +87,7 @@ void FUN_00228700(u32 msPerGameMinute) {
 }
 
 void FUN_00228750(u8 hours, u8 mins) {
-    D_004CD348 = D_004CD104;
+    D_004CD348 = m_snTimeInMilliseconds;
     D_004CD148 = hours % 24;
     D_004CD149 = mins % 60;
     D_004CD2C4 = 0;

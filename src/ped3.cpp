@@ -379,7 +379,7 @@ struct CPedSeatOffset {
     f32 m_fZ;
 };
 extern CPedSeatOffset D_004ABEB0[];
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern s32 D_004CD10C;
 extern u32 D_004CD124;
 extern u8 D_004CD128;
@@ -393,7 +393,7 @@ extern f32 D_004FE998;
 extern f32 D_004FE99C;
 extern CEvent D_00511960[];
 extern f32 D_0051F720[];
-extern u8 D_00514A90[];
+extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 D_00520D60[];
 extern u8 D_006F3CB6[];
 extern u8 D_006F4520;
@@ -1606,14 +1606,14 @@ void FUN_002097b8(u8* ped) {
 #ifdef NON_MATCHING
 void CPed::FollowPath() {
     CVectorPad followDest;
-    if ((FUN_002188e8(this) == 0 || D_004CD104 <= FUN_002188e8(this)) &&
+    if ((FUN_002188e8(this) == 0 || m_snTimeInMilliseconds <= FUN_002188e8(this)) &&
         FUN_00218f98(this) == 0) {
         FUN_00218ce8(this);
         FUN_00218ff0(this);
         if (Seek() && FUN_00218f98(this) != 0) {
             RestorePreviousState();
             ResetPathNodes();
-            s32 remainingTime = static_cast<s32>(FUN_002188e8(this) - D_004CD104);
+            s32 remainingTime = static_cast<s32>(FUN_002188e8(this) - m_snTimeInMilliseconds);
             FUN_002188f0(&followDest, this);
             f32 abortDistance = FUN_00218f68(this);
             CEntity* walkAroundEnt = static_cast<CEntity*>(FUN_00218ba8(this));
@@ -1846,7 +1846,7 @@ void CPed::PedEvadeCB(CAnimBlendAssociation* assoc, CPed* ped) {
         ped->bUpdateAnimHeading = true;
         ped->ClearLookFlag();
         if (ped->m_nPedState == 0x30) {
-            ped->m_nField6C4 = D_004CD104 + 1;
+            ped->m_nField6C4 = m_snTimeInMilliseconds + 1;
             ped->SetPedState(0x2D);
         }
         assoc->m_nFlags = (assoc->m_nFlags & ~ASSOC_FADEOUTWHENDONE) | ASSOC_DELETEFADEDOUT;
@@ -1979,7 +1979,7 @@ CAnimBlendAssociation* CPed::SetDie(f32 blend, f32 speed, s32 animId, s32 group)
     if (!IsInVehicle()) {
         FUN_001eff08(this);
     }
-    m_nDeathTime = D_004CD104;
+    m_nDeathTime = m_snTimeInMilliseconds;
     if (D_00489F80 == 0 && animId == 0x28 && assoc != NULL) {
         FUN_0018eb70(assoc->m_pHierarchy->m_fTotalTime - 0.01f, assoc);
         assoc->m_nFlags |= ASSOC_RUNNING;
@@ -2045,7 +2045,7 @@ void CPed::SetDead() {
     }
     m_nActiveWeaponSlot = 0;
     m_nPedFlags0 &= ~0x40ULL;
-    m_nDeathTime = D_004CD104;
+    m_nDeathTime = m_snTimeInMilliseconds;
     m_nFlags6F0 &= ~0x100000000ULL;
     m_nPedFlags2 &= ~0x3000ULL;
     m_nPedFlags &= ~0x400ULL;
@@ -2067,8 +2067,8 @@ void CPed::SetChat(CEntity* chatWith, u32 time) {
     FUN_001ef918(this, 1);
     m_lookTimer = 0;
     SetLookFlag(chatWith, 1, 1, 0);
-    m_chatTimer = D_004CD104 + time;
-    m_lookTimer = D_004CD104 + 3000;
+    m_chatTimer = m_snTimeInMilliseconds + time;
+    m_lookTimer = m_snTimeInMilliseconds + 3000;
 }
 #else
 void FUN_0020aab0(u8* ped, u8* other, s32 time) {
@@ -2080,8 +2080,8 @@ void FUN_0020aab0(u8* ped, u8* other, s32 time) {
     FUN_001ef918(ped, 1);
     *(u32*)(ped + 0x6c8) = 0;
     FUN_001f0d68(ped, other, 1, 1, 0);
-    *(u32*)(ped + 0x6cc) = D_004CD104 + time;
-    *(u32*)(ped + 0x6c8) = D_004CD104 + 3000;
+    *(u32*)(ped + 0x6cc) = m_snTimeInMilliseconds + time;
+    *(u32*)(ped + 0x6c8) = m_snTimeInMilliseconds + 3000;
 }
 #endif
 
@@ -2098,7 +2098,7 @@ void CPed::Chat() {
     CPed* partner = static_cast<CPed*>(lookTarget);
     if (partner->m_nPedState != PED_CHAT) {
         ClearChat();
-        m_chatTimer = D_004CD104 + 30000;
+        m_chatTimer = m_snTimeInMilliseconds + 30000;
         if (partner->m_pedInObjective != NULL &&
             (partner->m_objective == 8 || partner->m_objective == 10)) {
             FUN_002201a0(this);
@@ -2131,9 +2131,9 @@ void CPed::Chat() {
     }
 check_timer:
     u32 timer = m_chatTimer;
-    if (timer != 0 && timer < D_004CD104) {
+    if (timer != 0 && timer < m_snTimeInMilliseconds) {
         ClearChat();
-        m_chatTimer = D_004CD104 + 30000;
+        m_chatTimer = m_snTimeInMilliseconds + 30000;
     }
 }
 #else
@@ -2181,7 +2181,7 @@ bool CPed::FacePhone() {
     if (done) {
         SetIdle();
         ClearLookFlag();
-        m_nTimer548 = D_004CD104 + 10000;
+        m_nTimer548 = m_snTimeInMilliseconds + 10000;
     } else {
         m_fRotationCur = (curDeg - (curDeg - tgtDeg) * 0.2f) * 0.017453294f;
     }
@@ -2193,7 +2193,7 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020ae78);
 
 #ifdef NON_MATCHING
 bool CPed::MakePhonecall() {
-    if (m_nTimer548 < D_004CD104) {
+    if (m_nTimer548 < m_snTimeInMilliseconds) {
         SetIdle();
         CPhoneSlot* phones = reinterpret_cast<CPhoneSlot*>(D_0051F720);
         phones[m_nPhoneId].m_nState = 0;
@@ -2374,7 +2374,7 @@ void CPed::SeekCar() {
     }
     CVectorPad pedPos = m_matrix.pos;
     if (m_objective == 0x11) {
-        if (D_004CD104 < m_carJackTimer) {
+        if (m_snTimeInMilliseconds < m_carJackTimer) {
             SetMoveState(PEDMOVE_STILL);
             return;
         }
@@ -2429,7 +2429,7 @@ void CPed::SeekCar() {
             if (IsPlayer() != 0) {
                 ClearObjective();
             } else if (CharCreatedBy == 1) {
-                m_carJackTimer = D_004CD104 + 30000;
+                m_carJackTimer = m_snTimeInMilliseconds + 30000;
             }
             SetMoveState(PEDMOVE_STILL);
             if (IsPlayer() != 0) {
@@ -2862,7 +2862,7 @@ void CPed::LookForSexyPeds() {
     if (!IsPedInControl() && m_nPedState != PED_DRIVING) {
         return;
     }
-    if (m_lookTimer >= D_004CD104 || m_nPedType != PEDTYPE_CIVMALE) {
+    if (m_lookTimer >= m_snTimeInMilliseconds || m_nPedType != PEDTYPE_CIVMALE) {
         return;
     }
     for (s32 i = 0; i < m_nNumNearPeds; i++) {
@@ -2883,11 +2883,11 @@ void CPed::LookForSexyPeds() {
             continue;
         }
         FUN_001f0d68(this, nearPed, 0, 0, 0);
-        m_lookTimer = D_004CD104 + 4000;
+        m_lookTimer = m_snTimeInMilliseconds + 4000;
         Say(0x99);
         return;
     }
-    m_lookTimer = D_004CD104 + 10000;
+    m_lookTimer = m_snTimeInMilliseconds + 10000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020d7f0);
@@ -4573,7 +4573,7 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00212d50);
 
 #ifdef NON_MATCHING
 s32 CPed::CanStartCarExit() {
-    if (m_nPedState != PED_DRIVING || D_004CD104 < m_lookTimer) {
+    if (m_nPedState != PED_DRIVING || m_snTimeInMilliseconds < m_lookTimer) {
         return 0;
     }
     for (s16 i = 0; i < m_nNumNearPeds; i++) {
@@ -4581,7 +4581,7 @@ s32 CPed::CanStartCarExit() {
         if (other->m_nPedType == m_nPedType &&
             other->m_objective == 0x11 &&
             other->m_carInObjective == m_carInObjective) {
-            m_lookTimer = D_004CD104 + 1000;
+            m_lookTimer = m_snTimeInMilliseconds + 1000;
             return 0;
         }
     }
@@ -4589,7 +4589,7 @@ s32 CPed::CanStartCarExit() {
 }
 #else
 s32 FUN_00212dd0(u8* ped) {
-    if (*(s32*)(ped + 0x8c4) != 0x37 || D_004CD104 < *(u32*)(ped + 0x6c8)) {
+    if (*(s32*)(ped + 0x8c4) != 0x37 || m_snTimeInMilliseconds < *(u32*)(ped + 0x6c8)) {
         return 0;
     }
     for (s16 i = 0; i < *(u16*)(ped + 0x77a); i++) {
@@ -4597,7 +4597,7 @@ s32 FUN_00212dd0(u8* ped) {
         if (*(s32*)(other + 0x550) == *(s32*)(ped + 0x550) &&
             *(s32*)(other + 0x8a4) == 0x11 &&
             *(s32*)(other + 0x484) == *(s32*)(ped + 0x484)) {
-            *(u32*)(ped + 0x6c8) = D_004CD104 + 1000;
+            *(u32*)(ped + 0x6c8) = m_snTimeInMilliseconds + 1000;
             return 0;
         }
     }
@@ -4657,7 +4657,7 @@ void CPed::WarpPedIntoCar(CVehicle* car) {
         return;
     }
     if (IsPlayer()) {
-        FUN_001b9400(D_00514A90);
+        FUN_001b9400(AudioManager);
         FUN_0043b370(car);
     }
     if (car->m_pDriver != NULL && car->m_pDriver->IsPlayer()) {
@@ -4717,7 +4717,7 @@ void CPed::WarpPedIntoCarAsPassenger(CVehicle* car, s32 position) {
         car->SetPassenger(position, this);
     }
     if (IsPlayer()) {
-        FUN_001b9400(D_00514A90);
+        FUN_001b9400(AudioManager);
         FUN_0043b370(car);
     }
     if (car->m_pDriver != NULL && car->m_pDriver->IsPlayer()) {
@@ -5072,7 +5072,7 @@ void CPed::ResetModelAndState() {
 void CPed::SetDelayedSound(u16 soundId, s32 delay) {
     if (m_nDelayedSoundId == -1) {
         m_nDelayedSoundId = soundId;
-        m_nDelayedSoundTimer = D_004CD104 + delay;
+        m_nDelayedSoundTimer = m_snTimeInMilliseconds + delay;
     }
 }
 #else
@@ -5092,7 +5092,7 @@ void FUN_00214a08(u8* ped) {
 void FUN_00214a90(u8* ped, u16 a, s32 time) {
     if (*(s32*)(ped + 0x7a0) == -1) {
         *(u32*)(ped + 0x7a0) = a;
-        *(u32*)(ped + 0x7a4) = D_004CD104 + time;
+        *(u32*)(ped + 0x7a4) = m_snTimeInMilliseconds + time;
     }
 }
 #endif

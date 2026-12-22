@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern "C" {
-    extern u8 D_00514A90[];
+    extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 D_004E41E0[];
     extern void* D_0048F3D0;
     extern s32 D_00481900;
@@ -72,42 +72,42 @@ extern "C" {
 
 extern "C" {
 void FUN_002fa390(void* self) {
-    FUN_002a6330(D_00514A90);
+    FUN_002a6330(AudioManager);
 }
 
 void FUN_002fa3b0(void* self) {
-    FUN_002a6458(D_00514A90);
+    FUN_002a6458(AudioManager);
 }
 
 void FUN_002fa3d0(void* self) {
-    FUN_002a6538(D_00514A90);
+    FUN_002a6538(AudioManager);
 }
 
 s32 FUN_002fa3f0(void* self, s32 type, void* uid) {
-    return FUN_002a65f8(D_00514A90, type, uid);
+    return FUN_002a65f8(AudioManager, type, uid);
 }
 
 void FUN_002fa410(void* self, s32 audioEntity) {
-    FUN_002a68c0(D_00514A90, audioEntity);
+    FUN_002a68c0(AudioManager, audioEntity);
 }
 
 void FUN_002fa430(void* self, s32 audioEntity, u8 status) {
-    FUN_002a69a8(D_00514A90, audioEntity, status);
+    FUN_002a69a8(AudioManager, audioEntity, status);
 }
 
 void FUN_002fa458(f32 volume, f32 unk, void* self, s32 audioEntity, u16 oneShot) {
-    FUN_002a69e0(volume, unk, D_00514A90, audioEntity, oneShot);
+    FUN_002a69e0(volume, unk, AudioManager, audioEntity, oneShot);
 }
 
 void FUN_002fa480(f32 volume, void* self, s32 audioEntity, u16 oneShot, s32 arg5) {
-    if (!FUN_002a6838(D_00514A90, (u8)oneShot, arg5)) {
-        FUN_002a69e0(volume, 1.0f, D_00514A90, audioEntity, oneShot);
-        FUN_002a67e8(D_00514A90, oneShot, arg5);
+    if (!FUN_002a6838(AudioManager, (u8)oneShot, arg5)) {
+        FUN_002a69e0(volume, 1.0f, AudioManager, audioEntity, oneShot);
+        FUN_002a67e8(AudioManager, oneShot, arg5);
     }
 }
 
 void FUN_002fa518(void* self, s32 arg) {
-    FUN_002a6e18(D_00514A90, arg);
+    FUN_002a6e18(AudioManager, arg);
 }
 
 #ifdef NON_MATCHING
@@ -116,7 +116,7 @@ void FUN_002fa538(void* self, u8 volume) {
     if ((s8)vol < 0) {
         vol = 0x7F;
     }
-    FUN_002a6c10(D_00514A90, vol);
+    FUN_002a6c10(AudioManager, vol);
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8(D_0048F3D0);
     }
@@ -133,7 +133,7 @@ void FUN_002fa5b0(void* self, u8 volume) {
     if ((s8)vol < 0) {
         vol = 0x7F;
     }
-    FUN_002a6c38(D_00514A90, vol);
+    FUN_002a6c38(AudioManager, vol);
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8(D_0048F3D0);
     }
@@ -149,7 +149,7 @@ void FUN_002fa628(void* self, u8 volume) {
     if ((s8)vol < 0) {
         vol = 0x7F;
     }
-    FUN_002a6c60(D_00514A90, vol);
+    FUN_002a6c60(AudioManager, vol);
 }
 
 void FUN_002fa668(void* self, u8 volume) {
@@ -157,44 +157,44 @@ void FUN_002fa668(void* self, u8 volume) {
     if ((s8)vol < 0) {
         vol = 0x7F;
     }
-    FUN_002a6c88(D_00514A90, vol);
+    FUN_002a6c88(AudioManager, vol);
 }
 
 void FUN_002fa6a8(void* self, s32 type, void* pos) {
-    FUN_0027f990(D_00514A90, type, pos);
+    FUN_0027f990(AudioManager, type, pos);
 }
 
 s32 FUN_002fa6c8(void* self, void* scriptObj) {
-    s32 id = FUN_002a65f8(D_00514A90, 4, scriptObj);
+    s32 id = FUN_002a65f8(AudioManager, 4, scriptObj);
     if (id >= 0) {
-        FUN_002a69a8(D_00514A90, id, 1);
+        FUN_002a69a8(AudioManager, id, 1);
     }
     return id;
 }
 
 void FUN_002fa720(void* self, s32 id) {
-    FUN_002a68c0(D_00514A90, id);
+    FUN_002a68c0(AudioManager, id);
 }
 
 void FUN_002fa740(void* self, u16* scriptObj) {
-    s32 id = FUN_002a65f8(D_00514A90, 4, scriptObj);
+    s32 id = FUN_002a65f8(AudioManager, 4, scriptObj);
     if (id >= 0) {
-        FUN_002a69a8(D_00514A90, id, 1);
-        FUN_002a69e0(0.0f, 1.0f, D_00514A90, id, *scriptObj);
+        FUN_002a69a8(AudioManager, id, 1);
+        FUN_002a69e0(0.0f, 1.0f, AudioManager, id, *scriptObj);
     }
 }
 
 void FUN_002fa7c0(void* self, s32 type, void* pos) {
-    FUN_0027fae8(D_00514A90, type, pos);
+    FUN_0027fae8(AudioManager, type, pos);
 }
 
 void FUN_002fa7e0(f32 imp, f32 maxVelSq, void* self, void* entA, void* entB, u8 surfA, u8 surfB) {
-    FUN_00311a18(D_00514A90, entA, entB, surfA, surfB);
+    FUN_00311a18(AudioManager, entA, entB, surfA, surfB);
 }
 
 #ifdef NON_MATCHING
 void FUN_002fa808(void* self, u16 sound, u32 vol) {
-    FUN_002a69e0((f32)vol, 1.0f, D_00514A90, *(s32*)(D_00514A90 + 0x70E0), sound);
+    FUN_002a69e0((f32)vol, 1.0f, AudioManager, *(s32*)(AudioManager + 0x70E0), sound);
 }
 #else
 __asm__(".balign 8\n");
@@ -214,7 +214,7 @@ void FUN_002fa8c8(void* self) {
 }
 
 void FUN_002fa8e8(void* self, s32 arg) {
-    FUN_002a6cb0(D_00514A90, arg);
+    FUN_002a6cb0(AudioManager, arg);
 }
 
 void FUN_002fa908(void* self, u8 arg) {
@@ -235,33 +235,33 @@ void FUN_002fa978(void* self) {
 
 void FUN_002fa998(void* self, u8 slot, const char* name) {
     if (D_00481900 == 0) {
-        FUN_001c6788(D_00514A90, slot, name);
+        FUN_001c6788(AudioManager, slot, name);
     }
 }
 
 void FUN_002fa9c8(void* self, u8 slot, s32 a) {
     if (D_00481900 == 0) {
-        FUN_001c6820(D_00514A90, slot, a);
+        FUN_001c6820(AudioManager, slot, a);
     }
 }
 
 s32 FUN_002fa9f8(void* self) {
     if (D_00481900 == 0) {
-        return FUN_001c6968(D_00514A90);
+        return FUN_001c6968(AudioManager);
     }
     return 0;
 }
 
 s32 FUN_002faa30(void* self) {
     if (D_00481900 == 0) {
-        return FUN_001c69a8(D_00514A90);
+        return FUN_001c69a8(AudioManager);
     }
     return 0;
 }
 
 void FUN_002faa68(void* self, u8 slot, f32 x, f32 y, f32 z) {
     if (slot < 5 && D_00481900 == 0) {
-        FUN_001c6a30(D_00514A90, slot, x, y, z);
+        FUN_001c6a30(AudioManager, slot, x, y, z);
     }
 }
 
@@ -283,46 +283,46 @@ __asm__(
 
 u8 FUN_002faab0(void* self, u8 slot) {
     if (D_00481900 == 0) {
-        return FUN_001c6bd8(D_00514A90, slot);
+        return FUN_001c6bd8(AudioManager, slot);
     }
     return 1;
 }
 
 void FUN_002faae8(void* self, u8 slot, f32 a, f32 b, f32 c) {
     if (D_00481900 == 0) {
-        FUN_001c6c30(D_00514A90, slot, a, b, c);
+        FUN_001c6c30(AudioManager, slot, a, b, c);
     }
 }
 
 u8 FUN_002fab18(void* self, u8 slot) {
     if (D_00481900 == 0) {
-        return FUN_001c6c68(D_00514A90, slot);
+        return FUN_001c6c68(AudioManager, slot);
     }
     return 0;
 }
 
 void FUN_002fab50(void* self, u8 slot, s32 b) {
     if (D_00481900 == 0) {
-        FUN_001c6d78(D_00514A90, slot, b);
+        FUN_001c6d78(AudioManager, slot, b);
     }
 }
 
 void FUN_002fab80(void* self, void* p) {
     if (D_00481900 == 0) {
-        FUN_001c6fa8(D_00514A90, p);
+        FUN_001c6fa8(AudioManager, p);
     }
 }
 
 u8 FUN_002fabb0(void* self, u8 slot) {
     if (D_00481900 == 0) {
-        return FUN_001c7158(D_00514A90, slot);
+        return FUN_001c7158(AudioManager, slot);
     }
     return 1;
 }
 
 void FUN_002fabe8(void* self, u8 slot) {
     if (D_00481900 == 0) {
-        FUN_001c7208(D_00514A90, slot);
+        FUN_001c7208(AudioManager, slot);
     }
 }
 
@@ -367,11 +367,11 @@ u32 FUN_002facd0(void* self, u32 station) {
 }
 
 void FUN_002facf0(void* self, void* ped, u8 status) {
-    FUN_001c2010(D_00514A90, ped, status);
+    FUN_001c2010(AudioManager, ped, status);
 }
 
 void FUN_002fad18(void* self, u8 state) {
-    FUN_001c20e8(D_00514A90, state);
+    FUN_001c20e8(AudioManager, state);
 }
 
 void FUN_002fad40(void* self, u8 state) {
@@ -379,27 +379,27 @@ void FUN_002fad40(void* self, u8 state) {
 }
 
 s32 FUN_002fad50(void* self) {
-    return FUN_001c2028(D_00514A90);
+    return FUN_001c2028(AudioManager);
 }
 
 s32 FUN_002fad70(void* self) {
-    return FUN_001c2030(D_00514A90);
+    return FUN_001c2030(AudioManager);
 }
 
 s32 FUN_002fad90(void* self) {
-    return FUN_001c2050(D_00514A90);
+    return FUN_001c2050(AudioManager);
 }
 
 s32 FUN_002fadb0(void* self) {
-    return FUN_001c20a8(D_00514A90);
+    return FUN_001c20a8(AudioManager);
 }
 
 s32 FUN_002fadd0(void* self) {
-    return FUN_001c20d8(D_00514A90);
+    return FUN_001c20d8(AudioManager);
 }
 
 s32 FUN_002fadf0(void* self) {
-    return FUN_001c20e0(D_00514A90);
+    return FUN_001c20e0(AudioManager);
 }
 
 void FUN_002fae10(void* self) {

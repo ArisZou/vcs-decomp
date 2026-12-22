@@ -195,7 +195,7 @@ extern const char D_004B7D48[];
 extern const char D_004B7D50[];
 extern const char D_004B7D58[];
 extern const char D_004B7D60[];
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_004CD110;
 extern u8 D_004CD121;
 extern u32 D_004CD124;
@@ -290,7 +290,7 @@ extern u8 D_0050AB74;
 extern intro_text_line D_0050D010[20];
 extern intro_script_rectangle D_0050DD30[16];
 extern void* D_0050DEB0[16];
-extern s32 D_0050DEF8[];
+extern s32 ScriptParams[] __asm__("D_0050DEF8");
 extern u64* D_00520FA8;
 extern u8 D_00520F90[];
 
@@ -561,7 +561,7 @@ void FUN_0047ae48(void*);
 
 void FUN_00110eb0(void*);
 void FUN_00113418(void*);
-void FUN_00175198(s32, s32);
+void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_001ed840(CPed*, s32);
 void FUN_001eeca0(CPed*, s32);
 void FUN_001ef918(CPed*, s32);
@@ -788,7 +788,7 @@ void DrawHudWantedStars(CHud* hud) {
             if (FUN_002af138(D_0048F3D0) != 0 && hud->m_aHudItems[5] != 0) {
                 bool flashOn = (D_004CD124 & 4) != 0;
                 u32 lastChangeTime = static_cast<u32>(playerPed->m_nUnk90C);
-                if (starIndex < wantedLevel && (lastChangeTime + 2000U < D_004CD104 || flashOn)) {
+                if (starIndex < wantedLevel && (lastChangeTime + 2000U < m_snTimeInMilliseconds || flashOn)) {
                     FUN_0031ef08(posX, 63.0f, hud, starText, 0);
                 } else if (starIndex < prevWantedLevel && flashOn) {
                     FUN_0031ef08(posX, 63.0f, hud, starText, 1);
@@ -834,7 +834,7 @@ void DrawHudCapacityCounter(void) {
     FUN_003f4000(2);
     FUN_003f3c30();
     FUN_003f41e0(4);
-    if ((D_004CD104 & 0x200) == 0) {
+    if ((m_snTimeInMilliseconds & 0x200) == 0) {
         FUN_00470e40(color, 0xB2, 0, 0xA2, 0xB4);
     } else {
         FUN_00470e40(color, 0xCC, 0, 0xB9, 0xB4);
@@ -1375,7 +1375,7 @@ void DrawRadar(CHud* hud) {
             hud->m_nUnk2C20 != 2 &&
             hud->m_nUnk2C24 != 2) {
             if (hud->m_ItemToFlash != 8 || (D_004CD124 & 8) != 0) {
-                FUN_00175198(7, 2);
+                RwRenderStateSet(7, 2);
 
                 if (D_0048F548 == NULL) {
                     FUN_00471a48();
@@ -2044,8 +2044,8 @@ void DrawScopeOverlays(CHud* hud) {
         return;
     }
 
-    FUN_00175198(7, 2);
-    FUN_00175198(6, 0);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(6, 0);
 
     s32 brightness = hud->m_nSpriteBrightness + 1;
     if (brightness > 0x1E) {
@@ -2053,7 +2053,7 @@ void DrawScopeOverlays(CHud* hud) {
     }
     hud->m_nSpriteBrightness = static_cast<u16>(brightness);
 
-    f32 brightnessScale = (FUN_0044a2d0(static_cast<f32>(D_004CD104 & 0x3FF) * 0.0061328127f) * 0.25f + 0.75f) *
+    f32 brightnessScale = (FUN_0044a2d0(static_cast<f32>(m_snTimeInMilliseconds & 0x3FF) * 0.0061328127f) * 0.25f + 0.75f) *
                           0.033333335f * static_cast<f32>(hud->m_nSpriteBrightness);
 
     s16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
@@ -2072,10 +2072,10 @@ void DrawScopeOverlays(CHud* hud) {
         drawCrosshair = true;
     } else if (mode == CCam::MODE_HELICANNON_1STPERSON) {
         if (ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType == WEAPON_ROCKETLAUNCHER) {
-            FUN_00175198(10, 1);
-            FUN_00175198(9, 2);
-            FUN_00175198(4, 0);
-            FUN_00175198(1, reinterpret_cast<s32>(D_004883E8->raster));
+            RwRenderStateSet(10, 1);
+            RwRenderStateSet(9, 2);
+            RwRenderStateSet(4, 0);
+            RwRenderStateSet(1, reinterpret_cast<s32>(D_004883E8->raster));
             rocketRed = static_cast<u8>(static_cast<s32>(brightnessScale * 100.0f));
             rocketGreen = static_cast<u8>(static_cast<s32>(brightnessScale * 200.0f));
             drawRocketSight = true;
@@ -2116,10 +2116,10 @@ void DrawScopeOverlays(CHud* hud) {
                mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT) {
         rocketRed = static_cast<u8>(static_cast<s32>(brightnessScale * 100.0f));
         rocketGreen = static_cast<u8>(static_cast<s32>(brightnessScale * 200.0f));
-        FUN_00175198(10, 1);
-        FUN_00175198(9, 2);
-        FUN_00175198(4, 0);
-        FUN_00175198(1, reinterpret_cast<s32>(D_004883E8->raster));
+        RwRenderStateSet(10, 1);
+        RwRenderStateSet(9, 2);
+        RwRenderStateSet(4, 0);
+        RwRenderStateSet(1, reinterpret_cast<s32>(D_004883E8->raster));
         drawRocketSight = true;
     } else {
         s32 spriteIndex = SPRITE_SNIPER_SCOPE;
@@ -2206,11 +2206,11 @@ void DrawScopeOverlays(CHud* hud) {
             FUN_002ca5a8(&activePed->m_Weapons[activePed->m_nActiveWeaponSlot],
                          &dotPos, &dotSize);
 
-            FUN_00175198(4, 0);
-            FUN_00175198(10, 1);
-            FUN_00175198(6, 0);
-            FUN_00175198(9, 2);
-            FUN_00175198(1, reinterpret_cast<s32>(D_004883F4->raster));
+            RwRenderStateSet(4, 0);
+            RwRenderStateSet(10, 1);
+            RwRenderStateSet(6, 0);
+            RwRenderStateSet(9, 2);
+            RwRenderStateSet(1, reinterpret_cast<s32>(D_004883F4->raster));
 
             u8 intensity = static_cast<u8>(static_cast<s32>(50.0f / (dotSize - 1.99f)));
             s32 red = 0xF5 - static_cast<s32>(static_cast<f32>(intensity) * 1.5f);
@@ -2238,7 +2238,7 @@ void DrawScopeOverlays(CHud* hud) {
 
             FUN_003a03a8(dotPos.x, dotPos.y, dotPos.z, dotSize, dotSize, 1.0f,
                          0xFF, 0, 0, static_cast<u8>(red), 0xFF);
-            FUN_00175198(10, 0);
+            RwRenderStateSet(10, 0);
         } else {
             CPed* binocularPed = reinterpret_cast<CPed*>(FUN_0024a430());
             if (binocularPed->m_Weapons[binocularPed->m_nActiveWeaponSlot].m_eWeaponType == WEAPON_BINOCULARS ||
@@ -2289,17 +2289,17 @@ void DrawScopeOverlays(CHud* hud) {
     if (drawRocketSight) {
         FUN_003a03a8(320.0f, 224.0f, 1.0f, 40.0f, 40.0f, 1.0f,
                      rocketRed, rocketGreen, rocketRed, 0xFF, 0xFF);
-        FUN_00175198(10, 0);
-        FUN_00175198(6, 1);
+        RwRenderStateSet(10, 0);
+        RwRenderStateSet(6, 1);
     } else if (drawCrosshair) {
         FUN_003287d8(&crosshairColor, 0xFF, 0xFF, 0xFF, 0xFF);
         FUN_003dff80(drawSprite, &rect, &crosshairColor, 0.0f, 0.0f, 1.0f, 0.0f,
                      0.0f, 1.0f, 1.0f, 1.0f);
     }
 
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
-    FUN_00175198(6, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
+    RwRenderStateSet(6, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00323018);
@@ -3064,7 +3064,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                 ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
                 ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 17;
             }
-            ped->m_nStopAndShootTimer = D_004CD104 + 30000;
+            ped->m_nStopAndShootTimer = m_snTimeInMilliseconds + 30000;
         }
     }
 }
@@ -3247,13 +3247,13 @@ void CCopPed_CopAI(CPed* ped) {
             if (nearPed->m_nPedType == PEDTYPE_COP ||
                 FUN_0020c310(nearPed) != 0 ||
                 FUN_001fd9e0(nearPed) == 0 ||
-                ped->m_nHassleTimer >= static_cast<u32>(D_004CD104)) {
+                ped->m_nHassleTimer >= static_cast<u32>(m_snTimeInMilliseconds)) {
                 continue;
             }
             if (nearPed->m_objective != OBJECTIVE_NONE ||
                 nearPed->m_nPedState != PED_WANDER_PATH ||
                 nearPed->m_pSeekTarget != NULL ||
-                nearPed->m_lookTimer >= static_cast<u32>(D_004CD104)) {
+                nearPed->m_lookTimer >= static_cast<u32>(m_snTimeInMilliseconds)) {
                 continue;
             }
 
@@ -3265,7 +3265,7 @@ void CCopPed_CopAI(CPed* ped) {
                 FUN_00174a90(ped, SOUND_PED_COP_ASK_FOR_ID);
                 FUN_003bb670(ped, OBJECTIVE_HASSLE_CHAR, nearPed);
                 FUN_003bb670(nearPed, OBJECTIVE_WAIT_ON_FOOT_FOR_COP, ped);
-                ped->m_nHassleTimer = D_004CD104 + 100000;
+                ped->m_nHassleTimer = m_snTimeInMilliseconds + 100000;
                 return;
             }
         }
@@ -3285,7 +3285,7 @@ void CCopPed_CopAI(CPed* ped) {
             }
         }
 
-        if (ped->m_attackTimer < static_cast<u32>(D_004CD104)) {
+        if (ped->m_attackTimer < static_cast<u32>(m_snTimeInMilliseconds)) {
             if (ped->m_fDistanceToTarget < weaponRange) {
                 CVectorPad gunPos = weaponInfo->m_vecFireOffset;
                 RpHAnimHierarchy* hierarchy = reinterpret_cast<RpHAnimHierarchy*>(FUN_0019b478(ped->m_pRwObject));
@@ -3550,7 +3550,7 @@ void CCopPed_SetPursuit(CPed* ped, s32 force) {
     CPlayerInfo* player = &reinterpret_cast<CPlayerInfo*>(D_004E4910)[D_004CD128];
     CPed* playerPed = player->m_pPed;
 
-    if (ped->m_nUnk93C > D_004CD104) {
+    if (ped->m_nUnk93C > m_snTimeInMilliseconds) {
         return;
     }
     if (ped->m_nUnk908 != 0) {
@@ -3713,7 +3713,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     s32 state = target->m_nPedState;
     bool attachEntity = true;
     if (state == 0x3D || state == 0x3B) {
-        if (ped->m_nPedStateTimer < D_004CD104) {
+        if (ped->m_nPedStateTimer < m_snTimeInMilliseconds) {
             return;
         }
         target->m_nPedFlags0 |= 0x4000000000000000ULL;
@@ -5122,7 +5122,7 @@ u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 a
 
     if ((groupEntry->m_nFlags >> 0x2C) & 1) {
         f32 totalTime = state->m_pAnimAssoc->m_pHierarchy->m_fTotalTime;
-        ped->m_nField6C4 = static_cast<u32>(static_cast<s32>(static_cast<f32>(D_004CD104) + totalTime * 1000.0f));
+        ped->m_nField6C4 = static_cast<u32>(static_cast<s32>(static_cast<f32>(m_snTimeInMilliseconds) + totalTime * 1000.0f));
     }
 
     if (ped->m_nPedState != CPed::PED_FIGHT
@@ -6106,9 +6106,9 @@ void FUN_0032c298(s32 param_1) {
 #ifdef NON_MATCHING
 s32 ScriptSetEntityFlag40(CRunningScript* script) __asm__("FUN_0032c2d8");
 s32 ScriptSetEntityFlag40(CRunningScript* script) {
-    FUN_00254b90(script, (s32)&script->m_nIp, 2, D_0050DEF8);
-    CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    if (D_0050DEF8[1] != 0) {
+    FUN_00254b90(script, (s32)&script->m_nIp, 2, ScriptParams);
+    CPed* ped = (CPed*)FUN_00471788(D_00487A94, ScriptParams[0]);
+    if (ScriptParams[1] != 0) {
         ped->m_nPedFlags2 |= 0x40ULL;
     } else {
         ped->m_nPedFlags2 &= ~0x40ULL;
@@ -6132,9 +6132,9 @@ s32 ScriptSetEntityTarget(CRunningScript* script) {
     };
     typedef CEntityController* (*GetControllerFn)(CEntity*);
 
-    FUN_00254b90(script, (s32)&script->m_nIp, 2, D_0050DEF8);
-    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    void* target = (*(f32*)&D_0050DEF8[1] == -1.0f) ? NULL : FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    FUN_00254b90(script, (s32)&script->m_nIp, 2, ScriptParams);
+    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, ScriptParams[0]);
+    void* target = (*(f32*)&ScriptParams[1] == -1.0f) ? NULL : FUN_00471788(D_00487A94, ScriptParams[1]);
     CEntityController* controller = ((GetControllerFn)((void**)entity->m_vtable)[0x70 / 4])(entity);
     controller->m_vtable->m_pfnSetTarget(controller, entity, target, 0);
     return 0;
@@ -6151,8 +6151,8 @@ s32 ScriptCheckEntityState11(CRunningScript* script) {
         s32 m_nState; // 0x8C4
     };
 
-    FUN_00254b90(script, (s32)&script->m_nIp, 1, D_0050DEF8);
-    CEntityState* entity = (CEntityState*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, (s32)&script->m_nIp, 1, ScriptParams);
+    CEntityState* entity = (CEntityState*)FUN_00471788(D_00487A94, ScriptParams[0]);
     bool matches = (entity != NULL) && (entity->m_nState == 0x11);
     script->UpdateCompareFlag(matches);
     return 0;
@@ -6171,8 +6171,8 @@ s32 ScriptCheckEntityFlag9Ped(CRunningScript* script) {
     };
     typedef CEntityController* (*GetControllerFn)(CEntity*);
 
-    FUN_00254b90(script, (s32)&script->m_nIp, 1, D_0050DEF8);
-    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, (s32)&script->m_nIp, 1, ScriptParams);
+    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, ScriptParams[0]);
     bool matches = false;
     if (entity != NULL) {
         GetControllerFn getController = (GetControllerFn)((void**)entity->m_vtable)[0x70 / 4];
@@ -6204,8 +6204,8 @@ s32 ScriptCheckEntityFlag10Ped(CRunningScript* script) {
     };
     typedef CEntityController* (*GetControllerFn)(CEntity*);
 
-    FUN_00254b90(script, (s32)&script->m_nIp, 1, D_0050DEF8);
-    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00254b90(script, (s32)&script->m_nIp, 1, ScriptParams);
+    CEntity* entity = (CEntity*)FUN_00471788(D_00487A94, ScriptParams[0]);
     bool matches = false;
     if (entity != NULL) {
         GetControllerFn getController = (GetControllerFn)((void**)entity->m_vtable)[0x70 / 4];

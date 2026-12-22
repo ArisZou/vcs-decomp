@@ -174,7 +174,7 @@ extern "C" {
     extern CPool* D_00487AAC;
     extern f32 D_004CD110;
     extern u8 D_004CD128;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD124;
     extern u8 D_004CD40C;
     extern s32 D_004CD46C;
@@ -618,7 +618,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
     switch (garage->m_eGarageState) {
     case GS_FULLYCLOSED: {
         garage->m_fDoorPos2 = 0.0f;
-        if (D_004CD104 > garage->m_nTimeToStartAction) {
+        if (m_snTimeInMilliseconds > garage->m_nTimeToStartAction) {
             garage->m_eGarageState = GS_OPENING;
             FUN_002fa808(D_00520D60, 0x41, 1);
             bool bTakeMoney = false;
@@ -627,7 +627,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
                 CStats::WantedStarsEvaded += FindPlayerPed()->m_nWantedLevel;
                 FindPlayerPed()->GetWanted()->m_nMinChaos = FindPlayerPed()->GetWanted()->m_nChaos;
                 FindPlayerPed()->GetWanted()->m_nMinWantedLevel = FindPlayerPed()->GetWanted()->m_nWantedLevel;
-                FindPlayerPed()->GetWanted()->m_nLastTimeSuspended = D_004CD104;
+                FindPlayerPed()->GetWanted()->m_nLastTimeSuspended = m_snTimeInMilliseconds;
                 FindPlayerPed()->GetWanted()->m_nChaos = 0;
                 FindPlayerPed()->GetWanted()->m_nWantedLevel = 0;
                 CWanted_ResetPolicePursuit(FindPlayerPed()->GetWanted());
@@ -841,7 +841,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
         garage->m_fDoorPos2 = pos;
         if (pos == 0.0f) {
             garage->m_eGarageState = GS_FULLYCLOSED;
-            garage->m_nTimeToStartAction = D_004CD104 + 2000;
+            garage->m_nTimeToStartAction = m_snTimeInMilliseconds + 2000;
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
             CStats::CheckPointReachedSuccessfully();
         }
@@ -897,7 +897,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
     }
     switch (garage->m_eGarageState) {
     case GS_FULLYCLOSED: {
-        if (D_004CD104 <= garage->m_nTimeToStartAction) return;
+        if (m_snTimeInMilliseconds <= garage->m_nTimeToStartAction) return;
         u8 type = garage->m_eGarageType;
         if (type == GARAGE_BOMBSHOP3 && !FUN_003cba78(0x16B)) {
             FUN_003cb900(0x16B, 1, D_004C7EC0);
@@ -1009,7 +1009,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
         garage->m_fDoorPos2 = MaxF(0.0f, garage->m_fDoorPos2 - D_004CD110 * speed);
         if (garage->m_fDoorPos2 == 0.0f) {
             garage->m_eGarageState = GS_FULLYCLOSED;
-            garage->m_nTimeToStartAction = D_004CD104 + 2000;
+            garage->m_nTimeToStartAction = m_snTimeInMilliseconds + 2000;
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
         }
         if (FindPlayerVehicle() != NULL) {

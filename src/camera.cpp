@@ -55,7 +55,7 @@ static inline bool IsNonZeroVec(const CVectorPad& v) {
 
 extern "C" {
 
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 D_004CD124;
 extern u8 D_004CD128;
 extern f32 D_004CD12C;
@@ -142,12 +142,12 @@ s32 FUN_003c4318(CEntity* ent);
 // Logic-verified against ee-gcc2.95.3 (min.s/max.s & scheduling diff only)
 void CamShakeNoPos(CCamera* cam, f32 strength) {
     f32 curForce = cam->m_fCamShakeForce -
-                   (f32)(D_004CD104 - cam->m_uiCamShakeStart) * 0.001f;
+                   (f32)(m_snTimeInMilliseconds - cam->m_uiCamShakeStart) * 0.001f;
     curForce = (2.0f < curForce) ? 2.0f : curForce;
     curForce = (0.0f > curForce) ? 0.0f : curForce;
     if (curForce < strength) {
         cam->m_fCamShakeForce = strength;
-        cam->m_uiCamShakeStart = D_004CD104;
+        cam->m_uiCamShakeStart = m_snTimeInMilliseconds;
     }
 }
 
@@ -169,12 +169,12 @@ void CCamera::CamShake(f32 strength, f32 x, f32 y, f32 z) {
     f32 scale = 1.0f - dist * 0.01f;
     strength *= scale;
     f32 curForce = (m_fCamShakeForce -
-                    (f32)(D_004CD104 - m_uiCamShakeStart) * 0.001f) * scale;
+                    (f32)(m_snTimeInMilliseconds - m_uiCamShakeStart) * 0.001f) * scale;
     curForce = (2.0f < curForce) ? 2.0f : curForce;
     curForce = (0.0f > curForce) ? 0.0f : curForce;
     if (curForce < strength) {
         m_fCamShakeForce = strength;
-        m_uiCamShakeStart = D_004CD104;
+        m_uiCamShakeStart = m_snTimeInMilliseconds;
     }
 }
 
@@ -783,7 +783,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
     case 0: { // OBBE_WHEEL
         CVehicle* veh = FUN_0024a2d0();
         if (veh == NULL) {
-            if (D_004CD104 > startTime + 8000) {
+            if (m_snTimeInMilliseconds > startTime + 8000) {
                 return true;
             }
             FUN_0037c478(0.6f, this);
@@ -800,7 +800,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
         if (!IsTargetLosClear(this)) {
             return true;
         }
-        if (D_004CD104 > startTime + 5000) {
+        if (m_snTimeInMilliseconds > startTime + 5000) {
             return true;
         }
         FUN_0037c478(0.6f, this);
@@ -846,13 +846,13 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
     case 3: // OBBE_3
         return CheckCamLosAndAway(this, 48.0f);
     case 4: // OBBE_1STPERSON
-        return D_004CD104 > startTime + 3000;
+        return m_snTimeInMilliseconds > startTime + 3000;
     case 5: // OBBE_5
         return CheckCamLosAndAway(this, 38.0f);
     case 6: // OBBE_ONSTRING
-        return D_004CD104 > startTime + 3000;
+        return m_snTimeInMilliseconds > startTime + 3000;
     case 7: // OBBE_COPCAR
-        if (D_004CD104 <= startTime + 2000) {
+        if (m_snTimeInMilliseconds <= startTime + 2000) {
             return false;
         }
         return !FUN_0024a2d0()->GetIsOnScreen();
@@ -863,7 +863,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
         if (!IsTargetLosClear(this)) {
             return true;
         }
-        if (D_004CD104 > startTime + 1000) {
+        if (m_snTimeInMilliseconds > startTime + 1000) {
             return true;
         }
         FUN_0037c478(0.6f, this);
@@ -878,14 +878,14 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
     case 12: // OBBE_12
         return CheckCamLosAndAway(this, 8.0f);
     case 13: // OBBE_13
-        return D_004CD104 > startTime + 5000;
+        return m_snTimeInMilliseconds > startTime + 5000;
     case 14: { // OBBE_14
         if (FUN_0024a2d0() != NULL) {
             if (!IsTargetLosClear(this)) {
                 return true;
             }
         }
-        if (D_004CD104 > startTime + 8000) {
+        if (m_snTimeInMilliseconds > startTime + 8000) {
             return true;
         }
         FUN_0037c478(0.6f, this);
@@ -977,7 +977,7 @@ bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
     case 28:
         return FUN_003868c0(&Cams[ActiveCam], 1) == 0;
     case 29: // OBBE_ONSTRING_HELI
-        return D_004CD104 > startTime + 5000;
+        return m_snTimeInMilliseconds > startTime + 5000;
     }
     return false;
 }
@@ -1110,7 +1110,7 @@ void CCamera::Process(void) {
     }
 
     if (m_uiTransitionState != 0) {
-        if (m_uiTimeTransitionStart + m_uiTransitionDuration < D_004CD104) {
+        if (m_uiTimeTransitionStart + m_uiTransitionDuration < m_snTimeInMilliseconds) {
             m_uiTransitionState = 0;
             m_vecDoingSpecialInterPolation = 0;
             m_bWaitForInterpolToFinish = 0;
@@ -1132,7 +1132,7 @@ void CCamera::Process(void) {
     }
 
     if (m_uiTransitionState != 0 && !lookLRBVehicle) {
-        u32 currentTime = D_004CD104 - m_uiTimeTransitionStart;
+        u32 currentTime = m_snTimeInMilliseconds - m_uiTimeTransitionStart;
         if (currentTime >= m_uiTransitionDuration) {
             currentTime = m_uiTransitionDuration;
         }
@@ -1326,7 +1326,7 @@ void CCamera::Process(void) {
     m_matrix.pos.y = CamSource.y;
     m_matrix.pos.z = CamSource.z;
 
-    f32 shakeStrength = m_fCamShakeForce - (f32)(D_004CD104 - m_uiCamShakeStart) * 0.00028f;
+    f32 shakeStrength = m_fCamShakeForce - (f32)(m_snTimeInMilliseconds - m_uiCamShakeStart) * 0.00028f;
     if (shakeStrength > 2.0f) {
         shakeStrength = 2.0f;
     }

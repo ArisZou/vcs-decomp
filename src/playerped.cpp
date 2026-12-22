@@ -77,7 +77,7 @@ extern "C" {
     extern s32 D_00489F80;
     extern u32 D_004CD124;
     extern f32 D_004CD110;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u8* D_00481960;
     extern u8 D_00520D60[];
     extern u8 D_006F44D0[];
@@ -2057,7 +2057,7 @@ void CPlayerPed::PlayerControlSniper(CPad* pad) {
     }
     s32 delay = (weaponType == 0x1F) ? 0x14D : 0x10A;
 
-    if (FUN_00286180(pad) != 0 && weapon->m_nTimer < D_004CD104 &&
+    if (FUN_00286180(pad) != 0 && weapon->m_nTimer < m_snTimeInMilliseconds &&
         FUN_002d0320(weapon) != 0) {
         CVectorPad firePos[3];
         firePos[0].x = m_matrix.at.x * 0.6f + m_matrix.pos.x;
@@ -2066,14 +2066,14 @@ void CPlayerPed::PlayerControlSniper(CPad* pad) {
         firePos[1] = firePos[0];
         firePos[2] = firePos[0];
         FUN_002c0f98(weapon, this, firePos);
-        m_nPadDownPressedInMilliseconds = D_004CD104;
+        m_nPadDownPressedInMilliseconds = m_snTimeInMilliseconds;
     } else {
-        u32 now = D_004CD104;
+        u32 now = m_snTimeInMilliseconds;
         u32 nextShot = (u32)((s32)m_nPadDownPressedInMilliseconds + delay);
         if (nextShot < now &&
             now - (u32)FUN_0030c984(D_004CD110 * 20.0f) < nextShot) {
             FUN_002fa458((f32)weapon->m_eWeaponType, 1.0f, D_00520D60, m_audioEntityId, 0x39);
-        } else if (FUN_00286180(pad) != 0 && weapon->m_nTimer < D_004CD104 &&
+        } else if (FUN_00286180(pad) != 0 && weapon->m_nTimer < m_snTimeInMilliseconds &&
                    FUN_002d0320(weapon) == 0) {
             FUN_002fa808(D_00520D60, 0x3B, 0);
         }
@@ -2112,7 +2112,7 @@ void CPlayerPed::PlayerControlM16(CPad* pad) {
         return;
     }
 
-    u32 now = D_004CD104;
+    u32 now = m_snTimeInMilliseconds;
     if (FUN_00286148(pad) != 0 && weapon->m_nTimer < now) {
         if (weapon->m_eWeaponState != 3) {
             CPedHostInfo* hostInfo = GetPedHostInfo();
@@ -2130,7 +2130,7 @@ void CPlayerPed::PlayerControlM16(CPad* pad) {
                     firePos[1] = firePos[0];
                     firePos[2] = firePos[0];
                     FUN_002c0f98(weapon, this, firePos);
-                    m_nPadDownPressedInMilliseconds = D_004CD104;
+                    m_nPadDownPressedInMilliseconds = m_snTimeInMilliseconds;
                     goto done;
                 }
             }
@@ -2138,7 +2138,7 @@ void CPlayerPed::PlayerControlM16(CPad* pad) {
         FUN_002fa808(D_00520D60, 0x3B, 0);
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
             FUN_00407120(weapon->m_eWeaponType));
-        weapon->m_nTimer = D_004CD104 + weaponInfo->m_nFiringRate;
+        weapon->m_nTimer = m_snTimeInMilliseconds + weaponInfo->m_nFiringRate;
     } else if (weapon->m_nTimer < now &&
                now - (u32)FUN_0030c984(D_004CD110 * 20.0f) < weapon->m_nTimer &&
                weapon->m_eWeaponState != 3) {

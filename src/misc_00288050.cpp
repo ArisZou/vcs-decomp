@@ -3,7 +3,7 @@
 #include "CCamera.h"
 
 extern "C" {
-    extern s32 D_0050DEF8[];
+    extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern CPool* D_00487A94;
     extern CPool* D_00487A98;
 
@@ -14,15 +14,15 @@ extern "C" {
 }
 
 extern "C" s32 FUN_00288050(void* script) {
-    FUN_00254b90(script, (u32*)((u8*)script + 0x10), 3, D_0050DEF8);
+    FUN_00254b90(script, (u32*)((u8*)script + 0x10), 3, ScriptParams);
 
-    if (D_0050DEF8[0] > 0) {
-        D_006F44D0.m_pTargetEntity = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    if (ScriptParams[0] > 0) {
+        D_006F44D0.m_pTargetEntity = FUN_00471788(D_00487A94, ScriptParams[0]);
     }
-    if (D_0050DEF8[1] > 0) {
-        D_006F44D0.m_pTargetEntity = FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    if (ScriptParams[1] > 0) {
+        D_006F44D0.m_pTargetEntity = FUN_004717d0(D_00487A98, ScriptParams[1]);
     }
-    if (D_0050DEF8[2] != 0) {
+    if (ScriptParams[2] != 0) {
         D_006F44D0.m_bTargetIsEntity = 1;
     } else {
         D_006F44D0.m_pTargetEntity = NULL;

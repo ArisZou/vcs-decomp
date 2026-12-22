@@ -51,7 +51,7 @@ extern "C" {
     extern u32* D_0048917C;
     extern u32 D_004FE7A8;
     extern u32* D_00489180;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD110;
     extern u32 D_004819E0;
     extern u32 D_004819E4;
@@ -85,7 +85,7 @@ extern "C" {
     void FUN_00130d58(s32 a0, s32 a1);
     void FUN_00130da8(void);
 
-    void FUN_00175198(s32 state, u32 val);
+    void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
     s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
     void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
     void FUN_002fc1f0(void);
@@ -126,7 +126,7 @@ void FUN_0012c370(void) {
 
 #ifdef NON_MATCHING
 void FUN_0012c3c8(CFallingGlassPane* pane) {
-    if (D_004CD104 >= pane->m_nTimer) {
+    if (m_snTimeInMilliseconds >= pane->m_nTimer) {
         if (pane->m_bCarGlass) {
             pane->m_matrix.pos.x += pane->m_vecMoveSpeed.x * D_004CD110 * 0.35f;
             pane->m_matrix.pos.y += pane->m_vecMoveSpeed.y * D_004CD110 * 0.35f;
@@ -198,16 +198,16 @@ void FUN_0012c898(void) {
     D_004DE23C = 384;
     D_004DE238 = 768;
     FUN_0019b118();
-    FUN_00175198(6, 0);
-    FUN_00175198(7, 2);
-    FUN_00175198(11, 1);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(11, 1);
     u32 col = (*(s32*)(D_00486838 + 0x32DC) << 16) | 0xFF000000U;
     col |= *(s32*)(D_00486838 + 0x32D8) << 8;
     col |= *(u32*)(D_00486838 + 0x32D4);
-    FUN_00175198(12, col);
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 2);
-    FUN_00175198(10, 1);
+    RwRenderStateSet(12, col);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(10, 1);
     FUN_0023e720(0);
     for (s32 i = 0; i < 45; i++) {
         if (D_004DC8B0[i].m_bActive) {
@@ -221,11 +221,11 @@ void FUN_0012c898(void) {
     FUN_0012ea80();
     FUN_0012eb20();
     FUN_0012ebd8();
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
-    FUN_00175198(11, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
+    RwRenderStateSet(11, 0);
     FUN_0023e720(1);
 }
 #else
@@ -265,7 +265,7 @@ void FUN_0012ca88(CFallingGlassPane* pane) {
     }
 
     u8 alpha = (u8)FUN_0012e940(&normal);
-    s32 dt = (s32)D_004CD104 - (s32)pane->m_nTimer;
+    s32 dt = (s32)m_snTimeInMilliseconds - (s32)pane->m_nTimer;
     if (dt < 0) dt = 0;
     if (dt > 500) dt = 500;
     u8 hiAlpha = (u8)(s32)((f32)alpha * (f32)dt * 0.002f);
@@ -458,9 +458,9 @@ void FUN_0012d420(f32 moveSpeed, s32 type, CVector* pos, CVector* up, CVector* r
                         f32 dx = pane->m_matrix.pos.x - center->x;
                         f32 dy = pane->m_matrix.pos.y - center->y;
                         f32 dz = pane->m_matrix.pos.z - center->z;
-                        pane->m_nTimer = FUN_0030c984((f32)D_004CD104 + __builtin_sqrtf(dx * dx + dy * dy + dz * dz) * 100.0f);
+                        pane->m_nTimer = FUN_0030c984((f32)m_snTimeInMilliseconds + __builtin_sqrtf(dx * dx + dy * dy + dz * dz) * 100.0f);
                     } else if (type == 0 || type == 2) {
-                        pane->m_nTimer = D_004CD104;
+                        pane->m_nTimer = m_snTimeInMilliseconds;
                     }
                     pane->m_fGroundZ = groundZ;
                     pane->m_bShattered = cracked;
@@ -655,9 +655,9 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012e940);
 #ifdef NON_MATCHING
 void FUN_0012ea80(void) {
     if (D_004DE22C != 0) {
-        FUN_00175198(8, 2);
-        FUN_00175198(9, 2);
-        FUN_00175198(1, *D_0048917C);
+        RwRenderStateSet(8, 2);
+        RwRenderStateSet(9, 2);
+        RwRenderStateSet(1, *D_0048917C);
         if (FUN_002fbfa8(D_00709650, D_004DE22C, 0, 1)) {
             FUN_002fc2e8(3, D_0070C650, D_004DE228);
             FUN_002fc1f0();
@@ -672,9 +672,9 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012ea80);
 
 void FUN_0012eb20(void) {
     if (D_004DE234 != 256) {
-        FUN_00175198(1, D_004FE7A8);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
+        RwRenderStateSet(1, D_004FE7A8);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
         if (FUN_002fbfa8(D_0070AE50, D_004DE234 - 256, 0, 1)) {
             FUN_002fc2e8(3, D_0070CA50, D_004DE230 - 512);
             FUN_002fc1f0();
@@ -686,9 +686,9 @@ void FUN_0012eb20(void) {
 
 void FUN_0012ebd8(void) {
     if (D_004DE23C != 384) {
-        FUN_00175198(1, *D_00489180);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
+        RwRenderStateSet(1, *D_00489180);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
         if (FUN_002fbfa8(D_0070BA50, D_004DE23C - 384, 0, 1)) {
             FUN_002fc2e8(3, D_0070CC50, D_004DE238 - 768);
             FUN_002fc1f0();
@@ -1026,7 +1026,7 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_001304f0);
 
 #ifdef NON_MATCHING
 void FUN_001305f8(f32 radius, CVectorPad* pos) {
-    if (D_004819E4 + 1000 > D_004CD104) {
+    if (D_004819E4 + 1000 > m_snTimeInMilliseconds) {
         return;
     }
 
@@ -1080,7 +1080,7 @@ void FUN_001305f8(f32 radius, CVectorPad* pos) {
             }
         }
         if (hit) {
-            D_004819E4 = D_004CD104;
+            D_004819E4 = m_snTimeInMilliseconds;
             if (!obj->m_bGlassBroken) {
                 FUN_00154c38(0x4F, &obj->m_matrix.pos, 0);
                 obj->m_bGlassBroken = 1;

@@ -571,7 +571,7 @@ extern "C" {
     extern u8 D_0072A590[];
     extern u8 D_00711E50[];
     extern tUsedObject D_0072A990[];
-    extern ScriptParam D_0050DEF8[];
+    extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
     extern s32 D_004CD10C;
     extern void** D_00486518;
     extern u8* D_0048741C;
@@ -863,8 +863,8 @@ extern "C" {
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (v0/v1 register & branch scheduling diff only)
     s32 FUN_0012baf8(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-        D_0050DEF8[0].i--;
+        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        ScriptParams[0].i--;
         s32 offset;
         FUN_00254b90(script, &script->m_nIp, 1, &offset);
         char* str;
@@ -884,9 +884,9 @@ extern "C" {
             } while (str[i] != '\0');
         }
         if (script->m_bIsMissionScript != 0) {
-            FUN_003cb9a0(D_0050DEF8[0].i, str, 6);
+            FUN_003cb9a0(ScriptParams[0].i, str, 6);
         } else {
-            FUN_003cb9a0(D_0050DEF8[0].i, str, 0x84);
+            FUN_003cb9a0(ScriptParams[0].i, str, 0x84);
         }
         return 0;
     }
@@ -898,8 +898,8 @@ extern "C" {
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (UpdateCompareFlag movn/beqz diff only)
     s32 FUN_0012bbe8(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-        s32 loaded = FUN_003cbad0(--D_0050DEF8[0].i);
+        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        s32 loaded = FUN_003cbad0(--ScriptParams[0].i);
         script->UpdateCompareFlag(loaded != 0);
         return 0;
     }
@@ -908,8 +908,8 @@ extern "C" {
 #endif
 
     s32 FUN_0012bcb0(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-        s32 model = D_0050DEF8[0].i;
+        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        s32 model = ScriptParams[0].i;
         if (model < 0) {
             model = D_0072A990[-model].index;
         }
@@ -945,7 +945,7 @@ extern "C" {
         if (model == 0x16A) {
             FUN_003cb900(0x16E, 0x16, script->m_abScriptName);
         }
-        D_0050DEF8[0].i = model;
+        ScriptParams[0].i = model;
         FUN_00254f70(script, &script->m_nIp, 1);
         return 0;
     }
@@ -954,8 +954,8 @@ extern "C" {
 #ifdef NON_MATCHING
     // COMMAND_HAS_MODEL_LOADED
     s32 FUN_0012be70(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-        s32 model = D_0050DEF8[0].i;
+        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        s32 model = ScriptParams[0].i;
         if (model < 0) {
             model = D_0072A990[-model].index;
         }
@@ -988,8 +988,8 @@ extern "C" {
     }
 
     s32 FUN_0012bff0(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-        s32 model = D_0050DEF8[0].i;
+        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        s32 model = ScriptParams[0].i;
         if (model < 0) {
             model = D_0072A990[-model].index;
         }
@@ -1005,8 +1005,8 @@ extern "C" {
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (v0 vs v1 register diff only)
     s32 FUN_0012c088(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-        s32 model = --D_0050DEF8[0].i;
+        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        s32 model = --ScriptParams[0].i;
         if (script->m_bIsMissionScript != 0) {
             FUN_003cbf60(model);
         } else {
@@ -1021,8 +1021,8 @@ extern "C" {
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (movn vs beqz/xori diff in UpdateCompareFlag only)
     s32 FUN_0012c0f8(CRunningScript* script) {
-        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-        s32 idx = D_0050DEF8[0].i;
+        FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+        s32 idx = ScriptParams[0].i;
         void* mi = (idx < D_004CD10C) ? D_00486518[idx] : NULL;
         script->UpdateCompareFlag(mi != NULL);
         return 0;

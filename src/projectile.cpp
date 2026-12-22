@@ -20,7 +20,7 @@ struct CProjectileInfo {
 extern CProjectileInfo D_004E3460[32];
 extern CObject* D_0072D358[32];
 extern u16* D_0048A040;
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_004CD110;
 extern u8 D_004CD180;
 extern CEntity* D_004CD184;
@@ -107,7 +107,7 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
     switch (weapon) {
     case 12:
     case 13: {
-        explosionTime = D_004CD104 + 0x834;
+        explosionTime = m_snTimeInMilliseconds + 0x834;
         f32 scale = (speed == 0.0f) ? 0.0f : (speed * 0.22f + 0.15f);
         if (entity != NULL && (entity->IsPed() || entity->m_nFlags1_3 == 7) &&
             (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f)) {
@@ -155,7 +155,7 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
         break;
     }
     case 16: {
-        explosionTime = D_004CD104 + 20000;
+        explosionTime = m_snTimeInMilliseconds + 20000;
         f32 scale = (speed == 0.0f) ? 0.0f : (speed * 0.22f + 0.15f);
         if (entity != NULL && (entity->IsPed() || entity->m_nFlags1_3 == 7) &&
             (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f)) {
@@ -174,7 +174,7 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
     }
     case 17: {
         f32 scale = speed * 0.22f + 0.15f;
-        explosionTime = D_004CD104 + 2000;
+        explosionTime = m_snTimeInMilliseconds + 2000;
         if (scale < 0.23f) {
             scale = 0.23f;
         }
@@ -198,7 +198,7 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
     }
     case 18: {
         f32 spd = 0.35f;
-        explosionTime = D_004CD104 + 2000;
+        explosionTime = m_snTimeInMilliseconds + 2000;
         if (entity == NULL) {
             placeable.m_matrix.SetRotateZ(0.0f);
             placeable.m_matrix.pos.x += pos->x;
@@ -284,7 +284,7 @@ u8 AddProjectileTowardTarget(f32 speed, CEntity* entity, s32 weapon, const CVect
 
     if (weapon == 18) {
         f32 spd = 0.35f;
-        explosionTime = D_004CD104 + 2000;
+        explosionTime = m_snTimeInMilliseconds + 2000;
         if (entity != NULL) {
             if (entity->m_nModelIndex == 0x113) {
                 CPhysical* phys = static_cast<CPhysical*>(entity);
@@ -523,7 +523,7 @@ void UpdateProjectiles(void) {
             continue;
         }
 
-        if (info->m_eWeaponType == 16 && info->m_nExplosionTime - 19500 < D_004CD104) {
+        if (info->m_eWeaponType == 16 && info->m_nExplosionTime - 19500 < m_snTimeInMilliseconds) {
             CVector vel;
             vel.x = 0.2f; vel.y = tearGasOffset; vel.z = 0.0f;
             FUN_001e9040(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
@@ -531,7 +531,7 @@ void UpdateProjectiles(void) {
             FUN_001e9040(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
             vel.x = tearGasOffset; vel.y = tearGasOffset; vel.z = 0.0f;
             FUN_001e9040(0, 0x17, &proj->m_matrix.pos, &vel, 0, 0.0f, 0, 0, 0);
-            if (D_004CD104 & 0x200) {
+            if (m_snTimeInMilliseconds & 0x200) {
                 FUN_00196cf0(proj->m_matrix.pos.x, proj->m_matrix.pos.y, proj->m_matrix.pos.z, 6.0f, info->m_pSource);
             }
         }
@@ -542,7 +542,7 @@ void UpdateProjectiles(void) {
             FUN_001e8e70(0.7f, 0, 0x49, &info->m_vecPos, &proj->m_matrix.pos, &zero, 0, 0, 0, 0);
         }
 
-        if (info->m_nExplosionTime < D_004CD104 && info->m_nExplosionTime != 0) {
+        if (info->m_nExplosionTime < m_snTimeInMilliseconds && info->m_nExplosionTime != 0) {
             if (info->m_eWeaponType != 13) {
                 RemoveProjectile(info, proj, 1);
             } else if (info->m_pSource != NULL && (info->m_pSource->m_nFlags1_3 == 3) && FUN_0020c310(info->m_pSource)) {

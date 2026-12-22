@@ -18,7 +18,7 @@ struct S_006EDEC0_2dd350 {
 };
 extern S_006EDEC0_2dd350 D_006EDEC0;
 extern u8 D_004CD128;
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 struct UnkPlayer2dd350 {
     u8 pad[0x160];
     s32 f160;
@@ -607,7 +607,7 @@ s32 FUN_002df730(void* param_1) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (delay-slot scheduling diff only)
 s32 FUN_002df768(void* param_1) {
-    u32 t = D_004CD104;
+    u32 t = m_snTimeInMilliseconds;
     u8* p = (u8*)FUN_0024a430();
     FUN_00109e80((f32)(t - *(u32*)(p + 0xCC4)), param_1);
     return 1;

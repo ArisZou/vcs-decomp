@@ -36,7 +36,7 @@ struct CPlaneFrame {
     f32 z;            // 0x48
 };
 
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u8 D_004CD128;
 extern u32 D_004CD150;
 extern s32 D_0048A980;
@@ -1950,7 +1950,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
     }
     m_nEntityStatus = 5;
     m_bFlag21 = 1;
-    m_nSetPieceExtendedRangeTime = D_004CD104;
+    m_nSetPieceExtendedRangeTime = m_snTimeInMilliseconds;
     FUN_003f4af8(&m_damageManager);
 
     if (m_nModelIndex != -0x3D8) {

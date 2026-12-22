@@ -10,7 +10,7 @@
 extern "C" {
     extern void* D_00490F10;
     extern s32 D_004CD10C;
-    extern s32 D_004CD104;
+    extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern void** D_00486518;
     extern void* D_0048F048;
 
@@ -300,7 +300,7 @@ CBike* CBike::Construct(s32 modelIndex, u8 createdBy) {
 
     AutoPilot.m_nCarMission = MISSION_NONE;
     AutoPilot.m_nTempAction = 0;
-    AutoPilot.m_nAntiReverseTimer = D_004CD104;
+    AutoPilot.m_nAntiReverseTimer = m_snTimeInMilliseconds;
     AutoPilot.m_nFlags &= ~0x40000ULL;
     m_nFlags = (m_nFlags & ~0x121F0ULL) | 0x10020ULL;
     m_nFlags260 &= ~0x000F000000000000ULL;
@@ -3354,7 +3354,7 @@ void CVehicle_ChooseVehicleColour(CBike* bike) {
 #else
 extern "C" void FUN_00343f30(CBike* self) {
     void* mi = (self->m_nModelIndex < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
-    *(s32*)((u8*)self + 0x288) = D_004CD104 + 3000;
+    *(s32*)((u8*)self + 0x288) = m_snTimeInMilliseconds + 3000;
     FUN_00395190(mi, (u8*)self + 0x224, (u8*)self + 0x228);
     FUN_003c3e58(self);
 }

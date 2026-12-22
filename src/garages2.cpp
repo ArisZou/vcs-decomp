@@ -42,10 +42,10 @@ static inline void UpdateCompareFlag(u8* script, bool flag) {
 #define REG_DMAC_CTRL (*(volatile u32*)0x1000E000)
 #define REG_DMAC_STAT (*(volatile u32*)0x1000E010)
 
-#define PARAM_I(n) (D_0050DEF8[n])
-#define PARAM_U(n) (*(u32*)&D_0050DEF8[n])
-#define PARAM_F(n) (*(f32*)&D_0050DEF8[n])
-#define CollectParameters(script, count) FUN_00254b90(script, (u32*)((u8*)(script) + 0x10), count, D_0050DEF8)
+#define PARAM_I(n) (ScriptParams[n])
+#define PARAM_U(n) (*(u32*)&ScriptParams[n])
+#define PARAM_F(n) (*(f32*)&ScriptParams[n])
+#define CollectParameters(script, count) FUN_00254b90(script, (u32*)((u8*)(script) + 0x10), count, ScriptParams)
 #define StoreParameters(script, count) FUN_00254f70(script, (u32*)((u8*)(script) + 0x10), count)
 #define GetPed(h) ((u8*)FUN_00471788(D_00487A94, h))
 #define GetVehicle(h) ((u8*)FUN_004717d0(D_00487A98, h))
@@ -77,7 +77,7 @@ extern "C" {
     extern u8 D_00491EB8[];
     extern const char D_004C7C60[];
     extern const char D_004C7CA0[];
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_004CD10C;
     extern u8 D_004CD128;
     extern f32 D_004CD14C;
@@ -88,7 +88,7 @@ extern "C" {
     extern u8 D_004E4910[];
     extern s32 D_004FE70C;
     extern u8 D_0050C970[];
-    extern s32 D_0050DEF8[16];
+    extern s32 ScriptParams[16] __asm__("D_0050DEF8");
     extern u8 D_00520F90[];
     extern u64* D_00520FA8;
     extern s32 D_00672F40;
@@ -115,7 +115,7 @@ extern "C" {
     void FUN_0010d138(void*, s32);
     s32 FUN_0010d458(void*);
     void FUN_00174a90(void*, s32);
-    void FUN_00175198(s32, s32);
+    void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00178750(s32);
     s32 FUN_001787e8(s32, s32);
     void FUN_0017a2b0(void*, s32, s32, s32, s32, s32, void*, void*);
@@ -1130,11 +1130,11 @@ void CPointLights_RenderFogEffect(void) {
         return;
     }
 
-    FUN_00175198(6, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 2);
-    FUN_00175198(1, D_004FE70C);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(1, D_004FE70C);
 
     if (D_004CD340 > 0) {
         s16 i = 0;
@@ -1195,7 +1195,7 @@ void CPointLights_RenderFogEffect(void) {
                                                     f32 spriteH;
                                                     if (FUN_0039fc48(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
                                                         f32 size = D_0048A5D8[(randBits & 0xF) >> 1];
-                                                        f32 rotation = static_cast<f32>(D_004CD104 & 0x1FFF) * 0.0007666016f;
+                                                        f32 rotation = static_cast<f32>(m_snTimeInMilliseconds & 0x1FFF) * 0.0007666016f;
                                                         FUN_003a07d8(screenCoors[0], screenCoors[1], screenCoors[2],
                                                                      size * spriteW, size * spriteH, 1.0f / screenCoors[2],
                                                                      rotation,
@@ -1256,7 +1256,7 @@ void CPointLights_RenderFogEffect(void) {
                                                 f32 spriteH;
                                                 if (FUN_0039fc48(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
                                                     f32 size = D_0048A5D8[(randBits & 0xF) >> 1];
-                                                    f32 rotation = static_cast<f32>(D_004CD104 & 0x3FFF) * 0.0003833008f;
+                                                    f32 rotation = static_cast<f32>(m_snTimeInMilliseconds & 0x3FFF) * 0.0003833008f;
                                                     FUN_003a07d8(screenCoors[0], screenCoors[1], screenCoors[2],
                                                                  size * spriteW, size * spriteH, 1.0f / screenCoors[2],
                                                                  rotation,

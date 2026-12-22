@@ -123,7 +123,7 @@ extern "C" {
     extern u32 D_004AD298[];
     extern u32 D_004AD300[];
     extern s32 D_004CD030;
-    extern s32 D_004CD104;
+    extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_004CD10C;
     extern f32 D_004CD110;
     extern s32 D_004CD118;
@@ -148,7 +148,7 @@ extern "C" {
     extern s32 D_00505BC0;
     extern s32 D_00505BC4;
     extern u32 D_00505C00[];
-    extern s32 D_0050DEF8;
+    extern s32 ScriptParams __asm__("D_0050DEF8");
     extern s32 D_0050DEFC;
     extern s32 D_0050DF00;
     extern s32 D_0050DF04;
@@ -235,7 +235,7 @@ extern "C" {
     void FUN_00167650(...);
     u64 FUN_001676c8(...);
     void FUN_00174a90(...);
-    u64 FUN_00175198(...);
+    u64 RwRenderStateSet(...) __asm__("FUN_00175198");
     void FUN_00175338(...);
     void FUN_00178648(...);
     void FUN_00178750(...);
@@ -1282,7 +1282,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00216560);
 #ifdef NON_MATCHING
 u32 UpdatePedDriveByBurstTimer(TaskPed* ped) {
   if (ped->driveByFireTimer != 0) {
-    if (ped->driveByFireTimer < D_004CD104) {
+    if (ped->driveByFireTimer < m_snTimeInMilliseconds) {
       FUN_00203a98((u64)ped, 500);
       ped->driveByFireTimer = 0;
     }
@@ -1300,7 +1300,7 @@ u32 UpdatePedDriveByBurstTimer(TaskPed* ped) {
     return 0;
   }
 
-  if (D_004CD104 <= ped->driveByWaitTimer) {
+  if (m_snTimeInMilliseconds <= ped->driveByWaitTimer) {
     return 0;
   }
 
@@ -3504,7 +3504,7 @@ u64 ScriptCmdReadAndDispatch6(u64 script) {
     s32 arg4;
     s32 arg5;
   };
-  ScriptDispatchParams* params = (ScriptDispatchParams*)&D_0050DEF8;
+  ScriptDispatchParams* params = (ScriptDispatchParams*)&ScriptParams;
   FUN_00254b90(script, script + 0x10, 6, (u64)params);
   FUN_00256588(params->x, params->y, params->z, params->w, params->arg4, params->arg5, script);
   return 0;
@@ -3515,7 +3515,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021af58);
 #ifdef NON_MATCHING
 u64 ScriptCmdCollect4Params(s32 script)
 {
-  FUN_00254b90(script, script + 0x10, 4, (u64)&D_0050DEF8);
+  FUN_00254b90(script, script + 0x10, 4, (u64)&ScriptParams);
   return 0;
 }
 #else
@@ -3524,11 +3524,11 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021afc8);
 #ifdef NON_MATCHING
 u64 ScriptCmdCollect2AndDispatch(u64 script)
 {
-  FUN_00254b90(script, (s32)script + 0x10, 2, (u64)&D_0050DEF8);
+  FUN_00254b90(script, (s32)script + 0x10, 2, (u64)&ScriptParams);
   if (D_0048F4F8 == 0) {
     FUN_00471458(0);
   }
-  FUN_0023d570(D_0048F4F8, D_0050DEF8, D_0050DEFC);
+  FUN_0023d570(D_0048F4F8, ScriptParams, D_0050DEFC);
   return 0;
 }
 #else
@@ -3606,7 +3606,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", func_0021B1F8);
 u64 ScriptCmdSetPairFromParams(u64 script)
 {
   FUN_00254b90(script, (s32)script + 0x10, 2, 0x50def8);
-  D_004CD330 = D_0050DEF8;
+  D_004CD330 = ScriptParams;
   D_004CD334 = D_0050DEFC;
   return 0;
 }
@@ -3644,7 +3644,7 @@ u64 ScriptCmdCheckIntParamAndUpdateCond(u64 script)
 {
   ScriptCondState* state = (ScriptCondState*)script;
   FUN_00254b90(script, (s32)script + 0x10, 1, 0x50def8);
-  bool cond = (D_004CD118 == D_0050DEF8);
+  bool cond = (D_004CD118 == ScriptParams);
   if (state->notFlag != 0) {
     cond = !cond;
   }
@@ -3684,13 +3684,13 @@ u64 ScriptCmdDrawLightBeam(u64 script)
   u32 skipLineOfSight = ((s32)D_0050DF28 >> 1) & 1;
 
   f32 startPos[4];
-  startPos[0] = D_0050DEF8;
+  startPos[0] = ScriptParams;
   startPos[1] = D_0050DEFC;
   startPos[2] = D_0050DF00;
   startPos[3] = 0.0f;
 
   f32 dir[4];
-  dir[0] = D_0050DF04 - D_0050DEF8;
+  dir[0] = D_0050DF04 - ScriptParams;
   dir[1] = D_0050DF08 - D_0050DEFC;
   dir[2] = D_0050DF0C - D_0050DF00;
 
@@ -3778,7 +3778,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b7a0);
 u64 ScriptCmdDispatchManager2Params(u64 script)
 {
   FUN_00254b90(script, (s32)script + 0x10, 2, 0x50def8);
-  u32 arg0 = D_0050DEF8;
+  u32 arg0 = ScriptParams;
   u32 arg1 = D_0050DEFC;
   if (D_0048F4F8 == 0) {
     FUN_00471458();
@@ -3794,7 +3794,7 @@ u64 ScriptCmdQueryManagerHandle(u64 script)
 {
   s32 paramAddr = (s32)script + 0x10;
   FUN_00254b90(script, paramAddr, 1, 0x50def8);
-  u32 arg = D_0050DEF8;
+  u32 arg = ScriptParams;
   if (D_0048F4F8 == 0) {
     FUN_00471458();
   }
@@ -3802,7 +3802,7 @@ u64 ScriptCmdQueryManagerHandle(u64 script)
   if ((s64)result >= 0) {
     result |= 0x1000000;
   }
-  D_0050DEF8 = (u32)result;
+  ScriptParams = (u32)result;
   FUN_00254f70(script, paramAddr, 1);
   return 0;
 }
@@ -3814,14 +3814,14 @@ u64 ScriptCmdQueryManagerValue(u64 script)
 {
   s32 paramAddr = (s32)script + 0x10;
   FUN_00254b90(script, paramAddr, 1, 0x50def8);
-  u32 handle = D_0050DEF8;
+  u32 handle = ScriptParams;
   if (D_0048F4F8 == 0) {
     FUN_00471458();
   }
   u8 posOut[16];
   u32 valueOut[4];
   FUN_0023d1f0(D_0048F4F8, handle, posOut, valueOut);
-  D_0050DEF8 = valueOut[0];
+  ScriptParams = valueOut[0];
   FUN_00254f70(script, paramAddr, 1);
   return 0;
 }
@@ -3833,14 +3833,14 @@ u64 ScriptCmdQueryManagerVector(u64 script)
 {
   s32 paramAddr = (s32)script + 0x10;
   FUN_00254b90(script, paramAddr, 1, 0x50def8);
-  u32 handle = D_0050DEF8;
+  u32 handle = ScriptParams;
   if (D_0048F4F8 == 0) {
     FUN_00471458();
   }
   u32 vecOut[3];
   u8 valueOut[16];
   FUN_0023d1f0(D_0048F4F8, handle, vecOut, valueOut);
-  D_0050DEF8 = vecOut[0];
+  ScriptParams = vecOut[0];
   D_0050DEFC = vecOut[1];
   D_0050DF00 = vecOut[2];
   FUN_00254f70(script, paramAddr, 3);
@@ -3853,7 +3853,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021b9b8);
 u64 ScriptCmdSetFloatFlagFromParam(s32 script)
 {
   FUN_00254b90(script, script + 0x10, 1, 0x50def8);
-  if (D_0050DEF8 == 0) {
+  if (ScriptParams == 0) {
     D_00486520 = 0xbf800000;
   } else {
     D_00486520 = 0;
@@ -3867,7 +3867,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ba78);
 u64 ScriptCmdSetBoolFlagFromParam(s32 script)
 {
   FUN_00254b90(script, script + 0x10, 1, 0x50def8);
-  D_0048A9C0 = (u32)(D_0050DEF8 != 0);
+  D_0048A9C0 = (u32)(ScriptParams != 0);
   return 0;
 }
 #else
@@ -3880,11 +3880,11 @@ u64 ScriptCmdRegisterCorona(s32 script)
 
   FUN_00254b90(script, script + 0x10, 8, 0x50def8);
   f32 radius = D_0050DF14;
-  pos[0] = D_0050DEF8;
+  pos[0] = ScriptParams;
   pos[1] = D_0050DEFC;
   pos[2] = D_0050DF00;
   s32 scriptOffset = *(s32 *)(script + 0x10);
-  s32 idX = FUN_0030c984(D_0050DEF8);
+  s32 idX = FUN_0030c984(ScriptParams);
   u32 coronaType = D_0050DF10;
   s32 idY = FUN_0030c984(pos[1]);
   u32 colorG = D_0050DF08;
@@ -3910,10 +3910,10 @@ u64 ScriptCmdRegisterProjectedCorona(s32 script)
 
   FUN_00254b90(script, script + 0x10, 9, 0x50def8);
   f32 radius = D_0050DF14;
-  startPos[0] = D_0050DEF8;
+  startPos[0] = ScriptParams;
   startPos[1] = D_0050DEFC;
   startPos[2] = D_0050DF00;
-  endPos[0] = D_0050DF04 - D_0050DEF8;
+  endPos[0] = D_0050DF04 - ScriptParams;
   endPos[1] = D_0050DF08 - D_0050DEFC;
   endPos[2] = D_0050DF0C - D_0050DF00;
   f32 lenSq = endPos[0] * endPos[0] + endPos[1] * endPos[1] + endPos[2] * endPos[2];
@@ -3960,7 +3960,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021bc50);
 u64 ScriptCmdSetByteFlagFromParam(s32 script)
 {
   FUN_00254b90(script, script + 0x10, 1, 0x50def8);
-  D_004CD2DC = (u8)D_0050DEF8;
+  D_004CD2DC = (u8)ScriptParams;
   return 0;
 }
 #else
@@ -4421,7 +4421,7 @@ void InitTaskGraphicsAndBuffers(u64 unused0, u64 unused1)
     FinishTaskDisplaySetup(1);
     u64 ctx = FUN_00471400();
     FUN_003b8320(ctx);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(9, 6);
     ctx = FUN_00471400();
     FUN_003b7c80(ctx, forceInit);
     D_0048A66C = 0;
@@ -4512,8 +4512,8 @@ u32 SetupTaskCameraAndFade(u16 fadeR1, u16 fadeG1, u16 fadeB1, u16 fadeR2, u16 f
   }
 
   FUN_003814a0(0x6f44d0);
-  FUN_00175198(1, D_004874C8);
-  FUN_00175198(7, 2);
+  RwRenderStateSet(1, D_004874C8);
+  RwRenderStateSet(7, 2);
   FUN_0018ddc0(fadeR1, fadeG1, fadeB1, fadeR2, fadeG2, fadeB2, fadeAlpha);
   return 1;
 }
@@ -5081,18 +5081,18 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
         uStack_78 = 0x3f800000;
       }
       FUN_003287d8(auStack_70,0xff,0xff,0xff,0xff);
-      FUN_00175198(2,1);
+      RwRenderStateSet(2,1);
       uStack_78 = 0;
       uStack_80 = 0;
       uVar6 = FUN_002fa128();
       iVar3 = FUN_00370b60();
       FUN_002fa118(iVar3 << 0xb);
       FUN_002f9ce8();
-      FUN_00175198(6,0);
-      FUN_00175198(4,0);
+      RwRenderStateSet(6,0);
+      RwRenderStateSet(4,0);
       FUN_003dff20(uVar4,&uStack_80,auStack_70);
-      FUN_00175198(6,1);
-      FUN_00175198(4,1);
+      RwRenderStateSet(6,1);
+      RwRenderStateSet(4,1);
       FUN_002fa118(uVar6);
       FUN_002bf1d8(0,0,640.0f,448.0f,&uStack_60);
       uStack_80 = uStack_60;
@@ -5580,11 +5580,11 @@ void FUN_0021f348(u64 _a0, u64 _a1)
   u8 auStack_70 [16];
   u8 auStack_60 [16];
   
-  FUN_00175198(4,0);
-  FUN_00175198(6,0);
-  FUN_00175198(10,1);
-  FUN_00175198(8,5);
-  FUN_00175198(9,6);
+  RwRenderStateSet(4,0);
+  RwRenderStateSet(6,0);
+  RwRenderStateSet(10,1);
+  RwRenderStateSet(8,5);
+  RwRenderStateSet(9,6);
   if (D_00481CD4 != 0) {
     FUN_001676c8();
   }
@@ -6195,7 +6195,7 @@ LAB_0022029c:
   else {
     lVar4 = FUN_002cea70(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574);
     if (lVar4 == 0) {
-      *(u32 *)(param_1 + 0x6e4) = D_004CD104;
+      *(u32 *)(param_1 + 0x6e4) = m_snTimeInMilliseconds;
       return;
     }
     iVar2 = *(s32 *)(param_1 + 0x8cc);
@@ -9405,7 +9405,7 @@ u32 FUN_00225c20(s32 param_1, u32 param_2, u32 * param_3, u32 param_4, s64 param
         puVar5[5] = 0;
       }
       else {
-        puVar5[5] = D_004CD104 + 20000;
+        puVar5[5] = m_snTimeInMilliseconds + 20000;
       }
       uVar6 = 1;
       iVar2 = 0x10;
@@ -9571,7 +9571,7 @@ void FUN_00226060(u64 param_1)
   if (0.0f < D_004CD110) {
     fVar5 = (f32)FUN_0044aa28(0.85f);
     piVar2 = (s32 *)param_1;
-    if ((piVar2[2] == 0) && ((u32)piVar2[5] < D_004CD104)) {
+    if ((piVar2[2] == 0) && ((u32)piVar2[5] < m_snTimeInMilliseconds)) {
       piVar2[0x8a] = (s32)((f32)piVar2[0x8a] - D_004CD110 * 0.0015f);
       fVar6 = D_004CD110 * (f32)piVar2[0x8a];
       fVar4 = D_004CD110 * (f32)piVar2[0x89];
@@ -10177,10 +10177,10 @@ void FUN_00227348(s32 param_1)
       puVar1[2] = uVar5;
       puVar1 = puVar1 + 6;
     } while (-1 < iVar3);
-    FUN_00175198(10,1);
-    FUN_00175198(8,5);
-    FUN_00175198(9,6);
-    FUN_00175198(1,0);
+    RwRenderStateSet(10,1);
+    RwRenderStateSet(8,5);
+    RwRenderStateSet(9,6);
+    RwRenderStateSet(1,0);
     lVar2 = FUN_002fbfa8(0x709650,0x20,0,0x18);
     if (lVar2 != 0) {
       FUN_002fc2e8(2,0x486ed0,0x3e);

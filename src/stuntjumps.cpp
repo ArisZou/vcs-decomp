@@ -177,7 +177,7 @@ extern "C" {
     extern const char D_004B03F0[];
     extern const char D_004B0418[];
     extern u8 D_004CD030[];
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_004CD11C;
     extern u8 D_004CD128;
     extern u8 D_004CD148;
@@ -186,7 +186,7 @@ extern "C" {
     extern u8 D_004CD428;
     extern f32 D_004CD42C;
     extern u8 D_004E4910[];
-    extern f32 D_0050DEF8[];
+    extern f32 ScriptParams[] __asm__("D_0050DEF8");
     extern u32 D_0050DF04;
     extern f32 D_00510378;
     extern f32 D_0051037C;
@@ -268,7 +268,7 @@ extern "C" {
     void FUN_0011a690(f32, u32);
     void FUN_0011aec8(f32, f32, u32, f32*, f32*, void**);
     void* FUN_001337f0(void*, s16, s32, s32);
-    void FUN_00175198(s32, s32);
+    void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00175408(s32, s32, s32, s32);
     u32 FUN_00179188(const char*, const char*);
     void FUN_001791a8(u32, void*, s32);
@@ -836,8 +836,8 @@ void DrawMapBackground(void* self) {
     }
     *reinterpret_cast<u32*>(D_0048F548 + 0x1ae4) = *reinterpret_cast<u32*>(page + 0xf0);
 
-    FUN_00175198(7, 2);
-    FUN_00175198(2, 1);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(2, 1);
 
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
@@ -2091,7 +2091,7 @@ u32 FUN_0026f348(void) {
 void UpdateWaterWaves(void) __asm__("FUN_0026f358");
 void UpdateWaterWaves(void) {
     f32 waveStep = D_004CD42C * 0.0005f + 0.0006f;
-    f32 waveAngle = static_cast<f32>(D_004CD104 & 0xfff) * 0.0015339808f;
+    f32 waveAngle = static_cast<f32>(m_snTimeInMilliseconds & 0xfff) * 0.0015339808f;
     if (D_004CD2AC == 0 && D_004CD11C == 0) {
         D_00487548 += waveStep;
         D_0048754C += waveStep;
@@ -2149,10 +2149,10 @@ void RenderWater(void) {
         ((static_cast<u32>(static_cast<s32>(*reinterpret_cast<f32*>(timeCycle + 0x3358))) & 0xffU) << 16) |
         0xff000000U;
 
-    FUN_00175198(1, D_004874C8);
-    FUN_00175198(0xb, 1);
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 1);
+    RwRenderStateSet(1, D_004874C8);
+    RwRenderStateSet(0xb, 1);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 1);
 
     f32* camPos = reinterpret_cast<f32*>(D_006F44D0 + 0x30);
     f32 camX = camPos[0];
@@ -2284,7 +2284,7 @@ void RenderWater(void) {
         }
     }
 
-    FUN_00175198(1, D_004874C8);
+    RwRenderStateSet(1, D_004874C8);
     u32* meshTable = &D_004874B0;
     for (s32 level = 2; level < 4; level++) {
         u32 mesh = meshTable[level];
@@ -2305,8 +2305,8 @@ void RenderWater(void) {
     }
 
     FUN_002719f8(0);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
     FUN_0026fef8();
     FUN_0019b118();
 }
@@ -2395,8 +2395,8 @@ void UpdateWaterSeagulls(void) {
             D_005103B0[1] = 0;
         }
         if (AbsF(D_00510390[0] - camX) + AbsF(D_00510390[1] - camY) + AbsF(D_00510390[2] - camZ) <= 1.5f) {
-            if (5000 < static_cast<u32>(D_004CD104 - D_005103C4) && 1000 < static_cast<u32>(D_004CD104 - D_00487560)) {
-                D_00487560 = D_004CD104;
+            if (5000 < static_cast<u32>(m_snTimeInMilliseconds - D_005103C4) && 1000 < static_cast<u32>(m_snTimeInMilliseconds - D_00487560)) {
+                D_00487560 = m_snTimeInMilliseconds;
                 pos[0] = camX;
                 pos[1] = camY;
                 pos[2] = camZ;
@@ -2413,7 +2413,7 @@ void UpdateWaterSeagulls(void) {
             }
         } else {
             reinterpret_cast<u32*>(D_00510390)[3] = camW;
-            D_005103C4 = D_004CD104;
+            D_005103C4 = m_snTimeInMilliseconds;
             D_00510390[0] = camX;
             D_00510390[1] = camY;
             D_00510390[2] = camZ;
@@ -2462,9 +2462,9 @@ void UpdateWaterBoats(void) {
                   + AbsF(D_005103D0[1] - pos[1])
                   + AbsF(D_005103D0[2] - pos[2]);
     if (distMoved <= 1.5f) {
-        if (5000 < static_cast<u32>(D_004CD104 - D_00510404) &&
-            4000 < static_cast<u32>(D_004CD104 - D_00487564)) {
-            D_00487564 = D_004CD104;
+        if (5000 < static_cast<u32>(m_snTimeInMilliseconds - D_00510404) &&
+            4000 < static_cast<u32>(m_snTimeInMilliseconds - D_00487564)) {
+            D_00487564 = m_snTimeInMilliseconds;
             f32 dist = FUN_004080b8() * 300.0f + 450.0f;
             u32 angleIdx = FUN_00408058() & 0x3ff;
             pos[1] += dist * (D_0072D658[angleIdx] + D_0072E658[angleIdx]);
@@ -2479,7 +2479,7 @@ void UpdateWaterBoats(void) {
             }
         }
     } else {
-        D_00510404 = D_004CD104;
+        D_00510404 = m_snTimeInMilliseconds;
         D_005103D0[0] = pos[0];
         D_005103D0[1] = pos[1];
         D_005103D0[2] = pos[2];
@@ -2509,7 +2509,7 @@ void UpdateWaterParticles(void) {
     if (node != 0) {
         s32 endTime = node->endTime;
         while (true) {
-            u32 currentTime = D_004CD104;
+            u32 currentTime = m_snTimeInMilliseconds;
             if (static_cast<u32>(endTime - 32000) < currentTime &&
                 currentTime < static_cast<u32>(endTime - 22000)) {
                 u32 nextAlpha = node->alpha + 1;
@@ -2632,10 +2632,10 @@ void RenderTransparentWater(void) {
     D_0070CE54 = 0;
     D_0070CE50 = 0;
 
-    FUN_00175198(1, D_004874C8);
-    FUN_00175198(0xb, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(1, D_004874C8);
+    RwRenderStateSet(0xb, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
 
     f32 minXf = lookingPosX ? camX : (camX - viewDist);
     f32 maxXf = lookingNegX
@@ -2756,8 +2756,8 @@ void RenderTransparentWater(void) {
         }
     }
 
-    FUN_00175198(1, D_004874C8);
-    FUN_00175198(1, D_004874C8);
+    RwRenderStateSet(1, D_004874C8);
+    RwRenderStateSet(1, D_004874C8);
 
     for (s32 level = 0; level < 2; level++) {
         u32 mesh = waterMeshes[level];
@@ -2778,7 +2778,7 @@ void RenderTransparentWater(void) {
     }
 
     if (D_004CD428 != 0) {
-        FUN_00175198(1, D_004874C8);
+        RwRenderStateSet(1, D_004874C8);
         D_00729510[D_00488308 * 2 + 2] = 0x48;
         D_00729510[D_00488308 * 2] = 0x5c002;
         D_00488308++;
@@ -3700,14 +3700,14 @@ struct ScriptCoordArgs {
 u64 ScriptSetCoordWithGroundZ_1(ScriptCoordArgs* script) __asm__("FUN_00272c30");
 u64 ScriptSetCoordWithGroundZ_1(ScriptCoordArgs* script) {
     f32 pos[3];
-    FUN_00254b90(script, script->buffer, 4, D_0050DEF8);
-    pos[0] = D_0050DEF8[0];
-    if (D_0050DEF8[2] == -100.0f || D_0050DEF8[2] <= -250.0f) {
-        pos[2] = FUN_00196778(D_0050DEF8[0], D_0050DEF8[1]);
+    FUN_00254b90(script, script->buffer, 4, ScriptParams);
+    pos[0] = ScriptParams[0];
+    if (ScriptParams[2] == -100.0f || ScriptParams[2] <= -250.0f) {
+        pos[2] = FUN_00196778(ScriptParams[0], ScriptParams[1]);
     } else {
-        pos[2] = D_0050DEF8[2];
+        pos[2] = ScriptParams[2];
     }
-    pos[1] = D_0050DEF8[1];
+    pos[1] = ScriptParams[1];
     FUN_00370ef0(D_0050DF04, pos);
     return 0;
 }
@@ -3720,14 +3720,14 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272c30);
 u64 ScriptSetCoordWithGroundZ_2(ScriptCoordArgs* script) __asm__("FUN_00272cf0");
 u64 ScriptSetCoordWithGroundZ_2(ScriptCoordArgs* script) {
     f32 pos[3];
-    FUN_00254b90(script, script->buffer, 4, D_0050DEF8);
-    pos[0] = D_0050DEF8[0];
-    if (D_0050DEF8[2] == -100.0f || D_0050DEF8[2] <= -250.0f) {
-        pos[2] = FUN_00196778(D_0050DEF8[0], D_0050DEF8[1]);
+    FUN_00254b90(script, script->buffer, 4, ScriptParams);
+    pos[0] = ScriptParams[0];
+    if (ScriptParams[2] == -100.0f || ScriptParams[2] <= -250.0f) {
+        pos[2] = FUN_00196778(ScriptParams[0], ScriptParams[1]);
     } else {
-        pos[2] = D_0050DEF8[2];
+        pos[2] = ScriptParams[2];
     }
-    pos[1] = D_0050DEF8[1];
+    pos[1] = ScriptParams[1];
     FUN_00370f50(D_0050DF04, pos);
     return 0;
 }
@@ -3740,14 +3740,14 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272cf0);
 u64 ScriptSetCoordWithGroundZ_3(ScriptCoordArgs* script) __asm__("FUN_00272db0");
 u64 ScriptSetCoordWithGroundZ_3(ScriptCoordArgs* script) {
     f32 pos[3];
-    FUN_00254b90(script, script->buffer, 4, D_0050DEF8);
-    pos[0] = D_0050DEF8[0];
-    if (D_0050DEF8[2] == -100.0f || D_0050DEF8[2] <= -250.0f) {
-        pos[2] = FUN_00196778(D_0050DEF8[0], D_0050DEF8[1]);
+    FUN_00254b90(script, script->buffer, 4, ScriptParams);
+    pos[0] = ScriptParams[0];
+    if (ScriptParams[2] == -100.0f || ScriptParams[2] <= -250.0f) {
+        pos[2] = FUN_00196778(ScriptParams[0], ScriptParams[1]);
     } else {
-        pos[2] = D_0050DEF8[2];
+        pos[2] = ScriptParams[2];
     }
-    pos[1] = D_0050DEF8[1];
+    pos[1] = ScriptParams[1];
     FUN_00371730(D_0050DF04, pos);
     return 0;
 }
@@ -4829,7 +4829,7 @@ void SetPlayerActionState(u32 actionParam) {
     }
     players[static_cast<u32>(D_004CD128)].ped->statusFlags &= 0xfffff7ffffffffffULL;
     u32 playerIdx = D_004CD128;
-    players[playerIdx].actionTime = D_004CD104;
+    players[playerIdx].actionTime = m_snTimeInMilliseconds;
     players[playerIdx].actionActive = 1;
     players[playerIdx].actionParam = actionParam;
     players[playerIdx].actionPending = 1;

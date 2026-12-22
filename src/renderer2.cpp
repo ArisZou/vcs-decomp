@@ -66,10 +66,10 @@ extern s32 D_006F3CA8[];
 extern s32 D_00488838[];
 extern CVector D_006F3C70;
 extern CVector D_006F3C80;
-extern ScriptParam D_0050DEF8[];
+extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
 extern s32 D_004CD354;
 extern s32 D_004CD348;
-extern s32 D_004CD104;
+extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 D_0048A620;
 extern u8 D_006F3DA8;
 extern u8 D_006F3DB0;
@@ -259,12 +259,12 @@ extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, 
     D_004819E8++;
     if (D_004819E8 < 0x15) {
         if (D_004819E8 < 0xb) {
-            *(u32*)(obj + 0x1d0) = (u32)D_004CD104 + 20000;
+            *(u32*)(obj + 0x1d0) = (u32)m_snTimeInMilliseconds + 20000;
         } else {
-            *(u32*)(obj + 0x1d0) = FUN_0030c984((f32)(u32)D_004CD104 + 10000.0f);
+            *(u32*)(obj + 0x1d0) = FUN_0030c984((f32)(u32)m_snTimeInMilliseconds + 10000.0f);
         }
     } else {
-        *(u32*)(obj + 0x1d0) = FUN_0030c984((f32)(u32)D_004CD104 + 4000.0f);
+        *(u32*)(obj + 0x1d0) = FUN_0030c984((f32)(u32)m_snTimeInMilliseconds + 4000.0f);
     }
 
     FUN_003562c0(obj, param_5);
@@ -525,27 +525,27 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_00365CD8);
 
 extern "C" {
 u32 FUN_00365d20(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_00228750(D_0050DEF8[0].ub, D_0050DEF8[1].ub);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_00228750(ScriptParams[0].ub, ScriptParams[1].ub);
     return 0;
 }
 
 u32 FUN_00365d70(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    D_0050DEF8[0].i = FUN_002287a8(D_0050DEF8[0].ub, D_0050DEF8[1].ub);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    ScriptParams[0].i = FUN_002287a8(ScriptParams[0].ub, ScriptParams[1].ub);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00365de8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_003e4228(D_0050DEF8[0].h);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_003e4228(ScriptParams[0].h);
     return 0;
 }
 
 u32 FUN_00365e28(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_003e4238(D_0050DEF8[0].h);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_003e4238(ScriptParams[0].h);
     return 0;
 }
 }
@@ -587,7 +587,7 @@ u32 FUN_00365ee8(void) {
 
 extern "C" {
 u32 FUN_00365f08(CRunningScript* script) {
-    D_0050DEF8[0].i = D_004CD354;
+    ScriptParams[0].i = D_004CD354;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -597,12 +597,12 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00365f40(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0].i != 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0].i != 0) {
         D_0048A620 = 1;
     } else {
         D_0048A620 = 0;
-        D_004CD348 = D_004CD104;
+        D_004CD348 = m_snTimeInMilliseconds;
     }
     return 0;
 }
@@ -688,14 +688,14 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_003664F8);
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366678(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
     u8* obj = (u8*)FUN_00154b40(FUN_00154bb0(0x30));
-    *(f32*)(obj + 0x10) = D_0050DEF8[0].f;
-    *(f32*)(obj + 0x14) = D_0050DEF8[1].f;
-    *(f32*)(obj + 0x18) = D_0050DEF8[2].f;
-    *(s16*)(obj + 0x00) = D_0050DEF8[3].h;
+    *(f32*)(obj + 0x10) = ScriptParams[0].f;
+    *(f32*)(obj + 0x14) = ScriptParams[1].f;
+    *(f32*)(obj + 0x18) = ScriptParams[2].f;
+    *(s16*)(obj + 0x00) = ScriptParams[3].h;
     *(s32*)(obj + 0x20) = FUN_002fa6c8(D_00520D60, obj);
-    D_0050DEF8[0].i = FUN_004731f0(D_00487AB0, obj);
+    ScriptParams[0].i = FUN_004731f0(D_00487AB0, obj);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -707,8 +707,8 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366678);
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366748(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    void* obj = FUN_0047bf30(D_00487AB0, D_0050DEF8[0].i);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    void* obj = FUN_0047bf30(D_00487AB0, ScriptParams[0].i);
     if (obj != NULL) {
         FUN_002fa720(D_00520D60, *(s32*)((u8*)obj + 0x20));
         FUN_00154b68(obj, 3);
@@ -722,15 +722,15 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366748);
 
 extern "C" {
 u32 FUN_003667b0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
     FUN_002fa908(D_00520D60, 0);
-    FUN_002fa898(D_00520D60, (u8)(D_0050DEF8[0].ub + 0x6d), 0, 1);
+    FUN_002fa898(D_00520D60, (u8)(ScriptParams[0].ub + 0x6d), 0, 1);
     return 0;
 }
 
 u32 FUN_00366820(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    FUN_002fa7c0(D_0050DEF8[0].f, D_0050DEF8[1].f, D_0050DEF8[2].f, D_00520D60);
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    FUN_002fa7c0(ScriptParams[0].f, ScriptParams[1].f, ScriptParams[2].f, D_00520D60);
     return 0;
 }
 }
@@ -738,8 +738,8 @@ u32 FUN_00366820(CRunningScript* script) {
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366878(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u32 idx = D_0050DEF8[0].u;
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    u32 idx = ScriptParams[0].u;
     ScriptParam sp;
     FUN_00254b90(script, &script->m_nIp, 1, &sp);
     s32 p = 0;
@@ -770,8 +770,8 @@ u32 FUN_00366908(CRunningScript* script) {
     if (sp.i != 0) {
         p1 = D_0048741C + sp.i;
     }
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_002fa998(D_00520D60, D_0050DEF8[0].ub, buf, D_0050DEF8[1].i, p1);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_002fa998(D_00520D60, ScriptParams[0].ub, buf, ScriptParams[1].i, p1);
     return 0;
 }
 }
@@ -782,8 +782,8 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366908);
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_003669e0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    script->UpdateCompareFlag(FUN_002faab0(D_00520D60, D_0050DEF8[0].ub) == 1);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    script->UpdateCompareFlag(FUN_002faab0(D_00520D60, ScriptParams[0].ub) == 1);
     return 0;
 }
 }
@@ -793,8 +793,8 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003669e0);
 
 extern "C" {
 u32 FUN_00366ab0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_002fab50(D_00520D60, D_0050DEF8[0].ub, D_0050DEF8[1].i != 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_002fab50(D_00520D60, ScriptParams[0].ub, ScriptParams[1].i != 0);
     return 0;
 }
 }
@@ -802,8 +802,8 @@ u32 FUN_00366ab0(CRunningScript* script) {
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366b08(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    script->UpdateCompareFlag(FUN_002fabb0(D_00520D60, D_0050DEF8[0].ub) != 0);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    script->UpdateCompareFlag(FUN_002fabb0(D_00520D60, ScriptParams[0].ub) != 0);
     return 0;
 }
 }
@@ -813,8 +813,8 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366b08);
 
 extern "C" {
 u32 FUN_00366bd0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    FUN_002faae8(D_00520D60, D_0050DEF8[0].ub, D_0050DEF8[1].f, D_0050DEF8[2].f, D_0050DEF8[3].f);
+    FUN_00254b90(script, &script->m_nIp, 4, ScriptParams);
+    FUN_002faae8(D_00520D60, ScriptParams[0].ub, ScriptParams[1].f, ScriptParams[2].f, ScriptParams[3].f);
     return 0;
 }
 }
@@ -823,8 +823,8 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366c30(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    D_0050DEF8[0].i = FUN_002fab18(D_00520D60, D_0050DEF8[0].ub);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    ScriptParams[0].i = FUN_002fab18(D_00520D60, ScriptParams[0].ub);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -835,8 +835,8 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366c30);
 
 extern "C" {
 u32 FUN_00366ca0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_002fabe8(D_00520D60, D_0050DEF8[0].ub);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fabe8(D_00520D60, ScriptParams[0].ub);
     return 0;
 }
 }
@@ -845,8 +845,8 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366ce8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    D_006F4D40 = (D_0050DEF8[0].i == 0);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    D_006F4D40 = (ScriptParams[0].i == 0);
     return 0;
 }
 }
@@ -876,8 +876,8 @@ u32 func_00366DC8(void) {
 
 extern "C" {
 u32 FUN_00366dd0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_002fa870(D_00520D60, (u8)(D_0050DEF8[0].ub + '!'));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fa870(D_00520D60, (u8)(ScriptParams[0].ub + '!'));
     return 0;
 }
 }
@@ -886,8 +886,8 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" {
 u32 FUN_00366e20(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    script->UpdateCompareFlag(FUN_002fac88(D_00520D60, D_0050DEF8[0].ub) != 0);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    script->UpdateCompareFlag(FUN_002fac88(D_00520D60, ScriptParams[0].ub) != 0);
     return 0;
 }
 }
@@ -897,20 +897,20 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366e20);
 
 extern "C" {
 u32 FUN_00366ee8(CRunningScript* script) {
-    D_0050DEF8[0].i = FUN_002fa9f8(D_00520D60);
+    ScriptParams[0].i = FUN_002fa9f8(D_00520D60);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00366f30(CRunningScript* script) {
-    D_0050DEF8[0].i = FUN_002faa30(D_00520D60);
+    ScriptParams[0].i = FUN_002faa30(D_00520D60);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00366f78(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_002faa68(D_00520D60, D_0050DEF8[0].ub);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002faa68(D_00520D60, ScriptParams[0].ub);
     return 0;
 }
 }
@@ -920,11 +920,11 @@ __asm__(".balign 8\n");
 extern "C" {
 u32 FUN_00366fc0(CRunningScript* script) {
     CVector pos;
-    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
-    pos.x = D_0050DEF8[0].f;
-    pos.y = D_0050DEF8[1].f;
-    pos.z = D_0050DEF8[2].f;
-    FUN_0018c760(D_004E41E0, &pos, D_0050DEF8[3].i, D_0050DEF8[4].i);
+    FUN_00254b90(script, &script->m_nIp, 5, ScriptParams);
+    pos.x = ScriptParams[0].f;
+    pos.y = ScriptParams[1].f;
+    pos.z = ScriptParams[2].f;
+    FUN_0018c760(D_004E41E0, &pos, ScriptParams[3].i, ScriptParams[4].i);
     return 0;
 }
 }
@@ -935,10 +935,10 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366fc0);
 extern "C" {
 u32 FUN_00367030(CRunningScript* script) {
     CVector pos;
-    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
-    pos.x = D_0050DEF8[0].f;
-    pos.y = D_0050DEF8[1].f;
-    pos.z = D_0050DEF8[2].f;
+    FUN_00254b90(script, &script->m_nIp, 3, ScriptParams);
+    pos.x = ScriptParams[0].f;
+    pos.y = ScriptParams[1].f;
+    pos.z = ScriptParams[2].f;
     FUN_0018ca28(D_004E41E0, &pos);
     return 0;
 }
@@ -952,51 +952,51 @@ u32 func_00367098(void) {
 
 extern "C" {
 u32 FUN_003670a0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_002fad50(D_00520D60, D_0050DEF8[0].i);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fad50(D_00520D60, ScriptParams[0].i);
     return 0;
 }
 
 u32 FUN_003670e8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_002fad70(D_00520D60, D_0050DEF8[0].i);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fad70(D_00520D60, ScriptParams[0].i);
     return 0;
 }
 
 u32 FUN_00367130(CRunningScript* script) {
     s32 r = FUN_002fad90(D_00520D60);
-    D_0050DEF8[0].i = r;
-    D_0050DEF8[0].i = FUN_002fae60(D_00520D60, r);
+    ScriptParams[0].i = r;
+    ScriptParams[0].i = FUN_002fae60(D_00520D60, r);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_003671a0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_002fadb0(D_00520D60, D_0050DEF8[0].i, D_0050DEF8[1].i);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_002fadb0(D_00520D60, ScriptParams[0].i, ScriptParams[1].i);
     return 0;
 }
 
 u32 FUN_003671f8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    s32 r = FUN_002fadd0(D_00520D60, D_0050DEF8[0].i);
-    D_0050DEF8[0].i = r;
-    D_0050DEF8[0].i = FUN_002fae60(D_00520D60, r);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    s32 r = FUN_002fadd0(D_00520D60, ScriptParams[0].i);
+    ScriptParams[0].i = r;
+    ScriptParams[0].i = FUN_002fae60(D_00520D60, r);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 
 u32 FUN_00367288(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_002fadf0(D_00520D60, D_0050DEF8[0].i);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_002fadf0(D_00520D60, ScriptParams[0].i);
     return 0;
 }
 
 u32 FUN_003672d0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    s32 r = FUN_002fae30(D_00520D60, D_0050DEF8[1].i);
-    D_0050DEF8[1].i = r;
-    FUN_002fae10(D_00520D60, D_0050DEF8[0].i, r);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    s32 r = FUN_002fae30(D_00520D60, ScriptParams[1].i);
+    ScriptParams[1].i = r;
+    FUN_002fae10(D_00520D60, ScriptParams[0].i, r);
     return 0;
 }
 }

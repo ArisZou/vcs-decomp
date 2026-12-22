@@ -25,13 +25,13 @@ struct CPedAnimGroupTable {
 };
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD110;
     extern u8 D_004CD128;
     extern s32 D_0048A638;
     extern u32 D_0070F320[];
     extern void* D_00487A94;
-    extern ScriptParam D_0050DEF8[];
+    extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
     extern u8 D_00520D60[];
     extern u8 D_004CD3BB;
     extern u32 D_00488EB4;
@@ -393,7 +393,7 @@ void ResetGameForRestart(void) {
     }
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
-        D_004CD348 = D_004CD104;
+        D_004CD348 = m_snTimeInMilliseconds;
     }
     if (FUN_00255da8() != 0) {
         for (CRunningScript* s = D_004CD3C4; s != NULL; s = s->m_pNext) {
@@ -402,7 +402,7 @@ void ResetGameForRestart(void) {
             }
         }
     }
-    FUN_002fa8e8(D_00520D60, D_004CD104);
+    FUN_002fa8e8(D_00520D60, m_snTimeInMilliseconds);
     FUN_00289c20();
     D_006F44D0.m_Blur.m_imotionBlurAddAlpha = -1;
     D_00487A54 = 0;
@@ -435,12 +435,12 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bad28);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 ScriptSetPedStayInArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
-    f32 xMin = D_0050DEF8[1].f;
-    f32 yMin = D_0050DEF8[2].f;
-    f32 xMax = D_0050DEF8[3].f;
-    f32 yMax = D_0050DEF8[4].f;
+    FUN_00254b90(script, &script->m_nIp, 6, ScriptParams);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[0].i));
+    f32 xMin = ScriptParams[1].f;
+    f32 yMin = ScriptParams[2].f;
+    f32 xMax = ScriptParams[3].f;
+    f32 yMax = ScriptParams[4].f;
     if (xMax < xMin) {
         f32 tmp = xMin;
         xMin = xMax;
@@ -451,7 +451,7 @@ s32 ScriptSetPedStayInArea(CRunningScript* script) {
         yMin = yMax;
         yMax = tmp;
     }
-    ped->bMoveAreaFlag = (D_0050DEF8[5].i != 0);
+    ped->bMoveAreaFlag = (ScriptParams[5].i != 0);
     if (xMin == 0.0f && yMin == 0.0f && xMax == 0.0f && yMax == 0.0f) {
         ped->bStayInArea = false;
     } else {
@@ -470,8 +470,8 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003baf50);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (movn vs beqz/xori diff in UpdateCompareFlag only)
 s32 ScriptHasPedHitMoveArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[0].i));
     script->UpdateCompareFlag(ped != NULL && ped->bHitMoveArea != 0);
     return 0;
 }
@@ -482,8 +482,8 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb0b8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (beql/movn vs beqz/xori diff in UpdateCompareFlag only)
 s32 ScriptIsPedInStayArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[0].i));
     script->UpdateCompareFlag(ped != NULL && ped->bStayInArea != 0);
     return 0;
 }
@@ -494,8 +494,8 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb198);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 ScriptIsPedOutsideStayArea(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[0].i));
     bool outsideArea = false;
     if (ped != NULL && ped->bStayInArea != 0) {
         if (ped->m_fAreaMaxX < ped->m_matrix.pos.x ||
@@ -516,8 +516,8 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb280);
 extern "C" void SetObjectiveTimer(CPed* ped, s32 time) __asm__("FUN_003bb3d8");
 extern "C" void SetObjectiveTimer(CPed* ped, s32 time) {
     if (time != 0) {
-        if (ped->m_objectiveTimer < D_004CD104) {
-            ped->m_objectiveTimer = D_004CD104 + time;
+        if (ped->m_objectiveTimer < m_snTimeInMilliseconds) {
+            ped->m_objectiveTimer = m_snTimeInMilliseconds + time;
         }
     } else {
         ped->m_objectiveTimer = 0;
@@ -526,8 +526,8 @@ extern "C" void SetObjectiveTimer(CPed* ped, s32 time) {
 #else
 void FUN_003bb3d8(void* ped, s32 time) {
     if (time != 0) {
-        if (*(u32*)((u8*)ped + 0x6DC) < D_004CD104) {
-            *(u32*)((u8*)ped + 0x6DC) = D_004CD104 + time;
+        if (*(u32*)((u8*)ped + 0x6DC) < m_snTimeInMilliseconds) {
+            *(u32*)((u8*)ped + 0x6DC) = m_snTimeInMilliseconds + time;
             return;
         }
     } else {
@@ -718,7 +718,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
             if (m_pedInObjective == pEntity) {
                 return;
             }
-            if (D_004CD104 < m_nShootTimer && m_pedInObjective != NULL &&
+            if (m_snTimeInMilliseconds < m_nShootTimer && m_pedInObjective != NULL &&
                 FUN_002fce00(1.0471976f, this, m_pedInObjective) != 0) {
                 return;
             }
@@ -872,7 +872,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         if ((m_carInObjective->m_nFlags260 & 0x2000000000000ULL) != 0 && m_leaveCarTimer == 0) {
             for (s32 i = 0; i < m_carInObjective->m_nMaxPassengers; i++) {
                 if (FUN_003f3968(m_carInObjective, i) == this) {
-                    m_leaveCarTimer = D_004CD104 + 1200 * i;
+                    m_leaveCarTimer = m_snTimeInMilliseconds + 1200 * i;
                     break;
                 }
             }
@@ -897,7 +897,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         CVectorPad zero(0.0f, 0.0f, 0.0f);
         FUN_00218500(this, &zero);
         if (newObj == 0x1F) {
-            m_objectiveTimer = D_004CD104 + 10000;
+            m_objectiveTimer = m_snTimeInMilliseconds + 10000;
         } else if (m_objective == 0x11 && CharCreatedBy == 2 &&
                    (m_carInObjective->m_nEntityStatus == 13 ||
                     *reinterpret_cast<u16*>(FUN_002852a8(D_004CD128) + 0x96) != 0)) {
@@ -1338,7 +1338,7 @@ void CPed::ProcessObjective() {
             SetMoveState(1);
             break;
         }
-        if (m_objectiveTimer != 0 && m_objectiveTimer < D_004CD104) {
+        if (m_objectiveTimer != 0 && m_objectiveTimer < m_snTimeInMilliseconds) {
             BroadcastDeparture(GetPedAttractorManager(), this, m_attractor);
             m_objectiveTimer = 0;
         }
@@ -1360,7 +1360,7 @@ void CPed::ProcessObjective() {
         break;
 
     case 3:
-        if (m_leaveCarTimer < D_004CD104) {
+        if (m_leaveCarTimer < m_snTimeInMilliseconds) {
             if (IsInVehicle()) {
                 if (m_pMyVehicle != NULL) {
                     SetPedObjectiveWithTarget(this, 0x10, m_pMyVehicle);
@@ -1392,7 +1392,7 @@ void CPed::ProcessObjective() {
         if (2.0f * m_radiusToGuard < guardDiff.MagnitudeSqr()) {
             SetSeekToPos(m_radiusToGuard, this, &m_vecSpotToGuard);
         } else if (m_pedInObjective == NULL || m_pedInObjective->m_nPedState == 0x3A) {
-            if (m_lookTimer < D_004CD104) {
+            if (m_lookTimer < m_snTimeInMilliseconds) {
                 ScanForThreats();
                 u32 rnd = GetRandomNumber();
                 s32 delta = static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(rnd), 1000));
@@ -1620,7 +1620,7 @@ void CPed::ProcessObjective() {
         if (m_objective == 14) {
             stopDist = 1.0f;
         }
-        if (m_nPedStateTimer < D_004CD104) {
+        if (m_nPedStateTimer < m_snTimeInMilliseconds) {
             if (stopDist < dist) {
                 SetSeekToEntity(stopDist, this, m_pedInObjective);
                 if (dist < 5.0f) {
@@ -1669,8 +1669,8 @@ void CPed::ProcessObjective() {
                 if (m_objective == 14) {
                     CPedSay(this, 0x85);
                     CPedSay(m_pedInObjective, 0x7D);
-                    m_leaveCarTimer = D_004CD104 + 3000;
-                    m_pedInObjective->m_leaveCarTimer = D_004CD104 + 3000;
+                    m_leaveCarTimer = m_snTimeInMilliseconds + 3000;
+                    m_pedInObjective->m_leaveCarTimer = m_snTimeInMilliseconds + 3000;
                     SetPedObjective(this, 0x2F);
                     SetPedObjective(m_pedInObjective, 0x2F);
                     f32 dx = GetPosition().x - m_pedInObjective->GetPosition().x;
@@ -1717,7 +1717,7 @@ void CPed::ProcessObjective() {
         }
         // fall through
     case 16: {
-        if (m_leaveCarTimer < D_004CD104) {
+        if (m_leaveCarTimer < m_snTimeInMilliseconds) {
             bool bLeave = false;
             bool bClear = false;
             if (FindPlayerPed() == this) {
@@ -1797,7 +1797,7 @@ void CPed::ProcessObjective() {
                 break;
             }
         }
-        if (m_objectiveTimer != 0 && D_004CD104 < m_objectiveTimer) {
+        if (m_objectiveTimer != 0 && m_snTimeInMilliseconds < m_objectiveTimer) {
             goto enter_car_as_driver;
         }
         if (m_nPedState == 0x3D) {
@@ -1857,7 +1857,7 @@ void CPed::ProcessObjective() {
         if (m_carInObjective->m_nFlags1_3 == 7) {
             break;
         }
-        if (D_004CD104 < m_leaveCarTimer) {
+        if (m_snTimeInMilliseconds < m_leaveCarTimer) {
             SetMoveState(1);
             break;
         }
@@ -1979,7 +1979,7 @@ void CPed::ProcessObjective() {
             m_nPedFlags0 &= ~0x20000000000ULL;
             break;
         }
-        if (m_attackTimer < D_004CD104) {
+        if (m_attackTimer < m_snTimeInMilliseconds) {
             if (dist < range) {
                 CVectorPad rayStart;
                 rayStart.x = m_matrix.right.x * 0.5f + m_matrix.up.x * 0.0f + m_matrix.at.x * 0.6f + m_matrix.pos.x;
@@ -2081,7 +2081,7 @@ void CPed::ProcessObjective() {
     case 45:
     case 53: {
         if (m_objective != 23) {
-            if (m_objectiveTimer < D_004CD104) {
+            if (m_objectiveTimer < m_snTimeInMilliseconds) {
                 if (m_attractor == NULL) {
                     m_objectiveTimer = 0;
                     return;
@@ -2179,7 +2179,7 @@ void CPed::ProcessObjective() {
                         m_prevObjective = 0;
                         SetPedObjective(this, 1);
                         f32 waitT = m_attractor->GetHeadOfQueueWaitTime();
-                        m_objectiveTimer = FloatToInt(static_cast<f32>(D_004CD104) + waitT);
+                        m_objectiveTimer = FloatToInt(static_cast<f32>(m_snTimeInMilliseconds) + waitT);
                         return;
                     }
                     case 0x2D:
@@ -2201,7 +2201,7 @@ void CPed::ProcessObjective() {
             SetMoveState(1);
             return;
         }
-        if (m_nPedStateTimer < D_004CD104 || m_nPedState != 6) {
+        if (m_nPedStateTimer < m_snTimeInMilliseconds || m_nPedState != 6) {
             SetSeekPosition(this, &m_nextRoutePointPos);
             CVectorPad tmpPos;
             GetSeekPosition(&tmpPos, this);
@@ -2219,7 +2219,7 @@ void CPed::ProcessObjective() {
         }
         CVectorPad areaDiff = m_nextRoutePointPos - GetPosition();
         if (m_distanceToCountSeekDone * m_distanceToCountSeekDone < areaDiff.MagnitudeSqr()) {
-            if (m_nPedStateTimer >= D_004CD104 && m_nPedState == 6) {
+            if (m_nPedStateTimer >= m_snTimeInMilliseconds && m_nPedState == 6) {
                 break;
             }
             if ((m_nPedFlags0 & 0x40000000ULL) != 0) {
@@ -2267,7 +2267,7 @@ void CPed::ProcessObjective() {
             m_lookTimer = m_attackTimer;
             f32 dist = diffToTarget.Magnitude();
             if (dist < 20.0f) {
-                if (m_attackTimer < D_004CD104) {
+                if (m_attackTimer < m_snTimeInMilliseconds) {
                     if (m_nPedState == 7 || dist < 2.0f) {
                         SetAttack(this, m_pedInObjective);
                         s32 d = static_cast<s32>(GetRandomNumberInRange(static_cast<u64>(GetRandomNumber()), 1000));
@@ -2306,14 +2306,14 @@ void CPed::ProcessObjective() {
             if (IsPedInControl()) {
                 SetMyVehicle(NULL);
             }
-        } else if (D_004CD104 < m_objectiveTimer) {
+        } else if (m_snTimeInMilliseconds < m_objectiveTimer) {
             if (m_nPedState != 0x1C && m_nPedState != 9 && m_nPedState != 0x14) {
                 SetSeekCar(m_carInObjective, 0);
             }
         } else if (!IsInVehicle()) {
             SetPedObjective(this, 0);
             SetWanderPath(GetRandomNumber() & 7);
-            m_objectiveTimer = D_004CD104 + 10000;
+            m_objectiveTimer = m_snTimeInMilliseconds + 10000;
             if (IsPedInControl()) {
                 SetMyVehicle(NULL);
             }
@@ -2322,10 +2322,10 @@ void CPed::ProcessObjective() {
 
     case 32:
         if (!GetAnimAssociation(m_pRwObject, 15)) {
-            if (m_nWaitTimer < D_004CD104) {
+            if (m_nWaitTimer < m_snTimeInMilliseconds) {
                 CPedSay(this, 0x88);
                 BlendAnimation(4.0f, m_pRwObject, 0, 15);
-                m_nWaitTimer = D_004CD104 + 2000;
+                m_nWaitTimer = m_snTimeInMilliseconds + 2000;
             }
         }
         break;
@@ -2370,7 +2370,7 @@ void CPed::ProcessObjective() {
             RestorePreviousObjective();
             break;
         }
-        if (m_carJackTimer < D_004CD104) {
+        if (m_carJackTimer < m_snTimeInMilliseconds) {
             f32 bestDist = static_cast<f32>(D_004883AC) * 50.0f;
             CVectorPad myPos = GetPosition();
             CEntity* objects[6];
@@ -2395,7 +2395,7 @@ void CPed::ProcessObjective() {
                 RestorePreviousState();
             } else {
                 SetPedObjectiveWithTarget(this, 0x12, bestCar);
-                m_carJackTimer = D_004CD104 + 5000;
+                m_carJackTimer = m_snTimeInMilliseconds + 5000;
             }
         }
         break;
@@ -2485,7 +2485,7 @@ void CPed::ProcessObjective() {
     }
 
     case 38:
-        if (m_leaveCarTimer < D_004CD104 && IsInVehicle() && m_pMyVehicle != NULL) {
+        if (m_leaveCarTimer < m_snTimeInMilliseconds && IsInVehicle() && m_pMyVehicle != NULL) {
             if (m_nPedState != 0x3F && m_nPedState != 0x3C && m_nPedState != 0x35) {
                 if (m_pMyVehicle->m_vehType == 1) {
                     SetExitBoat(this, m_pMyVehicle);
@@ -2523,7 +2523,7 @@ void CPed::ProcessObjective() {
         break;
 
     case 47:
-        if (m_leaveCarTimer < D_004CD104 && !IsInVehicle()) {
+        if (m_leaveCarTimer < m_snTimeInMilliseconds && !IsInVehicle()) {
             m_leaveCarTimer = 0;
             m_objective = 0;
             SetWanderPath(static_cast<s8>(m_nPathDir));
@@ -2606,7 +2606,7 @@ void CPed::ProcessObjective() {
     }
 
     case 51:
-        if (m_pedInObjective == NULL || m_objectiveTimer < D_004CD104) {
+        if (m_pedInObjective == NULL || m_objectiveTimer < m_snTimeInMilliseconds) {
             m_nPedFlags0 |= 0x10000000000ULL;
         }
         break;
@@ -2703,7 +2703,7 @@ void CPed::ProcessObjective() {
     bool bObjectiveDone = (m_nPedFlags0 & 0x8000000000ULL) != 0;
     bool bTimedOut = false;
     if (!bObjectiveDone) {
-        if (m_objectiveTimer == 0 || m_objectiveTimer >= D_004CD104) {
+        if (m_objectiveTimer == 0 || m_objectiveTimer >= m_snTimeInMilliseconds) {
             return;
         }
         bObjectiveDone = true;
@@ -2719,7 +2719,7 @@ void CPed::ProcessObjective() {
             if (targetPed->m_nPedState != 0x3A && targetPed->m_nPedState != 0x39 &&
                 m_objectiveTimer != 0) {
                 bObjectiveDone = false;
-                m_objectiveTimer = D_004CD104 - 1;
+                m_objectiveTimer = m_snTimeInMilliseconds - 1;
                 SetObjectiveTimer(2000);
             }
         }
@@ -2730,8 +2730,8 @@ void CPed::ProcessObjective() {
     }
 
     RestorePreviousObjective();
-    if (m_objectiveTimer == 0 || D_004CD104 < m_objectiveTimer) {
-        m_objectiveTimer = D_004CD104 - 1;
+    if (m_objectiveTimer == 0 || m_snTimeInMilliseconds < m_objectiveTimer) {
+        m_objectiveTimer = m_snTimeInMilliseconds - 1;
     }
     if (bTimedOut) {
         m_nPedState = 1;
@@ -2824,7 +2824,7 @@ s32 CBulletInfo::AddBullet(CEntity* pSource, s32 type, const CVectorPad& vecPosi
     gaBulletInfo[i].m_nDamage = (s16)damage;
     gaBulletInfo[i].m_vecPosition = vecPosition;
     gaBulletInfo[i].m_vecSpeed = vecSpeed;
-    gaBulletInfo[i].m_fTimer = (f32)(s32)(D_004CD104 + BULLET_LIFETIME);
+    gaBulletInfo[i].m_fTimer = (f32)(s32)(m_snTimeInMilliseconds + BULLET_LIFETIME);
     gaBulletInfo[i].m_bInUse = 1;
     return 1;
 }
@@ -2851,7 +2851,7 @@ void CBulletInfo::Update() {
         if (!pBullet->m_bInUse) {
             continue;
         }
-        if (pBullet->m_fTimer < (f32)D_004CD104) {
+        if (pBullet->m_fTimer < (f32)m_snTimeInMilliseconds) {
             pBullet->m_bInUse = 0;
         }
 

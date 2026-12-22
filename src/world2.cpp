@@ -158,7 +158,7 @@ struct RwTexDictionary;
 
 extern "C" {
     /* External data */
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_004CD10C;
     extern f32 D_004CD110;
     extern s32 D_004CD124;
@@ -268,7 +268,7 @@ extern "C" {
     void FUN_00133258(void*, s16);
     void FUN_001337c8(void);
     void FUN_00174a90(void*, s32);
-    void FUN_00175198(s32, s32);
+    void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00177c98(void*);
     void FUN_0018ece8(CAnimBlendAssociation*, void (*)(void*, void*), void*);
     void FUN_002fd838(void*, void*);
@@ -1179,25 +1179,25 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b0f0);
 #endif
 #ifdef NON_MATCHING
 void Init2DRenderState(void) {
-    FUN_00175198(2, 0);
-    FUN_00175198(3, 1);
-    FUN_00175198(4, 1);
-    FUN_00175198(6, 1);
-    FUN_00175198(5, 2);
-    FUN_00175198(7, 2);
-    FUN_00175198(10, 0);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
-    FUN_00175198(0xE, 0);
-    FUN_00175198(0xB, 0);
+    RwRenderStateSet(2, 0);
+    RwRenderStateSet(3, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(5, 2);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
+    RwRenderStateSet(0xE, 0);
+    RwRenderStateSet(0xB, 0);
     if (gTimeCycle != NULL) {
         u32 colour = (gTimeCycle->m_nCurrentBelowHorizonGreyBlue << 16) |
                      0xFF000000U |
                      (gTimeCycle->m_nCurrentBelowHorizonGreyGreen << 8) |
                      gTimeCycle->m_nCurrentBelowHorizonGreyRed;
-        FUN_00175198(0xC, colour);
+        RwRenderStateSet(0xC, colour);
     }
-    FUN_00175198(0xD, 1);
+    RwRenderStateSet(0xD, 1);
     if (D_004E5B30 == 0) {
         FUN_004037e8(D_004E5B00);
         D_004E5B30 = 1;
@@ -1734,7 +1734,7 @@ CBoat* CBoat::Construct(s32 modelIndex, u8 createdBy) {
     m_fMovingRotation = 0.0f;
     m_fMovingSpeed = 0.0f;
     m_fSkimmerThingTimer = 0.0f;
-    m_nPoliceShoutTimer = D_004CD104;
+    m_nPoliceShoutTimer = m_snTimeInMilliseconds;
     m_vecUnk450.x = 0.0f;
     m_vecUnk450.y = 0.0f;
     m_vecUnk450.z = 0.0f;
@@ -2141,7 +2141,7 @@ void CBoat::Render() {
     extern s32 bWheelsOnlyCheat __asm__("D_0048A154");
     u32 modelInfo = (m_nModelIndex < D_004CD10C) ? D_00486518[m_nModelIndex] : 0;
     FUN_00395190(modelInfo, m_aColIndices1, m_aColIndices2);
-    m_nSetPieceExtendedRangeTime = static_cast<u32>(D_004CD104) + 3000;
+    m_nSetPieceExtendedRangeTime = static_cast<u32>(m_snTimeInMilliseconds) + 3000;
     if (bWheelsOnlyCheat == 0) {
         FUN_003c3e58(this);
     }
@@ -2152,7 +2152,7 @@ void FUN_0019ecc8(void* boat) {
     s16 modelIdx = *(s16*)(p + 0x56);
     u32 mi = (modelIdx < D_004CD10C) ? D_00486518[modelIdx] : 0;
     FUN_00395190(mi, p + 0x224, p + 0x228);
-    *(s32*)(p + 0x288) = (s32)D_004CD104 + 3000;
+    *(s32*)(p + 0x288) = (s32)m_snTimeInMilliseconds + 3000;
     if (D_0048A154 == 0) {
         FUN_003c3e58(boat);
     }
@@ -2408,8 +2408,8 @@ void CBoat::RenderWaterOutPolys() {
     KeepWaterOutVertices[3].u = 1.0f;
     KeepWaterOutVertices[3].v = 1.0f;
 
-    FUN_00175198(1, gpWaterRaster);
-    FUN_00175198(0xB, 0);
+    RwRenderStateSet(1, gpWaterRaster);
+    RwRenderStateSet(0xB, 0);
     if (bWheelsOnlyCheat == 0 &&
         FUN_002fbfa8(KeepWaterOutVertices, 4, (u32)m_pMatrix, 1) != 0) {
         FUN_002fc2e8(3, KeepWaterOutIndices, 6);
@@ -2446,7 +2446,7 @@ void CBoat::RenderWaterOutPolys() {
         }
     }
 
-    FUN_00175198(0xB, 1);
+    RwRenderStateSet(0xB, 1);
 }
 #else
 __asm__(".balign 8\n");
@@ -2565,7 +2565,7 @@ void CBoat::ProcessControlInputs(u8 padNum) {
 
         pad = CPad::GetPad(0);
         if (pad->GetCarGunFired() != 0 &&
-            static_cast<u32>(m_nGunFiringTime + 0x5A) < D_004CD104) {
+            static_cast<u32>(m_nGunFiringTime + 0x5A) < m_snTimeInMilliseconds) {
             CWeapon weapon;
             FUN_002c0ce8(&weapon, 0x1C, 5000);
 
@@ -2578,7 +2578,7 @@ void CBoat::ProcessControlInputs(u8 padNum) {
                 dir.y = 0.1f;
                 FUN_002c5ab0(0.025f, this, &pos, &dir);
                 FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x37);
-                m_nGunFiringTime = D_004CD104;
+                m_nGunFiringTime = m_snTimeInMilliseconds;
             }
         }
     }
@@ -2607,10 +2607,10 @@ void CBoat::ProcessControl() {
             playerVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT &&
             AutoPilot.m_nCarMission > 1 &&
             (AutoPilot.m_nCarMission < 6 || AutoPilot.m_nCarMission == 0x15) &&
-            m_nPoliceShoutTimer < D_004CD104) {
+            m_nPoliceShoutTimer < m_snTimeInMilliseconds) {
             FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x72);
             u32 random = FUN_00408058();
-            m_nPoliceShoutTimer = D_004CD104 + (random & 0xFFF) + 4500;
+            m_nPoliceShoutTimer = m_snTimeInMilliseconds + (random & 0xFFF) + 4500;
         }
     }
 
@@ -2949,8 +2949,8 @@ void CBoat::ProcessControl() {
                              moveImpulse * m_matrix.up.y,
                              moveImpulse * m_matrix.up.z, this);
                 if (m_fSkimmerThingTimer == 0.0f) {
-                    m_fSkimmerThingTimer = (f32)D_004CD104 + 300.0f;
-                } else if (m_fSkimmerThingTimer < (f32)D_004CD104) {
+                    m_fSkimmerThingTimer = (f32)m_snTimeInMilliseconds + 300.0f;
+                } else if (m_fSkimmerThingTimer < (f32)m_snTimeInMilliseconds) {
                     m_fSkimmerThingTimer = 0.0f;
                 }
             }
@@ -3714,7 +3714,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     smokeVel.pad = 0.0f;
     FUN_00228f38(0.0f, 7, &smokePos, &smokeVel, 0x4B, &color, 1);
 
-    u32 now = D_004CD104;
+    u32 now = m_snTimeInMilliseconds;
     u32 fireTime = now + 0x3C;
     u32 splashTime = now + 0x12C;
 
@@ -3737,7 +3737,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0xA5);
 
     u32 effectColor = 0;
-    if (fireTime != 0 && D_004CD104 >= fireTime) {
+    if (fireTime != 0 && m_snTimeInMilliseconds >= fireTime) {
         CVectorPad firePos = m_matrix.pos;
         f32 groundZ = 0.0f;
         if (FUN_0026ee50(firePos.x, firePos.y, firePos.z, &groundZ, 0) != 0) {
@@ -3758,7 +3758,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
         }
     }
 
-    if (splashTime != 0 && D_004CD104 >= splashTime) {
+    if (splashTime != 0 && m_snTimeInMilliseconds >= splashTime) {
         CVectorPad splashPos = m_matrix.pos;
         f32 waterZ = 0.0f;
         if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
@@ -3812,7 +3812,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     obj->m_fElasticity = 0.1f;
     obj->m_fPercentSubmerged = 10.0f * 0.008f / 0.75f;
     CObject::nNoTempObjects++;
-    obj->m_nEndOfLifeTime = D_004CD104 + 20000;
+    obj->m_nEndOfLifeTime = m_snTimeInMilliseconds + 20000;
 
     CVectorPad objSpeed = m_vecFrictionMoveSpeed;
     if (m_matrix.at.z > 0.0f) {

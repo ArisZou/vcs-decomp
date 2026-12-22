@@ -111,7 +111,7 @@ extern "C" {
     extern u32 D_006F4D14;
     extern u32 D_004E4AA0_tail;
 
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 
     s32 FUN_001ffa80(CEntity*);
     s32 FUN_003e69f0(CEntity*);
@@ -3089,7 +3089,7 @@ void CWorld_CallOffChaseForAreaSectorListVehicles(f32 x1, f32 y1, f32 x2, f32 y2
                 if (mission == MISSION_RAMPLAYER_FARAWAY || mission == MISSION_RAMPLAYER_CLOSE ||
                     mission == MISSION_BLOCKPLAYER_FARAWAY || mission == MISSION_BLOCKPLAYER_CLOSE) {
                     veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
-                    veh->AutoPilot.m_nTimeTempAction = D_004CD104 + 2000;
+                    veh->AutoPilot.m_nTimeTempAction = m_snTimeInMilliseconds + 2000;
                     CColModel* colModel = CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel();
                     bool hit = false;
                     for (s32 i = 0; i < (s32)colModel->m_nNumSpheres; i++) {

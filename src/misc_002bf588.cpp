@@ -3,7 +3,7 @@
 #include "ScriptParam.h"
 
 extern "C" {
-    extern ScriptParam D_0050DEF8[];
+    extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
     extern u8 D_0050DF80[];
     extern void* D_00487A98;
     extern u32 D_0048743C;
@@ -65,31 +65,31 @@ void FUN_002bf758(void) {
 }
 
 s64 FUN_002bf778(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 9, D_0050DEF8);
-    D_0050DEF8[0].i = FUN_0025c8f8(D_0050DEF8[0].f, D_0050DEF8[1].f,
-                                  D_0050DEF8[2].f, D_0050DEF8[3].f,
-                                  D_0050DEF8[4].f, D_0050DEF8[5].f,
-                                  D_0050DEF8[6].f, D_0050DEF8[7].f,
-                                  D_0050DEF8[8].ub, 0);
+    FUN_00254b90(script, &script->m_nIp, 9, ScriptParams);
+    ScriptParams[0].i = FUN_0025c8f8(ScriptParams[0].f, ScriptParams[1].f,
+                                  ScriptParams[2].f, ScriptParams[3].f,
+                                  ScriptParams[4].f, ScriptParams[5].f,
+                                  ScriptParams[6].f, ScriptParams[7].f,
+                                  ScriptParams[8].ub, 0);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_002bf810(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    if (D_0050DEF8[1].i < 0) {
-        FUN_0025d228(D_0050DEF8[0].h, 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    if (ScriptParams[1].i < 0) {
+        FUN_0025d228(ScriptParams[0].h, 0);
     } else {
-        void* e = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
-        FUN_0025d228(D_0050DEF8[0].h, e);
+        void* e = FUN_004717d0(D_00487A98, ScriptParams[1].i);
+        FUN_0025d228(ScriptParams[0].h, e);
     }
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_002bf888(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    bool f = FUN_0025d338(D_0050DEF8[0].h) != 0;
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    bool f = FUN_0025d338(ScriptParams[0].h) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -100,8 +100,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bf888);
 
 #ifdef NON_MATCHING
 s64 FUN_002bf948(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0].i != 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0].i != 0) {
         D_0048743C = 1;
     } else {
         D_0048743C = 0;
@@ -114,29 +114,29 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bf948);
 #endif
 
 s64 FUN_002bf9a0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_0025cd00(D_0050DEF8[0].h, D_0050DEF8[1].ub, 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_0025cd00(ScriptParams[0].h, ScriptParams[1].ub, 0);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_002bf9f0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 10, D_0050DEF8);
-    f32 fVar1 = D_0050DEF8[4].f;
-    f32 fVar2 = D_0050DEF8[2].f;
-    if (D_0050DEF8[4].f < D_0050DEF8[2].f) {
-        fVar1 = D_0050DEF8[2].f;
-        fVar2 = D_0050DEF8[4].f;
+    FUN_00254b90(script, &script->m_nIp, 10, ScriptParams);
+    f32 fVar1 = ScriptParams[4].f;
+    f32 fVar2 = ScriptParams[2].f;
+    if (ScriptParams[4].f < ScriptParams[2].f) {
+        fVar1 = ScriptParams[2].f;
+        fVar2 = ScriptParams[4].f;
     }
-    f32 fVar3 = D_0050DEF8[5].f;
-    f32 fVar4 = D_0050DEF8[3].f;
-    if (D_0050DEF8[5].f < D_0050DEF8[3].f) {
-        fVar3 = D_0050DEF8[3].f;
-        fVar4 = D_0050DEF8[5].f;
+    f32 fVar3 = ScriptParams[5].f;
+    f32 fVar4 = ScriptParams[3].f;
+    if (ScriptParams[5].f < ScriptParams[3].f) {
+        fVar3 = ScriptParams[3].f;
+        fVar4 = ScriptParams[5].f;
     }
-    FUN_0025edd8(fVar2, fVar1, fVar4, fVar3, D_0050DEF8[6].f, D_0050DEF8[7].f,
-                 D_0050DEF8[8].f, D_0050DEF8[9].f * 0.017453294f, 1, 0,
-                 D_0050DEF8[0].f, D_0050DEF8[1].f);
+    FUN_0025edd8(fVar2, fVar1, fVar4, fVar3, ScriptParams[6].f, ScriptParams[7].f,
+                 ScriptParams[8].f, ScriptParams[9].f * 0.017453294f, 1, 0,
+                 ScriptParams[0].f, ScriptParams[1].f);
     return 0;
 }
 #else
@@ -146,8 +146,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bf9f0);
 
 #ifdef NON_MATCHING
 s64 FUN_002bfaa8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    if (D_0050DEF8[0].i != 0) {
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    if (ScriptParams[0].i != 0) {
         D_00487440 = 1;
     } else {
         D_00487440 = 0;
@@ -161,8 +161,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfaa8);
 
 #ifdef NON_MATCHING
 s64 FUN_002bfb00(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_00424790(D_0050DF80 + D_0050DEF8[0].i * 0xD0);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_00424790(D_0050DF80 + ScriptParams[0].i * 0xD0);
     return 0;
 }
 #else
@@ -172,8 +172,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfb00);
 
 #ifdef NON_MATCHING
 s64 FUN_002bfb50(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_004247c0(D_0050DF80 + D_0050DEF8[0].i * 0xD0);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_004247c0(D_0050DF80 + ScriptParams[0].i * 0xD0);
     return 0;
 }
 #else
@@ -183,8 +183,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfb50);
 
 #ifdef NON_MATCHING
 s64 FUN_002bfba0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    bool f = FUN_0025d428(D_0050DEF8[0].h) != 0;
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    bool f = FUN_0025d428(ScriptParams[0].h) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -195,8 +195,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfba0);
 
 #ifdef NON_MATCHING
 s64 FUN_002bfc60(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    bool f = FUN_0025d470(D_0050DEF8[0].h) != 0;
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    bool f = FUN_0025d470(ScriptParams[0].h) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -206,15 +206,15 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfc60);
 #endif
 
 s64 FUN_002bfd20(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_0025d4c8(D_0050DEF8[0].h);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_0025d4c8(ScriptParams[0].h);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_002bfd60(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    bool f = FUN_0025d368(D_0050DEF8[0].h, D_0050DEF8[1].i - 1) != 0;
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    bool f = FUN_0025d368(ScriptParams[0].h, ScriptParams[1].i - 1) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -224,16 +224,16 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfd60);
 #endif
 
 s64 FUN_002bfe38(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    FUN_0025d550(D_0050DEF8[0].h);
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    FUN_0025d550(ScriptParams[0].h);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_002bfe78(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    void* e = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
-    bool f = FUN_0025d578(D_0050DEF8[0].h, e) != 0;
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    void* e = FUN_004717d0(D_00487A98, ScriptParams[1].i);
+    bool f = FUN_0025d578(ScriptParams[0].h, e) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }
@@ -243,21 +243,21 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfe78);
 #endif
 
 s64 FUN_002bff58(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    D_0050DF80[D_0050DEF8[0].i * 0xD0 + 0x3C] = D_0050DEF8[1].ub;
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    D_0050DF80[ScriptParams[0].i * 0xD0 + 0x3C] = ScriptParams[1].ub;
     return 0;
 }
 
 s64 FUN_002bffb8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    FUN_0025cd30(D_0050DEF8[0].h, D_0050DEF8[1].i != 0);
+    FUN_00254b90(script, &script->m_nIp, 2, ScriptParams);
+    FUN_0025cd30(ScriptParams[0].h, ScriptParams[1].i != 0);
     return 0;
 }
 
 #ifdef NON_MATCHING
 s64 FUN_002c0008(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    bool f = FUN_0025d4a0(D_0050DEF8[0].h) != 0;
+    FUN_00254b90(script, &script->m_nIp, 1, ScriptParams);
+    bool f = FUN_0025d4a0(ScriptParams[0].h) != 0;
     script->UpdateCompareFlag(f);
     return 0;
 }

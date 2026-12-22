@@ -8,7 +8,7 @@
 #include "CModelInfo.h"
 
 extern "C" {
-    extern volatile u32 D_004CD104;
+    extern volatile u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD110;
     extern s32 D_004CD10C;
     extern void* D_00486518;
@@ -349,11 +349,11 @@ void CFireManager_StartFire(CFireManager* self, const CVectorPad& pos, f32 size,
         fire->m_bIsOngoing = 1;
         fire->m_bIsScriptFire = 0;
         fire->m_vecPos = pos;
-        fire->m_nExtinguishTime = D_004CD104 + 10000;
+        fire->m_nExtinguishTime = m_snTimeInMilliseconds + 10000;
         fire->m_pEntity = NULL;
         fire->m_pSource = NULL;
         fire->m_nNextTimeToAddFlames = 0;
-        fire->m_nStartTime = D_004CD104 + 400;
+        fire->m_nStartTime = m_snTimeInMilliseconds + 400;
         FUN_002bdd68(fire);
         fire->m_fStrength = size;
         fire->m_bExtinguishedWithWater = 0;
@@ -449,7 +449,7 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
             }
             FUN_003bb4e0(entityOnFire, 0);
             FUN_00218478(entityOnFire, 0);
-            ped->m_fleeTimer = D_004CD104 + 10000;
+            ped->m_fleeTimer = m_snTimeInMilliseconds + 10000;
             ped->m_nPedFlags0 &= ~(1ULL << 30);
             ped->SetMoveState(5);
             ped->SetMoveAnim(0);
@@ -491,17 +491,17 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
     fire->m_vecPos = entityOnFire->GetPosition();
 
     if (entityOnFire != NULL && GetEntityType(entityOnFire) == 6 && ((CPed*)entityOnFire)->IsPlayer()) {
-        fire->m_nExtinguishTime = D_004CD104 + 0xD05;
+        fire->m_nExtinguishTime = m_snTimeInMilliseconds + 0xD05;
     } else if (GetEntityTypeShifted(entityOnFire) == 2) {
         u32 r = (u32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
-        fire->m_nExtinguishTime = D_004CD104 + r + 4000;
+        fire->m_nExtinguishTime = m_snTimeInMilliseconds + r + 4000;
     } else {
         u32 r = (u32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
-        fire->m_nExtinguishTime = D_004CD104 + r + 10000;
+        fire->m_nExtinguishTime = m_snTimeInMilliseconds + r + 10000;
     }
 
     fire->m_pEntity = entityOnFire;
-    fire->m_nStartTime = D_004CD104 + 400;
+    fire->m_nStartTime = m_snTimeInMilliseconds + 400;
     FUN_0036d480(entityOnFire, &fire->m_pEntity);
     fire->m_pSource = fleeFrom;
     if (fleeFrom != NULL) {
@@ -617,12 +617,12 @@ void CFire_ProcessFire(CFire* self) {
         }
     }
 
-    if (D_004CD104 > self->m_nNextTimeToAddFlames) {
+    if (m_snTimeInMilliseconds > self->m_nNextTimeToAddFlames) {
         u32 delay = 400;
         if (self->m_fWaterExtinguishCountdown >= 0.3f) {
             delay = (self->m_fWaterExtinguishCountdown >= 0.7f) ? 80 : 200;
         }
-        self->m_nNextTimeToAddFlames = D_004CD104 + delay;
+        self->m_nNextTimeToAddFlames = m_snTimeInMilliseconds + delay;
 
         CVectorPad firePos = self->m_vecPos;
         f32 strength = self->m_fStrength;
@@ -688,9 +688,9 @@ void CFire_ProcessFire(CFire* self) {
         FUN_001e9040(0.3f, 0x39, &firePos, &smokeDir, 0, NULL, 0, 0, 0);
     }
 
-    if (D_004CD104 < self->m_nExtinguishTime || self->m_bIsScriptFire) {
-        if (D_004CD104 > self->m_nStartTime) {
-            self->m_nStartTime = D_004CD104 + 400;
+    if (m_snTimeInMilliseconds < self->m_nExtinguishTime || self->m_bIsScriptFire) {
+        if (m_snTimeInMilliseconds > self->m_nStartTime) {
+            self->m_nStartTime = m_snTimeInMilliseconds + 400;
         }
         s16 randNum = (s16)(FUN_00408058() & 0x7F);
         CVectorPad lightPos = self->m_vecPos;
@@ -856,7 +856,7 @@ s32 CFireManager_StartScriptFire(CFireManager* self, const CVectorPad& pos, CEnt
     fire->m_vecPos = pos;
     fire->m_pEntity = target;
     fire->m_bExtinguishedWithWater = 0;
-    fire->m_nStartTime = D_004CD104 + 400;
+    fire->m_nStartTime = m_snTimeInMilliseconds + 400;
     if (target != NULL) {
         FUN_0036d480(target, &fire->m_pEntity);
     }

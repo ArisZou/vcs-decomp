@@ -15,7 +15,7 @@ extern "C" {
     extern u8 D_004CD128;
     extern u32 D_0048A620;
     extern u32 D_004CD348;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32* D_004CD3C4;
     extern u32 D_0048A650;
     extern u32 D_004CD614;
@@ -444,7 +444,7 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BCF98, 0, 0);
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
-        D_004CD348 = D_004CD104;
+        D_004CD348 = m_snTimeInMilliseconds;
     }
     FUN_00228700(1000);
     if (FUN_00255da8() != 0) {
@@ -648,7 +648,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BCF98, 0, 0);
     if (D_0048A620 != 0) {
         D_0048A620 = 0;
-        D_004CD348 = D_004CD104;
+        D_004CD348 = m_snTimeInMilliseconds;
     }
     FUN_00228700(1000);
     if (FUN_00255da8() != 0) {
@@ -867,7 +867,7 @@ void CGame::InitialiseWhenRestarting(void) {
     if (D_0048A650 != 0) {
         FUN_003ad818();
         if (res == 1) {
-            FUN_002fa8e8(D_00520D60, D_004CD104);
+            FUN_002fa8e8(D_00520D60, m_snTimeInMilliseconds);
             FUN_0022d098();
             FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
             FUN_0021dad8(1);

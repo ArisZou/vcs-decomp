@@ -42,7 +42,7 @@ struct CWeaponEntityFlags1E0 {
 };
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD16C;
     extern f32 D_004CD110;
     extern s32 D_004CD10C;
@@ -84,7 +84,7 @@ extern "C" {
     extern u32 D_00481CF4;
     extern u32 D_00481CF8;
     extern u32* D_00487A98;
-    extern u8 D_00514A90[];
+    extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 D_006F4CC0;
     extern u8* D_00486560;
     extern CColModel D_004E67F0;
@@ -565,7 +565,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
     if (weaponInfo->m_eWeaponFire == 0) {
         if (weap->m_eWeaponState != 1) {
             weap->m_eWeaponState = 1;
-            weap->m_nTimer = D_004CD104 + GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
+            weap->m_nTimer = m_snTimeInMilliseconds + GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
             if (shooterPed != NULL && weap->m_eWeaponType != 0xB) {
                 PlayOneShot((f32)(weap->m_eWeaponType << 8), 1.0f, &D_00520D60, shooterPed->m_audioEntityId, 0xBD);
             }
@@ -745,14 +745,14 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
             return 1;
         }
         weap->m_eWeaponState = 2;
-        weap->m_nTimer = D_004CD104 + GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
+        weap->m_nTimer = m_snTimeInMilliseconds + GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
         if (shooter == FindPlayerPed() && D_004E4910[D_004CD128].m_bFastReload != 0) {
             s32 reloadTime = GetWeaponInfoForType(weap->m_eWeaponType)->m_nReload;
-            weap->m_nTimer = D_004CD104 + (reloadTime >> 2);
+            weap->m_nTimer = m_snTimeInMilliseconds + (reloadTime >> 2);
         }
         return 1;
     }
-    u32 currentTime = D_004CD104;
+    u32 currentTime = m_snTimeInMilliseconds;
     if (addFireRateAsDelay) {
         weap->m_nTimer = currentTime + GetWeaponInfoForType(weap->m_eWeaponType)->m_nFiringRate;
     } else {
@@ -827,11 +827,11 @@ s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) {
     if (weap->m_nAmmoInClip == 0) {
         if (weap->m_nAmmoTotal != 0) {
             weap->m_eWeaponState = 2;
-            weap->m_nTimer = D_004CD104 + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nReload;
+            weap->m_nTimer = m_snTimeInMilliseconds + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nReload;
             return 1;
         }
     } else {
-        weap->m_nTimer = D_004CD104 + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nFiringRate;
+        weap->m_nTimer = m_snTimeInMilliseconds + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nFiringRate;
     }
     return 1;
 }
@@ -1209,18 +1209,18 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                     if (stats->m_fear < stats->m_temper) {
                         FUN_003bb670(drv, 8, FindPlayerPed());
                         drv->m_prevObjective = 8;
-                        drv->m_objectiveTimer = D_004CD104 + 10000;
+                        drv->m_objectiveTimer = m_snTimeInMilliseconds + 10000;
                     } else {
                         FUN_003bb4e0(drv, 3);
                     }
                     delay = 400;
-                    drv->m_leaveCarTimer = D_004CD104 + 200;
+                    drv->m_leaveCarTimer = m_snTimeInMilliseconds + 200;
                 }
                 for (s32 i = 0; i < hitVeh->m_nMaxPassengers; i++) {
                     CPed* pass = hitVeh->GetPassenger(i);
                     if (pass != NULL && pass->CharCreatedBy != 2) {
                         FUN_003bb4e0(pass, 3);
-                        pass->m_leaveCarTimer = D_004CD104 + delay;
+                        pass->m_leaveCarTimer = m_snTimeInMilliseconds + delay;
                         delay += 200;
                     }
                 }
@@ -2000,7 +2000,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                         shooterPed->bObstacleShowedUpDuringKillObjective = false;
                     } else {
                         shooterPed->bObstacleShowedUpDuringKillObjective = true;
-                        shooterPed->m_shotTime = D_004CD104;
+                        shooterPed->m_shotTime = m_snTimeInMilliseconds;
                         if (l1 < 10.0f) {
                             FUN_00203a98(shooter, D_00486D9C);
                         } else {
@@ -2140,7 +2140,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                                     assoc->m_fBlendAmount = 0.0f;
                                     assoc->m_fBlendDelta = 8.0f;
                                 }
-                            } else if (hitPed->m_nHitAnimDelayTimer < D_004CD104) {
+                            } else if (hitPed->m_nHitAnimDelayTimer < m_snTimeInMilliseconds) {
                                 FUN_001d19e8(hitPed);
                                 if (D_0048F048 == NULL) FUN_0046fe00(0);
                                 if (FUN_00225978(D_0048F048, hitPed->m_pRwObject, dir + 0x20) == NULL) {
@@ -2150,7 +2150,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                                     assoc->m_fBlendDelta = 8.0f;
                                 }
                                 hitPed->m_nHitAnimDelayTimer =
-                                    D_004CD104 + ((weap->m_eWeaponType == 0x1C) ? 2500 : 1000);
+                                    m_snTimeInMilliseconds + ((weap->m_eWeaponType == 0x1C) ? 2500 : 1000);
                             }
                         }
                     }
@@ -2305,7 +2305,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     attackerPed->bNotAllowedToDuck && attackerPed->bKindaStayInSamePlace &&
                     victim != attackerPed->m_pPointGunAt) {
                     attackerPed->bKindaStayInSamePlace = false;
-                    attackerPed->m_duckAndCoverTimer = D_004CD104 + 15000;
+                    attackerPed->m_duckAndCoverTimer = m_snTimeInMilliseconds + 15000;
                 }
             }
         }
@@ -2533,7 +2533,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                         shooterPed->bObstacleShowedUpDuringKillObjective = false;
                     } else {
                         shooterPed->bObstacleShowedUpDuringKillObjective = true;
-                        shooterPed->m_shotTime = D_004CD104;
+                        shooterPed->m_shotTime = m_snTimeInMilliseconds;
                         if (l1 < 10.0f) {
                             FUN_00203a98(shooter, D_00486D9C);
                         } else {
@@ -2591,7 +2591,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             } else {
                 dxy.x = 1.0f;
             }
-            s32 knock = ((D_004CD104 - 3000U < victimPed->m_nField6C4) ||
+            s32 knock = ((m_snTimeInMilliseconds - 3000U < victimPed->m_nField6C4) ||
                          !victimPed->bCanBeShotInVehicle) ? 0 : 1;
             if (victimPed->bIsStanding && knock) {
                 victimPed->bIsStanding = false;
@@ -3138,7 +3138,7 @@ s32 CWeapon_TakePhotograph(CWeapon* weap, CEntity* shooter) {
     }
     D_00481CF8 = 1;
     D_00481CF4 = 0;
-    FUN_002a9030(D_00514A90, 0x24, 0, 0, 1, 0x5622, 0x7F, 0x14);
+    FUN_002a9030(AudioManager, 0x24, 0, 0, 1, 0x5622, 0x7F, 0x14);
     CStats::PhotosTaken++;
     D_004CD558 = 1;
 
@@ -3977,7 +3977,7 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
     if (state == 2) {
         // Reloading
         if (audioEntity < 0 || weap->m_eWeaponType > 0x27) {
-            if (weap->m_nTimer < D_004CD104) {
+            if (weap->m_nTimer < m_snTimeInMilliseconds) {
                 CWeapon_Reload(weap);
                 weap->m_eWeaponState = 0;
             }
@@ -4024,13 +4024,13 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
                     (reloadAssoc->m_fCurrentTime - reloadAssoc->m_fTimeStep) / totalLength < soundStart) {
                     PlayOneShot((f32)(u32)weap->m_eWeaponType, 1.0f, &D_00520D60, audioEntity, 0x38);
                 }
-                if (D_004CD104 <= weap->m_nTimer) {
+                if (m_snTimeInMilliseconds <= weap->m_nTimer) {
                     return;
                 }
                 if (reloadAssoc->m_fCurrentTime / reloadAssoc->m_pHierarchy->m_fTotalTime < 0.9f) {
-                    weap->m_nTimer = D_004CD104;
+                    weap->m_nTimer = m_snTimeInMilliseconds;
                 }
-                if (weap->m_nTimer < D_004CD104) {
+                if (weap->m_nTimer < m_snTimeInMilliseconds) {
                     CWeapon_Reload(weap);
                     weap->m_eWeaponState = 0;
                 }
@@ -4038,10 +4038,10 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
             }
         }
         u32 timePassed = weap->m_nTimer - (u32)D_0048A560[weaponType];
-        if (D_004CD16C < timePassed && timePassed <= D_004CD104) {
+        if (D_004CD16C < timePassed && timePassed <= m_snTimeInMilliseconds) {
             PlayOneShot((f32)weaponType, 1.0f, &D_00520D60, audioEntity, 0x38);
         }
-        if (weap->m_nTimer < D_004CD104) {
+        if (weap->m_nTimer < m_snTimeInMilliseconds) {
             CWeapon_Reload(weap);
             weap->m_eWeaponState = 0;
         }
@@ -4055,11 +4055,11 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
         if ((weaponType == 0x17 || weaponType == 0x16 || weaponType == 0x15) &&
             audioEntity >= 0) {
             u32 timePassed = weap->m_nTimer - (u32)D_0048A560[weaponType];
-            if (D_004CD16C < timePassed && timePassed <= D_004CD104) {
+            if (D_004CD16C < timePassed && timePassed <= m_snTimeInMilliseconds) {
                 PlayOneShot((f32)weaponType, 1.0f, &D_00520D60, audioEntity, 0x38);
             }
         }
-        if (D_004CD104 <= weap->m_nTimer) {
+        if (m_snTimeInMilliseconds <= weap->m_nTimer) {
             return;
         }
         if (info->m_eWeaponFire == 0) {
@@ -4324,9 +4324,9 @@ void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) {
     }
 
     if (assoc == NULL || (assoc->m_nFlags & ASSOC_RUNNING) == 0) {
-        if (CPad::GetPad(0)->GetCarGunFired() != 0 && weap->m_nTimer < D_004CD104) {
+        if (CPad::GetPad(0)->GetCarGunFired() != 0 && weap->m_nTimer < m_snTimeInMilliseconds) {
             CWeapon_FireFromCar(weap, vehicle, lookLeft, 1);
-            weap->m_nTimer = D_004CD104 + GetWeaponInfoForType(weap->m_eWeaponType)->m_nFiringRate;
+            weap->m_nTimer = m_snTimeInMilliseconds + GetWeaponInfoForType(weap->m_eWeaponType)->m_nFiringRate;
         }
     }
 
@@ -4414,9 +4414,9 @@ void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
             }
         }
         if (assoc == NULL || (assoc->m_nFlags & ASSOC_RUNNING) == 0) {
-            if (CPad::GetPad(0)->GetCarGunFired() != 0 && weap->m_nTimer < D_004CD104) {
+            if (CPad::GetPad(0)->GetCarGunFired() != 0 && weap->m_nTimer < m_snTimeInMilliseconds) {
                 CWeapon_FireFromCar(weap, vehicle, lookLeft, lookRight);
-                weap->m_nTimer = D_004CD104 + 0x46;
+                weap->m_nTimer = m_snTimeInMilliseconds + 0x46;
             }
         }
         return;
@@ -4489,9 +4489,9 @@ void CBoat_DoDriveByShootings(CBoat* boat) {
         }
     }
     if (assoc == NULL || (assoc->m_nFlags & ASSOC_RUNNING) == 0) {
-        if (CPad::GetPad(0)->GetCarGunFired() != 0 && weap->m_nTimer < D_004CD104) {
+        if (CPad::GetPad(0)->GetCarGunFired() != 0 && weap->m_nTimer < m_snTimeInMilliseconds) {
             CWeapon_FireFromCar(weap, boat, lookLeft, 1);
-            weap->m_nTimer = D_004CD104 + 70;
+            weap->m_nTimer = m_snTimeInMilliseconds + 70;
         }
     }
 }
@@ -4541,7 +4541,7 @@ void CBoat_ProcessGun(CBoat* boat) {
         CPad* pad = CPad::GetPad(0);
         if (pad->GetCarGunFired() != 0 && (boat->m_nFlags268 & 8) == 0) {
             CBoat_FireGun(boat);
-        } else if (D_004CD104 > boat->m_nGunFiringTime + 1400U) {
+        } else if (m_snTimeInMilliseconds > boat->m_nGunFiringTime + 1400U) {
             boat->m_nAmmoInClip = 20;
         }
     }
@@ -4554,7 +4554,7 @@ void FUN_002cf868(void* veh) {
         if (FUN_00285f20(pad) != 0 && (*(u64*)(v + 0x268) & 8) == 0) {
             FUN_002cf908(veh);
         } else {
-            if (D_004CD104 > *(u32*)(v + 0x28C) + 1400U) {
+            if (m_snTimeInMilliseconds > *(u32*)(v + 0x28C) + 1400U) {
                 *(u8*)(v + 0x271) = 0x14;
             }
         }
@@ -4570,13 +4570,13 @@ void CBoat_FireGun(CBoat* boat) {
     if (boat->m_vehType == 1 && boat->m_bIsLawEnforcer != 0) {
         delay = 400;
     }
-    if ((u32)(boat->m_nGunFiringTime + delay) < D_004CD104) {
+    if ((u32)(boat->m_nGunFiringTime + delay) < m_snTimeInMilliseconds) {
         const CMatrix& mat = boat->m_matrix;
         f32 ux = mat.up.x;
         f32 uy = mat.up.y;
         f32 len = CVectorSqrt(ux * ux + uy * uy);
         if (len <= 0.1f) len = 0.1f;
-        boat->m_nGunFiringTime = D_004CD104;
+        boat->m_nGunFiringTime = m_snTimeInMilliseconds;
         f32 dx = (ux / len) * 60.0f;
         f32 dy = (uy / len) * 60.0f;
         CVectorPad start, end;
@@ -4621,7 +4621,7 @@ void CBoat_FireGun(CBoat* boat) {
         boat->m_nAmmoInClip = (u8)count;
         if (count == 0) {
             boat->m_nAmmoInClip = 0x14;
-            boat->m_nGunFiringTime = D_004CD104 + 1400;
+            boat->m_nGunFiringTime = m_snTimeInMilliseconds + 1400;
         }
     }
 }

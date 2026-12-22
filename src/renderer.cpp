@@ -83,7 +83,7 @@ extern "C" {
     void FUN_002422a8(void* arg);
     void FUN_002ea6a8(void);
     void FUN_0038db58(void);
-    void FUN_00175198(s32 state, s32 val);
+    void RwRenderStateSet(s32 state, s32 val) __asm__("FUN_00175198");
     void FUN_001a6f50(void);
     void FUN_001a6fb0(void);
     void FUN_0036f0a0(void);
@@ -326,7 +326,7 @@ void FUN_0035c4b8(void) {
 void FUN_0035d5e8(CEntity* ent);
 
 void FUN_0035c618(void) {
-    FUN_00175198(0xB, 1);
+    RwRenderStateSet(0xB, 1);
     FUN_001a6f50();
     FUN_001a6fb0();
     for (s32 i = 0; i < D_004CD598; i++) {
@@ -341,7 +341,7 @@ void FUN_0035c618(void) {
 }
 
 void FUN_0035c710(void) {
-    FUN_00175198(0xB, 1);
+    RwRenderStateSet(0xB, 1);
     FUN_001a6f50();
     FUN_001a6fb0();
     FUN_0036f0a0();
@@ -502,11 +502,11 @@ void FUN_0035cd78(void) {
 
 #ifdef NON_MATCHING
 void FUN_0035cd98(void) {
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
     FUN_0023e470();
     D_004864C8 = 1;
-    FUN_00175198(0xB, 1);
+    RwRenderStateSet(0xB, 1);
     FUN_0036edb0();
     FUN_0036ed90();
     for (s32 i = 0; i < D_004CD59C; i++) {
@@ -560,7 +560,7 @@ void FUN_0035cd98(void) {
         FUN_004714a0();
     }
     FUN_00108f30(D_0048F4FC);
-    FUN_00175198(0xB, 0);
+    RwRenderStateSet(0xB, 0);
     D_004864C8 = 0;
 }
 #else
@@ -585,7 +585,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
 void FUN_0035d0d0(void) {
-    FUN_00175198(0xB, 1);
+    RwRenderStateSet(0xB, 1);
     D_004864C8 = 1;
     D_004864CC = 1;
     FUN_0019b118();
@@ -636,7 +636,7 @@ struct EntitySortInfo {
 #ifdef NON_MATCHING
 void FUN_0035d308(void) {
     D_004864C8 = 1;
-    FUN_00175198(0xB, 1);
+    RwRenderStateSet(0xB, 1);
     FUN_002ea6a8();
     FUN_0036ed90();
     FUN_0047b938(D_006F3C10);
@@ -681,7 +681,7 @@ void FUN_0035d308(void) {
         FUN_0035d610(*node, 0);
         node = (CEntity**)node[2];
     }
-    FUN_00175198(0xB, 0);
+    RwRenderStateSet(0xB, 0);
     D_004864C8 = 0;
 }
 #else
@@ -693,14 +693,14 @@ extern "C" {
 
 void FUN_0035d560(void) {
     if (D_004CD5A8 != NULL) {
-        FUN_00175198(0xB, 1);
-        FUN_00175198(6, 1);
-        FUN_00175198(4, 1);
-        FUN_00175198(10, 1);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
+        RwRenderStateSet(0xB, 1);
+        RwRenderStateSet(6, 1);
+        RwRenderStateSet(4, 1);
+        RwRenderStateSet(10, 1);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
         FUN_0035d610(D_004CD5A8, 0);
-        FUN_00175198(0xB, 0);
+        RwRenderStateSet(0xB, 0);
     }
 }
 

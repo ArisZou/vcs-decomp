@@ -74,7 +74,7 @@ extern "C" {
     extern f32 D_006F4500;
     extern f32 D_006F4504;
     extern f32 D_006F4508;
-    extern s32 D_004CD104;
+    extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD124;
     extern f32 D_004CD2A4;
     extern f32 D_006F4CB8;
@@ -132,7 +132,7 @@ extern "C" {
     f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
     u16 FUN_0040cff0(const CVectorPad* pos, s32* wanted);
     s32 FUN_0030c984(f32 val);
-    void FUN_00175198(s32 state, s32 value);
+    void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     void FUN_003a5b40(void);
     void* FUN_003a5830(const char* name);
     void FUN_003a5ad8(void* txd);
@@ -904,9 +904,9 @@ void CRubbish::Render(void) {
     }
 
     if (RubbishVisibility != 0 && gTimeCycle->m_fExtraColourInter <= 0.0f) {
-        FUN_00175198(6, 0);
-        FUN_00175198(10, 1);
-        FUN_00175198(11, 1);
+        RwRenderStateSet(6, 0);
+        RwRenderStateSet(10, 1);
+        RwRenderStateSet(11, 1);
 
         u8 cr = (r >= 0.0f) ? (u8)(s32)r : 0;
         u8 cg = (g >= 0.0f) ? (u8)(s32)g : 0;
@@ -914,7 +914,7 @@ void CRubbish::Render(void) {
 
         for (s16 pass = 0; pass < 4; pass++) {
             if (pass < 3) {
-                FUN_00175198(1, (s32)(u32)gpRubbishTexture[pass]->raster);
+                RwRenderStateSet(1, (s32)(u32)gpRubbishTexture[pass]->raster);
             }
             TempBufferIndicesStored = 0;
             TempBufferVerticesStored = 0;
@@ -1054,9 +1054,9 @@ void CRubbish::Render(void) {
             }
         }
 
-        FUN_00175198(11, 0);
-        FUN_00175198(6, 0);
-        FUN_00175198(10, 1);
+        RwRenderStateSet(11, 0);
+        RwRenderStateSet(6, 0);
+        RwRenderStateSet(10, 1);
     }
 }
 #else

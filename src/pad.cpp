@@ -2,7 +2,7 @@
 
 extern "C" {
 
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u8 D_004CD128;
 extern s32 D_004CD338;
 extern s32 D_004CD33C;
@@ -26,7 +26,7 @@ extern s32 D_0048A9A4;
 extern u8* D_0048F3D0;
 extern u8* D_0048F820;
 extern u8 D_004E4910[];
-extern s32 D_0050DEF8;
+extern s32 ScriptParams __asm__("D_0050DEF8");
 extern s32 D_0050DEFC;
 extern s32 D_0050DF00;
 extern s32 D_0050DF04;
@@ -312,7 +312,7 @@ void FUN_002837f0(u8* pad, s32 resetFlag) {
         buf--;
     }
     *(s32*)(pad + 0xC8) = -1;
-    *(u32*)(pad + 0xB4) = D_004CD104;
+    *(u32*)(pad + 0xB4) = m_snTimeInMilliseconds;
     *(s32*)(pad + 0xC4) = -10000;
     *(s32*)(pad + 0xB8) = 0;
     *(s32*)(pad + 0xBC) = 0;
@@ -324,7 +324,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_002837f0);
 #endif
 
 s32 FUN_002838e8(u8* pad) {
-    return D_004CD104 - *(u32*)(pad + 0xB4);
+    return m_snTimeInMilliseconds - *(u32*)(pad + 0xB4);
 }
 
 void FUN_00283900(u8* pad, s32 mode) {
@@ -719,7 +719,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
                         *(s16*)(pad + 0x26) != 0 || *(s16*)(pad + 0x22) != 0 || *(s16*)(pad + 0x24) != 0 ||
                         *(s16*)(pad + 10) != 0 || *(s32*)(pad + 0x0C) != 0 || *(s16*)(pad + 0x10) != 0 ||
                         *(s16*)(pad + 0x2E) != 0 || *(s16*)(pad + 0x30) != 0) {
-                        *(u32*)(pad + 0xB4) = D_004CD104;
+                        *(u32*)(pad + 0xB4) = m_snTimeInMilliseconds;
                     }
                 }
             }
@@ -826,7 +826,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
         *(s16*)(pad + 0x26) != 0 || *(s16*)(pad + 0x22) != 0 || *(s16*)(pad + 0x24) != 0 ||
         *(s16*)(pad + 10) != 0 || *(s32*)(pad + 0x0C) != 0 || *(s16*)(pad + 0x10) != 0 ||
         *(s16*)(pad + 0x2E) != 0 || *(s16*)(pad + 0x30) != 0) {
-        *(u32*)(pad + 0xB4) = (FUN_003b5130(FUN_00471400()) == 0) ? D_004CD104 : D_00488280;
+        *(u32*)(pad + 0xB4) = (FUN_003b5130(FUN_00471400()) == 0) ? m_snTimeInMilliseconds : D_00488280;
     }
     if (*(s16*)(pad + 0x2A) != 0 && *(s16*)(pad + 0x5A) == 0) {
         *(u32*)(pad + 0xC8) = (FUN_003b5130(FUN_00471400()) == 0) ? (u32)func_00478F18 : D_00488280;
@@ -2142,14 +2142,14 @@ void FUN_00287710(void) {
 }
 
 s32 FUN_00287730(u8* script) {
-    s32* params = &D_0050DEF8;
+    s32* params = &ScriptParams;
     FUN_00254b90(script, script + 0x10, 1, params);
     FUN_00376988((f32)params[0] * 0.001f, D_006F44D0);
     return 0;
 }
 
 s32 FUN_00287788(u8* script) {
-    s32* params = &D_0050DEF8;
+    s32* params = &ScriptParams;
     FUN_00254b90(script, script + 0x10, 3, params);
     FUN_0037dda0(D_006F44D0, NULL, (s16)params[1], (s16)params[2], 1);
     return 0;
@@ -2157,7 +2157,7 @@ s32 FUN_00287788(u8* script) {
 
 #ifdef NON_MATCHING
 s32 FUN_002877e0(u8* script) {
-    s32* params = &D_0050DEF8;
+    s32* params = &ScriptParams;
     FUN_00254b90(script, script + 0x10, 3, params);
     void* ent = FUN_004717d0(D_00487A98, params[0]);
     if (ent != NULL) {
@@ -2172,7 +2172,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_002877e0);
 
 #ifdef NON_MATCHING
 s32 FUN_00287850(u8* script) {
-    s32* params = &D_0050DEF8;
+    s32* params = &ScriptParams;
     FUN_00254b90(script, script + 0x10, 3, params);
     void* ent = FUN_00471788(D_00487A94, params[0]);
     if (ent != NULL) {
@@ -2192,7 +2192,7 @@ s32 FUN_002878c0(void) {
 s32 FUN_002878e8(u8* script) {
     f32 pos[3];
     f32 target[3];
-    f32* params = (f32*)&D_0050DEF8;
+    f32* params = (f32*)&ScriptParams;
     FUN_00254b90(script, script + 0x10, 6, params);
     pos[0] = params[0];
     pos[1] = params[1];
@@ -2207,7 +2207,7 @@ s32 FUN_002878e8(u8* script) {
 #ifdef NON_MATCHING
 s32 FUN_00287970(u8* script) {
     f32 pos[3];
-    f32* params = (f32*)&D_0050DEF8;
+    f32* params = (f32*)&ScriptParams;
     FUN_00254b90(script, script + 0x10, 4, params);
     pos[0] = params[0];
     f32 z = params[2];
@@ -2227,7 +2227,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287970);
 #endif
 
 s32 FUN_00287a48(u8* script) {
-    s32* params = &D_0050DEF8;
+    s32* params = &ScriptParams;
     FUN_00254b90(script, script + 0x10, 3, params);
     FUN_0037c3f8(D_006F44D0, (u8)params[0], (u8)params[1], (u8)params[2]);
     return 0;
@@ -2235,14 +2235,14 @@ s32 FUN_00287a48(u8* script) {
 
 #ifdef NON_MATCHING
 s32 FUN_00287aa0(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, &D_0050DEF8);
-    f32 speed = (f32)D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 2, &ScriptParams);
+    f32 speed = (f32)ScriptParams;
     if (speed <= 2.0f) {
         speed = 0.0f;
     } else {
         speed = speed * 0.001f;
     }
-    FUN_00376d90(speed, D_006F44D0, (s16)((s32*)&D_0050DEF8)[1]);
+    FUN_00376d90(speed, D_006F44D0, (s16)((s32*)&ScriptParams)[1]);
     return 0;
 }
 #else
@@ -2283,7 +2283,7 @@ s32 FUN_00287bd8(void) {
 
 #ifdef NON_MATCHING
 s32 FUN_00287c00(u8* script) {
-    s32* params = &D_0050DEF8;
+    s32* params = &ScriptParams;
     FUN_00254b90(script, script + 0x10, 1, params);
     u8* cam = D_006F44D0;
     if (*(s16*)(cam + 0x70 + cam[0x50] * 0x270) == 4) {
@@ -2310,7 +2310,7 @@ s32 FUN_00287cb0(void) {
 
 #ifdef NON_MATCHING
 s32 FUN_00287cd8(u8* script) {
-    s32* params = &D_0050DEF8;
+    s32* params = &ScriptParams;
     FUN_00254b90(script, script + 0x10, 1, params);
     if (params[0] != 0) {
         D_0048A9A4 = 1;
@@ -2325,14 +2325,14 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287cd8);
 #endif
 
 s32 FUN_00287d30(u8* script) {
-    f32* params = (f32*)&D_0050DEF8;
+    f32* params = (f32*)&ScriptParams;
     FUN_00254b90(script, script + 0x10, 1, params);
     FUN_0037c478(params[0], D_006F44D0);
     return 0;
 }
 
 s32 FUN_00287d78(u8* script) {
-    f32* params = (f32*)&D_0050DEF8;
+    f32* params = (f32*)&ScriptParams;
     FUN_00254b90(script, script + 0x10, 2, params);
     FUN_0037c5b0(params[0], 100.0f - params[0], D_006F44D0, ((s32*)params)[1]);
     return 0;
@@ -2341,9 +2341,9 @@ s32 FUN_00287d78(u8* script) {
 s32 FUN_00287dd8(u8* script) {
     u8* cam = D_006F44D0;
     if (*(s16*)(cam + 0x70 + cam[0x50] * 0x270) == 4) {
-        D_0050DEF8 = (s32)*(f32*)(cam + 0x7EC);
+        ScriptParams = (s32)*(f32*)(cam + 0x7EC);
     } else {
-        D_0050DEF8 = -1;
+        ScriptParams = -1;
     }
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
@@ -2351,7 +2351,7 @@ s32 FUN_00287dd8(u8* script) {
 
 #ifdef NON_MATCHING
 s32 FUN_00287e50(u8* script) {
-    s32* params = &D_0050DEF8;
+    s32* params = &ScriptParams;
     FUN_00254b90(script, script + 0x10, 1, params);
     u8* cam = D_006F44D0;
     if (*(s16*)(cam + 0x70 + cam[0x50] * 0x270) == 4) {
@@ -2367,24 +2367,24 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287e50);
 s32 FUN_00287eb8(u8* script) {
     u8* cam = D_006F44D0;
     if (*(s16*)(cam + 0x70 + cam[0x50] * 0x270) == 0x12) {
-        D_0050DEF8 = (s32)*(f32*)(cam + 0x7C8);
+        ScriptParams = (s32)*(f32*)(cam + 0x7C8);
     } else {
-        D_0050DEF8 = -1;
+        ScriptParams = -1;
     }
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
 
 s32 FUN_00287f30(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, &D_0050DEF8);
-    D_006F4C98 = (f32)D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 1, &ScriptParams);
+    D_006F4C98 = (f32)ScriptParams;
     return 0;
 }
 
 #ifdef NON_MATCHING
 s32 FUN_00287f78(u8* script) {
     u8* cam = D_006F44D0;
-    f32* params = (f32*)&D_0050DEF8;
+    f32* params = (f32*)&ScriptParams;
     params[0] = *(f32*)(cam + 0x30);
     params[2] = *(f32*)(cam + 0x38);
     params[1] = *(f32*)(cam + 0x34);
@@ -2399,7 +2399,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287f78);
 #ifdef NON_MATCHING
 s32 FUN_00287fd8(u8* script) {
     u8* cam = D_006F44D0;
-    f32* params = (f32*)&D_0050DEF8;
+    f32* params = (f32*)&ScriptParams;
     params[2] = *(f32*)(cam + 0x38) + *(f32*)(cam + 0x18);
     params[0] = *(f32*)(cam + 0x30) + *(f32*)(cam + 0x10);
     params[1] = *(f32*)(cam + 0x34) + *(f32*)(cam + 0x14);

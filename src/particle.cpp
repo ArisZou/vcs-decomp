@@ -32,7 +32,7 @@ void FUN_0026f108(f32, f32, f32, f32*);
 s32 FUN_003774a8(void*);
 void FUN_00154c38(s32, CParticle*, s32);
 void FUN_003898e8(u32, u32, u32, u32, u32, u32, s32, u32, const void*, u8, u8, u8, u8, s32);
-void FUN_00175198(s32, s32);
+void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_0039ff00();
 void FUN_0039fde8();
 s32 FUN_00476770(void*);
@@ -47,7 +47,7 @@ void FUN_0039ff48(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 
 extern s32 D_004CD2AC;
 extern s32 D_004CD11C;
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_004CD110;
 extern f32 D_004CD2A4;
 extern s8 D_004CD148;
@@ -621,9 +621,9 @@ extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos
     p->m_fSize = pData->m_fDefaultInitialRadius;
     p->m_fExpansionRate = pData->m_fExpansionRate;
     if (nLifeSpan == 0) {
-        p->m_nTimeWhenWillBeDestroyed = D_004CD104 + pData->m_nLifeSpan;
+        p->m_nTimeWhenWillBeDestroyed = m_snTimeInMilliseconds + pData->m_nLifeSpan;
     } else {
-        p->m_nTimeWhenWillBeDestroyed = D_004CD104 + nLifeSpan;
+        p->m_nTimeWhenWillBeDestroyed = m_snTimeInMilliseconds + nLifeSpan;
     }
 
     p->m_nColorIntensity = pData->m_nFadeToBlackInitialIntensity;
@@ -652,7 +652,7 @@ extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos
     if (color.alpha == 0) {
         p->m_Color = pData->m_RenderColouring;
         if (pData->m_ColorFadeTime != 0) {
-            p->m_nTimeWhenColorWillBeChanged = D_004CD104 + pData->m_ColorFadeTime;
+            p->m_nTimeWhenColorWillBeChanged = m_snTimeInMilliseconds + pData->m_ColorFadeTime;
         }
         u8 var = pData->m_InitialColorVariation;
         if (var != 0) {
@@ -896,12 +896,12 @@ extern "C" void FUN_001e9c90() {
                     }
                 }
 
-                if (p->m_nTimeWhenWillBeDestroyed < D_004CD104 || p->m_nAlpha == 0) {
+                if (p->m_nTimeWhenWillBeDestroyed < m_snTimeInMilliseconds || p->m_nAlpha == 0) {
                     bRemove = true;
                 } else {
                     if (p->m_nTimeWhenColorWillBeChanged != 0) {
-                        if (D_004CD104 < p->m_nTimeWhenColorWillBeChanged) {
-                            f32 frac = 1.0f - (f32)(p->m_nTimeWhenColorWillBeChanged - D_004CD104) / (f32)pData->m_ColorFadeTime;
+                        if (m_snTimeInMilliseconds < p->m_nTimeWhenColorWillBeChanged) {
+                            f32 frac = 1.0f - (f32)(p->m_nTimeWhenColorWillBeChanged - m_snTimeInMilliseconds) / (f32)pData->m_ColorFadeTime;
                             s32 r = (s32)pData->m_RenderColouring.red + (s32)((f32)((s32)pData->m_FadeDestinationColor.red - (s32)pData->m_RenderColouring.red) * frac);
                             s32 g = (s32)pData->m_RenderColouring.green + (s32)((f32)((s32)pData->m_FadeDestinationColor.green - (s32)pData->m_RenderColouring.green) * frac);
                             s32 b = (s32)pData->m_RenderColouring.blue + (s32)((f32)((s32)pData->m_FadeDestinationColor.blue - (s32)pData->m_RenderColouring.blue) * frac);
@@ -1143,14 +1143,14 @@ extern "C" void FUN_001e9c90() {
 extern "C" void FUN_001ead88() {
     D_004883A0 = 1;
     s32 curTex = 0;
-    FUN_00175198(2, 0);
+    RwRenderStateSet(2, 0);
     u32 prevFlags = 4;
-    FUN_00175198(3, 1);
-    FUN_00175198(0xb, 0);
-    FUN_00175198(6, 0);
-    FUN_00175198(10, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(3, 1);
+    RwRenderStateSet(0xb, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
     FUN_0039ff00();
 
     f32 screenScale = *(f32*)(&D_006F4678 + (u32)D_006F4520 * 0x270);
@@ -1170,15 +1170,15 @@ extern "C" void FUN_001ead88() {
                 FUN_0039fde8();
                 if ((pData->Flags & 4) == 0) {
                     if ((pData->Flags & 0x80) == 0) {
-                        FUN_00175198(8, 2);
-                        FUN_00175198(9, 2);
+                        RwRenderStateSet(8, 2);
+                        RwRenderStateSet(9, 2);
                     } else {
-                        FUN_00175198(8, 5);
-                        FUN_00175198(9, 2);
+                        RwRenderStateSet(8, 5);
+                        RwRenderStateSet(9, 2);
                     }
                 } else {
-                    FUN_00175198(8, 5);
-                    FUN_00175198(9, 6);
+                    RwRenderStateSet(8, 5);
+                    RwRenderStateSet(9, 6);
                 }
                 prevFlags = pData->Flags;
             }
@@ -1186,7 +1186,7 @@ extern "C" void FUN_001ead88() {
                 s32 tex = *(s32*)ppRas;
                 if (tex != curTex) {
                     FUN_0039fde8();
-                    FUN_00175198(1, tex);
+                    RwRenderStateSet(1, tex);
                     curTex = tex;
                 }
             }
@@ -1194,7 +1194,7 @@ extern "C" void FUN_001ead88() {
 
         if (sysIdx == 0x4c || sysIdx == 0x25) {
             D_004864C8 = 0;
-            FUN_00175198(4, 0);
+            RwRenderStateSet(4, 0);
         }
 
         while (p != NULL) {
@@ -1209,7 +1209,7 @@ extern "C" void FUN_001ead88() {
                 s32 tex = *(s32*)((u8*)ppRas + (u32)p->m_nCurrentFrame * 4);
                 if (curTex != tex) {
                     FUN_0039fde8();
-                    FUN_00175198(1, tex);
+                    RwRenderStateSet(1, tex);
                     curTex = tex;
                 }
             }
@@ -1281,7 +1281,7 @@ extern "C" void FUN_001ead88() {
                         }
                     } else if (sysIdx == 0x2f) {
                         f32 life = (f32)p->m_nTimeWhenWillBeDestroyed;
-                        f32 ratio = 1.0f - (f32)(u32)(((s32)life - (s32)D_004CD104) / (s32)life);
+                        f32 ratio = 1.0f - (f32)(u32)(((s32)life - (s32)m_snTimeInMilliseconds) / (s32)life);
                         w += pData->m_vecTextureStretchX * ratio;
                         h += pData->m_vecTextureStretchY * ratio;
                     } else if (sysIdx == 0xb) {
@@ -1395,15 +1395,15 @@ extern "C" void FUN_001ead88() {
         FUN_0039fde8();
         if (sysIdx == 0x4c || sysIdx == 0x25) {
             D_004864C8 = 1;
-            FUN_00175198(4, 1);
+            RwRenderStateSet(4, 1);
         }
     }
 
-    FUN_00175198(10, 0);
-    FUN_00175198(6, 1);
-    FUN_00175198(4, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(10, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
     D_0048839C = 0;
     D_004883A0 = 0;
 }

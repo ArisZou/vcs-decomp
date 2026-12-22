@@ -15,7 +15,7 @@ extern CPlaceable TheCamera __asm__("D_006F44D0");
 
 extern "C" {
 
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_004CD110;
 extern u8 D_004CD124;
 extern u8 D_004CD128;
@@ -1446,7 +1446,7 @@ void FUN_0024a670(u8* p) {
         u16* scriptVar = (u16*)FUN_0031da80(D_0048F374, 0);
         if (*scriptVar == 0) {
             *(u8*)(p + 0xE0) = 1;
-            *(u32*)(p + 0xE4) = D_004CD104;
+            *(u32*)(p + 0xE4) = m_snTimeInMilliseconds;
             FUN_002a9e20();
             if (D_0048A2A0 == NULL) {
                 D_0048A2A0 = (u8*)FUN_003fb340(FUN_002bd148(5000));
@@ -1471,7 +1471,7 @@ void FUN_0024a770(u8* p) {
         u16* scriptVar = (u16*)FUN_0031da80(D_0048F374, 0);
         if (*scriptVar == 0) {
             *(u8*)(p + 0xE0) = 2;
-            *(u32*)(p + 0xE4) = D_004CD104;
+            *(u32*)(p + 0xE4) = m_snTimeInMilliseconds;
             *(u8*)(p + 0x184) = 0;
             FUN_002a9e20();
             if (D_0048A2A0 == NULL) {
@@ -1493,7 +1493,7 @@ void FUN_0024a770(u8* p) {
 void FUN_0024a880(u8* p) {
     if (*(u8*)(p + 0xE0) == 0) {
         *(u8*)(p + 0xE0) = 3;
-        *(u32*)(p + 0xE4) = D_004CD104;
+        *(u32*)(p + 0xE4) = m_snTimeInMilliseconds;
         FUN_002a9e20();
     }
 }

@@ -8,7 +8,7 @@ extern "C" {
     extern s64 D_00488298;
     extern u32 D_00488280;
     extern s32 D_00481CF8;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD110;
     extern s32 D_004CD11C;
     extern u32 D_004CD124;

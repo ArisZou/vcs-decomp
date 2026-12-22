@@ -36,7 +36,7 @@ extern s16 D_0070C650[];
 extern RwIm2DVertex D_0072A510[];
 
 extern "C" {
-void FUN_00175198(s32 state, s32 value);
+void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
 f32 FUN_0018f448(void* camera);
 void FUN_002bd1a8(void* ptr);
 void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
@@ -142,7 +142,7 @@ s32 FUN_003dfda0(void) {
 
 void FUN_003dfdd8(void) {
     if (D_004CD624 > 0) {
-        FUN_00175198(7, 2);
+        RwRenderStateSet(7, 2);
         FUN_002fbe68(3, D_00709650, D_004CD624, D_0070C650, D_004CD628);
         D_004CD624 = 0;
         D_004CD628 = 0;
@@ -151,14 +151,14 @@ void FUN_003dfdd8(void) {
 
 void FUN_003dfe40(CSprite2d* self, f32 x, f32 y, f32 w, f32 h, CRGBA* col) {
     CRect r;
-    FUN_00175198(4, 0);
-    FUN_00175198(6, 0);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(6, 0);
     FUN_002bf1d8(x, y, x + w, y + h, &r);
     FUN_003e0198(&r, col, col, col, col, 1);
     FUN_003e0ad0(self);
     FUN_002fbe08(5, D_0072A510, 4);
-    FUN_00175198(4, 1);
-    FUN_00175198(6, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(6, 1);
 }
 
 void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col) {
@@ -209,19 +209,19 @@ void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4
                  x3 * sx, y3 * sy,
                  x4 * sx, y4 * sy,
                  col, col, col, col);
-    FUN_00175198(1, 0);
-    FUN_00175198(5, 1);
-    FUN_00175198(4, 0);
-    FUN_00175198(6, 0);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(5, 1);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(6, 0);
     if (col->a == 255) {
-        FUN_00175198(10, 0);
+        RwRenderStateSet(10, 0);
     } else {
-        FUN_00175198(10, 1);
+        RwRenderStateSet(10, 1);
     }
     FUN_002fbe08(5, D_0072A510, 4);
-    FUN_00175198(4, 1);
-    FUN_00175198(6, 1);
-    FUN_00175198(5, 2);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(5, 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e00a8);
@@ -460,27 +460,27 @@ INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0888);
 
 void FUN_003e0ad0(CSprite2d* self) {
     if (self->m_pTexture == NULL) {
-        FUN_00175198(1, 0);
+        RwRenderStateSet(1, 0);
     } else {
-        FUN_00175198(1, *(s32*)self->m_pTexture);
+        RwRenderStateSet(1, *(s32*)self->m_pTexture);
     }
 }
 
 void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale) {
     FUN_003e0198(r, col, col, col, col, bScale);
-    FUN_00175198(1, 0);
-    FUN_00175198(5, 1);
-    FUN_00175198(4, 0);
-    FUN_00175198(6, 0);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(5, 1);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(6, 0);
     if (col->a == 255) {
-        FUN_00175198(10, 0);
+        RwRenderStateSet(10, 0);
     } else {
-        FUN_00175198(10, 1);
+        RwRenderStateSet(10, 1);
     }
     FUN_002fbe08(5, D_0072A510, 4);
-    FUN_00175198(4, 1);
-    FUN_00175198(6, 1);
-    FUN_00175198(5, 2);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(5, 2);
 }
 
 void FUN_003e0bd8(CRect* r, CRGBA* col) {
@@ -490,30 +490,30 @@ void FUN_003e0bd8(CRect* r, CRGBA* col) {
 
 void FUN_003e0c18(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
     FUN_003e0198(r, c0, c1, c2, c3, 1);
-    FUN_00175198(1, 0);
-    FUN_00175198(4, 0);
-    FUN_00175198(6, 0);
-    FUN_00175198(10, 0);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(10, 0);
     FUN_002fbe08(5, D_0072A510, 4);
-    FUN_00175198(4, 1);
-    FUN_00175198(6, 1);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(6, 1);
 }
 
 void FUN_003e0c90(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3) {
     FUN_003e0368(x1, y1, x2, y2, x3, y3, x4, y4, c0, c1, c2, c3);
-    FUN_00175198(1, 0);
-    FUN_00175198(5, 2);
-    FUN_00175198(4, 0);
-    FUN_00175198(6, 0);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(5, 2);
+    RwRenderStateSet(4, 0);
+    RwRenderStateSet(6, 0);
     if (c0->a == 255 && c1->a == 255 && c2->a == 255 && c3->a == 255) {
-        FUN_00175198(10, 0);
+        RwRenderStateSet(10, 0);
     } else {
-        FUN_00175198(10, 1);
+        RwRenderStateSet(10, 1);
     }
     FUN_002fbe08(5, D_0072A510, 4);
-    FUN_00175198(4, 1);
-    FUN_00175198(6, 1);
-    FUN_00175198(5, 2);
+    RwRenderStateSet(4, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(5, 2);
 }
 
 __asm__(".balign 16\n");

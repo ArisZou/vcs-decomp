@@ -120,7 +120,7 @@ extern "C" {
     extern void* D_00488C60;
     extern s32 D_004CD118;
     extern f32 D_004CD110;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD330;
     extern u32 D_004CD334;
     extern s32 D_00487FFC;
@@ -689,7 +689,7 @@ bool FUN_00254738(CUpsideDownCarCheck* self, s32 carHandle) {
 
 extern s32 D_0048741C;
 extern u8 D_0050C140[];
-extern s32 D_0050DEF8[];
+extern s32 ScriptParams[] __asm__("D_0050DEF8");
 extern s32 D_0050DEFC[];
 extern s32 D_004CD3CC;
 extern u16* D_00487420;
@@ -764,7 +764,7 @@ void CStuckCarCheck_Init(CStuckCarCheck* self) {
 }
 
 void CStuckCarCheck_Process(CStuckCarCheck* self) {
-    u32 curTime = D_004CD104;
+    u32 curTime = m_snTimeInMilliseconds;
     for (u16 i = 0; i < 16; i++) {
         tStuckCar* car = &self->m_sCars[i];
         if (car->m_nVehicleIndex < 0 || curTime <= car->m_nLastCheckTime + car->m_nCheckTime)
@@ -799,7 +799,7 @@ void CStuckCarCheck_AddCarToCheck(f32 radius, CStuckCarCheck* self, s32 carHandl
     tStuckCar* car = &self->m_sCars[index];
     car->m_nVehicleIndex = carHandle;
     car->m_vecPos = veh->m_matrix.pos;
-    car->m_nLastCheckTime = D_004CD104;
+    car->m_nLastCheckTime = m_snTimeInMilliseconds;
     car->m_fRadius = radius;
     car->m_nCheckTime = checkTime;
     car->m_bStuck = 0;
@@ -950,7 +950,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254dc8);
 #ifdef NON_MATCHING
 void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) {
     if (count > 0) {
-        s32* src = D_0050DEF8;
+        s32* src = ScriptParams;
         s32 remaining = count;
         do {
             remaining--;
@@ -962,7 +962,7 @@ void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count)
 #else
 void FUN_00254f70(void* script, u32* pIp, s16 count) {
     if (count > 0) {
-        s32* src = D_0050DEF8;
+        s32* src = ScriptParams;
         s32 i = count;
         do {
             i--;
@@ -1474,7 +1474,7 @@ void CRunningScript_Process(CRunningScript* script) {
         u16 sp = --script->m_nStackPointer;
         script->m_nIp = script->m_anStack[sp];
     }
-    if (D_004CD104 >= script->m_nWakeTime) {
+    if (m_snTimeInMilliseconds >= script->m_nWakeTime) {
         while (FUN_002560d8(script) == 0) {
         }
     } else if (script->m_bSkipWakeTime != 0 &&
@@ -1562,7 +1562,7 @@ void CRunningScript_ReturnFromGosubOrFunction(CRunningScript* script) {
         s32* src = &script->m_anLocalVariables[script->m_nLocalsPointer + argBase];
         u32 count = scriptSpace[script->m_nIp++];
         u8 popCount = scriptSpace[script->m_nIp++];
-        s32* dst = D_0050DEF8;
+        s32* dst = ScriptParams;
         if (count != 0) {
             u32 i = count;
             do {
@@ -1898,7 +1898,7 @@ void FUN_00256b08(void) {
 
 #ifdef NON_MATCHING
 s32 CRunningScript_CollectLocateParameters(CRunningScript* script, u32* pIp, s32 b3d) {
-    CRunningScript_CollectParameters(script, pIp, 1, D_0050DEF8);
+    CRunningScript_CollectParameters(script, pIp, 1, ScriptParams);
     u32 ip = *pIp;
     u8* scriptSpace = reinterpret_cast<u8*>(D_0048741C);
     s32 parameterPtr = reinterpret_cast<s32>(script) + ip;
@@ -1915,11 +1915,11 @@ s32 CRunningScript_CollectLocateParameters(CRunningScript* script, u32* pIp, s32
 }
 
 void CRunningScript_CharInAngledArea2DCheck(CRunningScript* script) {
-    CRunningScript_CollectParameters(script, &script->m_nIp, 9, D_0050DEF8);
-    CPed* pPed = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0]));
+    CRunningScript_CollectParameters(script, &script->m_nIp, 9, ScriptParams);
+    CPed* pPed = static_cast<CPed*>(FUN_00471788(D_00487A94, ScriptParams[0]));
     if (pPed != NULL) {
         const CVectorPad& pedPos = pPed->m_matrix.pos;
-        f32* params = reinterpret_cast<f32*>(D_0050DEF8);
+        f32* params = reinterpret_cast<f32*>(ScriptParams);
         f32 baseX = params[1];
         f32 baseY = params[2];
         f32 baseZ = params[3];

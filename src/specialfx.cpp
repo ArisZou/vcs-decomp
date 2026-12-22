@@ -112,7 +112,7 @@ struct CMoneyMessage {
 }; // 0x50 bytes
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD110;
     extern s32 D_004CD158;
     extern s32 D_004CD15C;
@@ -191,7 +191,7 @@ extern "C" {
     extern const char D_004A0C70[]; // "muzzleflash"
     extern const char D_004A0C80[]; // "muzzleflashback"
 
-    void FUN_00175198(s32 state, u32 val);
+    void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
     void FUN_0023e720(s32 val);
     s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
     void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
@@ -471,23 +471,23 @@ extern "C" void FUN_001676c8(void) {
         D_00481D64 = (D_00481D64 != 1);
         for (s32 y = 0; y < 448; y += 4) {
             D_00481D64 = (D_00481D64 != 1);
-            FUN_00175198(8, 5);
-            FUN_00175198(9, 6);
+            RwRenderStateSet(8, 5);
+            RwRenderStateSet(9, 6);
             u8 col1[4];
             FUN_003287d8(col1, 200, 200, 200, 30);
             f32 y0 = (f32)(y + D_00481D64);
             f32 y1 = (f32)(y + D_00481D64 + 2);
             FUN_003e00a8(0.0f, y0, 640.0f, y0, 0.0f, y1, 640.0f, y1, col1);
-            FUN_00175198(8, 5);
-            FUN_00175198(9, 6);
+            RwRenderStateSet(8, 5);
+            RwRenderStateSet(9, 6);
             u8 col2[4];
             FUN_003287d8(col2, 0, 0, 0, 30);
             f32 y2 = (f32)(y + 2);
             f32 y3 = (f32)(y + 3);
             FUN_003e00a8(0.0f, y2, 640.0f, y2, 0.0f, y3, 640.0f, y3, col2);
         }
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
         u8 col3[4];
         FUN_003287d8(col3, 0, 100, 0, 60);
         FUN_003e00a8(0.0f, 0.0f, 640.0f, 0.0f, 0.0f, 448.0f, 640.0f, 448.0f, col3);
@@ -505,7 +505,7 @@ extern "C" void FUN_001676c8(void) {
     if (D_00481CD8 == 0) {
         D_00481CDC = 0.0f;
     } else {
-        if (D_004CD104 - D_00481CE8 > D_00481CEC) {
+        if (m_snTimeInMilliseconds - D_00481CE8 > D_00481CEC) {
             D_00481CE8 += D_00481CEC;
             u32 minP = 0x3000U / D_00481CD8;
             s32 range = (s32)(0x6000U / D_00481CD8 - minP);
@@ -513,7 +513,7 @@ extern "C" void FUN_001676c8(void) {
             D_00481CEC = minP + r;
             D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * FUN_004080b8() + 0.2f;
         }
-        f32 angle = ((f32)(D_004CD104 - D_00481CE8) * 6.2831855f) / (f32)D_00481CEC;
+        f32 angle = ((f32)(m_snTimeInMilliseconds - D_00481CE8) * 6.2831855f) / (f32)D_00481CEC;
         D_00481CE0 = FUN_0044a0e0(angle);
         D_00481CE4 = FUN_0044a2d0(angle);
         D_006F50D0 = (s32)D_00481CD8 * 12;
@@ -531,16 +531,16 @@ extern "C" void FUN_001676c8(void) {
         if (D_00481CF4 < 21) {
             D_004CD168 = 0.0f;
             if (D_00481CF4 < 10) {
-                FUN_00175198(8, 2);
-                FUN_00175198(9, 2);
+                RwRenderStateSet(8, 2);
+                RwRenderStateSet(9, 2);
                 u8 rect[16];
                 FUN_002bf1d8(0.0f, 0.0f, 480.0f, 272.0f, rect);
                 u8 v = (u8)((255 - (D_00481CF4 * 255) / 10) & 0xFF);
                 u8 col[4];
                 FUN_003287d8(col, v, v, v, v);
                 FUN_003e0b10(rect, col, 1);
-                FUN_00175198(8, 5);
-                FUN_00175198(9, 6);
+                RwRenderStateSet(8, 5);
+                RwRenderStateSet(9, 6);
             }
         } else {
             D_00481CF8 = 0;
@@ -559,7 +559,7 @@ extern "C" void FUN_00167d78(u8 intensity) {
     D_00481CD8 = intensity;
     if (intensity != 0) {
         s32 minPeriod = 0x2000 / intensity;
-        D_00481CE8 = D_004CD104;
+        D_00481CE8 = m_snTimeInMilliseconds;
         s32 range = 0x4000 / intensity - minPeriod;
         s32 r = (s32)((FUN_00443bc8(FUN_00408058(), range) << 1) >> 32);
         D_00481CEC = minPeriod + r;
@@ -644,7 +644,7 @@ extern "C" void FUN_001680c8(f32 thickness, CVectorPad* start, CVectorPad* end, 
         D_004DE350[i].m_vecStartPos = *start;
         D_004DE350[i].m_vecEndPos = *end;
         D_004DE350[i].m_bInUse = 1;
-        D_004DE350[i].m_nCreationTime = D_004CD104;
+        D_004DE350[i].m_nCreationTime = m_snTimeInMilliseconds;
         D_004DE350[i].m_nVisibility = visibility;
         D_004DE350[i].m_fThickness = thickness * (1.0f / 60.0f);
         D_004DE350[i].m_nLifeTime = (s32)lifeTime / 10;
@@ -694,13 +694,13 @@ extern "C" void FUN_00168518(void) {
     for (s32 i = 0; i < 16; i++) {
         CBulletTrace* trace = &D_004DE350[i];
         if (trace->m_bInUse != 0) {
-            FUN_00175198(6, 0);
-            FUN_00175198(8, 5);
-            FUN_00175198(9, 6);
-            FUN_00175198(1, 0);
+            RwRenderStateSet(6, 0);
+            RwRenderStateSet(8, 5);
+            RwRenderStateSet(9, 6);
+            RwRenderStateSet(1, 0);
             FUN_0023e720(0);
 
-            u32 elapsed = D_004CD104 - trace->m_nCreationTime;
+            u32 elapsed = m_snTimeInMilliseconds - trace->m_nCreationTime;
             f32 size = (f32)elapsed * trace->m_fThickness / (f32)trace->m_nLifeTime;
 
             f32 dx = trace->m_vecEndPos.x - trace->m_vecStartPos.x;
@@ -825,9 +825,9 @@ extern "C" void FUN_00168518(void) {
         }
     }
     FUN_0023e720(1);
-    FUN_00175198(6, 1);
-    FUN_00175198(8, 5);
-    FUN_00175198(9, 6);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(8, 5);
+    RwRenderStateSet(9, 6);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00167ed0);
@@ -847,7 +847,7 @@ extern "C" void FUN_00168f70(void) {
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00168fc8(CBulletTrace* trace) {
-    if (D_004CD104 - trace->m_nCreationTime >= trace->m_nLifeTime) {
+    if (m_snTimeInMilliseconds - trace->m_nCreationTime >= trace->m_nLifeTime) {
         trace->m_bInUse = 0;
     }
 }
@@ -894,10 +894,10 @@ extern "C" void FUN_00169140(void) {
 }
 
 extern "C" void FUN_00169148(void) {
-    FUN_00175198(0xB, 0);
-    FUN_00175198(8, 2);
-    FUN_00175198(9, 2);
-    FUN_00175198(6, 0);
+    RwRenderStateSet(0xB, 0);
+    RwRenderStateSet(8, 2);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(6, 0);
     FUN_00317d48(1.0f, 1.0f, D_006EDCA0);
     for (s32 i = 0; i < D_00481CC0; i++) {
         switch (D_004DE650[i].m_nType) {
@@ -915,7 +915,7 @@ extern "C" void FUN_00169148(void) {
             break;
         }
     }
-    FUN_00175198(6, 1);
+    RwRenderStateSet(6, 1);
     D_00481CC0 = 0;
 }
 
@@ -950,7 +950,7 @@ extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
         right.x = -right.x; right.y = -right.y; right.z = -right.z;
     }
 
-    FUN_00175198(1, D_00481CC8);
+    RwRenderStateSet(1, D_00481CC8);
     RwIm3DVertexStub verts[8];
     CVectorPad base;
     base.x = pos.x - dir.x; base.y = pos.y - dir.y; base.z = pos.z - dir.z;
@@ -1003,7 +1003,7 @@ extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
     FUN_002fc2e8(3, indices, 12);
     FUN_002fc1f0();
 
-    FUN_00175198(1, D_00481CD0);
+    RwRenderStateSet(1, D_00481CD0);
     RwIm3DVertexStub backVerts[4];
     pos.x -= dir.x * 0.25f;
     pos.y -= dir.y * 0.25f;
@@ -1058,23 +1058,23 @@ extern "C" void FUN_00169d18(void) {
     for (s32 i = 0; i < 4; i++) {
         if (D_004DE7D0[i].m_id != 0) {
             if (!bRenderStateSet) {
-                FUN_00175198(6, 0);
+                RwRenderStateSet(6, 0);
                 bRenderStateSet = true;
-                FUN_00175198(10, 1);
-                FUN_00175198(0xB, 1);
-                FUN_00175198(0xC, (*(u32*)(D_00486838 + 0x32DC) << 16) | 0xFF000000 | (*(u32*)(D_00486838 + 0x32D8) << 8) | *(u32*)(D_00486838 + 0x32D4));
-                FUN_00175198(8, 5);
-                FUN_00175198(9, 6);
-                FUN_00175198(1, 0);
+                RwRenderStateSet(10, 1);
+                RwRenderStateSet(0xB, 1);
+                RwRenderStateSet(0xC, (*(u32*)(D_00486838 + 0x32DC) << 16) | 0xFF000000 | (*(u32*)(D_00486838 + 0x32D8) << 8) | *(u32*)(D_00486838 + 0x32D4));
+                RwRenderStateSet(8, 5);
+                RwRenderStateSet(9, 6);
+                RwRenderStateSet(1, 0);
                 FUN_0023e720(0);
             }
             FUN_0016a048(&D_004DE7D0[i]);
         }
     }
     if (bRenderStateSet) {
-        FUN_00175198(6, 1);
-        FUN_00175198(10, 0);
-        FUN_00175198(0xB, 0);
+        RwRenderStateSet(6, 1);
+        RwRenderStateSet(10, 0);
+        RwRenderStateSet(0xB, 0);
         FUN_0023e720(1);
     }
 }
@@ -1208,11 +1208,11 @@ extern "C" void FUN_0016a250(void) {
 #ifdef NON_MATCHING
 extern "C" void FUN_0016a260(void) {
     if (D_004CD158 != 0) {
-        FUN_00175198(10, 1);
-        FUN_00175198(6, 1);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
-        FUN_00175198(1, 0);
+        RwRenderStateSet(10, 1);
+        RwRenderStateSet(6, 1);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
+        RwRenderStateSet(1, 0);
         FUN_0023e720(0);
         D_0070CE50 = 0;
         D_0070CE54 = 0;
@@ -1343,7 +1343,7 @@ extern "C" void FUN_0016a260(void) {
             }
         }
         FUN_0016af20();
-        FUN_00175198(10, 0);
+        RwRenderStateSet(10, 0);
         FUN_0023e720(1);
         D_004CD158 = 0;
     }
@@ -1402,10 +1402,10 @@ extern "C" void FUN_0016b130(void) {
 extern "C" void FUN_0016b140(void) {
     u32* curTex = NULL;
     if (D_004CD15C != 0) {
-        FUN_00175198(10, 1);
-        FUN_00175198(6, 0);
-        FUN_00175198(8, 2);
-        FUN_00175198(9, 2);
+        RwRenderStateSet(10, 1);
+        RwRenderStateSet(6, 0);
+        RwRenderStateSet(8, 2);
+        RwRenderStateSet(9, 2);
         D_0070CE50 = 0;
         D_0070CE54 = 0;
 
@@ -1417,14 +1417,14 @@ extern "C" void FUN_0016b140(void) {
             if (st->m_nType == 1) {
                 if (curTex != D_0048919C) {
                     FUN_0016b5e8();
-                    FUN_00175198(1, *D_0048919C);
+                    RwRenderStateSet(1, *D_0048919C);
                     curTex = D_0048919C;
                 }
             } else if (st->m_nType == 2) {
                 if (curTex != NULL) {
                     FUN_0016b5e8();
                     curTex = NULL;
-                    FUN_00175198(1, 0);
+                    RwRenderStateSet(1, 0);
                 }
             } else {
                 continue;
@@ -1454,10 +1454,10 @@ extern "C" void FUN_0016b140(void) {
         }
         FUN_0016b5e8();
         D_004CD15C = 0;
-        FUN_00175198(10, 0);
-        FUN_00175198(6, 1);
-        FUN_00175198(8, 5);
-        FUN_00175198(9, 6);
+        RwRenderStateSet(10, 0);
+        RwRenderStateSet(6, 1);
+        RwRenderStateSet(8, 5);
+        RwRenderStateSet(9, 6);
     }
 }
 #else
@@ -1478,7 +1478,7 @@ extern "C" void FUN_0016b5e8(void) {
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0016b660(CMoneyMessage* msg) {
-    u32 elapsed = D_004CD104 - msg->m_nTimeRegistered;
+    u32 elapsed = m_snTimeInMilliseconds - msg->m_nTimeRegistered;
     if (elapsed < 2000) {
         f32 frac = (f32)elapsed * 0.0005f;
         CVectorPad pos;
@@ -1531,7 +1531,7 @@ extern "C" void FUN_0016b888(f32 size, f32 opacity, CVectorPad* pos, const void*
         }
     }
     if (i < 16) {
-        D_004E13D0[i].m_nTimeRegistered = D_004CD104;
+        D_004E13D0[i].m_nTimeRegistered = m_snTimeInMilliseconds;
         FUN_001a7660(text, D_004E13D0[i].m_aText);
         D_004E13D0[i].m_vecPosition = *pos;
         D_004E13D0[i].m_fOpacity = opacity;
@@ -1588,7 +1588,7 @@ extern "C" s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 
     marker->m_nPulsePeriod = pulsePeriod;
     marker->m_fPulseFraction = pulseFraction;
     marker->m_rate.m_nRotateRate = rotateRate;
-    marker->m_nStartTime = D_004CD104;
+    marker->m_nStartTime = m_snTimeInMilliseconds;
     marker->m_nType = type;
     return marker->m_pAtomic != NULL;
 }
@@ -1632,7 +1632,7 @@ extern "C" void FUN_0016bc58(C3dMarker* marker) {
         FUN_001b4688(*(void**)((u8*)marker->m_pAtomic + 4));
         FUN_001a6df0(marker->m_fBrightness);
         if (marker->m_nType != 1 && marker->m_nType != 3 && marker->m_nType != 2) {
-            FUN_00175198(6, 0);
+            RwRenderStateSet(6, 0);
         }
         u8* geo = *(u8**)((u8*)marker->m_pAtomic + 0x14);
         f32 origRadius = *(f32*)(geo + 0x2C);
@@ -1646,7 +1646,7 @@ extern "C" void FUN_0016bc58(C3dMarker* marker) {
             renderCb(marker->m_pAtomic);
         }
         if (marker->m_nType != 1 && marker->m_nType != 3 && marker->m_nType != 2) {
-            FUN_00175198(6, 1);
+            RwRenderStateSet(6, 1);
         }
         FUN_001a6ed0();
         *(f32*)(geo + 0x2C) = origRadius;
@@ -1894,7 +1894,7 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
         }
     }
 
-    f32 pulse = FUN_0044a2d0(((f32)((D_004CD104 - marker->m_nStartTime) & (marker->m_nPulsePeriod - 1)) * 6.2831855f) / (f32)marker->m_nPulsePeriod);
+    f32 pulse = FUN_0044a2d0(((f32)((m_snTimeInMilliseconds - marker->m_nStartTime) & (marker->m_nPulsePeriod - 1)) * 6.2831855f) / (f32)marker->m_nPulsePeriod);
     marker->m_fCameraRange = camRange;
 
     if (marker->m_nIdentifier == id && marker->m_nType == type) {

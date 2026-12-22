@@ -25,7 +25,7 @@ extern "C" {
     extern s32 D_004CD500;
     extern s32 D_004CD504;
     extern s32 D_004CD508;
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD124;
     extern s32 D_004CD314;
     extern s32 D_004CD324;
@@ -200,11 +200,11 @@ void FUN_002a9568(void) {
 
 void FUN_002a9578(void) {
     if (D_004CD4CA == 1) {
-        s32 timeLeft = D_004CD4D0 - (s32)(D_004CD104 - D_004CD4CC);
+        s32 timeLeft = D_004CD4D0 - (s32)(m_snTimeInMilliseconds - D_004CD4CC);
         if (timeLeft <= 0 && D_004CD4D0 >= 0) {
             D_004CD4CA = 3;
             D_00487FFC = -1;
-            D_004CD4CC = D_004CD104;
+            D_004CD4CC = m_snTimeInMilliseconds;
             if (D_004CD4D4 != 0) {
                 FUN_002fa808(D_00520D60, 0x60, 0);
             }
@@ -224,7 +224,7 @@ void FUN_002a9578(void) {
             if (D_004CD4E0 != 0 && D_004CD314 != 0) {
                 FUN_0028afc0();
             }
-            D_004CD4CC = D_004CD104;
+            D_004CD4CC = m_snTimeInMilliseconds;
             FUN_002379c0(FUN_0024a430(), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (D_004CD4D4 != 0) {
@@ -411,7 +411,7 @@ void FUN_002a9e20(void) {
     if (D_004CD4CA == 1) {
         D_004CD4CA = 3;
         D_00487FFC = -1;
-        D_004CD4CC = D_004CD104;
+        D_004CD4CC = m_snTimeInMilliseconds;
         CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
     }
 }

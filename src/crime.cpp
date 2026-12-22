@@ -1,7 +1,7 @@
 #include "CWanted.h"
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u16 D_004CD4CA;
     extern u8 D_00520D60[];
     extern const char D_004BC2B0[];
@@ -47,7 +47,7 @@ bool CWanted::AddCrimeToQ(eCrimeType type, s32 id, const CVectorPad& pos, bool r
             crime.m_nType = type;
             crime.m_nId = id;
             crime.m_vecPosn = pos;
-            crime.m_nTime = D_004CD104;
+            crime.m_nTime = m_snTimeInMilliseconds;
             crime.m_bReported = reported;
             crime.m_bPoliceDoesntCare = policeDoesntCare;
             break;
@@ -60,11 +60,11 @@ void CWanted::UpdateCrimesQ() {
     for (s32 i = 0; i < 16; i++) {
         CCrimeBeingQd& crime = m_aCrimes[i];
         if (crime.m_nType != CRIME_NONE) {
-            if (D_004CD104 > crime.m_nTime + 500 && !crime.m_bReported) {
+            if (m_snTimeInMilliseconds > crime.m_nTime + 500 && !crime.m_bReported) {
                 ReportCrimeNow((eCrimeType)crime.m_nType, crime.m_vecPosn, crime.m_bPoliceDoesntCare != 0);
                 crime.m_bReported = true;
             }
-            if (D_004CD104 > crime.m_nTime + 10000) {
+            if (m_snTimeInMilliseconds > crime.m_nTime + 10000) {
                 crime.m_nType = CRIME_NONE;
             }
         }

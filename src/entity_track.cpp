@@ -40,7 +40,7 @@ extern "C" {
 extern u8 D_006F44D0[];
 extern u8 D_004E4910[];
 extern u8 D_004CD128;
-extern u32 D_004CD104;
+extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u32 D_004CD690;
 extern u32 D_004CD694;
 extern u8 D_00717400[];
@@ -122,7 +122,7 @@ INCLUDE_ASM("asm/nonmatchings/entity_track", func_0042979C);
 
 #ifdef NON_MATCHING
 void FUN_0042a9c8(u8* param_1) {
-    *(u32*)(param_1 + 0x1F8) = D_004CD104;
+    *(u32*)(param_1 + 0x1F8) = m_snTimeInMilliseconds;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_0042a9c8);
