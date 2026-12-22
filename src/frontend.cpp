@@ -2433,6 +2433,35 @@ void FUN_003b9890(s32 mode) {
 }
 #endif
 
+#ifdef NON_MATCHING
+struct FrontendTableEntry {
+    u8 m_pad00[0x80];
+    s32 m_nState;
+};
+
+struct FrontendTable {
+    FrontendTableEntry* m_pEntries;
+};
+
+void* Frontend_IdentityPtr(void* ptr) __asm__("FUN_003b9938");
+void* Frontend_IdentityPtr(void* ptr) {
+    return ptr;
+}
+
+void Frontend_ResetEntryStates(FrontendTable* table) __asm__("FUN_003b9940");
+void Frontend_ResetEntryStates(FrontendTable* table) {
+    for (s32 i = 0; i < 90; i++) {
+        table->m_pEntries[i].m_nState = 0;
+    }
+}
+
+void Frontend_HandleInitEvent(s32 enabled, s32 triggerId) __asm__("FUN_003b9968");
+void Frontend_HandleInitEvent(s32 enabled, s32 triggerId) {
+    if (triggerId == 0xFFFF && enabled != 0) {
+        Frontend_IdentityPtr(&D_0070F318);
+    }
+}
+#else
 void* FUN_003b9938(void* p) {
     return p;
 }
@@ -2450,6 +2479,7 @@ void FUN_003b9968(s32 a, s32 b) {
         FUN_003b9938(&D_0070F318);
     }
 }
+#endif
 
 void FUN_003b9998(void) {
     FUN_003b9968(1, 0xFFFF);
