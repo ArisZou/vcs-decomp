@@ -1014,11 +1014,32 @@ u16* CText_GetCDErrorText(CText* self) {
 s32 FUN_003fb3d8(s32 p) { return p + 0x992; }
 #endif
 
+#ifdef NON_MATCHING
+u16* CText_GetLoadIn2Text(CText* self) __asm__("FUN_003fb3e0");
+u16* CText_GetLoadIn2Text(CText* self) {
+    return self->m_aLoadIn2Text;
+}
+#else
 s32 FUN_003fb3e0(s32 p) { return p + 0xB90; }
+#endif
 
+#ifdef NON_MATCHING
+u16* CText_GetWrongCDText(CText* self) __asm__("FUN_003fb3e8");
+u16* CText_GetWrongCDText(CText* self) {
+    return self->m_aWrongCDText;
+}
+#else
 s32 FUN_003fb3e8(s32 p) { return p + 0xD8E; }
+#endif
 
+#ifdef NON_MATCHING
+u16* CText_GetOpenCDText(CText* self) __asm__("FUN_003fb3f0");
+u16* CText_GetOpenCDText(CText* self) {
+    return self->m_aOpenCDText;
+}
+#else
 s32 FUN_003fb3f0(s32 p) { return p + 0xF8C; }
+#endif
 
 s32 FUN_003fb3f8(s32 p) { return p + 0x118A; }
 
