@@ -4805,9 +4805,16 @@ void InitMultiplayerTextureStream(s32 enabled, s32 flags) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003297b0);
 #endif
 
+#ifdef NON_MATCHING
+void InitMultiplayerTextureStreamDefault(void) __asm__("FUN_00329820");
+void InitMultiplayerTextureStreamDefault(void) {
+    InitMultiplayerTextureStream(1, 0xFFFF);
+}
+#else
 void FUN_00329820(void) {
     FUN_003297b0(1, 0xFFFF);
 }
+#endif
 
 #ifdef NON_MATCHING
 void InitTextureUploadCache(s32 maxNodes, void* allocatorCtx) __asm__("FUN_00329840");
@@ -4934,6 +4941,16 @@ void BuildTextureUploadPacket(void* pktBuf, u32 psm, u32 log2Width, u32 log2Heig
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003298d8);
 #endif
 
+#ifdef NON_MATCHING
+void ResetTextureUploadCacheRoot(s32 enabled, s32 flags) __asm__("FUN_00329c00");
+void ResetTextureUploadCacheRoot(s32 enabled, s32 flags) {
+    if (flags == 0xFFFF && enabled != 0) {
+        TransferNode* node = reinterpret_cast<TransferNode*>(D_006EE3F0);
+        node->m_pLeft = 0;
+        node->m_pRight = 0;
+    }
+}
+#else
 void FUN_00329c00(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
         u8* p = D_006EE3F0;
@@ -4941,10 +4958,18 @@ void FUN_00329c00(s32 param_1, s32 param_2) {
         *(u32*)(p + 0x6C) = 0;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void ResetTextureUploadCacheRootDefault(void) __asm__("FUN_00329c28");
+void ResetTextureUploadCacheRootDefault(void) {
+    ResetTextureUploadCacheRoot(1, 0xFFFF);
+}
+#else
 void FUN_00329c28(void) {
     FUN_00329c00(1, 0xFFFF);
 }
+#endif
 
 #ifdef NON_MATCHING
 struct CMultiplayerStringEntry {
