@@ -69,6 +69,8 @@ extern "C" {
     extern const char D_004ACF00[];
     extern const char D_004ACF08[];
     extern const char D_004ACF10[];
+    extern const char D_004ACF18[];
+    extern const char D_004ACF28[];
     extern f32 D_00486EC8;
     extern f32 D_00486ECC;
     extern s32 D_00486F50;
@@ -1028,11 +1030,17 @@ extern "C" {
     void FUN_002209f0(u64 param_1 = 0);
     void IndexDiscDirectoryRecursive(const char* path = 0) __asm__("FUN_002209f0");
     void FUN_00220b88(u8 * param_1 = 0, char * param_2 = 0);
+    void CFileMgr_ResolvePath(char* outPath = 0, const char* inPath = 0) __asm__("FUN_00220b88");
     s32 FUN_00220c68(u64 param_1 = 0);
+    s32 CFileMgr_OpenIndexedFile(const char* path = 0) __asm__("FUN_00220c68");
     u64 FUN_00220dc0(s32 param_1 = 0);
+    u64 CFileMgr_CloseIndexedFile(s32 fileId = 0) __asm__("FUN_00220dc0");
     u64 FUN_00220df0(s32 param_1 = 0, s32 param_2 = 0, s32 param_3 = 0);
+    u64 CFileMgr_SeekIndexedFile(s32 fileId = 0, s32 offset = 0, s32 whence = 0) __asm__("FUN_00220df0");
     u32 FUN_00220e88(s32 param_1 = 0);
+    u32 CFileMgr_GetIndexedFileSize(s32 fileId = 0) __asm__("FUN_00220e88");
     u32 FUN_00220ea8(s32 param_1 = 0);
+    u32 CFileMgr_GetIndexedFilePos(s32 fileId = 0) __asm__("FUN_00220ea8");
     s32 FUN_00220ec8(s32 param_1 = 0, u64 param_2 = 0, s32 param_3 = 0, u64 param_4 = 0, u64 param_5 = 0);
     u32 FUN_00220fa8(u64 param_1 = 0);
     s32 FUN_002210d0(s32 param_1 = 0);
@@ -6642,7 +6650,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 s32 CFileMgr_OpenFile(const char* path)
 {
-    return FUN_00220c68(reinterpret_cast<u64>(path));
+    return CFileMgr_OpenIndexedFile(path);
 }
 #else
 extern "C" void FUN_002206f0(u64 _a0, u64 _a1)
@@ -6654,7 +6662,7 @@ extern "C" void FUN_002206f0(u64 _a0, u64 _a1)
 #ifdef NON_MATCHING
 void FileClose(s32 fileId)
 {
-    FUN_00220dc0(fileId);
+    CFileMgr_CloseIndexedFile(fileId);
 }
 #else
 void FUN_00220710(s32 _a0, u64 _a1)
@@ -6666,7 +6674,7 @@ void FUN_00220710(s32 _a0, u64 _a1)
 #ifdef NON_MATCHING
 void FileSeek(s32 fileId, s32 offset, s32 whence)
 {
-    FUN_00220df0(fileId, offset, whence);
+    CFileMgr_SeekIndexedFile(fileId, offset, whence);
 }
 #else
 void FUN_00220730(s32 _a0, s32 _a1, s32 _a2)
@@ -6679,7 +6687,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u32 FileGetSize(s32 fileId)
 {
-    return FUN_00220e88(fileId);
+    return CFileMgr_GetIndexedFileSize(fileId);
 }
 #else
 void FUN_00220750(s32 _a0, u64 _a1)
@@ -6894,154 +6902,146 @@ void IndexDiscDirectoryRecursive(const char* path)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002209f0);
 #endif
 #ifdef NON_MATCHING
-void FUN_00220b88(u8 * param_1, char * param_2)
+struct DiscFileEntry {
+  char* m_pName;   // 0x00
+  u32 m_nLsn;      // 0x04
+  u32 m_nSize;     // 0x08
+  u32 m_nPos;      // 0x0C
+  s32 m_nId;       // 0x10
+};
+
+void CFileMgr_ResolvePath(char* outPath, const char* inPath)
 {
-  char cVar1;
-  u8 *puVar2;
-  s64 lVar3;
-  u8 *puVar4;
-  char *pcVar5;
-  
-  cVar1 = *param_2;
-  pcVar5 = param_2;
-  puVar4 = param_1;
-  puVar2 = param_1;
-  while (cVar1 != '\0') {
-    cVar1 = *pcVar5;
-    lVar3 = (s64)cVar1;
-    pcVar5 = pcVar5 + 1;
-    if (lVar3 == 0x2f) {
-      lVar3 = 0x5c;
+  char* dst = outPath;
+  char* lastNonSpace = outPath;
+
+  while (*inPath != '\0') {
+    char c = *inPath++;
+    if (c == '/') {
+      c = '\\';
+    } else if (c >= 'a' && c <= 'z') {
+      c = static_cast<char>(c - ('a' - 'A'));
     }
-    else if ((s32)cVar1 - 0x61U < 0x1a) {
-      lVar3 = (s64)((cVar1 + -0x20) * 0x1000000 >> 0x18);
-    }
-    *puVar4 = (char)lVar3;
-    puVar4 = puVar4 + 1;
-    cVar1 = *pcVar5;
-    if (lVar3 != 0x20) {
-      puVar2 = puVar4;
+    *dst++ = c;
+    if (c != ' ') {
+      lastNonSpace = dst;
     }
   }
-  *puVar2 = 0;
-  lVar3 = FUN_00462178(param_1,0x4acf18);
-  if (lVar3 != 0) {
-    param_1[7] = 0;
-    FUN_0045d14c(param_1,param_1 + 0xf);
+  *lastNonSpace = '\0';
+
+  if (FUN_00462178(outPath, D_004ACF18) != 0) {
+    outPath[7] = '\0';
+    FUN_0045d14c(outPath, outPath + 0xF);
   }
-  lVar3 = FUN_00462178(param_2,0x4acf28);
-  if (lVar3 == 0) {
-    FUN_0045d14c(param_1,0x4acf28);
+  if (FUN_00462178(inPath, D_004ACF28) == 0) {
+    FUN_0045d14c(outPath, D_004ACF28);
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00220b88);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_00220c68(u64 param_1)
+s32 CFileMgr_OpenIndexedFile(const char* path)
 {
-  u32 uVar1;
-  u32 uVar2;
-  s32 iVar3;
-  s64 lVar4;
-  s32 *piVar5;
-  s32 iVar6;
-  s32 iVar7;
-  u8 auStack_120 [256];
-  
-  iVar7 = 0;
-  FUN_00220b88(auStack_120,(char*)param_1);
-  while ((iVar7 < D_00486E8C &&
-         (lVar4 = StrCmp(*(u32 *)(D_005038A8 + iVar7 * 0x10),(u32)auStack_120 | 7),
-         lVar4 != 0))) {
-    iVar7 = iVar7 + 1;
+  char resolvedPath[256];
+
+  CFileMgr_ResolvePath(resolvedPath, path);
+
+  s32 index = 0;
+  while (index < D_00486E8C &&
+         StrCmp(reinterpret_cast<DiscIndexEntry*>(D_005038A8)[index].m_pName, resolvedPath + 7) != 0) {
+    index++;
   }
-  if (iVar7 != D_00486E8C) {
-    if (D_00486E94 == -1) {
-      ZeroMemory(0x5058a8,0,0x280);
-    }
-    iVar6 = 1;
-    if (D_005058BC != 0) {
-      piVar5 = (s32*)&D_005058BC;
-      iVar6 = 2;
-      while ((piVar5 = piVar5 + 5, iVar6 < 0x20 && (*piVar5 != 0))) {
-        iVar6 = iVar6 + 1;
-      }
-    }
-    if (iVar6 != 0x20) {
-      iVar3 = iVar6 * 0x14;
-      iVar7 = iVar7 * 0x10;
-      uVar1 = *(u32 *)(&D_005038B0 + iVar7);
-      *(u32 *)((u8*)D_005058A8 + iVar3) = *(u32 *)((u8*)D_005038A8 + iVar7);
-      uVar2 = *(u32 *)(iVar7 + 0x5038b4);
-      *(u32 *)(&D_005058AC + iVar3) = uVar1;
-      D_00486E94 = D_00486E94 + 1;
-      *(u32 *)(&D_005058B0 + iVar3) = uVar2;
-      *(s32 *)(iVar3 + 0x5058b8) = D_00486E94;
-      D_00486E90 = D_00486E90 + 1;
-      *(u32 *)(&D_005058B4 + iVar3) = 0;
-      return iVar6;
+  if (index == D_00486E8C) {
+    return 0;
+  }
+
+  if (D_00486E94 == -1) {
+    ZeroMemory(reinterpret_cast<u32>(D_005058A8), 0, sizeof(DiscFileEntry) * 0x20);
+  }
+
+  DiscFileEntry* files = reinterpret_cast<DiscFileEntry*>(D_005058A8);
+  DiscIndexEntry* entries = reinterpret_cast<DiscIndexEntry*>(D_005038A8);
+  s32 slot = 1;
+  if (files[1].m_pName != 0) {
+    slot = 2;
+    while (slot < 0x20 && files[slot].m_pName != 0) {
+      slot++;
     }
   }
-  return 0;
+  if (slot == 0x20) {
+    return 0;
+  }
+
+  DiscIndexEntry& entry = entries[index];
+  DiscFileEntry& file = files[slot];
+  file.m_pName = entry.m_pName;
+  file.m_nLsn = entry.m_nLsn;
+  file.m_nSize = entry.m_nSize;
+  D_00486E94++;
+  file.m_nId = D_00486E94;
+  D_00486E90++;
+  file.m_nPos = 0;
+  return slot;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00220c68);
 #endif
+#ifdef NON_MATCHING
+u64 CFileMgr_CloseIndexedFile(s32 fileId)
+{
+  DiscFileEntry* files = reinterpret_cast<DiscFileEntry*>(D_005058A8);
+  D_00486E90--;
+  files[fileId].m_pName = 0;
+  return 0;
+}
+#else
 u64 FUN_00220dc0(s32 param_1)
 {
   D_00486E90 = D_00486E90 + -1;
   *(u32 *)((u8*)D_005058A8 + param_1 * 0x14) = 0;
   return 0;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 FUN_00220df0(s32 param_1, s32 param_2, s32 param_3)
+u64 CFileMgr_SeekIndexedFile(s32 fileId, s32 offset, s32 whence)
 {
-  s32 iVar1;
-  
-  if (param_3 == 2) {
-    param_2 = *(s32 *)(&D_005058B0 + param_1 * 0x14) - param_2;
+  DiscFileEntry* files = reinterpret_cast<DiscFileEntry*>(D_005058A8);
+  DiscFileEntry& file = files[fileId];
+
+  if (whence == 2) {
+    offset = static_cast<s32>(file.m_nSize) - offset;
+  } else if (whence == 1) {
+    offset += static_cast<s32>(file.m_nPos);
   }
-  else if (param_3 == 1) {
-    param_2 = param_2 + *(s32 *)(&D_005058B4 + param_1 * 0x14);
+  if (offset < 0) {
+    offset = 0;
   }
-  if (param_2 < 0) {
-    param_2 = 0;
+  file.m_nPos = static_cast<u32>(offset);
+
+  s32 size = static_cast<s32>(file.m_nSize);
+  if (offset <= size) {
+    size = offset;
   }
-  *(s32 *)(&D_005058B4 + param_1 * 0x14) = param_2;
-  iVar1 = *(s32 *)(&D_005058B0 + param_1 * 0x14);
-  if (param_2 <= *(s32 *)(&D_005058B0 + param_1 * 0x14)) {
-    iVar1 = param_2;
-  }
-  *(s32 *)(&D_005058B4 + param_1 * 0x14) = iVar1;
+  file.m_nPos = static_cast<u32>(size);
   return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00220df0);
 #endif
-struct S005058A8 {
-  u32 unk0;
-  u32 unk4;
-  u32 unk8;
-  u32 unkC;
-  u32 unk10;
-};
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register-only diff: v0/v1 vs v1/a0)
-u32 FUN_00220e88(s32 param_1)
+u32 CFileMgr_GetIndexedFileSize(s32 fileId)
 {
-  return ((S005058A8 *)D_005058A8)[param_1].unk8;
+  return reinterpret_cast<DiscFileEntry*>(D_005058A8)[fileId].m_nSize;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00220e88);
 #endif
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register-only diff: v0/v1 vs v1/a0)
-u32 FUN_00220ea8(s32 param_1)
+u32 CFileMgr_GetIndexedFilePos(s32 fileId)
 {
-  return ((S005058A8 *)D_005058A8)[param_1].unkC;
+  return reinterpret_cast<DiscFileEntry*>(D_005058A8)[fileId].m_nPos;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00220ea8);
@@ -7122,13 +7122,13 @@ u32 FUN_00220fa8(u64 param_1)
     }
     else {
       FUN_002bcf88(0x51f420,*(u32 *)((s32)lVar4 + 0xc),0);
-      uVar5 = FUN_00220ea8(*(u32 *)(*(s32 *)(iVar6 + 0xe24) + 0x14));
-      FUN_00220df0(*(u32 *)(*(s32 *)(iVar6 + 0xe24) + 0x14),
+      uVar5 = CFileMgr_GetIndexedFilePos(*(u32 *)(*(s32 *)(iVar6 + 0xe24) + 0x14));
+      CFileMgr_SeekIndexedFile(*(u32 *)(*(s32 *)(iVar6 + 0xe24) + 0x14),
                    *(u32 *)(*(s32 *)(iVar6 + 0xe24) + 0x18),0);
       iVar1 = *(s32 *)(iVar6 + 0xe24);
       FUN_00220ec8(*(u32 *)(iVar1 + 0x14),*(u32 *)(iVar1 + 0xc),
                    *(u32 *)(iVar1 + 0x1c),*(u32 *)(iVar1 + 0x34),0);
-      FUN_00220df0(*(u32 *)(*(s32 *)(iVar6 + 0xe24) + 0x14),uVar5,0);
+      CFileMgr_SeekIndexedFile(*(u32 *)(*(s32 *)(iVar6 + 0xe24) + 0x14),uVar5,0);
       uVar3 = 1;
     }
   }
@@ -7204,7 +7204,7 @@ s32 FUN_00221190(s32 param_1, u64 param_2, u32 param_3, u32 param_4, s32 param_5
   else {
     *(u32 *)(iVar2 + 0xc) = param_3;
     *(s32 *)(iVar2 + 0x14) = (s32)param_2;
-    uVar1 = FUN_00220ea8(param_2);
+    uVar1 = CFileMgr_GetIndexedFilePos(param_2);
     *(u32 *)(iVar2 + 0x18) = uVar1;
     *(u32 *)(iVar2 + 0x1c) = param_4;
     *(u32 *)(iVar2 + 0x34) = param_6;
