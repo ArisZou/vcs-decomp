@@ -1651,6 +1651,27 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037dda0);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+void CCamera::TakeControlNoEntity(const CVectorPad& fixedModeVector, s16 typeOfSwitch, s32 whoIsInControlOfTheCamera) {
+    bool canTakeControl = true;
+    if ((u32)(whoIsInControlOfTheCamera - 2) < 2 && WhoIsInControlOfTheCamera == 1) {
+        canTakeControl = false;
+    }
+    if (canTakeControl) {
+        WhoIsInControlOfTheCamera = whoIsInControlOfTheCamera;
+        m_iModeToGoTo = CCam::MODE_FIXED;
+        m_bLookingAtVector = 1;
+        m_bLookingAtPlayer = 0;
+        CopyVec4(m_vecFixedModeVector, fixedModeVector);
+        m_iTypeOfSwitch = typeOfSwitch;
+        m_bStartInterScript = 1;
+    }
+}
+
+extern "C" {
+#else
 void FUN_0037dea8(u8* cam, f32* vec, s16 switchType, s32 p4) {
     bool ok = true;
     if ((u32)(p4 - 2) < 2 && *(s32*)(cam + 0x840) == 1) {
@@ -1670,6 +1691,7 @@ void FUN_0037dea8(u8* cam, f32* vec, s16 switchType, s32 p4) {
         *(u32*)(cam + 0x898) = 1;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -1727,6 +1749,21 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037df48);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+s32 IsCameraUnderwater(void) __asm__("FUN_0037e198");
+
+s32 IsCameraUnderwater(void) {
+    const CVectorPad& pos = TheCamera.Cams[TheCamera.ActiveCam].Source;
+    f32 waterLevel[4];
+    if (FUN_0026ee50(pos.x, pos.y, pos.z, waterLevel, 1) == 0) {
+        return 0;
+    }
+    if (waterLevel[0] < pos.z) {
+        return 0;
+    }
+    return 1;
+}
+#else
 s32 FUN_0037e198(void) {
     u8* cam = (u8*)&D_006F44D0;
     u32 idx = (u32)cam[0x50] * 0x270;
@@ -1741,6 +1778,7 @@ s32 FUN_0037e198(void) {
     }
     return 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2458,6 +2496,15 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037e210);
 INCLUDE_ASM("asm/nonmatchings/camera2", func_0037E2C0);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+void CCamera::SetAimingTargetCoors(const CVectorPad& target) {
+    CopyVec4(m_cvecAimingTargetCoors, target);
+}
+
+extern "C" {
+#else
 void FUN_00381478(u8* cam, f32* vec) {
     f32* dst = (f32*)(cam + 0x970);
     dst[0] = vec[0];
@@ -2465,6 +2512,7 @@ void FUN_00381478(u8* cam, f32* vec) {
     dst[2] = vec[2];
     dst[3] = vec[3];
 }
+#endif
 
 #ifdef NON_MATCHING
 struct RwCameraViewData {

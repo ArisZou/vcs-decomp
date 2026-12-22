@@ -416,7 +416,9 @@ struct CCamera {
     void CalculateDerivedValues(void) __asm__("FUN_0037b2c8");
     void UpdateWaterHeight(void) __asm__("FUN_0037d6f0");
     void TakeControl(CEntity* target, s16 mode, s16 typeOfSwitch, s32 controller) __asm__("FUN_0037dda0");
+    void TakeControlNoEntity(const CVectorPad& fixedModeVector, s16 typeOfSwitch, s32 whoIsInControlOfTheCamera) __asm__("FUN_0037dea8");
     void TakeControlWithSpline(s16 typeOfSwitch) __asm__("FUN_0037df20");
+    void SetAimingTargetCoors(const CVectorPad& target) __asm__("FUN_00381478");
     void StartTransition(s16 newMode);
     void Fade(f32 timeout, s16 direction) __asm__("FUN_00376d90");
     void CamShake(f32 strength, f32 x, f32 y, f32 z) __asm__("FUN_00376a28");
