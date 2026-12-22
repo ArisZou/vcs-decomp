@@ -520,6 +520,16 @@ s32 FUN_003774a8(u8* cam) {
 #undef ACTIVE_CAM
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+s32 CCamera::GetLookingForwardFirstPerson(void) {
+    if (Cams[ActiveCam].Mode == CCam::MODE_1STPERSON && Cams[ActiveCam].DirectionWasLooking == 3) {
+        return 1;
+    }
+    return 0;
+}
+extern "C" {
+#else
 // Logic-verified against ee-gcc2.95.3 (trailing alignment nop before INCLUDE_ASM)
 s32 FUN_00377520(u8* cam) {
     u8* c = *(u8*)(cam + 0x50) * 0x270 + cam;
@@ -528,6 +538,7 @@ s32 FUN_00377520(u8* cam) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump table order & alignment nop diff only)
@@ -559,9 +570,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377560);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+f32 CCamera::GetPositionAlongSpline(void) {
+    return m_fPositionAlongSpline;
+}
+extern "C" {
+#else
 f32 FUN_003775c8(u8* cam) {
     return *(f32*)(cam + 0x938);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -968,16 +987,23 @@ INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377938);
 INCLUDE_ASM("asm/nonmatchings/camera", func_0037799C);
 #endif
 
-void FUN_00378d90(u8* cam, void* data) {
 #ifdef NON_MATCHING
-    reinterpret_cast<CCamera*>(cam)->DeleteCutSceneCamDataMemory();
+} // extern "C"
+void CCamera::LoadPathSplines(f32* data) {
+    DeleteCutSceneCamDataMemory();
+    m_arrPathArray[0] = data;
+    m_bStartingSpline = 0;
+    FUN_002e5e88(m_arrPathArray, 0, 1);
+}
+extern "C" {
 #else
+void FUN_00378d90(u8* cam, void* data) {
     FUN_00376c40(cam);
-#endif
     *(void**)(cam + 0xA90) = data;
     *(u8*)(cam + 0x89C) = 0;
     FUN_002e5e88(cam + 0xA90, 0, 1);
 }
+#endif
 
 #ifdef NON_MATCHING
 static inline f32 GetATanOfXY(f32 x, f32 y) {

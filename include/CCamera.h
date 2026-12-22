@@ -415,6 +415,9 @@ struct CCamera {
     CVectorPad* GetGameCamPosition(void) __asm__("FUN_00377460");
     s32 GetLookingLRBFirstPerson(void) __asm__("FUN_00377468");
     s32 GetLookDirection(void) __asm__("FUN_003774a8");
+    s32 GetLookingForwardFirstPerson(void) __asm__("FUN_00377520");
+    f32 GetPositionAlongSpline(void) __asm__("FUN_003775c8");
+    void LoadPathSplines(f32* data) __asm__("FUN_00378d90");
     s32 Find3rdPersonCamTargetVector(f32 dist, const CVectorPad* pos, CVectorPad* source, CVectorPad* target) __asm__("FUN_00376ed8");
     f32 Find3rdPersonQuickAimPitch(void) __asm__("FUN_00377308");
     bool IsSphereVisible(f32 radius, const CVectorPad* pos, const CMatrix* mat) __asm__("FUN_003816f8");
