@@ -348,6 +348,26 @@ s32 FUN_003f4778(void* self, u32 panel) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CDamageManager::SetWheelStatus(s32 wheel, s32 status) {
+    m_anWheelStatus[wheel] = status;
+}
+
+s32 CDamageManager::GetWheelStatus(s32 wheel) {
+    return m_anWheelStatus[wheel];
+}
+
+void CDamageManager::SetDoorStatus(s32 door, s32 status) {
+    m_anDoorStatus[door] = status;
+    if (m_bSmashedDoorDoesntClose == 0) {
+        return;
+    }
+    if (((m_bSmashedDoorDoesntClose & 1) != 0 && door == 0 && status == 1) ||
+        ((m_bSmashedDoorDoesntClose & 2) != 0 && door == 1 && status == 2)) {
+        m_anDoorStatus[door]++;
+    }
+}
+#else
 extern "C" {
 
 void FUN_003f4790(void* self, s32 wheel, u8 status) {
@@ -378,6 +398,11 @@ inc:
     u8* q = p + 10;
     q[door] = q[door] + 1;
 }
+
+}
+#endif
+
+extern "C" {
 
 s32 FUN_003f4818(void* self, s32 door) {
     return *(u8*)((u8*)self + door + 10);
