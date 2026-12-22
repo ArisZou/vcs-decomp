@@ -226,6 +226,27 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CPed_GetAnimAssociation": ("FUN_002159a8", []),
     "RpAnimBlendClumpGetAssociation": ("FUN_001787e8", ["GetAnimBlendAssociation"]),
     "CCarCtrl_JoinCarWithRoadSystem": ("FUN_0043b580", ["InitialiseAutoPilotPath"]),
+    # --- Batch 12 ---
+    "Wind": ("D_004CD2A4", []),
+    "Foggyness": ("D_004CD14C", []),
+    "CloudCoverage": ("D_004CD2C8", []),
+    "NewWeatherType": ("D_004CD2A0", []),
+    "OldWeatherType": ("D_004CD29E", []),
+    "CParticle_m_SinTable": ("D_0072D658", []),
+    "TheCamera_LODDistMultiplier": ("D_006F4CAC", []),
+    "TheCamera_m_matrix_up_x": ("D_006F44E0", []),
+    "TheCamera_m_matrix_up_y": ("D_006F44E4", []),
+    "TheCamera_m_matrix_up_z": ("D_006F44E8", []),
+    "bIsRecording": ("D_004CD138", []),
+    "gDummyPool": ("D_00487AAC", []),
+    "CTheScripts_pActiveScripts": ("D_004CD3C4", []),
+    "CTheScripts_pIdleScripts": ("D_004CD3C8", []),
+    "FloorF": ("FUN_0044a1e8", []),
+    "GsBuffer_GetFreeSpace": ("FUN_00478628", []),
+    "StrCaseCmp": ("FUN_00461b00", []),
+    "RwIm3DTransform": ("FUN_002fbfa8", []),
+    "RwIm3DRenderIndexedPrimitive": ("FUN_002fc2e8", []),
+    "RwIm3DEnd": ("FUN_002fc1f0", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
