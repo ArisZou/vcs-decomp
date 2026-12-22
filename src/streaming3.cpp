@@ -110,6 +110,11 @@ extern "C" {
     s32 FUN_003cb640(CStreaming* self, u32 size);
     void FUN_003cb760(CStreaming* self, u32 size);
 #endif
+#ifdef NON_MATCHING
+    void StreamingNoOp(CStreaming* self) __asm__("FUN_003cb7d8");
+    void InitStreamingInstance(CStreaming* instance) __asm__("FUN_003cb7e0");
+    void ShutdownStreamingInstance(void) __asm__("FUN_003cb800");
+#endif
     void FUN_003cb7d8(CStreaming* self);
     void FUN_003cb900(s32 model, u32 flags, const char* name);
     s32 FUN_003cba78(s32 model);
@@ -1074,6 +1079,20 @@ void FUN_003cb760(CStreaming* self, u32 size) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void StreamingNoOp(CStreaming* self) {
+    (void)self;
+}
+
+void InitStreamingInstance(CStreaming* instance) {
+    D_00489FF8 = instance;
+    FUN_003c6598(instance);
+}
+
+void ShutdownStreamingInstance(void) {
+    FUN_003c65f0(D_00489FF8);
+}
+#else
 void FUN_003cb7d8(CStreaming* self) {
     (void)self;
 }
@@ -1086,6 +1105,7 @@ void FUN_003cb7e0(CStreaming* instance) {
 void FUN_003cb800(void) {
     FUN_003c65f0(D_00489FF8);
 }
+#endif
 
 void FUN_003cb828(void) {
     FUN_003cb900(0xE, 1, D_004BDB20);
