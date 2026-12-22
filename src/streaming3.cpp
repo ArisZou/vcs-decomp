@@ -1467,17 +1467,38 @@ void FUN_003cbee0(s32 model) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_Call3c68f0(s32 modelIndex) __asm__("FUN_003cbf08");
+void CStreaming_Call3c68f0(s32 modelIndex) {
+    FUN_003c68f0(D_00489FF8, modelIndex);
+}
+#else
 void FUN_003cbf08(s32 model) {
     FUN_003c68f0(D_00489FF8, model);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_Call3c68f0ByIndex(s32 index) __asm__("FUN_003cbf30");
+void CStreaming_Call3c68f0ByIndex(s32 index) {
+    FUN_003c68f0(D_00489FF8, FUN_003cbb70(index));
+}
+#else
 void FUN_003cbf30(s32 idx) {
     FUN_003c68f0(D_00489FF8, FUN_003cbb70(idx));
 }
+#endif
 
+#ifdef NON_MATCHING
+void CStreaming_Call3c68f0Offset(s32 modelIndex) __asm__("FUN_003cbf60");
+void CStreaming_Call3c68f0Offset(s32 modelIndex) {
+    FUN_003c68f0(D_00489FF8, modelIndex + 0xF);
+}
+#else
 void FUN_003cbf60(s32 model) {
     FUN_003c68f0(D_00489FF8, model + 0xF);
 }
+#endif
 
 void FUN_003cbf88(s32 model) {
     FUN_003c6ae0(D_00489FF8, model);
