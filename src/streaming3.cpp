@@ -1582,12 +1582,25 @@ void FUN_003cc0d8(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_UnusedStub_3cc0e0(void) __asm__("FUN_003cc0e0");
+void CStreaming_UnusedStub_3cc0e0(void) {
+}
+#else
 void FUN_003cc0e0(void) {
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 CStreaming_Call3c9080(s32 modelIndex) __asm__("FUN_003cc0e8");
+s32 CStreaming_Call3c9080(s32 modelIndex) {
+    return FUN_003c9080(D_00489FF8, modelIndex);
+}
+#else
 s32 FUN_003cc0e8(s32 idx) {
     return FUN_003c9080(D_00489FF8, idx);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CC110);
 
@@ -1602,9 +1615,16 @@ void FUN_003cc118(void) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CC140);
 
+#ifdef NON_MATCHING
+void CStreaming_SetDisableIslandLoad(s32 bDisable) __asm__("FUN_003cc148");
+void CStreaming_SetDisableIslandLoad(s32 bDisable) {
+    D_00489FF8->m_bDisableIslandLoad = bDisable;
+}
+#else
 void FUN_003cc148(s32 val) {
     *(s32*)((u8*)D_00489FF8 + 0xF0) = val;
 }
+#endif
 
 void FUN_003cc158(s32 model, u16 nextID) {
     FUN_003c66b0(D_00489FF8, model)->m_nextID = nextID;
