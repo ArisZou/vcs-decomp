@@ -1319,7 +1319,10 @@ public:
     CAnimBlendAssociation* BlendMoveIdleAnim(f32 blendDelta, CAnimBlendAssociation* animAssoc, s32 groupId) __asm__("FUN_001ef930");
     void ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) __asm__("FUN_001efa58");
     CAnimBlendAssociation* GetMoveAnim() __asm__("FUN_001efe90");
+    void StopNonPartialAnims() __asm__("FUN_001eff08");
+    void RestartNonPartialAnims() __asm__("FUN_001eff60");
     u32 ScanForThreats() __asm__("FUN_001effb0");
+    void CheckForThreats() __asm__("FUN_001f0b28");
     void ClearLookFlag() __asm__("FUN_001f0e48");
     void StopLooking() __asm__("FUN_00203ce8");
     bool Look() __asm__("FUN_00203e30");

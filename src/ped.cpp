@@ -1153,6 +1153,20 @@ void* FUN_001efe90(u8* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C++" {
+void CPed::StopNonPartialAnims() {
+    CAnimBlendAssociation* assoc =
+        static_cast<CAnimBlendAssociation*>(FUN_001566e0(m_pRwObject));
+    while (assoc != NULL) {
+        if ((assoc->m_nFlags & ASSOC_PARTIAL) == 0) {
+            assoc->m_nFlags &= ~ASSOC_RUNNING;
+        }
+        assoc = assoc->m_pNext;
+    }
+}
+}
+#else
 void FUN_001eff08(u8* ped) {
     u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
     while (assoc != NULL) {
@@ -1163,7 +1177,22 @@ void FUN_001eff08(u8* ped) {
         assoc = (u32*)*assoc;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C++" {
+void CPed::RestartNonPartialAnims() {
+    CAnimBlendAssociation* assoc =
+        static_cast<CAnimBlendAssociation*>(FUN_001566e0(m_pRwObject));
+    while (assoc != NULL) {
+        if ((assoc->m_nFlags & ASSOC_PARTIAL) == 0) {
+            assoc->m_nFlags |= ASSOC_RUNNING;
+        }
+        assoc = assoc->m_pNext;
+    }
+}
+}
+#else
 void FUN_001eff60(u8* ped) {
     u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
     while (assoc != NULL) {
@@ -1174,6 +1203,7 @@ void FUN_001eff60(u8* ped) {
         assoc = (u32*)*assoc;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1369,6 +1399,29 @@ asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001effb0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C++" {
+void CPed::CheckForThreats() {
+    if (m_nThreatFlags != 0) {
+        return;
+    }
+    FUN_002186e8(this, NULL);
+    m_pThreatEntity = NULL;
+    u32 threat = FUN_001effb0(reinterpret_cast<u8*>(this));
+    m_nThreatFlags = threat;
+    if (threat != 0) {
+        if (FUN_00218b38(this) == 0 && m_pThreatEntity == NULL) {
+            m_nThreatFlags = 0;
+            m_nThreatCheckTimer = 0;
+        } else {
+            m_nThreatCheckTimer = D_004CD104 + m_nThreatCheckInterval;
+        }
+    } else {
+        m_nThreatCheckTimer = 0;
+    }
+}
+}
+#else
 void FUN_001f0b28(u8* ped) {
     if (*(s32*)(ped + 0x76C) == 0) {
         FUN_002186e8(ped, NULL);
@@ -1387,6 +1440,7 @@ void FUN_001f0b28(u8* ped) {
         }
     }
 }
+#endif
 
 void FUN_001f0bb0(u8* ped) {
     if (FUN_00218b38(ped) != 0) {
