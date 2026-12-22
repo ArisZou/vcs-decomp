@@ -2080,11 +2080,30 @@ void FUN_0010e1a0(void* param_1, s32 param_2, u32 param_3) {
 }
 #endif
 
+#ifdef NON_MATCHING
+u8 QuerySfxChannel(void* self, u32 channel) __asm__("FUN_0010e1c8");
+u8 QuerySfxChannel(void* self, u32 channel) {
+    (void)self;
+    return static_cast<u8>(FUN_0010e970(channel | 0xA0A00, 0));
+}
+#else
 u8 FUN_0010e1c8(void* param_1, u32 param_2) {
     (void)param_1;
     return (u8)FUN_0010e970(param_2 | 0xa0a00, 0);
 }
+#endif
 
+#ifdef NON_MATCHING
+void SetSfxChannelFlag0C(void* self, s32 channel) __asm__("FUN_0010e1f8");
+void SetSfxChannelFlag0C(void* self, s32 channel) {
+    (void)self;
+    s32 bit;
+    s32 word = 0;
+    if (MapChannelToCore(channel, &bit, &word) != 0) {
+        D_004CDC40.unk0c[word] |= (1u << bit);
+    }
+}
+#else
 void FUN_0010e1f8(void* param_1, s32 param_2) {
     (void)param_1;
     s32 bit;
@@ -2093,7 +2112,19 @@ void FUN_0010e1f8(void* param_1, s32 param_2) {
         D_004CDC40.unk0c[word] |= (1 << bit);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void SetSfxChannelFlag14(void* self, s32 channel) __asm__("FUN_0010e258");
+void SetSfxChannelFlag14(void* self, s32 channel) {
+    (void)self;
+    s32 bit;
+    s32 word = 0;
+    if (MapChannelToCore(channel, &bit, &word) != 0) {
+        D_004CDC40.unk14[word] |= (1u << bit);
+    }
+}
+#else
 void FUN_0010e258(void* param_1, s32 param_2) {
     (void)param_1;
     s32 bit;
@@ -2102,6 +2133,7 @@ void FUN_0010e258(void* param_1, s32 param_2) {
         D_004CDC40.unk14[word] |= (1 << bit);
     }
 }
+#endif
 
 void FUN_0010e2b8(u8* param_1, u8 param_2) {
     param_1[4] = param_2;
