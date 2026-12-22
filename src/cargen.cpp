@@ -5731,10 +5731,18 @@ s64 FUN_003df208(void* self, s32 arg) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s64 ScriptCmd_LocateGroupObj(CRunningScript* script, s32 opcode) __asm__("FUN_003df228");
+s64 ScriptCmd_LocateGroupObj(CRunningScript* script, s32 opcode) {
+    FUN_00259af8(script, opcode, &script->m_nIp);
+    return 0;
+}
+#else
 s64 FUN_003df228(void* self, s32 arg) {
     FUN_00259af8(self, arg, (u8*)self + 0x10);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003df248(CRunningScript* script) {
@@ -5762,10 +5770,22 @@ s64 FUN_003df380(CRunningScript* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+s64 ScriptCmd_SetGangManagerActive(void) __asm__("FUN_003df3e8");
+s64 ScriptCmd_SetGangManagerActive(void) {
+    struct CGangManagerState {
+        s32 m_bActive;
+    };
+    CGangManagerState* manager = static_cast<CGangManagerState*>(FUN_0011b680());
+    manager->m_bActive = 1;
+    return 0;
+}
+#else
 s64 FUN_003df3e8(void) {
     *(s32*)FUN_0011b680() = 1;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s64 ScriptCmd_SetEntryActive(CRunningScript* script) __asm__("FUN_003df410");
