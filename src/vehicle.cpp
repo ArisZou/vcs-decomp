@@ -4648,6 +4648,18 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f34f0);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+void CVehicle_SetHandbrake(CVehicle* vehicle, u64 handbrake) __asm__("FUN_003f3718");
+void CVehicle_SetHandbrake(CVehicle* vehicle, u64 handbrake) {
+    CVehicleModelInfo* modelInfo =
+        reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(vehicle->m_nModelIndex));
+    tHandlingData* handling = static_cast<tHandlingData*>(modelInfo->m_pHandlingData);
+    if ((handling->m_nHandlingFlags & 0x10) != 0) {
+        handbrake = 0;
+    }
+    vehicle->m_bUnk45 = (handbrake & 1);
+}
+#else
 void FUN_003f3718(void* self, u64 val) {
     u8* pu = (u8*)self;
     s16 m = *(s16*)(pu + 0x56);
@@ -4657,6 +4669,7 @@ void FUN_003f3718(void* self, u64 val) {
     }
     *(u64*)(pu + 0x260) = (*(u64*)(pu + 0x260) & 0xffffdfffffffffffULL) | ((val & 1) << 45);
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -4686,6 +4699,18 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f3790);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+void CVehicle_SetDriver(CVehicle* vehicle, CPed* driver) __asm__("FUN_003f3918");
+void CVehicle_SetDriver(CVehicle* vehicle, CPed* driver) {
+    if (vehicle->m_pDriver != NULL) {
+        FUN_0036d4f8(vehicle->m_pDriver, &vehicle->m_pDriver);
+    }
+    vehicle->m_pDriver = driver;
+    if (driver != NULL) {
+        FUN_0036d480(driver, &vehicle->m_pDriver);
+    }
+}
+#else
 void FUN_003f3918(void* self, void* drv) {
     u8* pu = (u8*)self;
     if (*(void**)(pu + 0x384) != 0) {
@@ -4696,11 +4721,19 @@ void FUN_003f3918(void* self, void* drv) {
         FUN_0036d480(drv, pu + 0x384);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+CPed* CVehicle_GetPassenger(CVehicle* vehicle, s32 index) __asm__("FUN_003f3968");
+CPed* CVehicle_GetPassenger(CVehicle* vehicle, s32 index) {
+    return static_cast<CPed*>(vehicle->m_apPassengers[index]);
+}
+#else
 void* FUN_003f3968(void* self, s32 idx) {
     void** p = (void**)((u8*)self + 0x388);
     return *(p + idx);
 }
+#endif
 
 void FUN_003f3978(void* self, s32 idx, void* ped) {
     CVehicle* v = (CVehicle*)self;
