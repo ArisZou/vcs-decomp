@@ -643,10 +643,19 @@ struct RelocChunkHeader {
 // Forward declarations for local functions
 void InitMultiplayerLists(s32 enabled, s32 flags) __asm__("FUN_00324840");
 void* RegisterVtableEntry(void* entry, const char* typeName, void* vtable, s32 size) __asm__("FUN_00324950");
+#ifdef NON_MATCHING
+void RelocateResourceChunkDefault(void* context, s32 headerAddr) __asm__("FUN_00324aa0");
+#else
 void FUN_00324aa0(void*, s32);
+#endif
 void RelocateResourceChunk(void* context, s32 headerAddr, s32 baseAddr) __asm__("FUN_00324ac0");
+#ifdef NON_MATCHING
+void FlushResourceChunkCache(void* context, const RelocChunkHeader* header) __asm__("FUN_00324c00");
+void ResetMultiplayerState(s32 enabled, s32 flags) __asm__("FUN_00324c38");
+#else
 void FUN_00324c00(void*, void*);
 void FUN_00324c38(s32, s32);
+#endif
 void InitMultiplayerModelInfo(s32 enabled, s32 flags) __asm__("FUN_00324c78");
 CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) __asm__("FUN_00324d08");
 void FUN_003271e8(void*);
@@ -2512,9 +2521,9 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00324A40);
 #ifdef NON_MATCHING
 s32 RelocateAndInitResourceChunk(void* context, s32 headerAddr, s32 initAfterReloc) __asm__("FUN_00324a50");
 s32 RelocateAndInitResourceChunk(void* context, s32 headerAddr, s32 initAfterReloc) {
-    FUN_00324aa0(context, headerAddr);
+    RelocateResourceChunkDefault(context, headerAddr);
     if (initAfterReloc != 0) {
-        FUN_00324c00(context, (void*)headerAddr);
+        FlushResourceChunkCache(context, (const RelocChunkHeader*)headerAddr);
     }
     return headerAddr + 0x20;
 }
@@ -2528,9 +2537,15 @@ s32 FUN_00324a50(void* param_1, s32 param_2, s32 param_3) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void RelocateResourceChunkDefault(void* context, s32 headerAddr) {
+    RelocateResourceChunk(context, headerAddr, headerAddr + 0x20);
+}
+#else
 void FUN_00324aa0(void* param_1, s32 param_2) {
     RelocateResourceChunk(param_1, param_2, param_2 + 0x20);
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -2569,19 +2584,39 @@ void RelocateResourceChunk(void* context, s32 headerAddr, s32 baseAddr) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324ac0);
 #endif
 
+#ifdef NON_MATCHING
+void FlushResourceChunkCache(void* context, const RelocChunkHeader* header) {
+    (void)context;
+    void* cacheCtx = FUN_002bb658();
+    FUN_002bca70(cacheCtx, (void*)header, header->m_nSize, 0);
+}
+#else
 void FUN_00324c00(void* param_1, void* param_2) {
     void* uVar1 = FUN_002bb658();
     FUN_002bca70(uVar1, param_2, *(u32*)((u8*)param_2 + 0xC), 0);
 }
+#endif
 
+#ifdef NON_MATCHING
+void ResetMultiplayerState(s32 enabled, s32 flags) {
+    if (flags == 0xFFFF && enabled != 0) {
+        D_006EE040 = 0;
+    }
+}
+#else
 void FUN_00324c38(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
         D_006EE040 = 0;
     }
 }
+#endif
 
 void FUN_00324c58(void) {
+#ifdef NON_MATCHING
+    ResetMultiplayerState(1, 0xFFFF);
+#else
     FUN_00324c38(1, 0xFFFF);
+#endif
 }
 
 #ifdef NON_MATCHING
