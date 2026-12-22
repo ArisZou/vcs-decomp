@@ -150,6 +150,7 @@ public:
     void SetHideRadar(s32 hide) __asm__("FUN_0031f458");
     void SetClockTargetHour(u8 hour) __asm__("FUN_0031f460");
     void SetClockTargetMinute(u8 minute) __asm__("FUN_0031f468");
+    s32 GetVehicleState() __asm__("FUN_0031f470");
 };
 
 #endif /* CHUD_H */

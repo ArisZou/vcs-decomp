@@ -1848,9 +1848,17 @@ void FUN_0031f468(u8* hud, u8 val) {
 }
 #endif
 
+#ifdef NON_MATCHING
+}
+s32 CHud::GetVehicleState() {
+    return m_VehicleState;
+}
+extern "C" {
+#else
 s32 FUN_0031f470(u8* hud) {
     return *(s32*)(hud + 0x2A98);
 }
+#endif
 
 #ifdef NON_MATCHING
 }
