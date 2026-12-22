@@ -827,6 +827,7 @@ public:
     void BurstTyre(u8 wheel, s32 applyForces) __asm__("FUN_0014dd60");
     void Fix(void) __asm__("FUN_0014df68");
     void ScanForCrimes(void) __asm__("FUN_0014e3e0");
+    void ProcessHornForTraffic(void) __asm__("FUN_0014e370");
     void BlowUpCar(CEntity* culprit) __asm__("FUN_0014d070");
     bool IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) __asm__("FUN_0014e508");
     bool SetUpWheelColModel(CColModel* colModel) __asm__("FUN_0014d788");
@@ -834,6 +835,7 @@ public:
     s32 RcbanditCheck1CarWheels(CPtrListDoubleLink& list) __asm__("FUN_0014ee68");
     CPed* KnockPedOutCar(s32 weapon, u16 door, CPed* ped);
     void VehicleDamage(f32 impulse, u16 damagedPiece) __asm__("FUN_00136c10");
+    void SetBusDoorTimer(u32 duration, u8 type) __asm__("FUN_0014fda8");
     void ProcessAutoBusDoors(void);
     void ProcessAutoPilotRoute(void) __asm__("FUN_001544e8");
     void ProcessBoatPropulsion(void) __asm__("FUN_00153f30");

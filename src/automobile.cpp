@@ -6361,6 +6361,15 @@ extern "C" void FUN_0014e228(CAutomobile* self, u64 val) {
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", func_0014E258);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::ProcessHornForTraffic(void) {
+    bool slowedDown = AutoPilot.m_bSlowedDownBecauseOfCars || AutoPilot.m_bSlowedDownBecauseOfPeds;
+    if (slowedDown && FUN_0026af98(this) == 0) {
+        ((void (*)(CAutomobile*))((void**)m_vtable)[0xC8 / 4])(this);
+    }
+}
+#else
 extern "C" void FUN_0014e370(CAutomobile* self) {
     typedef void (*UnkFn)(CAutomobile*);
     bool call = self->AutoPilot.m_bSlowedDownBecauseOfCars;
@@ -6373,6 +6382,7 @@ extern "C" void FUN_0014e370(CAutomobile* self) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -6552,11 +6562,21 @@ s32 CAutomobile::RcbanditCheckHitWheels(void) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ec30);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CleanupRcbanditMatW2B(void) __asm__("FUN_0014ee28");
+void CleanupRcbanditMatW2B(void) {
+    if (D_004DE250.unk48 && D_004DE250.unk40 != NULL) {
+        FUN_002c04c8(D_004DE250.unk40);
+    }
+}
+#else
 extern "C" void FUN_0014ee28(void) {
     if (D_004DE250.unk48 && D_004DE250.unk40 != NULL) {
         FUN_002c04c8(D_004DE250.unk40);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -6568,7 +6588,7 @@ s32 CAutomobile::RcbanditCheck1CarWheels(CPtrListDoubleLink& list) {
         D_004DE2A0 = 1;
         matW2B->m_bOwnsAttachedMatrix = 0;
         matW2B->m_pAttachMatrix = NULL;
-        FUN_00460530(FUN_0014ee28, &D_004DE250);
+        FUN_00460530(CleanupRcbanditMatW2B, &D_004DE250);
     }
 
     for (CPtrNodeDoubleLink* node = list.m_pNode; node != NULL; node = node->pNext) {
@@ -6833,6 +6853,20 @@ void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014f610);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::SetBusDoorTimer(u32 duration, u8 type) {
+    if (duration < 1000) {
+        duration = 1000;
+    }
+    if (type == 0) {
+        m_nBusDoorTimerStart = D_004CD104;
+    } else {
+        m_nBusDoorTimerStart = D_004CD104 - 500;
+    }
+    m_nBusDoorTimerEnd = m_nBusDoorTimerStart + duration;
+}
+#else
 extern "C" void FUN_0014fda8(CAutomobile* self, u32 duration, u8 type) {
     if (duration < 1000) {
         duration = 1000;
@@ -6844,6 +6878,7 @@ extern "C" void FUN_0014fda8(CAutomobile* self, u32 duration, u8 type) {
     }
     self->m_nBusDoorTimerEnd = self->m_nBusDoorTimerStart + duration;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
