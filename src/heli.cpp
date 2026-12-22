@@ -59,6 +59,11 @@ extern "C" {
     void* FUN_0024a430(void);
 }
 
+struct CHeliPadState {
+    u8 m_pad00[0x96];
+    u16 m_bDisableThrottle;                 // 0x96
+};
+
 struct CHeliModelInfo {
     u8 m_pad00[0x3C];
     tFlyingHandlingData* m_pFlyingHandling; // 0x3C
@@ -134,6 +139,12 @@ extern "C" {
     void AddPedEvent(CHeliPed* ped, s32 duration, s32 eventType, s32 flags) __asm__("FUN_002022f0");
     void NotifyPedRemovedFromCar(CHeliPed* targetPed, CHeli* heli, u16 doorNode, s32 flags) __asm__("FUN_00300818");
     s32 IsPedTargetValid(CHeliPed* ped) __asm__("FUN_0020c320");
+    void ProcessAutomobileControlInputs(CHeli* heli, u8 padNum) __asm__("FUN_0014ca80");
+    CHeliPadState* GetPad(s32 padNum) __asm__("FUN_002852a8");
+    s32 GetHeliThrottleInput(CHeliPadState* pad) __asm__("FUN_00285460");
+    void AddHeliDoorAnimation(void* animInfo, CHeli* heli, s32* doorData, tFlyingHandlingData* handling, s32 flags) __asm__("FUN_0033e238");
+    void ClumpForAllAtomics(RwObject* rwObject, void (*callback)(), s32 data) __asm__("FUN_002c01f8");
+    void SetAtomicRenderCallback() __asm__("FUN_00394210");
     void NotifyTargetPedJacked(CHeliPed* targetPed, CHeliPed* attackerPed) __asm__("FUN_00307550");
     CHeliPed* FindPlayerPed() __asm__("FUN_0024a430");
 }
@@ -365,6 +376,21 @@ s32 CHeli_ProcessPlayerControl(CHeli* heli) {
 INCLUDE_ASM("asm/nonmatchings/heli", FUN_004022d8);
 #endif
 
+#ifdef NON_MATCHING
+void CHeli_ProcessControlInputs(CHeli* heli, u8 padNum) __asm__("FUN_004026e8");
+void CHeli_ProcessControlInputs(CHeli* heli, u8 padNum) {
+    ProcessAutomobileControlInputs(heli, padNum);
+    s32 input = GetHeliThrottleInput(GetPad(padNum));
+    f32 hi = 1.0f;
+    f32 lo = -1.0f;
+    f32 val = heli->m_fThrottle + ((f32)(-input) * 0.0078125f - heli->m_fThrottle) * (gTimeStep * 0.2f);
+    heli->m_fThrottle = hi <? (lo >? val);
+    CHeliPadState* pad = GetPad(padNum);
+    if (pad->m_bDisableThrottle != 0) {
+        heli->m_fThrottle = 0.0f;
+    }
+}
+#else
 void FUN_004026e8(void* self, u8 padNum) {
     FUN_0014ca80(self, padNum);
     s32 input = FUN_00285460(FUN_002852a8(padNum));
@@ -378,13 +404,23 @@ void FUN_004026e8(void* self, u8 padNum) {
         *(f32*)(p + 0x834) = 0.0f;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CHeli_UpdateDoorAnimation(CHeli* heli, void* animInfo) __asm__("FUN_004027a0");
+void CHeli_UpdateDoorAnimation(CHeli* heli, void* animInfo) {
+    if ((heli->m_nFlags & 0x40000000000ULL) == 0) {
+        AddHeliDoorAnimation(animInfo, heli, &heli->m_nUnk824, heli->m_pFlyingHandling, 0);
+    }
+}
+#else
 void FUN_004027a0(void* self, void* a1) {
     u8* p = (u8*)self;
     if ((*(u64*)(p + 0x48) & 0x40000000000ULL) == 0) {
         FUN_0033e238(a1, self, p + 0x824, *(u32*)(p + 0x820), 0);
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 struct CHeliMatrixAttached : public CMatrix {
@@ -492,6 +528,23 @@ asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/heli", FUN_004027e8);
 #endif
 
+#ifdef NON_MATCHING
+void CHeli_SetupModel(CHeli* heli) __asm__("FUN_00402d28");
+void CHeli_SetupModel(CHeli* heli) {
+    CDamageManager& damage = heli->m_damageManager;
+    damage.ResetDamageStatus();
+    damage.SetDoorStatus(2, DOOR_STATUS_MISSING);
+    damage.SetDoorStatus(3, DOOR_STATUS_MISSING);
+    damage.SetDoorStatus(4, DOOR_STATUS_MISSING);
+    damage.SetDoorStatus(5, DOOR_STATUS_MISSING);
+    heli->m_nFlags260 &= ~0x0200000000000000ULL;
+    ClumpForAllAtomics(heli->m_pRwObject, SetAtomicRenderCallback, 2);
+    damage.SetWheelStatus(0, WHEEL_STATUS_OK);
+    damage.SetWheelStatus(1, WHEEL_STATUS_OK);
+    damage.SetWheelStatus(2, WHEEL_STATUS_OK);
+    damage.SetWheelStatus(3, WHEEL_STATUS_OK);
+}
+#else
 void FUN_00402d28(void* self) {
     u8* p = (u8*)self;
     u8* dm = p + 0x3B0;
@@ -507,6 +560,7 @@ void FUN_00402d28(void* self) {
     FUN_003f4790(dm, 2, 0);
     FUN_003f4790(dm, 3, 0);
 }
+#endif
 
 void FUN_00402e18(void* self) {
     u8* p = (u8*)self;
