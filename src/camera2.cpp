@@ -2811,10 +2811,19 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00381818);
 #endif
 
 f32 FUN_00381818(u8* cam, s32 mode);
+#ifdef NON_MATCHING
+f32 GetObbeCamHeightAboveGround(CCamera* cam) __asm__("FUN_00381ab0");
+
+f32 GetObbeCamHeightAboveGround(CCamera* cam) {
+    f32 groundZ = FUN_00381818((u8*)cam, 0);
+    return cam->Cams[cam->ActiveCam].Source.z - groundZ;
+}
+#else
 f32 FUN_00381ab0(u8* cam) {
     f32 z = FUN_00381818(cam, 0);
     return *(f32*)((u32)cam[0x50] * 0x270 + cam + 0x98) - z;
 }
+#endif
 
 #ifdef NON_MATCHING
 void GetObbeCamTargetData(CCam* cam, CEntity** outEntity1, CEntity** outEntity2,
@@ -3961,15 +3970,33 @@ s32 Process_ObbeFlyBy(CCam* cam) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003853f8);
 #endif
 
+#ifdef NON_MATCHING
+s32 ClearObbeCamStateA(void) __asm__("FUN_00385aa0");
+
+s32 ClearObbeCamStateA(void) {
+    D_006F4D64 = 0;
+    return 0;
+}
+#else
 s32 FUN_00385aa0(void) {
     D_006F4D64 = 0;
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ClearObbeCamStateB(void) __asm__("FUN_00385ab0");
+
+s32 ClearObbeCamStateB(void) {
+    D_006F4D64 = 0;
+    return 0;
+}
+#else
 s32 FUN_00385ab0(void) {
     D_006F4D64 = 0;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 f32 ComputeObbeSinAngle(f32 currentTime, f32 startTime, f32 endTime, f32 cycles)
@@ -4037,7 +4064,7 @@ s32 CheckObbeCam26(CCam* cam) {
         if (FUN_00443bc8(FUN_00408058(), 2) == 0) {
             D_00489108 = -1.0f;
         }
-    } else if (FUN_00381ab0((u8*)cam) < D_00489110) {
+    } else if (GetObbeCamHeightAboveGround((CCamera*)cam) < D_00489110) {
         D_00489078 = 1;
         return 0;
     }
