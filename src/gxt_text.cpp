@@ -222,9 +222,12 @@ extern "C" {
     void FUN_00324950(void* a, void* b, void* c, s32 d);
     void FUN_003b1070(void);
     void FUN_003aea70(u16* dst, const u16* src, s32 count);
+    void CText_Unload(CText* self) __asm__("FUN_003fb130");
     void FUN_003fb130(CText* self);
     u16* FUN_003fb1a8(CText* self, const char* key);
+    CText* CText_Construct(CText* self) __asm__("FUN_003fb340");
     CText* FUN_003fb340(CText* self);
+    u16* CText_GetCDErrorText(CText* self) __asm__("FUN_003fb3d8");
     void CMissionTextOffsets_Load(CMissionTextOffsets* self, u32 length, s32 file, s32* offset) __asm__("FUN_003fa598");
     u16 CText_GetUpperCase(CText* self, u16 c) __asm__("func_003FA6D8");
     char* UnicodeToAscii(u16* src) __asm__("FUN_003fa798");
@@ -874,6 +877,20 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fadb0);
 #endif
 
+#ifdef NON_MATCHING
+void CText_Unload(CText* self) {
+    self->bIsLoaded = 0;
+    FUN_003b1070();
+    FUN_003fa298(&self->keyArray);
+    FUN_003fa558(&self->data);
+    FUN_003fa298(&self->mission_keyArray);
+    FUN_003fa558(&self->mission_data);
+    self->bIsMissionTextLoaded = 0;
+    for (u16 i = 0; i < 8; i++) {
+        self->szMissionTableName[i] = 0;
+    }
+}
+#else
 void FUN_003fb130(CText* self) {
     self->bIsLoaded = 0;
     FUN_003b1070();
@@ -886,6 +903,7 @@ void FUN_003fb130(CText* self) {
         self->szMissionTableName[i] = 0;
     }
 }
+#endif
 __asm__(".balign 16\n");
 
 u16* FUN_003fb1a8(CText* self, const char* key) {
@@ -938,6 +956,31 @@ void StripTextFormatting(u16* str) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb290);
 #endif
 
+#ifdef NON_MATCHING
+CText* CText_Construct(CText* self) {
+    self->keyArray.entries = NULL;
+    self->keyArray.numEntries = 0;
+    self->data.chars = NULL;
+    self->data.numChars = 0;
+    self->mission_keyArray.entries = NULL;
+    self->mission_keyArray.numEntries = 0;
+    self->mission_data.chars = NULL;
+    self->mission_data.numChars = 0;
+    self->MissionTextOffsets.size = 0;
+    self->encoding = 'e';
+    self->bIsMissionTextLoaded = 0;
+    self->bHasMissionTextOffsets = 0;
+    self->m_bUnknown991 = 0;
+    self->bIsLoaded = 0;
+    for (u16 i = 0; i < 8; i++) {
+        self->szMissionTableName[i] = 0;
+    }
+    for (u16 i = 0; i < 25; i++) {
+        D_00712278[i] = 0;
+    }
+    return self;
+}
+#else
 CText* FUN_003fb340(CText* self) {
     self->keyArray.entries = NULL;
     self->keyArray.numEntries = 0;
@@ -961,8 +1004,15 @@ CText* FUN_003fb340(CText* self) {
     }
     return self;
 }
+#endif
 
+#ifdef NON_MATCHING
+u16* CText_GetCDErrorText(CText* self) {
+    return self->m_aCDErrorText;
+}
+#else
 s32 FUN_003fb3d8(s32 p) { return p + 0x992; }
+#endif
 
 s32 FUN_003fb3e0(s32 p) { return p + 0xB90; }
 
