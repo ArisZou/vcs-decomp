@@ -660,6 +660,24 @@ void FUN_002aa820(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s16 CDarkel::QueryModelsKilledByPlayer(s32 modelIndex) {
+    return CDarkel::RegisteredKills[modelIndex];
+}
+
+u8 CDarkel::CalcFade(u32 time, u32 start, u32 end) {
+    if (time < start || time > end) {
+        return 0;
+    }
+    if (time < start + 500) {
+        return ((time - start) * 255) / 500;
+    }
+    if (time > end - 500) {
+        return ((end - time) * 255) / 500;
+    }
+    return 255;
+}
+#else
 s16 FUN_002aa850(s32 modelIndex) {
     return D_00741B98[modelIndex];
 }
@@ -676,6 +694,7 @@ u8 FUN_002aa868(u32 t, u32 start, u32 end) {
     }
     return 255;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)

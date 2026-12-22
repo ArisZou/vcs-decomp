@@ -47,6 +47,8 @@ public:
     static void StartFrenzyTimed(s32 weaponType, s32 timeLimit) __asm__("FUN_002aa180");
     static void StartFrenzy(s32 weaponType, s32 timeLimit, u16 killsNeeded, s32 model1, u16* text, s32 model2, s32 model3, s32 model4, s32 showMsg, s32 headshotOnly) __asm__("FUN_002aa4a0");
     static void ResetModelsKilledByPlayer(void) __asm__("FUN_002aa820");
+    static s16 QueryModelsKilledByPlayer(s32 modelIndex) __asm__("FUN_002aa850");
+    static u8 CalcFade(u32 time, u32 start, u32 end) __asm__("FUN_002aa868");
     static void DealWithWeaponChangeAtEndOfFrenzy(void) __asm__("FUN_002aa8f0");
 };
 
