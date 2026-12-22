@@ -195,6 +195,9 @@ public:
     inline u64& BikeFlags420() { return *(u64*)((u8*)this + 0x420); }
 
     CBike* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_00335298");
+    void Destroy(s32 inChrg) __asm__("FUN_00335a20");
+    void SetModelIndex(u32 modelIndex) __asm__("FUN_00335ab0");
+    void SetupModelNodes(void) __asm__("FUN_00335ae0");
     void SetupSuspensionLines(void) __asm__("FUN_00335b28");
     void ProcessBuoyancy(void) __asm__("FUN_00336cb8");
     void ProcessControl(void) __asm__("FUN_00337208");

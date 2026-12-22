@@ -315,6 +315,20 @@ CBike* CBike::Construct(s32 modelIndex, u8 createdBy) {
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_00335298);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CBike::Destroy(s32 inChrg) {
+    m_vtable = &D_00490F10;
+    FUN_003e5fd0(&m_nBikeAnimType, 2);
+    if (m_sLeanMatrix.m_bOwnsMatrix && m_sLeanMatrix.m_pMatrix != NULL) {
+        FUN_002c04c8(m_sLeanMatrix.m_pMatrix);
+    }
+    FUN_003e66f8(this, 0);
+    if (inChrg & 1) {
+        FUN_003e6910(this);
+    }
+}
+#else
 extern "C" void FUN_00335a20(CBike* self, s32 __in_chrg) {
     *(void**)((u8*)self + 0x5C) = &D_00490F10;
     FUN_003e5fd0(&self->m_nBikeAnimType, 2);
@@ -327,14 +341,32 @@ extern "C" void FUN_00335a20(CBike* self, s32 __in_chrg) {
         FUN_003e6910(self);
     }
 }
+#endif
 
 extern "C" void FUN_00335ae0(CBike* self);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CBike::SetModelIndex(u32 modelIndex) {
+    FUN_003e6998(this, modelIndex);
+    SetupModelNodes();
+}
+#else
 extern "C" void FUN_00335ab0(CBike* self, u32 modelIndex) {
     FUN_003e6998(self, modelIndex);
     FUN_00335ae0(self);
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CBike::SetupModelNodes(void) {
+    for (s32 i = 9; i >= 0; i--) {
+        m_aBikeNodes[i] = NULL;
+    }
+    FUN_001072b8(m_pRwObject, m_aBikeNodes);
+}
+#else
 extern "C" void FUN_00335ae0(CBike* self) {
     s32 i;
     for (i = 9; i >= 0; i--) {
@@ -342,6 +374,7 @@ extern "C" void FUN_00335ae0(CBike* self) {
     }
     FUN_001072b8(self->m_pRwObject, self->m_aBikeNodes);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
