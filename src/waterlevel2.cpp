@@ -1316,6 +1316,21 @@ void WaterLevel_InitialiseRenderLists(void) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d838);
 #endif
 
+#ifdef NON_MATCHING
+void WaterLevel_SetRenderNodeModelInfo(WaterRenderNode* node, void* modelInfo) __asm__("FUN_0036d9d0");
+void WaterLevel_SetRenderNodeModelInfo(WaterRenderNode* node, void* modelInfo) {
+    if (modelInfo != NULL) {
+        for (s32 i = 0; i < 9000; i++) {
+            void* candidate = (i < D_004CD10C) ? D_00486518[i] : NULL;
+            if (modelInfo == candidate) {
+                node->modelIndex = (s16)i;
+                return;
+            }
+        }
+    }
+    node->modelIndex = -1;
+}
+#else
 extern "C" void FUN_0036d9d0(u8* param_1, void* param_2) {
     if (param_2 != NULL) {
         for (s32 i = 0; i < 9000; i++) {
@@ -1328,6 +1343,7 @@ extern "C" void FUN_0036d9d0(u8* param_1, void* param_2) {
     }
     *(s16*)(param_1 + 0x28) = -1;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (branch inversion diff)
@@ -1342,13 +1358,27 @@ void* WaterLevel_GetRenderNodeModelInfo(WaterRenderNode* node) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036da30);
 #endif
 
+#ifdef NON_MATCHING
+void WaterLevel_SetRenderNodeFlags(WaterRenderNode* node, u32 flags) __asm__("FUN_0036da78");
+void WaterLevel_SetRenderNodeFlags(WaterRenderNode* node, u32 flags) {
+    node->flags |= flags;
+}
+#else
 extern "C" void FUN_0036da78(u8* self, u32 flags) {
     *(u16*)(self + 0x2A) |= flags;
 }
+#endif
 
+#ifdef NON_MATCHING
+void WaterLevel_ClearRenderNodeFlags(WaterRenderNode* node, u32 flags) __asm__("FUN_0036da88");
+void WaterLevel_ClearRenderNodeFlags(WaterRenderNode* node, u32 flags) {
+    node->flags &= ~flags;
+}
+#else
 extern "C" void FUN_0036da88(u8* self, u32 flags) {
     *(u16*)(self + 0x2A) &= ~flags;
 }
+#endif
 
 extern "C" s16 FUN_0036daa0(u8* self) {
     return *(s16*)(self + 0x2A);
