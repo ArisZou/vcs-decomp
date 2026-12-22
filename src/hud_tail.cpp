@@ -287,7 +287,9 @@ s32   LuaSendHandleColourMessage(void* luaState) __asm__("FUN_00442108");
 s32   LuaCheckHandleFlag35(void* luaState) __asm__("FUN_00442180");
 s32   LuaGetHandleFloat24C(void* luaState) __asm__("FUN_00442270");
 s32   LuaGetHandleStateByte250(void* luaState) __asm__("FUN_00442308");
-s32   FUN_004423e8(void*);
+s32   LuaScaleHandleFrictionMoveSpeed(void* luaState) __asm__("FUN_004423e8");
+s32   LuaDampHandleFrictionMoveSpeed(void* luaState) __asm__("FUN_00442470");
+s32   LuaDampHandleFrictionMoveSpeedByParam(void* luaState) __asm__("FUN_00442530");
 s32   FUN_00442f58(void*);
 u32   FUN_00445d28(s32, EhRegContext*);
 void  FUN_00445db0(s32, EhRegContext*, EhRegContext*);
@@ -322,7 +324,7 @@ void  FUN_0021a2d8(void*, void*, s32, s32);
 s32   FUN_00109970(void*, s32);
 s32   FUN_00109be8(void*, s32);
 f32   FUN_00109b90(void*, s32);
-void  SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
+void  SetFrictionMoveSpeed(CPhysical* phys, const CVector* speed) __asm__("FUN_003562c0");
 void  FUN_002bd310(void*);
 void  MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
 s32   FUN_00109770(void*);
@@ -352,7 +354,7 @@ void FrontendCustomWidget_Dtor(FrontendCustomWidget* self, s32 flags) __asm__("F
 void FrontendCustomWidget_OnActivate(void* self) __asm__("FUN_0043fc50");
 void  FrontendCustomWidget_Update(FrontendCustomWidget* self) __asm__("FUN_0043fce0");
 s32   FrontendCustomWidget_RefreshBounds(FrontendCustomWidget* self) __asm__("FUN_0043fe58");
-s32   FUN_004423b0(void*);
+s32   LuaResetHandleHornPattern(void* luaState) __asm__("FUN_004423b0");
 s32   FUN_004427d8(void*);
 void  FUN_00442808(void*, u8*);
 void  FUN_004431d8(void);
@@ -430,7 +432,7 @@ void FrontendCustomWidget_FinishActivate(FrontendCustomWidget*) __asm__("FUN_004
 void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) __asm__("FUN_00440d20");
 s32  LuaSendHandleIntMessage(void* luaState) __asm__("FUN_00441778");
 s32  FUN_00441d68(void*);
-s32  FUN_00442688(void*);
+s32  LuaCheckVehicleModelType(void* luaState) __asm__("FUN_00442688");
 s32  FUN_00442730(void*);
 s32  FUN_00442860(void*);
 void  FUN_0010a148(void*, s32);
@@ -470,7 +472,7 @@ u64   FUN_00444c10(u64, u64);
 u64   FUN_00445188(u64);
 f32   FrontendCustomWidget_GetSelectedItemY(FrontendCustomWidget*) __asm__("FUN_0043feb8");
 s32   FUN_00441158(void*);
-s32   FUN_004425f0(void*);
+s32   LuaGetHandleModelIndex(void* luaState) __asm__("FUN_004425f0");
 s32   FUN_00442fe0(void*);
 u64   FUN_00443a50(s64);
 s32   FUN_00445240(u64);
@@ -2292,7 +2294,16 @@ s32 LuaGetHandleStateByte250(void* luaState) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442308);
 #endif
 
-s32 FUN_004423b0(void* param_1) {
+#ifdef NON_MATCHING
+s32 LuaResetHandleHornPattern(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    if (handle != NULL && handle->m_pPhysical80 != NULL) {
+        static_cast<CAutomobile*>(handle->m_pPhysical80)->m_nCarHornPattern = 0xFF;
+    }
+    return 0;
+}
+#else
+extern "C" s32 FUN_004423b0(void* param_1) {
     u8* p = FUN_0042baa8(param_1, 1);
     if (p != 0) {
         u8* sub = *(u8**)(p + 0x80);
@@ -2302,20 +2313,19 @@ s32 FUN_004423b0(void* param_1) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
-s32 FUN_004423e8(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
-    f32 scale = FUN_00109b90(param_1, 2);
-    if (p != NULL) {
-        u8* sub = *(u8**)(p + 0x80);
-        if (sub != NULL) {
-            f32 vec[3];
-            vec[0] = scale * *(f32*)(sub + 0x140);
-            vec[1] = scale * *(f32*)(sub + 0x144);
-            vec[2] = scale * *(f32*)(sub + 0x148);
-            SetFrictionMoveSpeed(sub, vec);
-        }
+s32 LuaScaleHandleFrictionMoveSpeed(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    f32 scale = FUN_00109b90(luaState, 2);
+    if (handle != NULL && handle->m_pPhysical80 != NULL) {
+        CPhysical* phys = handle->m_pPhysical80;
+        CVector vec;
+        vec.x = phys->m_vecFrictionMoveSpeed.x * scale;
+        vec.y = phys->m_vecFrictionMoveSpeed.y * scale;
+        vec.z = phys->m_vecFrictionMoveSpeed.z * scale;
+        SetFrictionMoveSpeed(phys, &vec);
     }
     return 0;
 }
@@ -2324,22 +2334,17 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004423e8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00442470(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
-    FUN_00109b90(param_1, 2);
-    if (handle != NULL) {
+s32 LuaDampHandleFrictionMoveSpeed(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    FUN_00109b90(luaState, 2);
+    if (handle != NULL && handle->m_pPhysical80 != NULL) {
         CPhysical* phys = handle->m_pPhysical80;
-        if (phys != NULL) {
-            f32 x = phys->m_vecFrictionMoveSpeed.x;
-            f32 y = phys->m_vecFrictionMoveSpeed.y;
-            f32 z = phys->m_vecFrictionMoveSpeed.z;
-            if (phys->m_vecFrictionMoveSpeed.MagnitudeSqr() <= 0.35f) {
-                f32 vec[3];
-                vec[0] = x * 0.925f;
-                vec[1] = y * 0.925f;
-                vec[2] = z * 0.925f;
-                SetFrictionMoveSpeed(phys, vec);
-            }
+        if (phys->m_vecFrictionMoveSpeed.MagnitudeSqr() <= 0.35f) {
+            CVector vec;
+            vec.x = phys->m_vecFrictionMoveSpeed.x * 0.925f;
+            vec.y = phys->m_vecFrictionMoveSpeed.y * 0.925f;
+            vec.z = phys->m_vecFrictionMoveSpeed.z * 0.925f;
+            SetFrictionMoveSpeed(phys, &vec);
         }
     }
     return 0;
@@ -2349,23 +2354,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442470);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00442530(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
-    f32 threshold = FUN_00109b90(param_1, 2);
-    f32 scale = FUN_00109b90(param_1, 3);
-    if (handle != NULL) {
+s32 LuaDampHandleFrictionMoveSpeedByParam(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    f32 threshold = FUN_00109b90(luaState, 2);
+    f32 scale = FUN_00109b90(luaState, 3);
+    if (handle != NULL && handle->m_pPhysical80 != NULL) {
         CPhysical* phys = handle->m_pPhysical80;
-        if (phys != NULL) {
-            f32 x = phys->m_vecFrictionMoveSpeed.x;
-            f32 y = phys->m_vecFrictionMoveSpeed.y;
-            f32 z = phys->m_vecFrictionMoveSpeed.z;
-            if (phys->m_vecFrictionMoveSpeed.MagnitudeSqr() <= threshold) {
-                f32 vec[3];
-                vec[0] = x * scale;
-                vec[1] = y * scale;
-                vec[2] = z * scale;
-                SetFrictionMoveSpeed(phys, vec);
-            }
+        if (phys->m_vecFrictionMoveSpeed.MagnitudeSqr() <= threshold) {
+            CVector vec;
+            vec.x = phys->m_vecFrictionMoveSpeed.x * scale;
+            vec.y = phys->m_vecFrictionMoveSpeed.y * scale;
+            vec.z = phys->m_vecFrictionMoveSpeed.z * scale;
+            SetFrictionMoveSpeed(phys, &vec);
         }
     }
     return 0;
@@ -2375,22 +2375,22 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442530);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004425f0(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
+s32 LuaGetHandleModelIndex(void* luaState) {
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
     f32 value;
-    if (p == NULL) {
+    if (handle == NULL) {
         value = 0.0f;
     } else {
-        u8* sub;
-        if (*(s8*)(p + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
-            sub = *(u8**)(p + 0x80);
+        CPhysical* phys;
+        if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
+            phys = handle->m_pPhysical80;
         } else {
-            sub = *(u8**)(p + 0x88);
+            phys = handle->m_pPhysical88;
         }
-        s32 raw = *(s16*)(sub + 0x56);
-        value = (f32)(u32)raw;
+        s32 modelIndex = phys->m_nModelIndex;
+        value = static_cast<f32>(static_cast<u32>(modelIndex));
     }
-    FUN_00109e80(param_1, value);
+    FUN_00109e80(luaState, value);
     return 1;
 }
 #else
@@ -2399,16 +2399,16 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004425f0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00442688(void* param_1) {
-    if (FUN_00109a20(param_1, 1) == 0) {
-        FUN_0010a148(param_1, 0);
+s32 LuaCheckVehicleModelType(void* luaState) {
+    if (FUN_00109a20(luaState, 1) == 0) {
+        FUN_0010a148(luaState, 0);
     } else {
-        s32 modelId = (s32)FUN_00109b90(param_1, 1);
-        CVehicleModelInfo* model = (CVehicleModelInfo*)CModelInfo::GetModelInfo(modelId);
+        s32 modelId = static_cast<s32>(FUN_00109b90(luaState, 1));
+        CVehicleModelInfo* model = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelId));
         if (model->m_vehicleType == 4) {
-            FUN_0010a148(param_1, 1);
+            FUN_0010a148(luaState, 1);
         } else {
-            FUN_0010a148(param_1, 0);
+            FUN_0010a148(luaState, 0);
         }
     }
     return 1;
