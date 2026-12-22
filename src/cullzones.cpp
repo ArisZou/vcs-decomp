@@ -23,9 +23,9 @@ extern "C" {
     CCullZone* CCullZones_FindPlayerAttributeZone(void) __asm__("FUN_0040d130");
     void CCullZones_MarkSubwayAsInvisible(s32 active) __asm__("FUN_0040d250");
     s32 CCullZones_CamCloseInForPlayer(void) __asm__("FUN_0040d3e0");
-    s32 FUN_0040d3f0(void);
-    s32 FUN_0040d408(void);
-    s32 FUN_0040d420(void);
+    s32 CCullZones_CamStairsForPlayer(void) __asm__("FUN_0040d3f0");
+    s32 CCullZones_Cam1stPersonForPlayer(void) __asm__("FUN_0040d408");
+    s32 CCullZones_NoPolice(void) __asm__("FUN_0040d420");
     s32 FUN_0040d438(void);
     s32 FUN_0040d450(void);
     s32 FUN_0040d478(void);
@@ -194,26 +194,40 @@ extern "C" s32 FUN_0040d3e0(void) {
 }
 #endif
 
-s32 FUN_0040d3f0(void) {
+#ifdef NON_MATCHING
+s32 CCullZones_CamStairsForPlayer(void) {
+    return (D_004CD684 & ATTRZONE_STAIRS) != 0;
+}
+
+s32 CCullZones_Cam1stPersonForPlayer(void) {
+    return (D_004CD684 & ATTRZONE_1STPERSON) != 0;
+}
+
+s32 CCullZones_NoPolice(void) {
+    return (D_004CD684 & ATTRZONE_NOPOLICE) != 0;
+}
+#else
+extern "C" s32 FUN_0040d3f0(void) {
     if (D_004CD684 & 2) {
         return 1;
     }
     return 0;
 }
 
-s32 FUN_0040d408(void) {
+extern "C" s32 FUN_0040d408(void) {
     if (D_004CD684 & 4) {
         return 1;
     }
     return 0;
 }
 
-s32 FUN_0040d420(void) {
+extern "C" s32 FUN_0040d420(void) {
     if (D_004CD684 & 0x10) {
         return 1;
     }
     return 0;
 }
+#endif
 
 s32 FUN_0040d438(void) {
     if (D_004CD684 & 0x100) {
