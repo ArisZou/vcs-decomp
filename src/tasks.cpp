@@ -1338,12 +1338,20 @@ extern "C" {
     void CRope_CreateVisualObject(CRope* rope = 0) __asm__("FUN_00227560");
     void CRope_Init(CRope* rope = 0) __asm__("FUN_002276a8");
     void CRope_Destroy(CRope* rope = 0) __asm__("FUN_00227700");
+    void CRope_ReleaseSecondaryEntity(CRope* rope = 0) __asm__("FUN_00227770");
+    f32 GetEntityModelBoundMaxZ(CEntity* entity = 0) __asm__("FUN_002277d8");
+    f32 GetEntityModelBoundMinZ(CEntity* entity = 0) __asm__("FUN_00227800");
+    u32 CRope_ConstrainToTarget(CRope* rope = 0, const CVectorPad* target = 0, CVectorPad* outPos = 0) __asm__("FUN_00227828");
+    void CRope_AttachNearbyObject(CRope* rope = 0) __asm__("FUN_00227e80");
+    void CRopes_ClearAllEntityRefs(s64 enabled = 0, s64 eventId = 0) __asm__("FUN_00228328");
+#ifndef NON_MATCHING
     void FUN_00227770(s32 param_1 = 0);
     f32 FUN_002277d8(s32 param_1 = 0);
     f32 FUN_00227800(s32 param_1 = 0);
     u32 FUN_00227828(u32 * param_1 = 0, f32 * param_2 = 0, f32 * param_3 = 0);
     void FUN_00227e80(u32 * param_1 = 0);
     void FUN_00228328(s64 param_1 = 0, s64 param_2 = 0);
+#endif
     void FUN_00228388(u64 _a0 = 0, u64 _a1 = 0);
     u64 FUN_002283a8(u64 param_1 = 0);
     u16 FUN_002283c8(u32 param_1 = 0, u16 * param_2 = 0, u64 param_3 = 0, u64 param_4 = 0, u64 param_5 = 0);
@@ -10058,8 +10066,8 @@ void CRope_UpdateAttachedEntities(CRope* rope)
     CVectorPad basePos = attached->m_matrix.pos;
 
     if (secondary == attached) {
-      f32 topOffset = FUN_002277d8(reinterpret_cast<s32>(attached))
-                    - FUN_00227800(rope->m_pEntity);
+      f32 topOffset = GetEntityModelBoundMaxZ(attached)
+                    - GetEntityModelBoundMinZ(reinterpret_cast<CEntity*>(rope->m_pEntity));
       basePos.x = attached->m_matrix.at.x * topOffset + attached->m_matrix.pos.x;
       basePos.y = attached->m_matrix.at.y * topOffset + attached->m_matrix.pos.y;
       basePos.z = attached->m_matrix.at.z * topOffset + attached->m_matrix.pos.z;
@@ -10067,9 +10075,7 @@ void CRope_UpdateAttachedEntities(CRope* rope)
 
     CVectorPad targetPos = basePos;
     CVectorPad solvedPos;
-    if (FUN_00227828(reinterpret_cast<u32*>(rope),
-                     reinterpret_cast<f32*>(&targetPos),
-                     reinterpret_cast<f32*>(&solvedPos)) != 0) {
+    if (CRope_ConstrainToTarget(rope, &targetPos, &solvedPos) != 0) {
       f32 dx = solvedPos.x - basePos.x;
       f32 dy = solvedPos.y - basePos.y;
       f32 dz = solvedPos.z - basePos.z;
@@ -10224,8 +10230,8 @@ void CRope_UpdateAttachedEntities(CRope* rope)
       CPhysical* primary = reinterpret_cast<CPhysical*>(rope->m_pEntity);
       SetFrictionMoveSpeed(primary, &secondary->m_vecFrictionMoveSpeed);
 
-      f32 topOffset = FUN_002277d8(reinterpret_cast<s32>(secondary))
-                    - FUN_00227800(rope->m_pEntity);
+      f32 topOffset = GetEntityModelBoundMaxZ(secondary)
+                    - GetEntityModelBoundMinZ(reinterpret_cast<CEntity*>(rope->m_pEntity));
       tempMatrix.pos.x = secondary->m_matrix.at.x * topOffset + secondary->m_matrix.pos.x;
       tempMatrix.pos.y = secondary->m_matrix.at.y * topOffset + secondary->m_matrix.pos.y;
       tempMatrix.pos.z = secondary->m_matrix.at.z * topOffset + secondary->m_matrix.pos.z;
@@ -10253,24 +10259,24 @@ void CRope_UpdateAttachedEntities(CRope* rope)
   if (secondary == NULL) {
     if (rope->m_nUnk42C == 0) {
       CRope_AttachToVehicle(rope);
-      FUN_00227e80(reinterpret_cast<u32*>(rope));
+      CRope_AttachNearbyObject(rope);
     } else {
       rope->m_nUnk42C--;
     }
   } else {
     if (!secondary->m_bFlag53) {
-      FUN_00227770(reinterpret_cast<s32>(rope));
+      CRope_ReleaseSecondaryEntity(rope);
     }
     secondary = reinterpret_cast<CPhysical*>(rope->m_pSecondaryEntity);
     if (secondary != NULL) {
       if (secondary->m_bFlag21) {
-        FUN_00227770(reinterpret_cast<s32>(rope));
+        CRope_ReleaseSecondaryEntity(rope);
       }
       secondary = reinterpret_cast<CPhysical*>(rope->m_pSecondaryEntity);
       if (secondary != NULL && secondary->IsVehicle()) {
         CVehicle* vehicle = reinterpret_cast<CVehicle*>(secondary);
         if (vehicle->m_vehType == 6 && vehicle->m_pDriver != NULL) {
-          FUN_00227770(reinterpret_cast<s32>(rope));
+          CRope_ReleaseSecondaryEntity(rope);
         }
       }
     }
@@ -10296,7 +10302,7 @@ void CRope_AttachToVehicle(CRope* rope)
       continue;
     }
 
-    f32 height = FUN_002277d8(reinterpret_cast<s32>(vehicle));
+    f32 height = GetEntityModelBoundMaxZ(vehicle);
     f32 candidateX = vehicle->m_matrix.at.x * height + vehicle->m_matrix.pos.x;
     f32 candidateY = vehicle->m_matrix.at.y * height + vehicle->m_matrix.pos.y;
     f32 candidateZ = vehicle->m_matrix.at.z * height + vehicle->m_matrix.pos.z;
@@ -10324,7 +10330,7 @@ void CRope_AttachToVehicle(CRope* rope)
     attachedVehicle->m_nEntityStatus = STATUS_PHYSICS;
   }
 
-  f32 height = FUN_002277d8(reinterpret_cast<s32>(attachedVehicle));
+  f32 height = GetEntityModelBoundMaxZ(attachedVehicle);
   CPlaceable_SetPosn(attachedVehicle->m_matrix.at.x * height + attachedVehicle->m_matrix.pos.x,
                      attachedVehicle->m_matrix.at.y * height + attachedVehicle->m_matrix.pos.y,
                      attachedVehicle->m_matrix.at.z * height + attachedVehicle->m_matrix.pos.z,
@@ -10483,7 +10489,7 @@ void CRope_Destroy(CRope* rope)
 {
   rope->m_nType = 0;
   if (rope->m_pSecondaryEntity != 0) {
-    FUN_00227770(reinterpret_cast<s32>(rope));
+    CRope_ReleaseSecondaryEntity(rope);
   }
 
   CEntity* entity = reinterpret_cast<CEntity*>(rope->m_pEntity);
@@ -10501,273 +10507,234 @@ void CRope_Destroy(CRope* rope)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227700);
 #endif
 #ifdef NON_MATCHING
-void FUN_00227770(s32 param_1)
+void CRope_ReleaseSecondaryEntity(CRope* rope)
 {
-  s32 iVar1;
-  
-  iVar1 = *(s32 *)(param_1 + 0x428);
-  if (iVar1 == 0) {
-    iVar1 = *(s32 *)(param_1 + 0x424);
+  CPhysical* entity = reinterpret_cast<CPhysical*>(rope->m_pSecondaryEntity);
+  if (entity != NULL) {
+    entity->m_nPhysicalFlags &= ~0x2000000000000000ULL;
+    rope->m_pSecondaryEntity = 0;
   }
-  else {
-    *(u64 *)(iVar1 + 0xe8) = *(u64 *)(iVar1 + 0xe8) & 0xdfffffffffffffffULL;
-    *(u32 *)(param_1 + 0x428) = 0;
-    iVar1 = *(s32 *)(param_1 + 0x424);
-  }
-  *(u64 *)(iVar1 + 0x48) = *(u64 *)(iVar1 + 0x48) & 0xfffffffffffffdffULL | 0x200;
-  *(u32 *)(param_1 + 0x42c) = 0x3c;
-  return;
+  entity = reinterpret_cast<CPhysical*>(rope->m_pEntity);
+  entity->m_bFlag9 = 1;
+  rope->m_nUnk42C = 0x3c;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227770);
 #endif
+#ifdef NON_MATCHING
+f32 GetEntityModelBoundMaxZ(CEntity* entity)
+{
+  CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex];
+  return modelInfo->GetColModel()->m_boundBox.m_vecMax.z;
+}
+#else
 f32 FUN_002277d8(s32 param_1)
 {
   return *(f32 *)
           (*(s32 *)(*(s32 *)(*(s16 *)(param_1 + 0x56) * 4 + ms_modelInfoPtrs) + 0x14) + 0x28);
 }
+#endif
+#ifdef NON_MATCHING
+f32 GetEntityModelBoundMinZ(CEntity* entity)
+{
+  CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex];
+  return modelInfo->GetColModel()->m_boundBox.m_vecMin.z;
+}
+#else
 f32 FUN_00227800(s32 param_1)
 {
   return *(f32 *)
           (*(s32 *)(*(s32 *)(*(s16 *)(param_1 + 0x56) * 4 + ms_modelInfoPtrs) + 0x14) + 0x18);
 }
+#endif
 #ifdef NON_MATCHING
-u32 FUN_00227828(u32 * param_1, f32 * param_2, f32 * param_3)
+u32 CRope_ConstrainToTarget(CRope* rope, const CVectorPad* target, CVectorPad* outPos)
 {
-  bool bVar1;
-  u32 uVar2;
-  f32 *pfVar3;
-  s32 iVar4;
-  s32 iVar5;
-  f32 fVar6;
-  f32 fVar7;
-  f32 fVar8;
-  f32 fVar9;
-  f32 fVar10;
-  f32 fVar11;
-  f32 fVar12;
-  f32 fVar13;
-  f32 fStack_80;
-  f32 fStack_7c;
-  f32 fStack_78;
-  f32 fStack_64;
-  f32 fStack_54;
-  
-  fVar8 = (f32)FUN_00225af0(*param_1);
-  fVar10 = (f32)param_1[8];
-  fStack_80 = *param_2 - fVar10;
-  fVar6 = (f32)param_1[9];
-  fVar8 = fVar8 * 0.03125f;
-  fStack_7c = param_2[1] - fVar6;
-  fVar7 = (f32)param_1[10];
-  fStack_78 = param_2[2] - fVar7;
-  *(f32*)&param_1[0x84] = *param_2;
-  fVar9 = sqrtf(fStack_80 * fStack_80 + fStack_7c * fStack_7c + fStack_78 * fStack_78);
-  *(f32*)&param_1[0x85] = param_2[1];
-  *(f32*)&param_1[0x86] = param_2[2];
-  *(f32*)&param_1[0x87] = param_2[3];
-  if (fVar9 < fVar8 * 31.0f) {
-    iVar5 = 1;
-    do {
-      iVar4 = 0x1f;
-      pfVar3 = (f32 *)(param_1 + 0x80);
-      do {
-        fVar7 = *pfVar3;
-        fVar6 = pfVar3[1];
-        fVar9 = pfVar3[2];
-        if (fVar8 < sqrtf((pfVar3[4] - *pfVar3) * (pfVar3[4] - *pfVar3) +
-                         (pfVar3[5] - pfVar3[1]) * (pfVar3[5] - pfVar3[1]) +
-                         (pfVar3[6] - pfVar3[2]) * (pfVar3[6] - pfVar3[2]))) {
-          fVar10 = fVar8 / sqrtf((pfVar3[4] - *pfVar3) * (pfVar3[4] - *pfVar3) +
-                                (pfVar3[5] - pfVar3[1]) * (pfVar3[5] - pfVar3[1]) +
-                                (pfVar3[6] - pfVar3[2]) * (pfVar3[6] - pfVar3[2]));
-          fVar13 = pfVar3[4] + fVar10 * (*pfVar3 - pfVar3[4]);
-          fVar11 = pfVar3[5] + fVar10 * (pfVar3[1] - pfVar3[5]);
-          fVar10 = pfVar3[6] + fVar10 * (pfVar3[2] - pfVar3[6]);
-          *pfVar3 = fVar13;
-          pfVar3[1] = fVar11;
-          pfVar3[2] = fVar10;
-          pfVar3[3] = fStack_54;
-          fVar12 = 1.0f / ms_fTimeStep;
-          pfVar3[0x80] = fVar12 * (fVar13 - fVar7);
-          pfVar3[0x81] = fVar12 * (fVar11 - fVar6);
-          pfVar3[0x82] = fVar12 * (fVar10 - fVar9);
-          pfVar3[0x83] = fStack_54;
+  f32 spacing = GetRopeNodeSpacing(rope->m_nType) * 0.03125f;
+  f32 dx = target->x - rope->m_pos[0].x;
+  f32 dy = target->y - rope->m_pos[0].y;
+  f32 dz = target->z - rope->m_pos[0].z;
+
+  rope->m_pos[31].x = target->x;
+  rope->m_pos[31].y = target->y;
+  rope->m_pos[31].z = target->z;
+  rope->m_pos[31].pad = target->pad;
+
+  f32 targetDist = sqrtf(dx * dx + dy * dy + dz * dz);
+  if (targetDist < spacing * 31.0f) {
+    for (s32 pass = 1; pass <= 6; pass++) {
+      for (s32 i = 30; i >= 1; i--) {
+        CVectorPad& node = rope->m_pos[i];
+        CVectorPad& next = rope->m_pos[i + 1];
+        f32 sx = next.x - node.x;
+        f32 sy = next.y - node.y;
+        f32 sz = next.z - node.z;
+        f32 dist = sqrtf(sx * sx + sy * sy + sz * sz);
+        if (!(spacing < dist)) {
+          break;
         }
-        else {
-          pfVar3 = (f32 *)(param_1 + 4);
-          iVar4 = 0;
-        }
-        iVar4 = iVar4 + -1;
-        pfVar3 = pfVar3 + -4;
-      } while (1 < iVar4);
-      pfVar3 = (f32 *)(param_1 + 0xc);
-      iVar4 = 0x1d;
-      do {
-        fVar9 = *pfVar3 - pfVar3[-4];
-        fVar10 = pfVar3[1] - pfVar3[-3];
-        fVar7 = pfVar3[2] - pfVar3[-2];
-        fVar6 = sqrtf(fVar9 * fVar9 + fVar10 * fVar10 + fVar7 * fVar7);
-        if (fVar8 < fVar6) {
-          fVar6 = fVar8 / fVar6;
-          pfVar3[3] = fStack_54;
-          pfVar3[2] = pfVar3[-2] + fVar6 * fVar7;
-          *pfVar3 = pfVar3[-4] + fVar6 * fVar9;
-          pfVar3[1] = pfVar3[-3] + fVar6 * fVar10;
-        }
-        iVar4 = iVar4 + -1;
-        pfVar3 = pfVar3 + 4;
-      } while (-1 < iVar4);
-      bVar1 = iVar5 < 6;
-      iVar5 = iVar5 + 1;
-    } while (bVar1);
-    pfVar3 = (f32 *)(param_1 + 0x80);
-    iVar5 = 0x1f;
-    do {
-      fVar13 = pfVar3[4];
-      fVar12 = pfVar3[5];
-      fVar6 = fVar13 - *pfVar3;
-      fVar10 = fVar12 - pfVar3[1];
-      fVar7 = pfVar3[6];
-      fVar9 = fVar7 - pfVar3[2];
-      fVar6 = sqrtf(fVar6 * fVar6 + fVar10 * fVar10 + fVar9 * fVar9);
-      if (fVar6 <= fVar8) break;
-      fVar6 = fVar8 / fVar6;
-      pfVar3[3] = fStack_54;
-      iVar5 = iVar5 + -1;
-      pfVar3[2] = fVar7 + fVar6 * (pfVar3[2] - fVar7);
-      *pfVar3 = fVar13 + fVar6 * (*pfVar3 - fVar13);
-      pfVar3[1] = fVar12 + fVar6 * (pfVar3[1] - fVar12);
-      pfVar3 = pfVar3 + -4;
-    } while (1 < iVar5);
-    uVar2 = 0;
-  }
-  else {
-    fVar9 = (fVar8 * 31.0f) / fVar9;
-    pfVar3 = (f32 *)(param_1 + 0xc);
-    iVar5 = 1;
-    param_3[3] = fStack_64;
-    *param_3 = fVar10 + fVar9 * fStack_80;
-    param_3[2] = fVar7 + fVar9 * fStack_78;
-    param_3[1] = fVar6 + fVar9 * fStack_7c;
-    do {
-      fVar9 = fStack_80 * fStack_80 + fStack_7c * fStack_7c + fStack_78 * fStack_78;
-      if (fVar9 <= 0.0f) {
-        fStack_80 = 1.0f;
+
+        f32 t = spacing / dist;
+        f32 oldX = node.x;
+        f32 oldY = node.y;
+        f32 oldZ = node.z;
+        f32 newX = next.x + t * (oldX - next.x);
+        f32 newY = next.y + t * (oldY - next.y);
+        f32 newZ = next.z + t * (oldZ - next.z);
+        node.x = newX;
+        node.y = newY;
+        node.z = newZ;
+
+        f32 invTimeStep = 1.0f / ms_fTimeStep;
+        CVectorPad& speed = rope->m_speed[i];
+        speed.x = invTimeStep * (newX - oldX);
+        speed.y = invTimeStep * (newY - oldY);
+        speed.z = invTimeStep * (newZ - oldZ);
       }
-      else {
-        fVar9 = 1.0f / sqrtf(fVar9);
-        fStack_78 = fStack_78 * fVar9;
-        fStack_80 = fStack_80 * fVar9;
-        fStack_7c = fStack_7c * fVar9;
+
+      for (s32 i = 1; i <= 30; i++) {
+        CVectorPad& node = rope->m_pos[i];
+        CVectorPad& prev = rope->m_pos[i - 1];
+        f32 sx = node.x - prev.x;
+        f32 sy = node.y - prev.y;
+        f32 sz = node.z - prev.z;
+        f32 dist = sqrtf(sx * sx + sy * sy + sz * sz);
+        if (spacing < dist) {
+          f32 t = spacing / dist;
+          node.x = prev.x + t * sx;
+          node.y = prev.y + t * sy;
+          node.z = prev.z + t * sz;
+        }
       }
-      fVar9 = (f32)iVar5;
-      iVar5 = iVar5 + 1;
-      fStack_80 = fStack_80 * fVar8;
-      fStack_7c = fStack_7c * fVar8;
-      pfVar3[3] = fStack_64;
-      fStack_78 = fStack_78 * fVar8;
-      *pfVar3 = fVar10 + fVar9 * fStack_80;
-      pfVar3[1] = fVar6 + fVar9 * fStack_7c;
-      pfVar3[2] = fVar7 + fVar9 * fStack_78;
-      pfVar3 = pfVar3 + 4;
-    } while (iVar5 < 0x20);
-    uVar2 = 1;
+    }
+
+    for (s32 i = 30; i >= 1; i--) {
+      CVectorPad& node = rope->m_pos[i];
+      CVectorPad& next = rope->m_pos[i + 1];
+      f32 sx = next.x - node.x;
+      f32 sy = next.y - node.y;
+      f32 sz = next.z - node.z;
+      f32 dist = sqrtf(sx * sx + sy * sy + sz * sz);
+      if (dist <= spacing) {
+        break;
+      }
+      f32 t = spacing / dist;
+      node.x = next.x + t * (node.x - next.x);
+      node.y = next.y + t * (node.y - next.y);
+      node.z = next.z + t * (node.z - next.z);
+    }
+    return 0;
   }
-  return uVar2;
+
+  f32 scale = (spacing * 31.0f) / targetDist;
+  outPos->x = rope->m_pos[0].x + scale * dx;
+  outPos->y = rope->m_pos[0].y + scale * dy;
+  outPos->z = rope->m_pos[0].z + scale * dz;
+
+  f32 stepX = dx;
+  f32 stepY = dy;
+  f32 stepZ = dz;
+  for (s32 i = 1; i < 32; i++) {
+    f32 lenSq = stepX * stepX + stepY * stepY + stepZ * stepZ;
+    if (lenSq <= 0.0f) {
+      stepX = 1.0f;
+    } else {
+      f32 invLen = 1.0f / sqrtf(lenSq);
+      stepX *= invLen;
+      stepY *= invLen;
+      stepZ *= invLen;
+    }
+    f32 index = (f32)i;
+    stepX *= spacing;
+    stepY *= spacing;
+    stepZ *= spacing;
+    rope->m_pos[i].x = rope->m_pos[0].x + index * stepX;
+    rope->m_pos[i].y = rope->m_pos[0].y + index * stepY;
+    rope->m_pos[i].z = rope->m_pos[0].z + index * stepZ;
+  }
+  return 1;
 }
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227828);
 #endif
 #ifdef NON_MATCHING
-void FUN_00227e80(u32 * param_1)
+void CRope_AttachNearbyObject(CRope* rope)
 {
-  s32 iVar1;
-  f32 *pfVar2;
-  s32 *piVar3;
-  u64 uVar4;
-  s32 iVar5;
-  f32 fVar6;
-  f32 fVar7;
-  f32 fVar8;
-  f32 fVar9;
-  f32 fVar10;
-  f32 fVar11;
-  f32 fVar12;
-  f32 fVar13;
-  f32 fVar14;
-  f32 fVar15;
-  
-  piVar3 = ms_pObjectPool;
-  if (param_1[0x10a] == 0) {
-    iVar1 = ms_pObjectPool[2];
-    do {
-      do {
-        iVar1 = iVar1 + -1;
-        if (iVar1 == -1) {
-          return;
-        }
-        iVar5 = 0;
-        if (((-1 < iVar1) && (iVar1 < piVar3[2])) && ((*(u8 *)(piVar3[1] + iVar1) & 0x80) == 0)) {
-          iVar5 = *piVar3 + iVar1 * 0x220;
-        }
-      } while (((iVar5 == 0) || ((*(u64 *)(iVar5 + 0x48) >> 0x35 & 1) == 0)) ||
-              (iVar5 == param_1[0x109]));
-      fVar9 = (f32)FUN_002277d8(iVar5);
-      fVar12 = *(f32 *)(iVar5 + 0x20);
-      fVar6 = *(f32 *)(iVar5 + 0x30);
-      fVar15 = (f32)param_1[0x84];
-      fVar7 = *(f32 *)(iVar5 + 0x24);
-      fVar13 = *(f32 *)(iVar5 + 0x34);
-      fVar14 = *(f32 *)(iVar5 + 0x28) * fVar9 + *(f32 *)(iVar5 + 0x38);
-      fVar10 = (f32)param_1[0x85];
-      fVar8 = (f32)param_1[0x86];
-      fVar11 = (f32)FUN_00227800(param_1[0x109]);
-      pfVar2 = (f32 *)param_1[0x109];
-      fVar8 = fVar8 + pfVar2[2] * 0.0f + pfVar2[6] * 0.0f + pfVar2[10] * fVar11;
-      fVar6 = (fVar12 * fVar9 + fVar6) -
-              (fVar15 + *pfVar2 * 0.0f + pfVar2[4] * 0.0f + pfVar2[8] * fVar11);
-      fVar7 = (fVar7 * fVar9 + fVar13) -
-              (fVar10 + pfVar2[1] * 0.0f + pfVar2[5] * 0.0f + pfVar2[9] * fVar11);
-      fVar9 = fVar14 - fVar8;
-    } while (1.5f <= sqrtf(fVar6 * fVar6 + fVar7 * fVar7 + fVar9 * fVar9));
-    param_1[0x10a] = iVar5;
-    if (iVar5 != 0) {
-      CEntity_RegisterReference(iVar5,param_1 + 0x10a);
-    }
-    *(u64 *)(param_1[0x10a] + 0xe8) = *(u64 *)(param_1[0x10a] + 0xe8) | 0x2000000000000000ULL;
-    iVar1 = param_1[0x10a];
-    fVar6 = (f32)FUN_002277d8(iVar5);
-    fVar7 = (f32)FUN_00227800(param_1[0x109]);
-    fVar6 = fVar6 - fVar7;
-    CPlaceable_SetPosn(*(f32 *)(iVar1 + 0x20) * fVar6 + *(f32 *)(iVar1 + 0x30),
-                 *(f32 *)(iVar1 + 0x24) * fVar6 + *(f32 *)(iVar1 + 0x34),
-                 *(f32 *)(iVar1 + 0x28) * fVar6 + *(f32 *)(iVar1 + 0x38),param_1[0x109]);
-    *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffffdffULL;
-    uVar4 = *(u64 *)(param_1[0x10a] + 0x48);
-    if ((uVar4 & 0x80000000800ULL) != 0) {
-      *(u64 *)(param_1[0x10a] + 0x48) = uVar4 & 0xfffffffffffff7ffULL;
-      CPhysical_AddToMovingList(param_1[0x10a]);
-    }
-    *(u64 *)(param_1[0x10a] + 0x48) =
-         *(u64 *)(param_1[0x10a] + 0x48) & 0xfffffffffffffe0fULL | 0x30;
-    *(u64 *)(param_1[0x10a] + 0x48) =
-         *(u64 *)(param_1[0x10a] + 0x48) & 0xfffffffffffffdffULL | 0x200;
-    FUN_00132318(iVar5);
-    fVar8 = fVar8 - fVar14;
-    if (0.0f < fVar8) {
-      fVar6 = (f32)FUN_00225af0(*param_1);
-      fVar7 = (f32)FUN_00225af0(*param_1);
-      fVar6 = ((f32)param_1[0x10c] - fVar8 / fVar6) - (fVar7 * 0.03125f) / fVar6;
-      param_1[0x10c] = (u32)(fVar6 < 0.01f) * 0x3c23d70a | (s32)fVar6 * (u32)(fVar6 >= 0.01f);
-    }
+  if (rope->m_pSecondaryEntity != 0) {
+    return;
   }
-  return;
+
+  CPhysical* primary = reinterpret_cast<CPhysical*>(rope->m_pEntity);
+  CPool* objectPool = CPools::GetObjectPool();
+  for (s32 i = objectPool->m_nSize - 1; i >= 0; i--) {
+    CObject* candidate = static_cast<CObject*>(objectPool->GetSlotRaw(i, 0x220));
+    if (candidate == NULL || !candidate->m_bFlag53 || candidate == primary) {
+      continue;
+    }
+
+    f32 candidateMaxZ = GetEntityModelBoundMaxZ(candidate);
+    f32 candidateX = candidate->m_matrix.at.x * candidateMaxZ + candidate->m_matrix.pos.x;
+    f32 candidateY = candidate->m_matrix.at.y * candidateMaxZ + candidate->m_matrix.pos.y;
+    f32 candidateZ = candidate->m_matrix.at.z * candidateMaxZ + candidate->m_matrix.pos.z;
+
+    f32 primaryMinZ = GetEntityModelBoundMinZ(primary);
+    f32 baseX = rope->m_pos[31].x + primary->m_matrix.at.x * primaryMinZ;
+    f32 baseY = rope->m_pos[31].y + primary->m_matrix.at.y * primaryMinZ;
+    f32 baseZ = rope->m_pos[31].z + primary->m_matrix.at.z * primaryMinZ;
+
+    f32 diffX = candidateX - baseX;
+    f32 diffY = candidateY - baseY;
+    f32 diffZ = candidateZ - baseZ;
+    if (sqrtf(diffX * diffX + diffY * diffY + diffZ * diffZ) >= 1.5f) {
+      continue;
+    }
+
+    rope->m_pSecondaryEntity = reinterpret_cast<u32>(candidate);
+    CEntity_RegisterReference(candidate,
+                              reinterpret_cast<CEntity**>(&rope->m_pSecondaryEntity));
+    candidate->m_nPhysicalFlags |= 0x2000000000000000ULL;
+
+    CObject* secondary = reinterpret_cast<CObject*>(rope->m_pSecondaryEntity);
+    f32 height = GetEntityModelBoundMaxZ(candidate) - GetEntityModelBoundMinZ(primary);
+    CPlaceable_SetPosn(secondary->m_matrix.at.x * height + secondary->m_matrix.pos.x,
+                       secondary->m_matrix.at.y * height + secondary->m_matrix.pos.y,
+                       secondary->m_matrix.at.z * height + secondary->m_matrix.pos.z,
+                       rope->m_pEntity);
+    primary->m_bFlag9 = 0;
+
+    if ((secondary->m_nFlags & 0x80000000800ULL) != 0) {
+      secondary->m_bFlag11 = 0;
+      CPhysical_AddToMovingList(secondary);
+    }
+    secondary->m_nEntityStatus = STATUS_PHYSICS;
+    secondary->m_bFlag9 = 1;
+    candidate->DetachFromEntity();
+
+    f32 zDelta = baseZ - candidateZ;
+    if (0.0f < zDelta) {
+      f32 spacing = GetRopeNodeSpacing(rope->m_nType);
+      f32 spacing2 = GetRopeNodeSpacing(rope->m_nType);
+      f32 value = rope->m_fUnk430 - zDelta / spacing
+                  - (spacing2 * 0.03125f) / spacing;
+      rope->m_fUnk430 = (value < 0.01f) ? 0.01f : value;
+    }
+    return;
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227e80);
 #endif
+#ifdef NON_MATCHING
+void CRopes_ClearAllEntityRefs(s64 enabled, s64 eventId)
+{
+  if (eventId == 0xffff && enabled != 0) {
+    for (s32 i = 7; i >= 0; i--) {
+      CRope_ClearEntityRefs(&CRopes_aRopes[i]);
+    }
+  }
+}
+#else
 void FUN_00228328(s64 param_1, s64 param_2)
 {
   u32 *puVar1;
@@ -10784,9 +10751,10 @@ void FUN_00228328(s64 param_1, s64 param_2)
   }
   return;
 }
+#endif
 void FUN_00228388(u64 _a0, u64 _a1)
 {
-  FUN_00228328(1,0xffff);
+  CRopes_ClearAllEntityRefs(1,0xffff);
   return;
 }
 __asm__(".balign 8\n");
