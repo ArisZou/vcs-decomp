@@ -4,7 +4,13 @@
 #include "CAutomobile.h"
 
 struct CEmpireAircraft : public CAutomobile {
-    u32 m_nFlags820;            // 0x820 (bits 8/9 cleared on construction)
+    union {
+        u32 m_nFlags820;        // 0x820 (bits 8/9 cleared on construction)
+        struct {
+            u8 m_nFlags820Low;  // 0x820
+            u8 m_pad821[3];     // 0x821..0x823
+        };
+    };
     f32 m_fGunYaw;              // 0x824
     f32 m_fGunPitch;            // 0x828
     f32 m_fGunRoll;             // 0x82C

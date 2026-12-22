@@ -7,6 +7,9 @@
 #include "CHud.h"
 #include "CAutomobile.h"
 #include "CBike.h"
+#include "CBoat.h"
+#include "CEmpireAircraft.h"
+#include "CPlane.h"
 #include "CRunningScript.h"
 #include "CRect.h"
 #include "CRGBA.h"
@@ -480,28 +483,28 @@ void* OperatorNewArray(s32) __asm__("FUN_002bd178");
 s32 FUN_002e07d8(void*, void*);
 void* FUN_002e0860(void*);
 s64 FloatToInt(f32) __asm__("FUN_0030c984");
-void FUN_003cbe10(void);
+void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
 void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
 void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
-void* FUN_00335298(void*, s32, u8);
-void* FUN_0024ebc8(void*, s32, u8);
-void* FUN_00401b58(void*, s32, u8);
-void* FUN_002e62e8(void*, s32, u8);
-void* FUN_003f4c68(void*, s32, u8);
-void* FUN_0019c200(void*, s32, u8);
-void* CAutomobile_Construct(void*, s32, u8, s32) __asm__("FUN_001337f0");
+CBike* CBike_Create(void*, s32, u8) __asm__("FUN_00335298");
+CBmx* CBmx_Create(void*, s32, u8) __asm__("FUN_0024ebc8");
+CVehicle* CHeli_Create(void*, s32, u8) __asm__("FUN_00401b58");
+CEmpireAircraft* CEmpireAircraft_Create(void*, s32, u8) __asm__("FUN_002e62e8");
+CPlane* CPlane_Create(void*, s32, u8) __asm__("FUN_003f4c68");
+CBoat* CBoat_Create(void*, s32, u8) __asm__("FUN_0019c200");
+CAutomobile* CAutomobile_Construct(void*, s32, u8, s32) __asm__("FUN_001337f0");
 f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
-void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
+void CCarCtrl_JoinCarWithRoadSystem(CVehicle*) __asm__("FUN_0043b580");
 s32 CTheZones_GetLevelFromPosition(void*, const CVector*) __asm__("FUN_00367880");
-void CWorld_Add(void*) __asm__("FUN_0018f8f8");
-void* FUN_00361bc0(void*, void*);
-void* FUN_003998a0(void*, void*);
-void* FUN_001031c8(void*, void*);
-void* FUN_002b5e90(void*, void*);
-void* FUN_00403980(void*, void*);
-void* FUN_0011d6e0(void*, void*);
-void* FUN_00176958(void*, void*);
+void CWorld_Add(CVehicle*) __asm__("FUN_0018f8f8");
+void* ScriptCarEntity_Create(void*, CVehicle*) __asm__("FUN_00361bc0");
+void* ScriptPlaneEntity_Create(void*, CVehicle*) __asm__("FUN_003998a0");
+void* ScriptBmxEntity_Create(void*, CVehicle*) __asm__("FUN_001031c8");
+void* ScriptHeliEntity_Create(void*, CVehicle*) __asm__("FUN_002b5e90");
+void* ScriptTrainEntity_Create(void*, CVehicle*) __asm__("FUN_00403980");
+void* ScriptBikeEntity_Create(void*, CVehicle*) __asm__("FUN_0011d6e0");
+void* ScriptBoatEntity_Create(void*, CVehicle*) __asm__("FUN_00176958");
 s32 StrCaseCmp(const char*, const char*) __asm__("FUN_00461b00");
 void FUN_0031a1c0(f32, void*, void*);
 void FUN_0031c328(void*, s32, s32);
@@ -2360,28 +2363,31 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00324380);
 // Create a mission vehicle at a position/heading and return its script entity wrapper.
 void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) __asm__("FUN_00324388");
 void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
-    FUN_003cbe10();
+    CStreaming_Update3c7c58();
     CStreaming_RequestModel(modelIndex, 0x16, NULL);
     CStreaming_LoadAllRequestedModels(0);
 
     CVehicle* vehicle = NULL;
-    if (CModelInfo::IsPlaneModel(modelIndex)) { // FUN_001a8100
-        vehicle = (CVehicle*)FUN_00335298(CVehicle_NewFromPool(0x6C0), modelIndex, 2);
-        ((CBike*)vehicle)->BikeFlags64() |= 0x200000000ULL;
+    if (CModelInfo::IsPlaneModel(modelIndex)) {
+        CBike* bike = CBike_Create(CVehicle_NewFromPool(0x6C0), modelIndex, 2);
+        bike->BikeFlags64() |= 0x200000000ULL;
+        vehicle = bike;
     } else if (CModelInfo::IsBmxModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_0024ebc8(CVehicle_NewFromPool(0x6F0), modelIndex, 2);
-        ((CBike*)vehicle)->BikeFlags64() |= 0x200000000ULL;
+        CBmx* bike = CBmx_Create(CVehicle_NewFromPool(0x6F0), modelIndex, 2);
+        bike->BikeFlags64() |= 0x200000000ULL;
+        vehicle = bike;
     } else if (CModelInfo::IsHeliModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_00401b58(CVehicle_NewFromPool(0x860), modelIndex, 2);
+        vehicle = CHeli_Create(CVehicle_NewFromPool(0x860), modelIndex, 2);
     } else if (CModelInfo::IsTrainModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_002e62e8(CVehicle_NewFromPool(0x8C0), modelIndex, 2);
-        *((u8*)vehicle + 0x820) = 0;
-    } else if (CModelInfo::IsBikeModel(modelIndex)) { // FUN_001a7f38
-        vehicle = (CVehicle*)FUN_003f4c68(CVehicle_NewFromPool(0x8B0), modelIndex, 2);
+        CEmpireAircraft* aircraft = CEmpireAircraft_Create(CVehicle_NewFromPool(0x8C0), modelIndex, 2);
+        aircraft->m_nFlags820Low = 0;
+        vehicle = aircraft;
+    } else if (CModelInfo::IsBikeModel(modelIndex)) {
+        vehicle = CPlane_Create(CVehicle_NewFromPool(0x8B0), modelIndex, 2);
     } else if (CModelInfo::IsBoatModel(modelIndex)) {
-        vehicle = (CVehicle*)FUN_0019c200(CVehicle_NewFromPool(0x4A0), modelIndex, 2);
+        vehicle = CBoat_Create(CVehicle_NewFromPool(0x4A0), modelIndex, 2);
     } else if (CModelInfo::IsCarModel(modelIndex)) {
-        vehicle = (CVehicle*)CAutomobile_Construct(CVehicle_NewFromPool(0x820), modelIndex, 2, 1);
+        vehicle = CAutomobile_Construct(CVehicle_NewFromPool(0x820), modelIndex, 2, 1);
     }
 
     f32 x = pos->x;
@@ -2398,46 +2404,46 @@ void* CreateMissionVehicle(s32 modelIndex, const CVector* pos, f32 heading) {
     vehicle->m_nFlags260 |= 0x80000000000ULL;
     CCarCtrl_JoinCarWithRoadSystem(vehicle);
 
-    vehicle->AutoPilot.m_pad00[0x25] = 0;
+    vehicle->AutoPilot.m_aPathNodeInfo[0].m_nLane = 0;
     vehicle->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
     vehicle->AutoPilot.m_nCruiseSpeed = 9;
     vehicle->AutoPilot.m_nCarMission = 0;
     vehicle->AutoPilot.m_nTempAction = 0;
     vehicle->AutoPilot.m_nDrivingStyle = 0;
-    vehicle->AutoPilot.m_pad00[0x37] = 0;
-    vehicle->AutoPilot.m_pad00[0x31] = 0;
-    vehicle->AutoPilot.m_pad00[0x2B] = 0;
+    vehicle->AutoPilot.m_nextPathNode.m_nLane = 0;
+    vehicle->AutoPilot.m_aPathNodeInfo[2].m_nLane = 0;
+    vehicle->AutoPilot.m_aPathNodeInfo[1].m_nLane = 0;
     vehicle->m_nFlags260 &= 0xFFFFEFFFFFFFFFFFULL;
 
     CVector zonePos;
     zonePos.x = x;
     zonePos.y = y;
     zonePos.z = z;
-    vehicle->m_nZoneLevel = (s8)CTheZones_GetLevelFromPosition(TheZones, &zonePos);
+    vehicle->m_nZoneLevel = static_cast<s8>(CTheZones_GetLevelFromPosition(TheZones, &zonePos));
     vehicle->m_nFlags260 |= 0x400000000000000ULL;
     vehicle->m_nCreatedBy = 1;
     CWorld_Add(vehicle);
 
     if (CModelInfo::IsCarModel(modelIndex)) {
-        return FUN_00361bc0(AllocMemory(0x1D8), vehicle);
+        return ScriptCarEntity_Create(AllocMemory(0x1D8), vehicle);
     }
-    if (CModelInfo::IsPlaneModel(modelIndex)) { // FUN_001a8100
-        return FUN_003998a0(AllocMemory(0x120), vehicle);
+    if (CModelInfo::IsPlaneModel(modelIndex)) {
+        return ScriptPlaneEntity_Create(AllocMemory(0x120), vehicle);
     }
     if (CModelInfo::IsBmxModel(modelIndex)) {
-        return FUN_001031c8(AllocMemory(0x108), vehicle);
+        return ScriptBmxEntity_Create(AllocMemory(0x108), vehicle);
     }
     if (CModelInfo::IsHeliModel(modelIndex)) {
-        return FUN_002b5e90(AllocMemory(0x1A8), vehicle);
+        return ScriptHeliEntity_Create(AllocMemory(0x1A8), vehicle);
     }
     if (CModelInfo::IsTrainModel(modelIndex)) {
-        return FUN_00403980(AllocMemory(0x1A8), vehicle);
+        return ScriptTrainEntity_Create(AllocMemory(0x1A8), vehicle);
     }
     if (CModelInfo::IsBikeModel(modelIndex)) {
-        return FUN_0011d6e0(AllocMemory(0x1A8), vehicle);
+        return ScriptBikeEntity_Create(AllocMemory(0x1A8), vehicle);
     }
     if (CModelInfo::IsBoatModel(modelIndex)) {
-        return FUN_00176958(AllocMemory(0xD0), vehicle);
+        return ScriptBoatEntity_Create(AllocMemory(0xD0), vehicle);
     }
     return NULL;
 }
