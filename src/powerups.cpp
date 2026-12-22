@@ -221,7 +221,7 @@ extern "C" {
     s32 PowerUpCmdRefreshCurrentPage(void) __asm__("FUN_00315e90");
     s32 PowerUpCmdReturnOne(void) __asm__("FUN_00315ec0");
     s32 PowerUpCmdSetElementEnabled(u8* cmd) __asm__("FUN_00315ec8");
-    s32 FUN_00315f28(void);
+    s32 PowerUpCmdSetMenuFlag58(void) __asm__("FUN_00315f28");
     s32 FUN_00315f50(void);
     s32 FUN_00315fc0(void);
     s32 FUN_00315ff0(void);
@@ -5364,7 +5364,7 @@ extern "C" s32 DispatchPowerUpCommand(u8* cmd) {
     case 11: return PowerUpCmdRefreshCurrentPage();
     case 12: return PowerUpCmdReturnOne();
     case 13: return PowerUpCmdSetElementEnabled(cmd);
-    case 14: return FUN_00315f28();
+    case 14: return PowerUpCmdSetMenuFlag58();
     case 15: return FUN_00315f50();
     case 16: return FUN_00315fc0();
     case 17: return FUN_00315ff0();
@@ -5642,8 +5642,22 @@ extern "C" s32 FUN_00315ec8(u8* p) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+struct PowerUpMenuState {
+    u8 m_pad00[0x58];
+    u32 m_nFlag58;              // 0x58
+};
+
+extern "C" s32 PowerUpCmdSetMenuFlag58(void) {
+    PowerUpMenuState* menu = static_cast<PowerUpMenuState*>(FUN_00471400());
+    menu->m_nFlag58 = 1;
+    return 1;
+}
+#else
 extern "C" s32 FUN_00315f28(void) {
     u8* p = (u8*)FUN_00471400();
     *(u32*)(p + 0x58) = 1;
     return 1;
 }
+#endif
