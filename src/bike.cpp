@@ -3341,12 +3341,24 @@ void CBike::PreRender(void) {
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_0033f010);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CVehicle_ChooseVehicleColour(CBike* bike) __asm__("FUN_00343f30");
+
+void CVehicle_ChooseVehicleColour(CBike* bike) {
+    CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(bike->m_nModelIndex));
+    bike->m_nSetPieceExtendedRangeTime = CTimer::GetTimeInMilliseconds() + 3000;
+    modelInfo->SetVehicleColour(bike->m_aColIndices1, bike->m_aColIndices2);
+    FUN_003c3e58(bike);
+}
+#else
 extern "C" void FUN_00343f30(CBike* self) {
     void* mi = (self->m_nModelIndex < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
     *(s32*)((u8*)self + 0x288) = D_004CD104 + 3000;
     FUN_00395190(mi, (u8*)self + 0x224, (u8*)self + 0x228);
     FUN_003c3e58(self);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -3538,6 +3550,18 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_00344360);
 
 INCLUDE_ASM("asm/nonmatchings/bike", func_00344840);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CBike_ClearGroundPhysical(CBike* bike, CPhysical* entity) __asm__("func_00344AD0");
+
+void CBike_ClearGroundPhysical(CBike* bike, CPhysical* entity) {
+    for (s32 i = 0; i < 4; i++) {
+        if (bike->m_aGroundPhysical[i] == entity) {
+            bike->m_aGroundPhysical[i] = NULL;
+        }
+    }
+}
+#else
 extern "C" void func_00344AD0(CBike* self, void* ent) {
     void** p = (void**)self->m_afUnk608;
     for (s32 i = 3; i >= 0; i--, p++) {
@@ -3546,6 +3570,7 @@ extern "C" void func_00344AD0(CBike* self, void* ent) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -3678,8 +3703,16 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_00344af8);
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_00344d28);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CBike_NoOp(void) __asm__("FUN_00345078");
+
+void CBike_NoOp(void) {
+}
+#else
 extern "C" void FUN_00345078(void) {
 }
+#endif
 
 extern "C" void FUN_00345080(CBike* self) {
     self->m_anWheelStatus[1] = 0;
