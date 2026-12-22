@@ -313,9 +313,15 @@ extern "C" {
     void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) __asm__("FUN_002cebe0");
     void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) __asm__("FUN_002cf078");
     void CBoat_DoDriveByShootings(CBoat* boat) __asm__("FUN_002cf4a8");
+#ifdef NON_MATCHING
+    void CVehicle_DoPassengerDriveBy678(CVehicle* vehicle) __asm__("FUN_002cf818");
+    void CVehicle_DoPassengerDriveBy824(CVehicle* vehicle) __asm__("FUN_002cf840");
+    void CBoat_ProcessGun(CBoat* boat) __asm__("FUN_002cf868");
+#else
     void FUN_002cf818(void* veh);
     void FUN_002cf840(void* veh);
     void FUN_002cf868(void* veh);
+#endif
     void CBoat_FireGun(CBoat* boat) __asm__("FUN_002cf908");
     void FUN_002cfdf8(void* veh);
     void FUN_002cfea8(void* ent, CVector* p1, CVector* p2);
@@ -4485,6 +4491,14 @@ void CBoat_DoDriveByShootings(CBoat* boat) {
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cf4a8);
 #endif
 
+#ifdef NON_MATCHING
+void CVehicle_DoPassengerDriveBy678(CVehicle* vehicle) {
+    if (vehicle->m_pDriver != NULL) {
+        void* animGroup = *reinterpret_cast<void**>(reinterpret_cast<u8*>(vehicle) + 0x678);
+        CWeapon_DoPassengerDriveBy(vehicle, vehicle->m_pDriver, animGroup);
+    }
+}
+#else
 void FUN_002cf818(void* veh) {
     u8* v = (u8*)veh;
     if (*(void**)(v + 0x384) != NULL) {
@@ -4493,7 +4507,16 @@ void FUN_002cf818(void* veh) {
                                    *(void**)(v + 0x678));
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CVehicle_DoPassengerDriveBy824(CVehicle* vehicle) {
+    if (vehicle->m_pDriver != NULL) {
+        void* animGroup = *reinterpret_cast<void**>(reinterpret_cast<u8*>(vehicle) + 0x824);
+        CWeapon_DoPassengerDriveBy(vehicle, vehicle->m_pDriver, animGroup);
+    }
+}
+#else
 void FUN_002cf840(void* veh) {
     u8* v = (u8*)veh;
     if (*(void**)(v + 0x384) != NULL) {
@@ -4502,7 +4525,20 @@ void FUN_002cf840(void* veh) {
                                    *(void**)(v + 0x824));
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CBoat_ProcessGun(CBoat* boat) {
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == 3) {
+        CPad* pad = CPad::GetPad(0);
+        if (pad->GetCarGunFired() != 0 && (boat->m_nFlags268 & 8) == 0) {
+            CBoat_FireGun(boat);
+        } else if (D_004CD104 > boat->m_nGunFiringTime + 1400U) {
+            boat->m_nAmmoInClip = 20;
+        }
+    }
+}
+#else
 void FUN_002cf868(void* veh) {
     if (*(s32*)(D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270 + 0xE4) == 3) {
         void* pad = FUN_002852a8(0);
@@ -4517,6 +4553,7 @@ void FUN_002cf868(void* veh) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
