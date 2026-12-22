@@ -29,8 +29,11 @@ extern "C" {
     s32 CCullZones_PoliceAbandonCars(void) __asm__("FUN_0040d438");
     s32 CCullZones_InRoomForAudio(void) __asm__("FUN_0040d450");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
-    s32 FUN_0040d490(void);
-    s32 FUN_0040d4a8(void);
+#ifdef NON_MATCHING
+    s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
+    s32 CCullZones_GetWantedLevelDrop(void) __asm__("FUN_0040d4a8");
+    s32 CCullZones_IsPointInQuad(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) __asm__("FUN_0040d4b8");
+#endif
     s32 FUN_0040d4b8(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4);
     void FUN_0040d588(void);
 }
@@ -269,18 +272,16 @@ extern "C" s32 FUN_0040d478(void) {
 }
 #endif
 
-s32 FUN_0040d490(void) {
-    if (D_004CD684 & 8) {
-        return 1;
-    }
-    return 0;
+#ifdef NON_MATCHING
+s32 CCullZones_PlayerNoRain(void) {
+    return (D_004CD684 & ATTRZONE_NORAIN) != 0;
 }
 
-s32 FUN_0040d4a8(void) {
+s32 CCullZones_GetWantedLevelDrop(void) {
     return D_004CD688;
 }
 
-s32 FUN_0040d4b8(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) {
+s32 CCullZones_IsPointInQuad(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) {
     if ((x - x1) * (y2 - y1) - (y - y1) * (x2 - x1) < 0.0f) {
         return 0;
     }
@@ -295,6 +296,34 @@ s32 FUN_0040d4b8(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f
     }
     return 1;
 }
+#else
+extern "C" s32 FUN_0040d490(void) {
+    if (D_004CD684 & 8) {
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" s32 FUN_0040d4a8(void) {
+    return D_004CD688;
+}
+
+extern "C" s32 FUN_0040d4b8(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) {
+    if ((x - x1) * (y2 - y1) - (y - y1) * (x2 - x1) < 0.0f) {
+        return 0;
+    }
+    if ((x - x2) * (y3 - y2) - (y - y2) * (x3 - x2) < 0.0f) {
+        return 0;
+    }
+    if ((x - x3) * (y4 - y3) - (y - y3) * (x4 - x3) < 0.0f) {
+        return 0;
+    }
+    if ((x - x4) * (y1 - y4) - (y - y4) * (x1 - x4) < 0.0f) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void FUN_0040d588(void) {
     D_0048A5C8 = FUN_0040d4b8(
