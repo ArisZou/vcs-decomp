@@ -2622,10 +2622,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ce50);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 IsProjectileInUse(CRunningScript* script) __asm__("FUN_0030cf40");
 extern "C" s32 IsProjectileInUse(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    s32 id = ScriptParams[0];
-    u32 inUse = D_004E3460[id].m_bInUse;
-    bool flag = script->m_bNotFlag == 0 ? (inUse != 0) : (inUse != 1);
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, ScriptParams);
+    const s32 projectileIndex = ScriptParams[0];
+    const u32 bInUse = D_004E3460[projectileIndex].m_bInUse;
+    const bool flag = script->m_bNotFlag == 0 ? (bInUse != 0) : (bInUse != 1);
     UpdatePowerUpCompareFlag(script, flag);
     return 0;
 }
@@ -2816,12 +2817,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d5b8);
 // Logic-verified against SLUS_215.90
 extern "C" s32 CommandIsObjectOnScreen(CRunningScript* script) __asm__("FUN_0030d8f8");
 extern "C" s32 CommandIsObjectOnScreen(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CEntity* entity = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, ScriptParams);
+    CEntity* entity = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
 
-    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel();
+    CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex];
+    CColModel* colModel = modelInfo->GetColModel();
     CVectorPad center = entity->m_matrix * colModel->m_boundSphere.m_vecCenter;
-    bool isVisible = CCamera_IsSphereVisible(
+    const bool isVisible = CCamera_IsSphereVisible(
         colModel->m_boundSphere.m_fRadius,
         TheCamera, &center, TheCamera + 0xAA0) != 0;
     script->UpdateCompareFlag(isVisible);
@@ -2839,17 +2842,18 @@ extern "C" s32 CommandRotateObject(CRunningScript* script) {
     placeable.m_pMatrix = NULL;
     placeable.m_nFlags &= ~1ULL;
 
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 4, ScriptParams);
-    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 4, ScriptParams);
+    CEntity* obj = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
 
     f32 heading = obj->m_matrix.up.Heading() * 57.295776f;
     if (heading < 0.0f) {
         heading += 360.0f;
     }
 
-    const f32* floatParams = reinterpret_cast<const f32*>(&D_0050DEFC);
-    f32 targetHeading = floatParams[0];
-    f32 step = floatParams[1];
+    const f32* floatParams = &D_0050DEFC;
+    const f32 targetHeading = floatParams[0];
+    const f32 step = floatParams[1];
     s32 checkCollision = ScriptParams[3];
     bool reached = true;
 
@@ -2880,28 +2884,21 @@ extern "C" s32 CommandRotateObject(CRunningScript* script) {
             placeable.m_matrix.pos.y += pos.y;
             placeable.m_matrix.pos.z += pos.z;
 
-            CColModel* colModel =
-                CModelInfo::ms_modelInfoPtrs[obj->m_nModelIndex]->GetColModel();
-            CBox box = colModel->m_boundBox;
+            CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[obj->m_nModelIndex];
+            CColModel* colModel = modelInfo->GetColModel();
+            const CBox& box = colModel->m_boundBox;
 
-            CVectorPad corners[4];
-            corners[0].x = box.m_vecMin.x;
-            corners[0].y = box.m_vecMin.y;
-            corners[0].z = box.m_vecMin.z;
-            corners[1].x = box.m_vecMax.x;
-            corners[1].y = box.m_vecMin.y;
-            corners[1].z = box.m_vecMax.z;
-            corners[2].x = box.m_vecMax.x;
-            corners[2].y = box.m_vecMax.y;
-            corners[2].z = box.m_vecMin.z;
-            corners[3].x = box.m_vecMin.x;
-            corners[3].y = box.m_vecMax.y;
-            corners[3].z = box.m_vecMax.z;
+            const CVectorPad corners[4] = {
+                CVectorPad(box.m_vecMin.x, box.m_vecMin.y, box.m_vecMin.z),
+                CVectorPad(box.m_vecMax.x, box.m_vecMin.y, box.m_vecMax.z),
+                CVectorPad(box.m_vecMax.x, box.m_vecMax.y, box.m_vecMin.z),
+                CVectorPad(box.m_vecMin.x, box.m_vecMax.y, box.m_vecMax.z),
+            };
 
-            CVectorPad p0 = placeable.m_matrix * corners[0];
-            CVectorPad p1 = placeable.m_matrix * corners[1];
-            CVectorPad p2 = placeable.m_matrix * corners[2];
-            CVectorPad p3 = placeable.m_matrix * corners[3];
+            const CVectorPad p0 = placeable.m_matrix * corners[0];
+            const CVectorPad p1 = placeable.m_matrix * corners[1];
+            const CVectorPad p2 = placeable.m_matrix * corners[2];
+            const CVectorPad p3 = placeable.m_matrix * corners[3];
 
             f32 minX = p0.x;
             if (p1.x < minX) minX = p1.x;
@@ -2954,17 +2951,18 @@ extern "C" s32 CommandSlideObject(CRunningScript* script) {
     placeable.m_pMatrix = NULL;
     placeable.m_nFlags &= ~1ULL;
 
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 8, ScriptParams);
-    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 8, ScriptParams);
+    CEntity* obj = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
 
-    const f32* targetParams = reinterpret_cast<const f32*>(&ScriptParams[1]);
+    const f32* scriptParams = reinterpret_cast<const f32*>(ScriptParams);
     const f32* stepParams = reinterpret_cast<const f32*>(&D_0050DF08);
-    f32 targetX = targetParams[0];
-    f32 targetY = targetParams[1];
-    f32 targetZ = targetParams[2];
-    f32 stepX = stepParams[0];
-    f32 stepY = stepParams[1];
-    f32 stepZ = stepParams[2];
+    const f32 targetX = scriptParams[1];
+    const f32 targetY = scriptParams[2];
+    const f32 targetZ = scriptParams[3];
+    const f32 stepX = stepParams[0];
+    const f32 stepY = stepParams[1];
+    const f32 stepZ = stepParams[2];
     s32 checkCollision = ScriptParams[7];
 
     CVectorPad pos = obj->m_matrix.pos;
@@ -3025,28 +3023,21 @@ extern "C" s32 CommandSlideObject(CRunningScript* script) {
             placeable.m_matrix.pos.y = pos.y;
             placeable.m_matrix.pos.z = pos.z;
 
-            CColModel* colModel =
-                CModelInfo::ms_modelInfoPtrs[obj->m_nModelIndex]->GetColModel();
-            CBox box = colModel->m_boundBox;
+            CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[obj->m_nModelIndex];
+            CColModel* colModel = modelInfo->GetColModel();
+            const CBox& box = colModel->m_boundBox;
 
-            CVectorPad corners[4];
-            corners[0].x = box.m_vecMin.x;
-            corners[0].y = box.m_vecMin.y;
-            corners[0].z = box.m_vecMin.z;
-            corners[1].x = box.m_vecMax.x;
-            corners[1].y = box.m_vecMin.y;
-            corners[1].z = box.m_vecMax.z;
-            corners[2].x = box.m_vecMax.x;
-            corners[2].y = box.m_vecMax.y;
-            corners[2].z = box.m_vecMin.z;
-            corners[3].x = box.m_vecMin.x;
-            corners[3].y = box.m_vecMax.y;
-            corners[3].z = box.m_vecMax.z;
+            const CVectorPad corners[4] = {
+                CVectorPad(box.m_vecMin.x, box.m_vecMin.y, box.m_vecMin.z),
+                CVectorPad(box.m_vecMax.x, box.m_vecMin.y, box.m_vecMax.z),
+                CVectorPad(box.m_vecMax.x, box.m_vecMax.y, box.m_vecMin.z),
+                CVectorPad(box.m_vecMin.x, box.m_vecMax.y, box.m_vecMax.z),
+            };
 
-            CVectorPad p0 = placeable.m_matrix * corners[0];
-            CVectorPad p1 = placeable.m_matrix * corners[1];
-            CVectorPad p2 = placeable.m_matrix * corners[2];
-            CVectorPad p3 = placeable.m_matrix * corners[3];
+            const CVectorPad p0 = placeable.m_matrix * corners[0];
+            const CVectorPad p1 = placeable.m_matrix * corners[1];
+            const CVectorPad p2 = placeable.m_matrix * corners[2];
+            const CVectorPad p3 = placeable.m_matrix * corners[3];
 
             f32 minX = p0.x;
             if (p1.x < minX) minX = p1.x;
@@ -3464,17 +3455,19 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fdf8);
 // Logic-verified against SLUS_215.90
 extern "C" s32 ScriptCmd_SetObjectRotation(CRunningScript* script) __asm__("FUN_0030fe80");
 extern "C" s32 ScriptCmd_SetObjectRotation(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 4, ScriptParams);
-    CEntity* pEntity = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 4, ScriptParams);
+    CEntity* pEntity = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     CWorld_Remove(pEntity, 2);
 
-    f32 fOldX = pEntity->m_matrix.pos.x;
-    f32 fOldY = pEntity->m_matrix.pos.y;
-    f32 fOldZ = pEntity->m_matrix.pos.z;
+    const f32 fOldX = pEntity->m_matrix.pos.x;
+    const f32 fOldY = pEntity->m_matrix.pos.y;
+    const f32 fOldZ = pEntity->m_matrix.pos.z;
 
-    f32 fRotX = *(f32*)&ScriptParams[1] * 0.017453294f;
-    f32 fRotY = *(f32*)&ScriptParams[2] * 0.017453294f;
-    f32 fRotZ = *(f32*)&ScriptParams[3] * 0.017453294f;
+    const f32* pParams = reinterpret_cast<const f32*>(ScriptParams);
+    const f32 fRotX = pParams[1] * 0.017453294f;
+    const f32 fRotY = pParams[2] * 0.017453294f;
+    const f32 fRotZ = pParams[3] * 0.017453294f;
     pEntity->m_matrix.SetRotate(fRotX, fRotY, fRotZ);
     pEntity->m_matrix.pos.x = fOldX;
     pEntity->m_matrix.pos.y = fOldY;
@@ -3493,12 +3486,14 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fe80);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 ScriptCmd_SetObjectCollisionFlag(CRunningScript* script) __asm__("FUN_003100d8");
 extern "C" s32 ScriptCmd_SetObjectCollisionFlag(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 2, ScriptParams);
+    CObject* pObject = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
+    const u64 kCollisionFlag = 0x10000ULL;
     if (ScriptParams[1] != 0) {
-        pObject->m_nFlags = (pObject->m_nFlags & ~0x10000ULL) | 0x10000ULL;
+        pObject->m_nFlags = (pObject->m_nFlags & ~kCollisionFlag) | kCollisionFlag;
     } else {
-        pObject->m_nFlags &= ~0x10000ULL;
+        pObject->m_nFlags &= ~kCollisionFlag;
     }
     return 0;
 }
