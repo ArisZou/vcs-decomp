@@ -266,9 +266,18 @@ u64 FUN_002f4d78(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CTimer::GetCurrentTimeInMicroseconds(void) {
+    u64 cycles = GetCurrentTimeInCycles();
+    u32 cyclesPerMs = GetCyclesPerMillisecond();
+    s32 milliseconds = static_cast<s32>(FUN_00443c30(cycles, cyclesPerMs));
+    return milliseconds * 1000;
+}
+#else
 s32 FUN_002f4d98(void) {
     return (s32)FUN_00443c30(FUN_002f4d78(), FUN_002f4cf0()) * 1000;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
