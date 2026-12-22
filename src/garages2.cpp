@@ -2454,6 +2454,44 @@ void MenuNode_ExecuteInputActions(MenuInputNode* node, s32 dir) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00411e70);
 #endif
 
+#ifdef NON_MATCHING
+struct MenuTextNode {
+    u8 pad00[0x10];
+    s32 posX;       // 0x10
+    s32 posY;       // 0x14
+    s32 width;      // 0x18
+    s32 height;     // 0x1C
+    u8 pad20[0x18]; // 0x20..0x37
+    void* text;     // 0x38
+    u8 pad3C[0x0C]; // 0x3C..0x47
+    s32 offsetX;    // 0x48
+    s32 offsetY;    // 0x4C
+    u8 pad50[0x18]; // 0x50..0x67
+    u16 fontStyle;  // 0x68
+};
+
+extern "C" void MenuTextNode_Draw(MenuTextNode* node) __asm__("FUN_00411f08");
+void MenuTextNode_Draw(MenuTextNode* node) {
+    FUN_003f4000(node->fontStyle);
+    FUN_003f41e0(4);
+    f32 x = (f32)(node->posX + node->offsetX);
+    f32 y = (f32)(node->posY + node->offsetY);
+    u8 rect[16];
+    FUN_0017a818(x - (f32)node->width, y, x, y + (f32)node->height, rect);
+    u8* currentColor = (u8*)FUN_003f4040();
+    u8 color[4];
+    color[0] = currentColor[0];
+    color[1] = currentColor[1];
+    color[2] = currentColor[2];
+    color[3] = currentColor[3];
+    if (D_0048A2A0 == 0) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 formattedText = FUN_003fb1a8(D_0048A2A0, node->text);
+    FUN_003f3d88(formattedText, node->posX + node->offsetX,
+                 node->posY + node->offsetY, color, rect, 0);
+}
+#else
 void FUN_00411f08(u8* param_1) {
     FUN_003f4000(*(u16*)(param_1 + 0x68));
     FUN_003f41e0(4);
@@ -2471,17 +2509,35 @@ void FUN_00411f08(u8* param_1) {
     FUN_003f3d88(text, *(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x48),
                  *(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x4C), col, rect, 0);
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void MenuColors_ResetIfAll(s32 enable, s32 mask) __asm__("FUN_00412010");
+void MenuColors_ResetIfAll(s32 enable, s32 mask) {
+    if (mask == 0xFFFF && enable != 0) {
+        FUN_003287d8(D_007173F0, 0xFF, 0xFF, 0xFF, 0xFF);
+        FUN_003287d8(D_007173F8, 0xFF, 0xFF, 0xFF, 0xFF);
+    }
+}
+#else
 void FUN_00412010(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
         FUN_003287d8(D_007173F0, 0xFF, 0xFF, 0xFF, 0xFF);
         FUN_003287d8(D_007173F8, 0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void MenuColors_ResetAll(void) __asm__("FUN_00412068");
+void MenuColors_ResetAll(void) {
+    MenuColors_ResetIfAll(1, 0xFFFF);
+}
+#else
 void FUN_00412068(void) {
     FUN_00412010(1, 0xFFFF);
 }
+#endif
 
 #ifdef NON_MATCHING
 struct ScriptPed {
