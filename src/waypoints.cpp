@@ -2049,6 +2049,13 @@ s32 FUN_0035b038(u8* param_1) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptClearAllBlips(void) __asm__("FUN_0035b098");
+s32 ScriptClearAllBlips(void) {
+    GetRadar()->ClearAllBlips();
+    return 0;
+}
+#else
 s32 FUN_0035b098(void) {
     if (D_0048F548 == NULL) {
         FUN_00471a48();
@@ -2056,6 +2063,7 @@ s32 FUN_0035b098(void) {
     FUN_00115430(D_0048F548);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptChangeBlipColour(CRunningScript* script) {
@@ -2077,6 +2085,29 @@ s32 ScriptChangeBlipBrightness(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b148);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptAddBlipForCoordOld(CRunningScript* script) __asm__("FUN_0035b1b8");
+s32 ScriptAddBlipForCoordOld(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    f32 x = *(f32*)&D_0050DEF8[0];
+    f32 y = *(f32*)&D_0050DEF8[1];
+    f32 z = *(f32*)&D_0050DEF8[2];
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
+    }
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    D_0050DEF8[0] = GetRadar()->SetCoordBlip(4, &pos, D_0050DEF8[3], D_0050DEF8[4]);
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 s32 FUN_0035b1b8(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 5, D_0050DEF8);
     f32 x = *(f32*)&D_0050DEF8[0];
@@ -2097,6 +2128,7 @@ s32 FUN_0035b1b8(u8* param_1) {
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptChangeBlipDisplay(CRunningScript* script) {
@@ -2327,6 +2359,15 @@ s32 ScriptAddShortRangeSpriteBlipForContactPoint(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035be70);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptSetRadarRange(CRunningScript* script) __asm__("FUN_0035bff0");
+s32 ScriptSetRadarRange(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    f32 range = *(f32*)&D_0050DEF8[0];
+    GetRadar()->SetRadarRange(range);
+    return 0;
+}
+#else
 s32 FUN_0035bff0(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
     f32 value = *(f32*)&D_0050DEF8[0];
@@ -2336,5 +2377,6 @@ s32 FUN_0035bff0(u8* param_1) {
     FUN_00111128(D_0048F548, value);
     return 0;
 }
+#endif
 
 } // extern "C"
