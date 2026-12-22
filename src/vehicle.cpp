@@ -427,6 +427,24 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e5ff8);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+void CVehicle_DeleteOccupants(CVehicle* veh) __asm__("FUN_003e6660");
+void CVehicle_DeleteOccupants(CVehicle* veh) {
+    if (veh->m_pDriver != NULL) {
+        typedef void (*DeleteFn)(CPed*);
+        DeleteFn* vtable = static_cast<DeleteFn*>(veh->m_pDriver->m_vtable);
+        vtable[0x54 / 4](veh->m_pDriver);
+    }
+    for (u16 i = 0; i < veh->m_nMaxPassengers; i++) {
+        CPed* passenger = static_cast<CPed*>(FUN_003f3968(veh, i));
+        if (passenger != NULL) {
+            typedef void (*DeleteFn)(CPed*);
+            DeleteFn* vtable = static_cast<DeleteFn*>(passenger->m_vtable);
+            vtable[0x54 / 4](passenger);
+        }
+    }
+}
+#else
 void FUN_003e6660(void* self) {
     u8* p = (u8*)self;
     if (*(void**)(p + 0x384) != 0) {
@@ -442,6 +460,7 @@ void FUN_003e6660(void* self) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -494,9 +513,16 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e66f8);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+void* CVehicle_NewFromPool(void) __asm__("FUN_003e68e0");
+void* CVehicle_NewFromPool(void) {
+    return FUN_0047ed00(CPools::GetVehiclePool());
+}
+#else
 void* FUN_003e68e0(void) {
     return FUN_0047ed00(D_00487A98);
 }
+#endif
 __asm__(".balign 8\n");
 
 } // extern "C"
@@ -505,9 +531,17 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", func_003E6908);
 
 extern "C" {
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CVehicle_DeleteFromPool(CVehicle* veh) {
+    FUN_0047eda0(CPools::GetVehiclePool(), veh);
+}
+extern "C" {
+#else
 void FUN_003e6910(void* ptr) {
     FUN_0047eda0(D_00487A98, ptr);
 }
+#endif
 
 s32 FUN_003e6938(void* self) {
     u32 flags = *(u32*)(*(u8**)((u8*)self + 0x160) + 0xd0);
