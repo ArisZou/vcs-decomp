@@ -1349,6 +1349,16 @@ void FUN_002f73d8(void) {
 __asm__("nop\n");
 #endif
 
+#ifdef NON_MATCHING
+void Timer2_Nop(void) __asm__("FUN_002f7418");
+void Timer2_Nop(void) {
+}
+
+s32 Timer2_GetLastVisibility(void) __asm__("FUN_002f7420");
+s32 Timer2_GetLastVisibility(void) {
+    return D_004CD580;
+}
+#else
 extern "C" {
 void FUN_002f7418(void) {
 }
@@ -1357,6 +1367,7 @@ void FUN_002f7418(void) {
 s32 FUN_002f7420(void) {
     return D_004CD580;
 }
+#endif
 __asm__("nop\n");
 
 #ifdef NON_MATCHING
@@ -1630,10 +1641,18 @@ void Timer2_SubmitWorldGeometry(void* packet, u32 qwc) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7eb0);
 #endif
 
+#ifdef NON_MATCHING
+void Timer2_EnableFlag(void) __asm__("FUN_002f8028");
+void Timer2_EnableFlag(void) {
+    D_004882B0 = 1;
+    D_004882A0 |= 4;
+}
+#else
 void FUN_002f8028(void) {
     D_004882B0 = 1;
     D_004882A0 |= 4;
 }
+#endif
 
 void FUN_002f8048(void) {
     D_004882B0 = 0;
