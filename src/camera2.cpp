@@ -686,11 +686,17 @@ void CCamera::ProcessWideScreenOn(void) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037bef0);
 #endif
 
+#ifdef NON_MATCHING
+void CCamera::RenderMotionBlur(void) {
+    FUN_001ace40(&m_Blur, m_pRwCamera);
+}
+#else
 extern "C" {
 void FUN_0037bf10(u8* cam) {
     FUN_001ace40(cam + 0xBD8, *(void**)(cam + 0x7F4));
 }
 } // extern "C"
+#endif
 
 #ifdef NON_MATCHING
 void CCamera::Restore(void) {
@@ -782,6 +788,11 @@ void CCamera::RestoreWithJumpCut(void) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c0e8);
 #endif
 
+#ifdef NON_MATCHING
+void CCamera::SetTargetPosition(const CVectorPad& pos) {
+    CopyVec4(m_vecUnk830, pos);
+}
+#else
 extern "C" {
 void FUN_0037c2a0(u8* cam, f32* vec) {
     f32* dst = (f32*)(cam + 0x830);
@@ -791,6 +802,7 @@ void FUN_0037c2a0(u8* cam, f32* vec) {
     dst[3] = vec[3];
 }
 } // extern "C"
+#endif
 
 #ifdef NON_MATCHING
 void CCamera::SetCameraDirectlyInFrontForFollowPed_CamOnAString(void) {
@@ -824,8 +836,14 @@ void CCamera::SetCameraDirectlyBehindForFollowPed_CamOnAString(void) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c338);
 #endif
 
+#ifdef NON_MATCHING
+void CCamera::SetCamPositionForFixedMode(const CVectorPad& pos, const CVectorPad& up) {
+    CopyVec4(m_vecFixedModeSource, pos);
+    CopyVec4(m_vecFixedModeUpOffSet, up);
+    m_bGarageFixedCamPositionSet = 0;
+}
+#else
 extern "C" {
-
 void FUN_0037c3a8(u8* cam, f32* v1, f32* v2) {
     f32* p1 = (f32*)(cam + 0x990);
     f32* p2 = (f32*)(cam + 0x9A0);
@@ -839,6 +857,10 @@ void FUN_0037c3a8(u8* cam, f32* v1, f32* v2) {
     p2[3] = v2[3];
     *(u32*)(cam + 0xAF8) = 0;
 }
+} // extern "C"
+#endif
+
+extern "C" {
 
 void FUN_0037c3f8(u8* cam, u8 r, u8 g, u8 b) {
     if (*(u8*)(cam + 0xAF0) == 0 && (f32)D_0048748F != 255.0f) {

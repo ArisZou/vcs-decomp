@@ -239,7 +239,8 @@ struct CCamera {
     s32 m_bRestoreByJumpCut;            // 0x820
     f32 m_fWideScreenReductionAmount;   // 0x824
     f32 SoundDistUp;                    // 0x828
-    u8 m_pad082C[0x840 - 0x82C];
+    u8 m_pad082C[0x830 - 0x82C];
+    CVectorPad m_vecUnk830;             // 0x830..0x83F
     s32 WhoIsInControlOfTheCamera;      // 0x840
     s32 m_WideScreenOn;                 // 0x844
     f32 m_fScreenReductionSpeed;        // 0x848
@@ -390,8 +391,10 @@ struct CCamera {
     void ProcessObbeCinemaCameraHeli(void) __asm__("FUN_0037bc38");
     void ProcessObbeCinemaCameraPed(void) __asm__("FUN_0037bdc0");
     void ProcessWideScreenOn(void) __asm__("FUN_0037bef0");
+    void RenderMotionBlur(void) __asm__("FUN_0037bf10");
     void Restore(void) __asm__("FUN_0037bf30");
     void RestoreWithJumpCut(void) __asm__("FUN_0037c0e8");
+    void SetTargetPosition(const CVectorPad& pos) __asm__("FUN_0037c2a0");
     void SetCameraDirectlyInFrontForFollowPed_CamOnAString(void) __asm__("FUN_0037c2c8");
     void SetCameraDirectlyBehindForFollowPed_CamOnAString(void) __asm__("FUN_0037c338");
     void StoreValuesDuringInterPol(CVectorPad& source, CVectorPad& target,
