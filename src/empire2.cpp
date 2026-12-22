@@ -3815,6 +3815,15 @@ extern "C" void FUN_002ec548(u8* self, s32 color) {
 __asm__(".balign 8\n");
 #endif
 
+#ifdef NON_MATCHING
+void SetEmpireMapRenderRegisterObjBounds(EmpireMapRender* self, f32 a, f32 b, f32 c) __asm__("FUN_002ec588");
+void SetEmpireMapRenderRegisterObjBounds(EmpireMapRender* self, f32 a, f32 b, f32 c) {
+    if (self->m_pRegisterObj != NULL) {
+        FUN_002abde8(self->m_pRegisterObj, b, a, c, 0.0f);
+        FUN_002abea0(self->m_pRegisterObj, 0.0f, a);
+    }
+}
+#else
 extern "C" void FUN_002ec588(u8* self, f32 a, f32 b, f32 c) {
     void* obj = *(void**)(self + 0x3C);
     if (obj != NULL) {
@@ -3822,13 +3831,23 @@ extern "C" void FUN_002ec588(u8* self, f32 a, f32 b, f32 c) {
         FUN_002abea0(*(void**)(self + 0x3C), 0.0f, a);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void UpdateEmpireMapRenderRegisterNode(EmpireMapRender* self) __asm__("FUN_002ec5e8");
+void UpdateEmpireMapRenderRegisterNode(EmpireMapRender* self) {
+    if (self->m_pRegisterNode != NULL) {
+        FUN_002f38d0(self->m_pRegisterNode);
+    }
+}
+#else
 extern "C" void FUN_002ec5e8(u8* self) {
     void* obj = *(void**)(self + 0x38);
     if (obj != NULL) {
         FUN_002f38d0(obj);
     }
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002EC610);
 
@@ -3847,9 +3866,16 @@ CNearbyEntityGrids* InitializeNearbyEntityGrids(CNearbyEntityGrids* self) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec618);
 #endif
 
+#ifdef NON_MATCHING
+void SetNearbyEntityGridsTarget(CNearbyEntityGrids* self, CEntity* target) __asm__("FUN_002ec690");
+void SetNearbyEntityGridsTarget(CNearbyEntityGrids* self, CEntity* target) {
+    self->m_pTarget = target;
+}
+#else
 extern "C" void FUN_002ec690(u8* self, u32 value) {
     *(u32*)(self + 0x16B0) = value;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
