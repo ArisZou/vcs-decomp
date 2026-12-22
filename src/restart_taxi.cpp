@@ -1431,6 +1431,16 @@ void CGameLogic_Update(void) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024c428);
 #endif
 
+#ifdef NON_MATCHING
+void CGameLogic_LoadSceneAtPos(void* pos) __asm__("FUN_0024cee8");
+void CGameLogic_LoadSceneAtPos(void* pos) {
+    FUN_002f4d30(pos);
+    FUN_003cbe10();
+    FUN_003cc058(pos);
+    FUN_002f4960();
+    FUN_0010d138(D_004E4910[D_004CD128].m_pPed + 0x30, 0);
+}
+#else
 void FUN_0024cee8(void* pos) {
     FUN_002f4d30(pos);
     FUN_003cbe10();
@@ -1438,6 +1448,7 @@ void FUN_0024cee8(void* pos) {
     FUN_002f4960();
     FUN_0010d138(D_004E4910[D_004CD128].m_pPed + 0x30, 0);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1877,9 +1888,16 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e168);
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e1d0);
 #endif
 
+#ifdef NON_MATCHING
+void CGameLogic_RemoveShortCutDropOffPointForMission(void) __asm__("FUN_0024e210");
+void CGameLogic_RemoveShortCutDropOffPointForMission(void) {
+    D_004CD3B4 = 0;
+}
+#else
 void FUN_0024e210(void) {
     D_004CD3B4 = 0;
 }
+#endif
 
 __asm__(".balign 8\n");
 
@@ -1923,9 +1941,16 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e220);
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e3c0);
 #endif
 
+#ifdef NON_MATCHING
+void CGameLogic_ResetShortCutDropOff(void) __asm__("FUN_0024e400");
+void CGameLogic_ResetShortCutDropOff(void) {
+    FUN_0024e3c0(1, 0xFFFF);
+}
+#else
 void FUN_0024e400(void) {
     FUN_0024e3c0(1, 0xFFFF);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
