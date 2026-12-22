@@ -4388,6 +4388,20 @@ extern "C" void FUN_0023ad28(void* ped, void* ent) {
 }
 #endif
 
+#ifdef NON_MATCHING
+u8 CPlayerPed_GetPlayerFlagD12Bit5(const CPed* ped) __asm__("FUN_0023ada0");
+u8 CPlayerPed_GetPlayerFlagD12Bit5(const CPed* ped) {
+    return (ped->m_nPlayerFlagsD12 >> 5) & 1;
+}
+
+void CPlayerPed_Stub23adb0(void) __asm__("FUN_0023adb0");
+void CPlayerPed_Stub23adb0(void) {
+}
+
+void CPlayerPed_Stub23adb8(void) __asm__("FUN_0023adb8");
+void CPlayerPed_Stub23adb8(void) {
+}
+#else
 extern "C" u8 FUN_0023ada0(void* ped) {
     return (((u8*)ped)[0xD12] >> 5) & 1;
 }
@@ -4399,6 +4413,7 @@ void FUN_0023adb0(void) {
 void FUN_0023adb8(void) {
 }
 }
+#endif
 
 extern "C" void FUN_0023adc0(void* ped) {
     *(u64*)((u8*)ped + 0xCC8) &= ~0x8000000000000ULL;
