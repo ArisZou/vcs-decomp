@@ -1311,7 +1311,9 @@ public:
     static void* AllocFromPool(void) __asm__("FUN_001eec40");
     static void FreeToPool(void* ptr) __asm__("FUN_001eec70");
     void SetPedStats(s32 pedStatType) __asm__("FUN_001eedf0");
+    void UpdateEntityState() __asm__("FUN_001eee98");
     void BuildPedLists() __asm__("FUN_001eeeb8");
+    bool OurPedCanSeeThisOne(CEntity* target, s32 checkBuildingsOnly) __asm__("FUN_001ef4c0");
     bool IsLineOfSightClearTo(CEntity* target, s32 checkBuildingsOnly) __asm__("FUN_001ef590");
     void SortPeds(CPed** list, s32 min, s32 max) __asm__("FUN_001ef6c0");
     CAnimBlendAssociation* BlendMoveIdleAnim(f32 blendDelta, CAnimBlendAssociation* animAssoc, s32 groupId) __asm__("FUN_001ef930");

@@ -103,6 +103,7 @@ extern "C" {
     void FUN_001eedf0(u8* ped, s32 animGroup);
     s32 FUN_001f0c48(u8* ped);
     void FUN_001f0d68(u8* ped, void* target, u64 run, s32 force, s32 forceDead);
+    s32 FUN_001ef4c0(u8* ped, u8* target, s32 checkBuildingsOnly);
     void FUN_001ef918(u8* ped, s32 state);
     void* FUN_001d0180(void);
     void FUN_0018fa50(void* ent, s32 unk);
@@ -708,9 +709,18 @@ void FUN_001eedf0(u8* ped, s32 animGroup) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+void CPed::UpdateEntityState() {
+    FUN_003c2d98(this);
+}
+}
+#else
 void FUN_001eee98(void* ped) {
     FUN_003c2d98(ped);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -831,6 +841,20 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001eeeb8);
 
 s32 FUN_001ef590(u8* ped, u8* target, s32 checkBuildingsOnly);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+bool CPed::OurPedCanSeeThisOne(CEntity* target, s32 checkBuildingsOnly) {
+    f32 dx = target->m_matrix.pos.x - m_matrix.pos.x;
+    f32 dy = target->m_matrix.pos.y - m_matrix.pos.y;
+    if ((0.0f <= m_matrix.up.x * dx + m_matrix.up.y * dy || FUN_00217a88(this) != 0) &&
+        dx * dx + dy * dy < 1600.0f) {
+        return IsLineOfSightClearTo(target, checkBuildingsOnly);
+    }
+    return false;
+}
+}
+#else
 s32 FUN_001ef4c0(u8* ped, u8* target, s32 checkBuildingsOnly) {
     struct { f32 x, y; } d;
     d.x = *(f32*)(target + 0x30) - *(f32*)(ped + 0x30);
@@ -841,6 +865,7 @@ s32 FUN_001ef4c0(u8* ped, u8* target, s32 checkBuildingsOnly) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -926,9 +951,18 @@ void CPed::SortPeds(CPed** list, s32 left, s32 right) {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ef6c0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+void CPed::SetMoveState(s32 state) {
+    m_nMoveState = state;
+}
+}
+#else
 void FUN_001ef918(u8* ped, s32 state) {
     *(s32*)(ped + 0x8D4) = state;
 }
+#endif
 
 void FUN_001ef920(u8* ped, s32 state) {
     *(s32*)(ped + 0x8DC) = state;
