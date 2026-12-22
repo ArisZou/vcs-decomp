@@ -5,6 +5,7 @@
 #include "CCamera.h"
 #include "CAutomobile.h"
 #include "FrontendMenu.h"
+#include "CPed.h"
 
 static inline f32 fast_sqrtf(f32 x) {
     f32 r;
@@ -870,11 +871,31 @@ extern "C" {
 #endif
     void RenderTaskFadeOverlay(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021d068");
     void RenderTaskLoadingScreen(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021d350");
+#ifdef NON_MATCHING
+    void UpdateLoadingScreenFrame(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021d9e0");
+#else
     void FUN_0021d9e0(u64 _a0 = 0, u64 _a1 = 0);
+#endif
+#ifdef NON_MATCHING
+    void EndTaskFrame(s64 frameMode = 0) __asm__("FUN_0021dad8");
+#else
     void FUN_0021dad8(s64 param_1 = 0);
+#endif
+#ifdef NON_MATCHING
+    u32 IsTaskRenderModeAvailable(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021dba8");
+#else
     u32 FUN_0021dba8(u64 _a0 = 0, u64 _a1 = 0);
+#endif
+#ifdef NON_MATCHING
+    u64 InitTaskRenderMode(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021dbb0");
+#else
     u64 FUN_0021dbb0(u64 _a0 = 0, u64 _a1 = 0);
+#endif
+#ifdef NON_MATCHING
+    u32 IsTaskSplashScreenActive(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021dbe0");
+#else
     u32 FUN_0021dbe0(u64 _a0 = 0, u64 _a1 = 0);
+#endif
     u64 FUN_0021dbf0(s64 param_1 = 0);
     void FUN_0021de00(u64 _a0 = 0, u64 _a1 = 0);
     u64 FUN_0021deb0(u64 _a0 = 0, u64 _a1 = 0);
@@ -4690,11 +4711,11 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ca70);
 void FinishTaskDisplaySetup(s32 mode)
 {
   if (mode == 1) {
-    FUN_0021dbb0(0);
+    InitTaskRenderMode(0);
     D_00486DF8 = 1;
   } else {
     if (D_00486DF8 == 0) {
-      FUN_0021dbb0(0);
+      InitTaskRenderMode(0);
     } else if (D_0048A670 != 0) {
       FUN_00370480(3, 3, 640, 448, 0, 640, 448, 0);
       FUN_003321f0();
@@ -4976,14 +4997,14 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
   bool isWhiteFade = (D_0048748C == -1) && (D_0048748D == -1) && (D_0048748E == -1);
 
   if (D_00486E24 != 0.0f) {
-    u64 audioObj = CMenuManager_GetInstance();
-    if (CMenuManager_GetIsMenuActive(audioObj) == 0) {
+    CMenuManager* menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+    if (CMenuManager_GetIsMenuActive(menu) == 0) {
       bool allowPrompt = true;
       if (isWhiteFade) {
         allowPrompt = false;
-        if (FindPlayerPed() != 0) {
-          s32 playerPed = FindPlayerPed();
-          s32 pedState = *(s32 *)(playerPed + 0x8c4);
+        CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
+        if (playerPed != 0) {
+          s32 pedState = playerPed->m_nPedState;
           if (pedState == 0x39 || pedState == 0x3a || pedState == 0x41) {
             allowPrompt = true;
           }
@@ -5054,8 +5075,8 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
         CSprite2d_DrawRect(colorBuf, bgColor, 1);
       }
 
-      u64 audioObj = CMenuManager_GetInstance();
-      if (CMenuManager_GetIsMenuActive(audioObj) != 0) {
+      CMenuManager* menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+      if (CMenuManager_GetIsMenuActive(menu) != 0) {
         CRect_Init(0, 76.0f, 480.0f, 196.0f, colorBuf);
         SetRGBA(barColor, 0x32, 0x32, 0x32, 0xd2);
         CSprite2d_DrawRect(colorBuf, barColor, 1);
@@ -5066,16 +5087,16 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       s32 lineHeight = FUN_003f4110();
       Font_PrintString(D_00486E84, 0, (s32)(136.0f - (f32)(lineCount * lineHeight) * 0.5f));
 
-      audioObj = CMenuManager_GetInstance();
-      if (CMenuManager_GetIsMenuActive(audioObj) != 0 && D_00486E34 == 1) {
-        s32 activeAudio = CMenuManager_GetInstance();
-        s32 audioState = *(s32 *)(activeAudio + 0x4c);
+      menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+      if (CMenuManager_GetIsMenuActive(menu) != 0 && D_00486E34 == 1) {
+        CMenuManager* activeMenu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+        s32 audioState = activeMenu->m_unk4C;
         if (audioState == 0 || audioState == 3) {
           D_00486E34 = audioState;
         }
       }
-      audioObj = CMenuManager_GetInstance();
-      FUN_003b6910(audioObj, 2);
+      menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+      FUN_003b6910(menu, 2);
     }
 
     if (D_00486E2C != 0.0f) {
@@ -5100,10 +5121,10 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       Font_PrintString(promptStr, 0x18, 0x10);
     }
   } else {
-    u64 audioObj = CMenuManager_GetInstance();
-    if (CMenuManager_GetIsMenuActive(audioObj) != 0 && (D_00486E34 == 0 || D_00486E34 == 3)) {
-      audioObj = CMenuManager_GetInstance();
-      FUN_003b6910(audioObj, D_00486E34);
+    CMenuManager* menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+    if (CMenuManager_GetIsMenuActive(menu) != 0 && (D_00486E34 == 0 || D_00486E34 == 3)) {
+      menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+      FUN_003b6910(menu, D_00486E34);
       D_00486E34 = 1;
     }
   }
@@ -5112,90 +5133,113 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021d350);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021d9e0(u64 _a0, u64 _a1)
+void UpdateLoadingScreenFrame(u64 unused0, u64 unused1)
 {
-  s32 iVar1;
-  s64 lVar2;
-  u64 uVar3;
-  
-  iVar1 = FUN_003703a8();
-  if (iVar1 != D_004FF7D0) {
-    D_004FF7D0 = FUN_003703a8();
-    lVar2 = FUN_00108640();
-    if (lVar2 == 0) {
-      if (gTextObject == 0) {
-        uVar3 = AllocMemory(5000);
-        gTextObject = CText_Construct(uVar3);
-      }
-      lVar2 = FUN_003fb400(gTextObject);
-      if ((lVar2 != 0) &&
-         (((D_00486E24 != 0.0f || (lVar2 = FUN_002209e0(0), lVar2 != 0)) &&
-          (lVar2 = FUN_0021cd20(0,0,0,0,0,0,0xff), lVar2 != 0)))) {
-        FUN_003dfc50();
-        FUN_0019b118();
-        RenderTaskFadeOverlay();
-        FUN_0021f900();
-        FUN_0021dad8(1);
-      }
-    }
+  (void)unused0;
+  (void)unused1;
+
+  if ((s32)FUN_003703a8() == D_004FF7D0) {
+    return;
   }
-  return;
+  D_004FF7D0 = (s32)FUN_003703a8();
+  if (FUN_00108640() != 0) {
+    return;
+  }
+
+  if (gTextObject == 0) {
+    u64 textMemory = AllocMemory(5000);
+    gTextObject = (s32)CText_Construct(textMemory);
+  }
+  if (FUN_003fb400(gTextObject) == 0) {
+    return;
+  }
+  if (D_00486E24 == 0.0f && FUN_002209e0(0) == 0) {
+    return;
+  }
+  if (ClearAndFadeTaskCamera(0, 0, 0, 0, 0, 0, 0xff) == 0) {
+    return;
+  }
+
+  FUN_003dfc50();
+  FUN_0019b118();
+  RenderTaskFadeOverlay();
+  FUN_0021f900();
+  EndTaskFrame(1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021d9e0);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021dad8(s64 param_1)
+void EndTaskFrame(s64 frameMode)
 {
-  s64 lVar1;
-  
-  if (param_1 != 0) {
-    lVar1 = FUN_00377418(0x6f44d0);
-    if (lVar1 == 2) {
+  if (frameMode != 0) {
+    s32 cameraState = (s32)FUN_00377418(&TheCamera);
+    if (cameraState == 2) {
       if (D_00486E24 == 0.0f) {
         D_00486E24 = (f32)FUN_002f4de8();
       }
-      goto LAB_0021db7c;
+    } else {
+      cameraState = (s32)FUN_00377418(&TheCamera);
+      if (cameraState == 0) {
+        D_00486E24 = 0.0f;
+      } else {
+        cameraState = (s32)FUN_00377418(&TheCamera);
+        if (cameraState == 1 && TheCamera.m_fFLOATingFade < 240.0f) {
+          D_00486E24 = 0.0f;
+        }
+      }
     }
-    lVar1 = FUN_00377418(0x6f44d0);
-    if ((lVar1 != 0) && ((lVar1 = FUN_00377418(0x6f44d0), lVar1 != 1 || (240.0f <= D_006F4FC4))))
-    goto LAB_0021db7c;
+  } else {
+    D_00486E24 = 0.0f;
   }
-  D_00486E24 = 0.0f;
-LAB_0021db7c:
+
   TaskNoOpCallback();
   FUN_0018f1c8(D_0051E490);
   FUN_002d7850(D_0051E490);
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021dad8);
 #endif
+#ifdef NON_MATCHING
+u32 IsTaskRenderModeAvailable(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+  return 1;
+}
+#else
 u32 FUN_0021dba8(u64 _a0, u64 _a1)
 {
   return 1;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 FUN_0021dbb0(u64 _a0, u64 _a1)
+u64 InitTaskRenderMode(u64 arg0, u64 arg1)
 {
-  s64 lVar1;
-  u64 uVar2;
-  
-  lVar1 = FUN_002d79f0();
-  uVar2 = 0;
-  if (lVar1 != 0) {
-    uVar2 = FUN_003b99f8();
+  (void)arg0;
+  (void)arg1;
+  if (FUN_002d79f0() != 0) {
+    return FUN_003b99f8();
   }
-  return uVar2;
+  return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021dbb0);
 #endif
+#ifdef NON_MATCHING
+u32 IsTaskSplashScreenActive(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+  return D_00486DE0;
+}
+#else
 u32 FUN_0021dbe0(u64 _a0, u64 _a1)
 {
   return D_00486DE0;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u64 FUN_0021dbf0(s64 param_1)
@@ -5479,7 +5523,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
         Font_Reset();
         Font_SetJustify(4);
       }
-      FUN_0021dad8(0);
+      EndTaskFrame(0);
     }
   }
   return;
@@ -5511,10 +5555,10 @@ void FUN_0021e590(u64 _a0, u64 _a1)
     SetRGBA(auStack_60,0,0,0,0xff);
     CSprite2d_DrawRect(auStack_70,auStack_60,1);
     FUN_003dffd0(uVar2,auStack_90,auStack_80,auStack_80,auStack_80,auStack_80);
-    FUN_0021dad8(0);
+    EndTaskFrame(0);
     lVar3 = FUN_0021cd20(0,0,0,0,0,0,0xff);
     if (lVar3 != 0) {
-      FUN_0021dad8(0);
+      EndTaskFrame(0);
       FUN_003cd8a0();
     }
   }
@@ -5675,7 +5719,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
       FUN_0021f7d8();
       RenderTaskFadeOverlay();
       if ((D_00486DDC == 0) && (D_0048A650 == 1)) {
-        FUN_0021dad8(1);
+        EndTaskFrame(1);
         return 0;
       }
       D_00486E28 = 1;
@@ -5683,7 +5727,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
       D_00486E28 = 0;
       FUN_00272e78();
       D_00486E28 = 1;
-      FUN_0021dad8(1);
+      EndTaskFrame(1);
     }
     if (D_00486DDC != 0) {
       uVar2 = FUN_0021deb0();
@@ -6097,11 +6141,11 @@ u8 FUN_0021f950(u64 param_1, u64 param_2)
     uVar1 = 2;
     break;
   case 7:
-    lVar2 = FUN_0021dba8();
+    lVar2 = IsTaskRenderModeAvailable();
     uVar1 = lVar2 != 0;
     break;
   case 0x11:
-    lVar2 = FUN_0021dbb0(param_2);
+    lVar2 = InitTaskRenderMode(param_2);
     uVar1 = lVar2 != 0;
     break;
   case 0x14:
@@ -6651,7 +6695,7 @@ u32 FUN_00220778(u64 param_1, u64 param_2, u32 param_3)
   }
   FUN_00220ec8(param_1,param_2,param_3,0,5);
   while (lVar1 = FUN_002218f0(5), lVar1 != 0) {
-    FUN_0021d9e0();
+    UpdateLoadingScreenFrame();
     FUN_00468318(1000);
   }
   if (uVar2 != param_3) {
@@ -7172,7 +7216,7 @@ u32 FUN_00221368(u64 param_1, u64 param_2)
   
   *(u32 *)((s32)param_2 + 0x30) = 1;
   while( true ) {
-    FUN_0021d9e0();
+    UpdateLoadingScreenFrame();
     lVar1 = FUN_002212e0(param_1,param_2,(s64)auStack_30);
     if (lVar1 != 0) break;
     FUN_00468318(1000);
@@ -7220,7 +7264,7 @@ void FUN_002214b8(u64 param_1, s64 param_2, s64 param_3)
     if (param_3 != 0) {
       while (lVar1 = FUN_00220fa8(param_1), lVar1 != 0) {
         FUN_003cba28();
-        FUN_0021d9e0();
+        UpdateLoadingScreenFrame();
         FUN_00468318(1000);
       }
     }
