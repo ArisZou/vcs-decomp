@@ -47,6 +47,9 @@ public:
     static void Initialise() __asm__("FUN_00288100");
     static void CheckPoolsEmpty() __asm__("FUN_002881f0");
     static s32 GetPedRef(void* ped) __asm__("FUN_00288220");
+    static void* GetPed(s32 handle) __asm__("FUN_00288248");
+    static s32 GetVehicleRef(void* vehicle) __asm__("FUN_00288270");
+    static void* GetVehicle(s32 handle) __asm__("FUN_00288298");
 };
 
 extern "C" {

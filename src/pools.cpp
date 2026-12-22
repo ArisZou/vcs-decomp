@@ -41,10 +41,10 @@ extern "C" {
     void FUN_00288100(void);
     void FUN_002881f0(void);
     s32 FUN_00288220(void* ped);
-#endif
     void* FUN_00288248(s32 handle);
     s32 FUN_00288270(void* vehicle);
     void* FUN_00288298(s32 handle);
+#endif
     s32 FUN_002882c0(void* object);
     void* FUN_002882e8(s32 handle);
     void FUN_00288320(s32 slot);
@@ -92,17 +92,35 @@ s32 FUN_00288220(void* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void* CPools::GetPed(s32 handle) {
+    return FUN_00471788(CPools::ms_pPedPool, handle);
+}
+#else
 void* FUN_00288248(s32 handle) {
     return FUN_00471788((CPool*)D_00487A94, handle);
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 CPools::GetVehicleRef(void* vehicle) {
+    return FUN_00478928(CPools::ms_pVehiclePool, vehicle);
+}
+#else
 s32 FUN_00288270(void* vehicle) {
     return FUN_00478928((CPool*)D_00487A98, vehicle);
 }
+#endif
 
+#ifdef NON_MATCHING
+void* CPools::GetVehicle(s32 handle) {
+    return FUN_004717d0(CPools::ms_pVehiclePool, handle);
+}
+#else
 void* FUN_00288298(s32 handle) {
     return FUN_004717d0((CPool*)D_00487A98, handle);
 }
+#endif
 
 s32 FUN_002882c0(void* object) {
     return FUN_00472e20((CPool*)D_00487AA4, object);
