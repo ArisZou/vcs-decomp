@@ -67,12 +67,21 @@ extern "C" {
     CObject* FUN_00130f40(void* mem, s32 modelIndex, s32 createRW);
 
     void FUN_001755e0(void);
+#ifdef NON_MATCHING
+    void FerrisWheel_Shutdown(void) __asm__("FUN_00175600");
+    void FerrisWheel_Update(void) __asm__("FUN_00175620");
+    void FerrisWheel_Init(void) __asm__("FUN_00176310");
+    void FerrisWheel_CreateCabins(void) __asm__("FUN_001763e0");
+    void FerrisWheel_RemoveCabins(void) __asm__("FUN_00176680");
+    void FerrisWheel_Start(void) __asm__("FUN_00176770");
+#else
     void FUN_00175600(void);
     void FerrisWheel_Update(void) __asm__("FUN_00175620");
     void FerrisWheel_Init(void) __asm__("FUN_00176310");
     void FerrisWheel_CreateCabins(void) __asm__("FUN_001763e0");
     void FUN_00176680(void);
     void FUN_00176770(void);
+#endif
     void FUN_00176798(void);
     bool FUN_001767a8(void);
     CObject* FUN_001767c0(s32 idx);
@@ -103,9 +112,15 @@ void FUN_001755e0(void) {
     FerrisWheel_Init();
 }
 
+#ifdef NON_MATCHING
+void FerrisWheel_Shutdown(void) {
+    FerrisWheel_RemoveCabins();
+}
+#else
 void FUN_00175600(void) {
     FUN_00176680();
 }
+#endif
 
 static inline void CopyMatrixToRW(const CMatrix& mat, CMatrix* rwMat) {
     if (rwMat != NULL) {
@@ -136,7 +151,7 @@ void FerrisWheel_Update(void) {
     f32 dz = D_006F44D0.pos.z - D_00486020->m_matrix.pos.z;
     f32 distSq = dx * dx + dy * dy + dz * dz;
     if (distSq > 90000.0f) {
-        FUN_00176680();
+        FerrisWheel_RemoveCabins();
     } else if (distSq < 75625.0f) {
         FerrisWheel_CreateCabins();
     }
@@ -372,6 +387,29 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/bridges", FUN_001763e0);
 #endif
 
+#ifdef NON_MATCHING
+void FerrisWheel_RemoveCabins(void) {
+    if (D_00486032 != 0) {
+        if (D_00486033 != 0) {
+            FUN_003cbeb8(gSpecialModels->m_nCabinModel);
+            D_00486033 = 0;
+        }
+        for (s32 i = 0; i < 12; i++) {
+            D_0072D228[i] = 0.0f;
+            D_0072D1F8[i] = 0.0f;
+            FUN_0018fa50(D_0072D258[i], 1);
+            CObject* cabin = D_0072D258[i];
+            D_004873F0 = 1;
+            if (cabin != NULL) {
+                cabin->DestroyEntity(3);
+            }
+            D_0072D258[i] = NULL;
+            D_004873F0 = 0;
+        }
+        D_00486032 = 0;
+    }
+}
+#else
 void FUN_00176680(void) {
     if (D_00486032 != 0) {
         if (D_00486033 != 0) {
@@ -393,13 +431,23 @@ void FUN_00176680(void) {
         D_00486032 = 0;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void FerrisWheel_Start(void) {
+    if (D_00486030 != 1) {
+        D_00486030 = 0;
+        D_00486031 = 0;
+    }
+}
+#else
 void FUN_00176770(void) {
     if (D_00486030 != 1) {
         D_00486030 = 0;
         D_00486031 = 0;
     }
 }
+#endif
 
 void FUN_00176798(void) {
     D_00486031 = 1;
