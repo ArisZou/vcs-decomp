@@ -313,11 +313,20 @@ s32 FUN_003ad4f8(u32* dt);
 bool GetLocalDate(CDate* date) __asm__("FUN_003ad560");
 s32 FUN_003ad668(u32* a, u32* b);
 s32 FUN_003ad720(u32* a, u32* b);
+#ifdef NON_MATCHING
+void SetDate(CDate* date, const s8* sec, const s8* min, const s8* hour, const s8* day, const s8* month, s16 year) __asm__("FUN_003ad7e0");
+void ResetSlotDates(void) __asm__("FUN_003ad818");
+#else
 void FUN_003ad7e0(s32* dt, s8* s, s8* m, s8* h, s8* d, s8* mo, s16 y);
 void FUN_003ad818(void);
+#endif
 s32 SaveGameToSlot(s32 slot) __asm__("FUN_003ad850");
 s32 LoadSavedGame(void) __asm__("FUN_003adae0");
+#ifdef NON_MATCHING
+s32 OpenSaveFile(s32* outFd, s32* outSize) __asm__("FUN_003addf8");
+#else
 s32 FUN_003addf8(s32* outFd, s32* outSize);
+#endif
 bool ReadFromMemCard(s32 fd, void* buf, s32 size) __asm__("FUN_003ade98");
 bool FUN_003adee0(s32 slot);
 void FUN_003adf68(void);
@@ -901,7 +910,7 @@ bool GetLocalDate(CDate* date) {
     day = (clk[5] >> 4) * 10 + (clk[5] & 0xF);
     mon = (clk[6] >> 4) * 10 + (clk[6] & 0xF);
     year = (clk[7] & 0xF) + (clk[7] >> 4) * 10 + 2000;
-    FUN_003ad7e0((s32*)date, &sec, &min, &hour, &day, &mon, year);
+    SetDate(date, &sec, &min, &hour, &day, &mon, year);
     return true;
 }
 #else
@@ -981,6 +990,22 @@ s32 FUN_003ad720(u32* a, u32* b) {
 #endif
 __asm__(".balign 8\n\tnop\n\tnop\n");
 
+#ifdef NON_MATCHING
+void SetDate(CDate* date, const s8* sec, const s8* min, const s8* hour, const s8* day, const s8* month, s16 year) {
+    date->m_nSecond = *sec;
+    date->m_nMinute = *min;
+    date->m_nHour = *hour;
+    date->m_nDay = *day;
+    date->m_nMonth = *month;
+    date->m_nYear = year;
+}
+
+void ResetSlotDates(void) {
+    for (s32 i = 0; i <= 8; i++) {
+        D_0070F2D8[i] = static_cast<u32>(-1);
+    }
+}
+#else
 void FUN_003ad7e0(s32* dt, s8* s, s8* m, s8* h, s8* d, s8* mo, s16 y) {
     dt[0] = *s;
     dt[1] = *m;
@@ -995,6 +1020,7 @@ void FUN_003ad818(void) {
         D_0070F2D8[i] = (u32)-1;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1075,7 +1101,7 @@ s32 LoadSavedGame(void) {
     D_0070F050 = 0;
     FUN_004769a0();
     FUN_00287198();
-    if (FUN_003addf8(&fd, &fileSize) != 0) {
+    if (OpenSaveFile(&fd, &fileSize) != 0) {
         FUN_003cc030(0x18000);
         void* buf = FUN_002bc730(D_0051F420, 0x18000);
         FUN_003ac6d8(buf, 0x18000);
@@ -1150,6 +1176,20 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003adae0);
 
 INCLUDE_ASM("asm/nonmatchings/save", func_003ADDF0);
 
+#ifdef NON_MATCHING
+s32 OpenSaveFile(s32* outFd, s32* outSize) {
+    FUN_002751d8(&D_00510480, D_00510514, D_00510554 + D_00510514 * 0x4C0);
+    if (D_005104D4 != 0x1B) {
+        return 0;
+    }
+    *outFd = FUN_00275918(&D_00510480, D_00510514, D_0070F298, 1);
+    if (D_005104D4 != 0x1B) {
+        FUN_00275890(&D_00510480, *outFd);
+        return 0;
+    }
+    return 1;
+}
+#else
 s32 FUN_003addf8(s32* outFd, s32* outSize) {
     FUN_002751d8(&D_00510480, D_00510514, D_00510554 + D_00510514 * 0x4C0);
     if (D_005104D4 != 0x1B) {
@@ -1162,6 +1202,7 @@ s32 FUN_003addf8(s32* outFd, s32* outSize) {
     }
     return 1;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -1252,7 +1293,7 @@ s32 PopulateSlotSaveDate(s32 slot) {
     hour = 0;
     day = 1;
     mon = 1;
-    FUN_003ad7e0(reinterpret_cast<s32*>(&defaultDate), &sec, &min, &hour, &day, &mon, 2000);
+    SetDate(&defaultDate, &sec, &min, &hour, &day, &mon, 2000);
     FUN_00274eb0(&D_00510480, D_00510514, 0, 0, 1, 1);
     s32 res = D_005104D4;
     if (D_005104D4 == 0x1B) {
