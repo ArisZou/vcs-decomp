@@ -2175,12 +2175,26 @@ CPedAttractor* CPedAttractor_Construct(CPedAttractor* self, C2dEffect* pEffect,
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe5c0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" bool CPedAttractor_IsAtHeadOfQueue(CPedAttractor* self, CPed* pPed) __asm__("func_003FE678");
+bool CPedAttractor_IsAtHeadOfQueue(CPedAttractor* self, CPed* pPed) {
+    return *self->m_waitingQueue.m_begin == pPed;
+}
+#else
 u32 func_003FE678(u32 p, u32 key) {
     u32 ptr = *(u32*)(p + 0x14);
     return ((*(u32*)ptr ^ key) < 1);
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" u32 CPedAttractor_AlwaysTrue(void) __asm__("func_003FE690");
+u32 CPedAttractor_AlwaysTrue(void) {
+    return 1;
+}
+#else
 u32 func_003FE690(void) { return 1; }
+#endif
 
 #ifdef NON_MATCHING
 bool CPedAttractor_IsInQueue(CPedAttractor* self, CPed* pPed) {
@@ -2197,10 +2211,17 @@ bool CPedAttractor_IsInQueue(CPedAttractor* self, CPed* pPed) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe698);
 #endif
 
+#ifdef NON_MATCHING
+s32 CPedAttractor_GetNoOfRegisteredPeds(CPedAttractor* self) {
+    return static_cast<s32>(self->m_waitingQueue.m_end - self->m_waitingQueue.m_begin) +
+           static_cast<s32>(self->m_approachingQueue.m_end - self->m_approachingQueue.m_begin);
+}
+#else
 s32 FUN_003fe6d8(u32 p) {
     return ((*(s32*)(p + 0x18) - *(s32*)(p + 0x14)) >> 2) +
            ((*(s32*)(p + 8) - *(s32*)(p + 4)) >> 2);
 }
+#endif
 
 s32 FUN_003fe700(u32 p) {
     return (*(s32*)(p + 0x18) - *(s32*)(p + 0x14)) >> 2;
