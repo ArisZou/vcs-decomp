@@ -246,15 +246,30 @@ void FUN_00154b68(void* param_1, u32 param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void* AllocAudioScriptObject(s32 size) __asm__("FUN_00154bb0");
+void* AllocAudioScriptObject(s32 size) {
+    (void)size;
+    return FUN_00473108(D_00487AB0);
+}
+#else
 void* FUN_00154bb0(s32 size) {
     return FUN_00473108(D_00487AB0);
 }
+#endif
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_00154BD8);
 
+#ifdef NON_MATCHING
+void FreeAudioScriptObject(void* scriptObject) __asm__("FUN_00154be0");
+void FreeAudioScriptObject(void* scriptObject) {
+    FUN_004731a8(D_00487AB0, scriptObject);
+}
+#else
 void FUN_00154be0(void* param_1) {
     FUN_004731a8(D_00487AB0, param_1);
 }
+#endif
 
 #ifdef NON_MATCHING
 void ResetAudioScriptObject(cAudioScriptObject* scriptObject) __asm__("FUN_00154c08");
@@ -494,6 +509,17 @@ void UpdateClumpEffectEntry(void* rawEntry, void* rawSelection) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00155068);
 #endif
 
+#ifdef NON_MATCHING
+void FrameUpdateCallBackVelocityOnly(void* rawEntry, void* rawSelection) __asm__("FUN_001552f8");
+void FrameUpdateCallBackVelocityOnly(void* rawEntry, void* rawSelection) {
+    CAnimBlendClumpEffectEntry* entry = static_cast<CAnimBlendClumpEffectEntry*>(rawEntry);
+    CAnimBlendSelection* selection = static_cast<CAnimBlendSelection*>(rawSelection);
+    CAnimBlendClumpData* clumpData = reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+    if ((entry->m_nFlags & 8) != 0 && clumpData->m_pVelocity2d != NULL) {
+        FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(entry, selection);
+    }
+}
+#else
 void FUN_001552f8(void* param_1, void* param_2) {
     if ((*(u8*)param_1 & 8) != 0 && *(s32*)(D_00481A68 + 0xc) != 0) {
         FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
@@ -501,6 +527,7 @@ void FUN_001552f8(void* param_1, void* param_2) {
             static_cast<CAnimBlendSelection*>(param_2));
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
