@@ -1355,7 +1355,11 @@ struct LightSet {
 };
 
 void LightSet_SetDirection(LightSet* lightSet, s32 index, const f32* direction) __asm__("FUN_0040f428");
+#ifdef NON_MATCHING
+void LightSet_SetColor(LightSet* lightSet, s32 index, u8 r, u8 g, u8 b) __asm__("FUN_0040f4b8");
+#else
 void FUN_0040f4b8(u8* param_1, s32 param_2, u8 param_3, u8 param_4, u8 param_5);
+#endif
 void LightSet_SetAmbient(LightSet* lightSet, u8 r, u8 g, u8 b) __asm__("FUN_0040f530");
 
 #ifdef NON_MATCHING
@@ -1366,7 +1370,7 @@ LightSet* LightSet_Init(LightSet* lightSet) {
     for (u32 i = 0; i < 4; i++) {
         FUN_0039cd88(0, 0, 0, 0, zeroDir);
         LightSet_SetDirection(lightSet, i, zeroDir);
-        FUN_0040f4b8(reinterpret_cast<u8*>(lightSet), i, 0, 0, 0);
+        LightSet_SetColor(lightSet, i, 0, 0, 0);
     }
     LightSet_SetAmbient(lightSet, 0, 0, 0);
     return lightSet;
@@ -1410,6 +1414,16 @@ void LightSet_SetDirection(LightSet* lightSet, s32 index, const f32* direction) 
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f428);
 #endif
 
+#ifdef NON_MATCHING
+void LightSet_SetColor(LightSet* lightSet, s32 index, u8 r, u8 g, u8 b) {
+    lightSet->color[index][0] = (f32)r;
+    lightSet->color[index][1] = (f32)g;
+    lightSet->color[index][2] = (f32)b;
+    lightSet->color[index][3] = 0.0f;
+    FUN_002f7370(lightSet);
+    lightSet->isDirty = 1;
+}
+#else
 void FUN_0040f4b8(u8* param_1, s32 param_2, u8 param_3, u8 param_4, u8 param_5) {
     u8* p = param_1 + param_2 * 0x10;
     *(f32*)(p + 0x30) = (f32)param_3;
@@ -1419,6 +1433,7 @@ void FUN_0040f4b8(u8* param_1, s32 param_2, u8 param_3, u8 param_4, u8 param_5) 
     FUN_002f7370(param_1);
     *(s32*)(param_1 + 0x90) = 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 void LightSet_SetAmbient(LightSet* lightSet, u8 r, u8 g, u8 b) {
@@ -1434,14 +1449,27 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f530);
 #endif
 
+#ifdef NON_MATCHING
+void LightSet_SetExtraColor(LightSet* lightSet, u8 r, u8 g, u8 b) __asm__("FUN_0040f5a0");
+void LightSet_SetExtraColor(LightSet* lightSet, u8 r, u8 g, u8 b) {
+    lightSet->extraColor[0] = (f32)r;
+    lightSet->extraColor[1] = (f32)g;
+    lightSet->extraColor[2] = (f32)b;
+}
+#else
 void FUN_0040f5a0(u8* param_1, u8 param_2, u8 param_3, u8 param_4) {
     *(f32*)(param_1 + 0x80) = (f32)param_2;
     *(f32*)(param_1 + 0x84) = (f32)param_3;
     *(f32*)(param_1 + 0x88) = (f32)param_4;
 }
+#endif
 
 u32 LightSet_WriteVuPacket(u32 vuAddr, LightSet* lightSet) __asm__("FUN_0040f6c8");
+#ifdef NON_MATCHING
+u32 LightSet_WriteVuPacketIfDirty(u32 vuAddr, LightSet* lightSet) __asm__("FUN_0040f798");
+#else
 u32 FUN_0040f798(u32 param_1, u8* param_2);
+#endif
 
 #ifdef NON_MATCHING
 void LightSet_AttachPipe(u32 vuOffset, void* atomic, s32 useAltPipe) __asm__("FUN_0040f5e0");
@@ -1454,14 +1482,14 @@ void LightSet_AttachPipe(u32 vuOffset, void* atomic, s32 useAltPipe) {
     struct PipeCallbackCtx {
         u32 pad;
         u32 (*writeCb)(u32, LightSet*);
-        u32 (*dirtyCb)(u32, u8*);
+        u32 (*dirtyCb)(u32, LightSet*);
         u32 vuOffset;
         u32 zero;
     } ctx;
     pipeInfo.b = 0xFFFFFFFF;
     pipeInfo.a = 0xFFFFFFFF;
     ctx.writeCb = LightSet_WriteVuPacket;
-    ctx.dirtyCb = FUN_0040f798;
+    ctx.dirtyCb = LightSet_WriteVuPacketIfDirty;
     ctx.pad = 0;
     ctx.zero = 0;
     ctx.vuOffset = vuOffset;
@@ -1517,12 +1545,21 @@ u32 LightSet_WriteVuPacket(u32 vuAddr, LightSet* lightSet) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f6c8);
 #endif
 
+#ifdef NON_MATCHING
+u32 LightSet_WriteVuPacketIfDirty(u32 vuAddr, LightSet* lightSet) {
+    if (lightSet->isDirty != 0) {
+        return LightSet_WriteVuPacket(vuAddr, lightSet);
+    }
+    return 0;
+}
+#else
 u32 FUN_0040f798(u32 param_1, u8* param_2) {
     if (*(s32*)(param_2 + 0x90) != 0) {
         return LightSet_WriteVuPacket(param_1, reinterpret_cast<LightSet*>(param_2));
     }
     return 0;
 }
+#endif
 
 struct PedFormationNode {
     f32 matrix[12];
