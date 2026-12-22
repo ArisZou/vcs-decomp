@@ -309,6 +309,26 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CSprite2d_Draw": ("FUN_003dff20", []),
     "aCoronaSpriteNames": ("D_00487780", []),
     "CCoronas_aCoronas": ("D_00512560", []),
+    # --- Batch 17 ---
+    "CPed_SetFall": ("FUN_002022f0", ["AddPedEvent"]),
+    "CPed_BlendAnimation": ("FUN_00215868", ["BlendPedAnimation"]),
+    "CPed_AddAnimation": ("FUN_00215928", []),
+    "CPed_SetTaskTargetEntity": (
+        "FUN_00218478",
+        ["SetLookTarget", "SetPedSeekEntity", "SetPedTaskTargetEntity", "SetSeekTarget"],
+    ),
+    "CPed_SetVehicleAnim": ("FUN_00219418", ["SetPedCurrentAnimAssoc", "SetPedPrimaryTask"]),
+    "CPed_GetVehicleAnim": ("FUN_00219438", ["GetPedEntryAnimAssoc", "GetPedPrimaryTask"]),
+    "CPed_SetMyVehicle": ("FUN_002195d8", ["SetPedVehicle"]),
+    "CAnimManager_AddAnimation": ("FUN_00224fd0", ["CreateEnterCarTask"]),
+    "CAnimManager_BlendAnimation": ("FUN_00225148", ["CreateEnterCarTaskWithTimeout"]),
+    "CPlayerPed_GetPlayerInfoForThisPlayerPed": ("FUN_00237fb0", []),
+    "RpClumpForAllAtomics": ("FUN_002c01f8", ["ClumpForAllAtomics"]),
+    "RpHAnimHierarchyGetMatrixArray": ("FUN_0024e878", []),
+    "RpHAnimIDGetIndex": ("FUN_0024e880", []),
+    "CPlaceable_SetHeading": ("FUN_003a60c8", []),
+    "CPad_GetAccelerate": ("FUN_002861d0", []),
+    "ParseIntStr": ("FUN_004605f0", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
