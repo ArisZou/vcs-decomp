@@ -271,6 +271,7 @@ extern "C" {
     void FUN_003fee20(u32 p, s32 a1, s32 flag, f32* out);
     f32 FUN_003fee40(u32 p);
     f32 FUN_003fee78(u32 p);
+    f32 CPedAttractor_ComputeDeltaPos(CPedAttractor* self) __asm__("FUN_003fee40");
     f32 CPedAttractor_ComputeDeltaHeading(CPedAttractor* self) __asm__("FUN_003fee78");
     s32 CPedAttractor_GetNoOfRegisteredPeds(CPedAttractor* self) __asm__("FUN_003fe6d8");
     s32 CPedAttractor_ComputeFreeSlot(CPedAttractor* self) __asm__("FUN_003fe700");
@@ -2223,9 +2224,15 @@ s32 FUN_003fe6d8(u32 p) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CPedAttractor_ComputeFreeSlot(CPedAttractor* self) {
+    return static_cast<s32>(self->m_waitingQueue.m_end - self->m_waitingQueue.m_begin);
+}
+#else
 s32 FUN_003fe700(u32 p) {
     return (*(s32*)(p + 0x18) - *(s32*)(p + 0x14)) >> 2;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -2410,16 +2417,32 @@ void CPedShelterAttractor_ComputeAttractHeading(CPedAttractor* self, s32 qid, f3
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fede0);
 #endif
 
+#ifdef NON_MATCHING
+void CPedAttractor_ComputeAttractTime(CPedAttractor* self, s32 qid, s32 flag, f32* out) {
+    (void)qid;
+    *out = (flag != 0) ? self->m_fTimeInApproachingQueue : self->m_fTimeInWaitQueue;
+}
+#else
 void FUN_003fee20(u32 p, s32 a1, s32 flag, f32* out) {
     *out = (flag != 0) ? *(f32*)(p + 0x30) : *(f32*)(p + 0x2c);
 }
+#endif
 
+#ifdef NON_MATCHING
+f32 CPedAttractor_ComputeDeltaPos(CPedAttractor* self) {
+    f32 maxDisp = self->m_fMaxPositionDisplacement;
+    f32 randVal = FUN_004080b8();
+    f32 minDisp = -maxDisp;
+    return minDisp + (maxDisp - minDisp) * randVal;
+}
+#else
 f32 FUN_003fee40(u32 p) {
     f32 v = *(f32*)(p + 0x3c);
     f32 r = FUN_004080b8();
     f32 f = -v;
     return f + (v - f) * r;
 }
+#endif
 
 f32 FUN_003fee78(u32 p) {
     f32 v = *(f32*)(p + 0x40);
