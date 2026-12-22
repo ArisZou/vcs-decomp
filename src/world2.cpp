@@ -550,9 +550,15 @@ extern "C" {
     void FUN_001a6258(f32* col);
     void SetLightsWithTimeOfDayColour(void) __asm__("FUN_001a6310");
     void LightsCreate(void) __asm__("FUN_001a6920");
+#ifdef NON_MATCHING
+    void SetAmbientLightOnly(f32 val) __asm__("FUN_001a6b30");
+    void AddAnExtraDirectionalLight(f32 r, f32 g, f32 b, f32* dir) __asm__("FUN_001a6b80");
+    void RemoveExtraDirectionalLights(void) __asm__("FUN_001a6ce0");
+#else
     void FUN_001a6b30(f32 val);
     void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir);
     void FUN_001a6ce0(void);
+#endif
     void FUN_001a6d28(f32 mult);
     void FUN_001a6df0(void);
     void FUN_001a6ed0(void);
@@ -4592,6 +4598,18 @@ void LightsCreate(void) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6920);
 #endif
 
+#ifdef NON_MATCHING
+void SetAmbientLightOnly(f32 val) {
+    CWorld2Light* ambientLight = World2Light(D_004864D0);
+    CWorld2Light* directLight = World2Light(D_004864D4);
+    RwRGBAReal col;
+    col.red = val;
+    col.green = val;
+    col.blue = val;
+    ambientLight->m_color = col;
+    directLight->m_nFlags = 0;
+}
+#else
 void FUN_001a6b30(f32 val) {
     RwRGBAReal col;
     col.red = val;
@@ -4600,7 +4618,48 @@ void FUN_001a6b30(f32 val) {
     *(RwRGBAReal*)(D_004864D0 + 0x18) = col;
     D_004864D4[2] = 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+void AddAnExtraDirectionalLight(f32 r, f32 g, f32 b, f32* dir) {
+    f32 maxChannel = maxf_ps2(g, r);
+    s32 strength = (s32)maxf_ps2(b, maxChannel);
+    s32 lightIdx = -1;
+    if (D_004864E4 < 3) {
+        lightIdx = D_004864E4;
+    } else {
+        s32 minStrength = strength;
+        for (s32 i = 0; i < 3; i++) {
+            if (D_004E5C10[i] < minStrength) {
+                minStrength = D_004E5C10[i];
+                lightIdx = i;
+            }
+        }
+    }
+    if (lightIdx >= 0) {
+        CWorld2Light* light = World2Light(D_004864D8[lightIdx]);
+        RwRGBAReal col;
+        col.red = r;
+        col.green = g;
+        col.blue = b;
+        light->m_color = col;
+
+        RwFrame* frame = light->m_pFrame;
+        frame->modelling.at.x = -dir[0];
+        frame->modelling.at.y = -dir[1];
+        frame->modelling.at.z = -dir[2];
+        FUN_001b4688(frame);
+
+        light->m_nFlags = 1;
+        D_004E5C10[lightIdx] = strength;
+        s32 nextCount = D_004864E4 + 1;
+        if (nextCount >= 3) {
+            nextCount = 3;
+        }
+        D_004864E4 = nextCount;
+    }
+}
+#else
 __asm__(".balign 8\n");
 void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir) {
     f32 maxc = maxf_ps2(g, r);
@@ -4639,13 +4698,23 @@ void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir) {
         D_004864E4 = next;
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void RemoveExtraDirectionalLights(void) {
+    for (s32 i = 0; i < D_004864E4; i++) {
+        World2Light(D_004864D8[i])->m_nFlags = 0;
+    }
+    D_004864E4 = 0;
+}
+#else
 void FUN_001a6ce0(void) {
     for (s32 i = 0; i < D_004864E4; i++) {
         D_004864D8[i][2] = 0;
     }
     D_004864E4 = 0;
 }
+#endif
 
 void FUN_001a6d28(f32 mult) {
     D_004E5BE8.red = D_004E5BB8.red * mult;
