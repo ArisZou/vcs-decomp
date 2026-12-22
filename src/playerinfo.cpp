@@ -120,6 +120,7 @@ void FUN_00248d48(CPlayerInfo* p, u8* veh);
 // Named external helpers used by CPlayerInfo::Process. The asm labels keep the
 // original retail symbol linkage while giving the C++ code proper names.
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+CVehicle* FindPlayerTrain(void) __asm__("FUN_0024a3e0");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 CEntity* FindPlayerEntity(void) __asm__("FUN_0024a350");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -1235,16 +1236,33 @@ void* FUN_0024a350(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+CVehicle* FindPlayerTrain(void) {
+    CVehicle* vehicle = FindPlayerVehicle();
+    if (vehicle != NULL && vehicle->m_vehType == 3) {
+        return vehicle;
+    }
+    return NULL;
+}
+#else
 void* FUN_0024a3e0(void) {
     if (FUN_0024a2d0() != NULL && *(s32*)((u8*)FUN_0024a2d0() + 0x354) == 3) {
         return FUN_0024a2d0();
     }
     return NULL;
 }
+#endif
 
+#ifdef NON_MATCHING
+CPed* FindPlayerPed(void) {
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    return players[D_004CD128].m_pPed;
+}
+#else
 void* FUN_0024a430(void) {
     return *(void**)(D_004E4910 + (u32)D_004CD128 * 0x190);
 }
+#endif
 
 struct CPlayerInfoSlot {
     u8* ped;
@@ -1252,6 +1270,12 @@ struct CPlayerInfoSlot {
     u8 pad[0x188];
 };
 
+#ifdef NON_MATCHING
+static inline f32 GetHeadingInline(u8* ent) {
+    const CEntity* entity = reinterpret_cast<const CEntity*>(ent);
+    return entity->m_matrix.up.Heading();
+}
+#else
 static inline f32 GetHeadingInline(u8* ent) {
     f32 x = -*(f32*)(ent + 0x10);
     f32 y = *(f32*)(ent + 0x14);
@@ -1260,6 +1284,7 @@ static inline f32 GetHeadingInline(u8* ent) {
     }
     return FUN_0044a648(x, y);
 }
+#endif
 
 void* FUN_0024a458(s32 idx) {
     u8* ent;
