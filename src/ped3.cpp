@@ -4101,6 +4101,18 @@ s32 CPed::FindClearDoorPosition(CVectorPad& pos, CVehicle* veh) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00210e48);
 #endif
 
+#ifdef NON_MATCHING
+void SetPedLeader(CPed* ped, CPed* leader) __asm__("FUN_00211868");
+void SetPedLeader(CPed* ped, CPed* leader) {
+    ped->m_leader = leader;
+    if (leader != NULL) {
+        leader->bIsLeader = true;
+        if (ped->m_leader != NULL) {
+            FUN_0036d480(ped->m_leader, &ped->m_leader);
+        }
+    }
+}
+#else
 void FUN_00211868(u8* ped, u8* driver) {
     *(u8**)(ped + 0x2a4) = driver;
     if (driver != NULL) {
@@ -4110,6 +4122,7 @@ void FUN_00211868(u8* ped, u8* driver) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 bool CPed::CheckJumpCollision(CEntity* ent, const f32* normal) {
@@ -4158,12 +4171,37 @@ bool CPed::CheckJumpCollision(CEntity* ent, const f32* normal) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_002118b0);
 #endif
 
+#ifdef NON_MATCHING
+void ClimbFinishCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00211b58");
+void ClimbFinishCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    FUN_002183c0(reinterpret_cast<u8*>(ped), 1);
+    ped->m_nClimbPhase = CPed::CLIMB_PHASE_DONE;
+    assoc->m_fBlendDelta = -1000.0f;
+}
+#else
 void FUN_00211b58(u8* assoc, u8* ped) {
     FUN_002183c0(ped, 1);
     *(u64*)(ped + 0x1d8) = (*(u64*)(ped + 0x1d8) & ~0x700ULL) | 0x500ULL;
     *(f32*)(assoc + 0x24) = -1000.0f;
 }
+#endif
 
+#ifdef NON_MATCHING
+void ClimbDismountCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00211bb8");
+void ClimbDismountCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    if (ped->m_nPedState != CPed::PED_CLIMB) {
+        ClimbFinishCB(assoc, ped);
+        return;
+    }
+    FUN_002183c0(reinterpret_cast<u8*>(ped), 10);
+    assoc->m_fBlendDelta = -1000.0f;
+    CAnimBlendAssociation* newAssoc =
+        ped->BlendAnimation(1000.0f, ped->m_pRwObject, 0x3c, 0x104);
+    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(ClimbFinishCB), ped);
+    newAssoc->m_fSpeed = 1.0f;
+    ped->m_nClimbPhase = CPed::CLIMB_PHASE_DISMOUNT;
+}
+#else
 void FUN_00211bb8(u8* assoc, u8* ped) {
     if (*(s32*)(ped + 0x8c4) != 0x2c) {
         FUN_00211b58(assoc, ped);
@@ -4176,6 +4214,7 @@ void FUN_00211bb8(u8* assoc, u8* ped) {
     *(f32*)(newAssoc + 0x2c) = 1.0f;
     *(u64*)(ped + 0x1d8) = (*(u64*)(ped + 0x1d8) & ~0x700ULL) | 0x400ULL;
 }
+#endif
 
 void FUN_00211c70(u8* assoc, u8* ped) {
     if (*(s32*)(ped + 0x8c4) != 0x2c) {
