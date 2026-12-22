@@ -277,10 +277,19 @@ u32* FUN_004769a0(void);
 void* FUN_003ac678(s32 size);
 void FUN_003ac6b0(void* ptr);
 void FUN_003ac6d8(void* buf, u32 size);
+#ifdef NON_MATCHING
+void* GetSaveBuffer(void) __asm__("FUN_003ac700");
+bool IsSaveBlockTag(const char* tag) __asm__("FUN_003ac800");
+u32 GetSaveBlockSize(void) __asm__("FUN_003ac838");
+#else
 void* FUN_003ac700(void);
-void WriteSaveDataBlock(const char* tag, const void* data, s32 size) __asm__("FUN_003ac710");
 bool FUN_003ac800(const char* tag);
 u32 FUN_003ac838(void);
+#define GetSaveBuffer FUN_003ac700
+#define IsSaveBlockTag FUN_003ac800
+#define GetSaveBlockSize FUN_003ac838
+#endif
+void WriteSaveDataBlock(const char* tag, const void* data, s32 size) __asm__("FUN_003ac710");
 void* FUN_003ac848(void);
 bool ReadSaveDataBlockChecked(void* dst, u32 maxSize) __asm__("FUN_003ac858");
 void FUN_003ac8c0(void* dst, u32 maxSize);
@@ -354,9 +363,15 @@ void FUN_003ac6d8(void* buf, u32 size) {
 
 #endif
 
+#ifdef NON_MATCHING
+void* GetSaveBuffer(void) {
+    return D_00489EF0;
+}
+#else
 void* FUN_003ac700(void) {
     return D_00489EF0;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -383,16 +398,28 @@ void WriteSaveDataBlock(const char* tag, const void* data, s32 size) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac710);
 #endif
 
+#ifdef NON_MATCHING
+bool IsSaveBlockTag(const char* tag) {
+    return FUN_0045d980(D_00489EF8, tag, 4) == 0;
+}
+#else
 bool FUN_003ac800(const char* tag) {
     return FUN_0045d980(D_00489EF8, tag, 4) == 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/save", func_003AC830);
 
+#ifdef NON_MATCHING
+u32 GetSaveBlockSize(void) {
+    return reinterpret_cast<CSaveDataBlockHeader*>(D_00489EF8)->size;
+}
+#else
 u32 FUN_003ac838(void) {
     return *(u32*)(D_00489EF8 + 4);
 }
+#endif
 
 void* FUN_003ac848(void) {
     return D_00489EF8 + 8;
@@ -434,8 +461,8 @@ __asm__(".balign 8\n");
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003ac960(void) {
-    if (FUN_003ac700() != NULL) {
-        FUN_003ac6b0(FUN_003ac700());
+    if (GetSaveBuffer() != NULL) {
+        FUN_003ac6b0(GetSaveBuffer());
         D_00489EF0 = NULL;
         D_00489EF4 = NULL;
         D_00489EF8 = NULL;
@@ -884,10 +911,10 @@ s32 SaveGameToSlot(s32 slot) {
     WriteSaveDataBlock(D_004BC440, tmpBuf, pedTypeSize);
 
     checksum = 0;
-    FUN_00275b70(&D_00510480, slot, FUN_003ac700(), FUN_003ae810(0x17FFC));
+    FUN_00275b70(&D_00510480, slot, GetSaveBuffer(), FUN_003ae810(0x17FFC));
     if (D_005104D4 == 0x1B) {
-        u8* p = (u8*)FUN_003ac700();
-        u8* base = (u8*)FUN_003ac700();
+        u8* p = (u8*)GetSaveBuffer();
+        u8* base = (u8*)GetSaveBuffer();
         s32 size = (s32)FUN_003ae810(0x17FFC);
         while (p - base < size) {
             checksum += *p++;
@@ -930,42 +957,42 @@ s32 LoadSavedGame(void) {
         FUN_003cc030(0x18000);
         void* buf = FUN_002bc730(D_0051F420, 0x18000);
         FUN_003ac6d8(buf, 0x18000);
-        FUN_002759e8(&D_00510480, fd, FUN_003ac700(), 0x18000);
+        FUN_002759e8(&D_00510480, fd, GetSaveBuffer(), 0x18000);
         if (D_005104D4 == 0x1B) {
             FUN_003ad460(reinterpret_cast<u32*>(&simpleVars.m_Date));
-            if (FUN_003ac800(D_004BC418)) {
+            if (IsSaveBlockTag(D_004BC418)) {
                 FUN_003ac8c0(&simpleVars, sizeof(simpleVars));
-                if (FUN_003ac800(D_004BC420)) {
+                if (IsSaveBlockTag(D_004BC420)) {
                     void* p = FUN_003ac848();
-                    u32 sz = FUN_003ac838();
+                    u32 sz = GetSaveBlockSize();
                     if (FUN_0025a348(p, sz) != 0) {
                         FUN_003ac930();
                         LoadSimpleVars(&simpleVars);
-                        if (FUN_003ac800(D_004BC428)) {
+                        if (IsSaveBlockTag(D_004BC428)) {
                             p = FUN_003ac848();
-                            sz = FUN_003ac838();
+                            sz = GetSaveBlockSize();
                             FUN_0025e2e8(p, sz);
                             FUN_003ac930();
                             FUN_00181b78();
                             FUN_00133398();
-                            if (FUN_003ac800(D_004BC448)) {
+                            if (IsSaveBlockTag(D_004BC448)) {
                                 u32 idx = D_004CD128;
                                 p = FUN_003ac848();
-                                sz = FUN_003ac838();
+                                sz = GetSaveBlockSize();
                                 FUN_002493b0(D_004E4910 + idx * 100, p, sz);
                                 FUN_003ac930();
-                                if (FUN_003ac800(D_004BC450)) {
+                                if (IsSaveBlockTag(D_004BC450)) {
                                     p = FUN_003ac848();
-                                    sz = FUN_003ac838();
+                                    sz = GetSaveBlockSize();
                                     FUN_0028fab8(p, sz);
                                     FUN_003ac930();
-                                    if (FUN_003ac800(D_004BC458)) {
+                                    if (IsSaveBlockTag(D_004BC458)) {
                                         if (D_0048F548 == 0) {
                                             FUN_00471a48();
                                         }
                                         u32 mgr = D_0048F548;
                                         p = FUN_003ac848();
-                                        sz = FUN_003ac838();
+                                        sz = GetSaveBlockSize();
                                         FUN_00118288(mgr, p, sz);
                                         FUN_003ac930();
                                         FUN_003cb800();
@@ -1118,9 +1145,9 @@ s32 PopulateSlotSaveDate(s32 slot) {
             FUN_003cc030(0x10C);
             void* buf = FUN_002bc730(D_0051F420, 0x10C);
             FUN_003ac6d8(buf, 0x10C);
-            FUN_002759e8(&D_00510480, fd, FUN_003ac700(), 0x10C);
+            FUN_002759e8(&D_00510480, fd, GetSaveBuffer(), 0x10C);
             if (D_005104D4 == 0x1B) {
-                FUN_003ac800(D_004BC418);
+                IsSaveBlockTag(D_004BC418);
                 if (ReadSaveDataBlockChecked(&simpleVars, sizeof(simpleVars))) {
                     CDate* slotDate = reinterpret_cast<CDate*>(
                         D_00510940 + D_00510514 * 0x4C0 + slot * 0x18);
