@@ -177,6 +177,21 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CPlaceable_SetPosn": ("FUN_00472688", []),
     "CStreaming_HasModelLoaded": ("FUN_003cba78", []),
     "CStreaming_LoadAllRequestedModels": ("FUN_003cba50", []),
+    # --- Batch 9 ---
+    "StrLen": ("FUN_0045d680", []),
+    "StrCpy": ("FUN_0045d568", []),
+    "StrCmp": ("FUN_0045d41c", []),
+    "MemCpy": ("FUN_0045ce10", []),
+    "CTxdStore_FindTxdSlot": ("FUN_003a5830", []),
+    "CTxdStore_PushCurrentTxd": ("FUN_003a5b40", []),
+    "CTxdStore_SetCurrentTxd": ("FUN_003a5ad8", []),
+    "CTxdStore_PopCurrentTxd": ("FUN_003a5b68", []),
+    "Font_Reset": ("FUN_003f3c30", []),
+    "Font_SetScale": ("FUN_003f40b0", []),
+    "CSprite_CalcScreenCoors": ("FUN_0039fc48", []),
+    "CSprite2d_DrawRect": ("FUN_003e0b10", []),
+    "CSprite2d_ctor": ("FUN_003dfb58", []),
+    "TheCamera_m_WideScreenOn": ("D_006F4D14", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
