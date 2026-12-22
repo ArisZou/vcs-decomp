@@ -235,10 +235,19 @@ s32 CPopulation_ChoosePolicePedOccupation(void) __asm__("FUN_002b3590");
 s32 FUN_002b3590(void);
 #endif
 s32 CPopulation_ChooseCivilianOccupation(s32 group) __asm__("FUN_002b35b0");
+#ifdef NON_MATCHING
+s32 CPopulation_ChooseNextCivilianOccupation(s32 group) __asm__("FUN_002b36c0");
+#else
 s32 FUN_002b36c0(s32 group);
+#endif
 void CPopulation_ChooseCivilianCoupleOccupations(s32 group, s32* man, s32* woman) __asm__("FUN_002b37c8");
+#ifdef NON_MATCHING
+s32 CPopulation_IsValidCoupleMan(s32 model) __asm__("FUN_002b3a08");
+s32 CPopulation_IsValidCoupleWoman(s32 model) __asm__("FUN_002b3ad8");
+#else
 s32 FUN_002b3a08(s32 model);
 s32 FUN_002b3ad8(s32 model);
+#endif
 s32 FUN_002b3b90(s32 pedType);
 s32 CPopulation_IsSkateable(const CVector* pos) __asm__("FUN_002b3ba0");
 s32 FUN_002b3c60(u8 surfaceType);
@@ -1384,6 +1393,32 @@ s32 CPopulation_ChooseCivilianOccupation(s32 group) {
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b35b0);
 #endif
 
+#ifdef NON_MATCHING
+s32 CPopulation_ChooseNextCivilianOccupation(s32 group) {
+    if (D_004CD144 > 0.1f) {
+        s32 tries = 0;
+        s32 model;
+        do {
+            D_0051CFC0++;
+            if (D_0051CFC0 >= 16) {
+                D_0051CFC0 = 0;
+            }
+            tries++;
+            model = D_00488014Groups[group].m_nModels[D_0051CFC0];
+            if (!FUN_002b4588(model)) {
+                return model;
+            }
+        } while (tries < 16);
+        return model;
+    } else {
+        D_0051CFC0++;
+        if (D_0051CFC0 >= 16) {
+            D_0051CFC0 = 0;
+        }
+        return D_00488014Groups[group].m_nModels[D_0051CFC0];
+    }
+}
+#else
 s32 FUN_002b36c0(s32 group) {
     if (D_004CD144 > 0.1f) {
         s32 tries = 0;
@@ -1408,6 +1443,7 @@ s32 FUN_002b36c0(s32 group) {
         return ((s32(*)[16])D_00488014)[group][D_0051CFC0];
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1418,7 +1454,7 @@ void CPopulation_ChooseCivilianCoupleOccupations(s32 group, s32* man, s32* woman
     while (*man < 0 && tries < 8) {
         s32 model = D_00488014Groups[group].m_nModels[(s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32)];
         if (*man == -1) {
-            if (FUN_002b3a08(model)) {
+            if (CPopulation_IsValidCoupleMan(model)) {
                 CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
                 if (modelInfo->m_pedType == 4) {
                     *man = model;
@@ -1430,7 +1466,7 @@ void CPopulation_ChooseCivilianCoupleOccupations(s32 group, s32* man, s32* woman
     if (*man != -1) {
         for (s32 i = 0; i < 16; i++) {
             s32 model = D_00488014Groups[group].m_nModels[i];
-            if (FUN_002b3ad8(model)) {
+            if (CPopulation_IsValidCoupleWoman(model)) {
                 CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
                 if (modelInfo->m_pedType == 5) {
                     CPedModelInfo* manModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(*man));
@@ -1451,6 +1487,32 @@ void CPopulation_ChooseCivilianCoupleOccupations(s32 group, s32* man, s32* woman
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b37c8);
 #endif
 
+#ifdef NON_MATCHING
+s32 CPopulation_IsValidCoupleMan(s32 model) {
+    if ((model >= 0x11 && model <= 0x15) ||
+        model == 0x1f || model == 0x20 || model == 0x23 || model == 0x24 ||
+        model == 0x27 || model == 0x28 || model == 0x2b || model == 0x2c ||
+        model == 0x2d || model == 0x2f || model == 0x30 || model == 0x31 ||
+        model == 0x32 || model == 0x33 || model == 0x37 || model == 0x39 ||
+        model == 0x3b || model == 0x3c || model == 0x3e || model == 0x40 ||
+        model == 0x41 || model == 0x46) {
+        return 1;
+    }
+    return 0;
+}
+
+s32 CPopulation_IsValidCoupleWoman(s32 model) {
+    if ((model >= 0x18 && model <= 0x1e) ||
+        model == 0x21 || model == 0x22 || model == 0x25 || model == 0x26 ||
+        model == 0x29 || model == 0x2a || model == 0x2e || model == 0x34 ||
+        model == 0x35 || model == 0x36 || model == 0x38 || model == 0x3a ||
+        model == 0x3d || model == 0x3f || model == 0x42 || model == 0x43 ||
+        model == 0x44 || model == 0x45 || model == 0x47) {
+        return 1;
+    }
+    return 0;
+}
+#else
 s32 FUN_002b3a08(s32 model) {
     if ((model >= 0x11 && model <= 0x15) ||
         model == 0x1f || model == 0x20 || model == 0x23 || model == 0x24 ||
@@ -1475,6 +1537,7 @@ s32 FUN_002b3ad8(s32 model) {
     }
     return 0;
 }
+#endif
 
 s32 FUN_002b3b90(s32 pedType) {
     return pedType == 0xB;
@@ -1588,7 +1651,7 @@ CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) {
                     }
                 }
                 tries--;
-                model = FUN_002b36c0(zoneInfo.pedGroup);
+                model = CPopulation_ChooseNextCivilianOccupation(zoneInfo.pedGroup);
             }
             if (tries == -1) {
                 model = 0xE;
