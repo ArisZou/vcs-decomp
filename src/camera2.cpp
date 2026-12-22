@@ -6,6 +6,7 @@
 #include "CPlayerInfo.h"
 #include "CPool.h"
 #include "CCamera.h"
+#include "CHud.h"
 #include "CModelInfo.h"
 #include "CCollision.h"
 #include "CWorld.h"
@@ -164,6 +165,7 @@ extern f32 D_00489158;
 extern s32 D_0048915C;
 extern u16* D_0048A040;
 extern u8* D_0048F374;
+extern CHud* TheHud __asm__("D_0048F374");
 extern f32 D_004B9288[];
 extern f32 D_004B92A0[];
 extern f32 D_004B92B8[];
@@ -885,12 +887,12 @@ void CCamera::SetNewPlayerWeaponMode(s16 mode) {
             Cams[ActiveCam].Mode != CCam::MODE_FIXED &&
             (mode == CCam::MODE_SNIPER || mode == CCam::MODE_ROCKETLAUNCHER ||
              mode == CCam::MODE_CAMERA || mode == 0x2F || mode == CCam::MODE_M16_1STPERSON)) {
-            void* playerPed = FUN_0024a430();
-            if (playerPed == NULL || (*(u64*)((u8*)FUN_0024a430() + 0xCC8) & 0x20000000000000ULL) == 0) {
-                if (D_0048F374 == NULL) {
+            CPed* player = FindPlayerPed();
+            if (player == NULL || !player->m_bForceFreeAim) {
+                if (TheHud == NULL) {
                     FUN_00470cf8();
                 }
-                *(u32*)(D_0048F374 + 0x2C24) = 2;
+                TheHud->m_nUnk2C24 = 2;
             }
         }
     }
