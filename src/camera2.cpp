@@ -4423,23 +4423,50 @@ void FUN_00387020(void) {
     InitCameraSystem(1, 0xFFFF);
 }
 
+s32 ScriptSetTableEntryPair12(CRunningScript* script) __asm__("FUN_00387040");
+#ifdef NON_MATCHING
+s32 ScriptSetTableEntryPair12(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_003659d0(static_cast<s16>(D_0050DEF8[0]), D_0050DEF8[1], D_0050DEF8[2]);
+    return 0;
+}
+#else
 s32 FUN_00387040(u8* L) {
     FUN_00254b90(L, L + 0x10, 3, D_0050DEF8);
     FUN_003659d0((s16)D_0050DEF8[0], D_0050DEF8[1], D_0050DEF8[2]);
     return 0;
 }
+#endif
 
+s32 ScriptSetTableEntryField0(CRunningScript* script) __asm__("FUN_00387090");
+#ifdef NON_MATCHING
+s32 ScriptSetTableEntryField0(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 2, D_0050DEF8);
+    FUN_003659a8(static_cast<s16>(D_0050DEF8[0]), D_0050DEF8[1]);
+    return 0;
+}
+#else
 s32 FUN_00387090(u8* L) {
     FUN_00254b90(L, L + 0x10, 2, D_0050DEF8);
     FUN_003659a8((s16)D_0050DEF8[0], D_0050DEF8[1]);
     return 0;
 }
+#endif
 
+s32 ScriptSetTableEntryPair45(CRunningScript* script) __asm__("FUN_003870e0");
+#ifdef NON_MATCHING
+s32 ScriptSetTableEntryPair45(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_003659f8(static_cast<s16>(D_0050DEF8[0]), D_0050DEF8[1], D_0050DEF8[2]);
+    return 0;
+}
+#else
 s32 FUN_003870e0(u8* L) {
     FUN_00254b90(L, L + 0x10, 3, D_0050DEF8);
     FUN_003659f8((s16)D_0050DEF8[0], D_0050DEF8[1], D_0050DEF8[2]);
     return 0;
 }
+#endif
 
 s32 FUN_00387130(u8* L) {
     FUN_00254b90(L, L + 0x10, 2, D_0050DEF8);
