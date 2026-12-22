@@ -298,6 +298,7 @@ void* AllocMemory(s32) __asm__("FUN_002bd148");
 u8*   FUN_0024b3a0(void*, void*, u8, f32, f32);
 s32   FUN_00410ab0(void*);
 u8*   FUN_0042baa8(void*, s32);
+ScriptHandle* GetScriptHandle(void*, s32) __asm__("FUN_0042baa8");
 u32   FUN_002af270(void*);
 void  FUN_002fa898(void*, s32, s32, s32);
 void  FUN_00109e68(void*);
@@ -319,6 +320,7 @@ void  FUN_00109e80(void*, f32);
 void  FUN_002e08c0(void*, f32);
 f32   FUN_002e0928(void*);
 extern u8* D_006EDF34;
+extern NetworkSessionInfo* gNetworkSession __asm__("D_006EDF34");
 extern u8  D_006EE240;
 extern u8  D_006EE250;
 extern u8  D_006EE260;
@@ -378,6 +380,7 @@ void FUN_00440ac8(s32, s32);
 void FrontendCustomWidget_EnsureSource(FrontendCustomWidget*, s32) __asm__("FUN_00440ac8");
 void FrontendCustomWidget_HandleBack(FrontendCustomWidget* self, s32 bForce) __asm__("FUN_00440af8");
 void FUN_00440dd0(u8*);
+void FrontendCustomWidget_ResetSoundTimer(FrontendCustomWidget* self) __asm__("FUN_00440dd0");
 s32 FUN_00442ec8(void*);
 s32 FUN_00442f10(void);
 void FUN_00443078(u32, u32);
@@ -434,7 +437,7 @@ void  FUN_0024c338(void*, s32);
 void  FUN_003289d0(void*, u32, void*, s32);
 void  FUN_0045f180(const char*);
 void  FUN_003028b8(void*, void*, s32);
-void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
+CPed* CVehicle_GetPassenger(CVehicle*, s32) __asm__("FUN_003f3968");
 f32*  FUN_0024bec0(void*);
 void  FUN_0024bda8(void*, f32, f32, f32);
 void* FUN_0024bf90(void*);
@@ -1558,10 +1561,18 @@ void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440d20);
 #endif
 
+#ifdef NON_MATCHING
+void FrontendCustomWidget_ResetSoundTimer(FrontendCustomWidget* self) __asm__("FUN_00440dd0");
+void FrontendCustomWidget_ResetSoundTimer(FrontendCustomWidget* self) {
+    FUN_002fa8c8(DMAudio);
+    self->m_nTimer130 = 0x14;
+}
+#else
 void FUN_00440dd0(u8* param_1) {
     FUN_002fa8c8(DMAudio);
     *(u32*)(param_1 + 0x130) = 0x14;
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -1874,9 +1885,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004416b8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 LuaSendHandleIntMessage(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = GetScriptHandle(luaState, 1);
     FUN_00109a20(luaState, 2);
-    s32 value = (s32)FUN_00109b90(luaState, 2);
+    s32 value = static_cast<s32>(FUN_00109b90(luaState, 2));
     if (handle != NULL) {
         ScriptMessageInt msg;
         ScriptMessageExtra extra;
@@ -1885,7 +1896,7 @@ s32 LuaSendHandleIntMessage(void* luaState) {
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
         msg.m_nValue = value;
-        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+        if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
             FUN_00328a20(&msg, handle->m_nIndex03, &extra, 1);
         }
@@ -2020,15 +2031,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ac0);
 #ifdef NON_MATCHING
 s32 Lua_EjectVehicleOccupants(void* luaState) __asm__("FUN_00441bc8");
 s32 Lua_EjectVehicleOccupants(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = GetScriptHandle(luaState, 1);
     if (handle != NULL) {
-        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
-            CVehicle* veh = (CVehicle*)handle->m_pPhysical80;
+        if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
+            CVehicle* veh = static_cast<CVehicle*>(handle->m_pPhysical80);
             if (veh->m_pDriver != NULL) {
                 FUN_003028b8(veh->m_pDriver, veh, 0);
             }
-            for (s32 i = 0; i < (s32)veh->m_nMaxPassengers; i++) {
-                void* passenger = CVehicle_GetPassenger(veh, i);
+            for (s32 i = 0; i < static_cast<s32>(veh->m_nMaxPassengers); i++) {
+                CPed* passenger = CVehicle_GetPassenger(veh, i);
                 if (passenger != NULL) {
                     passenger = CVehicle_GetPassenger(veh, i);
                     FUN_003028b8(passenger, veh, 0);
@@ -2051,7 +2062,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441bc8);
 #ifdef NON_MATCHING
 s32 Lua_SendVehicleBoolMessage(void* luaState) __asm__("FUN_00441ca8");
 s32 Lua_SendVehicleBoolMessage(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = GetScriptHandle(luaState, 1);
     if (FUN_00109970(luaState, 2) != 1 || handle == NULL) {
         return 0;
     }
@@ -2062,7 +2073,7 @@ s32 Lua_SendVehicleBoolMessage(void* luaState) {
     msg.m_nIndex = handle->m_nIndex03;
     msg.m_nId = handle->m_nId08;
     msg.m_nValue = (FUN_00109be8(luaState, 2) != 0);
-    if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+    if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
         extra.m_nValue = 0;
         FUN_003289b8(&msg, handle->m_nIndex03, &extra, 1);
     }
@@ -2076,7 +2087,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ca8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 Lua_SendVehicleIntMessage(void* luaState) __asm__("FUN_00441d68");
 s32 Lua_SendVehicleIntMessage(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = GetScriptHandle(luaState, 1);
     if (FUN_00109a20(luaState, -1) == 0 || handle == NULL) {
         return 0;
     }
@@ -2086,8 +2097,8 @@ s32 Lua_SendVehicleIntMessage(void* luaState) {
     msg.m_nType = D_006EE248;
     msg.m_nIndex = handle->m_nIndex03;
     msg.m_nId = handle->m_nId08;
-    msg.m_nValue = (s32)FUN_00109b90(luaState, -1);
-    if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+    msg.m_nValue = static_cast<s32>(FUN_00109b90(luaState, -1));
+    if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
         extra.m_nValue = 0;
         FUN_003289c0(&msg, handle->m_nIndex03, &extra, 1);
     }
@@ -2098,9 +2109,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441d68);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00441e20(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
-    if (FUN_00109970(param_1, -1) != 1 || handle == NULL) {
+s32 Lua_SendVehicleBoolMessageFromStack(void* luaState) __asm__("FUN_00441e20");
+s32 Lua_SendVehicleBoolMessageFromStack(void* luaState) {
+    ScriptHandle* handle = GetScriptHandle(luaState, 1);
+    if (FUN_00109970(luaState, -1) != 1 || handle == NULL) {
         return 0;
     }
     ScriptMessageInt msg;
@@ -2109,8 +2121,8 @@ s32 FUN_00441e20(void* param_1) {
     msg.m_nType = D_006EE260;
     msg.m_nIndex = handle->m_nIndex03;
     msg.m_nId = handle->m_nId08;
-    msg.m_nValue = (FUN_00109be8(param_1, -1) != 0);
-    if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+    msg.m_nValue = (FUN_00109be8(luaState, -1) != 0);
+    if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
         extra.m_nValue = 0;
         FUN_003289d8(&msg, handle->m_nIndex03, &extra, 1);
     }
