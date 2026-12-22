@@ -606,8 +606,8 @@ extern "C" {
     void FUN_00472d60(void* head, void* node);
     void* FUN_00472d80(void* list, CColModel* const* item);
     void FUN_00472de0(void* list, void* node);
-    void FUN_002f4d30(void);
-    void FUN_002f4960(void);
+    void CTimer_Stop(void) __asm__("FUN_002f4d30");
+    void CTimer_Update(void) __asm__("FUN_002f4960");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void* FUN_002f4ea8(void);
     void FUN_00128d38(s32 arg0, s32 arg1);
@@ -981,9 +981,9 @@ extern "C" {
 #endif
 
     s32 FUN_0012bfc0(void) {
-        FUN_002f4d30();
+        CTimer_Stop();
         CStreaming_LoadAllRequestedModels(0);
-        FUN_002f4960();
+        CTimer_Update();
         return 0;
     }
 

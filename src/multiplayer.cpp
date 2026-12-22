@@ -438,14 +438,14 @@ void FUN_003bb3d8(void*, s32);
 void FUN_003bb4e0(void*, s32);
 void SetPedObjective(void*, s32, ...) __asm__("FUN_003bb670");
 void FUN_003bc778(void*);
-void FUN_003f3718(void*, s32);
+void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
 void FUN_001a7660(u8*, u8*);
 void FUN_001a7728(u8*);
 void FUN_001aa8a0(s32, void*, void*);
 void FUN_001ce8e0(void*, s32);
 void FUN_001ee918(void*, s32);
 void FUN_001eec70(void*);
-void FUN_00200238(void*, s32);
+void CPed_SetCurrentWeapon(void*, s32) __asm__("FUN_00200238");
 void FUN_00218478(void*, void*);
 s32 FUN_002af0f8(s32);
 s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
@@ -690,7 +690,7 @@ void DrawScreenOverlayBorder(u32 color) __asm__("FUN_0032cd60");
 
 // Declarations for FUN_00324fc8 helpers
 void FUN_001f4bf0(CPed*);
-void FUN_001f0d68(CPed*, CPed*, s32, s32, s32);
+void CPed_SetLookFlag(CPed*, CPed*, s32, s32, s32) __asm__("FUN_001f0d68");
 void CPed_ResetPedState(CPed*) __asm__("FUN_00201ef0");
 void FUN_00203a70(CPed*, s32);
 s32 FUN_00204c40(CPed*);
@@ -2658,7 +2658,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
         case 3:
             FUN_001eeca0(ped, 9);
             FUN_001ffe68(ped, 0x19, 1000);
-            FUN_00200238(ped, 0x19);
+            CPed_SetCurrentWeapon(ped, 0x19);
             ped->m_nWeaponSkill = 800;
             ped->m_fArmour = 50.0f;
             ped->m_nWeaponAccuracy = 0x55;
@@ -2666,7 +2666,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
         case 4:
             FUN_001eeca0(ped, 0x0B);
             FUN_001ffe68(ped, 0x1B, 1000);
-            FUN_00200238(ped, 0x1B);
+            CPed_SetCurrentWeapon(ped, 0x1B);
             ped->m_nWeaponSkill = 800;
             ped->m_fArmour = 100.0f;
             ped->m_nWeaponAccuracy = 100;
@@ -2680,7 +2680,7 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             FUN_001ffe68(ped, 0x19, 1000);
             secondaryWeapon = 0x19;
         init_secondary_weapon:
-            FUN_00200238(ped, secondaryWeapon);
+            CPed_SetCurrentWeapon(ped, secondaryWeapon);
             ped->m_nWeaponSkill = 0x4B0;
             ped->m_fArmour = 100.0f;
             ped->m_nWeaponAccuracy = 0x5F;
@@ -2885,7 +2885,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                             CPed_Say(player, SOUND_PED_PLAYER_FARFROMCOPS);
                             if (player->m_nPedState != PED_ATTACK &&
                                 player->m_nPedState != PED_AIM_GUN) {
-                                FUN_001f0d68(player, ped, 0, 0, 0);
+                                CPed_SetLookFlag(player, ped, 0, 0, 0);
                                 FUN_00203a70(player, 1000);
                             }
                         }
@@ -2945,7 +2945,7 @@ void CCopPed_ProcessControl(CPed* ped) {
     } else if (state == PED_SEEK_POS) {
         if (reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_ARRESTED) {
             CPed_ResetPedState(ped);
-            FUN_001f0d68(ped, players[PlayerInFocus].m_pPed, 0, 0, 0);
+            CPed_SetLookFlag(ped, players[PlayerInFocus].m_pPed, 0, 0, 0);
             FUN_00203a70(ped, 1000);
             FUN_003bc8f8(ped);
         } else {
@@ -3276,7 +3276,7 @@ void CCopPed_CopAI(CPed* ped) {
         FUN_00328200(ped);
         CWeaponInfo* weaponInfo = GetWeaponInfoForType(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
         f32 weaponRange = weaponInfo->m_fRange;
-        FUN_001f0d68(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
+        CPed_SetLookFlag(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
         FUN_00203e30(ped);
         if (ped->bIsDucking) {
             if (!ped->bCrouchWhenShooting ||
@@ -3408,7 +3408,7 @@ void CCopPed_CopAI(CPed* ped) {
                 }
 
                 if (dirX * vx + dirY * vy > 0.8f) {
-                    FUN_001f0d68(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
+                    CPed_SetLookFlag(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
                     SetMoveState(ped, PEDMOVE_STILL);
                     if (FUN_00203e30(ped) != 0) {
                         FUN_001d0970(ped, reinterpret_cast<CPed*>(FindPlayerVehicle()));
@@ -3468,15 +3468,15 @@ void CCopPed_CopAI(CPed* ped) {
 
     s32 weaponType = ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType;
     if (wantedLevel > 1 && weaponType == WEAPONTYPE_UNARMED) {
-        FUN_00200238(ped, WEAPONTYPE_COLT45);
+        CPed_SetCurrentWeapon(ped, WEAPONTYPE_COLT45);
     } else if (wantedLevel == 1 && weaponType == WEAPONTYPE_UNARMED) {
         CPed* local = reinterpret_cast<CPed*>(FindPlayerPed());
         if (local->m_pCurrentPhysSurface == NULL) {
             s32 slot = FUN_00200148(ped, WEAPONTYPE_NIGHTSTICK);
             if (slot < 0) {
-                FUN_00200238(ped, WEAPONTYPE_UNARMED);
+                CPed_SetCurrentWeapon(ped, WEAPONTYPE_UNARMED);
             } else {
-                FUN_00200238(ped, WEAPONTYPE_NIGHTSTICK);
+                CPed_SetCurrentWeapon(ped, WEAPONTYPE_NIGHTSTICK);
             }
         }
     }
@@ -3758,21 +3758,21 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     ped->m_prevObjective = 0;
     ped->m_nPedFlags0 &= ~8ULL;
     FUN_00218478(ped, target);
-    FUN_00200238(ped, 0x13);
+    CPed_SetCurrentWeapon(ped, 0x13);
 
     if (hadVehicle) {
         CVehicle* veh = target->m_pMyVehicle;
         if (veh != NULL) {
             veh->m_nUnk232 = 0;
             veh->m_nGettingInDoorFlags = 0;
-            FUN_003f3718(veh, 1);
+            CVehicle_SetHandbrake(veh, 1);
             veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0xD0ULL;
         }
     }
 
     s32 slot = ped->m_nActiveWeaponSlot;
     if (ped->m_Weapons[slot].m_eWeaponType == 0) {
-        FUN_00200238(ped, 0x13);
+        CPed_SetCurrentWeapon(ped, 0x13);
     }
 }
 #else
@@ -4076,16 +4076,16 @@ void CCopPed_SelectWeapon(CPed* ped) {
     switch (ped->m_nCopType) {
         case 0:
         case 6:
-            FUN_00200238(ped, 0x13);
+            CPed_SetCurrentWeapon(ped, 0x13);
             break;
         case 2:
         case 3:
         case 5:
-            FUN_00200238(ped, 0x19);
+            CPed_SetCurrentWeapon(ped, 0x19);
             break;
         case 1:
         case 4:
-            FUN_00200238(ped, 0x1B);
+            CPed_SetCurrentWeapon(ped, 0x1B);
             break;
     }
 }

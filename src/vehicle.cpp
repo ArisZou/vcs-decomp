@@ -156,7 +156,7 @@ extern "C" {
     s32 FUN_002b8ed0(CMatrix* a, CColModel* b, CEntity* ent, CColModel* col, void* out, s32 c, s32 d);
     u8 FUN_001fbbf0(void* ped, f32* dir);
     void CPed_InflictDamage(f32 dmg, void* ped, void* src, s32 type, s32 a, u8 b, s32 c) __asm__("FUN_001d7940");
-    s32 FUN_003c4318(void* ent);
+    s32 CEntity_GetIsOnScreen(void* ent) __asm__("FUN_003c4318");
     void CParticle_AddParticle(f32 a, s32 b, f32* c, f32* d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
     void FUN_0034ac70(void* phys, void* col, f32* out);
     void FUN_002fa7e0(f32 a, f32 b, void* mgr, void* v1, void* v2, s32 c, s32 d);
@@ -3111,7 +3111,7 @@ s32 CVehicle::BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubl
                             if (D_00489f80 != 0) {
                                 f32 vel[3] = { dir[0] * 0.01f, dir[1] * 0.01f, 0.01f };
                                 f32 pos[3] = { entF[0xc], entF[0xd], entF[0xe] };
-                                if (FUN_003c4318(entity) != 0) {
+                                if (CEntity_GetIsOnScreen(entity) != 0) {
                                     for (s32 i = 0; i < 16; i++) {
                                         CParticle_AddParticle(0.0f, 7, pos, vel, 0, 0, 0, 0, 0);
                                     }

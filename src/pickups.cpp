@@ -238,7 +238,7 @@ extern "C" {
     void FormatString(void* dst, void* fmt, ...) __asm__("FUN_0045f378");
     void CPed_Say(void* ped, s32 arg) __asm__("FUN_00174a90");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
-    void FUN_0040e1d0(f32, f32, f32, f32, s32, CVectorPad*, CVectorPad*, s32, s32);
+    void CPointLights_AddLight(f32, f32, f32, f32, s32, CVectorPad*, CVectorPad*, s32, s32) __asm__("FUN_0040e1d0");
     s32 CSprite_CalcScreenCoors(CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 arg5) __asm__("FUN_0039fc48");
     void FUN_001a7660(void* src, void* dst);
     void Font_SetStyle(s32 arg) __asm__("FUN_003f4000");
@@ -1174,7 +1174,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
             lightDir.y = 0.0f;
             lightDir.z = 0.0f;
             u8 random = (u8)GetRandomNumber();
-            FUN_0040e1d0((f32)(random & 0xF) * 0.1f + 3.0f,
+            CPointLights_AddLight((f32)(random & 0xF) * 0.1f + 3.0f,
                          (f32)col.r * 0.00390625f,
                          (f32)col.g * 0.00390625f,
                          (f32)col.b * 0.00390625f,

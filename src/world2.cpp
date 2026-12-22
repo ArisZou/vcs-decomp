@@ -241,7 +241,7 @@ extern "C" {
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern f32 mod_Buoyancy __asm__("D_006F3F20");
     extern f32 D_006F4500;
-    extern f32 D_006F4504;
+    extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
     extern u8 TheCamera_Cams[] __asm__("D_006F4540");
     extern f32 D_006F4CA0;
@@ -334,7 +334,7 @@ extern "C" {
     void FUN_002cf4a8(void*);
     void FUN_002cf868(void*);
     void FUN_002cfdf8(void*);
-    void FUN_002e1140(void*, void*, s32, void*, s32, s32, s32, s32);
+    void CExplosion_AddExplosion(void*, void*, s32, void*, s32, s32, s32, s32) __asm__("FUN_002e1140");
     void FUN_002e56d8(RwObject*, s32);
     void FUN_002f40b0(void*, void*);
     void DMAudio_PlayOneShot(f32, f32, void*, u32, s32) __asm__("FUN_002fa458");
@@ -381,7 +381,7 @@ extern "C" {
     void FUN_003f0a58(void*, s32, u8, void*, s32);
     void FUN_003f2380(f32, void*, s32, s32);
     void FUN_003f29d8(f32, void*, void*, void*);
-    void FUN_003f3718(void*, s32);
+    void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void FUN_00403820(void*, s32);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -457,7 +457,7 @@ extern "C" {
     const char* FUN_00461c10(s32);
     void FUN_003e5fd0(void*, s32);
     void FUN_003e66f8(void*, s32);
-    void FUN_003e6910(void*);
+    void CVehicle_DeleteFromPool(void*) __asm__("FUN_003e6910");
     s32 FUN_0010a668(void*, s32, s32, s32);
     u32 StrLen(const char*) __asm__("FUN_0045d680");
     void FUN_0019b070(void*, const char*, u32, const char*);
@@ -1805,7 +1805,7 @@ void CBoat_Destruct(CBoat* self, s32 flags) {
     FUN_003e5fd0(&self->m_nUnk460, 2);
     FUN_003e66f8(self, 0);
     if (flags & 1) {
-        FUN_003e6910(self);
+        CVehicle_DeleteFromPool(self);
     }
 }
 #else
@@ -2541,7 +2541,7 @@ void CBoat::ProcessControlInputs(u8 padNum) {
         CPad::GetPad(0)->bApplyBrakes != 0 ||
         m_bSuperBrake != 0) {
         m_fBrakePedal = 1.0f;
-        FUN_003f3718(this, 1);
+        CVehicle_SetHandbrake(this, 1);
         m_fGasPedal = 0.0f;
         FUN_00237c30(FindPlayerPed());
 
@@ -2668,14 +2668,14 @@ void CBoat::ProcessControl() {
         bPropellerInWater = true;
         if (m_vehType == 2) {
             m_fSteerAngle = handling->m_fSteeringLock * 0.017453294f;
-            FUN_003f3718(this, 0);
+            CVehicle_SetHandbrake(this, 0);
             m_fGasPedal = 0.0f;
             m_fBrakePedal = 1.0f;
             m_vecUnk450.x = 0.0f;
             m_vecUnk450.y = 0.0f;
         } else {
             m_fSteerAngle = 0.0f;
-            FUN_003f3718(this, 0);
+            CVehicle_SetHandbrake(this, 0);
             m_fGasPedal = 0.0f;
             m_fBrakePedal = 0.9f;
         }
@@ -3691,7 +3691,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     m_bLightsOn = 0;
     m_fPercentSubmerged = handling->m_fBuoyancy * 0.5f;
     FUN_003ea0e0(this, 0);
-    FUN_002e1140(this, culprit, 5, &m_matrix.pos, 0, 1, 1, 0);
+    CExplosion_AddExplosion(this, culprit, 5, &m_matrix.pos, 0, 1, 1, 0);
     FUN_002aa058(this);
 
     f32 red = gTimeCycle->m_fCurrentAmbientRed_Obj +

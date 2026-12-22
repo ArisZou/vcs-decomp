@@ -50,7 +50,7 @@ extern "C" {
     extern u8 D_004E4A84;
     extern u8 D_004E4A85;
     extern u32 gbFastTime __asm__("D_0048A618");
-    extern u32 D_0048A15C;
+    extern u32 bGripCheat __asm__("D_0048A15C");
     extern u32 D_00488320;
     extern u32 D_00488324;
     extern u32 D_00488328;
@@ -1695,7 +1695,7 @@ void FUN_00282d58(void) {
 void FUN_00282e08(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
-    D_0048A15C ^= 1;
+    bGripCheat ^= 1;
     D_004CD43C += 1000;
 }
 

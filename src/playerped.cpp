@@ -186,8 +186,8 @@ extern "C" {
     s32 FUN_00125f78(void* intel);
     void FUN_0018ecd0(void* assoc, void* cb, void* ped);
     extern f32 D_006F4500;
-    extern f32 D_006F4504;
-    extern f32 D_006F4508;
+    extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+    extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern f32 D_006F450C;
     extern f32 D_006F44D4;
     extern f32 D_006F44D8;
@@ -261,7 +261,7 @@ extern "C" {
     void FUN_001dd560(f32 a, void* ped);
     void FUN_002376a8(void* ped, s32 slot);
     void FUN_002376e0(void* ped, s32 weaponType);
-    void FUN_00200238(void* ped, s32 weaponType);
+    void CPed_SetCurrentWeapon(void* ped, s32 weaponType) __asm__("FUN_00200238");
     s32 FUN_00285700(void* pad);
     s32 FUN_00285858(void* pad);
     s32 FUN_002cea98(void* weap);
@@ -271,7 +271,7 @@ extern "C" {
     void FUN_0018ec48(void* dst, void* src);
     void FinishJumpCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("func_00212D20");
     void FUN_001eeeb8(void* ped);
-    s32 FUN_003c4318(void* ped, void* target);
+    s32 CEntity_GetIsOnScreen(void* ped, void* target) __asm__("FUN_003c4318");
     void FUN_00205c20(void* ped, void* attacker, s32 time);
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
@@ -3138,7 +3138,7 @@ void CPlayerPed::MakeChangesForNewWeapon(s32 weaponType) {
         FUN_00392f10(this);
         FUN_00376b98(&TheCamera);
     }
-    FUN_00200238(this, weaponType);
+    CPed_SetCurrentWeapon(this, weaponType);
     m_nChosenWeapon = m_nActiveWeaponSlot;
     CWeapon* activeWeapon = GetWeapon();
     s32 ammo = activeWeapon->m_nAmmoTotal;

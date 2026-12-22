@@ -37,7 +37,7 @@ extern "C" {
     extern s32 D_004CD4C4;
     extern s32 D_004CD2FC;
     extern s32 D_004CD10C;
-    extern s32 D_00487FFC;
+    extern s32 CPopulation_m_AllRandomPedsThisType __asm__("D_00487FFC");
     extern void* D_0048A2A0;
     extern u8** D_00486518;
     extern u8 DMAudio[] __asm__("D_00520D60");
@@ -163,7 +163,7 @@ void CDarkel::Update(void) {
         s32 timeLeft = CDarkel::TimeLimit - (s32)(CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart);
         if (timeLeft <= 0 && CDarkel::TimeLimit >= 0) {
             CDarkel::Status = KILLFRENZY_FAILED;
-            D_00487FFC = -1;
+            CPopulation_m_AllRandomPedsThisType = -1;
             CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
             if (CDarkel::bStandardSoundAndMessages != 0) {
                 FUN_002fa808(DMAudio, 0x60, 0);
@@ -180,7 +180,7 @@ void CDarkel::Update(void) {
         }
         if (CDarkel::KillsNeeded <= 0) {
             CDarkel::Status = KILLFRENZY_PASSED;
-            D_00487FFC = -1;
+            CPopulation_m_AllRandomPedsThisType = -1;
             if (CDarkel::bProperKillFrenzy != 0 && D_004CD314 != 0) {
                 FUN_0028afc0();
             }
@@ -203,7 +203,7 @@ void FUN_002a9578(void) {
         s32 timeLeft = D_004CD4D0 - (s32)(m_snTimeInMilliseconds - D_004CD4CC);
         if (timeLeft <= 0 && D_004CD4D0 >= 0) {
             D_004CD4CA = 3;
-            D_00487FFC = -1;
+            CPopulation_m_AllRandomPedsThisType = -1;
             D_004CD4CC = m_snTimeInMilliseconds;
             if (D_004CD4D4 != 0) {
                 FUN_002fa808(DMAudio, 0x60, 0);
@@ -220,7 +220,7 @@ void FUN_002a9578(void) {
         }
         if (D_004CD4D8 <= 0) {
             D_004CD4CA = 2;
-            D_00487FFC = -1;
+            CPopulation_m_AllRandomPedsThisType = -1;
             if (D_004CD4E0 != 0 && D_004CD314 != 0) {
                 FUN_0028afc0();
             }
@@ -410,7 +410,7 @@ bool FUN_002a9e08(void) {
 void FUN_002a9e20(void) {
     if (D_004CD4CA == 1) {
         D_004CD4CA = 3;
-        D_00487FFC = -1;
+        CPopulation_m_AllRandomPedsThisType = -1;
         D_004CD4CC = m_snTimeInMilliseconds;
         CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
     }

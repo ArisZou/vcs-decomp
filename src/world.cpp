@@ -116,7 +116,7 @@ extern "C" {
     s32 FUN_001ffa80(CEntity*);
     s32 FUN_003e69f0(CEntity*);
     void FUN_003e8f50(CEntity*);
-    void FUN_003f3918(CEntity*, s32);
+    void CVehicle_SetDriver(CEntity*, s32) __asm__("FUN_003f3918");
     void FUN_002195d8(CEntity*, s32);
     CEntity* CVehicle_GetPassenger(CEntity*, s32) __asm__("FUN_003f3968");
     void FUN_003e8ab8(CEntity*, CEntity*);
@@ -228,7 +228,7 @@ extern "C" {
     void FUN_003e80a0(f32, CEntity*, CEntity*, u32, void*);
     u32 FUN_001fbbf0(CEntity*, void*);
     void FUN_002022f0(CEntity*, s32, u32, s32);
-    void FUN_002792c0(s32, s32, CEntity*, CEntity*, s32);
+    void CEventList_RegisterEvent(s32, s32, CEntity*, CEntity*, s32) __asm__("FUN_002792c0");
     void FUN_00307550(CEntity*, CEntity*);
     void FUN_00460530(void (*)(void));
     s32 FUN_002b8ed0(void*, void*, CEntity*, void*, void*, s32, s32);
@@ -1323,9 +1323,9 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                         }
                         if (reason != NULL && reason->m_nFlags1_3 == 3) {
                             if (*(s32*)((u8*)ent + 0x550) == 6) {
-                                FUN_002792c0(0xC, 1, ent, reason, 10000);
+                                CEventList_RegisterEvent(0xC, 1, ent, reason, 10000);
                             } else {
-                                FUN_002792c0(0xB, 1, ent, reason, 10000);
+                                CEventList_RegisterEvent(0xB, 1, ent, reason, 10000);
                             }
                             FUN_00307550(ent, reason);
                         }

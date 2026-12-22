@@ -199,8 +199,8 @@ extern "C" {
     extern u8 D_006F44D0[];
     extern CPlaceable TheCamera __asm__("D_006F44D0");
     extern f32 D_006F4500;
-    extern f32 D_006F4504;
-    extern f32 D_006F4508;
+    extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+    extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern f32 D_006F450C;
     extern CGarage* D_006F4CCC;
     extern CGarage* D_006F4CD0;
@@ -285,7 +285,7 @@ extern "C" {
     s32 FUN_003e69f0(void* veh);
     void FUN_003e9ec8(void* veh);
     void FUN_003f3398(void* veh);
-    void FUN_003f3918(void* veh, s32 a);
+    void CVehicle_SetDriver(void* veh, s32 a) __asm__("FUN_003f3918");
     u32 FUN_003f4848(void* door);
     void* FUN_003f4c68(void* mem, s32 mi, s32 createdBy);
     void* Text_Get(void* gxt, const char* key) __asm__("FUN_003fb1a8");

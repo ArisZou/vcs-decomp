@@ -136,7 +136,7 @@ s32 FUN_003846c8(CCam* subCam, s32 flag);
 s32 FUN_00385b10(CCam* subCam, s32 flag);
 s32 FUN_003861d8(CCam* subCam, s32 flag);
 s32 FUN_003868c0(CCam* subCam, s32 flag);
-s32 FUN_003c4318(CEntity* ent);
+s32 CEntity_GetIsOnScreen(CEntity* ent) __asm__("FUN_003c4318");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (min.s/max.s & scheduling diff only)

@@ -144,7 +144,7 @@ extern "C" {
     void FUN_002bf1a8(void* rect);
     CEntity* FUN_0024a3e0(void);
     s32 FUN_003c42c0(CEntity* ent);
-    s32 FUN_003c4318(CEntity* ent);
+    s32 CEntity_GetIsOnScreen(CEntity* ent) __asm__("FUN_003c4318");
     s32 FUN_00241a80(void* a, s16 modelId, u16 flags);
     void FUN_00241d28(void* a, s32 b, CEntity* ent);
     s32 FUN_002287e8(u8 h1, u8 h2);
@@ -1354,7 +1354,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (((*(s64*)((u8*)ent + 0x48) << 13) >> 32 & 1) == 0) {
                 return 0;
             }
-            if (FUN_003c4318(ent) == 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0) {
                 return 2;
             }
             if (pWorldLevel == NULL) {
@@ -1393,7 +1393,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (FUN_003c4318(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
                 return 2;
             }
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
@@ -1417,7 +1417,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (FUN_003c4318(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
                 return 2;
             }
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
@@ -1440,7 +1440,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (FUN_003c4318(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
                 return 2;
             }
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
@@ -1468,7 +1468,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (FUN_003c4318(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
                 return 2;
             }
             if ((*(u64*)((u8*)ent + 0x48) & 0x1000000000ULL) == 0) {
@@ -1515,7 +1515,7 @@ s32 FUN_0035efd8(CEntity* ent) {
         if (!ent->m_bUsesCollision) {
             return 0;
         }
-        if (FUN_003c4318(ent) == 0 || FUN_003fd028(ent) != 0) {
+        if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
             *((u8*)mi + 0x39) = 0xFF;
             return 2;
         }
@@ -1551,7 +1551,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             if (!ent->m_bUsesCollision) {
                 return 0;
             }
-            if (FUN_003c4318(ent) == 0 || FUN_003fd028(ent) != 0) {
+            if (CEntity_GetIsOnScreen(ent) == 0 || FUN_003fd028(ent) != 0) {
                 *((u8*)mi + 0x39) = 0xFF;
             } else {
                 FUN_0036ee70(dist, ent);

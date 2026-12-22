@@ -38,7 +38,7 @@ extern "C" {
     s32 FUN_00124c20(void* unk, void* ped, void* out);
     void FUN_003cd208(void* unk, void* out, void* ped);
     void FUN_0014f420(void* ped);
-    void FUN_001f0d68(void* ped, void* target, u64 run, s32 force, s32 forceDead);
+    void CPed_SetLookFlag(void* ped, void* target, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0d68");
     void FUN_00203a70(u8* ped, s32 time);
     void FUN_001ffc90(u8* ped, s32 modelIdx);
     s32 CPed_GiveWeapon(u8* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
@@ -202,7 +202,7 @@ extern "C" {
     void FUN_0018ecd0(void* assoc, void* cb, void* data);
     void FUN_00219688(void* ped, void* veh);
     void FUN_003e8c40(void* veh, void* ped);
-    void FUN_003f3918(void* veh, void* driver);
+    void CVehicle_SetDriver(void* veh, void* driver) __asm__("FUN_003f3918");
     void FUN_00238038(void* ped);
     void FUN_0043b370(void* veh);
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
@@ -216,7 +216,7 @@ extern "C" {
     void FUN_003bb4e0(void* ped, s32 a);
     void FUN_0030aac8(void* ped, void* veh, s32 isDriver);
     s32 FUN_0043b4a0(void* veh);
-    void FUN_002792c0(s32 a, s32 b, void* veh, void* ped, s32 time);
+    void CEventList_RegisterEvent(s32 a, s32 b, void* veh, void* ped, s32 time) __asm__("FUN_002792c0");
     s32 CStreaming_HasModelLoaded(s32 id) __asm__("FUN_003cba78");
     void CStreaming_RequestModel(s32 id, s32 flags, void* unk) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
@@ -294,7 +294,7 @@ extern "C" {
     void FUN_00306680(void* assoc, void* data);
     void D_00306010(void* assoc, void* data);
     void FUN_001ffd88(u8* ped);
-    void FUN_00200238(u8* ped, s32 weaponType);
+    void CPed_SetCurrentWeapon(u8* ped, s32 weaponType) __asm__("FUN_00200238");
     void FUN_002004b8(u8* ped);
     void FUN_002005c8(u8* ped);
     void FUN_00201fd0(u8* ped);
@@ -364,8 +364,8 @@ extern f32 D_004FF1B8;
 extern u8 AudioManager __asm__("D_00514A90");
 extern u8 DMAudio __asm__("D_00520D60");
 extern f32 D_006F4500;
-extern f32 D_006F4504;
-extern f32 D_006F4508;
+extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
@@ -472,7 +472,7 @@ void CPed::ProcessControl() {
                             if (camMode != 7 && camMode != 0x2E && camMode != 0x2F && camMode != 8 &&
                                 camMode != 0x22 && camMode != 0x10 && camMode != 0x2D &&
                                 TheCamera.Cams[TheCamera.ActiveCam].GetWeaponFirstPersonOn() == 0) {
-                                FUN_001f0d68(nearPed, this, 1, 0, 0);
+                                CPed_SetLookFlag(nearPed, this, 1, 0, 0);
                                 FUN_00203a70(reinterpret_cast<u8*>(nearPed), 500);
                             }
                         }
@@ -637,7 +637,7 @@ void CPed::ProcessControl() {
                                         } else {
                                             FUN_0020ed50(this, 0x10, NULL, 0, 0);
                                             m_headingRate = 0.0f;
-                                            FUN_001f0d68(this, m_pedInObjective, 1, 0, 0);
+                                            CPed_SetLookFlag(this, m_pedInObjective, 1, 0, 0);
                                             FUN_00203a70(selfBytes, 3000);
                                             CPed_Say(this, 0x9D);
                                         }
@@ -941,7 +941,7 @@ void CPed::ProcessControl() {
                                     m_nPedFlags |= 0x2000000000ULL;
                                 }
                             } else if (m_nPedState != 0x11) {
-                                FUN_001f0d68(this, collidingVehicle, 1, 0, 0);
+                                CPed_SetLookFlag(this, collidingVehicle, 1, 0, 0);
                                 FUN_00203a70(selfBytes, 700);
                                 if (m_pCollidingEntity != collidingVehicle) {
                                     m_nPedFlags |= 0x2000000000ULL;
@@ -973,11 +973,11 @@ void CPed::ProcessControl() {
                                 }
                                 if (!IsPedInControl() || m_fMoveSpeed != 0.0f ||
                                     (m_nPedFlags0 & 0x10) != 0 || m_snTimeInMilliseconds <= m_lookTimer || flag == 0) {
-                                    FUN_001f0d68(this, collidingVehicle, 1, 0, 0);
+                                    CPed_SetLookFlag(this, collidingVehicle, 1, 0, 0);
                                     FUN_00203a70(selfBytes, 500);
                                 } else {
                                     FUN_00237ff8(this, 0, 1, 0);
-                                    FUN_001f0d68(this, collidingVehicle, 1, 0, 0);
+                                    CPed_SetLookFlag(this, collidingVehicle, 1, 0, 0);
                                     FUN_00203a70(selfBytes, 0x514);
                                     s32 weaponType = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
                                     if (weaponType == 0 ||
@@ -1039,7 +1039,7 @@ void CPed::ProcessControl() {
                             otherPed->m_fMoveSpeed < 1.0f && (otherPed->m_nPedFlags0 & 0x10) == 0 &&
                             otherPed->m_lookTimer < m_snTimeInMilliseconds) {
                             FUN_00237ff8(otherPed, 0);
-                            FUN_001f0d68(otherPed, this, 1, 0, 0);
+                            CPed_SetLookFlag(otherPed, this, 1, 0, 0);
                             FUN_00203a70(reinterpret_cast<u8*>(otherPed), 0x514);
                             s32 weaponType = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
                             if (otherPed->m_Weapons[otherPed->m_nActiveWeaponSlot].m_eWeaponType == 0 ||
@@ -3702,7 +3702,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
         FUN_0043b370(veh);
         if ((veh->m_nFlags260 & 0x400000000000000ULL) == 0 &&
             veh->m_nVehicleCreatedBy != MISSION_VEHICLE) {
-            FUN_002792c0(8, 2, veh, ped, 0x5DC);
+            CEventList_RegisterEvent(8, 2, veh, ped, 0x5DC);
         }
         veh->m_nFlags260 |= 0x400000000000000ULL;
     }
@@ -4088,7 +4088,7 @@ void FUN_00200440(u8* ped) {
     for (s16 i = 0; i < 10; i++) {
         FUN_002c0ec0(ped + 0x574 + i * 0x1C);
     }
-    FUN_00200238(ped, 0);
+    CPed_SetCurrentWeapon(ped, 0);
 }
 #endif
 
@@ -4109,12 +4109,12 @@ void CPed::RemoveWeaponWhenEnteringVehicle() {
         m_nStoredWeapon = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
     }
     if (hasSlot5Ammo && (FUN_002a9e08() == 0 || D_004CD324 == 0x2D)) {
-        FUN_00200238(reinterpret_cast<u8*>(this), m_Weapons[5].m_eWeaponType);
+        CPed_SetCurrentWeapon(reinterpret_cast<u8*>(this), m_Weapons[5].m_eWeaponType);
         return;
     }
     CWeaponInfo* info = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
     FUN_001ffc90(reinterpret_cast<u8*>(this), info->m_nModelId);
-    FUN_00200238(reinterpret_cast<u8*>(this), 0);
+    CPed_SetCurrentWeapon(reinterpret_cast<u8*>(this), 0);
 }
 extern "C" {
 #else
@@ -4144,7 +4144,7 @@ void FUN_002005c8(u8* ped) {
         FUN_001ffb20(ped, *(s32*)(info + 0x60));
     }
     if (*(s32*)(ped + 0x68C) != 0x30) {
-        FUN_00200238(ped, *(s32*)(ped + 0x68C));
+        CPed_SetCurrentWeapon(ped, *(s32*)(ped + 0x68C));
         *(s32*)(ped + 0x68C) = 0x30;
     }
 }
@@ -4345,8 +4345,8 @@ void CPed::Render() {
         }
         if (!bDontCullPedInVehicle) {
             f32 dx = D_006F4500 - m_matrix.pos.x;
-            f32 dy = D_006F4504 - m_matrix.pos.y;
-            f32 dz = D_006F4508 - m_matrix.pos.z;
+            f32 dy = TheCamera_m_matrix_pos_y - m_matrix.pos.y;
+            f32 dz = TheCamera_m_matrix_pos_z - m_matrix.pos.z;
             s32 vehType = m_pMyVehicle->m_vehType;
             f32 limit = TheCamera_LODDistMultiplier * ((vehType == 1 || vehType == 6 || vehType == 2)
                                           ? (TheCamera_LODDistMultiplier * 4900.0f)
@@ -5143,7 +5143,7 @@ void FUN_00203a08(u8* ped, void* target) {
     if (reinterpret_cast<CPed*>(ped)->IsPedInControl()) {
         FUN_00392e68(ped);
         SetPedState(ped, 2);
-        FUN_001f0d68(ped, target, 0, 0, 0);
+        CPed_SetLookFlag(ped, target, 0, 0, 0);
     }
 }
 

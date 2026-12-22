@@ -61,7 +61,7 @@ extern "C" {
     extern s32* ms_pVehiclePool __asm__("D_00487A98");
     extern s32* ms_pObjectPool __asm__("D_00487AA4");
     extern f32 D_00487FF8;
-    extern s32 D_00487FFC;
+    extern s32 CPopulation_m_AllRandomPedsThisType __asm__("D_00487FFC");
     extern s16 D_004883AE;
     extern s32 TheZones __asm__("D_00488C60");
     extern s32 CPedType_ms_apPedType __asm__("D_0048A038");
@@ -155,7 +155,7 @@ extern "C" {
     void SetMoveState(void*, s32) __asm__("FUN_001ef918");
     void FUN_001ef928(void*, s32);
     void FUN_001eff60(void*);
-    void FUN_001f0d68(void*, void*, s32, s32, s32);
+    void CPed_SetLookFlag(void*, void*, s32, s32, s32) __asm__("FUN_001f0d68");
     void FUN_001f0e48(void*);
     void FUN_001f13d0(void*);
     void FUN_001fa430(void*, void*);
@@ -239,8 +239,8 @@ extern "C" {
     s32 FUN_002cea98(void*);
     void* FUN_002d85c8(void*, s32, s32);
     void FUN_002f13d0(void);
-    void FUN_002f4960(void);
-    void FUN_002f4d30(void);
+    void CTimer_Update(void) __asm__("FUN_002f4960");
+    void CTimer_Stop(void) __asm__("FUN_002f4d30");
     void FUN_002f7370(void*);
     void FUN_002facf0(s32, void*, s32);
     void FUN_002fdea8(void*);
@@ -319,7 +319,7 @@ extern "C" {
     void FUN_003e8f50(void*);
     s32 FUN_003e9520(void*, void*);
     s32 FUN_003ea160(void*);
-    void FUN_003f3918(void*, void*);
+    void CVehicle_SetDriver(void*, void*) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void Font_Reset(void) __asm__("FUN_003f3c30");
     void FUN_003f3d88(s32, s32, s32, void*, void*, s32);
@@ -959,9 +959,9 @@ struct PointLightEntry {
 };
 
 #ifdef NON_MATCHING
-void AddPointLight(f32 range, f32 r, f32 g, f32 b, u8 type,
+void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, u8 type,
                    const f32* pos, const u32* dir, u8 flags, u32 extra) __asm__("FUN_0040e1d0");
-void AddPointLight(f32 range, f32 r, f32 g, f32 b, u8 type,
+void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, u8 type,
                    const f32* pos, const u32* dir, u8 flags, u32 extra) {
     const f32 maxDist = 22.0f;
     const f32 falloffStart = 16.5f;
@@ -3149,7 +3149,7 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     CVectorPad pos = vehicle->GetPosition();
     ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos.x, pos.y, pos.z);
     FUN_002195d8(ped, vehicle);
-    FUN_003f3918(vehicle, ped);
+    CVehicle_SetDriver(vehicle, ped);
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
@@ -3648,7 +3648,7 @@ s32 ScriptCmd_SetCharLookAtChar(u8* script) {
     CollectParameters(script, 2);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     CPed* target = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
-    FUN_001f0d68(ped, target, 1, 1, 0);
+    CPed_SetLookFlag(ped, target, 1, 1, 0);
     FUN_00203a70(ped, 60000);
     ped->m_nPedFlags0 |= 0x40ULL;
     return 0;
@@ -3658,7 +3658,7 @@ s32 FUN_00415190(u8* script) {
     CollectParameters(script, 2);
     u8* ped1 = GetPed(PARAM_I(0));
     u8* ped2 = GetPed(PARAM_I(1));
-    FUN_001f0d68(ped1, ped2, 1, 1, 0);
+    CPed_SetLookFlag(ped1, ped2, 1, 1, 0);
     FUN_00203a70(ped1, 60000);
     *(u64*)(ped1 + 0x1C8) |= 0x40ULL;
     return 0;
@@ -4164,9 +4164,9 @@ s32 ScriptCommand_UndressAndDressChar(u8* script) {
     }
 
     FUN_00214900(ped);
-    FUN_002f4d30();
+    CTimer_Stop();
     CStreaming_LoadAllRequestedModels(0);
-    FUN_002f4960();
+    CTimer_Update();
     FUN_00214a08(ped);
     return 0;
 }
@@ -4604,7 +4604,7 @@ s32 FUN_00417848(u8* script) {
 
 s32 FUN_00417888(u8* script) {
     CollectParameters(script, 1);
-    D_00487FFC = PARAM_I(0);
+    CPopulation_m_AllRandomPedsThisType = PARAM_I(0);
     return 0;
 }
 
@@ -5610,7 +5610,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
     SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     FUN_0030aac8(ped, vehicle, 1);
-    FUN_003f3918(vehicle, ped);
+    CVehicle_SetDriver(vehicle, ped);
     *(u64*)(vehicle + 0x48) = (*(u64*)(vehicle + 0x48) & ~0x1F0ULL) | 0x30ULL;
     s32 vehicleType = *(s32*)(vehicle + 0x354);
     if (vehicleType != 1 && vehicleType != 2) {

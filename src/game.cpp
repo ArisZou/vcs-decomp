@@ -211,7 +211,7 @@ extern "C" {
     void FUN_003ad818(void);
     void FUN_002fa8e8(void*, u32);
     void FUN_0037c3f8(void*, s32, s32, s32);
-    void FUN_002f4d30(void);
+    void CTimer_Stop(void) __asm__("FUN_002f4d30");
     void FUN_003e5cf8(void);
     void FUN_00284390(void);
     void FUN_002aac20(void*, s32);
@@ -271,7 +271,7 @@ extern "C" {
     void FUN_00433008(void);
     void FUN_00433188(void);
 
-    void FUN_002f4960(void);
+    void CTimer_Update(void) __asm__("FUN_002f4960");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 
     void FUN_003b99c0(void);
@@ -887,7 +887,7 @@ void CGame::InitialiseWhenRestarting(void) {
             }
             FUN_0037c3f8(TheCamera, 0, 0, 0);
             FUN_003ba350();
-            FUN_002f4d30();
+            CTimer_Stop();
             FUN_002f4858();
             FUN_003ba0c8(0);
             CGame_currLevel = 0;
@@ -902,7 +902,7 @@ void CGame::InitialiseWhenRestarting(void) {
             }
             FUN_0037c3f8(TheCamera, 0, 0, 0);
             FUN_003ba350();
-            FUN_002f4d30();
+            CTimer_Stop();
             FUN_002f4858();
             FUN_003ba0c8(0);
             CGame_currLevel = 0;
@@ -910,7 +910,7 @@ void CGame::InitialiseWhenRestarting(void) {
         }
     }
     D_0048A650 = 1;
-    FUN_002f4960();
+    CTimer_Update();
     FUN_002fa908(DMAudio, 1);
     D_0048A63C = 0;
     D_0048A640 = 0;

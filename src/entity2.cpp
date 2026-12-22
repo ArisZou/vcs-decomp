@@ -36,7 +36,7 @@ extern "C" {
     int FUN_0019b320(RwObject* obj);
     void* GetAnimHierarchyFromSkinClump(RwObject* obj) __asm__("FUN_0019b478");
     void FUN_0024e8d0(void* p);
-    int FUN_003c4318_ret(CEntity* e) __asm__("FUN_003c4318");
+    int CEntity_GetIsOnScreen(CEntity* e) __asm__("FUN_003c4318");
     int FUN_003c34d0(CEntity* e);
     extern u8* gGameState __asm__("D_0048F820");
     extern void* gpShadowExplosionTex __asm__("D_0048917C");
@@ -545,7 +545,7 @@ int FUN_003c42c0(CEntity* self) {
     if (((u32)(EntFlags(self) >> 52) & 1) != 0) {
         return 0;
     }
-    return FUN_003c4318_ret(self);
+    return CEntity_GetIsOnScreen(self);
 }
 
 } // extern "C"

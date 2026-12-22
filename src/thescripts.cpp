@@ -123,7 +123,7 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 D_004CD330;
     extern u32 D_004CD334;
-    extern s32 D_00487FFC;
+    extern s32 CPopulation_m_AllRandomPedsThisType __asm__("D_00487FFC");
     extern s16 D_004883AE;
     extern s16 D_004883AC;
     extern f32 D_00487FF8;
@@ -452,7 +452,7 @@ void CMissionCleanup_RemoveEntityFromList(CMissionCleanup* self, s32 handle, u8 
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     D_004CD330 = 0;
-    D_00487FFC = -1;
+    CPopulation_m_AllRandomPedsThisType = -1;
     D_004883AE = 1;
     D_004CD334 = 0;
     D_004883AC = 1;

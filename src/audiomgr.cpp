@@ -55,7 +55,7 @@ extern "C" {
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
     s64 FUN_002ceb08(void*);
-    void FUN_00200238(void*, s32);
+    void CPed_SetCurrentWeapon(void*, s32) __asm__("FUN_00200238");
     void FUN_00200168(void*, s32);
     void* FUN_00219438(void*);
     void FUN_00219418(void*, void*);
@@ -551,7 +551,7 @@ extern "C" u32 FUN_002fcf10(u8* param_1) {
                 return 1;
             }
         }
-        FUN_00200238(param_1, 0);
+        CPed_SetCurrentWeapon(param_1, 0);
         return 0;
 }
 __asm__(".balign 8\n");

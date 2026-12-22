@@ -53,8 +53,8 @@ extern f32 Wind __asm__("D_004CD2A4");
 extern s8 ms_nGameClockHours __asm__("D_004CD148");
 extern s8 ms_nGameClockMinutes __asm__("D_004CD149");
 extern f32 D_006F4500;
-extern f32 D_006F4504;
-extern f32 D_006F4508;
+extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern f32 D_006F450C;
 extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 D_006F4678;
@@ -611,8 +611,8 @@ extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos
     tParticleSystemData* pData = &D_0070F318[type];
     if (pData->m_fCreateRange != 0.0f) {
         f32 dx = D_006F4500 - vecPos.x;
-        f32 dy = D_006F4504 - vecPos.y;
-        f32 dz = D_006F4508 - vecPos.z;
+        f32 dy = TheCamera_m_matrix_pos_y - vecPos.y;
+        f32 dz = TheCamera_m_matrix_pos_z - vecPos.z;
         if (pData->m_fCreateRange < dx * dx + dy * dy + dz * dz) {
             return NULL;
         }
@@ -851,8 +851,8 @@ extern "C" void FUN_001e9c90() {
                 if (speed <= 2.0f) {
                     if (nextPos.z <= 40.0f) {
                         f32 cx = D_006F4500 - nextPos.x;
-                        f32 cy = D_006F4504 - nextPos.y;
-                        f32 cz = D_006F4508 - nextPos.z;
+                        f32 cy = TheCamera_m_matrix_pos_y - nextPos.y;
+                        f32 cz = TheCamera_m_matrix_pos_z - nextPos.z;
                         if (sqrtf(cx * cx + cy * cy + cz * cz) >= 60.0f) {
                             goto update_pos;
                         }
@@ -1253,8 +1253,8 @@ extern "C" void FUN_001ead88() {
                 if (CSprite_CalcScreenCoors(&worldPos, &screenPos, &w, &h, 1) != 0) {
                     if ((pData->Flags & 0x4000) != 0) {
                         f32 dx = p->m_vecPosition.x - D_006F4500;
-                        f32 dy = p->m_vecPosition.y - D_006F4504;
-                        f32 dz = p->m_vecPosition.z - D_006F4508;
+                        f32 dy = p->m_vecPosition.y - TheCamera_m_matrix_pos_y;
+                        f32 dz = p->m_vecPosition.z - TheCamera_m_matrix_pos_z;
                         f32 distSq = dx * dx + dy * dy + dz * dz;
                         if (distSq <= 0.0f) {
                             dx = 1.0f;

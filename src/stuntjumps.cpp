@@ -342,8 +342,8 @@ extern "C" {
     void FUN_002ec528(u32);
     void FUN_002ec538(u32, u32);
     void FUN_002ec540(u32, u32);
-    void FUN_002f4960(void);
-    void FUN_002f4d30(void);
+    void CTimer_Update(void) __asm__("FUN_002f4960");
+    void CTimer_Stop(void) __asm__("FUN_002f4d30");
     void FUN_002f7090(void*);
     void FUN_002f7b30(void);
     void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
@@ -6771,10 +6771,10 @@ void MemCardPrepareSaveFile(void* mgr, u64 slot) {
         FUN_00276670(mgr, 0);
     }
 
-    FUN_002f4d30();
+    CTimer_Stop();
     FUN_003cbe10();
     FUN_003cbd50();
-    FUN_002f4960();
+    CTimer_Update();
 }
 #else
 __asm__(".balign 8\n");

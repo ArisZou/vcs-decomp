@@ -10,7 +10,7 @@ extern "C" {
     extern u32 D_0048FCB0;
     extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
     extern u8 D_00486140;
-    extern f32 D_006F4508;
+    extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 
     void FUN_00188890(u32, u32);
     void* FUN_00188940(u8*);
@@ -277,7 +277,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend_audio", FUN_0018a248);
 
 #ifdef NON_MATCHING
 f32 FUN_0018a4b8(void) {
-    f32 z = D_006F4508;
+    f32 z = TheCamera_m_matrix_pos_z;
     if (z <= 20.0f) {
         return 1.0f;
     }

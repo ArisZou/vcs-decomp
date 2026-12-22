@@ -254,7 +254,7 @@ void FUN_003cbd78(void);
 void FUN_002f4d58(void);
 void FUN_002f4d68(void);
 void FUN_002f4858(void);
-void FUN_002f4d30(void);
+void CTimer_Stop(void) __asm__("FUN_002f4d30");
 void FUN_002fa8c8(void* obj);
 void FUN_002fa908(void* obj, u8 val);
 void FUN_0010e2c8(void* obj, u8 val);
@@ -1896,7 +1896,7 @@ void CMenuManager_ShowMissionPage(CMenuManager* self, s32 flag) {
     FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
     FUN_0021dad8(0);
     FUN_002f4d68();
-    FUN_002f4d30();
+    CTimer_Stop();
     D_0048A674 = 0;
     FreeString(str);
 }

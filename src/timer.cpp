@@ -43,12 +43,12 @@ extern "C" {
     void func_002F4840(void);
     void FUN_002f4858(void);
     void FUN_002f4938(void);
-    void FUN_002f4960(void);
+    void CTimer_Update(void) __asm__("FUN_002f4960");
     void FUN_002f4ca8(void);
     void FUN_002f4cc0(void);
     u32 FUN_002f4cf0(void);
     bool FUN_002f4d00(void);
-    void FUN_002f4d30(void);
+    void CTimer_Stop(void) __asm__("FUN_002f4d30");
     void FUN_002f4d58(void);
     void FUN_002f4d68(void);
     u64 FUN_002f4d78(void);
@@ -231,7 +231,7 @@ void CTimer::Stop(void) {
     FUN_00451aa8(D_00488288);
 }
 #else
-void FUN_002f4d30(void) {
+extern "C" void FUN_002f4d30(void) {
     FUN_00451aa8(D_00488288);
 }
 #endif

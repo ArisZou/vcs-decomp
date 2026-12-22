@@ -37,8 +37,8 @@ extern "C" {
 
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_006F4500;
-    extern f32 D_006F4504;
-    extern f32 D_006F4508;
+    extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+    extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern u8* pWorldLevel __asm__("D_0048F4F8");
     extern f32 D_00487030[];
     extern CMovingThing D_0050B4F0;
@@ -141,10 +141,10 @@ void FUN_00243910(CMovingThing* self) {
         fmtx[10] = 0.0f;
         if (ms_nGameClockHours > 0x13 || ms_nGameClockHours < 5) {
             if (misc243350_fabsf(D_006F4500 - fmtx[12]) < 600.0f &&
-                misc243350_fabsf(D_006F4504 - fmtx[13]) < 600.0f) {
+                misc243350_fabsf(TheCamera_m_matrix_pos_y - fmtx[13]) < 600.0f) {
                 f32 dx = fmtx[12] - D_006F4500;
-                f32 dy = fmtx[13] - D_006F4504;
-                f32 dz = fmtx[14] - D_006F4508;
+                f32 dy = fmtx[13] - TheCamera_m_matrix_pos_y;
+                f32 dz = fmtx[14] - TheCamera_m_matrix_pos_z;
                 f32 invLen = 1.0f / misc243350_sqrtf(dx * dx + dy * dy + dz * dz);
                 if (dx * invLen * (-c) + dy * invLen * s < -0.92f) {
                     f32 pos[3];
@@ -244,7 +244,7 @@ void FUN_00243910(CMovingThing* self) {
     UpdateRwFrame(mtx);
 
     f32 dx = fmtx[12] - D_006F4500;
-    f32 dy = fmtx[13] - D_006F4504;
+    f32 dy = fmtx[13] - TheCamera_m_matrix_pos_y;
     f32 dist = D_00487030[*(u16*)(p + 8)];
     if (dx * dx + dy * dy < dist * dist) {
         if (p[10] == 1) {

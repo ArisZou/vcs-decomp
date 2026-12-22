@@ -87,7 +87,7 @@ extern "C" {
     void FUN_001eff08(void* ped);
     s32 FUN_001effb0(void* ped);
     void FUN_001f0cb0(f32 angle, void* ped, s32 a, s32 b, s32 c);
-    void FUN_001f0d68(void* ped, void* target, u64 run, s32 force, s32 forceDead);
+    void CPed_SetLookFlag(void* ped, void* target, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0d68");
     void FUN_001f0e48(void* ped);
     void FUN_001f13d0(void* ped);
     f32 FUN_001f24f0(f32 angle, void* ped);
@@ -100,7 +100,7 @@ extern "C" {
     void FUN_001ffc90(void* ped, s32 modelIdx);
     s32 CPed_GiveWeapon(void* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     s32 FUN_00200148(void* ped, s32 weaponType);
-    void FUN_00200238(void* ped, s32 weaponType);
+    void CPed_SetCurrentWeapon(void* ped, s32 weaponType) __asm__("FUN_00200238");
     void FUN_002004b8(void* ped);
     void CPed_ResetPedState(void* ped) __asm__("FUN_00201ef0");
     void FUN_002022f0(void* ped, s32 time, s32 animId, s8 force);
@@ -176,7 +176,7 @@ extern "C" {
                       void* vehicle, f32* outDist, s32 targetNodeId, s32 extra);
     s32 FUN_00268880(f32 dist, CPathFind* paths, CVectorPad* pos, s32 type, s32 ignoreDisabled,
                      s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
-    void FUN_002792c0(s32 a, s32 b, void* ped, s32 c, s32 d);
+    void CEventList_RegisterEvent(s32 a, s32 b, void* ped, s32 c, s32 d) __asm__("FUN_002792c0");
     void FUN_00279670(s32 idx);
     s32 FUN_002796a0(s32 type, void* pos, s32* outIdx);
     void* FUN_00288248(s32 idx);
@@ -250,7 +250,7 @@ extern "C" {
     s32 FUN_003e9878(void* veh);
     s32 FUN_003e9930(void* veh, void* ped);
     s32 FUN_003e99d0(void* veh);
-    void FUN_003f3918(void* veh, void* ped);
+    void CVehicle_SetDriver(void* veh, void* ped) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void* veh, s32 seat) __asm__("FUN_003f3968");
     void FUN_003f3978(void* veh, s32 seat, void* ped);
     u8 FUN_003f39f0(void* veh);
@@ -909,7 +909,7 @@ void CPed::Avoid() {
         m_fRotationDest += 0.7853982f;
         m_nPedStateTimer = now + (((s32)m_nRandomSeed + (s32)(CTimer::GetFrameCounter() * 3)) % 1000) / 5 + 500;
         if (!bIsLooking) {
-            FUN_001f0d68(this, threat, 0, 0, 0);
+            CPed_SetLookFlag(this, threat, 0, 0, 0);
             FUN_00203a70(this, FUN_00443bc8(CGeneral::GetRandomNumber(), 300) + 500);
         }
     }
@@ -1671,7 +1671,7 @@ void CPed::SetEvasiveStep(CPhysical* reason, u8 animType) {
         return;
     }
 
-    FUN_001f0d68(this, reason, 1, 0, 0);
+    CPed_SetLookFlag(this, reason, 1, 0, 0);
     if ((CGeneral::GetRandomNumber() & 1) != 0 &&
         reason->m_nModelIndex != -0x3AF && animType == 0) {
         if (GetAnimAssociation(m_pRwObject, 0xF) != NULL) {
@@ -1804,7 +1804,7 @@ void CPed::SetEvasiveDive(CPhysical* reason, s8 flag) {
         m_fRotationCur = targetRot;
         ClearLookFlag();
         ClearAimFlag();
-        FUN_001f0d68(this, reason, 1, 0, 0);
+        CPed_SetLookFlag(this, reason, 1, 0, 0);
         if (GetAnimAssociation(m_pRwObject, 0x9C) != NULL) {
             return;
         }
@@ -2031,7 +2031,7 @@ void CPed::SetDead() {
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
         GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
     FUN_001ffc90(this, weaponInfo->m_nModelId);
-    FUN_002792c0(5, 1, this, 0, 0xfa);
+    CEventList_RegisterEvent(5, 1, this, 0, 0xfa);
     if (this != reinterpret_cast<CPed*>(FindPlayerPed())) {
         FUN_001dd560(-1000.0f, this, 0);
         if ((m_nPedFlags & 0x20000000000000ULL) == 0) {
@@ -2049,7 +2049,7 @@ void CPed::SetDead() {
     m_nFlags6F0 &= ~0x100000000ULL;
     m_nPedFlags2 &= ~0x3000ULL;
     m_nPedFlags &= ~0x400ULL;
-    FUN_002792c0(6, 1, this, 0, 1000);
+    CEventList_RegisterEvent(6, 1, this, 0, 1000);
     FUN_002fab80(DMAudio, this);
 }
 #else
@@ -2079,7 +2079,7 @@ void FUN_0020aab0(u8* ped, u8* other, s32 time) {
     SetPedState(ped, 0x14);
     SetMoveState(ped, 1);
     *(u32*)(ped + 0x6c8) = 0;
-    FUN_001f0d68(ped, other, 1, 1, 0);
+    CPed_SetLookFlag(ped, other, 1, 1, 0);
     *(u32*)(ped + 0x6cc) = m_snTimeInMilliseconds + time;
     *(u32*)(ped + 0x6c8) = m_snTimeInMilliseconds + 3000;
 }
@@ -2228,7 +2228,7 @@ void FinishClearAnswerMobileCB(CAnimBlendAssociation* assoc, CPed* ped) {
         ped->m_lookTimer = 0;
     } else {
         FUN_001ffc90(ped, 0x14a);
-        FUN_00200238(ped, ped->m_nStoredWeapon);
+        CPed_SetCurrentWeapon(ped, ped->m_nStoredWeapon);
         ped->m_nStoredWeapon = 0x30;
         ped->m_lookTimer = 0;
     }
@@ -2239,7 +2239,7 @@ void FUN_0020b088(void* assoc, u8* ped) {
         *(u32*)(ped + 0x6c8) = 0;
     } else {
         FUN_001ffc90(ped, 0x14a);
-        FUN_00200238(ped, *(s32*)(ped + 0x68c));
+        CPed_SetCurrentWeapon(ped, *(s32*)(ped + 0x68c));
         *(s32*)(ped + 0x68c) = 0x30;
         *(u32*)(ped + 0x6c8) = 0;
     }
@@ -2314,7 +2314,7 @@ void CPed::AnswerMobile() {
             if (0.5f <= phoneOutAssoc->m_fCurrentTime &&
                 phoneOutAssoc->m_fCurrentTime - phoneOutAssoc->m_fTimeStep < 0.5f) {
                 FUN_001ffc90(this, 0x14a);
-                FUN_00200238(this, m_nStoredWeapon);
+                CPed_SetCurrentWeapon(this, m_nStoredWeapon);
                 m_nStoredWeapon = 0x30;
             }
         }
@@ -2882,7 +2882,7 @@ void CPed::LookForSexyPeds() {
         if (nearPed->m_nPedType != PEDTYPE_CIVFEMALE) {
             continue;
         }
-        FUN_001f0d68(this, nearPed, 0, 0, 0);
+        CPed_SetLookFlag(this, nearPed, 0, 0, 0);
         m_lookTimer = m_snTimeInMilliseconds + 4000;
         CPed_Say(0x99);
         return;
@@ -2918,7 +2918,7 @@ void CPed::LookForSexyCars() {
         }
     }
     if (numVehicles > 0 && bestValue > 40000) {
-        FUN_001f0d68(this, vehicles[bestIndex], 0, 0, 0);
+        CPed_SetLookFlag(this, vehicles[bestIndex], 0, 0, 0);
     }
     m_lookTimer = CTimer::GetTimeInMilliseconds() + 10000;
 }
@@ -4837,7 +4837,7 @@ void* CPed::AttachPedToEntity(CEntity* ent, const CVectorPad& offset, s16 type,
             SetPedState(0xc);
         }
     }
-    FUN_00200238(this, weapon);
+    CPed_SetCurrentWeapon(this, weapon);
     PositionAttachedPed();
     FUN_001d0198(this, 0, 0);
     if (!IsPlayer()) {
@@ -4935,7 +4935,7 @@ void CPed::DettachPedFromEntity() {
                 m_nField768 = 0x30;
                 m_nField782 = 0;
             }
-            FUN_00200238(this, m_nStoredWeapon);
+            CPed_SetCurrentWeapon(this, m_nStoredWeapon);
             activeWeapon = &m_Weapons[m_nActiveWeaponSlot];
             activeWeapon->m_nAmmoTotal = m_nField764;
             m_nStoredWeapon = 0x30;

@@ -33,7 +33,7 @@ struct PedZone {
 extern PedZone D_00741E40[];
 extern f32 D_00487FF8;
 extern u8 D_004CD3BA;
-extern s32 D_00487FFC;
+extern s32 CPopulation_m_AllRandomPedsThisType __asm__("D_00487FFC");
 extern s32 D_004CD50C;
 extern s32 D_004CD510;
 extern s32 D_004CD514;
@@ -79,8 +79,8 @@ extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u8* D_0048A040;
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 D_006F4500;
-extern f32 D_006F4504;
-extern f32 D_006F4508;
+extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern s32 D_006F45C4[];
@@ -132,7 +132,7 @@ s32 FUN_00365aa0(s16 gangId);
 f32* FUN_0024a458(s32 playerIdx);
 s32 FUN_00131708(CObject* obj);
 void FUN_0018fa50(s32 ent, s32 type);
-s32 FUN_003c4318(s32 ent);
+s32 CEntity_GetIsOnScreen(s32 ent) __asm__("FUN_003c4318");
 s32 IsPedPlayer(s32 ped) __asm__("FUN_0020c310");
 s32 FUN_001ffa80(CPed* ped);
 s32 IsPedInVehicle(CPed* ped) __asm__("FUN_00219d50");
@@ -337,7 +337,7 @@ void* FUN_002afc20(const CVector* pos, s32 group) {
 void CPopulation_Initialise(void) {
     D_00487FF8 = 1.0f;
     D_004CD3BA = 2;
-    D_00487FFC = -1;
+    CPopulation_m_AllRandomPedsThisType = -1;
     D_004CD50C = 0;
     D_004CD510 = 0;
     D_004CD514 = 0;
@@ -925,8 +925,8 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         }
     }
 
-    if (!spawnCop && D_00487FFC > 0) {
-        pedType = D_00487FFC;
+    if (!spawnCop && CPopulation_m_AllRandomPedsThisType > 0) {
+        pedType = CPopulation_m_AllRandomPedsThisType;
     }
 
     s32 groupSize = (pedType >= 7 && pedType <= 15 && isSecurity == 0) ? CPopulation_ComputeRandomisedGangSize() : 1;
@@ -944,7 +944,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         return 0;
     }
 
-    if (D_00487FFC <= 0) {
+    if (CPopulation_m_AllRandomPedsThisType <= 0) {
         if (FUN_00367bb0(TheZones, &playerCentre) != FUN_00367bb0(TheZones, &spawnPos)) {
             if (isSecurity == 0) {
                 CZoneInfo spawnZoneInfo;

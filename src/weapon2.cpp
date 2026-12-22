@@ -175,7 +175,7 @@ extern "C" {
     void FUN_001f0b28(s32);
     void FUN_001f0bb0(s32);
     void FUN_001f0cb0(f32, s32, s32, s32, s32);
-    void FUN_001f0d68(s32, s32, s32, s32, s32);
+    void CPed_SetLookFlag(s32, s32, s32, s32, s32) __asm__("FUN_001f0d68");
     void FUN_001f16d0(s32);
     void FUN_001f4bf0(s32);
     s32 IsPedInControl(s32) __asm__("FUN_001fd9e0");
@@ -248,7 +248,7 @@ extern "C" {
     void FUN_002bf0e0(void*);
     void FUN_002ce018(s32, s32, s32);
     s32 CWeapon_IsTypeMelee(s32) __asm__("FUN_002cea70");
-    void FUN_002e1140(s32, s32, s32, void*, s32, s32, s32, s32);
+    void CExplosion_AddExplosion(s32, s32, s32, void*, s32, s32, s32, s32) __asm__("FUN_002e1140");
     s32 FUN_002ef5e8(void*, void*);
     void DMAudio_PlayOneShot(s32, u32, void*, s32, s32) __asm__("FUN_002fa458");
     void FUN_002fad18(void*, u8, s32);
@@ -4167,7 +4167,7 @@ public:
         FUN_00218b40(outPos, reinterpret_cast<s32>(this));
     }
     inline void SetLookFlag(CEntity* entity, s32 checkAngle, s32 arg3 = 0, s32 arg4 = 0) {
-        FUN_001f0d68(reinterpret_cast<s32>(this), reinterpret_cast<s32>(entity), checkAngle, arg3, arg4);
+        CPed_SetLookFlag(reinterpret_cast<s32>(this), reinterpret_cast<s32>(entity), checkAngle, arg3, arg4);
     }
     inline void SetLookFlag(f32 angle, s32 checkAngle, s32 arg3 = 0, s32 arg4 = 0) {
         FUN_001f0cb0(angle, reinterpret_cast<s32>(this), checkAngle, arg3, arg4);
@@ -5256,14 +5256,14 @@ s32 LuaSpawnEffectAtPos_002db260(void* luaState) __asm__("FUN_002db260");
 s32 LuaSpawnEffectAtPos_002db260(void* luaState) {
     CVectorPad pos;
     FUN_0021a2d8(&pos, luaState, 1, 1);
-    FUN_002e1140(0, 0, 0, &pos, 0, 1, 1, 0);
+    CExplosion_AddExplosion(0, 0, 0, &pos, 0, 1, 1, 0);
     return 0;
 }
 #else
 s32 FUN_002db260(void* param_1) {
     CVectorPad pos;
     FUN_0021a2d8(&pos, param_1, 1, 1);
-    FUN_002e1140(0, 0, 0, &pos, 0, 1, 1, 0);
+    CExplosion_AddExplosion(0, 0, 0, &pos, 0, 1, 1, 0);
     return 0;
 }
 #endif

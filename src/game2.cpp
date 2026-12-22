@@ -133,7 +133,7 @@ extern "C" {
     CAnimBlendAssociation* FUN_00225148(f32 blendDelta, void* mgr, void* rwObj, s32 grp, s32 animId);
     s32 FUN_001fbbf0(void* ped, const CVectorPad* dir);
     void CPed_InflictDamage(f32 dmg, void* ped, void* attacker, s32 weaponType, u8 pieceB, s32 localDir, s32 arg6) __asm__("FUN_001d7940");
-    void FUN_002792c0(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32 timeout);
+    void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32 timeout) __asm__("FUN_002792c0");
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8) __asm__("FUN_001e9040");
     s32 FUN_00178828(void* rwObj, s32 flags);
     void CAnimBlendAssociation_SetCurrentTime(f32 time, CAnimBlendAssociation* anim) __asm__("FUN_0018eb70");
@@ -223,7 +223,7 @@ extern "C" {
     void FUN_00392f10(void*);
     CScriptPathVec FUN_003ab978(s16);
     void FUN_003bb4e0(CPed*, s32);
-    s32 FUN_003c4318(void*);
+    s32 CEntity_GetIsOnScreen(void*) __asm__("FUN_003c4318");
     void* FUN_003e68e0(s32);
     s32 FUN_003e9418(void*, void*);
     s32 FUN_003e9520(void*, void*);
@@ -2907,9 +2907,9 @@ void CBulletInfo::Update() {
                     CPed_InflictDamage((f32)pBullet->m_nDamage, pPed, pBullet->m_pSource, pBullet->m_eWeaponType, point.m_nPieceTypeB, localDir, 0);
 
                     if (pPed->m_nPedType == 6) {
-                        FUN_002792c0(0xC, 1, pHitEntity, pBullet->m_pSource, 1000);
+                        CEventList_RegisterEvent(0xC, 1, pHitEntity, pBullet->m_pSource, 1000);
                     } else {
-                        FUN_002792c0(0xB, 1, pHitEntity, pBullet->m_pSource, 1000);
+                        CEventList_RegisterEvent(0xB, 1, pHitEntity, pBullet->m_pSource, 1000);
                     }
                     pBullet->m_bInUse = 0;
                     vecNewPos = point.m_vecPosition;

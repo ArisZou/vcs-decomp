@@ -93,8 +93,8 @@ extern s32 D_006F3CA8[][7];
 extern u8 D_006F44D0[];
 extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
 extern f32 D_006F4500;
-extern f32 D_006F4504;
-extern f32 D_006F4508;
+extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern s32 D_006F45C4[];
 extern f32 D_006F4CA0;
@@ -119,7 +119,7 @@ s32 FUN_003e69f0(CVehicle* veh);
 s32 FUN_002612e8(CVehicle* veh);
 void CWorld_Remove(CEntity* ent, s32 b) __asm__("FUN_0018fa50");
 s32 FUN_0036ed68(RwObject* rwObj);
-s32 FUN_003c4318(CEntity* ent);
+s32 CEntity_GetIsOnScreen(CEntity* ent) __asm__("FUN_003c4318");
 s32 FUN_003774a8(CCamera* cam);
 s32 FUN_0025d998(CVectorPad* pos);
 s32 FUN_00312ce0(u8* veh, s32 a);
@@ -164,7 +164,7 @@ void SetMoveState(u8* ped, s32 a) __asm__("FUN_001ef918");
 s32 IsPedPlayer(u8* ped) __asm__("FUN_0020c310");
 s32 IsPedInControl(u8* ped) __asm__("FUN_001fd9e0");
 void FUN_00237ff8(u8* ped, s32 a);
-void FUN_001f0d68(u8* ped, u8* veh, s32 a, s32 b, s32 c);
+void CPed_SetLookFlag(u8* ped, u8* veh, s32 a, s32 b, s32 c) __asm__("FUN_001f0d68");
 void FUN_00203a70(u8* ped, s32 a);
 void CCarCtrl_WeaveThroughCarsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, CEntity* pTarget, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) __asm__("FUN_004357d0");
 void CCarCtrl_WeaveThroughPedsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, CEntity* pTarget, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) __asm__("FUN_00435cc0");
@@ -1384,7 +1384,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
         f32 dy = veh->m_matrix.pos.y - py;
         f32 maxDist;
         CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
-        if (FUN_003c4318(veh) == 0 &&
+        if (CEntity_GetIsOnScreen(veh) == 0 &&
             cam.LookingLeft == 0 &&
             cam.LookingRight == 0 &&
             cam.LookingBehind == 0 &&
@@ -1407,7 +1407,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
         if (sqrtf(dx * dx + dy * dy) > maxDist) {
             CVectorPad pos = veh->m_matrix.pos;
             if (FUN_0025d998(&pos) == 0) {
-                if (FUN_003c4318(veh) != 0) {
+                if (CEntity_GetIsOnScreen(veh) != 0) {
                     veh->m_bFadeOut = true;
                     return;
                 }
@@ -1425,7 +1425,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
            drivingStyle == DRIVINGSTYLE_STOP_FOR_CARS_IGNORE_LIGHTS))) &&
         m_snTimeInMilliseconds - veh->AutoPilot.m_nTimeToStartMission >= 5001 &&
         veh->m_nSetPieceExtendedRangeTime < m_snTimeInMilliseconds &&
-        FUN_003c4318(veh) == 0) {
+        CEntity_GetIsOnScreen(veh) == 0) {
         f32 vx = veh->m_matrix.pos.x - px;
         f32 vy = veh->m_matrix.pos.y - py;
         if (sqrtf(vx * vx + vy * vy) > 22.0f &&
@@ -1446,7 +1446,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
         veh->m_nTimeOfDeath != 0 &&
         veh->m_nTimeOfDeath + 60000U < m_snTimeInMilliseconds &&
         veh->m_nSetPieceExtendedRangeTime < m_snTimeInMilliseconds &&
-        FUN_003c4318(veh) == 0) {
+        CEntity_GetIsOnScreen(veh) == 0) {
         CVectorPad pos = veh->m_matrix.pos;
         f32 vx = pos.x - px;
         f32 vy = pos.y - py;
@@ -1744,7 +1744,7 @@ void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
                                            !ped->bIsLooking &&
                                            ped->m_lookTimer < m_snTimeInMilliseconds) {
                                     FUN_00237ff8(reinterpret_cast<u8*>(ped), 0);
-                                    FUN_001f0d68(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 1, 0, 0);
+                                    CPed_SetLookFlag(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 1, 0, 0);
                                     FUN_00203a70(reinterpret_cast<u8*>(ped), 0x5DC);
                                     s32 weaponType = ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType;
                                     if (weaponType == 0 || weaponType == 6 ||
@@ -2886,7 +2886,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438060);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_003f3718(u8* veh, s32 handbrake);
+extern "C" void CVehicle_SetHandbrake(u8* veh, s32 handbrake) __asm__("FUN_003f3718");
 
 void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) {
     CAutoPilot* ap = &vehicle->AutoPilot;
@@ -2986,7 +2986,7 @@ void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) {
     vehicle->m_fSteerAngle = swerve;
     vehicle->m_fGasPedal = accel;
     vehicle->m_fBrakePedal = brake;
-    FUN_003f3718(reinterpret_cast<u8*>(vehicle), handbrake);
+    CVehicle_SetHandbrake(reinterpret_cast<u8*>(vehicle), handbrake);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004380e0);

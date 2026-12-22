@@ -17,7 +17,7 @@ extern "C" {
     void FUN_003e5fd0(void* ptr, s32 inChrg);
     void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
     void FUN_003e66f8(void* ptr, s32 inChrg);
-    void FUN_003e6910(void* ptr);
+    void CVehicle_DeleteFromPool(void* ptr) __asm__("FUN_003e6910");
     void FUN_003e6998(void* ptr, u32 modelIndex);
     void FUN_001072b8(void* clump, void* nodes);
     void* FUN_001b50b0(void* frame);
@@ -98,7 +98,7 @@ extern "C" {
     void FUN_0027e0e8(u32 id, const CVectorPad& coors, f32 drawDist, f32 someAngle);
     void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b);
     void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle, f32 drawDist, f32 scale, void* veh, void* id, void* texture, CVectorPad* pos, u8 red, u8 green, u8 blue, s32 unk15);
-    void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8);
+    void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     void FUN_0038a118(void* veh, s32 type);
     f32 FUN_003e6b68(f32 denom, s32 type, f32* a, f32* b);
     void FUN_00404ce8(void* quat, void* axis, f32 angle);
@@ -325,7 +325,7 @@ void CBike::Destroy(s32 inChrg) {
     }
     FUN_003e66f8(this, 0);
     if (inChrg & 1) {
-        FUN_003e6910(this);
+        CVehicle_DeleteFromPool(this);
     }
 }
 #else
@@ -338,7 +338,7 @@ extern "C" void FUN_00335a20(CBike* self, s32 __in_chrg) {
     }
     FUN_003e66f8(self, 0);
     if (__in_chrg & 1) {
-        FUN_003e6910(self);
+        CVehicle_DeleteFromPool(self);
     }
 }
 #endif
@@ -2949,7 +2949,7 @@ void CBike::PreRender(void) {
                 CVectorPad plDir = m_matrix.up;
                 s32 spotFlag = (m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
                                 m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y < 0.20249999f) ? 1 : 0;
-                FUN_0040e1d0(20.0f, 1.0f, 1.0f, 1.0f, 1, &plPos, &plDir, spotFlag, 0);
+                CPointLights_AddLight(20.0f, 1.0f, 1.0f, 1.0f, 1, &plPos, &plDir, spotFlag, 0);
 
                 plPos = CVectorPad(
                     m_matrix.pos.x - m_matrix.up.x * 4.0f,
@@ -2958,9 +2958,9 @@ void CBike::PreRender(void) {
                 );
                 CVectorPad zeroDir(0.0f, 0.0f, 0.0f);
                 if (m_fBrakePedal > 0.0f) {
-                    FUN_0040e1d0(10.0f, 1.0f, 0.0f, 0.0f, 0, &plPos, &zeroDir, 0, 0);
+                    CPointLights_AddLight(10.0f, 1.0f, 0.0f, 0.0f, 0, &plPos, &zeroDir, 0, 0);
                 } else {
-                    FUN_0040e1d0(7.0f, 0.6f, 0.0f, 0.0f, 0, &plPos, &zeroDir, 0, 0);
+                    CPointLights_AddLight(7.0f, 0.6f, 0.0f, 0.0f, 0, &plPos, &zeroDir, 0, 0);
                 }
             }
         }
@@ -3312,7 +3312,7 @@ void CBike::PreRender(void) {
             m_matrix.pos.z + m_matrix.at.z * 2.0f
         );
         CVectorPad zeroDir(0.0f, 0.0f, 0.0f);
-        FUN_0040e1d0(12.0f, (f32)red * 0.02f, (f32)green * 0.02f, (f32)blue * 0.02f, 0, &plPos, &zeroDir, 0, 1);
+        CPointLights_AddLight(12.0f, (f32)red * 0.02f, (f32)green * 0.02f, (f32)blue * 0.02f, 0, &plPos, &zeroDir, 0, 1);
 
         for (u32 i = 0; i < 5; i++) {
             if (i < 2) {

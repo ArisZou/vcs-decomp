@@ -110,8 +110,8 @@ extern "C" {
     extern u8* gGameState __asm__("D_0048F820");
     extern u8* ms_modelInfoPtrs __asm__("D_00486518");
     extern f32 D_006F4500;
-    extern f32 D_006F4504;
-    extern f32 D_006F4508;
+    extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+    extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern f32 D_006F450C;
     extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
     extern f32 D_006F4534;
@@ -411,7 +411,7 @@ s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 sc
                  s32 temp, f32 upDist, f32 unk19) {
     u32 time = m_snTimeInMilliseconds;
     f32 dx = pos->x - D_006F4500;
-    f32 dy = pos->y - D_006F4504;
+    f32 dy = pos->y - TheCamera_m_matrix_pos_y;
     f32 distSq = dx * dx + dy * dy;
     if (drawDist * drawDist <= distSq && drawDist != 0.0f) {
         return 1;
@@ -585,7 +585,7 @@ void FUN_0038a118(f32* veh, s32 type) {
     }
     CVectorPad pos = *(CVectorPad*)(veh + 12);
     f32 dx = pos.x - D_006F4500;
-    f32 dy = pos.y - D_006F4504;
+    f32 dy = pos.y - TheCamera_m_matrix_pos_y;
     f32 distSq = dx * dx + dy * dy;
     if (gGameState == NULL) {
         CGameState_Alloc();
@@ -750,7 +750,7 @@ void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle
     u8 g = green;
     u8 b = blue;
     f32 dx = pos->x - D_006F4500;
-    f32 dy = pos->y - D_006F4504;
+    f32 dy = pos->y - TheCamera_m_matrix_pos_y;
     f32 distSq = dx * dx + dy * dy;
     bool bAlwaysDraw = true;
     u16 camMode = TheCamera_Cams[(u32)TheCamera_ActiveCam * 0x138];
@@ -763,7 +763,7 @@ void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 maxViewAngle
         }
     }
     if ((distSq < 729.0f || bAlwaysDraw) &&
-        (bAlwaysDraw || ((pos->x - D_006F4500) * D_006F4534 + (pos->y - D_006F4504) * D_006F4538 > -maxViewAngle))) {
+        (bAlwaysDraw || ((pos->x - D_006F4500) * D_006F4534 + (pos->y - TheCamera_m_matrix_pos_y) * D_006F4538 > -maxViewAngle))) {
         f32 dist = my_sqrtf(distSq);
         if (dist >= 20.25f && !bAlwaysDraw) {
             f32 factor = 1.0f - (dist - 18.0f) * (1.0f / 9.0f);
@@ -804,7 +804,7 @@ INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038ad60);
 void FUN_0038ae30(f32 dispX, f32 dispY, f32 frontX, f32 frontY, f32 sideX, f32 sideY, u8* ped) {
     CVectorPad pos = *(CVectorPad*)(ped + 0x30);
     f32 dx = pos.x - D_006F4500;
-    f32 dy = pos.y - D_006F4504;
+    f32 dy = pos.y - TheCamera_m_matrix_pos_y;
     f32 distSq = dx * dx + dy * dy;
     if (distSq < 169.0f) {
         if (ped == (u8*)FindPlayerPed() || FUN_003816f8(2.0f, TheCamera, ped + 0x30, D_006F4F70) != 0) {

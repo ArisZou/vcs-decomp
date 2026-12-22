@@ -31,7 +31,7 @@ extern "C" {
     void FUN_00218478(CEntity* ped, s32 a1);
     void SetMoveState(CEntity* ped, s32 a1) __asm__("FUN_001ef918");
     void SetPedState(CEntity* ped, s32 a1) __asm__("FUN_00219340");
-    void FUN_002792c0(s32 type, s32 entityType, CEntity* victim, CEntity* criminal, s32 time);
+    void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* victim, CEntity* criminal, s32 time) __asm__("FUN_002792c0");
     void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
     s32 FUN_001a8100(s16 modelIndex);
     s32 FUN_001a7e08(s16 modelIndex);
@@ -49,7 +49,7 @@ extern "C" {
     void FUN_00132f30(f32 dmg, CEntity* obj, s32 a2);
     void FUN_00237fc8(CEntity* ped);
     void FUN_003899b0(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, void* id, s32 type, void* tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b);
-    void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8);
+    void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     s32 FUN_001fdae0(CEntity* ped);
     void CPed_ResetPedState(CEntity* ped) __asm__("FUN_00201ef0");
     void FUN_002190c0(CEntity* ped, s32 a1);
@@ -457,7 +457,7 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
         }
         if (fleeFrom != NULL) {
             s32 evType = (ped->m_nPedType == 6) ? 15 : 14;
-            FUN_002792c0(evType, 1, entityOnFire, fleeFrom, 10000);
+            CEventList_RegisterEvent(evType, 1, entityOnFire, fleeFrom, 10000);
         }
     } else if (type == 8) {
         ((CObject*)entityOnFire)->m_pFire = fire;
@@ -469,7 +469,7 @@ CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire,
             FUN_0042aea8(entityOnFire);
         }
         if (fleeFrom != NULL) {
-            FUN_002792c0(16, 2, entityOnFire, fleeFrom, 10000);
+            CEventList_RegisterEvent(16, 2, entityOnFire, fleeFrom, 10000);
         }
     } else if (type == 0xE) {
         CSpecialEntity* special = (CSpecialEntity*)entityOnFire;
@@ -705,7 +705,7 @@ void CFire_ProcessFire(CFire* self) {
         dir.x = 0.0f;
         dir.y = 0.0f;
         dir.z = 0.0f;
-        FUN_0040e1d0(12.0f, col, col, 0.0f, 0, &pos, &dir, 0, 0);
+        CPointLights_AddLight(12.0f, col, col, 0.0f, 0, &pos, &dir, 0, 0);
     } else {
         CFire_Extinguish(self);
     }

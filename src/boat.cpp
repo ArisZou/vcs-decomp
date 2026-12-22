@@ -91,7 +91,7 @@ extern "C" {
 
     void FUN_003e5ff8(void* ptr, u8 createdBy);
     void FUN_003e66f8(void* ptr, s32 inChrg);
-    void FUN_003e6910(void* ptr);
+    void CVehicle_DeleteFromPool(void* ptr) __asm__("FUN_003e6910");
     void FUN_003e6998(void* ptr, u32 modelIndex);
     void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
     void FUN_0039fae8(void* ptr);
@@ -104,7 +104,7 @@ extern "C" {
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVector* pos, s32 time, u8 makeSound, u32 unused7, s32 scaleFlag);
+    void CExplosion_AddExplosion(CEntity* victim, CEntity* creator, s32 type, const CVector* pos, s32 time, u8 makeSound, u32 unused7, s32 scaleFlag) __asm__("FUN_002e1140");
     void SetRGBA(CRGBA* out, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -165,7 +165,7 @@ void CPlaneEntity::Destroy(s32 inChrg) {
     DeleteRwObject();
     FUN_003e66f8(this, 0);
     if (inChrg & 1) {
-        FUN_003e6910(this);
+        CVehicle_DeleteFromPool(this);
     }
 }
 extern "C" {
@@ -175,7 +175,7 @@ void FUN_0022c848(void* self, s32 inChrg) {
     reinterpret_cast<CPlaneEntity*>(self)->DeleteRwObject();
     FUN_003e66f8(self, 0);
     if (inChrg & 1) {
-        FUN_003e6910(self);
+        CVehicle_DeleteFromPool(self);
     }
 }
 #endif
@@ -476,7 +476,7 @@ void CPlaneEntity::ProcessControl() {
                 pos.x = m_matrix.pos.x;
                 pos.y = m_matrix.pos.y;
                 pos.z = m_matrix.pos.z;
-                FUN_002e1140(NULL, FindPlayerPed(), 6, &pos, 0, 1, 1, 0);
+                CExplosion_AddExplosion(NULL, FindPlayerPed(), 6, &pos, 0, 1, 1, 0);
 
                 CRGBA colors[8];
                 SetRGBA(&colors[0], 0, 0, 0, 0xFF);
@@ -518,7 +518,7 @@ void CPlaneEntity::ProcessControl() {
                            m_matrix.at.y * rz + m_matrix.pos.y;
                 expPos.z = m_matrix.right.z * rx + m_matrix.up.z * ry +
                            m_matrix.at.z * rz + m_matrix.pos.z;
-                FUN_002e1140(NULL, FindPlayerPed(), 6, &expPos, 0, 1, 1, 0);
+                CExplosion_AddExplosion(NULL, FindPlayerPed(), 6, &expPos, 0, 1, 1, 0);
             }
 
             if (elapsed == 0x3C) {
@@ -538,7 +538,7 @@ void CPlaneEntity::ProcessControl() {
                 pos.x = m_matrix.pos.x;
                 pos.y = m_matrix.pos.y;
                 pos.z = m_matrix.pos.z;
-                FUN_002e1140(NULL, FindPlayerPed(), 6, &pos, 0, 1, 1, 0);
+                CExplosion_AddExplosion(NULL, FindPlayerPed(), 6, &pos, 0, 1, 1, 0);
 
                 CRGBA colors[8];
                 SetRGBA(&colors[0], 0, 0, 0, 0xFF);
@@ -580,7 +580,7 @@ void CPlaneEntity::ProcessControl() {
                            m_matrix.at.y * rz + m_matrix.pos.y;
                 expPos.z = m_matrix.right.z * rx + m_matrix.up.z * ry +
                            m_matrix.at.z * rz + m_matrix.pos.z;
-                FUN_002e1140(NULL, FindPlayerPed(), 6, &expPos, 0, 1, 1, 0);
+                CExplosion_AddExplosion(NULL, FindPlayerPed(), 6, &expPos, 0, 1, 1, 0);
             }
 
             if (elapsed == 0x1E) {

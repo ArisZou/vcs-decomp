@@ -237,7 +237,7 @@ extern "C" {
     s32 FUN_003e69f0(void*);
     void FUN_003ea0e0(void*, s32);
     s32 FUN_003ea160(void*);
-    void FUN_003f3918(void*, s32);
+    void CVehicle_SetDriver(void*, s32) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void FUN_003f3978(void*, s32, s32);
     void Font_Reset(void) __asm__("FUN_003f3c30");
@@ -1641,7 +1641,7 @@ void FUN_0025a428(f32 radius, u8* phys) {
                     if ((*(u64*)(ent + 0x260) & 0x80000000000ULL) == 0 && FUN_003e69f0(ent) != 0) {
                         if (*(s32*)(ent + 0x384) != 0) {
                             FUN_002b33a0(*(void**)(ent + 0x384));
-                            FUN_003f3918(ent, 0);
+                            CVehicle_SetDriver(ent, 0);
                         }
                         for (s32 p = 0; p < (s32)ent[0x235]; p++) {
                             if (CVehicle_GetPassenger(ent, p) != NULL) {

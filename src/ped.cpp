@@ -79,7 +79,7 @@ extern "C" {
     u32 FUN_001effb0(u8* ped);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
-    void FUN_003f3918(void* veh, void* driver);
+    void CVehicle_SetDriver(void* veh, void* driver) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void FUN_003f3978(void* veh, s32 idx, void* ped);
     void SetInVehicle(void* ped, s32 unk) __asm__("FUN_00219cb8");
@@ -102,7 +102,7 @@ extern "C" {
     void CAnimBlendAssociation_SetCurrentTime(f32 time, CAnimBlendAssociation* assoc) __asm__("FUN_0018eb70");
     void FUN_001eedf0(u8* ped, s32 animGroup);
     s32 FUN_001f0c48(u8* ped);
-    void FUN_001f0d68(u8* ped, void* target, u64 run, s32 force, s32 forceDead);
+    void CPed_SetLookFlag(u8* ped, void* target, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0d68");
     s32 FUN_001ef4c0(u8* ped, u8* target, s32 checkBuildingsOnly);
     void SetMoveState(u8* ped, s32 state) __asm__("FUN_001ef918");
     void* FUN_001d0180(void);
@@ -225,7 +225,7 @@ extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u64 D_004AB838;
 extern u32 D_004AB840;
 extern u32** CPedType_ms_apPedType __asm__("D_0048A038");
-extern s32 D_00487FFC;
+extern s32 CPopulation_m_AllRandomPedsThisType __asm__("D_00487FFC");
 extern s16 D_004883AE;
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 D_0048A638;
@@ -478,7 +478,7 @@ void CPed::Construct(s32 pedType) {
     m_nField7D0 = 0;
     m_nField7D4 = 0;
     m_nField7D8 = 0;
-    if (FUN_002a9e08() != 0 && D_00487FFC != -1 && m_nPedType == D_00487FFC) {
+    if (FUN_002a9e08() != 0 && CPopulation_m_AllRandomPedsThisType != -1 && m_nPedType == CPopulation_m_AllRandomPedsThisType) {
         m_nField8B0 = 9;
     }
 }
@@ -1827,7 +1827,7 @@ void CPed::AimGun() {
         u64 res = FUN_002ee5c8(&m_pedIK, &pos);
         m_nPedFlags0 = (m_nPedFlags0 & ~0x400ULL) | ((res & 1ULL) << 10);
         if (m_pLookTarget != static_cast<CEntity*>(FUN_00218990(this))) {
-            FUN_001f0d68(reinterpret_cast<u8*>(this), FUN_00218990(this), 1, 1, 0);
+            CPed_SetLookFlag(reinterpret_cast<u8*>(this), FUN_00218990(this), 1, 1, 0);
         }
     } else {
         f32 pitch = (IsPedPlayer() != 0) ? m_fFPSMoveHeading : 0.0f;

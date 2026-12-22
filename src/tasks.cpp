@@ -293,7 +293,7 @@ extern "C" {
     void FUN_001ead88(...);
     void SetMoveState(...) __asm__("FUN_001ef918");
     u64 FUN_001effb0(...);
-    void FUN_001f0d68(...);
+    void CPed_SetLookFlag(...) __asm__("FUN_001f0d68");
     void FUN_001f0e48(...);
     void FUN_001f13d0(...);
     u64 IsPedInControl(...) __asm__("FUN_001fd9e0");
@@ -404,8 +404,8 @@ extern "C" {
     void FUN_002f2160(...);
     u32 FUN_002f3058(...);
     void FUN_002f4858(...);
-    u64 FUN_002f4960(...);
-    void FUN_002f4d30(...);
+    u64 CTimer_Update(...) __asm__("FUN_002f4960");
+    void CTimer_Stop(...) __asm__("FUN_002f4d30");
     f32 FUN_002f4de8(void);
     void FUN_002f9ce8(...);
     void FUN_002fa118(...);
@@ -570,7 +570,7 @@ extern "C" {
     void FUN_0040d7d8(...);
     void FUN_0040d898(...);
     void FUN_0040d8b8(...);
-    void FUN_0040e1d0(f32 a, f32 b, f32 c, f32 d, u8 e, void* f, void* g, u8 h, u32 i);
+    void CPointLights_AddLight(f32 a, f32 b, f32 c, f32 d, u8 e, void* f, void* g, u8 h, u32 i) __asm__("FUN_0040e1d0");
     u64 FUN_0040e600(...);
     u64 FUN_0042baa8(...);
     void FUN_0043b558(...);
@@ -3751,7 +3751,7 @@ u64 ScriptCmdDrawLightBeam(u64 script)
   lightDir[0] = 0.0f;
   lightDir[1] = 0.0f;
   lightDir[2] = -1.0f;
-  FUN_0040e1d0(radius + radius, (f32)(s32)r, (f32)(s32)g, (f32)(s32)b, 1, lightPos,
+  CPointLights_AddLight(radius + radius, (f32)(s32)r, (f32)(s32)g, (f32)(s32)b, 1, lightPos,
                lightDir, 1, 1);
 
   if (skipCorona == 0) {
@@ -5231,7 +5231,7 @@ void FUN_0021e728(u64 _a0, u64 _a1)
     if ((bVar2) || (iVar3 = GetPad(1), *(s16 *)(iVar3 + 0x22) != 0)) break;
     if (bVar1) {
       bVar1 = false;
-      FUN_002f4d30();
+      CTimer_Stop();
     }
     FUN_00284390();
     FUN_0018ee48(D_0051E490);
@@ -5365,7 +5365,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
       D_0048748F = 0xff;
       D_00486DDC = 0;
     }
-    FUN_002f4960();
+    CTimer_Update();
     FUN_0021e948();
     uVar4 = 1;
     if (D_00487A48 != 0) {
@@ -5402,7 +5402,7 @@ void FUN_0021ed88(u64 _a0, u64 _a1)
     uVar1 = FUN_0021df78(CGame_currLevel);
     FUN_0021dbf0(uVar1);
   }
-  FUN_002f4960();
+  CTimer_Update();
   while( true ) {
     FUN_001a7d60();
     while ((D_0048A654 != 1 && (D_00489F24 != 1))) {
@@ -5412,7 +5412,7 @@ void FUN_0021ed88(u64 _a0, u64 _a1)
     FUN_00285230();
     FUN_002fa908(0x520d60,3);
     FUN_003ba350();
-    FUN_002f4d30();
+    CTimer_Stop();
     if ((D_0048A654 != 1) && (D_00489F24 != 1)) break;
     if (D_00489F24 == 1) {
       D_0048A654 = D_00489F24;
@@ -6073,7 +6073,7 @@ void FUN_002200c0(u64 param_1, u64 param_2)
      ((lVar3 = IsPedPlayer(param_1), lVar3 != 0 && ((*(u64 *)((s32)param_2 + 0x48) & 0xe) == 6)))
      ) {
     FUN_0030a520(param_1,param_2);
-    FUN_001f0d68(param_1,param_2,1,0,0);
+    CPed_SetLookFlag(param_1,param_2,1,0,0);
     FUN_00203a70(param_1,700);
   }
   return;

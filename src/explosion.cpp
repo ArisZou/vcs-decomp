@@ -45,7 +45,7 @@ s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
 void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
 f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
 void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
-void FUN_002792c0(s32 type, s32 entityType, CEntity* entity, CEntity* criminal, s32 time);
+void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* entity, CEntity* criminal, s32 time) __asm__("FUN_002792c0");
 s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* outWaterLevel);
 void FUN_002bd6f0(void* fireMgr, const CVectorPad& pos, f32 size, u8 propagation);
 void CParticle_AddParticle(f32 size, s32 type, CVectorPad* pos, CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001e9040");
@@ -59,7 +59,7 @@ void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
                   const CVectorPad& coors, f32 size, f32 drawDist, void* tex,
                   u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
                   s32 useNearDist, f32 nearDist, void* pAttachedTo);
-void FUN_0040e1d0(f32 radius, f32 r, f32 g, f32 b, u8 fogType, CVectorPad* pos, CVectorPad* dir, u8 a, u32 b2);
+void CPointLights_AddLight(f32 radius, f32 r, f32 g, f32 b, u8 fogType, CVectorPad* pos, CVectorPad* dir, u8 a, u32 b2) __asm__("FUN_0040e1d0");
 void FUN_00196b38(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
 void FUN_00196ec8(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
 void FUN_00197068(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
@@ -216,7 +216,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
                 explosion.m_bIsBoat = 1;
             }
             CEntity* criminal = (creator != NULL && creator->IsPed()) ? creator : NULL;
-            FUN_002792c0(EVENT_EXPLOSION, EVENT_ENTITY_VEHICLE, explosion.m_pVictim,
+            CEventList_RegisterEvent(EVENT_EXPLOSION, EVENT_ENTITY_VEHICLE, explosion.m_pVictim,
                          criminal, 1000);
         }
         if (explosion.m_pVictim != NULL && explosion.m_bIsBoat == 0) {
@@ -432,7 +432,7 @@ void CExplosion::Update() {
                                  D_00487758[0], 1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
                 } else {
                     CVectorPad dir(0.0f, 0.0f, 0.0f);
-                    FUN_0040e1d0(20.0f, 1.0f, 1.0f, 0.5f, 0, &pos, &dir, 0, 1);
+                    CPointLights_AddLight(20.0f, 1.0f, 1.0f, 0.5f, 0, &pos, &dir, 0, 1);
                     FUN_0027dd80(reinterpret_cast<u32>(&explosion), 0xFF, 0xFF,
                                  200, 0xFF, pos, 8.0f, 120.0f,
                                  D_00487758[0], 1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
@@ -556,7 +556,7 @@ void CExplosion::Update() {
                                      1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
                     } else {
                         CVectorPad dir(0.0f, 0.0f, 0.0f);
-                        FUN_0040e1d0(15.0f, 1.0f, 0.0f, 0.0f, 0, &pos, &dir, 0, 1);
+                        CPointLights_AddLight(15.0f, 1.0f, 0.0f, 0.0f, 0, &pos, &dir, 0, 1);
                         FUN_0027dd80(reinterpret_cast<u32>(&explosion), 200, 100,
                                      0, 0xFF, pos, 6.0f, 80.0f, D_00487758[0],
                                      1, 1, 0, 0, 0.0f, 0, 1.5f, NULL);

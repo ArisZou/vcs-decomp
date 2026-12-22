@@ -599,7 +599,7 @@ extern "C" {
     extern char D_004ADB60[];
     extern char D_004ADB80[];
 
-    extern f32 D_006F4508;
+    extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
     extern s32 CGame_currLevel __asm__("D_004CD118");
     extern CTheZones* TheZones __asm__("D_00488C60");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
@@ -4168,7 +4168,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241d28);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void WorldSectors_GridToWorld(f32 gridX, f32 gridY, CVector4* out) {
-    f32 z = static_cast<f32>(static_cast<s32>(D_006F4508 + 16.0f) & ~0x1f);
+    f32 z = static_cast<f32>(static_cast<s32>(TheCamera_m_matrix_pos_z + 16.0f) & ~0x1f);
     if (gGameState == NULL) {
         CGameState_Alloc();
     }

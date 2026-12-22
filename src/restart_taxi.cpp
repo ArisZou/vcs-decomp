@@ -172,10 +172,10 @@ extern "C" {
     void FUN_002e01b0(void*, void*);
     void* FUN_0038e9f8(void*, PackedKey4, u8*);
     void FUN_0046fe48(void*, s32, s32);
-    void FUN_002f4d30(void*);
+    void CTimer_Stop(void*) __asm__("FUN_002f4d30");
     void FUN_003cbe10(void);
     void FUN_003cc058(void*);
-    void FUN_002f4960(void);
+    void CTimer_Update(void) __asm__("FUN_002f4960");
     void FUN_0010d138(void*, s32);
     void FUN_00228750(u8, u8);
     void FUN_001e2348(s32);
@@ -192,7 +192,7 @@ extern "C" {
     void* OperatorNewArray(s32) __asm__("FUN_002bd178");
     void OperatorDeleteArray(void*) __asm__("FUN_002bd1d8");
     void FUN_00335a20(void*, s32);
-    void FUN_003e6910(void*);
+    void CVehicle_DeleteFromPool(void*) __asm__("FUN_003e6910");
     void FUN_00337208(void*);
     extern void* D_00490438;
     UnkListMgr* PoolList_Init(UnkListMgr* self) __asm__("FUN_0024ac48");
@@ -359,7 +359,7 @@ extern "C" {
     extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
     void FUN_00255de0(void);
     s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
-    void FUN_003f3918(CVehicle*, s32);
+    void CVehicle_SetDriver(CVehicle*, s32) __asm__("FUN_003f3918");
     void FUN_003e8ab8(CVehicle*, CPed*);
     void FUN_002791d0(void);
     CVectorPad FUN_0024a0d8(CPlayerInfo*);
@@ -426,7 +426,7 @@ extern "C" {
     void FUN_003451a8(CBike*);
     void FUN_00336ca0(CBike*);
     void FUN_004380e0(CVehicle*);
-    void FUN_003f3718(CVehicle*, s32);
+    void CVehicle_SetHandbrake(CVehicle*, s32) __asm__("FUN_003f3718");
 
     extern s32 D_00487410;
     void FUN_003ef900(void);
@@ -1167,7 +1167,7 @@ static inline void RemovePlayerFromVehicleOnWB(CPed* ped) {
         CVehicle* veh = ped->m_pMyVehicle;
         if (veh != NULL) {
             if (veh->m_pDriver == ped) {
-                FUN_003f3918(veh, 0);
+                CVehicle_SetDriver(veh, 0);
                 if (((veh->m_nFlags >> 4) & 0x1F) != 5) {
                     veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
                 }
@@ -1434,18 +1434,18 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024c428);
 #ifdef NON_MATCHING
 void CGameLogic_LoadSceneAtPos(void* pos) __asm__("FUN_0024cee8");
 void CGameLogic_LoadSceneAtPos(void* pos) {
-    FUN_002f4d30(pos);
+    CTimer_Stop(pos);
     FUN_003cbe10();
     FUN_003cc058(pos);
-    FUN_002f4960();
+    CTimer_Update();
     FUN_0010d138(gPlayers[PlayerInFocus].m_pPed + 0x30, 0);
 }
 #else
 void FUN_0024cee8(void* pos) {
-    FUN_002f4d30(pos);
+    CTimer_Stop(pos);
     FUN_003cbe10();
     FUN_003cc058(pos);
-    FUN_002f4960();
+    CTimer_Update();
     FUN_0010d138(gPlayers[PlayerInFocus].m_pPed + 0x30, 0);
 }
 #endif
@@ -1516,7 +1516,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     FUN_00214900(gPlayers[PlayerInFocus].m_pPed, D_00487400);
     FUN_003cbe68(&pos);
     FUN_00214a08(gPlayers[PlayerInFocus].m_pPed);
-    FUN_002f4960();
+    CTimer_Update();
     FUN_0031db00(GetHud());
     FUN_0031c170(GetHud(), 0);
     FUN_0023afb0(D_0050AA08);
@@ -2418,7 +2418,7 @@ void CBmx::Destroy(s32 inChrg) {
     m_vtable = &D_00490438;
     CBike::Destroy(0);
     if ((inChrg & 1) != 0) {
-        FUN_003e6910(this);
+        CVehicle_DeleteFromPool(this);
     }
 }
 
@@ -2437,7 +2437,7 @@ void FUN_0024ed78(u8* self, u32 flags) {
     *(void**)(self + 0x5C) = &D_00490438;
     FUN_00335a20(self, 0);
     if ((flags & 1) != 0) {
-        FUN_003e6910(self);
+        CVehicle_DeleteFromPool(self);
     }
 }
 
@@ -2597,7 +2597,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         if (m_nFlags260 & 0x1000000000000000ULL) {
             m_fGasPedal = 0.0f;
             m_fBrakePedal = 1.0f;
-            FUN_003f3718(this, 1);
+            CVehicle_SetHandbrake(this, 1);
         } else {
             BikeFlags64() &= ~0x0000000100000000ULL;
         }
@@ -2615,9 +2615,9 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         m_fBrakePedal = 0.0f;
         f32 spdSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
         if (spdSq < 0.01f || (BikeFlags64() & 0x0000000200000000ULL)) {
-            FUN_003f3718(this, 1);
+            CVehicle_SetHandbrake(this, 1);
         } else {
-            FUN_003f3718(this, 0);
+            CVehicle_SetHandbrake(this, 0);
         }
         m_fGasPedal = 0.0f;
         m_nCarHornTimer = 0;
@@ -2635,14 +2635,14 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         if (m_nFlags260 & 0x1000000000000000ULL) {
             m_fGasPedal = 0.0f;
             m_fBrakePedal = 1.0f;
-            FUN_003f3718(this, 1);
+            CVehicle_SetHandbrake(this, 1);
         }
         break;
     }
 
     case 5: {
         m_fBrakePedal = 0.05f;
-        FUN_003f3718(this, 1);
+        CVehicle_SetHandbrake(this, 1);
         m_fSteerAngle = 0.0f;
         m_fGasPedal = 0.0f;
         m_nCarHornTimer = 0;
@@ -2658,10 +2658,10 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         f32 spdSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
         if (spdSq < 0.01f) {
             m_fBrakePedal = 1.0f;
-            FUN_003f3718(this, 1);
+            CVehicle_SetHandbrake(this, 1);
         } else {
             m_fBrakePedal = 0.0f;
-            FUN_003f3718(this, 0);
+            CVehicle_SetHandbrake(this, 0);
         }
         m_fSteerAngle = 0.0f;
         m_fGasPedal = 0.0f;

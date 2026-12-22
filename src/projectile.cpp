@@ -34,7 +34,7 @@ extern "C" {
     void SetFrictionMoveSpeed(CPhysical* phys, const CVector* vel) __asm__("FUN_003562c0");
     void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
     void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
-    void FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, u32 time, u8 makeSound, u32 unk7, u32 unk8);
+    void CExplosion_AddExplosion(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, u32 time, u8 makeSound, u32 unk7, u32 unk8) __asm__("FUN_002e1140");
     void FUN_00473dc8(const char* msg);
     s32 FUN_0020c400(CEntity* ped);
     CEntity* IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
@@ -430,24 +430,24 @@ void RemoveProjectile(CProjectileInfo* info, CObject* projectile, s32 bExplode) 
             switch (info->m_eWeaponType) {
             case 12:
             case 13:
-                FUN_002e1140(NULL, info->m_pSource, 0, &projectile->m_matrix.pos, 0, 1, 0, info->m_nUnk20);
+                CExplosion_AddExplosion(NULL, info->m_pSource, 0, &projectile->m_matrix.pos, 0, 1, 0, info->m_nUnk20);
                 break;
             case 14:
             case 15:
-                FUN_002e1140(NULL, info->m_pSource, 8, &projectile->m_matrix.pos, 0, 1, 0, info->m_nUnk20);
+                CExplosion_AddExplosion(NULL, info->m_pSource, 8, &projectile->m_matrix.pos, 0, 1, 0, info->m_nUnk20);
                 break;
             case 17:
-                FUN_002e1140(NULL, info->m_pSource, 1, &projectile->m_matrix.pos, 0, 1, 0, 0);
+                CExplosion_AddExplosion(NULL, info->m_pSource, 1, &projectile->m_matrix.pos, 0, 1, 0, 0);
                 break;
             case 18:
                 if (info->m_pSource != NULL && info->m_pSource->IsVehicle()) {
                     if (projectile->m_nProjectileParam == 0) {
                         CEntity* driver = static_cast<CEntity*>(static_cast<CVehicle*>(info->m_pSource)->m_pDriver);
-                        FUN_002e1140(NULL, driver, 2, &projectile->m_matrix.pos, 0, 1, 1, 0);
+                        CExplosion_AddExplosion(NULL, driver, 2, &projectile->m_matrix.pos, 0, 1, 1, 0);
                     }
                 } else {
                     if (projectile->m_nProjectileParam == 0) {
-                        FUN_002e1140(NULL, info->m_pSource, 2, &projectile->m_matrix.pos, 0, 1, 1, 0);
+                        CExplosion_AddExplosion(NULL, info->m_pSource, 2, &projectile->m_matrix.pos, 0, 1, 1, 0);
                     }
                 }
                 break;
@@ -470,21 +470,21 @@ INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00180fc8);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void RemoveNotAdd(CEntity* entity, s32 weaponType, const CVectorPad* pos) {
     if (weaponType == 12) {
-        FUN_002e1140(NULL, entity, 0, pos, 0, 1, 0, 0);
+        CExplosion_AddExplosion(NULL, entity, 0, pos, 0, 1, 0, 0);
     } else if (weaponType == 17) {
-        FUN_002e1140(NULL, entity, 1, pos, 0, 1, 0, 0);
+        CExplosion_AddExplosion(NULL, entity, 1, pos, 0, 1, 0, 0);
     } else if (weaponType == 18) {
-        FUN_002e1140(NULL, entity, 2, pos, 0, 1, 0, 0);
+        CExplosion_AddExplosion(NULL, entity, 2, pos, 0, 1, 0, 0);
     }
 }
 #else
 extern "C" void FUN_00181170(CEntity* entity, s32 weaponType, const CVectorPad* pos) {
     if (weaponType == 12) {
-        FUN_002e1140(NULL, entity, 0, pos, 0, 1, 0, 0);
+        CExplosion_AddExplosion(NULL, entity, 0, pos, 0, 1, 0, 0);
     } else if (weaponType == 17) {
-        FUN_002e1140(NULL, entity, 1, pos, 0, 1, 0, 0);
+        CExplosion_AddExplosion(NULL, entity, 1, pos, 0, 1, 0, 0);
     } else if (weaponType == 18) {
-        FUN_002e1140(NULL, entity, 2, pos, 0, 1, 0, 0);
+        CExplosion_AddExplosion(NULL, entity, 2, pos, 0, 1, 0, 0);
     }
 }
 #endif

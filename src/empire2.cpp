@@ -190,7 +190,7 @@ extern "C" {
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_00410448(void* self, s32 flags);
     void InitEmpireAircraftGunOffset(s64 enable, s64 magic) __asm__("FUN_002eba08");
-    void FUN_003e6910(void* ptr);
+    void CVehicle_DeleteFromPool(void* ptr) __asm__("FUN_003e6910");
     void FUN_003f46a8(void* ptr);
     u32 FUN_003f4818(void* ptr);
     void FUN_00408f20(void* value);
@@ -275,7 +275,7 @@ extern "C" {
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern f32 D_006F4500;
-    extern f32 D_006F4504;
+    extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern void* gAnimManager __asm__("D_0048F048");
     extern s32 D_00520620;
     extern u8 D_00520624;
@@ -322,7 +322,7 @@ extern "C" {
     u32 FUN_00479e60(void* iterator);
     void* MemMoveBytes(void* dst, const void* src, s32 size) __asm__("FUN_0045cebc");
     void* FUN_00346a10(void* dict, void* callback, void* data);
-    s32 FUN_003f3718(void* self, s32 value);
+    s32 CVehicle_SetHandbrake(void* self, s32 value) __asm__("FUN_003f3718");
     void SetFrictionMoveSpeed(void* self, const CVectorPad* speed) __asm__("FUN_003562c0");
     s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     s32 FUN_00285460(void* pad);
@@ -1544,7 +1544,7 @@ void DestroyEmpireAircraft(CEmpireAircraft* aircraft, s32 flags) {
     aircraft->m_vtable = D_00490968;
     FUN_001344d0(aircraft, 0);
     if (flags & 1) {
-        FUN_003e6910(aircraft);
+        CVehicle_DeleteFromPool(aircraft);
     }
 }
 #else
@@ -1552,7 +1552,7 @@ extern "C" void FUN_002e6460(u8* self, s32 flags) {
     *(void**)(self + 0x5C) = D_00490968;
     FUN_001344d0(self, 0);
     if (flags & 1) {
-        FUN_003e6910(self);
+        CVehicle_DeleteFromPool(self);
     }
 }
 __asm__(".balign 8\n");
@@ -1892,7 +1892,7 @@ void CEmpireAircraft::ProcessControlInputs(u8 padNum) {
     m_fSteerAngle = 0.0f;
     m_fGasPedal = 0.0f;
     m_fBrakePedal = 1.0f;
-    FUN_003f3718(this, 0);
+    CVehicle_SetHandbrake(this, 0);
 
     if (pad->DisablePlayerControls != 0) {
         reinterpret_cast<CPlayerPed*>(FUN_0024a430())->KeepAreaAroundPlayerClear();
@@ -3050,9 +3050,9 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
     FUN_002aa058(this);
 
     if (static_cast<u16>(m_nModelIndex + 0x3CC) < 2) {
-        FUN_002e1140(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);
+        CExplosion_AddExplosion(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);
     } else {
-        FUN_002e1140(this, culprit, 6, &m_matrix.pos, 0, 1, 1, 0);
+        CExplosion_AddExplosion(this, culprit, 6, &m_matrix.pos, 0, 1, 1, 0);
     }
 }
 #else

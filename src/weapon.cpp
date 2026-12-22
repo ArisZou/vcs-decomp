@@ -183,7 +183,7 @@ extern "C" {
     f32 FUN_0044a3c0(f32 x);
     void FUN_001ebcf0(void* node, void* prev, void* list);
     void FUN_00169098(void* p, void* d, s32 a);
-    void FUN_002792c0(s32 type, s32 subtype, void* ent1, void* ent2, s32 time);
+    void CEventList_RegisterEvent(s32 type, s32 subtype, void* ent1, void* ent2, s32 time) __asm__("FUN_002792c0");
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     s32 FUN_00239420(void* ped);
     void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
@@ -234,7 +234,7 @@ extern "C" {
     CPlayerInfo* FUN_00237fb0(void* ped);
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
     void CParticle_AddParticle(s32 a, s32 b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
-    void FUN_0040e1d0(f32 a, f32 b, f32 c, s32 d, s32 e, void* f, void* g, s32 h, s32 i);
+    void CPointLights_AddLight(f32 a, f32 b, f32 c, s32 d, s32 e, void* f, void* g, s32 h, s32 i) __asm__("FUN_0040e1d0");
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves) __asm__("FUN_0026ee50");
     void FUN_00154c38(s32 type, void* pos, s32 unk);
@@ -244,12 +244,12 @@ extern "C" {
     void FUN_00174a90(void* ent, s32 arg);
     f32 sqrtf(f32 x);
     void FUN_001d7940(f32 dmg, void* ped, s32 a, s32 b, s32 c, s32 d, s32 e);
-    s32 FUN_003c4318(void* ent);
+    s32 CEntity_GetIsOnScreen(void* ent) __asm__("FUN_003c4318");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_003e80a0(f32 dmg, void* veh, s32 a, s32 b, void* c);
     void FUN_00209cd0(void* ped, void* ent, s32 a);
-    void FUN_002e1140(void* ent, void* owner, s32 type, void* pos, s32 a, s32 b, s32 c, s32 d);
+    void CExplosion_AddExplosion(void* ent, void* owner, s32 type, void* pos, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_002e1140");
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     void CPhysical_AddToMovingList(void* phys) __asm__("FUN_00347c28");
     void FUN_00108d58(CColPoint* dst, const CColPoint* src);
@@ -859,7 +859,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             CVectorPad sndPos = *source;
             FUN_001305f8(info->m_fRadius, &sndPos);
             if (wt == 0xB) {
-                FUN_002792c0(4, 1, FindPlayerPed(), FindPlayerPed(), 1000);
+                CEventList_RegisterEvent(4, 1, FindPlayerPed(), FindPlayerPed(), 1000);
             }
         }
     }
@@ -1136,7 +1136,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
         } else {
             evType = (hitPed->m_nPedType == 6) ? 3 : 1;
         }
-        FUN_002792c0(evType, 1, hitPed, shooter, 2000);
+        CEventList_RegisterEvent(evType, 1, hitPed, shooter, 2000);
         numPeds = shooterPed->m_nNumNearPeds;
     }
     CVectorPad qPos = *source;
@@ -1504,9 +1504,9 @@ no_target:
                 return 0;
             }
         }
-        FUN_002792c0(4, 1, shooter, shooter, 1000);
+        CEventList_RegisterEvent(4, 1, shooter, shooter, 1000);
     } else if (shooter->IsVehicle() && static_cast<CVehicle*>(shooter)->m_pDriver != NULL) {
-        FUN_002792c0(4, 2, shooter, static_cast<CVehicle*>(shooter)->m_pDriver, 1000);
+        CEventList_RegisterEvent(4, 2, shooter, static_cast<CVehicle*>(shooter)->m_pDriver, 1000);
     }
     if (shooter == FindPlayerPed() && (m_FrameCounter & 3) == 0) {
         FUN_002cfea8(shooter, reinterpret_cast<CVector*>(&start), reinterpret_cast<CVector*>(&end));
@@ -1598,7 +1598,7 @@ void CWeapon_AddGunEffects(s32 weaponType, CVector* source, CVector* target, u16
         flashDir.x = 0.0f;
         flashDir.y = 0.0f;
         flashDir.z = 0.0f;
-        FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &flashPos, &flashDir, 0, 0);
+        CPointLights_AddLight(5.0f, 1.0f, 0.8f, 0, 0, &flashPos, &flashDir, 0, 0);
         flashPos.x = source->x;
         flashPos.y = source->y;
         flashPos.z = source->z;
@@ -1635,7 +1635,7 @@ void CWeapon_AddGunEffects(s32 weaponType, CVector* source, CVector* target, u16
         flashDir.x = 0.0f;
         flashDir.y = 0.0f;
         flashDir.z = 0.0f;
-        FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &flashPos, &flashDir, 0, 0);
+        CPointLights_AddLight(5.0f, 1.0f, 0.8f, 0, 0, &flashPos, &flashDir, 0, 0);
         flashPos.x = source->x;
         flashPos.y = source->y;
         flashPos.z = source->z;
@@ -1676,7 +1676,7 @@ void CWeapon_AddGunEffects(s32 weaponType, CVector* source, CVector* target, u16
         flashDir.x = 0.0f;
         flashDir.y = 0.0f;
         flashDir.z = 0.0f;
-        FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &flashPos, &flashDir, 0, 0);
+        CPointLights_AddLight(5.0f, 1.0f, 0.8f, 0, 0, &flashPos, &flashDir, 0, 0);
         flashPos.x = source->x;
         flashPos.y = source->y;
         flashPos.z = source->z;
@@ -2157,9 +2157,9 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     FUN_001d7940((f32)(s32)dmg, hitPed, (s32)shooter, weap->m_eWeaponType,
                                  colPoint->m_nPieceTypeB, dir & 0xFF, 0);
                     if (hitPed->m_nPedType == 6) {
-                        FUN_002792c0(0xC, 1, hitPed, shooter, 10000);
+                        CEventList_RegisterEvent(0xC, 1, hitPed, shooter, 10000);
                     } else {
-                        FUN_002792c0(0xB, 1, hitPed, shooter, 10000);
+                        CEventList_RegisterEvent(0xB, 1, hitPed, shooter, 10000);
                     }
                     if (outF != 0) FUN_00219ff8(hitPed);
                 } else {
@@ -2605,7 +2605,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             u32 weaponDamage = (u32)weaponInfo->m_nDamage;
             u32 dmg = quadDmg ? (weaponDamage * 4 < 256 ? weaponDamage * 4 : 255) : weaponDamage;
             victimPed->InflictDamage(shooter, weaponType, (f32)(s32)dmg, 0, dir & 0xFF, 0);
-            FUN_002792c0((victimPed->m_nPedType == 6) ? 0xC : 0xB, 1, hitEnt, shooter, 10000);
+            CEventList_RegisterEvent((victimPed->m_nPedType == 6) ? 0xC : 0xB, 1, hitEnt, shooter, 10000);
             if (D_00489F80 != 0) {
                 u8 cnt = ((u32)(weaponType - 0x15) < 3) ? 0x20 : 8;
                 CVectorPad sv;
@@ -2775,14 +2775,14 @@ s32 CWeapon_FireShotgun(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     smokeDir3.y = rot.y * 0.25f;
     smokeDir3.z = 0.0f;
     CParticle_AddParticle(0x3DCCCCCD, 0x12, &flashPos, &smokeDir3, 0, 0, 0, 0, 0);
-    FUN_002792c0(4, 1, shooter, shooter, 1000);
+    CEventList_RegisterEvent(4, 1, shooter, shooter, 1000);
 
     CVectorPad lightPos = origin;
     CVectorPad lightDir;
     lightDir.x = 0.0f;
     lightDir.y = 0.0f;
     lightDir.z = 0.0f;
-    FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &lightPos, &lightDir, 0, 0);
+    CPointLights_AddLight(5.0f, 1.0f, 0.8f, 0, 0, &lightPos, &lightDir, 0, 0);
 
     f32 fireAngle = 0.0f;
     if (shooter->IsPed() && static_cast<CPed*>(shooter)->m_pPointGunAt != NULL) {
@@ -2909,9 +2909,9 @@ s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPa
     }
     CWorld_pIgnoreEntity = NULL;
     if (shooter->IsPed()) {
-        FUN_002792c0(4, 1, shooter, shooter, 1000);
+        CEventList_RegisterEvent(4, 1, shooter, shooter, 1000);
     } else if (shooter->IsVehicle() && static_cast<CVehicle*>(shooter)->m_pDriver != NULL) {
-        FUN_002792c0(4, 2, shooter, static_cast<CVehicle*>(shooter)->m_pDriver, 1000);
+        CEventList_RegisterEvent(4, 2, shooter, static_cast<CVehicle*>(shooter)->m_pDriver, 1000);
     }
     return 1;
 }
@@ -3118,9 +3118,9 @@ s32 CWeapon_FireSniper(CWeapon* weap, CEntity* shooter) {
         }
 
         if (shooter->IsPed()) {
-            FUN_002792c0(4, 1, shooter, shooter, 1000);
+            CEventList_RegisterEvent(4, 1, shooter, shooter, 1000);
         } else if (shooter->IsVehicle() && static_cast<CVehicle*>(shooter)->m_pDriver != NULL) {
-            FUN_002792c0(4, 2, shooter, static_cast<CVehicle*>(shooter)->m_pDriver, 1000);
+            CEventList_RegisterEvent(4, 2, shooter, static_cast<CVehicle*>(shooter)->m_pDriver, 1000);
         }
         return 1;
     }
@@ -3422,7 +3422,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
     end.z += (f32)(u8)GetRandomNumber() * 0.01f - 1.28f;
 
     CWeapon_DoDriveByAutoAiming(FindPlayerPed(), vehicle, &start, &end);
-    FUN_002792c0(4, 1, FindPlayerPed(), FindPlayerPed(), 1000);
+    CEventList_RegisterEvent(4, 1, FindPlayerPed(), FindPlayerPed(), 1000);
     if (FUN_00377468(D_006F44D0) != 0 || FUN_00377520(D_006F44D0) != 0) {
         CVectorPad flashDir = muzzle - end;
         f32 lenSqr = flashDir.x * flashDir.x + flashDir.y * flashDir.y + flashDir.z * flashDir.z;
@@ -3450,13 +3450,13 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
         CVectorPad flashPos = start;
         FUN_00169098(&flashPos, &flashDir, 1);
     }
-    FUN_002792c0(4, 2, vehicle, FindPlayerPed(), 1000);
+    CEventList_RegisterEvent(4, 2, vehicle, FindPlayerPed(), 1000);
     CVectorPad zeroDir;
     zeroDir.x = 0.0f;
     zeroDir.y = 0.0f;
     zeroDir.z = 0.0f;
     CVectorPad lightPos = start;
-    FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &lightPos, &zeroDir, 0, 0);
+    CPointLights_AddLight(5.0f, 1.0f, 0.8f, 0, 0, &lightPos, &zeroDir, 0, 0);
 
     D_004CD2D3 = 1;
     CWorld_pIgnoreEntity = vehicle;
@@ -3536,7 +3536,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                                                   colPoint.m_nPieceTypeB, dir & 0xFF, 0);
                 }
 
-                if (FUN_003c4318(hitEnt) != 0 && D_00489F80 != 0) {
+                if (CEntity_GetIsOnScreen(hitEnt) != 0 && D_00489F80 != 0) {
                     CVectorPad bloodPos;
                     bloodPos.x = hitEnt->m_matrix.pos.x;
                     bloodPos.y = hitEnt->m_matrix.pos.y;
@@ -3560,7 +3560,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                         player = FindPlayerPed();
                         eventType = 0xB;
                     }
-                    FUN_002792c0(eventType, 1, hitPed, player, 10000);
+                    CEventList_RegisterEvent(eventType, 1, hitPed, player, 10000);
                 } else {
                     u32 damage = (u32)info->m_nDamage;
                     if (quadDmg != 0) {
@@ -4094,7 +4094,7 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
 
     lightDir = *source;
     particleDir.x = 0.0f; particleDir.y = 0.0f; particleDir.z = 0.0f;
-    FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &lightDir, &particleDir, 0, 0);
+    CPointLights_AddLight(5.0f, 1.0f, 0.8f, 0, 0, &lightDir, &particleDir, 0, 0);
 
     FUN_001908c0(source, target, &colPoint, &hitEnt, 1, 1, 1, 1, 0, 0, 0, 0, 0);
 

@@ -21,7 +21,7 @@ extern "C" {
     s32 FUN_0032e6b8(CEntity* e);
     s32 FUN_003a6748(CEntity* e);
     s32 FUN_003e9fb0(CEntity* e);
-    s32 FUN_003c4318(CEntity* e);
+    s32 CEntity_GetIsOnScreen(CEntity* e) __asm__("FUN_003c4318");
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
     void HeapFree(void* ptr) __asm__("FUN_002bc9f8");
@@ -84,7 +84,7 @@ void FUN_003c50a8(CEntity* e) {
             FUN_00154d10(ms_fTimeStepNonClipped * 0.02f, e->m_pRwObject, 1);
         } else {
             if ((e->m_nFlags & 0x40000000000ULL) == 0) {
-                u64 ret = (u64)FUN_003c4318(e);
+                u64 ret = (u64)CEntity_GetIsOnScreen(e);
                 e->m_nFlags = (e->m_nFlags & ~0x40000000000ULL) | ((ret ^ 1) & 1) << 42;
             }
             FUN_00154d10(ms_fTimeStep * 0.02f, e->m_pRwObject,

@@ -59,7 +59,7 @@ extern "C" {
     void CGameState_Alloc() __asm__("FUN_00472cf8");
     s32 CSprite_CalcScreenCoors(CVectorPad* pos, f32* out2d, f32* w, f32* h, s32 check) __asm__("FUN_0039fc48");
     void* FUN_00476898();
-    void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8);
+    void CPointLights_AddLight(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8) __asm__("FUN_0040e1d0");
     void FUN_003899b0(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, s32 id, s32 type, u32 tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b);
 }
 
@@ -474,7 +474,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                 zeroDir.y = 0.0f;
                 zeroDir.z = 0.0f;
                 p1 = worldPos;
-                FUN_0040e1d0(effect->range, 0.0f, 0.0f, 0.0f, 0, &p1, &zeroDir, 0, 1);
+                CPointLights_AddLight(effect->range, 0.0f, 0.0f, 0.0f, 0, &p1, &zeroDir, 0, 1);
             } else {
                 CVectorPad zeroDir;
                 zeroDir.x = 0.0f;
@@ -482,7 +482,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                 zeroDir.z = 0.0f;
                 p1 = worldPos;
                 f32 brightness = *(f32*)(gTimeCycle + 0x3300);
-                FUN_0040e1d0(
+                CPointLights_AddLight(
                     effect->range,
                     (f32)effect->r * brightness * (1.0f / 256.0f),
                     (f32)effect->g * brightness * (1.0f / 256.0f),
@@ -500,7 +500,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                 zeroDir.y = 0.0f;
                 zeroDir.z = 0.0f;
                 p1 = worldPos;
-                FUN_0040e1d0(
+                CPointLights_AddLight(
                     0.0f,
                     (f32)effect->r * (1.0f / 256.0f),
                     (f32)effect->g * (1.0f / 256.0f),
@@ -513,7 +513,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
                 zeroDir.y = 0.0f;
                 zeroDir.z = 0.0f;
                 p1 = worldPos;
-                FUN_0040e1d0(
+                CPointLights_AddLight(
                     0.0f,
                     (f32)effect->r * (1.0f / 256.0f),
                     (f32)effect->g * (1.0f / 256.0f),

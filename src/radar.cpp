@@ -94,8 +94,8 @@ extern f32 TheCamera_m_matrix_up_y __asm__("D_006F44E4");
 extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
 extern u32 D_006F44EC;
 extern f32 D_006F4500;
-extern f32 D_006F4504;
-extern f32 D_006F4508;
+extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern u8 D_006F4590[];
@@ -558,7 +558,7 @@ void FUN_00110eb0(u8* radar) {
         D_004D3E6C = pos[1];
     } else {
         D_004D3E68 = D_006F4500;
-        D_004D3E6C = D_006F4504;
+        D_004D3E6C = TheCamera_m_matrix_pos_y;
         *(f32*)(radar + 0x1AC8) = 256.0f;
     }
     if (gpMenuPrefs == NULL) {
@@ -2683,7 +2683,7 @@ void FUN_00119918(u8* radar, f32 radius) {
             }
             if (ok) {
                 if (-(TheCamera_m_matrix_up_x * pos[0] + TheCamera_m_matrix_up_y * pos[1] + TheCamera_m_matrix_up_z * pos[2]) <
-                    -(TheCamera_m_matrix_up_x * D_006F4500 + TheCamera_m_matrix_up_y * D_006F4504 + TheCamera_m_matrix_up_z * D_006F4508)) {
+                    -(TheCamera_m_matrix_up_x * D_006F4500 + TheCamera_m_matrix_up_y * TheCamera_m_matrix_pos_y + TheCamera_m_matrix_up_z * TheCamera_m_matrix_pos_z)) {
                     RwRenderStateSet(1, *(s32*)D_006EDD90);
                     f32 out[3];
                     f32 w = 0.0f, h = 0.0f;

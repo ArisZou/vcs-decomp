@@ -96,7 +96,7 @@ extern "C" {
     f32 FUN_00478ef8(void* vec);
     void CWorld_Add(CObject* obj) __asm__("FUN_0018f8f8");
     void FUN_003c3250(CObject* obj);
-    void FUN_002f4960(void);
+    void CTimer_Update(void) __asm__("FUN_002f4960");
     u32 FUN_00428a98(CCutsceneMgr* mgr);
     void* FUN_002bd148(s32 size);
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
@@ -1122,8 +1122,8 @@ void SetupCutsceneToStart(CCutsceneMgr* mgr) {
         }
         idx--;
     }
-    FUN_002f4960();
-    FUN_002f4960();
+    CTimer_Update();
+    CTimer_Update();
     mgr->m_bSkipping = 0;
     mgr->m_bRunning = 1;
     mgr->m_fTime = 0.0f;

@@ -70,7 +70,7 @@ extern "C" {
     CPlane* CAutomobile_Construct(CPlane* self, s32 id, u8 createdBy, s32 a) __asm__("FUN_001337f0");
     RwObject* FUN_0019b298(void* node);
     void FUN_00394ba0(void* mi, s32 wheel, void* out, s32 flag);
-    void FUN_003f3718(void* veh, s32 on);
+    void CVehicle_SetHandbrake(void* veh, s32 on) __asm__("FUN_003f3718");
     void* FUN_0024a430(void);
     void* FUN_0024a2d0(void);
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -90,7 +90,7 @@ extern "C" {
     void FUN_003ea0e0(void* self, s32 a);
     void FUN_002bd7c8(f32 r, void* data, void* a, void* b, s32 c, s32 d);
     void FUN_002aa058(void* self);
-    void FUN_002e1140(void* creator, void* target, s32 type, void* pos, s32 radius, s32 a, s32 b, s32 c);
+    void CExplosion_AddExplosion(void* creator, void* target, s32 type, void* pos, s32 radius, s32 a, s32 b, s32 c) __asm__("FUN_002e1140");
 }
 
 struct CPlaneLinkNode {
@@ -134,7 +134,7 @@ extern "C" {
     void* FUN_002bd148(s32 size);
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
-    void FUN_003e6910(void* self);
+    void CVehicle_DeleteFromPool(void* self) __asm__("FUN_003e6910");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     f32 FUN_0044a2d0(f32);
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
@@ -708,7 +708,7 @@ CPlane* CPlane::Construct(s32 id, u8 createdBy) {
     if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_RF])) != NULL) rwObject->flags = 0;
     if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_LB])) != NULL) rwObject->flags = 0;
     if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_RB])) != NULL) rwObject->flags = 0;
-    FUN_003f3718(this, 1);
+    CVehicle_SetHandbrake(this, 1);
     return this;
 }
 #else
@@ -721,7 +721,7 @@ void CPlane::Destroy(s32 inChrg) {
     m_vtable = D_00491848;
     FUN_001344d0(this, 0);
     if (inChrg & 1) {
-        FUN_003e6910(this);
+        CVehicle_DeleteFromPool(this);
     }
 }
 #else
@@ -899,7 +899,7 @@ void CPlane::ProcessControlInputs(u8 padNum) {
         }
     }
 
-    FUN_003f3718(this, 0);
+    CVehicle_SetHandbrake(this, 0);
     m_fGasPedal = 0.0f;
     if (fwdSpeed > m_fGasPedal && CPad::GetPad(padNum)->GetBrake() != 0) {
         if (fwdSpeed > 0.35f) {
@@ -919,7 +919,7 @@ void CPlane::ProcessControlInputs(u8 padNum) {
 
     if (CPad::GetPad(padNum)->DisablePlayerControls != 0) {
         m_fBrakePedal = 1.0f;
-        FUN_003f3718(this, 1);
+        CVehicle_SetHandbrake(this, 1);
         m_fGasPedal = 0.0f;
         FUN_00237c30(FUN_0024a430());
         f32 spd = m_vecFrictionMoveSpeed.Magnitude();
@@ -1994,9 +1994,9 @@ void CPlane::BlowUpCar(CEntity* culprit) {
     FUN_002bd7c8(0.8f, gFireManager, this, culprit, 1, 1);
     FUN_002aa058(this);
     if (m_nModelIndex == -0x3D8) {
-        FUN_002e1140(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);
+        CExplosion_AddExplosion(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);
     } else {
-        FUN_002e1140(this, culprit, 6, &m_matrix.pos, 0, 1, 1, 0);
+        CExplosion_AddExplosion(this, culprit, 6, &m_matrix.pos, 0, 1, 1, 0);
     }
 }
 #else

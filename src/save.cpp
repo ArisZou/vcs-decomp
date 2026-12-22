@@ -44,8 +44,8 @@ extern u16 D_004CD608;
 extern u32 D_004CD60C;
 
 extern f32 D_006F4500[];
-extern f32 D_006F4504;
-extern f32 D_006F4508;
+extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
+extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 
 extern u8 gPlayers[] __asm__("D_004E4910");
 struct CMemoryCard {
