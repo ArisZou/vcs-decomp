@@ -6372,23 +6372,6 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276800);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00276AA8);
 
-u32 FUN_00276ab0(void* mgr, s32 port) {
-    FUN_00274eb0((s32)D_00510480, port, 0, 0, 1, 1);
-    if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
-    FUN_002751d8((s32)D_00510480, port, (void*)((s32)mgr + 0xd4));
-    if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
-    FUN_00275068((s32)mgr, port);
-    if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
-    if (FUN_00274c08((s32)D_00510480, port, D_004B01C0) != 0 &&
-        FUN_00274c08((s32)D_00510480, port, D_004875C0) != 0 &&
-        FUN_00274c08((s32)D_00510480, port, D_004875D0) != 0 &&
-        FUN_00274c08((s32)D_00510480, port, D_004875E0) != 0 &&
-        FUN_00274c08((s32)mgr, port, (void*)(port * 0x4c0 + (s32)mgr + 0xd5)) != 0) {
-        return FUN_00275538(mgr, port) != 0;
-    }
-    return 0;
-}
-
 #ifdef NON_MATCHING
 struct MemCardSaveDirEntry {
     u8 pad00[0x110];
@@ -6415,6 +6398,53 @@ struct MemCardMgr {
     MemCardPortInfo ports[2]; // 0xc0 (stride 0x4c0)
 };
 
+u32 MemCardVerifySaveFiles(MemCardMgr* mgr, s32 port) __asm__("FUN_00276ab0");
+u32 MemCardVerifySaveFiles(MemCardMgr* mgr, s32 port) {
+    MemCardMgr* globalMgr = reinterpret_cast<MemCardMgr*>(D_00510480);
+    s32 globalMgrAddr = reinterpret_cast<s32>(globalMgr);
+    s32 mgrAddr = reinterpret_cast<s32>(mgr);
+
+    FUN_00274eb0(globalMgrAddr, port, 0, 0, 1, 1);
+    if (globalMgr->status != 0x1b) {
+        return 0;
+    }
+    FUN_002751d8(globalMgrAddr, port, mgr->ports[0].rootDir);
+    if (globalMgr->status != 0x1b) {
+        return 0;
+    }
+    FUN_00275068(mgrAddr, port);
+    if (globalMgr->status != 0x1b) {
+        return 0;
+    }
+    if (FUN_00274c08(globalMgrAddr, port, D_004B01C0) != 0 &&
+        FUN_00274c08(globalMgrAddr, port, D_004875C0) != 0 &&
+        FUN_00274c08(globalMgrAddr, port, D_004875D0) != 0 &&
+        FUN_00274c08(globalMgrAddr, port, D_004875E0) != 0 &&
+        FUN_00274c08(mgrAddr, port, &mgr->ports[port].rootDir[1]) != 0) {
+        return FUN_00275538(mgr, port) != 0;
+    }
+    return 0;
+}
+#else
+u32 FUN_00276ab0(void* mgr, s32 port) {
+    FUN_00274eb0((s32)D_00510480, port, 0, 0, 1, 1);
+    if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
+    FUN_002751d8((s32)D_00510480, port, (void*)((s32)mgr + 0xd4));
+    if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
+    FUN_00275068((s32)mgr, port);
+    if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
+    if (FUN_00274c08((s32)D_00510480, port, D_004B01C0) != 0 &&
+        FUN_00274c08((s32)D_00510480, port, D_004875C0) != 0 &&
+        FUN_00274c08((s32)D_00510480, port, D_004875D0) != 0 &&
+        FUN_00274c08((s32)D_00510480, port, D_004875E0) != 0 &&
+        FUN_00274c08((s32)mgr, port, (void*)(port * 0x4c0 + (s32)mgr + 0xd5)) != 0) {
+        return FUN_00275538(mgr, port) != 0;
+    }
+    return 0;
+}
+#endif
+
+#ifdef NON_MATCHING
 struct MemCardSaveDate {
     u32 second;       // 0x00
     u32 minute;       // 0x04
@@ -6620,13 +6650,29 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277318);
 #endif
 
+#ifdef NON_MATCHING
+u32 MemCardIsSlotEmpty(void* mgr, s32 slot) __asm__("FUN_00277658");
+u32 MemCardIsSlotEmpty(void* mgr, s32 slot) {
+    (void)mgr;
+    return D_0070F098[slot];
+}
+#else
 u32 FUN_00277658(void* mgr, s32 slot) {
     return (u32)D_0070F098[slot];
 }
+#endif
 
+#ifdef NON_MATCHING
+u16* MemCardGetSlotName(void* mgr, s32 slot) __asm__("FUN_00277670");
+u16* MemCardGetSlotName(void* mgr, s32 slot) {
+    (void)mgr;
+    return &D_0070EE70[slot * 0x1e];
+}
+#else
 u16* FUN_00277670(void* mgr, s32 slot) {
     return &D_0070EE70[slot * 0x1e];
 }
+#endif
 
 #ifdef NON_MATCHING
 u32 MemCardCheckSpaceForSave(MemCardMgr* mgr, s32 port) __asm__("FUN_00277688");
