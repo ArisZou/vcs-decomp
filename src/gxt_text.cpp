@@ -3709,6 +3709,17 @@ void FUN_004019f0(u32* p, u32 flags) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CListBlock_Allocate(CListBlock* list, s32 count) __asm__("FUN_00401a78");
+void CListBlock_Allocate(CListBlock* list, s32 count) {
+    if (list->m_pEntries != NULL) {
+        FUN_002bc9f8(FUN_002bb658(), list->m_pEntries);
+    }
+    u8* entries = (u8*)FUN_002bd178(count * 0x18);
+    list->m_nCount = count;
+    list->m_pEntries = entries;
+}
+#else
 void FUN_00401a78(u32* p, s32 count) {
     if (p[4] != 0) {
         FUN_002bc9f8(FUN_002bb658(), (void*)p[4]);
@@ -3718,6 +3729,7 @@ void FUN_00401a78(u32* p, s32 count) {
     p[4] = (u32)buf;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 void CListBlock_ForEach(CListBlock* list, void (*callback)(void*, s32), s32 arg) {
