@@ -148,17 +148,81 @@ static inline f32 SqrtF(f32 x) {
     return r;
 }
 
-static inline u8* GetEntityPtr78(u8* ent) {
-    if (*(u8**)(ent + 0x78) == NULL) {
-        u32 arg;
-        u8 tmp;
-        __builtin_memcpy(&arg, ent + 0x0A, 4);
-        *(void**)(ent + 0x78) = FUN_0038e9f8(ent, &arg, &tmp);
-        *(u8*)(ent + 4) = tmp;
+static inline CPedNearObjectState* GetEntityPtr78(CPedNearObject* ent) {
+    if (ent->m_pState == NULL) {
+        u32 key;
+        u8 flags;
+        __builtin_memcpy(&key, ent->m_nId, sizeof(key));
+        ent->m_pState = static_cast<CPedNearObjectState*>(FUN_0038e9f8(ent, &key, &flags));
+        ent->m_nUnk04 = flags;
     }
-    return *(u8**)(ent + 0x78);
+    return ent->m_pState;
 }
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CPlayerInfo::Clear(void) {
+    m_pPed = NULL;
+    m_pRemoteVehicle = NULL;
+    if (m_pVehicleEx != NULL) {
+        m_pVehicleEx->m_nFlags260 &= ~0x8000000000000000ULL;
+        m_pVehicleEx = NULL;
+    }
+    m_nVisibleMoney = 0;
+    m_fRoadDensity = 1.0f;
+    m_nMoney = 0;
+    m_WBState = WBSTATE_PLAYING;
+    m_nWBTime = 0;
+    m_nCarCheckCounter = 0;
+    m_nTrafficMultiplier = 0;
+    m_bInRemoteMode = 0;
+    m_nTimeLostRemoteCar = 0;
+    m_nTimeLastHealthLoss = 0;
+    m_bUnusedTaxiThing = 0;
+    m_nTotalPackages = 0;
+    m_nTimeTankShotGun = 0;
+    m_nUpsideDownCounter = 0;
+    m_nFieldD0 = 0;
+    m_nUnusedTaxiTimer = 0;
+    m_nSexFrequency = 0;
+    m_pHooker = NULL;
+    m_nTimeCarSpentOnTwoWheels = 0;
+    m_nTimeNotFullyOnGround = 0;
+    m_nDistanceCarTravelledOnTwoWheels = 0.0f;
+    m_nTimeSpentOnWheelie = 0;
+    m_nDistanceTravelledOnWheelie = 0.0f;
+    m_nTimeSpentOnStoppie = 0;
+    m_nDistanceTravelledOnStoppie = 0.0f;
+    m_nCancelWheelStuntTimer = 0;
+    m_nLastTimeCarSpentOnTwoWheels = 0;
+    m_nLastDistanceCarTravelledOnTwoWheels = 0.0f;
+    m_nLastTimeSpentOnWheelie = 0;
+    m_nLastDistanceTravelledOnWheelie = 0.0f;
+    m_nLastTimeSpentOnStoppie = 0;
+    m_nLastDistanceTravelledOnStoppie = 0.0f;
+    m_unk138 = 0;
+    m_unk13C = 0;
+    m_nMaxHealth = 100;
+    m_bDriveByAllowed = 1;
+    m_nCurrentBustedAudio = 0x14;
+    m_unk160 = 0;
+    m_unk140 = 0;
+    m_bInfiniteSprint = 0;
+    m_bFastReload = 0;
+    m_bFireproof = 0;
+    m_nMaxArmour = 100;
+    m_unk164 = 0;
+    m_bGetOutOfJailFree = 0;
+    m_bGetOutOfHospitalFree = 0;
+    m_nPreviousTimeRewardedForExplosion = 0;
+    m_nExplosionsSinceLastReward = 0;
+    m_nHavocLevel = 0;
+    m_fMediaAttention = 0.0f;
+    m_nBustedAudioStatus = 0;
+}
+extern "C" {
+#else
 void FUN_002472b0(u32* p) {
     u8* remote = (u8*)p[0x1C];
     p[0] = 0;
@@ -219,6 +283,7 @@ void FUN_002472b0(u32* p) {
     *(u8*)(p + 0x61) = 0;
     ((u8*)p)[0x174] = 100;
 }
+#endif
 
 
 #ifdef NON_MATCHING
@@ -766,9 +831,18 @@ INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_002473c0);
 
 INCLUDE_ASM("asm/nonmatchings/playerinfo", func_00248D24);
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CPlayerInfo::IsPlayerInRemoteMode(void) {
+    return (m_pRemoteVehicle != NULL) || (m_bInRemoteMode != 0);
+}
+extern "C" {
+#else
 s32 FUN_00248d28(u8* p) {
     return (*(s32*)(p + 4) != 0) ? 1 : (*(s32*)(p + 0xE8) != 0);
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"

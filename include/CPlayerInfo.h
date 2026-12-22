@@ -104,6 +104,8 @@ public:
     s16 m_nCurrentBustedAudio;                  // 0x186
     u8 m_pad188[8];                             // 0x188..0x18F
 
+    void Clear(void) __asm__("FUN_002472b0");
+    bool IsPlayerInRemoteMode(void) __asm__("FUN_00248d28");
     void Process(void);
     void SavePlayerInfo(u8* buf, u32* size);
     void LoadPlayerInfo(u8* buf, u32 size);
