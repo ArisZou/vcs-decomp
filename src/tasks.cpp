@@ -66,6 +66,29 @@ static inline f32 fast_sqrtf(f32 x) {
 
 struct CRope;
 
+struct ScriptEffectEntry {
+    u16 m_nId;                      // 0x00
+    u16 m_nPad02;                   // 0x02
+    u32 m_nPad04[3];                // 0x04..0x0F
+    CVectorPad m_vecPos;            // 0x10..0x1F
+    CVectorPad m_vecTarget;         // 0x20..0x2F
+    f32 m_fSize;                    // 0x30
+    u8 m_nRed;                      // 0x34
+    u8 m_nGreen;                    // 0x35
+    u8 m_nBlue;                     // 0x36
+    u8 m_nPad37;                    // 0x37
+    u8 m_nPad38[8];                 // 0x38..0x3F
+};
+
+struct ScriptEffectList {
+    u16 m_nNextId;                  // 0x00
+    u16 m_nPad02;                   // 0x02
+    ScriptEffectEntry** m_pBegin;   // 0x04
+    ScriptEffectEntry** m_pEnd;     // 0x08
+    u32 m_nUnk0C;                   // 0x0C
+    ScriptEffectEntry** m_pCapacity;// 0x10
+};
+
 extern "C" {
     extern s32 D_00481960;
     extern s32 D_00481CD4;
@@ -365,7 +388,7 @@ extern "C" {
     void CWorld_Add(...) __asm__("FUN_0018f8f8");
     void CWorld_Remove(...) __asm__("FUN_0018fa50");
     u64 CWorld_ProcessLineOfSight(...) __asm__("FUN_001908c0");
-    u64 CWorld_FindGroundZForCoord(...) __asm__("FUN_00196778");
+    f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
     f32 CWorld_FindGroundZFor3DCoord(f32 a, f32 b, f32 c, void* d) __asm__("FUN_001967f8");
     void FUN_00199d68(...);
     f32 FUN_0019a318(u64 a, u64 b);
@@ -1353,10 +1376,10 @@ extern "C" {
     void FUN_00228328(s64 param_1 = 0, s64 param_2 = 0);
 #endif
     void FUN_00228388(u64 _a0 = 0, u64 _a1 = 0);
-    u64 FUN_002283a8(u64 param_1 = 0);
-    u16 FUN_002283c8(u32 param_1 = 0, u16 * param_2 = 0, u64 param_3 = 0, u64 param_4 = 0, u64 param_5 = 0);
-    void FUN_002285a8(s32 param_1 = 0, u64 param_2 = 0);
-    u64 FUN_00228648(u32 param_1 = 0, u64 param_2 = 0, u16 param_3 = 0, u32 * param_4 = 0, u32 * param_5 = 0, u32 param_6 = 0);
+    ScriptEffectList* ScriptEffectList_Init(ScriptEffectList* list = 0) __asm__("FUN_002283a8");
+    u16 ScriptEffectList_Add(ScriptEffectList* list = 0, const CVectorPad* pos = 0, const CVectorPad* target = 0, u32 color = 0, f32 size = 0.0f) __asm__("FUN_002283c8");
+    void ScriptEffectList_Remove(ScriptEffectList* list = 0, u16 id = 0) __asm__("FUN_002285a8");
+    ScriptEffectEntry* ScriptEffectEntry_Init(ScriptEffectEntry* entry = 0, u16 id = 0, const CVectorPad* pos = 0, const CVectorPad* target = 0, f32 size = 0.0f, u32 color = 0) __asm__("FUN_00228648");
 }
 
 #ifdef NON_MATCHING
@@ -10759,167 +10782,123 @@ void FUN_00228388(u64 _a0, u64 _a1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 FUN_002283a8(u64 param_1)
+ScriptEffectList* ScriptEffectList_Init(ScriptEffectList* list)
 {
-  u16 *puVar1;
-  
-  puVar1 = (u16 *)param_1;
-  *puVar1 = 0;
-  *(u32 *)(puVar1 + 2) = 0;
-  *(u32 *)(puVar1 + 4) = 0;
-  *(u32 *)(puVar1 + 8) = 0;
-  return param_1;
+    list->m_nNextId = 0;
+    list->m_pBegin = NULL;
+    list->m_pEnd = NULL;
+    list->m_pCapacity = NULL;
+    return list;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002283a8);
 #endif
 #ifdef NON_MATCHING
-u16 FUN_002283c8(u32 param_1, u16 * param_2, u64 param_3, u64 param_4, u64 param_5)
+u16 ScriptEffectList_Add(ScriptEffectList* list, const CVectorPad* pos,
+                         const CVectorPad* target, u32 color, f32 size)
 {
-  u16 uVar1;
-  u32 *puVar2;
-  u32 uVar3;
-  u32 uVar4;
-  u32 *puVar5;
-  s32 iVar6;
-  u64 uVar7;
-  s32 *piVar8;
-  u32 *puVar9;
-  u16 *puVar10;
-  s32 iStack_5c;
-  s32 aiStack_58 [2];
-  
-  puVar10 = param_2 + 2;
-  uVar1 = *param_2;
-  *param_2 = uVar1 + 1 & 0x7fff;
-  uVar7 = AllocMemory(0x40);
-  uVar3 = FUN_00228648(param_1,uVar7,uVar1,(u32*)param_3,(u32*)param_4,param_5);
-  puVar9 = *(u32 **)(param_2 + 4);
-  if (puVar9 == *(u32 **)(param_2 + 8)) {
-    aiStack_58[0] = 1;
-    iStack_5c = *(s32 *)(param_2 + 4) - *(s32 *)(param_2 + 2) >> 2;
-    piVar8 = aiStack_58;
-    if (iStack_5c != 0) {
-      piVar8 = &iStack_5c;
+    u16 id = list->m_nNextId;
+    list->m_nNextId = (u16)((id + 1) & 0x7fff);
+
+    ScriptEffectEntry* entry = reinterpret_cast<ScriptEffectEntry*>(AllocMemory(sizeof(ScriptEffectEntry)));
+    ScriptEffectEntry_Init(entry, id, pos, target, size, color);
+
+    if (list->m_pEnd != list->m_pCapacity) {
+        if (list->m_pEnd != NULL) {
+            *list->m_pEnd = entry;
+        }
+        list->m_pEnd++;
+        return id;
     }
-    uVar4 = (iStack_5c + *piVar8) * 4;
-    if (iStack_5c + *piVar8 == 0) {
-      puVar5 = (u32 *)0x0;
-      uVar4 = 0;
+
+    s32 oldCount = (s32)(list->m_pEnd - list->m_pBegin);
+    s32 newCount = oldCount + (oldCount != 0 ? oldCount : 1);
+    u32 newBytes;
+    ScriptEffectEntry** newBegin;
+    if (newCount == 0) {
+        newBegin = NULL;
+        newBytes = 0;
+    } else {
+        newBytes = (u32)newCount * sizeof(ScriptEffectEntry*);
+        if (newBytes < 0x101) {
+            newBegin = reinterpret_cast<ScriptEffectEntry**>(StlPoolAlloc(newBytes));
+        } else {
+            newBegin = reinterpret_cast<ScriptEffectEntry**>(AllocMemory(newBytes));
+        }
     }
-    else if (uVar4 < 0x101) {
-      puVar5 = (u32 *)StlPoolAlloc(uVar4);
+
+    ScriptEffectEntry** newEnd;
+    if (list->m_pEnd == list->m_pBegin) {
+        newEnd = newBegin;
+    } else {
+        u32 oldBytes = (u32)((u8*)list->m_pEnd - (u8*)list->m_pBegin);
+        u8* moved = reinterpret_cast<u8*>(MemMoveBytes(newBegin, list->m_pBegin, oldBytes));
+        newEnd = reinterpret_cast<ScriptEffectEntry**>(moved + oldBytes);
     }
-    else {
-      puVar5 = (u32 *)AllocMemory(uVar4);
+    *newEnd = entry;
+    newEnd++;
+
+    if (list->m_pBegin != NULL) {
+        u32 oldCapacityBytes = (u32)((u8*)list->m_pCapacity - (u8*)list->m_pBegin);
+        if (oldCapacityBytes < 0x101) {
+            StlPoolFree(list->m_pBegin);
+        } else {
+            FreeMemory(list->m_pBegin);
+        }
     }
-    puVar2 = *(u32 **)puVar10;
-    if (puVar9 == puVar2) {
-      puVar9 = puVar5;
-    }
-    else {
-      iVar6 = MemMoveBytes(puVar5,puVar2,(s32)puVar9 - (s32)puVar2);
-      puVar9 = (u32 *)(iVar6 + ((s32)puVar9 - (s32)puVar2));
-    }
-    iVar6 = aiStack_58[0];
-    if (aiStack_58[0] == 0) {
-      iVar6 = *(s32 *)(param_2 + 8);
-    }
-    else {
-      do {
-        iVar6 = iVar6 + -1;
-        *puVar9 = uVar3;
-        puVar9 = puVar9 + 1;
-      } while (iVar6 != 0);
-      iVar6 = *(s32 *)(param_2 + 8);
-    }
-    if (*(s32 *)puVar10 != 0) {
-      if ((u32)((iVar6 - *(s32 *)puVar10 >> 2) << 2) < 0x101) {
-        StlPoolFree();
-      }
-      else {
-        FreeMemory();
-      }
-    }
-    *(u32 **)puVar10 = puVar5;
-    *(u32 *)(param_2 + 8) = uVar4 + (s32)puVar5;
-    *(u32 **)(param_2 + 4) = puVar9;
-  }
-  else {
-    if (puVar9 != (u32 *)0x0) {
-      *puVar9 = uVar3;
-    }
-    *(s32 *)(param_2 + 4) = *(s32 *)(param_2 + 4) + 4;
-  }
-  return uVar1;
+    list->m_pBegin = newBegin;
+    list->m_pCapacity = reinterpret_cast<ScriptEffectEntry**>((u8*)newBegin + newBytes);
+    list->m_pEnd = newEnd;
+    return id;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002283c8);
 #endif
 #ifdef NON_MATCHING
-void FUN_002285a8(s32 param_1, u64 param_2)
+void ScriptEffectList_Remove(ScriptEffectList* list, u16 id)
 {
-  u16 *puVar1;
-  u32 *puVar2;
-  s32 iVar3;
-  u32 *puVar4;
-  u32 *puVar5;
-  
-  puVar5 = *(u32 **)(param_1 + 4);
-  if (puVar5 != *(u32 **)(param_1 + 8)) {
-    puVar1 = (u16 *)*puVar5;
-    while (*puVar1 != param_2) {
-      puVar5 = puVar5 + 1;
-      if (puVar5 == *(u32 **)(param_1 + 8)) {
-        return;
-      }
-      puVar1 = (u16 *)*puVar5;
+    ScriptEffectEntry** it = list->m_pBegin;
+    while (it != list->m_pEnd) {
+        ScriptEffectEntry* entry = *it;
+        if (entry->m_nId == id) {
+            FreeMemory(entry);
+            ScriptEffectEntry** next = it + 1;
+            if (next != list->m_pEnd) {
+                u32 bytes = (u32)((u8*)list->m_pEnd - (u8*)next);
+                MemMoveBytes(it, next, bytes);
+            }
+            list->m_pEnd--;
+            return;
+        }
+        it++;
     }
-    FreeMemory();
-    puVar2 = *(u32 **)(param_1 + 8);
-    puVar4 = puVar5 + 1;
-    if (puVar4 == puVar2) {
-      iVar3 = *(s32 *)(param_1 + 8);
-    }
-    else {
-      if (puVar2 != puVar4) {
-        MemMoveBytes(puVar5,puVar4,(s32)puVar2 - (s32)puVar4);
-      }
-      iVar3 = *(s32 *)(param_1 + 8);
-    }
-    *(s32 *)(param_1 + 8) = iVar3 + -4;
-  }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002285a8);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00228640);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00228648(u32 param_1, u64 param_2, u16 param_3, u32 * param_4, u32 * param_5, u32 param_6)
+ScriptEffectEntry* ScriptEffectEntry_Init(ScriptEffectEntry* entry, u16 id,
+                                          const CVectorPad* pos, const CVectorPad* target,
+                                          f32 size, u32 color)
 {
-  u16 *puVar1;
-  u32 uVar2;
-  
-  puVar1 = (u16 *)param_2;
-  *puVar1 = param_3;
-  *(u32 *)(puVar1 + 8) = *param_4;
-  *(u32 *)(puVar1 + 10) = param_4[1];
-  *(u32 *)(puVar1 + 0xc) = param_4[2];
-  *(u32 *)(puVar1 + 0xe) = param_4[3];
-  *(u32 *)(puVar1 + 0x10) = *param_5;
-  *(u32 *)(puVar1 + 0x12) = param_5[1];
-  *(u32 *)(puVar1 + 0x14) = param_5[2];
-  *(u32 *)(puVar1 + 0x16) = param_5[3];
-  *(u32 *)(puVar1 + 0x18) = param_1;
-  *(char *)(puVar1 + 0x1a) = (char)((u32)param_6 >> 0x10);
-  *(char *)((s32)puVar1 + 0x35) = (char)((u32)param_6 >> 8);
-  *(char *)(puVar1 + 0x1b) = (char)param_6;
-  if (*(f32 *)(puVar1 + 0xc) <= -100.0f) {
-    uVar2 = CWorld_FindGroundZForCoord(*(u32 *)(puVar1 + 8),*(u32 *)(puVar1 + 10));
-    *(u32 *)(puVar1 + 0xc) = uVar2;
-  }
-  return param_2;
+    entry->m_nId = id;
+    entry->m_vecPos.x = pos->x;
+    entry->m_vecPos.y = pos->y;
+    entry->m_vecPos.z = pos->z;
+    entry->m_vecPos.pad = pos->pad;
+    entry->m_vecTarget.x = target->x;
+    entry->m_vecTarget.y = target->y;
+    entry->m_vecTarget.z = target->z;
+    entry->m_vecTarget.pad = target->pad;
+    entry->m_fSize = size;
+    entry->m_nRed = (u8)(color >> 16);
+    entry->m_nGreen = (u8)(color >> 8);
+    entry->m_nBlue = (u8)color;
+    if (entry->m_vecPos.z <= -100.0f) {
+        entry->m_vecPos.z = CWorld_FindGroundZForCoord(entry->m_vecPos.x, entry->m_vecPos.y);
+    }
+    return entry;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00228648);
