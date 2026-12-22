@@ -1511,13 +1511,28 @@ void ReleaseZoneStreaming(s32 arg) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d368);
 #endif
 
+#ifdef NON_MATCHING
+s32 IsPosInCurrentZone(void* pos) __asm__("FUN_0010d458");
+s32 IsEntityInCurrentZone(CPed* entity) __asm__("FUN_0010d438");
+
+s32 IsEntityInCurrentZone(CPed* entity) {
+    return IsPosInCurrentZone(&entity->m_vecPos);
+}
+#else
 s32 FUN_0010d438(s32 param_1) {
     return FUN_0010d458((void*)(param_1 + 0x30));
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 IsPosInCurrentZone(void* pos) {
+    return FUN_003679d8(D_00488C60, pos) == D_004CD118;
+}
+#else
 s32 FUN_0010d458(void* param_1) {
     return FUN_003679d8(D_00488C60, param_1) == D_004CD118;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 IsZoneAudioReady(void) __asm__("FUN_0010d490");
@@ -1543,10 +1558,18 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d4a0);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D570);
 #endif
 
+#ifdef NON_MATCHING
+void SetZonePool(s32 zoneCount, CPool* zonePool) __asm__("FUN_0010d580");
+void SetZonePool(s32 zoneCount, CPool* zonePool) {
+    D_004818F8 = zonePool;
+    D_004818FC = zoneCount;
+}
+#else
 void FUN_0010d580(s32 param_1, CPool* param_2) {
     D_004818F8 = param_2;
     D_004818FC = param_1;
 }
+#endif
 
 s32 FUN_0010d598(s32 param_1) {
     if (GetZoneSlot(param_1) != NULL) {
