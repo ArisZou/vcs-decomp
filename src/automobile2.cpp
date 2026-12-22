@@ -1873,11 +1873,20 @@ s32 VehicleAudio_GetSample_15C428(void* unused, CAutomobile* vehicle, u16 sample
 #else
 s32 FUN_0015c428(void* param_1, s32 param_2, u16 param_3);
 #endif
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_15C4F8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c4f8");
+s32 VehicleAudio_GetSample_15C5C8(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c5c8");
+#else
 s32 FUN_0015c4f8(void* param_1, s32 param_2, u16 param_3);
 s32 FUN_0015c5c8(void* param_1, s32 param_2, u16 param_3);
+#endif
 s32 VehicleAudio_GetSample_15C698(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c698");
 s32 VehicleAudio_GetSample_15C800(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c800");
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_15C970(void* unused, CAutomobile* vehicle, u16 sampleType) __asm__("FUN_0015c970");
+#else
 s32 FUN_0015c970(void* param_1, s32 param_2, u16 param_3);
+#endif
 s32 FUN_0015ca40(void* param_1, s32 param_2, u16 param_3);
 s32 FUN_0015cb10(void* param_1, s32 param_2, u16 param_3);
 s32 FUN_0015cbf0(void* param_1, s32 param_2, u16 param_3);
@@ -2001,7 +2010,7 @@ s32 VehicleAudio_GetSampleForModel(void* unusedContext, CAutomobile* vehicle, u1
     case 0x79: return VehicleAudio_GetSample_Model79(unusedContext, vehicle, sampleType);
     case 0x7a: return VehicleAudio_GetSample_Model7A(unusedContext, vehicle, sampleType);
     case 0x7c: return FUN_0015cdd0(unusedContext, vehicleArg, sampleType);
-    case 0x80: return FUN_0015c5c8(unusedContext, vehicleArg, sampleType);
+    case 0x80: return VehicleAudio_GetSample_15C5C8(unusedContext, vehicle, sampleType);
     case 0x87: return FUN_0015f868(unusedContext, vehicleArg, sampleType);
     case 0x8a: return FUN_0015fdd0(unusedContext, vehicleArg, sampleType);
     case 0x8e: return FUN_00160198(unusedContext, vehicleArg, sampleType);
@@ -2976,6 +2985,19 @@ s32 FUN_0015c428(void* param_1, s32 param_2, u16 param_3) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_15C4F8(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+    case 0x77: VEHICLE_MODEL_SFX_LOOKUP(0x548, 3);
+    case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x545, 3);
+    case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x542, 3);
+    case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x54b, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_0015c4f8(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
@@ -2987,7 +3009,21 @@ s32 FUN_0015c4f8(void* param_1, s32 param_2, u16 param_3) {
     }
     return out;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_15C5C8(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+    case 0x77: VEHICLE_MODEL_SFX_LOOKUP(0x598, 2);
+    case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x550, 2);
+    case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x54e, 2);
+    case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x59a, 2);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_0015c5c8(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
@@ -2999,6 +3035,7 @@ s32 FUN_0015c5c8(void* param_1, s32 param_2, u16 param_3) {
     }
     return out;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 VehicleAudio_GetSample_15C698(void* unused, CAutomobile* vehicle, u16 sampleType) {
@@ -3045,6 +3082,19 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c800);
 #endif
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015C960);
 
+#ifdef NON_MATCHING
+s32 VehicleAudio_GetSample_15C970(void* unused, CAutomobile* vehicle, u16 sampleType) {
+    s32 sample;
+    switch (sampleType) {
+    case 0x77: VEHICLE_MODEL_SFX_LOOKUP(0x5a2, 3);
+    case 0x89: VEHICLE_MODEL_SFX_LOOKUP(0x59f, 3);
+    case 0x8f: VEHICLE_MODEL_SFX_LOOKUP(0x59c, 3);
+    case 0x9f: VEHICLE_MODEL_SFX_LOOKUP(0x5a5, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return sample;
+}
+#else
 s32 FUN_0015c970(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
     switch (param_3) {
@@ -3056,6 +3106,7 @@ s32 FUN_0015c970(void* param_1, s32 param_2, u16 param_3) {
     }
     return out;
 }
+#endif
 
 s32 FUN_0015ca40(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
