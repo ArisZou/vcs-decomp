@@ -112,6 +112,11 @@ extern "C" {
 
     void DestroyRwMatrix(void* matrix) __asm__("FUN_002c04c8");
     void InitHeliDoorData(s32* doorData) __asm__("FUN_003e5fa8");
+    void DestroyHeliDoorData(s32* doorData, s32 inCharge) __asm__("FUN_003e5fd0");
+    void DestroyAutomobile(CHeli* heli, s32 inCharge) __asm__("FUN_001344d0");
+    void FreeVehicleMemory(CHeli* heli) __asm__("FUN_003e6910");
+    void FixAutomobile(CHeli* heli) __asm__("FUN_001345a0");
+    void ProcessHeliBase(CHeli* heli) __asm__("FUN_00140af0");
     f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
     void UpdateHeliDriverState(CHeli* heli) __asm__("FUN_0036d5e8");
     s32 IsPedPlayer(CHeliPed* ped) __asm__("FUN_0020c310");
@@ -168,6 +173,17 @@ CHeli* CHeli_Construct(CHeli* heli, s32 modelIndex, u8 createdBy) {
 INCLUDE_ASM("asm/nonmatchings/heli", FUN_00401b58);
 #endif
 
+#ifdef NON_MATCHING
+void CHeli_Destroy(CHeli* heli, s32 inCharge) __asm__("FUN_00401c28");
+void CHeli_Destroy(CHeli* heli, s32 inCharge) {
+    heli->m_vtable = &gHeliVtable;
+    DestroyHeliDoorData(&heli->m_nUnk824, 2);
+    DestroyAutomobile(heli, 0);
+    if (inCharge & 1) {
+        FreeVehicleMemory(heli);
+    }
+}
+#else
 void FUN_00401c28(void* self, s32 inChrg) {
     u8* p = (u8*)self;
     *(void**)(p + 0x5C) = &D_00491AC0;
@@ -177,15 +193,31 @@ void FUN_00401c28(void* self, s32 inChrg) {
         FUN_003e6910(self);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CHeli_Fix(CHeli* heli) __asm__("FUN_00401c90");
+void CHeli_Fix(CHeli* heli) {
+    heli->m_fRotorSpeed = 1.0f;
+    FixAutomobile(heli);
+}
+#else
 void FUN_00401c90(void* self) {
     *(f32*)((u8*)self + 0x840) = 1.0f;
     FUN_001345a0(self);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CHeli_CallBase140af0(CHeli* heli) __asm__("FUN_00401cb8");
+void CHeli_CallBase140af0(CHeli* heli) {
+    ProcessHeliBase(heli);
+}
+#else
 void FUN_00401cb8(void* self) {
     FUN_00140af0(self);
 }
+#endif
 
 #ifdef NON_MATCHING
 void CHeli_ProcessControl(CHeli* heli) __asm__("FUN_00401cd8");
