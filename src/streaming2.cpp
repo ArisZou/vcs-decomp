@@ -92,6 +92,7 @@ extern "C" {
     void FUN_003c88e0(CStreaming* self);
     void CStreaming_RemoveAllUnusedModels(CStreaming* self) __asm__("FUN_003c88e0");
     void FUN_003c89c0(CStreaming* self, void* pos);
+    void CStreaming_LoadSceneCollision(CStreaming* self, void* pos) __asm__("FUN_003c89c0");
     void FUN_003c8a00(CStreaming* self, void* pos);
     void CStreaming_LoadScene(CStreaming* self, void* pos) __asm__("FUN_003c8a00");
     s32 FUN_003c8b48(CStreaming* self, s32 txd);
@@ -102,7 +103,9 @@ extern "C" {
     s32 FUN_003c8cd8(CStreaming* self, s32 model);
     s32 CStreaming_AddToLoadedVehiclesList(CStreaming* self, s32 model) __asm__("FUN_003c8cd8");
     s32 FUN_003c8f28(CStreaming* self);
+    s32 CStreaming_FindFreeVehicleSlot(CStreaming* self) __asm__("FUN_003c8f28");
     s32 FUN_003c8f60(CStreaming* self);
+    s32 CStreaming_RemoveLoadedVehicle(CStreaming* self) __asm__("FUN_003c8f60");
     s32 FUN_003c9080(CStreaming* self, s32 idx);
     void FUN_003c9090(CStreaming* self, void* pos);
     void CStreaming_StreamVehiclesAndPeds(CStreaming* self) __asm__("FUN_003c90e8");
@@ -733,10 +736,17 @@ void CStreaming_RemoveAllUnusedModels(CStreaming* self) {
 INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c88e0);
 #endif
 
+#ifdef NON_MATCHING
+void CStreaming_LoadSceneCollision(CStreaming* self, void* pos) {
+    FUN_0010d138(pos, 0);
+    FUN_003c7048(self, 1, 0);
+}
+#else
 void FUN_003c89c0(CStreaming* self, void* pos) {
     FUN_0010d138(pos, 0);
     FUN_003c7048(self, 1, 0);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -889,6 +899,16 @@ s32 CStreaming_AddToLoadedVehiclesList(CStreaming* self, s32 model) {
 INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8cd8);
 #endif
 
+#ifdef NON_MATCHING
+s32 CStreaming_FindFreeVehicleSlot(CStreaming* self) {
+    for (s32 i = 0; i < 20; i++) {
+        if (self->m_vehiclesLoaded[i] == -1) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
 s32 FUN_003c8f28(CStreaming* self) {
     for (s32 i = 0; i < 20; i++) {
         if (self->m_vehiclesLoaded[i] == -1) {
@@ -897,7 +917,35 @@ s32 FUN_003c8f28(CStreaming* self) {
     }
     return -1;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 CStreaming_RemoveLoadedVehicle(CStreaming* self) {
+    s32 i = 0;
+    do {
+        self->m_lastVehicleIndex++;
+        if (self->m_lastVehicleIndex == 20) {
+            self->m_lastVehicleIndex = 0;
+        }
+        s32 model = self->m_vehiclesLoaded[self->m_lastVehicleIndex];
+        i++;
+        if (i >= 21) {
+            return 0;
+        }
+        if (model != -1) {
+            if ((FUN_003c66b0(self, model)->m_flags & 0x83) == 0) {
+                CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+                if (mi->GetNumRefs() <= 0) {
+                    if (FUN_003c6738(self, model) != 0) {
+                        CStreaming_RemoveModel(self, model);
+                        return 1;
+                    }
+                }
+            }
+        }
+    } while (true);
+}
+#else
 s32 FUN_003c8f60(CStreaming* self) {
     s32 i = 0;
     do {
@@ -923,6 +971,7 @@ s32 FUN_003c8f60(CStreaming* self) {
         }
     } while (true);
 }
+#endif
 
 s32 FUN_003c9080(CStreaming* self, s32 idx) {
     return self->m_vehiclesLoaded[idx];
