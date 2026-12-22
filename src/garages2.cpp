@@ -3429,6 +3429,18 @@ s32 FUN_00414718(u8* script) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptReleaseChar(u8* script) __asm__("FUN_004147a0");
+s32 ScriptReleaseChar(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped != NULL) {
+        FUN_00219590(ped, 2);
+        FUN_00253de0(D_0050C970, PARAM_I(0), 2, script, 0);
+    }
+    return 0;
+}
+#else
 s32 FUN_004147a0(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -3438,6 +3450,7 @@ s32 FUN_004147a0(u8* script) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CreateCharInCar(u8* script) __asm__("FUN_00414820");
@@ -3489,6 +3502,16 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00414820);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptAssignCharTargetObjective(u8* script) __asm__("FUN_00414ce8");
+s32 ScriptAssignCharTargetObjective(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CPed* targetPed = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
+    FUN_003bb670(ped, 0x1D, targetPed);
+    return 0;
+}
+#else
 s32 FUN_00414ce8(u8* script) {
     CollectParameters(script, 2);
     u8* ped1 = GetPed(PARAM_I(0));
@@ -3496,6 +3519,7 @@ s32 FUN_00414ce8(u8* script) {
     FUN_003bb670(ped1, 0x1D, ped2);
     return 0;
 }
+#endif
 
 s32 FUN_00414d60(u8* script) {
     CollectParameters(script, 1);
@@ -3516,6 +3540,16 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00414db0);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptClearCharFearFlags(u8* script) __asm__("FUN_00414e18");
+s32 ScriptClearCharFearFlags(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->m_fearFlags = 0;
+    FUN_001fa430(ped, NULL);
+    return 0;
+}
+#else
 s32 FUN_00414e18(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -3523,6 +3557,7 @@ s32 FUN_00414e18(u8* script) {
     FUN_001fa430(ped, NULL);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptTurnCharToFaceChar(u8* script) __asm__("FUN_00414e70");
