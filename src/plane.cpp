@@ -2083,9 +2083,16 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9e00);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9E20);
 
+#ifdef NON_MATCHING
+void* IdentityPtr(void* value) __asm__("FUN_003f9e48");
+void* IdentityPtr(void* value) {
+    return value;
+}
+#else
 extern "C" void* FUN_003f9e48(void* self) {
     return self;
 }
+#endif
 
 #ifdef NON_MATCHING
 void RslMatrixSetIdentity(CMatrix* mat) {
