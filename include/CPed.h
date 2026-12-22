@@ -1393,6 +1393,7 @@ public:
     static void SetupPlayerPed(s32 playerIndex, s32 modelIndex) __asm__("FUN_0022fc98");
     void UpdatePartnerPed(void) __asm__("FUN_00230348");
     void SetWantedLevel(s32 level) __asm__("FUN_002379c0");
+    void ResetWantedLevel(void) __asm__("FUN_002379e0");
     void ReApplyMoveAnims(void) __asm__("FUN_00231a80");
     void SetRealMoveAnim(void) __asm__("FUN_00231c20");
     void UseSprintEnergy(void) __asm__("FUN_00232a40");
@@ -1420,6 +1421,8 @@ public:
     void DrawNearbyPedMarkers() __asm__("FUN_00237a00");
     void RunningLand(CPad* pad) __asm__("FUN_00237ab8");
     void KeepAreaAroundPlayerClear() __asm__("FUN_00237c30");
+    CPlayerInfo* GetPlayerInfoForThisPlayerPed() __asm__("FUN_00237fb0");
+    void ProcessPedStateC() __asm__("FUN_00237fc8");
     void FindNewAttackPoints() __asm__("FUN_00238078");
     void UpdateMeleeAttackers() __asm__("FUN_00238bb0");
     void GetMeleeAttackCoords(CVectorPad& coords, s8 dir, f32 dist) __asm__("FUN_00238eb8");

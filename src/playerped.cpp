@@ -3220,9 +3220,15 @@ extern "C" void FUN_002379c0(void* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CPlayerPed::ResetWantedLevel() {
+    FUN_003aac80(&m_nUnk900);
+}
+#else
 extern "C" void FUN_002379e0(void* ped) {
     FUN_003aac80((u8*)ped + 0x900);
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPlayerPed::DrawNearbyPedMarkers() {
@@ -3328,18 +3334,36 @@ void CPlayerPed::KeepAreaAroundPlayerClear() {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237c30);
 #endif
 
+#ifdef NON_MATCHING
+CPlayerInfo* CPlayerPed::GetPlayerInfoForThisPlayerPed() {
+    CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    if (playerInfo->m_pPed != this) {
+        return NULL;
+    }
+    return playerInfo;
+}
+#else
 extern "C" void* FUN_00237fb0(void* ped) {
     if (*(void**)D_004E4910 != ped) {
         return NULL;
     }
     return D_004E4910;
 }
+#endif
 
+#ifdef NON_MATCHING
+void CPlayerPed::ProcessPedStateC() {
+    if (m_nPedState == 0xC) {
+        FUN_00376b98(D_006F44D0);
+    }
+}
+#else
 extern "C" void FUN_00237fc8(void* ped) {
     if (*(s32*)((u8*)ped + 0x8C4) == 0xC) {
         FUN_00376b98(D_006F44D0);
     }
 }
+#endif
 
 extern "C" void FUN_00237ff8(void* ped, s64 flag) {
     u8* data = *(u8**)((u8*)ped + 0x554);
