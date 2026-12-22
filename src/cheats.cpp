@@ -661,6 +661,19 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280138);
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280160);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CutsceneInvoke4277B8(void) __asm__("FUN_002801b8");
+void CutsceneInvoke4277B8(void) {
+    FUN_004277b8();
+}
+
+// Logic-verified against SLUS_215.90
+void CutsceneInvoke427820(void) __asm__("FUN_002801d8");
+void CutsceneInvoke427820(void) {
+    FUN_00427820();
+}
+#else
 void FUN_002801b8(void) {
     FUN_004277b8();
 }
@@ -670,6 +683,7 @@ void FUN_002801d8(void) {
     FUN_00427820();
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -735,12 +749,22 @@ extern "C" void FUN_00280308(CCutsceneMgr* mgr) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280308);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CutsceneUpdateState428470(CCutsceneMgr* cutsceneMgr) __asm__("FUN_00280450");
+void CutsceneUpdateState428470(CCutsceneMgr* cutsceneMgr) {
+    if (cutsceneMgr->m_nState != 0) {
+        FUN_00428470();
+    }
+}
+#else
 void FUN_00280450(u8* p) {
     if (*(s32*)(p + 0x34) != 0) {
         FUN_00428470();
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 s32 FUN_00280478(void) {
     u8* pad = FUN_002852a8(0);
