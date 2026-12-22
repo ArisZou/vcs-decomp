@@ -73,8 +73,8 @@ extern "C" {
     extern f32 D_0072D658[];
     extern f32 D_0072E658[];
 
-    extern s32 D_0070CE50;
-    extern s32 D_0070CE54;
+    extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
+    extern s32 TempBufferVerticesStored __asm__("D_0070CE54");
     extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern f32 D_00711710;
@@ -89,7 +89,7 @@ extern "C" {
     void FUN_002fa430(void*, s32, s32);
     void DMAudio_PlayOneShot(f32, f32, void*, s32, s32) __asm__("FUN_002fa458");
     s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    f32* FUN_0024a238(void);
+    f32* FindPlayerSpeed(void) __asm__("FUN_0024a238");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -589,8 +589,8 @@ void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unu
         upX = 1.0f;
     }
 
-    s32 idx = D_0070CE50;
-    s32 vtx = D_0070CE54;
+    s32 idx = TempBufferIndicesStored;
+    s32 vtx = TempBufferVerticesStored;
     TempBufferRenderIndexList[idx + 0] = vtx + 0;
     TempBufferRenderIndexList[idx + 1] = vtx + 2;
     TempBufferRenderIndexList[idx + 2] = vtx + 1;
@@ -679,8 +679,8 @@ void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unu
     TempBufferRenderVertices[vtx + 4].u = halfU + D_00711710 + D_00711714;
     TempBufferRenderVertices[vtx + 4].v = v * 0.5f + D_00711718;
 
-    D_0070CE50 += 12;
-    D_0070CE54 += 5;
+    TempBufferIndicesStored += 12;
+    TempBufferVerticesStored += 5;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4bd0);
@@ -705,8 +705,8 @@ void CWeather_RenderRainStreaks(void) {
     if (camera->m_CameraAverageSpeed > 1.75f) {
         return;
     }
-    D_0070CE50 = 0;
-    D_0070CE54 = 0;
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
     const CVectorPad* cameraPos = &TheCamera.m_matrix.pos;
     for (s32 i = 0; i < 35; i++) {
         tRainStreak& streak = D_00711740[i];
@@ -771,8 +771,8 @@ void CWeather_RenderRainStreaks(void) {
                 CGameState_Alloc();
             }
             if (gGameState->m_bRunning == 0) {
-                streak.pos.x += FUN_0024a238()[0] * 54.0f;
-                streak.pos.y += FUN_0024a238()[1] * 54.0f;
+                streak.pos.x += FindPlayerSpeed()[0] * 54.0f;
+                streak.pos.y += FindPlayerSpeed()[1] * 54.0f;
             } else {
                 streak.pos.x += (cameraPos->x - camera->m_RealPreviousCameraPosition.x) * 20.0f;
                 streak.pos.y += (cameraPos->y - camera->m_RealPreviousCameraPosition.y) * 20.0f;
@@ -783,7 +783,7 @@ void CWeather_RenderRainStreaks(void) {
             streak.timer = m_snTimeInMilliseconds;
         }
     }
-    if (D_0070CE50) {
+    if (TempBufferIndicesStored) {
         RwRenderStateSet(6, 0);
         RwRenderStateSet(4, 1);
         RwRenderStateSet(0xB, 0);
@@ -792,8 +792,8 @@ void CWeather_RenderRainStreaks(void) {
         RwRenderStateSet(9, 2);
         RwRenderStateSet(10, 1);
         RwRenderStateSet(1, *D_004FE7B8);
-        if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, NULL, 1)) {
-            FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
+        if (FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, NULL, 1)) {
+            FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
             FUN_002fc1f0();
         }
         RwRenderStateSet(6, 1);
@@ -803,8 +803,8 @@ void CWeather_RenderRainStreaks(void) {
         RwRenderStateSet(0xB, 0);
         RwRenderStateSet(10, 0);
     }
-    D_0070CE50 = 0;
-    D_0070CE54 = 0;
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e52c8);

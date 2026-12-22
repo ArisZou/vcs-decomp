@@ -195,7 +195,7 @@ extern "C" {
     void FUN_0027dd10(f32 a, f32 b, s32 c, f32 d, void* e, s32 f, s32 g, s32 h, s32 i, void* j, s32 k, s32 l);
     void FUN_003c11e8(void* ent, s32 wt, void* pos, void* vel, s32 b);
     void FUN_00376988(f32 a, void* cam);
-    void FUN_00194858(f32 r, void* pos, s32 a, s16* outCount, s32 maxCount, void** outEnts, s32 b, s32 c, s32 d);
+    void CWorld_FindObjectsInRange(f32 r, void* pos, s32 a, s16* outCount, s32 maxCount, void** outEnts, s32 b, s32 c, s32 d) __asm__("FUN_00194858");
     s32 FUN_002fce00(f32 angle, void* ent1, void* ent2);
     f32 FUN_00129ef0(void* p1, void* p2, void* pt);
     s32 FUN_001cfce0(void* ent);
@@ -251,10 +251,10 @@ extern "C" {
     void FUN_00209cd0(void* ped, void* ent, s32 a);
     void FUN_002e1140(void* ent, void* owner, s32 type, void* pos, s32 a, s32 b, s32 c, s32 d);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
-    void FUN_00347c28(void* phys);
+    void CPhysical_AddToMovingList(void* phys) __asm__("FUN_00347c28");
     void FUN_00108d58(CColPoint* dst, const CColPoint* src);
     void FUN_003931d0(CColLine* colLine, const CVectorPad* p1, const CVectorPad* p2);
-    void* FUN_0019b478(void* clump);
+    void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     s32 FUN_0024e880(void* anim, s32 bone);
     u8* FUN_0024e878(void* anim);
     void FUN_00175338(void* out, void* in, s32 count, void* mat);
@@ -1421,7 +1421,7 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
             end.x = info->m_fRange;
             end.y = 0.0f;
             end.z = 0.0f;
-            void* anim = FUN_0019b478(shooter->m_pRwObject);
+            void* anim = GetAnimHierarchyFromSkinClump(shooter->m_pRwObject);
             s32 idx = FUN_0024e880(anim, shooterPed->m_pBoneNodeInfo->m_nBoneId);
             u8* mats = FUN_0024e878(anim);
             FUN_00175338(&end, &end, 1, mats + idx * 0x40);
@@ -3341,7 +3341,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
     if (vtype == 6 || vtype == 9 || vtype == 2 || vtype == 8) {
         if (driver != NULL) {
             start = info->m_vecFireOffset;
-            void* anim = FUN_0019b478(driver->m_pRwObject);
+            void* anim = GetAnimHierarchyFromSkinClump(driver->m_pRwObject);
             s32 nodeIdx = FUN_0024e880(anim, driver->m_pBoneNodeInfo->m_nBoneId);
             u8* matrices = FUN_0024e878(anim);
             FUN_00175338(&start, &start, 1, matrices + nodeIdx * 0x40);
@@ -3403,7 +3403,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
         } else {
             start = info->m_vecFireOffset;
         }
-        void* anim = FUN_0019b478(driverPed->m_pRwObject);
+        void* anim = GetAnimHierarchyFromSkinClump(driverPed->m_pRwObject);
         s32 nodeIdx = FUN_0024e880(anim, driverPed->m_pBoneNodeInfo->m_nBoneId);
         u8* matrices = FUN_0024e878(anim);
         FUN_00175338(&start, &start, 1, matrices + nodeIdx * 0x40);
@@ -3752,7 +3752,7 @@ void CWeapon_DoDoomAiming(CEntity* shooter, CVectorPad* source, CVectorPad* targ
     CVectorPad diff = *target - *source;
     CEntity* entities[16];
     s16 count = 0;
-    FUN_00194858(diff.Magnitude(), source, 1, &count, 0xF,
+    CWorld_FindObjectsInRange(diff.Magnitude(), source, 1, &count, 0xF,
                  reinterpret_cast<void**>(entities), 0, 1, 1);
     for (s32 i = 0; i < count; i++) {
         CEntity* victim = entities[i];
@@ -3819,7 +3819,7 @@ void CWeapon_DoTankDoomAiming(CEntity* shooter, CEntity* driver, CVectorPad* sou
     f32 dist = diff.Magnitude();
     CEntity* entities[16];
     s16 count = 0;
-    FUN_00194858(dist, source, 1, &count, 0xF,
+    CWorld_FindObjectsInRange(dist, source, 1, &count, 0xF,
                  reinterpret_cast<void**>(entities), 0, 1, 0);
     f32 slopeZ = (target->z - source->z) / dist;
     for (s32 i = 0; i < count; i++) {
@@ -3881,7 +3881,7 @@ void CWeapon_DoDriveByAutoAiming(CEntity* driver, CVehicle* vehicle,
     CVectorPad diff = *target - *source;
     CPed* peds[16];
     s16 count = 0;
-    FUN_00194858(diff.Magnitude(), source, 1, &count, 0xF,
+    CWorld_FindObjectsInRange(diff.Magnitude(), source, 1, &count, 0xF,
                  reinterpret_cast<void**>(peds), 0, 0, 1);
     for (s32 i = 0; i < count; i++) {
         CPed* victim = peds[i];
@@ -4775,7 +4775,7 @@ void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
     if (vehicle->m_pDriver != NULL && static_cast<CPed*>(vehicle->m_pDriver)->bCanBeShotInVehicle) {
         CVectorPad headPos(0.0f, 0.0f, 0.0f);
         CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
-        void* anim = FUN_0019b478(driver->m_pRwObject);
+        void* anim = GetAnimHierarchyFromSkinClump(driver->m_pRwObject);
         s32 idx = FUN_0024e880(anim, static_cast<CPed*>(vehicle->m_pDriver)->m_pFrames[2]->m_nBoneId);
         u8* mats = FUN_0024e878(anim);
         FUN_00175338(&headPos, &headPos, 1, mats + idx * 0x40);
@@ -4791,7 +4791,7 @@ void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
         if (vehicle->GetPassenger(i) != NULL && vehicle->GetPassenger(i)->bCanBeShotInVehicle) {
             CVectorPad headPos(0.0f, 0.0f, 0.0f);
             CPed* passenger = vehicle->GetPassenger(i);
-            void* anim = FUN_0019b478(passenger->m_pRwObject);
+            void* anim = GetAnimHierarchyFromSkinClump(passenger->m_pRwObject);
             s32 idx = FUN_0024e880(anim, vehicle->GetPassenger(i)->m_pFrames[2]->m_nBoneId);
             u8* mats = FUN_0024e878(anim);
             FUN_00175338(&headPos, &headPos, 1, mats + idx * 0x40);

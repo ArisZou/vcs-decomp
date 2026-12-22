@@ -173,10 +173,10 @@ void FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_00175408(s32, s32, s32, s32);
 void* FUN_0019b2e8(void*);
-void* FUN_0019b478(void*);
+void* GetAnimHierarchyFromSkinClump(void*) __asm__("FUN_0019b478");
 s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
 void FUN_0021fa38(void*, void*, s32, s32);
-void* FUN_0024a238(void);
+void* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
 void* FUN_0024a4d0(void);
@@ -541,7 +541,7 @@ void FUN_00110eb0(u8* radar) {
     } else if (FindPlayerVehicle() == 0) {
         *(f32*)(radar + 0x1AC8) = 96.0f;
     } else {
-        f32* vel = (f32*)FUN_0024a238();
+        f32* vel = (f32*)FindPlayerSpeed();
         f32 speed;
         __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(speed) : "f"(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]));
         if (speed < 0.3f) {
@@ -1327,7 +1327,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                 u32 col = (trace->m_nColor == 0) ? D_0049A810 : D_0049A818;
                 if (ped != NULL && (ped->m_nPedState == 0x3F || ped->m_nPedState == 0x3D ||
                                     ped->m_nPedState == 0x34 || ped->m_nPedState == 0x35)) {
-                    void* anim = FUN_0019b478(ped->m_pRwObject);
+                    void* anim = GetAnimHierarchyFromSkinClump(ped->m_pRwObject);
                     s32 bone = FUN_0024e880(anim, ped->m_pFrames[1]->m_nBoneId);
                     CMatrix* matrices = static_cast<CMatrix*>(FUN_0024e878(anim));
                     pos.x = matrices[bone].pos.x;

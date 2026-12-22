@@ -12,7 +12,7 @@ extern "C" {
     s32 FUN_003a5830(const char* name);
     void FUN_003a5ad8(s32 slot);
     void FUN_003a5b68(void);
-    void* FUN_00346c80(const char* name, const char* mask);
+    void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
 
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
@@ -112,11 +112,11 @@ extern const char D_004A6838[];
 void FUN_0018ccd8(void) {
     FUN_003a5b40();
     FUN_003a5ad8(FUN_003a5830(D_004A6800));
-    D_004E4838[0] = FUN_00346c80(D_004A6810, 0);
-    D_004E4838[1] = FUN_00346c80(D_004A6818, 0);
-    D_004E4838[2] = FUN_00346c80(D_004A6820, 0);
-    D_004E4838[3] = FUN_00346c80(D_004A6828, 0);
-    D_004E4838[4] = FUN_00346c80(D_004A6838, 0);
+    D_004E4838[0] = RwTextureRead(D_004A6810, 0);
+    D_004E4838[1] = RwTextureRead(D_004A6818, 0);
+    D_004E4838[2] = RwTextureRead(D_004A6820, 0);
+    D_004E4838[3] = RwTextureRead(D_004A6828, 0);
+    D_004E4838[4] = RwTextureRead(D_004A6838, 0);
     FUN_003a5b68();
     D_004CD2B0 = 0.0f;
 }

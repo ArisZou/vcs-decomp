@@ -43,7 +43,7 @@ extern "C" {
     extern u8 D_0050C970[];
     extern void* D_0048F3D0;
     extern void* TheHud __asm__("D_0048F374");
-    extern u32 D_00487A54;
+    extern u32 bHasPlayerCheated __asm__("D_00487A54");
     extern u32 D_00481CD4;
     extern u32 D_00488284;
     extern void* CWorld_pIgnoreEntity __asm__("D_004CD184");
@@ -141,7 +141,7 @@ extern "C" {
     s64 FUN_00443bc8(u64 a, s32 b);
     void FUN_003e80a0(f32 dmg, void* veh, void* attacker, s32 weaponType, const CVectorPad* pos);
     void* FUN_002bd7c8(void* fireMgr, void* entityOnFire, void* fleeFrom, f32 strength, s32 propagation, s32 unk);
-    void FUN_00347c28(CPhysical* phys);
+    void CPhysical_AddToMovingList(CPhysical* phys) __asm__("FUN_00347c28");
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, CPhysical* phys) __asm__("FUN_00347d20");
     void* FUN_00154bb0(s32 size);
     cAudioScriptObject* FUN_00154b40(void* ptr);
@@ -198,7 +198,7 @@ extern "C" {
     void FUN_00219018(f32, void*);
     void SetPedState(void*, s32) __asm__("FUN_00219340");
     void FUN_002195d8(void*, void*);
-    s32 FUN_00219cb8(void*, s32);
+    s32 SetInVehicle(void*, s32) __asm__("FUN_00219cb8");
     void FUN_002201a0(void*, void*);
     CVehicle* FUN_0024a2d0(void);
     s32 FUN_00268880(f32, CPathFind*, const CVectorPad*, s32, s32, s32, s32, s32, s32);
@@ -370,7 +370,7 @@ extern "C" {
     f32 Sin(f32 angle) __asm__("FUN_0044a2d0");
     f32 Acos(f32 value) __asm__("FUN_0044a448");
     f32 Asin(f32 value) __asm__("FUN_0044a548");
-    CSector* GetSector(s32 x, s32 y) __asm__("FUN_00472698");
+    CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
 }
 
 #ifdef NON_MATCHING
@@ -405,7 +405,7 @@ void ResetGameForRestart(void) {
     FUN_002fa8e8(DMAudio, m_snTimeInMilliseconds);
     FUN_00289c20();
     TheCamera.m_Blur.m_imotionBlurAddAlpha = -1;
-    D_00487A54 = 0;
+    bHasPlayerCheated = 0;
     D_00481CD4 = 0;
     TheCamera.m_Blur.m_nUnk00 = -1;
     TheCamera.m_Blur.m_nUnk08 = -1;
@@ -2629,7 +2629,7 @@ void CPed::ProcessObjective() {
         CVehicle* bestBus = NULL;
         for (s32 iy = y1; iy <= y2; iy++) {
             for (s32 ix = x1; ix <= x2; ix++) {
-                CSector* sec = GetSector(ix, iy);
+                CSector* sec = CWorld_GetSector(ix, iy);
                 CPtrNodeDoubleLink* node = sec->m_vehicles.m_pNode;
                 while (node != NULL) {
                     CVehicle* veh = static_cast<CVehicle*>(node->pItem);
@@ -2989,7 +2989,7 @@ void CBulletInfo::Update() {
                             if ((pHitObject->m_nFlags & 0x80000000800ULL) != 0 &&
                                 pHitObject->m_fUprootLimit <= 0.0f) {
                                 pHitObject->m_nFlags &= ~0x800ULL;
-                                FUN_00347c28(pHitObject);
+                                CPhysical_AddToMovingList(pHitObject);
                             }
                             if ((pHitObject->m_nFlags & 0x80000000800ULL) == 0) {
                                 CPhysical_ApplyMoveForce(point.m_vecNormal.x * -7.5f,

@@ -55,8 +55,8 @@ extern "C" {
     extern const s32 D_004B0738;
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
-    extern s32 D_0070CE50;
-    extern s32 D_0070CE54;
+    extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
+    extern s32 TempBufferVerticesStored __asm__("D_0070CE54");
 
     void InitFXString(FXString* out, const char* str, void* allocTmp) __asm__("FUN_00471070");
     void ThrowStringLengthError(void* str) __asm__("FUN_00470f88");
@@ -77,7 +77,7 @@ extern "C" {
     void* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk9, s32 unk10) __asm__("FUN_00197908");
     s32 FUN_003774a8(CCamera* cam);
     void FUN_00406ef8(CVectorPad* pos, s32 unk);
-    s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
+    s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     s32 FUN_0039fc48(const CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 checkSize);
@@ -519,7 +519,7 @@ bool CPed::PositionPedOutOfCollisionFallback() {
         return true;
     }
 
-    s32 foundNode = FUN_00268880(999999.9f, gThePaths, &targetPos, 1, 1, 0, 0, 0, 0);
+    s32 foundNode = FindNodeClosestToCoors(999999.9f, gThePaths, &targetPos, 1, 1, 0, 0, 0, 0);
     if (foundNode < 0) {
         return false;
     }
@@ -1098,8 +1098,8 @@ void CCoronas::RenderSunReflection() {
     }
 
     f32 zOff = 0.3f;
-    D_0070CE54 = 0;
-    s32 base = D_0070CE54;
+    TempBufferVerticesStored = 0;
+    s32 base = TempBufferVerticesStored;
     TempBufferRenderIndexList[0] = (u16)(base + 2);
     TempBufferRenderIndexList[1] = (u16)(base + 1);
     TempBufferRenderIndexList[2] = (u16)base;
@@ -1153,12 +1153,12 @@ void CCoronas::RenderSunReflection() {
     TempBufferRenderVertices[3].b = b;
     TempBufferRenderVertices[3].a = 0xFF;
 
-    D_0070CE50 = 6;
-    D_0070CE54 = 4;
+    TempBufferIndicesStored = 6;
+    TempBufferVerticesStored = 4;
 
     for (s32 i = 0; i < 20; i++) {
-        s32 idx = D_0070CE50;
-        u16 vtx = (u16)D_0070CE54;
+        s32 idx = TempBufferIndicesStored;
+        u16 vtx = (u16)TempBufferVerticesStored;
         TempBufferRenderIndexList[idx + 0] = vtx;
         TempBufferRenderIndexList[idx + 1] = vtx - 1;
         TempBufferRenderIndexList[idx + 2] = vtx - 2;
@@ -1173,7 +1173,7 @@ void CCoronas::RenderSunReflection() {
             zOff -= 0.05f;
         }
 
-        s32 v = D_0070CE54;
+        s32 v = TempBufferVerticesStored;
         TempBufferRenderVertices[v + 0].x = sunPos.x + fwdLen * dir.x + sideLen * dir.y;
         TempBufferRenderVertices[v + 0].y = sunPos.y + fwdLen * dir.y - sideLen * dir.x;
         TempBufferRenderVertices[v + 0].z = sunPos.z + zOff;
@@ -1194,8 +1194,8 @@ void CCoronas::RenderSunReflection() {
         TempBufferRenderVertices[v + 1].b = b;
         TempBufferRenderVertices[v + 1].a = 0xFF;
 
-        D_0070CE50 += 6;
-        D_0070CE54 += 2;
+        TempBufferIndicesStored += 6;
+        TempBufferVerticesStored += 2;
     }
 
     RwRenderStateSet(6, 0);
@@ -1207,8 +1207,8 @@ void CCoronas::RenderSunReflection() {
     RwRenderStateSet(10, 1);
     RwRenderStateSet(1, *(s32*)D_00487758[4]);
 
-    if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1) != 0) {
-        FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
+    if (FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1) != 0) {
+        FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
         FUN_002fc1f0();
     }
 
@@ -1218,8 +1218,8 @@ void CCoronas::RenderSunReflection() {
     RwRenderStateSet(9, 6);
     RwRenderStateSet(0xB, 0);
     RwRenderStateSet(10, 0);
-    D_0070CE50 = 0;
-    D_0070CE54 = 0;
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
 }
 
 extern "C" void FUN_0027d488(void) {

@@ -71,13 +71,13 @@ extern "C" {
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void FUN_00205df8(void* ped);
-    s32 FUN_00268880(f32 dist, void* paths, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+    s32 FindNodeClosestToCoors(f32 dist, void* paths, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00268880");
     void FUN_002189e0(void* outPos, void* ped);
     void FUN_002186b0(void* ped, void* node);
     void FUN_00218bc8(void* outPos, void* ped);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_00218c20(void* outPos, void* ped);
-    void FUN_00174a90(void* ped, s32 soundId);
+    void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void FUN_001d7940(f32 dmg, void* ped, void* attacker, s32 type, s32 b, s32 c, s32 d);
     void DMAudio_PlayOneShot(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId) __asm__("FUN_002fa458");
@@ -139,7 +139,7 @@ extern "C" {
     void FUN_0020b280(void* ped);
     void FUN_00212030(void* ped);
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
-    void FUN_00219cb8(void* ped, s32 unk);
+    void SetInVehicle(void* ped, s32 unk) __asm__("FUN_00219cb8");
     void FUN_001dd4b0(void* ped);
     void FUN_0020d7f0(void* ped);
     void FUN_0020d9b8(void* ped);
@@ -160,7 +160,7 @@ extern "C" {
     void FUN_0034a930(void* phys1, void* phys2);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_001e9078(f32 size, s32 type, void* pos, void* dir, s32 a, void* rgba, s32 b, s32 c, s32 d);
-    void* FUN_0019b478(void* clump);
+    void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     s32 FUN_0024e880(void* hier, s32 id);
     s32 FUN_0024e878(void* hier);
     void FUN_00175338(void* out, void* in, s32 count, void* mat);
@@ -238,7 +238,7 @@ extern "C" {
     void FUN_002c04e8(void* mat, void* scale, s32 a);
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
     void CParticle_AddParticle(f32 size, s32 type, void* pos, void* dir, s32 a, void* rgba, s32 b, s32 c, s32 d) __asm__("FUN_001e9040");
-    void* FUN_0024a238(void);
+    void* FindPlayerSpeed(void) __asm__("FUN_0024a238");
     s32 FUN_001d8d78(f32 a, void* ped);
     void FUN_00329630(void* modelInfo, void* nodes);
     void FUN_003c3e58(void* ent);
@@ -639,7 +639,7 @@ void CPed::ProcessControl() {
                                             m_headingRate = 0.0f;
                                             FUN_001f0d68(this, m_pedInObjective, 1, 0, 0);
                                             FUN_00203a70(selfBytes, 3000);
-                                            FUN_00174a90(this, 0x9D);
+                                            CPed_Say(this, 0x9D);
                                         }
                                     }
                                 } else {
@@ -684,7 +684,7 @@ void CPed::ProcessControl() {
                                         probe.y = m_matrix.pos.y + m_vecCentreOfMass.y * 4.0f;
                                         probe.z = m_matrix.pos.z;
                                         probe.pad = 0.0f;
-                                        s32 nodeIdx = FUN_00268880(100.0f, gThePaths, &probe, 1, 0, 0, 0, 0, 0);
+                                        s32 nodeIdx = FindNodeClosestToCoors(100.0f, gThePaths, &probe, 1, 0, 0, 0, 0, 0);
                                         f32 newAngle = 0.0f;
                                         if (m_objective == 8 || m_objective == 9) {
                                             f32 moveAngle = CVectorAtan2(-m_vecCentreOfMass.x, m_vecCentreOfMass.y);
@@ -810,7 +810,7 @@ void CPed::ProcessControl() {
                         u32 d = FUN_001fbbf0(selfBytes, dir);
                         m_nPedFlags0 &= ~1ULL;
                         FUN_002022f0(selfBytes, 1000, d + 0x1C, 0);
-                        FUN_00174a90(this, 0x67);
+                        CPed_Say(this, 0x67);
                         FUN_001d7940(75.0f, this, collidingVehicle, 0x2A, 0, d & 0xFF, 0);
                     } else if (vehicleSpeedSq > 0.0025000002f) {
                         f32 impact = m_fDamageImpulse;
@@ -839,7 +839,7 @@ void CPed::ProcessControl() {
                             }
                             if (impact > 5.0f) {
                                 if (impact > 13.0f) {
-                                    FUN_00174a90(this, 0x67);
+                                    CPed_Say(this, 0x67);
                                 } else {
                                     playerSuffersSound = true;
                                 }
@@ -936,7 +936,7 @@ void CPed::ProcessControl() {
                                 if (m_matrix.pos.z < 0.0f && collidingVehicle->m_nModelIndex == -0x3AB) {
                                     FUN_00215190(this);
                                 }
-                                FUN_00174a90(this, 0x67);
+                                CPed_Say(this, 0x67);
                                 if (m_pCollidingEntity != collidingVehicle) {
                                     m_nPedFlags |= 0x2000000000ULL;
                                 }
@@ -1025,7 +1025,7 @@ void CPed::ProcessControl() {
                         }
                     }
                     if (m_fHealth < oldHealth && playerSuffersSound) {
-                        FUN_00174a90(this, 0x68);
+                        CPed_Say(this, 0x68);
                     }
                     pedFlags0 = m_nPedFlags0;
                     break;
@@ -1034,7 +1034,7 @@ void CPed::ProcessControl() {
                     CPed* otherPed = reinterpret_cast<CPed*>(collidingEnt);
                     FUN_001d9268(this, otherPed);
                     if (IsPedPlayer(otherPed) != 0) {
-                        FUN_00174a90(this, 0x9B);
+                        CPed_Say(this, 0x9B);
                         if (m_nMoveState >= 2 && otherPed->IsPedInControl() &&
                             otherPed->m_fMoveSpeed < 1.0f && (otherPed->m_nPedFlags0 & 0x10) == 0 &&
                             otherPed->m_lookTimer < m_snTimeInMilliseconds) {
@@ -1621,7 +1621,7 @@ void CPed::ProcessControl() {
             if (m_objective == 0x11 || m_objective == 0x12) {
                 QuitEnteringCar(this);
             }
-            FUN_00219cb8(this, 0);
+            SetInVehicle(this, 0);
             SetPedState(this, 0);
             FlagToDestroyWhenNextProcessed();
             return;
@@ -1648,7 +1648,7 @@ void CPed::ProcessControl() {
         if ((m_pedStats->m_nPedStatsFlags & 0x80) == 0) {
             if (FUN_002159a8(this, m_pRwObject, 0x9C) == NULL) {
                 FUN_00215928(this, m_pRwObject, 0, 0x9C);
-                FUN_00174a90(this, 0x76);
+                CPed_Say(this, 0x76);
             }
         } else {
             if (FUN_002159a8(this, m_pRwObject, 0x9D) == NULL) {
@@ -1692,16 +1692,16 @@ void CPed::ProcessControl() {
         if (m_objective == 0x11 || m_objective == 0x12) {
             QuitEnteringCar(this);
         }
-        FUN_00219cb8(this, 0);
+        SetInVehicle(this, 0);
     }
     if ((m_nPedFlags & 0x4000000ULL) != 0 && m_pMyVehicle != NULL &&
         m_pMyVehicle->m_pDriver != NULL && IsPedPlayer() != 0 &&
         FUN_003e9840(m_pMyVehicle) != 0 && (m_nPedFlags & 0x8000000ULL) == 0) {
         m_nPedFlags |= 0x8000000ULL;
-        FUN_00174a90(this, 0x77);
+        CPed_Say(this, 0x77);
     }
     if (m_nDelayedSoundId >= 0 && m_nDelayedSoundTimer < m_snTimeInMilliseconds) {
-        FUN_00174a90(this, m_nDelayedSoundId);
+        CPed_Say(this, m_nDelayedSoundId);
         m_nDelayedSoundTimer = 0;
         m_nDelayedSoundId = -1;
     }
@@ -1947,7 +1947,7 @@ s32 CPed::ProcessEntityCollision(CEntity* collidingEnt, CColPoint* collidingPoin
                                 }
                                 InflictDamage(collidingEnt, 0x2F, damage, 0, direction, 0);
                                 if (IsPedPlayer() != 0 && fallDamage > 5.0f) {
-                                    FUN_00174a90(this, 0x69);
+                                    CPed_Say(this, 0x69);
                                     DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, m_audioEntityId, 0x24);
                                 }
                                 canTakeFallDamage = false;
@@ -2142,7 +2142,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa600);
 // 0x001fa740
 #ifdef NON_MATCHING
 void CPed::TransformToNode(CVectorPad& pos, s32 node) {
-    void* hier = FUN_0019b478(m_pRwObject);
+    void* hier = GetAnimHierarchyFromSkinClump(m_pRwObject);
     s32 idx = FUN_0024e880(hier, m_pFrames[node]->m_nBoneId);
     s32 mats = FUN_0024e878(hier);
     FUN_00175338(&pos, &pos, 1, reinterpret_cast<void*>(mats + idx * 0x40));
@@ -2155,7 +2155,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa740);
 s32 GetPedBoneMatrix(CPed* ped, s32 boneId) __asm__("FUN_001fa7d0");
 #ifdef NON_MATCHING
 s32 GetPedBoneMatrix(CPed* ped, s32 boneId) {
-    void* hier = FUN_0019b478(ped->m_pRwObject);
+    void* hier = GetAnimHierarchyFromSkinClump(ped->m_pRwObject);
     s32 idx = FUN_0024e880(hier, boneId);
     s32 mats = FUN_0024e878(hier);
     return mats + idx * 0x40;
@@ -2163,7 +2163,7 @@ s32 GetPedBoneMatrix(CPed* ped, s32 boneId) {
 #else
 extern "C" {
 s32 FUN_001fa7d0(u8* ped, s32 boneId) {
-    void* hier = FUN_0019b478(*(void**)(ped + 0x50));
+    void* hier = GetAnimHierarchyFromSkinClump(*(void**)(ped + 0x50));
     s32 idx = FUN_0024e880(hier, boneId);
     s32 mats = FUN_0024e878(hier);
     return mats + idx * 0x40;
@@ -3214,10 +3214,10 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 ClearNextPathNode(ped);
                 if ((GetRandomNumber() & 1) == 0 && ped->m_pedStats->m_fear < 'G') {
                     ped->SetMoveState(4);
-                    FUN_00174a90(ped, 0x8E);
+                    CPed_Say(ped, 0x8E);
                 } else {
                     ped->SetMoveState(5);
-                    FUN_00174a90(ped, 0x77);
+                    CPed_Say(ped, 0x77);
                 }
                 startedToRun = true;
                 FUN_002190c0(ped, 5);
@@ -3266,7 +3266,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                     }
                     ped->bUsePedNodeSeek = true;
                     ClearNextPathNode(ped);
-                    FUN_00174a90(ped, 0x8E);
+                    CPed_Say(ped, 0x8E);
                 } else if (ped->m_objective != 8) {
                     SetPedObjective(ped, 8);
                 }
@@ -4195,7 +4195,7 @@ void CPed::PreRender() {
             windMult = fabsf(anyDirectionShift - 1.0f);
         }
 
-        void* hier = FUN_0019b478(m_pRwObject);
+        void* hier = GetAnimHierarchyFromSkinClump(m_pRwObject);
         CVector scale;
 
         f32 scaleOffset = D_00486DA4 * windMult;
@@ -4227,7 +4227,7 @@ void CPed::PreRender() {
     }
 
     if (D_00486D90 != 0) {
-        void* hier = FUN_0019b478(m_pRwObject);
+        void* hier = GetAnimHierarchyFromSkinClump(m_pRwObject);
         s32 idx = FUN_0024e880(hier, FUN_003a8270(2));
         s32 mats = FUN_0024e878(hier);
         CVector scale;
@@ -4239,7 +4239,7 @@ void CPed::PreRender() {
     }
 
     if ((m_nPedFlags0 & 0x400000ULL) != 0 && m_nField786 == 2) {
-        void* hier = FUN_0019b478(m_pRwObject);
+        void* hier = GetAnimHierarchyFromSkinClump(m_pRwObject);
         s32 idx = FUN_0024e880(hier, FUN_003a8270(2));
         s32 mats = FUN_0024e878(hier);
         CVector zeroScale;
@@ -4263,7 +4263,7 @@ void CPed::PreRender() {
         bloodDir.x = 0.0f;
         bloodDir.y = 0.0f;
         bloodDir.z = 0.0f;
-        void* hier = FUN_0019b478(m_pRwObject);
+        void* hier = GetAnimHierarchyFromSkinClump(m_pRwObject);
         s32 bone = m_pFrames[m_nField786]->m_nBoneId;
         s32 idx = FUN_0024e880(hier, bone);
         s32 mats = FUN_0024e878(hier);
@@ -4312,7 +4312,7 @@ void CPed::PreRender() {
 
     bool doRainSplash = true;
     CColModel* volatile colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
-    CVector* wind = reinterpret_cast<CVector*>(FUN_0024a238());
+    CVector* wind = reinterpret_cast<CVector*>(FindPlayerSpeed());
     if (fabsf(wind->x) <= 0.05f && fabsf(wind->y) <= 0.05f) {
         if (m_nPedState == 0x2D || m_nPedState == 0x39 || m_nPedState == 0x3A ||
             m_nPedState == 0x10 || m_nPedState == 0x11 ||
@@ -4369,7 +4369,7 @@ void CPed::Render() {
         };
 
         RpAtomicView* weaponAtomic = reinterpret_cast<RpAtomicView*>(m_pWeaponModel);
-        RpHAnimHierarchy* hier = reinterpret_cast<RpHAnimHierarchy*>(FUN_0019b478(m_pRwObject));
+        RpHAnimHierarchy* hier = reinterpret_cast<RpHAnimHierarchy*>(GetAnimHierarchyFromSkinClump(m_pRwObject));
         s32 idx = FUN_0024e880(hier, m_pBoneNodeInfo->m_nBoneId);
         CMatrix* src = reinterpret_cast<CMatrix*>(FUN_0024e878(hier)) + idx;
 
@@ -4759,7 +4759,7 @@ void CPed::Fall() {
     m_nPedFlags &= ~0x40000000001ULL;
     assoc->m_fSpeed = 3.0f;
     if (IsPedPlayer() != 0) {
-        Say(0x69);
+        CPed_Say(0x69);
     }
 }
 extern "C" {
@@ -4942,7 +4942,7 @@ void CPed::SetLanding() {
                 CPhysical_ApplyMoveForce(0.0f, 0.0f, -25.0f);
             }
             if (IsPedPlayer() != 0) {
-                Say(0x69);
+                CPed_Say(0x69);
                 DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, m_audioEntityId, 0x23);
             }
         } else if (fallAssoc == NULL && !(m_nPedType == PEDTYPE_COP && bKnockedUpIntoAir)) {
@@ -4954,7 +4954,7 @@ void CPed::SetLanding() {
             landAssoc = static_cast<CAnimBlendAssociation*>(FUN_00215928(this, m_pRwObject, 0, 0x8D));
             DMAudio_PlayOneShot(1.0f, 1.0f, &DMAudio, m_audioEntityId, 0x24);
             if (IsPedPlayer() != 0) {
-                Say(0x69);
+                CPed_Say(0x69);
             }
             if (m_nPedType == PEDTYPE_COP && bKnockedUpIntoAir) {
                 bKnockedUpIntoAir = false;
@@ -5127,7 +5127,7 @@ void CPed::Mug() {
             if (CVectorSqrt(dx * dx + dy * dy + dz * dz) > 3.0f) {
                 m_nWeaponSkill = 0x32;
             }
-            Say(0x79);
+            CPed_Say(0x79);
             static_cast<CPed*>(FUN_00218990(this))->Say(0x7B);
         }
     }

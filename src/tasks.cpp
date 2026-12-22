@@ -234,7 +234,7 @@ extern "C" {
     u64 FUN_001566e0(...);
     void FUN_00167650(...);
     u64 FUN_001676c8(...);
-    void FUN_00174a90(...);
+    void CPed_Say(...) __asm__("FUN_00174a90");
     u64 RwRenderStateSet(...) __asm__("FUN_00175198");
     void FUN_00175338(...);
     void FUN_00178648(...);
@@ -275,7 +275,7 @@ extern "C" {
     u64 FUN_0019b0a0(...);
     void FUN_0019b118(...);
     u64 FUN_0019b320(...);
-    u64 FUN_0019b478(...);
+    u64 GetAnimHierarchyFromSkinClump(...) __asm__("FUN_0019b478");
     void FUN_001a6310(...);
     void FUN_001a7d60(...);
     u64 FUN_001a9a20(...);
@@ -433,7 +433,7 @@ extern "C" {
     void FUN_00346a00(...);
     u64 FUN_00346a80(...);
     u64 FUN_00346b80(...);
-    void FUN_00347c28(...);
+    void CPhysical_AddToMovingList(...) __asm__("FUN_00347c28");
     void SetFrictionMoveSpeed(...) __asm__("FUN_003562c0");
     u64 FUN_003563d0(...);
     void FUN_0035cd78(...);
@@ -712,7 +712,7 @@ extern "C" {
     u8 FUN_00219a68(s64 param_1 = 0);
     u32 CanPedEngageTarget(struct TaskPed* ped = 0, struct TaskPed* target = 0) __asm__("FUN_00219a78");
     void CleanupPedAnimAssocs(struct TaskPed* ped = 0) __asm__("FUN_00219c00");
-    void FUN_00219cb8(u64 _a0 = 0, u64 _a1 = 0);
+    void SetInVehicle(u64 _a0 = 0, u64 _a1 = 0) __asm__("FUN_00219cb8");
     u8 IsPedInVehicleTaskState(struct TaskPed* ped = 0) __asm__("FUN_00219cc0");
     u64 IsPedInVehicle(struct TaskPed* ped = 0) __asm__("FUN_00219d50");
     u32 IsPedSpecialType(struct TaskPed* ped = 0) __asm__("FUN_00219d80");
@@ -1343,7 +1343,7 @@ void FirePedDriveByWeapon(TaskPed* ped) {
   muzzlePos[2] = weaponInfo->fireOffset[2];
   muzzlePos[3] = weaponInfo->fireOffset[3];
 
-  u64 clump = FUN_0019b478(ped->assocGroupId);
+  u64 clump = GetAnimHierarchyFromSkinClump(ped->assocGroupId);
   s32 boneIdx = FUN_0024e880(clump, ped->boneInfo->handBoneId);
   s32 matrices = FUN_0024e878(clump);
 
@@ -1374,7 +1374,7 @@ void FirePedDriveByWeaponAtTarget(TaskPed* ped, u64 target) {
   muzzlePos[2] = weaponInfo->fireOffset[2];
   muzzlePos[3] = weaponInfo->fireOffset[3];
 
-  u64 clump = FUN_0019b478(ped->assocGroupId);
+  u64 clump = GetAnimHierarchyFromSkinClump(ped->assocGroupId);
   s32 boneIdx = FUN_0024e880(clump, ped->boneInfo->handBoneId);
   s32 matrices = FUN_0024e878(clump);
 
@@ -2706,7 +2706,7 @@ void TriggerPedEntityAction(TaskPed* ped) {
     bool isExcludedState = (owner->taskState8C4 == 0x3a || owner->taskState8C4 == 0x39);
     s64 currentPlayer = FindPlayerPed();
     if ((currentPlayer == (s64)ped || FindPlayerPed() == (s32)owner) && !isExcludedState) {
-      FUN_00174a90((u64)ped, 0x89);
+      CPed_Say((u64)ped, 0x89);
     }
   }
 }
@@ -2857,7 +2857,7 @@ void CleanupPedAnimAssocs(TaskPed* ped)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219c00);
 #endif
-void FUN_00219cb8(u64 _a0, u64 _a1)
+extern "C" void FUN_00219cb8(u64 _a0, u64 _a1)
 {
   return;
 }
@@ -2931,7 +2931,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219d80);
 #endif
 #ifdef NON_MATCHING
 void SetPedPositionToHandBone(TaskPed* ped) {
-  u64 clump = FUN_0019b478(ped->assocGroupId);
+  u64 clump = GetAnimHierarchyFromSkinClump(ped->assocGroupId);
   s32 boneIdx = FUN_0024e880(clump, ped->handBoneInfo->handBoneId);
   f32* boneMatrix = (f32*)(FUN_0024e878(clump) + boneIdx * 0x40);
   FUN_00472688(*(u32*)&boneMatrix[12], *(u32*)&boneMatrix[13],
@@ -6005,7 +6005,7 @@ LAB_0021fd3c:
       lVar6 = FUN_00443bc8(uVar3,3000);
       iStack_60 = (s32)((u64)(lVar6 << 1) >> 0x20) + 3000;
       FUN_0020ed50(param_1,0x11,&iStack_60,0,0);
-      FUN_00174a90(param_1,0x76);
+      CPed_Say(param_1,0x76);
       *(s32 *)(iVar9 + 0x6b4) = param_2;
       CEntity_RegisterReference(param_2,iVar9 + 0x6b4);
       SetMoveState(param_1,0);
@@ -6212,7 +6212,7 @@ LAB_0022029c:
     if (lVar4 == 0) {
       return;
     }
-    FUN_00174a90(param_1,0x8e);
+    CPed_Say(param_1,0x8e);
     return;
   }
   if (*(s32 *)(param_1 + 0x554) == *(s32 *)(param_2 + 0x554)) {
@@ -9956,7 +9956,7 @@ void FUN_00226360(u64 param_1)
       }
       if ((uVar3 & 0x80000000800ULL) != 0) {
         *(u64 *)(pfVar4 + 0x12) = uVar3 & 0xfffffffffffff7ffULL;
-        FUN_00347c28(pfVar4);
+        CPhysical_AddToMovingList(pfVar4);
       }
     }
     pfVar4 = *(f32 **)(iVar5 + 0x428);
@@ -10045,7 +10045,7 @@ LAB_00226ee4:
     }
     if ((*(u64 *)(iVar2 + 0x48) & 0x80000000800ULL) != 0) {
       *(u64 *)(iVar2 + 0x48) = *(u64 *)(iVar2 + 0x48) & 0xfffffffffffff7ffULL;
-      FUN_00347c28(*(u32 *)(iVar5 + 0x424));
+      CPhysical_AddToMovingList(*(u32 *)(iVar5 + 0x424));
     }
   }
   iVar2 = *(s32 *)(iVar5 + 0x428);
@@ -10270,7 +10270,7 @@ void FUN_00227560(u32 * param_1)
   *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffffe0fULL | 0x30;
   CWorld_Add(param_1[0x109]);
   *(u64 *)(param_1[0x109] + 0x48) = *(u64 *)(param_1[0x109] + 0x48) & 0xfffffffffffff7ffULL;
-  FUN_00347c28(param_1[0x109]);
+  CPhysical_AddToMovingList(param_1[0x109]);
   param_1[0x10b] = 0;
   param_1[0x10a] = 0;
   return;
@@ -10578,7 +10578,7 @@ void FUN_00227e80(u32 * param_1)
     uVar4 = *(u64 *)(param_1[0x10a] + 0x48);
     if ((uVar4 & 0x80000000800ULL) != 0) {
       *(u64 *)(param_1[0x10a] + 0x48) = uVar4 & 0xfffffffffffff7ffULL;
-      FUN_00347c28(param_1[0x10a]);
+      CPhysical_AddToMovingList(param_1[0x10a]);
     }
     *(u64 *)(param_1[0x10a] + 0x48) =
          *(u64 *)(param_1[0x10a] + 0x48) & 0xfffffffffffffe0fULL | 0x30;

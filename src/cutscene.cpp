@@ -27,7 +27,7 @@ extern "C" {
     void FUN_0031ae30(CObject* obj);
     CEntryInfoNode* FUN_001cfa48(void* group);
     void CAnimBlendAssociation_SetCurrentTime(CEntryInfoNode* node, f32 time) __asm__("FUN_0018eb70");
-    void* FUN_0019b478(void* clump);
+    void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     void* FUN_0024e880(void* hier, s32 boneId);
     void FUN_0037c2a0(void* cam, CVectorPad* pos);
     void FUN_0037df20(void* cam, s32 mode);
@@ -162,7 +162,7 @@ extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u8 gPlayers[] __asm__("D_004E4910");
 extern const char D_004C8298[];
 extern u8 D_004CD2D4;
-extern f32 D_004CD300;
+extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern void* gTextObject __asm__("D_0048A2A0");
 extern const char D_004C8220[];
@@ -1038,14 +1038,14 @@ extern "C" void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj) {
 
 #ifdef NON_MATCHING
 void AttachObjectToBone(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId) {
-    void* hierarchy = FUN_0019b478(parent->m_pRwObject);
+    void* hierarchy = GetAnimHierarchyFromSkinClump(parent->m_pRwObject);
     void* boneMatrix = FUN_0024e880(hierarchy, boneId);
     child->m_pAttachmentObject = parent;
     child->m_pAttachTo = boneMatrix;
 }
 #else
 extern "C" void FUN_00428110(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId) {
-    void* hier = FUN_0019b478(*(void**)((u8*)parent + 0x50));
+    void* hier = GetAnimHierarchyFromSkinClump(*(void**)((u8*)parent + 0x50));
     void* mat = FUN_0024e880(hier, boneId);
     *(CObject**)((u8*)child + 0x1F4) = parent;
     *(void**)((u8*)child + 0x1F0) = mat;
@@ -1162,7 +1162,7 @@ check_running:
     if (mgr->m_bRunning == 0) {
         return;
     }
-    mgr->m_fTime += D_004CD300 * 0.02f;
+    mgr->m_fTime += ms_fTimeStepNonClipped * 0.02f;
     u32 ms = FUN_00428a98(mgr);
     if (mgr->m_currSubtitle < mgr->m_numSubtitles &&
         mgr->m_pData->m_aSubtitleStartTimes[mgr->m_currSubtitle] < ms) {

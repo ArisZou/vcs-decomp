@@ -230,8 +230,8 @@ extern "C" {
     extern f32 D_006FE980[];
     extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
     extern u8 TempBufferRenderIndexList[] __asm__("D_0070C650");
-    extern s32 D_0070CE50;
-    extern s32 D_0070CE54;
+    extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
+    extern s32 TempBufferVerticesStored __asm__("D_0070CE54");
     extern u16 D_0070EE70[];
     extern u8 D_0070F058[];
     extern u8 D_0070F078[];
@@ -356,7 +356,7 @@ extern "C" {
     void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
     f32 FUN_0032e3d0(void*, void*);
     void FUN_0032e440(void*);
-    u32* FUN_00346c80(const char*, s32);
+    u32* RwTextureRead(const char*, s32) __asm__("FUN_00346c80");
     void UpdateBoatWakes(f32, f32) __asm__("FUN_00359bc0");
     void RenderBoatWakes(void) __asm__("FUN_00359d08");
     u32 FUN_003614c8(f32, void*);
@@ -1932,27 +1932,27 @@ void InitialiseWaterLevel(void) {
     FUN_003a5ad8(txd);
 
     if (D_004874CC == NULL) {
-        D_004874CC = FUN_00346c80(D_004AFDE8, 0);
+        D_004874CC = RwTextureRead(D_004AFDE8, 0);
     }
     D_004874C8 = *D_004874CC;
 
     if (D_004874D4 == NULL) {
-        D_004874D4 = FUN_00346c80(D_004AFDF8, 0);
+        D_004874D4 = RwTextureRead(D_004AFDF8, 0);
     }
     D_004874D0 = *D_004874D4;
 
     if (D_004874DC == NULL) {
-        D_004874DC = FUN_00346c80(D_004AFE00, 0);
+        D_004874DC = RwTextureRead(D_004AFE00, 0);
     }
     D_004874D8 = *D_004874DC;
 
     if (D_004874E4 == NULL) {
-        D_004874E4 = FUN_00346c80(D_004AFE18, 0);
+        D_004874E4 = RwTextureRead(D_004AFE18, 0);
     }
     D_004874E0 = *D_004874E4;
 
     if (D_004874EC == NULL) {
-        D_004874EC = FUN_00346c80(D_004AFE28, 0);
+        D_004874EC = RwTextureRead(D_004AFE28, 0);
     }
     D_004874E8 = *D_004874EC;
 
@@ -2138,8 +2138,8 @@ void RenderWater(void) {
     }
 
     FUN_0026f358();
-    D_0070CE54 = 0;
-    D_0070CE50 = 0;
+    TempBufferVerticesStored = 0;
+    TempBufferIndicesStored = 0;
     D_004CD428 = 0;
 
     u8* timeCycle = reinterpret_cast<u8*>(gTimeCycle);
@@ -2629,8 +2629,8 @@ void RenderTransparentWater(void) {
     }
 
     D_004CD428 = 0;
-    D_0070CE54 = 0;
-    D_0070CE50 = 0;
+    TempBufferVerticesStored = 0;
+    TempBufferIndicesStored = 0;
 
     RwRenderStateSet(1, D_004874C8);
     RwRenderStateSet(0xb, 1);
@@ -2951,7 +2951,7 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002717f8);
 void FlushWaterRenderBatch(s32 flag) __asm__("FUN_002719f8");
 void FlushWaterRenderBatch(s32 flag) {
     u8 state[48];
-    if (D_0070CE54 != 0 && FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1) != 0) {
+    if (TempBufferVerticesStored != 0 && FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1) != 0) {
         FUN_004037e8(state);
         if (flag == 0) {
             FUN_00403848(1.0f, D_00487548, 1.0f, D_0048754C, state);
@@ -2959,12 +2959,12 @@ void FlushWaterRenderBatch(s32 flag) {
             FUN_00403848(1.0f, D_00487558, 1.0f, D_0048755C, state);
         }
         FUN_002f7090(state);
-        FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
+        FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
         FUN_002fc1f0();
         FUN_00403820(state, 2);
     }
-    D_0070CE54 = 0;
-    D_0070CE50 = 0;
+    TempBufferVerticesStored = 0;
+    TempBufferIndicesStored = 0;
 }
 #else
 __asm__(".balign 8\n");

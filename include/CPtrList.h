@@ -50,7 +50,7 @@ extern "C" {
     void FUN_0010b570(CPtrNodeDoubleLink* node);
     CEntryInfoNode* FUN_00272b58(u32 size);
     void FUN_00272b80(CEntryInfoNode* node);
-    CSector* FUN_00472698(s32 x, s32 y);
+    CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
 }
 
 #endif /* CPTRLIST_H */

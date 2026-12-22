@@ -95,7 +95,7 @@ void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
 s32 FloatToInt(f32) __asm__("FUN_0030c984");
 void FUN_00317e20(void*, s32, s32);
 RwTexture* FUN_00346b00(RwTexDictionary*, u32);
-u32 FUN_00346c80(const char*, const char*);
+u32 RwTextureRead(const char*, const char*) __asm__("FUN_00346c80");
 s32 FUN_00377418(void*);
 void FUN_003a03a8(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 s32 FUN_003a5830(const char*);
@@ -182,19 +182,19 @@ void CHud_Initialise(CHud* hud) {
     }
 
     if (D_004883E4 == 0) {
-        D_004883E4 = FUN_00346c80(D_004B72C0, NULL);
+        D_004883E4 = RwTextureRead(D_004B72C0, NULL);
     }
     if (D_004883E8 == 0) {
-        D_004883E8 = FUN_00346c80(D_004B7230, NULL);
+        D_004883E8 = RwTextureRead(D_004B7230, NULL);
     }
     if (D_004883F0 == 0) {
-        D_004883F0 = FUN_00346c80(D_004B72F8, NULL);
+        D_004883F0 = RwTextureRead(D_004B72F8, NULL);
     }
     if (D_004883F4 == 0) {
-        D_004883F4 = FUN_00346c80(D_004B7318, D_004B7328);
+        D_004883F4 = RwTextureRead(D_004B7318, D_004B7328);
     }
     if (D_004883EC == 0) {
-        D_004883EC = FUN_00346c80(D_004B7338, D_004B7348);
+        D_004883EC = RwTextureRead(D_004B7338, D_004B7348);
     }
     FUN_003a5b68();
     CHud_ReInitialise(hud);
@@ -212,19 +212,19 @@ void FUN_0031bd98(u8* hud) {
     }
 
     if (D_004883E4 == 0) {
-        D_004883E4 = FUN_00346c80(D_004B72C0, NULL);
+        D_004883E4 = RwTextureRead(D_004B72C0, NULL);
     }
     if (D_004883E8 == 0) {
-        D_004883E8 = FUN_00346c80(D_004B7230, NULL);
+        D_004883E8 = RwTextureRead(D_004B7230, NULL);
     }
     if (D_004883F0 == 0) {
-        D_004883F0 = FUN_00346c80(D_004B72F8, NULL);
+        D_004883F0 = RwTextureRead(D_004B72F8, NULL);
     }
     if (D_004883F4 == 0) {
-        D_004883F4 = FUN_00346c80(D_004B7318, D_004B7328);
+        D_004883F4 = RwTextureRead(D_004B7318, D_004B7328);
     }
     if (D_004883EC == 0) {
-        D_004883EC = FUN_00346c80(D_004B7338, D_004B7348);
+        D_004883EC = RwTextureRead(D_004B7338, D_004B7348);
     }
     FUN_003a5b68();
     CHud_ReInitialise((CHud*)hud);

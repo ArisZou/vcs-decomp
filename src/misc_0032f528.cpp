@@ -32,7 +32,7 @@ extern "C" {
     s32 FUN_003a5830(const char*);
     void FUN_003a5ad8(s32);
     void FUN_003a5b68(void);
-    void* FUN_00346c80(const char*, s32);
+    void* RwTextureRead(const char*, s32) __asm__("FUN_00346c80");
 
     void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
     void FUN_0038e1f8(void*);
@@ -99,7 +99,7 @@ extern "C" CDollarParticles* FUN_0032f5a0(CDollarParticles* p, const char* texNa
 
     FUN_003a5b40();
     FUN_003a5ad8(FUN_003a5830(D_004B7E58));
-    void* tex = FUN_00346c80(texName, 0);
+    void* tex = RwTextureRead(texName, 0);
     p->m_pTexture = tex;
     p->m_pRaster = *(u32*)tex;
     FUN_003a5b68();

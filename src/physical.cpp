@@ -328,7 +328,7 @@ void CPhysical::Add() {
 
     for (s32 y = ystart; y <= yend; y++) {
         for (s32 x = xstart; x <= xend; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             CPtrListDoubleLink* list = PhysGetSectorList(sector, m_nFlags1_3,
                                                          x == xmid && y == ymid, false);
             CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
@@ -439,7 +439,7 @@ void CPhysical::RemoveAndAdd() {
 
     for (s32 y = ystart; y <= yend; y++) {
         for (s32 x = xstart; x <= xend; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             CPtrListDoubleLink* list = PhysGetSectorList(sector, m_nFlags1_3,
                                                          x == xmid && y == ymid, true);
             if (entry == NULL) {

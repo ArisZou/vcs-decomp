@@ -144,7 +144,7 @@ void CCarCtrl_SlowCarOnRailsDownForTrafficAndLights(CVehicle* veh) __asm__("FUN_
 void FUN_002d16a8(f32 t, u8* ap, CVectorPad* outPos, CVector* outSpeed);
 void CCarCtrl_DragCarToPoint(CVehicle* vehicle, CVectorPad* pos) __asm__("FUN_00437b98");
 void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
-CSector* FUN_00472698(s32 x, s32 y);
+CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
 void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, CPtrListDoubleLink* list, CVehicle* veh, f32* pSpeed) __asm__("FUN_004342d8");
 void CCarCtrl_SlowCarDownForCarsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, CPtrListDoubleLink* list, CVehicle* veh, f32* pSpeed) __asm__("FUN_00434948");
 s32 FUN_00288270(u8* veh);
@@ -260,7 +260,7 @@ void FUN_00368260(void* zones, CVectorPad* pos, u16* outFreqs);
 u32 GetMainHeap(void) __asm__("FUN_002bb658");
 u32 FUN_002bc1a8(u32 a);
 u64 FUN_003cbdc8(s32 mi);
-s32 FUN_00268880(f32 distLimit, void* pathFind, CVector* pos, s32 a, s32 b, s32 c, s32 d, s32 type, s32 e);
+s32 FindNodeClosestToCoors(f32 distLimit, void* pathFind, CVector* pos, s32 a, s32 b, s32 c, s32 d, s32 type, s32 e) __asm__("FUN_00268880");
 s32 CCarCtrl_OkToCreateVehicleAtThisPosition(void) __asm__("FUN_0043c938");
 s32 FUN_00432800(u16* zoneFreqs);
 s32 FUN_00432bb0(s32 rating);
@@ -562,7 +562,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     CVector curPos;
     FUN_0024a150(&curPos);
     CPathFind* paths = g_pThePaths;
-    s32 closestNode = FUN_00268880(TheCamera.GenerationDistMultiplier * 110.0f, paths, &curPos, 0, 0, 0, 0, 2, 0);
+    s32 closestNode = FindNodeClosestToCoors(TheCamera.GenerationDistMultiplier * 110.0f, paths, &curPos, 0, 0, 0, 0, 2, 0);
     if (closestNode == -1) {
         return;
     }
@@ -1556,7 +1556,7 @@ f32 CCarCtrl_FindMaximumSpeedForThisCarInTraffic(CVehicle* veh) {
         speed = (f32)veh->AutoPilot.m_nCruiseSpeed * veh->AutoPilot.m_fCruiseSpeedMultiplier;
         for (s32 y = yStart; y <= yEnd; y++) {
             for (s32 x = xStart; x <= xEnd; x++) {
-                CSector* sector = FUN_00472698(x, y);
+                CSector* sector = CWorld_GetSector(x, y);
                 f32 curSpeed = (f32)veh->AutoPilot.m_nCruiseSpeed * veh->AutoPilot.m_fCruiseSpeedMultiplier;
                 CCarCtrl_SlowCarDownForCarsSectorList(xMin, yMin, xMax, yMax, curSpeed, &sector->m_vehicles,
                              veh, &speed);
@@ -1611,7 +1611,7 @@ void CCarCtrl_ScanForPedDanger(CVehicle* veh) {
     f32 speed = (f32)veh->AutoPilot.m_nCruiseSpeed;
     for (s32 y = yStart; y <= yEnd; y++) {
         for (s32 x = xStart; x <= xEnd; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             CCarCtrl_SlowCarDownForPedsSectorList(xMin, yMin, xMax, yMax, (f32)veh->AutoPilot.m_nCruiseSpeed,
                                                   &sector->m_peds, veh, &speed);
             CCarCtrl_SlowCarDownForPedsSectorList(xMin, yMin, xMax, yMax, (f32)veh->AutoPilot.m_nCruiseSpeed,
@@ -2038,7 +2038,7 @@ f32 CCarCtrl_FindAngleToWeaveThroughTraffic(f32 angleToTarget, f32 angleForward,
             prevRight = angleRight;
             for (s32 y = yStart; y <= yEnd; y++) {
                 for (s32 x = xStart; x <= xEnd; x++) {
-                    CSector* sector = FUN_00472698(x, y);
+                    CSector* sector = CWorld_GetSector(x, y);
                     CCarCtrl_WeaveThroughCarsSectorList(&sector->m_vehicles, pVehicle, pTarget, xMin, yMin, xMax, yMax, &angleLeft, &angleRight);
                     CCarCtrl_WeaveThroughCarsSectorList(&sector->m_vehiclesOverlap, pVehicle, pTarget, xMin, yMin, xMax, yMax, &angleLeft, &angleRight);
                     CCarCtrl_WeaveThroughPedsSectorList(&sector->m_peds, pVehicle, pTarget, xMin, yMin, xMax, yMax, &angleLeft, &angleRight);

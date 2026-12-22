@@ -128,7 +128,7 @@ void FUN_00378dd8(u8* cam);
 void CamShakeNoPos(CCamera* cam, f32 strength) __asm__("FUN_00376988");
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
 void FindPlayerCoors(CVectorPad* outPos) __asm__("FUN_0024a150");
-CVectorPad* FUN_0024a238(void);
+CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 void FUN_0037c478(f32 val, CCamera* cam);
 s32 FUN_00383028(CCam* subCam, s32 flag);
 s32 FUN_00383ca8(CCam* subCam, s32 flag);
@@ -753,7 +753,7 @@ static inline void GetPlayerOffsetFromFixedCam(const CCamera* cam, CVectorPad& d
 }
 
 static inline bool IsPlayerMovingAwayFrom(const CVectorPad& diff) {
-    CVectorPad* spd = FUN_0024a238();
+    CVectorPad* spd = FindPlayerSpeed();
     return (spd->x * diff.x + spd->y * diff.y + spd->z * diff.z) > 0.0f;
 }
 

@@ -34,7 +34,7 @@ extern "C" {
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     void FUN_001b4688(u8* frame);
     int FUN_0019b320(RwObject* obj);
-    void* FUN_0019b478(RwObject* obj);
+    void* GetAnimHierarchyFromSkinClump(RwObject* obj) __asm__("FUN_0019b478");
     void FUN_0024e8d0(void* p);
     int FUN_003c4318_ret(CEntity* e) __asm__("FUN_003c4318");
     int FUN_003c34d0(CEntity* e);
@@ -160,7 +160,7 @@ void FUN_003c3208(CEntity* self) {
 // CEntity::UpdateRpHAnim
 void FUN_003c3250(CEntity* self) {
     if (FUN_0019b320(self->m_pRwObject)) {
-        FUN_0024e8d0(FUN_0019b478(self->m_pRwObject));
+        FUN_0024e8d0(GetAnimHierarchyFromSkinClump(self->m_pRwObject));
     }
 }
 
@@ -645,7 +645,7 @@ void CEntity::Add() {
 
     for (s32 y = ystart; y <= yend; y++) {
         for (s32 x = xstart; x <= xend; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             CPtrListDoubleLink* list = GetSectorList(sector, m_nFlags1_3, (x == xmid && y == ymid));
             CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
             node->pItem = this;
@@ -670,7 +670,7 @@ void CEntity::Remove() {
 
     for (s32 y = ystart; y <= yend; y++) {
         for (s32 x = xstart; x <= xend; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             CPtrListDoubleLink* list = GetSectorList(sector, m_nFlags1_3, (x == xmid && y == ymid));
             CPtrNodeDoubleLink* node = list->m_pNode;
             while (node != NULL) {

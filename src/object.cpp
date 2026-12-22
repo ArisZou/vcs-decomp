@@ -45,7 +45,7 @@ extern "C" {
     void FUN_00356288(f32 x, f32 y, f32 z, CPhysical* self);
     s32 FindPlayerVehicle() __asm__("FUN_0024a2d0");
     void FindPlayerCoors(CVector* outPos) __asm__("FUN_0024a150");
-    CVectorPad* FUN_0024a238();
+    CVectorPad* FindPlayerSpeed() __asm__("FUN_0024a238");
     void FUN_00154c38(s32 soundId, const CVectorPad& pos, s32 unk);
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     void FUN_0016b888(f32 x, f32 y, CVectorPad* pos, char* msg, s32 a4, s32 a5, s32 a6);
@@ -54,7 +54,7 @@ extern "C" {
     void RwRenderStateSet(s32 a0, s32 a1) __asm__("FUN_00175198");
     void FUN_003c3e58(CEntity* self);
     void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
-    void FUN_00347c28(CPhysical* self);
+    void CPhysical_AddToMovingList(CPhysical* self) __asm__("FUN_00347c28");
     CMatrix* FUN_001fa7d0(CEntity* ped, u8 bone);
     void CWorld_Remove(CEntity* ent, s32 unk) __asm__("FUN_0018fa50");
     void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
@@ -420,7 +420,7 @@ void CObject::ProcessControl() {
                 f32 dz = playerPos.z - m_matrix.pos.z;
 
                 if (dz > 0.0f && dz < 1.5f && sqrtf_inline(dx * dx + dy * dy) < 1.0f) {
-                    CVectorPad* pSpeed = FUN_0024a238();
+                    CVectorPad* pSpeed = FindPlayerSpeed();
                     f32 sx = pSpeed->x;
                     f32 sy = pSpeed->y;
                     if (xySpeed < 0.05f) {
@@ -543,7 +543,7 @@ CEntity* CObject::AttachToEntity(CEntity* entity, CVector* offset, u8 bone) {
     }
     if (m_bFlag11) {
         m_bFlag11 = 0;
-        FUN_00347c28(this);
+        CPhysical_AddToMovingList(this);
     }
     UpdateAttach();
     return entity;

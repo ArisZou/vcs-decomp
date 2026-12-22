@@ -79,7 +79,7 @@ extern "C" {
     void FUN_003a5b40(void);
     void* FUN_003a5830(const char* name);
     void FUN_003a5ad8(void* txd);
-    void* FUN_00346c80(const char* name, s32 flags);
+    void* RwTextureRead(const char* name, s32 flags) __asm__("FUN_00346c80");
     void FUN_003a5b68(void);
     void FUN_0016eb38(f32 a, f32 b, CVector* pos, s32 n, CVectorPad* p, u8 r, u8 g, u8 b2, u8 a2, s32 flags, s32 unk);
     void FUN_00389128(CStaticShadow* shadow);
@@ -129,11 +129,11 @@ extern "C" {
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     s32 FUN_003816f8(f32 r, void* a, void* b, void* c);
-    u32 FUN_0019b478(u32 a);
+    u32 GetAnimHierarchyFromSkinClump(u32 a) __asm__("FUN_0019b478");
     s32 FUN_0024e880(u32 a, s32 b);
     u8* FUN_0024e878(u32 a);
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
-    void* FUN_00472698(s32 x, s32 y);
+    void* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
     f32 FUN_0038bcb8(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, void* list, CVectorPad* pos);
     f32 FUN_0038bef0(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, void* list, CVectorPad* pos);
     f32 FUN_0038c0e8(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, u8* entity, CVectorPad* pos);
@@ -339,21 +339,21 @@ void FUN_003896f8(void) {
     FUN_003a5b40();
     void* txd = FUN_003a5830(D_004B9570);
     FUN_003a5ad8(txd);
-    D_00489168 = FUN_00346c80(D_004B9580, 0);
-    D_0048916C = FUN_00346c80(D_004B9590, 0);
-    D_00489170 = FUN_00346c80(D_004B95A0, 0);
-    D_00489174 = FUN_00346c80(D_004B95B0, 0);
-    D_00489178 = FUN_00346c80(D_004B95C0, 0);
-    gpShadowExplosionTex = FUN_00346c80(D_004B95D0, 0);
-    D_00489180 = FUN_00346c80(D_004B95E0, 0);
-    D_00489184 = FUN_00346c80(D_004B95F8, 0);
-    D_00489188 = FUN_00346c80(D_004B9608, 0);
-    D_0048918C = FUN_00346c80(D_004B9618, 0);
-    D_00489190 = FUN_00346c80(D_004B9628, 0);
-    D_00489194 = FUN_00346c80(D_004B9638, 0);
-    D_0048919C = FUN_00346c80(D_004B9648, 0);
-    D_004891A0 = FUN_00346c80(D_004B9658, 0);
-    D_004891A4 = FUN_00346c80(D_004B9668, 0);
+    D_00489168 = RwTextureRead(D_004B9580, 0);
+    D_0048916C = RwTextureRead(D_004B9590, 0);
+    D_00489170 = RwTextureRead(D_004B95A0, 0);
+    D_00489174 = RwTextureRead(D_004B95B0, 0);
+    D_00489178 = RwTextureRead(D_004B95C0, 0);
+    gpShadowExplosionTex = RwTextureRead(D_004B95D0, 0);
+    D_00489180 = RwTextureRead(D_004B95E0, 0);
+    D_00489184 = RwTextureRead(D_004B95F8, 0);
+    D_00489188 = RwTextureRead(D_004B9608, 0);
+    D_0048918C = RwTextureRead(D_004B9618, 0);
+    D_00489190 = RwTextureRead(D_004B9628, 0);
+    D_00489194 = RwTextureRead(D_004B9638, 0);
+    D_0048919C = RwTextureRead(D_004B9648, 0);
+    D_004891A0 = RwTextureRead(D_004B9658, 0);
+    D_004891A4 = RwTextureRead(D_004B9668, 0);
     FUN_003a5b68();
 
     for (s32 i = 0; i < MAX_STATICSHADOWS; i++) {
@@ -819,7 +819,7 @@ void FUN_0038ae30(f32 dispX, f32 dispY, f32 frontX, f32 frontY, f32 sideX, f32 s
             pos.y += dispY;
             s32 state = *(s32*)(ped + 0x8C4);
             if (state == 0x3D || state == 0x3F || state == 0x34 || state == 0x35 || state == 0x2D) {
-                u32 anim = FUN_0019b478(*(u32*)(ped + 0x50));
+                u32 anim = GetAnimHierarchyFromSkinClump(*(u32*)(ped + 0x50));
                 s32 boneIdx = FUN_0024e880(anim, *(s32*)(*(s32*)(ped + 0x2C0) + 0x14));
                 u8* bones = FUN_0024e878(anim);
                 f32* mat = (f32*)(bones + boneIdx * 0x40);
@@ -911,7 +911,7 @@ void FUN_0038b248(void) {
                     f32 minDist = 9999.0f;
                     for (s32 y = minSecY; y <= maxSecY; y++) {
                         for (s32 x = minSecX; x <= maxSecX; x++) {
-                            u8* sector = (u8*)FUN_00472698(x, y);
+                            u8* sector = (u8*)CWorld_GetSector(x, y);
                             f32 d1, d2;
                             if ((*(u64*)&s2->m_nIntensity & 0x4000000000000ULL) == 0) {
                                 d1 = FUN_0038bcb8(startX, startY, endX, endY, s2->m_fFrontX, s2->m_fFrontY, s2->m_fSideX, s2->m_fSideY, sector, &pos);
@@ -1014,7 +1014,7 @@ void FUN_0038b9c8(s16 idx) {
     FUN_00388ff0((CVector*)&pos);
     for (s32 y = minSecY; y <= maxSecY; y++) {
         for (s32 x = minSecX; x <= maxSecX; x++) {
-            u8* sector = (u8*)FUN_00472698(x, y);
+            u8* sector = (u8*)CWorld_GetSector(x, y);
             FUN_0038bcb8(startX, startY, endX, endY, s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, sector, &pos);
             FUN_0038bcb8(startX, startY, endX, endY, s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, sector + 4, &pos);
         }

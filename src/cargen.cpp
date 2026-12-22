@@ -76,7 +76,7 @@ extern "C" {
     void FUN_0025b6c8(CRunningScript* script, const CVectorPad* pt, s32* out0, s32* out1, s32* out2, s32* out3);
     f32 Asin(f32 x) __asm__("FUN_0044a548");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
-    void FUN_00347c28(CEntity* entity);
+    void CPhysical_AddToMovingList(CEntity* entity) __asm__("FUN_00347c28");
     void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
     void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
     s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outZ, s32 unk) __asm__("FUN_0026ee50");
@@ -88,7 +88,7 @@ extern "C" {
     s32 FUN_0025ab70(s32 a, s32 b, CRunningScript* script);
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
     void FUN_00253d80(void* p, s32 handle, s32 type, void* param);
-    CVectorPad* FUN_0024a238(void);
+    CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
     f32* FUN_0024a458(s32 idx);
     s32 FUN_003fd528(f32 scale, CVectorPad* pos);
     s32 FUN_0043b858(CVehicle* veh, const CVectorPad* pos, s32 flag);
@@ -1921,7 +1921,7 @@ s64 ScriptCmd_SetCarCollision(CRunningScript* script) {
         if (vehicle->m_bFlag43) {
             vehicle->m_bFlag43 = 0;
             if (!vehicle->m_bFlag11) {
-                FUN_00347c28(vehicle);
+                CPhysical_AddToMovingList(vehicle);
             }
         }
     } else {
@@ -3330,7 +3330,7 @@ s32 CarGen_CheckIfWithinRangeOfAnyPlayers(CCarGenerator* gen) {
     if (distance < 20.0f && !gen->m_bForceSpawn) {
         return 0;
     }
-    CVectorPad* speed = FUN_0024a238();
+    CVectorPad* speed = FindPlayerSpeed();
     return (dirX * speed->x + dirY * speed->y) <= 0.0f;
 }
 #else

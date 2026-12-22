@@ -13,7 +13,7 @@ extern "C" {
     void FUN_003a5b40(void);
     s32 FUN_003a5830(const char* name);
     void FUN_003a5ad8(s32 slot);
-    void** FUN_00346c80(const char* name, s32 arg);
+    void** RwTextureRead(const char* name, s32 arg) __asm__("FUN_00346c80");
     void FUN_003a5b68(void);
     void RwRenderStateSet(s32 state, s32 val) __asm__("FUN_00175198");
     void SetRGBA(u32* out, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
@@ -43,7 +43,7 @@ static inline f32 AbsF(f32 x) {
 void FUN_00407478(void) {
     FUN_003a5b40();
     FUN_003a5ad8(FUN_003a5830(D_004C37C8));
-    D_0048A5B0 = FUN_00346c80(D_004C37D8, 0);
+    D_0048A5B0 = RwTextureRead(D_004C37D8, 0);
     FUN_003a5b68();
 
     for (s32 i = 0; i < NUMSKIDMARKS; i++) {

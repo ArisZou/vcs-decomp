@@ -82,7 +82,7 @@ extern "C" {
     void FUN_003f3918(void* veh, void* driver);
     void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void FUN_003f3978(void* veh, s32 idx, void* ped);
-    void FUN_00219cb8(void* ped, s32 unk);
+    void SetInVehicle(void* ped, s32 unk) __asm__("FUN_00219cb8");
     void FUN_002195d8(void* ped, s32 unk);
     void FUN_003c2730(void* ent);
     void FUN_00178648(void* clump);
@@ -95,7 +95,7 @@ extern "C" {
     void* FUN_00218990(void* ped);
     u64 FUN_002ee6f0(f32 heading, f32 pitch, void* path);
     void FUN_002edcd8(void* path, void* outPos, s32 unk);
-    void FUN_00174a90(void* ped, s32 soundId);
+    void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     u64 FUN_002ee5c8(void* path, void* pos);
     void FUN_002155f0(CPed* ped, void* clump, s32* outGroup, s32* outAnim);
     void FUN_00215560(CPed* ped, void* clump, s32* outGroup, s32* outAnim);
@@ -147,7 +147,7 @@ extern "C" {
     void FUN_0020d7f0(void* ped);
     void FUN_0020d9b8(void* ped);
     s32 FUN_0020db30(void* ped);
-    void FUN_00194858(f32 radius, void* pos, s32 type, s16* outCount, s32 maxCount, void* outList, s32 a, s32 b, s32 c);
+    void CWorld_FindObjectsInRange(f32 radius, void* pos, s32 type, s16* outCount, s32 maxCount, void* outList, s32 a, s32 b, s32 c) __asm__("FUN_00194858");
     s32 FUN_003ea040(void* veh);
     void SetPedObjective(void* ped, s32 obj, void* target) __asm__("FUN_003bb670");
     s32 FUN_001fda78(void* ped);
@@ -1355,7 +1355,7 @@ u32 CPed::ScanForThreats() {
         pos.pad = m_matrix.pos.pad;
         s16 count = 0;
         CVehicle* vehicles[8];
-        FUN_00194858(20.0f, &pos, 1, &count, 6, vehicles, 0, 1, 0);
+        CWorld_FindObjectsInRange(20.0f, &pos, 1, &count, 6, vehicles, 0, 1, 0);
         for (s32 i = 0; i < (s32)count; i++) {
             CVehicle* veh = vehicles[i];
             if (m_pAttackEntity != NULL && m_pAttackEntity == veh) {
@@ -1822,7 +1822,7 @@ void CPed::AimGun() {
             pos = static_cast<CEntity*>(FUN_00218990(this))->m_matrix.pos;
         }
         if (IsPedPlayer() == 0) {
-            FUN_00174a90(this, 0x89);
+            CPed_Say(this, 0x89);
         }
         u64 res = FUN_002ee5c8(&m_pedIK, &pos);
         m_nPedFlags0 = (m_nPedFlags0 & ~0x400ULL) | ((res & 1ULL) << 10);
@@ -1900,7 +1900,7 @@ void CPed::ScanForInterestingStuff() {
             s32 bestIdx = -1;
             s16 count = 0;
             CVehicle* vehicles[8];
-            FUN_00194858(10.0f, &pos, 1, &count, 6, vehicles, 0, 1, 0);
+            CWorld_FindObjectsInRange(10.0f, &pos, 1, &count, 6, vehicles, 0, 1, 0);
             for (s32 i = 0; i < (s32)count; i++) {
                 CVehicle* veh = vehicles[i];
                 if (veh->m_nVehicleCreatedBy != 2) {

@@ -110,7 +110,7 @@ extern "C" {
     s32 FUN_002b8ed0(CAutomobile* self, CColModel* col1, CEntity* ent, CColModel* col2, CColPoint* colpoints, CColPoint* wheelColPoints, f32* wheelSuspHeights);
     void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
     void FUN_0034a930(CEntity* self, CEntity* other);
-    CVectorPad* FUN_0024a238(void);
+    CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
     void FUN_002d16a8(f32 t, CAutoPilot* ap, CVectorPad* outPos, CVector* outSpeed);
     s32 FUN_0010d438(CAutomobile* self);
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
@@ -142,7 +142,7 @@ extern "C" {
     s32 FUN_00285580(void* pad);
     s32 FUN_00377520(void* cam);
     s32 FUN_003774a8(void* cam);
-    void FUN_00174a90(void* ped, s32 soundId);
+    void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     void FUN_00215190(void* ped);
     void FUN_0020a3b8(f32 blend, f32 unk, void* ped, s32 animId, s32 flag);
     CPed* FUN_00151df0(CAutomobile* self, s32 weapon, s32 door, CPed* ped);
@@ -1483,7 +1483,7 @@ void CAutomobile::dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos
     }
 
     s32 n = (s32)amount;
-    FUN_0024a238();
+    FindPlayerSpeed();
 
     s32 numSparks = ((n / 20) + 4) & 0x1F;
     for (s32 i = 0; i < numSparks; i++) {
@@ -1777,9 +1777,9 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                 if ((this != FindPlayerVehicle() || damageVehicle->m_nVehicleCreatedBy != 2) &&
                     damageVehicle->m_pDriver != NULL) {
                     if (GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR) {
-                        FUN_00174a90(m_pDriver, SOUND_PED_CRASH);
+                        CPed_Say(m_pDriver, SOUND_PED_CRASH);
                     } else {
-                        FUN_00174a90(m_pDriver, SOUND_PED_CRASH);
+                        CPed_Say(m_pDriver, SOUND_PED_CRASH);
                     }
                 }
             }
@@ -2780,10 +2780,10 @@ void CAutomobile::ProcessControl(void) {
         u8 mission = AutoPilot.m_nCarMission;
         if (playerPed->m_nWantedLevel >= 3 &&
             (mission == 2 || mission == 4 || mission == 3 || mission == 5) &&
-            sqrtf_ee(FUN_0024a238()->MagnitudeSqr()) > 0.3f) {
+            sqrtf_ee(FindPlayerSpeed()->MagnitudeSqr()) > 0.3f) {
             strongGrip1 = true;
             strongGripFromPlayer = true;
-            f32 playerSpeedMag = sqrtf_ee(FUN_0024a238()->MagnitudeSqr());
+            f32 playerSpeedMag = sqrtf_ee(FindPlayerSpeed()->MagnitudeSqr());
             if (playerSpeedMag <= 0.4f || m_vecFrictionMoveSpeed.Magnitude() >= 0.3f) {
                 CVectorPad playerPos;
                 FindPlayerCoors(&playerPos);

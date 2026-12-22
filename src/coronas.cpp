@@ -54,7 +54,7 @@ extern "C" {
     void FUN_003a5b40();
     s32 FUN_003a5830(const char* name);
     void FUN_003a5ad8(s32 slot);
-    void* FUN_00346c80(const char* name, const char* mask);
+    void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
     void FUN_003a5b68();
     void CGameState_Alloc() __asm__("FUN_00472cf8");
     s32 FUN_0039fc48(CVectorPad* pos, f32* out2d, f32* w, f32* h, s32 check);
@@ -69,7 +69,7 @@ extern "C" void FUN_0027dc40() {
     FUN_003a5ad8(slot);
     for (u16 i = 0; i < 9; i++) {
         if (D_00487758[i] == NULL) {
-            D_00487758[i] = FUN_00346c80(D_00487780[i], NULL);
+            D_00487758[i] = RwTextureRead(D_00487780[i], NULL);
         }
     }
     FUN_003a5b68();

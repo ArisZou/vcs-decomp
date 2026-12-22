@@ -23,7 +23,7 @@ extern u32 D_00489F7C;
 extern f32 D_00489EE4;
 extern u32 D_00488284;
 extern u32 D_0048653C;
-extern u32 D_00487A54;
+extern u32 bHasPlayerCheated __asm__("D_00487A54");
 extern u32 D_00487A58;
 extern u32 D_0048A168;
 extern u32 gTextObject __asm__("D_0048A2A0");
@@ -637,7 +637,7 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
         FUN_00470fa8();
     }
     vars->m_nUnk90 = (FUN_002af330(D_0048F3D0) != 0);
-    vars->m_nUnkC4 = D_00487A54;
+    vars->m_nUnkC4 = bHasPlayerCheated;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
@@ -757,7 +757,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
     }
     FUN_002af448(D_0048F3D0, vars->m_bUnkC0 != 0);
     D_0048A168 = vars->m_nUnkC8;
-    D_00487A54 = vars->m_nUnkC4;
+    bHasPlayerCheated = vars->m_nUnkC4;
     if (vars->m_bUnkCC == 0) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();

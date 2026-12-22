@@ -411,7 +411,7 @@ u32 FUN_00121550(void*, void*, void*, s32, void*);
 void FUN_001248d8(void*, s32, void*, s32);
 void FUN_00121c90(void*, u32, void*, s32, void*, void*, s32);
 void* FUN_001566e0(s32);
-void FUN_00174a90(void*, s32);
+void CPed_Say(void*, s32) __asm__("FUN_00174a90");
 void FUN_001222c0(void*, void*);
 void FUN_00122cc0(void*, void*, s32);
 void FUN_00122f08(void*, void*);
@@ -426,7 +426,7 @@ void FUN_00175338(void*, void*, s32, void*);
 void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
 void FUN_0019a058(void*, const char*);
 void* FUN_0019a088(void*, s32, const char*);
-void* FUN_0019b478(void*);
+void* GetAnimHierarchyFromSkinClump(void*) __asm__("FUN_0019b478");
 s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
 u8* FUN_0024e878(void*);
 s32 FUN_0024e880(void*, s32);
@@ -586,7 +586,7 @@ void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
 void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
 void FUN_003f4450(s32, void*);
-s32 FUN_00268880(f32, u32, void*, s32, s32, s32, s32, s32, s32);
+s32 FindNodeClosestToCoors(f32, u32, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
 s32 FUN_00218758(void*);
 void FUN_00218788(void*, void*);
 void FUN_0026b200(void*, u32, s32);
@@ -739,7 +739,7 @@ s32 FUN_003ea160(CVehicle*);
 s32 FUN_0020c320(CPed*);
 void FUN_002195d8(CPed*, CVehicle*);
 s32 FUN_00200148(CPed*, s32);
-CVectorPad* FUN_0024a238(void);
+CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 void FUN_00326fd8(void*, s32);
 void CCopPed_SetPursuit(CPed* ped, s32 force) __asm__("FUN_00326fd8");
 void FUN_00328200(void*);
@@ -2866,7 +2866,7 @@ void CCopPed_ProcessControl(CPed* ped) {
     if (ped->m_bIsInPursuit != 0) {
         if (player->m_nPedState != PED_ARRESTED && !player->DyingOrDead()) {
             if (player->m_nCurrentCops == 1) {
-                FUN_00174a90(ped, SOUND_PED_COP_ALONE);
+                CPed_Say(ped, SOUND_PED_COP_ALONE);
             } else {
                 s32 numCopsNear = 0;
                 for (u32 i = 0; i < static_cast<u32>(player->m_nNumNearPeds); i++) {
@@ -2876,13 +2876,13 @@ void CCopPed_ProcessControl(CPed* ped) {
                     }
                 }
                 if (numCopsNear < 4) {
-                    FUN_00174a90(ped, SOUND_PED_COP_LITTLECOPSAROUND);
+                    CPed_Say(ped, SOUND_PED_COP_LITTLECOPSAROUND);
                     if (IsPedInVehicle(player) == 0) {
                         f32 distX = player->m_matrix.pos.x - ped->m_matrix.pos.x;
                         f32 distY = player->m_matrix.pos.y - ped->m_matrix.pos.y;
                         f32 distZ = player->m_matrix.pos.z - ped->m_matrix.pos.z;
                         if (distX * distX + distY * distY + distZ * distZ < 400.0f) {
-                            FUN_00174a90(player, SOUND_PED_PLAYER_FARFROMCOPS);
+                            CPed_Say(player, SOUND_PED_PLAYER_FARFROMCOPS);
                             if (player->m_nPedState != PED_ATTACK &&
                                 player->m_nPedState != PED_AIM_GUN) {
                                 FUN_001f0d68(player, ped, 0, 0, 0);
@@ -2892,7 +2892,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                     }
                 } else {
                     if ((GetRandomNumber() & 0xF) == 1) {
-                        FUN_00174a90(ped, SOUND_PED_COP_MANYCOPSAROUND);
+                        CPed_Say(ped, SOUND_PED_COP_MANYCOPSAROUND);
                     }
                 }
             }
@@ -2996,7 +2996,7 @@ void CCopPed_ProcessControl(CPed* ped) {
     }
 
     if (ped->m_pPointGunAt != NULL) {
-        FUN_00174a90(ped, SOUND_PED_COP_TARGETING);
+        CPed_Say(ped, SOUND_PED_COP_TARGETING);
     }
 
     if (ped->m_bStopAndShootDisabledZone != 0) {
@@ -3262,7 +3262,7 @@ void CCopPed_CopAI(CPed* ped) {
             f32 dz = ped->m_matrix.pos.z - nearPed->m_matrix.pos.z;
             if (dx * dx + dy * dy + dz * dz < 25.0f &&
                 CWorld_GetIsLineOfSightClear(&ped->m_matrix.pos, &nearPed->m_matrix.pos, 1, 0, 0, 0, 0, 0) != 0) {
-                FUN_00174a90(ped, SOUND_PED_COP_ASK_FOR_ID);
+                CPed_Say(ped, SOUND_PED_COP_ASK_FOR_ID);
                 SetPedObjective(ped, OBJECTIVE_HASSLE_CHAR, nearPed);
                 SetPedObjective(nearPed, OBJECTIVE_WAIT_ON_FOOT_FOR_COP, ped);
                 ped->m_nHassleTimer = m_snTimeInMilliseconds + 100000;
@@ -3288,7 +3288,7 @@ void CCopPed_CopAI(CPed* ped) {
         if (ped->m_attackTimer < static_cast<u32>(m_snTimeInMilliseconds)) {
             if (ped->m_fDistanceToTarget < weaponRange) {
                 CVectorPad gunPos = weaponInfo->m_vecFireOffset;
-                RpHAnimHierarchy* hierarchy = reinterpret_cast<RpHAnimHierarchy*>(FUN_0019b478(ped->m_pRwObject));
+                RpHAnimHierarchy* hierarchy = reinterpret_cast<RpHAnimHierarchy*>(GetAnimHierarchyFromSkinClump(ped->m_pRwObject));
                 s32 boneIdx = FUN_0024e880(hierarchy, ped->m_pBoneNodeInfo->m_nBoneId);
                 u8* matrices = FUN_0024e878(hierarchy);
                 FUN_00175338(&gunPos, &gunPos, 1, matrices + boneIdx * 0x40);
@@ -3482,7 +3482,7 @@ void CCopPed_CopAI(CPed* ped) {
     }
 
     if (ped->m_bBeatingSuspect != 0 && weaponType == WEAPONTYPE_NIGHTSTICK) {
-        FUN_00174a90(ped, SOUND_PED_PULLOUTWEAPON);
+        CPed_Say(ped, SOUND_PED_PULLOUTWEAPON);
     }
 
     if (FindPlayerVehicle() == 0) {
@@ -3492,7 +3492,7 @@ void CCopPed_CopAI(CPed* ped) {
         localPlayer->m_nCopsBeatingSuspect--;
         ped->m_bBeatingSuspect = 0;
     }
-    CVectorPad* speed = FUN_0024a238();
+    CVectorPad* speed = FindPlayerSpeed();
     if (ped->m_fDistanceToTarget * CVectorSqrt(speed->x * speed->x +
                                                 speed->y * speed->y +
                                                 speed->z * speed->z) <= 4.0f) {
@@ -3706,9 +3706,9 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
         return;
     }
 
-    FUN_00174a90(target, 0x6C);
+    CPed_Say(target, 0x6C);
     bool hadVehicle = false;
-    FUN_00174a90(ped, 0x6D);
+    CPed_Say(ped, 0x6D);
 
     s32 state = target->m_nPedState;
     bool attachEntity = true;
@@ -3947,7 +3947,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) {
         FUN_00202c68(ped);
         ped->m_nPedFlags |= 1ULL;
     }
-    FUN_00174a90(ped, 0x6f);
+    CPed_Say(ped, 0x6f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003279c8);
@@ -4017,7 +4017,7 @@ void CCopPed_ProcessStinger(CPed* ped) {
     }
 
     CVectorPad searchPos = ped->m_matrix.pos;
-    s32 node = FUN_00268880(5.0f, gThePaths, &searchPos, 0, 1, 1, 1, 0, 0);
+    s32 node = FindNodeClosestToCoors(5.0f, gThePaths, &searchPos, 0, 1, 1, 1, 0, 0);
     if (node == -1) {
         return;
     }
@@ -4505,7 +4505,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328D88);
 #ifdef NON_MATCHING
 s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) __asm__("FUN_00328e68");
 s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) {
-    FUN_0019b478(clump);
+    GetAnimHierarchyFromSkinClump(clump);
     CColModel* colModel = static_cast<CColModel*>(FUN_00288440(AllocMemory(sizeof(CColModel))));
     CColSphere* spheres = static_cast<CColSphere*>(FUN_002bd178(10 * sizeof(CColSphere)));
     CColNodeInfo* nodeInfo = D_00488670;
@@ -4555,7 +4555,7 @@ CColModel* AnimatePedColModelSkinned(CPedModelInfo* modelInfo, void* clump) {
     }
 
     RwObject* rwObj = static_cast<RwObject*>(clump);
-    RpHAnimHierarchy* hier = static_cast<RpHAnimHierarchy*>(FUN_0019b478(clump));
+    RpHAnimHierarchy* hier = static_cast<RpHAnimHierarchy*>(GetAnimHierarchyFromSkinClump(clump));
     CMatrix invMat;
     FUN_002c0bd8(&invMat, &reinterpret_cast<RwFrame*>(rwObj->parent)->modelling);
     CColSphere* spheres = modelInfo->m_hitColModel->m_pSpheres;
@@ -4593,7 +4593,7 @@ CColModel* AnimatePedColModelSkinnedWorld(CPedModelInfo* modelInfo, void* clump)
         CreatePedHitColModel(modelInfo, clump);
     }
 
-    RpHAnimHierarchy* hier = static_cast<RpHAnimHierarchy*>(FUN_0019b478(clump));
+    RpHAnimHierarchy* hier = static_cast<RpHAnimHierarchy*>(GetAnimHierarchyFromSkinClump(clump));
     CColSphere* spheres = modelInfo->m_hitColModel->m_pSpheres;
     CColNodeInfo* nodeInfo = D_00488670;
 

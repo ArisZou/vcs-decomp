@@ -39,7 +39,7 @@ extern "C" {
     extern const char D_004B0A70[];
     extern const char D_004B0A78[];
     extern const char D_004B0A80[];
-    extern s32 D_00487A54;
+    extern s32 bHasPlayerCheated __asm__("D_00487A54");
     extern s32 D_004CD43C;
     extern u8 D_00487A70;
     extern CPedType** D_0048A038;
@@ -143,7 +143,7 @@ extern "C" {
     void FUN_003cba50(s32);
     s32 FUN_003cba78(s32);
     void FUN_003cbee0(s32);
-    s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
+    s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     void* FUN_001337f0(void*, s32, s32, s32);
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
@@ -1285,7 +1285,7 @@ void WeaponCheat1(void) {
     FUN_003cbeb8(0x165);
     FUN_003cbeb8(0x168);
 
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
@@ -1347,7 +1347,7 @@ void WeaponCheat2(void) {
     FUN_003cbeb8(0x166);
     FUN_003cbeb8(0x167);
 
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
@@ -1396,7 +1396,7 @@ void WeaponCheat3(void) {
     FUN_003cbeb8(0x16A);
     FUN_003cbeb8(0x16E);
 
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
@@ -1424,7 +1424,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00281B60);
 // Logic-verified against SLUS_215.90
 void FUN_00281b70(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_00489EB4 ^= 1;
     D_004CD43C += 1000;
 }
@@ -1450,7 +1450,7 @@ void HealthCheat(u8 showMsg) {
             FUN_003f4790(&((CAutomobile*)FindPlayerVehicle())->m_damageManager, 3, 0);
         }
     }
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
@@ -1478,7 +1478,7 @@ void VehicleCheat(s32 model) {
 
         CVectorPad playerCoors;
         FindPlayerCoors(&playerCoors);
-        s32 node = FUN_00268880(100.0f, gThePaths, &playerCoors, 0, 0, 0, 0, 0, 0);
+        s32 node = FindNodeClosestToCoors(100.0f, gThePaths, &playerCoors, 0, 0, 0, 0, 0, 0);
         if (node >= 0) {
             CAutomobile* veh = (CAutomobile*)FUN_001337f0(CVehicle_NewFromPool(0x820), model, 1, 1);
             if (veh != NULL) {
@@ -1498,7 +1498,7 @@ void VehicleCheat(s32 model) {
         }
     }
 
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
@@ -1576,7 +1576,7 @@ void MayhemCheat(void) {
     }
     UpdatePedFearFlags();
     D_004CD43C += 1000;
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
 }
 
 // Logic-verified against SLUS_215.90
@@ -1587,12 +1587,12 @@ void EverybodyAttacksPlayerCheat(void) {
     }
     UpdatePedFearFlags();
     D_004CD43C += 1000;
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
 }
 
 void FUN_002824b0(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_00488000 ^= 1;
     D_004CD43C += 1000;
 }
@@ -1602,7 +1602,7 @@ void FUN_00282560(void) {
     if (ms_fTimeScale < 4.0f) {
         ms_fTimeScale += ms_fTimeScale;
     }
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
@@ -1611,13 +1611,13 @@ void FUN_00282628(void) {
     if (ms_fTimeScale > 0.25f) {
         ms_fTimeScale *= 0.5f;
     }
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void MoneyCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A68);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
     gPlayers[PlayerInFocus].m_nMoney += 250000;
 }
@@ -1626,7 +1626,7 @@ void ArmourCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A70);
     CPed* playerPed = (CPed*)FindPlayerPed();
     playerPed->m_fArmour = (f32)D_004E4A85;
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
@@ -1639,90 +1639,90 @@ void WantedLevelUpCheat(void) {
         level = 6;
     }
     FUN_0023a300(playerPed, level);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282958(void) {
     SHOW_CHEAT_MSG(D_004B0A78);
     FUN_0023a300(FindPlayerPed(), 0);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282a10(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(0);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282ab8(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(4);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282b60(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(1);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282c08(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(2);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282cb0(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(3);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282d58(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_0048A618 ^= 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282e08(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_0048A15C ^= 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282eb8(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_00488320 ^= 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00282f68(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_00488324 ^= 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00283018(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_00488328 ^= 1;
     D_004CD43C += 1000;
 }
 
 void FUN_002830c8(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_0048832C ^= 1;
     D_004CD43C += 1000;
 }
@@ -1730,27 +1730,27 @@ void FUN_002830c8(void) {
 void FUN_00283178(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     FUN_001d7940(1000.0f, FindPlayerPed(), 0, 0, 0, 0, 0);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void FUN_00283248(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     D_004883C0 = 1;
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void FUN_002832f0(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     D_0048A9B4 = 1;
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 
 void BlackCarsCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
     D_00489E78 = 1;
     D_00489E7C = 0;
@@ -1822,7 +1822,7 @@ void PickUpChicksCheat(void) {
         if (someoneElse != NULL && someoneElse->m_nPedState != 0x37) {
             SHOW_CHEAT_MSG(D_004B0A50);
             SetPedObjective(someoneElse, 0x11, veh);
-            D_00487A54 = 1;
+            bHasPlayerCheated = 1;
             D_004CD43C += 1000;
         }
     }
@@ -1839,7 +1839,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00283448);
 void FUN_00283608(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     D_00486D94 = 1;
-    D_00487A54 = 1;
+    bHasPlayerCheated = 1;
     D_004CD43C += 1000;
 }
 #else

@@ -1051,7 +1051,7 @@ void FUN_0035dea8(RwV2d* poly, s32 numVerts, void (*scanFunc)(CSector*)) {
             f32 nextLx = lx + lSlope;
             if (curY >= 0 && minX < 0x32) {
                 s32 startX = (minX < 0) ? 0 : minX;
-                CSector* sec = FUN_00472698(startX, curY);
+                CSector* sec = CWorld_GetSector(startX, curY);
                 if (minX <= maxX && minX != 0x32) {
                     do {
                         if (minX >= 0) {
@@ -1277,7 +1277,7 @@ void FUN_0035e620(void) {
         if (y2 < 0) y2 = 0;
         for (s32 x = x1; x <= x2; x++) {
             for (s32 y = y1; y <= y2; y++) {
-                FUN_0035fae8(FUN_00472698(x, y));
+                FUN_0035fae8(CWorld_GetSector(x, y));
             }
         }
     } else {
@@ -1946,7 +1946,7 @@ void FUN_003606c8(void) {
         if (y2 < 0) y2 = 0;
         for (s32 x = x1; x <= x2; x++) {
             for (s32 y = y1; y <= y2; y++) {
-                FUN_00360600(FUN_00472698(x, y));
+                FUN_00360600(CWorld_GetSector(x, y));
             }
         }
     } else {

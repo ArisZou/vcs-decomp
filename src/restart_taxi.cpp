@@ -300,7 +300,7 @@ extern "C" {
     void FUN_00238038(CPed*);
     void FUN_002be8d0(CFire*);
     void QuitEnteringCar(CPed*) __asm__("FUN_003021c0");
-    void FUN_00219cb8(CPed*, s32);
+    void SetInVehicle(CPed*, s32) __asm__("FUN_00219cb8");
     void SetPedState(CPed*, s32) __asm__("FUN_00219340");
     void FUN_002195d8(CPed*, s32);
     void FUN_00219418(CPed*, CAnimBlendAssociation*);
@@ -1472,7 +1472,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     if (pPlayerPed->m_objective == 0x11 || pPlayerPed->m_objective == 0x12) {
         QuitEnteringCar(pPlayerPed);
     }
-    FUN_00219cb8(pPlayerPed, 0);
+    SetInVehicle(pPlayerPed, 0);
     if (pPlayerPed->m_nPedState == 0x37) {
         SetPedState(pPlayerPed, 1);
     }
@@ -1551,7 +1551,7 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     if (pPlayerPed->m_objective == 0x11 || pPlayerPed->m_objective == 0x12) {
         QuitEnteringCar(pPlayerPed);
     }
-    FUN_00219cb8(pPlayerPed, 0);
+    SetInVehicle(pPlayerPed, 0);
     s32 state = pPlayerPed->m_nPedState;
     if (state == CPed::PED_DRIVING || state == CPed::PED_DIE || state == CPed::PED_DEAD) {
         SetPedState(pPlayerPed, 1);

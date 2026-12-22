@@ -79,7 +79,7 @@ extern s32 D_00488308;
 extern u32 D_00729510[];
 extern s32 D_006F4D14;
 extern s32 D_00487424;
-extern s32 D_00487A54;
+extern s32 bHasPlayerCheated __asm__("D_00487A54");
 extern s32 D_00487A60;
 extern s32 D_0048A65C;
 extern CEntityTracker* D_0048FB90;
@@ -721,7 +721,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
             FUN_003b7898(self, 0);
             FUN_003b6218(self);
         } else {
-            if (D_00487A54 == 0) {
+            if (bHasPlayerCheated == 0) {
                 CMenuManager_SwitchPage(self, D_004BC940);
             } else {
                 CMenuManager_SwitchPage(self, D_004BC930);

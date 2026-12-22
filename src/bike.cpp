@@ -141,7 +141,7 @@ extern "C" {
     void FUN_00283908(void* pad, s16 duration, u8 strength);
     void FUN_00433eb0(void* veh);
 
-    extern f32 D_004CD300;
+    extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
     extern f32 D_006F2B1C;
     extern f32 D_006F2B18;
 

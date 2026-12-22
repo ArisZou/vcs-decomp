@@ -267,7 +267,7 @@ extern "C" {
     s32 RpSkinGetNumBones(RpSkin* skin) __asm__("FUN_0024e668");
     void FUN_00133258(void*, s16);
     void FUN_001337c8(void);
-    void FUN_00174a90(void*, s32);
+    void CPed_Say(void*, s32) __asm__("FUN_00174a90");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00177c98(void*);
     void CAnimBlendAssociation_SetFinishCallback(CAnimBlendAssociation*, void (*)(void*, void*), void*) __asm__("FUN_0018ece8");
@@ -4314,7 +4314,7 @@ void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
                     m_fHealth -= (damage - 25.0f) * scale;
                 } else {
                     if (damage > 60.0f && m_pDriver != NULL) {
-                        FUN_00174a90(m_pDriver, 0x91);
+                        CPed_Say(m_pDriver, 0x91);
                     }
                     f32 scale = m_bTakeLessDamage ? 0.083333336f : 0.25f;
                     m_fHealth -= (damage - 25.0f) * scale;

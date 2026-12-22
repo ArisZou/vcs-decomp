@@ -17,7 +17,7 @@ extern "C" {
     extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
     extern f32 D_004CD174;
     extern s32 m_UserPause __asm__("D_004CD2AC");
-    extern f32 D_004CD300;
+    extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
     extern s32 D_004CD444;
     extern u32 D_004CD448;
     extern u32 D_004CD564;

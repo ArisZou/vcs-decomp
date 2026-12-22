@@ -410,7 +410,7 @@ extern "C" {
     extern s32 D_00487014;
     extern s32 D_00487018;
     extern f32 D_004ADB9C;
-    extern f32 D_004CD300;
+    extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
     extern u8 D_006F3DB8[];
     extern u8 D_004ADC80[];
     extern s32 D_00487024;
@@ -1630,7 +1630,7 @@ void WorldSectors_Process(void* p) {
     if (ws->m_264 == 0) {
         WorldSectors_FlushQueue(p);
     } else {
-        s32 fade = (s32)((f32)ws->m_264 - D_004CD300 * (f32)D_00487018);
+        s32 fade = (s32)((f32)ws->m_264 - ms_fTimeStepNonClipped * (f32)D_00487018);
         ws->m_264 = fade;
         if (fade > 0x1ff) {
             ws->m_264 = 0x1ff;

@@ -51,7 +51,7 @@ extern "C" {
     void FUN_004740b0(CPool*);
     void FUN_002881f0(void);
     void FUN_002fa430(void*, u32, s32);
-    void FUN_00347c28(CEntity*);
+    void CPhysical_AddToMovingList(CEntity*) __asm__("FUN_00347c28");
     void FUN_00347ca0(CEntity*);
     void FUN_003e6660(CEntity*);
     void QuitEnteringCar(CEntity*) __asm__("FUN_003021c0");
@@ -61,7 +61,7 @@ extern "C" {
     extern u32* ms_modelInfoPtrs __asm__("D_00486518");
 
     void FUN_001943b8(void);
-    CSector* FUN_00472698(s32 x, s32 y);
+    CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
     void FUN_003931d0(CColLine* colLine, const CVector* pos1, const CVector* pos2);
     s32 CWorld_ProcessVerticalLineSector(CSector* sector, CColLine* colLine, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_00192360");
     s32 CWorld_ProcessVerticalLineSectorList(CPtrListDoubleLink* list, CColLine* colLine, CColPoint* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001925c8");
@@ -183,7 +183,7 @@ extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
 
     void FUN_002b33a0(CEntity*);
-    s32 FUN_00268880(f32, CPathFind*, void*, s32, s32, s32, s32, s32, s32);
+    s32 FindNodeClosestToCoors(f32, CPathFind*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
     void CEntity_RegisterReference(s32, void*) __asm__("FUN_0036d480");
     void RemoveDetonatorProjectiles(s64 owner) __asm__("FUN_00180ec0");
 
@@ -250,7 +250,7 @@ extern "C" {
     void UpdateRwFrame(CEntity*) __asm__("FUN_003c3208");
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void FUN_00213fb8(CEntity*);
-    void FUN_00219cb8(CEntity*, s32);
+    void SetInVehicle(CEntity*, s32) __asm__("FUN_00219cb8");
     void FUN_00301dd8(CEntity*);
     void FUN_00301500(CEntity*);
     void FUN_0020c468(CEntity*);
@@ -534,7 +534,7 @@ s32 CWorld_GetIsLineOfSightClear(const CVector* p1, const CVector* p2,
 
 #define CHECK_LOS_SECTOR(sx, sy)                                                              \
     do {                                                                                      \
-        CSector* sector = FUN_00472698((sx), (sy));                                           \
+        CSector* sector = CWorld_GetSector((sx), (sy));                                           \
         FUN_003931d0(&colLine, p1, p2);                                                       \
         if (CWorld_GetIsLineOfSightSectorClear(sector, &colLine, buildings, vehicles, peds,   \
                          objects, dummies, doSeeThroughCheck, ignoreSomeObjects,             \
@@ -545,7 +545,7 @@ s32 CWorld_GetIsLineOfSightClear(const CVector* p1, const CVector* p2,
 
     if (x1 == x2) {
         if (y1 == y2) {
-            CSector* sector = FUN_00472698(x2, y1);
+            CSector* sector = CWorld_GetSector(x2, y1);
             FUN_003931d0(&colLine, p1, p2);
             return CWorld_GetIsLineOfSightSectorClear(sector, &colLine, buildings, vehicles, peds,
                                 objects, dummies, doSeeThroughCheck, ignoreSomeObjects,
@@ -734,7 +734,7 @@ s32 CWorld_ProcessLineOfSight(const CVector* point1, const CVector* point2,
 
 #define PROCESS_LOS_SECTOR(sx, sy)                                                           \
     do {                                                                                     \
-        CSector* sector = FUN_00472698((sx), (sy));                                          \
+        CSector* sector = CWorld_GetSector((sx), (sy));                                          \
         FUN_003931d0(&colLine, point1, point2);                                              \
         CWorld_ProcessLineOfSightSector(sector, &colLine, colPoint, &minDist, entity, checkBuildings,            \
                      checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, \
@@ -743,7 +743,7 @@ s32 CWorld_ProcessLineOfSight(const CVector* point1, const CVector* point2,
 
     if (x1 == x2) {
         if (y1 == y2) {
-            CSector* sector = FUN_00472698(x2, y1);
+            CSector* sector = CWorld_GetSector(x2, y1);
             FUN_003931d0(&colLine, point1, point2);
             return CWorld_ProcessLineOfSightSector(sector, &colLine, colPoint, &minDist, entity, checkBuildings,
                                 checkVehicles, checkPeds, checkObjects, checkDummies,
@@ -1089,7 +1089,7 @@ s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, C
     if (y >= 50) y = 49;
     if (x < 0) x = 0;
     if (y < 0) y = 0;
-    CSector* sector = FUN_00472698(x, y);
+    CSector* sector = CWorld_GetSector(x, y);
     CVector pos2;
     pos2.x = pos->x;
     pos2.y = pos->y;
@@ -1199,7 +1199,7 @@ void CWorld_TriggerExplosion(f32 radius, f32 power, const CVector* pos, CEntity*
     if (maxX > 49) maxX = 49;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             FUN_001929a8(radius, power, &sector->m_vehicles, pos, creator, bProcessRemote, unk, soundType);
             FUN_001929a8(radius, power, &sector->m_peds, pos, creator, bProcessRemote, unk, soundType);
             FUN_001929a8(radius, power, &sector->m_objects, pos, creator, bProcessRemote, unk, soundType);
@@ -1243,7 +1243,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                                 FUN_0012f420(ent, &p);
                             } else {
                                 ent->m_bFlag11 = 0;
-                                FUN_00347c28(ent);
+                                CPhysical_AddToMovingList(ent);
                                 if (ent->m_nModelIndex == *(u16*)(D_0048A040 + 0x4C)) {
                                     if (!(*(u64*)((u8*)ent + 0x1E0) & (1ULL << 22))) {
                                         CVectorPad p = ent->m_matrix.pos;
@@ -1267,7 +1267,7 @@ void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector
                         }
                     } else {
                         ent->m_bFlag11 = 0;
-                        FUN_00347c28(ent);
+                        CPhysical_AddToMovingList(ent);
                     }
                     if (ent->m_bFlag11 || ent->m_bFlag43) {
                         continue;
@@ -1619,7 +1619,7 @@ void CWorld_Process(void) {
                 bool syncPed = false;
                 if ((deadOrIncapacitated && pedState != 0x35) || pedState == 0x3D || pedState == 0x3B) {
                     if (ped->m_pMyVehicle == NULL) {
-                        FUN_00219cb8(ent, 0);
+                        SetInVehicle(ent, 0);
                         QuitEnteringCar(ent);
                         continue;
                     }
@@ -1914,7 +1914,7 @@ void CWorld_FindObjectsInRange(f32 radius, const CVector* pos, s32 b2D, s16* out
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             if (buildings) {
                 CWorld_FindObjectsInRangeSectorList(radius, &sector->m_buildings, pos, b2D, outCount, maxCount, outEntities);
                 CWorld_FindObjectsInRangeSectorList(radius, &sector->m_buildingsOverlap, pos, b2D, outCount, maxCount, outEntities);
@@ -2033,7 +2033,7 @@ void CWorld_FindObjectsOfTypeInRange(f32 radius, s32 modelId, const CVector* pos
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             if (buildings) {
                 CWorld_FindObjectsOfTypeInRangeSectorList(radius, (s16)modelId, &sector->m_buildings, pos, b2D, outCount, maxCount, outEntities);
                 CWorld_FindObjectsOfTypeInRangeSectorList(radius, (s16)modelId, &sector->m_buildingsOverlap, pos, b2D, outCount, maxCount, outEntities);
@@ -2117,7 +2117,7 @@ void CWorld_FindObjectsKindaColliding(f32 radius, const CVector* pos, s32 b2D, s
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             if (buildings) {
                 FUN_00195760(radius, &sector->m_buildings, pos, b2D, outCount, maxCount, outEntities);
                 FUN_00195760(radius, &sector->m_buildingsOverlap, pos, b2D, outCount, maxCount, outEntities);
@@ -2208,7 +2208,7 @@ void CWorld_FindObjectsIntersectingCube(const CVector* minPos, const CVector* ma
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             if (buildings) {
                 CWorld_FindObjectsIntersectingCubeSectorList(&sector->m_buildings, minPos, maxPos, outCount, maxCount, outEntities);
                 CWorld_FindObjectsIntersectingCubeSectorList(&sector->m_buildingsOverlap, minPos, maxPos, outCount, maxCount, outEntities);
@@ -2292,7 +2292,7 @@ void CWorld_FindObjectsIntersectingAngledCollisionBox(f32 minXf, f32 minYf, f32 
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             if (buildings) {
                 CWorld_FindObjectsIntersectingAngledCollisionBoxSectorList(&sector->m_buildings, box, matrix, origin, outCount, maxCount, outEntities);
                 CWorld_FindObjectsIntersectingAngledCollisionBoxSectorList(&sector->m_buildingsOverlap, box, matrix, origin, outCount, maxCount, outEntities);
@@ -2374,7 +2374,7 @@ void CWorld_FindMissionEntitiesIntersectingCube(const CVector* minPos, const CVe
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             if (vehicles) {
                 CWorld_FindMissionEntitiesIntersectingCubeSectorList(&sector->m_vehicles, minPos, maxPos, outCount, maxCount, outEntities, 1, 0);
                 CWorld_FindMissionEntitiesIntersectingCubeSectorList(&sector->m_vehiclesOverlap, minPos, maxPos, outCount, maxCount, outEntities, 1, 0);
@@ -2605,7 +2605,7 @@ void CWorld_RemoveFallenPeds(void) {
                 CPedModelInfo* modelInfo =
                     static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(ped->m_nModelIndex));
                 CVectorPad pos = ped->GetPosition();
-                s32 nodeIdx = FUN_00268880(999999.9f, gThePaths, &pos, 1, 0, 0, 0, 0,
+                s32 nodeIdx = FindNodeClosestToCoors(999999.9f, gThePaths, &pos, 1, 0, 0, 0, 0,
                                            modelInfo->m_pedStatType == 0x27);
                 CPathNode* node = &gThePaths->m_pathNodes[nodeIdx];
                 CVectorPad newPos = node->GetPos();
@@ -2643,7 +2643,7 @@ void CWorld_RemoveFallenCars(void) {
                     }
                 }
                 CVectorPad pos = veh->GetPosition();
-                s32 nodeIdx = FUN_00268880(999999.9f, gThePaths, &pos, 0, 0, 0, 0, 0, 0);
+                s32 nodeIdx = FindNodeClosestToCoors(999999.9f, gThePaths, &pos, 0, 0, 0, 0, 0, 0);
                 CPathNode* node = &gThePaths->m_pathNodes[nodeIdx];
                 CVectorPad newPos = node->GetPos();
                 newPos.z += 3.0f;
@@ -2713,7 +2713,7 @@ CEntity* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntit
     }
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             if (buildings) {
                 CVectorPad p = *pos;
                 CEntity* found = CWorld_TestSphereAgainstSectorList(radius, &sector->m_buildings, &p, ignore, 0, 0);
@@ -3065,7 +3065,7 @@ void CWorld_CallOffChaseForArea(f32 x1, f32 y1, f32 x2, f32 y2) {
     CWorld::AdvanceCurrentScanCode();
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             CWorld_CallOffChaseForAreaSectorListVehicles(x1, y1, x2, y2, x1b, y1b, x2b, y2b, &sector->m_vehicles);
             CWorld_CallOffChaseForAreaSectorListVehicles(x1, y1, x2, y2, x1b, y1b, x2b, y2b, &sector->m_vehiclesOverlap);
             CWorld_CallOffChaseForAreaSectorListPeds(x1, y1, x2, y2, x1b, y1b, x2b, y2b, &sector->m_peds);

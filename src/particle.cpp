@@ -13,7 +13,7 @@ s32 FUN_003a5830(const char*);
 void FUN_003a5b40();
 void FUN_003a5ad8(s32);
 void FUN_003a5b68();
-void** FUN_00346c80(const char*, s32);
+void** RwTextureRead(const char*, s32) __asm__("FUN_00346c80");
 CParticle* FUN_001e9040(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
                       CEntity* pEntity, s32 nRotationSpeed,
                       s32 nRotation, s32 nCurFrame, s32 nLifeSpan);
@@ -246,125 +246,125 @@ extern "C" void FUN_001e81c8() {
 
     static const char* smokeNames[] = { "smoke1", "smoke2", "smoke3", "smoke4", "smoke5" };
     for (s32 i = 0; i < 5; i++) {
-        D_004FE6A8[i] = FUN_00346c80(smokeNames[i], 0);
+        D_004FE6A8[i] = RwTextureRead(smokeNames[i], 0);
         D_004FE6C0[i] = *D_004FE6A8[i];
     }
 
-    D_004FE6D4 = FUN_00346c80("smokeII_3", 0);
+    D_004FE6D4 = RwTextureRead("smokeII_3", 0);
     D_004FE6D8 = *D_004FE6D4;
 
     static const char* rubberNames[] = { "rubber1", "rubber2", "rubber3", "rubber4", "rubber5" };
     for (s32 i = 0; i < 5; i++) {
-        D_004FE710[i] = FUN_00346c80(rubberNames[i], 0);
+        D_004FE710[i] = RwTextureRead(rubberNames[i], 0);
         D_004FE728[i] = *D_004FE710[i];
     }
 
     static const char* splashNames[] = { "splash1", "splash2", "splash3", "splash4", "splash5" };
     for (s32 i = 0; i < 5; i++) {
-        D_004FE740[i] = FUN_00346c80(splashNames[i], 0);
+        D_004FE740[i] = RwTextureRead(splashNames[i], 0);
         D_004FE758[i] = *D_004FE740[i];
     }
 
     static const char* watersprayNames[] = { "waterspray1", "waterspray2", "waterspray3" };
     for (s32 i = 0; i < 3; i++) {
-        D_004FE770[i] = FUN_00346c80(watersprayNames[i], 0);
+        D_004FE770[i] = RwTextureRead(watersprayNames[i], 0);
         D_004FE780[i] = *D_004FE770[i];
     }
 
     static const char* exploNames[] = { "explo01", "explo02", "explo03", "explo04", "explo05", "explo06" };
     for (s32 i = 0; i < 6; i++) {
-        D_004FE7F0[i] = FUN_00346c80(exploNames[i], 0);
+        D_004FE7F0[i] = RwTextureRead(exploNames[i], 0);
         D_004FE808[i] = *D_004FE7F0[i];
     }
 
     static const char* gunflashNames[] = { "gunflash1", "gunflash2", "gunflash3", "gunflash4" };
     for (s32 i = 0; i < 4; i++) {
-        D_004FE6E0[i] = FUN_00346c80(gunflashNames[i], 0);
+        D_004FE6E0[i] = RwTextureRead(gunflashNames[i], 0);
         D_004FE6F0[i] = *D_004FE6E0[i];
     }
 
-    D_004FE7B8 = FUN_00346c80("raindrop4", 0);
+    D_004FE7B8 = RwTextureRead("raindrop4", 0);
     D_004FE7BC = *D_004FE7B8;
 
     static const char* splashUpNames[] = { "splash_up1", "splash_up2" };
     void*** pSplashUpTex = &D_004FE7C8;
     void** pSplashUpRas = &D_004FE7D0;
     for (s32 i = 0; i < 2; i++) {
-        pSplashUpTex[i] = FUN_00346c80(splashUpNames[i], 0);
+        pSplashUpTex[i] = RwTextureRead(splashUpNames[i], 0);
         pSplashUpRas[i] = *pSplashUpTex[i];
     }
 
     static const char* birdfNames[] = { "birdf_01", "birdf_02", "birdf_03", "birdf_04" };
     for (s32 i = 0; i < 4; i++) {
-        D_004FE868[i] = FUN_00346c80(birdfNames[i], 0);
+        D_004FE868[i] = RwTextureRead(birdfNames[i], 0);
         D_004FE878[i] = *D_004FE868[i];
     }
 
     static const char* boatsNames[] = { "boats_01", "boats_02", "boats_03", "boats_04", "boats_05", "boats_06", "boats_07", "boats_08" };
     for (s32 i = 0; i < 8; i++) {
-        D_004FE888[i] = FUN_00346c80(boatsNames[i], 0);
+        D_004FE888[i] = RwTextureRead(boatsNames[i], 0);
         D_004FE8A8[i] = *D_004FE888[i];
     }
 
     static const char* cardebrisNames[] = { "cardebris_01", "cardebris_02", "cardebris_03", "cardebris_04" };
     for (s32 i = 0; i < 4; i++) {
-        D_004FE848[i] = FUN_00346c80(cardebrisNames[i], 0);
+        D_004FE848[i] = RwTextureRead(cardebrisNames[i], 0);
         D_004FE858[i] = *D_004FE848[i];
     }
 
     static const char* carsplashNames[] = { "carsplash_01", "carsplash_02", "carsplash_03", "carsplash_04" };
     for (s32 i = 0; i < 4; i++) {
-        D_004FE790[i] = FUN_00346c80(carsplashNames[i], 0);
+        D_004FE790[i] = RwTextureRead(carsplashNames[i], 0);
         D_004FE7A0[i] = *D_004FE790[i];
     }
 
-    D_004FE7B0 = FUN_00346c80("boatwake2", 0);
+    D_004FE7B0 = RwTextureRead("boatwake2", 0);
     D_004FE7B4 = *D_004FE7B0;
-    D_004FE694 = FUN_00346c80("flame1", 0);
+    D_004FE694 = RwTextureRead("flame1", 0);
     D_004FE698 = *D_004FE694;
-    D_004FE69C = FUN_00346c80("flame5", 0);
+    D_004FE69C = RwTextureRead("flame5", 0);
     D_004FE6A0 = *D_004FE694;
-    D_004FE7C0 = FUN_00346c80("rainsmall", 0);
+    D_004FE7C0 = RwTextureRead("rainsmall", 0);
     D_004FE7C4 = *D_004FE7C0;
-    D_004FE700 = FUN_00346c80("blood", 0);
+    D_004FE700 = RwTextureRead("blood", 0);
     D_004FE704 = *D_004FE700;
-    D_004FE7D8 = FUN_00346c80("gameleaf01_64", 0);
+    D_004FE7D8 = RwTextureRead("gameleaf01_64", 0);
     D_004FE7E0 = *D_004FE7D8;
-    D_004FE7DC = FUN_00346c80("letter", 0);
+    D_004FE7DC = RwTextureRead("letter", 0);
     D_004FE7E4 = *D_004FE7DC;
-    D_004FE820 = FUN_00346c80("cloud3", 0);
+    D_004FE820 = RwTextureRead("cloud3", 0);
     D_004FE824 = *D_004FE820;
-    D_004FE828 = FUN_00346c80("cloudmasked", 0);
+    D_004FE828 = RwTextureRead("cloudmasked", 0);
     D_004FE82C = *D_004FE828;
-    D_004FE830 = FUN_00346c80("bloodsplat2", 0);
+    D_004FE830 = RwTextureRead("bloodsplat2", 0);
     D_004FE834 = *D_004FE830;
-    D_004FE7E8 = FUN_00346c80("gunge", 0);
+    D_004FE7E8 = RwTextureRead("gunge", 0);
     D_004FE7EC = *D_004FE7E8;
-    D_004FE840 = FUN_00346c80("collisionsmoke", 0);
+    D_004FE840 = RwTextureRead("collisionsmoke", 0);
     D_004FE844 = *D_004FE840;
-    D_004FE838 = FUN_00346c80("bullethitsmoke", 0);
+    D_004FE838 = RwTextureRead("bullethitsmoke", 0);
     D_004FE83C = *D_004FE838;
-    D_004FE8C8 = FUN_00346c80("gunshell", 0);
+    D_004FE8C8 = RwTextureRead("gunshell", 0);
     D_004FE8CC = *D_004FE8C8;
-    D_004FE708 = FUN_00346c80("pointlight", 0);
+    D_004FE708 = RwTextureRead("pointlight", 0);
     D_004FE70C = *D_004FE708;
-    D_004FE8D0 = FUN_00346c80("spark", 0);
+    D_004FE8D0 = RwTextureRead("spark", 0);
     D_004FE8D4 = *D_004FE8D0;
-    D_004FE8D8 = FUN_00346c80("gunsmoke3", 0);
+    D_004FE8D8 = RwTextureRead("gunsmoke3", 0);
     D_004FE8DC = *D_004FE8D8;
-    D_004FE8E8 = FUN_00346c80("smoke4", 0);
+    D_004FE8E8 = RwTextureRead("smoke4", 0);
     D_004FE8EC = *D_004FE8E8;
-    D_004FE8F0 = FUN_00346c80("beastie", 0);
+    D_004FE8F0 = RwTextureRead("beastie", 0);
     D_004FE8F4 = *D_004FE8F0;
-    D_004FE900 = FUN_00346c80("raindrip64", 0);
+    D_004FE900 = RwTextureRead("raindrip64", 0);
     D_004FE908 = *D_004FE900;
-    D_004FE904 = FUN_00346c80("raindripb64", 0);
+    D_004FE904 = RwTextureRead("raindripb64", 0);
     D_004FE90C = *D_004FE904;
-    D_004FE910 = FUN_00346c80("raindrip64_d", 0);
+    D_004FE910 = RwTextureRead("raindrip64_d", 0);
     D_004FE918 = *D_004FE910;
-    D_004FE8F8 = FUN_00346c80("mphit", 0);
+    D_004FE8F8 = RwTextureRead("mphit", 0);
     D_004FE8FC = *D_004FE8F8;
-    D_004FE920 = FUN_00346c80("firehose", 0);
+    D_004FE920 = RwTextureRead("firehose", 0);
     D_004FE690 = *D_004FE920;
 
     D_004FE928 = D_004FE740[0];
@@ -380,9 +380,9 @@ extern "C" void FUN_001e81c8() {
     D_004FE960 = D_00487770;
     D_004FE970 = *D_00487770;
 
-    D_004FE944 = FUN_00346c80("swimwake", 0);
+    D_004FE944 = RwTextureRead("swimwake", 0);
     D_004FE948 = *D_004FE944;
-    D_004FE94C = FUN_00346c80("swimwake2", 0);
+    D_004FE94C = RwTextureRead("swimwake2", 0);
     D_004FE950 = *D_004FE94C;
 
     FUN_003a5b68();

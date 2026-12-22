@@ -183,8 +183,8 @@ extern "C" {
 
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
-    extern s32 D_0070CE50;
-    extern s32 D_0070CE54;
+    extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
+    extern s32 TempBufferVerticesStored __asm__("D_0070CE54");
 
     extern const char D_004A0BF8[]; // "particle"
     extern const char D_004A0C08[]; // "smoketrail"
@@ -200,7 +200,7 @@ extern "C" {
     s32 FUN_003a5830(const char* name);
     void FUN_003a5ad8(s32 slot);
     void FUN_003a5b68(void);
-    void* FUN_00346c80(const char* name, const char* mask);
+    void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
     void FUN_0017c430(void);
     void FUN_0017c4f0(void);
     void FUN_0019b118(void);
@@ -356,7 +356,7 @@ extern "C" void FUN_00166ae0(void) {
     FUN_003a5b40();
     FUN_003a5ad8(FUN_003a5830(D_004A0BF8));
     if (D_00481D60 == NULL) {
-        D_00481D60 = FUN_00346c80(D_004A0C08, 0);
+        D_00481D60 = RwTextureRead(D_004A0C08, 0);
     }
     FUN_003a5b68();
 }
@@ -861,9 +861,9 @@ extern "C" void FUN_00168ff8(void) {
     s32 slot = FUN_003a5830(D_004A0BF8);
     FUN_003a5b40();
     FUN_003a5ad8(slot);
-    D_00481CC4 = (u32*)FUN_00346c80(D_004A0C70, 0);
+    D_00481CC4 = (u32*)RwTextureRead(D_004A0C70, 0);
     D_00481CC8 = *D_00481CC4;
-    D_00481CCC = (u32*)FUN_00346c80(D_004A0C80, 0);
+    D_00481CCC = (u32*)RwTextureRead(D_004A0C80, 0);
     D_00481CD0 = *D_00481CCC;
     FUN_003a5b68();
 }
@@ -1214,11 +1214,11 @@ extern "C" void FUN_0016a260(void) {
         RwRenderStateSet(9, 6);
         RwRenderStateSet(1, 0);
         FUN_0023e720(0);
-        D_0070CE50 = 0;
-        D_0070CE54 = 0;
+        TempBufferIndicesStored = 0;
+        TempBufferVerticesStored = 0;
 
         for (s32 i = 0; i < D_004CD158; i++) {
-            if (D_0070CE50 > 0x3D8 || D_0070CE54 > 0x1D8) {
+            if (TempBufferIndicesStored > 0x3D8 || TempBufferVerticesStored > 0x1D8) {
                 FUN_0016af20();
             }
             u8 rnd = (u8)GetRandomNumber();
@@ -1276,7 +1276,7 @@ extern "C" void FUN_0016a260(void) {
             case 2:
             case 3:
                 for (s32 v = 0; v < 6; v++) {
-                    RwIm3DVertexStub* vert = &TempBufferRenderVertices[D_0070CE54 + v];
+                    RwIm3DVertexStub* vert = &TempBufferRenderVertices[TempBufferVerticesStored + v];
                     vert->r = r; vert->g = g; vert->b = b; vert->a = a;
                     vert->x = bl->m_vecPosition.x + D_00481D80[v] * bl->m_vecRight.x + D_00481D68[v] * bl->m_vecUp.x;
                     vert->y = bl->m_vecPosition.y + D_00481D80[v] * bl->m_vecRight.y + D_00481D68[v] * bl->m_vecUp.y;
@@ -1285,10 +1285,10 @@ extern "C" void FUN_0016a260(void) {
                     vert->v = 0.0f;
                 }
                 for (s32 k = 0; k < 12; k++) {
-                    TempBufferRenderIndexList[D_0070CE50 + k] = (u16)(D_0070CE54 + D_00481D98[k]);
+                    TempBufferRenderIndexList[TempBufferIndicesStored + k] = (u16)(TempBufferVerticesStored + D_00481D98[k]);
                 }
-                D_0070CE50 += 12;
-                D_0070CE54 += 6;
+                TempBufferIndicesStored += 12;
+                TempBufferVerticesStored += 6;
                 break;
             case 4:
             case 8:
@@ -1307,7 +1307,7 @@ extern "C" void FUN_0016a260(void) {
                 px = D_00481F10; py = D_00481ED0; pz = D_00481EF0;
             do_8verts:
                 for (s32 v = 0; v < 8; v++) {
-                    RwIm3DVertexStub* vert = &TempBufferRenderVertices[D_0070CE54 + v];
+                    RwIm3DVertexStub* vert = &TempBufferRenderVertices[TempBufferVerticesStored + v];
                     vert->r = r; vert->g = g; vert->b = b; vert->a = a;
                     vert->x = bl->m_vecPosition.x + px[v] * bl->m_vecRight.x + py[v] * bl->m_vecUp.x + pz[v] * bl->m_vecAt.x;
                     vert->y = bl->m_vecPosition.y + px[v] * bl->m_vecRight.y + py[v] * bl->m_vecUp.y + pz[v] * bl->m_vecAt.y;
@@ -1316,16 +1316,16 @@ extern "C" void FUN_0016a260(void) {
                     vert->v = 0.0f;
                 }
                 for (s32 k = 0; k < 36; k++) {
-                    TempBufferRenderIndexList[D_0070CE50 + k] = (u16)(D_0070CE54 + D_00481F30[k]);
+                    TempBufferRenderIndexList[TempBufferIndicesStored + k] = (u16)(TempBufferVerticesStored + D_00481F30[k]);
                 }
-                D_0070CE50 += 36;
-                D_0070CE54 += 8;
+                TempBufferIndicesStored += 36;
+                TempBufferVerticesStored += 8;
                 break;
             case 12: {
                 CVector* camRight = (CVector*)(TheCamera + 0x00);
                 CVector* camUp = (CVector*)(TheCamera + 0x20);
                 for (s32 v = 0; v < 6; v++) {
-                    RwIm3DVertexStub* vert = &TempBufferRenderVertices[D_0070CE54 + v];
+                    RwIm3DVertexStub* vert = &TempBufferRenderVertices[TempBufferVerticesStored + v];
                     vert->r = r; vert->g = g; vert->b = b; vert->a = a;
                     vert->x = bl->m_vecPosition.x + D_00481F90[v] * camUp->x + D_00481F78[v] * camRight->x;
                     vert->y = bl->m_vecPosition.y + D_00481F90[v] * camUp->y + D_00481F78[v] * camRight->y;
@@ -1334,10 +1334,10 @@ extern "C" void FUN_0016a260(void) {
                     vert->v = 0.0f;
                 }
                 for (s32 k = 0; k < 12; k++) {
-                    TempBufferRenderIndexList[D_0070CE50 + k] = (u16)(D_0070CE54 + D_00481D98[k]);
+                    TempBufferRenderIndexList[TempBufferIndicesStored + k] = (u16)(TempBufferVerticesStored + D_00481D98[k]);
                 }
-                D_0070CE50 += 12;
-                D_0070CE54 += 6;
+                TempBufferIndicesStored += 12;
+                TempBufferVerticesStored += 6;
                 break;
             }
             }
@@ -1354,13 +1354,13 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016a260);
 #endif
 
 extern "C" void FUN_0016af20(void) {
-    if (D_0070CE50 != 0) {
-        if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1)) {
-            FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
+    if (TempBufferIndicesStored != 0) {
+        if (FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1)) {
+            FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
             FUN_002fc1f0();
         }
-        D_0070CE54 = 0;
-        D_0070CE50 = 0;
+        TempBufferVerticesStored = 0;
+        TempBufferIndicesStored = 0;
     }
 }
 
@@ -1406,11 +1406,11 @@ extern "C" void FUN_0016b140(void) {
         RwRenderStateSet(6, 0);
         RwRenderStateSet(8, 2);
         RwRenderStateSet(9, 2);
-        D_0070CE50 = 0;
-        D_0070CE54 = 0;
+        TempBufferIndicesStored = 0;
+        TempBufferVerticesStored = 0;
 
         for (s32 i = 0; i < D_004CD15C; i++) {
-            if (D_0070CE50 > 0x3C0 || D_0070CE54 > 0x1C0) {
+            if (TempBufferIndicesStored > 0x3C0 || TempBufferVerticesStored > 0x1C0) {
                 FUN_0016b5e8();
             }
             CShinyText* st = &D_004DF3D0[i];
@@ -1431,7 +1431,7 @@ extern "C" void FUN_0016b140(void) {
             }
 
             for (s32 v = 0; v < 4; v++) {
-                RwIm3DVertexStub* vert = &TempBufferRenderVertices[D_0070CE54 + v];
+                RwIm3DVertexStub* vert = &TempBufferRenderVertices[TempBufferVerticesStored + v];
                 vert->x = st->m_verts[v].x;
                 vert->y = st->m_verts[v].y;
                 vert->z = st->m_verts[v].z;
@@ -1442,15 +1442,15 @@ extern "C" void FUN_0016b140(void) {
                 vert->b = st->m_blue;
                 vert->a = 0xFF;
             }
-            u16 base = (u16)D_0070CE54;
-            TempBufferRenderIndexList[D_0070CE50 + 0] = base;
-            TempBufferRenderIndexList[D_0070CE50 + 1] = base + 1;
-            TempBufferRenderIndexList[D_0070CE50 + 2] = base + 2;
-            TempBufferRenderIndexList[D_0070CE50 + 3] = base + 2;
-            TempBufferRenderIndexList[D_0070CE50 + 4] = base + 1;
-            TempBufferRenderIndexList[D_0070CE50 + 5] = base + 3;
-            D_0070CE50 += 6;
-            D_0070CE54 += 4;
+            u16 base = (u16)TempBufferVerticesStored;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 0] = base;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 1] = base + 1;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 2] = base + 2;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 3] = base + 2;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 4] = base + 1;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 5] = base + 3;
+            TempBufferIndicesStored += 6;
+            TempBufferVerticesStored += 4;
         }
         FUN_0016b5e8();
         D_004CD15C = 0;
@@ -1466,13 +1466,13 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b140);
 #endif
 
 extern "C" void FUN_0016b5e8(void) {
-    if (D_0070CE50 != 0) {
-        if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1)) {
-            FUN_002fc2e8(3, TempBufferRenderIndexList, D_0070CE50);
+    if (TempBufferIndicesStored != 0) {
+        if (FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1)) {
+            FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
             FUN_002fc1f0();
         }
-        D_0070CE54 = 0;
-        D_0070CE50 = 0;
+        TempBufferVerticesStored = 0;
+        TempBufferIndicesStored = 0;
     }
 }
 

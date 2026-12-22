@@ -77,7 +77,7 @@ extern "C" {
     s64 FUN_00443bc8(u32, s32);
     void CPed_SetWanderPath(void*, s8) __asm__("FUN_00206568");
     void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
-    void FUN_00174a90(void*, s32);
+    void CPed_Say(void*, s32) __asm__("FUN_00174a90");
     void FUN_00212e80(void*);
     void FUN_003ef018(void*, void*, void*, void*, void*);
     void* FUN_0020c320(void*);
@@ -90,7 +90,7 @@ extern "C" {
     s64 FUN_00287470(void*);
     void FUN_003e8ab8(void*, void*);
     void FUN_002fcc80(void*, void*, s32);
-    void FUN_00219cb8(void*, s32);
+    void SetInVehicle(void*, s32) __asm__("FUN_00219cb8");
     void FUN_001fedc8(void*, void*);
     s64 FUN_003efd00(void*);
     s64 FUN_003f4818(void*, s32);
@@ -130,7 +130,7 @@ extern "C" {
     void FUN_00306fd8(void*, void*, void*);
     s64 FUN_0020c400(s32);
     s64 IsPedInVehicle(void*) __asm__("FUN_00219d50");
-    void FUN_00194858(f32, void*, s32, void*, s32, void*, s32, s32, s32);
+    void CWorld_FindObjectsInRange(f32, void*, s32, void*, s32, void*, s32, s32, s32) __asm__("FUN_00194858");
     s64 FUN_003ea040(void*);
     void trap(s32);
 
@@ -605,7 +605,7 @@ extern "C" void FUN_002fdea8(u8* param_1) {
             FUN_003e8ab8(veh, driver);
             FUN_003e11f8(space, 3);
             *(s32*)(driver + 0x8a4) = 0x12;
-            FUN_00219cb8(driver, 0);
+            SetInVehicle(driver, 0);
             CAnimBlendAssociation_SetFinishCallback(FUN_00219438(driver), (void*)FUN_001fedc8, driver);
         }
     }

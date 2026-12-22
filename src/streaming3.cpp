@@ -937,12 +937,12 @@ void FUN_003cb1d0(CStreaming* self) {
     s32 x, y;
     for (x = 0; x < 50; x++) {
         for (y = 0; y < 50; y++) {
-            FUN_003cb168(self, (void**)FUN_00472698(x, y));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x04));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x0C));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x10));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x30));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x34));
+            FUN_003cb168(self, (void**)CWorld_GetSector(x, y));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x04));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x0C));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x10));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x30));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x34));
         }
     }
 }

@@ -185,7 +185,7 @@ struct PowerUpAudioEventTable {
 extern "C" {
     void FUN_0047aac8(void*, f32, f32, f32);
     void FUN_00347ca0(CEntity*);
-    void FUN_00347c28(CEntity*);
+    void CPhysical_AddToMovingList(CEntity*) __asm__("FUN_00347c28");
     void* FUN_002159a8(CEntity*, void*, s32);
     void* FUN_00215868(f32, CEntity*, void*, s32, s32);
     s32 FUN_00180568(f32, void*, s32, CVector*, CVector*, s32);
@@ -3395,7 +3395,7 @@ s32 CommandSetObjectDynamic(CRunningScript* script) {
         }
     } else if ((flags & 0x800ULL) != 0) {
         obj->m_nFlags = flags & ~0x800ULL;
-        FUN_00347c28(obj);
+        CPhysical_AddToMovingList(obj);
     }
     return 0;
 }

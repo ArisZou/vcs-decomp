@@ -11,7 +11,7 @@ extern "C" {
     void FUN_003a5b40(void*);
     s32 FUN_003a5830(s32);
     void FUN_003a5ad8(s32);
-    s32 FUN_00346c80(s32, s32);
+    s32 RwTextureRead(s32, s32) __asm__("FUN_00346c80");
     void FUN_003a5b68(void);
     f32 FUN_00109b90(void*, s32);
     s32 FUN_00109a20(void*, s32);
@@ -166,7 +166,7 @@ extern "C" {
 void FUN_001ab578(u8* p) {
     FUN_003a5b40(p);
     FUN_003a5ad8(FUN_003a5830(*(s32*)(p + 0xE0)));
-    *(s32*)(p + 0xDC) = FUN_00346c80(*(s32*)(p + 0xF0), *(s32*)(p + 0xF0));
+    *(s32*)(p + 0xDC) = RwTextureRead(*(s32*)(p + 0xF0), *(s32*)(p + 0xF0));
     FUN_003a5b68();
 }
 }

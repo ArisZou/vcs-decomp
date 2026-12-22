@@ -161,7 +161,7 @@ extern "C" {
     extern const f32 D_004B1978[];
     extern const f32 D_004B1990[];
     extern const f32 D_004B19A8[];
-    void FUN_00194858(f32, const CVectorPad*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
+    void CWorld_FindObjectsInRange(f32, const CVectorPad*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32) __asm__("FUN_00194858");
     s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
                     s32, s32, s32, s32, s32 = 0, s32 = 0, s32 = 0, s32 = 0, s32 = 0);
     s32 GetWaterZAtXY(f32, f32, f32*) __asm__("FUN_0026f108");
@@ -2994,7 +2994,7 @@ bool CCam::GetLookFromLampPostPos(CEntity* target, CPed* cop,
     s16 numObjects;
     CEntity* objects[16];
     CEntity* nearestLampPost = NULL;
-    FUN_00194858(30.0f, &targetCoors, 1, &numObjects, 15, objects,
+    CWorld_FindObjectsInRange(30.0f, &targetCoors, 1, &numObjects, 15, objects,
                  0, 0, 0, 1, 1, 0);
     f32 nearestDist = 10000.0f;
     for (s32 i = 0; i < numObjects; i++) {

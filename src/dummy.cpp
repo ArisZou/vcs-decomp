@@ -81,7 +81,7 @@ void CDummy::Add(void) {
 
     for (s32 y = ys; y <= ye; y++) {
         for (s32 x = xs; x <= xe; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             CPtrListDoubleLink* list = (x == xm && y == ym) ? &sector->m_dummies : &sector->m_dummiesOverlap;
             CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
             node->pItem = this;

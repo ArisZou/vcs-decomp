@@ -136,7 +136,7 @@ extern "C" {
     void FUN_003a5b40(void);
     void* FUN_003a5830(const char* name);
     void FUN_003a5ad8(void* txd);
-    void* FUN_00346c80(const char* name, s32 flags);
+    void* RwTextureRead(const char* name, s32 flags) __asm__("FUN_00346c80");
     void FUN_003a5b68(void);
     s32 FUN_002fbfa8(void* verts, s32 count, void* mat, s32 flags);
     void FUN_002fc2e8(s32 primType, void* indices, s32 count);
@@ -726,10 +726,10 @@ extern "C" void CRubbish_Init(void) {
     FUN_003a5b40();
     void* txd = FUN_003a5830(D_004B8D68);
     FUN_003a5ad8(txd);
-    D_006F4010[0] = FUN_00346c80(D_004B8D78, 0);
-    D_006F4010[1] = FUN_00346c80(D_004B8D88, 0);
-    D_006F4010[2] = FUN_00346c80(D_004B8D98, 0);
-    D_006F4010[3] = FUN_00346c80(D_004B8DA8, 0);
+    D_006F4010[0] = RwTextureRead(D_004B8D78, 0);
+    D_006F4010[1] = RwTextureRead(D_004B8D88, 0);
+    D_006F4010[2] = RwTextureRead(D_004B8D98, 0);
+    D_006F4010[3] = RwTextureRead(D_004B8DA8, 0);
     FUN_003a5b68();
     D_004CD5B0 = 0;
     D_004CD5B4 = 0xFF;

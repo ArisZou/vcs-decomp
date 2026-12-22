@@ -8,7 +8,7 @@ extern "C" {
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 D_00481CF8;
-    extern f32 D_004CD300;
+    extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 D_0051F420[];
 
@@ -81,7 +81,7 @@ void FUN_003c50a8(CEntity* e) {
     if (D_00481CF8 != 1 && e->m_pRwObject != NULL &&
         e->m_pRwObject->type == 2 && FUN_001566e0() != NULL) {
         if ((e->m_nFlags & 0xE) == 8) {
-            FUN_00154d10(D_004CD300 * 0.02f, e->m_pRwObject, 1);
+            FUN_00154d10(ms_fTimeStepNonClipped * 0.02f, e->m_pRwObject, 1);
         } else {
             if ((e->m_nFlags & 0x40000000000ULL) == 0) {
                 u64 ret = (u64)FUN_003c4318(e);

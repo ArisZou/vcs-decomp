@@ -60,7 +60,7 @@ void FUN_00198c78(s32);
 void FUN_00198d20(f32, void*);
 void FUN_00199a20(void);
 u16 FUN_00214ac0(void*);
-void FUN_00219cb8(CPed*, s32);
+void SetInVehicle(CPed*, s32) __asm__("FUN_00219cb8");
 s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
 void FUN_00238038(void*);
 s32 FUN_00247258(void*);

@@ -345,7 +345,7 @@ extern "C" {
     void* FUN_0024a430(void);
     void CRunningScript_CollectParameters(CRunningScript*, u32*, s16, void*) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(CRunningScript*, u32*, s16) __asm__("FUN_00254f70");
-    s32 FUN_00268880(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32, s32);
+    s32 FindNodeClosestToCoors(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
     s32 FUN_00268cf0(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32);
     s32 FUN_00269978(f32, f32, CPathFind*, CVector*, s32, u32*, u32*, f32*, s32, s32, s32);
     f32 FUN_0026a0d8(CPathFind*, s32);
@@ -832,7 +832,7 @@ s32 CommandGetClosestCharNode(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
 
-    s32 nodeIdx = FUN_00268880(800.0f, gThePaths, &pos, 1, 1, 0, 0, 0, 0);
+    s32 nodeIdx = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 1, 1, 0, 0, 0, 0);
     CPathNode* node = &gThePaths->m_pathNodes[nodeIdx];
     ScriptParams[0] = node->GetX();
     ScriptParams[1] = node->GetY();
@@ -861,7 +861,7 @@ s32 CommandGetClosestCarNode(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
 
-    s32 result = FUN_00268880(800.0f, gThePaths, &pos, 0, 1, 1, 0, 0, 0);
+    s32 result = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 0, 1, 1, 0, 0, 0);
     FUN_0026b200(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
@@ -905,7 +905,7 @@ s32 CommandGetClosestCarNodeWithHeading(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
 
-    s32 result = FUN_00268880(800.0f, gThePaths, &pos, 0, 1, 1, 0, 0, 0);
+    s32 result = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 0, 1, 1, 0, 0, 0);
     FUN_0026b200(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
@@ -1082,7 +1082,7 @@ s32 CommandGetClosestWaterNode(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
 
-    s32 result = FUN_00268880(800.0f, gThePaths, &pos, 0, 1, 1, 0, 1, 0);
+    s32 result = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 0, 1, 1, 0, 1, 0);
     FUN_0026b200(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
@@ -2909,7 +2909,7 @@ void CRestart_FindClosestHospitalRestartPoint(const CVectorPad* pos,
             pathPos.x = pos->x;
             pathPos.y = pos->y;
             pathPos.z = pos->z;
-            s32 nodeIdx = FUN_00268880(999999.9f, gThePaths, &pathPos,
+            s32 nodeIdx = FindNodeClosestToCoors(999999.9f, gThePaths, &pathPos,
                                        1, 0, 0, 0, 0, 0);
             CPathNode* node = &gThePaths->m_pathNodes[nodeIdx];
             outPos->x = node->GetX();
@@ -2986,7 +2986,7 @@ void CRestart_FindClosestPoliceRestartPoint(const CVectorPad* pos,
             pathPos.x = pos->x;
             pathPos.y = pos->y;
             pathPos.z = pos->z;
-            s32 nodeIdx = FUN_00268880(999999.9f, gThePaths, &pathPos,
+            s32 nodeIdx = FindNodeClosestToCoors(999999.9f, gThePaths, &pathPos,
                                        1, 0, 0, 0, 0, 0);
             CPathNode* node = &gThePaths->m_pathNodes[nodeIdx];
             outPos->x = node->GetX();

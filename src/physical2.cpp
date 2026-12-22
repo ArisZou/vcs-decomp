@@ -90,7 +90,7 @@ extern "C" {
     extern void FUN_00228e88(s32, CVectorPad*, s32);
     extern void FUN_001e17f0(CVectorPad*, u32);
     extern void FUN_0012f248(f32 impulse, CPhysical* other);
-    extern void FUN_00347c28(CPhysical* other);
+    extern void CPhysical_AddToMovingList(CPhysical* other) __asm__("FUN_00347c28");
     extern s32 FUN_003c4170(f32 radius, CEntity* other, CVector* center);
     extern void CEntity_RegisterReference(CEntity* other, void* out) __asm__("FUN_0036d480");
     extern void FUN_002fa7e0(f32 imp, f32 maxVelSq, void* pos, CPhysical* self, CPhysical* other, u8, u8);
@@ -436,7 +436,7 @@ bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impul
             return false;
         }
         if (!other->m_bInfiniteMass) {
-            FUN_00347c28(other);
+            CPhysical_AddToMovingList(other);
         }
     }
 

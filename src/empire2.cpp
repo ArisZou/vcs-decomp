@@ -122,7 +122,7 @@ extern "C" {
 
     void FUN_001344d0(void* self, s32 flags);
     void CWorld_Remove(void* obj, s32 arg) __asm__("FUN_0018fa50");
-    void* FUN_0019b478(u32 clump);
+    void* GetAnimHierarchyFromSkinClump(u32 clump) __asm__("FUN_0019b478");
     u8* FUN_0024e878(void* hierarchy);
     s32 FUN_0024e880(void* hierarchy, s32 nodeId);
     void FUN_002abd80(void* obj, s8 r, s8 g, s8 b);
@@ -4425,7 +4425,7 @@ void CPedIK::GetComponentPosition(CVectorPad& outPos, s32 node) {
     CPed* ped = m_ped;
     if (!ped->m_bFlag51) {
         RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
-            FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+            GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
         CPedAnimFrameData* frame = ped->m_pFrames[node];
         s32 index = FUN_0024e880(hierarchy, frame->m_nBoneId);
         CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + index;
@@ -4558,7 +4558,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee0c8);
 bool CPedIK::LookInDirection(f32 targetYaw, f32 targetPitch) {
     CPed* ped = m_ped;
     RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
-        FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+        GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
 
     CPedAnimFrameData* headFrame = ped->m_pFrames[PED_HEAD];
     if ((headFrame->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
@@ -4722,7 +4722,7 @@ bool CPedIK::PointGunInDirection(f32 targetYaw, f32 targetPitch) {
 
     if (moveResult == 0) {
         RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
-            FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+            GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
         s32 nodeIndex = FUN_0024e880(hierarchy, ped->m_pFrames[PED_CLAVICLER]->m_nBoneId);
         CMatrix* matrixArray = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy));
         CMatrix matrix = matrixArray[nodeIndex];
@@ -4762,7 +4762,7 @@ bool CPedIK::PointGunInDirection(f32 targetYaw, f32 targetPitch) {
 
     ped = m_ped;
     RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
-        FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+        GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
     CMatrix* spineMatrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + 2;
     f32 aimYaw = 0.0f;
     f32 negAtY = -spineMatrix->at.y;
@@ -4802,7 +4802,7 @@ bool CPedIK::PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) {
 
     CPed* ped = m_ped;
     RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
-        FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+        GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
     s32 nodeIndex = FUN_0024e880(hierarchy, ped->m_pFrames[PED_CLAVICLER]->m_nBoneId);
     CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + nodeIndex;
 
@@ -4867,7 +4867,7 @@ bool CPedIK::PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) {
 
         ped = m_ped;
         hierarchy = static_cast<RpHAnimHierarchy*>(
-            FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+            GetAnimHierarchyFromSkinClump(reinterpret_cast<u32>(ped->m_pRwObject)));
         nodeIndex = FUN_0024e880(hierarchy, ped->m_pFrames[PED_FOREARMR]->m_nBoneId);
         CAnimBlendClumpData* clumpData = *reinterpret_cast<CAnimBlendClumpData**>(
             reinterpret_cast<u8*>(ped->m_pRwObject) + 0x18);

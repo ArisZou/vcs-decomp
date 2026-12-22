@@ -114,7 +114,7 @@ extern "C" {
     void FUN_003cbeb8(s32 model);
     void* FUN_002b3ca0(void* veh, s32 a);
     void FUN_002195d8(void* ped, void* veh);
-    void FUN_00219cb8(void* ped, s32 a);
+    void SetInVehicle(void* ped, s32 a) __asm__("FUN_00219cb8");
     void FUN_0030aac8(void* ped, void* veh, s32 a);
     void FUN_002b33a0(void* ped);
     void FUN_002a9e70(void* ped, s32 crime, s32 a);
@@ -170,7 +170,7 @@ extern "C" {
     f32 FUN_001ce738(f32 a, f32 b, void* c, s32 d, s32 e);
     void FUN_001e9078(f32 a, s32 b, f32* c, f32* d, s32 e, void* f, s32 g, s32 h, s32 i);
     void FUN_002379e0(void* ped, s32 a);
-    void FUN_00174a90(void* ped, s32 a);
+    void CPed_Say(void* ped, s32 a) __asm__("FUN_00174a90");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void* FUN_00224fd0(void* mgr, void* clump, s32 group, s32 anim);
     void FUN_00219418(void* ped, void* anim);
@@ -3519,7 +3519,7 @@ void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) {
     if (driver != NULL && driver->CharCreatedBy != CPed::MISSION_CHAR && veh->m_vehType != 4) {
         driver->bFleeAfterExitingCar = true;
         SetPedObjective(driver, OBJECTIVE_LEAVE_CAR, veh);
-        FUN_00174a90(driver, SOUND_PED_FLEE_SPRINT);
+        CPed_Say(driver, SOUND_PED_FLEE_SPRINT);
     }
     s32 delay = 200;
     for (s32 i = 0; i < (s32)veh->m_nMaxPassengers; i++) {
@@ -3530,7 +3530,7 @@ void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) {
             SetPedObjective(veh->GetPassenger(i), OBJECTIVE_LEAVE_CAR, veh);
             veh->GetPassenger(i)->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + delay;
             delay += 200;
-            FUN_00174a90(veh->GetPassenger(i), SOUND_PED_FLEE_SPRINT);
+            CPed_Say(veh->GetPassenger(i), SOUND_PED_FLEE_SPRINT);
         }
     }
 }
@@ -3942,7 +3942,7 @@ after_objective:
         }
         ped->bKnockedOffBike = true;
         if (ped->IsPlayer()) {
-            FUN_00174a90(ped, 0x67);
+            CPed_Say(ped, 0x67);
         }
         break;
     }

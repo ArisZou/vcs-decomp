@@ -42,7 +42,7 @@ void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out) __asm__("FUN_002bf1d8");
 void FUN_002fbe08(s32 primType, RwIm2DVertex* verts, s32 numVerts);
 void FUN_002fbe68(s32 primType, RwIm2DVertex* verts, s32 numVerts, s16* indices, s32 numIndices);
-void* FUN_00346c80(const char* name, const char* mask);
+void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
 
 CSprite2d* FUN_003dfb58(CSprite2d* self);
 void FUN_003dfb68(CSprite2d* self, u32 __in_chrg);
@@ -93,13 +93,13 @@ void FUN_003dfbb0(CSprite2d* self) {
 void FUN_003dfbc8(CSprite2d* self, const char* name) {
     FUN_003dfbb0(self);
     if (name != NULL) {
-        self->m_pTexture = FUN_00346c80(name, NULL);
+        self->m_pTexture = RwTextureRead(name, NULL);
     }
 }
 
 void FUN_003dfc10(CSprite2d* self, const char* name, const char* mask) {
     if (name != NULL && mask != NULL) {
-        self->m_pTexture = FUN_00346c80(name, mask);
+        self->m_pTexture = RwTextureRead(name, mask);
     }
 }
 

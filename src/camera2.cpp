@@ -278,7 +278,7 @@ s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __
 s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
 f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
 f32 FUN_00196898(f32, f32, f32, s32*);
-void FUN_00194858(f32, const CVector*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
+void CWorld_FindObjectsInRange(f32, const CVector*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32) __asm__("FUN_00194858");
 s32 CWorld_TestSphereAgainstWorld(f32, void*, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
 void InitCMBlur(CMBlur* blur) __asm__("FUN_001abaa8");
 void FUN_001ace40(void*, void*);
@@ -3477,7 +3477,7 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
 
         s16 count;
         CEntity* entities[15];
-        FUN_00194858(D_00489098, (const CVector*)&searchPos, 1, &count, 15, entities, 0, 0, 0, 1, 1, 0);
+        CWorld_FindObjectsInRange(D_00489098, (const CVector*)&searchPos, 1, &count, 15, entities, 0, 0, 0, 1, 1, 0);
 
         CEntity* bestEnt = NULL;
         for (s16 i = 0; i < count; i++) {
@@ -3668,7 +3668,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
         search1.z = pos.z + D_004890D4 * off1.z;
         s16 rawCount1;
         CEntity* rawEnts1[127];
-        FUN_00194858(D_004890C8, (const CVector*)&search1, 1, &rawCount1, 127, rawEnts1, 0, 0, 0, 1, 1, 0);
+        CWorld_FindObjectsInRange(D_004890C8, (const CVector*)&search1, 1, &rawCount1, 127, rawEnts1, 0, 0, 0, 1, 1, 0);
 
         CVectorPad off2;
         off2.x = D_004890CC * front.x;
@@ -3680,7 +3680,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
         search2.z = pos.z - D_004890D8 * off2.z;
         s16 rawCount2;
         CEntity* rawEnts2[127];
-        FUN_00194858(D_004890CC, (const CVector*)&search2, 1, &rawCount2, 127, rawEnts2, 0, 0, 0, 1, 1, 0);
+        CWorld_FindObjectsInRange(D_004890CC, (const CVector*)&search2, 1, &rawCount2, 127, rawEnts2, 0, 0, 0, 1, 1, 0);
 
         s32 count1 = 0;
         CEntity* ents1[127];

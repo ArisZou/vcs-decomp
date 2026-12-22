@@ -114,7 +114,7 @@ extern "C" {
 
     void FUN_0010d138(void*, s32);
     s32 FUN_0010d458(void*);
-    void FUN_00174a90(void*, s32);
+    void CPed_Say(void*, s32) __asm__("FUN_00174a90");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00178750(s32);
     s32 FUN_001787e8(s32, s32);
@@ -193,7 +193,7 @@ extern "C" {
     u8* FUN_00219438(void*);
     void FUN_00219590(void*, s32);
     void FUN_002195d8(void*, void*);
-    void FUN_00219cb8(void*, s32);
+    void SetInVehicle(void*, s32) __asm__("FUN_00219cb8");
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void FUN_00225148(f32, s32, s32, s32, s32);
     u8* FUN_00237fb0(void*);
@@ -267,7 +267,7 @@ extern "C" {
     void FUN_0032e388(void*, void*, void*);
     void FUN_0032e440(void*);
     void FUN_0032e530(f32, void*, void*);
-    void FUN_00347c28(void*);
+    void CPhysical_AddToMovingList(void*) __asm__("FUN_00347c28");
     s32 FUN_0034aa58(void*, void*);
     void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
@@ -3150,7 +3150,7 @@ s32 ScriptCmd_CreateCharInsideCar(u8* script) {
     ResetPedRotationAndSetPos(reinterpret_cast<u8*>(ped), pos.x, pos.y, pos.z);
     FUN_002195d8(ped, vehicle);
     FUN_003f3918(vehicle, ped);
-    FUN_00219cb8(ped, 1);
+    SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
     if (vehicle->m_nVehicleClass != 1 && vehicle->m_nVehicleClass != 2) {
@@ -3485,7 +3485,7 @@ s32 CreateCharInCar(u8* script) {
         FUN_003e8930(vehicle, ped, static_cast<u8>(seat));
     }
     FUN_002195d8(ped, vehicle);
-    FUN_00219cb8(ped, 1);
+    SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     ped->m_nFlags &= ~0x200ULL;
     FUN_0030aac8(ped, vehicle, 0);
@@ -4342,7 +4342,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
     }
 
     FUN_0030ae08(pedRaw, 1);
-    FUN_00219cb8(pedRaw, 0);
+    SetInVehicle(pedRaw, 0);
     SetPedState(pedRaw, 1);
     FUN_002190c0(pedRaw, 0);
     FUN_002195d8(pedRaw, NULL);
@@ -4760,7 +4760,7 @@ s32 FUN_00417f28(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
     if (PARAM_I(1) == 0xF) {
-        FUN_00174a90(ped, 0x92);
+        CPed_Say(ped, 0x92);
     }
     return 0;
 }
@@ -5607,7 +5607,7 @@ s32 CmdCreateRandomCharAsDriver(u8* script) {
     pos[2] = *(f32*)(vehicle + 0x38);
     pos[3] = *(f32*)(vehicle + 0x3C);
     FUN_002195d8(ped, vehicle);
-    FUN_00219cb8(ped, 1);
+    SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     FUN_0030aac8(ped, vehicle, 1);
     FUN_003f3918(vehicle, ped);
@@ -5661,7 +5661,7 @@ s32 CmdCreateRandomCharAsPassenger(u8* script) {
         FUN_003e8930(vehicle, ped, (u8)seat);
     }
     FUN_002195d8(ped, vehicle);
-    FUN_00219cb8(ped, 1);
+    SetInVehicle(ped, 1);
     SetPedState(ped, CPed::PED_DRIVING);
     FUN_0030aac8(ped, vehicle, 0);
     FUN_00412088(ped);
@@ -5843,7 +5843,7 @@ s32 CommandSetCharFrozen(u8* script) {
         if (entityFlags & kEntityFlagFrozen) {
             ped->m_nFlags = entityFlags & ~kEntityFlagFrozen;
             if ((entityFlags & kEntityFlagStatic) == 0) {
-                FUN_00347c28(ped);
+                CPhysical_AddToMovingList(ped);
             }
         }
     } else {

@@ -151,12 +151,12 @@ s32 CWorld_FindObjectsKindaColliding(const CVectorPad* pos, f32 radius, s32 chec
                                      s16* nCollidingEntities, s32 maxEntities, CEntity** entities,
                                      s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195380");
 void FUN_00356288(f32, f32, f32, s32);
-void FUN_00347c28(s32 ent);
+void CPhysical_AddToMovingList(s32 ent) __asm__("FUN_00347c28");
 void* FUN_003a63a0(u32 size);
 CDummyObject* FUN_00102ba8(void* mem, CObject* obj);
 void UpdateRwFrame(s32 ent) __asm__("FUN_003c3208");
 void FUN_00195380(f32, const CVector*, s32, s16*, s16, void*, s32, s32, s32, s32, s32);
-CSector* FUN_00472698(s32 x, s32 y);
+CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
 s32 FUN_003c4170(f32 radius, s32 ent, void* pos);
 s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB,
                                 CColPoint* colPoints, CColPoint* linePoints, f32* lineDists) __asm__("FUN_002b8ed0");
@@ -757,7 +757,7 @@ s32 CPopulation_TestSafeForRealObject(CDummyObject* dummy) {
 
     for (s32 y = y1; y <= y2; y++) {
         for (s32 x = x1; x <= x2; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             for (CPtrNodeDoubleLink* node = sector->m_vehicles.m_pNode; node != NULL; node = node->pPrev) {
                 CEntity* ent = static_cast<CEntity*>(node->pItem);
                 if (ent->m_nScanCode != D_00486468 && ent->GetIsTouching(center, radius)) {

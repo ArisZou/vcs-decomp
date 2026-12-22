@@ -53,7 +53,7 @@ extern "C" {
 
     s32 FUN_0010d458(void* pos);
     void* FUN_001566e0(void* clump);
-    void FUN_00174a90(void* ped, s32 soundId);
+    void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     void FUN_00175338(void* out, void* in, s32 count, void* mat);
     void FUN_001786b8(f32 speed, void* clump, s32 animId);
     void* FUN_001787e8(void* clump, s32 animId);
@@ -67,9 +67,9 @@ extern "C" {
     s32 CWorld_GetIsLineOfSightClear(void* p1, void* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* hitEnt, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_001908c0");
     s32 CWorld_ProcessVerticalLine(f32 z, void* p2, void* colPoint, void* hitEnt, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001921a0");
-    void FUN_00194858(f32 radius, void* pos, s32 a, s16* count, s32 max, void* out, s32 b, s32 c, s32 d);
+    void CWorld_FindObjectsInRange(f32 radius, void* pos, s32 a, s16* count, s32 max, void* out, s32 b, s32 c, s32 d) __asm__("FUN_00194858");
     s32 CWorld_TestSphereAgainstWorld(f32 radius, void* pos, void* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00197908");
-    void* FUN_0019b478(void* clump);
+    void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     void FUN_001a7c50(const char* name, s32* modelIdx);
     void FUN_001b9400(void* msg);
     void FUN_001d0198(void* ped, s32 a, s32 b);
@@ -155,7 +155,7 @@ extern "C" {
     void* FUN_00219438(void* ped);
     void FUN_002195d8(void* ped, void* veh);
     void FUN_00219688(void* ped, void* veh);
-    void FUN_00219cb8(void* ped, s32 inCar);
+    void SetInVehicle(void* ped, s32 inCar) __asm__("FUN_00219cb8");
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void FUN_00219f08(void* ped, s32 state);
     s32 FUN_0021a000(CPed* ped);
@@ -596,7 +596,7 @@ void CPed::Flee() {
         m_fleeTimer = CTimer::GetTimeInMilliseconds() + 5000;
     }
     if (bMakeFleeScream && ((m_nRandomSeed + CTimer::GetFrameCounter()) & 7) == 0) {
-        Say(0x77);
+        CPed_Say(0x77);
         bMakeFleeScream = false;
     }
     u32 desiredDir = 9;
@@ -832,7 +832,7 @@ void CPed::WanderPath() {
             if (FUN_00218e48(this, 0) != 0) {
                 FUN_002186b0(this, NULL);
                 SetWaitState(8, NULL, 0, 0);
-                Say(0x97);
+                CPed_Say(0x97);
             } else if (FUN_00218db0(this) != 0) {
                 SetWaitState(1, NULL, 0, 0);
             } else if (FUN_00218d48(this) != 0) {
@@ -1702,7 +1702,7 @@ void CPed::SetEvasiveStep(CPhysical* reason, u8 animType) {
     }
 
     if (animType == 0) {
-        Say(0x8D);
+        CPed_Say(0x8D);
     }
     m_fRotationCur = CGeneral::LimitRadianAngle(angle);
     ClearAimFlag();
@@ -1766,7 +1766,7 @@ void CPed::SetEvasiveDive(CPhysical* reason, s8 flag) {
         if ((CGeneral::GetRandomNumber() & 1) != 0) {
             targetRot -= PI;
         }
-        Say(0x8D);
+        CPed_Say(0x8D);
     } else if (reason != NULL) {
         targetRot = CVectorAtan2(-reason->m_vecFrictionMoveSpeed.x,
                                  reason->m_vecFrictionMoveSpeed.y);
@@ -1909,7 +1909,7 @@ CAnimBlendAssociation* CPed::SetDie(f32 blend, f32 speed, s32 animId, s32 group)
                 DMAudio_PlayOneShot(1.0f, 1.0f, DMAudio, m_audioEntityId, 0xCD);
             }
         }
-        Say(0x67);
+        CPed_Say(0x67);
     }
 
     FUN_002186e8(this, 0);
@@ -1971,7 +1971,7 @@ CAnimBlendAssociation* CPed::SetDie(f32 blend, f32 speed, s32 animId, s32 group)
 
     SetPedState(0x39);
     if (!FUN_0020a398(reinterpret_cast<u8*>(assoc))) {
-        Say(0x66);
+        CPed_Say(0x66);
     }
     if (m_nLastPedState == 0x3D || m_nLastPedState == 0x3B) {
         QuitEnteringCar();
@@ -2115,11 +2115,11 @@ void CPed::Chat() {
             CAnimBlendAssociation* assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0xe);
             CAnimBlendAssociation_SetCurrentTime(RandFloat01() * 3.0f, assoc);
             m_nPedFlags0 |= 0x800ULL;
-            Say(0x9c);
+            CPed_Say(0x9c);
         }
     } else {
         if (static_cast<u16>(CGeneral::GetRandomNumber()) > 0x1ff) {
-            Say(0x9c);
+            CPed_Say(0x9c);
             goto check_timer;
         }
         CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0xe);
@@ -2884,7 +2884,7 @@ void CPed::LookForSexyPeds() {
         }
         FUN_001f0d68(this, nearPed, 0, 0, 0);
         m_lookTimer = m_snTimeInMilliseconds + 4000;
-        Say(0x99);
+        CPed_Say(0x99);
         return;
     }
     m_lookTimer = m_snTimeInMilliseconds + 10000;
@@ -2903,7 +2903,7 @@ void CPed::LookForSexyCars() {
     CVectorPad pos = m_matrix.pos;
     s16 numVehicles;
     CEntity* vehicles[8];
-    FUN_00194858(10.0f, &pos, 1, &numVehicles, 6, vehicles, 0, 1, 0);
+    CWorld_FindObjectsInRange(10.0f, &pos, 1, &numVehicles, 6, vehicles, 0, 1, 0);
 
     s32 bestIndex = 0;
     u32 bestValue = 0;
@@ -3617,7 +3617,7 @@ void CPed::Wait() {
                             ClearNextPathNode(this);
                         }
                         SetMoveState(PEDMOVE_RUN);
-                        Say(0x8E);
+                        CPed_Say(0x8E);
                     } else if (FUN_002cea70(&m_Weapons[m_nActiveWeaponSlot], fear, partner) == 0) {
                         if ((((s32)partner->m_nField79C
                               >> ((m_nPedType - 7U) & 0x1F)) ^ 1U) & 1) {
@@ -3689,7 +3689,7 @@ void CPed::Wait() {
                     SetFlee(m_pThreatEx, 10000);
                     m_pThreatEx = NULL;
                     m_nPedFlags &= ~0x80000ULL;
-                    Say(0x77);
+                    CPed_Say(0x77);
                 }
             }
             break;
@@ -3941,12 +3941,12 @@ void CPed::Solicit() {
         } else {
             SetVehicleAnim(NULL);
             SetLeader(car->m_pDriver);
-            Say(0x93);
+            CPed_Say(0x93);
         }
         return;
     }
     FUN_003095d8(&doorPos, car, m_vehDoor, this, 0.0f);
-    Say(0x93);
+    CPed_Say(0x93);
     if (static_cast<CVehicle*>(FindPlayerVehicle(this)) == car) {
         static_cast<CPed*>(FindPlayerPed())->Say(0x93);
     }
@@ -4507,7 +4507,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
         ped->AddAnimation(ped->m_pRwObject, 0, 0x89);
     }
     if ((ped->m_nPedFlags2 & 0x3000ULL) != 0) {
-        void* hier = FUN_0019b478(ped->m_pRwObject);
+        void* hier = GetAnimHierarchyFromSkinClump(ped->m_pRwObject);
         s32 bIdx = FUN_0024e880(hier, ped->m_pFrames[9]->m_nBoneId);
         u8* mats = FUN_0024e878(hier);
         bonePos.x = 0.0f; bonePos.y = 0.0f; bonePos.z = 0.0f;
@@ -4519,7 +4519,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
                      right.x * 0.14f, right.y * 0.14f,
                      4.0f, 1.0f, 1, D_00489190, &bonePos, 0xff, 0xff, 0, 0, 3000);
 
-        hier = FUN_0019b478(ped->m_pRwObject);
+        hier = GetAnimHierarchyFromSkinClump(ped->m_pRwObject);
         bIdx = FUN_0024e880(hier, ped->m_pFrames[10]->m_nBoneId);
         mats = FUN_0024e878(hier);
         bonePos.x = 0.0f; bonePos.y = 0.0f; bonePos.z = 0.0f;
@@ -5261,7 +5261,7 @@ void FUN_00215188(void) {
 #ifdef NON_MATCHING
 void CPed::MoveToNearestPathNode() {
     CVectorPad pos = m_matrix.pos;
-    s32 nodeIdx = FUN_00268880(999999.9f, gThePaths, &pos, 1, 1, 0, 0, 0, 0);
+    s32 nodeIdx = FindNodeClosestToCoors(999999.9f, gThePaths, &pos, 1, 1, 0, 0, 0, 0);
     if (nodeIdx < 0) {
         return;
     }

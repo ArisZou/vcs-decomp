@@ -974,7 +974,7 @@ u32 FUN_00130280(f32 x, f32 y, f32 z) {
     }
     for (s32 sy = startY; sy <= endY; sy++) {
         for (s32 sx = startX; sx <= endX; sx++) {
-            u8* sector = (u8*)FUN_00472698(sx, sy);
+            u8* sector = (u8*)CWorld_GetSector(sx, sy);
             FUN_001304f0(x, y, z, (CPtrNodeDoubleLink**)(sector + 0x0C), &dist, &entity);
             FUN_001304f0(x, y, z, (CPtrNodeDoubleLink**)(sector + 0x30), &dist, &entity);
         }

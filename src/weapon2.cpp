@@ -139,7 +139,7 @@ extern "C" {
     void FUN_0010a148(void*, s32);
     s32 FUN_0010d458(void*);
     void FUN_001156a8(s32, s32);
-    void FUN_00174a90(s32, s32);
+    void CPed_Say(s32, s32) __asm__("FUN_00174a90");
     s32 FUN_00174fe0(s32);
     s32 FUN_00175000(s32);
     s32 FUN_00175050(void);
@@ -151,7 +151,7 @@ extern "C" {
     void FUN_0018f450(s32, s32, s32);
     void CWorld_Remove(s32, s32) __asm__("FUN_0018fa50");
     void CWorld_ProcessVerticalLine(u32, s32, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
-    void FUN_00194858(f32, void*, s32, s16*, s32, s32*, s32, s32, s32);
+    void CWorld_FindObjectsInRange(f32, void*, s32, s16*, s32, s32*, s32, s32, s32) __asm__("FUN_00194858");
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void FUN_00199a20(void);
     s32 FUN_001a7e08(s32);
@@ -3026,7 +3026,7 @@ s32 SelectAutoAimTarget(AutoAimTargetEntity* ped) {
             D_00486F78 = 1;
             FUN_001d0198((s32)ped, (s32)target, 1);
             if ((target->m_nFlags & 0xE) == 6 && (target->m_nFlags2 & 0x10000000000ULL) == 0) {
-                FUN_00174a90((s32)ped, 0x74);
+                CPed_Say((s32)ped, 0x74);
             }
             return 1;
         }
@@ -4350,7 +4350,7 @@ void CCivilianPed::ProcessControl() {
                                         0.0f);
                     DMAudio_PlayOneShot(0, 0x3F800000, DMAudio, veh->m_audioEntityId, 0x17);
                     veh->m_pDriver->Say(0x7F);
-                    Say(0x7F);
+                    CPed_Say(0x7F);
                     if (player.m_nMoney < 10 || player.m_nSexFrequency < 251) {
                         bWanderPathAfterExitingCar = true;
                         player.m_pHooker = NULL;
@@ -4576,7 +4576,7 @@ void CCivilianPed::LookForInterestingNodes() {
 
     for (s32 sectorY = minY; sectorY <= maxY; sectorY++) {
         for (s32 sectorX = minX; sectorX <= maxX; sectorX++) {
-            CAttractorSector* sector = reinterpret_cast<CAttractorSector*>(FUN_00472698(sectorX, sectorY));
+            CAttractorSector* sector = reinterpret_cast<CAttractorSector*>(CWorld_GetSector(sectorX, sectorY));
             for (s32 listIdx = 0; listIdx < 2; listIdx++) {
                 CAttractorSectorNode* node = (listIdx == 0) ? sector->m_pBuildings : sector->m_pObjects;
                 while (node != NULL) {
@@ -4679,7 +4679,7 @@ void CCivilianPed::LookForDesiredCar() {
 
     for (s32 sectorY = minY; sectorY <= maxY; sectorY++) {
         for (s32 sectorX = minX; sectorX <= maxX; sectorX++) {
-            CAttractorSector* sector = reinterpret_cast<CAttractorSector*>(FUN_00472698(sectorX, sectorY));
+            CAttractorSector* sector = reinterpret_cast<CAttractorSector*>(CWorld_GetSector(sectorX, sectorY));
             CAttractorSectorNode* node = sector->m_pVehicles;
             while (node != NULL) {
                 CCivDesiredCarVehicle* vehicle = reinterpret_cast<CCivDesiredCarVehicle*>(node->m_pEntity);
@@ -5062,7 +5062,7 @@ void ProcessClearVehiclesInArea(const CClearVehiclesInAreaCmd* cmd) {
     }
     s32 entities[16];
     s16 numEntities;
-    FUN_00194858(radius, &pos, 1, &numEntities, 16, entities, 0, 1, 0);
+    CWorld_FindObjectsInRange(radius, &pos, 1, &numEntities, 16, entities, 0, 1, 0);
     for (s32 i = 0; i < numEntities; i++) {
         CEntity* entity = reinterpret_cast<CEntity*>(entities[i]);
         if ((entity->m_nFlags & 0xE) == 4 &&
@@ -5140,7 +5140,7 @@ s32 LuaIsAreaClear(void* luaState) {
     s16 count = 0;
     s32 isClear = 1;
 
-    FUN_00194858(radius, &pos, 1, &count, 0x20, entities, 0, 1, 0);
+    CWorld_FindObjectsInRange(radius, &pos, 1, &count, 0x20, entities, 0, 1, 0);
     for (s32 i = 0; i < count; i++) {
         SAreaCheckEntity* entity = reinterpret_cast<SAreaCheckEntity*>(entities[i]);
         u64 flags = entity->m_nFlags;
@@ -5149,7 +5149,7 @@ s32 LuaIsAreaClear(void* luaState) {
         }
     }
 
-    FUN_00194858(radius, &pos, 1, &count, 0x20, entities, 0, 0, 1);
+    CWorld_FindObjectsInRange(radius, &pos, 1, &count, 0x20, entities, 0, 0, 1);
     for (s32 i = 0; i < count; i++) {
         if (FUN_003c44a8(entities[i]) != 0 && entities[i] != 0) {
             SAreaCheckEntity* entity = reinterpret_cast<SAreaCheckEntity*>(entities[i]);

@@ -228,7 +228,7 @@ extern "C" {
     extern s32 D_00488EB4;
     extern s16 D_006F4CC0;
     extern f32 D_00486F80;
-    extern f32 D_004CD300;
+    extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
     extern u8 func_00474108[];
 
     s32 FUN_00286500(void* pad);
@@ -276,7 +276,7 @@ extern "C" {
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_003bc778(void* ped);
-    void FUN_00194858(f32 r, const CVectorPad* pos, s32 a, s16* outCount, s32 max, CEntity** outArr, s32 b, s32 c, s32 d);
+    void CWorld_FindObjectsInRange(f32 r, const CVectorPad* pos, s32 a, s16* outCount, s32 max, CEntity** outArr, s32 b, s32 c, s32 d) __asm__("FUN_00194858");
     void FUN_00433378(void* veh);
     extern s32 D_00489F8C;
 
@@ -292,7 +292,7 @@ extern "C" {
     s32 FUN_002b4598(u16 modelId);
     s32 FUN_003ea040(void* veh);
     void SetPedObjective(void* ped, s32 eventId, void* src) __asm__("FUN_003bb670");
-    void FUN_00174a90(void* ped, s32 soundId);
+    void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
     extern u8* ms_pObjectPool __asm__("D_00487AA4");
     extern u8 D_00486F90[];
 
@@ -2635,7 +2635,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                     if (FUN_00286180(pad) != 0) {
                         m_bAttackButtonHeld = true;
                     } else if (!m_bAttackButtonHeld) {
-                        m_fAttackButtonCounter += D_004CD300;
+                        m_fAttackButtonCounter += ms_fTimeStepNonClipped;
                     }
                 } else {
                     m_fAttackButtonCounter = 0.0f;
@@ -3307,7 +3307,7 @@ void CPlayerPed::KeepAreaAroundPlayerClear() {
     CVectorPad pos = m_matrix.pos;
     s16 foundCount = 0;
     CEntity* entities[8];
-    FUN_00194858(15.0f, &pos, 1, &foundCount, 6, entities, 0, 1, 0);
+    CWorld_FindObjectsInRange(15.0f, &pos, 1, &foundCount, 6, entities, 0, 1, 0);
     for (s32 i = 0; i < static_cast<s32>(foundCount); i++) {
         CVehicle* veh = static_cast<CVehicle*>(entities[i]);
         if (veh->m_nVehicleCreatedBy != 2 &&
@@ -3440,7 +3440,7 @@ void CPlayerPed::FindNewAttackPoints() {
     CVectorPad pos = m_matrix.pos;
     s16 foundCount = 0;
     CEntity* entities[8];
-    FUN_00194858(18.0f, &pos, 1, &foundCount, 6, entities, 1, 0, 0);
+    CWorld_FindObjectsInRange(18.0f, &pos, 1, &foundCount, 6, entities, 1, 0, 0);
     const u16* models = reinterpret_cast<const u16*>(D_0048A040);
     for (s32 i = 0; i < static_cast<s32>(foundCount); i++) {
         CEntity* ent = entities[i];
@@ -3678,7 +3678,7 @@ void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
                 nearPed->m_objective == 0) {
                 SetPedObjective(nearPed, 0x33, this);
                 nearPed->m_objectiveTimer = CTimer::m_snTimeInMilliseconds + 10000;
-                FUN_00174a90(nearPed, 0x93);
+                CPed_Say(nearPed, 0x93);
             }
         } else if (FUN_002b4598(modelIndex) != 0 && IsPedInVehicle() != 0 &&
                    m_pMyVehicle != NULL && FUN_003ea040(m_pMyVehicle) != 0) {

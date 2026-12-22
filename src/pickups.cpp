@@ -236,7 +236,7 @@ extern "C" {
     void CPed_GiveWeapon(void* ped, s32 weaponType, s32 ammo, s32 arg4) __asm__("FUN_001ffe90");
     u8 FUN_00200148(void* ped, s32 weaponType);
     void FormatString(void* dst, void* fmt, ...) __asm__("FUN_0045f378");
-    void FUN_00174a90(void* ped, s32 arg);
+    void CPed_Say(void* ped, s32 arg) __asm__("FUN_00174a90");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_0040e1d0(f32, f32, f32, f32, s32, CVectorPad*, CVectorPad*, s32, s32);
     s32 FUN_0039fc48(CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 arg5);
@@ -947,7 +947,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
             pickup->m_eType = 0;
             pickup->m_bRemoved = 1;
             PlayFrontEndSound(DMAudio, 0x55, 0);
-            FUN_00174a90(ped, 0x79);
+            CPed_Say(ped, 0x79);
             return 1;
         }
         case 14: {

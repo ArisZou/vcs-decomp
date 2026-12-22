@@ -18,7 +18,7 @@ extern "C" {
     void  FUN_003a5b40(void);
     s32   FUN_003a5830(const char* name);
     void  FUN_003a5ad8(s32 slot);
-    void* FUN_00346c80(const char* name, const char* mask);
+    void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
     void  FUN_003a5b68(void);
 
     void  FUN_001a97e8(void);
@@ -62,7 +62,7 @@ void FUN_001a9878(u8* self) {
     FUN_003a5ad8(FUN_003a5830(*(const char**)(self + 0x190)));
     for (s32 i = 0; i < 9; i++) {
         const char* s = *(const char**)(self + 0x100 + i * 0x10);
-        *(void**)(self + 0xdc + i * 4) = FUN_00346c80(s, s);
+        *(void**)(self + 0xdc + i * 4) = RwTextureRead(s, s);
     }
     FUN_003a5b68();
 }

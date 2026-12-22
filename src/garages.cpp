@@ -299,7 +299,7 @@ extern "C" {
     f32 PowF(f32 a, f32 b) __asm__("FUN_0044aa28");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
-    CSector* FUN_00472698(s32 x, s32 y);
+    CSector* CWorld_GetSector(s32 x, s32 y) __asm__("FUN_00472698");
     u8 FUN_00472e20(CPool* pool, void* ent);
     s32 FUN_00478928(CPool* pool, void* ent);
     s32 FUN_004789c0(CPool* pool);
@@ -2315,7 +2315,7 @@ void CGarage_FindDoorsEntities(CGarage* garage) {
 
     for (s32 y = yMin; y <= yMax; y++) {
         for (s32 x = xMin; x <= xMax; x++) {
-            CSector* sector = FUN_00472698(x, y);
+            CSector* sector = CWorld_GetSector(x, y);
             CGarage_FindDoorsEntitiesSectorList(garage, &sector->m_objects, false);
             CGarage_FindDoorsEntitiesSectorList(garage, &sector->m_objectsOverlap, false);
             CGarage_FindDoorsEntitiesSectorList(garage, &sector->m_dummies, true);

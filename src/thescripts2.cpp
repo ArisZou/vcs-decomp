@@ -158,7 +158,7 @@ extern "C" {
     void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
     s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
-    void FUN_00194858(f32, void*, s32, s16*, s32, void*, s32, s32, s32);
+    void CWorld_FindObjectsInRange(f32, void*, s32, s16*, s32, void*, s32, s32, s32) __asm__("FUN_00194858");
     void FUN_00195380(f32, void*, s32, s16*, s32, void*, s32, s32, s32);
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void FUN_00196940(void*);
@@ -283,7 +283,7 @@ extern "C" {
     void* CObjectPool_GetAt(CPool*, s32) __asm__("FUN_00471818");
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00472688(f32, f32, f32, void*);
-    void* FUN_00472698(s32, s32);
+    void* CWorld_GetSector(s32, s32) __asm__("FUN_00472698");
     s32 FUN_00478980(CPool*, void*);
     s32 FUN_004789a0(CPool*, void*);
     s32 FUN_004789c0(CPool*, void*);
@@ -1699,7 +1699,7 @@ s32 FUN_0025a930(f32 x, f32 y, f32 z, f32 radius, s32 unk) {
     pos[0] = x;
     pos[1] = y;
     pos[2] = z;
-    FUN_00194858(radius, pos, 1, &count, 64, entities, 0, 1, 1);
+    CWorld_FindObjectsInRange(radius, pos, 1, &count, 64, entities, 0, 1, 1);
     for (u32 i = 0; i < (u16)count; i++) {
         u8* ent = (u8*)entities[i];
         u64 type = (*(u64*)(ent + 0x48) >> 1) & 7;
@@ -3046,7 +3046,7 @@ void FUN_0025eab8(void) {
     u16* m = (u16*)D_0048A040;
     for (s16 y = 0; y < 50; y++) {
         for (s16 x = 0; x < 50; x++) {
-            s32** nodePtr = (s32**)FUN_00472698(x, y);
+            s32** nodePtr = (s32**)CWorld_GetSector(x, y);
             for (s32* node = *nodePtr; node != NULL; node = (s32*)node[2]) {
                 u8* obj = (u8*)node[0];
                 u32 model = (u32)*(s16*)(obj + 0x56);
@@ -3281,8 +3281,8 @@ void FUN_0025f570(u8* crane) {
                 if (maxY < 0) maxY = 0; if (maxY > 49) maxY = 49;
                 for (u32 x = (u32)minX; x <= (u32)maxX; x++) {
                     for (u32 y = (u32)minY; y <= (u32)maxY; y++) {
-                        FUN_00260610(crane, (s32*)((u8*)FUN_00472698(x, y) + 0x1C));
-                        FUN_00260610(crane, (s32*)((u8*)FUN_00472698(x, y) + 0x20));
+                        FUN_00260610(crane, (s32*)((u8*)CWorld_GetSector(x, y) + 0x1C));
+                        FUN_00260610(crane, (s32*)((u8*)CWorld_GetSector(x, y) + 0x20));
                     }
                 }
             }
