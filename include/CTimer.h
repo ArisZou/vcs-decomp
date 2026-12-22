@@ -25,6 +25,8 @@ public:
     static void Update(void) __asm__("FUN_002f4960");
     static void Suspend(void) __asm__("FUN_002f4ca8");
     static void Resume(void) __asm__("FUN_002f4cc0");
+    static u32 GetCyclesPerMillisecond(void) __asm__("FUN_002f4cf0");
+    static bool GetIsSlowMotionActive(void) __asm__("FUN_002f4d00");
     static void Stop(void) __asm__("FUN_002f4d30");
     static f32 GetCurrentTimeInSeconds(void) __asm__("FUN_002f4de8");
 

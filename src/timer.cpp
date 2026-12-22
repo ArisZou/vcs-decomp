@@ -206,17 +206,35 @@ void FUN_002f4cc0(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+u32 CTimer::GetCyclesPerMillisecond(void) {
+    return 0x24000;
+}
+#else
 u32 FUN_002f4cf0(void) {
     return 0x24000;
 }
+#endif
 
+#ifdef NON_MATCHING
+bool CTimer::GetIsSlowMotionActive(void) {
+    return ms_fTimeScale < 1.0f;
+}
+#else
 bool FUN_002f4d00(void) {
     return D_004CD168 < 1.0f;
 }
+#endif
 
+#ifdef NON_MATCHING
+void CTimer::Stop(void) {
+    FUN_00451aa8(D_00488288);
+}
+#else
 void FUN_002f4d30(void) {
     FUN_00451aa8(D_00488288);
 }
+#endif
 
 void FUN_002f4d58(void) {
     D_004CD2AC = 1;
