@@ -6940,9 +6940,16 @@ void FUN_00277db0(s32 a0, s32 a1) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void MemCardResetCallback(void) __asm__("FUN_00277de0");
+void MemCardResetCallback(void) {
+    FUN_00277db0(1, 0xffff);
+}
+#else
 void FUN_00277de0(void) {
     FUN_00277db0(1, 0xffff);
 }
+#endif
 
 #ifdef NON_MATCHING
 void MemCardResetState(void) __asm__("FUN_00277e00");
@@ -6971,6 +6978,24 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277e00);
 #endif
 
+#ifdef NON_MATCHING
+struct MemCardOpResult {
+    s32 ok;
+    s32 state;
+    s32 err;
+};
+
+void MemCardFinishOperation(s32 ok, s32 err) __asm__("FUN_00277f08");
+void MemCardFinishOperation(s32 ok, s32 err) {
+    s32 state = D_00487730;
+    MemCardOpResult* results = reinterpret_cast<MemCardOpResult*>(D_00510EC0);
+    MemCardOpResult& entry = results[D_00487724];
+    entry.ok = ok;
+    entry.state = state;
+    entry.err = err;
+    FUN_00277e00();
+}
+#else
 void FUN_00277f08(s32 ok, s32 err) {
     s32 st = D_00487730;
     s32 off = D_00487724 * 0xc;
@@ -6979,6 +7004,7 @@ void FUN_00277f08(s32 ok, s32 err) {
     *(s32*)(D_00510EC0 + off + 8) = err;
     FUN_00277e00();
 }
+#endif
 
 #ifdef NON_MATCHING
 struct MemCardRequest {
@@ -7585,6 +7611,13 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00279170);
 #endif
 
+#ifdef NON_MATCHING
+void MemCardResetSaveProgress(void) __asm__("FUN_002791b0");
+void MemCardResetSaveProgress(void) {
+    FUN_00279170(1, 0xffff);
+}
+#else
 void FUN_002791b0(void) {
     FUN_00279170(1, 0xffff);
 }
+#endif
