@@ -5249,8 +5249,14 @@ void FUN_00215160(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void PedNoOp215188() __asm__("FUN_00215188");
+void PedNoOp215188() {
+}
+#else
 void FUN_00215188(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPed::MoveToNearestPathNode() {
@@ -5404,6 +5410,19 @@ CAnimBlendAssociation* CPed::BlendAnimation(f32 blendDelta, void* clump, s32 gro
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00215868);
 #endif
 
+#ifdef NON_MATCHING
+CAnimBlendAssociation* CPed::AddAnimation(void* clump, s32 groupId, s32 animId) {
+    s32 group = groupId;
+    s32 anim = animId;
+    FadeOutSwimIncompatibleAnims(clump);
+    TranslateAnim(clump, &group, &anim);
+    if (D_0048F048 == NULL) {
+        FUN_0046fe00();
+    }
+    return static_cast<CAnimBlendAssociation*>(
+        FUN_00224fd0(D_0048F048, clump, group, anim));
+}
+#else
 void* FUN_00215928(u8* ped, void* clump, s32 group, s32 animId) {
     s32 g = group;
     s32 a = animId;
@@ -5415,6 +5434,7 @@ void* FUN_00215928(u8* ped, void* clump, s32 group, s32 animId) {
     }
     return FUN_00224fd0(D_0048F048, clump, g, a);
 }
+#endif
 
 #ifdef NON_MATCHING
 void* FUN_002159a8(u8* ped, void* clump, s32 animId) {
