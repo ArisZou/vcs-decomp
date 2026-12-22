@@ -1820,6 +1820,21 @@ void FUN_0031f450(u8* hud, s32 val) {
 }
 #endif
 
+#ifdef NON_MATCHING
+}
+void CHud::SetHideRadar(s32 hide) {
+    m_bHideRadar = hide;
+}
+
+void CHud::SetClockTargetHour(u8 hour) {
+    m_nClockTargetHour = hour;
+}
+
+void CHud::SetClockTargetMinute(u8 minute) {
+    m_nClockTargetMinute = minute;
+}
+extern "C" {
+#else
 void FUN_0031f458(u8* hud, s32 val) {
     *(s32*)(hud + 0x2430) = val;
 }
@@ -1831,6 +1846,7 @@ void FUN_0031f460(u8* hud, u8 val) {
 void FUN_0031f468(u8* hud, u8 val) {
     hud[0x2C0E] = val;
 }
+#endif
 
 s32 FUN_0031f470(u8* hud) {
     return *(s32*)(hud + 0x2A98);

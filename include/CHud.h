@@ -147,6 +147,9 @@ public:
     void SetHudItemState(u8 item, s32 state) __asm__("FUN_0031f430");
     s32 GetUnk2C14() __asm__("FUN_0031f448");
     void SetUnk2C14(s32 val) __asm__("FUN_0031f450");
+    void SetHideRadar(s32 hide) __asm__("FUN_0031f458");
+    void SetClockTargetHour(u8 hour) __asm__("FUN_0031f460");
+    void SetClockTargetMinute(u8 minute) __asm__("FUN_0031f468");
 };
 
 #endif /* CHUD_H */
