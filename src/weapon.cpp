@@ -323,13 +323,21 @@ extern "C" {
     void FUN_002cf868(void* veh);
 #endif
     void CBoat_FireGun(CBoat* boat) __asm__("FUN_002cf908");
+#ifdef NON_MATCHING
+    void CWeapon_FireVehicleProjectile(CVehicle* vehicle) __asm__("FUN_002cfdf8");
+#else
     void FUN_002cfdf8(void* veh);
+#endif
     void FUN_002cfea8(void* ent, CVector* p1, CVector* p2);
     void CWeapon_BlowUpExplosiveThings(CEntity* thing) __asm__("FUN_002d00b8");
     void FUN_002d00b8(void* ent);
     s32 FUN_002d0320(CWeapon* weap);
     void FUN_002d0350(void** ent, void* mat, CVector* p1, CVector* p2);
+#ifdef NON_MATCHING
+    s32 CWeapon_CanUseSniperZoom(CPed* ped) __asm__("FUN_002d07f0");
+#else
     s32 FUN_002d07f0(void* ped);
+#endif
     s32 FUN_002d0870(void* p1, void* p2, void* colPoint, void* entity, s32 unk1, s32 unk2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 unk3, s32 ig, s32 rp);
     s32 CWeapon_ProcessLineOfSight(CVectorPad* p1, CVectorPad* p2, CColPoint* colPoint,
                                    CEntity** entity, s32 weaponType, CEntity* shooter,
@@ -4621,6 +4629,16 @@ void CBoat_FireGun(CBoat* boat) {
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cf908);
 #endif
 
+#ifdef NON_MATCHING
+void CWeapon_FireVehicleProjectile(CVehicle* vehicle) {
+    if (vehicle->m_pDriver != NULL) {
+        CWeapon weapon;
+        FUN_002c0ce8(&weapon, 15, 100);
+        CVectorPad pos = (vehicle->m_matrix.pos - vehicle->m_matrix.up) + vehicle->m_matrix.at;
+        CWeapon_FireProjectile(D_0048804C, &weapon, vehicle, &pos);
+    }
+}
+#else
 void FUN_002cfdf8(void* veh) {
     u8* v = (u8*)veh;
     if (*(void**)(v + 0x384) != NULL) {
@@ -4640,6 +4658,7 @@ void FUN_002cfdf8(void* veh) {
         CWeapon_FireProjectile(D_0048804C, &w, static_cast<CEntity*>(veh), reinterpret_cast<CVectorPad*>(&pos));
     }
 }
+#endif
 
 static inline f32 min_f(f32 a, f32 b) {
     f32 res;
@@ -4819,6 +4838,31 @@ void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002d0350);
 #endif
 
+#ifdef NON_MATCHING
+s32 CWeapon_CanUseSniperZoom(CPed* ped) {
+    if (ped == FindPlayerPed()) {
+        if (ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType == 25) {
+            CCamera* cam = reinterpret_cast<CCamera*>(D_006F44D0);
+            u8 activeCam = cam->ActiveCam;
+            CCam* curCam = reinterpret_cast<CCam*>(D_006F44D0 + (u32)activeCam * 0x270);
+            if (*reinterpret_cast<s32*>(reinterpret_cast<u8*>(curCam) + 0xF8) != 0 ||
+                *reinterpret_cast<s32*>(reinterpret_cast<u8*>(curCam) + 0xFC) != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+s32 CWeapon_ProcessLineOfSight(CVectorPad* p1, CVectorPad* p2, CColPoint* colPoint,
+                               CEntity** entity, s32 weaponType, CEntity* shooter,
+                               s32 b, s32 v, s32 p, s32 o, s32 d, s32 unk, s32 ig, s32 rp) {
+    (void)weaponType;
+    (void)shooter;
+    (void)unk;
+    return FUN_001908c0(p1, p2, colPoint, entity, b, v, p, o, d, 0, ig, 1, rp);
+}
+#else
 s32 FUN_002d07f0(void* ped) {
     if (ped == FUN_0024a430()) {
         u8* p = (u8*)ped;
@@ -4835,3 +4879,4 @@ s32 FUN_002d07f0(void* ped) {
 s32 FUN_002d0870(void* p1, void* p2, void* colPoint, void* entity, s32 unk1, s32 unk2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 unk3, s32 ig, s32 rp) {
     return FUN_001908c0(p1, p2, colPoint, entity, b, v, p, o, d, 0, ig, 1, rp);
 }
+#endif
