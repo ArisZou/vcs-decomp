@@ -74,6 +74,9 @@ extern "C" {
     void FerrisWheel_CreateCabins(void) __asm__("FUN_001763e0");
     void FerrisWheel_RemoveCabins(void) __asm__("FUN_00176680");
     void FerrisWheel_Start(void) __asm__("FUN_00176770");
+    void FerrisWheel_Stop(void) __asm__("FUN_00176798");
+    bool FerrisWheel_IsStopped(void) __asm__("FUN_001767a8");
+    CObject* FerrisWheel_GetCabin(s32 idx) __asm__("FUN_001767c0");
 #else
     void FUN_00175600(void);
     void FerrisWheel_Update(void) __asm__("FUN_00175620");
@@ -81,10 +84,10 @@ extern "C" {
     void FerrisWheel_CreateCabins(void) __asm__("FUN_001763e0");
     void FUN_00176680(void);
     void FUN_00176770(void);
-#endif
     void FUN_00176798(void);
     bool FUN_001767a8(void);
     CObject* FUN_001767c0(s32 idx);
+#endif
 }
 
 static inline void SetMatrixRotate(CMatrix* mat, f32 rx, f32 ry, f32 rz) {
@@ -449,14 +452,32 @@ void FUN_00176770(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void FerrisWheel_Stop(void) {
+    D_00486031 = 1;
+}
+#else
 void FUN_00176798(void) {
     D_00486031 = 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+bool FerrisWheel_IsStopped(void) {
+    return D_00486030 == 3;
+}
+#else
 bool FUN_001767a8(void) {
     return D_00486030 == 3;
 }
+#endif
 
+#ifdef NON_MATCHING
+CObject* FerrisWheel_GetCabin(s32 idx) {
+    return D_0072D258[idx];
+}
+#else
 CObject* FUN_001767c0(s32 idx) {
     return D_0072D258[idx];
 }
+#endif
