@@ -1439,7 +1439,10 @@ public:
     void RotatePlayerToTrackTarget(void) __asm__("FUN_0023a420");
     bool MovementDisabledBecauseOfTargeting(void) __asm__("FUN_0023a538");
     bool CanIKReachThisTarget(const CVector& target, CWeapon* weapon, bool zRotImportant) __asm__("FUN_0023a5a8");
+    void AddTargettableObject(s32 objectHandle) __asm__("FUN_0023a6d0");
     bool DoesTargetHaveToBeBroken(const CVector& target, CWeapon* weaponUsed) __asm__("FUN_0023a768");
+    void* GetActiveSubDataA(void) __asm__("func_0023A810");
+    void* GetActiveSubDataB(void) __asm__("func_0023A838");
     s32 UpdateSprintBreath(f32 amount, s32 restore) __asm__("FUN_0023a870");
     f32 ProcessSprintEnergy(s32 type) __asm__("FUN_0023a948");
     f32 GetSprintSpeedMultiplier(s32 type) __asm__("FUN_0023ab80");

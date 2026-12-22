@@ -4117,6 +4117,21 @@ bool CPlayerPed::CanIKReachThisTarget(const CVector& target, CWeapon* weapon, bo
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a5a8);
 #endif
 
+#ifdef NON_MATCHING
+void CPlayerPed::AddTargettableObject(s32 objectHandle) {
+    for (s32 i = 0; i < 4; i++) {
+        if (m_anTargettableObjects[i] == objectHandle) {
+            return;
+        }
+    }
+    for (s32 i = 0; i < 4; i++) {
+        if (FUN_00471818(CPools::ms_pObjectPool, m_anTargettableObjects[i]) == 0) {
+            m_anTargettableObjects[i] = objectHandle;
+            return;
+        }
+    }
+}
+#else
 extern "C" void FUN_0023a6d0(void* ped, s32 pedHandle) {
     s32* arr = (s32*)((u8*)ped + 0xC78);
     for (s32 i = 0; i < 4; i++) {
@@ -4129,6 +4144,7 @@ extern "C" void FUN_0023a6d0(void* ped, s32 pedHandle) {
         }
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -4147,6 +4163,21 @@ bool CPlayerPed::DoesTargetHaveToBeBroken(const CVector& target, CWeapon* weapon
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a768);
 #endif
 
+#ifdef NON_MATCHING
+void* CPlayerPed::GetActiveSubDataA(void) {
+    if (D_0048A630 != 0) {
+        return &m_sub7E0;
+    }
+    return m_pPlayerData->m_aSub04;
+}
+
+void* CPlayerPed::GetActiveSubDataB(void) {
+    if (D_0048A630 != 0) {
+        return &m_sub7E0;
+    }
+    return m_pPlayerData->m_aSub04;
+}
+#else
 extern "C" void* func_0023A810(void* ped) {
     if (D_0048A630 != 0) {
         return (u8*)ped + 0x7E0;
@@ -4160,6 +4191,7 @@ extern "C" void* func_0023A838(void* ped) {
     }
     return *(u8**)((u8*)ped + 0xCEC) + 4;
 }
+#endif
 
 extern "C" void* FUN_0023a860(void* ped) {
     return *(u8**)((u8*)ped + 0xCEC) + 0x9C;
