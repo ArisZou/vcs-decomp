@@ -2167,9 +2167,16 @@ extern "C" void InitPowerUpSoundSlots(s32 enable, s32 targetId) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c230);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void ResetPowerUpSlots(void) __asm__("FUN_0030c298");
+extern "C" void ResetPowerUpSlots(void) {
+    FUN_0030c230(1, 0xffff);
+}
+#else
 extern "C" void FUN_0030c298(void) {
     FUN_0030c230(1, 0xffff);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -2182,15 +2189,33 @@ extern "C" void FUN_0030c2b8(u32, u32, PowerUpCommand*);
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c2b8);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void FUN_0030c2e8(u8 value, PowerUpCommand* cmd);
+extern "C" void WritePowerUpU8(u8 value, PowerUpCommand* cmd) __asm__("FUN_0030c2e8");
+extern "C" void WritePowerUpU8(u8 value, PowerUpCommand* cmd) {
+    u8 byte = value;
+    FUN_0030c2b8(reinterpret_cast<u32>(&byte), 1, cmd);
+}
+#else
 extern "C" void FUN_0030c2e8(u8 a, PowerUpCommand* cmd) {
     u8 v = a;
     FUN_0030c2b8((u32)&v, 1, cmd);
 }
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void FUN_0030c310(u32 value, PowerUpCommand* cmd);
+extern "C" void WritePowerUpU32(u32 value, PowerUpCommand* cmd) __asm__("FUN_0030c310");
+extern "C" void WritePowerUpU32(u32 value, PowerUpCommand* cmd) {
+    u32 word = value;
+    FUN_0030c2b8(reinterpret_cast<u32>(&word), 4, cmd);
+}
+#else
 extern "C" void FUN_0030c310(u32 a, PowerUpCommand* cmd) {
     u32 v = a;
     FUN_0030c2b8((u32)&v, 4, cmd);
 }
+#endif
 
 extern "C" void FUN_0030c338(u32 a, PowerUpCommand* cmd) {
     u32 v = a;
