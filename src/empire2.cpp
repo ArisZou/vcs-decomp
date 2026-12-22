@@ -1541,7 +1541,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e62e8);
 #ifdef NON_MATCHING
 void DestroyEmpireAircraft(CEmpireAircraft* aircraft, s32 flags) __asm__("FUN_002e6460");
 void DestroyEmpireAircraft(CEmpireAircraft* aircraft, s32 flags) {
-    *(void**)((u8*)aircraft + 0x5C) = D_00490968;
+    aircraft->m_vtable = D_00490968;
     FUN_001344d0(aircraft, 0);
     if (flags & 1) {
         FUN_003e6910(aircraft);
@@ -2802,6 +2802,16 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ea400);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002EA6A0);
 
+#ifdef NON_MATCHING
+void UpdateAllEmpireAircraft(void) __asm__("FUN_002ea6a8");
+void UpdateAllEmpireAircraft(void) {
+    for (s32 i = 0; i < 4; i++) {
+        if (D_00742AA0[i] != NULL) {
+            FUN_002ea050(D_00742AA0[i]);
+        }
+    }
+}
+#else
 extern "C" void FUN_002ea6a8(void) {
     for (s32 i = 0; i < 4; i++) {
         if (D_00742AA0[i] != NULL) {
@@ -2810,6 +2820,7 @@ extern "C" void FUN_002ea6a8(void) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -3260,9 +3271,16 @@ s32 CheckBulletHitEmpireAircraft(const CVectorPad* p1, const CVectorPad* p2,
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eb720);
 #endif
 
+#ifdef NON_MATCHING
+bool IsEmpireAircraftBonnetMissing(CAutomobile* vehicle) __asm__("FUN_002eb9b0");
+bool IsEmpireAircraftBonnetMissing(CAutomobile* vehicle) {
+    return (u8)FUN_003f4818(&vehicle->m_damageManager) == DOOR_STATUS_MISSING;
+}
+#else
 extern "C" bool FUN_002eb9b0(u8* self) {
     return (u8)FUN_003f4818(self + 0x3B0) == 3;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002EB9D8);
 
