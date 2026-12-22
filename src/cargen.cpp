@@ -5692,20 +5692,44 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df078);
 #endif
 
+#ifdef NON_MATCHING
+s64 ScriptCmd_LocateGroup(CRunningScript* script, s32 opcode) __asm__("FUN_003df1c8");
+s64 ScriptCmd_LocateGroup(CRunningScript* script, s32 opcode) {
+    FUN_00258ed0(script, opcode, &script->m_nIp);
+    return 0;
+}
+#else
 s64 FUN_003df1c8(void* self, s32 arg) {
     FUN_00258ed0(self, arg, (u8*)self + 0x10);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s64 ScriptCmd_LocateGroupChar(CRunningScript* script, s32 opcode) __asm__("FUN_003df1e8");
+s64 ScriptCmd_LocateGroupChar(CRunningScript* script, s32 opcode) {
+    FUN_002592b0(script, opcode, &script->m_nIp);
+    return 0;
+}
+#else
 s64 FUN_003df1e8(void* self, s32 arg) {
     FUN_002592b0(self, arg, (u8*)self + 0x10);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s64 ScriptCmd_LocateGroupCar(CRunningScript* script, s32 opcode) __asm__("FUN_003df208");
+s64 ScriptCmd_LocateGroupCar(CRunningScript* script, s32 opcode) {
+    FUN_002596e8(script, opcode, &script->m_nIp);
+    return 0;
+}
+#else
 s64 FUN_003df208(void* self, s32 arg) {
     FUN_002596e8(self, arg, (u8*)self + 0x10);
     return 0;
 }
+#endif
 
 s64 FUN_003df228(void* self, s32 arg) {
     FUN_00259af8(self, arg, (u8*)self + 0x10);
