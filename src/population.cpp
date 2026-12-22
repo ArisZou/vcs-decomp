@@ -208,8 +208,13 @@ f32 FUN_0044a648(f32 dx, f32 dy);
 void FUN_0020aab0(s32, s32, s32);
 void FUN_003a60c8(f32, s32);
 
+#ifdef NON_MATCHING
+void CPopulation_RegisterZoneGroup(const char* zoneName, s32 groupId) __asm__("FUN_002afb60");
+void* CPopulation_FindZoneInGroup(const CVector* pos, s32 groupId) __asm__("FUN_002afc20");
+#else
 void FUN_002afb60(const char* name, s32 group);
 void* FUN_002afc20(const CVector* pos, s32 group);
+#endif
 void CPopulation_Initialise(void) __asm__("FUN_002afce8");
 void CPopulation_Update(s32 addPeds) __asm__("FUN_002afe80");
 void CPopulation_GeneratePedsAtStartOfGame(void) __asm__("FUN_002b0070");
@@ -224,7 +229,11 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
 s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 modifier, s32) __asm__("FUN_002b2908");
 CPed* CPopulation_AddDeadPedInFrontOfCar(const CVector* pos, CVehicle* pCulprit) __asm__("FUN_002b3020");
 void CPopulation_RemovePed(s32 ped) __asm__("FUN_002b33a0");
+#ifdef NON_MATCHING
+s32 CPopulation_ChoosePolicePedOccupation(void) __asm__("FUN_002b3590");
+#else
 s32 FUN_002b3590(void);
+#endif
 s32 CPopulation_ChooseCivilianOccupation(s32 group) __asm__("FUN_002b35b0");
 s32 FUN_002b36c0(s32 group);
 void CPopulation_ChooseCivilianCoupleOccupations(s32 group, s32* man, s32* woman) __asm__("FUN_002b37c8");
@@ -249,6 +258,29 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
 void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 womanModel, const CVector& coors) __asm__("FUN_002b5990");
 }
 
+#ifdef NON_MATCHING
+void CPopulation_RegisterZoneGroup(const char* zoneName, s32 groupId) {
+    s32 zoneIdx = FUN_003675c0(D_00488C60, zoneName, 2);
+    while (zoneIdx >= 0) {
+        D_00741E40[D_00488010].group = static_cast<s16>(groupId);
+        D_00741E40[D_00488010].idx = static_cast<s16>(zoneIdx);
+        D_00488010++;
+        zoneIdx = FUN_00367710(D_00488C60, zoneName, 2);
+    }
+}
+
+void* CPopulation_FindZoneInGroup(const CVector* pos, s32 groupId) {
+    for (s32 i = 0; i < D_00488010; i++) {
+        if (D_00741E40[i].group == groupId) {
+            void* zone = FUN_00368218(D_00488C60, D_00741E40[i].idx);
+            if (FUN_00367528(D_00488C60, pos, zone) != 0) {
+                return zone;
+            }
+        }
+    }
+    return NULL;
+}
+#else
 void FUN_002afb60(const char* name, s32 group) {
     s32 idx = FUN_003675c0(D_00488C60, name, 2);
     while (idx >= 0) {
@@ -270,6 +302,7 @@ void* FUN_002afc20(const CVector* pos, s32 group) {
     }
     return NULL;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -299,11 +332,11 @@ void CPopulation_Initialise(void) {
     D_004CD328 = 0;
     FUN_0045cfb8(D_00741E40, 0, 0x60);
     D_00488010 = 0;
-    FUN_002afb60(D_004B21F8, 0);
-    FUN_002afb60(D_004B2200, 0);
-    FUN_002afb60(D_004B2208, 0);
-    FUN_002afb60(D_004B2210, 1);
-    FUN_002afb60(D_004B2218, 2);
+    CPopulation_RegisterZoneGroup(D_004B21F8, 0);
+    CPopulation_RegisterZoneGroup(D_004B2200, 0);
+    CPopulation_RegisterZoneGroup(D_004B2208, 0);
+    CPopulation_RegisterZoneGroup(D_004B2210, 1);
+    CPopulation_RegisterZoneGroup(D_004B2218, 2);
 }
 #else
 __asm__(".balign 8\n");
@@ -758,7 +791,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
     playerCentre.y = centrePtr[1];
     playerCentre.z = centrePtr[2];
 
-    void* inCarZone = FUN_002afc20(&playerCentre, 1);
+    void* inCarZone = CPopulation_FindZoneInGroup(&playerCentre, 1);
     CZoneInfo zoneInfo;
     FUN_00368260(D_00488C60, &playerCentre, &zoneInfo);
 
@@ -830,9 +863,9 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
     s32 gangIdx = 0;
     if (rnd1000 < zoneInfo.copPedDensity || spawnCop) {
         pedType = 6;
-        model = FUN_002b3590();
+        model = CPopulation_ChoosePolicePedOccupation();
     } else {
-        void* noGangZone = FUN_002afc20(&playerCentre, 2);
+        void* noGangZone = CPopulation_FindZoneInGroup(&playerCentre, 2);
         for (gangIdx = 0; gangIdx < 9; gangIdx++) {
             if (rnd1000 < zoneInfo.pedThreshold[gangIdx]) {
                 if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0 &&
@@ -874,7 +907,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         maxDist += FUN_004080b8() * 30.0f + 30.0f;
     }
 
-    s32 ignoreZones = (FUN_002afc20(&playerCentre, 0) != NULL || inCarZone != NULL) ? 1 : 0;
+    s32 ignoreZones = (CPopulation_FindZoneInGroup(&playerCentre, 0) != NULL || inCarZone != NULL) ? 1 : 0;
     CVector spawnPos;
     s32 node1, node2;
     u8 nodeFlags[4];
@@ -1315,10 +1348,17 @@ void CPopulation_RemovePed(s32 ped) {
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b33a0);
 #endif
 
+#ifdef NON_MATCHING
+s32 CPopulation_ChoosePolicePedOccupation(void) {
+    FUN_00408058();
+    return 0;
+}
+#else
 s32 FUN_002b3590(void) {
     FUN_00408058();
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
