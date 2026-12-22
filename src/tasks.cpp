@@ -1,5 +1,10 @@
 #include "common.h"
 #include <math.h>
+#include "CRGBA.h"
+#include "CRect.h"
+#include "CCamera.h"
+#include "CAutomobile.h"
+#include "FrontendMenu.h"
 
 static inline f32 fast_sqrtf(f32 x) {
     f32 r;
@@ -139,6 +144,7 @@ extern "C" {
     extern s32 D_004FE9A0;
     extern s32 D_004FF1B0;
     extern s32 D_004FF7D0;
+    extern s32 D_004FF858;
     extern s32 D_004FF868;
     extern s32 D_004FF880;
     extern s32 D_004FF8A0;
@@ -826,12 +832,20 @@ extern "C" {
 #else
     void FUN_0021c248(u64 _a0 = 0, u64 _a1 = 0);
 #endif
+#ifdef NON_MATCHING
+    void TaskSubsystemNoOpCallback4(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c258");
+#else
     void FUN_0021c258(u64 _a0 = 0, u64 _a1 = 0);
+#endif
     u64 SetTaskPendingFlag(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c260");
     void FlushTaskStreamingAndQueue(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c270");
     u64 RunTaskFlushAndDispatch(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c300");
     void ResetTaskStreamingQueues(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c3a8");
+#ifdef NON_MATCHING
+    void RunTaskWorldLevelDispatch(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c408");
+#else
     void FUN_0021c408(u64 param_1 = 0, u64 param_2 = 0);
+#endif
     u64 FlushTaskPoolsAndDispatch(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c468");
     u64 InitTaskMemoryAndCallbacks(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c5e8");
     u64 TryInitTaskMemoryAndCallbacks(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c928");
@@ -841,11 +855,19 @@ extern "C" {
     void FUN_0021cad0(s32 mode = 0);
     void InitTaskGraphicsAndBuffers(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021cb98");
     void FUN_0021cb98(u64 unused0 = 0, u64 unused1 = 0);
+#ifdef NON_MATCHING
+    void TaskSubsystemNoOpCallback5(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021cd18");
+#else
     void FUN_0021cd18(u64 _a0 = 0, u64 _a1 = 0);
+#endif
     u32 ClearAndFadeTaskCamera(u8 r1 = 0, u8 g1 = 0, u8 b1 = 0, u8 r2 = 0, u8 g2 = 0, u8 b2 = 0, s16 alpha = 0) __asm__("FUN_0021cd20");
     u32 FUN_0021cd20(u8 r1 = 0, u8 g1 = 0, u8 b1 = 0, u8 r2 = 0, u8 g2 = 0, u8 b2 = 0, s16 alpha = 0);
-    u32 SetupTaskCameraAndFade(u16 fadeR1 = 0, u16 fadeG1 = 0, u16 fadeB1 = 0, u16 fadeR2 = 0, u16 fadeG2 = 0, u16 fadeB2 = 0, u16 fadeAlpha = 0) __asm__("FUN_0021ce80");
+    u32 SetupTaskCameraAndFade(s16 fadeR1 = 0, s16 fadeG1 = 0, s16 fadeB1 = 0, s16 fadeR2 = 0, s16 fadeG2 = 0, s16 fadeB2 = 0, s16 fadeAlpha = 0) __asm__("FUN_0021ce80");
+#ifdef NON_MATCHING
+    void RenderTaskClouds(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021d048");
+#else
     void FUN_0021d048(u64 _a0 = 0, u64 _a1 = 0);
+#endif
     void RenderTaskFadeOverlay(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021d068");
     void RenderTaskLoadingScreen(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021d350");
     void FUN_0021d9e0(u64 _a0 = 0, u64 _a1 = 0);
@@ -4400,10 +4422,18 @@ extern "C" void FUN_0021c248(u64 _a0, u64 _a1)
 }
 #endif
 __asm__(".word 0\n.word 0\n");
+#ifdef NON_MATCHING
+void TaskSubsystemNoOpCallback4(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+}
+#else
 void FUN_0021c258(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u64 SetTaskPendingFlag(u64 unused0, u64 unused1) {
@@ -4465,6 +4495,16 @@ void ResetTaskStreamingQueues(u64 arg0, u64 arg1) {
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c3a8);
 #endif
+#ifdef NON_MATCHING
+void RunTaskWorldLevelDispatch(u64 arg0, u64 arg1)
+{
+  if (pWorldLevel == 0) {
+    FUN_00471458();
+  }
+  FUN_0023ce30(pWorldLevel);
+  FUN_002bc730(arg0, arg1);
+}
+#else
 void FUN_0021c408(u64 param_1, u64 param_2)
 {
   if (pWorldLevel == 0) {
@@ -4474,6 +4514,7 @@ void FUN_0021c408(u64 param_1, u64 param_2)
   FUN_002bc730(param_1,param_2);
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 struct TaskPoolHeader {
@@ -4600,7 +4641,7 @@ void ResetTaskSubsystemsAndTimers(u64 unused0, u64 unused1)
   FUN_00179268();
   TaskSubsystemNoOpCallback1();
   TaskSubsystemNoOpCallback2();
-  FUN_0021cd18();
+  TaskSubsystemNoOpCallback5();
   FUN_002836b0();
 
   TaskSubsystemState* state = (TaskSubsystemState*)GetPad(0);
@@ -4717,10 +4758,18 @@ void InitTaskGraphicsAndBuffers(u64 unused0, u64 unused1)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021cb98);
 #endif
+#ifdef NON_MATCHING
+void TaskSubsystemNoOpCallback5(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+}
+#else
 void FUN_0021cd18(u64 _a0, u64 _a1)
 {
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 struct TaskRgbaColor {
@@ -4765,7 +4814,7 @@ u32 ClearAndFadeTaskCamera(u8 r1, u8 g1, u8 b1, u8 r2, u8 g2, u8 b2, s16 alpha)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021cd20);
 #endif
 #ifdef NON_MATCHING
-u32 SetupTaskCameraAndFade(u16 fadeR1, u16 fadeG1, u16 fadeB1, u16 fadeR2, u16 fadeG2, u16 fadeB2, u16 fadeAlpha)
+u32 SetupTaskCameraAndFade(s16 fadeR1, s16 fadeG1, s16 fadeB1, s16 fadeR2, s16 fadeG2, s16 fadeB2, s16 fadeAlpha)
 {
   f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
   FUN_002653f0();
@@ -4776,20 +4825,20 @@ u32 SetupTaskCameraAndFade(u16 fadeR1, u16 fadeG1, u16 fadeB1, u16 fadeR2, u16 f
   }
 
   bool useSpecialClear = false;
-  s16 camMode = *(s16 *)(&TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
-  if (camMode == 0x10 && FindPlayerVehicle() != 0) {
-    s32 vehicle = FindPlayerVehicle();
-    s32 vehicleType = *(s32 *)(vehicle + 0x354);
+  s16 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+  if (camMode == CCam::MODE_1STPERSON && FindPlayerVehicle() != 0) {
+    CVehicle* playerVehicle = reinterpret_cast<CVehicle*>(FindPlayerVehicle());
+    s32 vehicleType = playerVehicle->m_vehType;
     useSpecialClear = (u32)(vehicleType - 4) < 2;
   }
 
   if (useSpecialClear) {
-    FUN_0018f4a0(D_0051E490, 0x4ff858, 7);
+    FUN_0018f4a0(D_0051E490, &D_004FF858, 7);
   } else {
-    FUN_0018f4a0(D_0051E490, 0x4ff858, 6);
+    FUN_0018f4a0(D_0051E490, &D_004FF858, 6);
   }
 
-  FUN_003814a0(0x6f44d0);
+  FUN_003814a0(&TheCamera);
   RwRenderStateSet(1, D_004874C8);
   RwRenderStateSet(7, 2);
   FUN_0018ddc0(fadeR1, fadeG1, fadeB1, fadeR2, fadeG2, fadeB2, fadeAlpha);
@@ -4798,11 +4847,20 @@ u32 SetupTaskCameraAndFade(u16 fadeR1, u16 fadeG1, u16 fadeB1, u16 fadeR2, u16 f
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ce80);
 #endif
+#ifdef NON_MATCHING
+void RenderTaskClouds(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+  FUN_0018e380();
+}
+#else
 void FUN_0021d048(u64 _a0, u64 _a1)
 {
   FUN_0018e380();
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
@@ -4810,10 +4868,10 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
   (void)unused0;
   (void)unused1;
 
-  u64 audioObj = CMenuManager_GetInstance();
-  if (CMenuManager_GetIsMenuActive(audioObj) != 0) {
-    s32 activeAudio = CMenuManager_GetInstance();
-    if (*(s32 *)(activeAudio + 0x58) == 0) {
+  CMenuManager* menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+  if (CMenuManager_GetIsMenuActive(menu) != 0) {
+    menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+    if (menu->m_unk58 == 0) {
       D_00486DE0 = 0;
       return;
     }
@@ -4839,21 +4897,14 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
   if (camFade > 0x100) {
     camFade = 0x100;
   }
-  if (D_006F4C9C != 0) {
+  if (TheCamera.m_bFadeToBlack != 0) {
     fadeAlpha = 0;
   }
-  if ((s32)camFade < 0x33) {
+  if (camFade < 0x33) {
     camFade = 0x32;
   }
 
-  struct TaskRgba {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-  };
-  TaskRgba color;
-
+  CRGBA color;
   if (fadeAlpha + 0x100 == camFade) {
     color.r = 0;
     color.g = 0;
@@ -4881,20 +4932,19 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
 
   const f32 screenWidth = 480.0f;
   const f32 screenHeight = 272.0f;
-  u64 rect[2];
-  u64 rectCopy[2];
-  CRect_Init(0, 0, screenWidth, screenHeight, rect);
-  rectCopy[0] = rect[0];
-  rectCopy[1] = rect[1];
-  CSprite2d_DrawRect(rectCopy, &color, 1);
+  CRect rect;
+  CRect rectCopy;
+  CRect_Init(0, 0, screenWidth, screenHeight, &rect);
+  rectCopy = rect;
+  CSprite2d_DrawRect(&rectCopy, &color, 1);
 
-  if (D_0048748F != 0 && D_006F4C9C != 0) {
+  if (D_0048748F != 0 && TheCamera.m_bFadeToBlack != 0) {
     color.r = 0xff;
     color.g = 0xff;
     color.b = 0xff;
     color.a = D_0048748F;
-    CRect_Init(0, 0, screenWidth, screenHeight, rect);
-    FUN_003dffd0(overlayTex, rect, &color, &color, &color, &color);
+    CRect_Init(0, 0, screenWidth, screenHeight, &rect);
+    FUN_003dffd0(overlayTex, &rect, &color, &color, &color, &color);
     return;
   }
 
@@ -5710,7 +5760,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ed88);
 void FUN_0021eef0(u64 _a0, u64 _a1)
 {
   FUN_0018ce80();
-  FUN_0021d048();
+  RenderTaskClouds();
   FUN_00108dc8();
   FUN_0019b118();
   if (D_0048F4FC == 0) {
