@@ -4488,9 +4488,16 @@ void SetupMultiplayerHudIconMappings(s32 enable, s32 mode) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328a48);
 #endif
 
+#ifdef NON_MATCHING
+void InitMultiplayerRenderState(void) __asm__("FUN_00328cd8");
+void InitMultiplayerRenderState(void) {
+    FUN_00328a48(1, 0xFFFF);
+}
+#else
 void FUN_00328cd8(void) {
     FUN_00328a48(1, 0xFFFF);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328CF8);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328D88);
@@ -4690,6 +4697,33 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329540);
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00329628);
 
+#ifdef NON_MATCHING
+struct MaterialColourTarget {
+    u32 m_nPad00;
+    u32 m_nColour;
+};
+
+struct VehicleMaterialColourSlot {
+    MaterialColourTarget* m_pMaterial;
+    u8 m_nColourIndex;
+    u8 m_pad05[3];
+};
+
+struct VehicleMaterialColourBlock {
+    u8 m_pad00[0xB4];
+    VehicleMaterialColourSlot m_aSlots[6];
+};
+
+void ApplyVehicleMaterialColours(VehicleMaterialColourBlock* block, const u32* palette) __asm__("FUN_00329630");
+void ApplyVehicleMaterialColours(VehicleMaterialColourBlock* block, const u32* palette) {
+    for (s32 i = 0; i < 6; i++) {
+        MaterialColourTarget* material = block->m_aSlots[i].m_pMaterial;
+        if (material != NULL) {
+            material->m_nColour = palette[block->m_aSlots[i].m_nColourIndex];
+        }
+    }
+}
+#else
 void FUN_00329630(s32 param_1, s32 param_2) {
     u8* pbVar1 = (u8*)(param_1 + 0xB8);
     for (s32 i = 5; i >= 0; i--) {
@@ -4699,6 +4733,7 @@ void FUN_00329630(s32 param_1, s32 param_2) {
         pbVar1 += 8;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 u32 GetVehicleColourRGB(CModelColourData* colourData, s32 variation, s32 index) {
@@ -4738,9 +4773,21 @@ u32 GetVehicleSecondaryColourRGB(CModelColourData* colourData, s32 variation, s3
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329708);
 #endif
 
+#ifdef NON_MATCHING
+struct MultiplayerStreamParam {
+    u8 m_pad00[0xC];
+    u32 m_nValue;
+};
+
+void SetMultiplayerStreamValue(MultiplayerStreamParam* obj, u32 value) __asm__("FUN_003297a8");
+void SetMultiplayerStreamValue(MultiplayerStreamParam* obj, u32 value) {
+    obj->m_nValue = value;
+}
+#else
 void FUN_003297a8(s32 param_1, u32 param_2) {
     *(u32*)(param_1 + 0xC) = param_2;
 }
+#endif
 
 #ifdef NON_MATCHING
 void InitMultiplayerTextureStream(s32 enabled, s32 flags) __asm__("FUN_003297b0");
