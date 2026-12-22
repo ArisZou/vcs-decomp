@@ -2828,6 +2828,21 @@ void FUN_00271420(f32 x, f32 y, f32 z) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void DrawWaterSurfaceTile256(f32 x, f32 y, f32 z) __asm__("FUN_002714c8");
+void DrawWaterSurfaceTile256(f32 x, f32 y, f32 z) {
+    u8 transform[64];
+    f32 pos[4];
+    FUN_003f9e48(transform);
+    FUN_003f9e50(transform);
+    pos[0] = x + D_006FE980[0];
+    pos[1] = y + D_006FE980[1];
+    pos[2] = (z - 0.5f) + D_006FE980[2];
+    pos[3] = 1.0f;
+    FUN_003f9f48(transform, pos);
+    FUN_002ec1e0(D_004874BC, transform);
+}
+#else
 void FUN_002714c8(f32 x, f32 y, f32 z) {
     u8 mat[64];
     f32 pos[4];
@@ -2840,7 +2855,23 @@ void FUN_002714c8(f32 x, f32 y, f32 z) {
     FUN_003f9f48(mat, pos);
     FUN_002ec1e0(D_004874BC, mat);
 }
+#endif
 
+#ifdef NON_MATCHING
+void DrawWaterSurfaceTile64(f32 x, f32 y, f32 z) __asm__("FUN_00271570");
+void DrawWaterSurfaceTile64(f32 x, f32 y, f32 z) {
+    u8 transform[64];
+    f32 pos[4];
+    FUN_003f9e48(transform);
+    FUN_003f9e50(transform);
+    pos[0] = x + D_006FE980[0];
+    pos[1] = y + D_006FE980[1];
+    pos[2] = (z - 0.5f) + D_006FE980[2];
+    pos[3] = 1.0f;
+    FUN_003f9f48(transform, pos);
+    FUN_002ec1e0(D_004874B4, transform);
+}
+#else
 void FUN_00271570(f32 x, f32 y, f32 z) {
     u8 mat[64];
     f32 pos[4];
@@ -2853,6 +2884,7 @@ void FUN_00271570(f32 x, f32 y, f32 z) {
     FUN_003f9f48(mat, pos);
     FUN_002ec1e0(D_004874B4, mat);
 }
+#endif
 
 #ifdef NON_MATCHING
 void AddWaterEffectAtPos(f32 x, f32 y, f32 z) __asm__("FUN_00271618");
@@ -3031,8 +3063,14 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271b78);
 #endif
 
+#ifdef NON_MATCHING
+void InitWaterTileRender(void) __asm__("FUN_00271fe0");
+void InitWaterTileRender(void) {
+}
+#else
 void FUN_00271fe0(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 void RenderWaterTile(f32 x, f32 y, f32 z, u32* color) __asm__("FUN_00271fe8");
