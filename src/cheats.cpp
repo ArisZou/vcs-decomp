@@ -517,6 +517,20 @@ extern "C" void FUN_0027fae8(f32 x, f32 y, f32 z, cAudioManager* audioMgr) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027fae8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void cAudioManager::AgeCrimes() {
+    for (u8 i = 0; i < 10; i++) {
+        cAMCrime& crime = m_aCrimes[i];
+        if (crime.type != 0) {
+            crime.timer++;
+            if (crime.timer > 900) {
+                crime.type = 0;
+            }
+        }
+    }
+}
+#else
 void FUN_0027ff60(u8* p) {
     u8 i = 0;
     do {
@@ -531,7 +545,20 @@ void FUN_0027ff60(u8* p) {
     } while (i < 10);
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void ResetPoliceRadioTimers(s32 bReset, s32 mask) __asm__("FUN_0027ffb8");
+void ResetPoliceRadioTimers(s32 bReset, s32 mask) {
+    if (mask == 0xffff && bReset != 0) {
+        s32 nextTime = D_00481910 + 0x1752;
+        D_00514500 = nextTime;
+        D_00514504 = nextTime;
+        D_00514508 = nextTime;
+    }
+}
+#else
 void FUN_0027ffb8(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
         s32 v = D_00481910 + 0x1752;
@@ -541,11 +568,20 @@ void FUN_0027ffb8(s32 param_1, s32 param_2) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void ResetAllPoliceRadioTimers(void) __asm__("FUN_0027fff8");
+void ResetAllPoliceRadioTimers(void) {
+    ResetPoliceRadioTimers(1, 0xffff);
+}
+#else
 void FUN_0027fff8(void) {
     FUN_0027ffb8(1, 0xffff);
 }
 __asm__(".balign 8\n");
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_00280018);
 
