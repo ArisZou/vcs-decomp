@@ -245,9 +245,9 @@ extern "C" {
     void FUN_0028a4c0(s32 idx, s32 val);
     s32 CStats_UpdatePrefs(void) __asm__("FUN_0028a4f0");
     f32 CStats_GetPref(s32 idx) __asm__("FUN_0028a560");
-    s32 FUN_0028a578(void);
-    s32 FUN_0028a5c8(void);
-    void FUN_0028a618(void);
+    s32 CStats_FindMaxPref(void) __asm__("FUN_0028a578");
+    s32 CStats_FindMinPref(void) __asm__("FUN_0028a5c8");
+    void CStats_IncrementStat4CD484(void) __asm__("FUN_0028a618");
     void FUN_0028a630(void);
     void FUN_0028a648(void);
     void FUN_0028a660(s32 val);
@@ -569,7 +569,8 @@ extern "C" f32 FUN_0028a560(s32 idx) {
 }
 #endif
 
-s32 FUN_0028a578(void) {
+#ifdef NON_MATCHING
+s32 CStats_FindMaxPref(void) {
     s32 bestIdx = 0;
     f32 bestVal = D_00741B70[0];
     for (s32 i = 1; i < 9; i++) {
@@ -580,8 +581,22 @@ s32 FUN_0028a578(void) {
     }
     return bestIdx;
 }
+#else
+extern "C" s32 FUN_0028a578(void) {
+    s32 bestIdx = 0;
+    f32 bestVal = D_00741B70[0];
+    for (s32 i = 1; i < 9; i++) {
+        if (D_00741B70[i] > bestVal) {
+            bestVal = D_00741B70[i];
+            bestIdx = i;
+        }
+    }
+    return bestIdx;
+}
+#endif
 
-s32 FUN_0028a5c8(void) {
+#ifdef NON_MATCHING
+s32 CStats_FindMinPref(void) {
     s32 bestIdx = 0;
     f32 bestVal = D_00741B70[0];
     for (s32 i = 1; i < 9; i++) {
@@ -592,10 +607,29 @@ s32 FUN_0028a5c8(void) {
     }
     return bestIdx;
 }
+#else
+extern "C" s32 FUN_0028a5c8(void) {
+    s32 bestIdx = 0;
+    f32 bestVal = D_00741B70[0];
+    for (s32 i = 1; i < 9; i++) {
+        if (D_00741B70[i] < bestVal) {
+            bestVal = D_00741B70[i];
+            bestIdx = i;
+        }
+    }
+    return bestIdx;
+}
+#endif
 
-void FUN_0028a618(void) {
+#ifdef NON_MATCHING
+void CStats_IncrementStat4CD484(void) {
     D_004CD484++;
 }
+#else
+extern "C" void FUN_0028a618(void) {
+    D_004CD484++;
+}
+#endif
 
 void FUN_0028a630(void) {
     D_004CD488++;
