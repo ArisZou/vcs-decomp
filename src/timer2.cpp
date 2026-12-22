@@ -76,7 +76,7 @@ extern "C" {
 
     void* FUN_001aa998(void* dst, const void* src);
     void FUN_001aa9c0(void* out, const void* a, const void* b);
-    void FUN_002f4ef8(u32 *node, u32 *link);
+    void Timer2_PushNodePool(Timer2NodePool* pool, u32* link) __asm__("FUN_002f4ef8");
     void Timer2_Initialise(void) __asm__("FUN_002f4fa0");
     void Timer2_EmitCameraPacket(Timer2Pair32* textureBase0, Timer2Pair32* clutBase0,
                                  Timer2Pair32* textureBase1, Timer2Pair32* clutBase1) __asm__("FUN_002f53d8");
@@ -86,7 +86,7 @@ extern "C" {
     void Timer2_SetRenderRect(const Timer2Vec4* rect, s32 c, f32 a, f32 b) __asm__("FUN_002f5a18");
     void FUN_002f5c38(f32 a, f32 b);
     void FUN_002f5c80(s32 v);
-    void FUN_002f5cd8(u8* p);
+    void Timer2_SetShaderProgram(u8* program) __asm__("FUN_002f5cd8");
     void FUN_002f5d40(s32 v);
     void FUN_002f5d68(s32 v);
     void FUN_002f5d90(s32 v);
@@ -152,7 +152,7 @@ extern "C" {
     void Timer2_SetInstanceMatrixRef(const void* matrix) __asm__("FUN_002f55b0");
     void Timer2_SetCameraMatrix(const CMatrix* cameraMatrix, const CVectorPad* cameraPos) __asm__("FUN_002f5628");
     void Timer2_ResetMatrices(s32 reset, s32 tag) __asm__("FUN_002fa138");
-    u8* FUN_002f4ea8(void);
+    u8* Timer2_GetNodePool(void) __asm__("FUN_002f4ea8");
     void FUN_002f5608(void);
     void FUN_002fa2a0(void);
 
@@ -246,21 +246,38 @@ void* FUN_002f4e70(void* p) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f4e70);
 #endif
 
-u8* FUN_002f4ea8(void) {
+#ifdef NON_MATCHING
+u8* Timer2_GetNodePool(void) {
     if (D_00520840 == 0) {
         FUN_002f4e70(D_00520690);
         D_00520840 = 1;
     }
     return D_00520690;
 }
+#else
+extern "C" u8* FUN_002f4ea8(void) {
+    if (D_00520840 == 0) {
+        FUN_002f4e70(D_00520690);
+        D_00520840 = 1;
+    }
+    return D_00520690;
+}
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F4EF0);
 
-void FUN_002f4ef8(u32 *node, u32 *link) {
+#ifdef NON_MATCHING
+void Timer2_PushNodePool(Timer2NodePool* pool, u32* link) {
+    *link = reinterpret_cast<u32>(pool->head);
+    pool->head = link;
+}
+#else
+extern "C" void FUN_002f4ef8(u32 *node, u32 *link) {
     *link = node[0x1A0 / 4];
     node[0x1A0 / 4] = (u32)link;
 }
 __asm__("nop\nnop\n");
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F4F10);
 
@@ -341,7 +358,7 @@ void Timer2_Initialise(void) {
     D_00742AE0.f34 &= ~2;
     FUN_002f6268(0, 0x20, 0);
     FUN_002f6268(1, 0x20, 0);
-    FUN_002f5cd8(D_004CD56C);
+    Timer2_SetShaderProgram(D_004CD56C);
     FUN_002f5d40(1);
     FUN_002f5d68(0);
 
@@ -569,7 +586,23 @@ void FUN_002f5c80(s32 v) {
 }
 __asm__("nop\n");
 
-void FUN_002f5cd8(u8* p) {
+#ifdef NON_MATCHING
+void Timer2_SetShaderProgram(u8* program) {
+    Timer2ShaderProgram* shader = reinterpret_cast<Timer2ShaderProgram*>(program);
+    if (program != reinterpret_cast<u8*>(D_004882A8)) {
+        D_004882A8 = reinterpret_cast<s32>(program);
+        D_004882A0 |= 2;
+    }
+    if (shader->slotId != D_004882A4) {
+        D_004882A0 |= 5;
+        D_004882A4 = shader->slotId;
+        if (D_004CD57C != 0) {
+            D_004882A0 |= 0x2000;
+        }
+    }
+}
+#else
+extern "C" void FUN_002f5cd8(u8* p) {
     if (p != (u8*)D_004882A8) {
         D_004882A8 = (s32)p;
         D_004882A0 |= 2;
@@ -582,6 +615,7 @@ void FUN_002f5cd8(u8* p) {
         }
     }
 }
+#endif
 
 void FUN_002f5d40(s32 v) {
     if (v != D_004882AC) {

@@ -158,3 +158,8 @@ struct Timer2SlotLayout {
 struct Timer2Im3dStreams {
     u32 stream[6];
 };
+
+struct Timer2ShaderProgram {
+    u8 pad00[0x50];
+    s32 slotId; // 0x50
+};
