@@ -386,12 +386,20 @@ extern "C" {
     s32 IsCarSprayable(CVehicle* vehicle) __asm__("FUN_0025cf90");
     void FUN_0025d090(const char* text, s16 a, u32 duration, s16 b);
     void TriggerMessage(const char* text, s16 num1, u32 duration, s16 num2) __asm__("FUN_0025d090");
+#ifndef NON_MATCHING
     void FUN_0025d228(s16 index, u8* entity);
     void FUN_0025d2a8(u8 a, s16 index, u8* entity);
     s32 FUN_0025d310(s16 index);
     bool FUN_0025d338(s16 index);
     bool FUN_0025d368(s16 index, u32 bit);
     s32 FUN_0025d428(s16 index);
+#endif
+    void SetTargetCarForMissonGarage(s16 index, CVehicle* vehicle) __asm__("FUN_0025d228");
+    void SetVehicleForSSGarage(bool state, s16 index, CSSVehicle* pSSVehicle) __asm__("FUN_0025d2a8");
+    s32 HasSSGarageAcceptedVehicle(s16 index) __asm__("FUN_0025d310");
+    bool HasCarBeenDroppedOffYet(s16 index) __asm__("FUN_0025d338");
+    bool HasImportExportGarageCollectedThisCar(s16 index, u32 bit) __asm__("FUN_0025d368");
+    bool IsGarageOpen(s16 index) __asm__("FUN_0025d428");
     bool FUN_0025d470(s16 index);
     s32 FUN_0025d4a0(s16 index);
     void FUN_0025d4c8(s16 index);
@@ -2706,15 +2714,15 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d090);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025d228(s16 index, u8* entity) {
-    u8* g = D_0050DF80 + index * 0xD0;
-    if (entity == NULL) {
-        *(u32*)(g + 0xB4) = 0;
+void SetTargetCarForMissonGarage(s16 index, CVehicle* vehicle) {
+    CGarage* garage = &gScriptGarages[index];
+    if (vehicle == NULL) {
+        garage->m_pTarget = NULL;
     } else {
-        *(u8**)(g + 0xB4) = entity;
-        CEntity_RegisterReference(entity, g + 0xB4);
-        if (g[0x3E] == 5) {
-            g[0x3E] = 0;
+        garage->m_pTarget = vehicle;
+        CEntity_RegisterReference(vehicle, &garage->m_pTarget);
+        if (garage->m_eGarageState == GS_CLOSEDCONTAINSCAR) {
+            garage->m_eGarageState = GS_FULLYCLOSED;
         }
     }
 }
@@ -2723,57 +2731,76 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d228);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025d2a8(u8 a, s16 index, u8* entity) {
-    u8* g = D_0050DF80 + index * 0xD0;
-    g[0xC4] = a;
-    *(u8**)(g + 0x0C) = entity;
-    *(u32*)(g + 0xBC) = 0;
-    if (entity == NULL) {
-        if (*(void**)(g + 0x08) != NULL) {
-            CleanUpOldReference(*(void**)(g + 0x08), g + 0x08);
+void SetVehicleForSSGarage(bool state, s16 index, CSSVehicle* pSSVehicle) {
+    CGarage* garage = &gScriptGarages[index];
+    garage->m_nSSGarageState = state;
+    garage->m_pSSVehicle = pSSVehicle;
+    garage->m_bSSGarageAcceptedVehicle = 0;
+    if (pSSVehicle == NULL) {
+        if (garage->m_pSSTargetCar != NULL) {
+            CleanUpOldReference(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
         }
-        *(u32*)(g + 0x08) = 0;
+        garage->m_pSSTargetCar = NULL;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d2a8);
 #endif
 
+#ifdef NON_MATCHING
+s32 HasSSGarageAcceptedVehicle(s16 index) {
+    return gScriptGarages[index].m_bSSGarageAcceptedVehicle;
+}
+#else
 s32 FUN_0025d310(s16 index) {
     return ((CGarage*)D_0050DF80)[index].m_bSSGarageAcceptedVehicle;
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+bool HasCarBeenDroppedOffYet(s16 index) {
+    return gScriptGarages[index].m_eGarageState == GS_CLOSEDCONTAINSCAR;
+}
+#else
 bool FUN_0025d338(s16 index) {
     return D_0050DF80[index * 0xD0 + 0x3E] == 5;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-bool FUN_0025d368(s16 index, u32 bit) {
-    u8 type = D_0050DF80[index * 0xD0 + 0x3D];
+bool HasImportExportGarageCollectedThisCar(s16 index, u32 bit) {
+    CGarage* garage = &gScriptGarages[index];
     u32 mask;
-    if (type == 7) {
+    switch (garage->m_eGarageType) {
+    case 7:
         mask = D_00487454;
-    } else if (type < 8) {
-        if (type != 6) {
-            return false;
-        }
+        break;
+    case 6:
         mask = D_00487450;
-    } else if (type == 8) {
+        break;
+    case 8:
         mask = D_00487458;
-    } else {
-        if (type != 0x14) {
-            return false;
-        }
+        break;
+    case 0x14:
         mask = D_0048745C;
+        break;
+    default:
+        return false;
     }
-    return (mask & (1 << (bit & 0x1F))) != 0;
+    return (mask & (1u << (bit & 0x1F))) != 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d368);
 #endif
 
+#ifdef NON_MATCHING
+bool IsGarageOpen(s16 index) {
+    u8 state = gScriptGarages[index].m_eGarageState;
+    return state == GS_OPENED || state == GS_OPENEDCONTAINSCAR;
+}
+#else
 s32 FUN_0025d428(s16 index) {
     u8 st = D_0050DF80[index * 0xD0 + 0x3E];
     if (st == 1 || st == 4) {
@@ -2782,6 +2809,7 @@ s32 FUN_0025d428(s16 index) {
     return 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 bool FUN_0025d470(s16 index) {
     return D_0050DF80[index * 0xD0 + 0x3E] == 0;
