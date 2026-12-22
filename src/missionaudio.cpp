@@ -337,8 +337,8 @@ void FUN_0044e860(s32);
 s32 FUN_0044f040(void);
 void FUN_0044f120(s32);
 void FUN_0045d14c(char*, const char*);
-void FUN_0045d568(char*, const char*);
-s32 FUN_0045d680(const char*);
+void StrCpy(char*, const char*) __asm__("FUN_0045d568");
+s32 StrLen(const char*) __asm__("FUN_0045d680");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void FUN_00468a08(void);
 void FUN_0046a530(s32);
@@ -488,7 +488,7 @@ s32 FindModuleFile(const char* name, char* outPath) {
     const char* dir = D_004CD7C0;
     while (true) {
         if (D_004CD7C8 == 0) {
-            FUN_0045d568(outPath, D_004CD8D8);
+            StrCpy(outPath, D_004CD8D8);
             char* base = outPath + D_004CD918;
             char* p = base;
             while (*dir != '\0' && *dir != ';') {
@@ -559,7 +559,7 @@ void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* ho
         for (s32 i = 0; i < 7; i++) {
             D_004CD8D8[i] = D_00499748[i];
         }
-        D_004CD918 = FUN_0045d680(D_004CD8D8);
+        D_004CD918 = StrLen(D_004CD8D8);
         D_004CD7C8 = 0;
     } else if (mode == 4) {
         s32 i = 0;
@@ -568,7 +568,7 @@ void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* ho
         }
         D_004CD8D8[i] = ',';
         D_004CD8D8[i + 1] = '\0';
-        D_004CD918 = FUN_0045d680(D_004CD8D8);
+        D_004CD918 = StrLen(D_004CD8D8);
         D_004CD7C8 = 0;
     } else {
         D_004CD7C8 = 1;
@@ -637,7 +637,7 @@ s32 LoadIopModule(const char* name, s32 argLen, s32 args, s32* outResult) {
         while (slot < 16 && D_004CD7D0[slot * 3] != -1) {
             slot++;
         }
-        FUN_0045d568(lower, name);
+        StrCpy(lower, name);
         FUN_0045d14c(lower, D_00499770);
         if (FindModuleFile(lower, path) != 0) {
             moduleId = FUN_0046d1b0(path, argLen, args, &D_004CD7D0[slot * 3 + 2]);
@@ -3113,7 +3113,7 @@ const char* pushnextpath(void* L, const char* path) {
         path++;
     const char* l = FUN_0045d27c(path, ';');
     if (l == NULL)
-        l = path + FUN_0045d680(path);
+        l = path + StrLen(path);
     FUN_00109ea0(L, path, l - path);
     return l;
 }

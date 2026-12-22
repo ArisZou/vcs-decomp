@@ -163,7 +163,7 @@ extern "C" {
     extern u64* D_006EDFF4;
     extern s32 D_006EE230;
     extern s32 D_006F4540;
-    extern s32 D_006F4D14;
+    extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
     extern u32 TempBufferRenderVertices[] __asm__("D_00709650");
 
 #define D_00486EA4 (*(u32*)((u8*)&D_00486E98 + 0xc))
@@ -202,7 +202,7 @@ extern "C" {
 #define D_006EE000 (*(u32*)((u8*)&D_006EDFF4 + 0xc))
 #define D_006F4520 (*(u32*)((u8*)&D_006EE230 + 0x62f0))
 #define D_006F4C9C (*(u32*)((u8*)&D_006F4540 + 0x75c))
-#define D_006F4FC4 (*(f32*)((u8*)&D_006F4D14 + 0x2b0))
+#define D_006F4FC4 (*(f32*)((u8*)&TheCamera_m_WideScreenOn + 0x2b0))
 
     void FUN_00104af8(...);
     u64 FUN_00108640(...);
@@ -465,7 +465,7 @@ extern "C" {
     u64 FUN_003906e0(...);
     void FUN_00396670(...);
     u64 FUN_003a57c8(...);
-    u64 FUN_003a5830(...);
+    u64 CTxdStore_FindTxdSlot(...) __asm__("FUN_003a5830");
     void FUN_003a5a30(...);
     void FUN_003a5fd8(...);
     u64 FUN_003a6a80(...);
@@ -529,11 +529,11 @@ extern "C" {
     u64 FUN_003cf700(...);
     void FUN_003cf9d8(...);
     f32 FUN_003cfd48(...);
-    u64 FUN_003dfb58(...);
+    u64 CSprite2d_ctor(...) __asm__("FUN_003dfb58");
     void FUN_003dfc50(...);
     void FUN_003dff20(...);
     void FUN_003dffd0(...);
-    void FUN_003e0b10(...);
+    void CSprite2d_DrawRect(...) __asm__("FUN_003e0b10");
     void FUN_003e0c18(...);
     void FUN_003e52c8(...);
     u64 FUN_003e69f0(...);
@@ -543,7 +543,7 @@ extern "C" {
     u64 FUN_003e9520(...);
     u64 CVehicle_GetPassenger(...) __asm__("FUN_003f3968");
     void FUN_003f3c20(...);
-    void FUN_003f3c30(...);
+    void Font_Reset(...) __asm__("FUN_003f3c30");
     void Font_PrintString(...) __asm__("FUN_003f3d10");
     void Font_SetStyle(...) __asm__("FUN_003f4000");
     void Font_SetColor(...) __asm__("FUN_003f4020");
@@ -583,13 +583,13 @@ extern "C" {
     f32 PowF(f32 a) __asm__("FUN_0044aa28");
     void FUN_0044e480(...);
     u64 FUN_0044ed60(...);
-    u64 FUN_0045ce10(...);
+    u64 MemCpy(...) __asm__("FUN_0045ce10");
     u64 MemMoveBytes(...) __asm__("FUN_0045cebc");
     u64 ZeroMemory(...) __asm__("FUN_0045cfb8");
     u64 FUN_0045d14c(...);
-    u64 FUN_0045d41c(...);
-    void FUN_0045d568(...);
-    u64 FUN_0045d680(...);
+    u64 StrCmp(...) __asm__("FUN_0045d41c");
+    void StrCpy(...) __asm__("FUN_0045d568");
+    u64 StrLen(...) __asm__("FUN_0045d680");
     void FormatString(...) __asm__("FUN_0045f378");
     u64 FUN_00461b00(...);
     u64 FUN_00462178(...);
@@ -4608,7 +4608,7 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
   CRect_Init(0, 0, screenWidth, screenHeight, rect);
   rectCopy[0] = rect[0];
   rectCopy[1] = rect[1];
-  FUN_003e0b10(rectCopy, &color, 1);
+  CSprite2d_DrawRect(rectCopy, &color, 1);
 
   if (D_0048748F != 0 && D_006F4C9C != 0) {
     color.r = 0xff;
@@ -4704,7 +4704,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
 
   if (showLoadingText || D_00486E2C != 0.0f) {
     Font_SetStyle(1);
-    FUN_003f3c30();
+    Font_Reset();
 
     if (showLoadingText) {
       if (isWhiteFade) {
@@ -4723,14 +4723,14 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       if (D_00486E24 != 0.0f) {
         CRect_Init(0, 0, 480.0f, 272.0f, colorBuf);
         SetRGBA(bgColor, 0, 0, 0, 0xff);
-        FUN_003e0b10(colorBuf, bgColor, 1);
+        CSprite2d_DrawRect(colorBuf, bgColor, 1);
       }
 
       u64 audioObj = CMenuManager_GetInstance();
       if (FUN_003b5130(audioObj) != 0) {
         CRect_Init(0, 76.0f, 480.0f, 196.0f, colorBuf);
         SetRGBA(barColor, 0x32, 0x32, 0x32, 0xd2);
-        FUN_003e0b10(colorBuf, barColor, 1);
+        CSprite2d_DrawRect(colorBuf, barColor, 1);
       }
 
       Rect_Set(20.0f, 0, 460.0f, 272.0f, colorBuf);
@@ -4882,7 +4882,7 @@ u64 FUN_0021dbf0(s64 param_1)
   
   if (param_1 == 0) goto LAB_0021ddd4;
   D_00486DE0 = 1;
-  iVar1 = FUN_003a5830(0x4ac640);
+  iVar1 = CTxdStore_FindTxdSlot(0x4ac640);
   if (iVar1 == -1) {
     iVar1 = FUN_003a57c8(0x4ac640);
   }
@@ -4946,7 +4946,7 @@ void FUN_0021de00(u64 _a0, u64 _a1)
   s32 *piVar2;
   
   D_00486DE0 = 0;
-  iVar1 = FUN_003a5830(0x4ac640);
+  iVar1 = CTxdStore_FindTxdSlot(0x4ac640);
   if (iVar1 == -1) {
     return;
   }
@@ -5023,16 +5023,16 @@ void FUN_0021dfb0(f32 param_1)
   fVar1 = 32.0f;
   SetRGBA(auStack_50,0,0,0,0xcc);
   uVar2 = 0x437e0000;
-  FUN_003e0b10(auStack_60,auStack_50,1);
+  CSprite2d_DrawRect(auStack_60,auStack_50,1);
   CRect_Init(31.0f,245.0f,148.0f,255.0f,auStack_60);
   SetRGBA(auStack_4c,0,0,0,0xff);
-  FUN_003e0b10(auStack_60,auStack_4c,1);
+  CSprite2d_DrawRect(auStack_60,auStack_4c,1);
   CRect_Init(fVar1,246.0f,147.0f,uVar2,auStack_60);
   SetRGBA(auStack_48,0xff,0xff,0xff,0xff);
-  FUN_003e0b10(auStack_60,auStack_48,1);
+  CSprite2d_DrawRect(auStack_60,auStack_48,1);
   CRect_Init(fVar1,246.0f,param_1 * 115.0f + fVar1,uVar2,auStack_60);
   SetRGBA(auStack_44,0xed,0x82,0xb4,0xff);
-  FUN_003e0b10(auStack_60,auStack_44,1);
+  CSprite2d_DrawRect(auStack_60,auStack_44,1);
   D_00488370 = 1;
   return;
 }
@@ -5064,7 +5064,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
   if (D_0051E4B0 == 0) {
     bVar1 = false;
     if (param_1 != 0) {
-      lVar5 = FUN_0045d41c(param_1,0x4ac680);
+      lVar5 = StrCmp(param_1,0x4ac680);
       bVar1 = lVar5 == 0;
     }
     uVar6 = 0xff;
@@ -5099,7 +5099,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
       uStack_78 = uStack_58;
       if (D_00486E64 != 0) {
         Font_SetStyle(1);
-        FUN_003f3c30();
+        Font_Reset();
         Font_SetJustify(2);
         if (D_00486E64 == 1) {
           if (gTextObject == 0) {
@@ -5148,7 +5148,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
         }
         FUN_0021dfb0(D_00486E04 * fVar2);
         Font_SetStyle(1);
-        FUN_003f3c30();
+        Font_Reset();
         Font_SetJustify(4);
       }
       FUN_0021dad8(0);
@@ -5181,7 +5181,7 @@ void FUN_0021e590(u64 _a0, u64 _a1)
     SetRGBA(auStack_80,0xff,0xff,0xff,0xff);
     CRect_Init(0,0,480.0f,uVar1,auStack_70);
     SetRGBA(auStack_60,0,0,0,0xff);
-    FUN_003e0b10(auStack_70,auStack_60,1);
+    CSprite2d_DrawRect(auStack_70,auStack_60,1);
     FUN_003dffd0(uVar2,auStack_90,auStack_80,auStack_80,auStack_80,auStack_80);
     FUN_0021dad8(0);
     lVar3 = FUN_0021cd20(0,0,0,0,0,0,0xff);
@@ -5589,7 +5589,7 @@ void FUN_0021f348(u64 _a0, u64 _a1)
     FUN_001676c8();
   }
   FUN_001e10e8();
-  if (D_006F4D14 != 0) {
+  if (TheCamera_m_WideScreenOn != 0) {
     FUN_00376ca0(0x6f44d0);
   }
   if (gGameState == 0) {
@@ -5617,18 +5617,18 @@ void FUN_0021f348(u64 _a0, u64 _a1)
   if (iVar7 == 0x12) {
     uVar2 = 0x43f00000;
     CRect_Init(0,0,480.0f,-44.0f,auStack_60);
-    FUN_003e0b10(auStack_60,auStack_70,1);
+    CSprite2d_DrawRect(auStack_60,auStack_70,1);
     uVar3 = 0x43990000;
 LAB_0021f5bc:
     CRect_Init(0,uVar3,uVar2,272.0f,auStack_60);
-    FUN_003e0b10(auStack_60,auStack_70,1);
+    CSprite2d_DrawRect(auStack_60,auStack_70,1);
   }
   else {
     if (iVar7 == 0x27) {
 LAB_0021f570:
       uVar2 = 0x43f00000;
       CRect_Init(0,0,480.0f,40.0f,auStack_60);
-      FUN_003e0b10(auStack_60,auStack_70,1);
+      CSprite2d_DrawRect(auStack_60,auStack_70,1);
       uVar3 = 0x43680000;
       goto LAB_0021f5bc;
     }
@@ -5642,9 +5642,9 @@ LAB_0021f570:
     if (iVar5 != 0) goto LAB_0021f570;
     uVar2 = 0x43f00000;
     CRect_Init(0,0,480.0f,-74.0f,auStack_60);
-    FUN_003e0b10(auStack_60,auStack_70,1);
+    CSprite2d_DrawRect(auStack_60,auStack_70,1);
     CRect_Init(0,346.0f,uVar2,272.0f,auStack_60);
-    FUN_003e0b10(auStack_60,auStack_70,1);
+    CSprite2d_DrawRect(auStack_60,auStack_70,1);
   }
   iVar5 = 0xd2;
   if (iVar7 == 0x27) {
@@ -5669,9 +5669,9 @@ LAB_0021f684:
   }
   uVar2 = 0x43880000;
   CRect_Init(0,0,(f32)(0xf0 - iVar5),0x43880000,auStack_60);
-  FUN_003e0b10(auStack_60,auStack_70,1);
+  CSprite2d_DrawRect(auStack_60,auStack_70,1);
   CRect_Init((f32)(iVar5 + 0xf0),0,0x43f00000,uVar2,auStack_60);
-  FUN_003e0b10(auStack_60,auStack_70,1);
+  CSprite2d_DrawRect(auStack_60,auStack_70,1);
 LAB_0021f72c:
   FUN_0018bbe0(0x4e41e0);
   if (D_0048F370 == 0) {
@@ -5728,7 +5728,7 @@ void FUN_0021f7d8(u64 _a0, u64 _a1)
     }
     SetRGBA(auStack_30,0,0,0,uVar5 & 0xff);
     CRect_Init(0,0,480.0f,272.0f,auStack_20);
-    FUN_003e0b10(auStack_20,auStack_30,1);
+    CSprite2d_DrawRect(auStack_20,auStack_30,1);
   }
   return;
 }
@@ -5830,7 +5830,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021fa38);
 void FUN_0021fae8(s64 param_1, s64 param_2)
 {
   if ((param_2 == 0xffff) && (param_1 != 0)) {
-    FUN_003dfb58((u64)&D_004FF868);
+    CSprite2d_ctor((u64)&D_004FF868);
   }
   return;
 }
@@ -6319,7 +6319,7 @@ u32 FUN_00220778(u64 param_1, u64 param_2, u32 param_3)
   
   uVar2 = param_3 + 0xf & 0xfffffff0;
   if (uVar2 != param_3) {
-    FUN_0045ce10(0x4ff890,(s32)param_2 + param_3,uVar2 - param_3);
+    MemCpy(0x4ff890,(s32)param_2 + param_3,uVar2 - param_3);
   }
   FUN_00220ec8(param_1,param_2,param_3,0,5);
   while (lVar1 = FUN_002218f0(5), lVar1 != 0) {
@@ -6327,7 +6327,7 @@ u32 FUN_00220778(u64 param_1, u64 param_2, u32 param_3)
     FUN_00468318(1000);
   }
   if (uVar2 != param_3) {
-    FUN_0045ce10((s32)param_2 + param_3,0x4ff890,uVar2 - param_3);
+    MemCpy((s32)param_2 + param_3,0x4ff890,uVar2 - param_3);
   }
   return param_3;
 }
@@ -6431,24 +6431,24 @@ void FUN_002209f0(u64 param_1)
       lVar3 = FUN_0046c9e8(lVar2,auStack_1d0);
       if (lVar3 == 0) break;
       uVar7 = auStack_1d0[0] & 0xf000;
-      FUN_0045d568(auStack_2d0,param_1);
+      StrCpy(auStack_2d0,param_1);
       FUN_0045d14c(auStack_2d0,0x4acf00);
       FUN_0045d14c(auStack_2d0,auStack_190);
       if (uVar7 == 0x2000) {
         iVar6 = D_00486E88 + 0x4ff8a8;
-        FUN_0045d568(iVar6,auStack_2c9);
+        StrCpy(iVar6,auStack_2c9);
         FUN_0044e480(&uStack_80,iVar6);
         iVar5 = D_00486E8C * 0x10;
         *(s32 *)((u8*)D_005038A8 + iVar5) = iVar6;
         iVar1 = D_00486E88;
         *(u32 *)(&D_005038B0 + iVar5) = uStack_80;
         *(u32 *)(iVar5 + 0x5038b4) = uStack_7c;
-        iVar5 = FUN_0045d680(iVar6);
+        iVar5 = StrLen(iVar6);
         D_00486E88 = iVar1 + 1 + iVar5;
         D_00486E8C = D_00486E8C + 1;
       }
-      if (((uVar7 == 0x1000) && (lVar4 = FUN_0045d41c(auStack_190,0x4acf08), lVar4 != 0)) &&
-         (lVar4 = FUN_0045d41c(auStack_190,0x4acf10), lVar4 != 0)) {
+      if (((uVar7 == 0x1000) && (lVar4 = StrCmp(auStack_190,0x4acf08), lVar4 != 0)) &&
+         (lVar4 = StrCmp(auStack_190,0x4acf10), lVar4 != 0)) {
         FUN_002209f0((u64)auStack_2d0);
       }
     } while (lVar3 != 0);
@@ -6519,7 +6519,7 @@ s32 FUN_00220c68(u64 param_1)
   iVar7 = 0;
   FUN_00220b88(auStack_120,(char*)param_1);
   while ((iVar7 < D_00486E8C &&
-         (lVar4 = FUN_0045d41c(*(u32 *)(D_005038A8 + iVar7 * 0x10),(u32)auStack_120 | 7),
+         (lVar4 = StrCmp(*(u32 *)(D_005038A8 + iVar7 * 0x10),(u32)auStack_120 | 7),
          lVar4 != 0))) {
     iVar7 = iVar7 + 1;
   }
@@ -7095,9 +7095,9 @@ void FUN_00221a08(s64 param_1, u64 param_2)
       FUN_00473b68();
     }
     iVar1 = D_0048FB70;
-    uVar2 = FUN_0045d680(0x4acfe0);
+    uVar2 = StrLen(0x4acfe0);
     FUN_0046f8c0(&uStack_60,0x4acfe0,uVar2);
-    uVar2 = FUN_0045d680(param_1);
+    uVar2 = StrLen(param_1);
     FUN_00474188(auStack_70,param_1,uVar2,puStack_5c,uStack_60);
     FUN_00477490(iVar1 + 0xc,auStack_70);
     if (puStack_6c != (u8*)&D_004CD030) {
@@ -7113,9 +7113,9 @@ void FUN_00221a08(s64 param_1, u64 param_2)
     FUN_00473b68();
   }
   iVar1 = D_0048FB70;
-  uVar2 = FUN_0045d680(0x4acfe8);
+  uVar2 = StrLen(0x4acfe8);
   FUN_0046f8c0(&uStack_50,0x4acfe8,uVar2);
-  uVar2 = FUN_0045d680(param_2);
+  uVar2 = StrLen(param_2);
   FUN_00474188(auStack_70,param_2,uVar2,puStack_4c,uStack_50);
   FUN_00477490(iVar1 + 0xc,auStack_70);
   if (puStack_6c != (u8*)&D_004CD030) {
@@ -7342,7 +7342,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00222100);
 // Logic-verified against SLUS_215.90
 void FUN_00222160(u64 param_1, u64 param_2, u64 param_3)
 {
-  u64 hash = FUN_0045d680(param_2);
+  u64 hash = StrLen(param_2);
   hash = FUN_002bf408(*(u32 *)((u8 *)param_1 + 0x20), param_2, hash);
   FUN_00222020(param_1, hash, (s32)param_3);
 }
@@ -7646,7 +7646,7 @@ u32 FUN_00222a70(u64 param_1, u64 param_2, u32 param_3)
   u8 nested[0x178];
   *(u32 *)(state + 0x28) = param_3;
   *(u32 *)(state + 0x30) = 0;
-  u64 hash = FUN_0045d680(*(u32 *)((u8 *)param_2 + 0x10));
+  u64 hash = StrLen(*(u32 *)((u8 *)param_2 + 0x10));
   hash = FUN_002bf408((s32)param_1, *(u32 *)((u8 *)param_2 + 0x10), hash);
   FUN_002f2160((s32)param_1, (u64)state, param_2, hash);
   FUN_00222838((s32)state, (s32 *)nested);

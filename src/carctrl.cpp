@@ -52,7 +52,7 @@ extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern s32 D_0048A998;
 extern s32 D_0048A9A8;
 extern s32 D_0048A61C;
-extern s32 D_006F4D14;
+extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 extern u8 D_00716600[];
 extern s32 D_0051D7D0[];
 extern u8 D_004C8C00[];
@@ -4246,7 +4246,7 @@ void CCarCtrl_GenerateEmergencyServicesCar(void) {
     CPed* pPlayerPed = FindPlayerPed();
     if (pPlayerPed->m_nWantedLevel < 4 &&
         CGame_currArea == 0 &&
-        D_006F4D14 == 0 &&
+        TheCamera_m_WideScreenOn == 0 &&
         D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty <= D_0048A9A8) {
         if (CCarCtrl_NumAmbulancesOnDuty == 0 && D_0048A61C != 0) {
             if (CAccidentManager_CountActiveAccidents(D_00716600) < 2) {

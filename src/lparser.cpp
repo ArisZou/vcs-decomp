@@ -8,11 +8,11 @@ extern "C" {
     s32 FUN_0018f208(void);
     s32 FUN_001b46b0(void);
     void FUN_0018f3a0(s32, s32);
-    void FUN_003a5b40(void*);
-    s32 FUN_003a5830(s32);
-    void FUN_003a5ad8(s32);
+    void CTxdStore_PushCurrentTxd(void*) __asm__("FUN_003a5b40");
+    s32 CTxdStore_FindTxdSlot(s32) __asm__("FUN_003a5830");
+    void CTxdStore_SetCurrentTxd(s32) __asm__("FUN_003a5ad8");
     s32 RwTextureRead(s32, s32) __asm__("FUN_00346c80");
-    void FUN_003a5b68(void);
+    void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     f32 FUN_00109b90(void*, s32);
     s32 FUN_00109a20(void*, s32);
     void FUN_00109e80(f32, void*);
@@ -164,10 +164,10 @@ INCLUDE_ASM("asm/nonmatchings/lparser", FUN_001ab018);
 
 extern "C" {
 void FUN_001ab578(u8* p) {
-    FUN_003a5b40(p);
-    FUN_003a5ad8(FUN_003a5830(*(s32*)(p + 0xE0)));
+    CTxdStore_PushCurrentTxd(p);
+    CTxdStore_SetCurrentTxd(CTxdStore_FindTxdSlot(*(s32*)(p + 0xE0)));
     *(s32*)(p + 0xDC) = RwTextureRead(*(s32*)(p + 0xF0), *(s32*)(p + 0xF0));
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
 }
 }
 

@@ -211,7 +211,7 @@ extern "C" {
     void CleanUpOldReference(void*, void*) __asm__("FUN_0036d4f8");
     f32* FUN_00377460(void*);
     void FUN_0038e020(f32, s32, s32, f32, u32, s32, s32, void*, s32);
-    s32 FUN_0039fc48(void*, f32*, void*, void*, s32);
+    s32 CSprite_CalcScreenCoors(void*, f32*, void*, void*, s32) __asm__("FUN_0039fc48");
     void FUN_003af468(void);
     void FUN_003af768(void*, s32, s32, s32, s32, s32, s32, s32);
     void FUN_003af9b8(void*, s32, s32, s32, s32, s32, s32, void*);
@@ -228,7 +228,7 @@ extern "C" {
     void FUN_003c2730(void*, void*);
     void UpdateRwFrame(void*) __asm__("FUN_003c3208");
     void CStreaming_RequestModel(s16, s32, s32) __asm__("FUN_003cb900");
-    void FUN_003dfb58(void*);
+    void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
     s32 FUN_003e5d88(void*);
     s32 FUN_003e5d90(void*);
     void* FUN_003e5d98(void*, s16);
@@ -240,7 +240,7 @@ extern "C" {
     void FUN_003f3918(void*, s32);
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void FUN_003f3978(void*, s32, s32);
-    void FUN_003f3c30(void);
+    void Font_Reset(void) __asm__("FUN_003f3c30");
     void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
@@ -273,8 +273,8 @@ extern "C" {
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-    s32 FUN_0045d41c(void*, void*);
-    void FUN_0045d568(void*, void*);
+    s32 StrCmp(void*, void*) __asm__("FUN_0045d41c");
+    void StrCpy(void*, void*) __asm__("FUN_0045d568");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
@@ -2033,7 +2033,7 @@ s32 FUN_0025b6c8(void* a, void* b, f32* c, f32* d, f32* e, f32* f) {
     *d = 0.0f;
     *e = 0.0f;
     *f = 0.0f;
-    if (FUN_0039fc48(b, pos2d, &w, &h, 0) != 0) {
+    if (CSprite_CalcScreenCoors(b, pos2d, &w, &h, 0) != 0) {
         if (pos2d[0] > 6.3999996f && pos2d[0] < 633.6f && pos2d[1] > 4.48f && pos2d[1] < 443.52002f) {
             *c = pos2d[0];
             *d = 640.0f - pos2d[0];
@@ -2076,7 +2076,7 @@ void FUN_0025b8f0(s32 a, s32 b) {
         D_0050C960[1] = 0;
         FUN_00253980(D_0050C970);
         for (s32 i = 0; i < 16; i++) {
-            FUN_003dfb58(D_0050DEB0 + i * 4);
+            CSprite2d_ctor(D_0050DEB0 + i * 4);
         }
         D_0050DEF0[1] = 0;
     }
@@ -2455,7 +2455,7 @@ void FUN_0025cd98(void) {
         }
         *(u32*)(gRadar + 0x1AD4) = 1;
         Font_SetStyle(1);
-        FUN_003f3c30();
+        Font_Reset();
         Font_SetJustify(2);
         RGBA_Make(color, 0x1B, 0x59, 0x82, 0xFF);
         Font_SetColor(color);
@@ -2522,7 +2522,7 @@ void FUN_0025d090(const char* text, s16 a, u32 duration, s16 b) {
         CHud_Alloc();
     }
     if (*(s16*)(TheHud + 0x21E) == 0) {
-        if (FUN_0045d41c((void*)text, D_004CD418) == 0 && D_00487434 <= m_snTimeInMilliseconds && m_snTimeInMilliseconds <= D_00487438) {
+        if (StrCmp((void*)text, D_004CD418) == 0 && D_00487434 <= m_snTimeInMilliseconds && m_snTimeInMilliseconds <= D_00487438) {
             if (m_snTimeInMilliseconds - D_00487434 < 501) {
                 return;
             }
@@ -2532,7 +2532,7 @@ void FUN_0025d090(const char* text, s16 a, u32 duration, s16 b) {
                 gTextObject = CText_Construct(AllocMemory(5000));
             }
             FUN_003af768(Text_Get(gTextObject, (void*)text), -1, -1, -1, -1, -1, -1, 0);
-            FUN_0045d568(D_004CD418, (void*)text);
+            StrCpy(D_004CD418, (void*)text);
             D_00487434 = m_snTimeInMilliseconds;
         }
         D_00487438 = D_00487434 + (duration & 0xFFFF);

@@ -99,7 +99,7 @@ extern "C" {
     void FUN_001b0578(void*);
     void FUN_002fa390(void*);
     void FUN_0021df88(void);
-    void FUN_0045d568(void*, const char*);
+    void StrCpy(void*, const char*) __asm__("FUN_0045d568");
     void FUN_001a9930(void*, u32);
     void FUN_00288100(void);
     u32 FUN_0021deb0(void);
@@ -373,7 +373,7 @@ s32 CGame::InitialiseOnceAfterRW(void) {
 
 s32 CGame::Initialise(const char* datFile) {
     FUN_0021df88();
-    FUN_0045d568(D_00749110, datFile);
+    StrCpy(D_00749110, datFile);
     FUN_001a9930(D_00480550, 0x40000040);
     FUN_00288100();
     CGame_currLevel = 1;
@@ -577,7 +577,7 @@ s32 FUN_003b9ae0(void) {
 
 s32 FUN_003b9b60(const char* datFile) {
     FUN_0021df88();
-    FUN_0045d568(D_00749110, datFile);
+    StrCpy(D_00749110, datFile);
     FUN_001a9930(D_00480550, 0x40000040);
     FUN_00288100();
     CGame_currLevel = 1;

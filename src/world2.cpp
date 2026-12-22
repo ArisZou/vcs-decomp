@@ -400,7 +400,7 @@ extern "C" {
     f32 FUN_0044a8e8(f32, f32);
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-    void FUN_0045ce10(void*, const void*, u32);
+    void MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
     void FUN_0045e398(void*, const char*, ...);
     void FUN_004037e8(void*);
     void FUN_00460530(void (*)(void));
@@ -452,14 +452,14 @@ extern "C" {
     u32 FUN_00109cd0(void*, s32);
     s32 FUN_002dc048(void*, s32, lua_Debug*);
     s32 FUN_002dc5d0(void*, const char*, lua_Debug*);
-    s32 FUN_0045d41c(const char*, const char*);
+    s32 StrCmp(const char*, const char*) __asm__("FUN_0045d41c");
     s32* FUN_0045cc80(void);
     const char* FUN_00461c10(s32);
     void FUN_003e5fd0(void*, s32);
     void FUN_003e66f8(void*, s32);
     void FUN_003e6910(void*);
     s32 FUN_0010a668(void*, s32, s32, s32);
-    u32 FUN_0045d680(const char*);
+    u32 StrLen(const char*) __asm__("FUN_0045d680");
     void FUN_0019b070(void*, const char*, u32, const char*);
     RwFrame* GetAnimHierarchyFromClumpCB(RwFrame* frame, void* data) __asm__("FUN_0019b4a8");
     RpHAnimHierarchy* RpHAnimFrameGetHierarchy(RwFrame* frame) __asm__("FUN_0024eb98");
@@ -605,7 +605,7 @@ s32 luaL_argerror(void* L, s32 narg, const char* extramsg) {
     lua_Debug ar;
     FUN_002dc048(L, 0, &ar);
     FUN_002dc5d0(L, D_004A6B50, &ar);
-    if (FUN_0045d41c(ar.namewhat, D_004A6B58) == 0) {
+    if (StrCmp(ar.namewhat, D_004A6B58) == 0) {
         narg--;
         if (narg == 0) {
             return luaL_error(L, D_004A6B60, ar.name, extramsg);
@@ -673,7 +673,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199ea8);
 // luaL_findstring (Lua 5.0 lauxlib)
 s32 luaL_findstring(const char* name, const char* const* list) {
     for (s32 i = 0; list[i] != 0; i++) {
-        if (FUN_0045d41c(list[i], name) == 0) {
+        if (StrCmp(list[i], name) == 0) {
             return i;
         }
     }
@@ -720,7 +720,7 @@ void* luaL_checkudata(void* L, s32 ud, const char* tname) {
     }
     FUN_0010a1e0(L, LUA_REGISTRYINDEX);
     const char* tn = FUN_00109c38(L, -1);
-    if (tn != NULL && FUN_0045d41c(tn, tname) == 0) {
+    if (tn != NULL && StrCmp(tn, tname) == 0) {
         FUN_00109788(L, -2);
         return FUN_00109d48(L, ud);
     }
@@ -783,7 +783,7 @@ const char* luaL_optlstring(void* L, s32 narg, const char* def, u32* len) {
             if (def == NULL) {
                 *len = 0;
             } else {
-                *len = FUN_0045d680(def);
+                *len = StrLen(def);
             }
         }
         return def;
@@ -1041,7 +1041,7 @@ void luaL_addvalue(luaL_Buffer* B) {
     u32 vl = FUN_00109cd0(L, -1);
     u32 buffree = static_cast<u32>(LUAL_BUFFERSIZE - (B->p - B->buffer));
     if (vl <= buffree) {
-        FUN_0045ce10(B->p, FUN_00109c38(L, -1), vl);
+        MemCpy(B->p, FUN_00109c38(L, -1), vl);
         B->p += vl;
         FUN_00109788(L, -2);
     } else {
@@ -1164,7 +1164,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b070);
 #ifdef NON_MATCHING
 // luaL_dostring
 void lua_dostring(void* L, const char* buff) {
-    u32 size = FUN_0045d680(buff);
+    u32 size = StrLen(buff);
     FUN_0019b070(L, buff, size, buff);
 }
 #else

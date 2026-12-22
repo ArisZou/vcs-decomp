@@ -64,7 +64,7 @@ extern "C" {
     s32 FUN_003351f8(lua_State* L, ZIO* z, s32 binary);
     void FUN_0030c860(lua_State* L, const Proto* Main, void* w, void* data);
     void FUN_002dd228(lua_State* L);
-    u32 FUN_0045d680(const char* s);
+    u32 StrLen(const char* s) __asm__("FUN_0045d680");
 
     /* Keep distinct from luaV_lessthan / luaV_gettable - note addresses below! */
     /*Wait: FUN_001b26e0 is luaV_gettable? Check FUN_0010a190 vs FUN_00109b20!*/
@@ -340,7 +340,7 @@ extern "C" {
         if (s == NULL)
             FUN_00109e68(L);
         else
-            FUN_00109ea0(L, s, FUN_0045d680(s));
+            FUN_00109ea0(L, s, StrLen(s));
     }
 
     const char* FUN_00109f80(lua_State* L, const char* fmt, va_list argp) {

@@ -7,7 +7,7 @@ extern "C" {
     extern u8 D_006EDD30[];
     extern u32 D_00486B08;
     extern s32 D_004883D8;
-    extern s32 D_006F4D14;
+    extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
     extern u8 D_00673094[];
     extern s32 D_006730A0;
     extern CVectorPad D_006EDD70;
@@ -34,7 +34,7 @@ extern "C" {
     s32 FUN_00274488(void*, void*);
     s32 FUN_004570c8(void);
     void FUN_0040dc30(void);
-    void* FUN_0045ce10(void*, const void*, u32);
+    void* MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
     s32 FUN_00452e78(void*);
     s32 FUN_00452f68(void*);
     void FUN_00452320(void);
@@ -69,7 +69,7 @@ extern "C" void FUN_00318f38(void) {
     if (D_004883D8 != 0) {
         FUN_003199a8();
     }
-    if (D_006F4D14 == 0) {
+    if (TheCamera_m_WideScreenOn == 0) {
         FUN_00318f80();
         FUN_00319058();
     }

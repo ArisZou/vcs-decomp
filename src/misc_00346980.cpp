@@ -11,7 +11,7 @@ extern CPool* D_00489ECC;
 extern char D_004B84B0[];
 
 RwTexture* FUN_00346b80(const char* name);
-s32 FUN_003a5830(const char* name);
+s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
 s32 FUN_00461b00(const char* a, const char* b);
 s32 FUN_00366480(const char* name);
 
@@ -77,7 +77,7 @@ RwTexture* FUN_00346b80(const char* name) {
     if (D_004887B8 != NULL) {
         RwTexture* tex = FUN_00346a80((RwTexDictionary*)D_004887B8, name);
         if (tex == NULL) {
-            s32 id = FUN_003a5830(D_004B84B0);
+            s32 id = CTxdStore_FindTxdSlot(D_004B84B0);
             if (id != -1) {
                 TxdDef* def = D_00489ECC->GetSlot<TxdDef>(id);
                 tex = FUN_00346a80(def->texDict, name);

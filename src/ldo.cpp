@@ -59,7 +59,7 @@ extern "C" {
     Proto* FUN_00222a70(lua_State* L, ZIO* z, Mbuffer* buff);
     Proto* FUN_002dbe88(lua_State* L, ZIO* z, Mbuffer* buff);
     void FUN_0043eba0(lua_State* L);
-    u32 FUN_0045d680(const char* s);
+    u32 StrLen(const char* s) __asm__("FUN_0045d680");
     s32 setjmp(jmp_buf env);
     __attribute__((noreturn)) void FUN_0045d0d8(jmp_buf env, s32 val);
     __attribute__((noreturn)) void FUN_004438e8(s32 status);
@@ -335,7 +335,7 @@ extern "C" {
 
     static s32 FUN_00334dd8(lua_State* L, const char* msg) {
         L->top = L->ci->base;
-        setsvalue2s(L->top, FUN_002bf408(L, msg, FUN_0045d680(msg)));
+        setsvalue2s(L->top, FUN_002bf408(L, msg, StrLen(msg)));
         incr_top(L);
         return LUA_ERRRUN;
     }

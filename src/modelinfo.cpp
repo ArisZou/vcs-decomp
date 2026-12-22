@@ -9,7 +9,7 @@ extern "C" {
 
     u32 FUN_00366480(const char* str);
     void FUN_00394a90(void* vehicleModelInfo);
-    void FUN_003dfb58(void* obj);
+    void CSprite2d_ctor(void* obj) __asm__("FUN_003dfb58");
 }
 
 static inline CBaseModelInfo* GetModelInfoById(s32 id) {
@@ -23,7 +23,7 @@ void FUN_001a7bd0(s32 init, s32 priority) {
         u32* p = D_004E5C90;
         do {
             i--;
-            FUN_003dfb58(p);
+            CSprite2d_ctor(p);
             p++;
         } while (i != -1);
     }

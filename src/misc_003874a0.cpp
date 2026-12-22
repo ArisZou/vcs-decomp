@@ -30,7 +30,7 @@ extern "C" {
     void FUN_002e0b30(TiXmlString*, const TiXmlString*);
     void FUN_002e0d70(void*, const char*);
     s32 FUN_002e0f28(const TiXmlString*, const TiXmlString*);
-    void FUN_0045d568(char*, const char*);
+    void StrCpy(char*, const char*) __asm__("FUN_0045d568");
     void FUN_00460500(const char*, s32, const char*);
     void FUN_00476180(TiXmlString*);
     void FUN_00476268(TiXmlCursor*);
@@ -85,7 +85,7 @@ extern "C" TiXmlStrBuf* FUN_003877f8(TiXmlStrBuf* self, const TiXmlString* str) 
     s32 len = TiXmlString_length(str);
     self->ptr = (char*)FUN_002bd178(len + 1);
     if (self->ptr != 0) {
-        FUN_0045d568(self->ptr, TiXmlString_cstr(str));
+        StrCpy(self->ptr, TiXmlString_cstr(str));
     }
     return self;
 }

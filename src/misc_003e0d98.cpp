@@ -75,7 +75,7 @@ extern "C" {
     void FUN_00219418(void*, s32);
     s32 FUN_00447dd8(s32);
     void FUN_00471070(void*, const char*, void*);
-    s32 FUN_0045d680(const char*);
+    s32 StrLen(const char*) __asm__("FUN_0045d680");
     s32 FUN_0045cd7c(const char*, const char*);
 }
 
@@ -275,7 +275,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003e0d98", func_003E15B8);
 
 #ifdef NON_MATCHING
 static inline bool MatchStrSpan(Unk003e26d8Str* str, const char* target) {
-    s32 len = FUN_0045d680(target);
+    s32 len = StrLen(target);
     bool b = false;
     if (str->m_end - str->m_begin == len) {
         b = (FUN_0045cd7c(str->m_begin, target) == 0);

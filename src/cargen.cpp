@@ -154,7 +154,7 @@ extern "C" {
     void PlayFrontEndSound(void* mgr, s32 soundId, s32 flag) __asm__("FUN_002fa808");
     s32 FUN_0025a930(s32 unk, CRunningScript* script, f32 x, f32 y, f32 z, f32 radius);
     s32 FUN_00258e60(CRunningScript* script, s32 weapon, s32 classId);
-    s32 FUN_0045d41c(const char* a, const char* b);
+    s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
     void FUN_0011bae0(void* p, s32 id, s32 type, const CVector* pos, f32 radius);
     void FUN_0031f458(u8* hud, s32 val);
     void FUN_0031c180(u8* hud, s32 msg, s32 param_3, s32 param_4, s32 param_5);
@@ -230,7 +230,7 @@ extern "C" {
     void DMAudio_PlayOneShot(f32 x, f32 y, void* audio, s32 audioEntityId, s32 soundId) __asm__("FUN_002fa458");
     void FUN_003b0990(void* text);
     void FUN_003b0c80(void* text);
-    void FUN_0045d568(char* dst, const char* src);
+    void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void FUN_003f47b0(void* dm, s32 door, s32 status);
     void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, bool noFlying);
     void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
@@ -4849,7 +4849,7 @@ s64 ScriptCommand_CompareStrings(CRunningScript* script) {
     if (secondStrOffset != 0) {
         secondStrOffset += CTheScripts_ScriptSpace;
     }
-    script->UpdateCompareFlag(FUN_0045d41c((const char*)firstStrOffset, (const char*)secondStrOffset) == 0);
+    script->UpdateCompareFlag(StrCmp((const char*)firstStrOffset, (const char*)secondStrOffset) == 0);
     return 0;
 }
 #else
@@ -4894,7 +4894,7 @@ s64 ScriptCmd_CallWithTwoTextKeys(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &key2);
     const char* textKey2 = (key2 != 0) ? (const char*)(key2 + CTheScripts_ScriptSpace) : NULL;
 
-    FUN_0045d568((char*)textKey1, (char*)textKey2);
+    StrCpy((char*)textKey1, (char*)textKey2);
     return 0;
 }
 #else

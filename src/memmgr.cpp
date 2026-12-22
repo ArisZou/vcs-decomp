@@ -19,10 +19,10 @@ extern "C" {
     void FUN_0024ebb8(void);
     void FUN_0024eba0(void* a, void* b);
     s32 FUN_00461b00(const char* a, const char* b);
-    u32 FUN_0045d680(const char* s);
+    u32 StrLen(const char* s) __asm__("FUN_0045d680");
     void* FUN_002bd178(s32 size);
     void FUN_002bd1d8(void* ptr);
-    void FUN_0045d568(char* dst, const char* src);
+    void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224e48(void* mgr, s32 idx);
     s32 FUN_0036ed38(void);
@@ -49,8 +49,8 @@ extern "C" {
     void FUN_003dfc50(void);
     void FUN_0019b118(void);
     void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
-    void FUN_003f3c30(void);
-    void FUN_003f40b0(f32 a);
+    void Font_Reset(void) __asm__("FUN_003f3c30");
+    void Font_SetScale(f32 a) __asm__("FUN_003f40b0");
     void FUN_001a7660(const char* src, u16* dst);
     void Font_PrintString(void* s, s32 a, s32 b) __asm__("FUN_003f3d10");
 
@@ -58,7 +58,7 @@ extern "C" {
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_0021c258(void);
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
-    void FUN_0045ce10(void* dst, const char* src, s32 size);
+    void MemCpy(void* dst, const char* src, s32 size) __asm__("FUN_0045ce10");
 
     void FUN_001ce8e0(void* self, s32 type);
     void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
@@ -148,7 +148,7 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
         FormatString(buf, D_00499290, volTotal, volFree, volLargest);
         FUN_00106d70(buf, 8, 0x5F);
 
-        FUN_003f40b0(0.5f);
+        Font_SetScale(0.5f);
 
         s32 count = FUN_002bc1c8(D_0051F420);
         s32* endBlock = D_0051F430;
@@ -215,8 +215,8 @@ extern "C" void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d) {
     FUN_003dfc50();
     FUN_0019b118();
     Font_SetStyle(1);
-    FUN_003f3c30();
-    FUN_003f40b0(0.75f);
+    Font_Reset();
+    Font_SetScale(0.75f);
     u16 buf[512];
     FUN_001a7660(d, buf);
     Font_PrintString(buf, 8, 8);
@@ -247,8 +247,8 @@ extern "C" s32 FUN_00106dc0(const char* name) {
                 b2 = 1;
             if (b2 && D_004818A8 < 0x14) {
                 ZeroMemory(D_00728A80 + D_004818A8 * 0x80, 0, 0x80);
-                s32 len = FUN_0045d680(name);
-                FUN_0045ce10(D_00728A80 + D_004818A8 * 0x80, name,
+                s32 len = StrLen(name);
+                MemCpy(D_00728A80 + D_004818A8 * 0x80, name,
                              len < 0x81 ? len : 0x80);
                 D_004818A8 = D_004818A8 + 1;
                 return 1;
@@ -326,10 +326,10 @@ INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00107048);
 
 extern "C" void FUN_001070d8(s32 self, const char* str) {
     if (FUN_00461b00(str, (const char*)D_00499410) != 0) {
-        s32 len = FUN_0045d680(str);
+        s32 len = StrLen(str);
         char* p = (char*)FUN_002bd178(len + 1);
         *(void**)(self + 0x2c) = p;
-        FUN_0045d568(p, str);
+        StrCpy(p, str);
     }
 }
 

@@ -9,10 +9,10 @@ u32 GetRandomNumber() __asm__("FUN_00408058");
 void FUN_00228e00();
 f32 GameSin(f32) __asm__("FUN_0044a2d0");
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
-s32 FUN_003a5830(const char*);
-void FUN_003a5b40();
-void FUN_003a5ad8(s32);
-void FUN_003a5b68();
+s32 CTxdStore_FindTxdSlot(const char*) __asm__("FUN_003a5830");
+void CTxdStore_PushCurrentTxd() __asm__("FUN_003a5b40");
+void CTxdStore_SetCurrentTxd(s32) __asm__("FUN_003a5ad8");
+void CTxdStore_PopCurrentTxd() __asm__("FUN_003a5b68");
 void** RwTextureRead(const char*, s32) __asm__("FUN_00346c80");
 CParticle* FUN_001e9040(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
                       CEntity* pEntity, s32 nRotationSpeed,
@@ -39,7 +39,7 @@ s32 FUN_00476770(void*);
 void FUN_0039fbf0(f32);
 void FUN_003a2c08(f32, f32, f32, f32, f32, const RwRGBA*, u8, u8);
 void FUN_003a2ac0(f32, f32, f32, f32, const RwRGBA*, u8, u8);
-s32 FUN_0039fc48(const void*, void*, f32*, f32*, s32);
+s32 CSprite_CalcScreenCoors(const void*, void*, f32*, f32*, s32) __asm__("FUN_0039fc48");
 f32 Asin(f32) __asm__("FUN_0044a548");
 void FUN_003a18f0(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 void FUN_0039ff48(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
@@ -240,9 +240,9 @@ extern "C" void FUN_001e81c8() {
         D_0072E658[i] = GameCos(angle);
     }
 
-    s32 txd = FUN_003a5830("particle");
-    FUN_003a5b40();
-    FUN_003a5ad8(txd);
+    s32 txd = CTxdStore_FindTxdSlot("particle");
+    CTxdStore_PushCurrentTxd();
+    CTxdStore_SetCurrentTxd(txd);
 
     static const char* smokeNames[] = { "smoke1", "smoke2", "smoke3", "smoke4", "smoke5" };
     for (s32 i = 0; i < 5; i++) {
@@ -385,7 +385,7 @@ extern "C" void FUN_001e81c8() {
     D_004FE94C = RwTextureRead("swimwake2", 0);
     D_004FE950 = *D_004FE94C;
 
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
 
     for (s32 i = 0; i < 90; i++) {
         tParticleSystemData* pData = &D_0070F318[i];
@@ -1250,7 +1250,7 @@ extern "C" void FUN_001ead88() {
             if (bDraw) {
                 CVectorPad screenPos;
                 f32 w, h;
-                if (FUN_0039fc48(&worldPos, &screenPos, &w, &h, 1) != 0) {
+                if (CSprite_CalcScreenCoors(&worldPos, &screenPos, &w, &h, 1) != 0) {
                     if ((pData->Flags & 0x4000) != 0) {
                         f32 dx = p->m_vecPosition.x - D_006F4500;
                         f32 dy = p->m_vecPosition.y - D_006F4504;
@@ -1340,7 +1340,7 @@ extern "C" void FUN_001ead88() {
                         tailWorld.z = p->m_vecPosition.z - p->m_vecVelocity.z;
                         CVectorPad tailScreen;
                         f32 tw, th;
-                        if (FUN_0039fc48(&tailWorld, &tailScreen, &tw, &th, 1) == 0) {
+                        if (CSprite_CalcScreenCoors(&tailWorld, &tailScreen, &tw, &th, 1) == 0) {
                             tw = 0.0f;
                             th = 0.0f;
                         } else {

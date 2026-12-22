@@ -71,7 +71,7 @@ extern "C" {
     void FUN_00428470(void);
     u8* GetPad(s32) __asm__("FUN_002852a8");
     void FUN_00281d90(s32);
-    void FUN_0045d568(char*, const char*);
+    void StrCpy(char*, const char*) __asm__("FUN_0045d568");
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* CText_Construct(void*) __asm__("FUN_003fb340");
@@ -100,7 +100,7 @@ extern "C" {
     s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
     void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
     void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
-    void FUN_003e0b10(CRect*, CRGBA*, s32);
+    void CSprite2d_DrawRect(CRect*, CRGBA*, s32) __asm__("FUN_003e0b10");
     s32 FUN_002bc1a8(void*);
     void FindPlayerCoors(CVectorPad*) __asm__("FUN_0024a150");
     void FUN_001984a8(f32, CVectorPad*, s32);
@@ -656,7 +656,7 @@ void CCutsceneMgr::Initialise(s32 archiveHandle) {
 
 // Logic-verified against SLUS_215.90
 void CCutsceneMgr::LoadAnimationUncompressed(const char* name) {
-    FUN_0045d568(m_pData->m_aEffects[unk_80], name);
+    StrCpy(m_pData->m_aEffects[unk_80], name);
     s32 index = unk_80 + 1;
     unk_80 = index;
     m_pData->m_aEffects[index][0] = '\0';
@@ -811,10 +811,10 @@ void CCutsceneMgr::DrawBorders(void) {
         CRGBA col1, col2;
         CRect_Init(&rect, 0.0f, 34.0f, 480.0f, 0.0f);
         SetRGBA(&col1, 0, 0, 0, 0xFF);
-        FUN_003e0b10(&rect, &col1, 1);
+        CSprite2d_DrawRect(&rect, &col1, 1);
         CRect_Init(&rect, 0.0f, 272.0f, 480.0f, 238.0f);
         SetRGBA(&col2, 0, 0, 0, 0xFF);
-        FUN_003e0b10(&rect, &col2, 1);
+        CSprite2d_DrawRect(&rect, &col2, 1);
     }
 }
 

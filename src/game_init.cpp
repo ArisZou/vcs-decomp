@@ -277,7 +277,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s32 FUN_0040d450(void);
     f32 FUN_0044a3c0(f32);
-    void* FUN_0045ce10(void*, const void*, s32);
+    void* MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
     void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
     u32 FUN_00478628(void*);
     void FUN_00468318(u32);
@@ -5048,7 +5048,7 @@ u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) {
             InitIm3DPacketHeader(packet, block, count, size, program);
             packet->m_nRefTag = static_cast<u64>(0x10000000u | size);
 
-            FUN_0045ce10(reinterpret_cast<void*>(packet + 1),
+            MemCpy(reinterpret_cast<void*>(packet + 1),
                          reinterpret_cast<const void*>(static_cast<u32>(block->m_apData[i])),
                          static_cast<s32>(count << 6));
 

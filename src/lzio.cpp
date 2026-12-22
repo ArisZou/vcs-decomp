@@ -2,7 +2,7 @@
 
 extern "C" {
     void* FUN_003906e0(lua_State* L, void* block, lu_mem oldsize, lu_mem size);
-    void* FUN_0045ce10(void* dst, const void* src, u32 n);
+    void* MemCpy(void* dst, const void* src, u32 n) __asm__("FUN_0045ce10");
 
     s32 FUN_00387278(ZIO* z) {
         u32 size;
@@ -43,7 +43,7 @@ extern "C" {
                 }
             }
             m = (n <= z->n) ? n : z->n;
-            FUN_0045ce10(b, z->p, m);
+            MemCpy(b, z->p, m);
             z->n -= m;
             z->p += m;
             b = (char*)b + m;

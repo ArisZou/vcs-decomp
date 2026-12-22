@@ -24,7 +24,7 @@ void FUN_00405210(void*, void*);
 s32 FUN_00410ab0(void);
 s32 FUN_0045cd7c(const char*, const char*);
 void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
-s32 FUN_0045d680(const char*);
+s32 StrLen(const char*) __asm__("FUN_0045d680");
 void FormatString(void*, const char*, s32) __asm__("FUN_0045f378");
 u8 FUN_004605f0(void*);
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
@@ -76,7 +76,7 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
     col[2] = rawCol[2];
     col[3] = rawCol[3];
 
-    s32 targetLen = FUN_0045d680(D_004B4830);
+    s32 targetLen = StrLen(D_004B4830);
     bool isMatch = false;
     if ((s32)(str.m_pEnd - str.m_pBegin) == targetLen) {
         if (FUN_0045cd7c(str.m_pBegin, D_004B4830) == 0) {

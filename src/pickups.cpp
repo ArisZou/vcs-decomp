@@ -239,10 +239,10 @@ extern "C" {
     void CPed_Say(void* ped, s32 arg) __asm__("FUN_00174a90");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_0040e1d0(f32, f32, f32, f32, s32, CVectorPad*, CVectorPad*, s32, s32);
-    s32 FUN_0039fc48(CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 arg5);
+    s32 CSprite_CalcScreenCoors(CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 arg5) __asm__("FUN_0039fc48");
     void FUN_001a7660(void* src, void* dst);
     void Font_SetStyle(s32 arg) __asm__("FUN_003f4000");
-    void FUN_003f3c30(void);
+    void Font_Reset(void) __asm__("FUN_003f3c30");
     void Font_SetJustify(s32 arg) __asm__("FUN_003f41e0");
     void RGBA_Make(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     void Font_SetColor(u8* col) __asm__("FUN_003f4020");
@@ -1211,7 +1211,7 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
             CVectorPad screenPos;
             f32 distX;
             f32 distY;
-            if (FUN_0039fc48(&worldPos, &screenPos, &distX, &distY, 1) != 0) {
+            if (CSprite_CalcScreenCoors(&worldPos, &screenPos, &distX, &distY, 1) != 0) {
                 tPickupMessage* msg = &D_0072D448[D_004CD304];
                 msg->x = screenPos.x;
                 msg->y = screenPos.y;
@@ -1467,7 +1467,7 @@ void CPickups_RenderPickUpText(void) {
         }
         if (text != NULL) {
             Font_SetStyle(1);
-            FUN_003f3c30();
+            Font_Reset();
             Font_SetJustify(2);
             RGBA_Make(color, D_0072D448[i].r, D_0072D448[i].g, D_0072D448[i].b, D_0072D448[i].a);
             Font_SetColor(color);

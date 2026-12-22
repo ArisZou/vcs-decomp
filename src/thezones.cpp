@@ -13,7 +13,7 @@ extern "C" {
 
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     f64 FUN_00445600(f32 x);
-    char* FUN_0045d568(char* dst, const char* src);
+    char* StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
     s32 FUN_002287e8(s32 h1, s32 h2);
 
@@ -101,7 +101,7 @@ s16 CTheZones_FindZoneByLabel(CTheZones* self, const char* name, s32 type) {
         char text[8];
     } label;
     label.packed = 0;
-    FUN_0045d568(label.text, name);
+    StrCpy(label.text, name);
     switch (type) {
         case 0:
         case 1:
@@ -148,7 +148,7 @@ s16 CTheZones_FindZoneByLabel(CTheZones* self, const char* name, s32 type) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s16 FUN_003675c0(CTheZones* self, const char* name, s32 type) {
     u64 buf = 0;
-    FUN_0045d568((char*)&buf, name);
+    StrCpy((char*)&buf, name);
     switch (type) {
         case 0:
         case 1:
@@ -201,7 +201,7 @@ s16 CTheZones_FindNextZoneByLabel(CTheZones* self, const char* name, s32 type) {
     } label;
     label.packed = 0;
     self->FindIndex++;
-    FUN_0045d568(label.text, name);
+    StrCpy(label.text, name);
     switch (type) {
         case 0:
         case 1:
@@ -246,7 +246,7 @@ s16 CTheZones_FindNextZoneByLabel(CTheZones* self, const char* name, s32 type) {
 s16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
     u64 buf = 0;
     self->FindIndex++;
-    FUN_0045d568((char*)&buf, name);
+    StrCpy((char*)&buf, name);
     switch (type) {
         case 0:
         case 1:

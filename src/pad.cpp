@@ -46,7 +46,7 @@ extern u8 D_006F4540[];
 extern f32 D_006F4C98;
 extern f32 D_006F4CBC;
 extern s16 D_006F4CC0;
-extern s32 D_006F4D14;
+extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 extern u8* TheHud __asm__("D_0048F374");
 extern void* gTextObject __asm__("D_0048A2A0");
 extern u8 D_004B0A50[];
@@ -152,15 +152,15 @@ void FUN_0037dea8(void*, void*, s16, s32);
 s32 FUN_00377400(void*);
 s32 FUN_003b5130(void*);
 s32 FUN_003b6900(void*);
-void FUN_003e0b10(void*, void*, s32);
+void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void FUN_003e4260(void);
 s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
-void FUN_003f3c30(void);
+void Font_Reset(void) __asm__("FUN_003f3c30");
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(void*) __asm__("FUN_003f4020");
 void Font_DrawRect(void*) __asm__("FUN_003f4050");
-void FUN_003f40b0(f32);
+void Font_SetScale(f32) __asm__("FUN_003f40b0");
 s32 FUN_003f4110(void);
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
 s32 FUN_003f4308(void*, s32, void*, s32);
@@ -1907,7 +1907,7 @@ void FUN_00286e90(void) {
     u8 col[16];
     D_00487A60 = 0;
     if ((*(s16*)(GetPad(0) + 0x96) == 0 || *(s16*)(GetPad(0) + 0x96) == 0x20) &&
-        (D_006F4D14 == 0 || *(s16*)(GetPad(0) + 0x96) == 0x20)) {
+        (TheCamera_m_WideScreenOn == 0 || *(s16*)(GetPad(0) + 0x96) == 0x20)) {
         s32 changed = 0;
         if (D_004CD338 == 0 && D_004CD33C == 0) {
             if (m_snTimeInMillisecondsPauseMode - D_00487A7C > 2000) {
@@ -1929,10 +1929,10 @@ void FUN_00286e90(void) {
         if (D_00487A7A != 0 && D_00489F90 == 0) {
             CRect_Init(0, 76.0f, 480.0f, 196.0f, rect);
             SetRGBA(col, 0x32, 0x32, 0x32, 0xD2);
-            FUN_003e0b10(rect, col, 1);
-            FUN_003f40b0(0.75f);
+            CSprite2d_DrawRect(rect, col, 1);
+            Font_SetScale(0.75f);
             Font_SetStyle(1);
-            FUN_003f3c30();
+            Font_Reset();
             Font_SetJustify(2);
             RGBA_Make(rect, 0xFF, 0xFF, 200, 200);
             Font_SetColor(rect);

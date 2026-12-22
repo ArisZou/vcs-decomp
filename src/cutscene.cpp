@@ -17,7 +17,7 @@ extern "C" {
     void FUN_002f4ca8(void);
     void FUN_002f4cc0(void);
     void FUN_003cc080(void);
-    void FUN_0045d568(char* dst, const char* src);
+    void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
     void LoadCutsceneData_preload(CCutsceneMgr* mgr) __asm__("FUN_00426220");
     void* FUN_0039fb60(void* atomic);
     void FUN_00175280(void* dst, void* src, s32 count, void* mat);
@@ -203,7 +203,7 @@ void IsPedInVehicle(void*) __asm__("FUN_00219d50");
 s32 FUN_0045f400(const char*, const char*, ...);
 char* FUN_004621f0(char*, const char*);
 void FUN_00461fb0(char*);
-u32 FUN_0045d680(const char*);
+u32 StrLen(const char*) __asm__("FUN_0045d680");
 void FUN_00280160(void*, const char*);
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void FUN_0045db48(char*, const char*, s32);
@@ -449,17 +449,17 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                 char objName[32];
                 char animName[32];
                 FUN_0045f400(FUN_004621f0(line, D_004C8338), D_004C8058, &num);
-                FUN_0045d568(objName, FUN_004621f0(NULL, D_004C8338));
+                StrCpy(objName, FUN_004621f0(NULL, D_004C8338));
                 char* pAnim = FUN_004621f0(NULL, D_004C8338);
                 FUN_00461fb0(objName);
                 bool first = true;
                 if (pAnim != NULL) {
                     do {
-                        FUN_0045d568(animName, pAnim);
+                        StrCpy(animName, pAnim);
                         FUN_00461fb0(animName);
                         s32 idx = mgr->m_numCutsceneObjs;
-                        FUN_0045d568(mgr->m_pData->m_aAnimNames[idx], objName);
-                        FUN_0045d568(mgr->m_pData->m_aAttachNames[idx], animName);
+                        StrCpy(mgr->m_pData->m_aAnimNames[idx], objName);
+                        StrCpy(mgr->m_pData->m_aAttachNames[idx], animName);
                         if (first) {
                             first = false;
                             mgr->m_pData->m_aEntitySlots[idx] = 0;
@@ -478,13 +478,13 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                 s32 startTime, endTime;
                 char textKey[8];
                 FUN_0045f400(line, D_004C8340, &startTime, &endTime, textKey);
-                for (u32 k = 0; k < FUN_0045d680(textKey); k++) {
+                for (u32 k = 0; k < StrLen(textKey); k++) {
                     if (static_cast<u8>(textKey[k] - 'a') < 26) {
                         textKey[k] -= 0x20;
                     }
                 }
                 s32 idx = mgr->m_numSubtitles;
-                FUN_0045d568(mgr->m_pData->m_aSubtitleKeys[idx], textKey);
+                StrCpy(mgr->m_pData->m_aSubtitleKeys[idx], textKey);
                 mgr->m_pData->m_aSubtitleStartTimes[idx] = startTime;
                 mgr->m_pData->m_aSubtitleDurations[idx] = endTime - startTime;
                 mgr->m_numSubtitles++;
@@ -507,7 +507,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                 removeInfo->pos.x = x;
                 removeInfo->pos.y = y;
                 removeInfo->pos.z = z;
-                FUN_0045d568(removeInfo->name, name);
+                StrCpy(removeInfo->name, name);
                 mgr->m_numRemovedEntities++;
                 break;
             }
@@ -532,7 +532,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                 effect->iTime = iTime;
                 effect->unk1 = unk1;
                 effect->unk2 = unk2;
-                FUN_0045d568(effect->name2, name2);
+                StrCpy(effect->name2, name2);
                 effect->x = x;
                 effect->y = y;
                 effect->z = z;
@@ -541,7 +541,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
                 effect->unkZ = uz;
                 effect->unk10 = 0;
                 effect->unk11 = 0;
-                FUN_0045d568(effect->name, name);
+                StrCpy(effect->name, name);
                 mgr->unk_64++;
                 break;
             }
@@ -754,7 +754,7 @@ void LoadCutsceneData(CCutsceneMgr* mgr, const char* name) {
     if (mgr->m_bHasStoredWeapons == 0) {
         FUN_003cc080();
     }
-    FUN_0045d568(mgr->m_szCutsceneName, name);
+    StrCpy(mgr->m_szCutsceneName, name);
     LoadCutsceneData_preload(mgr);
     FUN_002f4cc0();
 }
@@ -766,7 +766,7 @@ extern "C" void FUN_004277b8(CCutsceneMgr* mgr, const char* name) {
     if (mgr->m_bHasStoredWeapons == 0) {
         FUN_003cc080();
     }
-    FUN_0045d568(mgr->m_szCutsceneName, name);
+    StrCpy(mgr->m_szCutsceneName, name);
     LoadCutsceneData_preload(mgr);
     FUN_002f4cc0();
 }

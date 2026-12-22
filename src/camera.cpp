@@ -110,7 +110,7 @@ void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 void FUN_0037c5e0(f32);
 void FUN_003cbe90(void*);
-void FUN_003e0b10(void*, void*, s32);
+void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 s32 CamStairsForPlayer(void) __asm__("FUN_0040d3f0");
 f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
@@ -259,11 +259,11 @@ void CCamera::DrawBordersForWideScreen(void) {
 
     CRect_Init(0.0f, borderHeight, width, 0.0f, rect);
     SetRGBA(col, 0, 0, 0, 0xFF);
-    FUN_003e0b10(rect, col, 1);
+    CSprite2d_DrawRect(rect, col, 1);
 
     CRect_Init(0.0f, height, width, height - borderHeight, rect);
     SetRGBA(col + 4, 0, 0, 0, 0xFF);
-    FUN_003e0b10(rect, col + 4, 1);
+    CSprite2d_DrawRect(rect, col + 4, 1);
 }
 extern "C" {
 #else
@@ -273,10 +273,10 @@ void FUN_00376ca0(u8* cam) {
     f32 w = 480.0f;
     CRect_Init(0.0f, *(f32*)(cam + 0x824) * 1.36f, w, 0.0f, rect);
     SetRGBA(col, 0, 0, 0, 0xFF);
-    FUN_003e0b10(rect, col, 1);
+    CSprite2d_DrawRect(rect, col, 1);
     CRect_Init(0.0f, 272.0f, w, 272.0f - *(f32*)(cam + 0x824) * 1.36f, rect);
     SetRGBA(col + 4, 0, 0, 0, 0xFF);
-    FUN_003e0b10(rect, col + 4, 1);
+    CSprite2d_DrawRect(rect, col + 4, 1);
 }
 #endif
 

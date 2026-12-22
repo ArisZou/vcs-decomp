@@ -73,14 +73,14 @@ extern "C" {
 
     void* FUN_002bd178(s32 size);
     void FUN_002bd1d8(void* ptr);
-    void FUN_0045ce10(void* dst, const void* src, s32 size);
+    void MemCpy(void* dst, const void* src, s32 size) __asm__("FUN_0045ce10");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     void FUN_00403820(void* p, s32 n);
-    void FUN_003a5b40(void);
-    void* FUN_003a5830(const char* name);
-    void FUN_003a5ad8(void* txd);
+    void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+    void* CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
+    void CTxdStore_SetCurrentTxd(void* txd) __asm__("FUN_003a5ad8");
     void* RwTextureRead(const char* name, s32 flags) __asm__("FUN_00346c80");
-    void FUN_003a5b68(void);
+    void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     void FUN_0016eb38(f32 a, f32 b, CVector* pos, s32 n, CVectorPad* p, u8 r, u8 g, u8 b2, u8 a2, s32 flags, s32 unk);
     void FUN_00389128(CStaticShadow* shadow);
     void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVerts, u32 color, CVectorPad* off, s32 c, s32 d);
@@ -196,7 +196,7 @@ void FUN_00389128(CStaticShadow* shadow) {
         shadow->m_nNumVerts = count;
         shadow->m_pPolyData = FUN_002bd178(count * sizeof(CShadowPolyVert));
         *(CVectorPad*)shadow->m_vecOffset = D_006FE980;
-        FUN_0045ce10(shadow->m_pPolyData, D_006FE990, (u8*)D_006FE994 - (u8*)D_006FE990);
+        MemCpy(shadow->m_pPolyData, D_006FE990, (u8*)D_006FE994 - (u8*)D_006FE990);
     }
 }
 #else
@@ -336,9 +336,9 @@ INCLUDE_ASM("asm/nonmatchings/shadows", FUN_00389338);
 extern "C" {
 
 void FUN_003896f8(void) {
-    FUN_003a5b40();
-    void* txd = FUN_003a5830(D_004B9570);
-    FUN_003a5ad8(txd);
+    CTxdStore_PushCurrentTxd();
+    void* txd = CTxdStore_FindTxdSlot(D_004B9570);
+    CTxdStore_SetCurrentTxd(txd);
     D_00489168 = RwTextureRead(D_004B9580, 0);
     D_0048916C = RwTextureRead(D_004B9590, 0);
     D_00489170 = RwTextureRead(D_004B95A0, 0);
@@ -354,7 +354,7 @@ void FUN_003896f8(void) {
     D_0048919C = RwTextureRead(D_004B9648, 0);
     D_004891A0 = RwTextureRead(D_004B9658, 0);
     D_004891A4 = RwTextureRead(D_004B9668, 0);
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
 
     for (s32 i = 0; i < MAX_STATICSHADOWS; i++) {
         D_006FC580[i].m_nId = 0;

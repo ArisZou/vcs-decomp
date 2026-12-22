@@ -177,7 +177,7 @@ extern "C" {
     u64 FUN_003cbdc8(s32 model);
     void FUN_003cbf08(s32 model);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
-    s32 FUN_0045d680(const char* s);
+    s32 StrLen(const char* s) __asm__("FUN_0045d680");
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     void FUN_00179208(void);
     void* GetMainHeap(void) __asm__("FUN_002bb658");
@@ -898,7 +898,7 @@ s32 CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count
         case 10: {
             u32 cur = *pIp;
             *params = cur;
-            *pIp = cur + 1 + FUN_0045d680((const char*)(scriptSpace + cur));
+            *pIp = cur + 1 + StrLen((const char*)(scriptSpace + cur));
             break;
         }
         default:

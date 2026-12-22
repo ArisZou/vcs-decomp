@@ -361,7 +361,7 @@ extern u32 D_006EE45C;
 extern s32 D_006EE460;
 extern s32 D_006EE468[];
 extern f32 D_006F4CF4;
-extern s32 D_006F4D14;
+extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 
 extern const char* D_0072A5A0;
 extern const char* D_0072A5A8;
@@ -515,12 +515,12 @@ void FUN_0039d2c8(s32);
 u32 FUN_003a3038(const char*);
 s32 FUN_003b5130(void*);
 s32 FUN_003b6b18(void*);
-void FUN_003f3c30(void);
+void Font_Reset(void) __asm__("FUN_003f3c30");
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(void*) __asm__("FUN_003f4020");
-void FUN_003f40b0(f32);
+void Font_SetScale(f32) __asm__("FUN_003f40b0");
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
 s32 FUN_003f4308(void*, s32, void*, s32);
 void* FUN_003fa808(void*);
@@ -537,10 +537,10 @@ u64 FUN_00406cc0(void*);
 void FUN_00406d20(void*, u32);
 void FUN_00406d88(void*, void*);
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-void FUN_0045ce10(void*, const void*, u32);
+void MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
 void FUN_0045d14c(char*, const char*);
 const char* FUN_0045d27c(const char*, s32);
-char* FUN_0045d568(char*, const char*);
+char* StrCpy(char*, const char*) __asm__("FUN_0045d568");
 void FormatString(u8*, const char*, ...) __asm__("FUN_0045f378");
 const char* FUN_00462178(const char*, const char*);
 void FUN_0046a530(s32);
@@ -616,7 +616,7 @@ void FUN_0031f368(CHud*);
 s32 FUN_0039cf10(void*);
 void FUN_003dff20(void*, void*, void*);
 void FUN_003dffd0(void*, void*, void*, void*, void*, void*);
-void FUN_003e0b10(void*, void*, s32);
+void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void Font_DrawRect(void*) __asm__("FUN_003f4050");
 f32 FUN_003f4138(void);
 void FUN_003f4180(s32);
@@ -832,7 +832,7 @@ void DrawHudCapacityCounter(void) {
 
     FUN_001a7660(gString, gUString);
     Font_SetStyle(2);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(4);
     if ((m_snTimeInMilliseconds & 0x200) == 0) {
         RGBA_Make(color, 0xB2, 0, 0xA2, 0xB4);
@@ -951,9 +951,9 @@ void DrawHudZoneName(CHud* hud) {
         s32 delta = (s32)FloatToInt(ms_fTimeStep * 20.0f);
         hud->m_nUnk2420 += delta;
         Font_SetStyle(0);
-        FUN_003f3c30();
+        Font_Reset();
         Font_SetJustify(0x14);
-        FUN_003f40b0(1.0f);
+        Font_SetScale(1.0f);
         if (D_004CD121 == 0 && hud->m_pZoneToPrint != NULL) {
             CRGBA color;
             RGBA_Make(&color, 0xFF, 0xFF, 0xFF, (s32)alpha & 0xFF);
@@ -1057,9 +1057,9 @@ void DrawVehicleName(CHud* hud) {
         hud->m_VehicleNameTimer += delta;
 
         Font_SetStyle(0);
-        FUN_003f3c30();
+        Font_Reset();
         Font_SetJustify(0x14);
-        FUN_003f40b0(1.0f);
+        Font_SetScale(1.0f);
 
         CRGBA color;
         RGBA_Make(&color, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -1279,7 +1279,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 CRect_Init(&rect, borderX, barTop - 1.0f, 456.0f, barBottom + 1.0f);
                 CRGBA color;
                 FUN_003287d8(&color, 0, 0, 0, hud->m_HudAlpha);
-                FUN_003e0b10(&rect, &color, 1);
+                CSprite2d_DrawRect(&rect, &color, 1);
 
                 if (gpMenuPrefs == 0) {
                     MenuPrefs_Initialise();
@@ -1288,7 +1288,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 CRect_Init(&rect, barX, barTop, 455.0f, barBottom);
                 FUN_003287d8(&color, counter.m_nBarColorR, counter.m_nBarColorG,
                              counter.m_nBarColorB, hud->m_HudAlpha);
-                FUN_003e0b10(&rect, &color, 1);
+                CSprite2d_DrawRect(&rect, &color, 1);
 
                 if (gpMenuPrefs == 0) {
                     MenuPrefs_Initialise();
@@ -1312,7 +1312,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 CRect_Init(&rect, fillX, barTop, fillRight + progress, barBottom);
                 FUN_003287d8(&color, counter.m_nColorR, counter.m_nColorG,
                              counter.m_nColorB, hud->m_HudAlpha);
-                FUN_003e0b10(&rect, &color, 1);
+                CSprite2d_DrawRect(&rect, &color, 1);
             }
 
             if (counter.m_aCounterText1[0] != 0) {
@@ -1429,8 +1429,8 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
         intro_text_line* line = &D_0050D010[i];
         if (line->m_Text[0] != 0 && line->m_bTextBeforeFade) {
             Font_SetStyle(line->m_nFont);
-            FUN_003f3c30();
-            FUN_003f40b0(line->m_fScaleY);
+            Font_Reset();
+            Font_SetScale(line->m_fScaleY);
 
             CRGBA color;
             RGBA_Make(&color, line->m_sColor.r, line->m_sColor.g, line->m_sColor.b, line->m_sColor.a);
@@ -1464,7 +1464,7 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
                 CRect rect;
                 CRect_Init(&rect, drawRect->m_sRect.left, drawRect->m_sRect.top,
                              drawRect->m_sRect.right, drawRect->m_sRect.bottom);
-                FUN_003e0b10(&rect, &drawRect->m_sColor, 1);
+                CSprite2d_DrawRect(&rect, &drawRect->m_sColor, 1);
             } else {
                 CRect rect;
                 CRect_Init(&rect, drawRect->m_sRect.left, drawRect->m_sRect.top,
@@ -1492,11 +1492,11 @@ void DrawMessage(CHud* hud) {
     }
 
     Font_SetStyle(1);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(10);
-    FUN_003f40b0(0.61f);
+    Font_SetScale(0.61f);
 
-    if (D_006F4D14 != 0) {
+    if (TheCamera_m_WideScreenOn != 0) {
         D_00488658 = 1;
         if (gpMenuPrefs == 0) {
             MenuPrefs_Initialise();
@@ -1643,9 +1643,9 @@ void DrawHelpMessage(CHud* hud) {
     hud->m_nHelpTimer += delta;
 
     Font_SetStyle(1);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(9);
-    FUN_003f40b0(0.6f);
+    Font_SetScale(0.6f);
 
     CRGBA color;
     RGBA_Make(&color, 0, 0, 0, 0x80);
@@ -1686,7 +1686,7 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
     }
 
     Font_SetStyle(2);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(2);
 
     D_006EDE28[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
@@ -1716,19 +1716,19 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     char str1[256];
-    FUN_0045d568(str1, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7508)));
+    StrCpy(str1, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7508)));
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     char str2[256];
-    FUN_0045d568(str2, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7510)));
+    StrCpy(str2, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7510)));
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     char str3[256];
-    FUN_0045d568(str3, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7518)));
+    StrCpy(str3, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7518)));
 
     u16* text = &hud->m_BigMessage[0][0];
     f32 y = 135.0f;
@@ -1771,7 +1771,7 @@ void DrawMultiplayerBigMessage7(CHud* hud) {
 
     D_00487480 = 1;
     Font_SetStyle(1);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(2);
 
     CRGBA color;
@@ -1821,7 +1821,7 @@ void DrawMultiplayerBigMessage2(CHud* hud) {
 
     CRGBA color;
     Font_SetStyle(2);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(2);
     RGBA_Make(&color, 0, 0xDC, 0x87, (s32)alpha);
     Font_SetColor(&color);
@@ -1848,7 +1848,7 @@ void DrawBigMessage6(CHud* hud) {
     }
 
     Font_SetStyle(0);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(4);
 
     D_006EDE28[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
@@ -1882,7 +1882,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322900);
 // Logic-verified against SLUS_215.90
 void DrawPagerMessage(CHud* hud) __asm__("FUN_00322c08");
 void DrawPagerMessage(CHud* hud) {
-    if (D_006F4D14 != 0) {
+    if (TheCamera_m_WideScreenOn != 0) {
         return;
     }
 
@@ -1947,10 +1947,10 @@ void DrawPagerMessage(CHud* hud) {
                  0.001f, 0.0f, 1.0f, 0.0f,
                  0.001f, 0.999f, 1.0f, 0.999f);
 
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetStyle(3);
     Font_SetJustify(0);
-    FUN_003f40b0(0.4f);
+    Font_SetScale(0.4f);
 
     RGBA_Make(&color, 0, 0, 0, 0x80);
     FUN_003f4450(0, &color);
@@ -2245,18 +2245,18 @@ void DrawScopeOverlays(CHud* hud) {
                 hud->m_nBinocularsMode != 0) {
                 CRect_Init(&rect, 140.0f, 27.0f, 340.0f, 29.0f);
                 FUN_003287d8(&color, 0, 0xDC, 0, 100);
-                FUN_003e0b10(&rect, &color, 1);
+                CSprite2d_DrawRect(&rect, &color, 1);
 
                 for (s32 i = 0; i < 0x29; i += 5) {
                     f32 x = static_cast<f32>(140 + (i / 5) * 25);
                     if (((i / 5) % 2) == 1) {
                         CRect_Init(&rect, x, 23.0f, x + 1.0f, 33.0f);
                         FUN_003287d8(&color, 0, 0xDC, 0, 100);
-                        FUN_003e0b10(&rect, &color, 1);
+                        CSprite2d_DrawRect(&rect, &color, 1);
                     } else {
                         CRect_Init(&rect, x, 18.0f, x + 1.0f, 38.0f);
                         FUN_003287d8(&color, 0, 0xDC, 0, 100);
-                        FUN_003e0b10(&rect, &color, 1);
+                        CSprite2d_DrawRect(&rect, &color, 1);
                     }
                 }
 
@@ -2272,7 +2272,7 @@ void DrawScopeOverlays(CHud* hud) {
                         rel = rel * 5.0f + 240.0f;
                         CRect_Init(&rect, rel - 2.0f, 18.0f, rel + 2.0f, 38.0f);
                         FUN_003287d8(&color, 0, 0xDC, 0, 0x96);
-                        FUN_003e0b10(&rect, &color, 1);
+                        CSprite2d_DrawRect(&rect, &color, 1);
                         if (160.0f < heading && heading < 200.0f) {
                             if (gRadar == NULL) {
                                 CRadar_Alloc();
@@ -6304,7 +6304,7 @@ s32 FUN_0032c890(const char* pathIn, const char* mode) {
     if (FUN_00462178(pathIn, D_004B7D50) != 0) {
         const char* runData = FUN_00462178(pathIn, D_004B7D58);
         if (runData == 0) {
-            FUN_0045d568(path, pathIn);
+            StrCpy(path, pathIn);
         } else {
             FormatString((u8*)path, D_004B7D60, runData + 7);
         }
@@ -6372,7 +6372,7 @@ u32 ReadStreamBuffer(void* dstBase, s32 count, s32 elemSize, s32 streamId) {
             chunk = remaining;
         }
         remaining -= chunk;
-        FUN_0045ce10(dst, stream->m_Buffer + offsetInBlock, chunk);
+        MemCpy(dst, stream->m_Buffer + offsetInBlock, chunk);
         dst += chunk;
         stream->m_nPos += chunk;
 
@@ -6389,7 +6389,7 @@ u32 ReadStreamBuffer(void* dstBase, s32 count, s32 elemSize, s32 streamId) {
         }
     }
 
-    FUN_0045ce10(dst, stream->m_Buffer + (stream->m_nPos & 0x1FF), remaining);
+    MemCpy(dst, stream->m_Buffer + (stream->m_nPos & 0x1FF), remaining);
     stream->m_nPos += remaining;
     if ((stream->m_nPos & 0x1FF) == 0) {
         stream->m_bRefill = 1;

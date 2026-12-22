@@ -108,7 +108,7 @@ extern "C" {
     void CWorld_SetCarsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00196ec8");
     void CWorld_SetObjectsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00197068");
 
-    extern u32 D_006F4D14;
+    extern u32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
     extern u32 D_004E4AA0_tail;
 
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
@@ -3299,11 +3299,11 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00199b68);
 
 #ifdef NON_MATCHING
 u32 CWorld_GetCurrentPlayer(void) {
-    return D_006F4D14;
+    return TheCamera_m_WideScreenOn;
 }
 #else
 u32 FUN_00199bb8(void) {
-    return D_006F4D14;
+    return TheCamera_m_WideScreenOn;
 }
 #endif
 

@@ -34,7 +34,7 @@ extern "C" {
     s32 FUN_00181be0(void* entity, s32 flag);
     void* FUN_00131380(u32 size);
     void* FUN_00130f40(void* obj, s16 modelIndex, s32 flag);
-    void FUN_0045ce10(void* dst, const void* src, u32 size);
+    void MemCpy(void* dst, const void* src, u32 size) __asm__("FUN_0045ce10");
     void CWorld_Add(void* entity) __asm__("FUN_0018f8f8");
 
 #ifndef NON_MATCHING
@@ -173,7 +173,7 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(s32 slot) {
     } else if (FUN_00181be0(obj, 0) == 0) {
         CObjectSlot* newObj = (CObjectSlot*)FUN_00130f40(FUN_00131380(0x1F0), obj->m_nModelIndex, 0);
         CWorld_Remove(obj, 2);
-        FUN_0045ce10(newObj, obj, 0x220);
+        MemCpy(newObj, obj, 0x220);
         CWorld_Add(newObj);
         obj->m_pRwObject = 0;
         if (obj != NULL) {
@@ -205,7 +205,7 @@ void FUN_00288320(s32 slot) {
     } else if (FUN_00181be0(obj, 0) == 0) {
         u8* newObj = (u8*)FUN_00130f40(FUN_00131380(0x1F0), *(s16*)(obj + 0x56), 0);
         CWorld_Remove(obj, 2);
-        FUN_0045ce10(newObj, obj, 0x220);
+        MemCpy(newObj, obj, 0x220);
         CWorld_Add(newObj);
         *(u32*)(obj + 0x50) = 0;
         if (obj != NULL) {

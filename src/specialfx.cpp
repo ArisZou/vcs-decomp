@@ -196,10 +196,10 @@ extern "C" {
     s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
     void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
     void FUN_002fc1f0(void);
-    void FUN_003a5b40(void);
-    s32 FUN_003a5830(const char* name);
-    void FUN_003a5ad8(s32 slot);
-    void FUN_003a5b68(void);
+    void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+    s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
+    void CTxdStore_SetCurrentTxd(s32 slot) __asm__("FUN_003a5ad8");
+    void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
     void FUN_0017c430(void);
     void FUN_0017c4f0(void);
@@ -217,9 +217,9 @@ extern "C" {
     CVectorPad* FUN_0024a458(s32 player);
     void PlayFrontEndSound(void* audio, s32 sound, u32 vol) __asm__("FUN_002fa808");
     void FUN_00317d48(f32 x, f32 y, void* tex);
-    s32 FUN_0039fc48(CVectorPad* pos, CVector* outScreen, f32* outW, f32* outH, s32 flag);
+    s32 CSprite_CalcScreenCoors(CVectorPad* pos, CVector* outScreen, f32* outW, f32* outH, s32 flag) __asm__("FUN_0039fc48");
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
-    void FUN_003f3c30(void);
+    void Font_Reset(void) __asm__("FUN_003f3c30");
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     void RGBA_Make(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     void Font_SetColor(void* rgba) __asm__("FUN_003f4020");
@@ -243,7 +243,7 @@ extern "C" {
     void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, void* rgba);
     void CRect_Init(f32 left, f32 top, f32 right, f32 bottom, void* rect) __asm__("FUN_002bf1d8");
-    void FUN_003e0b10(void* rect, void* rgba, s32);
+    void CSprite2d_DrawRect(void* rect, void* rgba, s32) __asm__("FUN_003e0b10");
     void FUN_001d1930(void* ped);
     void FUN_004732f8(void* vert, u32 col);
     void FUN_00473318(f32 x, f32 y, f32 z, void* vert);
@@ -353,12 +353,12 @@ extern "C" void FUN_00166ae0(void) {
     D_00481CD4 = 0;
     D_00481CF4 = 0;
 
-    FUN_003a5b40();
-    FUN_003a5ad8(FUN_003a5830(D_004A0BF8));
+    CTxdStore_PushCurrentTxd();
+    CTxdStore_SetCurrentTxd(CTxdStore_FindTxdSlot(D_004A0BF8));
     if (D_00481D60 == NULL) {
         D_00481D60 = RwTextureRead(D_004A0C08, 0);
     }
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00166ae0);
@@ -498,7 +498,7 @@ extern "C" void FUN_001676c8(void) {
             CRect_Init((f32)x, (f32)y, (f32)(x + 10), (f32)(y + 2), rect);
             u8 col4[4];
             SetRGBA(col4, 0xFF, 0xFF, 0xFF, 10);
-            FUN_003e0b10(rect, col4, 1);
+            CSprite2d_DrawRect(rect, col4, 1);
         }
     }
 
@@ -538,7 +538,7 @@ extern "C" void FUN_001676c8(void) {
                 u8 v = (u8)((255 - (D_00481CF4 * 255) / 10) & 0xFF);
                 u8 col[4];
                 SetRGBA(col, v, v, v, v);
-                FUN_003e0b10(rect, col, 1);
+                CSprite2d_DrawRect(rect, col, 1);
                 RwRenderStateSet(8, 5);
                 RwRenderStateSet(9, 6);
             }
@@ -858,14 +858,14 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00168fc8);
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00168ff8(void) {
-    s32 slot = FUN_003a5830(D_004A0BF8);
-    FUN_003a5b40();
-    FUN_003a5ad8(slot);
+    s32 slot = CTxdStore_FindTxdSlot(D_004A0BF8);
+    CTxdStore_PushCurrentTxd();
+    CTxdStore_SetCurrentTxd(slot);
     D_00481CC4 = (u32*)RwTextureRead(D_004A0C70, 0);
     D_00481CC8 = *D_00481CC4;
     D_00481CCC = (u32*)RwTextureRead(D_004A0C80, 0);
     D_00481CD0 = *D_00481CCC;
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00168ff8);
@@ -1487,12 +1487,12 @@ extern "C" void FUN_0016b660(CMoneyMessage* msg) {
         pos.z = msg->m_vecPosition.z + frac;
         CVector screenPos;
         f32 w, h;
-        if (FUN_0039fc48(&pos, &screenPos, &w, &h, 1)) {
+        if (CSprite_CalcScreenCoors(&pos, &screenPos, &w, &h, 1)) {
             f32 scale = (frac * 0.7f + 2.0f) * msg->m_fOpacity;
             w *= scale;
             h *= scale;
             Font_SetStyle(1);
-            FUN_003f3c30();
+            Font_Reset();
             Font_SetJustify(2);
             u8 rgba[4];
             RGBA_Make(rgba, msg->m_r, msg->m_g, msg->m_b, (u8)((s32)((255.0f - frac * 255.0f) * msg->m_fSize)));

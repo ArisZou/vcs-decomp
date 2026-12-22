@@ -73,7 +73,7 @@ extern "C" {
     s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf, s32 arg);
     s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf, s32 arg);
     void FUN_003a5b98(s16 txd);
-    void FUN_003a5ad8(s16 txd);
+    void CTxdStore_SetCurrentTxd(s16 txd) __asm__("FUN_003a5ad8");
     void FUN_003a5da8(s16 txd);
     void FUN_00225888(void* animMgr, s32 animGroup);
     void FUN_00225910(void* animMgr, s32 animGroup);
@@ -814,7 +814,7 @@ s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 a
         }
         FUN_00225888(gAnimManager, animGroup);
     }
-    FUN_003a5ad8(txd);
+    CTxdStore_SetCurrentTxd(txd);
     s32 ret = FUN_003c7678(self, buf, model);
     FUN_003a5da8(txd);
     if (animGroup != -1) {

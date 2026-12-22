@@ -305,9 +305,9 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u64 FUN_00443bc8(u32 a, s32 b);
-    s32 FUN_0045d41c(const char* a, const char* b);
-    char* FUN_0045d568(char* dst, const char* src);
-    s32 FUN_0045d680(const char* s);
+    s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
+    char* StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
+    s32 StrLen(const char* s) __asm__("FUN_0045d680");
     s32 FUN_0045d980(const char* a, const char* b, u32 n);
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     s32 FUN_00461b00(const char* s, const char* sub);
@@ -468,7 +468,7 @@ CKeyEntry* CKeyArray_BinarySearch(CKeyArray* self, const char* key, CKeyEntry* e
     }
     u16 mid = static_cast<u16>((low + high) / 2);
     CKeyEntry* entry = &entries[mid];
-    s32 diff = FUN_0045d41c(key, entry->key);
+    s32 diff = StrCmp(key, entry->key);
     if (diff == 0) {
         return entry;
     }
@@ -500,7 +500,7 @@ CKeyEntry* FUN_003fa3b8(CKeyArray* self, const char* key, CKeyEntry* entries, s1
     }
     u16 mid = (low + high) / 2;
     CKeyEntry* entry = &entries[mid];
-    s32 diff = FUN_0045d41c(key, entry->key);
+    s32 diff = StrCmp(key, entry->key);
     if (diff == 0) {
         return entry;
     }
@@ -778,7 +778,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa960);
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FAD80);
 
 void FUN_003fad88(CText* self, char* outName) {
-    FUN_0045d568(outName, self->szMissionTableName);
+    StrCpy(outName, self->szMissionTableName);
 }
 __asm__(".balign 8\n");
 
@@ -803,7 +803,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
 
     u16 missionTableId = 0;
     for (; missionTableId < self->MissionTextOffsets.size; missionTableId++) {
-        if (FUN_0045d41c(self->MissionTextOffsets.data[missionTableId].szMissionName,
+        if (StrCmp(self->MissionTextOffsets.data[missionTableId].szMissionName,
                          missionTableName) == 0) {
             found = true;
             break;
@@ -874,7 +874,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
     FUN_00179208(file);
     FUN_002f4cc0();
     FUN_001790f0(D_004C2D68);
-    FUN_0045d568(self->szMissionTableName, missionTableName);
+    StrCpy(self->szMissionTableName, missionTableName);
     self->bIsMissionTextLoaded = 1;
 }
 #else
@@ -1108,17 +1108,17 @@ u32 FUN_003fb4a0(u32 p) { return *(u32*)(p + 0x3c); }
 void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) __asm__("FUN_003fb4a8");
 void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) {
     if (FUN_00461b00(name, D_004C2F50) != 0) {
-        char* copy = static_cast<char*>(FUN_002bd178(FUN_0045d680(name) + 1));
+        char* copy = static_cast<char*>(FUN_002bd178(StrLen(name) + 1));
         self->m_animFileName = copy;
-        FUN_0045d568(copy, name);
+        StrCpy(copy, name);
     }
 }
 #else
 void FUN_003fb4a8(u8* p, const char* s) {
     if (FUN_00461b00(s, D_004C2F50) != 0) {
-        char* copy = (char*)FUN_002bd178(FUN_0045d680(s) + 1);
+        char* copy = (char*)FUN_002bd178(StrLen(s) + 1);
         *(char**)(p + 0x40) = copy;
-        FUN_0045d568(copy, s);
+        StrCpy(copy, s);
     }
 }
 #endif

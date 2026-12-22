@@ -51,28 +51,28 @@ extern "C" {
     extern f32 WetRoads __asm__("D_004CD13C");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 
-    void FUN_003a5b40();
-    s32 FUN_003a5830(const char* name);
-    void FUN_003a5ad8(s32 slot);
+    void CTxdStore_PushCurrentTxd() __asm__("FUN_003a5b40");
+    s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
+    void CTxdStore_SetCurrentTxd(s32 slot) __asm__("FUN_003a5ad8");
     void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
-    void FUN_003a5b68();
+    void CTxdStore_PopCurrentTxd() __asm__("FUN_003a5b68");
     void CGameState_Alloc() __asm__("FUN_00472cf8");
-    s32 FUN_0039fc48(CVectorPad* pos, f32* out2d, f32* w, f32* h, s32 check);
+    s32 CSprite_CalcScreenCoors(CVectorPad* pos, f32* out2d, f32* w, f32* h, s32 check) __asm__("FUN_0039fc48");
     void* FUN_00476898();
     void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8);
     void FUN_003899b0(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, s32 id, s32 type, u32 tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b);
 }
 
 extern "C" void FUN_0027dc40() {
-    FUN_003a5b40();
-    s32 slot = FUN_003a5830(D_004B0740);
-    FUN_003a5ad8(slot);
+    CTxdStore_PushCurrentTxd();
+    s32 slot = CTxdStore_FindTxdSlot(D_004B0740);
+    CTxdStore_SetCurrentTxd(slot);
     for (u16 i = 0; i < 9; i++) {
         if (D_00487758[i] == NULL) {
             D_00487758[i] = RwTextureRead(D_00487780[i], NULL);
         }
     }
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
     for (u16 i = 0; i < 56; i++) {
         D_00512560[i].id = 0;
     }
@@ -252,7 +252,7 @@ extern "C" void FUN_0027e1c8() {
 
         f32 out2d[2];
         f32 w, h;
-        if (FUN_0039fc48(&sunPos, out2d, &w, &h, 1)) {
+        if (CSprite_CalcScreenCoors(&sunPos, out2d, &w, &h, 1)) {
             D_004878A4 = out2d[0];
             D_004878A8 = out2d[1];
         } else {

@@ -291,8 +291,8 @@ s32   FUN_00109a20(void*, s32);
 const char* FUN_0019a218(void*, s32, s32);
 f32   FUN_0019a318(void*, s32);
 void  FUN_00328a20(void*, s32, void*, s32);
-void  FUN_0045d568(char*, const char*);
-s32   FUN_0045d680(const char*);
+void  StrCpy(char*, const char*) __asm__("FUN_0045d568");
+s32   StrLen(const char*) __asm__("FUN_0045d680");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 u8*   FUN_0024b3a0(void*, void*, u8, f32, f32);
 s32   FUN_00410ab0(void*);
@@ -312,7 +312,7 @@ s32   FUN_00109be8(void*, s32);
 f32   FUN_00109b90(void*, s32);
 void  SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
 void  FUN_002bd310(void*);
-void  FUN_0045ce10(void*, const void*, s32);
+void  MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
 s32   FUN_00109770(void*);
 void  FUN_00109e80(void*, f32);
 void  FUN_002e08c0(void*, f32);
@@ -328,7 +328,7 @@ s64   FUN_00443958(float);
 u64   FUN_00444740(void*);
 f32   FUN_00445400(void*);
 void  FUN_00445510(float*, void*);
-s32   FUN_0045d41c(void*, void*);
+s32   StrCmp(void*, void*) __asm__("FUN_0045d41c");
 void* FUN_002bd208(s32);
 void  ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 s32   FUN_0043f308(void*);
@@ -380,7 +380,7 @@ s32 FUN_00442ec8(void*);
 s32 FUN_00442f10(void);
 void FUN_00443078(u32, u32);
 u8* FUN_004465c0(u8*, u32*);
-void FUN_003f40b0(float);
+void Font_SetScale(float) __asm__("FUN_003f40b0");
 void FUN_003f4090(s32);
 void FUN_0045e370(void);
 void FUN_0046d928(u32);
@@ -1250,7 +1250,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004404e8);
 #endif
 
 void FUN_004405b0(int param_1) {
-    FUN_003f40b0(*(float*)(param_1 + 0x118));
+    Font_SetScale(*(float*)(param_1 + 0x118));
     FUN_003f4090(0);
 }
 
@@ -2315,11 +2315,11 @@ s32 FUN_00442730(void* param_1) {
     s32 x = (s32)FUN_0019a318(param_1, 3);
     s32 y = (s32)FUN_0019a318(param_1, 4);
     u8 msg[0x120];
-    *(u16*)(msg + 0) = (u16)(FUN_0045d680(text) + 0x0D);
+    *(u16*)(msg + 0) = (u16)(StrLen(text) + 0x0D);
     msg[2] = D_00718E50;
     *(s32*)(msg + 4) = x;
     *(s32*)(msg + 8) = y;
-    FUN_0045d568((char*)(msg + 0xC), text);
+    StrCpy((char*)(msg + 0xC), text);
     return 0;
 }
 #else
@@ -2393,7 +2393,7 @@ s32 FUN_004429e8(void* param_1) {
         return 1;
     }
     const char* text = FUN_0019a218(param_1, 2, 0);
-    s32 len = FUN_0045d680(text);
+    s32 len = StrLen(text);
     FXString outStr;
     FUN_0046f8c0(&outStr, text, len);
     FUN_0024bf20(obj, &outStr);
@@ -3671,7 +3671,7 @@ void FUN_00445660(void) {
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u64 FUN_00445688(u32 a, u32 b, u64 c) {
-    return FUN_0045d41c((void*)a, (void*)b) ? 0 : c;
+    return StrCmp((void*)a, (void*)b) ? 0 : c;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445688);
@@ -3930,7 +3930,7 @@ void FUN_00445db0(s32 reg, EhRegContext* srcCtx, EhRegContext* dstCtx) {
     } else {
         size = 8;
     }
-    FUN_0045ce10(dst, src, size);
+    MemCpy(dst, src, size);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445db0);
@@ -4444,15 +4444,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446bd0);
 u8* FUN_00446cb8(u8* param_1, s32* param_2) {
     u8* cie = param_1 - *(s32*)(param_1 + 4) + 0xD;
     *param_2 = (s32)cie;
-    s32 cmp = FUN_0045d41c((void*)cie, (void*)D_004C98F0);
+    s32 cmp = StrCmp((void*)cie, (void*)D_004C98F0);
     if (cmp != 0) {
-        cmp = FUN_0045d41c((void*)cie, (void*)D_004C98F8);
+        cmp = StrCmp((void*)cie, (void*)D_004C98F8);
         if (cmp != 0 && *(char*)cie != 'z') {
             return NULL;
         }
     }
-    u8* p = cie + FUN_0045d680((const char*)cie) + 1;
-    if (FUN_0045d41c((void*)cie, (void*)D_004C98F8) == 0) {
+    u8* p = cie + StrLen((const char*)cie) + 1;
+    if (StrCmp((void*)cie, (void*)D_004C98F8) == 0) {
         param_2[1] = *(s32*)p;
         p += 4;
     } else {

@@ -8,10 +8,10 @@ struct CRGBA {
 };
 
 extern "C" {
-    void FUN_003a5b40(void);
-    s32 FUN_003a5830(const char* name);
-    void FUN_003a5ad8(s32 slot);
-    void FUN_003a5b68(void);
+    void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+    s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
+    void CTxdStore_SetCurrentTxd(s32 slot) __asm__("FUN_003a5ad8");
+    void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
 
     f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
@@ -25,7 +25,7 @@ extern "C" {
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
     void FUN_0039fed8(void);
     void FUN_0039fde8(void);
-    s32 FUN_0039fc48(CVectorPad* world, CVectorPad* screen, f32* szx, f32* szy, s32 check);
+    s32 CSprite_CalcScreenCoors(CVectorPad* world, CVectorPad* screen, f32* szx, f32* szy, s32 check) __asm__("FUN_0039fc48");
     void FUN_003a03a8(f32 x, f32 y, f32 z, f32 w, f32 h, f32 rhw, u8 r, u8 g, u8 b, u8 a, u8 fog);
     void FUN_0039ff48(f32 x, f32 y, f32 z, f32 w, f32 h, f32 rhw, u8 r, u8 g, u8 b, u8 a, u8 fog);
     void FUN_003a18f0(f32 x, f32 y, f32 z, f32 w, f32 h, f32 rhw, f32 rot, u8 r, u8 g, u8 b, u8 a, u8 fog);
@@ -110,14 +110,14 @@ extern const char D_004A6828[];
 extern const char D_004A6838[];
 
 void FUN_0018ccd8(void) {
-    FUN_003a5b40();
-    FUN_003a5ad8(FUN_003a5830(D_004A6800));
+    CTxdStore_PushCurrentTxd();
+    CTxdStore_SetCurrentTxd(CTxdStore_FindTxdSlot(D_004A6800));
     D_004E4838[0] = RwTextureRead(D_004A6810, 0);
     D_004E4838[1] = RwTextureRead(D_004A6818, 0);
     D_004E4838[2] = RwTextureRead(D_004A6820, 0);
     D_004E4838[3] = RwTextureRead(D_004A6828, 0);
     D_004E4838[4] = RwTextureRead(D_004A6838, 0);
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
     D_004CD2B0 = 0.0f;
 }
 
@@ -156,7 +156,7 @@ void FUN_0018ce80(void) {
         worldpos.x = D_006F4500 + 0.0f;
         worldpos.y = D_006F4504 - 100.0f;
         worldpos.z = D_006F4508 + 15.0f;
-        if (FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0)) {
+        if (CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0)) {
             f32 rhw = 1.0f / screenpos.z;
             RwRenderStateSet(1, *D_00487760);
             u8 brightness = (s32)((180 - moonfadeout) * (1.0f - coverage)) & 0xFF;
@@ -193,7 +193,7 @@ void FUN_0018ce80(void) {
             worldpos.x = D_006F4500 + px;
             worldpos.y = (D_006F4504 + 0.0f) - D_004863D8[i % 9] * 90.0f;
             worldpos.z = 10.0f + D_006F4508 + D_00486400[i % 9] * 80.0f;
-            if (FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0)) {
+            if (CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0)) {
                 f32 rhw = 1.0f / screenpos.z;
                 u8 c = (s32)((f32)brightness * (1.0f - (f32)(GetRandomNumber() & 0x1F) * 0.015f)) & 0xFF;
                 FUN_0039ff48(screenpos.x, screenpos.y, screenpos.z, D_00486428[i % 9] * szx * 0.8f, D_00486428[i % 9] * szy * 0.8f, rhw, c, c, c, 255, 255);
@@ -208,7 +208,7 @@ void FUN_0018ce80(void) {
         worldpos.x = D_006F4500 + 100.0f;
         worldpos.y = D_006F4504 + 0.0f - 90.0f;
         worldpos.z = D_006F4508 + 10.0f;
-        if (FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0)) {
+        if (CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0)) {
             f32 rhw = 1.0f / screenpos.z;
             u8 c = (s32)((f32)brightness * ((f32)(GetRandomNumber() & 0x7F) * 0.0015625f + 0.5f)) & 0xFF;
             FUN_003a03a8(screenpos.x, screenpos.y, screenpos.z, szx * 5.0f, szy * 5.0f, rhw, c, c, c, 255, 255);
@@ -231,7 +231,7 @@ void FUN_0018ce80(void) {
             worldpos.y = D_006F4504 + D_004861B0[i] * 800.0f;
             worldpos.z = D_004861E0[i] * 60.0f + 40.0f;
             worldpos.pad = D_006F450C;
-            if (FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0)) {
+            if (CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0)) {
                 FUN_003a18f0(screenpos.x, screenpos.y, screenpos.z, szx * 320.0f, szy * 40.0f, 1.0f / screenpos.z, D_004CD2B8, (s32)((f32)lcr * lowcloudintensity) & 0xFF, (s32)((f32)lcg * lowcloudintensity) & 0xFF, b, 255, 255);
             }
         }
@@ -259,7 +259,7 @@ void FUN_0018ce80(void) {
             worldpos.y = D_006F4504 + (rot_sin * px - rot_cos * py);
             worldpos.z = D_00486340[i] * 40.0f + 40.0f;
             worldpos.pad = D_006F450C;
-            if (!FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0)) {
+            if (!CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0)) {
                 D_004E4850[i] = 0;
             } else {
                 dx = screenpos.x - D_004878A4;
@@ -307,7 +307,7 @@ void FUN_0018ce80(void) {
             worldpos.y = D_006F4504 + (rot_sin * px - rot_cos * py);
             worldpos.z = D_00486340[i] * 40.0f + 40.0f;
             worldpos.pad = D_006F450C;
-            if (D_004E4850[i] && FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0) && hilight > 0.0f) {
+            if (D_004E4850[i] && CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0) && hilight > 0.0f) {
                 f32 ang = CVectorAtan2(dy, dx);
                 if (ang < 0.0f) {
                     ang += 6.2831855f;

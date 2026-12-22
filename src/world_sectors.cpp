@@ -557,7 +557,7 @@ extern "C" {
     void FUN_002f7348(void);
     u32 FUN_002bbb00(void*);
     s32 FUN_002bb8f0(void*, void*);
-    void FUN_0045ce10(void*, void*, s32);
+    void MemCpy(void*, void*, s32) __asm__("FUN_0045ce10");
     u32 FUN_00478628(void*);
     void FUN_002f7d58(void*);
     s32 FUN_002f7420(void);
@@ -3449,7 +3449,7 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
                         void* heap = GetMainHeap();
                         s32 used = FUN_002bb8f0(heap, block);
                         ws->m_cachedBytes += used;
-                        FUN_0045ce10(block, reinterpret_cast<void*>(before),
+                        MemCpy(block, reinterpret_cast<void*>(before),
                                      static_cast<s32>(allocSize));
                     }
                 } else {
@@ -3588,7 +3588,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
                 void* heap = GetMainHeap();
                 s32 used = FUN_002bb8f0(heap, block);
                 ws->m_cachedBytes += used;
-                FUN_0045ce10(block, reinterpret_cast<void*>(before), allocSize);
+                MemCpy(block, reinterpret_cast<void*>(before), allocSize);
 
                 s32 roundedSize = allocSize >= 0 ? allocSize : static_cast<s32>(range + 0x1f);
                 s32 delta = 1 - (roundedSize >> 4);

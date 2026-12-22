@@ -290,7 +290,7 @@ extern "C" {
     s32 FUN_00387e40(s32, const void*);
     void FUN_00392f10(void*);
     void FUN_0039cd88(s32, s32, s32, s32, void*);
-    s32 FUN_0039fc48(void*, void*, void*, void*, s32);
+    s32 CSprite_CalcScreenCoors(void*, void*, void*, void*, s32) __asm__("FUN_0039fc48");
     void FUN_0039fde8(void);
     void FUN_003a07d8(f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
     void FUN_003a60c8(f32, void*);
@@ -321,13 +321,13 @@ extern "C" {
     s32 FUN_003ea160(void*);
     void FUN_003f3918(void*, void*);
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
-    void FUN_003f3c30(void);
+    void Font_Reset(void) __asm__("FUN_003f3c30");
     void FUN_003f3d88(s32, s32, s32, void*, void*, s32);
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
     void* FUN_003f4040(void);
     void Font_DrawRect(void*) __asm__("FUN_003f4050");
-    void FUN_003f40b0(f32);
+    void Font_SetScale(f32) __asm__("FUN_003f40b0");
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     s32 Text_Get(s32, void*) __asm__("FUN_003fb1a8");
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
@@ -354,9 +354,9 @@ extern "C" {
     s32 FUN_00456ce8(void*, s32, s32, void*, s32);
     void FUN_0045c1d8(void);
     void FUN_0045c298(s32, s32, s32);
-    void FUN_0045ce10(void*, s32, s32);
+    void MemCpy(void*, s32, s32) __asm__("FUN_0045ce10");
     void* MemMoveBytes(void*, void*, s32) __asm__("FUN_0045cebc");
-    s32 FUN_0045d680(s32);
+    s32 StrLen(s32) __asm__("FUN_0045d680");
     void FormatString(void*, const char*, u32, s32) __asm__("FUN_0045f378");
     s32 FUN_004605d0(s32);
     s32 FUN_004605f0(s32);
@@ -1193,7 +1193,7 @@ void CPointLights_RenderFogEffect(void) {
                                                     f32 screenCoors[3];
                                                     f32 spriteW;
                                                     f32 spriteH;
-                                                    if (FUN_0039fc48(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
+                                                    if (CSprite_CalcScreenCoors(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
                                                         f32 size = D_0048A5D8[(randBits & 0xF) >> 1];
                                                         f32 rotation = static_cast<f32>(m_snTimeInMilliseconds & 0x1FFF) * 0.0007666016f;
                                                         FUN_003a07d8(screenCoors[0], screenCoors[1], screenCoors[2],
@@ -1254,7 +1254,7 @@ void CPointLights_RenderFogEffect(void) {
                                                 f32 screenCoors[3];
                                                 f32 spriteW;
                                                 f32 spriteH;
-                                                if (FUN_0039fc48(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
+                                                if (CSprite_CalcScreenCoors(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
                                                     f32 size = D_0048A5D8[(randBits & 0xF) >> 1];
                                                     f32 rotation = static_cast<f32>(m_snTimeInMilliseconds & 0x3FFF) * 0.0003833008f;
                                                     FUN_003a07d8(screenCoors[0], screenCoors[1], screenCoors[2],
@@ -2192,11 +2192,11 @@ static inline void FreeStr(u8* s[4]) {
 }
 
 static inline void AssignCStr(u8* s[4], const char* cstr) {
-    u32 len = FUN_0045d680((s32)cstr);
+    u32 len = StrLen((s32)cstr);
     u32 curLen = (u32)(s[1] - s[0]);
     if (curLen < len) {
         if (curLen != 0) {
-            FUN_0045ce10(s[0], (s32)cstr, curLen);
+            MemCpy(s[0], (s32)cstr, curLen);
         }
         const char* rest = cstr + curLen;
         u32 rem = len - curLen;
@@ -2226,7 +2226,7 @@ static inline void AssignCStr(u8* s[4], const char* cstr) {
         }
     } else {
         if (len != 0) {
-            FUN_0045ce10(s[0], (s32)cstr, len);
+            MemCpy(s[0], (s32)cstr, len);
         }
         u8* p = s[0] + len;
         if (p != s[1]) {
@@ -2410,7 +2410,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410ab0);
 void GaragesNode_SetupFont(GaragesNode* node) __asm__("FUN_00411d88");
 void GaragesNode_SetupFont(GaragesNode* node) {
     Font_SetStyle(node->unk68);
-    FUN_003f3c30();
+    Font_Reset();
     u8 rect[16];
     Rect_Set((f32)node->x, (f32)node->y,
                  (f32)(node->x + node->w),
@@ -2420,7 +2420,7 @@ void GaragesNode_SetupFont(GaragesNode* node) {
     u8 col[16];
     RGBA_Make(col, (u8)c, (u8)(c >> 8), (u8)(c >> 16), (u8)(c >> 24));
     Font_SetColor(col);
-    FUN_003f40b0(node->paramB);
+    Font_SetScale(node->paramB);
     if (node->unk60 == 2) {
         Font_SetJustify(4);
     } else if (node->unk60 == 1) {

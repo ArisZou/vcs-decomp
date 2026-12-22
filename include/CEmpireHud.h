@@ -80,26 +80,26 @@ extern "C" {
     void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00104d70");
     void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00104f88");
     void FUN_001072b8(void* a, void* b);
-    s32 FUN_003a5830(const char* name);
+    s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
     void FUN_003a5a30(s32 txdIndex);
     void FUN_003a57c8(const char* name);
     void FUN_00367340(void* self);
     void FUN_00108d58(void* dst, const void* src);
-    void FUN_003a5ad8(s32 txdIndex);
-    void FUN_003a5b40(void);
-    void FUN_003a5b68(void);
-    CSprite2d* FUN_003dfb58(CSprite2d* self);
+    void CTxdStore_SetCurrentTxd(s32 txdIndex) __asm__("FUN_003a5ad8");
+    void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+    void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
+    CSprite2d* CSprite2d_ctor(CSprite2d* self) __asm__("FUN_003dfb58");
     void FUN_003dfb68(CSprite2d* self, u32 __in_chrg);
     void FUN_003dfbc8(CSprite2d* self, const char* name);
     void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col);
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     void* Text_Get(void* text, const void* key) __asm__("FUN_003fb1a8");
     void Font_PrintString(void* str, s32 x, s32 y) __asm__("FUN_003f3d10");
-    void FUN_003f3c30(void);
+    void Font_Reset(void) __asm__("FUN_003f3c30");
     void Font_SetStyle(s32 style) __asm__("FUN_003f4000");
     void Font_SetColor(CRGBA* col) __asm__("FUN_003f4020");
     void Font_DrawRect(CRect* rect) __asm__("FUN_003f4050");
-    void FUN_003f40b0(f32 scale);
+    void Font_SetScale(f32 scale) __asm__("FUN_003f40b0");
     f32 FUN_003f4138(void);
     void Font_SetJustify(s32 justify) __asm__("FUN_003f41e0");
     s32 FUN_003f4280(void* str, s32 x, s32 y, CRect* rect, s32 unk);
@@ -113,7 +113,7 @@ extern "C" {
     void FUN_003af9b8(void* a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
     void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out) __asm__("FUN_002bf1d8");
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-    void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale);
+    void CSprite2d_DrawRect(CRect* r, CRGBA* col, s32 bScale) __asm__("FUN_003e0b10");
     f32 FUN_003e6b68(f32 denom, s32 type, f32* a, f32* b);
 }
 

@@ -10,7 +10,7 @@
 
 extern "C" {
     void* FUN_003906e0(lua_State* L, void* block, lu_mem oldsize, lu_mem size);
-    void* FUN_0045ce10(void* dst, const void* src, u32 n);
+    void* MemCpy(void* dst, const void* src, u32 n) __asm__("FUN_0045ce10");
     s32 FUN_0045cd7c(const void* s1, const void* s2, u32 n);
 
     void FUN_002bf1f8(lua_State* L, s32 newsize) {
@@ -42,7 +42,7 @@ extern "C" {
         ts->marked = 0;
         ts->tt = LUA_TSTRING;
         ts->reserved = 0;
-        FUN_0045ce10(ts + 1, str, l * sizeof(char));
+        MemCpy(ts + 1, str, l * sizeof(char));
         ((char*)(ts + 1))[l] = '\0';
         tb = &G(L)->strt;
         h = lmod(h, tb->size);

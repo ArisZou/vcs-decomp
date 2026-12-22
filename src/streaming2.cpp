@@ -156,7 +156,7 @@ extern "C" {
     u32 FUN_00366480(const char* str);
     s32 FUN_00367880(s32* islandPtr);
     void FUN_00368260(s32* islandPtr, void* pos, void* outZone);
-    s32 FUN_003a5830(const char* name);
+    s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
     void FUN_003a5a30(s32 txdIndex);
     void FUN_003a5b98(s32 txdIndex);
     void FUN_003a5da8(s32 txdIndex);
@@ -626,7 +626,7 @@ lookup:
     s32 size;
     FUN_001754c0(FUN_003c6c70(self), name, &pos, &size);
     FUN_001cea30(mi);
-    if (FUN_003a5830(name) == -1) {
+    if (CTxdStore_FindTxdSlot(name) == -1) {
         FUN_001ce9d8(mi, D_004BD9F8);
     } else {
         FUN_001ce9d8(mi, name);

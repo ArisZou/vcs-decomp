@@ -23,9 +23,9 @@ extern "C" {
     s32 FUN_001a9b00(const TObject* t1, const TObject* t2);
     f64 FUN_00445600(f32 x);
     s32 FormatString(char* s, const char* fmt, ...) __asm__("FUN_0045f378");
-    u32 FUN_0045d680(const char* s);
+    u32 StrLen(const char* s) __asm__("FUN_0045d680");
     s32 FUN_00461b80(const char* s1, const char* s2);
-    void* FUN_0045ce10(void* dst, const void* src, u32 n);
+    void* MemCpy(void* dst, const void* src, u32 n) __asm__("FUN_0045ce10");
     TString* FUN_002bf408(lua_State* L, const char* str, u32 l);
     void FUN_00334538(lua_State* L, s32 event, s32 line);
     void FUN_002dbfa0(lua_State* L);
@@ -60,7 +60,7 @@ extern "C" {
         else {
             char s[32];
             FormatString(s, D_004A7A60, FUN_00445600(nvalue(obj)));
-            setsvalue2s(obj, FUN_002bf408(L, s, FUN_0045d680(s)));
+            setsvalue2s(obj, FUN_002bf408(L, s, StrLen(s)));
             return 1;
         }
     }
@@ -217,7 +217,7 @@ extern "C" {
             s32 temp = FUN_00461b80(l, r);
             if (temp != 0) return temp;
             else {
-                u32 len = FUN_0045d680(l);
+                u32 len = StrLen(l);
                 if (len == lr)
                     return (len == ll) ? 0 : 1;
                 else if (len == ll)
@@ -283,7 +283,7 @@ extern "C" {
                 tl = 0;
                 for (i = n; i > 0; i--) {
                     u32 l = tsvalue(top - i)->len;
-                    FUN_0045ce10(buffer + tl, svalue(top - i), l);
+                    MemCpy(buffer + tl, svalue(top - i), l);
                     tl += l;
                 }
                 setsvalue2s(top - n, FUN_002bf408(L, buffer, tl));

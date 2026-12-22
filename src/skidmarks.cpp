@@ -10,11 +10,11 @@ extern "C" {
     extern const char D_004C37C8[];
     extern const char D_004C37D8[];
 
-    void FUN_003a5b40(void);
-    s32 FUN_003a5830(const char* name);
-    void FUN_003a5ad8(s32 slot);
+    void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+    s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
+    void CTxdStore_SetCurrentTxd(s32 slot) __asm__("FUN_003a5ad8");
     void** RwTextureRead(const char* name, s32 arg) __asm__("FUN_00346c80");
-    void FUN_003a5b68(void);
+    void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     void RwRenderStateSet(s32 state, s32 val) __asm__("FUN_00175198");
     void SetRGBA(u32* out, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     s32 FUN_002fbfa8(void* verts, s32 numVerts, s32 a, s32 b);
@@ -41,10 +41,10 @@ static inline f32 AbsF(f32 x) {
 }
 
 void FUN_00407478(void) {
-    FUN_003a5b40();
-    FUN_003a5ad8(FUN_003a5830(D_004C37C8));
+    CTxdStore_PushCurrentTxd();
+    CTxdStore_SetCurrentTxd(CTxdStore_FindTxdSlot(D_004C37C8));
     D_0048A5B0 = RwTextureRead(D_004C37D8, 0);
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
 
     for (s32 i = 0; i < NUMSKIDMARKS; i++) {
         D_00712780[i].m_state = 0;

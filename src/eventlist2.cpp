@@ -80,7 +80,7 @@ extern "C" {
     s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
-    s32 FUN_0039fc48(const CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 checkSize);
+    s32 CSprite_CalcScreenCoors(const CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 checkSize) __asm__("FUN_0039fc48");
     f32 FUN_0018f448(void* camera);
     f32 FUN_0018f3f8(void* camera);
     void FUN_0039ff48(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, u8 a, u8 unk);
@@ -791,7 +791,7 @@ void CCoronas::Render() {
 
         CVectorPad spriteCoors;
         f32 spritew, spriteh;
-        if (FUN_0039fc48(&corona.coors, &spriteCoors, &spritew, &spriteh, 1) == 0) {
+        if (CSprite_CalcScreenCoors(&corona.coors, &spriteCoors, &spritew, &spriteh, 1) == 0) {
             corona.offScreen = 1;
             corona.sightClear = 0;
             continue;
@@ -1013,7 +1013,7 @@ void CCoronas::RenderReflections() {
                 coors.z -= 2.0f * corona.heightAboveRoad;
                 CVectorPad spriteCoors;
                 f32 spritew, spriteh;
-                if (FUN_0039fc48(&coors, &spriteCoors, &spritew, &spriteh, 1) != 0) {
+                if (CSprite_CalcScreenCoors(&coors, &spriteCoors, &spritew, &spriteh, 1) != 0) {
                     f32 drawDist = 0.75f * corona.drawDist;
                     if (drawDist > 55.0f) drawDist = 55.0f;
                     if (spriteCoors.z < drawDist) {

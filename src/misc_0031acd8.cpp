@@ -9,10 +9,10 @@ extern u8 D_006EDE10[];
 extern const char D_004B6E90[];
 extern u8 D_00490C80[];
 
-void FUN_003dfb58(void* p);
+void CSprite2d_ctor(void* p) __asm__("FUN_003dfb58");
 void FUN_002af6c8(void* p);
 
-u32 FUN_0045d680(const char* s);
+u32 StrLen(const char* s) __asm__("FUN_0045d680");
 void FUN_0046f8c0(void* dst, const char* name, u32 value);
 
 CPlaneObj* FUN_0031bb00(CPlaneObjList* self, u8 id);
@@ -104,7 +104,7 @@ void FUN_0031bc70(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
         const char* name = D_004B6E90;
         u8* buf = D_006EDE10;
-        u32 id = FUN_0045d680(name);
+        u32 id = StrLen(name);
         FUN_0046f8c0(buf, name, id);
     }
 }
@@ -122,7 +122,7 @@ CPlaneObjManager* FUN_0031bcf0(CPlaneObjManager* self) {
     s32 n = 0x47;
     do {
         n--;
-        FUN_003dfb58(p);
+        CSprite2d_ctor(p);
         p++;
     } while (n != -1);
     FUN_002af6c8(&self->m_n2C04);

@@ -343,7 +343,7 @@ u8 FUN_00179578(void* a, void* b);
 void CleanUpOldReference(void* a, void* b) __asm__("FUN_0036d4f8");
 void CWorld_Remove(void* a, s32 b) __asm__("FUN_0018fa50");
 void FUN_00196940(void* a);
-s32 FUN_0045d41c(const char* a, const char* b);
+s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
 s32 FUN_00123d88(FrontendWidgetAnimState* self, FrontendAnimCategory* animBase, s32 index,
                  CPed* ped);
 void FUN_003d9418(CCarGenerator* gen);
@@ -1485,7 +1485,7 @@ CFrontendWidget* FrontendPage_FindWidget(FrontendPage* page, const FXString* key
     s32 count = static_cast<s32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin);
     for (s32 i = 0; i < count; i++) {
         CFrontendWidget* widget = page->m_ppChildrenBegin[i];
-        if (FUN_0045d41c(widget->m_name.m_pBegin, name) == 0) {
+        if (StrCmp(widget->m_name.m_pBegin, name) == 0) {
             return widget;
         }
     }
@@ -1665,8 +1665,8 @@ const char* FUN_00387e40(TiXmlElement* self, const char* name);
 void FUN_003e29f8(FXString* out, s32 token, s32 unk);
 s32 FUN_00461b00(const char* a, const char* b);
 s32 FUN_004605f0(const char* str);
-u32 FUN_0045d680(const char* str);
-void* FUN_0045ce10(void* dst, const void* src, u32 size);
+u32 StrLen(const char* str) __asm__("FUN_0045d680");
+void* MemCpy(void* dst, const void* src, u32 size) __asm__("FUN_0045ce10");
 void FUN_00470f88(void* str);
 void FUN_00476180(TiXmlString* str);
 void FUN_00387930(TiXmlNode* self, u32 flags);
@@ -1703,7 +1703,7 @@ static inline void FXString_Assign(FXString* str, const char* src, u32 len) {
 
     if (oldLen >= len) {
         if (len != 0) {
-            FUN_0045ce10(begin, src, len);
+            MemCpy(begin, src, len);
         }
         char* newEnd = begin + len;
         if (newEnd != end) {
@@ -1714,7 +1714,7 @@ static inline void FXString_Assign(FXString* str, const char* src, u32 len) {
     }
 
     if (oldLen != 0) {
-        FUN_0045ce10(begin, src, oldLen);
+        MemCpy(begin, src, oldLen);
     }
     const char* srcCur = src + oldLen;
     const char* srcEnd = src + len;
@@ -1812,7 +1812,7 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
 
     FUN_003e29f8(&key, 0xAD, 0);
     attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
-    FXString_Assign(&page->m_sName, attr, FUN_0045d680(attr));
+    FXString_Assign(&page->m_sName, attr, StrLen(attr));
     FXString_Free(&key);
 
     FUN_003e29f8(&key, 0x82, 0);
@@ -1841,7 +1841,7 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
 
     FUN_003e29f8(&key, 0xAD, 0);
     attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
-    FXString_Assign(&page->m_sSubName, attr, FUN_0045d680(attr));
+    FXString_Assign(&page->m_sSubName, attr, StrLen(attr));
     FXString_Free(&key);
 
     FUN_003e29f8(&key, 0xAB, 0);

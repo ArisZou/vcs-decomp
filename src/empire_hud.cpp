@@ -506,7 +506,7 @@ void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) {
         static_cast<f32>(entry->m_nY + entry->m_nH)
     );
     Font_SetStyle(1);
-    FUN_003f3c30();
+    Font_Reset();
     FUN_003f43b8(1, &entry->m_cUnk1C);
     FUN_003f4450(1, &entry->m_cUnk18);
     Font_DrawRect(&rect);
@@ -514,7 +514,7 @@ void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) {
 
     for (EmpireHudSubEntry* sub = entry->m_pSubBegin; sub != entry->m_pSubEnd; sub++) {
         Font_SetStyle(sub->m_nUnk18);
-        FUN_003f40b0(sub->m_fUnk1C);
+        Font_SetScale(sub->m_fUnk1C);
         Font_SetColor(&sub->m_cUnk20);
         Font_SetJustify(sub->m_nUnk14);
         FUN_00175408(
@@ -906,7 +906,7 @@ void EmpireHudList_DrawPaddedRect(CEmpireHudList* self, const CRect* rect, s32 p
     f32 fpad = static_cast<f32>(pad);
     CRect_Init(rect->left - fpad, rect->bottom + fpad, rect->right + fpad, rect->top - fpad, &paddedRect);
     SetRGBA(&col, rgba->r, rgba->g, rgba->b, rgba->a);
-    FUN_003e0b10(&paddedRect, &col, 1);
+    CSprite2d_DrawRect(&paddedRect, &col, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106570);
@@ -918,12 +918,12 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001065d0);
 // Logic-verified against SLUS_215.90
 void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
     (void)self;
-    FUN_003a5b40();
-    s32 slot = FUN_003a5830(D_00499148);
-    FUN_003a5ad8(slot);
+    CTxdStore_PushCurrentTxd();
+    s32 slot = CTxdStore_FindTxdSlot(D_00499148);
+    CTxdStore_SetCurrentTxd(slot);
 
     CSprite2d sprite;
-    FUN_003dfb58(&sprite);
+    CSprite2d_ctor(&sprite);
 
     CRect rect;
     s32 x = sub->m_nUnk0C + entry->m_nX;
@@ -937,7 +937,7 @@ void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* en
     CRGBA col;
     SetRGBA(&col, sub->m_cUnk20.r, sub->m_cUnk20.g, sub->m_cUnk20.b, sub->m_cUnk20.a);
     FUN_003dff20(&sprite, &rect, &col);
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
     FUN_003dfb68(&sprite, 2);
 }
 #else
@@ -958,7 +958,7 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106768);
 // Logic-verified against SLUS_215.90
 void EmpireHudList_LoadTxd(CEmpireHudList* self) {
     if (self->m_nUnk28 == 0) {
-        s32 txdSlot = FUN_003a5830(D_00499148);
+        s32 txdSlot = CTxdStore_FindTxdSlot(D_00499148);
         CEmpireHudString str;
         str.m_nUnk00 = 0;
         str.m_pData = static_cast<void*>(D_004CD030);
@@ -986,7 +986,7 @@ void EmpireHudList_TickTimer(CEmpireHudList* self) {
     s32 timer = self->m_nUnk28;
     if (timer == 1) {
         self->m_nUnk28 = 0;
-        s32 slot = FUN_003a5830(D_00499148);
+        s32 slot = CTxdStore_FindTxdSlot(D_00499148);
         FUN_003a5a30(slot);
     } else if (timer >= 2) {
         self->m_nUnk28 = timer - 1;
@@ -997,7 +997,7 @@ extern "C" void FUN_001068b0(CEmpireHudList* self) {
     s32 v = self->m_nUnk28;
     if (v == 1) {
         self->m_nUnk28 = 0;
-        s32 slot = FUN_003a5830(D_00499148);
+        s32 slot = CTxdStore_FindTxdSlot(D_00499148);
         FUN_003a5a30(slot);
     } else if (v >= 2) {
         self->m_nUnk28 = v - 1;

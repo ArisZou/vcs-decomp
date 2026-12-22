@@ -259,11 +259,11 @@ void* Text_Get(u32, const void*) __asm__("FUN_003fb1a8");
 u32 CText_Construct(u32) __asm__("FUN_003fb340");
 s32 FUN_0044f1f8(void*);
 void FUN_00452208(void*);
-void FUN_0045ce10(void*, const void*, u32);
+void MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
 void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
 void FUN_0045d14c(char*, const char*);
-void FUN_0045d568(char*, const char*);
-u32 FUN_0045d680(const char*);
+void StrCpy(char*, const char*) __asm__("FUN_0045d568");
+u32 StrLen(const char*) __asm__("FUN_0045d680");
 void FUN_0045d7c8(char*, const char*, u32);
 s32 FUN_0045d980(const void*, const void*, u32);
 void FUN_0045db48(char*, const void*, u32);
@@ -414,7 +414,7 @@ void WriteSaveDataBlock(const char* tag, const void* data, s32 size) {
 
     u8* payload = D_00489EF4 + sizeof(CSaveDataBlockHeader);
     ZeroMemory(payload, 0, alignedSize);
-    FUN_0045ce10(payload, data, size);
+    MemCpy(payload, data, size);
     D_00489EF4 = payload + alignedSize;
 }
 #else
@@ -463,7 +463,7 @@ bool ReadSaveDataBlockChecked(void* dst, u32 maxSize) {
         return false;
     }
 
-    FUN_0045ce10(dst, D_00489EF8 + sizeof(CSaveDataBlockHeader), size);
+    MemCpy(dst, D_00489EF8 + sizeof(CSaveDataBlockHeader), size);
     D_00489EF8 += size + sizeof(CSaveDataBlockHeader);
     return true;
 }
@@ -477,9 +477,9 @@ void ReadSaveDataBlock(void* dst, u32 maxSize) {
     u32 size = header->size;
     u8* data = D_00489EF8 + sizeof(CSaveDataBlockHeader);
     if (maxSize < size) {
-        FUN_0045ce10(dst, data, maxSize);
+        MemCpy(dst, data, maxSize);
     } else {
-        FUN_0045ce10(dst, data, size);
+        MemCpy(dst, data, size);
     }
     D_00489EF8 += size + sizeof(CSaveDataBlockHeader);
 }
@@ -489,9 +489,9 @@ void FUN_003ac8c0(void* dst, u32 maxSize) {
     u32 sz = *(u32*)(p + 4);
     u8* src = p + 8;
     if (maxSize < sz) {
-        FUN_0045ce10(dst, src, maxSize);
+        MemCpy(dst, src, maxSize);
     } else {
-        FUN_0045ce10(dst, src, sz);
+        MemCpy(dst, src, sz);
     }
     D_00489EF8 += sz + 8;
 }
@@ -1221,7 +1221,7 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ade98);
 #endif
 
 bool FUN_003adee0(s32 slot) {
-    FUN_0045d568(D_0070F298, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
+    StrCpy(D_0070F298, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
     if (CheckDataNotCorrupt(slot, D_0070F298) != 0) {
         FUN_003cc118();
         return true;
@@ -1284,15 +1284,15 @@ void MakeValidSaveName(s32 slot) {
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_0045d568(missionName, FUN_003fa868(Text_Get(gTextObject, D_004BC470)));
+        StrCpy(missionName, FUN_003fa868(Text_Get(gTextObject, D_004BC470)));
         FUN_0045d7c8(D_0070F059, missionName, 0x15);
     } else {
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_0045d568(missionName, FUN_003fa868(Text_Get(gTextObject, D_004CD1C0)));
+        StrCpy(missionName, FUN_003fa868(Text_Get(gTextObject, D_004CD1C0)));
         FUN_0045d7c8(D_0070F059, missionName, 0x15);
-        if (FUN_0045d680(missionName) > 0x15) {
+        if (StrLen(missionName) > 0x15) {
             FUN_0045d7c8(D_0070F059, D_004BC468, 3);
         }
     }
@@ -1334,7 +1334,7 @@ s32 PopulateSlotSaveDate(s32 slot) {
     if (D_005104D4 == 0x1B) {
         ResetSaveBuffer();
         FUN_003ad480(reinterpret_cast<u32*>(D_00510940 + slot * 0x18 + D_00510514 * 0x4C0));
-        FUN_0045d568(name, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
+        StrCpy(name, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
         FUN_0045db48(path, D_00510554 + D_00510514 * 0x4C0, 99);
         FUN_0045d7c8(path, D_004BC478, 99);
         FUN_0045d14c(path, name);
@@ -1398,7 +1398,7 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
     if (D_005104D4 == 0x1B) {
         s32 fd = FUN_00275918(&D_00510480, D_00510514, path, 1);
         if (D_005104D4 == 0x1B) {
-            FUN_0045d568(name, path);
+            StrCpy(name, path);
             s32 block = 0;
             do {
                 u32 chunkSize = AlignSaveSize(0x17FFC);
@@ -1482,7 +1482,7 @@ s32 FindMostRecentSavedGame(void) {
         FUN_002762a8(&D_00510480, 0, D_0070F2B8) == 1 &&
         CheckDataNotCorrupt(0, D_0070F2B8) == 1) {
         D_00489F24 = 1;
-        FUN_0045d568(D_0070F298, D_0070F2B8);
+        StrCpy(D_0070F298, D_0070F2B8);
         CGame_currLevel = FUN_002767f0(&D_00510480);
     }
     return 0;

@@ -63,7 +63,7 @@ extern intro_script_rectangle D_0050DD30[16];
 extern void* D_0050DEB0[16];
 extern u8 D_006EDCA0[];
 extern CCamera TheCamera __asm__("D_006F44D0");
-extern s32 D_006F4D14;
+extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 
 extern f32 D_006EDE28[];
 extern f32 D_006EDE48[];
@@ -98,24 +98,24 @@ RwTexture* FUN_00346b00(RwTexDictionary*, u32);
 u32 RwTextureRead(const char*, const char*) __asm__("FUN_00346c80");
 s32 FUN_00377418(void*);
 void FUN_003a03a8(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
-s32 FUN_003a5830(const char*);
-void FUN_003a5ad8(s32);
-void FUN_003a5b40(void);
-void FUN_003a5b68(void);
+s32 CTxdStore_FindTxdSlot(const char*) __asm__("FUN_003a5830");
+void CTxdStore_SetCurrentTxd(s32) __asm__("FUN_003a5ad8");
+void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
 void FUN_003aea70(void*, const void*, s32);
 s32 FUN_003aeb18(const void*, const void*, s32);
 void FUN_003af768(const void*, s32, s32, s32, s32, s32, s32, s32);
 void FUN_003aff20(void*);
 void FUN_003dfc10(void*, const char*, const char*);
 void FUN_003dff20(void* sprite, CRect* rect, CRGBA* col);
-void FUN_003e0b10(CRect* rect, CRGBA* col, s32 bScale);
-void FUN_003f3c30(void);
+void CSprite2d_DrawRect(CRect* rect, CRGBA* col, s32 bScale) __asm__("FUN_003e0b10");
+void Font_Reset(void) __asm__("FUN_003f3c30");
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void FUN_003f3d88(u16*, s32, s32, CRGBA*, CRect*, s32);
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(CRGBA*) __asm__("FUN_003f4020");
 void Font_DrawRect(CRect*) __asm__("FUN_003f4050");
-void FUN_003f40b0(f32);
+void Font_SetScale(f32) __asm__("FUN_003f40b0");
 f32 FUN_003f4138(void);
 void FUN_003f4180(s32);
 void RGBA_Make(CRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
@@ -171,9 +171,9 @@ void FUN_00323fe8(CHud* hud);
 
 #ifdef NON_MATCHING
 void CHud_Initialise(CHud* hud) {
-    s32 slot = FUN_003a5830(D_004B7390);
-    FUN_003a5b40();
-    FUN_003a5ad8(slot);
+    s32 slot = CTxdStore_FindTxdSlot(D_004B7390);
+    CTxdStore_PushCurrentTxd();
+    CTxdStore_SetCurrentTxd(slot);
 
     const char** table = D_004883F8;
     for (s32 i = 0; i < 0x48; i++) {
@@ -196,14 +196,14 @@ void CHud_Initialise(CHud* hud) {
     if (D_004883EC == 0) {
         D_004883EC = RwTextureRead(D_004B7338, D_004B7348);
     }
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
     CHud_ReInitialise(hud);
 }
 #else
 void FUN_0031bd98(u8* hud) {
-    s32 slot = FUN_003a5830(D_004B7390);
-    FUN_003a5b40();
-    FUN_003a5ad8(slot);
+    s32 slot = CTxdStore_FindTxdSlot(D_004B7390);
+    CTxdStore_PushCurrentTxd();
+    CTxdStore_SetCurrentTxd(slot);
 
     const char** table = D_004883F8;
     for (s32 i = 0; i < 0x48; i++) {
@@ -226,7 +226,7 @@ void FUN_0031bd98(u8* hud) {
     if (D_004883EC == 0) {
         D_004883EC = RwTextureRead(D_004B7338, D_004B7348);
     }
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
     CHud_ReInitialise((CHud*)hud);
 }
 __asm__(".balign 8\n");
@@ -756,10 +756,10 @@ void CHud::DrawAfterFade() {
         }
 
         Font_SetStyle(1);
-        FUN_003f3c30();
+        Font_Reset();
         Font_SetJustify(2);
 
-        if (D_006F4D14 == 0) {
+        if (TheCamera_m_WideScreenOn == 0) {
             if (D_00488638 != 0) {
                 m_Message[0] = 0;
             }
@@ -814,8 +814,8 @@ void CHud::DrawAfterFade() {
         intro_text_line* line = &D_0050D010[i];
         if (line->m_Text[0] != 0 && !line->m_bTextBeforeFade) {
             Font_SetStyle(line->m_nFont);
-            FUN_003f3c30();
-            FUN_003f40b0(line->m_fScaleY);
+            Font_Reset();
+            Font_SetScale(line->m_fScaleY);
 
             CRGBA col;
             RGBA_Make(&col, line->m_sColor.r, line->m_sColor.g, line->m_sColor.b, line->m_sColor.a);
@@ -860,7 +860,7 @@ void CHud::DrawAfterFade() {
             if (r->m_nTextureId < 0) {
                 CRect rect;
                 CRect_Init(&rect, r->m_sRect.left, r->m_sRect.top, r->m_sRect.right, r->m_sRect.bottom);
-                FUN_003e0b10(&rect, &r->m_sColor, 1);
+                CSprite2d_DrawRect(&rect, &r->m_sColor, 1);
             } else {
                 CRect rect;
                 CRect_Init(&rect, r->m_sRect.left, r->m_sRect.top, r->m_sRect.right, r->m_sRect.bottom);
@@ -871,7 +871,7 @@ void CHud::DrawAfterFade() {
 
     if (m_BigMessage[3][0] != 0) {
         Font_SetStyle(1);
-        FUN_003f3c30();
+        Font_Reset();
         Font_SetJustify(10);
 
         CRGBA col;
@@ -902,7 +902,7 @@ void CHud::DrawAfterFade() {
 
     if (m_BigMessage[1][0] == 0 && m_BigMessage[6][0] == 0 && m_BigMessage[4][0] != 0) {
         Font_SetStyle(1);
-        FUN_003f3c30();
+        Font_Reset();
         Font_SetJustify(2);
 
         CRGBA col;
@@ -957,7 +957,7 @@ void CHud::DrawAfterFade() {
         }
         if (m_BigMessage[1][0] == 0 && m_BigMessage[6][0] == 0) {
             Font_SetStyle(1);
-            FUN_003f3c30();
+            Font_Reset();
             Font_SetJustify(2);
             Font_PrintString(m_BigMessage[5], 0, 200);
         }
@@ -1000,10 +1000,10 @@ void CHud::DrawAfterFade() {
     CRGBA col;
     RGBA_Make(&col, 0xDC, 0xAC, 2, 0xFF);
     Font_SetStyle(0);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(4);
     Font_SetColor(&col);
-    FUN_003f40b0(1.2f);
+    Font_SetScale(1.2f);
 
     CRect rect;
     Rect_Set(&rect, 0.0f, 0.0f, 460.0f, 272.0f);
@@ -1224,7 +1224,7 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
 
     if (maxVal > 100.0f) {
         Font_SetStyle(1);
-        FUN_003f3c30();
+        Font_Reset();
         CRGBA fontCol;
         RGBA_Make(&fontCol, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
         Font_SetColor(&fontCol);
@@ -1232,14 +1232,14 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
         plusStr[0] = '+';
         plusStr[1] = 0;
         if (maxVal > 125.0f) {
-            FUN_003f40b0(0.9f);
+            Font_SetScale(0.9f);
             if (gpMenuPrefs == NULL) {
                 MenuPrefs_Initialise();
             }
             s32 x = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 0x181 : 0x172;
             Font_PrintString(plusStr, x, plusYBig);
         } else {
-            FUN_003f40b0(0.7f);
+            Font_SetScale(0.7f);
             if (gpMenuPrefs == NULL) {
                 MenuPrefs_Initialise();
             }
@@ -1403,7 +1403,7 @@ void CHud::DrawMoneyCounter() {
         FormatString(buf, D_004B73A0, players[PlayerInFocus].m_nVisibleMoney);
     }
     f32 y;
-    if ((D_006F4D14 != 0 || FUN_0031f3a8((u8*)this) == 0) && m_bShowTopMoney != 0) {
+    if ((TheCamera_m_WideScreenOn != 0 || FUN_0031f3a8((u8*)this) == 0) && m_bShowTopMoney != 0) {
         y = 16.0f;
     } else {
         y = 53.0f;
@@ -1650,16 +1650,16 @@ INCLUDE_ASM("asm/nonmatchings/hud", func_0031F360);
 void CHud_SetFontTitleStyle(void) __asm__("FUN_0031f368");
 void CHud_SetFontTitleStyle(void) {
     Font_SetStyle(1);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(0x14);
-    FUN_003f40b0(0.6f);
+    Font_SetScale(0.6f);
 }
 #else
 void FUN_0031f368(void) {
     Font_SetStyle(1);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(0x14);
-    FUN_003f40b0(0.6f);
+    Font_SetScale(0.6f);
 }
 #endif
 
@@ -1959,8 +1959,8 @@ void CHud::DrawWeaponIcon() {
 
     if (m_aHudItems[12] != 0) {
         Font_SetStyle(3);
-        FUN_003f3c30();
-        FUN_003f40b0(0.24f);
+        Font_Reset();
+        Font_SetScale(0.24f);
         Font_SetJustify(0x12);
 
         s32 diff = ammoTotal - playerPed->GetWeapon()->m_nAmmoInClip;

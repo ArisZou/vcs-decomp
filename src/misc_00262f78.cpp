@@ -5,7 +5,7 @@
 extern "C" {
     extern f32 D_00487484;
     extern f32 D_00487488;
-    extern s32 D_006F4D14;
+    extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
     extern void* D_0048F370;
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern u8 D_004905A0[];
@@ -18,7 +18,7 @@ extern "C" {
 
     u8* FUN_00410380(void*);
     void FUN_00410448(void*, void*);
-    void FUN_003dfb58(void*);
+    void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
     void FUN_003dfb68(void*, s32);
     void* FUN_004109a0(void);
     s32 FUN_00410ab0(void);
@@ -63,7 +63,7 @@ extern "C" {
     extern const char D_004AF848[];
     extern const char D_004AF890[];
     extern const char D_004AF8B8[];
-    u32 FUN_0045d680(const char*);
+    u32 StrLen(const char*) __asm__("FUN_0045d680");
     void FUN_0046fe48(void*, const char*, u32);
 
 #ifdef NON_MATCHING
@@ -71,7 +71,7 @@ extern "C" {
 void* FUN_00262f78(u8* p) {
     p = FUN_00410380(p);
     *(u8**)(p + 0x28) = D_004905A0;
-    FUN_003dfb58(p + 0xdc);
+    CSprite2d_ctor(p + 0xdc);
     *(f32*)(p + 0xe0) = 240.0f;
     *(f32*)(p + 0xe4) = 107.0f;
     *(f32*)(p + 0xf4) = 2.0f;
@@ -227,7 +227,7 @@ s32 func_00265278(u32 param_1, void* param_2) {
         break;
     }
     if (param_2 != NULL) {
-        u32 len = (str != NULL) ? FUN_0045d680(str) : 0;
+        u32 len = (str != NULL) ? StrLen(str) : 0;
         FUN_0046fe48(param_2, str, len);
     }
     return 0;
@@ -252,13 +252,13 @@ f32 FUN_002653f0(void) {
         MenuPrefs_Initialise();
     }
     if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
-        if (D_006F4D14 != 0) {
+        if (TheCamera_m_WideScreenOn != 0) {
             D_00487488 = 5.0f / 3.0f;
         } else {
             D_00487488 = 16.0f / 9.0f;
         }
     } else {
-        if (D_006F4D14 != 0) {
+        if (TheCamera_m_WideScreenOn != 0) {
             D_00487488 = 1.25f;
         } else {
             D_00487488 = 4.0f / 3.0f;

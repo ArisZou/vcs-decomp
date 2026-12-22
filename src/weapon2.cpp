@@ -313,8 +313,8 @@ extern "C" {
     s32 FUN_00443bc8(u32, s32);
     f32 Acos(f32) __asm__("FUN_0044a448");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
-    s32 FUN_0045d41c(s32, void*);
-    void FUN_0045d568(void*, s32);
+    s32 StrCmp(s32, void*) __asm__("FUN_0045d41c");
+    void StrCpy(void*, s32) __asm__("FUN_0045d568");
     void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
     void FUN_00470150(s32);
     void CHud_Alloc(s32) __asm__("FUN_00470cf8");
@@ -2002,7 +2002,7 @@ s32 ScriptCmd_IsPedInNamedArea(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, &strOffset);
     s32 strPtr = (strOffset == 0) ? 0 : (CTheScripts_ScriptSpace + strOffset);
     targetHash = 0;
-    FUN_0045d568(&targetHash, strPtr);
+    StrCpy(&targetHash, strPtr);
     FUN_0024a0d8(&pedPos, pedEntity);
     queryPos = pedPos;
     s64* areaHash = (s64*)FUN_00367bb0(TheZones, &queryPos);
@@ -3505,11 +3505,11 @@ __asm__("nop\n");
 #ifdef NON_MATCHING
 bool RsEventHandlerCase21(s32 param) __asm__("FUN_002d78b8");
 bool RsEventHandlerCase21(s32 param) {
-    return FUN_0045d41c(param, D_004B2C30) == 0;
+    return StrCmp(param, D_004B2C30) == 0;
 }
 #else
 bool FUN_002d78b8(s32 param_1) {
-    return FUN_0045d41c(param_1, D_004B2C30) == 0;
+    return StrCmp(param_1, D_004B2C30) == 0;
 }
 __asm__("nop\n");
 #endif

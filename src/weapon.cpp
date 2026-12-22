@@ -191,7 +191,7 @@ extern "C" {
         __asm__("FUN_002c7c28");
     void FUN_002839d0(f32 x, f32 y, f32 z, void* pad, s32 a, s32 b);
     void FUN_00319878(void* p1, void* p2);
-    s32 FUN_0039fc48(void* col, void* ent, f32* outDist, void* outMat, s32 a);
+    s32 CSprite_CalcScreenCoors(void* col, void* ent, f32* outDist, void* outMat, s32 a) __asm__("FUN_0039fc48");
     void FUN_0027dd10(f32 a, f32 b, s32 c, f32 d, void* e, s32 f, s32 g, s32 h, s32 i, void* j, s32 k, s32 l);
     void FUN_003c11e8(void* ent, s32 wt, void* pos, void* vel, s32 b);
     void FUN_00376988(f32 a, void* cam);
@@ -3070,7 +3070,7 @@ s32 CWeapon_LaserScopeDot(CWeapon* weap, CVectorPad* outScreenPos, f32* outSize)
     }
     f32 screenWidth;
     f32 screenHeight;
-    if (FUN_0039fc48(&colPoint, outScreenPos, &screenWidth, &screenHeight, 1) == 0) {
+    if (CSprite_CalcScreenCoors(&colPoint, outScreenPos, &screenWidth, &screenHeight, 1) == 0) {
         return 0;
     }
     f32 clamped = (screenWidth > 125.0f) ? 125.0f : screenWidth;
@@ -3153,7 +3153,7 @@ s32 CWeapon_TakePhotograph(CWeapon* weap, CEntity* shooter) {
                 f32 screenPos[2];
                 f32 dummy1;
                 u8 dummy2[4];
-                if (FUN_0039fc48(&pos, screenPos, &dummy1, dummy2, 0) != 0 &&
+                if (CSprite_CalcScreenCoors(&pos, screenPos, &dummy1, dummy2, 0) != 0 &&
                     screenPos[0] > 64.0f && screenPos[0] < 576.0f &&
                     screenPos[1] > 44.8f && screenPos[1] < 403.2f) {
                     CVectorPad start = TheCamera.GetForward() * 2.0f + TheCamera.GetPosition();
@@ -3180,7 +3180,7 @@ s32 CWeapon_TakePhotograph(CWeapon* weap, CEntity* shooter) {
                 f32 screenPos[2];
                 f32 dummy1;
                 u8 dummy2[4];
-                if (FUN_0039fc48(&pos, screenPos, &dummy1, dummy2, 0) != 0 &&
+                if (CSprite_CalcScreenCoors(&pos, screenPos, &dummy1, dummy2, 0) != 0 &&
                     screenPos[0] > 64.0f && screenPos[0] < 576.0f &&
                     screenPos[1] > 44.8f && screenPos[1] < 403.2f) {
                     CVectorPad start = TheCamera.GetForward() * 2.0f + TheCamera.GetPosition();

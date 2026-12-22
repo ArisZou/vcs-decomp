@@ -23,7 +23,7 @@ extern "C" {
     void FUN_00334488(lua_State* L, s32 n);
     void FUN_001b2f28(lua_State* L, s32 total, s32 last);
     f64 FUN_00461860(const char* s, char** endptr);
-    u32 FUN_0045d680(const char* s);
+    u32 StrLen(const char* s) __asm__("FUN_0045d680");
     char* FUN_0045d27c(const char* s, s32 c);
     char* FUN_0045db48(char* dst, const char* src);
     char* FUN_0045d14c(char* dst, const char* src);
@@ -78,7 +78,7 @@ extern "C" {
     }
 
     static void FUN_001a9c58(lua_State* L, const char* str) {
-        setsvalue2s(L->top, FUN_002bf408(L, str, FUN_0045d680(str)));
+        setsvalue2s(L->top, FUN_002bf408(L, str, StrLen(str)));
         incr_top(L);
     }
 
@@ -141,7 +141,7 @@ extern "C" {
             s32 l;
             source++;
             bufflen -= 8;
-            l = (s32)FUN_0045d680(source);
+            l = (s32)StrLen(source);
             *out = D_004A7468[0];
             if (l > bufflen) {
                 source += (l - bufflen);

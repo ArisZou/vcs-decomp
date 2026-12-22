@@ -28,10 +28,10 @@ extern "C" {
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
-    void FUN_003a5b40(void);
-    s32 FUN_003a5830(const char*);
-    void FUN_003a5ad8(s32);
-    void FUN_003a5b68(void);
+    void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+    s32 CTxdStore_FindTxdSlot(const char*) __asm__("FUN_003a5830");
+    void CTxdStore_SetCurrentTxd(s32) __asm__("FUN_003a5ad8");
+    void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     void* RwTextureRead(const char*, s32) __asm__("FUN_00346c80");
 
     void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
@@ -97,12 +97,12 @@ extern "C" CDollarParticles* FUN_0032f5a0(CDollarParticles* p, const char* texNa
         it = (CPlaceable*)((u8*)it + sizeof(CDollarParticle));
     } while (i != -1);
 
-    FUN_003a5b40();
-    FUN_003a5ad8(FUN_003a5830(D_004B7E58));
+    CTxdStore_PushCurrentTxd();
+    CTxdStore_SetCurrentTxd(CTxdStore_FindTxdSlot(D_004B7E58));
     void* tex = RwTextureRead(texName, 0);
     p->m_pTexture = tex;
     p->m_pRaster = *(u32*)tex;
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
 
     p->m_nNextIndex = 0;
     p->m_nMaxLife = 4000;

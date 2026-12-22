@@ -27,10 +27,10 @@ void  FUN_00107880(void* self);
 void  FUN_00108f38(void* self);
 s32   FUN_00109368(void* self);
 void  Font_SetStyle(s32 a) __asm__("FUN_003f4000");
-void  FUN_003f3c30(void);
+void  Font_Reset(void) __asm__("FUN_003f3c30");
 CRect* Rect_Set(CRect* r, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_0017a818");
 void  Font_DrawRect(CRect* r) __asm__("FUN_003f4050");
-void  FUN_003f40b0(f32 a);
+void  Font_SetScale(f32 a) __asm__("FUN_003f40b0");
 void  FUN_00410608(void);
 void  FUN_00410648(void);
 s32   FUN_00410ab0(void);
@@ -57,7 +57,7 @@ static inline CRGBA32 GetMemcardCol50(void* self) {
 void FUN_00107720(void* self) {
     u8* p = (u8*)self;
     Font_SetStyle(*(u16*)(p + 0x68));
-    FUN_003f3c30();
+    Font_Reset();
     {
         CRect rect;
         s32 x = *(s32*)(p + 0x10);
@@ -71,7 +71,7 @@ void FUN_00107720(void* self) {
     u8 buf[16];
     RGBA_Make(buf, col.r, col.g, col.b, col.a);
     Font_SetColor(buf);
-    FUN_003f40b0(*(f32*)(p + 0x5C));
+    Font_SetScale(*(f32*)(p + 0x5C));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107720);

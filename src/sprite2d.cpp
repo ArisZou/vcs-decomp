@@ -44,7 +44,7 @@ void FUN_002fbe08(s32 primType, RwIm2DVertex* verts, s32 numVerts);
 void FUN_002fbe68(s32 primType, RwIm2DVertex* verts, s32 numVerts, s16* indices, s32 numIndices);
 void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
 
-CSprite2d* FUN_003dfb58(CSprite2d* self);
+CSprite2d* CSprite2d_ctor(CSprite2d* self) __asm__("FUN_003dfb58");
 void FUN_003dfb68(CSprite2d* self, u32 __in_chrg);
 void FUN_003dfbb0(CSprite2d* self);
 void FUN_003dfbc8(CSprite2d* self, const char* name);
@@ -66,13 +66,13 @@ void FUN_003e0720(s32 n, f32* positions, f32* uvs, CRGBA* col);
 void FUN_003e0820(s32 n, f32* positions);
 void FUN_003e0888(RwIm2DVertex* verts, CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
 void FUN_003e0ad0(CSprite2d* self);
-void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale);
+void CSprite2d_DrawRect(CRect* r, CRGBA* col, s32 bScale) __asm__("FUN_003e0b10");
 void FUN_003e0bd8(CRect* r, CRGBA* col);
 void FUN_003e0c18(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3);
 void FUN_003e0c90(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3);
 }
 
-CSprite2d* FUN_003dfb58(CSprite2d* self) {
+extern "C" CSprite2d* FUN_003dfb58(CSprite2d* self) {
     self->m_pTexture = NULL;
     return self;
 }
@@ -466,7 +466,7 @@ void FUN_003e0ad0(CSprite2d* self) {
     }
 }
 
-void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale) {
+extern "C" void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale) {
     FUN_003e0198(r, col, col, col, col, bScale);
     RwRenderStateSet(1, 0);
     RwRenderStateSet(5, 1);

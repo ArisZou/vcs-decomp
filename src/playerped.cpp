@@ -156,7 +156,7 @@ extern "C" {
     void FUN_0018ed00(void* assoc);
     void FUN_0018e610(void* assoc, s32 flags);
     extern f32 D_006F4CB8;
-    extern s32 D_006F4D14;
+    extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
     extern s32 D_004AD940[];
     extern s32 D_00486F84;
     extern s32 D_00486F88;
@@ -1822,7 +1822,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00233278);
 
 #ifdef NON_MATCHING
 void CPlayerPed::PlayIdleAnimations(CPad* pad) {
-    if (D_006F4D14 != 0 || bIsDucking) {
+    if (TheCamera_m_WideScreenOn != 0 || bIsDucking) {
         pad->m_nLastInputTime = CTimer::GetTimeInMilliseconds();
         return;
     }

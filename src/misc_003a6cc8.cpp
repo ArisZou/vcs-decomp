@@ -35,7 +35,7 @@ extern "C" {
     void FUN_0019a4f8(lua_State*, const char*, const void*, s32);
     s32 FUN_0045cd7c(const void*, const void*, u32);
     const char* FUN_0045d27c(const char*, s32);
-    s32 FUN_0045d680(const char*);
+    s32 StrLen(const char*) __asm__("FUN_0045d680");
     void FUN_0045f180(const char*);
 
     void CRunningScript_CollectParameters(CRunningScript*, u32*, s16, s32*) __asm__("FUN_00254b90");
@@ -118,7 +118,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a7230);
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a73f8);
 
     s32 FUN_003a75a8(const char* str) {
-        s32 len = FUN_0045d680(str);
+        s32 len = StrLen(str);
         while (*str != '\0') {
             if (*str == '\x1b') {
                 do {

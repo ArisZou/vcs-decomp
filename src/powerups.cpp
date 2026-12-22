@@ -262,7 +262,7 @@ extern "C" {
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     UnkPowerUpB2D0* InitPowerUpOverlay(UnkPowerUpB2D0*, const void*, f32, f32) __asm__("FUN_0030b2d0");
     void FUN_00355f10(CPhysical*, CPhysical*, const CVector*);
-    s32 FUN_0045d680(const void*);
+    s32 StrLen(const void*) __asm__("FUN_0045d680");
     void FUN_0046fe48(void*, const void*, s32);
     void FUN_0038e1f8(void*);
     void FUN_0030c798(u32*);
@@ -1667,7 +1667,7 @@ extern "C" UnkPowerUpB2D0* InitPowerUpOverlay(UnkPowerUpB2D0* entry, const void*
     entry->m_pStr = D_004CD030;
     s32 len = 0;
     if (str != NULL) {
-        len = FUN_0045d680(str);
+        len = StrLen(str);
     }
     FUN_0046fe48(&entry->m_nStrLen, str, len);
     entry->m_nUnk2C = 0;
@@ -1898,7 +1898,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
         if (D_0048FB70 == NULL) {
             FUN_00473b68();
         }
-        s32 len = FUN_0045d680(textBuf);
+        s32 len = StrLen(textBuf);
         FUN_0046f8c0(&outStr, textBuf, len);
         FUN_00221c50(D_0048FB70, &outStr);
         if (outStr.m_pEnd == (char*)D_004CD030) {

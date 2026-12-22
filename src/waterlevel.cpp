@@ -133,11 +133,11 @@ extern "C" {
     u16 FUN_0040cff0(const CVectorPad* pos, s32* wanted);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
-    void FUN_003a5b40(void);
-    void* FUN_003a5830(const char* name);
-    void FUN_003a5ad8(void* txd);
+    void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+    void* CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
+    void CTxdStore_SetCurrentTxd(void* txd) __asm__("FUN_003a5ad8");
     void* RwTextureRead(const char* name, s32 flags) __asm__("FUN_00346c80");
-    void FUN_003a5b68(void);
+    void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     s32 FUN_002fbfa8(void* verts, s32 count, void* mat, s32 flags);
     void FUN_002fc2e8(s32 primType, void* indices, s32 count);
     void FUN_002fc1f0(void);
@@ -723,14 +723,14 @@ extern "C" void CRubbish_Init(void) {
     D_006F4020[4] = 3;
     D_006F4020[5] = 2;
 
-    FUN_003a5b40();
-    void* txd = FUN_003a5830(D_004B8D68);
-    FUN_003a5ad8(txd);
+    CTxdStore_PushCurrentTxd();
+    void* txd = CTxdStore_FindTxdSlot(D_004B8D68);
+    CTxdStore_SetCurrentTxd(txd);
     D_006F4010[0] = RwTextureRead(D_004B8D78, 0);
     D_006F4010[1] = RwTextureRead(D_004B8D88, 0);
     D_006F4010[2] = RwTextureRead(D_004B8D98, 0);
     D_006F4010[3] = RwTextureRead(D_004B8DA8, 0);
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
     D_004CD5B0 = 0;
     D_004CD5B4 = 0xFF;
 }

@@ -77,7 +77,7 @@ extern void* gTextObject __asm__("D_0048A2A0");
 extern FontTexture** D_00489F70;
 extern s32 D_00488308;
 extern u32 D_00729510[];
-extern s32 D_006F4D14;
+extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 extern s32 D_00487424;
 extern s32 bHasPlayerCheated __asm__("D_00487A54");
 extern s32 D_00487A60;
@@ -196,17 +196,17 @@ void* AllocMemory(s32 size) __asm__("FUN_002bd148");
 void FUN_002bd1a8(void* ptr);
 void StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
 void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
-void FUN_003a5b40(void);
-s32 FUN_003a5830(const char* name);
+void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
 s32 FUN_003a57c8(const char* name);
 void* FUN_00241a18(void* txdStore);
 void FUN_0021fa38(void* dict, s32 size, s32 flags, s32 unk);
 void FUN_003a5f60(void* dict, s32 slot);
 void FUN_003a5b98(s32 slot);
-void FUN_003a5b68(void);
+void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
 void FUN_003a5da8(s32 slot);
 void FUN_003a5988(s32 slot, s32 a, s32 b);
-s32 FUN_0045d41c(const char* a, const char* b);
+s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
 void FUN_003ce330(void* page);
 void FUN_003cde90(void* page);
 void FUN_003cdff8(void* page);
@@ -216,13 +216,13 @@ s32 FUN_003adee0(u8 arg);
 void FUN_003ac960(void);
 void FUN_00175408(s32 x, s32 y, s32 w, s32 h);
 void FUN_003dfdd8(void);
-void* FUN_003dfb58(void* mem);
+void* CSprite2d_ctor(void* mem) __asm__("FUN_003dfb58");
 void* FUN_00262c70(void* obj);
 void FUN_003dfc10(void* a, void* b, const char* name);
 void FUN_002615e0(void* obj, s16 val);
 void FUN_002615f0(void* obj, s16 val);
 void FUN_003e0ad0(void* obj);
-void FUN_003a5ad8(void* arg);
+void CTxdStore_SetCurrentTxd(void* arg) __asm__("FUN_003a5ad8");
 s32 FUN_00370b18(void);
 u32 FUN_00370b70(void);
 u32 FUN_00370b80(void);
@@ -268,8 +268,8 @@ s32 FUN_00108640(void);
 void FUN_00473bc0(void);
 void FUN_0017c350(void* obj, s32 val);
 s32 FUN_00461b00(const char* a, const char* b);
-u32 FUN_0045d680(const char* s);
-void FUN_0045d568(char* dst, const char* src);
+u32 StrLen(const char* s) __asm__("FUN_0045d680");
+void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
 void FUN_0045d14c(char* dst, const char* src);
 void* FUN_003cd978(void* mem, const char* name);
 s32 FUN_0021cd20(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
@@ -280,15 +280,15 @@ void FUN_003dfc50(void);
 void FUN_0019b118(void);
 void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, void* rect) __asm__("FUN_002bf1d8");
 void SetRGBA(void* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-void FUN_003e0b10(void* rect, void* col, s32 a);
+void CSprite2d_DrawRect(void* rect, void* col, s32 a) __asm__("FUN_003e0b10");
 void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
-void FUN_003f3c30(void);
+void Font_Reset(void) __asm__("FUN_003f3c30");
 void Rect_Set(f32 a, f32 b, f32 c, f32 d, void* rect) __asm__("FUN_0017a818");
 void Font_DrawRect(void* rect) __asm__("FUN_003f4050");
 void Font_SetJustify(s32 a) __asm__("FUN_003f41e0");
 void RGBA_Make(void* col, s32 a, s32 r, s32 g, s32 b) __asm__("FUN_00470e40");
 void Font_SetColor(void* col) __asm__("FUN_003f4020");
-void FUN_003f40b0(f32 a);
+void Font_SetScale(f32 a) __asm__("FUN_003f40b0");
 void* CText_Construct(void* mem) __asm__("FUN_003fb340");
 void* Text_Get(void* obj, const char* s) __asm__("FUN_003fb1a8");
 void Font_PrintString(void* s, s32 a, s32 b) __asm__("FUN_003f3d10");
@@ -642,8 +642,8 @@ void CMenuManager_SetDrawState(CMenuManager* self, s32 state) {
         CMenuManager_LoadTxd(self);
         CMenuManager_InitPageWidgets(self);
         const char** pageName = static_cast<const char**>(FUN_003b5ba8(self));
-        if (FUN_0045d41c(*pageName, D_004BC8A8) == 0 ||
-            FUN_0045d41c(*static_cast<const char**>(FUN_003b5ba8(self)), D_004BC8B8) == 0) {
+        if (StrCmp(*pageName, D_004BC8A8) == 0 ||
+            StrCmp(*static_cast<const char**>(FUN_003b5ba8(self)), D_004BC8B8) == 0) {
             CMenuManager_ShowErrorPage(static_cast<CMenuManager*>(CMenuManager_GetInstance()), 1, 0);
             CMenuManager* mgr = static_cast<CMenuManager*>(CMenuManager_GetInstance());
             mgr->m_unk60 = 0;
@@ -731,8 +731,8 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
     } else {
         CMenuManager_SwitchPage(self, self->m_unk64);
         CMenuManager_ActivatePage(self);
-        if (FUN_0045d41c(self->m_unk64, D_004BC8A8) == 0 ||
-            FUN_0045d41c(self->m_unk64, D_004BC8B8) == 0) {
+        if (StrCmp(self->m_unk64, D_004BC8A8) == 0 ||
+            StrCmp(self->m_unk64, D_004BC8B8) == 0) {
             FUN_003b7898(self, 1);
             FUN_00471070(textBuf, D_004BC920, tempBuf);
             FUN_003ce370(self->m_masterPage, textBuf);
@@ -852,7 +852,7 @@ s32 FUN_003b5130(CMenuManager* self) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CMenuManager_Update(CMenuManager* self) {
     CMenuManager_ProcessRequests(self);
-    if ((D_006F4D14 == 0 || D_00487424 != 0) && self->m_unk68 == 0 && D_00487A60 == 0) {
+    if ((TheCamera_m_WideScreenOn == 0 || D_00487424 != 0) && self->m_unk68 == 0 && D_00487A60 == 0) {
         CPad* pad = CPad::GetPad(0);
         bool toggleMenu = false;
         if ((pad->DisablePlayerControls & 0x200) == 0) {
@@ -951,7 +951,7 @@ void CMenuManager_Draw(CMenuManager* self) {
     if (mode == 1) {
         CRect_Init(0.0f, 0.0f, 640.0f, 448.0f, &rect);
         SetRGBA(&c1, 0, 0, 0, 0xFF);
-        FUN_003e0b10(&rect, &c1, 1);
+        CSprite2d_DrawRect(&rect, &c1, 1);
     } else if (mode == 0) {
         u32 pageCount = (u32)(self->m_pagesEnd - self->m_pagesBegin);
         if ((pageCount & 0xFF) != 0) {
@@ -984,8 +984,8 @@ void CMenuManager_Draw(CMenuManager* self) {
             }
         }
         const char** pageName = static_cast<const char**>(self->m_pagesBegin[self->m_activePage]);
-        if (FUN_0045d41c(*pageName, D_004BC910) == 0 ||
-            FUN_0045d41c(*static_cast<const char**>(self->m_pagesBegin[self->m_activePage]), D_004BC8F8) == 0) {
+        if (StrCmp(*pageName, D_004BC910) == 0 ||
+            StrCmp(*static_cast<const char**>(self->m_pagesBegin[self->m_activePage]), D_004BC8F8) == 0) {
             FUN_00471070(&str, D_004BC958, strTmp);
             void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], &str);
             MenuString_Free(&str);
@@ -1099,17 +1099,17 @@ void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outId
         MenuPrefs_Initialise();
     }
     if (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) {
-        u32 nameLen = FUN_0045d680(name);
-        u32 suffixLen = FUN_0045d680(D_004BC970);
+        u32 nameLen = StrLen(name);
+        u32 suffixLen = StrLen(D_004BC970);
         if (suffixLen < nameLen) {
             if (FUN_00461b00(name + (nameLen - suffixLen), D_004BC970) == 0) {
-                FUN_0045d568(wideName, name);
+                StrCpy(wideName, name);
             } else {
-                FUN_0045d568(wideName, name);
+                StrCpy(wideName, name);
                 FUN_0045d14c(wideName, D_004BC970);
             }
         } else {
-            FUN_0045d568(wideName, name);
+            StrCpy(wideName, name);
             FUN_0045d14c(wideName, D_004BC970);
         }
         u32 pageIndex = 0;
@@ -1158,7 +1158,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         self->m_activePage = -1;
         return;
     }
-    if (FUN_0045d41c(name, D_004BC978) == 0) {
+    if (StrCmp(name, D_004BC978) == 0) {
         FUN_003b6c20(self, 5);
         CMenuManager_SwitchPage(self, D_004BC990);
         FUN_00471070(&str1, D_004BC9A0, tmp1);
@@ -1176,7 +1176,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         MenuString_Free(&str1);
         return;
     }
-    if (FUN_0045d41c(name, D_004BC9B8) == 0) {
+    if (StrCmp(name, D_004BC9B8) == 0) {
         FUN_003b6c20(self, 6);
         CMenuManager_SwitchPage(self, D_004BC990);
         FUN_00471070(&str1, D_004BC9A0, tmp1);
@@ -1194,7 +1194,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         MenuString_Free(&str1);
         return;
     }
-    if (FUN_0045d41c(name, D_004BC9D0) == 0) {
+    if (StrCmp(name, D_004BC9D0) == 0) {
         FUN_003b6c20(self, 7);
         CMenuManager_SwitchPage(self, D_004BC990);
         FUN_00471070(&str1, D_004BC9A0, tmp1);
@@ -1264,7 +1264,7 @@ void CMenuManager_ActivatePage(CMenuManager* self) {
     self->m_unk28 = 0;
     FUN_003b85a0(self);
     void* page = self->m_pagesBegin[self->m_activePage];
-    if (FUN_0045d41c(*static_cast<const char**>(page), D_004BC910) == 0) {
+    if (StrCmp(*static_cast<const char**>(page), D_004BC910) == 0) {
         FUN_003ce330(page);
     }
     FUN_003b6910(static_cast<CMenuManager*>(CMenuManager_GetInstance()), 3);
@@ -1357,8 +1357,8 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b6628);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 CMenuManager_LoadTxd(CMenuManager* self) {
     if (self->m_bTxdLoaded == 0) {
-        FUN_003a5b40();
-        s32 slot = FUN_003a5830(D_004BC9F8);
+        CTxdStore_PushCurrentTxd();
+        s32 slot = CTxdStore_FindTxdSlot(D_004BC9F8);
         if (slot == -1) {
             slot = FUN_003a57c8(D_004BC9F8);
         }
@@ -1370,7 +1370,7 @@ s32 CMenuManager_LoadTxd(CMenuManager* self) {
         FUN_003a5f60(dictionary, slot);
         self->m_bTxdLoaded = 1;
         FUN_003a5b98(slot);
-        FUN_003a5b68();
+        CTxdStore_PopCurrentTxd();
     }
     return 1;
 }
@@ -1380,7 +1380,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b67c0);
 
 void FUN_003b6890(CMenuManager* self) {
     if (self->m_bTxdLoaded != 0) {
-        s32 slot = FUN_003a5830(D_004BC9F8);
+        s32 slot = CTxdStore_FindTxdSlot(D_004BC9F8);
         if (slot != -1) {
             self->m_bTxdLoaded = 0;
             FUN_003a5da8(slot);
@@ -1420,16 +1420,16 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
         if (fade != 0) {
             CRect_Init(0.0f, 0.0f, 640.0f, 448.0f, &rect2);
             SetRGBA(&col2, 0, 0, 0, 0xFF);
-            FUN_003e0b10(&rect2, &col2, 1);
+            CSprite2d_DrawRect(&rect2, &col2, 1);
         }
         Font_SetStyle(1);
-        FUN_003f3c30();
+        Font_Reset();
         Rect_Set(20.0f, 20.0f, 458.0f, 250.0f, &rect2);
         Font_DrawRect(&rect2);
         Font_SetJustify(0x12);
         RGBA_Make(&rect2, 0x1E, 0xFF, 0xFF, 0xFF);
         Font_SetColor(&rect2);
-        FUN_003f40b0(0.7f);
+        Font_SetScale(0.7f);
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
@@ -1629,7 +1629,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b7428);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CMenuManager_CreatePages(CMenuManager* self) {
     if (self->m_bMpTxdLoaded == 0) {
-        if (FUN_003a5830(D_004BC9F8) == -1) {
+        if (CTxdStore_FindTxdSlot(D_004BC9F8) == -1) {
             FUN_003a57c8(D_004BC9F8);
         }
         void* masterPage = FUN_003cd978(AllocMemory(0x4C), D_004BC8F0);
@@ -1938,7 +1938,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8248);
 void CMenuManager_LoadMpFrontendTxd(CMenuManager* self) __asm__("FUN_003b8320");
 void CMenuManager_LoadMpFrontendTxd(CMenuManager* self) {
     if (self->m_bMpTxdLoaded == 0) {
-        if (FUN_003a5830(D_004BC9F8) == -1) {
+        if (CTxdStore_FindTxdSlot(D_004BC9F8) == -1) {
             FUN_003a57c8(D_004BC9F8);
         }
         FUN_003b6488(self, D_004BCAD8, D_004BCC08);
@@ -1951,7 +1951,7 @@ void CMenuManager_LoadMpFrontendTxd(CMenuManager* self) {
 #else
 void FUN_003b8320(CMenuManager* self) {
     if (self->m_bMpTxdLoaded == 0) {
-        if (FUN_003a5830(D_004BC9F8) == -1) {
+        if (CTxdStore_FindTxdSlot(D_004BC9F8) == -1) {
             FUN_003a57c8(D_004BC9F8);
         }
         FUN_003b6488(self, D_004BCAD8, D_004BCC08);
@@ -1967,7 +1967,7 @@ void FUN_003b8320(CMenuManager* self) {
 void CMenuManager_UnloadFrontendTxd(CMenuManager* self) __asm__("FUN_003b83d8");
 void CMenuManager_UnloadFrontendTxd(CMenuManager* self) {
     if (self->m_bTxdLoaded != 0) {
-        s32 slot = FUN_003a5830(D_004BC9F8);
+        s32 slot = CTxdStore_FindTxdSlot(D_004BC9F8);
         if (slot != -1) {
             self->m_bTxdLoaded = 0;
             FUN_003a5da8(slot);
@@ -1980,7 +1980,7 @@ void CMenuManager_UnloadFrontendTxd(CMenuManager* self) {
 #else
 void FUN_003b83d8(CMenuManager* self) {
     if (self->m_bTxdLoaded != 0) {
-        s32 slot = FUN_003a5830(D_004BC9F8);
+        s32 slot = CTxdStore_FindTxdSlot(D_004BC9F8);
         if (slot != -1) {
             self->m_bTxdLoaded = 0;
             FUN_003a5da8(slot);
@@ -2184,9 +2184,9 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b89c8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void Font_BindTexture(void* tex) {
-    FUN_003a5ad8(FUN_002615d8());
+    CTxdStore_SetCurrentTxd(FUN_002615d8());
     if (D_00489F70 == NULL) {
-        D_00489F70 = static_cast<FontTexture**>(FUN_003dfb58(AllocMemory(4)));
+        D_00489F70 = static_cast<FontTexture**>(CSprite2d_ctor(AllocMemory(4)));
     }
     FUN_003dfc10(D_00489F70, FUN_00262c70(tex), D_004BCCB0);
     u32 format = (*D_00489F70)->m_pRaster->m_nFormat;
@@ -2280,7 +2280,7 @@ void Font_DrawFilledRect(s32 unused, FontRect* rect, s32 pad, CRGBA* color) {
     f32 fpad = static_cast<f32>(pad);
     CRect_Init(rect->left - fpad, rect->bottom - fpad, rect->right + fpad, rect->top + fpad, &rectBuf);
     SetRGBA(&col, color->r, color->g, color->b, color->a);
-    FUN_003e0b10(&rectBuf, &col, 1);
+    CSprite2d_DrawRect(&rectBuf, &col, 1);
 }
 #else
 void FUN_003b9390(s32 unused, f32* rect, s32 pad, u8* rgba) {
@@ -2289,7 +2289,7 @@ void FUN_003b9390(s32 unused, f32* rect, s32 pad, u8* rgba) {
     f32 fpad = (f32)pad;
     CRect_Init(rect[0] - fpad, rect[3] - fpad, rect[2] + fpad, rect[1] + fpad, rectBuf);
     SetRGBA(colBuf, rgba[0], rgba[1], rgba[2], rgba[3]);
-    FUN_003e0b10(rectBuf, colBuf, 1);
+    CSprite2d_DrawRect(rectBuf, colBuf, 1);
 }
 #endif
 
@@ -2302,16 +2302,16 @@ void Font_DrawBorder(s32 unused, FontRect* rect, s32 pad, CRGBA* color) {
     f32 one = 1.0f;
     CRect_Init(rect->left - fpad, rect->top - fpad, rect->right + fpad, (rect->top - fpad) + 1.0f, &rectBuf);
     SetRGBA(&col, color->r, color->g, color->b, color->a);
-    FUN_003e0b10(&rectBuf, &col, 1);
+    CSprite2d_DrawRect(&rectBuf, &col, 1);
     CRect_Init(rect->left - fpad, rect->bottom + fpad, rect->right + fpad, (rect->bottom + fpad) - one, &rectBuf);
     SetRGBA(&col, color->r, color->g, color->b, color->a);
-    FUN_003e0b10(&rectBuf, &col, 1);
+    CSprite2d_DrawRect(&rectBuf, &col, 1);
     CRect_Init(rect->left - fpad, rect->top - fpad, (rect->left - fpad) + one, rect->bottom + fpad, &rectBuf);
     SetRGBA(&col, color->r, color->g, color->b, color->a);
-    FUN_003e0b10(&rectBuf, &col, 1);
+    CSprite2d_DrawRect(&rectBuf, &col, 1);
     CRect_Init(rect->right + fpad, rect->top - fpad, (rect->right + fpad) - one, rect->bottom + fpad, &rectBuf);
     SetRGBA(&col, color->r, color->g, color->b, color->a);
-    FUN_003e0b10(&rectBuf, &col, 1);
+    CSprite2d_DrawRect(&rectBuf, &col, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b9418);
@@ -2320,7 +2320,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b9418);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void Font_RegisterTextureCallback(void) {
-    FUN_003f3c30();
+    Font_Reset();
     if (FUN_003f4270() == 0) {
         return;
     }
@@ -2410,7 +2410,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b95b0);
 #ifdef NON_MATCHING
 void Font_OnTextureReload(s32 mode) __asm__("FUN_003b9890");
 void Font_OnTextureReload(s32 mode) {
-    s32 slot = FUN_003a5830(D_004BCCB8);
+    s32 slot = CTxdStore_FindTxdSlot(D_004BCCB8);
     if (static_cast<u32>(mode - 1) < 2) {
         FUN_003a5988(slot, 0, 0);
     } else {
@@ -2422,7 +2422,7 @@ void Font_OnTextureReload(s32 mode) {
 }
 #else
 void FUN_003b9890(s32 mode) {
-    s32 slot = FUN_003a5830(D_004BCCB8);
+    s32 slot = CTxdStore_FindTxdSlot(D_004BCCB8);
     if ((u32)(mode - 1) < 2) {
         FUN_003a5988(slot, 0, 0);
     } else {

@@ -373,10 +373,10 @@ extern "C" {
     void FUN_0037dda0(void*, void*, s32, s32, s32);
     s32 FUN_003816f8(f32, void*, void*, void*);
     void FUN_0039cd88(f32, f32, f32, f32, void*);
-    u32 FUN_003a5830(void*);
-    void FUN_003a5ad8(u32);
-    void FUN_003a5b40(void);
-    void FUN_003a5b68(void);
+    u32 CTxdStore_FindTxdSlot(void*) __asm__("FUN_003a5830");
+    void CTxdStore_SetCurrentTxd(u32) __asm__("FUN_003a5ad8");
+    void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
+    void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     void FUN_003ad460(void*);
     void FUN_003ad480(void*);
     s32 FUN_003ad4a0(void*);
@@ -395,22 +395,22 @@ extern "C" {
     void FUN_003cbd50(void);
     void FUN_003cbe10(void);
     void FUN_003ce068(u32, const char*, s32);
-    void FUN_003dfb58(void*);
+    void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
     void FUN_003dfb68(void*, s32);
     void FUN_003dfbb0(void*);
     void FUN_003dfbc8(void*, void*);
     void FUN_003dff20(void*, void*, void*);
-    void FUN_003e0b10(void*, void*, s32);
+    void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
     s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
-    void FUN_003f3c30(void);
+    void Font_Reset(void) __asm__("FUN_003f3c30");
     void Font_PrintString(u32, s32, s32) __asm__("FUN_003f3d10");
     void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
     f32* FUN_003f4040(void);
     void Font_DrawRect(void*) __asm__("FUN_003f4050");
-    void FUN_003f40b0(f32);
+    void Font_SetScale(f32) __asm__("FUN_003f40b0");
     s32 FUN_003f4110(void);
     f32 FUN_003f4138(void);
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
@@ -458,10 +458,10 @@ extern "C" {
     void FUN_004506f0(s32, s32, const void*, void*, s32);
     void FUN_004508c8(s32, s32, const void*);
     void FUN_00452208(void*);
-    void FUN_0045ce10(void*, const void*, s32);
+    void MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-    s32 FUN_0045d41c(const void*, const void*);
-    s32 FUN_0045d680(const void*);
+    s32 StrCmp(const void*, const void*) __asm__("FUN_0045d41c");
+    s32 StrLen(const void*) __asm__("FUN_0045d680");
     s32 FUN_0045d980(const void*, const void*, s32);
     void FUN_0045db48(void*, const void*, s32);
     void FormatString(void*, const char*, ...) __asm__("FUN_0045f378");
@@ -649,7 +649,7 @@ void* MenuMapScreenCtor(void* self) {
     FUN_00410380(self);
     bytes[0xdc] = 0;
     *reinterpret_cast<void**>(bytes + 0x28) = &D_004905E8;
-    FUN_003dfb58(bytes + 0xe0);
+    CSprite2d_ctor(bytes + 0xe0);
 
     *reinterpret_cast<f32*>(bytes + 0xe4) = 240.0f;
     *reinterpret_cast<f32*>(bytes + 0xe8) = 115.0f;
@@ -1510,12 +1510,12 @@ void DrawPauseMapCrosshair(PauseMapPageView* page) {
     CRect_Init(static_cast<f32>(page->viewLeft), centerY - 1.0f,
                  static_cast<f32>(page->viewRight), centerY + 1.0f, rect);
     SetRGBA(horizColor, 0xff, 0x8b, 0xc2, 0xb4);
-    FUN_003e0b10(rect, horizColor, 1);
+    CSprite2d_DrawRect(rect, horizColor, 1);
 
     f32 centerX = static_cast<f32>(page->viewRight / 2) + page->cursorX;
     CRect_Init(centerX - 1.0f, 0.0f, centerX + 1.0f, 401.0f, rect);
     SetRGBA(vertColor, 0xff, 0x8b, 0xc2, 0xb4);
-    FUN_003e0b10(rect, vertColor, 1);
+    CSprite2d_DrawRect(rect, vertColor, 1);
 }
 #else
 __asm__(".balign 8\n");
@@ -1550,8 +1550,8 @@ void DrawPauseMapInfo(u8* page) {
         }
 
         Font_SetStyle(1);
-        FUN_003f3c30();
-        FUN_003f40b0(0.6f);
+        Font_Reset();
+        Font_SetScale(0.6f);
 
         u8* col = page + 0x50;
         RGBA_Make(color, col[0], col[1], col[2], col[3]);
@@ -1576,7 +1576,7 @@ void DrawPauseMapInfo(u8* page) {
 
         CRect_Init(13.0f, boxHeight + 45.0f, 467.0f, 45.0f, color);
         SetRGBA(bgColor, 100, 100, 100, 190);
-        FUN_003e0b10(color, bgColor, 1);
+        CSprite2d_DrawRect(color, bgColor, 1);
 
         while (true) {
             if (gRadar == 0) {
@@ -1659,8 +1659,8 @@ void DrawPauseMapInfo(u8* page) {
     }
 
     Font_SetStyle(2);
-    FUN_003f3c30();
-    FUN_003f40b0(*reinterpret_cast<f32*>(page + 0x5c));
+    Font_Reset();
+    Font_SetScale(*reinterpret_cast<f32*>(page + 0x5c));
     Font_SetJustify(1);
 
     f32 boxLeft = static_cast<f32>(viewLeft) + 20.0f;
@@ -1698,11 +1698,11 @@ void DrawPauseMapLegend(u8* page) {
     f32 bottom = (static_cast<f32>(D_00488060 + 1) * 16.0f + 35.0f) + top;
     CRect_Init(13.0f, bottom, 467.0f, top, rect);
     SetRGBA(bgColor, 100, 100, 100, 190);
-    FUN_003e0b10(rect, bgColor, 1);
+    CSprite2d_DrawRect(rect, bgColor, 1);
 
     Font_SetStyle(1);
-    FUN_003f3c30();
-    FUN_003f40b0(0.6f);
+    Font_Reset();
+    Font_SetScale(0.6f);
 
     u8* col = page + 0x54;
     RGBA_Make(fontColor, col[0], col[1], col[2], col[3]);
@@ -1784,19 +1784,19 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026e488);
 void MenuMapScreenLoadTexture(void* self) __asm__("FUN_0026e948");
 void MenuMapScreenLoadTexture(void* self) {
     u8* bytes = static_cast<u8*>(self);
-    FUN_003a5b40();
-    u32 txdSlot = FUN_003a5830(*reinterpret_cast<void**>(D_004874A4));
-    FUN_003a5ad8(txdSlot);
+    CTxdStore_PushCurrentTxd();
+    u32 txdSlot = CTxdStore_FindTxdSlot(*reinterpret_cast<void**>(D_004874A4));
+    CTxdStore_SetCurrentTxd(txdSlot);
     FUN_003dfbc8(bytes + 0xe0, *reinterpret_cast<void**>(D_004874A0));
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
 }
 #else
 void FUN_0026e948(s32 self) {
-    FUN_003a5b40();
-    u32 uVar1 = FUN_003a5830(*(void**)D_004874A4);
-    FUN_003a5ad8(uVar1);
+    CTxdStore_PushCurrentTxd();
+    u32 uVar1 = CTxdStore_FindTxdSlot(*(void**)D_004874A4);
+    CTxdStore_SetCurrentTxd(uVar1);
     FUN_003dfbc8((void*)(self + 0xe0), *(void**)D_004874A0);
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
 }
 #endif
 
@@ -1927,9 +1927,9 @@ void InitialiseWaterLevel(void) {
 
     WaterEventRelease(cb);
 
-    FUN_003a5b40();
-    u32 txd = FUN_003a5830(const_cast<char*>(D_004AFDD8));
-    FUN_003a5ad8(txd);
+    CTxdStore_PushCurrentTxd();
+    u32 txd = CTxdStore_FindTxdSlot(const_cast<char*>(D_004AFDD8));
+    CTxdStore_SetCurrentTxd(txd);
 
     if (D_004874CC == NULL) {
         D_004874CC = RwTextureRead(D_004AFDE8, 0);
@@ -1956,7 +1956,7 @@ void InitialiseWaterLevel(void) {
     }
     D_004874E8 = *D_004874EC;
 
-    FUN_003a5b68();
+    CTxdStore_PopCurrentTxd();
     FUN_00271b78();
 }
 #else
@@ -3317,7 +3317,7 @@ void* OpenBufferedFile(const void* path, const char* mode) {
     resolved.data = D_004CD030;
 
     OpenFilePathStr formatted;
-    u32 pathLen = FUN_0045d680(path);
+    u32 pathLen = StrLen(path);
     FUN_00474188(&formatted, reinterpret_cast<const char*>(reinterpret_cast<u32*>(&D_00510440)[1]), D_00510440[0], path, pathLen);
     FUN_0046fe48(&resolved, formatted.data, formatted.length);
     if (formatted.data != D_004CD030) {
@@ -3420,7 +3420,7 @@ u32 BufferedFileRead(u8* dst, s32 size, s32 count, BufferedFile* file) {
         if (available < toCopy) {
             toCopy = available;
         }
-        FUN_0045ce10(dst + bytesRead, file->buffer + offsetInBlock, toCopy);
+        MemCpy(dst + bytesRead, file->buffer + offsetInBlock, toCopy);
         bytesRead += static_cast<u32>(toCopy);
         file->position += static_cast<u32>(toCopy);
     }
@@ -3464,12 +3464,12 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002727b0);
 #ifdef NON_MATCHING
 void SetFilePathPrefix(const char* prefix) __asm__("FUN_00272860");
 void SetFilePathPrefix(const char* prefix) {
-    s32 length = (prefix != NULL) ? FUN_0045d680(prefix) : 0;
+    s32 length = (prefix != NULL) ? StrLen(prefix) : 0;
     FUN_0046fe48(D_00510440, prefix, length);
 }
 #else
 void FUN_00272860(const char* prefix) {
-    FUN_0046fe48(D_00510440, prefix, (prefix != NULL) ? FUN_0045d680(prefix) : 0);
+    FUN_0046fe48(D_00510440, prefix, (prefix != NULL) ? StrLen(prefix) : 0);
 }
 #endif
 
@@ -3588,7 +3588,7 @@ u32 CustomStreamRead(CustomStream* stream, void* dst, u32 size) {
         if (remaining < size) {
             bytesToRead = remaining;
         }
-        FUN_0045ce10(dst, reinterpret_cast<void*>(stream->memStart + stream->position),
+        MemCpy(dst, reinterpret_cast<void*>(stream->memStart + stream->position),
                      static_cast<s32>(bytesToRead));
         stream->position += bytesToRead;
         return bytesToRead;
@@ -3815,7 +3815,7 @@ void RenderCredits(void) {
     }
 
     Font_SetStyle(1);
-    FUN_003f3c30();
+    Font_Reset();
     Font_SetJustify(2);
     Rect_Set(40.0f, 0.0f, 440.0f, 272.0f, rect);
     Font_DrawRect(rect);
@@ -3848,7 +3848,7 @@ u32 PrintCreditText(f32 scale, f32 scrollY, u32 text, u64 offsetY) {
     if (-206.0f < lineY && lineY < 398.0f) {
         Font_SetStyle(1);
         RGBA_Make(col, 0xdc, 0xdc, 0xdc, 0xff);
-        FUN_003f40b0(scale);
+        Font_SetScale(scale);
         Font_SetColor(col);
         Font_PrintString(text, 0x132, static_cast<s32>(lineY - 1.0f));
         return 1;
@@ -3888,7 +3888,7 @@ void BuildCreditsList(s32 startIdx) {
         }
 
         Font_SetStyle(1);
-        FUN_003f40b0(0.6f);
+        Font_SetScale(0.6f);
         u32 text = Text_Get(reinterpret_cast<u32>(GetCreditsBuffer()), lineKey);
         Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
         s32 numLines = FUN_003f4308(text, 0, rect, 1);
@@ -4939,7 +4939,7 @@ u32 MemCard_FileExists(MemCardManager* mgr, s32 port, const char* fileName) {
     if (FUN_00275068(reinterpret_cast<s32>(mgr), port) == 0x1b) {
         MemCardDirEntry* entry = mgr->ports[port].dirTable;
         for (s32 i = 0; i < 0xf; i++) {
-            if (FUN_0045d41c(fileName, entry->name) == 0) {
+            if (StrCmp(fileName, entry->name) == 0) {
                 return 1;
             }
             entry++;
@@ -5481,7 +5481,7 @@ u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* ic
     FUN_0045db48(name1, iconName1, 0x1f);
     FUN_0045db48(name2, iconName2, 0x1f);
 
-    s32 prefixLen = FUN_0045d680(D_004875F0);
+    s32 prefixLen = StrLen(D_004875F0);
     FUN_0045db48(path0, D_004875F0, 0x4f);
     FUN_0045db48(path1, D_004875F0, 0x4f);
     FUN_0045db48(path2, D_004875F0, 0x4f);
@@ -6259,8 +6259,8 @@ u32 MemoryCard_DeleteSaveDir(void* mgr, s32 port) {
     McSaveDirEntry* entry = &slot->entries[14];
     for (s32 i = 14; i > 1; i--) {
         if ((entry->attr & 3) != 0 && entry->name[0] != '\0' &&
-            FUN_0045d41c(slot->saveName, entry->name) != 0 &&
-            FUN_0045d41c(D_004B01C0, entry->name) != 0) {
+            StrCmp(slot->saveName, entry->name) != 0 &&
+            StrCmp(D_004B01C0, entry->name) != 0) {
             FUN_00275aa8(reinterpret_cast<s32>(mgr), port, entry->name);
         }
         entry--;
@@ -6887,7 +6887,7 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277b70);
 #ifdef NON_MATCHING
 void AsciiToSjisString(const char* src, u16* dst) __asm__("FUN_00277c60");
 void AsciiToSjisString(const char* src, u16* dst) {
-    s32 len = FUN_0045d680(src);
+    s32 len = StrLen(src);
     s32 i = 0;
     u16* out = dst;
     for (; i < len; i++, out++) {
@@ -7285,7 +7285,7 @@ void McFindSaveFileCallback(void* ctx, s32 res, s32 done) {
             }
             McDirEntry* entry = reinterpret_cast<McDirEntry*>(D_00511440);
             for (s32 i = 0; i < res && !found; i++, entry++) {
-                found = FUN_0045d41c(D_00510FC4, entry->name) == 0;
+                found = StrCmp(D_00510FC4, entry->name) == 0;
                 if (found) {
                     if (D_00510F90 != NULL) {
                         *D_00510F90 = entry->size;
@@ -7319,8 +7319,8 @@ void MemCardLoadSaveFile(void* context, s32 result, s32 done) {
 
     switch (D_00487730) {
     case 0: {
-        s32 dirLen = FUN_0045d680(D_00510FA4);
-        if (dirLen > 9 || FUN_0045d680(D_00510FC4) > 0x20) {
+        s32 dirLen = StrLen(D_00510FA4);
+        if (dirLen > 9 || StrLen(D_00510FC4) > 0x20) {
             FUN_00277f08(0, D_00487744);
             return;
         }

@@ -399,7 +399,7 @@ extern u8 D_006F3CB6[];
 extern u8 D_006F4520;
 extern u8 D_006F4540[];
 extern f32 D_006F4500[];
-extern s32 D_006F4D14;
+extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 
 struct Vec4Pad {
     f32 x, y, z, w;
@@ -2439,7 +2439,7 @@ void CPed::SeekCar() {
             return;
         }
     }
-    s32 blocked = (D_006F4D14 == 0) ? 0 : FindClearDoorPosition(targetPos, veh);
+    s32 blocked = (TheCamera_m_WideScreenOn == 0) ? 0 : FindClearDoorPosition(targetPos, veh);
     FUN_00218500(this, &targetPos);
     CVectorPad seekPos;
     FUN_002189e0(&seekPos, this);
