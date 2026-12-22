@@ -5059,15 +5059,33 @@ EmpireMap* InitialiseEmpireMapEntries(EmpireMap* map) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef430);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void* EmpireMapEntryCtor(void* entry) __asm__("FUN_002ef490");
+void* EmpireMapEntryCtor(void* entry) {
+    return entry;
+}
+#else
 extern "C" void* FUN_002ef490(void* self) {
     return self;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void EmpireMapEntryDelete(void* entry, u32 flags) __asm__("FUN_002ef498");
+void EmpireMapEntryDelete(void* entry, u32 flags) {
+    if (flags & 1) {
+        FUN_002bd1a8(entry);
+    }
+}
+#else
 extern "C" void FUN_002ef498(void* self, u32 flags) {
     if (flags & 1) {
         FUN_002bd1a8(self);
     }
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -5313,7 +5331,7 @@ s32 ActivateNearestEmpireMapEntry(EmpireMap* map, f32 x, f32 y) {
 
     s32 result = map->m_nActiveEntries;
     map->m_nActiveEntries = result + 1;
-    FUN_002ef498(&saved, 2);
+    EmpireMapEntryDelete(&saved, 2);
     return result;
 }
 #else
@@ -5350,9 +5368,17 @@ extern "C" void FUN_002f0178(s32 a, s32 b) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void StaticInitEmpireMap(void) __asm__("FUN_002f01a8");
+void StaticInitEmpireMap(void) {
+    FUN_002f0178(1, 0xFFFF);
+}
+#else
 extern "C" void FUN_002f01a8(void) {
     FUN_002f0178(1, 0xFFFF);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
