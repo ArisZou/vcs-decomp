@@ -1740,14 +1740,41 @@ void FUN_0031f3d8(u8* hud, u8 val) {
 }
 #endif
 
+#ifdef NON_MATCHING
+u8 CHud_GetHudAlpha(CHud* hud) __asm__("FUN_0031f3e0");
+u8 CHud_GetHudAlpha(CHud* hud) {
+    return hud->m_HudAlpha;
+}
+#else
 u8 FUN_0031f3e0(u8* hud) {
     return hud[0x2C0C];
 }
+#endif
 
+#ifdef NON_MATCHING
+s16 CHud_GetItemToFlash(CHud* hud) __asm__("FUN_0031f3e8");
+s16 CHud_GetItemToFlash(CHud* hud) {
+    return hud->m_ItemToFlash;
+}
+#else
 s16 FUN_0031f3e8(u8* hud) {
     return *(s16*)(hud + 0x2438);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CHud_SetItemToFlash(CHud* hud, s16 item) __asm__("FUN_0031f3f0");
+void CHud_SetItemToFlash(CHud* hud, s16 item) {
+    hud->m_ItemToFlash = item;
+    if (item == 10) {
+        hud->m_StaminaFade.m_nState = 4;
+        hud->m_StaminaFade.m_nTimer = 40;
+    } else if (item == 11) {
+        hud->m_BreathFade.m_nState = 4;
+        hud->m_BreathFade.m_nTimer = 40;
+    }
+}
+#else
 void FUN_0031f3f0(u8* hud, s16 val) {
     *(s16*)(hud + 0x2438) = val;
     if (val == 10) {
@@ -1760,6 +1787,7 @@ void FUN_0031f3f0(u8* hud, s16 val) {
         p[2] = 0x28;
     }
 }
+#endif
 
 void FUN_0031f430(u8* hud, u8 idx, s32 val) {
     hud += idx * 4;
