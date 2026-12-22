@@ -3609,17 +3609,22 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003104c8);
 // Logic-verified against SLUS_215.90
 extern "C" s32 ScriptCmd_SetObjectDynamic(CRunningScript* script) __asm__("FUN_003105a0");
 extern "C" s32 ScriptCmd_SetObjectDynamic(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    CPhysical* pObj = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
+    const u64 kPhysicalFlag62 = 0x4000000000000000ULL;
+    const u64 kPhysicalInfiniteMass = 0x0000000400000000ULL;
+    typedef void (*DetachDynamicFn)(CPhysical*);
+
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 2, ScriptParams);
+    CPhysical* pObject = static_cast<CPhysical*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
     if (ScriptParams[1] == 0) {
-        pObj->m_nPhysicalFlags &= ~0x4000000000000000ULL;
-        if (FUN_0010d458(&pObj->m_matrix.pos) == 0) {
-            pObj->m_nFlags &= ~0x0010000000000000ULL;
-            ((void (*)(CPhysical*))((void**)pObj->m_vtable)[22])(pObj);
+        pObject->m_nPhysicalFlags &= ~kPhysicalFlag62;
+        if (FUN_0010d458(&pObject->m_matrix.pos) == 0) {
+            pObject->m_bFlag52 = false;
+            reinterpret_cast<DetachDynamicFn*>(pObject->m_vtable)[0x58 / 4](pObject);
         }
-        pObj->m_nPhysicalFlags &= ~0x0000000400000000ULL;
+        pObject->m_nPhysicalFlags &= ~kPhysicalInfiniteMass;
     } else {
-        pObj->m_nPhysicalFlags |= 0x4000000400000000ULL;
+        pObject->m_nPhysicalFlags |= kPhysicalFlag62 | kPhysicalInfiniteMass;
     }
     return 0;
 }
@@ -3646,16 +3651,22 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003106a8);
 // Logic-verified against SLUS_215.90
 extern "C" s32 CmdSetObjectMass(CRunningScript* script) __asm__("FUN_00310750");
 extern "C" s32 CmdSetObjectMass(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 4, ScriptParams);
-    CPhysical* obj = (CPhysical*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    f32 mass = *(f32*)&ScriptParams[1];
-    obj->m_fMass = mass;
-    obj->m_fTurnMass = *(f32*)&ScriptParams[2];
-    obj->m_fAirResistance = *(f32*)&ScriptParams[3];
-    if (mass < 99998.0f) {
-        obj->m_nPhysicalFlags = (obj->m_nPhysicalFlags & ~0xC00000000ULL) | 0x200000000ULL;
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 4, ScriptParams);
+    CPhysical* pObject = static_cast<CPhysical*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
+    const f32* pParams = reinterpret_cast<const f32*>(ScriptParams);
+    const f32 fMass = pParams[1];
+    pObject->m_fMass = fMass;
+    pObject->m_fTurnMass = pParams[2];
+    pObject->m_fAirResistance = pParams[3];
+    if (fMass < 99998.0f) {
+        pObject->m_bAffectedByGravity = true;
+        pObject->m_bInfiniteMass = false;
+        pObject->m_phy_flagA08 = false;
     } else {
-        obj->m_nPhysicalFlags = (obj->m_nPhysicalFlags & ~0x200000000ULL) | 0xC00000000ULL;
+        pObject->m_bAffectedByGravity = false;
+        pObject->m_bInfiniteMass = true;
+        pObject->m_phy_flagA08 = true;
     }
     return 0;
 }
@@ -3679,18 +3690,19 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310840);
 // Logic-verified against SLUS_215.90
 extern "C" s32 CmdHasObjectBeenDamagedByWeapon(CRunningScript* script) __asm__("FUN_003108b8");
 extern "C" s32 CmdHasObjectBeenDamagedByWeapon(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 2, ScriptParams);
-    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    bool flag = false;
-    if (obj != NULL) {
-        s32 weaponType = ScriptParams[1];
-        if ((u32)(weaponType - 0x31) < 2u) {
-            flag = FUN_00258e60(script, obj->m_nLastWeaponDamaged, weaponType) != 0;
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 2, ScriptParams);
+    CEntity* pObject = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
+    bool bDamaged = false;
+    if (pObject != NULL) {
+        const s32 nWeaponType = ScriptParams[1];
+        if (static_cast<u32>(nWeaponType - 0x31) < 2u) {
+            bDamaged = FUN_00258e60(script, pObject->m_nLastWeaponDamaged, nWeaponType) != 0;
         } else {
-            flag = (s32)obj->m_nLastWeaponDamaged == weaponType;
+            bDamaged = pObject->m_nLastWeaponDamaged == nWeaponType;
         }
     }
-    script->UpdateCompareFlag(flag);
+    script->UpdateCompareFlag(bDamaged);
     return 0;
 }
 #else
@@ -3701,10 +3713,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003108b8);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" s32 CmdClearObjectLastWeaponDamage(CRunningScript* script) __asm__("FUN_003109c8");
 extern "C" s32 CmdClearObjectLastWeaponDamage(CRunningScript* script) {
-    CRunningScript_CollectParameters((u8*)script, (u8*)script + 0x10, 1, ScriptParams);
-    CEntity* obj = (CEntity*)CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]);
-    if (obj != NULL) {
-        obj->m_nLastWeaponDamaged = -1;
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(script), reinterpret_cast<u8*>(&script->m_nIp), 1, ScriptParams);
+    CEntity* pObject = static_cast<CEntity*>(CObjectPool_GetAt(ms_pObjectPool, ScriptParams[0]));
+    if (pObject != NULL) {
+        pObject->m_nLastWeaponDamaged = -1;
     }
     return 0;
 }
@@ -4067,10 +4080,12 @@ extern "C" u64 FUN_00311708(u8* p) {
 // Logic-verified against SLUS_215.90
 extern "C" s32 ScriptCommand_IsObjectDestroyed(CRunningScript* pScript) __asm__("FUN_00311728");
 extern "C" s32 ScriptCommand_IsObjectDestroyed(CRunningScript* pScript) {
-    CRunningScript_CollectParameters((u8*)pScript, (u8*)pScript + 0x10, 1, ScriptParams);
-    s32 nHandle = ScriptParams[0];
-    CObject* pObject = (CObject*)CObjectPool_GetAt(ms_pObjectPool, nHandle);
-    bool bDestroyed = pObject == NULL || (u32)((nHandle >> 8) - 1) >= 0x1DAu || pObject->m_nHealth == 0;
+    CRunningScript_CollectParameters(
+        reinterpret_cast<u8*>(pScript), reinterpret_cast<u8*>(&pScript->m_nIp), 1, ScriptParams);
+    const s32 nHandle = ScriptParams[0];
+    CObject* pObject = static_cast<CObject*>(CObjectPool_GetAt(ms_pObjectPool, nHandle));
+    bool bDestroyed = pObject == NULL || static_cast<u32>((nHandle >> 8) - 1) >= 0x1DAu ||
+                      pObject->m_nHealth == 0;
     if (pScript->m_bNotFlag != 0) {
         bDestroyed = !bDestroyed;
     }
