@@ -545,11 +545,20 @@ extern "C" {
     s32 CommandGetClosestWaterNode(CRunningScript* script) __asm__("FUN_0036d2f0");
 }
 
+#ifdef NON_MATCHING
+extern "C" f32 CSurfaceTable_GetAdhesiveLimit(const CColPoint* colPoint) __asm__("FUN_0036c4f8");
+extern "C" f32 CSurfaceTable_GetAdhesiveLimit(const CColPoint* colPoint) {
+    s32 groupA = FUN_0036c558(colPoint->m_nSurfaceTypeA);
+    s32 groupB = FUN_0036c558(colPoint->m_nSurfaceTypeB);
+    return D_004CD594[groupB * 6 + groupA];
+}
+#else
 extern "C" f32 FUN_0036c4f8(u8* param_1) {
     s32 a = FUN_0036c558(param_1[0x30]);
     s32 b = FUN_0036c558(param_1[0x32]);
     return D_004CD594[b * 6 + a];
 }
+#endif
 
 __asm__(".balign 8\n");
 
@@ -1081,6 +1090,17 @@ s32 CommandGetClosestWaterNode(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d2f0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void CReferences_Init(void) __asm__("FUN_0036d428");
+extern "C" void CReferences_Init(void) {
+    D_004CD5B8 = D_007477B0;
+    for (s16 i = 0; i < 800; i++) {
+        D_007477B0[i].next = &D_007477B0[i + 1];
+        D_007477B0[i].ref = NULL;
+    }
+    D_007477B0[799].next = NULL;
+}
+#else
 extern "C" void FUN_0036d428(void) {
     D_004CD5B8 = D_007477B0;
     for (s16 i = 0; i < 800; i++) {
@@ -1089,6 +1109,7 @@ extern "C" void FUN_0036d428(void) {
     }
     D_007477B0[799].next = NULL;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1168,6 +1189,26 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d4f8);
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d548);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void CEntity_PruneReferences(CEntity* entity) __asm__("FUN_0036d5e8");
+extern "C" void CEntity_PruneReferences(CEntity* entity) {
+    WaterNode* node = static_cast<WaterNode*>(entity->m_pEntry);
+    WaterNode** prev = reinterpret_cast<WaterNode**>(&entity->m_pEntry);
+    while (node != NULL) {
+        CEntity** refPtr = node->ref;
+        if (*refPtr != entity) {
+            WaterNode* next = node->next;
+            *prev = next;
+            node->next = D_004CD5B8;
+            D_004CD5B8 = node;
+            node = next;
+        } else {
+            prev = &node->next;
+            node = node->next;
+        }
+    }
+}
+#else
 extern "C" void FUN_0036d5e8(CEntity* param_1) {
     WaterNode* node = (WaterNode*)param_1->m_pEntry;
     WaterNode** prev = (WaterNode**)&param_1->m_pEntry;
@@ -1185,6 +1226,7 @@ extern "C" void FUN_0036d5e8(CEntity* param_1) {
         }
     }
 }
+#endif
 
 extern "C" void FUN_0036d640(void) {
     if (FUN_0024a2d0() != NULL) {
@@ -1204,7 +1246,7 @@ void WaterLevel_PruneEntityReferences(void) {
     for (s32 i = pedPool->GetSize() - 1; i >= 0; i--) {
         CEntity* ped = pedPool->GetSlot<CEntity>(i, 0xD20);
         if (ped != NULL) {
-            FUN_0036d5e8(ped);
+            CEntity_PruneReferences(ped);
         }
     }
 
@@ -1212,7 +1254,7 @@ void WaterLevel_PruneEntityReferences(void) {
     for (s32 i = vehiclePool->GetSize() - 1; i >= 0; i--) {
         CEntity* vehicle = vehiclePool->GetSlot<CEntity>(i, 0x8C0);
         if (vehicle != NULL) {
-            FUN_0036d5e8(vehicle);
+            CEntity_PruneReferences(vehicle);
         }
     }
 
@@ -1220,7 +1262,7 @@ void WaterLevel_PruneEntityReferences(void) {
     for (s32 i = objectPool->GetSize() - 1; i >= 0; i--) {
         CEntity* object = objectPool->GetSlot<CEntity>(i, 0x220);
         if (object != NULL) {
-            FUN_0036d5e8(object);
+            CEntity_PruneReferences(object);
         }
     }
 }
