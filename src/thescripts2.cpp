@@ -488,8 +488,6 @@ extern "C" {
     void FUN_0025f140(void);
     void FUN_0025f260(void);
 #endif
-    void FUN_0025f570(u8* crane);
-    s32 FUN_00260398(u8* crane);
     void FUN_00260610(u8* crane, s32* ptrList);
     s32 FUN_00260848(u8* crane, s32 model);
     s32 FUN_00260920(s32 model);
@@ -3561,7 +3559,7 @@ void CCranes_UpdateCranes(void) {
                             y < camY + 300.0f && y > camY - 300.0f);
         }
         if (shouldUpdate) {
-            FUN_0025f570(reinterpret_cast<u8*>(crane));
+            crane->Update();
         }
     }
 }
@@ -3617,193 +3615,215 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025f260);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025f570(u8* crane) {
-    u8* obj = *(u8**)crane;
+void CCrane::Update() {
+    CEntity* craneEntity = m_pCraneEntity;
+    u8* craneBytes = reinterpret_cast<u8*>(this);
+    const u64 kUsesCollision = 0x200ULL;
+    const u64 kCollisionProof = 0x10000000ULL;
+    const u64 kLightsOn = 0x400000000000ULL;
+    const s32 kPedEnterCarState = 0x3D;
+
     bool active = false;
-    if (crane[0x74] == 1 || crane[0x74] == 2) {
-        if (Abs(FUN_00377460(TheCamera)[0] - *(f32*)(*(u8**)crane + 0x30)) < 150.0f &&
-            Abs(FUN_00377460(TheCamera)[1] - *(f32*)(*(u8**)crane + 0x34)) < 150.0f) {
+    if (m_nCraneStatus == ACTIVATED || m_nCraneStatus == DEACTIVATED) {
+        if (Abs(FUN_00377460(TheCamera)[0] - craneEntity->m_matrix.pos.x) < 150.0f &&
+            Abs(FUN_00377460(TheCamera)[1] - craneEntity->m_matrix.pos.y) < 150.0f) {
             active = true;
         }
     }
-    if (!active && crane[0x75] != 0) {
+    if (!active && m_nCraneState != IDLE) {
         active = true;
     }
     if (active) {
-        switch (crane[0x75]) {
-        case 0: {
-            f32 hz = *(f32*)(crane + 0x38) + 4.0f;
-            if (*(s32*)(crane + 0x78) != 0) {
+        switch (m_nCraneState) {
+        case IDLE: {
+            f32 hz = m_fPickupHeight + 4.0f;
+            if (m_bIsCrusher != 0) {
                 hz += 4.5f;
             }
-            if (FUN_00260a90(*(f32*)(crane + 0x28), *(f32*)(crane + 0x30), hz, 1.0f, crane) != 0 &&
-                *(u32*)(crane + 0x70) < m_snTimeInMilliseconds) {
-                ms_nCurrentScanCode++;
-                if (ms_nCurrentScanCode == -1) {
+            if (FUN_00260a90(m_fPickupAngle, m_fPickupDistance, hz, 1.0f, craneBytes) != 0 &&
+                m_nTimeForNextCheck < m_snTimeInMilliseconds) {
+                if (static_cast<u16>(ms_nCurrentScanCode) < 0xFFFF) {
+                    ms_nCurrentScanCode = static_cast<s16>(static_cast<u16>(ms_nCurrentScanCode) + 1);
+                } else {
                     CWorld_ClearScanCodes();
                     ms_nCurrentScanCode = 1;
                 }
-                s32 minX = (s32)(*(f32*)(crane + 0x08) * 0.0125f + 30.0f);
-                s32 maxX = (s32)(*(f32*)(crane + 0x0C) * 0.0125f + 30.0f);
-                s32 minY = (s32)(*(f32*)(crane + 0x10) * 0.0125f + 25.0f);
-                s32 maxY = (s32)(*(f32*)(crane + 0x14) * 0.0125f + 25.0f);
-                if (minX < 0) minX = 0; if (minX > 49) minX = 49;
-                if (maxX < 0) maxX = 0; if (maxX > 49) maxX = 49;
-                if (minY < 0) minY = 0; if (minY > 49) minY = 49;
-                if (maxY < 0) maxY = 0; if (maxY > 49) maxY = 49;
-                for (u32 x = (u32)minX; x <= (u32)maxX; x++) {
-                    for (u32 y = (u32)minY; y <= (u32)maxY; y++) {
-                        FUN_00260610(crane, (s32*)((u8*)CWorld_GetSector(x, y) + 0x1C));
-                        FUN_00260610(crane, (s32*)((u8*)CWorld_GetSector(x, y) + 0x20));
+                s32 minX = static_cast<s32>(m_fPickupX1 * 0.0125f + 30.0f);
+                s32 maxX = static_cast<s32>(m_fPickupX2 * 0.0125f + 30.0f);
+                s32 minY = static_cast<s32>(m_fPickupY1 * 0.0125f + 25.0f);
+                s32 maxY = static_cast<s32>(m_fPickupY2 * 0.0125f + 25.0f);
+                if (minX < 0) minX = 0;
+                if (minX > 49) minX = 49;
+                if (maxX < 0) maxX = 0;
+                if (maxX > 49) maxX = 49;
+                if (minY < 0) minY = 0;
+                if (minY > 49) minY = 49;
+                if (maxY < 0) maxY = 0;
+                if (maxY > 49) maxY = 49;
+                for (u32 x = static_cast<u32>(minX); x <= static_cast<u32>(maxX); x++) {
+                    for (u32 y = static_cast<u32>(minY); y <= static_cast<u32>(maxY); y++) {
+                        FUN_00260610(craneBytes,
+                                     reinterpret_cast<s32*>(&CWorld_GetSector(x, y)->m_vehicles));
+                        FUN_00260610(craneBytes,
+                                     reinterpret_cast<s32*>(&CWorld_GetSector(x, y)->m_vehiclesOverlap));
                     }
                 }
             }
             break;
         }
-        case 1: {
-            u8* veh = *(u8**)(crane + 0x6C);
+        case GOING_TOWARDS_TARGET: {
+            CVehicle* veh = m_pVehiclePickedUp;
             if (veh == NULL) {
-                crane[0x75] = 0;
+                m_nCraneState = IDLE;
             } else {
-                f32 vx = *(f32*)(veh + 0x30);
-                f32 vy = *(f32*)(veh + 0x34);
-                if (vx >= *(f32*)(crane + 0x08) && vx <= *(f32*)(crane + 0x0C) &&
-                    vy >= *(f32*)(crane + 0x10) && vy <= *(f32*)(crane + 0x14) &&
-                    *(s32*)(veh + 0x384) == 0 &&
-                    Abs(*(f32*)(veh + 0x140)) <= 0.01f &&
-                    Abs(*(f32*)(veh + 0x144)) <= 0.01f &&
-                    Abs(*(f32*)(veh + 0x148)) <= 0.01f &&
-                    !(*(s32*)((u8*)FindPlayerPed() + 0x8C4) == 0x3D && *(u8**)((u8*)FindPlayerPed() + 0x484) == veh)) {
-                    f32 maxZ = *(f32*)(*(s32*)(ms_modelInfoPtrs[*(s16*)(veh + 0x56)] + 0x14) + 0x28);
-                    f32 tr, te, tz;
-                    FUN_00260d10(vx, vy, *(f32*)(veh + 0x38) + maxZ, (u8**)crane, &tr, &te, &tz);
-                    if (FUN_00260a90(tr, te, tz, 1.0f, crane) != 0) {
-                        f32 dx = vx - *(f32*)(crane + 0x58);
-                        f32 dy = vy - *(f32*)(crane + 0x5C);
-                        f32 dz = (*(f32*)(veh + 0x38) + maxZ) - *(f32*)(crane + 0x60);
+                f32 vx = veh->m_matrix.pos.x;
+                f32 vy = veh->m_matrix.pos.y;
+                if (vx >= m_fPickupX1 && vx <= m_fPickupX2 &&
+                    vy >= m_fPickupY1 && vy <= m_fPickupY2 &&
+                    veh->m_pDriver == NULL &&
+                    Abs(veh->m_vecFrictionMoveSpeed.x) <= 0.01f &&
+                    Abs(veh->m_vecFrictionMoveSpeed.y) <= 0.01f &&
+                    Abs(veh->m_vecFrictionMoveSpeed.z) <= 0.01f &&
+                    !(FindPlayerPed()->m_nPedState == kPedEnterCarState &&
+                      FindPlayerPed()->m_carInObjective == veh)) {
+                    f32 maxZ = gModelInfoPtrs[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z;
+                    f32 targetAngle;
+                    f32 targetDistance;
+                    f32 targetHeight;
+                    FUN_00260d10(vx, vy, veh->m_matrix.pos.z + maxZ,
+                                 reinterpret_cast<u8**>(this),
+                                 &targetAngle, &targetDistance, &targetHeight);
+                    if (FUN_00260a90(targetAngle, targetDistance, targetHeight, 1.0f, craneBytes) != 0) {
+                        f32 dx = vx - m_vecHookCurPos.x;
+                        f32 dy = vy - m_vecHookCurPos.y;
+                        f32 dz = (veh->m_matrix.pos.z + maxZ) - m_vecHookCurPos.z;
                         if (dx * dx + dy * dy + dz * dz < 0.25f) {
-                            crane[0x75] = 3;
-                            *(f32*)(crane + 0x64) *= 0.4f;
-                            *(f32*)(crane + 0x68) *= 0.4f;
-                            *(u64*)(veh + 0x260) &= ~0x400000000000ULL;
-                            *(u64*)(veh + 0x48) &= ~0x200ULL;
-                            if (*(s32*)(crane + 0x78) != 0) {
-                                *(u64*)(veh + 0x48) |= 0x10000000ULL;
+                            m_nCraneState = GOING_TOWARDS_TARGET_ONLY_HEIGHT;
+                            m_vecHookVelocity.x *= 0.4f;
+                            m_vecHookVelocity.y *= 0.4f;
+                            veh->m_nFlags260 &= ~kLightsOn;
+                            veh->m_nFlags &= ~kUsesCollision;
+                            if (m_bIsCrusher != 0) {
+                                veh->m_nFlags |= kCollisionProof;
                             }
-                            s32 d = FUN_001b56c0(AudioManager, *(u8**)crane + 0x30);
-                            if (d < 10000) {
-                                s32 vol = FUN_002a7120(10000.0f, Sqrt((f32)d), AudioManager, 100);
-                                if (vol > 0) {
-                                    FUN_002a9030(AudioManager, 0x61, 0, 0, 1, FUN_0010df48(SampleManager, 0x61), vol & 0xFF, 0x23);
+                            s32 distance = FUN_001b56c0(AudioManager, &craneEntity->m_matrix.pos.x);
+                            if (distance < 10000) {
+                                s32 volume = FUN_002a7120(10000.0f, Sqrt(static_cast<f32>(distance)),
+                                                           AudioManager, 100);
+                                if (volume > 0) {
+                                    FUN_002a9030(AudioManager, 0x61, 0, 0, 1,
+                                                 FUN_0010df48(SampleManager, 0x61),
+                                                 volume & 0xFF, 0x23);
                                 }
                             }
                         }
                     }
                 } else {
-                    *(u32*)(crane + 0x6C) = 0;
-                    crane[0x75] = 0;
+                    m_pVehiclePickedUp = NULL;
+                    m_nCraneState = IDLE;
                 }
             }
             break;
         }
-        case 2: {
-            FUN_00260398(crane);
-            f32 hz = *(f32*)(crane + 0x3C) + 2.0f;
-            if (*(s32*)(crane + 0x78) != 0) {
+        case LIFTING_TARGET: {
+            RotateCarriedCarProperly();
+            f32 hz = m_fDropoffHeight + 2.0f;
+            if (m_bIsCrusher != 0) {
                 hz += 3.0f;
             }
-            if (FUN_00260a90(*(f32*)(crane + 0x2C), *(f32*)(crane + 0x34), hz, 0.3f, crane) != 0) {
-                crane[0x75] = 4;
+            if (FUN_00260a90(m_fDropoffAngle, m_fDropoffDistance, hz, 0.3f, craneBytes) != 0) {
+                m_nCraneState = ROTATING_TARGET;
             }
-            u8* veh = *(u8**)(crane + 0x6C);
-            if (veh == NULL || *(s32*)(veh + 0x384) != 0) {
-                *(u32*)(crane + 0x6C) = 0;
-                crane[0x75] = 0;
-            }
-            break;
-        }
-        case 3: {
-            FUN_00260398(crane);
-            f32 hz = (*(s32*)(crane + 0x78) != 0) ? 7.0f : 4.0f;
-            if (FUN_00260ca8(*(f32*)(crane + 0x38) + hz, 0.3f, crane) != 0) {
-                crane[0x75] = 2;
-            }
-            u8* veh = *(u8**)(crane + 0x6C);
-            if (veh == NULL || *(s32*)(veh + 0x384) != 0) {
-                *(u32*)(crane + 0x6C) = 0;
-                crane[0x75] = 0;
+            CVehicle* veh = m_pVehiclePickedUp;
+            if (veh == NULL || veh->m_pDriver != NULL) {
+                m_pVehiclePickedUp = NULL;
+                m_nCraneState = IDLE;
             }
             break;
         }
-        case 4: {
-            s32 rotOk = FUN_00260398(crane);
-            if (FUN_00260a90(*(f32*)(crane + 0x2C), *(f32*)(crane + 0x34), *(f32*)(crane + 0x3C), 0.3f, crane) != 0 && rotOk != 0) {
-                u8* veh = *(u8**)(crane + 0x6C);
-                f32 pDist = 0.0f;
+        case GOING_TOWARDS_TARGET_ONLY_HEIGHT: {
+            RotateCarriedCarProperly();
+            f32 hz = (m_bIsCrusher != 0) ? 7.0f : 4.0f;
+            if (FUN_00260ca8(m_fPickupHeight + hz, 0.3f, craneBytes) != 0) {
+                m_nCraneState = LIFTING_TARGET;
+            }
+            CVehicle* veh = m_pVehiclePickedUp;
+            if (veh == NULL || veh->m_pDriver != NULL) {
+                m_pVehiclePickedUp = NULL;
+                m_nCraneState = IDLE;
+            }
+            break;
+        }
+        case ROTATING_TARGET: {
+            bool rotated = RotateCarriedCarProperly();
+            if (FUN_00260a90(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight, 0.3f, craneBytes) != 0 &&
+                rotated) {
+                CVehicle* veh = m_pVehiclePickedUp;
+                f32 distanceFromPlayer = 0.0f;
                 if (veh != NULL) {
                     f32 pPos1[4], pPos2[4], pPos3[4], pPos4[4];
                     FindPlayerCoors(pPos1);
                     FindPlayerCoors(pPos2);
                     FindPlayerCoors(pPos3);
                     FindPlayerCoors(pPos4);
-                    f32 dx = pPos1[0] - *(f32*)(veh + 0x30);
-                    f32 dx2 = pPos2[0] - *(f32*)(veh + 0x30);
-                    f32 dy = pPos3[1] - *(f32*)(veh + 0x34);
-                    f32 dy2 = pPos4[1] - *(f32*)(veh + 0x34);
-                    pDist = Sqrt(dx * dx2 + dy * dy2);
+                    f32 dx = pPos1[0] - veh->m_matrix.pos.x;
+                    f32 dx2 = pPos2[0] - veh->m_matrix.pos.x;
+                    f32 dy = pPos3[1] - veh->m_matrix.pos.y;
+                    f32 dy2 = pPos4[1] - veh->m_matrix.pos.y;
+                    distanceFromPlayer = Sqrt(dx * dx2 + dy * dy2);
                 }
-                if (pDist > 5.0f || *(s32*)(crane + 0x80) == 0) {
-                    crane[0x75] = 5;
+                if (distanceFromPlayer > 5.0f || m_bWasMilitaryCrane == 0) {
+                    m_nCraneState = DROPPING_TARGET;
                     if (veh != NULL) {
-                        *(u64*)(veh + 0x48) |= 0x200ULL;
-                        veh[0x135] = 0;
-                        crane[0x76]++;
-                        if (*(s32*)(crane + 0x7C) != 0) {
-                            FUN_002609d8(*(s16*)(veh + 0x56));
+                        veh->m_nFlags |= kUsesCollision;
+                        veh->m_nStaticFrames = 0;
+                        m_nVehiclesCollected++;
+                        if (m_bIsMilitaryCrane != 0) {
+                            FUN_002609d8(veh->m_nModelIndex);
                             if (FUN_00260a78() == 0) {
-                                *(s32*)(gPlayers + (u8)PlayerInFocus * 400 + 0xBC) += 1500;
+                                reinterpret_cast<CPlayerInfo*>(gPlayers)[static_cast<u8>(PlayerInFocus)].m_nMoney += 1500;
                                 FUN_0025d090(D_004AE6C0, 1500, 4000, -1);
                             }
                             CWorld_Remove(veh, 1);
-                            typedef void (*Dtor)(void*, s32);
-                            Dtor fn = *(Dtor*)(*(s32*)(veh + 0x5C) + 0x10);
-                            fn(veh, 3);
+                            veh->DestroyEntity(3);
                         }
                     }
-                    *(u32*)(crane + 0x6C) = 0;
+                    m_pVehiclePickedUp = NULL;
                 }
             }
             break;
         }
-        case 5: {
-            f32 speed = (*(s32*)(crane + 0x78) != 0) ? 0.6f : 0.3f;
-            f32 hz = (*(s32*)(crane + 0x78) != 0) ? 7.0f : 2.0f;
-            if (FUN_00260a90(*(f32*)(crane + 0x2C), *(f32*)(crane + 0x34), *(f32*)(crane + 0x3C) + hz, speed, crane) != 0) {
-                crane[0x75] = 0;
-                *(u32*)(crane + 0x70) = m_snTimeInMilliseconds + 10000;
+        case DROPPING_TARGET: {
+            f32 speed = (m_bIsCrusher != 0) ? 0.6f : 0.3f;
+            f32 hz = (m_bIsCrusher != 0) ? 7.0f : 2.0f;
+            if (FUN_00260a90(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight + hz,
+                             speed, craneBytes) != 0) {
+                m_nCraneState = IDLE;
+                m_nTimeForNextCheck = m_snTimeInMilliseconds + 10000;
             }
             break;
         }
         }
-        f32 tx, ty, tz;
-        FUN_00260df8((u8**)crane, &tx, &ty, &tz);
-        *(f32*)(crane + 0x64) += (tx - *(f32*)(crane + 0x58)) * ms_fTimeStep * 0.001f;
-        *(f32*)(crane + 0x68) += (ty - *(f32*)(crane + 0x5C)) * ms_fTimeStep * 0.001f;
+        f32 targetX, targetY, targetZ;
+        FUN_00260df8(reinterpret_cast<u8**>(this), &targetX, &targetY, &targetZ);
+        m_vecHookVelocity.x += (targetX - m_vecHookCurPos.x) * ms_fTimeStep * 0.001f;
+        m_vecHookVelocity.y += (targetY - m_vecHookCurPos.y) * ms_fTimeStep * 0.001f;
         f32 damp = PowF(0.98f, ms_fTimeStep);
-        *(f32*)(crane + 0x64) *= damp;
-        *(f32*)(crane + 0x68) *= damp;
-        *(f32*)(crane + 0x58) += *(f32*)(crane + 0x64) * ms_fTimeStep;
-        *(f32*)(crane + 0x5C) += *(f32*)(crane + 0x68) * ms_fTimeStep;
-        *(f32*)(crane + 0x60) = tz;
-        if (crane[0x75] > 1 && crane[0x75] < 5 && *(u8**)(crane + 0x6C) != NULL) {
-            u8* veh = *(u8**)(crane + 0x6C);
-            f32 maxZ = *(f32*)(*(s32*)(ms_modelInfoPtrs[*(s16*)(veh + 0x56)] + 0x14) + 0x28);
-            *(f32*)(veh + 0x30) = *(f32*)(crane + 0x58);
-            *(f32*)(veh + 0x34) = *(f32*)(crane + 0x5C);
-            *(f32*)(veh + 0x38) = tz - maxZ;
-            FUN_00356288(0.0f, 0.0f, 0.0f, veh);
-            f32 ux = tx - *(f32*)(crane + 0x58);
-            f32 uy = ty - *(f32*)(crane + 0x5C);
+        m_vecHookVelocity.x *= damp;
+        m_vecHookVelocity.y *= damp;
+        m_vecHookCurPos.x += m_vecHookVelocity.x * ms_fTimeStep;
+        m_vecHookCurPos.y += m_vecHookVelocity.y * ms_fTimeStep;
+        m_vecHookCurPos.z = targetZ;
+        if (m_nCraneState > GOING_TOWARDS_TARGET && m_nCraneState < DROPPING_TARGET &&
+            m_pVehiclePickedUp != NULL) {
+            CVehicle* veh = m_pVehiclePickedUp;
+            f32 maxZ = gModelInfoPtrs[veh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z;
+            veh->m_matrix.pos.x = m_vecHookCurPos.x;
+            veh->m_matrix.pos.y = m_vecHookCurPos.y;
+            veh->m_matrix.pos.z = targetZ - maxZ;
+            veh->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
+            f32 ux = targetX - m_vecHookCurPos.x;
+            f32 uy = targetY - m_vecHookCurPos.y;
             f32 uz = 20.0f;
             f32 len2 = ux * ux + uy * uy + 400.0f;
             if (len2 <= 0.0f) {
@@ -3814,83 +3834,103 @@ void FUN_0025f570(u8* crane) {
                 uy *= inv;
                 uz *= inv;
             }
-            f32* vm = (f32*)veh;
-            f32 rx = vm[5] * uz - vm[6] * uy;
-            f32 ry = -vm[4] * uz + vm[6] * ux;
-            f32 rz = vm[4] * uy - vm[5] * ux;
+            f32 rx = veh->m_matrix.up.y * uz - veh->m_matrix.up.z * uy;
+            f32 ry = -veh->m_matrix.up.x * uz + veh->m_matrix.up.z * ux;
+            f32 rz = veh->m_matrix.up.x * uy - veh->m_matrix.up.y * ux;
             f32 fx = uy * rz - uz * ry;
             f32 fy = -ux * rz + uz * rx;
             f32 fz = ux * ry - uy * rx;
-            vm[0] = rx; vm[1] = ry; vm[2] = rz;
-            vm[4] = fx; vm[5] = fy; vm[6] = fz;
-            vm[8] = ux; vm[9] = uy; vm[10] = uz;
+            veh->m_matrix.right.x = rx;
+            veh->m_matrix.right.y = ry;
+            veh->m_matrix.right.z = rz;
+            veh->m_matrix.up.x = fx;
+            veh->m_matrix.up.y = fy;
+            veh->m_matrix.up.z = fz;
+            veh->m_matrix.at.x = ux;
+            veh->m_matrix.at.y = uy;
+            veh->m_matrix.at.z = uz;
         }
     } else {
-        u32 r = (((u32)(*(u64*)(obj + 0x48) >> 0x36) & 0xFF) + (m_snTimeInMilliseconds >> 11)) & 0xF;
+        u32 r = (static_cast<u32>(craneEntity->m_nRandomSeed) + (m_snTimeInMilliseconds >> 11)) & 0xF;
         if (r < 4) {
-            *(f32*)(crane + 0x40) -= ms_fTimeStep * 0.002f;
-            if (*(f32*)(crane + 0x40) < 0.0f) {
-                *(f32*)(crane + 0x40) += 6.283f;
+            m_fHookAngle -= ms_fTimeStep * 0.002f;
+            if (m_fHookAngle < 0.0f) {
+                m_fHookAngle += 6.283f;
             }
         } else if (r >= 6 && r < 12) {
-            *(f32*)(crane + 0x40) += ms_fTimeStep * 0.002f;
-            if (*(f32*)(crane + 0x40) > 6.283f) {
-                *(f32*)(crane + 0x40) -= 6.283f;
+            m_fHookAngle += ms_fTimeStep * 0.002f;
+            if (m_fHookAngle > 6.283f) {
+                m_fHookAngle -= 6.283f;
             }
         }
-        FUN_00260df8((u8**)crane, (f32*)(crane + 0x58), (f32*)(crane + 0x5C), (f32*)(crane + 0x60));
-        *(f32*)(crane + 0x64) = 0.0f;
-        *(f32*)(crane + 0x68) = 0.0f;
+        FUN_00260df8(reinterpret_cast<u8**>(this),
+                     &m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z);
+        m_vecHookVelocity.x = 0.0f;
+        m_vecHookVelocity.y = 0.0f;
     }
-    f32 c = GameCos(*(f32*)(crane + 0x40));
-    f32 s = GameSin(*(f32*)(crane + 0x40));
-    f32* om = (f32*)obj;
-    om[0] = c; om[5] = c;
-    om[1] = s; om[4] = -s;
-    f32* rw = *(f32**)(obj + 0x40);
+    f32 c = GameCos(m_fHookAngle);
+    f32 s = GameSin(m_fHookAngle);
+    craneEntity->m_matrix.right.x = c;
+    craneEntity->m_matrix.right.y = s;
+    craneEntity->m_matrix.up.x = -s;
+    craneEntity->m_matrix.up.y = c;
+    CMatrix* rw = craneEntity->m_pMatrix;
     if (rw != NULL) {
-        rw[0] = om[0]; rw[1] = om[1]; rw[2] = om[2];
-        rw[4] = om[4]; rw[5] = om[5]; rw[6] = om[6];
-        rw[8] = om[8]; rw[9] = om[9]; rw[10] = om[10];
-        rw[12] = om[12]; rw[13] = om[13]; rw[14] = om[14];
+        rw->right.x = craneEntity->m_matrix.right.x;
+        rw->right.y = craneEntity->m_matrix.right.y;
+        rw->right.z = craneEntity->m_matrix.right.z;
+        rw->up.x = craneEntity->m_matrix.up.x;
+        rw->up.y = craneEntity->m_matrix.up.y;
+        rw->up.z = craneEntity->m_matrix.up.z;
+        rw->at.x = craneEntity->m_matrix.at.x;
+        rw->at.y = craneEntity->m_matrix.at.y;
+        rw->at.z = craneEntity->m_matrix.at.z;
+        rw->pos.x = craneEntity->m_matrix.pos.x;
+        rw->pos.y = craneEntity->m_matrix.pos.y;
+        rw->pos.z = craneEntity->m_matrix.pos.z;
     }
-    UpdateRwFrame(obj);
-    FUN_00260e90(crane);
+    craneEntity->UpdateRwFrame();
+    FUN_00260e90(craneBytes);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025f570);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00260398(u8* crane) {
-    if (*(f32*)(crane + 0x24) > 0.0f) {
-        f32* veh = *(f32**)(crane + 0x6C);
+bool CCrane::RotateCarriedCarProperly() {
+    if (m_fDropoffHeading > 0.0f) {
+        CVehicle* veh = m_pVehiclePickedUp;
         if (veh != NULL) {
-            f32 cur = CVectorAtan2(veh[5], veh[4]);
-            if (cur < 0.0f) {
-                cur += 6.2831855f;
+            f32 currentAngle = CVectorAtan2(veh->m_matrix.up.y, veh->m_matrix.up.x);
+            if (currentAngle < 0.0f) {
+                currentAngle += 6.2831855f;
             }
-            f32 diff = *(f32*)(crane + 0x24) - cur;
-            while (diff < -1.5707964f) diff += 3.1415927f;
-            while (diff > 1.5707964f) diff -= 3.1415927f;
-            f32 step = ms_fTimeStep * 0.0035f;
-            if (Abs(diff) > step) {
-                if (diff < 0.0f) {
-                    step = -step;
+            f32 angleDelta = m_fDropoffHeading - currentAngle;
+            while (angleDelta < -1.5707964f) {
+                angleDelta += 3.1415927f;
+            }
+            while (angleDelta > 1.5707964f) {
+                angleDelta -= 3.1415927f;
+            }
+            f32 deltaThisFrame = ms_fTimeStep * 0.0035f;
+            if (Abs(angleDelta) > deltaThisFrame) {
+                if (angleDelta < 0.0f) {
+                    deltaThisFrame = -deltaThisFrame;
                 }
-                f32 c = GameCos(step);
-                f32 s = GameSin(step);
-                for (s32 i = 0; i < 16; i += 4) {
-                    f32 x = veh[i];
-                    f32 y = veh[i + 1];
-                    veh[i] = c * x - s * y;
-                    veh[i + 1] = s * x + c * y;
+                f32 c = GameCos(deltaThisFrame);
+                f32 s = GameSin(deltaThisFrame);
+                for (s32 row = 0; row < 4; row++) {
+                    f32* v = &veh->m_matrix.right.x + row * 4;
+                    f32 x = v[0];
+                    f32 y = v[1];
+                    v[0] = c * x - s * y;
+                    v[1] = s * x + c * y;
                 }
-                return 0;
+                return false;
             }
         }
     }
-    return 1;
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260398);

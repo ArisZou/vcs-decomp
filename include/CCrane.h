@@ -9,6 +9,20 @@ class CEntity;
 class CVehicle;
 
 struct CCrane {
+    enum CraneState {
+        IDLE = 0,
+        GOING_TOWARDS_TARGET = 1,
+        LIFTING_TARGET = 2,
+        GOING_TOWARDS_TARGET_ONLY_HEIGHT = 3,
+        ROTATING_TARGET = 4,
+        DROPPING_TARGET = 5
+    };
+    enum CraneStatus {
+        NONE = 0,
+        ACTIVATED = 1,
+        DEACTIVATED = 2
+    };
+
     CEntity* m_pCraneEntity;       // 0x00
     CEntity* m_pHook;              // 0x04
     f32 m_fPickupX1;               // 0x08
@@ -42,6 +56,9 @@ struct CCrane {
     u8 m_nSavedCraneStatus;        // 0x88
     u8 m_nSavedCraneState;         // 0x89
     u8 pad8A[2];                   // 0x8A..0x8B
+
+    void Update() __asm__("FUN_0025f570");
+    bool RotateCarriedCarProperly() __asm__("FUN_00260398");
 }; // 0x8C bytes
 
 #endif
