@@ -2425,7 +2425,7 @@ void CBmx::Destroy(s32 inChrg) {
 void CBmx::ProcessControl(void) {
     CBike::ProcessControl();
     CPed* driver = (CPed*)m_pDriver;
-    if (driver != NULL && *(s32*)((u8*)driver + 0x8A4) != 0x10) {
+    if (driver != NULL && driver->m_objective != 0x10) {
         void** vtbl = (void**)m_vtable;
         ((void (*)(CBmx*, CPed*, s32))vtbl[0xE0 / 4])(this, driver, 0);
     }
