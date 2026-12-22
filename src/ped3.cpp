@@ -44,6 +44,9 @@ void TeleportPed(CPed* ped, const CVectorPad& pos) __asm__("FUN_0020b3d8");
 void FinishClearAnswerMobileCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_0020b088");
 void RemoveAnimBlockAssociations(void* clump, const char* name) __asm__("FUN_0020e828");
 void PlayRandomAnimationsFromAnimBlock(CPed* ped, s32 animGroup, s32 firstAnim, s32 numAnims) __asm__("FUN_0020e930");
+bool IsPedPointerInPool(CPed* ped) __asm__("FUN_0020c3c8");
+void FinishWaitStateCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_002106e0");
+void SetBuyIceCream(CPed* ped) __asm__("FUN_00210d00");
 
 extern "C" {
     void FlushCache(s32 mode);
@@ -2699,12 +2702,21 @@ bool IsPedPointerValid(CPed* pPed) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020c348);
 #endif
 
+#ifdef NON_MATCHING
+bool IsPedPointerInPool(CPed* ped) {
+    if (ped == NULL) {
+        return false;
+    }
+    return static_cast<u32>(FUN_004701b8(D_00487A94, ped) >> 8) < 0x47;
+}
+#else
 bool FUN_0020c3c8(u8* ped) {
     if (ped == NULL) {
         return false;
     }
     return (u32)(FUN_004701b8(D_00487A94, ped) >> 8) < 0x47;
 }
+#endif
 
 #ifdef NON_MATCHING
 bool CPed::IsPointerValid() {
@@ -3818,12 +3830,22 @@ void CPed::DeleteSunbatheIdleAnimCB(CAnimBlendAssociation* assoc, void* arg) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00210630);
 #endif
 
+#ifdef NON_MATCHING
+void FinishWaitStateCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    (void)assoc;
+    ped->m_nWaitTimer = 0;
+    ped->RestoreHeadingRate();
+    ped->Wait();
+    FlushCache(0);
+}
+#else
 void FUN_002106e0(void* assoc, u8* ped) {
     *(u32*)(ped + 0x8d0) = 0;
     FUN_00210720(ped);
     FUN_0020f638(ped);
     FlushCache(0);
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPed::RestoreHeadingRate() {
@@ -3953,12 +3975,21 @@ void CPed::Solicit() {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00210a78);
 #endif
 
+#ifdef NON_MATCHING
+void SetBuyIceCream(CPed* ped) {
+    if (ped->m_nPedState != CPed::PED_BUY_ICECREAM && ped->IsPedInControl() &&
+        ped->m_carInObjective != NULL) {
+        ped->SetPedState(CPed::PED_BUY_ICECREAM);
+    }
+}
+#else
 void FUN_00210d00(u8* ped) {
     if (*(s32*)(ped + 0x8c4) != 0x1d && FUN_001fd9e0(ped) != 0 && *(s32*)(ped + 0x484) != 0) {
         FUN_00219340(ped, 0x1d);
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 void CPed::BuyIceCream() {
