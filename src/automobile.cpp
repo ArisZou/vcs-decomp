@@ -7843,8 +7843,15 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152e18);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (empty stub)
+void Automobile_Stub_00153F28(void) __asm__("func_00153F28");
+void Automobile_Stub_00153F28(void) {
+}
+#else
 extern "C" void func_00153F28(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
