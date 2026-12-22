@@ -602,7 +602,8 @@ public:
             u64 m_nPedFlagsPad17_18 : 2;
             u64 bFleeWhenStanding : 1;            // 0x1D0 bit 19 (0x80000)
             u64 bGotUpOfMyOwnAccord : 1;          // 0x1D0 bit 20 (0x100000)
-            u64 m_nPedFlagsPad21_22 : 2;
+            u64 m_nPedFlagsPad21 : 1;              // 0x1D0 bit 21
+            u64 bMoneyHasBeenSet : 1;             // 0x1D0 bit 22 (0x400000)
             u64 bHasBeenPhotographed : 1;         // 0x1D0 bit 23 (0x800000)
             u64 bDrownsInWater : 1;               // 0x1D0 bit 24 (0x1000000)
             u64 m_nPedFlagsPad25 : 1;

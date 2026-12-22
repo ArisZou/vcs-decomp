@@ -4533,6 +4533,19 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417130);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharCantBeDraggedOut(u8* script) __asm__("FUN_004175e8");
+s32 ScriptCmd_SetCharCantBeDraggedOut(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (PARAM_I(1) != 0) {
+        ped->bDontDragMeOutCar = 1;
+    } else {
+        ped->bDontDragMeOutCar = 0;
+    }
+    return 0;
+}
+#else
 s32 FUN_004175e8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -4544,6 +4557,7 @@ s32 FUN_004175e8(u8* script) {
     return 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 s32 ScriptCmd_IsCharNotUsingSpecialWeapon(u8* script) __asm__("FUN_00417680");
@@ -4624,6 +4638,17 @@ s32 FUN_00417a70(u8* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharsToChat(u8* script) __asm__("FUN_00417ac0");
+s32 ScriptCmd_SetCharsToChat(u8* script) {
+    CollectParameters(script, 3);
+    CPed* ped1 = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CPed* ped2 = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
+    ped1->SetChat(ped2, PARAM_U(2));
+    ped2->SetChat(ped1, PARAM_U(2));
+    return 0;
+}
+#else
 s32 FUN_00417ac0(u8* script) {
     CollectParameters(script, 3);
     u8* ped1 = GetPed(PARAM_I(0));
@@ -4632,7 +4657,18 @@ s32 FUN_00417ac0(u8* script) {
     FUN_0020aab0(ped2, ped1, PARAM_I(2));
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharMoney(u8* script) __asm__("FUN_00417b50");
+s32 ScriptCmd_SetCharMoney(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->m_nPedMoney = static_cast<u16>(PARAM_I(1));
+    ped->bMoneyHasBeenSet = 1;
+    return 0;
+}
+#else
 s32 FUN_00417b50(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -4640,6 +4676,7 @@ s32 FUN_00417b50(u8* script) {
     *(u64*)(ped + 0x1D0) |= 0x400000ULL;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 SetCharUsePedNodeSeek(u8* script) __asm__("FUN_00417bc0");
