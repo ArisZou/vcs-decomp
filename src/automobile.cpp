@@ -635,6 +635,23 @@ extern "C" void FUN_001344d0(CAutomobile* self, s32 __in_chrg) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile_SetModelIndex(CAutomobile* self, u32 modelIndex) __asm__("FUN_00134528");
+void CAutomobile_SetupModelNodes(CAutomobile* self) __asm__("FUN_00134558");
+
+void CAutomobile_SetModelIndex(CAutomobile* self, u32 modelIndex) {
+    FUN_003e6998(self, modelIndex);
+    CAutomobile_SetupModelNodes(self);
+}
+
+void CAutomobile_SetupModelNodes(CAutomobile* self) {
+    for (s32 i = 0x1C; i >= 0; i--) {
+        self->m_aCarNodes[i] = NULL;
+    }
+    FUN_001072b8(self->m_pRwObject, self->m_aCarNodes);
+}
+#else
 extern "C" {
 
 void FUN_00134528(CAutomobile* self, u32 modelIndex) {
@@ -651,6 +668,7 @@ void FUN_00134558(CAutomobile* self) {
 }
 
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1073,6 +1091,24 @@ void CAutomobile::HydraulicControl(void) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00134a28);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile_GetComponentWorldPosition(CAutomobile* self, s32 nodeId, CVectorPad* outPos) __asm__("FUN_00135ae8");
+void CAutomobile_GetComponentWorldPosition(CAutomobile* self, s32 nodeId, CVectorPad* outPos) {
+    if (self->m_aCarNodes[nodeId] != NULL) {
+        u8* ltm = FUN_001b50b0(self->m_aCarNodes[nodeId]);
+        CVector* src = reinterpret_cast<CVector*>(ltm + 0x30);
+        CVectorPad pos;
+        pos.x = src->x;
+        pos.y = src->y;
+        pos.z = src->z;
+        outPos->x = pos.x;
+        outPos->y = pos.y;
+        outPos->z = pos.z;
+        outPos->pad = pos.pad;
+    }
+}
+#else
 extern "C" void FUN_00135ae8(CAutomobile* self, s32 nodeId, CVectorPad* outPos) {
     if (self->m_aCarNodes[nodeId] != NULL) {
         u8* ltm = FUN_001b50b0(self->m_aCarNodes[nodeId]);
@@ -1087,6 +1123,7 @@ extern "C" void FUN_00135ae8(CAutomobile* self, s32 nodeId, CVectorPad* outPos) 
         outPos->pad = pos.pad;
     }
 }
+#endif
 
 extern "C" {
 
