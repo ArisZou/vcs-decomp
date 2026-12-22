@@ -24,6 +24,28 @@ struct TaskTempString {
     char* m_pData;
 };
 
+struct SifRpcClientData {
+    void* m_pServerData;    // 0x00
+    s32 m_nServerId;        // 0x04
+    s32 m_nSemaId;          // 0x08
+    u8 m_pad0C[0x18];       // 0x0C..0x23
+    s32 m_nRpcState;        // 0x24
+    u8 m_pad28[0x10];       // 0x28..0x37
+};
+
+struct SifRpcStreamRequest {
+    u32 m_nChannel;         // 0x00
+    u32 m_nDestination;     // 0x04
+    u32 m_nLsn;             // 0x08
+    u32 m_nSize;            // 0x0C
+    u32 m_nReserved;        // 0x10
+};
+
+struct SifRpcStreamReply {
+    u32 m_nResult;          // 0x00
+    u32 m_nError;           // 0x04
+};
+
 static inline f32 fast_sqrtf(f32 x) {
     f32 r;
     __asm__("sqrt.s %0, %1" : "=f"(r) : "f"(x));
@@ -59,7 +81,7 @@ extern "C" {
     extern const char* D_00486E54;
     extern s32 D_00486E64;
     extern s32 D_00486E80;
-    extern s32 D_00486E84;
+    extern u16* D_00486E84;
     extern s32 D_00486E88;
     extern s32 D_00486E8C;
     extern s32 D_00486E90;
@@ -72,6 +94,7 @@ extern "C" {
     extern const char D_004ACF10[];
     extern const char D_004ACF18[];
     extern const char D_004ACF28[];
+    extern const char D_004ACF70[];
     extern f32 D_00486EC8;
     extern f32 D_00486ECC;
     extern s32 D_00486F50;
@@ -194,8 +217,9 @@ extern "C" {
     extern u32 D_005038B4[];
     extern u8 gStreamingHeap[] __asm__("D_0051F420");
     extern u32 D_005058A8[];
-    extern s32 D_00505B80;
-    extern s32 D_00505BC0;
+    extern SifRpcClientData gCdStreamRpcClient __asm__("D_00505B48");
+    extern SifRpcStreamRequest gCdStreamRequest __asm__("D_00505B80");
+    extern SifRpcStreamReply gCdStreamReply __asm__("D_00505BC0");
     extern s32 D_00505BC4;
     extern u32 D_00505C00[];
     extern s32 ScriptParams __asm__("D_0050DEF8");
@@ -610,6 +634,11 @@ extern "C" {
     u64 FUN_003fb3e8(...);
     u64 FUN_003fb3f0(...);
     u64 FUN_003fb3f8(...);
+    u16* CText_GetCDErrorText(s32 self) __asm__("FUN_003fb3d8");
+    u16* CText_GetLoadIn2Text(s32 self) __asm__("FUN_003fb3e0");
+    u16* CText_GetWrongCDText(s32 self) __asm__("FUN_003fb3e8");
+    u16* CText_GetOpenCDText(s32 self) __asm__("FUN_003fb3f0");
+    u16* CText_GetNoCDText(s32 self) __asm__("FUN_003fb3f8");
     u64 FUN_003fb400(...);
     u64 FUN_004019d0(...);
     u64 GetWeaponInfoForType(...) __asm__("FUN_00407120");
@@ -644,10 +673,16 @@ extern "C" {
     u64 StrCaseCmp(...) __asm__("FUN_00461b00");
     u64 FUN_00462178(...);
     void FUN_00467e60(...);
+    void FlushCacheRange(u32 start, u32 end) __asm__("FUN_00467e60");
     u64 FUN_00468318(...);
     void FUN_0046a530(...);
+    void sceSifInitRpc(s32 mode) __asm__("FUN_0046a530");
     u64 FUN_0046ab78(...);
+    s32 sceSifBindRpc(SifRpcClientData* client, u32 rpcId, s32 mode) __asm__("FUN_0046ab78");
     u64 FUN_0046ad58(...);
+    s32 sceSifCallRpc(SifRpcClientData* client, u32 rpcNumber, s32 mode,
+                      void* sendBuffer, s32 sendSize, void* recvBuffer, s32 recvSize,
+                      void* endFunc, void* endParam) __asm__("FUN_0046ad58");
     u64 FUN_0046c7b8(...);
     u64 FUN_0046c880(...);
     u64 FUN_0046c9e8(...);
@@ -668,6 +703,7 @@ extern "C" {
     u64 CPedPool_GetAt(...) __asm__("FUN_00471788");
     u64 CVehiclePool_GetAt(...) __asm__("FUN_004717d0");
     void FUN_004719a8(...);
+    void DPRINT(const char* format) __asm__("FUN_004719a8");
     void CPlaceable_SetPosn(f32 a, f32 b, f32 c, u64 d = 0) __asm__("FUN_00472688");
     void CGameState_Alloc(...) __asm__("FUN_00472cf8");
     void FUN_00473b68(...);
@@ -1067,12 +1103,12 @@ extern "C" {
     void CFileMgr_SetReadRequestName(u64 handle = 0, const char* name = 0) __asm__("FUN_00221540");
     void FUN_00221548(u64 param_1 = 0, u64 param_2 = 0);
     void CFileMgr_WaitForReadRequests(u64 doProcess = 0, u64 waitForCompletion = 0) __asm__("FUN_00221548");
-    void FUN_002215a0(u32 param_1 = 0);
-    void FUN_00221678(u32 param_1 = 0);
-    void FUN_002217f0(u64 _a0 = 0, u64 _a1 = 0);
-    u32 FUN_00221818(u32 param_1 = 0, u64 param_2 = 0, u32 param_3 = 0, s64 param_4 = 0);
-    u32 FUN_002218f0(u32 param_1 = 0);
-    u32 FUN_00221968(u64 _a0 = 0, u64 _a1 = 0);
+    void CdStreamInit(u32 numChannels = 0) __asm__("FUN_002215a0");
+    void CdStreamHandleError(u32 errorCode = 0) __asm__("FUN_00221678");
+    void CdStreamUpdate() __asm__("FUN_002217f0");
+    u32 CdStreamRead(u32 channel = 0, u64 destination = 0, u32 lsn = 0, s64 size = 0) __asm__("FUN_00221818");
+    u32 CdStreamGetStatus(u32 channel = 0) __asm__("FUN_002218f0");
+    u32 CdStreamSync() __asm__("FUN_00221968");
     u64 FUN_002219d8(u64 param_1 = 0);
     void FUN_00221a08(s64 param_1 = 0, u64 param_2 = 0);
     s64 FUN_00221bb0(s64 param_1 = 0);
@@ -5748,7 +5784,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
   (void)unused0;
   (void)unused1;
 
-  FUN_002217f0();
+  CdStreamUpdate();
   u64 mainHeap = GetMainHeap();
   FUN_002bbca0(mainHeap);
   FUN_002bbca0(0x51f420);
@@ -6723,7 +6759,7 @@ u32 FileRead(s32 fileId, void* dst, u32 size)
     MemCpy(D_004FF890, dstBytes + size, alignedSize - size);
   }
   FUN_00220ec8(fileId, reinterpret_cast<u64>(dst), static_cast<s32>(size), 0, 5);
-  while (FUN_002218f0(5) != 0) {
+  while (CdStreamGetStatus(5) != 0) {
     UpdateLoadingScreenFrame();
     FUN_00468318(1000);
   }
@@ -7097,7 +7133,7 @@ s32 CFileMgr_ReadIndexedFile(s32 fileId, u64 dst, s32 size, u64 callback, u64 qu
   sectorOffset >>= 11;
 
   D_004FF8A0 = static_cast<s32>((static_cast<u32>(size) + 0x7FFU) & 0xFFFFF800U);
-  FUN_00221818(static_cast<u32>(queueType), dst,
+  CdStreamRead(static_cast<u32>(queueType), dst,
                file->m_nLsn + static_cast<u32>(sectorOffset),
                -static_cast<s64>(size));
 
@@ -7125,7 +7161,7 @@ u32 CFileMgr_ProcessReadQueue(u64 managerAddress)
   FileRequestManager* manager = reinterpret_cast<FileRequestManager*>(managerAddress);
   u32 result = 1;
 
-  if (FUN_002218f0(0) == 0) {
+  if (CdStreamGetStatus(0) == 0) {
     if (manager->m_pCurrent != NULL) {
       FileReadRequest* current = manager->m_pCurrent;
       current->m_nResult = static_cast<u32>(current->m_nSize);
@@ -7425,144 +7461,138 @@ void FUN_00221548(u64 param_1, u64 param_2)
 #endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_002215a0(u32 param_1)
+void CdStreamInit(u32 numChannels)
 {
-  bool bVar1;
-  s32 iVar2;
-  s64 lVar3;
-  
-  FUN_0046a530(0);
-  while( true ) {
-    lVar3 = FUN_0046ab78(0x505b48,0x65686577,0);
-    if (lVar3 < 0) {
-      FUN_004719a8(0x4acf70);
+  sceSifInitRpc(0);
+  while (true) {
+    if (sceSifBindRpc(&gCdStreamRpcClient, 0x65686577u, 0) < 0) {
+      DPRINT(D_004ACF70);
     }
-    if (D_00505B6C != 0) break;
-    iVar2 = 9999;
-    do {
-      bVar1 = iVar2 != 0;
-      iVar2 = iVar2 + -1;
-    } while (bVar1);
+    if (gCdStreamRpcClient.m_nRpcState != 0) {
+      break;
+    }
+    for (s32 spin = 9999; spin != 0; --spin) {
+    }
   }
-  D_00505B80 = param_1;
-  FUN_0046ad58(0x505b48,0,0,0x505b80,0x10,0,0,0);
-  return;
+
+  gCdStreamRequest.m_nChannel = numChannels;
+  sceSifCallRpc(&gCdStreamRpcClient, 0, 0, &gCdStreamRequest, 0x10, NULL, 0, NULL, NULL);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002215a0);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00221670);
 #endif
 #ifdef NON_MATCHING
-void FUN_00221678(u32 param_1)
+void CdStreamHandleError(u32 errorCode)
 {
-  u32 uVar1;
-  u64 uVar2;
-  s32 iVar3;
-  
-  uVar1 = 0;
-  iVar3 = 0;
-  switch(param_1) {
+  u16* errorText = NULL;
+  bool validError = true;
+
+  switch (errorCode) {
   case 0xfb:
     if (gTextObject == 0) {
-      uVar2 = AllocMemory(5000);
-      gTextObject = CText_Construct(uVar2);
+      u64 textMemory = AllocMemory(5000);
+      gTextObject = static_cast<s32>(CText_Construct(textMemory));
     }
-    uVar1 = FUN_003fb3f0(gTextObject);
+    errorText = CText_GetOpenCDText(gTextObject);
     break;
   case 0xfc:
     if (gTextObject == 0) {
-      uVar2 = AllocMemory(5000);
-      gTextObject = CText_Construct(uVar2);
+      u64 textMemory = AllocMemory(5000);
+      gTextObject = static_cast<s32>(CText_Construct(textMemory));
     }
-    uVar1 = FUN_003fb3e8(gTextObject);
+    errorText = CText_GetWrongCDText(gTextObject);
     break;
   case 0xfd:
     if (gTextObject == 0) {
-      uVar2 = AllocMemory(5000);
-      gTextObject = CText_Construct(uVar2);
+      u64 textMemory = AllocMemory(5000);
+      gTextObject = static_cast<s32>(CText_Construct(textMemory));
     }
-    uVar1 = FUN_003fb3f8(gTextObject);
+    errorText = CText_GetNoCDText(gTextObject);
     break;
   case 0xfe:
     if (gTextObject == 0) {
-      uVar2 = AllocMemory(5000);
-      gTextObject = CText_Construct(uVar2);
+      u64 textMemory = AllocMemory(5000);
+      gTextObject = static_cast<s32>(CText_Construct(textMemory));
     }
-    uVar1 = FUN_003fb3e0(gTextObject);
+    errorText = CText_GetLoadIn2Text(gTextObject);
     break;
   case 0xff:
     if (gTextObject == 0) {
-      uVar2 = AllocMemory(5000);
-      gTextObject = CText_Construct(uVar2);
+      u64 textMemory = AllocMemory(5000);
+      gTextObject = static_cast<s32>(CText_Construct(textMemory));
     }
-    uVar1 = FUN_003fb3d8(gTextObject);
+    errorText = CText_GetCDErrorText(gTextObject);
     break;
   default:
-    goto switchD_002216b4_default;
+    validError = false;
+    break;
   }
-  iVar3 = 1;
-switchD_002216b4_default:
-  D_00486E80 = param_1;
-  D_00486E84 = uVar1;
-  if (iVar3 != 0) {
-    m_CodePause = iVar3;
+
+  D_00486E80 = static_cast<s32>(errorCode);
+  D_00486E84 = errorText;
+  if (validError) {
+    m_CodePause = 1;
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00221678);
 #endif
 #ifdef NON_MATCHING
-void FUN_002217f0(u64 _a0, u64 _a1)
+void CdStreamUpdate()
 {
-  FUN_00221968();
-  FUN_00221678(D_00505BC4);
-  return;
+  CdStreamSync();
+  CdStreamHandleError(static_cast<u32>(D_00505BC4));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002217f0);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00221818(u32 param_1, u64 param_2, u32 param_3, s64 param_4)
+u32 CdStreamRead(u32 channel, u64 destination, u32 lsn, s64 size)
 {
-  s32 iVar1;
-  s32 iVar2;
-  
-  iVar2 = (s32)param_4;
-  iVar1 = -iVar2;
-  if (-1 < param_4) {
-    iVar1 = iVar2 << 0xb;
+  s32 size32 = static_cast<s32>(size);
+  u32 byteCount;
+  if (size32 < 0) {
+    byteCount = static_cast<u32>(-size32);
+  } else {
+    byteCount = static_cast<u32>(size32) << 11;
   }
-  FUN_00467e60(param_2,(s32)param_2 + (iVar1 + 0x7ffU & 0xfffff800));
-  D_00505B90 = 0;
-  D_00505B80 = param_1;
-  D_00505B84 = (s32)param_2;
-  D_00505B88 = param_3;
-  D_00505B8C = iVar2;
-  FUN_0046ad58(0x505b48,1,0,0x505b80,0x10,0x505bc0,0x10,0);
-  FUN_00221678(D_00505BC4);
-  return D_00505BC0;
+
+  u32 destAddr = static_cast<u32>(destination);
+  u32 alignedByteCount = (byteCount + 0x7ffu) & 0xfffff800u;
+  FlushCacheRange(destAddr, destAddr + alignedByteCount);
+
+  gCdStreamRequest.m_nChannel = channel;
+  gCdStreamRequest.m_nDestination = destAddr;
+  gCdStreamRequest.m_nLsn = lsn;
+  gCdStreamRequest.m_nSize = static_cast<u32>(size32);
+  gCdStreamRequest.m_nReserved = 0;
+  sceSifCallRpc(&gCdStreamRpcClient, 1, 0, &gCdStreamRequest, 0x10,
+                &gCdStreamReply, 0x10, NULL, NULL);
+  CdStreamHandleError(gCdStreamReply.m_nError);
+  return gCdStreamReply.m_nResult;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00221818);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_002218f0(u32 param_1)
+u32 CdStreamGetStatus(u32 channel)
 {
-  D_00505B80 = param_1;
-  FUN_0046ad58(0x505b48,2,0,0x505b80,0x10,0x505bc0,0x10,0);
-  FUN_00221678(D_00505BC4);
-  return D_00505BC0;
+  gCdStreamRequest.m_nChannel = channel;
+  sceSifCallRpc(&gCdStreamRpcClient, 2, 0, &gCdStreamRequest, 0x10,
+                &gCdStreamReply, 0x10, NULL, NULL);
+  CdStreamHandleError(gCdStreamReply.m_nError);
+  return gCdStreamReply.m_nResult;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002218f0);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00221960);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_00221968(u64 _a0, u64 _a1)
+u32 CdStreamSync()
 {
-  FUN_0046ad58(0x505b48,5,0,0,0,0x505bc0,0x10,0);
-  return D_00505BC0;
+  sceSifCallRpc(&gCdStreamRpcClient, 5, 0, NULL, 0, &gCdStreamReply, 0x10, NULL, NULL);
+  return gCdStreamReply.m_nResult;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00221968);
