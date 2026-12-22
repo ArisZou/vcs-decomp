@@ -547,12 +547,21 @@ void CPed::SetFlee(CEntity* fleeFrom, s32 time) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00205c20);
 #endif
 
+#ifdef NON_MATCHING
+void CPed::ClearFlee() {
+    FUN_00392f10(this);
+    m_fleeTimer = 0;
+    m_chatTimer = 0;
+    bUsePedNodeSeek = 0;
+}
+#else
 void FUN_00205db8(u8* ped) {
     FUN_00392f10(ped);
     *(u32*)(ped + 0x558) = 0;
     *(u32*)(ped + 0x6cc) = 0;
     *(u64*)(ped + 0x1c8) &= ~0x40000000ULL;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPed::Flee() {
@@ -1571,6 +1580,15 @@ bool CPed::SetFollowPathDynamic() {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00207bc8);
 #endif
 
+#ifdef NON_MATCHING
+void CPed::ResetPathNodes() {
+    for (s32 i = 7; i >= 0; i--) {
+        m_pPathNodesToGo[i] = NULL;
+    }
+    m_nNumPathNodes = 0;
+    m_nCurPathNodeId = 0;
+}
+#else
 void FUN_002097b8(u8* ped) {
     u32* p = (u32*)(ped + 0x3a8);
     for (s32 i = 7; i >= 0; i--) {
@@ -1579,6 +1597,7 @@ void FUN_002097b8(u8* ped) {
     *(s16*)(ped + 0x388) = 0;
     *(s16*)(ped + 0x38a) = 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPed::FollowPath() {
@@ -1847,6 +1866,16 @@ void CPed::PedEvadeCB(CAnimBlendAssociation* assoc, CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020a260);
 #endif
 
+#ifdef NON_MATCHING
+bool IsBlockAnim(CAnimBlendAssociation* assoc) __asm__("FUN_0020a398");
+bool IsBlockAnim(CAnimBlendAssociation* assoc) {
+    bool ret = false;
+    if (assoc != NULL) {
+        ret = (assoc->m_nFlags & ASSOC_BLOCK) != 0;
+    }
+    return ret;
+}
+#else
 bool FUN_0020a398(u8* assoc) {
     bool ret = false;
     if (assoc != NULL) {
@@ -1855,6 +1884,7 @@ bool FUN_0020a398(u8* assoc) {
     }
     return ret;
 }
+#endif
 
 #ifdef NON_MATCHING
 CAnimBlendAssociation* CPed::SetDie(f32 blend, f32 speed, s32 animId, s32 group) {
