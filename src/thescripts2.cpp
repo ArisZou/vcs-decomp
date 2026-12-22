@@ -436,12 +436,21 @@ extern "C" {
 #else
     s32 FUN_0025d900(u8 type);
 #endif
+#ifdef NON_MATCHING
+    s32 IsPointWithinHideOutGarage(const CVectorPad& point) __asm__("FUN_0025d998");
+    s32 IsPointWithinAnyGarage(const CVectorPad& point) __asm__("FUN_0025da50");
+    void SetAllDoorsBackToOriginalHeight(void) __asm__("FUN_0025dae0");
+    s32 FindSafeHouseIndexForGarageType(u8 type) __asm__("FUN_0025df78");
+    void SaveScriptGarages(u32* buf, u32* size) __asm__("FUN_0025e008");
+    void LoadScriptGarages(u32* buf) __asm__("FUN_0025e2e8");
+#else
     s32 FUN_0025d998(f32* pos);
     s32 FUN_0025da50(f32* pos);
     void FUN_0025dae0(void);
     s32 FUN_0025df78(u8 type);
     void FUN_0025e008(u32* buf, u32* size);
     void FUN_0025e2e8(u32* buf);
+#endif
     bool FUN_0025e6a0(u32 model);
     void FUN_0025e7d0(s32 a, s32 b);
     void FUN_0025e870(void);
@@ -2304,7 +2313,21 @@ void CGarage_PlayerArrestedOrDied(CGarage* garage) __asm__("FUN_004254e0");
 void CGarage_RemoveCarsBlockingDoorNotInside(CGarage* garage) __asm__("FUN_00423e88");
 void CGarage_StoreAndRemoveCarsForThisHideout(CGarage* garage, ScriptStoredCar* cars, s32 maxCars) __asm__("FUN_00424e18");
 s32 CGarage_IsEntityEntirelyInside3D(f32 margin, CGarage* garage, CEntity* ent) __asm__("FUN_00422b18");
+s32 CGarage_IsPointInsideGarage(CGarage* garage, CVectorPad point) __asm__("FUN_004256f8");
 s32 CGarage_IsPointInsideGarageWithMargin(f32 margin, CGarage* garage, const CVectorPad& pos) __asm__("FUN_004257c8");
+void CGarage_BuildRotatedDoorMatrix(f32 position, CGarage* garage, CEntity* door) __asm__("FUN_00424270");
+
+static inline void UpdateObjectDoorHeight(CObject* object, f32 height) {
+    CObjectPlaceable placeable;
+    placeable.m_pMatrix = NULL;
+    placeable.m_bOwnsMatrix = 0;
+    placeable.m_matrix = object->m_objectPlaceable.m_matrix;
+    placeable.m_matrix.pos.z = height;
+    object->m_objectPlaceable.m_matrix = placeable.m_matrix;
+    if (object->m_objectPlaceable.m_pMatrix != NULL) {
+        *object->m_objectPlaceable.m_pMatrix = object->m_objectPlaceable.m_matrix;
+    }
+}
 #endif
 
 #ifdef NON_MATCHING
@@ -2996,7 +3019,7 @@ void CloseHideOutGaragesBeforeSave(void) {
         if ((type >= 0xE && type <= 0x10) || (type >= 0x16 && type <= 0x1E)) {
             if (garage->m_eGarageState != GS_FULLYCLOSED) {
                 garage->m_eGarageState = GS_FULLYCLOSED;
-                s32 idx = FUN_0025df78(type);
+                s32 idx = FindSafeHouseIndexForGarageType(type);
                 CGarage_StoreAndRemoveCarsForThisHideout(garage, &gScriptStoredCars[idx][0], 4);
                 CGarage_RemoveCarsBlockingDoorNotInside(garage);
                 garage->m_fDoorPos = 0.0f;
@@ -3013,7 +3036,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d7e0);
 s32 CountCarsInHideoutGarage(u8 type) {
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
-        s32 idx = FUN_0025df78(type);
+        s32 idx = FindSafeHouseIndexForGarageType(type);
         if (gScriptStoredCars[idx][i].m_nModelIndex != 0) {
             count++;
         }
@@ -3035,17 +3058,12 @@ __asm__(".balign 8\n");
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0025d998(f32* pos) {
-    f32 v[4];
+s32 IsPointWithinHideOutGarage(const CVectorPad& point) {
     for (s32 i = 0; i < 32; i++) {
-        u8* g = D_0050DF80 + i * 0xD0;
-        u8 type = g[0x3D];
-        if ((type > 13 && type < 17) || (type >= 0x16 && type <= 0x1E)) {
-            v[0] = pos[0];
-            v[1] = pos[1];
-            v[2] = pos[2];
-            v[3] = pos[3];
-            if (FUN_004256f8(g, v) != 0) {
+        CGarage* garage = &gScriptGarages[i];
+        u8 type = garage->m_eGarageType;
+        if ((type >= 0x0E && type <= 0x10) || (type >= 0x16 && type <= 0x1E)) {
+            if (CGarage_IsPointInsideGarage(garage, point) != 0) {
                 return 1;
             }
         }
@@ -3056,6 +3074,19 @@ s32 FUN_0025d998(f32* pos) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d998);
 #endif
 
+#ifdef NON_MATCHING
+s32 IsPointWithinAnyGarage(const CVectorPad& point) {
+    for (s32 i = 0; i < 32; i++) {
+        CGarage* garage = &gScriptGarages[i];
+        if (garage->m_eGarageType != 0) {
+            if (CGarage_IsPointInsideGarage(garage, point) != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#else
 s32 FUN_0025da50(f32* pos) {
     f32 v[4];
     for (s32 i = 0; i < 32; i++) {
@@ -3073,70 +3104,39 @@ s32 FUN_0025da50(f32* pos) {
     return 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_0025dae0(void) {
+void SetAllDoorsBackToOriginalHeight(void) {
     for (s32 i = 0; i < 32; i++) {
-        u8* g = D_0050DF80 + i * 0xD0;
-        if (g[0x3D] != 0) {
-            FUN_00424490(g, 1);
-            u8* d1 = *(u8**)(g + 0x00);
-            if (d1 != NULL) {
-                *(f32*)(d1 + 0x30) = *(f32*)(g + 0x20);
-                *(f32*)(d1 + 0x34) = *(f32*)(g + 0x24);
-                *(f32*)(d1 + 0x38) = *(f32*)(g + 0xA4);
-                if ((*(u64*)(d1 + 0x48) & 0xE) == 8) {
-                    *(f32*)(d1 + 0x198) = *(f32*)(g + 0xA4);
-                    f32* rw = *(f32**)(d1 + 0x1A0);
-                    if (rw != NULL) {
-                        f32* m = (f32*)(d1 + 0x160);
-                        rw[0] = m[0]; rw[1] = m[1]; rw[2] = m[2];
-                        rw[4] = m[4]; rw[5] = m[5]; rw[6] = m[6];
-                        rw[8] = m[8]; rw[9] = m[9]; rw[10] = m[10];
-                        rw[12] = m[12]; rw[13] = m[13]; rw[14] = m[14];
-                    }
+        CGarage* garage = &gScriptGarages[i];
+        if (garage->m_eGarageType != 0) {
+            CGarage_RefreshDoorPointers(garage, 1);
+            if (garage->m_pDoor1 != NULL) {
+                garage->m_pDoor1->m_matrix.pos.x = garage->m_fDoor1X;
+                garage->m_pDoor1->m_matrix.pos.y = garage->m_fDoor1Y;
+                garage->m_pDoor1->m_matrix.pos.z = garage->m_fDoor1Z;
+                if (garage->m_pDoor1->IsObject()) {
+                    UpdateObjectDoorHeight(static_cast<CObject*>(garage->m_pDoor1), garage->m_fDoor1Z);
                 }
-                if (*(s32*)(g + 0x60) != 0) {
-                    FUN_00424270(0, g, d1);
+                if (garage->m_bRotatedDoor != 0) {
+                    CGarage_BuildRotatedDoorMatrix(0.0f, garage, garage->m_pDoor1);
                 }
-                f32* rw = *(f32**)(d1 + 0x40);
-                if (rw != NULL) {
-                    f32* m = (f32*)d1;
-                    rw[0] = m[0]; rw[1] = m[1]; rw[2] = m[2];
-                    rw[4] = m[4]; rw[5] = m[5]; rw[6] = m[6];
-                    rw[8] = m[8]; rw[9] = m[9]; rw[10] = m[10];
-                    rw[12] = m[12]; rw[13] = m[13]; rw[14] = m[14];
-                }
-                UpdateRwFrame(d1);
+                garage->m_pDoor1->UpdateRW();
+                garage->m_pDoor1->UpdateRwFrame();
             }
-            u8* d2 = *(u8**)(g + 0x04);
-            if (d2 != NULL) {
-                *(f32*)(d2 + 0x30) = *(f32*)(g + 0x28);
-                *(f32*)(d2 + 0x34) = *(f32*)(g + 0x2C);
-                *(f32*)(d2 + 0x38) = *(f32*)(g + 0xA8);
-                if ((*(u64*)(d2 + 0x48) & 0xE) == 8) {
-                    *(f32*)(d2 + 0x198) = *(f32*)(g + 0xA8);
-                    f32* rw = *(f32**)(d2 + 0x1A0);
-                    if (rw != NULL) {
-                        f32* m = (f32*)(d2 + 0x160);
-                        rw[0] = m[0]; rw[1] = m[1]; rw[2] = m[2];
-                        rw[4] = m[4]; rw[5] = m[5]; rw[6] = m[6];
-                        rw[8] = m[8]; rw[9] = m[9]; rw[10] = m[10];
-                        rw[12] = m[12]; rw[13] = m[13]; rw[14] = m[14];
-                    }
+            if (garage->m_pDoor2 != NULL) {
+                garage->m_pDoor2->m_matrix.pos.x = garage->m_fDoor2X;
+                garage->m_pDoor2->m_matrix.pos.y = garage->m_fDoor2Y;
+                garage->m_pDoor2->m_matrix.pos.z = garage->m_fDoor2Z;
+                if (garage->m_pDoor2->IsObject()) {
+                    UpdateObjectDoorHeight(static_cast<CObject*>(garage->m_pDoor2), garage->m_fDoor2Z);
                 }
-                if (*(s32*)(g + 0x60) != 0) {
-                    FUN_00424270(0, g, d2);
+                if (garage->m_bRotatedDoor != 0) {
+                    CGarage_BuildRotatedDoorMatrix(0.0f, garage, garage->m_pDoor2);
                 }
-                f32* rw = *(f32**)(d2 + 0x40);
-                if (rw != NULL) {
-                    f32* m = (f32*)d2;
-                    rw[0] = m[0]; rw[1] = m[1]; rw[2] = m[2];
-                    rw[4] = m[4]; rw[5] = m[5]; rw[6] = m[6];
-                    rw[8] = m[8]; rw[9] = m[9]; rw[10] = m[10];
-                    rw[12] = m[12]; rw[13] = m[13]; rw[14] = m[14];
-                }
-                UpdateRwFrame(d2);
+                garage->m_pDoor2->UpdateRW();
+                garage->m_pDoor2->UpdateRwFrame();
             }
         }
     }
@@ -3146,7 +3146,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025dae0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0025df78(u8 type) {
+s32 FindSafeHouseIndexForGarageType(u8 type) {
     switch (type) {
     case 0x0E: return 0;
     case 0x0F: return 1;
@@ -3168,36 +3168,36 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025df78);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025e008(u32* buf, u32* size) {
+void SaveScriptGarages(u32* buf, u32* size) {
     CloseHideOutGaragesBeforeSave();
     *size = 0x23C4;
-    buf[0] = D_00487430;
+    buf[0] = gGarageNumGarages;
     buf[1] = (D_0048743C != 0) ? 1 : 0;
     buf[2] = (D_00487440 != 0) ? 1 : 0;
     buf[3] = D_00487444;
     buf[4] = D_00487448;
     buf[5] = D_0048744C;
-    buf[6] = D_00487450;
-    buf[7] = D_00487454;
-    buf[8] = D_00487458;
-    buf[9] = D_0048745C;
+    buf[6] = gScriptTextState[0];
+    buf[7] = gScriptTextState[1];
+    buf[8] = gScriptTextState[2];
+    buf[9] = gScriptTextState[3];
     buf[10] = D_00487464;
-    u8* dst = (u8*)(buf + 11);
+    u8* dst = reinterpret_cast<u8*>(buf + 11);
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 12; j++) {
-            u8* src = D_0050F980 + j * 0xC0 + i * 0x30;
-            for (s32 k = 0; k < 0x30; k++) {
+            const u8* src = reinterpret_cast<const u8*>(&gScriptStoredCars[j][i]);
+            for (s32 k = 0; k < static_cast<s32>(sizeof(ScriptStoredCar)); k++) {
                 dst[k] = src[k];
             }
-            dst += 0x30;
+            dst += sizeof(ScriptStoredCar);
         }
     }
     for (s32 i = 0; i < 32; i++) {
-        u8* src = D_0050DF80 + i * 0xD0;
-        for (s32 k = 0; k < 0xD0; k++) {
+        const u8* src = reinterpret_cast<const u8*>(&gScriptGarages[i]);
+        for (s32 k = 0; k < static_cast<s32>(sizeof(CGarage)); k++) {
             dst[k] = src[k];
         }
-        dst += 0xD0;
+        dst += sizeof(CGarage);
     }
 }
 #else
@@ -3205,48 +3205,57 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025e008);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025e2e8(u32* buf) {
+void LoadScriptGarages(u32* buf) {
     CloseHideOutGaragesBeforeSave();
-    D_00487430 = buf[0];
-    D_0048743C = (buf[1] != 0) ? 1 : 0;
-    D_00487440 = (buf[2] != 0) ? 1 : 0;
+    gGarageNumGarages = buf[0];
+    if (buf[1] != 0) {
+        D_0048743C = 1;
+    } else {
+        D_0048743C = 0;
+    }
+    if (buf[2] != 0) {
+        D_00487440 = 1;
+    } else {
+        D_00487440 = 0;
+    }
     D_00487444 = buf[3];
     D_00487448 = buf[4];
     D_0048744C = buf[5];
-    D_00487450 = buf[6];
-    D_00487454 = buf[7];
-    D_00487458 = buf[8];
-    D_0048745C = buf[9];
+    gScriptTextState[0] = buf[6];
+    gScriptTextState[1] = buf[7];
+    gScriptTextState[2] = buf[8];
+    gScriptTextState[3] = buf[9];
     D_00487464 = buf[10];
-    u8* src = (u8*)(buf + 11);
+    const u8* src = reinterpret_cast<const u8*>(buf + 11);
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 12; j++) {
-            u8* dst = D_0050F980 + j * 0xC0 + i * 0x30;
-            for (s32 k = 0; k < 0x30; k++) {
+            u8* dst = reinterpret_cast<u8*>(&gScriptStoredCars[j][i]);
+            for (s32 k = 0; k < static_cast<s32>(sizeof(ScriptStoredCar)); k++) {
                 dst[k] = src[k];
             }
-            src += 0x30;
+            src += sizeof(ScriptStoredCar);
         }
     }
     for (s32 i = 0; i < 32; i++) {
-        u8* dst = D_0050DF80 + i * 0xD0;
-        for (s32 k = 0; k < 0xD0; k++) {
+        CGarage* garage = &gScriptGarages[i];
+        u8* dst = reinterpret_cast<u8*>(garage);
+        for (s32 k = 0; k < static_cast<s32>(sizeof(CGarage)); k++) {
             dst[k] = src[k];
         }
-        src += 0xD0;
-        *(u32*)(dst + 0x00) = 0;
-        *(u32*)(dst + 0x04) = 0;
-        *(u32*)(dst + 0xB4) = 0;
-        *(u32*)(dst + 0x5C) = 1;
-        FUN_00424490(dst, 1);
-        if (dst[0x3D] == 11) {
-            FUN_00424350(dst);
+        src += sizeof(CGarage);
+        garage->m_pDoor1 = NULL;
+        garage->m_pDoor2 = NULL;
+        garage->m_pTarget = NULL;
+        garage->field_5C = 1;
+        CGarage_RefreshDoorPointers(garage, 1);
+        if (garage->m_eGarageType == 11) {
+            CGarage_UpdateCrusherAngle(garage);
         } else {
-            FUN_00423fe8(dst);
+            CGarage_UpdateDoorsHeight(garage);
         }
     }
-    D_00487438 = 0;
-    D_00487434 = 0;
+    gGarageMessageEndTime = 0;
+    gGarageMessageStartTime = 0;
     D_004CD40C = 0;
     if (D_0048746C == -5) {
         D_0048746C = FUN_002fa3f0(DMAudio, 9, 1);
