@@ -76,6 +76,9 @@ extern "C" {
     CEmpireSite* InitialiseEmpireSite(CEmpireSite* site) __asm__("FUN_002e4b88");
     void DestroyEmpireSite(CEmpireSite* site, s32 flags) __asm__("FUN_002e4bd0");
     f32 GetEmpireSiteIncomeScale(const CEmpireSite* site) __asm__("FUN_002e4c20");
+    u32 GetEmpireSiteColour(const s32* siteOwner) __asm__("FUN_002e4cb8");
+    void RemoveEmpireSiteObject(CEmpireSite* site) __asm__("FUN_002e5250");
+    void RemoveEmpireSiteWorkshop(CEmpireSite* site) __asm__("FUN_002e55d0");
     f32 UpdateEmpireSiteModel(CEmpireSite* site, s32 (*siteModelIds)[6],
                               s32 (*siteModelIdsC)[3]) __asm__("FUN_002e4d38");
     void UpdateEmpireSiteObject(CEmpireSite* site) __asm__("FUN_002e4ef0");
@@ -796,6 +799,21 @@ extern "C" f32 FUN_002e4c20(u8* self) {
 __asm__(".balign 8\n");
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+u32 GetEmpireSiteColour(const s32* siteOwner) {
+    if (*siteOwner == -1) {
+        CRGBA32 color;
+        FUN_003287d8(reinterpret_cast<CRGBA*>(&color), 0x8C, 0xFF, 0x8C, 0xFF);
+        return color.color32;
+    }
+    if (D_0048F050 == NULL) {
+        FUN_0046ffb8();
+    }
+    const u32* gangColours = reinterpret_cast<const u32*>(D_0048F050 + 0x120);
+    return gangColours[*siteOwner];
+}
+#else
 extern "C" u32 FUN_002e4cb8(s32* self) {
     if (*self == -1) {
         CRGBA color;
@@ -807,6 +825,7 @@ extern "C" u32 FUN_002e4cb8(s32* self) {
     }
     return *(u32*)(D_0048F050 + 0x120 + (*self) * 4);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -916,6 +935,22 @@ void UpdateEmpireSiteObject(CEmpireSite* site) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4ef0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void RemoveEmpireSiteObject(CEmpireSite* site) {
+    CPhysical* object = site->m_pObject;
+    if (object != NULL) {
+        FUN_0018fa50(object, 1);
+        object = site->m_pObject;
+        if (object != NULL) {
+            typedef void (*DestroyFn)(CPhysical*, s32);
+            void** vtbl = reinterpret_cast<void**>(object->m_vtable);
+            ((DestroyFn)vtbl[4])(object, 3);
+        }
+        site->m_pObject = NULL;
+    }
+}
+#else
 extern "C" void FUN_002e5250(u8* self) {
     u8* p = *(u8**)(self + 0x44);
     if (p != NULL) {
@@ -929,6 +964,7 @@ extern "C" void FUN_002e5250(u8* self) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -981,6 +1017,22 @@ void UpdateEmpireSiteWorkshop(CEmpireSite* site, s32 modelId) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e52a8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void RemoveEmpireSiteWorkshop(CEmpireSite* site) {
+    CPhysical* workshop = site->m_pWorkshop;
+    if (workshop != NULL) {
+        FUN_0018fa50(workshop, 1);
+        workshop = site->m_pWorkshop;
+        if (workshop != NULL) {
+            typedef void (*DestroyFn)(CPhysical*, s32);
+            void** vtbl = reinterpret_cast<void**>(workshop->m_vtable);
+            ((DestroyFn)vtbl[4])(workshop, 3);
+        }
+        site->m_pWorkshop = NULL;
+    }
+}
+#else
 extern "C" void FUN_002e55d0(u8* self) {
     u8* p = *(u8**)(self + 0x48);
     if (p != NULL) {
@@ -994,6 +1046,7 @@ extern "C" void FUN_002e55d0(u8* self) {
     }
 }
 __asm__(".balign 8\n");
+#endif
 
 extern "C" void* FUN_002e5628(u8* self) {
     void* p = *(void**)(self + 0x44);
