@@ -238,6 +238,7 @@ extern "C" {
     void CRect_Ctor(void*) __asm__("FUN_002bf1a8");
     void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
     void FUN_002c0ec0(void*);
+    void CWeapon_Shutdown(CWeapon* weapon) __asm__("FUN_002c0ec0");
     bool CWeapon_IsType2Handed(CWeapon*) __asm__("FUN_002cea98");
     void* FUN_002d85c8(void*, s32, s32);
     void FUN_002f13d0(void);
@@ -5044,6 +5045,17 @@ s32 Script_SetCharHeading(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004188f0);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_ClearCharLastWeaponDamage(u8* script) __asm__("FUN_00418990");
+s32 ScriptCmd_ClearCharLastWeaponDamage(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped != NULL) {
+        ped->m_nLastWeaponDamaged = -1;
+    }
+    return 0;
+}
+#else
 s32 FUN_00418990(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -5052,6 +5064,7 @@ s32 FUN_00418990(u8* script) {
     }
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -5124,6 +5137,16 @@ s32 Script_GetNumberOfFollowers(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418c88);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_GetCurrentCharWeapon(u8* script) __asm__("FUN_00418d80");
+s32 ScriptCmd_GetCurrentCharWeapon(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    PARAM_I(0) = ped->GetWeapon()->m_eWeaponType;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
 s32 FUN_00418d80(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -5131,6 +5154,7 @@ s32 FUN_00418d80(u8* script) {
     StoreParameters(script, 1);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ProcessCommand_IsCharInAnyCarState2(u8* script) __asm__("FUN_00418e08");
@@ -5189,12 +5213,22 @@ s32 ProcessCommand_SetMinClampedShort(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419078);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharCeaseAttackTimer(u8* script) __asm__("FUN_004190d8");
+s32 ScriptCmd_SetCharCeaseAttackTimer(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->m_ceaseAttackTimer = PARAM_I(1);
+    return 0;
+}
+#else
 s32 FUN_004190d8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
     *(s32*)(ped + 0x6F0) = PARAM_I(1);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00419130(u8* script) {
@@ -5208,6 +5242,23 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419130);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_RemoveAllCharWeapons(u8* script) __asm__("FUN_004191b8");
+s32 ScriptCmd_RemoveAllCharWeapons(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped->IsPedPlayer() == 0) {
+        ped->SetVehicleAnim(NULL);
+        ped->RestartNonPartialAnims();
+        RemoveRwObjectAnims(ped->m_pRwObject);
+        ped->m_animGroup = 0;
+        ped->AddAnimation(ped->m_pRwObject, 0, 6);
+    }
+    ped->ClearWeapons();
+    ped->bIsAimingGun = 0;
+    return 0;
+}
+#else
 s32 FUN_004191b8(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -5222,7 +5273,24 @@ s32 FUN_004191b8(u8* script) {
     *(u64*)(ped + 0x1C8) &= ~0x100ULL;
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_RemoveCharWeaponInSlot(u8* script) __asm__("FUN_00419258");
+s32 ScriptCmd_RemoveCharWeaponInSlot(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped->IsPedPlayer() == 0) {
+        ped->SetVehicleAnim(NULL);
+        ped->RestartNonPartialAnims();
+        RemoveRwObjectAnims(ped->m_pRwObject);
+        ped->m_animGroup = 0;
+        ped->AddAnimation(ped->m_pRwObject, 0, 6);
+    }
+    CWeapon_Shutdown(&ped->m_Weapons[PARAM_I(1)]);
+    return 0;
+}
+#else
 s32 FUN_00419258(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -5236,6 +5304,7 @@ s32 FUN_00419258(u8* script) {
     FUN_002c0ec0(ped + (PARAM_I(1) * 0x1C + 0x574));
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 ProcessCommand_HasCharGotWeapon(u8* script) __asm__("FUN_00419308");
@@ -5366,6 +5435,19 @@ s32 ProcessSetCharFlagAndReset(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004198d0);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharDrownsInWater(u8* script) __asm__("FUN_004199b0");
+s32 ScriptCmd_SetCharDrownsInWater(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (PARAM_I(1) != 0) {
+        ped->bDrownsInWater = 1;
+    } else {
+        ped->bDrownsInWater = 0;
+    }
+    return 0;
+}
+#else
 s32 FUN_004199b0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -5376,6 +5458,7 @@ s32 FUN_004199b0(u8* script) {
     }
     return 0;
 }
+#endif
 
 s32 FUN_00419a30(u8* script) {
     CollectParameters(script, 1);

@@ -830,7 +830,13 @@ public:
         u32 m_nField6EC;        // 0x6EC..0x6EF
         u32 m_shotTime;         // 0x6EC..0x6EF
     };
-    u64 m_nFlags6F0;            // 0x6F0..0x6F7
+    union {
+        u64 m_nFlags6F0;            // 0x6F0..0x6F7
+        struct {
+            u32 m_ceaseAttackTimer; // 0x6F0..0x6F3
+            u32 m_nField6F4;        // 0x6F4..0x6F7
+        };
+    };
     CPed* m_apNearPeds[10];     // 0x6F8..0x71F
     CPedNearObject* m_apNearObjects[10]; // 0x720..0x747
     u32 m_nField748;            // 0x748..0x74B
