@@ -4057,11 +4057,19 @@ void WorldSectors_DrawOverlayEntry(WorldSectors* ws, OverlayEntry* entry) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241a88);
 #endif
 
+#ifdef NON_MATCHING
+void WorldSectors_ResetOverlays(WorldSectors* ws) __asm__("FUN_00241b08");
+void WorldSectors_ResetOverlays(WorldSectors* ws) {
+    ws_fill(ws->m_overlayHeads, ws->m_overlayHeads + 8, (s16)-1);
+    ws->m_nOverlayCount = 0;
+}
+#else
 extern "C" void FUN_00241b08(void* p) {
     u8* base = (u8*)p;
     ws_fill((u16*)(base + 0x32a4), (u16*)(base + 0x32b4), -1);
     *(u32*)(base + 0x1fe0) = 0;
 }
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -4302,6 +4310,13 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00242368);
 
 extern "C" void FUN_00242368(s32, s32);
 
+#ifdef NON_MATCHING
+void WorldSectors_InitDefault(void) __asm__("FUN_002423a8");
+void WorldSectors_InitDefault(void) {
+    FUN_00242368(1, 0xffff);
+}
+#else
 extern "C" void FUN_002423a8(void) {
     FUN_00242368(1, 0xffff);
 }
+#endif
