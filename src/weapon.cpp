@@ -283,7 +283,11 @@ extern "C" {
     void FUN_002c1b18(void* ped);
     s32 CWeapon_CheckWaterHit(CWeapon* weap, const CVector* start, const CVector* end, CColPoint* colPoint, s32 checkBetter) __asm__("FUN_002c3ce8");
     void FUN_002c5320(s32 wt, CVector* p1, CVector* p2, u16 count, void* ent, void* vel2d, s32 a, s32 b);
+#ifdef NON_MATCHING
+    void CWeapon_NoOp(void) __asm__("FUN_002c5aa8");
+#else
     void FUN_002c5aa8(void);
+#endif
     void FUN_002c5ab0(f32 scale, void* ent, void* pos, CVector* dir);
     void FUN_002c5c78(void* ent, CVector* pos);
     void FUN_002c6060(u8* colPoint, CVector* origin);
@@ -301,7 +305,11 @@ extern "C" {
     s32 FUN_002cea70(CWeapon* weap);
     bool CWeapon_IsType2Handed(CWeapon* weap) __asm__("FUN_002cea98");
     s32 FUN_002ceb08(CWeapon* weap);
+#ifdef NON_MATCHING
+    CPed* CVehicle_FindPlayerOccupant(CVehicle* vehicle) __asm__("FUN_002ceb30");
+#else
     void* FUN_002ceb30(void* veh);
+#endif
     void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) __asm__("FUN_002cebe0");
     void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) __asm__("FUN_002cf078");
     void CBoat_DoDriveByShootings(CBoat* boat) __asm__("FUN_002cf4a8");
@@ -1693,8 +1701,14 @@ void CWeapon_AddGunEffects(s32 weaponType, CVector* source, CVector* target, u16
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c5320);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (exact empty stub)
+void CWeapon_NoOp(void) {
+}
+#else
 void FUN_002c5aa8(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -3914,6 +3928,20 @@ void CWeapon_DoDriveByAutoAiming(CEntity* driver, CVehicle* vehicle,
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cda88);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (exact match)
+void CWeapon_Reload(CWeapon* weap) {
+    s32 total = weap->m_nAmmoTotal;
+    if (total != 0) {
+        s32 clipSize = GetWeaponInfoForType(weap->m_eWeaponType)->m_nAmountofAmmunition;
+        if (total < clipSize) {
+            weap->m_nAmmoInClip = weap->m_nAmmoTotal;
+        } else {
+            weap->m_nAmmoInClip = GetWeaponInfoForType(weap->m_eWeaponType)->m_nAmountofAmmunition;
+        }
+    }
+}
+#else
 void FUN_002cdfb0(CWeapon* weap) {
     s32 total = weap->m_nAmmoTotal;
     if (total != 0) {
@@ -3925,6 +3953,7 @@ void FUN_002cdfb0(CWeapon* weap) {
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -4179,6 +4208,21 @@ s32 FUN_002ceb08(CWeapon* weap) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (exact match)
+CPed* CVehicle_FindPlayerOccupant(CVehicle* vehicle) {
+    if (vehicle->m_pDriver != NULL && FUN_0020c310(vehicle->m_pDriver) != 0) {
+        return vehicle->m_pDriver;
+    }
+    for (s32 i = 0; i < vehicle->m_nMaxPassengers; i++) {
+        CPed* passenger = static_cast<CPed*>(FUN_003f3968(vehicle, i));
+        if (passenger != NULL && FUN_0020c310(passenger) != 0) {
+            return passenger;
+        }
+    }
+    return NULL;
+}
+#else
 void* FUN_002ceb30(void* veh) {
     u8* v = (u8*)veh;
     if (*(void**)(v + 0x384) != NULL && FUN_0020c310(*(void**)(v + 0x384)) != 0) {
@@ -4191,12 +4235,13 @@ void* FUN_002ceb30(void* veh) {
     }
     return NULL;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) {
     CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
-    CPed* playerPed = static_cast<CPed*>(FUN_002ceb30(vehicle));
+    CPed* playerPed = CVehicle_FindPlayerOccupant(vehicle);
     if (playerPed != NULL) {
         CPlayerInfo* playerInfo = FUN_00237fb0(playerPed);
         if (playerInfo != NULL && playerInfo->m_bDriveByAllowed == 0) {
@@ -4291,7 +4336,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cebe0);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
     s32 canFire = 1;
-    CPed* playerPed = static_cast<CPed*>(FUN_002ceb30(vehicle));
+    CPed* playerPed = CVehicle_FindPlayerOccupant(vehicle);
     if (playerPed != NULL) {
         CPlayerInfo* playerInfo = FUN_00237fb0(playerPed);
         if (playerInfo != NULL && playerInfo->m_bDriveByAllowed == 0) {
