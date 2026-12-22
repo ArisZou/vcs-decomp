@@ -592,7 +592,7 @@ public:
             u64 m_nPedFlagsPad3 : 1;
             u64 bTryingToReachDryLand : 1;       // 0x1D0 bit 4 (0x10)
             u64 bCollidedWithMyVehicle : 1;       // 0x1D0 bit 5
-            u64 m_nPedFlagsPad6 : 1;              // 0x1D0 bit 6
+            u64 bRichFromMugging : 1;             // 0x1D0 bit 6
             u64 bChrisCriminal : 1;              // 0x1D0 bit 7 (0x80)
             u64 bShakeFist : 1;                  // 0x1D0 bit 8 (0x100)
             u64 m_nPedFlagsPad9 : 1;

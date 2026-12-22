@@ -984,11 +984,17 @@ extern "C" {
     void FUN_0021fb18(u64 _a0 = 0, u64 _a1 = 0);
     void InitSplashSprite(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021fb18");
     void FUN_0021fb38(u64 param_1 = 0, s32 param_2 = 0);
+    void CPed_ReactToPointGun(CPed* ped = 0, CPed* pedWithGun = 0) __asm__("FUN_0021fb38");
     void FUN_002200c0(u64 param_1 = 0, u64 param_2 = 0);
+    void CPed_ReactToAttackAsPlayer(CPed* ped = 0, CEntity* attacker = 0) __asm__("FUN_002200c0");
     void FUN_002201a0(s32 param_1 = 0, s32 param_2 = 0);
+    void CPed_ReactToAttack(CPed* ped = 0, CEntity* attacker = 0) __asm__("FUN_002201a0");
     void FUN_002206a0(s64 param_1 = 0, s64 param_2 = 0);
+    void ResetFileMgrStateCallback(s64 enabled = 0, s64 eventId = 0) __asm__("FUN_002206a0");
     void FUN_002206d0(u64 _a0 = 0, u64 _a1 = 0);
-    void CFileMgr_OpenFile(u64 _a0 = 0, u64 _a1 = 0) __asm__("FUN_002206f0");
+    void InitFileMgrState(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_002206d0");
+    void FUN_002206f0(u64 _a0 = 0, u64 _a1 = 0);
+    s32 CFileMgr_OpenFile(const char* path = 0) __asm__("FUN_002206f0");
     void FUN_00220710(s32 _a0 = 0, u64 _a1 = 0);
     void FUN_00220730(s32 _a0 = 0, s32 _a1 = 0, s32 _a2 = 0);
     void FUN_00220750(s32 _a0 = 0, u64 _a1 = 0);
@@ -6308,458 +6314,323 @@ void FUN_0021fb18(u64 _a0, u64 _a1)
 #endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_0021fb38(u64 param_1, s32 param_2)
+void CPed_ReactToPointGun(CPed* ped, CPed* pedWithGun)
 {
-  u16 uVar1;
-  u8 bVar2;
-  u32 uVar3;
-  s32 iVar4;
-  u32 uVar5;
-  s64 lVar6;
-  s32 iVar7;
-  bool bVar8;
-  s32 iVar9;
-  f32 fVar10;
-  f32 fVar11;
-  f32 fVar12;
-  f32 fVar13;
-  u32 uVar14;
-  f32 fStack_70;
-  f32 fStack_6c;
-  f32 fStack_68;
-  u32 uStack_64;
-  s32 iStack_60;
-  s32 aiStack_5c [3];
-  
-  iVar9 = (s32)param_1;
-  fVar10 = *(f32 *)(iVar9 + 0x30) - *(f32 *)(param_2 + 0x30);
-  fVar12 = *(f32 *)(iVar9 + 0x34) - *(f32 *)(param_2 + 0x34);
-  lVar6 = IsPedPlayer();
-  if (lVar6 != 0) {
-    return;
-  }
-  lVar6 = IsPedInControl(param_1);
-  if (lVar6 == 0) {
-    return;
-  }
-  if (*(s32 *)(iVar9 + 0x8f4) == 2) {
-    if ((*(u64 *)(iVar9 + 0x1d0) & 0x20000000000ULL) == 0) {
-      return;
-    }
-    iVar4 = *(s32 *)(iVar9 + 0x2a4);
-  }
-  else {
-    iVar4 = *(s32 *)(iVar9 + 0x2a4);
-  }
-  if (iVar4 == param_2) {
-    return;
-  }
-  if (*(s32 *)(iVar9 + 0x8cc) == 0x11) {
-    return;
-  }
-  if (*(s32 *)(iVar9 + 0x8cc) == 0x12) {
-    return;
-  }
-  if (225.0f < fVar10 * fVar10 + fVar12 * fVar12) {
-    return;
-  }
-  bVar8 = false;
-  if ((*(s32 *)(iVar9 + 0x550) == 0xd) || (*(s32 *)(iVar9 + 0x550) == 0xf)) {
-    bVar8 = true;
-  }
-  if (bVar8) {
-    iVar4 = FindPlayerPed();
-    if (param_2 == iVar4) {
-      return;
-    }
-    iVar4 = *(s32 *)(iVar9 + 0x2a4);
-  }
-  else {
-    iVar4 = *(s32 *)(iVar9 + 0x2a4);
-  }
-  if (iVar4 == 0) {
-    iVar4 = *(s32 *)(iVar9 + 0x554);
-  }
-  else {
-    iVar4 = FindPlayerPed();
-    if (iVar4 == *(s32 *)(iVar9 + 0x2a4)) {
-      return;
-    }
-    FUN_00181ed8(param_1);
-    iVar4 = *(s32 *)(iVar9 + 0x554);
-  }
-  if ((*(u16 *)(iVar4 + 0x14) & 0x80) != 0) {
-    iVar4 = *(s32 *)(iVar9 + 0x8c4);
-    if (iVar4 == 0x10) {
-      lVar6 = CWeapon_IsTypeMelee(iVar9 + *(char *)(iVar9 + 0x789) * 0x1c + 0x574);
-      if (lVar6 == 0) goto LAB_0021fd38;
-      iVar4 = *(s32 *)(iVar9 + 0x8c4);
-    }
-    if (iVar4 != 9) {
-      if (iVar4 != 0x16) {
-        uVar3 = GetRandomNumber();
-        lVar6 = FUN_00443bc8(uVar3,3000);
-        iStack_60 = (s32)((u64)(lVar6 << 1) >> 0x20) + 3000;
-        CPed_SetWaitState(param_1,0x12,&iStack_60,0,0);
-        FUN_00214a90(param_1,0x76,0x5dc);
-        *(s32 *)(iVar9 + 0x6b4) = param_2;
-        CEntity_RegisterReference(param_2,iVar9 + 0x6b4);
-        SetMoveState(param_1,0);
+    f32 dx = ped->m_matrix.pos.x - pedWithGun->m_matrix.pos.x;
+    f32 dy = ped->m_matrix.pos.y - pedWithGun->m_matrix.pos.y;
+
+    if (ped->IsPlayer()) {
         return;
-      }
-      iVar4 = *(s32 *)(iVar9 + 0x550);
-      goto LAB_0021fd3c;
     }
-  }
-LAB_0021fd38:
-  iVar4 = *(s32 *)(iVar9 + 0x550);
-LAB_0021fd3c:
-  if (iVar4 != *(s32 *)(param_2 + 0x550)) {
-    lVar6 = FUN_0020c320(param_1);
-    if (((lVar6 != 0) || (iVar4 = *(s32 *)(iVar9 + 0x550), iVar4 == 0x10)) || (iVar4 == 0x11)) {
-      FUN_00307550(param_1,param_2);
-      iVar4 = *(s32 *)(iVar9 + 0x550);
+    if (!ped->IsPedInControl()) {
+        return;
     }
-    if (iVar4 == 6) {
-      lVar6 = IsPedPlayer(param_2);
-      if (lVar6 == 0) {
-        iVar4 = *(s32 *)(iVar9 + 0x550);
-      }
-      else {
-        FUN_003aac80(param_2 + 0x900,2);
-        if ((*(u64 *)(iVar9 + 0x1c8) & 0x120000000000ULL) != 0) {
-          uVar3 = GetRandomNumber();
-          lVar6 = FUN_00443bc8(uVar3,2000);
-          FUN_0030a150(param_1,(s32)((u64)(lVar6 << 1) >> 0x20) + 1000,0);
-          return;
+    if (ped->CharCreatedBy == CPed::MISSION_CHAR && !ped->bCrouchWhenScared) {
+        return;
+    }
+    if (ped->m_leader == pedWithGun) {
+        return;
+    }
+    if (ped->m_nWaitState == 0x11 || ped->m_nWaitState == 0x12) {
+        return;
+    }
+    if (dx * dx + dy * dy > 225.0f) {
+        return;
+    }
+
+    if ((ped->m_nPedType == PEDTYPE_GANG7 || ped->m_nPedType == PEDTYPE_GANG9) &&
+        pedWithGun == reinterpret_cast<CPed*>(FindPlayerPed())) {
+        return;
+    }
+    if (ped->m_leader != NULL) {
+        if (reinterpret_cast<CPed*>(FindPlayerPed()) == ped->m_leader) {
+            return;
         }
-        iVar4 = *(s32 *)(iVar9 + 0x550);
-      }
-      if (iVar4 == 6) {
+        ped->ClearLeader();
+    }
+
+    if ((ped->m_pedStats->m_nPedStatsFlags & 0x80) != 0 &&
+        (ped->m_nPedState != 0x10 || ped->GetWeapon()->IsTypeMelee()) &&
+        ped->m_nPedState != CPed::PED_FLEE_ENTITY &&
+        ped->m_nPedState != 0x16) {
+        s32 waitTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 3000) << 1) >> 32) + 3000;
+        ped->SetWaitState(0x12, &waitTime, 0, 0);
+        ped->SetDelayedSound(0x76, 0x5dc);
+        ped->m_pLookTarget = pedWithGun;
+        CEntity_RegisterReference(pedWithGun, &ped->m_pLookTarget);
+        ped->SetMoveState(CPed::PEDMOVE_NONE);
         return;
-      }
-      iVar4 = *(s32 *)(iVar9 + 0x8c4);
     }
-    else {
-      iVar4 = *(s32 *)(iVar9 + 0x8c4);
-    }
-    if (iVar4 == 0x10) {
-      lVar6 = CWeapon_IsTypeMelee(iVar9 + *(char *)(iVar9 + 0x789) * 0x1c + 0x574);
-      if (lVar6 == 0) {
-        return;
-      }
-      iVar4 = *(s32 *)(iVar9 + 0x8c4);
-    }
-    else {
-      iVar4 = *(s32 *)(iVar9 + 0x8c4);
-    }
-    if (iVar4 == 9) {
-      lVar6 = IsPedPlayer(param_2);
-      if (lVar6 == 0) {
-        return;
-      }
-      iVar4 = (s32)GetPedFleeFrom((TaskPed*)param_1);
-      if (iVar4 == param_2) {
-        return;
-      }
-      iVar4 = *(s32 *)(iVar9 + 0x8c4);
-    }
-    else {
-      iVar4 = *(s32 *)(iVar9 + 0x8c4);
-    }
-    if ((iVar4 != 0x16) && (*(s32 *)(iVar9 + 0x8a4) != 8)) {
-      uVar3 = GetRandomNumber();
-      lVar6 = FUN_00443bc8(uVar3,3000);
-      iStack_60 = (s32)((u64)(lVar6 << 1) >> 0x20) + 3000;
-      CPed_SetWaitState(param_1,0x11,&iStack_60,0,0);
-      CPed_Say(param_1,0x76);
-      *(s32 *)(iVar9 + 0x6b4) = param_2;
-      CEntity_RegisterReference(param_2,iVar9 + 0x6b4);
-      SetMoveState(param_1,0);
-      if (*(s32 *)(iVar9 + 0x8c4) == 9) {
-        SetPedSecondaryTargetEntity((TaskPed*)param_1, (TaskMatrixEntity*)param_2);
-      }
-      iVar4 = FindPlayerPed();
-      if ((iVar4 == param_2) && ((*(u64 *)(iVar9 + 0x1d0) & 0x40) != 0)) {
-        uVar3 = GetRandomNumber();
-        lVar6 = FUN_00443bc8(uVar3,200);
-        iVar4 = (s32)((u64)(lVar6 << 1) >> 0x20) + 100;
-        iVar7 = iVar4 / 0x28 + 1;
-        iVar4 = iVar4 / iVar7;
-        if (0 < iVar7) {
-          fVar10 = 0.024543693f;
-          uVar3 = *(u32 *)(iVar9 + 0x3c);
-          while( true ) {
-            uVar14 = *(u32 *)(iVar9 + 0x38);
-            fVar11 = *(f32 *)(iVar9 + 0x34);
-            fVar12 = *(f32 *)(iVar9 + 0x30);
-            bVar2 = GetRandomNumber();
-            fVar13 = (f32)GameSin((f32)bVar2 * fVar10);
-            fVar12 = fVar12 + fVar13 * 1.5f;
-            bVar2 = GetRandomNumber();
-            fVar13 = (f32)GameCos((f32)bVar2 * fVar10);
-            fVar11 = fVar11 + fVar13 * 1.5f;
-            fVar13 = (f32)CWorld_FindGroundZFor3DCoord(fVar12,fVar11,uVar14,aiStack_5c);
-            if (aiStack_5c[0] != 0) {
-              uVar1 = *(u16 *)(D_0048A040 + 0x50);
-              fStack_70 = fVar12;
-              fStack_6c = fVar11;
-              fStack_68 = fVar13 + 0.5f;
-              uStack_64 = uVar3;
-              uVar5 = GetRandomNumber();
-              FUN_001ddb38(&fStack_70,uVar1,8,iVar4 + (uVar5 & 7),0,0,0);
+
+    if (ped->m_nPedType != pedWithGun->m_nPedType) {
+        if (ped->IsGangMember() || ped->m_nPedType == PEDTYPE_EMERGENCY ||
+            ped->m_nPedType == PEDTYPE_FIREMAN) {
+            FUN_00307550(ped, pedWithGun);
+        }
+
+        if (ped->m_nPedType == PEDTYPE_COP) {
+            if (pedWithGun->IsPlayer()) {
+                FUN_003aac80(pedWithGun->GetWanted(), 2);
+                if (ped->bKindaStayInSamePlace || ped->bCrouchWhenShooting) {
+                    s32 duckTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 2000) << 1) >> 32) + 1000;
+                    FUN_0030a150(ped, duckTime, 0);
+                    return;
+                }
             }
-            iVar7 = iVar7 + -1;
-            if (iVar7 == 0) break;
-            uVar3 = *(u32 *)(iVar9 + 0x3c);
-          }
+            return;
         }
-        *(u64 *)(iVar9 + 0x1d0) = *(u64 *)(iVar9 + 0x1d0) & 0xffffffffffffffbfULL;
-      }
+
+        if (ped->m_nPedState == 0x10 && !ped->GetWeapon()->IsTypeMelee()) {
+            return;
+        }
+        if (ped->m_nPedState == CPed::PED_FLEE_ENTITY) {
+            if (!pedWithGun->IsPlayer()) {
+                return;
+            }
+            if (GetPedFleeFrom(reinterpret_cast<TaskPed*>(ped)) ==
+                reinterpret_cast<TaskMatrixEntity*>(pedWithGun)) {
+                return;
+            }
+        }
+        if (ped->m_nPedState != 0x16 && ped->m_objective != 8) {
+            s32 waitTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 3000) << 1) >> 32) + 3000;
+            ped->SetWaitState(0x11, &waitTime, 0, 0);
+            ped->Say(0x76);
+            ped->m_pLookTarget = pedWithGun;
+            CEntity_RegisterReference(pedWithGun, &ped->m_pLookTarget);
+            ped->SetMoveState(CPed::PEDMOVE_NONE);
+            if (ped->m_nPedState == CPed::PED_FLEE_ENTITY) {
+                SetPedSecondaryTargetEntity(reinterpret_cast<TaskPed*>(ped),
+                                            reinterpret_cast<TaskMatrixEntity*>(pedWithGun));
+            }
+
+            if (reinterpret_cast<CPed*>(FindPlayerPed()) == pedWithGun && ped->bRichFromMugging) {
+                s32 money = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 200) << 1) >> 32) + 100;
+                s32 pickupCount = money / 0x28 + 1;
+                s32 moneyPerPickup = money / pickupCount;
+                for (s32 i = 0; i < pickupCount; i++) {
+                    u8 angle = (u8)GetRandomNumber();
+                    f32 pickupX =
+                        ped->m_matrix.pos.x + GameSin((f32)angle * 0.024543693f) * 1.5f;
+                    angle = (u8)GetRandomNumber();
+                    f32 pickupY =
+                        ped->m_matrix.pos.y + GameCos((f32)angle * 0.024543693f) * 1.5f;
+                    s32 found = 0;
+                    f32 groundZ = CWorld_FindGroundZFor3DCoord(
+                        pickupX, pickupY, ped->m_matrix.pos.z, &found);
+                    if (found != 0) {
+                        u16 pickupModel = *reinterpret_cast<u16*>(D_0048A040 + 0x50);
+                        s32 amount = moneyPerPickup + ((s32)GetRandomNumber() & 7);
+                        CVectorPad pickupPos;
+                        pickupPos.x = pickupX;
+                        pickupPos.y = pickupY;
+                        pickupPos.z = groundZ + 0.5f;
+                        pickupPos.pad = ped->m_matrix.pos.z;
+                        FUN_001ddb38(&pickupPos, pickupModel, 8, amount, 0, 0, 0);
+                    }
+                }
+                ped->bRichFromMugging = false;
+            }
+        }
     }
-  }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021fb38);
 #endif
 #ifdef NON_MATCHING
-void FUN_002200c0(u64 param_1, u64 param_2)
+void CPed_ReactToAttackAsPlayer(CPed* ped, CEntity* attacker)
 {
-  s32 iVar1;
-  bool bVar2;
-  s64 lVar3;
-  
-  iVar1 = *(s32 *)((s32)param_1 + 0x550);
-  bVar2 = false;
-  if ((iVar1 == 0xd) || (iVar1 == 0xf)) {
-    bVar2 = true;
-  }
-  if ((((!bVar2) || ((*(u64 *)((s32)param_2 + 0x48) & 0xe) != 6)) ||
-      (lVar3 = IsPedPlayer(param_2), lVar3 == 0)) &&
-     ((lVar3 = IsPedPlayer(param_1), lVar3 != 0 && ((*(u64 *)((s32)param_2 + 0x48) & 0xe) == 6)))
-     ) {
-    FUN_0030a520(param_1,param_2);
-    CPed_SetLookFlag(param_1,param_2,1,0,0);
-    FUN_00203a70(param_1,700);
-  }
-  return;
+    bool isGangException =
+        (ped->m_nPedType == PEDTYPE_GANG7 || ped->m_nPedType == PEDTYPE_GANG9);
+    if ((!isGangException || !attacker->IsPed() ||
+         !static_cast<CPed*>(attacker)->IsPlayer()) &&
+        ped->IsPlayer() && attacker->IsPed()) {
+        FUN_0030a520(ped, attacker);
+        ped->SetLookFlag(attacker, 1, 0, 0);
+        ped->SetLookTimer(700);
+    }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002200c0);
 #endif
 #ifdef NON_MATCHING
-void FUN_002201a0(s32 param_1, s32 param_2)
+void CPed_ReactToAttack(CPed* ped, CEntity* attacker)
 {
-  char cVar1;
-  s32 iVar2;
-  u32 uVar3;
-  s64 lVar4;
-  u64 uVar5;
-  s32 iVar6;
-  s32 iVar7;
-  s64 unaff_s4 = 0;
-  
-  iVar7 = 0;
-  if ((*(u64 *)(param_2 + 0x48) & 0xe) == 6) {
-    iVar7 = param_2;
-  }
-  if (*(s32 *)(param_1 + 0x8f4) == 1) {
-    if (*(s32 *)(param_1 + 0x8a4) == 8) {
-      if (iVar7 == 0) {
-        iVar2 = *(s32 *)(param_1 + 0x8c4);
-      }
-      else {
-        if (*(s32 *)(param_1 + 0x8a0) == iVar7) {
-          FUN_003bb3d8(param_1,0);
-          FUN_003bb3d8(param_1,20000);
-          goto LAB_00220220;
+    CPed* attackerPed = attacker->IsPed() ? static_cast<CPed*>(attacker) : NULL;
+
+    if (ped->CharCreatedBy == CPed::RANDOM_CHAR) {
+        if (ped->m_objective == 8 && attackerPed != NULL &&
+            ped->m_pedInObjective == attackerPed) {
+            ped->SetObjectiveTimer(0);
+            ped->SetObjectiveTimer(20000);
         }
-        iVar2 = *(s32 *)(param_1 + 0x8c4);
-      }
     }
-    else {
-      iVar2 = *(s32 *)(param_1 + 0x8c4);
-    }
-  }
-  else {
-LAB_00220220:
-    iVar2 = *(s32 *)(param_1 + 0x8c4);
-  }
-  if (iVar2 == 0x11) {
-    return;
-  }
-  lVar4 = IsPedPlayer(param_1);
-  if (lVar4 != 0) {
-    return;
-  }
-  if (((*(s32 *)(param_1 + 0x8c4) == 0x37) && (lVar4 = IsPedInVehicle((TaskPed*)param_1), lVar4 != 0)) &&
-     (iVar2 = *(s32 *)(param_1 + 0x480), iVar2 != 0)) {
-    iVar6 = *(s32 *)(iVar2 + 900);
-    if (iVar6 == param_1) {
-      cVar1 = *(char *)(iVar2 + 0x264);
-LAB_0022029c:
-      if (cVar1 != '\x01') {
+
+    if (ped->m_nPedState == CPed::PED_FIGHT) {
         return;
-      }
-      uVar5 = (*(s64 *)(iVar2 + 0x48) << 0x1c) >> 0x20 & 0x1f;
-      if ((uVar5 != 2) && (uVar5 != 3)) {
+    }
+    if (ped->IsPlayer()) {
         return;
-      }
-      if (*(char *)(iVar2 + 0x215) == '\x01') {
-        CCarCtrl_SwitchVehicleToRealPhysics();
-        *(u8 *)(*(s32 *)(param_1 + 0x480) + 0x214) = 2;
-        *(char *)(*(s32 *)(param_1 + 0x480) + 0x217) =
-             (char)(s32)(*(f32 *)(*(s32 *)(*(s32 *)(param_1 + 0x480) + 0x160) + 0x54) * 60.0f);
-        *(u64 *)(*(s32 *)(param_1 + 0x480) + 0x48) =
-             *(u64 *)(*(s32 *)(param_1 + 0x480) + 0x48) & 0xfffffffffffffe0fULL | 0x30;
+    }
+
+    if (ped->m_nPedState == CPed::PED_DRIVING && ped->IsPedInVehicle() &&
+        ped->m_pMyVehicle != NULL) {
+        CVehicle* vehicle = ped->m_pMyVehicle;
+        CPed* driver = vehicle->m_pDriver;
+        if (driver == ped ||
+            (driver != NULL && driver->m_nPedState == CPed::PED_DRIVING &&
+             driver->m_objective != 0x26)) {
+            if (vehicle->m_nVehicleCreatedBy != RANDOM_VEHICLE) {
+                return;
+            }
+            if (vehicle->m_nEntityStatus != STATUS_SIMPLE &&
+                vehicle->m_nEntityStatus != STATUS_PHYSICS) {
+                return;
+            }
+            if (vehicle->AutoPilot.m_nCarMission != MISSION_CRUISE) {
+                return;
+            }
+            CCarCtrl_SwitchVehicleToRealPhysics(vehicle);
+            vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+            vehicle->AutoPilot.m_nCruiseSpeed =
+                (s8)(s32)(reinterpret_cast<tHandlingData*>(vehicle->m_pHandlingData)
+                              ->m_fMaxCruiseVelocity * 60.0f);
+            vehicle->m_nEntityStatus = STATUS_PHYSICS;
+            return;
+        }
+    }
+
+    if (!ped->IsPedInControl() && ped->m_nPedState != CPed::PED_DRIVING) {
         return;
-      }
-      return;
     }
-    if (((iVar6 != 0) && (*(s32 *)(iVar6 + 0x8c4) == 0x37)) && (*(s32 *)(iVar6 + 0x8a4) != 0x26)) {
-      cVar1 = *(char *)(iVar2 + 0x264);
-      goto LAB_0022029c;
+    if (ped->CharCreatedBy == CPed::MISSION_CHAR && !ped->bRespondsToThreats) {
+        return;
     }
-  }
-  lVar4 = IsPedInControl(param_1);
-  if (lVar4 == 0) {
-    if (*(s32 *)(param_1 + 0x8c4) != 0x37) {
-      return;
+    if (ped->m_leader == attacker) {
+        return;
     }
-    iVar2 = *(s32 *)(param_1 + 0x8f4);
-  }
-  else {
-    iVar2 = *(s32 *)(param_1 + 0x8f4);
-  }
-  if (iVar2 == 2) {
-    if ((*(u64 *)(param_1 + 0x1c8) & 0x40000) == 0) {
-      return;
+    if (ped->m_leader != NULL &&
+        reinterpret_cast<CPed*>(FindPlayerPed()) == ped->m_leader) {
+        return;
     }
-    iVar2 = *(s32 *)(param_1 + 0x2a4);
-  }
-  else {
-    iVar2 = *(s32 *)(param_1 + 0x2a4);
-  }
-  if (iVar2 == param_2) {
-    return;
-  }
-  if ((iVar2 != 0) && (iVar2 = FindPlayerPed(), iVar2 == *(s32 *)(param_1 + 0x2a4))) {
-    return;
-  }
-  if (iVar7 == 0) {
-    return;
-  }
-  if ((*(u64 *)(param_1 + 0x1c8) & 0x80000000000ULL) == 0) {
-    if ((*(u64 *)(param_1 + 0x1c8) & 0x120000000000ULL) != 0) {
-      uVar3 = GetRandomNumber();
-      lVar4 = FUN_00443bc8(uVar3,2000);
-      FUN_0030a150(param_1,(s32)((u64)(lVar4 << 1) >> 0x20) + 1000,0);
-      return;
+    if (attackerPed == NULL) {
+        return;
     }
-    iVar2 = *(s32 *)(param_1 + 0x8cc);
-  }
-  else {
-    lVar4 = CWeapon_IsTypeMelee(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574);
-    if (lVar4 == 0) {
-      *(u32 *)(param_1 + 0x6e4) = m_snTimeInMilliseconds;
-      return;
+
+    if (ped->bNotAllowedToDuck) {
+        if (!attackerPed->GetWeapon()->IsTypeMelee()) {
+            ped->m_duckAndCoverTimer = m_snTimeInMilliseconds;
+            return;
+        }
+    } else if (ped->bKindaStayInSamePlace || ped->bCrouchWhenShooting) {
+        s32 duckTime = (s32)((u64)(FUN_00443bc8(GetRandomNumber(), 2000) << 1) >> 32) + 1000;
+        FUN_0030a150(ped, duckTime, 0);
+        return;
     }
-    iVar2 = *(s32 *)(param_1 + 0x8cc);
-  }
-  if (iVar2 == 0x1f) {
-    FUN_0020eb78(param_1);
-    goto LAB_002205e8;
-  }
-  if ((s64)(100 - *(char *)(*(s32 *)(iVar7 + 0x554) + 0x17)) <
-      (s64)*(char *)(*(s32 *)(param_1 + 0x554) + 0x16)) {
-    SetPedObjective(param_1,10,param_2);
-    SetMoveState(param_1,4);
-    lVar4 = CWeapon_IsTypeMelee(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574);
-    if (lVar4 == 0) {
-      return;
+
+    if (ped->m_nWaitState == 0x1f) {
+        ped->ClearWaitState();
+    } else {
+        if ((s32)(100 - attackerPed->m_pedStats->m_temper) <
+            (s32)ped->m_pedStats->m_fear) {
+            SetPedObjective(ped, 10, attacker);
+            ped->SetMoveState(CPed::PEDMOVE_RUN);
+            if (!attackerPed->GetWeapon()->IsTypeMelee()) {
+                return;
+            }
+            ped->Say(0x8e);
+            return;
+        }
+        if (ped->m_pedStats == attackerPed->m_pedStats) {
+            return;
+        }
+
+        bool shouldFlee = true;
+        if ((attackerPed->m_nField79C &
+             (1U << ((u32)(ped->m_nPedType - 7) & 0x1f))) == 0 &&
+            CanPedEngageTarget(reinterpret_cast<TaskPed*>(ped),
+                               reinterpret_cast<TaskPed*>(attackerPed)) != 0) {
+            shouldFlee = false;
+        }
+        if (shouldFlee) {
+            SetPedObjective(ped, 10, attacker);
+            ped->SetMoveState(CPed::PEDMOVE_RUN);
+            return;
+        }
+
+        if (ped->IsGangMember() || ped->m_nPedType == PEDTYPE_EMERGENCY ||
+            ped->m_nPedType == PEDTYPE_FIREMAN) {
+            FUN_00307550(ped, attacker);
+        }
+
+        s32 count = 0;
+        s32 pedType = ped->m_nPedType;
+        if (pedType == PEDTYPE_COP || (pedType >= 0xA && pedType < 0xC)) {
+            count = 1;
+        }
+        if (attacker->IsPed()) {
+            s32 attackerType = attackerPed->m_nPedType;
+            if (attackerType == PEDTYPE_COP ||
+                (attackerType >= 0xA && attackerType < 0xC)) {
+                count++;
+            }
+        }
+
+        if (count == 2 ||
+            (!attackerPed->GetWeapon()->IsTypeMelee() &&
+             ped->GetWeapon()->IsTypeMelee())) {
+            ped->SetMoveState(CPed::PEDMOVE_RUN);
+            SetPedObjective(ped, 10, attacker);
+            return;
+        }
     }
-    CPed_Say(param_1,0x8e);
-    return;
-  }
-  if (*(s32 *)(param_1 + 0x554) == *(s32 *)(param_2 + 0x554)) {
-    return;
-  }
-  if ((((s32)(u32)*(u16 *)(iVar7 + 0x79c) >> (*(s32 *)(param_1 + 0x550) - 7U & 0x1f) & 1U) == 0)
-     && (lVar4 = CanPedEngageTarget((TaskPed*)param_1, (TaskPed*)iVar7), lVar4 != 0)) {
-    unaff_s4 = 0;
-  }
-  if (unaff_s4 != 0) {
-    SetPedObjective(param_1,10,param_2);
-    SetMoveState(param_1,4);
-    return;
-  }
-  lVar4 = FUN_0020c320(param_1);
-  if (((lVar4 != 0) || (iVar2 = *(s32 *)(param_1 + 0x550), iVar2 == 0x10)) || (iVar2 == 0x11)) {
-    FUN_00307550(param_1,param_2);
-    iVar2 = *(s32 *)(param_1 + 0x550);
-  }
-  iVar6 = 0;
-  if (iVar2 == 6) {
-LAB_00220554:
-    iVar6 = 1;
-LAB_00220558:
-    uVar5 = *(u64 *)(param_2 + 0x48);
-  }
-  else if (iVar2 < 6) {
-    uVar5 = *(u64 *)(param_2 + 0x48);
-  }
-  else {
-    if (0xb < iVar2) goto LAB_00220558;
-    if (9 < iVar2) goto LAB_00220554;
-    uVar5 = *(u64 *)(param_2 + 0x48);
-  }
-  if ((uVar5 & 0xe) == 6) {
-    iVar2 = *(s32 *)(param_2 + 0x550);
-    if ((iVar2 == 6) || (((5 < iVar2 && (iVar2 < 0xc)) && (9 < iVar2)))) {
-      iVar6 = iVar6 + 1;
-    }
-  }
-  if ((iVar6 == 2) ||
-     ((lVar4 = CWeapon_IsTypeMelee(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574), lVar4 == 0 &&
-      (lVar4 = CWeapon_IsTypeMelee(param_1 + *(char *)(param_1 + 0x789) * 0x1c + 0x574), lVar4 != 0)))) {
-    SetPedObjective(param_1,10,param_2);
-    SetMoveState(param_1,4);
-    return;
-  }
-LAB_002205e8:
-  SetPedObjective(param_1,8,param_2);
-  FUN_003bb3d8(param_1,20000);
-  return;
+
+    SetPedObjective(ped, 8, attacker);
+    ped->SetObjectiveTimer(20000);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002201a0);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00220668);
 #endif
 #ifdef NON_MATCHING
-void FUN_002206a0(s64 param_1, s64 param_2)
+void ResetFileMgrStateCallback(s64 enabled, s64 eventId)
 {
-  if ((param_2 == 0xffff) && (param_1 != 0)) {
-    D_004FF880 = 0;
-    D_004FF88C = 0;
-    D_004FF884 = 0;
-  }
-  return;
+    if (eventId == 0xffff && enabled != 0) {
+        D_004FF880 = 0;
+        D_004FF884 = 0;
+        D_004FF88C = 0;
+    }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002206a0);
 #endif
+#ifdef NON_MATCHING
+void InitFileMgrState(u64 unused0, u64 unused1)
+{
+    (void)unused0;
+    (void)unused1;
+    ResetFileMgrStateCallback(1, 0xffff);
+}
+#else
 void FUN_002206d0(u64 _a0, u64 _a1)
 {
   FUN_002206a0(1,0xffff);
   return;
 }
+#endif
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+s32 CFileMgr_OpenFile(const char* path)
+{
+    return FUN_00220c68(reinterpret_cast<u64>(path));
+}
+#else
 extern "C" void FUN_002206f0(u64 _a0, u64 _a1)
 {
   FUN_00220c68(_a0);
   return;
 }
+#endif
 void FUN_00220710(s32 _a0, u64 _a1)
 {
   FUN_00220dc0(_a0);
