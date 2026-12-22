@@ -296,6 +296,19 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CPed_RemoveWeaponModel": ("FUN_001ffc90", []),
     "CDamageManager_SetDoorStatus": ("FUN_003f47b0", []),
     "OnEnterCarTaskComplete": ("FUN_002fd838", []),
+    # --- Batch 16 ---
+    "RpAnimBlendClumpGetFirstAssociation": ("FUN_00178828", []),
+    "RpAnimBlendGetNextAssociation": ("FUN_00178868", []),
+    "cDMAudio_ChangeMusicMode": ("FUN_002fa908", []),
+    "CFileMgr_OpenFile": ("FUN_002206f0", []),
+    "CRect_Ctor": ("FUN_002bf1a8", []),
+    "CCarCtrl_SwitchVehicleToRealPhysics": ("FUN_0043b558", []),
+    "CPed_SetLastPedState": ("FUN_002190c0", []),
+    "CPed_GetSeekTarget": ("FUN_00218990", []),
+    "CPed_GetPositionToOpenCarDoor": ("FUN_00303800", []),
+    "CSprite2d_Draw": ("FUN_003dff20", []),
+    "aCoronaSpriteNames": ("D_00487780", []),
+    "CCoronas_aCoronas": ("D_00512560", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
