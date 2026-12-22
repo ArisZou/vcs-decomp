@@ -1168,9 +1168,16 @@ void FrontendActionTable_SetupDefaults(int enabled, int id) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cd8d0);
 #endif
 
+void FrontendActionTable_InitAll() __asm__("FUN_003cd950");
+#ifdef NON_MATCHING
+void FrontendActionTable_InitAll() {
+    FUN_003cd8d0(1, 0xFFFF);
+}
+#else
 void FUN_003cd950() {
     FUN_003cd8d0(1, 0xFFFF);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", func_003CD970);
 
@@ -1398,6 +1405,21 @@ void FrontendPage_Draw(FrontendPage* page) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cdf20);
 #endif
 
+void FrontendPage_ProcessInput(FrontendPage* page) __asm__("FUN_003cdff8");
+#ifdef NON_MATCHING
+void FrontendPage_ProcessInput(FrontendPage* page) {
+    typedef void (*HandleInputFn)(CFrontendWidget*, s32);
+    s32 direction;
+    if (FUN_003b5758(FUN_00471400(), &direction) == 0) {
+        page->m_nUnk18 = 0;
+    } else if (page->m_nUnk18 == 0) {
+        page->m_nUnk18 = 1;
+        FUN_003cf570((CMenuWidget*)page, direction);
+        CFrontendWidget* focused = page->m_pFocusedItem;
+        ((HandleInputFn)focused->m_vtable[0x3C / 4])(focused, direction);
+    }
+}
+#else
 void FUN_003cdff8(u8* self) {
     s32 val;
     if (FUN_003b5758(FUN_00471400(), &val) == 0) {
@@ -1409,6 +1431,7 @@ void FUN_003cdff8(u8* self) {
         ((void (*)(void*, s32))(*(void***)(obj + 0x28))[0x3C / 4])(obj, val);
     }
 }
+#endif
 __asm__(".balign 8\n");
 
 CFrontendWidget* FrontendPage_FindWidget(FrontendPage* page, const FXString* key)
@@ -1472,6 +1495,24 @@ CFrontendWidget* FrontendPage_FindWidget(FrontendPage* page, const FXString* key
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce150);
 #endif
 
+s32 FrontendPage_SetFocusedWidget(FrontendPage* page, const FXString* key) __asm__("FUN_003ce1f8");
+#ifdef NON_MATCHING
+s32 FrontendPage_SetFocusedWidget(FrontendPage* page, const FXString* key) {
+    typedef s64 (*IsAWidgetFn)(CFrontendWidget*, void*);
+    CFrontendWidget* widget = FrontendPage_FindWidget(page, key);
+    if (widget != NULL) {
+        CFrontendWidget* focused = NULL;
+        if (((IsAWidgetFn)widget->m_vtable[0xC / 4])(widget, D_0047FA50) != 0) {
+            focused = widget;
+        }
+        page->m_pFocusedItem = focused;
+        if (focused != NULL) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 s32 FUN_003ce1f8(u8* self, void* arg) {
     u8* obj = (u8*)FUN_003ce150(self, arg);
     if (obj != NULL) {
@@ -1486,6 +1527,7 @@ s32 FUN_003ce1f8(u8* self, void* arg) {
     }
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 void FrontendPage_ResetSelectionWidgets(FrontendPage* page) __asm__("FUN_003ce260");
