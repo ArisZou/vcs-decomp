@@ -1092,6 +1092,17 @@ void FrameUpdateCallBackWith3dVelocityExtractionNonSkinnedCompressed(
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156298);
 #endif
 
+u32 AnimPlugin_GetAnimDataFirstWord(CRpClumpAnimPlugin* plugin) __asm__("FUN_001566e0");
+
+#ifdef NON_MATCHING
+u32 AnimPlugin_GetAnimDataFirstWord(CRpClumpAnimPlugin* plugin) {
+    u32* animData = reinterpret_cast<u32*>(plugin->m_pAnimData);
+    if (FUN_00178690() != 0) {
+        return *animData;
+    }
+    return 0;
+}
+#else
 u32 FUN_001566e0(s32 param_1) {
     u32* puVar1 = *(u32**)(param_1 + 0x18);
     if (FUN_00178690() != 0) {
@@ -1099,6 +1110,7 @@ u32 FUN_001566e0(s32 param_1) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 AnimBlendAssociation_UpdateTime(f32 timeDelta, f32 relSpeed, CAnimBlendAssociation* assoc) {
@@ -1362,6 +1374,17 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156d00);
 
 void FrontendScrollList_RecalculateLineCounts(CFrontendScrollList* list) __asm__("FUN_00157c28");
 
+void FrontendScrollList_Refresh(CFrontendScrollList* list) __asm__("FUN_00156e38");
+
+#ifdef NON_MATCHING
+void FrontendScrollList_Refresh(CFrontendScrollList* list) {
+    if (list->m_nListType == 3) {
+        list->m_fScrollOffset = 0.0f;
+    }
+    list->m_nItemCount = FrontendScrollList_GetItemCount(list);
+    FrontendScrollList_RecalculateLineCounts(list);
+}
+#else
 void FUN_00156e38(void* param_1) {
     u8* iVar2 = (u8*)param_1;
     if (*(s32*)(iVar2 + 0xe0) == 3) {
@@ -1371,6 +1394,7 @@ void FUN_00156e38(void* param_1) {
     FrontendScrollList_RecalculateLineCounts(reinterpret_cast<CFrontendScrollList*>(param_1));
 }
 __asm__(".balign 8\n");
+#endif
 
 void FrontendScrollList_RecalculateItemWidths(CFrontendScrollList* list) __asm__("FUN_00157798");
 
@@ -1580,6 +1604,18 @@ f32 FrontendScrollList_GetItemTextWidth(CFrontendScrollList* list, u16 itemIndex
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001576b0);
 #endif
 
+f32 FrontendScrollList_GetTotalWidthUpToItem(CFrontendScrollList* list, u16 itemCount) __asm__("FUN_00157720");
+
+#ifdef NON_MATCHING
+f32 FrontendScrollList_GetTotalWidthUpToItem(CFrontendScrollList* list, u16 itemCount) {
+    f32 totalWidth = 0.0f;
+    for (u16 itemIndex = 0; itemIndex < itemCount; itemIndex++) {
+        totalWidth += FrontendScrollList_GetItemTextWidth(list, itemIndex);
+        totalWidth += static_cast<f32>(list->m_nLineSpacing);
+    }
+    return totalWidth;
+}
+#else
 f32 FUN_00157720(void* param_1, u16 param_2) {
     u32 uVar1 = 0;
     f32 fVar3 = 0.0f;
@@ -1595,6 +1631,7 @@ f32 FUN_00157720(void* param_1, u16 param_2) {
     return fVar3;
 }
 __asm__(".balign 8\n");
+#endif
 
 static inline void vec_push_u32(CFrontendWidgetVector* vec, u32 val) {
     u32* cur = vec->m_end;
@@ -1654,7 +1691,7 @@ void FrontendScrollList_RecalculateItemWidths(CFrontendScrollList* list) {
     if (list->m_nItemCount != 0) {
         u32 itemIndex = 0;
         do {
-            f32 width = FUN_00157720(list, static_cast<u16>(itemIndex));
+            f32 width = FrontendScrollList_GetTotalWidthUpToItem(list, static_cast<u16>(itemIndex));
             vec_push_f32(&list->m_vecItemWidths, width);
             itemIndex++;
         } while (itemIndex < static_cast<u32>(list->m_nItemCount));
