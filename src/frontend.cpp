@@ -2083,77 +2083,79 @@ s32 CMenuManager_SetPageLayout(CMenuManager* self, void* page) {
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b85f8);
 #endif
 
-static inline void* FindElementCast(const char* pageName, const char* elemName) {
-    char* s1[4];
-    char* s2[4];
+static inline CFrontendWidget* FindElementCast(const char* pageName, const char* elemName) {
+    FXString s1;
+    FXString s2;
     u8 tmp[16];
-    FUN_00474258(s1);
-    FUN_00471070(s2, elemName, tmp);
-    char* end1 = s1[1];
-    if (s2 != s1) {
-        char* dst = s1[0];
-        if (s2[0] != s2[1]) {
-            char* src = s2[0];
+    FUN_00474258(&s1);
+    FUN_00471070(&s2, elemName, tmp);
+    char* end1 = s1.m_pEnd;
+    if (&s2 != &s1) {
+        char* dst = s1.m_pBegin;
+        if (s2.m_pBegin != s2.m_pEnd) {
+            char* src = s2.m_pBegin;
             if (dst == end1) {
             append_rest:
-                if (src != s2[1]) {
-                    u32 addLen = (u32)(s2[1] - src);
-                    u32 curLen = (u32)(s1[1] - s1[0]);
-                    if (addLen > 0xFFFFFFFEU || curLen > (u32)(-(s32)addLen - 2)) {
-                        FUN_00470f88(s1);
+                if (src != s2.m_pEnd) {
+                    u32 addLen = static_cast<u32>(s2.m_pEnd - src);
+                    u32 curLen = static_cast<u32>(s1.m_pEnd - s1.m_pBegin);
+                    if (addLen > 0xFFFFFFFEU || curLen > static_cast<u32>(-static_cast<s32>(addLen) - 2)) {
+                        FUN_00470f88(&s1);
                     }
-                    if ((u32)(s1[3] - s1[0] - 1) < curLen + addLen) {
+                    if (static_cast<u32>(s1.m_pCap - s1.m_pBegin - 1) < curLen + addLen) {
                         u32 maxLen = (addLen <= curLen) ? curLen : addLen;
                         u32 cap = curLen + maxLen + 1;
                         char* newBuf;
                         if (cap == 0) newBuf = NULL;
-                        else if (cap < 0x101) newBuf = (char*)FUN_0046fc98(cap);
-                        else newBuf = (char*)FUN_002bd148(cap);
+                        else if (cap < 0x101) newBuf = static_cast<char*>(FUN_0046fc98(cap));
+                        else newBuf = static_cast<char*>(FUN_002bd148(cap));
                         char* p = newBuf;
-                        if (s1[1] != s1[0]) {
-                            p = (char*)FUN_0045cebc(newBuf, s1[0], (s32)(s1[1] - s1[0])) + (s1[1] - s1[0]);
+                        if (s1.m_pEnd != s1.m_pBegin) {
+                            p = static_cast<char*>(FUN_0045cebc(newBuf, s1.m_pBegin, static_cast<s32>(s1.m_pEnd - s1.m_pBegin))) + (s1.m_pEnd - s1.m_pBegin);
                         }
-                        if (s2[1] != src) {
-                            p = (char*)FUN_0045cebc(p, src, (s32)(s2[1] - src)) + (s2[1] - src);
+                        if (s2.m_pEnd != src) {
+                            p = static_cast<char*>(FUN_0045cebc(p, src, static_cast<s32>(s2.m_pEnd - src))) + (s2.m_pEnd - src);
                         }
                         *p = '\0';
-                        if (s1[0] != NULL) {
-                            if ((u32)(s1[3] - s1[0]) < 0x101) FUN_0046fcf0(s1[0]);
-                            else FUN_002bd1a8(s1[0]);
+                        if (s1.m_pBegin != NULL) {
+                            if (static_cast<u32>(s1.m_pCap - s1.m_pBegin) < 0x101) FUN_0046fcf0(s1.m_pBegin);
+                            else FUN_002bd1a8(s1.m_pBegin);
                         }
-                        s1[3] = newBuf + cap;
-                        s1[0] = newBuf;
-                        s1[1] = p;
+                        s1.m_pCap = newBuf + cap;
+                        s1.m_pBegin = newBuf;
+                        s1.m_pEnd = p;
                     } else {
                         char* p2 = src + 1;
-                        if (s2[1] != p2) {
-                            FUN_0045cebc(s1[1] + 1, p2, (s32)(s2[1] - p2));
+                        if (s2.m_pEnd != p2) {
+                            FUN_0045cebc(s1.m_pEnd + 1, p2, static_cast<s32>(s2.m_pEnd - p2));
                         }
-                        s1[1][addLen] = '\0';
-                        *s1[1] = *src;
-                        s1[1] += addLen;
+                        s1.m_pEnd[addLen] = '\0';
+                        *s1.m_pEnd = *src;
+                        s1.m_pEnd += addLen;
                     }
                     goto done_assign;
                 }
             } else {
                 while (true) {
                     *dst++ = *src++;
-                    if (src == s2[1]) break;
-                    if (dst == s1[1]) goto append_rest;
+                    if (src == s2.m_pEnd) break;
+                    if (dst == s1.m_pEnd) goto append_rest;
                 }
             }
         }
-        if (dst != s1[1]) {
-            FUN_0045cebc(dst, s1[1], 1);
-            s1[1] -= (end1 - dst);
+        if (dst != s1.m_pEnd) {
+            FUN_0045cebc(dst, s1.m_pEnd, 1);
+            s1.m_pEnd -= (end1 - dst);
         }
     }
 done_assign:
-    FreeString((s32*)s2);
-    void* elem = FUN_003ce150(CMenuManager_FindPage((CMenuManager*)FUN_00471400(), pageName), s1);
+    FreeString(reinterpret_cast<s32*>(&s2));
+    CFrontendWidget* elem = static_cast<CFrontendWidget*>(
+        FUN_003ce150(CMenuManager_FindPage(static_cast<CMenuManager*>(FUN_00471400()), pageName), &s1)
+    );
     typedef s32 (*DynCastFn)(void*, void*);
-    void* casted = (elem != NULL && ((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047A7D0) != 0) ? elem : NULL;
-    FreeString((s32*)s1);
+    CFrontendWidget* casted = (elem != NULL && reinterpret_cast<DynCastFn*>(elem->m_vtable)[3](elem, &D_0047A7D0) != 0) ? elem : NULL;
+    FreeString(reinterpret_cast<s32*>(&s1));
     return casted;
 }
 
@@ -2196,8 +2198,14 @@ void Font_BindTexture(void* tex) {
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8ce8);
 #endif
 
+#ifdef NON_MATCHING
+void Font_EndBatch(void) __asm__("FUN_003b8dc0");
+void Font_EndBatch(void) {
+}
+#else
 void FUN_003b8dc0(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -2213,9 +2221,16 @@ void Font_DrawBackgroundRect(s32 unused, FontRect* rect) {
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8dc8);
 #endif
 
+#ifdef NON_MATCHING
+void Font_ResetScissorRect(void) __asm__("FUN_003b8e78");
+void Font_ResetScissorRect(void) {
+    FUN_00175408(0, 0, 0x280, 0x1C0);
+}
+#else
 void FUN_003b8e78(void) {
     FUN_00175408(0, 0, 0x280, 0x1C0);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
