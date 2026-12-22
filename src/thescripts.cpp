@@ -199,11 +199,13 @@ extern "C" {
     void FUN_00254440(CUpsideDownCarCheck* self);
     s32 CUpsideDownCarCheck_IsCarUpsideDown(CUpsideDownCarCheck* self, s32 carHandle) __asm__("FUN_00254480");
     void CUpsideDownCarCheck_UpdateTimers(CUpsideDownCarCheck* self) __asm__("FUN_00254580");
+    bool CUpsideDownCarCheck_HasCarBeenUpsideDownForAWhile(CUpsideDownCarCheck* self, s32 carHandle) __asm__("FUN_00254738");
     void CStuckCarCheck_Init(CStuckCarCheck* self) __asm__("FUN_00254790");
     void CStuckCarCheck_Process(CStuckCarCheck* self) __asm__("FUN_00254810");
     void CStuckCarCheck_AddCarToCheck(f32 radius, CStuckCarCheck* self, s32 carHandle, u32 checkTime) __asm__("FUN_002549b0");
     void CStuckCarCheck_RemoveCarFromCheck(CStuckCarCheck* self, s32 carHandle) __asm__("FUN_00254ab0");
-    void FUN_00254f70(void* script, u32* pIp, s16 count);
+    bool CStuckCarCheck_IsCarStuck(CStuckCarCheck* self, s32 carHandle) __asm__("FUN_00254b40");
+    void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
     void* GetPointerToScriptVariable(CRunningScript* script, u32* pIp) __asm__("FUN_00254ff8");
     void* FUN_00255168(void* script, u32* pIp, s16 type);
     void CRunningScript_Init(CRunningScript* script) __asm__("FUN_002551d0");
@@ -653,6 +655,16 @@ void FUN_002546f0(CUpsideDownCarCheck* self, s32 carHandle) {
 }
 #endif
 
+#ifdef NON_MATCHING
+bool CUpsideDownCarCheck_HasCarBeenUpsideDownForAWhile(CUpsideDownCarCheck* self, s32 carHandle) {
+    for (u16 i = 0; i < 6; i++) {
+        if (self->m_sCars[i].m_nVehicleIndex == carHandle) {
+            return self->m_sCars[i].m_nTime > 1000;
+        }
+    }
+    return false;
+}
+#else
 bool FUN_00254738(CUpsideDownCarCheck* self, s32 carHandle) {
     for (u16 i = 0; i < 6; i++) {
         if (self->m_sCars[i].m_nVehicleIndex == carHandle) {
@@ -664,6 +676,7 @@ bool FUN_00254738(CUpsideDownCarCheck* self, s32 carHandle) {
     }
     return false;
 }
+#endif
 
 extern s32 D_0048741C;
 extern u8 D_0050C140[];
@@ -804,6 +817,16 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_002549b0);
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254ab0);
 #endif
 
+#ifdef NON_MATCHING
+bool CStuckCarCheck_IsCarStuck(CStuckCarCheck* self, s32 carHandle) {
+    for (u16 i = 0; i < 16; i++) {
+        if (self->m_sCars[i].m_nVehicleIndex == carHandle) {
+            return self->m_sCars[i].m_bStuck != 0;
+        }
+    }
+    return false;
+}
+#else
 bool FUN_00254b40(CStuckCarCheck* self, s32 carHandle) {
     for (u16 i = 0; i < 16; i++) {
         if (self->m_sCars[i].m_nVehicleIndex == carHandle) {
@@ -815,6 +838,7 @@ bool FUN_00254b40(CStuckCarCheck* self, s32 carHandle) {
     }
     return false;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) {
@@ -914,6 +938,19 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254b90);
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254dc8);
 #endif
 
+#ifdef NON_MATCHING
+void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) {
+    if (count > 0) {
+        s32* src = D_0050DEF8;
+        s32 remaining = count;
+        do {
+            remaining--;
+            s32* dst = reinterpret_cast<s32*>(FUN_00255168(script, pIp, 0));
+            *dst = *src++;
+        } while (remaining != 0);
+    }
+}
+#else
 void FUN_00254f70(void* script, u32* pIp, s16 count) {
     if (count > 0) {
         s32* src = D_0050DEF8;
@@ -925,6 +962,7 @@ void FUN_00254f70(void* script, u32* pIp, s16 count) {
         } while (i != 0);
     }
 }
+#endif
 
 s32 FUN_00254fe8(void* script, s32 ptr) {
     return ptr - D_0048741C;
@@ -1437,7 +1475,7 @@ void CRunningScript_ReturnFromGosubOrFunction(CRunningScript* script) {
         }
         script->m_nIp += nSkip;
         script->m_nLocalsPointer -= popCount;
-        FUN_00254f70(script, &script->m_nIp, (s16)count);
+        CRunningScript_StoreParameters(script, &script->m_nIp, (s16)count);
     }
 }
 #else
