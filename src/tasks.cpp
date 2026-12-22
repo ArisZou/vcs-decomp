@@ -1314,12 +1314,14 @@ extern "C" {
     void FUN_002258b8(s32 param_1 = 0, u64 param_2 = 0);
     void FUN_00225910(s32 param_1 = 0, s32 param_2 = 0);
     u16 FUN_00225940(s32 param_1 = 0, s32 param_2 = 0);
-    u32 FUN_00225978(u64 param_1 = 0, s32 param_2 = 0, s16 param_3 = 0);
-    void FUN_002259a8(u64 param_1 = 0, s32 param_2 = 0, s32 * param_3 = 0, u32 param_4 = 0);
+    u32 ClumpHasAnimAssociation(void* manager = 0, void* clump = 0, s16 animId = 0) __asm__("FUN_00225978");
+    void CAnimManager_LoadAnimBlock(CAnimManager* manager = 0, s32 blockIndex = 0, CAnimBlendHierarchy** hierarchies = 0, void* buffer = 0) __asm__("FUN_002259a8");
     f32 FUN_00225af0(s32 param_1 = 0);
-    void FUN_00225b08(u64 _a0 = 0, u64 _a1 = 0);
-    void FUN_00225b38(u64 _a0 = 0, u64 _a1 = 0);
+    f32 GetRopeNodeSpacing(s32 ropeType = 0) __asm__("FUN_00225af0");
+    void CRopes_Init(void) __asm__("FUN_00225b08");
+    void CRopes_Update(void) __asm__("FUN_00225b38");
     void FUN_00225b90(u64 _a0 = 0, u64 _a1 = 0);
+    void CRopes_Render(void) __asm__("FUN_00225b90");
     u32 * FUN_00225be8(s32 param_1 = 0);
     u32 FUN_00225c20(s32 param_1 = 0, u32 param_2 = 0, u32 * param_3 = 0, u32 param_4 = 0, s64 param_5 = 0);
     void FUN_00225e70(s32 param_1 = 0, u32 * param_2 = 0);
@@ -9748,23 +9750,39 @@ s32 CAnimManager::GetNumRefsToAnimBlock(s32 block)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225940);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00225968);
 #endif
+struct CRpClumpAnimAssociation {
+  u8 m_pad00[0x18];
+  CAnimBlendAssociation* m_pAssociation; // 0x18
+};
+
+struct CRopeParam {
+  s32 m_nType;          // 0x00
+  f32 m_fSegmentLength; // 0x04
+};
+
+struct CRope {
+  s32 m_nType;          // 0x00
+  u32 m_bActive;        // 0x04
+  u32 m_bWasRegistered; // 0x08
+  u8 m_pad0C[0x434];    // 0x0C..0x43F
+};
+
+extern "C" {
+  extern CRopeParam CRope_ms_aParams[] __asm__("D_00486EA0");
+  extern CRope CRopes_aRopes[8] __asm__("D_00505C00");
+}
+
 #ifdef NON_MATCHING
-u32 FUN_00225978(u64 param_1, s32 param_2, s16 param_3)
+u32 ClumpHasAnimAssociation(void* manager, void* clump, s16 animId)
 {
-  s16 sVar1;
-  s32 *piVar2;
-  
-  piVar2 = *(s32 **)(param_2 + 0x18);
-  if (piVar2 != (s32 *)0x0) {
-    sVar1 = (s16)piVar2[0xc];
-    while( true ) {
-      if (sVar1 == param_3) {
-        return 1;
-      }
-      piVar2 = (s32 *)*piVar2;
-      if (piVar2 == (s32 *)0x0) break;
-      sVar1 = *(s16 *)(piVar2 + 0xc);
+  (void)manager;
+  CAnimBlendAssociation* assoc =
+      reinterpret_cast<CRpClumpAnimAssociation*>(clump)->m_pAssociation;
+  while (assoc != NULL) {
+    if (assoc->m_nAnimId == animId) {
+      return 1;
     }
+    assoc = assoc->m_pNext;
   }
   return 0;
 }
@@ -9772,118 +9790,69 @@ u32 FUN_00225978(u64 param_1, s32 param_2, s16 param_3)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225978);
 #endif
 #ifdef NON_MATCHING
-void FUN_002259a8(u64 param_1, s32 param_2, s32 * param_3, u32 param_4)
+void CAnimManager_LoadAnimBlock(CAnimManager* manager, s32 blockIndex,
+                                CAnimBlendHierarchy** hierarchies, void* buffer)
 {
-  u64 *puVar1;
-  u64 *puVar2;
-  s32 iVar3;
-  u64 uVar4;
-  u64 uVar5;
-  u64 uVar6;
-  u32 uVar7;
-  s32 iVar8;
-  
-  uVar7 = 0;
-  iVar8 = *(s32 *)(*(s32 *)((s32)param_1 + 0xc) + 0x10140) + param_2 * 0x30;
-  if (*(s32 *)(iVar8 + 0x20) != 0) {
-    iVar3 = *(s32 *)(iVar8 + 0x1c);
-    while( true ) {
-      iVar3 = iVar3 + uVar7;
-      puVar1 = (u64 *)*param_3;
-      uVar7 = uVar7 + 1;
-      param_3 = param_3 + 1;
-      puVar2 = (u64 *)(*(s32 *)(*(s32 *)((s32)param_1 + 0xc) + 0x1013c) + iVar3 * 0x28);
-      uVar4 = puVar1[1];
-      uVar5 = puVar1[2];
-      uVar6 = puVar1[3];
-      *puVar2 = *puVar1;
-      puVar2[1] = uVar4;
-      puVar2[2] = uVar5;
-      puVar2[3] = uVar6;
-      puVar2[4] = puVar1[4];
-      FUN_002e5e88(puVar2,4,1);
-      if (*(u32 *)(iVar8 + 0x20) <= uVar7) break;
-      iVar3 = *(s32 *)(iVar8 + 0x1c);
-    }
+  CAnimBlock* animBlock = &manager->m_pData->m_animBlocks[blockIndex];
+  for (u32 i = 0; i < (u32)animBlock->m_numAnims; i++) {
+    CAnimBlendHierarchy* dst =
+        &manager->m_pData->m_pAnimations[animBlock->m_firstIndex + i];
+    *dst = *hierarchies[i];
+    FUN_002e5e88(dst, 4, 1);
   }
-  FUN_00225378(param_1);
-  *(u32 *)(iVar8 + 0x24) = param_4;
-  *(u32 *)(iVar8 + 0x14) = 1;
-  FUN_002e5e88(iVar8 + 0x24,4,1);
-  return;
+  manager->CreateAnimAssocGroups();
+  animBlock->m_pAnimBuffer = buffer;
+  animBlock->m_bLoaded = 1;
+  FUN_002e5e88(&animBlock->m_pAnimBuffer, 4, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002259a8);
 #endif
-struct S00486EA0 {
-  u32 unk0;
-  f32 unk4;
-};
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register-only diff: v0 vs a0)
-f32 FUN_00225af0(s32 param_1)
+f32 GetRopeNodeSpacing(s32 ropeType)
 {
-  return ((S00486EA0 *)&D_00486EA0)[param_1].unk4;
+  return CRope_ms_aParams[ropeType].m_fSegmentLength;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225af0);
 #endif
 #ifdef NON_MATCHING
-void FUN_00225b08(u64 _a0, u64 _a1)
+void CRopes_Init(void)
 {
-  u32 *puVar1;
-  s32 iVar2;
-  
-  iVar2 = 7;
-  puVar1 = &D_005079C4;
-  do {
-    *puVar1 = 0;
-    iVar2 = iVar2 + -1;
-    puVar1 = puVar1 + -0x110;
-  } while (-1 < iVar2);
-  return;
+  for (s32 i = 7; i >= 0; i--) {
+    CRopes_aRopes[i].m_bActive = 0;
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225b08);
 #endif
 #ifdef NON_MATCHING
-void FUN_00225b38(u64 _a0, u64 _a1)
+void CRopes_Update(void)
 {
-  s32 iVar1;
-  u32 *puVar2;
-  
-  iVar1 = D_00505C04;
-  puVar2 = D_00505C00;
-  while( true ) {
-    if (iVar1 != 0) {
-      FUN_00226060((u64)puVar2);
+  CRope* rope = CRopes_aRopes;
+  CRope* ropeEnd = rope + 8;
+  do {
+    if (rope->m_bActive != 0) {
+      FUN_00226060(reinterpret_cast<u64>(rope));
     }
-    if (0x507dff < (s32)(puVar2 + 0x110)) break;
-    iVar1 = puVar2[0x111];
-    puVar2 = puVar2 + 0x110;
-  }
-  return;
+    rope++;
+  } while (rope < ropeEnd);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225b38);
 #endif
 #ifdef NON_MATCHING
-void FUN_00225b90(u64 _a0, u64 _a1)
+void CRopes_Render(void)
 {
-  s32 iVar1;
-  u32 *puVar2;
-  
-  iVar1 = D_00505C04;
-  puVar2 = D_00505C00;
-  while( true ) {
-    if (iVar1 != 0) {
-      FUN_00227348((s32)puVar2);
+  CRope* rope = CRopes_aRopes;
+  CRope* ropeEnd = rope + 8;
+  do {
+    if (rope->m_bActive != 0) {
+      FUN_00227348(reinterpret_cast<s32>(rope));
     }
-    if (0x507dff < (s32)(puVar2 + 0x110)) break;
-    iVar1 = puVar2[0x111];
-    puVar2 = puVar2 + 0x110;
-  }
-  return;
+    rope++;
+  } while (rope < ropeEnd);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00225b90);
