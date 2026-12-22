@@ -3793,17 +3793,35 @@ extern "C" void FUN_002a6c10(void*, u8 param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void cAudioManager::SetAudioFlag5(u8 value) {
+    FUN_0010e2c0(&D_004CDA08, value);
+}
+#else
 extern "C" void FUN_002a6c38(void*, u8 param_2) {
     FUN_0010e2c0(&D_004CDA08, param_2);
 }
+#endif
 
+#ifdef NON_MATCHING
+void cAudioManager::SetAudioFlag6(u8 value) {
+    FUN_0010e2c8(&D_004CDA08, value);
+}
+#else
 extern "C" void FUN_002a6c60(void*, u8 param_2) {
     FUN_0010e2c8(&D_004CDA08, param_2);
 }
+#endif
 
+#ifdef NON_MATCHING
+void cAudioManager::SetAudioFlag7(u8 value) {
+    FUN_0010e2d0(&D_004CDA08, value);
+}
+#else
 extern "C" void FUN_002a6c88(void*, u8 param_2) {
     FUN_0010e2d0(&D_004CDA08, param_2);
 }
+#endif
 
 #ifdef NON_MATCHING
 void cAudioManager::ResetTimers(u32 time) {

@@ -304,6 +304,9 @@ struct cAudioManager {
     void DestroyEntity(s32 id) __asm__("FUN_002a68c0");
     void SetEntityStatus(s32 id, u8 status) __asm__("FUN_002a69a8");
     void SetAudioFlag4(u8 value) __asm__("FUN_002a6c10");
+    void SetAudioFlag5(u8 value) __asm__("FUN_002a6c38");
+    void SetAudioFlag6(u8 value) __asm__("FUN_002a6c60");
+    void SetAudioFlag7(u8 value) __asm__("FUN_002a6c88");
     void QueueScriptSound(u8 soundId, const CVectorPad& pos, s32 owner) __asm__("FUN_002a66d0");
     s32 IsScriptSoundPlaying(u32 soundId, const CVectorPad& pos, s32 owner) __asm__("FUN_002a6740");
     void AddScriptOneShot(u32 soundId, u32 owner) __asm__("FUN_002a67e8");
