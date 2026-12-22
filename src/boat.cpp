@@ -32,7 +32,10 @@ public:
     u8 m_pad3C4[0x0C];       // 0x3C4..0x3CF
 
     CPlaneEntity* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_0022c718");
+    void Destroy(s32 inChrg) __asm__("FUN_0022c848");
+    void SetModelIndex(s32 modelIndex) __asm__("FUN_0022c8a8");
     void DeleteRwObject() __asm__("FUN_0022c8c8");
+    void Render() __asm__("FUN_0022cf80");
     void ProcessControl() __asm__("FUN_0022d418");
     void PreRender() __asm__("FUN_0022c968");
     s32 TestRocketCollision(CVector* rocketPos) __asm__("FUN_0022f4b8");
@@ -153,6 +156,18 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022c718);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CPlaneEntity::Destroy(s32 inChrg) {
+    m_vtable = &D_004901C8;
+    DeleteRwObject();
+    FUN_003e66f8(this, 0);
+    if (inChrg & 1) {
+        FUN_003e6910(this);
+    }
+}
+extern "C" {
+#else
 void FUN_0022c848(void* self, s32 inChrg) {
     *(void**)((u8*)self + 0x5C) = &D_004901C8;
     reinterpret_cast<CPlaneEntity*>(self)->DeleteRwObject();
@@ -161,10 +176,19 @@ void FUN_0022c848(void* self, s32 inChrg) {
         FUN_003e6910(self);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CPlaneEntity::SetModelIndex(s32 modelIndex) {
+    FUN_003e6998(this, (u32)modelIndex);
+}
+extern "C" {
+#else
 void FUN_0022c8a8(void* self, s32 modelIndex) {
     FUN_003e6998(self, (u32)modelIndex);
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -278,6 +302,21 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022c968);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CPlaneEntity::Render() {
+    if (D_0048A678 == 0) {
+        m_bRenderFlag = 1;
+        if (D_0048F820 == NULL) {
+            FUN_00472cf8();
+        }
+        if (*reinterpret_cast<s32*>(D_0048F820 + 0x1C) == 0) {
+            FUN_003c3e58(this);
+        }
+    }
+}
+extern "C" {
+#else
 void FUN_0022cf80(void* self) {
     if (D_0048A678 == 0) {
         *((u8*)self + 0x3C1) = 1;
@@ -289,6 +328,7 @@ void FUN_0022cf80(void* self) {
         }
     }
 }
+#endif
 
 void FUN_0022cff0(void) {
     if (D_00486F64 != NULL) {
