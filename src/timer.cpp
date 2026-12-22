@@ -126,9 +126,15 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/timer", FUN_002f4858);
 #endif
 
+#ifdef NON_MATCHING
+void CTimer::Shutdown(void) {
+    FUN_00451aa8(D_00488288);
+}
+#else
 void FUN_002f4938(void) {
     FUN_00451aa8(D_00488288);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -174,16 +180,31 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/timer", FUN_002f4960);
 #endif
 
+#ifdef NON_MATCHING
+void CTimer::Suspend(void) {
+    D_00520688++;
+}
+#else
 void FUN_002f4ca8(void) {
     D_00520688++;
 }
+#endif
 
+#ifdef NON_MATCHING
+void CTimer::Resume(void) {
+    D_00520688--;
+    if (D_00520688 == 0) {
+        FUN_002f4818();
+    }
+}
+#else
 void FUN_002f4cc0(void) {
     D_00520688--;
     if (D_00520688 == 0) {
         FUN_002f4818();
     }
 }
+#endif
 
 u32 FUN_002f4cf0(void) {
     return 0x24000;

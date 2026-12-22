@@ -21,7 +21,10 @@ public:
     static void ResumeHardwareTimer(void) __asm__("FUN_002f4818");
     static void VBlankCallback(void) __asm__("func_002F4840");
     static void Initialise(void) __asm__("FUN_002f4858");
+    static void Shutdown(void) __asm__("FUN_002f4938");
     static void Update(void) __asm__("FUN_002f4960");
+    static void Suspend(void) __asm__("FUN_002f4ca8");
+    static void Resume(void) __asm__("FUN_002f4cc0");
     static void Stop(void) __asm__("FUN_002f4d30");
     static f32 GetCurrentTimeInSeconds(void) __asm__("FUN_002f4de8");
 
