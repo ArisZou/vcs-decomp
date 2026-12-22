@@ -2058,13 +2058,13 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2ce0);
 #ifdef NON_MATCHING
 void CPickups_RemoveSameSlotWeaponPickups(s32 weaponType) __asm__("FUN_001e2d20");
 void CPickups_RemoveSameSlotWeaponPickups(s32 weaponType) {
-    s32 slot = *(s32*)(FUN_00407120(weaponType) + 0x68);
+    s32 slot = GetWeaponInfoForType(weaponType)->m_nWeaponSlot;
     if ((u32)(slot - 4) < 3) {
         CPickup* pickup = D_004EA740;
         for (s32 i = 335; i >= 0; i--, pickup++) {
             if ((u8)(pickup->m_eType - 3) < 3 && pickup->m_pObject != NULL) {
-                s32 w = CPickups_WeaponForModel(pickup->m_pObject->m_nModelIndex);
-                if (slot == *(s32*)(FUN_00407120(w) + 0x68) && pickup->m_nQuantity == 0) {
+                s32 pickupWeaponType = CPickups_WeaponForModel(pickup->m_pObject->m_nModelIndex);
+                if (slot == GetWeaponInfoForType(pickupWeaponType)->m_nWeaponSlot && pickup->m_nQuantity == 0) {
                     FUN_0018fa50(pickup->m_pObject, 1);
                     if (pickup->m_pObject != NULL) {
                         pickup->m_pObject->DestroyEntity(3);
@@ -2124,13 +2124,30 @@ s32 CPickups_CanBeCollectedInVehicle(u32 model) {
 INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2e08);
 #endif
 
+#ifdef NON_MATCHING
+void CPickups_RemoveAllPickups(s32 bRemoveAll, s32 filter) __asm__("FUN_001e2e78");
+void CPickups_RemoveAllPickups(s32 bRemoveAll, s32 filter) {
+    if (filter == 0xFFFF && bRemoveAll != 0) {
+        for (s32 i = 335; i >= 0; i--) {
+        }
+    }
+}
+#else
 void FUN_001e2e78(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
         for (s32 i = 335; i != -1; i--) {
         }
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void CPickups_ClearAll(void) __asm__("FUN_001e2eb8");
+void CPickups_ClearAll(void) {
+    CPickups_RemoveAllPickups(1, 0xFFFF);
+}
+#else
 void FUN_001e2eb8(void) {
     FUN_001e2e78(1, 0xFFFF);
 }
+#endif
