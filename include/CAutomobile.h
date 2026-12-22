@@ -220,7 +220,9 @@ struct CDamageManager {
     u8 GetEngineStatus(void) __asm__("FUN_003f4848");
     void SetEngineStatus(s32 status) __asm__("FUN_003f4828");
     bool ApplyDamage(s32 component, f32 damage, f32 unused) __asm__("FUN_003f4980");
+    bool ProgressDoorDamage(u8 door) __asm__("FUN_003f4850");
     bool ProgressPanelDamage(s32 panel) __asm__("FUN_003f48c0");
+    bool ProgressWheelDamage(u8 wheel) __asm__("FUN_003f4920");
     bool ProgressEngineDamage(f32 unused) __asm__("FUN_003f48b0");
     void FuckCarCompletely(void) __asm__("FUN_003f4af8");
 }; // 0x20 bytes

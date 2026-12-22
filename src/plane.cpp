@@ -440,6 +440,17 @@ u8 FUN_003f4848(void* self) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool CDamageManager::ProgressDoorDamage(u8 door) {
+    s32 status = GetDoorStatus(door);
+    if (status == 3) {
+        return false;
+    }
+    SetDoorStatus(door, status + 1);
+    return true;
+}
+#else
 extern "C" {
 
 s32 FUN_003f4850(void* self, u8 door) {
@@ -451,6 +462,7 @@ s32 FUN_003f4850(void* self, u8 door) {
 }
 
 }
+#endif
 
 #ifdef NON_MATCHING
 bool CDamageManager::ProgressEngineDamage(f32 unused) {
@@ -461,6 +473,26 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f48b0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool CDamageManager::ProgressPanelDamage(s32 panel) {
+    u8 status = (u8)GetPanelStatus(panel);
+    if (status == 3) {
+        return false;
+    }
+    SetPanelStatus(panel, (u8)(status + 1));
+    return true;
+}
+
+bool CDamageManager::ProgressWheelDamage(u8 wheel) {
+    u8 status = (u8)GetWheelStatus(wheel);
+    if (status == 2) {
+        return false;
+    }
+    SetWheelStatus(wheel, (u8)(status + 1));
+    return true;
+}
+#else
 extern "C" {
 
 s32 FUN_003f48c0(void* self, u8 panel) {
@@ -480,6 +512,7 @@ s32 FUN_003f4920(void* self, u8 wheel) {
 }
 
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
