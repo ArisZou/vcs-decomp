@@ -248,10 +248,19 @@ s32 CPopulation_IsValidCoupleWoman(s32 model) __asm__("FUN_002b3ad8");
 s32 FUN_002b3a08(s32 model);
 s32 FUN_002b3ad8(s32 model);
 #endif
+#ifdef NON_MATCHING
+s32 CPopulation_IsSecurityPedType(s32 pedType) __asm__("FUN_002b3b90");
+#else
 s32 FUN_002b3b90(s32 pedType);
+#endif
 s32 CPopulation_IsSkateable(const CVector* pos) __asm__("FUN_002b3ba0");
+#ifdef NON_MATCHING
+s32 CPopulation_IsSurfaceSkateable(u8 surfaceType) __asm__("FUN_002b3c60");
+s32 CPopulation_ChooseSecurityPedOccupation(s16 gangId) __asm__("FUN_002b3c80");
+#else
 s32 FUN_002b3c60(u8 surfaceType);
 s32 FUN_002b3c80(s16 gangId);
+#endif
 CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) __asm__("FUN_002b3ca0");
 s32 FUN_002b4208(void);
 void CPopulation_UpdatePedCount(s32 pedType, bool decrease) __asm__("FUN_002b4210");
@@ -882,7 +891,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                     gangIdx = 9;
                 } else {
                     pedType = gangIdx + 7;
-                    isSecurity = FUN_002b3b90(pedType);
+                    isSecurity = CPopulation_IsSecurityPedType(pedType);
                 }
                 break;
             }
@@ -898,7 +907,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                     model = coupleMan;
                 }
             } else {
-                model = FUN_002b3c80((s16)(pedType - 7));
+                model = CPopulation_ChooseSecurityPedOccupation((s16)(pedType - 7));
                 if (model == -1) return 0;
             }
             CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
@@ -937,7 +946,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                             gangIdx = 9;
                         } else {
                             pedType = gangIdx + 7;
-                            isSecurity = FUN_002b3b90(pedType);
+                            isSecurity = CPopulation_IsSecurityPedType(pedType);
                         }
                         break;
                     }
@@ -954,7 +963,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                         model = coupleMan;
                     }
                 } else {
-                    model = FUN_002b3c80((s16)(pedType - 7));
+                    model = CPopulation_ChooseSecurityPedOccupation((s16)(pedType - 7));
                     if (model == -1) return 0;
                 }
                 CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
@@ -1539,9 +1548,15 @@ s32 FUN_002b3ad8(s32 model) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 CPopulation_IsSecurityPedType(s32 pedType) {
+    return pedType == PEDTYPE_GANG5;
+}
+#else
 s32 FUN_002b3b90(s32 pedType) {
     return pedType == 0xB;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1553,7 +1568,7 @@ s32 CPopulation_IsSkateable(const CVector* pos) {
     CColPoint colPoint;
     CEntity* entity = NULL;
     FUN_001921a0(pos->z - 2.0f, &testPos, &colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL);
-    if (entity != NULL && FUN_002b3c60(colPoint.m_nSurfaceTypeB)) {
+    if (entity != NULL && CPopulation_IsSurfaceSkateable(colPoint.m_nSurfaceTypeB)) {
         return 1;
     }
     return 0;
@@ -1563,6 +1578,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3ba0);
 #endif
 
+#ifdef NON_MATCHING
+s32 CPopulation_IsSurfaceSkateable(u8 surfaceType) {
+    if (surfaceType == 1) return 1;
+    if (surfaceType == 5) return 1;
+    return 0;
+}
+
+s32 CPopulation_ChooseSecurityPedOccupation(s16 gangId) {
+    return FUN_00365aa0(gangId);
+}
+#else
 s32 FUN_002b3c60(u8 surfaceType) {
     if (surfaceType == 1) return 1;
     if (surfaceType == 5) return 1;
@@ -1572,6 +1598,7 @@ s32 FUN_002b3c60(u8 surfaceType) {
 s32 FUN_002b3c80(s16 gangId) {
     return FUN_00365aa0(gangId);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1626,7 +1653,7 @@ CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) {
         for (i = 0; i < 9; i++) {
             if ((s32)car->m_nModelIndex == gangInfo[i].m_nVehicleMI) {
                 pedType = i + 7;
-                model = FUN_002b3c80((s16)i);
+                model = CPopulation_ChooseSecurityPedOccupation((s16)i);
                 isGang = true;
                 break;
             }
@@ -1897,7 +1924,7 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
     f32 spawnZ = (gz > coors.z) ? gz : coors.z;
     s32 gIdx = pedType - 7;
     CGangInfo* gangInfo = reinterpret_cast<CGangInfo*>(D_006F3CA8);
-    s32 model = FUN_002b3c80((s16)gIdx);
+    s32 model = CPopulation_ChooseSecurityPedOccupation((s16)gIdx);
     CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
     if (modelInfo->GetRwObject() == NULL) {
         return;
@@ -1924,7 +1951,7 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
     peds[0] = leader;
     s32 count = 1;
     for (s32 i = 1; i < pedAmount; i++) {
-        s32 m2 = FUN_002b3c80((s16)gIdx);
+        s32 m2 = CPopulation_ChooseSecurityPedOccupation((s16)gIdx);
         CPedModelInfo* memberModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m2));
         if (memberModelInfo->GetRwObject() != NULL) {
             CVector p2;
@@ -2017,7 +2044,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
             pos.y = coors.y + oy;
             pos.z = (gz > coors.z) ? gz : coors.z;
             if (i == 0) firstPos = pos;
-            s32 model = FUN_002b3c80((s16)gangIndex);
+            s32 model = CPopulation_ChooseSecurityPedOccupation((s16)gangIndex);
             CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
             if (modelInfo->GetRwObject() != NULL) {
                 CEntity* nearby[4];
