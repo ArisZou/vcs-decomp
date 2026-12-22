@@ -997,6 +997,64 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c5e0);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+void CCamera::SetRwCamera(void* pRwCamera) {
+    m_pRwCamera = pRwCamera;
+    CMatrix* frameMat = (CMatrix*)FUN_0018f3f0(pRwCamera);
+    if (m_placeable.m_pMatrix != NULL && m_placeable.m_bOwnsMatrix) {
+        FUN_002c04c8(m_placeable.m_pMatrix);
+    }
+    m_placeable.m_pMatrix = frameMat;
+    m_placeable.m_bOwnsMatrix = 0;
+
+    m_placeable.m_matrix.right.x = frameMat->right.x;
+    m_placeable.m_matrix.right.y = frameMat->right.y;
+    m_placeable.m_matrix.right.z = frameMat->right.z;
+
+    m_placeable.m_matrix.up.x = frameMat->up.x;
+    m_placeable.m_matrix.up.y = frameMat->up.y;
+    m_placeable.m_matrix.up.z = frameMat->up.z;
+
+    m_placeable.m_matrix.at.x = frameMat->at.x;
+    m_placeable.m_matrix.at.y = frameMat->at.y;
+    m_placeable.m_matrix.at.z = frameMat->at.z;
+
+    m_placeable.m_matrix.pos.x = frameMat->pos.x;
+    m_placeable.m_matrix.pos.y = frameMat->pos.y;
+    m_placeable.m_matrix.pos.z = frameMat->pos.z;
+
+    FUN_001ad5c8(&m_Blur, m_pRwCamera);
+}
+
+void CCamera::SetWideScreenOn() {
+    m_WideScreenOn = 1;
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    FUN_0031f3b0(D_0048F374, 0);
+}
+
+void CCamera::SetWideScreenOff() {
+    m_bWantsToSwitchWidescreenOff = (m_WideScreenOn == 1) ? 1 : 0;
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    FUN_0031f3b0(D_0048F374, 1);
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    u8* hud = D_0048F374;
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    s32 val = FUN_0031f3b8(D_0048F374);
+    FUN_0031f3c0(hud, val);
+}
+
+extern "C" {
+#else
 void FUN_0037c6d0(u8* cam, void* p2) {
     *(void**)(cam + 0x7F4) = p2;
     CPlaceable* m = (CPlaceable*)(cam + 0xB10);
@@ -1053,6 +1111,7 @@ void FUN_0037c800(u8* cam) {
     s32 val = FUN_0031f3b8(D_0048F374);
     FUN_0031f3c0(ptr, val);
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"

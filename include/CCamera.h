@@ -400,6 +400,9 @@ struct CCamera {
     void StoreValuesDuringInterPol(CVectorPad& source, CVectorPad& target,
                                    CVectorPad& up, f32& fov) __asm__("FUN_0037d598");
     void SetPercentAlongCutScene(f32 percent) __asm__("FUN_0037c5e0");
+    void SetRwCamera(void* pRwCamera) __asm__("FUN_0037c6d0");
+    void SetWideScreenOn(void) __asm__("FUN_0037c7b8");
+    void SetWideScreenOff(void) __asm__("FUN_0037c800");
     void SetZoomValueFollowPedScript(s16 dist) __asm__("FUN_0037c898");
     void SetZoomValueCamStringScript(s16 dist) __asm__("FUN_0037c8e8");
     void ProcessHighSpeedEffects(void) __asm__("FUN_0037df48");
