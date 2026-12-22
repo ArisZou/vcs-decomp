@@ -437,6 +437,20 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b4430);
 
 INCLUDE_ASM("asm/nonmatchings/frontend", func_003B4580);
 
+#ifdef NON_MATCHING
+void SetReadyForCutsceneMessage(s32 enabled, s32 triggerId) __asm__("FUN_003b4588");
+void SetReadyForCutsceneMessage(s32 enabled, s32 triggerId) {
+    if (triggerId == 0xFFFF && enabled != 0) {
+        D_0070F308 = 0x3B;
+        D_0072A67C = D_004BC788;
+    }
+}
+
+void TriggerReadyForCutsceneMessage(void) __asm__("FUN_003b45c0");
+void TriggerReadyForCutsceneMessage(void) {
+    SetReadyForCutsceneMessage(1, 0xFFFF);
+}
+#else
 void FUN_003b4588(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
         D_0070F308 = 0x3B;
@@ -447,6 +461,7 @@ void FUN_003b4588(s32 a, s32 b) {
 void FUN_003b45c0(void) {
     FUN_003b4588(1, 0xFFFF);
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend", func_003B45E0);
 
@@ -1466,20 +1481,24 @@ void FUN_003b6c20(CMenuManager* self, s32 val) {
     self->m_unk78 = val;
 }
 
-static inline void SetConfirmActionHelper(CMenuManager* self, s32 op, s32 a, void* b, void* c) {
-    s32 str[4];
-    u8 tmp[16];
-    FUN_00471070(str, D_004BC9A0, tmp);
-    void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], str);
-    if (str[0] != 0) {
-        if ((u32)(str[3] - str[0]) < 0x101) FUN_0046fcf0((void*)str[0]);
-        else FUN_002bd1a8((void*)str[0]);
+static inline void SetConfirmActionHelper(CMenuManager* self, s32 op, s32 actionId, void* arg1, void* arg2) {
+    FXString nameStr;
+    u8 allocScratch[16];
+    FUN_00471070(&nameStr, D_004BC9A0, allocScratch);
+    CFrontendWidget* widget = (CFrontendWidget*)FUN_003ce150(self->m_pagesBegin[self->m_activePage], &nameStr);
+    if (nameStr.m_pBegin != NULL) {
+        if ((u32)(nameStr.m_pCap - nameStr.m_pBegin) < 0x101) {
+            FUN_0046fcf0(nameStr.m_pBegin);
+        } else {
+            FUN_002bd1a8(nameStr.m_pBegin);
+        }
     }
-    if (elem != NULL) {
-        typedef s32 (*DynCastFn)(void*, void*);
-        if (((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047FA50) != 0) {
-            void* casted = ((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047FA50) ? elem : NULL;
-            FUN_004106b0(casted, op, a, b, c);
+    if (widget != NULL) {
+        typedef s32 (*DynCastFn)(CFrontendWidget*, void*);
+        DynCastFn* vtable = (DynCastFn*)widget->m_vtable;
+        if (vtable[3](widget, &D_0047FA50) != 0) {
+            CFrontendWidget* casted = vtable[3](widget, &D_0047FA50) ? widget : NULL;
+            FUN_004106b0(casted, op, actionId, arg1, arg2);
         }
     }
 }
