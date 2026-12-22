@@ -2396,9 +2396,19 @@ extern "C" void WorldSectors_SetTestRegister(u32 mode, u32 control, u32 alpha, s
     __asm__("FUN_0023e3c0");
 extern "C" void FUN_00175198(s32, s32);
 
+#ifdef NON_MATCHING
+extern "C" void FUN_0023e3a0(s32 value);
+extern "C" void WorldSectors_SetRenderStateFlag(s32 disable) __asm__("FUN_0023e3a0");
+
+// Logic-verified against SLUS_215.90.
+void WorldSectors_SetRenderStateFlag(s32 disable) {
+    FUN_00175198(6, disable ^ 1);
+}
+#else
 extern "C" void FUN_0023e3a0(s32 value) {
     FUN_00175198(6, value ^ 1);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Queues a GS TEST (0x47) register write for the sector draw state.
@@ -2449,6 +2459,27 @@ extern "C" void FUN_0023e498(void) {
     WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
 }
 
+#ifdef NON_MATCHING
+extern "C" void FUN_0023e4c0(void);
+extern "C" void FUN_0023e4c8(f32 val);
+extern "C" void WorldSectors_NoopRenderState(void) __asm__("FUN_0023e4c0");
+extern "C" void WorldSectors_SetDepthBias(f32 bias) __asm__("FUN_0023e4c8");
+
+// Logic-verified against SLUS_215.90.
+void WorldSectors_NoopRenderState(void) {
+}
+
+// Logic-verified against SLUS_215.90.
+void WorldSectors_SetDepthBias(f32 bias) {
+    if (bias == 0.0f) {
+        FUN_002f5c80(0);
+    } else {
+        FUN_002f5c80(1);
+        f32 offset = bias * 1e-6f;
+        FUN_002f5c38(0.01f - offset, 0.99f - offset);
+    }
+}
+#else
 extern "C" void FUN_0023e4c0(void) {
 }
 
@@ -2461,6 +2492,7 @@ extern "C" void FUN_0023e4c8(f32 val) {
         FUN_002f5c38(0.01f - off, 0.99f - off);
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 extern "C" void WorldSectors_QueueSectorNode(WorldSectors* ws, WorldSectorNode* node, u32 range,
