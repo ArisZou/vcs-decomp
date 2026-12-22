@@ -3,6 +3,7 @@
 #include "CFire.h"
 #include "CModelInfo.h"
 #include "CPool.h"
+#include "CPed.h"
 
 extern "C" {
     extern u8 D_0048F848[];
@@ -579,11 +580,11 @@ void CObject::UpdateAttach() {
         worldPos.x = mat.right.x * m_objectPlaceable.m_matrix.pos.x + mat.up.x * m_objectPlaceable.m_matrix.pos.y + mat.at.x * m_objectPlaceable.m_matrix.pos.z + boneMat->pos.x;
         worldPos.y = mat.right.y * m_objectPlaceable.m_matrix.pos.x + mat.up.y * m_objectPlaceable.m_matrix.pos.y + mat.at.y * m_objectPlaceable.m_matrix.pos.z + boneMat->pos.y;
         worldPos.z = mat.right.z * m_objectPlaceable.m_matrix.pos.x + mat.up.z * m_objectPlaceable.m_matrix.pos.y + mat.at.z * m_objectPlaceable.m_matrix.pos.z + boneMat->pos.z;
-        CPhysical* pUnk = *(CPhysical**)((u8*)target + 0x858);
-        if (pUnk != NULL && pUnk->m_nFlags1_3 == 2) {
-            worldPos.z += D_004CD110 * pUnk->m_vecFrictionMoveSpeed.z;
-            worldPos.x += D_004CD110 * pUnk->m_vecFrictionMoveSpeed.x;
-            worldPos.y += D_004CD110 * pUnk->m_vecFrictionMoveSpeed.y;
+        CPhysical* pAttachedTo = (CPhysical*)((CPed*)target)->m_attachedTo;
+        if (pAttachedTo != NULL && pAttachedTo->m_nFlags1_3 == 2) {
+            worldPos.z += D_004CD110 * pAttachedTo->m_vecFrictionMoveSpeed.z;
+            worldPos.x += D_004CD110 * pAttachedTo->m_vecFrictionMoveSpeed.x;
+            worldPos.y += D_004CD110 * pAttachedTo->m_vecFrictionMoveSpeed.y;
         }
     } else {
         mat.right.x = target->m_matrix.right.x;
@@ -742,7 +743,7 @@ bool CObject::SpecialObjectDamage(f32 amount, bool bFromExplosion) {
         FUN_0018fa50(this, 1);
         FUN_00196940(this);
         typedef void (*DtorFn)(CObject*, s32);
-        DtorFn dtor = *(DtorFn*)((u8*)m_vtable + 0x10);
+        DtorFn dtor = ((DtorFn*)m_vtable)[4];
         dtor(this, 3);
     } else if (!bFromExplosion) {
         CVectorPad pos = m_matrix.pos;
