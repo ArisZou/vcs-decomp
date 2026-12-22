@@ -96,11 +96,20 @@ extern "C" {
 #else
     void FUN_003cb168(CStreaming* self, void** list);
 #endif
+#ifdef NON_MATCHING
+    void DeleteAllRwObjects(CStreaming* self) __asm__("FUN_003cb1d0");
+#else
     void FUN_003cb1d0(CStreaming* self);
+#endif
     void DeleteRwObjectsAfterDeath(CStreaming* self, const CVector* pos) __asm__("FUN_003cb2c8");
     void RemoveAllUnusedModels(CStreaming* self) __asm__("FUN_003cb4d0");
+#ifdef NON_MATCHING
+    s32 RemoveUnusedTxds(CStreaming* self, u32 size) __asm__("FUN_003cb640");
+    void MakeSpaceFor(CStreaming* self, u32 size) __asm__("FUN_003cb760");
+#else
     s32 FUN_003cb640(CStreaming* self, u32 size);
     void FUN_003cb760(CStreaming* self, u32 size);
+#endif
     void FUN_003cb7d8(CStreaming* self);
     void FUN_003cb900(s32 model, u32 flags, const char* name);
     s32 FUN_003cba78(s32 model);
@@ -590,7 +599,11 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
                 if (DeleteRwObjectsNotInFrustumInSector(self, i, j, size)) return;
             }
         }
+#ifdef NON_MATCHING
+        if (RemoveUnusedTxds(self, size) != 0) return;
+#else
         if (FUN_003cb640(self, size) != 0) return;
+#endif
         for (i = startX2; i != endX2; i -= stepX2) {
             for (j = minY; j <= maxY; j++) {
                 if (DeleteRwObjectsBehindCameraInSector(self, i, j, size)) return;
@@ -646,7 +659,11 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
                 if (DeleteRwObjectsNotInFrustumInSector(self, j, i, size)) return;
             }
         }
+#ifdef NON_MATCHING
+        if (RemoveUnusedTxds(self, size) != 0) return;
+#else
         if (FUN_003cb640(self, size) != 0) return;
+#endif
         for (i = startY2; i != endY2; i -= stepY2) {
             for (j = minX; j <= maxX; j++) {
                 if (DeleteRwObjectsBehindCameraInSector(self, j, i, size)) return;
@@ -885,28 +902,40 @@ extern "C" void FUN_003cb168(CStreaming* self, void** list) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void DeleteAllRwObjects(CStreaming* self) {
+    for (s32 x = 0; x < 50; x++) {
+        for (s32 y = 0; y < 50; y++) {
+            CSector* sector = CWorld::GetSector(x, y);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_buildings);
+            sector = CWorld::GetSector(x, y);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_buildingsOverlap);
+            sector = CWorld::GetSector(x, y);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_objects);
+            sector = CWorld::GetSector(x, y);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_objectsOverlap);
+            sector = CWorld::GetSector(x, y);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_dummies);
+            sector = CWorld::GetSector(x, y);
+            DeleteAllRwObjectsInSectorList(self, &sector->m_dummiesOverlap);
+        }
+    }
+}
+#else
 void FUN_003cb1d0(CStreaming* self) {
     s32 x, y;
     for (x = 0; x < 50; x++) {
         for (y = 0; y < 50; y++) {
-#ifdef NON_MATCHING
-            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)FUN_00472698(x, y));
-            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x04));
-            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x0C));
-            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x10));
-            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x30));
-            DeleteAllRwObjectsInSectorList(self, (CPtrListDoubleLink*)((u8*)FUN_00472698(x, y) + 0x34));
-#else
             FUN_003cb168(self, (void**)FUN_00472698(x, y));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x04));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x0C));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x10));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x30));
             FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x34));
-#endif
         }
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -976,6 +1005,39 @@ void RemoveAllUnusedModels(CStreaming* self) {
 INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003cb4d0);
 #endif
 
+#ifdef NON_MATCHING
+s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
+    CStreamingInfo* end = &self->m_loadedListEnd;
+    CStreamingInfo* info = end->m_next;
+    while (info != &self->m_loadedListEnd) {
+        CStreamingInfo* next = info->m_next;
+        s32 model = static_cast<s32>(info - self->m_aInfoForModel);
+        if (model >= self->m_txdOffset && model < self->m_colOffset) {
+            s32 txd = FUN_003c6710(self, model);
+            if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
+                FUN_003c8618(self, model);
+                FUN_002e5790(size, 0);
+                if (size <= FUN_002bbb00(D_0051F420)) {
+                    return 1;
+                }
+            }
+        }
+        info = next;
+    }
+    return 0;
+}
+
+void MakeSpaceFor(CStreaming* self, u32 size) {
+    FUN_003cd710();
+    while (size > FUN_002bbb00(D_0051F420)) {
+        if (RemoveLeastUsedModel(self, 0x83) == 0) {
+            DeleteRwObjectsBehindCamera(self, size);
+            return;
+        }
+        FUN_002e5790(size, 0);
+    }
+}
+#else
 s32 FUN_003cb640(CStreaming* self, u32 size) {
     CStreamingInfo* end = &self->m_loadedListEnd;
     CStreamingInfo* info = end->m_next;
@@ -1010,6 +1072,7 @@ void FUN_003cb760(CStreaming* self, u32 size) {
     }
     DeleteRwObjectsBehindCamera(self, size);
 }
+#endif
 
 void FUN_003cb7d8(CStreaming* self) {
     (void)self;
@@ -1209,7 +1272,11 @@ void FUN_003cc008(void) {
 }
 
 void FUN_003cc030(u32 size) {
+#ifdef NON_MATCHING
+    MakeSpaceFor(D_00489FF8, size);
+#else
     FUN_003cb760(D_00489FF8, size);
+#endif
 }
 
 void FUN_003cc058(f32* pos) {
@@ -1240,7 +1307,11 @@ s32 FUN_003cc0e8(s32 idx) {
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CC110);
 
 void FUN_003cc118(void) {
+#ifdef NON_MATCHING
+    DeleteAllRwObjects(D_00489FF8);
+#else
     FUN_003cb1d0(D_00489FF8);
+#endif
 }
 
 __asm__(".balign 8\n");
