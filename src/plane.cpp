@@ -87,7 +87,7 @@ extern "C" {
     void FUN_00376a28(void* cam, f32 r, f32 x, f32 y, f32 z);
     void FUN_003e9568(void* self, void* culprit, CVectorPad pos);
     void FUN_0014e228(void* self, u64 val);
-    void FUN_003ea0e0(void* self, s32 a);
+    void CVehicle_ChangeLawEnforcerState(void* self, s32 a) __asm__("FUN_003ea0e0");
     void FUN_002bd7c8(f32 r, void* data, void* a, void* b, s32 c, s32 d);
     void FUN_002aa058(void* self);
     void CExplosion_AddExplosion(void* creator, void* target, s32 type, void* pos, s32 radius, s32 a, s32 b, s32 c) __asm__("FUN_002e1140");
@@ -192,7 +192,7 @@ void FUN_003f4748(void* self, u32 panel, u32 status);
 s32 FUN_003f4778(void* self, u32 panel);
 void FUN_003f4790(void* self, s32 wheel, u8 status);
 s32 FUN_003f47a0(void* self, s32 wheel);
-void FUN_003f47b0(void* self, s32 door, u32 status);
+void CDamageManager_SetDoorStatus(void* self, s32 door, u32 status) __asm__("FUN_003f47b0");
 s32 FUN_003f4818(void* self, s32 door);
 void FUN_003f4828(void* self, u32 status);
 u8 FUN_003f4848(void* self);
@@ -457,7 +457,7 @@ s32 FUN_003f4850(void* self, u8 door) {
     s32 status = FUN_003f4818(self, door);
     if (status == 3)
         return 0;
-    FUN_003f47b0(self, door, status + 1);
+    CDamageManager_SetDoorStatus(self, door, status + 1);
     return 1;
 }
 
@@ -661,26 +661,26 @@ CPlane* CPlane::Construct(s32 id, u8 createdBy) {
 
     CDoor* door = &m_aDoors[DOOR_FRONT_LEFT];
     if (id == -0x3D7 || id == -0x3D4 || id == -0x3D5) {
-        FUN_003f47b0(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
+        CDamageManager_SetDoorStatus(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
         door->m_fClosedAngle = 0.0f;
         door->m_nAxis = 1;
         door->m_fOpenAngle = 1.8849558f;
         door->m_nDirn = 0;
     } else if (id == -0x3D3) {
-        FUN_003f47b0(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
+        CDamageManager_SetDoorStatus(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
         door->m_fClosedAngle = 0.0f;
         door->m_nAxis = 1;
         door->m_fOpenAngle = -2.3561945f;
         door->m_nDirn = 0;
         FUN_0019b298(m_aCarNodes[CAR_WHEEL_LF])->flags = 0;
     } else if (id == -0x3D0) {
-        FUN_003f47b0(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
+        CDamageManager_SetDoorStatus(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
         door->m_fClosedAngle = 0.0f;
         door->m_nAxis = 2;
         door->m_fOpenAngle = -1.2566371f;
         door->m_nDirn = 0;
     } else if (!isHeli && id == -0x3D6) {
-        FUN_003f47b0(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
+        CDamageManager_SetDoorStatus(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
         door->m_fClosedAngle = 0.0f;
         door->m_nAxis = 1;
         door->m_fOpenAngle = 1.8849558f;
@@ -1990,7 +1990,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
         m_nFlags260 &= 0xFFFFFBFFFFFFFFFFULL;
         CCarCtrl_NumFiretrucksOnDuty--;
     }
-    FUN_003ea0e0(this, 0);
+    CVehicle_ChangeLawEnforcerState(this, 0);
     FUN_002bd7c8(0.8f, gFireManager, this, culprit, 1, 1);
     FUN_002aa058(this);
     if (m_nModelIndex == -0x3D8) {

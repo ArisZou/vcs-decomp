@@ -35,7 +35,7 @@ extern "C" {
     f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     void FUN_003f46a8(void* dm);
-    void FUN_003f47b0(void* dm, s32 a, s32 b);
+    void CDamageManager_SetDoorStatus(void* dm, s32 a, s32 b) __asm__("FUN_003f47b0");
     void FUN_002c01f8(void* a, void* b, s32 c);
     void FUN_00394210(void);
     void FUN_003f4790(void* dm, s32 a, s32 b);
@@ -551,10 +551,10 @@ void FUN_00402d28(void* self) {
     u8* p = (u8*)self;
     u8* dm = p + 0x3B0;
     FUN_003f46a8(dm);
-    FUN_003f47b0(dm, 2, 3);
-    FUN_003f47b0(dm, 3, 3);
-    FUN_003f47b0(dm, 4, 3);
-    FUN_003f47b0(dm, 5, 3);
+    CDamageManager_SetDoorStatus(dm, 2, 3);
+    CDamageManager_SetDoorStatus(dm, 3, 3);
+    CDamageManager_SetDoorStatus(dm, 4, 3);
+    CDamageManager_SetDoorStatus(dm, 5, 3);
     *(u64*)(p + 0x260) &= ~0x0200000000000000ULL;
     FUN_002c01f8(*(void**)(p + 0x50), (void*)FUN_00394210, 2);
     FUN_003f4790(dm, 0, 0);

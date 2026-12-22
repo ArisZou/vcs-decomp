@@ -97,7 +97,7 @@ extern "C" {
     void FUN_003aa760(void* wanted);
     void FUN_0036d5e8(void* ped);
     u8* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
-    s32 FUN_00476098(void* info, u32 flag);
+    s32 WeaponInfoHasFlag(void* info, u32 flag) __asm__("FUN_00476098");
     void* CPed_GetAnimAssociation(void* ped, void* clump, s32 animId) __asm__("FUN_002159a8");
     s32 FUN_00286148(void* pad);
     void DMAudio_PlayOneShot(f32 a, f32 b, void* audio, s32 c, s32 d) __asm__("FUN_002fa458");
@@ -802,7 +802,7 @@ void CPlayerPed::ProcessControl(void) {
 
     if (GetWeapon()->m_eWeaponType == 0x23) {
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x23));
-        s32 animId = FUN_00476098(weaponInfo, 0x200000) ? 0x37 : 0xD6;
+        s32 animId = WeaponInfoHasFlag(weaponInfo, 0x200000) ? 0x37 : 0xD6;
         CAnimBlendAssociation* animAssoc = static_cast<CAnimBlendAssociation*>(
             CPed_GetAnimAssociation(this, m_pRwObject, animId));
         f32 spin = m_fGunSpinSpeed;
@@ -1635,21 +1635,21 @@ f32 CPlayerPed::DoWeaponSmoothSpray(void) {
         case 3:
         case 4:
         case 6:
-            if ((FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != 0 &&
+            if ((WeaponInfoHasFlag(weaponInfo, 0x2000) ? 0xD7 : (WeaponInfoHasFlag(weaponInfo, 0x80000) ? 0xDA : 0)) != 0 &&
                 CPed_GetAnimAssociation(this, m_pRwObject,
-                    FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != NULL) {
+                    WeaponInfoHasFlag(weaponInfo, 0x2000) ? 0xD7 : (WeaponInfoHasFlag(weaponInfo, 0x80000) ? 0xDA : 0)) != NULL) {
                 return 0.01785f;
             }
             return -1.0f;
         case 0xB:
-            if ((FUN_00476098(weaponInfo, 0x100000) ? 0xD8 : 0) != 0 &&
+            if ((WeaponInfoHasFlag(weaponInfo, 0x100000) ? 0xD8 : 0) != 0 &&
                 CPed_GetAnimAssociation(this, m_pRwObject,
-                    FUN_00476098(weaponInfo, 0x100000) ? 0xD8 : 0) != NULL) {
+                    WeaponInfoHasFlag(weaponInfo, 0x100000) ? 0xD8 : 0) != NULL) {
                 return 0.02454369f;
             }
-            if ((FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != 0 &&
+            if ((WeaponInfoHasFlag(weaponInfo, 0x2000) ? 0xD7 : (WeaponInfoHasFlag(weaponInfo, 0x80000) ? 0xDA : 0)) != 0 &&
                 CPed_GetAnimAssociation(this, m_pRwObject,
-                    FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != NULL) {
+                    WeaponInfoHasFlag(weaponInfo, 0x2000) ? 0xD7 : (WeaponInfoHasFlag(weaponInfo, 0x80000) ? 0xDA : 0)) != NULL) {
                 return 0.01785f;
             }
             return 0.03926991f;
@@ -3152,7 +3152,7 @@ void CPlayerPed::MakeChangesForNewWeapon(s32 weaponType) {
     if (!activeInfo->IsFlagSet(0x40)) {
         ClearWeaponTarget(0);
     }
-    s32 animId = FUN_00476098(GetWeaponInfoForType(0x1E), 0x200000) ? 0x37 : 0xD6;
+    s32 animId = WeaponInfoHasFlag(GetWeaponInfoForType(0x1E), 0x200000) ? 0x37 : 0xD6;
     CAnimBlendAssociation* assoc =
         static_cast<CAnimBlendAssociation*>(CPed_GetAnimAssociation(this, m_pRwObject, animId));
     if (assoc != NULL) {

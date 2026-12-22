@@ -49,7 +49,7 @@ extern "C" {
     void* RpAnimBlendClumpGetAssociation(void* clump, s32 animId) __asm__("FUN_001787e8");
     CAnimBlendAssociation* FUN_00215868(f32 blendDelta, CPed* ped, void* clump, s32 groupId, s32 animId);
     void FUN_002186e8(void* ped, void* target);
-    s32 FUN_00218b38(void* ped);
+    s32 GetThreatEntity(void* ped) __asm__("FUN_00218b38");
     s32 FUN_003c4fe8(s32 ent);
     void FUN_00203ce8(void* ped);
     s32 FUN_002ee4c0(void* unk);
@@ -1410,7 +1410,7 @@ void CPed::CheckForThreats() {
     u32 threat = FUN_001effb0(reinterpret_cast<u8*>(this));
     m_nThreatFlags = threat;
     if (threat != 0) {
-        if (FUN_00218b38(this) == 0 && m_pThreatEntity == NULL) {
+        if (GetThreatEntity(this) == 0 && m_pThreatEntity == NULL) {
             m_nThreatFlags = 0;
             m_nThreatCheckTimer = 0;
         } else {
@@ -1429,7 +1429,7 @@ void FUN_001f0b28(u8* ped) {
         s32 threat = FUN_001effb0(ped);
         *(s32*)(ped + 0x76C) = threat;
         if (threat != 0) {
-            if (FUN_00218b38(ped) == 0 && *(s32*)(ped + 0x2B4) == 0) {
+            if (GetThreatEntity(ped) == 0 && *(s32*)(ped + 0x2B4) == 0) {
                 *(s32*)(ped + 0x76C) = 0;
                 *(u32*)(ped + 0x770) = 0;
             } else {
@@ -1446,8 +1446,8 @@ void FUN_001f0b28(u8* ped) {
 // Logic-verified against SLUS_215.90
 extern "C++" {
 void CPed::ClearInvalidThreat() {
-    if (FUN_00218b38(this) != 0) {
-        if (FUN_003c4fe8(FUN_00218b38(this)) == 0) {
+    if (GetThreatEntity(this) != 0) {
+        if (FUN_003c4fe8(GetThreatEntity(this)) == 0) {
             m_nThreatFlags = 0;
             FUN_002186e8(this, NULL);
         }
@@ -1456,15 +1456,15 @@ void CPed::ClearInvalidThreat() {
         m_nThreatFlags = 0;
         m_pThreatEntity = NULL;
     }
-    if (FUN_00218b38(this) == 0 && m_pThreatEntity == NULL) {
+    if (GetThreatEntity(this) == 0 && m_pThreatEntity == NULL) {
         m_nThreatFlags = 0;
     }
 }
 }
 #else
 void FUN_001f0bb0(u8* ped) {
-    if (FUN_00218b38(ped) != 0) {
-        if (FUN_003c4fe8(FUN_00218b38(ped)) == 0) {
+    if (GetThreatEntity(ped) != 0) {
+        if (FUN_003c4fe8(GetThreatEntity(ped)) == 0) {
             *(s32*)(ped + 0x76C) = 0;
             FUN_002186e8(ped, NULL);
         }
@@ -1473,7 +1473,7 @@ void FUN_001f0bb0(u8* ped) {
         *(s32*)(ped + 0x76C) = 0;
         *(s32*)(ped + 0x2B4) = 0;
     }
-    if (FUN_00218b38(ped) == 0 && *(s32*)(ped + 0x2B4) == 0) {
+    if (GetThreatEntity(ped) == 0 && *(s32*)(ped + 0x2B4) == 0) {
         *(s32*)(ped + 0x76C) = 0;
     }
 }

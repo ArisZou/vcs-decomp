@@ -133,7 +133,7 @@ void* AllocMemory(s32) __asm__("FUN_002bd148");
 void CRect_Init(s32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
 s32 FUN_002fcc68(s32);
 s32 FloatToInt(f32) __asm__("FUN_0030c984");
-void FUN_0031c180(void*, void*, s32, s32, s32);
+void CHud_SetHelpMessage(void*, void*, s32, s32, s32) __asm__("FUN_0031c180");
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_00376988(f32, void*);
 void FUN_00376d90(f32, void*, s16);
@@ -510,7 +510,7 @@ void FUN_00283c60(u8* pad, u8 ch) {
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_0031c180(TheHud, Text_Get(gTextObject, D_004B0A50), 1, 0, 1);
+        CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004B0A50), 1, 0, 1);
     } else if (FUN_00283b20(keyBuf, D_00481C20) == 0) {
         pad[0xA5] = 0x20;
         FUN_00283448();

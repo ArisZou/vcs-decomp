@@ -267,7 +267,7 @@ extern "C" {
     void* FUN_002e62e8(void* mem, s32 mi, s32 createdBy);
     void DMAudio_PlayOneShot(f32 a, f32 b, void* audio, s32 c, s32 d) __asm__("FUN_002fa458");
     void PlayFrontEndSound(void* audio, s32 sound, s32 flag) __asm__("FUN_002fa808");
-    void FUN_0031c180(void* hud, void* text, s32 a, s32 b, s32 c);
+    void CHud_SetHelpMessage(void* hud, void* text, s32 a, s32 b, s32 c) __asm__("FUN_0031c180");
     void* FUN_00335298(void* mem, s32 mi, s32 createdBy);
     void FUN_00345080(void* bike);
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
@@ -943,27 +943,27 @@ void CGarage_UpdateBombShop(CGarage* garage) {
             if (mode < 2) {
                 if (TheHud == NULL) CHud_Alloc();
                 if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
-                FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7EE0), 0, 0, 1);
+                CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004C7EE0), 0, 0, 1);
             } else if (mode <= 3) {
                 if (TheHud == NULL) CHud_Alloc();
                 if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
-                FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7EE8), 0, 0, 1);
+                CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004C7EE8), 0, 0, 1);
             }
         } else if (type == GARAGE_BOMBSHOP1) {
             u16 mode = static_cast<u16>(CPad::GetPad(0)->Mode);
             if (mode < 2) {
                 if (TheHud == NULL) CHud_Alloc();
                 if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
-                FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7ED0), 0, 0, 1);
+                CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004C7ED0), 0, 0, 1);
             } else if (mode <= 3) {
                 if (TheHud == NULL) CHud_Alloc();
                 if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
-                FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7ED8), 0, 0, 1);
+                CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004C7ED8), 0, 0, 1);
             }
         } else if (type == GARAGE_BOMBSHOP3) {
             if (TheHud == NULL) CHud_Alloc();
             if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
-            FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7EF0), 0, 0, 1);
+            CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004C7EF0), 0, 0, 1);
         }
         if (D_0048743C == 0) {
             FUN_0025d090(D_004C7EF8, -1, 4000, -1);
@@ -1644,7 +1644,7 @@ void CGarage_UpdateHideout(CGarage* garage) {
                     (CTimer::GetTimeInMilliseconds() - D_00487464) >= 0x4651) {
                     if (TheHud == NULL) CHud_Alloc();
                     if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
-                    FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7F68), 0, 0, 1);
+                    CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004C7F68), 0, 0, 1);
                     D_00487464 = CTimer::GetTimeInMilliseconds();
                 }
             }

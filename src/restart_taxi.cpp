@@ -344,7 +344,7 @@ extern "C" {
     CAnimBlendAssociation* FUN_00224fd0(void*, void*, s32, s32);
     CAnimBlendAssociation* FUN_00219438(CPed*);
     void FUN_002fd098(void*, void*);
-    void FUN_002fd838(void*, void*);
+    void OnEnterCarTaskComplete(void*, void*) __asm__("FUN_002fd838");
     void FUN_002fd668(void*, void*);
     void FUN_002022f0(CPed*, s32, s32, s32);
     void FUN_00300818(void*, void*, u16, s32);
@@ -3473,7 +3473,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 return;
             }
         }
-        CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
+        CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), OnEnterCarTaskComplete, ped);
         self->BikeFlags64() |= 0x100000000ULL;
         return;
     }
@@ -3486,7 +3486,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             }
             CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
             FUN_00219418(ped, assoc);
-            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
+            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), OnEnterCarTaskComplete, ped);
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
@@ -3500,7 +3500,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
         }
         CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
         ped->m_pVehicleAnim = assoc;
-        CAnimBlendAssociation_SetFinishCallback(assoc, FUN_002fd838, ped);
+        CAnimBlendAssociation_SetFinishCallback(assoc, OnEnterCarTaskComplete, ped);
         target = drv;
     } else if ((u32)(door - 2) < 2) {
         CPed* drv = static_cast<CPed*>(self->m_pDriver);
@@ -3511,7 +3511,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             s32 anim = FUN_00346898(self, door == 2 ? 1 : 0);
             CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
             FUN_00219418(ped, assoc);
-            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
+            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), OnEnterCarTaskComplete, ped);
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
@@ -3562,7 +3562,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                 FUN_00219418(ped, assoc);
             }
-            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
+            CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), OnEnterCarTaskComplete, ped);
         } else {
             f32 spd = sqrtf_ee(self->m_vecFrictionMoveSpeed.x * self->m_vecFrictionMoveSpeed.x
                              + self->m_vecFrictionMoveSpeed.y * self->m_vecFrictionMoveSpeed.y

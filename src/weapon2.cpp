@@ -202,7 +202,7 @@ extern "C" {
     void ClearNextPathNode(s32) __asm__("FUN_00218750");
     s32 FUN_00218758(s32);
     s32 FUN_00218990(s32);
-    s32 FUN_00218b38(s32);
+    s32 GetThreatEntity(s32) __asm__("FUN_00218b38");
     void FUN_00218b40(void*, s32);
     void SetPedState(s32, s32) __asm__("FUN_00219340");
     s32 IsPedInVehicle(s32) __asm__("FUN_00219d50");
@@ -2817,7 +2817,7 @@ extern "C" s32 IsTargetAttackerHostileToPlayer(const WeaponTargetInfo* target) _
 s32 IsTargetAttackerHostileToPlayer(const WeaponTargetInfo* target) {
     WeaponTargetEntity* entity = target->m_pEntity;
     if ((entity->m_nFlags & 0xE) == 6) {
-        WeaponTargetEntity* attacker = (WeaponTargetEntity*)FUN_00218b38((s32)entity);
+        WeaponTargetEntity* attacker = (WeaponTargetEntity*)GetThreatEntity((s32)entity);
         if (attacker != NULL && (attacker->m_nFlags & 0xE) == 6) {
             if (IsPedPlayer((s32)attacker) == 0) {
                 if (attacker->m_pOwner == FindPlayerPed()) {
@@ -4161,7 +4161,7 @@ public:
         FUN_001f0bb0(reinterpret_cast<s32>(this));
     }
     inline CEntity* GetThreatEntity() {
-        return reinterpret_cast<CEntity*>(FUN_00218b38(reinterpret_cast<s32>(this)));
+        return reinterpret_cast<CEntity*>(GetThreatEntity(reinterpret_cast<s32>(this)));
     }
     inline void GetEventOrThreatPosition(CVector2D* outPos) {
         FUN_00218b40(outPos, reinterpret_cast<s32>(this));

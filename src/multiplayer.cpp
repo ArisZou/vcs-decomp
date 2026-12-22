@@ -618,7 +618,7 @@ void FUN_003dff20(void*, void*, void*);
 void FUN_003dffd0(void*, void*, void*, void*, void*, void*);
 void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void Font_DrawRect(void*) __asm__("FUN_003f4050");
-f32 FUN_003f4138(void);
+f32 Font_GetHeight(void) __asm__("FUN_003f4138");
 void FUN_003f4180(s32);
 s32 FUN_003f4280(void*, s32, s32, void*, s32);
 void FUN_003dff80(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -729,7 +729,7 @@ void CCopPed_ProcessStinger(CPed* ped) __asm__("FUN_00327d98");
 s32 FUN_0040d420(void);
 CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
 s32 FUN_00203e30(CPed*);
-s32 FUN_00476098(CWeaponInfo*, s32);
+s32 WeaponInfoHasFlag(CWeaponInfo*, s32) __asm__("FUN_00476098");
 void FUN_00203ba0(CPed*, s32);
 void FUN_00203a98(CPed*, s32);
 CPed* FUN_00218a48(CPed*);
@@ -738,7 +738,7 @@ s32 CWorld_GetIsLineOfSightClear(const CVectorPad*, const CVectorPad*, s32, s32,
 s32 FUN_003ea160(CVehicle*);
 s32 FUN_0020c320(CPed*);
 void FUN_002195d8(CPed*, CVehicle*);
-s32 FUN_00200148(CPed*, s32);
+s32 CPed_GetWeaponSlot(CPed*, s32) __asm__("FUN_00200148");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 void FUN_00326fd8(void*, s32);
 void CCopPed_SetPursuit(CPed* ped, s32 force) __asm__("FUN_00326fd8");
@@ -957,7 +957,7 @@ void DrawHudZoneName(CHud* hud) {
         if (D_004CD121 == 0 && hud->m_pZoneToPrint != NULL) {
             CRGBA color;
             RGBA_Make(&color, 0xFF, 0xFF, 0xFF, (s32)alpha & 0xFF);
-            f32 height = FUN_003f4138();
+            f32 height = Font_GetHeight();
             CRect rect;
             Rect_Set(0.0f, 234.0f, 456.0f, height + 234.0f, &rect);
             FUN_003f3d88(hud->m_pZoneToPrint, 0, 0, &color, &rect, 1);
@@ -1063,7 +1063,7 @@ void DrawVehicleName(CHud* hud) {
 
         CRGBA color;
         RGBA_Make(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-        f32 height = FUN_003f4138();
+        f32 height = Font_GetHeight();
 
         CRect rect;
         Rect_Set(0.0f, 210.0f, 456.0f, height + 210.0f, &rect);
@@ -1120,7 +1120,7 @@ void DrawOnscreenCounterLabels(CHud* hud) {
                     MenuPrefs_Initialise();
                 }
                 f32 x = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 415.0f : 405.0f;
-                f32 height = FUN_003f4138();
+                f32 height = Font_GetHeight();
 
                 CRect rect;
                 Rect_Set(x, y, 454.0f, y + height, &rect);
@@ -1165,7 +1165,7 @@ void DrawOnscreenTimer(CHud* hud) {
 
             f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
                         + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
-            f32 h = FUN_003f4138();
+            f32 h = Font_GetHeight();
 
             CRect rect;
             Rect_Set(0.0f, y, 456.0f, y + h, &rect);
@@ -1194,7 +1194,7 @@ void DrawOnscreenTimer(CHud* hud) {
                 f32 maxX = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 415.0f : 405.0f;
                 f32 endX = 456.0f - (f32)(width + 4);
                 f32 x = (f32)(s32)(endX < maxX ? endX : maxX);
-                f32 h2 = FUN_003f4138();
+                f32 h2 = Font_GetHeight();
 
                 Rect_Set(0.0f, y2, x, y2 + h2, &rect);
                 Font_DrawRect(&rect);
@@ -1248,7 +1248,7 @@ void DrawOnscreenCounters(CHud* hud) {
 
                 f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
                             + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
-                f32 height = FUN_003f4138();
+                f32 height = Font_GetHeight();
                 CRect rect;
                 Rect_Set(0.0f, y, 456.0f, y + height, &rect);
                 Font_DrawRect(&rect);
@@ -1339,7 +1339,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 }
                 x = (f32)(s32)x;
 
-                f32 height = FUN_003f4138();
+                f32 height = Font_GetHeight();
                 CRect rect;
                 Rect_Set(0.0f, y, x, y + height, &rect);
                 Font_DrawRect(&rect);
@@ -1660,7 +1660,7 @@ void DrawHelpMessage(CHud* hud) {
     CRect rect;
     Rect_Set(28.0f, 20.0f, right, 272.0f, &rect);
     s32 lines = FUN_003f4308(hud->m_aHelpText3, (s32)rect.left, &rect, 1);
-    f32 lineHeight = FUN_003f4138();
+    f32 lineHeight = Font_GetHeight();
     rect.top = (f32)((s32)((f32)lines * lineHeight) + 20);
 
     RGBA_Make(&color, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -3280,7 +3280,7 @@ void CCopPed_CopAI(CPed* ped) {
         FUN_00203e30(ped);
         if (ped->bIsDucking) {
             if (!ped->bCrouchWhenShooting ||
-                FUN_00476098(weaponInfo, WEAPONFLAG_CROUCH_FIRE) == 0) {
+                WeaponInfoHasFlag(weaponInfo, WEAPONFLAG_CROUCH_FIRE) == 0) {
                 return;
             }
         }
@@ -3472,7 +3472,7 @@ void CCopPed_CopAI(CPed* ped) {
     } else if (wantedLevel == 1 && weaponType == WEAPONTYPE_UNARMED) {
         CPed* local = reinterpret_cast<CPed*>(FindPlayerPed());
         if (local->m_pCurrentPhysSurface == NULL) {
-            s32 slot = FUN_00200148(ped, WEAPONTYPE_NIGHTSTICK);
+            s32 slot = CPed_GetWeaponSlot(ped, WEAPONTYPE_NIGHTSTICK);
             if (slot < 0) {
                 CPed_SetCurrentWeapon(ped, WEAPONTYPE_UNARMED);
             } else {

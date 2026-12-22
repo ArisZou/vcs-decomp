@@ -94,7 +94,7 @@ extern "C" {
     void FUN_001fedc8(void*, void*);
     s64 FUN_003efd00(void*);
     s64 FUN_003f4818(void*, s32);
-    void FUN_003f47b0(void*, s32, s32);
+    void CDamageManager_SetDoorStatus(void*, s32, s32) __asm__("FUN_003f47b0");
     void ClearNextPathNode(void*) __asm__("FUN_00218750");
     s64 FUN_002d07f0(void*);
     void FUN_00392e68(void*);

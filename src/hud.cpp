@@ -116,7 +116,7 @@ void Font_SetStyle(s32) __asm__("FUN_003f4000");
 void Font_SetColor(CRGBA*) __asm__("FUN_003f4020");
 void Font_DrawRect(CRect*) __asm__("FUN_003f4050");
 void Font_SetScale(f32) __asm__("FUN_003f40b0");
-f32 FUN_003f4138(void);
+f32 Font_GetHeight(void) __asm__("FUN_003f4138");
 void FUN_003f4180(s32);
 void RGBA_Make(CRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
@@ -1007,7 +1007,7 @@ void CHud::DrawAfterFade() {
 
     CRect rect;
     Rect_Set(&rect, 0.0f, 0.0f, 460.0f, 272.0f);
-    f32 h = FUN_003f4138();
+    f32 h = Font_GetHeight();
     FUN_003f3d88(m_BigMessage[1], 0, (s32)(268.0f - h), &col, &rect, 0);
 }
 extern "C" {

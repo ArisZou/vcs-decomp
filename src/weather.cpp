@@ -97,8 +97,8 @@ extern "C" {
     f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
-    s32 FUN_0040d478(void);
-    s32 FUN_0040d490(void);
+    s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
+    s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
     s32 FUN_00377468(void*);
     s32 FUN_003ea5d0(s32);
     void FUN_001ebc98(s32);
@@ -208,7 +208,7 @@ void CWeather_Update(void) {
         }
     }
 
-    if (NewWeatherType != 2 || OldWeatherType != 2 || FUN_0040d478() || FUN_0040d490() || gTimeCycle->m_fExtraColourInter > 0.0f) {
+    if (NewWeatherType != 2 || OldWeatherType != 2 || CCullZones_CamNoRain() || CCullZones_PlayerNoRain() || gTimeCycle->m_fExtraColourInter > 0.0f) {
         D_004CD2E0 = 0;
         D_004CD638 = 0;
     } else if (D_004CD638 != 0) {
@@ -489,7 +489,7 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4528);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_AddRain(void) {
-    if (FUN_0040d478() || FUN_0040d490() || gTimeCycle->m_fExtraColourInter > 0.0f) {
+    if (CCullZones_CamNoRain() || CCullZones_PlayerNoRain() || gTimeCycle->m_fExtraColourInter > 0.0f) {
         return;
     }
     if (FUN_00377468(&TheCamera)) {
@@ -689,7 +689,7 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4bd0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_RenderRainStreaks(void) {
-    if (FUN_0040d478() || FUN_0040d490() || gTimeCycle->m_fExtraColourInter > 0.0f) {
+    if (CCullZones_CamNoRain() || CCullZones_PlayerNoRain() || gTimeCycle->m_fExtraColourInter > 0.0f) {
         return;
     }
     s32 baseIntensity = static_cast<s32>(255.0f * Rain);

@@ -160,7 +160,7 @@ extern "C" {
     void FUN_001f13d0(void*);
     void FUN_001fa430(void*, void*);
     s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
-    void FUN_001ffc90(void*, s32);
+    void CPed_RemoveWeaponModel(void*, s32) __asm__("FUN_001ffc90");
     s32 CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
     void FUN_00200168(void*, s32);
     void FUN_00200268(void*, s32, s32);
@@ -186,7 +186,7 @@ extern "C" {
     void FUN_00215928(void*, s32, s32, s32);
     void FUN_00217af8(void*, void*, s32);
     void ClearNextPathNode(void*) __asm__("FUN_00218750");
-    void* FUN_00218b38(void*);
+    void* GetThreatEntity(void*) __asm__("FUN_00218b38");
     void FUN_002190c0(void*, s32);
     void SetPedState(void*, s32) __asm__("FUN_00219340");
     void FUN_00219418(void*, s32);
@@ -3316,7 +3316,7 @@ s32 GiveWeaponToChar(u8* script) {
             FUN_003e9520(ped->m_pMyVehicle, ped) != 0) {
             CWeapon& activeWeapon = ped->m_Weapons[ped->m_nActiveWeaponSlot];
             u8* info = GetWeaponInfoForType(activeWeapon.m_eWeaponType);
-            FUN_001ffc90(ped, *(s32*)(info + 0x60));
+            CPed_RemoveWeaponModel(ped, *(s32*)(info + 0x60));
         } else if (!inVehicle && IsPedPlayer(ped) == 0) {
             CWeapon& activeWeapon = ped->m_Weapons[ped->m_nActiveWeaponSlot];
             GetWeaponInfoForType(activeWeapon.m_eWeaponType);
@@ -6147,7 +6147,7 @@ s32 Script_GetCharTargetPed(u8* script) {
     CPed* ped = (CPed*)GetPed(PARAM_I(0));
     PARAM_I(0) = -1;
     if (ped != NULL) {
-        CEntity* target = (CEntity*)FUN_00218b38(ped);
+        CEntity* target = (CEntity*)GetThreatEntity(ped);
         if (target != NULL && target->IsPed()) {
             PARAM_I(0) = FUN_004701b8(ms_pPedPool, target);
         }

@@ -37,7 +37,7 @@ extern "C" {
     extern u8 D_004E49CC[];
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern s32 bHasPlayerCheated __asm__("D_00487A54");
-    extern s32 D_004CD43C;
+    extern s32 CStats_CheatedCount __asm__("D_004CD43C");
     extern s32 D_004CD460;
     extern s32 D_004CD474;
     extern f32 D_004CD18C;
@@ -333,7 +333,7 @@ void CStats_Init(void) {
     D_004CD4B4 = 0;
     D_004CD150 = 0;
     D_004CD390 = 0;
-    D_004CD43C = 0;
+    CStats_CheatedCount = 0;
     CLEAR_ARR(D_004CD468, 1, 0);
     CLEAR_ARR(D_007419F8, 9, 0x7fffffff);
     CLEAR_ARR(D_00741A20, 9, 0);
@@ -997,8 +997,8 @@ s32 CStats_FindCriminalRatingNumber(void) {
     s32 rating = D_004CD4C0 - D_004CD398 * 3 - D_004CD394 * 3 + D_004CD464 * 30 +
                  D_004CD484 + D_004CD488 + D_004CD494 * 10 + D_004CD48C * 10 + D_004CD498 +
                  players[PlayerInFocus].m_nMoney / 5000;
-    if (bHasPlayerCheated != 0 || D_004CD43C > 0) {
-        rating -= D_004CD43C;
+    if (bHasPlayerCheated != 0 || CStats_CheatedCount > 0) {
+        rating -= CStats_CheatedCount;
         if (rating < -9999) {
             rating = -10000;
         }
@@ -1023,8 +1023,8 @@ extern "C" s32 FUN_0028b0d0(void) {
     s32 rating = D_004CD4C0 - D_004CD398 * 3 - D_004CD394 * 3 + D_004CD464 * 30 +
                  D_004CD484 + D_004CD488 + D_004CD494 * 10 + D_004CD48C * 10 + D_004CD498 +
                  ((Unk4E4910*)gPlayers)[(u32)PlayerInFocus].f_bc / 5000;
-    if (bHasPlayerCheated != 0 || D_004CD43C > 0) {
-        rating -= D_004CD43C;
+    if (bHasPlayerCheated != 0 || CStats_CheatedCount > 0) {
+        rating -= CStats_CheatedCount;
         if (rating < -9999) {
             rating = -10000;
         }

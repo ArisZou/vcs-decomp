@@ -39,7 +39,7 @@ extern "C" {
     s32 FUN_0020c400(CEntity* ped);
     CEntity* IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
     CEntity* FUN_00218990(CEntity* ped);
-    s32 FUN_00200148(CEntity* ped, s32 weaponType);
+    s32 CPed_GetWeaponSlot(CEntity* ped, s32 weaponType) __asm__("FUN_00200148");
     void CParticle_AddParticle(s32 a, s32 type, const CVectorPad* pos, const CVector* vel, s32 e, f32 f, s32 g, s32 h, s32 i) __asm__("FUN_001e9040");
     void FUN_001e8e70(f32 a, s32 b, s32 type, const CVectorPad* p1, const CVectorPad* p2, const CVector* vel, s32 g, s32 h, s32 i, s32 j);
     void FUN_00196cf0(f32 x, f32 y, f32 z, f32 radius, CEntity* source);
@@ -547,9 +547,9 @@ void UpdateProjectiles(void) {
                 RemoveProjectile(info, proj, 1);
             } else if (info->m_pSource != NULL && (info->m_pSource->m_nFlags1_3 == 3) && IsPedPlayer(info->m_pSource)) {
                 CPed* ped = static_cast<CPed*>(info->m_pSource);
-                s32 slot = FUN_00200148(ped, 0x24);
+                s32 slot = CPed_GetWeaponSlot(ped, 0x24);
                 if (ped->m_Weapons[slot].m_eWeaponType != 0x24 ||
-                    ped->m_Weapons[FUN_00200148(ped, 0x24)].m_nAmmoTotal == 0) {
+                    ped->m_Weapons[CPed_GetWeaponSlot(ped, 0x24)].m_nAmmoTotal == 0) {
                     info->m_nExplosionTime = 0;
                 }
             }

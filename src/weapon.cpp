@@ -202,7 +202,7 @@ extern "C" {
     void FUN_001d8e20(void* ped, void* outPos, s32 bone);
 
     u8* FUN_00407120(s32 weaponType);
-    s32 FUN_00476098(void* info, s32 flag);
+    s32 WeaponInfoHasFlag(void* info, s32 flag) __asm__("FUN_00476098");
     void CAnimManager_Alloc(s32 arg) __asm__("FUN_0046fe00");
     void FUN_00179650(void);
     void FUN_002e0fc8(void);
@@ -848,9 +848,9 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     CWeaponInfo* info = GetWeaponInfoForType(weap->m_eWeaponType);
     CPed* shooterPed = static_cast<CPed*>(shooter);
     CPhysical* shooterPhysical = static_cast<CPhysical*>(shooter);
-    s32 stealthAnim = FUN_00476098(info, 0x2000) ? 0xD7 : (FUN_00476098(info, 0x80000) ? 0xDA : 0);
+    s32 stealthAnim = WeaponInfoHasFlag(info, 0x2000) ? 0xD7 : (WeaponInfoHasFlag(info, 0x80000) ? 0xDA : 0);
     if (stealthAnim != 0) {
-        s32 animToCheck = FUN_00476098(info, 0x2000) ? 0xD7 : (FUN_00476098(info, 0x80000) ? 0xDA : 0);
+        s32 animToCheck = WeaponInfoHasFlag(info, 0x2000) ? 0xD7 : (WeaponInfoHasFlag(info, 0x80000) ? 0xDA : 0);
         hasStealth = RpAnimBlendClumpGetAssociation(shooter->m_pRwObject, animToCheck) != NULL;
     }
     if (shooter == FindPlayerPed()) {
@@ -3985,13 +3985,13 @@ void CWeapon_Update(CWeapon* weap, s32 audioEntity, CPed* ped) {
         }
         CAnimBlendAssociation* reloadAssoc = NULL;
         if (ped != NULL) {
-            if (FUN_00476098(info, 0x8000) != 0 &&
+            if (WeaponInfoHasFlag(info, 0x8000) != 0 &&
                 (gPlayers[PlayerInFocus].m_bFastReload == 0 || !ped->IsPlayer())) {
-                s32 animId = FUN_00476098(info, 0x8000) != 0 ? 0xD8 : 0;
+                s32 animId = WeaponInfoHasFlag(info, 0x8000) != 0 ? 0xD8 : 0;
                 reloadAssoc = static_cast<CAnimBlendAssociation*>(
                     RpAnimBlendClumpGetAssociation(ped->m_pRwObject, animId));
                 if (reloadAssoc == NULL) {
-                    animId = FUN_00476098(info, 0x8000) != 0 ? 0xD9 : 0;
+                    animId = WeaponInfoHasFlag(info, 0x8000) != 0 ? 0xD9 : 0;
                     reloadAssoc = static_cast<CAnimBlendAssociation*>(
                         RpAnimBlendClumpGetAssociation(ped->m_pRwObject, animId));
                 }

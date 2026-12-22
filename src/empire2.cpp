@@ -237,7 +237,7 @@ extern "C" {
     void FUN_003eee30(void* self, void* atomic, s32 alpha);
     f32 Asin(f32 x) __asm__("FUN_0044a548");
     f32 NormaliseAngle(f32 x) __asm__("FUN_00369178");
-    s32 FUN_0040d490(void);
+    s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
     s32 FUN_003aae58(void* ptr);
     void FindPlayerCoors(CVector* outPos) __asm__("FUN_0024a150");
     f32 FUN_00129ef0(const CVectorPad* l0, const CVectorPad* l1, const CVector* point);
@@ -341,7 +341,7 @@ extern "C" {
     s32 FUN_002e1140(void* victim, void* creator, s32 type, const CVectorPad* pos,
                      s32 time, u8 makeSound, u32 unk7, s32 unk8);
     void FUN_003f4af8(void* damageManager);
-    void FUN_003ea0e0(void* self, s32 value);
+    void CVehicle_ChangeLawEnforcerState(void* self, s32 value) __asm__("FUN_003ea0e0");
     void FUN_00376a28(u8* cam, f32 force, f32 x, f32 y, f32 z);
     void FUN_003e9568(void* self, void* culprit, CVectorPad pos);
     void FUN_002bd7c8(f32 strength, u8* fireMgr, void* entityOnFire, void* fleeFrom,
@@ -1580,7 +1580,7 @@ void CEmpireAircraft::ProcessControl() {
 
     if ((m_nFlags & 0x200000ULL) != 0) {
         m_fTrackCloseness = 0.0f;
-    } else if (FUN_0040d490() != 0) {
+    } else if (CCullZones_PlayerNoRain() != 0) {
         m_fTrackCloseness = 0.0f;
     } else {
         s32 state = AutoPilot.m_nCarMission;
@@ -2547,7 +2547,7 @@ void UpdateEmpireAircraft(void) {
         }
     }
 
-    if (FUN_0040d490() != 0 || CGame_currArea != 0) {
+    if (CCullZones_PlayerNoRain() != 0 || CGame_currArea != 0) {
         maxActive = 0;
     }
     if (D_00488190 == 0) {
@@ -3045,7 +3045,7 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
         CCarCtrl_NumFiretrucksOnDuty--;
     }
 
-    FUN_003ea0e0(this, 0);
+    CVehicle_ChangeLawEnforcerState(this, 0);
     FUN_002bd7c8(0.8f, gFireManager, this, culprit, 1, 1);
     FUN_002aa058(this);
 

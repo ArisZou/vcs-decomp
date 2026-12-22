@@ -75,7 +75,7 @@ extern "C" {
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk8, s32 unk9) __asm__("FUN_0018fc88");
     s32 CWorld_ProcessVerticalLine(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
     void* CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk9, s32 unk10) __asm__("FUN_00197908");
-    s32 FUN_003774a8(CCamera* cam);
+    s32 CCamera_GetLookDirection(CCamera* cam) __asm__("FUN_003774a8");
     void FUN_00406ef8(CVectorPad* pos, s32 unk);
     s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
@@ -741,7 +741,7 @@ void CCoronas::Update() {
     if (cam.LookingLeft) camLook |= 1;
     if (cam.LookingRight) camLook |= 2;
     if (cam.LookingBehind) camLook |= 4;
-    if (FUN_003774a8(&TheCamera) == 0) camLook |= 8;
+    if (CCamera_GetLookDirection(&TheCamera) == 0) camLook |= 8;
 
     if (camLook == D_00487A20) {
         s32 nextB = D_004878B0 - 1;

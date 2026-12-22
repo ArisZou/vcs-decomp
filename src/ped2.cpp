@@ -40,7 +40,7 @@ extern "C" {
     void FUN_0014f420(void* ped);
     void CPed_SetLookFlag(void* ped, void* target, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0d68");
     void FUN_00203a70(u8* ped, s32 time);
-    void FUN_001ffc90(u8* ped, s32 modelIdx);
+    void CPed_RemoveWeaponModel(u8* ped, s32 modelIdx) __asm__("FUN_001ffc90");
     s32 CPed_GiveWeapon(u8* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     s32 FUN_00200148(u8* ped, s32 weaponType);
     void FUN_00200168(u8* ped, s32 slot);
@@ -112,7 +112,7 @@ extern "C" {
     void FUN_001aab38(void* ped);
     void FUN_003bc9a8(void* ped);
     u8* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
-    s32 FUN_00476098(void* info, s32 flag);
+    s32 WeaponInfoHasFlag(void* info, s32 flag) __asm__("FUN_00476098");
     void FUN_001f1610(void* ped);
     void FUN_001f1438(void* ped);
     void FUN_001f0f08(void* ped);
@@ -164,9 +164,9 @@ extern "C" {
     s32 FUN_0024e880(void* hier, s32 id);
     s32 FUN_0024e878(void* hier);
     void FUN_00175338(void* out, void* in, s32 count, void* mat);
-    s32 FUN_0036c558(u8 surface);
-    s32 FUN_0040d478(void);
-    s32 FUN_0040d490(void);
+    s32 CSurfaceTable_GetAdhesionGroup(u8 surface) __asm__("FUN_0036c558");
+    s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
+    s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
     void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void* FUN_00218990(void* ped);
     void FUN_002071a0(f32 a, void* ped, void* pos, s32 b, void* ent, s32 c, s32 d);
@@ -188,7 +188,7 @@ extern "C" {
     void FUN_002fcc80(void* out, void* veh, s32 door);
     void FUN_003e8f50(...);
     s32 FUN_003ea160(void* veh);
-    void FUN_003ea0e0(void* veh, s32 a);
+    void CVehicle_ChangeLawEnforcerState(void* veh, s32 a) __asm__("FUN_003ea0e0");
     void FUN_003e8ab8(void* veh, void* ped);
     s32 FUN_003e9878(void* veh);
     s32 FUN_003e98c8(void* veh);
@@ -1465,10 +1465,10 @@ void CPed::ProcessControl() {
             isHeavy = true;
         }
         if (weaponInfo != NULL) {
-            s32 anim1 = (FUN_00476098(weaponInfo, 0x8000) == 0) ? 0 : 0xD9;
+            s32 anim1 = (WeaponInfoHasFlag(weaponInfo, 0x8000) == 0) ? 0 : 0xD9;
             assoc = reinterpret_cast<CAnimBlendAssociation*>(CPed_GetAnimAssociation(this, m_pRwObject, anim1));
             if (assoc == NULL) {
-                s32 anim2 = (FUN_00476098(weaponInfo, 0x8000) == 0) ? 0 : 0xD8;
+                s32 anim2 = (WeaponInfoHasFlag(weaponInfo, 0x8000) == 0) ? 0 : 0xD8;
                 assoc = reinterpret_cast<CAnimBlendAssociation*>(CPed_GetAnimAssociation(this, m_pRwObject, anim2));
             }
         }
@@ -2299,7 +2299,7 @@ void CPed::PlayFootSteps() {
                     FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.1f, right.y * 0.1f,
                                  4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
                 }
-                if (Rain <= 0.1f || FUN_0040d478() != 0 || FUN_0040d490() != 0) {
+                if (Rain <= 0.1f || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
                     if (IsPedPlayer() != 0) {
                         particleProduceFootDust(0.0f, this, pos, 4);
                     }
@@ -2332,7 +2332,7 @@ void CPed::PlayFootSteps() {
                     FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
                                  4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
                 }
-                if (Rain <= 0.1f || FUN_0040d478() != 0 || FUN_0040d490() != 0) {
+                if (Rain <= 0.1f || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
                     if (IsPedPlayer() != 0) {
                         particleProduceFootDust(0.0f, this, pos, 4);
                     }
@@ -2343,7 +2343,7 @@ void CPed::PlayFootSteps() {
         } else {
             f32 animMid = (walkRunAssoc->m_nAnimId == 2) ? 0.53333336f : 0.33333334f;
             f32 volume = 1.0f;
-            switch (FUN_0036c558(m_nSurfaceTouched)) {
+            switch (CSurfaceTable_GetAdhesionGroup(m_nSurfaceTouched)) {
             case 3:
                 if ((GetRandomNumber() & 0x7F) == 0) {
                     SetFall(0, 0x1E, 0);
@@ -3327,7 +3327,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 veh->m_nDoorLock = 1;
             }
             if (ped->m_nPedType == PEDTYPE_COP && veh->IsLawEnforcementVehicle()) {
-                FUN_003ea0e0(veh, 0);
+                CVehicle_ChangeLawEnforcerState(veh, 0);
             }
             s32 vehType = veh->m_vehType;
             if ((vehType == 6 || vehType == 8) &&
@@ -3410,7 +3410,7 @@ void CPed::PedSetDraggedOutCarCB(CAnimBlendAssociation* dragAssoc, CPed* ped) {
                 ped->m_pMyVehicle->m_nDoorLock = 1;
             }
             if (ped->m_nPedType == PEDTYPE_COP && ped->m_pMyVehicle->IsLawEnforcementVehicle()) {
-                FUN_003ea0e0(ped->m_pMyVehicle, 0);
+                CVehicle_ChangeLawEnforcerState(ped->m_pMyVehicle, 0);
             }
         } else {
             ped->m_pMyVehicle->RemovePassenger(ped);
@@ -3601,7 +3601,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
             CCarCtrl_NumFiretrucksOnDuty--;
         }
         if (ped->m_nPedType == PEDTYPE_COP && FUN_003ea160(veh) != 0) {
-            FUN_003ea0e0(veh, 1);
+            CVehicle_ChangeLawEnforcerState(veh, 1);
         }
         if (!veh->m_bEngineOn) {
             veh->m_bEngineOn = true;
@@ -3747,7 +3747,7 @@ void CPed::AddWeaponModel(s32 modelId) {
     }
     CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
     if (m_pWeaponModel != NULL) {
-        FUN_001ffc90(reinterpret_cast<u8*>(this), -1);
+        CPed_RemoveWeaponModel(reinterpret_cast<u8*>(this), -1);
     }
     if (CStreaming_HasModelLoaded(modelId) == 0) {
         CStreaming_RequestModel(modelId, 4, &D_004ABBD8);
@@ -3916,7 +3916,7 @@ s32 CPed::GiveWeapon(s32 weaponType, s32 ammo, s32 unused) {
                 }
             }
             CWeaponInfo* oldInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon->m_eWeaponType));
-            FUN_001ffc90(reinterpret_cast<u8*>(this), oldInfo->m_nModelId);
+            CPed_RemoveWeaponModel(reinterpret_cast<u8*>(this), oldInfo->m_nModelId);
             FUN_002c0ec0(weapon);
         }
         if (weaponType != 0) {
@@ -3973,7 +3973,7 @@ void SetCurrentWeapon(CPed* ped, s32 slot) {
     }
     if (ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType != 0) {
         u8* info = GetWeaponInfoForType(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
-        FUN_001ffc90(reinterpret_cast<u8*>(ped), *reinterpret_cast<s32*>(info + 0x60));
+        CPed_RemoveWeaponModel(reinterpret_cast<u8*>(ped), *reinterpret_cast<s32*>(info + 0x60));
     }
     ped->m_nActiveWeaponSlot = static_cast<s8>(slot);
     u8* playerInfo = static_cast<u8*>(FindPlayerPed());
@@ -3992,7 +3992,7 @@ void FUN_00200168(u8* ped, s32 slot) {
     }
     if (*(s32*)(ped + *(s8*)(ped + 0x789) * 0x1C + 0x578) != 0) {
         u8* info = GetWeaponInfoForType(*(s32*)(ped + *(s8*)(ped + 0x789) * 0x1C + 0x578));
-        FUN_001ffc90(ped, *(s32*)(info + 0x60));
+        CPed_RemoveWeaponModel(ped, *(s32*)(info + 0x60));
     }
     *(s8*)(ped + 0x789) = (s8)slot;
     u8* playerInfo = (u8*)FindPlayerPed();
@@ -4075,7 +4075,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00200358);
 #ifdef NON_MATCHING
 } // extern "C"
 void CPed::ClearWeapons() {
-    FUN_001ffc90(reinterpret_cast<u8*>(this), -1);
+    CPed_RemoveWeaponModel(reinterpret_cast<u8*>(this), -1);
     for (s16 i = 0; i < 10; i++) {
         FUN_002c0ec0(&m_Weapons[i]);
     }
@@ -4084,7 +4084,7 @@ void CPed::ClearWeapons() {
 extern "C" {
 #else
 void FUN_00200440(u8* ped) {
-    FUN_001ffc90(ped, -1);
+    CPed_RemoveWeaponModel(ped, -1);
     for (s16 i = 0; i < 10; i++) {
         FUN_002c0ec0(ped + 0x574 + i * 0x1C);
     }
@@ -4113,7 +4113,7 @@ void CPed::RemoveWeaponWhenEnteringVehicle() {
         return;
     }
     CWeaponInfo* info = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
-    FUN_001ffc90(reinterpret_cast<u8*>(this), info->m_nModelId);
+    CPed_RemoveWeaponModel(reinterpret_cast<u8*>(this), info->m_nModelId);
     CPed_SetCurrentWeapon(reinterpret_cast<u8*>(this), 0);
 }
 extern "C" {
@@ -4173,7 +4173,7 @@ void CPed::PreRender() {
     if (IsPedPlayer() != 0) {
         CVectorPad position = m_matrix.pos;
         if (FUN_002d1f38(&position, &anyDirectionShift, &anyDirectionShift) != 0) {
-            useWindModifier = (FUN_0040d490() == 0);
+            useWindModifier = (CCullZones_PlayerNoRain() == 0);
         }
     }
 

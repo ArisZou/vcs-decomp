@@ -107,7 +107,7 @@ extern "C" {
     void FUN_0023e470(void);
     void FUN_0036edb0(void);
     void FUN_0036ed90(void);
-    s32 FUN_003774a8(void* cam);
+    s32 CCamera_GetLookDirection(void* cam) __asm__("FUN_003774a8");
     void FUN_0022cff0(void);
     void FUN_00108f30(void* a);
     void FUN_0019b118(void);
@@ -514,7 +514,7 @@ void FUN_0035cd98(void) {
         bool bSkip = false;
         bool bHeli = false;
         if (ent->m_bFlag49 && *(s32*)((u8*)ent + 0x8C4) == 0x37) {
-            bHeli = (FUN_003774a8(TheCamera) == 3);
+            bHeli = (CCamera_GetLookDirection(TheCamera) == 3);
         }
         if (IsPedEntity(ent) || ent->m_bFlag49) {
             if (*(s32*)((u8*)ent + 0x8C4) != 0x37 && !bHeli) {
@@ -531,8 +531,8 @@ void FUN_0035cd98(void) {
                 s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
                 if (mode != 0xE) {
                     if (mode == 0x10) {
-                        s32 zoom = FUN_003774a8(TheCamera);
-                        if (zoom != 3 && FUN_003774a8(TheCamera) != 0) {
+                        s32 zoom = CCamera_GetLookDirection(TheCamera);
+                        if (zoom != 3 && CCamera_GetLookDirection(TheCamera) != 0) {
                             goto check_render;
                         }
                     }
@@ -650,8 +650,8 @@ void FUN_0035d308(void) {
                 s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);
                 if (mode != 0xE) {
                     if (mode == 0x10) {
-                        s32 zoom = FUN_003774a8(TheCamera);
-                        if (zoom != 3 && FUN_003774a8(TheCamera) != 0) {
+                        s32 zoom = CCamera_GetLookDirection(TheCamera);
+                        if (zoom != 3 && CCamera_GetLookDirection(TheCamera) != 0) {
                             goto check_add;
                         }
                     }

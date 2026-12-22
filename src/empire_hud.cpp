@@ -548,7 +548,7 @@ void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry
     textRect.left = 0.0f;
     textRect.right = 0.0f;
     textRect.top = static_cast<f32>(entry->m_nY + sub->m_nUnk10);
-    textRect.bottom = textRect.top + FUN_003f4138();
+    textRect.bottom = textRect.top + Font_GetHeight();
 
     if (gTextObject == NULL) {
         gTextObject = CText_Construct(AllocMemory(0x1388));

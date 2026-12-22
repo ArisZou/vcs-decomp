@@ -97,9 +97,9 @@ extern "C" {
     s32 IsPedInControl(void* ped) __asm__("FUN_001fd9e0");
     s32 FUN_001fdae0(void* ped);
     void FUN_001ffb20(void* ped, s32 modelIdx);
-    void FUN_001ffc90(void* ped, s32 modelIdx);
+    void CPed_RemoveWeaponModel(void* ped, s32 modelIdx) __asm__("FUN_001ffc90");
     s32 CPed_GiveWeapon(void* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
-    s32 FUN_00200148(void* ped, s32 weaponType);
+    s32 CPed_GetWeaponSlot(void* ped, s32 weaponType) __asm__("FUN_00200148");
     void CPed_SetCurrentWeapon(void* ped, s32 weaponType) __asm__("FUN_00200238");
     void FUN_002004b8(void* ped);
     void CPed_ResetPedState(void* ped) __asm__("FUN_00201ef0");
@@ -133,7 +133,7 @@ extern "C" {
     void* FUN_00218990(void* ped);
     void FUN_002189e0(void* outPos, void* ped);
     void* FUN_00218a48(void* ped);
-    void* FUN_00218b38(void* ped);
+    void* GetThreatEntity(void* ped) __asm__("FUN_00218b38");
     void FUN_00218b58(void* ped, void* ent);
     void* FUN_00218ba8(void* ped);
     void FUN_00218ce8(void* ped);
@@ -275,7 +275,7 @@ extern "C" {
     void FUN_00472790(void* colLine, void* p1);
     void FUN_004727f0(void* colLine);
     void FUN_00473dc8(const char* fmt, ...);
-    s32 FUN_00476098(void* info, s32 flag);
+    s32 WeaponInfoHasFlag(void* info, s32 flag) __asm__("FUN_00476098");
     s32 FUN_00476898(void);
     s32 FUN_0047eed8(void* veh);
 
@@ -2030,7 +2030,7 @@ void CPed::SetDead() {
     m_pCollidingEntity = NULL;
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
         GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
-    FUN_001ffc90(this, weaponInfo->m_nModelId);
+    CPed_RemoveWeaponModel(this, weaponInfo->m_nModelId);
     CEventList_RegisterEvent(5, 1, this, 0, 0xfa);
     if (this != reinterpret_cast<CPed*>(FindPlayerPed())) {
         FUN_001dd560(-1000.0f, this, 0);
@@ -2227,7 +2227,7 @@ void FinishClearAnswerMobileCB(CAnimBlendAssociation* assoc, CPed* ped) {
     if (ped->m_nStoredWeapon == 0x30) {
         ped->m_lookTimer = 0;
     } else {
-        FUN_001ffc90(ped, 0x14a);
+        CPed_RemoveWeaponModel(ped, 0x14a);
         CPed_SetCurrentWeapon(ped, ped->m_nStoredWeapon);
         ped->m_nStoredWeapon = 0x30;
         ped->m_lookTimer = 0;
@@ -2238,7 +2238,7 @@ void FUN_0020b088(void* assoc, u8* ped) {
     if (*(s32*)(ped + 0x68c) == 0x30) {
         *(u32*)(ped + 0x6c8) = 0;
     } else {
-        FUN_001ffc90(ped, 0x14a);
+        CPed_RemoveWeaponModel(ped, 0x14a);
         CPed_SetCurrentWeapon(ped, *(s32*)(ped + 0x68c));
         *(s32*)(ped + 0x68c) = 0x30;
         *(u32*)(ped + 0x6c8) = 0;
@@ -2257,7 +2257,7 @@ void CPed::SetAnswerMobile() {
         if (m_nStoredWeapon == 0x30) {
             m_nStoredWeapon = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
         }
-        FUN_001ffc90(this, -1);
+        CPed_RemoveWeaponModel(this, -1);
     }
 }
 #else
@@ -2272,7 +2272,7 @@ void FUN_0020b0e0(u8* ped) {
         if (*(s32*)(ped + 0x68c) == 0x30) {
             *(s32*)(ped + 0x68c) = *(s32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578);
         }
-        FUN_001ffc90(ped, -1);
+        CPed_RemoveWeaponModel(ped, -1);
     }
 }
 #endif
@@ -2313,7 +2313,7 @@ void CPed::AnswerMobile() {
         } else if (phoneOutAssoc != NULL) {
             if (0.5f <= phoneOutAssoc->m_fCurrentTime &&
                 phoneOutAssoc->m_fCurrentTime - phoneOutAssoc->m_fTimeStep < 0.5f) {
-                FUN_001ffc90(this, 0x14a);
+                CPed_RemoveWeaponModel(this, 0x14a);
                 CPed_SetCurrentWeapon(this, m_nStoredWeapon);
                 m_nStoredWeapon = 0x30;
             }
@@ -3353,18 +3353,18 @@ void CPed::SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) {
             if (weaponInfo == NULL) {
                 break;
             }
-            s32 waitAnimId = FUN_00476098(weaponInfo, 0x2000) != 0 ? 0xD7
-                : (FUN_00476098(weaponInfo, 0x80000) != 0 ? 0xDA : 0);
+            s32 waitAnimId = WeaponInfoHasFlag(weaponInfo, 0x2000) != 0 ? 0xD7
+                : (WeaponInfoHasFlag(weaponInfo, 0x80000) != 0 ? 0xDA : 0);
             if (waitAnimId == 0) {
                 break;
             }
-            s32 groundAnimId = FUN_00476098(weaponInfo, 0x2000) != 0 ? 0xD7
-                : (FUN_00476098(weaponInfo, 0x80000) != 0 ? 0xDA : 0);
+            s32 groundAnimId = WeaponInfoHasFlag(weaponInfo, 0x2000) != 0 ? 0xD7
+                : (WeaponInfoHasFlag(weaponInfo, 0x80000) != 0 ? 0xDA : 0);
             assoc = GetAnimAssociation(m_pRwObject, groundAnimId);
             if (assoc == NULL) {
                 m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-                s32 blendAnimId = FUN_00476098(weaponInfo, 0x2000) != 0 ? 0xD7
-                    : (FUN_00476098(weaponInfo, 0x80000) != 0 ? 0xDA : 0);
+                s32 blendAnimId = WeaponInfoHasFlag(weaponInfo, 0x2000) != 0 ? 0xD7
+                    : (WeaponInfoHasFlag(weaponInfo, 0x80000) != 0 ? 0xDA : 0);
                 assoc = BlendAnimation(8.0f, m_pRwObject, weaponInfo->m_AnimToPlay, blendAnimId);
                 FUN_0018ecd0(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             }
@@ -3710,7 +3710,7 @@ void CPed::Wait() {
                      static_cast<CEntity*>(FUN_00218a48(this))->IsVehicle()) ||
                     threat == 0x800000 || threat == 0x100000 || threat == 0x2000000) {
                     ClearNextPathNode(this);
-                    m_pThreatEx = static_cast<CEntity*>(FUN_00218b38(this));
+                    m_pThreatEx = static_cast<CEntity*>(GetThreatEntity(this));
                     m_nPedFlags |= 0x80000ULL;
                     ClearWaitState();
                     SetWaitState(0x17, NULL, 0, 0);
@@ -3748,7 +3748,7 @@ void CPed::Wait() {
                 s32 threat = static_cast<s32>(ScanForThreats());
                 if (threat == 0x800000 || threat == 0x100000 || threat == 0x2000000) {
                     ClearNextPathNode(this);
-                    m_pThreatEx = static_cast<CEntity*>(FUN_00218b38(this));
+                    m_pThreatEx = static_cast<CEntity*>(GetThreatEntity(this));
                     m_nPedFlags |= 0x80000ULL;
                     SetGetUp();
                     ClearWaitState();
@@ -4822,9 +4822,9 @@ void* CPed::AttachPedToEntity(CEntity* ent, const CVectorPad& offset, s16 type,
         m_nStoredWeapon = activeWeapon->m_eWeaponType;
         m_nField764 = activeWeapon->m_nAmmoTotal;
     }
-    s32 weaponSlot = FUN_00200148(this, weapon);
+    s32 weaponSlot = CPed_GetWeaponSlot(this, weapon);
     m_nField768 = m_Weapons[weaponSlot].m_eWeaponType;
-    weaponSlot = FUN_00200148(this, weapon);
+    weaponSlot = CPed_GetWeaponSlot(this, weapon);
     m_nField782 = static_cast<u16>(m_Weapons[weaponSlot].m_nAmmoTotal);
     if (!IsPlayer()) {
         CPed_GiveWeapon(weapon, 30000, 1);
@@ -4915,7 +4915,7 @@ void CPed::DettachPedFromEntity() {
         if (weapon->m_eWeaponType != 0) {
             CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
                 GetWeaponInfoForType(weapon->m_eWeaponType));
-            FUN_001ffc90(this, weaponInfo->m_nModelId);
+            CPed_RemoveWeaponModel(this, weaponInfo->m_nModelId);
         }
         if (!IsPlayer()) {
             m_pCollidingEntity = NULL;

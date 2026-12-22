@@ -29,7 +29,7 @@ f32 PowF(f32, f32) __asm__("FUN_0044aa28");
 void FUN_00229418();
 void SetRGBA(RwRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_0026f108(f32, f32, f32, f32*);
-s32 FUN_003774a8(void*);
+s32 CCamera_GetLookDirection(void*) __asm__("FUN_003774a8");
 void FUN_00154c38(s32, CParticle*, s32);
 void FUN_003898e8(u32, u32, u32, u32, u32, u32, s32, u32, const void*, u8, u8, u8, u8, s32);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
@@ -892,7 +892,7 @@ extern "C" void FUN_001e9c90() {
                             bRemove = true;
                             goto next_particle;
                         }
-                        FUN_003774a8(&TheCamera);
+                        CCamera_GetLookDirection(&TheCamera);
                     }
                 }
 
@@ -1271,7 +1271,7 @@ extern "C" void FUN_001ead88() {
 
                     if ((sysIdx >= 0x37 && sysIdx <= 0x38) || sysIdx == 0x21 || sysIdx == 0x39 ||
                         sysIdx == 0x42 || sysIdx == 0x43 || sysIdx == 0x41 || sysIdx == 0x3d) {
-                        s32 camMode = FUN_003774a8(&TheCamera);
+                        s32 camMode = CCamera_GetLookDirection(&TheCamera);
                         if (camMode > 0 && camMode < 3) {
                             w += pData->m_vecTextureStretchX * (RandFloat01() * 6.5f + 1.0f);
                             h += pData->m_vecTextureStretchY * (0.1f + 0.9f * RandFloat01());

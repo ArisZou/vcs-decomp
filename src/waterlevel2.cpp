@@ -506,8 +506,8 @@ extern "C" {
     s32 FUN_0040d3f0(void);
     CCullZone* FUN_0040d130(void);
     s32 FUN_0040d408(void);
-    s32 FUN_0040d478(void);
-    s32 FUN_0040d490(void);
+    s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
+    s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
     void FUN_00376c90(void);
     s32 FUN_00377560(CCamera* cam, s32 inMode, s32* outMode);
     void FUN_0037b938(CCamera* cam);
@@ -3697,7 +3697,7 @@ void CCamera::CamControl(void) {
                     }
                 }
                 if (D_006F43E0 == 1) {
-                    if (FUN_0040d408() != 0 || FUN_0040d478() != 0 || FUN_0040d490() != 0) {
+                    if (FUN_0040d408() != 0 || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
                         D_006F43E0 = 0x10;
                     }
                 }
@@ -4038,7 +4038,7 @@ void CCamera::CamControl(void) {
                 }
 
                 if (cam->PedZoomIndicator == 4.0f) {
-                    if (FUN_0040d408() == 0 && FUN_0040d478() == 0 && FUN_0040d490() == 0 &&
+                    if (FUN_0040d408() == 0 && CCullZones_CamNoRain() == 0 && CCullZones_PlayerNoRain() == 0 &&
                         cam->m_bFirstPersonBeingUsed == 0 && cam->m_bPlayerIsInGarage == 0) {
                         D_006F43E0 = 0x25;
                     }

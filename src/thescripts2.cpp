@@ -235,7 +235,7 @@ extern "C" {
     void* FUN_003e5e58(void*, s16);
     s32 FUN_003e5f60(void*);
     s32 FUN_003e69f0(void*);
-    void FUN_003ea0e0(void*, s32);
+    void CVehicle_ChangeLawEnforcerState(void*, s32) __asm__("FUN_003ea0e0");
     s32 FUN_003ea160(void*);
     void CVehicle_SetDriver(void*, s32) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
@@ -1805,7 +1805,7 @@ void FUN_0025add8(u8* ped) {
                     *(s32*)(veh + 0x2A0) = 1;
                 }
                 if (*(s32*)(ped + 0x550) == 6 && FUN_003ea160(veh) != 0) {
-                    FUN_003ea0e0(veh, 0);
+                    CVehicle_ChangeLawEnforcerState(veh, 0);
                 }
             }
             FUN_00219f08(ped, 1);

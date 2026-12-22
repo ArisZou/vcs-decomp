@@ -164,7 +164,7 @@ extern "C" {
     void FUN_003cbd78(void);
     s32 FUN_0031f3e8(s32 a);
     void FUN_0031f3f0(s32 a, s32 b);
-    void FUN_0031c180(s32 a, s32 b, s32 c, s32 d, s32 e);
+    void CHud_SetHelpMessage(s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_0031c180");
     void FUN_0024a940(void* a, s32 b);
     u8* GetPad(s32 a) __asm__("FUN_002852a8");
     void FUN_00283900(void* a, s32 b);
@@ -487,7 +487,7 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
         }
     }
     if (TheHud == 0) CHud_Alloc();
-    FUN_0031c180(TheHud, 0, 0, 0, 1);
+    CHud_SetHelpMessage(TheHud, 0, 0, 0, 1);
     D_0050AB75 = 0;
     D_00489EC4 = 1.0f;
     playerPed = gPlayers[0].m_pPed;

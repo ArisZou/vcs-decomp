@@ -176,7 +176,7 @@ extern "C" {
     void FUN_00219418(void* ped, void* anim);
     void* FUN_00219438(void* ped);
     void CAnimBlendAssociation_SetFinishCallback(void* anim, void* cb, void* ped) __asm__("FUN_0018ece8");
-    void FUN_002fd838(void* anim, void* ped);
+    void OnEnterCarTaskComplete(void* anim, void* ped) __asm__("FUN_002fd838");
     void FUN_002fd098(void* anim, void* ped);
     void FUN_002a9030(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
     void FUN_003ef018(void* self, void* ped, void* target, void** out1, void** out2);
@@ -248,7 +248,7 @@ extern s32 D_004cd150;
 extern u8 D_004C2740[];
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern void** ms_modelInfoPtrs __asm__("D_00486518");
-extern s32 D_0048A970;
+extern s32 CCarCtrl_NumLawEnforcerCars __asm__("D_0048A970");
 extern f32 D_00711720;
 extern f32 D_00711724;
 extern f32 D_00711728;
@@ -2110,12 +2110,12 @@ void SetIsLawEnforcer(CVehicle* pVehicle, u8 bIsLawEnforcer) {
     if (bIsLawEnforcer) {
         if (!pVehicle->m_bIsLawEnforcer) {
             pVehicle->m_bIsLawEnforcer = 1;
-            D_0048A970++;
+            CCarCtrl_NumLawEnforcerCars++;
         }
     } else {
         if (pVehicle->m_bIsLawEnforcer) {
             pVehicle->m_bIsLawEnforcer = 0;
-            D_0048A970--;
+            CCarCtrl_NumLawEnforcerCars--;
         }
     }
 }
@@ -2126,12 +2126,12 @@ void FUN_003ea0e0(void* self, u8 on) {
     if (on) {
         if ((*(u64*)(pu + 0x260) & 0x0000010000000000ULL) == 0) {
             *(u64*)(pu + 0x260) |= 0x0000010000000000ULL;
-            D_0048A970++;
+            CCarCtrl_NumLawEnforcerCars++;
         }
     } else {
         if ((*(u64*)(pu + 0x260) & 0x0000010000000000ULL) != 0) {
             *(u64*)(pu + 0x260) &= ~0x0000010000000000ULL;
-            D_0048A970--;
+            CCarCtrl_NumLawEnforcerCars--;
         }
     }
 }
@@ -3585,7 +3585,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                                     CAnimManager_Alloc();
                                 }
                                 FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 0, 0x3f));
-                                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&FUN_002fd838, ped);
+                                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&OnEnterCarTaskComplete, ped);
                                 CPed* player = NULL;
                                 CPed* cop = NULL;
                                 MakeNonDraggedPedsLeaveVehicle(m_pDriver, ped, &player, &cop);
@@ -3610,7 +3610,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                                     CAnimManager_Alloc();
                                 }
                                 FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 0, 0x4d));
-                                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&FUN_002fd838, ped);
+                                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&OnEnterCarTaskComplete, ped);
                                 return;
                             }
                             if (D_0048f048 == 0) {
@@ -3706,7 +3706,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
         }
     }
     FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, group, anim));
-    CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&FUN_002fd838, ped);
+    CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&OnEnterCarTaskComplete, ped);
 }
 extern "C" {
 #else
@@ -3775,7 +3775,7 @@ void CVehicle::PlayPedDoorCloseAnim(CPed* ped) {
             SetPedObjective(occupant, 0x10, this);
         }
     }
-    CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&FUN_002fd838, ped);
+    CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&OnEnterCarTaskComplete, ped);
 }
 extern "C" {
 #else
@@ -3818,7 +3818,7 @@ void CVehicle::PlayPedDoorOpenAnim(CPed* ped) {
         CAnimManager_Alloc();
     }
     FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, group, anim));
-    CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&FUN_002fd838, ped);
+    CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), (void*)&OnEnterCarTaskComplete, ped);
 }
 extern "C" {
 #else

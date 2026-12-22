@@ -94,7 +94,7 @@ extern s16 ms_nCurrentScanCode __asm__("D_00486468");
 extern CColPoint D_0051C7B0[];
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern s32 CGame_currArea __asm__("D_00489F7C");
-extern s32 D_0048A970;
+extern s32 CCarCtrl_NumLawEnforcerCars __asm__("D_0048A970");
 extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
 extern f32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
 extern s32 D_0048A9A8;
@@ -197,7 +197,7 @@ void CEntity_RegisterReference(CEntity* entity, CEntity** reference) __asm__("FU
 void FindPlayerCoors(CVector* out) __asm__("FUN_0024a150");
 s32 FUN_003e9498(CVehicle* car, s32 model);
 s32 FUN_003e9540(CVehicle* car, s32 model);
-void FUN_001ffc90(CPed* ped, s32 model);
+void CPed_RemoveWeaponModel(CPed* ped, s32 model) __asm__("FUN_001ffc90");
 void FUN_003bb4e0(s32 ped, s32);
 s32 FUN_00365828(s32 pedType);
 void SetPedObjective(s32 ped, s32, s32) __asm__("FUN_003bb670");
@@ -835,9 +835,9 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             : (u32)playerInfo->m_pPed->m_nMaxCops;
         if ((D_004CD514 < (s32)maxCops || spawnSwat != 0) &&
             ((!IsPedInVehicle(playerInfo->m_pPed) &&
-              ((s32)playerInfo->m_pPed->m_nMaxLawEnforcerVehicles <= D_0048A970 ||
+              ((s32)playerInfo->m_pPed->m_nMaxLawEnforcerVehicles <= CCarCtrl_NumLawEnforcerCars ||
                (f32)(u16)playerInfo->m_nTrafficMultiplier * CCarCtrl_CarDensityMultiplier <= (f32)CCarCtrl_NumRandomCars ||
-               D_0048A9A8 <= CCarCtrl_NumRandomCars + D_0048A970 + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty)) ||
+               D_0048A9A8 <= CCarCtrl_NumRandomCars + CCarCtrl_NumLawEnforcerCars + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty)) ||
              spawnSwat != 0)) {
             spawnCop = true;
             minDist = CPopulation_PedCreationDistMultiplier() * 35.0f;
@@ -1711,7 +1711,7 @@ CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) {
     newPed->m_bFlag9 = false;
     if (newPed->m_Weapons[newPed->m_nActiveWeaponSlot].m_eWeaponType != 0) {
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0));
-        FUN_001ffc90(newPed, weaponInfo->m_nModelId);
+        CPed_RemoveWeaponModel(newPed, weaponInfo->m_nModelId);
     }
     if (isGang) {
         newPed->m_nPedFlags0 |= 0x4000000000000000ULL;

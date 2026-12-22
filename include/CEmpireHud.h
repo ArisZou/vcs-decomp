@@ -100,7 +100,7 @@ extern "C" {
     void Font_SetColor(CRGBA* col) __asm__("FUN_003f4020");
     void Font_DrawRect(CRect* rect) __asm__("FUN_003f4050");
     void Font_SetScale(f32 scale) __asm__("FUN_003f40b0");
-    f32 FUN_003f4138(void);
+    f32 Font_GetHeight(void) __asm__("FUN_003f4138");
     void Font_SetJustify(s32 justify) __asm__("FUN_003f41e0");
     s32 FUN_003f4280(void* str, s32 x, s32 y, CRect* rect, s32 unk);
     void FUN_003f43b8(s32 enable, CRGBA* col);

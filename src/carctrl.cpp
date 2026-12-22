@@ -39,7 +39,7 @@ extern s32 CGame_currArea __asm__("D_00489F7C");
 extern u8 D_0048A994;
 extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
 extern f32 CCarCtrl_CarDensityMultiplier __asm__("D_0048A968");
-extern s32 D_0048A970;
+extern s32 CCarCtrl_NumLawEnforcerCars __asm__("D_0048A970");
 extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
 extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
 extern s32 D_0048A97C;
@@ -120,7 +120,7 @@ s32 FUN_002612e8(CVehicle* veh);
 void CWorld_Remove(CEntity* ent, s32 b) __asm__("FUN_0018fa50");
 s32 FUN_0036ed68(RwObject* rwObj);
 s32 CEntity_GetIsOnScreen(CEntity* ent) __asm__("FUN_003c4318");
-s32 FUN_003774a8(CCamera* cam);
+s32 CCamera_GetLookDirection(CCamera* cam) __asm__("FUN_003774a8");
 s32 FUN_0025d998(CVectorPad* pos);
 s32 FUN_00312ce0(u8* veh, s32 a);
 s32 FUN_003155b8(u8* veh);
@@ -279,7 +279,7 @@ void FUN_00108d58(CVector* outNorm, CVectorPad* colPoint);
 s32 CWaterLevel_GetWaterLevel(f32 x, f32* outZ, s32 a) __asm__("FUN_0026ee50");
 s32 FUN_001a7d68(s16 mi);
 void FUN_003c61e0(u8* ent, CVector* norm);
-void FUN_003ea0e0(u8* veh, s32 a);
+void CVehicle_ChangeLawEnforcerState(u8* veh, s32 a) __asm__("FUN_003ea0e0");
 void FUN_0036ed60(u32 x, s32 a);
 void FUN_003955d0(void* miPtr, u8* c1, u8* c2);
 void FUN_0042abb0(u8* veh);
@@ -431,7 +431,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     if ((f32)((s32)density & 0xFFFF) * CCarCtrl_CarDensityMultiplier * D_0048A680 <= (f32)CCarCtrl_NumRandomCars) {
         return;
     }
-    if (D_0048A9A8 <= CCarCtrl_NumRandomCars + D_0048A970 + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty) {
+    if (D_0048A9A8 <= CCarCtrl_NumRandomCars + CCarCtrl_NumLawEnforcerCars + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty) {
         return;
     }
     if (FUN_002bc1a8(GetMainHeap()) < 0x19000) {
@@ -441,7 +441,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     CPed* playerPed = player->m_pPed;
     s32 wantedLevel = playerPed->m_nWantedLevel;
     if (wantedLevel > 1 &&
-        D_0048A970 < (s32)playerPed->m_nMaxLawEnforcerVehicles &&
+        CCarCtrl_NumLawEnforcerCars < (s32)playerPed->m_nMaxLawEnforcerVehicles &&
         playerPed->m_nCurrentCops < playerPed->m_nMaxCops &&
         CGame_currArea == 0) {
         u32 rnd = GetRandomNumber();
@@ -894,12 +894,12 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         f32 relPy = spawnPos.y - playerPos.y;
 
         if (rating == 23) {
-            FUN_003ea0e0(veh, 1);
+            CVehicle_ChangeLawEnforcerState(veh, 1);
             vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
         } else if (rating == 13 || rating == 24) {
             u64 statusVal = (vehicle->AutoPilot.m_nCarMission == MISSION_CRUISE) ? 0x20ULL : 0x30ULL;
             vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | statusVal;
-            FUN_003ea0e0(veh, 1);
+            CVehicle_ChangeLawEnforcerState(veh, 1);
         } else {
             u64 statusVal = bWater ? 0x30ULL : 0x20ULL;
             vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | statusVal;
@@ -1388,7 +1388,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
             cam.LookingLeft == 0 &&
             cam.LookingRight == 0 &&
             cam.LookingBehind == 0 &&
-            FUN_003774a8(&TheCamera) != 0 &&
+            CCamera_GetLookDirection(&TheCamera) != 0 &&
             veh->m_nVehicleCreatedBy != PARKED_VEHICLE &&
             veh->m_nModelIndex != 0xE3 &&
             veh->m_nModelIndex != 0xC2 &&
@@ -2721,7 +2721,7 @@ void CCarCtrl_Init(void) {
     D_0048A994 = 2;
     CCarCtrl_CarDensityMultiplier = 1.0f;
     CCarCtrl_NumRandomCars = 0;
-    D_0048A970 = 0;
+    CCarCtrl_NumLawEnforcerCars = 0;
     CCarCtrl_NumMissionCars = 0;
     CCarCtrl_NumParkedCars = 0;
     D_0048A97C = 0;
@@ -2747,7 +2747,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004379e0);
 #ifdef NON_MATCHING
 void CCarCtrl_ReInit(void) {
     CCarCtrl_NumRandomCars = 0;
-    D_0048A970 = 0;
+    CCarCtrl_NumLawEnforcerCars = 0;
     CCarCtrl_NumMissionCars = 0;
     CCarCtrl_NumParkedCars = 0;
     D_0048A97C = 0;
@@ -4247,7 +4247,7 @@ void CCarCtrl_GenerateEmergencyServicesCar(void) {
     if (pPlayerPed->m_nWantedLevel < 4 &&
         CGame_currArea == 0 &&
         TheCamera_m_WideScreenOn == 0 &&
-        CCarCtrl_NumRandomCars + D_0048A970 + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty <= D_0048A9A8) {
+        CCarCtrl_NumRandomCars + CCarCtrl_NumLawEnforcerCars + CCarCtrl_NumMissionCars + CCarCtrl_NumParkedCars + CCarCtrl_NumAmbulancesOnDuty + CCarCtrl_NumFiretrucksOnDuty <= D_0048A9A8) {
         if (CCarCtrl_NumAmbulancesOnDuty == 0 && D_0048A61C != 0) {
             if (CAccidentManager_CountActiveAccidents(D_00716600) < 2) {
                 if (CStreaming_HasModelLoaded(0xE3) == 0) {
@@ -4435,7 +4435,7 @@ void CCarCtrl_UpdateCarCount(CVehicle* pVehicle, bool bRemove) {
         switch (pVehicle->m_nVehicleCreatedBy) {
         case RANDOM_VEHICLE:
             if (pVehicle->m_bIsLawEnforcer) {
-                D_0048A970++;
+                CCarCtrl_NumLawEnforcerCars++;
             }
             CCarCtrl_NumRandomCars++;
             break;
@@ -4453,9 +4453,9 @@ void CCarCtrl_UpdateCarCount(CVehicle* pVehicle, bool bRemove) {
         switch (pVehicle->m_nVehicleCreatedBy) {
         case RANDOM_VEHICLE:
             if (pVehicle->m_bIsLawEnforcer) {
-                D_0048A970--;
-                if (D_0048A970 < 0) {
-                    D_0048A970 = 0;
+                CCarCtrl_NumLawEnforcerCars--;
+                if (CCarCtrl_NumLawEnforcerCars < 0) {
+                    CCarCtrl_NumLawEnforcerCars = 0;
                 }
             }
             CCarCtrl_NumRandomCars--;

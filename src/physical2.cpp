@@ -100,7 +100,7 @@ extern "C" {
     extern void CPhysical_ApplyTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
     extern void FUN_00348790(f32 jx, f32 jy, f32 jz, CPhysical* self);
     extern void FUN_00348808(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self);
-    extern s32 FUN_0036c558(u8 surfaceType);
+    extern s32 CSurfaceTable_GetAdhesionGroup(u8 surfaceType) __asm__("FUN_0036c558");
     extern void CParticle_AddParticle(s32 type, CVectorPad* pos, CVectorPad* dir, CEntity* entity, f32 size, s32 rotSpeed, s32 rotation, s32 frame, s32 lifespan) __asm__("FUN_001e9040");
     extern s32 FUN_003c3f58(CPhysical* self, CEntity* other);
     extern s32 FUN_002b8ed0(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB, CColPoint* colPoints, CColPoint* linePoints, f32* lineDists);
@@ -936,7 +936,7 @@ bool CPhysical::ApplyFriction(f32 adhesiveLimit, CColPoint& colPoint) {
             if (tangentSpeedLen > 0.1f &&
                 colPoint.m_nSurfaceTypeB != SURFACE_GRASS &&
                 colPoint.m_nSurfaceTypeB != SURFACE_MUD_DRY) {
-                if (FUN_0036c558(colPoint.m_nSurfaceTypeA) == 1) {
+                if (CSurfaceTable_GetAdhesionGroup(colPoint.m_nSurfaceTypeA) == 1) {
                     CVectorPad sparkVel;
                     sparkVel.x = tangentSpeedLen * (frictionDir.x * 0.25f);
                     sparkVel.y = tangentSpeedLen * (frictionDir.y * 0.25f);
@@ -1671,7 +1671,7 @@ skip_common:
                                 ProcessSpecialCarCollision(impulseA, other, cp);
                             }
                             RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
-                            if (FUN_0036c558(cp->m_nSurfaceTypeB) == 4) {
+                            if (CSurfaceTable_GetAdhesionGroup(cp->m_nSurfaceTypeB) == 4) {
                                 cp->m_nSurfaceTypeA = 0x12;
                             }
                             f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
@@ -1694,8 +1694,8 @@ skip_common:
                             } else if (veh->m_vehType == 1 || veh->m_vehType == 2) {
                                 m_bPedPhysics = true;
                                 if (cp->m_vecNormal.z > 0.6f && cp->m_nSurfaceTypeB != 0x16) {
-                                    if (FUN_0036c558(cp->m_nSurfaceTypeB) == 3 ||
-                                        FUN_0036c558(cp->m_nSurfaceTypeB) == 4) {
+                                    if (CSurfaceTable_GetAdhesionGroup(cp->m_nSurfaceTypeB) == 3 ||
+                                        CSurfaceTable_GetAdhesionGroup(cp->m_nSurfaceTypeB) == 4) {
                                         adhesion *= 3.0f;
                                     }
                                 } else {
@@ -1752,7 +1752,7 @@ skip_common:
                             if (veh->m_vehType == 2 && cp->m_nSurfaceTypeB != 0x16) {
                                 RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
                             }
-                            if (FUN_0036c558(cp->m_nSurfaceTypeB) == 4) {
+                            if (CSurfaceTable_GetAdhesionGroup(cp->m_nSurfaceTypeB) == 4) {
                                 cp->m_nSurfaceTypeA = 0x12;
                             }
                             f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();

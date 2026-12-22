@@ -271,7 +271,7 @@ extern "C" {
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00177c98(void*);
     void CAnimBlendAssociation_SetFinishCallback(CAnimBlendAssociation*, void (*)(void*, void*), void*) __asm__("FUN_0018ece8");
-    void FUN_002fd838(void*, void*);
+    void OnEnterCarTaskComplete(void*, void*) __asm__("FUN_002fd838");
     void FUN_002fd668(void*, void*);
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void CWorld_Remove(void*, s32) __asm__("FUN_0018fa50");
@@ -373,7 +373,7 @@ extern "C" {
     void FUN_003e86d0(void*);
     void FUN_003e9568(void*, void*);
     void FUN_003e9e38(void*);
-    void FUN_003ea0e0(void*, s32);
+    void CVehicle_ChangeLawEnforcerState(void*, s32) __asm__("FUN_003ea0e0");
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
     void FUN_003eee30(void*, void*, s32);
     void FUN_003eee68(void*);
@@ -386,7 +386,7 @@ extern "C" {
     void FUN_00403820(void*, s32);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    s32 FUN_0040d478(void);
+    s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     void FUN_0040f428(u32, u8, void*);
     void FUN_0040f4b8(u32, s32, u32, u32, u32);
     void FUN_0040f530(u32, u32, u32, u32);
@@ -3690,7 +3690,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     m_bEngineOn = 0;
     m_bLightsOn = 0;
     m_fPercentSubmerged = handling->m_fBuoyancy * 0.5f;
-    FUN_003ea0e0(this, 0);
+    CVehicle_ChangeLawEnforcerState(this, 0);
     CExplosion_AddExplosion(this, culprit, 5, &m_matrix.pos, 0, 1, 1, 0);
     FUN_002aa058(this);
 
@@ -3868,7 +3868,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
         s32 anim = FUN_00346898(this, 0);
         task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
         FUN_00219418(ped, task);
-        CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
+        CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), OnEnterCarTaskComplete, ped);
         return;
     }
 
@@ -3882,7 +3882,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                 }
                 task = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject, m_nUnk460, 0xC4);
                 FUN_00219418(ped, task);
-                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
+                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), OnEnterCarTaskComplete, ped);
                 targetPed = m_pDriver;
             } else {
                 QuitEnteringCar(ped);
@@ -3939,7 +3939,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                     FUN_00219418(ped, task);
                 }
             passenger_null_attach:
-                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
+                CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), OnEnterCarTaskComplete, ped);
             } else if (static_cast<CPed*>(CVehicle_GetPassenger(this, 0))->m_nPedState == 0x37 &&
                        (static_cast<CPed*>(CVehicle_GetPassenger(this, 0))->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
                 if (door == 4) {
@@ -4000,7 +4000,7 @@ shared_anim_index0:
     FUN_00219418(ped, task);
 
 attach_2fd838:
-    CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), FUN_002fd838, ped);
+    CAnimBlendAssociation_SetFinishCallback(FUN_00219438(ped), OnEnterCarTaskComplete, ped);
 
 tail:
     if (targetPed != NULL) {
@@ -4486,7 +4486,7 @@ void SetLightsWithTimeOfDayColour(void) {
             D_004E5BC8.green = gTimeCycle->m_fCurrentAmbientGreen_Obj_Bl * D_004878A0;
             D_004E5BC8.blue = gTimeCycle->m_fCurrentAmbientBlue_Obj_Bl * D_004878A0;
         }
-        if (D_004CD2E0 != 0 && FUN_0040d478() == 0) {
+        if (D_004CD2E0 != 0 && CCullZones_CamNoRain() == 0) {
             D_004E5BC8.red = 1.0f;
             D_004E5BC8.green = 1.0f;
             D_004E5BC8.blue = 1.0f;

@@ -29,8 +29,8 @@ extern "C" {
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     void FUN_0038da70(CVectorPad*, f32*, f32*, f32*, f32*, f32*, f32*);
-    s32 FUN_0040d490(void);
-    s32 FUN_0040d478(void);
+    s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
+    s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u64, s32);
 
@@ -369,7 +369,7 @@ void CTimeCycle_Update(CTimeCycle* self) {
         if (self->m_nFogReduction < 0) {
             self->m_nFogReduction = 0;
         }
-    } else if (FUN_0040d490() != 0 || FUN_0040d478() != 0) {
+    } else if (CCullZones_PlayerNoRain() != 0 || CCullZones_CamNoRain() != 0) {
         self->m_nFogReduction++;
         if (self->m_nFogReduction > 64) {
             self->m_nFogReduction = 64;

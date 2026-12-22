@@ -206,7 +206,7 @@ void* FUN_00324a50(void*, void*, s32);
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
-s32 FUN_003774a8(void*);
+s32 CCamera_GetLookDirection(void*) __asm__("FUN_003774a8");
 s32 CSprite_CalcScreenCoors(void*, void*, void*, void*, s32) __asm__("FUN_0039fc48");
 void FUN_003a03a8(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 void FUN_003a0d08(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8, s32);
@@ -1505,7 +1505,7 @@ void FUN_00114ab0(u8* radar) {
     }
     f32 dx = TheCamera_m_matrix_up_x;
     f32 dy = TheCamera_m_matrix_up_y;
-    if (FUN_003774a8(&TheCamera_m_matrix_up_x - 4) != 3) {
+    if (CCamera_GetLookDirection(&TheCamera_m_matrix_up_x - 4) != 3) {
         u32 idx = (u32)TheCamera_ActiveCam * 0x270;
         u8* cam = TheCamera_Cams + idx;
         if (*(s16*)cam == 0x10) {

@@ -40,7 +40,7 @@ extern "C" {
     extern const char D_004B0A78[];
     extern const char D_004B0A80[];
     extern s32 bHasPlayerCheated __asm__("D_00487A54");
-    extern s32 D_004CD43C;
+    extern s32 CStats_CheatedCount __asm__("D_004CD43C");
     extern u8 D_00487A70;
     extern CPedType** CPedType_ms_apPedType __asm__("D_0048A038");
     extern u32 D_00488000;
@@ -76,7 +76,7 @@ extern "C" {
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
-    void FUN_0031c180(void*, void*, s32, s32, s32);
+    void CHud_SetHelpMessage(void*, void*, s32, s32, s32) __asm__("FUN_0031c180");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void FUN_003f4790(void*, s32, u8);
@@ -1243,7 +1243,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281358);
         if (gTextObject == NULL) { \
             gTextObject = CText_Construct(AllocMemory(5000)); \
         } \
-        FUN_0031c180(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
+        CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
     } while (0)
 #endif
 
@@ -1286,7 +1286,7 @@ void WeaponCheat1(void) {
     FUN_003cbeb8(0x168);
 
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 extern "C" void FUN_002813f0(void) {
@@ -1306,7 +1306,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002813f0);
         if (gTextObject == NULL) { \
             gTextObject = CText_Construct(AllocMemory(5000)); \
         } \
-        FUN_0031c180(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
+        CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
     } while (0)
 #endif
 
@@ -1348,7 +1348,7 @@ void WeaponCheat2(void) {
     FUN_003cbeb8(0x167);
 
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 extern "C" void FUN_00281680(void) {
@@ -1397,7 +1397,7 @@ void WeaponCheat3(void) {
     FUN_003cbeb8(0x16E);
 
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 extern "C" void FUN_002818f0(void) {
@@ -1418,7 +1418,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00281B60);
         if (gTextObject == NULL) { \
             gTextObject = CText_Construct(AllocMemory(5000)); \
         } \
-        FUN_0031c180(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
+        CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
     } while (0)
 
 // Logic-verified against SLUS_215.90
@@ -1426,7 +1426,7 @@ void FUN_00281b70(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
     D_00489EB4 ^= 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281b70);
@@ -1451,7 +1451,7 @@ void HealthCheat(u8 showMsg) {
         }
     }
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 extern "C" void FUN_00281c20(u8 showMsg) {
@@ -1499,7 +1499,7 @@ void VehicleCheat(s32 model) {
     }
 
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 extern "C" void FUN_00281d90(s32 model) {
@@ -1542,7 +1542,7 @@ __asm__(".balign 8\n");
         if (gTextObject == NULL) { \
             gTextObject = CText_Construct(AllocMemory(5000)); \
         } \
-        FUN_0031c180(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
+        CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, key), 1, 0, 1); \
     } while (0)
 
 // Logic-verified against SLUS_215.90
@@ -1575,7 +1575,7 @@ void MayhemCheat(void) {
         }
     }
     UpdatePedFearFlags();
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
     bHasPlayerCheated = 1;
 }
 
@@ -1586,7 +1586,7 @@ void EverybodyAttacksPlayerCheat(void) {
         CPedType_ms_apPedType[i]->m_nThreats |= 1;
     }
     UpdatePedFearFlags();
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
     bHasPlayerCheated = 1;
 }
 
@@ -1594,7 +1594,7 @@ void FUN_002824b0(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
     D_00488000 ^= 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282560(void) {
@@ -1603,7 +1603,7 @@ void FUN_00282560(void) {
         ms_fTimeScale += ms_fTimeScale;
     }
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282628(void) {
@@ -1612,13 +1612,13 @@ void FUN_00282628(void) {
         ms_fTimeScale *= 0.5f;
     }
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void MoneyCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A68);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
     gPlayers[PlayerInFocus].m_nMoney += 250000;
 }
 
@@ -1627,7 +1627,7 @@ void ArmourCheat(void) {
     CPed* playerPed = (CPed*)FindPlayerPed();
     playerPed->m_fArmour = (f32)D_004E4A85;
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void WantedLevelUpCheat(void) {
@@ -1640,118 +1640,118 @@ void WantedLevelUpCheat(void) {
     }
     FUN_0023a300(playerPed, level);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282958(void) {
     SHOW_CHEAT_MSG(D_004B0A78);
     FUN_0023a300(FindPlayerPed(), 0);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282a10(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(0);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282ab8(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(4);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282b60(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(1);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282c08(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(2);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282cb0(void) {
     SHOW_CHEAT_MSG(D_004B0A80);
     FUN_003e4238(3);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282d58(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
     gbFastTime ^= 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282e08(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
     bGripCheat ^= 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282eb8(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
     D_00488320 ^= 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00282f68(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
     D_00488324 ^= 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00283018(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
     D_00488328 ^= 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_002830c8(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
     D_0048832C ^= 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00283178(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     CPed_InflictDamage(1000.0f, FindPlayerPed(), 0, 0, 0, 0, 0);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_00283248(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     D_004883C0 = 1;
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void FUN_002832f0(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     D_0048A9B4 = 1;
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 
 void BlackCarsCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
     D_00489E78 = 1;
     D_00489E7C = 0;
 }
@@ -1823,7 +1823,7 @@ void PickUpChicksCheat(void) {
             SHOW_CHEAT_MSG(D_004B0A50);
             SetPedObjective(someoneElse, 0x11, veh);
             bHasPlayerCheated = 1;
-            D_004CD43C += 1000;
+            CStats_CheatedCount += 1000;
         }
     }
 }
@@ -1840,7 +1840,7 @@ void FUN_00283608(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     D_00486D94 = 1;
     bHasPlayerCheated = 1;
-    D_004CD43C += 1000;
+    CStats_CheatedCount += 1000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00283608);

@@ -157,7 +157,7 @@ extern "C" {
     s32 StrCmp(const char* a, const char* b) __asm__("FUN_0045d41c");
     void FUN_0011bae0(void* p, s32 id, s32 type, const CVector* pos, f32 radius);
     void FUN_0031f458(u8* hud, s32 val);
-    void FUN_0031c180(u8* hud, s32 msg, s32 param_3, s32 param_4, s32 param_5);
+    void CHud_SetHelpMessage(u8* hud, s32 msg, s32 param_3, s32 param_4, s32 param_5) __asm__("FUN_0031c180");
     u32 FUN_002fac20(void* self);
     void FUN_00258ed0(void* self, s32 a, void* b);
     void FUN_002592b0(void* self, s32 a, void* b);
@@ -231,7 +231,7 @@ extern "C" {
     void FUN_003b0990(void* text);
     void FUN_003b0c80(void* text);
     void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
-    void FUN_003f47b0(void* dm, s32 door, s32 status);
+    void CDamageManager_SetDoorStatus(void* dm, s32 door, s32 status) __asm__("FUN_003f47b0");
     void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, bool noFlying);
     void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
     void FUN_0047aac8(void* p, f32 x, f32 y, f32 z);
@@ -2328,9 +2328,9 @@ s64 PopCarBoot(CRunningScript* script) __asm__("FUN_003d7a68");
 s64 PopCarBoot(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CAutomobile* veh = (CAutomobile*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
-    FUN_003f47b0(&veh->m_damageManager, DOOR_BOOT, DOOR_STATUS_SMASHED);
+    CDamageManager_SetDoorStatus(&veh->m_damageManager, DOOR_BOOT, DOOR_STATUS_SMASHED);
     FUN_00137ff8(veh, CAR_BOOT, DOOR_BOOT, true);
-    FUN_003f47b0(&veh->m_damageManager, DOOR_BOOT, DOOR_STATUS_MISSING);
+    CDamageManager_SetDoorStatus(&veh->m_damageManager, DOOR_BOOT, DOOR_STATUS_MISSING);
     FUN_00137ff8(veh, CAR_BOOT, DOOR_BOOT, true);
     return 0;
 }
@@ -2927,7 +2927,7 @@ s64 CommandDetachCarDoor(CRunningScript* script) {
     s32 doorIndex = ScriptParams[1];
     s32 vehType = veh->m_vehType;
     if (vehType == 0 || vehType == 4 || vehType == 5) {
-        FUN_003f47b0(&veh->m_damageManager, D_004BE2E0[doorIndex], DOOR_STATUS_MISSING);
+        CDamageManager_SetDoorStatus(&veh->m_damageManager, D_004BE2E0[doorIndex], DOOR_STATUS_MISSING);
         FUN_003f2340(veh, veh->m_aCarNodes[D_004BE2F0[doorIndex]], 0);
     }
     return 0;
@@ -4372,7 +4372,7 @@ s64 Script_Cmd_SetHudMessage(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c180((u8*)TheHud, (s32)text, 0, 0, 1);
+    CHud_SetHelpMessage((u8*)TheHud, (s32)text, 0, 0, 1);
     return 0;
 }
 #else
@@ -4390,7 +4390,7 @@ s64 Script_Cmd_ClearHudMessage(void) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c180((u8*)TheHud, 0, 0, 0, 1);
+    CHud_SetHelpMessage((u8*)TheHud, 0, 0, 0, 1);
     return 0;
 }
 #else
@@ -4513,7 +4513,7 @@ s64 CommandPrintHelpForever(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c180(reinterpret_cast<u8*>(TheHud), message, 0, 1, 1);
+    CHud_SetHelpMessage(reinterpret_cast<u8*>(TheHud), message, 0, 1, 1);
     if (TheHud == 0) {
         CHud_Alloc();
     }
@@ -4569,7 +4569,7 @@ s64 ScriptCmd_PrintHelp(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c180((u8*)TheHud, (s32)text, 0, 0, 1);
+    CHud_SetHelpMessage((u8*)TheHud, (s32)text, 0, 0, 1);
     return 0;
 }
 #else
@@ -4597,7 +4597,7 @@ s64 ScriptCmd_PrintHelpForever(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c180((u8*)TheHud, (s32)text, 0, 1, 1);
+    CHud_SetHelpMessage((u8*)TheHud, (s32)text, 0, 1, 1);
     return 0;
 }
 #else
@@ -4747,7 +4747,7 @@ s64 ProcessPrintHelp(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c180((u8*)TheHud, (s32)text, 0, 0, 0);
+    CHud_SetHelpMessage((u8*)TheHud, (s32)text, 0, 0, 0);
     return 0;
 }
 #else
@@ -4771,7 +4771,7 @@ s64 ScriptCmd_PrintHelpQueued(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c180((u8*)TheHud, (s32)text, 0, 1, 0);
+    CHud_SetHelpMessage((u8*)TheHud, (s32)text, 0, 1, 0);
     return 0;
 }
 #else
@@ -4799,7 +4799,7 @@ s64 ScriptCmd_PrintHelpNow(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c180((u8*)TheHud, (s32)text, 0, 0, 0);
+    CHud_SetHelpMessage((u8*)TheHud, (s32)text, 0, 0, 0);
     return 0;
 }
 #else
@@ -4827,7 +4827,7 @@ s64 ScriptCommand_PrintTextWithFlag(CRunningScript* script) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031c180((u8*)TheHud, (s32)text, 0, 1, 0);
+    CHud_SetHelpMessage((u8*)TheHud, (s32)text, 0, 1, 0);
     return 0;
 }
 #else

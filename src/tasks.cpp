@@ -566,7 +566,7 @@ extern "C" {
     void FUN_004076b0(...);
     void FUN_00408028(...);
     u64 GetRandomNumber(...) __asm__("FUN_00408058");
-    u64 FUN_0040d478(...);
+    u64 CCullZones_CamNoRain(...) __asm__("FUN_0040d478");
     void FUN_0040d7d8(...);
     void FUN_0040d898(...);
     void FUN_0040d8b8(...);
@@ -670,7 +670,7 @@ extern "C" {
     struct TaskMatrixEntity* GetPedFleeFrom(struct TaskPed* ped = 0) __asm__("FUN_00218a48");
     f32* GetPedFleePosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218a98");
     void UpdatePedMoveTargetPosFromEntity(struct TaskPed* ped = 0) __asm__("FUN_00218af8");
-    u32 FUN_00218b38(s32 param_1 = 0);
+    u32 GetThreatEntity(s32 param_1 = 0) __asm__("FUN_00218b38");
     struct S8_218b40 { f32 x, y; S8_218b40() {} };
     S8_218b40 FUN_00218b40(s32 param_2);
     void SetPedRefEntity3AC(struct TaskPed* ped = 0, struct TaskMatrixEntity* entity = 0) __asm__("FUN_00218b58");
@@ -1223,7 +1223,7 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
   }
 
   FUN_001effb0((u64)ped);
-  if (FUN_00218b38((s32)ped) == 0) {
+  if (GetThreatEntity((s32)ped) == 0) {
     canDriveBy = 0;
   }
 
@@ -1234,9 +1234,9 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
     return;
   }
 
-  FUN_00218b38((s32)ped);
-  FUN_00218b38((s32)ped);
-  FUN_00218b38((s32)ped);
+  GetThreatEntity((s32)ped);
+  GetThreatEntity((s32)ped);
+  GetThreatEntity((s32)ped);
 
   if ((ped->flags & 1) == 0) {
     StartPedDriveBy(ped);
@@ -1244,13 +1244,13 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
 
   vehicle = ped->vehicle;
   if (vehicle->vehicleType == 6) {
-    s32 animData = FUN_00218b38((s32)ped);
+    s32 animData = GetThreatEntity((s32)ped);
     UpdatePedBikeDriveByAim(ped, (f32*)(animData + 0x30));
   } else if (vehicle->vehicleType == 9) {
-    s32 animData = FUN_00218b38((s32)ped);
+    s32 animData = GetThreatEntity((s32)ped);
     UpdatePedBoatDriveByAim(ped, (f32*)(animData + 0x30));
   } else {
-    s32 animData = FUN_00218b38((s32)ped);
+    s32 animData = GetThreatEntity((s32)ped);
     UpdatePedCarDriveByAim(ped, (f32*)(animData + 0x30));
   }
 
@@ -1332,7 +1332,7 @@ void FirePedDriveByWeapon(TaskPed* ped) {
     return;
   }
 
-  u64 target = FUN_00218b38((s32)ped);
+  u64 target = GetThreatEntity((s32)ped);
   if (target == 0) {
     return;
   }
@@ -1349,7 +1349,7 @@ void FirePedDriveByWeapon(TaskPed* ped) {
 
   typedef u64 (*SetTargetFn)(TaskPed*, u64);
   SetTargetFn setTarget = *(SetTargetFn*)(ped->vtable + 0x7c);
-  setTarget(ped, FUN_00218b38((s32)ped));
+  setTarget(ped, GetThreatEntity((s32)ped));
   if (shouldFire != 0) {
     FUN_00175338(muzzlePos, muzzlePos, 1, matrices + boneIdx * 0x40);
     FUN_002c0f98((u64)weapon, (u64)ped, muzzlePos);
@@ -2168,7 +2168,7 @@ void UpdatePedMoveTargetPosFromEntity(TaskPed* ped)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218af8);
 #endif
-u32 FUN_00218b38(s32 param_1)
+u32 GetThreatEntity(s32 param_1)
 {
   return *(u32 *)(param_1 + 0x468);
 }
@@ -5310,7 +5310,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
       uVar2 = CMenuManager_GetInstance();
       lVar3 = CMenuManager_GetIsMenuActive(uVar2);
       if ((lVar3 == 0) && (lVar3 = FUN_00377418(0x6f44d0), lVar3 != 2)) {
-        if ((D_004CD2E0 == 0) || (lVar3 = FUN_0040d478(), lVar3 != 0)) {
+        if ((D_004CD2E0 == 0) || (lVar3 = CCullZones_CamNoRain(), lVar3 != 0)) {
           SetupTaskCameraAndFade(*(u16 *)(gTimeCycle + 0x32bc),
                        *(u16 *)(gTimeCycle + 0x32c0),
                        *(u16 *)(gTimeCycle + 0x32c4),

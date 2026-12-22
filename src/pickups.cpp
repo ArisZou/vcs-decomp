@@ -226,7 +226,7 @@ extern "C" {
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* CText_Construct(void* arg) __asm__("FUN_003fb340");
     void* Text_Get(void* text, void* key) __asm__("FUN_003fb1a8");
-    void FUN_0031c180(void* hud, void* msg, s32 arg3, s32 arg4, s32 arg5);
+    void CHud_SetHelpMessage(void* hud, void* msg, s32 arg3, s32 arg4, s32 arg5) __asm__("FUN_0031c180");
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
     s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32 unused, s16 modelOverride) __asm__("FUN_001ded90");
     void FUN_00283908(void* pad, s32 duration, s32 freq);
@@ -234,7 +234,7 @@ extern "C" {
     s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) __asm__("FUN_001e1fa8");
     s32 FUN_00235760(void* ped, s32 weaponType, s32 arg3);
     void CPed_GiveWeapon(void* ped, s32 weaponType, s32 ammo, s32 arg4) __asm__("FUN_001ffe90");
-    u8 FUN_00200148(void* ped, s32 weaponType);
+    u8 CPed_GetWeaponSlot(void* ped, s32 weaponType) __asm__("FUN_00200148");
     void FormatString(void* dst, void* fmt, ...) __asm__("FUN_0045f378");
     void CPed_Say(void* ped, s32 arg) __asm__("FUN_00174a90");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
@@ -744,7 +744,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                                 if (gTextObject == NULL) {
                                     gTextObject = CText_Construct(AllocMemory(5000));
                                 }
-                                FUN_0031c180(TheHud, Text_Get(gTextObject, D_004A9CE8), 0, 0, 1);
+                                CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004A9CE8), 0, 0, 1);
                                 pickup->m_bWasControlMessageShown = 1;
                             }
                             if (D_00486988 == 0) {
@@ -753,7 +753,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                                 if (TheHud == NULL) {
                                     CHud_Alloc(0);
                                 }
-                                FUN_0031c180(TheHud, NULL, 0, 0, 1);
+                                CHud_SetHelpMessage(TheHud, NULL, 0, 0, 1);
                             }
                             CPed* player = FindPlayerPed();
                             if ((u32)(m_snTimeInMilliseconds - player->m_nPadDownPressedInMilliseconds) < 1500) {
@@ -767,7 +767,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
             if (TheHud == NULL) {
                 CHud_Alloc(0);
             }
-            FUN_0031c180(TheHud, NULL, 0, 0, 1);
+            CHud_SetHelpMessage(TheHud, NULL, 0, 0, 1);
             pickup->m_bWasControlMessageShown = 0;
         }
 
@@ -800,7 +800,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                 if (TheHud == NULL) {
                     CHud_Alloc(0);
                 }
-                FUN_0031c180(TheHud, NULL, 0, 0, 1);
+                CHud_SetHelpMessage(TheHud, NULL, 0, 0, 1);
             }
         }
     }
@@ -862,7 +862,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                     return 0;
                 }
                 CPed_GiveWeapon(ped, weaponType, D_00486890[weaponType], 1);
-                ped->m_nChosenWeapon = FUN_00200148(ped, weaponType);
+                ped->m_nChosenWeapon = CPed_GetWeaponSlot(ped, weaponType);
                 PlayFrontEndSound(DMAudio, 0x4D, model - 0x156);
             }
             ret = 1;
@@ -896,8 +896,8 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                         } else {
                             CPed_GiveWeapon(ped, weaponType, 0, 1);
                         }
-                        if (ped->m_nChosenWeapon == FUN_00200148(ped, 0)) {
-                            ped->m_nChosenWeapon = FUN_00200148(ped, weaponType);
+                        if (ped->m_nChosenWeapon == CPed_GetWeaponSlot(ped, 0)) {
+                            ped->m_nChosenWeapon = CPed_GetWeaponSlot(ped, weaponType);
                         }
                         PlayFrontEndSound(DMAudio, 0x4E, model - 0x156);
                     }
@@ -961,7 +961,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                 if (gTextObject == NULL) {
                     gTextObject = CText_Construct(AllocMemory(5000));
                 }
-                FUN_0031c180(TheHud, Text_Get(gTextObject, D_004A9D00), 1, 0, 1);
+                CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004A9D00), 1, 0, 1);
                 return 0;
             }
             if ((u32)gPlayers[PlayerInFocus].m_nMoney < pickup->m_nQuantity) {
@@ -971,14 +971,14 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                 if (gTextObject == NULL) {
                     gTextObject = CText_Construct(AllocMemory(5000));
                 }
-                FUN_0031c180(TheHud, Text_Get(gTextObject, D_004A9D08), 1, 0, 1);
+                CHud_SetHelpMessage(TheHud, Text_Get(gTextObject, D_004A9D08), 1, 0, 1);
                 return 0;
             }
             gPlayers[PlayerInFocus].m_nMoney -= pickup->m_nQuantity;
             if (TheHud == NULL) {
                 CHud_Alloc(0);
             }
-            FUN_0031c180(TheHud, NULL, 1, 0, 1);
+            CHud_SetHelpMessage(TheHud, NULL, 1, 0, 1);
             ret = 1;
             CPickup_GetRidOfObjects(pickup);
             pickup->m_eType = 0;

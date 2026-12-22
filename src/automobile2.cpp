@@ -63,7 +63,7 @@ extern "C" {
     s32 FUN_004605d0(const char* str);
     f32 FUN_004453a8(s32 str);
     s32 FUN_004605f0(const char* str);
-    f32 FUN_003f4138(void);
+    f32 Font_GetHeight(void) __asm__("FUN_003f4138");
     s32 FUN_0028b2c0(s32 unk);
     void FUN_003af9b8(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, void* out);
     void FUN_003aff20(void* out);
@@ -1469,7 +1469,7 @@ s32 FrontendScrollList_LoadFromXml(CFrontendScrollList* list, void* xmlNode) {
     }
 
     FUN_00411d88(list);
-    list->m_nRowHeight = static_cast<u8>(static_cast<s32>(FUN_003f4138()));
+    list->m_nRowHeight = static_cast<u8>(static_cast<s32>(Font_GetHeight()));
     FrontendScrollList_RecalculateItemWidths(list);
     return 1;
 }

@@ -33,7 +33,7 @@ extern "C" {
     void FUN_0037df20(void* cam, s32 mode);
     void FUN_0037c7b8(void* cam);
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
-    void FUN_0031c180(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+    void CHud_SetHelpMessage(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) __asm__("FUN_0031c180");
     s32 FUN_001a7c50(const char* name, s32* outModelId);
     void FUN_00194ec8(f32 radius, s32 modelId, CVector* pos, s32, s16* outCount, s32 maxCount, CEntity** outEntities, s32, s32);
     void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
@@ -1065,7 +1065,7 @@ void StartCutscene(CCutsceneMgr* mgr) {
         if (TheHud == 0) {
             CHud_Alloc();
         }
-        FUN_0031c180(TheHud, 0, 1, 0, 1);
+        CHud_SetHelpMessage(TheHud, 0, 1, 0, 1);
     }
 }
 #else
@@ -1078,7 +1078,7 @@ extern "C" void FUN_00428170(CCutsceneMgr* mgr) {
         if (TheHud == 0) {
             CHud_Alloc();
         }
-        FUN_0031c180(TheHud, 0, 1, 0, 1);
+        CHud_SetHelpMessage(TheHud, 0, 1, 0, 1);
     }
 }
 #endif

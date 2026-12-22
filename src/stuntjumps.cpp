@@ -412,7 +412,7 @@ extern "C" {
     void Font_DrawRect(void*) __asm__("FUN_003f4050");
     void Font_SetScale(f32) __asm__("FUN_003f40b0");
     s32 FUN_003f4110(void);
-    f32 FUN_003f4138(void);
+    f32 Font_GetHeight(void) __asm__("FUN_003f4138");
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
     s32 FUN_003f4308(u32, s32, void*, s32);
     void FUN_003f9e48(void*);
@@ -429,8 +429,8 @@ extern "C" {
     void FUN_00403848(f32, f32, f32, f32, void*);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    s32 FUN_0040d478(void);
-    s32 FUN_0040d490(void);
+    s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
+    s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
     void FUN_0040e130(const char*);
     u32 FUN_0040fb70(f32, void*, s32, s32, void*);
     void FUN_00410380(void*);
@@ -1569,7 +1569,7 @@ void DrawPauseMapInfo(u8* page) {
         Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, clipRect1);
         FUN_003f4308(legendTitle, 0, clipRect1, 1);
 
-        s32 titleLines = static_cast<s32>(FUN_003f4138());
+        s32 titleLines = static_cast<s32>(Font_GetHeight());
         f32 lineHeight = 0.0f;
         f32 titleOffset = static_cast<f32>(titleLines) * lineHeight + 8.0f;
         boxHeight += titleOffset;
@@ -2381,7 +2381,7 @@ void UpdateWaterSeagulls(void) {
     f32 camZ = TheCamera[0x38 / 4];
     u32 camW = reinterpret_cast<u32*>(TheCamera)[0x3c / 4];
     u8 currentHour = ms_nGameClockHours;
-    if (FUN_0040d478() == 0 && FUN_0040d490() == 0 && (NewWeatherType == 0 || NewWeatherType == 4) && static_cast<u8>(currentHour - 7) < 13) {
+    if (CCullZones_CamNoRain() == 0 && CCullZones_PlayerNoRain() == 0 && (NewWeatherType == 0 || NewWeatherType == 4) && static_cast<u8>(currentHour - 7) < 13) {
         if (D_005103A0 == 0) {
             D_00510390[2] = 0.0f;
             D_005103A0 = 1;
@@ -3892,7 +3892,7 @@ void BuildCreditsList(s32 startIdx) {
         u32 text = Text_Get(reinterpret_cast<u32>(GetCreditsBuffer()), lineKey);
         Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
         s32 numLines = FUN_003f4308(text, 0, rect, 1);
-        f32 lineHeight = FUN_003f4138();
+        f32 lineHeight = Font_GetHeight();
         s32 stepY = static_cast<s32>(static_cast<f32>(numLines) * lineHeight);
 
         CreditEntry entry;
