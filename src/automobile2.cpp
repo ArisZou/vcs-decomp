@@ -198,26 +198,53 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154ab8);
 
 void FUN_00154ab8(s32 param_1, s32 param_2);
 
+#ifdef NON_MATCHING
+void InitAudioScriptObjectDefaults(void) __asm__("FUN_00154b20");
+void InitAudioScriptObjectDefaults(void) {
+    FUN_00154ab8(1, 0xffff);
+}
+#else
 void FUN_00154b20(void) {
     FUN_00154ab8(1, 0xffff);
 }
+#endif
 
 void* FUN_00154b40(void* param_1);
 void FUN_00154c08(u16* param_1);
 void FUN_00154be0(void* param_1);
 void* FUN_00154bb0(s32 size);
 
+#ifdef NON_MATCHING
+void ResetAudioScriptObject(cAudioScriptObject* scriptObject) __asm__("FUN_00154c08");
+
+cAudioScriptObject* ConstructAudioScriptObject(cAudioScriptObject* scriptObject) __asm__("FUN_00154b40");
+cAudioScriptObject* ConstructAudioScriptObject(cAudioScriptObject* scriptObject) {
+    ResetAudioScriptObject(scriptObject);
+    return scriptObject;
+}
+#else
 void* FUN_00154b40(void* param_1) {
     FUN_00154c08((u16*)param_1);
     return param_1;
 }
+#endif
 
+#ifdef NON_MATCHING
+void DestroyAudioScriptObject(cAudioScriptObject* scriptObject, u32 flags) __asm__("FUN_00154b68");
+void DestroyAudioScriptObject(cAudioScriptObject* scriptObject, u32 flags) {
+    ResetAudioScriptObject(scriptObject);
+    if ((flags & 1) != 0) {
+        FUN_00154be0(scriptObject);
+    }
+}
+#else
 void FUN_00154b68(void* param_1, u32 param_2) {
     FUN_00154c08((u16*)param_1);
     if (param_2 & 1) {
         FUN_00154be0(param_1);
     }
 }
+#endif
 
 void* FUN_00154bb0(s32 size) {
     return FUN_00473108(D_00487AB0);
