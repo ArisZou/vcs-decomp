@@ -582,9 +582,16 @@ void FUN_00110eb0(u8* radar) {
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00110eb0);
 #endif
 
+#ifdef NON_MATCHING
+void CRadar_SetRadarRange(CRadar* radar, f32 range) __asm__("FUN_00111128");
+void CRadar_SetRadarRange(CRadar* radar, f32 range) {
+    radar->m_fCustomRadarRange = range;
+}
+#else
 void FUN_00111128(u8* radar, f32 range) {
     *(f32*)(radar + 0x1ACC) = range;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CRadar_InitFrontEndMap(CRadar* radar) {
@@ -612,8 +619,14 @@ void CRadar_InitFrontEndMap(CRadar* radar) {
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00111130);
 #endif
 
+#ifdef NON_MATCHING
+void CRadar_EmptyStub(void) __asm__("FUN_001112b8");
+void CRadar_EmptyStub(void) {
+}
+#else
 void FUN_001112b8(void) {
 }
+#endif
 
 #ifdef NON_MATCHING
 void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
@@ -1634,6 +1647,19 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114f00);
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115030);
 #endif
 
+#ifdef NON_MATCHING
+s32 CRadar_SetShortRangeCoordBlip(CRadar* radar, u32 type, CVectorPad* pos, u32 color, u64 display) __asm__("FUN_00115150");
+s32 CRadar_SetShortRangeCoordBlip(CRadar* radar, u32 type, CVectorPad* pos, u32 color, u64 display) {
+    CVectorPad localPos = *pos;
+    s32 blip = CRadar_SetCoordBlip(radar, type, &localPos.x, color, display);
+    if (blip != -1) {
+        s32 idx = radar->GetBlipIndex(blip);
+        radar->m_RadarTrace[idx].m_bShortRange = 1;
+        return blip;
+    }
+    return -1;
+}
+#else
 s32 FUN_00115150(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
     f32 tmp[4];
     tmp[0] = pos[0];
@@ -1649,6 +1675,7 @@ s32 FUN_00115150(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
     return -1;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 s32 CRadar_SetEntityBlip(CRadar* radar, u32 type, s32 handle, u32 color, u64 display) {
