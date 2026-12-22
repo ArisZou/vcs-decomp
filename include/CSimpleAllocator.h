@@ -45,6 +45,8 @@ struct CSimpleAllocator {
     SmallBlockPool* m_smallPools[64];
     u32 m_smemMaxSize;
     SmallBlockPool** m_smemPageMap;
+    s32 m_bInitialised; // 0x12C
+    void* m_pBuffer;    // 0x130
 };
 
 #endif

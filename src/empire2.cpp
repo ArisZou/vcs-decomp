@@ -1048,6 +1048,18 @@ extern "C" void FUN_002e55d0(u8* self) {
 __asm__(".balign 8\n");
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" CPhysical* GetEmpireSiteObject(CEmpireSite* site) __asm__("FUN_002e5628");
+extern "C" CPhysical* GetEmpireSiteObject(CEmpireSite* site) {
+    CPhysical* obj = site->m_pObject;
+    if (obj != NULL && site->m_nModelId != obj->m_nModelIndex) {
+        return NULL;
+    }
+    return site->m_pObject;
+}
+__asm__(".balign 8\n");
+#else
 extern "C" void* FUN_002e5628(u8* self) {
     void* p = *(void**)(self + 0x44);
     if (p != NULL && *(s32*)(self + 0x14) != *(s16*)((u8*)p + 0x56)) {
@@ -1056,20 +1068,43 @@ extern "C" void* FUN_002e5628(u8* self) {
     return *(void**)(self + 0x44);
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" CSimpleAllocator* ResetStreamingAllocator(CSimpleAllocator* allocator) __asm__("FUN_002e5658");
+extern "C" CSimpleAllocator* ResetStreamingAllocator(CSimpleAllocator* allocator) {
+    FUN_002bb740(allocator);
+    allocator->m_bInitialised = 0;
+    allocator->m_pBuffer = NULL;
+    return allocator;
+}
+#else
 extern "C" u8* FUN_002e5658(u8* self) {
     FUN_002bb740(self);
     *(u32*)(self + 0x12C) = 0;
     *(u32*)(self + 0x130) = 0;
     return self;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void InitStreamingAllocator(CSimpleAllocator* allocator) __asm__("FUN_002e5688");
+extern "C" void InitStreamingAllocator(CSimpleAllocator* allocator) {
+    void* buf = FUN_002bd178(0x567000);
+    allocator->m_pBuffer = buf;
+    FUN_002bb768(allocator, buf, 0x567000, 0);
+    allocator->m_bInitialised = 1;
+}
+#else
 extern "C" void FUN_002e5688(u8* self) {
     void* buf = FUN_002bd178(0x567000);
     *(void**)(self + 0x130) = buf;
     FUN_002bb768(self, buf, 0x567000, 0);
     *(s32*)(self + 0x12C) = 1;
 }
+#endif
 
 extern "C" u8* FUN_002e56d8(u8* self) {
     CStreaming::RegisterPointer(self + 0x14, 2, true);
@@ -1397,7 +1432,7 @@ extern "C" void FUN_002e6218(void) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CStreaming::InitPointerMap(s64 init, s64 magic) {
     if (magic == 0xFFFF && init != 0) {
-        FUN_002e5658(D_0051F420);
+        ResetStreamingAllocator(reinterpret_cast<CSimpleAllocator*>(D_0051F420));
         CStreamingPointerMap* map = &D_0051F558;
         map->m_unk01 = 0;
         map->m_unk02 = 0;
