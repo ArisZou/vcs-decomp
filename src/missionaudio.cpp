@@ -1699,10 +1699,18 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d718);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D758);
 #endif
 
+#ifdef NON_MATCHING
+s32 IsMusicSampleId(SfxDriverState* driver, s32 sampleId) __asm__("FUN_0010d770");
+s32 IsMusicSampleId(SfxDriverState* driver, s32 sampleId) {
+    (void)driver;
+    return static_cast<u32>(sampleId - 0xeb) < 4;
+}
+#else
 s32 FUN_0010d770(void* param_1, s32 param_2) {
     (void)param_1;
     return (u32)(param_2 - 0xeb) < 4;
 }
+#endif
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D780);
 
@@ -1866,6 +1874,19 @@ s32 InitialiseSfxSystem(SfxDriverState* driver) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d868);
 #endif
 
+#ifdef NON_MATCHING
+s32 BindMusicRpcClient(void) __asm__("FUN_0010dce8");
+s32 BindMusicRpcClient(void) {
+    FUN_0046a530(0);
+    do {
+        if (FUN_0046ab78(D_004CE2C0, 0x65686578, 0) < 0) {
+            FUN_004719a8(D_004999F8);
+            return -1;
+        }
+    } while (D_004CE2E4 == 0);
+    return 0;
+}
+#else
 s32 FUN_0010dce8(void) {
     FUN_0046a530(0);
     do {
@@ -1876,6 +1897,7 @@ s32 FUN_0010dce8(void) {
     } while (D_004CE2E4 == 0);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 SendSfxRpcCommand(u32 command, s32 value) {
@@ -1887,6 +1909,17 @@ s32 SendSfxRpcCommand(u32 command, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010dd50);
 #endif
 
+#ifdef NON_MATCHING
+s8 TriggerAudioChannel(SfxDriverState* driver, u32 channelIndex) __asm__("FUN_0010de00");
+s8 TriggerAudioChannel(SfxDriverState* driver, u32 channelIndex) {
+    (void)driver;
+    u8 idx = static_cast<u8>(channelIndex);
+    if (D_004CD11C != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2 && idx >= 2)) {
+        return 0;
+    }
+    return SendIopAudioRpcCommand(0xa0d00, (idx << 8) | 0xff);
+}
+#else
 s8 FUN_0010de00(void* param_1, u32 param_2) {
     (void)param_1;
     u8 idx = (u8)param_2;
@@ -1895,6 +1928,7 @@ s8 FUN_0010de00(void* param_1, u32 param_2) {
     }
     return FUN_0010e970(0xa0d00, (idx << 8) | 0xff);
 }
+#endif
 
 s8 FUN_0010de78(void* param_1, u32 param_2) {
     (void)param_1;
