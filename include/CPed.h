@@ -1402,6 +1402,7 @@ public:
     void ProcessJumpOrEvade(CPad* pad) __asm__("FUN_00233278");
     void PlayIdleAnimations(CPad* pad) __asm__("FUN_002333c0");
     void PlayerControlFighter(CPad* pad) __asm__("FUN_00233728");
+    void CheckPlayerJump(CPad* pad) __asm__("FUN_00233920");
     void PlayerControl1stPersonRunAround(CPad* pad) __asm__("FUN_002339d0");
     void PlayerControlSniper(CPad* pad) __asm__("FUN_00233c80");
     void PlayerControlM16(CPad* pad) __asm__("FUN_00233ff0");
@@ -1413,6 +1414,7 @@ public:
     void SetRotationToPointGunAt() __asm__("FUN_00236f80");
     void ProcessWeaponSwitch(CPad* pad) __asm__("FUN_00237048");
     void SetNewPlayerWeaponMode() __asm__("FUN_002375d0");
+    void MakeChangesForNewWeaponSlot(s32 slot) __asm__("FUN_002376a8");
     void MakeChangesForNewWeapon(s32 weaponType) __asm__("FUN_002376e0");
     void ProcessAnimGroups() __asm__("FUN_00237818");
     void DrawNearbyPedMarkers() __asm__("FUN_00237a00");

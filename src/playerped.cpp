@@ -1949,6 +1949,22 @@ void CPlayerPed::PlayerControlFighter(CPad* pad) {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00233728);
 #endif
 
+#ifdef NON_MATCHING
+void CPlayerPed::CheckPlayerJump(CPad* pad) {
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+        FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
+    if (!weaponInfo->IsFlagSet(0x200) && FUN_00286580(pad) != 0) {
+        CPhysical* surface = static_cast<CPhysical*>(m_pCurrentPhysSurface);
+        if (surface != NULL &&
+            (surface->m_nPhysicalFlags & 0xC00000000ULL) == 0x400000000ULL) {
+            return;
+        }
+        if (!(m_nPedFlags2 & 0x80ULL)) {
+            FUN_001ef918(this, 5);
+        }
+    }
+}
+#else
 extern "C" void FUN_00233920(void* ped, void* pad) {
     u8* p = (u8*)ped;
     u32* wInfo = (u32*)FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
@@ -1962,6 +1978,7 @@ extern "C" void FUN_00233920(void* ped, void* pad) {
         }
     }
 }
+#endif
 
 asm(".balign 8\n");
 #ifdef NON_MATCHING
@@ -3100,12 +3117,20 @@ void CPlayerPed::SetNewPlayerWeaponMode() {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002375d0);
 #endif
 
+#ifdef NON_MATCHING
+void CPlayerPed::MakeChangesForNewWeaponSlot(s32 slot) {
+    if (slot != -1) {
+        MakeChangesForNewWeapon(m_Weapons[slot].m_eWeaponType);
+    }
+}
+#else
 extern "C" void FUN_002376a8(void* ped, s32 slot) {
     u8* p = (u8*)ped;
     if (slot != -1) {
         FUN_002376e0(ped, *(s32*)(p + slot * 0x1C + 0x578));
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPlayerPed::MakeChangesForNewWeapon(s32 weaponType) {
@@ -3185,9 +3210,15 @@ void CPlayerPed::ProcessAnimGroups() {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237818);
 #endif
 
+#ifdef NON_MATCHING
+void CPlayerPed::SetWantedLevel(s32 level) {
+    FUN_003aab80(&m_nUnk900);
+}
+#else
 extern "C" void FUN_002379c0(void* ped) {
     FUN_003aab80((u8*)ped + 0x900);
 }
+#endif
 
 extern "C" void FUN_002379e0(void* ped) {
     FUN_003aac80((u8*)ped + 0x900);
