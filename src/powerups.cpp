@@ -242,7 +242,7 @@ extern "C" {
     void FUN_0030c230(s32, s32);
     void FUN_00312b98(s32, s32);
     s32 FUN_00310e90(u8*);
-    void* FUN_00471400(void);
+    void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void* FUN_003b5ba8(void*);
     void FUN_003b5bd8(void*, u32);
     void FUN_003ce260(void*);
@@ -337,7 +337,7 @@ extern "C" {
     void FUN_002a7658(void*, s32);
     u32 CalcScrapeCollisionVolume(cAudioManager*, PowerUpAudioEvent*) __asm__("FUN_00312560");
     void FUN_003bb3d8(CPed*, s32);
-    void FUN_003bb670(CPed*, s32, CPed*);
+    void SetPedObjective(CPed*, s32, CPed*) __asm__("FUN_003bb670");
     void* FUN_0045cebc(void*, const void*, s32);
     s32 FUN_002dbef0(void);
     s32 FUN_001e2ce0(s32);
@@ -396,7 +396,7 @@ extern "C" {
     s32 FUN_003132b0(void);
     s32 FUN_00313318(void);
     f32 FUN_0044a548(f32);
-    f32 FUN_0044a648(f32, f32);
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_00215150(CPed*);
     void FUN_00219418(CPed*, void*);
     s32 FUN_0047eed8(CVehicle*);
@@ -416,7 +416,7 @@ extern "C" {
     void FormatString(void*, const void*, ...) __asm__("FUN_0045f378");
     void FUN_0046f8c0(void*, const void*, s32);
     void FUN_00221c50(void*, void*);
-    void* FUN_002bb658(void);
+    void* GetMainHeap(void) __asm__("FUN_002bb658");
     void FUN_002bc9f8(void*, void*);
     void FUN_00473b68(void);
     void FUN_002a9030(void*, s32, s32, s32, s32, s32, u32, s32, s32);
@@ -490,7 +490,7 @@ namespace {
         s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos,
                                    u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels,
                                    s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
-        s32 GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2,
+        s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2,
                                   s32 buildings, s32 vehicles, s32 peds,
                                   s32 objects, s32 dummies, s32 doSeeThroughCheck) __asm__("FUN_0018fc88");
     }
@@ -553,7 +553,7 @@ s32 FindBestCoordsFromNodes(CPed* ped, CVectorPad* seekPos, CVectorPad* outPos) 
     GetPedSeekPos(&tmpSeekPos, ped);
     losTarget.z = tmpSeekPos.z + 1.0f;
 
-    if (GetIsLineOfSightClear(&ped->m_matrix.pos, &losTarget, 1, 0, 0, 1, 0, 0) != 0) {
+    if (CWorld_GetIsLineOfSightClear(&ped->m_matrix.pos, &losTarget, 1, 0, 0, 1, 0, 0) != 0) {
         return 0;
     }
 
@@ -1290,7 +1290,7 @@ void SetGroupAttackTarget(CPed* ped, CEntity* entity) {
         }
         CPedStats* stats = static_cast<CPedStats*>(nearPed->m_pedStats);
         if (stats->m_fear < stats->m_temper) {
-            FUN_003bb670(nearPed, 8, target);
+            SetPedObjective(nearPed, 8, target);
             FUN_003bb3d8(nearPed, 30000);
         }
     }
@@ -1904,7 +1904,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
         if (outStr.m_pEnd == (char*)D_004CD030) {
             return;
         }
-        void* obj = FUN_002bb658();
+        void* obj = GetMainHeap();
         FUN_002bc9f8(obj, outStr.m_pEnd);
         return;
     }
@@ -3842,13 +3842,13 @@ extern "C" s32 CmdGetObjectRotation(u8* script) {
 
     f32 yaw = 0.0f;
     if (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f) {
-        yaw = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
+        yaw = CVectorAtan2(-entity->m_matrix.up.x, entity->m_matrix.up.y);
     }
     yaw *= kRadToDeg;
 
     f32 roll = 0.0f;
     if (-entity->m_matrix.right.z != 0.0f || entity->m_matrix.at.z != 0.0f) {
-        roll = FUN_0044a648(-entity->m_matrix.right.z, entity->m_matrix.at.z);
+        roll = CVectorAtan2(-entity->m_matrix.right.z, entity->m_matrix.at.z);
     }
     roll *= kRadToDeg;
 
@@ -5411,7 +5411,7 @@ struct PowerUpMenuPage {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 PowerUpCmdSetPageFocus(u8* cmd) __asm__("FUN_003159d8");
 extern "C" s32 PowerUpCmdSetPageFocus(u8* cmd) {
-    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(FUN_00471400()));
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(CMenuManager_GetInstance()));
     if (!FUN_003ce1f8(page, cmd + 4)) {
         return 0;
     }
@@ -5428,7 +5428,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003159d8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 PowerUpCmdTriggerElementActionA(u8* cmd) __asm__("FUN_00315a50");
 extern "C" s32 PowerUpCmdTriggerElementActionA(u8* cmd) {
-    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(FUN_00471400()));
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(CMenuManager_GetInstance()));
     PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
@@ -5445,7 +5445,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315a50);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) __asm__("FUN_00315ae0");
 extern "C" s32 PowerUpCmdTriggerElementActionB(u8* cmd) {
-    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(FUN_00471400()));
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(CMenuManager_GetInstance()));
     PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &D_0047FA50) == 0) {
         return 0;
@@ -5461,13 +5461,13 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315ae0);
 #ifdef NON_MATCHING
 extern "C" s32 PowerUpCmdSetMenuPage(u8* cmd) __asm__("FUN_00315b70");
 extern "C" s32 PowerUpCmdSetMenuPage(u8* cmd) {
-    CMenuManager* menuMgr = static_cast<CMenuManager*>(FUN_00471400());
+    CMenuManager* menuMgr = static_cast<CMenuManager*>(CMenuManager_GetInstance());
     FUN_003b5bd8(menuMgr, *reinterpret_cast<const u32*>(cmd + 4));
     return 1;
 }
 #else
 extern "C" s32 FUN_00315b70(u8* p) {
-    void* v = FUN_00471400();
+    void* v = CMenuManager_GetInstance();
     FUN_003b5bd8(v, *(u32*)(p + 4));
     return 1;
 }
@@ -5476,13 +5476,13 @@ extern "C" s32 FUN_00315b70(u8* p) {
 #ifdef NON_MATCHING
 extern "C" s32 PowerUpCmdResetMenuState(void) __asm__("FUN_00315ba8");
 extern "C" s32 PowerUpCmdResetMenuState(void) {
-    u8* menuMgr = static_cast<u8*>(FUN_00471400());
+    u8* menuMgr = static_cast<u8*>(CMenuManager_GetInstance());
     *reinterpret_cast<s8*>(menuMgr + 0x24) = -1;
     return 1;
 }
 #else
 extern "C" s32 FUN_00315ba8(void) {
-    u8* p = (u8*)FUN_00471400();
+    u8* p = (u8*)CMenuManager_GetInstance();
     *(s8*)(p + 0x24) = -1;
     return 1;
 }
@@ -5493,7 +5493,7 @@ extern "C" s32 FUN_00315ba8(void) {
 extern "C" s32 PowerUpCmdMenuBack(void) __asm__("FUN_00315bd0");
 extern "C" s32 PowerUpCmdMenuBack(void) {
     FUN_002fa808(DMAudio, 0xc4, 0);
-    FUN_003b6250(static_cast<CMenuManager*>(FUN_00471400()));
+    FUN_003b6250(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     CPad* padDst = CPad::GetPad(0);
     CPad* padSrc = CPad::GetPad(0);
     padDst->OldState = padSrc->NewState;
@@ -5508,12 +5508,12 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315bd0);
 extern "C" s32 PowerUpCmdMenuSelect(void) __asm__("FUN_00315c88");
 extern "C" s32 PowerUpCmdMenuSelect(void) {
     FUN_002fa808(DMAudio, 0xc6, 0);
-    FUN_003b6218(static_cast<CMenuManager*>(FUN_00471400()));
+    FUN_003b6218(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af668(D_0048F3D0) != 0) {
-        FUN_003b7938(static_cast<CMenuManager*>(FUN_00471400()));
+        FUN_003b7938(static_cast<CMenuManager*>(CMenuManager_GetInstance()));
     }
     CPad* padDst = CPad::GetPad(0);
     CPad* padSrc = CPad::GetPad(0);
@@ -5528,7 +5528,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315c88);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" s32 PowerUpCmdActivateElement(u8* cmd) __asm__("FUN_00315d78");
 extern "C" s32 PowerUpCmdActivateElement(u8* cmd) {
-    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(FUN_00471400()));
+    PowerUpMenuPage* page = static_cast<PowerUpMenuPage*>(FUN_003b5ba8(CMenuManager_GetInstance()));
     PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, cmd + 4));
     if (elem == NULL || elem->m_pVtbl->IsType(elem, &func_00473250) == 0) {
         return 0;
@@ -5577,25 +5577,25 @@ extern "C" s32 FUN_00315e08(void) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 extern "C" void PowerUpCmdSetMenuFlag(void) {
-    FUN_003b8568(FUN_00471400(), D_004818AC);
+    FUN_003b8568(CMenuManager_GetInstance(), D_004818AC);
 }
 #else
 extern "C" void FUN_00315e60(void) {
-    FUN_003b8568(FUN_00471400(), D_004818AC);
+    FUN_003b8568(CMenuManager_GetInstance(), D_004818AC);
 }
 #endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 extern "C" s32 PowerUpCmdRefreshCurrentPage(void) {
-    void* menu = FUN_00471400();
+    void* menu = CMenuManager_GetInstance();
     void* page = FUN_003b5ba8(menu);
     FUN_003ce260(page);
     return 1;
 }
 #else
 extern "C" s32 FUN_00315e90(void) {
-    void* p = FUN_00471400();
+    void* p = CMenuManager_GetInstance();
     p = FUN_003b5ba8(p);
     FUN_003ce260(p);
     return 1;
@@ -5623,7 +5623,7 @@ struct PowerUpMenuElementStateCmd {
 
 extern "C" s32 PowerUpCmdSetElementEnabled(u8* cmd) {
     PowerUpMenuElementStateCmd* stateCmd = reinterpret_cast<PowerUpMenuElementStateCmd*>(cmd);
-    void* page = FUN_003b5ba8(FUN_00471400());
+    void* page = FUN_003b5ba8(CMenuManager_GetInstance());
     PowerUpMenuElement* elem = static_cast<PowerUpMenuElement*>(FUN_003ce150(page, stateCmd->m_aElementName));
     if (elem == NULL) {
         return 0;
@@ -5633,7 +5633,7 @@ extern "C" s32 PowerUpCmdSetElementEnabled(u8* cmd) {
 }
 #else
 extern "C" s32 FUN_00315ec8(u8* p) {
-    void* elem = FUN_003ce150(FUN_003b5ba8(FUN_00471400()), p + 4);
+    void* elem = FUN_003ce150(FUN_003b5ba8(CMenuManager_GetInstance()), p + 4);
     if (elem == NULL) {
         return 0;
     }
@@ -5650,13 +5650,13 @@ struct PowerUpMenuState {
 };
 
 extern "C" s32 PowerUpCmdSetMenuFlag58(void) {
-    PowerUpMenuState* menu = static_cast<PowerUpMenuState*>(FUN_00471400());
+    PowerUpMenuState* menu = static_cast<PowerUpMenuState*>(CMenuManager_GetInstance());
     menu->m_nFlag58 = 1;
     return 1;
 }
 #else
 extern "C" s32 FUN_00315f28(void) {
-    u8* p = (u8*)FUN_00471400();
+    u8* p = (u8*)CMenuManager_GetInstance();
     *(u32*)(p + 0x58) = 1;
     return 1;
 }

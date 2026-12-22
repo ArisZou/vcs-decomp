@@ -34,7 +34,7 @@ extern "C" {
     void* FUN_004767b0(void* pool);
     void FUN_00476850(void* pool, void* ptr);
     void FUN_003c2d98(void* ent);
-    s32 FUN_0020c310(void* ped);
+    s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s32 FUN_00179530(void* animAssocMgr, s32 groupId);
     void FUN_003cc4d8(void* unk, void* ped);
     CAnimBlendAssociation* FUN_002159a8(void* ped, void* clump, s32 animId);
@@ -43,7 +43,7 @@ extern "C" {
     void CEntity_RegisterReference(void* ent, void* refPtr) __asm__("FUN_0036d480");
     void FUN_00218478(void* ped, void* target);
     s32 FUN_002eeed0(void* unk);
-    u8* FUN_00407120(s32 weaponType);
+    u8* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     s32 FUN_00217a88(void* ped);
     s32 FUN_001908c0(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6, s32 b7, s32 b8);
     void* FUN_001787e8(void* clump, s32 animId);
@@ -58,11 +58,11 @@ extern "C" {
     void* GetPad(s32 padIdx) __asm__("FUN_002852a8");
     s32 FUN_00285690(void* pad);
     s32 FUN_002857e8(void* pad);
-    f32 FUN_0044a648(f32 y, f32 x);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 FUN_00369178(f32 angle);
     s32 FUN_001fd9e0(void* ped);
-    f32 FUN_0044a0e0(f32 angle);
-    f32 FUN_0044a2d0(f32 angle);
+    f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void FUN_00219340(void* ped, s32 state);
     void FUN_00218500(void* ped, void* vec);
     void FUN_002185d0(void* ped, s32 unk);
@@ -70,7 +70,7 @@ extern "C" {
     void FUN_001d0820(void* ped);
     CPlayerInfo* FUN_00237fb0(CPed* ped);
     void FUN_00202208(CPed* ped);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     u8* FUN_00224f98(void* animMgr, s32 groupId, s32 animId);
     CPedStats* FUN_00120d50(CPedAnimGroupInfo* pedTypeInfo, CPed* ped);
     s32 FUN_002fce00(f32 angle, void* ent1, void* ent2);
@@ -80,7 +80,7 @@ extern "C" {
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void FUN_003021c0(void* ped);
     void FUN_003f3918(void* veh, void* driver);
-    void* FUN_003f3968(void* veh, s32 idx);
+    void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void FUN_003f3978(void* veh, s32 idx, void* ped);
     void FUN_00219cb8(void* ped, s32 unk);
     void FUN_002195d8(void* ped, s32 unk);
@@ -149,7 +149,7 @@ extern "C" {
     s32 FUN_0020db30(void* ped);
     void FUN_00194858(f32 radius, void* pos, s32 type, s16* outCount, s32 maxCount, void* outList, s32 a, s32 b, s32 c);
     s32 FUN_003ea040(void* veh);
-    void FUN_003bb670(void* ped, s32 obj, void* target);
+    void SetPedObjective(void* ped, s32 obj, void* target) __asm__("FUN_003bb670");
     s32 FUN_001fda78(void* ped);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     s32 FUN_001f1c50(u8* ped1, u8* ped2);
@@ -683,7 +683,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001eeca0);
 extern "C++" {
 void CPed::SetPedStats(s32 pedStatType) {
     bool changed = false;
-    if (FUN_0020c310(this) == 0 && m_pedStats != NULL) {
+    if (IsPedPlayer(this) == 0 && m_pedStats != NULL) {
         s32 g1 = FUN_00179530(D_004860E0, pedStatType);
         s32 g2 = FUN_00179530(D_004860E0, m_pedStats->m_ePedStatType);
         changed = (g1 != g2);
@@ -697,7 +697,7 @@ void CPed::SetPedStats(s32 pedStatType) {
 #else
 void FUN_001eedf0(u8* ped, s32 animGroup) {
     bool changed = false;
-    if (FUN_0020c310(ped) == 0 && *(s32*)(ped + 0x554) != 0) {
+    if (IsPedPlayer(ped) == 0 && *(s32*)(ped + 0x554) != 0) {
         s32 g1 = FUN_00179530(D_004860E0, animGroup);
         s32 g2 = FUN_00179530(D_004860E0, **(s32**)(ped + 0x554));
         changed = (g1 != g2);
@@ -1257,7 +1257,7 @@ u32 CPed::ScanForThreats() {
         ((((u32)(m_nFlags >> 0x36)) + m_FrameCounter) & 4) != 0) {
         for (s32 i = 0; i < (s32)m_nNumNearPeds; i++) {
             CPed* other = m_apNearPeds[i];
-            if (CharCreatedBy == 1 && other->CharCreatedBy == 2 && FUN_0020c310(other) == 0) {
+            if (CharCreatedBy == 1 && other->CharCreatedBy == 2 && IsPedPlayer(other) == 0) {
                 continue;
             }
             bool isAttacker = (other == m_pAttackEntity);
@@ -1285,8 +1285,8 @@ u32 CPed::ScanForThreats() {
                     fx = attached->m_matrix.right.x;
                     fy = attached->m_matrix.right.y;
                 }
-                f32 a1 = FUN_0044a648(-fx, fy);
-                f32 a2 = FUN_0044a648(-dx, dy);
+                f32 a1 = CVectorAtan2(-fx, fy);
+                f32 a2 = CVectorAtan2(-dx, dy);
                 f32 ad = FUN_00369178(a1 - a2);
                 if (ad > m_attachRotStep || ad < -m_attachRotStep) {
                     continue;
@@ -1588,7 +1588,7 @@ void CPed::ClearLookFlag() {
             m_pedIK.m_nFlags &= ~2;
         }
         u32 timer;
-        if (IsPlayer() != 0) {
+        if (IsPedPlayer() != 0) {
             timer = m_snTimeInMilliseconds + 2000;
         } else {
             timer = m_snTimeInMilliseconds + 4000;
@@ -1659,7 +1659,7 @@ void CPed::MoveHeadToLook() {
     if (FUN_002cea98(GetWeapon()) == 0) {
         canTaunt = (GetWeapon()->m_eWeaponType != 0x20);
     }
-    if (IsPlayer() == 0) {
+    if (IsPedPlayer() == 0) {
         if (canTaunt && (GetRandomNumber() & 1) != 0) {
             animId = 0x9E;
         }
@@ -1712,7 +1712,7 @@ void CPed::SetAimFlag(f32 heading) {
     if ((m_nPedFlags0 & 0x200000000000ULL) != 0) {
         m_pedIK.m_nFlags &= ~CPedIK::AIMS_WITH_ARM;
     }
-    u8* wi = FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
+    u8* wi = GetWeaponInfoForType(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
     if ((u8)((*(u64*)wi >> 7) & 1) != 0) {
         m_pedIK.m_nFlags |= CPedIK::AIMS_WITH_ARM;
     } else {
@@ -1737,7 +1737,7 @@ void FUN_001f1298(f32 heading, u8* ped) {
         u8* sub = ped + 0x330;
         *(s32*)(sub + 0x2C) &= ~4;
     }
-    u8* wi = FUN_00407120(*(s32*)(*(s8*)(ped + 0x789) * 0x1C + ped + 0x578));
+    u8* wi = GetWeaponInfoForType(*(s32*)(*(s8*)(ped + 0x789) * 0x1C + ped + 0x578));
     if ((u8)((*(u64*)wi >> 7) & 1) != 0) {
         u8* sub = ped + 0x330;
         *(s32*)(sub + 0x2C) |= 4;
@@ -1784,7 +1784,7 @@ void CPed::ClearAimFlag() {
         m_pedIK.m_nFlags &= ~CPedIK::AIMS_WITH_ARM;
         m_lookTimer = 0;
     }
-    if (FUN_0020c310(this) != 0) {
+    if (IsPedPlayer(this) != 0) {
         m_fFPSMoveHeading = 0.0f;
     }
 }
@@ -1797,7 +1797,7 @@ void FUN_001f13d0(u8* ped) {
         *(s32*)(sub + 0x2C) &= ~4;
         *(u32*)(ped + 0x6C8) = 0;
     }
-    if (FUN_0020c310(ped) != 0) {
+    if (IsPedPlayer(ped) != 0) {
         *(u32*)(ped + 0xCAC) = 0;
     }
 }
@@ -1811,7 +1811,7 @@ void CPed::AimGun() {
         FUN_002159a8(this, m_pRwObject, 0xDA) != 0) {
         return;
     }
-    if (IsPlayer() != 0 && (m_nPedFlags0 & 0x200000000000ULL) != 0) {
+    if (IsPedPlayer() != 0 && (m_nPedFlags0 & 0x200000000000ULL) != 0) {
         m_pedIK.m_nFlags &= ~4;
     }
     if (FUN_00218990(this) != NULL) {
@@ -1821,7 +1821,7 @@ void CPed::AimGun() {
         } else {
             pos = static_cast<CEntity*>(FUN_00218990(this))->m_matrix.pos;
         }
-        if (IsPlayer() == 0) {
+        if (IsPedPlayer() == 0) {
             FUN_00174a90(this, 0x89);
         }
         u64 res = FUN_002ee5c8(&m_pedIK, &pos);
@@ -1830,7 +1830,7 @@ void CPed::AimGun() {
             FUN_001f0d68(reinterpret_cast<u8*>(this), FUN_00218990(this), 1, 1, 0);
         }
     } else {
-        f32 pitch = (IsPlayer() != 0) ? m_fFPSMoveHeading : 0.0f;
+        f32 pitch = (IsPedPlayer() != 0) ? m_fFPSMoveHeading : 0.0f;
         u64 res = FUN_002ee6f0(m_fLookDirection, pitch, &m_pedIK);
         m_nPedFlags0 = (m_nPedFlags0 & ~0x400ULL) | ((res & 1ULL) << 10);
     }
@@ -1849,7 +1849,7 @@ void CPed::RestoreGunPosition() {
         m_nPedFlags0 &= ~0x200ULL;
     } else if (FUN_002eeed0(&m_pedIK) != 0) {
         m_nPedFlags0 &= ~0x200ULL;
-    } else if (FUN_0020c310(this) != 0) {
+    } else if (IsPedPlayer(this) != 0) {
         m_fFPSMoveHeading = 0.0f;
     }
 }
@@ -1862,7 +1862,7 @@ void FUN_001f1610(u8* ped) {
         *(u64*)(ped + 0x1C8) &= ~0x200ULL;
     } else if (FUN_002eeed0(ped + 0x330) != 0) {
         *(u64*)(ped + 0x1C8) &= ~0x200ULL;
-    } else if (FUN_0020c310(ped) != 0) {
+    } else if (IsPedPlayer(ped) != 0) {
         *(u32*)(ped + 0xCAC) = 0;
     }
 }
@@ -1871,13 +1871,13 @@ void FUN_001f1610(u8* ped) {
 #ifdef NON_MATCHING
 extern "C++" {
 u8 CPed::IsCurrentWeaponFlagBit7Set() {
-    u8* weaponInfo = FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
+    u8* weaponInfo = GetWeaponInfoForType(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
     return (*reinterpret_cast<u64*>(weaponInfo) >> 7) & 1;
 }
 }
 #else
 u8 FUN_001f1698(u8* ped) {
-    u8* wi = FUN_00407120(*(s32*)(*(s8*)(ped + 0x789) * 0x1C + ped + 0x578));
+    u8* wi = GetWeaponInfoForType(*(s32*)(*(s8*)(ped + 0x789) * 0x1C + ped + 0x578));
     return (*(u64*)wi >> 7) & 1;
 }
 #endif
@@ -1920,7 +1920,7 @@ void CPed::ScanForInterestingStuff() {
                 }
             }
             if (bestVal >= 0x7D1 && bestIdx != -1 && vehicles[bestIdx] != NULL) {
-                FUN_003bb670(this, 0x12, vehicles[bestIdx]);
+                SetPedObjective(this, 0x12, vehicles[bestIdx]);
                 m_carJackTimer = m_snTimeInMilliseconds + 5000;
                 return;
             }
@@ -1943,7 +1943,7 @@ void CPed::ScanForInterestingStuff() {
                 }
             }
             if (target != NULL) {
-                FUN_003bb670(this, 0x25, target);
+                SetPedObjective(this, 0x25, target);
             }
         }
         m_carJackTimer = m_snTimeInMilliseconds + 5000;
@@ -1992,7 +1992,7 @@ s32 CPed::CanWeChat(CPed* other) {
     if (m_nPedType == other->m_nPedType) return 1;
     if (m_nPedType == PEDTYPE_CRIMINAL) return 0;
     if (other->m_nPedType == PEDTYPE_COP) return 0;
-    if (FUN_0020c310(other) != 0) return 0;
+    if (IsPedPlayer(other) != 0) return 0;
     if ((FUN_0020c320(this) != 0 || FUN_0020c320(other) != 0) &&
         m_nPedType != other->m_nPedType) {
         return 0;
@@ -2009,7 +2009,7 @@ s32 FUN_001f1c50(u8* ped1, u8* ped2) {
     if (*(s32*)(ped1 + 0x550) == *(s32*)(ped2 + 0x550)) return 1;
     if (*(s32*)(ped1 + 0x550) == 0x12) return 0;
     if (*(s32*)(ped2 + 0x550) == 6) return 0;
-    if (FUN_0020c310(ped2) != 0) return 0;
+    if (IsPedPlayer(ped2) != 0) return 0;
     if ((FUN_0020c320(ped1) != 0 || FUN_0020c320(ped2) != 0) &&
         *(s32*)(ped1 + 0x550) != *(s32*)(ped2 + 0x550)) {
         return 0;
@@ -2070,11 +2070,11 @@ void CPed::CalculateNewVelocity() {
         CPedHostInfo* host = GetPedHostInfo();
         FUN_00126060(host, this, &m_vecAnimMoveDelta);
     }
-    f32 s = FUN_0044a2d0(m_fRotationCur);
-    f32 c = FUN_0044a0e0(m_fRotationCur);
+    f32 s = GameSin(m_fRotationCur);
+    f32 c = GameCos(m_fRotationCur);
     m_fTargetMoveSpeedX = -s * m_vecAnimMoveDelta.y + c * m_vecAnimMoveDelta.x;
-    c = FUN_0044a0e0(m_fRotationCur);
-    s = FUN_0044a2d0(m_fRotationCur);
+    c = GameCos(m_fRotationCur);
+    s = GameSin(m_fRotationCur);
     m_fTargetMoveSpeedY = c * m_vecAnimMoveDelta.y + s * m_vecAnimMoveDelta.x;
     if (bStayInArea) {
         bool outOfBounds = (m_fAreaMaxX < m_matrix.pos.x ||
@@ -2123,8 +2123,8 @@ void CPed::CalculateNewVelocity() {
     if (angDiff < -1.5707964f) angDiff += 3.1415927f;
     else if (1.5707964f < angDiff) angDiff -= 3.1415927f;
     if (-0.8726647f < angDiff && angDiff < 0.8726647f) {
-        m_fTargetMoveSpeedX = -FUN_0044a2d0(localDir) * speed;
-        m_fTargetMoveSpeedY = FUN_0044a0e0(localDir) * speed;
+        m_fTargetMoveSpeedX = -GameSin(localDir) * speed;
+        m_fTargetMoveSpeedY = GameCos(localDir) * speed;
     }
     void* clump = m_pRwObject;
     CAnimBlendAssociation* a = FUN_002159a8(this, clump, 6);
@@ -2156,7 +2156,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1d38);
 #ifdef NON_MATCHING
 extern "C++" {
 f32 CPed::WorkOutHeadingForMovingFirstPerson(f32 heading) {
-    if (FUN_0020c310(this) == 0) {
+    if (IsPedPlayer(this) == 0) {
         return 0.0f;
     }
     void* pad = GetPad(0);
@@ -2169,14 +2169,14 @@ f32 CPed::WorkOutHeadingForMovingFirstPerson(f32 heading) {
             m_fWalkAngle = 1.5707964f;
         }
     } else {
-        m_fWalkAngle = FUN_0044a648(-x, -y);
+        m_fWalkAngle = CVectorAtan2(-x, -y);
     }
     return FUN_00369178(heading + m_fWalkAngle);
 }
 }
 #else
 f32 FUN_001f24f0(f32 heading, u8* ped) {
-    if (FUN_0020c310(ped) == 0) {
+    if (IsPedPlayer(ped) == 0) {
         return 0.0f;
     }
     void* pad = GetPad(0);
@@ -2189,7 +2189,7 @@ f32 FUN_001f24f0(f32 heading, u8* ped) {
             *(f32*)(ped + 0xCA8) = 1.5707964f;
         }
     } else {
-        *(f32*)(ped + 0xCA8) = FUN_0044a648(-x, -y);
+        *(f32*)(ped + 0xCA8) = CVectorAtan2(-x, -y);
     }
     return FUN_00369178(heading + *(f32*)(ped + 0xCA8));
 }
@@ -2218,8 +2218,8 @@ void CPed::UpdatePosition() {
     m_matrix.pos.x = 0.0f;
     m_matrix.pos.y = 0.0f;
     m_matrix.pos.z = 0.0f;
-    f32 cosH = FUN_0044a0e0(heading);
-    f32 sinH = FUN_0044a2d0(heading);
+    f32 cosH = GameCos(heading);
+    f32 sinH = GameSin(heading);
     m_matrix.up.x = -sinH;
     m_matrix.up.y = cosH;
     m_matrix.pos.x += oldPosX;
@@ -2262,7 +2262,7 @@ void CPed::UpdatePosition() {
         f32 vy = 0.0f;
         CVehicle* vehicle = surface->IsVehicle()
             ? static_cast<CVehicle*>(surface) : NULL;
-        if (!IsPlayer() && vehicle != NULL && vehicle->m_vehType == 1) {
+        if (!IsPedPlayer() && vehicle != NULL && vehicle->m_vehType == 1) {
             f32 rx = m_matrix.pos.x - surface->m_matrix.pos.x;
             f32 ry = m_matrix.pos.y - surface->m_matrix.pos.y;
             f32 rz = (m_matrix.pos.z - 1.04f) - surface->m_matrix.pos.z;
@@ -2406,7 +2406,7 @@ void CPed::UpdateStamina() {
         m_fSprintStamina = stamina;
         return;
     }
-    if (IsPlayer()) {
+    if (IsPedPlayer()) {
         CPlayerInfo* playerInfo = FUN_00237fb0(this);
         if (playerInfo->m_unk164 != 0) {
             return;
@@ -2616,8 +2616,8 @@ void CPed::ProcessBuoyancy() {
     f32 probeDist = CVectorSqrt(probeDx * probeDx + probeDy * probeDy);
     if (probeDist != 0.0f) {
         f32 angle = FUN_00449d60((waterZ - D_006F3F20.m_waterlevel) / probeDist);
-        f32 cosAngle = FUN_0044a0e0(angle);
-        f32 sinAngle = FUN_0044a2d0(angle);
+        f32 cosAngle = GameCos(angle);
+        f32 sinAngle = GameSin(angle);
         f32 oldUpX = m_matrix.up.x;
         f32 oldUpY = m_matrix.up.y;
         f32 oldUpZ = m_matrix.up.z;
@@ -2850,7 +2850,7 @@ bool CPed::HasActiveNonPartialAnim(CAnimBlendAssociation* excludeAssoc) {
         FUN_001566e0(m_pRwObject));
     while (assoc != NULL) {
         if (gAnimManager == NULL) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         CAnimBlendAssociation* animDef = reinterpret_cast<CAnimBlendAssociation*>(
             FUN_00224f98(gAnimManager, assoc->m_nGroupId, assoc->m_nAnimId));
@@ -2871,7 +2871,7 @@ bool FUN_001f4998(u8* ped, u32* excludeAssoc) {
     u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
     while (assoc != NULL) {
         if (gAnimManager == NULL) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         u8* animDef = FUN_00224f98(gAnimManager, *(s16*)((u8*)assoc + 0x32), *(s16*)(assoc + 0xC));
         if (assoc != NULL && ((assoc[2] & 0x10) == 0 || ((assoc[2] & 0x40000) != 0 && (*(u32*)(animDef + 8) & 0x10) == 0))) {

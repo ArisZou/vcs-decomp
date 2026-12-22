@@ -72,10 +72,10 @@ extern "C" {
     void FUN_002c3e48(CWeapon* weap, CVehicle* ent, CVectorPad* pos, void* veh, void* p1, void* p2);
     void FUN_002c5ab0(f32 scale, CVehicle* ent, CVectorPad* pos, CVector* dir);
     CRect* FUN_002bf1a8(CRect* r);
-    CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
+    CRect* CRect_Init(CRect* r, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_002bf1d8");
     void FUN_0025b6c8(CRunningScript* script, const CVectorPad* pt, s32* out0, s32* out1, s32* out2, s32* out3);
     f32 FUN_0044a548(f32 x);
-    f32 FUN_0044a648(f32 y, f32 x);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void FUN_00347c28(CEntity* entity);
     void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
     void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
@@ -146,7 +146,7 @@ extern "C" {
     void FUN_003af468(void);
     void FUN_003af4a0(void);
     void FUN_002fa908(void* mgr, s32 mode);
-    void FUN_00470cf8(void);
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_0031ca18(void* mgr, s32 a, s32 b);
     void FUN_0031c968(s32 v);
     void FUN_0031f450(u8* hud, s32 val);
@@ -222,7 +222,7 @@ extern "C" {
     void FUN_003b0700(void* text, s32 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
     s32 FUN_0010d458(void* pos);
     void FUN_0011c040(void* p, s32 a, const CVector* pos, s32 mode, f32 heading);
-    void* FUN_003f3968(CVehicle* veh, s32 seat);
+    void* CVehicle_GetPassenger(CVehicle* veh, s32 seat) __asm__("FUN_003f3968");
     void FUN_00137d68(f32 val, CAutomobile* self);
     s32 FUN_0011b3a0(void* p, s32 a, void* b, s32* out1, s32* out2);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
@@ -236,7 +236,7 @@ extern "C" {
     void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
     void FUN_0047aac8(void* p, f32 x, f32 y, f32 z);
     void FUN_003f2340(void* veh, void* frame, s32 state);
-    CVectorPad FUN_0024a150(void);
+    CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
     s32 CarGen_CheckIfWithinRangeOfAnyPlayers(CCarGenerator* gen) __asm__("FUN_003da070");
     void FUN_003da278(void);
     s32 FUN_003da360(f32, f32, f32, f32, s32, s32, s32, u8, u8, u8, u16, u16);
@@ -306,7 +306,7 @@ extern "C" {
     void FUN_003cb900(s32 model, s32 flags, void* name);
     s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
                      s32 a, s32 b, s32 c, s32 d, s32 e);
-    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+    f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     void* FUN_003e68e0(s32 size);
     void* FUN_00335298(void* mem, s32 model, s32 createdBy);
     void* FUN_001337f0(void* mem, s32 model, s32 createdBy, s32 flag);
@@ -1143,7 +1143,7 @@ s64 ScriptCmd_SetTrafficModeAndClearRadius(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0) {
         FUN_00198c78(0);
-        CVectorPad pos = FUN_0024a150();
+        CVectorPad pos = FindPlayerCoors();
         FUN_00198d20(4000.0f, reinterpret_cast<const CVector*>(&pos));
     } else {
         FUN_00198c78(1);
@@ -1265,7 +1265,7 @@ s64 ScriptCmd_IsCarPassengerSeatFree(CRunningScript* script) {
     CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(ms_pVehiclePool, ScriptParams[0]));
     bool isSeatFree = false;
     if (ScriptParams[1] < static_cast<s32>(vehicle->m_nMaxPassengers)) {
-        isSeatFree = FUN_003f3968(vehicle, ScriptParams[1]) == NULL;
+        isSeatFree = CVehicle_GetPassenger(vehicle, ScriptParams[1]) == NULL;
     }
     script->UpdateCompareFlag(isSeatFree);
     return 0;
@@ -2221,13 +2221,13 @@ s64 ScriptCommand_GetCarOrientation(CRunningScript* script) {
 
     f32 yaw = 0.0f;
     if (-veh->m_matrix.up.x != 0.0f || veh->m_matrix.up.y != 0.0f) {
-        yaw = FUN_0044a648(-veh->m_matrix.up.x, veh->m_matrix.up.y);
+        yaw = CVectorAtan2(-veh->m_matrix.up.x, veh->m_matrix.up.y);
     }
     yaw *= 57.295776f;
 
     f32 roll = 0.0f;
     if (-veh->m_matrix.right.z != 0.0f || veh->m_matrix.at.z != 0.0f) {
-        roll = FUN_0044a648(-veh->m_matrix.right.z, veh->m_matrix.at.z);
+        roll = CVectorAtan2(-veh->m_matrix.right.z, veh->m_matrix.at.z);
     }
     roll *= 57.295776f;
 
@@ -2524,7 +2524,7 @@ s64 ScriptCmd_GetCarScreenBounds(CRunningScript* script) {
                            colModel->m_boundSphere.m_vecCenter.z);
     CVectorPad worldCenter = veh->m_matrix * localCenter;
     f32 radius = colModel->m_boundSphere.m_fRadius;
-    FUN_002bf1d8(&rect, worldCenter.x - radius, worldCenter.z + radius,
+    CRect_Init(&rect, worldCenter.x - radius, worldCenter.z + radius,
                  worldCenter.x + radius, worldCenter.z - radius);
 
     CVectorPad pt;
@@ -3011,7 +3011,7 @@ void CCarGenerator::DoInternalProcessing() {
     s32 model = m_nModelIndex;
     if (model < 0) {
         if (model == -1 || FUN_003cba78(-model) == 0) {
-            CVectorPad playerPos = FUN_0024a150();
+            CVectorPad playerPos = FindPlayerCoors();
             u8 zone[0x50];
             FUN_00368260(TheZones, &playerPos, zone);
             s32 rating = FUN_00432788(zone);
@@ -3068,7 +3068,7 @@ void CCarGenerator::DoInternalProcessing() {
                 z = colPoint.m_vecPosition.z;
             } else {
                 s32 found = 0;
-                z = FUN_001967f8(m_vecPosX, m_vecPosY, z, &found);
+                z = CWorld_FindGroundZFor3DCoord(m_vecPosX, m_vecPosY, z, &found);
                 groundFound = found != 0;
             }
         }
@@ -4370,7 +4370,7 @@ s64 Script_Cmd_SetHudMessage(CRunningScript* script) {
     }
     void* text = Text_Get(gTextObject, textKey);
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c180((u8*)TheHud, (s32)text, 0, 0, 1);
     return 0;
@@ -4384,11 +4384,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc310);
 s64 Script_Cmd_ClearHudMessage(void) __asm__("FUN_003dc3d0");
 s64 Script_Cmd_ClearHudMessage(void) {
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f450((u8*)TheHud, 0);
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c180((u8*)TheHud, 0, 0, 0, 1);
     return 0;
@@ -4403,7 +4403,7 @@ s64 ScriptCmd_ClearSmallPrints(void) __asm__("FUN_003dc440");
 s64 ScriptCmd_ClearSmallPrints(void) {
     FUN_003af468();
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c968(TheHud);
     return 0;
@@ -4412,7 +4412,7 @@ s64 ScriptCmd_ClearSmallPrints(void) {
 s64 FUN_003dc440(void) {
     FUN_003af468();
     if (TheHud == 0)
-        FUN_00470cf8();
+        CHud_Alloc();
     FUN_0031c968(TheHud);
     return 0;
 }
@@ -4511,16 +4511,16 @@ s64 CommandPrintHelpForever(CRunningScript* script) {
     }
     s32 message = reinterpret_cast<s32>(Text_Get(gTextObject, textKey));
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c180(reinterpret_cast<u8*>(TheHud), message, 0, 1, 1);
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     s32 currentMessage = FUN_0031f448(reinterpret_cast<u8*>(TheHud));
     if (message != currentMessage) {
         if (TheHud == 0) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         FUN_0031f450(reinterpret_cast<u8*>(TheHud), message);
         FUN_002fa808(DMAudio, 0xB4, 0);
@@ -4538,7 +4538,7 @@ s64 ScriptCmd_ClearPrints(void) __asm__("FUN_003dc900");
 s64 ScriptCmd_ClearPrints(void) {
     FUN_003af4a0();
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031ca18((void*)TheHud, 2, 2);
     D_00487438 = D_00487434;
@@ -4554,7 +4554,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc900);
 s64 ScriptCmd_PrintHelp(CRunningScript* script) __asm__("FUN_003dc960");
 s64 ScriptCmd_PrintHelp(CRunningScript* script) {
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f458((u8*)TheHud, 1);
     if (gTextObject == NULL) {
@@ -4567,7 +4567,7 @@ s64 ScriptCmd_PrintHelp(CRunningScript* script) {
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c180((u8*)TheHud, (s32)text, 0, 0, 1);
     return 0;
@@ -4582,7 +4582,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc960);
 s64 ScriptCmd_PrintHelpForever(CRunningScript* script) __asm__("FUN_003dca48");
 s64 ScriptCmd_PrintHelpForever(CRunningScript* script) {
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f458((u8*)TheHud, 1);
     if (gTextObject == NULL) {
@@ -4595,7 +4595,7 @@ s64 ScriptCmd_PrintHelpForever(CRunningScript* script) {
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c180((u8*)TheHud, (s32)text, 0, 1, 1);
     return 0;
@@ -4745,7 +4745,7 @@ s64 ProcessPrintHelp(CRunningScript* script) {
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c180((u8*)TheHud, (s32)text, 0, 0, 0);
     return 0;
@@ -4769,7 +4769,7 @@ s64 ScriptCmd_PrintHelpQueued(CRunningScript* script) {
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c180((u8*)TheHud, (s32)text, 0, 1, 0);
     return 0;
@@ -4784,7 +4784,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd130);
 s64 ScriptCmd_PrintHelpNow(CRunningScript* script) __asm__("FUN_003dd1f0");
 s64 ScriptCmd_PrintHelpNow(CRunningScript* script) {
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f458((u8*)TheHud, 1);
     if (gTextObject == NULL) {
@@ -4797,7 +4797,7 @@ s64 ScriptCmd_PrintHelpNow(CRunningScript* script) {
     }
     void* text = Text_Get(gTextObject, key);
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c180((u8*)TheHud, (s32)text, 0, 0, 0);
     return 0;
@@ -4812,7 +4812,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd1f0);
 s64 ScriptCommand_PrintTextWithFlag(CRunningScript* script) __asm__("FUN_003dd2d8");
 s64 ScriptCommand_PrintTextWithFlag(CRunningScript* script) {
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f458((u8*)TheHud, 1);
     if (gTextObject == NULL) {
@@ -4825,7 +4825,7 @@ s64 ScriptCommand_PrintTextWithFlag(CRunningScript* script) {
     }
     void* text = Text_Get(gTextObject, textKeyOffset);
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c180((u8*)TheHud, (s32)text, 0, 1, 0);
     return 0;
@@ -4952,32 +4952,32 @@ s64 ScriptCmd_SetHudZoneText(CRunningScript* script) {
     CHud* hud = reinterpret_cast<CHud*>(TheHud);
     if (ScriptParams[0] != 0) {
         if (hud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         FUN_0031c170(reinterpret_cast<u8*>(TheHud), reinterpret_cast<s32>(text));
         FUN_0023afb0(D_0050AA08);
         hud = reinterpret_cast<CHud*>(TheHud);
         if (hud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
             hud = reinterpret_cast<CHud*>(TheHud);
         }
         hud->m_nVehicleState = 1;
     } else {
         if (hud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         FUN_0031c170(reinterpret_cast<u8*>(TheHud), 0);
         FUN_0023afb0(D_0050AA08);
         hud = reinterpret_cast<CHud*>(TheHud);
         if (hud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
             hud = reinterpret_cast<CHud*>(TheHud);
         }
         s32 val = FUN_0031f3b8(reinterpret_cast<u8*>(hud));
         FUN_0031f3c0(reinterpret_cast<u8*>(hud), val);
         hud = reinterpret_cast<CHud*>(TheHud);
         if (hud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
             hud = reinterpret_cast<CHud*>(TheHud);
         }
         hud->m_nVehicleState = 3;

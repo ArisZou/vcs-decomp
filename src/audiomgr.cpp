@@ -52,7 +52,7 @@ extern "C" {
     void FUN_002f95e0(s32, s32, void*, void*);
     void FUN_002f97e8(void);
     s64 FUN_003e6938(void*);
-    void* FUN_003f3968(void*, s32);
+    void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     f32 FUN_003690b0(f32, f32, f32, f32);
     s64 FUN_002ceb08(void*);
     void FUN_00200238(void*, s32);
@@ -61,7 +61,7 @@ extern "C" {
     void FUN_00219418(void*, void*);
     void FUN_003e1048(void*, void*, void*, s32);
     void* GetPad(s32) __asm__("FUN_002852a8");
-    void* FUN_0020c310(void*);
+    void* IsPedPlayer(void*) __asm__("FUN_0020c310");
     s64 FUN_003e9878(void*);
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
@@ -76,7 +76,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32, s32);
     void FUN_00206568(void*, s8);
-    void FUN_003bb670(void*, s32, void*);
+    void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void FUN_00174a90(void*, s32);
     void FUN_00212e80(void*);
     void FUN_003ef018(void*, void*, void*, void*, void*);
@@ -111,8 +111,8 @@ extern "C" {
     void FUN_001ef918(void*, s32);
     void FUN_0030ae08(void*, s32);
     void FUN_002fe7e0(void*, s32);
-    f32 FUN_0044a0e0(f32);
-    f32 FUN_0044a2d0(f32);
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
     void DMAudio_PlayOneShot(f32, f32, void*, u32, u16) __asm__("FUN_002fa458");
     void FUN_00215868(f32, void*, u32, u32, s32);
     void FUN_00215928(void*, u32, u32, s32);
@@ -597,7 +597,7 @@ extern "C" void FUN_002fdea8(u8* param_1) {
     u8 space[16];
     FUN_002fcc80(doorInfo, *(void**)(param_1 + 0x480), *(u16*)(param_1 + 0x8f2));
     FUN_003e1048(space, param_1, *(void**)(param_1 + 0x480), doorInfo[0]);
-    u8* driver = (u8*)FUN_003f3968(*(void**)(param_1 + 0x480), 0);
+    u8* driver = (u8*)CVehicle_GetPassenger(*(void**)(param_1 + 0x480), 0);
     if (driver == param_1) {
         u8* veh = *(u8**)(driver + 0x480);
         u8* existing = *(u8**)(veh + 900);

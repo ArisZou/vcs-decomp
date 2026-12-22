@@ -7,8 +7,8 @@ extern "C" {
     extern u8 D_004873F0;
     extern s32 D_004873F0_s32;
     extern u8* D_0048A040;
-    extern u8 D_004CD148;
-    extern u8 D_004CD149;
+    extern u8 ms_nGameClockHours __asm__("D_004CD148");
+    extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern CScrollBar D_0050B550[];
     extern u8 D_0050B5D0[];
     extern u8 D_0050BD50[];
@@ -43,8 +43,8 @@ extern "C" {
     extern f32 D_00487030[];
     extern CMovingThing D_0050B4F0;
 
-    f32 FUN_0044a0e0(f32);
-    f32 FUN_0044a2d0(f32);
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
     void FUN_0027dd10(f32, f32, s32, f32, s32, u8, u8, u8, u8, void*, s32, s32);
     void FUN_00471458(void);
     void FUN_003c3208(void*);
@@ -128,8 +128,8 @@ void FUN_00243910(CMovingThing* self) {
     switch (*(u16*)(p + 8)) {
     case 1: {
         f32 ang = (f32)(m_snTimeInMilliseconds & 0x3fff) * 0.0003834952f;
-        f32 s = FUN_0044a0e0(ang);
-        f32 c = FUN_0044a2d0(ang);
+        f32 s = GameCos(ang);
+        f32 c = GameSin(ang);
         fmtx[0] = -c;
         fmtx[1] = s;
         fmtx[2] = 0.0f;
@@ -139,7 +139,7 @@ void FUN_00243910(CMovingThing* self) {
         fmtx[8] = s;
         fmtx[9] = c;
         fmtx[10] = 0.0f;
-        if (D_004CD148 > 0x13 || D_004CD148 < 5) {
+        if (ms_nGameClockHours > 0x13 || ms_nGameClockHours < 5) {
             if (misc243350_fabsf(D_006F4500 - fmtx[12]) < 600.0f &&
                 misc243350_fabsf(D_006F4504 - fmtx[13]) < 600.0f) {
                 f32 dx = fmtx[12] - D_006F4500;
@@ -159,8 +159,8 @@ void FUN_00243910(CMovingThing* self) {
     }
     case 2: {
         f32 ang = (f32)(m_snTimeInMilliseconds & 0x7ff) * 0.0030679617f;
-        f32 s = FUN_0044a0e0(ang);
-        f32 c = FUN_0044a2d0(ang);
+        f32 s = GameCos(ang);
+        f32 c = GameSin(ang);
         fmtx[0] = s;
         fmtx[1] = c;
         fmtx[2] = 0.0f;
@@ -185,8 +185,8 @@ void FUN_00243910(CMovingThing* self) {
     }
     case 3: {
         f32 ang = (f32)(m_snTimeInMilliseconds & 0x3ff) * 0.0061359233f;
-        f32 s = FUN_0044a0e0(ang);
-        f32 c = FUN_0044a2d0(ang);
+        f32 s = GameCos(ang);
+        f32 c = GameSin(ang);
         fmtx[0] = s;
         fmtx[1] = c;
         fmtx[2] = 0.0f;
@@ -200,8 +200,8 @@ void FUN_00243910(CMovingThing* self) {
     }
     case 4: {
         f32 ang = (f32)(m_snTimeInMilliseconds & 0x3ffff) * 2.396845e-05f;
-        f32 s = FUN_0044a0e0(ang);
-        f32 c = FUN_0044a2d0(ang);
+        f32 s = GameCos(ang);
+        f32 c = GameSin(ang);
         fmtx[0] = -s;
         fmtx[1] = -c;
         fmtx[2] = 0.0f;
@@ -218,8 +218,8 @@ void FUN_00243910(CMovingThing* self) {
     }
     case 5: {
         f32 ang = (f32)(m_snTimeInMilliseconds & 0x7ffff) * 1.1984248e-05f;
-        f32 s = FUN_0044a0e0(ang);
-        f32 c = FUN_0044a2d0(ang);
+        f32 s = GameCos(ang);
+        f32 c = GameSin(ang);
         fmtx[0] = s;
         fmtx[1] = c;
         fmtx[2] = 0.0f;
@@ -273,10 +273,10 @@ void FUN_00244498(CMovingThing* self) {
 }
 
 char* FUN_002444b8(void) {
-    u32 a = D_004CD148;
+    u32 a = ms_nGameClockHours;
     D_00487178[12] = '0' + a / 10;
     D_00487178[13] = '0' + a % 10;
-    u32 b = D_004CD149;
+    u32 b = ms_nGameClockMinutes;
     D_00487178[15] = '0' + b / 10;
     D_00487178[16] = '0' + b % 10;
     return (char*)D_00487178;

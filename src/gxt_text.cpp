@@ -213,7 +213,7 @@ extern "C" {
     void FUN_001a76f8(u16* dst, const u16* src);
     void FUN_001ce8e0(void* p, s32 n);
     s32 FUN_00224e48(u32 a, s32 b);
-    void* FUN_002bb658(void);
+    void* GetMainHeap(void) __asm__("FUN_002bb658");
     void FUN_002bc9f8(void* a, void* b);
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* FUN_002bd178(s32 size);
@@ -313,7 +313,7 @@ extern "C" {
     s32 FUN_00461b00(const char* s, const char* sub);
     void FUN_0046fcf0(void* p, u32 size);
     void* FUN_0046fc98(u32 size);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     bool CalcScreenCoors(const CVectorPad* in, CVectorPad* out, f32* outWidth, f32* outHeight) __asm__("FUN_003fb610");
     bool CalcScreenCoorsNoSize(const CVectorPad* in, CVectorPad* out) __asm__("FUN_003fb778");
     s32 DoesInfiniteLineCrossFiniteLine(f32 p1X, f32 p1Y, f32 p2X, f32 p2Y,
@@ -350,7 +350,7 @@ extern "C" {
     u16 FUN_00369258(f32 x, f32 y);
     void FUN_00206568(CPed* pPed, s8 heading);
     void FUN_00213658(CPed* pPed, CPedAttractor* self, CVectorPad* pos, s32 qid, f32 heading, f32 time);
-    s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+    s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 FUN_00199600(f32 maxZDiff, const CVectorPad* p1, const CVectorPad* p2, s32 maxSteps);
 
 #ifdef NON_MATCHING
@@ -1128,7 +1128,7 @@ void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) __asm__("FUN_
 void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) {
     if (self->m_animFileIndex != -1) {
         if (gAnimManager == 0) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         s32 animFileIndex = FUN_00224e48(gAnimManager, self->m_animFileIndex);
         if (self->m_animFileName != NULL) {
@@ -1141,7 +1141,7 @@ void CWeaponModelInfo_ConvertAnimFileIndex(CWeaponModelInfo* self) {
 void FUN_003fb510(u8* p) {
     if (*(s32*)(p + 0x40) != -1) {
         if (gAnimManager == 0) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         s32 res = FUN_00224e48(gAnimManager, *(s32*)(p + 0x40));
         if (*(void**)(p + 0x40) != NULL) {
@@ -1421,8 +1421,8 @@ s32 COccluder_ProcessOneOccluder(CRadarNode* node, CLineListEntry* entry) {
     entry->distance = D_00712390.z + (f32)extent * 0.35f;
 
     f32 angle = (f32)(u16)node->angle * kRadarAngleScale;
-    f32 sinHalf = FUN_0044a2d0(angle) * 0.5f;
-    f32 cosHalf = FUN_0044a0e0(angle) * 0.5f;
+    f32 sinHalf = GameSin(angle) * 0.5f;
+    f32 cosHalf = GameCos(angle) * 0.5f;
 
     CVectorPad axis0((f32)node->length * sinHalf,
                      -(f32)node->length * cosHalf, 0.0f);
@@ -2309,8 +2309,8 @@ CVectorPad* CPedShelterAttractor_GetDisplacement(s32 qid) {
             do {
                 overlap = false;
                 f32 angle = RandFloat01() * 6.2831855f;
-                f32 cosAngle = FUN_0044a0e0(angle);
-                f32 sinAngle = FUN_0044a2d0(angle);
+                f32 cosAngle = GameCos(angle);
+                f32 sinAngle = GameSin(angle);
                 f32 radius = 2.0f * RandFloat01();
                 point.x = radius * cosAngle;
                 point.y = radius * sinAngle;
@@ -3505,7 +3505,7 @@ bool CPedAttractorManager_IsApproachable(const C2dEffect* pEffect, const CMatrix
     if (pEffect->pedattr.type == ATTRACTOR_SHELTER) {
         CVectorPad effectPos;
         FUN_004016a8(pEffect, matrix, &effectPos);
-        return FUN_0018fc88(&pPed->m_matrix.pos, &effectPos, 1, 0, 0, 0, 0, 0) != 0;
+        return CWorld_GetIsLineOfSightClear(&pPed->m_matrix.pos, &effectPos, 1, 0, 0, 0, 0, 0) != 0;
     }
 
     CVectorPad useDir;
@@ -3683,7 +3683,7 @@ void CListBlock_Destroy(CListBlock* block, u32 flags) {
     block->m_pNext = NULL;
     block->m_pPrev = NULL;
     if (entries != NULL) {
-        FUN_002bc9f8(FUN_002bb658(), block->m_pEntries);
+        FUN_002bc9f8(GetMainHeap(), block->m_pEntries);
     }
     if (flags & 1) {
         FreeMemory(block);
@@ -3701,7 +3701,7 @@ void FUN_004019f0(u32* p, u32 flags) {
     p[0] = 0;
     p[1] = 0;
     if (buf != NULL) {
-        FUN_002bc9f8(FUN_002bb658(), (void*)p[4]);
+        FUN_002bc9f8(GetMainHeap(), (void*)p[4]);
     }
     if (flags & 1) {
         FreeMemory(p);
@@ -3713,7 +3713,7 @@ void FUN_004019f0(u32* p, u32 flags) {
 void CListBlock_Allocate(CListBlock* list, s32 count) __asm__("FUN_00401a78");
 void CListBlock_Allocate(CListBlock* list, s32 count) {
     if (list->m_pEntries != NULL) {
-        FUN_002bc9f8(FUN_002bb658(), list->m_pEntries);
+        FUN_002bc9f8(GetMainHeap(), list->m_pEntries);
     }
     u8* entries = (u8*)FUN_002bd178(count * 0x18);
     list->m_nCount = count;
@@ -3722,7 +3722,7 @@ void CListBlock_Allocate(CListBlock* list, s32 count) {
 #else
 void FUN_00401a78(u32* p, s32 count) {
     if (p[4] != 0) {
-        FUN_002bc9f8(FUN_002bb658(), (void*)p[4]);
+        FUN_002bc9f8(GetMainHeap(), (void*)p[4]);
     }
     void* buf = FUN_002bd178(count * 0x18);
     p[2] = count;

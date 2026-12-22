@@ -39,8 +39,8 @@ extern "C" {
     extern u32 D_004CD644;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 m_FrameCounter __asm__("D_004CD124");
-    extern u8 D_004CD148;
-    extern u8 D_004CD149;
+    extern u8 ms_nGameClockHours __asm__("D_004CD148");
+    extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern u16 D_004CD2C4;
     extern f32 D_004CD13C;
     extern f32 D_004CD144;
@@ -76,7 +76,7 @@ extern "C" {
     extern s32 D_0070CE50;
     extern s32 D_0070CE54;
     extern u16 D_0070C650[];
-    extern RwIm3DVertexStub D_00709650[];
+    extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern f32 D_00711710;
     extern f32 D_00711714;
     extern f32 D_00711718;
@@ -94,9 +94,9 @@ extern "C" {
     void FUN_00472cf8(void);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    f32 FUN_001967f8(f32, f32, f32, s32*);
-    f32 FUN_0044a2d0(f32);
-    f32 FUN_0044a0e0(f32);
+    f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
     s32 FUN_0040d478(void);
     s32 FUN_0040d490(void);
     s32 FUN_00377468(void*);
@@ -184,7 +184,7 @@ void CWeather_Init(void) {
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_Update(void) {
-    f32 fNewInterpolation = (D_004CD149 + static_cast<u8>(D_004CD2C4) * (1.0f / 60.0f)) * (1.0f / 60.0f);
+    f32 fNewInterpolation = (ms_nGameClockMinutes + static_cast<u8>(D_004CD2C4) * (1.0f / 60.0f)) * (1.0f / 60.0f);
     if (fNewInterpolation < D_004CD2F0) {
         D_004CD29E = D_004CD2A0;
         if (D_004CD608 < 0) {
@@ -306,7 +306,7 @@ void CWeather_Update(void) {
     }
 
     if (D_004CD29E == 1 && (D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) &&
-        D_004CD2F0 < 0.5f && D_004CD148 > 6 && D_004CD148 < 21) {
+        D_004CD2F0 < 0.5f && ms_nGameClockHours > 6 && ms_nGameClockHours < 21) {
         D_004CD648 = 1.0f - 4.0f * AbsF(D_004CD2F0 - 0.25f);
     } else {
         D_004CD648 = 0.0f;
@@ -337,14 +337,14 @@ void CWeather_Update(void) {
     D_004CD42C = (D_004CD2A4 >= 1.0f) ? 1.0f : D_004CD2A4;
     D_00711720 = D_004CD42C * 0.7f;
 
-    if (D_004CD148 > 20) {
+    if (ms_nGameClockHours > 20) {
         D_004CD584 = 1.0f;
-    } else if (D_004CD148 > 19) {
-        D_004CD584 = D_004CD149 * (1.0f / 60.0f);
-    } else if (D_004CD148 > 6) {
+    } else if (ms_nGameClockHours > 19) {
+        D_004CD584 = ms_nGameClockMinutes * (1.0f / 60.0f);
+    } else if (ms_nGameClockHours > 6) {
         D_004CD584 = 0.0f;
-    } else if (D_004CD148 > 5) {
-        D_004CD584 = 1.0f - D_004CD149 * (1.0f / 60.0f);
+    } else if (ms_nGameClockHours > 5) {
+        D_004CD584 = 1.0f - ms_nGameClockMinutes * (1.0f / 60.0f);
     } else {
         D_004CD584 = 1.0f;
     }
@@ -363,7 +363,7 @@ void CWeather_Update(void) {
             CPed* ped = FindPlayerPed();
             if (!ped->CheckIfInTheAir() ||
                 (FindPlayerPed()->CheckIfInTheAir() && FindPlayerPed()->GetPosition().z < 7.5f)) {
-                if (D_004CD148 > 6 && D_004CD148 < 18) {
+                if (ms_nGameClockHours > 6 && ms_nGameClockHours < 18) {
                     CWeather_RenderUnused();
                 }
             }
@@ -419,7 +419,7 @@ void FUN_003e4260(void) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_AddStreamAfterRain(void) {
-    if (D_004CD148 < 7 || D_004CD148 > 17) {
+    if (ms_nGameClockHours < 7 || ms_nGameClockHours > 17) {
         D_0048A120 = 800;
         D_0048A0F0 = 0;
         return;
@@ -430,7 +430,7 @@ void CWeather_AddStreamAfterRain(void) {
         ? static_cast<CEntity*>(TheCamera.m_pTargetEntity)->GetPosition()
         : camPos;
     s32 foundGround;
-    f32 groundZ = FUN_001967f8(pos.x, pos.y, pos.z, &foundGround) + 0.2f;
+    f32 groundZ = CWorld_FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &foundGround) + 0.2f;
     if (!foundGround) {
         groundZ = pos.z + 0.75f;
     }
@@ -443,8 +443,8 @@ void CWeather_AddStreamAfterRain(void) {
         } else {
             angle = (u8)GetRandomNumber() * 0.02453125f;
         }
-        pos.x = camPos.x + dist * FUN_0044a2d0(angle);
-        pos.y = camPos.y + dist * FUN_0044a0e0(angle);
+        pos.x = camPos.x + dist * GameSin(angle);
+        pos.y = camPos.y + dist * GameCos(angle);
         pos.z = groundZ;
         CVector dir = { 0.0f, 0.0f, 0.015f };
         FUN_001e9078(0.0f, 0x20, &pos, &dir, NULL, &colour, 0, 0, 0);
@@ -459,7 +459,7 @@ void CWeather_AddSplashesDuringHurricane(void) {
         ? static_cast<CEntity*>(TheCamera.m_pTargetEntity)->GetPosition()
         : camPos;
     s32 foundGround;
-    f32 groundZ = FUN_001967f8(pos.x, pos.y, pos.z, &foundGround) + 0.1f;
+    f32 groundZ = CWorld_FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &foundGround) + 0.1f;
     if (!foundGround) {
         groundZ = pos.z + 0.5f;
     }
@@ -472,8 +472,8 @@ void CWeather_AddSplashesDuringHurricane(void) {
         } else {
             angle = (u8)GetRandomNumber() * 0.02453125f;
         }
-        pos.x = camPos.x + dist * FUN_0044a2d0(angle);
-        pos.y = camPos.y + dist * FUN_0044a0e0(angle);
+        pos.x = camPos.x + dist * GameSin(angle);
+        pos.y = camPos.y + dist * GameCos(angle);
         pos.z = groundZ;
         if (foundGround) {
             CVector dir = { -0.002f, -0.002f, 0.015f };
@@ -604,46 +604,46 @@ void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unu
     D_0070C650[idx + 10] = vtx + 3;
     D_0070C650[idx + 11] = vtx + 4;
 
-    D_00709650[vtx + 0].r = 0;
-    D_00709650[vtx + 0].g = 0;
-    D_00709650[vtx + 0].b = 0;
-    D_00709650[vtx + 0].a = 0;
-    D_00709650[vtx + 0].x = pos->x + upX * 11.0f;
-    D_00709650[vtx + 0].y = pos->y + upY * 11.0f;
-    D_00709650[vtx + 0].z = pos->z + upZ * 11.0f;
+    TempBufferRenderVertices[vtx + 0].r = 0;
+    TempBufferRenderVertices[vtx + 0].g = 0;
+    TempBufferRenderVertices[vtx + 0].b = 0;
+    TempBufferRenderVertices[vtx + 0].a = 0;
+    TempBufferRenderVertices[vtx + 0].x = pos->x + upX * 11.0f;
+    TempBufferRenderVertices[vtx + 0].y = pos->y + upY * 11.0f;
+    TempBufferRenderVertices[vtx + 0].z = pos->z + upZ * 11.0f;
 
-    D_00709650[vtx + 1].r = 0;
-    D_00709650[vtx + 1].g = 0;
-    D_00709650[vtx + 1].b = 0;
-    D_00709650[vtx + 1].a = 0;
-    D_00709650[vtx + 1].x = pos->x - rightX * 9.0f;
-    D_00709650[vtx + 1].y = pos->y - rightY * 9.0f;
-    D_00709650[vtx + 1].z = pos->z;
+    TempBufferRenderVertices[vtx + 1].r = 0;
+    TempBufferRenderVertices[vtx + 1].g = 0;
+    TempBufferRenderVertices[vtx + 1].b = 0;
+    TempBufferRenderVertices[vtx + 1].a = 0;
+    TempBufferRenderVertices[vtx + 1].x = pos->x - rightX * 9.0f;
+    TempBufferRenderVertices[vtx + 1].y = pos->y - rightY * 9.0f;
+    TempBufferRenderVertices[vtx + 1].z = pos->z;
 
     u8 rg = static_cast<u8>((170 * scaledInt) >> 8);
-    D_00709650[vtx + 2].r = rg;
-    D_00709650[vtx + 2].g = rg;
-    D_00709650[vtx + 2].b = static_cast<u8>(scaledInt);
-    D_00709650[vtx + 2].a = 255;
-    D_00709650[vtx + 2].x = pos->x;
-    D_00709650[vtx + 2].y = pos->y;
-    D_00709650[vtx + 2].z = pos->z;
+    TempBufferRenderVertices[vtx + 2].r = rg;
+    TempBufferRenderVertices[vtx + 2].g = rg;
+    TempBufferRenderVertices[vtx + 2].b = static_cast<u8>(scaledInt);
+    TempBufferRenderVertices[vtx + 2].a = 255;
+    TempBufferRenderVertices[vtx + 2].x = pos->x;
+    TempBufferRenderVertices[vtx + 2].y = pos->y;
+    TempBufferRenderVertices[vtx + 2].z = pos->z;
 
-    D_00709650[vtx + 3].r = 0;
-    D_00709650[vtx + 3].g = 0;
-    D_00709650[vtx + 3].b = 0;
-    D_00709650[vtx + 3].a = 0;
-    D_00709650[vtx + 3].x = pos->x + rightX * 9.0f;
-    D_00709650[vtx + 3].y = pos->y + rightY * 9.0f;
-    D_00709650[vtx + 3].z = pos->z;
+    TempBufferRenderVertices[vtx + 3].r = 0;
+    TempBufferRenderVertices[vtx + 3].g = 0;
+    TempBufferRenderVertices[vtx + 3].b = 0;
+    TempBufferRenderVertices[vtx + 3].a = 0;
+    TempBufferRenderVertices[vtx + 3].x = pos->x + rightX * 9.0f;
+    TempBufferRenderVertices[vtx + 3].y = pos->y + rightY * 9.0f;
+    TempBufferRenderVertices[vtx + 3].z = pos->z;
 
-    D_00709650[vtx + 4].r = 0;
-    D_00709650[vtx + 4].g = 0;
-    D_00709650[vtx + 4].b = 0;
-    D_00709650[vtx + 4].a = 0;
-    D_00709650[vtx + 4].x = pos->x - upX * 11.0f;
-    D_00709650[vtx + 4].y = pos->y - upY * 11.0f;
-    D_00709650[vtx + 4].z = pos->z - upZ * 11.0f;
+    TempBufferRenderVertices[vtx + 4].r = 0;
+    TempBufferRenderVertices[vtx + 4].g = 0;
+    TempBufferRenderVertices[vtx + 4].b = 0;
+    TempBufferRenderVertices[vtx + 4].a = 0;
+    TempBufferRenderVertices[vtx + 4].x = pos->x - upX * 11.0f;
+    TempBufferRenderVertices[vtx + 4].y = pos->y - upY * 11.0f;
+    TempBufferRenderVertices[vtx + 4].z = pos->z - upZ * 11.0f;
 
     f32 u = 10.0f;
     f32 v = 18.0f;
@@ -668,16 +668,16 @@ void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unu
         D_00711718 = 0.0f;
     }
     f32 halfU = u * 0.5f;
-    D_00709650[vtx + 0].u = (halfU - D_00711710) + D_00711714;
-    D_00709650[vtx + 0].v = -v * 0.5f + D_00711718;
-    D_00709650[vtx + 1].u = D_00711714;
-    D_00709650[vtx + 1].v = D_00711718;
-    D_00709650[vtx + 2].u = halfU + D_00711714;
-    D_00709650[vtx + 2].v = D_00711718;
-    D_00709650[vtx + 3].u = u + D_00711714;
-    D_00709650[vtx + 3].v = D_00711718;
-    D_00709650[vtx + 4].u = halfU + D_00711710 + D_00711714;
-    D_00709650[vtx + 4].v = v * 0.5f + D_00711718;
+    TempBufferRenderVertices[vtx + 0].u = (halfU - D_00711710) + D_00711714;
+    TempBufferRenderVertices[vtx + 0].v = -v * 0.5f + D_00711718;
+    TempBufferRenderVertices[vtx + 1].u = D_00711714;
+    TempBufferRenderVertices[vtx + 1].v = D_00711718;
+    TempBufferRenderVertices[vtx + 2].u = halfU + D_00711714;
+    TempBufferRenderVertices[vtx + 2].v = D_00711718;
+    TempBufferRenderVertices[vtx + 3].u = u + D_00711714;
+    TempBufferRenderVertices[vtx + 3].v = D_00711718;
+    TempBufferRenderVertices[vtx + 4].u = halfU + D_00711710 + D_00711714;
+    TempBufferRenderVertices[vtx + 4].v = v * 0.5f + D_00711718;
 
     D_0070CE50 += 12;
     D_0070CE54 += 5;
@@ -792,7 +792,7 @@ void CWeather_RenderRainStreaks(void) {
         RwRenderStateSet(9, 2);
         RwRenderStateSet(10, 1);
         RwRenderStateSet(1, *D_004FE7B8);
-        if (FUN_002fbfa8(D_00709650, D_0070CE54, NULL, 1)) {
+        if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, NULL, 1)) {
             FUN_002fc2e8(3, D_0070C650, D_0070CE50);
             FUN_002fc1f0();
         }

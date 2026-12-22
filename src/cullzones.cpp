@@ -14,7 +14,7 @@ extern "C" {
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern s32 D_0048A5C8;
 
-    void FUN_0024a150(CVectorPad* out);
+    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     CVectorPad* GetGameCamPosition(CCamera* camera) __asm__("FUN_00377460");
 
     void CCullZones_Init(s32 numZones, CCullZone* zones) __asm__("FUN_0040cdf8");
@@ -71,7 +71,7 @@ void CCullZones_Update(void) {
         break;
     case 6: {
         CVectorPad pos;
-        FUN_0024a150(&pos);
+        FindPlayerCoors(&pos);
         D_004CD684 = CCullZones_FindAttributesForCoors(pos, &D_004CD688);
         break;
     }
@@ -79,7 +79,7 @@ void CCullZones_Update(void) {
 
     if (TheCamera.m_bRestoreByJumpCut != 0) {
         CVectorPad pos;
-        FUN_0024a150(&pos);
+        FindPlayerCoors(&pos);
         D_004CD684 = CCullZones_FindAttributesForCoors(pos, &D_004CD688);
     }
 }
@@ -131,7 +131,7 @@ extern "C" s32 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop) {
 #ifdef NON_MATCHING
 CCullZone* CCullZones_FindPlayerAttributeZone(void) {
     CVectorPad pos;
-    FUN_0024a150(&pos);
+    FindPlayerCoors(&pos);
     for (s32 i = 0; i < D_004CD678; i++) {
         CCullZone* zone = &D_004CD67C[i];
         if ((zone->flags & 2) != 0 &&
@@ -146,7 +146,7 @@ CCullZone* CCullZones_FindPlayerAttributeZone(void) {
 #else
 extern "C" CCullZone* FUN_0040d130(void) {
     CVectorPad pos;
-    FUN_0024a150(&pos);
+    FindPlayerCoors(&pos);
     for (s32 i = 0; i < D_004CD678; i++) {
         CCullZone* zone = &D_004CD67C[i];
         if ((zone->flags & 2) != 0 &&

@@ -53,7 +53,7 @@ extern "C" {
     extern const s32 D_004B0730;
     extern const s32 D_004B0734;
     extern const s32 D_004B0738;
-    extern RwIm3DVertexStub D_00709650[];
+    extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern u16 D_0070C650[];
     extern s32 D_0070CE50;
     extern s32 D_0070CE54;
@@ -72,13 +72,13 @@ extern "C" {
     u64 ParseDoubleStr(const char* str) __asm__("FUN_004605d0");
     f32 DoubleToFloat(u64 val) __asm__("FUN_004453a8");
     s32 FUN_0034a220(CPhysical* phys);
-    s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk8, s32 unk9);
+    s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk8, s32 unk9) __asm__("FUN_0018fc88");
     s32 FUN_001921a0(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore);
     void* FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk9, s32 unk10);
     s32 FUN_003774a8(CCamera* cam);
     void FUN_00406ef8(CVectorPad* pos, s32 unk);
     s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
-    f32 FUN_0044a648(f32 y, f32 x);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
     s32 FUN_0039fc48(const CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 checkSize);
     f32 FUN_0018f448(void* camera);
@@ -481,7 +481,7 @@ bool CPed::PositionPedOutOfCollisionFallback() {
             f32 scale = (dist + 0.6f) / dist;
             CVectorPad scaledDiff(diff.x * scale, diff.y * scale, diff.z * scale);
             CVectorPad testPos(targetPos.x + scaledDiff.x, targetPos.y + scaledDiff.y, targetPos.z + scaledDiff.z);
-            if (FUN_0018fc88(&targetPos, &testPos, 1, 0, 0, 1, 0, 0, 0, 0) != 0) {
+            if (CWorld_GetIsLineOfSightClear(&targetPos, &testPos, 1, 0, 0, 1, 0, 0, 0, 0) != 0) {
                 CVectorPad posCopy(potentialPos);
                 if (FUN_00197908(0.6f, &posCopy, this, 1, 0, 0, 1, 0, 0, 0, 0) == NULL) {
                     f32 dx = potentialPos.x - GetPosition().x;
@@ -531,7 +531,7 @@ bool CPed::PositionPedOutOfCollisionFallback() {
     f32 fx = -ent->m_matrix.up.x;
     f32 fy = ent->m_matrix.up.y;
     if (fx != 0.0f || fy != 0.0f) {
-        heading = FUN_0044a648(fx, fy);
+        heading = CVectorAtan2(fx, fy);
     }
     SetHeading(heading);
     return true;
@@ -638,7 +638,7 @@ static inline bool WarpPedNearPosOffScreen(CPed* ped, const CVectorPad& warpToPo
         if (diff1 < 3.0f || diff2 < 3.0f) {
             appropriatePos.z = zCorrectedPos.z;
             if (!TheCamera.IsSphereVisible(0.6f, &appropriatePos, &TheCamera.m_cameraMatrix) &&
-                FUN_0018fc88(&appropriatePos, &warpToPos, 1, 1, 0, 1, 0, 0, 0, 0) != 0) {
+                CWorld_GetIsLineOfSightClear(&appropriatePos, &warpToPos, 1, 1, 0, 1, 0, 0, 0, 0) != 0) {
                 CVectorPad posCopy = appropriatePos;
                 if (FUN_00197908(0.6f, &posCopy, ped, 1, 1, 0, 1, 0, 0, 0, 0) == NULL) {
                     teleported = true;
@@ -689,7 +689,7 @@ void CRegisteredCorona::Update() {
         if ((D_004878AC != 0 && id == CCoronas::SUN_CORONA) ||
             !(camPos.x > -2400.0f && camPos.x < 1600.0f && camPos.y > -2000.0f && camPos.y < 2000.0f) ||
             !(coors.x > -2400.0f && coors.x < 1600.0f && coors.y > -2000.0f && coors.y < 2000.0f) ||
-            FUN_0018fc88(&coors, &camPos, 1, 0, 0, 0, 0, 0, 0, 0) == 0) {
+            CWorld_GetIsLineOfSightClear(&coors, &camPos, 1, 0, 0, 0, 0, 0, 0, 0) == 0) {
             f32 next = (f32)fadeAlpha - 15.0f * ms_fTimeStep;
             fadeAlpha = (u8)(next > 0.0f ? next : 0.0f);
             goto done_fade;
@@ -806,7 +806,7 @@ void CCoronas::Render() {
             if (m_snTimeInMilliseconds > corona.lastLOScheck + 2000U) {
                 corona.lastLOScheck = m_snTimeInMilliseconds;
                 if (corona.drawStreak &&
-                    FUN_0018fc88(&corona.coors, &TheCamera.Cams[TheCamera.ActiveCam].Source, 1, 1, 0, 0, 0, 1, 0, 0) != 0) {
+                    CWorld_GetIsLineOfSightClear(&corona.coors, &TheCamera.Cams[TheCamera.ActiveCam].Source, 1, 1, 0, 0, 0, 1, 0, 0) != 0) {
                     corona.sightClear = 1;
                 } else {
                     corona.sightClear = 0;
@@ -1113,45 +1113,45 @@ void CCoronas::RenderSunReflection() {
     f32 fwdY60 = sunPos.y + dir.y * 60.0f;
     f32 initialZ = sunPos.z + 0.3f;
 
-    D_00709650[0].x = sunPos.x + sideY30;
-    D_00709650[0].y = sunPos.y - sideX30;
-    D_00709650[0].z = initialZ;
-    D_00709650[0].u = 0.0f;
-    D_00709650[0].v = 1.0f;
-    D_00709650[0].r = r;
-    D_00709650[0].g = g;
-    D_00709650[0].b = b;
-    D_00709650[0].a = 0xFF;
+    TempBufferRenderVertices[0].x = sunPos.x + sideY30;
+    TempBufferRenderVertices[0].y = sunPos.y - sideX30;
+    TempBufferRenderVertices[0].z = initialZ;
+    TempBufferRenderVertices[0].u = 0.0f;
+    TempBufferRenderVertices[0].v = 1.0f;
+    TempBufferRenderVertices[0].r = r;
+    TempBufferRenderVertices[0].g = g;
+    TempBufferRenderVertices[0].b = b;
+    TempBufferRenderVertices[0].a = 0xFF;
 
-    D_00709650[1].x = sunPos.x - sideY30;
-    D_00709650[1].y = sunPos.y + sideX30;
-    D_00709650[1].z = initialZ;
-    D_00709650[1].u = 1.0f;
-    D_00709650[1].v = 1.0f;
-    D_00709650[1].r = r;
-    D_00709650[1].g = g;
-    D_00709650[1].b = b;
-    D_00709650[1].a = 0xFF;
+    TempBufferRenderVertices[1].x = sunPos.x - sideY30;
+    TempBufferRenderVertices[1].y = sunPos.y + sideX30;
+    TempBufferRenderVertices[1].z = initialZ;
+    TempBufferRenderVertices[1].u = 1.0f;
+    TempBufferRenderVertices[1].v = 1.0f;
+    TempBufferRenderVertices[1].r = r;
+    TempBufferRenderVertices[1].g = g;
+    TempBufferRenderVertices[1].b = b;
+    TempBufferRenderVertices[1].a = 0xFF;
 
-    D_00709650[2].x = fwdX60 + sideY30;
-    D_00709650[2].y = fwdY60 - sideX30;
-    D_00709650[2].z = initialZ;
-    D_00709650[2].u = 0.0f;
-    D_00709650[2].v = 0.5f;
-    D_00709650[2].r = r;
-    D_00709650[2].g = g;
-    D_00709650[2].b = b;
-    D_00709650[2].a = 0xFF;
+    TempBufferRenderVertices[2].x = fwdX60 + sideY30;
+    TempBufferRenderVertices[2].y = fwdY60 - sideX30;
+    TempBufferRenderVertices[2].z = initialZ;
+    TempBufferRenderVertices[2].u = 0.0f;
+    TempBufferRenderVertices[2].v = 0.5f;
+    TempBufferRenderVertices[2].r = r;
+    TempBufferRenderVertices[2].g = g;
+    TempBufferRenderVertices[2].b = b;
+    TempBufferRenderVertices[2].a = 0xFF;
 
-    D_00709650[3].x = fwdX60 - sideY30;
-    D_00709650[3].y = fwdY60 + sideX30;
-    D_00709650[3].z = initialZ;
-    D_00709650[3].u = 1.0f;
-    D_00709650[3].v = 0.5f;
-    D_00709650[3].r = r;
-    D_00709650[3].g = g;
-    D_00709650[3].b = b;
-    D_00709650[3].a = 0xFF;
+    TempBufferRenderVertices[3].x = fwdX60 - sideY30;
+    TempBufferRenderVertices[3].y = fwdY60 + sideX30;
+    TempBufferRenderVertices[3].z = initialZ;
+    TempBufferRenderVertices[3].u = 1.0f;
+    TempBufferRenderVertices[3].v = 0.5f;
+    TempBufferRenderVertices[3].r = r;
+    TempBufferRenderVertices[3].g = g;
+    TempBufferRenderVertices[3].b = b;
+    TempBufferRenderVertices[3].a = 0xFF;
 
     D_0070CE50 = 6;
     D_0070CE54 = 4;
@@ -1167,32 +1167,32 @@ void CCoronas::RenderSunReflection() {
         D_0070C650[idx + 5] = vtx - 1;
 
         f32 fwdLen = (f32)(i * 72 + 60);
-        f32 wave = FUN_0044a2d0((f32)((m_snTimeInMilliseconds + i * 900) & 0x7FF) * 0.0030679617f);
+        f32 wave = GameSin((f32)((m_snTimeInMilliseconds + i * 900) & 0x7FF) * 0.0030679617f);
         f32 sideLen = (f32)((i * 970) / 20 + 30) + wave * 10.0f;
         if (zOff > 0.0f) {
             zOff -= 0.05f;
         }
 
         s32 v = D_0070CE54;
-        D_00709650[v + 0].x = sunPos.x + fwdLen * dir.x + sideLen * dir.y;
-        D_00709650[v + 0].y = sunPos.y + fwdLen * dir.y - sideLen * dir.x;
-        D_00709650[v + 0].z = sunPos.z + zOff;
-        D_00709650[v + 0].u = 0.0f;
-        D_00709650[v + 0].v = 0.5f;
-        D_00709650[v + 0].r = r;
-        D_00709650[v + 0].g = g;
-        D_00709650[v + 0].b = b;
-        D_00709650[v + 0].a = 0xFF;
+        TempBufferRenderVertices[v + 0].x = sunPos.x + fwdLen * dir.x + sideLen * dir.y;
+        TempBufferRenderVertices[v + 0].y = sunPos.y + fwdLen * dir.y - sideLen * dir.x;
+        TempBufferRenderVertices[v + 0].z = sunPos.z + zOff;
+        TempBufferRenderVertices[v + 0].u = 0.0f;
+        TempBufferRenderVertices[v + 0].v = 0.5f;
+        TempBufferRenderVertices[v + 0].r = r;
+        TempBufferRenderVertices[v + 0].g = g;
+        TempBufferRenderVertices[v + 0].b = b;
+        TempBufferRenderVertices[v + 0].a = 0xFF;
 
-        D_00709650[v + 1].x = sunPos.x + fwdLen * dir.x - sideLen * dir.y;
-        D_00709650[v + 1].y = sunPos.y + fwdLen * dir.y + sideLen * dir.x;
-        D_00709650[v + 1].z = sunPos.z + zOff;
-        D_00709650[v + 1].u = 1.0f;
-        D_00709650[v + 1].v = 0.5f;
-        D_00709650[v + 1].r = r;
-        D_00709650[v + 1].g = g;
-        D_00709650[v + 1].b = b;
-        D_00709650[v + 1].a = 0xFF;
+        TempBufferRenderVertices[v + 1].x = sunPos.x + fwdLen * dir.x - sideLen * dir.y;
+        TempBufferRenderVertices[v + 1].y = sunPos.y + fwdLen * dir.y + sideLen * dir.x;
+        TempBufferRenderVertices[v + 1].z = sunPos.z + zOff;
+        TempBufferRenderVertices[v + 1].u = 1.0f;
+        TempBufferRenderVertices[v + 1].v = 0.5f;
+        TempBufferRenderVertices[v + 1].r = r;
+        TempBufferRenderVertices[v + 1].g = g;
+        TempBufferRenderVertices[v + 1].b = b;
+        TempBufferRenderVertices[v + 1].a = 0xFF;
 
         D_0070CE50 += 6;
         D_0070CE54 += 2;
@@ -1207,7 +1207,7 @@ void CCoronas::RenderSunReflection() {
     RwRenderStateSet(10, 1);
     RwRenderStateSet(1, *(s32*)D_00487758[4]);
 
-    if (FUN_002fbfa8(D_00709650, D_0070CE54, 0, 1) != 0) {
+    if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1) != 0) {
         FUN_002fc2e8(3, D_0070C650, D_0070CE50);
         FUN_002fc1f0();
     }

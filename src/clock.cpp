@@ -3,8 +3,8 @@
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 D_004CD114;
-    extern u8 D_004CD148;
-    extern u8 D_004CD149;
+    extern u8 ms_nGameClockHours __asm__("D_004CD148");
+    extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern u16 D_004CD2C4;
     extern u32 D_004CD344;
     extern u32 D_004CD348;
@@ -52,8 +52,8 @@ public:
 void CClock::Initialise(u32 msPerGameMinute) {
     D_004CD344 = msPerGameMinute;
     D_004CD348 = GetTimeInMilliseconds();
-    D_004CD148 = 12;
-    D_004CD149 = 0;
+    ms_nGameClockHours = 12;
+    ms_nGameClockMinutes = 0;
     D_004CD2C4 = 0;
     D_004CD34C = 0;
     D_004CD114 = 1.0f;
@@ -61,14 +61,14 @@ void CClock::Initialise(u32 msPerGameMinute) {
 
 void CClock::SetGameClock(u8 hours, u8 minutes) {
     D_004CD348 = GetTimeInMilliseconds();
-    D_004CD148 = hours % 24;
-    D_004CD149 = minutes % 60;
+    ms_nGameClockHours = hours % 24;
+    ms_nGameClockMinutes = minutes % 60;
     D_004CD2C4 = 0;
 }
 
 u32 CClock::GetGameClockMinutesUntil(u8 hours, u8 minutes) {
     u32 target = hours * 60 + minutes;
-    u32 current = D_004CD148 * 60 + D_004CD149;
+    u32 current = ms_nGameClockHours * 60 + ms_nGameClockMinutes;
     if (target < current) {
         target += 24 * 60;
     }
@@ -79,8 +79,8 @@ u32 CClock::GetGameClockMinutesUntil(u8 hours, u8 minutes) {
 void FUN_00228700(u32 msPerGameMinute) {
     D_004CD344 = msPerGameMinute;
     D_004CD348 = m_snTimeInMilliseconds;
-    D_004CD148 = 12;
-    D_004CD149 = 0;
+    ms_nGameClockHours = 12;
+    ms_nGameClockMinutes = 0;
     D_004CD2C4 = 0;
     D_004CD34C = 0;
     D_004CD114 = 1.0f;
@@ -88,14 +88,14 @@ void FUN_00228700(u32 msPerGameMinute) {
 
 void FUN_00228750(u8 hours, u8 mins) {
     D_004CD348 = m_snTimeInMilliseconds;
-    D_004CD148 = hours % 24;
-    D_004CD149 = mins % 60;
+    ms_nGameClockHours = hours % 24;
+    ms_nGameClockMinutes = mins % 60;
     D_004CD2C4 = 0;
 }
 
 u32 FUN_002287a8(u8 hours, u8 mins) {
     u32 target = hours * 60 + mins;
-    u32 current = D_004CD148 * 60 + D_004CD149;
+    u32 current = ms_nGameClockHours * 60 + ms_nGameClockMinutes;
     if (target < current) {
         target += 24 * 60;
     }
@@ -106,9 +106,9 @@ u32 FUN_002287a8(u8 hours, u8 mins) {
 #ifdef NON_MATCHING
 s32 CClock::GetIsTimeInRange(u8 hourA, u8 hourB) {
     if (hourA > hourB) {
-        return D_004CD148 >= hourA || D_004CD148 < hourB;
+        return ms_nGameClockHours >= hourA || ms_nGameClockHours < hourB;
     }
-    return D_004CD148 >= hourA && D_004CD148 < hourB;
+    return ms_nGameClockHours >= hourA && ms_nGameClockHours < hourB;
 }
 
 void CClock::Update(void) {
@@ -118,26 +118,26 @@ void CClock::Update(void) {
     };
     CPadState* pad = reinterpret_cast<CPadState*>(GetPad(1));
     if (pad->rightShoulder1 != 0) {
-        D_004CD149 += 8;
+        ms_nGameClockMinutes += 8;
         D_004CD348 = GetTimeInMilliseconds();
-        if (D_004CD149 >= 60) {
-            D_004CD149 = 0;
-            D_004CD148++;
-            if (D_004CD148 >= 24) {
-                D_004CD148 = 0;
+        if (ms_nGameClockMinutes >= 60) {
+            ms_nGameClockMinutes = 0;
+            ms_nGameClockHours++;
+            if (ms_nGameClockHours >= 24) {
+                ms_nGameClockHours = 0;
             }
         }
     } else if (GetTimeInMilliseconds() - D_004CD348 > D_004CD344 || D_0048A618 != 0) {
-        D_004CD149++;
+        ms_nGameClockMinutes++;
         D_004CD348 += D_004CD344;
         if (D_0048A618 != 0) {
             D_004CD348 = GetTimeInMilliseconds();
         }
-        if (D_004CD149 >= 60) {
-            D_004CD149 = 0;
-            D_004CD148++;
-            if (D_004CD148 >= 24) {
-                D_004CD148 = 0;
+        if (ms_nGameClockMinutes >= 60) {
+            ms_nGameClockMinutes = 0;
+            ms_nGameClockHours++;
+            if (ms_nGameClockHours >= 24) {
+                ms_nGameClockHours = 0;
                 D_004CD354++;
             }
         }
@@ -147,11 +147,11 @@ void CClock::Update(void) {
 #else
 s32 FUN_002287e8(u8 hourA, u8 hourB) {
     if (hourA <= hourB) {
-        if (D_004CD148 >= hourA && D_004CD148 < hourB) {
+        if (ms_nGameClockHours >= hourA && ms_nGameClockHours < hourB) {
             return 1;
         }
     } else {
-        if (D_004CD148 >= hourA || D_004CD148 < hourB) {
+        if (ms_nGameClockHours >= hourA || ms_nGameClockHours < hourB) {
             return 1;
         }
     }
@@ -161,26 +161,26 @@ s32 FUN_002287e8(u8 hourA, u8 hourB) {
 // CClock::Update
 void FUN_00228840(void) {
     if (*(s16*)(GetPad(1) + 0xE) != 0) {
-        D_004CD149 += 8;
+        ms_nGameClockMinutes += 8;
         D_004CD348 = GetTimeInMilliseconds();
-        if (D_004CD149 >= 60) {
-            D_004CD149 = 0;
-            D_004CD148++;
-            if (D_004CD148 >= 24) {
-                D_004CD148 = 0;
+        if (ms_nGameClockMinutes >= 60) {
+            ms_nGameClockMinutes = 0;
+            ms_nGameClockHours++;
+            if (ms_nGameClockHours >= 24) {
+                ms_nGameClockHours = 0;
             }
         }
     } else if (GetTimeInMilliseconds() - D_004CD348 > D_004CD344 || D_0048A618 != 0) {
-        D_004CD149++;
+        ms_nGameClockMinutes++;
         D_004CD348 += D_004CD344;
         if (D_0048A618 != 0) {
             D_004CD348 = GetTimeInMilliseconds();
         }
-        if (D_004CD149 >= 60) {
-            D_004CD149 = 0;
-            D_004CD148++;
-            if (D_004CD148 >= 24) {
-                D_004CD148 = 0;
+        if (ms_nGameClockMinutes >= 60) {
+            ms_nGameClockMinutes = 0;
+            ms_nGameClockHours++;
+            if (ms_nGameClockHours >= 24) {
+                ms_nGameClockHours = 0;
                 D_004CD354++;
             }
         }
@@ -190,21 +190,21 @@ void FUN_00228840(void) {
 #endif
 
 void FUN_002289a0(void) {
-    f32 v = 1.0f - AbsF((f32)D_004CD148 * (1.0f / 24.0f) - 0.5f);
+    f32 v = 1.0f - AbsF((f32)ms_nGameClockHours * (1.0f / 24.0f) - 0.5f);
     D_004CD114 = v * v;
 }
 
 #ifdef NON_MATCHING
 void CClock::StoreClock(void) {
-    D_004CD350 = D_004CD148;
-    D_004CD351 = D_004CD149;
+    D_004CD350 = ms_nGameClockHours;
+    D_004CD351 = ms_nGameClockMinutes;
     D_004CD352 = D_004CD2C4;
     D_004CD34C = 1;
 }
 #else
 void FUN_002289f0(void) {
-    D_004CD350 = D_004CD148;
-    D_004CD351 = D_004CD149;
+    D_004CD350 = ms_nGameClockHours;
+    D_004CD351 = ms_nGameClockMinutes;
     D_004CD352 = D_004CD2C4;
     D_004CD34C = 1;
 }
@@ -212,14 +212,14 @@ void FUN_002289f0(void) {
 
 #ifdef NON_MATCHING
 void CClock::RestoreClock(void) {
-    D_004CD148 = D_004CD350;
-    D_004CD149 = D_004CD351;
+    ms_nGameClockHours = D_004CD350;
+    ms_nGameClockMinutes = D_004CD351;
     D_004CD2C4 = D_004CD352;
 }
 #else
 void FUN_00228a30(void) {
-    D_004CD148 = D_004CD350;
-    D_004CD149 = D_004CD351;
+    ms_nGameClockHours = D_004CD350;
+    ms_nGameClockMinutes = D_004CD351;
     D_004CD2C4 = D_004CD352;
 }
 #endif

@@ -22,7 +22,7 @@ extern "C" {
     void* FUN_002bd178(s32);
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_002bd1d8(void*);
-    void* FUN_002bb658(void);
+    void* GetMainHeap(void) __asm__("FUN_002bb658");
     void* FUN_002bca70(void*, void*, s32, s32);
     void FUN_0042bb18(void*, s32);
     void FUN_00410380(void*);
@@ -353,7 +353,7 @@ s32 FUN_0042c1d8(s32* param_1, u32* param_2) {
         if (param_1[0] == 0) {
             buf = FUN_002bd178(newCap * 4);
         } else {
-            buf = FUN_002bca70(FUN_002bb658(), (void*)param_1[0], newCap * 4, 1);
+            buf = FUN_002bca70(GetMainHeap(), (void*)param_1[0], newCap * 4, 1);
         }
         if (buf == NULL) {
             return -1;

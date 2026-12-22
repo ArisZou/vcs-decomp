@@ -12,7 +12,7 @@ void FUN_0018e610(CInstanceList* self, int flags);
 void FUN_0018e9d0(CInstanceList* self, CInstanceList* src);
 void FUN_0018ea80(CInstanceList* self, int count);
 void FUN_0018eaf8(CInstanceList* self);
-void* FUN_002bb658(void);
+void* GetMainHeap(void) __asm__("FUN_002bb658");
 void* FUN_002bc890(void* allocator, int size, int align);
 void FUN_002bc9f8(void* allocator, void* ptr);
 void FUN_002805d0(CInstanceNode* node);
@@ -65,7 +65,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_0018e540", FUN_0018e680);
 INCLUDE_ASM("asm/nonmatchings/misc_0018e540", FUN_0018e9d0);
 
 extern "C" void FUN_0018ea80(CInstanceList* self, int count) {
-    self->m_pNodes = (CInstanceNode*)FUN_002bc890(FUN_002bb658(), count << 5, 0x40);
+    self->m_pNodes = (CInstanceNode*)FUN_002bc890(GetMainHeap(), count << 5, 0x40);
     for (int i = 0; i < count; i++)
         FUN_002805d0(&self->m_pNodes[i]);
 }

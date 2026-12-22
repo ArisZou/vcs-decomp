@@ -100,7 +100,7 @@ void FUN_00292b48(void*);
 void ProcessCam(CCam* cam) __asm__("FUN_00294540");
 void FUN_002bc9f8(void*, void*);
 void FUN_002bcfc0(void*);
-void FUN_002bf1d8(f32, f32, f32, f32, void*);
+void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
 void FUN_002e5900(void);
 void FUN_002e5e88(void*, s32, s32);
 void FUN_002e5f50(void*, s32);
@@ -112,13 +112,13 @@ void FUN_0037c5e0(f32);
 void FUN_003cbe90(void*);
 void FUN_003e0b10(void*, void*, s32);
 s32 CamStairsForPlayer(void) __asm__("FUN_0040d3f0");
-f32 CamCos(f32 angle) __asm__("FUN_0044a0e0");
-f32 CamSin(f32 angle) __asm__("FUN_0044a2d0");
+f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
+f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
 f32 FUN_0044a3c0(f32);
 f32 FUN_0044a548(f32);
-f32 CamATan2(f32 y, f32 x) __asm__("FUN_0044a648");
+f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-void FUN_00470cf8(void);
+void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void InitialiseCutsceneMgr(void) __asm__("FUN_00472cf8");
 
 extern u32 D_004CD118;
@@ -126,8 +126,8 @@ extern u32 D_00486DE4;
 
 void FUN_00378dd8(u8* cam);
 void CamShakeNoPos(CCamera* cam, f32 strength) __asm__("FUN_00376988");
-s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-void FUN_0024a150(CVectorPad* outPos);
+s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
+void FindPlayerCoors(CVectorPad* outPos) __asm__("FUN_0024a150");
 CVectorPad* FUN_0024a238(void);
 void FUN_0037c478(f32 val, CCamera* cam);
 s32 FUN_00383028(CCam* subCam, s32 flag);
@@ -196,7 +196,7 @@ void CCamera::ClearPlayerWeaponMode(void) {
             mode == CCam::MODE_CAMERA || mode == 0x2F ||
             mode == CCam::MODE_M16_1STPERSON) {
             if (TheHud == NULL) {
-                FUN_00470cf8();
+                CHud_Alloc();
             }
             TheHud->m_nUnk2C24 = 0;
         }
@@ -227,7 +227,7 @@ void FUN_00376b98(u8* cam) {
         u16 mode = *(u16*)(cam + 0x7F0);
         if ((u16)(mode - 7) < 2 || (s16)mode == 0x2E || (s16)mode == 0x2F || (s16)mode == 0x22) {
             if (TheHud == NULL) {
-                FUN_00470cf8();
+                CHud_Alloc();
             }
             TheHud->m_nUnk2C24 = 0;
         }
@@ -257,11 +257,11 @@ void CCamera::DrawBordersForWideScreen(void) {
     const f32 height = 272.0f;
     const f32 borderHeight = m_fWideScreenReductionAmount * 1.36f;
 
-    FUN_002bf1d8(0.0f, borderHeight, width, 0.0f, rect);
+    CRect_Init(0.0f, borderHeight, width, 0.0f, rect);
     SetRGBA(col, 0, 0, 0, 0xFF);
     FUN_003e0b10(rect, col, 1);
 
-    FUN_002bf1d8(0.0f, height, width, height - borderHeight, rect);
+    CRect_Init(0.0f, height, width, height - borderHeight, rect);
     SetRGBA(col + 4, 0, 0, 0, 0xFF);
     FUN_003e0b10(rect, col + 4, 1);
 }
@@ -271,10 +271,10 @@ void FUN_00376ca0(u8* cam) {
     u8 rect[16];
     u8 col[16];
     f32 w = 480.0f;
-    FUN_002bf1d8(0.0f, *(f32*)(cam + 0x824) * 1.36f, w, 0.0f, rect);
+    CRect_Init(0.0f, *(f32*)(cam + 0x824) * 1.36f, w, 0.0f, rect);
     SetRGBA(col, 0, 0, 0, 0xFF);
     FUN_003e0b10(rect, col, 1);
-    FUN_002bf1d8(0.0f, 272.0f, w, 272.0f - *(f32*)(cam + 0x824) * 1.36f, rect);
+    CRect_Init(0.0f, 272.0f, w, 272.0f - *(f32*)(cam + 0x824) * 1.36f, rect);
     SetRGBA(col + 4, 0, 0, 0, 0xFF);
     FUN_003e0b10(rect, col + 4, 1);
 }
@@ -734,8 +734,8 @@ static inline bool IsPlayerBoatWithoutSkimmer(const CCamera* cam) {
 
 static inline bool IsFixedModeLosClear(const CCamera* cam) {
     CVectorPad playerPos;
-    FUN_0024a150(&playerPos);
-    return FUN_0018fc88(&playerPos, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0) != 0;
+    FindPlayerCoors(&playerPos);
+    return CWorld_GetIsLineOfSightClear(&playerPos, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0) != 0;
 }
 
 static inline bool IsTargetLosClear(const CCamera* cam) {
@@ -746,7 +746,7 @@ static inline bool IsTargetLosClear(const CCamera* cam) {
 
 static inline void GetPlayerOffsetFromFixedCam(const CCamera* cam, CVectorPad& diff) {
     CVectorPad playerPos;
-    FUN_0024a150(&playerPos);
+    FindPlayerCoors(&playerPos);
     diff.x = playerPos.x - cam->m_vecFixedModeSource.x;
     diff.y = playerPos.y - cam->m_vecFixedModeSource.y;
     diff.z = playerPos.z - cam->m_vecFixedModeSource.z;
@@ -1008,7 +1008,7 @@ void FUN_00378d90(u8* cam, void* data) {
 
 #ifdef NON_MATCHING
 static inline f32 GetATanOfXY(f32 x, f32 y) {
-    f32 angle = CamATan2(y, x);
+    f32 angle = CVectorAtan2(y, x);
     if (angle < 0.0f) {
         angle += 6.2831855f;
     }
@@ -1016,7 +1016,7 @@ static inline f32 GetATanOfXY(f32 x, f32 y) {
 }
 
 static inline f32 SmoothInter(f32 t) {
-    return 0.5f - CamCos(t * 3.1415927f) * 0.5f;
+    return 0.5f - GameCos(t * 3.1415927f) * 0.5f;
 }
 
 static inline void ClampPlayerMinDist(CVectorPad& src, const CVectorPad& target) {
@@ -1024,8 +1024,8 @@ static inline void ClampPlayerMinDist(CVectorPad& src, const CVectorPad& target)
     f32 dy = src.y - target.y;
     if (CamSqrtf(dx * dx + dy * dy) < D_00488F90) {
         f32 beta = GetATanOfXY(dx, dy);
-        src.x = target.x + D_00488F90 * CamCos(beta);
-        src.y = target.y + D_00488F90 * CamSin(beta);
+        src.x = target.x + D_00488F90 * GameCos(beta);
+        src.y = target.y + D_00488F90 * GameSin(beta);
     }
 }
 

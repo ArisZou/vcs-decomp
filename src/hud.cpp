@@ -49,8 +49,8 @@ extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
-extern u8 D_004CD148;
-extern u8 D_004CD149;
+extern u8 ms_nGameClockHours __asm__("D_004CD148");
+extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
 extern u8 D_004CD2C4;
 extern s32 D_004CD2AC;
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
@@ -89,7 +89,7 @@ s32 FUN_002af138(void*);
 s32 FUN_002af658(void*);
 void FUN_002af6e0(f32, CHudFadeBar*);
 void FUN_002af7c8(f32, CHudFadeBar*, CRect*, void*, void*, void*, CRGBA);
-CRect* FUN_002bf1d8(CRect*, f32, f32, f32, f32);
+CRect* CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
 void FUN_002dfe10(void);
 void FUN_002fa808(void*, s32, s32);
 s32 FloatToInt(f32) __asm__("FUN_0030c984");
@@ -122,7 +122,7 @@ void FUN_00470e40(CRGBA*, u8, u8, u8, u8);
 void FUN_003f41e0(s32);
 s32 FUN_003f4280(u16*, s32, s32, CRect*, s32);
 void FUN_003f44e8(s32);
-CWeaponInfo* FUN_00407120(s32);
+CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_003dff80(void* sprite, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
@@ -859,11 +859,11 @@ void CHud::DrawAfterFade() {
         if (r->m_bIsUsed != 0 && r->m_bBeforeFade == 0) {
             if (r->m_nTextureId < 0) {
                 CRect rect;
-                FUN_002bf1d8(&rect, r->m_sRect.left, r->m_sRect.top, r->m_sRect.right, r->m_sRect.bottom);
+                CRect_Init(&rect, r->m_sRect.left, r->m_sRect.top, r->m_sRect.right, r->m_sRect.bottom);
                 FUN_003e0b10(&rect, &r->m_sColor, 1);
             } else {
                 CRect rect;
-                FUN_002bf1d8(&rect, r->m_sRect.left, r->m_sRect.top, r->m_sRect.right, r->m_sRect.bottom);
+                CRect_Init(&rect, r->m_sRect.left, r->m_sRect.top, r->m_sRect.right, r->m_sRect.bottom);
                 FUN_003dff20(&D_0050DEB0[r->m_nTextureId], &rect, &r->m_sColor);
             }
         }
@@ -1179,7 +1179,7 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
     }
     f32 x2 = fWidth + ((FUN_002af658(D_0048F3D0) != 0) ? 375.0f : 360.0f);
     CRect rect;
-    FUN_002bf1d8(&rect, x1, y1, x2, y2);
+    CRect_Init(&rect, x1, y1, x2, y2);
     CRGBA col1;
     SetRGBA(&col1, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
     FUN_003dff80(&hud->m_Sprites[insideIdx], &rect, &col1, 0.0f, 0.0f, u, 0.0f, 0.0f, 1.0f, u, 1.0f);
@@ -1197,7 +1197,7 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
     }
     f32 endX = base2 + ((FUN_002af658(D_0048F3D0) != 0) ? 43.52f : 54.4f);
     CRect rect2;
-    FUN_002bf1d8(&rect2, fWidth + base1, y1, endX, y2);
+    CRect_Init(&rect2, fWidth + base1, y1, endX, y2);
     rect = rect2;
     CRGBA col2;
     SetRGBA(&col2, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
@@ -1216,7 +1216,7 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
     }
     endX = base2 + ((FUN_002af658(D_0048F3D0) != 0) ? 43.52f : 54.4f);
     CRect rect3;
-    FUN_002bf1d8(&rect3, x1, y1, endX, y2);
+    CRect_Init(&rect3, x1, y1, endX, y2);
     rect = rect3;
     CRGBA col3;
     SetRGBA(&col3, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
@@ -1310,7 +1310,7 @@ s32 CHud::DrawMeters() {
     f32 x2 = (FUN_002af658(D_0048F3D0) != 0) ? 439.0f : 424.0f;
 
     CRect rect;
-    FUN_002bf1d8(&rect, x1, 39.0f, x2, 29.0f);
+    CRect_Init(&rect, x1, 39.0f, x2, 29.0f);
 
     s32 ret = 0;
     FUN_002af6e0(0.02f, &m_StaminaFade);
@@ -1432,12 +1432,12 @@ void CHud::DrawClock() {
             if (targetHour < 0) {
                 targetHour += 24;
             }
-            if (D_004CD148 == targetHour && D_004CD149 == targetMin) {
+            if (ms_nGameClockHours == targetHour && ms_nGameClockMinutes == targetMin) {
                 m_bClockTargetActive = 1;
             }
         }
         if (m_bClockTargetActive != 0) {
-            if (D_004CD148 == m_nClockTargetHour && D_004CD149 == m_nClockTargetMinute) {
+            if (ms_nGameClockHours == m_nClockTargetHour && ms_nGameClockMinutes == m_nClockTargetMinute) {
                 m_bClockTargetActive = 0;
                 m_nClockTargetDuration = 0;
             }
@@ -1452,7 +1452,7 @@ void CHud::DrawClock() {
     }
     m_nClockBeepState = 0;
     char buf[208];
-    FormatString(buf, D_004B73A8, D_004CD148, D_004CD149);
+    FormatString(buf, D_004B73A8, ms_nGameClockHours, ms_nGameClockMinutes);
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
@@ -1525,7 +1525,7 @@ void CHud::DrawTimeAndCashNumbers(const char* str, f32 x, f32 y, u8 secondSet) {
         }
 
         CRect rect;
-        FUN_002bf1d8(&rect, x, y, x + width2, y + 10.0f);
+        CRect_Init(&rect, x, y, x + width2, y + 10.0f);
         f32 u = (f32)col * 0.125f;
         f32 v = (f32)row * 0.265625f;
         str++;
@@ -1889,9 +1889,9 @@ void CHud::DrawWeaponIcon() {
 
     CWeapon* curWeapon = playerPed->GetWeapon();
     s32 ammoTotal = curWeapon->m_nAmmoTotal;
-    s32 ammoAmount = FUN_00407120(curWeapon->m_eWeaponType)->m_nAmountofAmmunition;
+    s32 ammoAmount = GetWeaponInfoForType(curWeapon->m_eWeaponType)->m_nAmountofAmmunition;
     s32 weaponType = playerPed->GetWeapon()->m_eWeaponType;
-    CWeaponInfo* weaponInfo = FUN_00407120(weaponType);
+    CWeaponInfo* weaponInfo = GetWeaponInfoForType(weaponType);
 
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
@@ -1915,7 +1915,7 @@ void CHud::DrawWeaponIcon() {
     }
 
     CRect rect;
-    FUN_002bf1d8(&rect, left, 16.0f, right, 60.0f);
+    CRect_Init(&rect, left, 16.0f, right, 60.0f);
 
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
@@ -1979,7 +1979,7 @@ void CHud::DrawWeaponIcon() {
         if (wt == 0 || wt == 0x24 || wt == 0x27) {
             return;
         }
-        if (FUN_00407120(wt)->m_nWeaponSlot < 2) {
+        if (GetWeaponInfoForType(wt)->m_nWeaponSlot < 2) {
             return;
         }
 

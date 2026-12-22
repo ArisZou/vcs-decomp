@@ -354,7 +354,7 @@ extern "C" {
     void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_0035aeb8(u16*, void*);
-    void FUN_00369178(f32);
+    void NormaliseAngle(f32) __asm__("FUN_00369178");
     s32 FUN_0036a090(f32, void*, void*, void*, void*, u32);
     void FUN_0036ebd8(RwObject*, s32);
     f32 FUN_0036f130(void*);
@@ -382,7 +382,7 @@ extern "C" {
     void FUN_003f2380(f32, void*, s32, s32);
     void FUN_003f29d8(f32, void*, void*, void*);
     void FUN_003f3718(void*, s32);
-    void* FUN_003f3968(void*, s32);
+    void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void FUN_00403820(void*, s32);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
@@ -394,9 +394,9 @@ extern "C" {
     void FUN_00428c48(void*);
     void FUN_004380e0(void*);
     s64 FUN_00443bc8(u32, s32);
-    f32 FUN_0044a0e0(f32);
-    f32 FUN_0044a2d0(f32);
-    f32 FUN_0044a648(f32, f32);
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     f32 FUN_0044a8e8(f32, f32);
     f32 FUN_0044aa28(f32, f32);
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
@@ -406,7 +406,7 @@ extern "C" {
     void FUN_00460530(void (*)(void));
     void FUN_002f7090(void*);
     void FUN_00317ce8(void*);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void FUN_0046ffa8(void);
     void FUN_00470fa8(void);
     void FUN_00472688(f32, f32, f32, void*);
@@ -1909,7 +1909,7 @@ void CBoat::PreRender() {
 
         if (m_nEntityStatus == STATUS_PLAYER || m_nEntityStatus == STATUS_PLAYER_REMOTE) {
             if (m_aBoatNodes[BOAT_RUDDER] != NULL) {
-                f32 rudderSine = FUN_0044a2d0(m_fSteerAngle) * 0.38397247f;
+                f32 rudderSine = GameSin(m_fSteerAngle) * 0.38397247f;
                 matrix.Attach(&m_aBoatNodes[BOAT_RUDDER]->modelling);
                 CVectorPad pos = matrix.GetPosition();
                 matrix.SetRotate(0.0f, 0.0f, -m_fSteerAngle);
@@ -2060,7 +2060,7 @@ void CBoat::PreRender() {
             f32 flapHeading = matrix.GetForward().Heading();
             f32 boatHeading = GetForward().Heading();
             f32 rot = -0.7853982f - (flapHeading + boatHeading);
-            FUN_00369178(rot);
+            NormaliseAngle(rot);
             if (rot > 1.5707964f) {
                 rot = 3.1415927f - rot;
             } else if (rot < -1.5707964f) {
@@ -2714,7 +2714,7 @@ void CBoat::ProcessControl() {
             }
             f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
+                              : CVectorAtan2(-m_matrix.up.x, m_matrix.up.y);
             if (heading < 0.0f) {
                 FUN_003a60c8(-heading, this);
             }
@@ -2724,7 +2724,7 @@ void CBoat::ProcessControl() {
             }
             f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
+                              : CVectorAtan2(-m_matrix.up.x, m_matrix.up.y);
             if (heading > 0.0f) {
                 FUN_003a60c8(-heading, this);
             }
@@ -2735,7 +2735,7 @@ void CBoat::ProcessControl() {
             }
             f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
+                              : CVectorAtan2(-m_matrix.up.x, m_matrix.up.y);
             if (heading < 1.5707964f && heading > 0.0f) {
                 volatile f32 newHeading = 3.1415927f - heading;
                 FUN_003a60c8(newHeading, this);
@@ -2748,7 +2748,7 @@ void CBoat::ProcessControl() {
             }
             f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
+                              : CVectorAtan2(-m_matrix.up.x, m_matrix.up.y);
             if (heading > 1.5707964f) {
                 FUN_003a60c8(3.1415927f - heading, this);
             } else if (heading < -1.5707964f) {
@@ -3039,8 +3039,8 @@ void CBoat::ProcessControl() {
                 propellerWorld.z = m_matrix.pos.z + propeller.z;
                 propellerWorld.pad = 0.0f;
 
-                f32 steerSin = FUN_0044a2d0(-m_fSteerAngle * steerFactor);
-                f32 steerCos = FUN_0044a0e0(-m_fSteerAngle * steerFactor);
+                f32 steerSin = GameSin(-m_fSteerAngle * steerFactor);
+                f32 steerCos = GameCos(-m_fSteerAngle * steerFactor);
                 f32 waterLevel = 0.0f;
                 FUN_0026ee50(propellerWorld.x, propellerWorld.y, propellerWorld.z, &waterLevel, 1);
 
@@ -3440,15 +3440,15 @@ void CBoat::ProcessControl() {
         if (m_fOrientation == -9999.99f) {
             f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
+                              : CVectorAtan2(-m_matrix.up.x, m_matrix.up.y);
             m_fOrientation = heading;
         } else {
             f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
+                              : CVectorAtan2(-m_matrix.up.x, m_matrix.up.y);
             f32 angle = m_fOrientation - heading;
-            f32 c = FUN_0044a0e0(angle);
-            f32 s = FUN_0044a2d0(angle);
+            f32 c = GameCos(angle);
+            f32 s = GameSin(angle);
             f32 rightX = m_matrix.right.x;
             f32 rightY = m_matrix.right.y;
             f32 upX = m_matrix.up.x;
@@ -3863,7 +3863,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
 
     if (m_vehType != 2) {
         if (gAnimManager == NULL) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         s32 anim = FUN_00346898(this, 0);
         task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
@@ -3878,7 +3878,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
             if (driver->m_nPedState == 0x37 &&
                 (driver->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 task = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject, m_nUnk460, 0xC4);
                 FUN_00219418(ped, task);
@@ -3901,13 +3901,13 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                 (driver->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
                 if (door == 2) {
                     if (gAnimManager == NULL) {
-                        FUN_0046fe00();
+                        CAnimManager_Alloc();
                     }
                     task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x76);
                     FUN_00219418(ped, task);
                 } else {
                     if (gAnimManager == NULL) {
-                        FUN_0046fe00();
+                        CAnimManager_Alloc();
                     }
                     task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
                     FUN_00219418(ped, task);
@@ -3921,10 +3921,10 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
             goto tail;
         }
         {
-            if (FUN_003f3968(this, 0) == NULL) {
+            if (CVehicle_GetPassenger(this, 0) == NULL) {
                 if (door == 4) {
                     if (gAnimManager == NULL) {
-                        FUN_0046fe00();
+                        CAnimManager_Alloc();
                     }
                     s32 anim = FUN_00346898(this, 1);
                     task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
@@ -3932,7 +3932,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                     goto passenger_null_attach;
                 } else {
                     if (gAnimManager == NULL) {
-                        FUN_0046fe00();
+                        CAnimManager_Alloc();
                     }
                     s32 anim = FUN_00346898(this, 0);
                     task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, m_nUnk460, anim);
@@ -3940,23 +3940,23 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
                 }
             passenger_null_attach:
                 FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
-            } else if (static_cast<CPed*>(FUN_003f3968(this, 0))->m_nPedState == 0x37 &&
-                       (static_cast<CPed*>(FUN_003f3968(this, 0))->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
+            } else if (static_cast<CPed*>(CVehicle_GetPassenger(this, 0))->m_nPedState == 0x37 &&
+                       (static_cast<CPed*>(CVehicle_GetPassenger(this, 0))->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
                 if (door == 4) {
                     if (gAnimManager == NULL) {
-                        FUN_0046fe00();
+                        CAnimManager_Alloc();
                     }
                     task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x76);
                     FUN_00219418(ped, task);
                 } else {
                     if (gAnimManager == NULL) {
-                        FUN_0046fe00();
+                        CAnimManager_Alloc();
                     }
                     task = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
                     FUN_00219418(ped, task);
                 }
                 FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
-                targetPed = static_cast<CPed*>(FUN_003f3968(this, 0));
+                targetPed = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
                 m_nGettingInFlags = -1;
             } else {
                 FUN_003021c0(ped);
@@ -3966,7 +3966,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
     } else {
         if (ped->m_vehDoor == 0x14) {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             task = FUN_00225148(6.0f, gAnimManager, ped->m_pRwObject, m_nUnk460, 0xC4);
             goto assign_2fd838;
@@ -3979,7 +3979,7 @@ void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
 
 shared_anim_index1:
     if (gAnimManager == NULL) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     {
         s32 anim = FUN_00346898(this, 1);
@@ -3991,7 +3991,7 @@ assign_2fd838:
 
 shared_anim_index0:
     if (gAnimManager == NULL) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     {
         s32 anim = FUN_00346898(this, 0);
@@ -4012,8 +4012,8 @@ tail:
             m_vehType == 6) {
             ped->m_nUnk91C = 1;
         }
-        if (targetPed == m_pDriver && FUN_003f3968(this, 0) != NULL) {
-            FUN_00300818(static_cast<CPed*>(FUN_003f3968(this, 0)), this, 0xB, 0);
+        if (targetPed == m_pDriver && CVehicle_GetPassenger(this, 0) != NULL) {
+            FUN_00300818(static_cast<CPed*>(CVehicle_GetPassenger(this, 0)), this, 0xB, 0);
         }
     }
 }
@@ -4042,7 +4042,7 @@ void CBoat::KnockOccupantsOff() {
         FUN_003f0a58(this, 0x2A, static_cast<u32>(piece) & 0xFF, m_pDriver, 0);
     }
 
-    void* passenger = FUN_003f3968(this, 0);
+    void* passenger = CVehicle_GetPassenger(this, 0);
     if (passenger == NULL) {
         return;
     }
@@ -4050,7 +4050,7 @@ void CBoat::KnockOccupantsOff() {
         piece = FUN_001fbbf0(passenger, dir);
     }
 
-    CPed* targetPassenger = static_cast<CPed*>(FUN_003f3968(this, 0));
+    CPed* targetPassenger = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
     if (targetPassenger == NULL || targetPassenger->m_nPedState != 0x37) {
         return;
     }
@@ -4080,23 +4080,23 @@ void FUN_001a4b20(void* boat) {
     if (driver2 != NULL && *(s32*)(driver2 + 0x8c4) == type) {
         FUN_003f0a58(boat, 0x2a, (u32)piece & 0xff, driver2, 0);
     }
-    void* pass = FUN_003f3968(boat, 0);
+    void* pass = CVehicle_GetPassenger(boat, 0);
     if (pass == NULL) {
         return;
     }
     if (piece == -10) {
-        pass = FUN_003f3968(boat, 0);
+        pass = CVehicle_GetPassenger(boat, 0);
         piece = FUN_001fbbf0(pass, dir);
     }
-    u8* pass2 = (u8*)FUN_003f3968(boat, 0);
+    u8* pass2 = (u8*)CVehicle_GetPassenger(boat, 0);
     if (pass2 == NULL) {
         return;
     }
-    u8* pass2b = (u8*)FUN_003f3968(boat, 0);
+    u8* pass2b = (u8*)CVehicle_GetPassenger(boat, 0);
     if (*(s32*)(pass2b + 0x8c4) != 0x37) {
         return;
     }
-    FUN_003f0a58(boat, 0x2a, (u8)piece, FUN_003f3968(boat, 0), 0);
+    FUN_003f0a58(boat, 0x2a, (u8)piece, CVehicle_GetPassenger(boat, 0), 0);
 }
 __asm__(".balign 8\n");
 #endif
@@ -4165,22 +4165,22 @@ void CBoat::DamageOccupants() {
         }
     }
 
-    if (FUN_003f3968(this, 0) == NULL) {
+    if (CVehicle_GetPassenger(this, 0) == NULL) {
         return;
     }
     if (side == -10) {
-        CPed* passenger = static_cast<CPed*>(FUN_003f3968(this, 0));
+        CPed* passenger = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
         side = FUN_001fbbf0(passenger, dir);
     }
-    CPed* passenger = static_cast<CPed*>(FUN_003f3968(this, 0));
+    CPed* passenger = static_cast<CPed*>(CVehicle_GetPassenger(this, 0));
     if (0.0f < passenger->m_fHealth) {
-        FUN_001d7940(D_004864C0 * damage, static_cast<CPed*>(FUN_003f3968(this, 0)),
+        FUN_001d7940(D_004864C0 * damage, static_cast<CPed*>(CVehicle_GetPassenger(this, 0)),
                      m_pDamageEntity, 0x2A, 0, static_cast<u8>(side), 0);
     }
-    if (FUN_003f3968(this, 0) != NULL &&
-        static_cast<CPed*>(FUN_003f3968(this, 0))->m_nPedState == 0x37) {
+    if (CVehicle_GetPassenger(this, 0) != NULL &&
+        static_cast<CPed*>(CVehicle_GetPassenger(this, 0))->m_nPedState == 0x37) {
         FUN_003f0a58(this, 0x2A, static_cast<u8>(side),
-                     static_cast<CPed*>(FUN_003f3968(this, 0)), 0);
+                     static_cast<CPed*>(CVehicle_GetPassenger(this, 0)), 0);
     }
 }
 #else

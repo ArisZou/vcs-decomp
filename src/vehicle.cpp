@@ -95,7 +95,7 @@ extern "C" {
     void* FUN_0024a2d0(void);
     f32 FUN_0028b270(void);
     u32 FUN_00408058(void);
-    s32 FUN_0020c310(void* ped);
+    s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s32 FUN_00443bc8(u32 a, s32 b);
     s64 FUN_00443bc8_Ret(u32 a, s32 b) __asm__("FUN_00443bc8");
     void FUN_0043b558(void* veh);
@@ -138,7 +138,7 @@ extern "C" {
     s32 FUN_00285940(void* pad);
     s32 FUN_00285600(void* pad, s32 a);
     f32 Pow(f32 base, f32 exponent) __asm__("FUN_0044aa28");
-    f32 FUN_0044a648(f32 y, f32 x);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 FUN_0044a0e0(f32 a);
     f32 FUN_0044a2d0(f32 a);
     f32 FUN_0044a548(f32 a);
@@ -164,14 +164,14 @@ extern "C" {
     s32 FUN_0036ed68(void* rwObj);
     void FUN_0036ed60(void* rwObj, s32 alpha);
     s32 FUN_001908c0(const CVectorPad* a, const CVectorPad* b, CColPoint* c, CEntity** d, s32 e, s32 f, s32 g, s32 h);
-    void FUN_003bb670(void* ped, s32 obj, void* veh);
+    void SetPedObjective(void* ped, s32 obj, void* veh) __asm__("FUN_003bb670");
     s32 FUN_001921a0(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* out, s32 a);
     f32 FUN_001ce738(f32 a, f32 b, void* c, s32 d, s32 e);
     void FUN_001e9078(f32 a, s32 b, f32* c, f32* d, s32 e, void* f, s32 g, s32 h, s32 i);
     void FUN_002379e0(void* ped, s32 a);
     void FUN_00174a90(void* ped, s32 a);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void* FUN_00224fd0(void* mgr, void* clump, s32 group, s32 anim);
     void FUN_00219418(void* ped, void* anim);
     void* FUN_00219438(void* ped);
@@ -194,7 +194,7 @@ extern "C" {
     void FUN_00225148(f32 blendDelta, void* mgr, void* clump, s32 group, s32 anim);
     void FUN_001fde18(s32 a, void* ped);
     void FUN_001ef918(void* ped, s32 a);
-    f32 FUN_00369178(f32 ang);
+    f32 NormaliseAngle(f32 ang) __asm__("FUN_00369178");
     void FUN_003a60c8(f32 ang, void* ent);
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_002022f0(void* ped, s32 a, s32 b, s32 c);
@@ -209,7 +209,7 @@ extern "C" {
     void FUN_00177ac8(void* wake, const CVectorPad* pos, const CVectorPad* dir, const CVectorPad* side);
     void* FUN_00225be8(void);
     u8 FUN_003952b8(void* mi, void* a, void* b);
-    f32 FUN_001967f8(f32 x, f32 y, f32 z, void* out);
+    f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, void* out) __asm__("FUN_001967f8");
     s32 CPed_IsKnockedDown(CPed* ped) __asm__("FUN_002192e0");
     void FUN_00288440(void* pool);
     void FUN_003f3a28(s32 a, s32 b);
@@ -1849,7 +1849,7 @@ bool CVehicle::CanPedOpenLocks(CPed* ped) {
         m_nDoorLock == 9) {
         return false;
     }
-    if (FUN_0020c310(ped) != 0 && m_nDoorLock == CARLOCK_LOCKOUT_PLAYER_ONLY) {
+    if (IsPedPlayer(ped) != 0 && m_nDoorLock == CARLOCK_LOCKOUT_PLAYER_ONLY) {
         return false;
     }
     return true;
@@ -1861,7 +1861,7 @@ s32 FUN_003e9930(void* self, void* ped) {
     if (doorLock == 2 || doorLock == 5 || doorLock == 4 || doorLock == 9) {
         return 0;
     }
-    if (FUN_0020c310(ped) != 0 && *(s32*)((u8*)self + 0x2a0) == 3) {
+    if (IsPedPlayer(ped) != 0 && *(s32*)((u8*)self + 0x2a0) == 3) {
         return 0;
     }
     return 1;
@@ -3338,7 +3338,7 @@ void CVehicle::MakeNonDraggedPedsLeaveVehicle(CPed* ped1, CPed* ped2, CPed** pla
         CPed* p = peds3[i];
         p->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + time;
         if (!p->bStayInCarOnJack) {
-            FUN_003bb670(p, OBJECTIVE_LEAVE_CAR, this);
+            SetPedObjective(p, OBJECTIVE_LEAVE_CAR, this);
             time += (FUN_00443bc8(GetRandomNumber(), 300) & 0x7fffffff) + 300;
         }
     }
@@ -3491,12 +3491,12 @@ void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) {
         if (pedType >= PEDTYPE_GANG1 && pedType <= PEDTYPE_GANG9 &&
             damagedBy == FindPlayerPed()) {
             s32 delay = 200;
-            FUN_003bb670(driver, OBJECTIVE_KILL_CHAR_ON_FOOT, damagedBy);
+            SetPedObjective(driver, OBJECTIVE_KILL_CHAR_ON_FOOT, damagedBy);
             for (s32 i = 0; i < (s32)veh->m_nMaxPassengers; i++) {
                 if (veh->GetPassenger(i) != NULL &&
                     veh->GetPassenger(i)->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT &&
                     veh->GetPassenger(i)->CharCreatedBy != CPed::MISSION_CHAR) {
-                    FUN_003bb670(veh->GetPassenger(i), OBJECTIVE_KILL_CHAR_ON_FOOT, damagedBy);
+                    SetPedObjective(veh->GetPassenger(i), OBJECTIVE_KILL_CHAR_ON_FOOT, damagedBy);
                     veh->GetPassenger(i)->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + delay;
                     delay += 200;
                 }
@@ -3518,7 +3518,7 @@ void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) {
 
     if (driver != NULL && driver->CharCreatedBy != CPed::MISSION_CHAR && veh->m_vehType != 4) {
         driver->bFleeAfterExitingCar = true;
-        FUN_003bb670(driver, OBJECTIVE_LEAVE_CAR, veh);
+        SetPedObjective(driver, OBJECTIVE_LEAVE_CAR, veh);
         FUN_00174a90(driver, SOUND_PED_FLEE_SPRINT);
     }
     s32 delay = 200;
@@ -3527,7 +3527,7 @@ void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) {
             veh->GetPassenger(i)->m_objective != OBJECTIVE_LEAVE_CAR &&
             veh->GetPassenger(i)->CharCreatedBy != CPed::MISSION_CHAR) {
             veh->GetPassenger(i)->bFleeAfterExitingCar = true;
-            FUN_003bb670(veh->GetPassenger(i), OBJECTIVE_LEAVE_CAR, veh);
+            SetPedObjective(veh->GetPassenger(i), OBJECTIVE_LEAVE_CAR, veh);
             veh->GetPassenger(i)->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + delay;
             delay += 200;
             FUN_00174a90(veh->GetPassenger(i), SOUND_PED_FLEE_SPRINT);
@@ -3568,7 +3568,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
         if (!IsDoorFullyOpenVirtual(door)) {
             if (!CanPedOpenLocks(ped)) {
                 if (D_0048f048 == 0) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 s32 anim = (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) ? 0x44 : 0x58;
                 FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 0, anim));
@@ -3582,7 +3582,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                             if (ped->m_objective == 0x12 && m_pDriver != NULL &&
                                 !m_bLowVehicle && m_pDriver->m_nPedState == CPed::PED_DRIVING) {
                                 if (D_0048f048 == 0) {
-                                    FUN_0046fe00();
+                                    CAnimManager_Alloc();
                                 }
                                 FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 0, 0x3f));
                                 FUN_0018ece8(FUN_00219438(ped), (void*)&FUN_002fd838, ped);
@@ -3607,43 +3607,43 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                                 (IsOpenTopCarVirtual() && FUN_003ea5d0(this) == 0 &&
                                  m_pDriver == NULL && ped->m_objective == 0x12)) {
                                 if (D_0048f048 == 0) {
-                                    FUN_0046fe00();
+                                    CAnimManager_Alloc();
                                 }
                                 FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 0, 0x4d));
                                 FUN_0018ece8(FUN_00219438(ped), (void*)&FUN_002fd838, ped);
                                 return;
                             }
                             if (D_0048f048 == 0) {
-                                FUN_0046fe00();
+                                CAnimManager_Alloc();
                             }
                             FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 0, 0x43));
                         } else {
                             if (D_0048f048 == 0) {
-                                FUN_0046fe00();
+                                CAnimManager_Alloc();
                             }
                             FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 2, 0xb6));
                         }
                     } else {
                         if (D_0048f048 == 0) {
-                            FUN_0046fe00();
+                            CAnimManager_Alloc();
                         }
                         FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 1, 0xae));
                     }
                 } else if (bIsNotVan || bIsRearOrRightDoor) {
                     if (!m_bIsBus) {
                         if (D_0048f048 == 0) {
-                            FUN_0046fe00();
+                            CAnimManager_Alloc();
                         }
                         FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 0, 0x57));
                     } else {
                         if (D_0048f048 == 0) {
-                            FUN_0046fe00();
+                            CAnimManager_Alloc();
                         }
                         FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 2, 0xb7));
                     }
                 } else {
                     if (D_0048f048 == 0) {
-                        FUN_0046fe00();
+                        CAnimManager_Alloc();
                     }
                     FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, 1, 0xb2));
                 }
@@ -3665,7 +3665,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
         return;
     }
     if (D_0048f048 == 0) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
 
     s32 group = 0;
@@ -3722,7 +3722,7 @@ void CVehicle::PlayPedDoorCloseAnim(CPed* ped) {
     const s32 doorComp = ped->m_vehDoor;
     const bool bVanRearDoor = m_bIsVan && (doorComp == CAR_DOOR_LR || doorComp == CAR_DOOR_RR);
     if (D_0048f048 == 0) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
 
     s32 group = 0;
@@ -3772,7 +3772,7 @@ void CVehicle::PlayPedDoorCloseAnim(CPed* ped) {
             occupant = GetPassenger(1);
         }
         if (doorComp == CAR_DOOR_RF && occupant != NULL && !m_bIsBus) {
-            FUN_003bb670(occupant, 0x10, this);
+            SetPedObjective(occupant, 0x10, this);
         }
     }
     FUN_0018ece8(FUN_00219438(ped), (void*)&FUN_002fd838, ped);
@@ -3815,7 +3815,7 @@ void CVehicle::PlayPedDoorOpenAnim(CPed* ped) {
         anim = bLeftDoor ? 0x4e : 0x4f;
     }
     if (D_0048f048 == 0) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     FUN_00219418(ped, FUN_00224fd0(D_0048f048, ped->m_pRwObject, group, anim));
     FUN_0018ece8(FUN_00219438(ped), (void*)&FUN_002fd838, ped);
@@ -3855,7 +3855,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                 if ((ped->m_nPedFlags2 & 0x0000000800000000ULL) == 0) {
                     s32 objective = (m_pDriver == ped) ? OBJECTIVE_ENTER_CAR_AS_DRIVER
                                                        : OBJECTIVE_ENTER_CAR_AS_PASSENGER;
-                    FUN_003bb670(ped, objective, this);
+                    SetPedObjective(ped, objective, this);
                 } else {
                     FUN_003bb4e0(ped, 0);
                 }
@@ -3867,7 +3867,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                     ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE &&
                     FindPlayerPed()->m_carInObjective == ped->m_pMyVehicle &&
                     FUN_00255da8() == 0) {
-                    FUN_003bb670(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+                    SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
                     goto after_objective;
                 }
                 if (ped->m_pedStats->m_fear < ped->m_pedStats->m_temper) {
@@ -3876,7 +3876,7 @@ CPed* CVehicle::RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGet
                         FUN_00255da8() != 0) {
                         goto after_objective;
                     }
-                    FUN_003bb670(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+                    SetPedObjective(ped, OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
                     goto after_objective;
                 }
             }
@@ -3900,7 +3900,7 @@ after_objective:
 
     ped->SetPedState(1);
     if (D_0048f048 == 0) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     FUN_00225148(100.0f, D_0048f048, ped->m_pRwObject, ped->m_animGroup, 6);
     ped->m_vehDoor = CAR_DOOR_LF;
@@ -3908,7 +3908,7 @@ after_objective:
     ped->SetMoveState(1);
 
     if (GetUp().z < 0.0f) {
-        ped->SetHeading(FUN_00369178(GetForward().Heading() + 3.1415927f));
+        ped->SetHeading(NormaliseAngle(GetForward().Heading() + 3.1415927f));
     } else {
         ped->SetHeading(GetForward().Heading());
     }
@@ -4053,7 +4053,7 @@ after_objective:
         ped->m_bIsInWater = true;
         ped->m_bTouchingWater = true;
         if (D_0048f048 == 0) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         FUN_00225148(4.0f, D_0048f048, ped->m_pRwObject, 0, 0x8b);
     } else if (weaponType != 0) {
@@ -4148,7 +4148,7 @@ void CVehicle::GetBikeDoorPosition(CVectorPad& out, const CVectorPad& doorOffset
         out.z = doorPos.z + doorOffset.z;
 
         f32 ang = ((-m_matrix.up.x != 0.0f) || (m_matrix.up.y != 0.0f))
-            ? FUN_0044a648(-m_matrix.up.x, m_matrix.up.y) : 0.0f;
+            ? CVectorAtan2(-m_matrix.up.x, m_matrix.up.y) : 0.0f;
 
         CVehicleMatrixAttached mat;
         mat.SetRotateZ(ang);
@@ -4193,9 +4193,9 @@ void CVehicle::SetRotorMatrix(f32 p1, f32 p2, RwFrame* frame, const CVectorPad* 
     CVectorPad savedPos = mat.GetPosition();
 
     f32 a1 = (((p1 + p2) * 0.5f - dir->z == 0.0f) && (savedPos.y - dir->y == 0.0f))
-        ? 0.0f : FUN_0044a648((p1 + p2) * 0.5f - dir->z, savedPos.y - dir->y);
+        ? 0.0f : CVectorAtan2((p1 + p2) * 0.5f - dir->z, savedPos.y - dir->y);
     a1 = -a1;
-    f32 a2 = ((p1 - p2 != 0.0f) || (dir->x != 0.0f)) ? FUN_0044a648(p1 - p2, dir->x) : 0.0f;
+    f32 a2 = ((p1 - p2 != 0.0f) || (dir->x != 0.0f)) ? CVectorAtan2(p1 - p2, dir->x) : 0.0f;
     if (flip != 0) {
         a1 += 3.1415927f;
     }

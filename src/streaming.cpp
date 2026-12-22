@@ -42,9 +42,9 @@ extern "C" {
     void FUN_00471458(void);
     void FUN_004714a0(void);
     void FUN_00472cf8(void);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void FUN_0023c820(void* obj);
-    void FUN_0024a150(void* vec);
+    void FindPlayerCoors(void* vec) __asm__("FUN_0024a150");
     void FUN_0010d138(void* vec, s32 arg);
     void FUN_0010d100(void* vec);
     void FUN_002f4ca8(void);
@@ -528,7 +528,7 @@ void CStreaming_UpdateRequests(CStreaming* self) {
         D_004CD5AC == 0 &&
         D_00489F7C == 0) {
         FUN_003c90e8(self);
-        FUN_0024a150(pos);
+        FindPlayerCoors(pos);
         FUN_003c95d0(self, pos);
     }
 }
@@ -555,7 +555,7 @@ void FUN_003c6eb8(CStreaming* self) {
             D_004CD5AC == 0 &&
             D_00489F7C == 0) {
             FUN_003c90e8(self);
-            FUN_0024a150(buf);
+            FindPlayerCoors(buf);
             FUN_003c95d0(self, buf);
         }
     }
@@ -570,11 +570,11 @@ void CStreaming_UpdateStreamingPos(CStreaming* self) {
         return;
     }
     if (gPlayers[1] != NULL) {
-        FUN_0024a150(pos);
+        FindPlayerCoors(pos);
         FUN_0010d100(pos);
         FUN_0010d138(gPlayers[1] + 0x30, 0);
     } else {
-        FUN_0024a150(pos);
+        FindPlayerCoors(pos);
         FUN_0010d138(pos, 0);
     }
 }
@@ -586,11 +586,11 @@ void FUN_003c6fb0(CStreaming* self) {
     }
     if (*(s32*)((u8*)gGameState + 0x20) == 0) {
         if (gPlayers[1] != NULL) {
-            FUN_0024a150(buf);
+            FindPlayerCoors(buf);
             FUN_0010d100(buf);
             FUN_0010d138(gPlayers[1] + 0x30, 0);
         } else {
-            FUN_0024a150(buf);
+            FindPlayerCoors(buf);
             FUN_0010d138(buf, 0);
         }
     }
@@ -799,7 +799,7 @@ s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 a
 
     if (animGroup != -1) {
         if (gAnimManager == NULL) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         CAnimBlock* block = gAnimManager->GetAnimBlock(animGroup);
         if (block->m_bLoaded == 0) {
@@ -810,7 +810,7 @@ s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 a
     FUN_003a5b98(txd);
     if (animGroup != -1) {
         if (gAnimManager == NULL) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         FUN_00225888(gAnimManager, animGroup);
     }
@@ -819,7 +819,7 @@ s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 a
     FUN_003a5da8(txd);
     if (animGroup != -1) {
         if (gAnimManager == NULL) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         FUN_00225910(gAnimManager, animGroup);
     }

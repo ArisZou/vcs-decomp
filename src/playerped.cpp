@@ -45,7 +45,7 @@ extern "C" {
     void FUN_003aa608(void* wanted);
     void FUN_0023ad28(void* ped, void* target);
     void FUN_00219340(void* ped, s32 state);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224e48(void* animMgr, void* name);
     void* FUN_0023a860(void* ped);
     void FUN_002d66c8(void* ped);
@@ -96,7 +96,7 @@ extern "C" {
     void* FUN_00230328(void);
     void FUN_003aa760(void* wanted);
     void FUN_0036d5e8(void* ped);
-    u8* FUN_00407120(s32 weaponType);
+    u8* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     s32 FUN_00476098(void* info, u32 flag);
     void* FUN_002159a8(void* ped, void* clump, s32 animId);
     s32 FUN_00286148(void* pad);
@@ -134,8 +134,8 @@ extern "C" {
     void FUN_00237048(void* ped, void* pad);
     void FUN_002ce018(void* weap, s32 a, void* ped);
     void FUN_00237818(void* ped);
-    f32 FUN_0044a648(f32 y, f32 x);
-    f32 FUN_00369178(f32 angle);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
+    f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     void FUN_001f0cb0(f32 angle, void* ped, s32 a, s32 b, s32 c);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void FUN_00203a70(void* ped, s32 time);
@@ -286,12 +286,12 @@ extern "C" {
     s32 FUN_00268e98(f32 r, CPathFind* pathFind, const CVectorPad* pos, s32 a, s32 max, CPathNode** outArr, s32 b, s32 c, s32 d);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_00238eb8(f32 dist, void* ped, f32* outPos, u8 idx);
-    s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+    s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 FUN_00255da8(void);
     s32 FUN_002b4590(u16 modelId);
     s32 FUN_002b4598(u16 modelId);
     s32 FUN_003ea040(void* veh);
-    void FUN_003bb670(void* ped, s32 eventId, void* src);
+    void SetPedObjective(void* ped, s32 eventId, void* src) __asm__("FUN_003bb670");
     void FUN_00174a90(void* ped, s32 soundId);
     extern u8* ms_pObjectPool __asm__("D_00487AA4");
     extern u8 D_00486F90[];
@@ -301,7 +301,7 @@ extern "C" {
     u8 FUN_00239440(void* ped);
     void FUN_00219418(void* ped, s32 unk);
     void FUN_00178770(void* clump, s32 unk);
-    void* FUN_003f3968(void* veh, s32 seat);
+    void* CVehicle_GetPassenger(void* veh, s32 seat) __asm__("FUN_003f3968");
     void FUN_002161f8(void);
     void FUN_001d8e20(void* ped, void* outPos, s32 boneId);
     void FUN_00201300(void* ped);
@@ -394,7 +394,7 @@ CPlayerPed* CPlayerPed::Construct(s32 modelIndex) {
     m_nAttackDirToCheck = 0;
     m_nFieldCE0 = 0;
     if (gAnimManager == NULL) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     D_00486F70 = FUN_00224e48(gAnimManager, D_004AD778);
     m_vecAimPos.x = 0.0f;
@@ -801,7 +801,7 @@ void CPlayerPed::ProcessControl(void) {
     FUN_0036d5e8(this);
 
     if (GetWeapon()->m_eWeaponType == 0x23) {
-        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0x23));
+        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x23));
         s32 animId = FUN_00476098(weaponInfo, 0x200000) ? 0x37 : 0xD6;
         CAnimBlendAssociation* animAssoc = static_cast<CAnimBlendAssociation*>(
             FUN_002159a8(this, m_pRwObject, animId));
@@ -1156,8 +1156,8 @@ after_fire:
             m_lookTimer = 0;
             f32 ang = (-cam->Front.x == 0.0f && cam->Front.y == 0.0f)
                 ? 0.0f
-                : FUN_0044a648(-cam->Front.x, cam->Front.y);
-            f32 targetRot = FUN_00369178(ang);
+                : CVectorAtan2(-cam->Front.x, cam->Front.y);
+            f32 targetRot = NormaliseAngle(ang);
             s32 state = m_nPedState;
             f32 diff = targetRot - m_fRotationCur;
             if (diff < 0.0f) diff = -diff;
@@ -1165,8 +1165,8 @@ after_fire:
                 FUN_001f0e48(this);
             } else if (diff > 0.5235988f && diff < 5.759587f) {
                 if (diff > 2.617994f && diff < 3.6651917f) {
-                    f32 r1 = FUN_00369178(m_fRotationCur - 2.617994f);
-                    f32 r2 = FUN_00369178(m_fRotationCur + 2.617994f);
+                    f32 r1 = NormaliseAngle(m_fRotationCur - 2.617994f);
+                    f32 r2 = NormaliseAngle(m_fRotationCur + 2.617994f);
                     f32 aim = m_fLookDirection;
                     f32 d1 = r1 - aim;
                     if (d1 < 0.0f) d1 = -d1;
@@ -1231,7 +1231,7 @@ void CPlayerPed::ReApplyMoveAnims(void) {
             FUN_002159a8(this, m_pRwObject, anims[i]));
         if (curMoveAssoc != NULL && (m_animGroup != 0 || anims[i] != 0x2C)) {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             CAnimBlendAssociation* defAssoc = static_cast<CAnimBlendAssociation*>(
                 FUN_00224f98(gAnimManager, m_animGroup, anims[i]));
@@ -1630,7 +1630,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00232b28);
 f32 CPlayerPed::DoWeaponSmoothSpray(void) {
     if (m_nPedState == 0x10 && m_pPointGunAt == NULL) {
         s32 weaponType = GetWeapon()->m_eWeaponType;
-        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weaponType));
+        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weaponType));
         switch (weaponType) {
         case 3:
         case 4:
@@ -1708,8 +1708,8 @@ void CPlayerPed::PlayerControlZelda(CPad* pad) {
             m_nPedFlags &= ~0x4000000000000ULL;
             return;
         }
-        f32 padHeading = FUN_0044a648(-leftRight, -upDown);
-        f32 neededTurn = FUN_00369178(padHeading - camOrientation);
+        f32 padHeading = CVectorAtan2(-leftRight, -upDown);
+        f32 neededTurn = NormaliseAngle(padHeading - camOrientation);
         if (smoothSprayRate > 0.0f) {
             m_fRotationDest = m_fRotationCur - leftRight * smoothSprayRate * 0.0078125f * CTimer::ms_fTimeStep;
         } else {
@@ -1735,8 +1735,8 @@ void CPlayerPed::PlayerControlZelda(CPad* pad) {
                    m_fDistanceTravelled < CTimer::ms_fTimeStep * 0.02f) {
             CVectorPad& speed = m_vecFrictionMoveSpeed;
             if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.010000001f) {
-                f32 s = FUN_0044a2d0(m_fRotationCur * 0.9999956f);
-                f32 c = FUN_0044a0e0(m_fRotationCur * 0.9999956f);
+                f32 s = GameSin(m_fRotationCur * 0.9999956f);
+                f32 c = GameCos(m_fRotationCur * 0.9999956f);
                 ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
             }
         }
@@ -1784,7 +1784,7 @@ void CPlayerPed::ProcessJumpOrEvade(CPad* pad) {
     if (bIsInTheAir) {
         return;
     }
-    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(GetWeapon()->m_eWeaponType));
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
     if (weaponInfo->IsFlagSet(0x200) && !m_bIsInWater) {
         return;
     }
@@ -1833,7 +1833,7 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
         anims[i][1] = D_004AD940[i * 2 + 1];
     }
     if (gAnimManager == NULL) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     CAnimBlock* animBlock = gAnimManager->GetAnimBlock(D_00486F70);
     s32 idleTime = FUN_002838e8(pad);
@@ -1848,7 +1848,7 @@ void CPlayerPed::PlayIdleAnimations(CPad* pad) {
         CAnimBlendAssociation* assoc = FUN_001566e0(m_pRwObject);
         while (assoc != NULL) {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             u32 hierarchyAddr = reinterpret_cast<u32>(assoc->m_pHierarchy);
             u32 baseAddr = reinterpret_cast<u32>(gAnimManager->m_pData->m_pAnimations);
@@ -1923,7 +1923,7 @@ void CPlayerPed::PlayerControlFighter(CPad* pad) {
     u32 pedType = (u32)hostInfo->GetAnimGroupId();
     if (pedType == D_00481960[0x1C]) {
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-            FUN_00407120(GetWeapon()->m_eWeaponType));
+            GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
         if ((!weaponInfo->IsFlagSet(0x200) || m_bIsInWater) && FUN_00286050(pad) != 0) {
             if (m_bPadCC9 != 0 && m_nPlayerFlagsC74 != 0) {
                 FUN_00209cd0(this, m_nPlayerFlagsC74, 1);
@@ -1952,7 +1952,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00233728);
 #ifdef NON_MATCHING
 void CPlayerPed::CheckPlayerJump(CPad* pad) {
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-        FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
+        GetWeaponInfoForType(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
     if (!weaponInfo->IsFlagSet(0x200) && FUN_00286580(pad) != 0) {
         CPhysical* surface = static_cast<CPhysical*>(m_pCurrentPhysSurface);
         if (surface != NULL &&
@@ -1967,7 +1967,7 @@ void CPlayerPed::CheckPlayerJump(CPad* pad) {
 #else
 extern "C" void FUN_00233920(void* ped, void* pad) {
     u8* p = (u8*)ped;
-    u32* wInfo = (u32*)FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
+    u32* wInfo = (u32*)GetWeaponInfoForType(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
     if (!(*wInfo & 0x200) && FUN_00286580(pad) != 0) {
         u8* ground = *(u8**)(p + 0x514);
         if (ground != NULL && (*(u64*)(ground + 0xE8) & 0xC00000000ULL) == 0x400000000ULL) {
@@ -1988,7 +1988,7 @@ void CPlayerPed::PlayerControl1stPersonRunAround(CPad* pad) {
     f32 sy = (f32)FUN_002857e8(pad);
     f32 moveSpeed = CVectorSqrt(sx * sx + sy * sy) * 0.016666668f;
     if (moveSpeed > 0.0f) {
-        m_fRotationDest = FUN_00369178(-camOrientation);
+        m_fRotationDest = NormaliseAngle(-camOrientation);
         f32 maxAcc = ms_fTimeStep * 0.07f;
         if (maxAcc < moveSpeed - m_fMoveSpeed) {
             m_fMoveSpeed += maxAcc;
@@ -2009,8 +2009,8 @@ void CPlayerPed::PlayerControl1stPersonRunAround(CPad* pad) {
                    m_fDistanceTravelled < ms_fTimeStep * 0.02f) {
             CVectorPad& speed = m_vecFrictionMoveSpeed;
             if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.010000001f) {
-                f32 s = FUN_0044a2d0(m_fRotationCur * 0.9999956f);
-                f32 c = FUN_0044a0e0(m_fRotationCur * 0.9999956f);
+                f32 s = GameSin(m_fRotationCur * 0.9999956f);
+                f32 c = GameCos(m_fRotationCur * 0.9999956f);
                 ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
             }
         }
@@ -2137,7 +2137,7 @@ void CPlayerPed::PlayerControlM16(CPad* pad) {
         }
         FUN_002fa808(DMAudio, 0x3B, 0);
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-            FUN_00407120(weapon->m_eWeaponType));
+            GetWeaponInfoForType(weapon->m_eWeaponType));
         weapon->m_nTimer = m_snTimeInMilliseconds + weaponInfo->m_nFiringRate;
     } else if (weapon->m_nTimer < now &&
                now - (u32)FloatToInt(ms_fTimeStep * 20.0f) < weapon->m_nTimer &&
@@ -2279,7 +2279,7 @@ void CPlayerPed::UpdateFreeAimDummy(CPad* pad) {
             cx = 1.0f;
         }
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-            FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
+            GetWeaponInfoForType(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
         f32 range = weaponInfo->m_fRange;
         f32 rz = range * cz;
         CMatrix rotMat;
@@ -2351,7 +2351,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002343e0);
 #ifdef NON_MATCHING
 bool CPlayerPed::DoesPlayerWantNewWeapon(s32 weaponType, bool onlyIfSlotIsEmpty) {
     FUN_00230328();
-    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weaponType));
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weaponType));
     s32 slot = weaponInfo->m_nWeaponSlot;
     s32 slotWeapon = m_Weapons[slot].m_eWeaponType;
     if (slotWeapon == weaponType) {
@@ -2525,7 +2525,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
 
     bool bInitialInWater = m_bIsInWater;
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-        FUN_00407120(GetWeapon()->m_eWeaponType));
+        GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
     if (m_bHasWeaponLockOn &&
         (m_pPointGunAt == NULL || bInitialInWater) &&
         !m_bForceFreeAim) {
@@ -2892,7 +2892,7 @@ after_lockon_logic:
             CPedAnimGroupInfo* animGroupInfo =
                 reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(D_00481960 + 8)) + pedType;
             if (!((animGroupInfo->m_nFlags >> 0xD) & 1) && FUN_0023ad18(this) != 0) {
-                m_fRotationDest = (-dx != 0.0f || dy != 0.0f) ? FUN_0044a648(-dx, dy) : 0.0f;
+                m_fRotationDest = (-dx != 0.0f || dy != 0.0f) ? CVectorAtan2(-dx, dy) : 0.0f;
             }
         }
     }
@@ -2995,7 +2995,7 @@ void CPlayerPed::ProcessWeaponSwitch(CPad* pad) {
 spent_ammo_check:
     {
         CWeaponInfo* activeInfo =
-            reinterpret_cast<CWeaponInfo*>(FUN_00407120(GetWeapon()->m_eWeaponType));
+            reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
         if (activeInfo->m_eWeaponFire == 0) {
             CWeapon* activeWeapon = GetWeapon();
             if (activeWeapon->m_eWeaponType != 0x24 || activeWeapon->m_nAmmoTotal < 1) {
@@ -3143,16 +3143,16 @@ void CPlayerPed::MakeChangesForNewWeapon(s32 weaponType) {
     CWeapon* activeWeapon = GetWeapon();
     s32 ammo = activeWeapon->m_nAmmoTotal;
     CWeaponInfo* activeInfo =
-        reinterpret_cast<CWeaponInfo*>(FUN_00407120(activeWeapon->m_eWeaponType));
+        reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(activeWeapon->m_eWeaponType));
     if (ammo >= activeInfo->m_nAmountofAmmunition) {
         ammo = activeInfo->m_nAmountofAmmunition;
     }
     activeWeapon->m_nAmmoInClip = ammo;
-    activeInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(GetWeapon()->m_eWeaponType));
+    activeInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
     if (!activeInfo->IsFlagSet(0x40)) {
         ClearWeaponTarget(0);
     }
-    s32 animId = FUN_00476098(FUN_00407120(0x1E), 0x200000) ? 0x37 : 0xD6;
+    s32 animId = FUN_00476098(GetWeaponInfoForType(0x1E), 0x200000) ? 0x37 : 0xD6;
     CAnimBlendAssociation* assoc =
         static_cast<CAnimBlendAssociation*>(FUN_002159a8(this, m_pRwObject, animId));
     if (assoc != NULL) {
@@ -3171,7 +3171,7 @@ void CPlayerPed::ProcessAnimGroups() {
     CPad* pad = static_cast<CPad*>(FUN_002852a8(0));
     s32 x = FUN_00285700(pad);
     s32 y = FUN_00285858(static_cast<CPad*>(FUN_002852a8(0)));
-    FUN_0044a648((f32)(-x), -(f32)y);
+    CVectorAtan2((f32)(-x), -(f32)y);
     CWeapon* activeWeapon = GetWeapon();
     s32 weaponType = activeWeapon->m_eWeaponType;
     if (weaponType == 0x20) {
@@ -3676,7 +3676,7 @@ void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
                 DotProduct(nearPed->m_matrix.up, m_matrix.up) < -0.707f &&
                 distToMe.MagnitudeSqr() < 9.0f &&
                 nearPed->m_objective == 0) {
-                FUN_003bb670(nearPed, 0x33, this);
+                SetPedObjective(nearPed, 0x33, this);
                 nearPed->m_objectiveTimer = CTimer::m_snTimeInMilliseconds + 10000;
                 FUN_00174a90(nearPed, 0x93);
             }
@@ -3690,7 +3690,7 @@ void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
                     ((IsRoomForPedToLeaveCarFn)((void**)veh->m_vtable)[0xB4 / 4])(
                         veh, CAR_DOOR_LF, NULL) &&
                     nearPed->m_objective == 0) {
-                    FUN_003bb670(nearPed, 0x1F, veh);
+                    SetPedObjective(nearPed, 0x1F, veh);
                 }
             }
         }
@@ -3842,7 +3842,7 @@ void CPlayerPed::StartFreeAim() {
         } else {
             dx = 1.0f;
         }
-        f32 dir = FUN_0044a648(-dx, dy);
+        f32 dir = CVectorAtan2(-dx, dy);
         m_fRotationDest = dir;
         m_fRotationCur = dir;
     }
@@ -3883,7 +3883,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002394d8);
 #ifdef NON_MATCHING
 CVectorPad* CPlayerPed::CalculateFreeAimTarget(CVectorPad* out) {
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-        FUN_00407120(GetWeapon()->m_eWeaponType));
+        GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
     CVehicle* veh = m_pMyVehicle;
     if (!(m_bFreeAimActive && veh != NULL && IsPedInVehicle() != 0)) {
         if (m_nPedState != 0x33) {
@@ -3943,7 +3943,7 @@ CVectorPad* CPlayerPed::CalculateFreeAimTarget(CVectorPad* out) {
                          invPedMat.at.z * target->m_matrix.pos.z +
                          invPedMat.pos.z;
 
-            if (dot >= FUN_0044a0e0(1.9198622f)) {
+            if (dot >= GameCos(1.9198622f)) {
                 CVectorPad local(localX, localY, localZ);
                 local.Normalise();
                 local *= 15.0f;
@@ -3956,8 +3956,8 @@ CVectorPad* CPlayerPed::CalculateFreeAimTarget(CVectorPad* out) {
             } else {
                 f32 angleDeg = (localX < 0.0f) ? 105.0f : -105.0f;
                 f32 angleRad = angleDeg * 0.017453294f;
-                f32 c = FUN_0044a0e0(angleRad);
-                f32 s = FUN_0044a2d0(angleRad);
+                f32 c = GameCos(angleRad);
+                f32 s = GameSin(angleRad);
                 f32 ux = m_matrix.up.x * 15.0f;
                 f32 uy = m_matrix.up.y * 15.0f;
                 out->x = c * ux - s * uy + m_matrix.pos.x;
@@ -4044,7 +4044,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a320);
 #ifdef NON_MATCHING
 void CPlayerPed::RotatePlayerToTrackTarget(void) {
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-        FUN_00407120(GetWeapon()->m_eWeaponType));
+        GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
     if (weaponInfo->IsFlagSet(0x80000000U) || m_nPedState == 0x11) {
         return;
     }
@@ -4053,9 +4053,9 @@ void CPlayerPed::RotatePlayerToTrackTarget(void) {
     }
 
     CEntity* target = m_pPointGunAt;
-    f32 angleToFace = FUN_0044a648(m_matrix.pos.x - target->m_matrix.pos.x,
+    f32 angleToFace = CVectorAtan2(m_matrix.pos.x - target->m_matrix.pos.x,
                                    target->m_matrix.pos.y - m_matrix.pos.y);
-    f32 angleDiff = FUN_00369178(m_fRotationCur - angleToFace);
+    f32 angleDiff = NormaliseAngle(m_fRotationCur - angleToFace);
     const f32 kMaxAngle = 0.43633235f; // 25 degrees
     if (angleDiff < -kMaxAngle) {
         angleDiff += kMaxAngle;
@@ -4074,7 +4074,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a420);
 #ifdef NON_MATCHING
 bool CPlayerPed::MovementDisabledBecauseOfTargeting(void) {
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-        FUN_00407120(GetWeapon()->m_eWeaponType));
+        GetWeaponInfoForType(GetWeapon()->m_eWeaponType));
     if (!weaponInfo->IsFlagSet(0x80000000U) && m_pPointGunAt != NULL) {
         return true;
     }
@@ -4087,20 +4087,20 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a538);
 #ifdef NON_MATCHING
 bool CPlayerPed::CanIKReachThisTarget(const CVector& target, CWeapon* weapon, bool zRotImportant) {
     if (zRotImportant) {
-        f32 angleToFace = FUN_0044a648(m_matrix.pos.x - target.x, target.y - m_matrix.pos.y);
-        f32 angleDiff = FUN_00369178(angleToFace - m_fRotationCur);
+        f32 angleToFace = CVectorAtan2(m_matrix.pos.x - target.x, target.y - m_matrix.pos.y);
+        f32 angleDiff = NormaliseAngle(angleToFace - m_fRotationCur);
         if (angleDiff < 0.0f) {
             angleDiff = -angleDiff;
         }
         CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-            FUN_00407120(weapon->m_eWeaponType));
+            GetWeaponInfoForType(weapon->m_eWeaponType));
         if (!weaponInfo->IsFlagSet(0x80000000U) && angleDiff > 1.5707964f) {
             return false;
         }
     }
 
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-        FUN_00407120(weapon->m_eWeaponType));
+        GetWeaponInfoForType(weapon->m_eWeaponType));
     if (weaponInfo->IsFlagSet(0x80000000U)) {
         return true;
     }
@@ -4156,7 +4156,7 @@ bool CPlayerPed::DoesTargetHaveToBeBroken(const CVector& target, CWeapon* weapon
     f32 dy = target.y - m_matrix.pos.y;
     f32 dz = target.z - m_matrix.pos.z;
     CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
-        FUN_00407120(weaponUsed->m_eWeaponType));
+        GetWeaponInfoForType(weaponUsed->m_eWeaponType));
     return CVectorSqrt(dx * dx + dy * dy + dz * dz) > weaponInfo->m_fRange;
 }
 #else

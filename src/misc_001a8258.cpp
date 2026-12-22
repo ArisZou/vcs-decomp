@@ -9,7 +9,7 @@
 
 extern "C" {
     void  FUN_00410648(void);
-    void* FUN_00471400(void);
+    void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     s32   FUN_003b62d8(void* p);
     s32   FUN_0018cb18(void);
     void  FUN_002fa8c8(void* self);
@@ -47,7 +47,7 @@ void FUN_001a97e8(void) {
 }
 
 void FUN_001a9808(void) {
-    void* v = FUN_00471400();
+    void* v = CMenuManager_GetInstance();
     if (FUN_003b62d8(v) == 1 && FUN_0018cb18() != 0) {
         FUN_002fa8c8((void*)DMAudio);
     }

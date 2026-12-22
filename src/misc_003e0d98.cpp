@@ -69,7 +69,7 @@ extern "C" {
     void FUN_003e1028(u32 index, u32 first, u32 second);
     void FUN_003e1098(int*);
     s32 FUN_003e1358(void*, s32);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224fd0(s32, s32, s32, s32);
     s32 FUN_00225148(s32, s32, s32, s32, f32);
     void FUN_00219418(void*, s32);
@@ -241,7 +241,7 @@ void FUN_003e11f8(Unk003e1048* self, s32 param2) {
     s32 idx = FUN_003e1358(self, param2);
     s32 animId = UNK003E0D98_TABLE[idx].m_a[self->m_nOffset];
     if (gAnimManager == 0) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     s32 mgr = gAnimManager;
     u8* ped = self->m_pPed;
@@ -254,7 +254,7 @@ void FUN_003e12a0(Unk003e1048* self, s32 param2, f32 param3) {
     s32 idx = FUN_003e1358(self, param2);
     s32 animId = UNK003E0D98_TABLE[idx].m_a[self->m_nOffset];
     if (gAnimManager == 0) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     s32 mgr = gAnimManager;
     u8* ped = self->m_pPed;

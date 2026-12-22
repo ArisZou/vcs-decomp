@@ -32,7 +32,7 @@ void FUN_0046fcf0(void*);
 void FUN_00470f88(void*);
 void FUN_00471070(void*, void*, void*);
 void FUN_004710f8(void*, void*);
-u8* FUN_00471400(void);
+u8* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 f32 FUN_00471e20(u16);
 void FUN_00473238(f32, f32, f32, f32, void*);
 
@@ -88,7 +88,7 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        u8* net = FUN_00471400();
+        u8* net = CMenuManager_GetInstance();
         void* text = Text_Get(gTextObject, D_00489F38[*(s32*)(net + 0x78)]);
         FUN_003f3d88(text, self->m_x, self->m_y, col, rect, 1);
     } else {

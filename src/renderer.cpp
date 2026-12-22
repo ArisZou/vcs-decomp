@@ -98,7 +98,7 @@ extern "C" {
     u32 FUN_00370ba0(void);
     void* FUN_00265880(void);
     void FUN_002f39d8(u32 a, s32 b, u32 c, u32 d, s32 e, s32 f, u32 g, u32 h, s32 i, s32 j, s32 k);
-    f32 FUN_0044a648(f32 y, f32 x);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     void FUN_00317fb8(void* a, void* b, s32 c, s32 d);
     void FUN_00317c90(void* a, s32 b, u64 c);
     void FUN_002f71a0(s32 a, s32 b, u32 c, s32 d, u32 e, s32 f);
@@ -118,7 +118,7 @@ extern "C" {
     s32 FUN_003c34d0(CEntity* ent);
     void FUN_0036daa8(RwObject* obj);
     void FUN_0036ed70(void);
-    CEntity* FUN_003f3968(CEntity* ent, s32 idx);
+    CEntity* CVehicle_GetPassenger(CEntity* ent, s32 idx) __asm__("FUN_003f3968");
     void FUN_0023e498(void);
     void FUN_0036eed0(void);
     void FUN_001a6310(void);
@@ -450,7 +450,7 @@ void FUN_0035c9e0(void) {
 
     f32 angle = 0.0f;
     if (-D_006F44E0 != 0.0f || D_006F44E4 != 0.0f) {
-        angle = FUN_0044a648(-D_006F44E0, D_006F44E4);
+        angle = CVectorAtan2(-D_006F44E0, D_006F44E4);
     }
 
     f32 xOff1 = D_004887FC * 128.0f;
@@ -761,7 +761,7 @@ void FUN_0035d610(CEntity* ent, s32 bAddToList) {
             (*(void (**)(CEntity*))((u8*)driver->m_vtable + 0x44))(driver);
         }
         for (s32 i = 0; i < *(u8*)((u8*)ent + 0x235); i++) {
-            CEntity* pass = FUN_003f3968(ent, i);
+            CEntity* pass = CVehicle_GetPassenger(ent, i);
             if (pass != NULL && *(s32*)((u8*)pass + 0x8C4) == 0x37) {
                 (*(void (**)(CEntity*))((u8*)pass->m_vtable + 0x44))(pass);
             }

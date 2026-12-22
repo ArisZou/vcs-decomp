@@ -273,10 +273,10 @@ void FUN_0018f3b0(f32, void*);
 void* FUN_0018f3f0(void*);
 void* FUN_0018f440(void*);
 f32 FUN_0018f448(void*);
-s32 FUN_0018fc88(void*, void*, s32, s32, s32, s32, s32, s32);
+s32 CWorld_GetIsLineOfSightClear(void*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 FUN_001908c0(void*, void*, void*, void*, s32, s32, s32, s32);
 s32 FUN_001921a0(f32, void*, void*, void*, s32, s32, s32, s32, s32);
-f32 FUN_001967f8(f32, f32, f32, s32*);
+f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
 f32 FUN_00196898(f32, f32, f32, s32*);
 void FUN_00194858(f32, const CVector*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
 s32 FUN_00197908(f32, void*, s32, s32, s32, s32, s32, s32, s32);
@@ -311,7 +311,7 @@ void FUN_003659f8(s16, u32, u32);
 void FUN_00365a20(s16, u8);
 void FUN_00365a60(s16, f32);
 void FUN_00365b18(s16, u16, u16);
-f32 FUN_00369178(f32);
+f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void CEntity_RegisterReference(CEntity*, CEntity**) __asm__("FUN_0036d480");
 void FUN_0036d4f8(CEntity*, CEntity**);
 s32 FUN_00377560(void*, s32, void*);
@@ -327,11 +327,11 @@ s32 FUN_003e9930(CVehicle*, CPed*);
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 s32 FUN_00443bc8(u32, s32);
-f32 FUN_0044a0e0(f32);
-f32 FUN_0044a2d0(f32);
-f32 FUN_0044a648(f32, f32);
+f32 GameCos(f32) __asm__("FUN_0044a0e0");
+f32 GameSin(f32) __asm__("FUN_0044a2d0");
+f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-void FUN_00470cf8(void);
+void CHud_Alloc(void) __asm__("FUN_00470cf8");
 u32* FUN_00472818(void*, void*);
 
 void FUN_00381db8(u8* param_1);
@@ -409,8 +409,8 @@ void CCamera::CalculateDerivedValues(void) {
 
     const f32 matrixPad = m_cameraMatrix.right.pad;
     f32 halfFov = D_00487484 * 0.008726389f;
-    f32 c = FUN_0044a0e0(halfFov);
-    f32 s = FUN_0044a2d0(halfFov);
+    f32 c = GameCos(halfFov);
+    f32 s = GameSin(halfFov);
     m_vecFrustumNormals[0].x = c;
     m_vecFrustumNormals[0].y = -s;
     m_vecFrustumNormals[0].z = 0.0f;
@@ -420,8 +420,8 @@ void CCamera::CalculateDerivedValues(void) {
     m_vecFrustumNormals[1].z = 0.0f;
     m_vecFrustumNormals[1].pad = matrixPad;
 
-    c = FUN_0044a0e0(halfFov * 0.7f);
-    s = FUN_0044a2d0(halfFov * 0.7f);
+    c = GameCos(halfFov * 0.7f);
+    s = GameSin(halfFov * 0.7f);
     m_vecFrustumNormals[2].x = 0.0f;
     m_vecFrustumNormals[2].y = -s;
     m_vecFrustumNormals[2].z = -c;
@@ -436,7 +436,7 @@ void CCamera::CalculateDerivedValues(void) {
     } else if (m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f) {
         Orientation = 0.0f;
     } else {
-        Orientation = FUN_0044a648(m_matrix.up.y, m_matrix.up.x);
+        Orientation = CVectorAtan2(m_matrix.up.y, m_matrix.up.x);
     }
 
     CamFrontXNorm = m_matrix.up.x;
@@ -890,7 +890,7 @@ void CCamera::SetNewPlayerWeaponMode(s16 mode) {
             CPed* player = FindPlayerPed();
             if (player == NULL || !player->m_bForceFreeAim) {
                 if (TheHud == NULL) {
-                    FUN_00470cf8();
+                    CHud_Alloc();
                 }
                 TheHud->m_nUnk2C24 = 2;
             }
@@ -927,7 +927,7 @@ void FUN_0037c488(u8* cam, s16 mode) {
             void* ped = FUN_0024a430();
             if (ped == NULL || (*(u64*)((u8*)FUN_0024a430() + 0xCC8) & 0x20000000000000ULL) == 0) {
                 if (D_0048F374 == NULL) {
-                    FUN_00470cf8();
+                    CHud_Alloc();
                 }
                 *(u32*)(D_0048F374 + 0x2C24) = 2;
             }
@@ -1033,7 +1033,7 @@ void CCamera::SetRwCamera(void* pRwCamera) {
 void CCamera::SetWideScreenOn() {
     m_WideScreenOn = 1;
     if (D_0048F374 == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f3b0(D_0048F374, 0);
 }
@@ -1041,15 +1041,15 @@ void CCamera::SetWideScreenOn() {
 void CCamera::SetWideScreenOff() {
     m_bWantsToSwitchWidescreenOff = (m_WideScreenOn == 1) ? 1 : 0;
     if (D_0048F374 == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f3b0(D_0048F374, 1);
     if (D_0048F374 == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     u8* hud = D_0048F374;
     if (D_0048F374 == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     s32 val = FUN_0031f3b8(D_0048F374);
     FUN_0031f3c0(hud, val);
@@ -1088,7 +1088,7 @@ __asm__(".balign 8\n");
 void FUN_0037c7b8(u8* cam) {
     *(u32*)(cam + 0x844) = 1;
     if (D_0048F374 == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f3b0(D_0048F374, 0);
 }
@@ -1100,15 +1100,15 @@ void FUN_0037c800(u8* cam) {
         *(u32*)(cam + 0x8BC) = 0;
     }
     if (D_0048F374 == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f3b0(D_0048F374, 1);
     if (D_0048F374 == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     u8* ptr = D_0048F374;
     if (D_0048F374 == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     s32 val = FUN_0031f3b8(D_0048F374);
     FUN_0031f3c0(ptr, val);
@@ -1908,8 +1908,8 @@ static inline void RotateSpeed2D(CVectorPad& speed, f32 angleOffset) {
         angle += 6.2831855f;
     }
     angle += angleOffset;
-    speed.x += FUN_0044a0e0(angle);
-    speed.y += FUN_0044a2d0(angle);
+    speed.x += GameCos(angle);
+    speed.y += GameSin(angle);
     Normalise2D(speed);
 }
 
@@ -2969,12 +2969,12 @@ void AdvanceObbeCamNoise(f32 t, CObbeCamNoise* noise) {
     if (noise->m_vecAngle.z > noise->m_vecMaxAngle.z) noise->m_vecAngle.z = noise->m_vecMaxAngle.z;
     else if (noise->m_vecAngle.z < -noise->m_vecMaxAngle.z) noise->m_vecAngle.z = -noise->m_vecMaxAngle.z;
 
-    f32 sx0 = FUN_0044a0e0(noise->m_vecAngle.x * t);
-    f32 cx0 = FUN_0044a2d0(noise->m_vecAngle.x * t);
-    f32 sy0 = FUN_0044a0e0(noise->m_vecAngle.y * t);
-    f32 cy0 = FUN_0044a2d0(noise->m_vecAngle.y * t);
-    f32 sz0 = FUN_0044a0e0(noise->m_vecAngle.z * t);
-    f32 cz0 = FUN_0044a2d0(noise->m_vecAngle.z * t);
+    f32 sx0 = GameCos(noise->m_vecAngle.x * t);
+    f32 cx0 = GameSin(noise->m_vecAngle.x * t);
+    f32 sy0 = GameCos(noise->m_vecAngle.y * t);
+    f32 cy0 = GameSin(noise->m_vecAngle.y * t);
+    f32 sz0 = GameCos(noise->m_vecAngle.z * t);
+    f32 cz0 = GameSin(noise->m_vecAngle.z * t);
     noise->m_matrix.right.x = sz0 * sy0 - cz0 * cx0 * cy0;
     noise->m_matrix.up.z = cx0;
     noise->m_matrix.at.z = sx0 * sy0;
@@ -3015,9 +3015,9 @@ void SetObbeCamView(f32 roll, f32 fov, f32 nearClip, f32 noiseScale, CCam* cam,
     cam->Source.y = pos->y;
     cam->Source.z = pos->z;
     cam->Source.pad = pos->pad;
-    cam->Up.x = FUN_0044a2d0(roll);
+    cam->Up.x = GameSin(roll);
     cam->Up.y = 0.0f;
-    f32 sRoll = FUN_0044a0e0(roll);
+    f32 sRoll = GameCos(roll);
     cam->Up.z = sRoll;
 
     f32 rx = cam->Front.y * sRoll;
@@ -3084,8 +3084,8 @@ void SetObbeCamView(f32 roll, f32 fov, f32 nearClip, f32 noiseScale, CCam* cam,
     cam->Source.y = pos->y;
     cam->Source.z = pos->z;
     cam->Source.pad = pos->pad;
-    cam->Up.x = FUN_0044a2d0(r2);
-    sRoll = FUN_0044a0e0(r2);
+    cam->Up.x = GameSin(r2);
+    sRoll = GameCos(r2);
     cam->Up.z = sRoll;
     cam->Up.y = 0.0f;
 
@@ -3291,7 +3291,7 @@ s32 Process_ObbeCamFixed(CCam* cam) {
 
     f32 fov = data.m_fCruiseFov;
     if (t < data.m_fIntroFovFraction && data.m_bSkipIntroFovBlend == 0) {
-        f32 c = FUN_0044a2d0((270.0f - t * (1.0f / data.m_fIntroFovFraction) * 180.0f) *
+        f32 c = GameSin((270.0f - t * (1.0f / data.m_fIntroFovFraction) * 180.0f) *
                              0.017453294f);
         fov = data.m_fInitialFov + (c + 1.0f) * (data.m_fCruiseFov - data.m_fInitialFov) * 0.5f;
     }
@@ -3308,7 +3308,7 @@ s32 Process_ObbeCamFixed(CCam* cam) {
         } else if (u >= 1.0f) {
             u = 1.0f;
         }
-        sub = (FUN_0044a2d0((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
+        sub = (GameSin((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
               data.m_fFovDistancePenalty * 0.5f;
     }
     fov -= sub;
@@ -3394,7 +3394,7 @@ s32 Process_ObbeCamFixed(CCam* cam) {
             u = 1.0f;
         }
         fov = data.m_fFovBlendStart +
-              (FUN_0044a2d0((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
+              (GameSin((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
                   (data.m_fInitialFov - data.m_fFovBlendStart) * 0.5f;
     }
 
@@ -3507,7 +3507,7 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
                     dir.y += pos.y;
                     dir.z += pos.z;
 
-                    if (D_004890A0 > 0.0f && FUN_0018fc88(&lampPos, &dir, 1, 0, 0, 0, 0, 1) != 0) {
+                    if (D_004890A0 > 0.0f && CWorld_GetIsLineOfSightClear(&lampPos, &dir, 1, 0, 0, 0, 0, 1) != 0) {
                         bestEnt = ent;
                         minDist = dist2d;
                         f32* savedPos = &D_006F4430;
@@ -3549,7 +3549,7 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
     } else if (r >= 1.0f) {
         r = 1.0f;
     }
-    f32 fov = D_004890AC + (FUN_0044a2d0((270.0f - r * 180.0f) * 0.017453294f) + 1.0f) *
+    f32 fov = D_004890AC + (GameSin((270.0f - r * 180.0f) * 0.017453294f) + 1.0f) *
                                (D_004890B0 - D_004890AC) * 0.5f;
     if (t < D_004890B4) {
         f32 u = t / D_004890B4;
@@ -3558,7 +3558,7 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
         } else if (u >= 1.0f) {
             u = 1.0f;
         }
-        fov = D_004890B8 + (FUN_0044a2d0((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
+        fov = D_004890B8 + (GameSin((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
                                (fov - D_004890B8) * 0.5f;
     }
 
@@ -3739,8 +3739,8 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
                             f32 zSpan2 = (col1d->m_boundBox.m_vecMax.z - col1d->m_boundBox.m_vecMin.z * 0.5f) - 1.0f;
                             p2.z -= zSpan2 * RandFloat01() + 1.0f;
 
-                            if (FUN_0018fc88(&p1, &p2, 1, 0, 0, 0, 0, 1) != 0 &&
-                                FUN_0018fc88(&p2, &towardsCar, 1, 0, 0, 0, 0, 1) != 0) {
+                            if (CWorld_GetIsLineOfSightClear(&p1, &p2, 1, 0, 0, 0, 0, 1) != 0 &&
+                                CWorld_GetIsLineOfSightClear(&p2, &towardsCar, 1, 0, 0, 0, 0, 1) != 0) {
                                 found = true;
                                 f32* gp1 = &D_006F4450;
                                 gp1[0] = p1.x;
@@ -3789,9 +3789,9 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
     f32 sweepPos[4];
     if (D_00489060[2] == 0) {
         f32 ang = (270.0f - t * 180.0f) * 0.017453294f;
-        prevPos.x = startPt.x + (FUN_0044a2d0(ang) + 1.0f) * (endPt.x - startPt.x) * 0.5f;
-        prevPos.y = startPt.y + (FUN_0044a2d0(ang) + 1.0f) * (endPt.y - startPt.y) * 0.5f;
-        prevPos.z = startPt.z + (FUN_0044a2d0(ang) + 1.0f) * (endPt.z - startPt.z) * 0.5f;
+        prevPos.x = startPt.x + (GameSin(ang) + 1.0f) * (endPt.x - startPt.x) * 0.5f;
+        prevPos.y = startPt.y + (GameSin(ang) + 1.0f) * (endPt.y - startPt.y) * 0.5f;
+        prevPos.z = startPt.z + (GameSin(ang) + 1.0f) * (endPt.z - startPt.z) * 0.5f;
         sweepPos[0] = prevPos.x;
         sweepPos[1] = prevPos.y;
         sweepPos[2] = prevPos.z;
@@ -3916,7 +3916,7 @@ s32 Process_ObbeFlyBy(CCam* cam) {
         } else {
             r = 0.0f;
         }
-        fov = D_004890F8 + (FUN_0044a2d0((270.0f - r * 180.0f) * 0.017453294f) + 1.0f) *
+        fov = D_004890F8 + (GameSin((270.0f - r * 180.0f) * 0.017453294f) + 1.0f) *
                                (D_004890FC - D_004890F8) * 0.5f;
         if (t < D_00489100) {
             if (D_006F4498 == 0) {
@@ -3931,7 +3931,7 @@ s32 Process_ObbeFlyBy(CCam* cam) {
             } else {
                 u = 0.0f;
             }
-            fov = D_006F4494 + (FUN_0044a2d0((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
+            fov = D_006F4494 + (GameSin((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
                                    (fov - D_006F4494) * 0.5f;
         }
     }

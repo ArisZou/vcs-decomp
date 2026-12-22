@@ -113,7 +113,7 @@ extern "C" {
     void FUN_001ffe90(void* ped, s32 wt, s32 ammo, s32 flag);
     s32 FUN_00200148(void* ped, s32 wt);
     void FUN_00200238(void* ped, s32 wt);
-    s32 FUN_0018fc88(void* p1, void* p2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 st);
+    s32 CWorld_GetIsLineOfSightClear(void* p1, void* p2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 st) __asm__("FUN_0018fc88");
     void FUN_0017f008(f32 dist, void* ent, s32 wt, void* pos, s32 b);
     CEntity* FUN_00197908(f32 r, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
     void FUN_00181170(void* ent, s32 wt, void* pos);
@@ -144,7 +144,7 @@ extern "C" {
     s32 FUN_003ea160(void* veh);
     s32 FUN_003aafb0(f32 dist, void* pos);
     void FUN_002379e0(void* ped, s32 a);
-    void FUN_003bb670(void* ped, s32 a, void* tgt);
+    void SetPedObjective(void* ped, s32 a, void* tgt) __asm__("FUN_003bb670");
     void FUN_003bb4e0(void* ped, s32 a);
     void FUN_001330d0(f32 dmg, void* obj, s32 a);
     void FUN_0021fb38(void* tgt, void* ped);
@@ -177,7 +177,7 @@ extern "C" {
     void CWeapon_MakePedsJumpAtShot(CEntity* shooter, CVectorPad* start, CVectorPad* end) __asm__("FUN_002cfea8");
     CParticle* FUN_001e9078(f32 a, s32 b, void* c, void* d, s32 e, void* f, s32 g, s32 h, s32 i);
     s32 FUN_00443bc8(u32 a, s32 b);
-    f32 FUN_0044a648(f32 y, f32 x);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 FUN_0044a0e0(f32 x);
     f32 FUN_0044a2d0(f32 x);
     f32 FUN_0044a3c0(f32 x);
@@ -203,7 +203,7 @@ extern "C" {
 
     u8* FUN_00407120(s32 weaponType);
     s32 FUN_00476098(void* info, s32 flag);
-    void FUN_0046fe00(s32 arg);
+    void CAnimManager_Alloc(s32 arg) __asm__("FUN_0046fe00");
     void FUN_00179650(void);
     void FUN_002e0fc8(void);
     void FUN_0017efa8(void);
@@ -215,7 +215,7 @@ extern "C" {
     void FUN_001ceb00(u8* mi);
     void FUN_001ceb28(u8* mi);
     void* FUN_0024a430(void);
-    s32 FUN_0020c310(void* ped);
+    s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     s32 FUN_0020c310_2(void* ped, s32 flag);
     void* FUN_003f3968(void* veh, s32 idx);
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
@@ -1207,7 +1207,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
                 if (drv != NULL && drv->CharCreatedBy != 2) {
                     CPedStats* stats = static_cast<CPedStats*>(drv->m_pedStats);
                     if (stats->m_fear < stats->m_temper) {
-                        FUN_003bb670(drv, 8, FindPlayerPed());
+                        SetPedObjective(drv, 8, FindPlayerPed());
                         drv->m_prevObjective = 8;
                         drv->m_objectiveTimer = m_snTimeInMilliseconds + 10000;
                     } else {
@@ -1764,7 +1764,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c5ab0);
 void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
     f32 angle = 0.0f;
     if (-shooter->m_matrix.up.x != 0.0f || shooter->m_matrix.up.y != 0.0f) {
-        angle = FUN_0044a648(-shooter->m_matrix.up.x, shooter->m_matrix.up.y);
+        angle = CVectorAtan2(-shooter->m_matrix.up.x, shooter->m_matrix.up.y);
     }
     f32 cosThresh = FUN_0044a0e0(0.02617994f);
     tParticleSystemData* particleSystem = &D_0070F318[82];
@@ -2074,10 +2074,10 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                     if (hitPed != NULL && modelAttr == 0x3A) {
                         s32 animId;
                         if (FUN_00178828(victim->m_pRwObject, 0x1000)) {
-                            if (gAnimManager == NULL) FUN_0046fe00(0);
+                            if (gAnimManager == NULL) CAnimManager_Alloc(0);
                             animId = 0x2A;
                         } else {
-                            if (gAnimManager == NULL) FUN_0046fe00(0);
+                            if (gAnimManager == NULL) CAnimManager_Alloc(0);
                             animId = 0x28;
                         }
                         CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
@@ -2132,9 +2132,9 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                         } else if (FUN_002190c8(hitPed) != 0) {
                             if (!hitPed->IsPlayer()) {
                                 FUN_001d19e8(hitPed);
-                                if (gAnimManager == NULL) FUN_0046fe00(0);
+                                if (gAnimManager == NULL) CAnimManager_Alloc(0);
                                 if (FUN_00225978(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
-                                    if (gAnimManager == NULL) FUN_0046fe00(0);
+                                    if (gAnimManager == NULL) CAnimManager_Alloc(0);
                                     CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                                         FUN_00224fd0(gAnimManager, hitPed->m_pRwObject, 0, dir + 0x20));
                                     assoc->m_fBlendAmount = 0.0f;
@@ -2142,7 +2142,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
                                 }
                             } else if (hitPed->m_nHitAnimDelayTimer < m_snTimeInMilliseconds) {
                                 FUN_001d19e8(hitPed);
-                                if (gAnimManager == NULL) FUN_0046fe00(0);
+                                if (gAnimManager == NULL) CAnimManager_Alloc(0);
                                 if (FUN_00225978(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
                                     CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                                         FUN_00215928(hitPed, hitPed->m_pRwObject, 0, dir + 0x20));
@@ -2566,7 +2566,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                     if (ma == 0x3A) {
                         s32 animId = FUN_00178828(victimPed->m_pRwObject, 0x1000) ? 0x2A : 0x28;
                         if (gAnimManager == NULL) {
-                            FUN_0046fe00(0);
+                            CAnimManager_Alloc(0);
                         }
                         CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                             FUN_00225148(8.0f, gAnimManager, victimPed->m_pRwObject, 0, animId));
@@ -2881,7 +2881,7 @@ s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPa
     }
 
     D_004CD184 = shooter;
-    if (FUN_0018fc88(&sourcePos, &targetPos, 1, 1, 0, 1, 0, 0) != 0) {
+    if (CWorld_GetIsLineOfSightClear(&sourcePos, &targetPos, 1, 1, 0, 1, 0, 0) != 0) {
         projectileSource = *source;
         FUN_0017f008(power, shooter, weaponType, &projectileSource, quadDmg);
     } else {
@@ -3518,9 +3518,9 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
                     FUN_002201a0(hitPed, FindPlayerPed());
                     if (FUN_002190c8(hitPed) != 0) {
                         FUN_001d19e8(hitPed);
-                        if (gAnimManager == NULL) FUN_0046fe00(0);
+                        if (gAnimManager == NULL) CAnimManager_Alloc(0);
                         if (FUN_00225978(gAnimManager, hitPed->m_pRwObject, dir + 0x20) == NULL) {
-                            if (gAnimManager == NULL) FUN_0046fe00(0);
+                            if (gAnimManager == NULL) CAnimManager_Alloc(0);
                             CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
                                 FUN_00224fd0(gAnimManager, hitPed->m_pRwObject, 0, dir + 0x20));
                             assoc->m_fBlendAmount = 0.0f;
@@ -4129,9 +4129,9 @@ void FireOneInstantHitRound(CVectorPad* source, CVectorPad* target, s32 damage) 
             u32 localDir = FUN_001fbbf0(victimPed, dxy);
             if (FUN_002190c8(victimPed) != 0) {
                 FUN_001d19e8(victimPed);
-                if (gAnimManager == NULL) FUN_0046fe00(0);
+                if (gAnimManager == NULL) CAnimManager_Alloc(0);
                 if (FUN_00225978(gAnimManager, victimPed->m_pRwObject, localDir + 0x20) == NULL) {
-                    if (gAnimManager == NULL) FUN_0046fe00(0);
+                    if (gAnimManager == NULL) CAnimManager_Alloc(0);
                     CAnimBlendAssociation* assoc =
                         FUN_00224fd0(gAnimManager, victimPed->m_pRwObject, 0, localDir + 0x20);
                     assoc->m_fBlendAmount = 0.0f;
@@ -4225,12 +4225,12 @@ s32 FUN_002ceb08(CWeapon* weap) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (exact match)
 CPed* CVehicle_FindPlayerOccupant(CVehicle* vehicle) {
-    if (vehicle->m_pDriver != NULL && FUN_0020c310(vehicle->m_pDriver) != 0) {
+    if (vehicle->m_pDriver != NULL && IsPedPlayer(vehicle->m_pDriver) != 0) {
         return vehicle->m_pDriver;
     }
     for (s32 i = 0; i < vehicle->m_nMaxPassengers; i++) {
         CPed* passenger = static_cast<CPed*>(FUN_003f3968(vehicle, i));
-        if (passenger != NULL && FUN_0020c310(passenger) != 0) {
+        if (passenger != NULL && IsPedPlayer(passenger) != 0) {
             return passenger;
         }
     }
@@ -4239,11 +4239,11 @@ CPed* CVehicle_FindPlayerOccupant(CVehicle* vehicle) {
 #else
 void* FUN_002ceb30(void* veh) {
     u8* v = (u8*)veh;
-    if (*(void**)(v + 0x384) != NULL && FUN_0020c310(*(void**)(v + 0x384)) != 0) {
+    if (*(void**)(v + 0x384) != NULL && IsPedPlayer(*(void**)(v + 0x384)) != 0) {
         return *(void**)(v + 0x384);
     }
     for (s32 i = 0; i < *(u8*)(v + 0x235); i++) {
-        if (FUN_003f3968(veh, i) != NULL && FUN_0020c310(FUN_003f3968(veh, i)) != 0) {
+        if (FUN_003f3968(veh, i) != NULL && IsPedPlayer(FUN_003f3968(veh, i)) != 0) {
             return FUN_003f3968(veh, i);
         }
     }
@@ -4307,7 +4307,7 @@ void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) {
             if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
             assoc = FUN_001787e8(driver->m_pRwObject, rightAnim);
             if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                if (gAnimManager == NULL) FUN_0046fe00(0);
+                if (gAnimManager == NULL) CAnimManager_Alloc(0);
                 assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, rightAnim);
                 if (assoc != NULL) assoc->m_fSpeed = 0.8f;
             }
@@ -4317,7 +4317,7 @@ void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) {
         if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
         assoc = FUN_001787e8(driver->m_pRwObject, leftAnim);
         if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-            if (gAnimManager == NULL) FUN_0046fe00(0);
+            if (gAnimManager == NULL) CAnimManager_Alloc(0);
             assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, leftAnim);
             if (assoc != NULL) assoc->m_fSpeed = 0.8f;
         }
@@ -4388,7 +4388,7 @@ void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
                 if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
                 assoc = FUN_001787e8(ped->m_pRwObject, 0xCB);
                 if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                    if (gAnimManager == NULL) FUN_0046fe00(0);
+                    if (gAnimManager == NULL) CAnimManager_Alloc(0);
                     assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, (s32)animGroup, 0xCB);
                 }
             } else {
@@ -4398,7 +4398,7 @@ void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
                 if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
                 assoc = FUN_001787e8(ped->m_pRwObject, 0xCA);
                 if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                    if (gAnimManager == NULL) FUN_0046fe00(0);
+                    if (gAnimManager == NULL) CAnimManager_Alloc(0);
                     assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, (s32)animGroup, 0xCA);
                 }
             }
@@ -4409,7 +4409,7 @@ void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) {
             if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
             assoc = FUN_001787e8(ped->m_pRwObject, 0xC9);
             if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                if (gAnimManager == NULL) FUN_0046fe00(0);
+                if (gAnimManager == NULL) CAnimManager_Alloc(0);
                 assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, (s32)animGroup, 0xC9);
             }
         }
@@ -4475,7 +4475,7 @@ void CBoat_DoDriveByShootings(CBoat* boat) {
             if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
             assoc = FUN_001787e8(driver->m_pRwObject, 0x6A);
             if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-                if (gAnimManager == NULL) FUN_0046fe00(0);
+                if (gAnimManager == NULL) CAnimManager_Alloc(0);
                 assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, 0x6A);
             }
         }
@@ -4484,7 +4484,7 @@ void CBoat_DoDriveByShootings(CBoat* boat) {
         if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
         assoc = FUN_001787e8(driver->m_pRwObject, 0x69);
         if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
-            if (gAnimManager == NULL) FUN_0046fe00(0);
+            if (gAnimManager == NULL) CAnimManager_Alloc(0);
             assoc = FUN_00224fd0(gAnimManager, driver->m_pRwObject, 0, 0x69);
         }
     }

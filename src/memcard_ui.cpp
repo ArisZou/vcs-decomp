@@ -22,7 +22,7 @@ extern const char D_004B5A18[];
 extern const char D_004B5A28[];
 extern const char D_004B5A40[];
 
-void* FUN_00471400(void);
+void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* FUN_003b5ba8(void* self);
 void* FUN_003b5960(void* self, const char* name);
 void  FUN_003b5bd8(void* self, const char* name);
@@ -58,15 +58,15 @@ void  FUN_00258000(s32 a, s32 b, s32 c);
 typedef s32 (*DynCastFn)(void*, void*);
 
 s32 FUN_00315f50(void) {
-    const char** cur = (const char**)FUN_003b5ba8(FUN_00471400());
+    const char** cur = (const char**)FUN_003b5ba8(CMenuManager_GetInstance());
     if (FUN_0045d980(*cur, D_004B59B0, 0xC) == 0) {
-        return FUN_003b84a0(FUN_00471400());
+        return FUN_003b84a0(CMenuManager_GetInstance());
     }
-    return FUN_003b8450(FUN_00471400(), D_004818AC);
+    return FUN_003b8450(CMenuManager_GetInstance(), D_004818AC);
 }
 
 s32 FUN_00315fc0(void) {
-    return FUN_003b84f0(FUN_00471400(), D_004818AC);
+    return FUN_003b84f0(CMenuManager_GetInstance(), D_004818AC);
 }
 
 s32 FUN_00315ff0(void) {
@@ -92,7 +92,7 @@ s32 FUN_00316028(void* param_1) {
 
     if (FUN_0045d980(*(const char**)((u8*)param_1 + 4), D_004B59C0, 0x14) == 0) {
         FUN_00471070(str, D_004B59D8, tmp);
-        void* page = FUN_003b5960(FUN_00471400(), D_004B59C0);
+        void* page = FUN_003b5960(CMenuManager_GetInstance(), D_004B59C0);
         void* elem = FUN_003ce150(page, str);
         bool bVar4;
         if (D_0070F098[D_004818AC] == 1) {
@@ -102,7 +102,7 @@ s32 FUN_00316028(void* param_1) {
         }
         void* c = (elem != NULL && ((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047A7D0) != 0) ? elem : NULL;
         *(u8*)((u8*)c + 0xED) = bVar4;
-        FUN_003b5bd8(FUN_00471400(), *(const char**)((u8*)param_1 + 4));
+        FUN_003b5bd8(CMenuManager_GetInstance(), *(const char**)((u8*)param_1 + 4));
         if (str[0] != 0) {
             if ((u32)(str[3] - str[0]) < 0x101) {
                 FUN_0046fcf0((void*)str[0]);
@@ -116,7 +116,7 @@ s32 FUN_00316028(void* param_1) {
     if (D_0070F098[D_004818AC] == 1 || D_0070F098[D_004818AC] == 2) {
         return 0;
     }
-    FUN_003b5bd8(FUN_00471400(), *(const char**)((u8*)param_1 + 4));
+    FUN_003b5bd8(CMenuManager_GetInstance(), *(const char**)((u8*)param_1 + 4));
     return 1;
 }
 #else
@@ -127,12 +127,12 @@ INCLUDE_ASM("asm/nonmatchings/memcard_ui", FUN_00316028);
 s32 FUN_003161c8(void) {
     FUN_001074a8();
     if (D_004818B4 == 0) {
-        FUN_003b5bd8(FUN_00471400(), D_004B59F0);
-        FUN_003b6250(FUN_00471400());
+        FUN_003b5bd8(CMenuManager_GetInstance(), D_004B59F0);
+        FUN_003b6250(CMenuManager_GetInstance());
     } else {
-        FUN_003b5bd8(FUN_00471400(), D_004B5A08);
-        FUN_003b6250(FUN_00471400());
-        void* u = FUN_003b5ba8(FUN_00471400());
+        FUN_003b5bd8(CMenuManager_GetInstance(), D_004B5A08);
+        FUN_003b6250(CMenuManager_GetInstance());
+        void* u = FUN_003b5ba8(CMenuManager_GetInstance());
         if (D_004818B4 == 1) {
             FUN_003ce068(u, D_004B5A18, 1);
         } else {
@@ -145,12 +145,12 @@ s32 FUN_003161c8(void) {
 s32 FUN_00316298(void) {
     FUN_001074a8();
     if (D_004818B4 == 0) {
-        FUN_003b5bd8(FUN_00471400(), D_004B5A28);
-        FUN_003b6250(FUN_00471400());
+        FUN_003b5bd8(CMenuManager_GetInstance(), D_004B5A28);
+        FUN_003b6250(CMenuManager_GetInstance());
     } else {
-        FUN_003b5bd8(FUN_00471400(), D_004B5A40);
-        FUN_003b6250(FUN_00471400());
-        void* u = FUN_003b5ba8(FUN_00471400());
+        FUN_003b5bd8(CMenuManager_GetInstance(), D_004B5A40);
+        FUN_003b6250(CMenuManager_GetInstance());
+        void* u = FUN_003b5ba8(CMenuManager_GetInstance());
         if (D_004818B4 == 1) {
             FUN_003ce068(u, D_004B5A18, 1);
         } else {
@@ -165,7 +165,7 @@ void FUN_00316368(void) {
 }
 
 s32 FUN_00316388(void* self) {
-    void* mgr = FUN_00471400();
+    void* mgr = CMenuManager_GetInstance();
     FUN_003b7898(mgr, (s32)FUN_003157b0(self, (u8*)self + 4));
     return 1;
 }
@@ -191,7 +191,7 @@ s32 FUN_003163d8(void) {
 }
 
 bool FUN_00316490(void* param_1) {
-    void* page = FUN_003b5ba8(FUN_00471400());
+    void* page = FUN_003b5ba8(CMenuManager_GetInstance());
     void* elem = FUN_003ce150(page, (u8*)param_1 + 4);
     if (elem != NULL) {
         void* pad = GetPad(0);

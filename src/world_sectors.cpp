@@ -450,7 +450,7 @@ extern "C" {
                                       CEntity* entity) __asm__("FUN_00241d28");
     void WorldSectors_GridToWorld(f32 gridX, f32 gridY, CVector4* out) __asm__("FUN_00241f00");
     void WorldSectors_ResetBuildingStates(WorldSectors* ws) __asm__("FUN_0023d4d0");
-    void* FUN_002bb658(void);
+    void* GetMainHeap(void) __asm__("FUN_002bb658");
     void* FUN_002bc730(void*, s32);
     void FUN_002aac20(void*, s32);
     void* FUN_00324a50(void*, void*, s32);
@@ -497,7 +497,7 @@ extern "C" {
     void FUN_001cece8(void*, s32, s32, s32, s32, s32);
     void FUN_001cedf8(void*, s32);
     void FUN_001ced88(void*, s32, s32, s32);
-    void FUN_00470cf8(void);
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
     s32 FUN_0031c178(CHud* hud);
     void FUN_0031c168(CHud* hud, s32 val);
     s32 FUN_003673f8(CZone* zone);
@@ -609,7 +609,7 @@ extern "C" {
     s32 FUN_002287e8(u8, u32);
     void FUN_003693a0(void*);
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-    void* FUN_00471400(void);
+    void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_003b6890(void*, s32);
     void FUN_00324ac0(void*, s32, s32);
     void FUN_00220840(s32, s32*);
@@ -698,15 +698,15 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023AFA8);
 #ifdef NON_MATCHING
 void CPlaceName_Display(CPlaceName* placeName) {
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     if (FUN_0031c178(TheHud) != 0) {
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         CHud* hud = TheHud;
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         FUN_0031c168(hud, FUN_0031c178(TheHud));
         return;
@@ -719,7 +719,7 @@ void CPlaceName_Display(CPlaceName* placeName) {
         value = FUN_003673f8(placeName->m_pZone2);
     }
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c168(TheHud, value);
 }
@@ -789,7 +789,7 @@ void CCurrentVehicle_Display(void* p) {
     CVehicle* vehicle = currentVehicle->m_pCurrentVehicle;
     if (vehicle == NULL || vehicle == D_004CD358) {
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         FUN_0031c320(TheHud, NULL);
         return;
@@ -805,7 +805,7 @@ void CCurrentVehicle_Display(void* p) {
     }
     void* text = Text_Get(gTextObject, modelInfo->m_gameName);
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c320(TheHud, text);
 }
@@ -1068,7 +1068,7 @@ void WorldSectors_InitWorld(void* p, s32 mode) {
         FUN_003693a0(D_006F3DB8);
     }
     if (mode == 3 || mode == 0) {
-        u8* mem = static_cast<u8*>(FUN_002bc730(FUN_002bb658(), 0x370000));
+        u8* mem = static_cast<u8*>(FUN_002bc730(GetMainHeap(), 0x370000));
         ws->m_pSectorMem = mem;
         if (ws->m_pCell0->m_pData == NULL) {
             ws->m_cells[1].m_pData = mem + 0xdc000;
@@ -1112,7 +1112,7 @@ void WorldSectors_InitWorldMemory(void* p) {
     WorldSectors* ws = static_cast<WorldSectors*>(p);
     if (ws->m_pWorldMem == NULL) {
         ws->m_nWorldMemSize = 0x63d400;
-        u8* mem = static_cast<u8*>(FUN_002bc730(FUN_002bb658(), ws->m_nWorldMemSize));
+        u8* mem = static_cast<u8*>(FUN_002bc730(GetMainHeap(), ws->m_nWorldMemSize));
         ws->m_pWorldMem = mem;
         ws->m_270 = 0;
         ws->m_quads[0].m_pData = mem + 0x561400;
@@ -1242,7 +1242,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023baf0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 WorldSectors_BeginCellLoad(void* p, s32 x, s32 y) {
     WorldSectors* ws = static_cast<WorldSectors*>(p);
-    void* mgr = FUN_00471400();
+    void* mgr = CMenuManager_GetInstance();
     FUN_003b6890(mgr, 0);
     if (FUN_00242078(p, x, y) != 0) {
         return 1;
@@ -3446,7 +3446,7 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
                         endTag->m_data2 = 0;
                         void* block = FUN_002bc730(D_006F3DB8, static_cast<s32>(allocSize));
                         modelEntry->m_pCachedBlock = block;
-                        void* heap = FUN_002bb658();
+                        void* heap = GetMainHeap();
                         s32 used = FUN_002bb8f0(heap, block);
                         ws->m_cachedBytes += used;
                         FUN_0045ce10(block, reinterpret_cast<void*>(before),
@@ -3585,7 +3585,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
 
                 void* block = FUN_002bc730(&D_006F3DB8, allocSize);
                 modelEntry->m_pCachedBlock = block;
-                void* heap = FUN_002bb658();
+                void* heap = GetMainHeap();
                 s32 used = FUN_002bb8f0(heap, block);
                 ws->m_cachedBytes += used;
                 FUN_0045ce10(block, reinterpret_cast<void*>(before), allocSize);
@@ -3796,7 +3796,7 @@ extern "C" s32 FUN_002415b0(void* p, s32 x, s32 y) {
     if (FUN_00242198(p, x, y) != 0) {
         return 1;
     }
-    void* mgr = FUN_00471400();
+    void* mgr = CMenuManager_GetInstance();
     FUN_003b6890(mgr, 0);
 
     s32 y3 = y / 3;

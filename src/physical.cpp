@@ -42,7 +42,7 @@ extern "C" {
     s32 FUN_001908c0(void* start, void* end, void* colPoint, void* colEnt, s32 b, s32 v, s32 p, s32 o);
     f32 FUN_0044aa28(f32 base, f32 exp);
     f32 FUN_0044a008(f32 x);
-    s32 FUN_0020c310(CPhysical* self);
+    s32 IsPedPlayer(CPhysical* self) __asm__("FUN_0020c310");
     s32 FUN_003e6938(CPhysical* self);
     s32 FUN_0034a220(CPhysical* self);
     s32 FUN_0034a2b8(CPhysical* self);
@@ -947,8 +947,8 @@ void CPhysical::ProcessShift() {
 
     if (IsPed()) {
         f32 distSq = savedVel.MagnitudeSqr() * savedDt * savedDt;
-        if (distSq >= 0.09f || FUN_0020c310(this) != 0) {
-            s32 pedFlag = FUN_0020c310(this);
+        if (distSq >= 0.09f || IsPedPlayer(this) != 0) {
+            s32 pedFlag = IsPedPlayer(this);
             f32 dist = PhysSqrt(distSq);
             if (pedFlag != 0 && static_cast<CPed*>(this)->m_pCurrentPhysSurface != NULL) {
                 f32 s = FUN_0044a008((dist + dist) * 3.3333333f);
@@ -1114,7 +1114,7 @@ L_substep_loop:
             if (m_nEntityStatus != STATUS_PLAYER) {
                 if (IsVehicle() && static_cast<CVehicle*>(this)->m_bRestingOnPhysical) {
                     checkCol = true;
-                } else if (!IsPed() || FUN_0020c310(this) == 0) {
+                } else if (!IsPed() || IsPedPlayer(this) == 0) {
                     checkCol = false;
                 }
             }

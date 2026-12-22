@@ -124,10 +124,10 @@ extern u16 D_00486468;
 extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 FUN_0044a0e0(f32);
-    void FUN_0024a150(CVectorPad* out);
+    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void FUN_001943b8(void);
     void FUN_0031a1e0(f32 r, void* out, void* pos, s32 a, s32 b);
-    s32 FUN_0018fc88(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+    s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     void FUN_0013a0a0(void* self);
     void FUN_0035aeb8(u16* p, void* veh);
     void FUN_001344d0(void* self, s32 inChrg);
@@ -137,7 +137,7 @@ extern "C" {
     void FUN_003e6910(void* self);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     f32 FUN_0044a2d0(f32);
-    f32 FUN_0044a648(f32, f32);
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
     f32 FUN_003f3410(void* self);
     void SetPlaneDefaultVector(s32 enabled, s32 key) __asm__("FUN_003f9d50");
@@ -968,14 +968,14 @@ void CPlane::ProcessFlyingCarStuff(void) {
             propDamageX += 0.5f;
 
             f32 firstAngle = (-m_matrix.right.z == 0.0f && m_matrix.at.z == 0.0f)
-                ? 0.0f : FUN_0044a648(-m_matrix.right.z, m_matrix.at.z);
+                ? 0.0f : CVectorAtan2(-m_matrix.right.z, m_matrix.at.z);
             if (firstAngle < 0.0f)
                 firstAngle = -firstAngle;
             if (firstAngle < 2.3561945f)
                 propDamageZ += 0.75f;
 
             f32 secondAngle = (-m_matrix.right.z == 0.0f && m_matrix.at.z == 0.0f)
-                ? 0.0f : FUN_0044a648(-m_matrix.right.z, m_matrix.at.z);
+                ? 0.0f : CVectorAtan2(-m_matrix.right.z, m_matrix.at.z);
             if (secondAngle < 0.0f)
                 secondAngle = -secondAngle;
             if (secondAngle > 1.5707964f)
@@ -1172,7 +1172,7 @@ void CPlane::PreRender(void) {
         FUN_00140b28(this);
         if ((m_nFlags260 & (1ULL << 44)) != 0) {
             CVectorPad playerPos;
-            FUN_0024a150(&playerPos);
+            FindPlayerCoors(&playerPos);
             f32 dustRate = 16.0f - CTimer::GetTimeStep() * 4.0f;
             if (dustRate < 2.0f) {
                 dustRate = 2.0f;
@@ -1347,7 +1347,7 @@ void CPlane::PreRender(void) {
         FUN_003f2380(thrAng, m_aCarNodes[3], 0, 1);
         if ((m_nFlags260 & (1ULL << 44)) != 0 && (s32)m_nHydraulicTimer >= (s32)D_0048A23A) {
             CVectorPad playerPos;
-            FUN_0024a150(&playerPos);
+            FindPlayerCoors(&playerPos);
             f32 dustRate = 16.0f - CTimer::GetTimeStep() * 4.0f;
             if (dustRate < 2.0f) {
                 dustRate = 2.0f;
@@ -1625,7 +1625,7 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
         CColSphere colSphere;
         f32 angle = (f32)((GetRandomNumber() & 0xFFFF) % 360) * 0.017453294f;
 
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         outPos->x = playerPos.x;
         outPos->y = playerPos.y;
         outPos->z = playerPos.z;
@@ -1635,7 +1635,7 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
         outPos->y += radius * FUN_0044a2d0(angle);
         outPos->z += *outZOffset;
 
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         outTarget->x = playerPos.x;
         outTarget->y = playerPos.y;
         outTarget->z = playerPos.z;
@@ -1646,7 +1646,7 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
         outTarget->z += targetDistance * TheCamera.m_matrix.up.z;
         outTarget->z += *outZOffset;
 
-        f32 heading = FUN_0044a648(outTarget->y - outPos->y, outTarget->x - outPos->x);
+        f32 heading = CVectorAtan2(outTarget->y - outPos->y, outTarget->x - outPos->x);
         if (heading < 0.0f) {
             heading += 6.2831855f;
         }
@@ -1668,7 +1668,7 @@ extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget
             D_00486468 = 1;
         }
         colSphere.Set(15.0f, *outPos, 0, 0);
-        if (FUN_0018fc88(outPos, &rayEnd, 1, 0, 0, 0, 0, 0) == 0) {
+        if (CWorld_GetIsLineOfSightClear(outPos, &rayEnd, 1, 0, 0, 0, 0, 0) == 0) {
             searchOffset += 10;
         } else {
             found = true;

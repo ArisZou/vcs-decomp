@@ -181,7 +181,7 @@ extern "C" {
     extern u16 D_004E19C0[16];
     extern RwIm3DVertexStub D_004E19E0[4];
 
-    extern RwIm3DVertexStub D_00709650[];
+    extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern u16 D_0070C650[];
     extern s32 D_0070CE50;
     extern s32 D_0070CE54;
@@ -242,13 +242,13 @@ extern "C" {
     void FUN_00460530(void (*fn)(void));
     void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, void* rgba);
-    void FUN_002bf1d8(f32 left, f32 top, f32 right, f32 bottom, void* rect);
+    void CRect_Init(f32 left, f32 top, f32 right, f32 bottom, void* rect) __asm__("FUN_002bf1d8");
     void FUN_003e0b10(void* rect, void* rgba, s32);
     void FUN_001d1930(void* ped);
     void FUN_004732f8(void* vert, u32 col);
     void FUN_00473318(f32 x, f32 y, f32 z, void* vert);
     s32 FUN_0010d458(CVectorPad* pos);
-    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32);
+    f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32) __asm__("FUN_001967f8");
     u32 func_0016B9A8(u32 value, u32* out);
 
     void FUN_00166ae0(void);
@@ -495,7 +495,7 @@ extern "C" void FUN_001676c8(void) {
             u32 x = (GetRandomNumber() & 0xFFFF) % 640;
             u32 y = (GetRandomNumber() & 0xFFFF) % 448;
             u8 rect[16];
-            FUN_002bf1d8((f32)x, (f32)y, (f32)(x + 10), (f32)(y + 2), rect);
+            CRect_Init((f32)x, (f32)y, (f32)(x + 10), (f32)(y + 2), rect);
             u8 col4[4];
             SetRGBA(col4, 0xFF, 0xFF, 0xFF, 10);
             FUN_003e0b10(rect, col4, 1);
@@ -514,8 +514,8 @@ extern "C" void FUN_001676c8(void) {
             D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
         }
         f32 angle = ((f32)(m_snTimeInMilliseconds - D_00481CE8) * 6.2831855f) / (f32)D_00481CEC;
-        D_00481CE0 = FUN_0044a0e0(angle);
-        D_00481CE4 = FUN_0044a2d0(angle);
+        D_00481CE0 = GameCos(angle);
+        D_00481CE4 = GameSin(angle);
         D_006F50D0 = (s32)D_00481CD8 * 12;
         f32 base = (f32)(255 - (s32)D_00481CD8 * 10);
         f32 delta = D_00481CE0 * (f32)D_00481CD8 * 10.0f;
@@ -534,7 +534,7 @@ extern "C" void FUN_001676c8(void) {
                 RwRenderStateSet(8, 2);
                 RwRenderStateSet(9, 2);
                 u8 rect[16];
-                FUN_002bf1d8(0.0f, 0.0f, 480.0f, 272.0f, rect);
+                CRect_Init(0.0f, 0.0f, 480.0f, 272.0f, rect);
                 u8 v = (u8)((255 - (D_00481CF4 * 255) / 10) & 0xFF);
                 u8 col[4];
                 SetRGBA(col, v, v, v, v);
@@ -1276,7 +1276,7 @@ extern "C" void FUN_0016a260(void) {
             case 2:
             case 3:
                 for (s32 v = 0; v < 6; v++) {
-                    RwIm3DVertexStub* vert = &D_00709650[D_0070CE54 + v];
+                    RwIm3DVertexStub* vert = &TempBufferRenderVertices[D_0070CE54 + v];
                     vert->r = r; vert->g = g; vert->b = b; vert->a = a;
                     vert->x = bl->m_vecPosition.x + D_00481D80[v] * bl->m_vecRight.x + D_00481D68[v] * bl->m_vecUp.x;
                     vert->y = bl->m_vecPosition.y + D_00481D80[v] * bl->m_vecRight.y + D_00481D68[v] * bl->m_vecUp.y;
@@ -1307,7 +1307,7 @@ extern "C" void FUN_0016a260(void) {
                 px = D_00481F10; py = D_00481ED0; pz = D_00481EF0;
             do_8verts:
                 for (s32 v = 0; v < 8; v++) {
-                    RwIm3DVertexStub* vert = &D_00709650[D_0070CE54 + v];
+                    RwIm3DVertexStub* vert = &TempBufferRenderVertices[D_0070CE54 + v];
                     vert->r = r; vert->g = g; vert->b = b; vert->a = a;
                     vert->x = bl->m_vecPosition.x + px[v] * bl->m_vecRight.x + py[v] * bl->m_vecUp.x + pz[v] * bl->m_vecAt.x;
                     vert->y = bl->m_vecPosition.y + px[v] * bl->m_vecRight.y + py[v] * bl->m_vecUp.y + pz[v] * bl->m_vecAt.y;
@@ -1325,7 +1325,7 @@ extern "C" void FUN_0016a260(void) {
                 CVector* camRight = (CVector*)(TheCamera + 0x00);
                 CVector* camUp = (CVector*)(TheCamera + 0x20);
                 for (s32 v = 0; v < 6; v++) {
-                    RwIm3DVertexStub* vert = &D_00709650[D_0070CE54 + v];
+                    RwIm3DVertexStub* vert = &TempBufferRenderVertices[D_0070CE54 + v];
                     vert->r = r; vert->g = g; vert->b = b; vert->a = a;
                     vert->x = bl->m_vecPosition.x + D_00481F90[v] * camUp->x + D_00481F78[v] * camRight->x;
                     vert->y = bl->m_vecPosition.y + D_00481F90[v] * camUp->y + D_00481F78[v] * camRight->y;
@@ -1355,7 +1355,7 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016a260);
 
 extern "C" void FUN_0016af20(void) {
     if (D_0070CE50 != 0) {
-        if (FUN_002fbfa8(D_00709650, D_0070CE54, 0, 1)) {
+        if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1)) {
             FUN_002fc2e8(3, D_0070C650, D_0070CE50);
             FUN_002fc1f0();
         }
@@ -1431,7 +1431,7 @@ extern "C" void FUN_0016b140(void) {
             }
 
             for (s32 v = 0; v < 4; v++) {
-                RwIm3DVertexStub* vert = &D_00709650[D_0070CE54 + v];
+                RwIm3DVertexStub* vert = &TempBufferRenderVertices[D_0070CE54 + v];
                 vert->x = st->m_verts[v].x;
                 vert->y = st->m_verts[v].y;
                 vert->z = st->m_verts[v].z;
@@ -1467,7 +1467,7 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b140);
 
 extern "C" void FUN_0016b5e8(void) {
     if (D_0070CE50 != 0) {
-        if (FUN_002fbfa8(D_00709650, D_0070CE54, 0, 1)) {
+        if (FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1)) {
             FUN_002fc2e8(3, D_0070C650, D_0070CE50);
             FUN_002fc1f0();
         }
@@ -1797,8 +1797,8 @@ static void AlignMarkerMatrix(C3dMarker* m, CVectorPad* pos, CVectorPad* dir, u1
         }
     } else {
         m->m_Matrix.pos.x = 0.0f; m->m_Matrix.pos.y = 0.0f; m->m_Matrix.pos.z = 0.0f;
-        f32 c = FUN_0044a0e0(-0.34906587f);
-        f32 s = FUN_0044a2d0(-0.34906587f);
+        f32 c = GameCos(-0.34906587f);
+        f32 s = GameSin(-0.34906587f);
         m->m_Matrix.right.x = 1.0f; m->m_Matrix.right.y = 0.0f; m->m_Matrix.right.z = 0.0f;
         m->m_Matrix.up.x = 0.0f;    m->m_Matrix.up.y = c;       m->m_Matrix.up.z = s;
         m->m_Matrix.at.x = 0.0f;    m->m_Matrix.at.y = -s;      m->m_Matrix.at.z = c;
@@ -1894,7 +1894,7 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
         }
     }
 
-    f32 pulse = FUN_0044a2d0(((f32)((m_snTimeInMilliseconds - marker->m_nStartTime) & (marker->m_nPulsePeriod - 1)) * 6.2831855f) / (f32)marker->m_nPulsePeriod);
+    f32 pulse = GameSin(((f32)((m_snTimeInMilliseconds - marker->m_nStartTime) & (marker->m_nPulsePeriod - 1)) * 6.2831855f) / (f32)marker->m_nPulsePeriod);
     marker->m_fCameraRange = camRange;
 
     if (marker->m_nIdentifier == id && marker->m_nType == type) {
@@ -1955,7 +1955,7 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
         if ((marker->m_nFlags & 0x20000ULL) &&
             ((playerPos->x - pos->x) * (playerPos->x - pos->x) + (playerPos->y - pos->y) * (playerPos->y - pos->y) < 10000.0f) &&
             FUN_0010d458(pos)) {
-            f32 gz = FUN_001967f8(pos->x, pos->y, pos->z + 1.0f, 0);
+            f32 gz = CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 1.0f, 0);
             if (gz != 0.0f) {
                 marker->m_Matrix.pos.z = gz - size * 0.05f;
             }
@@ -1969,7 +1969,7 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
         if (type == 6 || type == 0 || type == 4) {
             if (((playerPos->x - pos->x) * (playerPos->x - pos->x) + (playerPos->y - pos->y) * (playerPos->y - pos->y) < 10000.0f) &&
                 FUN_0010d458(pos)) {
-                f32 gz = FUN_001967f8(pos->x, pos->y, pos->z + 1.0f, 0);
+                f32 gz = CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 1.0f, 0);
                 if (gz != 0.0f) {
                     pos->z = gz - size * 0.05f;
                 }
@@ -1986,8 +1986,8 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
         marker->m_Matrix.up.x = 0.0f;    marker->m_Matrix.up.y = 1.0f;    marker->m_Matrix.up.z = 0.0f;
         marker->m_Matrix.at.x = 0.0f;    marker->m_Matrix.at.y = 0.0f;    marker->m_Matrix.at.z = 1.0f;
         if (type == 4) {
-            f32 c = FUN_0044a0e0(3.1415927f);
-            f32 s = FUN_0044a2d0(3.1415927f);
+            f32 c = GameCos(3.1415927f);
+            f32 s = GameSin(3.1415927f);
             f32 ry = marker->m_Matrix.right.y;
             f32 uy = marker->m_Matrix.up.y;
             f32 ay = marker->m_Matrix.at.y;

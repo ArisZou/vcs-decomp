@@ -4,8 +4,8 @@
 #include "CVector.h"
 
 extern "C" {
-    f32 FUN_0044a0e0(f32 angle); // cosf
-    f32 FUN_0044a2d0(f32 angle); // sinf
+    f32 GameCos(f32 angle) __asm__("FUN_0044a0e0"); // cosf
+    f32 GameSin(f32 angle) __asm__("FUN_0044a2d0"); // sinf
 }
 
 struct CMatrix {
@@ -15,8 +15,8 @@ struct CMatrix {
     CVectorPad pos;   // 0x30..0x3F
 
     inline void SetRotateXOnly(f32 angle) {
-        f32 c = FUN_0044a0e0(angle);
-        f32 s = FUN_0044a2d0(angle);
+        f32 c = GameCos(angle);
+        f32 s = GameSin(angle);
         right.x = 1.0f;
         right.y = 0.0f;
         right.z = 0.0f;
@@ -29,8 +29,8 @@ struct CMatrix {
     }
 
     inline void SetRotateYOnly(f32 angle) {
-        f32 c = FUN_0044a0e0(angle);
-        f32 s = FUN_0044a2d0(angle);
+        f32 c = GameCos(angle);
+        f32 s = GameSin(angle);
         right.x = c;
         right.y = 0.0f;
         right.z = -s;
@@ -43,8 +43,8 @@ struct CMatrix {
     }
 
     inline void SetRotateZOnly(f32 angle) {
-        f32 c = FUN_0044a0e0(angle);
-        f32 s = FUN_0044a2d0(angle);
+        f32 c = GameCos(angle);
+        f32 s = GameSin(angle);
         right.x = c;
         right.y = s;
         right.z = 0.0f;
@@ -78,12 +78,12 @@ struct CMatrix {
     }
 
     inline void SetRotate(f32 x, f32 y, f32 z) {
-        f32 cx = FUN_0044a0e0(x);
-        f32 sx = FUN_0044a2d0(x);
-        f32 cy = FUN_0044a0e0(y);
-        f32 sy = FUN_0044a2d0(y);
-        f32 cz = FUN_0044a0e0(z);
-        f32 sz = FUN_0044a2d0(z);
+        f32 cx = GameCos(x);
+        f32 sx = GameSin(x);
+        f32 cy = GameCos(y);
+        f32 sy = GameSin(y);
+        f32 cz = GameCos(z);
+        f32 sz = GameSin(z);
 
         pos.x = 0.0f;
         pos.y = 0.0f;
@@ -118,8 +118,8 @@ struct CMatrix {
     }
 
     inline void RotateY(f32 angle) {
-        f32 c = FUN_0044a0e0(angle);
-        f32 s = FUN_0044a2d0(angle);
+        f32 c = GameCos(angle);
+        f32 s = GameSin(angle);
         f32 rx = right.x, rz = right.z;
         f32 ux = up.x, uz = up.z;
         f32 ax = at.x, az = at.z;
@@ -135,12 +135,12 @@ struct CMatrix {
     }
 
     inline void Rotate(f32 xAngle, f32 yAngle, f32 zAngle) {
-        f32 cX = FUN_0044a0e0(xAngle);
-        f32 sX = FUN_0044a2d0(xAngle);
-        f32 cY = FUN_0044a0e0(yAngle);
-        f32 sY = FUN_0044a2d0(yAngle);
-        f32 cZ = FUN_0044a0e0(zAngle);
-        f32 sZ = FUN_0044a2d0(zAngle);
+        f32 cX = GameCos(xAngle);
+        f32 sX = GameSin(xAngle);
+        f32 cY = GameCos(yAngle);
+        f32 sY = GameSin(yAngle);
+        f32 cZ = GameCos(zAngle);
+        f32 sZ = GameSin(zAngle);
 
         f32 x1 = cZ * cY - (sZ * sX) * sY;
         f32 x2 = (cZ * sX) * sY + sZ * cY;

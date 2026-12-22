@@ -87,7 +87,7 @@ s32 FUN_0030c984(f32);
 void FUN_00318f20(void);
 s16* FUN_0031da80(void*, s32);
 void FUN_003606c8(void);
-f32 FUN_00369178(f32);
+f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void FUN_00376d90(f32, void*, s32);
 void FUN_00378dd8(void*);
 void FUN_0037c0e8(void*);
@@ -99,7 +99,7 @@ void FUN_003cba50(s32);
 void FUN_003bc778(void);
 s32 FUN_003e6938(CVehicle*);
 s32 FUN_003e9930(CVehicle*, ...);
-CPed* FUN_003f3968(CVehicle*, s32);
+CPed* CVehicle_GetPassenger(CVehicle*, s32) __asm__("FUN_003f3968");
 s32 FUN_003f39f0(CVehicle*);
 void FUN_003f4828(void*, s32);
 void* Text_Get(void*, void*) __asm__("FUN_003fb1a8");
@@ -107,7 +107,7 @@ void* CText_Construct(void*) __asm__("FUN_003fb340");
 s32 FUN_0040d420(void);
 s32 FUN_0040d438(void);
 f32 FUN_0044a648(f32, f32);
-void FUN_00470cf8(void);
+void CHud_Alloc(void) __asm__("FUN_00470cf8");
 CVehicleModelInfo* FUN_0047eee8(CVehicle*);
 
 void* FUN_0024a2d0(void);
@@ -1075,7 +1075,7 @@ void CPlayerInfo::EvaluateCarPosition(f32 dist, CEntity* carToTest, CPed* ped, f
     if (angle < 0.0f) {
         angle += 6.2831855f;
     }
-    f32 diff = FUN_00369178(heading - angle);
+    f32 diff = NormaliseAngle(heading - angle);
     f32 score = (10.0f - dist) * (1.0f - fabsf(diff) * 0.15915494f);
     if (*lastCloseness < score) {
         *lastCloseness = score;
@@ -1379,7 +1379,7 @@ void SetPlayerWasted(CPlayerInfo* player) __asm__("FUN_0024a670");
 void SetPlayerWasted(CPlayerInfo* player) {
     if (player->m_WBState == WBSTATE_PLAYING) {
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
         if (*scriptVar == 0) {
@@ -1405,7 +1405,7 @@ void SetPlayerBusted(CPlayerInfo* player) __asm__("FUN_0024a770");
 void SetPlayerBusted(CPlayerInfo* player) {
     if (player->m_WBState == WBSTATE_PLAYING) {
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
         if (*scriptVar == 0) {
@@ -1441,7 +1441,7 @@ void SetPlayerFailedCriticalMission(CPlayerInfo* player) {
 void FUN_0024a670(u8* p) {
     if (*(u8*)(p + 0xE0) == 0) {
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
         if (*scriptVar == 0) {
@@ -1466,7 +1466,7 @@ void FUN_0024a670(u8* p) {
 void FUN_0024a770(u8* p) {
     if (*(u8*)(p + 0xE0) == 0) {
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         u16* scriptVar = (u16*)FUN_0031da80(TheHud, 0);
         if (*scriptVar == 0) {

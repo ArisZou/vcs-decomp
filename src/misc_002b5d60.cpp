@@ -39,9 +39,9 @@ extern "C" {
     void* FUN_003e68e0(s32);
     void FUN_003f1fa8(f32, f32, void*, void*, s32);
     void FUN_00401b58(void*, s16, u8);
-    f32 FUN_0044a0e0(f32);
-    f32 FUN_0044a2d0(f32);
-    f32 FUN_0044a648(f32, f32);
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     s32 FUN_002b62d0(void*, void*, void*, void*, s32);
     void FUN_002b6360(void*, void*, void*, s32, u32*);
@@ -289,8 +289,8 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 static void RotateYMatrix(f32* mat, f32 angle) {
-    f32 c = FUN_0044a0e0(angle);
-    f32 s = FUN_0044a2d0(angle);
+    f32 c = GameCos(angle);
+    f32 s = GameSin(angle);
     mat[0] = c;
     mat[1] = 0.0f;
     mat[2] = -s;
@@ -332,7 +332,7 @@ void FUN_002b6538(void* param_1) {
         f32 dx = vec1[0];
         f32 angle = 0.0f;
         if (dy != 0.0f || (dx < 0.0f ? -dx : dx) != 0.0f) {
-            angle = FUN_0044a648(dy, dx);
+            angle = CVectorAtan2(dy, dx);
         }
         RotateYMatrix(mat, angle);
     }
@@ -344,7 +344,7 @@ void FUN_002b6538(void* param_1) {
         f32 dx = vec1[0];
         f32 angle = 0.0f;
         if (dy != 0.0f || (dx < 0.0f ? -dx : dx) != 0.0f) {
-            angle = FUN_0044a648(dy, dx);
+            angle = CVectorAtan2(dy, dx);
         }
         RotateYMatrix(mat, -angle);
     }

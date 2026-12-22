@@ -130,7 +130,7 @@ void CRunningScript_CollectParameters(void*, void*, s32, void*) __asm__("FUN_002
 void CRunningScript_StoreParameters(void*, void*, s32) __asm__("FUN_00254f70");
 s32 FUN_002af440(void*);
 void* AllocMemory(s32) __asm__("FUN_002bd148");
-void FUN_002bf1d8(s32, f32, f32, f32, void*);
+void CRect_Init(s32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
 s32 FUN_002fcc68(s32);
 s32 FloatToInt(f32) __asm__("FUN_0030c984");
 void FUN_0031c180(void*, void*, s32, s32, s32);
@@ -176,10 +176,10 @@ void FUN_004499a8(s16, s32, void*);
 s32 FUN_00449a70(s32, s32, void*);
 s32 FUN_00449bf8(s32, s32);
 s32 FUN_00449c78(s32, s32);
-void FUN_00470cf8(void);
+void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void FUN_00470e40(void*, u8, u8, u8, u8);
 void FUN_00470fa8(void);
-void* FUN_00471400(void);
+void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* FUN_00471788(u32, s32);
 void* FUN_004717d0(u32, s32);
 void FUN_00472cf8(void);
@@ -505,7 +505,7 @@ void FUN_00283c60(u8* pad, u8 ch) {
         pad[0xA5] = 0x20;
         D_00486454 ^= 1;
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
@@ -618,7 +618,7 @@ void FUN_002843d8(u8* pad, s16 unk) {
         default:
             if (state != 7 && (state == 6 || state == 2)) {
                 if (*(s16*)(pad + 0x94) != 0) {
-                    if (FUN_003b5130(FUN_00471400()) == 0) {
+                    if (FUN_003b5130(CMenuManager_GetInstance()) == 0) {
                         s32 dec = FloatToInt(ms_fTimeStep * 20.0f);
                         s32 v = *(s16*)(pad + 0x94) - dec;
                         if (v < 0) v = 0;
@@ -803,21 +803,21 @@ void FUN_002843d8(u8* pad, s16 unk) {
     if (state == 0) {
         D_004CD338 = 1;
         *(s16*)(pad + 0x90) = 0;
-        if (FUN_003b5130(FUN_00471400()) == 0) {
-            *(s32*)((u8*)FUN_00471400() + 0x30) = 1;
+        if (FUN_003b5130(CMenuManager_GetInstance()) == 0) {
+            *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 1;
         }
-        if (FUN_003b6900(FUN_00471400()) != 0 || D_00486DE4 != 0) {
-            *(s32*)((u8*)FUN_00471400() + 0x30) = 0;
+        if (FUN_003b6900(CMenuManager_GetInstance()) != 0 || D_00486DE4 != 0) {
+            *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 0;
         }
     } else {
         D_004CD338 = 0;
     }
     if (D_004CD33C != 0) {
-        if (FUN_003b5130(FUN_00471400()) == 0) {
-            *(s32*)((u8*)FUN_00471400() + 0x30) = 1;
+        if (FUN_003b5130(CMenuManager_GetInstance()) == 0) {
+            *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 1;
         }
-        if (FUN_003b6900(FUN_00471400()) != 0 || D_00486DE4 != 0) {
-            *(s32*)((u8*)FUN_00471400() + 0x30) = 0;
+        if (FUN_003b6900(CMenuManager_GetInstance()) != 0 || D_00486DE4 != 0) {
+            *(s32*)((u8*)CMenuManager_GetInstance() + 0x30) = 0;
         }
     }
     if (*(s16*)(pad + 6) != 0 || *(s16*)(pad + 8) != 0 || *(s16*)(pad + 2) != 0 ||
@@ -826,10 +826,10 @@ void FUN_002843d8(u8* pad, s16 unk) {
         *(s16*)(pad + 0x26) != 0 || *(s16*)(pad + 0x22) != 0 || *(s16*)(pad + 0x24) != 0 ||
         *(s16*)(pad + 10) != 0 || *(s32*)(pad + 0x0C) != 0 || *(s16*)(pad + 0x10) != 0 ||
         *(s16*)(pad + 0x2E) != 0 || *(s16*)(pad + 0x30) != 0) {
-        *(u32*)(pad + 0xB4) = (FUN_003b5130(FUN_00471400()) == 0) ? m_snTimeInMilliseconds : D_00488280;
+        *(u32*)(pad + 0xB4) = (FUN_003b5130(CMenuManager_GetInstance()) == 0) ? m_snTimeInMilliseconds : D_00488280;
     }
     if (*(s16*)(pad + 0x2A) != 0 && *(s16*)(pad + 0x5A) == 0) {
-        *(u32*)(pad + 0xC8) = (FUN_003b5130(FUN_00471400()) == 0) ? (u32)func_00478F18 : D_00488280;
+        *(u32*)(pad + 0xC8) = (FUN_003b5130(CMenuManager_GetInstance()) == 0) ? (u32)func_00478F18 : D_00488280;
     }
     if (*(s16*)(pad + 0x2A) == 0 && *(s16*)(pad + 0x5A) != 0) {
         *(s32*)(pad + 0xC8) = -1;
@@ -1799,7 +1799,7 @@ s16 FUN_00286b20(u8* pad) {
 #ifdef NON_MATCHING
 s32 FUN_00286b78(u8* pad) {
     u32 t = *(u32*)(pad + 0xC8);
-    if (FUN_003b5130(FUN_00471400()) != 0) {
+    if (FUN_003b5130(CMenuManager_GetInstance()) != 0) {
         if (D_00488280 - t > 0x140 && *(u32*)(pad + 0xC8) != 0xFFFFFFFF) {
             return 1;
         }
@@ -1927,7 +1927,7 @@ void FUN_00286e90(void) {
         }
         D_00487A60 = (D_00487A7A != 0);
         if (D_00487A7A != 0 && D_00489F90 == 0) {
-            FUN_002bf1d8(0, 76.0f, 480.0f, 196.0f, rect);
+            CRect_Init(0, 76.0f, 480.0f, 196.0f, rect);
             SetRGBA(col, 0x32, 0x32, 0x32, 0xD2);
             FUN_003e0b10(rect, col, 1);
             FUN_003f40b0(0.75f);

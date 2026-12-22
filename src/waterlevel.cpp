@@ -127,9 +127,9 @@ extern "C" {
     void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, void* phys);
     void FUN_0024a150(CVectorPad* outPos);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    f32 FUN_0044a2d0(f32 angle);
-    f32 FUN_0044a0e0(f32 angle);
-    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+    f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
+    f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     u16 FUN_0040cff0(const CVectorPad* pos, s32* wanted);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
@@ -774,11 +774,11 @@ void CRubbish::Update(void) {
         }
 
         const CVectorPad& camPos = TheCamera.GetPosition();
-        sheet->m_basePos.x = camPos.x + spawnDist * FUN_0044a2d0(spawnAngle);
-        sheet->m_basePos.y = camPos.y + spawnDist * FUN_0044a0e0(spawnAngle);
+        sheet->m_basePos.x = camPos.x + spawnDist * GameSin(spawnAngle);
+        sheet->m_basePos.y = camPos.y + spawnDist * GameCos(spawnAngle);
         s32 foundGround = 0;
         sheet->m_basePos.z =
-            FUN_001967f8(sheet->m_basePos.x, sheet->m_basePos.y, camPos.z,
+            CWorld_FindGroundZFor3DCoord(sheet->m_basePos.x, sheet->m_basePos.y, camPos.z,
                          &foundGround) +
             0.1f;
         if (foundGround != 0) {
@@ -854,7 +854,7 @@ void CRubbish::Update(void) {
             target->m_yDist = dist;
             s32 foundGround = 0;
             target->m_targetZ =
-                FUN_001967f8(target->m_basePos.x + dist,
+                CWorld_FindGroundZFor3DCoord(target->m_basePos.x + dist,
                              target->m_basePos.y + dist,
                              target->m_basePos.z + 3.0f, &foundGround) +
                 0.1f;
@@ -979,20 +979,20 @@ void CRubbish::Render(void) {
                     f32 vx;
                     f32 vy;
                     if (pass == 0) {
-                        ux = FUN_0044a2d0(rot) * 0.4f;
-                        uy = FUN_0044a0e0(rot) * 0.4f;
-                        vx = FUN_0044a0e0(rot) * 0.4f;
-                        vy = FUN_0044a2d0(rot) * -0.4f;
+                        ux = GameSin(rot) * 0.4f;
+                        uy = GameCos(rot) * 0.4f;
+                        vx = GameCos(rot) * 0.4f;
+                        vy = GameSin(rot) * -0.4f;
                     } else if (pass == 1) {
-                        ux = FUN_0044a2d0(rot) * 0.8f;
-                        uy = FUN_0044a0e0(rot) * 0.8f;
-                        vx = FUN_0044a0e0(rot) * 0.8f;
-                        vy = FUN_0044a2d0(rot) * -0.8f;
+                        ux = GameSin(rot) * 0.8f;
+                        uy = GameCos(rot) * 0.8f;
+                        vx = GameCos(rot) * 0.8f;
+                        vy = GameSin(rot) * -0.8f;
                     } else {
-                        ux = FUN_0044a2d0(rot) * 0.3f;
-                        uy = FUN_0044a0e0(rot) * 0.3f;
-                        vx = FUN_0044a0e0(rot) * 0.3f;
-                        vy = FUN_0044a2d0(rot) * -0.3f;
+                        ux = GameSin(rot) * 0.3f;
+                        uy = GameCos(rot) * 0.3f;
+                        vx = GameCos(rot) * 0.3f;
+                        vy = GameSin(rot) * -0.3f;
                     }
 
                     RwIm3DVertexStub* v =
@@ -1165,7 +1165,7 @@ void CRubbish::StirUp(CVehicle* veh) {
         sheet->m_yDist = dy;
         sheet->m_moveStart = CTimer::m_snTimeInMilliseconds;
         sheet->m_targetZ =
-            FUN_001967f8(cx + dx, cy + dy, sheet->m_basePos.z + 3.0f, NULL) +
+            CWorld_FindGroundZFor3DCoord(cx + dx, cy + dy, sheet->m_basePos.z + 3.0f, NULL) +
             0.1f;
         sheet->RemoveFromList();
         sheet->AddToList(&StartMoversList);

@@ -72,7 +72,7 @@ extern "C" {
     u8* GetPad(s32) __asm__("FUN_002852a8");
     void FUN_00281d90(s32);
     void FUN_0045d568(char*, const char*);
-    void FUN_00470cf8(void);
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
@@ -90,19 +90,19 @@ extern "C" {
     u16 FUN_00478d78(u16, u16);
     s32 FUN_002a9e08(void);
     void FUN_003cbeb8(s32);
-    void* FUN_003f3968(void*, s32);
-    void FUN_003bb670(void*, s32, void*);
+    void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
+    void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void* FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
     void UpdatePedFearFlags(void) __asm__("FUN_00281358");
     extern void* D_0048F3D0;
     extern void* gRadar __asm__("D_0048F548");
     void FUN_00470fa8(void);
     s32 FUN_002af658(void*);
-    void FUN_002bf1d8(CRect*, f32, f32, f32, f32);
+    void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
     void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
     void FUN_003e0b10(CRect*, CRGBA*, s32);
     s32 FUN_002bc1a8(void*);
-    void FUN_0024a150(CVectorPad*);
+    void FindPlayerCoors(CVectorPad*) __asm__("FUN_0024a150");
     void FUN_001984a8(f32, CVectorPad*, s32);
     void FUN_0010d4a0(void);
     void FUN_00471a48(void);
@@ -137,7 +137,7 @@ extern "C" {
 
     void FUN_0027f1b0(void);
     extern const char D_004B0920[];
-    CWeaponInfo* FUN_00407120(s32);
+    CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     u64 FUN_003cbdc8(s32);
     void FUN_003cb900(s32, s32, const char*);
     void FUN_003cba50(s32);
@@ -699,7 +699,7 @@ void CCutsceneMgr::StoreAndClearPlayerWeapons(void) {
     }
     FUN_002bc1a8(D_0051F420);
     CVectorPad pos;
-    FUN_0024a150(&pos);
+    FindPlayerCoors(&pos);
     FUN_001984a8(4000.0f, &pos, 1);
     FUN_0010d4a0();
     if (gRadar == NULL) {
@@ -734,11 +734,11 @@ void CCutsceneMgr::RestorePlayerWeapons(void) {
     m_bWeaponsCleared = 0;
     CPed* playerPed = (CPed*)FindPlayerPed();
     for (s32 i = 0; i < m_numRestoreItems; i++) {
-        s32 modelId = FUN_00407120(m_pData->m_aRestoreModels[i])->m_nModelId;
+        s32 modelId = GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId;
         FUN_003cbdc8(modelId);
         FUN_003cb900(modelId, 1, D_004B0920);
-        if (FUN_00407120(m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
-            FUN_003cb900(FUN_00407120(m_pData->m_aRestoreModels[i])->m_nModelId2, 1, D_004B0920);
+        if (GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
+            FUN_003cb900(GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId2, 1, D_004B0920);
         }
     }
     FUN_003cba50(0);
@@ -809,10 +809,10 @@ void CCutsceneMgr::DrawBorders(void) {
     if (FUN_002af658(D_0048F3D0) == 0) {
         CRect rect;
         CRGBA col1, col2;
-        FUN_002bf1d8(&rect, 0.0f, 34.0f, 480.0f, 0.0f);
+        CRect_Init(&rect, 0.0f, 34.0f, 480.0f, 0.0f);
         SetRGBA(&col1, 0, 0, 0, 0xFF);
         FUN_003e0b10(&rect, &col1, 1);
-        FUN_002bf1d8(&rect, 0.0f, 272.0f, 480.0f, 238.0f);
+        CRect_Init(&rect, 0.0f, 272.0f, 480.0f, 238.0f);
         SetRGBA(&col2, 0, 0, 0, 0xFF);
         FUN_003e0b10(&rect, &col2, 1);
     }
@@ -1238,7 +1238,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281358);
 #define SHOW_CHEAT_MSG(key) \
     do { \
         if (TheHud == NULL) { \
-            FUN_00470cf8(); \
+            CHud_Alloc(); \
         } \
         if (gTextObject == NULL) { \
             gTextObject = CText_Construct(AllocMemory(5000)); \
@@ -1301,7 +1301,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002813f0);
 #define SHOW_CHEAT_MSG(key) \
     do { \
         if (TheHud == NULL) { \
-            FUN_00470cf8(); \
+            CHud_Alloc(); \
         } \
         if (gTextObject == NULL) { \
             gTextObject = CText_Construct(AllocMemory(5000)); \
@@ -1413,7 +1413,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00281B60);
 #define SHOW_CHEAT_MSG(key) \
     do { \
         if (TheHud == NULL) { \
-            FUN_00470cf8(); \
+            CHud_Alloc(); \
         } \
         if (gTextObject == NULL) { \
             gTextObject = CText_Construct(AllocMemory(5000)); \
@@ -1477,7 +1477,7 @@ void VehicleCheat(s32 model) {
         }
 
         CVectorPad playerCoors;
-        FUN_0024a150(&playerCoors);
+        FindPlayerCoors(&playerCoors);
         s32 node = FUN_00268880(100.0f, gThePaths, &playerCoors, 0, 0, 0, 0, 0, 0);
         if (node >= 0) {
             CAutomobile* veh = (CAutomobile*)FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1);
@@ -1537,7 +1537,7 @@ __asm__(".balign 8\n");
 #define SHOW_CHEAT_MSG(key) \
     do { \
         if (TheHud == NULL) { \
-            FUN_00470cf8(); \
+            CHud_Alloc(); \
         } \
         if (gTextObject == NULL) { \
             gTextObject = CText_Construct(AllocMemory(5000)); \
@@ -1813,15 +1813,15 @@ void PickUpChicksCheat(void) {
          ((CVehicle*)FindPlayerVehicle())->m_vehType == 6)) {
         CVehicle* veh = (CVehicle*)FindPlayerVehicle();
         if (((CVehicle*)FindPlayerVehicle())->m_vehType == 6) {
-            if (FUN_003f3968(veh, 0) != NULL) {
-                FUN_003bb670(FUN_003f3968(veh, 0), 0x10, veh);
+            if (CVehicle_GetPassenger(veh, 0) != NULL) {
+                SetPedObjective(CVehicle_GetPassenger(veh, 0), 0x10, veh);
             }
         }
         CVectorPad pos = veh->m_matrix.pos;
         CPed* someoneElse = (CPed*)FUN_00197908(6.0f, &pos, FindPlayerPed(), 0, 0, 1, 0, 0, 0);
         if (someoneElse != NULL && someoneElse->m_nPedState != 0x37) {
             SHOW_CHEAT_MSG(D_004B0A50);
-            FUN_003bb670(someoneElse, 0x11, veh);
+            SetPedObjective(someoneElse, 0x11, veh);
             D_00487A54 = 1;
             D_004CD43C += 1000;
         }

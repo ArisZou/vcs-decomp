@@ -1165,7 +1165,7 @@ public:
     s32 IsPedInVehicle() __asm__("FUN_00219d50");
     void SetInVehicle(s32 inVehicle) __asm__("FUN_00219cb8");
     void QuitEnteringCar() __asm__("FUN_003021c0");
-    s32 IsPlayer() __asm__("FUN_0020c310");
+    s32 IsPedPlayer() __asm__("FUN_0020c310");
     bool IsGangMember() const __asm__("FUN_0020c320");
     bool IsPointerValid() __asm__("FUN_0020c400");
     CPed* CheckForDeadPeds() __asm__("FUN_0020c258");
@@ -1202,10 +1202,10 @@ public:
     void SetStoredObjective() __asm__("FUN_003bb408");
     void ForceStoredObjective(s32 objective) __asm__("FUN_003bb450");
     void RestorePreviousObjective() __asm__("FUN_003bc8f8");
-    void SetObjective(s32 newObj);
-    void SetObjective(s32 newObj, void* entity);
-    void SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);
-    void SetObjective(s32 newObj, const CVectorPad& dest);
+    void SetPedObjective(s32 newObj);
+    void SetPedObjective(s32 newObj, void* entity);
+    void SetPedObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);
+    void SetPedObjective(s32 newObj, const CVectorPad& dest);
     void ClearObjective() __asm__("FUN_003bc778");
     u16 GetField77C() const __asm__("FUN_00214ac0");
     void SetField78B() __asm__("FUN_00215150");

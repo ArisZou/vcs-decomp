@@ -361,7 +361,7 @@ void FUN_00411d88(void*);
 void* FUN_0019a088(void*, s32, const char*);
 void  FUN_002fa8c8(void*);
 void  FUN_00473e30(void);
-void  FUN_00470cf8(void);
+void  CHud_Alloc(void) __asm__("FUN_00470cf8");
 void  FUN_00470fa8(void);
 void  FUN_00410448(void*, s32);
 void* FUN_0046fc98(void);
@@ -431,7 +431,7 @@ void  FUN_0024c338(void*, s32);
 void  FUN_003289d0(void*, u32, void*, s32);
 void  FUN_0045f180(const char*);
 void  FUN_003028b8(void*, void*, s32);
-void* FUN_003f3968(void*, s32);
+void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
 f32*  FUN_0024bec0(void*);
 void  FUN_0024bda8(void*, f32, f32, f32);
 void* FUN_0024bf90(void*);
@@ -439,7 +439,7 @@ void  FUN_0024bf20(void*, void*);
 void  FUN_0024bff0(f32, f32, void*);
 void* FUN_0024c070(void*);
 void  FUN_0046f8c0(void*, const char*, s32);
-void* FUN_002bb658(void);
+void* GetMainHeap(void) __asm__("FUN_002bb658");
 void  FUN_002bc9f8(void*, void*);
 extern u8 D_004C8F58[];
 extern u8 D_004CD030[];
@@ -461,7 +461,7 @@ u64   FUN_00443a50(s64);
 s32   FUN_00445240(u64);
 s32   FUN_004452d8(u64);
 void  FUN_00411e70(void*, s32);
-void* FUN_00471400(void);
+void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 s32   FUN_003b62d8(void*);
 s32   FUN_004109a0(void*);
 s32   FUN_00114f00(void*, s32, void*, s32, s32);
@@ -922,19 +922,19 @@ s32 LuaHudEnableToggle(void* luaState) {
     if (FUN_00109970(luaState, 1) == 1) {
         if (FUN_00109be8(luaState, 1) == 0) {
             if (TheHud == NULL) {
-                FUN_00470cf8();
+                CHud_Alloc();
             }
             TheHud->m_nUnk2C20 = 2;
         } else {
             if (TheHud == NULL) {
-                FUN_00470cf8();
+                CHud_Alloc();
             }
             TheHud->m_nUnk2C20 = 0;
         }
         return 0;
     }
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0010a148(luaState, TheHud->m_nUnk2C20 != 2);
     return 1;
@@ -1034,7 +1034,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fcb8);
 #ifdef NON_MATCHING
 void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
     FUN_00411d88(self);
-    void* manager = FUN_00471400();
+    void* manager = CMenuManager_GetInstance();
     if (FUN_003b62d8(manager) == 1) {
         self->m_nState12C = 0;
         return;
@@ -1436,7 +1436,7 @@ void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) {
         FUN_00470fa8();
     }
     if (FUN_002af330(D_0048F3D0) != 1) {
-        FrontendPageState* page = (FrontendPageState*)FUN_003b5ba8(FUN_00471400());
+        FrontendPageState* page = (FrontendPageState*)FUN_003b5ba8(CMenuManager_GetInstance());
         if (action == 6) {
             FUN_00411e70(self, page->m_nAction);
         }
@@ -1941,9 +1941,9 @@ s32 Lua_EjectVehicleOccupants(void* luaState) {
                 FUN_003028b8(veh->m_pDriver, veh, 0);
             }
             for (s32 i = 0; i < (s32)veh->m_nMaxPassengers; i++) {
-                void* passenger = FUN_003f3968(veh, i);
+                void* passenger = CVehicle_GetPassenger(veh, i);
                 if (passenger != NULL) {
-                    passenger = FUN_003f3968(veh, i);
+                    passenger = CVehicle_GetPassenger(veh, i);
                     FUN_003028b8(passenger, veh, 0);
                 }
             }
@@ -2398,7 +2398,7 @@ s32 FUN_004429e8(void* param_1) {
     FUN_0046f8c0(&outStr, text, len);
     FUN_0024bf20(obj, &outStr);
     if (outStr.m_pEnd != (char*)D_004CD030) {
-        void* heap = FUN_002bb658();
+        void* heap = GetMainHeap();
         FUN_002bc9f8(heap, outStr.m_pEnd);
     }
     return 0;
@@ -2535,7 +2535,7 @@ s32 FUN_00442ec8(void* param_1) {
 
 s32 FUN_00442f10(void) {
     if (TheHud == 0) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031ca18(TheHud, -1, -1);
     return 0;

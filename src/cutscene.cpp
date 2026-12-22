@@ -32,7 +32,7 @@ extern "C" {
     void FUN_0037c2a0(void* cam, CVectorPad* pos);
     void FUN_0037df20(void* cam, s32 mode);
     void FUN_0037c7b8(void* cam);
-    void FUN_00470cf8(void);
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_0031c180(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
     s32 FUN_001a7c50(const char* name, s32* outModelId);
     void FUN_00194ec8(f32 radius, s32 modelId, CVector* pos, s32, s16* outCount, s32 maxCount, CEntity** outEntities, s32, s32);
@@ -50,7 +50,7 @@ extern "C" {
     void* FUN_002bc730(void* heap, s32 size);
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
     void* FUN_00324a50(void* hdr, void* buf, s32 flag);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224e48(s32 mgr, const char* name);
     void FUN_002259a8(s32 mgr, s32 idx, void* anim, void* buf);
     void FUN_00225610(s32 mgr, s32 idx);
@@ -80,7 +80,7 @@ extern "C" {
     void FUN_003cb828(void);
     void FUN_003cb8a8(void);
     void FUN_003cb880(void);
-    CWeaponInfo* FUN_00407120(s32 weaponType);
+    CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     u64 FUN_003cbdc8(s32 modelId);
     void FUN_003cb900(s32 modelId, s32 flags, const char* msg);
     void FUN_003cba50(s32 a);
@@ -89,7 +89,7 @@ extern "C" {
     void FUN_003cbf08(s32 modelId);
     void FUN_00280308(CCutsceneMgr* mgr);
     void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
-    void FUN_0024a150(void* pos);
+    void FindPlayerCoors(void* pos) __asm__("FUN_0024a150");
     void FUN_003cc0a8(void* pos);
     CAnimBlendAssociation* FUN_001566e0(void* rwObj);
     void FUN_00472688(f32 x, f32 y, f32 z, CObject* ent);
@@ -666,11 +666,11 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         void* anim = FUN_00324a50(&header, buf, 0);
         header.data = anim;
         if (gAnimManager == 0) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         s32 idx = FUN_00224e48(gAnimManager, mgr->m_szCutsceneName);
         if (gAnimManager == 0) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         FUN_002259a8(gAnimManager, idx, anim, buf);
         FUN_002bcf88(D_0051F420, buf, 1);
@@ -818,11 +818,11 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     FUN_001cf848(mgr->m_animGroup);
     if (mgr->m_bAnimLoaded != 0) {
         if (gAnimManager == 0) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         s32 idx = FUN_00224e48(gAnimManager, mgr->m_szCutsceneName);
         if (gAnimManager == 0) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         FUN_00225610(gAnimManager, idx);
     }
@@ -860,13 +860,13 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
         CPed* restoredPed = reinterpret_cast<CPed*>(FindPlayerPed());
         for (s32 i = 0; i < mgr->m_numRestoreItems; i++) {
             s32 weaponType = mgr->m_pData->m_aRestoreModels[i];
-            CWeaponInfo* weaponInfo = FUN_00407120(weaponType);
+            CWeaponInfo* weaponInfo = GetWeaponInfoForType(weaponType);
             s32 weaponModelId = weaponInfo->m_nModelId;
             u64 flags = FUN_003cbdc8(weaponModelId);
             FUN_003cb900(weaponModelId, 1, NULL);
             FUN_003cba50(0);
-            if (FUN_00407120(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
-                FUN_003cb900(FUN_00407120(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2, 0, NULL);
+            if (GetWeaponInfoForType(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
+                FUN_003cb900(GetWeaponInfoForType(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2, 0, NULL);
                 FUN_003cba50(0);
             }
             if (!(flags & 1)) {
@@ -890,7 +890,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     }
 
     CVectorPad pos;
-    FUN_0024a150(&pos);
+    FindPlayerCoors(&pos);
     FUN_003cc0a8(&pos);
     FUN_003cba50(0);
     FUN_002f4cc0();
@@ -1063,7 +1063,7 @@ void StartCutscene(CCutsceneMgr* mgr) {
         FUN_0037df20(D_006F44D0, 2);
         FUN_0037c7b8(D_006F44D0);
         if (TheHud == 0) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         FUN_0031c180(TheHud, 0, 1, 0, 1);
     }
@@ -1076,7 +1076,7 @@ extern "C" void FUN_00428170(CCutsceneMgr* mgr) {
         FUN_0037df20(D_006F44D0, 2);
         FUN_0037c7b8(D_006F44D0);
         if (TheHud == 0) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         FUN_0031c180(TheHud, 0, 1, 0, 1);
     }
@@ -1206,7 +1206,7 @@ check_running:
                 mgr->m_nSkipFadeTimer -= FloatToInt(ms_fTimeStep * 20.0f);
                 if (mgr->m_nSkipFadeTimer < 0) {
                     if (TheHud == 0) {
-                        FUN_00470cf8();
+                        CHud_Alloc();
                     }
                     FUN_0031d910(TheHud, 0, 1);
                     mgr->m_bCutsceneFinished = 1;

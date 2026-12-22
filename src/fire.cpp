@@ -36,7 +36,7 @@ extern "C" {
     s32 FUN_001a8100(s16 modelIndex);
     s32 FUN_001a7e08(s16 modelIndex);
     void FUN_0042aea8(CEntity* veh);
-    s32 FUN_0020c310(CEntity* ped);
+    s32 IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
     u32 GetRandomNumber() __asm__("FUN_00408058");
     f32 RandFloat01() __asm__("FUN_004080b8");
     s64 FUN_00443bc8(u64 a, s32 b);
@@ -736,7 +736,7 @@ void CFire_Extinguish(CFire* self) {
         if (FUN_001fdae0(self->m_pEntity) && ped->m_nPedState != 0x37) {
             if (ped->m_nPedState == 0x2D) {
                 ped->m_pFire = NULL;
-            } else if (FUN_0020c310(self->m_pEntity)) {
+            } else if (IsPedPlayer(self->m_pEntity)) {
                 FUN_00201ef0(self->m_pEntity);
                 ped->m_pFire = NULL;
             } else {

@@ -192,7 +192,7 @@ extern "C" {
     void FUN_00206ce8(s32);
     s32 FUN_0020ae78(s32);
     s32 FUN_0020afe0(s32);
-    s32 FUN_0020c310(s32);
+    s32 IsPedPlayer(s32) __asm__("FUN_0020c310");
     s32 FUN_0020c320(s32);
     s32 FUN_0020c348(s32);
     void FUN_00210720(s32);
@@ -265,7 +265,7 @@ extern "C" {
     void FUN_00356288(s32, s32, s32, s32);
     s32 FUN_00366480(void*);
     void* FUN_00367bb0(void*, void*);
-    f32 FUN_00369178(f32);
+    f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     void CEntity_RegisterReference(s32, void*) __asm__("FUN_0036d480");
     void FUN_0036d4f8(s32, void*);
     s32 FUN_00370b18(void);
@@ -286,7 +286,7 @@ extern "C" {
     void FUN_003ae8f8(void*, s32, s32);
     s32 FUN_003b5130(s32);
     void FUN_003bb3d8(s32, s32);
-    void FUN_003bb670(s32, s32, s32);
+    void SetPedObjective(s32, s32, s32) __asm__("FUN_003bb670");
     s32 FUN_003c42c0(s32);
     s32 FUN_003c44a8(s32);
     void FUN_003cb968(s32, void*, s32);
@@ -302,7 +302,7 @@ extern "C" {
     s32 FUN_00401338(s32, s32);
     s32 FUN_00401458(s32, s32, s32, s32);
     void FUN_004016a8(s32, s32, void*);
-    s32 FUN_00407120(s32);
+    s32 GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_004300e0(s32);
@@ -312,13 +312,13 @@ extern "C" {
     void FUN_0043c958(s32);
     s32 FUN_00443bc8(u32, s32);
     f32 FUN_0044a448(f32);
-    f32 FUN_0044a648(f32, f32);
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     s32 FUN_0045d41c(s32, void*);
     void FUN_0045d568(void*, s32);
     void* FUN_0046fc98(s32);
     void FUN_00470150(s32);
-    void FUN_00470cf8(s32);
-    s32 FUN_00471400(void);
+    void CHud_Alloc(s32) __asm__("FUN_00470cf8");
+    s32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     s32 FUN_00471788(CPool*, s32);
     s32 FUN_004717d0(CPool*, s32);
     s32 FUN_00471818(CPool*, s32);
@@ -1450,7 +1450,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d38c8);
 #ifdef NON_MATCHING
 s32 ScriptCmd_CheckGlobalFlag48A65C(u8* script) __asm__("FUN_002d3978");
 s32 ScriptCmd_CheckGlobalFlag48A65C(u8* script) {
-    s32 entity = FUN_00471400();
+    s32 entity = CMenuManager_GetInstance();
     bool result = (FUN_003b5130(entity) == 0 && D_0048A65C == 0);
     UpdateCompareFlag(script, result);
     return 0;
@@ -1948,7 +1948,7 @@ s32 ScriptAddPedStat174(u8* script) {
     pedObj->m_stat174 = newValue;
     pedObj->m_ped->m_stat4E4 = static_cast<f32>(newValue);
     if (TheHud == 0) {
-        FUN_00470cf8(0);
+        CHud_Alloc(0);
     }
     FUN_0031f3f0(TheHud, 4);
     return 0;
@@ -1968,7 +1968,7 @@ s32 ScriptAddPedStat175(u8* script) {
     pedObj->m_stat175 = newValue;
     pedObj->m_ped->m_stat4E8 = static_cast<f32>(newValue);
     if (TheHud == 0) {
-        FUN_00470cf8(0);
+        CHud_Alloc(0);
     }
     FUN_0031f3f0(TheHud, 3);
     return 0;
@@ -2309,7 +2309,7 @@ s32 ScriptCmd_SetPedTargetIgnoreFlag(u8* script) {
 
     FUN_00254b90(script, script + 0x10, 2, ScriptParams);
     s32 targetPed = FUN_00471788(ms_pPedPool, ScriptParams[0]);
-    if (FUN_0020c310(targetPed) != 0) {
+    if (IsPedPlayer(targetPed) != 0) {
         s32 poolSize = ms_pPedPool->m_nSize;
         for (s32 i = 0; i < poolSize; i++) {
             TargetPedView* candidate = static_cast<TargetPedView*>(ms_pPedPool->GetSlotRaw(i, 0xD20));
@@ -2819,7 +2819,7 @@ s32 IsTargetAttackerHostileToPlayer(const WeaponTargetInfo* target) {
     if ((entity->m_nFlags & 0xE) == 6) {
         WeaponTargetEntity* attacker = (WeaponTargetEntity*)FUN_00218b38((s32)entity);
         if (attacker != NULL && (attacker->m_nFlags & 0xE) == 6) {
-            if (FUN_0020c310((s32)attacker) == 0) {
+            if (IsPedPlayer((s32)attacker) == 0) {
                 if (attacker->m_pOwner == FindPlayerPed()) {
                     return 1;
                 }
@@ -3006,7 +3006,7 @@ s32 SelectAutoAimTarget(AutoAimTargetEntity* ped) {
     s32 prioritySlot;
     s32 weaponType = ped->m_aWeapons[ped->m_nCurrentWeapon].m_nType;
     if (weaponType < 0x13 || weaponType > 0x23) {
-        AutoAimWeaponInfo* weaponInfo = (AutoAimWeaponInfo*)FUN_00407120(weaponType);
+        AutoAimWeaponInfo* weaponInfo = (AutoAimWeaponInfo*)GetWeaponInfoForType(weaponType);
         f32 range = weaponInfo->m_fRange;
         AutoAimTargetEntity* target = FindCloseAutoAimTarget(1.5707964f, 5.0f, ped, &prioritySlot);
         if (target == NULL) {
@@ -3019,7 +3019,7 @@ s32 SelectAutoAimTarget(AutoAimTargetEntity* ped) {
         D_00486F78 = 1;
         return 1;
     } else {
-        AutoAimWeaponInfo* weaponInfo = (AutoAimWeaponInfo*)FUN_00407120(weaponType);
+        AutoAimWeaponInfo* weaponInfo = (AutoAimWeaponInfo*)GetWeaponInfoForType(weaponType);
         AutoAimTargetEntity* target = FindBestAutoAimTarget(3.1415927f, weaponInfo->m_fRange, ped, &dummy);
         if (target != NULL) {
             ped->m_pVTable->SetTarget(ped, target);
@@ -3391,7 +3391,7 @@ static inline void TryAddPedLockOnCandidate(f32 range, CWeapon2LockOnPed* shoote
 s32 BuildLockOnTargetList(CWeapon2LockOnPed* ped) {
     FUN_00470150((s32)ped->m_pTargetList->m_listHeader);
     CWeapon2LockOnWeaponInfo* weaponInfo =
-        (CWeapon2LockOnWeaponInfo*)FUN_00407120(ped->m_aWeapons[ped->m_nCurrentWeaponSlot].m_eWeaponType);
+        (CWeapon2LockOnWeaponInfo*)GetWeaponInfoForType(ped->m_aWeapons[ped->m_nCurrentWeaponSlot].m_eWeaponType);
     f32 range = weaponInfo->m_fRange;
     if (range < (f32)D_004883AE * 30.0f) {
         u32 nearPedCount = ped->m_nNumNearPeds;
@@ -4182,8 +4182,8 @@ public:
         u32 radiusBits = *reinterpret_cast<u32*>(&radius);
         FUN_001d6e00(radiusBits, 0, reinterpret_cast<s32>(this), eventType, pos, time);
     }
-    inline void SetObjective(s32 objective, CEntity* target) {
-        FUN_003bb670(reinterpret_cast<s32>(this), objective, reinterpret_cast<s32>(target));
+    inline void SetPedObjective(s32 objective, CEntity* target) {
+        SetPedObjective(reinterpret_cast<s32>(this), objective, reinterpret_cast<s32>(target));
     }
     inline void ClearThreatOrStartFleePath() {
         FUN_00218750(reinterpret_cast<s32>(this));
@@ -4339,7 +4339,7 @@ void CCivilianPed::ProcessControl() {
                     player.m_pHooker = NULL;
                     veh->m_pDriver->m_fHealth = 125.0f;
                     FUN_00181ed8(reinterpret_cast<s32>(this));
-                    FUN_003bb670(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                    SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
                     veh->m_pDriver->Say(0x7E);
                 } else {
                     f32 randVal = RandFloat01();
@@ -4355,7 +4355,7 @@ void CCivilianPed::ProcessControl() {
                         bWanderPathAfterExitingCar = true;
                         player.m_pHooker = NULL;
                         FUN_00181ed8(reinterpret_cast<s32>(this));
-                        FUN_003bb670(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                        SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
                         veh->m_pDriver->Say(0x7E);
                     } else {
                         u32 freq = player.m_nSexFrequency;
@@ -4374,7 +4374,7 @@ void CCivilianPed::ProcessControl() {
                 bWanderPathAfterExitingCar = true;
                 player.m_pHooker = NULL;
                 FUN_00181ed8(reinterpret_cast<s32>(this));
-                FUN_003bb670(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
+                SetPedObjective(reinterpret_cast<s32>(this), CIV_OBJ_LEAVE_CAR, reinterpret_cast<s32>(veh));
             }
         }
         if (player.m_nNextSexMoneyUpdateTime < CTimer::m_snTimeInMilliseconds) {
@@ -4721,7 +4721,7 @@ void CCivilianPed::LookForDesiredCar() {
         ped->m_bEnteringDesiredCar = 1;
         ped->m_nPedFlags |= 0x20000ULL;
         FUN_0043b580(reinterpret_cast<s32>(bestVehicle));
-        FUN_003bb670(selfAddr, 0x12, reinterpret_cast<s32>(bestVehicle));
+        SetPedObjective(selfAddr, 0x12, reinterpret_cast<s32>(bestVehicle));
         FUN_003bb3d8(selfAddr, 10000);
     }
 }
@@ -4832,7 +4832,7 @@ void CCivilianPed::CivilianAI() {
             return;
         }
         if (distSqr < 1600.0f) {
-            f32 eventHeading = FUN_00369178(CVectorAtan2(-eventDiff.x, eventDiff.y));
+            f32 eventHeading = NormaliseAngle(CVectorAtan2(-eventDiff.x, eventDiff.y));
             if (eventHeading < 0.0f) {
                 eventHeading += 6.2831855f;
             }
@@ -4915,14 +4915,14 @@ void CCivilianPed::CivilianAI() {
         } else if (m_pedStats->m_fear < m_pedStats->m_temper) {
             if (m_objective == CIV_OBJ_NONE && !GetWeapon()->IsTypeMelee()) {
                 if (threatPed->IsPlayer() && IsGangMember() && bCanAttackPlayerWithCops) {
-                    SetObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
+                    SetPedObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
                 } else if (threatPed->IsPlayer() && FindPlayerPedLocal()->m_nCurrentCops != 0) {
                     SetFlee(threatPed, 5000);
                     bUsePedNodeSeek = true;
                     ClearThreatOrStartFleePath();
                     SetMoveState((distSqr < 900.0f) ? PEDMOVE_RUN : PEDMOVE_WALK);
                 } else {
-                    SetObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
+                    SetPedObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
                 }
             } else {
                 SetFlee(threatPed, 5000);
@@ -4960,7 +4960,7 @@ void CCivilianPed::CivilianAI() {
         return;
     }
     if (!IsEntityPed(threatEntity)) {
-        SetObjective(CIV_OBJ_AIM_GUN_AT, threatEntity);
+        SetPedObjective(CIV_OBJ_AIM_GUN_AT, threatEntity);
         return;
     }
     CPed* threatPed = static_cast<CPed*>(threatEntity);
@@ -4985,7 +4985,7 @@ void CCivilianPed::CivilianAI() {
     if ((threatPed->IsPlayer() && IsGangMember() && bCanAttackPlayerWithCops) ||
         !threatPed->IsPlayer() ||
         FindPlayerPedLocal()->m_nCurrentCops == 0) {
-        SetObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
+        SetPedObjective(CIV_OBJ_GOTO_CHAR_ON_FOOT, threatPed);
         return;
     }
     if (m_objective == CIV_OBJ_KILL_CHAR_ON_FOOT || m_objective == CIV_OBJ_GOTO_CHAR_ON_FOOT) {

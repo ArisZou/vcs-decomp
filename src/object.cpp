@@ -44,7 +44,7 @@ extern "C" {
     u32 GetRandomNumber() __asm__("FUN_00408058");
     void FUN_00356288(f32 x, f32 y, f32 z, CPhysical* self);
     s32 FindPlayerVehicle() __asm__("FUN_0024a2d0");
-    void FUN_0024a150(CVector* outPos);
+    void FindPlayerCoors(CVector* outPos) __asm__("FUN_0024a150");
     CVectorPad* FUN_0024a238();
     void FUN_00154c38(s32 soundId, const CVectorPad& pos, s32 unk);
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
@@ -412,11 +412,11 @@ void CObject::ProcessControl() {
 
             if (FindPlayerVehicle() == 0) {
                 CVector playerPos;
-                FUN_0024a150(&playerPos);
+                FindPlayerCoors(&playerPos);
                 f32 dx = playerPos.x - m_matrix.pos.x;
-                FUN_0024a150(&playerPos);
+                FindPlayerCoors(&playerPos);
                 f32 dy = playerPos.y - m_matrix.pos.y;
-                FUN_0024a150(&playerPos);
+                FindPlayerCoors(&playerPos);
                 f32 dz = playerPos.z - m_matrix.pos.z;
 
                 if (dz > 0.0f && dz < 1.5f && sqrtf_inline(dx * dx + dy * dy) < 1.0f) {

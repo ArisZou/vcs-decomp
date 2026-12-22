@@ -91,12 +91,12 @@ extern "C" {
 }
 
 static inline void SetMatrixRotate(CMatrix* mat, f32 rx, f32 ry, f32 rz) {
-    f32 cx = FUN_0044a0e0(rx);
-    f32 sx = FUN_0044a2d0(rx);
-    f32 cy = FUN_0044a0e0(ry);
-    f32 sy = FUN_0044a2d0(ry);
-    f32 cz = FUN_0044a0e0(rz);
-    f32 sz = FUN_0044a2d0(rz);
+    f32 cx = GameCos(rx);
+    f32 sx = GameSin(rx);
+    f32 cy = GameCos(ry);
+    f32 sy = GameSin(ry);
+    f32 cz = GameCos(rz);
+    f32 sz = GameSin(rz);
     mat->pos.x = 0.0f;
     mat->pos.y = 0.0f;
     mat->pos.z = 0.0f;
@@ -190,7 +190,7 @@ void FerrisWheel_Update(void) {
         break;
     case 2:
         if (D_0048602C < 0.1308997f) {
-            D_00486024 = FUN_0044a2d0(D_0048602C * 7.639437f) * 0.05f;
+            D_00486024 = GameSin(D_0048602C * 7.639437f) * 0.05f;
             swingImpulse = D_00486038;
         }
         if (D_00486024 <= 0.003f) {
@@ -213,8 +213,8 @@ void FerrisWheel_Update(void) {
         D_00486028 -= 6.2831855f;
     }
 
-    f32 c = FUN_0044a0e0(dAngle);
-    f32 s = FUN_0044a2d0(dAngle);
+    f32 c = GameCos(dAngle);
+    f32 s = GameSin(dAngle);
 
     CObjectPlaceable rotation;
     rotation.m_pMatrix = NULL;
@@ -299,8 +299,8 @@ void FerrisWheel_Update(void) {
                 D_0072D228[i] = ang + accel * ms_fTimeStep;
 
                 f32 cabAng = D_00486028 + (f32)i * 0.5235988f;
-                f32 cc = FUN_0044a0e0(cabAng);
-                f32 cs = FUN_0044a2d0(cabAng);
+                f32 cc = GameCos(cabAng);
+                f32 cs = GameSin(cabAng);
                 f32 tx = wx + 0.0f;
                 f32 ty = wy + cc * 0.0f + cs * radius;
                 f32 tz = wz - cs * 0.0f + cc * radius;

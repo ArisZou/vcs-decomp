@@ -47,15 +47,15 @@ extern "C" {
     void FUN_002fa458(void* audio, s32 audioId, s32 soundId, f32 vol, f32 unk2);
     void FUN_002fa480(f32 volume, void* audioMgr, s32 audioEntity, u16 oneShot, void* veh);
     void FUN_0012f570(void* veh, s32 unk);
-    f32 FUN_0044a648(f32 y, f32 x);
-    s32 FUN_0020c310(void* ped);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
+    s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     void FUN_0010e320(u32 addr, u8 val);
     void FUN_001d7940(f32 dt, void* ped, s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk5);
-    void* FUN_003f3968(void* veh, s32 idx);
+    void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void CWorld_Remove(void* ent, s32 unk) __asm__("FUN_0018fa50");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
-    f32 FUN_0044a0e0(f32 angle);
-    f32 FUN_0044a2d0(f32 angle);
+    f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void CWorld_Add(void* ent) __asm__("FUN_0018f8f8");
     f32 FUN_002f4608(void* door);
@@ -82,9 +82,9 @@ extern "C" {
     void D_00394158(void);
     void FUN_00394b40(void);
     void FUN_00394b68(void);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void FUN_00225148(f32 blendDelta, void* animMgr, void* clump, s32 animGroup, s32 animId);
-    f32 FUN_00369178(f32 angle);
+    f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
     void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* speed) __asm__("FUN_003562c0");
     void FUN_002f40b0(CDoor* door, CVehicle* veh);
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
@@ -113,7 +113,7 @@ extern "C" {
     CVectorPad* FUN_0024a238(void);
     void FUN_002d16a8(f32 t, CAutoPilot* ap, CVectorPad* outPos, CVector* outSpeed);
     s32 FUN_0010d438(CAutomobile* self);
-    void FUN_0024a150(CVectorPad* out);
+    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void FUN_0043b580(CAutomobile* self);
     s32 FUN_0043b858(CAutomobile* self, CVectorPad* targetPos, s32 unused);
     void FUN_002bd7c8(f32 strength, void* fireMgr, CEntity* entityOnFire, CEntity* fleeFrom, s32 propagation, s32 unk);
@@ -177,7 +177,7 @@ extern "C" {
                       CVectorPad* dir, s32 fogType, s32 castExtraShadows);
     s32 FUN_0040d478(void);
     s32 FUN_0040d490(void);
-    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* outFound);
+    f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* outFound) __asm__("FUN_001967f8");
     void FUN_003f29d8(f32 p1, void* self, void* p3, void* p4);
     f32 FUN_0044a448(f32 x);
     f32 FUN_0044a548(f32 x);
@@ -233,8 +233,8 @@ extern void* ms_pObjectPool __asm__("D_00487AA4");
 extern u8* D_0048A040;
 extern f32 D_00481A60;
 extern f32 D_004CD144;
-extern u8 D_004CD148;
-extern u8 D_004CD149;
+extern u8 ms_nGameClockHours __asm__("D_004CD148");
+extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
 extern f32 D_004CD14C;
 extern f32 D_004CD13C;
 extern f32 D_00481A44;
@@ -1861,7 +1861,7 @@ void CAutomobile::TellHeliToGoToCoors(f32 x, f32 y, f32 z, u8 speed) {
     m_nEntityStatus = STATUS_PHYSICS;
 
     if (m_fOrientation == 0.0f) {
-        f32 angle = FUN_0044a648(m_matrix.up.y, m_matrix.up.x);
+        f32 angle = CVectorAtan2(m_matrix.up.y, m_matrix.up.x);
         if (angle < 0.0f) {
             angle += 6.2831855f;
         }
@@ -1899,7 +1899,7 @@ void CAutomobile::TellPlaneToGoToCoors(f32 x, f32 y, f32 z, u8 speed) {
     m_nEntityStatus = STATUS_PHYSICS;
 
     if (m_fOrientation == 0.0f) {
-        f32 angle = FUN_0044a648(m_matrix.up.y, m_matrix.up.x);
+        f32 angle = CVectorAtan2(m_matrix.up.y, m_matrix.up.x);
         if (angle < 0.0f) {
             angle += 6.2831855f;
         }
@@ -2434,11 +2434,11 @@ void CAutomobile::ProcessBuoyancy(void) {
                                                 static_cast<CPed*>(m_pDriver), 0);
                     }
                     for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
-                        if (GetPassenger(i) != NULL) {
-                            CPed* passenger = GetPassenger(i);
+                        if (CVehicle_GetPassenger(i) != NULL) {
+                            CPed* passenger = CVehicle_GetPassenger(i);
                             passenger->m_bTouchingWater = true;
                             CVehicle_RemoveOccupant(this, WEAPONTYPE_DROWNING, 0,
-                                                    GetPassenger(i), 0);
+                                                    CVehicle_GetPassenger(i), 0);
                         }
                     }
                 } else {
@@ -2553,7 +2553,7 @@ void CAutomobile_DrownOccupants(CAutomobile* self) {
         u8* driverBytes = reinterpret_cast<u8*>(driver);
         *reinterpret_cast<u64*>(driverBytes + 0xE8) |= PED_FLAG_IN_WATER;
         if (*reinterpret_cast<s32*>(driverBytes + 0x8A4) != PED_STATE_DIE_DROWNING &&
-            (FUN_0020c310(driver) != 0 || !self->m_bWaterTight)) {
+            (IsPedPlayer(driver) != 0 || !self->m_bWaterTight)) {
             if (*reinterpret_cast<f32*>(driverBytes + 0x4E4) < 30.0f) {
                 s32 newVal = D_004CDA08[8] - 8;
                 if (newVal < 0) {
@@ -2566,12 +2566,12 @@ void CAutomobile_DrownOccupants(CAutomobile* self) {
     }
 
     for (s32 i = 0; i < static_cast<s32>(self->m_nMaxPassengers); i++) {
-        void* passenger = FUN_003f3968(self, i);
+        void* passenger = CVehicle_GetPassenger(self, i);
         if (passenger != NULL) {
             u8* passBytes = reinterpret_cast<u8*>(passenger);
             if (*reinterpret_cast<s32*>(passBytes + 0x8A4) != PED_STATE_DIE_DROWNING) {
                 *reinterpret_cast<u64*>(passBytes + 0xE8) |= PED_FLAG_IN_WATER;
-                if (FUN_0020c310(passenger) != 0 || !self->m_bWaterTight) {
+                if (IsPedPlayer(passenger) != 0 || !self->m_bWaterTight) {
                     FUN_001d7940(ms_fTimeStep, passenger, 0, WEAPON_TYPE_DROWNING, 0, 0, 0);
                 }
             }
@@ -2583,7 +2583,7 @@ extern "C" void FUN_00139ed8(CAutomobile* self) {
     if (*(u8**)((u8*)self + 0x384) != NULL) {
         *(u64*)(*(u8**)((u8*)self + 0x384) + 0xE8) |= 0x400000000000000ULL;
         if (*(s32*)(*(u8**)((u8*)self + 0x384) + 0x8A4) != 0x10 &&
-            (FUN_0020c310(*(u8**)((u8*)self + 0x384)) != 0 || !(self->m_nFlags268 & 0x20000ULL))) {
+            (IsPedPlayer(*(u8**)((u8*)self + 0x384)) != 0 || !(self->m_nFlags268 & 0x20000ULL))) {
             if (*(f32*)(*(u8**)((u8*)self + 0x384) + 0x4E4) < 30.0f) {
                 s32 val = D_004CDA08[8] - 8;
                 if (val < 0) {
@@ -2595,10 +2595,10 @@ extern "C" void FUN_00139ed8(CAutomobile* self) {
         }
     }
     for (s32 i = 0; i < (s32)*((u8*)self + 0x235); i++) {
-        if (FUN_003f3968(self, i) != NULL && *(s32*)((u8*)FUN_003f3968(self, i) + 0x8A4) != 0x10) {
-            *(u64*)((u8*)FUN_003f3968(self, i) + 0xE8) |= 0x400000000000000ULL;
-            if (FUN_0020c310(FUN_003f3968(self, i)) != 0 || !(self->m_nFlags268 & 0x20000ULL)) {
-                FUN_001d7940(ms_fTimeStep, FUN_003f3968(self, i), 0, 0x2E, 0, 0, 0);
+        if (CVehicle_GetPassenger(self, i) != NULL && *(s32*)((u8*)CVehicle_GetPassenger(self, i) + 0x8A4) != 0x10) {
+            *(u64*)((u8*)CVehicle_GetPassenger(self, i) + 0xE8) |= 0x400000000000000ULL;
+            if (IsPedPlayer(CVehicle_GetPassenger(self, i)) != 0 || !(self->m_nFlags268 & 0x20000ULL)) {
+                FUN_001d7940(ms_fTimeStep, CVehicle_GetPassenger(self, i), 0, 0x2E, 0, 0, 0);
             }
         }
     }
@@ -2618,7 +2618,7 @@ extern "C" {
     void FUN_0014fdf0(CAutomobile* self);
     s32 FUN_003e99d0(void* self);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
-    void FUN_003bb670(void* ped, s32 objective, void* veh);
+    void SetPedObjective(void* ped, s32 objective, void* veh) __asm__("FUN_003bb670");
     s32 FUN_003f39f0(void* self);
     void FUN_0036c100(void* self);
     void FUN_003eee68(void* self);
@@ -2707,8 +2707,8 @@ void CAutomobile::ProcessControl(void) {
         FUN_001f3060(m_pDriver);
     }
     for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
-        if (FUN_003f3968(this, i) != NULL) {
-            FUN_001f3060(FUN_003f3968(this, i));
+        if (CVehicle_GetPassenger(this, i) != NULL) {
+            FUN_001f3060(CVehicle_GetPassenger(this, i));
         }
     }
 
@@ -2786,7 +2786,7 @@ void CAutomobile::ProcessControl(void) {
             f32 playerSpeedMag = sqrtf_ee(FUN_0024a238()->MagnitudeSqr());
             if (playerSpeedMag <= 0.4f || m_vecFrictionMoveSpeed.Magnitude() >= 0.3f) {
                 CVectorPad playerPos;
-                FUN_0024a150(&playerPos);
+                FindPlayerCoors(&playerPos);
                 if ((m_matrix.pos - playerPos).Magnitude() > 50.0f) {
                     strongGrip2 = true;
                 }
@@ -2829,7 +2829,7 @@ void CAutomobile::ProcessControl(void) {
         }
         m_bDriverLastFrame = 1;
 
-        if (IsUpsideDown() && FUN_003e99d0(this) && !FUN_0020c310(m_pDriver)) {
+        if (IsUpsideDown() && FUN_003e99d0(this) && !IsPedPlayer(m_pDriver)) {
             bool leaderBlocks = false;
             if (((CPed*)m_pDriver)->m_leader != NULL) {
                 if (IsPedInVehicle(((CPed*)m_pDriver)->m_leader) != 0) {
@@ -2837,30 +2837,30 @@ void CAutomobile::ProcessControl(void) {
                 }
             }
             if (!leaderBlocks && ((CPed*)m_pDriver)->CharCreatedBy != 2) {
-                FUN_003bb670(m_pDriver, 0x10, this);
+                SetPedObjective(m_pDriver, 0x10, this);
             }
         }
     }
 
     if (FUN_003f39f0(this) > 0 && IsUpsideDown() && FUN_003e99d0(this)) {
         for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
-            if (FUN_003f3968(this, i) == NULL) {
+            if (CVehicle_GetPassenger(this, i) == NULL) {
                 continue;
             }
-            CPed* pass = (CPed*)FUN_003f3968(this, i);
-            if (FUN_0020c310(pass)) {
+            CPed* pass = (CPed*)CVehicle_GetPassenger(this, i);
+            if (IsPedPlayer(pass)) {
                 continue;
             }
-            pass = (CPed*)FUN_003f3968(this, i);
+            pass = (CPed*)CVehicle_GetPassenger(this, i);
             if (pass->m_leader != NULL) {
-                pass = (CPed*)FUN_003f3968(this, i);
+                pass = (CPed*)CVehicle_GetPassenger(this, i);
                 if (IsPedInVehicle(pass->m_leader) != 0) {
                     continue;
                 }
             }
-            pass = (CPed*)FUN_003f3968(this, i);
+            pass = (CPed*)CVehicle_GetPassenger(this, i);
             if (pass->CharCreatedBy != 2) {
-                FUN_003bb670((CPed*)FUN_003f3968(this, i), 0x10, this);
+                SetPedObjective((CPed*)CVehicle_GetPassenger(this, i), 0x10, this);
             }
         }
     }
@@ -2909,7 +2909,7 @@ void CAutomobile::ProcessControl(void) {
         }
         if (m_nModelIndex == -0x3AF && D_0048A180 == 0) {
             CVectorPad playerPos;
-            FUN_0024a150(&playerPos);
+            FindPlayerCoors(&playerPos);
             if (FUN_0014ec30(this) != 0 || (m_nPhysicalFlags & (1ULL << 40)) != 0) {
                 FUN_002749b8(1);
                 ((void (*)(CAutomobile*, CEntity*, s32))((void**)m_vtable)[0xA8 / 4])(this, FindPlayerPed(), 0);
@@ -2930,7 +2930,7 @@ void CAutomobile::ProcessControl(void) {
             }
             s32 state = driver->m_nPedState;
             if (state == 0x3F || state == 0x3C || state == 0x41 || state == 0x43) {
-                if (!FUN_0020c310(driver)) {
+                if (!IsPedPlayer(driver)) {
                     jumpedFromElse = true;
                     break;
                 }
@@ -3175,7 +3175,7 @@ void CAutomobile::ProcessControl(void) {
             brakeIt = true;
         } else {
             driver = (CPed*)m_pDriver;
-            if (driver != NULL && FUN_0020c310(driver)) {
+            if (driver != NULL && IsPedPlayer(driver)) {
                 s32 state = driver->m_nPedState;
                 if (state != 0x41 && state != 0x3C) {
                     if (state == 0x3F || driver->m_objective == 0x10) {
@@ -3993,8 +3993,8 @@ void CAutomobile::ProcessControl(void) {
     CVectorPad frontWheelFwd;
     CVectorPad rearWheelFwd;
     {
-        f32 s = -FUN_0044a2d0(m_fSteerAngle);
-        f32 c = FUN_0044a0e0(m_fSteerAngle);
+        f32 s = -GameSin(m_fSteerAngle);
+        f32 c = GameCos(m_fSteerAngle);
         frontWheelFwd = m_matrix.right * s + m_matrix.up * c;
         rearWheelFwd = m_matrix.up;
         if ((handling->m_nHandlingFlags & 0x20) != 0) {
@@ -4440,7 +4440,7 @@ void CAutomobile::PreRender(void) {
 
     if ((mi->m_nVehicleFlags & 0x40) != 0) {
         CVectorPad playerPos;
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         f32 dustRate = 16.0f - CTimer::GetTimeStep() * 4.0f;
         if (dustRate < 2.0f) {
             dustRate = 2.0f;
@@ -4712,8 +4712,8 @@ void CAutomobile::PreRender(void) {
         if (localExhaust.x != 0.0f || localExhaust.y != 0.0f || localExhaust.z != 0.0f) {
             CVectorPad vel(0.0f, 0.0f, 0.0f);
             if (fwdSpeed < 10.0f) {
-                f32 s = -FUN_0044a2d0(m_fSteerAngle);
-                f32 c = FUN_0044a0e0(m_fSteerAngle);
+                f32 s = -GameSin(m_fSteerAngle);
+                f32 c = GameCos(m_fSteerAngle);
                 CVectorPad steerFwd(s * m_matrix.right.x + c * m_matrix.up.x,
                                     s * m_matrix.right.y + c * m_matrix.up.y,
                                     s * m_matrix.right.z + c * m_matrix.up.z);
@@ -4843,8 +4843,8 @@ void CAutomobile::PreRender(void) {
 
                 CVectorPad zeroDir(0.0f, 0.0f, 0.0f);
                 f32 angle = (f32)(CTimer::GetTimeInMilliseconds() & 0x3FF) * 0.0061328127f;
-                f32 sirenSin = FUN_0044a2d0(angle) * 8.0f;
-                f32 sirenCos = FUN_0044a0e0(angle) * 8.0f;
+                f32 sirenSin = GameSin(angle) * 8.0f;
+                f32 sirenCos = GameCos(angle) * 8.0f;
                 (void)sirenSin;
                 (void)sirenCos;
 
@@ -4917,10 +4917,10 @@ void CAutomobile::PreRender(void) {
         m_nModelIndex != 0xF6 && m_nModelIndex != -0x3d8 &&
         GetVehicleAppearance() != VEHICLE_APPEARANCE_HELI) {
         bool shouldLightsBeOn =
-            D_004CD148 > 20 ||
-            (D_004CD148 > 19 && (u32)((m_nFlags >> 54) & 0x3F) < (u32)D_004CD149) ||
-            D_004CD148 < 6 ||
-            (D_004CD148 < 7 && (u32)D_004CD149 < (u32)((m_nFlags >> 54) & 0x3F)) ||
+            ms_nGameClockHours > 20 ||
+            (ms_nGameClockHours > 19 && (u32)((m_nFlags >> 54) & 0x3F) < (u32)ms_nGameClockMinutes) ||
+            ms_nGameClockHours < 6 ||
+            (ms_nGameClockHours < 7 && (u32)ms_nGameClockMinutes < (u32)((m_nFlags >> 54) & 0x3F)) ||
             (f32)(s32)((m_nFlags >> 54) & 0xFF) * 2e-05f < D_004CD14C ||
             (f32)(s32)((m_nFlags >> 54) & 0xFF) * 2e-05f < D_004CD13C;
 
@@ -5400,7 +5400,7 @@ afterLights:
         m_aWheelSkidUnk[1] > 0.112500004f && m_matrix.pos.z < 30.0f) {
         s32 foundGround = 0;
         f32 waterZ = -1000.0f;
-        f32 groundZ = FUN_001967f8(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &foundGround);
+        f32 groundZ = CWorld_FindGroundZFor3DCoord(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &foundGround);
         if (FUN_0026ee50(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &waterZ, 0) == 0) {
             waterZ = 0.0f;
         }
@@ -5441,7 +5441,7 @@ afterLights:
     pos.z = m_aWheelPosition[3];
     if (FUN_003f47a0(&m_damageManager, 3) == WHEEL_STATUS_BURST) {
         mat.m_matrix.SetRotate(m_aWheelRotation[3], 0.0f,
-                               0.3f * FUN_0044a2d0(m_aWheelRotation[3]));
+                               0.3f * GameSin(m_aWheelRotation[3]));
     } else {
         mat.m_matrix.SetRotateX(m_aWheelRotation[3]);
     }
@@ -5485,7 +5485,7 @@ afterLights:
     pos.z = m_aWheelPosition[1];
     if (FUN_003f47a0(&m_damageManager, 1) == WHEEL_STATUS_BURST) {
         f32 rot = -m_aWheelRotation[1];
-        mat.m_matrix.SetRotate(rot, 0.0f, PI + 0.3f * FUN_0044a2d0(rot));
+        mat.m_matrix.SetRotate(rot, 0.0f, PI + 0.3f * GameSin(rot));
     } else {
         mat.m_matrix.SetRotate(-m_aWheelRotation[1], 0.0f, PI);
     }
@@ -5530,7 +5530,7 @@ afterLights:
         pos.z = m_aWheelPosition[3];
         if (FUN_003f47a0(&m_damageManager, 3) == WHEEL_STATUS_BURST) {
             mat.m_matrix.SetRotate(m_aWheelRotation[3], 0.0f,
-                                   0.3f * FUN_0044a2d0(m_aWheelRotation[3]));
+                                   0.3f * GameSin(m_aWheelRotation[3]));
         } else {
             mat.m_matrix.SetRotateX(m_aWheelRotation[3]);
         }
@@ -5564,7 +5564,7 @@ afterLights:
         pos.z = m_aWheelPosition[1];
         if (FUN_003f47a0(&m_damageManager, 1) == WHEEL_STATUS_BURST) {
             f32 rot = -m_aWheelRotation[1];
-            mat.m_matrix.SetRotate(rot, 0.0f, PI + 0.3f * FUN_0044a2d0(rot));
+            mat.m_matrix.SetRotate(rot, 0.0f, PI + 0.3f * GameSin(rot));
         } else {
             mat.m_matrix.SetRotate(-m_aWheelRotation[1], 0.0f, PI);
         }
@@ -5648,7 +5648,7 @@ afterLights:
             }
             if (FUN_003f47a0(&m_damageManager, 2) == WHEEL_STATUS_BURST) {
                 mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f,
-                                       steerRight + 0.3f * FUN_0044a2d0(m_aWheelRotation[2]));
+                                       steerRight + 0.3f * GameSin(m_aWheelRotation[2]));
             } else {
                 mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f, steerRight);
             }
@@ -5697,7 +5697,7 @@ afterLights:
             if (FUN_003f47a0(&m_damageManager, 0) == WHEEL_STATUS_BURST) {
                 f32 rot = -m_aWheelRotation[0];
                 mat.m_matrix.SetRotate(rot, 0.0f,
-                                       PI + steerLeft + 0.3f * FUN_0044a2d0(rot));
+                                       PI + steerLeft + 0.3f * GameSin(rot));
             } else {
                 mat.m_matrix.SetRotate(-m_aWheelRotation[0], 0.0f, PI + steerLeft);
             }
@@ -5742,7 +5742,7 @@ afterLights:
         pos.z = m_aWheelPosition[2];
         if (FUN_003f47a0(&m_damageManager, 2) == WHEEL_STATUS_BURST) {
             mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f,
-                                   m_fSteerAngle + 0.3f * FUN_0044a2d0(m_aWheelRotation[2]));
+                                   m_fSteerAngle + 0.3f * GameSin(m_aWheelRotation[2]));
         } else {
             mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f, m_fSteerAngle);
         }
@@ -5769,7 +5769,7 @@ afterLights:
 
         if (m_damageManager.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING &&
             m_aCarNodes[CAR_BOOT] != NULL) {
-            f32 sinSteer = FUN_0044a2d0(m_fSteerAngle);
+            f32 sinSteer = GameSin(m_fSteerAngle);
             mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_BOOT] + 0x10));
             pos = mat.m_matrix.GetPosition();
             mat.m_matrix.SetRotate(0.0f, 0.0f, -m_fSteerAngle);
@@ -5798,7 +5798,7 @@ afterLights:
                     }
                     m_fPropellerRotation = rotation;
                 } else {
-                    f32 wave = FUN_0044a2d0(
+                    f32 wave = GameSin(
                         (f32)((s32)CTimer::GetTimeInMilliseconds() % 10000) * 0.014285714f);
                     rotation = m_fPropellerRotation + wave * 0.13f;
                 }
@@ -7028,11 +7028,11 @@ void CAutomobile::ForkliftControl(void) {
 
             f32 objHeading = 0.0f;
             if (obj->m_matrix.up.x != 0.0f || obj->m_matrix.up.y != 0.0f) {
-                objHeading = FUN_0044a648(-obj->m_matrix.up.x, obj->m_matrix.up.y);
+                objHeading = CVectorAtan2(-obj->m_matrix.up.x, obj->m_matrix.up.y);
             }
             f32 selfHeading = 0.0f;
             if (selfMat.m_matrix.up.x != 0.0f || selfMat.m_matrix.up.y != 0.0f) {
-                selfHeading = FUN_0044a648(-selfMat.m_matrix.up.x, selfMat.m_matrix.up.y);
+                selfHeading = CVectorAtan2(-selfMat.m_matrix.up.x, selfMat.m_matrix.up.y);
             }
             obj->SetHeading(objHeading - selfHeading);
 
@@ -7156,16 +7156,16 @@ void CAutomobile::TankControl(void) {
         CTimer::m_snTimeInMilliseconds > playerInfo.m_nTankShotTimer + 800U) {
         playerInfo.m_nTankShotTimer = CTimer::m_snTimeInMilliseconds;
 
-        f32 sinTurret = FUN_0044a2d0(-m_fUnk7DC);
-        f32 cosTurret = FUN_0044a0e0(-m_fUnk7DC);
+        f32 sinTurret = GameSin(-m_fUnk7DC);
+        f32 cosTurret = GameCos(-m_fUnk7DC);
         CVectorPad turretDir;
         turretDir.x = m_matrix.right.x * sinTurret + m_matrix.up.x * cosTurret;
         turretDir.y = m_matrix.right.y * sinTurret + m_matrix.up.y * cosTurret;
         turretDir.z = m_matrix.right.z * sinTurret + m_matrix.up.z * cosTurret;
         turretDir.pad = 0.0f;
 
-        f32 cosAngle = FUN_0044a0e0(m_fUnk7DC);
-        f32 sinAngle = FUN_0044a2d0(m_fUnk7DC);
+        f32 cosAngle = GameCos(m_fUnk7DC);
+        f32 sinAngle = GameSin(m_fUnk7DC);
         CVectorPad rotatedEnd(
             cosAngle * baseToEnd.x - sinAngle * baseToEnd.y,
             sinAngle * baseToEnd.x + cosAngle * baseToEnd.y,
@@ -7346,8 +7346,8 @@ void CAutomobile::PlaceOnRoadProperly(void) {
 
     f32 len = lenFwd + lenBack;
     f32 angle = FUN_00449d60((frontZ - rearZ) / len);
-    f32 c = FUN_0044a0e0(angle);
-    f32 s = FUN_0044a2d0(angle);
+    f32 c = GameCos(angle);
+    f32 s = GameSin(angle);
 
     m_matrix.right.x = (front.y - rear.y) / len;
     m_matrix.right.y = -(front.x - rear.x) / len;
@@ -7386,14 +7386,14 @@ CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
     ped->m_vehDoor = door;
     ped->SetPedState(1); // PED_IDLE
     if (gAnimManager == NULL) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     FUN_00225148(100.0f, gAnimManager, ped->m_pRwObject, ped->m_animGroup, 6); // ANIM_STD_IDLE
     CPed::PedSetOutCarCB(NULL, ped);
     ped->SetMoveState(1); // PEDMOVE_STILL
 
     if (GetUp().z < 0.0f) {
-        ped->SetHeading(FUN_00369178(GetForward().Heading() + 3.1415927f));
+        ped->SetHeading(NormaliseAngle(GetForward().Heading() + 3.1415927f));
     } else {
         ped->SetHeading(GetForward().Heading());
     }
@@ -7647,8 +7647,8 @@ void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAn
         f32 steerCos = 0.0f;
         if (steerAngle > -100.0f) {
             canSteer = true;
-            steerSin = FUN_0044a2d0(steerAngle);
-            steerCos = FUN_0044a0e0(steerAngle);
+            steerSin = GameSin(steerAngle);
+            steerCos = GameCos(steerAngle);
         }
 
         u32 status = (u32)m_nEntityStatus;
@@ -8048,7 +8048,7 @@ void CAutomobile::ProcessAutoPilotRoute(void) {
                 case MISSION_BLOCKPLAYER_CLOSE:
                 case MISSION_BLOCKPLAYER_HANDBRAKESTOP: {
                     CVectorPad playerPos;
-                    FUN_0024a150(&playerPos);
+                    FindPlayerCoors(&playerPos);
                     FUN_0043b858(this, &playerPos, 0);
                     return;
                 }

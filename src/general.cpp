@@ -19,7 +19,7 @@ static inline f32 MinF(f32 a, f32 b) {
 }
 
 extern "C" {
-    f32 FUN_0044a648(f32 y, f32 x);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 FUN_0044a8e8(f32 x, f32 y);
     f32 FUN_0044a1e8(f32 x);
 
@@ -31,11 +31,11 @@ extern "C" {
 
 #ifdef NON_MATCHING
 f32 CGeneral::GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) {
-    return FUN_0044a648(x2 - x1, y1 - y2) * 57.295776f;
+    return CVectorAtan2(x2 - x1, y1 - y2) * 57.295776f;
 }
 #else
 f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2) {
-    return FUN_0044a648(x2 - x1, y1 - y2) * 57.295776f;
+    return CVectorAtan2(x2 - x1, y1 - y2) * 57.295776f;
 }
 #endif
 
@@ -97,7 +97,7 @@ f32 FUN_00369178(f32 angle) {
 
 #ifdef NON_MATCHING
 u16 CGeneral::GetNodeHeadingFromVector(f32 x, f32 y) {
-    f32 angle = FUN_0044a648(-x, y);
+    f32 angle = CVectorAtan2(-x, y);
     if (angle < 0.0f) {
         angle += 6.2831855f;
     }
@@ -109,7 +109,7 @@ u16 CGeneral::GetNodeHeadingFromVector(f32 x, f32 y) {
 }
 #else
 u16 FUN_00369258(f32 x, f32 y) {
-    f32 angle = FUN_0044a648(-x, y);
+    f32 angle = CVectorAtan2(-x, y);
     if (angle < 0.0f) {
         angle = angle + DelayF(6.2831855f);
     }

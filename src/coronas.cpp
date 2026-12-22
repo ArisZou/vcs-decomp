@@ -47,7 +47,7 @@ extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern f32 D_004CD434;
-    extern s32 D_004CD148;
+    extern s32 ms_nGameClockHours __asm__("D_004CD148");
     extern f32 D_004CD13C;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 
@@ -364,7 +364,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
             lightOn = true;
             break;
         case 1:
-            if (D_004CD148 > 18 || D_004CD148 < 7) {
+            if (ms_nGameClockHours > 18 || ms_nGameClockHours < 7) {
                 lightOn = true;
             }
             break;
@@ -379,7 +379,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
             }
             break;
         case 3:
-            if (D_004CD148 > 18 || D_004CD148 < 7 || D_004CD13C > 0.5f) {
+            if (ms_nGameClockHours > 18 || ms_nGameClockHours < 7 || D_004CD13C > 0.5f) {
                 if ((self->m_nRandomSeed ^ m_snTimeInMilliseconds) & 0x60) {
                     lightOn = true;
                 } else {
@@ -394,7 +394,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
             lightOn = ((m_snTimeInMilliseconds + i * 0x80) & 0x200) != 0;
             break;
         case 5:
-            if (D_004CD148 > 18 || D_004CD148 < 7) {
+            if (ms_nGameClockHours > 18 || ms_nGameClockHours < 7) {
                 lightOn = ((m_snTimeInMilliseconds + i * 0x80) & 0x200) != 0;
             }
             break;
@@ -402,7 +402,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
             lightOn = ((m_snTimeInMilliseconds + i * 0x100) & 0x400) != 0;
             break;
         case 7:
-            if (D_004CD148 > 18 || D_004CD148 < 7) {
+            if (ms_nGameClockHours > 18 || ms_nGameClockHours < 7) {
                 lightOn = ((m_snTimeInMilliseconds + i * 0x100) & 0x400) != 0;
             }
             break;
@@ -410,7 +410,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
             lightOn = ((m_snTimeInMilliseconds + i * 0x200) & 0x800) != 0;
             break;
         case 9:
-            if (D_004CD148 > 18 || D_004CD148 < 7) {
+            if (ms_nGameClockHours > 18 || ms_nGameClockHours < 7) {
                 lightOn = ((m_snTimeInMilliseconds + i * 0x200) & 0x800) != 0;
             }
             break;
@@ -431,7 +431,7 @@ extern "C" void FUN_0027e430(CEntity* self) {
             break;
         }
         case 11:
-            if (D_004CD148 > 18 || D_004CD148 < 7) {
+            if (ms_nGameClockHours > 18 || ms_nGameClockHours < 7) {
                 u32 seed = self->m_nRandomSeed;
                 if (seed > 16) {
                     lightOn = true;

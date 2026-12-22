@@ -162,14 +162,14 @@ extern "C" {
     void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
     void FUN_00200268(void* ped, s32 weaponType, s32 ammo);
     void DMAudio_PlayOneShot(f32 x, f32 y, void* audio, s32 arg4, s32 arg5) __asm__("FUN_002fa458");
-    f32 FUN_0044a2d0(f32 x);
-    f32 FUN_0044a0e0(f32 x);
+    f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
     void FUN_003899b0(f32, f32, f32, f32, f32, f32, f32, s32, CEntity*, s32, void*, CVectorPad*, s32, u8, u8, u8);
     void FUN_0027dd10(f32, f32, s32, f32, CEntity*, u8, u8, u8, u8, CVectorPad*, s32, s32);
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void CPickups_CreateSomeMoney(CVectorPad* pos, s32 money) __asm__("FUN_001e17f0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+    f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     s32 FUN_002cea70(void* weaponSlot);
     void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) __asm__("FUN_001e1af0");
     void FUN_00200440(void* ped);
@@ -213,7 +213,7 @@ extern "C" {
     extern u8 D_006EE250;
 
     void FUN_00472688(f32 x, f32 y, f32 z, CEntity* ent);
-    void FUN_0024a150(CVectorPad* out);
+    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void SetFrictionMoveSpeed(CEntity* ent, CVectorPad* speed) __asm__("FUN_003562c0");
     void FUN_003c3208(CEntity* ent);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
@@ -222,7 +222,7 @@ extern "C" {
     s32 FUN_002a9e08(void);
     s32 FUN_003cba78(u16 model);
     void FUN_002cdfb0(void* weaponSlot);
-    void FUN_00470cf8(s32 arg);
+    void CHud_Alloc(s32 arg) __asm__("FUN_00470cf8");
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     void* CText_Construct(void* arg) __asm__("FUN_003fb340");
     void* Text_Get(void* text, void* key) __asm__("FUN_003fb1a8");
@@ -247,7 +247,7 @@ extern "C" {
     void FUN_00470e40(u8* col, u8 r, u8 g, u8 b, u8 a);
     void FUN_003f4020(u8* col);
     void FUN_003f3d10(void* str, s32 x, s32 y);
-    s32 FUN_0018fc88(CVectorPad* a, CVectorPad* b, s32, s32, s32, s32, s32, s32);
+    s32 CWorld_GetIsLineOfSightClear(CVectorPad* a, CVectorPad* b, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
     s32 FUN_00197908(f32 radius, CVectorPad* pos, s32, s32, s32, s32, s32, s32, s32);
     void FUN_003af508(void* text, s32 time, s32 flag);
     void FUN_002394c0(void* ped, s32 time);
@@ -600,13 +600,13 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
             return ret;
         }
         CVectorPad camPos1, camPos2, camPos3, camPos4;
-        FUN_0024a150(&camPos1);
+        FindPlayerCoors(&camPos1);
         f32 dx1 = camPos1.x - pickup->m_vecPos.x;
-        FUN_0024a150(&camPos2);
+        FindPlayerCoors(&camPos2);
         f32 dx2 = camPos2.x - pickup->m_vecPos.x;
-        FUN_0024a150(&camPos3);
+        FindPlayerCoors(&camPos3);
         f32 dy1 = camPos3.y - pickup->m_vecPos.y;
-        FUN_0024a150(&camPos4);
+        FindPlayerCoors(&camPos4);
         f32 dy2 = camPos4.y - pickup->m_vecPos.y;
         f32 distSq = dx1 * dx2 + dy1 * dy2;
         if (distSq <= 100.0f) {
@@ -739,7 +739,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                             }
                             if (!pickup->m_bWasControlMessageShown) {
                                 if (TheHud == NULL) {
-                                    FUN_00470cf8(0);
+                                    CHud_Alloc(0);
                                 }
                                 if (gTextObject == NULL) {
                                     gTextObject = CText_Construct(AllocMemory(5000));
@@ -751,7 +751,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                                 canPickUp = false;
                             } else if (pickup->m_bWasControlMessageShown) {
                                 if (TheHud == NULL) {
-                                    FUN_00470cf8(0);
+                                    CHud_Alloc(0);
                                 }
                                 FUN_0031c180(TheHud, NULL, 0, 0, 1);
                             }
@@ -765,7 +765,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
             }
         } else if (pickup->m_bWasControlMessageShown) {
             if (TheHud == NULL) {
-                FUN_00470cf8(0);
+                CHud_Alloc(0);
             }
             FUN_0031c180(TheHud, NULL, 0, 0, 1);
             pickup->m_bWasControlMessageShown = 0;
@@ -798,7 +798,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
             ret = CPickup_Collect(pickup, ped, veh, playerId, 100, -1);
             if (pickup->m_bWasControlMessageShown && ret != 0) {
                 if (TheHud == NULL) {
-                    FUN_00470cf8(0);
+                    CHud_Alloc(0);
                 }
                 FUN_0031c180(TheHud, NULL, 0, 0, 1);
             }
@@ -956,7 +956,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
             }
             if (FUN_00255da8() != 0) {
                 if (TheHud == NULL) {
-                    FUN_00470cf8(0);
+                    CHud_Alloc(0);
                 }
                 if (gTextObject == NULL) {
                     gTextObject = CText_Construct(AllocMemory(5000));
@@ -966,7 +966,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
             }
             if ((u32)gPlayers[PlayerInFocus].m_nMoney < pickup->m_nQuantity) {
                 if (TheHud == NULL) {
-                    FUN_00470cf8(0);
+                    CHud_Alloc(0);
                 }
                 if (gTextObject == NULL) {
                     gTextObject = CText_Construct(AllocMemory(5000));
@@ -976,7 +976,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
             }
             gPlayers[PlayerInFocus].m_nMoney -= pickup->m_nQuantity;
             if (TheHud == NULL) {
-                FUN_00470cf8(0);
+                CHud_Alloc(0);
             }
             FUN_0031c180(TheHud, NULL, 1, 0, 1);
             ret = 1;
@@ -1256,8 +1256,8 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
     }
 
     f32 angle = (f32)(m_snTimeInMilliseconds & 0x7FF) * 0.0030566407f;
-    f32 cosAngle = FUN_0044a0e0(angle) * scale;
-    f32 sinAngle = FUN_0044a2d0(angle);
+    f32 cosAngle = GameCos(angle) * scale;
+    f32 sinAngle = GameSin(angle);
     ent->m_matrix.right.x = cosAngle;
     ent->m_matrix.right.y = sinAngle * scale;
     ent->m_matrix.right.z = 0.0f;
@@ -1274,8 +1274,8 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
         ent->m_matrix.pos.z = pickup->m_vecPos.z;
 
         CPickupMatrixTemp m1;
-        f32 cosX = FUN_0044a0e0(ent->m_matrix.right.z);
-        f32 sinX = FUN_0044a2d0(0.0f);
+        f32 cosX = GameCos(ent->m_matrix.right.z);
+        f32 sinX = GameSin(0.0f);
         m1.right.x = 1.0f;
         m1.right.y = 0.0f;
         m1.right.z = 0.0f;
@@ -1289,12 +1289,12 @@ void CPickups_DoPickUpEffects(CEntity* ent) {
         m1.pos.y = 0.0f;
         m1.pos.z = 0.0f;
 
-        f32 cosRotX = FUN_0044a0e0(0.0781384f);
-        f32 sinRotX = FUN_0044a2d0(0.0781384f);
-        f32 cosRotY = FUN_0044a0e0(-0.51890385f);
-        f32 sinRotY = FUN_0044a2d0(-0.51890385f);
-        f32 cosRotZ = FUN_0044a0e0(-0.018570304f);
-        f32 sinRotZ = FUN_0044a2d0(-0.018570304f);
+        f32 cosRotX = GameCos(0.0781384f);
+        f32 sinRotX = GameSin(0.0781384f);
+        f32 cosRotY = GameCos(-0.51890385f);
+        f32 sinRotY = GameSin(-0.51890385f);
+        f32 cosRotZ = GameCos(-0.018570304f);
+        f32 sinRotZ = GameSin(-0.018570304f);
 
         CPickupMatrixTemp rot;
         rot.right.x = sinRotZ * sinRotY - cosRotZ * sinRotX * cosRotY;
@@ -1388,7 +1388,7 @@ void CPickups_DoCollectableEffects(CEntity* entity) {
     f32 dz = D_006F4500.z - pos.z;
     f32 dist = VecMag(dx, dy, dz);
     if (dist < 14.0f) {
-        f32 s = FUN_0044a2d0(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x7FF) * 0.0030664064f);
+        f32 s = GameSin(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x7FF) * 0.0030664064f);
         u8 intensity = static_cast<u8>(static_cast<s32>((s * 0.5f + 0.5f) * (14.0f - dist) * 0.071428575f * 255.0f));
         FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, D_0048917C, &pos, 0, intensity, intensity, intensity);
         FUN_0027dd10(-0.6f, 40.0f, 0, 1.5f, entity, intensity, intensity, intensity, 0xFF, &pos, 5, 0);
@@ -1408,7 +1408,7 @@ void CPickups_DoMoneyEffects(CEntity* entity) {
     f32 dz = D_006F4500.z - pos.z;
     f32 dist = VecMag(dx, dy, dz);
     if (dist < 20.0f) {
-        f32 s = FUN_0044a2d0(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x3FF) * 0.0061328127f);
+        f32 s = GameSin(static_cast<f32>((m_snTimeInMilliseconds + reinterpret_cast<u32>(entity)) & 0x3FF) * 0.0061328127f);
         u8 intensity = static_cast<u8>(static_cast<s32>((s * 0.2f + 0.3f) * (20.0f - dist) * 0.05f * 64.0f));
         FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, entity, 2, D_0048917C, &pos, 0, 0, intensity, 0);
         FUN_0027dd10(-0.4f, 40.0f, 0, 1.5f, entity, 0, intensity, 0, 0xFF, &pos, 7, 0);
@@ -1551,11 +1551,11 @@ void CPickups_CreateSomeMoney(CVectorPad* pos, s32 money) {
     s32 perPickup = money / count;
     for (s32 i = 0; i < count; i++) {
         f32 angle = static_cast<f32>(static_cast<u8>(GetRandomNumber())) * 0.024543693f;
-        pos->x += FUN_0044a2d0(angle) * 1.5f;
+        pos->x += GameSin(angle) * 1.5f;
         angle = static_cast<f32>(static_cast<u8>(GetRandomNumber())) * 0.024543693f;
-        pos->y += FUN_0044a0e0(angle) * 1.5f;
+        pos->y += GameCos(angle) * 1.5f;
         s32 found = 0;
-        f32 z = FUN_001967f8(pos->x, pos->y, pos->z, &found);
+        f32 z = CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z, &found);
         pos->z = z + 0.5f;
         if (found != 0) {
             CVectorPad spawnPos = *pos;
@@ -1602,11 +1602,11 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1968);
 void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) {
     for (s32 i = 0; i < 32; i++) {
         f32 angle1 = static_cast<f32>(static_cast<u8>(GetRandomNumber())) * 0.024543693f;
-        f32 x = ped->m_matrix.pos.x + FUN_0044a2d0(angle1) * 1.5f;
+        f32 x = ped->m_matrix.pos.x + GameSin(angle1) * 1.5f;
         f32 angle2 = static_cast<f32>(static_cast<u8>(GetRandomNumber())) * 0.024543693f;
-        f32 y = ped->m_matrix.pos.y + FUN_0044a0e0(angle2) * 1.5f;
+        f32 y = ped->m_matrix.pos.y + GameCos(angle2) * 1.5f;
         s32 found = 0;
-        f32 z = FUN_001967f8(x, y, ped->m_matrix.pos.z, &found) + 0.5f;
+        f32 z = CWorld_FindGroundZFor3DCoord(x, y, ped->m_matrix.pos.z, &found) + 0.5f;
         if (found != 0) {
             CVectorPad startPos = ped->m_matrix.pos;
             startPos.z += 0.3f;
@@ -1621,13 +1621,13 @@ void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) {
             endPos.z = startPos.z + dz * scale;
 
             CVectorPad camPos1, camPos2, camPos3, camPos4;
-            FUN_0024a150(&camPos1);
+            FindPlayerCoors(&camPos1);
             f32 cx1 = x - camPos1.x;
-            FUN_0024a150(&camPos2);
+            FindPlayerCoors(&camPos2);
             f32 cx2 = x - camPos2.x;
-            FUN_0024a150(&camPos3);
+            FindPlayerCoors(&camPos3);
             f32 cy1 = y - camPos3.y;
-            FUN_0024a150(&camPos4);
+            FindPlayerCoors(&camPos4);
             f32 cy2 = y - camPos4.y;
             bool fallback = (i > 16);
             if ((VecMag(cx1 * cx2, cy1 * cy2, 0.0f) > 2.0f || fallback)) {
@@ -1637,7 +1637,7 @@ void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) {
                 testPos.z = z;
                 testPos.pad = ped->m_matrix.pos.pad;
                 if (fallback || CPickups_TestForPickupsInBubble(1.3f, &testPos) != 1) {
-                    if (FUN_0018fc88(&endPos, &startPos, 1, i < 16, 0, i < 16, 0, 0) != 0) {
+                    if (CWorld_GetIsLineOfSightClear(&endPos, &startPos, 1, i < 16, 0, i < 16, 0, 0) != 0) {
                         testPos.x = x;
                         testPos.y = y;
                         testPos.z = z;
@@ -1892,12 +1892,12 @@ void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** ou
     f32 px = object->m_matrix.pos.x;
     f32 py = object->m_matrix.pos.y;
     f32 pz = object->m_matrix.pos.z;
-    f32 sx = FUN_0044a0e0(0.0f);
-    f32 cx = FUN_0044a2d0(0.0f);
-    f32 sy = FUN_0044a0e0(0.0f);
-    f32 cy = FUN_0044a2d0(0.0f);
-    f32 sz = FUN_0044a0e0(-1.5707964f);
-    f32 cz = FUN_0044a2d0(-1.5707964f);
+    f32 sx = GameCos(0.0f);
+    f32 cx = GameSin(0.0f);
+    f32 sy = GameCos(0.0f);
+    f32 cy = GameSin(0.0f);
+    f32 sz = GameCos(-1.5707964f);
+    f32 cz = GameSin(-1.5707964f);
     object->m_matrix.right.x = cz * sy - sz * cx * cy;
     object->m_matrix.right.y = sz * sy + cz * cx * cy;
     object->m_matrix.right.z = -sx * cy;
@@ -1926,12 +1926,12 @@ void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** ou
         f32 epx = extraObject->m_matrix.pos.x;
         f32 epy = extraObject->m_matrix.pos.y;
         f32 epz = extraObject->m_matrix.pos.z;
-        f32 esx = FUN_0044a0e0(0.0f);
-        f32 ecx = FUN_0044a2d0(0.0f);
-        f32 esy = FUN_0044a0e0(0.0f);
-        f32 ecy = FUN_0044a2d0(0.0f);
-        f32 esz = FUN_0044a0e0(-1.5707964f);
-        f32 ecz = FUN_0044a2d0(-1.5707964f);
+        f32 esx = GameCos(0.0f);
+        f32 ecx = GameSin(0.0f);
+        f32 esy = GameCos(0.0f);
+        f32 ecy = GameSin(0.0f);
+        f32 esz = GameCos(-1.5707964f);
+        f32 ecz = GameSin(-1.5707964f);
         extraObject->m_matrix.right.x = ecz * esy - esz * ecx * ecy;
         extraObject->m_matrix.right.y = esz * esy + ecz * ecx * ecy;
         extraObject->m_matrix.right.z = -esx * ecy;

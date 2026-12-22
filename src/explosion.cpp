@@ -43,7 +43,7 @@ s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
                  void* texture, CVectorPad* pos, s16 intensity, u8 r, u8 g,
                  u8 b, s32 temp, f32 upDist, f32 unk19);
 void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
-f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
 void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
 void FUN_002792c0(s32 type, s32 entityType, CEntity* entity, CEntity* criminal, s32 time);
 s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* outWaterLevel);
@@ -68,8 +68,8 @@ s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntit
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 u64 FUN_00443bc8(u32 a, s32 b);
-f32 FUN_0044a0e0(f32 x);
-f32 FUN_0044a2d0(f32 x);
+f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
+f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
 void FUN_00473dc8(const char* msg);
 
 s32 FUN_002e3398(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, s32 type);
@@ -138,7 +138,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
             (f32)(CTimer::GetTimeInMilliseconds() + time + 750);
         explosion.m_fPropagationRate = 0.5f;
         posGround = *pos;
-        posGround.z = FUN_001967f8(posGround.x, posGround.y, posGround.z + 3.0f, NULL);
+        posGround.z = CWorld_FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, NULL);
         FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
         const CVectorPad& cameraPos = TheCamera.GetPosition();
         f32 dx = cameraPos.x - explosion.m_vecPosition.x;
@@ -164,7 +164,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         explosion.m_fPropagationRate = 0.5f;
         posGround = *pos;
         s32 foundGround = 0;
-        f32 groundZ = FUN_001967f8(posGround.x, posGround.y, posGround.z + 2.0f,
+        f32 groundZ = CWorld_FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 2.0f,
                                    &foundGround);
         if (foundGround != 0) {
             posGround.z = groundZ;
@@ -302,7 +302,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         explosion.m_fExpireTime =
             (f32)(s32)(CTimer::GetTimeInMilliseconds() + time + 750);
         explosion.m_fPropagationRate = 0.5f;
-        FUN_001967f8(pos->x, pos->y, pos->z + 4.0f, NULL);
+        CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 4.0f, NULL);
         posGround = *pos;
         FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
         break;
@@ -324,7 +324,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
             FUN_001e9078(0.0f, 0x28, &randomPos, &zeroVelocity, 0, &colorMedium, 0,
                          0, 0);
         }
-        FUN_001967f8(pos->x, pos->y, pos->z + 4.0f, NULL);
+        CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 4.0f, NULL);
         posGround = *pos;
         FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
         break;
@@ -334,7 +334,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         explosion.m_fExpireTime =
             (f32)(s32)(CTimer::GetTimeInMilliseconds() + time + 750);
         explosion.m_fPropagationRate = 0.5f;
-        FUN_001967f8(pos->x, pos->y, pos->z + 4.0f, NULL);
+        CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 4.0f, NULL);
         posGround = *pos;
         FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
         break;
@@ -465,8 +465,8 @@ void CExplosion::Update() {
                         u8 nRandom = (u8)GetRandomNumber();
                         f32 angle = (f32)nRandom * (6.28f / 256.0f);
                         CVectorPad p = explosion.m_vecPosition;
-                        p.x += fBurstRadius * FUN_0044a2d0(angle);
-                        p.y += fBurstRadius * FUN_0044a0e0(angle);
+                        p.x += fBurstRadius * GameSin(angle);
+                        p.y += fBurstRadius * GameCos(angle);
                         p.z = explosion.m_fZshift;
                         CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
                         s32 nRot =

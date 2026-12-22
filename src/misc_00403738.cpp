@@ -34,7 +34,7 @@ void FUN_002e0010(void* param_1);
 void FUN_002af6c8(void* param_1);
 void FUN_0038e778(void* param_1);
 void FUN_0031f3f0(u8* param_1, s16 param_2);
-void FUN_00470cf8();
+void CHud_Alloc() __asm__("FUN_00470cf8");
 void FUN_002e01b0(void* param_1, s32 param_2);
 
 void FUN_00403738(void* param_1, u32 param_2) {
@@ -251,7 +251,7 @@ s32 FUN_00405620(CRunningScript* script) {
 s32 FUN_00405670(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f3f0(TheHud, (s16)ScriptParams[0]);
     return 0;
@@ -329,7 +329,7 @@ s32 FUN_00406248(CRunningScript* script) {
 s32 FUN_00406288(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     *(s32*)(TheHud + 0x2C20) = ScriptParams[0];
     return 0;

@@ -294,10 +294,10 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void* FUN_001337f0(void* mem, s32 mi, s32 createdBy, s32 d);
-    f32 FUN_0044a0e0(f32 x);
-    f32 FUN_0044a2d0(f32 x);
+    f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
     f32 FUN_0044aa28(f32 a, f32 b);
-    void FUN_00470cf8(void);
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     CSector* FUN_00472698(s32 x, s32 y);
     u8 FUN_00472e20(CPool* pool, void* ent);
@@ -941,27 +941,27 @@ void CGarage_UpdateBombShop(CGarage* garage) {
         if (type == GARAGE_BOMBSHOP2) {
             u16 mode = static_cast<u16>(CPad::GetPad(0)->Mode);
             if (mode < 2) {
-                if (TheHud == NULL) FUN_00470cf8();
+                if (TheHud == NULL) CHud_Alloc();
                 if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
                 FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7EE0), 0, 0, 1);
             } else if (mode <= 3) {
-                if (TheHud == NULL) FUN_00470cf8();
+                if (TheHud == NULL) CHud_Alloc();
                 if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
                 FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7EE8), 0, 0, 1);
             }
         } else if (type == GARAGE_BOMBSHOP1) {
             u16 mode = static_cast<u16>(CPad::GetPad(0)->Mode);
             if (mode < 2) {
-                if (TheHud == NULL) FUN_00470cf8();
+                if (TheHud == NULL) CHud_Alloc();
                 if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
                 FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7ED0), 0, 0, 1);
             } else if (mode <= 3) {
-                if (TheHud == NULL) FUN_00470cf8();
+                if (TheHud == NULL) CHud_Alloc();
                 if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
                 FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7ED8), 0, 0, 1);
             }
         } else if (type == GARAGE_BOMBSHOP3) {
-            if (TheHud == NULL) FUN_00470cf8();
+            if (TheHud == NULL) CHud_Alloc();
             if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
             FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7EF0), 0, 0, 1);
         }
@@ -1642,7 +1642,7 @@ void CGarage_UpdateHideout(CGarage* garage) {
                 f32 dy = doorPos.y - FindPlayerVehicle()->GetPosition().y;
                 if (dx * dx + dy * dy < 25.0f &&
                     (CTimer::GetTimeInMilliseconds() - D_00487464) >= 0x4651) {
-                    if (TheHud == NULL) FUN_00470cf8();
+                    if (TheHud == NULL) CHud_Alloc();
                     if (gTextObject == NULL) gTextObject = CText_Construct(AllocMemory(5000));
                     FUN_0031c180(TheHud, Text_Get(gTextObject, D_004C7F68), 0, 0, 1);
                     D_00487464 = CTimer::GetTimeInMilliseconds();
@@ -2024,8 +2024,8 @@ void CGarage_UpdateDoorsHeight(CGarage* garage) {
 
 void CGarage_BuildRotatedDoorMatrix(f32 fPosition, CGarage* garage, CEntity* pDoor) {
     f32 fAngle = -fPosition * 1.5707964f;
-    f32 s = FUN_0044a2d0(fAngle);
-    f32 c = FUN_0044a0e0(fAngle);
+    f32 s = GameSin(fAngle);
+    f32 c = GameCos(fAngle);
     const CVectorPad& forward = pDoor->m_matrix.up;
     f32 atX = -s * forward.y;
     f32 atY = s * forward.x;

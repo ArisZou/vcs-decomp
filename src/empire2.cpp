@@ -143,11 +143,11 @@ extern "C" {
     void FUN_002e4bd0(u8* self, s32 flags);
     s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self);
     s32 FUN_002eea28(f32 a, f32 b, u8* self);
-    s32 FUN_0020c310(void* self);
+    s32 IsPedPlayer(void* self) __asm__("FUN_0020c310");
     void* FUN_003e68e0(s32 size);
     void FUN_002d1df0(void* ap, void* a, void* b);
     f32 FUN_00196778(f32 x, f32 y);
-    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+    f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     void FUN_003e90e8(void* self);
     s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* out);
     s32 FUN_00225c20(s32 key, u32 a, CVectorPad* pos, u32 b, s64 c);
@@ -236,10 +236,10 @@ extern "C" {
     void FUN_001b47a0(void* frame, void* cb, void* data);
     void FUN_003eee30(void* self, void* atomic, s32 alpha);
     f32 FUN_0044a548(f32 x);
-    f32 FUN_00369178(f32 x);
+    f32 NormaliseAngle(f32 x) __asm__("FUN_00369178");
     s32 FUN_0040d490(void);
     s32 FUN_003aae58(void* ptr);
-    void FUN_0024a150(CVector* outPos);
+    void FindPlayerCoors(CVector* outPos) __asm__("FUN_0024a150");
     f32 FUN_00129ef0(const CVectorPad* l0, const CVectorPad* l1, const CVector* point);
     void* FUN_0017ef10(s32 size);
     CPhysical* FUN_0017ee68(void* obj);
@@ -360,7 +360,7 @@ extern "C" {
     CAnimBlendAssociation* FUN_001787e8(void*, s32);
     u8* GetPad(s32) __asm__("FUN_002852a8");
     void FUN_00219340(u8*, s32);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     CAnimBlendAssociation* FUN_00225148(f32, void*, void*, s32, s32);
     void FUN_0018ece8(void*, void*, void*);
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
@@ -368,7 +368,7 @@ extern "C" {
     void FUN_00154c38(s32, void*, s32);
     void FUN_003c3208(void*);
     s32 FUN_001fd9e0(void*);
-    f32 FUN_0044a648(f32, f32);
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_003a60c8(void*, f32);
     void FUN_002ef390(u8* self, u8* ped);
 
@@ -2368,9 +2368,9 @@ void CEmpireAircraft::PreRender() {
         m_nModelIndex != static_cast<s16>(-0x3CB) &&
         m_aWheelSkidUnk[1] > 0.05f) {
         CVector playerPos;
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         f32 dz = m_matrix.pos.z - playerPos.z;
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         f32 dustRate = 16.0f - ms_fTimeStep * 4.0f;
         if (dustRate < 2.0f) {
             dustRate = 2.0f;
@@ -2593,7 +2593,7 @@ void UpdateEmpireAircraft(void) {
 
         if (aircraft->AutoPilot.m_nCarMission == 0x1E) {
             CVector camPos;
-            FUN_0024a150(&camPos);
+            FindPlayerCoors(&camPos);
             aircraft = static_cast<CEmpireAircraft*>(D_00742AA0[i]);
             f32 dx = camPos.x - aircraft->m_matrix.pos.x;
             f32 dy = camPos.y - aircraft->m_matrix.pos.y;
@@ -2679,14 +2679,14 @@ CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) {
     CVectorPad pos = player->m_matrix.pos;
     u8 rnd = static_cast<u8>(GetRandomNumber());
     f32 angle = static_cast<f32>(rnd) * 0.02453125f;
-    pos.x += FUN_0044a0e0(angle) * 250.0f;
-    pos.y += FUN_0044a2d0(angle) * 250.0f;
+    pos.x += GameCos(angle) * 250.0f;
+    pos.y += GameSin(angle) * 250.0f;
 
     if (pos.x < -2400.0f || pos.x > 1600.0f || pos.y < -2000.0f || pos.y > 2000.0f) {
         angle += 3.1415927f;
         pos = player->m_matrix.pos;
-        pos.x += FUN_0044a0e0(angle) * 250.0f;
-        pos.y += FUN_0044a2d0(angle) * 250.0f;
+        pos.x += GameCos(angle) * 250.0f;
+        pos.y += GameSin(angle) * 250.0f;
     }
 
     f32 groundZ = FUN_00196778(pos.x, pos.y) + 20.0f;
@@ -2873,7 +2873,7 @@ s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) {
     CVectorPad world = localMatrix * corner;
     world.pad = 0.0f;
 
-    f32 ground = FUN_001967f8(world.x, world.y, world.z, 0);
+    f32 ground = CWorld_FindGroundZFor3DCoord(world.x, world.y, world.z, 0);
     f32 heightDiff = targetZ - ground;
     if (heightDiff < 0.0f) {
         heightDiff = -heightDiff;
@@ -2904,7 +2904,7 @@ s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) {
                 self->m_aSlotTimers[newCount] = 0xFF;
 
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 FUN_00225148(4.0f, gAnimManager, spawned->m_pRwObject, 0, 0xA7);
 
@@ -4575,7 +4575,7 @@ bool CPedIK::LookInDirection(f32 targetYaw, f32 targetPitch) {
             localYaw = CVectorAtan2(atY, atX);
         }
         m_headOrient.yaw = localYaw;
-        m_headOrient.yaw = FUN_00369178(m_headOrient.yaw - ped->m_fRotationCur);
+        m_headOrient.yaw = NormaliseAngle(m_headOrient.yaw - ped->m_fRotationCur);
 
         f32 pitchRatio = -matrix->up.z;
         if (pitchRatio < -1.0f) {
@@ -4597,7 +4597,7 @@ bool CPedIK::LookInDirection(f32 targetYaw, f32 targetPitch) {
     if (atY != 0.0f || atX != 0.0f) {
         currentYaw = CVectorAtan2(atY, atX);
     }
-    currentYaw = FUN_00369178(currentYaw);
+    currentYaw = NormaliseAngle(currentYaw);
 
     f32 pitchRatio = -matrix->up.z;
     if (pitchRatio < -1.0f) {
@@ -4607,14 +4607,14 @@ bool CPedIK::LookInDirection(f32 targetYaw, f32 targetPitch) {
     }
     f32 currentPitch = FUN_0044a548(pitchRatio);
 
-    f32 yawDelta = FUN_00369178(targetYaw - currentYaw);
-    f32 pitchDelta = FUN_00369178(targetPitch - currentPitch);
+    f32 yawDelta = NormaliseAngle(targetYaw - currentYaw);
+    f32 pitchDelta = NormaliseAngle(targetPitch - currentPitch);
 
     f32 absYaw = yawDelta < 0.0f ? -yawDelta : yawDelta;
     if (absYaw > 1.5707964f) {
         absYaw = 1.5707964f;
     }
-    f32 adjustedPitch = pitchDelta * FUN_0044a0e0(absYaw);
+    f32 adjustedPitch = pitchDelta * GameCos(absYaw);
 
     s32 ret = MoveLimb(m_headOrient, yawDelta, adjustedPitch, D_004881A8);
     bool result = (ret != ANGLES_SET_TO_MAX);
@@ -4709,7 +4709,7 @@ bool CPedIK::PointGunInDirection(f32 targetYaw, f32 targetPitch) {
     bool result = true;
     CPed* ped = m_ped;
 
-    f32 yawDelta = FUN_00369178(targetYaw - ped->GetForward().Heading());
+    f32 yawDelta = NormaliseAngle(targetYaw - ped->GetForward().Heading());
 
     m_nFlags &= ~GUN_POINTED_SUCCESSFULLY;
     m_nFlags |= LOOKAROUND_HEAD_ONLY;
@@ -4717,7 +4717,7 @@ bool CPedIK::PointGunInDirection(f32 targetYaw, f32 targetPitch) {
     s32 moveResult = 0;
     if (m_nFlags & AIMS_WITH_ARM) {
         moveResult = PointGunInDirectionUsingArm(yawDelta, targetPitch) ? 1 : 0;
-        yawDelta = FUN_00369178(yawDelta - (m_upperArmOrient.yaw + m_lowerArmOrient.yaw));
+        yawDelta = NormaliseAngle(yawDelta - (m_upperArmOrient.yaw + m_lowerArmOrient.yaw));
     }
 
     if (moveResult == 0) {
@@ -4770,13 +4770,13 @@ bool CPedIK::PointGunInDirection(f32 targetYaw, f32 targetPitch) {
     if (negAtY != 0.0f || negAtX != 0.0f) {
         aimYaw = CVectorAtan2(negAtY, negAtX);
     }
-    aimYaw = FUN_00369178(aimYaw - ped->m_fRotationCur);
+    aimYaw = NormaliseAngle(aimYaw - ped->m_fRotationCur);
     aimYaw = -aimYaw;
 
     CVector axis;
     ZeroMemory(&axis, 0, 0xC);
-    axis.y = -FUN_0044a2d0(aimYaw);
-    axis.z = FUN_0044a0e0(aimYaw);
+    axis.y = -GameSin(aimYaw);
+    axis.z = GameCos(aimYaw);
 
     const f32 radToDeg = 57.295776f;
     CQuaternion* q = &ped->m_pFrames[PED_MID]->m_pHanimFrame->q;
@@ -4810,7 +4810,7 @@ bool CPedIK::PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) {
     if (matrix->right.y != 0.0f || matrix->right.x != 0.0f) {
         currentYaw = CVectorAtan2(matrix->right.y, matrix->right.x);
     }
-    currentYaw = FUN_00369178(currentYaw - m_ped->m_fRotationCur);
+    currentYaw = NormaliseAngle(currentYaw - m_ped->m_fRotationCur);
 
     f32 upZ = matrix->up.z;
     if (upZ < -1.0f) {
@@ -4820,8 +4820,8 @@ bool CPedIK::PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) {
     }
     f32 currentPitch = FUN_0044a548(upZ);
 
-    f32 yawDelta = FUN_00369178((targetYaw - currentYaw) - D_0048823C);
-    f32 pitchDelta = FUN_00369178((targetPitch - currentPitch) - D_00488240);
+    f32 yawDelta = NormaliseAngle((targetYaw - currentYaw) - D_0048823C);
+    f32 pitchDelta = NormaliseAngle((targetPitch - currentPitch) - D_00488240);
 
     CVector axes[3];
     axes[0] = D_004B46B8;
@@ -4996,14 +4996,14 @@ void CompleteEmpireBuildingEntry(CAnimBlendAssociation* assoc, void* entryData) 
     D_00520630->SetMoveState(1);
 
     if (gAnimManager == NULL) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     FUN_00225148(8.0f, gAnimManager, D_00520630->m_pRwObject,
                  D_00520630->m_animGroup, 6);
 
     if (assoc->m_fBlendAmount > 0.5f && D_00520630 != NULL) {
         if (gAnimManager == NULL) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         FUN_00225148(8.0f, gAnimManager, D_00520630->m_pRwObject, 0, 0xA1);
     }
@@ -5170,7 +5170,7 @@ void UpdateEmpireMap(EmpireMap* map) {
             }
         } else {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             CAnimBlendAssociation* assoc = FUN_00225148(8.0f, gAnimManager,
                 playerPed->m_pRwObject, 0, 0xA0);
@@ -5250,7 +5250,7 @@ void UpdateEmpireMap(EmpireMap* map) {
                             FUN_0037c7b8(TheCamera);
                             playerInfo->MakePlayerSafe(true);
                             if (gAnimManager == NULL) {
-                                FUN_0046fe00();
+                                CAnimManager_Alloc();
                             }
                             CAnimBlendAssociation* assoc = FUN_00225148(4.0f, gAnimManager,
                                 playerPed->m_pRwObject, 0, 0x9F);

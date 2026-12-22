@@ -353,7 +353,7 @@ s32 FUN_0046d1b0(const char*, s32, s32, void*);
 s32 FUN_0046d348(void);
 s32 FUN_0046d398(const char*);
 void FUN_00470fa8(void);
-void* FUN_00471400(void);
+void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void FUN_004716a8(void*);
 void FUN_00471740(void*, s32);
 void* FUN_00471788(void*, s32);
@@ -2185,7 +2185,7 @@ void FUN_0010e2d0(u8* param_1, u8 param_2) {
 #ifdef NON_MATCHING
 u8 GetEffectiveMasterVolume(u8* audioState) __asm__("FUN_0010e2d8");
 u8 GetEffectiveMasterVolume(u8* audioState) {
-    if (FUN_003b5130(FUN_00471400()) != 0) {
+    if (FUN_003b5130(CMenuManager_GetInstance()) != 0) {
         return 0x7f;
     }
     if (audioState[8] < 0x7f) {
@@ -2195,7 +2195,7 @@ u8 GetEffectiveMasterVolume(u8* audioState) {
 }
 #else
 u8 FUN_0010e2d8(u8* param_1) {
-    if (FUN_003b5130(FUN_00471400()) != 0) {
+    if (FUN_003b5130(CMenuManager_GetInstance()) != 0) {
         return 0x7f;
     }
     if (param_1[8] < 0x7f) {

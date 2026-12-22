@@ -295,7 +295,7 @@ void* FUN_00317b50(void* pool, s32 idx);
 void FUN_003a5d10(u32 id);
 s32 FUN_0043b858(CVehicle* veh, CVectorPad* pos, s32 flag);
 void FUN_0025a428(CVectorPad* pos, CVehicle* veh, CRunningScript* script);
-void FUN_0024a150(CVectorPad* pos);
+void FindPlayerCoors(CVectorPad* pos) __asm__("FUN_0024a150");
 f32 FUN_003c4b08(void* ent);
 void FUN_004727f0(FrontendColLine* colLine);
 void FUN_00472790(FrontendColLine* colLine, FrontendEffect* self);
@@ -367,7 +367,7 @@ void FUN_0040d740(void* a, void* b, void* c);
 void FUN_003a60c8(void* self, f32 heading);
 void FUN_00126110(void* self);
 void FUN_001ef918(void* ent, s32 a);
-void* FUN_00471400();
+void* CMenuManager_GetInstance() __asm__("FUN_00471400");
 s32 FUN_003b5130(CMenuManager* self);
 void* FUN_003b5ba8(CMenuManager* self);
 f32 FUN_00196778(f32 x, f32 y);
@@ -1347,10 +1347,10 @@ void FrontendPage_Update(FrontendPage* page) {
         do {
             CFrontendWidget* widget = page->m_ppChildrenBegin[i];
             ((UpdateWidgetFn)widget->m_vtable[0x18 / 4])(widget);
-            if (FUN_003b5130(static_cast<CMenuManager*>(FUN_00471400())) == 0) {
+            if (FUN_003b5130(static_cast<CMenuManager*>(CMenuManager_GetInstance())) == 0) {
                 return;
             }
-            if (static_cast<CMenuManager*>(FUN_00471400())->m_unk68 != 0) {
+            if (static_cast<CMenuManager*>(CMenuManager_GetInstance())->m_unk68 != 0) {
                 return;
             }
             i++;
@@ -1389,7 +1389,7 @@ void FrontendPage_Draw(FrontendPage* page) {
         do {
             CFrontendWidget* widget = page->m_ppChildrenBegin[i];
             if (widget->m_bVisible != 0) {
-                if (FUN_003b5ba8(static_cast<CMenuManager*>(FUN_00471400())) ==
+                if (FUN_003b5ba8(static_cast<CMenuManager*>(CMenuManager_GetInstance())) ==
                         static_cast<void*>(page) &&
                     widget == page->m_pFocusedItem) {
                     ((DrawWidgetFn)widget->m_vtable[0x2C / 4])(widget);
@@ -1410,7 +1410,7 @@ void FrontendPage_ProcessInput(FrontendPage* page) __asm__("FUN_003cdff8");
 void FrontendPage_ProcessInput(FrontendPage* page) {
     typedef void (*HandleInputFn)(CFrontendWidget*, s32);
     s32 direction;
-    if (FUN_003b5758(FUN_00471400(), &direction) == 0) {
+    if (FUN_003b5758(CMenuManager_GetInstance(), &direction) == 0) {
         page->m_nUnk18 = 0;
     } else if (page->m_nUnk18 == 0) {
         page->m_nUnk18 = 1;
@@ -1422,7 +1422,7 @@ void FrontendPage_ProcessInput(FrontendPage* page) {
 #else
 void FUN_003cdff8(u8* self) {
     s32 val;
-    if (FUN_003b5758(FUN_00471400(), &val) == 0) {
+    if (FUN_003b5758(CMenuManager_GetInstance(), &val) == 0) {
         *(s32*)(self + 0x18) = 0;
     } else if (*(s32*)(self + 0x18) == 0) {
         *(s32*)(self + 0x18) = 1;
@@ -2655,7 +2655,7 @@ void CRunningScript_SetCarCoordinatesInternal(f32 x, f32 y, f32 z, CRunningScrip
         case MISSION_BLOCKPLAYER_FARAWAY:
         case MISSION_BLOCKPLAYER_CLOSE:
         case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
-            FUN_0024a150(&pos);
+            FindPlayerCoors(&pos);
             FUN_0043b858(veh, &pos, 0);
             break;
         case MISSION_GOTOCOORDS:

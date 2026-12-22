@@ -95,7 +95,7 @@ extern "C" {
     void FUN_00355e68(CEntity*, CEntity*);
     s32 IsPedInVehicle(CEntity*) __asm__("FUN_00219d50");
     void FUN_002bd7c8(f32, void*, CEntity*, CEntity*, s32, s32);
-    s32 FUN_0020c310(CEntity*);
+    s32 IsPedPlayer(CEntity*) __asm__("FUN_0020c310");
     void FUN_00205a68(CEntity*, void*, s32);
     void FUN_001d7940(f32, CEntity*, CEntity*, s32, s32, s32, s32);
 
@@ -118,7 +118,7 @@ extern "C" {
     void FUN_003e8f50(CEntity*);
     void FUN_003f3918(CEntity*, s32);
     void FUN_002195d8(CEntity*, s32);
-    CEntity* FUN_003f3968(CEntity*, s32);
+    CEntity* CVehicle_GetPassenger(CEntity*, s32) __asm__("FUN_003f3968");
     void FUN_003e8ab8(CEntity*, CEntity*);
     void FUN_003f3978(CEntity*, s32, CEntity*);
     void FUN_0043b4e0(CEntity*);
@@ -2904,7 +2904,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
     CPool* pedPool = ms_pPedPool;
     for (s32 i = 0; i < pedPool->m_nSize; i++) {
         CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
-        if (ped != NULL && FUN_0020c310(ped) == 0 && FUN_001ffa80(ped) != 0) {
+        if (ped != NULL && IsPedPlayer(ped) == 0 && FUN_001ffa80(ped) != 0) {
             f32 dx = ped->m_matrix.pos.x - pos->x;
             f32 dy = ped->m_matrix.pos.y - pos->y;
             if (dx * dx + dy * dy < radius * radius) {
@@ -2994,7 +2994,7 @@ void CWorld_ClearPedsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
     CPool* pedPool = ms_pPedPool;
     for (s32 i = 0; i < pedPool->m_nSize; i++) {
         CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
-        if (ped != NULL && FUN_0020c310(ped) == 0 && FUN_001ffa80(ped) != 0 &&
+        if (ped != NULL && IsPedPlayer(ped) == 0 && FUN_001ffa80(ped) != 0 &&
             x1 <= ped->m_matrix.pos.x && ped->m_matrix.pos.x <= x2 &&
             y1 <= ped->m_matrix.pos.y && ped->m_matrix.pos.y <= y2 &&
             z1 <= ped->m_matrix.pos.z && ped->m_matrix.pos.z <= z2) {

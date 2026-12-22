@@ -127,7 +127,7 @@ extern "C" {
     void FUN_00472cf8(void);
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void FUN_0024a150(CVectorPad* out);
+    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     s32 FUN_003816f8(f32 r, void* a, void* b, void* c);
     u32 FUN_0019b478(u32 a);
     s32 FUN_0024e880(u32 a, s32 b);
@@ -138,9 +138,9 @@ extern "C" {
     f32 FUN_0038bef0(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, void* list, CVectorPad* pos);
     f32 FUN_0038c0e8(f32 x1, f32 y1, f32 x2, f32 y2, f32 fx, f32 fy, f32 sx, f32 sy, u8* entity, CVectorPad* pos);
     s32 FUN_003e6938(void* veh);
-    f32 FUN_0044a648(f32 y, f32 x);
-    f32 FUN_0044a2d0(f32 x);
-    f32 FUN_0044a0e0(f32 x);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
+    f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
     void FUN_00128db0(s32 colModel);
 
     extern s32 D_006FB7D0;
@@ -712,9 +712,9 @@ void FUN_0038a118(f32* veh, s32 type) {
             frontY = veh[9];
         }
     } else {
-        f32 angle = (-veh[4] == 0.0f && veh[5] == 0.0f) ? 0.0f : FUN_0044a648(-veh[4], veh[5]);
-        f32 s = -FUN_0044a2d0(angle);
-        f32 c = FUN_0044a0e0(angle);
+        f32 angle = (-veh[4] == 0.0f && veh[5] == 0.0f) ? 0.0f : CVectorAtan2(-veh[4], veh[5]);
+        f32 s = -GameSin(angle);
+        f32 c = GameCos(angle);
         f32 ratio = sizeZ / sizeY;
         if (my_sqrtf(frontX * frontX + frontY * frontY) < ratio) {
             frontX = s * ratio;
@@ -1356,7 +1356,7 @@ void FUN_0038db58(void) {
                     if (*(u8*)(light + 0xC) == 0 && light[0xD] != 0.0f &&
                         (light[9] != 0.0f || light[10] != 0.0f || light[11] != 0.0f)) {
                         CVectorPad playerPos;
-                        FUN_0024a150(&playerPos);
+                        FindPlayerCoors(&playerPos);
                         f32 dx = light[0] - playerPos.x;
                         f32 dy = light[1] - playerPos.y;
                         f32 dz = light[2] - playerPos.z;

@@ -8,10 +8,10 @@ extern "C" {
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern s32 D_004CD118;
-    extern u8 D_004CD148;
+    extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern const char D_004B8CB8[];
 
-    void FUN_0024a150(CVectorPad* out);
+    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     f64 FUN_00445600(f32 x);
     char* FUN_0045d568(char* dst, const char* src);
     void FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
@@ -71,7 +71,7 @@ void CTheZones_Update(CTheZones* self) {
         if (remoteVehicle != NULL && remoteVehicle->m_bIsLocked) {
             pos = remoteVehicle->GetPosition();
         } else {
-            FUN_0024a150(&pos);
+            FindPlayerCoors(&pos);
         }
         self->m_CurrLevel = CTheZones_GetLevelFromPosition(self, &pos);
     }
@@ -588,10 +588,10 @@ void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* self, const CVectorPad* pos, C
         f32 dayWeight;
         f32 nightWeight;
         if (FUN_002287e8(19, 22)) {
-            nightWeight = (f32)(u8)(D_004CD148 - 19) * 0.33333334f;
+            nightWeight = (f32)(u8)(ms_nGameClockHours - 19) * 0.33333334f;
             dayWeight = 1.0f - nightWeight;
         } else {
-            dayWeight = (f32)(u8)(D_004CD148 - 5) * 0.33333334f;
+            dayWeight = (f32)(u8)(ms_nGameClockHours - 5) * 0.33333334f;
             nightWeight = 1.0f - dayWeight;
         }
         out->carDensity = (u16)(s32)((f32)day->carDensity * nightWeight + (f32)night->carDensity * dayWeight);

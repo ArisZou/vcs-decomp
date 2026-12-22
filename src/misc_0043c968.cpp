@@ -19,8 +19,8 @@ static inline f32 add2pi_c(f32 a) {
 }
 
 extern "C" {
-f32 FUN_0044a648(f32 y, f32 x);
-void FUN_0024a150(CVector* outPos);
+f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
+void FindPlayerCoors(CVector* outPos) __asm__("FUN_0024a150");
 void FUN_002d1e40(u8* ap, u8* veh, void* pos);
 void FUN_0043c968(u8* veh);
 void FUN_0043d8f8(u8* veh);
@@ -34,7 +34,7 @@ void FUN_0043c968(u8* veh) {
     u8* sub = veh + 0x180;
 
     u8* target = *(u8**)(sub + 0x38);
-    f32 angle = FUN_0044a648(*(f32*)(target + 0x34) - *(f32*)(pos + 0x4),
+    f32 angle = CVectorAtan2(*(f32*)(target + 0x34) - *(f32*)(pos + 0x4),
                              *(f32*)(target + 0x30) - *(f32*)(veh + 0x30));
     if (angle < 0.0f)
         angle = add2pi_c(angle);
@@ -72,10 +72,10 @@ void FUN_0043d8f8(u8* veh) {
     u8* pos = veh + 0x30;
     CVector first;
     CVector second;
-    FUN_0024a150(&first);
+    FindPlayerCoors(&first);
     f32 dx = first.x - *(f32*)(veh + 0x30);
-    FUN_0024a150(&second);
-    f32 angle = FUN_0044a648(second.y - *(f32*)(pos + 0x4), dx);
+    FindPlayerCoors(&second);
+    f32 angle = CVectorAtan2(second.y - *(f32*)(pos + 0x4), dx);
     if (angle < 0.0f)
         angle = add2pi_c(angle);
     FUN_0043cb10(veh, 0, angle + 3.1415927f, 1000.0f);

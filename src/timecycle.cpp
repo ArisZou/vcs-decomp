@@ -14,7 +14,7 @@ extern "C" {
     extern f32 D_004EA588;
     extern f32 D_004EA58C;
     extern u32 m_FrameCounter __asm__("D_004CD124");
-    extern u8 D_004CD149;
+    extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern u8 D_004CD2C4;
     extern void* D_0048F3D0;
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
@@ -26,8 +26,8 @@ extern "C" {
     void FUN_00470fa8(void);
     void FUN_00472cf8(void);
     s32 FUN_002af678(void*);
-    f32 FUN_0044a2d0(f32);
-    f32 FUN_0044a0e0(f32);
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
     void FUN_0038da70(CVectorPad*, f32*, f32*, f32*, f32*, f32*, f32*);
     s32 FUN_0040d490(void);
     s32 FUN_0040d478(void);
@@ -133,7 +133,7 @@ void FUN_001ccec0(CTimeCycle* self) {
 void CTimeCycle_Update(CTimeCycle* self) {
     u32 hour1 = CClock::GetHours();
     u32 hour2 = (hour1 + 1) % 24;
-    f32 timeInterp = ((f32)D_004CD149 + (f32)D_004CD2C4 * (1.0f / 60.0f)) * (1.0f / 60.0f);
+    f32 timeInterp = ((f32)ms_nGameClockMinutes + (f32)D_004CD2C4 * (1.0f / 60.0f)) * (1.0f / 60.0f);
     f32 weatherInterp = CWeather::InterpolationValue;
 
     D_004EA58C = timeInterp * weatherInterp;
@@ -225,18 +225,18 @@ void CTimeCycle_Update(CTimeCycle* self) {
 
     self->m_nCurrentStoredValue = (self->m_nCurrentStoredValue + 1) & 0xF;
 
-    f32 minutes = (f32)(D_004CD149 + CClock::GetHours() * 60) + (f32)D_004CD2C4 * (1.0f / 60.0f);
+    f32 minutes = (f32)(ms_nGameClockMinutes + CClock::GetHours() * 60) + (f32)D_004CD2C4 * (1.0f / 60.0f);
     if (minutes >= 360.0f && minutes < 720.0f) {
-        minutes = (1.0f - FUN_0044a0e0((minutes - 360.0f) * 0.25f * 0.017453294f)) * 360.0f + 360.0f;
+        minutes = (1.0f - GameCos((minutes - 360.0f) * 0.25f * 0.017453294f)) * 360.0f + 360.0f;
     } else if (minutes >= 720.0f && minutes < 1080.0f) {
-        minutes = FUN_0044a2d0((minutes - 720.0f) * 0.25f * 0.017453294f) * 360.0f + 720.0f;
+        minutes = GameSin((minutes - 720.0f) * 0.25f * 0.017453294f) * 360.0f + 720.0f;
     }
 
     s32 idx = self->m_nCurrentStoredValue;
     f32 angle = minutes * 0.0043633236f;
-    self->m_vecDir[idx].x = FUN_0044a2d0(angle);
+    self->m_vecDir[idx].x = GameSin(angle);
     self->m_vecDir[idx].y = 1.0f;
-    self->m_vecDir[idx].z = 0.4f - FUN_0044a0e0(angle);
+    self->m_vecDir[idx].z = 0.4f - GameCos(angle);
 
     CVectorPad* dir = &self->m_vecDir[self->m_nCurrentStoredValue];
     f32 lenSq = dir->x * dir->x + dir->y * dir->y + dir->z * dir->z;

@@ -44,11 +44,11 @@ void AddPathNodeLaneOffset(CPathNode* node1, CPathNode* node2, u32 lane, f32* ou
 f32 GetCarPathLinkOneWayLaneOffset(CCarPathLink* link) __asm__("FUN_0026b5a8");
 void FUN_002bf1a8(f32* rect);
 s32 FUN_002b3ba0(CVectorPad* pos);
-f32 FUN_0044a0e0(f32 x);
-f32 FUN_0044a2d0(f32 x);
-f32 FUN_0044a648(f32 y, f32 x);
-s32 FUN_0018fc88(CVectorPad* p1, CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck);
-f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
+f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
+f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
+s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck) __asm__("FUN_0018fc88");
+f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s32 FUN_003816f8(f32 radius, void* cam, CVectorPad* pos, void* mat);
 void FUN_00478aa8(u16* begin, u16* end, void* cmp);
@@ -262,8 +262,8 @@ void FindNextNodeWandering(CPathFind* paths, u8 type, CVectorPad* pos, CPathNode
     }
 found:
     f32 bestScore = -999999.0f;
-    f32 dirX = FUN_0044a2d0((f32)curDir * 0.7853982f);
-    f32 dirY = FUN_0044a0e0((f32)curDir * 0.7853982f);
+    f32 dirX = GameSin((f32)curDir * 0.7853982f);
+    f32 dirY = GameCos((f32)curDir * 0.7853982f);
     *nextNode = NULL;
     for (s32 i = 0; i < (s32)cur->NumLinks(); i++) {
         u16 nextIdx = paths->m_connections[cur->m_firstLink + i] & 0x3FFF;
@@ -277,7 +277,7 @@ found:
         p2.x = cand->GetX();
         p2.y = cand->GetY();
         p2.z = cand->GetZ() + 1.0f;
-        if (FUN_0018fc88(&p1, &p2, 1, 0, 0, 0, 0, 0)) {
+        if (CWorld_GetIsLineOfSightClear(&p1, &p2, 1, 0, 0, 0, 0, 0)) {
             if (extra != 0) {
                 CVectorPad cp;
                 cp.x = cand->GetX();
@@ -566,7 +566,7 @@ s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32
                             *outNode2 = node2Idx;
                             *outPos = cand;
                             s32 found = 0;
-                            f32 gz = FUN_001967f8(cand.x, cand.y, cand.z + 2.0f, &found);
+                            f32 gz = CWorld_FindGroundZFor3DCoord(cand.x, cand.y, cand.z + 2.0f, &found);
                             if (found) {
                                 f32 dz = gz - cand.z;
                                 if (dz < 0.0f) dz = -dz;
@@ -909,7 +909,7 @@ void FindNodePairClosestToCoors(f32 minDist, f32 maxDist, CPathFind* paths, CVec
         }
         f32 angle = 0.0f;
         if (-nx != 0.0f || dy != 0.0f) {
-            angle = FUN_0044a648(-nx, dy);
+            angle = CVectorAtan2(-nx, dy);
         }
         *outAngle = angle * 57.295776f;
     }
@@ -938,7 +938,7 @@ f32 FindNodeOrientationForCarPlacement(CPathFind* paths, s32 nodeIdx) {
     }
     f32 angle = 0.0f;
     if (-nx != 0.0f || dy != 0.0f) {
-        angle = FUN_0044a648(-nx, dy);
+        angle = CVectorAtan2(-nx, dy);
     }
     return angle * 57.295776f;
 }
@@ -1053,11 +1053,11 @@ void SwitchRoadsInAngledArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2, f32
     }
     f32 dx = x2 - x1;
     f32 dy = y2 - y1;
-    f32 angle = FUN_0044a648(dx, y1 - y2) + 1.5707964f;
+    f32 angle = CVectorAtan2(dx, y1 - y2) + 1.5707964f;
     while (angle < 0.0f) angle += 6.2831855f;
     while (angle > 6.2831855f) angle -= 6.2831855f;
-    f32 wx = (width * FUN_0044a2d0(angle) + x1) - x1;
-    f32 wy = (width * -FUN_0044a0e0(angle) + y1) - y1;
+    f32 wx = (width * GameSin(angle) + x1) - x1;
+    f32 wy = (width * -GameCos(angle) + y1) - y1;
     f32 lenSq = dx * dx + dy * dy;
     f32 len = sqrtf(lenSq);
     f32 ux = 1.0f;

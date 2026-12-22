@@ -489,8 +489,8 @@ extern "C" {
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 DMAudio[] __asm__("D_00520D60");
 
-    s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+    s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
+    f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
     s32 FUN_0025d5c8(const CVectorPad* pos);
     u32 FUN_0025d6b8(void);
     s32 FUN_00286220(CPad* pad);
@@ -3457,11 +3457,11 @@ void CCamera::CamControl(void) {
                                     f32 offX = twiceDim * dirX;
                                     f32 offY = twiceDim * dirY;
                                     CVectorPad posOutside(targetPos.x + offX, targetPos.y + offY, targetPos.z + twiceDim * 0.0f);
-                                    if (FUN_0018fc88(&target->m_matrix.pos, &posOutside, 1, 0, 0, 0, 0, 0) == 0) {
+                                    if (CWorld_GetIsLineOfSightClear(&target->m_matrix.pos, &posOutside, 1, 0, 0, 0, 0, 0) == 0) {
                                         posOutside.x = targetPos.x - offX;
                                         posOutside.y = targetPos.y - offY;
                                         posOutside.z = targetPos.z - twiceDim * 0.0f;
-                                        if (FUN_0018fc88(&target->m_matrix.pos, &posOutside, 1, 0, 0, 0, 0, 0) == 0) {
+                                        if (CWorld_GetIsLineOfSightClear(&target->m_matrix.pos, &posOutside, 1, 0, 0, 0, 0, 0) == 0) {
                                             clearView = false;
                                         }
                                     }
@@ -3511,7 +3511,7 @@ void CCamera::CamControl(void) {
                             f32 targetY = target->m_matrix.pos.y;
                             f32 targetZ = target->m_matrix.pos.z;
                             foundGround = 0;
-                            f32 ground = FUN_001967f8(targetX, targetY, targetZ, &foundGround);
+                            f32 ground = CWorld_FindGroundZFor3DCoord(targetX, targetY, targetZ, &foundGround);
                             if (foundGround == 0) {
                                 ground = targetZ - 0.2f;
                             }
@@ -3622,7 +3622,7 @@ void CCamera::CamControl(void) {
                                 camPosY = corner.y - diff.y * 0.7f;
                                 camPosZ = corner.z - diff.z * 0.7f;
                                 foundGround2 = 0;
-                                f32 ground2 = FUN_001967f8(targetX, targetY, targetZ, &foundGround2);
+                                f32 ground2 = CWorld_FindGroundZFor3DCoord(targetX, targetY, targetZ, &foundGround2);
                                 if (foundGround2 == 0) {
                                     ground2 = targetZ - 0.2f;
                                 }
@@ -3873,11 +3873,11 @@ void CCamera::CamControl(void) {
                                         f32 offX = twiceDim * dirX;
                                         f32 offY = twiceDim * dirY;
                                         CVectorPad posOutside(targetPos.x + offX, targetPos.y + offY, targetPos.z + twiceDim * 0.0f);
-                                        if (FUN_0018fc88(&target->m_matrix.pos, &posOutside, 1, 0, 0, 0, 0, 0) == 0) {
+                                        if (CWorld_GetIsLineOfSightClear(&target->m_matrix.pos, &posOutside, 1, 0, 0, 0, 0, 0) == 0) {
                                             posOutside.x = targetPos.x - offX;
                                             posOutside.y = targetPos.y - offY;
                                             posOutside.z = targetPos.z - twiceDim * 0.0f;
-                                            if (FUN_0018fc88(&target->m_matrix.pos, &posOutside, 1, 0, 0, 0, 0, 0) == 0) {
+                                            if (CWorld_GetIsLineOfSightClear(&target->m_matrix.pos, &posOutside, 1, 0, 0, 0, 0, 0) == 0) {
                                                 clearView = false;
                                             }
                                         }
@@ -3928,7 +3928,7 @@ void CCamera::CamControl(void) {
                             f32 targetY = target->m_matrix.pos.y;
                             f32 targetZ = target->m_matrix.pos.z;
                             foundGround = 0;
-                            f32 ground = FUN_001967f8(targetX, targetY, targetZ, &foundGround);
+                            f32 ground = CWorld_FindGroundZFor3DCoord(targetX, targetY, targetZ, &foundGround);
                             if (foundGround == 0) {
                                 ground = targetZ - 0.2f;
                             }
@@ -4107,8 +4107,8 @@ void CCamera::CamControl(void) {
                                 if (D_00488F84 == 0) {
                                     hitEntity = NULL;
                                     CVectorPad fixedPos = target->m_matrix.pos;
-                                    fixedPos.x += FUN_0044a0e0(camAngle) * fixedModeDist;
-                                    fixedPos.y += FUN_0044a2d0(camAngle) * fixedModeDist;
+                                    fixedPos.x += GameCos(camAngle) * fixedModeDist;
+                                    fixedPos.y += GameSin(camAngle) * fixedModeDist;
                                     fixedPos.z += 1.15f;
                                     if (FUN_001908c0(&target->m_matrix.pos, &fixedPos, &colPoint,
                                                      &hitEntity, 1, 0, 0, 1, 0, 1, 1, 0, 0) == 0) {

@@ -157,11 +157,11 @@ void FUN_0043b558(u8* veh);
 void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* pVehicle) __asm__("FUN_0043b558");
 void FUN_00209cd0(u8* ped, u8* veh, s32 a);
 void FUN_00209908(u8* ped, u8* veh, s32 a);
-f32 FUN_0044a648(f32 y, f32 x);
-f32 FUN_00369178(f32 angle);
+f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
+f32 NormaliseAngle(f32 angle) __asm__("FUN_00369178");
 void FUN_00205c20(u8* ped, u8* veh, s32 t);
 void FUN_001ef918(u8* ped, s32 a);
-s32 FUN_0020c310(u8* ped);
+s32 IsPedPlayer(u8* ped) __asm__("FUN_0020c310");
 s32 FUN_001fd9e0(u8* ped);
 void FUN_00237ff8(u8* ped, s32 a);
 void FUN_001f0d68(u8* ped, u8* veh, s32 a, s32 b, s32 c);
@@ -187,8 +187,8 @@ s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, C
                                s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001921a0");
 s64 FUN_0043c928(void);
 f32 FUN_00449d60(f32 x);
-f32 FUN_0044a0e0(f32 x);
-f32 FUN_0044a2d0(f32 x);
+f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
+f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
 void FUN_00472688(f32 x, f32 y, f32 z, u8* ent);
 void FUN_0024a150(CVector* outPos);
 void FUN_0043a0a8(f32 tx, f32 ty, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake);
@@ -257,7 +257,7 @@ void FUN_0042ad50(u8* veh);
 void FUN_0042ad20(u8* veh);
 f32* FUN_0024a238(void);
 void FUN_00368260(void* zones, CVectorPad* pos, u16* outFreqs);
-u32 FUN_002bb658(void);
+u32 GetMainHeap(void) __asm__("FUN_002bb658");
 u32 FUN_002bc1a8(u32 a);
 u64 FUN_003cbdc8(s32 mi);
 s32 FUN_00268880(f32 distLimit, void* pathFind, CVector* pos, s32 a, s32 b, s32 c, s32 d, s32 type, s32 e);
@@ -285,16 +285,16 @@ void FUN_003955d0(void* miPtr, u8* c1, u8* c2);
 void FUN_0042abb0(u8* veh);
 void FUN_003e90e8(u8* veh);
 s32 FUN_001a7e08(s16 mi);
-void FUN_0046fe00(s32 a);
+void CAnimManager_Alloc(s32 a) __asm__("FUN_0046fe00");
 s32 FUN_00224e48(s32 txd, void* name);
 void FUN_003e91b0(u8* veh, s32 idx);
-u8* FUN_003f3968(u8* veh, s32 idx);
+u8* CVehicle_GetPassenger(u8* veh, s32 idx) __asm__("FUN_003f3968");
 s32 FUN_003e6938(u8* veh);
 void SetRGBA(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
 void FUN_00395190(void* miPtr, u8* c1, u8* c2);
 s32 FUN_002b3020(CVector* pos, u8* veh);
 void FUN_00356288(f32 x, f32 y, f32 z, u8* ent);
-void FUN_003bb670(u8* ped, s32 a, u8* veh);
+void SetPedObjective(u8* ped, s32 a, u8* veh) __asm__("FUN_003bb670");
 void FUN_002190c0(u8* ped, s32 a);
 void CEntity_RegisterReference(u8* ent, void* ptr) __asm__("FUN_0036d480");
 s32 FUN_00432788(u16* zoneFreqs);
@@ -434,7 +434,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     if (D_0048A9A8 <= D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + D_0048A980 + D_0048A984) {
         return;
     }
-    if (FUN_002bc1a8(FUN_002bb658()) < 0x19000) {
+    if (FUN_002bc1a8(GetMainHeap()) < 0x19000) {
         return;
     }
 
@@ -960,7 +960,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             }
             s16 miIdx = vehicle->m_nModelIndex;
             if (CModelInfo::IsCarModel(miIdx) != 0) {
-                if (gAnimManager == 0) FUN_0046fe00(0);
+                if (gAnimManager == 0) CAnimManager_Alloc(0);
                 s32 txd = FUN_00224e48(gAnimManager, D_004C8AC0);
                 CBaseModelInfo* pMi = CModelInfo::GetModelInfo(miIdx);
                 s32 vTxd = pMi->GetAnimFileIndex();
@@ -1023,7 +1023,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
                 for (s32 i = 0; i < (s32)maxP; i++) {
                     CPed* pass = vehicle->GetPassenger(i);
                     if (pass != NULL) {
-                        FUN_003bb670(reinterpret_cast<u8*>(pass), 16, veh);
+                        SetPedObjective(reinterpret_cast<u8*>(pass), 16, veh);
                         FUN_002190c0(reinterpret_cast<u8*>(pass), 5);
                         pass->m_pCulprit = vehicle;
                         pass->m_nPedFlags |= 0x40000000ULL;
@@ -1032,7 +1032,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
                 }
                 CPed* driver = vehicle->m_pDriver;
                 if (driver != NULL) {
-                    FUN_003bb670(reinterpret_cast<u8*>(driver), 16, veh);
+                    SetPedObjective(reinterpret_cast<u8*>(driver), 16, veh);
                     FUN_002190c0(reinterpret_cast<u8*>(driver), 5);
                     driver->m_pCulprit = vehicle;
                     driver->m_nPedFlags |= 0x40000000ULL;
@@ -1723,10 +1723,10 @@ void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
                                     }
                                 } else if (veh->m_nEntityStatus == STATUS_PLAYER && pedState != 9 &&
                                            ped->CharCreatedBy == 1) {
-                                    f32 angle = FUN_00369178(
-                                        FUN_0044a648(ped->m_matrix.pos.x - veh->m_matrix.pos.x,
+                                    f32 angle = NormaliseAngle(
+                                        CVectorAtan2(ped->m_matrix.pos.x - veh->m_matrix.pos.x,
                                                      veh->m_matrix.pos.y - ped->m_matrix.pos.y));
-                                    f32 pedRot = FUN_00369178(ped->m_fRotationCur);
+                                    f32 pedRot = NormaliseAngle(ped->m_fRotationCur);
                                     ped->m_fRotationCur = pedRot;
                                     f32 diff = fabsf_c(angle - pedRot);
                                     if (diff > 3.1415927f) {
@@ -1737,7 +1737,7 @@ void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
                                         ped->bUsePedNodeSeek = false;
                                         FUN_001ef918(reinterpret_cast<u8*>(ped), 4);
                                     }
-                                } else if (FUN_0020c310(reinterpret_cast<u8*>(ped)) != 0 &&
+                                } else if (IsPedPlayer(reinterpret_cast<u8*>(ped)) != 0 &&
                                            fwdProj < frontDist + 3.0f &&
                                            FUN_001fd9e0(reinterpret_cast<u8*>(ped)) != 0 &&
                                            ped->m_fMoveSpeed < 1.0f &&
@@ -2050,9 +2050,9 @@ f32 CCarCtrl_FindAngleToWeaveThroughTraffic(f32 angleToTarget, f32 angleForward,
         } while (prevLeft != angleLeft || angleRight != prevRight);
     }
 
-    f32 targetAngle = FUN_00369178(angleToTarget + FUN_00369178(diffAngle) * 0.5f);
-    f32 dLeft = fabsf_c(FUN_00369178(angleLeft - targetAngle));
-    f32 dRight = fabsf_c(FUN_00369178(angleRight - targetAngle));
+    f32 targetAngle = NormaliseAngle(angleToTarget + NormaliseAngle(diffAngle) * 0.5f);
+    f32 dLeft = fabsf_c(NormaliseAngle(angleLeft - targetAngle));
+    f32 dRight = fabsf_c(NormaliseAngle(angleRight - targetAngle));
     if (dLeft > 1.5707964f && dRight > 1.5707964f) {
         return targetAngle;
     }
@@ -2494,7 +2494,7 @@ void CCarCtrl_PickNextNodeToChaseCar(f32 targetX, f32 targetY, CVehicle* pVehicl
                 if (candidateAngle < 0.0f) {
                     candidateAngle += 6.2831855f;
                 }
-                f32 angleDiff = fabsf_c(FUN_00369178(candidateAngle - targetAngle));
+                f32 angleDiff = fabsf_c(NormaliseAngle(candidateAngle - targetAngle));
                 if (angleDiff <= bestDiff) {
                     bestDiff = angleDiff;
                     bestLinkIdx = i;
@@ -2836,8 +2836,8 @@ void CCarCtrl_DragCarToPoint(CVehicle* vehicle, CVectorPad* targetPos) {
     vehicle->m_fMapObjectHeightBehind = rearZ;
 
     f32 pitch = FUN_00449d60((frontZ - rearZ) * 0.33333334f);
-    f32 sinP = FUN_0044a0e0(pitch);
-    f32 cosP = FUN_0044a2d0(pitch);
+    f32 sinP = GameCos(pitch);
+    f32 cosP = GameSin(pitch);
 
     f32 fwdX = (tx - rx) * 0.33333334f;
     f32 fwdY = (ty - ry) * 0.33333334f;
@@ -2872,7 +2872,7 @@ static inline f32 maxf_c(f32 a, f32 b) {
     return (a > b) ? a : b;
 }
 f32 CCarCtrl_FindSpeedMultiplier(f32 angleChange, f32 minAngle, f32 maxAngle, f32 coef) {
-    f32 angle = fabsf_c(FUN_00369178(angleChange));
+    f32 angle = fabsf_c(NormaliseAngle(angleChange));
     f32 range = maxAngle - minAngle;
     f32 excess = maxf_c(angle - minAngle, 0.0f);
     f32 multiplier = 1.0f - (excess / range) * (1.0f - coef);
@@ -3601,15 +3601,15 @@ void CCarCtrl_SteerAIBoatWithPhysicsHeadingForTarget(f32 targetX, f32 targetY, C
         fy /= len;
     }
 
-    f32 angleToTarget = FUN_0044a648(targetY - vehicle->m_matrix.pos.y, targetX - vehicle->m_matrix.pos.x);
+    f32 angleToTarget = CVectorAtan2(targetY - vehicle->m_matrix.pos.y, targetX - vehicle->m_matrix.pos.x);
     if (angleToTarget < 0.0f) {
         angleToTarget += 6.2831855f;
     }
-    f32 angleFwd = FUN_0044a648(fy, fx);
+    f32 angleFwd = CVectorAtan2(fy, fx);
     if (angleFwd < 0.0f) {
         angleFwd += 6.2831855f;
     }
-    f32 swerve = FUN_00369178(angleToTarget - angleFwd);
+    f32 swerve = NormaliseAngle(angleToTarget - angleFwd);
     if (swerve < -0.5f) {
         swerve = -0.5f;
     }
@@ -3673,15 +3673,15 @@ void CCarCtrl_SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* vehicle, f32* pSwe
     FUN_0024a150(&pPos3);
     f32 targetY = pPos3.y + pVel2->y * lead * 60.0f;
 
-    f32 angleToTarget = FUN_0044a648(targetY - vehicle->m_matrix.pos.y, targetX - vehicle->m_matrix.pos.x);
+    f32 angleToTarget = CVectorAtan2(targetY - vehicle->m_matrix.pos.y, targetX - vehicle->m_matrix.pos.x);
     if (angleToTarget < 0.0f) {
         angleToTarget += 6.2831855f;
     }
-    f32 angleFwd = FUN_0044a648(fy, fx);
+    f32 angleFwd = CVectorAtan2(fy, fx);
     if (angleFwd < 0.0f) {
         angleFwd += 6.2831855f;
     }
-    f32 swerve = FUN_00369178(angleToTarget - angleFwd);
+    f32 swerve = NormaliseAngle(angleToTarget - angleFwd);
 
     f32 diffSpeed = (f32)vehicle->AutoPilot.m_nCruiseSpeed -
                     sqrtf(vehicle->m_vecFrictionMoveSpeed.x * vehicle->m_vecFrictionMoveSpeed.x +
@@ -3797,7 +3797,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
     vehicle->m_vecMoveSpeed.z *= rotDamp;
     f32 targetRotZ = 0.0f;
     if (dist >= 8.0f || heli->m_fHeliOrientation >= 0.0f) {
-        f32 ang = FUN_0044a648(dy, dx);
+        f32 ang = CVectorAtan2(dy, dx);
         if (ang < 0.0f) {
             ang += 6.2831855f;
         }
@@ -3805,7 +3805,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
         if (heli->m_fHeliOrientation >= 0.0f) {
             ang = heli->m_fHeliOrientation;
         }
-        f32 diff = FUN_00369178(ang - heli->m_fOrientation);
+        f32 diff = NormaliseAngle(ang - heli->m_fOrientation);
         if (fabsf_c(diff) > 0.4f) {
             targetRotZ = (diff < 0.0f) ? -0.03f : 0.03f;
         }
@@ -3819,7 +3819,7 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
     } else {
         vehicle->m_vecMoveSpeed.z = curRotZ + rotStep;
     }
-    heli->m_fOrientation = FUN_00369178(heli->m_fOrientation + ms_fTimeStep * vehicle->m_vecMoveSpeed.z);
+    heli->m_fOrientation = NormaliseAngle(heli->m_fOrientation + ms_fTimeStep * vehicle->m_vecMoveSpeed.z);
 
     f32 tiltScale = ((vehicle->m_nFlags268 & 0x100ULL) == 0) ? 3.0f : 0.5f;
     f32 ux = vehicle->m_vecFrictionMoveSpeed.x * tiltScale;
@@ -3833,8 +3833,8 @@ void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
         ux *= uz;
         uy *= uz;
     }
-    f32 cosAngle = FUN_0044a0e0(heli->m_fOrientation);
-    f32 sinAngle = FUN_0044a2d0(heli->m_fOrientation);
+    f32 cosAngle = GameCos(heli->m_fOrientation);
+    f32 sinAngle = GameSin(heli->m_fOrientation);
     f32 rx = -(uz * sinAngle);
     f32 ry = uz * cosAngle;
     f32 rz = ux * sinAngle - uy * cosAngle;
@@ -3866,14 +3866,14 @@ void CCarCtrl_SteerAIPlaneTowardsTargetCoors(CVehicle* vehicle) {
         fz = 0.3f;
     }
 
-    f32 ang = FUN_0044a648(dy, dx);
+    f32 ang = CVectorAtan2(dy, dx);
     if (ang < 0.0f) {
         ang += 6.2831855f;
     }
     while (ang > 6.2831855f) {
         ang -= 6.2831855f;
     }
-    f32 diff = FUN_00369178(ang - plane->m_fOrientation);
+    f32 diff = NormaliseAngle(ang - plane->m_fOrientation);
     f32 targetRot = (diff > 0.0f) ? 0.04f : -0.04f;
     if (fabsf_c(diff) < 0.2f) {
         targetRot = targetRot * 5.0f * fabsf_c(diff);
@@ -3890,8 +3890,8 @@ void CCarCtrl_SteerAIPlaneTowardsTargetCoors(CVehicle* vehicle) {
     }
     plane->m_fOrientation += ms_fTimeStep * plane->m_fPlaneSteer;
 
-    f32 fx = FUN_0044a0e0(plane->m_fOrientation);
-    f32 fy = FUN_0044a2d0(plane->m_fOrientation);
+    f32 fx = GameCos(plane->m_fOrientation);
+    f32 fy = GameSin(plane->m_fOrientation);
     f32 fLenSq = fx * fx + fy * fy + fz * fz;
     if (fLenSq <= 0.0f) {
         fx = 1.0f;

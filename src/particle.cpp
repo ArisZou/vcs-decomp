@@ -7,8 +7,8 @@ void FUN_001e80d0(CParticle*);
 f32 RandFloat01() __asm__("FUN_004080b8");
 u32 GetRandomNumber() __asm__("FUN_00408058");
 void FUN_00228e00();
-f32 FUN_0044a2d0(f32);
-f32 FUN_0044a0e0(f32);
+f32 GameSin(f32) __asm__("FUN_0044a2d0");
+f32 GameCos(f32) __asm__("FUN_0044a0e0");
 s32 FUN_003a5830(const char*);
 void FUN_003a5b40();
 void FUN_003a5ad8(s32);
@@ -24,7 +24,7 @@ void FUN_001ebcf0(CParticle* pParticle, CParticle* pPrevParticle, tParticleSyste
 u64 FUN_00443bc8(u32, u32);
 f32 FloatToInt(f32) __asm__("FUN_0030c984");
 s32 FUN_001921a0(f32, const void*, void*, void*, s32, s32, s32, s32, s32);
-f32 FUN_001967f8(f32, f32, f32, s32*);
+f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
 f32 FUN_0044aa28(f32, f32);
 void FUN_00229418();
 void SetRGBA(RwRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
@@ -50,8 +50,8 @@ extern s32 D_004CD11C;
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern f32 D_004CD2A4;
-extern s8 D_004CD148;
-extern s8 D_004CD149;
+extern s8 ms_nGameClockHours __asm__("D_004CD148");
+extern s8 ms_nGameClockMinutes __asm__("D_004CD149");
 extern f32 D_006F4500;
 extern f32 D_006F4504;
 extern f32 D_006F4508;
@@ -236,8 +236,8 @@ extern "C" void FUN_001e81c8() {
     const f32 degToRad = 0.017453294f;
     for (s32 i = 0; i < 1024; i++) {
         f32 angle = (f32)i * 0.3515625f * degToRad;
-        D_0072D658[i] = FUN_0044a2d0(angle);
-        D_0072E658[i] = FUN_0044a0e0(angle);
+        D_0072D658[i] = GameSin(angle);
+        D_0072E658[i] = GameCos(angle);
     }
 
     s32 txd = FUN_003a5830("particle");
@@ -760,7 +760,7 @@ extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos
     if ((pData->Flags & 0x1000) != 0) {
         if ((pData->Flags & 0x2000) != 0) {
             s32 found = 0;
-            D_00486D78 = FUN_001967f8(vecPos.x, vecPos.y, vecPos.z, &found);
+            D_00486D78 = CWorld_FindGroundZFor3DCoord(vecPos.x, vecPos.y, vecPos.z, &found);
             if (found == 0) {
                 return NULL;
             }
@@ -811,7 +811,7 @@ extern "C" void FUN_001e9c90() {
     f32 f99 = FUN_0044aa28(0.99f, dt);
     FUN_00229418();
 
-    if (D_004CD148 == 0x17 && (D_004CD149 == 0 || D_004CD149 == 0xf || D_004CD149 == 0x1e || D_004CD149 == 0x2d)) {
+    if (ms_nGameClockHours == 0x17 && (ms_nGameClockMinutes == 0 || ms_nGameClockMinutes == 0xf || ms_nGameClockMinutes == 0x1e || ms_nGameClockMinutes == 0x2d)) {
         CVectorPad pos, dir;
         pos.x = 557.029f;
         pos.y = -4.0f;

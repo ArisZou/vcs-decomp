@@ -180,7 +180,7 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_004CD11C;
     extern u8 PlayerInFocus __asm__("D_004CD128");
-    extern u8 D_004CD148;
+    extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern s32 D_004CD2A0;
     extern s32 D_004CD2AC;
     extern u8 D_004CD428;
@@ -228,7 +228,7 @@ extern "C" {
     extern u8 D_006EDCA0[];
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern f32 D_006FE980[];
-    extern u8 D_00709650[];
+    extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
     extern u8 D_0070C650[];
     extern s32 D_0070CE50;
     extern s32 D_0070CE54;
@@ -276,7 +276,7 @@ extern "C" {
     void FUN_0017a818(f32, f32, f32, f32, void*);
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     f32 FUN_00196778(f32, f32);
-    f32 FUN_001967f8(f32, f32, f32, void*);
+    f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, void*) __asm__("FUN_001967f8");
     void FUN_0019b118(void);
     void FUN_001a76f8(void*, u32);
     void FUN_001e9040(s32, s32, void*, void*, s32, s32, s32, s32, s32);
@@ -321,13 +321,13 @@ extern "C" {
     s32 FUN_002af3e8(u32);
     void FUN_002af3f0(u32, s32);
     s32 FUN_002af658(u32);
-    void* FUN_002bb658(void);
+    void* GetMainHeap(void) __asm__("FUN_002bb658");
     void FUN_002bc9f8(void*, void*);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* FUN_002bd178(s32);
     void FreeMemory(void*) __asm__("FUN_002bd1a8");
     void FUN_002bd1d8(void*);
-    void FUN_002bf1d8(f32, f32, f32, f32, void*);
+    void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
     u32 FUN_002eba90(void*, s32, s32, s32, s32);
     void FUN_002ebeb8(u32);
     void FUN_002ebec0(u32, s32, s32);
@@ -438,9 +438,9 @@ extern "C" {
     s32 FUN_004109a0(void*);
     s32 FUN_00410ab0(void*);
     void FUN_0043b580(void*);
-    f32 FUN_0044a0e0(f32);
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 FUN_0044a1e8(f32);
-    f32 FUN_0044a2d0(f32);
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
     void FUN_0044f1f8(void*);
     s32 FUN_0044f668(void);
     s32 FUN_0044f920(s32, s32, const void*, s32);
@@ -472,7 +472,7 @@ extern "C" {
     void FUN_0046fe48(void*, const void*, s32);
     void FUN_00470e40(void*, u8, u8, u8, u8);
     void FUN_00470fa8(void);
-    u32 FUN_00471400(void);
+    u32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_004719a8(const char*, ...);
     void FUN_00471a48(void);
     void FUN_00474188(void*, const char*, s32, const void*, s32);
@@ -741,7 +741,7 @@ void FUN_0026b8a0(void* self) {
 #ifdef NON_MATCHING
 void MenuMapScreenUpdateIcons(void) __asm__("FUN_0026b8c0");
 void MenuMapScreenUpdateIcons(void) {
-    u32 menuRoot = FUN_00471400();
+    u32 menuRoot = CMenuManager_GetInstance();
     u32 mapWidget = FUN_003b58d8(menuRoot, 4);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
@@ -762,7 +762,7 @@ void MenuMapScreenUpdateIcons(void) {
 }
 #else
 void FUN_0026b8c0(void) {
-    u32 uVar1 = FUN_00471400();
+    u32 uVar1 = CMenuManager_GetInstance();
     uVar1 = FUN_003b58d8(uVar1, 4);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
@@ -848,7 +848,7 @@ void DrawMapBackground(void* self) {
     f32 centerX = *reinterpret_cast<f32*>(page + 0xe4);
     f32 centerY = *reinterpret_cast<f32*>(page + 0xe8);
 
-    FUN_002bf1d8(centerX - aspectScale * zoom, centerY - zoom,
+    CRect_Init(centerX - aspectScale * zoom, centerY - zoom,
                  centerX + aspectScale * zoom, centerY + zoom, rect);
     SetRGBA(color, 0xff, 0xff, 0xff, 0xff);
     FUN_003dff20(page + 0xe0, rect, color);
@@ -1507,13 +1507,13 @@ void DrawPauseMapCrosshair(PauseMapPageView* page) {
     u8 horizColor[4];
     u8 vertColor[12];
     f32 centerY = static_cast<f32>(page->viewBottom / 2) + page->cursorY;
-    FUN_002bf1d8(static_cast<f32>(page->viewLeft), centerY - 1.0f,
+    CRect_Init(static_cast<f32>(page->viewLeft), centerY - 1.0f,
                  static_cast<f32>(page->viewRight), centerY + 1.0f, rect);
     SetRGBA(horizColor, 0xff, 0x8b, 0xc2, 0xb4);
     FUN_003e0b10(rect, horizColor, 1);
 
     f32 centerX = static_cast<f32>(page->viewRight / 2) + page->cursorX;
-    FUN_002bf1d8(centerX - 1.0f, 0.0f, centerX + 1.0f, 401.0f, rect);
+    CRect_Init(centerX - 1.0f, 0.0f, centerX + 1.0f, 401.0f, rect);
     SetRGBA(vertColor, 0xff, 0x8b, 0xc2, 0xb4);
     FUN_003e0b10(rect, vertColor, 1);
 }
@@ -1574,7 +1574,7 @@ void DrawPauseMapInfo(u8* page) {
         f32 titleOffset = static_cast<f32>(titleLines) * lineHeight + 8.0f;
         boxHeight += titleOffset;
 
-        FUN_002bf1d8(13.0f, boxHeight + 45.0f, 467.0f, 45.0f, color);
+        CRect_Init(13.0f, boxHeight + 45.0f, 467.0f, 45.0f, color);
         SetRGBA(bgColor, 100, 100, 100, 190);
         FUN_003e0b10(color, bgColor, 1);
 
@@ -1696,7 +1696,7 @@ void DrawPauseMapLegend(u8* page) {
     u8 bgColor[12];
     f32 top = 45.0f;
     f32 bottom = (static_cast<f32>(D_00488060 + 1) * 16.0f + 35.0f) + top;
-    FUN_002bf1d8(13.0f, bottom, 467.0f, top, rect);
+    CRect_Init(13.0f, bottom, 467.0f, top, rect);
     SetRGBA(bgColor, 100, 100, 100, 190);
     FUN_003e0b10(rect, bgColor, 1);
 
@@ -2095,8 +2095,8 @@ void UpdateWaterWaves(void) {
     if (D_004CD2AC == 0 && D_004CD11C == 0) {
         D_00487548 += waveStep;
         D_0048754C += waveStep;
-        D_00487550 += waveStep * 1.1f + FUN_0044a2d0(waveAngle) * 0.0005f;
-        D_00487554 -= waveStep * 1.2f + FUN_0044a0e0(waveAngle * 1.3f) * 0.0005f;
+        D_00487550 += waveStep * 1.1f + GameSin(waveAngle) * 0.0005f;
+        D_00487554 -= waveStep * 1.2f + GameCos(waveAngle * 1.3f) * 0.0005f;
     }
     if (D_00487514 != 0) {
         UpdateBoatWakes(waveStep, waveAngle);
@@ -2380,7 +2380,7 @@ void UpdateWaterSeagulls(void) {
     f32 camY = TheCamera[0x34 / 4];
     f32 camZ = TheCamera[0x38 / 4];
     u32 camW = reinterpret_cast<u32*>(TheCamera)[0x3c / 4];
-    u8 currentHour = D_004CD148;
+    u8 currentHour = ms_nGameClockHours;
     if (FUN_0040d478() == 0 && FUN_0040d490() == 0 && (D_004CD2A0 == 0 || D_004CD2A0 == 4) && static_cast<u8>(currentHour - 7) < 13) {
         if (D_005103A0 == 0) {
             D_00510390[2] = 0.0f;
@@ -2951,7 +2951,7 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002717f8);
 void FlushWaterRenderBatch(s32 flag) __asm__("FUN_002719f8");
 void FlushWaterRenderBatch(s32 flag) {
     u8 state[48];
-    if (D_0070CE54 != 0 && FUN_002fbfa8(D_00709650, D_0070CE54, 0, 1) != 0) {
+    if (D_0070CE54 != 0 && FUN_002fbfa8(TempBufferRenderVertices, D_0070CE54, 0, 1) != 0) {
         FUN_004037e8(state);
         if (flag == 0) {
             FUN_00403848(1.0f, D_00487548, 1.0f, D_0048754C, state);
@@ -3321,14 +3321,14 @@ void* OpenBufferedFile(const void* path, const char* mode) {
     FUN_00474188(&formatted, reinterpret_cast<const char*>(reinterpret_cast<u32*>(&D_00510440)[1]), D_00510440[0], path, pathLen);
     FUN_0046fe48(&resolved, formatted.data, formatted.length);
     if (formatted.data != D_004CD030) {
-        void* alloc = FUN_002bb658();
+        void* alloc = GetMainHeap();
         FUN_002bc9f8(alloc, formatted.data);
     }
 
     void* handle = FUN_002206f0(reinterpret_cast<const char*>(resolved.data));
     if (handle == 0) {
         if (resolved.data != D_004CD030) {
-            void* alloc = FUN_002bb658();
+            void* alloc = GetMainHeap();
             FUN_002bc9f8(alloc, resolved.data);
         }
         return 0;
@@ -3341,7 +3341,7 @@ void* OpenBufferedFile(const void* path, const char* mode) {
     file[4] = 0;
 
     if (resolved.data != D_004CD030) {
-        void* alloc = FUN_002bb658();
+        void* alloc = GetMainHeap();
         FUN_002bc9f8(alloc, resolved.data);
     }
     return file;
@@ -3794,7 +3794,7 @@ void RenderCredits(void) {
         return;
     }
 
-    u32 mgr = FUN_00471400();
+    u32 mgr = CMenuManager_GetInstance();
     if (FUN_003b5130(mgr) != 0) {
         return;
     }
@@ -4731,10 +4731,10 @@ void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) {
     u8 colPoint[16];
     PreviewEntity* entity = static_cast<PreviewEntity*>(FUN_003e68e0(0x820));
     entity = static_cast<PreviewEntity*>(FUN_001337f0(entity, model, 2, 1));
-    f32 groundZ = FUN_001967f8(x, y, z + 2.0f, colPoint);
+    f32 groundZ = CWorld_FindGroundZFor3DCoord(x, y, z + 2.0f, colPoint);
     f32 minZ = FUN_003c4b08(entity);
-    f32 cosAngle = FUN_0044a0e0(angle);
-    f32 sinAngle = FUN_0044a2d0(angle);
+    f32 cosAngle = GameCos(angle);
+    f32 sinAngle = GameSin(angle);
 
     entity->right[0] = cosAngle;
     entity->right[1] = sinAngle;

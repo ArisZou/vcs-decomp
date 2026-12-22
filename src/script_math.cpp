@@ -64,8 +64,8 @@ extern "C" {
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    f32 FUN_0044a2d0(f32 x);
-    f32 FUN_0044a0e0(f32 x);
+    f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
     f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
 }
 
@@ -157,14 +157,14 @@ s64 FUN_001001d0(CRunningScript* script) {
 
 s64 FUN_00100278(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    SetFloatParam(0, FUN_0044a2d0(GET_FLOAT_PARAM(0) * 0.017453294f));
+    SetFloatParam(0, GameSin(GET_FLOAT_PARAM(0) * 0.017453294f));
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }
 
 s64 FUN_001002f8(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    SetFloatParam(0, FUN_0044a0e0(GET_FLOAT_PARAM(0) * 0.017453294f));
+    SetFloatParam(0, GameCos(GET_FLOAT_PARAM(0) * 0.017453294f));
     CRunningScript_StoreParameters(script, &script->m_nIp, 1);
     return 0;
 }

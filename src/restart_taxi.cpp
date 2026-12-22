@@ -154,8 +154,8 @@ extern "C" {
 
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern PlayerInfoStub gPlayers[] __asm__("D_004E4910");
-    extern u8 D_004CD148;
-    extern u8 D_004CD149;
+    extern u8 ms_nGameClockHours __asm__("D_004CD148");
+    extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
     extern s32 D_004CD354;
 
     extern s32 D_0048A974;
@@ -188,7 +188,7 @@ extern "C" {
     void FUN_0024a8c0(CPed*, CVehicle*);
     void FUN_0043b580(CVehicle*);
     void* GetPad(s32) __asm__("FUN_002852a8");
-    void FUN_0024a150(CVectorPad*);
+    void FindPlayerCoors(CVectorPad*) __asm__("FUN_0024a150");
     void* FUN_002bd178(s32);
     void FUN_002bd1d8(void*);
     void FUN_00335a20(void*, s32);
@@ -228,7 +228,7 @@ extern "C" {
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
     void FUN_003e90e8(void*);
     void FUN_001151e0(void*, s32, s32, s32, s32);
-    void FUN_003bb670(void*, s32, void*);
+    void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) __asm__("FUN_0024df60");
     void CGameLogic_AbandonShortCutIfPlayerMilesAway(void) __asm__("FUN_0024e090");
     void CGameLogic_AddShortCutPointAfterDeath(CVector4 pos, f32 angle) __asm__("FUN_0024e168");
@@ -237,7 +237,7 @@ extern "C" {
     UnkSkelData* RpHAnimHierarchyCreate(s32 count, u32* arr2, u32* arr1, u32 flags) __asm__("FUN_0024e670");
     s32 RpHAnimIDGetIndex(UnkSkelData* hierarchy, u32 id) __asm__("FUN_0024e880");
     CBmx* CBmx_Construct(CBmx* self, s32 modelIndex, u8 createdBy) __asm__("FUN_0024ebc8");
-    CPed* FUN_003f3968(void*, s32);
+    CPed* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void FUN_0037c3f8(void*, s32, s32, s32);
     void FUN_00376d90(void*, f32, s32);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -250,11 +250,11 @@ extern "C" {
     void FUN_003cbe90(void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_003af4a0(void);
-    void FUN_00470cf8(s32);
+    void CHud_Alloc(s32) __asm__("FUN_00470cf8");
     void FUN_0031ca18(void*, s32, s32);
     void FUN_002f4cc0(void);
     void FUN_00219688(void*, void*);
-    f32 FUN_0044a648(f32, f32);
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_002dff28(void*, f32, f32, f32, f32);
     s32 TextObj_ProcessDirtyData(UnkTextObj*, void*, UnkTextData*, UnkTextData*) __asm__("FUN_0024b818");
     void TextData_WriteDirty(UnkTextObj*, void*, UnkTextData*, const UnkDirtyFlags&) __asm__("FUN_0024b8c0");
@@ -284,8 +284,8 @@ extern "C" {
     void FUN_002e0420(void*, void*, UnkTextData*, u16);
     void FUN_001b1c80(void*, void*);
     void FUN_001b1de8(void*, void*);
-    f32 FUN_0044a0e0(f32);
-    f32 FUN_0044a2d0(f32);
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
     void FUN_002e0638(void*, UnkStream*, UnkTextData*);
     void FUN_001b2010(UnkStream*, void*);
     void FUN_001b1f60(UnkStream*, void*);
@@ -398,7 +398,7 @@ extern "C" {
     CAnimBlendAssociation* FUN_001787e8(RwObject*, s32);
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern void* gAnimManager __asm__("D_0048F048");
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     CAnimBlendAssociation* FUN_00225148(void*, RwObject*, s32, s32, f32);
     void FUN_0018eb70(CAnimBlendAssociation*, f32);
     void FUN_0018ece8(CAnimBlendAssociation*, void (*)(void*, void*), void*);
@@ -1153,7 +1153,7 @@ void FUN_0024c400(void) {
 
 static inline CHud* GetHud(void) {
     if (TheHud == NULL) {
-        FUN_00470cf8(0);
+        CHud_Alloc(0);
     }
     return (CHud*)TheHud;
 }
@@ -1584,7 +1584,7 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     CWorld_Remove(pPlayerPed, 2);
     CWorld_Add(pPlayerPed);
     if (TheHud == NULL) {
-        FUN_00470cf8(0);
+        CHud_Alloc(0);
     }
     FUN_0031db00(TheHud);
     FUN_003af3d0();
@@ -1595,8 +1595,8 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024d350);
 
 #ifdef NON_MATCHING
 void CGameLogic_PassTime(s32 time) {
-    s32 minutes = D_004CD149 + time;
-    s32 hours = D_004CD148;
+    s32 minutes = ms_nGameClockMinutes + time;
+    s32 hours = ms_nGameClockHours;
     for (; minutes >= 60; minutes -= 60) {
         hours++;
     }
@@ -1686,7 +1686,7 @@ void CGameLogic_UpdateShortCut(void) {
             GetPlayerPed()->m_carInObjective == D_004CD358) {
             CPed* p = GetPlayerPed();
             p->m_nPedFlags |= 0x1000000000000ULL;
-            FUN_003bb670(GetPlayerPed(), 0x11, D_004CD358);
+            SetPedObjective(GetPlayerPed(), 0x11, D_004CD358);
             if (GetPlayerPed()->m_nPedState == 0x3d) {
                 CPed* p2 = GetPlayerPed();
                 if (p2->m_carInObjective == D_004CD358 && D_004CD358->m_pDriver != NULL) {
@@ -1728,7 +1728,7 @@ void CGameLogic_UpdateShortCut(void) {
                     FUN_001152e8(gRadar, 1, handle);
                     return;
                 }
-                FUN_003bb670(GetPlayerPed(), 0x10, D_004CD358);
+                SetPedObjective(GetPlayerPed(), 0x10, D_004CD358);
             }
         }
         CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith();
@@ -1774,7 +1774,7 @@ void CGameLogic_UpdateShortCut(void) {
                 money = 0;
             }
             pPlayerInfo->m_nMoney = money;
-            FUN_003bb670(GetPlayerPed(), 0x10, D_004CD358);
+            SetPedObjective(GetPlayerPed(), 0x10, D_004CD358);
             FUN_00219688(GetPlayerPed(), D_004CD358);
             D_004CD39D = SHORTCUT_GETTING_OUT;
             CPed* p = GetPlayerPed();
@@ -1849,7 +1849,7 @@ void CGameLogic_AbandonShortCutIfPlayerMilesAway(void) {
         return;
     }
     CVectorPad playerPos;
-    FUN_0024a150(&playerPos);
+    FindPlayerCoors(&playerPos);
     const CVectorPad& taxiPos = taxi->GetPosition();
     CVectorPad diff;
     diff.x = taxiPos.x - playerPos.x;
@@ -1911,7 +1911,7 @@ void CGameLogic_AfterDeathArrestSetUpShortCutTaxi(void) {
     for (s32 i = 0; i < D_004CD3A0; i++) {
         CVectorPad diff;
         CVectorPad playerPos;
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         diff.x = D_0050C030[i].x - playerPos.x;
         diff.y = D_0050C030[i].y - playerPos.y;
         diff.z = D_0050C030[i].z - playerPos.z;
@@ -1967,8 +1967,8 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e420);
 // Logic-verified against SLUS_215.90
 CQuaternion* RtQuatRotate(f32 angle, CQuaternion* quat, const CVector* axis, s32 combineOp) {
     f32 halfAngle = angle * 0.008726647f;
-    f32 c = FUN_0044a0e0(halfAngle);
-    f32 s = FUN_0044a2d0(halfAngle);
+    f32 c = GameCos(halfAngle);
+    f32 s = GameSin(halfAngle);
 
     CQuaternion rot;
     rot.x = axis->x * s;
@@ -2622,7 +2622,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         m_fGasPedal = 0.0f;
         m_nCarHornTimer = 0;
         if (m_pDriver != NULL ||
-            (m_nMaxPassengers != 0 && FUN_003f3968(this, 0) != NULL) ||
+            (m_nMaxPassengers != 0 && CVehicle_GetPassenger(this, 0) != NULL) ||
             (m_nFlags260 & 0x1000000000000000ULL)) {
             if ((BikeFlags64() & 0x0000000200000000ULL) == 0) {
                 *pFlags += 2;
@@ -2777,7 +2777,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
             if (sprintPedalAssoc == NULL ||
                 (sprintPedalAssoc->m_fBlendAmount < 1.0f && sprintPedalAssoc->m_fBlendDelta <= 0.0f)) {
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 sprintPedalAssoc = FUN_00225148(gAnimManager, driver->m_pRwObject, m_nBikeAnimType, 0xCF, 4.0f);
                 bCreatedAnim = true;
@@ -2794,7 +2794,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
             if (pedalAssoc == NULL ||
                 (pedalAssoc->m_fBlendAmount < 1.0f && pedalAssoc->m_fBlendDelta <= 0.0f)) {
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 pedalAssoc = FUN_00225148(gAnimManager, driver->m_pRwObject, m_nBikeAnimType, 0xCE, 4.0f);
                 bCreatedAnim = true;
@@ -2805,7 +2805,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
             if (pedalAssoc == NULL ||
                 (pedalAssoc->m_fBlendAmount < 1.0f && pedalAssoc->m_fBlendDelta <= 0.0f)) {
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 pedalAssoc = FUN_00225148(gAnimManager, driver->m_pRwObject, m_nBikeAnimType, 0xCE, 4.0f);
                 bCreatedAnim = true;
@@ -2935,7 +2935,7 @@ void CBmx_ProcessSprint(CBmx* self) {
             self->m_fUnk6C0 == 0.0f) {
             self->m_fUnk6C0 += ms_fTimeStep;
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             assoc = FUN_00225148(gAnimManager, driver->m_pRwObject, self->m_nBikeAnimType, 0xCD, 8.0f);
             FUN_0018eb70(assoc, 0.0f);
@@ -3011,7 +3011,7 @@ void CBmx_CalcWheelSuspension(CBmx* self, f32* outWheelPos, f32* outAngle) {
     *outWheelPos = t * rearDelta + (1.0f - t) * frontDelta;
     f32 dx = frontDelta - rearDelta;
     f32 dy = self->m_fUnk6D8;
-    *outAngle = (dx != 0.0f || dy != 0.0f) ? FUN_0044a648(dx, dy) : 0.0f;
+    *outAngle = (dx != 0.0f || dy != 0.0f) ? CVectorAtan2(dx, dy) : 0.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250b68);
@@ -3125,8 +3125,8 @@ struct CMatrixAttached : public CMatrix {
     }
 
     inline void RotateY(f32 angle) {
-        f32 c = FUN_0044a0e0(angle);
-        f32 s = FUN_0044a2d0(angle);
+        f32 c = GameCos(angle);
+        f32 s = GameSin(angle);
         f32 rx = right.x, rz = right.z;
         f32 ux = up.x, uz = up.z;
         f32 ax = at.x, az = at.z;
@@ -3227,8 +3227,8 @@ void CBmx::PreRender(void) {
     CMatrixAttached compMat;
     mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 
-    f32 sinSteer = -FUN_0044a2d0(m_fSteerAngle);
-    f32 cosSteer = FUN_0044a0e0(m_fSteerAngle);
+    f32 sinSteer = -GameSin(m_fSteerAngle);
+    f32 cosSteer = GameCos(m_fSteerAngle);
     CVectorPad frontWheelFwd(
         m_matrix.right.x * sinSteer + m_matrix.up.x * cosSteer,
         m_matrix.right.y * sinSteer + m_matrix.up.y * cosSteer,
@@ -3264,8 +3264,8 @@ void CBmx::PreRender(void) {
         forkRot.SetUnity();
         forkRot.UpdateRW();
 
-        f32 s = FUN_0044a2d0(mi->m_bikeSteerAngle * 0.017453294f);
-        f32 c = -FUN_0044a0e0(mi->m_bikeSteerAngle * 0.017453294f);
+        f32 s = GameSin(mi->m_bikeSteerAngle * 0.017453294f);
+        f32 c = -GameCos(mi->m_bikeSteerAngle * 0.017453294f);
         CVectorPad axis(0.0f, s, c);
         axis.Normalise();
 
@@ -3313,7 +3313,7 @@ void CBmx::PreRender(void) {
                     (m_afWheelPosition[0] - m_afWheelBasePosition[0]) * m_fFrontForkSlope;
         }
         if (m_anWheelStatus[0] == 1) {
-            compMat.SetRotate(m_afWheelRotation[0], 0.0f, FUN_0044a2d0(m_afWheelRotation[0]) * 0.02f);
+            compMat.SetRotate(m_afWheelRotation[0], 0.0f, GameSin(m_afWheelRotation[0]) * 0.02f);
         } else {
             compMat.SetRotateX(m_afWheelRotation[0]);
         }
@@ -3328,7 +3328,7 @@ void CBmx::PreRender(void) {
             pos.z = m_afWheelPosition[1];
         }
         if (m_anWheelStatus[1] == 1) {
-            compMat.SetRotate(m_afWheelRotation[1], 0.0f, FUN_0044a2d0(m_afWheelRotation[1]) * 0.04f);
+            compMat.SetRotate(m_afWheelRotation[1], 0.0f, GameSin(m_afWheelRotation[1]) * 0.04f);
         } else {
             compMat.SetRotateX(m_afWheelRotation[1]);
         }
@@ -3344,7 +3344,7 @@ void CBmx::PreRender(void) {
         }
         compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[1] + 0x10));
         CVectorPad pos = compMat.pos;
-        pos.z = wheelPos + colModel->m_boundBox.m_vecMin.z * (1.0f - FUN_0044a0e0(m_fLeanLRAngle)) * 0.9f;
+        pos.z = wheelPos + colModel->m_boundBox.m_vecMin.z * (1.0f - GameCos(m_fLeanLRAngle)) * 0.9f;
         compMat.SetRotateX(0.0f);
         compMat.RotateY(m_fLeanLRAngle + m_fUnk6C8);
         compMat.Translate(pos);
@@ -3435,7 +3435,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
     if (((self->m_nFlags >> 4) & 0x1F) == 4) {
         if (state == 0x14) {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
             FUN_00219418(ped, assoc);
@@ -3444,14 +3444,14 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             if (rz < 0.5f && rz > -0.5f && self->m_matrix.at.z > 0.0f) {
                 if (door == 2 || door == 4) {
                     if (gAnimManager == NULL) {
-                        FUN_0046fe00();
+                        CAnimManager_Alloc();
                     }
                     s32 anim = FUN_00346898(self, 1);
                     CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                     FUN_00219418(ped, assoc);
                 } else {
                     if (gAnimManager == NULL) {
-                        FUN_0046fe00();
+                        CAnimManager_Alloc();
                     }
                     s32 anim = FUN_00346898(self, 0);
                     CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
@@ -3465,7 +3465,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                     anim = (rz < 0.0f) ? 0x73 : 0x75;
                 }
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, anim);
                 FUN_00219418(ped, assoc);
@@ -3482,7 +3482,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
         CPed* drv = static_cast<CPed*>(self->m_pDriver);
         if (drv == NULL) {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
             FUN_00219418(ped, assoc);
@@ -3496,7 +3496,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
             return;
         }
         if (gAnimManager == NULL) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         CAnimBlendAssociation* assoc = FUN_00225148(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
         ped->m_pVehicleAnim = assoc;
@@ -3506,7 +3506,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
         CPed* drv = static_cast<CPed*>(self->m_pDriver);
         if (drv == NULL) {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             s32 anim = FUN_00346898(self, door == 2 ? 1 : 0);
             CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
@@ -3530,13 +3530,13 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
         }
         if (door == 2) {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x76);
             FUN_00219418(ped, assoc);
         } else {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
             FUN_00219418(ped, assoc);
@@ -3545,18 +3545,18 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
         target = drv;
         self->m_nGettingInFlags = -1;
     } else {
-        CPed* pass = FUN_003f3968(self, 0);
+        CPed* pass = CVehicle_GetPassenger(self, 0);
         if (pass == NULL) {
             if (door == 4) {
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 s32 anim = FUN_00346898(self, 1);
                 CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
                 FUN_00219418(ped, assoc);
             } else {
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 s32 anim = FUN_00346898(self, 0);
                 CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, self->m_nBikeAnimType, anim);
@@ -3572,27 +3572,27 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
                 FUN_002022f0(ped, 1000, (state == 10 || state == 11) ? 0x1F : 0x1D, 0);
                 return;
             }
-            if (FUN_003f3968(self, 0)->m_nPedState != 0x37 ||
-                (FUN_003f3968(self, 0)->m_nPedFlags0 & 0x0004000000000000ULL)) {
+            if (CVehicle_GetPassenger(self, 0)->m_nPedState != 0x37 ||
+                (CVehicle_GetPassenger(self, 0)->m_nPedFlags0 & 0x0004000000000000ULL)) {
                 FUN_003021c0(ped);
                 self->BikeFlags64() |= 0x100000000ULL;
                 return;
             }
             if (door == 4) {
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x76);
                 FUN_00219418(ped, assoc);
             } else {
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 CAnimBlendAssociation* assoc = FUN_00224fd0(gAnimManager, ped->m_pRwObject, 0, 0x77);
                 FUN_00219418(ped, assoc);
             }
             FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
-            target = FUN_003f3968(self, 0);
+            target = CVehicle_GetPassenger(self, 0);
             self->m_nGettingInFlags = -1;
         }
     }
@@ -3606,8 +3606,8 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
         if (ped->m_nPedType == 6 && target == FUN_0024a430() && self->m_vehType == 6) {
             ped->m_nUnk91C = 1;
         }
-        if (target == self->m_pDriver && FUN_003f3968(self, 0) != NULL) {
-            FUN_00300818(FUN_003f3968(self, 0), self, 0xB, 0);
+        if (target == self->m_pDriver && CVehicle_GetPassenger(self, 0) != NULL) {
+            FUN_00300818(CVehicle_GetPassenger(self, 0), self, 0xB, 0);
         }
     }
 }

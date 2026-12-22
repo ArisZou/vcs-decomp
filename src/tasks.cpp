@@ -164,7 +164,7 @@ extern "C" {
     extern s32 D_006EE230;
     extern s32 D_006F4540;
     extern s32 D_006F4D14;
-    extern u32 D_00709650[];
+    extern u32 TempBufferRenderVertices[] __asm__("D_00709650");
 
 #define D_00486EA4 (*(u32*)((u8*)&D_00486E98 + 0xc))
 #define D_004AC010 ((u32*)((u8*)D_004ABFD0 + 0x40))
@@ -269,7 +269,7 @@ extern "C" {
     void CWorld_Remove(...) __asm__("FUN_0018fa50");
     u64 FUN_001908c0(...);
     u64 FUN_00196778(...);
-    f32 FUN_001967f8(f32 a, f32 b, f32 c, void* d);
+    f32 CWorld_FindGroundZFor3DCoord(f32 a, f32 b, f32 c, void* d) __asm__("FUN_001967f8");
     void FUN_00199d68(...);
     f32 FUN_0019a318(u64 a, u64 b);
     u64 FUN_0019b0a0(...);
@@ -304,7 +304,7 @@ extern "C" {
     void FUN_00203ba0(...);
     void FUN_002047d0(...);
     void FUN_002097b8(...);
-    u64 FUN_0020c310(...);
+    u64 IsPedPlayer(...) __asm__("FUN_0020c310");
     u64 FUN_0020c320(...);
     void FUN_0020eb78(...);
     void FUN_0020ed50(...);
@@ -365,7 +365,7 @@ extern "C" {
     void FUN_002af660(...);
     u64 FUN_002b2908(...);
     void FUN_002bafd0(...);
-    u64 FUN_002bb658(...);
+    u64 GetMainHeap(...) __asm__("FUN_002bb658");
     void FUN_002bbca0(...);
     u64 FUN_002bc1a8(...);
     u64 FUN_002bc1c8(...);
@@ -380,7 +380,7 @@ extern "C" {
     void FreeMemory(...) __asm__("FUN_002bd1a8");
     void FUN_002bd1d8(...);
     u64 FUN_002bf1a8(...);
-    void FUN_002bf1d8(f32 a = 0, f32 b = 0, f32 c = 0, f32 d = 0, void* e = 0);
+    void CRect_Init(f32 a = 0, f32 b = 0, f32 c = 0, f32 d = 0, void* e = 0) __asm__("FUN_002bf1d8");
     u64 FUN_002bf408(...);
     u64 FUN_002c0178(...);
     u64 FUN_002c01f8(...);
@@ -517,7 +517,7 @@ extern "C" {
     void FUN_003ba478(...);
     u64 FUN_003ba8d8(...);
     void FUN_003bb3d8(...);
-    void FUN_003bb670(...);
+    void SetPedObjective(...) __asm__("FUN_003bb670");
     u64 FUN_003c6000(...);
     void FUN_003cba28(...);
     void FUN_003cba50(...);
@@ -541,7 +541,7 @@ extern "C" {
     void FUN_003e8f50(...);
     u64 FUN_003e9418(...);
     u64 FUN_003e9520(...);
-    u64 FUN_003f3968(...);
+    u64 CVehicle_GetPassenger(...) __asm__("FUN_003f3968");
     void FUN_003f3c20(...);
     void FUN_003f3c30(...);
     void FUN_003f3d10(...);
@@ -562,7 +562,7 @@ extern "C" {
     u64 FUN_003fb3f8(...);
     u64 FUN_003fb400(...);
     u64 FUN_004019d0(...);
-    u64 FUN_00407120(...);
+    u64 GetWeaponInfoForType(...) __asm__("FUN_00407120");
     void FUN_004076b0(...);
     void FUN_00408028(...);
     u64 GetRandomNumber(...) __asm__("FUN_00408058");
@@ -576,8 +576,8 @@ extern "C" {
     void FUN_0043b558(...);
     void FUN_004431d8(...);
     u64 FUN_00443bc8(...);
-    f32 FUN_0044a0e0(f32 a);
-    f32 FUN_0044a2d0(f32 a);
+    f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     f32 FUN_0044a3c0(f32 a);
     f32 FUN_0044a8e8(f32 a, f32 b);
     f32 FUN_0044aa28(f32 a);
@@ -606,13 +606,13 @@ extern "C" {
     u64 FUN_0046fc98(...);
     void FUN_0046fcf0(...);
     void FUN_0046fd28(...);
-    void FUN_0046fe00(...);
+    void CAnimManager_Alloc(...) __asm__("FUN_0046fe00");
     void FUN_00470cb0(...);
-    void FUN_00470cf8(...);
+    void CHud_Alloc(...) __asm__("FUN_00470cf8");
     void FUN_00470d40(...);
     void FUN_00470e40(...);
     void FUN_00470fa8(...);
-    u64 FUN_00471400(...);
+    u64 CMenuManager_GetInstance(...) __asm__("FUN_00471400");
     void FUN_00471458(...);
     void FUN_004714a0(...);
     u64 FUN_00471788(...);
@@ -1142,7 +1142,7 @@ void SwimClimbFinishCB(TaskAnimAssoc* assoc, TaskPed* ped) {
     return;
   }
 
-  if (FUN_0020c310((u64)ped) != 0) {
+  if (IsPedPlayer((u64)ped) != 0) {
     FUN_001f0e48((u64)ped);
     u64 arg = FUN_0023ac08((u64)ped);
     FUN_001d0198((u64)ped, arg, 0);
@@ -1254,7 +1254,7 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
     UpdatePedCarDriveByAim(ped, (f32*)(animData + 0x30));
   }
 
-  if (FUN_0020c310((u64)ped) == 0) {
+  if (IsPedPlayer((u64)ped) == 0) {
     FirePedDriveByWeapon(ped);
   }
 }
@@ -1327,7 +1327,7 @@ void FirePedDriveByWeapon(TaskPed* ped) {
 
   u32 shouldFire = UpdatePedDriveByBurstTimer(ped);
   TaskPedWeapon* weapon = &ped->weapons[ped->activeWeaponSlot];
-  TaskWeaponInfo* weaponInfo = (TaskWeaponInfo*)FUN_00407120(weapon->weaponType);
+  TaskWeaponInfo* weaponInfo = (TaskWeaponInfo*)GetWeaponInfoForType(weapon->weaponType);
   if (weaponInfo == NULL) {
     return;
   }
@@ -1363,7 +1363,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00216768);
 void FirePedDriveByWeaponAtTarget(TaskPed* ped, u64 target) {
   u32 shouldFire = UpdatePedDriveByBurstTimer(ped);
   TaskPedWeapon* weapon = &ped->weapons[ped->activeWeaponSlot];
-  TaskWeaponInfo* weaponInfo = (TaskWeaponInfo*)FUN_00407120(weapon->weaponType);
+  TaskWeaponInfo* weaponInfo = (TaskWeaponInfo*)GetWeaponInfoForType(weapon->weaponType);
   if (weaponInfo == NULL) {
     return;
   }
@@ -1403,10 +1403,10 @@ void StartPedDriveBy(TaskPed* ped) {
       assoc->flags &= ~1u;
     }
   } else if (vehicleType != 6) {
-    s64 seat1Ped = FUN_003f3968((s32)vehicle, 1);
+    s64 seat1Ped = CVehicle_GetPassenger((s32)vehicle, 1);
     bool isRightSide = (seat1Ped == (s64)(u64)ped);
     if (!isRightSide) {
-      s64 seat3Ped = FUN_003f3968((s32)vehicle, 3);
+      s64 seat3Ped = CVehicle_GetPassenger((s32)vehicle, 3);
       isRightSide = (seat3Ped == (s64)(u64)ped);
     }
 
@@ -1678,7 +1678,7 @@ void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarge
   if ((ped->flags & 0x100000000ULL) == 0) {
     FUN_00178750(ped->assocGroupId);
     if (gAnimManager == 0) {
-      FUN_0046fe00();
+      CAnimManager_Alloc();
     }
     u64 animAssoc = FUN_00224fd0(gAnimManager, ped->assocGroupId, 0x59, 0x19e);
     SetPedCurrentAnimAssoc(ped, (TaskAnimAssoc*)animAssoc);
@@ -1691,7 +1691,7 @@ void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarge
       TaskAnimAssoc* prevAssoc = (TaskAnimAssoc*)FUN_00219438((s32)ped);
       prevAssoc->currentTime = -1000.0f;
       if (gAnimManager == 0) {
-        FUN_0046fe00(0);
+        CAnimManager_Alloc(0);
       }
       u64 idleAssoc = FUN_00225148(1.0f, gAnimManager, ped->assocGroupId, 0x59, 0x19e);
       SetPedCurrentAnimAssoc(ped, (TaskAnimAssoc*)idleAssoc);
@@ -1722,7 +1722,7 @@ void UpdatePedDriveByTarget(TaskPed* ped, TaskMatrixEntity* target, s64 hasTarge
   }
 
   if (gAnimManager == 0) {
-    FUN_0046fe00();
+    CAnimManager_Alloc();
   }
   u64 aimAssoc = FUN_00225148(1.0f, gAnimManager, ped->assocGroupId, 0x59, 0x19d);
   SetPedCurrentAnimAssoc(ped, (TaskAnimAssoc*)aimAssoc);
@@ -2788,7 +2788,7 @@ u32 CanPedEngageTarget(TaskPed* ped, TaskPed* target)
     return 1;
   }
 
-  if (FUN_0020c310((u64)target) == 0) {
+  if (IsPedPlayer((u64)target) == 0) {
     return 1;
   }
 
@@ -2841,7 +2841,7 @@ void CleanupPedAnimAssocs(TaskPed* ped)
   AnimAssocNode* assoc = *listHead;
   while (assoc != NULL) {
     if (gAnimManager == 0) {
-      FUN_0046fe00();
+      CAnimManager_Alloc();
     }
     AnimManager* mgr = (AnimManager*)gAnimManager;
     u8* groupTable = *(u8**)(mgr->data + 0x1014c);
@@ -2953,13 +2953,13 @@ void RemovePedFromVehicle(TaskPed* ped, u64 taskState) {
     FUN_002fcc80(exitPos, (u32)ped->vehicle, 10);
   } else {
     FUN_003e8ab8((s32)vehicle, (s32)ped);
-    if ((TaskPed*)FUN_003f3968((u32)ped->vehicle, 0) == ped) {
+    if ((TaskPed*)CVehicle_GetPassenger((u32)ped->vehicle, 0) == ped) {
       FUN_002fcc80(exitPos, (u32)ped->vehicle, 8);
     }
-    if ((TaskPed*)FUN_003f3968((u32)ped->vehicle, 1) == ped) {
+    if ((TaskPed*)CVehicle_GetPassenger((u32)ped->vehicle, 1) == ped) {
       FUN_002fcc80(exitPos, (u32)ped->vehicle, 0xb);
     }
-    if ((TaskPed*)FUN_003f3968((u32)ped->vehicle, 2) == ped) {
+    if ((TaskPed*)CVehicle_GetPassenger((u32)ped->vehicle, 2) == ped) {
       FUN_002fcc80(exitPos, (u32)ped->vehicle, 9);
     }
   }
@@ -4251,7 +4251,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c468);
 u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
   FUN_002bcc50(0x51f420, 0x21c300);
   FUN_002bcc50(0x51c660, 0x21c3a8);
-  FUN_002bcc50(FUN_002bb658(), 0x21c468);
+  FUN_002bcc50(GetMainHeap(), 0x21c468);
   FUN_002bcc50(0x6f3db8, 0x21c408);
 
   struct PoolBucketConfig {
@@ -4267,7 +4267,7 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
       {0xf0, 0x8800},  {0x100, 0x5800},
   };
   for (u32 i = 0; i < sizeof(kPoolBuckets) / sizeof(kPoolBuckets[0]); i++) {
-    FUN_002bd0c8(FUN_002bb658(), kPoolBuckets[i].blockSize, kPoolBuckets[i].poolSize);
+    FUN_002bd0c8(GetMainHeap(), kPoolBuckets[i].blockSize, kPoolBuckets[i].poolSize);
   }
 
   FUN_00408028(FUN_0046e278());
@@ -4419,20 +4419,20 @@ void InitTaskGraphicsAndBuffers(u64 unused0, u64 unused1)
     FUN_003fa960(gTextObject);
     D_0048A66C = 1;
     FinishTaskDisplaySetup(1);
-    u64 ctx = FUN_00471400();
+    u64 ctx = CMenuManager_GetInstance();
     FUN_003b8320(ctx);
     RwRenderStateSet(9, 6);
-    ctx = FUN_00471400();
+    ctx = CMenuManager_GetInstance();
     FUN_003b7c80(ctx, forceInit);
     D_0048A66C = 0;
     FUN_003f3c20();
-    ctx = FUN_00471400();
+    ctx = CMenuManager_GetInstance();
     FUN_003b83d8(ctx);
     FUN_003325f0();
     FUN_00370668();
     FUN_00317930(0x520f90);
     D_0048A670 = 1;
-    TaskGlobalContext* globalCtx = reinterpret_cast<TaskGlobalContext*>(FUN_00471400());
+    TaskGlobalContext* globalCtx = reinterpret_cast<TaskGlobalContext*>(CMenuManager_GetInstance());
     globalCtx->state30 = 0;
   }
 }
@@ -4478,7 +4478,7 @@ u32 ClearAndFadeTaskCamera(u8 r1, u8 g1, u8 b1, u8 r2, u8 g2, u8 b2, s16 alpha)
   FUN_0018f4a0(D_0051E490, &colors[0], 6);
   FUN_003dfc50();
   if (alpha != 0) {
-    FUN_002bf1d8(0, 0, 640.0f, 448.0f, rect);
+    CRect_Init(0, 0, 640.0f, 448.0f, rect);
     FUN_003e0c18(rect, &colors[1], &colors[1], &colors[0], &colors[0]);
   }
   return 1;
@@ -4532,9 +4532,9 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
   (void)unused0;
   (void)unused1;
 
-  u64 audioObj = FUN_00471400();
+  u64 audioObj = CMenuManager_GetInstance();
   if (FUN_003b5130(audioObj) != 0) {
-    s32 activeAudio = FUN_00471400();
+    s32 activeAudio = CMenuManager_GetInstance();
     if (*(s32 *)(activeAudio + 0x58) == 0) {
       D_00486DE0 = 0;
       return;
@@ -4605,7 +4605,7 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
   const f32 screenHeight = 272.0f;
   u64 rect[2];
   u64 rectCopy[2];
-  FUN_002bf1d8(0, 0, screenWidth, screenHeight, rect);
+  CRect_Init(0, 0, screenWidth, screenHeight, rect);
   rectCopy[0] = rect[0];
   rectCopy[1] = rect[1];
   FUN_003e0b10(rectCopy, &color, 1);
@@ -4615,7 +4615,7 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
     color.g = 0xff;
     color.b = 0xff;
     color.a = D_0048748F;
-    FUN_002bf1d8(0, 0, screenWidth, screenHeight, rect);
+    CRect_Init(0, 0, screenWidth, screenHeight, rect);
     FUN_003dffd0(overlayTex, rect, &color, &color, &color, &color);
     return;
   }
@@ -4648,7 +4648,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
   bool isWhiteFade = (D_0048748C == -1) && (D_0048748D == -1) && (D_0048748E == -1);
 
   if (D_00486E24 != 0.0f) {
-    u64 audioObj = FUN_00471400();
+    u64 audioObj = CMenuManager_GetInstance();
     if (FUN_003b5130(audioObj) == 0) {
       bool allowPrompt = true;
       if (isWhiteFade) {
@@ -4721,14 +4721,14 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       FUN_003f4050(rectBuf);
 
       if (D_00486E24 != 0.0f) {
-        FUN_002bf1d8(0, 0, 480.0f, 272.0f, colorBuf);
+        CRect_Init(0, 0, 480.0f, 272.0f, colorBuf);
         SetRGBA(bgColor, 0, 0, 0, 0xff);
         FUN_003e0b10(colorBuf, bgColor, 1);
       }
 
-      u64 audioObj = FUN_00471400();
+      u64 audioObj = CMenuManager_GetInstance();
       if (FUN_003b5130(audioObj) != 0) {
-        FUN_002bf1d8(0, 76.0f, 480.0f, 196.0f, colorBuf);
+        CRect_Init(0, 76.0f, 480.0f, 196.0f, colorBuf);
         SetRGBA(barColor, 0x32, 0x32, 0x32, 0xd2);
         FUN_003e0b10(colorBuf, barColor, 1);
       }
@@ -4738,15 +4738,15 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       s32 lineHeight = FUN_003f4110();
       FUN_003f3d10(D_00486E84, 0, (s32)(136.0f - (f32)(lineCount * lineHeight) * 0.5f));
 
-      audioObj = FUN_00471400();
+      audioObj = CMenuManager_GetInstance();
       if (FUN_003b5130(audioObj) != 0 && D_00486E34 == 1) {
-        s32 activeAudio = FUN_00471400();
+        s32 activeAudio = CMenuManager_GetInstance();
         s32 audioState = *(s32 *)(activeAudio + 0x4c);
         if (audioState == 0 || audioState == 3) {
           D_00486E34 = audioState;
         }
       }
-      audioObj = FUN_00471400();
+      audioObj = CMenuManager_GetInstance();
       FUN_003b6910(audioObj, 2);
     }
 
@@ -4772,9 +4772,9 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
       FUN_003f3d10(promptStr, 0x18, 0x10);
     }
   } else {
-    u64 audioObj = FUN_00471400();
+    u64 audioObj = CMenuManager_GetInstance();
     if (FUN_003b5130(audioObj) != 0 && (D_00486E34 == 0 || D_00486E34 == 3)) {
-      audioObj = FUN_00471400();
+      audioObj = CMenuManager_GetInstance();
       FUN_003b6910(audioObj, D_00486E34);
       D_00486E34 = 1;
     }
@@ -4924,13 +4924,13 @@ LAB_0021dd4c:
     D_004FF868 = FUN_00346b80(param_1);
     FUN_002e5e88(0x4ff868,1,1);
     if (puStack_3c != (u8*)&D_004CD030) {
-      uVar4 = FUN_002bb658();
+      uVar4 = GetMainHeap();
       FUN_002bc9f8(uVar4,puStack_3c);
     }
   }
-  iVar1 = FUN_00471400();
+  iVar1 = CMenuManager_GetInstance();
   if (*(s32 *)(iVar1 + 0x5c) != 0) {
-    uVar4 = FUN_00471400();
+    uVar4 = CMenuManager_GetInstance();
     FUN_003b7860(uVar4);
   }
 LAB_0021ddd4:
@@ -5019,18 +5019,18 @@ void FUN_0021dfb0(f32 param_1)
   u8 auStack_44 [4];
   
   D_00488370 = 0;
-  FUN_002bf1d8(34.0f,248.0f,151.0f,258.0f,auStack_60);
+  CRect_Init(34.0f,248.0f,151.0f,258.0f,auStack_60);
   fVar1 = 32.0f;
   SetRGBA(auStack_50,0,0,0,0xcc);
   uVar2 = 0x437e0000;
   FUN_003e0b10(auStack_60,auStack_50,1);
-  FUN_002bf1d8(31.0f,245.0f,148.0f,255.0f,auStack_60);
+  CRect_Init(31.0f,245.0f,148.0f,255.0f,auStack_60);
   SetRGBA(auStack_4c,0,0,0,0xff);
   FUN_003e0b10(auStack_60,auStack_4c,1);
-  FUN_002bf1d8(fVar1,246.0f,147.0f,uVar2,auStack_60);
+  CRect_Init(fVar1,246.0f,147.0f,uVar2,auStack_60);
   SetRGBA(auStack_48,0xff,0xff,0xff,0xff);
   FUN_003e0b10(auStack_60,auStack_48,1);
-  FUN_002bf1d8(fVar1,246.0f,param_1 * 115.0f + fVar1,uVar2,auStack_60);
+  CRect_Init(fVar1,246.0f,param_1 * 115.0f + fVar1,uVar2,auStack_60);
   SetRGBA(auStack_44,0xed,0x82,0xb4,0xff);
   FUN_003e0b10(auStack_60,auStack_44,1);
   D_00488370 = 1;
@@ -5075,7 +5075,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
     if (lVar5 != 0) {
       FUN_003dfc50();
       FUN_0019b118();
-      FUN_002bf1d8(0,0,480.0f,272.0f,&uStack_80);
+      CRect_Init(0,0,480.0f,272.0f,&uStack_80);
       if (bVar1) {
         uStack_80 = 0x3f80000000000000ULL;
         uStack_78 = 0x3f800000;
@@ -5094,7 +5094,7 @@ void FUN_0021e170(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
       RwRenderStateSet(6,1);
       RwRenderStateSet(4,1);
       FUN_002fa118(uVar6);
-      FUN_002bf1d8(0,0,640.0f,448.0f,&uStack_60);
+      CRect_Init(0,0,640.0f,448.0f,&uStack_60);
       uStack_80 = uStack_60;
       uStack_78 = uStack_58;
       if (D_00486E64 != 0) {
@@ -5177,9 +5177,9 @@ void FUN_0021e590(u64 _a0, u64 _a1)
     FUN_003dfc50();
     FUN_0019b118();
     uVar1 = 0x43880000;
-    FUN_002bf1d8(0,0,480.0f,272.0f,auStack_90);
+    CRect_Init(0,0,480.0f,272.0f,auStack_90);
     SetRGBA(auStack_80,0xff,0xff,0xff,0xff);
-    FUN_002bf1d8(0,0,480.0f,uVar1,auStack_70);
+    CRect_Init(0,0,480.0f,uVar1,auStack_70);
     SetRGBA(auStack_60,0,0,0,0xff);
     FUN_003e0b10(auStack_70,auStack_60,1);
     FUN_003dffd0(uVar2,auStack_90,auStack_80,auStack_80,auStack_80,auStack_80);
@@ -5276,7 +5276,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
   u32 uVar4;
   
   FUN_002217f0();
-  uVar2 = FUN_002bb658();
+  uVar2 = GetMainHeap();
   FUN_002bbca0(uVar2);
   FUN_002bbca0(0x51f420);
   if (D_0051C790 != 0) {
@@ -5307,7 +5307,7 @@ u32 FUN_0021e950(u64 _a0, u64 _a1)
   }
   if (D_0048A654 == 0) {
     if ((D_00486E20 == 0) && (D_00486DE4 == 0)) {
-      uVar2 = FUN_00471400();
+      uVar2 = CMenuManager_GetInstance();
       lVar3 = FUN_003b5130(uVar2);
       if ((lVar3 == 0) && (lVar3 = FUN_00377418(0x6f44d0), lVar3 != 2)) {
         if ((D_004CD2E0 == 0) || (lVar3 = FUN_0040d478(), lVar3 != 0)) {
@@ -5609,31 +5609,31 @@ void FUN_0021f348(u64 _a0, u64 _a1)
   }
   if ((((iVar7 != 0x1e) && (iVar7 != 0x12)) && ((iVar7 != 0x1f && (iVar7 != 0x27)))) || (!bVar6)) {
     if (TheHud == 0) {
-      FUN_00470cf8();
+      CHud_Alloc();
     }
     if (*(s32 *)(TheHud + 0x2c28) == 0) goto LAB_0021f72c;
   }
   SetRGBA(auStack_70,0,0,0,0xff);
   if (iVar7 == 0x12) {
     uVar2 = 0x43f00000;
-    FUN_002bf1d8(0,0,480.0f,-44.0f,auStack_60);
+    CRect_Init(0,0,480.0f,-44.0f,auStack_60);
     FUN_003e0b10(auStack_60,auStack_70,1);
     uVar3 = 0x43990000;
 LAB_0021f5bc:
-    FUN_002bf1d8(0,uVar3,uVar2,272.0f,auStack_60);
+    CRect_Init(0,uVar3,uVar2,272.0f,auStack_60);
     FUN_003e0b10(auStack_60,auStack_70,1);
   }
   else {
     if (iVar7 == 0x27) {
 LAB_0021f570:
       uVar2 = 0x43f00000;
-      FUN_002bf1d8(0,0,480.0f,40.0f,auStack_60);
+      CRect_Init(0,0,480.0f,40.0f,auStack_60);
       FUN_003e0b10(auStack_60,auStack_70,1);
       uVar3 = 0x43680000;
       goto LAB_0021f5bc;
     }
     if (TheHud == 0) {
-      FUN_00470cf8();
+      CHud_Alloc();
       iVar5 = *(s32 *)(TheHud + 0x2c28);
     }
     else {
@@ -5641,9 +5641,9 @@ LAB_0021f570:
     }
     if (iVar5 != 0) goto LAB_0021f570;
     uVar2 = 0x43f00000;
-    FUN_002bf1d8(0,0,480.0f,-74.0f,auStack_60);
+    CRect_Init(0,0,480.0f,-74.0f,auStack_60);
     FUN_003e0b10(auStack_60,auStack_70,1);
-    FUN_002bf1d8(0,346.0f,uVar2,272.0f,auStack_60);
+    CRect_Init(0,346.0f,uVar2,272.0f,auStack_60);
     FUN_003e0b10(auStack_60,auStack_70,1);
   }
   iVar5 = 0xd2;
@@ -5659,7 +5659,7 @@ LAB_0021f684:
   }
   else {
     if (TheHud == 0) {
-      FUN_00470cf8();
+      CHud_Alloc();
       iVar7 = *(s32 *)(TheHud + 0x2c28);
     }
     else {
@@ -5668,9 +5668,9 @@ LAB_0021f684:
     if (iVar7 != 0) goto LAB_0021f684;
   }
   uVar2 = 0x43880000;
-  FUN_002bf1d8(0,0,(f32)(0xf0 - iVar5),0x43880000,auStack_60);
+  CRect_Init(0,0,(f32)(0xf0 - iVar5),0x43880000,auStack_60);
   FUN_003e0b10(auStack_60,auStack_70,1);
-  FUN_002bf1d8((f32)(iVar5 + 0xf0),0,0x43f00000,uVar2,auStack_60);
+  CRect_Init((f32)(iVar5 + 0xf0),0,0x43f00000,uVar2,auStack_60);
   FUN_003e0b10(auStack_60,auStack_70,1);
 LAB_0021f72c:
   FUN_0018bbe0(0x4e41e0);
@@ -5679,7 +5679,7 @@ LAB_0021f72c:
   }
   FUN_00104af8(D_0048F370);
   if (TheHud == 0) {
-    FUN_00470cf8();
+    CHud_Alloc();
   }
   FUN_0031c628(TheHud);
   if (D_00481CD4 == 0) {
@@ -5706,10 +5706,10 @@ void FUN_0021f7d8(u64 _a0, u64 _a1)
   u8 auStack_30 [16];
   u8 auStack_20 [16];
   
-  uVar1 = FUN_00471400();
+  uVar1 = CMenuManager_GetInstance();
   lVar2 = FUN_003b5130(uVar1);
   if (lVar2 != 0) {
-    uVar1 = FUN_00471400();
+    uVar1 = CMenuManager_GetInstance();
     FUN_003b53f8(uVar1);
     if (D_0048F3D0 == 0) {
       FUN_00470fa8();
@@ -5727,7 +5727,7 @@ void FUN_0021f7d8(u64 _a0, u64 _a1)
       uVar5 = uVar4;
     }
     SetRGBA(auStack_30,0,0,0,uVar5 & 0xff);
-    FUN_002bf1d8(0,0,480.0f,272.0f,auStack_20);
+    CRect_Init(0,0,480.0f,272.0f,auStack_20);
     FUN_003e0b10(auStack_20,auStack_30,1);
   }
   return;
@@ -5740,7 +5740,7 @@ void FUN_0021f900(u64 _a0, u64 _a1)
 {
   if (D_00486DE0 == 0) {
     if (TheHud == 0) {
-      FUN_00470cf8();
+      CHud_Alloc();
     }
     FUN_0031ca80(TheHud);
   }
@@ -5867,7 +5867,7 @@ void FUN_0021fb38(u64 param_1, s32 param_2)
   iVar9 = (s32)param_1;
   fVar10 = *(f32 *)(iVar9 + 0x30) - *(f32 *)(param_2 + 0x30);
   fVar12 = *(f32 *)(iVar9 + 0x34) - *(f32 *)(param_2 + 0x34);
-  lVar6 = FUN_0020c310();
+  lVar6 = IsPedPlayer();
   if (lVar6 != 0) {
     return;
   }
@@ -5954,7 +5954,7 @@ LAB_0021fd3c:
       iVar4 = *(s32 *)(iVar9 + 0x550);
     }
     if (iVar4 == 6) {
-      lVar6 = FUN_0020c310(param_2);
+      lVar6 = IsPedPlayer(param_2);
       if (lVar6 == 0) {
         iVar4 = *(s32 *)(iVar9 + 0x550);
       }
@@ -5987,7 +5987,7 @@ LAB_0021fd3c:
       iVar4 = *(s32 *)(iVar9 + 0x8c4);
     }
     if (iVar4 == 9) {
-      lVar6 = FUN_0020c310(param_2);
+      lVar6 = IsPedPlayer(param_2);
       if (lVar6 == 0) {
         return;
       }
@@ -6027,12 +6027,12 @@ LAB_0021fd3c:
             fVar11 = *(f32 *)(iVar9 + 0x34);
             fVar12 = *(f32 *)(iVar9 + 0x30);
             bVar2 = GetRandomNumber();
-            fVar13 = (f32)FUN_0044a2d0((f32)bVar2 * fVar10);
+            fVar13 = (f32)GameSin((f32)bVar2 * fVar10);
             fVar12 = fVar12 + fVar13 * 1.5f;
             bVar2 = GetRandomNumber();
-            fVar13 = (f32)FUN_0044a0e0((f32)bVar2 * fVar10);
+            fVar13 = (f32)GameCos((f32)bVar2 * fVar10);
             fVar11 = fVar11 + fVar13 * 1.5f;
-            fVar13 = (f32)FUN_001967f8(fVar12,fVar11,uVar14,aiStack_5c);
+            fVar13 = (f32)CWorld_FindGroundZFor3DCoord(fVar12,fVar11,uVar14,aiStack_5c);
             if (aiStack_5c[0] != 0) {
               uVar1 = *(u16 *)(D_0048A040 + 0x50);
               fStack_70 = fVar12;
@@ -6069,8 +6069,8 @@ void FUN_002200c0(u64 param_1, u64 param_2)
     bVar2 = true;
   }
   if ((((!bVar2) || ((*(u64 *)((s32)param_2 + 0x48) & 0xe) != 6)) ||
-      (lVar3 = FUN_0020c310(param_2), lVar3 == 0)) &&
-     ((lVar3 = FUN_0020c310(param_1), lVar3 != 0 && ((*(u64 *)((s32)param_2 + 0x48) & 0xe) == 6)))
+      (lVar3 = IsPedPlayer(param_2), lVar3 == 0)) &&
+     ((lVar3 = IsPedPlayer(param_1), lVar3 != 0 && ((*(u64 *)((s32)param_2 + 0x48) & 0xe) == 6)))
      ) {
     FUN_0030a520(param_1,param_2);
     FUN_001f0d68(param_1,param_2,1,0,0);
@@ -6122,7 +6122,7 @@ LAB_00220220:
   if (iVar2 == 0x11) {
     return;
   }
-  lVar4 = FUN_0020c310(param_1);
+  lVar4 = IsPedPlayer(param_1);
   if (lVar4 != 0) {
     return;
   }
@@ -6206,7 +6206,7 @@ LAB_0022029c:
   }
   if ((s64)(100 - *(char *)(*(s32 *)(iVar7 + 0x554) + 0x17)) <
       (s64)*(char *)(*(s32 *)(param_1 + 0x554) + 0x16)) {
-    FUN_003bb670(param_1,10,param_2);
+    SetPedObjective(param_1,10,param_2);
     FUN_001ef918(param_1,4);
     lVar4 = FUN_002cea70(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574);
     if (lVar4 == 0) {
@@ -6223,7 +6223,7 @@ LAB_0022029c:
     unaff_s4 = 0;
   }
   if (unaff_s4 != 0) {
-    FUN_003bb670(param_1,10,param_2);
+    SetPedObjective(param_1,10,param_2);
     FUN_001ef918(param_1,4);
     return;
   }
@@ -6256,12 +6256,12 @@ LAB_00220558:
   if ((iVar6 == 2) ||
      ((lVar4 = FUN_002cea70(iVar7 + *(char *)(iVar7 + 0x789) * 0x1c + 0x574), lVar4 == 0 &&
       (lVar4 = FUN_002cea70(param_1 + *(char *)(param_1 + 0x789) * 0x1c + 0x574), lVar4 != 0)))) {
-    FUN_003bb670(param_1,10,param_2);
+    SetPedObjective(param_1,10,param_2);
     FUN_001ef918(param_1,4);
     return;
   }
 LAB_002205e8:
-  FUN_003bb670(param_1,8,param_2);
+  SetPedObjective(param_1,8,param_2);
   FUN_003bb3d8(param_1,20000);
   return;
 }
@@ -7101,11 +7101,11 @@ void FUN_00221a08(s64 param_1, u64 param_2)
     FUN_00474188(auStack_70,param_1,uVar2,puStack_5c,uStack_60);
     FUN_00477490(iVar1 + 0xc,auStack_70);
     if (puStack_6c != (u8*)&D_004CD030) {
-      uVar2 = FUN_002bb658();
+      uVar2 = GetMainHeap();
       FUN_002bc9f8(uVar2,puStack_6c);
     }
     if (puStack_5c != (u8*)&D_004CD030) {
-      uVar2 = FUN_002bb658();
+      uVar2 = GetMainHeap();
       FUN_002bc9f8(uVar2,puStack_5c);
     }
   }
@@ -7119,11 +7119,11 @@ void FUN_00221a08(s64 param_1, u64 param_2)
   FUN_00474188(auStack_70,param_2,uVar2,puStack_4c,uStack_50);
   FUN_00477490(iVar1 + 0xc,auStack_70);
   if (puStack_6c != (u8*)&D_004CD030) {
-    uVar2 = FUN_002bb658();
+    uVar2 = GetMainHeap();
     FUN_002bc9f8(uVar2,puStack_6c);
   }
   if (puStack_4c != (u8*)&D_004CD030) {
-    uVar2 = FUN_002bb658();
+    uVar2 = GetMainHeap();
     FUN_002bc9f8(uVar2,puStack_4c);
   }
   return;
@@ -10161,7 +10161,7 @@ void FUN_00227348(s32 param_1)
   
   lVar2 = FUN_003816f8(20.0f,0x6f44d0,param_1 + 0x120,0x6f4f70);
   if (lVar2 != 0) {
-    puVar1 = D_00709650;
+    puVar1 = TempBufferRenderVertices;
     iVar3 = 0x1f;
     do {
       *(u8 *)(puVar1 + 5) = 0x80;
@@ -10217,7 +10217,7 @@ u32 FUN_00227448(u64 param_1)
       *(u64 *)(iVar1 + 0x48) = *(u64 *)(iVar1 + 0x48) & 0xfffffffffffffdffULL;
       *(u32 *)(iVar1 + 0x934) = D_00486F50 + 100;
       if (gAnimManager == 0) {
-        FUN_0046fe00(0);
+        CAnimManager_Alloc(0);
       }
       FUN_00225148(4.0f,gAnimManager,*(u32 *)(iVar1 + 0x50),0,0xa7);
       D_00486F50 = D_00486F50 + 1 & 0xff;

@@ -83,7 +83,7 @@ extern "C" {
     extern s32 FUN_003c51c0(CPhysical* self);
     extern CPhysical* FindPlayerPed(void) __asm__("FUN_0024a430");
     extern void* FUN_0038e9f8(void* objInfo, f32* angle, u8* outByte);
-    extern s32 FUN_0020c310(CPhysical* self);
+    extern s32 IsPedPlayer(CPhysical* self) __asm__("FUN_0020c310");
     extern u32 GetRandomNumber(void) __asm__("FUN_00408058");
     extern void FUN_001330d0(CPhysical* other, void* colPoint);
     extern void FUN_0012ec90(f32 impulse, CPhysical* other, CVectorPad* vel, void* colPoint, s32);

@@ -23,7 +23,7 @@ extern "C" {
     void* FUN_002bd178(s32 size);
     void FUN_002bd1d8(void* ptr);
     void FUN_0045d568(char* dst, const char* src);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224e48(void* mgr, s32 idx);
     s32 FUN_0036ed38(void);
     void FUN_001b4618(void* a, void* fn, void* b);
@@ -67,7 +67,7 @@ extern "C" {
     void FUN_002e5f50(void* a, s32 b);
     void FUN_001ceab0(s32 self);
     void FUN_002258b8(void* mgr, s32 id);
-    u32* FUN_002bb658(void);
+    u32* GetMainHeap(void) __asm__("FUN_002bb658");
     u32 FUN_002bc1a8(void* heap);
     u32 FUN_002bbb00(void* heap);
     s32 FUN_002bc1c8(void* heap);
@@ -110,7 +110,7 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
 
     while (true) {
         const char* heapName;
-        if (heap == FUN_002bb658()) {
+        if (heap == GetMainHeap()) {
             heapName = D_004991B0;
         } else if (heap == D_0051F420) {
             heapName = D_004991B8;
@@ -125,10 +125,10 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
         s32 x = 8;
         s32 nextFrame = frame + 1;
 
-        u32* mainHeap = FUN_002bb658();
+        u32* mainHeap = GetMainHeap();
         u32 mainTotal = *mainHeap >> 10;
-        u32 mainFree = FUN_002bc1a8(FUN_002bb658()) >> 10;
-        u32 mainLargest = FUN_002bbb00(FUN_002bb658()) >> 10;
+        u32 mainFree = FUN_002bc1a8(GetMainHeap()) >> 10;
+        u32 mainLargest = FUN_002bbb00(GetMainHeap()) >> 10;
         FormatString(buf, D_00499210, mainTotal, mainFree, mainLargest);
         FUN_00106d70(buf, 8, 0x32);
 
@@ -272,7 +272,7 @@ extern "C" void FUN_00106ef0(s32 self) {
         s32 id = ((VtblFn28)*(u32*)(*(s32*)(self + 0x24) + 0x28))(self);
         if (id != -1) {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             s32 id2 = ((VtblFn28)*(u32*)(*(s32*)(self + 0x24) + 0x28))(self);
             FUN_002258b8(gAnimManager, id2);
@@ -336,7 +336,7 @@ extern "C" void FUN_001070d8(s32 self, const char* str) {
 extern "C" void FUN_00107140(s32 self) {
     if (*(s32*)(self + 0x2c) != -1) {
         if (gAnimManager == 0)
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         s32 result = FUN_00224e48(gAnimManager, *(s32*)(self + 0x2c));
         if (*(s32*)(self + 0x2c) != 0)
             FUN_002bd1d8(*(void**)(self + 0x2c));

@@ -14,11 +14,11 @@ extern "C" {
     void FUN_003a5b68(void);
     void* FUN_00346c80(const char* name, const char* mask);
 
-    f32 FUN_0044a2d0(f32 x);
-    f32 FUN_0044a0e0(f32 x);
+    f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
+    f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
     f32 FUN_0044a448(f32 x);
     f32 FUN_0044a3c0(f32 x);
-    f32 FUN_0044a648(f32 y, f32 x);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     u32 FloatToInt(f32 x) __asm__("FUN_0030c984");
 
     s32 FUN_003bacc0(void);
@@ -34,7 +34,7 @@ extern "C" {
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
 
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-    void FUN_002bf1d8(f32 left, f32 top, f32 right, f32 bottom, CRect* rect);
+    void CRect_Init(f32 left, f32 top, f32 right, f32 bottom, CRect* rect) __asm__("FUN_002bf1d8");
     void FUN_003e0c18(CRect* rect, CRGBA* c1, CRGBA* c2, CRGBA* c3, CRGBA* c4);
     void FUN_003e0c90(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, CRGBA* c1, CRGBA* c2, CRGBA* c3, CRGBA* c4);
     f32 FUN_0039fd60(void);
@@ -64,8 +64,8 @@ extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern f32 D_004CD14C;
 extern f32 D_004CD2C8;
 extern f32 D_004CD2CC;
-extern u8 D_004CD148;
-extern u8 D_004CD149;
+extern u8 ms_nGameClockHours __asm__("D_004CD148");
+extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
 extern u16 D_004CD2C4;
 
 extern CMatrix TheCamera __asm__("D_006F44D0");
@@ -124,7 +124,7 @@ void FUN_0018ccd8(void) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0018cd88(void) {
-    f32 s = FUN_0044a2d0(D_006F4CB8 - 0.85f);
+    f32 s = GameSin(D_006F4CB8 - 0.85f);
     D_004CD2B0 += s * (D_004CD2A4 * 0.001f);
     D_004CD2B4 = FloatToInt((f32)D_004CD2B4 + (ms_fTimeStep * D_004CD2A4 * 0.5f + 0.3f) * 60.0f);
 }
@@ -135,8 +135,8 @@ void FUN_0018ce80(void) {
     }
 
     D_004878AC = 0;
-    f32 rot_sin = FUN_0044a2d0(D_004CD2B0);
-    f32 rot_cos = FUN_0044a0e0(D_004CD2B0);
+    f32 rot_sin = GameSin(D_004CD2B0);
+    f32 rot_cos = GameCos(D_004CD2B0);
 
     RwRenderStateSet(6, 0);
     RwRenderStateSet(4, 0);
@@ -145,7 +145,7 @@ void FUN_0018ce80(void) {
     RwRenderStateSet(9, 2);
     FUN_0039fed8();
 
-    f32 minute = (f32)(D_004CD149 + D_004CD148 * 60) + (f32)D_004CD2C4 * 0.016666668f;
+    f32 minute = (f32)(ms_nGameClockMinutes + ms_nGameClockHours * 60) + (f32)D_004CD2C4 * 0.016666668f;
     f32 diff = minute - 180.0f;
     s32 moonfadeout = (s32)(diff < 0.0f ? -diff : diff);
     if (moonfadeout < 180) {
@@ -166,13 +166,13 @@ void FUN_0018ce80(void) {
     }
 
     s32 starintens;
-    if (D_004CD148 < 22 && D_004CD148 > 5) {
+    if (ms_nGameClockHours < 22 && ms_nGameClockHours > 5) {
         starintens = 0;
-    } else if (D_004CD148 < 23 && D_004CD148 > 4) {
-        if (D_004CD148 == 22) {
-            starintens = (s32)(D_004CD149 * 255) / 60;
+    } else if (ms_nGameClockHours < 23 && ms_nGameClockHours > 4) {
+        if (ms_nGameClockHours == 22) {
+            starintens = (s32)(ms_nGameClockMinutes * 255) / 60;
         } else {
-            starintens = (s32)((60 - D_004CD149) * 255) / 60;
+            starintens = (s32)((60 - ms_nGameClockMinutes) * 255) / 60;
         }
     } else {
         starintens = 255;
@@ -308,7 +308,7 @@ void FUN_0018ce80(void) {
             worldpos.z = D_00486340[i] * 40.0f + 40.0f;
             worldpos.pad = D_006F450C;
             if (D_004E4850[i] && FUN_0039fc48(&worldpos, &screenpos, &szx, &szy, 0) && hilight > 0.0f) {
-                f32 ang = FUN_0044a648(dy, dx);
+                f32 ang = CVectorAtan2(dy, dx);
                 if (ang < 0.0f) {
                     ang += 6.2831855f;
                 }
@@ -383,13 +383,13 @@ void FUN_0018ddc0(s16 topred, s16 topgreen, s16 topblue, s16 botred, s16 botgree
         D_004E4828.b = 50;
         D_004E4828.a = 255;
         CRect r;
-        FUN_002bf1d8(0.0f, 0.0f, 640.0f, 448.0f, &r);
+        CRect_Init(0.0f, 0.0f, 640.0f, 448.0f, &r);
         FUN_003e0c18(&r, &D_004E4828, &D_004E4828, &D_004E4820, &D_004E4820);
     } else {
         CRGBA bg;
         SetRGBA(&bg, 32, 32, 32, 255);
         CRect r;
-        FUN_002bf1d8(0.0f, 0.0f, 640.0f, 448.0f, &r);
+        CRect_Init(0.0f, 0.0f, 640.0f, 448.0f, &r);
         FUN_003e0c18(&r, &bg, &bg, &bg, &bg);
 
         s32 fogr = (topred + 2 * botred) / 3;

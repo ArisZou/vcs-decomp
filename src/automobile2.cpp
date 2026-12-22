@@ -50,7 +50,7 @@ extern "C" {
     void FUN_00410448(void* self, s32 flags);
     void FUN_0017a818(f32 x1, f32 y1, f32 x2, f32 y2, void* out);
     void FUN_00411d88(void* self);
-    s32 FUN_00471400(void);
+    s32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     s32 FUN_003b62d8(s32 unk);
     void* FUN_003f4040(void);
     void FUN_003f3d88(void* text, s32 x, s32 y, void* color, void* rect, s32 unk);
@@ -1288,7 +1288,7 @@ void FrontendScrollList_Update(CFrontendScrollList* list) {
             } while (item < static_cast<u32>(list->m_nItemCount));
         }
     }
-    s32 menu = FUN_00471400();
+    s32 menu = CMenuManager_GetInstance();
     if (FUN_003b62d8(menu) == 1) {
         if (list->m_nOrientation == 4) {
             list->m_fScrollOffset = static_cast<f32>(static_cast<s32>(

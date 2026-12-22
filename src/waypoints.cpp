@@ -52,11 +52,11 @@ void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
 f32 FUN_00196778(f32, f32);
 void FUN_0017c438(f32, f32, f32);
 void FUN_0017c4e0(s32);
-f32 FUN_0044a2d0(f32);
-f32 FUN_0044a0e0(f32);
-f32 FUN_0044a648(f32, f32);
+f32 GameSin(f32) __asm__("FUN_0044a2d0");
+f32 GameCos(f32) __asm__("FUN_0044a0e0");
+f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
 f32 FUN_0044a1e8(f32);
-f32 FUN_00369178(f32);
+f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 f32 FUN_0011b088(f32, f32, u32);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
 void FUN_002719f8(s32);
@@ -1607,8 +1607,8 @@ void FUN_00359ba0(void) {
 #ifdef NON_MATCHING
 void UpdateBoatWakes(f32 windAddUV, f32 angle) {
     if (D_004CD2AC == 0 && D_004CD11C == 0) {
-        TextureWakeAddU -= windAddUV + FUN_0044a2d0(angle) * 0.0003f;
-        TextureWakeAddV += windAddUV + FUN_0044a0e0(angle * 0.7f) * 0.0003f;
+        TextureWakeAddU -= windAddUV + GameSin(angle) * 0.0003f;
+        TextureWakeAddV += windAddUV + GameCos(angle * 0.7f) * 0.0003f;
     }
     if (TextureWakeAddU <= 0.0f) {
         TextureWakeAddU = 1.0f;
@@ -1692,12 +1692,12 @@ void RenderBoatWakes(void) {
                 if (ptIdx == 1) {
                     f32 toTrailX = trail->pos[0][0] - veh->m_matrix.pos.x;
                     f32 toTrailY = trail->pos[0][1] - veh->m_matrix.pos.y;
-                    f32 ang1 = FUN_0044a648(toTrailX, -toTrailY);
+                    f32 ang1 = CVectorAtan2(toTrailX, -toTrailY);
                     f32 ang2 = 0.0f;
                     if (-veh->m_matrix.up.x != 0.0f || veh->m_matrix.up.y != 0.0f) {
-                        ang2 = FUN_0044a648(-veh->m_matrix.up.x, veh->m_matrix.up.y);
+                        ang2 = CVectorAtan2(-veh->m_matrix.up.x, veh->m_matrix.up.y);
                     }
-                    f32 diff = FUN_00369178(ang1 - ang2);
+                    f32 diff = NormaliseAngle(ang1 - ang2);
                     if (diff >= -1.5707964f && diff <= 1.5707964f) {
                         p0[0] = veh->m_matrix.pos.x - w0 * dir[1];
                         p0[1] = veh->m_matrix.pos.y + w0 * dir[0];

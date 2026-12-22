@@ -31,7 +31,7 @@ extern s32 D_004CD624;
 extern s32 D_004CD628;
 extern f32 D_004CD62C;
 extern u32 D_004CD630;
-extern RwIm2DVertex D_00709650[];
+extern RwIm2DVertex TempBufferRenderVertices[] __asm__("D_00709650");
 extern s16 D_0070C650[];
 extern RwIm2DVertex D_0072A510[];
 
@@ -39,7 +39,7 @@ extern "C" {
 void RwRenderStateSet(s32 state, s32 value) __asm__("FUN_00175198");
 f32 FUN_0018f448(void* camera);
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
-void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
+void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out) __asm__("FUN_002bf1d8");
 void FUN_002fbe08(s32 primType, RwIm2DVertex* verts, s32 numVerts);
 void FUN_002fbe68(s32 primType, RwIm2DVertex* verts, s32 numVerts, s16* indices, s32 numIndices);
 void* FUN_00346c80(const char* name, const char* mask);
@@ -121,7 +121,7 @@ INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003dfc50);
 INCLUDE_ASM("asm/nonmatchings/sprite2d", func_003DFCE0);
 
 void FUN_003dfce8(CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2) {
-    FUN_003e0888(&D_00709650[D_004CD624], rect, col, col, col, col, u0, v0, u1, v1, u3, v3, u2, v2);
+    FUN_003e0888(&TempBufferRenderVertices[D_004CD624], rect, col, col, col, col, u0, v0, u1, v1, u3, v3, u2, v2);
     s16* pIndexList = &D_0070C650[D_004CD628];
     pIndexList[0] = D_004CD624;
     pIndexList[1] = D_004CD624 + 1;
@@ -143,7 +143,7 @@ s32 FUN_003dfda0(void) {
 void FUN_003dfdd8(void) {
     if (D_004CD624 > 0) {
         RwRenderStateSet(7, 2);
-        FUN_002fbe68(3, D_00709650, D_004CD624, D_0070C650, D_004CD628);
+        FUN_002fbe68(3, TempBufferRenderVertices, D_004CD624, D_0070C650, D_004CD628);
         D_004CD624 = 0;
         D_004CD628 = 0;
     }
@@ -153,7 +153,7 @@ void FUN_003dfe40(CSprite2d* self, f32 x, f32 y, f32 w, f32 h, CRGBA* col) {
     CRect r;
     RwRenderStateSet(4, 0);
     RwRenderStateSet(6, 0);
-    FUN_002bf1d8(x, y, x + w, y + h, &r);
+    CRect_Init(x, y, x + w, y + h, &r);
     FUN_003e0198(&r, col, col, col, col, 1);
     FUN_003e0ad0(self);
     FUN_002fbe08(5, D_0072A510, 4);

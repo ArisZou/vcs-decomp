@@ -183,7 +183,7 @@ extern "C" {
     s32 FUN_0010d868(void*);
     s32 FUN_0010de78(void*, u8);
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    CWeaponInfo* FUN_00407120(s32);
+    CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     s32 FUN_002cea70(void*);
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     CVectorPad* FUN_002962d8(CVectorPad*, void*, void*);
@@ -207,7 +207,7 @@ extern "C" {
     void FUN_0010e3e8(void*);
     void FUN_0010e410(void*, u8);
     void FUN_0010e448(void*);
-    f32 FUN_001967f8(f32, f32, f32, s32*);
+    f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void CEntity_RegisterReference(CEntity*, CEntity**) __asm__("FUN_0036d480");
     void FUN_0010e1a0(void*, s32, s32);
@@ -269,9 +269,9 @@ extern "C" {
     s32 FUN_00285dd0(void*);
     s32 FUN_00285940(void*);
     s32 FUN_00285ab0(void*);
-    f32 FUN_00369178(f32);
+    f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     void FUN_00371938(f32, f32, f32, f32*, f32*, s32);
-    f32 FUN_0044a648(f32, f32);
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     u8 FUN_00377410(CCamera*);
     s32 FUN_003b5130(void*);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -281,7 +281,7 @@ extern "C" {
     void* FUN_0045cebc(void*, const void*, s32);
     u32 FUN_00478628(void*);
     void FUN_00468318(u32);
-    void* FUN_00471400(void);
+    void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     bool FUN_002f4d00(void);
     f32 FUN_0044a1e8(f32);
     void FUN_00371a98(f32, CCamera*, CVectorPad*, CVectorPad*, CVectorPad*);
@@ -409,10 +409,10 @@ bool CCam::Process_WheelCam(const CVectorPad&, f32, f32, f32) {
         newUp.Normalise();
     }
 
-    f32 roll = FUN_0044a0e0(
+    f32 roll = GameCos(
         (f32)(CTimer::GetTimeInMilliseconds() & 0x1FFFF) * 4.79369e-05f);
     f32 rollAngle = roll * 0.4f;
-    Up = FUN_0044a0e0(rollAngle) * newUp + FUN_0044a2d0(rollAngle) * right;
+    Up = GameCos(rollAngle) * newUp + GameSin(rollAngle) * right;
 
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
@@ -708,8 +708,8 @@ bool CCam::ProcessArrestCamTwo(void) {
         f32 betaOffset = (f32)(dir * 80) * 0.017453294f;
         f32 angle = Beta + betaOffset;
         Source = target;
-        Source.x += 11.5f * FUN_0044a0e0(angle);
-        Source.y += 11.5f * FUN_0044a2d0(angle);
+        Source.x += 11.5f * GameCos(angle);
+        Source.y += 11.5f * GameSin(angle);
 
         CVectorPad toCamera = Source - target;
         toCamera.Normalise();
@@ -755,7 +755,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
 
     CWeapon* weapon = &targetPed->m_Weapons[targetPed->m_nActiveWeaponSlot];
-    CWeaponInfo* weaponInfo = FUN_00407120(weapon->m_eWeaponType);
+    CWeaponInfo* weaponInfo = GetWeaponInfoForType(weapon->m_eWeaponType);
     s32 cameraMode = 0;
 
     if (weapon->IsTypeMelee()) {
@@ -920,18 +920,18 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         CVectorPad aimDelta = D_00514A20 - targetCoors;
         f32 yawAngle = 0.0f;
         if (-aimDelta.x != 0.0f || aimDelta.y != 0.0f) {
-            yawAngle = FUN_0044a648(-aimDelta.x, aimDelta.y);
+            yawAngle = CVectorAtan2(-aimDelta.x, aimDelta.y);
         }
         f32 targetBeta = yawAngle - 1.5707964f;
 
         f32 targetAlpha = 0.0f;
         f32 horizDist = CVectorSqrt(aimDelta.x * aimDelta.x + aimDelta.y * aimDelta.y);
         if (aimDelta.z != 0.0f || horizDist != 0.0f) {
-            targetAlpha = FUN_0044a648(aimDelta.z, horizDist);
+            targetAlpha = CVectorAtan2(aimDelta.z, horizDist);
         }
 
         if (weaponInfo->m_eWeaponFire == 0) {
-            targetAlpha *= FUN_0044a0e0(horizontalOffset);
+            targetAlpha *= GameCos(horizontalOffset);
         } else {
             cameraOffset = targetCoors - Source;
             f32 distSource = cameraOffset.Magnitude();
@@ -1008,7 +1008,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
         Beta += BetaSpeed;
     }
 
-    Beta = FUN_00369178(Beta);
+    Beta = NormaliseAngle(Beta);
     if (Beta < 0.0f) {
         Beta += 6.2831855f;
     }
@@ -1032,18 +1032,18 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
             alphaForCos = 1.5707964f;
         }
     }
-    f32 cosAlphaForDistance = FUN_0044a0e0(alphaForCos);
+    f32 cosAlphaForDistance = GameCos(alphaForCos);
     cameraDistance = D_00487AD8[cameraMode].m_fBaseDistance +
                      D_00487AD8[cameraMode].m_fDistanceScale * cosAlphaForDistance;
 
     CVectorPad front;
-    f32 cosBeta = FUN_0044a0e0(Beta);
-    f32 cosAlpha = FUN_0044a0e0(Alpha);
-    f32 sinBeta = FUN_0044a2d0(Beta);
+    f32 cosBeta = GameCos(Beta);
+    f32 cosAlpha = GameCos(Alpha);
+    f32 sinBeta = GameSin(Beta);
     front.x = -cosBeta * cosAlpha;
-    f32 cosAlpha2 = FUN_0044a0e0(Alpha);
+    f32 cosAlpha2 = GameCos(Alpha);
     front.y = -sinBeta * cosAlpha2;
-    f32 sinAlpha = FUN_0044a2d0(Alpha);
+    f32 sinAlpha = GameSin(Alpha);
     front.z = sinAlpha;
     front.pad = targetCoors.pad;
     Front = front;
@@ -1361,7 +1361,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         if (TheCamera.m_bJustCameOutOfGarage == 0) {
             f32 orient = 0.0f;
             if (-targetPed->m_matrix.up.x != 0.0f || targetPed->m_matrix.up.y != 0.0f) {
-                orient = FUN_0044a648(-targetPed->m_matrix.up.x, targetPed->m_matrix.up.y);
+                orient = CVectorAtan2(-targetPed->m_matrix.up.x, targetPed->m_matrix.up.y);
             }
             Beta = orient - 1.5707964f;
             if (TheCamera.m_bCamDirectlyBehind != 0) {
@@ -1375,13 +1375,13 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
             Alpha = 0.0f;
         }
 
-        f32 cosBeta = FUN_0044a0e0(Beta);
-        f32 cosAlpha1 = FUN_0044a0e0(Alpha);
+        f32 cosBeta = GameCos(Beta);
+        f32 cosAlpha1 = GameCos(Alpha);
         f32 frontX = -cosBeta * cosAlpha1;
-        f32 sinBeta = FUN_0044a2d0(Beta);
-        f32 cosAlpha2 = FUN_0044a0e0(Alpha);
+        f32 sinBeta = GameSin(Beta);
+        f32 cosAlpha2 = GameCos(Alpha);
         f32 frontY = -sinBeta * cosAlpha2;
-        f32 sinAlpha = FUN_0044a2d0(Alpha);
+        f32 sinAlpha = GameSin(Alpha);
         Front.x = frontX;
         Front.y = frontY;
         Front.z = sinAlpha;
@@ -1419,7 +1419,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     f32 standBeta = 0.0f;
     if (-Front.x != 0.0f || Front.y != 0.0f) {
-        standBeta = FUN_0044a648(-Front.x, Front.y);
+        standBeta = CVectorAtan2(-Front.x, Front.y);
     }
     standBeta -= 1.5707964f;
     if (standBeta < -3.1415927f) {
@@ -1428,7 +1428,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     f32 targetBeta = 0.0f;
     if (-targetPed->m_matrix.up.x != 0.0f || targetPed->m_matrix.up.y != 0.0f) {
-        targetBeta = FUN_0044a648(-targetPed->m_matrix.up.x, targetPed->m_matrix.up.y);
+        targetBeta = CVectorAtan2(-targetPed->m_matrix.up.x, targetPed->m_matrix.up.y);
     }
     targetBeta -= 1.5707964f;
     if (targetBeta - standBeta > 3.1415927f) {
@@ -1438,7 +1438,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     }
 
     CWeapon* activeWeapon = &targetPed->m_Weapons[targetPed->m_nActiveWeaponSlot];
-    CWeaponInfo* weaponInfo = FUN_00407120(activeWeapon->m_eWeaponType);
+    CWeaponInfo* weaponInfo = GetWeaponInfoForType(activeWeapon->m_eWeaponType);
     if (weaponInfo->m_eWeaponFire == 1 || activeWeapon->m_eWeaponType == 0x21) {
         if (FUN_002cea98(activeWeapon) != 0) {
             if (FUN_00286148(GetPad(0)) != 0) {
@@ -1572,7 +1572,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     if (!Using3rdPersonMouseCam()) {
         Beta += BetaSpeed * CTimer::GetTimeStep();
     }
-    Beta = FUN_00369178(Beta);
+    Beta = NormaliseAngle(Beta);
     if (Beta < 0.0f) {
         Beta += 6.2831855f;
     }
@@ -1610,13 +1610,13 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     f32 sourcePitch = camPitch + alphaAdvance + pitchOffset;
 
-    f32 cosBeta2 = FUN_0044a0e0(Beta);
-    f32 cosAlpha3 = FUN_0044a0e0(Alpha);
+    f32 cosBeta2 = GameCos(Beta);
+    f32 cosAlpha3 = GameCos(Alpha);
     f32 frontX2 = -cosBeta2 * cosAlpha3;
-    f32 sinBeta2 = FUN_0044a2d0(Beta);
-    f32 cosAlpha4 = FUN_0044a0e0(Alpha);
+    f32 sinBeta2 = GameSin(Beta);
+    f32 cosAlpha4 = GameCos(Alpha);
     f32 frontY2 = -sinBeta2 * cosAlpha4;
-    f32 sinAlpha2 = FUN_0044a2d0(Alpha);
+    f32 sinAlpha2 = GameSin(Alpha);
     Front.x = frontX2;
     Front.y = frontY2;
     Front.z = sinAlpha2;
@@ -1628,13 +1628,13 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     Source.z = targetCoors.z - camDist * Front.z;
     Source.pad = targetCoors.pad;
 
-    f32 dirCosBeta0 = FUN_0044a0e0(Beta);
-    f32 dirCosPitch0 = FUN_0044a0e0(sourcePitch);
+    f32 dirCosBeta0 = GameCos(Beta);
+    f32 dirCosPitch0 = GameCos(sourcePitch);
     f32 dirX0 = -dirCosBeta0 * dirCosPitch0;
-    f32 dirSinBeta0 = FUN_0044a2d0(Beta);
-    f32 dirCosPitch0b = FUN_0044a0e0(sourcePitch);
+    f32 dirSinBeta0 = GameSin(Beta);
+    f32 dirCosPitch0b = GameCos(sourcePitch);
     f32 dirY0 = -dirSinBeta0 * dirCosPitch0b;
-    f32 dirSinPitch0 = FUN_0044a2d0(sourcePitch);
+    f32 dirSinPitch0 = GameSin(sourcePitch);
     f32 farDist = (tuning->m_fMaxDistance > initialCamDist)
                       ? tuning->m_fMaxDistance
                       : initialCamDist;
@@ -1643,13 +1643,13 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
     m_vecSourcePoint0.z = targetCoors.z - farDist * dirSinPitch0;
     m_vecSourcePoint0.pad = targetCoors.pad;
 
-    f32 dirCosBeta1 = FUN_0044a0e0(Beta);
-    f32 dirCosPitch1 = FUN_0044a0e0(sourcePitch);
+    f32 dirCosBeta1 = GameCos(Beta);
+    f32 dirCosPitch1 = GameCos(sourcePitch);
     f32 dirX1 = -dirCosBeta1 * dirCosPitch1;
-    f32 dirSinBeta1 = FUN_0044a2d0(Beta);
-    f32 dirCosPitch1b = FUN_0044a0e0(sourcePitch);
+    f32 dirSinBeta1 = GameSin(Beta);
+    f32 dirCosPitch1b = GameCos(sourcePitch);
     f32 dirY1 = -dirSinBeta1 * dirCosPitch1b;
-    f32 dirSinPitch1 = FUN_0044a2d0(sourcePitch);
+    f32 dirSinPitch1 = GameSin(sourcePitch);
     m_vecSourcePoint1.x = targetCoors.x - camDist * dirX1;
     m_vecSourcePoint1.y = targetCoors.y - camDist * dirY1;
     m_vecSourcePoint1.z = targetCoors.z - camDist * dirSinPitch1;
@@ -1892,7 +1892,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
             Alpha = 0.0f;
             f32 heading = 0.0f;
             if (-car->GetForward().x != 0.0f || car->GetForward().y != 0.0f) {
-                heading = FUN_0044a648(-car->GetForward().x, car->GetForward().y);
+                heading = CVectorAtan2(-car->GetForward().x, car->GetForward().y);
             }
             Beta = heading - 1.5707964f;
             if (TheCamera.m_bCamDirectlyBehind != 0) {
@@ -1903,13 +1903,13 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
         AlphaSpeed = 0.0f;
         Distance = 1000.0f;
 
-        f32 cosBeta = FUN_0044a0e0(Beta);
-        f32 cosAlpha = FUN_0044a0e0(Alpha);
+        f32 cosBeta = GameCos(Beta);
+        f32 cosAlpha = GameCos(Alpha);
         f32 frontX = -cosBeta * cosAlpha;
-        f32 sinBeta = FUN_0044a2d0(Beta);
-        f32 cosAlpha2 = FUN_0044a0e0(Alpha);
+        f32 sinBeta = GameSin(Beta);
+        f32 cosAlpha2 = GameCos(Alpha);
         f32 frontY = -sinBeta * cosAlpha2;
-        f32 sinAlpha = FUN_0044a2d0(Alpha);
+        f32 sinAlpha = GameSin(Alpha);
         Front.x = frontX;
         Front.y = frontY;
         Front.z = sinAlpha;
@@ -1940,7 +1940,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     f32 camRightHeading = 0.0f;
     if (-Front.x != 0.0f || Front.y != 0.0f) {
-        camRightHeading = FUN_0044a648(-Front.x, Front.y);
+        camRightHeading = CVectorAtan2(-Front.x, Front.y);
     }
     camRightHeading -= 1.5707964f;
     if (camRightHeading < -3.1415927f) {
@@ -1952,14 +1952,14 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
         f32 forwardX = car->GetForward().x;
         f32 forwardY = car->GetForward().y;
         if (-forwardX != 0.0f || forwardY != 0.0f) {
-            velocityRightHeading = FUN_0044a648(-forwardX, forwardY) - 1.5707964f;
+            velocityRightHeading = CVectorAtan2(-forwardX, forwardY) - 1.5707964f;
         }
     } else {
         f32 speedX = car->m_vecFrictionMoveSpeed.x;
         f32 speedY = car->m_vecFrictionMoveSpeed.y;
         if (car->m_vecFrictionMoveSpeed.Magnitude2D() > 0.02f) {
             if (-speedX != 0.0f || speedY != 0.0f) {
-                velocityRightHeading = FUN_0044a648(-speedX, speedY) - 1.5707964f;
+                velocityRightHeading = CVectorAtan2(-speedX, speedY) - 1.5707964f;
             }
         }
     }
@@ -2030,14 +2030,14 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
             f32 threshold = 0.0f;
             if (!(colModel->m_boundBox.m_vecMax.x == 0.0f &&
                   -colModel->m_boundBox.m_vecMin.y == 0.0f)) {
-                threshold = FUN_0044a648(colModel->m_boundBox.m_vecMax.x,
+                threshold = CVectorAtan2(colModel->m_boundBox.m_vecMax.x,
                                          -colModel->m_boundBox.m_vecMin.y);
             }
             f32 heading = 0.0f;
             if (-car->GetForward().x != 0.0f || car->GetForward().y != 0.0f) {
-                heading = FUN_0044a648(-car->GetForward().x, car->GetForward().y);
+                heading = CVectorAtan2(-car->GetForward().x, car->GetForward().y);
             }
-            f32 bendAngle = AbsF(FUN_0044a2d0(Beta - (heading - 1.5707964f)));
+            f32 bendAngle = AbsF(GameSin(Beta - (heading - 1.5707964f)));
             if (bendAngle < -1.0f) {
                 bendAngle = -1.0f;
             } else if (bendAngle > 1.0f) {
@@ -2052,16 +2052,16 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
                 if (angle < 0.0f) {
                     angle = 0.0f;
                 }
-                cosVal = FUN_0044a0e0(angle);
+                cosVal = GameCos(angle);
                 numerator = colModel->m_boundBox.m_vecMax.x + D_00487E74;
             } else {
-                cosVal = FUN_0044a0e0(bendAngle);
+                cosVal = GameCos(bendAngle);
                 numerator = D_00487E70 - colModel->m_boundBox.m_vecMin.y;
             }
             f32 v200 = (numerator / cosVal) * D_00487E78;
             f32 heightAngle = 0.0f;
             if (heightTerm != 0.0f || v200 != 0.0f) {
-                heightAngle = FUN_0044a648(heightTerm, v200);
+                heightAngle = CVectorAtan2(heightTerm, v200);
             }
 
             if (car->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI) {
@@ -2069,13 +2069,13 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
             } else {
                 f32 heading2 = 0.0f;
                 if (-car->GetForward().x != 0.0f || car->GetForward().y != 0.0f) {
-                    heading2 = FUN_0044a648(-car->GetForward().x, car->GetForward().y);
+                    heading2 = CVectorAtan2(-car->GetForward().x, car->GetForward().y);
                 }
-                f32 cosTerm = FUN_0044a0e0(Beta - (heading2 - 1.5707964f));
+                f32 cosTerm = GameCos(Beta - (heading2 - 1.5707964f));
                 f32 atanTerm = 0.0f;
                 if (car->GetForward().z != 0.0f ||
                     car->GetForward().Magnitude2D() != 0.0f) {
-                    atanTerm = FUN_0044a648(car->GetForward().z,
+                    atanTerm = CVectorAtan2(car->GetForward().z,
                                             car->GetForward().Magnitude2D());
                 }
                 maxAlphaAllowed = heightAngle + cosTerm * atanTerm;
@@ -2085,14 +2085,14 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
                     AbsF(DotProduct(car->m_vecMoveSpeed, car->GetForward())) < 0.05f) {
                     f32 heading3 = 0.0f;
                     if (-car->GetForward().x != 0.0f || car->GetForward().y != 0.0f) {
-                        heading3 = FUN_0044a648(-car->GetForward().x, car->GetForward().y);
+                        heading3 = CVectorAtan2(-car->GetForward().x, car->GetForward().y);
                     }
-                    f32 cosTerm2 = FUN_0044a0e0(
+                    f32 cosTerm2 = GameCos(
                         (Beta - (heading3 - 1.5707964f)) + 1.5707964f);
                     f32 atanTerm2 = 0.0f;
                     if (car->GetRight().z != 0.0f ||
                         car->GetRight().Magnitude2D() != 0.0f) {
-                        atanTerm2 = FUN_0044a648(car->GetRight().z,
+                        atanTerm2 = CVectorAtan2(car->GetRight().z,
                                                  car->GetRight().Magnitude2D());
                     }
                     maxAlphaAllowed += cosTerm2 * atanTerm2;
@@ -2172,7 +2172,7 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     Beta += BetaSpeed * CTimer::GetTimeStep();
 
     if (TheCamera.m_bJustCameOutOfGarage != 0) {
-        f32 invHeading = FUN_0044a648(Front.y, Front.x);
+        f32 invHeading = CVectorAtan2(Front.y, Front.x);
         if (invHeading < 0.0f) {
             invHeading += 6.2831855f;
         }
@@ -2243,13 +2243,13 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     s32 avoidCollision = 0;
     f32 sourcePitch = targetAlpha + alphaAdvance + zoomModeAlphaOffset;
 
-    f32 cosBeta2 = FUN_0044a0e0(Beta);
-    f32 cosAlpha3 = FUN_0044a0e0(Alpha);
+    f32 cosBeta2 = GameCos(Beta);
+    f32 cosAlpha3 = GameCos(Alpha);
     f32 frontX2 = -cosBeta2 * cosAlpha3;
-    f32 sinBeta2 = FUN_0044a2d0(Beta);
-    f32 cosAlpha4 = FUN_0044a0e0(Alpha);
+    f32 sinBeta2 = GameSin(Beta);
+    f32 cosAlpha4 = GameCos(Alpha);
     f32 frontY2 = -sinBeta2 * cosAlpha4;
-    f32 sinAlpha2 = FUN_0044a2d0(Alpha);
+    f32 sinAlpha2 = GameSin(Alpha);
     Front.x = frontX2;
     Front.y = frontY2;
     Front.z = sinAlpha2;
@@ -2263,25 +2263,25 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
     m_cvecTargetCoorsForFudgeInter = targetCoors;
     m_vecSourcePoint2 = m_vecSourcePoint0;
 
-    f32 dirCosBeta0 = FUN_0044a0e0(Beta);
-    f32 dirCosPitch0 = FUN_0044a0e0(sourcePitch);
+    f32 dirCosBeta0 = GameCos(Beta);
+    f32 dirCosPitch0 = GameCos(sourcePitch);
     f32 dirX0 = -dirCosBeta0 * dirCosPitch0;
-    f32 dirSinBeta0 = FUN_0044a2d0(Beta);
-    f32 dirCosPitch0b = FUN_0044a0e0(sourcePitch);
+    f32 dirSinBeta0 = GameSin(Beta);
+    f32 dirCosPitch0b = GameCos(sourcePitch);
     f32 dirY0 = -dirSinBeta0 * dirCosPitch0b;
-    f32 dirSinPitch0 = FUN_0044a2d0(sourcePitch);
+    f32 dirSinPitch0 = GameSin(sourcePitch);
     m_vecSourcePoint0.x = targetCoors.x - nextDistance * dirX0;
     m_vecSourcePoint0.y = targetCoors.y - nextDistance * dirY0;
     m_vecSourcePoint0.z = targetCoors.z - nextDistance * dirSinPitch0;
     m_vecSourcePoint0.pad = targetCoors.pad;
 
-    f32 dirCosBeta1 = FUN_0044a0e0(Beta);
-    f32 dirCosPitch1 = FUN_0044a0e0(sourcePitch);
+    f32 dirCosBeta1 = GameCos(Beta);
+    f32 dirCosPitch1 = GameCos(sourcePitch);
     f32 dirX1 = -dirCosBeta1 * dirCosPitch1;
-    f32 dirSinBeta1 = FUN_0044a2d0(Beta);
-    f32 dirCosPitch1b = FUN_0044a0e0(sourcePitch);
+    f32 dirSinBeta1 = GameSin(Beta);
+    f32 dirCosPitch1b = GameCos(sourcePitch);
     f32 dirY1 = -dirSinBeta1 * dirCosPitch1b;
-    f32 dirSinPitch1 = FUN_0044a2d0(sourcePitch);
+    f32 dirSinPitch1 = GameSin(sourcePitch);
     m_vecSourcePoint1.x = targetCoors.x - finalNewDistance * dirX1;
     m_vecSourcePoint1.y = targetCoors.y - finalNewDistance * dirY1;
     m_vecSourcePoint1.z = targetCoors.z - finalNewDistance * dirSinPitch1;
@@ -2428,7 +2428,7 @@ void CCam::ProcessPedsDeadBaby(void) {
 
         f32 elapsed = (f32)(u32)(CTimer::m_snTimeInMilliseconds - TheCamera.m_uiTimeLastChange);
         f32 waftScalar = (elapsed < 1000.0f ? elapsed : 1000.0f) *
-                         FUN_0044a2d0(elapsed * 0.0016666667f) * 0.001f;
+                         GameSin(elapsed * 0.0016666667f) * 0.001f;
 
         CVectorPad waftPos;
         waftPos.x = targetCoors.x + waftScalar * (right.x + right.x);
@@ -2442,8 +2442,8 @@ void CCam::ProcessPedsDeadBaby(void) {
         Front.Normalise();
 
         f32 angle = (elapsed * 0.0002f + elapsed * 0.0002f) * 3.1415927f;
-        f32 cosAngle = FUN_0044a0e0(angle);
-        f32 sinAngle = FUN_0044a2d0(angle);
+        f32 cosAngle = GameCos(angle);
+        f32 sinAngle = GameSin(angle);
         right = CVectorPad(
             cosAngle * right.x - sinAngle * right.y,
             sinAngle * right.x + cosAngle * right.y,
@@ -2561,8 +2561,8 @@ bool CCam::RotCamIfInFrontCar(const CVectorPad& TargetCoors, f32 TargetOrientati
             Beta = m_fTransitionBeta;
         }
 
-        f32 cosBeta = FUN_0044a0e0(Beta);
-        f32 sinBeta = FUN_0044a2d0(Beta);
+        f32 cosBeta = GameCos(Beta);
+        f32 sinBeta = GameSin(Beta);
         Source.x = TargetCoors.x + Dist * -cosBeta;
         Source.y = TargetCoors.y + Dist * -sinBeta;
 
@@ -2748,8 +2748,8 @@ void CCam::ProcessSpecialHeightRoutines(void) {
         CVectorPad testBase = targetPos;
         testBase.z -= 0.15f;
 
-        f32 cosAngle = FUN_0044a0e0(betaAngle);
-        f32 sinAngle = FUN_0044a2d0(betaAngle);
+        f32 cosAngle = GameCos(betaAngle);
+        f32 sinAngle = GameSin(betaAngle);
         CVectorPad testPoint(testBase.x - testDist * cosAngle,
                              testBase.y - testDist * sinAngle,
                              testBase.z);
@@ -2761,8 +2761,8 @@ void CCam::ProcessSpecialHeightRoutines(void) {
                          CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMin.z;
         }
 
-        cosAngle = FUN_0044a0e0(betaAngle + kCarProbeAngle);
-        sinAngle = FUN_0044a2d0(betaAngle + kCarProbeAngle);
+        cosAngle = GameCos(betaAngle + kCarProbeAngle);
+        sinAngle = GameSin(betaAngle + kCarProbeAngle);
         testPoint = CVectorPad(testBase.x - testDist * cosAngle,
                                testBase.y - testDist * sinAngle,
                                testBase.z);
@@ -2781,8 +2781,8 @@ void CCam::ProcessSpecialHeightRoutines(void) {
             }
         }
 
-        cosAngle = FUN_0044a0e0(betaAngle - kCarProbeAngle);
-        sinAngle = FUN_0044a2d0(betaAngle - kCarProbeAngle);
+        cosAngle = GameCos(betaAngle - kCarProbeAngle);
+        sinAngle = GameSin(betaAngle - kCarProbeAngle);
         testPoint = CVectorPad(testBase.x - testDist * cosAngle,
                                testBase.y - testDist * sinAngle,
                                testBase.z);
@@ -3031,14 +3031,14 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4740);
 void CCam::Process_Circle(const CVectorPad& CameraTarget, f32, f32, f32) {
     FOV = 70.0f;
 
-    f32 cosPitch = FUN_0044a0e0(0.7f);
+    f32 cosPitch = GameCos(0.7f);
     f32 angle = (f32)(CTimer::GetTimeInMilliseconds() & 0xfff) * 0.0015339808f;
-    Front.x = cosPitch * FUN_0044a2d0(angle);
+    Front.x = cosPitch * GameSin(angle);
 
-    cosPitch = FUN_0044a0e0(0.7f);
+    cosPitch = GameCos(0.7f);
     angle = (f32)(CTimer::GetTimeInMilliseconds() & 0xfff) * 0.0015339808f;
-    Front.y = cosPitch * FUN_0044a0e0(angle);
-    Front.z = -FUN_0044a2d0(0.7f);
+    Front.y = cosPitch * GameCos(angle);
+    Front.z = -GameSin(0.7f);
 
     Source.x = CameraTarget.x - Front.x * 4.0f;
     Source.y = CameraTarget.y - Front.y * 4.0f;
@@ -3566,7 +3566,7 @@ void cAudioManager::Service() {
         return;
     }
     m_bWasPaused = m_bIsPaused;
-    void* menu = FUN_00471400();
+    void* menu = CMenuManager_GetInstance();
     s32 menuPaused = FUN_003b5130(menu);
     m_bIsPaused = D_00486DF0 | D_0048A654 |
                   (D_004CD2AC != 0 || menuPaused != 0);

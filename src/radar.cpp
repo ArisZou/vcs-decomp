@@ -188,7 +188,7 @@ s32 FUN_002af118(void*);
 s32 FUN_002af658(void*);
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 void FUN_002bf1a8(void*);
-void FUN_002bf1d8(f32, f32, f32, f32, void*);
+void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
 void* FUN_002e4ac8(void*, s32);
 s32 FUN_002e4ae0(void*, void*);
 f32 FUN_002e4c20(void*);
@@ -205,7 +205,7 @@ u8 FUN_0031f3e0(void*);
 void* FUN_00324a50(void*, void*, s32);
 void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 f32 FUN_003690b0(f32, f32, f32, f32);
-f32 FUN_00369178(f32);
+f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 s32 FUN_003774a8(void*);
 s32 FUN_0039fc48(void*, void*, void*, void*, s32);
 void FUN_003a03a8(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
@@ -232,16 +232,16 @@ void* FUN_003fb1a8(void*, const char*);
 void* CText_Construct(void*) __asm__("FUN_003fb340");
 void FUN_00408f10(void*, s32);
 f32 FUN_0044a008(f32);
-f32 FUN_0044a0e0(f32);
+f32 GameCos(f32) __asm__("FUN_0044a0e0");
 f32 FUN_0044a1e8(f32);
-f32 FUN_0044a2d0(f32);
+f32 GameSin(f32) __asm__("FUN_0044a2d0");
 f32 FUN_0044a448(f32);
-f32 FUN_0044a648(f32, f32);
+f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
 void FormatString(void*, const char*, ...) __asm__("FUN_0045f378");
 void* FUN_0046fc98(s32);
 void FUN_0046fcf0(void*, s32);
 void FUN_0046ffb8(void);
-void FUN_00470cf8(void);
+void CHud_Alloc(void) __asm__("FUN_00470cf8");
 void FUN_00470e40(void*, u8, u8, u8, u8);
 void FUN_00470fa8(void);
 void FUN_00471a48(void);
@@ -523,14 +523,14 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_00110eb0(u8* radar) {
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     radar[0x1AD0] = FUN_0031f3e0(TheHud);
     if (D_006F4D14 == 1) {
         return;
     }
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     if (FUN_0031f3a8(TheHud) == 0) {
         return;
@@ -566,11 +566,11 @@ void FUN_00110eb0(u8* radar) {
     }
     if (FUN_002af118(D_0048F3D0) != 1) {
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         if (*(s32*)((u8*)TheHud + 0x2C20) != 1) {
             if (TheHud == NULL) {
-                FUN_00470cf8();
+                CHud_Alloc();
             }
             if (*(s32*)((u8*)TheHud + 0x2C24) != 1) {
                 CRadar_DrawRadarMap(reinterpret_cast<CRadar*>(radar));
@@ -598,7 +598,7 @@ void CRadar_InitFrontEndMap(CRadar* radar) {
     CRGBA col;
     FUN_00114ab0(reinterpret_cast<u8*>(radar));
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     radar->m_nRadarAlpha = FUN_0031f3e0(TheHud);
     D_004D3E68 = 0.0f;
@@ -934,7 +934,7 @@ s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
             SetRGBA(&drawCol, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
         }
         CRect rect;
-        FUN_002bf1d8((f32)x, (f32)y, (f32)(x + 12), (f32)(y + 12), &rect);
+        CRect_Init((f32)x, (f32)y, (f32)(x + 12), (f32)(y + 12), &rect);
         FUN_003dff20(D_004D3D88[sprite], &rect, &drawCol);
     } else {
         u8 r = static_cast<u8>(spriteAndColor >> 32);
@@ -993,10 +993,10 @@ s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
         } else if (D_00481928 == 2) {
             CRect rect;
             CRGBA blkCol;
-            FUN_002bf1d8((f32)(x + 4), (f32)(y + 3), (f32)(x + 12), (f32)(y + 11), &rect);
+            CRect_Init((f32)(x + 4), (f32)(y + 3), (f32)(x + 12), (f32)(y + 11), &rect);
             SetRGBA(&blkCol, 0, 0, 0, radar->m_nRadarAlpha);
             FUN_003e0b10(&rect, &blkCol, 1);
-            FUN_002bf1d8((f32)(x + 5), (f32)(y + 4), (f32)(x + 11), (f32)(y + 10), &rect);
+            CRect_Init((f32)(x + 5), (f32)(y + 4), (f32)(x + 11), (f32)(y + 10), &rect);
             FUN_003e0b10(&rect, &drawCol, 1);
             y++;
         }
@@ -1090,7 +1090,7 @@ void CRadar_DrawBlips(CRadar* radar) {
         return;
     }
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     if (FUN_0031f3a8(TheHud) == 0) {
         return;
@@ -1278,7 +1278,7 @@ void CRadar_DrawBlips(CRadar* radar) {
     CPed* pPlayerDir = static_cast<CPed*>(FindPlayerPed());
     f32 dir = 0.0f;
     if (-pPlayerDir->m_matrix.up.x != 0.0f || pPlayerDir->m_matrix.up.y != 0.0f) {
-        dir = FUN_0044a648(-pPlayerDir->m_matrix.up.x, pPlayerDir->m_matrix.up.y);
+        dir = CVectorAtan2(-pPlayerDir->m_matrix.up.x, pPlayerDir->m_matrix.up.y);
     }
     CRadar_DrawYouAreHereSprite(radar, screenPt[0], screenPt[1], dir);
 }
@@ -1457,28 +1457,28 @@ void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) {
                  (in[1] - (-0.11660001f)) * 0.56f * radar->m_fMapZoom;
     } else {
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         f32 x = FUN_0031f2d0(TheHud);
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         f32 width = FUN_0031f270(TheHud);
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         f32 widthIn = FUN_0031f270(TheHud);
         out[0] = x + width * 0.5f + in[0] * widthIn * 0.5f;
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         f32 y = FUN_0031f2e0(TheHud);
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         f32 height = FUN_0031f2c0(TheHud);
         if (TheHud == NULL) {
-            FUN_00470cf8();
+            CHud_Alloc();
         }
         f32 heightIn = FUN_0031f2c0(TheHud);
         out[1] = (y + height * 0.5f) - in[1] * heightIn * 0.5f;
@@ -1532,11 +1532,11 @@ void FUN_00114ab0(u8* radar) {
     }
     f32 angle = 0.0f;
     if (-dx != 0.0f || dy != 0.0f) {
-        angle = FUN_0044a648(-dx, dy);
+        angle = CVectorAtan2(-dx, dy);
     }
     D_004D3E78 = angle;
-    D_004D3E70 = FUN_0044a2d0(angle);
-    D_004D3E74 = FUN_0044a0e0(D_004D3E78);
+    D_004D3E70 = GameSin(angle);
+    D_004D3E74 = GameCos(D_004D3E78);
 }
 
 void CRadar_TransformRealWorldPointToRadarSpace(CRadar* radar, f32* out, f32* in, f32 scale) {
@@ -1925,7 +1925,7 @@ void CRadar_ShowRadarTraceWithHeight(CRadar* radar, f32 x, f32 y, u32 size, u8 r
     }
     u32 h = FloatToInt(heightF);
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     if (FUN_0031f3a8(TheHud) == 1 && D_006F4D14 == 0 &&
         (radar->m_bFrontendOpen == 0 || (D_00488280 % 700) > 0x15E)) {
@@ -1961,15 +1961,15 @@ void CRadar_ShowRadarTraceWithHeight(CRadar* radar, f32 x, f32 y, u32 size, u8 r
                          x - static_cast<f32>(h) - 1.0f, y - static_cast<f32>(w) - 1.0f, &col);
             break;
         case 2:
-            FUN_002bf1d8(x - static_cast<f32>(h) - 1.0f, y - static_cast<f32>(w) - 1.0f,
+            CRect_Init(x - static_cast<f32>(h) - 1.0f, y - static_cast<f32>(w) - 1.0f,
                          x + static_cast<f32>(h) + 1.0f, y + static_cast<f32>(w) + 1.0f, &rect);
             SetRGBA(&col, 0, 0, 0, a);
             FUN_003e0b10(&rect, &col, 1);
-            FUN_002bf1d8(x - static_cast<f32>(h), y - static_cast<f32>(w),
+            CRect_Init(x - static_cast<f32>(h), y - static_cast<f32>(w),
                          x + static_cast<f32>(h), y + static_cast<f32>(w), &rect);
             SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
             FUN_003e0b10(&rect, &col, 1);
-            FUN_002bf1d8(x - static_cast<f32>(h), y - static_cast<f32>(w),
+            CRect_Init(x - static_cast<f32>(h), y - static_cast<f32>(w),
                          x + static_cast<f32>(h), y + static_cast<f32>(w), &rect);
             SetRGBA(&col, r, g, b, a);
             FUN_003e0b10(&rect, &col, 1);
@@ -2078,11 +2078,11 @@ void CRadar_DrawRotatingRadarSprite(CRadar* radar, CRadarSprite* sprite, f32 x, 
     f32 cy = 1.0f;
     for (s32 i = 0; i < 4; i++) {
         f32 a2 = (angle - 0.7853982f) + static_cast<f32>(i) * 1.5707964f;
-        f32 s = FUN_0044a0e0(a2);
-        f32 c = FUN_0044a2d0(a2);
+        f32 s = GameCos(a2);
+        f32 c = GameSin(a2);
         pts[i * 2 + 0] = x + (s * cx + c * cy) * static_cast<f32>(D_0049A730);
-        f32 c2 = FUN_0044a2d0(a2);
-        f32 s2 = FUN_0044a0e0(a2);
+        f32 c2 = GameSin(a2);
+        f32 s2 = GameCos(a2);
         pts[i * 2 + 1] = y + (-c2 * cx + s2 * cy) * static_cast<f32>(D_0049A730);
     }
     CRGBA col;
@@ -2093,7 +2093,7 @@ void CRadar_DrawRotatingRadarSprite(CRadar* radar, CRadarSprite* sprite, f32 x, 
 void CRadar_DrawRadarSprite(CRadar* radar, f32 x, f32 y, u16 sprite, u8 a, u8 r, u8 g, u8 b) {
     CRect rect;
     CRGBA col;
-    FUN_002bf1d8(x - 6.0f, y - 6.0f, x + 6.0f, y + 6.0f, &rect);
+    CRect_Init(x - 6.0f, y - 6.0f, x + 6.0f, y + 6.0f, &rect);
     SetRGBA(&col, r, g, b, a);
     FUN_003dff20(D_004D3D88[sprite], &rect, &col);
     if (radar->m_bFrontendOpen != 0) {
@@ -2115,7 +2115,7 @@ void CRadar_DrawYouAreHereSprite(CRadar* radar, f32 x, f32 y, f32 angle) {
     CRect rect;
     CRGBA col1;
     CRGBA col2;
-    f32 a = FUN_00369178(angle - 1.1780972f);
+    f32 a = NormaliseAngle(angle - 1.1780972f);
     if (a < 0.0f) {
         a += 6.2831855f;
     }
@@ -2134,10 +2134,10 @@ void CRadar_DrawYouAreHereSprite(CRadar* radar, f32 x, f32 y, f32 angle) {
         case 7: y += 8.88f; x += 8.88f; break;
     }
     if (static_cast<u32>(D_00488280 % 700) < 0x15F) {
-        FUN_002bf1d8(x - 16.0f + 1.0f, y - 16.0f + 1.0f, x + 16.0f + 1.0f, y + 16.0f + 1.0f, &rect);
+        CRect_Init(x - 16.0f + 1.0f, y - 16.0f + 1.0f, x + 16.0f + 1.0f, y + 16.0f + 1.0f, &rect);
         SetRGBA(&col1, 0, 0, 0, radar->m_nRadarAlpha);
         FUN_003dff20(D_004D3D88[dir + 0x15], &rect, &col1);
-        FUN_002bf1d8(x - 16.0f, y - 16.0f, x + 16.0f, y + 16.0f, &rect);
+        CRect_Init(x - 16.0f, y - 16.0f, x + 16.0f, y + 16.0f, &rect);
         SetRGBA(&col2, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
         FUN_003dff20(D_004D3D88[dir + 0x15], &rect, &col2);
     }
@@ -2261,8 +2261,8 @@ void CRadar_DrawRadarMask(CRadar* radar) {
         fan[1] *= 1.6470588f;
         for (s32 j = 0; j < 7; j++) {
             f32 a = static_cast<f32>(j) * 0.2617994f;
-            in[0] = FUN_0044a0e0(a) * corners[i * 2];
-            in[1] = FUN_0044a2d0(a) * corners[i * 2 + 1];
+            in[0] = GameCos(a) * corners[i * 2];
+            in[1] = GameSin(a) * corners[i * 2 + 1];
             CRadar_TransformRadarPointToScreenSpace(radar, &fan[(j + 1) * 2], in);
             fan[(j + 1) * 2 + 0] *= 1.3333334f;
             fan[(j + 1) * 2 + 1] *= 1.6470588f;
@@ -2275,19 +2275,19 @@ void CRadar_DrawRadarMask(CRadar* radar) {
 void CRadar_DrawRadarMap(CRadar* radar) {
     CRect rect;
     FUN_00317e20(&D_006EDCA0, 1, 1);
-    if (TheHud == NULL) { FUN_00470cf8(); }
+    if (TheHud == NULL) { CHud_Alloc(); }
     f32 rx = FUN_0031f2d0(TheHud);
-    if (TheHud == NULL) { FUN_00470cf8(); }
+    if (TheHud == NULL) { CHud_Alloc(); }
     f32 ry = FUN_0031f2e0(TheHud);
-    if (TheHud == NULL) { FUN_00470cf8(); }
+    if (TheHud == NULL) { CHud_Alloc(); }
     f32 rx2 = FUN_0031f2d0(TheHud);
-    if (TheHud == NULL) { FUN_00470cf8(); }
+    if (TheHud == NULL) { CHud_Alloc(); }
     f32 rw = FUN_0031f270(TheHud);
-    if (TheHud == NULL) { FUN_00470cf8(); }
+    if (TheHud == NULL) { CHud_Alloc(); }
     f32 ry2 = FUN_0031f2e0(TheHud);
-    if (TheHud == NULL) { FUN_00470cf8(); }
+    if (TheHud == NULL) { CHud_Alloc(); }
     f32 rh = FUN_0031f2c0(TheHud);
-    FUN_002bf1d8(rx, ry, rx2 + rw, ry2 + rh, &rect);
+    CRect_Init(rx, ry, rx2 + rw, ry2 + rh, &rect);
     CRadar_DrawRadarMask(radar);
     f32 radarExtentPts[8] = { 1.0f, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, -1.0f };
     f32 minTileX = D_0049A760, maxTileX = D_0049A764;
@@ -2507,16 +2507,16 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         f32 barW = (FUN_002af658(D_0048F3D0) == 0) ? 4.0f : 3.0f;
         CRect rect;
         CRGBA rectCol;
-        FUN_002bf1d8(barX - 1.0f, barY + 9.0f, barX + barW + 1.0f, barY - 9.0f, &rect);
+        CRect_Init(barX - 1.0f, barY + 9.0f, barX + barW + 1.0f, barY - 9.0f, &rect);
         SetRGBA(&rectCol, 0, 0, 0, 0x7F);
         FUN_003e0b10(&rect, &rectCol, 1);
 
-        FUN_002bf1d8(barX, barY + 8.0f, barX + barW, barY - 8.0f, &rect);
+        CRect_Init(barX, barY + 8.0f, barX + barW, barY - 8.0f, &rect);
         SetRGBA(&rectCol, 0xFF, 0, 0, 0xB4);
         FUN_003e0b10(&rect, &rectCol, 1);
 
         f32 health = FUN_002e4c20(site);
-        FUN_002bf1d8(barX, barY - 8.0f, barX + barW, (barY - 8.0f) + (1.0f - health) * 17.0f, &rect);
+        CRect_Init(barX, barY - 8.0f, barX + barW, (barY - 8.0f) + (1.0f - health) * 17.0f, &rect);
         SetRGBA(&rectCol, 0x46, 0x1E, 0x1E, 0xB4);
         FUN_003e0b10(&rect, &rectCol, 1);
 
@@ -2547,21 +2547,21 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         f32 tol = (FUN_002af658(D_0048F3D0) == 0) ? 16.0f : 12.0f;
         f32 w4 = (FUN_002af658(D_0048F3D0) == 0) ? 5.3333335f : 4.0f;
         CRect rect;
-        FUN_002bf1d8(hx - tol - 4.0f, hy - 16.0f, hx - tol, hy - 8.0f, &rect);
+        CRect_Init(hx - tol - 4.0f, hy - 16.0f, hx - tol, hy - 8.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
-        FUN_002bf1d8(hx + tol + 4.0f, hy - 16.0f, hx + tol, hy - 8.0f, &rect);
+        CRect_Init(hx + tol + 4.0f, hy - 16.0f, hx + tol, hy - 8.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
-        FUN_002bf1d8(hx - tol - 4.0f, hy + 16.0f, hx - tol, hy + 8.0f, &rect);
+        CRect_Init(hx - tol - 4.0f, hy + 16.0f, hx - tol, hy + 8.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
-        FUN_002bf1d8(hx + tol + 4.0f, hy + 16.0f, hx + tol, hy + 8.0f, &rect);
+        CRect_Init(hx + tol + 4.0f, hy + 16.0f, hx + tol, hy + 8.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
-        FUN_002bf1d8(hx - tol, hy - 16.0f, hx - tol + w4, hy - 12.0f, &rect);
+        CRect_Init(hx - tol, hy - 16.0f, hx - tol + w4, hy - 12.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
-        FUN_002bf1d8(hx + tol, hy - 16.0f, hx + tol - w4, hy - 12.0f, &rect);
+        CRect_Init(hx + tol, hy - 16.0f, hx + tol - w4, hy - 12.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
-        FUN_002bf1d8(hx - tol, hy + 16.0f, hx - tol + w4, hy + 12.0f, &rect);
+        CRect_Init(hx - tol, hy + 16.0f, hx - tol + w4, hy + 12.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
-        FUN_002bf1d8(hx + tol, hy + 16.0f, hx + tol - w4, hy + 12.0f, &rect);
+        CRect_Init(hx + tol, hy + 16.0f, hx + tol - w4, hy + 12.0f, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
 
         s32 halfW = sw / 2;
@@ -2582,7 +2582,7 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
             triY1 = hy - 16.0f;
             triY2 = boxY2;
         }
-        FUN_002bf1d8(boxX1, boxY1, boxX2, boxY2, &rect);
+        CRect_Init(boxX1, boxY1, boxX2, boxY2, &rect);
         FUN_003e0b10(&rect, &boxCol, 1);
         if (x - (f32)halfW >= 0.0f || y <= 0.0f) {
             FUN_003e00a8(hx + tol + 4.0f, triY1, boxX2, boxY1, boxX1, boxY1, boxX1, boxY1, &boxCol);
@@ -2637,9 +2637,9 @@ void CRadar_DrawEmpireSiteIcon(CRadar* radar, f32* pos, u32 color) {
         CRGBA32 col;
         col.color32 = color;
         CRect rect;
-        FUN_002bf1d8(pos[0] - 4.0f - 8.0f, pos[1] - 8.0f, pos[0] - 4.0f, pos[1] + 8.0f, &rect);
+        CRect_Init(pos[0] - 4.0f - 8.0f, pos[1] - 8.0f, pos[0] - 4.0f, pos[1] + 8.0f, &rect);
         FUN_003dff80(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, D_004D3D88[idx], &rect, &col);
-        FUN_002bf1d8(pos[0] + 4.0f, pos[1] - 8.0f, pos[0] + 4.0f + 8.0f, pos[1] + 8.0f, &rect);
+        CRect_Init(pos[0] + 4.0f, pos[1] - 8.0f, pos[0] + 4.0f + 8.0f, pos[1] + 8.0f, &rect);
         FUN_003dff80(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, D_004D3D88[idx], &rect, &col);
     }
 }

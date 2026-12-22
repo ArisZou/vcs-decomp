@@ -372,8 +372,8 @@ void EmpireHudObject_ProcessUpdate(CEmpireHudObject* self) {
     }
     state->m_afUnkF8[1] += (z1 - state->m_afUnkF8[1]) * 0.75f;
 
-    f32 steerSin = -FUN_0044a2d0(state->m_fSteerAngle);
-    f32 steerCos = FUN_0044a0e0(state->m_fSteerAngle);
+    f32 steerSin = -GameSin(state->m_fSteerAngle);
+    f32 steerCos = GameCos(state->m_fSteerAngle);
 
     CVectorPad wheelDir;
     wheelDir.x = phys->m_matrix.right.x * steerSin + phys->m_matrix.up.x * steerCos;
@@ -456,7 +456,7 @@ void EmpireHudList_Clear(CEmpireHudList* self) {
         EmpireHudSubEntry* end = entry->m_pSubEnd;
         for (EmpireHudSubEntry* sub = begin; sub != end; sub++) {
             if (sub->m_pStr04 != static_cast<void*>(D_004CD030)) {
-                FUN_002bc9f8(FUN_002bb658(), sub->m_pStr04);
+                FUN_002bc9f8(GetMainHeap(), sub->m_pStr04);
             }
         }
         entry->m_pSubEnd = begin;
@@ -700,7 +700,7 @@ s32 EmpireHudList_AddSubEntrySprite(
 
     s32 id = sub.m_nId;
     if (sub.m_pStr04 != static_cast<void*>(D_004CD030)) {
-        FUN_002bc9f8(FUN_002bb658(), sub.m_pStr04);
+        FUN_002bc9f8(GetMainHeap(), sub.m_pStr04);
     }
     return id;
 }
@@ -759,7 +759,7 @@ s32 EmpireHudList_AddSubEntryText(
 
     s32 id = sub.m_nId;
     if (sub.m_pStr04 != static_cast<void*>(D_004CD030)) {
-        FUN_002bc9f8(FUN_002bb658(), sub.m_pStr04);
+        FUN_002bc9f8(GetMainHeap(), sub.m_pStr04);
     }
     return id;
 }
@@ -776,7 +776,7 @@ void EmpireHudList_ClearSubEntries(CEmpireHudList* self, u32 index) {
     if (sub != end) {
         do {
             if (sub->m_pStr04 != static_cast<void*>(D_004CD030)) {
-                FUN_002bc9f8(FUN_002bb658(), sub->m_pStr04);
+                FUN_002bc9f8(GetMainHeap(), sub->m_pStr04);
             }
             sub++;
         } while (sub != end);
@@ -885,7 +885,7 @@ void EmpireHudList_RemoveSubEntry(CEmpireHudList* self, s32 id) {
     }
     entry->m_pSubEnd--;
     if (entry->m_pSubEnd->m_pStr04 != static_cast<void*>(D_004CD030)) {
-        FUN_002bc9f8(FUN_002bb658(), entry->m_pSubEnd->m_pStr04);
+        FUN_002bc9f8(GetMainHeap(), entry->m_pSubEnd->m_pStr04);
     }
 }
 #else
@@ -904,7 +904,7 @@ void EmpireHudList_DrawPaddedRect(CEmpireHudList* self, const CRect* rect, s32 p
     CRect paddedRect;
     CRGBA col;
     f32 fpad = static_cast<f32>(pad);
-    FUN_002bf1d8(rect->left - fpad, rect->bottom + fpad, rect->right + fpad, rect->top - fpad, &paddedRect);
+    CRect_Init(rect->left - fpad, rect->bottom + fpad, rect->right + fpad, rect->top - fpad, &paddedRect);
     SetRGBA(&col, rgba->r, rgba->g, rgba->b, rgba->a);
     FUN_003e0b10(&paddedRect, &col, 1);
 }
@@ -930,7 +930,7 @@ void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* en
     s32 y = sub->m_nUnk10 + entry->m_nY;
     s16 w = sub->m_nUnk30;
     s16 h = sub->m_nUnk32;
-    FUN_002bf1d8(static_cast<f32>(x), static_cast<f32>(y), static_cast<f32>(x + w), static_cast<f32>(y + h), &rect);
+    CRect_Init(static_cast<f32>(x), static_cast<f32>(y), static_cast<f32>(x + w), static_cast<f32>(y + h), &rect);
 
     FUN_003dfbc8(&sprite, static_cast<char*>(sub->m_pStr04));
 
@@ -971,7 +971,7 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         FUN_00220710(file);
         FUN_003a5f60(buf, txdSlot);
         if (str.m_pData != static_cast<void*>(D_004CD030)) {
-            FUN_002bc9f8(FUN_002bb658(), str.m_pData);
+            FUN_002bc9f8(GetMainHeap(), str.m_pData);
         }
     } else {
         self->m_nUnk28 = 0;

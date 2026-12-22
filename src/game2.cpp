@@ -60,7 +60,7 @@ extern "C" {
     void FUN_002fa3d0(void* audio);
     void* FUN_0024a430(void);
     void FUN_0022fc98(s32 a, s32 b);
-    void* FUN_00471400(void);
+    void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_003b6b20(void* a, s32 b);
     void FUN_003b4e00(void* a);
     void FUN_002fa628(void* audio, s32 a);
@@ -71,7 +71,7 @@ extern "C" {
     void FUN_00289c20(void);
     void FUN_00470fa8(void);
     void FUN_002af170(void* obj, s32 a);
-    void FUN_00470cf8(void);
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_0031f3d0(void* obj, s32 a);
     void FUN_0031f3d8(void* obj, s32 a);
     void FUN_0031c170(void* obj, s32 a);
@@ -100,7 +100,7 @@ extern "C" {
     void FUN_001ef918(void* ped, s32 moveState);
     s32 FUN_001fd9e0(void* ped);
     void FUN_00201ef0(void* ped);
-    s32 FUN_0020c310(void* ped);
+    s32 IsPedPlayer(void* ped) __asm__("FUN_0020c310");
     void FUN_002097b8(void* ped);
     void FUN_00218750(void* ped);
     void FUN_00218500(void* ped, CVectorPad* pos);
@@ -118,7 +118,7 @@ extern "C" {
     void FUN_00203a08(void* ped, void* target);
     s32 FUN_002ceb08(CWeapon* weap);
     void FUN_001009f8(void* ped, s32 arg);
-    void* FUN_003f3968(void* veh, s32 idx);
+    void* CVehicle_GetPassenger(void* veh, s32 idx) __asm__("FUN_003f3968");
     void FUN_00218478(void* ped, void* veh);
     u8* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_00211868(void* ped, void* leader);
@@ -127,7 +127,7 @@ extern "C" {
     void FUN_002d0350(CEntity** ent, CColPoint* point, s32 weaponType, const CVectorPad* p1, const CVectorPad* p2);
     s32 FUN_002190c8(void* ped);
     void FUN_001d19e8(void* ped);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void* FUN_00225978(void* mgr, void* rwObj, s32 animId);
     CAnimBlendAssociation* FUN_00224fd0(void* mgr, void* rwObj, s32 grp, s32 animId);
     CAnimBlendAssociation* FUN_00225148(f32 blendDelta, void* mgr, void* rwObj, s32 grp, s32 animId);
@@ -247,7 +247,7 @@ extern "C" {
     f32 FUN_0044a2d0(f32);
     f32 FUN_0044a448(f32);
     f32 FUN_0044a548(f32);
-    f32 FUN_0044a648(f32, f32);
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     void FUN_00472688(f32, f32, f32, void*);
 
     // Named external helpers used by CPed::ProcessObjective. The asm labels
@@ -384,8 +384,8 @@ void ResetGameForRestart(void) {
     if (FUN_0024a430() == NULL) {
         FUN_0022fc98(0, 0);
     }
-    FUN_003b6b20(FUN_00471400(), 0);
-    FUN_003b4e00(FUN_00471400());
+    FUN_003b6b20(CMenuManager_GetInstance(), 0);
+    FUN_003b4e00(CMenuManager_GetInstance());
     FUN_002fa628(DMAudio, 0);
     FUN_002fa668(DMAudio, 0);
     for (s32 i = 8; i >= 0; i--) {
@@ -415,15 +415,15 @@ void ResetGameForRestart(void) {
     }
     FUN_002af170(D_0048F3D0, 0);
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f3d0(TheHud, 0);
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031f3d8(TheHud, 0);
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     FUN_0031c170(TheHud, 0);
     D_00488284 = 0;
@@ -638,7 +638,7 @@ void CPed::SetObjective(s32 newObj) {
 
     if (newObj == 0) {
         if ((m_objective == 0x10 || m_objective == 0x11 || m_objective == 0x12 || m_objective == 0x26) &&
-            FUN_001fd9e0(this) == 0 && FUN_0020c310(this) == 0) {
+            FUN_001fd9e0(this) == 0 && IsPedPlayer(this) == 0) {
             m_nPedFlags0 |= 0x800000000000000ULL;
             return;
         }
@@ -829,7 +829,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         if (entity != NULL) {
             CEntity_RegisterReference(pEntity, &m_pSeekTarget);
         }
-        if (FUN_0020c310(this) == 0 && GetPedHostInfo()->m_pTarget != NULL &&
+        if (IsPedPlayer(this) == 0 && GetPedHostInfo()->m_pTarget != NULL &&
             GetPedHostInfo()->m_pTarget->IsPed()) {
             CPed* pTargetPed = static_cast<CPed*>(GetPedHostInfo()->m_pTarget);
             if (pTargetPed->m_nPedState == 0x3A || pTargetPed->m_nPedState == 0x39) {
@@ -871,7 +871,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         FUN_00219688(this, reinterpret_cast<s32>(entity));
         if ((m_carInObjective->m_nFlags260 & 0x2000000000000ULL) != 0 && m_leaveCarTimer == 0) {
             for (s32 i = 0; i < m_carInObjective->m_nMaxPassengers; i++) {
-                if (FUN_003f3968(m_carInObjective, i) == this) {
+                if (CVehicle_GetPassenger(m_carInObjective, i) == this) {
                     m_leaveCarTimer = m_snTimeInMilliseconds + 1200 * i;
                     break;
                 }
@@ -884,7 +884,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
             FUN_001ef918(this, 4);
         }
         if ((pVehicle->m_vehType == 1 || pVehicle->m_vehType == 2) &&
-            m_pCurrentPhysSurface != pVehicle && FUN_0020c310(this) == 0) {
+            m_pCurrentPhysSurface != pVehicle && IsPedPlayer(this) == 0) {
             RestorePreviousObjective();
             break;
         }
@@ -1230,12 +1230,12 @@ void CPed::ClearObjective() {
         if ((m_fHealth < 1.0f && FUN_001d8d78(-0.3f, this) == 0) ||
             (m_nPedFlags0 & 0x400000ULL) != 0) {
             FUN_003bb670(this, 0x26, m_pMyVehicle);
-            if (FUN_0020c310(this) == 0) {
+            if (IsPedPlayer(this) == 0) {
                 m_nPedFlags0 &= ~0x1000000000000ULL;
             }
         } else {
             FUN_003bb670(this, 0x10, m_pMyVehicle);
-            if (FUN_0020c310(this) == 0) {
+            if (IsPedPlayer(this) == 0) {
                 m_nPedFlags0 |= 0x1000000000000ULL;
             }
         }
@@ -1874,12 +1874,12 @@ void CPed::ProcessObjective() {
                 return;
             }
             if (m_objective == 0x12 && m_carInObjective->m_pDriver != NULL &&
-                !IsPlayer() &&
+                !IsPedPlayer() &&
                 m_carInObjective->m_pDriver->m_objective == m_prevObjective &&
                 m_carInObjective->m_pDriver->m_objective == 1) {
                 // handled below
             } else if (m_objective == 0x12 && m_carInObjective->m_pDriver != NULL &&
-                       !IsPlayer() &&
+                       !IsPedPlayer() &&
                        m_carInObjective->m_pDriver->m_objective == m_prevObjective) {
                 SetPedObjectiveWithTarget(this, 0x11, m_carInObjective);
                 m_carInObjective->m_nFlags260 &= ~0x1000000000000000ULL;
@@ -1919,7 +1919,7 @@ void CPed::ProcessObjective() {
                     WarpPedToNearEntityOffScreen(m_carInObjective);
                 }
                 if (CharCreatedBy != 2 || m_prevObjective == 9 ||
-                    (IsPlayer() && CPad::GetPad(0)->DisablePlayerControls == 0)) {
+                    (IsPedPlayer() && CPad::GetPad(0)->DisablePlayerControls == 0)) {
                     RestorePreviousObjective();
                     RestorePreviousState();
                     if (IsPedInControl()) {
@@ -2401,7 +2401,7 @@ void CPed::ProcessObjective() {
         break;
 
     case 37: {
-        if (m_pedInObjective == NULL || IsPlayer() ||
+        if (m_pedInObjective == NULL || IsPedPlayer() ||
             m_pedInObjective->IsInVehicle() || m_pedInObjective->m_fHealth <= 0.0f ||
             m_pedInObjective->m_nMoveState >= 3) {
             ClearObjective();
@@ -2887,11 +2887,11 @@ void CBulletInfo::Update() {
                         FUN_002190c8(pPed) != 0) {
                         FUN_001d19e8(pPed);
                         if (gAnimManager == NULL) {
-                            FUN_0046fe00();
+                            CAnimManager_Alloc();
                         }
                         if (FUN_00225978(gAnimManager, pPed->m_pRwObject, 0x20) == NULL) {
                             if (gAnimManager == NULL) {
-                                FUN_0046fe00();
+                                CAnimManager_Alloc();
                             }
                             CAnimBlendAssociation* anim = FUN_00224fd0(gAnimManager, pPed->m_pRwObject, 0, 0x20);
                             anim->m_fBlendAmount = 0.0f;
@@ -2928,11 +2928,11 @@ void CBulletInfo::Update() {
                     }
                     if (pPed->m_nPedState == 0x3A) {
                         if (gAnimManager == NULL) {
-                            FUN_0046fe00();
+                            CAnimManager_Alloc();
                         }
                         s32 animId = (FUN_00178828(pPed->m_pRwObject, 0x1000) != 0) ? 0x2A : 0x28;
                         if (gAnimManager == NULL) {
-                            FUN_0046fe00();
+                            CAnimManager_Alloc();
                         }
                         CAnimBlendAssociation* anim = FUN_00225148(8.0f, gAnimManager, pPed->m_pRwObject, 0, animId);
                         if (anim != NULL) {

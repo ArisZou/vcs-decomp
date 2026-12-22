@@ -3,7 +3,7 @@
 extern "C" {
     extern CSkidmark D_00712780[NUMSKIDMARKS];
     extern u16 D_00715B80[];
-    extern u8 D_00709650[];
+    extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
     extern void** D_0048A5B0;
     extern u8* gTimeCycle __asm__("D_00486838");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
@@ -149,7 +149,7 @@ void FUN_004076b0(void) {
                     a = (u8)((alphaScale * 70) >> 8);
                 }
 
-                u8* v = D_00709650 + j * 0x30;
+                u8* v = TempBufferRenderVertices + j * 0x30;
                 f32 vCoord = (f32)j * 5.01f;
                 *(f32*)(v + 0x00) = s->m_pos[j].x + s->m_sideX[j];
                 *(f32*)(v + 0x04) = s->m_pos[j].y + s->m_sideY[j];
@@ -172,7 +172,7 @@ void FUN_004076b0(void) {
                 v[0x2F] = a;
             }
 
-            if (FUN_002fbfa8(D_00709650, ((s16)s->m_numParts + 1) * 2, 0, 1)) {
+            if (FUN_002fbfa8(TempBufferRenderVertices, ((s16)s->m_numParts + 1) * 2, 0, 1)) {
                 FUN_002fc2e8(3, D_00715B80, (s16)s->m_numParts * 6);
                 FUN_002fc1f0();
             }

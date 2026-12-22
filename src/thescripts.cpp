@@ -155,7 +155,7 @@ extern "C" {
     void FUN_003ab6d8(void);
     void FUN_0037bf30(void* cam);
     void FUN_0037c800(void* cam);
-    void FUN_00470cf8(void);
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_0031f3d0(s32 a, s32 b);
     void FUN_0031f3d8(s32 a, s32 b);
     void FUN_001ce6c8(void* a, s32 b);
@@ -180,7 +180,7 @@ extern "C" {
     s32 FUN_0045d680(const char* s);
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     void FUN_00179208(void);
-    void* FUN_002bb658(void);
+    void* GetMainHeap(void) __asm__("FUN_002bb658");
     void FUN_002bc9f8(void* heap, void* ptr);
 
 #ifdef NON_MATCHING
@@ -258,7 +258,7 @@ extern "C" {
     void SetRGBA(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
     s32 FUN_003adae0(void);
     void FUN_0027dd10(f32 a, f32 b, s32 c, f32 d, void* e, u8 r, u8 g, u8 b2, u8 a2, void* pos, u8 f, u8 g2);
-    u8* FUN_00407120(s32 weapon);
+    u8* GetWeaponInfoForType(s32 weapon) __asm__("FUN_00407120");
     void FUN_003cb900(s32 model, s32 a, s32 b);
     void FUN_003cba50(s32 a);
     void FUN_003cbeb8(s32 model);
@@ -466,9 +466,9 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
         FUN_0037bf30(TheCamera);
     }
     FUN_0037c800(TheCamera);
-    if (TheHud == 0) FUN_00470cf8();
+    if (TheHud == 0) CHud_Alloc();
     FUN_0031f3d0(TheHud, 0);
-    if (TheHud == 0) FUN_00470cf8();
+    if (TheHud == 0) CHud_Alloc();
     FUN_0031f3d8(TheHud, 0);
     if (D_00489F7C == 0 || bForce != 0) {
         FUN_001ce6c8(gTimeCycle, 0);
@@ -478,15 +478,15 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     }
     FUN_003e4260();
     FUN_003cbd78();
-    if (TheHud == 0) FUN_00470cf8();
+    if (TheHud == 0) CHud_Alloc();
     if (FUN_0031f3e8(TheHud) != 4) {
-        if (TheHud == 0) FUN_00470cf8();
+        if (TheHud == 0) CHud_Alloc();
         if (FUN_0031f3e8(TheHud) != 3) {
-            if (TheHud == 0) FUN_00470cf8();
+            if (TheHud == 0) CHud_Alloc();
             FUN_0031f3f0(TheHud, -1);
         }
     }
-    if (TheHud == 0) FUN_00470cf8();
+    if (TheHud == 0) CHud_Alloc();
     FUN_0031c180(TheHud, 0, 0, 0, 1);
     D_0050AB75 = 0;
     D_00489EC4 = 1.0f;
@@ -1092,7 +1092,7 @@ void CTheScripts_Shutdown(void) {
     }
     if (D_0048741C != 0) {
         void* scriptSpace = reinterpret_cast<void*>(D_0048741C);
-        FUN_002bc9f8(FUN_002bb658(), scriptSpace);
+        FUN_002bc9f8(GetMainHeap(), scriptSpace);
         D_004CD3D0 = 0;
         D_004CD3D4 = 0;
         D_0048741C = 0;
@@ -1147,7 +1147,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
         FUN_002e5688();
     }
     s32 totalSize = D_004CD3D8 + D_004CD3DC;
-    void* buf = FUN_002bc730(FUN_002bb658(), totalSize);
+    void* buf = FUN_002bc730(GetMainHeap(), totalSize);
     D_0048741C = reinterpret_cast<s32>(buf);
     ZeroMemory(buf, 0, D_004CD3D8 + D_004CD3DC);
     FUN_001791a8(fd, reinterpret_cast<void*>(D_0048741C), D_004CD3D8);
@@ -1446,14 +1446,14 @@ void CTheScripts_RestorePlayerWeapons(void) {
     CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
     for (s32 i = 0; i < D_00740BB8.m_nCount; i++) {
         s32 weapon = D_00740BB8.m_aWeaponIds[i];
-        CWeaponInfo* pWeaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+        CWeaponInfo* pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
         s32 model = pWeaponInfo->m_nModelId;
         u64 flags = FUN_003cbdc8(model);
         FUN_003cb900(model, 1, 0);
         FUN_003cba50(0);
-        pWeaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+        pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
         if (pWeaponInfo->m_nModelId2 != -1) {
-            pWeaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+            pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
             FUN_003cb900(pWeaponInfo->m_nModelId2, 0, 0);
             FUN_003cba50(0);
         }

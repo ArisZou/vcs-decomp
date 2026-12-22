@@ -37,17 +37,17 @@ extern "C" {
     void FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, u32 time, u8 makeSound, u32 unk7, u32 unk8);
     void FUN_00473dc8(const char* msg);
     s32 FUN_0020c400(CEntity* ped);
-    CEntity* FUN_0020c310(CEntity* ped);
+    CEntity* IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
     CEntity* FUN_00218990(CEntity* ped);
     s32 FUN_00200148(CEntity* ped, s32 weaponType);
     void FUN_001e9040(s32 a, s32 type, const CVectorPad* pos, const CVector* vel, s32 e, f32 f, s32 g, s32 h, s32 i);
     void FUN_001e8e70(f32 a, s32 b, s32 type, const CVectorPad* p1, const CVectorPad* p2, const CVector* vel, s32 g, s32 h, s32 i, s32 j);
     void FUN_00196cf0(f32 x, f32 y, f32 z, f32 radius, CEntity* source);
-    s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+    s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     s32 FUN_002eb1b8(const CVectorPad* pos, const CVectorPad* vel);
     s32 FUN_0022f4b8(const CVectorPad* pos);
     s32 FUN_003c5ea0(f32 x, f32 y, f32 z, f32 r, void* entity);
-    f32 FUN_0044a648(f32 x, f32 y);
+    f32 CVectorAtan2(f32 x, f32 y) __asm__("FUN_0044a648");
     f32 sqrtf(f32 x);
     f32 fabsf(f32 x);
     void ProjectileInfoInitialise(void) __asm__("FUN_0017efa8");
@@ -111,14 +111,14 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
         f32 scale = (speed == 0.0f) ? 0.0f : (speed * 0.22f + 0.15f);
         if (entity != NULL && (entity->IsPed() || entity->m_nFlags1_3 == 7) &&
             (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f)) {
-            angle = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
+            angle = CVectorAtan2(-entity->m_matrix.up.x, entity->m_matrix.up.y);
         }
         placeable.m_matrix.SetRotateZ(angle);
         placeable.m_matrix.pos.x += pos->x;
         placeable.m_matrix.pos.y += pos->y;
         placeable.m_matrix.pos.z += pos->z;
-        velocity.x = scale * -FUN_0044a2d0(angle);
-        velocity.y = scale * FUN_0044a0e0(angle);
+        velocity.x = scale * -GameSin(angle);
+        velocity.y = scale * GameCos(angle);
         velocity.z = (speed * 0.4f + 0.4f) * scale;
         if (entity != NULL && entity->IsPed()) {
             CPhysical* phys = static_cast<CPhysical*>(entity);
@@ -135,19 +135,19 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
         explosionTime = 0;
         if (entity != NULL && (entity->IsPed() || entity->m_nFlags1_3 == 7 || entity->IsVehicle()) &&
             (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f)) {
-            angle = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
+            angle = CVectorAtan2(-entity->m_matrix.up.x, entity->m_matrix.up.y);
         }
         placeable.m_matrix.SetRotateZ(angle);
         placeable.m_matrix.pos.x += pos->x;
         placeable.m_matrix.pos.y += pos->y;
         placeable.m_matrix.pos.z += pos->z;
         if (weapon == 15) {
-            velocity.x = speed * FUN_0044a2d0(angle);
-            velocity.y = speed * -FUN_0044a0e0(angle);
+            velocity.x = speed * GameSin(angle);
+            velocity.y = speed * -GameCos(angle);
             velocity.z = speed;
         } else {
-            velocity.x = speed * -FUN_0044a2d0(angle);
-            velocity.y = speed * FUN_0044a0e0(angle);
+            velocity.x = speed * -GameSin(angle);
+            velocity.y = speed * GameCos(angle);
             velocity.z = (speed * 0.4f + 0.4f) * speed;
         }
         specialCollisionResponse = 5;
@@ -159,14 +159,14 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
         f32 scale = (speed == 0.0f) ? 0.0f : (speed * 0.22f + 0.15f);
         if (entity != NULL && (entity->IsPed() || entity->m_nFlags1_3 == 7) &&
             (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f)) {
-            angle = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
+            angle = CVectorAtan2(-entity->m_matrix.up.x, entity->m_matrix.up.y);
         }
         placeable.m_matrix.SetRotateZ(angle);
         placeable.m_matrix.pos.x += pos->x;
         placeable.m_matrix.pos.y += pos->y;
         placeable.m_matrix.pos.z += pos->z;
-        velocity.x = scale * -FUN_0044a2d0(angle);
-        velocity.y = scale * FUN_0044a0e0(angle);
+        velocity.x = scale * -GameSin(angle);
+        velocity.y = scale * GameCos(angle);
         velocity.z = (speed * 0.4f + 0.4f) * scale;
         specialCollisionResponse = 5;
         elasticity = 0.5f;
@@ -179,14 +179,14 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
             scale = 0.23f;
         }
         if (entity != NULL && (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f)) {
-            angle = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
+            angle = CVectorAtan2(-entity->m_matrix.up.x, entity->m_matrix.up.y);
         }
         placeable.m_matrix.SetRotateZ(angle);
         placeable.m_matrix.pos.x += pos->x;
         placeable.m_matrix.pos.y += pos->y;
         placeable.m_matrix.pos.z += pos->z;
-        velocity.x = scale * -FUN_0044a2d0(angle);
-        velocity.y = scale * FUN_0044a0e0(angle);
+        velocity.x = scale * -GameSin(angle);
+        velocity.y = scale * GameCos(angle);
         velocity.z = (speed * 0.2f + 0.4f) * scale;
         if (entity != NULL && entity->IsPed()) {
             CPhysical* phys = static_cast<CPhysical*>(entity);
@@ -211,7 +211,7 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
             f32 dotFwd = DotProduct(phys->m_vecFrictionMoveSpeed, phys->m_matrix.up);
             f32 dotUp = DotProduct(phys->m_vecFrictionMoveSpeed, phys->m_matrix.at);
             spd = (dotFwd > 0.0f ? dotFwd : 0.0f) + 0.35f + (dotUp > 0.0f ? dotUp : 0.0f);
-        } else if (entity->IsPed() && FUN_0020c310(entity)) {
+        } else if (entity->IsPed() && IsPedPlayer(entity)) {
             const CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
             placeable.m_matrix.up.x = cam.Front.x;
             placeable.m_matrix.up.y = cam.Front.y;
@@ -225,11 +225,11 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
             placeable.m_matrix.pos = *pos;
         } else if (entity->IsPed() && FUN_00218990(entity)) {
             CEntity* target = FUN_00218990(entity);
-            f32 ry = FUN_0044a648(0.0f, target->m_matrix.pos.z - pos->z);
+            f32 ry = CVectorAtan2(0.0f, target->m_matrix.pos.z - pos->z);
             spd = speed * spd + 0.15f;
             f32 rz = 0.0f;
             if (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f) {
-                rz = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
+                rz = CVectorAtan2(-entity->m_matrix.up.x, entity->m_matrix.up.y);
             }
             placeable.m_matrix.SetRotate(0.0f, ry, rz);
             placeable.m_matrix.pos.x = pos->x + 1.0f;
@@ -545,7 +545,7 @@ void UpdateProjectiles(void) {
         if (info->m_nExplosionTime < m_snTimeInMilliseconds && info->m_nExplosionTime != 0) {
             if (info->m_eWeaponType != 13) {
                 RemoveProjectile(info, proj, 1);
-            } else if (info->m_pSource != NULL && (info->m_pSource->m_nFlags1_3 == 3) && FUN_0020c310(info->m_pSource)) {
+            } else if (info->m_pSource != NULL && (info->m_pSource->m_nFlags1_3 == 3) && IsPedPlayer(info->m_pSource)) {
                 CPed* ped = static_cast<CPed*>(info->m_pSource);
                 s32 slot = FUN_00200148(ped, 0x24);
                 if (ped->m_Weapons[slot].m_eWeaponType != 0x24 ||
@@ -561,7 +561,7 @@ void UpdateProjectiles(void) {
                 D_004CD180 = 0;
                 D_004CD184 = proj;
                 if (proj->m_bFlag20 ||
-                    !FUN_0018fc88(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0) ||
+                    !CWorld_GetIsLineOfSightClear(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0) ||
                     FUN_002eb1b8(&pos, &proj->m_vecFrictionMoveSpeed) ||
                     FUN_0022f4b8(&pos)) {
                     RemoveProjectile(info, proj, 1);
@@ -589,7 +589,7 @@ void UpdateProjectiles(void) {
                 }
                 D_004CD184 = proj;
                 if (check) {
-                    if (proj->m_bFlag20 || !FUN_0018fc88(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0)) {
+                    if (proj->m_bFlag20 || !CWorld_GetIsLineOfSightClear(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0)) {
                         RemoveProjectile(info, proj, 1);
                     }
                 }

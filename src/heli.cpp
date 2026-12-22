@@ -31,9 +31,9 @@ extern "C" {
     void FUN_00141fe8(void* self);
     void FUN_00394ba0(void* mi, s32 a, void* out, s32 b);
     void FUN_003f1fa8(f32 a, f32 b, void* node, void* pos, s32 c);
-    f32 FUN_0044a648(f32 y, f32 x);
-    f32 FUN_0044a0e0(f32 a);
-    f32 FUN_0044a2d0(f32 a);
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
+    f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     void FUN_003f46a8(void* dm);
     void FUN_003f47b0(void* dm, s32 a, s32 b);
     void FUN_002c01f8(void* a, void* b, s32 c);
@@ -52,7 +52,7 @@ extern "C" {
     void FUN_003021c0(void* a);
     void FUN_002022f0(void* a, s32 b, s32 c, s32 d);
     s32 FUN_00224fd0(s32 a, void* b, s32 c, s32 d);
-    void* FUN_003f3968(void* self, s32 idx);
+    void* CVehicle_GetPassenger(void* self, s32 idx) __asm__("FUN_003f3968");
     void FUN_00300818(void* a, void* self, s16 b, s32 c);
     s32 FUN_0020c320(void* a);
     void FUN_00307550(void* a, void* b);

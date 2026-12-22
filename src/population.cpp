@@ -109,7 +109,7 @@ extern u8 D_006F3CA8[];
 extern u8 D_006F3CC0[];
 extern u8 D_006F3CC2[];
 extern u8 D_006F4F70[];
-extern u8 D_004CD148;
+extern u8 ms_nGameClockHours __asm__("D_004CD148");
 extern s32 D_00488000;
 extern u8 D_006F3CB8[];
 extern u8 D_006F3CBC[];
@@ -133,13 +133,13 @@ f32* FUN_0024a458(s32 playerIdx);
 s32 FUN_00131708(CObject* obj);
 void FUN_0018fa50(s32 ent, s32 type);
 s32 FUN_003c4318(s32 ent);
-s32 FUN_0020c310(s32 ped);
+s32 IsPedPlayer(s32 ped) __asm__("FUN_0020c310");
 s32 FUN_001ffa80(CPed* ped);
 s32 IsPedInVehicle(CPed* ped) __asm__("FUN_00219d50");
 s32 FUN_002a9e08(void);
 s32 FUN_0036ed68(RwObject* obj);
-f32 FUN_0044a0e0(f32 x);
-f32 FUN_0044a2d0(f32 x);
+f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
+f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
 void FUN_003898e8(f32, f32, f32, f32, f32, f32, s32, u32, void*, s32, s32, s32, s32, s32);
 s32 FUN_004793e8(void* pool);
 void* FUN_00131380(u32 size);
@@ -164,7 +164,7 @@ void FUN_00219340(s32 ped, s32 obj);
 void FUN_001248d8(CPedHostInfo* hostInfo, s32, CPed* ped, s32);
 void FUN_0017aca8(CPedPathFindData* pathFind);
 void FUN_001921a0(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32, s32, s32, s32, s32, s32 = 0, void* = NULL);
-s32 FUN_002bb658(void);
+s32 GetMainHeap(void) __asm__("FUN_002bb658");
 u32 FUN_002bc1a8(s32);
 void FUN_00368260(void* zones, const CVector* pos, void* zoneInfo);
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -172,17 +172,17 @@ s32 FUN_00255da8(void);
 s32 FUN_00268048(f32, f32, f32, f32, CPathFind*, CVector*, s32, CVector*, s32*, s32*, void*, s32);
 s32 FUN_00367bb0(void* zones, const CVector* pos);
 void FUN_0026b510(CPathNode*, CPathNode*, u32, f32*, f32*);
-s32 FUN_00407120(s32 weaponType);
+s32 GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
 s32 FUN_0023adf0(s32 ped);
 void FUN_002ec698(s32, s32);
 void FUN_00479418(void*, s32);
 s32 FUN_003cba78(s32 model);
 s32 FUN_00406e18(f32 radius, const CVector* pos, s32 maxCount, void* out);
-f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
 s32 FUN_003816f8(f32, void*, const CVector*, void*);
 void FUN_0020ed50(s32, s32, s32, s32, s32);
 void FUN_00206568(s32, s8);
-s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32);
+s32 CWorld_GetIsLineOfSightClear(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 void FUN_00211868(s32, s32);
 void FUN_0036ed60(u32, s32);
 void* FUN_001eec40(s32 size);
@@ -194,17 +194,17 @@ void FUN_00200168(CPed* ped, s32 weaponSlot);
 CPed* FUN_00408f90(void* mem, s32 pedType);
 void FUN_0020a3b8(f32, s32, CPed* ped, s32, s32);
 void CEntity_RegisterReference(CEntity* entity, CEntity** reference) __asm__("FUN_0036d480");
-void FUN_0024a150(CVector* out);
+void FindPlayerCoors(CVector* out) __asm__("FUN_0024a150");
 s32 FUN_003e9498(CVehicle* car, s32 model);
 s32 FUN_003e9540(CVehicle* car, s32 model);
 void FUN_001ffc90(CPed* ped, s32 model);
 void FUN_003bb4e0(s32 ped, s32);
 s32 FUN_00365828(s32 pedType);
-void FUN_003bb670(s32 ped, s32, s32);
+void SetPedObjective(s32 ped, s32, s32) __asm__("FUN_003bb670");
 void FUN_0040f7c0(s32 ped, s32);
 void FUN_0040f810(CVector*, s32 ped);
 s32 FUN_00219a68(s32 pedType);
-f32 FUN_0044a648(f32 dx, f32 dy);
+f32 CVectorAtan2(f32 dx, f32 dy) __asm__("FUN_0044a648");
 void FUN_0020aab0(s32, s32, s32);
 void FUN_003a60c8(f32, s32);
 
@@ -552,11 +552,11 @@ void CPopulation_ManagePopulation(void) {
                         f32 angle = (f32)(u8)GetRandomNumber() * 0.02453125f;
                         u32 r = (GetRandomNumber() & 0xFFFF) % 3;
                         if (r == 0) {
-                            FUN_003898e8(FUN_0044a0e0(angle) * 0.9f, FUN_0044a2d0(angle) * 0.9f, FUN_0044a2d0(angle) * 0.9f, FUN_0044a0e0(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489184, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
+                            FUN_003898e8(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489184, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
                         } else if (r == 1) {
-                            FUN_003898e8(FUN_0044a0e0(angle) * 0.9f, FUN_0044a2d0(angle) * 0.9f, FUN_0044a2d0(angle) * 0.9f, FUN_0044a0e0(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489188, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
+                            FUN_003898e8(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489188, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
                         } else if (r == 2) {
-                            FUN_003898e8(FUN_0044a0e0(angle) * 0.9f, FUN_0044a2d0(angle) * 0.9f, FUN_0044a2d0(angle) * 0.9f, FUN_0044a0e0(angle) * -0.9f, 4.0f, 1.0f, 1, D_0048918C, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
+                            FUN_003898e8(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_0048918C, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
                         }
                     }
                     if (ped->m_nModelIndex == -1 || !ped->GetIsOnScreen()) {
@@ -802,7 +802,7 @@ struct CPedScanner {
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffScreen) {
-    s32 mem = FUN_002bb658();
+    s32 mem = GetMainHeap();
     if (FUN_002bc1a8(mem) < 0x19000) {
         return 0;
     }
@@ -1036,15 +1036,15 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                     loadModel = 0x77;
                 } else if (model == 1) {
                     if (!FUN_003cba78(10)) return 0;
-                    loadModel = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0x1B))->m_nModelId;
+                    loadModel = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x1B))->m_nModelId;
                 } else if (model == 2) {
                     if (!FUN_003cba78(9)) return 0;
-                    loadModel = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0x19))->m_nModelId;
+                    loadModel = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x19))->m_nModelId;
                 } else if (model == 4) {
                     if (!FUN_003cba78(0xB)) return 0;
-                    CWeaponInfo* w = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0x1B));
+                    CWeaponInfo* w = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x1B));
                     if (!FUN_003cba78(w->m_nModelId)) return 0;
-                    loadModel = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0xC))->m_nModelId;
+                    loadModel = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0xC))->m_nModelId;
                 }
             }
             if (!FUN_003cba78(loadModel)) return 0;
@@ -1073,7 +1073,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         s32 nextIdx = i + 1;
         if (nextIdx < groupSize) {
             s32 found = 0;
-            f32 gz = FUN_001967f8(spawnPos.x, spawnPos.y, spawnPos.z + 2.0f, &found) + 0.7f;
+            f32 gz = CWorld_FindGroundZFor3DCoord(spawnPos.x, spawnPos.y, spawnPos.z + 2.0f, &found) + 0.7f;
             if (found == 0) return 0;
             if (gz > spawnPos.z) spawnPos.z = gz;
         }
@@ -1176,9 +1176,9 @@ INCLUDE_ASM("asm/nonmatchings/population", func_002B2900);
 
 static inline void SetRotateZero(CMatrix* m) {
     f32 x = m->pos.x, y = m->pos.y, z = m->pos.z;
-    f32 cx = FUN_0044a0e0(0.0f), sx = FUN_0044a2d0(0.0f);
-    f32 cy = FUN_0044a0e0(0.0f), sy = FUN_0044a2d0(0.0f);
-    f32 cz = FUN_0044a0e0(0.0f), sz = FUN_0044a2d0(0.0f);
+    f32 cx = GameCos(0.0f), sx = GameSin(0.0f);
+    f32 cy = GameCos(0.0f), sy = GameSin(0.0f);
+    f32 cz = GameCos(0.0f), sz = GameSin(0.0f);
     m->pos.x = 0.0f; m->pos.y = 0.0f; m->pos.z = 0.0f;
     m->up.z = sx;
     m->right.y = sz * cy + cz * sx * sy;
@@ -1212,7 +1212,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
             else if (r == 3) weapon = 0x18;
             if (weapon == 0) return reinterpret_cast<s32>(ped);
             FUN_001ffe68(ped, weapon, 0x61A9);
-            CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+            CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
             FUN_00200168(ped, weaponInfo->m_nWeaponSlot);
             return reinterpret_cast<s32>(ped);
         }
@@ -1243,7 +1243,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
                 weapon = (reinterpret_cast<CGangInfo*>(D_006F3CA8) + (pedType - 7))->m_Weapon2;
             }
             FUN_001ffe68(ped, weapon, 0x61A9);
-            CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+            CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
             FUN_00200168(ped, weaponInfo->m_nWeaponSlot);
             return reinterpret_cast<s32>(ped);
         }
@@ -1269,7 +1269,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
             CWorld_Add(ped);
             if (D_00488000 != 0 && pedType == 20) {
                 FUN_001ffe68(ped, 0x13, 0x61A9);
-                CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0x13));
+                CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x13));
                 FUN_00200168(ped, weaponInfo->m_nWeaponSlot);
             }
             return reinterpret_cast<s32>(ped);
@@ -1295,7 +1295,7 @@ CPed* CPopulation_AddDeadPedInFrontOfCar(const CVector* pos, CVehicle* pCulprit)
         }
     }
     s32 found = 0;
-    f32 gz = FUN_001967f8(pos->x, pos->y, pos->z + 1.0f, &found) + 1.0f;
+    f32 gz = CWorld_FindGroundZFor3DCoord(pos->x, pos->y, pos->z + 1.0f, &found) + 1.0f;
     if (found == 0) {
         return 0;
     }
@@ -1616,7 +1616,7 @@ CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) {
     s32 modifier = 0;
     bool isGang = false;
     CVector playerCoors;
-    FUN_0024a150(&playerCoors);
+    FindPlayerCoors(&playerCoors);
     s32 fixed = 1;
     CVector coors;
     coors.x = car->GetPosition().x;
@@ -1710,7 +1710,7 @@ CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) {
     CPed* newPed = reinterpret_cast<CPed*>(CPopulation_AddPed(pedType, model, &coors, modifier, 1));
     newPed->m_bFlag9 = false;
     if (newPed->m_Weapons[newPed->m_nActiveWeaponSlot].m_eWeaponType != 0) {
-        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0));
+        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0));
         FUN_001ffc90(newPed, weaponInfo->m_nModelId);
     }
     if (isGang) {
@@ -1953,7 +1953,7 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
         return;
     }
     s32 found = 0;
-    f32 gz = FUN_001967f8(coors.x, coors.y, coors.z + 1.0f, &found) + 1.0f;
+    f32 gz = CWorld_FindGroundZFor3DCoord(coors.x, coors.y, coors.z + 1.0f, &found) + 1.0f;
     if (found == 0) {
         return;
     }
@@ -1996,20 +1996,20 @@ void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const C
             p2.z = spawnZ;
             CPed* ped = reinterpret_cast<CPed*>(CPopulation_AddPed(pedType, m2, &p2, 0, 1));
             if (ped != NULL) {
-                FUN_003bb670(reinterpret_cast<s32>(ped), 0xF, reinterpret_cast<s32>(leader));
+                SetPedObjective(reinterpret_cast<s32>(ped), 0xF, reinterpret_cast<s32>(leader));
                 FUN_0040f7c0(reinterpret_cast<s32>(ped), i);
                 f32 pacc = (f32)gangInfo[gIdx].m_nUnknown0D * 1.25f;
                 if (pacc >= 100.0f) pacc = 100.0f;
                 ped->m_nWeaponAccuracy = (u8)(s32)pacc;
                 FUN_0040f810(&p2, reinterpret_cast<s32>(ped));
                 s32 f2 = 0;
-                f32 gz2 = FUN_001967f8(p2.x, p2.y, p2.z + 1.0f, &f2) + 1.0f;
+                f32 gz2 = CWorld_FindGroundZFor3DCoord(p2.x, p2.y, p2.z + 1.0f, &f2) + 1.0f;
                 if (gz2 > p2.z) p2.z = gz2;
                 f32 dz = p2.z - leader->GetPosition().z;
                 if (dz < 0.0f) dz = -dz;
                 if (f2 != 0 && dz <= 1.0f) {
                     CVector testPos = p2;
-                    if (FUN_0018fc88(&testPos, reinterpret_cast<const CVector*>(&leader->GetPosition()), 1, 0, 0, 0, 0, 0) == 1) {
+                    if (CWorld_GetIsLineOfSightClear(&testPos, reinterpret_cast<const CVector*>(&leader->GetPosition()), 1, 0, 0, 0, 0, 0) == 1) {
                         peds[count++] = ped;
                         ped->m_matrix.pos.x = p2.x;
                         ped->m_matrix.pos.y = p2.y;
@@ -2045,7 +2045,7 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b4680);
 void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVector& coors) {
     if (pedAmount <= 1) return;
     f32 stepAngle = 6.2831855f / (f32)pedAmount;
-    f32 radius = sqrtf(0.5f / (1.0f - FUN_0044a0e0(stepAngle)));
+    f32 radius = sqrtf(0.5f / (1.0f - GameCos(stepAngle)));
     if (FUN_003816f8(radius, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
         CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
         f32 dx = coors.x - playerPed->GetPosition().x;
@@ -2070,10 +2070,10 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
             : radius * (0.2f + 0.2f * RandFloat01());
         f32 r = radius + rOff;
         f32 ang = stepAngle * (f32)i + stepAngle * (0.4f * RandFloat01() - 0.2f);
-        f32 ox = r * FUN_0044a0e0(ang);
-        f32 oy = r * FUN_0044a2d0(ang);
+        f32 ox = r * GameCos(ang);
+        f32 oy = r * GameSin(ang);
         s32 found = 0;
-        f32 gz = FUN_001967f8(coors.x + ox, coors.y + oy, coors.z + 1.0f, &found) + 1.0f;
+        f32 gz = CWorld_FindGroundZFor3DCoord(coors.x + ox, coors.y + oy, coors.z + 1.0f, &found) + 1.0f;
         if (found != 0) {
             CVector pos;
             pos.x = coors.x + ox;
@@ -2103,7 +2103,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
                         }
                     }
                 }
-                s32 los = (i == 0) ? 1 : FUN_0018fc88(&pos, &firstPos, 1, 0, 0, 0, 0, 0);
+                s32 los = (i == 0) ? 1 : CWorld_GetIsLineOfSightClear(&pos, &firstPos, 1, 0, 0, 0, 0, 0);
                 f32 dz = pos.z - firstPos.z;
                 if (dz < 0.0f) dz = -dz;
                 if (!blocked && los != 0 && (i == 0 || dz < 1.0f)) {
@@ -2112,7 +2112,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
                         CPopulation_RemovePed(0);
                     } else {
                         peds[count++] = ped;
-                        f32 heading = FUN_0044a648(pos.x - coors.x, coors.y - pos.y);
+                        f32 heading = CVectorAtan2(pos.x - coors.x, coors.y - pos.y);
                         ped->m_fRotationDest = heading;
                         ped->m_fRotationCur = heading;
                         f32 acc = (f32)gangInfo[gangIndex].m_nUnknown0D * 1.25f;
@@ -2143,7 +2143,7 @@ void CPopulation_PlaceGangMembersInCircle(s32 pedType, s32 pedAmount, const CVec
         }
         if (count & 1) {
             CPed* mid = peds[(count - 1) / 2];
-            f32 heading = FUN_0044a648(peds[0]->GetPosition().x - mid->GetPosition().x, mid->GetPosition().y - peds[0]->GetPosition().y);
+            f32 heading = CVectorAtan2(peds[0]->GetPosition().x - mid->GetPosition().x, mid->GetPosition().y - peds[0]->GetPosition().y);
             FUN_003a60c8(heading, reinterpret_cast<s32>(mid));
             FUN_00219340(reinterpret_cast<s32>(mid), 0x25);
         }
@@ -2163,7 +2163,7 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
     if (D_00489F7C != 4) return;
     s32 pedAmount = (s32)((FUN_00443bc8(GetRandomNumber(), 4) << 1) >> 32) + 3;
     f32 stepAngle = 6.2831855f / (f32)pedAmount;
-    f32 radius = sqrtf(0.5f / (1.0f - FUN_0044a0e0(stepAngle)));
+    f32 radius = sqrtf(0.5f / (1.0f - GameCos(stepAngle)));
     if (FUN_003816f8(radius, &TheCamera, &coors, reinterpret_cast<u8*>(&TheCamera) + 0xAA0)) {
         CPed* playerPed = reinterpret_cast<CPed*>(FindPlayerPed());
         f32 dx = coors.x - playerPed->GetPosition().x;
@@ -2182,10 +2182,10 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
     for (s32 i = 0; i < pedAmount; i++) {
         f32 ang = stepAngle * (f32)i + stepAngle * (0.4f * RandFloat01() - 0.2f);
         f32 r = radius + radius * (0.4f * RandFloat01() - 0.2f);
-        f32 ox = r * FUN_0044a0e0(ang);
-        f32 oy = r * FUN_0044a2d0(ang);
+        f32 ox = r * GameCos(ang);
+        f32 oy = r * GameSin(ang);
         s32 found = 0;
-        f32 gz = FUN_001967f8(coors.x + ox, coors.y + oy, coors.z + 1.0f, &found) + 1.0f;
+        f32 gz = CWorld_FindGroundZFor3DCoord(coors.x + ox, coors.y + oy, coors.z + 1.0f, &found) + 1.0f;
         if (found != 0) {
             CVector p;
             p.x = coors.x + ox;
@@ -2215,7 +2215,7 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
                         }
                     }
                 }
-                s32 los = (i == 0) ? 1 : FUN_0018fc88(&p, &firstPos, 1, 0, 0, 0, 0, 0);
+                s32 los = (i == 0) ? 1 : CWorld_GetIsLineOfSightClear(&p, &firstPos, 1, 0, 0, 0, 0, 0);
                 f32 dz = p.z - firstPos.z;
                 if (dz < 0.0f) dz = -dz;
                 if (!blocked && los != 0 && (i == 0 || dz < 1.0f)) {
@@ -2224,7 +2224,7 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
                         CPopulation_RemovePed(0);
                     } else {
                         peds[count++] = ped;
-                        f32 heading = FUN_0044a648(p.x - coors.x, coors.y - p.y);
+                        f32 heading = CVectorAtan2(p.x - coors.x, coors.y - p.y);
                         ped->m_fearFlags = 0;
                         ped->m_fRotationDest = heading;
                         ped->m_fRotationCur = heading;
@@ -2246,7 +2246,7 @@ void CPopulation_PlaceMallPedsAsStationaryGroup(const CVector& coors, s32 group)
         }
         if (count & 1) {
             CPed* mid = peds[(count - 1) / 2];
-            f32 heading = FUN_0044a648(peds[0]->GetPosition().x - mid->GetPosition().x, mid->GetPosition().y - peds[0]->GetPosition().y);
+            f32 heading = CVectorAtan2(peds[0]->GetPosition().x - mid->GetPosition().x, mid->GetPosition().y - peds[0]->GetPosition().y);
             FUN_003a60c8(heading, reinterpret_cast<s32>(mid));
             FUN_00219340(reinterpret_cast<s32>(mid), 0x25);
         }
@@ -2279,7 +2279,7 @@ void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 woman
         return;
     }
     s32 found = 0;
-    f32 gz = FUN_001967f8(coors.x, coors.y, coors.z + 1.0f, &found) + 1.0f;
+    f32 gz = CWorld_FindGroundZFor3DCoord(coors.x, coors.y, coors.z + 1.0f, &found) + 1.0f;
     if (found == 0) return;
     f32 spawnZ = (gz > coors.z) ? gz : coors.z;
     CPedModelInfo* manModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(manModel));
@@ -2305,11 +2305,11 @@ void CPopulation_PlaceCouple(s32 manType, s32 manModel, s32 womanType, s32 woman
     p2.z = spawnZ;
     CPed* woman = reinterpret_cast<CPed*>(CPopulation_AddPed(5, womanModel, &p2, 0, 1));
     if (woman == NULL) return;
-    FUN_003bb670(reinterpret_cast<s32>(woman), 0xF, reinterpret_cast<s32>(man));
+    SetPedObjective(reinterpret_cast<s32>(woman), 0xF, reinterpret_cast<s32>(man));
     FUN_0040f7c0(reinterpret_cast<s32>(woman), 7);
     FUN_0040f810(&p2, reinterpret_cast<s32>(woman));
     s32 f2 = 0;
-    f32 gz2 = FUN_001967f8(p2.x, p2.y, p2.z + 1.0f, &f2) + 1.0f;
+    f32 gz2 = CWorld_FindGroundZFor3DCoord(p2.x, p2.y, p2.z + 1.0f, &f2) + 1.0f;
     if (f2 == 0) {
         CPopulation_RemovePed(reinterpret_cast<s32>(man));
         CPopulation_RemovePed(reinterpret_cast<s32>(woman));

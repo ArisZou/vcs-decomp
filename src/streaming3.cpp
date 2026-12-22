@@ -76,7 +76,7 @@ extern "C" {
     s32 FUN_003e69f0(void* ped);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
-    void FUN_0046fe00(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     void FUN_0047ebf8(void* list);
 
     void StreamZoneModels(CStreaming* self, const CVector* pos) __asm__("FUN_003c95d0");
@@ -444,7 +444,7 @@ s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
             } else {
                 s32 anim = FUN_003c6720(self, model);
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 if (FUN_00225940(gAnimManager, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
                     FUN_003c8618(self, model);
@@ -501,7 +501,7 @@ extern "C" s32 FUN_003c9f10(CStreaming* self, u32 flags) {
             } else {
                 s32 anim = FUN_003c6720(self, model);
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 if (FUN_00225940(gAnimManager, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
                     FUN_003c8618(self, model);

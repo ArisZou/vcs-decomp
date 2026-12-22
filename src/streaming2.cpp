@@ -133,7 +133,7 @@ extern "C" {
     void FUN_001cea60(CBaseModelInfo* mi);
     void FUN_001ceb60(CBaseModelInfo* mi, const char* name);
     s32 FUN_001ffad8(void* veh);
-    s32 FUN_0020c310(void* veh);
+    s32 IsPedPlayer(void* veh) __asm__("FUN_0020c310");
     void FUN_00220730(s32 imageId, u32 offset, s32 arg);
     void FUN_002208d0(s32 handle);
     s32 FUN_002213d0(s32 imageId, void* buf, s32 size, u32 prio, s32 a, s32 b);
@@ -144,7 +144,7 @@ extern "C" {
     void FUN_002259a8(void* animMgr, s32 animGroup, void* data, void* buf);
     void FUN_0023c188(void* obj, void* pos);
     s32 FUN_00241a80(void* obj, s32 model, s32 arg);
-    void FUN_0024a150(void* outPos);
+    void FindPlayerCoors(void* outPos) __asm__("FUN_0024a150");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0025add8(void* veh);
     void FUN_002bca70(void* heap, void* ptr, s32 size, s32 flag);
@@ -171,8 +171,8 @@ extern "C" {
     s32 FUN_00432b38(s32 group);
     void FUN_00432e90(s32 model, s32 a, s32 b);
     void FUN_00432f08(s32 model);
-    void FUN_0046fe00(void);
-    void* FUN_00471400(void);
+    void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
+    void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     void FUN_00471458(void);
     void FUN_004714a0(void);
     void FUN_00472cf8(void);
@@ -218,7 +218,7 @@ s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) {
             s32 animGroup = mi->GetAnimFileIndex();
             if (animGroup != -1) {
                 if (gAnimManager == NULL) {
-                    FUN_0046fe00();
+                    CAnimManager_Alloc();
                 }
                 FUN_00225888(gAnimManager, mi->GetAnimFileIndex());
             }
@@ -324,7 +324,7 @@ INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c79d0);
 s32 CStreaming_ConvertAnimBufferThunk(CStreaming* self, s32 model, void* buf) {
     CStreaming_ConvertAnimBuffer(self, buf, model);
     if (gAnimManager == NULL) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     FUN_00225378(gAnimManager);
     return 1;
@@ -333,7 +333,7 @@ s32 CStreaming_ConvertAnimBufferThunk(CStreaming* self, s32 model, void* buf) {
 s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf) {
     FUN_003c7b28(self, buf, model);
     if (gAnimManager == NULL) {
-        FUN_0046fe00();
+        CAnimManager_Alloc();
     }
     FUN_00225378(gAnimManager);
     return 1;
@@ -363,7 +363,7 @@ s32 CStreaming_ConvertAnimBuffer(CStreaming* self, void* buf, s32 model) {
         void* data = FUN_00324a50(&tag, buf, 0);
         tag.m_data = data;
         if (gAnimManager == NULL) {
-            FUN_0046fe00();
+            CAnimManager_Alloc();
         }
         void* animMgr = gAnimManager;
         s32 animGroup = FUN_003c6720(self, model);
@@ -680,7 +680,7 @@ void CStreaming_RemoveModel(CStreaming* self, s32 model) {
             FUN_0010ce80(FUN_003c6700(self, model));
         } else {
             if (gAnimManager == NULL) {
-                FUN_0046fe00();
+                CAnimManager_Alloc();
             }
             FUN_00225610(gAnimManager, FUN_003c6720(self, model));
         }
@@ -782,7 +782,7 @@ void CStreaming_LoadScene(CStreaming* self, void* pos) {
         FUN_0010d138(pos, 0);
     }
     FUN_003c7048(self, 1, 0);
-    FUN_003b6b20(FUN_00471400(), 0);
+    FUN_003b6b20(CMenuManager_GetInstance(), 0);
 }
 #else
 asm(".align 3");
@@ -1083,7 +1083,7 @@ void CStreaming_StreamVehiclesAndPeds(CStreaming* self) {
         if (self->m_numVehiclesLoaded <= self->m_desiredNumVehiclesLoaded) {
             CVectorPad playerPos;
             CZoneInfo zone;
-            FUN_0024a150(&playerPos);
+            FindPlayerCoors(&playerPos);
             FUN_00368260(TheZones, &playerPos, &zone);
 
             s32 bestGroup = -1;

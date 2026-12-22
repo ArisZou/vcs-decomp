@@ -132,7 +132,7 @@ extern "C" {
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 TheCamera[] __asm__("D_006F44D0");
-    extern u8 D_00709650[];
+    extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
     extern u8 D_0072A990[];
     extern u32 D_007404D0[];
     extern s32 D_00740728[];
@@ -170,13 +170,13 @@ extern "C" {
     s32 FUN_001ffa80(void*);
     void FUN_001ffe90(void*, s32, s32, s32);
     void FUN_00206568(void*, u32);
-    s32 FUN_0020c310(void*);
+    s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
     void FUN_0020ed50(void*, s32, s32, s32, s32);
     void FUN_00219340(void*, s32);
     void FUN_00219590(void*, s32);
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void FUN_00219f08(void*, s32);
-    void FUN_0024a150(void*);
+    void FindPlayerCoors(void*) __asm__("FUN_0024a150");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_0024a650(void*);
     s32 FUN_0024a660(void*);
@@ -223,7 +223,7 @@ extern "C" {
     void FUN_003b9368(void*);
     void FUN_003b9390(void*, void*, void*, void*);
     void FUN_003b9418(void*, void*, void*, void*);
-    void FUN_003bb670(void*, s32, void*);
+    void SetPedObjective(void*, s32, void*) __asm__("FUN_003bb670");
     void FUN_003bc778(void*, s32);
     void FUN_003c2730(void*, void*);
     void FUN_003c3208(void*);
@@ -238,7 +238,7 @@ extern "C" {
     void FUN_003ea0e0(void*, s32);
     s32 FUN_003ea160(void*);
     void FUN_003f3918(void*, s32);
-    void* FUN_003f3968(void*, s32);
+    void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void FUN_003f3978(void*, s32, s32);
     void FUN_003f3c30(void);
     void FUN_003f3d10(void*, s32, s32);
@@ -249,7 +249,7 @@ extern "C" {
     void* Text_Get(s32, void*) __asm__("FUN_003fb1a8");
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
     void FUN_00403798(void*, void*, s32);
-    void* FUN_00407120(s32);
+    void* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     void FUN_0041e658(void*);
     void FUN_0041e738(void*);
@@ -267,15 +267,15 @@ extern "C" {
     s32 FUN_004257c8(f32, void*, void*);
     void FUN_0043b4e0(void*);
     void FUN_0043b580(void*);
-    f32 FUN_0044a0e0(f32);
+    f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 FUN_0044a1e8(f32);
-    f32 FUN_0044a2d0(f32);
-    f32 FUN_0044a648(f32, f32);
+    f32 GameSin(f32) __asm__("FUN_0044a2d0");
+    f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     f32 FUN_0044aa28(f32, f32);
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     s32 FUN_0045d41c(void*, void*);
     void FUN_0045d568(void*, void*);
-    void FUN_00470cf8(void);
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void FUN_00470e40(void*, u8, u8, u8, u8);
     void FUN_00470fa8(void);
     void* FUN_00471788(CPool*, s32);
@@ -1644,8 +1644,8 @@ void FUN_0025a428(f32 radius, u8* phys) {
                             FUN_003f3918(ent, 0);
                         }
                         for (s32 p = 0; p < (s32)ent[0x235]; p++) {
-                            if (FUN_003f3968(ent, p) != NULL) {
-                                FUN_002b33a0(FUN_003f3968(ent, p));
+                            if (CVehicle_GetPassenger(ent, p) != NULL) {
+                                FUN_002b33a0(CVehicle_GetPassenger(ent, p));
                                 FUN_003f3978(ent, p, 0);
                             }
                         }
@@ -1658,7 +1658,7 @@ void FUN_0025a428(f32 radius, u8* phys) {
                         }
                     }
                 } else if (type == 3) {
-                    if (FUN_0020c310(ent) == 0 && FUN_001ffa80(ent) != 0) {
+                    if (IsPedPlayer(ent) == 0 && FUN_001ffa80(ent) != 0) {
                         FUN_002b33a0(ent);
                     }
                 }
@@ -1705,21 +1705,21 @@ s32 FUN_0025a930(f32 x, f32 y, f32 z, f32 radius, s32 unk) {
         u64 type = (*(u64*)(ent + 0x48) >> 1) & 7;
         if (type == 2) {
             u8* driver = *(u8**)(ent + 0x384);
-            if (driver != NULL && FUN_0020c310(driver) == 0 && *(s32*)(driver + 0x8F4) != 2 && *(s32*)(driver + 0x550) != 6) {
+            if (driver != NULL && IsPedPlayer(driver) == 0 && *(s32*)(driver + 0x8F4) != 2 && *(s32*)(driver + 0x550) != 6) {
                 if (FUN_0011b3f0(FUN_0011b680(), unk, driver) == 0) {
                     return 0;
                 }
             }
             for (u32 p = 0; p < ent[0x235]; p++) {
-                u8* pass = (u8*)FUN_003f3968(ent, p);
-                if (pass != NULL && FUN_0020c310(pass) == 0 && *(s32*)(pass + 0x8F4) != 2 && *(s32*)(pass + 0x550) != 6) {
+                u8* pass = (u8*)CVehicle_GetPassenger(ent, p);
+                if (pass != NULL && IsPedPlayer(pass) == 0 && *(s32*)(pass + 0x8F4) != 2 && *(s32*)(pass + 0x550) != 6) {
                     if (FUN_0011b3f0(FUN_0011b680(), unk, pass) == 0) {
                         return 0;
                     }
                 }
             }
         } else if (type == 3) {
-            if (FUN_0020c310(ent) == 0 && *(s32*)(ent + 0x8F4) != 2 && *(s32*)(ent + 0x550) != 6) {
+            if (IsPedPlayer(ent) == 0 && *(s32*)(ent + 0x8F4) != 2 && *(s32*)(ent + 0x550) != 6) {
                 if (FUN_0011b3f0(FUN_0011b680(), unk, ent) == 0) {
                     return 0;
                 }
@@ -1736,14 +1736,14 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025a930);
 s32 FUN_0025ab70(s32 unk) {
     u8* veh = (u8*)FUN_004717d0(ms_pVehiclePool, 0);
     u8* driver = *(u8**)(veh + 0x384);
-    if (driver != NULL && FUN_0020c310(driver) == 0 && *(s32*)(driver + 0x8F4) != 2 && *(s32*)(driver + 0x550) != 6) {
+    if (driver != NULL && IsPedPlayer(driver) == 0 && *(s32*)(driver + 0x8F4) != 2 && *(s32*)(driver + 0x550) != 6) {
         if (FUN_0011b3f0(FUN_0011b680(), unk, driver) == 0) {
             return 0;
         }
     }
     for (u32 p = 0; p < veh[0x235]; p++) {
-        u8* pass = (u8*)FUN_003f3968(veh, p);
-        if (pass != NULL && FUN_0020c310(pass) == 0 && *(s32*)(pass + 0x8F4) != 2 && *(s32*)(pass + 0x550) != 6) {
+        u8* pass = (u8*)CVehicle_GetPassenger(veh, p);
+        if (pass != NULL && IsPedPlayer(pass) == 0 && *(s32*)(pass + 0x8F4) != 2 && *(s32*)(pass + 0x550) != 6) {
             if (FUN_0011b3f0(FUN_0011b680(), unk, pass) == 0) {
                 return 0;
             }
@@ -1842,10 +1842,10 @@ void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
                 veh[0x215] = 1;
             } else {
                 if (*(f32*)(ped + 0x4E4) < 1.0f || FUN_001d8d78(-0.3f, ped) == 0 || (*(u64*)(ped + 0x1C8) & 0x400000) != 0) {
-                    FUN_003bb670(ped, 0x26, veh);
+                    SetPedObjective(ped, 0x26, veh);
                     *(u64*)(ped + 0x1C8) &= ~0x1000000000000ULL;
                 } else {
-                    FUN_003bb670(ped, 0x10, veh);
+                    SetPedObjective(ped, 0x10, veh);
                     *(u64*)(ped + 0x1C8) |= 0x1000000000000ULL;
                 }
             }
@@ -2168,8 +2168,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025bba8);
 #ifdef NON_MATCHING
 s16 FUN_0025bd10(f32 angle, f32* pos) {
     f32 rad = angle * 0.017453294f;
-    f32 c = FUN_0044a0e0(rad);
-    f32 s = FUN_0044a2d0(rad);
+    f32 c = GameCos(rad);
+    f32 s = GameSin(rad);
     f32 ns = -s;
 
     s16 m0 = *(s16*)(D_0048A040 + 0x126);
@@ -2179,9 +2179,9 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
     FUN_00472688(pos[0], pos[1], pos[2], obj0);
     {
         f32 px = obj0[12], py = obj0[13], pz = obj0[14];
-        f32 cx = FUN_0044a0e0(0.0f), sx = FUN_0044a2d0(0.0f);
-        f32 cy = FUN_0044a0e0(0.0f), sy = FUN_0044a2d0(0.0f);
-        f32 cz = FUN_0044a0e0(rad), sz = FUN_0044a2d0(rad);
+        f32 cx = GameCos(0.0f), sx = GameSin(0.0f);
+        f32 cy = GameCos(0.0f), sy = GameSin(0.0f);
+        f32 cz = GameCos(rad), sz = GameSin(rad);
         obj0[6] = sx;
         obj0[0] = cz * cy - sz * sx * sy;
         obj0[1] = sz * cy + cz * sx * sy;
@@ -2213,9 +2213,9 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
     FUN_00472688(pos[0] + ns * 5.64f, pos[1] + c * 5.64f, pos[2] + 5.168f, obj1);
     {
         f32 px = obj1[12], py = obj1[13], pz = obj1[14];
-        f32 cx = FUN_0044a0e0(0.0f), sx = FUN_0044a2d0(0.0f);
-        f32 cy = FUN_0044a0e0(0.0f), sy = FUN_0044a2d0(0.0f);
-        f32 cz = FUN_0044a0e0(rad), sz = FUN_0044a2d0(rad);
+        f32 cx = GameCos(0.0f), sx = GameSin(0.0f);
+        f32 cy = GameCos(0.0f), sy = GameSin(0.0f);
+        f32 cz = GameCos(rad), sz = GameSin(rad);
         obj1[6] = sx;
         obj1[0] = cz * cy - sz * sx * sy;
         obj1[1] = sz * cy + cz * sx * sy;
@@ -2247,9 +2247,9 @@ s16 FUN_0025bd10(f32 angle, f32* pos) {
     FUN_00472688(pos[0] + ns * -5.64f, pos[1] + c * -5.64f, pos[2] + 5.168f, obj2);
     {
         f32 px = obj2[12], py = obj2[13], pz = obj2[14];
-        f32 cx = FUN_0044a0e0(0.0f), sx = FUN_0044a2d0(0.0f);
-        f32 cy = FUN_0044a0e0(0.0f), sy = FUN_0044a2d0(0.0f);
-        f32 cz = FUN_0044a0e0(rad), sz = FUN_0044a2d0(rad);
+        f32 cx = GameCos(0.0f), sx = GameSin(0.0f);
+        f32 cy = GameCos(0.0f), sy = GameSin(0.0f);
+        f32 cz = GameCos(rad), sz = GameSin(rad);
         obj2[6] = sx;
         obj2[0] = cz * cy - sz * sx * sy;
         obj2[1] = sz * cy + cz * sx * sy;
@@ -2519,7 +2519,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025cf90);
 #ifdef NON_MATCHING
 void FUN_0025d090(const char* text, s16 a, u32 duration, s16 b) {
     if (TheHud == NULL) {
-        FUN_00470cf8();
+        CHud_Alloc();
     }
     if (*(s16*)(TheHud + 0x21E) == 0) {
         if (FUN_0045d41c((void*)text, D_004CD418) == 0 && D_00487434 <= m_snTimeInMilliseconds && m_snTimeInMilliseconds <= D_00487438) {
@@ -2696,7 +2696,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_0025d6c8(void) {
     u8* player = (u8*)FindPlayerPed();
-    u8* wi = (u8*)FUN_00407120(0x24);
+    u8* wi = (u8*)GetWeaponInfoForType(0x24);
     s32 slot = *(s32*)(wi + 0x68);
     FUN_001ffe90(player, 0x24, 1, 1);
     *(u32*)(slot * 0x1C + player + 0x57C) = 0;
@@ -3223,16 +3223,16 @@ void FUN_0025f260(void) {
             f32* mat = *(f32**)c;
             if (mat[12] < cam[12] + 300.0f && mat[12] > cam[12] - 300.0f &&
                 mat[13] < cam[13] + 300.0f && mat[13] > cam[13] - 300.0f) {
-                f32* line = (f32*)D_00709650;
+                f32* line = (f32*)TempBufferRenderVertices;
                 line[0] = *(f32*)(hook + 0x30);
                 line[1] = *(f32*)(hook + 0x34);
                 line[2] = *(f32*)(hook + 0x38);
-                *(u32*)(D_00709650 + 0x14) = 0xFF000000;
-                *(u32*)(D_00709650 + 0x2C) = 0xFF000000;
+                *(u32*)(TempBufferRenderVertices + 0x14) = 0xFF000000;
+                *(u32*)(TempBufferRenderVertices + 0x2C) = 0xFF000000;
                 line[6] = mat[0] * 23.832f + mat[8] * 8.437f + mat[12];
                 line[7] = mat[1] * 23.832f + mat[9] * 8.437f + mat[13];
                 line[8] = mat[2] * 23.832f + mat[10] * 8.437f + mat[14];
-                if (FUN_002fbfa8(D_00709650, 2, 0, 0) != 0) {
+                if (FUN_002fbfa8(TempBufferRenderVertices, 2, 0, 0) != 0) {
                     FUN_002fc0f8(0, 1);
                     FUN_002fc1f0();
                 }
@@ -3370,10 +3370,10 @@ void FUN_0025f570(u8* crane) {
                 f32 pDist = 0.0f;
                 if (veh != NULL) {
                     f32 pPos1[4], pPos2[4], pPos3[4], pPos4[4];
-                    FUN_0024a150(pPos1);
-                    FUN_0024a150(pPos2);
-                    FUN_0024a150(pPos3);
-                    FUN_0024a150(pPos4);
+                    FindPlayerCoors(pPos1);
+                    FindPlayerCoors(pPos2);
+                    FindPlayerCoors(pPos3);
+                    FindPlayerCoors(pPos4);
                     f32 dx = pPos1[0] - *(f32*)(veh + 0x30);
                     f32 dx2 = pPos2[0] - *(f32*)(veh + 0x30);
                     f32 dy = pPos3[1] - *(f32*)(veh + 0x34);
@@ -3470,8 +3470,8 @@ void FUN_0025f570(u8* crane) {
         *(f32*)(crane + 0x64) = 0.0f;
         *(f32*)(crane + 0x68) = 0.0f;
     }
-    f32 c = FUN_0044a0e0(*(f32*)(crane + 0x40));
-    f32 s = FUN_0044a2d0(*(f32*)(crane + 0x40));
+    f32 c = GameCos(*(f32*)(crane + 0x40));
+    f32 s = GameSin(*(f32*)(crane + 0x40));
     f32* om = (f32*)obj;
     om[0] = c; om[5] = c;
     om[1] = s; om[4] = -s;
@@ -3494,7 +3494,7 @@ s32 FUN_00260398(u8* crane) {
     if (*(f32*)(crane + 0x24) > 0.0f) {
         f32* veh = *(f32**)(crane + 0x6C);
         if (veh != NULL) {
-            f32 cur = FUN_0044a648(veh[5], veh[4]);
+            f32 cur = CVectorAtan2(veh[5], veh[4]);
             if (cur < 0.0f) {
                 cur += 6.2831855f;
             }
@@ -3506,8 +3506,8 @@ s32 FUN_00260398(u8* crane) {
                 if (diff < 0.0f) {
                     step = -step;
                 }
-                f32 c = FUN_0044a0e0(step);
-                f32 s = FUN_0044a2d0(step);
+                f32 c = GameCos(step);
+                f32 s = GameSin(step);
                 for (s32 i = 0; i < 16; i += 4) {
                     f32 x = veh[i];
                     f32 y = veh[i + 1];
@@ -3706,7 +3706,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260ca8);
 #ifdef NON_MATCHING
 void FUN_00260d10(f32 x, f32 y, f32 z, u8** crane, f32* outRot, f32* outExt, f32* outZ) {
     f32* obj = (f32*)*crane;
-    f32 ang = FUN_0044a648(y - obj[13], x - obj[12]);
+    f32 ang = CVectorAtan2(y - obj[13], x - obj[12]);
     *outRot = (ang < 0.0f) ? (ang + 6.2831855f) : ang;
     f32 dy = y - obj[13];
     f32 dx = x - obj[12];
@@ -3722,8 +3722,8 @@ void FUN_00260df8(u8** crane, f32* outX, f32* outY, f32* outZ) {
     f32 rot = *(f32*)((u8*)crane + 0x40);
     f32 ext = *(f32*)((u8*)crane + 0x44);
     f32* obj = (f32*)*crane;
-    *outX = obj[12] + FUN_0044a0e0(rot) * ext;
-    *outY = obj[13] + FUN_0044a2d0(rot) * ext;
+    *outX = obj[12] + GameCos(rot) * ext;
+    *outY = obj[13] + GameSin(rot) * ext;
     *outZ = *(f32*)((u8*)crane + 0x48);
 }
 #else
@@ -3761,9 +3761,9 @@ void FUN_00260e90(u8* crane) {
     hook[4] = fx; hook[5] = fy; hook[6] = fz;
     hook[8] = ux; hook[9] = uy; hook[10] = uz;
     f32 px = hook[12], py = hook[13], pz = hook[14];
-    f32 cx = FUN_0044a0e0(0.0f), sx = FUN_0044a2d0(0.0f);
-    f32 cy = FUN_0044a0e0(0.0f), sy = FUN_0044a2d0(0.0f);
-    f32 cz = FUN_0044a0e0(-1.5707964f), sz = FUN_0044a2d0(-1.5707964f);
+    f32 cx = GameCos(0.0f), sx = GameSin(0.0f);
+    f32 cy = GameCos(0.0f), sy = GameSin(0.0f);
+    f32 cz = GameCos(-1.5707964f), sz = GameSin(-1.5707964f);
     hook[6] = sx;
     hook[0] = cz * cy - sz * sx * sy;
     hook[1] = sz * cy + cz * sx * sy;
