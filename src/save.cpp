@@ -316,6 +316,24 @@ void FUN_003ae938(s32 a, s32 b);
 void FUN_003ae970(void);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void* AllocSaveBuffer(s32 size) {
+    FUN_003cc030(size);
+    return FUN_002bc730(D_0051F420, size);
+}
+
+void FreeSaveBuffer(void* buffer) {
+    FUN_002bc9f8(D_0051F420, buffer);
+}
+
+void InitSaveBuffer(void* buffer, u32 size) {
+    D_00489EF0 = static_cast<u8*>(buffer);
+    D_00489EF4 = D_00489EF0;
+    D_00489EF8 = D_00489EF0;
+    D_00489F04 = size;
+}
+#else
 void* FUN_003ac678(s32 size) {
     FUN_003cc030(size);
     return FUN_002bc730(D_0051F420, size);
@@ -333,6 +351,8 @@ void FUN_003ac6d8(void* buf, u32 size) {
     D_00489EF8 = (u8*)buf;
     D_00489F04 = size;
 }
+
+#endif
 
 void* FUN_003ac700(void) {
     return D_00489EF0;
