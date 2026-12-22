@@ -2315,9 +2315,18 @@ void FrontendEffect_Clear(FrontendEffect* self) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cffc0);
 #endif
 
+void FrontendEffect_ClearCheckState(FrontendEffect*, FrontendColLine*,
+                                    FrontendCheckState* state) __asm__("func_003D00D0");
+#ifdef NON_MATCHING
+void FrontendEffect_ClearCheckState(FrontendEffect*, FrontendColLine*,
+                                    FrontendCheckState* state) {
+    state->m_nState = 0;
+}
+#else
 void func_003D00D0(void*, void*, u32* out) {
     out[1] = 0;
 }
+#endif
 
 void FrontendEffect_CheckTarget(FrontendEffect* self, FrontendColLine* colLine,
                                 FrontendCheckState* state) __asm__("FUN_003d00d8");
@@ -2374,9 +2383,16 @@ void FrontendEffect_CheckTarget(FrontendEffect* self, FrontendColLine* colLine,
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d00d8);
 #endif
 
+u64 FrontendEffect_ReturnZero() __asm__("func_003D0258");
+#ifdef NON_MATCHING
+u64 FrontendEffect_ReturnZero() {
+    return 0;
+}
+#else
 u64 func_003D0258() {
     return 0;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", func_003D0260);
 
