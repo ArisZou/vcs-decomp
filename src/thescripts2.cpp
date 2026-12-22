@@ -70,6 +70,12 @@ struct CCameraMatrixView {
     CMatrix m_matrix; // 0x00..0x3F
 };
 
+struct RwIm3DVertexStub {
+    f32 x, y, z;
+    f32 u, v;
+    u8 r, g, b, a;
+}; // 0x18 bytes
+
 extern "C" {
     extern s32 D_004819E8;
     extern s16 ms_nCurrentScanCode __asm__("D_00486468");
@@ -162,7 +168,7 @@ extern "C" {
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern CCameraMatrixView TheCameraMatrix __asm__("D_006F44D0");
-    extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
+    extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern u32 D_007404D0[];
     extern s32 D_00740728[];
@@ -469,11 +475,19 @@ extern "C" {
     void FUN_0025eab8(void);
     void FUN_0025ec40(u8* obj);
 #endif
+#ifdef NON_MATCHING
+    void CCranes_ClearHook(CCrane* crane) __asm__("FUN_0025edd0");
+    void CCranes_ActivateCrane(f32 infX, f32 supX, f32 infY, f32 supY, f32 dropX, f32 dropY, f32 dropZ, f32 heading, s32 isCrusher, s32 isMilitary, f32 posX, f32 posY) __asm__("FUN_0025edd8");
+    s32 CCranes_IsThisCarPickedUp(f32 x, f32 y, CVehicle* pVehicle) __asm__("FUN_0025f088");
+    void CCranes_UpdateCranes(void) __asm__("FUN_0025f140");
+    void CCranes_DrawHookLines(void) __asm__("FUN_0025f260");
+#else
     void FUN_0025edd0(u8* crane);
     void FUN_0025edd8(f32 x1, f32 x2, f32 y1, f32 y2, f32 dropX, f32 dropY, f32 dropZ, f32 heading, s32 isCrusher, s32 isMilitary, f32 px, f32 py);
     s32 FUN_0025f088(f32 x, f32 y, s32 status);
     void FUN_0025f140(void);
     void FUN_0025f260(void);
+#endif
     void FUN_0025f570(u8* crane);
     s32 FUN_00260398(u8* crane);
     void FUN_00260610(u8* crane, s32* ptrList);
@@ -3358,7 +3372,7 @@ void CCranes_ResetCranes(void) {
         CCrane* crane = &gScriptCranes[i];
         crane->m_nCraneState = crane->m_nSavedCraneState;
         crane->m_nCraneStatus = crane->m_nSavedCraneStatus;
-        FUN_0025edd0(reinterpret_cast<u8*>(crane));
+        CCranes_ClearHook(crane);
     }
 }
 #else
@@ -3439,7 +3453,7 @@ void CCranes_AddThisOneCrane(CEntity* entity) {
         } else {
             crane->m_bIsTop = 1;
         }
-        FUN_0025edd0(reinterpret_cast<u8*>(crane));
+        CCranes_ClearHook(crane);
         gScriptCraneCount++;
     }
 }
@@ -3447,49 +3461,54 @@ void CCranes_AddThisOneCrane(CEntity* entity) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ec40);
 #endif
 
+#ifdef NON_MATCHING
+void CCranes_ClearHook(CCrane* crane) {
+    crane->m_pHook = NULL;
+}
+#else
 void FUN_0025edd0(u8* crane) {
     *(u32*)(crane + 0x04) = 0;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_0025edd8(f32 x1, f32 x2, f32 y1, f32 y2, f32 dropX, f32 dropY, f32 dropZ, f32 heading, s32 isCrusher, s32 isMilitary, f32 px, f32 py) {
-    if (px <= -10000.0f || py <= -10000.0f) {
-        px = dropX;
-        py = dropY;
+void CCranes_ActivateCrane(f32 infX, f32 supX, f32 infY, f32 supY, f32 dropX, f32 dropY, f32 dropZ, f32 heading, s32 isCrusher, s32 isMilitary, f32 posX, f32 posY) {
+    if (posX <= -10000.0f || posY <= -10000.0f) {
+        posX = dropX;
+        posY = dropY;
     }
     s32 bestIdx = -1;
     f32 bestDist = 99999.9f;
-    for (s32 i = 0; i < D_00487478; i++) {
-        u8* c = D_00741390 + i * 0x8C;
-        u8* obj = *(u8**)c;
-        f32 dx = px - *(f32*)(obj + 0x30);
-        f32 dy = py - *(f32*)(obj + 0x34);
+    for (s32 i = 0; i < gScriptCraneCount; i++) {
+        CCrane* crane = &gScriptCranes[i];
+        f32 dx = posX - crane->m_pCraneEntity->m_matrix.pos.x;
+        f32 dy = posY - crane->m_pCraneEntity->m_matrix.pos.y;
         f32 dist = Sqrt(dx * dx + dy * dy);
         if (dist < bestDist && dist < 100.0f) {
             bestDist = dist;
             bestIdx = i;
         }
     }
-    u8* c = D_00741390 + bestIdx * 0x8C;
-    *(f32*)(c + 0x08) = x1;
-    *(f32*)(c + 0x0C) = x2;
-    *(f32*)(c + 0x10) = y1;
-    *(f32*)(c + 0x14) = y2;
-    *(f32*)(c + 0x18) = dropX;
-    *(f32*)(c + 0x1C) = dropY;
-    *(f32*)(c + 0x20) = dropZ;
-    c[0x74] = 1;
-    *(u32*)(c + 0x6C) = 0;
-    c[0x76] = 0;
-    *(f32*)(c + 0x24) = heading;
-    *(s32*)(c + 0x78) = isCrusher;
-    *(s32*)(c + 0x7C) = isMilitary;
-    *(s32*)(c + 0x80) = (isMilitary != 0 || *(s32*)(c + 0x80) != 0) ? 1 : 0;
-    *(u32*)(c + 0x70) = 0;
-    c[0x75] = 0;
-    f32 midX = (x1 + x2) * 0.5f;
-    f32 midY = (y1 + y2) * 0.5f;
+    CCrane* crane = &gScriptCranes[bestIdx];
+    crane->m_fPickupX1 = infX;
+    crane->m_fPickupX2 = supX;
+    crane->m_fPickupY1 = infY;
+    crane->m_fPickupY2 = supY;
+    crane->m_vecDropoffTarget.x = dropX;
+    crane->m_vecDropoffTarget.y = dropY;
+    crane->m_vecDropoffTarget.z = dropZ;
+    crane->m_nCraneStatus = 1;
+    crane->m_pVehiclePickedUp = NULL;
+    crane->m_nVehiclesCollected = 0;
+    crane->m_fDropoffHeading = heading;
+    crane->m_bIsCrusher = isCrusher;
+    crane->m_bIsMilitaryCrane = isMilitary;
+    crane->m_bWasMilitaryCrane = (isMilitary != 0 || crane->m_bWasMilitaryCrane != 0) ? 1 : 0;
+    crane->m_nTimeForNextCheck = 0;
+    crane->m_nCraneState = 0;
+    f32 midX = (infX + supX) * 0.5f;
+    f32 midY = (infY + supY) * 0.5f;
     f32 midZ;
     if (isCrusher != 0) {
         midZ = -0.951f;
@@ -3498,8 +3517,10 @@ void FUN_0025edd8(f32 x1, f32 x2, f32 y1, f32 y2, f32 dropX, f32 dropY, f32 drop
     } else {
         midZ = CWorld_FindGroundZForCoord(midX, midY);
     }
-    FUN_00260d10(midX, midY, midZ, (u8**)c, (f32*)(c + 0x28), (f32*)(c + 0x30), (f32*)(c + 0x38));
-    FUN_00260d10(dropX, dropY, dropZ, (u8**)c, (f32*)(c + 0x2C), (f32*)(c + 0x34), (f32*)(c + 0x3C));
+    FUN_00260d10(midX, midY, midZ, reinterpret_cast<u8**>(crane),
+                 &crane->m_fPickupAngle, &crane->m_fPickupDistance, &crane->m_fPickupHeight);
+    FUN_00260d10(dropX, dropY, dropZ, reinterpret_cast<u8**>(crane),
+                 &crane->m_fDropoffAngle, &crane->m_fDropoffDistance, &crane->m_fDropoffHeight);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025edd8);
@@ -3508,40 +3529,39 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025edd8);
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025F078);
 
 #ifdef NON_MATCHING
-s32 FUN_0025f088(f32 x, f32 y, s32 status) {
-    s32 res = 0;
-    for (s16 i = 0; i < D_00487478; i++) {
-        u8* c = D_00741390 + i * 0x8C;
-        u8* obj = *(u8**)c;
-        f32 dx = x - *(f32*)(obj + 0x30);
-        f32 dy = y - *(f32*)(obj + 0x34);
-        if (Sqrt(dx * dx + dy * dy) < 100.0f && *(s32*)(c + 0x6C) == status) {
-            if (c[0x75] == 2 || c[0x75] == 4) {
-                res = 1;
+s32 CCranes_IsThisCarPickedUp(f32 x, f32 y, CVehicle* pVehicle) {
+    s32 result = 0;
+    for (s16 i = 0; i < gScriptCraneCount; i++) {
+        CCrane* crane = &gScriptCranes[i];
+        f32 dx = x - crane->m_pCraneEntity->m_matrix.pos.x;
+        f32 dy = y - crane->m_pCraneEntity->m_matrix.pos.y;
+        if (Sqrt(dx * dx + dy * dy) < 100.0f && crane->m_pVehiclePickedUp == pVehicle) {
+            if (crane->m_nCraneState == 2 || crane->m_nCraneState == 4) {
+                result = 1;
             }
         }
     }
-    return res;
+    return result;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025f088);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025f140(void) {
-    f32* cam = (f32*)TheCamera;
-    for (s16 i = 0; i < D_00487478; i++) {
-        u8* c = D_00741390 + i * 0x8C;
-        u8* obj = *(u8**)c;
-        if (*(s32*)(c + 0x84) != 0 || *(s32*)(c + 0x78) != 0) {
-            FUN_0025f570(c);
-        } else {
-            f32 x = *(f32*)(obj + 0x30);
-            f32 y = *(f32*)(obj + 0x34);
-            if (x < cam[12] + 300.0f && x > cam[12] - 300.0f &&
-                y < cam[13] + 300.0f && y > cam[13] - 300.0f) {
-                FUN_0025f570(c);
-            }
+void CCranes_UpdateCranes(void) {
+    for (s16 i = 0; i < gScriptCraneCount; i++) {
+        CCrane* crane = &gScriptCranes[i];
+        bool shouldUpdate = crane->m_bIsTop || crane->m_bIsCrusher;
+        if (!shouldUpdate) {
+            f32 x = crane->m_pCraneEntity->m_matrix.pos.x;
+            f32 y = crane->m_pCraneEntity->m_matrix.pos.y;
+            f32 camX = TheCameraMatrix.m_matrix.pos.x;
+            f32 camY = TheCameraMatrix.m_matrix.pos.y;
+            shouldUpdate = (x < camX + 300.0f && x > camX - 300.0f &&
+                            y < camY + 300.0f && y > camY - 300.0f);
+        }
+        if (shouldUpdate) {
+            FUN_0025f570(reinterpret_cast<u8*>(crane));
         }
     }
 }
@@ -3550,7 +3570,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025f140);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025f260(void) {
+void CCranes_DrawHookLines(void) {
     RwRenderStateSet(6, 1);
     RwRenderStateSet(4, 1);
     RwRenderStateSet(10, 1);
@@ -3558,23 +3578,32 @@ void FUN_0025f260(void) {
     RwRenderStateSet(9, 6);
     RwRenderStateSet(7, 2);
     RwRenderStateSet(1, 0);
-    f32* cam = (f32*)TheCamera;
-    for (s32 i = 0; i < D_00487478; i++) {
-        u8* c = D_00741390 + i * 0x8C;
-        u8* hook = *(u8**)(c + 0x04);
+    for (s32 i = 0; i < gScriptCraneCount; i++) {
+        CCrane* crane = &gScriptCranes[i];
+        CEntity* hook = crane->m_pHook;
         if (hook != NULL) {
-            f32* mat = *(f32**)c;
-            if (mat[12] < cam[12] + 300.0f && mat[12] > cam[12] - 300.0f &&
-                mat[13] < cam[13] + 300.0f && mat[13] > cam[13] - 300.0f) {
-                f32* line = (f32*)TempBufferRenderVertices;
-                line[0] = *(f32*)(hook + 0x30);
-                line[1] = *(f32*)(hook + 0x34);
-                line[2] = *(f32*)(hook + 0x38);
-                *(u32*)(TempBufferRenderVertices + 0x14) = 0xFF000000;
-                *(u32*)(TempBufferRenderVertices + 0x2C) = 0xFF000000;
-                line[6] = mat[0] * 23.832f + mat[8] * 8.437f + mat[12];
-                line[7] = mat[1] * 23.832f + mat[9] * 8.437f + mat[13];
-                line[8] = mat[2] * 23.832f + mat[10] * 8.437f + mat[14];
+            CEntity* entity = crane->m_pCraneEntity;
+            f32 x = entity->m_matrix.pos.x;
+            f32 y = entity->m_matrix.pos.y;
+            f32 camX = TheCameraMatrix.m_matrix.pos.x;
+            f32 camY = TheCameraMatrix.m_matrix.pos.y;
+            if (x < camX + 300.0f && x > camX - 300.0f &&
+                y < camY + 300.0f && y > camY - 300.0f) {
+                RwIm3DVertexStub* line = TempBufferRenderVertices;
+                line[0].x = hook->m_matrix.pos.x;
+                line[0].y = hook->m_matrix.pos.y;
+                line[0].z = hook->m_matrix.pos.z;
+                line[0].r = 0;
+                line[0].g = 0;
+                line[0].b = 0;
+                line[0].a = 0xFF;
+                line[1].r = 0;
+                line[1].g = 0;
+                line[1].b = 0;
+                line[1].a = 0xFF;
+                line[1].x = entity->m_matrix.right.x * 23.832f + entity->m_matrix.at.x * 8.437f + entity->m_matrix.pos.x;
+                line[1].y = entity->m_matrix.right.y * 23.832f + entity->m_matrix.at.y * 8.437f + entity->m_matrix.pos.y;
+                line[1].z = entity->m_matrix.right.z * 23.832f + entity->m_matrix.at.z * 8.437f + entity->m_matrix.pos.z;
                 if (RwIm3DTransform(TempBufferRenderVertices, 2, 0, 0) != 0) {
                     FUN_002fc0f8(0, 1);
                     RwIm3DEnd();
