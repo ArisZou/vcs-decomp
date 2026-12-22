@@ -247,6 +247,25 @@ void FUN_00376c90(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CCamera::DrawBordersForWideScreen(void) {
+    u8 rect[16];
+    u8 col[16];
+    const f32 width = 480.0f;
+    const f32 height = 272.0f;
+    const f32 borderHeight = m_fWideScreenReductionAmount * 1.36f;
+
+    FUN_002bf1d8(0.0f, borderHeight, width, 0.0f, rect);
+    FUN_003287d8(col, 0, 0, 0, 0xFF);
+    FUN_003e0b10(rect, col, 1);
+
+    FUN_002bf1d8(0.0f, height, width, height - borderHeight, rect);
+    FUN_003287d8(col + 4, 0, 0, 0, 0xFF);
+    FUN_003e0b10(rect, col + 4, 1);
+}
+extern "C" {
+#else
 void FUN_00376ca0(u8* cam) {
     u8 rect[16];
     u8 col[16];
@@ -258,6 +277,7 @@ void FUN_00376ca0(u8* cam) {
     FUN_003287d8(col + 4, 0, 0, 0, 0xFF);
     FUN_003e0b10(rect, col + 4, 1);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling nop diff only)
@@ -293,11 +313,21 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376d90);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+void CCamera::FinishCutscene(void) {
+    FUN_0037c5e0(100.0f);
+    m_bCutsceneFinished = 1;
+    m_fPositionAlongSpline = 1.0f;
+}
+extern "C" {
+#else
 void FUN_00376e98(u8* cam) {
     FUN_0037c5e0(100.0f);
     *(s32*)(cam + 0x85C) = 1;
     *(f32*)(cam + 0x938) = 1.0f;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
