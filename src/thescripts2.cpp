@@ -54,6 +54,18 @@ static inline void UpdateCompareFlag(u8* scriptRaw, bool flag) {
     }
 }
 
+struct tCleanupEntity {
+    s32 m_nHandle; // 0x00
+    u8 m_nType;    // 0x04
+    u8 m_pad[3];   // 0x05
+};
+
+// TheCamera begins with CCamera::m_matrix; alias only the matrix so this
+// translation unit's legacy raw TheCamera uses stay untouched.
+struct CCameraMatrixView {
+    CMatrix m_matrix; // 0x00..0x3F
+};
+
 extern "C" {
     extern s32 D_004819E8;
     extern s16 ms_nCurrentScanCode __asm__("D_00486468");
@@ -127,7 +139,7 @@ extern "C" {
     extern u8 D_0050C150[];
     extern s32 D_0050C950;
     extern s32 D_0050C960[];
-    extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
+    extern tCleanupEntity CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern u8 D_0050DEB0[];
     extern u32 D_0050DEF0[];
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
@@ -139,6 +151,7 @@ extern "C" {
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 TheCamera[] __asm__("D_006F44D0");
+    extern CCameraMatrixView TheCameraMatrix __asm__("D_006F44D0");
     extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
     extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern u32 D_007404D0[];
@@ -187,7 +200,7 @@ extern "C" {
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_0024a650(void*);
     s32 FUN_0024a660(void*);
-    void FUN_00253980(void*);
+    void CMissionCleanup_ctor(void*) __asm__("FUN_00253980");
     s32 CRunningScript_CollectParameters(void*, u32*, s16, s32*) __asm__("FUN_00254b90");
     s32 FUN_00255188(u32);
     void FUN_00256180(void*);
@@ -331,12 +344,21 @@ extern "C" {
     void ReadObjectNamesFromScript(void) __asm__("FUN_0025b260");
     void UpdateObjectIndices(void) __asm__("FUN_0025b380");
     void ReadMultiScriptFileOffsetsFromScript(void) __asm__("FUN_0025b420");
-    s32 FUN_0025b5b8(void* a, u32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
-    s32 FUN_0025b668(void* a, s32 b, s32 c, s32 d, s32 e);
-    s32 FUN_0025b6c8(void* a, void* b, f32* c, f32* d, f32* e, f32* f);
+    s32 ThisIsAValidRandomCop(CRunningScript* script, u32 modelIndex, s32 cop, s32 swat, s32 fbi, s32 army, s32 miami) __asm__("FUN_0025b5b8");
+    s32 ThisIsAValidRandomPed(CRunningScript* script, s32 pedType, s32 civ, s32 gang, s32 criminal) __asm__("FUN_0025b668");
+    s32 GetScreenCoordsIfVisible(CRunningScript* script, void* point, f32* screenX, f32* screenXFromRight, f32* screenYFromBottom, f32* screenYFromTop) __asm__("FUN_0025b6c8");
+#ifndef NON_MATCHING
     s32 FUN_0025b8a8(s32* a, s32 b, s8 c);
+#endif
+    s32 IsEntityInCleanupList(tCleanupEntity* entries, s32 handle, u8 type) __asm__("FUN_0025b8a8");
+#ifndef NON_MATCHING
     void FUN_0025b8f0(s32 a, s32 b);
+#endif
+    void ResetMissionData(s32 reset, s32 mask) __asm__("FUN_0025b8f0");
+#ifndef NON_MATCHING
     void FUN_0025ba20(void);
+#endif
+    void ResetMissionDataDefault(void) __asm__("FUN_0025ba20");
     void FUN_0025ba40(void);
     void FUN_0025bb58(void);
     void FUN_0025bba8(void);
@@ -2064,44 +2086,38 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b420);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0025b5b8(void* a, u32 b, s32 c, s32 d, s32 e, s32 f, s32 g) {
-    if (b < 0x77) {
-        if (b > 0x74) {
-            return g != 0 ? 1 : 0;
-        }
-        if (b == 9) {
-            return d != 0 ? 1 : 0;
-        }
-        if (b > 9) {
-            if (b == 10) {
-                return e != 0 ? 1 : 0;
-            }
-            if (b != 11) {
-                return 0;
-            }
-            return f != 0 ? 1 : 0;
-        }
-        if (b != 8) {
-            return 0;
-        }
-    } else if (b != 0x77) {
+s32 ThisIsAValidRandomCop(CRunningScript* script, u32 modelIndex, s32 cop, s32 swat, s32 fbi, s32 army, s32 miami) __asm__("FUN_0025b5b8");
+s32 ThisIsAValidRandomCop(CRunningScript* script, u32 modelIndex, s32 cop, s32 swat, s32 fbi, s32 army, s32 miami) {
+    (void)script;
+    switch (modelIndex) {
+    case 8:
+    case 0x77:
+        return cop != 0;
+    case 9:
+        return swat != 0;
+    case 10:
+        return fbi != 0;
+    case 11:
+        return army != 0;
+    case 0x75:
+    case 0x76:
+        return miami != 0;
+    default:
         return 0;
     }
-    return c != 0 ? 1 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b5b8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0025b668(void* a, s32 b, s32 c, s32 d, s32 e) {
-    switch (b) {
+s32 ThisIsAValidRandomPed(CRunningScript* script, s32 pedType, s32 civ, s32 gang, s32 criminal) __asm__("FUN_0025b668");
+s32 ThisIsAValidRandomPed(CRunningScript* script, s32 pedType, s32 civ, s32 gang, s32 criminal) {
+    (void)script;
+    switch (pedType) {
     case 4:
     case 5:
-        if (c != 0) {
-            return 1;
-        }
-        break;
+        return civ != 0;
     case 7:
     case 8:
     case 9:
@@ -2111,45 +2127,42 @@ s32 FUN_0025b668(void* a, s32 b, s32 c, s32 d, s32 e) {
     case 13:
     case 14:
     case 15:
-        if (d != 0) {
-            return 1;
-        }
-        break;
+        return gang != 0;
     case 18:
     case 20:
-        if (e != 0) {
-            return 1;
-        }
-        break;
+        return criminal != 0;
+    default:
+        return 0;
     }
-    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b668);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0025b6c8(void* a, void* b, f32* c, f32* d, f32* e, f32* f) {
+s32 GetScreenCoordsIfVisible(CRunningScript* script, void* point, f32* screenX, f32* screenXFromRight, f32* screenYFromBottom, f32* screenYFromTop) __asm__("FUN_0025b6c8");
+s32 GetScreenCoordsIfVisible(CRunningScript* script, void* point, f32* screenX, f32* screenXFromRight, f32* screenYFromBottom, f32* screenYFromTop) {
+    (void)script;
     f32 pos2d[2];
     f32 w, h;
     u8 colBuf[64];
     u8 tmp[8];
     f32 ray[6];
-    *c = 0.0f;
-    *d = 0.0f;
-    *e = 0.0f;
-    *f = 0.0f;
-    if (CSprite_CalcScreenCoors(b, pos2d, &w, &h, 0) != 0) {
+    *screenX = 0.0f;
+    *screenXFromRight = 0.0f;
+    *screenYFromBottom = 0.0f;
+    *screenYFromTop = 0.0f;
+    if (CSprite_CalcScreenCoors(point, pos2d, &w, &h, 0) != 0) {
         if (pos2d[0] > 6.3999996f && pos2d[0] < 633.6f && pos2d[1] > 4.48f && pos2d[1] < 443.52002f) {
-            *c = pos2d[0];
-            *d = 640.0f - pos2d[0];
-            *e = 448.0f - pos2d[1];
-            *f = pos2d[1];
-            f32* cam = (f32*)TheCamera;
-            ray[0] = cam[12] + cam[4] + cam[4];
-            ray[1] = cam[13] + cam[5] + cam[5];
-            ray[2] = cam[14] + cam[6] + cam[6];
-            if (CWorld_ProcessLineOfSight(ray, b, colBuf, tmp, 1, 1, 1, 1) != 1) {
+            *screenX = pos2d[0];
+            *screenXFromRight = 640.0f - pos2d[0];
+            *screenYFromBottom = 448.0f - pos2d[1];
+            *screenYFromTop = pos2d[1];
+            const CMatrix& camMatrix = TheCameraMatrix.m_matrix;
+            ray[0] = camMatrix.pos.x + camMatrix.up.x + camMatrix.up.x;
+            ray[1] = camMatrix.pos.y + camMatrix.up.y + camMatrix.up.y;
+            ray[2] = camMatrix.pos.z + camMatrix.up.z + camMatrix.up.z;
+            if (CWorld_ProcessLineOfSight(ray, point, colBuf, tmp, 1, 1, 1, 1) != 1) {
                 return 1;
             }
         }
@@ -2162,6 +2175,17 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b6c8);
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025B8A0);
 
+#ifdef NON_MATCHING
+s32 IsEntityInCleanupList(tCleanupEntity* entries, s32 handle, u8 type) __asm__("FUN_0025b8a8");
+s32 IsEntityInCleanupList(tCleanupEntity* entries, s32 handle, u8 type) {
+    for (u16 i = 0; i < 50; i++) {
+        if (entries[i].m_nType == type && entries[i].m_nHandle == handle) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 s32 FUN_0025b8a8(s32* a, s32 b, s8 c) {
     for (u16 i = 0; i < 0x32; i++) {
         if ((u8)a[1] == (u8)c && *a == b) {
@@ -2171,16 +2195,18 @@ s32 FUN_0025b8a8(s32* a, s32 b, s8 c) {
     }
     return 0;
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025B8E8);
 
 #ifdef NON_MATCHING
-void FUN_0025b8f0(s32 a, s32 b) {
-    if (b == 0xFFFF && a != 0) {
+void ResetMissionData(s32 reset, s32 mask) __asm__("FUN_0025b8f0");
+void ResetMissionData(s32 reset, s32 mask) {
+    if (mask == 0xFFFF && reset != 0) {
         D_0050C960[0] = 0;
         D_0050C960[2] = 0;
         D_0050C960[1] = 0;
-        FUN_00253980(CTheScripts_MissionCleanUp);
+        CMissionCleanup_ctor(CTheScripts_MissionCleanUp);
         for (s32 i = 0; i < 16; i++) {
             CSprite2d_ctor(D_0050DEB0 + i * 4);
         }
@@ -2191,10 +2217,17 @@ void FUN_0025b8f0(s32 a, s32 b) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b8f0);
 #endif
 
+#ifdef NON_MATCHING
+void ResetMissionDataDefault(void) __asm__("FUN_0025ba20");
+void ResetMissionDataDefault(void) {
+    ResetMissionData(1, 0xFFFF);
+}
+#else
 void FUN_0025ba20(void) {
     FUN_0025b8f0(1, 0xFFFF);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 void FUN_0025ba40(void) {
