@@ -6919,6 +6919,16 @@ s32 FUN_0041d508(u8* script) {
 #endif
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharAttackTargetPed(u8* script) __asm__("FUN_0041d588");
+s32 ScriptCmd_SetCharAttackTargetPed(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CPed* targetPed = reinterpret_cast<CPed*>(GetPed(PARAM_I(1)));
+    FUN_001fa430(ped, targetPed);
+    return 0;
+}
+#else
 s32 FUN_0041d588(u8* script) {
     CollectParameters(script, 2);
     u8* ped1 = GetPed(PARAM_I(0));
@@ -6926,7 +6936,18 @@ s32 FUN_0041d588(u8* script) {
     FUN_001fa430(ped1, ped2);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharAttackTargetVehicle(u8* script) __asm__("FUN_0041d600");
+s32 ScriptCmd_SetCharAttackTargetVehicle(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    CEntity* vehicle = reinterpret_cast<CEntity*>(GetVehicle(PARAM_I(1)));
+    FUN_001fa430(ped, vehicle);
+    return 0;
+}
+#else
 s32 FUN_0041d600(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -6934,7 +6955,30 @@ s32 FUN_0041d600(u8* script) {
     FUN_001fa430(ped, veh);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_ChangeCharColourSet(u8* script) __asm__("FUN_0041d670");
+s32 ScriptCmd_ChangeCharColourSet(u8* script) {
+    CollectParameters(script, 2);
+    s32 set = PARAM_I(1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s16 modelIndex = ped->m_nModelIndex;
+    CPedModelInfoScriptView* modelInfo = NULL;
+    if (modelIndex < ms_numModelInfos) {
+        CPedModelInfoScriptView** modelInfoPtrs = reinterpret_cast<CPedModelInfoScriptView**>(ms_modelInfoPtrs);
+        modelInfo = modelInfoPtrs[modelIndex];
+    }
+    if (static_cast<s32>(modelInfo->m_nVariationCount1) <= set) {
+        char buffer[256];
+        FormatString(buffer, D_004C7C60, modelInfo->m_nVariationCount1, set);
+    }
+    FUN_00329458(modelInfo, set, ped->m_aPedColors);
+    ped->m_sub8EC.m_nVariation1 = static_cast<s8>(set);
+    ped->m_sub8EC.m_nVariation2 = -1;
+    return 0;
+}
+#else
 s32 FUN_0041d670(u8* script) {
     CollectParameters(script, 2);
     s32 set = PARAM_I(1);
@@ -6950,7 +6994,30 @@ s32 FUN_0041d670(u8* script) {
     *(s8*)(ped + 0x8F1) = -1;
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_ChangeCharScriptColourSet(u8* script) __asm__("FUN_0041d740");
+s32 ScriptCmd_ChangeCharScriptColourSet(u8* script) {
+    CollectParameters(script, 2);
+    s32 set = PARAM_I(1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s16 modelIndex = ped->m_nModelIndex;
+    CPedModelInfoScriptView* modelInfo = NULL;
+    if (modelIndex < ms_numModelInfos) {
+        CPedModelInfoScriptView** modelInfoPtrs = reinterpret_cast<CPedModelInfoScriptView**>(ms_modelInfoPtrs);
+        modelInfo = modelInfoPtrs[modelIndex];
+    }
+    if (static_cast<s32>(modelInfo->m_nVariationCount2) <= set) {
+        char buffer[256];
+        FormatString(buffer, D_004C7CA0, modelInfo->m_nVariationCount2, set);
+    }
+    FUN_00329540(modelInfo, set, ped->m_aPedColors);
+    ped->m_sub8EC.m_nVariation2 = static_cast<s8>(set);
+    ped->m_sub8EC.m_nVariation1 = -1;
+    return 0;
+}
+#else
 s32 FUN_0041d740(u8* script) {
     CollectParameters(script, 2);
     s32 set = PARAM_I(1);
@@ -6966,6 +7033,7 @@ s32 FUN_0041d740(u8* script) {
     *(s8*)(ped + 0x8F0) = -1;
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CommandGetCharVariation1(u8* script) __asm__("FUN_0041d810");
@@ -6993,6 +7061,22 @@ s32 CommandGetCharVariation2(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d888);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_GetCharColourCount(u8* script) __asm__("FUN_0041d900");
+s32 ScriptCmd_GetCharColourCount(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s16 modelIndex = ped->m_nModelIndex;
+    CPedModelInfoScriptView* modelInfo = NULL;
+    if (modelIndex < ms_numModelInfos) {
+        CPedModelInfoScriptView** modelInfoPtrs = reinterpret_cast<CPedModelInfoScriptView**>(ms_modelInfoPtrs);
+        modelInfo = modelInfoPtrs[modelIndex];
+    }
+    PARAM_U(0) = modelInfo->m_nVariationCount1;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
 s32 FUN_0041d900(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -7002,7 +7086,24 @@ s32 FUN_0041d900(u8* script) {
     StoreParameters(script, 1);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_GetCharScriptColourCount(u8* script) __asm__("FUN_0041d998");
+s32 ScriptCmd_GetCharScriptColourCount(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    s16 modelIndex = ped->m_nModelIndex;
+    CPedModelInfoScriptView* modelInfo = NULL;
+    if (modelIndex < ms_numModelInfos) {
+        CPedModelInfoScriptView** modelInfoPtrs = reinterpret_cast<CPedModelInfoScriptView**>(ms_modelInfoPtrs);
+        modelInfo = modelInfoPtrs[modelIndex];
+    }
+    PARAM_U(0) = modelInfo->m_nVariationCount2;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
 s32 FUN_0041d998(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -7012,6 +7113,7 @@ s32 FUN_0041d998(u8* script) {
     StoreParameters(script, 1);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CommandSetCharFlag9(u8* script) __asm__("FUN_0041da30");
