@@ -127,6 +127,7 @@ extern "C" {
     extern const char D_004AC6A8[];
     extern const char D_004AC788[];
     extern char D_004AC770[];
+    extern u8 D_004AC7F8[];
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 MusicManager[] __asm__("D_004E41E0");
     extern u8 D_00520F90[];
@@ -972,13 +973,16 @@ extern "C" {
     void FUN_0021efb8(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021f348(u64 _a0 = 0, u64 _a1 = 0);
 #endif
-    void FUN_0021f7d8(u64 _a0 = 0, u64 _a1 = 0);
+    void DrawTaskFrontendMenu(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021f7d8");
     void FUN_0021f900(u64 _a0 = 0, u64 _a1 = 0);
-    u8 FUN_0021f950(u64 param_1 = 0, u64 param_2 = 0);
+    u32 AppEventHandler(u32 event = 0, void* param = 0) __asm__("FUN_0021f950");
     void FUN_0021fa20(u64 _a0 = 0, u64 _a1 = 0);
-    u64 FUN_0021fa38(s32 param_1 = 0, u32 param_2 = 0, u32 param_3 = 0, s64 param_4 = 0);
+    void ResetTaskRenderFlags(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021fa20");
+    u64 ZlibInflate(u8* dst = 0, void* src = 0, u32 size = 0, s32* outSize = 0) __asm__("FUN_0021fa38");
     void FUN_0021fae8(s64 param_1 = 0, s64 param_2 = 0);
+    void InitSplashSpriteCallback(s64 enabled = 0, s64 eventId = 0) __asm__("FUN_0021fae8");
     void FUN_0021fb18(u64 _a0 = 0, u64 _a1 = 0);
+    void InitSplashSprite(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021fb18");
     void FUN_0021fb38(u64 param_1 = 0, s32 param_2 = 0);
     void FUN_002200c0(u64 param_1 = 0, u64 param_2 = 0);
     void FUN_002201a0(s32 param_1 = 0, s32 param_2 = 0);
@@ -5765,7 +5769,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
         FUN_002d7870(D_0051E490);
         FUN_0018f4a0(D_0051E490, &D_004FF858, 2);
       }
-      FUN_0021f7d8();
+      DrawTaskFrontendMenu();
       RenderTaskFadeOverlay();
       if (D_00486DDC == 0 && D_0048A650 == 1) {
         EndTaskFrame(1);
@@ -6128,42 +6132,38 @@ skip_scope_mask:
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021f348);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021f7d8(u64 _a0, u64 _a1)
+void DrawTaskFrontendMenu(u64 unused0, u64 unused1)
 {
-  u64 uVar1;
-  s64 lVar2;
-  u64 uVar3;
-  u32 uVar4;
-  u32 uVar5;
-  f32 fVar6;
-  u8 auStack_30 [16];
-  u8 auStack_20 [16];
-  
-  uVar1 = CMenuManager_GetInstance();
-  lVar2 = CMenuManager_GetIsMenuActive(uVar1);
-  if (lVar2 != 0) {
-    uVar1 = CMenuManager_GetInstance();
-    FUN_003b53f8(uVar1);
-    if (gpMenuPrefs == 0) {
-      MenuPrefs_Initialise();
-    }
-    uVar3 = FUN_002af108(gpMenuPrefs);
-    if ((s64)uVar3 < 0) {
-      fVar6 = (f32)(s32)(uVar3 & 0xffffffff);
-    }
-    else {
-      fVar6 = (f32)(s32)uVar3;
-    }
-    uVar4 = 0x7f - (s32)((fVar6 - 140.0f) * 0.43243244f);
-    uVar5 = 0;
-    if ((-1 < (s32)uVar4) && (uVar5 = 0xff, (s32)uVar4 < 0x100)) {
-      uVar5 = uVar4;
-    }
-    SetRGBA(auStack_30,0,0,0,uVar5 & 0xff);
-    CRect_Init(0,0,480.0f,272.0f,auStack_20);
-    CSprite2d_DrawRect(auStack_20,auStack_30,1);
+  (void)unused0;
+  (void)unused1;
+
+  CMenuManager* menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+  if (CMenuManager_GetIsMenuActive(menu) == 0) {
+    return;
   }
-  return;
+
+  menu = reinterpret_cast<CMenuManager*>(CMenuManager_GetInstance());
+  FUN_003b53f8(menu);
+  if (gpMenuPrefs == 0) {
+    MenuPrefs_Initialise();
+  }
+
+  u32 fadeLevel = (u32)FUN_002af108(gpMenuPrefs);
+  f32 fadeValue = (f32)fadeLevel;
+  u32 rawAlpha = (u32)(0x7f - (s32)((fadeValue - 140.0f) * 0.43243244f));
+  u32 alpha = 0;
+  if ((s32)rawAlpha >= 0) {
+    alpha = 0xff;
+    if ((s32)rawAlpha < 0x100) {
+      alpha = rawAlpha;
+    }
+  }
+
+  CRGBA color;
+  SetRGBA(&color, 0, 0, 0, alpha & 0xff);
+  CRect rect;
+  CRect_Init(0.0f, 0.0f, 480.0f, 272.0f, &rect);
+  CSprite2d_DrawRect(&rect, &color, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021f7d8);
@@ -6184,82 +6184,106 @@ void FUN_0021f900(u64 _a0, u64 _a1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021f900);
 #endif
 #ifdef NON_MATCHING
-u8 FUN_0021f950(u64 param_1, u64 param_2)
+enum TaskAppEvent {
+  TASK_EVENT_CAMERA_SIZE = 0,
+  TASK_EVENT_RENDER_MODE_CHECK = 7,
+  TASK_EVENT_INIT_RENDER_MODE = 0x11,
+  TASK_EVENT_STOP_RENDER_MODE = 0x12,
+  TASK_EVENT_IDLE = 0x14,
+  TASK_EVENT_FRONTEND_IDLE = 0x15,
+};
+
+u32 AppEventHandler(u32 event, void* param)
 {
-  u8 uVar1;
-  s64 lVar2;
-  u32 uVar3;
-  
-  switch(param_1) {
-  case 0:
-    uVar3 = Tan(CDraw_ms_fFOV * 0.008726647f);
-    FUN_001ab9e0(uVar3,1.7777778f,D_0051E490,param_2);
-  case 0x12:
-  case 0x15:
-    uVar1 = 1;
-    break;
-  default:
-    uVar1 = 2;
-    break;
-  case 7:
-    lVar2 = IsTaskRenderModeAvailable();
-    uVar1 = lVar2 != 0;
-    break;
-  case 0x11:
-    lVar2 = InitTaskRenderMode(param_2);
-    uVar1 = lVar2 != 0;
-    break;
-  case 0x14:
-    FUN_003b99d0();
-    lVar2 = FUN_002d7aa0();
-    uVar1 = lVar2 != 0;
+  switch (event) {
+  case TASK_EVENT_CAMERA_SIZE: {
+    f32 halfFovTan = Tan(CDraw_ms_fFOV * 0.008726647f);
+    FUN_001ab9e0(halfFovTan, 1.7777778f, D_0051E490, (u64)param);
+    return 1;
   }
-  return uVar1;
+  case TASK_EVENT_RENDER_MODE_CHECK:
+    return IsTaskRenderModeAvailable() != 0;
+  case TASK_EVENT_INIT_RENDER_MODE:
+    return InitTaskRenderMode((u64)param) != 0;
+  case TASK_EVENT_IDLE:
+    FUN_003b99d0();
+    return FUN_002d7aa0() != 0;
+  case TASK_EVENT_STOP_RENDER_MODE:
+  case TASK_EVENT_FRONTEND_IDLE:
+    return 1;
+  default:
+    return 2;
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021f950);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021FA18);
 #endif
+#ifdef NON_MATCHING
+void ResetTaskRenderFlags(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+  D_00486E20 = 0;
+  D_00486DE4 = 0;
+}
+#else
 void FUN_0021fa20(u64 _a0, u64 _a1)
 {
   D_00486E20 = 0;
   D_00486DE4 = 0;
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 FUN_0021fa38(s32 param_1, u32 param_2, u32 param_3, s64 param_4)
+struct TaskInflateStream {
+  void* nextIn;       // 0x00
+  u32 availIn;        // 0x04
+  u32 pad08[2];       // 0x08..0x0F
+  u8* nextOut;        // 0x10
+  u32 availOut;       // 0x14
+  u32 pad18[4];       // 0x18..0x27
+  u32 reserved28;     // 0x28
+  u32 reserved2C;     // 0x2C
+  u32 reserved30;     // 0x30
+  u32 pad34[5];       // 0x34..0x47
+};
+
+u64 ZlibInflate(u8* dst, void* src, u32 size, s32* outSize)
 {
-  u64 uVar1;
-  u32 uStack_80;
-  u32 uStack_7c;
-  s32 iStack_70;
-  u32 uStack_6c;
-  u32 uStack_58;
-  u32 uStack_54;
-  u32 uStack_50;
-  
-  if (param_4 != 0) {
-    *(s32 *)param_4 = 0;
+  if (outSize != NULL) {
+    *outSize = 0;
   }
-  uStack_58 = 0;
-  uStack_54 = 0;
-  uStack_50 = 0;
-  FUN_00263798(&uStack_80,0x4ac7f8,0x48);
-  uStack_7c = 0x1000000;
-  uStack_80 = param_2;
-  iStack_70 = param_1;
-  uStack_6c = param_3;
-  uVar1 = FUN_00263948(&uStack_80,4);
-  FUN_00265208(&uStack_80);
-  if (param_4 != 0) {
-    *(s32 *)param_4 = iStack_70 - param_1;
+
+  TaskInflateStream stream;
+  stream.reserved28 = 0;
+  stream.reserved2C = 0;
+  stream.reserved30 = 0;
+  FUN_00263798(&stream, D_004AC7F8, 0x48);
+  stream.availIn = 0x1000000;
+  stream.nextIn = src;
+  stream.nextOut = dst;
+  stream.availOut = size;
+
+  u64 result = FUN_00263948(&stream, 4);
+  FUN_00265208(&stream);
+  if (outSize != NULL) {
+    *outSize = (s32)(stream.nextOut - dst);
   }
-  return uVar1;
+  return result;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021fa38);
 #endif
+#ifdef NON_MATCHING
+void InitSplashSpriteCallback(s64 enabled, s64 eventId)
+{
+  if (eventId == 0xffff && enabled != 0) {
+    CSprite2d_ctor(&D_004FF868);
+  }
+}
+#else
 void FUN_0021fae8(s64 param_1, s64 param_2)
 {
   if ((param_2 == 0xffff) && (param_1 != 0)) {
@@ -6267,11 +6291,21 @@ void FUN_0021fae8(s64 param_1, s64 param_2)
   }
   return;
 }
+#endif
+#ifdef NON_MATCHING
+void InitSplashSprite(u64 unused0, u64 unused1)
+{
+  (void)unused0;
+  (void)unused1;
+  InitSplashSpriteCallback(1, 0xffff);
+}
+#else
 void FUN_0021fb18(u64 _a0, u64 _a1)
 {
   FUN_0021fae8(1,0xffff);
   return;
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_0021fb38(u64 param_1, s32 param_2)
