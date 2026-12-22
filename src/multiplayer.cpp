@@ -4399,9 +4399,19 @@ void MultiplayerNoOp_003289d0(void) {}
 #else
 void FUN_003289d0(void) {}
 #endif
+#ifdef NON_MATCHING
+void MultiplayerNoOp_003289d8(void) __asm__("FUN_003289d8");
+void MultiplayerNoOp_003289d8(void) {}
+#else
 void FUN_003289d8(void) {}
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_003289E0);
+#ifdef NON_MATCHING
+void MultiplayerNoOp_003289f0(void) __asm__("FUN_003289f0");
+void MultiplayerNoOp_003289f0(void) {}
+#else
 void FUN_003289f0(void) {}
+#endif
 #ifdef NON_MATCHING
 void CopyIm3DVertexPos(Im3DVertex* vertex) __asm__("FUN_003289f8");
 void CopyIm3DVertexPos(Im3DVertex* vertex) {
@@ -4414,7 +4424,12 @@ void CopyIm3DVertexPos(Im3DVertex* vertex) {
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003289f8);
 #endif
+#ifdef NON_MATCHING
+void MultiplayerNoOp_00328a20(void) __asm__("FUN_00328a20");
+void MultiplayerNoOp_00328a20(void) {}
+#else
 void FUN_00328a20(void) {}
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328A28);
 
 #ifdef NON_MATCHING
