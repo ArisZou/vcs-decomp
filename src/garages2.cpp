@@ -117,6 +117,7 @@ extern "C" {
     void CPed_Say(void*, s32) __asm__("FUN_00174a90");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00178750(s32);
+    void RemoveRwObjectAnims(void*) __asm__("FUN_00178750");
     s32 RpAnimBlendClumpGetAssociation(s32, s32) __asm__("FUN_001787e8");
     void FUN_0017a2b0(void*, s32, s32, s32, s32, s32, void*, void*);
     void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
@@ -163,6 +164,7 @@ extern "C" {
     void CPed_RemoveWeaponModel(void*, s32) __asm__("FUN_001ffc90");
     s32 CPed_GiveWeapon(void*, s32, s32, s32) __asm__("FUN_001ffe90");
     void FUN_00200168(void*, s32);
+    void CPed_SetWeaponSlot(void*, s32) __asm__("FUN_00200168");
     void FUN_00200268(void*, s32, s32);
     void FUN_00200358(void*, s32, s32);
     void FUN_00200440(void*);
@@ -236,7 +238,7 @@ extern "C" {
     void CRect_Ctor(void*) __asm__("FUN_002bf1a8");
     void CRect_Init(f32, f32, f32, f32, void*) __asm__("FUN_002bf1d8");
     void FUN_002c0ec0(void*);
-    s32 FUN_002cea98(void*);
+    bool CWeapon_IsType2Handed(CWeapon*) __asm__("FUN_002cea98");
     void* FUN_002d85c8(void*, s32, s32);
     void FUN_002f13d0(void);
     void CTimer_Update(void) __asm__("FUN_002f4960");
@@ -317,7 +319,7 @@ extern "C" {
     void FUN_003e8930(void*, void*, u8);
     void FUN_003e8ab8(void*, void*);
     void FUN_003e8f50(void*);
-    s32 FUN_003e9520(void*, void*);
+    s32 IsVehicleDriver(void*, void*) __asm__("FUN_003e9520");
     s32 FUN_003ea160(void*);
     void CVehicle_SetDriver(void*, void*) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
@@ -333,7 +335,7 @@ extern "C" {
     s32 CText_Construct(void*) __asm__("FUN_003fb340");
     void* FUN_003fe718(void);
     void FUN_003ffee8(void*, void*, s32, s32);
-    u8* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
+    CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     void* FUN_00408f90(void*, s32);
     void FUN_0040f280(s32, s32);
@@ -3305,28 +3307,28 @@ s32 GiveWeaponToChar(u8* script) __asm__("FUN_004142c8");
 s32 GiveWeaponToChar(u8* script) {
     CollectParameters(script, 3);
     CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
-    s32 slot = CPed_GiveWeapon(ped, PARAM_I(1), PARAM_I(2), 1);
-    FUN_00200168(ped, slot);
+    s32 slot = ped->CPed_GiveWeapon(PARAM_I(1), PARAM_I(2), 1);
+    CPed_SetWeaponSlot(ped, slot);
     bool inVehicle = false;
-    if (IsPedInVehicle(ped) != 0) {
+    if (ped->IsPedInVehicle() != 0) {
         inVehicle = (ped->m_pMyVehicle != NULL);
     }
     if ((ped->m_nPedFlags2 & 0x100000000ULL) == 0) {
-        if (IsPedInVehicle(ped) != 0 && ped->m_pMyVehicle != NULL &&
-            FUN_003e9520(ped->m_pMyVehicle, ped) != 0) {
+        if (ped->IsPedInVehicle() != 0 && ped->m_pMyVehicle != NULL &&
+            IsVehicleDriver(ped->m_pMyVehicle, ped) != 0) {
             CWeapon& activeWeapon = ped->m_Weapons[ped->m_nActiveWeaponSlot];
-            u8* info = GetWeaponInfoForType(activeWeapon.m_eWeaponType);
-            CPed_RemoveWeaponModel(ped, *(s32*)(info + 0x60));
-        } else if (!inVehicle && IsPedPlayer(ped) == 0) {
+            CWeaponInfo* info = GetWeaponInfoForType(activeWeapon.m_eWeaponType);
+            ped->RemoveWeaponModel(info->m_nModelId);
+        } else if (!inVehicle && ped->IsPedPlayer() == 0) {
             CWeapon& activeWeapon = ped->m_Weapons[ped->m_nActiveWeaponSlot];
             GetWeaponInfoForType(activeWeapon.m_eWeaponType);
-            s32 hasModel = FUN_002cea98(&activeWeapon);
-            CPed_SetVehicleAnim(ped, 0);
-            FUN_001eff60(ped);
-            FUN_00178750(reinterpret_cast<s32>(ped->m_pRwObject));
-            s32 animGroup = (hasModel == 0) ? 0 : 0x21;
+            bool twoHanded = CWeapon_IsType2Handed(&activeWeapon);
+            ped->SetVehicleAnim(NULL);
+            ped->RestartNonPartialAnims();
+            RemoveRwObjectAnims(ped->m_pRwObject);
+            s32 animGroup = twoHanded ? 0x21 : 0;
             ped->m_animGroup = animGroup;
-            CPed_AddAnimation(ped, reinterpret_cast<s32>(ped->m_pRwObject), animGroup, 6);
+            ped->AddAnimation(ped->m_pRwObject, animGroup, 6);
         }
     }
     return 0;
@@ -4700,6 +4702,15 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417bc0);
 #endif
 
+#ifdef NON_MATCHING
+s32 SetCharAvoidanceUpdateEnabled(u8* script) __asm__("FUN_00417c68");
+s32 SetCharAvoidanceUpdateEnabled(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bAvoidanceUpdateEnabled = (PARAM_I(1) != 0);
+    return 0;
+}
+#else
 s32 FUN_00417c68(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -4710,7 +4721,17 @@ s32 FUN_00417c68(u8* script) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 SetCharPathAvoidanceEnabled(u8* script) __asm__("FUN_00417cf0");
+s32 SetCharPathAvoidanceEnabled(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bPathAvoidanceEnabled = (PARAM_I(1) != 0);
+    return 0;
+}
+#else
 s32 FUN_00417cf0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -4721,6 +4742,7 @@ s32 FUN_00417cf0(u8* script) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 SetCharAvoidance(u8* script) __asm__("FUN_00417d78");
@@ -4745,6 +4767,15 @@ s32 SetCharAvoidance(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417d78);
 #endif
 
+#ifdef NON_MATCHING
+s32 SetCharAvoidanceVisionEnabled(u8* script) __asm__("FUN_00417ea0");
+s32 SetCharAvoidanceVisionEnabled(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bAvoidanceVisionEnabled = (PARAM_I(1) != 0);
+    return 0;
+}
+#else
 s32 FUN_00417ea0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -4755,6 +4786,7 @@ s32 FUN_00417ea0(u8* script) {
     }
     return 0;
 }
+#endif
 
 s32 FUN_00417f28(u8* script) {
     CollectParameters(script, 2);
@@ -4825,6 +4857,15 @@ s32 Script_GetCharInCarPassengerSeat(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004180c8);
 #endif
 
+#ifdef NON_MATCHING
+s32 ScriptCmd_SetCharIsChrisCriminal(u8* script) __asm__("FUN_00418180");
+s32 ScriptCmd_SetCharIsChrisCriminal(u8* script) {
+    CollectParameters(script, 2);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    ped->bChrisCriminal = (PARAM_I(1) != 0);
+    return 0;
+}
+#else
 s32 FUN_00418180(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
@@ -4835,6 +4876,7 @@ s32 FUN_00418180(u8* script) {
     }
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
@@ -4953,6 +4995,22 @@ s32 ProcessCommandAttachCharToCar(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004187b8);
 #endif
 
+#ifdef NON_MATCHING
+s32 ProcessCommandDetachCharFromCar(u8* script) __asm__("FUN_00418860");
+s32 ProcessCommandDetachCharFromCar(u8* script) {
+    CollectParameters(script, 1);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    if (ped != NULL && ped->m_attachedTo != NULL) {
+        ped->DettachPedFromEntity();
+        ped->bIsAimingGun = 0;
+        if (ped->IsPedPlayer() != 0) {
+            ped->m_fMaxVerticalCamAngle = 0.0f;
+            ped->m_fMinVerticalCamAngle = 0.0f;
+        }
+    }
+    return 0;
+}
+#else
 s32 FUN_00418860(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
@@ -4966,6 +5024,7 @@ s32 FUN_00418860(u8* script) {
     }
     return 0;
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING

@@ -1163,6 +1163,7 @@ public:
     void RemoveFromVehicle() __asm__("FUN_001ee730");
     void DestroyPed(s32 in_chrg) __asm__("FUN_001ee918");
     s32 IsPedInVehicle() __asm__("FUN_00219d50");
+    s32 IsInVehicle() { return IsPedInVehicle(); }
     void SetInVehicle(s32 inVehicle) __asm__("FUN_00219cb8");
     void QuitEnteringCar() __asm__("FUN_003021c0");
     s32 IsPedPlayer() __asm__("FUN_0020c310");
