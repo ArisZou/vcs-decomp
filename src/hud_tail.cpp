@@ -6,6 +6,7 @@
 #include "CHud.h"
 #include "FrontendXtra.h"
 #include "CRGBA.h"
+#include "waypoints.h"
 
 struct DpParts {
     u32 cls;
@@ -332,7 +333,7 @@ s32   StrCmp(void*, void*) __asm__("FUN_0045d41c");
 void* FUN_002bd208(s32);
 void  ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 s32   FUN_0043f308(void*);
-s32   FUN_0043f3f0(void*);
+s32   LuaDrawBlip(void* luaState) __asm__("FUN_0043f3f0");
 void  FrontendCustomWidget_OnDeactivate(FrontendCustomWidget* self) __asm__("FUN_0043fcb8");
 FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) __asm__("FUN_0043f988");
 void FrontendCustomWidget_Dtor(FrontendCustomWidget* self, s32 flags) __asm__("FUN_0043fb88");
@@ -369,10 +370,10 @@ void  StlPoolFree(void*) __asm__("FUN_0046fcf0");
 void  FreeMemory(void*) __asm__("FUN_002bd1a8");
 s32   FUN_002af330(void*);
 void  FUN_0031ca18(void*, s32, s32);
-s32 FUN_0043f330(void*);
-s32 FUN_0043f358(void*);
-s32 FUN_0043f380(void*);
-s32 FUN_0043f3a8(void*);
+s32 LuaSetBlipVisibleForPlayerState(void* luaState) __asm__("FUN_0043f330");
+s32 LuaSetRadarBlipColour(void* luaState) __asm__("FUN_0043f358");
+s32 LuaSetRadarToTeamColour(void* luaState) __asm__("FUN_0043f380");
+s32 LuaRemoveBlip(void* luaState) __asm__("FUN_0043f3a8");
 void FUN_00440ac8(s32, s32);
 void FrontendCustomWidget_HandleBack(FrontendCustomWidget* self, s32 bForce) __asm__("FUN_00440af8");
 void FUN_00440dd0(u8*);
@@ -503,7 +504,7 @@ extern const char D_004C98F0[];
 extern const char D_004C98F8[];
 extern u8 D_0048AFD0[];
 extern u8 D_0048AFE0[];
-extern void* gRadar __asm__("D_0048F548");
+extern CRadar* gRadar __asm__("D_0048F548");
 extern s32 D_0048A9C8;
 extern s32 D_00718910[0x150];
 extern CPickup CPickups_aPickUps[336] __asm__("D_004EA740");
@@ -554,7 +555,7 @@ struct BlipEntry {
 };
 
 static inline BlipEntry* GetBlipEntry(s32 index) {
-    return (BlipEntry*)((u8*)gRadar + 0x2A0) + index;
+    return reinterpret_cast<BlipEntry*>(&gRadar->m_RadarTrace[index].m_nFlags);
 }
 
 #ifdef NON_MATCHING
@@ -769,35 +770,74 @@ s32 LuaCheckHudObjectType1(void* luaState) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f308);
 #endif
 
-s32 FUN_0043f330(void* param_1) {
+#ifdef NON_MATCHING
+s32 LuaSetBlipVisibleForPlayerState(void* luaState) {
+    FUN_0019a088(luaState, 1, D_004C8D18);
+    return 0;
+}
+#else
+extern "C" s32 FUN_0043f330(void* param_1) {
     FUN_0019a088(param_1, 1, D_004C8D18);
     return 0;
 }
+#endif
 
-s32 FUN_0043f358(void* param_1) {
+#ifdef NON_MATCHING
+s32 LuaSetRadarBlipColour(void* luaState) {
+    FUN_0019a088(luaState, 1, D_004C8D18);
+    return 0;
+}
+#else
+extern "C" s32 FUN_0043f358(void* param_1) {
     FUN_0019a088(param_1, 1, D_004C8D18);
     return 0;
 }
+#endif
 
-s32 FUN_0043f380(void* param_1) {
+#ifdef NON_MATCHING
+s32 LuaSetRadarToTeamColour(void* luaState) {
+    FUN_0019a088(luaState, 1, D_004C8D18);
+    return 0;
+}
+#else
+extern "C" s32 FUN_0043f380(void* param_1) {
     FUN_0019a088(param_1, 1, D_004C8D18);
     return 0;
 }
+#endif
 
-s32 FUN_0043f3a8(void* param_1) {
+#ifdef NON_MATCHING
+s32 LuaRemoveBlip(void* luaState) {
+    s32* blip = static_cast<s32*>(FUN_0019a088(luaState, 1, D_004C8D18));
+    if (blip != NULL && *blip != -1) {
+        *blip = -1;
+    }
+    return 0;
+}
+#else
+extern "C" s32 FUN_0043f3a8(void* param_1) {
     s32* p = (s32*)FUN_0019a088(param_1, 1, D_004C8D18);
     if (p != 0 && *p != -1) {
         *p = -1;
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 LuaDrawBlip(void* luaState) {
+    FUN_0019a318(luaState, 2);
+    FUN_0019a318(luaState, 3);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
-s32 FUN_0043f3f0(void* param_1) {
+extern "C" s32 FUN_0043f3f0(void* param_1) {
     FUN_0019a318(param_1, 2);
     FUN_0019a318(param_1, 3);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 LuaCreatePickupBlips(void* script) __asm__("FUN_0043f428");
