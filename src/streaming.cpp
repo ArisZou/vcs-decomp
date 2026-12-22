@@ -90,9 +90,10 @@ extern "C" {
     void CStreaming_UpdateRequests(CStreaming* self) __asm__("FUN_003c6eb8");
     void CStreaming_UpdateStreamingPos(CStreaming* self) __asm__("FUN_003c6fb0");
     s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriority) __asm__("FUN_003c7048");
-    s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf);
+    s32 CStreaming_ConvertBufferToObject(CStreaming* self, s32 model, void* buf) __asm__("FUN_003c72a8");
     void FUN_003c7488(CStreaming* self, s32 id, s32 size);
     s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c7498");
+    void* CStreaming_SetAtomicModelIndex(void* atomic, s32 modelIndex) __asm__("FUN_003c7660");
 }
 
 static inline u8* GetModelInfo(s32 id) {
@@ -642,7 +643,7 @@ s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriorit
                         }
                     } else {
                         s32 sectors = (size + 0x7FF) / 0x800;
-                        if (sectors != info->m_size || FUN_003c72a8(self, modelId, req->m_buffer) == 0) {
+                        if (sectors != info->m_size || CStreaming_ConvertBufferToObject(self, modelId, req->m_buffer) == 0) {
                             FUN_003c8618(self, modelId);
                             modelIds[numReqs] = modelId;
                             modelFlags[numReqs] = info->m_flags;
@@ -683,6 +684,52 @@ asm(".align 3");
 INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c7048);
 #endif
 
+#ifdef NON_MATCHING
+s32 CStreaming_ConvertBufferToObject(CStreaming* self, s32 model, void* buf) {
+    CStreamingInfo* info = FUN_003c66b0(self, model);
+    s32 size = info->m_size << 11;
+    s32 ok;
+
+    if (model < self->m_txdOffset) {
+        ok = CStreaming_LoadModelFromBuffer(self, model, buf, 0);
+    } else if (model < self->m_colOffset) {
+        ok = FUN_003c7918(self, model, buf, 0);
+    } else if (model < self->m_animOffset) {
+        ok = FUN_003c79a8(self, model, buf, 0);
+    } else {
+        ok = FUN_003c7ad8(self, model, buf, 0);
+    }
+
+    if (ok == 0) {
+        return 0;
+    }
+
+    u8 prevState = info->m_loadState;
+    info->m_loadState = 1;
+    if (info->m_next != NULL) {
+        info->m_next->m_prev = info->m_prev;
+        info->m_prev->m_next = info->m_next;
+        info->m_next = NULL;
+    }
+
+    if (model < self->m_txdOffset) {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+        if (mi->m_type == MITYPE_VEHICLE) {
+            if (FUN_003c8cd8(self, model) == 0) {
+                info->m_loadState = prevState;
+                return 0;
+            }
+        } else if (mi->m_type != MITYPE_PED && (info->m_flags & 0x83) == 0) {
+            LinkLoaded(self, info);
+        }
+    } else if ((info->m_flags & 0x01) == 0) {
+        LinkLoaded(self, info);
+    }
+
+    FUN_003c7488(self, model, size);
+    return 1;
+}
+#else
 s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf) {
     CStreamingInfo* info = FUN_003c66b0(self, model);
     s32 size = info->m_size << 11;
@@ -731,6 +778,7 @@ s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf) {
     FUN_003c7488(self, model, size);
     return 1;
 }
+#endif
 
 void FUN_003c7488(CStreaming* self, s32 id, s32 size) {
     self->m_memoryUsed += size;
@@ -781,11 +829,26 @@ s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 a
 INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c7498);
 #endif
 
+#ifdef NON_MATCHING
+struct CStreamingAtomic {
+    u8 m_pad00[0x28];
+    s16 m_modelIndex;
+};
+
+void* CStreaming_SetAtomicModelIndex(void* atomic, s32 modelIndex) {
+    CStreamingAtomic* atom = static_cast<CStreamingAtomic*>(atomic);
+    if (atom->m_modelIndex == -1) {
+        atom->m_modelIndex = static_cast<s16>(modelIndex);
+    }
+    return atomic;
+}
+#else
 void* FUN_003c7660(void* atomic, s32 modelIndex) {
     if (*(s16*)((u8*)atomic + 0x28) == -1) {
         *(s16*)((u8*)atomic + 0x28) = modelIndex;
     }
     return atomic;
 }
+#endif
 
 } // extern "C"
