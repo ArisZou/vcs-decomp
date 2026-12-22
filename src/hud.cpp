@@ -133,10 +133,11 @@ void FUN_00471a48(void);
 void FUN_00472cf8(void);
 void* FUN_004769a0(void);
 
+void CHud_Initialise(CHud* hud) __asm__("FUN_0031bd98");
 void CHud_ReInitialise(CHud* hud) __asm__("FUN_0031bf18");
-void FUN_0031c0d8(u8* hud);
+void CHud_ResetBigMessages(CHud* hud) __asm__("FUN_0031c0d8");
 void CHud_SetHelpMessage(CHud* hud, u16* message, s32 quick, s32 displayForever, s32 addToBrief) __asm__("FUN_0031c180");
-void FUN_0031c168(u8* hud, s32 val);
+void CHud_SetZoneName(CHud* hud, u16* zoneName) __asm__("FUN_0031c168");
 f32 FUN_0031c328(CHud* hud, s32 idx, s32 val);
 void FUN_0031c968(u8* hud);
 void FUN_0031ca80(CHud* hud);
@@ -168,6 +169,37 @@ void FUN_00322c08(CHud* hud);
 void FUN_00323018(CHud* hud);
 void FUN_00323fe8(CHud* hud);
 
+#ifdef NON_MATCHING
+void CHud_Initialise(CHud* hud) {
+    s32 slot = FUN_003a5830(D_004B7390);
+    FUN_003a5b40();
+    FUN_003a5ad8(slot);
+
+    const char** table = D_004883F8;
+    for (s32 i = 0; i < 0x48; i++) {
+        FUN_003dfc10(&hud->m_Sprites[i], table[0], table[1]);
+        table += 2;
+    }
+
+    if (D_004883E4 == 0) {
+        D_004883E4 = FUN_00346c80(D_004B72C0, NULL);
+    }
+    if (D_004883E8 == 0) {
+        D_004883E8 = FUN_00346c80(D_004B7230, NULL);
+    }
+    if (D_004883F0 == 0) {
+        D_004883F0 = FUN_00346c80(D_004B72F8, NULL);
+    }
+    if (D_004883F4 == 0) {
+        D_004883F4 = FUN_00346c80(D_004B7318, D_004B7328);
+    }
+    if (D_004883EC == 0) {
+        D_004883EC = FUN_00346c80(D_004B7338, D_004B7348);
+    }
+    FUN_003a5b68();
+    CHud_ReInitialise(hud);
+}
+#else
 void FUN_0031bd98(u8* hud) {
     s32 slot = FUN_003a5830(D_004B7390);
     FUN_003a5b40();
@@ -198,13 +230,14 @@ void FUN_0031bd98(u8* hud) {
     CHud_ReInitialise((CHud*)hud);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 void CHud_ReInitialise(CHud* hud) {
     for (s32 i = 7; i >= 0; i--) {
         D_006EDE28[i] = 0.0f;
     }
-    FUN_0031c0d8((u8*)hud);
+    CHud_ResetBigMessages(hud);
     hud->m_bDrawRadar = 1;
     hud->m_bWantsToDrawHud = 1;
     hud->m_nUnk2C20 = 0;
@@ -262,6 +295,22 @@ void CHud_ReInitialise(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031bf18);
 #endif
 
+#ifdef NON_MATCHING
+void CHud_ResetBigMessages(CHud* hud) {
+    FUN_0031c968((u8*)hud);
+    for (s32 i = 0; i < 8; i++) {
+        if (D_006EDE28[i] == 0.0f) {
+            for (s32 j = 255; j >= 0; j--) {
+                hud->m_BigMessage[i][j] = 0;
+            }
+        }
+    }
+}
+
+void CHud_SetZoneName(CHud* hud, u16* zoneName) {
+    hud->m_pZoneName = zoneName;
+}
+#else
 void FUN_0031c0d8(u8* hud) {
     FUN_0031c968(hud);
     u8* base = hud + 0x21E;
@@ -278,6 +327,7 @@ void FUN_0031c0d8(u8* hud) {
 void FUN_0031c168(u8* hud, s32 val) {
     *(s32*)(hud + 0x0C) = val;
 }
+#endif
 
 void FUN_0031c170(u8* hud, s32 val) {
     *(s32*)(hud + 0x18) = val;
@@ -566,7 +616,7 @@ INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031c628);
 
 void FUN_0031c968(u8* hud) {
     *(s32*)(hud + 0x2420) = 0;
-    FUN_0031c168(hud, 0);
+    CHud_SetZoneName((CHud*)hud, 0);
     *(s32*)(hud + 0x10) = 0;
     *(s32*)(hud + 0x2428) = 0;
     *(s32*)(hud + 0x18) = 0;
