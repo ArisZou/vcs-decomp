@@ -1318,6 +1318,7 @@ public:
     void SortPeds(CPed** list, s32 min, s32 max) __asm__("FUN_001ef6c0");
     CAnimBlendAssociation* BlendMoveIdleAnim(f32 blendDelta, CAnimBlendAssociation* animAssoc, s32 groupId) __asm__("FUN_001ef930");
     void ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) __asm__("FUN_001efa58");
+    bool HasActiveNonPartialAnim(CAnimBlendAssociation* excludeAssoc) __asm__("FUN_001f4998");
     CAnimBlendAssociation* GetMoveAnim() __asm__("FUN_001efe90");
     void StopNonPartialAnims() __asm__("FUN_001eff08");
     void RestartNonPartialAnims() __asm__("FUN_001eff60");

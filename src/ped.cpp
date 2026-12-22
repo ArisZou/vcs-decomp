@@ -2842,6 +2842,31 @@ void CPed::ProcessBuoyancy() {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f3390);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+extern "C++" {
+bool CPed::HasActiveNonPartialAnim(CAnimBlendAssociation* excludeAssoc) {
+    CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
+        FUN_001566e0(m_pRwObject));
+    while (assoc != NULL) {
+        if (D_0048F048 == NULL) {
+            FUN_0046fe00();
+        }
+        CAnimBlendAssociation* animDef = reinterpret_cast<CAnimBlendAssociation*>(
+            FUN_00224f98(D_0048F048, assoc->m_nGroupId, assoc->m_nAnimId));
+        if ((assoc->m_nFlags & ASSOC_PARTIAL) == 0 ||
+            ((assoc->m_nFlags & 0x40000) != 0 &&
+             (animDef->m_nFlags & ASSOC_PARTIAL) == 0)) {
+            if (excludeAssoc == NULL || excludeAssoc != assoc) {
+                break;
+            }
+        }
+        assoc = assoc->m_pNext;
+    }
+    return assoc != NULL;
+}
+}
+#else
 bool FUN_001f4998(u8* ped, u32* excludeAssoc) {
     u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
     while (assoc != NULL) {
@@ -2858,6 +2883,7 @@ bool FUN_001f4998(u8* ped, u32* excludeAssoc) {
     }
     return assoc != NULL;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
