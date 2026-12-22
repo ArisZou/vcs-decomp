@@ -168,7 +168,7 @@ extern "C" {
     void CWorld_FindObjectsInRange(f32, void*, s32, s16*, s32, void*, s32, s32, s32) __asm__("FUN_00194858");
     void FUN_00195380(f32, const void*, s32, s16*, s32, void*, s32, s32, s32);
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
-    void FUN_00196940(void*);
+    void CWorld_RemoveReferencesToDeletedObject(CEntity* entity) __asm__("FUN_00196940");
     void FUN_001a7c50(void*, void*);
     s32 FUN_001b56c0(void*, void*);
     s32 FUN_001d8d78(f32, void*);
@@ -182,7 +182,7 @@ extern "C" {
     void SetPedState(void*, s32) __asm__("FUN_00219340");
     void FUN_00219590(void*, s32);
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
-    void FUN_00219f08(void*, s32);
+    void RemovePedFromVehicle(CPed* ped, s32 taskState) __asm__("FUN_00219f08");
     void FindPlayerCoors(void*) __asm__("FUN_0024a150");
     void* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_0024a650(void*);
@@ -315,12 +315,12 @@ extern "C" {
     void SaveAllScripts(u8* buf, s32* size) __asm__("FUN_00259f70");
     bool LoadAllScripts(u8* buf) __asm__("FUN_0025a348");
     void ClearSpaceForMissionEntity(const CVectorPad& pos, CEntity* entity, CRunningScript* script) __asm__("FUN_0025a428");
-    void FUN_0025a810(f32 x1, f32 y1, f32 x2, f32 y2, f32 z, u32 dbg);
-    s32 FUN_0025a930(f32 x, f32 y, f32 z, f32 radius, s32 unk);
-    s32 FUN_0025ab70(s32 unk);
-    s32 FUN_0025acc0(void* ped, void* script);
-    s32 FUN_0025ada0(u8* veh, void* script);
-    void FUN_0025add8(u8* ped);
+    void HighlightImportantArea(f32 x1, f32 y1, f32 x2, f32 y2, f32 z, u32 id) __asm__("FUN_0025a810");
+    s32 AddPedsInAreaToCollective(s32 groupIndex, f32 x, f32 y, f32 z, f32 radius) __asm__("FUN_0025a930");
+    s32 AddPedsInVehicleToCollective(s32 groupIndex, s32 vehicleIndex) __asm__("FUN_0025ab70");
+    bool IsPedStopped(CPed* ped) __asm__("FUN_0025acc0");
+    bool IsVehicleStopped(CVehicle* vehicle) __asm__("FUN_0025ada0");
+    void RemoveThisPed(CPed* ped) __asm__("FUN_0025add8");
     void FUN_0025aee0(u8* ped, s32 bKeepWeapon);
     void FUN_0025b178(u8* veh);
     void FUN_0025b1f8(u8* obj);
@@ -490,7 +490,7 @@ void LocateCharCommand(u8* script, s32 opcode, u32* pIp) {
     case 12:
     case 13:
     case 14:
-        if (FUN_0025acc0(ped, script) == 0) {
+        if (!IsPedStopped(reinterpret_cast<CPed*>(ped))) {
             result = false;
             skipCheck = true;
         }
@@ -557,9 +557,9 @@ void LocateCharCommand(u8* script, s32 opcode, u32* pIp) {
             if (targetZ == -100.0f || targetZ <= -250.0f) {
                 targetZ = CWorld_FindGroundZForCoord(targetX, targetY);
             }
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
         } else {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
         }
     }
 }
@@ -626,9 +626,9 @@ void LocateCharCharCommand(CRunningScript* script, s32 opcode, u32* pIp) {
     if (drawDebug != 0.0f) {
         u32 debugId = reinterpret_cast<u32>(script) + reinterpret_cast<u32>(ped2) + script->m_nIp;
         if (is3d) {
-            FUN_0025a810(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, z2, debugId);
+            HighlightImportantArea(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, z2, debugId);
         } else {
-            FUN_0025a810(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, -100.0f, debugId);
+            HighlightImportantArea(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, -100.0f, debugId);
         }
     }
 }
@@ -694,9 +694,9 @@ void LocateCharCarCommand(CRunningScript* script, s32 opcode, u32* pIp) {
     if (drawDebug != 0.0f) {
         u32 debugId = reinterpret_cast<u32>(script) + reinterpret_cast<u32>(vehicle) + script->m_nIp;
         if (is3d) {
-            FUN_0025a810(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, z2, debugId);
+            HighlightImportantArea(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, z2, debugId);
         } else {
-            FUN_0025a810(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, -100.0f, debugId);
+            HighlightImportantArea(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, -100.0f, debugId);
         }
     }
 }
@@ -762,9 +762,9 @@ void LocateCharObjectCommand(CRunningScript* script, s32 opcode, u32* pIp) {
     if (drawDebug != 0.0f) {
         u32 debugId = reinterpret_cast<u32>(script) + reinterpret_cast<u32>(object) + script->m_nIp;
         if (is3d) {
-            FUN_0025a810(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, z2, debugId);
+            HighlightImportantArea(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, z2, debugId);
         } else {
-            FUN_0025a810(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, -100.0f, debugId);
+            HighlightImportantArea(x2 - radiusX, y2 - radiusY, x2 + radiusX, y2 + radiusY, -100.0f, debugId);
         }
     }
 }
@@ -780,7 +780,7 @@ void LocateCarCommand(u8* script, s32 opcode, u32* pIp) {
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
     u8* vehRaw = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
-    if ((opcode == 0x103 || opcode == 0x105) && FUN_0025ada0(vehRaw, script) == 0) {
+    if ((opcode == 0x103 || opcode == 0x105) && !IsVehicleStopped(reinterpret_cast<CVehicle*>(vehRaw))) {
         skipCheck = true;
     }
     f32 targetX = ScriptParamFloat(1);
@@ -819,9 +819,9 @@ void LocateCarCommand(u8* script, s32 opcode, u32* pIp) {
     UpdateCompareFlag(script, result);
     if (drawDebug != 0.0f) {
         if (is3d) {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
         } else {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
         }
     }
 }
@@ -869,9 +869,9 @@ void LocateObjectCommand(u8* script, s32 opcode, u32* pIp) {
     UpdateCompareFlag(script, result);
     if (drawDebug != 0.0f) {
         if (is3d) {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
         } else {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
         }
     }
 }
@@ -891,7 +891,7 @@ void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     f32 y = posEntity->m_matrix.pos.y;
     f32 z = posEntity->m_matrix.pos.z;
     if ((opcode >= 0xF8 && opcode <= 0xFA) || (opcode >= 0xFD && opcode <= 0xFF)) {
-        if (FUN_0025acc0(ped, script) == 0) {
+        if (!IsPedStopped(reinterpret_cast<CPed*>(ped))) {
             skipCheck = true;
         }
     }
@@ -951,9 +951,9 @@ void CharInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     UpdateCompareFlag(script, result);
     if (drawDebug != 0.0f) {
         if (is3d) {
-            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugFlag);
+            HighlightImportantArea(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugFlag);
         } else {
-            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, debugFlag);
+            HighlightImportantArea(minX, minY, maxX, maxY, -100.0f, debugFlag);
         }
     }
 }
@@ -969,7 +969,7 @@ void CarInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     s32 debugFlag = FUN_00256b58(script, pIp, is3d);
     u8* vehRaw = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[0]);
     CEntity* vehicle = (CEntity*)vehRaw;
-    if ((opcode == 0x100 || opcode == 0x101) && FUN_0025ada0(vehRaw, script) == 0) {
+    if ((opcode == 0x100 || opcode == 0x101) && !IsVehicleStopped(reinterpret_cast<CVehicle*>(vehRaw))) {
         skipCheck = true;
     }
     f32 minZ = 0.0f;
@@ -1008,9 +1008,9 @@ void CarInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     UpdateCompareFlag(script, result);
     if (drawDebug != 0.0f) {
         if (is3d) {
-            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugFlag);
+            HighlightImportantArea(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugFlag);
         } else {
-            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, debugFlag);
+            HighlightImportantArea(minX, minY, maxX, maxY, -100.0f, debugFlag);
         }
     }
 }
@@ -1058,9 +1058,9 @@ void ObjectInAreaCheckCommand(u8* script, s32 opcode, u32* pIp) {
     UpdateCompareFlag(script, result);
     if (drawDebug != 0.0f) {
         if (is3d) {
-            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugFlag);
+            HighlightImportantArea(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugFlag);
         } else {
-            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, debugFlag);
+            HighlightImportantArea(minX, minY, maxX, maxY, -100.0f, debugFlag);
         }
     }
 }
@@ -1225,7 +1225,7 @@ void LocateGroupCommand(CRunningScript* script, s32 opcode, u32* pIp) {
             f32 y = posEntity->m_matrix.pos.y;
             f32 z = posEntity->m_matrix.pos.z;
             if (opcode >= 0x193 && opcode < 0x196 &&
-                FUN_0025acc0(reinterpret_cast<u8*>(ped), script) == 0) {
+                !IsPedStopped(ped)) {
                 allMatch = false;
                 skipCheck = true;
             }
@@ -1265,9 +1265,9 @@ void LocateGroupCommand(CRunningScript* script, s32 opcode, u32* pIp) {
     UpdateCompareFlag(reinterpret_cast<u8*>(script), allMatch);
     if (drawDebug != 0.0f) {
         if (is3d) {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugFlag);
         } else {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugFlag);
         }
     }
 }
@@ -1342,9 +1342,9 @@ void LocateGroupCharCommand(CRunningScript* script, s32 opcode, u32* pIp) {
     if (drawDebug != 0.0f) {
         u32 debugId = reinterpret_cast<u32>(script) + script->m_nIp;
         if (is3d) {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugId);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, targetZ, debugId);
         } else {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugId);
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY, -100.0f, debugId);
         }
     }
 }
@@ -1421,10 +1421,10 @@ void LocateGroupCarCommand(CRunningScript* script, s32 opcode, u32* pIp) {
     if (drawDebug != 0.0f) {
         u32 debugId = reinterpret_cast<u32>(script) + script->m_nIp;
         if (is3d) {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY,
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY,
                          targetZ, debugId);
         } else {
-            FUN_0025a810(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY,
+            HighlightImportantArea(targetX - radiusX, targetY - radiusY, targetX + radiusX, targetY + radiusY,
                          -100.0f, debugId);
         }
     }
@@ -1479,7 +1479,7 @@ void CollectiveInAreaCheckCommand(CRunningScript* script, s32 opcode, u32* pIp) 
         case 4:
         case 5:
         case 6:
-            if (FUN_0025acc0(ped, script) == 0) {
+            if (!IsPedStopped(ped)) {
                 allMatch = false;
                 skipCheck = true;
             }
@@ -1519,9 +1519,9 @@ void CollectiveInAreaCheckCommand(CRunningScript* script, s32 opcode, u32* pIp) 
     if (drawDebug != 0.0f) {
         u32 debugId = reinterpret_cast<u32>(script) + script->m_nIp;
         if (is3d) {
-            FUN_0025a810(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugId);
+            HighlightImportantArea(minX, minY, maxX, maxY, (minZ + maxZ) * 0.5f, debugId);
         } else {
-            FUN_0025a810(minX, minY, maxX, maxY, -100.0f, debugId);
+            HighlightImportantArea(minX, minY, maxX, maxY, -100.0f, debugId);
         }
     }
 }
@@ -1717,7 +1717,8 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025a428);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0025a810(f32 x1, f32 y1, f32 x2, f32 y2, f32 z, u32 dbg) {
+void HighlightImportantArea(f32 x1, f32 y1, f32 x2, f32 y2, f32 z, u32 id) __asm__("FUN_0025a810");
+void HighlightImportantArea(f32 x1, f32 y1, f32 x2, f32 y2, f32 z, u32 id) {
     f32 minX = MinF(x1, x2);
     f32 maxX = MaxF(x1, x2);
     f32 minY = MinF(y1, y2);
@@ -1729,7 +1730,7 @@ void FUN_0025a810(f32 x1, f32 y1, f32 x2, f32 y2, f32 z, u32 dbg) {
         z = CWorld_FindGroundZForCoord(pos[0], pos[1]) + 2.0f;
     }
     pos[2] = z;
-    FUN_0038e020(maxX - pos[0], 0, 0, pos[1] - maxY, dbg, 2, 0, pos, 0);
+    FUN_0038e020(maxX - pos[0], 0, 0, pos[1] - maxY, id, 2, 0, pos, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025a810);
@@ -1738,35 +1739,41 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025a810);
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025A928);
 
 #ifdef NON_MATCHING
-s32 FUN_0025a930(f32 x, f32 y, f32 z, f32 radius, s32 unk) {
+s32 AddPedsInAreaToCollective(s32 groupIndex, f32 x, f32 y, f32 z, f32 radius) __asm__("FUN_0025a930");
+s32 AddPedsInAreaToCollective(s32 groupIndex, f32 x, f32 y, f32 z, f32 radius) {
     s16 count;
-    s32 entities[64];
+    CEntity* entities[64];
     f32 pos[3];
     pos[0] = x;
     pos[1] = y;
     pos[2] = z;
     CWorld_FindObjectsInRange(radius, pos, 1, &count, 64, entities, 0, 1, 1);
     for (u32 i = 0; i < (u16)count; i++) {
-        u8* ent = (u8*)entities[i];
-        u64 type = (*(u64*)(ent + 0x48) >> 1) & 7;
-        if (type == 2) {
-            u8* driver = *(u8**)(ent + 0x384);
-            if (driver != NULL && IsPedPlayer(driver) == 0 && *(s32*)(driver + 0x8F4) != 2 && *(s32*)(driver + 0x550) != 6) {
-                if (FUN_0011b3f0(FUN_0011b680(), unk, driver) == 0) {
+        CEntity* entity = entities[i];
+        if (entity->IsVehicle()) {
+            CVehicle* vehicle = static_cast<CVehicle*>(entity);
+            CPed* driver = vehicle->m_pDriver;
+            if (driver != NULL && IsPedPlayer(driver) == 0 &&
+                driver->CharCreatedBy != CPed::MISSION_CHAR && driver->m_nPedType != PEDTYPE_COP) {
+                if (FUN_0011b3f0(FUN_0011b680(), groupIndex, driver) == 0) {
                     return 0;
                 }
             }
-            for (u32 p = 0; p < ent[0x235]; p++) {
-                u8* pass = (u8*)CVehicle_GetPassenger(ent, p);
-                if (pass != NULL && IsPedPlayer(pass) == 0 && *(s32*)(pass + 0x8F4) != 2 && *(s32*)(pass + 0x550) != 6) {
-                    if (FUN_0011b3f0(FUN_0011b680(), unk, pass) == 0) {
-                        return 0;
+            for (u32 p = 0; p < vehicle->m_nMaxPassengers; p++) {
+                if (vehicle->GetPassenger(p) != NULL) {
+                    CPed* passenger = vehicle->GetPassenger(p);
+                    if (IsPedPlayer(passenger) == 0 &&
+                        passenger->CharCreatedBy != CPed::MISSION_CHAR && passenger->m_nPedType != PEDTYPE_COP) {
+                        if (FUN_0011b3f0(FUN_0011b680(), groupIndex, passenger) == 0) {
+                            return 0;
+                        }
                     }
                 }
             }
-        } else if (type == 3) {
-            if (IsPedPlayer(ent) == 0 && *(s32*)(ent + 0x8F4) != 2 && *(s32*)(ent + 0x550) != 6) {
-                if (FUN_0011b3f0(FUN_0011b680(), unk, ent) == 0) {
+        } else if (entity->IsPed()) {
+            CPed* ped = static_cast<CPed*>(entity);
+            if (IsPedPlayer(ped) == 0 && ped->CharCreatedBy != CPed::MISSION_CHAR && ped->m_nPedType != PEDTYPE_COP) {
+                if (FUN_0011b3f0(FUN_0011b680(), groupIndex, ped) == 0) {
                     return 0;
                 }
             }
@@ -1779,19 +1786,24 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025a930);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0025ab70(s32 unk) {
-    u8* veh = (u8*)CVehiclePool_GetAt(ms_pVehiclePool, 0);
-    u8* driver = *(u8**)(veh + 0x384);
-    if (driver != NULL && IsPedPlayer(driver) == 0 && *(s32*)(driver + 0x8F4) != 2 && *(s32*)(driver + 0x550) != 6) {
-        if (FUN_0011b3f0(FUN_0011b680(), unk, driver) == 0) {
+s32 AddPedsInVehicleToCollective(s32 groupIndex, s32 vehicleIndex) __asm__("FUN_0025ab70");
+s32 AddPedsInVehicleToCollective(s32 groupIndex, s32 vehicleIndex) {
+    CVehicle* vehicle = static_cast<CVehicle*>(CVehiclePool_GetAt(ms_pVehiclePool, vehicleIndex));
+    CPed* driver = vehicle->m_pDriver;
+    if (driver != NULL && IsPedPlayer(driver) == 0 &&
+        driver->CharCreatedBy != CPed::MISSION_CHAR && driver->m_nPedType != PEDTYPE_COP) {
+        if (FUN_0011b3f0(FUN_0011b680(), groupIndex, driver) == 0) {
             return 0;
         }
     }
-    for (u32 p = 0; p < veh[0x235]; p++) {
-        u8* pass = (u8*)CVehicle_GetPassenger(veh, p);
-        if (pass != NULL && IsPedPlayer(pass) == 0 && *(s32*)(pass + 0x8F4) != 2 && *(s32*)(pass + 0x550) != 6) {
-            if (FUN_0011b3f0(FUN_0011b680(), unk, pass) == 0) {
-                return 0;
+    for (u32 p = 0; p < vehicle->m_nMaxPassengers; p++) {
+        if (vehicle->GetPassenger(p) != NULL) {
+            CPed* passenger = vehicle->GetPassenger(p);
+            if (IsPedPlayer(passenger) == 0 &&
+                passenger->CharCreatedBy != CPed::MISSION_CHAR && passenger->m_nPedType != PEDTYPE_COP) {
+                if (FUN_0011b3f0(FUN_0011b680(), groupIndex, passenger) == 0) {
+                    return 0;
+                }
             }
         }
     }
@@ -1802,32 +1814,32 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ab70);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0025acc0(u8* ped, void* script) {
-    if (IsPedInVehicle(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        if (*(f32*)(*(u8**)(ped + 0x480) + 0x108) > ms_fTimeStep * 0.01f) {
-            return 0;
+bool IsPedStopped(CPed* ped) __asm__("FUN_0025acc0");
+bool IsPedStopped(CPed* ped) {
+    if (ped->IsPedInVehicle() != 0 && ped->m_pMyVehicle != NULL) {
+        if (ped->m_pMyVehicle->m_fDistanceTravelled > ms_fTimeStep * 0.01f) {
+            return false;
         }
-        return 1;
+        return true;
     }
-    u32 moveState = *(u32*)(ped + 0x8D4);
-    if (moveState < 2) {
-        if (*(s32*)(ped + 0x8C4) == 0x11) {
-            return 0;
+    if (ped->m_nMoveState < CPed::PEDMOVE_STILL) {
+        if (ped->m_nPedState == CPed::PED_FIGHT) {
+            return false;
         }
-        if ((*(u64*)(ped + 0x1C8) & 0x3000) != 0) {
-            return 0;
+        if (ped->bIsInTheAir || ped->bIsLanding) {
+            return false;
         }
-        if ((*(u32*)(ped + 0x1C8) & 1) == 0) {
-            return 0;
+        if (!ped->bIsStanding) {
+            return false;
         }
-        if (*(f32*)(ped + 0x318) != 0.0f) {
-            return 0;
+        if (ped->m_vecAnimMoveDelta.x != 0.0f) {
+            return false;
         }
-        if (*(f32*)(ped + 0x31C) == 0.0f) {
-            return 1;
+        if (ped->m_vecAnimMoveDelta.y == 0.0f) {
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025acc0);
@@ -1835,37 +1847,43 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025acc0);
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025AD98);
 
-s32 FUN_0025ada0(u8* veh, void* script) {
+#ifdef NON_MATCHING
+bool IsVehicleStopped(CVehicle* vehicle) __asm__("FUN_0025ada0");
+bool IsVehicleStopped(CVehicle* vehicle) {
+    return vehicle->m_fDistanceTravelled <= ms_fTimeStep * 0.01f;
+}
+__asm__(".balign 8\n");
+#else
+extern "C" s32 FUN_0025ada0(u8* veh, void* script) {
     return *(f32*)(veh + 0x108) <= ms_fTimeStep * 0.01f;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
-void FUN_0025add8(u8* ped) {
-    if (ped != NULL) {
-        if (IsPedInVehicle(ped) != 0) {
-            u8* veh = *(u8**)(ped + 0x480);
-            if (veh != NULL && *(u8**)(veh + 0x384) == ped) {
-                *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x40;
-                if (*(s32*)(veh + 0x2A0) == 5) {
-                    *(s32*)(veh + 0x2A0) = 1;
-                }
-                if (*(s32*)(ped + 0x550) == 6 && FUN_003ea160(veh) != 0) {
-                    CVehicle_ChangeLawEnforcerState(veh, 0);
-                }
-            }
-            FUN_00219f08(ped, 1);
-        }
-        FUN_00196940(ped);
-        if ((*(u64*)(ped + 0x48) & 0x80000000800ULL) == 0) {
-            FUN_00347ca0(ped);
-        }
-        if (ped != NULL) {
-            typedef void (*Dtor)(void*, s32);
-            Dtor fn = *(Dtor*)(*(s32*)(ped + 0x5C) + 0x10);
-            fn(ped, 3);
-        }
+void RemoveThisPed(CPed* ped) __asm__("FUN_0025add8");
+void RemoveThisPed(CPed* ped) {
+    if (ped == NULL) {
+        return;
     }
+    if (ped->IsPedInVehicle() != 0) {
+        CVehicle* vehicle = ped->m_pMyVehicle;
+        if (vehicle != NULL && vehicle->m_pDriver == ped) {
+            vehicle->m_nEntityStatus = STATUS_ABANDONED;
+            if (vehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY) {
+                vehicle->m_nDoorLock = CARLOCK_UNLOCKED;
+            }
+            if (ped->m_nPedType == PEDTYPE_COP && vehicle->IsLawEnforcementVehicle()) {
+                CVehicle_ChangeLawEnforcerState(vehicle, 0);
+            }
+        }
+        RemovePedFromVehicle(ped, 1);
+    }
+    CWorld_RemoveReferencesToDeletedObject(ped);
+    if (!ped->GetIsStatic()) {
+        ped->RemoveFromMovingList();
+    }
+    ped->DestroyEntity(3);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025add8);
