@@ -208,6 +208,24 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CGeneral_GetAngleBetweenPoints": ("FUN_003690b0", []),
     "CPad_GetSteeringLeftRight": ("FUN_002852c0", []),
     "CAutomobile_Construct": ("FUN_001337f0", []),
+    # --- Batch 11 ---
+    "CDraw_ms_fFOV": ("D_00487484", []),
+    "CDraw_ms_fAspectRatio": ("D_00487488", []),
+    "CCarCtrl_CarDensityMultiplier": ("D_0048A968", []),
+    "gFireManager": ("D_0051D7D0", []),
+    "CTheScripts_MissionCleanUp": ("D_0050C970", []),
+    "TheCamera_ActiveCam": ("D_006F4520", []),
+    "TheCamera_Cams": ("D_006F4540", []),
+    "CTxdStore_ms_pTxdPool": ("D_00489ECC", []),
+    "CPickups_aPickUps": ("D_004EA740", []),
+    "CPedType_ms_apPedType": ("D_0048A038", []),
+    "OperatorNewArray": ("FUN_002bd178", []),
+    "OperatorDeleteArray": ("FUN_002bd1d8", []),
+    "CPed_InflictDamage": ("FUN_001d7940", ["CPed_InflictDamageFromDriveBy"]),
+    "CCoronas_RegisterCorona": ("FUN_0027dd10", []),
+    "CPed_GetAnimAssociation": ("FUN_002159a8", []),
+    "RpAnimBlendClumpGetAssociation": ("FUN_001787e8", ["GetAnimBlendAssociation"]),
+    "CCarCtrl_JoinCarWithRoadSystem": ("FUN_0043b580", ["InitialiseAutoPilotPath"]),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
