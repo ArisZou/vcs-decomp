@@ -8,6 +8,7 @@
 #include "CWorld.h"
 #include "General.h"
 #include "CTimeCycle.h"
+#include "CHud.h"
 
 static inline f32 CamSqrtf(f32 x) {
     f32 res;
@@ -70,7 +71,7 @@ extern f32 D_00488F6C;
 extern u32 D_00488F78;
 extern f32 D_00488F90;
 extern s32 D_0048A654;
-extern u8* D_0048F374;
+extern CHud* D_0048F374;
 extern CCutsceneMgr* D_0048F820;
 extern CPlayerInfo D_004E4910[];
 extern void* D_0051E490;
@@ -197,7 +198,7 @@ void CCamera::ClearPlayerWeaponMode(void) {
             if (D_0048F374 == NULL) {
                 FUN_00470cf8();
             }
-            *(u32*)(D_0048F374 + 0x2C24) = 0;
+            D_0048F374->m_nUnk2C24 = 0;
         }
         m_PlayerWeaponMode_Mode = CCam::MODE_NONE;
     }
@@ -228,7 +229,7 @@ void FUN_00376b98(u8* cam) {
             if (D_0048F374 == NULL) {
                 FUN_00470cf8();
             }
-            *(u32*)(D_0048F374 + 0x2C24) = 0;
+            D_0048F374->m_nUnk2C24 = 0;
         }
         *(s16*)(cam + 0x7F0) = 0;
     }
