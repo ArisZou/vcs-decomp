@@ -96,6 +96,20 @@ struct CPathSearchState {
     f32 m_fCost;        // 0x10
 };
 
+struct CFontData {
+    u16 m_nLetterCount;       // 0x00
+    u16 m_nButtonGlyphCount;  // 0x02
+    u16 m_nLetterHeight;      // 0x04
+    u16 m_nButtonHeight;      // 0x06
+    void* m_pLetterGlyphs;    // 0x08
+    void* m_pButtonGlyphs;    // 0x0C
+    u8 m_nEncoding;           // 0x10
+    u8 m_pad11[3];            // 0x11..0x13
+    u32 m_nTxdSlot;           // 0x14
+    u16 m_nAtlasWidth;        // 0x18
+    u16 m_nAtlasHeight;       // 0x1A
+};
+
 extern "C" {
     extern s32 D_004819E8;
     extern s16 ms_nCurrentScanCode __asm__("D_00486468");
@@ -535,12 +549,22 @@ extern "C" {
     void FUN_00261558(u8* self, u32 flags);
     void* FUN_002615b0(u16* self, u16 a, u16 b, u32 c, u16 d);
 #endif
+#ifdef NON_MATCHING
+    CFontData* Font_GetFontData(CFontData* font) __asm__("FUN_002615d0");
+    void* FUN_002615d0(void* self);
+    u32 Font_GetTxdSlot(CFontData* font) __asm__("FUN_002615d8");
+    void Font_SetAtlasWidth(CFontData* font, u16 width) __asm__("FUN_002615e0");
+    s16 Font_GetAtlasWidth(CFontData* font) __asm__("FUN_002615e8");
+    void Font_SetAtlasHeight(CFontData* font, u16 height) __asm__("FUN_002615f0");
+    s16 Font_GetAtlasHeight(CFontData* font) __asm__("FUN_002615f8");
+#else
     void* FUN_002615d0(void* self);
     u32 FUN_002615d8(u8* self);
     void FUN_002615e0(u8* self, u16 val);
     s16 FUN_002615e8(u8* self);
     void FUN_002615f0(u8* self, u16 val);
     s16 FUN_002615f8(u8* self);
+#endif
     s32 FUN_00261600(f32 scale, void* font, void* glyph, s32 x, s32 y, void* color, f32* rect);
     s32 FUN_00261a58(void* font, u16 ch, s32 x, s32 y, void* color, f32* rect);
     s32 FUN_00261af8(void* font, u16 ch, s32 x, s32 y, void* color, f32* rect);
@@ -4381,35 +4405,77 @@ void* FUN_002615b0(u16* self, u16 a, u16 b, u32 c, u16 d) {
 __asm__(".balign 8\n");
 #endif
 
+#ifdef NON_MATCHING
+CFontData* Font_GetFontData(CFontData* font) {
+    return font;
+}
+__asm__(".balign 8\n");
+#else
 void* FUN_002615d0(void* self) {
     return self;
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+u32 Font_GetTxdSlot(CFontData* font) {
+    return font->m_nTxdSlot;
+}
+__asm__(".balign 8\n");
+#else
 u32 FUN_002615d8(u8* self) {
     return *(u32*)(self + 0x14);
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+void Font_SetAtlasWidth(CFontData* font, u16 width) {
+    font->m_nAtlasWidth = width;
+}
+__asm__(".balign 8\n");
+#else
 void FUN_002615e0(u8* self, u16 val) {
     *(u16*)(self + 0x18) = val;
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+s16 Font_GetAtlasWidth(CFontData* font) {
+    return static_cast<s16>(font->m_nAtlasWidth);
+}
+__asm__(".balign 8\n");
+#else
 s16 FUN_002615e8(u8* self) {
     return *(s16*)(self + 0x18);
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+void Font_SetAtlasHeight(CFontData* font, u16 height) {
+    font->m_nAtlasHeight = height;
+}
+__asm__(".balign 8\n");
+#else
 void FUN_002615f0(u8* self, u16 val) {
     *(u16*)(self + 0x1A) = val;
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+s16 Font_GetAtlasHeight(CFontData* font) {
+    return static_cast<s16>(font->m_nAtlasHeight);
+}
+__asm__(".balign 8\n");
+#else
 s16 FUN_002615f8(u8* self) {
     return *(s16*)(self + 0x1A);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00261600(f32 scale, void* font, void* glyph, s32 x, s32 y, void* color, f32* rect) {
