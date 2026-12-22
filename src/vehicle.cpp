@@ -4765,6 +4765,25 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f39f0);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+CColModel* CColModel_Construct(CColModel* self) __asm__("FUN_00288440");
+void InitRotorColModelStatic(s32 initialize, s32 priority) __asm__("FUN_003f3a28");
+void GlobalInitRotorColModel(void) __asm__("FUN_003f3a58");
+
+void InitRotorColModelStatic(s32 initialize, s32 priority) {
+    if (priority == 0xffff && initialize != 0) {
+        CColModel_Construct(&gRotorColModel);
+    }
+}
+
+void GlobalInitRotorColModel(void) {
+    InitRotorColModelStatic(1, 0xffff);
+}
+
+extern "C" {
+#else
 void FUN_003f3a28(s32 a, s32 b) {
     if (b == 0xffff && a != 0) {
         FUN_00288440(&D_00711EB0);
@@ -4774,6 +4793,7 @@ void FUN_003f3a28(s32 a, s32 b) {
 void FUN_003f3a58(void) {
     FUN_003f3a28(1, 0xffff);
 }
+#endif
 
 } // extern "C"
 
