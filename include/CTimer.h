@@ -17,6 +17,9 @@ public:
     static s32 m_UserPause __asm__("D_004CD2AC");
     static s32 m_CodePause __asm__("D_004CD11C");
 
+    static void StartHardwareTimer(void) __asm__("FUN_002f47c0");
+    static void ResumeHardwareTimer(void) __asm__("FUN_002f4818");
+    static void VBlankCallback(void) __asm__("func_002F4840");
     static void Initialise(void) __asm__("FUN_002f4858");
     static void Update(void) __asm__("FUN_002f4960");
     static void Stop(void) __asm__("FUN_002f4d30");

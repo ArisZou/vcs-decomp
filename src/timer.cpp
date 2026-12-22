@@ -56,6 +56,16 @@ extern "C" {
     f32 FUN_002f4de8(void);
 }
 
+#ifdef NON_MATCHING
+void CTimer::StartHardwareTimer(void) {
+    if (D_00488288 < 0) {
+        FUN_00450ed8(0);
+        D_00488288 = FUN_004519c0();
+        FUN_00451af0(D_00488288, 0);
+    }
+    FUN_00451a60(D_00488288);
+}
+#else
 void FUN_002f47c0(void) {
     if (D_00488288 < 0) {
         FUN_00450ed8(0);
@@ -64,14 +74,27 @@ void FUN_002f47c0(void) {
     }
     FUN_00451a60(D_00488288);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CTimer::ResumeHardwareTimer(void) {
+    FUN_00451a60(D_00488288);
+}
+#else
 void FUN_002f4818(void) {
     FUN_00451a60(D_00488288);
 }
+#endif
 
+#ifdef NON_MATCHING
+void CTimer::VBlankCallback(void) {
+    D_00488290++;
+}
+#else
 void func_002F4840(void) {
     D_00488290++;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
