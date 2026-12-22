@@ -4488,13 +4488,27 @@ void CCarCtrl_UpdateCarCount(CVehicle* pVehicle, bool bRemove) {
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043c798);
 #endif
 
+#ifdef NON_MATCHING
+s64 CCarCtrl_ReturnZero1(void) __asm__("FUN_0043c928");
+s64 CCarCtrl_ReturnZero1(void) {
+    return 0;
+}
+#else
 s64 FUN_0043c928(void) {
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s64 CCarCtrl_ReturnZero2(void) __asm__("FUN_0043c930");
+s64 CCarCtrl_ReturnZero2(void) {
+    return 0;
+}
+#else
 s64 FUN_0043c930(void) {
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CCarCtrl_OkToCreateVehicleAtThisPosition(void) {
@@ -4504,9 +4518,16 @@ s32 CCarCtrl_OkToCreateVehicleAtThisPosition(void) {
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043c938);
 #endif
 
+#ifdef NON_MATCHING
+void CCarCtrl_SetMaxNumberOfCars(u32 limit) __asm__("FUN_0043c948");
+void CCarCtrl_SetMaxNumberOfCars(u32 limit) {
+    D_0048A9B8 = limit;
+}
+#else
 void FUN_0043c948(u32 limit) {
     D_0048A9B8 = limit;
 }
+#endif
 
 void FUN_0043c958(u32 toggle) {
     D_0048A9BC = toggle;
