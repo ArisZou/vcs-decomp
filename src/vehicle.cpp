@@ -2280,6 +2280,19 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ea548);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+s32 CVehicle_HasRoof(CVehicle* veh) __asm__("FUN_003ea5d0");
+s32 CVehicle_HasRoof(CVehicle* veh) {
+    tHandlingData* handling = static_cast<tHandlingData*>(veh->m_pHandlingData);
+    if ((handling->m_nModelFlags & 0x800) != 0) {
+        if (veh->m_nVariationA == 0 || veh->m_nVariationB == 0) {
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
+}
+#else
 s32 FUN_003ea5d0(void* self) {
     u8* pu = (u8*)self;
     if ((*(u32*)(*(u8**)(pu + 0x160) + 0xd0) & 0x800) != 0) {
@@ -2291,6 +2304,7 @@ s32 FUN_003ea5d0(void* self) {
     return 1;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -3197,12 +3211,25 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", func_003EEE20);
 
 extern "C" {
 
+#ifdef NON_MATCHING
+struct SObjWithAtomic14 {
+    u8 m_pad00[0x14];
+    u8* m_pAtomic; // 0x14
+};
+void CVehicle_SetAtomicFlagCB(void* unused, SObjWithAtomic14* obj) __asm__("FUN_003eee30");
+void CVehicle_SetAtomicFlagCB(void* unused, SObjWithAtomic14* obj) {
+    u8* atomic = obj->m_pAtomic;
+    atomic[2] |= 0x40;
+    FUN_00120c40(atomic, &func_003EEE20);
+}
+#else
 void FUN_003eee30(void* unused, void* obj) {
     u8* atomic = *(u8**)((u8*)obj + 0x14);
     atomic[2] |= 0x40;
     FUN_00120c40(atomic, &func_003EEE20);
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -3425,8 +3452,14 @@ extern "C" {
 
 } // extern "C"
 
+#ifdef NON_MATCHING
+extern "C" void CVehicle_NoOp(void) __asm__("FUN_003ef900");
+extern "C" void CVehicle_NoOp(void) {
+}
+#else
 extern "C" void FUN_003ef900(void) {
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/vehicle", func_003EF908);
 
