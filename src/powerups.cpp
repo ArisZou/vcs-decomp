@@ -4921,6 +4921,16 @@ extern "C" s32 FUN_003133f0(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+extern "C" s32 CTrafficLights_LightForPeds(void) __asm__("FUN_00313450");
+extern "C" s32 CTrafficLights_LightForPeds(void) {
+    u32 timeInCycle = (D_004CD104 & 0x7fff) >> 1;
+    if (timeInCycle < 12000) {
+        return 2;
+    }
+    return timeInCycle > 0x3c17;
+}
+#else
 extern "C" s32 FUN_00313450(void) {
     u32 v = (D_004CD104 & 0x7fff) >> 1;
     if (v < 12000) {
@@ -4929,6 +4939,7 @@ extern "C" s32 FUN_00313450(void) {
     return 0x3c17 < v;
 }
 __asm__(".section .text\n\tnop\n");
+#endif
 
 #ifdef NON_MATCHING
 namespace {
@@ -5244,9 +5255,16 @@ void CTrafficLights::DisplayActualLight(CEntity* entity) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00313480);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" u64 CTrafficLights_ReturnZero(void) __asm__("FUN_003155b8");
+extern "C" u64 CTrafficLights_ReturnZero(void) {
+    return 0;
+}
+#else
 extern "C" u64 FUN_003155b8(void) {
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -5268,6 +5286,16 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003155c0);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_00315690);
 
+#ifdef NON_MATCHING
+extern "C" PowerUpDualString* PowerUpDualString_Construct(PowerUpDualString* self, s32 type, u32 str0, u32 str1) __asm__("FUN_003156a0");
+extern "C" PowerUpDualString* PowerUpDualString_Construct(PowerUpDualString* self, s32 type, u32 str0, u32 str1) {
+    self->m_nType = type;
+    self->m_vtable = (void**)&D_00490B70;
+    FUN_004710f8(&self->m_str0, str0);
+    FUN_004710f8(&self->m_str1, str1);
+    return self;
+}
+#else
 extern "C" void* FUN_003156a0(u8* p, u32 a, u32 b, u32 c) {
     *(u32*)p = a;
     *(void**)(p + 0x24) = &D_00490B70;
@@ -5275,6 +5303,7 @@ extern "C" void* FUN_003156a0(u8* p, u32 a, u32 b, u32 c) {
     FUN_004710f8(p + 0x14, c);
     return p;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
