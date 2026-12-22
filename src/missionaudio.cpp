@@ -1088,6 +1088,18 @@ s32 CmdSetCharObjGotoCoordOnFoot(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c240);
 #endif
 
+#ifdef NON_MATCHING
+s32 CmdSetCharObjFollowCharInFormation(CRunningScript* script) __asm__("FUN_0010c310");
+s32 CmdSetCharObjFollowCharInFormation(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* target = FUN_00471788(D_00487A94, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(15, target);
+    FUN_0040f7c0(ped, D_0050DEF8[2].i);
+    return 0;
+}
+#else
 s32 FUN_0010c310(u8* script) {
     FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -1097,6 +1109,7 @@ s32 FUN_0010c310(u8* script) {
     FUN_0040f7c0(ped, D_0050DEF8[2].i);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CmdSetCharObjStealAnyCar(CRunningScript* script) __asm__("FUN_0010c3b0");
@@ -1138,6 +1151,17 @@ s32 CmdSetCharObjFleeCar(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c490);
 #endif
 
+#ifdef NON_MATCHING
+s32 CmdSetCharObjKillCharOnFoot(CRunningScript* script) __asm__("FUN_0010c520");
+s32 CmdSetCharObjKillCharOnFoot(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* target = FUN_00471788(D_00487A94, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(13, target);
+    return 0;
+}
+#else
 s32 FUN_0010c520(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -1146,7 +1170,19 @@ s32 FUN_0010c520(u8* script) {
     FUN_003bb670(ped, 13, ped2);
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 CmdSetCharObjAimGunAtChar(CRunningScript* script) __asm__("FUN_0010c5b8");
+s32 CmdSetCharObjAimGunAtChar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* target = FUN_00471788(D_00487A94, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(46, target);
+    return 0;
+}
+#else
 s32 FUN_0010c5b8(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -1155,6 +1191,7 @@ s32 FUN_0010c5b8(u8* script) {
     FUN_003bb670(ped, 46, ped2);
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 CmdSetCharObjSprintToCoord(CRunningScript* script) __asm__("FUN_0010c650");
