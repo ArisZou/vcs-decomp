@@ -564,7 +564,13 @@ struct expdesc {
     s32 f;        // 0x10
 }; // size = 0x14
 
-struct BlockCnt;
+struct BlockCnt {
+    BlockCnt* previous;  // 0x00
+    s32 breaklist;       // 0x04
+    s32 nactvar;         // 0x08
+    s32 upval;           // 0x0C
+    s32 isbreakable;     // 0x10
+};
 
 struct FuncState {
     Proto* f;                       // 0x00

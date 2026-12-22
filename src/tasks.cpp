@@ -1147,12 +1147,21 @@ extern "C" {
     void new_localvar(LexState* ls = 0, TString* name = 0, s32 n = 0) __asm__("FUN_00222020");
     void adjustlocalvars(LexState* ls = 0, s32 nvars = 0) __asm__("FUN_002220a0");
     void removevars(LexState* ls = 0, s32 tolevel = 0) __asm__("FUN_00222100");
+#ifdef NON_MATCHING
+    void new_localvarstr(LexState* ls = 0, const char* name = 0, s32 n = 0) __asm__("FUN_00222160");
+    void create_local(LexState* ls = 0, const char* name = 0) __asm__("FUN_002221c0");
+    u32 indexupvalue(FuncState* fs = 0, TString* name = 0, expdesc* v = 0) __asm__("FUN_002221f8");
+    s32 searchvar(FuncState* fs = 0, TString* name = 0) __asm__("FUN_00222348");
+    void markupval(FuncState* fs = 0, s32 level = 0) __asm__("FUN_002223a0");
+    void singlevaraux(FuncState* fs = 0, TString* name = 0, expdesc* var = 0, s32 base = 0) __asm__("FUN_002223d8");
+#else
     void FUN_00222160(u64 param_1 = 0, u64 param_2 = 0, u64 param_3 = 0);
     void FUN_002221c0(s32 param_1 = 0, u64 param_2 = 0);
     u32 FUN_002221f8(s32 * param_1 = 0, u32 param_2 = 0, s32 * param_3 = 0);
     s32 FUN_00222348(s32 * param_1 = 0, s32 param_2 = 0);
     void FUN_002223a0(s32 param_1 = 0, s32 param_2 = 0);
     void FUN_002223d8(s64 param_1 = 0, u64 param_2 = 0, u64 param_3 = 0, s64 param_4 = 0);
+#endif
     u64 FUN_002224d8(s32 param_1 = 0, u64 param_2 = 0, u64 param_3 = 0);
     void FUN_00222538(s32 param_1 = 0, s32 param_2 = 0, s32 param_3 = 0, u64 param_4 = 0);
     void FUN_002225e8(u64 param_1 = 0, u64 param_2 = 0, s64 param_3 = 0);
@@ -7915,79 +7924,71 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00222100);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00222160(u64 param_1, u64 param_2, u64 param_3)
+void new_localvarstr(LexState* ls, const char* name, s32 n)
 {
-  u64 hash = StrLen(param_2);
-  hash = FUN_002bf408(*(u32 *)((u8 *)param_1 + 0x20), param_2, hash);
-  new_localvar(reinterpret_cast<LexState*>(param_1), reinterpret_cast<TString*>(hash), (s32)param_3);
+  TString* ts = reinterpret_cast<TString*>(FUN_002bf408(ls->L, name, StrLen(name)));
+  new_localvar(ls, ts, n);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00222160);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling diff only)
-void FUN_002221c0(s32 param_1, u64 param_2)
+void create_local(LexState* ls, const char* name)
 {
-  FUN_00222160(param_1, param_2, 0);
-  adjustlocalvars(reinterpret_cast<LexState*>(param_1), 1);
+  new_localvarstr(ls, name, 0);
+  adjustlocalvars(ls, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002221c0);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u32 FUN_002221f8(s32 *param_1, u32 param_2, s32 *param_3)
+u32 indexupvalue(FuncState* fs, TString* name, expdesc* v)
 {
-  u8 *ctx = *(u8 **)param_1;
-  u32 count = ctx[0x44];
-  for (u32 i = 0; i < count; ++i) {
-    s32 *entry = param_1 + 0xe + i * 5;
-    if (entry[0] == param_3[0] && entry[1] == param_3[1]) {
+  Proto* f = fs->f;
+  for (u32 i = 0; i < f->nups; ++i) {
+    if (fs->upvalues[i].k == v->k && fs->upvalues[i].info == v->info) {
       return i;
     }
   }
-  FUN_002f1e98(param_1[3], count + 1, 0x20, D_004AD0F8);
-  u32 *slot = (u32 *)param_1;
-  if (*(s32 *)(slot[0] + 0x24) < (s32)(count + 1)) {
-    u64 values = FUN_003905f0(param_1[4], *(u32 *)(slot[0] + 0x1c),
-                              (u64)(slot[0] + 0x24), 4, 0x7FFFFFFD, D_004AD0E0);
-    *(u32 *)(slot[0] + 0x1c) = (u32)values;
-  }
-  *(u32 *)(*(u32 *)(slot[0] + 0x1c) + count * 4) = param_2;
-  u32 *dst = (u32 *)((u8 *)param_1 + 0x38 + count * 0x14);
-  u32 *src = (u32 *)param_3;
-  dst[0] = src[0];
-  dst[1] = src[1];
-  dst[2] = src[2];
-  dst[3] = src[3];
-  dst[4] = src[4];
-  ctx[0x44] = (u8)(count + 1);
-  return count;
+  FUN_002f1e98(fs->ls, f->nups + 1, MAXUPVALUES, D_004AD0F8);
+  luaM_growvector(fs->L, f->upvalues, f->nups, f->sizeupvalues,
+                  TString*, MAX_INT, D_004AD0E0);
+  f->upvalues[f->nups] = name;
+  fs->upvalues[f->nups] = *v;
+  return (u32)f->nups++;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002221f8);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s32 FUN_00222348(s32 *param_1, s32 param_2)
+s32 searchvar(FuncState* fs, TString* name)
 {
-  s32 i = param_1[0xd] - 1;
-  if (i >= 0) {
-    s32 *idxPtr = param_1 + i + 0xae;
-    s32 *entries = *(s32 **)(*param_1 + 0x18);
-    do {
-      if (param_2 == entries[(*idxPtr) * 3]) {
-        return i;
-      }
-      --i;
-      --idxPtr;
-    } while (i >= 0);
+  for (s32 i = fs->nactvar - 1; i >= 0; --i) {
+    if (name == fs->f->locvars[fs->actvar[i]].varname) {
+      return i;
+    }
   }
   return -1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00222348);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void markupval(FuncState* fs, s32 level)
+{
+  BlockCnt* block = fs->bl;
+  while (block != NULL && block->nactvar > level) {
+    block = block->previous;
+  }
+  if (block != NULL) {
+    block->upval = 1;
+  }
+}
+#else
 void FUN_002223a0(s32 param_1, s32 param_2)
 {
   s32 *node = *(s32 **)(param_1 + 0x14);
@@ -7998,30 +7999,30 @@ void FUN_002223a0(s32 param_1, s32 param_2)
     node[3] = 1;
   }
 }
+#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002223d8(s64 param_1, u64 param_2, u64 param_3, s64 param_4)
+void singlevaraux(FuncState* fs, TString* name, expdesc* var, s32 base)
 {
-  if (param_1 == 0) {
-    init_exp(reinterpret_cast<expdesc*>(param_3), static_cast<expkind>(7), 0xff);
+  if (fs == NULL) {
+    init_exp(var, VGLOBAL, NO_REG);
   } else {
-    s32 index = FUN_00222348((s32 *)param_1, (s32)param_2);
-    if (index < 0) {
-      FUN_002223d8(*(s32 *)((u8 *)param_1 + 8), param_2, param_3, 0);
-      s32 *out = (s32 *)param_3;
-      if (out[0] == 7) {
-        if (param_4 != 0) {
-          out[1] = (s32)FUN_003b31b0(param_1, param_2);
-        }
-      } else {
-        out[1] = (s32)FUN_002221f8((s32 *)param_1, (u32)param_2, out);
-        out[0] = 6;
+    s32 v = searchvar(fs, name);
+    if (v >= 0) {
+      init_exp(var, VLOCAL, v);
+      if (base == 0) {
+        markupval(fs, v);
       }
     } else {
-      init_exp(reinterpret_cast<expdesc*>(param_3), static_cast<expkind>(5), (s32)index);
-      if (param_4 == 0) {
-        FUN_002223a0((s32)param_1, index);
+      singlevaraux(fs->prev, name, var, 0);
+      if (var->k == VGLOBAL) {
+        if (base != 0) {
+          var->info = (s32)FUN_003b31b0(fs, name);
+        }
+      } else {
+        var->info = (s32)indexupvalue(fs, name, var);
+        var->k = VUPVAL;
       }
     }
   }
@@ -8034,7 +8035,9 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002223d8);
 u64 FUN_002224d8(s32 param_1, u64 param_2, u64 param_3)
 {
   u64 result = reinterpret_cast<u64>(str_checkname(reinterpret_cast<LexState*>(param_1)));
-  FUN_002223d8((s64)*(s32 *)(param_1 + 0x1c), result, param_2, param_3);
+  singlevaraux(reinterpret_cast<FuncState*>(*(s32 *)(param_1 + 0x1c)),
+               reinterpret_cast<TString*>(result),
+               reinterpret_cast<expdesc*>(param_2), (s32)param_3);
   return result;
 }
 #else
@@ -8079,7 +8082,8 @@ void FUN_002225e8(u64 param_1, u64 param_2, s64 param_3)
   *(u8 *)(*p + 0x45) = (u8)p[0xd];
   *(u8 *)(*p + 0x46) = (u8)param_3;
   if (param_3 != 0) {
-    FUN_002221c0((s32)param_1, (u64)D_004AD118);
+    create_local(reinterpret_cast<LexState*>(param_1),
+                 reinterpret_cast<const char*>(D_004AD118));
   }
   FUN_003b3008(p, p[0xd]);
 }
@@ -8435,7 +8439,8 @@ void FUN_00223168(u64 param_1, u64 param_2, s64 param_3, u64 param_4)
   *(u32 *)(*(u32 *)buf + 0x3C) = (u32)param_4;
   check(reinterpret_cast<LexState*>(param_1), 0x28);
   if (param_3 != 0) {
-    FUN_002221c0((s32)param_1, (u64)D_004AD180);
+    create_local(reinterpret_cast<LexState*>(param_1),
+                 reinterpret_cast<const char*>(D_004AD180));
   }
   FUN_00223080(param_1);
   check(reinterpret_cast<LexState*>(param_1), 0x29);
@@ -8927,8 +8932,10 @@ void FUN_00224220(u64 param_1, u64 param_2, u64 param_3)
   u32 node = *(u32 *)(state + 0x1c);
   u32 saved = *(u32 *)(node + 0x24);
   new_localvar(reinterpret_cast<LexState*>(param_1), reinterpret_cast<TString*>(param_2), 0);
-  FUN_00222160(param_1, (u64)D_004AD240, 1);
-  FUN_00222160(param_1, (u64)D_004AD250, 2);
+  new_localvarstr(reinterpret_cast<LexState*>(param_1),
+                  reinterpret_cast<const char*>(D_004AD240), 1);
+  new_localvarstr(reinterpret_cast<LexState*>(param_1),
+                  reinterpret_cast<const char*>(D_004AD250), 2);
   check(reinterpret_cast<LexState*>(param_1), 0x3d);
   FUN_002240b8(state);
   check(reinterpret_cast<LexState*>(param_1), 0x2c);
@@ -8957,8 +8964,10 @@ void FUN_00224350(u64 param_1, u64 param_2)
   u8 *node = *(u8 **)((u8 *)param_1 + 0x1c);
   u32 saved = *(u32 *)(node + 0x24);
   u32 buf[8];
-  FUN_00222160(param_1, (u64)D_004AD260, 0);
-  FUN_00222160(param_1, (u64)D_004AD270, 1);
+  new_localvarstr(reinterpret_cast<LexState*>(param_1),
+                  reinterpret_cast<const char*>(D_004AD260), 0);
+  new_localvarstr(reinterpret_cast<LexState*>(param_1),
+                  reinterpret_cast<const char*>(D_004AD270), 1);
   new_localvar(reinterpret_cast<LexState*>(param_1), reinterpret_cast<TString*>(param_2), 2);
   s32 count = 3;
   while (testnext(reinterpret_cast<LexState*>(param_1), 0x2c) != 0) {
