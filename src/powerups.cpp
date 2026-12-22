@@ -1712,6 +1712,20 @@ extern "C" UnkPowerUpB418* InitPowerUpState(UnkPowerUpB418* state) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b418);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" UnkPowerUpB418* InitPowerUpSnapshot(UnkPowerUpB418* snapshot, const PowerUpPickup* pickup) __asm__("FUN_0030b450");
+extern "C" UnkPowerUpB418* InitPowerUpSnapshot(UnkPowerUpB418* snapshot, const PowerUpPickup* pickup) {
+    snapshot->m_nUnk0 = 0;
+    snapshot->m_pVtbl = &D_00490B60;
+    snapshot->m_vecPos.x = pickup->m_vecPos.x;
+    snapshot->m_vecPos.y = pickup->m_vecPos.y;
+    snapshot->m_vecPos.z = pickup->m_vecPos.z;
+    snapshot->m_vecPos.pad = pickup->m_vecPos.pad;
+    snapshot->m_nUnk20 = pickup->m_bRemoved;
+    snapshot->m_nUnk21 = pickup->m_nUnk3C;
+    return snapshot;
+}
+#else
 extern "C" UnkPowerUpB418* FUN_0030b450(UnkPowerUpB418* p, u8* src) {
     p->m_nUnk0 = 0;
     p->m_pVtbl = &D_00490B60;
@@ -1721,6 +1735,7 @@ extern "C" UnkPowerUpB418* FUN_0030b450(UnkPowerUpB418* p, u8* src) {
     return p;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1771,7 +1786,7 @@ extern "C" void* InitPowerUpNetObject(PowerUpNetObject* netObj, u32 pickupHandle
     netObj->m_nQuantity = (u8)pickup->m_nQuantity;
     u32 id = netObj->m_nNetId;
     void* state = FUN_002bc730(D_007094E8, 0x30);
-    state = FUN_0030b450((UnkPowerUpB418*)state, (u8*)pickup);
+    state = InitPowerUpSnapshot((UnkPowerUpB418*)state, pickup);
     FUN_0038f5c0(netObj, &id, state);
     return netObj;
 }
@@ -1795,6 +1810,18 @@ extern "C" void* ResetPowerUpNetObject(PowerUpNetObject* netObj) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b5e0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void DestroyPowerUpNetObject(PowerUpNetObject* netObj, u32 deleteFlag) __asm__("FUN_0030b628");
+extern "C" void DestroyPowerUpNetObject(PowerUpNetObject* netObj, u32 deleteFlag) {
+    netObj->m_pVtbl = &D_00490AA0;
+    if (netObj->m_nPickupHandle != -1) {
+        FUN_001de0b8(netObj->m_nPickupHandle);
+    }
+    netObj->m_pVtbl = &D_00490B00;
+    FUN_0038e778(netObj);
+    FUN_0038e368(netObj, deleteFlag);
+}
+#else
 extern "C" void FUN_0030b628(u8* p, u32 a) {
     *(void**)(p + 0x84) = &D_00490AA0;
     if (*(s32*)(p + 0x88) != -1) {
@@ -1805,9 +1832,16 @@ extern "C" void FUN_0030b628(u8* p, u32 a) {
     FUN_0038e368(p, a);
 }
 __asm__(".balign 8\n");
+#endif
 
+#ifdef NON_MATCHING
+extern "C" void OnPowerUpNetCollect(void) __asm__("FUN_0030b698");
+extern "C" void OnPowerUpNetCollect(void) {
+}
+#else
 extern "C" void FUN_0030b698(void) {
 }
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_0030B6A0);
 
@@ -1998,7 +2032,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
                 if (self->m_nCollectorId == (u32)netState->m_nLocalPlayerId) {
                     u32 syncKey = netState->m_nSyncKey;
                     (void)syncKey;
-                    FUN_0030b698();
+                    OnPowerUpNetCollect();
                 } else {
                     FUN_001ded90(pickup, NULL, NULL, -1, (s32)(u8)self->m_nCollectorId, -1);
                 }
@@ -2008,7 +2042,7 @@ extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key)
     PowerUpKey id = *key;
     void* state = FUN_002bc730(D_007094E8, 0x30);
     s32 index = FUN_001e2ce0(self->m_nPickupHandle);
-    state = FUN_0030b450((UnkPowerUpB418*)state, (u8*)&D_004EA740[index]);
+    state = InitPowerUpSnapshot((UnkPowerUpB418*)state, &D_004EA740[index]);
     FUN_0038f5c0(self, &id, state);
 }
 #else
