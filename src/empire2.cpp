@@ -2497,7 +2497,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e9970);
 #ifdef NON_MATCHING
 void FixEmpireAircraft(CEmpireAircraft* aircraft) __asm__("FUN_002e9bd0");
 void FixEmpireAircraft(CEmpireAircraft* aircraft) {
-    FUN_003f46a8((u8*)aircraft + 0x3B0);
+    aircraft->m_damageManager.ResetDamageStatus();
     aircraft->m_bIsDamaged = 0;
 }
 #else
