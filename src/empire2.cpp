@@ -4388,6 +4388,22 @@ void UpdateEntityGridEntryVector(CEntityGridEntry* entry) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ed948);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" CPedIK* CPedIK_Construct(CPedIK* self, CPed* ped) __asm__("FUN_002edca8");
+extern "C" CPedIK* CPedIK_Construct(CPedIK* self, CPed* ped) {
+    self->m_ped = ped;
+    self->m_nFlags = 0;
+    self->m_headOrient.yaw = 0.0f;
+    self->m_headOrient.pitch = 0.0f;
+    self->m_torsoOrient.yaw = 0.0f;
+    self->m_torsoOrient.pitch = 0.0f;
+    self->m_upperArmOrient.yaw = 0.0f;
+    self->m_upperArmOrient.pitch = 0.0f;
+    self->m_lowerArmOrient.yaw = 0.0f;
+    self->m_lowerArmOrient.pitch = 0.0f;
+    return self;
+}
+#else
 extern "C" u8* FUN_002edca8(u8* self, s32 arg1) {
     *(s32*)(self + 0x00) = arg1;
     *(s32*)(self + 0x2C) = 0;
@@ -4401,6 +4417,7 @@ extern "C" u8* FUN_002edca8(u8* self, s32 arg1) {
     *(s32*)(self + 0x20) = 0;
     return self;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (8-byte copy lowering/scheduling diff only)
@@ -4881,6 +4898,14 @@ bool CPedIK::PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eea28);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" bool CPedIK_RestoreTorso(CPedIK* self) __asm__("FUN_002eeed0");
+extern "C" bool CPedIK_RestoreTorso(CPedIK* self) {
+    LimbMoveStatus result = self->MoveLimb(self->m_torsoOrient, 0.0f, 0.0f, D_004881D8);
+    self->RotateTorso(self->m_ped->m_pFrames[PED_MID], &self->m_torsoOrient, 0);
+    return result == ANGLES_SET_EXACTLY;
+}
+#else
 extern "C" bool FUN_002eeed0(u8* self) {
     CPedIK* ik = reinterpret_cast<CPedIK*>(self);
     s32 result = ik->MoveLimb(ik->m_torsoOrient, 0.0f, 0.0f, D_004881D8);
@@ -4888,6 +4913,7 @@ extern "C" bool FUN_002eeed0(u8* self) {
     FUN_002eef40(self, *(void**)(vtable + 0x2C0), self + 0x0C, 0);
     return result == 2;
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -4987,6 +5013,23 @@ void CompleteEmpireBuildingEntry(CAnimBlendAssociation* assoc, void* entryData) 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef1e8);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void FinishAnimBlendCallback(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_002ef390");
+extern "C" void FinishAnimBlendCallback(CAnimBlendAssociation* assoc, CPed* ped) {
+    assoc->m_fBlendDelta = -1000.0f;
+    assoc->m_nFlags |= 4;
+
+    CPad* pad = CPad::GetPad(0);
+    pad->DisablePlayerControls &= ~0x40;
+
+    if (assoc->m_fBlendAmount > 0.5f) {
+        ped->m_nPedFlags0 |= 0x200000ULL;
+    }
+    if (ped->m_nPedState == 0x13) {
+        FUN_00219340(reinterpret_cast<u8*>(ped), 1);
+    }
+}
+#else
 extern "C" void FUN_002ef390(u8* self, u8* ped) {
     *(f32*)(self + 0x24) = -1000.0f;
     *(u32*)(self + 0x08) |= 4;
@@ -5001,6 +5044,7 @@ extern "C" void FUN_002ef390(u8* self, u8* ped) {
         FUN_00219340(ped, 1);
     }
 }
+#endif
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
