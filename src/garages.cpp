@@ -171,7 +171,7 @@ extern "C" {
     extern CPool* ms_pPedPool __asm__("D_00487A94");
     extern CPool* ms_pVehiclePool __asm__("D_00487A98");
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
-    extern CPool* D_00487AAC;
+    extern CPool* gDummyPool __asm__("D_00487AAC");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
@@ -2064,11 +2064,11 @@ void CGarage_RefreshDoorPointers(CGarage* garage, s32 bCreate) {
                 }
             }
         } else {
-            s32 idx = FUN_004789e0(D_00487AAC);
-            if ((s8)D_00487AAC->m_byteMap[idx] < 0) {
+            s32 idx = FUN_004789e0(gDummyPool);
+            if ((s8)gDummyPool->m_byteMap[idx] < 0) {
                 needRefresh = true;
             } else {
-                u8 poolIdx = FUN_0047fab0(D_00487AAC, garage->m_pDoor1);
+                u8 poolIdx = FUN_0047fab0(gDummyPool, garage->m_pDoor1);
                 if (garage->m_bDoor1IsDummy != (poolIdx & 0x7F) ||
                     !FUN_0025e6a0(garage->m_pDoor1->m_nModelIndex)) {
                     needRefresh = true;
@@ -2089,11 +2089,11 @@ void CGarage_RefreshDoorPointers(CGarage* garage, s32 bCreate) {
                 }
             }
         } else {
-            s32 idx = FUN_004789e0(D_00487AAC);
-            if ((s8)D_00487AAC->m_byteMap[idx] < 0) {
+            s32 idx = FUN_004789e0(gDummyPool);
+            if ((s8)gDummyPool->m_byteMap[idx] < 0) {
                 needRefresh = true;
             } else {
-                u8 poolIdx = FUN_0047fab0(D_00487AAC, garage->m_pDoor2);
+                u8 poolIdx = FUN_0047fab0(gDummyPool, garage->m_pDoor2);
                 if (garage->m_bDoor2IsDummy != (poolIdx & 0x7F) ||
                     !FUN_0025e6a0(garage->m_pDoor2->m_nModelIndex)) {
                     needRefresh = true;
@@ -2362,12 +2362,12 @@ void CGarage_FindDoorsEntitiesSectorList(CGarage* garage, CPtrListDoubleLink* li
                     if (garage->m_pDoor1 == NULL) {
                         garage->m_pDoor1 = pEntity;
                         garage->field_54 = isDummy;
-                        u8 idx = (isDummy == 0) ? FUN_00472e20(ms_pObjectPool, pEntity) : FUN_0047fab0(D_00487AAC, pEntity);
+                        u8 idx = (isDummy == 0) ? FUN_00472e20(ms_pObjectPool, pEntity) : FUN_0047fab0(gDummyPool, pEntity);
                         garage->m_bDoor1IsDummy = idx & 0x7F;
                     } else {
                         garage->m_pDoor2 = pEntity;
                         garage->field_58 = isDummy;
-                        u8 idx = (isDummy == 0) ? FUN_00472e20(ms_pObjectPool, pEntity) : FUN_0047fab0(D_00487AAC, pEntity);
+                        u8 idx = (isDummy == 0) ? FUN_00472e20(ms_pObjectPool, pEntity) : FUN_0047fab0(gDummyPool, pEntity);
                         garage->m_bDoor2IsDummy = idx & 0x7F;
                     }
                 }

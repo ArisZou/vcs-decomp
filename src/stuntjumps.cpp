@@ -181,7 +181,7 @@ extern "C" {
     extern s32 m_CodePause __asm__("D_004CD11C");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
-    extern s32 D_004CD2A0;
+    extern s32 NewWeatherType __asm__("D_004CD2A0");
     extern s32 m_UserPause __asm__("D_004CD2AC");
     extern u8 D_004CD428;
     extern f32 D_004CD42C;
@@ -240,7 +240,7 @@ extern "C" {
     extern u8 D_0070F2B8[];
     extern u32 D_0070F318;
     extern u32 D_00729510[];
-    extern f32 D_0072D658[];
+    extern f32 CParticle_m_SinTable[] __asm__("D_0072D658");
     extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
 
     /* PS2 Kernel */
@@ -347,9 +347,9 @@ extern "C" {
     void FUN_002f7090(void*);
     void FUN_002f7b30(void);
     void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
-    s32 FUN_002fbfa8(void*, s32, s32, s32);
-    void FUN_002fc1f0(void);
-    void FUN_002fc2e8(s32, void*, s32);
+    s32 RwIm3DTransform(void*, s32, s32, s32) __asm__("FUN_002fbfa8");
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
+    void RwIm3DRenderIndexedPrimitive(s32, void*, s32) __asm__("FUN_002fc2e8");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
     void FUN_00317e20(void*, s32, s32);
     void FUN_00317fb8(void*, u32, s32, s32);
@@ -439,7 +439,7 @@ extern "C" {
     s32 FUN_00410ab0(void*);
     void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
-    f32 FUN_0044a1e8(f32);
+    f32 FloorF(f32) __asm__("FUN_0044a1e8");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     void FUN_0044f1f8(void*);
     s32 FUN_0044f668(void);
@@ -476,7 +476,7 @@ extern "C" {
     void FUN_004719a8(const char*, ...);
     void CRadar_Alloc(void) __asm__("FUN_00471a48");
     void FUN_00474188(void*, const char*, s32, const void*, s32);
-    u32 FUN_00478628(void*);
+    u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
     void FUN_00478bf0(u32);
     void FUN_00478c88(u32, void*);
 
@@ -1544,7 +1544,7 @@ void DrawPauseMapInfo(u8* page) {
         }
         u16 count = *reinterpret_cast<u16*>(gRadar + 0x268);
         f32 negHalfCount = -static_cast<f32>(count - 1) * 0.5f;
-        s32 rows = static_cast<s32>(-FUN_0044a1e8(negHalfCount));
+        s32 rows = static_cast<s32>(-FloorF(negHalfCount));
         for (s32 i = 0; i < rows; i++) {
             boxHeight += 16.0f;
         }
@@ -2381,7 +2381,7 @@ void UpdateWaterSeagulls(void) {
     f32 camZ = TheCamera[0x38 / 4];
     u32 camW = reinterpret_cast<u32*>(TheCamera)[0x3c / 4];
     u8 currentHour = ms_nGameClockHours;
-    if (FUN_0040d478() == 0 && FUN_0040d490() == 0 && (D_004CD2A0 == 0 || D_004CD2A0 == 4) && static_cast<u8>(currentHour - 7) < 13) {
+    if (FUN_0040d478() == 0 && FUN_0040d490() == 0 && (NewWeatherType == 0 || NewWeatherType == 4) && static_cast<u8>(currentHour - 7) < 13) {
         if (D_005103A0 == 0) {
             D_00510390[2] = 0.0f;
             D_005103A0 = 1;
@@ -2403,8 +2403,8 @@ void UpdateWaterSeagulls(void) {
                 reinterpret_cast<u32*>(pos)[3] = camW;
                 f32 dist = RandFloat01() * 60.0f + 90.0f;
                 u32 angleIdx = GetRandomNumber() & 0x3ff;
-                pos[1] += dist * (D_0072D658[angleIdx] + CParticle_m_CosTable[angleIdx]);
-                pos[0] += dist * (CParticle_m_CosTable[angleIdx] - D_0072D658[angleIdx]);
+                pos[1] += dist * (CParticle_m_SinTable[angleIdx] + CParticle_m_CosTable[angleIdx]);
+                pos[0] += dist * (CParticle_m_CosTable[angleIdx] - CParticle_m_SinTable[angleIdx]);
                 pos[2] += RandFloat01() * 20.0f + 10.0f;
                 vel[0] = RandFloat01() * 2.0f - 1.0f;
                 vel[1] = RandFloat01() * 2.0f - 1.0f;
@@ -2467,8 +2467,8 @@ void UpdateWaterBoats(void) {
             D_00487564 = m_snTimeInMilliseconds;
             f32 dist = RandFloat01() * 300.0f + 450.0f;
             u32 angleIdx = GetRandomNumber() & 0x3ff;
-            pos[1] += dist * (D_0072D658[angleIdx] + CParticle_m_CosTable[angleIdx]);
-            pos[0] += dist * (CParticle_m_CosTable[angleIdx] - D_0072D658[angleIdx]);
+            pos[1] += dist * (CParticle_m_SinTable[angleIdx] + CParticle_m_CosTable[angleIdx]);
+            pos[0] += dist * (CParticle_m_CosTable[angleIdx] - CParticle_m_SinTable[angleIdx]);
             if (FUN_0026f108(pos[0], pos[1], waterZ) != 0 && FUN_0026ff40(pos, 1) != 0) {
                 pos[2] = waterZ[0] + 9.5f;
                 vel[1] = 0.0f;
@@ -2951,7 +2951,7 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002717f8);
 void FlushWaterRenderBatch(s32 flag) __asm__("FUN_002719f8");
 void FlushWaterRenderBatch(s32 flag) {
     u8 state[48];
-    if (TempBufferVerticesStored != 0 && FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1) != 0) {
+    if (TempBufferVerticesStored != 0 && RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1) != 0) {
         FUN_004037e8(state);
         if (flag == 0) {
             FUN_00403848(1.0f, D_00487548, 1.0f, D_0048754C, state);
@@ -2959,8 +2959,8 @@ void FlushWaterRenderBatch(s32 flag) {
             FUN_00403848(1.0f, D_00487558, 1.0f, D_0048755C, state);
         }
         FUN_002f7090(state);
-        FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
-        FUN_002fc1f0();
+        RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
+        RwIm3DEnd();
         FUN_00403820(state, 2);
     }
     TempBufferVerticesStored = 0;
@@ -6026,7 +6026,7 @@ u32 WriteSaveFilePadding(McManager* mgr, s32 port, const void* name) {
     if (mgr->status == 0x1b) {
         McScratchBuffer* scratch = reinterpret_cast<McScratchBuffer*>(D_00520F90);
         scratch->top -= 0xc360;
-        u32 avail = FUN_00478628(D_00520F90);
+        u32 avail = GsBuffer_GetFreeSpace(D_00520F90);
         u8* buf = 0;
         if (avail > 0xc35f) {
             buf = scratch->top;

@@ -7,8 +7,8 @@
 #include "CWeather.h"
 
 extern "C" {
-    extern s16 D_004CD29E;
-    extern s16 D_004CD2A0;
+    extern s16 OldWeatherType __asm__("D_004CD29E");
+    extern s16 NewWeatherType __asm__("D_004CD2A0");
     extern f32 D_004EA580;
     extern f32 D_004EA584;
     extern f32 D_004EA588;
@@ -77,46 +77,46 @@ static inline f32 SqrtF(f32 x) {
 
 #ifdef NON_MATCHING
 f32 CTimeCycle_InterpolateU8(const CTimeCycle* self, const u8* from, const u8* to) {
-    return D_004EA580 * (f32)from[D_004CD29E] +
-           D_004EA588 * (f32)to[D_004CD29E] +
-           D_004EA584 * (f32)from[D_004CD2A0] +
-           D_004EA58C * (f32)to[D_004CD2A0];
+    return D_004EA580 * (f32)from[OldWeatherType] +
+           D_004EA588 * (f32)to[OldWeatherType] +
+           D_004EA584 * (f32)from[NewWeatherType] +
+           D_004EA58C * (f32)to[NewWeatherType];
 }
 
 f32 CTimeCycle_InterpolateS16(const CTimeCycle* self, const s16* from, const s16* to) {
-    return D_004EA580 * (f32)from[D_004CD29E] +
-           D_004EA588 * (f32)to[D_004CD29E] +
-           D_004EA584 * (f32)from[D_004CD2A0] +
-           D_004EA58C * (f32)to[D_004CD2A0];
+    return D_004EA580 * (f32)from[OldWeatherType] +
+           D_004EA588 * (f32)to[OldWeatherType] +
+           D_004EA584 * (f32)from[NewWeatherType] +
+           D_004EA58C * (f32)to[NewWeatherType];
 }
 
 f32 CTimeCycle_InterpolateF32(const CTimeCycle* self, const f32* from, const f32* to) {
-    return D_004EA580 * from[D_004CD29E] +
-           D_004EA588 * to[D_004CD29E] +
-           D_004EA584 * from[D_004CD2A0] +
-           D_004EA58C * to[D_004CD2A0];
+    return D_004EA580 * from[OldWeatherType] +
+           D_004EA588 * to[OldWeatherType] +
+           D_004EA584 * from[NewWeatherType] +
+           D_004EA58C * to[NewWeatherType];
 }
 
 #else
 f32 FUN_001ccd00(void* self, u8* a, u8* b) {
-    return D_004EA580 * (f32)a[D_004CD29E] +
-           D_004EA588 * (f32)b[D_004CD29E] +
-           D_004EA584 * (f32)a[D_004CD2A0] +
-           D_004EA58C * (f32)b[D_004CD2A0];
+    return D_004EA580 * (f32)a[OldWeatherType] +
+           D_004EA588 * (f32)b[OldWeatherType] +
+           D_004EA584 * (f32)a[NewWeatherType] +
+           D_004EA58C * (f32)b[NewWeatherType];
 }
 
 f32 FUN_001ccda0(void* self, s16* a, s16* b) {
-    return D_004EA580 * (f32)a[D_004CD29E] +
-           D_004EA588 * (f32)b[D_004CD29E] +
-           D_004EA584 * (f32)a[D_004CD2A0] +
-           D_004EA58C * (f32)b[D_004CD2A0];
+    return D_004EA580 * (f32)a[OldWeatherType] +
+           D_004EA588 * (f32)b[OldWeatherType] +
+           D_004EA584 * (f32)a[NewWeatherType] +
+           D_004EA58C * (f32)b[NewWeatherType];
 }
 
 f32 FUN_001cce48(void* self, f32* a, f32* b) {
-    return D_004EA580 * a[D_004CD29E] +
-           D_004EA588 * b[D_004CD29E] +
-           D_004EA584 * a[D_004CD2A0] +
-           D_004EA58C * b[D_004CD2A0];
+    return D_004EA580 * a[OldWeatherType] +
+           D_004EA588 * b[OldWeatherType] +
+           D_004EA584 * a[NewWeatherType] +
+           D_004EA58C * b[NewWeatherType];
 }
 
 #endif

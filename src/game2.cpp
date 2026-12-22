@@ -39,7 +39,7 @@ extern "C" {
     extern u32 D_00741B70[];
     extern s32 D_0048A620;
     extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
-    extern CRunningScript* D_004CD3C4;
+    extern CRunningScript* CTheScripts_pActiveScripts __asm__("D_004CD3C4");
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern void* TheHud __asm__("D_0048F374");
@@ -396,7 +396,7 @@ void ResetGameForRestart(void) {
         CClock_ms_nLastClockTick = m_snTimeInMilliseconds;
     }
     if (FUN_00255da8() != 0) {
-        for (CRunningScript* s = D_004CD3C4; s != NULL; s = s->m_pNext) {
+        for (CRunningScript* s = CTheScripts_pActiveScripts; s != NULL; s = s->m_pNext) {
             if (s->m_bIsMissionScript != 0) {
                 FUN_00253f98(CTheScripts_MissionCleanUp, s, 1);
             }

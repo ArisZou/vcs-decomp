@@ -167,14 +167,14 @@ extern "C" {
     extern u8 D_004CD140;
     extern u8 ms_nGameClockHours __asm__("D_004CD148");
     extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
-    extern f32 D_004CD14C;
+    extern f32 Foggyness __asm__("D_004CD14C");
     extern u8 D_005147A8[];
     extern u8 D_00520D60[];
     extern f32 D_006F2B00;
     extern s32 D_006F2B08[2];
     extern CVectorPad D_006F2B20;
     extern u8 D_006F3F20[];
-    extern f32 D_006F4CAC;
+    extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
     extern char D_004B83C8[];
     extern char D_004B83D0[];
     extern char D_004B83D8[];
@@ -2778,7 +2778,7 @@ void CBike::PreRender(void) {
         (ms_nGameClockHours > 19 && (randBits & 0x3F) < (u32)ms_nGameClockMinutes) ||
         ms_nGameClockHours < 7 ||
         (ms_nGameClockHours < 8 && (u32)ms_nGameClockMinutes < (randBits & 0x3F)) ||
-        (f32)randBits * 2e-05f < D_004CD14C ||
+        (f32)randBits * 2e-05f < Foggyness ||
         (f32)randBits * 2e-05f < WetRoads) {
         bLightsOn = 1;
     }
@@ -3002,7 +3002,7 @@ void CBike::PreRender(void) {
                                      &m_sLeanMatrix.m_matrix.up, pHandling->m_nRearLights + 8, 0, 0, 0);
                     }
                 } else {
-                    FUN_0027e0e8((u32)this + 0xE, tailPos, D_006F4CAC * 50.0f, 0.0f);
+                    FUN_0027e0e8((u32)this + 0xE, tailPos, TheCamera_LODDistMultiplier * 50.0f, 0.0f);
                 }
             }
         }

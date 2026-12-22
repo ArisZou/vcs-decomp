@@ -35,8 +35,8 @@ extern "C" {
     extern u8 D_00489EA8;
     extern s32 D_00489EB8;
     extern u32 D_004E4880;
-    extern f32 D_006F44E0;
-    extern f32 D_006F44E4;
+    extern f32 TheCamera_m_matrix_up_x __asm__("D_006F44E0");
+    extern f32 TheCamera_m_matrix_up_y __asm__("D_006F44E4");
     extern f32 D_004887FC;
     extern f32 D_00488800;
     extern f32 D_00488804;
@@ -61,7 +61,7 @@ extern "C" {
     extern u8 D_006F3BF0;
     extern u8 D_006F3C58;
     extern u32 D_006F3C50;
-    extern f32 D_006F44E8;
+    extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
     extern f32 D_006F44EC;
     extern u8 D_006F45B4[];
     extern u8 D_006F4CA4;
@@ -449,8 +449,8 @@ void FUN_0035c9e0(void) {
     FUN_002f39d8(*(u32*)(p + 0x1C), a << 11, d, b, c, e, f, D_004E4880, 7, 7, 2);
 
     f32 angle = 0.0f;
-    if (-D_006F44E0 != 0.0f || D_006F44E4 != 0.0f) {
-        angle = CVectorAtan2(-D_006F44E0, D_006F44E4);
+    if (-TheCamera_m_matrix_up_x != 0.0f || TheCamera_m_matrix_up_y != 0.0f) {
+        angle = CVectorAtan2(-TheCamera_m_matrix_up_x, TheCamera_m_matrix_up_y);
     }
 
     f32 xOff1 = D_004887FC * 128.0f;
@@ -1211,13 +1211,13 @@ void FUN_0035e620(void) {
     f32 dx = D_006F4500.x - D_006F3BC0.x;
     f32 dy = D_006F4500.y - D_006F3BC0.y;
     f32 dz = D_006F4500.z - D_006F3BC0.z;
-    f32 dot = D_006F44E0 * D_006F3BE0.x + D_006F44E4 * D_006F3BE0.y + D_006F44E8 * D_006F3BE0.z;
+    f32 dot = TheCamera_m_matrix_up_x * D_006F3BE0.x + TheCamera_m_matrix_up_y * D_006F3BE0.y + TheCamera_m_matrix_up_z * D_006F3BE0.z;
     D_006F3C58 = (dx * dx + dy * dy + dz * dz < 16.0f && dot > 0.98f) ? 1 : 0;
 
     D_006F3BC0 = D_006F4500;
-    D_006F3BE0.x = D_006F44E0;
-    D_006F3BE0.y = D_006F44E4;
-    D_006F3BE0.z = D_006F44E8;
+    D_006F3BE0.x = TheCamera_m_matrix_up_x;
+    D_006F3BE0.y = TheCamera_m_matrix_up_y;
+    D_006F3BE0.z = TheCamera_m_matrix_up_z;
     D_006F3BE0.pad = *(s32*)&D_006F44EC;
 
     CVector v1, v2;

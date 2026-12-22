@@ -17,9 +17,9 @@ extern "C" {
     void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     void RwRenderStateSet(s32 state, s32 val) __asm__("FUN_00175198");
     void SetRGBA(u32* out, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-    s32 FUN_002fbfa8(void* verts, s32 numVerts, s32 a, s32 b);
-    void FUN_002fc2e8(s32 prim, u16* indices, s32 numIndices);
-    void FUN_002fc1f0(void);
+    s32 RwIm3DTransform(void* verts, s32 numVerts, s32 a, s32 b) __asm__("FUN_002fbfa8");
+    void RwIm3DRenderIndexedPrimitive(s32 prim, u16* indices, s32 numIndices) __asm__("FUN_002fc2e8");
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
 
     void FUN_00407478(void);
     void FUN_00407590(void);
@@ -172,9 +172,9 @@ void FUN_004076b0(void) {
                 v[0x2F] = a;
             }
 
-            if (FUN_002fbfa8(TempBufferRenderVertices, ((s16)s->m_numParts + 1) * 2, 0, 1)) {
-                FUN_002fc2e8(3, D_00715B80, (s16)s->m_numParts * 6);
-                FUN_002fc1f0();
+            if (RwIm3DTransform(TempBufferRenderVertices, ((s16)s->m_numParts + 1) * 2, 0, 1)) {
+                RwIm3DRenderIndexedPrimitive(3, D_00715B80, (s16)s->m_numParts * 6);
+                RwIm3DEnd();
             }
         }
     }

@@ -91,7 +91,7 @@ extern s32 D_0074D528[][25];
 extern s32 D_0074DA40[][25];
 extern s32 D_006F3CA8[][7];
 extern u8 D_006F44D0[];
-extern f32 D_006F44E8;
+extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
 extern f32 D_006F4500;
 extern f32 D_006F4504;
 extern f32 D_006F4508;

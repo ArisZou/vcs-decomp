@@ -136,7 +136,7 @@ extern "C" {
     void FUN_003bb4e0(CEntity*, s32);
     s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat, s32 ignoreCameraObjects = 0);
     s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32, s32 ignoreSomeObjects = 0, s32 ignoreCameraObjects = 0);
-    f32 FUN_0044a1e8(f32);
+    f32 FloorF(f32) __asm__("FUN_0044a1e8");
     s32 CWaterLevel_GetWaterLevel(f32, f32, f32, f32*, s32) __asm__("FUN_0026ee50");
 
     void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag) __asm__("FUN_001984a8");
@@ -3187,7 +3187,7 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
     f32 lenSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
     f32 len;
     __asm__("sqrt.s %0, %1" : "=f"(len) : "f"(lenSq));
-    s32 nSteps = (s32)FUN_0044a1e8(len);
+    s32 nSteps = (s32)FloorF(len);
     if (maxSteps < nSteps) {
         nSteps = maxSteps;
     }

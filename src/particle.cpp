@@ -49,7 +49,7 @@ extern s32 m_UserPause __asm__("D_004CD2AC");
 extern s32 m_CodePause __asm__("D_004CD11C");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
-extern f32 D_004CD2A4;
+extern f32 Wind __asm__("D_004CD2A4");
 extern s8 ms_nGameClockHours __asm__("D_004CD148");
 extern s8 ms_nGameClockMinutes __asm__("D_004CD149");
 extern f32 D_006F4500;
@@ -81,7 +81,7 @@ extern tParticleSystemData* D_0070F318;
 extern CParticle* D_004CD318;
 extern CParticle D_004EFC30[750];
 extern f32 D_0072D608[20];
-extern f32 D_0072D658[1024];
+extern f32 CParticle_m_SinTable[1024] __asm__("D_0072D658");
 extern f32 CParticle_m_CosTable[1024] __asm__("D_0072E658");
 extern void** D_0048775C;
 extern void** D_00487770;
@@ -236,7 +236,7 @@ extern "C" void FUN_001e81c8() {
     const f32 degToRad = 0.017453294f;
     for (s32 i = 0; i < 1024; i++) {
         f32 angle = (f32)i * 0.3515625f * degToRad;
-        D_0072D658[i] = GameSin(angle);
+        CParticle_m_SinTable[i] = GameSin(angle);
         CParticle_m_CosTable[i] = GameCos(angle);
     }
 
@@ -842,7 +842,7 @@ extern "C" void FUN_001e9c90() {
 
             if (pData->m_Type == 0x54) {
                 u32 idx = (u32)(s32)((f32)p->m_nRotation * 2.8444445f) & 0x3FF;
-                p->m_vecVelocity.z = D_0072D658[idx] * 0.25f;
+                p->m_vecVelocity.z = CParticle_m_SinTable[idx] * 0.25f;
                 p->m_vecVelocity.y = CParticle_m_CosTable[idx];
                 p->m_vecVelocity.x = CParticle_m_CosTable[idx] * 0.5f;
                 f32 speed = sqrtf(p->m_vecVelocity.x * p->m_vecVelocity.x +
@@ -867,14 +867,14 @@ extern "C" void FUN_001e9c90() {
                 nextPos.y += step.y;
                 nextPos.z += step.z;
 
-                if (D_004CD2A4 > 0.0f) {
+                if (Wind > 0.0f) {
                     f32 stepLen = sqrtf(step.x * step.x + step.y * step.y + step.z * step.z);
                     if (stepLen != 0.0f) {
                         f32 r1 = RandFloat01();
                         f32 r2 = RandFloat01();
                         f32 wf = D_00486D7C * pData->m_fWindFactor * ms_fTimeStep;
-                        wind.x = -D_004CD2A4 * (r1 * 0.5f + 0.75f) * wf;
-                        wind.y = -D_004CD2A4 * (r2 * 0.5f + 0.75f) * wf;
+                        wind.x = -Wind * (r1 * 0.5f + 0.75f) * wf;
+                        wind.y = -Wind * (r2 * 0.5f + 0.75f) * wf;
                         wind.z *= wf;
                         p->m_vecVelocity.x += wind.x;
                         p->m_vecVelocity.y += wind.y;

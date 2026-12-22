@@ -7,7 +7,7 @@ inline void* operator new(u32, void* p) { return p; }
 
 extern "C" {
     extern void* D_004915E8;
-    extern CPool* D_00487AAC;
+    extern CPool* gDummyPool __asm__("D_00487AAC");
     extern u8 D_0070CF10[];
     extern u8 D_0070CF70[];
     extern const char D_004BB410[];
@@ -35,19 +35,19 @@ extern "C" void FUN_003a6348(CEntity* self, s32 inChrg) {
 #ifdef NON_MATCHING
 void* CDummy::operator new(u32 size) {
     (void)size;
-    return FUN_0047e858(D_00487AAC);
+    return FUN_0047e858(gDummyPool);
 }
 
 void CDummy::operator delete(void* ptr) {
-    FUN_0047e8f0(D_00487AAC, ptr);
+    FUN_0047e8f0(gDummyPool, ptr);
 }
 #else
 extern "C" void* FUN_003a63a0(u32 size) {
-    return FUN_0047e858(D_00487AAC);
+    return FUN_0047e858(gDummyPool);
 }
 
 extern "C" void FUN_003a63c8(void* ptr) {
-    FUN_0047e8f0(D_00487AAC, ptr);
+    FUN_0047e8f0(gDummyPool, ptr);
 }
 #endif
 
@@ -188,8 +188,8 @@ extern "C" bool FUN_003a6780(CDummy* self) {
     if (self == NULL) {
         return false;
     }
-    s32 idx = FUN_0047e938(D_00487AAC, self);
-    return (idx >= 0 && idx <= D_00487AAC->m_nSize);
+    s32 idx = FUN_0047e938(gDummyPool, self);
+    return (idx >= 0 && idx <= gDummyPool->m_nSize);
 }
 
 extern "C" void FUN_003a67d8(s32 a0, u32 a1) {

@@ -12,8 +12,8 @@ extern "C" {
     extern s32 D_004CD3D4;
     extern s32 D_004CD3D8;
     extern u8 D_004CD3E7;
-    extern void* D_004CD3C4;
-    extern void* D_004CD3C8;
+    extern void* CTheScripts_pActiveScripts __asm__("D_004CD3C4");
+    extern void* CTheScripts_pIdleScripts __asm__("D_004CD3C8");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
@@ -299,8 +299,8 @@ s64 FUN_003b1d68(CRunningScript* script) {
     if (script->m_bMissionFlag) {
         D_004CD3E7 = 0;
     }
-    FUN_002558f0(script, &D_004CD3C4);
-    FUN_00255928(script, &D_004CD3C8);
+    FUN_002558f0(script, &CTheScripts_pActiveScripts);
+    FUN_00255928(script, &CTheScripts_pIdleScripts);
     script->m_bIsActive = 0;
     return 1;
 }

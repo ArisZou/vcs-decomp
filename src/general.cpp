@@ -21,7 +21,7 @@ static inline f32 MinF(f32 a, f32 b) {
 extern "C" {
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
     f32 FUN_0044a8e8(f32 x, f32 y);
-    f32 FUN_0044a1e8(f32 x);
+    f32 FloorF(f32 x) __asm__("FUN_0044a1e8");
 
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
     f32 FUN_003690e0(f32 angle);
@@ -105,7 +105,7 @@ u16 CGeneral::GetNodeHeadingFromVector(f32 x, f32 y) {
     if (angle >= 6.2831855f) {
         angle -= 6.2831855f;
     }
-    return static_cast<u16>(static_cast<s32>(FUN_0044a1e8(angle * 1.2732395f)));
+    return static_cast<u16>(static_cast<s32>(FloorF(angle * 1.2732395f)));
 }
 #else
 u16 FUN_00369258(f32 x, f32 y) {
@@ -118,7 +118,7 @@ u16 FUN_00369258(f32 x, f32 y) {
     if (angle >= 6.2831855f) {
         angle = angle - 6.2831855f;
     }
-    return (u16)(s32)FUN_0044a1e8(angle * 1.2732395f);
+    return (u16)(s32)FloorF(angle * 1.2732395f);
 }
 #endif
 

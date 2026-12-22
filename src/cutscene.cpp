@@ -209,7 +209,7 @@ void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void FUN_0045db48(char*, const char*, s32);
 s32 FUN_004605f0(const char*);
 double FUN_004605d0(const char*, char**);
-s32 FUN_00461b00(const char*, const char*);
+s32 StrCaseCmp(const char*, const char*) __asm__("FUN_00461b00");
 void FUN_003cb968(s32, const char*, s32);
 void LoadCutsceneData_postload(CCutsceneMgr* mgr) __asm__("FUN_00427318");
 }
@@ -567,7 +567,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
         if (mgr->m_numCutsceneObjs != 0) {
             for (s32 i = 0; i < mgr->m_numCutsceneObjs; i++) {
                 const char* objName = mgr->m_pData->m_aAnimNames[i];
-                if (FUN_00461b00(objName, D_004C8378) == 0) {
+                if (StrCaseCmp(objName, D_004C8378) == 0) {
                     mgr->m_pData->m_aModelIds[i] = CUTMODEL_PLAYER;
                 } else if (mgr->m_pData->m_aModelIds[i] == CUTMODEL_SIMPLE) {
                     s32 modelId;

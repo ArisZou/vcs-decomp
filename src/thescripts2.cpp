@@ -80,7 +80,7 @@ extern "C" {
     extern CPool* D_00487A9C;
     extern CPool* D_00487AA0;
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
-    extern CPool* D_00487AAC;
+    extern CPool* gDummyPool __asm__("D_00487AAC");
     extern u8* D_0048A040;
     extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
@@ -100,7 +100,7 @@ extern "C" {
     extern u32 PlayerInFocus __asm__("D_004CD128");
     extern u32 D_004CD1CC;
     extern u8 D_004CD2A8;
-    extern u32* D_004CD3C4;
+    extern u32* CTheScripts_pActiveScripts __asm__("D_004CD3C4");
     extern s32 D_004CD3CC;
     extern s32 D_004CD3D4;
     extern u32 D_004CD3D8;
@@ -201,9 +201,9 @@ extern "C" {
     s32 FUN_002fa3f0(void*, s32, s32);
     void FUN_002fa410(void*);
     void FUN_002fa430(void*, s32, s32);
-    s32 FUN_002fbfa8(void*, s32, s32, s32);
+    s32 RwIm3DTransform(void*, s32, s32, s32) __asm__("FUN_002fbfa8");
     void FUN_002fc0f8(s32, s32);
-    void FUN_002fc1f0(void);
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void FUN_00347740(void*);
     void FUN_00347ca0(void*);
     void FUN_00356288(f32, f32, f32, void*);
@@ -268,7 +268,7 @@ extern "C" {
     void FUN_0043b4e0(void*);
     void CCarCtrl_JoinCarWithRoadSystem(void*) __asm__("FUN_0043b580");
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
-    f32 FUN_0044a1e8(f32);
+    f32 FloorF(f32) __asm__("FUN_0044a1e8");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
@@ -1490,7 +1490,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00259af8);
 void FUN_00259f70(u8* buf, s32* size) {
     s32 numScripts = 0;
     u32 scriptSpaceSize = *(u32*)(CTheScripts_ScriptSpace + 3);
-    for (u32* s = D_004CD3C4; s != NULL; s = (u32*)*s) {
+    for (u32* s = CTheScripts_pActiveScripts; s != NULL; s = (u32*)*s) {
         numScripts++;
     }
     s32 total = numScripts * 0x218 + scriptSpaceSize;
@@ -1552,7 +1552,7 @@ void FUN_00259f70(u8* buf, s32* size) {
                 handle = FUN_004789c0(ms_pObjectPool, (void*)ent) + 1;
             } else if (et == 12) {
                 type = 4;
-                handle = FUN_004789e0(D_00487AAC, (void*)ent) + 1;
+                handle = FUN_004789e0(gDummyPool, (void*)ent) + 1;
             }
         }
         dst32[0] = type;
@@ -1568,7 +1568,7 @@ void FUN_00259f70(u8* buf, s32* size) {
     *(u16*)((u8*)(dst32 + 3) + 2) = D_004CD3EC;
     dst32[4] = numScripts;
     u8* sDst = (u8*)(dst32 + 5);
-    for (u32* s = D_004CD3C4; s != NULL; s = (u32*)*s) {
+    for (u32* s = CTheScripts_pActiveScripts; s != NULL; s = (u32*)*s) {
         u8* src = (u8*)s;
         for (u32 i = 0; i < 0x218; i++) {
             *sDst++ = src[i];
@@ -3232,9 +3232,9 @@ void FUN_0025f260(void) {
                 line[6] = mat[0] * 23.832f + mat[8] * 8.437f + mat[12];
                 line[7] = mat[1] * 23.832f + mat[9] * 8.437f + mat[13];
                 line[8] = mat[2] * 23.832f + mat[10] * 8.437f + mat[14];
-                if (FUN_002fbfa8(TempBufferRenderVertices, 2, 0, 0) != 0) {
+                if (RwIm3DTransform(TempBufferRenderVertices, 2, 0, 0) != 0) {
                     FUN_002fc0f8(0, 1);
-                    FUN_002fc1f0();
+                    RwIm3DEnd();
                 }
             }
         }
@@ -3966,7 +3966,7 @@ s32 FUN_00261600(f32 scale, void* font, void* glyph, s32 x, s32 y, void* color, 
         }
         f32 sx5 = FUN_00262578((u8*)font);
         f32 ar5 = FUN_00262580();
-        x = (s32)((f32)x - FUN_0044a1e8(-((f32)adv * sx5 * ar5)));
+        x = (s32)((f32)x - FloorF(-((f32)adv * sx5 * ar5)));
     }
     return x;
 }
@@ -4037,12 +4037,12 @@ void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s3
     } else if ((FUN_002625e8((u8*)font) & 0x10) != 0) {
         s32 lh = FUN_003e5d90(FUN_002615d0(font));
         f32 sx = FUN_00262578((u8*)font);
-        f32 h = FUN_0044a1e8(-((f32)lh * sx));
+        f32 h = FloorF(-((f32)lh * sx));
         y = (s32)(rect[3] + ((rect[1] - rect[3]) * 0.5f - (f32)numLines * (-h) * 0.5f));
     } else if ((FUN_002625e8((u8*)font) & 0x20) != 0) {
         s32 lh = FUN_003e5d90(FUN_002615d0(font));
         f32 sx = FUN_00262578((u8*)font);
-        f32 h = FUN_0044a1e8(-((f32)lh * sx));
+        f32 h = FloorF(-((f32)lh * sx));
         y = (s32)(rect[1] - (f32)numLines * (-h));
     }
     while (*str != 0) {
@@ -4075,7 +4075,7 @@ void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s3
                 }
                 s32 lh = FUN_003e5d90(FUN_002615d0(font));
                 f32 sx = FUN_00262578((u8*)font);
-                y = (s32)((f32)y - FUN_0044a1e8(-((f32)lh * sx)));
+                y = (s32)((f32)y - FloorF(-((f32)lh * sx)));
                 break;
             }
             default:
@@ -4104,7 +4104,7 @@ void FUN_00261be8(void* font, s16* str, s32 x, s32 y, void* color, f32* rect, s3
                 }
                 s32 lh = FUN_003e5d90(FUN_002615d0(font));
                 f32 sx = FUN_00262578((u8*)font);
-                y = (s32)((f32)y - FUN_0044a1e8(-((f32)lh * sx)));
+                y = (s32)((f32)y - FloorF(-((f32)lh * sx)));
             }
         }
     }
@@ -4242,7 +4242,7 @@ s32 FUN_002625f0(void* font, s16* str, s32* outChars) {
                 s32 adv = FUN_002625d8((u8*)font) == 0 ? FUN_003e5d88(FUN_002615d0(font)) : *(s16*)((u8*)glyph + 2);
                 f32 sx = FUN_00262578((u8*)font);
                 f32 ar = FUN_00262580();
-                w = (s32)((f32)w - FUN_0044a1e8(-((f32)adv * sx * ar)));
+                w = (s32)((f32)w - FloorF(-((f32)adv * sx * ar)));
             }
             str++;
             if (outChars != NULL) {
@@ -4264,7 +4264,7 @@ s32 FUN_002625f0(void* font, s16* str, s32* outChars) {
                     s32 adv = FUN_002625d8((u8*)font) == 0 ? FUN_003e5d88(FUN_002615d0(font)) : *(s16*)((u8*)glyph + 2);
                     f32 sx = FUN_00262578((u8*)font);
                     f32 ar = FUN_00262580();
-                    w = (s32)((f32)w - FUN_0044a1e8(-((f32)adv * sx * ar)));
+                    w = (s32)((f32)w - FloorF(-((f32)adv * sx * ar)));
                 }
                 break;
             }
@@ -4320,7 +4320,7 @@ s32 FUN_00262818(void* font, s16* str, s32* outChars, s32 x, u8* rect, s32 wrap)
                 s32 adv = FUN_002625d8((u8*)font) == 0 ? FUN_003e5d88(FUN_002615d0(font)) : *(s16*)((u8*)glyph + 2);
                 f32 sx = FUN_00262578((u8*)font);
                 f32 ar = FUN_00262580();
-                w = (s32)((f32)w - FUN_0044a1e8(-((f32)adv * sx * ar)));
+                w = (s32)((f32)w - FloorF(-((f32)adv * sx * ar)));
             }
             str++;
             if (outChars != NULL) {
@@ -4337,7 +4337,7 @@ s32 FUN_00262818(void* font, s16* str, s32* outChars, s32 x, u8* rect, s32 wrap)
             s32 adv = FUN_002625d8((u8*)font) == 0 ? FUN_003e5d88(FUN_002615d0(font)) : *(s16*)((u8*)glyph + 2);
             f32 sx = FUN_00262578((u8*)font);
             f32 ar = FUN_00262580();
-            w = (s32)((f32)w + FUN_0044a1e8(-((f32)adv * sx * ar)));
+            w = (s32)((f32)w + FloorF(-((f32)adv * sx * ar)));
         }
         str--;
     }

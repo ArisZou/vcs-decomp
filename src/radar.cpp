@@ -89,9 +89,9 @@ extern f32 D_004D3E74;
 extern f32 D_004D3E78;
 extern u8 D_004D3E80[];
 extern u8 D_004D3EA0[];
-extern f32 D_006F44E0;
-extern f32 D_006F44E4;
-extern f32 D_006F44E8;
+extern f32 TheCamera_m_matrix_up_x __asm__("D_006F44E0");
+extern f32 TheCamera_m_matrix_up_y __asm__("D_006F44E4");
+extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
 extern u32 D_006F44EC;
 extern f32 D_006F4500;
 extern f32 D_006F4504;
@@ -233,7 +233,7 @@ void* CText_Construct(void*) __asm__("FUN_003fb340");
 void FUN_00408f10(void*, s32);
 f32 FUN_0044a008(f32);
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
-f32 FUN_0044a1e8(f32);
+f32 FloorF(f32) __asm__("FUN_0044a1e8");
 f32 GameSin(f32) __asm__("FUN_0044a2d0");
 f32 Acos(f32) __asm__("FUN_0044a448");
 f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
@@ -1503,9 +1503,9 @@ void FUN_00114ab0(u8* radar) {
         D_004D3E74 = 1.0f;
         return;
     }
-    f32 dx = D_006F44E0;
-    f32 dy = D_006F44E4;
-    if (FUN_003774a8(&D_006F44E0 - 4) != 3) {
+    f32 dx = TheCamera_m_matrix_up_x;
+    f32 dy = TheCamera_m_matrix_up_y;
+    if (FUN_003774a8(&TheCamera_m_matrix_up_x - 4) != 3) {
         u32 idx = (u32)TheCamera_ActiveCam * 0x270;
         u8* cam = TheCamera_Cams + idx;
         if (*(s16*)cam == 0x10) {
@@ -2302,14 +2302,14 @@ void CRadar_DrawRadarMap(CRadar* radar) {
         if (tileY > maxTileY) maxTileY = tileY;
         if (tileY < minTileY) minTileY = tileY;
     }
-    f32 floorMinX = FUN_0044a1e8(minTileX);
-    f32 floorMaxX = FUN_0044a1e8(maxTileX);
-    f32 floorMinY = FUN_0044a1e8(minTileY);
-    f32 floorMaxY = FUN_0044a1e8(maxTileY);
-    if (floorMinX == floorMaxX && (minTileX - FUN_0044a1e8(minTileX)) < (FUN_0044a008(maxTileX) - maxTileX)) {
+    f32 floorMinX = FloorF(minTileX);
+    f32 floorMaxX = FloorF(maxTileX);
+    f32 floorMinY = FloorF(minTileY);
+    f32 floorMaxY = FloorF(maxTileY);
+    if (floorMinX == floorMaxX && (minTileX - FloorF(minTileX)) < (FUN_0044a008(maxTileX) - maxTileX)) {
         floorMinX -= 1.0f;
     }
-    if (floorMinY == floorMaxY && (minTileY - FUN_0044a1e8(minTileY)) < (FUN_0044a008(maxTileY) - maxTileY)) {
+    if (floorMinY == floorMaxY && (minTileY - FloorF(minTileY)) < (FUN_0044a008(maxTileY) - maxTileY)) {
         floorMinY -= 1.0f;
     }
     RwRenderStateSet(0xB, 0);
@@ -2682,8 +2682,8 @@ void FUN_00119918(u8* radar, f32 radius) {
                 }
             }
             if (ok) {
-                if (-(D_006F44E0 * pos[0] + D_006F44E4 * pos[1] + D_006F44E8 * pos[2]) <
-                    -(D_006F44E0 * D_006F4500 + D_006F44E4 * D_006F4504 + D_006F44E8 * D_006F4508)) {
+                if (-(TheCamera_m_matrix_up_x * pos[0] + TheCamera_m_matrix_up_y * pos[1] + TheCamera_m_matrix_up_z * pos[2]) <
+                    -(TheCamera_m_matrix_up_x * D_006F4500 + TheCamera_m_matrix_up_y * D_006F4504 + TheCamera_m_matrix_up_z * D_006F4508)) {
                     RwRenderStateSet(1, *(s32*)D_006EDD90);
                     f32 out[3];
                     f32 w = 0.0f, h = 0.0f;

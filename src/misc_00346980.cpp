@@ -12,7 +12,7 @@ extern char D_004B84B0[];
 
 RwTexture* FUN_00346b80(const char* name);
 s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
-s32 FUN_00461b00(const char* a, const char* b);
+s32 StrCaseCmp(const char* a, const char* b) __asm__("FUN_00461b00");
 s32 FUN_00366480(const char* name);
 
 void FUN_00346980(s32 init, s32 priority) {
@@ -52,7 +52,7 @@ RwTexture* FUN_00346a80(RwTexDictionary* dict, const char* name) {
     RwLLLink* node = end->next;
     while (node != end) {
         RwTexture* tex = (RwTexture*)((u8*)node - 8);
-        if (tex->name && FUN_00461b00(tex->name, name) == 0)
+        if (tex->name && StrCaseCmp(tex->name, name) == 0)
             return tex;
         node = node->next;
     }

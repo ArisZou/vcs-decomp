@@ -32,10 +32,10 @@ extern "C" {
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern f32 WetRoads __asm__("D_004CD13C");
-    extern f32 D_004CD14C;
+    extern f32 Foggyness __asm__("D_004CD14C");
     extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
-    extern f32 D_004CD2A4;
-    extern f32 D_004CD2C8;
+    extern f32 Wind __asm__("D_004CD2A4");
+    extern f32 CloudCoverage __asm__("D_004CD2C8");
     extern f32 D_004878A0;
     extern s32 D_004878AC;
     extern s32 D_004878B0;
@@ -88,9 +88,9 @@ extern "C" {
     void FUN_003a0d08(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
     void FUN_003a12b0(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
     u32 FUN_002fbd78(RwIm2DVertex* verts, u32 numVerts, s32 a, s32 b);
-    s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
-    void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
-    void FUN_002fc1f0(void);
+    s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
+    void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void SetFrictionMoveSpeed(CPhysical* phys, const CVectorPad* v) __asm__("FUN_003562c0");
     s32 FUN_003e98c8(CVehicle* veh);
     void FUN_00303800(CVectorPad* out, CVehicle* veh, s32 door, CPed* ped);
@@ -845,7 +845,7 @@ void CCoronas::Render() {
 
             if (corona.texture != NULL) {
                 f32 clampedZ = (spriteCoors.z < 40.0f) ? spriteCoors.z : 40.0f;
-                f32 fogscale = D_004CD14C * clampedZ * 0.025f + 1.0f;
+                f32 fogscale = Foggyness * clampedZ * 0.025f + 1.0f;
                 if (corona.id == SUN_CORE) {
                     spriteCoors.z = FUN_0018f3f8(D_0051E490) * 0.95f;
                 }
@@ -1069,9 +1069,9 @@ void CCoronas::RenderSunReflection() {
     f32 dz = sunDir.z - 0.25f;
     if (dz < 0.0f) dz = -dz;
     f32 intensity = (0.3f - dz) * 3.333f *
-        (1.0f - D_004CD2C8) *
-        (1.0f - D_004CD14C) *
-        (1.0f - D_004CD2A4);
+        (1.0f - CloudCoverage) *
+        (1.0f - Foggyness) *
+        (1.0f - Wind);
     if (intensity <= 0.0f) {
         return;
     }
@@ -1084,7 +1084,7 @@ void CCoronas::RenderSunReflection() {
     CVectorPad sunPos(
         sunDir.x * 40.0f + TheCamera.m_matrix.pos.x,
         sunDir.y * 40.0f + TheCamera.m_matrix.pos.y,
-        D_004CD2A4 * 0.5f + 6.1f);
+        Wind * 0.5f + 6.1f);
 
     CVectorPad dir = gTimeCycle->m_vecDir[gTimeCycle->m_nCurrentStoredValue];
     dir.z = 0.0f;
@@ -1207,9 +1207,9 @@ void CCoronas::RenderSunReflection() {
     RwRenderStateSet(10, 1);
     RwRenderStateSet(1, *(s32*)D_00487758[4]);
 
-    if (FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1) != 0) {
-        FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
-        FUN_002fc1f0();
+    if (RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1) != 0) {
+        RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
+        RwIm3DEnd();
     }
 
     RwRenderStateSet(6, 1);

@@ -698,8 +698,8 @@ extern s32 D_004CD3D0;
 extern s32 D_004CD3D4;
 extern const char D_004AE178[];
 extern u8 D_0072F8D0[];
-extern u8* D_004CD3C4;
-extern u8* D_004CD3C8;
+extern u8* CTheScripts_pActiveScripts __asm__("D_004CD3C4");
+extern u8* CTheScripts_pIdleScripts __asm__("D_004CD3C8");
 extern CMissionCleanup CTheScripts_MissionCleanUp __asm__("D_0050C970");
 extern u8 MusicManager[] __asm__("D_004E41E0");
 extern s32 D_004CD3E0;
@@ -1106,12 +1106,12 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00255290);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 CTheScripts_Init(s32 bLoadData) {
     s32 ret = 0;
-    D_004CD3C4 = NULL;
-    D_004CD3C8 = NULL;
+    CTheScripts_pActiveScripts = NULL;
+    CTheScripts_pIdleScripts = NULL;
     CRunningScript* script = reinterpret_cast<CRunningScript*>(D_0072F8D0);
     do {
         CRunningScript_Init(script);
-        CRunningScript_AddScriptToList(script, reinterpret_cast<CRunningScript**>(&D_004CD3C8));
+        CRunningScript_AddScriptToList(script, reinterpret_cast<CRunningScript**>(&CTheScripts_pIdleScripts));
         script++;
     } while (reinterpret_cast<u32>(script) < 0x7404D0);
 
@@ -1301,23 +1301,23 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", func_00255948);
 
 #ifdef NON_MATCHING
 CRunningScript* CTheScripts_StartNewScript(u32 ip) {
-    CRunningScript* script = reinterpret_cast<CRunningScript*>(D_004CD3C8);
-    CRunningScript_RemoveScriptFromList(script, reinterpret_cast<CRunningScript**>(&D_004CD3C8));
+    CRunningScript* script = reinterpret_cast<CRunningScript*>(CTheScripts_pIdleScripts);
+    CRunningScript_RemoveScriptFromList(script, reinterpret_cast<CRunningScript**>(&CTheScripts_pIdleScripts));
     script->m_nId = D_0048742C++;
     CRunningScript_Init(script);
     script->m_nIp = ip;
-    CRunningScript_AddScriptToList(script, reinterpret_cast<CRunningScript**>(&D_004CD3C4));
+    CRunningScript_AddScriptToList(script, reinterpret_cast<CRunningScript**>(&CTheScripts_pActiveScripts));
     script->m_bIsActive = 1;
     return script;
 }
 #else
 void* FUN_00255950(u32 ip) {
-    u8* script = D_004CD3C8;
-    CRunningScript_RemoveScriptFromList((CRunningScript*)script, (CRunningScript**)&D_004CD3C8);
+    u8* script = CTheScripts_pIdleScripts;
+    CRunningScript_RemoveScriptFromList((CRunningScript*)script, (CRunningScript**)&CTheScripts_pIdleScripts);
     *(s32*)(script + 8) = D_0048742C++;
     CRunningScript_Init(reinterpret_cast<CRunningScript*>(script));
     *(u32*)(script + 0x10) = ip;
-    FUN_00255928(script, &D_004CD3C4);
+    FUN_00255928(script, &CTheScripts_pActiveScripts);
     script[0x208] = 1;
     return script;
 }
@@ -1372,7 +1372,7 @@ void CTheScripts_Process(void) {
     D_00487428 = 1;
     D_004CD3FC = 0;
 
-    CRunningScript* script = reinterpret_cast<CRunningScript*>(D_004CD3C4);
+    CRunningScript* script = reinterpret_cast<CRunningScript*>(CTheScripts_pActiveScripts);
     while (script != NULL) {
         CRunningScript* next = script->m_pNext;
         script->m_anLocalVariables[104] += ms;

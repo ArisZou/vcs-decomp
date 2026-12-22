@@ -80,7 +80,7 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern u8 PlayerInFocus __asm__("D_004CD128");
-    extern f32 D_004CD14C;
+    extern f32 Foggyness __asm__("D_004CD14C");
     extern s32 D_004CD340;
     extern u8 D_004CD3BD;
     extern s32 D_004CD3C0;
@@ -383,7 +383,7 @@ extern "C" {
     void CPlaceable_SetPosn(f32, f32, f32, void*) __asm__("FUN_00472688");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void FUN_00473dc8(const char*);
-    u32 FUN_00478628(void*);
+    u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
     s32 FUN_00478928(s32*, void*);
 }
 
@@ -1142,7 +1142,7 @@ void CPointLights_RenderFogEffect(void) {
         do {
             const RegisteredPointLight* light = &lights[i];
             if (light->fogType == FOG_NORMAL || light->fogType == FOG_ALWAYS) {
-                f32 fogginess = (light->fogType == FOG_NORMAL) ? D_004CD14C : 1.0f;
+                f32 fogginess = (light->fogType == FOG_NORMAL) ? Foggyness : 1.0f;
                 if (fogginess != 0.0f) {
                     if (light->type == LIGHT_DIRECTIONAL) {
                         f32 x0 = light->pos[0];
@@ -1513,7 +1513,7 @@ u32 LightSet_WriteVuPacket(u32 vuAddr, LightSet* lightSet) {
     D_00520FA8[1] = ((u64)(vuAddr | 0x6C090000) << 32) | 0x10000000;
     u64* packetDst = D_00520FA8 + 2;
     D_00520FA8 = packetDst;
-    u32 space = FUN_00478628(D_00520F90);
+    u32 space = GsBuffer_GetFreeSpace(D_00520F90);
     u64* dst = NULL;
     if (space > 0x8F) {
         D_00520FA8 += 0x12;

@@ -16,7 +16,7 @@ void FUN_001ed840(void* param_1);
 void FUN_001eeca0(void* param_1, s32 param_2);
 void FUN_001ee918(void* param_1, s32 param_2);
 void FUN_001eec70(void* param_1);
-u32 FUN_00478628(void* param_1);
+u32 GsBuffer_GetFreeSpace(void* param_1) __asm__("FUN_00478628");
 u32 FUN_0040c430(u32 param_1);
 void FUN_0040c498(int param_1);
 void* FUN_0040c4b8(void* param_1, void* param_2, u32 param_3, u64 param_4, u64 param_5, u32 (*param_6)(u32), s32 param_7, GsRGBA param_8);
@@ -271,7 +271,7 @@ void FUN_0040c400(void* param_1, void* param_2, u32 param_3, u64 param_4, u64 pa
 
 u32 FUN_0040c430(u32 param_1) {
     u32 ret = D_00520F90.unk18;
-    u32 space = FUN_00478628(&D_00520F90);
+    u32 space = GsBuffer_GetFreeSpace(&D_00520F90);
     u32 bytes = param_1 << 4;
     if (space < bytes) {
         return 0;

@@ -144,7 +144,7 @@ extern "C" {
     s32 Timer2_GetTextureBase(void) __asm__("FUN_002fa128");
     s32 Timer2_GetProgressTier(void) __asm__("FUN_002fa2c0");
     s32 FloatToInt(f32 v) __asm__("FUN_0030c984");
-    u32 FUN_00478628(void* p);
+    u32 GsBuffer_GetFreeSpace(void* p) __asm__("FUN_00478628");
 
     extern s32 D_00520840;
     extern u8 D_00520690[];
@@ -919,14 +919,14 @@ void Timer2_BindTexture(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 
     if (D_00488318 == 0) {
         const u32 size = mipCount << 7;
         u64* cur = D_00520F90.GetPacketCursor();
-        if (FUN_00478628(&D_00520F90) >= size) {
+        if (GsBuffer_GetFreeSpace(&D_00520F90) >= size) {
             D_00520F90.AdvancePacketCursor(size);
             pkt0 = cur;
         }
     } else {
         const u32 size = mipCount << 5;
         u64* cur = D_00520F90.GetPacketCursor();
-        if (FUN_00478628(&D_00520F90) >= size) {
+        if (GsBuffer_GetFreeSpace(&D_00520F90) >= size) {
             D_00520F90.AdvancePacketCursor(size);
             pkt1 = cur;
         }
@@ -983,7 +983,7 @@ void Timer2_BindTexture(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 
     *p++ = 0x5100000500000000ULL;
     D_00520F90.SetPacketCursor(p);
     u64* pkt2 = NULL;
-    if (FUN_00478628(&D_00520F90) >= 0x50) {
+    if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x50) {
         D_00520F90.AdvancePacketCursor(0x50);
         pkt2 = p;
     }
@@ -1062,13 +1062,13 @@ void Timer2_UploadClut(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
     u64* pkt1 = NULL;
     if (D_00488318 == 0) {
         u64* cur = D_00520F90.GetPacketCursor();
-        if (FUN_00478628(&D_00520F90) >= 0x80) {
+        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x80) {
             D_00520F90.AdvancePacketCursor(0x80);
             pkt0 = cur;
         }
     } else {
         u64* cur = D_00520F90.GetPacketCursor();
-        if (FUN_00478628(&D_00520F90) >= 0x20) {
+        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x20) {
             D_00520F90.AdvancePacketCursor(0x20);
             pkt1 = cur;
         }
@@ -1102,7 +1102,7 @@ void Timer2_UploadClut(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
         D_00520F90.SetPacketCursor(p);
 
         u64* pkt2 = NULL;
-        if (FUN_00478628(&D_00520F90) >= 0x20) {
+        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x20) {
             D_00520F90.AdvancePacketCursor(0x20);
             pkt2 = p;
         }
@@ -1241,7 +1241,7 @@ void Timer2_SetTextureMatrix(const Timer2TexMatrix* matrix) {
     D_00520F90.unk18 = reinterpret_cast<u32>(p);
 
     Timer2TexMatrix* dst = NULL;
-    if (FUN_00478628(&D_00520F90) >= 0x30) {
+    if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x30) {
         D_00520F90.AdvancePacketCursor(0x30);
         dst = reinterpret_cast<Timer2TexMatrix*>(p);
     }
@@ -1539,7 +1539,7 @@ static inline void FlushGsRegQueue(void) {
         s32 count = D_00488308;
         s32 qwords = count + 2;
         u64* cur = (u64*)D_00520F90.unk18;
-        u32 avail = FUN_00478628(&D_00520F90);
+        u32 avail = GsBuffer_GetFreeSpace(&D_00520F90);
         u64* pkt = NULL;
         if (avail >= (u32)(qwords * 16)) {
             D_00520F90.unk18 += qwords * 16;
@@ -1738,7 +1738,7 @@ void Timer2_SubmitIm3d(Timer2Im3dStreams* streams, u32 count, u32 mask) {
     u32 totalQwords = qwPerBatch * numBatches + 3;
     u64* cur = D_00520F90.GetPacketCursor();
     u64* pkt = NULL;
-    if (FUN_00478628(&D_00520F90) >= totalQwords * 16) {
+    if (GsBuffer_GetFreeSpace(&D_00520F90) >= totalQwords * 16) {
         D_00520F90.AdvancePacketCursor(totalQwords * 16);
         pkt = cur;
     }
@@ -1862,7 +1862,7 @@ void Timer2_FlushRenderState(void) {
         D_00520F90.SetPacketCursor(p);
 
         SlotHeader* dst = NULL;
-        if (FUN_00478628(&D_00520F90) >= 0x30) {
+        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x30) {
             D_00520F90.AdvancePacketCursor(0x30);
             dst = reinterpret_cast<SlotHeader*>(p);
         }
@@ -1934,7 +1934,7 @@ void Timer2_FlushRenderState(void) {
         D_00520F90.SetPacketCursor(p);
 
         Timer2CtrlBlock* dst = NULL;
-        if (FUN_00478628(&D_00520F90) >= 0x50) {
+        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x50) {
             D_00520F90.AdvancePacketCursor(0x50);
             dst = reinterpret_cast<Timer2CtrlBlock*>(p);
         }
@@ -1970,7 +1970,7 @@ void Timer2_FlushRenderState(void) {
         D_00520F90.SetPacketCursor(p + 16);
 
         Timer2Vec4* dst = NULL;
-        if (FUN_00478628(&D_00520F90) >= 0x60) {
+        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x60) {
             D_00520F90.AdvancePacketCursor(0x60);
             dst = reinterpret_cast<Timer2Vec4*>(p + 16);
         }
@@ -2176,7 +2176,7 @@ void Timer2_EmitIm3dLine(s32 context, s32 primType, Timer2ClipVertex* vertex0, T
 
     u64* cursor = D_00520F90.GetPacketCursor();
     u64* packet = NULL;
-    if (FUN_00478628(&D_00520F90) >= 0x90) {
+    if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x90) {
         D_00520F90.AdvancePacketCursor(0x90);
         packet = cursor;
     }
@@ -2351,7 +2351,7 @@ void Timer2_UploadRangeTransform(f32 x, f32 y, f32 z) {
     D_00520F90.SetPacketCursor(cursor);
 
     Timer2RangeTransform* transform = NULL;
-    if (FUN_00478628(&D_00520F90) >= 0x30) {
+    if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x30) {
         D_00520F90.AdvancePacketCursor(0x30);
         transform = reinterpret_cast<Timer2RangeTransform*>(cursor);
     }

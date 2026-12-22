@@ -72,7 +72,7 @@ extern PedGroup D_00488014Groups[] __asm__("D_00488014");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern u8* ms_modelInfoPtrs __asm__("D_00486518");
 extern u8* ms_pObjectPool __asm__("D_00487AA4");
-extern u8* D_00487AAC;
+extern u8* gDummyPool __asm__("D_00487AAC");
 extern u8* ms_pPedPool __asm__("D_00487A94");
 extern u16 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
@@ -439,7 +439,7 @@ struct CPopulationModelIndices {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CPopulation_ManagePopulation(void) {
     CPool* objPool = CPools::GetObjectPool();
-    CPool* dummyPool = reinterpret_cast<CPool*>(D_00487AAC);
+    CPool* dummyPool = reinterpret_cast<CPool*>(gDummyPool);
     CPool* pedPool = CPools::GetPedPool();
     const CPopulationModelIndices* modelIndices = reinterpret_cast<const CPopulationModelIndices*>(D_0048A040);
     u32 slice = CTimer::GetFrameCounter() & 0x1F;

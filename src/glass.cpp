@@ -86,9 +86,9 @@ extern "C" {
     void FUN_00130da8(void);
 
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
-    s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
-    void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
-    void FUN_002fc1f0(void);
+    s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
+    void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void FUN_00154c38(s32 id, CVectorPad* pos, s32 a2);
     f32 RandFloat01(void) __asm__("FUN_004080b8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -658,9 +658,9 @@ void FUN_0012ea80(void) {
         RwRenderStateSet(8, 2);
         RwRenderStateSet(9, 2);
         RwRenderStateSet(1, *gpShadowExplosionTex);
-        if (FUN_002fbfa8(TempBufferRenderVertices, D_004DE22C, 0, 1)) {
-            FUN_002fc2e8(3, TempBufferRenderIndexList, D_004DE228);
-            FUN_002fc1f0();
+        if (RwIm3DTransform(TempBufferRenderVertices, D_004DE22C, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, D_004DE228);
+            RwIm3DEnd();
         }
         D_004DE228 = 0;
         D_004DE22C = 0;
@@ -675,9 +675,9 @@ void FUN_0012eb20(void) {
         RwRenderStateSet(1, D_004FE7A8);
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
-        if (FUN_002fbfa8(D_0070AE50, D_004DE234 - 256, 0, 1)) {
-            FUN_002fc2e8(3, D_0070CA50, D_004DE230 - 512);
-            FUN_002fc1f0();
+        if (RwIm3DTransform(D_0070AE50, D_004DE234 - 256, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, D_0070CA50, D_004DE230 - 512);
+            RwIm3DEnd();
         }
         D_004DE234 = 256;
         D_004DE230 = 512;
@@ -689,9 +689,9 @@ void FUN_0012ebd8(void) {
         RwRenderStateSet(1, *D_00489180);
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
-        if (FUN_002fbfa8(D_0070BA50, D_004DE23C - 384, 0, 1)) {
-            FUN_002fc2e8(3, D_0070CC50, D_004DE238 - 768);
-            FUN_002fc1f0();
+        if (RwIm3DTransform(D_0070BA50, D_004DE23C - 384, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, D_0070CC50, D_004DE238 - 768);
+            RwIm3DEnd();
         }
         D_004DE23C = 384;
         D_004DE238 = 768;

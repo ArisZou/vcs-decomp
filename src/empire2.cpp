@@ -88,7 +88,7 @@ extern "C" {
     void FUN_003cba00(s32 id);
     s32 CStreaming_HasModelLoaded(s32 id) __asm__("FUN_003cba78");
     s32 FUN_002f7528(void* a, s32 b);
-    u32 FUN_00478628(void* a);
+    u32 GsBuffer_GetFreeSpace(void* a) __asm__("FUN_00478628");
     void FUN_003a7a28(s32 a);
     void FUN_003a7a70(s32 a, void* b);
     u64 FUN_00444200(u64 a, u64 b);
@@ -3674,7 +3674,7 @@ void AddEmpireMapRenderDraw(EmpireMapRender* self, CMatrix* matrix) {
     if (visible == 1) {
         if (static_cast<u32>(self->m_nCountA) < static_cast<u32>(self->m_nCapacity)) {
             D_00520F90.unk1C -= 0x50;
-            u32 freeBytes = FUN_00478628(&D_00520F90);
+            u32 freeBytes = GsBuffer_GetFreeSpace(&D_00520F90);
             s32 packet = 0;
             if (freeBytes > 0x4F) {
                 packet = static_cast<s32>(D_00520F90.unk1C);
@@ -3689,7 +3689,7 @@ void AddEmpireMapRenderDraw(EmpireMapRender* self, CMatrix* matrix) {
     } else {
         if (static_cast<u32>(self->m_nCountB) < static_cast<u32>(self->m_nCapacity)) {
             D_00520F90.unk1C -= 0x50;
-            u32 freeBytes = FUN_00478628(&D_00520F90);
+            u32 freeBytes = GsBuffer_GetFreeSpace(&D_00520F90);
             s32 packet = 0;
             if (freeBytes > 0x4F) {
                 packet = static_cast<s32>(D_00520F90.unk1C);
@@ -5497,7 +5497,7 @@ void RenderColourOverlay(u32 color) {
 
     u32 numStrips = ((u32)width >> 5) + 1;
     u64* oldCursor = D_00520F90.GetPacketCursor();
-    u32 space = (u32)FUN_00478628(&D_00520F90);
+    u32 space = (u32)GsBuffer_GetFreeSpace(&D_00520F90);
     u64* dst = NULL;
     if (numStrips * 0x60 + 0x20 <= space) {
         D_00520F90.SetPacketCursor(oldCursor + numStrips * 0xC + 4);

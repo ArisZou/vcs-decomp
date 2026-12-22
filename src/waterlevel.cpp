@@ -76,7 +76,7 @@ extern "C" {
     extern f32 D_006F4508;
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 m_FrameCounter __asm__("D_004CD124");
-    extern f32 D_004CD2A4;
+    extern f32 Wind __asm__("D_004CD2A4");
     extern f32 D_006F4CB8;
     extern s32 D_004CD5B4;
     extern u8* D_00486838;
@@ -138,9 +138,9 @@ extern "C" {
     void CTxdStore_SetCurrentTxd(void* txd) __asm__("FUN_003a5ad8");
     void* RwTextureRead(const char* name, s32 flags) __asm__("FUN_00346c80");
     void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
-    s32 FUN_002fbfa8(void* verts, s32 count, void* mat, s32 flags);
-    void FUN_002fc2e8(s32 primType, void* indices, s32 count);
-    void FUN_002fc1f0(void);
+    s32 RwIm3DTransform(void* verts, s32 count, void* mat, s32 flags) __asm__("FUN_002fbfa8");
+    void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 count) __asm__("FUN_002fc2e8");
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
 }
 
 #ifdef NON_MATCHING
@@ -835,10 +835,10 @@ void CRubbish::Update(void) {
     }
 
     u32 mask = 0x1F;
-    if (D_004CD2A4 >= 0.1f) {
+    if (Wind >= 0.1f) {
         mask = 7;
-        if (D_004CD2A4 >= 0.4f) {
-            mask = (D_004CD2A4 < 0.7f) ? 1 : 0;
+        if (Wind >= 0.4f) {
+            mask = (Wind < 0.7f) ? 1 : 0;
         }
     }
     if ((CTimer::m_FrameCounter & mask) == 0) {
@@ -847,9 +847,9 @@ void CRubbish::Update(void) {
         if (target->m_state == 1) {
             target->m_moveStart = CTimer::m_snTimeInMilliseconds;
             target->m_moveDuration =
-                (u32)FloatToInt(D_004CD2A4 * 1500.0f + 1000.0f);
+                (u32)FloatToInt(Wind * 1500.0f + 1000.0f);
             target->m_animHeight = 0.2f;
-            f32 dist = D_004CD2A4 * 3.0f;
+            f32 dist = Wind * 3.0f;
             target->m_xDist = dist;
             target->m_yDist = dist;
             s32 foundGround = 0;
@@ -1046,11 +1046,11 @@ void CRubbish::Render(void) {
             }
 
             if (TempBufferIndicesStored != 0 &&
-                FUN_002fbfa8(TempBufferRenderVertices,
+                RwIm3DTransform(TempBufferRenderVertices,
                              TempBufferVerticesStored, NULL, 1)) {
-                FUN_002fc2e8(3, TempBufferRenderIndexList,
+                RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList,
                              TempBufferIndicesStored);
-                FUN_002fc1f0();
+                RwIm3DEnd();
             }
         }
 

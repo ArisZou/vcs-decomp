@@ -508,7 +508,7 @@ extern "C" {
     void FUN_004037e8(void*);
     void FUN_00460530(void (*)(void));
     void FUN_00317e00(GsState006EDCA0*, u32*, u32*);
-    f32 FUN_0044a1e8(f32);
+    f32 FloorF(f32) __asm__("FUN_0044a1e8");
     void FUN_00403848(f32, f32, f32, f32, void*);
     void FUN_002f7090(void*);
     s32 FUN_00242078(void*, s32, s32);
@@ -558,7 +558,7 @@ extern "C" {
     u32 FUN_002bbb00(void*);
     s32 FUN_002bb8f0(void*, void*);
     void MemCpy(void*, void*, s32) __asm__("FUN_0045ce10");
-    u32 FUN_00478628(void*);
+    u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
     void FUN_002f7d58(void*);
     s32 FUN_002f7420(void);
     s32 FUN_00242198(void*, s32, s32);
@@ -1588,11 +1588,11 @@ void WorldSectors_DrawSectorQuad(f32 width, f32 height) {
     FUN_00317e00(&D_006EDCA0, &flags[0], &flags[1]);
     f32 offsetX = 0.0f;
     if (flags[0] == 0) {
-        offsetX = -FUN_0044a1e8(width * 0.5f);
+        offsetX = -FloorF(width * 0.5f);
     }
     f32 offsetY = 0.0f;
     if (flags[1] == 0) {
-        offsetY = -FUN_0044a1e8(height * 0.5f);
+        offsetY = -FloorF(height * 0.5f);
     }
     FUN_00403848(width, offsetX, height, offsetY, D_0050AB88);
     FUN_002f7090(D_0050AB88);
@@ -3592,7 +3592,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
 
                 s32 roundedSize = allocSize >= 0 ? allocSize : static_cast<s32>(range + 0x1f);
                 s32 delta = 1 - (roundedSize >> 4);
-                u32 freeSpace = FUN_00478628(D_00520F90);
+                u32 freeSpace = GsBuffer_GetFreeSpace(D_00520F90);
                 if (static_cast<u32>(delta * 16) <= freeSpace) {
                     gs->unk18 += static_cast<u32>(delta * 16);
                 }
@@ -4129,7 +4129,7 @@ void WorldSectors_AddOverlayEntry(WorldSectors* ws, OverlayModelInfo* modelInfo,
 
     GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(D_00520F90);
     gs->unk1C -= 0x400;
-    u32 freeSpace = FUN_00478628(D_00520F90);
+    u32 freeSpace = GsBuffer_GetFreeSpace(D_00520F90);
     u32 matrixPtr = 0;
     if (freeSpace > 0x3ff) {
         matrixPtr = gs->unk1C;

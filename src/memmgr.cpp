@@ -18,7 +18,7 @@ extern "C" {
 
     void FUN_0024ebb8(void);
     void FUN_0024eba0(void* a, void* b);
-    s32 FUN_00461b00(const char* a, const char* b);
+    s32 StrCaseCmp(const char* a, const char* b) __asm__("FUN_00461b00");
     u32 StrLen(const char* s) __asm__("FUN_0045d680");
     void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
     void OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
@@ -325,7 +325,7 @@ INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00107048);
 #endif
 
 extern "C" void FUN_001070d8(s32 self, const char* str) {
-    if (FUN_00461b00(str, (const char*)D_00499410) != 0) {
+    if (StrCaseCmp(str, (const char*)D_00499410) != 0) {
         s32 len = StrLen(str);
         char* p = (char*)OperatorNewArray(len + 1);
         *(void**)(self + 0x2c) = p;

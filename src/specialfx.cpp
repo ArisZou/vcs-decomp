@@ -162,7 +162,7 @@ extern "C" {
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_006EDCA0[];
     extern u8 TheCamera[] __asm__("D_006F44D0");
-    extern f32 D_006F4CAC;
+    extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
     extern s32 D_006F50A8;
     extern s32 D_006F50AC;
     extern s32 D_006F50B0;
@@ -193,9 +193,9 @@ extern "C" {
 
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
     void FUN_0023e720(s32 val);
-    s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
-    void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
-    void FUN_002fc1f0(void);
+    s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
+    void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
     s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
     void CTxdStore_SetCurrentTxd(s32 slot) __asm__("FUN_003a5ad8");
@@ -776,9 +776,9 @@ extern "C" void FUN_00168518(void) {
                 D_004E18D0[8].x = m1x; D_004E18D0[8].y = m1y; D_004E18D0[8].z = m1z - size;
                 D_004E18D0[9].x = m1x - upX; D_004E18D0[9].y = m1y - upY; D_004E18D0[9].z = m1z;
 
-                if (FUN_002fbfa8(D_004E18D0, 10, 0, 1)) {
-                    FUN_002fc2e8(3, (void*)0x481D00, 48);
-                    FUN_002fc1f0();
+                if (RwIm3DTransform(D_004E18D0, 10, 0, 1)) {
+                    RwIm3DRenderIndexedPrimitive(3, (void*)0x481D00, 48);
+                    RwIm3DEnd();
                 }
 
                 for (s32 v = 0; v < 5; v++) {
@@ -800,9 +800,9 @@ extern "C" void FUN_00168518(void) {
                 D_004E18D0[8].x = m2x; D_004E18D0[8].y = m2y; D_004E18D0[8].z = m2z - size;
                 D_004E18D0[9].x = m2x - upX; D_004E18D0[9].y = m2y - upY; D_004E18D0[9].z = m2z;
 
-                if (FUN_002fbfa8(D_004E18D0, 10, 0, 1)) {
-                    FUN_002fc2e8(3, (void*)0x481D00, 48);
-                    FUN_002fc1f0();
+                if (RwIm3DTransform(D_004E18D0, 10, 0, 1)) {
+                    RwIm3DRenderIndexedPrimitive(3, (void*)0x481D00, 48);
+                    RwIm3DEnd();
                 }
 
                 D_004E18D0[0].x = end.x; D_004E18D0[0].y = end.y; D_004E18D0[0].z = end.z;
@@ -817,9 +817,9 @@ extern "C" void FUN_00168518(void) {
                 D_004E18D0[8].x = m1x; D_004E18D0[8].y = m1y; D_004E18D0[8].z = m1z - size;
                 D_004E18D0[9].x = m1x - upX; D_004E18D0[9].y = m1y - upY; D_004E18D0[9].z = m1z;
 
-                if (FUN_002fbfa8(D_004E18D0, 10, 0, 1)) {
-                    FUN_002fc2e8(3, (void*)0x481D00, 48);
-                    FUN_002fc1f0();
+                if (RwIm3DTransform(D_004E18D0, 10, 0, 1)) {
+                    RwIm3DRenderIndexedPrimitive(3, (void*)0x481D00, 48);
+                    RwIm3DEnd();
                 }
             }
         }
@@ -999,9 +999,9 @@ extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
     FUN_00473318(p.x, p.y, p.z, &verts[7]);
     (void)uvs;
 
-    FUN_002fbfa8(verts, 8, 0, 1);
-    FUN_002fc2e8(3, indices, 12);
-    FUN_002fc1f0();
+    RwIm3DTransform(verts, 8, 0, 1);
+    RwIm3DRenderIndexedPrimitive(3, indices, 12);
+    RwIm3DEnd();
 
     RwRenderStateSet(1, D_00481CD0);
     RwIm3DVertexStub backVerts[4];
@@ -1029,9 +1029,9 @@ extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
     FUN_004732f8(&backVerts[3], 0xFFFFFFFF);
     FUN_00473318(p.x, p.y, p.z, &backVerts[3]);
 
-    FUN_002fbfa8(backVerts, 4, 0, 1);
-    FUN_002fc2e8(3, indices, 6);
-    FUN_002fc1f0();
+    RwIm3DTransform(backVerts, 4, 0, 1);
+    RwIm3DRenderIndexedPrimitive(3, indices, 6);
+    RwIm3DEnd();
 }
 #else
 __asm__(".balign 8\n");
@@ -1189,9 +1189,9 @@ extern "C" void FUN_0016a048(CRegisteredMotionBlurStreak* streak) {
             D_004E19E0[3].y = streak->m_pos2[i + 1].y;
             D_004E19E0[3].z = streak->m_pos2[i + 1].z;
 
-            if (FUN_002fbfa8(D_004E19E0, 4, 0, 1)) {
-                FUN_002fc2e8(3, D_004E19C0, 12);
-                FUN_002fc1f0();
+            if (RwIm3DTransform(D_004E19E0, 4, 0, 1)) {
+                RwIm3DRenderIndexedPrimitive(3, D_004E19C0, 12);
+                RwIm3DEnd();
             }
         }
     }
@@ -1355,9 +1355,9 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016a260);
 
 extern "C" void FUN_0016af20(void) {
     if (TempBufferIndicesStored != 0) {
-        if (FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1)) {
-            FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
-            FUN_002fc1f0();
+        if (RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
+            RwIm3DEnd();
         }
         TempBufferVerticesStored = 0;
         TempBufferIndicesStored = 0;
@@ -1467,9 +1467,9 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b140);
 
 extern "C" void FUN_0016b5e8(void) {
     if (TempBufferIndicesStored != 0) {
-        if (FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1)) {
-            FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
-            FUN_002fc1f0();
+        if (RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
+            RwIm3DEnd();
         }
         TempBufferVerticesStored = 0;
         TempBufferIndicesStored = 0;
@@ -1743,9 +1743,9 @@ extern "C" void FUN_0016c020(void) {
                 if (bUnique) {
                     FUN_0016bc58(m);
                     if (m->m_nType == 1) {
-                        CCoronas_RegisterCorona(m->m_fSize * 2.2f, D_006F4CAC * 50.0f, 0, 1.5f, m, m->m_r, m->m_g, m->m_b, 0x84, &m->m_Matrix.pos, 0, 0);
+                        CCoronas_RegisterCorona(m->m_fSize * 2.2f, TheCamera_LODDistMultiplier * 50.0f, 0, 1.5f, m, m->m_r, m->m_g, m->m_b, 0x84, &m->m_Matrix.pos, 0, 0);
                     } else if (m->m_nType == 2) {
-                        CCoronas_RegisterCorona(m->m_fSize * 1.2f, D_006F4CAC * 50.0f, 0, 1.5f, m, m->m_r, m->m_g, m->m_b, 0x84, &m->m_Matrix.pos, 0, 0);
+                        CCoronas_RegisterCorona(m->m_fSize * 1.2f, TheCamera_LODDistMultiplier * 50.0f, 0, 1.5f, m, m->m_r, m->m_g, m->m_b, 0x84, &m->m_Matrix.pos, 0, 0);
                     }
                 }
             }

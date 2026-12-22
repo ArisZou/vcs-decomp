@@ -42,7 +42,7 @@ s32 FUN_003e5d90(void*);
 void* FUN_003e5d98(void*, s32);
 void* FUN_003e5e58(void*, s32);
 void FUN_003e5f58(void*, s8);
-f32 FUN_0044a1e8(f32);
+f32 FloorF(f32) __asm__("FUN_0044a1e8");
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void RGBA_Make(CRGBA*, u8, u8, u8, u8) __asm__("FUN_00470e40");
 
@@ -218,7 +218,7 @@ s32 FUN_003f4110(void) {
 f32 FUN_003f4138(void) {
     s32 h = FUN_003f4110();
     f32 s = FUN_003f4100();
-    return -FUN_0044a1e8(-((f32)h * s));
+    return -FloorF(-((f32)h * s));
 }
 
 void FUN_003f4180(s32 param_1) {

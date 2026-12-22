@@ -51,7 +51,7 @@ extern "C" {
     void FUN_001063a0(void*, s32);
     void FUN_00106570(void*, s32, s8, GsRGBA*);
     void FUN_00106768(void*, s32, s32, s32);
-    u32 FUN_00478628(void*);
+    u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
     u8* FUN_002668f0(u64, u64, u64, u64, void*, s64);
     void FUN_00266838(u64, u64, u64, u64, u8*);
     void* FUN_00266868(s32);
@@ -504,7 +504,7 @@ void FUN_00266838(u64 a, u64 b, u64 c, u64 d, u8* p) {
 
 void* FUN_00266868(s32 count) {
     u32 ret = D_00520F90.unk18;
-    u32 space = FUN_00478628(&D_00520F90);
+    u32 space = GsBuffer_GetFreeSpace(&D_00520F90);
     void* out = NULL;
     s32 bytes = count << 4;
     if ((u32)bytes <= space) {

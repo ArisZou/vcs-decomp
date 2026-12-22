@@ -192,9 +192,9 @@ extern "C" {
     extern f32 D_006F44D4;
     extern f32 D_006F44D8;
     extern f32 D_006F44DC;
-    extern f32 D_006F44E0;
-    extern f32 D_006F44E4;
-    extern f32 D_006F44E8;
+    extern f32 TheCamera_m_matrix_up_x __asm__("D_006F44E0");
+    extern f32 TheCamera_m_matrix_up_y __asm__("D_006F44E4");
+    extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
     extern f32 D_006F44EC;
     extern f32 D_006F44F0;
     extern f32 D_006F44F4;

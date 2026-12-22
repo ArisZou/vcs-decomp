@@ -368,7 +368,7 @@ extern f32 D_006F4504;
 extern f32 D_006F4508;
 extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 TheCamera_Cams[] __asm__("D_006F4540");
-extern f32 D_006F4CAC;
+extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
 extern f32 D_006F4CB8;
 extern f32 D_006F4CF8;
 extern u8 func_00470C20[];
@@ -4348,9 +4348,9 @@ void CPed::Render() {
             f32 dy = D_006F4504 - m_matrix.pos.y;
             f32 dz = D_006F4508 - m_matrix.pos.z;
             s32 vehType = m_pMyVehicle->m_vehType;
-            f32 limit = D_006F4CAC * ((vehType == 1 || vehType == 6 || vehType == 2)
-                                          ? (D_006F4CAC * 4900.0f)
-                                          : (D_006F4CAC * 625.0f));
+            f32 limit = TheCamera_LODDistMultiplier * ((vehType == 1 || vehType == 6 || vehType == 2)
+                                          ? (TheCamera_LODDistMultiplier * 4900.0f)
+                                          : (TheCamera_LODDistMultiplier * 625.0f));
             if (dx * dx + dy * dy + dz * dz > limit) {
                 return;
             }

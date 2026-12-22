@@ -279,11 +279,11 @@ extern "C" {
     f32 FUN_0044a3c0(f32);
     void* MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
     void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
-    u32 FUN_00478628(void*);
+    u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
     void FUN_00468318(u32);
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     bool FUN_002f4d00(void);
-    f32 FUN_0044a1e8(f32);
+    f32 FloorF(f32) __asm__("FUN_0044a1e8");
     void FUN_00371a98(f32, CCamera*, CVectorPad*, CVectorPad*, CVectorPad*);
     void FUN_004792c8(void*);
     void FUN_004792f8(void*);
@@ -3320,7 +3320,7 @@ void FindSplinePathPositionFloat(f32* out, const f32* spline, u32 time,
     f32 timeDeltaF = (spline[*marker] - spline[*marker - 4]) * 1000.0f;
     u32 timeDelta = (u32)FloatToInt(timeDeltaF);
     if (timeDelta == 0) {
-        timeDeltaF = FUN_0044a1e8(-timeDeltaF);
+        timeDeltaF = FloorF(-timeDeltaF);
         timeDelta = (u32)FloatToInt(-timeDeltaF);
     }
 
@@ -5020,7 +5020,7 @@ u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) {
         u32 dataBytes = count << 2;
 
         if ((block->m_nFlags & mask) == 0) {
-            u32 freeBytes = FUN_00478628(&D_00520F90);
+            u32 freeBytes = GsBuffer_GetFreeSpace(&D_00520F90);
             Im3DPacketHeader* packet = NULL;
             if (freeBytes >= 0x40) {
                 packet = reinterpret_cast<Im3DPacketHeader*>(D_00520F90.GetPacketCursor());
@@ -5037,7 +5037,7 @@ u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) {
             tail->m_nCallCode = block->m_nGifNLoop[i] | 0x14000000;
         } else {
             u32 packetBytes = (dataBytes + 4) << 4;
-            u32 freeBytes = FUN_00478628(&D_00520F90);
+            u32 freeBytes = GsBuffer_GetFreeSpace(&D_00520F90);
             Im3DPacketHeader* packet = NULL;
             if (freeBytes >= packetBytes) {
                 packet = reinterpret_cast<Im3DPacketHeader*>(D_00520F90.GetPacketCursor());

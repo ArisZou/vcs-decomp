@@ -267,7 +267,7 @@ void FUN_003cdf20(void* page);
 s32 FUN_00108640(void);
 void FUN_00473bc0(void);
 void FUN_0017c350(void* obj, s32 val);
-s32 FUN_00461b00(const char* a, const char* b);
+s32 StrCaseCmp(const char* a, const char* b) __asm__("FUN_00461b00");
 u32 StrLen(const char* s) __asm__("FUN_0045d680");
 void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
 void FUN_0045d14c(char* dst, const char* src);
@@ -298,7 +298,7 @@ s32 FUN_002615e8(void* tex);
 s32 FUN_002615f8(void* tex);
 s32 FUN_003f4010(void);
 void FUN_003dfce8(f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3, void* rect, void* col);
-f32 FUN_0044a1e8(f32 x);
+f32 FloorF(f32 x) __asm__("FUN_0044a1e8");
 void* GetMainHeap(void) __asm__("FUN_002bb658");
 s32 FUN_003f4250(void);
 void* HeapAlloc(void* a, s32 b) __asm__("FUN_002bc730");
@@ -1079,7 +1079,7 @@ void* CMenuManager_FindPage(CMenuManager* self, const char* name) {
     if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
         do {
             void* page = self->m_pagesBegin[pageIndex];
-            if (FUN_00461b00(*static_cast<const char**>(page), name) == 0) {
+            if (StrCaseCmp(*static_cast<const char**>(page), name) == 0) {
                 return page;
             }
             pageIndex++;
@@ -1102,7 +1102,7 @@ void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outId
         u32 nameLen = StrLen(name);
         u32 suffixLen = StrLen(D_004BC970);
         if (suffixLen < nameLen) {
-            if (FUN_00461b00(name + (nameLen - suffixLen), D_004BC970) == 0) {
+            if (StrCaseCmp(name + (nameLen - suffixLen), D_004BC970) == 0) {
                 StrCpy(wideName, name);
             } else {
                 StrCpy(wideName, name);
@@ -1119,7 +1119,7 @@ void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outId
                 if (outIdx != NULL) {
                     *outIdx = static_cast<s32>(pageIndex);
                 }
-                if (FUN_00461b00(*static_cast<const char**>(page), wideName) == 0) {
+                if (StrCaseCmp(*static_cast<const char**>(page), wideName) == 0) {
                     return page;
                 }
                 pageIndex++;
@@ -1223,7 +1223,7 @@ void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
         if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
             do {
                 void* candidate = self->m_pagesBegin[i];
-                if (FUN_00461b00(*static_cast<const char**>(candidate), name) == 0) {
+                if (StrCaseCmp(*static_cast<const char**>(candidate), name) == 0) {
                     pageIndex = static_cast<s32>(i);
                     page = candidate;
                 }
@@ -1755,7 +1755,7 @@ void CMenuManager_SelectPage(CMenuManager* self, const char* name) {
         if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
             do {
                 void* page = self->m_pagesBegin[i];
-                if (FUN_00461b00(static_cast<CFrontendPage*>(page)->m_szName, name) == 0) {
+                if (StrCaseCmp(static_cast<CFrontendPage*>(page)->m_szName, name) == 0) {
                     FUN_003b6910(self, 3);
                     self->m_activePage = (s8)i;
                     FUN_003ce330(page);
@@ -2214,8 +2214,8 @@ void Font_DrawBackgroundRect(s32 unused, FontRect* rect) {
     FontRect r = *rect;
     s32 x = static_cast<s32>(r.left);
     s32 y = static_cast<s32>(r.top);
-    s32 w = static_cast<s32>(-FUN_0044a1e8(r.left - r.right));
-    s32 h = static_cast<s32>(-FUN_0044a1e8(r.top - r.bottom));
+    s32 w = static_cast<s32>(-FloorF(r.left - r.right));
+    s32 h = static_cast<s32>(-FloorF(r.top - r.bottom));
     FUN_00175408(x, y, w, h);
 }
 #else

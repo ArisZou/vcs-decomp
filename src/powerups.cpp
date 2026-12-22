@@ -355,7 +355,7 @@ extern "C" {
     extern s32 D_0050DF1C;
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
-    extern CPool* D_00487AAC;
+    extern CPool* gDummyPool __asm__("D_00487AAC");
     extern void* ms_pPedPool __asm__("D_00487A94");
     extern UnkPowerUpB2D0* D_00520EE0;
     extern u8 D_004B5400[];
@@ -368,7 +368,7 @@ extern "C" {
     extern u8 D_004818AC;
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern s32 D_00486DDC;
-    extern f32 D_004CD2A4;
+    extern f32 Wind __asm__("D_004CD2A4");
     extern s32 D_004883C0;
     extern void* ms_pVehiclePool __asm__("D_00487A98");
     extern u8 D_00520EE8;
@@ -3774,7 +3774,7 @@ extern "C" s32 DeleteObjectsInArea(u8* scriptData) {
         }
     }
 
-    CPool* pDummyPool = D_00487AAC;
+    CPool* pDummyPool = gDummyPool;
     for (s32 i = pDummyPool->m_nSize - 1; i >= 0; i--) {
         CDummy* pDummy = (CDummy*)pDummyPool->GetSlotRaw(i, 0x60);
         if (pDummy != NULL && pDummy->IsObject() &&
@@ -4833,7 +4833,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312ce0);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" s32 LightForCars1(void) __asm__("FUN_003132b0");
 extern "C" s32 LightForCars1(void) {
-    if (D_004CD2A4 > 1.1f || D_004883C0 != 0) {
+    if (Wind > 1.1f || D_004883C0 != 0) {
         return 0;
     }
     u32 nTime = (m_snTimeInMilliseconds & 0x7fff) >> 1;
@@ -4854,7 +4854,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003132b0);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" s32 LightForCars2(void) __asm__("FUN_00313318");
 extern "C" s32 LightForCars2(void) {
-    if (D_004CD2A4 > 1.1f || D_004883C0 != 0) {
+    if (Wind > 1.1f || D_004883C0 != 0) {
         return 0;
     }
     u32 nTime = (m_snTimeInMilliseconds & 0x7fff) >> 1;
@@ -4877,7 +4877,7 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00313318);
 // Logic-verified against SLUS_215.90
 extern "C" s32 CTrafficLights_LightForCars1_Visual(void) __asm__("FUN_00313390");
 extern "C" s32 CTrafficLights_LightForCars1_Visual(void) {
-    if (D_004CD2A4 > 1.1f) {
+    if (Wind > 1.1f) {
         if ((m_snTimeInMilliseconds & 0x400) != 0) {
             return 3;
         }
@@ -4887,7 +4887,7 @@ extern "C" s32 CTrafficLights_LightForCars1_Visual(void) {
 }
 #else
 extern "C" s32 FUN_00313390(void) {
-    if (D_004CD2A4 > 1.1f) {
+    if (Wind > 1.1f) {
         if ((m_snTimeInMilliseconds & 0x400) != 0) {
             return 3;
         }
@@ -4901,7 +4901,7 @@ extern "C" s32 FUN_00313390(void) {
 // Logic-verified against SLUS_215.90
 extern "C" s32 CTrafficLights_LightForCars2_Visual(void) __asm__("FUN_003133f0");
 extern "C" s32 CTrafficLights_LightForCars2_Visual(void) {
-    if (D_004CD2A4 > 1.1f) {
+    if (Wind > 1.1f) {
         if ((m_snTimeInMilliseconds & 0x400) != 0) {
             return 3;
         }
@@ -4911,7 +4911,7 @@ extern "C" s32 CTrafficLights_LightForCars2_Visual(void) {
 }
 #else
 extern "C" s32 FUN_003133f0(void) {
-    if (D_004CD2A4 > 1.1f) {
+    if (Wind > 1.1f) {
         if ((m_snTimeInMilliseconds & 0x400) != 0) {
             return 3;
         }

@@ -41,9 +41,9 @@ extern "C" {
 
     s32 FUN_002beab8(void* fireMgr, const CVectorPad* pos, f32 range);
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
-    s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
-    void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
-    void FUN_002fc1f0(void);
+    s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
+    void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     s32 FUN_001fbbf0(CPed* ped, f32* dir);
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, CPhysical* phys) __asm__("FUN_00347d20");
@@ -249,9 +249,9 @@ void CWaterCannon_Render(CWaterCannon* self) {
             D_004E4170[3].y = self->m_avecPos[pointB].y + scaleB * offY;
             D_004E4170[3].z = self->m_avecPos[pointB].z + scaleB * offZ;
 
-            if (FUN_002fbfa8(D_004E4170, 4, 0, 1)) {
-                FUN_002fc2e8(3, D_004E4150, 12);
-                FUN_002fc1f0();
+            if (RwIm3DTransform(D_004E4170, 4, 0, 1)) {
+                RwIm3DRenderIndexedPrimitive(3, D_004E4150, 12);
+                RwIm3DEnd();
             }
         }
 

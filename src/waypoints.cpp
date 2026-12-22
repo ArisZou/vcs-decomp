@@ -55,7 +55,7 @@ void FUN_0017c4e0(s32);
 f32 GameSin(f32) __asm__("FUN_0044a2d0");
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
 f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
-f32 FUN_0044a1e8(f32);
+f32 FloorF(f32) __asm__("FUN_0044a1e8");
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 f32 FUN_0011b088(f32, f32, u32);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
@@ -1825,13 +1825,13 @@ void RenderWakeSegment(f32* vecA, f32* vecB, f32* vecC, f32* vecD,
         f32 u1 = x1 * 0.25f + TextureWakeAddU;
         f32 u2 = x2 * 0.25f + TextureWakeAddU;
         f32 u3 = x3 * 0.25f + TextureWakeAddU;
-        f32 uBase = FUN_0044a1e8(MinF(MinF(MinF(u3, u2), u1), u0));
+        f32 uBase = FloorF(MinF(MinF(MinF(u3, u2), u1), u0));
 
         f32 v0_uv = y0 * 0.25f + TextureWakeAddV;
         f32 v1_uv = y1 * 0.25f + TextureWakeAddV;
         f32 v2_uv = y2 * 0.25f + TextureWakeAddV;
         f32 v3_uv = y3 * 0.25f + TextureWakeAddV;
-        f32 vBase = FUN_0044a1e8(MinF(MinF(MinF(v3_uv, v2_uv), v1_uv), v0_uv));
+        f32 vBase = FloorF(MinF(MinF(MinF(v3_uv, v2_uv), v1_uv), v0_uv));
 
         v0->u = u0 - uBase;
         v0->v = v0_uv - vBase;

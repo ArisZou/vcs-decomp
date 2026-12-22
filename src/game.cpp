@@ -16,7 +16,7 @@ extern "C" {
     extern u32 D_0048A620;
     extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u32* D_004CD3C4;
+    extern u32* CTheScripts_pActiveScripts __asm__("D_004CD3C4");
     extern u32 D_0048A650;
     extern u32 D_004CD614;
     extern u8 D_004CD2D0;
@@ -448,7 +448,7 @@ s32 CGame::Initialise(const char* datFile) {
     }
     FUN_00228700(1000);
     if (CTheScripts_IsPlayerOnAMission() != 0) {
-        for (u32* node = D_004CD3C4; node != NULL; node = reinterpret_cast<u32*>(*node)) {
+        for (u32* node = CTheScripts_pActiveScripts; node != NULL; node = reinterpret_cast<u32*>(*node)) {
             if (reinterpret_cast<u8*>(node)[0x20A] != 0) {
                 FUN_00253f98(CTheScripts_MissionCleanUp, node, 1);
             }
@@ -652,7 +652,7 @@ s32 FUN_003b9b60(const char* datFile) {
     }
     FUN_00228700(1000);
     if (CTheScripts_IsPlayerOnAMission() != 0) {
-        for (u32* node = D_004CD3C4; node != NULL; node = (u32*)*node) {
+        for (u32* node = CTheScripts_pActiveScripts; node != NULL; node = (u32*)*node) {
             if (*((u8*)node + 0x20A) != 0) {
                 FUN_00253f98(CTheScripts_MissionCleanUp, node, 1);
             }

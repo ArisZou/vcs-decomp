@@ -413,9 +413,9 @@ extern "C" {
     void FUN_002fa3b0(...);
     void FUN_002fa3d0(...);
     void FUN_002fa908(...);
-    u64 FUN_002fbfa8(...);
-    u64 FUN_002fc1f0(...);
-    u64 FUN_002fc2e8(...);
+    u64 RwIm3DTransform(...) __asm__("FUN_002fbfa8");
+    u64 RwIm3DEnd(...) __asm__("FUN_002fc1f0");
+    u64 RwIm3DRenderIndexedPrimitive(...) __asm__("FUN_002fc2e8");
     u64 FUN_002fcc80(...);
     void FUN_00307550(...);
     void FUN_0030a150(...);
@@ -591,7 +591,7 @@ extern "C" {
     void StrCpy(...) __asm__("FUN_0045d568");
     u64 StrLen(...) __asm__("FUN_0045d680");
     void FormatString(...) __asm__("FUN_0045f378");
-    u64 FUN_00461b00(...);
+    u64 StrCaseCmp(...) __asm__("FUN_00461b00");
     u64 FUN_00462178(...);
     void FUN_00467e60(...);
     u64 FUN_00468318(...);
@@ -8731,7 +8731,7 @@ s32 FUN_00224d90(s32 param_1, u64 param_2)
   if (0 < *(s32 *)(iVar2 + 0x10148)) {
     iVar3 = 0;
     do {
-      lVar1 = FUN_00461b00(*(s32 *)(iVar2 + 0x10140) + iVar3,param_2);
+      lVar1 = StrCaseCmp(*(s32 *)(iVar2 + 0x10140) + iVar3,param_2);
       if (lVar1 == 0) {
         return *(s32 *)(*(s32 *)(param_1 + 0xc) + 0x10140) + iVar3;
       }
@@ -8773,7 +8773,7 @@ s32 FUN_00224ea0(s32 param_1, u64 param_2, s32 param_3)
   iVar2 = *(s32 *)(*(s32 *)(param_1 + 0xc) + 0x1013c) + *(s32 *)(param_3 + 0x1c) * 0x28;
   if (0 < *(s32 *)(param_3 + 0x20)) {
     do {
-      lVar1 = FUN_00461b00(iVar2 + 4,param_2);
+      lVar1 = StrCaseCmp(iVar2 + 4,param_2);
       if (lVar1 == 0) {
         return iVar2;
       }
@@ -10181,10 +10181,10 @@ void FUN_00227348(s32 param_1)
     RwRenderStateSet(8,5);
     RwRenderStateSet(9,6);
     RwRenderStateSet(1,0);
-    lVar2 = FUN_002fbfa8(0x709650,0x20,0,0x18);
+    lVar2 = RwIm3DTransform(0x709650,0x20,0,0x18);
     if (lVar2 != 0) {
-      FUN_002fc2e8(2,0x486ed0,0x3e);
-      FUN_002fc1f0();
+      RwIm3DRenderIndexedPrimitive(2,0x486ed0,0x3e);
+      RwIm3DEnd();
     }
   }
   return;

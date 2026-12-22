@@ -59,10 +59,10 @@ extern f32 D_004CD2B8;
 extern f32 D_004CD2BC;
 extern f32 D_004CD2C0;
 
-extern f32 D_004CD2A4;
+extern f32 Wind __asm__("D_004CD2A4");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
-extern f32 D_004CD14C;
-extern f32 D_004CD2C8;
+extern f32 Foggyness __asm__("D_004CD14C");
+extern f32 CloudCoverage __asm__("D_004CD2C8");
 extern f32 D_004CD2CC;
 extern u8 ms_nGameClockHours __asm__("D_004CD148");
 extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
@@ -70,9 +70,9 @@ extern u16 D_004CD2C4;
 
 extern CMatrix TheCamera __asm__("D_006F44D0");
 extern f32 D_006F4CB8;
-extern f32 D_006F44E0;
-extern f32 D_006F44E4;
-extern f32 D_006F44E8;
+extern f32 TheCamera_m_matrix_up_x __asm__("D_006F44E0");
+extern f32 TheCamera_m_matrix_up_y __asm__("D_006F44E4");
+extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
 extern f32 D_006F44F0;
 extern f32 D_006F44F4;
 extern f32 D_006F44F8;
@@ -125,8 +125,8 @@ void FUN_0018ccd8(void) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0018cd88(void) {
     f32 s = GameSin(D_006F4CB8 - 0.85f);
-    D_004CD2B0 += s * (D_004CD2A4 * 0.001f);
-    D_004CD2B4 = FloatToInt((f32)D_004CD2B4 + (ms_fTimeStep * D_004CD2A4 * 0.5f + 0.3f) * 60.0f);
+    D_004CD2B0 += s * (Wind * 0.001f);
+    D_004CD2B4 = FloatToInt((f32)D_004CD2B4 + (ms_fTimeStep * Wind * 0.5f + 0.3f) * 60.0f);
 }
 
 void FUN_0018ce80(void) {
@@ -149,7 +149,7 @@ void FUN_0018ce80(void) {
     f32 diff = minute - 180.0f;
     s32 moonfadeout = (s32)(diff < 0.0f ? -diff : diff);
     if (moonfadeout < 180) {
-        f32 coverage = D_004CD14C > D_004CD2C8 ? D_004CD14C : D_004CD2C8;
+        f32 coverage = Foggyness > CloudCoverage ? Foggyness : CloudCoverage;
         CVectorPad worldpos;
         CVectorPad screenpos;
         f32 szx, szy;
@@ -179,7 +179,7 @@ void FUN_0018ce80(void) {
     }
 
     if (starintens != 0) {
-        f32 coverage = D_004CD14C > D_004CD2C8 ? D_004CD14C : D_004CD2C8;
+        f32 coverage = Foggyness > CloudCoverage ? Foggyness : CloudCoverage;
         s32 brightness = (s32)((f32)starintens * (1.0f - coverage));
         RwRenderStateSet(1, *D_00487758);
         for (s32 i = 0; i < 11; i++) {
@@ -215,7 +215,7 @@ void FUN_0018ce80(void) {
         }
     }
 
-    f32 maxcov = D_004CD14C > D_004CD2C8 ? D_004CD14C : D_004CD2C8;
+    f32 maxcov = Foggyness > CloudCoverage ? Foggyness : CloudCoverage;
     f32 lowcloudintensity = 1.0f - (maxcov > D_004CD2CC ? maxcov : D_004CD2CC);
     s32 lcr = *(s32*)(gTimeCycle + 0x3320);
     s32 lcg = *(s32*)(gTimeCycle + 0x3324);
@@ -238,7 +238,7 @@ void FUN_0018ce80(void) {
         FUN_0039fde8();
     }
 
-    u8 fluffyalpha = (s32)(160.0f - (D_004CD14C > D_004CD2CC ? D_004CD14C : D_004CD2CC) * 160.0f) & 0xFF;
+    u8 fluffyalpha = (s32)(160.0f - (Foggyness > D_004CD2CC ? Foggyness : D_004CD2CC) * 160.0f) & 0xFF;
     if (fluffyalpha != 0) {
         f32 sundist = 0.0f;
         f32 hilight = 0.0f;
@@ -272,7 +272,7 @@ void FUN_0018ce80(void) {
                 u8 bg = gTimeCycle[0x333C];
                 u8 bb = gTimeCycle[0x3340];
                 if (sundist < 480.0f) {
-                    f32 cov = D_004CD14C > D_004CD2C8 ? D_004CD14C : D_004CD2C8;
+                    f32 cov = Foggyness > CloudCoverage ? Foggyness : CloudCoverage;
                     hilight = (1.0f - sundist * 0.0020833334f) * (1.0f - cov);
                     f32 inv = 1.0f - hilight;
                     f32 h190 = hilight * 190.0f;
@@ -333,7 +333,7 @@ INCLUDE_ASM("asm/nonmatchings/clouds", FUN_0018ce80);
 #endif
 
 s32 FUN_0018dd90(void) {
-    return D_006F44E8 < -0.9f;
+    return TheCamera_m_matrix_up_z < -0.9f;
 }
 
 #ifdef NON_MATCHING

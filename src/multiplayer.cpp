@@ -502,7 +502,7 @@ void* FUN_002b5e90(void*, void*);
 void* FUN_00403980(void*, void*);
 void* FUN_0011d6e0(void*, void*);
 void* FUN_00176958(void*, void*);
-s32 FUN_00461b00(const char*, const char*);
+s32 StrCaseCmp(const char*, const char*) __asm__("FUN_00461b00");
 void FUN_0031a1c0(f32, void*, void*);
 void FUN_0031c328(void*, s32, s32);
 void FUN_0031ca18(void*, s32, s32);
@@ -531,7 +531,7 @@ void FUN_00406ac8(void*, u32);
 s32 FUN_00406b30(void*);
 void FUN_00406b90(f32, void*);
 f32 FUN_00406bf8(void*);
-f32 FUN_0044a1e8(f32);
+f32 FloorF(f32) __asm__("FUN_0044a1e8");
 void FUN_00406c58(void*, s32);
 u64 FUN_00406cc0(void*);
 void FUN_00406d20(void*, u32);
@@ -556,7 +556,7 @@ void RGBA_Make(void*, s32, s32, s32, s32) __asm__("FUN_00470e40");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* CPedPool_GetAt(s32, u32) __asm__("FUN_00471788");
-u32 FUN_00478628(void*);
+u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
 void FUN_0047ae48(void*);
 
 void FUN_00110eb0(void*);
@@ -1732,9 +1732,9 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
 
     u16* text = &hud->m_BigMessage[0][0];
     f32 y = 135.0f;
-    bool different = FUN_00461b00(str1, (const char*)FUN_003fa808(text)) != 0 &&
-                     FUN_00461b00(str2, (const char*)FUN_003fa808(text)) != 0 &&
-                     FUN_00461b00(str3, (const char*)FUN_003fa808(text)) != 0;
+    bool different = StrCaseCmp(str1, (const char*)FUN_003fa808(text)) != 0 &&
+                     StrCaseCmp(str2, (const char*)FUN_003fa808(text)) != 0 &&
+                     StrCaseCmp(str3, (const char*)FUN_003fa808(text)) != 0;
 
     CRGBA color;
     if (different) {
@@ -4317,7 +4317,7 @@ void ConvertHsvToRgb(f32* outR, f32* outG, f32* outB, f32 hue, f32 saturation, f
     }
 
     f32 scaledHue = hue * (1.0f / 60.0f);
-    s32 sector = (s32)FUN_0044a1e8(scaledHue);
+    s32 sector = (s32)FloorF(scaledHue);
     f32 frac = scaledHue - (f32)sector;
     f32 p = value * (1.0f - saturation);
     f32 q = value * (1.0f - saturation * frac);
@@ -6506,7 +6506,7 @@ void DrawScreenOverlayBorder(u32 color) {
     };
     GsPacketBuffer* gfxBuf = reinterpret_cast<GsPacketBuffer*>(D_00520F90);
     u64* oldPtr = gfxBuf->m_pCursor;
-    u32 space = FUN_00478628(D_00520F90);
+    u32 space = GsBuffer_GetFreeSpace(D_00520F90);
     u64* dst = NULL;
     if (static_cast<u32>(numStrips * 0x60 + 0x20) <= space) {
         gfxBuf->m_pCursor = oldPtr + numStrips * 0xC + 4;
@@ -6665,7 +6665,7 @@ void DrawScreenBlurStrips(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour)
     GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(D_00520F90);
     u64* oldPtr = dmaBuf->m_pCursor;
     s32 stripCount = (width >> 5) + 1;
-    u32 availableSpace = FUN_00478628(dmaBuf);
+    u32 availableSpace = GsBuffer_GetFreeSpace(dmaBuf);
     GsDirectPacketHeader* header = NULL;
     if ((u32)(stripCount * 0x60 + 0x20) <= availableSpace) {
         dmaBuf->m_pCursor = oldPtr + stripCount * 12 + 4;
@@ -6737,7 +6737,7 @@ void EndScreenBlurPass(void) {
     u64* oldPtr = dmaBuf->m_pCursor + 2;
     dmaBuf->m_pCursor = oldPtr;
 
-    u64 availableSpace = FUN_00478628(dmaBuf);
+    u64 availableSpace = GsBuffer_GetFreeSpace(dmaBuf);
     GsRegPair* packet = NULL;
     if (availableSpace > 0x1F) {
         dmaBuf->m_pCursor += 4;
@@ -6824,7 +6824,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     FUN_002f7908();
 
     u64* oldPtr = dmaBuf->m_pCursor;
-    u32 availableSpace = FUN_00478628(dmaBuf);
+    u32 availableSpace = GsBuffer_GetFreeSpace(dmaBuf);
     GsDirectPacketHeader* header = NULL;
     if (availableSpace > 0x37F) {
         dmaBuf->m_pCursor = oldPtr + 0x70;
@@ -6932,7 +6932,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
 
     oldPtr = dmaBuf->m_pCursor;
     s32 stripCount = (s32)(width >> 5) + 1;
-    availableSpace = FUN_00478628(dmaBuf);
+    availableSpace = GsBuffer_GetFreeSpace(dmaBuf);
     header = NULL;
     if ((u32)(stripCount * 0x60 + 0x20) <= availableSpace) {
         dmaBuf->m_pCursor = oldPtr + stripCount * 12 + 4;

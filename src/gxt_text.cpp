@@ -310,7 +310,7 @@ extern "C" {
     s32 StrLen(const char* s) __asm__("FUN_0045d680");
     s32 FUN_0045d980(const char* a, const char* b, u32 n);
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
-    s32 FUN_00461b00(const char* s, const char* sub);
+    s32 StrCaseCmp(const char* s, const char* sub) __asm__("FUN_00461b00");
     void StlPoolFree(void* p, u32 size) __asm__("FUN_0046fcf0");
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -1107,7 +1107,7 @@ u32 FUN_003fb4a0(u32 p) { return *(u32*)(p + 0x3c); }
 #ifdef NON_MATCHING
 void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) __asm__("FUN_003fb4a8");
 void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) {
-    if (FUN_00461b00(name, D_004C2F50) != 0) {
+    if (StrCaseCmp(name, D_004C2F50) != 0) {
         char* copy = static_cast<char*>(OperatorNewArray(StrLen(name) + 1));
         self->m_animFileName = copy;
         StrCpy(copy, name);
@@ -1115,7 +1115,7 @@ void CWeaponModelInfo_SetAnimFile(CWeaponModelInfo* self, const char* name) {
 }
 #else
 void FUN_003fb4a8(u8* p, const char* s) {
-    if (FUN_00461b00(s, D_004C2F50) != 0) {
+    if (StrCaseCmp(s, D_004C2F50) != 0) {
         char* copy = (char*)OperatorNewArray(StrLen(s) + 1);
         *(char**)(p + 0x40) = copy;
         StrCpy(copy, s);

@@ -162,8 +162,8 @@ extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 m_FrameCounter __asm__("D_004CD124");
-    extern u8 D_004CD138;
-    extern f32 D_004CD2A4;
+    extern u8 bIsRecording __asm__("D_004CD138");
+    extern f32 Wind __asm__("D_004CD2A4");
     extern s32 D_004CD2E0;
 
     extern u32 D_004819E8;
@@ -338,9 +338,9 @@ extern "C" {
     void FUN_002e56d8(RwObject*, s32);
     void FUN_002f40b0(void*, void*);
     void DMAudio_PlayOneShot(f32, f32, void*, u32, s32) __asm__("FUN_002fa458");
-    s32 FUN_002fbfa8(void*, s32, u32, s32);
-    void FUN_002fc1f0(void);
-    void FUN_002fc2e8(s32, void*, s32);
+    s32 RwIm3DTransform(void*, s32, u32, s32) __asm__("FUN_002fbfa8");
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
+    void RwIm3DRenderIndexedPrimitive(s32, void*, s32) __asm__("FUN_002fc2e8");
     void FUN_00300818(CPed*, CBoat*, s16, s32);
     void QuitEnteringCar(CPed*) __asm__("FUN_003021c0");
     void FUN_00303800(CVectorPad* out, CBoat* boat, u32 component, s32 unk);
@@ -2072,7 +2072,7 @@ void CBoat::PreRender() {
                 rot = -1.0995574f;
             }
 
-            m_fMovingSpeed += (D_004CD2A4 * 0.008f + 0.002f) * rot;
+            m_fMovingSpeed += (Wind * 0.008f + 0.002f) * rot;
             f32 speed = m_fMovingSpeed;
             f32 speedDecay = PowF(0.9985f, ms_fTimeStep);
             f32 speedDenom = speed * 500.0f;
@@ -2092,7 +2092,7 @@ void CBoat::PreRender() {
             matrix.UpdateRW();
 
             CVectorPad wind(0.707f, 0.707f, 0.0f);
-            wind *= (D_004CD2A4 + 0.15f) * 0.4f;
+            wind *= (Wind + 0.15f) * 0.4f;
             CVectorPad move = m_vecFrictionMoveSpeed + wind;
             m_fMovingRotation += move.Magnitude() * ms_fTimeStep;
         }
@@ -2411,9 +2411,9 @@ void CBoat::RenderWaterOutPolys() {
     RwRenderStateSet(1, gpWaterRaster);
     RwRenderStateSet(0xB, 0);
     if (bWheelsOnlyCheat == 0 &&
-        FUN_002fbfa8(KeepWaterOutVertices, 4, (u32)m_pMatrix, 1) != 0) {
-        FUN_002fc2e8(3, KeepWaterOutIndices, 6);
-        FUN_002fc1f0();
+        RwIm3DTransform(KeepWaterOutVertices, 4, (u32)m_pMatrix, 1) != 0) {
+        RwIm3DRenderIndexedPrimitive(3, KeepWaterOutIndices, 6);
+        RwIm3DEnd();
     }
 
     if (modelIndex == 0x115) {
@@ -2440,9 +2440,9 @@ void CBoat::RenderWaterOutPolys() {
         KeepWaterOutVertices[3].v = 1.0f;
 
         if (bWheelsOnlyCheat == 0 &&
-            FUN_002fbfa8(KeepWaterOutVertices, 4, (u32)m_pMatrix, 1) != 0) {
-            FUN_002fc2e8(3, KeepWaterOutIndices, 6);
-            FUN_002fc1f0();
+            RwIm3DTransform(KeepWaterOutVertices, 4, (u32)m_pMatrix, 1) != 0) {
+            RwIm3DRenderIndexedPrimitive(3, KeepWaterOutIndices, 6);
+            RwIm3DEnd();
         }
     }
 
@@ -2637,7 +2637,7 @@ void CBoat::ProcessControl() {
                 FUN_002cfdf8(this);
             }
         }
-        if (D_004CD138 != 1) {
+        if (bIsRecording != 1) {
             FUN_002cf4a8(this);
         }
         break;

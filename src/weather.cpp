@@ -20,8 +20,8 @@ struct tRainStreak {
 };
 
 extern "C" {
-    extern s16 D_004CD29E;
-    extern s16 D_004CD2A0;
+    extern s16 OldWeatherType __asm__("D_004CD29E");
+    extern s16 NewWeatherType __asm__("D_004CD2A0");
     extern s16 D_004CD608;
     extern f32 D_004CD2F0;
     extern s32 D_004CD60C;
@@ -44,14 +44,14 @@ extern "C" {
     extern u16 D_004CD2C4;
     extern f32 WetRoads __asm__("D_004CD13C");
     extern f32 Rain __asm__("D_004CD144");
-    extern f32 D_004CD2C8;
-    extern f32 D_004CD14C;
+    extern f32 CloudCoverage __asm__("D_004CD2C8");
+    extern f32 Foggyness __asm__("D_004CD14C");
     extern f32 D_004CD2CC;
     extern f32 D_004CD648;
     extern f32 D_004CD434;
     extern s32 D_00481CF8;
     extern s32 D_00711728;
-    extern f32 D_004CD2A4;
+    extern f32 Wind __asm__("D_004CD2A4");
     extern f32 D_004CD42C;
     extern f32 D_00711720;
     extern f32 D_00711724;
@@ -70,7 +70,7 @@ extern "C" {
     extern s32 D_0048A0F0;
     extern CVectorPad D_006F4CE0;
     extern f32 D_006F4DEC;
-    extern f32 D_0072D658[];
+    extern f32 CParticle_m_SinTable[] __asm__("D_0072D658");
     extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
 
     extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
@@ -105,9 +105,9 @@ extern "C" {
     void CParticle_AddParticle(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32) __asm__("FUN_001e9040");
     void CParticle_AddParticleColor(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32) __asm__("FUN_001e9078");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
-    s32 FUN_002fbfa8(void*, s32, void*, s32);
-    void FUN_002fc2e8(s32, void*, s32);
-    void FUN_002fc1f0(void);
+    s32 RwIm3DTransform(void*, s32, void*, s32) __asm__("FUN_002fbfa8");
+    void RwIm3DRenderIndexedPrimitive(s32, void*, s32) __asm__("FUN_002fc2e8");
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
 
     void CWeather_Init(void) __asm__("FUN_003e3638");
     void CWeather_Update(void) __asm__("FUN_003e3720");
@@ -160,8 +160,8 @@ static inline f32 AbsF(f32 x) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_Init(void) {
-    D_004CD2A0 = 4;
-    D_004CD29E = 4;
+    NewWeatherType = 4;
+    OldWeatherType = 4;
     D_004CD608 = -1;
     D_004CD2F0 = 0.0f;
     D_004CD60C = 0;
@@ -186,15 +186,15 @@ void CWeather_Init(void) {
 void CWeather_Update(void) {
     f32 fNewInterpolation = (ms_nGameClockMinutes + static_cast<u8>(D_004CD2C4) * (1.0f / 60.0f)) * (1.0f / 60.0f);
     if (fNewInterpolation < D_004CD2F0) {
-        D_004CD29E = D_004CD2A0;
+        OldWeatherType = NewWeatherType;
         if (D_004CD608 < 0) {
             D_004CD60C = (D_004CD60C + 1) % 256;
-            D_004CD2A0 = D_0048A118[D_004CD60C];
-            if (D_004CD188 != 0 && D_004CD2A0 == 5) {
-                D_004CD2A0 = 2;
+            NewWeatherType = D_0048A118[D_004CD60C];
+            if (D_004CD188 != 0 && NewWeatherType == 5) {
+                NewWeatherType = 2;
             }
         } else {
-            D_004CD2A0 = D_004CD608;
+            NewWeatherType = D_004CD608;
         }
     }
     D_004CD2F0 = fNewInterpolation;
@@ -203,12 +203,12 @@ void CWeather_Update(void) {
     if (pad1->NewState.RightShock != 0 && pad1->OldState.RightShock == 0) {
         pad1 = CPad::GetPad(1);
         if (pad1->NewState.Cross != 0 && pad1->OldState.Cross == 0) {
-            D_004CD2A0 = (D_004CD2A0 + 1) % 5;
-            D_004CD29E = D_004CD2A0;
+            NewWeatherType = (NewWeatherType + 1) % 5;
+            OldWeatherType = NewWeatherType;
         }
     }
 
-    if (D_004CD2A0 != 2 || D_004CD29E != 2 || FUN_0040d478() || FUN_0040d490() || gTimeCycle->m_fExtraColourInter > 0.0f) {
+    if (NewWeatherType != 2 || OldWeatherType != 2 || FUN_0040d478() || FUN_0040d490() || gTimeCycle->m_fExtraColourInter > 0.0f) {
         D_004CD2E0 = 0;
         D_004CD638 = 0;
     } else if (D_004CD638 != 0) {
@@ -246,14 +246,14 @@ void CWeather_Update(void) {
         D_004CD634 = 0;
     }
 
-    if (D_004CD29E == 2 || D_004CD29E == 5) {
-        if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
+    if (OldWeatherType == 2 || OldWeatherType == 5) {
+        if (NewWeatherType == 2 || NewWeatherType == 5) {
             WetRoads = 1.0f;
         } else {
             WetRoads = 1.0f - D_004CD2F0;
         }
     } else {
-        if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
+        if (NewWeatherType == 2 || NewWeatherType == 5) {
             WetRoads = D_004CD2F0;
         } else {
             WetRoads = 0.0f;
@@ -261,9 +261,9 @@ void CWeather_Update(void) {
     }
 
     f32 fNewRain;
-    if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
+    if (NewWeatherType == 2 || NewWeatherType == 5) {
         fNewRain = ((static_cast<u16>(m_snTimeInMilliseconds) >> 14) & 1) * 0.33f;
-        if (D_004CD29E != 2 && D_004CD29E != 5) {
+        if (OldWeatherType != 2 && OldWeatherType != 5) {
             if (D_004CD2F0 < 0.4f) {
                 fNewRain = 0.5f;
             } else {
@@ -278,46 +278,46 @@ void CWeather_Update(void) {
     }
     Rain = fNewRain;
 
-    if (D_004CD29E != 0 && D_004CD29E != 4 && D_004CD29E != 7) {
-        D_004CD2C8 = 1.0f - D_004CD2F0;
+    if (OldWeatherType != 0 && OldWeatherType != 4 && OldWeatherType != 7) {
+        CloudCoverage = 1.0f - D_004CD2F0;
     } else {
-        D_004CD2C8 = 0.0f;
+        CloudCoverage = 0.0f;
     }
-    if (D_004CD2A0 != 0 && D_004CD2A0 != 4 && D_004CD2A0 != 7) {
-        D_004CD2C8 += D_004CD2F0;
+    if (NewWeatherType != 0 && NewWeatherType != 4 && NewWeatherType != 7) {
+        CloudCoverage += D_004CD2F0;
     }
 
-    if (D_004CD29E == 3) {
-        D_004CD14C = 1.0f - D_004CD2F0;
+    if (OldWeatherType == 3) {
+        Foggyness = 1.0f - D_004CD2F0;
     } else {
-        D_004CD14C = 0.0f;
+        Foggyness = 0.0f;
     }
-    if (D_004CD29E == 3) {
-        D_004CD14C += D_004CD2F0;
+    if (OldWeatherType == 3) {
+        Foggyness += D_004CD2F0;
     }
 
-    if (D_004CD29E == 4 || D_004CD29E == 7) {
+    if (OldWeatherType == 4 || OldWeatherType == 7) {
         D_004CD2CC = 1.0f - D_004CD2F0;
     } else {
         D_004CD2CC = 0.0f;
     }
-    if (D_004CD2A0 == 4 || D_004CD2A0 == 7) {
+    if (NewWeatherType == 4 || NewWeatherType == 7) {
         D_004CD2CC += D_004CD2F0;
     }
 
-    if (D_004CD29E == 1 && (D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) &&
+    if (OldWeatherType == 1 && (NewWeatherType == 0 || NewWeatherType == 4 || NewWeatherType == 7) &&
         D_004CD2F0 < 0.5f && ms_nGameClockHours > 6 && ms_nGameClockHours < 21) {
         D_004CD648 = 1.0f - 4.0f * AbsF(D_004CD2F0 - 0.25f);
     } else {
         D_004CD648 = 0.0f;
     }
 
-    if (D_004CD29E == 4 || D_004CD29E == 7) {
+    if (OldWeatherType == 4 || OldWeatherType == 7) {
         D_004CD434 = 1.0f - D_004CD2F0;
     } else {
         D_004CD434 = 0.0f;
     }
-    if (D_004CD2A0 == 4 || D_004CD2A0 == 7) {
+    if (NewWeatherType == 4 || NewWeatherType == 7) {
         D_004CD434 += D_004CD2F0;
     }
     if (D_004CD434 > 0.0f) {
@@ -333,8 +333,8 @@ void CWeather_Update(void) {
     }
 
     D_00711728 = 0;
-    D_004CD2A4 = D_004CD2F0 * D_0048A0F8[D_004CD2A0] + (1.0f - D_004CD2F0) * D_0048A0F8[D_004CD29E];
-    D_004CD42C = (D_004CD2A4 >= 1.0f) ? 1.0f : D_004CD2A4;
+    Wind = D_004CD2F0 * D_0048A0F8[NewWeatherType] + (1.0f - D_004CD2F0) * D_0048A0F8[OldWeatherType];
+    D_004CD42C = (Wind >= 1.0f) ? 1.0f : Wind;
     D_00711720 = D_004CD42C * 0.7f;
 
     if (ms_nGameClockHours > 20) {
@@ -349,13 +349,13 @@ void CWeather_Update(void) {
         D_004CD584 = 1.0f;
     }
     if (WetRoads > D_004CD584) D_004CD584 = WetRoads;
-    if (D_004CD14C > D_004CD584) D_004CD584 = D_004CD14C;
+    if (Foggyness > D_004CD584) D_004CD584 = Foggyness;
     if (Rain > D_004CD584) D_004CD584 = Rain;
     D_00711724 = D_00711720;
 
     CWeather_AddRain();
 
-    if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && CGame_currArea == 0) {
+    if ((NewWeatherType == 0 || NewWeatherType == 4 || NewWeatherType == 7) && CGame_currArea == 0) {
         if (!gGameState) {
             CGameState_Alloc();
         }
@@ -370,7 +370,7 @@ void CWeather_Update(void) {
         }
     }
 
-    if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && CGame_currArea == 0) {
+    if ((NewWeatherType == 0 || NewWeatherType == 4 || NewWeatherType == 7) && CGame_currArea == 0) {
         if (!gGameState) {
             CGameState_Alloc();
         }
@@ -397,9 +397,9 @@ void FUN_003e4228(s16 weather) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_ForceWeatherNow(s16 weather) {
-    D_004CD2A0 = weather;
+    NewWeatherType = weather;
     D_004CD608 = weather;
-    D_004CD29E = weather;
+    OldWeatherType = weather;
 }
 #else
 __asm__(".balign 8");
@@ -511,7 +511,7 @@ void CWeather_AddRain(void) {
             D_0048A0F0 = 0;
         }
     }
-    if (D_004CD2A4 > 1.1f) {
+    if (Wind > 1.1f) {
         CWeather_AddSplashesDuringHurricane();
     }
     if (Rain <= 0.1f) {
@@ -792,9 +792,9 @@ void CWeather_RenderRainStreaks(void) {
         RwRenderStateSet(9, 2);
         RwRenderStateSet(10, 1);
         RwRenderStateSet(1, *D_004FE7B8);
-        if (FUN_002fbfa8(TempBufferRenderVertices, TempBufferVerticesStored, NULL, 1)) {
-            FUN_002fc2e8(3, TempBufferRenderIndexList, TempBufferIndicesStored);
-            FUN_002fc1f0();
+        if (RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, NULL, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
+            RwIm3DEnd();
         }
         RwRenderStateSet(6, 1);
         RwRenderStateSet(4, 1);
@@ -812,16 +812,16 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e52c8);
 
 #ifdef NON_MATCHING
 void CWeather_StoreWeatherState(void) {
-    D_004CD64C = D_004CD29E;
-    D_004CD64E = D_004CD2A0;
+    D_004CD64C = OldWeatherType;
+    D_004CD64E = NewWeatherType;
     D_004CD650 = D_004CD2F0;
     D_004CD654 = Rain;
     D_004CD658 = 1;
 }
 #else
 void FUN_003e5a80(void) {
-    D_004CD64C = D_004CD29E;
-    D_004CD64E = D_004CD2A0;
+    D_004CD64C = OldWeatherType;
+    D_004CD64E = NewWeatherType;
     D_004CD650 = D_004CD2F0;
     D_004CD654 = Rain;
     D_004CD658 = 1;
@@ -830,15 +830,15 @@ void FUN_003e5a80(void) {
 
 #ifdef NON_MATCHING
 void CWeather_RestoreWeatherState(void) {
-    D_004CD29E = D_004CD64C;
-    D_004CD2A0 = D_004CD64E;
+    OldWeatherType = D_004CD64C;
+    NewWeatherType = D_004CD64E;
     D_004CD2F0 = D_004CD650;
     Rain = D_004CD654;
 }
 #else
 void FUN_003e5ad0(void) {
-    D_004CD29E = D_004CD64C;
-    D_004CD2A0 = D_004CD64E;
+    OldWeatherType = D_004CD64C;
+    NewWeatherType = D_004CD64E;
     D_004CD2F0 = D_004CD650;
     Rain = D_004CD654;
 }
@@ -862,7 +862,7 @@ void CWeather_AddBeastie(void) {
     f32 distance = 90.0f + 60.0f * RandFloat01();
     u32 angle = GetRandomNumber() & 0x3FF;
     f32 cosAngle = CParticle_m_CosTable[angle];
-    f32 sinAngle = D_0072D658[angle];
+    f32 sinAngle = CParticle_m_SinTable[angle];
     position.x += distance * (cosAngle - sinAngle);
     position.y += distance * (sinAngle + cosAngle);
     position.z += 7.5f + 22.5f * RandFloat01();

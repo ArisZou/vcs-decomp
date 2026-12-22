@@ -235,13 +235,13 @@ extern f32 D_00481A60;
 extern f32 Rain __asm__("D_004CD144");
 extern u8 ms_nGameClockHours __asm__("D_004CD148");
 extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
-extern f32 D_004CD14C;
+extern f32 Foggyness __asm__("D_004CD14C");
 extern f32 D_004CD13C;
 extern f32 D_00481A44;
 extern f32 D_00481A48;
 extern f32 D_0049B540;
 extern f32 D_004DE244;
-extern f32 D_006F4CAC;
+extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
 extern void* D_00489180;
 
 static inline f32 sqrtf_ee(f32 x) {
@@ -2666,7 +2666,7 @@ extern "C" {
     extern f32 D_0048A14C;
     extern s32 D_0048A980;
     extern s32 D_0048A984;
-    extern u8 D_004CD138;
+    extern u8 bIsRecording __asm__("D_004CD138");
     extern u8 D_004CD140;
     extern u8 D_005147A8[];
     extern u8 D_0051484A;
@@ -2959,7 +2959,7 @@ void CAutomobile::ProcessControl(void) {
         }
 
         FUN_0036d5e8(this);
-        if (m_nEntityStatus == STATUS_PLAYER && D_004CD138 != 1) {
+        if (m_nEntityStatus == STATUS_PLAYER && bIsRecording != 1) {
             FUN_002cebe0(this);
         }
 
@@ -4921,7 +4921,7 @@ void CAutomobile::PreRender(void) {
             (ms_nGameClockHours > 19 && (u32)((m_nFlags >> 54) & 0x3F) < (u32)ms_nGameClockMinutes) ||
             ms_nGameClockHours < 6 ||
             (ms_nGameClockHours < 7 && (u32)ms_nGameClockMinutes < (u32)((m_nFlags >> 54) & 0x3F)) ||
-            (f32)(s32)((m_nFlags >> 54) & 0xFF) * 2e-05f < D_004CD14C ||
+            (f32)(s32)((m_nFlags >> 54) & 0xFF) * 2e-05f < Foggyness ||
             (f32)(s32)((m_nFlags >> 54) & 0xFF) * 2e-05f < D_004CD13C;
 
         bool lightsOn = ((m_nFlags260 >> 46) & 1) != 0;
@@ -5376,10 +5376,10 @@ void CAutomobile::PreRender(void) {
                 }
             } else {
                 if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
-                    FUN_0027e0e8((u32)this + 0xE, lightL, D_006F4CAC * 50.0f, 0.0f);
+                    FUN_0027e0e8((u32)this + 0xE, lightL, TheCamera_LODDistMultiplier * 50.0f, 0.0f);
                 }
                 if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
-                    FUN_0027e0e8((u32)this + 0xF, lightR, D_006F4CAC * 50.0f, 0.0f);
+                    FUN_0027e0e8((u32)this + 0xF, lightR, TheCamera_LODDistMultiplier * 50.0f, 0.0f);
                 }
             }
         }

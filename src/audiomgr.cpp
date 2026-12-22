@@ -17,7 +17,7 @@ extern "C" {
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern s32 m_FrameCounter __asm__("D_004CD124");
-    extern u8 D_004CD138;
+    extern u8 bIsRecording __asm__("D_004CD138");
     extern s16 D_004CD444;
     extern u8 D_00488390[];
     extern u8 D_00520DD8[];
@@ -497,7 +497,7 @@ extern "C" {
     }
 
     void FUN_002fcc40(void) {
-        D_004CD138 = 0;
+        bIsRecording = 0;
     }
 
     void FUN_002fcc50(void) {

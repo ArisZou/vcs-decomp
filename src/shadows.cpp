@@ -96,9 +96,9 @@ extern "C" {
     void FUN_00317d48(f32 a, f32 b, void* p);
     void FUN_00317ce8(void* p);
     void FUN_00317e20(void* p, s32 a, s32 b);
-    void FUN_002fbfa8(void* verts, s32 count, void* mat, s32 flags);
+    void RwIm3DTransform(void* verts, s32 count, void* mat, s32 flags) __asm__("FUN_002fbfa8");
     void FUN_002fc838(s32 mode);
-    void FUN_002fc1f0(void);
+    void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void FUN_004037e8(void* p);
     void FUN_00460530(void (*fn)(void));
     void FUN_00403848(f32 a, f32 b, f32 c, s32 d, void* p);
@@ -117,7 +117,7 @@ extern "C" {
     extern f32 D_006F4534;
     extern f32 D_006F4538;
     extern u16 TheCamera_Cams[] __asm__("D_006F4540");
-    extern f32 D_006F4CAC;
+    extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u8 D_006F4F70[];
     extern s32 D_004CD340;
@@ -293,12 +293,12 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
             D_006F5610[14] -= D_006FE980.z;
             if (b == 0.0f) {
                 FUN_00317d48(a, a, D_006EDCA0);
-                FUN_002fbfa8(D_006F5650, numVerts, D_006F5610, 0);
+                RwIm3DTransform(D_006F5650, numVerts, D_006F5610, 0);
                 FUN_002fc838(4);
-                FUN_002fc1f0();
+                RwIm3DEnd();
                 FUN_00317ce8(D_006EDCA0);
             } else {
-                FUN_002fbfa8(D_006F5650, numVerts, D_006F5610, 0);
+                RwIm3DTransform(D_006F5650, numVerts, D_006F5610, 0);
                 FUN_00317e20(D_006EDCA0, 1, 1);
                 if (D_006FB680 == 0) {
                     FUN_004037e8(D_006FB650);
@@ -312,14 +312,14 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
                 }
                 FUN_002f7090(D_006FB650);
                 FUN_002fc838(4);
-                FUN_002fc1f0();
+                RwIm3DEnd();
                 FUN_00403848(1.0f, 0.0f, 1.0f, 0, D_006FB650);
                 if (d != 0) {
-                    FUN_002fbfa8(D_006F5650, numVerts, D_006F5610, 0);
+                    RwIm3DTransform(D_006F5650, numVerts, D_006F5610, 0);
                     FUN_00403848(a, 0.0f, 1.0f, 0, D_006FB650);
                     FUN_002f7090(D_006FB650);
                     FUN_002fc838(4);
-                    FUN_002fc1f0();
+                    RwIm3DEnd();
                 }
                 FUN_00317ce8(D_006EDCA0);
                 FUN_00317e20(D_006EDCA0, 0, 0);
@@ -591,7 +591,7 @@ void FUN_0038a118(f32* veh, s32 type) {
         CGameState_Alloc();
     }
     if (*(s32*)(gGameState + 0x1C) != 0) {
-        distSq /= (D_006F4CAC * D_006F4CAC * 4.0f);
+        distSq /= (TheCamera_LODDistMultiplier * TheCamera_LODDistMultiplier * 4.0f);
     }
     f32 zDist = 4.5f;
     f32 maxDist;

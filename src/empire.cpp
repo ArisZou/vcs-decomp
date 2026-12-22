@@ -54,7 +54,7 @@ extern "C" {
     extern u16 gUString[] __asm__("D_004FF3C8");
     extern u16 D_004FF5C8[];
     extern const char D_004B1700[];
-    extern f32 D_0072D658[];
+    extern f32 CParticle_m_SinTable[] __asm__("D_0072D658");
     extern f32 CParticle_m_CosTable[] __asm__("D_0072E658");
 
     void* AllocMemory(s32 size) __asm__("FUN_002bd148");
@@ -1640,7 +1640,7 @@ void SpawnObjectDamageEffect8(CVectorPad* pos) {
 
     for (s32 i = 0; i < 12; i++) {
         u32 idx = (s32)((f32)i * 85.333336f) & 0x3FF;
-        f32 c = D_0072D658[idx] * 0.1f;
+        f32 c = CParticle_m_SinTable[idx] * 0.1f;
         f32 s = CParticle_m_CosTable[idx] * 0.1f;
         CVectorPad vel(
             s * up.x + c * right.x,

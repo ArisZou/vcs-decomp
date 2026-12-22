@@ -1663,7 +1663,7 @@ TiXmlNode* FUN_00387ad0(TiXmlNode* self, const char* value);
 TiXmlNode* FUN_00387c38(TiXmlNode* self, const char* value);
 const char* FUN_00387e40(TiXmlElement* self, const char* name);
 void FUN_003e29f8(FXString* out, s32 token, s32 unk);
-s32 FUN_00461b00(const char* a, const char* b);
+s32 StrCaseCmp(const char* a, const char* b) __asm__("FUN_00461b00");
 s32 FUN_004605f0(const char* str);
 u32 StrLen(const char* str) __asm__("FUN_0045d680");
 void* MemCpy(void* dst, const void* src, u32 size) __asm__("FUN_0045ce10");
@@ -1895,54 +1895,54 @@ s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
                        : reinterpret_cast<const char*>(D_004BDD10);
 
         widget = NULL;
-        if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDEA8)) == 0) {
+        if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDEA8)) == 0) {
             widget = FUN_002f0768(AllocMemory(0xF0));
-        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDEC0)) == 0) {
+        } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDEC0)) == 0) {
             widget = FUN_002ab508(AllocMemory(0xEC));
-        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDED8)) == 0) {
+        } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDED8)) == 0) {
             widget = FUN_001aad80(AllocMemory(0x100));
-        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDEE8)) == 0) {
+        } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDEE8)) == 0) {
             widget = FUN_001568f8(AllocMemory(0x12C));
-        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDEF8)) == 0) {
+        } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDEF8)) == 0) {
             widget = FUN_0042db68(AllocMemory(0x14C));
-        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDF10)) == 0) {
+        } else if (StrCaseCmp(typeName, reinterpret_cast<const char*>(D_004BDF10)) == 0) {
             FUN_003e29f8(&key, 0xAA, 0);
             customNode = FUN_00387ad0(container, key.m_pBegin);
             FXString_Free(&key);
             FUN_003e29f8(&key, 0xAD, 0);
             customType = FUN_00387e40(reinterpret_cast<TiXmlElement*>(customNode), key.m_pBegin);
             FXString_Free(&key);
-            if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF20)) == 0) {
+            if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF20)) == 0) {
                 widget = FUN_0026b678(AllocMemory(0x114));
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF30)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF30)) == 0) {
                 widget = FUN_0043f988(AllocMemory(0x134));
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF48)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF48)) == 0) {
                 widget = FUN_0042d508(AllocMemory(0xDC));
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF60)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF60)) == 0) {
                 widget = FUN_00262f78(AllocMemory(0xFC));
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF78)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF78)) == 0) {
                 widget = FUN_00107438(AllocMemory(0xE0), 1);
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF90)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDF90)) == 0) {
                 widget = FUN_00107438(AllocMemory(0xE0), 2);
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDFA8)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDFA8)) == 0) {
                 widget = FUN_00107438(AllocMemory(0xE0), 3);
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDFC0)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDFC0)) == 0) {
                 widget = FUN_00107438(AllocMemory(0xE0), 4);
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDFD8)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDFD8)) == 0) {
                 widget = FUN_00107438(AllocMemory(0xE0), 5);
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDFF0)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BDFF0)) == 0) {
                 widget = FUN_00107438(AllocMemory(0xE0), 6);
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE008)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BE008)) == 0) {
                 widget = FUN_00107438(AllocMemory(0xE0), 7);
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE020)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BE020)) == 0) {
                 widget = FUN_00107438(AllocMemory(0xE0), 8);
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE038)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BE038)) == 0) {
                 widget = FUN_00107a00(AllocMemory(0xE0));
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE050)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BE050)) == 0) {
                 widget = FUN_00107a60(AllocMemory(0xE0));
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE068)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BE068)) == 0) {
                 widget = FUN_00107ac0(AllocMemory(0xE0));
-            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE088)) == 0) {
+            } else if (StrCaseCmp(customType, reinterpret_cast<const char*>(D_004BE088)) == 0) {
                 widget = FUN_001a8268(AllocMemory(0x194));
             }
         }

@@ -12,7 +12,7 @@ extern "C" {
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 m_CodePause __asm__("D_004CD11C");
     extern u32 m_FrameCounter __asm__("D_004CD124");
-    extern s8 D_004CD138;
+    extern s8 bIsRecording __asm__("D_004CD138");
     extern f32 ms_fTimeScale __asm__("D_004CD168");
     extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
     extern f32 D_004CD174;
@@ -169,7 +169,7 @@ void CTimer::Update(void) {
             ms_fTimeStep = (10.0f / 3.0f);
         }
     }
-    if (D_004CD138 == 1) {
+    if (bIsRecording == 1) {
         m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 16;
         ms_fTimeStep = 1.0f;
     }
