@@ -1571,6 +1571,18 @@ void FUN_0010d580(s32 param_1, CPool* param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+s32 IsZoneSlotActive(s32 zoneIndex) __asm__("FUN_0010d598");
+s32 IsZoneSlotActive(s32 zoneIndex) {
+    if (GetZoneSlot(zoneIndex) != NULL) {
+        if (zoneIndex < 0x18) {
+            return 1;
+        }
+        return zoneIndex == D_004CD118 + 0x17;
+    }
+    return 0;
+}
+#else
 s32 FUN_0010d598(s32 param_1) {
     if (GetZoneSlot(param_1) != NULL) {
         if (param_1 < 0x18) {
@@ -1580,16 +1592,33 @@ s32 FUN_0010d598(s32 param_1) {
     }
     return 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+void ResetAudioStateOnEvent(s32 enabled, s32 eventId) __asm__("FUN_0010d618");
+void ResetAudioStateOnEvent(s32 enabled, s32 eventId) {
+    if (eventId == 0xffff && enabled != 0) {
+        FUN_00288440(&D_004CD990);
+    }
+}
+#else
 void FUN_0010d618(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
         FUN_00288440(&D_004CD990);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+void TriggerAudioReset(void) __asm__("FUN_0010d648");
+void TriggerAudioReset(void) {
+    ResetAudioStateOnEvent(1, 0xffff);
+}
+#else
 void FUN_0010d648(void) {
     FUN_0010d618(1, 0xffff);
 }
+#endif
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D668);
 
 /* ================================================================
