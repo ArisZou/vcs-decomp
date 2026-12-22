@@ -658,8 +658,11 @@ public:
     void KillPedsInVehicle(void) __asm__("FUN_003e9568");
     s32 HasAnyPassenger(void) __asm__("FUN_003e9700");
     s32 IsOpenTopVehicle(void) __asm__("FUN_003e9768");
+    bool IsVehicleAllowed(void) __asm__("FUN_003e9840");
     bool IsUpsideDown(void) __asm__("FUN_003e9878");
     bool IsOnItsSide(void) __asm__("FUN_003e98c8");
+    bool CanPedOpenLocks(CPed* ped) __asm__("FUN_003e9930");
+    bool CanDoorsBeDamaged(void) __asm__("FUN_003e99a8");
     bool CanPedEnterCar(void) __asm__("FUN_003e99d0");
     bool CanPedExitCar(bool jumpExit) __asm__("FUN_003e9ad8");
     bool CanPedJumpOutCarBase(void) __asm__("FUN_003e9d68");

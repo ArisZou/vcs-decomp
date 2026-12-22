@@ -1781,6 +1781,21 @@ s32 FUN_003e9768(void* self) {
 }
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::IsVehicleAllowed() {
+    switch (m_nModelIndex) {
+        case 0xb7:
+        case 0xe2:
+        case 0xe3:
+            return false;
+        default:
+            return true;
+    }
+}
+extern "C" {
+#else
 s32 FUN_003e9840(void* self) {
     switch ((u32)*(s16*)((u8*)self + 0x56)) {
         case 0xb7:
@@ -1791,6 +1806,7 @@ s32 FUN_003e9840(void* self) {
             return 1;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -1823,6 +1839,23 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e98c8);
 extern "C" {
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::CanPedOpenLocks(CPed* ped) {
+    if (m_nDoorLock == CARLOCK_LOCKED ||
+        m_nDoorLock == CARLOCK_LOCKED_INITIALLY ||
+        m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE ||
+        m_nDoorLock == 9) {
+        return false;
+    }
+    if (FUN_0020c310(ped) != 0 && m_nDoorLock == CARLOCK_LOCKOUT_PLAYER_ONLY) {
+        return false;
+    }
+    return true;
+}
+extern "C" {
+#else
 s32 FUN_003e9930(void* self, void* ped) {
     s32 doorLock = *(s32*)((u8*)self + 0x2a0);
     if (doorLock == 2 || doorLock == 5 || doorLock == 4 || doorLock == 9) {
@@ -1833,7 +1866,18 @@ s32 FUN_003e9930(void* self, void* ped) {
     }
     return 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::CanDoorsBeDamaged() {
+    return m_nDoorLock == CARLOCK_NOT_USED ||
+           m_nDoorLock == CARLOCK_UNLOCKED ||
+           m_nDoorLock == 9;
+}
+extern "C" {
+#else
 s32 FUN_003e99a8(void* self) {
     u32 doorLock = *(u32*)((u8*)self + 0x2a0);
     if (doorLock < 2 || doorLock == 9) {
@@ -1841,6 +1885,7 @@ s32 FUN_003e99a8(void* self) {
     }
     return 0;
 }
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -3438,7 +3483,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
 
     if (!IsDoorMissingVirtual(door)) {
         if (!IsDoorFullyOpenVirtual(door)) {
-            if (FUN_003e9930(this, ped) == 0) {
+            if (!CanPedOpenLocks(ped)) {
                 if (D_0048f048 == 0) {
                     FUN_0046fe00();
                 }
