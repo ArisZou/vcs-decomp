@@ -56,6 +56,11 @@ extern "C" {
     void FUN_00206568(CEntity* ped, s32 a1);
     void FUN_0020ed50(CEntity* ped, s32 a1, s32 a2, s32 a3, s32 a4);
 
+#ifdef NON_MATCHING
+    CFire* CFire_Ctor(CFire* self) __asm__("FUN_002bd340");
+    CFireManager* CFireManager_Ctor(CFireManager* self) __asm__("FUN_002bd3d0");
+    s32 CFireManager_GetNextFreeFireIndex(CFireManager* self) __asm__("FUN_002bd438");
+#endif
     CFire* FUN_002bd340(CFire* self);
     CFireManager* FUN_002bd3d0(CFireManager* self);
     s32 FUN_002bd438(CFireManager* self);
@@ -141,6 +146,28 @@ static inline CFireAttachmentData* LoadAttachmentData(CFireAttachment* attachmen
 }
 
 // 0x002bd340: CFire::CFire()
+#ifdef NON_MATCHING
+CFire* CFire_Ctor(CFire* self) {
+    self->m_bIsOngoing = 0;
+    self->m_bIsScriptFire = 0;
+    self->m_bPropagationFlag = 1;
+    self->m_bAudioSet = 1;
+    CVectorPad zero;
+    zero.x = 0.0f;
+    zero.y = 0.0f;
+    zero.z = 0.0f;
+    CopyVecPad(self->m_vecPos, zero);
+    self->m_nExtinguishTime = 0;
+    self->m_nStartTime = 0;
+    self->m_pEntity = NULL;
+    self->m_pSource = NULL;
+    self->m_fStrength = 0.8f;
+    self->m_fWaterExtinguishCountdown = 1.0f;
+    self->m_bExtinguishedWithWater = 0;
+    self->m_bUnk04 = 0;
+    return self;
+}
+#else
 extern "C" CFire* FUN_002bd340(CFire* self) {
     self->m_bIsOngoing = 0;
     self->m_bIsScriptFire = 0;
@@ -161,11 +188,23 @@ extern "C" CFire* FUN_002bd340(CFire* self) {
     self->m_bUnk04 = 0;
     return self;
 }
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/fire", func_002BD3C8);
 
 // 0x002bd3d0: CFireManager::CFireManager()
+#ifdef NON_MATCHING
+CFireManager* CFireManager_Ctor(CFireManager* self) {
+    CFire* fire = self->m_aFires;
+    for (s32 i = 39; i != -1; i--) {
+        CFire_Ctor(fire);
+        fire++;
+    }
+    self->m_nTotalFires = 0;
+    return self;
+}
+#else
 extern "C" CFireManager* FUN_002bd3d0(CFireManager* self) {
     CFire* fire = self->m_aFires;
     for (s32 i = 39; i != -1; i--) {
@@ -175,8 +214,19 @@ extern "C" CFireManager* FUN_002bd3d0(CFireManager* self) {
     self->m_nTotalFires = 0;
     return self;
 }
+#endif
 
 // 0x002bd438: CFireManager::GetNextFreeFireIndex()
+#ifdef NON_MATCHING
+s32 CFireManager_GetNextFreeFireIndex(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        if (!self->m_aFires[i].m_bIsOngoing && !self->m_aFires[i].m_bIsScriptFire) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
 extern "C" s32 FUN_002bd438(CFireManager* self) {
     for (s32 i = 0; i < 40; i++) {
         if (!self->m_aFires[i].m_bIsOngoing && !self->m_aFires[i].m_bIsScriptFire) {
@@ -185,6 +235,7 @@ extern "C" s32 FUN_002bd438(CFireManager* self) {
     }
     return -1;
 }
+#endif
 
 // 0x002bd478: CFireManager::Update()
 #ifdef NON_MATCHING
