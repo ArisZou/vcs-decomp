@@ -577,6 +577,24 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f4af8);
 #endif
 
+#ifdef NON_MATCHING
+void CDamageManager::SetPlanePanelStatus(s32 panel, u32 status) {
+    u32 shift = ((panel - 0xC) << 1) & 0xFE;
+    m_nPanelStatus = (m_nPanelStatus & ~(3u << shift)) | (status << shift);
+}
+
+s32 CDamageManager::GetPlanePanelStatus(s32 panel) {
+    return (m_nPanelStatus >> ((panel - 0xC) << 1)) & 3;
+}
+
+bool CDamageManager::ProgressPlanePanelDamage(u8 panel) {
+    u8 status = (u8)GetPlanePanelStatus(panel);
+    if (status == 2)
+        return false;
+    SetPlanePanelStatus(panel, (u8)(status + 1));
+    return true;
+}
+#else
 extern "C" {
 
 void FUN_003f4bc0(void* self, s32 idx, u32 status) {
@@ -598,6 +616,7 @@ s32 FUN_003f4c08(void* self, u8 idx) {
 }
 
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)

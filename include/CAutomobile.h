@@ -225,6 +225,9 @@ struct CDamageManager {
     bool ProgressWheelDamage(u8 wheel) __asm__("FUN_003f4920");
     bool ProgressEngineDamage(f32 unused) __asm__("FUN_003f48b0");
     void FuckCarCompletely(void) __asm__("FUN_003f4af8");
+    void SetPlanePanelStatus(s32 panel, u32 status) __asm__("FUN_003f4bc0");
+    s32 GetPlanePanelStatus(s32 panel) __asm__("FUN_003f4bf0");
+    bool ProgressPlanePanelDamage(u8 panel) __asm__("FUN_003f4c08");
 }; // 0x20 bytes
 
 struct CDoor {
