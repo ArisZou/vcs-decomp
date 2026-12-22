@@ -4680,9 +4680,17 @@ extern "C" void InitTrafficLightCoords(s32 bReset, s32 nMode) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312b98);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void CTrafficLights_InitDefault(void) __asm__("FUN_00312cb0");
+extern "C" void CTrafficLights_InitDefault(void) {
+    FUN_00312b98(1, 0xffff);
+}
+#else
 extern "C" void FUN_00312cb0(void) {
     FUN_00312b98(1, 0xffff);
 }
+#endif
 __asm__(".section .text\n\tnop\n\tnop\n");
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_00312CD8);
@@ -4865,6 +4873,19 @@ extern "C" s32 LightForCars2(void) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00313318);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 CTrafficLights_LightForCars1_Visual(void) __asm__("FUN_00313390");
+extern "C" s32 CTrafficLights_LightForCars1_Visual(void) {
+    if (D_004CD2A4 > 1.1f) {
+        if ((D_004CD104 & 0x400) != 0) {
+            return 3;
+        }
+        return 1;
+    }
+    return FUN_003132b0();
+}
+#else
 extern "C" s32 FUN_00313390(void) {
     if (D_004CD2A4 > 1.1f) {
         if ((D_004CD104 & 0x400) != 0) {
@@ -4874,7 +4895,21 @@ extern "C" s32 FUN_00313390(void) {
     }
     return FUN_003132b0();
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 CTrafficLights_LightForCars2_Visual(void) __asm__("FUN_003133f0");
+extern "C" s32 CTrafficLights_LightForCars2_Visual(void) {
+    if (D_004CD2A4 > 1.1f) {
+        if ((D_004CD104 & 0x400) != 0) {
+            return 3;
+        }
+        return 1;
+    }
+    return FUN_00313318();
+}
+#else
 extern "C" s32 FUN_003133f0(void) {
     if (D_004CD2A4 > 1.1f) {
         if ((D_004CD104 & 0x400) != 0) {
@@ -4884,6 +4919,7 @@ extern "C" s32 FUN_003133f0(void) {
     }
     return FUN_00313318();
 }
+#endif
 
 extern "C" s32 FUN_00313450(void) {
     u32 v = (D_004CD104 & 0x7fff) >> 1;
@@ -4936,8 +4972,6 @@ extern "C" {
                                CVectorPad* pos, CVectorPad* dir, u8 a,
                                u32 b2) __asm__("FUN_0040e1d0");
     s32 CTrafficLights_FindTrafficLightType(CEntity* entity) __asm__("FUN_003155c0");
-    s32 CTrafficLights_LightForCars1_Visual(void) __asm__("FUN_00313390");
-    s32 CTrafficLights_LightForCars2_Visual(void) __asm__("FUN_003133f0");
 }
 
 inline f32 DotProductVec(const CVectorPad& a, const CVectorPad& b) {
