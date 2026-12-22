@@ -6243,6 +6243,25 @@ s32* FindStreamBuffer(s32 streamId) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c7c8);
 #endif
 
+#ifdef NON_MATCHING
+void InitStreamBuffer(s32 streamId) __asm__("FUN_0032c800");
+void InitStreamBuffer(s32 streamId) {
+    StreamBuffer* streams = (StreamBuffer*)D_006EE468;
+    for (s32 i = 0; i < 0x20; i++) {
+        StreamBuffer* stream = &streams[i];
+        if (stream->m_nStreamIndex == 0) {
+            s32 handle = streamId - 1;
+            stream->m_nStreamIndex = streamId;
+            stream->m_nHandle = handle;
+            stream->m_nPos = 0;
+            stream->m_nEnd = FUN_0046c138(handle, 0, 2);
+            FUN_0046c138(stream->m_nHandle, 0, 0);
+            stream->m_bRefill = 1;
+            return;
+        }
+    }
+}
+#else
 void FUN_0032c800(s32 param_1) {
     s32* piVar2 = D_006EE468;
     for (s32 i = 0; i != 0x20; i++) {
@@ -6258,6 +6277,7 @@ void FUN_0032c800(s32 param_1) {
         piVar2 += 0x85;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0032c890(const char* pathIn, const char* mode) {
@@ -6308,7 +6328,7 @@ s32 FUN_0032c890(const char* pathIn, const char* mode) {
     }
     s32 streamId = fd + 1;
     D_006EE460++;
-    FUN_0032c800(streamId);
+    InitStreamBuffer(streamId);
     return streamId;
 }
 #else
@@ -6402,10 +6422,18 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032cc08);
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_0032CCC8);
 
+#ifdef NON_MATCHING
+s32 IsStreamBufferAtEnd(s32 streamId) __asm__("FUN_0032ccd8");
+s32 IsStreamBufferAtEnd(s32 streamId) {
+    StreamBuffer* stream = (StreamBuffer*)FindStreamBuffer(streamId);
+    return stream->m_nPos == stream->m_nEnd;
+}
+#else
 s32 FUN_0032ccd8(s32 param_1) {
     s32* iVar1 = FindStreamBuffer(param_1);
     return iVar1[2] == iVar1[3];
 }
+#endif
 
 __asm__(".balign 8\n");
 s32 FUN_0032cd08(void) {
