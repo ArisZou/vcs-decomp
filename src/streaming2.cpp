@@ -67,8 +67,11 @@ extern "C" {
     void FUN_003c7660(void* clump, s32 model);
     s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) __asm__("FUN_003c7678");
     s32 FUN_003c7918(CStreaming* self, s32 model, void* buf);
+    s32 CStreaming_ConvertTxdBufferThunk(CStreaming* self, s32 model, void* buf) __asm__("FUN_003c7918");
     s32 FUN_003c7940(CStreaming* self, void* buf, s32 model);
+    s32 CStreaming_ConvertTxdBuffer(CStreaming* self, void* buf, s32 model) __asm__("FUN_003c7940");
     s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf);
+    s32 CStreaming_ConvertColBufferThunk(CStreaming* self, s32 model, void* buf) __asm__("FUN_003c79a8");
     s32 FUN_003c79d0(CStreaming* self, void* buf, s32 model);
     s32 CStreaming_ConvertColBuffer(CStreaming* self, void* buf, s32 model) __asm__("FUN_003c79d0");
     s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf);
@@ -237,19 +240,43 @@ s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) {
 INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c7678);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CStreaming_ConvertTxdBufferThunk(CStreaming* self, s32 model, void* buf) {
+    return CStreaming_ConvertTxdBuffer(self, buf, model);
+}
+#else
 s32 FUN_003c7918(CStreaming* self, s32 model, void* buf) {
     return FUN_003c7940(self, buf, model);
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CStreaming_ConvertTxdBuffer(CStreaming* self, void* buf, s32 model) {
+    CStreamingBufferHeader* hdr = static_cast<CStreamingBufferHeader*>(buf);
+    FUN_002bca70(D_0051F420, buf, hdr->m_size, 0);
+    FUN_003a5f60(buf, FUN_003c6710(self, model));
+    return 1;
+}
+#else
 s32 FUN_003c7940(CStreaming* self, void* buf, s32 model) {
     FUN_002bca70(D_0051F420, buf, *(s32*)((u8*)buf + 8), 0);
     FUN_003a5f60(buf, FUN_003c6710(self, model));
     return 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CStreaming_ConvertColBufferThunk(CStreaming* self, s32 model, void* buf) {
+    return CStreaming_ConvertColBuffer(self, buf, model);
+}
+#else
 s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf) {
     return FUN_003c79d0(self, buf, model);
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (scheduling diff only)
