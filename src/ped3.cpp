@@ -4216,6 +4216,21 @@ void FUN_00211bb8(u8* assoc, u8* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CPed::ClimbMountCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    if (ped->m_nPedState != PED_CLIMB) {
+        FUN_00211b58(reinterpret_cast<u8*>(assoc), reinterpret_cast<u8*>(ped));
+        return;
+    }
+    FUN_002183c0(reinterpret_cast<u8*>(ped), 0xc);
+    assoc->m_fBlendDelta = -1000.0f;
+    CAnimBlendAssociation* newAssoc =
+        ped->BlendAnimation(1000.0f, ped->m_pRwObject, 0x3c, 0x103);
+    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211bb8), ped);
+    newAssoc->m_fSpeed = 1.0f;
+    ped->m_nClimbPhase = CLIMB_PHASE_OVER;
+}
+#else
 void FUN_00211c70(u8* assoc, u8* ped) {
     if (*(s32*)(ped + 0x8c4) != 0x2c) {
         FUN_00211b58(assoc, ped);
@@ -4228,6 +4243,7 @@ void FUN_00211c70(u8* assoc, u8* ped) {
     *(f32*)(newAssoc + 0x2c) = 1.0f;
     *(u64*)(ped + 0x1d8) = (*(u64*)(ped + 0x1d8) & ~0x700ULL) | 0x300ULL;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPed::ClimbStartCB(CAnimBlendAssociation* assoc, CPed* ped) {
@@ -4526,11 +4542,19 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00212510);
 #endif
 
+#ifdef NON_MATCHING
+void CPed::FinishLandCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    ped->bResetWalkAnims = true;
+    ped->bIsLanding = false;
+    assoc->m_fBlendDelta = -1000.0f;
+}
+#else
 void func_00212D20(u8* assoc, u8* ped) {
     *(u64*)(ped + 0x1c8) = (*(u64*)(ped + 0x1c8) | 0x0400000000000000ULL) & ~0x2000ULL;
     *(f32*)(assoc + 0x24) = -1000.0f;
 }
 __asm__(".balign 8\n");
+#endif
 
 #ifdef NON_MATCHING
 void CPed::FinishHitHeadCB(CAnimBlendAssociation* assoc, CPed* ped) {
@@ -4547,6 +4571,23 @@ void CPed::FinishHitHeadCB(CAnimBlendAssociation* assoc, CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00212d50);
 #endif
 
+#ifdef NON_MATCHING
+s32 CPed::CanStartCarExit() {
+    if (m_nPedState != PED_DRIVING || D_004CD104 < m_lookTimer) {
+        return 0;
+    }
+    for (s16 i = 0; i < m_nNumNearPeds; i++) {
+        CPed* other = m_apNearPeds[i];
+        if (other->m_nPedType == m_nPedType &&
+            other->m_objective == 0x11 &&
+            other->m_carInObjective == m_carInObjective) {
+            m_lookTimer = D_004CD104 + 1000;
+            return 0;
+        }
+    }
+    return 1;
+}
+#else
 s32 FUN_00212dd0(u8* ped) {
     if (*(s32*)(ped + 0x8c4) != 0x37 || D_004CD104 < *(u32*)(ped + 0x6c8)) {
         return 0;
@@ -4562,6 +4603,7 @@ s32 FUN_00212dd0(u8* ped) {
     }
     return 1;
 }
+#endif
 
 #ifdef NON_MATCHING
 void CPed::SetRadioStation() {

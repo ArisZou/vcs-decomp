@@ -1250,13 +1250,16 @@ public:
     void BuyIceCream() __asm__("FUN_00210d58");
     s32 FindClearDoorPosition(CVectorPad& pos, CVehicle* veh) __asm__("FUN_00210e48");
     bool CheckJumpCollision(CEntity* ent, const f32* normal) __asm__("FUN_002118b0");
+    static void ClimbMountCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00211c70");
     static void ClimbStartCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00211d28");
     void StartClimb(CPedClimbData* data) __asm__("FUN_00211e50");
     void FinishClimb() __asm__("FUN_00211f70");
     void FindClimbObstacle(CPedClimbData* data) __asm__("FUN_002159e8");
     void SetJump() __asm__("FUN_00212290");
     static void FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00212510");
+    static void FinishLandCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("func_00212D20");
     static void FinishHitHeadCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00212d50");
+    s32 CanStartCarExit() __asm__("FUN_00212dd0");
     void SetRadioStation() __asm__("FUN_00212e80");
     void WarpPedIntoCar(CVehicle* car) __asm__("FUN_00212fd0");
     void WarpPedIntoCarAsPassenger(CVehicle* car, s32 position) __asm__("FUN_00213308");
