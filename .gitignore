@@ -11,3 +11,6 @@ refs/
 ghidra_dump/
 tmp/
 .env
+
+__pycache__/
+*.pyc
