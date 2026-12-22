@@ -4469,6 +4469,17 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273ef8);
 #endif
 
+#ifdef NON_MATCHING
+u32 IpuStreamClose(IpuStreamBuffer* stream) __asm__("FUN_00274228");
+u32 IpuStreamClose(IpuStreamBuffer* stream) {
+    FUN_00273828(5);
+    REG_DMAC_4_IPU_TO_QWC = 0;
+    REG_DMAC_4_IPU_TO_MADR = 0;
+    REG_DMAC_4_IPU_TO_TADR = 0;
+    DeleteSema(stream->semaId);
+    return 1;
+}
+#else
 u32 FUN_00274228(s32 p) {
     FUN_00273828(5);
     REG_DMAC_4_IPU_TO_QWC = 0;
@@ -4477,20 +4488,41 @@ u32 FUN_00274228(s32 p) {
     DeleteSema(*(s32*)(p + 0x40));
     return 1;
 }
+#endif
 
+#ifdef NON_MATCHING
+s32 IpuStreamGetPos(IpuStreamBuffer* stream) __asm__("FUN_00274280");
+s32 IpuStreamGetPos(IpuStreamBuffer* stream) {
+    WaitSema(stream->semaId);
+    s32 pos = stream->queuedBlocks * 0x800 + stream->writeOffset;
+    SignalSema(stream->semaId);
+    return pos;
+}
+#else
 s32 FUN_00274280(s32 p) {
     WaitSema(*(s32*)(p + 0x40));
     s32 res = *(s32*)(p + 0x10) * 0x800 + *(s32*)(p + 0x14);
     SignalSema(*(s32*)(p + 0x40));
     return res;
 }
+#endif
 
+#ifdef NON_MATCHING
+void IpuStreamAlignBlock(IpuStreamBuffer* stream) __asm__("FUN_002742d0");
+void IpuStreamAlignBlock(IpuStreamBuffer* stream) {
+    WaitSema(stream->semaId);
+    s32 cur = stream->writeOffset;
+    stream->writeOffset = ((cur + 0x7ff) / 0x800) << 0xb;
+    SignalSema(stream->semaId);
+}
+#else
 void FUN_002742d0(s32 p) {
     WaitSema(*(s32*)(p + 0x40));
     s32 cur = *(s32*)(p + 0x14);
     *(s32*)(p + 0x14) = ((cur + 0x7ff) / 0x800) << 0xb;
     SignalSema(*(s32*)(p + 0x40));
 }
+#endif
 
 #ifdef NON_MATCHING
 struct AudioStreamPtsEntry {
