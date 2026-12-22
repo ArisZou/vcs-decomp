@@ -1330,10 +1330,12 @@ public:
     void StopSeeking() __asm__("FUN_002045b0");
     void RestoreHeadPosition() __asm__("FUN_001f1258");
     void SetAimFlag(f32 heading) __asm__("FUN_001f1298");
+    void SetAimFlag(CEntity* target) __asm__("FUN_001f1358");
     void ClearAimFlag() __asm__("FUN_001f13d0");
     void SetStoredState() __asm__("FUN_00392e68");
     void MoveHeadToLook() __asm__("FUN_001f0f08");
     void AimGun() __asm__("FUN_001f1438");
+    void RestoreGunPosition() __asm__("FUN_001f1610");
     void ScanForInterestingStuff() __asm__("FUN_001f16d0");
     void CalculateNewVelocity() __asm__("FUN_001f1d38");
     void CalculateNewOrientation() __asm__("FUN_001f2df0");

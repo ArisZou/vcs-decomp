@@ -1748,6 +1748,21 @@ void FUN_001f1298(f32 heading, u8* ped) {
 }
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C++" {
+void CPed::SetAimFlag(CEntity* target) {
+    m_nPedFlags0 = (m_nPedFlags0 | 0x100ULL) & ~0x200ULL;
+    if (m_pLookTarget != NULL) {
+        FUN_0036d4f8(m_pLookTarget, &m_pLookTarget);
+    }
+    m_pLookTarget = target;
+    FUN_0036d480(target, &m_pLookTarget);
+    FUN_00218478(this, target);
+    m_lookTimer = 0;
+}
+}
+#else
 void FUN_001f1358(u8* ped, void* target) {
     *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) | 0x100ULL) & ~0x200ULL;
     if (*(void**)(ped + 0x6B4) != NULL) {
@@ -1758,7 +1773,23 @@ void FUN_001f1358(u8* ped, void* target) {
     FUN_00218478(ped, target);
     *(u32*)(ped + 0x6C8) = 0;
 }
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C++" {
+void CPed::ClearAimFlag() {
+    if ((m_nPedFlags0 & 0x100ULL) != 0) {
+        m_nPedFlags0 = (m_nPedFlags0 & ~0x100ULL) | 0x200ULL;
+        m_pedIK.m_nFlags &= ~CPedIK::AIMS_WITH_ARM;
+        m_lookTimer = 0;
+    }
+    if (FUN_0020c310(this) != 0) {
+        m_fFPSMoveHeading = 0.0f;
+    }
+}
+}
+#else
 void FUN_001f13d0(u8* ped) {
     if ((*(u64*)(ped + 0x1C8) & 0x100ULL) != 0) {
         u8* sub = ped + 0x330;
@@ -1770,6 +1801,7 @@ void FUN_001f13d0(u8* ped) {
         *(u32*)(ped + 0xCAC) = 0;
     }
 }
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1808,6 +1840,21 @@ void CPed::AimGun() {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1438);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C++" {
+void CPed::RestoreGunPosition() {
+    if ((m_nPedFlags0 & 0x10ULL) != 0) {
+        m_pedIK.m_nFlags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
+        m_nPedFlags0 &= ~0x200ULL;
+    } else if (FUN_002eeed0(&m_pedIK) != 0) {
+        m_nPedFlags0 &= ~0x200ULL;
+    } else if (FUN_0020c310(this) != 0) {
+        m_fFPSMoveHeading = 0.0f;
+    }
+}
+}
+#else
 void FUN_001f1610(u8* ped) {
     if ((*(u64*)(ped + 0x1C8) & 0x10ULL) != 0) {
         u8* sub = ped + 0x330;
@@ -1819,6 +1866,7 @@ void FUN_001f1610(u8* ped) {
         *(u32*)(ped + 0xCAC) = 0;
     }
 }
+#endif
 
 u8 FUN_001f1698(u8* ped) {
     u8* wi = FUN_00407120(*(s32*)(*(s8*)(ped + 0x789) * 0x1C + ped + 0x578));
