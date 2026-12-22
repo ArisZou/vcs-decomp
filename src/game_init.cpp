@@ -4820,9 +4820,16 @@ extern "C" void FUN_002a90c8(u32 param_1, u32 param_2) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void InitAudioManagerGlobal(void) __asm__("FUN_002a90f8");
+void InitAudioManagerGlobal(void) {
+    FUN_002a90c8(1, 0xffff);
+}
+#else
 extern "C" void FUN_002a90f8(void) {
     FUN_002a90c8(1, 0xffff);
 }
+#endif
 
 #ifdef NON_MATCHING
 struct Im3DBuffer {
@@ -4863,12 +4870,41 @@ Im3DBuffer* Im3DBufferInit(Im3DBuffer* buffer, u32 count) {
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9118);
 #endif
 
+#ifdef NON_MATCHING
+void Im3DBufferDelete(void* buffer, u32 flags) __asm__("FUN_002a9180");
+void Im3DBufferDelete(void* buffer, u32 flags) {
+    if (flags & 1) {
+        FUN_002bd1a8(buffer);
+    }
+}
+#else
 extern "C" void FUN_002a9180(void* param_1, u32 param_2) {
     if (param_2 & 1) {
         FUN_002bd1a8(param_1);
     }
 }
+#endif
 
+#ifdef NON_MATCHING
+struct Im3DBufferCallbackArgs {
+    void* m_pOnInit;
+    void* m_pOnWritePackets;
+    void* m_pOnCallback3;
+    Im3DBuffer* m_pBuffer;
+    void* m_pTarget;
+};
+
+void RegisterIm3DBufferCallbacks(Im3DBuffer* buffer, void* target) __asm__("FUN_002a91a8");
+void RegisterIm3DBufferCallbacks(Im3DBuffer* buffer, void* target) {
+    Im3DBufferCallbackArgs args;
+    args.m_pOnInit = (void*)FUN_002a9268;
+    args.m_pOnWritePackets = (void*)WriteIm3DBlockPackets;
+    args.m_pOnCallback3 = (void*)FUN_002a9538;
+    args.m_pBuffer = buffer;
+    args.m_pTarget = target;
+    FUN_0017a2e0(target, (void*)func_003ABAA0, D_003AC670, (buffer->m_nCapacity << 2) | 1, D_00487FD8, 0, &args);
+}
+#else
 __asm__(".balign 8\n");
 extern "C" void FUN_002a91a8(s32* a0, void* a1) {
     void* s[5];
@@ -4879,6 +4915,7 @@ extern "C" void FUN_002a91a8(s32* a0, void* a1) {
     s[4] = a1;
     FUN_0017a2e0(a1, (void*)func_003ABAA0, D_003AC670, (*a0 << 2) | 1, D_00487FD8, 0, s);
 }
+#endif
 
 extern "C" void FUN_002a9228(u32* self, u32 a1, u32 a2, s32 a3) {
     self[6] = 1;
