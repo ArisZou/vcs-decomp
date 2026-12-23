@@ -114,85 +114,85 @@ struct CMoneyMessage {
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    extern s32 gSpecialFx_004CD158 __asm__("D_004CD158");
-    extern s32 gSpecialFx_004CD15C __asm__("D_004CD15C");
-    extern void** gSpecialFx_004CD160 __asm__("D_004CD160");
-    extern s32 gSpecialFx_004CD164 __asm__("D_004CD164");
+    extern s32 D_004CD158;
+    extern s32 D_004CD15C;
+    extern void** D_004CD160;
+    extern s32 D_004CD164;
     extern f32 ms_fTimeScale __asm__("D_004CD168");
 
-    extern u8 gSpecialFx_00481CC0 __asm__("D_00481CC0");
-    extern u32* gSpecialFx_00481CC4 __asm__("D_00481CC4");
-    extern u32 gSpecialFx_00481CC8 __asm__("D_00481CC8");
-    extern u32* gSpecialFx_00481CCC __asm__("D_00481CCC");
-    extern u32 gSpecialFx_00481CD0 __asm__("D_00481CD0");
-    extern u8 gSpecialFx_00481CD4 __asm__("D_00481CD4");
-    extern u8 gSpecialFx_00481CD8 __asm__("D_00481CD8");
-    extern f32 gSpecialFx_00481CDC __asm__("D_00481CDC");
-    extern f32 gSpecialFx_00481CE0 __asm__("D_00481CE0");
-    extern f32 gSpecialFx_00481CE4 __asm__("D_00481CE4");
-    extern u32 gSpecialFx_00481CE8 __asm__("D_00481CE8");
-    extern u32 gSpecialFx_00481CEC __asm__("D_00481CEC");
-    extern f32 gSpecialFx_00481CF0 __asm__("D_00481CF0");
+    extern u8 D_00481CC0;
+    extern u32* D_00481CC4;
+    extern u32 D_00481CC8;
+    extern u32* D_00481CCC;
+    extern u32 D_00481CD0;
+    extern u8 D_00481CD4;
+    extern u8 D_00481CD8;
+    extern f32 D_00481CDC;
+    extern f32 D_00481CE0;
+    extern f32 D_00481CE4;
+    extern u32 D_00481CE8;
+    extern u32 D_00481CEC;
+    extern f32 D_00481CF0;
     extern s32 CWeapon_PhotographFrameCounter __asm__("D_00481CF4");
     extern u8 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
-    extern u8 gSpecialFx_00481D64 __asm__("D_00481D64");
-    extern f32 gSpecialFx_00481D68[6] __asm__("D_00481D68");
-    extern f32 gSpecialFx_00481D80[6] __asm__("D_00481D80");
-    extern u16 gSpecialFx_00481D98[12] __asm__("D_00481D98");
-    extern f32 gSpecialFx_00481DB0[8] __asm__("D_00481DB0");
-    extern f32 gSpecialFx_00481DD0[8] __asm__("D_00481DD0");
-    extern f32 gSpecialFx_00481DF0[8] __asm__("D_00481DF0");
-    extern f32 gSpecialFx_00481E10[8] __asm__("D_00481E10");
-    extern f32 gSpecialFx_00481E30[8] __asm__("D_00481E30");
-    extern f32 gSpecialFx_00481E50[8] __asm__("D_00481E50");
-    extern f32 gSpecialFx_00481E70[8] __asm__("D_00481E70");
-    extern f32 gSpecialFx_00481E90[8] __asm__("D_00481E90");
-    extern f32 gSpecialFx_00481EB0[8] __asm__("D_00481EB0");
-    extern f32 gSpecialFx_00481ED0[8] __asm__("D_00481ED0");
-    extern f32 gSpecialFx_00481EF0[8] __asm__("D_00481EF0");
-    extern f32 gSpecialFx_00481F10[8] __asm__("D_00481F10");
-    extern u16 gSpecialFx_00481F30[36] __asm__("D_00481F30");
-    extern f32 gSpecialFx_00481F78[6] __asm__("D_00481F78");
-    extern f32 gSpecialFx_00481F90[6] __asm__("D_00481F90");
+    extern u8 D_00481D64;
+    extern f32 D_00481D68[6];
+    extern f32 D_00481D80[6];
+    extern u16 D_00481D98[12];
+    extern f32 D_00481DB0[8];
+    extern f32 D_00481DD0[8];
+    extern f32 D_00481DF0[8];
+    extern f32 D_00481E10[8];
+    extern f32 D_00481E30[8];
+    extern f32 D_00481E50[8];
+    extern f32 D_00481E70[8];
+    extern f32 D_00481E90[8];
+    extern f32 D_00481EB0[8];
+    extern f32 D_00481ED0[8];
+    extern f32 D_00481EF0[8];
+    extern f32 D_00481F10[8];
+    extern u16 D_00481F30[36];
+    extern f32 D_00481F78[6];
+    extern f32 D_00481F90[6];
     extern u32* gpWalkDontTex __asm__("D_0048919C");
-    extern u16 gSpecialFx_004A0C90[12] __asm__("D_004A0C90");
-    extern void* gSpecialFx_00481D60 __asm__("D_00481D60");
-    extern u32 gSpecialFx_00488784 __asm__("D_00488784");
+    extern u16 D_004A0C90[12];
+    extern void* D_00481D60;
+    extern u32 D_00488784;
     extern u8* gTimeCycle __asm__("D_00486838");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 GsState[] __asm__("D_006EDCA0");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
-    extern s32 gSpecialFx_006F50A8 __asm__("D_006F50A8");
-    extern s32 gSpecialFx_006F50AC __asm__("D_006F50AC");
-    extern s32 gSpecialFx_006F50B0 __asm__("D_006F50B0");
-    extern s32 gSpecialFx_006F50D0 __asm__("D_006F50D0");
+    extern s32 D_006F50A8;
+    extern s32 D_006F50AC;
+    extern s32 D_006F50B0;
+    extern s32 D_006F50D0;
 
-    extern CPlaceable gSpecialFx_004DE2E0 __asm__("D_004DE2E0");
-    extern u8 gSpecialFx_004DE330 __asm__("D_004DE330");
-    extern CBulletTrace gSpecialFx_004DE350[16] __asm__("D_004DE350");
-    extern CMuzzleFlash gSpecialFx_004DE650[8] __asm__("D_004DE650");
-    extern CRegisteredMotionBlurStreak gSpecialFx_004DE7D0[4] __asm__("D_004DE7D0");
-    extern CBrightLight gSpecialFx_004DE9D0[32] __asm__("D_004DE9D0");
-    extern CShinyText gSpecialFx_004DF3D0[32] __asm__("D_004DF3D0");
-    extern C3dMarker gSpecialFx_004E01D0[32] __asm__("D_004E01D0");
-    extern CMoneyMessage gSpecialFx_004E13D0[16] __asm__("D_004E13D0");
-    extern RwIm3DVertexStub gSpecialFx_004E18D0[10] __asm__("D_004E18D0");
-    extern u16 gSpecialFx_004E19C0[16] __asm__("D_004E19C0");
-    extern RwIm3DVertexStub gSpecialFx_004E19E0[4] __asm__("D_004E19E0");
+    extern CPlaceable D_004DE2E0;
+    extern u8 D_004DE330;
+    extern CBulletTrace D_004DE350[16];
+    extern CMuzzleFlash D_004DE650[8];
+    extern CRegisteredMotionBlurStreak D_004DE7D0[4];
+    extern CBrightLight D_004DE9D0[32];
+    extern CShinyText D_004DF3D0[32];
+    extern C3dMarker D_004E01D0[32];
+    extern CMoneyMessage D_004E13D0[16];
+    extern RwIm3DVertexStub D_004E18D0[10];
+    extern u16 D_004E19C0[16];
+    extern RwIm3DVertexStub D_004E19E0[4];
 
     extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
     extern u16 TempBufferRenderIndexList[] __asm__("D_0070C650");
     extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
     extern s32 TempBufferVerticesStored __asm__("D_0070CE54");
 
-    extern const char gSpecialFx_004A0BF8[]; // "particle"
-    extern const char gSpecialFx_004A0C08[]; // "smoketrail"
-    extern const char gSpecialFx_004A0C70[]; // "muzzleflash"
-    extern const char gSpecialFx_004A0C80[]; // "muzzleflashback"
+    extern const char D_004A0BF8[]; // "particle"
+    extern const char D_004A0C08[]; // "smoketrail"
+    extern const char D_004A0C70[]; // "muzzleflash"
+    extern const char D_004A0C80[]; // "muzzleflashback"
 
     void RwRenderStateSet(s32 state, u32 val) __asm__("FUN_00175198");
-    void SpecialFxFn_0023e720(s32 val) __asm__("FUN_0023e720");
+    void FUN_0023e720(s32 val);
     s32 RwIm3DTransform(void* verts, s32 numVerts, u32 ltm, s32 flags) __asm__("FUN_002fbfa8");
     void RwIm3DRenderIndexedPrimitive(s32 primType, void* indices, s32 numIndices) __asm__("FUN_002fc2e8");
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
@@ -201,22 +201,22 @@ extern "C" {
     void CTxdStore_SetCurrentTxd(s32 slot) __asm__("FUN_003a5ad8");
     void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
-    void SpecialFxFn_0017c430(void) __asm__("FUN_0017c430");
-    void SpecialFxFn_0017c4f0(void) __asm__("FUN_0017c4f0");
+    void FUN_0017c430(void);
+    void FUN_0017c4f0(void);
     void Init2DRenderState(void) __asm__("FUN_0019b118");
-    void SpecialFxFn_0032fd78(void) __asm__("FUN_0032fd78");
-    void SpecialFxFn_00330188(void) __asm__("FUN_00330188");
+    void FUN_0032fd78(void);
+    void FUN_00330188(void);
     void AsciiToUnicode(const void* src, u16* dst) __asm__("FUN_001a7660");
     void DestroyRwMatrix(void* mat) __asm__("FUN_002c04c8");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     f32 RandFloat01(void) __asm__("FUN_004080b8");
-    s64 SpecialFxFn_00443bc8(u32 a, s32 b) __asm__("FUN_00443bc8");
+    s64 FUN_00443bc8(u32 a, s32 b);
     u32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     u8* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    CVectorPad* SpecialFxFn_0024a458(s32 player) __asm__("FUN_0024a458");
+    CVectorPad* FUN_0024a458(s32 player);
     void PlayFrontEndSound(void* audio, s32 sound, u32 vol) __asm__("FUN_002fa808");
-    void SpecialFxFn_00317d48(f32 x, f32 y, void* tex) __asm__("FUN_00317d48");
+    void FUN_00317d48(f32 x, f32 y, void* tex);
     s32 CSprite_CalcScreenCoors(CVectorPad* pos, CVector* outScreen, f32* outW, f32* outH, s32 flag) __asm__("FUN_0039fc48");
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_Reset(void) __asm__("FUN_003f3c30");
@@ -225,138 +225,138 @@ extern "C" {
     void Font_SetColor(void* rgba) __asm__("FUN_003f4020");
     void Font_PrintString(u16* text, f32 x, f32 y) __asm__("FUN_003f3d10");
     void RpClumpForAllAtomics(void* clump, void* cb, void* data) __asm__("FUN_002c01f8");
-    void* SpecialFxFn_0039e3f8(void* atomic, s32) __asm__("FUN_0039e3f8");
+    void* FUN_0039e3f8(void* atomic, s32);
     void* RwFrameCreate(void) __asm__("FUN_001b46b0");
-    void SpecialFxFn_0039fb38(void* atomic, void* frame) __asm__("FUN_0039fb38");
-    void SpecialFxFn_0036ebd8(void* atomic, s32) __asm__("FUN_0036ebd8");
-    void SpecialFxFn_0039fae8(void* atomic) __asm__("FUN_0039fae8");
-    void SpecialFxFn_001b4a10(void* frame) __asm__("FUN_001b4a10");
-    void SpecialFxFn_0042c0b8(void* mat, void* rgba) __asm__("FUN_0042c0b8");
+    void FUN_0039fb38(void* atomic, void* frame);
+    void FUN_0036ebd8(void* atomic, s32);
+    void FUN_0039fae8(void* atomic);
+    void FUN_001b4a10(void* frame);
+    void FUN_0042c0b8(void* mat, void* rgba);
     void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
-    void SpecialFxFn_001a6df0(f32 brightness) __asm__("FUN_001a6df0");
-    void SpecialFxFn_001a6ed0(void) __asm__("FUN_001a6ed0");
+    void FUN_001a6df0(f32 brightness);
+    void FUN_001a6ed0(void);
     void AtomicDefaultRenderCallBack(void* atomic) __asm__("FUN_0039ec18");
     void CCoronas_RegisterCorona(f32 size, f32 farClip, s32, f32, void* id, u8 r, u8 g, u8 b, s32, CVectorPad* pos, s32, s32) __asm__("FUN_0027dd10");
-    void SpecialFxFn_001a6f60(void) __asm__("FUN_001a6f60");
+    void FUN_001a6f60(void);
     void* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
-    void SpecialFxFn_00460530(void (*fn)(void)) __asm__("FUN_00460530");
+    void FUN_00460530(void (*fn)(void));
     void SetRGBA(void* rgba, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
-    void SpecialFxFn_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, void* rgba) __asm__("FUN_003e00a8");
+    void FUN_003e00a8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4, void* rgba);
     void CRect_Init(f32 left, f32 top, f32 right, f32 bottom, void* rect) __asm__("FUN_002bf1d8");
     void CSprite2d_DrawRect(void* rect, void* rgba, s32) __asm__("FUN_003e0b10");
-    void SpecialFxFn_001d1930(void* ped) __asm__("FUN_001d1930");
-    void SpecialFxFn_004732f8(void* vert, u32 col) __asm__("FUN_004732f8");
-    void SpecialFxFn_00473318(f32 x, f32 y, f32 z, void* vert) __asm__("FUN_00473318");
+    void FUN_001d1930(void* ped);
+    void FUN_004732f8(void* vert, u32 col);
+    void FUN_00473318(f32 x, f32 y, f32 z, void* vert);
     s32 IsPosInCurrentZone(CVectorPad* pos) __asm__("FUN_0010d458");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32) __asm__("FUN_001967f8");
-    u32 SpecialFxFn_0016B9A8(u32 value, u32* out) __asm__("func_0016B9A8");
+    u32 func_0016B9A8(u32 value, u32* out);
 
-    void SpecialFxFn_00166ae0(void) __asm__("FUN_00166ae0");
-    void SpecialFxFn_00166c68(void) __asm__("FUN_00166c68");
-    void SpecialFxFn_00166ca0(void) __asm__("FUN_00166ca0");
-    void SpecialFxFn_00167610(void) __asm__("FUN_00167610");
-    void SpecialFxFn_00167650(void) __asm__("FUN_00167650");
-    void SpecialFxFn_00167d78(u8 intensity) __asm__("FUN_00167d78");
-    void SpecialFxFn_00167ea0(void) __asm__("FUN_00167ea0");
-    void SpecialFxFn_00167ed0(CVectorPad* start, CVectorPad* end, s32 weaponType, void* shooter) __asm__("FUN_00167ed0");
-    void SpecialFxFn_001680c8(f32 thickness, CVectorPad* start, CVectorPad* end, u32 lifeTime, u8 visibility) __asm__("FUN_001680c8");
-    void SpecialFxFn_00168518(void) __asm__("FUN_00168518");
-    void SpecialFxFn_00168f70(void) __asm__("FUN_00168f70");
-    void SpecialFxFn_00168fc8(CBulletTrace* trace) __asm__("FUN_00168fc8");
-    void SpecialFxFn_00168ff8(void) __asm__("FUN_00168ff8");
-    void SpecialFxFn_00169080(void) __asm__("FUN_00169080");
-    void SpecialFxFn_00169098(CVectorPad* pos, CVectorPad* dir, u8 type) __asm__("FUN_00169098");
-    void SpecialFxFn_00169140(void) __asm__("FUN_00169140");
-    void SpecialFxFn_00169148(void) __asm__("FUN_00169148");
-    void SpecialFxFn_001692e0(f32 scale1, f32 scale2, s32 idx) __asm__("FUN_001692e0");
-    void SpecialFxFn_00169c90(void) __asm__("FUN_00169c90");
-    void SpecialFxFn_00169cc0(void) __asm__("FUN_00169cc0");
-    void SpecialFxFn_00169d18(void) __asm__("FUN_00169d18");
-    void SpecialFxFn_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVectorPad* p2) __asm__("FUN_00169e48");
-    void SpecialFxFn_00169f88(CRegisteredMotionBlurStreak* streak) __asm__("FUN_00169f88");
-    void SpecialFxFn_0016a048(CRegisteredMotionBlurStreak* streak) __asm__("FUN_0016a048");
-    void SpecialFxFn_0016a250(void) __asm__("FUN_0016a250");
-    void SpecialFxFn_0016a260(void) __asm__("FUN_0016a260");
-    void SpecialFxFn_0016af20(void) __asm__("FUN_0016af20");
-    void SpecialFxFn_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b) __asm__("FUN_0016af98");
-    void SpecialFxFn_0016b130(void) __asm__("FUN_0016b130");
-    void SpecialFxFn_0016b140(void) __asm__("FUN_0016b140");
-    void SpecialFxFn_0016b5e8(void) __asm__("FUN_0016b5e8");
-    void SpecialFxFn_0016b660(CMoneyMessage* msg) __asm__("FUN_0016b660");
-    void SpecialFxFn_0016b800(void) __asm__("FUN_0016b800");
-    void SpecialFxFn_0016b830(void) __asm__("FUN_0016b830");
-    void SpecialFxFn_0016b888(f32 size, f32 opacity, CVectorPad* pos, const void* text, u8 r, u8 g, u8 b) __asm__("FUN_0016b888");
-    s32 SpecialFxFn_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 id, u16 type, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate) __asm__("FUN_0016b9b8");
-    void SpecialFxFn_0016bbe0(C3dMarker* marker) __asm__("FUN_0016bbe0");
-    void SpecialFxFn_0016bc58(C3dMarker* marker) __asm__("FUN_0016bc58");
-    void SpecialFxFn_0016bf08(void** clumpArray) __asm__("FUN_0016bf08");
-    void SpecialFxFn_0016bfc8(void) __asm__("FUN_0016bfc8");
-    void SpecialFxFn_0016c020(void) __asm__("FUN_0016c020");
-    C3dMarker* SpecialFxFn_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active) __asm__("FUN_0016c4b0");
-    C3dMarker* SpecialFxFn_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod) __asm__("FUN_0016eb38");
-    C3dMarker* SpecialFxFn_0016ec68(u32 oldId, u32 newId, u8 forcePos, u8 active) __asm__("FUN_0016ec68");
-    void SpecialFxFn_0016ed30(s32 initialize_p, s32 priority) __asm__("FUN_0016ed30");
-    void SpecialFxFn_0016eea0(void) __asm__("FUN_0016eea0");
+    void FUN_00166ae0(void);
+    void FUN_00166c68(void);
+    void FUN_00166ca0(void);
+    void FUN_00167610(void);
+    void FUN_00167650(void);
+    void FUN_00167d78(u8 intensity);
+    void FUN_00167ea0(void);
+    void FUN_00167ed0(CVectorPad* start, CVectorPad* end, s32 weaponType, void* shooter);
+    void FUN_001680c8(f32 thickness, CVectorPad* start, CVectorPad* end, u32 lifeTime, u8 visibility);
+    void FUN_00168518(void);
+    void FUN_00168f70(void);
+    void FUN_00168fc8(CBulletTrace* trace);
+    void FUN_00168ff8(void);
+    void FUN_00169080(void);
+    void FUN_00169098(CVectorPad* pos, CVectorPad* dir, u8 type);
+    void FUN_00169140(void);
+    void FUN_00169148(void);
+    void FUN_001692e0(f32 scale1, f32 scale2, s32 idx);
+    void FUN_00169c90(void);
+    void FUN_00169cc0(void);
+    void FUN_00169d18(void);
+    void FUN_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVectorPad* p2);
+    void FUN_00169f88(CRegisteredMotionBlurStreak* streak);
+    void FUN_0016a048(CRegisteredMotionBlurStreak* streak);
+    void FUN_0016a250(void);
+    void FUN_0016a260(void);
+    void FUN_0016af20(void);
+    void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b);
+    void FUN_0016b130(void);
+    void FUN_0016b140(void);
+    void FUN_0016b5e8(void);
+    void FUN_0016b660(CMoneyMessage* msg);
+    void FUN_0016b800(void);
+    void FUN_0016b830(void);
+    void FUN_0016b888(f32 size, f32 opacity, CVectorPad* pos, const void* text, u8 r, u8 g, u8 b);
+    s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 id, u16 type, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate);
+    void FUN_0016bbe0(C3dMarker* marker);
+    void FUN_0016bc58(C3dMarker* marker);
+    void FUN_0016bf08(void** clumpArray);
+    void FUN_0016bfc8(void);
+    void FUN_0016c020(void);
+    C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);
+    C3dMarker* FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod);
+    C3dMarker* FUN_0016ec68(u32 oldId, u32 newId, u8 forcePos, u8 active);
+    void FUN_0016ed30(s32 initialize_p, s32 priority);
+    void FUN_0016eea0(void);
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00166ae0(void) {
-    SpecialFxFn_00167ea0();
-    SpecialFxFn_00168ff8();
+extern "C" void FUN_00166ae0(void) {
+    FUN_00167ea0();
+    FUN_00168ff8();
 
-    gSpecialFx_004E18D0[0].u = 0.0f;
-    gSpecialFx_004E18D0[0].v = 0.0f;
-    gSpecialFx_004E18D0[1].u = 1.0f;
-    gSpecialFx_004E18D0[1].v = 0.0f;
-    gSpecialFx_004E18D0[2].u = 1.0f;
-    gSpecialFx_004E18D0[2].v = 0.0f;
-    gSpecialFx_004E18D0[3].u = 1.0f;
-    gSpecialFx_004E18D0[3].v = 0.0f;
-    gSpecialFx_004E18D0[4].u = 1.0f;
-    gSpecialFx_004E18D0[4].v = 0.0f;
-    gSpecialFx_004E18D0[5].u = 0.0f;
-    gSpecialFx_004E18D0[6].u = 1.0f;
-    gSpecialFx_004E18D0[7].u = 1.0f;
-    gSpecialFx_004E18D0[8].u = 1.0f;
-    gSpecialFx_004E18D0[9].u = 1.0f;
+    D_004E18D0[0].u = 0.0f;
+    D_004E18D0[0].v = 0.0f;
+    D_004E18D0[1].u = 1.0f;
+    D_004E18D0[1].v = 0.0f;
+    D_004E18D0[2].u = 1.0f;
+    D_004E18D0[2].v = 0.0f;
+    D_004E18D0[3].u = 1.0f;
+    D_004E18D0[3].v = 0.0f;
+    D_004E18D0[4].u = 1.0f;
+    D_004E18D0[4].v = 0.0f;
+    D_004E18D0[5].u = 0.0f;
+    D_004E18D0[6].u = 1.0f;
+    D_004E18D0[7].u = 1.0f;
+    D_004E18D0[8].u = 1.0f;
+    D_004E18D0[9].u = 1.0f;
 
-    gSpecialFx_004E19E0[0].u = 0.0f;
-    gSpecialFx_004E19E0[0].v = 0.0f;
-    gSpecialFx_004E19E0[1].u = 1.0f;
-    gSpecialFx_004E19E0[1].v = 0.0f;
-    gSpecialFx_004E19E0[2].u = 0.0f;
-    gSpecialFx_004E19E0[2].v = 0.0f;
-    gSpecialFx_004E19E0[3].u = 1.0f;
-    gSpecialFx_004E19E0[3].v = 0.0f;
+    D_004E19E0[0].u = 0.0f;
+    D_004E19E0[0].v = 0.0f;
+    D_004E19E0[1].u = 1.0f;
+    D_004E19E0[1].v = 0.0f;
+    D_004E19E0[2].u = 0.0f;
+    D_004E19E0[2].v = 0.0f;
+    D_004E19E0[3].u = 1.0f;
+    D_004E19E0[3].v = 0.0f;
 
-    gSpecialFx_004E19C0[0] = 0;
-    gSpecialFx_004E19C0[1] = 1;
-    gSpecialFx_004E19C0[2] = 2;
-    gSpecialFx_004E19C0[3] = 1;
-    gSpecialFx_004E19C0[4] = 3;
-    gSpecialFx_004E19C0[5] = 2;
-    gSpecialFx_004E19C0[6] = 0;
-    gSpecialFx_004E19C0[7] = 2;
-    gSpecialFx_004E19C0[8] = 1;
-    gSpecialFx_004E19C0[9] = 1;
-    gSpecialFx_004E19C0[10] = 2;
-    gSpecialFx_004E19C0[11] = 3;
+    D_004E19C0[0] = 0;
+    D_004E19C0[1] = 1;
+    D_004E19C0[2] = 2;
+    D_004E19C0[3] = 1;
+    D_004E19C0[4] = 3;
+    D_004E19C0[5] = 2;
+    D_004E19C0[6] = 0;
+    D_004E19C0[7] = 2;
+    D_004E19C0[8] = 1;
+    D_004E19C0[9] = 1;
+    D_004E19C0[10] = 2;
+    D_004E19C0[11] = 3;
 
-    SpecialFxFn_00169c90();
-    SpecialFxFn_0016a250();
-    SpecialFxFn_0016b130();
-    SpecialFxFn_0016b800();
-    SpecialFxFn_0017c430();
+    FUN_00169c90();
+    FUN_0016a250();
+    FUN_0016b130();
+    FUN_0016b800();
+    FUN_0017c430();
 
-    gSpecialFx_00481CD8 = 0;
+    D_00481CD8 = 0;
     CWeapon_bPhotographHasBeenTaken = 0;
-    gSpecialFx_00481CD4 = 0;
+    D_00481CD4 = 0;
     CWeapon_PhotographFrameCounter = 0;
 
     CTxdStore_PushCurrentTxd();
-    CTxdStore_SetCurrentTxd(CTxdStore_FindTxdSlot(gSpecialFx_004A0BF8));
-    if (gSpecialFx_00481D60 == NULL) {
-        gSpecialFx_00481D60 = RwTextureRead(gSpecialFx_004A0C08, 0);
+    CTxdStore_SetCurrentTxd(CTxdStore_FindTxdSlot(D_004A0BF8));
+    if (D_00481D60 == NULL) {
+        D_00481D60 = RwTextureRead(D_004A0C08, 0);
     }
     CTxdStore_PopCurrentTxd();
 }
@@ -364,27 +364,27 @@ extern "C" void SpecialFxFn_00166ae0(void) {
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00166ae0);
 #endif
 
-extern "C" void SpecialFxFn_00166c68(void) {
-    SpecialFxFn_0016bfc8();
-    SpecialFxFn_00169080();
-    if (gSpecialFx_00481D60 != NULL) {
-        gSpecialFx_00481D60 = NULL;
+extern "C" void FUN_00166c68(void) {
+    FUN_0016bfc8();
+    FUN_00169080();
+    if (D_00481D60 != NULL) {
+        D_00481D60 = NULL;
     }
 }
 
-extern "C" void SpecialFxFn_00166ca0(void) {
-    if (gSpecialFx_004DE2E0.m_bOwnsMatrix && gSpecialFx_004DE2E0.m_pMatrix != NULL) {
-        DestroyRwMatrix(gSpecialFx_004DE2E0.m_pMatrix);
+extern "C" void FUN_00166ca0(void) {
+    if (D_004DE2E0.m_bOwnsMatrix && D_004DE2E0.m_pMatrix != NULL) {
+        DestroyRwMatrix(D_004DE2E0.m_pMatrix);
     }
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00166ce0(s32 weaponType, u8* ped) {
-    if (gSpecialFx_004DE330 == 0) {
-        gSpecialFx_004DE330 = 1;
-        gSpecialFx_004DE2E0.m_bOwnsMatrix = 0;
-        gSpecialFx_004DE2E0.m_pMatrix = NULL;
-        SpecialFxFn_00460530(SpecialFxFn_00166ca0);
+extern "C" void FUN_00166ce0(s32 weaponType, u8* ped) {
+    if (D_004DE330 == 0) {
+        D_004DE330 = 1;
+        D_004DE2E0.m_bOwnsMatrix = 0;
+        D_004DE2E0.m_pMatrix = NULL;
+        FUN_00460530(FUN_00166ca0);
     }
     u8* weaponModel;
     if (ped == NULL) {
@@ -395,11 +395,11 @@ extern "C" void SpecialFxFn_00166ce0(s32 weaponType, u8* ped) {
     if (weaponModel != NULL) {
         CVectorPad start, end;
         CMatrix* ltm = (CMatrix*)RwFrameGetLTM(*(void**)(weaponModel + 4));
-        gSpecialFx_004DE2E0.m_matrix = *ltm;
-        if (gSpecialFx_004DE2E0.m_pMatrix != NULL) {
-            *gSpecialFx_004DE2E0.m_pMatrix = gSpecialFx_004DE2E0.m_matrix;
+        D_004DE2E0.m_matrix = *ltm;
+        if (D_004DE2E0.m_pMatrix != NULL) {
+            *D_004DE2E0.m_pMatrix = D_004DE2E0.m_matrix;
         }
-        CMatrix* m = &gSpecialFx_004DE2E0.m_matrix;
+        CMatrix* m = &D_004DE2E0.m_matrix;
         switch (weaponType) {
         case 6:
             start.x = m->right.x * 0.02f + m->up.x * 0.05f + m->at.x * 0.07f + m->pos.x;
@@ -428,7 +428,7 @@ extern "C" void SpecialFxFn_00166ce0(s32 weaponType, u8* ped) {
         default:
             return;
         }
-        SpecialFxFn_00169e48((u32)weaponModel, 100, 100, 100, 0xFF, &start, &end);
+        FUN_00169e48((u32)weaponModel, 100, 100, 100, 0xFF, &start, &end);
     }
 }
 #else
@@ -436,27 +436,27 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00166ce0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00167610(void) {
-    if (gSpecialFx_00488784 != 0) {
-        SpecialFxFn_0032fd78();
+extern "C" void FUN_00167610(void) {
+    if (D_00488784 != 0) {
+        FUN_0032fd78();
     }
-    SpecialFxFn_00169cc0();
-    SpecialFxFn_00168f70();
-    SpecialFxFn_00169140();
+    FUN_00169cc0();
+    FUN_00168f70();
+    FUN_00169140();
 }
 
-extern "C" void SpecialFxFn_00167650(void) {
-    SpecialFxFn_00169d18();
-    SpecialFxFn_00169148();
-    SpecialFxFn_00168518();
-    SpecialFxFn_0016a260();
-    SpecialFxFn_0016b140();
-    SpecialFxFn_0016b830();
+extern "C" void FUN_00167650(void) {
+    FUN_00169d18();
+    FUN_00169148();
+    FUN_00168518();
+    FUN_0016a260();
+    FUN_0016b140();
+    FUN_0016b830();
     Init2DRenderState();
-    SpecialFxFn_0017c4f0();
-    SpecialFxFn_0016c020();
-    if (gSpecialFx_00488784 != 0) {
-        SpecialFxFn_00330188();
+    FUN_0017c4f0();
+    FUN_0016c020();
+    if (D_00488784 != 0) {
+        FUN_00330188();
     }
 }
 #else
@@ -466,31 +466,31 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00167650);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_001676c8(void) {
-    if (gSpecialFx_00481CD4 != 0) {
-        gSpecialFx_00481D64 = (gSpecialFx_00481D64 != 1);
+extern "C" void FUN_001676c8(void) {
+    if (D_00481CD4 != 0) {
+        D_00481D64 = (D_00481D64 != 1);
         for (s32 y = 0; y < 448; y += 4) {
-            gSpecialFx_00481D64 = (gSpecialFx_00481D64 != 1);
+            D_00481D64 = (D_00481D64 != 1);
             RwRenderStateSet(8, 5);
             RwRenderStateSet(9, 6);
             u8 col1[4];
             SetRGBA(col1, 200, 200, 200, 30);
-            f32 y0 = (f32)(y + gSpecialFx_00481D64);
-            f32 y1 = (f32)(y + gSpecialFx_00481D64 + 2);
-            SpecialFxFn_003e00a8(0.0f, y0, 640.0f, y0, 0.0f, y1, 640.0f, y1, col1);
+            f32 y0 = (f32)(y + D_00481D64);
+            f32 y1 = (f32)(y + D_00481D64 + 2);
+            FUN_003e00a8(0.0f, y0, 640.0f, y0, 0.0f, y1, 640.0f, y1, col1);
             RwRenderStateSet(8, 5);
             RwRenderStateSet(9, 6);
             u8 col2[4];
             SetRGBA(col2, 0, 0, 0, 30);
             f32 y2 = (f32)(y + 2);
             f32 y3 = (f32)(y + 3);
-            SpecialFxFn_003e00a8(0.0f, y2, 640.0f, y2, 0.0f, y3, 640.0f, y3, col2);
+            FUN_003e00a8(0.0f, y2, 640.0f, y2, 0.0f, y3, 640.0f, y3, col2);
         }
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
         u8 col3[4];
         SetRGBA(col3, 0, 100, 0, 60);
-        SpecialFxFn_003e00a8(0.0f, 0.0f, 640.0f, 0.0f, 0.0f, 448.0f, 640.0f, 448.0f, col3);
+        FUN_003e00a8(0.0f, 0.0f, 640.0f, 0.0f, 0.0f, 448.0f, 640.0f, 448.0f, col3);
         for (s32 i = 199; i >= 0; i--) {
             u32 x = (GetRandomNumber() & 0xFFFF) % 640;
             u32 y = (GetRandomNumber() & 0xFFFF) % 448;
@@ -502,28 +502,28 @@ extern "C" void SpecialFxFn_001676c8(void) {
         }
     }
 
-    if (gSpecialFx_00481CD8 == 0) {
-        gSpecialFx_00481CDC = 0.0f;
+    if (D_00481CD8 == 0) {
+        D_00481CDC = 0.0f;
     } else {
-        if (m_snTimeInMilliseconds - gSpecialFx_00481CE8 > gSpecialFx_00481CEC) {
-            gSpecialFx_00481CE8 += gSpecialFx_00481CEC;
-            u32 minP = 0x3000U / gSpecialFx_00481CD8;
-            s32 range = (s32)(0x6000U / gSpecialFx_00481CD8 - minP);
-            s32 r = (s32)((SpecialFxFn_00443bc8(GetRandomNumber(), range) << 1) >> 32);
-            gSpecialFx_00481CEC = minP + r;
-            gSpecialFx_00481CF0 = ((f32)gSpecialFx_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
+        if (m_snTimeInMilliseconds - D_00481CE8 > D_00481CEC) {
+            D_00481CE8 += D_00481CEC;
+            u32 minP = 0x3000U / D_00481CD8;
+            s32 range = (s32)(0x6000U / D_00481CD8 - minP);
+            s32 r = (s32)((FUN_00443bc8(GetRandomNumber(), range) << 1) >> 32);
+            D_00481CEC = minP + r;
+            D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
         }
-        f32 angle = ((f32)(m_snTimeInMilliseconds - gSpecialFx_00481CE8) * 6.2831855f) / (f32)gSpecialFx_00481CEC;
-        gSpecialFx_00481CE0 = GameCos(angle);
-        gSpecialFx_00481CE4 = GameSin(angle);
-        gSpecialFx_006F50D0 = (s32)gSpecialFx_00481CD8 * 12;
-        f32 base = (f32)(255 - (s32)gSpecialFx_00481CD8 * 10);
-        f32 delta = gSpecialFx_00481CE0 * (f32)gSpecialFx_00481CD8 * 10.0f;
-        gSpecialFx_00481CDC = gSpecialFx_00481CE4 * gSpecialFx_00481CF0 + 9.0f;
+        f32 angle = ((f32)(m_snTimeInMilliseconds - D_00481CE8) * 6.2831855f) / (f32)D_00481CEC;
+        D_00481CE0 = GameCos(angle);
+        D_00481CE4 = GameSin(angle);
+        D_006F50D0 = (s32)D_00481CD8 * 12;
+        f32 base = (f32)(255 - (s32)D_00481CD8 * 10);
+        f32 delta = D_00481CE0 * (f32)D_00481CD8 * 10.0f;
+        D_00481CDC = D_00481CE4 * D_00481CF0 + 9.0f;
         ms_fTimeScale = 0.7f;
-        gSpecialFx_006F50AC = (s32)(base - delta);
-        gSpecialFx_006F50A8 = (s32)(base + delta);
-        gSpecialFx_006F50B0 = 0xFF;
+        D_006F50AC = (s32)(base - delta);
+        D_006F50A8 = (s32)(base + delta);
+        D_006F50B0 = 0xFF;
     }
 
     if (CWeapon_bPhotographHasBeenTaken != 0) {
@@ -545,7 +545,7 @@ extern "C" void SpecialFxFn_001676c8(void) {
         } else {
             CWeapon_bPhotographHasBeenTaken = 0;
             ms_fTimeScale = 1.0f;
-            SpecialFxFn_001d1930(FindPlayerPed());
+            FUN_001d1930(FindPlayerPed());
         }
     }
 }
@@ -555,35 +555,35 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_001676c8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00167d78(u8 intensity) {
-    gSpecialFx_00481CD8 = intensity;
+extern "C" void FUN_00167d78(u8 intensity) {
+    D_00481CD8 = intensity;
     if (intensity != 0) {
         s32 minPeriod = 0x2000 / intensity;
-        gSpecialFx_00481CE8 = m_snTimeInMilliseconds;
+        D_00481CE8 = m_snTimeInMilliseconds;
         s32 range = 0x4000 / intensity - minPeriod;
-        s32 r = (s32)((SpecialFxFn_00443bc8(GetRandomNumber(), range) << 1) >> 32);
-        gSpecialFx_00481CEC = minPeriod + r;
-        gSpecialFx_00481CF0 = ((f32)gSpecialFx_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
+        s32 r = (s32)((FUN_00443bc8(GetRandomNumber(), range) << 1) >> 32);
+        D_00481CEC = minPeriod + r;
+        D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * RandFloat01() + 0.2f;
     } else {
-        gSpecialFx_006F50D0 = -1;
+        D_006F50D0 = -1;
         ms_fTimeScale = 1.0f;
-        gSpecialFx_006F50A8 = -1;
-        gSpecialFx_006F50B0 = -1;
-        gSpecialFx_006F50AC = -1;
+        D_006F50A8 = -1;
+        D_006F50B0 = -1;
+        D_006F50AC = -1;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00167d78);
 #endif
 
-extern "C" void SpecialFxFn_00167ea0(void) {
+extern "C" void FUN_00167ea0(void) {
     for (s32 i = 15; i >= 0; i--) {
-        gSpecialFx_004DE350[i].m_bInUse = 0;
+        D_004DE350[i].m_bInUse = 0;
     }
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00167ed0(CVectorPad* start, CVectorPad* end, s32 weaponType, void* shooter) {
+extern "C" void FUN_00167ed0(CVectorPad* start, CVectorPad* end, s32 weaponType, void* shooter) {
     u8* playerPed = FindPlayerPed();
     if (shooter == playerPed || (FindPlayerVehicle() != NULL && FindPlayerVehicle() == shooter)) {
         u8 activeCam = *(u8*)(TheCamera + 0x50);
@@ -604,7 +604,7 @@ extern "C" void SpecialFxFn_00167ed0(CVectorPad* start, CVectorPad* end, s32 wea
     case 0x15:
     case 0x16:
     case 0x17:
-        SpecialFxFn_001680c8(0.7f, start, end, 1000, 200);
+        FUN_001680c8(0.7f, start, end, 1000, 200);
         break;
     case 0x1C:
     case 0x1D:
@@ -613,19 +613,19 @@ extern "C" void SpecialFxFn_00167ed0(CVectorPad* start, CVectorPad* end, s32 wea
     case 0x22:
     case 0x23:
     case 0x25:
-        SpecialFxFn_001680c8(1.0f, start, end, 2000, 220);
+        FUN_001680c8(1.0f, start, end, 2000, 220);
         break;
     default:
-        SpecialFxFn_001680c8(0.4f, start, end, 750, 150);
+        FUN_001680c8(0.4f, start, end, 750, 150);
         break;
     }
 }
 
-extern "C" void SpecialFxFn_001680c8(f32 thickness, CVectorPad* start, CVectorPad* end, u32 lifeTime, u8 visibility) {
+extern "C" void FUN_001680c8(f32 thickness, CVectorPad* start, CVectorPad* end, u32 lifeTime, u8 visibility) {
     s32 i;
     s32 numActive = 0;
     for (i = 15; i >= 0; i--) {
-        if (gSpecialFx_004DE350[i].m_bInUse != 0) {
+        if (D_004DE350[i].m_bInUse != 0) {
             numActive++;
         }
     }
@@ -636,18 +636,18 @@ extern "C" void SpecialFxFn_001680c8(f32 thickness, CVectorPad* start, CVectorPa
     }
 
     for (i = 0; i < 16; i++) {
-        if (gSpecialFx_004DE350[i].m_bInUse == 0) {
+        if (D_004DE350[i].m_bInUse == 0) {
             break;
         }
     }
     if (i < 16) {
-        gSpecialFx_004DE350[i].m_vecStartPos = *start;
-        gSpecialFx_004DE350[i].m_vecEndPos = *end;
-        gSpecialFx_004DE350[i].m_bInUse = 1;
-        gSpecialFx_004DE350[i].m_nCreationTime = m_snTimeInMilliseconds;
-        gSpecialFx_004DE350[i].m_nVisibility = visibility;
-        gSpecialFx_004DE350[i].m_fThickness = thickness * (1.0f / 60.0f);
-        gSpecialFx_004DE350[i].m_nLifeTime = (s32)lifeTime / 10;
+        D_004DE350[i].m_vecStartPos = *start;
+        D_004DE350[i].m_vecEndPos = *end;
+        D_004DE350[i].m_bInUse = 1;
+        D_004DE350[i].m_nCreationTime = m_snTimeInMilliseconds;
+        D_004DE350[i].m_nVisibility = visibility;
+        D_004DE350[i].m_fThickness = thickness * (1.0f / 60.0f);
+        D_004DE350[i].m_nLifeTime = (s32)lifeTime / 10;
     }
 
     CVector* camRight = (CVector*)(TheCamera + 0x00);
@@ -683,7 +683,7 @@ extern "C" void SpecialFxFn_001680c8(f32 thickness, CVectorPad* start, CVectorPa
     }
 }
 
-extern "C" void SpecialFxFn_00168518(void) {
+extern "C" void FUN_00168518(void) {
     static const u16 TraceIndexList[48] = {
         0, 5, 7, 0, 7, 2, 0, 7, 5, 0, 2, 7,
         0, 4, 9, 0, 9, 5, 0, 9, 4, 0, 5, 9,
@@ -692,13 +692,13 @@ extern "C" void SpecialFxFn_00168518(void) {
     };
     (void)TraceIndexList;
     for (s32 i = 0; i < 16; i++) {
-        CBulletTrace* trace = &gSpecialFx_004DE350[i];
+        CBulletTrace* trace = &D_004DE350[i];
         if (trace->m_bInUse != 0) {
             RwRenderStateSet(6, 0);
             RwRenderStateSet(8, 5);
             RwRenderStateSet(9, 6);
             RwRenderStateSet(1, 0);
-            SpecialFxFn_0023e720(0);
+            FUN_0023e720(0);
 
             u32 elapsed = m_snTimeInMilliseconds - trace->m_nCreationTime;
             f32 size = (f32)elapsed * trace->m_fThickness / (f32)trace->m_nLifeTime;
@@ -755,76 +755,76 @@ extern "C" void SpecialFxFn_00168518(void) {
                 f32 m2z = (start.z * 7.0f + end.z) * 0.125f;
 
                 for (s32 v = 0; v < 10; v++) {
-                    gSpecialFx_004E18D0[v].r = 0xFF;
-                    gSpecialFx_004E18D0[v].g = 0x98;
-                    gSpecialFx_004E18D0[v].b = 0x22;
-                    gSpecialFx_004E18D0[v].a = alpha;
+                    D_004E18D0[v].r = 0xFF;
+                    D_004E18D0[v].g = 0x98;
+                    D_004E18D0[v].b = 0x22;
+                    D_004E18D0[v].a = alpha;
                 }
                 for (s32 v = 5; v < 10; v++) {
-                    gSpecialFx_004E18D0[v].v = 10.0f;
+                    D_004E18D0[v].v = 10.0f;
                 }
 
-                gSpecialFx_004E18D0[0].x = m2x; gSpecialFx_004E18D0[0].y = m2y; gSpecialFx_004E18D0[0].z = m2z;
-                gSpecialFx_004E18D0[1].x = m2x; gSpecialFx_004E18D0[1].y = m2y; gSpecialFx_004E18D0[1].z = m2z + size;
-                gSpecialFx_004E18D0[2].x = m2x + upX; gSpecialFx_004E18D0[2].y = m2y + upY; gSpecialFx_004E18D0[2].z = m2z;
-                gSpecialFx_004E18D0[3].x = m2x; gSpecialFx_004E18D0[3].y = m2y; gSpecialFx_004E18D0[3].z = m2z - size;
-                gSpecialFx_004E18D0[4].x = m2x - upX; gSpecialFx_004E18D0[4].y = m2y - upY; gSpecialFx_004E18D0[4].z = m2z;
+                D_004E18D0[0].x = m2x; D_004E18D0[0].y = m2y; D_004E18D0[0].z = m2z;
+                D_004E18D0[1].x = m2x; D_004E18D0[1].y = m2y; D_004E18D0[1].z = m2z + size;
+                D_004E18D0[2].x = m2x + upX; D_004E18D0[2].y = m2y + upY; D_004E18D0[2].z = m2z;
+                D_004E18D0[3].x = m2x; D_004E18D0[3].y = m2y; D_004E18D0[3].z = m2z - size;
+                D_004E18D0[4].x = m2x - upX; D_004E18D0[4].y = m2y - upY; D_004E18D0[4].z = m2z;
 
-                gSpecialFx_004E18D0[5].x = m1x; gSpecialFx_004E18D0[5].y = m1y; gSpecialFx_004E18D0[5].z = m1z;
-                gSpecialFx_004E18D0[6].x = m1x; gSpecialFx_004E18D0[6].y = m1y; gSpecialFx_004E18D0[6].z = m1z + size;
-                gSpecialFx_004E18D0[7].x = m1x + upX; gSpecialFx_004E18D0[7].y = m1y + upY; gSpecialFx_004E18D0[7].z = m1z;
-                gSpecialFx_004E18D0[8].x = m1x; gSpecialFx_004E18D0[8].y = m1y; gSpecialFx_004E18D0[8].z = m1z - size;
-                gSpecialFx_004E18D0[9].x = m1x - upX; gSpecialFx_004E18D0[9].y = m1y - upY; gSpecialFx_004E18D0[9].z = m1z;
+                D_004E18D0[5].x = m1x; D_004E18D0[5].y = m1y; D_004E18D0[5].z = m1z;
+                D_004E18D0[6].x = m1x; D_004E18D0[6].y = m1y; D_004E18D0[6].z = m1z + size;
+                D_004E18D0[7].x = m1x + upX; D_004E18D0[7].y = m1y + upY; D_004E18D0[7].z = m1z;
+                D_004E18D0[8].x = m1x; D_004E18D0[8].y = m1y; D_004E18D0[8].z = m1z - size;
+                D_004E18D0[9].x = m1x - upX; D_004E18D0[9].y = m1y - upY; D_004E18D0[9].z = m1z;
 
-                if (RwIm3DTransform(gSpecialFx_004E18D0, 10, 0, 1)) {
+                if (RwIm3DTransform(D_004E18D0, 10, 0, 1)) {
                     RwIm3DRenderIndexedPrimitive(3, (void*)0x481D00, 48);
                     RwIm3DEnd();
                 }
 
                 for (s32 v = 0; v < 5; v++) {
-                    gSpecialFx_004E18D0[v].a = 0;
+                    D_004E18D0[v].a = 0;
                 }
                 for (s32 v = 5; v < 10; v++) {
-                    gSpecialFx_004E18D0[v].v = 2.0f;
+                    D_004E18D0[v].v = 2.0f;
                 }
 
-                gSpecialFx_004E18D0[0].x = start.x; gSpecialFx_004E18D0[0].y = start.y; gSpecialFx_004E18D0[0].z = start.z;
-                gSpecialFx_004E18D0[1].x = start.x; gSpecialFx_004E18D0[1].y = start.y; gSpecialFx_004E18D0[1].z = start.z + size;
-                gSpecialFx_004E18D0[2].x = start.x + upX; gSpecialFx_004E18D0[2].y = start.y + upY; gSpecialFx_004E18D0[2].z = start.z;
-                gSpecialFx_004E18D0[3].x = start.x; gSpecialFx_004E18D0[3].y = start.y; gSpecialFx_004E18D0[3].z = start.z - size;
-                gSpecialFx_004E18D0[4].x = start.x - upX; gSpecialFx_004E18D0[4].y = start.y - upY; gSpecialFx_004E18D0[4].z = start.z;
+                D_004E18D0[0].x = start.x; D_004E18D0[0].y = start.y; D_004E18D0[0].z = start.z;
+                D_004E18D0[1].x = start.x; D_004E18D0[1].y = start.y; D_004E18D0[1].z = start.z + size;
+                D_004E18D0[2].x = start.x + upX; D_004E18D0[2].y = start.y + upY; D_004E18D0[2].z = start.z;
+                D_004E18D0[3].x = start.x; D_004E18D0[3].y = start.y; D_004E18D0[3].z = start.z - size;
+                D_004E18D0[4].x = start.x - upX; D_004E18D0[4].y = start.y - upY; D_004E18D0[4].z = start.z;
 
-                gSpecialFx_004E18D0[5].x = m2x; gSpecialFx_004E18D0[5].y = m2y; gSpecialFx_004E18D0[5].z = m2z;
-                gSpecialFx_004E18D0[6].x = m2x; gSpecialFx_004E18D0[6].y = m2y; gSpecialFx_004E18D0[6].z = m2z + size;
-                gSpecialFx_004E18D0[7].x = m2x + upX; gSpecialFx_004E18D0[7].y = m2y + upY; gSpecialFx_004E18D0[7].z = m2z;
-                gSpecialFx_004E18D0[8].x = m2x; gSpecialFx_004E18D0[8].y = m2y; gSpecialFx_004E18D0[8].z = m2z - size;
-                gSpecialFx_004E18D0[9].x = m2x - upX; gSpecialFx_004E18D0[9].y = m2y - upY; gSpecialFx_004E18D0[9].z = m2z;
+                D_004E18D0[5].x = m2x; D_004E18D0[5].y = m2y; D_004E18D0[5].z = m2z;
+                D_004E18D0[6].x = m2x; D_004E18D0[6].y = m2y; D_004E18D0[6].z = m2z + size;
+                D_004E18D0[7].x = m2x + upX; D_004E18D0[7].y = m2y + upY; D_004E18D0[7].z = m2z;
+                D_004E18D0[8].x = m2x; D_004E18D0[8].y = m2y; D_004E18D0[8].z = m2z - size;
+                D_004E18D0[9].x = m2x - upX; D_004E18D0[9].y = m2y - upY; D_004E18D0[9].z = m2z;
 
-                if (RwIm3DTransform(gSpecialFx_004E18D0, 10, 0, 1)) {
+                if (RwIm3DTransform(D_004E18D0, 10, 0, 1)) {
                     RwIm3DRenderIndexedPrimitive(3, (void*)0x481D00, 48);
                     RwIm3DEnd();
                 }
 
-                gSpecialFx_004E18D0[0].x = end.x; gSpecialFx_004E18D0[0].y = end.y; gSpecialFx_004E18D0[0].z = end.z;
-                gSpecialFx_004E18D0[1].x = end.x; gSpecialFx_004E18D0[1].y = end.y; gSpecialFx_004E18D0[1].z = end.z + size;
-                gSpecialFx_004E18D0[2].x = end.x + upX; gSpecialFx_004E18D0[2].y = end.y + upY; gSpecialFx_004E18D0[2].z = end.z;
-                gSpecialFx_004E18D0[3].x = end.x; gSpecialFx_004E18D0[3].y = end.y; gSpecialFx_004E18D0[3].z = end.z - size;
-                gSpecialFx_004E18D0[4].x = end.x - upX; gSpecialFx_004E18D0[4].y = end.y - upY; gSpecialFx_004E18D0[4].z = end.z;
+                D_004E18D0[0].x = end.x; D_004E18D0[0].y = end.y; D_004E18D0[0].z = end.z;
+                D_004E18D0[1].x = end.x; D_004E18D0[1].y = end.y; D_004E18D0[1].z = end.z + size;
+                D_004E18D0[2].x = end.x + upX; D_004E18D0[2].y = end.y + upY; D_004E18D0[2].z = end.z;
+                D_004E18D0[3].x = end.x; D_004E18D0[3].y = end.y; D_004E18D0[3].z = end.z - size;
+                D_004E18D0[4].x = end.x - upX; D_004E18D0[4].y = end.y - upY; D_004E18D0[4].z = end.z;
 
-                gSpecialFx_004E18D0[5].x = m1x; gSpecialFx_004E18D0[5].y = m1y; gSpecialFx_004E18D0[5].z = m1z;
-                gSpecialFx_004E18D0[6].x = m1x; gSpecialFx_004E18D0[6].y = m1y; gSpecialFx_004E18D0[6].z = m1z + size;
-                gSpecialFx_004E18D0[7].x = m1x + upX; gSpecialFx_004E18D0[7].y = m1y + upY; gSpecialFx_004E18D0[7].z = m1z;
-                gSpecialFx_004E18D0[8].x = m1x; gSpecialFx_004E18D0[8].y = m1y; gSpecialFx_004E18D0[8].z = m1z - size;
-                gSpecialFx_004E18D0[9].x = m1x - upX; gSpecialFx_004E18D0[9].y = m1y - upY; gSpecialFx_004E18D0[9].z = m1z;
+                D_004E18D0[5].x = m1x; D_004E18D0[5].y = m1y; D_004E18D0[5].z = m1z;
+                D_004E18D0[6].x = m1x; D_004E18D0[6].y = m1y; D_004E18D0[6].z = m1z + size;
+                D_004E18D0[7].x = m1x + upX; D_004E18D0[7].y = m1y + upY; D_004E18D0[7].z = m1z;
+                D_004E18D0[8].x = m1x; D_004E18D0[8].y = m1y; D_004E18D0[8].z = m1z - size;
+                D_004E18D0[9].x = m1x - upX; D_004E18D0[9].y = m1y - upY; D_004E18D0[9].z = m1z;
 
-                if (RwIm3DTransform(gSpecialFx_004E18D0, 10, 0, 1)) {
+                if (RwIm3DTransform(D_004E18D0, 10, 0, 1)) {
                     RwIm3DRenderIndexedPrimitive(3, (void*)0x481D00, 48);
                     RwIm3DEnd();
                 }
             }
         }
     }
-    SpecialFxFn_0023e720(1);
+    FUN_0023e720(1);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(8, 5);
     RwRenderStateSet(9, 6);
@@ -837,16 +837,16 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_001680c8);
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00168518);
 #endif
 
-extern "C" void SpecialFxFn_00168f70(void) {
+extern "C" void FUN_00168f70(void) {
     for (s32 i = 0; i < 16; i++) {
-        if (gSpecialFx_004DE350[i].m_bInUse != 0) {
-            SpecialFxFn_00168fc8(&gSpecialFx_004DE350[i]);
+        if (D_004DE350[i].m_bInUse != 0) {
+            FUN_00168fc8(&D_004DE350[i]);
         }
     }
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00168fc8(CBulletTrace* trace) {
+extern "C" void FUN_00168fc8(CBulletTrace* trace) {
     if (m_snTimeInMilliseconds - trace->m_nCreationTime >= trace->m_nLifeTime) {
         trace->m_bInUse = 0;
     }
@@ -857,32 +857,32 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00168fc8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00168ff8(void) {
-    s32 slot = CTxdStore_FindTxdSlot(gSpecialFx_004A0BF8);
+extern "C" void FUN_00168ff8(void) {
+    s32 slot = CTxdStore_FindTxdSlot(D_004A0BF8);
     CTxdStore_PushCurrentTxd();
     CTxdStore_SetCurrentTxd(slot);
-    gSpecialFx_00481CC4 = (u32*)RwTextureRead(gSpecialFx_004A0C70, 0);
-    gSpecialFx_00481CC8 = *gSpecialFx_00481CC4;
-    gSpecialFx_00481CCC = (u32*)RwTextureRead(gSpecialFx_004A0C80, 0);
-    gSpecialFx_00481CD0 = *gSpecialFx_00481CCC;
+    D_00481CC4 = (u32*)RwTextureRead(D_004A0C70, 0);
+    D_00481CC8 = *D_00481CC4;
+    D_00481CCC = (u32*)RwTextureRead(D_004A0C80, 0);
+    D_00481CD0 = *D_00481CCC;
     CTxdStore_PopCurrentTxd();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00168ff8);
 #endif
 
-extern "C" void SpecialFxFn_00169080(void) {
-    gSpecialFx_00481CC4 = NULL;
-    gSpecialFx_00481CCC = NULL;
+extern "C" void FUN_00169080(void) {
+    D_00481CC4 = NULL;
+    D_00481CCC = NULL;
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00169098(CVectorPad* pos, CVectorPad* dir, u8 type) {
-    if (gSpecialFx_00481CC0 < 8) {
-        gSpecialFx_004DE650[gSpecialFx_00481CC0].m_vecPos = *pos;
-        gSpecialFx_004DE650[gSpecialFx_00481CC0].m_vecDir = *dir;
-        gSpecialFx_004DE650[gSpecialFx_00481CC0].m_nType = type;
-        gSpecialFx_00481CC0++;
+extern "C" void FUN_00169098(CVectorPad* pos, CVectorPad* dir, u8 type) {
+    if (D_00481CC0 < 8) {
+        D_004DE650[D_00481CC0].m_vecPos = *pos;
+        D_004DE650[D_00481CC0].m_vecDir = *dir;
+        D_004DE650[D_00481CC0].m_nType = type;
+        D_00481CC0++;
     }
 }
 #else
@@ -890,46 +890,46 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169098);
 #endif
 
-extern "C" void SpecialFxFn_00169140(void) {
+extern "C" void FUN_00169140(void) {
 }
 
-extern "C" void SpecialFxFn_00169148(void) {
+extern "C" void FUN_00169148(void) {
     RwRenderStateSet(0xB, 0);
     RwRenderStateSet(8, 2);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(6, 0);
-    SpecialFxFn_00317d48(1.0f, 1.0f, GsState);
-    for (s32 i = 0; i < gSpecialFx_00481CC0; i++) {
-        switch (gSpecialFx_004DE650[i].m_nType) {
+    FUN_00317d48(1.0f, 1.0f, GsState);
+    for (s32 i = 0; i < D_00481CC0; i++) {
+        switch (D_004DE650[i].m_nType) {
         case 0:
-            SpecialFxFn_001692e0(0.25f, 1.3f, i);
+            FUN_001692e0(0.25f, 1.3f, i);
             break;
         case 1:
-            SpecialFxFn_001692e0(0.2f, 0.8f, i);
+            FUN_001692e0(0.2f, 0.8f, i);
             break;
         case 2:
-            SpecialFxFn_001692e0(0.3f, 0.8f, i);
+            FUN_001692e0(0.3f, 0.8f, i);
             break;
         case 3:
-            SpecialFxFn_001692e0(0.5f, 2.0f, i);
+            FUN_001692e0(0.5f, 2.0f, i);
             break;
         }
     }
     RwRenderStateSet(6, 1);
-    gSpecialFx_00481CC0 = 0;
+    D_00481CC0 = 0;
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_001692e0(f32 scale1, f32 scale2, s32 idx) {
+extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
     scale1 *= RandFloat01() * 0.2f + 1.0f;
     scale2 *= RandFloat01() * 0.2f + 1.0f;
     u16 indices[12];
     for (s32 i = 0; i < 12; i++) {
-        indices[i] = gSpecialFx_004A0C90[i];
+        indices[i] = D_004A0C90[i];
     }
 
-    CVectorPad dir = gSpecialFx_004DE650[idx].m_vecDir;
-    CVectorPad pos = gSpecialFx_004DE650[idx].m_vecPos;
+    CVectorPad dir = D_004DE650[idx].m_vecDir;
+    CVectorPad pos = D_004DE650[idx].m_vecPos;
     CVectorPad right;
     right.x = dir.y * 1.0f - dir.z * 0.0f;
     right.y = -dir.x * 1.0f + dir.z * 0.0f;
@@ -943,14 +943,14 @@ extern "C" void SpecialFxFn_001692e0(f32 scale1, f32 scale2, s32 idx) {
     up.x *= scale1; up.y *= scale1; up.z *= scale1;
     right.x *= scale1; right.y *= scale1; right.z *= scale1;
 
-    if ((s32)((SpecialFxFn_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+    if ((s32)((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
         up.x = -up.x; up.y = -up.y; up.z = -up.z;
     }
-    if ((s32)((SpecialFxFn_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
+    if ((s32)((FUN_00443bc8(GetRandomNumber(), 2) << 1) >> 32) == 0) {
         right.x = -right.x; right.y = -right.y; right.z = -right.z;
     }
 
-    RwRenderStateSet(1, gSpecialFx_00481CC8);
+    RwRenderStateSet(1, D_00481CC8);
     RwIm3DVertexStub verts[8];
     CVectorPad base;
     base.x = pos.x - dir.x; base.y = pos.y - dir.y; base.z = pos.z - dir.z;
@@ -960,50 +960,50 @@ extern "C" void SpecialFxFn_001692e0(f32 scale1, f32 scale2, s32 idx) {
 
     p.x = base.x + up.x; p.y = base.y + up.y; p.z = base.z + up.z;
     verts[0].u = 1.0f; verts[0].v = 1.0f;
-    SpecialFxFn_004732f8(&verts[0], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &verts[0]);
+    FUN_004732f8(&verts[0], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &verts[0]);
 
     p.x = base.x - up.x; p.y = base.y - up.y; p.z = base.z - up.z;
     verts[1].u = 1.0f; verts[1].v = 0.0f;
-    SpecialFxFn_004732f8(&verts[1], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &verts[1]);
+    FUN_004732f8(&verts[1], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &verts[1]);
 
     p.x = pos.x + up.x; p.y = pos.y + up.y; p.z = pos.z + up.z;
     verts[2].u = 0.0f; verts[2].v = 1.0f;
-    SpecialFxFn_004732f8(&verts[2], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &verts[2]);
+    FUN_004732f8(&verts[2], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &verts[2]);
 
     p.x = pos.x - up.x; p.y = pos.y - up.y; p.z = pos.z - up.z;
     verts[3].u = 0.0f; verts[3].v = 0.0f;
-    SpecialFxFn_004732f8(&verts[3], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &verts[3]);
+    FUN_004732f8(&verts[3], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &verts[3]);
 
     p.x = base.x + right.x; p.y = base.y + right.y; p.z = base.z + right.z;
     verts[4].u = 1.0f; verts[4].v = 1.0f;
-    SpecialFxFn_004732f8(&verts[4], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &verts[4]);
+    FUN_004732f8(&verts[4], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &verts[4]);
 
     p.x = base.x - right.x; p.y = base.y - right.y; p.z = base.z - right.z;
     verts[5].u = 1.0f; verts[5].v = 0.0f;
-    SpecialFxFn_004732f8(&verts[5], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &verts[5]);
+    FUN_004732f8(&verts[5], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &verts[5]);
 
     p.x = pos.x + right.x; p.y = pos.y + right.y; p.z = pos.z + right.z;
     verts[6].u = 0.0f; verts[6].v = 1.0f;
-    SpecialFxFn_004732f8(&verts[6], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &verts[6]);
+    FUN_004732f8(&verts[6], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &verts[6]);
 
     p.x = pos.x - right.x; p.y = pos.y - right.y; p.z = pos.z - right.z;
     verts[7].u = 0.0f; verts[7].v = 0.0f;
-    SpecialFxFn_004732f8(&verts[7], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &verts[7]);
+    FUN_004732f8(&verts[7], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &verts[7]);
     (void)uvs;
 
     RwIm3DTransform(verts, 8, 0, 1);
     RwIm3DRenderIndexedPrimitive(3, indices, 12);
     RwIm3DEnd();
 
-    RwRenderStateSet(1, gSpecialFx_00481CD0);
+    RwRenderStateSet(1, D_00481CD0);
     RwIm3DVertexStub backVerts[4];
     pos.x -= dir.x * 0.25f;
     pos.y -= dir.y * 0.25f;
@@ -1011,23 +1011,23 @@ extern "C" void SpecialFxFn_001692e0(f32 scale1, f32 scale2, s32 idx) {
 
     p.x = pos.x + right.x + up.x; p.y = pos.y + right.y + up.y; p.z = pos.z + right.z + up.z;
     backVerts[0].u = 1.0f; backVerts[0].v = 1.0f;
-    SpecialFxFn_004732f8(&backVerts[0], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &backVerts[0]);
+    FUN_004732f8(&backVerts[0], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &backVerts[0]);
 
     p.x = pos.x + right.x - up.x; p.y = pos.y + right.y - up.y; p.z = pos.z + right.z - up.z;
     backVerts[1].u = 1.0f; backVerts[1].v = 0.0f;
-    SpecialFxFn_004732f8(&backVerts[1], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &backVerts[1]);
+    FUN_004732f8(&backVerts[1], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &backVerts[1]);
 
     p.x = pos.x - right.x + up.x; p.y = pos.y - right.y + up.y; p.z = pos.z - right.z + up.z;
     backVerts[2].u = 0.0f; backVerts[2].v = 1.0f;
-    SpecialFxFn_004732f8(&backVerts[2], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &backVerts[2]);
+    FUN_004732f8(&backVerts[2], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &backVerts[2]);
 
     p.x = pos.x - right.x - up.x; p.y = pos.y - right.y - up.y; p.z = pos.z - right.z - up.z;
     backVerts[3].u = 0.0f; backVerts[3].v = 0.0f;
-    SpecialFxFn_004732f8(&backVerts[3], 0xFFFFFFFF);
-    SpecialFxFn_00473318(p.x, p.y, p.z, &backVerts[3]);
+    FUN_004732f8(&backVerts[3], 0xFFFFFFFF);
+    FUN_00473318(p.x, p.y, p.z, &backVerts[3]);
 
     RwIm3DTransform(backVerts, 4, 0, 1);
     RwIm3DRenderIndexedPrimitive(3, indices, 6);
@@ -1038,25 +1038,25 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_001692e0);
 #endif
 
-extern "C" void SpecialFxFn_00169c90(void) {
+extern "C" void FUN_00169c90(void) {
     for (s32 i = 3; i >= 0; i--) {
-        gSpecialFx_004DE7D0[i].m_id = 0;
+        D_004DE7D0[i].m_id = 0;
     }
 }
 
-extern "C" void SpecialFxFn_00169cc0(void) {
+extern "C" void FUN_00169cc0(void) {
     for (s32 i = 0; i < 4; i++) {
-        if (gSpecialFx_004DE7D0[i].m_id != 0) {
-            SpecialFxFn_00169f88(&gSpecialFx_004DE7D0[i]);
+        if (D_004DE7D0[i].m_id != 0) {
+            FUN_00169f88(&D_004DE7D0[i]);
         }
     }
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00169d18(void) {
+extern "C" void FUN_00169d18(void) {
     bool bRenderStateSet = false;
     for (s32 i = 0; i < 4; i++) {
-        if (gSpecialFx_004DE7D0[i].m_id != 0) {
+        if (D_004DE7D0[i].m_id != 0) {
             if (!bRenderStateSet) {
                 RwRenderStateSet(6, 0);
                 bRenderStateSet = true;
@@ -1066,16 +1066,16 @@ extern "C" void SpecialFxFn_00169d18(void) {
                 RwRenderStateSet(8, 5);
                 RwRenderStateSet(9, 6);
                 RwRenderStateSet(1, 0);
-                SpecialFxFn_0023e720(0);
+                FUN_0023e720(0);
             }
-            SpecialFxFn_0016a048(&gSpecialFx_004DE7D0[i]);
+            FUN_0016a048(&D_004DE7D0[i]);
         }
     }
     if (bRenderStateSet) {
         RwRenderStateSet(6, 1);
         RwRenderStateSet(10, 0);
         RwRenderStateSet(0xB, 0);
-        SpecialFxFn_0023e720(1);
+        FUN_0023e720(1);
     }
 }
 #else
@@ -1083,42 +1083,42 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169d18);
 #endif
 
-extern "C" void SpecialFxFn_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVectorPad* p2) {
+extern "C" void FUN_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVectorPad* p2) {
     (void)a;
     for (s32 i = 0; i < 4; i++) {
-        if (gSpecialFx_004DE7D0[i].m_id == id) {
-            gSpecialFx_004DE7D0[i].m_red = r;
-            gSpecialFx_004DE7D0[i].m_green = g;
-            gSpecialFx_004DE7D0[i].m_blue = b;
-            gSpecialFx_004DE7D0[i].m_pos1[0].x = p1->x;
-            gSpecialFx_004DE7D0[i].m_pos1[0].y = p1->y;
-            gSpecialFx_004DE7D0[i].m_pos1[0].z = p1->z;
-            gSpecialFx_004DE7D0[i].m_pos1[0].pad = p1->pad;
-            gSpecialFx_004DE7D0[i].m_pos2[0].x = p2->x;
-            gSpecialFx_004DE7D0[i].m_pos2[0].y = p2->y;
-            gSpecialFx_004DE7D0[i].m_pos2[0].z = p2->z;
-            gSpecialFx_004DE7D0[i].m_pos2[0].pad = p2->pad;
-            gSpecialFx_004DE7D0[i].m_isValid[0] = 1;
+        if (D_004DE7D0[i].m_id == id) {
+            D_004DE7D0[i].m_red = r;
+            D_004DE7D0[i].m_green = g;
+            D_004DE7D0[i].m_blue = b;
+            D_004DE7D0[i].m_pos1[0].x = p1->x;
+            D_004DE7D0[i].m_pos1[0].y = p1->y;
+            D_004DE7D0[i].m_pos1[0].z = p1->z;
+            D_004DE7D0[i].m_pos1[0].pad = p1->pad;
+            D_004DE7D0[i].m_pos2[0].x = p2->x;
+            D_004DE7D0[i].m_pos2[0].y = p2->y;
+            D_004DE7D0[i].m_pos2[0].z = p2->z;
+            D_004DE7D0[i].m_pos2[0].pad = p2->pad;
+            D_004DE7D0[i].m_isValid[0] = 1;
             return;
         }
     }
     for (s32 i = 0; i < 4; i++) {
-        if (gSpecialFx_004DE7D0[i].m_id == 0) {
-            gSpecialFx_004DE7D0[i].m_id = id;
-            gSpecialFx_004DE7D0[i].m_red = r;
-            gSpecialFx_004DE7D0[i].m_green = g;
-            gSpecialFx_004DE7D0[i].m_blue = b;
-            gSpecialFx_004DE7D0[i].m_pos1[0].x = p1->x;
-            gSpecialFx_004DE7D0[i].m_pos1[0].y = p1->y;
-            gSpecialFx_004DE7D0[i].m_pos1[0].z = p1->z;
-            gSpecialFx_004DE7D0[i].m_pos1[0].pad = p1->pad;
-            gSpecialFx_004DE7D0[i].m_pos2[0].x = p2->x;
-            gSpecialFx_004DE7D0[i].m_pos2[0].y = p2->y;
-            gSpecialFx_004DE7D0[i].m_pos2[0].z = p2->z;
-            gSpecialFx_004DE7D0[i].m_pos2[0].pad = p2->pad;
-            gSpecialFx_004DE7D0[i].m_isValid[0] = 1;
+        if (D_004DE7D0[i].m_id == 0) {
+            D_004DE7D0[i].m_id = id;
+            D_004DE7D0[i].m_red = r;
+            D_004DE7D0[i].m_green = g;
+            D_004DE7D0[i].m_blue = b;
+            D_004DE7D0[i].m_pos1[0].x = p1->x;
+            D_004DE7D0[i].m_pos1[0].y = p1->y;
+            D_004DE7D0[i].m_pos1[0].z = p1->z;
+            D_004DE7D0[i].m_pos1[0].pad = p1->pad;
+            D_004DE7D0[i].m_pos2[0].x = p2->x;
+            D_004DE7D0[i].m_pos2[0].y = p2->y;
+            D_004DE7D0[i].m_pos2[0].z = p2->z;
+            D_004DE7D0[i].m_pos2[0].pad = p2->pad;
+            D_004DE7D0[i].m_isValid[0] = 1;
             for (s32 j = 1; j < 3; j++) {
-                gSpecialFx_004DE7D0[i].m_isValid[j] = 0;
+                D_004DE7D0[i].m_isValid[j] = 0;
             }
             return;
         }
@@ -1126,7 +1126,7 @@ extern "C" void SpecialFxFn_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad*
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_00169f88(CRegisteredMotionBlurStreak* streak) {
+extern "C" void FUN_00169f88(CRegisteredMotionBlurStreak* streak) {
     bool anyValid = false;
     for (s32 i = 2; i >= 1; i--) {
         streak->m_pos1[i] = streak->m_pos1[i - 1];
@@ -1147,50 +1147,50 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169f88);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016a048(CRegisteredMotionBlurStreak* streak) {
+extern "C" void FUN_0016a048(CRegisteredMotionBlurStreak* streak) {
     for (s32 i = 0; i < 2; i++) {
         if (streak->m_isValid[i] != 0 && streak->m_isValid[i + 1] != 0) {
             u8 a0 = ((3 - i) * 85) / 3;
             u8 a1 = ((2 - i) * 85) / 3;
 
-            gSpecialFx_004E19E0[0].r = streak->m_red;
-            gSpecialFx_004E19E0[0].g = streak->m_green;
-            gSpecialFx_004E19E0[0].b = streak->m_blue;
-            gSpecialFx_004E19E0[0].a = a0;
+            D_004E19E0[0].r = streak->m_red;
+            D_004E19E0[0].g = streak->m_green;
+            D_004E19E0[0].b = streak->m_blue;
+            D_004E19E0[0].a = a0;
 
-            gSpecialFx_004E19E0[1].r = streak->m_red;
-            gSpecialFx_004E19E0[1].g = streak->m_green;
-            gSpecialFx_004E19E0[1].b = streak->m_blue;
-            gSpecialFx_004E19E0[1].a = a0;
+            D_004E19E0[1].r = streak->m_red;
+            D_004E19E0[1].g = streak->m_green;
+            D_004E19E0[1].b = streak->m_blue;
+            D_004E19E0[1].a = a0;
 
-            gSpecialFx_004E19E0[2].r = streak->m_red;
-            gSpecialFx_004E19E0[2].g = streak->m_green;
-            gSpecialFx_004E19E0[2].b = streak->m_blue;
-            gSpecialFx_004E19E0[2].a = a1;
+            D_004E19E0[2].r = streak->m_red;
+            D_004E19E0[2].g = streak->m_green;
+            D_004E19E0[2].b = streak->m_blue;
+            D_004E19E0[2].a = a1;
 
-            gSpecialFx_004E19E0[3].r = streak->m_red;
-            gSpecialFx_004E19E0[3].g = streak->m_green;
-            gSpecialFx_004E19E0[3].b = streak->m_blue;
-            gSpecialFx_004E19E0[3].a = a1;
+            D_004E19E0[3].r = streak->m_red;
+            D_004E19E0[3].g = streak->m_green;
+            D_004E19E0[3].b = streak->m_blue;
+            D_004E19E0[3].a = a1;
 
-            gSpecialFx_004E19E0[0].x = streak->m_pos1[i].x;
-            gSpecialFx_004E19E0[0].y = streak->m_pos1[i].y;
-            gSpecialFx_004E19E0[0].z = streak->m_pos1[i].z;
+            D_004E19E0[0].x = streak->m_pos1[i].x;
+            D_004E19E0[0].y = streak->m_pos1[i].y;
+            D_004E19E0[0].z = streak->m_pos1[i].z;
 
-            gSpecialFx_004E19E0[1].x = streak->m_pos2[i].x;
-            gSpecialFx_004E19E0[1].y = streak->m_pos2[i].y;
-            gSpecialFx_004E19E0[1].z = streak->m_pos2[i].z;
+            D_004E19E0[1].x = streak->m_pos2[i].x;
+            D_004E19E0[1].y = streak->m_pos2[i].y;
+            D_004E19E0[1].z = streak->m_pos2[i].z;
 
-            gSpecialFx_004E19E0[2].x = streak->m_pos1[i + 1].x;
-            gSpecialFx_004E19E0[2].y = streak->m_pos1[i + 1].y;
-            gSpecialFx_004E19E0[2].z = streak->m_pos1[i + 1].z;
+            D_004E19E0[2].x = streak->m_pos1[i + 1].x;
+            D_004E19E0[2].y = streak->m_pos1[i + 1].y;
+            D_004E19E0[2].z = streak->m_pos1[i + 1].z;
 
-            gSpecialFx_004E19E0[3].x = streak->m_pos2[i + 1].x;
-            gSpecialFx_004E19E0[3].y = streak->m_pos2[i + 1].y;
-            gSpecialFx_004E19E0[3].z = streak->m_pos2[i + 1].z;
+            D_004E19E0[3].x = streak->m_pos2[i + 1].x;
+            D_004E19E0[3].y = streak->m_pos2[i + 1].y;
+            D_004E19E0[3].z = streak->m_pos2[i + 1].z;
 
-            if (RwIm3DTransform(gSpecialFx_004E19E0, 4, 0, 1)) {
-                RwIm3DRenderIndexedPrimitive(3, gSpecialFx_004E19C0, 12);
+            if (RwIm3DTransform(D_004E19E0, 4, 0, 1)) {
+                RwIm3DRenderIndexedPrimitive(3, D_004E19C0, 12);
                 RwIm3DEnd();
             }
         }
@@ -1201,28 +1201,28 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016a048);
 #endif
 
-extern "C" void SpecialFxFn_0016a250(void) {
-    gSpecialFx_004CD158 = 0;
+extern "C" void FUN_0016a250(void) {
+    D_004CD158 = 0;
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016a260(void) {
-    if (gSpecialFx_004CD158 != 0) {
+extern "C" void FUN_0016a260(void) {
+    if (D_004CD158 != 0) {
         RwRenderStateSet(10, 1);
         RwRenderStateSet(6, 1);
         RwRenderStateSet(8, 5);
         RwRenderStateSet(9, 6);
         RwRenderStateSet(1, 0);
-        SpecialFxFn_0023e720(0);
+        FUN_0023e720(0);
         TempBufferIndicesStored = 0;
         TempBufferVerticesStored = 0;
 
-        for (s32 i = 0; i < gSpecialFx_004CD158; i++) {
+        for (s32 i = 0; i < D_004CD158; i++) {
             if (TempBufferIndicesStored > 0x3D8 || TempBufferVerticesStored > 0x1D8) {
-                SpecialFxFn_0016af20();
+                FUN_0016af20();
             }
             u8 rnd = (u8)GetRandomNumber();
-            CBrightLight* bl = &gSpecialFx_004DE9D0[i];
+            CBrightLight* bl = &D_004DE9D0[i];
             u8 r = 0, g = 0, b = 0;
             switch (bl->m_nType) {
             case 1:
@@ -1278,33 +1278,33 @@ extern "C" void SpecialFxFn_0016a260(void) {
                 for (s32 v = 0; v < 6; v++) {
                     RwIm3DVertexStub* vert = &TempBufferRenderVertices[TempBufferVerticesStored + v];
                     vert->r = r; vert->g = g; vert->b = b; vert->a = a;
-                    vert->x = bl->m_vecPosition.x + gSpecialFx_00481D80[v] * bl->m_vecRight.x + gSpecialFx_00481D68[v] * bl->m_vecUp.x;
-                    vert->y = bl->m_vecPosition.y + gSpecialFx_00481D80[v] * bl->m_vecRight.y + gSpecialFx_00481D68[v] * bl->m_vecUp.y;
-                    vert->z = bl->m_vecPosition.z + gSpecialFx_00481D80[v] * bl->m_vecRight.z + gSpecialFx_00481D68[v] * bl->m_vecUp.z;
+                    vert->x = bl->m_vecPosition.x + D_00481D80[v] * bl->m_vecRight.x + D_00481D68[v] * bl->m_vecUp.x;
+                    vert->y = bl->m_vecPosition.y + D_00481D80[v] * bl->m_vecRight.y + D_00481D68[v] * bl->m_vecUp.y;
+                    vert->z = bl->m_vecPosition.z + D_00481D80[v] * bl->m_vecRight.z + D_00481D68[v] * bl->m_vecUp.z;
                     vert->u = 0.0f;
                     vert->v = 0.0f;
                 }
                 for (s32 k = 0; k < 12; k++) {
-                    TempBufferRenderIndexList[TempBufferIndicesStored + k] = (u16)(TempBufferVerticesStored + gSpecialFx_00481D98[k]);
+                    TempBufferRenderIndexList[TempBufferIndicesStored + k] = (u16)(TempBufferVerticesStored + D_00481D98[k]);
                 }
                 TempBufferIndicesStored += 12;
                 TempBufferVerticesStored += 6;
                 break;
             case 4:
             case 8:
-                px = gSpecialFx_00481DF0; py = gSpecialFx_00481DB0; pz = gSpecialFx_00481DD0;
+                px = D_00481DF0; py = D_00481DB0; pz = D_00481DD0;
                 goto do_8verts;
             case 5:
             case 9:
-                px = gSpecialFx_00481E50; py = gSpecialFx_00481E10; pz = gSpecialFx_00481E30;
+                px = D_00481E50; py = D_00481E10; pz = D_00481E30;
                 goto do_8verts;
             case 6:
             case 10:
-                px = gSpecialFx_00481EB0; py = gSpecialFx_00481E70; pz = gSpecialFx_00481E90;
+                px = D_00481EB0; py = D_00481E70; pz = D_00481E90;
                 goto do_8verts;
             case 7:
             case 11:
-                px = gSpecialFx_00481F10; py = gSpecialFx_00481ED0; pz = gSpecialFx_00481EF0;
+                px = D_00481F10; py = D_00481ED0; pz = D_00481EF0;
             do_8verts:
                 for (s32 v = 0; v < 8; v++) {
                     RwIm3DVertexStub* vert = &TempBufferRenderVertices[TempBufferVerticesStored + v];
@@ -1316,7 +1316,7 @@ extern "C" void SpecialFxFn_0016a260(void) {
                     vert->v = 0.0f;
                 }
                 for (s32 k = 0; k < 36; k++) {
-                    TempBufferRenderIndexList[TempBufferIndicesStored + k] = (u16)(TempBufferVerticesStored + gSpecialFx_00481F30[k]);
+                    TempBufferRenderIndexList[TempBufferIndicesStored + k] = (u16)(TempBufferVerticesStored + D_00481F30[k]);
                 }
                 TempBufferIndicesStored += 36;
                 TempBufferVerticesStored += 8;
@@ -1327,14 +1327,14 @@ extern "C" void SpecialFxFn_0016a260(void) {
                 for (s32 v = 0; v < 6; v++) {
                     RwIm3DVertexStub* vert = &TempBufferRenderVertices[TempBufferVerticesStored + v];
                     vert->r = r; vert->g = g; vert->b = b; vert->a = a;
-                    vert->x = bl->m_vecPosition.x + gSpecialFx_00481F90[v] * camUp->x + gSpecialFx_00481F78[v] * camRight->x;
-                    vert->y = bl->m_vecPosition.y + gSpecialFx_00481F90[v] * camUp->y + gSpecialFx_00481F78[v] * camRight->y;
-                    vert->z = bl->m_vecPosition.z + gSpecialFx_00481F90[v] * camUp->z + gSpecialFx_00481F78[v] * camRight->z;
+                    vert->x = bl->m_vecPosition.x + D_00481F90[v] * camUp->x + D_00481F78[v] * camRight->x;
+                    vert->y = bl->m_vecPosition.y + D_00481F90[v] * camUp->y + D_00481F78[v] * camRight->y;
+                    vert->z = bl->m_vecPosition.z + D_00481F90[v] * camUp->z + D_00481F78[v] * camRight->z;
                     vert->u = 0.0f;
                     vert->v = 0.0f;
                 }
                 for (s32 k = 0; k < 12; k++) {
-                    TempBufferRenderIndexList[TempBufferIndicesStored + k] = (u16)(TempBufferVerticesStored + gSpecialFx_00481D98[k]);
+                    TempBufferRenderIndexList[TempBufferIndicesStored + k] = (u16)(TempBufferVerticesStored + D_00481D98[k]);
                 }
                 TempBufferIndicesStored += 12;
                 TempBufferVerticesStored += 6;
@@ -1342,10 +1342,10 @@ extern "C" void SpecialFxFn_0016a260(void) {
             }
             }
         }
-        SpecialFxFn_0016af20();
+        FUN_0016af20();
         RwRenderStateSet(10, 0);
-        SpecialFxFn_0023e720(1);
-        gSpecialFx_004CD158 = 0;
+        FUN_0023e720(1);
+        D_004CD158 = 0;
     }
 }
 #else
@@ -1353,7 +1353,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016a260);
 #endif
 
-extern "C" void SpecialFxFn_0016af20(void) {
+extern "C" void FUN_0016af20(void) {
     if (TempBufferIndicesStored != 0) {
         if (RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1)) {
             RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
@@ -1365,27 +1365,27 @@ extern "C" void SpecialFxFn_0016af20(void) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b) {
+extern "C" void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at, u8 type, u8 r, u8 g, u8 b) {
     if (type < 4 || type > 11) {
         return;
     }
-    if (gSpecialFx_004CD158 < 32) {
+    if (D_004CD158 < 32) {
         CVector* camPos = (CVector*)(TheCamera + 0x30);
         f32 dx = pos->x - camPos->x;
         f32 dy = pos->y - camPos->y;
         f32 dz = pos->z - camPos->z;
         f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
-        gSpecialFx_004DE9D0[gSpecialFx_004CD158].m_fDistanceToCamera = dist;
+        D_004DE9D0[D_004CD158].m_fDistanceToCamera = dist;
         if (dist <= 60.0f) {
-            gSpecialFx_004DE9D0[gSpecialFx_004CD158].m_vecPosition = *pos;
-            gSpecialFx_004DE9D0[gSpecialFx_004CD158].m_vecRight = *right;
-            gSpecialFx_004DE9D0[gSpecialFx_004CD158].m_vecUp = *up;
-            gSpecialFx_004DE9D0[gSpecialFx_004CD158].m_vecAt = *at;
-            gSpecialFx_004DE9D0[gSpecialFx_004CD158].m_nType = type;
-            gSpecialFx_004DE9D0[gSpecialFx_004CD158].m_nRed = r;
-            gSpecialFx_004DE9D0[gSpecialFx_004CD158].m_nGreen = g;
-            gSpecialFx_004DE9D0[gSpecialFx_004CD158].m_nBlue = b;
-            gSpecialFx_004CD158++;
+            D_004DE9D0[D_004CD158].m_vecPosition = *pos;
+            D_004DE9D0[D_004CD158].m_vecRight = *right;
+            D_004DE9D0[D_004CD158].m_vecUp = *up;
+            D_004DE9D0[D_004CD158].m_vecAt = *at;
+            D_004DE9D0[D_004CD158].m_nType = type;
+            D_004DE9D0[D_004CD158].m_nRed = r;
+            D_004DE9D0[D_004CD158].m_nGreen = g;
+            D_004DE9D0[D_004CD158].m_nBlue = b;
+            D_004CD158++;
         }
     }
 }
@@ -1394,14 +1394,14 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016af98);
 #endif
 
-extern "C" void SpecialFxFn_0016b130(void) {
-    gSpecialFx_004CD15C = 0;
+extern "C" void FUN_0016b130(void) {
+    D_004CD15C = 0;
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016b140(void) {
+extern "C" void FUN_0016b140(void) {
     u32* curTex = NULL;
-    if (gSpecialFx_004CD15C != 0) {
+    if (D_004CD15C != 0) {
         RwRenderStateSet(10, 1);
         RwRenderStateSet(6, 0);
         RwRenderStateSet(8, 2);
@@ -1409,20 +1409,20 @@ extern "C" void SpecialFxFn_0016b140(void) {
         TempBufferIndicesStored = 0;
         TempBufferVerticesStored = 0;
 
-        for (s32 i = 0; i < gSpecialFx_004CD15C; i++) {
+        for (s32 i = 0; i < D_004CD15C; i++) {
             if (TempBufferIndicesStored > 0x3C0 || TempBufferVerticesStored > 0x1C0) {
-                SpecialFxFn_0016b5e8();
+                FUN_0016b5e8();
             }
-            CShinyText* st = &gSpecialFx_004DF3D0[i];
+            CShinyText* st = &D_004DF3D0[i];
             if (st->m_nType == 1) {
                 if (curTex != gpWalkDontTex) {
-                    SpecialFxFn_0016b5e8();
+                    FUN_0016b5e8();
                     RwRenderStateSet(1, *gpWalkDontTex);
                     curTex = gpWalkDontTex;
                 }
             } else if (st->m_nType == 2) {
                 if (curTex != NULL) {
-                    SpecialFxFn_0016b5e8();
+                    FUN_0016b5e8();
                     curTex = NULL;
                     RwRenderStateSet(1, 0);
                 }
@@ -1452,8 +1452,8 @@ extern "C" void SpecialFxFn_0016b140(void) {
             TempBufferIndicesStored += 6;
             TempBufferVerticesStored += 4;
         }
-        SpecialFxFn_0016b5e8();
-        gSpecialFx_004CD15C = 0;
+        FUN_0016b5e8();
+        D_004CD15C = 0;
         RwRenderStateSet(10, 0);
         RwRenderStateSet(6, 1);
         RwRenderStateSet(8, 5);
@@ -1465,7 +1465,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b140);
 #endif
 
-extern "C" void SpecialFxFn_0016b5e8(void) {
+extern "C" void FUN_0016b5e8(void) {
     if (TempBufferIndicesStored != 0) {
         if (RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, 0, 1)) {
             RwIm3DRenderIndexedPrimitive(3, TempBufferRenderIndexList, TempBufferIndicesStored);
@@ -1477,7 +1477,7 @@ extern "C" void SpecialFxFn_0016b5e8(void) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016b660(CMoneyMessage* msg) {
+extern "C" void FUN_0016b660(CMoneyMessage* msg) {
     u32 elapsed = m_snTimeInMilliseconds - msg->m_nTimeRegistered;
     if (elapsed < 2000) {
         f32 frac = (f32)elapsed * 0.0005f;
@@ -1508,37 +1508,37 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b660);
 #endif
 
-extern "C" void SpecialFxFn_0016b800(void) {
+extern "C" void FUN_0016b800(void) {
     for (s32 i = 15; i >= 0; i--) {
-        gSpecialFx_004E13D0[i].m_nTimeRegistered = 0;
+        D_004E13D0[i].m_nTimeRegistered = 0;
     }
 }
 
-extern "C" void SpecialFxFn_0016b830(void) {
+extern "C" void FUN_0016b830(void) {
     for (s32 i = 0; i < 16; i++) {
-        if (gSpecialFx_004E13D0[i].m_nTimeRegistered != 0) {
-            SpecialFxFn_0016b660(&gSpecialFx_004E13D0[i]);
+        if (D_004E13D0[i].m_nTimeRegistered != 0) {
+            FUN_0016b660(&D_004E13D0[i]);
         }
     }
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016b888(f32 size, f32 opacity, CVectorPad* pos, const void* text, u8 r, u8 g, u8 b) {
+extern "C" void FUN_0016b888(f32 size, f32 opacity, CVectorPad* pos, const void* text, u8 r, u8 g, u8 b) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        if (gSpecialFx_004E13D0[i].m_nTimeRegistered == 0) {
+        if (D_004E13D0[i].m_nTimeRegistered == 0) {
             break;
         }
     }
     if (i < 16) {
-        gSpecialFx_004E13D0[i].m_nTimeRegistered = m_snTimeInMilliseconds;
-        AsciiToUnicode(text, gSpecialFx_004E13D0[i].m_aText);
-        gSpecialFx_004E13D0[i].m_vecPosition = *pos;
-        gSpecialFx_004E13D0[i].m_fOpacity = opacity;
-        gSpecialFx_004E13D0[i].m_r = r;
-        gSpecialFx_004E13D0[i].m_g = g;
-        gSpecialFx_004E13D0[i].m_b = b;
-        gSpecialFx_004E13D0[i].m_fSize = size;
+        D_004E13D0[i].m_nTimeRegistered = m_snTimeInMilliseconds;
+        AsciiToUnicode(text, D_004E13D0[i].m_aText);
+        D_004E13D0[i].m_vecPosition = *pos;
+        D_004E13D0[i].m_fOpacity = opacity;
+        D_004E13D0[i].m_r = r;
+        D_004E13D0[i].m_g = g;
+        D_004E13D0[i].m_b = b;
+        D_004E13D0[i].m_fSize = size;
     }
 }
 #else
@@ -1546,13 +1546,13 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b888);
 #endif
 
-extern "C" u32 SpecialFxFn_0016B9A8(u32 value, u32* out) {
+extern "C" u32 func_0016B9A8(u32 value, u32* out) {
     *out = value;
     return value;
 }
 
 #ifdef NON_MATCHING
-extern "C" s32 SpecialFxFn_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 id, u16 type, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate) {
+extern "C" s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 id, u16 type, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate) {
     marker->m_Matrix.right.x = 1.0f; marker->m_Matrix.right.y = 0.0f; marker->m_Matrix.right.z = 0.0f;
     marker->m_Matrix.up.x = 0.0f;    marker->m_Matrix.up.y = 1.0f;    marker->m_Matrix.up.z = 0.0f;
     marker->m_Matrix.at.x = 0.0f;    marker->m_Matrix.at.y = 0.0f;    marker->m_Matrix.at.z = 1.0f;
@@ -1560,10 +1560,10 @@ extern "C" s32 SpecialFxFn_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* mark
     marker->m_nIdentifier = id;
 
     void* atomic = NULL;
-    RpClumpForAllAtomics(gSpecialFx_004CD160[type], (void*)SpecialFxFn_0016B9A8, &atomic);
-    void* cloned = SpecialFxFn_0039e3f8(atomic, 0);
-    SpecialFxFn_0039fb38(cloned, RwFrameCreate());
-    SpecialFxFn_0036ebd8(cloned, 0);
+    RpClumpForAllAtomics(D_004CD160[type], (void*)func_0016B9A8, &atomic);
+    void* cloned = FUN_0039e3f8(atomic, 0);
+    FUN_0039fb38(cloned, RwFrameCreate());
+    FUN_0036ebd8(cloned, 0);
 
     u8* geo = *(u8**)((u8*)cloned + 0x14);
     geo[2] |= 0x40;
@@ -1597,23 +1597,23 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b9b8);
 #endif
 
-extern "C" void SpecialFxFn_0016bbe0(C3dMarker* marker) {
+extern "C" void FUN_0016bbe0(C3dMarker* marker) {
     marker->m_nType = 0x101;
     marker->m_nFlags2 &= ~0x10000ULL;
     marker->m_nIdentifier = 0;
     marker->m_nFlags2 &= ~0x20000ULL;
     marker->m_nStartTime = 0;
     void* frame = *(void**)((u8*)marker->m_pAtomic + 4);
-    SpecialFxFn_0039fae8(marker->m_pAtomic);
-    SpecialFxFn_001b4a10(frame);
+    FUN_0039fae8(marker->m_pAtomic);
+    FUN_001b4a10(frame);
     marker->m_pAtomic = NULL;
 }
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016bc58(C3dMarker* marker) {
+extern "C" void FUN_0016bc58(C3dMarker* marker) {
     if (marker->m_pAtomic != NULL) {
-        SpecialFxFn_0042c0b8(marker->m_pMaterial, &marker->m_r);
+        FUN_0042c0b8(marker->m_pMaterial, &marker->m_r);
         CMatrix mat = *marker->m_pMatrix;
         f32 size = marker->m_fSize;
         f32 rotateZ = marker->m_fRotateZ;
@@ -1630,7 +1630,7 @@ extern "C" void SpecialFxFn_0016bc58(C3dMarker* marker) {
             *marker->m_pMatrix = mat;
         }
         RwFrameUpdateObjects(*(void**)((u8*)marker->m_pAtomic + 4));
-        SpecialFxFn_001a6df0(marker->m_fBrightness);
+        FUN_001a6df0(marker->m_fBrightness);
         if (marker->m_nType != 1 && marker->m_nType != 3 && marker->m_nType != 2) {
             RwRenderStateSet(6, 0);
         }
@@ -1648,7 +1648,7 @@ extern "C" void SpecialFxFn_0016bc58(C3dMarker* marker) {
         if (marker->m_nType != 1 && marker->m_nType != 3 && marker->m_nType != 2) {
             RwRenderStateSet(6, 1);
         }
-        SpecialFxFn_001a6ed0();
+        FUN_001a6ed0();
         *(f32*)(geo + 0x2C) = origRadius;
     }
 }
@@ -1657,51 +1657,51 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016bc58);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016bf08(void** clumpArray) {
+extern "C" void FUN_0016bf08(void** clumpArray) {
     for (s32 i = 0; i < 32; i++) {
-        gSpecialFx_004E01D0[i].m_pAtomic = NULL;
-        gSpecialFx_004E01D0[i].m_nFlags2 &= ~0x10000ULL;
-        gSpecialFx_004E01D0[i].m_nType = 0x101;
-        gSpecialFx_004E01D0[i].m_nFlags2 &= ~0x20000ULL;
-        gSpecialFx_004E01D0[i].m_nIdentifier = 0;
-        gSpecialFx_004E01D0[i].m_rate.m_nRotateRate = 5;
-        gSpecialFx_004E01D0[i].m_r = 0xFF;
-        gSpecialFx_004E01D0[i].m_g = 0xFF;
-        gSpecialFx_004E01D0[i].m_b = 0xFF;
-        gSpecialFx_004E01D0[i].m_nFlags2 &= ~0x40000ULL;
-        gSpecialFx_004E01D0[i].m_a = 0xFF;
-        gSpecialFx_004E01D0[i].m_nPulsePeriod = 0x400;
-        gSpecialFx_004E01D0[i].m_nStartTime = 0;
-        gSpecialFx_004E01D0[i].m_fPulseFraction = 0.25f;
-        gSpecialFx_004E01D0[i].m_fStdSize = 1.0f;
-        gSpecialFx_004E01D0[i].m_fSize = 1.0f;
-        gSpecialFx_004E01D0[i].m_fBrightness = 1.0f;
-        gSpecialFx_004E01D0[i].m_fCameraRange = 0.0f;
+        D_004E01D0[i].m_pAtomic = NULL;
+        D_004E01D0[i].m_nFlags2 &= ~0x10000ULL;
+        D_004E01D0[i].m_nType = 0x101;
+        D_004E01D0[i].m_nFlags2 &= ~0x20000ULL;
+        D_004E01D0[i].m_nIdentifier = 0;
+        D_004E01D0[i].m_rate.m_nRotateRate = 5;
+        D_004E01D0[i].m_r = 0xFF;
+        D_004E01D0[i].m_g = 0xFF;
+        D_004E01D0[i].m_b = 0xFF;
+        D_004E01D0[i].m_nFlags2 &= ~0x40000ULL;
+        D_004E01D0[i].m_a = 0xFF;
+        D_004E01D0[i].m_nPulsePeriod = 0x400;
+        D_004E01D0[i].m_nStartTime = 0;
+        D_004E01D0[i].m_fPulseFraction = 0.25f;
+        D_004E01D0[i].m_fStdSize = 1.0f;
+        D_004E01D0[i].m_fSize = 1.0f;
+        D_004E01D0[i].m_fBrightness = 1.0f;
+        D_004E01D0[i].m_fCameraRange = 0.0f;
     }
-    gSpecialFx_004CD160 = clumpArray;
-    gSpecialFx_004CD164 = 0;
+    D_004CD160 = clumpArray;
+    D_004CD164 = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016bf08);
 #endif
 
-extern "C" void SpecialFxFn_0016bfc8(void) {
+extern "C" void FUN_0016bfc8(void) {
     for (s32 i = 0; i < 32; i++) {
-        if (gSpecialFx_004E01D0[i].m_pAtomic != NULL) {
-            SpecialFxFn_0016bbe0(&gSpecialFx_004E01D0[i]);
+        if (D_004E01D0[i].m_pAtomic != NULL) {
+            FUN_0016bbe0(&D_004E01D0[i]);
         }
     }
 }
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016c020(void) {
-    gSpecialFx_004CD164 = 0;
-    SpecialFxFn_001a6f60();
+extern "C" void FUN_0016c020(void) {
+    D_004CD164 = 0;
+    FUN_001a6f60();
     for (s32 i = 0; i < 32; i++) {
-        C3dMarker* m = &gSpecialFx_004E01D0[i];
+        C3dMarker* m = &D_004E01D0[i];
         if ((m->m_nFlags & 0x10000ULL) == 0) {
             if (m->m_pAtomic != NULL) {
-                SpecialFxFn_0016bbe0(m);
+                FUN_0016bbe0(m);
             }
         } else {
             bool shouldRender = false;
@@ -1717,13 +1717,13 @@ extern "C" void SpecialFxFn_0016c020(void) {
                 if ((m->m_nFlags & 0x40000ULL) != 0) {
                     m->m_a -= 12;
                     if (m->m_a < 13) {
-                        SpecialFxFn_0016bbe0(m);
+                        FUN_0016bbe0(m);
                         continue;
                     }
                 }
                 bool bUnique = true;
                 for (s32 j = 0; j < i; j++) {
-                    C3dMarker* other = &gSpecialFx_004E01D0[j];
+                    C3dMarker* other = &D_004E01D0[j];
                     if (other->m_Matrix.right.x == m->m_Matrix.right.x &&
                         other->m_Matrix.right.y == m->m_Matrix.right.y &&
                         other->m_Matrix.right.z == m->m_Matrix.right.z &&
@@ -1741,7 +1741,7 @@ extern "C" void SpecialFxFn_0016c020(void) {
                     }
                 }
                 if (bUnique) {
-                    SpecialFxFn_0016bc58(m);
+                    FUN_0016bc58(m);
                     if (m->m_nType == 1) {
                         CCoronas_RegisterCorona(m->m_fSize * 2.2f, TheCamera_LODDistMultiplier * 50.0f, 0, 1.5f, m, m->m_r, m->m_g, m->m_b, 0x84, &m->m_Matrix.pos, 0, 0);
                     } else if (m->m_nType == 2) {
@@ -1752,7 +1752,7 @@ extern "C" void SpecialFxFn_0016c020(void) {
             if ((m->m_nFlags & 0x40000ULL) == 0) {
                 m->m_nFlags &= ~0x10000ULL;
             }
-            gSpecialFx_004CD164++;
+            D_004CD164++;
         }
     }
 }
@@ -1848,9 +1848,9 @@ static void AlignMarkerMatrix(C3dMarker* m, CVectorPad* pos, CVectorPad* dir, u1
     }
 }
 
-extern "C" C3dMarker* SpecialFxFn_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active) {
+extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active) {
     (void)rotateRate;
-    CVectorPad* playerPos = SpecialFxFn_0024a458(0);
+    CVectorPad* playerPos = FUN_0024a458(0);
     f32 dx = pos->x - playerPos->x;
     f32 dy = pos->y - playerPos->y;
     f32 camRange = __builtin_sqrtf(dx * dx + dy * dy);
@@ -1861,22 +1861,22 @@ extern "C" C3dMarker* SpecialFxFn_0016c4b0(f32 size, f32 pulseFraction, f32 brig
 
     C3dMarker* marker = NULL;
     for (s32 i = 0; i < 32; i++) {
-        if ((gSpecialFx_004E01D0[i].m_nFlags & 0x10000ULL) == 0 && gSpecialFx_004E01D0[i].m_nIdentifier == id) {
-            marker = &gSpecialFx_004E01D0[i];
+        if ((D_004E01D0[i].m_nFlags & 0x10000ULL) == 0 && D_004E01D0[i].m_nIdentifier == id) {
+            marker = &D_004E01D0[i];
             break;
         }
     }
     if (marker == NULL) {
         for (s32 i = 0; i < 32; i++) {
-            if (gSpecialFx_004E01D0[i].m_nType == 0x101) {
-                marker = &gSpecialFx_004E01D0[i];
+            if (D_004E01D0[i].m_nType == 0x101) {
+                marker = &D_004E01D0[i];
                 break;
             }
         }
         if (marker == NULL) {
             if (type == 1 || type == 2 || type == 3 || type == 8) {
                 for (s32 i = 0; i < 32; i++) {
-                    C3dMarker* cand = &gSpecialFx_004E01D0[i];
+                    C3dMarker* cand = &D_004E01D0[i];
                     if (camRange < cand->m_fCameraRange &&
                         (cand->m_nType == 3 || cand->m_nType == 1 || cand->m_nType == 2 || cand->m_nType == 8) &&
                         (marker == NULL || marker->m_fCameraRange < cand->m_fCameraRange)) {
@@ -1963,9 +1963,9 @@ extern "C" C3dMarker* SpecialFxFn_0016c4b0(f32 size, f32 pulseFraction, f32 brig
         }
     } else {
         if (marker->m_nIdentifier != 0) {
-            SpecialFxFn_0016bbe0(marker);
+            FUN_0016bbe0(marker);
         }
-        SpecialFxFn_0016b9b8(size, pulseFraction, marker, id, type, r, g, b, a, pulsePeriod, rotateRate);
+        FUN_0016b9b8(size, pulseFraction, marker, id, type, r, g, b, a, pulsePeriod, rotateRate);
         if (type == 6 || type == 0 || type == 4) {
             if (((playerPos->x - pos->x) * (playerPos->x - pos->x) + (playerPos->y - pos->y) * (playerPos->y - pos->y) < 10000.0f) &&
                 IsPosInCurrentZone(pos)) {
@@ -2043,9 +2043,9 @@ extern "C" C3dMarker* SpecialFxFn_0016c4b0(f32 size, f32 pulseFraction, f32 brig
     return marker;
 }
 
-extern "C" C3dMarker* SpecialFxFn_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod) {
-    C3dMarker* ret = SpecialFxFn_0016c4b0(size, pulseFraction, 0.0f, id, type, pos, r, g, b, a, pulsePeriod, 1, NULL, 0, 0);
-    SpecialFxFn_0016c4b0(size * 0.93f, pulseFraction, 0.0f, id, type, pos, r, g, b, a, pulsePeriod, -1, NULL, 0, 0);
+extern "C" C3dMarker* FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod) {
+    C3dMarker* ret = FUN_0016c4b0(size, pulseFraction, 0.0f, id, type, pos, r, g, b, a, pulsePeriod, 1, NULL, 0, 0);
+    FUN_0016c4b0(size * 0.93f, pulseFraction, 0.0f, id, type, pos, r, g, b, a, pulsePeriod, -1, NULL, 0, 0);
     return ret;
 }
 
@@ -2059,17 +2059,17 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016eb38);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" C3dMarker* SpecialFxFn_0016ec68(u32 oldId, u32 newId, u8 forcePos, u8 active) {
+extern "C" C3dMarker* FUN_0016ec68(u32 oldId, u32 newId, u8 forcePos, u8 active) {
     for (s32 i = 0; i < 32; i++) {
-        if (gSpecialFx_004E01D0[i].m_nIdentifier == oldId) {
+        if (D_004E01D0[i].m_nIdentifier == oldId) {
             CVector pos;
-            pos.x = gSpecialFx_004E01D0[i].m_Matrix.pos.x;
-            pos.y = gSpecialFx_004E01D0[i].m_Matrix.pos.y;
-            pos.z = gSpecialFx_004E01D0[i].m_Matrix.pos.z;
-            return SpecialFxFn_0016c4b0(gSpecialFx_004E01D0[i].m_fSize, gSpecialFx_004E01D0[i].m_fPulseFraction, 100.0f, newId,
-                                gSpecialFx_004E01D0[i].m_nType, (CVectorPad*)&pos, gSpecialFx_004E01D0[i].m_r, gSpecialFx_004E01D0[i].m_g,
-                                gSpecialFx_004E01D0[i].m_b, gSpecialFx_004E01D0[i].m_a, gSpecialFx_004E01D0[i].m_nPulsePeriod,
-                                gSpecialFx_004E01D0[i].m_rate.m_nRotateRate, NULL, forcePos, active);
+            pos.x = D_004E01D0[i].m_Matrix.pos.x;
+            pos.y = D_004E01D0[i].m_Matrix.pos.y;
+            pos.z = D_004E01D0[i].m_Matrix.pos.z;
+            return FUN_0016c4b0(D_004E01D0[i].m_fSize, D_004E01D0[i].m_fPulseFraction, 100.0f, newId,
+                                D_004E01D0[i].m_nType, (CVectorPad*)&pos, D_004E01D0[i].m_r, D_004E01D0[i].m_g,
+                                D_004E01D0[i].m_b, D_004E01D0[i].m_a, D_004E01D0[i].m_nPulsePeriod,
+                                D_004E01D0[i].m_rate.m_nRotateRate, NULL, forcePos, active);
         }
     }
     return NULL;
@@ -2081,7 +2081,7 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016ec68);
 INCLUDE_ASM("asm/nonmatchings/specialfx", func_0016ED20);
 
 #ifdef NON_MATCHING
-extern "C" void SpecialFxFn_0016ed30(s32 initialize_p, s32 priority) {
+extern "C" void FUN_0016ed30(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
         for (s32 i = 15; i >= 0; i--) {
         }
@@ -2098,8 +2098,8 @@ extern "C" void SpecialFxFn_0016ed30(s32 initialize_p, s32 priority) {
         for (s32 i = 31; i >= 0; i--) {
         }
         for (s32 i = 31; i >= 0; i--) {
-            gSpecialFx_004E01D0[i].m_pMatrix = NULL;
-            gSpecialFx_004E01D0[i].m_nFlags &= ~1ULL;
+            D_004E01D0[i].m_pMatrix = NULL;
+            D_004E01D0[i].m_nFlags &= ~1ULL;
         }
         for (s32 i = 15; i >= 0; i--) {
         }
@@ -2109,8 +2109,8 @@ extern "C" void SpecialFxFn_0016ed30(s32 initialize_p, s32 priority) {
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016ed30);
 #endif
 
-extern "C" void SpecialFxFn_0016eea0(void) {
-    SpecialFxFn_0016ed30(1, 0xFFFF);
+extern "C" void FUN_0016eea0(void) {
+    FUN_0016ed30(1, 0xFFFF);
 }
 
 INCLUDE_ASM("asm/nonmatchings/specialfx", func_0016EEC0);

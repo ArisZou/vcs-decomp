@@ -264,132 +264,132 @@ struct WaterRenderMeshSet {
 };
 
 extern "C" {
-    extern u8* gWaterLevel2_00488E88 __asm__("D_00488E88");
-    extern s32 gWaterLevel2_00488E8C __asm__("D_00488E8C");
-    extern u32 gWaterLevel2_00488E10[30] __asm__("D_00488E10");
-    extern s32 gWaterLevel2_00488E90 __asm__("D_00488E90");
-    extern s32 gWaterLevel2_00488E94 __asm__("D_00488E94");
-    extern s32 gWaterLevel2_00488E98 __asm__("D_00488E98");
-    extern s32 gWaterLevel2_00488E9C __asm__("D_00488E9C");
-    extern s32 gWaterLevel2_00488EA0 __asm__("D_00488EA0");
+    extern u8* D_00488E88;
+    extern s32 D_00488E8C;
+    extern u32 D_00488E10[30];
+    extern s32 D_00488E90;
+    extern s32 D_00488E94;
+    extern s32 D_00488E98;
+    extern s32 D_00488E9C;
+    extern s32 D_00488EA0;
     extern void* TheZones __asm__("D_00488C60");
-    extern u8 gWaterLevel2_006F41C0[] __asm__("D_006F41C0");
-    extern WaterSemaParam gWaterLevel2_006F4180 __asm__("D_006F4180");
-    extern s32 gWaterLevel2_006F4240 __asm__("D_006F4240");
-    extern u64 gWaterLevel2_004CD5E0 __asm__("D_004CD5E0");
-    extern void* gWaterLevel2_00488E08 __asm__("D_00488E08");
-    extern f32* gWaterLevel2_00488E0C __asm__("D_00488E0C");
+    extern u8 D_006F41C0[];
+    extern WaterSemaParam D_006F4180;
+    extern s32 D_006F4240;
+    extern u64 D_004CD5E0;
+    extern void* D_00488E08;
+    extern f32* D_00488E0C;
     extern void** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern f32 WetRoads __asm__("D_004CD13C");
-    extern f32* gWaterLevel2_004CD594 __asm__("D_004CD594");
-    extern WaterNode* gWaterLevel2_004CD5B8 __asm__("D_004CD5B8");
-    extern f32 gWaterLevel2_004CD5CC __asm__("D_004CD5CC");
-    extern u16 gWaterLevel2_004CD5EC __asm__("D_004CD5EC");
-    extern u16 gWaterLevel2_004CD5EE __asm__("D_004CD5EE");
-    extern f32 gWaterLevel2_004CD5E8 __asm__("D_004CD5E8");
-    extern u8 gWaterLevel2_004CD5F0 __asm__("D_004CD5F0");
-    extern u8 gWaterLevel2_004CD3B8 __asm__("D_004CD3B8");
-    extern u8 gWaterLevel2_004CD3B9 __asm__("D_004CD3B9");
-    extern u8 gWaterLevel2_004CD3BB __asm__("D_004CD3BB");
-    extern u8 gWaterLevel2_004CD3BC __asm__("D_004CD3BC");
-    extern f32 gWaterLevel2_004CD5BC __asm__("D_004CD5BC");
-    extern f32 gWaterLevel2_004CD5C0 __asm__("D_004CD5C0");
-    extern f32 gWaterLevel2_004CD5C4 __asm__("D_004CD5C4");
-    extern f32 gWaterLevel2_004CD5C8 __asm__("D_004CD5C8");
-    extern f32 gWaterLevel2_004CD5D0 __asm__("D_004CD5D0");
-    extern f32 gWaterLevel2_004CD5D4 __asm__("D_004CD5D4");
-    extern f32 gWaterLevel2_004CD5D8 __asm__("D_004CD5D8");
-    extern u8 gWaterLevel2_002AC920[] __asm__("D_002AC920");
-    extern u8 gWaterLevel2_002ACD68[] __asm__("D_002ACD68");
-    extern u8 gWaterLevel2_002AD570[] __asm__("D_002AD570");
-    extern u8 WaterLevel2Fn_002AC130[] __asm__("func_002AC130");
+    extern f32* D_004CD594;
+    extern WaterNode* D_004CD5B8;
+    extern f32 D_004CD5CC;
+    extern u16 D_004CD5EC;
+    extern u16 D_004CD5EE;
+    extern f32 D_004CD5E8;
+    extern u8 D_004CD5F0;
+    extern u8 D_004CD3B8;
+    extern u8 D_004CD3B9;
+    extern u8 D_004CD3BB;
+    extern u8 D_004CD3BC;
+    extern f32 D_004CD5BC;
+    extern f32 D_004CD5C0;
+    extern f32 D_004CD5C4;
+    extern f32 D_004CD5C8;
+    extern f32 D_004CD5D0;
+    extern f32 D_004CD5D4;
+    extern f32 D_004CD5D8;
+    extern u8 D_002AC920[];
+    extern u8 D_002ACD68[];
+    extern u8 D_002AD570[];
+    extern u8 func_002AC130[];
     extern f32 ScriptParams[] __asm__("D_0050DEF8");
-    extern AlphaList gWaterLevel2_006F4030 __asm__("D_006F4030");
-    extern s32 gWaterLevel2_006F4070 __asm__("D_006F4070");
-    extern u8 gWaterLevel2_006F4078[] __asm__("D_006F4078");
-    extern s32 gWaterLevel2_006F40C8 __asm__("D_006F40C8");
-    extern u8 gWaterLevel2_006F40D0[] __asm__("D_006F40D0");
-    extern s32 gWaterLevel2_006F4110 __asm__("D_006F4110");
-    extern u8 gWaterLevel2_006F4118[] __asm__("D_006F4118");
-    extern s32 gWaterLevel2_006F4158 __asm__("D_006F4158");
-    extern f32 gWaterLevel2_006F415C __asm__("D_006F415C");
-    extern f32 gWaterLevel2_006F4160 __asm__("D_006F4160");
-    extern void (*gWaterLevel2_006F4248[8])(s32);
-    extern volatile s32 gWaterLevel2_006F4268 __asm__("D_006F4268");
-    extern CVector4 gWaterLevel2_006F42D0[] __asm__("D_006F42D0");
-    extern CVector4 gWaterLevel2_006F4350[] __asm__("D_006F4350");
-    extern f32 gWaterLevel2_006F43D0[] __asm__("D_006F43D0");
-    extern s32 gWaterLevel2_007490B0[8] __asm__("D_007490B0");
-    extern f32 gWaterLevel2_007490D0[] __asm__("D_007490D0");
-    extern f32 gWaterLevel2_007490F0[] __asm__("D_007490F0");
-    extern WaterNode gWaterLevel2_007477B0[] __asm__("D_007477B0");
+    extern AlphaList D_006F4030;
+    extern s32 D_006F4070;
+    extern u8 D_006F4078[];
+    extern s32 D_006F40C8;
+    extern u8 D_006F40D0[];
+    extern s32 D_006F4110;
+    extern u8 D_006F4118[];
+    extern s32 D_006F4158;
+    extern f32 D_006F415C;
+    extern f32 D_006F4160;
+    extern void (*D_006F4248[8])(s32);
+    extern volatile s32 D_006F4268;
+    extern CVector4 D_006F42D0[];
+    extern CVector4 D_006F4350[];
+    extern f32 D_006F43D0[];
+    extern s32 D_007490B0[8];
+    extern f32 D_007490D0[];
+    extern f32 D_007490F0[];
+    extern WaterNode D_007477B0[];
     extern f32 CDraw_ms_fAspectRatio __asm__("D_00487488");
-    extern f32 gWaterLevel2_00488EB8 __asm__("D_00488EB8");
-    extern f32 gWaterLevel2_00488EBC __asm__("D_00488EBC");
-    extern f32 gWaterLevel2_00488EC0 __asm__("D_00488EC0");
-    extern f32 gWaterLevel2_00488EC4 __asm__("D_00488EC4");
+    extern f32 D_00488EB8;
+    extern f32 D_00488EBC;
+    extern f32 D_00488EC0;
+    extern f32 D_00488EC4;
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern void* Scene_camera __asm__("D_0051E490");
     extern CColPoint gTempColPoint __asm__("D_004E52B0");
 
     CMatrix* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
-    RwFrame* WaterLevel2Fn_0018f440(void*) __asm__("FUN_0018f440");
-    void WaterLevel2Fn_00120c40(void*, void*, u32) __asm__("FUN_00120c40");
+    RwFrame* FUN_0018f440(void*);
+    void FUN_00120c40(void*, void*, u32);
     f32 CWorld_FindGroundZForCoord(f32, f32) __asm__("FUN_00196778");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void* AllocMemory(s32) __asm__("FUN_002bd148");
-    void* WaterLevel2Fn_001ec3a8(void*, void*, void*, u32, s32) __asm__("FUN_001ec3a8");
+    void* FUN_001ec3a8(void*, void*, void*, u32, s32);
     void* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
-    void* WaterLevel2Fn_0024a430(void) __asm__("FUN_0024a430");
+    void* FUN_0024a430(void);
     void CRunningScript_CollectParameters(CRunningScript*, u32*, s16, void*) __asm__("FUN_00254b90");
     void CRunningScript_StoreParameters(CRunningScript*, u32*, s16) __asm__("FUN_00254f70");
     s32 FindNodeClosestToCoors(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
-    s32 WaterLevel2Fn_00268cf0(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32) __asm__("FUN_00268cf0");
-    s32 WaterLevel2Fn_00269978(f32, f32, CPathFind*, CVector*, s32, u32*, u32*, f32*, s32, s32, s32) __asm__("FUN_00269978");
-    f32 WaterLevel2Fn_0026a0d8(CPathFind*, s32) __asm__("FUN_0026a0d8");
-    void WaterLevel2Fn_0026b200(CVector*, CPathFind*, s32) __asm__("FUN_0026b200");
-    void WaterLevel2Fn_002f4758(s32, s32) __asm__("FUN_002f4758");
-    s32 WaterLevel2Fn_002f46f8(s32, void*, s32, s32) __asm__("FUN_002f46f8");
+    s32 FUN_00268cf0(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32);
+    s32 FUN_00269978(f32, f32, CPathFind*, CVector*, s32, u32*, u32*, f32*, s32, s32, s32);
+    f32 FUN_0026a0d8(CPathFind*, s32);
+    void FUN_0026b200(CVector*, CPathFind*, s32);
+    void FUN_002f4758(s32, s32);
+    s32 FUN_002f46f8(s32, void*, s32, s32);
     s32 CreateSema(void*);
-    void WaterLevel2Fn_002722c8(u32 addr, s32 tag) __asm__("FUN_002722c8");
-    void WaterLevel2Fn_002721f8(void) __asm__("FUN_002721f8");
-    void WaterLevel2Fn_00317900(void) __asm__("FUN_00317900");
-    void WaterLevel2Fn_00447548(void) __asm__("FUN_00447548");
+    void FUN_002722c8(u32 addr, s32 tag);
+    void FUN_002721f8(void);
+    void FUN_00317900(void);
+    void FUN_00447548(void);
     s32 CTheZones_GetLevelFromPosition(void*, const void*) __asm__("FUN_00367880");
-    void WaterLevel2Fn_0026a388(f32, f32, f32, f32, f32, f32, CPathFind*, u32) __asm__("FUN_0026a388");
-    void WaterLevel2Fn_0026a530(f32, f32, f32, f32, f32, f32, CPathFind*, u32) __asm__("FUN_0026a530");
-    void WaterLevel2Fn_0026a6e0(f32, f32, f32, f32, f32, f32, f32, CPathFind*, u8, u8) __asm__("FUN_0026a6e0");
-    void WaterLevel2Fn_0026ac98(f32, f32, f32, f32, f32, f32, CPathFind*) __asm__("FUN_0026ac98");
-    void WaterLevel2Fn_0035d610(CEntity*, s32) __asm__("FUN_0035d610");
+    void FUN_0026a388(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
+    void FUN_0026a530(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
+    void FUN_0026a6e0(f32, f32, f32, f32, f32, f32, f32, CPathFind*, u8, u8);
+    void FUN_0026ac98(f32, f32, f32, f32, f32, f32, CPathFind*);
+    void FUN_0035d610(CEntity*, s32);
     void WaterLevel_PruneEntityReferences(void) __asm__("FUN_0036d698");
     void WaterLevel_InitialiseRenderLists(void) __asm__("FUN_0036d838");
     void* WaterLevel_GetRenderNodeModelInfo(WaterRenderNode*) __asm__("FUN_0036da30");
     void WaterLevel_UpdateNodeCameraDistance(WaterRenderNode*) __asm__("FUN_0036daa8");
     WaterRenderNode* WaterLevel_UpdateNodeLod(WaterRenderNode*) __asm__("FUN_0036db80");
     void WaterLevel_SetNodeAlpha(WaterRenderNode*, s32) __asm__("FUN_0036dbf8");
-    void WaterLevel_SetNodeAlpha(WaterRenderNode*, s32) __asm__("FUN_0036dbf8");
+    void FUN_0036dbf8(WaterRenderNode*, s32);
     WaterRenderNode* WaterLevel_ProcessNodeVisibilityNear(WaterRenderNode*) __asm__("FUN_0036de58");
     WaterRenderNode* WaterLevel_ProcessNodeVisibilityFront(WaterRenderNode*) __asm__("FUN_0036e100");
     WaterRenderNode* WaterLevel_ProcessNodeVisibilitySide(WaterRenderNode*) __asm__("FUN_0036e1f8");
     WaterRenderNode* WaterLevel_ProcessNodeVisibilityFar(WaterRenderNode*) __asm__("FUN_0036e2e8");
     WaterRenderNode* WaterLevel_ProcessNodeAlpha(WaterRenderNode*) __asm__("FUN_0036eb70");
-    void WaterLevel2Fn_0036DC78(WaterRenderNode*) __asm__("func_0036DC78");
-    void WaterLevel2Fn_0036DF88(WaterRenderNode*) __asm__("func_0036DF88");
-    void WaterLevel2Fn_0036E418(WaterRenderNode*) __asm__("func_0036E418");
-    void WaterLevel2Fn_0036E580(WaterRenderNode*) __asm__("func_0036E580");
-    void WaterLevel2Fn_0036E5C8(WaterRenderNode*) __asm__("func_0036E5C8");
-    void WaterLevel2Fn_0036E6C8(WaterRenderNode*) __asm__("func_0036E6C8");
-    void WaterLevel2Fn_0036E7B8(WaterRenderNode*) __asm__("func_0036E7B8");
-    void WaterLevel2Fn_0036E8F0(WaterRenderNode*) __asm__("func_0036E8F0");
-    void WaterLevel2Fn_0036EA40(WaterRenderNode*) __asm__("func_0036EA40");
-    void WaterLevel2Fn_0036EA90(WaterRenderNode*) __asm__("func_0036EA90");
-    void WaterLevel2Fn_0036EAD8(WaterRenderNode*) __asm__("func_0036EAD8");
-    void WaterLevel2Fn_0036EB28(WaterRenderNode*) __asm__("func_0036EB28");
-    s32 WaterLevel_GetAnimNodeAlpha(u8*) __asm__("FUN_0036ed68");
-    f32 NormaliseAngle(f32) __asm__("FUN_00369178");
-    f32 WaterLevel_GetFrameDistanceSqr(void*) __asm__("FUN_0036f0c0");
+    void func_0036DC78(WaterRenderNode*);
+    void func_0036DF88(WaterRenderNode*);
+    void func_0036E418(WaterRenderNode*);
+    void func_0036E580(WaterRenderNode*);
+    void func_0036E5C8(WaterRenderNode*);
+    void func_0036E6C8(WaterRenderNode*);
+    void func_0036E7B8(WaterRenderNode*);
+    void func_0036E8F0(WaterRenderNode*);
+    void func_0036EA40(WaterRenderNode*);
+    void func_0036EA90(WaterRenderNode*);
+    void func_0036EAD8(WaterRenderNode*);
+    void func_0036EB28(WaterRenderNode*);
+    s32 FUN_0036ed68(u8*);
+    f32 FUN_00369178(f32);
+    f32 FUN_0036f0c0(void*);
     f32 WaterLevel_GetNodeViewDistance(CMatrix*, CMatrix*, u32) __asm__("FUN_0036dcc8");
     void WaterLevel_SetRenderCallback(WaterAtomic*, void (*)(void*)) __asm__("FUN_0036ebd8");
     void WaterLevel_SetupCamera(void*) __asm__("FUN_0036ebf8");
@@ -398,8 +398,8 @@ extern "C" {
     void WaterLevel_RenderNodeList(void) __asm__("FUN_0036eed0");
     void WaterLevel_RenderAlphaList(void) __asm__("FUN_0036ef38");
     void WaterLevel_RenderAlphaEntities(AlphaList*) __asm__("FUN_0036efa8");
-    void WaterLevel2Fn_00447670(s32, s16, s16, s16) __asm__("FUN_00447670");
-    void WaterLevel_ClearListCounts(s32, s32) __asm__("FUN_0036f188");
+    void FUN_00447670(s32, s16, s16, s16);
+    void FUN_0036f188(s32, s32);
     void WaterLevel_BuildDisplayTags(WaterDisplayMode*) __asm__("FUN_0036f1e0");
     void WaterLevel_InitDisplayTags(WaterDisplayMode*) __asm__("FUN_0036f598");
     void WaterLevel_InitDmaPacket(WaterDmaPacket*) __asm__("FUN_0036f688");
@@ -443,83 +443,83 @@ extern "C" {
     s32 CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*,
                                       s32, s32, s32, s32, s32, s32)
         __asm__("FUN_00197908");
-    void WaterLevel2Fn_00371780(s32, s32) __asm__("FUN_00371780");
-    void WaterLevel2Fn_0039e160(void*, void*, s32) __asm__("FUN_0039e160");
+    void FUN_00371780(s32, s32);
+    void FUN_0039e160(void*, void*, s32);
     void AtomicDefaultRenderCallBack(void*) __asm__("FUN_0039ec18");
-    WaterRenderNode* WaterLevel2Fn_003a52f8(f32, void*) __asm__("FUN_003a52f8");
-    void WaterLevel2Fn_0036DB70(void*, s32) __asm__("func_0036DB70");
-    void WaterLevel2Fn_0036EDE0(void*, u8*) __asm__("func_0036EDE0");
-    void* WaterLevel2Fn_0036EF28(void*, s32) __asm__("func_0036EF28");
-    f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
-    void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
-    s32 CWorld_ProcessLineOfSight(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
+    WaterRenderNode* FUN_003a52f8(f32, void*);
+    void func_0036DB70(void*, s32);
+    void func_0036EDE0(void*, u8*);
+    void* func_0036EF28(void*, s32);
+    f32 FUN_0018f448(void*);
+    void FUN_0018f3b0(f32, void*);
+    s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
                      s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s32 CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
-    s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
-    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
-    f32 Tan(f32) __asm__("FUN_0044a3c0");
-    f32 CamATan2(f32, f32) __asm__("FUN_0044a648");
-    f32 Pow(f32, f32) __asm__("FUN_0044aa28");
-    void WaterLevel2Fn_0046d4a8(void) __asm__("FUN_0046d4a8");
-    void WaterLevel2Fn_0046d4f8(void) __asm__("FUN_0046d4f8");
-    void WaterLevel2Fn_0047bf98(void*, s32) __asm__("FUN_0047bf98");
-    void WaterLevel2Fn_0047c048(void*, s32) __asm__("FUN_0047c048");
-    void* WaterLevel2Fn_0047c2f0(void*, void*) __asm__("FUN_0047c2f0");
-    void* WaterLevel2Fn_0047c250(void*, void*) __asm__("FUN_0047c250");
-    void WaterLevel2Fn_0047c140(void*) __asm__("FUN_0047c140");
-    void WaterLevel2Fn_0047c1f8(void*) __asm__("FUN_0047c1f8");
-    void WaterLevel2Fn_00324a18(u32) __asm__("FUN_00324a18");
+    s32 FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
+    s32 FUN_002af658(void*);
+    void FUN_00470fa8(void);
+    f32 FUN_0044a3c0(f32);
+    f32 FUN_0044a648(f32, f32);
+    f32 FUN_0044aa28(f32, f32);
+    void FUN_0046d4a8(void);
+    void FUN_0046d4f8(void);
+    void FUN_0047bf98(void*, s32);
+    void FUN_0047c048(void*, s32);
+    void* FUN_0047c2f0(void*, void*);
+    void* FUN_0047c250(void*, void*);
+    void FUN_0047c140(void*);
+    void FUN_0047c1f8(void*);
+    void FUN_00324a18(u32);
 
-    extern s16 gWaterLevel2_006F43E0 __asm__("D_006F43E0");
-    extern s32 gWaterLevel2_006F43E4 __asm__("D_006F43E4");
-    extern s32 gWaterLevel2_006F43E8 __asm__("D_006F43E8");
-    extern s32 gWaterLevel2_00488F8C __asm__("D_00488F8C");
-    extern s32 gWaterLevel2_00488F70 __asm__("D_00488F70");
-    extern s32 gWaterLevel2_00488F84 __asm__("D_00488F84");
-    extern f32 gWaterLevel2_00488F88 __asm__("D_00488F88");
-    extern s32 gWaterLevel2_00488EB4 __asm__("D_00488EB4");
+    extern s16 D_006F43E0;
+    extern s32 D_006F43E4;
+    extern s32 D_006F43E8;
+    extern s32 D_00488F8C;
+    extern s32 D_00488F70;
+    extern s32 D_00488F84;
+    extern f32 D_00488F88;
+    extern s32 D_00488EB4;
     extern s32 CGame_currArea __asm__("D_00489F7C");
-    extern s32 gWaterLevel2_0048A658 __asm__("D_0048A658");
+    extern s32 D_0048A658;
     extern s32 m_UserPause __asm__("D_004CD2AC");
     extern s32 m_CodePause __asm__("D_004CD11C");
     extern u8 PlayerInFocus __asm__("D_004CD128");
-    extern f32 gWaterLevel2_004B9288[] __asm__("D_004B9288");
-    extern f32 gWaterLevel2_004B92A0[] __asm__("D_004B92A0");
-    extern f32 gWaterLevel2_004B92B8[] __asm__("D_004B92B8");
+    extern f32 D_004B9288[];
+    extern f32 D_004B92A0[];
+    extern f32 D_004B92B8[];
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
     extern u8 DMAudio[] __asm__("D_00520D60");
 
     s32 CWorld_GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
-    s32 WaterLevel2Fn_0025d5c8(const CVectorPad* pos) __asm__("FUN_0025d5c8");
-    u32 WaterLevel2Fn_0025d6b8(void) __asm__("FUN_0025d6b8");
-    s32 WaterLevel2Fn_00286220(CPad* pad) __asm__("FUN_00286220");
-    s32 WaterLevel2Fn_00286290(CPad* pad) __asm__("FUN_00286290");
-    s32 WaterLevel2Fn_002862d8(CPad* pad) __asm__("FUN_002862d8");
-    s32 WaterLevel2Fn_002864a8(CPad* pad) __asm__("FUN_002864a8");
-    s32 WaterLevel2Fn_00292b00(CCam* cam) __asm__("FUN_00292b00");
-    s32 WaterLevel2Fn_00292cf0(CCam* cam) __asm__("FUN_00292cf0");
+    s32 FUN_0025d5c8(const CVectorPad* pos);
+    u32 FUN_0025d6b8(void);
+    s32 FUN_00286220(CPad* pad);
+    s32 FUN_00286290(CPad* pad);
+    s32 FUN_002862d8(CPad* pad);
+    s32 FUN_002864a8(CPad* pad);
+    s32 FUN_00292b00(CCam* cam);
+    s32 FUN_00292cf0(CCam* cam);
     void PlayFrontEndSound(void* audio, s32 sound, s32 arg3) __asm__("FUN_002fa808");
     s32 GetVehicleAppearance(CEntity* veh) __asm__("FUN_003e6938");
-    u8 WaterLevel2Fn_001f1698(CPed* ped) __asm__("FUN_001f1698");
-    s32 WaterLevel2Fn_0040d3e0(void) __asm__("FUN_0040d3e0");
-    s32 WaterLevel2Fn_0040d3f0(void) __asm__("FUN_0040d3f0");
-    CCullZone* WaterLevel2Fn_0040d130(void) __asm__("FUN_0040d130");
-    s32 WaterLevel2Fn_0040d408(void) __asm__("FUN_0040d408");
+    u8 FUN_001f1698(CPed* ped);
+    s32 FUN_0040d3e0(void);
+    s32 FUN_0040d3f0(void);
+    CCullZone* FUN_0040d130(void);
+    s32 FUN_0040d408(void);
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
-    void WaterLevel2Fn_00376c90(void) __asm__("FUN_00376c90");
-    s32 WaterLevel2Fn_00377560(CCamera* cam, s32 inMode, s32* outMode) __asm__("FUN_00377560");
-    void WaterLevel2Fn_0037b938(CCamera* cam) __asm__("FUN_0037b938");
-    void WaterLevel2Fn_0037bab8(CCamera* cam) __asm__("FUN_0037bab8");
-    void WaterLevel2Fn_0037bc38(CCamera* cam) __asm__("FUN_0037bc38");
-    void WaterLevel2Fn_0037bdc0(CCamera* cam) __asm__("FUN_0037bdc0");
+    void FUN_00376c90(void);
+    s32 FUN_00377560(CCamera* cam, s32 inMode, s32* outMode);
+    void FUN_0037b938(CCamera* cam);
+    void FUN_0037bab8(CCamera* cam);
+    void FUN_0037bc38(CCamera* cam);
+    void FUN_0037bdc0(CCamera* cam);
     void CCamera_Restore(CCamera* cam) __asm__("FUN_0037bf30");
-    void WaterLevel2Fn_0037c0e8(CCamera* cam) __asm__("FUN_0037c0e8");
-    void WaterLevel2Fn_0037c2c8(CCamera* cam) __asm__("FUN_0037c2c8");
-    void WaterLevel2Fn_0037c3a8(CCamera* cam, const CVectorPad* v1, const CVectorPad* v2) __asm__("FUN_0037c3a8");
-    void WaterLevel2Fn_0037c800(CCamera* cam) __asm__("FUN_0037c800");
-    void WaterLevel2Fn_0037c9c8(CCamera* cam, s16 mode) __asm__("FUN_0037c9c8");
+    void FUN_0037c0e8(CCamera* cam);
+    void FUN_0037c2c8(CCamera* cam);
+    void FUN_0037c3a8(CCamera* cam, const CVectorPad* v1, const CVectorPad* v2);
+    void FUN_0037c800(CCamera* cam);
+    void FUN_0037c9c8(CCamera* cam, s16 mode);
 }
 
 enum eAdhesiveGroup {
@@ -555,46 +555,13 @@ extern "C" f32 CSurfaceTable_GetAdhesiveLimit(const CColPoint* colPoint) __asm__
 extern "C" f32 CSurfaceTable_GetAdhesiveLimit(const CColPoint* colPoint) {
     s32 groupA = FUN_0036c558(colPoint->m_nSurfaceTypeA);
     s32 groupB = FUN_0036c558(colPoint->m_nSurfaceTypeB);
-    return gWaterLevel2_004CD594[groupB * 6 + groupA];
+    return D_004CD594[groupB * 6 + groupA];
 }
 #else
-extern "C" {
-    f32 CSurfaceTable_GetAdhesiveLimit(u8* param_1) __asm__("FUN_0036c4f8");
-    void CReferences_Init(void) __asm__("FUN_0036d428");
-    void CEntity_PruneReferences(CEntity* param_1) __asm__("FUN_0036d5e8");
-    void WaterLevel2Fn_0036d640(void) __asm__("FUN_0036d640");
-    void WaterLevel_SetRenderNodeModelInfo(u8* param_1, void* param_2) __asm__("FUN_0036d9d0");
-    void WaterLevel_SetRenderNodeFlags(u8* self, u32 flags) __asm__("FUN_0036da78");
-    void WaterLevel_ClearRenderNodeFlags(u8* self, u32 flags) __asm__("FUN_0036da88");
-    s16 WaterLevel_GetRenderNodeFlags(u8* self) __asm__("FUN_0036daa0");
-    s32 WaterLevel_GetFrameUserData(u8* rwObj) __asm__("FUN_0036ed38");
-    void WaterLevel_SetAnimNodeAlpha(u8* rwObj, s32 alpha) __asm__("FUN_0036ed60");
-    s32 WaterLevel_GetAnimNodeAlpha(u8* rwObj) __asm__("FUN_0036ed68");
-    void WaterLevel_ClearNodeRenderList(void) __asm__("FUN_0036ed70");
-    void WaterLevel_ClearAlphaNodeRenderList(void) __asm__("FUN_0036ed90");
-    void WaterLevel_ClearEntityRenderLists(void) __asm__("FUN_0036edb0");
-    void WaterLevel2Fn_0036f0a0(void) __asm__("FUN_0036f0a0");
-    f32 WaterLevel_GetFrameDistanceSqr(void* param_1) __asm__("FUN_0036f0c0");
-    f32 WaterLevel_GetPointDistanceSqr(CVector* param_1) __asm__("FUN_0036f130");
-    void WaterLevel_ClearListCounts(s32 param_1, s32 param_2) __asm__("FUN_0036f188");
-    void WaterLevel_ResetListCounts(void) __asm__("FUN_0036f1c0");
-    void WaterLevel_SetDisplayModeState(u32 param) __asm__("FUN_00370af0");
-    s16 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
-    s16 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
-    s16 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
-    s16 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
-    s16 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
-    void WaterLevel_SetDisplayParams(s16 param_1, s16 param_2) __asm__("FUN_00370c38");
-    void SetWaterColorAndLevel(f32 param_1, f32* param_2) __asm__("FUN_00371730");
-    void FlushVuPipeline(void) __asm__("FUN_003717e8");
-    void NormaliseAnglePtr(f32* param_1) __asm__("FUN_00371a68");
-    bool IsSpecialZoomVehicleModel(u32 param) __asm__("FUN_00372440");
-}
-
-extern "C" f32 CSurfaceTable_GetAdhesiveLimit(u8* param_1) {
+extern "C" f32 FUN_0036c4f8(u8* param_1) {
     s32 a = FUN_0036c558(param_1[0x30]);
     s32 b = FUN_0036c558(param_1[0x32]);
-    return gWaterLevel2_004CD594[b * 6 + a];
+    return D_004CD594[b * 6 + a];
 }
 #endif
 
@@ -739,7 +706,7 @@ s32 CommandSwitchRoadsOn(CRunningScript* script) {
         maxZ = tmp;
     }
 
-    WaterLevel2Fn_0026a388(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 0);
+    FUN_0026a388(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 0);
     return 0;
 }
 
@@ -771,7 +738,7 @@ s32 CommandSwitchRoadsOff(CRunningScript* script) {
         maxZ = tmp;
     }
 
-    WaterLevel2Fn_0026a388(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 1);
+    FUN_0026a388(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 1);
     return 0;
 }
 
@@ -803,7 +770,7 @@ s32 CommandSwitchPedRoadsOn(CRunningScript* script) {
         maxZ = tmp;
     }
 
-    WaterLevel2Fn_0026a530(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 0);
+    FUN_0026a530(minX, maxX, minY, maxY, minZ, maxZ, gThePaths, 0);
     return 0;
 }
 
@@ -835,7 +802,7 @@ s32 CommandSwitchPedRoadsOff(CRunningScript* script) {
         z2 = tmp;
     }
 
-    WaterLevel2Fn_0026a530(x1, x2, y1, y2, z1, z2, gThePaths, 1);
+    FUN_0026a530(x1, x2, y1, y2, z1, z2, gThePaths, 1);
     return 0;
 }
 #else
@@ -895,7 +862,7 @@ s32 CommandGetClosestCarNode(CRunningScript* script) {
     pos.z = z;
 
     s32 result = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 0, 1, 1, 0, 0, 0);
-    WaterLevel2Fn_0026b200(&pos, gThePaths, result);
+    FUN_0026b200(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
     ScriptParams[1] = pos.y;
@@ -909,9 +876,9 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036caf0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 WaterLevel2Fn_0036cc28(CRunningScript* script) {
+extern "C" s32 FUN_0036cc28(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 7, (s32*)ScriptParams);
-    WaterLevel2Fn_0026a6e0(
+    FUN_0026a6e0(
         ScriptParams[0], ScriptParams[1], ScriptParams[2],
         ScriptParams[3], ScriptParams[4], ScriptParams[5],
         ScriptParams[6], gThePaths, 0, 0);
@@ -939,12 +906,12 @@ s32 CommandGetClosestCarNodeWithHeading(CRunningScript* script) {
     pos.z = z;
 
     s32 result = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 0, 1, 1, 0, 0, 0);
-    WaterLevel2Fn_0026b200(&pos, gThePaths, result);
+    FUN_0026b200(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
     ScriptParams[1] = pos.y;
     ScriptParams[2] = pos.z;
-    ScriptParams[3] = WaterLevel2Fn_0026a0d8(gThePaths, result);
+    ScriptParams[3] = FUN_0026a0d8(gThePaths, result);
     CRunningScript_StoreParameters(script, &script->m_nIp, 4);
     return 0;
 }
@@ -981,7 +948,7 @@ s32 CommandMarkRoadsBetweenLevels(CRunningScript* script) {
         z2 = tmp;
     }
 
-    WaterLevel2Fn_0026ac98(x1, x2, y1, y2, z1, z2, gThePaths);
+    FUN_0026ac98(x1, x2, y1, y2, z1, z2, gThePaths);
     return 0;
 }
 #else
@@ -1001,7 +968,7 @@ s32 CommandGetClosestStraightRoad(CRunningScript* script) {
     u32 node1;
     u32 node2;
     f32 angle;
-    WaterLevel2Fn_00269978(
+    FUN_00269978(
         ScriptParams[3], ScriptParams[4], gThePaths, &pos,
         0, &node1, &node2, &angle, 1, 1, 0);
 
@@ -1014,13 +981,13 @@ s32 CommandGetClosestStraightRoad(CRunningScript* script) {
         ScriptParams[5] = 0.0f;
         ScriptParams[6] = 0.0f;
     } else {
-        WaterLevel2Fn_0026b200(&pos, gThePaths, node1);
+        FUN_0026b200(&pos, gThePaths, node1);
         ScriptParams[0] = pos.x;
         ScriptParams[1] = pos.y;
         ScriptParams[2] = pos.z;
 
         CVector pos2;
-        WaterLevel2Fn_0026b200(&pos2, gThePaths, node2);
+        FUN_0026b200(&pos2, gThePaths, node2);
         ScriptParams[3] = pos2.x;
         ScriptParams[4] = pos2.y;
         ScriptParams[5] = pos2.z;
@@ -1051,8 +1018,8 @@ s32 CommandGetNthClosestCarNode(CRunningScript* script) {
     pos.z = z;
 
     s32 skipCount = reinterpret_cast<s32*>(ScriptParams)[3] - 1;
-    s32 result = WaterLevel2Fn_00268cf0(999999.9f, gThePaths, &pos, 0, 1, 1, skipCount, 0);
-    WaterLevel2Fn_0026b200(&pos, gThePaths, result);
+    s32 result = FUN_00268cf0(999999.9f, gThePaths, &pos, 0, 1, 1, skipCount, 0);
+    FUN_0026b200(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
     ScriptParams[1] = pos.y;
@@ -1082,7 +1049,7 @@ s32 CommandGetNthClosestCharNode(CRunningScript* script) {
     pos.z = z;
 
     s32 skipCount = reinterpret_cast<s32*>(ScriptParams)[3] - 1;
-    s32 nodeIdx = WaterLevel2Fn_00268cf0(999999.9f, gThePaths, &pos, 1, 1, 1, skipCount, 0);
+    s32 nodeIdx = FUN_00268cf0(999999.9f, gThePaths, &pos, 1, 1, 1, skipCount, 0);
     CPathNode* node = &gThePaths->m_pathNodes[nodeIdx];
     pos.x = node->GetX();
     pos.y = node->GetY();
@@ -1116,7 +1083,7 @@ s32 CommandGetClosestWaterNode(CRunningScript* script) {
     pos.z = z;
 
     s32 result = FindNodeClosestToCoors(800.0f, gThePaths, &pos, 0, 1, 1, 0, 1, 0);
-    WaterLevel2Fn_0026b200(&pos, gThePaths, result);
+    FUN_0026b200(&pos, gThePaths, result);
 
     ScriptParams[0] = pos.x;
     ScriptParams[1] = pos.y;
@@ -1131,21 +1098,21 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d2f0);
 #ifdef NON_MATCHING
 extern "C" void CReferences_Init(void) __asm__("FUN_0036d428");
 extern "C" void CReferences_Init(void) {
-    gWaterLevel2_004CD5B8 = gWaterLevel2_007477B0;
+    D_004CD5B8 = D_007477B0;
     for (s16 i = 0; i < 800; i++) {
-        gWaterLevel2_007477B0[i].next = &gWaterLevel2_007477B0[i + 1];
-        gWaterLevel2_007477B0[i].ref = NULL;
+        D_007477B0[i].next = &D_007477B0[i + 1];
+        D_007477B0[i].ref = NULL;
     }
-    gWaterLevel2_007477B0[799].next = NULL;
+    D_007477B0[799].next = NULL;
 }
 #else
-extern "C" void CReferences_Init(void) {
-    gWaterLevel2_004CD5B8 = gWaterLevel2_007477B0;
+extern "C" void FUN_0036d428(void) {
+    D_004CD5B8 = D_007477B0;
     for (s16 i = 0; i < 800; i++) {
-        gWaterLevel2_007477B0[i].next = &gWaterLevel2_007477B0[i + 1];
-        gWaterLevel2_007477B0[i].ref = NULL;
+        D_007477B0[i].next = &D_007477B0[i + 1];
+        D_007477B0[i].ref = NULL;
     }
-    gWaterLevel2_007477B0[799].next = NULL;
+    D_007477B0[799].next = NULL;
 }
 #endif
 
@@ -1162,9 +1129,9 @@ void CEntity::RegisterReference(CEntity** ref) {
         }
         node = node->next;
     }
-    WaterNode* freeNode = gWaterLevel2_004CD5B8;
+    WaterNode* freeNode = D_004CD5B8;
     if (freeNode != NULL) {
-        gWaterLevel2_004CD5B8 = freeNode->next;
+        D_004CD5B8 = freeNode->next;
         freeNode->next = static_cast<WaterNode*>(m_pEntry);
         m_pEntry = freeNode;
         freeNode->ref = ref;
@@ -1183,8 +1150,8 @@ void CEntity::CleanUpOldReference(CEntity** ref) {
                 } else {
                     prev->next = node->next;
                 }
-                node->next = gWaterLevel2_004CD5B8;
-                gWaterLevel2_004CD5B8 = node;
+                node->next = D_004CD5B8;
+                D_004CD5B8 = node;
                 return;
             }
             prev = node;
@@ -1214,8 +1181,8 @@ void CEntity::ResolveReferences() {
         while (node->next != NULL) {
             node = node->next;
         }
-        node->next = gWaterLevel2_004CD5B8;
-        gWaterLevel2_004CD5B8 = static_cast<WaterNode*>(m_pEntry);
+        node->next = D_004CD5B8;
+        D_004CD5B8 = static_cast<WaterNode*>(m_pEntry);
         m_pEntry = NULL;
     }
 }
@@ -1237,8 +1204,8 @@ extern "C" void CEntity_PruneReferences(CEntity* entity) {
         if (*refPtr != entity) {
             WaterNode* next = node->next;
             *prev = next;
-            node->next = gWaterLevel2_004CD5B8;
-            gWaterLevel2_004CD5B8 = node;
+            node->next = D_004CD5B8;
+            D_004CD5B8 = node;
             node = next;
         } else {
             prev = &node->next;
@@ -1247,7 +1214,7 @@ extern "C" void CEntity_PruneReferences(CEntity* entity) {
     }
 }
 #else
-extern "C" void CEntity_PruneReferences(CEntity* param_1) {
+extern "C" void FUN_0036d5e8(CEntity* param_1) {
     WaterNode* node = (WaterNode*)param_1->m_pEntry;
     WaterNode** prev = (WaterNode**)&param_1->m_pEntry;
     while (node != NULL) {
@@ -1255,8 +1222,8 @@ extern "C" void CEntity_PruneReferences(CEntity* param_1) {
         if (*ptr != param_1) {
             WaterNode* next = node->next;
             *prev = next;
-            node->next = gWaterLevel2_004CD5B8;
-            gWaterLevel2_004CD5B8 = node;
+            node->next = D_004CD5B8;
+            D_004CD5B8 = node;
             node = next;
         } else {
             prev = &node->next;
@@ -1266,12 +1233,12 @@ extern "C" void CEntity_PruneReferences(CEntity* param_1) {
 }
 #endif
 
-extern "C" void WaterLevel2Fn_0036d640(void) {
+extern "C" void FUN_0036d640(void) {
     if (FindPlayerVehicle() != NULL) {
         static_cast<CEntity*>(FindPlayerVehicle())->ResolveReferences();
     }
-    if (WaterLevel2Fn_0024a430() != NULL) {
-        static_cast<CEntity*>(WaterLevel2Fn_0024a430())->ResolveReferences();
+    if (FUN_0024a430() != NULL) {
+        static_cast<CEntity*>(FUN_0024a430())->ResolveReferences();
     }
 }
 
@@ -1311,44 +1278,44 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d698);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void WaterLevel_InitialiseRenderLists(void) {
-    WaterLevel2Fn_0047bf98(&gWaterLevel2_006F4030, 0x14);
-    gWaterLevel2_006F4030.maxDist = 100000000.0f;
-    gWaterLevel2_006F4030.count = 0;
+    FUN_0047bf98(&D_006F4030, 0x14);
+    D_006F4030.maxDist = 100000000.0f;
+    D_006F4030.count = 0;
 
-    WaterAlphaListPool* alphaPool = reinterpret_cast<WaterAlphaListPool*>(gWaterLevel2_006F4078);
-    WaterLevel2Fn_0047c048(alphaPool, 0x10);
+    WaterAlphaListPool* alphaPool = reinterpret_cast<WaterAlphaListPool*>(D_006F4078);
+    FUN_0047c048(alphaPool, 0x10);
     alphaPool->maxDist = 100000000.0f;
     alphaPool->count = 0;
 
-    AlphaList* entityList = reinterpret_cast<AlphaList*>(gWaterLevel2_006F40D0);
-    WaterLevel2Fn_0047bf98(entityList, 200);
+    AlphaList* entityList = reinterpret_cast<AlphaList*>(D_006F40D0);
+    FUN_0047bf98(entityList, 200);
     entityList->maxDist = 100000000.0f;
     entityList->count = 0;
 
-    AlphaList* flaggedEntityList = reinterpret_cast<AlphaList*>(gWaterLevel2_006F4118);
-    WaterLevel2Fn_0047bf98(flaggedEntityList, 0x1E);
+    AlphaList* flaggedEntityList = reinterpret_cast<AlphaList*>(D_006F4118);
+    FUN_0047bf98(flaggedEntityList, 0x1E);
     flaggedEntityList->maxDist = 100000000.0f;
     flaggedEntityList->count = 0;
 
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(AtomicDefaultRenderCallBack));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036DC78));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityNear));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036DF88));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFar));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036E418));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel_UpdateNodeLod));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFront));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilitySide));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036E580));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036E5C8));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036E6C8));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036E7B8));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036E8F0));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036EA90));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036EA40));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036EB28));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel2Fn_0036EAD8));
-    WaterLevel2Fn_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeAlpha));
+    FUN_00324a18(reinterpret_cast<u32>(AtomicDefaultRenderCallBack));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036DC78));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityNear));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036DF88));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFar));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036E418));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_UpdateNodeLod));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFront));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilitySide));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036E580));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036E5C8));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036E6C8));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036E7B8));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036E8F0));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036EA90));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036EA40));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036EB28));
+    FUN_00324a18(reinterpret_cast<u32>(func_0036EAD8));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeAlpha));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d838);
@@ -1369,7 +1336,7 @@ void WaterLevel_SetRenderNodeModelInfo(WaterRenderNode* node, void* modelInfo) {
     node->modelIndex = -1;
 }
 #else
-extern "C" void WaterLevel_SetRenderNodeModelInfo(u8* param_1, void* param_2) {
+extern "C" void FUN_0036d9d0(u8* param_1, void* param_2) {
     if (param_2 != NULL) {
         for (s32 i = 0; i < 9000; i++) {
             void* mi = (i < ms_numModelInfos) ? ms_modelInfoPtrs[i] : NULL;
@@ -1402,7 +1369,7 @@ void WaterLevel_SetRenderNodeFlags(WaterRenderNode* node, u32 flags) {
     node->flags |= flags;
 }
 #else
-extern "C" void WaterLevel_SetRenderNodeFlags(u8* self, u32 flags) {
+extern "C" void FUN_0036da78(u8* self, u32 flags) {
     *(u16*)(self + 0x2A) |= flags;
 }
 #endif
@@ -1413,7 +1380,7 @@ void WaterLevel_ClearRenderNodeFlags(WaterRenderNode* node, u32 flags) {
     node->flags &= ~flags;
 }
 #else
-extern "C" void WaterLevel_ClearRenderNodeFlags(u8* self, u32 flags) {
+extern "C" void FUN_0036da88(u8* self, u32 flags) {
     *(u16*)(self + 0x2A) &= ~flags;
 }
 #endif
@@ -1424,7 +1391,7 @@ s16 WaterLevel_GetRenderNodeFlags(WaterRenderNode* node) {
     return (s16)node->flags;
 }
 #else
-extern "C" s16 WaterLevel_GetRenderNodeFlags(u8* self) {
+extern "C" s16 FUN_0036daa0(u8* self) {
     return *(s16*)(self + 0x2A);
 }
 #endif
@@ -1434,10 +1401,10 @@ extern "C" s16 WaterLevel_GetRenderNodeFlags(u8* self) {
 void WaterLevel_UpdateNodeCameraDistance(WaterRenderNode* node) {
     if (node->type == 2) {
         RwFrame* frame = node->rwFrame;
-        gWaterLevel2_006F415C = WaterLevel_GetFrameDistanceSqr(frame);
-        f32 dx = gWaterLevel2_00488E0C[0] - frame->modelling.pos.x;
-        f32 dy = gWaterLevel2_00488E0C[1] - frame->modelling.pos.y;
-        f32 dz = gWaterLevel2_00488E0C[2] - frame->modelling.pos.z;
+        D_006F415C = FUN_0036f0c0(frame);
+        f32 dx = D_00488E0C[0] - frame->modelling.pos.x;
+        f32 dy = D_00488E0C[1] - frame->modelling.pos.y;
+        f32 dz = D_00488E0C[2] - frame->modelling.pos.z;
         f32 horizontal = CVectorSqrt(dx * dx + dy * dy);
         f32 angle;
         if (dz != 0.0f || horizontal != 0.0f) {
@@ -1445,7 +1412,7 @@ void WaterLevel_UpdateNodeCameraDistance(WaterRenderNode* node) {
         } else {
             angle = 0.0f;
         }
-        gWaterLevel2_006F4160 = angle;
+        D_006F4160 = angle;
     }
 }
 #else
@@ -1458,11 +1425,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036DB70);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 WaterRenderNode* WaterLevel_UpdateNodeLod(WaterRenderNode* node) {
     void* modelInfo = WaterLevel_GetRenderNodeModelInfo(node);
-    WaterRenderNode* lod = WaterLevel2Fn_003a52f8(CVectorSqrt(gWaterLevel2_006F415C), modelInfo);
+    WaterRenderNode* lod = FUN_003a52f8(CVectorSqrt(D_006F415C), modelInfo);
     if (lod != NULL) {
         WaterRenderGroup* frame = lod->frame;
         if (frame != node->frame) {
-            WaterLevel2Fn_0039e160(node, frame, 4);
+            FUN_0039e160(node, frame, 4);
         }
         AtomicDefaultRenderCallBack(node);
     }
@@ -1480,9 +1447,9 @@ void WaterLevel_SetNodeAlpha(WaterRenderNode* node, s32 alpha) {
     WaterRenderGroup* group = node->frame;
     u8 savedFlags = group->flags;
     group->flags = savedFlags | 0x40;
-    WaterLevel2Fn_00120c40(group, (void*)WaterLevel2Fn_0036DB70, alpha);
+    FUN_00120c40(group, (void*)func_0036DB70, alpha);
     AtomicDefaultRenderCallBack(node);
-    WaterLevel2Fn_00120c40(group, (void*)WaterLevel2Fn_0036DB70, 0xFF);
+    FUN_00120c40(group, (void*)func_0036DB70, 0xFF);
     group->flags = savedFlags;
 }
 #else
@@ -1494,9 +1461,9 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036DC78);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 f32 WaterLevel_GetNodeViewDistance(CMatrix* mat1, CMatrix* mat2, u32 flags) {
-    f32 dx = mat1->pos.x - gWaterLevel2_00488E0C[0];
-    f32 dy = mat1->pos.y - gWaterLevel2_00488E0C[1];
-    f32 dz = mat1->pos.z - gWaterLevel2_00488E0C[2];
+    f32 dx = mat1->pos.x - D_00488E0C[0];
+    f32 dy = mat1->pos.y - D_00488E0C[1];
+    f32 dz = mat1->pos.z - D_00488E0C[2];
 
     f32 dist;
     if ((flags & 0x30) != 0) {
@@ -1537,10 +1504,10 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036dcc8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 WaterRenderNode* WaterLevel_ProcessNodeVisibilityNear(WaterRenderNode* node) {
-    if (gWaterLevel2_006F415C < gWaterLevel2_004CD5BC) {
+    if (D_006F415C < D_004CD5BC) {
         RwFrame* animFrame = node->anim->frame;
         s32 flags = WaterLevel_GetRenderNodeFlags(node);
-        if (gWaterLevel2_004CD5C0 < gWaterLevel2_006F415C && (flags & 0x800) == 0 && gWaterLevel2_006F4160 < 0.2f) {
+        if (D_004CD5C0 < D_006F415C && (flags & 0x800) == 0 && D_006F4160 < 0.2f) {
             CMatrix* mat = RwFrameGetLTM(node->rwFrame);
             CMatrix* animMat = RwFrameGetLTM(animFrame);
             f32 dist = WaterLevel_GetNodeViewDistance(mat, animMat, (u32)flags);
@@ -1548,7 +1515,7 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilityNear(WaterRenderNode* node) {
                 if ((flags & 0x100) != 0) {
                     return node;
                 }
-                if (gWaterLevel2_006F415C * 0.1f < dist * dist) {
+                if (D_006F415C * 0.1f < dist * dist) {
                     return node;
                 }
             }
@@ -1566,14 +1533,14 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036DF88);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 WaterRenderNode* WaterLevel_ProcessNodeVisibilityFront(WaterRenderNode* node) {
-    if (gWaterLevel2_006F415C < gWaterLevel2_004CD5C4) {
+    if (D_006F415C < D_004CD5C4) {
         RwFrame* animFrame = node->anim->frame;
         CMatrix* mat = RwFrameGetLTM(node->rwFrame);
         CMatrix* animMat = RwFrameGetLTM(animFrame);
-        f32 dist = gWaterLevel2_006F415C +
-            (mat->pos.x - gWaterLevel2_00488E0C[0]) * animMat->at.x +
-            (mat->pos.y - gWaterLevel2_00488E0C[1]) * animMat->at.y +
-            (mat->pos.z - gWaterLevel2_00488E0C[2]) * animMat->at.z;
+        f32 dist = D_006F415C +
+            (mat->pos.x - D_00488E0C[0]) * animMat->at.x +
+            (mat->pos.y - D_00488E0C[1]) * animMat->at.y +
+            (mat->pos.z - D_00488E0C[2]) * animMat->at.z;
         if (WaterLevel_IsNodeInRenderList(dist, node, 1) == 0) {
             AtomicDefaultRenderCallBack(node);
         }
@@ -1587,14 +1554,14 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036e100);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 WaterRenderNode* WaterLevel_ProcessNodeVisibilitySide(WaterRenderNode* node) {
-    if (gWaterLevel2_006F415C < gWaterLevel2_004CD5BC) {
+    if (D_006F415C < D_004CD5BC) {
         RwFrame* animFrame = node->anim->frame;
         CMatrix* mat = RwFrameGetLTM(node->rwFrame);
         CMatrix* animMat = RwFrameGetLTM(animFrame);
-        f32 dist = gWaterLevel2_006F415C -
-            ((mat->pos.x - gWaterLevel2_00488E0C[0]) * animMat->right.x +
-             (mat->pos.y - gWaterLevel2_00488E0C[1]) * animMat->right.y +
-             (mat->pos.z - gWaterLevel2_00488E0C[2]) * animMat->right.z);
+        f32 dist = D_006F415C -
+            ((mat->pos.x - D_00488E0C[0]) * animMat->right.x +
+             (mat->pos.y - D_00488E0C[1]) * animMat->right.y +
+             (mat->pos.z - D_00488E0C[2]) * animMat->right.z);
         if (WaterLevel_IsNodeInRenderList(dist, node, 1) == 0) {
             AtomicDefaultRenderCallBack(node);
         }
@@ -1608,10 +1575,10 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036e1f8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 WaterRenderNode* WaterLevel_ProcessNodeVisibilityFar(WaterRenderNode* node) {
-    if (gWaterLevel2_006F415C < gWaterLevel2_004CD5C4) {
+    if (D_006F415C < D_004CD5C4) {
         RwFrame* animFrame = node->anim->frame;
         s32 flags = WaterLevel_GetRenderNodeFlags(node);
-        if (gWaterLevel2_004CD5C0 < gWaterLevel2_006F415C && (flags & 0x800) == 0 && gWaterLevel2_006F4160 < 0.2f) {
+        if (D_004CD5C0 < D_006F415C && (flags & 0x800) == 0 && D_006F4160 < 0.2f) {
             CMatrix* mat = RwFrameGetLTM(node->rwFrame);
             CMatrix* animMat = RwFrameGetLTM(animFrame);
             f32 dist = WaterLevel_GetNodeViewDistance(mat, animMat, (u32)flags);
@@ -1619,7 +1586,7 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilityFar(WaterRenderNode* node) {
                 if ((flags & 0x100) != 0) {
                     return node;
                 }
-                if (gWaterLevel2_006F415C * 0.1f < dist * dist) {
+                if (D_006F415C * 0.1f < dist * dist) {
                     return node;
                 }
             }
@@ -1656,9 +1623,9 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036EB28);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 WaterRenderNode* WaterLevel_ProcessNodeAlpha(WaterRenderNode* node) {
     WaterAnimNode* anim = node->anim;
-    f32 dist = WaterLevel_GetFrameDistanceSqr(anim->frame);
-    if (dist < gWaterLevel2_004CD5CC) {
-        s32 alpha = WaterLevel_GetAnimNodeAlpha(reinterpret_cast<u8*>(anim));
+    f32 dist = FUN_0036f0c0(anim->frame);
+    if (dist < D_004CD5CC) {
+        s32 alpha = FUN_0036ed68(reinterpret_cast<u8*>(anim));
         WaterLevel_SetNodeAlpha(node, alpha);
     }
     return node;
@@ -1682,26 +1649,26 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebd8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void WaterLevel_SetupCamera(void* camera) {
-    gWaterLevel2_00488E08 = camera;
-    RwFrame* cameraFrame = WaterLevel2Fn_0018f440(camera);
-    gWaterLevel2_00488E0C = &cameraFrame->modelling.pos.x;
+    D_00488E08 = camera;
+    RwFrame* cameraFrame = FUN_0018f440(camera);
+    D_00488E0C = &cameraFrame->modelling.pos.x;
 
     f32 lod = TheCamera.LODDistMultiplier;
     s16 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
     if (camMode == CCam::MODE_TOPDOWN || camMode == CCam::MODE_TOP_DOWN_PED) {
-        gWaterLevel2_004CD5C0 = 1000000.0f;
+        D_004CD5C0 = 1000000.0f;
     } else {
-        gWaterLevel2_004CD5C0 = lod * lod * 400.0f;
+        D_004CD5C0 = lod * lod * 400.0f;
     }
 
     f32 gen = TheCamera.GenerationDistMultiplier;
-    gWaterLevel2_004CD5D8 = lod * lod * 4900.0f;
-    gWaterLevel2_004CD5BC = gen * gen * 4900.0f;
-    gWaterLevel2_004CD5C4 = gen * gen * 22500.0f;
-    gWaterLevel2_004CD5D0 = gen * gen * 8100.0f;
-    gWaterLevel2_004CD5D4 = gen * gen * 10000.0f;
-    gWaterLevel2_004CD5C8 = gen * gen * 3600.0f;
-    gWaterLevel2_004CD5CC = gWaterLevel2_004CD5D8;
+    D_004CD5D8 = lod * lod * 4900.0f;
+    D_004CD5BC = gen * gen * 4900.0f;
+    D_004CD5C4 = gen * gen * 22500.0f;
+    D_004CD5D0 = gen * gen * 8100.0f;
+    D_004CD5D4 = gen * gen * 10000.0f;
+    D_004CD5C8 = gen * gen * 3600.0f;
+    D_004CD5CC = D_004CD5D8;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebf8);
@@ -1713,7 +1680,7 @@ s32 WaterLevel_GetFrameUserData(WaterFrameExt* frame) {
     return frame->userData;
 }
 #else
-extern "C" s32 WaterLevel_GetFrameUserData(u8* rwObj) {
+extern "C" s32 FUN_0036ed38(u8* rwObj) {
     return *(s32*)(rwObj + 0xAC);
 }
 #endif
@@ -1728,7 +1695,7 @@ void WaterLevel_SetAnimNodeAlpha(WaterAnimNode* node, s32 alpha) {
     node->alpha = alpha;
 }
 #else
-extern "C" void WaterLevel_SetAnimNodeAlpha(u8* rwObj, s32 alpha) {
+extern "C" void FUN_0036ed60(u8* rwObj, s32 alpha) {
     *(s32*)(rwObj + 0x14) = alpha;
 }
 #endif
@@ -1739,7 +1706,7 @@ s32 WaterLevel_GetAnimNodeAlpha(WaterAnimNode* node) {
     return node->alpha;
 }
 #else
-extern "C" s32 WaterLevel_GetAnimNodeAlpha(u8* rwObj) {
+extern "C" s32 FUN_0036ed68(u8* rwObj) {
     return *(s32*)(rwObj + 0x14);
 }
 #endif
@@ -1747,35 +1714,35 @@ extern "C" s32 WaterLevel_GetAnimNodeAlpha(u8* rwObj) {
 #ifdef NON_MATCHING
 void WaterLevel_ClearNodeRenderList(void) __asm__("FUN_0036ed70");
 void WaterLevel_ClearNodeRenderList(void) {
-    WaterLevel2Fn_0047c140(&gWaterLevel2_006F4030);
+    FUN_0047c140(&D_006F4030);
 }
 #else
-extern "C" void WaterLevel_ClearNodeRenderList(void) {
-    WaterLevel2Fn_0047c140(&gWaterLevel2_006F4030);
+extern "C" void FUN_0036ed70(void) {
+    FUN_0047c140(&D_006F4030);
 }
 #endif
 
 #ifdef NON_MATCHING
 void WaterLevel_ClearAlphaNodeRenderList(void) __asm__("FUN_0036ed90");
 void WaterLevel_ClearAlphaNodeRenderList(void) {
-    WaterLevel2Fn_0047c1f8(gWaterLevel2_006F4078);
+    FUN_0047c1f8(D_006F4078);
 }
 #else
-extern "C" void WaterLevel_ClearAlphaNodeRenderList(void) {
-    WaterLevel2Fn_0047c1f8(gWaterLevel2_006F4078);
+extern "C" void FUN_0036ed90(void) {
+    FUN_0047c1f8(D_006F4078);
 }
 #endif
 
 #ifdef NON_MATCHING
 void WaterLevel_ClearEntityRenderLists(void) __asm__("FUN_0036edb0");
 void WaterLevel_ClearEntityRenderLists(void) {
-    WaterLevel2Fn_0047c140(gWaterLevel2_006F40D0);
-    WaterLevel2Fn_0047c140(gWaterLevel2_006F4118);
+    FUN_0047c140(D_006F40D0);
+    FUN_0047c140(D_006F4118);
 }
 #else
-extern "C" void WaterLevel_ClearEntityRenderLists(void) {
-    WaterLevel2Fn_0047c140(gWaterLevel2_006F40D0);
-    WaterLevel2Fn_0047c140(gWaterLevel2_006F4118);
+extern "C" void FUN_0036edb0(void) {
+    FUN_0047c140(D_006F40D0);
+    FUN_0047c140(D_006F4118);
 }
 #endif
 
@@ -1790,13 +1757,13 @@ s32 WaterLevel_IsNodeInRenderList(f32 dist, WaterRenderNode* renderNode, s32 use
     key.renderNode = renderNode;
     key.dist = dist;
     if (useAlpha == 0) {
-        return WaterLevel2Fn_0047c2f0(&gWaterLevel2_006F4030, &key) != NULL;
+        return FUN_0047c2f0(&D_006F4030, &key) != NULL;
     }
 
     u8 alpha = 0xFF;
-    WaterLevel2Fn_00120c40(renderNode->frame, (void*)WaterLevel2Fn_0036EDE0, reinterpret_cast<u32>(&alpha));
+    FUN_00120c40(renderNode->frame, (void*)func_0036EDE0, reinterpret_cast<u32>(&alpha));
     key.alpha = alpha;
-    return WaterLevel2Fn_0047c250(gWaterLevel2_006F4078, &key) != NULL;
+    return FUN_0047c250(D_006F4078, &key) != NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036edf0);
@@ -1809,10 +1776,10 @@ s32 WaterLevel_IsEntityInRenderList(f32 dist, CEntity* ent) {
     key.entity = ent;
     key.dist = dist;
     if (ent->m_bFlag45 &&
-        WaterLevel2Fn_0047c2f0(gWaterLevel2_006F4118, &key) != NULL) {
+        FUN_0047c2f0(D_006F4118, &key) != NULL) {
         return 1;
     }
-    return WaterLevel2Fn_0047c2f0(gWaterLevel2_006F40D0, &key) != NULL;
+    return FUN_0047c2f0(D_006F40D0, &key) != NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ee70);
@@ -1821,8 +1788,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ee70);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (load-delay nop scheduling diff)
 void WaterLevel_RenderNodeList(void) {
-    AlphaNode* sentinel = reinterpret_cast<AlphaNode*>(&gWaterLevel2_006F4030);
-    for (AlphaNode* node = gWaterLevel2_006F4030.head; node != sentinel; node = node->next) {
+    AlphaNode* sentinel = reinterpret_cast<AlphaNode*>(&D_006F4030);
+    for (AlphaNode* node = D_006F4030.head; node != sentinel; node = node->next) {
         AtomicDefaultRenderCallBack(node->item);
     }
 }
@@ -1835,7 +1802,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036EF28);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void WaterLevel_RenderAlphaList(void) {
-    WaterAlphaListPool* pool = reinterpret_cast<WaterAlphaListPool*>(gWaterLevel2_006F4078);
+    WaterAlphaListPool* pool = reinterpret_cast<WaterAlphaListPool*>(D_006F4078);
     WaterAlphaNode* sentinel = reinterpret_cast<WaterAlphaNode*>(pool);
     WaterAlphaNode* node = pool->head;
     if (node == sentinel) {
@@ -1843,7 +1810,7 @@ void WaterLevel_RenderAlphaList(void) {
     }
     do {
         WaterRenderNode* renderNode = node->renderNode;
-        WaterLevel2Fn_00120c40(renderNode->frame, (void*)WaterLevel2Fn_0036EF28, node->alpha);
+        FUN_00120c40(renderNode->frame, (void*)func_0036EF28, node->alpha);
         AtomicDefaultRenderCallBack(renderNode);
         node = node->next;
     } while (node != sentinel);
@@ -1868,7 +1835,7 @@ void WaterLevel_RenderAlphaEntities(AlphaList* list) {
             if (mi->m_type == MITYPE_SIMPLE && mi->IsNoZwrite()) {
                 RwRenderStateSet(6, 0);
             }
-            WaterLevel2Fn_0035d610(entity, 1);
+            FUN_0035d610(entity, 1);
             if (mi->m_type == MITYPE_SIMPLE) {
                 if (mi->IsNoZwrite()) {
                     RwRenderStateSet(6, 1);
@@ -1882,8 +1849,8 @@ void WaterLevel_RenderAlphaEntities(AlphaList* list) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036efa8);
 #endif
 
-extern "C" void WaterLevel2Fn_0036f0a0(void) {
-    WaterLevel_RenderAlphaEntities(reinterpret_cast<AlphaList*>(gWaterLevel2_006F40D0));
+extern "C" void FUN_0036f0a0(void) {
+    WaterLevel_RenderAlphaEntities(reinterpret_cast<AlphaList*>(D_006F40D0));
 }
 
 #ifdef NON_MATCHING
@@ -1892,19 +1859,19 @@ f32 WaterLevel_GetFrameDistanceSqr(RwFrame* frame) {
     CMatrix* matrix = static_cast<CMatrix*>(RwFrameGetLTM(frame));
     CVector* pos = reinterpret_cast<CVector*>(&matrix->pos);
     CVector diff;
-    diff.x = pos->x - gWaterLevel2_00488E0C[0];
-    diff.y = pos->y - gWaterLevel2_00488E0C[1];
-    diff.z = pos->z - gWaterLevel2_00488E0C[2];
+    diff.x = pos->x - D_00488E0C[0];
+    diff.y = pos->y - D_00488E0C[1];
+    diff.z = pos->z - D_00488E0C[2];
     return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
 }
 #else
-extern "C" f32 WaterLevel_GetFrameDistanceSqr(void* param_1) {
+extern "C" f32 FUN_0036f0c0(void* param_1) {
     u8* m = (u8*)RwFrameGetLTM(param_1);
     CVector* pos = (CVector*)(m + 0x30);
     CVector diff;
-    diff.x = pos->x - gWaterLevel2_00488E0C[0];
-    diff.y = pos->y - gWaterLevel2_00488E0C[1];
-    diff.z = pos->z - gWaterLevel2_00488E0C[2];
+    diff.x = pos->x - D_00488E0C[0];
+    diff.y = pos->y - D_00488E0C[1];
+    diff.z = pos->z - D_00488E0C[2];
     return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
 }
 #endif
@@ -1913,17 +1880,17 @@ extern "C" f32 WaterLevel_GetFrameDistanceSqr(void* param_1) {
 f32 WaterLevel_GetPointDistanceSqr(const CVector* pos) __asm__("FUN_0036f130");
 f32 WaterLevel_GetPointDistanceSqr(const CVector* pos) {
     CVector diff;
-    diff.x = pos->x - gWaterLevel2_00488E0C[0];
-    diff.y = pos->y - gWaterLevel2_00488E0C[1];
-    diff.z = pos->z - gWaterLevel2_00488E0C[2];
+    diff.x = pos->x - D_00488E0C[0];
+    diff.y = pos->y - D_00488E0C[1];
+    diff.z = pos->z - D_00488E0C[2];
     return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
 }
 #else
-extern "C" f32 WaterLevel_GetPointDistanceSqr(CVector* param_1) {
+extern "C" f32 FUN_0036f130(CVector* param_1) {
     CVector diff;
-    diff.x = param_1->x - gWaterLevel2_00488E0C[0];
-    diff.y = param_1->y - gWaterLevel2_00488E0C[1];
-    diff.z = param_1->z - gWaterLevel2_00488E0C[2];
+    diff.x = param_1->x - D_00488E0C[0];
+    diff.y = param_1->y - D_00488E0C[1];
+    diff.z = param_1->z - D_00488E0C[2];
     return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
 }
 #endif
@@ -1932,19 +1899,19 @@ extern "C" f32 WaterLevel_GetPointDistanceSqr(CVector* param_1) {
 extern "C" void WaterLevel_ClearListCounts(s32 enabled, s32 mask) __asm__("FUN_0036f188");
 extern "C" void WaterLevel_ClearListCounts(s32 enabled, s32 mask) {
     if (mask == 0xFFFF && enabled != 0) {
-        gWaterLevel2_006F4070 = 0;
-        gWaterLevel2_006F40C8 = 0;
-        gWaterLevel2_006F4110 = 0;
-        gWaterLevel2_006F4158 = 0;
+        D_006F4070 = 0;
+        D_006F40C8 = 0;
+        D_006F4110 = 0;
+        D_006F4158 = 0;
     }
 }
 #else
-extern "C" void WaterLevel_ClearListCounts(s32 param_1, s32 param_2) {
+extern "C" void FUN_0036f188(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
-        gWaterLevel2_006F4070 = 0;
-        gWaterLevel2_006F40C8 = 0;
-        gWaterLevel2_006F4110 = 0;
-        gWaterLevel2_006F4158 = 0;
+        D_006F4070 = 0;
+        D_006F40C8 = 0;
+        D_006F4110 = 0;
+        D_006F4158 = 0;
     }
 }
 #endif
@@ -1952,11 +1919,11 @@ extern "C" void WaterLevel_ClearListCounts(s32 param_1, s32 param_2) {
 #ifdef NON_MATCHING
 extern "C" void WaterLevel_ResetListCounts(void) __asm__("FUN_0036f1c0");
 extern "C" void WaterLevel_ResetListCounts(void) {
-    WaterLevel_ClearListCounts(1, 0xFFFF);
+    FUN_0036f188(1, 0xFFFF);
 }
 #else
-extern "C" void WaterLevel_ResetListCounts(void) {
-    WaterLevel_ClearListCounts(1, 0xFFFF);
+extern "C" void FUN_0036f1c0(void) {
+    FUN_0036f188(1, 0xFFFF);
 }
 #endif
 
@@ -2044,7 +2011,7 @@ void WaterLevel_BuildDisplayTags(WaterDisplayMode* mode) {
                       (static_cast<u64>(static_cast<s64>(field52 - horizontalTrim)) << 44);
     }
 
-    WaterDisplayMode* globalMode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* globalMode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     if (globalMode->field7C != 0) {
         globalMode->tag00 |= 1;
     }
@@ -2093,7 +2060,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f688);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void WaterLevel2Fn_0036f6e0(WaterDmaSetup* packet, s16 param_2, s16 param_3,
+extern "C" void FUN_0036f6e0(WaterDmaSetup* packet, s16 param_2, s16 param_3,
                              s16 param_4, s16 param_5, s16 param_6, s16 param_7) {
     packet->tag00 = 0x100000000000800EULL;
     packet->tag08 = 0xE;
@@ -2140,7 +2107,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f6e0);
 // Logic-verified against SLUS_215.90
 void WaterLevel_InitVifPacket(WaterDisplayMode* mode) {
     WaterDisplaySlot* slot = reinterpret_cast<WaterDisplaySlot*>(
-        &gWaterLevel2_00488E10[mode->field44 * 15]);
+        &D_00488E10[mode->field44 * 15]);
     WaterDmaTagPacket* tag = reinterpret_cast<WaterDmaTagPacket*>(slot->dmaTag);
     WaterVifPacket* vif = reinterpret_cast<WaterVifPacket*>(slot->vifData);
     WaterVifPacket* vifCopy = reinterpret_cast<WaterVifPacket*>(slot->vifDataCopy);
@@ -2239,7 +2206,7 @@ void WaterLevel_UpdateVifPacket(WaterDisplayMode* mode, s32 renderMode) {
     s32 widthScaled = static_cast<s32>(
         static_cast<u32>(static_cast<u16>(mode->width)) << 16) >> 22;
     s32 bufferIndex = mode->field44;
-    WaterDisplaySlot* slots = reinterpret_cast<WaterDisplaySlot*>(gWaterLevel2_00488E10);
+    WaterDisplaySlot* slots = reinterpret_cast<WaterDisplaySlot*>(D_00488E10);
     WaterDisplaySlot* slot = &slots[bufferIndex];
     WaterVifPacket* vif = reinterpret_cast<WaterVifPacket*>(slot->animVif);
     WaterVifPacket* vifCopy = reinterpret_cast<WaterVifPacket*>(slot->animVifCopy);
@@ -2353,7 +2320,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036fba0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void WaterLevel_SetDisplayMode(s32 displayType, s32 displayFlags) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     s32 oldField64 = mode->field64;
 
     s32 newMode = 2;
@@ -2380,7 +2347,7 @@ void WaterLevel_SetDisplayMode(s32 displayType, s32 displayFlags) {
 
     if (mode->field68 != newMode || oldField64 != mode->field64) {
         mode->field68 = newMode;
-        WaterLevel2Fn_00447670(0, static_cast<s16>(mode->field64),
+        FUN_00447670(0, static_cast<s16>(mode->field64),
                      static_cast<s16>(mode->field68),
                      static_cast<s16>(mode->field60));
     }
@@ -2394,7 +2361,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370058);
 void WaterLevel_InitialiseDisplay(s16 viewWidth, s16 viewHeight, u16 viewFlags,
                                   s16 width, s16 height, u16 formatFlags,
                                   u16 flags) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
 
     mode->field78 = 0;
     mode->field50 = viewWidth;
@@ -2455,17 +2422,17 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370160);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 WaterLevel2Fn_00370300(s32 cause) {
+extern "C" s32 FUN_00370300(s32 cause) {
     if (cause == 2) {
-        gWaterLevel2_006F4268 = 1;
-        gWaterLevel2_00488EA0 = gWaterLevel2_00488EA0 + 1;
+        D_006F4268 = 1;
+        D_00488EA0 = D_00488EA0 + 1;
         for (s32 i = 0; i < 8; i++) {
-            if (gWaterLevel2_006F4248[i] != NULL) {
-                gWaterLevel2_006F4248[i](gWaterLevel2_007490B0[i]);
+            if (D_006F4248[i] != NULL) {
+                D_006F4248[i](D_007490B0[i]);
             }
         }
     } else {
-        gWaterLevel2_006F4268 = 0;
+        D_006F4268 = 0;
     }
     __asm__ volatile("sync");
     __asm__ volatile("ei");
@@ -2478,7 +2445,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370300);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (delay slot scheduling diff)
 s32 GetVBlankCount(void) {
-    return gWaterLevel2_00488EA0;
+    return D_00488EA0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003703a8);
@@ -2488,8 +2455,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003703a8);
 // Logic-verified against ee-gcc2.95.3 (delay slot scheduling diff)
 void WaitVBlank(void) {
     do {
-    } while (gWaterLevel2_006F4268 == 0);
-    gWaterLevel2_006F4268 = 0;
+    } while (D_006F4268 == 0);
+    D_006F4268 = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003703b8);
@@ -2500,20 +2467,20 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_003703E8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void RegisterVBlankCallback(void (*callback)(s32), s32 arg) {
-    WaterLevel2Fn_0046d4a8();
-    if (gWaterLevel2_006F4248[0] == NULL) {
-        gWaterLevel2_006F4248[0] = callback;
-        gWaterLevel2_007490B0[0] = arg;
+    FUN_0046d4a8();
+    if (D_006F4248[0] == NULL) {
+        D_006F4248[0] = callback;
+        D_007490B0[0] = arg;
     } else {
         for (s32 i = 1; i < 8; i++) {
-            if (gWaterLevel2_006F4248[i] == NULL) {
-                gWaterLevel2_006F4248[i] = callback;
-                gWaterLevel2_007490B0[i] = arg;
+            if (D_006F4248[i] == NULL) {
+                D_006F4248[i] = callback;
+                D_007490B0[i] = arg;
                 break;
             }
         }
     }
-    WaterLevel2Fn_0046d4f8();
+    FUN_0046d4f8();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003703f0);
@@ -2527,12 +2494,12 @@ void WaterLevel_InitialiseDisplaySystem(s32 displayFlags, s32 displayType,
                                         s16 viewWidth, s16 viewHeight, s16 viewFlags,
                                         s16 width, s16 height, s16 formatFlags,
                                         s16 flags) {
-    gWaterLevel2_006F4240 = 1;
+    D_006F4240 = 1;
 
-    if (gWaterLevel2_00488E98 == 0) {
+    if (D_00488E98 == 0) {
         WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(
-            reinterpret_cast<u32>(gWaterLevel2_006F41C0) | 0x20000000u);
-        gWaterLevel2_00488E88 = reinterpret_cast<u8*>(mode);
+            reinterpret_cast<u32>(D_006F41C0) | 0x20000000u);
+        D_00488E88 = reinterpret_cast<u8*>(mode);
         mode->field68 = -1;
         mode->field64 = -1;
         mode->field54 = 0;
@@ -2540,7 +2507,7 @@ void WaterLevel_InitialiseDisplaySystem(s32 displayFlags, s32 displayType,
         mode->field44 = 0;
     }
 
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     if (displayFlags == 3) {
         mode->field7C = 1;
     } else {
@@ -2549,18 +2516,18 @@ void WaterLevel_InitialiseDisplaySystem(s32 displayFlags, s32 displayType,
 
     WaterLevel_SetDisplayMode(displayType, displayFlags);
 
-    if (gWaterLevel2_00488E98 == 0) {
+    if (D_00488E98 == 0) {
         for (u32 i = 0; i < 0x1E; i++) {
-            gWaterLevel2_00488E10[i] |= 0x20000000u;
+            D_00488E10[i] |= 0x20000000u;
         }
-        WaterLevel2Fn_00447548();
-        gWaterLevel2_006F4180.maxCount = 0;
-        gWaterLevel2_006F4180.initCount = 1;
-        gWaterLevel2_00488E9C = CreateSema(&gWaterLevel2_006F4180);
-        gWaterLevel2_00488E90 = WaterLevel2Fn_002f46f8(2, (void*)WaterLevel2Fn_00370300, 0, 0);
-        gWaterLevel2_00488E94 = WaterLevel2Fn_002f46f8(3, (void*)WaterLevel2Fn_00370300, 0, 0);
-        gWaterLevel2_00488E98 = 1;
-        gWaterLevel2_004CD5E0 = 0x50000;
+        FUN_00447548();
+        D_006F4180.maxCount = 0;
+        D_006F4180.initCount = 1;
+        D_00488E9C = CreateSema(&D_006F4180);
+        D_00488E90 = FUN_002f46f8(2, (void*)FUN_00370300, 0, 0);
+        D_00488E94 = FUN_002f46f8(3, (void*)FUN_00370300, 0, 0);
+        D_00488E98 = 1;
+        D_004CD5E0 = 0x50000;
     }
 
     WaterLevel_InitialiseDisplay(viewWidth, viewHeight, (u16)viewFlags, width, height,
@@ -2573,12 +2540,12 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370480);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (branch/register allocation diff)
 s32 WaterLevel_ShutdownDisplaySystem(void) {
-    if (gWaterLevel2_00488E90 < 0 || gWaterLevel2_00488E94 < 0) {
+    if (D_00488E90 < 0 || D_00488E94 < 0) {
         return 0;
     }
-    gWaterLevel2_00488E98 = 0;
-    WaterLevel2Fn_002f4758(2, gWaterLevel2_00488E90);
-    WaterLevel2Fn_002f4758(3, gWaterLevel2_00488E94);
+    D_00488E98 = 0;
+    FUN_002f4758(2, D_00488E90);
+    FUN_002f4758(3, D_00488E94);
     return 1;
 }
 #else
@@ -2588,17 +2555,17 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370668);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void WaterLevel_FlipDisplay(void) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
-    WaterDisplaySlot* slots = reinterpret_cast<WaterDisplaySlot*>(gWaterLevel2_00488E10);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
+    WaterDisplaySlot* slots = reinterpret_cast<WaterDisplaySlot*>(D_00488E10);
 
-    gWaterLevel2_00488E8C++;
+    D_00488E8C++;
     s32 renderMode = mode->field74;
     mode->field44 ^= 1;
 
     u64 csr = *(volatile u64*)0x12001000ULL;
     u32 fieldBit = (u32)((csr >> 13) & 1);
 
-    if (gWaterLevel2_006F4240 == 0) {
+    if (D_006F4240 == 0) {
         *(volatile u64*)0x12000000ULL = mode->tag00;
         *(volatile u64*)0x12000020ULL = mode->tag08;
         *(volatile u64*)0x12000080ULL = mode->tag10;
@@ -2607,21 +2574,21 @@ void WaterLevel_FlipDisplay(void) {
         *(volatile u64*)0x12000090ULL = (mode->field44 == 0) ? mode->tag30 : mode->tag38;
     } else {
         *(volatile u64*)0x12000000ULL = 4;
-        gWaterLevel2_006F4240 = 0;
+        D_006F4240 = 0;
     }
 
     WaterDisplaySlot* slot = &slots[mode->field44];
     WaterDmaPacket* packet = (WaterDmaPacket*)slot->packet;
-    packet->chain80 = gWaterLevel2_004CD5E0;
+    packet->chain80 = D_004CD5E0;
 
     if (mode->field48 != 0) {
         if (mode->field44 == 0) {
-            WaterLevel2Fn_0036f6e0((WaterDmaSetup*)slots[0].packet,
+            FUN_0036f6e0((WaterDmaSetup*)slots[0].packet,
                          mode->field42, mode->field58,
                          mode->width, mode->height, mode->xOffset, (s16)mode->flags);
             WaterLevel_InitDmaPacket(reinterpret_cast<WaterDmaPacket*>(slots[0].packet));
         } else {
-            WaterLevel2Fn_0036f6e0((WaterDmaSetup*)slots[1].packet,
+            FUN_0036f6e0((WaterDmaSetup*)slots[1].packet,
                          mode->field40, mode->field58,
                          mode->width, mode->height, mode->xOffset, (s16)mode->flags);
             WaterLevel_InitDmaPacket(reinterpret_cast<WaterDmaPacket*>(slots[1].packet));
@@ -2664,21 +2631,21 @@ void WaterLevel_FlipDisplay(void) {
         tag->tag60 = 0x100000261ULL;
 
         if (renderMode == 0) {
-            WaterLevel2Fn_002722c8(current->chain3Addr, (s32)current->chain3Tag);
+            FUN_002722c8(current->chain3Addr, (s32)current->chain3Tag);
         } else {
-            WaterLevel2Fn_002722c8(current->chain1Addr, (s32)current->chain1Tag);
+            FUN_002722c8(current->chain1Addr, (s32)current->chain1Tag);
         }
     } else {
         WaterDisplaySlot* current = &slots[mode->field44];
         if (renderMode == 0) {
-            WaterLevel2Fn_002722c8(current->chain4Addr, (s32)current->chain4Tag);
+            FUN_002722c8(current->chain4Addr, (s32)current->chain4Tag);
         } else {
-            WaterLevel2Fn_002722c8(current->chain2Addr, (s32)current->chain2Tag);
+            FUN_002722c8(current->chain2Addr, (s32)current->chain2Tag);
         }
     }
 
-    WaterLevel2Fn_00317900();
-    WaterLevel2Fn_002721f8();
+    FUN_00317900();
+    FUN_002721f8();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003706c8);
@@ -2687,14 +2654,14 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003706c8);
 #ifdef NON_MATCHING
 extern "C" void WaterLevel_SetDisplayModeState(u32 value) __asm__("FUN_00370af0");
 extern "C" void WaterLevel_SetDisplayModeState(u32 value) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     mode->field74 = value;
     mode->field48 = 2;
 }
 #else
-extern "C" void WaterLevel_SetDisplayModeState(u32 param) {
-    *(s32*)(gWaterLevel2_00488E88 + 0x74) = param;
-    *(s32*)(gWaterLevel2_00488E88 + 0x48) = 2;
+extern "C" void FUN_00370af0(u32 param) {
+    *(s32*)(D_00488E88 + 0x74) = param;
+    *(s32*)(D_00488E88 + 0x48) = 2;
 }
 #endif
 
@@ -2705,13 +2672,13 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370B10);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register allocation diff)
 s16 WaterLevel_GetCurrentDisplayXOffset(void) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     return (mode->field44 == 0) ? mode->field40 : mode->field42;
 }
 
 // Logic-verified against ee-gcc2.95.3 (register allocation diff)
 u32 WaterLevel_GetNextDisplayBufferBase(void) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     u64 displayBuffer = (mode->field44 == 0) ? mode->tag28 : mode->tag20;
     return static_cast<u32>(displayBuffer) & 0x1FF;
 }
@@ -2724,61 +2691,61 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b38);
 #ifdef NON_MATCHING
 s16 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
 s16 WaterLevel_GetDisplayXOffset(void) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     return mode->xOffset;
 }
 
 s16 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
 s16 WaterLevel_GetDisplayWidth(void) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     return mode->width;
 }
 
 s16 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
 s16 WaterLevel_GetDisplayHeight(void) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     return mode->height;
 }
 #else
-extern "C" s16 WaterLevel_GetDisplayXOffset(void) {
-    return *(s16*)(gWaterLevel2_00488E88 + 0x4C);
+extern "C" s16 FUN_00370b60(void) {
+    return *(s16*)(D_00488E88 + 0x4C);
 }
 
-extern "C" s16 WaterLevel_GetDisplayWidth(void) {
-    return *(s16*)(gWaterLevel2_00488E88 + 0x5A);
+extern "C" s16 FUN_00370b70(void) {
+    return *(s16*)(D_00488E88 + 0x5A);
 }
 
-extern "C" s16 WaterLevel_GetDisplayHeight(void) {
-    return *(s16*)(gWaterLevel2_00488E88 + 0x5C);
+extern "C" s16 FUN_00370b80(void) {
+    return *(s16*)(D_00488E88 + 0x5C);
 }
 #endif
 
 #ifdef NON_MATCHING
 s16 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
 s16 WaterLevel_GetDisplayField58(void) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     return mode->field58;
 }
 
 s16 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
 s16 WaterLevel_GetDisplayFlags(void) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     return static_cast<s16>(mode->flags);
 }
 #else
-extern "C" s16 WaterLevel_GetDisplayField58(void) {
-    return *(s16*)(gWaterLevel2_00488E88 + 0x58);
+extern "C" s16 FUN_00370b90(void) {
+    return *(s16*)(D_00488E88 + 0x58);
 }
 
-extern "C" s16 WaterLevel_GetDisplayFlags(void) {
-    return *(s16*)(gWaterLevel2_00488E88 + 0x5E);
+extern "C" s16 FUN_00370ba0(void) {
+    return *(s16*)(D_00488E88 + 0x5E);
 }
 #endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 s32 WaterLevel_GetDisplayVertexCount(void) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
 
     s32 widthRounded = mode->width + 0x3F;
     s32 blocksX = (widthRounded >= 0) ? widthRounded : mode->width + 0x7E;
@@ -2804,16 +2771,16 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370bb0);
 #ifdef NON_MATCHING
 void WaterLevel_SetDisplayParams(s16 field54, s16 field56) __asm__("FUN_00370c38");
 void WaterLevel_SetDisplayParams(s16 field54, s16 field56) {
-    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88);
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     mode->field54 = field54;
     mode->field56 = field56;
     WaterLevel_InitDisplayTags(mode);
 }
 #else
-extern "C" void WaterLevel_SetDisplayParams(s16 param_1, s16 param_2) {
-    *(s16*)(gWaterLevel2_00488E88 + 0x54) = param_1;
-    *(s16*)(gWaterLevel2_00488E88 + 0x56) = param_2;
-    WaterLevel_InitDisplayTags(reinterpret_cast<WaterDisplayMode*>(gWaterLevel2_00488E88));
+extern "C" void FUN_00370c38(s16 param_1, s16 param_2) {
+    *(s16*)(D_00488E88 + 0x54) = param_1;
+    *(s16*)(D_00488E88 + 0x56) = param_2;
+    WaterLevel_InitDisplayTags(reinterpret_cast<WaterDisplayMode*>(D_00488E88));
 }
 #endif
 
@@ -2837,26 +2804,26 @@ void CRestart_Initialise(void) {
     zero.pad = 0.0f;
 
     for (u16 i = 0; i < NUM_RESTART_POINTS; i++) {
-        gWaterLevel2_006F42D0[i] = zero;
-        gWaterLevel2_007490D0[i] = 0.0f;
+        D_006F42D0[i] = zero;
+        D_007490D0[i] = 0.0f;
     }
     for (u16 i = 0; i < NUM_RESTART_POINTS; i++) {
-        gWaterLevel2_006F4350[i] = zero;
-        gWaterLevel2_007490F0[i] = 0.0f;
+        D_006F4350[i] = zero;
+        D_007490F0[i] = 0.0f;
     }
 
-    gWaterLevel2_004CD3BC = 1;
-    gWaterLevel2_004CD5EC = 0;
-    gWaterLevel2_004CD5EE = 0;
-    gWaterLevel2_004CD5F0 = 0;
-    gWaterLevel2_004CD3BB = 1;
-    gWaterLevel2_004CD3B8 = 0;
-    gWaterLevel2_004CD3B9 = 0;
-    gWaterLevel2_006F43D0[1] = 0.0f;
-    gWaterLevel2_006F43D0[2] = 0.0f;
-    gWaterLevel2_004CD5E8 = 0.0f;
-    gWaterLevel2_006F43D0[0] = 0.0f;
-    gWaterLevel2_006F43D0[3] = 0.0f;
+    D_004CD3BC = 1;
+    D_004CD5EC = 0;
+    D_004CD5EE = 0;
+    D_004CD5F0 = 0;
+    D_004CD3BB = 1;
+    D_004CD3B8 = 0;
+    D_004CD3B9 = 0;
+    D_006F43D0[1] = 0.0f;
+    D_006F43D0[2] = 0.0f;
+    D_004CD5E8 = 0.0f;
+    D_006F43D0[0] = 0.0f;
+    D_006F43D0[3] = 0.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370db0);
@@ -2865,9 +2832,9 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370db0);
 #ifdef NON_MATCHING
 // CRestart::AddHospitalRestartPoint (logic-verified against SLUS_215.90)
 void CRestart_AddHospitalRestartPoint(const CVector4& pos, f32 heading) {
-    gWaterLevel2_006F42D0[gWaterLevel2_004CD5EC] = pos;
-    gWaterLevel2_007490D0[gWaterLevel2_004CD5EC] = heading;
-    gWaterLevel2_004CD5EC = gWaterLevel2_004CD5EC + 1;
+    D_006F42D0[D_004CD5EC] = pos;
+    D_007490D0[D_004CD5EC] = heading;
+    D_004CD5EC = D_004CD5EC + 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370ef0);
@@ -2876,9 +2843,9 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370ef0);
 #ifdef NON_MATCHING
 // CRestart::AddPoliceRestartPoint (logic-verified against SLUS_215.90)
 void CRestart_AddPoliceRestartPoint(const CVector4& pos, f32 heading) {
-    gWaterLevel2_006F4350[gWaterLevel2_004CD5EE] = pos;
-    gWaterLevel2_007490F0[gWaterLevel2_004CD5EE] = heading;
-    gWaterLevel2_004CD5EE = gWaterLevel2_004CD5EE + 1;
+    D_006F4350[D_004CD5EE] = pos;
+    D_007490F0[D_004CD5EE] = heading;
+    D_004CD5EE = D_004CD5EE + 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370f50);
@@ -2890,31 +2857,31 @@ void CRestart_FindClosestHospitalRestartPoint(const CVectorPad* pos,
                                               CVectorPad* outPos, f32* outHeading) {
     s32 zone = CTheZones_GetLevelFromPosition(TheZones, pos);
 
-    if (gWaterLevel2_004CD5F0 != 0) {
-        outPos->x = gWaterLevel2_006F43D0[0];
-        outPos->y = gWaterLevel2_006F43D0[1];
-        outPos->z = gWaterLevel2_006F43D0[2];
-        outPos->pad = gWaterLevel2_006F43D0[3];
-        *outHeading = gWaterLevel2_004CD5E8;
-        gWaterLevel2_004CD5F0 = 0;
+    if (D_004CD5F0 != 0) {
+        outPos->x = D_006F43D0[0];
+        outPos->y = D_006F43D0[1];
+        outPos->z = D_006F43D0[2];
+        outPos->pad = D_006F43D0[3];
+        *outHeading = D_004CD5E8;
+        D_004CD5F0 = 0;
         return;
     }
 
     f32 bestDist = 16000000.0f;
     u16 bestIndex = NUM_RESTART_POINTS;
-    if (gWaterLevel2_004CD5EC != 0) {
-        for (u16 i = 0; i < gWaterLevel2_004CD5EC; i++) {
-            s32 sampleZone = CTheZones_GetLevelFromPosition(TheZones, &gWaterLevel2_006F42D0[i]);
+    if (D_004CD5EC != 0) {
+        for (u16 i = 0; i < D_004CD5EC; i++) {
+            s32 sampleZone = CTheZones_GetLevelFromPosition(TheZones, &D_006F42D0[i]);
             bool matches;
-            if (gWaterLevel2_004CD3B8 == 0) {
+            if (D_004CD3B8 == 0) {
                 matches = (sampleZone == zone) || (zone == 0);
             } else {
-                matches = (sampleZone == static_cast<s32>(gWaterLevel2_004CD3B8));
+                matches = (sampleZone == static_cast<s32>(D_004CD3B8));
             }
             if (matches) {
-                f32 dx = pos->x - gWaterLevel2_006F42D0[i].x;
-                f32 dy = pos->y - gWaterLevel2_006F42D0[i].y;
-                f32 dz = pos->z - gWaterLevel2_006F42D0[i].z;
+                f32 dx = pos->x - D_006F42D0[i].x;
+                f32 dy = pos->y - D_006F42D0[i].y;
+                f32 dz = pos->z - D_006F42D0[i].z;
                 f32 dist = dx * dx + dy * dy + dz * dz;
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -2925,11 +2892,11 @@ void CRestart_FindClosestHospitalRestartPoint(const CVectorPad* pos,
     }
 
     if (bestIndex == NUM_RESTART_POINTS) {
-        if (gWaterLevel2_004CD5EC != 0) {
-            for (u16 i = 0; i < gWaterLevel2_004CD5EC; i++) {
-                f32 dx = pos->x - gWaterLevel2_006F42D0[i].x;
-                f32 dy = pos->y - gWaterLevel2_006F42D0[i].y;
-                f32 dz = pos->z - gWaterLevel2_006F42D0[i].z;
+        if (D_004CD5EC != 0) {
+            for (u16 i = 0; i < D_004CD5EC; i++) {
+                f32 dx = pos->x - D_006F42D0[i].x;
+                f32 dy = pos->y - D_006F42D0[i].y;
+                f32 dz = pos->z - D_006F42D0[i].z;
                 f32 dist = dx * dx + dy * dy + dz * dz;
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -2954,11 +2921,11 @@ void CRestart_FindClosestHospitalRestartPoint(const CVectorPad* pos,
         }
     }
 
-    outPos->x = gWaterLevel2_006F42D0[bestIndex].x;
-    outPos->y = gWaterLevel2_006F42D0[bestIndex].y;
-    outPos->z = gWaterLevel2_006F42D0[bestIndex].z;
-    outPos->pad = gWaterLevel2_006F42D0[bestIndex].pad;
-    *outHeading = gWaterLevel2_007490D0[bestIndex];
+    outPos->x = D_006F42D0[bestIndex].x;
+    outPos->y = D_006F42D0[bestIndex].y;
+    outPos->z = D_006F42D0[bestIndex].z;
+    outPos->pad = D_006F42D0[bestIndex].pad;
+    *outHeading = D_007490D0[bestIndex];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370fb0);
@@ -2970,28 +2937,28 @@ void CRestart_FindClosestPoliceRestartPoint(const CVectorPad* pos,
                                              CVectorPad* outPos, f32* outHeading) {
     s32 zone = CTheZones_GetLevelFromPosition(TheZones, pos);
 
-    if (gWaterLevel2_004CD5F0 != 0) {
-        outPos->x = gWaterLevel2_006F43D0[0];
-        outPos->y = gWaterLevel2_006F43D0[1];
-        outPos->z = gWaterLevel2_006F43D0[2];
-        outPos->pad = gWaterLevel2_006F43D0[3];
-        *outHeading = gWaterLevel2_004CD5E8;
-        gWaterLevel2_004CD5F0 = 0;
+    if (D_004CD5F0 != 0) {
+        outPos->x = D_006F43D0[0];
+        outPos->y = D_006F43D0[1];
+        outPos->z = D_006F43D0[2];
+        outPos->pad = D_006F43D0[3];
+        *outHeading = D_004CD5E8;
+        D_004CD5F0 = 0;
         return;
     }
 
     f32 bestDist = 16000000.0f;
     u16 bestIndex = NUM_RESTART_POINTS;
-    if (gWaterLevel2_004CD5EE != 0) {
-        for (u16 i = 0; i < gWaterLevel2_004CD5EE; i++) {
-            s32 sampleZone = CTheZones_GetLevelFromPosition(TheZones, &gWaterLevel2_006F4350[i]);
-            s32 targetZone = (gWaterLevel2_004CD3B9 != 0)
-                                 ? static_cast<s32>(gWaterLevel2_004CD3B9)
+    if (D_004CD5EE != 0) {
+        for (u16 i = 0; i < D_004CD5EE; i++) {
+            s32 sampleZone = CTheZones_GetLevelFromPosition(TheZones, &D_006F4350[i]);
+            s32 targetZone = (D_004CD3B9 != 0)
+                                 ? static_cast<s32>(D_004CD3B9)
                                  : zone;
             if (sampleZone == targetZone) {
-                f32 dx = pos->x - gWaterLevel2_006F4350[i].x;
-                f32 dy = pos->y - gWaterLevel2_006F4350[i].y;
-                f32 dz = pos->z - gWaterLevel2_006F4350[i].z;
+                f32 dx = pos->x - D_006F4350[i].x;
+                f32 dy = pos->y - D_006F4350[i].y;
+                f32 dz = pos->z - D_006F4350[i].z;
                 f32 dist = dx * dx + dy * dy + dz * dz;
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -3002,11 +2969,11 @@ void CRestart_FindClosestPoliceRestartPoint(const CVectorPad* pos,
     }
 
     if (bestIndex == NUM_RESTART_POINTS) {
-        if (gWaterLevel2_004CD5EE != 0) {
-            for (u16 i = 0; i < gWaterLevel2_004CD5EE; i++) {
-                f32 dx = pos->x - gWaterLevel2_006F4350[i].x;
-                f32 dy = pos->y - gWaterLevel2_006F4350[i].y;
-                f32 dz = pos->z - gWaterLevel2_006F4350[i].z;
+        if (D_004CD5EE != 0) {
+            for (u16 i = 0; i < D_004CD5EE; i++) {
+                f32 dx = pos->x - D_006F4350[i].x;
+                f32 dy = pos->y - D_006F4350[i].y;
+                f32 dz = pos->z - D_006F4350[i].z;
                 f32 dist = dx * dx + dy * dy + dz * dz;
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -3031,11 +2998,11 @@ void CRestart_FindClosestPoliceRestartPoint(const CVectorPad* pos,
         }
     }
 
-    outPos->x = gWaterLevel2_006F4350[bestIndex].x;
-    outPos->y = gWaterLevel2_006F4350[bestIndex].y;
-    outPos->z = gWaterLevel2_006F4350[bestIndex].z;
-    outPos->pad = gWaterLevel2_006F4350[bestIndex].pad;
-    *outHeading = gWaterLevel2_007490F0[bestIndex];
+    outPos->x = D_006F4350[bestIndex].x;
+    outPos->y = D_006F4350[bestIndex].y;
+    outPos->z = D_006F4350[bestIndex].z;
+    outPos->pad = D_006F4350[bestIndex].pad;
+    *outHeading = D_007490F0[bestIndex];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371370);
@@ -3044,21 +3011,21 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371370);
 #ifdef NON_MATCHING
 extern "C" void SetWaterColorAndLevel(f32 level, const f32* color) __asm__("FUN_00371730");
 extern "C" void SetWaterColorAndLevel(f32 level, const f32* color) {
-    gWaterLevel2_006F43D0[0] = color[0];
-    gWaterLevel2_006F43D0[1] = color[1];
-    gWaterLevel2_006F43D0[2] = color[2];
-    gWaterLevel2_006F43D0[3] = color[3];
-    gWaterLevel2_004CD5E8 = level;
-    gWaterLevel2_004CD5F0 = 1;
+    D_006F43D0[0] = color[0];
+    D_006F43D0[1] = color[1];
+    D_006F43D0[2] = color[2];
+    D_006F43D0[3] = color[3];
+    D_004CD5E8 = level;
+    D_004CD5F0 = 1;
 }
 #else
-extern "C" void SetWaterColorAndLevel(f32 param_1, f32* param_2) {
-    gWaterLevel2_006F43D0[0] = param_2[0];
-    gWaterLevel2_006F43D0[1] = param_2[1];
-    gWaterLevel2_006F43D0[2] = param_2[2];
-    gWaterLevel2_006F43D0[3] = param_2[3];
-    gWaterLevel2_004CD5E8 = param_1;
-    gWaterLevel2_004CD5F0 = 1;
+extern "C" void FUN_00371730(f32 param_1, f32* param_2) {
+    D_006F43D0[0] = param_2[0];
+    D_006F43D0[1] = param_2[1];
+    D_006F43D0[2] = param_2[2];
+    D_006F43D0[3] = param_2[3];
+    D_004CD5E8 = param_1;
+    D_004CD5F0 = 1;
 }
 #endif
 
@@ -3066,7 +3033,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00371770);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (loop counter/scheduling diff)
-extern "C" void WaterLevel2Fn_00371780(s32 param_1, s32 param_2) {
+extern "C" void FUN_00371780(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
         for (s32 i = 0; i < 8; i++) {
             __asm__("nop\n\tnop\n\tnop\n\tnop");
@@ -3083,11 +3050,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371780);
 #ifdef NON_MATCHING
 extern "C" void FlushVuPipeline(void) __asm__("FUN_003717e8");
 extern "C" void FlushVuPipeline(void) {
-    WaterLevel2Fn_00371780(1, 0xFFFF);
+    FUN_00371780(1, 0xFFFF);
 }
 #else
-extern "C" void FlushVuPipeline(void) {
-    WaterLevel2Fn_00371780(1, 0xFFFF);
+extern "C" void FUN_003717e8(void) {
+    FUN_00371780(1, 0xFFFF);
 }
 #endif
 
@@ -3098,19 +3065,19 @@ WaterRenderMeshSet* Renderer_CreateVuCodePacketSet(
     void* codeAStart, void* codeAEnd,
     void* codeBStart, void* codeBEnd,
     void* codeCStart, void* codeCEnd) {
-    u32 vuAddrA = (reinterpret_cast<u32>(gWaterLevel2_002AC920) -
-                   reinterpret_cast<u32>(WaterLevel2Fn_002AC130)) >> 3;
-    u32 vuAddrB = (reinterpret_cast<u32>(gWaterLevel2_002ACD68) -
-                   reinterpret_cast<u32>(WaterLevel2Fn_002AC130)) >> 3;
-    u32 vuAddrC = (reinterpret_cast<u32>(gWaterLevel2_002AD570) -
-                   reinterpret_cast<u32>(WaterLevel2Fn_002AC130)) >> 3;
+    u32 vuAddrA = (reinterpret_cast<u32>(D_002AC920) -
+                   reinterpret_cast<u32>(func_002AC130)) >> 3;
+    u32 vuAddrB = (reinterpret_cast<u32>(D_002ACD68) -
+                   reinterpret_cast<u32>(func_002AC130)) >> 3;
+    u32 vuAddrC = (reinterpret_cast<u32>(D_002AD570) -
+                   reinterpret_cast<u32>(func_002AC130)) >> 3;
 
     result->mesh[0] = static_cast<WaterRenderMesh*>(
-        WaterLevel2Fn_001ec3a8(AllocMemory(8), codeAStart, codeAEnd, vuAddrA, 0));
+        FUN_001ec3a8(AllocMemory(8), codeAStart, codeAEnd, vuAddrA, 0));
     result->mesh[1] = static_cast<WaterRenderMesh*>(
-        WaterLevel2Fn_001ec3a8(AllocMemory(8), codeBStart, codeBEnd, vuAddrB, 0));
+        FUN_001ec3a8(AllocMemory(8), codeBStart, codeBEnd, vuAddrB, 0));
     result->mesh[2] = static_cast<WaterRenderMesh*>(
-        WaterLevel2Fn_001ec3a8(AllocMemory(8), codeCStart, codeCEnd, vuAddrC, 0));
+        FUN_001ec3a8(AllocMemory(8), codeCStart, codeCEnd, vuAddrC, 0));
     result->m_totalSize =
         result->mesh[0]->m_size + result->mesh[1]->m_size + result->mesh[2]->m_size;
     return result;
@@ -3161,11 +3128,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371938);
 #ifdef NON_MATCHING
 extern "C" void NormaliseAnglePtr(f32* angle) __asm__("FUN_00371a68");
 extern "C" void NormaliseAnglePtr(f32* angle) {
-    *angle = NormaliseAngle(*angle);
+    *angle = FUN_00369178(*angle);
 }
 #else
-extern "C" void NormaliseAnglePtr(f32* param_1) {
-    *param_1 = NormaliseAngle(*param_1);
+extern "C" void FUN_00371a68(f32* param_1) {
+    *param_1 = FUN_00369178(*param_1);
 }
 #endif
 
@@ -3234,7 +3201,7 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
         MenuPrefs_Initialise();
     }
     MenuPrefs_GetWidescreen(gpMenuPrefs);
-    f32 viewPlaneWidth = tanHalfFov * (gWaterLevel2_00488EC4 * CDraw_ms_fAspectRatio);
+    f32 viewPlaneWidth = tanHalfFov * (D_00488EC4 * CDraw_ms_fAspectRatio);
     f32 near = RwCameraGetNearClipPlane(Scene_camera);
     f32 radius = near * viewPlaneWidth;
     CVectorPad center = *NewSource + Front * near;
@@ -3281,10 +3248,10 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
         }
     }
 
-    f32 damp = Pow(gWaterLevel2_00488EC0, CTimer::ms_fTimeStep);
+    f32 damp = Pow(D_00488EC0, CTimer::ms_fTimeStep);
     cam->m_fAvoidTheGeometryProbsTimer *= damp;
-    WellBufferMe(1.0f, 0.2f, 0.05f, &gWaterLevel2_00488EB8, &gWaterLevel2_00488EBC, 0);
-    cam->m_vecClearGeometryVec = cam->m_vecClearGeometryVec * gWaterLevel2_00488EB8;
+    WellBufferMe(1.0f, 0.2f, 0.05f, &D_00488EB8, &D_00488EBC, 0);
+    cam->m_vecClearGeometryVec = cam->m_vecClearGeometryVec * D_00488EB8;
     cam->m_bMoveCamToAvoidGeom = 1;
 }
 #else
@@ -3297,7 +3264,7 @@ bool IsSpecialZoomVehicleModel(u32 modelIndex) {
     return modelIndex == 0xAD;
 }
 #else
-extern "C" bool IsSpecialZoomVehicleModel(u32 param) {
+extern "C" bool FUN_00372440(u32 param) {
     return param == 0xAD;
 }
 #endif
@@ -3338,7 +3305,7 @@ void CCamera::CamControl(void) {
     cam->m_bTargetJustCameOffTrain = 0;
     cam->m_bInATunnelAndABigVehicle = 0;
     cam->m_bJustJumpedOutOf1stPersonBecauseOfTarget = 0;
-    gWaterLevel2_00488F70 = 0;
+    D_00488F70 = 0;
 
     if (cam->Cams[cam->ActiveCam].CamTargetEntity == NULL && cam->m_pTargetEntity == NULL) {
         cam->m_pTargetEntity = gPlayers[PlayerInFocus].m_pPed;
@@ -3350,7 +3317,7 @@ void CCamera::CamControl(void) {
     }
     cam->m_bCullZoneChecksOn = (cam->m_iZoneCullFrameNumWereAt == 6);
     if (cam->m_bCullZoneChecksOn == 1 || cam->m_bRestoreByJumpCut != 0) {
-        cam->m_bFailedCullZoneTestPreviously = (WaterLevel2Fn_0040d3e0() != 0);
+        cam->m_bFailedCullZoneTestPreviously = (FUN_0040d3e0() != 0);
     }
     if (cam->m_bLookingAtPlayer == 1) {
         CPad* pad = CPad::GetPad(0);
@@ -3370,12 +3337,12 @@ void CCamera::CamControl(void) {
                 CCamera_Restore(cam);
                 cam->m_bTargetJustBeenOnTrain = 0;
                 cam->m_bTargetJustCameOffTrain = 1;
-                WaterLevel2Fn_0037c800(cam);
+                FUN_0037c800(cam);
             }
         }
         player = FindPlayerPed();
         if (player->m_nPedState == 0x32 || FindPlayerPed()->m_nLastPedState == 0x32) {
-            gWaterLevel2_006F43E0 = 0xB;
+            D_006F43E0 = 0xB;
             cam->m_pTargetEntity = FindPlayerPed();
         } else {
             target = static_cast<CEntity*>(cam->m_pTargetEntity);
@@ -3386,7 +3353,7 @@ void CCamera::CamControl(void) {
                 }
 
                 CPad* pad = CPad::GetPad(0);
-                if (WaterLevel2Fn_00286220(pad) != 0 && cam->m_bFreezePedZoomSwitch == 0 &&
+                if (FUN_00286220(pad) != 0 && cam->m_bFreezePedZoomSwitch == 0 &&
                     (cam->m_bLookingAtPlayer == 1 || cam->WhoIsInControlOfTheCamera == 3) &&
                     cam->m_WideScreenOn == 0) {
                     f32 zoom = cam->CarZoomIndicator - 1.0f;
@@ -3399,7 +3366,7 @@ void CCamera::CamControl(void) {
                     }
                 }
                 pad = CPad::GetPad(0);
-                if (WaterLevel2Fn_00286290(pad) != 0 && cam->m_bFreezePedZoomSwitch == 0 &&
+                if (FUN_00286290(pad) != 0 && cam->m_bFreezePedZoomSwitch == 0 &&
                     (cam->m_bLookingAtPlayer == 1 || cam->WhoIsInControlOfTheCamera == 3) &&
                     cam->m_WideScreenOn == 0) {
                     f32 zoom = cam->CarZoomIndicator + 1.0f;
@@ -3416,7 +3383,7 @@ void CCamera::CamControl(void) {
                         cam->CarZoomIndicator = 5.0f;
                     }
                 } else if (cam->CarZoomIndicator != 4.0f && cam->CarZoomIndicator != 0.0f) {
-                    gWaterLevel2_006F43E0 = 0x12;
+                    D_006F43E0 = 0x12;
                 }
 
                 s32 vehType = vehicle->m_vehType;
@@ -3433,15 +3400,15 @@ void CCamera::CamControl(void) {
                 if (vehType == 0 || vehType == 6) {
                     CCullZone* stairsZone = NULL;
                     if (vehType == 6) {
-                        if (WaterLevel2Fn_0040d3f0() != 0) {
-                            stairsZone = WaterLevel2Fn_0040d130();
+                        if (FUN_0040d3f0() != 0) {
+                            stairsZone = FUN_0040d130();
                             stairs = (stairsZone != NULL);
                         }
                     }
 
                     CVectorPad targetPos = target->m_matrix.pos;
                     bool inGarageCamZone = false;
-                    if (WaterLevel2Fn_0025d5c8(&targetPos) != 0) {
+                    if (FUN_0025d5c8(&targetPos) != 0) {
                         inGarageCamZone = true;
                     } else if (stairs) {
                         inGarageCamZone = true;
@@ -3659,21 +3626,21 @@ void CCamera::CamControl(void) {
                                 if (foundGround2 == 0) {
                                     ground2 = targetZ - 0.2f;
                                 }
-                                f32 tanHalfFov = Tan(cam->Cams[cam->ActiveCam].FOV * 0.008726647f);
+                                f32 tanHalfFov = FUN_0044a3c0(cam->Cams[cam->ActiveCam].FOV * 0.008726647f);
                                 camPosZ = ground2 + cam->m_fNearClipScript * tanHalfFov + 3.6f;
                             }
 
                             CVectorPad camPos(camPosX, camPosY, camPosZ);
                             zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
-                            WaterLevel2Fn_0037c3a8(cam, &camPos, &zeroVec);
+                            FUN_0037c3a8(cam, &camPos, &zeroVec);
                             cam->m_bGarageFixedCamPositionSet = 1;
                         }
 
-                        bool outsideOrStairs = (WaterLevel2Fn_0025d6b8() != 0) || stairs;
+                        bool outsideOrStairs = (FUN_0025d6b8() != 0) || stairs;
                         if (outsideOrStairs && cam->m_bGarageFixedCamPositionSet == 1 &&
                             (cam->m_bLookingAtPlayer == 1 || cam->WhoIsInControlOfTheCamera == 3)) {
                             if (cam->pToGarageWeAreIn != NULL || stairsZone != NULL) {
-                                gWaterLevel2_006F43E0 = 0xF;
+                                D_006F43E0 = 0xF;
                                 cam->m_bPlayerIsInGarage = 1;
                             }
                         } else {
@@ -3681,7 +3648,7 @@ void CCamera::CamControl(void) {
                                 cam->m_bPlayerIsInGarage = 0;
                                 cam->m_bJustCameOutOfGarage = 1;
                             }
-                            gWaterLevel2_006F43E0 = 0x12;
+                            D_006F43E0 = 0x12;
                         }
                     } else {
                         if (cam->m_bPlayerIsInGarage != 0) {
@@ -3689,49 +3656,49 @@ void CCamera::CamControl(void) {
                             cam->m_bJustCameOutOfGarage = 1;
                         }
                         cam->m_bGarageFixedCamPositionSet = 0;
-                        gWaterLevel2_006F43E0 = 0x12;
+                        D_006F43E0 = 0x12;
                     }
                 } else if (vehType == 1 || vehType == 2) {
-                    gWaterLevel2_006F43E0 = 0x16;
+                    D_006F43E0 = 0x16;
                 }
 
                 s32 vehicleAppearance = GetVehicleAppearance(static_cast<CEntity*>(cam->m_pTargetEntity));
                 s32 arrPos = 0;
-                WaterLevel2Fn_00377560(cam, vehicleAppearance, &arrPos);
+                FUN_00377560(cam, vehicleAppearance, &arrPos);
                 if (cam->CarZoomIndicator == 0.0f) {
                     if (cam->m_bPlayerIsInGarage != 0) {
                         // keep current zoom value
                     } else {
                         cam->CarZoomValue = 0.0f;
-                        gWaterLevel2_006F43E0 = 0x10;
+                        D_006F43E0 = 0x10;
                     }
                 } else {
                     f32 zoomIndicator = cam->CarZoomIndicator;
                     if (zoomIndicator == 1.0f) {
-                        cam->CarZoomValue = gWaterLevel2_004B9288[arrPos];
+                        cam->CarZoomValue = D_004B9288[arrPos];
                     } else if (zoomIndicator == 2.0f) {
-                        cam->CarZoomValue = gWaterLevel2_004B92A0[arrPos];
+                        cam->CarZoomValue = D_004B92A0[arrPos];
                     } else if (zoomIndicator == 3.0f) {
-                        cam->CarZoomValue = gWaterLevel2_004B92B8[arrPos];
+                        cam->CarZoomValue = D_004B92B8[arrPos];
                     }
                 }
                 if (cam->CarZoomIndicator == 4.0f && cam->m_bPlayerIsInGarage == 0) {
                     cam->CarZoomValue = 1.0f;
-                    gWaterLevel2_006F43E0 = 1;
+                    D_006F43E0 = 1;
                 }
                 if (vehType == 0 && cam->m_bPlayerIsInGarage == 0) {
                     CBaseModelInfo* modelInfo = static_cast<CBaseModelInfo*>(ms_modelInfoPtrs[target->m_nModelIndex]);
                     CColModel* col = modelInfo->GetColModel();
                     f32 height = col->m_boundBox.m_vecMax.z - col->m_boundBox.m_vecMin.z;
-                    if (WaterLevel2Fn_0040d408() != 0 && height >= 3.026f &&
+                    if (FUN_0040d408() != 0 && height >= 3.026f &&
                         cam->pToGarageWeAreInForHackAvoidFirstPerson == NULL) {
-                        gWaterLevel2_006F43E0 = 0x10;
+                        D_006F43E0 = 0x10;
                         cam->m_bInATunnelAndABigVehicle = 1;
                     }
                 }
-                if (gWaterLevel2_006F43E0 == 1) {
-                    if (WaterLevel2Fn_0040d408() != 0 || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
-                        gWaterLevel2_006F43E0 = 0x10;
+                if (D_006F43E0 == 1) {
+                    if (FUN_0040d408() != 0 || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
+                        D_006F43E0 = 0x10;
                     }
                 }
                 if (cam->m_bUseScriptZoomValueCar == 1) {
@@ -3772,14 +3739,14 @@ void CCamera::CamControl(void) {
                 WellBufferMe(closeInCarHeightTarget, 0.1f, 0.25f,
                              &activeCam->m_fCloseInCarHeightOffset,
                              &activeCam->m_fCloseInCarHeightOffsetSpeed, 0);
-                if (WaterLevel2Fn_00292cf0(activeCam) == 0) {
+                if (FUN_00292cf0(activeCam) == 0) {
                     activeCam->m_vecLastAboveWaterCamPosition = activeCam->Source;
                 } else if (!boatTarget && !(activeCam->CamTargetEntity)->IsPed()) {
-                    gWaterLevel2_006F43E0 = 0x17;
+                    D_006F43E0 = 0x17;
                 }
             } else if (target->IsPed()) {
                 CPad* pad = CPad::GetPad(0);
-                if (WaterLevel2Fn_00286220(pad) != 0 &&
+                if (FUN_00286220(pad) != 0 &&
                     (cam->m_bLookingAtPlayer == 1 || cam->WhoIsInControlOfTheCamera == 3) &&
                     cam->m_WideScreenOn == 0 && cam->m_bFailedCullZoneTestPreviously == 0 &&
                     cam->m_bFirstPersonBeingUsed == 0 && cam->m_bFreezePedZoomSwitch == 0 &&
@@ -3787,7 +3754,7 @@ void CCamera::CamControl(void) {
                     cam->PedZoomIndicator -= 1.0f;
                 }
                 pad = CPad::GetPad(0);
-                if (WaterLevel2Fn_00286290(pad) != 0 &&
+                if (FUN_00286290(pad) != 0 &&
                     (cam->m_bLookingAtPlayer == 1 || cam->WhoIsInControlOfTheCamera == 3) &&
                     cam->m_WideScreenOn == 0 && cam->m_bFailedCullZoneTestPreviously == 0 &&
                     cam->m_bFirstPersonBeingUsed == 0 && cam->m_bFreezePedZoomSwitch == 0 &&
@@ -3799,7 +3766,7 @@ void CCamera::CamControl(void) {
                 } else if (cam->PedZoomIndicator < 1.0f) {
                     cam->PedZoomIndicator = 3.0f;
                 }
-                gWaterLevel2_006F43E0 = 4;
+                D_006F43E0 = 4;
                 if (cam->PedZoomIndicator == 1.0f) {
                     cam->m_fPedZoomValue = 0.0f;
                 } else if (cam->PedZoomIndicator == 2.0f) {
@@ -3855,14 +3822,14 @@ void CCamera::CamControl(void) {
                              &activeCam->m_fCloseInPedHeightOffsetSpeed, 0);
 
                 CCullZone* stairsZone = NULL;
-                if (WaterLevel2Fn_0040d3f0() != 0) {
-                    stairsZone = WaterLevel2Fn_0040d130();
+                if (FUN_0040d3f0() != 0) {
+                    stairsZone = FUN_0040d130();
                     stairs = (stairsZone != NULL);
                 }
                 target = static_cast<CEntity*>(cam->m_pTargetEntity);
                 CVectorPad targetPos = target->m_matrix.pos;
                 bool inGarageCamZone = false;
-                if (WaterLevel2Fn_0025d5c8(&targetPos) != 0) {
+                if (FUN_0025d5c8(&targetPos) != 0) {
                     inGarageCamZone = true;
                 } else if (stairs) {
                     inGarageCamZone = true;
@@ -4037,16 +4004,16 @@ void CCamera::CamControl(void) {
                                 camPos.z = ground + 3.1f;
                             }
                             zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
-                            WaterLevel2Fn_0037c3a8(cam, &camPos, &zeroVec);
+                            FUN_0037c3a8(cam, &camPos, &zeroVec);
                             cam->m_bGarageFixedCamPositionSet = 1;
                         }
                     }
 
-                    bool outsideOrStairs = (WaterLevel2Fn_0025d6b8() != 0) || stairs;
+                    bool outsideOrStairs = (FUN_0025d6b8() != 0) || stairs;
                     if (outsideOrStairs && cam->m_bLookingAtPlayer == 1 &&
                         cam->m_bGarageFixedCamPositionSet == 1) {
                         if (garage != NULL || stairsZone != NULL) {
-                            gWaterLevel2_006F43E0 = 0xF;
+                            D_006F43E0 = 0xF;
                             cam->m_bPlayerIsInGarage = 1;
                         }
                     } else {
@@ -4054,7 +4021,7 @@ void CCamera::CamControl(void) {
                             cam->m_bPlayerIsInGarage = 0;
                             cam->m_bJustCameOutOfGarage = 1;
                         }
-                        gWaterLevel2_006F43E0 = 4;
+                        D_006F43E0 = 4;
                     }
                 } else {
                     if (cam->m_bPlayerIsInGarage != 0) {
@@ -4064,40 +4031,40 @@ void CCamera::CamControl(void) {
                     cam->m_bGarageFixedCamPositionSet = 0;
                 }
 
-                if (WaterLevel2Fn_00292cf0(&cam->Cams[cam->ActiveCam]) == 0) {
+                if (FUN_00292cf0(&cam->Cams[cam->ActiveCam]) == 0) {
                     cam->Cams[cam->ActiveCam].m_vecLastAboveWaterCamPosition = cam->Cams[cam->ActiveCam].Source;
                 } else if (cam->Cams[cam->ActiveCam].CamTargetEntity->IsPed()) {
-                    gWaterLevel2_006F43E0 = 0x17;
+                    D_006F43E0 = 0x17;
                 }
 
                 if (cam->PedZoomIndicator == 4.0f) {
-                    if (WaterLevel2Fn_0040d408() == 0 && CCullZones_CamNoRain() == 0 && CCullZones_PlayerNoRain() == 0 &&
+                    if (FUN_0040d408() == 0 && CCullZones_CamNoRain() == 0 && CCullZones_PlayerNoRain() == 0 &&
                         cam->m_bFirstPersonBeingUsed == 0 && cam->m_bPlayerIsInGarage == 0) {
-                        gWaterLevel2_006F43E0 = 0x25;
+                        D_006F43E0 = 0x25;
                     }
                 }
                 if (cam->m_PlayerMode_Mode != 0) {
-                    gWaterLevel2_006F43E0 = cam->m_PlayerMode_Mode;
+                    D_006F43E0 = cam->m_PlayerMode_Mode;
                 }
                 s16 weaponMode = cam->m_PlayerWeaponMode_Mode;
                 if (weaponMode != 0 && !stairs) {
                     if (static_cast<u16>(weaponMode - 7) < 2 || weaponMode == 0x22 || weaponMode == 0x2D ||
                         weaponMode == 0x2E || weaponMode == 0x2F ||
-                        WaterLevel2Fn_00292b00(&cam->Cams[cam->ActiveCam]) != 0) {
+                        FUN_00292b00(&cam->Cams[cam->ActiveCam]) != 0) {
                         if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x18) {
-                            if (gWaterLevel2_006F43E0 == 0x25) {
-                                gWaterLevel2_006F43E0 = weaponMode;
+                            if (D_006F43E0 == 0x25) {
+                                D_006F43E0 = weaponMode;
                             } else {
-                                if (WaterLevel2Fn_00292b00(&cam->Cams[cam->ActiveCam]) == 0) {
-                                    gWaterLevel2_006F43E0 = 4;
+                                if (FUN_00292b00(&cam->Cams[cam->ActiveCam]) == 0) {
+                                    D_006F43E0 = 4;
                                 } else {
-                                    gWaterLevel2_006F43E0 = weaponMode;
+                                    D_006F43E0 = weaponMode;
                                 }
                             }
                         } else {
-                            gWaterLevel2_006F43E0 = weaponMode;
+                            D_006F43E0 = weaponMode;
                         }
-                    } else if (gWaterLevel2_006F43E0 != 0x25) {
+                    } else if (D_006F43E0 != 0x25) {
                         target = static_cast<CEntity*>(cam->m_pTargetEntity);
                         bool targetDead = false;
                         CVectorPad targetPos = target->m_matrix.pos;
@@ -4114,30 +4081,30 @@ void CCamera::CamControl(void) {
                             if (player->m_pPointGunAt == NULL ||
                                 (static_cast<CPed*>(player->m_pPointGunAt)->m_nPedState != 0x3A &&
                                  (static_cast<CPed*>(player->m_pPointGunAt))->m_nPedState != 0x39)) {
-                                deadPedDist = gWaterLevel2_00488F88;
+                                deadPedDist = D_00488F88;
                             } else {
                                 targetDead = true;
                             }
                             f32 targetDist = CVectorSqrt(playerToTarget.x * playerToTarget.x +
                                                          playerToTarget.y * playerToTarget.y);
-                            f32 camAngle = CamATan2(playerToCam.y, playerToCam.x);
-                            gWaterLevel2_006F43E0 = cam->m_PlayerWeaponMode_Mode;
+                            f32 camAngle = FUN_0044a648(playerToCam.y, playerToCam.x);
+                            D_006F43E0 = cam->m_PlayerWeaponMode_Mode;
                             if (camAngle < 0.0f) {
                                 camAngle += 6.2831855f;
                             }
                             f32 fixedModeDist = 0.0f;
-                            if ((gWaterLevel2_006F43E0 == 0x1C || gWaterLevel2_006F43E0 == 0xB) &&
+                            if ((D_006F43E0 == 0x1C || D_006F43E0 == 0xB) &&
                                 (cam->m_uiTransitionState == 0 ||
                                  cam->Cams[cam->ActiveCam].Mode == 0x23) &&
                                 targetDist < deadPedDist && targetDead) {
                                 fixedModeDist = 5.6f;
-                                if (gWaterLevel2_006F43E0 == 0x1C) {
+                                if (D_006F43E0 == 0x1C) {
                                     fixedModeDist = 5.0f;
                                 }
-                                gWaterLevel2_006F43E0 = 0x23;
+                                D_006F43E0 = 0x23;
                             }
-                            if (gWaterLevel2_006F43E0 == 0x23) {
-                                if (gWaterLevel2_00488F84 == 0) {
+                            if (D_006F43E0 == 0x23) {
+                                if (D_00488F84 == 0) {
                                     hitEntity = NULL;
                                     CVectorPad fixedPos = target->m_matrix.pos;
                                     fixedPos.x += GameCos(camAngle) * fixedModeDist;
@@ -4146,15 +4113,15 @@ void CCamera::CamControl(void) {
                                     if (CWorld_ProcessLineOfSight(&target->m_matrix.pos, &fixedPos, &colPoint,
                                                      &hitEntity, 1, 0, 0, 1, 0, 1, 1, 0, 0) == 0) {
                                         zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
-                                        WaterLevel2Fn_0037c3a8(cam, &fixedPos, &zeroVec);
+                                        FUN_0037c3a8(cam, &fixedPos, &zeroVec);
                                     } else {
                                         zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
-                                        WaterLevel2Fn_0037c3a8(cam, &colPoint.m_vecPosition, &zeroVec);
+                                        FUN_0037c3a8(cam, &colPoint.m_vecPosition, &zeroVec);
                                     }
-                                    gWaterLevel2_00488F84 = 1;
+                                    D_00488F84 = 1;
                                 }
                             } else {
-                                gWaterLevel2_00488F84 = 0;
+                                D_00488F84 = 0;
                             }
                         }
                     }
@@ -4170,16 +4137,16 @@ void CCamera::CamControl(void) {
     player = playerInfo->m_pPed;
     bool startArrestCam = false;
     if (player->m_nPedState == 0x41) {
-        gWaterLevel2_00488F8C = 1;
-    } else if (gWaterLevel2_00488F8C != 0) {
-        gWaterLevel2_00488F8C = 0;
+        D_00488F8C = 1;
+    } else if (D_00488F8C != 0) {
+        D_00488F8C = 0;
         stopArrestCam = true;
     }
-    bool wasArrested = (gWaterLevel2_006F43E4 == 0x41);
-    gWaterLevel2_006F43E4 = player->m_nPedState;
+    bool wasArrested = (D_006F43E4 == 0x41);
+    D_006F43E4 = player->m_nPedState;
     if (wasArrested) {
         startArrestCam = false;
-    } else if (gWaterLevel2_006F43E4 == 0x41) {
+    } else if (D_006F43E4 == 0x41) {
         if (cam->CarZoomIndicator == 0.0f) {
             if (!(static_cast<CEntity*>(cam->m_pTargetEntity))->IsVehicle()) {
                 startArrestCam = true;
@@ -4191,17 +4158,17 @@ void CCamera::CamControl(void) {
         startArrestCam = false;
     }
     if (startArrestCam) {
-        gWaterLevel2_006F43E8 = 0x20;
-        gWaterLevel2_006F43E0 = 0x20;
+        D_006F43E8 = 0x20;
+        D_006F43E0 = 0x20;
         cam->Cams[cam->ActiveCam].ResetStatics = 1;
     } else if (player->m_nPedState == 0x41) {
-        gWaterLevel2_006F43E0 = static_cast<s16>(gWaterLevel2_006F43E8);
+        D_006F43E0 = static_cast<s16>(D_006F43E8);
     }
 
     // Process dead player
     if (gPlayers[PlayerInFocus].m_pPed->m_nPedState == 0x3A) {
         if (cam->Cams[cam->ActiveCam].Mode == 0x1D) {
-            gWaterLevel2_006F43E0 = 0x1D;
+            D_006F43E0 = 0x1D;
         } else {
             target = static_cast<CEntity*>(cam->m_pTargetEntity);
             bool useArrestCam = false;
@@ -4212,7 +4179,7 @@ void CCamera::CamControl(void) {
                     if (nearPed != NULL && nearPed->m_nPedState == 0x36) {
                         CVectorPad dist = nearPed->m_matrix.pos - target->m_matrix.pos;
                         if (dist.Magnitude() < 4.0f) {
-                            gWaterLevel2_006F43E0 = 0x20;
+                            D_006F43E0 = 0x20;
                             useArrestCam = true;
                             cam->Cams[cam->ActiveCam].ResetStatics = 1;
                             break;
@@ -4221,12 +4188,12 @@ void CCamera::CamControl(void) {
                 }
             }
             if (!useArrestCam) {
-                if (WaterLevel2Fn_0024a430() != NULL &&
+                if (FUN_0024a430() != NULL &&
                     (FindPlayerPed()->m_pMyVehicle != NULL) &&
                     (FindPlayerPed()->m_pMyVehicle->m_vehType == 4)) {
                     cam->m_bLookingAtPlayer = 1;
                 }
-                gWaterLevel2_006F43E0 = 0x1D;
+                D_006F43E0 = 0x1D;
                 cam->Cams[cam->ActiveCam].ResetStatics = 1;
             }
         }
@@ -4234,16 +4201,16 @@ void CCamera::CamControl(void) {
 
     // Restore with a jump cut
     if (cam->m_bRestoreByJumpCut == 1) {
-        if (gWaterLevel2_006F43E0 != 4 && gWaterLevel2_006F43E0 != 0x22 && gWaterLevel2_006F43E0 != 7 &&
-            gWaterLevel2_006F43E0 != 8 && gWaterLevel2_006F43E0 != 0x2E && gWaterLevel2_006F43E0 != 0x2F &&
-            gWaterLevel2_006F43E0 != 0xB && gWaterLevel2_006F43E0 != 0x1C && gWaterLevel2_006F43E0 != 0x23 &&
-            gWaterLevel2_006F43E0 != 0x12 && gWaterLevel2_006F43E0 != 3 && gWaterLevel2_006F43E0 != 0x16) {
-            if (gWaterLevel2_00488EB4 == 0) {
-                WaterLevel2Fn_0037c2c8(cam);
+        if (D_006F43E0 != 4 && D_006F43E0 != 0x22 && D_006F43E0 != 7 &&
+            D_006F43E0 != 8 && D_006F43E0 != 0x2E && D_006F43E0 != 0x2F &&
+            D_006F43E0 != 0xB && D_006F43E0 != 0x1C && D_006F43E0 != 0x23 &&
+            D_006F43E0 != 0x12 && D_006F43E0 != 3 && D_006F43E0 != 0x16) {
+            if (D_00488EB4 == 0) {
+                FUN_0037c2c8(cam);
             }
         }
-        gWaterLevel2_006F43E0 = cam->m_iModeToGoTo;
-        cam->Cams[cam->ActiveCam].Mode = gWaterLevel2_006F43E0;
+        D_006F43E0 = cam->m_iModeToGoTo;
+        cam->Cams[cam->ActiveCam].Mode = D_006F43E0;
         cam->m_bJust_Switched = 1;
         cam->Cams[cam->ActiveCam].ResetStatics = 1;
         cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
@@ -4275,8 +4242,8 @@ void CCamera::CamControl(void) {
         cam->m_vecDoingSpecialInterPolation = 0;
     }
 
-    if (gWaterLevel2_0048A658 != 0) {
-        gWaterLevel2_006F43E0 = 9;
+    if (D_0048A658 != 0) {
+        D_006F43E0 = 9;
     }
 
     // Obbe cinema cameras
@@ -4293,14 +4260,14 @@ void CCamera::CamControl(void) {
             }
         }
     }
-    if (cam->m_bTargetJustBeenOnTrain == 1 || gWaterLevel2_006F43E0 == 0x1D ||
-        gWaterLevel2_006F43E0 == 0x17 || gWaterLevel2_006F43E0 == 0x1C || gWaterLevel2_006F43E0 == 0xB ||
-        gWaterLevel2_006F43E0 == 7 || gWaterLevel2_006F43E0 == 0x23 || gWaterLevel2_006F43E0 == 8 ||
-        gWaterLevel2_006F43E0 == 0x17 ||
-        gWaterLevel2_006F43E0 == 0x20 || gWaterLevel2_006F43E0 == 0x21 || gWaterLevel2_006F43E0 == 0x22 ||
-        gWaterLevel2_006F43E0 == 0x24 || gWaterLevel2_006F43E0 == 0x27 || gWaterLevel2_006F43E0 == 0x28 ||
-        gWaterLevel2_006F43E0 == 0x2A || gWaterLevel2_006F43E0 == 0x2B || gWaterLevel2_006F43E0 == 0x29 ||
-        gWaterLevel2_006F43E0 == 0x2D || gWaterLevel2_006F43E0 == 0x2E || gWaterLevel2_006F43E0 == 0x2F ||
+    if (cam->m_bTargetJustBeenOnTrain == 1 || D_006F43E0 == 0x1D ||
+        D_006F43E0 == 0x17 || D_006F43E0 == 0x1C || D_006F43E0 == 0xB ||
+        D_006F43E0 == 7 || D_006F43E0 == 0x23 || D_006F43E0 == 8 ||
+        D_006F43E0 == 0x17 ||
+        D_006F43E0 == 0x20 || D_006F43E0 == 0x21 || D_006F43E0 == 0x22 ||
+        D_006F43E0 == 0x24 || D_006F43E0 == 0x27 || D_006F43E0 == 0x28 ||
+        D_006F43E0 == 0x2A || D_006F43E0 == 0x2B || D_006F43E0 == 0x29 ||
+        D_006F43E0 == 0x2D || D_006F43E0 == 0x2E || D_006F43E0 == 0x2F ||
         cam->WhoIsInControlOfTheCamera == 1 || cam->m_bJustCameOutOfGarage != 0 ||
         cam->m_bPlayerIsInGarage != 0) {
         canUseObbeCam = false;
@@ -4322,7 +4289,7 @@ void CCamera::CamControl(void) {
                 switchByJumpCut = (cam->m_bPlayerIsInGarage != 0 &&
                                    cam->m_bObbeCinematicCarCamOn != 0);
                 canUseObbeCam = false;
-                WaterLevel2Fn_00376c90();
+                FUN_00376c90();
                 goto obbe_done;
             }
         }
@@ -4331,7 +4298,7 @@ void CCamera::CamControl(void) {
             if (target->IsVehicle()) {
                 s32 app = GetVehicleAppearance(target);
                 if (app == 3 || GetVehicleAppearance(static_cast<CEntity*>(cam->m_pTargetEntity)) == 5) {
-                    WaterLevel2Fn_0037bc38(cam);
+                    FUN_0037bc38(cam);
                     goto obbe_done;
                 }
                 target = static_cast<CEntity*>(cam->m_pTargetEntity);
@@ -4340,9 +4307,9 @@ void CCamera::CamControl(void) {
             }
             if (target->IsVehicle() &&
                 (static_cast<CVehicle*>(target)->m_vehType == 1 || (static_cast<CVehicle*>(target))->m_vehType == 2)) {
-                WaterLevel2Fn_0037bab8(cam);
+                FUN_0037bab8(cam);
             } else {
-                WaterLevel2Fn_0037b938(cam);
+                FUN_0037b938(cam);
             }
             goto obbe_done;
         }
@@ -4351,41 +4318,41 @@ void CCamera::CamControl(void) {
     }
 
 do_ped_obbe_camera:
-    WaterLevel2Fn_0037bdc0(cam);
+    FUN_0037bdc0(cam);
 obbe_done:
     (void)obbePedCamera;
 
     // Transition selection
     if (cam->m_bLookingAtPlayer == 1) {
-        if (gWaterLevel2_006F43E0 == 1 || gWaterLevel2_006F43E0 == 0x10 || gWaterLevel2_006F43E0 == 0x25) {
+        if (D_006F43E0 == 1 || D_006F43E0 == 0x10 || D_006F43E0 == 0x25) {
             switchByJumpCut = true;
-        } else if (gWaterLevel2_006F43E0 == 0x12 || gWaterLevel2_006F43E0 == 0x16) {
+        } else if (D_006F43E0 == 0x12 || D_006F43E0 == 0x16) {
             s16 mode = cam->Cams[cam->ActiveCam].Mode;
             if (mode == 0x10 || mode == 1 || mode == 0x25) {
                 switchByJumpCut = true;
             }
-        } else if (gWaterLevel2_006F43E0 == 0xF && cam->Cams[cam->ActiveCam].Mode == 1) {
+        } else if (D_006F43E0 == 0xF && cam->Cams[cam->ActiveCam].Mode == 1) {
             switchByJumpCut = true;
         }
 
         target = static_cast<CEntity*>(cam->m_pTargetEntity);
-        if ((gWaterLevel2_006F43E0 == 0xB || gWaterLevel2_006F43E0 == 0x1C) &&
+        if ((D_006F43E0 == 0xB || D_006F43E0 == 0x1C) &&
             target != NULL && target->IsPed()) {
-            if (gWaterLevel2_006F43E0 == 0xB && cam->Cams[cam->ActiveCam].Mode == 4) {
+            if (D_006F43E0 == 0xB && cam->Cams[cam->ActiveCam].Mode == 4) {
                 CPed* targetPed = static_cast<CPed*>(target);
                 f32 angle;
                 if (targetPed->m_pPointGunAt == NULL) {
                     if (-targetPed->m_matrix.up.x == 0.0f && targetPed->m_matrix.up.y == 0.0f) {
                         angle = 0.0f;
                     } else {
-                        angle = CamATan2(-targetPed->m_matrix.up.x, targetPed->m_matrix.up.y);
+                        angle = FUN_0044a648(-targetPed->m_matrix.up.x, targetPed->m_matrix.up.y);
                     }
                 } else {
                     CVectorPad diff = targetPed->m_pPointGunAt->GetPosition() - targetPed->GetPosition();
                     if (-diff.x == 0.0f && diff.y == 0.0f) {
                         angle = 0.0f;
                     } else {
-                        angle = CamATan2(-diff.x, diff.y);
+                        angle = FUN_0044a648(-diff.x, diff.y);
                     }
                 }
                 angle -= 1.5707964f;
@@ -4403,28 +4370,28 @@ obbe_done:
             }
         }
 
-        if (gWaterLevel2_006F43E0 == 1) {
+        if (D_006F43E0 == 1) {
             if (cam->Cams[cam->ActiveCam].Mode == 0x25) {
                 switchByJumpCut = false;
             } else if (cam->Cams[cam->ActiveCam].Mode == 0x1D) {
                 switchByJumpCut = false;
             }
-        } else if (gWaterLevel2_006F43E0 == 0x25 &&
+        } else if (D_006F43E0 == 0x25 &&
                    (cam->Cams[cam->ActiveCam].Mode == 1 ||
                     cam->Cams[cam->ActiveCam].Mode == 0x1D)) {
             switchByJumpCut = false;
         }
 
         bool classified = false;
-        if ((gWaterLevel2_006F43E0 == 0x10 || gWaterLevel2_006F43E0 == 7 || gWaterLevel2_006F43E0 == 0x22 ||
-             gWaterLevel2_006F43E0 == 8 || gWaterLevel2_006F43E0 == 0x27 || gWaterLevel2_006F43E0 == 0x28 ||
-             gWaterLevel2_006F43E0 == 0x2A || gWaterLevel2_006F43E0 == 0x2B || gWaterLevel2_006F43E0 == 0x29 ||
-             gWaterLevel2_006F43E0 == 0x2D || gWaterLevel2_006F43E0 == 0x20 || gWaterLevel2_006F43E0 == 0x21 ||
-             gWaterLevel2_006F43E0 == 0x2E || gWaterLevel2_006F43E0 == 0x2F) &&
+        if ((D_006F43E0 == 0x10 || D_006F43E0 == 7 || D_006F43E0 == 0x22 ||
+             D_006F43E0 == 8 || D_006F43E0 == 0x27 || D_006F43E0 == 0x28 ||
+             D_006F43E0 == 0x2A || D_006F43E0 == 0x2B || D_006F43E0 == 0x29 ||
+             D_006F43E0 == 0x2D || D_006F43E0 == 0x20 || D_006F43E0 == 0x21 ||
+             D_006F43E0 == 0x2E || D_006F43E0 == 0x2F) &&
             target != NULL && target->IsPed()) {
             switchByJumpCut = true;
             classified = true;
-        } else if (gWaterLevel2_006F43E0 == 0xF && cam->m_bPlayerIsInGarage == 1) {
+        } else if (D_006F43E0 == 0xF && cam->m_bPlayerIsInGarage == 1) {
             s16 oldMode = cam->Cams[cam->ActiveCam].Mode;
             bool checkTarget = false;
             if (oldMode == 7 || oldMode == 0x2D || oldMode == 8 ||
@@ -4449,17 +4416,17 @@ obbe_done:
             if (!classified) {
                 classified = true;
             }
-        } else if (gWaterLevel2_006F43E0 != 4) {
-            if (gWaterLevel2_006F43E0 == 0x24) {
+        } else if (D_006F43E0 != 4) {
+            if (D_006F43E0 == 0x24) {
                 if (cam->Cams[cam->ActiveCam].Mode == 0x10) {
                     switchByJumpCut = true;
                 }
             } else {
-                if (gWaterLevel2_006F43E0 == 0x26 || static_cast<u16>(gWaterLevel2_006F43E0 - 0x20) < 2 ||
-                    gWaterLevel2_006F43E0 == 0x1D) {
+                if (D_006F43E0 == 0x26 || static_cast<u16>(D_006F43E0 - 0x20) < 2 ||
+                    D_006F43E0 == 0x1D) {
                     switchByJumpCut = true;
                 } else if (cam->Cams[cam->ActiveCam].Mode == 0x1D) {
-                    if (gWaterLevel2_006F43E0 != 0x1D) {
+                    if (D_006F43E0 != 0x1D) {
                         switchByJumpCut = true;
                     }
                 }
@@ -4469,7 +4436,7 @@ obbe_done:
             s16 oldMode = cam->Cams[cam->ActiveCam].Mode;
             bool syphonJumpCut = false;
             if (oldMode == 0xB || oldMode == 0x1C) {
-                syphonJumpCut = (WaterLevel2Fn_001f1698(static_cast<CPed*>(target)) == 0);
+                syphonJumpCut = (FUN_001f1698(static_cast<CPed*>(target)) == 0);
             }
             s16 modeNow = cam->Cams[cam->ActiveCam].Mode;
             bool pathA = false;
@@ -4489,7 +4456,7 @@ obbe_done:
                         modeNow == 0x27 || modeNow == 0x28 || modeNow == 0x2A ||
                         modeNow == 0x2B || modeNow == 0x29 || modeNow == 0x2D ||
                         modeNow == 0x2F) {
-                        f32 ang = CamATan2(cam->Cams[cam->ActiveCam].Front.y,
+                        f32 ang = FUN_0044a648(cam->Cams[cam->ActiveCam].Front.y,
                                                cam->Cams[cam->ActiveCam].Front.x);
                         if (ang < 0.0f) {
                             ang += 6.2831855f;
@@ -4514,13 +4481,13 @@ obbe_done:
                         if (vx == 0.001f && vy == 0.001f) {
                             vy = 1.0f;
                         }
-                        f32 ang = CamATan2(vy, vx);
+                        f32 ang = FUN_0044a648(vy, vx);
                         if (ang < 0.0f) {
                             ang += 6.2831855f;
                         }
                         cam->Cams[cam->ActiveCam].m_fTransitionBeta = ang;
                     } else {
-                        f32 ang = CamATan2(cam->Cams[cam->ActiveCam].Front.y,
+                        f32 ang = FUN_0044a648(cam->Cams[cam->ActiveCam].Front.y,
                                                cam->Cams[cam->ActiveCam].Front.x);
                         if (ang < 0.0f) {
                             ang += 6.2831855f;
@@ -4536,7 +4503,7 @@ obbe_done:
             classified = true;
         }
 
-        if (gWaterLevel2_006F43E0 != cam->Cams[cam->ActiveCam].Mode) {
+        if (D_006F43E0 != cam->Cams[cam->ActiveCam].Mode) {
             if (cam->Cams[cam->ActiveCam].CamTargetEntity == NULL) {
                 switchByJumpCut = true;
             }
@@ -4548,7 +4515,7 @@ obbe_done:
                 if (target->m_nModelIndex != 0xF4) {
                     // leave inBombShop false
                 } else {
-                    if (gWaterLevel2_006F43E0 != cam->Cams[cam->ActiveCam].Mode) {
+                    if (D_006F43E0 != cam->Cams[cam->ActiveCam].Mode) {
                         switchByJumpCut = true;
                     }
                 }
@@ -4559,18 +4526,18 @@ obbe_done:
 
         u8 transitionState = cam->m_uiTransitionState;
         if ((transitionState == 0 || switchByJumpCut) &&
-            gWaterLevel2_006F43E0 != cam->Cams[cam->ActiveCam].Mode) {
+            D_006F43E0 != cam->Cams[cam->ActiveCam].Mode) {
             if (switchByJumpCut) {
                 if ((cam->m_bPlayerIsInGarage == 0 || cam->m_bJustCameOutOfGarage != 0) &&
-                    gWaterLevel2_006F43E0 != 4 && gWaterLevel2_006F43E0 != 0x22 && gWaterLevel2_006F43E0 != 7 &&
-                    gWaterLevel2_006F43E0 != 8 && gWaterLevel2_006F43E0 != 0x2E && gWaterLevel2_006F43E0 != 0x2F &&
-                    gWaterLevel2_006F43E0 != 0xB && gWaterLevel2_006F43E0 != 0x10 && gWaterLevel2_006F43E0 != 0x1C &&
-                    gWaterLevel2_006F43E0 != 0x23) {
-                    if (gWaterLevel2_00488EB4 == 0) {
-                        WaterLevel2Fn_0037c2c8(cam);
+                    D_006F43E0 != 4 && D_006F43E0 != 0x22 && D_006F43E0 != 7 &&
+                    D_006F43E0 != 8 && D_006F43E0 != 0x2E && D_006F43E0 != 0x2F &&
+                    D_006F43E0 != 0xB && D_006F43E0 != 0x10 && D_006F43E0 != 0x1C &&
+                    D_006F43E0 != 0x23) {
+                    if (D_00488EB4 == 0) {
+                        FUN_0037c2c8(cam);
                     }
                 }
-                cam->Cams[cam->ActiveCam].Mode = gWaterLevel2_006F43E0;
+                cam->Cams[cam->ActiveCam].Mode = D_006F43E0;
                 cam->m_bJust_Switched = 1;
                 cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
                 cam->Cams[cam->ActiveCam].CamTargetEntity = static_cast<CEntity*>(cam->m_pTargetEntity);
@@ -4598,7 +4565,7 @@ obbe_done:
                 if (cam->m_bWaitForInterpolToFinish != 0) {
                     goto done_transition_update;
                 }
-                WaterLevel2Fn_0037c9c8(cam, gWaterLevel2_006F43E0);
+                FUN_0037c9c8(cam, D_006F43E0);
                 if (cam->m_pTargetEntity != NULL) {
                     static_cast<CEntity*>(cam->m_pTargetEntity)->RegisterReference(
                 reinterpret_cast<CEntity**>(&cam->m_pTargetEntity));
@@ -4611,13 +4578,13 @@ obbe_done:
             }
         }
 
-        if (transitionState != 0 && gWaterLevel2_006F43E0 != cam->Cams[cam->ActiveCam].Mode) {
+        if (transitionState != 0 && D_006F43E0 != cam->Cams[cam->ActiveCam].Mode) {
             bool startTransition = true;
             s16 currentMode = cam->Cams[cam->ActiveCam].Mode;
-            if (gWaterLevel2_006F43E0 == 0x24 || currentMode == 0x24) {
+            if (D_006F43E0 == 0x24 || currentMode == 0x24) {
                 startTransition = false;
             }
-            if (gWaterLevel2_006F43E0 == 4) {
+            if (D_006F43E0 == 4) {
                 if (cam->Cams[cam->ActiveCam].Mode == 0x24) {
                     startTransition = false;
                 }
@@ -4637,7 +4604,7 @@ obbe_done:
                     if (cam->m_pTargetEntity != NULL &&
                         (static_cast<CEntity*>(cam->m_pTargetEntity))->IsPed() &&
                         CVectorSqrt(dx * dx + dy * dy + dz * dz) > 17.5f) {
-                        if (gWaterLevel2_006F43E0 == 0xB || gWaterLevel2_006F43E0 == 0x1C) {
+                        if (D_006F43E0 == 0xB || D_006F43E0 == 0x1C) {
                             cam->m_bWaitForInterpolToFinish = 1;
                         }
                     }
@@ -4648,13 +4615,13 @@ obbe_done:
             }
             if (startTransition) {
                 cam->m_vecDoingSpecialInterPolation = 1;
-                transitionMode = gWaterLevel2_006F43E0;
+                transitionMode = D_006F43E0;
                 goto call_start_transition_shared;
             }
             goto done_transition_update;
         }
 
-        if (gWaterLevel2_006F43E0 == 0xF &&
+        if (D_006F43E0 == 0xF &&
             static_cast<CEntity*>(cam->m_pTargetEntity) != cam->Cams[cam->ActiveCam].CamTargetEntity &&
             cam->m_bPlayerIsInGarage != 0) {
             if (transitionState == 0) {
@@ -4662,7 +4629,7 @@ obbe_done:
                 goto call_start_transition_shared;
             }
             cam->m_vecDoingSpecialInterPolation = 1;
-            WaterLevel2Fn_0037c9c8(cam, gWaterLevel2_006F43E0);
+            FUN_0037c9c8(cam, D_006F43E0);
             goto shared_target_refs;
         }
         goto done_transition_update;
@@ -4671,13 +4638,13 @@ obbe_done:
         jumpCutTo1stPrs = false;
         if (cam->m_bEnable1rstPersonCamCntrlsScript == 1 ||
             cam->m_bAllow1rstPersonWeaponsCamera == 1) {
-            if (gWaterLevel2_006F43E0 == 0x10) {
+            if (D_006F43E0 == 0x10) {
                 jumpCutTo1stPrs = (cam->Cams[cam->ActiveCam].Mode != 0x10);
             } else {
                 s16 wm = cam->m_PlayerWeaponMode_Mode;
                 if (wm == 7 || wm == 0x10 || wm == 8) {
                     CPad* pad = CPad::GetPad(0);
-                    if (WaterLevel2Fn_002864a8(pad) != 0 && cam->m_bAllow1rstPersonWeaponsCamera != 0) {
+                    if (FUN_002864a8(pad) != 0 && cam->m_bAllow1rstPersonWeaponsCamera != 0) {
                         jumpCutTo1stPrs = true;
                         useWeaponModeLocal = true;
                     }
@@ -4696,8 +4663,8 @@ obbe_done:
         s32 startInter = cam->m_bStartInterScript;
         if (transitionState == 0) {
             if (startInter == 1 && cam->m_iTypeOfSwitch == 1) {
-                gWaterLevel2_006F43E0 = cam->m_iModeToGoTo;
-                transitionMode = gWaterLevel2_006F43E0;
+                D_006F43E0 = cam->m_iModeToGoTo;
+                transitionMode = D_006F43E0;
                 goto call_start_transition_shared;
             }
             if (startInter == 1 && cam->m_iTypeOfSwitch == 2) {
@@ -4733,14 +4700,14 @@ obbe_done:
                 }
                 goto done_transition_update;
             }
-            gWaterLevel2_006F43E0 = cam->m_iModeToGoTo;
+            D_006F43E0 = cam->m_iModeToGoTo;
             cam->m_vecDoingSpecialInterPolation = 1;
-            transitionMode = gWaterLevel2_006F43E0;
+            transitionMode = D_006F43E0;
             goto call_start_transition_shared;
         }
     }
 call_start_transition_shared:
-    WaterLevel2Fn_0037c9c8(cam, transitionMode);
+    FUN_0037c9c8(cam, transitionMode);
 shared_target_refs:
     if (cam->m_pTargetEntity != NULL) {
         static_cast<CEntity*>(cam->m_pTargetEntity)->RegisterReference(
@@ -4759,7 +4726,7 @@ shared_cam_target_ref:
 apply_jumpcut:
     cam->m_uiTransitionState = 0;
     cam->m_vecDoingSpecialInterPolation = 0;
-    if (enableFirstPerson == 1 && gWaterLevel2_006F43E0 == 0x10) {
+    if (enableFirstPerson == 1 && D_006F43E0 == 0x10) {
         cam->Cams[cam->ActiveCam].Mode = 0x10;
     } else {
         if (useWeaponMode) {
@@ -4813,18 +4780,18 @@ done_transition_update:
     if (!canUseObbeCam) {
         if (cam->WhoIsInControlOfTheCamera == 3) {
             switchedFromObbe = true;
-            WaterLevel2Fn_0037c0e8(cam);
-            WaterLevel2Fn_0037c2c8(cam);
+            FUN_0037c0e8(cam);
+            FUN_0037c2c8(cam);
         }
     }
     if (prevMode != cam->Cams[cam->ActiveCam].Mode || switchedFromObbe ||
         prevMode == 4 || prevMode == 0x12) {
         CPad* pad = CPad::GetPad(0);
-        if (WaterLevel2Fn_002862d8(pad) != 0 &&
+        if (FUN_002862d8(pad) != 0 &&
             (cam->m_bLookingAtPlayer == 1 || cam->WhoIsInControlOfTheCamera == 3) &&
             cam->m_WideScreenOn == 0) {
             if (cam->WhoIsInControlOfTheCamera == 3) {
-                if (gWaterLevel2_00488F70 == 1) {
+                if (D_00488F70 == 1) {
                     PlayFrontEndSound(DMAudio, 0xB4, 0);
                 }
             } else {

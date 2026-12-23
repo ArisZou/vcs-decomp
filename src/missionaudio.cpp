@@ -70,48 +70,48 @@ struct ZoneBuildingPair {
     ZoneBuildingData* m_pData;
 };
 
-extern char gMissionAudio_00499728[] __asm__("D_00499728");
-extern char gMissionAudio_00499738[] __asm__("D_00499738");
-extern char gMissionAudio_00499748[] __asm__("D_00499748");
-extern char gMissionAudio_00499750[] __asm__("D_00499750");
-extern const char gMissionAudio_00499770[] __asm__("D_00499770");
-extern const char gMissionAudio_004998F0[] __asm__("D_004998F0");
-extern const char gMissionAudio_00499908[] __asm__("D_00499908");
-extern const char gMissionAudio_00499918[] __asm__("D_00499918");
-extern const char gMissionAudio_00499930[] __asm__("D_00499930");
-extern const char gMissionAudio_00499960[] __asm__("D_00499960");
-extern const char gMissionAudio_00499988[] __asm__("D_00499988");
-extern const char gMissionAudio_004999A8[] __asm__("D_004999A8");
-extern const char gMissionAudio_004999C0[] __asm__("D_004999C0");
-extern const char gMissionAudio_004999D8[] __asm__("D_004999D8");
-extern const char gMissionAudio_004999F8[] __asm__("D_004999F8");
+extern char D_00499728[];
+extern char D_00499738[];
+extern char D_00499748[];
+extern char D_00499750[];
+extern const char D_00499770[];
+extern const char D_004998F0[];
+extern const char D_00499908[];
+extern const char D_00499918[];
+extern const char D_00499930[];
+extern const char D_00499960[];
+extern const char D_00499988[];
+extern const char D_004999A8[];
+extern const char D_004999C0[];
+extern const char D_004999D8[];
+extern const char D_004999F8[];
 
-extern u8 gMissionAudio_004CB271[] __asm__("D_004CB271");
-extern char* gMissionAudio_004CD7C0 __asm__("D_004CD7C0");
-extern s32 gMissionAudio_004CD7C4 __asm__("D_004CD7C4");
-extern s32 gMissionAudio_004CD7C8 __asm__("D_004CD7C8");
-extern s32 gMissionAudio_004CD7D0[] __asm__("D_004CD7D0");
-extern s32 gMissionAudio_004CD894 __asm__("D_004CD894");
-extern s32 gMissionAudio_004CD898 __asm__("D_004CD898");
-extern char gMissionAudio_004CD8D8[] __asm__("D_004CD8D8");
-extern s32 gMissionAudio_004CD918 __asm__("D_004CD918");
+extern u8 D_004CB271[];
+extern char* D_004CD7C0;
+extern s32 D_004CD7C4;
+extern s32 D_004CD7C8;
+extern s32 D_004CD7D0[];
+extern s32 D_004CD894;
+extern s32 D_004CD898;
+extern char D_004CD8D8[];
+extern s32 D_004CD918;
 
-extern s32 gMissionAudio_004818C8 __asm__("D_004818C8");
-extern void (*gMissionAudio_004818DC)(s32) __asm__("D_004818DC");
-extern CPool* gMissionAudio_004818F8 __asm__("D_004818F8");
-extern s32 gMissionAudio_004818FC __asm__("D_004818FC");
-extern s32 gMissionAudio_00481900 __asm__("D_00481900");
-extern s32 gMissionAudio_00481904 __asm__("D_00481904");
-extern s32 gMissionAudio_00481908 __asm__("D_00481908");
-extern s32 gMissionAudio_0048190C __asm__("D_0048190C");
+extern s32 D_004818C8;
+extern void (*D_004818DC)(s32);
+extern CPool* D_004818F8;
+extern s32 D_004818FC;
+extern s32 D_00481900;
+extern s32 D_00481904;
+extern s32 D_00481908;
+extern s32 D_0048190C;
 extern s32 gSfxSampleCount __asm__("D_00481910");
-extern f32 gMissionAudio_00481914 __asm__("D_00481914");
-extern f32 gMissionAudio_00481918 __asm__("D_00481918");
-extern s32 gMissionAudio_0048191C __asm__("D_0048191C");
-extern s32 gMissionAudio_00481920 __asm__("D_00481920");
+extern f32 D_00481914;
+extern f32 D_00481918;
+extern s32 D_0048191C;
+extern s32 D_00481920;
 
 extern u32* ms_modelInfoPtrs __asm__("D_00486518");
-extern void* gMissionAudio_00487A8C __asm__("D_00487A8C");
+extern void* D_00487A8C;
 extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern void* ms_pObjectPool __asm__("D_00487AA4");
@@ -122,175 +122,175 @@ extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern s32 ms_numModelInfos __asm__("D_004CD10C");
 extern s32 CGame_currLevel __asm__("D_004CD118");
 extern s32 m_CodePause __asm__("D_004CD11C");
-extern u32 gMissionAudio_004CD980[] __asm__("D_004CD980");
+extern u32 D_004CD980[];
 
-extern void** gMissionAudio_0048D36C __asm__("D_0048D36C");
-extern const char gMissionAudio_00499A30[] __asm__("D_00499A30");
-extern const char gMissionAudio_00499A40[] __asm__("D_00499A40");
-extern const char gMissionAudio_00499A70[] __asm__("D_00499A70");
-extern const char gMissionAudio_00499A78[] __asm__("D_00499A78");
-extern const char gMissionAudio_00499A80[] __asm__("D_00499A80");
-extern const char gMissionAudio_00499A98[] __asm__("D_00499A98");
-extern const char gMissionAudio_00499AE8[] __asm__("D_00499AE8");
-extern const char gMissionAudio_00499B08[] __asm__("D_00499B08");
-extern const char gMissionAudio_00499B18[] __asm__("D_00499B18");
-extern const char gMissionAudio_00499B20[] __asm__("D_00499B20");
-extern const char gMissionAudio_00499B58[] __asm__("D_00499B58");
-extern const char gMissionAudio_00499B60[] __asm__("D_00499B60");
-extern const char gMissionAudio_00499B90[] __asm__("D_00499B90");
-extern const char gMissionAudio_00499BC8[] __asm__("D_00499BC8");
-extern const char gMissionAudio_00499BD0[] __asm__("D_00499BD0");
-extern const char gMissionAudio_00499C10[] __asm__("D_00499C10");
-extern const char gMissionAudio_00499C20[] __asm__("D_00499C20");
-extern const char gMissionAudio_00499C28[] __asm__("D_00499C28");
-extern const char gMissionAudio_00499C30[] __asm__("D_00499C30");
-extern const char gMissionAudio_00499C40[] __asm__("D_00499C40");
-extern const char gMissionAudio_00499C50[] __asm__("D_00499C50");
-extern const char gMissionAudio_00499C60[] __asm__("D_00499C60");
-extern const char gMissionAudio_00499C70[] __asm__("D_00499C70");
-extern const char gMissionAudio_00499CA8[] __asm__("D_00499CA8");
-extern const char gMissionAudio_00499D10[] __asm__("D_00499D10");
-extern const char gMissionAudio_00499D30[] __asm__("D_00499D30");
-extern const char gMissionAudio_00499D40[] __asm__("D_00499D40");
-extern const char gMissionAudio_00499D70[] __asm__("D_00499D70");
-extern const char gMissionAudio_00499E20[] __asm__("D_00499E20");
-extern const char gMissionAudio_00499E28[] __asm__("D_00499E28");
-extern const char gMissionAudio_00499E38[] __asm__("D_00499E38");
-extern const char gMissionAudio_00499E48[] __asm__("D_00499E48");
-extern const char gMissionAudio_00499E58[] __asm__("D_00499E58");
-extern const char gMissionAudio_00499E60[] __asm__("D_00499E60");
-extern u8 gMissionAudio_00499F60[] __asm__("D_00499F60");
-void MissionAudioFn_0019a1c8(void*, s32) __asm__("FUN_0019a1c8");
+extern void** D_0048D36C;
+extern const char D_00499A30[];
+extern const char D_00499A40[];
+extern const char D_00499A70[];
+extern const char D_00499A78[];
+extern const char D_00499A80[];
+extern const char D_00499A98[];
+extern const char D_00499AE8[];
+extern const char D_00499B08[];
+extern const char D_00499B18[];
+extern const char D_00499B20[];
+extern const char D_00499B58[];
+extern const char D_00499B60[];
+extern const char D_00499B90[];
+extern const char D_00499BC8[];
+extern const char D_00499BD0[];
+extern const char D_00499C10[];
+extern const char D_00499C20[];
+extern const char D_00499C28[];
+extern const char D_00499C30[];
+extern const char D_00499C40[];
+extern const char D_00499C50[];
+extern const char D_00499C60[];
+extern const char D_00499C70[];
+extern const char D_00499CA8[];
+extern const char D_00499D10[];
+extern const char D_00499D30[];
+extern const char D_00499D40[];
+extern const char D_00499D70[];
+extern const char D_00499E20[];
+extern const char D_00499E28[];
+extern const char D_00499E38[];
+extern const char D_00499E48[];
+extern const char D_00499E58[];
+extern const char D_00499E60[];
+extern u8 D_00499F60[];
+void FUN_0019a1c8(void*, s32);
 void luaL_checktype(void*, s32, s32) __asm__("FUN_0019a178");
-s32 MissionAudioFn_0019a3e8(void*, s32, const char*) __asm__("FUN_0019a3e8");
-s32 MissionAudioFn_00109aa8(void*, s32, s32) __asm__("FUN_00109aa8");
+s32 FUN_0019a3e8(void*, s32, const char*);
+s32 FUN_00109aa8(void*, s32, s32);
 s32 lua_isnumber(void*, s32) __asm__("FUN_00109a20");
 f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
 void lua_pushnumber(void*, f32) __asm__("FUN_00109e80");
 void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
 s32 lua_getmetatable(void*, s32) __asm__("FUN_0010a300");
-void MissionAudioFn_0010a398(void*, s32) __asm__("FUN_0010a398");
+void FUN_0010a398(void*, s32);
 void lua_rawset(void*, s32) __asm__("FUN_0010a448");
-s32 MissionAudioFn_0010a668(void*, s32, s32, s32) __asm__("FUN_0010a668");
-s32 MissionAudioFn_0010a7b8(void*) __asm__("FUN_0010a7b8");
-s32 MissionAudioFn_0010a7d0(void*) __asm__("FUN_0010a7d0");
-s32 MissionAudioFn_0010a868(void*, s32) __asm__("FUN_0010a868");
-s32 MissionAudioFn_0019a468(void*, s32, const char*) __asm__("FUN_0019a468");
-const char* MissionAudioFn_0019a290(void*, s32, const char*, u32*) __asm__("FUN_0019a290");
-f32 MissionAudioFn_0019a390(void*, s32, f32) __asm__("FUN_0019a390");
-s32 MissionAudioFn_0019ada8(void*, const char*) __asm__("FUN_0019ada8");
+s32 FUN_0010a668(void*, s32, s32, s32);
+s32 FUN_0010a7b8(void*);
+s32 FUN_0010a7d0(void*);
+s32 FUN_0010a868(void*, s32);
+s32 FUN_0019a468(void*, s32, const char*);
+const char* FUN_0019a290(void*, s32, const char*, u32*);
+f32 FUN_0019a390(void*, s32, f32);
+s32 FUN_0019ada8(void*, const char*);
 u32 lua_type(void*, s32) __asm__("FUN_00109970");
-const char* MissionAudioFn_001099a0(void*, s32) __asm__("FUN_001099a0");
+const char* FUN_001099a0(void*, s32);
 void lua_settop(void*, s32) __asm__("FUN_00109788");
-s32 MissionAudioFn_00109770(void*) __asm__("FUN_00109770");
+s32 FUN_00109770(void*);
 void lua_pushcclosure(void*, void*, s32) __asm__("FUN_0010a068");
 void lua_rawget(void*, s32) __asm__("FUN_0010a1e0");
-void MissionAudioFn_0010a7e8(void*, s32) __asm__("FUN_0010a7e8");
-void LuaGetFunc(void*) __asm__("FUN_0010eee0");
-s32 LuaGetFuncEnv(void*) __asm__("FUN_0010efc8");
-void MissionAudioFn_00334f68(void*, s32) __asm__("FUN_00334f68");
-s32 LuaB_AuxWrap(void*) __asm__("FUN_001100a0");
-s32 LuaB_CoCreate(void*) __asm__("FUN_00110138");
+void FUN_0010a7e8(void*, s32);
+void FUN_0010eee0(void*);
+s32 FUN_0010efc8(void*);
+void FUN_00334f68(void*, s32);
+s32 FUN_001100a0(void*);
+s32 FUN_00110138(void*);
 void lua_pushlstring(void*, const char*, s32) __asm__("FUN_00109ea0");
 s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
 s32 lua_touserdata(void*, s32) __asm__("FUN_00109d48");
 const char* lua_tostring(void*, s32) __asm__("FUN_00109c38");
 void lua_pushvalue(void*, s32) __asm__("FUN_00109928");
-s32 MissionAudioFn_00109de0(void*, s32) __asm__("FUN_00109de0");
-void* MissionAudioFn_00109da0(void*, s32) __asm__("FUN_00109da0");
-s32 MissionAudioFn_00109a78(void*, s32) __asm__("FUN_00109a78");
+s32 FUN_00109de0(void*, s32);
+void* FUN_00109da0(void*, s32);
+s32 FUN_00109a78(void*, s32);
 s32 lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
-s32 MissionAudioFn_0010a5a8(void*, s32) __asm__("FUN_0010a5a8");
+s32 FUN_0010a5a8(void*, s32);
 void lua_concat(void*, s32) __asm__("FUN_0010a8c0");
 void* lua_newuserdata(void*, u32) __asm__("FUN_0010a980");
 void lua_rawgeti(void*, s32, s32) __asm__("FUN_0010a228");
 void lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
 void lua_pushnil(void*) __asm__("FUN_00109e68");
 void lua_insert(void*, s32) __asm__("FUN_00109860");
-void MissionAudioFn_001098d8(void*, s32) __asm__("FUN_001098d8");
+void FUN_001098d8(void*, s32);
 void lua_gettable(void*, s32) __asm__("FUN_0010a190");
 void lua_newtable(void*) __asm__("FUN_0010a288");
 void lua_settable(void*, s32) __asm__("FUN_0010a400");
 void lua_call(void*, s32, s32) __asm__("FUN_0010a620");
-void MissionAudioFn_0010a848(void*) __asm__("FUN_0010a848");
-s32 MissionAudioFn_00199ea8(void*, const char*, ...) __asm__("FUN_00199ea8");
+void FUN_0010a848(void*);
+s32 FUN_00199ea8(void*, const char*, ...);
 const char* luaL_checklstring(void*, s32, u32*) __asm__("FUN_0019a218");
-s32 MissionAudioFn_0019af28(void*, const char*, u32, const char*) __asm__("FUN_0019af28");
-void MissionAudioFn_0019a4f8(void*, const char*, void*, s32) __asm__("FUN_0019a4f8");
-void* MissionAudioFn_00109708(void*) __asm__("FUN_00109708");
-s32 MissionAudioFn_001099d0(void*, s32) __asm__("FUN_001099d0");
-void MissionAudioFn_001096a0(void*, void*, s32) __asm__("FUN_001096a0");
-s32 MissionAudioFn_00199ca0(void*, s32, const char*) __asm__("FUN_00199ca0");
+s32 FUN_0019af28(void*, const char*, u32, const char*);
+void FUN_0019a4f8(void*, const char*, void*, s32);
+void* FUN_00109708(void*);
+s32 FUN_001099d0(void*, s32);
+void FUN_001096a0(void*, void*, s32);
+s32 FUN_00199ca0(void*, s32, const char*);
 void base_open(void*) __asm__("FUN_00110300");
 const char* strchr(const char*, s32) __asm__("FUN_0045d27c");
-s32 MissionAudioFn_0019a890(void*, s32) __asm__("FUN_0019a890");
+s32 FUN_0019a890(void*, s32);
 void luaL_checkstack(void*, s32, const char*) __asm__("FUN_0019a128");
-void MissionAudioFn_00199e30(void*, s32) __asm__("FUN_00199e30");
-s32 MissionAudioFn_002dc048(void*, s32, void*) __asm__("FUN_002dc048");
-void MissionAudioFn_002dc5d0(void*, const char*, void*) __asm__("FUN_002dc5d0");
-s32 MissionAudioFn_00109610(void*, s32) __asm__("FUN_00109610");
-s32 MissionAudioFn_00334e70(void*, s32) __asm__("FUN_00334e70");
+void FUN_00199e30(void*, s32);
+s32 FUN_002dc048(void*, s32, void*);
+void FUN_002dc5d0(void*, const char*, void*);
+s32 FUN_00109610(void*, s32);
+s32 FUN_00334e70(void*, s32);
 s32 LuaB_AuxResume(void*, void*, s32) __asm__("FUN_0010ff20");
-void MissionAudioFn_0045e3e0(const char*, void*) __asm__("FUN_0045e3e0");
-u64 MissionAudioFn_00461aa8(const char*, char**, s32) __asm__("FUN_00461aa8");
-f32 MissionAudioFn_00443ae8(s64) __asm__("FUN_00443ae8");
-const char* getpath(void*) __asm__("FUN_0010fae8");
-const char* pushnextpath(void*, const char*) __asm__("FUN_0010fb58");
+void FUN_0045e3e0(const char*, void*);
+u64 FUN_00461aa8(const char*, char**, s32);
+f32 FUN_00443ae8(s64);
+const char* FUN_0010fae8(void*);
+const char* FUN_0010fb58(void*, const char*);
 void LuaB_ReplacePathWildcard(void*) __asm__("FUN_0010fbe0");
 
-extern const char gMissionAudio_00499BD8[] __asm__("D_00499BD8");
-extern const char gMissionAudio_00499BE0[] __asm__("D_00499BE0");
-extern const char gMissionAudio_00499CC8[] __asm__("D_00499CC8");
-extern const char gMissionAudio_00499CD8[] __asm__("D_00499CD8");
-extern const char gMissionAudio_00499D08[] __asm__("D_00499D08");
-extern const char gMissionAudio_00499DE8[] __asm__("D_00499DE8");
-extern const char gMissionAudio_00499BF8[] __asm__("D_00499BF8");
-extern const char gMissionAudio_00499CE0[] __asm__("D_00499CE0");
-extern const char gMissionAudio_00499D90[] __asm__("D_00499D90");
-extern const char gMissionAudio_00499DB0[] __asm__("D_00499DB0");
-extern const char gMissionAudio_00499DD0[] __asm__("D_00499DD0");
-extern const char gMissionAudio_00499E00[] __asm__("D_00499E00");
-extern const char gMissionAudio_00499E08[] __asm__("D_00499E08");
-extern const char gMissionAudio_00499E10[] __asm__("D_00499E10");
-extern const char gMissionAudio_00499AA8[] __asm__("D_00499AA8");
-extern const char gMissionAudio_00499AC0[] __asm__("D_00499AC0");
-extern const char gMissionAudio_00499E68[] __asm__("D_00499E68");
-extern u8 gMissionAudio_0049A058[] __asm__("D_0049A058");
+extern const char D_00499BD8[];
+extern const char D_00499BE0[];
+extern const char D_00499CC8[];
+extern const char D_00499CD8[];
+extern const char D_00499D08[];
+extern const char D_00499DE8[];
+extern const char D_00499BF8[];
+extern const char D_00499CE0[];
+extern const char D_00499D90[];
+extern const char D_00499DB0[];
+extern const char D_00499DD0[];
+extern const char D_00499E00[];
+extern const char D_00499E08[];
+extern const char D_00499E10[];
+extern const char D_00499AA8[];
+extern const char D_00499AC0[];
+extern const char D_00499E68[];
+extern u8 D_0049A058[];
 
-#define gMissionAudio_004CD984 (gMissionAudio_004CD980[1])
-#define gMissionAudio_004CD988 (gMissionAudio_004CD980[2])
-#define gMissionAudio_004CD98C (gMissionAudio_004CD980[3])
-extern u8 gMissionAudio_004CD990 __asm__("D_004CD990");
-extern s32 gMissionAudio_004CD9F0 __asm__("D_004CD9F0");
+#define D_004CD984 (D_004CD980[1])
+#define D_004CD988 (D_004CD980[2])
+#define D_004CD98C (D_004CD980[3])
+extern u8 D_004CD990;
+extern s32 D_004CD9F0;
 extern u8 SampleManager[] __asm__("D_004CDA08");
-extern u8 gMissionAudio_004CDA20[] __asm__("D_004CDA20");
-extern f32 gMissionAudio_004CDA24 __asm__("D_004CDA24");
-extern f32 gMissionAudio_004CDA28 __asm__("D_004CDA28");
-extern s32 gMissionAudio_004CDB00[] __asm__("D_004CDB00");
-extern CSfxCtrl gMissionAudio_004CDC40 __asm__("D_004CDC40");
-extern s32 gMissionAudio_004CE280 __asm__("D_004CE280");
-extern u8 gMissionAudio_004CE2C0[] __asm__("D_004CE2C0");
-#define gMissionAudio_004CE2E4 (*(s32*)(gMissionAudio_004CE2C0 + 0x24))
-extern s32 gMissionAudio_004CE300 __asm__("D_004CE300");
-extern u8 gMissionAudio_004D3D40[] __asm__("D_004D3D40");
-#define gMissionAudio_004D3D64 (*(s32*)(gMissionAudio_004D3D40 + 0x24))
+extern u8 D_004CDA20[];
+extern f32 D_004CDA24;
+extern f32 D_004CDA28;
+extern s32 D_004CDB00[];
+extern CSfxCtrl D_004CDC40;
+extern s32 D_004CE280;
+extern u8 D_004CE2C0[];
+#define D_004CE2E4 (*(s32*)(D_004CE2C0 + 0x24))
+extern s32 D_004CE300;
+extern u8 D_004D3D40[];
+#define D_004D3D64 (*(s32*)(D_004D3D40 + 0x24))
 
 extern u8 MusicManager[] __asm__("D_004E41E0");
 extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
 extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 gStreamingHeap[] __asm__("D_0051F420");
-extern u8 gMissionAudio_006F4FD4 __asm__("D_006F4FD4");
+extern u8 D_006F4FD4;
 
-void MissionAudioFn_00128ef8(void) __asm__("FUN_00128ef8");
+void FUN_00128ef8(void);
 f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
-s32 MissionAudioFn_001c7138(void*, u32) __asm__("FUN_001c7138");
-s32 MissionAudioFn_001c71b0(void*, u32) __asm__("FUN_001c71b0");
-void ClearAll(void*) __asm__("FUN_001f2f40");
+s32 FUN_001c7138(void*, u32);
+s32 FUN_001c71b0(void*, u32);
+void FUN_001f2f40(void*);
 s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
-void SetWanderPath(void*, s8) __asm__("FUN_00206568");
-void MissionAudioFn_002071a0(s32, void*, void*, s32, s32, s32, s32) __asm__("FUN_002071a0");
+void FUN_00206568(void*, s8);
+void FUN_002071a0(s32, void*, void*, s32, s32, s32, s32);
 void CPed_ResetPathNodes(void*) __asm__("FUN_002097b8");
-void MissionAudioFn_002188e0(void*, s32) __asm__("FUN_002188e0");
+void FUN_002188e0(void*, s32);
 s32 CFileMgr_OpenFile(const char*) __asm__("FUN_002206f0");
 void FileClose(s32) __asm__("FUN_00220710");
 s32 FileGetSize(s32) __asm__("FUN_00220750");
@@ -298,69 +298,69 @@ s32 FileRead(s32, s32, s32) __asm__("FUN_00220778");
 void* FindPlayerPed(void) __asm__("FUN_0024a430");
 void CRunningScript_CollectParameters(void*, void*, s16, void*) __asm__("FUN_00254b90");
 void CRunningScript_StoreParameters(void*, void*, s16) __asm__("FUN_00254f70");
-void MissionAudioFn_0025cc80(void) __asm__("FUN_0025cc80");
+void FUN_0025cc80(void);
 void CColModel_Construct(void*) __asm__("FUN_00288440");
-void MissionAudioFn_00288c30(void*) __asm__("FUN_00288c30");
-s32 MissionAudioFn_002af450(s32) __asm__("FUN_002af450");
+void FUN_00288c30(void*);
+s32 FUN_002af450(s32);
 void HeapFree(void*, s32) __asm__("FUN_002bc9f8");
 s32 OperatorNewArray(s32) __asm__("FUN_002bd178");
 void CStreaming_RegisterPointer(void*, s32, s32) __asm__("FUN_002e5e88");
 void CStreaming_UnregisterPointer(void*, s32) __asm__("FUN_002e5f50");
 void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
 void CTimer_Resume(void) __asm__("FUN_002f4cc0");
-s32 MissionAudioFn_003679d8(void*, void*) __asm__("FUN_003679d8");
+s32 FUN_003679d8(void*, void*);
 void CPed_RestorePreviousState(void*) __asm__("FUN_00392f10");
 s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
-void SetObjective(void*, s32) __asm__("FUN_003bb4e0");
-void MissionAudioFn_003bb670(void*, s32, void*) __asm__("FUN_003bb670");
-void MissionAudioFn_003bbd68(f32, void*, s32, void*) __asm__("FUN_003bbd68");
-void MissionAudioFn_003bc028(void*, s32, s16, s16) __asm__("FUN_003bc028");
-void MissionAudioFn_003bc148(void*, s32, void*) __asm__("FUN_003bc148");
+void FUN_003bb4e0(void*, s32);
+void FUN_003bb670(void*, s32, void*);
+void FUN_003bbd68(f32, void*, s32, void*);
+void FUN_003bc028(void*, s32, s16, s16);
+void FUN_003bc148(void*, s32, void*);
 void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
 void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 s32 CStreaming_HasModelLoaded(void*) __asm__("FUN_003cba78");
-u32 MissionAudioFn_003cbaf8(s32) __asm__("FUN_003cbaf8");
-void* MissionAudioFn_003cbb20(s32) __asm__("FUN_003cbb20");
-void MissionAudioFn_003cbbe8(s32, s32) __asm__("FUN_003cbbe8");
+u32 FUN_003cbaf8(s32);
+void* FUN_003cbb20(s32);
+void FUN_003cbbe8(s32, s32);
 void SetModelIsDeletable(void*) __asm__("FUN_003cbeb8");
-s32 MissionAudioFn_003cc008(void) __asm__("FUN_003cc008");
-s32 MissionAudioFn_003fe038(void*, void*, void*) __asm__("FUN_003fe038");
+s32 FUN_003cc008(void);
+s32 FUN_003fe038(void*, void*, void*);
 void* GetPedAttractorManager(void) __asm__("FUN_003fe718");
-s32 MissionAudioFn_003ffdb0(void*, void*, s32, void*) __asm__("FUN_003ffdb0");
-s32 MissionAudioFn_00401338(void*, s32) __asm__("FUN_00401338");
-s32 MissionAudioFn_00401458(s32, void*, s32, void*) __asm__("FUN_00401458");
-void MissionAudioFn_004016a8(s32, void*, void*) __asm__("FUN_004016a8");
+s32 FUN_003ffdb0(void*, void*, s32, void*);
+s32 FUN_00401338(void*, s32);
+s32 FUN_00401458(s32, void*, s32, void*);
+void FUN_004016a8(s32, void*, void*);
 s32 GetRandomNumber(void) __asm__("FUN_00408058");
-void MissionAudioFn_0040f7c0(void*, s32) __asm__("FUN_0040f7c0");
-s64 MissionAudioFn_00443bc8(u32, s32) __asm__("FUN_00443bc8");
-void MissionAudioFn_0044e860(s32) __asm__("FUN_0044e860");
-s32 MissionAudioFn_0044f040(void) __asm__("FUN_0044f040");
-void MissionAudioFn_0044f120(s32) __asm__("FUN_0044f120");
+void FUN_0040f7c0(void*, s32);
+s64 FUN_00443bc8(u32, s32);
+void FUN_0044e860(s32);
+s32 FUN_0044f040(void);
+void FUN_0044f120(s32);
 void strcat(char*, const char*) __asm__("FUN_0045d14c");
 void StrCpy(char*, const char*) __asm__("FUN_0045d568");
 s32 StrLen(const char*) __asm__("FUN_0045d680");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
-void MissionAudioFn_00468a08(void) __asm__("FUN_00468a08");
-void MissionAudioFn_0046a530(s32) __asm__("FUN_0046a530");
-s32 MissionAudioFn_0046ab78(void*, s32, s32) __asm__("FUN_0046ab78");
-void MissionAudioFn_0046ad58(void*, u32, s32, void*, s32, void*, s32, s32, s32) __asm__("FUN_0046ad58");
-void MissionAudioFn_0046bcf8(void) __asm__("FUN_0046bcf8");
-s32 MissionAudioFn_0046bd30(const char*, s32, s32) __asm__("FUN_0046bd30");
-void MissionAudioFn_0046bfc0(s32) __asm__("FUN_0046bfc0");
-void MissionAudioFn_0046cea0(void) __asm__("FUN_0046cea0");
-s32 MissionAudioFn_0046ced8(const char*) __asm__("FUN_0046ced8");
-s32 MissionAudioFn_0046d1b0(const char*, s32, s32, void*) __asm__("FUN_0046d1b0");
-s32 MissionAudioFn_0046d348(void) __asm__("FUN_0046d348");
-s32 MissionAudioFn_0046d398(const char*) __asm__("FUN_0046d398");
+void FUN_00468a08(void);
+void FUN_0046a530(s32);
+s32 FUN_0046ab78(void*, s32, s32);
+void FUN_0046ad58(void*, u32, s32, void*, s32, void*, s32, s32, s32);
+void FUN_0046bcf8(void);
+s32 FUN_0046bd30(const char*, s32, s32);
+void FUN_0046bfc0(s32);
+void FUN_0046cea0(void);
+s32 FUN_0046ced8(const char*);
+s32 FUN_0046d1b0(const char*, s32, s32, void*);
+s32 FUN_0046d348(void);
+s32 FUN_0046d398(const char*);
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-void MissionAudioFn_004716a8(void*) __asm__("FUN_004716a8");
-void MissionAudioFn_00471740(void*, s32) __asm__("FUN_00471740");
+void FUN_004716a8(void*);
+void FUN_00471740(void*, s32);
 void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
 void* CVehiclePool_GetAt(void*, s32) __asm__("FUN_004717d0");
 void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
-void MissionAudioFn_004719a8(const char*, ...) __asm__("FUN_004719a8");
-s32 MissionAudioFn_00189078(void*, s32) __asm__("FUN_00189078");
+void FUN_004719a8(const char*, ...);
+s32 FUN_00189078(void*, s32);
 
 /* Forward declarations within missionaudio */
 void BuildIopImagePath(char* outPath) __asm__("FUN_0010ab68");
@@ -368,8 +368,8 @@ s32 FindModuleFile(const char* name, char* outPath) __asm__("FUN_0010ad58");
 void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* hostPrefix) __asm__("FUN_0010aff0");
 s32 LoadIopModule(const char* name, s32 argLen, s32 args, s32* outResult) __asm__("FUN_0010b270");
 s32 IsIopFileSystemReady(void) __asm__("FUN_0010afa8");
-s32 FindModuleFile(const char* name, char* outPath) __asm__("FUN_0010ad58");
-void InvokeIopCallback(s32) __asm__("FUN_0010b500");
+s32 FUN_0010ad58(const char* name, char* outPath);
+void FUN_0010b500(s32);
 void InvokeIopCallback(s32 arg) __asm__("FUN_0010b500");
 void ResetPoolHelper(void) __asm__("FUN_0010b548");
 
@@ -381,8 +381,8 @@ struct LinkedListNode16 {
 
 LinkedListNode16* FindLastNode(LinkedListNode16* node, LinkedListNode16* base) __asm__("FUN_0010b598");
 s32 CmdCharWanderDir(CRunningScript* script) __asm__("FUN_0010b5d8");
-void SfxDriverLog(void*, const char*, ...) __asm__("FUN_0010d678");
-void SetSfxRegisterParam(s32, u32) __asm__("FUN_0010d6b0");
+void FUN_0010d678(void*, const char*, ...);
+void FUN_0010d6b0(s32, u32);
 s32 MapChannelToCore(s32 channel, s32* outVoice, s32* outCore) __asm__("FUN_0010d6d8");
 struct SfxSampleInfo {
     s32 unk00;
@@ -409,50 +409,50 @@ struct SfxDriverState {
 SfxDriverState* InitSfxDriver(SfxDriverState* driver) __asm__("FUN_0010d718");
 s32 LoadSampleBankHeader(void) __asm__("FUN_0010d788");
 s32 InitialiseSfxSystem(SfxDriverState* driver) __asm__("FUN_0010d868");
-s32 BindMusicRpcClient(void) __asm__("FUN_0010dce8");
-s32 SendSfxRpcCommand(u32, s32) __asm__("FUN_0010dd50");
+s32 FUN_0010dce8(void);
+s32 FUN_0010dd50(u32, s32);
 s32 SendSfxRpcCommand(u32 command, s32 value) __asm__("FUN_0010dd50");
 void SetChannelVolume(SfxDriverState* driver, s32 channel, u32 volume, s32 useAltVolume) __asm__("FUN_0010df98");
 void SetChannelPan(SfxDriverState* driver, s32 channel, u32 pan) __asm__("FUN_0010e128");
-void SetFadeVolume(u8*, u8) __asm__("FUN_0010e320");
-s8 MissionAudioFn_0010e418(s32, u32) __asm__("FUN_0010e418");
+void FUN_0010e320(u8*, u8);
+s8 FUN_0010e418(s32, u32);
 s32 QuerySfxRpcStatus(void) __asm__("FUN_0010e8d0");
 void SetSfxRpcParam(void* unused, s32 value) __asm__("FUN_0010e8f8");
+s32 FUN_0010e918(void);
 s32 BindIopAudioRpc(void) __asm__("FUN_0010e918");
-s32 BindIopAudioRpc(void) __asm__("FUN_0010e918");
-s32 SendIopAudioRpcCommand(u32, s32) __asm__("FUN_0010e970");
+s32 FUN_0010e970(u32, s32);
 s32 SendIopAudioRpcCommand(u32 command, s32 value) __asm__("FUN_0010e970");
-void InitSfxDriverOnEvent(s32, s32) __asm__("FUN_0010e9c8");
-s32 IsZoneSlotActive(s32) __asm__("FUN_0010d598");
-s32 IsPosInCurrentZone(void*) __asm__("FUN_0010d458");
+void FUN_0010e9c8(s32, s32);
+s32 FUN_0010d598(s32);
+s32 FUN_0010d458(void*);
 
 /* ================================================================
  * PS2 CD / IOP File Helpers (0x0010ab68 .. 0x0010b528)
  * ================================================================ */
 
 static inline char ToUpperAscii(char c) {
-    return (gMissionAudio_004CB271[static_cast<u8>(c)] & 2) ? static_cast<char>(c - 0x20) : c;
+    return (D_004CB271[static_cast<u8>(c)] & 2) ? static_cast<char>(c - 0x20) : c;
 }
 
 static inline char ToLowerAscii(char c) {
-    return (gMissionAudio_004CB271[static_cast<s32>(c)] & 1) ? static_cast<char>(c + ' ') : c;
+    return (D_004CB271[static_cast<s32>(c)] & 1) ? static_cast<char>(c + ' ') : c;
 }
 
 #ifdef NON_MATCHING
 void BuildIopImagePath(char* outPath) {
-    if (gMissionAudio_004CD7C8 != 0) {
+    if (D_004CD7C8 != 0) {
         for (s32 i = 0; i < 9; i++) {
-            outPath[i] = gMissionAudio_00499728[i];
+            outPath[i] = D_00499728[i];
         }
         char* p = outPath + 8;
-        const char* src = gMissionAudio_004CD7C0;
+        const char* src = D_004CD7C0;
         while (*src != '\0' && *src != ';') {
             *p++ = ToUpperAscii(*src++);
         }
-        if (gMissionAudio_004CD7C0[0] != '\0' && gMissionAudio_004CD7C0[0] != ';') {
+        if (D_004CD7C0[0] != '\0' && D_004CD7C0[0] != ';') {
             *p++ = '\\';
         }
-        src = gMissionAudio_00499738;
+        src = D_00499738;
         while (*src != '\0') {
             *p++ = ToUpperAscii(*src++);
         }
@@ -463,17 +463,17 @@ void BuildIopImagePath(char* outPath) {
     }
 
     for (s32 i = 0; i < 7; i++) {
-        outPath[i] = gMissionAudio_00499748[i];
+        outPath[i] = D_00499748[i];
     }
-    const char* src = gMissionAudio_004CD7C0;
+    const char* src = D_004CD7C0;
     char* p = outPath + 6;
     while (*src != '\0' && *src != ';') {
         *p++ = *src++;
     }
-    if (gMissionAudio_004CD7C0[0] != '\0' && gMissionAudio_004CD7C0[0] != ';') {
+    if (D_004CD7C0[0] != '\0' && D_004CD7C0[0] != ';') {
         *p++ = '/';
     }
-    src = gMissionAudio_00499750;
+    src = D_00499750;
     while (*src != '\0') {
         *p++ = *src++;
     }
@@ -485,11 +485,11 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ab68);
 
 #ifdef NON_MATCHING
 s32 FindModuleFile(const char* name, char* outPath) {
-    const char* dir = gMissionAudio_004CD7C0;
+    const char* dir = D_004CD7C0;
     while (true) {
-        if (gMissionAudio_004CD7C8 == 0) {
-            StrCpy(outPath, gMissionAudio_004CD8D8);
-            char* base = outPath + gMissionAudio_004CD918;
+        if (D_004CD7C8 == 0) {
+            StrCpy(outPath, D_004CD8D8);
+            char* base = outPath + D_004CD918;
             char* p = base;
             while (*dir != '\0' && *dir != ';') {
                 *p++ = *dir++;
@@ -502,7 +502,7 @@ s32 FindModuleFile(const char* name, char* outPath) {
             strcat(p, name);
         } else {
             for (s32 i = 0; i < 9; i++) {
-                outPath[i] = gMissionAudio_00499728[i];
+                outPath[i] = D_00499728[i];
             }
             char* base = outPath + 8;
             char* p = base;
@@ -525,9 +525,9 @@ s32 FindModuleFile(const char* name, char* outPath) {
             *p++ = '1';
             *p = '\0';
         }
-        s32 fd = MissionAudioFn_0046bd30(outPath, 1, 0);
+        s32 fd = FUN_0046bd30(outPath, 1, 0);
         if (fd >= 0) {
-            MissionAudioFn_0046bfc0(fd);
+            FUN_0046bfc0(fd);
             return 1;
         }
         if (*dir++ == '\0') {
@@ -545,62 +545,7 @@ s32 IsIopFileSystemReady(void) {
     return 1;
 }
 #else
-extern "C" {
-    void SetPoolHelperParam(s32 param_1) __asm__("FUN_0010b570");
-    s32 CmdSetCharObjFollowChar(u8* script) __asm__("FUN_0010bbc8");
-    s32 CmdSetCharObjKillCharAnyMeans(u8* script) __asm__("FUN_0010bc60");
-    s32 CmdSetCharObjFleeCharOnFootAlways(u8* script) __asm__("FUN_0010bcf8");
-    s32 CmdSetCharObjGotoCharOnFoot(u8* script) __asm__("FUN_0010bd90");
-    s32 CmdSetCharObjFollowCharInFormation(u8* script) __asm__("FUN_0010c310");
-    s32 CmdSetCharObjKillCharOnFoot(u8* script) __asm__("FUN_0010c520");
-    s32 CmdSetCharObjAimGunAtChar(u8* script) __asm__("FUN_0010c5b8");
-    void Helpers(void) __asm__("FUN_0010cd28");
-    u8* GetZoneStreamRect(s32 param_1) __asm__("FUN_0010d0a0");
-    void SetZoneStreamingRect(f32* param_1) __asm__("FUN_0010d100");
-    s32 IsEntityInCurrentZone(s32 param_1) __asm__("FUN_0010d438");
-    s32 IsPosInCurrentZone(void* param_1) __asm__("FUN_0010d458");
-    void SetZonePool(s32 param_1, CPool* param_2) __asm__("FUN_0010d580");
-    s32 IsZoneSlotActive(s32 param_1) __asm__("FUN_0010d598");
-    void ResetAudioStateOnEvent(s32 param_1, s32 param_2) __asm__("FUN_0010d618");
-    void TriggerAudioReset(void) __asm__("FUN_0010d648");
-    void* cMusicManager(void* param_1) __asm__("FUN_0010d670");
-    void SfxDriverLog(void* param_1, const char* param_2, ...) __asm__("FUN_0010d678");
-    void SetSfxRegisterParam(s32 param_1, u32 param_2) __asm__("FUN_0010d6b0");
-    s32 IsMusicSampleId(void* param_1, s32 param_2) __asm__("FUN_0010d770");
-    s32 BindMusicRpcClient(void) __asm__("FUN_0010dce8");
-    s8 TriggerAudioChannel(void* param_1, u32 param_2) __asm__("FUN_0010de00");
-    s8 QueryAudioChannelStatus(void* param_1, u32 param_2) __asm__("FUN_0010de78");
-    s8 StartAudioChannel(void* param_1, s32 param_2) __asm__("FUN_0010deb0");
-    s8 StopAudioChannel(void* param_1, s32 param_2) __asm__("FUN_0010df18");
-    s32 GetSampleInfoUnk08(u8* param_1, s32 param_2) __asm__("FUN_0010df48");
-    s32 GetSampleInfoUnk04(u8* param_1, s32 param_2) __asm__("FUN_0010df70");
-    void SetChannelFrequency(void* param_1, s32 param_2, u32 param_3) __asm__("FUN_0010e1a0");
-    u8 QuerySfxChannel(void* param_1, u32 param_2) __asm__("FUN_0010e1c8");
-    void SetSfxChannelFlag0C(void* param_1, s32 param_2) __asm__("FUN_0010e1f8");
-    void SetSfxChannelFlag14(void* param_1, s32 param_2) __asm__("FUN_0010e258");
-    void SetAudioFlag4(u8* param_1, u8 param_2) __asm__("FUN_0010e2b8");
-    void SetAudioFlag5(u8* param_1, u8 param_2) __asm__("FUN_0010e2c0");
-    void SetAudioFlag6(u8* param_1, u8 param_2) __asm__("FUN_0010e2c8");
-    void SetMasterVolume(u8* param_1, u8 param_2) __asm__("FUN_0010e2d0");
-    u8 GetEffectiveMasterVolume(u8* param_1) __asm__("FUN_0010e2d8");
-    void SetFadeVolume(u8* param_1, u8 param_2) __asm__("FUN_0010e320");
-    void SetSfxChannelParams(void* param_1, s32 param_2, s32 param_3, u32 param_4, s32 param_5, s32 param_6) __asm__("FUN_0010e328");
-    s32 QueueMissionAudioSlot(void* param_1, u8 param_2, s32 param_3) __asm__("FUN_0010e3a8");
-    void MissionAudioNoOp(void) __asm__("FUN_0010e3e0");
-    void MissionAudioFn_0010e3e8(void) __asm__("FUN_0010e3e8");
-    void MissionAudioStub(void) __asm__("FUN_0010e410");
-    s8 MissionAudioFn_0010e418(s32 param_1, u32 param_2) __asm__("FUN_0010e418");
-    void PlayMissionAudioTrack(void* param_1, u32 param_2) __asm__("FUN_0010e618");
-    void StopMissionAudioTrack(void) __asm__("FUN_0010e648");
-    s32 StartMissionAudioStreamAtOffset(void* param_1, u32 param_2, s32 param_3) __asm__("FUN_0010e678");
-    void StopMissionAudioStreamIfPlaying(void) __asm__("FUN_0010e6b8");
-    s32 GetMissionAudioStreamPositionMs(void) __asm__("FUN_0010e6f0");
-    s32 GetMissionAudioStreamLengthMs(void* param_1, u8 param_2) __asm__("FUN_0010e880");
-    void InitSfxDriverOnEvent(s32 param_1, s32 param_2) __asm__("FUN_0010e9c8");
-    void TriggerSfxDriverInit(void) __asm__("FUN_0010ea50");
-}
-
-s32 IsIopFileSystemReady(void) {
+s32 FUN_0010afa8(void) {
     return 1;
 }
 #endif
@@ -609,63 +554,63 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010AFB0);
 #ifdef NON_MATCHING
 void InitIopFileSystem(s32 mode, s32 rebootIop, char* searchPath, const char* hostPrefix) {
     char buf[128];
-    gMissionAudio_004CD7C4 = mode;
+    D_004CD7C4 = mode;
     if (mode == 0) {
         for (s32 i = 0; i < 7; i++) {
-            gMissionAudio_004CD8D8[i] = gMissionAudio_00499748[i];
+            D_004CD8D8[i] = D_00499748[i];
         }
-        gMissionAudio_004CD918 = StrLen(gMissionAudio_004CD8D8);
-        gMissionAudio_004CD7C8 = 0;
+        D_004CD918 = StrLen(D_004CD8D8);
+        D_004CD7C8 = 0;
     } else if (mode == 4) {
         s32 i = 0;
         while (*hostPrefix != ',') {
-            gMissionAudio_004CD8D8[i++] = *hostPrefix++;
+            D_004CD8D8[i++] = *hostPrefix++;
         }
-        gMissionAudio_004CD8D8[i] = ',';
-        gMissionAudio_004CD8D8[i + 1] = '\0';
-        gMissionAudio_004CD918 = StrLen(gMissionAudio_004CD8D8);
-        gMissionAudio_004CD7C8 = 0;
+        D_004CD8D8[i] = ',';
+        D_004CD8D8[i + 1] = '\0';
+        D_004CD918 = StrLen(D_004CD8D8);
+        D_004CD7C8 = 0;
     } else {
-        gMissionAudio_004CD7C8 = 1;
+        D_004CD7C8 = 1;
     }
 
-    gMissionAudio_004CD894 = 10;
-    gMissionAudio_004CD898 = 0;
-    gMissionAudio_004CD7C0 = searchPath;
+    D_004CD894 = 10;
+    D_004CD898 = 0;
+    D_004CD7C0 = searchPath;
     for (s32 i = 0; i < 16; i++) {
-        gMissionAudio_004CD7D0[i * 3] = -1;
-        gMissionAudio_004CD7D0[i * 3 + 1] = 0;
+        D_004CD7D0[i * 3] = -1;
+        D_004CD7D0[i * 3 + 1] = 0;
     }
 
     if (rebootIop != 0) {
-        if (gMissionAudio_004CD7C8 != 0) {
-            MissionAudioFn_0044e860(0);
+        if (D_004CD7C8 != 0) {
+            FUN_0044e860(0);
         }
         BuildIopImagePath(buf);
-        while (MissionAudioFn_0046d398(buf) == 0) {}
-        while (MissionAudioFn_0046d348() == 0) {}
-        MissionAudioFn_00468a08();
+        while (FUN_0046d398(buf) == 0) {}
+        while (FUN_0046d348() == 0) {}
+        FUN_00468a08();
     }
 
-    MissionAudioFn_0046a530(0);
-    MissionAudioFn_0046cea0();
-    MissionAudioFn_0046bcf8();
+    FUN_0046a530(0);
+    FUN_0046cea0();
+    FUN_0046bcf8();
 
-    if (gMissionAudio_004CD7C8 != 0) {
+    if (D_004CD7C8 != 0) {
         s32 media;
-        if (gMissionAudio_004CD7C4 == 1) {
+        if (D_004CD7C4 == 1) {
             media = 1;
         } else {
             media = 2;
-            if (gMissionAudio_004CD7C4 != 2 && MissionAudioFn_0044f040() == 0x12) {
+            if (D_004CD7C4 != 2 && FUN_0044f040() == 0x12) {
                 media = 1;
             }
         }
-        MissionAudioFn_0044e860(0);
-        MissionAudioFn_0044f120(media);
-        MissionAudioFn_0046bcf8();
+        FUN_0044e860(0);
+        FUN_0044f120(media);
+        FUN_0046bcf8();
     }
-    gMissionAudio_004818C8 = 1;
+    D_004818C8 = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010aff0);
@@ -677,7 +622,7 @@ s32 LoadIopModule(const char* name, s32 argLen, s32 args, s32* outResult) {
     char lower[128];
     char path[128];
 
-    InvokeIopCallback(0);
+    FUN_0010b500(0);
     const char* src = name;
     char* dst = lower;
     while (*src != '\0') {
@@ -685,40 +630,40 @@ s32 LoadIopModule(const char* name, s32 argLen, s32 args, s32* outResult) {
     }
     *dst = '\0';
 
-    s32 moduleId = MissionAudioFn_0046ced8(lower);
+    s32 moduleId = FUN_0046ced8(lower);
     s32 slot;
     if (moduleId < 0) {
         slot = 0;
-        while (slot < 16 && gMissionAudio_004CD7D0[slot * 3] != -1) {
+        while (slot < 16 && D_004CD7D0[slot * 3] != -1) {
             slot++;
         }
         StrCpy(lower, name);
-        strcat(lower, gMissionAudio_00499770);
+        strcat(lower, D_00499770);
         if (FindModuleFile(lower, path) != 0) {
-            moduleId = MissionAudioFn_0046d1b0(path, argLen, args, &gMissionAudio_004CD7D0[slot * 3 + 2]);
+            moduleId = FUN_0046d1b0(path, argLen, args, &D_004CD7D0[slot * 3 + 2]);
             if (moduleId < 0) {
                 return moduleId;
             }
-            gMissionAudio_004CD7D0[slot * 3] = moduleId;
-            gMissionAudio_004CD7D0[slot * 3 + 1] = 1;
+            D_004CD7D0[slot * 3] = moduleId;
+            D_004CD7D0[slot * 3 + 1] = 1;
         }
     } else {
         for (s32 i = 0; i < 16; i++) {
-            if (gMissionAudio_004CD7D0[i * 3] == moduleId) {
-                gMissionAudio_004CD7D0[i * 3 + 1]++;
+            if (D_004CD7D0[i * 3] == moduleId) {
+                D_004CD7D0[i * 3 + 1]++;
                 break;
             }
         }
         slot = 0;
-        while (slot < 16 && gMissionAudio_004CD7D0[slot * 3] != -1) {
+        while (slot < 16 && D_004CD7D0[slot * 3] != -1) {
             slot++;
         }
-        gMissionAudio_004CD7D0[slot * 3] = moduleId;
-        gMissionAudio_004CD7D0[slot * 3 + 1] = 1;
+        D_004CD7D0[slot * 3] = moduleId;
+        D_004CD7D0[slot * 3 + 1] = 1;
     }
 
     if (outResult != NULL) {
-        *outResult = gMissionAudio_004CD7D0[slot * 3 + 2];
+        *outResult = D_004CD7D0[slot * 3 + 2];
     }
     return moduleId;
 }
@@ -729,11 +674,11 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010B4A8);
 
 #ifdef NON_MATCHING
 void InvokeIopCallback(s32 arg) {
-    gMissionAudio_004818DC(arg);
+    D_004818DC(arg);
 }
 #else
-void InvokeIopCallback(s32 param_1) {
-    gMissionAudio_004818DC(param_1);
+void FUN_0010b500(s32 param_1) {
+    D_004818DC(param_1);
 }
 #endif
 __asm__(".balign 8\n");
@@ -745,22 +690,22 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010B528);
 
 #ifdef NON_MATCHING
 void ResetPoolHelper(void) {
-    MissionAudioFn_004716a8(gMissionAudio_00487A8C);
+    FUN_004716a8(D_00487A8C);
 }
 #else
-void ResetPoolHelper(void) {
-    MissionAudioFn_004716a8(gMissionAudio_00487A8C);
+void FUN_0010b548(void) {
+    FUN_004716a8(D_00487A8C);
 }
 #endif
 
 #ifdef NON_MATCHING
 void SetPoolHelperParam(s32 value) __asm__("FUN_0010b570");
 void SetPoolHelperParam(s32 value) {
-    MissionAudioFn_00471740(gMissionAudio_00487A8C, value);
+    FUN_00471740(D_00487A8C, value);
 }
 #else
-void SetPoolHelperParam(s32 param_1) {
-    MissionAudioFn_00471740(gMissionAudio_00487A8C, param_1);
+void FUN_0010b570(s32 param_1) {
+    FUN_00471740(D_00487A8C, param_1);
 }
 #endif
 
@@ -792,7 +737,7 @@ s32 CmdCharWanderDir(CRunningScript* script) {
     ped->ClearAll();
     u32 pathDir = ScriptParams[1].u;
     if (pathDir > 7) {
-        pathDir = static_cast<u32>(static_cast<u64>(MissionAudioFn_00443bc8(CGeneral::GetRandomNumber(), 7) << 1) >> 32);
+        pathDir = static_cast<u32>(static_cast<u64>(FUN_00443bc8(CGeneral::GetRandomNumber(), 7) << 1) >> 32);
     }
     ped->SetWanderPath(static_cast<s8>(pathDir));
     return 0;
@@ -807,7 +752,7 @@ s32 CmdCharSetIdle(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     CPed* ped = static_cast<CPed*>(CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i));
     ped->bScriptObjectiveCompleted = 0;
-    SetObjective(ped, 1); // OBJECTIVE_WAIT_ON_FOOT
+    FUN_003bb4e0(ped, 1); // OBJECTIVE_WAIT_ON_FOOT
     return 0;
 }
 #else
@@ -947,12 +892,12 @@ s32 CmdSetCharObjFollowChar(CRunningScript* script) {
     return 0;
 }
 #else
-s32 CmdSetCharObjFollowChar(u8* script) {
+s32 FUN_0010bbc8(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 2, ScriptParams);
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    MissionAudioFn_003bb670(ped, 8, ped2);
+    FUN_003bb670(ped, 8, ped2);
     return 0;
 }
 #endif
@@ -968,12 +913,12 @@ s32 CmdSetCharObjKillCharAnyMeans(CRunningScript* script) {
     return 0;
 }
 #else
-s32 CmdSetCharObjKillCharAnyMeans(u8* script) {
+s32 FUN_0010bc60(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 2, ScriptParams);
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    MissionAudioFn_003bb670(ped, 9, ped2);
+    FUN_003bb670(ped, 9, ped2);
     return 0;
 }
 #endif
@@ -989,12 +934,12 @@ s32 CmdSetCharObjFleeCharOnFootAlways(CRunningScript* script) {
     return 0;
 }
 #else
-s32 CmdSetCharObjFleeCharOnFootAlways(u8* script) {
+s32 FUN_0010bcf8(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 2, ScriptParams);
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    MissionAudioFn_003bb670(ped, 11, ped2);
+    FUN_003bb670(ped, 11, ped2);
     return 0;
 }
 #endif
@@ -1010,12 +955,12 @@ s32 CmdSetCharObjGotoCharOnFoot(CRunningScript* script) {
     return 0;
 }
 #else
-s32 CmdSetCharObjGotoCharOnFoot(u8* script) {
+s32 FUN_0010bd90(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 2, ScriptParams);
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    MissionAudioFn_003bb670(ped, 12, ped2);
+    FUN_003bb670(ped, 12, ped2);
     return 0;
 }
 #endif
@@ -1154,17 +1099,17 @@ s32 CmdSetCharObjFollowCharInFormation(CRunningScript* script) {
     void* target = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     ped->bScriptObjectiveCompleted = 0;
     ped->SetObjective(15, target);
-    MissionAudioFn_0040f7c0(ped, ScriptParams[2].i);
+    FUN_0040f7c0(ped, ScriptParams[2].i);
     return 0;
 }
 #else
-s32 CmdSetCharObjFollowCharInFormation(u8* script) {
+s32 FUN_0010c310(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 3, ScriptParams);
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    MissionAudioFn_003bb670(ped, 15, ped2);
-    MissionAudioFn_0040f7c0(ped, ScriptParams[2].i);
+    FUN_003bb670(ped, 15, ped2);
+    FUN_0040f7c0(ped, ScriptParams[2].i);
     return 0;
 }
 #endif
@@ -1220,12 +1165,12 @@ s32 CmdSetCharObjKillCharOnFoot(CRunningScript* script) {
     return 0;
 }
 #else
-s32 CmdSetCharObjKillCharOnFoot(u8* script) {
+s32 FUN_0010c520(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 2, ScriptParams);
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    MissionAudioFn_003bb670(ped, 13, ped2);
+    FUN_003bb670(ped, 13, ped2);
     return 0;
 }
 #endif
@@ -1241,12 +1186,12 @@ s32 CmdSetCharObjAimGunAtChar(CRunningScript* script) {
     return 0;
 }
 #else
-s32 CmdSetCharObjAimGunAtChar(u8* script) {
+s32 FUN_0010c5b8(u8* script) {
     CRunningScript_CollectParameters(script, script + 0x10, 2, ScriptParams);
     u8* ped = (u8*)CPedPool_GetAt(ms_pPedPool, ScriptParams[0].i);
     void* ped2 = CPedPool_GetAt(ms_pPedPool, ScriptParams[1].i);
     *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    MissionAudioFn_003bb670(ped, 46, ped2);
+    FUN_003bb670(ped, 46, ped2);
     return 0;
 }
 #endif
@@ -1337,16 +1282,16 @@ s32 ScriptCmd_TryPutCharInCarSeat(u8* script) {
     void* veh = CVehiclePool_GetAt(ms_pVehiclePool, ScriptParams[1].i);
     ScriptParams[0].i = 0;
     if (ped->m_nPedState == 0 && (ped->m_nPedFlags1 & 0x10000) == 0) {
-        s32 seat = MissionAudioFn_003fe038(GetPedAttractorManager(), veh, &ped->m_vecPos);
+        s32 seat = FUN_003fe038(GetPedAttractorManager(), veh, &ped->m_vecPos);
         if (seat != 0) {
-            MissionAudioFn_004016a8(seat, veh, &seatPos);
+            FUN_004016a8(seat, veh, &seatPos);
             diff.x = ped->m_vecPos.x - seatPos.x;
             diff.y = ped->m_vecPos.y - seatPos.y;
             diff.z = ped->m_vecPos.z - seatPos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 400.0f) {
-                if (MissionAudioFn_00401338(GetPedAttractorManager(), seat) != 0 &&
-                    MissionAudioFn_00401458(seat, veh, 0, ped) != 0) {
-                    if (MissionAudioFn_003ffdb0(GetPedAttractorManager(), ped, seat, veh) != 0) {
+                if (FUN_00401338(GetPedAttractorManager(), seat) != 0 &&
+                    FUN_00401458(seat, veh, 0, ped) != 0) {
+                    if (FUN_003ffdb0(GetPedAttractorManager(), ped, seat, veh) != 0) {
                         ScriptParams[0].i = 1;
                     }
                 }
@@ -1379,8 +1324,8 @@ s32 ScriptCmd_SetCharGoToCoord(u8* script) {
         }
         s32 speed = ScriptParams[4].i;
         ped->ClearAll();
-        MissionAudioFn_002188e0(ped, 0);
-        MissionAudioFn_002071a0(speed, ped, targetPos, moveMode, 0, 0, 999999);
+        FUN_002188e0(ped, 0);
+        FUN_002071a0(speed, ped, targetPos, moveMode, 0, 0, 999999);
     }
     return 0;
 }
@@ -1410,24 +1355,24 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ccc0);
 #ifdef NON_MATCHING
 void ClearZoneStreamingFlag(void) __asm__("FUN_0010cd28");
 void ClearZoneStreamingFlag(void) {
-    gMissionAudio_004CD9F0 = 0;
+    D_004CD9F0 = 0;
 }
 #else
-void Helpers(void) {
-    gMissionAudio_004CD9F0 = 0;
+void FUN_0010cd28(void) {
+    D_004CD9F0 = 0;
 }
 #endif
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010CD38);
 
 static inline u8* GetZoneSlot(s32 idx) {
-    return (u8*)gMissionAudio_004818F8->GetSlot<ZoneSlot>(idx);
+    return (u8*)D_004818F8->GetSlot<ZoneSlot>(idx);
 }
 
 #ifdef NON_MATCHING
 void SetupZoneBuildings(s32 zoneIndex, ZoneBuildingPair* pairs, s32 zoneValue) __asm__("FUN_0010cd48");
 void SetupZoneBuildings(s32 zoneIndex, ZoneBuildingPair* pairs, s32 zoneValue) {
-    ZoneSlot* slot = gMissionAudio_004818F8->GetSlot<ZoneSlot>(zoneIndex);
+    ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(zoneIndex);
     slot->unk44 = zoneValue;
     CStreaming_RegisterPointer(&slot->unk44, 1, 1);
     while (pairs->m_nBuildingIndex != -1) {
@@ -1451,14 +1396,14 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010cd48);
 #ifdef NON_MATCHING
 void ClearZoneBuildings(u32 zoneIndex) __asm__("FUN_0010ce80");
 void ClearZoneBuildings(u32 zoneIndex) {
-    ZoneSlot* slot = gMissionAudio_004818F8->GetSlot<ZoneSlot>((s32)zoneIndex);
+    ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>((s32)zoneIndex);
     slot->unk04 = 0;
     for (s32 i = 0; i < 9000; i++) {
         ZoneBuilding* building = (i < ms_numModelInfos)
             ? (ZoneBuilding*)ms_modelInfoPtrs[i]
             : NULL;
         if (building != NULL && building->m_pZoneData != NULL && building->m_pZoneData->m_nZoneIndex == zoneIndex) {
-            MissionAudioFn_00288c30(building);
+            FUN_00288c30(building);
         }
     }
     for (s32 i = 0; i < 9000; i++) {
@@ -1466,13 +1411,13 @@ void ClearZoneBuildings(u32 zoneIndex) {
             ? (ZoneBuilding*)ms_modelInfoPtrs[i]
             : NULL;
         if (building != NULL && building->m_pZoneData != NULL && building->m_pZoneData->m_nZoneIndex == zoneIndex) {
-            building->m_pZoneData = (ZoneBuildingData*)&gMissionAudio_004CD990;
+            building->m_pZoneData = (ZoneBuildingData*)&D_004CD990;
             building->m_bHasZoneData = 0;
             CStreaming_UnregisterPointer(&building->m_pZoneData, 1);
         }
     }
     if (slot->unk44 != 0) {
-        MissionAudioFn_00128ef8();
+        FUN_00128ef8();
         CStreaming_UnregisterPointer(&slot->unk44, 1);
         HeapFree(gStreamingHeap, slot->unk44);
         slot->unk44 = 0;
@@ -1488,7 +1433,7 @@ u8* GetZoneStreamRect(s32 zoneIndex) {
     return GetZoneSlot(zoneIndex) + 8;
 }
 #else
-u8* GetZoneStreamRect(s32 param_1) {
+u8* FUN_0010d0a0(s32 param_1) {
     return GetZoneSlot(param_1) + 8;
 }
 #endif
@@ -1497,20 +1442,20 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D0F0);
 #ifdef NON_MATCHING
 void SetZoneStreamingRect(const f32* rect) __asm__("FUN_0010d100");
 void SetZoneStreamingRect(const f32* rect) {
-    f32* streamRect = (f32*)gMissionAudio_004CD980;
-    gMissionAudio_004CD9F0 = 1;
+    f32* streamRect = (f32*)D_004CD980;
+    D_004CD9F0 = 1;
     streamRect[0] = rect[0];
     streamRect[1] = rect[1];
     streamRect[2] = rect[2];
     streamRect[3] = rect[3];
 }
 #else
-void SetZoneStreamingRect(f32* param_1) {
-    gMissionAudio_004CD9F0 = 1;
-    ((f32*)gMissionAudio_004CD980)[0] = param_1[0];
-    ((f32*)gMissionAudio_004CD980)[1] = param_1[1];
-    ((f32*)gMissionAudio_004CD980)[2] = param_1[2];
-    ((f32*)gMissionAudio_004CD980)[3] = param_1[3];
+void FUN_0010d100(f32* param_1) {
+    D_004CD9F0 = 1;
+    ((f32*)D_004CD980)[0] = param_1[0];
+    ((f32*)D_004CD980)[1] = param_1[1];
+    ((f32*)D_004CD980)[2] = param_1[2];
+    ((f32*)D_004CD980)[3] = param_1[3];
 }
 #endif
 
@@ -1518,17 +1463,17 @@ void SetZoneStreamingRect(f32* param_1) {
 void UpdateZoneStreaming(f32* pos) __asm__("FUN_0010d138");
 void UpdateZoneStreaming(f32* pos) {
     u8 found = 0;
-    if (MissionAudioFn_003cc008() == 0) {
-        for (s32 i = 1; i < gMissionAudio_004818F8->m_nSize; i++) {
-            ZoneSlot* slot = gMissionAudio_004818F8->GetSlot<ZoneSlot>(i);
-            if (slot != NULL && IsZoneSlotActive(i) == 0) {
-                SetModelIsDeletable(MissionAudioFn_003cbb20(i));
+    if (FUN_003cc008() == 0) {
+        for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
+            ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
+            if (slot != NULL && FUN_0010d598(i) == 0) {
+                SetModelIsDeletable(FUN_003cbb20(i));
             }
         }
-        for (s32 i = 1; i < gMissionAudio_004818F8->m_nSize; i++) {
-            ZoneSlot* slot = gMissionAudio_004818F8->GetSlot<ZoneSlot>(i);
-            if (slot != NULL && IsZoneSlotActive(i) != 0) {
-                void* p = MissionAudioFn_003cbb20(i);
+        for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
+            ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
+            if (slot != NULL && FUN_0010d598(i) != 0) {
+                void* p = FUN_003cbb20(i);
                 if (CStreaming_HasModelLoaded(p) == 0) {
                     f32* rect = (f32*)GetZoneStreamRect(i);
                     f32 x = pos[0];
@@ -1537,14 +1482,14 @@ void UpdateZoneStreaming(f32* pos) {
                         found = 1;
                     }
                 }
-                MissionAudioFn_003cbbe8(i, 0x21);
+                FUN_003cbbe8(i, 0x21);
             }
         }
-        gMissionAudio_004CD9F0 = 0;
+        D_004CD9F0 = 0;
         if (found) {
             CTimer_Suspend();
             CStreaming_LoadAllRequestedModels(1);
-            MissionAudioFn_0025cc80();
+            FUN_0025cc80();
             CTimer_Resume();
         }
     }
@@ -1558,10 +1503,10 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D364);
 void ReleaseZoneStreaming(s32 arg) __asm__("FUN_0010d368");
 void ReleaseZoneStreaming(s32 arg) {
     (void)arg;
-    for (s32 i = 1; i < gMissionAudio_004818F8->m_nSize; i++) {
-        ZoneSlot* slot = gMissionAudio_004818F8->GetSlot<ZoneSlot>(i);
-        if (slot != NULL && IsZoneSlotActive(i) != 0) {
-            MissionAudioFn_003cbbe8(i, 9);
+    for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
+        ZoneSlot* slot = D_004818F8->GetSlot<ZoneSlot>(i);
+        if (slot != NULL && FUN_0010d598(i) != 0) {
+            FUN_003cbbe8(i, 9);
         }
     }
 }
@@ -1577,18 +1522,18 @@ s32 IsEntityInCurrentZone(CPed* entity) {
     return IsPosInCurrentZone(&entity->m_vecPos);
 }
 #else
-s32 IsEntityInCurrentZone(s32 param_1) {
-    return IsPosInCurrentZone((void*)(param_1 + 0x30));
+s32 FUN_0010d438(s32 param_1) {
+    return FUN_0010d458((void*)(param_1 + 0x30));
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 IsPosInCurrentZone(void* pos) {
-    return MissionAudioFn_003679d8(TheZones, pos) == CGame_currLevel;
+    return FUN_003679d8(TheZones, pos) == CGame_currLevel;
 }
 #else
-s32 IsPosInCurrentZone(void* param_1) {
-    return MissionAudioFn_003679d8(TheZones, param_1) == CGame_currLevel;
+s32 FUN_0010d458(void* param_1) {
+    return FUN_003679d8(TheZones, param_1) == CGame_currLevel;
 }
 #endif
 
@@ -1604,10 +1549,10 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d490);
 #ifdef NON_MATCHING
 void UpdateZoneAudio(void) __asm__("FUN_0010d4a0");
 void UpdateZoneAudio(void) {
-    for (s32 i = 1; i < gMissionAudio_004818F8->m_nSize; i++) {
+    for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
         u8* slot = GetZoneSlot(i);
-        if (slot != NULL && (MissionAudioFn_003cbaf8(i) & 0x82) == 0) {
-            SetModelIsDeletable(MissionAudioFn_003cbb20(i));
+        if (slot != NULL && (FUN_003cbaf8(i) & 0x82) == 0) {
+            SetModelIsDeletable(FUN_003cbb20(i));
         }
     }
 }
@@ -1619,13 +1564,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D570);
 #ifdef NON_MATCHING
 void SetZonePool(s32 zoneCount, CPool* zonePool) __asm__("FUN_0010d580");
 void SetZonePool(s32 zoneCount, CPool* zonePool) {
-    gMissionAudio_004818F8 = zonePool;
-    gMissionAudio_004818FC = zoneCount;
+    D_004818F8 = zonePool;
+    D_004818FC = zoneCount;
 }
 #else
-void SetZonePool(s32 param_1, CPool* param_2) {
-    gMissionAudio_004818F8 = param_2;
-    gMissionAudio_004818FC = param_1;
+void FUN_0010d580(s32 param_1, CPool* param_2) {
+    D_004818F8 = param_2;
+    D_004818FC = param_1;
 }
 #endif
 
@@ -1641,7 +1586,7 @@ s32 IsZoneSlotActive(s32 zoneIndex) {
     return 0;
 }
 #else
-s32 IsZoneSlotActive(s32 param_1) {
+s32 FUN_0010d598(s32 param_1) {
     if (GetZoneSlot(param_1) != NULL) {
         if (param_1 < 0x18) {
             return 1;
@@ -1656,13 +1601,13 @@ s32 IsZoneSlotActive(s32 param_1) {
 void ResetAudioStateOnEvent(s32 enabled, s32 eventId) __asm__("FUN_0010d618");
 void ResetAudioStateOnEvent(s32 enabled, s32 eventId) {
     if (eventId == 0xffff && enabled != 0) {
-        CColModel_Construct(&gMissionAudio_004CD990);
+        CColModel_Construct(&D_004CD990);
     }
 }
 #else
-void ResetAudioStateOnEvent(s32 param_1, s32 param_2) {
+void FUN_0010d618(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
-        CColModel_Construct(&gMissionAudio_004CD990);
+        CColModel_Construct(&D_004CD990);
     }
 }
 #endif
@@ -1673,8 +1618,8 @@ void TriggerAudioReset(void) {
     ResetAudioStateOnEvent(1, 0xffff);
 }
 #else
-void TriggerAudioReset(void) {
-    ResetAudioStateOnEvent(1, 0xffff);
+void FUN_0010d648(void) {
+    FUN_0010d618(1, 0xffff);
 }
 #endif
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D668);
@@ -1688,9 +1633,9 @@ void* SfxDriverIdentity(void* driver) __asm__("FUN_0010d670");
 void* SfxDriverIdentity(void* driver) {
     return driver;
 }
-extern "C" void* cMusicManager(void*);
+extern "C" void* FUN_0010d670(void*);
 #else
-void* cMusicManager(void* param_1) {
+void* FUN_0010d670(void* param_1) {
     return param_1;
 }
 #endif
@@ -1701,9 +1646,9 @@ void SfxDriverLog(void* driver, const char* fmt, ...) {
     (void)driver;
     (void)fmt;
 }
-extern "C" void SfxDriverLog(void*, const char*, ...);
+extern "C" void FUN_0010d678(void*, const char*, ...);
 #else
-void SfxDriverLog(void* param_1, const char* param_2, ...) {
+void FUN_0010d678(void* param_1, const char* param_2, ...) {
     (void)param_1;
     (void)param_2;
 }
@@ -1712,11 +1657,11 @@ void SfxDriverLog(void* param_1, const char* param_2, ...) {
 #ifdef NON_MATCHING
 void SetSfxRegisterParam(s32 regIndex, u32 value) __asm__("FUN_0010d6b0");
 void SetSfxRegisterParam(s32 regIndex, u32 value) {
-    SendIopAudioRpcCommand(0xb0300, (regIndex << 8) | value);
+    FUN_0010e970(0xb0300, (regIndex << 8) | value);
 }
 #else
-void SetSfxRegisterParam(s32 param_1, u32 param_2) {
-    SendIopAudioRpcCommand(0xb0300, (param_1 << 8) | param_2);
+void FUN_0010d6b0(s32 param_1, u32 param_2) {
+    FUN_0010e970(0xb0300, (param_1 << 8) | param_2);
 }
 #endif
 
@@ -1764,7 +1709,7 @@ s32 IsMusicSampleId(SfxDriverState* driver, s32 sampleId) {
     return static_cast<u32>(sampleId - 0xeb) < 4;
 }
 #else
-s32 IsMusicSampleId(void* param_1, s32 param_2) {
+s32 FUN_0010d770(void* param_1, s32 param_2) {
     (void)param_1;
     return (u32)(param_2 - 0xeb) < 4;
 }
@@ -1775,25 +1720,25 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D780);
 #ifdef NON_MATCHING
 s32 LoadSampleBankHeader(void) {
     char buf[80];
-    FormatString(buf, gMissionAudio_004998F0, gMissionAudio_00499908);
+    FormatString(buf, D_004998F0, D_00499908);
     s32 fp = CFileMgr_OpenFile(buf);
     if (fp == 0) {
-        MissionAudioFn_004719a8(gMissionAudio_00499918, buf);
+        FUN_004719a8(D_00499918, buf);
         return 0;
     }
     s32 size = FileGetSize(fp);
     gSfxSampleCount = (u32)size >> 2;
     s32 mem = OperatorNewArray(gSfxSampleCount << 2);
-    gMissionAudio_0048190C = mem;
+    D_0048190C = mem;
     if (mem == 0) {
-        MissionAudioFn_004719a8(gMissionAudio_00499930);
+        FUN_004719a8(D_00499930);
         return 0;
     }
     if (FileRead(fp, mem, size) == size) {
         FileClose(fp);
         return 1;
     }
-    MissionAudioFn_004719a8(gMissionAudio_00499960);
+    FUN_004719a8(D_00499960);
     return 0;
 }
 #else
@@ -1802,126 +1747,126 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d788);
 
 #ifdef NON_MATCHING
 s32 InitialiseSfxSystem(SfxDriverState* driver) {
-    if (gMissionAudio_00481900 != 0) {
+    if (D_00481900 != 0) {
         return 1;
     }
-    SfxDriverLog(gMissionAudio_004CDA20, gMissionAudio_00499988);
-    SfxDriverLog(gMissionAudio_004CDA20, gMissionAudio_004999A8);
+    FUN_0010d678(D_004CDA20, D_00499988);
+    FUN_0010d678(D_004CDA20, D_004999A8);
     driver->m_nMusicVolume = 0x7f;
     driver->m_nMasterVolume = 0x7f;
     driver->m_nSfxVolume = 0x7f;
-    gMissionAudio_004CDB00[0] = 0;
-    gMissionAudio_004CDB00[2] = 0x125;
-    gMissionAudio_004CDB00[0x13] = 0x16ef;
-    gMissionAudio_004CDB00[0x15] = 0x16f4;
-    gMissionAudio_004CDB00[0x16] = 0x16f8;
-    gMissionAudio_004CDB00[0x17] = 0x16fc;
-    gMissionAudio_004CDB00[0x18] = 0x1700;
-    gMissionAudio_004CDB00[0x19] = 0x1703;
-    gMissionAudio_004CDB00[0x1a] = 0x1707;
-    gMissionAudio_004CDB00[0x1b] = 0x1708;
-    gMissionAudio_004CDB00[1] = 0x124;
-    gMissionAudio_004CDB00[3] = 0x16bb;
-    gMissionAudio_004CDB00[4] = 0x16c3;
-    gMissionAudio_004CDB00[5] = 0x16c6;
-    gMissionAudio_004CDB00[6] = 0x16c9;
-    gMissionAudio_004CDB00[7] = 0x16cc;
-    gMissionAudio_004CDB00[8] = 0x16cf;
-    gMissionAudio_004CDB00[9] = 0x16d2;
-    gMissionAudio_004CDB00[10] = 0x16d5;
-    gMissionAudio_004CDB00[11] = 0x16d8;
-    gMissionAudio_004CDB00[12] = 0x16db;
-    gMissionAudio_004CDB00[13] = 0x16de;
-    gMissionAudio_004CDB00[14] = 0x16e1;
-    gMissionAudio_004CDB00[15] = 0x16e4;
-    gMissionAudio_004CDB00[16] = 0x16e7;
-    gMissionAudio_004CDB00[17] = 0x16ea;
-    gMissionAudio_004CDB00[18] = 0x16ed;
-    gMissionAudio_004CDB00[0x1c] = 0x1709;
-    gMissionAudio_004CDB00[0x1d] = 0x170a;
-    gMissionAudio_004CDB00[0x14] = 0x16f0;
-    gMissionAudio_004CDB00[0x1e] = 0x170b;
-    gMissionAudio_004CDB00[0x21] = 0x1711;
-    gMissionAudio_004CDB00[0x20] = 0x1710;
-    gMissionAudio_004CDB00[0x23] = 0x1713;
-    gMissionAudio_004CDB00[0x1f] = 0x170f;
-    gMissionAudio_004CDB00[0x24] = 0x1718;
-    gMissionAudio_004CDB00[0x22] = 0x1712;
-    gMissionAudio_004CDB00[0x25] = 0x1719;
-    gMissionAudio_004CDB00[0x2f] = 0x1723;
-    gMissionAudio_004CDB00[0x26] = 0x171a;
-    gMissionAudio_004CDB00[0x30] = 0x1724;
-    gMissionAudio_004CDB00[0x27] = 0x171b;
-    gMissionAudio_004CDB00[0x31] = 0x1725;
-    gMissionAudio_004CDB00[0x28] = 0x171c;
-    gMissionAudio_004CDB00[0x32] = 0x1726;
-    gMissionAudio_004CDB00[0x29] = 0x171d;
-    gMissionAudio_004CDB00[0x33] = 0x1727;
-    gMissionAudio_004CDB00[0x2a] = 0x171e;
-    gMissionAudio_004CDB00[0x34] = 0x1728;
-    gMissionAudio_004CDB00[0x2b] = 0x171f;
-    gMissionAudio_004CDB00[0x35] = 0x1729;
-    gMissionAudio_004CDB00[0x2c] = 0x1720;
-    gMissionAudio_004CDB00[0x36] = 0x172a;
-    gMissionAudio_004CDB00[0x2d] = 0x1721;
-    gMissionAudio_004CDB00[0x37] = 0x172d;
-    gMissionAudio_004CDB00[0x2e] = 0x1722;
-    gMissionAudio_004CDB00[0x38] = 0x172e;
-    gMissionAudio_004CDB00[0x39] = 0x1732;
-    gMissionAudio_004CDB00[0x3a] = 0x1733;
-    gMissionAudio_004CDB00[0x3b] = 0x1734;
-    gMissionAudio_004CDB00[0x3c] = 0x1735;
-    gMissionAudio_004CDB00[0x3d] = 0x1736;
-    gMissionAudio_004CDB00[0x3e] = 0x173a;
-    gMissionAudio_004CDB00[0x3f] = 0x173f;
-    gMissionAudio_004CDB00[0x40] = 0x1744;
-    gMissionAudio_004CDB00[0x43] = 0x1751;
-    gMissionAudio_004CDB00[0x41] = 0x1749;
-    gMissionAudio_004CDB00[0x42] = 0x174d;
+    D_004CDB00[0] = 0;
+    D_004CDB00[2] = 0x125;
+    D_004CDB00[0x13] = 0x16ef;
+    D_004CDB00[0x15] = 0x16f4;
+    D_004CDB00[0x16] = 0x16f8;
+    D_004CDB00[0x17] = 0x16fc;
+    D_004CDB00[0x18] = 0x1700;
+    D_004CDB00[0x19] = 0x1703;
+    D_004CDB00[0x1a] = 0x1707;
+    D_004CDB00[0x1b] = 0x1708;
+    D_004CDB00[1] = 0x124;
+    D_004CDB00[3] = 0x16bb;
+    D_004CDB00[4] = 0x16c3;
+    D_004CDB00[5] = 0x16c6;
+    D_004CDB00[6] = 0x16c9;
+    D_004CDB00[7] = 0x16cc;
+    D_004CDB00[8] = 0x16cf;
+    D_004CDB00[9] = 0x16d2;
+    D_004CDB00[10] = 0x16d5;
+    D_004CDB00[11] = 0x16d8;
+    D_004CDB00[12] = 0x16db;
+    D_004CDB00[13] = 0x16de;
+    D_004CDB00[14] = 0x16e1;
+    D_004CDB00[15] = 0x16e4;
+    D_004CDB00[16] = 0x16e7;
+    D_004CDB00[17] = 0x16ea;
+    D_004CDB00[18] = 0x16ed;
+    D_004CDB00[0x1c] = 0x1709;
+    D_004CDB00[0x1d] = 0x170a;
+    D_004CDB00[0x14] = 0x16f0;
+    D_004CDB00[0x1e] = 0x170b;
+    D_004CDB00[0x21] = 0x1711;
+    D_004CDB00[0x20] = 0x1710;
+    D_004CDB00[0x23] = 0x1713;
+    D_004CDB00[0x1f] = 0x170f;
+    D_004CDB00[0x24] = 0x1718;
+    D_004CDB00[0x22] = 0x1712;
+    D_004CDB00[0x25] = 0x1719;
+    D_004CDB00[0x2f] = 0x1723;
+    D_004CDB00[0x26] = 0x171a;
+    D_004CDB00[0x30] = 0x1724;
+    D_004CDB00[0x27] = 0x171b;
+    D_004CDB00[0x31] = 0x1725;
+    D_004CDB00[0x28] = 0x171c;
+    D_004CDB00[0x32] = 0x1726;
+    D_004CDB00[0x29] = 0x171d;
+    D_004CDB00[0x33] = 0x1727;
+    D_004CDB00[0x2a] = 0x171e;
+    D_004CDB00[0x34] = 0x1728;
+    D_004CDB00[0x2b] = 0x171f;
+    D_004CDB00[0x35] = 0x1729;
+    D_004CDB00[0x2c] = 0x1720;
+    D_004CDB00[0x36] = 0x172a;
+    D_004CDB00[0x2d] = 0x1721;
+    D_004CDB00[0x37] = 0x172d;
+    D_004CDB00[0x2e] = 0x1722;
+    D_004CDB00[0x38] = 0x172e;
+    D_004CDB00[0x39] = 0x1732;
+    D_004CDB00[0x3a] = 0x1733;
+    D_004CDB00[0x3b] = 0x1734;
+    D_004CDB00[0x3c] = 0x1735;
+    D_004CDB00[0x3d] = 0x1736;
+    D_004CDB00[0x3e] = 0x173a;
+    D_004CDB00[0x3f] = 0x173f;
+    D_004CDB00[0x40] = 0x1744;
+    D_004CDB00[0x43] = 0x1751;
+    D_004CDB00[0x41] = 0x1749;
+    D_004CDB00[0x42] = 0x174d;
 
     if (LoadSampleBankHeader() != 0) {
         driver->m_pSampleInfo = reinterpret_cast<SfxSampleInfo*>(
             OperatorNewArray((gSfxSampleCount + 0x1752) * sizeof(SfxSampleInfo)));
         for (s32 i = 0; i < 2; i++) {
-            gMissionAudio_004CDC40.unk0c[i] = 0;
-            gMissionAudio_004CDC40.unk14[i] = 0;
+            D_004CDC40.unk0c[i] = 0;
+            D_004CDC40.unk14[i] = 0;
         }
         for (s32 i = 0; i < 0x2c; i++) {
-            gMissionAudio_004CDC40.sampleId[i] = -1;
-            gMissionAudio_004CDC40.unk234[i] = 0;
-            gMissionAudio_004CDC40.unkD4[i] = -1;
-            gMissionAudio_004CDC40.freq[i] = -1;
-            gMissionAudio_004CDC40.pan[i] = -1;
-            gMissionAudio_004CDC40.vol[i] = -1;
+            D_004CDC40.sampleId[i] = -1;
+            D_004CDC40.unk234[i] = 0;
+            D_004CDC40.unkD4[i] = -1;
+            D_004CDC40.freq[i] = -1;
+            D_004CDC40.pan[i] = -1;
+            D_004CDC40.vol[i] = -1;
         }
-        gMissionAudio_00481904 = 0;
-        if (BindIopAudioRpc() >= 0) {
-            if (SendIopAudioRpcCommand(0xa0000, gSfxSampleCount) > 0) {
-                gMissionAudio_004CDC40.unk08 = 0;
+        D_00481904 = 0;
+        if (FUN_0010e918() >= 0) {
+            if (FUN_0010e970(0xa0000, gSfxSampleCount) > 0) {
+                D_004CDC40.unk08 = 0;
                 for (s32 i = 0; i < 2; i++) {
-                    gMissionAudio_004CDC40.unk00[i] = 0;
-                    gMissionAudio_004CDC40.unk0c[i] = 0;
-                    gMissionAudio_004CDC40.unk14[i] = 0;
-                    gMissionAudio_004CDC40.unk1c[i] = 0;
+                    D_004CDC40.unk00[i] = 0;
+                    D_004CDC40.unk0c[i] = 0;
+                    D_004CDC40.unk14[i] = 0;
+                    D_004CDC40.unk1c[i] = 0;
                 }
                 for (s32 i = 0; i < 0x2c; i++) {
-                    gMissionAudio_004CDC40.sampleId[i] = -1;
-                    gMissionAudio_004CDC40.unkD4[i] = -1;
-                    gMissionAudio_004CDC40.freq[i] = -1;
-                    gMissionAudio_004CDC40.pan[i] = -1;
-                    gMissionAudio_004CDC40.vol[i] = -1;
+                    D_004CDC40.sampleId[i] = -1;
+                    D_004CDC40.unkD4[i] = -1;
+                    D_004CDC40.freq[i] = -1;
+                    D_004CDC40.pan[i] = -1;
+                    D_004CDC40.vol[i] = -1;
                 }
                 for (s32 i = 0; i < gSfxSampleCount + 0x1752; i++) {
                     SfxSampleInfo* info = &driver->m_pSampleInfo[i];
-                    info->unk04 = SendIopAudioRpcCommand(0xa0b00, i);
-                    info->unk08 = SendIopAudioRpcCommand(0xa0c00, i);
+                    info->unk04 = FUN_0010e970(0xa0b00, i);
+                    info->unk08 = FUN_0010e970(0xa0c00, i);
                 }
-                if (BindMusicRpcClient() < 0) {
-                    MissionAudioFn_004719a8(gMissionAudio_004999C0);
-                } else if (SendSfxRpcCommand(0x80000, 0) > 0) {
+                if (FUN_0010dce8() < 0) {
+                    FUN_004719a8(D_004999C0);
+                } else if (FUN_0010dd50(0x80000, 0) > 0) {
                     return 1;
                 } else {
-                    MissionAudioFn_004719a8(gMissionAudio_004999D8);
+                    FUN_004719a8(D_004999D8);
                 }
             }
         }
@@ -1935,33 +1880,33 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d868);
 #ifdef NON_MATCHING
 s32 BindMusicRpcClient(void) __asm__("FUN_0010dce8");
 s32 BindMusicRpcClient(void) {
-    MissionAudioFn_0046a530(0);
+    FUN_0046a530(0);
     do {
-        if (MissionAudioFn_0046ab78(gMissionAudio_004CE2C0, 0x65686578, 0) < 0) {
-            MissionAudioFn_004719a8(gMissionAudio_004999F8);
+        if (FUN_0046ab78(D_004CE2C0, 0x65686578, 0) < 0) {
+            FUN_004719a8(D_004999F8);
             return -1;
         }
-    } while (gMissionAudio_004CE2E4 == 0);
+    } while (D_004CE2E4 == 0);
     return 0;
 }
 #else
-s32 BindMusicRpcClient(void) {
-    MissionAudioFn_0046a530(0);
+s32 FUN_0010dce8(void) {
+    FUN_0046a530(0);
     do {
-        if (MissionAudioFn_0046ab78(gMissionAudio_004CE2C0, 0x65686578, 0) < 0) {
-            MissionAudioFn_004719a8(gMissionAudio_004999F8);
+        if (FUN_0046ab78(D_004CE2C0, 0x65686578, 0) < 0) {
+            FUN_004719a8(D_004999F8);
             return -1;
         }
-    } while (gMissionAudio_004CE2E4 == 0);
+    } while (D_004CE2E4 == 0);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 SendSfxRpcCommand(u32 command, s32 value) {
-    gMissionAudio_004CE280 = value;
-    MissionAudioFn_0046ad58(gMissionAudio_004CE2C0, command, 0, &gMissionAudio_004CE280, 0x10, &gMissionAudio_004CE280, 0x40, 0, 0);
-    return gMissionAudio_004CE280;
+    D_004CE280 = value;
+    FUN_0046ad58(D_004CE2C0, command, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0, 0);
+    return D_004CE280;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010dd50);
@@ -1978,13 +1923,13 @@ s8 TriggerAudioChannel(SfxDriverState* driver, u32 channelIndex) {
     return SendIopAudioRpcCommand(0xa0d00, (idx << 8) | 0xff);
 }
 #else
-s8 TriggerAudioChannel(void* param_1, u32 param_2) {
+s8 FUN_0010de00(void* param_1, u32 param_2) {
     (void)param_1;
     u8 idx = (u8)param_2;
     if (m_CodePause != 0 || (MusicManager[0] != 0 && MusicManager[0x578] == 2 && idx >= 2)) {
         return 0;
     }
-    return SendIopAudioRpcCommand(0xa0d00, (idx << 8) | 0xff);
+    return FUN_0010e970(0xa0d00, (idx << 8) | 0xff);
 }
 #endif
 
@@ -1996,9 +1941,9 @@ s8 QueryAudioChannelStatus(SfxDriverState* driver, u32 channelIndex) {
     return static_cast<s8>(SendIopAudioRpcCommand(0xb0100, (idx << 8) | 0xff));
 }
 #else
-s8 QueryAudioChannelStatus(void* param_1, u32 param_2) {
+s8 FUN_0010de78(void* param_1, u32 param_2) {
     (void)param_1;
-    return (s8)SendIopAudioRpcCommand(0xb0100, ((param_2 & 0xff) << 8) | 0xff);
+    return (s8)FUN_0010e970(0xb0100, ((param_2 & 0xff) << 8) | 0xff);
 }
 #endif
 __asm__(".balign 8\n");
@@ -2013,12 +1958,12 @@ s8 StartAudioChannel(SfxDriverState* driver, s32 channelIndex) {
     return SendIopAudioRpcCommand(0xb0300, (channelIndex << 8) | 0xff);
 }
 #else
-s8 StartAudioChannel(void* param_1, s32 param_2) {
+s8 FUN_0010deb0(void* param_1, s32 param_2) {
     (void)param_1;
     if (m_CodePause != 0 || (MusicManager[0] != 0 && MusicManager[0x578] == 2)) {
         return 0;
     }
-    return SendIopAudioRpcCommand(0xb0300, (param_2 << 8) | 0xff);
+    return FUN_0010e970(0xb0300, (param_2 << 8) | 0xff);
 }
 #endif
 
@@ -2029,9 +1974,9 @@ s8 StopAudioChannel(SfxDriverState* driver, s32 channelIndex) {
     return static_cast<s8>(SendIopAudioRpcCommand(0xb0200, (channelIndex << 8) | 0xff));
 }
 #else
-s8 StopAudioChannel(void* param_1, s32 param_2) {
+s8 FUN_0010df18(void* param_1, s32 param_2) {
     (void)param_1;
-    return (s8)SendIopAudioRpcCommand(0xb0200, (param_2 << 8) | 0xff);
+    return (s8)FUN_0010e970(0xb0200, (param_2 << 8) | 0xff);
 }
 #endif
 
@@ -2044,7 +1989,7 @@ s32 GetSampleInfoUnk08(SfxDriverState* driver, s32 sampleIndex) {
     return driver->m_pSampleInfo[sampleIndex].unk08;
 }
 #else
-s32 GetSampleInfoUnk08(u8* param_1, s32 param_2) {
+s32 FUN_0010df48(u8* param_1, s32 param_2) {
     s32 base = *(s32*)(param_1 + 0x14);
     if (base == 0) {
         return 0;
@@ -2062,7 +2007,7 @@ s32 GetSampleInfoUnk04(SfxDriverState* driver, s32 sampleIndex) {
     return driver->m_pSampleInfo[sampleIndex].unk04;
 }
 #else
-s32 GetSampleInfoUnk04(u8* param_1, s32 param_2) {
+s32 FUN_0010df70(u8* param_1, s32 param_2) {
     s32 base = *(s32*)(param_1 + 0x14);
     if (base == 0) {
         return 0;
@@ -2078,23 +2023,23 @@ void SetChannelVolume(SfxDriverState* driver, s32 channel, u32 volume, s32 useAl
         volume = 0x7f;
     }
     if ((u32)(channel - 0x26) < 5) {
-        if (gMissionAudio_006F4FD4 == 0) {
-            gMissionAudio_004CDC40.vol[channel] = (s32)(volume * driverVolume) / 0x7f;
+        if (D_006F4FD4 == 0) {
+            D_004CDC40.vol[channel] = (s32)(volume * driverVolume) / 0x7f;
             return;
         }
-        gMissionAudio_004CDC40.vol[channel] = (s32)(volume * driverVolume * driver->m_nMasterVolume) / 0x5358;
-        gMissionAudio_004CDC40.pan[channel] = 0x40;
+        D_004CDC40.vol[channel] = (s32)(volume * driverVolume * driver->m_nMasterVolume) / 0x5358;
+        D_004CDC40.pan[channel] = 0x40;
         return;
     }
-    if (gMissionAudio_004CDC40.unkD4[channel] == 3) {
-        gMissionAudio_004CDC40.vol[channel] = (s32)(volume * driverVolume) / 0xa8;
+    if (D_004CDC40.unkD4[channel] == 3) {
+        D_004CDC40.vol[channel] = (s32)(volume * driverVolume) / 0xa8;
         return;
     }
-    if (gMissionAudio_004CDC40.unk184[channel] == 0) {
-        gMissionAudio_004CDC40.vol[channel] = (s32)((f32)(volume * driverVolume * driver->m_nMasterVolume) * gMissionAudio_00481918 * (1.0f / 21336.0f));
+    if (D_004CDC40.unk184[channel] == 0) {
+        D_004CDC40.vol[channel] = (s32)((f32)(volume * driverVolume * driver->m_nMasterVolume) * D_00481918 * (1.0f / 21336.0f));
         return;
     }
-    gMissionAudio_004CDC40.vol[channel] = (s32)(volume * driverVolume * driver->m_nMasterVolume) / 0x5358;
+    D_004CDC40.vol[channel] = (s32)(volume * driverVolume * driver->m_nMasterVolume) / 0x5358;
 }
 #else
 __asm__(".balign 8\n");
@@ -2107,13 +2052,13 @@ void SetChannelPan(SfxDriverState* driver, s32 channel, u32 pan) {
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
-    if (MissionAudioFn_002af450(gpMenuPrefs) != 0) {
+    if (FUN_002af450(gpMenuPrefs) != 0) {
         pan = 0x3f;
     }
     if (pan > 0x7e) {
         pan = 0x7f;
     }
-    gMissionAudio_004CDC40.pan[channel] = (s32)pan;
+    D_004CDC40.pan[channel] = (s32)pan;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e128);
@@ -2126,15 +2071,15 @@ void SetChannelFrequency(SfxDriverState* driver, s32 channel, u32 frequency) {
     if (frequency > 44000) {
         frequency = 44000;
     }
-    gMissionAudio_004CDC40.freq[channel] = static_cast<s32>(frequency);
+    D_004CDC40.freq[channel] = static_cast<s32>(frequency);
 }
 #else
-void SetChannelFrequency(void* param_1, s32 param_2, u32 param_3) {
+void FUN_0010e1a0(void* param_1, s32 param_2, u32 param_3) {
     (void)param_1;
     if (param_3 > 44000) {
         param_3 = 44000;
     }
-    gMissionAudio_004CDC40.freq[param_2] = (s32)param_3;
+    D_004CDC40.freq[param_2] = (s32)param_3;
 }
 #endif
 
@@ -2142,12 +2087,12 @@ void SetChannelFrequency(void* param_1, s32 param_2, u32 param_3) {
 u8 QuerySfxChannel(void* self, u32 channel) __asm__("FUN_0010e1c8");
 u8 QuerySfxChannel(void* self, u32 channel) {
     (void)self;
-    return static_cast<u8>(SendIopAudioRpcCommand(channel | 0xA0A00, 0));
+    return static_cast<u8>(FUN_0010e970(channel | 0xA0A00, 0));
 }
 #else
-u8 QuerySfxChannel(void* param_1, u32 param_2) {
+u8 FUN_0010e1c8(void* param_1, u32 param_2) {
     (void)param_1;
-    return (u8)SendIopAudioRpcCommand(param_2 | 0xa0a00, 0);
+    return (u8)FUN_0010e970(param_2 | 0xa0a00, 0);
 }
 #endif
 
@@ -2158,16 +2103,16 @@ void SetSfxChannelFlag0C(void* self, s32 channel) {
     s32 bit;
     s32 word = 0;
     if (MapChannelToCore(channel, &bit, &word) != 0) {
-        gMissionAudio_004CDC40.unk0c[word] |= (1u << bit);
+        D_004CDC40.unk0c[word] |= (1u << bit);
     }
 }
 #else
-void SetSfxChannelFlag0C(void* param_1, s32 param_2) {
+void FUN_0010e1f8(void* param_1, s32 param_2) {
     (void)param_1;
     s32 bit;
     s32 word = 0;
     if (MapChannelToCore(param_2, &bit, &word) != 0) {
-        gMissionAudio_004CDC40.unk0c[word] |= (1 << bit);
+        D_004CDC40.unk0c[word] |= (1 << bit);
     }
 }
 #endif
@@ -2179,16 +2124,16 @@ void SetSfxChannelFlag14(void* self, s32 channel) {
     s32 bit;
     s32 word = 0;
     if (MapChannelToCore(channel, &bit, &word) != 0) {
-        gMissionAudio_004CDC40.unk14[word] |= (1u << bit);
+        D_004CDC40.unk14[word] |= (1u << bit);
     }
 }
 #else
-void SetSfxChannelFlag14(void* param_1, s32 param_2) {
+void FUN_0010e258(void* param_1, s32 param_2) {
     (void)param_1;
     s32 bit;
     s32 word = 0;
     if (MapChannelToCore(param_2, &bit, &word) != 0) {
-        gMissionAudio_004CDC40.unk14[word] |= (1 << bit);
+        D_004CDC40.unk14[word] |= (1 << bit);
     }
 }
 #endif
@@ -2199,7 +2144,7 @@ void SetAudioFlag4(u8* audioState, u8 value) {
     audioState[4] = value;
 }
 #else
-void SetAudioFlag4(u8* param_1, u8 param_2) {
+void FUN_0010e2b8(u8* param_1, u8 param_2) {
     param_1[4] = param_2;
 }
 #endif
@@ -2210,7 +2155,7 @@ void SetAudioFlag5(u8* audioState, u8 value) {
     audioState[5] = value;
 }
 #else
-void SetAudioFlag5(u8* param_1, u8 param_2) {
+void FUN_0010e2c0(u8* param_1, u8 param_2) {
     param_1[5] = param_2;
 }
 #endif
@@ -2221,7 +2166,7 @@ void SetAudioFlag6(u8* audioState, u8 value) {
     audioState[6] = value;
 }
 #else
-void SetAudioFlag6(u8* param_1, u8 param_2) {
+void FUN_0010e2c8(u8* param_1, u8 param_2) {
     param_1[6] = param_2;
 }
 #endif
@@ -2232,7 +2177,7 @@ void SetMasterVolume(u8* audioState, u8 volume) {
     audioState[7] = volume;
 }
 #else
-void SetMasterVolume(u8* param_1, u8 param_2) {
+void FUN_0010e2d0(u8* param_1, u8 param_2) {
     param_1[7] = param_2;
 }
 #endif
@@ -2249,7 +2194,7 @@ u8 GetEffectiveMasterVolume(u8* audioState) {
     return audioState[7];
 }
 #else
-u8 GetEffectiveMasterVolume(u8* param_1) {
+u8 FUN_0010e2d8(u8* param_1) {
     if (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) != 0) {
         return 0x7f;
     }
@@ -2266,7 +2211,7 @@ void SetFadeVolume(u8* audioState, u8 volume) {
     audioState[8] = volume;
 }
 #else
-void SetFadeVolume(u8* param_1, u8 param_2) {
+void FUN_0010e320(u8* param_1, u8 param_2) {
     param_1[8] = param_2;
 }
 #endif
@@ -2275,18 +2220,18 @@ void SetFadeVolume(u8* param_1, u8 param_2) {
 void SetSfxChannelParams(void* audioState, s32 channel, s32 sampleId, u32 flags, s32 unk234, s32 unk184) __asm__("FUN_0010e328");
 void SetSfxChannelParams(void* audioState, s32 channel, s32 sampleId, u32 flags, s32 unk234, s32 unk184) {
     (void)audioState;
-    gMissionAudio_004CDC40.sampleId[channel] = sampleId;
-    gMissionAudio_004CDC40.unkD4[channel] = flags & 0xff;
-    gMissionAudio_004CDC40.unk184[channel] = unk184;
-    gMissionAudio_004CDC40.unk234[channel] = unk234;
+    D_004CDC40.sampleId[channel] = sampleId;
+    D_004CDC40.unkD4[channel] = flags & 0xff;
+    D_004CDC40.unk184[channel] = unk184;
+    D_004CDC40.unk234[channel] = unk234;
 }
 #else
-void SetSfxChannelParams(void* param_1, s32 param_2, s32 param_3, u32 param_4, s32 param_5, s32 param_6) {
+void FUN_0010e328(void* param_1, s32 param_2, s32 param_3, u32 param_4, s32 param_5, s32 param_6) {
     (void)param_1;
-    gMissionAudio_004CDC40.sampleId[param_2] = param_3;
-    gMissionAudio_004CDC40.unkD4[param_2] = param_4 & 0xff;
-    gMissionAudio_004CDC40.unk184[param_2] = param_6;
-    gMissionAudio_004CDC40.unk234[param_2] = param_5;
+    D_004CDC40.sampleId[param_2] = param_3;
+    D_004CDC40.unkD4[param_2] = param_4 & 0xff;
+    D_004CDC40.unk184[param_2] = param_6;
+    D_004CDC40.unk234[param_2] = param_5;
 }
 #endif
 
@@ -2309,8 +2254,8 @@ s32 StartMissionAudioSlot(void* audioState, u8 slot, s32 sampleId) __asm__("FUN_
 s32 StartMissionAudioSlot(void* audioState, u8 slot, s32 sampleId) {
     (void)audioState;
     if (slot < 8) {
-        gMissionAudio_00481908 = 300;
-        SetSfxRegisterParam(sampleId, slot);
+        D_00481908 = 300;
+        FUN_0010d6b0(sampleId, slot);
         return 1;
     }
     return 0;
@@ -2325,15 +2270,15 @@ s32 QueueMissionAudioSlot(void* audioState, u8 slot, s32 sampleId) __asm__("FUN_
 s32 QueueMissionAudioSlot(void* audioState, u8 slot, s32 sampleId) {
     (void)audioState;
     if (slot < 8) {
-        return MissionAudioFn_0010e418(sampleId, slot);
+        return FUN_0010e418(sampleId, slot);
     }
     return 0;
 }
 #else
-s32 QueueMissionAudioSlot(void* param_1, u8 param_2, s32 param_3) {
+s32 FUN_0010e3a8(void* param_1, u8 param_2, s32 param_3) {
     (void)param_1;
     if (param_2 < 8) {
-        return MissionAudioFn_0010e418(param_3, param_2);
+        return FUN_0010e418(param_3, param_2);
     }
     return 0;
 }
@@ -2344,7 +2289,7 @@ void MissionAudioNoOp(void) __asm__("FUN_0010e3e0");
 void MissionAudioNoOp(void) {
 }
 #else
-void MissionAudioNoOp(void) {
+void FUN_0010e3e0(void) {
 }
 #endif
 
@@ -2354,8 +2299,8 @@ void ResetIopAudio(void) {
     SendIopAudioRpcCommand(0xa0200, 0);
 }
 #else
-void MissionAudioFn_0010e3e8(void) {
-    SendIopAudioRpcCommand(0xa0200, 0);
+void FUN_0010e3e8(void) {
+    FUN_0010e970(0xa0200, 0);
 }
 #endif
 
@@ -2364,7 +2309,7 @@ void MissionAudioStub(void) __asm__("FUN_0010e410");
 void MissionAudioStub(void) {
 }
 #else
-void MissionAudioStub(void) {
+void FUN_0010e410(void) {
 }
 #endif
 
@@ -2374,15 +2319,15 @@ s8 SetIopAudioChannelParam(s32 channel, u32 value) {
     return static_cast<s8>(SendIopAudioRpcCommand(0xb0200, (channel << 8) | value));
 }
 #else
-s8 MissionAudioFn_0010e418(s32 param_1, u32 param_2) {
-    return (s8)SendIopAudioRpcCommand(0xb0200, (param_1 << 8) | param_2);
+s8 FUN_0010e418(s32 param_1, u32 param_2) {
+    return (s8)FUN_0010e970(0xb0200, (param_1 << 8) | param_2);
 }
 #endif
 
 #ifdef NON_MATCHING
 void ServiceMissionAudio(MissionAudioState* state) __asm__("FUN_0010e448");
 void ServiceMissionAudio(MissionAudioState* state) {
-    if (gMissionAudio_00481900 != 0) {
+    if (D_00481900 != 0) {
         return;
     }
     u8 fadeVolume = state->m_nFadeVolume;
@@ -2393,11 +2338,11 @@ void ServiceMissionAudio(MissionAudioState* state) {
             newFadeVolume = 0x7f;
         }
     }
-    SetFadeVolume(reinterpret_cast<u8*>(state), newFadeVolume & 0xff);
+    FUN_0010e320(reinterpret_cast<u8*>(state), newFadeVolume & 0xff);
 
     u8 active = 0;
     for (u32 i = 0; i < 5; i++) {
-        if (MissionAudioFn_001c71b0(AudioManager, i) != 0 && MissionAudioFn_001c7138(AudioManager, i) != 0) {
+        if (FUN_001c71b0(AudioManager, i) != 0 && FUN_001c7138(AudioManager, i) != 0) {
             active = 1;
             break;
         }
@@ -2405,31 +2350,31 @@ void ServiceMissionAudio(MissionAudioState* state) {
 
     if (active) {
         state->m_nLastActiveTime = m_snTimeInMilliseconds;
-        f32 volumeScale = gMissionAudio_00481918 - gMissionAudio_004CDA24;
-        if (volumeScale < gMissionAudio_00481914) {
-            volumeScale = gMissionAudio_00481914;
+        f32 volumeScale = D_00481918 - D_004CDA24;
+        if (volumeScale < D_00481914) {
+            volumeScale = D_00481914;
         }
-        gMissionAudio_00481918 = volumeScale;
+        D_00481918 = volumeScale;
     } else {
-        f32 volumeScale = gMissionAudio_00481918 + gMissionAudio_004CDA28;
+        f32 volumeScale = D_00481918 + D_004CDA28;
         if (volumeScale > 1.0f) {
             volumeScale = 1.0f;
         }
-        gMissionAudio_00481918 = volumeScale;
+        D_00481918 = volumeScale;
     }
 
-    MissionAudioFn_0046ad58(gMissionAudio_004D3D40, 0xb0000, 0, &gMissionAudio_004CDC40, 0x5a4, &gMissionAudio_004CE300, 0x5a4, 0, 0);
-    gMissionAudio_004CDC40.unk08 = 0;
+    FUN_0046ad58(D_004D3D40, 0xb0000, 0, &D_004CDC40, 0x5a4, &D_004CE300, 0x5a4, 0, 0);
+    D_004CDC40.unk08 = 0;
     for (s32 i = 0; i < 2; i++) {
-        gMissionAudio_004CDC40.unk0c[i] = 0;
-        gMissionAudio_004CDC40.unk14[i] = 0;
+        D_004CDC40.unk0c[i] = 0;
+        D_004CDC40.unk14[i] = 0;
     }
     for (s32 i = 0; i < 0x2c; i++) {
-        gMissionAudio_004CDC40.sampleId[i] = -1;
-        gMissionAudio_004CDC40.unkD4[i] = -1;
-        gMissionAudio_004CDC40.freq[i] = -1;
-        gMissionAudio_004CDC40.pan[i] = -1;
-        gMissionAudio_004CDC40.vol[i] = -1;
+        D_004CDC40.sampleId[i] = -1;
+        D_004CDC40.unkD4[i] = -1;
+        D_004CDC40.freq[i] = -1;
+        D_004CDC40.pan[i] = -1;
+        D_004CDC40.vol[i] = -1;
     }
 }
 #else
@@ -2440,23 +2385,23 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e448);
 void PlayMissionAudioTrack(MissionAudioState* state, u32 trackId) __asm__("FUN_0010e618");
 void PlayMissionAudioTrack(MissionAudioState* state, u32 trackId) {
     (void)state;
-    SendSfxRpcCommand((trackId & 0xff) | 0x90200, 0);
+    FUN_0010dd50((trackId & 0xff) | 0x90200, 0);
 }
 #else
-void PlayMissionAudioTrack(void* param_1, u32 param_2) {
+void FUN_0010e618(void* param_1, u32 param_2) {
     (void)param_1;
-    SendSfxRpcCommand((param_2 & 0xff) | 0x90200, 0);
+    FUN_0010dd50((param_2 & 0xff) | 0x90200, 0);
 }
 #endif
 
 #ifdef NON_MATCHING
 void StopMissionAudioTrack(void) __asm__("FUN_0010e648");
 void StopMissionAudioTrack(void) {
-    SendSfxRpcCommand(0x90300, 0);
+    FUN_0010dd50(0x90300, 0);
 }
 #else
-void StopMissionAudioTrack(void) {
-    SendSfxRpcCommand(0x90300, 0);
+void FUN_0010e648(void) {
+    FUN_0010dd50(0x90300, 0);
 }
 #endif
 __asm__(".balign 8\n");
@@ -2466,12 +2411,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010E670);
 s32 StartMissionAudioStreamAtOffset(MissionAudioState* state, u32 trackId, s32 offsetMs) __asm__("FUN_0010e678");
 s32 StartMissionAudioStreamAtOffset(MissionAudioState* state, u32 trackId, s32 offsetMs) {
     (void)state;
-    return SendSfxRpcCommand((trackId & 0xff) | 0x80200, (u32)(offsetMs * 7) >> 8) == 1;
+    return FUN_0010dd50((trackId & 0xff) | 0x80200, (u32)(offsetMs * 7) >> 8) == 1;
 }
 #else
-s32 StartMissionAudioStreamAtOffset(void* param_1, u32 param_2, s32 param_3) {
+s32 FUN_0010e678(void* param_1, u32 param_2, s32 param_3) {
     (void)param_1;
-    return SendSfxRpcCommand((param_2 & 0xff) | 0x80200, (u32)(param_3 * 7) >> 8) == 1;
+    return FUN_0010dd50((param_2 & 0xff) | 0x80200, (u32)(param_3 * 7) >> 8) == 1;
 }
 #endif
 
@@ -2479,14 +2424,14 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void StopMissionAudioStreamIfPlaying(void) __asm__("FUN_0010e6b8");
 void StopMissionAudioStreamIfPlaying(void) {
-    if (SendSfxRpcCommand(0x80e00, 0) != 0) {
-        SendSfxRpcCommand(0x80700, 0);
+    if (FUN_0010dd50(0x80e00, 0) != 0) {
+        FUN_0010dd50(0x80700, 0);
     }
 }
 #else
-void StopMissionAudioStreamIfPlaying(void) {
-    if (SendSfxRpcCommand(0x80e00, 0) != 0) {
-        SendSfxRpcCommand(0x80700, 0);
+void FUN_0010e6b8(void) {
+    if (FUN_0010dd50(0x80e00, 0) != 0) {
+        FUN_0010dd50(0x80700, 0);
     }
 }
 #endif
@@ -2494,25 +2439,25 @@ void StopMissionAudioStreamIfPlaying(void) {
 #ifdef NON_MATCHING
 s32 GetMissionAudioStreamPositionMs(void) __asm__("FUN_0010e6f0");
 s32 GetMissionAudioStreamPositionMs(void) {
-    s32 streamPos = SendSfxRpcCommand(0x90100, 0);
-    if (MissionAudioFn_00189078(MusicManager, 0x17) != 0) {
-        if (streamPos != gMissionAudio_0048191C) {
-            gMissionAudio_00481920 = m_snTimeInMilliseconds;
-            gMissionAudio_0048191C = streamPos;
+    s32 streamPos = FUN_0010dd50(0x90100, 0);
+    if (FUN_00189078(MusicManager, 0x17) != 0) {
+        if (streamPos != D_0048191C) {
+            D_00481920 = m_snTimeInMilliseconds;
+            D_0048191C = streamPos;
         }
-        streamPos += m_snTimeInMilliseconds - gMissionAudio_00481920;
+        streamPos += m_snTimeInMilliseconds - D_00481920;
     }
     return (streamPos << 8) / 7;
 }
 #else
-s32 GetMissionAudioStreamPositionMs(void) {
-    s32 pos = SendSfxRpcCommand(0x90100, 0);
-    if (MissionAudioFn_00189078(MusicManager, 0x17) != 0) {
-        if (pos != gMissionAudio_0048191C) {
-            gMissionAudio_00481920 = m_snTimeInMilliseconds;
-            gMissionAudio_0048191C = pos;
+s32 FUN_0010e6f0(void) {
+    s32 pos = FUN_0010dd50(0x90100, 0);
+    if (FUN_00189078(MusicManager, 0x17) != 0) {
+        if (pos != D_0048191C) {
+            D_00481920 = m_snTimeInMilliseconds;
+            D_0048191C = pos;
         }
-        pos += m_snTimeInMilliseconds - gMissionAudio_00481920;
+        pos += m_snTimeInMilliseconds - D_00481920;
     }
     return (pos << 8) / 7;
 }
@@ -2550,9 +2495,9 @@ void SetMissionAudioStreamVolume(MissionAudioState* state, u8 volume, u8 pan, s3
     }
     u32 packedVolume = (leftOut << 16) | rightOut;
     if (isSecondary != 0) {
-        SendSfxRpcCommand(0xc00, packedVolume);
+        FUN_0010dd50(0xc00, packedVolume);
     } else {
-        SendSfxRpcCommand(0xb00, packedVolume);
+        FUN_0010dd50(0xb00, packedVolume);
     }
 }
 #else
@@ -2563,16 +2508,16 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e780);
 s32 GetMissionAudioStreamLengthMs(MissionAudioState* state, u8 trackId) __asm__("FUN_0010e880");
 s32 GetMissionAudioStreamLengthMs(MissionAudioState* state, u8 trackId) {
     (void)state;
-    s32 length = SendSfxRpcCommand(0x90000, trackId);
+    s32 length = FUN_0010dd50(0x90000, trackId);
     if (length == -1) {
         return 0;
     }
     return (length << 8) / 7;
 }
 #else
-s32 GetMissionAudioStreamLengthMs(void* param_1, u8 param_2) {
+s32 FUN_0010e880(void* param_1, u8 param_2) {
     (void)param_1;
-    s32 res = SendSfxRpcCommand(0x90000, param_2);
+    s32 res = FUN_0010dd50(0x90000, param_2);
     if (res == -1) {
         return 0;
     }
@@ -2585,8 +2530,8 @@ s32 QuerySfxRpcStatus(void) {
     return SendSfxRpcCommand(0x80e00, 0) != 0;
 }
 #else
-s32 QuerySfxRpcStatus(void) {
-    return SendSfxRpcCommand(0x80e00, 0) != 0;
+s32 FUN_0010e8d0(void) {
+    return FUN_0010dd50(0x80e00, 0) != 0;
 }
 #endif
 
@@ -2596,39 +2541,39 @@ void SetSfxRpcParam(void* unused, s32 value) {
     SendSfxRpcCommand(0x90400, value);
 }
 #else
-void SetSfxRpcParam(void* param_1, s32 param_2) {
+void FUN_0010e8f8(void* param_1, s32 param_2) {
     (void)param_1;
-    SendSfxRpcCommand(0x90400, param_2);
+    FUN_0010dd50(0x90400, param_2);
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 BindIopAudioRpc(void) {
-    MissionAudioFn_0046a530(0);
+    FUN_0046a530(0);
     do {
-        if (MissionAudioFn_0046ab78(gMissionAudio_004D3D40, 0x65686579, 0) < 0) {
+        if (FUN_0046ab78(D_004D3D40, 0x65686579, 0) < 0) {
             return -1;
         }
-    } while (gMissionAudio_004D3D64 == 0);
+    } while (D_004D3D64 == 0);
     return 0;
 }
 #else
-s32 BindIopAudioRpc(void) {
-    MissionAudioFn_0046a530(0);
+s32 FUN_0010e918(void) {
+    FUN_0046a530(0);
     do {
-        if (MissionAudioFn_0046ab78(gMissionAudio_004D3D40, 0x65686579, 0) < 0) {
+        if (FUN_0046ab78(D_004D3D40, 0x65686579, 0) < 0) {
             return -1;
         }
-    } while (gMissionAudio_004D3D64 == 0);
+    } while (D_004D3D64 == 0);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 SendIopAudioRpcCommand(u32 command, s32 value) {
-    gMissionAudio_004CE300 = value;
-    MissionAudioFn_0046ad58(gMissionAudio_004D3D40, command, 0, &gMissionAudio_004CE300, 0x10, &gMissionAudio_004CE300, 0x40, 0, 0);
-    return gMissionAudio_004CE300;
+    D_004CE300 = value;
+    FUN_0046ad58(D_004D3D40, command, 0, &D_004CE300, 0x10, &D_004CE300, 0x40, 0, 0);
+    return D_004CE300;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e970);
@@ -2639,18 +2584,18 @@ void InitSfxDriverOnEvent(s32 enabled, s32 eventId) __asm__("FUN_0010e9c8");
 void InitSfxDriverOnEvent(s32 enabled, s32 eventId) {
     if (eventId == 0xffff && enabled != 0) {
         InitSfxDriver(reinterpret_cast<SfxDriverState*>(SampleManager));
-        SfxDriverIdentity(gMissionAudio_004CDA20);
-        gMissionAudio_004CDA24 = (1.0f - gMissionAudio_00481914) * (1.0f / 3.0f);
-        gMissionAudio_004CDA28 = (1.0f - gMissionAudio_00481914) * (1.0f / 12.0f);
+        SfxDriverIdentity(D_004CDA20);
+        D_004CDA24 = (1.0f - D_00481914) * (1.0f / 3.0f);
+        D_004CDA28 = (1.0f - D_00481914) * (1.0f / 12.0f);
     }
 }
 #else
-void InitSfxDriverOnEvent(s32 param_1, s32 param_2) {
+void FUN_0010e9c8(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
         InitSfxDriver(reinterpret_cast<SfxDriverState*>(SampleManager));
-        ((void* (*)(void*, s32, s32))cMusicManager)(gMissionAudio_004CDA20, 0x4000, 0x20);
-        gMissionAudio_004CDA24 = (1.0f - gMissionAudio_00481914) * (1.0f / 3.0f);
-        gMissionAudio_004CDA28 = (1.0f - gMissionAudio_00481914) * (1.0f / 12.0f);
+        ((void* (*)(void*, s32, s32))FUN_0010d670)(D_004CDA20, 0x4000, 0x20);
+        D_004CDA24 = (1.0f - D_00481914) * (1.0f / 3.0f);
+        D_004CDA28 = (1.0f - D_00481914) * (1.0f / 12.0f);
     }
 }
 #endif
@@ -2661,8 +2606,8 @@ void TriggerSfxDriverInit(void) {
     InitSfxDriverOnEvent(1, 0xffff);
 }
 #else
-void TriggerSfxDriverInit(void) {
-    InitSfxDriverOnEvent(1, 0xffff);
+void FUN_0010ea50(void) {
+    FUN_0010e9c8(1, 0xffff);
 }
 #endif
 
@@ -2673,8 +2618,8 @@ void TriggerSfxDriverInit(void) {
 #ifdef NON_MATCHING
 static s32 luaB_print(void* L) __asm__("FUN_0010ea70");
 static s32 luaB_print(void* L) {
-    s32 n = MissionAudioFn_00109770(L);
-    lua_pushstring(L, gMissionAudio_00499A30);
+    s32 n = FUN_00109770(L);
+    lua_pushstring(L, D_00499A30);
     lua_gettable(L, -0x2711);
     for (s32 i = 1; i <= n; i++) {
         lua_pushvalue(L, -1);
@@ -2682,13 +2627,13 @@ static s32 luaB_print(void* L) {
         lua_call(L, 1, 1);
         const char* s = lua_tostring(L, -1);
         if (s == NULL)
-            return MissionAudioFn_00199ea8(L, gMissionAudio_00499A40);
+            return FUN_00199ea8(L, D_00499A40);
         if (i > 1)
-            MissionAudioFn_0045e3e0(gMissionAudio_00499A70, gMissionAudio_0048D36C[2]);
-        MissionAudioFn_0045e3e0(s, gMissionAudio_0048D36C[2]);
+            FUN_0045e3e0(D_00499A70, D_0048D36C[2]);
+        FUN_0045e3e0(s, D_0048D36C[2]);
         lua_settop(L, -2);
     }
-    MissionAudioFn_0045e3e0(gMissionAudio_00499A78, gMissionAudio_0048D36C[2]);
+    FUN_0045e3e0(D_00499A78, D_0048D36C[2]);
     return 0;
 }
 #else
@@ -2698,9 +2643,9 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ea70);
 #ifdef NON_MATCHING
 static s32 luaB_tonumber(void* L) __asm__("FUN_0010ebb8");
 static s32 luaB_tonumber(void* L) {
-    s32 base = static_cast<s32>(MissionAudioFn_0019a390(L, 2, 10.0f));
+    s32 base = static_cast<s32>(FUN_0019a390(L, 2, 10.0f));
     if (base == 10) {
-        MissionAudioFn_0019a1c8(L, 1);
+        FUN_0019a1c8(L, 1);
         if (lua_isnumber(L, 1) != 0) {
             lua_pushnumber(L, lua_tonumber(L, 1));
             return 1;
@@ -2709,18 +2654,18 @@ static s32 luaB_tonumber(void* L) {
         const char* s1 = luaL_checklstring(L, 1, NULL);
         char* s2;
         if (base < 2 || base > 36)
-            MissionAudioFn_00199ca0(L, 2, gMissionAudio_00499A80);
-        u64 n = MissionAudioFn_00461aa8(s1, &s2, base);
+            FUN_00199ca0(L, 2, D_00499A80);
+        u64 n = FUN_00461aa8(s1, &s2, base);
         if (s1 != s2) {
-            while (gMissionAudio_004CB271[static_cast<u8>(*s2)] & 8)
+            while (D_004CB271[static_cast<u8>(*s2)] & 8)
                 s2++;
             if (*s2 == '\0') {
                 f32 value;
                 if (static_cast<s64>(n) < 0) {
-                    value = MissionAudioFn_00443ae8(static_cast<s64>((n >> 1) | (n & 1)));
+                    value = FUN_00443ae8(static_cast<s64>((n >> 1) | (n & 1)));
                     value += value;
                 } else {
-                    value = MissionAudioFn_00443ae8(static_cast<s64>(n));
+                    value = FUN_00443ae8(static_cast<s64>(n));
                 }
                 lua_pushnumber(L, value);
                 return 1;
@@ -2736,16 +2681,16 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ebb8);
 #ifdef NON_MATCHING
 void luaB_error(void* L) __asm__("FUN_0010ed30");
 void luaB_error(void* L) {
-    s32 level = (s32)MissionAudioFn_0019a390(L, 2, 1.0f);
-    MissionAudioFn_0019a1c8(L, 1);
-    if (MissionAudioFn_00109a78(L, 1) == 0 || level == 0) {
+    s32 level = (s32)FUN_0019a390(L, 2, 1.0f);
+    FUN_0019a1c8(L, 1);
+    if (FUN_00109a78(L, 1) == 0 || level == 0) {
         lua_pushvalue(L, 1);
     } else {
-        MissionAudioFn_00199e30(L, level);
+        FUN_00199e30(L, level);
         lua_pushvalue(L, 1);
         lua_concat(L, 2);
     }
-    MissionAudioFn_0010a848(L);
+    FUN_0010a848(L);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ed30);
@@ -2753,9 +2698,9 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ed30);
 #ifdef NON_MATCHING
 s32 luaB_getmetatable(void* L) __asm__("FUN_0010edd8");
 s32 luaB_getmetatable(void* L) {
-    MissionAudioFn_0019a1c8(L, 1);
+    FUN_0019a1c8(L, 1);
     if (lua_getmetatable(L, 1) != 0)
-        MissionAudioFn_0019a3e8(L, 1, gMissionAudio_00499A98);
+        FUN_0019a3e8(L, 1, D_00499A98);
     else
         lua_pushnil(L);
     return 1;
@@ -2769,9 +2714,9 @@ s32 luaB_setmetatable(void* L) {
     u32 type = lua_type(L, 2);
     luaL_checktype(L, 1, 5);
     if (type != 0 && type != 5)
-        MissionAudioFn_00199ca0(L, 2, gMissionAudio_00499AA8);
-    if (MissionAudioFn_0019a3e8(L, 1, gMissionAudio_00499A98) != 0)
-        MissionAudioFn_00199ea8(L, gMissionAudio_00499AC0);
+        FUN_00199ca0(L, 2, D_00499AA8);
+    if (FUN_0019a3e8(L, 1, D_00499A98) != 0)
+        FUN_00199ea8(L, D_00499AC0);
     lua_settop(L, 2);
     lua_setmetatable(L, 1);
     return 1;
@@ -2787,14 +2732,14 @@ void LuaGetFunc(void* L) {
         lua_pushvalue(L, 1);
     } else {
         u8 debugInfo[96];
-        s32 level = (s32)MissionAudioFn_0019a390(L, 1, 1.0f);
+        s32 level = (s32)FUN_0019a390(L, 1, 1.0f);
         if (level < 0)
-            MissionAudioFn_00199ca0(L, 1, gMissionAudio_00499AE8);
-        if (MissionAudioFn_002dc048(L, level, debugInfo) == 0)
-            MissionAudioFn_00199ca0(L, 1, gMissionAudio_00499B08);
-        MissionAudioFn_002dc5d0(L, gMissionAudio_00499B18, debugInfo);
+            FUN_00199ca0(L, 1, D_00499AE8);
+        if (FUN_002dc048(L, level, debugInfo) == 0)
+            FUN_00199ca0(L, 1, D_00499B08);
+        FUN_002dc5d0(L, D_00499B18, debugInfo);
         if (lua_type(L, -1) == 0)
-            MissionAudioFn_00199ea8(L, gMissionAudio_00499B20, level);
+            FUN_00199ea8(L, D_00499B20, level);
     }
 }
 #else
@@ -2803,8 +2748,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010eee0);
 #ifdef NON_MATCHING
 s32 LuaGetFuncEnv(void* L) __asm__("FUN_0010efc8");
 s32 LuaGetFuncEnv(void* L) {
-    MissionAudioFn_0010a398(L, -1);
-    lua_pushlstring(L, gMissionAudio_00499B58, 6);
+    FUN_0010a398(L, -1);
+    lua_pushlstring(L, D_00499B58, 6);
     lua_rawget(L, -2);
     return lua_type(L, -1) != 0;
 }
@@ -2830,15 +2775,15 @@ s32 luaB_setfenv(void* L) {
     luaL_checktype(L, 2, 5);
     LuaGetFunc(L);
     if (LuaGetFuncEnv(L) != 0) {
-        MissionAudioFn_00199ea8(L, gMissionAudio_00499B60);
+        FUN_00199ea8(L, D_00499B60);
     } else {
         lua_settop(L, -3);
     }
     lua_pushvalue(L, 2);
     if (lua_isnumber(L, 1) != 0 && lua_tonumber(L, 1) == 0.0f) {
-        MissionAudioFn_001098d8(L, -0x2711);
-    } else if (MissionAudioFn_0010a5a8(L, -2) == 0) {
-        MissionAudioFn_00199ea8(L, gMissionAudio_00499B90);
+        FUN_001098d8(L, -0x2711);
+    } else if (FUN_0010a5a8(L, -2) == 0) {
+        FUN_00199ea8(L, D_00499B90);
     }
     return 0;
 }
@@ -2849,9 +2794,9 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f068);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 luaB_rawequal(void* L) __asm__("FUN_0010f148");
 s32 luaB_rawequal(void* L) {
-    MissionAudioFn_0019a1c8(L, 1);
-    MissionAudioFn_0019a1c8(L, 2);
-    lua_pushboolean(L, MissionAudioFn_00109aa8(L, 1, 2));
+    FUN_0019a1c8(L, 1);
+    FUN_0019a1c8(L, 2);
+    lua_pushboolean(L, FUN_00109aa8(L, 1, 2));
     return 1;
 }
 #else
@@ -2862,7 +2807,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f148);
 s32 luaB_rawget(void* L) __asm__("FUN_0010f1a0");
 s32 luaB_rawget(void* L) {
     luaL_checktype(L, 1, 5);
-    MissionAudioFn_0019a1c8(L, 2);
+    FUN_0019a1c8(L, 2);
     lua_rawget(L, 1);
     return 1;
 }
@@ -2873,8 +2818,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f1a0);
 s32 luaB_rawset(void* L) __asm__("FUN_0010f1e8");
 s32 luaB_rawset(void* L) {
     luaL_checktype(L, 1, 5);
-    MissionAudioFn_0019a1c8(L, 2);
-    MissionAudioFn_0019a1c8(L, 3);
+    FUN_0019a1c8(L, 2);
+    FUN_0019a1c8(L, 3);
     lua_rawset(L, 1);
     return 1;
 }
@@ -2884,8 +2829,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f1e8);
 #ifdef NON_MATCHING
 s32 luaB_gcinfo(void* L) __asm__("FUN_0010f240");
 s32 luaB_gcinfo(void* L) {
-    lua_pushnumber(L, (f32)MissionAudioFn_0010a7d0(L));
-    lua_pushnumber(L, (f32)MissionAudioFn_0010a7b8(L));
+    lua_pushnumber(L, (f32)FUN_0010a7d0(L));
+    lua_pushnumber(L, (f32)FUN_0010a7b8(L));
     return 2;
 }
 #else
@@ -2895,7 +2840,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f240);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 luaB_collectgarbage(void* L) __asm__("FUN_0010f298");
 s32 luaB_collectgarbage(void* L) {
-    MissionAudioFn_0010a7e8(L, (s32)MissionAudioFn_0019a390(L, 1, 0.0f));
+    FUN_0010a7e8(L, (s32)FUN_0019a390(L, 1, 0.0f));
     return 0;
 }
 #else
@@ -2905,8 +2850,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f298);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 luaB_type(void* L) __asm__("FUN_0010f2d8");
 s32 luaB_type(void* L) {
-    MissionAudioFn_0019a1c8(L, 1);
-    lua_pushstring(L, MissionAudioFn_001099a0(L, lua_type(L, 1)));
+    FUN_0019a1c8(L, 1);
+    lua_pushstring(L, FUN_001099a0(L, lua_type(L, 1)));
     return 1;
 }
 #else
@@ -2918,7 +2863,7 @@ s32 luaB_next(void* L) {
     luaL_checktype(L, 1, 5);
     lua_settop(L, 2);
     s32 result = 2;
-    if (MissionAudioFn_0010a868(L, 1) == 0) {
+    if (FUN_0010a868(L, 1) == 0) {
         lua_pushnil(L);
         result = 1;
     }
@@ -2931,7 +2876,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f328);
 s32 luaB_pairs(void* L) __asm__("FUN_0010f380");
 s32 luaB_pairs(void* L) {
     luaL_checktype(L, 1, 5);
-    lua_pushlstring(L, gMissionAudio_00499BC8, 4);
+    lua_pushlstring(L, D_00499BC8, 4);
     lua_rawget(L, -0x2711);
     lua_pushvalue(L, 1);
     lua_pushnil(L);
@@ -2947,7 +2892,7 @@ s32 luaB_ipairs(void* L) {
     f32 i = lua_tonumber(L, 2);
     luaL_checktype(L, 1, 5);
     if (i == 0.0f && lua_type(L, 2) == -1) {
-        lua_pushlstring(L, gMissionAudio_00499BD0, 6);
+        lua_pushlstring(L, D_00499BD0, 6);
         lua_rawget(L, -0x2711);
         lua_pushvalue(L, 1);
         lua_pushnumber(L, 0.0f);
@@ -2980,17 +2925,17 @@ s32 luaB_loadstring(void* L) __asm__("FUN_0010f528");
 s32 luaB_loadstring(void* L) {
     u32 len;
     const char* s = luaL_checklstring(L, 1, &len);
-    const char* chunkname = MissionAudioFn_0019a290(L, 2, s, NULL);
-    return load_aux(L, MissionAudioFn_0019af28(L, s, len, chunkname));
+    const char* chunkname = FUN_0019a290(L, 2, s, NULL);
+    return load_aux(L, FUN_0019af28(L, s, len, chunkname));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f528);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 MissionAudioFn_0010f598(void* L) {
-    const char* fname = MissionAudioFn_0019a290(L, 1, NULL, NULL);
-    return load_aux(L, MissionAudioFn_0019ada8(L, fname));
+s32 FUN_0010f598(void* L) {
+    const char* fname = FUN_0019a290(L, 1, NULL, NULL);
+    return load_aux(L, FUN_0019ada8(L, fname));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f598);
@@ -2999,13 +2944,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f598);
 // luaB_dofile
 s32 luaB_dofile(void* L) __asm__("FUN_0010f5e0");
 s32 luaB_dofile(void* L) {
-    const char* fname = MissionAudioFn_0019a290(L, 1, NULL, NULL);
-    s32 nargs = MissionAudioFn_00109770(L);
-    s32 status = MissionAudioFn_0019ada8(L, fname);
+    const char* fname = FUN_0019a290(L, 1, NULL, NULL);
+    s32 nargs = FUN_00109770(L);
+    s32 status = FUN_0019ada8(L, fname);
     if (status != 0)
-        MissionAudioFn_0010a848(L);
+        FUN_0010a848(L);
     lua_call(L, 0, -1);
-    return MissionAudioFn_00109770(L) - nargs;
+    return FUN_00109770(L) - nargs;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f5e0);
@@ -3014,10 +2959,10 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f5e0);
 // luaB_assert
 s32 luaB_assert(void* L) __asm__("FUN_0010f668");
 s32 luaB_assert(void* L) {
-    MissionAudioFn_0019a1c8(L, 1);
+    FUN_0019a1c8(L, 1);
     if (lua_toboolean(L, 1) == 0) {
-        const char* msg = MissionAudioFn_0019a290(L, 2, gMissionAudio_00499BE0, NULL);
-        return MissionAudioFn_00199ea8(L, gMissionAudio_00499BD8, msg);
+        const char* msg = FUN_0019a290(L, 2, D_00499BE0, NULL);
+        return FUN_00199ea8(L, D_00499BD8, msg);
     }
     lua_settop(L, 1);
     return 1;
@@ -3030,8 +2975,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f668);
 s32 luaB_unpack(void* L) __asm__("FUN_0010f6e8");
 s32 luaB_unpack(void* L) {
     luaL_checktype(L, 1, 5);
-    s32 n = MissionAudioFn_0019a890(L, 1);
-    luaL_checkstack(L, n, gMissionAudio_00499BF8);
+    s32 n = FUN_0019a890(L, 1);
+    luaL_checkstack(L, n, D_00499BF8);
     for (s32 i = 1; i <= n; i++)
         lua_rawgeti(L, 1, i);
     return n;
@@ -3042,12 +2987,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f6e8);
 #ifdef NON_MATCHING
 s32 luaB_pcall(void* L) __asm__("FUN_0010f778");
 s32 luaB_pcall(void* L) {
-    MissionAudioFn_0019a1c8(L, 1);
-    s32 nargs = MissionAudioFn_00109770(L);
-    s32 status = MissionAudioFn_0010a668(L, nargs - 1, -1, 0);
+    FUN_0019a1c8(L, 1);
+    s32 nargs = FUN_00109770(L);
+    s32 status = FUN_0010a668(L, nargs - 1, -1, 0);
     lua_pushboolean(L, status == 0);
     lua_insert(L, 1);
-    return MissionAudioFn_00109770(L);
+    return FUN_00109770(L);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f778);
@@ -3055,13 +3000,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f778);
 #ifdef NON_MATCHING
 s32 luaB_xpcall(void* L) __asm__("FUN_0010f7e0");
 s32 luaB_xpcall(void* L) {
-    MissionAudioFn_0019a1c8(L, 2);
+    FUN_0019a1c8(L, 2);
     lua_settop(L, 2);
     lua_insert(L, 1);
-    s32 status = MissionAudioFn_0010a668(L, 0, -1, 1);
+    s32 status = FUN_0010a668(L, 0, -1, 1);
     lua_pushboolean(L, status == 0);
-    MissionAudioFn_001098d8(L, 1);
-    return MissionAudioFn_00109770(L);
+    FUN_001098d8(L, 1);
+    return FUN_00109770(L);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f7e0);
@@ -3072,21 +3017,21 @@ s32 luaB_tostring(void* L) {
     char buf[128];
     const char* str = buf;
 
-    MissionAudioFn_0019a1c8(L, 1);
-    if (MissionAudioFn_0019a468(L, 1, gMissionAudio_00499C10) != 0) {
+    FUN_0019a1c8(L, 1);
+    if (FUN_0019a468(L, 1, D_00499C10) != 0) {
         return 1;
     }
 
     switch (lua_type(L, 1)) {
     case 0:
-        lua_pushlstring(L, gMissionAudio_00499C70, 3);
+        lua_pushlstring(L, D_00499C70, 3);
         return 1;
     case 1:
-        str = (lua_toboolean(L, 1) != 0) ? gMissionAudio_00499C20 : gMissionAudio_00499C28;
+        str = (lua_toboolean(L, 1) != 0) ? D_00499C20 : D_00499C28;
         break;
     case 2:
     case 7:
-        FormatString(buf, gMissionAudio_00499C50, lua_touserdata(L, 1));
+        FormatString(buf, D_00499C50, lua_touserdata(L, 1));
         break;
     case 3:
         str = lua_tostring(L, 1);
@@ -3095,13 +3040,13 @@ s32 luaB_tostring(void* L) {
         lua_pushvalue(L, 1);
         return 1;
     case 5:
-        FormatString(buf, gMissionAudio_00499C30, MissionAudioFn_00109de0(L, 1));
+        FormatString(buf, D_00499C30, FUN_00109de0(L, 1));
         break;
     case 6:
-        FormatString(buf, gMissionAudio_00499C40, MissionAudioFn_00109de0(L, 1));
+        FormatString(buf, D_00499C40, FUN_00109de0(L, 1));
         break;
     case 8:
-        FormatString(buf, gMissionAudio_00499C60, MissionAudioFn_00109da0(L, 1));
+        FormatString(buf, D_00499C60, FUN_00109da0(L, 1));
         break;
     default:
         break;
@@ -3134,7 +3079,7 @@ s32 luaB_newproxy(void* L) {
             lua_settop(L, -2);
         }
         if (validproxy == 0)
-            MissionAudioFn_00199ca0(L, 1, gMissionAudio_00499CA8);
+            FUN_00199ca0(L, 1, D_00499CA8);
         lua_getmetatable(L, 1);
     }
     lua_setmetatable(L, 2);
@@ -3147,12 +3092,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f9e0);
 // getpath
 const char* getpath(void* L) __asm__("FUN_0010fae8");
 const char* getpath(void* L) {
-    lua_pushstring(L, gMissionAudio_00499CC8);
+    lua_pushstring(L, D_00499CC8);
     lua_gettable(L, -10001);
     const char* path = lua_tostring(L, -1);
     lua_settop(L, -2);
     if (path == NULL)
-        path = gMissionAudio_00499CD8;
+        path = D_00499CD8;
     return path;
 }
 #else
@@ -3185,7 +3130,7 @@ void LuaB_ReplacePathWildcard(void* L) {
         if (sep == NULL)
             break;
         n += 2;
-        luaL_checkstack(L, 3, gMissionAudio_00499CE0);
+        luaL_checkstack(L, 3, D_00499CE0);
         lua_pushlstring(L, path, (s32)(sep - path));
         lua_pushvalue(L, 1);
         path = sep + 1;
@@ -3202,12 +3147,12 @@ s32 LuaB_Require(void* L) __asm__("FUN_0010fc98");
 s32 LuaB_Require(void* L) {
     (void)luaL_checklstring(L, 1, NULL);
     lua_settop(L, 1);
-    lua_pushstring(L, gMissionAudio_00499D08);
+    lua_pushstring(L, D_00499D08);
     lua_gettable(L, -0x2711);
     if (lua_type(L, 2) != 5)
-        return MissionAudioFn_00199ea8(L, gMissionAudio_00499D10);
+        return FUN_00199ea8(L, D_00499D10);
 
-    const char* path = getpath(L);
+    const char* path = FUN_0010fae8(L);
     lua_pushvalue(L, 1);
     lua_rawget(L, 2);
     if (lua_toboolean(L, -1) != 0)
@@ -3216,30 +3161,30 @@ s32 LuaB_Require(void* L) {
     s32 status = 2; // LUA_ERRFILE
     while (status == 2) {
         lua_settop(L, 3);
-        path = pushnextpath(L, path);
+        path = FUN_0010fb58(L, path);
         if (path == NULL)
             break;
         LuaB_ReplacePathWildcard(L);
         const char* filename = lua_tostring(L, -1);
-        status = MissionAudioFn_0019ada8(L, filename);
+        status = FUN_0019ada8(L, filename);
     }
 
     if (status == 0) {
-        lua_pushstring(L, gMissionAudio_00499D30);
+        lua_pushstring(L, D_00499D30);
         lua_gettable(L, -0x2711);
         lua_insert(L, -2);
         lua_pushvalue(L, 1);
-        lua_pushstring(L, gMissionAudio_00499D30);
+        lua_pushstring(L, D_00499D30);
         lua_insert(L, -2);
         lua_settable(L, -0x2711);
         lua_call(L, 0, 1);
         lua_insert(L, -2);
-        lua_pushstring(L, gMissionAudio_00499D30);
+        lua_pushstring(L, D_00499D30);
         lua_insert(L, -2);
         lua_settable(L, -0x2711);
         if (lua_type(L, -1) == 0) {
             lua_pushboolean(L, 1);
-            MissionAudioFn_001098d8(L, -2);
+            FUN_001098d8(L, -2);
         }
         lua_pushvalue(L, 1);
         lua_pushvalue(L, -2);
@@ -3249,12 +3194,12 @@ s32 LuaB_Require(void* L) {
 
     if (status == 2) {
         const char* name = lua_tostring(L, 1);
-        const char* currentPath = getpath(L);
-        return MissionAudioFn_00199ea8(L, gMissionAudio_00499D40, name, currentPath);
+        const char* currentPath = FUN_0010fae8(L);
+        return FUN_00199ea8(L, D_00499D40, name, currentPath);
     }
     const char* name = lua_tostring(L, 1);
     const char* err = lua_tostring(L, -1);
-    return MissionAudioFn_00199ea8(L, gMissionAudio_00499D70, name, err);
+    return FUN_00199ea8(L, D_00499D70, name, err);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fc98);
@@ -3262,17 +3207,17 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fc98);
 #ifdef NON_MATCHING
 // auxresume
 s32 LuaB_AuxResume(void* L, void* NL, s32 nargs) {
-    if (MissionAudioFn_00109610(NL, nargs) == 0)
-        MissionAudioFn_00199ea8(L, gMissionAudio_00499D90);
-    MissionAudioFn_001096a0(L, NL, nargs);
-    if (MissionAudioFn_00334e70(NL, nargs) == 0) {
-        s32 nresults = MissionAudioFn_00109770(NL);
-        if (MissionAudioFn_00109610(L, nresults) == 0)
-            MissionAudioFn_00199ea8(L, gMissionAudio_00499DB0);
-        MissionAudioFn_001096a0(NL, L, nresults);
+    if (FUN_00109610(NL, nargs) == 0)
+        FUN_00199ea8(L, D_00499D90);
+    FUN_001096a0(L, NL, nargs);
+    if (FUN_00334e70(NL, nargs) == 0) {
+        s32 nresults = FUN_00109770(NL);
+        if (FUN_00109610(L, nresults) == 0)
+            FUN_00199ea8(L, D_00499DB0);
+        FUN_001096a0(NL, L, nresults);
         return nresults;
     }
-    MissionAudioFn_001096a0(NL, L, 1);
+    FUN_001096a0(NL, L, 1);
     return -1;
 }
 #else
@@ -3282,10 +3227,10 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ff20);
 // luaB_coresume
 s32 LuaB_CoResume(void* L) __asm__("FUN_0010fff8");
 s32 LuaB_CoResume(void* L) {
-    void* NL = MissionAudioFn_00109da0(L, 1);
+    void* NL = FUN_00109da0(L, 1);
     if (NL == NULL)
-        MissionAudioFn_00199ca0(L, 1, gMissionAudio_00499DD0);
-    s32 nargs = MissionAudioFn_00109770(L);
+        FUN_00199ca0(L, 1, D_00499DD0);
+    s32 nargs = FUN_00109770(L);
     s32 status = LuaB_AuxResume(L, NL, nargs - 1);
     if (status < 0) {
         lua_pushboolean(L, 0);
@@ -3305,16 +3250,16 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fff8);
 // luaB_auxwrap
 s32 LuaB_AuxWrap(void* L) __asm__("FUN_001100a0");
 s32 LuaB_AuxWrap(void* L) {
-    void* NL = MissionAudioFn_00109da0(L, -10002);
-    s32 nargs = MissionAudioFn_00109770(L);
+    void* NL = FUN_00109da0(L, -10002);
+    s32 nargs = FUN_00109770(L);
     s32 status = LuaB_AuxResume(L, NL, nargs);
     if (status < 0) {
-        if (MissionAudioFn_00109a78(L, -1) != 0) {
-            MissionAudioFn_00199e30(L, 1);
+        if (FUN_00109a78(L, -1) != 0) {
+            FUN_00199e30(L, 1);
             lua_insert(L, -2);
             lua_concat(L, 2);
         }
-        MissionAudioFn_0010a848(L);
+        FUN_0010a848(L);
     }
     return status;
 }
@@ -3325,12 +3270,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_001100a0);
 // luaB_cocreate
 s32 LuaB_CoCreate(void* L) __asm__("FUN_00110138");
 s32 LuaB_CoCreate(void* L) {
-    void* NL = MissionAudioFn_00109708(L);
+    void* NL = FUN_00109708(L);
     s32 type = lua_type(L, 1);
-    if (type != 6 || MissionAudioFn_001099d0(L, 1) != 0)
-        MissionAudioFn_00199ca0(L, 1, gMissionAudio_00499DE8);
+    if (type != 6 || FUN_001099d0(L, 1) != 0)
+        FUN_00199ca0(L, 1, D_00499DE8);
     lua_pushvalue(L, 1);
-    MissionAudioFn_001096a0(L, NL, 1);
+    FUN_001096a0(L, NL, 1);
     return 1;
 }
 #else
@@ -3340,8 +3285,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110138);
 // luaB_cowrap
 s32 luaB_cowrap(void* L) __asm__("FUN_001101c8");
 s32 luaB_cowrap(void* L) {
-    LuaB_CoCreate(L);
-    lua_pushcclosure(L, (void*)LuaB_AuxWrap, 1);
+    FUN_00110138(L);
+    lua_pushcclosure(L, (void*)FUN_001100a0, 1);
     return 1;
 }
 #else
@@ -3351,7 +3296,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_001101c8);
 // luaB_yield
 void luaB_yield(void* L) __asm__("FUN_00110208");
 void luaB_yield(void* L) {
-    MissionAudioFn_00334f68(L, MissionAudioFn_00109770(L));
+    FUN_00334f68(L, FUN_00109770(L));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110208);
@@ -3361,15 +3306,15 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110208);
 s32 luaB_costatus(void* L) __asm__("FUN_00110238");
 s32 luaB_costatus(void* L) {
     u8 debugInfo[96];
-    void* thread = MissionAudioFn_00109da0(L, 1);
+    void* thread = FUN_00109da0(L, 1);
     if (thread == NULL)
-        MissionAudioFn_00199ca0(L, 1, gMissionAudio_00499DD0);
+        FUN_00199ca0(L, 1, D_00499DD0);
     if (L == thread) {
-        lua_pushlstring(L, gMissionAudio_00499E00, 7);
-    } else if (MissionAudioFn_002dc048(thread, 0, debugInfo) == 0 && MissionAudioFn_00109770(thread) == 0) {
-        lua_pushlstring(L, gMissionAudio_00499E08, 4);
+        lua_pushlstring(L, D_00499E00, 7);
+    } else if (FUN_002dc048(thread, 0, debugInfo) == 0 && FUN_00109770(thread) == 0) {
+        lua_pushlstring(L, D_00499E08, 4);
     } else {
-        lua_pushlstring(L, gMissionAudio_00499E10, 9);
+        lua_pushlstring(L, D_00499E10, 9);
     }
     return 1;
 }
@@ -3380,18 +3325,18 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110238);
 // base_open
 void base_open(void* L) __asm__("FUN_00110300");
 void base_open(void* L) {
-    lua_pushlstring(L, gMissionAudio_00499E20, 2);
+    lua_pushlstring(L, D_00499E20, 2);
     lua_pushvalue(L, -0x2711);
-    MissionAudioFn_0019a4f8(L, NULL, gMissionAudio_00499F60, 0);
-    lua_pushlstring(L, gMissionAudio_00499E28, 8);
-    lua_pushlstring(L, gMissionAudio_00499E38, 9);
+    FUN_0019a4f8(L, NULL, D_00499F60, 0);
+    lua_pushlstring(L, D_00499E28, 8);
+    lua_pushlstring(L, D_00499E38, 9);
     lua_rawset(L, -3);
-    lua_pushlstring(L, gMissionAudio_00499E48, 8);
+    lua_pushlstring(L, D_00499E48, 8);
     lua_newtable(L);
     lua_pushvalue(L, -1);
     lua_setmetatable(L, -2);
-    lua_pushlstring(L, gMissionAudio_00499E58, 6);
-    lua_pushlstring(L, gMissionAudio_00499E60, 1);
+    lua_pushlstring(L, D_00499E58, 6);
+    lua_pushlstring(L, D_00499E60, 1);
     lua_rawset(L, -3);
     lua_pushcclosure(L, (void*)luaB_newproxy, 1);
     lua_rawset(L, -3);
@@ -3405,9 +3350,9 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110300);
 s32 luaopen_base(void* L) __asm__("FUN_00110420");
 s32 luaopen_base(void* L) {
     base_open(L);
-    MissionAudioFn_0019a4f8(L, gMissionAudio_00499E68, gMissionAudio_0049A058, 0);
+    FUN_0019a4f8(L, D_00499E68, D_0049A058, 0);
     lua_newtable(L);
-    lua_pushstring(L, gMissionAudio_00499D08);
+    lua_pushstring(L, D_00499D08);
     lua_insert(L, -2);
     lua_settable(L, -10001);
     return 0;

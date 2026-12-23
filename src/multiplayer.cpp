@@ -189,242 +189,242 @@ struct CMultiplayerAnimGroupConfig {
 extern "C" {
 
 // Globals
-extern CColNodeInfo gMultiplayer_00488670[10] __asm__("D_00488670");
-extern f32 gMultiplayer_00488680[] __asm__("D_00488680");
-extern u32 gMultiplayer_00488768 __asm__("D_00488768");
-extern u8 gMultiplayer_004CB271[] __asm__("D_004CB271");
-extern const char gMultiplayer_004B7D40[] __asm__("D_004B7D40");
-extern const char gMultiplayer_004B7D48[] __asm__("D_004B7D48");
-extern const char gMultiplayer_004B7D50[] __asm__("D_004B7D50");
-extern const char gMultiplayer_004B7D58[] __asm__("D_004B7D58");
-extern const char gMultiplayer_004B7D60[] __asm__("D_004B7D60");
+extern CColNodeInfo D_00488670[10];
+extern f32 D_00488680[];
+extern u32 D_00488768;
+extern u8 D_004CB271[];
+extern const char D_004B7D40[];
+extern const char D_004B7D48[];
+extern const char D_004B7D50[];
+extern const char D_004B7D58[];
+extern const char D_004B7D60[];
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u8 CHud_m_HideRadar __asm__("D_004CD121");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern u32 gMultiplayer_004CD440 __asm__("D_004CD440");
-extern f32 gMultiplayer_004CD390 __asm__("D_004CD390");
-extern s32 gMultiplayer_004CD588 __asm__("D_004CD588");
-extern s32 gMultiplayer_004CD58C __asm__("D_004CD58C");
+extern u32 D_004CD440;
+extern f32 D_004CD390;
+extern s32 D_004CD588;
+extern s32 D_004CD58C;
 
 extern s32 gPlayers[] __asm__("D_004E4910");
-extern f32 gMultiplayer_004E4A68[] __asm__("D_004E4A68");
+extern f32 D_004E4A68[];
 
 extern s32 CGame_currArea __asm__("D_00489F7C");
-extern s32 gMultiplayer_00481960 __asm__("D_00481960");
-extern f32 gMultiplayer_00481CE0 __asm__("D_00481CE0");
-extern f32 gMultiplayer_00481CE4 __asm__("D_00481CE4");
-extern s32 gMultiplayer_00487480 __asm__("D_00487480");
+extern s32 D_00481960;
+extern f32 D_00481CE0;
+extern f32 D_00481CE4;
+extern s32 D_00487480;
 extern s32 ms_pPedPool __asm__("D_00487A94");
 extern s32 GsRegQueueCount __asm__("D_00488308");
-extern s16 gMultiplayer_004883E0 __asm__("D_004883E0");
-extern RwTexture* gMultiplayer_004883E8 __asm__("D_004883E8");
-extern RwTexture* gMultiplayer_004883F4 __asm__("D_004883F4");
-extern s32 gMultiplayer_004B7D7C __asm__("D_004B7D7C");
-extern s32 gMultiplayer_004E4884 __asm__("D_004E4884");
-extern u32 gMultiplayer_00488780 __asm__("D_00488780");
-extern f32 gMultiplayer_006EDE8C __asm__("D_006EDE8C");
-extern s16 gMultiplayer_006EDE90 __asm__("D_006EDE90");
+extern s16 D_004883E0;
+extern RwTexture* D_004883E8;
+extern RwTexture* D_004883F4;
+extern s32 D_004B7D7C;
+extern s32 D_004E4884;
+extern u32 D_00488780;
+extern f32 D_006EDE8C;
+extern s16 D_006EDE90;
 extern u8 DMAudio[] __asm__("D_00520D60");
 extern u32 gThePaths __asm__("D_00487490");
-extern s32 gMultiplayer_00488654 __asm__("D_00488654");
-extern u8 gMultiplayer_00488658 __asm__("D_00488658");
-extern s32 gMultiplayer_00488660 __asm__("D_00488660");
-extern s32 gMultiplayer_00488664 __asm__("D_00488664");
-extern u8 gMultiplayer_00488678 __asm__("D_00488678");
-extern s32 gMultiplayer_00488760 __asm__("D_00488760");
-extern s32 gMultiplayer_00488764 __asm__("D_00488764");
-extern s32 gMultiplayer_0048876C __asm__("D_0048876C");
-extern s32 gMultiplayer_00488770 __asm__("D_00488770");
-extern u32 gMultiplayer_00488774 __asm__("D_00488774");
-extern s32 gMultiplayer_00488778 __asm__("D_00488778");
-extern u32 gMultiplayer_0048877C __asm__("D_0048877C");
+extern s32 D_00488654;
+extern u8 D_00488658;
+extern s32 D_00488660;
+extern s32 D_00488664;
+extern u8 D_00488678;
+extern s32 D_00488760;
+extern s32 D_00488764;
+extern s32 D_0048876C;
+extern s32 D_00488770;
+extern u32 D_00488774;
+extern s32 D_00488778;
+extern u32 D_0048877C;
 extern u32** CPedType_ms_apPedType __asm__("D_0048A038");
 extern s32 gTextObject __asm__("D_0048A2A0");
-extern s32 gMultiplayer_0048F04C __asm__("D_0048F04C");
+extern s32 D_0048F04C;
 extern s32 gpMenuPrefs __asm__("D_0048F3D0");
 extern void* gRadar __asm__("D_0048F548");
 extern s32 gGameState __asm__("D_0048F820");
-extern u32 gMultiplayer_00490CA8 __asm__("D_00490CA8");
-extern u32 gMultiplayer_00490CE0 __asm__("D_00490CE0");
-extern u32 gMultiplayer_00490D70 __asm__("D_00490D70");
-extern u32 gMultiplayer_00490DA8 __asm__("D_00490DA8");
+extern u32 D_00490CA8;
+extern u32 D_00490CE0;
+extern u32 D_00490D70;
+extern u32 D_00490DA8;
 
-extern const char gMultiplayer_004B74A8[] __asm__("D_004B74A8");
-extern const char gMultiplayer_004B74B8[] __asm__("D_004B74B8");
-extern const char gMultiplayer_004B7508[] __asm__("D_004B7508");
-extern const char gMultiplayer_004B7510[] __asm__("D_004B7510");
-extern const char gMultiplayer_004B7518[] __asm__("D_004B7518");
-extern const char gMultiplayer_004B74C0[] __asm__("D_004B74C0");
-extern const char gMultiplayer_004B7690[] __asm__("D_004B7690");
-extern const char gMultiplayer_004B77A0[] __asm__("D_004B77A0");
-extern const char gMultiplayer_004B7948[] __asm__("D_004B7948");
-extern const char gMultiplayer_004B7958[] __asm__("D_004B7958");
-extern const char gMultiplayer_004B7968[] __asm__("D_004B7968");
-extern const char gMultiplayer_004B7978[] __asm__("D_004B7978");
-extern const char gMultiplayer_004B7988[] __asm__("D_004B7988");
-extern const char gMultiplayer_004B79A0[] __asm__("D_004B79A0");
-extern const char gMultiplayer_004B79C0[] __asm__("D_004B79C0");
-extern const char gMultiplayer_004B79D8[] __asm__("D_004B79D8");
-extern const char gMultiplayer_004B79E8[] __asm__("D_004B79E8");
-extern const char gMultiplayer_004B79F8[] __asm__("D_004B79F8");
-extern const char gMultiplayer_004B7A08[] __asm__("D_004B7A08");
-extern const char gMultiplayer_004B7A18[] __asm__("D_004B7A18");
-extern const char gMultiplayer_004B7A28[] __asm__("D_004B7A28");
-extern const char gMultiplayer_004B7A38[] __asm__("D_004B7A38");
-extern const char gMultiplayer_004B7A50[] __asm__("D_004B7A50");
-extern const char gMultiplayer_004B7A60[] __asm__("D_004B7A60");
-extern const char gMultiplayer_004B7A70[] __asm__("D_004B7A70");
-extern const char gMultiplayer_004B7A90[] __asm__("D_004B7A90");
-extern const char gMultiplayer_004B7AA8[] __asm__("D_004B7AA8");
-extern const char gMultiplayer_004B7AC0[] __asm__("D_004B7AC0");
-extern const char gMultiplayer_004B7AD0[] __asm__("D_004B7AD0");
-extern const char gMultiplayer_004B7AE8[] __asm__("D_004B7AE8");
-extern const char gMultiplayer_004B7B00[] __asm__("D_004B7B00");
-extern const char gMultiplayer_004B7C58[] __asm__("D_004B7C58");
-extern const char gMultiplayer_004B7C88[] __asm__("D_004B7C88");
+extern const char D_004B74A8[];
+extern const char D_004B74B8[];
+extern const char D_004B7508[];
+extern const char D_004B7510[];
+extern const char D_004B7518[];
+extern const char D_004B74C0[];
+extern const char D_004B7690[];
+extern const char D_004B77A0[];
+extern const char D_004B7948[];
+extern const char D_004B7958[];
+extern const char D_004B7968[];
+extern const char D_004B7978[];
+extern const char D_004B7988[];
+extern const char D_004B79A0[];
+extern const char D_004B79C0[];
+extern const char D_004B79D8[];
+extern const char D_004B79E8[];
+extern const char D_004B79F8[];
+extern const char D_004B7A08[];
+extern const char D_004B7A18[];
+extern const char D_004B7A28[];
+extern const char D_004B7A38[];
+extern const char D_004B7A50[];
+extern const char D_004B7A60[];
+extern const char D_004B7A70[];
+extern const char D_004B7A90[];
+extern const char D_004B7AA8[];
+extern const char D_004B7AC0[];
+extern const char D_004B7AD0[];
+extern const char D_004B7AE8[];
+extern const char D_004B7B00[];
+extern const char D_004B7C58[];
+extern const char D_004B7C88[];
 
 extern u8 gString[] __asm__("D_004FF1C8");
 extern u8 gUString[] __asm__("D_004FF3C8");
 extern CMultiplayerHudState CUserDisplay_OnscnTimer __asm__("D_0050AA18");
-extern CUserDisplayCounterEntry gMultiplayer_0050AA60[3] __asm__("D_0050AA60");
-extern u8 gMultiplayer_0050AB74 __asm__("D_0050AB74");
+extern CUserDisplayCounterEntry D_0050AA60[3];
+extern u8 D_0050AB74;
 extern intro_text_line CTheScripts_IntroTextLines[20] __asm__("D_0050D010");
-extern intro_script_rectangle gMultiplayer_0050DD30[16] __asm__("D_0050DD30");
-extern void* gMultiplayer_0050DEB0[16] __asm__("D_0050DEB0");
+extern intro_script_rectangle D_0050DD30[16];
+extern void* D_0050DEB0[16];
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
-extern u64* gMultiplayer_00520FA8 __asm__("D_00520FA8");
+extern u64* D_00520FA8;
 extern u8 GsBuffer[] __asm__("D_00520F90");
 
 extern u8 GsState[] __asm__("D_006EDCA0");
-extern s32 gMultiplayer_006EDE20 __asm__("D_006EDE20");
-extern f32 gMultiplayer_006EDE28[] __asm__("D_006EDE28");
-extern f32 gMultiplayer_006EDE30 __asm__("D_006EDE30");
-extern f32 gMultiplayer_006EDE40 __asm__("D_006EDE40");
-extern f32 gMultiplayer_006EDE48[] __asm__("D_006EDE48");
-extern f32 gMultiplayer_006EDE60 __asm__("D_006EDE60");
-extern f32 gMultiplayer_006EDE68[] __asm__("D_006EDE68");
-extern f32 gMultiplayer_006EDE70 __asm__("D_006EDE70");
-extern s32 gMultiplayer_006EDEA0[3] __asm__("D_006EDEA0");
-extern u16 gMultiplayer_006EDEB0[3] __asm__("D_006EDEB0");
-extern s32 gMultiplayer_006EDEB8 __asm__("D_006EDEB8");
-extern u16 gMultiplayer_006EDF2A __asm__("D_006EDF2A");
-extern u32* gMultiplayer_006EDF3C __asm__("D_006EDF3C");
-extern u32 gMultiplayer_006EDF40 __asm__("D_006EDF40");
-extern u32 gMultiplayer_006EDF44 __asm__("D_006EDF44");
-extern u8 gMultiplayer_006EDF48[] __asm__("D_006EDF48");
-extern u32* gMultiplayer_006EDF88 __asm__("D_006EDF88");
-extern u32 gMultiplayer_006EDF8C __asm__("D_006EDF8C");
-extern u32 gMultiplayer_006EDF90 __asm__("D_006EDF90");
-extern u8 gMultiplayer_006EDF94[] __asm__("D_006EDF94");
-extern u8 gMultiplayer_006EDFBC[] __asm__("D_006EDFBC");
-extern s32* gMultiplayer_006EDFF4 __asm__("D_006EDFF4");
-extern u8 gMultiplayer_006EE040 __asm__("D_006EE040");
-extern u32* gMultiplayer_006EE048[] __asm__("D_006EE048");
-extern u32 gMultiplayer_006EE04C __asm__("D_006EE04C");
-extern u32 gMultiplayer_006EE0C8[] __asm__("D_006EE0C8");
-extern u8 gMultiplayer_006EE1C8[] __asm__("D_006EE1C8");
-extern void* gMultiplayer_006EE1EC __asm__("D_006EE1EC");
-extern u32 gMultiplayer_006EE1F4 __asm__("D_006EE1F4");
-extern u8 gMultiplayer_006EE208[] __asm__("D_006EE208");
-extern u8 gMultiplayer_006EE218 __asm__("D_006EE218");
+extern s32 D_006EDE20;
+extern f32 D_006EDE28[];
+extern f32 D_006EDE30;
+extern f32 D_006EDE40;
+extern f32 D_006EDE48[];
+extern f32 D_006EDE60;
+extern f32 D_006EDE68[];
+extern f32 D_006EDE70;
+extern s32 D_006EDEA0[3];
+extern u16 D_006EDEB0[3];
+extern s32 D_006EDEB8;
+extern u16 D_006EDF2A;
+extern u32* D_006EDF3C;
+extern u32 D_006EDF40;
+extern u32 D_006EDF44;
+extern u8 D_006EDF48[];
+extern u32* D_006EDF88;
+extern u32 D_006EDF8C;
+extern u32 D_006EDF90;
+extern u8 D_006EDF94[];
+extern u8 D_006EDFBC[];
+extern s32* D_006EDFF4;
+extern u8 D_006EE040;
+extern u32* D_006EE048[];
+extern u32 D_006EE04C;
+extern u32 D_006EE0C8[];
+extern u8 D_006EE1C8[];
+extern void* D_006EE1EC;
+extern u32 D_006EE1F4;
+extern u8 D_006EE208[];
+extern u8 D_006EE218;
 extern void* TheZones __asm__("D_00488C60");
-extern u8 gMultiplayer_006EE220 __asm__("D_006EE220");
-extern u8 gMultiplayer_006EE228 __asm__("D_006EE228");
-extern u8 gMultiplayer_006EE230 __asm__("D_006EE230");
-extern u8 gMultiplayer_006EE238 __asm__("D_006EE238");
-extern u8 gMultiplayer_006EE240 __asm__("D_006EE240");
-extern u8 gMultiplayer_006EE248 __asm__("D_006EE248");
-extern u8 gMultiplayer_006EE250 __asm__("D_006EE250");
-extern u8 gMultiplayer_006EE258 __asm__("D_006EE258");
-extern u8 gMultiplayer_006EE260 __asm__("D_006EE260");
-extern u8 gMultiplayer_006EE268 __asm__("D_006EE268");
-extern u8 gMultiplayer_006EE270 __asm__("D_006EE270");
-extern u8 gMultiplayer_006EE278 __asm__("D_006EE278");
-extern u8 gMultiplayer_006EE280 __asm__("D_006EE280");
-extern u8 gMultiplayer_006EE288 __asm__("D_006EE288");
-extern u8 gMultiplayer_006EE290 __asm__("D_006EE290");
-extern u8 gMultiplayer_006EE298 __asm__("D_006EE298");
-extern u8 gMultiplayer_006EE2A0 __asm__("D_006EE2A0");
-extern u8 gMultiplayer_006EE2A8 __asm__("D_006EE2A8");
-extern u8 gMultiplayer_006EE2B0 __asm__("D_006EE2B0");
-extern u8 gMultiplayer_006EE2B8 __asm__("D_006EE2B8");
-extern u8 gMultiplayer_006EE2C0 __asm__("D_006EE2C0");
-extern u8 gMultiplayer_006EE2C8 __asm__("D_006EE2C8");
-extern u8 gMultiplayer_006EE2E0[] __asm__("D_006EE2E0");
-extern void* gMultiplayer_006EE304 __asm__("D_006EE304");
-extern u32 gMultiplayer_006EE30C __asm__("D_006EE30C");
-extern u32 gMultiplayer_006EE320 __asm__("D_006EE320");
-extern u8 gMultiplayer_006EE3E0[] __asm__("D_006EE3E0");
-extern u8 gMultiplayer_006EE3F0[] __asm__("D_006EE3F0");
-extern void* gMultiplayer_006EE450 __asm__("D_006EE450");
-extern u32 gMultiplayer_006EE458 __asm__("D_006EE458");
-extern u32 gMultiplayer_006EE45C __asm__("D_006EE45C");
-extern s32 gMultiplayer_006EE460 __asm__("D_006EE460");
-extern s32 gMultiplayer_006EE468[] __asm__("D_006EE468");
-extern f32 gMultiplayer_006F4CF4 __asm__("D_006F4CF4");
+extern u8 D_006EE220;
+extern u8 D_006EE228;
+extern u8 D_006EE230;
+extern u8 D_006EE238;
+extern u8 D_006EE240;
+extern u8 D_006EE248;
+extern u8 D_006EE250;
+extern u8 D_006EE258;
+extern u8 D_006EE260;
+extern u8 D_006EE268;
+extern u8 D_006EE270;
+extern u8 D_006EE278;
+extern u8 D_006EE280;
+extern u8 D_006EE288;
+extern u8 D_006EE290;
+extern u8 D_006EE298;
+extern u8 D_006EE2A0;
+extern u8 D_006EE2A8;
+extern u8 D_006EE2B0;
+extern u8 D_006EE2B8;
+extern u8 D_006EE2C0;
+extern u8 D_006EE2C8;
+extern u8 D_006EE2E0[];
+extern void* D_006EE304;
+extern u32 D_006EE30C;
+extern u32 D_006EE320;
+extern u8 D_006EE3E0[];
+extern u8 D_006EE3F0[];
+extern void* D_006EE450;
+extern u32 D_006EE458;
+extern u32 D_006EE45C;
+extern s32 D_006EE460;
+extern s32 D_006EE468[];
+extern f32 D_006F4CF4;
 extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 
-extern const char* gMultiplayer_0072A5A0 __asm__("D_0072A5A0");
-extern const char* gMultiplayer_0072A5A8 __asm__("D_0072A5A8");
-extern const char* gMultiplayer_0072A5AC __asm__("D_0072A5AC");
-extern const char* gMultiplayer_0072A5B0 __asm__("D_0072A5B0");
-extern const char* gMultiplayer_0072A5B4 __asm__("D_0072A5B4");
-extern const char* gMultiplayer_0072A5B8 __asm__("D_0072A5B8");
-extern const char* gMultiplayer_0072A5BC __asm__("D_0072A5BC");
-extern const char* gMultiplayer_0072A5C0 __asm__("D_0072A5C0");
-extern const char* gMultiplayer_0072A5C4 __asm__("D_0072A5C4");
-extern const char* gMultiplayer_0072A5CC __asm__("D_0072A5CC");
-extern const char* gMultiplayer_0072A5DC __asm__("D_0072A5DC");
-extern const char* gMultiplayer_0072A5E0 __asm__("D_0072A5E0");
-extern const char* gMultiplayer_0072A5F8 __asm__("D_0072A5F8");
-extern const char* gMultiplayer_0072A66C __asm__("D_0072A66C");
-extern const char* gMultiplayer_0072A670 __asm__("D_0072A670");
-extern const char* gMultiplayer_0072A674 __asm__("D_0072A674");
-extern const char* gMultiplayer_0072A678 __asm__("D_0072A678");
-extern const char* gMultiplayer_0072A680 __asm__("D_0072A680");
-extern const char* gMultiplayer_0072A684 __asm__("D_0072A684");
-extern const char* gMultiplayer_0072A688 __asm__("D_0072A688");
-extern const char* gMultiplayer_0072A68C __asm__("D_0072A68C");
-extern const char* gMultiplayer_0072A690 __asm__("D_0072A690");
-extern const char* gMultiplayer_0072A694 __asm__("D_0072A694");
-extern GsRegPair gMultiplayer_00729510[] __asm__("D_00729510");
+extern const char* D_0072A5A0;
+extern const char* D_0072A5A8;
+extern const char* D_0072A5AC;
+extern const char* D_0072A5B0;
+extern const char* D_0072A5B4;
+extern const char* D_0072A5B8;
+extern const char* D_0072A5BC;
+extern const char* D_0072A5C0;
+extern const char* D_0072A5C4;
+extern const char* D_0072A5CC;
+extern const char* D_0072A5DC;
+extern const char* D_0072A5E0;
+extern const char* D_0072A5F8;
+extern const char* D_0072A66C;
+extern const char* D_0072A670;
+extern const char* D_0072A674;
+extern const char* D_0072A678;
+extern const char* D_0072A680;
+extern const char* D_0072A684;
+extern const char* D_0072A688;
+extern const char* D_0072A68C;
+extern const char* D_0072A690;
+extern const char* D_0072A694;
+extern GsRegPair D_00729510[];
 
 // External functions
 s32 lua_type(void*, s32) __asm__("FUN_00109970");
 s32 lua_isnumber(void*, s32) __asm__("FUN_00109a20");
-s32 MultiplayerFn_00109a78(void*, s32) __asm__("FUN_00109a78");
+s32 FUN_00109a78(void*, s32);
 f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
 s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
 void* lua_tostring(void*, s32) __asm__("FUN_00109c38");
 void lua_pushnumber(f32, void*) __asm__("FUN_00109e80");
 void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
 void* lua_newuserdata(void*, s32) __asm__("FUN_0010a980");
-void MultiplayerFn_00120dc8(void) __asm__("FUN_00120dc8");
-void* MultiplayerFn_00120d50(s32, void*) __asm__("FUN_00120d50");
-u64 MultiplayerFn_00121688(void*, void*, s32, s32, s32, void*) __asm__("FUN_00121688");
-f32 MultiplayerFn_00121ea8(void*, CPed*) __asm__("FUN_00121ea8");
-void MultiplayerFn_00123258(void*, CPed*, CVectorPad*, s32) __asm__("FUN_00123258");
-s32 MultiplayerFn_00123ba8(f32, f32, void*, CPed*) __asm__("FUN_00123ba8");
+void FUN_00120dc8(void);
+void* FUN_00120d50(s32, void*);
+u64 FUN_00121688(void*, void*, s32, s32, s32, void*);
+f32 FUN_00121ea8(void*, CPed*);
+void FUN_00123258(void*, CPed*, CVectorPad*, s32);
+s32 FUN_00123ba8(f32, f32, void*, CPed*);
 void CPed_TransformToNode(CEntity*, CVectorPad*, s32) __asm__("FUN_001d8e20");
-u32 MultiplayerFn_00125fc0(void*, void*) __asm__("FUN_00125fc0");
-u8 MultiplayerFn_00122088(void*, void*, u8, u32, void*, void*) __asm__("FUN_00122088");
-u32 MultiplayerFn_00121550(void*, void*, void*, s32, void*) __asm__("FUN_00121550");
-void MultiplayerFn_001248d8(void*, s32, void*, s32) __asm__("FUN_001248d8");
-void MultiplayerFn_00121c90(void*, u32, void*, s32, void*, void*, s32) __asm__("FUN_00121c90");
+u32 FUN_00125fc0(void*, void*);
+u8 FUN_00122088(void*, void*, u8, u32, void*, void*);
+u32 FUN_00121550(void*, void*, void*, s32, void*);
+void FUN_001248d8(void*, s32, void*, s32);
+void FUN_00121c90(void*, u32, void*, s32, void*, void*, s32);
 void* AnimPlugin_GetAnimDataFirstWord(s32) __asm__("FUN_001566e0");
 void CPed_Say(void*, s32) __asm__("FUN_00174a90");
-void MultiplayerFn_001222c0(void*, void*) __asm__("FUN_001222c0");
-void MultiplayerFn_00122cc0(void*, void*, s32) __asm__("FUN_00122cc0");
-void MultiplayerFn_00122f08(void*, void*) __asm__("FUN_00122f08");
-void MultiplayerFn_00123250(void) __asm__("FUN_00123250");
-void MultiplayerFn_00123600(f32, void*) __asm__("FUN_00123600");
-s32 MultiplayerFn_00123d88(void*, void*, void*, void*) __asm__("FUN_00123d88");
-void* MultiplayerFn_001244a0(s32, s32) __asm__("FUN_001244a0");
-s32 MultiplayerFn_001244f8(s32) __asm__("FUN_001244f8");
-void MultiplayerFn_00125568(void*) __asm__("FUN_00125568");
-s32 MultiplayerFn_00125f78(void*) __asm__("FUN_00125f78");
+void FUN_001222c0(void*, void*);
+void FUN_00122cc0(void*, void*, s32);
+void FUN_00122f08(void*, void*);
+void FUN_00123250(void);
+void FUN_00123600(f32, void*);
+s32 FUN_00123d88(void*, void*, void*, void*);
+void* FUN_001244a0(s32, s32);
+s32 FUN_001244f8(s32);
+void FUN_00125568(void*);
+s32 FUN_00125f78(void*);
 void TransformPoints4f(void*, void*, s32, void*) __asm__("FUN_00175338");
 void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
 void luaL_getmetatable(void*, const char*) __asm__("FUN_0019a058");
@@ -433,55 +433,55 @@ void* GetAnimHierarchyFromSkinClump(void*) __asm__("FUN_0019b478");
 s32 IsPedInControl(void*) __asm__("FUN_001fd9e0");
 u8* RpHAnimHierarchyGetMatrixArray(void*) __asm__("FUN_0024e878");
 s32 RpHAnimIDGetIndex(void*, s32) __asm__("FUN_0024e880");
-void MultiplayerFn_002c0988(void*, void*, s32) __asm__("FUN_002c0988");
-void MultiplayerFn_002c0bd8(void*, void*) __asm__("FUN_002c0bd8");
-s32 MultiplayerFn_003a8270(s32) __asm__("FUN_003a8270");
+void FUN_002c0988(void*, void*, s32);
+void FUN_002c0bd8(void*, void*);
+s32 FUN_003a8270(s32);
 void CEntity_RegisterReference(void*, void*) __asm__("FUN_0036d480");
 void CPed_SetObjectiveTimer(void*, s32) __asm__("FUN_003bb3d8");
-void MultiplayerFn_003bb4e0(void*, s32) __asm__("FUN_003bb4e0");
+void FUN_003bb4e0(void*, s32);
 void SetPedObjective(void*, s32, ...) __asm__("FUN_003bb670");
 void CPed_ClearObjective(void*) __asm__("FUN_003bc778");
 void CVehicle_SetHandbrake(void*, s32) __asm__("FUN_003f3718");
 void AsciiToUnicode(u8*, u8*) __asm__("FUN_001a7660");
-void MultiplayerFn_001a7728(u8*) __asm__("FUN_001a7728");
-void MultiplayerFn_001aa8a0(s32, void*, void*) __asm__("FUN_001aa8a0");
-void MultiplayerFn_001ce8e0(void*, s32) __asm__("FUN_001ce8e0");
-void MultiplayerFn_001ee918(void*, s32) __asm__("FUN_001ee918");
-void MultiplayerFn_001eec70(void*) __asm__("FUN_001eec70");
+void FUN_001a7728(u8*);
+void FUN_001aa8a0(s32, void*, void*);
+void FUN_001ce8e0(void*, s32);
+void FUN_001ee918(void*, s32);
+void FUN_001eec70(void*);
 void CPed_SetCurrentWeapon(void*, s32) __asm__("FUN_00200238");
 void CPed_SetTaskTargetEntity(void*, void*) __asm__("FUN_00218478");
-s32 MultiplayerFn_002af0f8(s32) __asm__("FUN_002af0f8");
+s32 FUN_002af0f8(s32);
 s32 IsPedPlayer(void*) __asm__("FUN_0020c310");
-s32 MultiplayerFn_0021a520(void*, s32) __asm__("FUN_0021a520");
-void MultiplayerFn_002283a8(void*) __asm__("FUN_002283a8");
+s32 FUN_0021a520(void*, s32);
+void FUN_002283a8(void*);
 void CPed_SetWantedLevelNoDrop(s32, s32) __asm__("FUN_002379e0");
-s32 MultiplayerFn_0023ad18(void*) __asm__("FUN_0023ad18");
+s32 FUN_0023ad18(void*);
 s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
 void CRunningScript_CollectParameters(void*, s32, s32, void*) __asm__("FUN_00254b90");
 s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
 void* CColModel_Construct(void*) __asm__("FUN_00288440");
-s16 MultiplayerFn_002875d0(CPad* pad) __asm__("FUN_002875d0");
-s16 MultiplayerFn_00287608(CPad* pad) __asm__("FUN_00287608");
+s16 FUN_002875d0(CPad* pad);
+s16 FUN_00287608(CPad* pad);
 s16 CPad_GetLeftStickX(CPad* pad) __asm__("FUN_00287640");
 s16 CPad_GetLeftStickY(CPad* pad) __asm__("FUN_00287678");
-const char* MultiplayerFn_0028ace0(f32) __asm__("FUN_0028ace0");
-s32 MultiplayerFn_002af138(s32) __asm__("FUN_002af138");
+const char* FUN_0028ace0(f32);
+s32 FUN_002af138(s32);
 s32 MenuPrefs_GetWidescreen(s32) __asm__("FUN_002af658");
-u16* MultiplayerFn_0031f3b8(CHud*) __asm__("FUN_0031f3b8");
-void MultiplayerFn_00202c68(CPed*) __asm__("FUN_00202c68");
-s32 MultiplayerFn_00225ed0(f32, s32, CVectorPad*) __asm__("FUN_00225ed0");
+u16* FUN_0031f3b8(CHud*);
+void FUN_00202c68(CPed*);
+s32 FUN_00225ed0(f32, s32, CVectorPad*);
 void SetFrictionMoveSpeed(void*, CVectorPad*) __asm__("FUN_003562c0");
-void MultiplayerFn_00406ef8(CVectorPad*, s32) __asm__("FUN_00406ef8");
-void* MultiplayerFn_0038e9f8(void*, void*, void*) __asm__("FUN_0038e9f8");
+void FUN_00406ef8(CVectorPad*, s32);
+void* FUN_0038e9f8(void*, void*, void*);
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
 void* GetMainHeap(void) __asm__("FUN_002bb658");
-void MultiplayerFn_002bca70(void*, void*, u32, s32) __asm__("FUN_002bca70");
+void FUN_002bca70(void*, void*, u32, s32);
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 void* OperatorNewArray(s32) __asm__("FUN_002bd178");
-s32 MultiplayerFn_002e07d8(void*, void*) __asm__("FUN_002e07d8");
-void* MultiplayerFn_002e0860(void*) __asm__("FUN_002e0860");
+s32 FUN_002e07d8(void*, void*);
+void* FUN_002e0860(void*);
 s64 FloatToInt(f32) __asm__("FUN_0030c984");
 void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
 void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
@@ -506,18 +506,18 @@ void* ScriptTrainEntity_Create(void*, CVehicle*) __asm__("FUN_00403980");
 void* ScriptBikeEntity_Create(void*, CVehicle*) __asm__("FUN_0011d6e0");
 void* ScriptBoatEntity_Create(void*, CVehicle*) __asm__("FUN_00176958");
 s32 StrCaseCmp(const char*, const char*) __asm__("FUN_00461b00");
-void MultiplayerFn_0031a1c0(f32, void*, void*) __asm__("FUN_0031a1c0");
-void MultiplayerFn_0031c328(void*, s32, s32) __asm__("FUN_0031c328");
-void MultiplayerFn_0031ca18(void*, s32, s32) __asm__("FUN_0031ca18");
-void MultiplayerFn_0031db20(void*, s16) __asm__("FUN_0031db20");
-void MultiplayerFn_0031ef00(void*) __asm__("FUN_0031ef00");
-void MultiplayerFn_0031ef08(f32, f32, void*, void*, s32) __asm__("FUN_0031ef08");
-void MultiplayerFn_003590a8(void*) __asm__("FUN_003590a8");
-void MultiplayerFn_0039cf48(s32, s32) __asm__("FUN_0039cf48");
-void MultiplayerFn_0039d2c8(s32) __asm__("FUN_0039d2c8");
-u32 MultiplayerFn_003a3038(const char*) __asm__("FUN_003a3038");
+void FUN_0031a1c0(f32, void*, void*);
+void FUN_0031c328(void*, s32, s32);
+void FUN_0031ca18(void*, s32, s32);
+void FUN_0031db20(void*, s16);
+void FUN_0031ef00(void*);
+void FUN_0031ef08(f32, f32, void*, void*, s32);
+void FUN_003590a8(void*);
+void FUN_0039cf48(s32, s32);
+void FUN_0039d2c8(s32);
+u32 FUN_003a3038(const char*);
 s32 CMenuManager_GetIsMenuActive(void*) __asm__("FUN_003b5130");
-s32 MultiplayerFn_003b6b18(void*) __asm__("FUN_003b6b18");
+s32 FUN_003b6b18(void*);
 void Font_Reset(void) __asm__("FUN_003f3c30");
 void Font_PrintString(void*, s32, s32) __asm__("FUN_003f3d10");
 void Font_PrintStringInternal(void*, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
@@ -526,53 +526,53 @@ void Font_SetColor(void*) __asm__("FUN_003f4020");
 void Font_SetScale(f32) __asm__("FUN_003f40b0");
 void Font_SetJustify(s32) __asm__("FUN_003f41e0");
 s32 CFont_CountLines(void*, s32, void*, s32) __asm__("FUN_003f4308");
-void* MultiplayerFn_003fa808(void*) __asm__("FUN_003fa808");
+void* FUN_003fa808(void*);
 s32 Text_Get(s32, const char*) __asm__("FUN_003fb1a8");
 s32 CText_Construct(void*) __asm__("FUN_003fb340");
-void* MultiplayerFn_00406740(f32, f32, f32, f32, void*, s32) __asm__("FUN_00406740");
-void MultiplayerFn_00406ac8(void*, u32) __asm__("FUN_00406ac8");
-s32 MultiplayerFn_00406b30(void*) __asm__("FUN_00406b30");
-void MultiplayerFn_00406b90(f32, void*) __asm__("FUN_00406b90");
-f32 MultiplayerFn_00406bf8(void*) __asm__("FUN_00406bf8");
+void* FUN_00406740(f32, f32, f32, f32, void*, s32);
+void FUN_00406ac8(void*, u32);
+s32 FUN_00406b30(void*);
+void FUN_00406b90(f32, void*);
+f32 FUN_00406bf8(void*);
 f32 FloorF(f32) __asm__("FUN_0044a1e8");
-void MultiplayerFn_00406c58(void*, s32) __asm__("FUN_00406c58");
-u64 MultiplayerFn_00406cc0(void*) __asm__("FUN_00406cc0");
-void MultiplayerFn_00406d20(void*, u32) __asm__("FUN_00406d20");
-void MultiplayerFn_00406d88(void*, void*) __asm__("FUN_00406d88");
+void FUN_00406c58(void*, s32);
+u64 FUN_00406cc0(void*);
+void FUN_00406d20(void*, u32);
+void FUN_00406d88(void*, void*);
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
 void strcat(char*, const char*) __asm__("FUN_0045d14c");
 const char* strchr(const char*, s32) __asm__("FUN_0045d27c");
 char* StrCpy(char*, const char*) __asm__("FUN_0045d568");
 void FormatString(u8*, const char*, ...) __asm__("FUN_0045f378");
-const char* MultiplayerFn_00462178(const char*, const char*) __asm__("FUN_00462178");
-void MultiplayerFn_0046a530(s32) __asm__("FUN_0046a530");
-void MultiplayerFn_0046bcf8(void) __asm__("FUN_0046bcf8");
-s32 MultiplayerFn_0046bd30(const char*, s32) __asm__("FUN_0046bd30");
-void MultiplayerFn_0046bfc0(u32) __asm__("FUN_0046bfc0");
-s32 MultiplayerFn_0046c138(s32, s32, s32) __asm__("FUN_0046c138");
-s32 MultiplayerFn_0046c378(s32, void*, u32) __asm__("FUN_0046c378");
-void MultiplayerFn_0046cea0(void) __asm__("FUN_0046cea0");
+const char* FUN_00462178(const char*, const char*);
+void FUN_0046a530(s32);
+void FUN_0046bcf8(void);
+s32 FUN_0046bd30(const char*, s32);
+void FUN_0046bfc0(u32);
+s32 FUN_0046c138(s32, s32, s32);
+s32 FUN_0046c378(s32, void*, u32);
+void FUN_0046cea0(void);
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
-void MultiplayerFn_0046ff70(void) __asm__("FUN_0046ff70");
+void FUN_0046ff70(void);
 void RGBA_Make(void*, s32, s32, s32, s32) __asm__("FUN_00470e40");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* CPedPool_GetAt(s32, u32) __asm__("FUN_00471788");
 u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
-void MultiplayerFn_0047ae48(void*) __asm__("FUN_0047ae48");
+void FUN_0047ae48(void*);
 
-void MultiplayerFn_00110eb0(void*) __asm__("FUN_00110eb0");
-void MultiplayerFn_00113418(void*) __asm__("FUN_00113418");
+void FUN_00110eb0(void*);
+void FUN_00113418(void*);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
-void MultiplayerFn_001ed840(CPed*, s32) __asm__("FUN_001ed840");
-void MultiplayerFn_001eeca0(CPed*, s32) __asm__("FUN_001eeca0");
+void FUN_001ed840(CPed*, s32);
+void FUN_001eeca0(CPed*, s32);
 void SetMoveState(CPed*, s32) __asm__("FUN_001ef918");
-void MultiplayerFn_001fa3d8(CPed*, s32) __asm__("FUN_001fa3d8");
-s32 MultiplayerFn_001fdae0(void*) __asm__("FUN_001fdae0");
-void MultiplayerFn_001ffe68(CPed*, s32, s32) __asm__("FUN_001ffe68");
+void FUN_001fa3d8(CPed*, s32);
+s32 FUN_001fdae0(void*);
+void FUN_001ffe68(CPed*, s32, s32);
 void CPed_GiveWeapon(CPed*, s32, s32, s32) __asm__("FUN_001ffe90");
-void MultiplayerFn_00204038(f32, CPed*, CVehicle*) __asm__("FUN_00204038");
+void FUN_00204038(f32, CPed*, CVehicle*);
 void CPed_SetFleePos(CPed*, void*, s32) __asm__("FUN_00205a68");
 void* CPed_BlendAnimation(f32, CPed*, void*, s32, s32) __asm__("FUN_00215868");
 u8* CPed_GetAnimAssociation(CPed*, void*, s32) __asm__("FUN_002159a8");
@@ -582,25 +582,25 @@ void CPed_SetLastPedState(CPed*, s32) __asm__("FUN_002190c0");
 void SetPedState(CPed*, s32) __asm__("FUN_00219340");
 void CPed_SetVehicleAnim(CPed*, s32) __asm__("FUN_00219418");
 s32 IsPedInVehicle(CPed*) __asm__("FUN_00219d50");
-void MultiplayerFn_00266738(u32, u32, s32, s32, s32, s32, u32, u32) __asm__("FUN_00266738");
-s32 MultiplayerFn_002af118(s32) __asm__("FUN_002af118");
-s32 MultiplayerFn_004726e8(void*) __asm__("FUN_004726e8");
+void FUN_00266738(u32, u32, s32, s32, s32, s32, u32, u32);
+s32 FUN_002af118(s32);
+s32 FUN_004726e8(void*);
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
 void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
-void MultiplayerFn_003f4450(s32, void*) __asm__("FUN_003f4450");
+void FUN_003f4450(s32, void*);
 s32 FindNodeClosestToCoors(f32, u32, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
 s32 CPed_HasNextPathNode(void*) __asm__("FUN_00218758");
-void MultiplayerFn_00218788(void*, void*) __asm__("FUN_00218788");
-void MultiplayerFn_0026b200(void*, u32, s32) __asm__("FUN_0026b200");
-void MultiplayerFn_0039d340(s32) __asm__("FUN_0039d340");
-void MultiplayerFn_0039df08(s32, void*) __asm__("FUN_0039df08");
-void MultiplayerFn_002f6968(s32, u32, u32, u32, u32, s32, u32) __asm__("FUN_002f6968");
-void MultiplayerFn_002f6e68(s32, u32) __asm__("FUN_002f6e68");
-void MultiplayerFn_002f6ee0(s32, u32) __asm__("FUN_002f6ee0");
+void FUN_00218788(void*, void*);
+void FUN_0026b200(void*, u32, s32);
+void FUN_0039d340(s32);
+void FUN_0039df08(s32, void*);
+void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
+void FUN_002f6e68(s32, u32);
+void FUN_002f6ee0(s32, u32);
 void Timer2_SetZBuffer(s32, s32, u32, s32) __asm__("FUN_002f72c8");
-void MultiplayerFn_002f9ce8(void) __asm__("FUN_002f9ce8");
-void MultiplayerFn_00317e80(void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00317e80");
+void FUN_002f9ce8(void);
+void FUN_00317e80(void*, s32, s32, s32, s32, s32, s32);
 s32 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
 s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
 u32 WaterLevel_GetDisplayWidth(void) __asm__("FUN_00370b70");
@@ -608,23 +608,23 @@ u32 WaterLevel_GetDisplayHeight(void) __asm__("FUN_00370b80");
 u32 WaterLevel_GetDisplayField58(void) __asm__("FUN_00370b90");
 u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
 s32 ParseIntStr(const char*) __asm__("FUN_004605f0");
-void MultiplayerFn_002f71a0(s32, s32, u32, u32, u32, u32) __asm__("FUN_002f71a0");
-void MultiplayerFn_002fe7e0(CPed*, s32) __asm__("FUN_002fe7e0");
+void FUN_002f71a0(s32, s32, u32, u32, u32, u32);
+void FUN_002fe7e0(CPed*, s32);
 void GsState_SetFlags(void*, s32, s32) __asm__("FUN_00317e20");
-f32 MultiplayerFn_0031f270(void) __asm__("FUN_0031f270");
-f32 MultiplayerFn_0031f2c0(void) __asm__("FUN_0031f2c0");
-f32 MultiplayerFn_0031f2d0(void) __asm__("FUN_0031f2d0");
-f32 MultiplayerFn_0031f2e0(void) __asm__("FUN_0031f2e0");
-void MultiplayerFn_0031f368(CHud*) __asm__("FUN_0031f368");
-s32 MultiplayerFn_0039cf10(void*) __asm__("FUN_0039cf10");
+f32 FUN_0031f270(void);
+f32 FUN_0031f2c0(void);
+f32 FUN_0031f2d0(void);
+f32 FUN_0031f2e0(void);
+void FUN_0031f368(CHud*);
+s32 FUN_0039cf10(void*);
 void CSprite2d_Draw(void*, void*, void*) __asm__("FUN_003dff20");
-void MultiplayerFn_003dffd0(void*, void*, void*, void*, void*, void*) __asm__("FUN_003dffd0");
+void FUN_003dffd0(void*, void*, void*, void*, void*, void*);
 void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
 void Font_DrawRect(void*) __asm__("FUN_003f4050");
 f32 Font_GetHeight(void) __asm__("FUN_003f4138");
-void MultiplayerFn_003f4180(s32) __asm__("FUN_003f4180");
+void FUN_003f4180(s32);
 s32 Font_GetStringWidth(void*, s32, s32, void*, s32) __asm__("FUN_003f4280");
-void MultiplayerFn_003dff80(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32) __asm__("FUN_003dff80");
+void FUN_003dff80(void*, void*, void*, f32, f32, f32, f32, f32, f32, f32, f32);
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 
 struct VtableRegistryEntry {
@@ -649,93 +649,93 @@ void* RegisterVtableEntry(void* entry, const char* typeName, void* vtable, s32 s
 #ifdef NON_MATCHING
 void RelocateResourceChunkDefault(void* context, s32 headerAddr) __asm__("FUN_00324aa0");
 #else
-void RelocateResourceChunkDefault(void*, s32) __asm__("FUN_00324aa0");
+void FUN_00324aa0(void*, s32);
 #endif
 void RelocateResourceChunk(void* context, s32 headerAddr, s32 baseAddr) __asm__("FUN_00324ac0");
 #ifdef NON_MATCHING
 void FlushResourceChunkCache(void* context, const RelocChunkHeader* header) __asm__("FUN_00324c00");
 void ResetMultiplayerState(s32 enabled, s32 flags) __asm__("FUN_00324c38");
 #else
-void FlushResourceChunkCache(void*, void*) __asm__("FUN_00324c00");
-void ResetMultiplayerState(s32, s32) __asm__("FUN_00324c38");
+void FUN_00324c00(void*, void*);
+void FUN_00324c38(s32, s32);
 #endif
 void InitMultiplayerModelInfo(s32 enabled, s32 flags) __asm__("FUN_00324c78");
 CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) __asm__("FUN_00324d08");
-void MultiplayerFn_003271e8(void*) __asm__("FUN_003271e8");
+void FUN_003271e8(void*);
 void CCopPed_ClearPursuit(CPed* ped) __asm__("FUN_003271e8");
-void* LuaCheckSoundObject(void*, s32) __asm__("FUN_00328278");
-void LuaPushSoundObject(void*, void*) __asm__("FUN_003282a8");
-void* SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
-void SetupMultiplayerHudIconMappings(s32, s32) __asm__("FUN_00328a48");
-u32 GetVehicleColourRGB(s32, s32, s32) __asm__("FUN_00329668");
-u32 GetVehicleSecondaryColourRGB(s32, s32, s32) __asm__("FUN_00329708");
-void InitMultiplayerTextureStream(s32, s32) __asm__("FUN_003297b0");
-void ResetTextureUploadCacheRoot(s32, s32) __asm__("FUN_00329c00");
-void ResetPedAnimActionState(void*, s32) __asm__("FUN_0032a040");
-void FaceNearestTargetForPedAnim(void*, CPed*) __asm__("FUN_0032ab20");
-void AdvancePedAnimSubAction(void*, void*, void*) __asm__("FUN_0032af08");
+void* FUN_00328278(void*, s32);
+void FUN_003282a8(void*, void*);
+void* FUN_003287d8(void*, u8, u8, u8, u8);
+void FUN_00328a48(s32, s32);
+u32 FUN_00329668(s32, s32, s32);
+u32 FUN_00329708(s32, s32, s32);
+void FUN_003297b0(s32, s32);
+void FUN_00329c00(s32, s32);
+void FUN_0032a040(void*, s32);
+void FUN_0032ab20(void*, CPed*);
+void FUN_0032af08(void*, void*, void*);
 s32 IsAnimValueInSlotRange(CMultiplayerAnimState* state, u8 value, const CMultiplayerAnimSubEntry* subEntry, s32 slot, s8* outOffset) __asm__("FUN_0032b020");
 void SetAnimClipSlotValue(CMultiplayerAnimState* state, u32 index, u32 value) __asm__("FUN_0032b0c8");
-u32 GetAnimClipSlotValue(s32, u32) __asm__("FUN_0032b120");
+u32 FUN_0032b120(s32, u32);
 u32 DoesAnimSubEntryMatchState(CMultiplayerAnimState* state, const CMultiplayerAnimSubEntry* subEntry, u32 stateValue) __asm__("FUN_0032b160");
 s32 GetAnimSubEntryClipIndex(CMultiplayerAnimState* state, u32 slot, s32 subEntryIndex) __asm__("FUN_0032b220");
 void ClearAnimSlotClipState(CMultiplayerAnimState* state, u32 slot) __asm__("FUN_0032b2b8");
 s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* animGroup,
                     CMultiplayerTaskFlags* taskFlags, CPed* ped, s32 isResetPass, u8 rawLastAnim) __asm__("FUN_0032b368");
-void UpdateAnimState(void*, void*, CPed*, s32) __asm__("FUN_0032bc90");
-void UpdatePedAnimBlendFromTable(void*, void*) __asm__("FUN_0032c130");
-void MultiplayerFn_003aea70(void*, const void*, s32) __asm__("FUN_003aea70");
-u16 MultiplayerFn_003aea40(const u16*) __asm__("FUN_003aea40");
-s32 MultiplayerFn_003aeb18(const void*, const void*, s32) __asm__("FUN_003aeb18");
-void MarkAnimNodeDirtyFlags(s32) __asm__("FUN_0032c298");
+void FUN_0032bc90(void*, void*, CPed*, s32);
+void FUN_0032c130(void*, void*);
+void FUN_003aea70(void*, const void*, s32);
+u16 FUN_003aea40(const u16*);
+s32 FUN_003aeb18(const void*, const void*, s32);
+void FUN_0032c298(s32);
 s32* FindStreamBuffer(s32 streamId) __asm__("FUN_0032c7c8");
 void DrawScreenOverlayBorder(u32 color) __asm__("FUN_0032cd60");
 
-// Declarations for CCopPed_ProcessControl helpers
-void MultiplayerFn_001f4bf0(CPed*) __asm__("FUN_001f4bf0");
+// Declarations for FUN_00324fc8 helpers
+void FUN_001f4bf0(CPed*);
 void CPed_SetLookFlag(CPed*, CPed*, s32, s32, s32) __asm__("FUN_001f0d68");
 void CPed_ResetPedState(CPed*) __asm__("FUN_00201ef0");
 void CPed_SetLookTimer(CPed*, s32) __asm__("FUN_00203a70");
-s32 MultiplayerFn_00204c40(CPed*) __asm__("FUN_00204c40");
+s32 FUN_00204c40(CPed*);
 void SetPedMoveSpeedRatio(f32, CPed*) __asm__("FUN_00218400");
 void CPed_GetSeekPosition(CVectorPad*, CPed*) __asm__("FUN_002189e0");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
-s64 MultiplayerFn_00443bc8(u64, s32) __asm__("FUN_00443bc8");
+s64 FUN_00443bc8(u64, s32);
 s32 CWorld_ProcessLineOfSight(void*, CVectorPad*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
 s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CPed*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
-void MultiplayerFn_001d0970(CPed*, CPed*) __asm__("FUN_001d0970");
+void FUN_001d0970(CPed*, CPed*);
 void CPed_SetWeaponSlot(CPed*) __asm__("FUN_00200168");
 void CPed_SetWanderPath(CPed*, s8) __asm__("FUN_00206568");
-void MultiplayerFn_00206ce8(CPed*) __asm__("FUN_00206ce8");
-s32 MultiplayerFn_00212dd0(CPed*) __asm__("FUN_00212dd0");
-void MultiplayerFn_00218af8(CPed*) __asm__("FUN_00218af8");
-void MultiplayerFn_002ce018(CWeapon*, s32, s32) __asm__("FUN_002ce018");
+void FUN_00206ce8(CPed*);
+s32 FUN_00212dd0(CPed*);
+void FUN_00218af8(CPed*);
+void FUN_002ce018(CWeapon*, s32, s32);
 s32 CWeapon_IsTypeMelee(CWeapon*) __asm__("FUN_002cea70");
-s32 MultiplayerFn_002ca5a8(CWeapon*, CVector*, f32*) __asm__("FUN_002ca5a8");
-s32 MultiplayerFn_00377520(void*) __asm__("FUN_00377520");
+s32 FUN_002ca5a8(CWeapon*, CVector*, f32*);
+s32 FUN_00377520(void*);
 void CSprite_RenderBufferedOneXLUSprite(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_003a03a8");
-void MultiplayerFn_00119918(u8*, f32) __asm__("FUN_00119918");
-void MultiplayerFn_00116cd8(u8*, f32, f32, u16, u8, u8, u8, u8) __asm__("FUN_00116cd8");
+void FUN_00119918(u8*, f32);
+void FUN_00116cd8(u8*, f32, f32, u16, u8, u8, u8, u8);
 f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
-void MultiplayerFn_00300368(CPed*, CVehicle*) __asm__("FUN_00300368");
-u8* MultiplayerFn_00377460(void*) __asm__("FUN_00377460");
+void FUN_00300368(CPed*, CVehicle*);
+u8* FUN_00377460(void*);
 void CPed_RestorePreviousState(CPed*) __asm__("FUN_00392f10");
 void CPed_RestorePreviousObjective(CPed*) __asm__("FUN_003bc8f8");
-s32 MultiplayerFn_003e99d0(CVehicle*) __asm__("FUN_003e99d0");
-void CCopPed_CopAI(CPed*) __asm__("FUN_00325cd8");
-void MultiplayerFn_00326e18(s32) __asm__("FUN_00326e18");
+s32 FUN_003e99d0(CVehicle*);
+void FUN_00325cd8(CPed*);
+void FUN_00326e18(s32);
 void CCopPed_ScanForCrimes(CPed* ped) __asm__("FUN_00326e18");
-void CCopPed_SetArrestPlayer(CPed*, CPed*) __asm__("FUN_00327478");
+void FUN_00327478(CPed*, CPed*);
 void CCopPed_ArrestPlayer(CPed* ped) __asm__("FUN_00327740");
 void CCopPed_ProcessHeliSwat(CPed* ped) __asm__("FUN_003279c8");
 void CCopPed_ProcessStinger(CPed* ped) __asm__("FUN_00327d98");
-s32 MultiplayerFn_0040d420(void) __asm__("FUN_0040d420");
+s32 FUN_0040d420(void);
 CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
-s32 MultiplayerFn_00203e30(CPed*) __asm__("FUN_00203e30");
+s32 FUN_00203e30(CPed*);
 s32 WeaponInfoHasFlag(CWeaponInfo*, s32) __asm__("FUN_00476098");
-void MultiplayerFn_00203ba0(CPed*, s32) __asm__("FUN_00203ba0");
-void MultiplayerFn_00203a98(CPed*, s32) __asm__("FUN_00203a98");
-CPed* MultiplayerFn_00218a48(CPed*) __asm__("FUN_00218a48");
+void FUN_00203ba0(CPed*, s32);
+void FUN_00203a98(CPed*, s32);
+CPed* FUN_00218a48(CPed*);
 void CPed_ClearDuck(CPed*, s32) __asm__("FUN_0030a468");
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad*, const CVectorPad*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 CVehicle_IsLawEnforcementVehicle(CVehicle*) __asm__("FUN_003ea160");
@@ -743,9 +743,9 @@ s32 CPed_IsGangMember(CPed*) __asm__("FUN_0020c320");
 void CPed_SetMyVehicle(CPed*, CVehicle*) __asm__("FUN_002195d8");
 s32 CPed_GetWeaponSlot(CPed*, s32) __asm__("FUN_00200148");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
-void MultiplayerFn_00326fd8(void*, s32) __asm__("FUN_00326fd8");
+void FUN_00326fd8(void*, s32);
 void CCopPed_SetPursuit(CPed* ped, s32 force) __asm__("FUN_00326fd8");
-void CCopPed_SelectWeapon(void*) __asm__("FUN_00328200");
+void FUN_00328200(void*);
 
 #ifdef NON_MATCHING
 void DrawHudHealth(CHud* hud) __asm__("FUN_0031fce8");
@@ -757,9 +757,9 @@ void DrawHudHealth(CHud* hud) {
         if (gpMenuPrefs == 0) {
             MenuPrefs_Initialise();
         }
-        if (MultiplayerFn_002af138(gpMenuPrefs) != 0) {
-            MultiplayerFn_0031db20(hud, health);
-            MultiplayerFn_0031ef00(hud);
+        if (FUN_002af138(gpMenuPrefs) != 0) {
+            FUN_0031db20(hud, health);
+            FUN_0031ef00(hud);
         }
     }
 }
@@ -774,9 +774,9 @@ void DrawHudWantedStars(CHud* hud) {
     s32 wantedLevel = playerPed->m_nWantedLevel;
     s32 prevWantedLevel = playerPed->m_nMinWantedLevel;
     if (hud->m_nLastWanted == wantedLevel) {
-        MultiplayerFn_0031c328(hud, 0, 0);
+        FUN_0031c328(hud, 0, 0);
     } else {
-        MultiplayerFn_0031c328(hud, 0, 1);
+        FUN_0031c328(hud, 0, 1);
         hud->m_nLastWanted = wantedLevel;
     }
     if (hud->m_nWantedState != 0) {
@@ -788,13 +788,13 @@ void DrawHudWantedStars(CHud* hud) {
             if (gpMenuPrefs == 0) {
                 MenuPrefs_Initialise();
             }
-            if (MultiplayerFn_002af138(gpMenuPrefs) != 0 && hud->m_aHudItems[5] != 0) {
+            if (FUN_002af138(gpMenuPrefs) != 0 && hud->m_aHudItems[5] != 0) {
                 bool flashOn = (m_FrameCounter & 4) != 0;
                 u32 lastChangeTime = static_cast<u32>(playerPed->m_nUnk90C);
                 if (starIndex < wantedLevel && (lastChangeTime + 2000U < m_snTimeInMilliseconds || flashOn)) {
-                    MultiplayerFn_0031ef08(posX, 63.0f, hud, starText, 0);
+                    FUN_0031ef08(posX, 63.0f, hud, starText, 0);
                 } else if (starIndex < prevWantedLevel && flashOn) {
-                    MultiplayerFn_0031ef08(posX, 63.0f, hud, starText, 1);
+                    FUN_0031ef08(posX, 63.0f, hud, starText, 1);
                 }
             }
             if (gpMenuPrefs == 0) {
@@ -813,24 +813,24 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0031fdf0);
 void DrawHudCapacityCounter(void) __asm__("FUN_0031fff0");
 void DrawHudCapacityCounter(void) {
     u8 color[16];
-    if (gMultiplayer_004CD440 == 0) {
+    if (D_004CD440 == 0) {
         return;
     }
 
-    f32 currentValue = gMultiplayer_004E4A68[PlayerInFocus * 100];
-    if (currentValue <= gMultiplayer_004CD390 * 0.7f || currentValue <= 40.0f || CTheScripts_IsPlayerOnAMission() != 0) {
-        gMultiplayer_00488654 = 0;
+    f32 currentValue = D_004E4A68[PlayerInFocus * 100];
+    if (currentValue <= D_004CD390 * 0.7f || currentValue <= 40.0f || CTheScripts_IsPlayerOnAMission() != 0) {
+        D_00488654 = 0;
         return;
     }
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
-    void* labelText = MultiplayerFn_003fa808((void*)Text_Get(gTextObject, gMultiplayer_004B74B8));
-    if ((s32)currentValue == (s32)gMultiplayer_004CD390) {
-        FormatString(gString, gMultiplayer_004B74C0, labelText, (s32)currentValue);
+    void* labelText = FUN_003fa808((void*)Text_Get(gTextObject, D_004B74B8));
+    if ((s32)currentValue == (s32)D_004CD390) {
+        FormatString(gString, D_004B74C0, labelText, (s32)currentValue);
     } else {
-        FormatString(gString, gMultiplayer_004B74A8, labelText, (s32)currentValue, (s32)gMultiplayer_004CD390);
+        FormatString(gString, D_004B74A8, labelText, (s32)currentValue, (s32)D_004CD390);
     }
 
     AsciiToUnicode(gString, gUString);
@@ -848,14 +848,14 @@ void DrawHudCapacityCounter(void) {
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
-    s32 statusTextId = Text_Get(gTextObject, MultiplayerFn_0028ace0(gMultiplayer_004E4A68[PlayerInFocus * 100]));
-    if (statusTextId != gMultiplayer_006EDE20) {
-        gMultiplayer_00488654 = 100;
-        gMultiplayer_006EDE20 = statusTextId;
+    s32 statusTextId = Text_Get(gTextObject, FUN_0028ace0(D_004E4A68[PlayerInFocus * 100]));
+    if (statusTextId != D_006EDE20) {
+        D_00488654 = 100;
+        D_006EDE20 = statusTextId;
     }
-    if (gMultiplayer_00488654 != 0) {
-        gMultiplayer_00488654--;
-        MultiplayerFn_001a7728(gUString);
+    if (D_00488654 != 0) {
+        D_00488654--;
+        FUN_001a7728(gUString);
         Font_PrintString(gUString, 0x1CD, 0x80);
     }
 }
@@ -869,11 +869,11 @@ void DrawHudZoneName(CHud* hud) {
     if (hud->m_aHudItems[6] == 0) {
         return;
     }
-    if (MultiplayerFn_0031f3b8(hud) == NULL) {
+    if (FUN_0031f3b8(hud) == NULL) {
         return;
     }
 
-    u16* zoneName = MultiplayerFn_0031f3b8(hud);
+    u16* zoneName = FUN_0031f3b8(hud);
     s32 state = hud->m_ZoneState;
     if (zoneName != hud->m_pLastZoneName) {
         switch (state) {
@@ -881,7 +881,7 @@ void DrawHudZoneName(CHud* hud) {
                 hud->m_nUnk2420 = 0;
                 hud->m_nUnk2424 = 0;
                 hud->m_ZoneState = 2;
-                hud->m_pZoneToPrint = MultiplayerFn_0031f3b8(hud);
+                hud->m_pZoneToPrint = FUN_0031f3b8(hud);
                 if ((u32)(hud->m_nZoneState - 1) < 2) {
                     hud->m_nZoneState = 3;
                 }
@@ -891,19 +891,19 @@ void DrawHudZoneName(CHud* hud) {
                     hud->m_ZoneState = 4;
                 }
                 hud->m_nUnk2420 = 5;
-                hud->m_pZoneToPrint = MultiplayerFn_0031f3b8(hud);
+                hud->m_pZoneToPrint = FUN_0031f3b8(hud);
                 break;
             case 2:
             case 3:
             case 4:
                 hud->m_ZoneState = 4;
                 hud->m_nUnk2420 = 5;
-                hud->m_pZoneToPrint = MultiplayerFn_0031f3b8(hud);
+                hud->m_pZoneToPrint = FUN_0031f3b8(hud);
                 break;
             default:
                 break;
         }
-        hud->m_pLastZoneName = MultiplayerFn_0031f3b8(hud);
+        hud->m_pLastZoneName = FUN_0031f3b8(hud);
         state = hud->m_ZoneState;
     }
 
@@ -948,9 +948,9 @@ void DrawHudZoneName(CHud* hud) {
     }
 
     if (hud->m_Message[0] == 0 &&
-        gMultiplayer_006EDE28[1] == 0.0f &&
-        gMultiplayer_006EDE28[6] == 0.0f &&
-        gMultiplayer_006EDE28[2] == 0.0f) {
+        D_006EDE28[1] == 0.0f &&
+        D_006EDE28[6] == 0.0f &&
+        D_006EDE28[2] == 0.0f) {
         s32 delta = (s32)FloatToInt(ms_fTimeStep * 20.0f);
         hud->m_nUnk2420 += delta;
         Font_SetStyle(0);
@@ -1081,24 +1081,24 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320710);
 void DrawOnscreenCounterLabels(CHud* hud) __asm__("FUN_003209d0");
 void DrawOnscreenCounterLabels(CHud* hud) {
     for (s32 i = 0; i < 3; i++) {
-        CUserDisplayCounterEntry* counter = &gMultiplayer_0050AA60[i];
+        CUserDisplayCounterEntry* counter = &D_0050AA60[i];
         if (counter->m_bCounterProcessed == 1) {
-            if (gMultiplayer_006EDEA0[i] == 0) {
-                gMultiplayer_006EDEB0[i] = 1;
+            if (D_006EDEA0[i] == 0) {
+                D_006EDEB0[i] = 1;
             }
-            s16 flashTimer = (s16)gMultiplayer_006EDEB0[i];
-            gMultiplayer_006EDEA0[i] = 1;
+            s16 flashTimer = (s16)D_006EDEB0[i];
+            D_006EDEA0[i] = 1;
             if (flashTimer != 0) {
                 s16 next = (s16)(flashTimer + 1);
-                gMultiplayer_006EDEB0[i] = (u16)next;
+                D_006EDEB0[i] = (u16)next;
                 if (next > 50) {
-                    gMultiplayer_006EDEB0[i] = 0;
+                    D_006EDEB0[i] = 0;
                 }
             }
 
             bool drawText = false;
             if ((m_FrameCounter & 4) == 0) {
-                if ((s16)gMultiplayer_006EDEB0[i] == 0) {
+                if ((s16)D_006EDEB0[i] == 0) {
                     drawText = counter->m_aCounterText2[0] != 0;
                 }
             } else {
@@ -1111,7 +1111,7 @@ void DrawOnscreenCounterLabels(CHud* hud) {
                 }
                 s32 text = Text_Get(gTextObject, &counter->m_aCounterText2[0]);
 
-                MultiplayerFn_0031f368(hud);
+                FUN_0031f368(hud);
 
                 CRGBA color;
                 RGBA_Make(&color, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
@@ -1144,22 +1144,22 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003209d0);
 void DrawOnscreenTimer(CHud* hud) __asm__("FUN_00320c08");
 void DrawOnscreenTimer(CHud* hud) {
     if (CUserDisplay_OnscnTimer.m_nState == 0 || CUserDisplay_OnscnTimer.m_bActiveFlag != 0) {
-        gMultiplayer_006EDEB8 = 0;
+        D_006EDEB8 = 0;
     }
 
     for (s32 i = 0; i < 3; i++) {
         if (CUserDisplay_OnscnTimer.m_aCounters[i].m_bCounterProcessed == 0) {
-            gMultiplayer_006EDEA0[i] = 0;
+            D_006EDEA0[i] = 0;
         }
     }
 
     if (CUserDisplay_OnscnTimer.m_bFlag15C == 1 && CUserDisplay_OnscnTimer.m_nState == 1) {
         if (CUserDisplay_OnscnTimer.m_bActiveFlag == 0) {
-            MultiplayerFn_0031f368(hud);
+            FUN_0031f368(hud);
 
             u8 textBuf[400];
             AsciiToUnicode((u8*)CUserDisplay_OnscnTimer.m_aText1, textBuf);
-            MultiplayerFn_003f4180(0);
+            FUN_003f4180(0);
 
             CRGBA color;
             RGBA_Make(&color, CUserDisplay_OnscnTimer.m_nColorR, CUserDisplay_OnscnTimer.m_nColorG,
@@ -1184,7 +1184,7 @@ void DrawOnscreenTimer(CHud* hud) {
                 }
                 s32 text = Text_Get(gTextObject, CUserDisplay_OnscnTimer.m_aText2);
 
-                MultiplayerFn_003f4180(1);
+                FUN_003f4180(1);
                 RGBA_Make(&color, CUserDisplay_OnscnTimer.m_nColorR, CUserDisplay_OnscnTimer.m_nColorG,
                              CUserDisplay_OnscnTimer.m_nColorB, hud->m_HudAlpha);
                 Font_SetColor(&color);
@@ -1217,12 +1217,12 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320c08);
 void DrawOnscreenCounters(CHud* hud) __asm__("FUN_00320f28");
 // Draw/update the three multiplayer HUD counters and optional progress bars.
 void DrawOnscreenCounters(CHud* hud) {
-    if (gMultiplayer_0050AB74 != 1) {
+    if (D_0050AB74 != 1) {
         return;
     }
 
     for (s32 i = 0; i < 3; i++) {
-        CUserDisplayCounterEntry& counter = gMultiplayer_0050AA60[i];
+        CUserDisplayCounterEntry& counter = D_0050AA60[i];
         if (counter.m_bCounterProcessed != 1) {
             continue;
         }
@@ -1230,7 +1230,7 @@ void DrawOnscreenCounters(CHud* hud) {
         bool draw;
         if ((m_FrameCounter & 4) != 0) {
             draw = true;
-        } else if (gMultiplayer_006EDEB0[i] == 0) {
+        } else if (D_006EDEB0[i] == 0) {
             draw = true;
         } else {
             draw = counter.m_aCounterText2[0] != 0;
@@ -1240,9 +1240,9 @@ void DrawOnscreenCounters(CHud* hud) {
             f32 rightOffset;
             if (counter.m_nType == 0) {
                 char textBuf[400];
-                MultiplayerFn_0031f368(hud);
+                FUN_0031f368(hud);
                 AsciiToUnicode((u8*)counter.m_aCounterBuffer, (u8*)textBuf);
-                MultiplayerFn_003f4180(0);
+                FUN_003f4180(0);
 
                 CRGBA color;
                 RGBA_Make(&color, counter.m_nColorR, counter.m_nColorG,
@@ -1281,7 +1281,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 CRect rect;
                 CRect_Init(&rect, borderX, barTop - 1.0f, 456.0f, barBottom + 1.0f);
                 CRGBA color;
-                SetRGBA(&color, 0, 0, 0, hud->m_HudAlpha);
+                FUN_003287d8(&color, 0, 0, 0, hud->m_HudAlpha);
                 CSprite2d_DrawRect(&rect, &color, 1);
 
                 if (gpMenuPrefs == 0) {
@@ -1289,7 +1289,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 }
                 f32 barX = (MenuPrefs_GetWidescreen(gpMenuPrefs) != 0) ? 426.0f : 414.0f;
                 CRect_Init(&rect, barX, barTop, 455.0f, barBottom);
-                SetRGBA(&color, counter.m_nBarColorR, counter.m_nBarColorG,
+                FUN_003287d8(&color, counter.m_nBarColorR, counter.m_nBarColorG,
                              counter.m_nBarColorB, hud->m_HudAlpha);
                 CSprite2d_DrawRect(&rect, &color, 1);
 
@@ -1313,7 +1313,7 @@ void DrawOnscreenCounters(CHud* hud) {
                     progress = progress * 29.0f;
                 }
                 CRect_Init(&rect, fillX, barTop, fillRight + progress, barBottom);
-                SetRGBA(&color, counter.m_nColorR, counter.m_nColorG,
+                FUN_003287d8(&color, counter.m_nColorR, counter.m_nColorG,
                              counter.m_nColorB, hud->m_HudAlpha);
                 CSprite2d_DrawRect(&rect, &color, 1);
             }
@@ -1324,7 +1324,7 @@ void DrawOnscreenCounters(CHud* hud) {
                 }
                 s32 text = Text_Get(gTextObject, counter.m_aCounterText1);
 
-                MultiplayerFn_0031f368(hud);
+                FUN_0031f368(hud);
                 CRGBA color;
                 RGBA_Make(&color, counter.m_nColorR, counter.m_nColorG,
                              counter.m_nColorB, hud->m_HudAlpha);
@@ -1374,7 +1374,7 @@ void DrawRadar(CHud* hud) {
             MenuPrefs_Initialise();
         }
 
-        if (MultiplayerFn_002af118(gpMenuPrefs) != 2 &&
+        if (FUN_002af118(gpMenuPrefs) != 2 &&
             hud->m_nUnk2C20 != 2 &&
             hud->m_nUnk2C24 != 2) {
             if (hud->m_ItemToFlash != 8 || (m_FrameCounter & 8) != 0) {
@@ -1383,15 +1383,15 @@ void DrawRadar(CHud* hud) {
                 if (gRadar == NULL) {
                     CRadar_Alloc();
                 }
-                MultiplayerFn_00110eb0(gRadar);
+                FUN_00110eb0(gRadar);
                 if (gRadar == NULL) {
                     CRadar_Alloc();
                 }
 
-                f32 x1 = MultiplayerFn_0031f2d0() - 4.0f;
-                f32 y1 = MultiplayerFn_0031f2e0() - 4.0f;
-                f32 x2 = MultiplayerFn_0031f2d0() + MultiplayerFn_0031f270() + 4.0f;
-                f32 y2 = MultiplayerFn_0031f2e0() + MultiplayerFn_0031f2c0() + 4.0f;
+                f32 x1 = FUN_0031f2d0() - 4.0f;
+                f32 y1 = FUN_0031f2e0() - 4.0f;
+                f32 x2 = FUN_0031f2d0() + FUN_0031f270() + 4.0f;
+                f32 y2 = FUN_0031f2e0() + FUN_0031f2c0() + 4.0f;
 
                 CRect rect;
                 CRect_Init(&rect, x1, y1, x2, y2);
@@ -1400,16 +1400,16 @@ void DrawRadar(CHud* hud) {
                 CRGBA c1;
                 CRGBA c2;
                 CRGBA c3;
-                SetRGBA(&c0, 0xFF, 0xFF, 0xFF, 0xFF);
-                SetRGBA(&c1, 0xFF, 0xFF, 0xFF, 0xFF);
-                SetRGBA(&c2, 0xFF, 0xFF, 0xFF, 0xFF);
-                SetRGBA(&c3, 0xFF, 0xFF, 0xFF, 0xFF);
-                MultiplayerFn_003dffd0(&hud->m_Sprites[50], &rect, &c0, &c1, &c2, &c3);
+                FUN_003287d8(&c0, 0xFF, 0xFF, 0xFF, 0xFF);
+                FUN_003287d8(&c1, 0xFF, 0xFF, 0xFF, 0xFF);
+                FUN_003287d8(&c2, 0xFF, 0xFF, 0xFF, 0xFF);
+                FUN_003287d8(&c3, 0xFF, 0xFF, 0xFF, 0xFF);
+                FUN_003dffd0(&hud->m_Sprites[50], &rect, &c0, &c1, &c2, &c3);
 
                 if (gRadar == NULL) {
                     CRadar_Alloc();
                 }
-                MultiplayerFn_00113418(gRadar);
+                FUN_00113418(gRadar);
             }
 
             if (gRadar == NULL) {
@@ -1455,13 +1455,13 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
             Rect_Set((f32)atX, 0.0f, (f32)(atX + wrapX), 272.0f, &rect);
             Font_DrawRect(&rect);
 
-            MultiplayerFn_003f4180(line->m_bTextProportional);
+            FUN_003f4180(line->m_bTextProportional);
             Font_PrintString(line->m_Text, atX, (s32)line->m_fAtY);
         }
     }
 
     for (s32 i = 0; i < 16; i++) {
-        intro_script_rectangle* drawRect = &gMultiplayer_0050DD30[i];
+        intro_script_rectangle* drawRect = &D_0050DD30[i];
         if (drawRect->m_bIsUsed != 0 && drawRect->m_bBeforeFade != 0) {
             if (drawRect->m_nTextureId < 0) {
                 CRect rect;
@@ -1472,7 +1472,7 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
                 CRect rect;
                 CRect_Init(&rect, drawRect->m_sRect.left, drawRect->m_sRect.top,
                              drawRect->m_sRect.right, drawRect->m_sRect.bottom);
-                CSprite2d_Draw(&gMultiplayer_0050DEB0[drawRect->m_nTextureId], &rect, &drawRect->m_sColor);
+                CSprite2d_Draw(&D_0050DEB0[drawRect->m_nTextureId], &rect, &drawRect->m_sColor);
             }
         }
     }
@@ -1500,11 +1500,11 @@ void DrawMessage(CHud* hud) {
     Font_SetScale(0.61f);
 
     if (TheCamera_m_WideScreenOn != 0) {
-        gMultiplayer_00488658 = 1;
+        D_00488658 = 1;
         if (gpMenuPrefs == 0) {
             MenuPrefs_Initialise();
         }
-        if (MultiplayerFn_002af0f8(gpMenuPrefs) == 0) {
+        if (FUN_002af0f8(gpMenuPrefs) == 0) {
             if (gGameState == 0) {
                 CGameState_Alloc();
             }
@@ -1520,10 +1520,10 @@ void DrawMessage(CHud* hud) {
         return;
     }
 
-    if (gMultiplayer_00488658 != 0) {
+    if (D_00488658 != 0) {
         hud->m_Message[0] = 0;
     }
-    gMultiplayer_00488658 = 0;
+    D_00488658 = 0;
 
     CRect rect;
     Rect_Set(0.0f, 221.0f, 10000.0f, 272.0f, &rect);
@@ -1536,15 +1536,15 @@ void DrawMessage(CHud* hud) {
         MenuPrefs_Initialise();
     }
 
-    if (MultiplayerFn_002af118(gpMenuPrefs) == 2 ||
+    if (FUN_002af118(gpMenuPrefs) == 2 ||
         hud->m_nUnk2C20 == 2 ||
         hud->m_nUnk2C24 == 2 ||
         (f32)width <= 292.0f) {
         Rect_Set(24.0f, 221.0f, 456.0f, 267.0f, &rect);
         Font_DrawRect(&rect);
     } else {
-        f32 radarX = MultiplayerFn_0031f2d0();
-        f32 radarW = MultiplayerFn_0031f270();
+        f32 radarX = FUN_0031f2d0();
+        f32 radarW = FUN_0031f270();
         Rect_Set(radarX + 24.0f + radarW, 221.0f, 456.0f, 267.0f, &rect);
         Font_DrawRect(&rect);
     }
@@ -1568,16 +1568,16 @@ void DrawHelpMessage(CHud* hud) {
         return;
     }
 
-    if (MultiplayerFn_003aeb18(hud->m_aHelpText1, hud->m_aHelpText2, 0x100) == 0) {
+    if (FUN_003aeb18(hud->m_aHelpText1, hud->m_aHelpText2, 0x100) == 0) {
         hud->m_nHelpTimer = 5;
         switch (hud->m_nHelpState) {
             case 0:
                 hud->m_nHelpTimer = 0;
                 hud->m_nHelpFadeTimer = 0;
                 hud->m_nHelpState = 2;
-                MultiplayerFn_003aea70(hud->m_aHelpText3, hud->m_aHelpText1, 0x100);
-                hud->m_fHelpThreshold = (f32)MultiplayerFn_003aea40(hud->m_aHelpText1) * 0.05f + 3.0f;
-                if (gMultiplayer_006F4CF4 == 0.0f) {
+                FUN_003aea70(hud->m_aHelpText3, hud->m_aHelpText1, 0x100);
+                hud->m_fHelpThreshold = (f32)FUN_003aea40(hud->m_aHelpText1) * 0.05f + 3.0f;
+                if (D_006F4CF4 == 0.0f) {
                     PlayFrontEndSound(DMAudio, 0xB4, 0);
                 }
                 break;
@@ -1588,7 +1588,7 @@ void DrawHelpMessage(CHud* hud) {
                 hud->m_nHelpState = 4;
                 break;
         }
-        MultiplayerFn_003aea70(hud->m_aHelpText2, hud->m_aHelpText1, 0x100);
+        FUN_003aea70(hud->m_aHelpText2, hud->m_aHelpText1, 0x100);
     }
 
     s32 state = hud->m_nHelpState;
@@ -1634,7 +1634,7 @@ void DrawHelpMessage(CHud* hud) {
         if ((f32)fade < 0.0f) {
             hud->m_nHelpState = 2;
             hud->m_nHelpFadeTimer = 0;
-            MultiplayerFn_003aea70(hud->m_aHelpText3, hud->m_aHelpText2, 0x100);
+            FUN_003aea70(hud->m_aHelpText3, hud->m_aHelpText2, 0x100);
         }
     }
 
@@ -1652,7 +1652,7 @@ void DrawHelpMessage(CHud* hud) {
 
     CRGBA color;
     RGBA_Make(&color, 0, 0, 0, 0x80);
-    MultiplayerFn_003f4450(1, &color);
+    FUN_003f4450(1, &color);
 
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
@@ -1678,13 +1678,13 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321cf8);
 void DrawMultiplayerBigMessage0(CHud* hud) __asm__("FUN_003221a0");
 void DrawMultiplayerBigMessage0(CHud* hud) {
     if (hud->m_BigMessage[0][0] == 0) {
-        gMultiplayer_006EDE28[0] = 0.0f;
+        D_006EDE28[0] = 0.0f;
         return;
     }
-    if (gMultiplayer_006EDE28[0] == 0.0f) {
-        gMultiplayer_006EDE48[0] = -60.0f;
-        gMultiplayer_006EDE28[0] = 1.0f;
-        gMultiplayer_006EDE68[0] = 0.0f;
+    if (D_006EDE28[0] == 0.0f) {
+        D_006EDE48[0] = -60.0f;
+        D_006EDE28[0] = 1.0f;
+        D_006EDE68[0] = 0.0f;
         return;
     }
 
@@ -1692,25 +1692,25 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
     Font_Reset();
     Font_SetJustify(2);
 
-    gMultiplayer_006EDE28[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
-    if (gMultiplayer_006EDE48[0] < 460.0f) {
-        gMultiplayer_006EDE48[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
-        gMultiplayer_006EDE68[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
-        if (gMultiplayer_006EDE68[0] > 255.0f) {
-            gMultiplayer_006EDE68[0] = 255.0f;
+    D_006EDE28[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+    if (D_006EDE48[0] < 460.0f) {
+        D_006EDE48[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
+        D_006EDE68[0] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
+        if (D_006EDE68[0] > 255.0f) {
+            D_006EDE68[0] = 255.0f;
         }
     } else {
-        if (gMultiplayer_006EDE28[0] >= 5000.0f) {
-            gMultiplayer_006EDE28[0] = 5000.0f;
-            gMultiplayer_006EDE68[0] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
+        if (D_006EDE28[0] >= 5000.0f) {
+            D_006EDE28[0] = 5000.0f;
+            D_006EDE68[0] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.4f;
         }
-        if (gMultiplayer_006EDE68[0] <= 0.0f) {
-            gMultiplayer_006EDE68[0] = 0.0f;
+        if (D_006EDE68[0] <= 0.0f) {
+            D_006EDE68[0] = 0.0f;
             hud->m_BigMessage[0][0] = 0;
         }
     }
 
-    u32 alpha = (u32)(s32)gMultiplayer_006EDE68[0] & 0xFF;
+    u32 alpha = (u32)(s32)D_006EDE68[0] & 0xFF;
     if (hud->m_HudAlpha < alpha) {
         alpha = hud->m_HudAlpha;
     }
@@ -1719,25 +1719,25 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     char str1[256];
-    StrCpy(str1, (const char*)MultiplayerFn_003fa808((void*)Text_Get(gTextObject, gMultiplayer_004B7508)));
+    StrCpy(str1, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7508)));
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     char str2[256];
-    StrCpy(str2, (const char*)MultiplayerFn_003fa808((void*)Text_Get(gTextObject, gMultiplayer_004B7510)));
+    StrCpy(str2, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7510)));
 
     if (gTextObject == 0) {
         gTextObject = CText_Construct(AllocMemory(5000));
     }
     char str3[256];
-    StrCpy(str3, (const char*)MultiplayerFn_003fa808((void*)Text_Get(gTextObject, gMultiplayer_004B7518)));
+    StrCpy(str3, (const char*)FUN_003fa808((void*)Text_Get(gTextObject, D_004B7518)));
 
     u16* text = &hud->m_BigMessage[0][0];
     f32 y = 135.0f;
-    bool different = StrCaseCmp(str1, (const char*)MultiplayerFn_003fa808(text)) != 0 &&
-                     StrCaseCmp(str2, (const char*)MultiplayerFn_003fa808(text)) != 0 &&
-                     StrCaseCmp(str3, (const char*)MultiplayerFn_003fa808(text)) != 0;
+    bool different = StrCaseCmp(str1, (const char*)FUN_003fa808(text)) != 0 &&
+                     StrCaseCmp(str2, (const char*)FUN_003fa808(text)) != 0 &&
+                     StrCaseCmp(str3, (const char*)FUN_003fa808(text)) != 0;
 
     CRGBA color;
     if (different) {
@@ -1754,9 +1754,9 @@ void DrawMultiplayerBigMessage0(CHud* hud) {
         }
     }
 
-    gMultiplayer_00487480 = 1;
+    D_00487480 = 1;
     Font_PrintString(text, 0xF0, (s32)y);
-    gMultiplayer_00487480 = 0;
+    D_00487480 = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003221a0);
@@ -1772,7 +1772,7 @@ void DrawMultiplayerBigMessage7(CHud* hud) {
     u8 alpha = hud->m_HudAlpha;
     f32 y = (hud->m_BigMessage[2][0] == 0) ? 150.0f : 175.0f;
 
-    gMultiplayer_00487480 = 1;
+    D_00487480 = 1;
     Font_SetStyle(1);
     Font_Reset();
     Font_SetJustify(2);
@@ -1784,7 +1784,7 @@ void DrawMultiplayerBigMessage7(CHud* hud) {
     Rect_Set(24.0f, 0.0f, 456.0f, 272.0f, &rect);
 
     Font_PrintStringInternal(hud->m_BigMessage[7], 0, (s32)y, &color, &rect, 1);
-    gMultiplayer_00487480 = 0;
+    D_00487480 = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322668);
@@ -1794,14 +1794,14 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322668);
 void DrawMultiplayerBigMessage2(CHud* hud) __asm__("FUN_00322760");
 void DrawMultiplayerBigMessage2(CHud* hud) {
     if (hud->m_BigMessage[2][0] == 0) {
-        gMultiplayer_006EDE30 = 0.0f;
+        D_006EDE30 = 0.0f;
         return;
     }
 
-    MultiplayerFn_0031ca18(hud, 2, 0);
-    if (gMultiplayer_006EDE30 == 0.0f) {
-        gMultiplayer_006EDE70 = 0.0f;
-        gMultiplayer_006EDE30 = 1.0f;
+    FUN_0031ca18(hud, 2, 0);
+    if (D_006EDE30 == 0.0f) {
+        D_006EDE70 = 0.0f;
+        D_006EDE30 = 1.0f;
         if (hud->m_VehicleState != 0) {
             hud->m_VehicleState = 0;
         }
@@ -1812,12 +1812,12 @@ void DrawMultiplayerBigMessage2(CHud* hud) {
     }
 
     s32 timeStep = (s32)FloatToInt(ms_fTimeStep * 20.0f);
-    gMultiplayer_006EDE70 += (f32)timeStep * 0.4f;
-    if (gMultiplayer_006EDE70 > 255.0f) {
-        gMultiplayer_006EDE70 = 255.0f;
+    D_006EDE70 += (f32)timeStep * 0.4f;
+    if (D_006EDE70 > 255.0f) {
+        D_006EDE70 = 255.0f;
     }
 
-    u32 alpha = (u32)(s32)gMultiplayer_006EDE70 & 0xFF;
+    u32 alpha = (u32)(s32)D_006EDE70 & 0xFF;
     if (hud->m_HudAlpha < alpha) {
         alpha = hud->m_HudAlpha;
     }
@@ -1838,13 +1838,13 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322760);
 void DrawBigMessage6(CHud* hud) __asm__("FUN_00322900");
 void DrawBigMessage6(CHud* hud) {
     if (hud->m_BigMessage[6][0] == 0 || hud->m_BigMessage[1][0] != 0) {
-        gMultiplayer_006EDE40 = 0.0f;
+        D_006EDE40 = 0.0f;
         return;
     }
 
-    if (gMultiplayer_006EDE28[6] == 0.0f) {
-        gMultiplayer_006EDE60 = -60.0f;
-        gMultiplayer_006EDE28[6] = 1.0f;
+    if (D_006EDE28[6] == 0.0f) {
+        D_006EDE60 = -60.0f;
+        D_006EDE28[6] = 1.0f;
         hud->m_nUnk2424 = 0;
         hud->m_nVehicleState = 0;
         return;
@@ -1854,22 +1854,22 @@ void DrawBigMessage6(CHud* hud) {
     Font_Reset();
     Font_SetJustify(4);
 
-    gMultiplayer_006EDE28[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
-    if (gMultiplayer_006EDE48[6] < 620.0f) {
-        gMultiplayer_006EDE48[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
-        gMultiplayer_006EDE68[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
-        if (gMultiplayer_006EDE68[6] > 255.0f) {
-            gMultiplayer_006EDE68[6] = 255.0f;
+    D_006EDE28[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+    if (D_006EDE48[6] < 620.0f) {
+        D_006EDE48[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f) * 0.3f;
+        D_006EDE68[6] += (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+        if (D_006EDE68[6] > 255.0f) {
+            D_006EDE68[6] = 255.0f;
         }
     } else {
-        if (gMultiplayer_006EDE28[6] >= 5000.0f) {
-            gMultiplayer_006EDE28[6] = 5000.0f;
-            gMultiplayer_006EDE68[6] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
+        if (D_006EDE28[6] >= 5000.0f) {
+            D_006EDE28[6] = 5000.0f;
+            D_006EDE68[6] -= (f32)(u32)FloatToInt(ms_fTimeStep * 20.0f);
         }
-        if (gMultiplayer_006EDE68[6] <= 0.0f) {
-            gMultiplayer_006EDE68[6] = 0.0f;
+        if (D_006EDE68[6] <= 0.0f) {
+            D_006EDE68[6] = 0.0f;
             hud->m_BigMessage[6][0] = 0;
-            gMultiplayer_006EDE28[6] = 0.0f;
+            D_006EDE28[6] = 0.0f;
         }
     }
 
@@ -1890,50 +1890,50 @@ void DrawPagerMessage(CHud* hud) {
     }
 
     if (hud->m_PagerMessage[0] == 0) {
-        if (gMultiplayer_004883E0 == 1) {
-            gMultiplayer_004883E0 = 2;
-            gMultiplayer_006EDE90 = 0;
+        if (D_004883E0 == 1) {
+            D_004883E0 = 2;
+            D_006EDE90 = 0;
         }
-        if (hud->m_PagerMessage[0] == 0 && gMultiplayer_004883E0 != 2) {
+        if (hud->m_PagerMessage[0] == 0 && D_004883E0 != 2) {
             return;
         }
     }
 
-    if (gMultiplayer_004883E0 == 0) {
-        gMultiplayer_004883E0 = 1;
-        gMultiplayer_006EDE8C = 150.0f;
+    if (D_004883E0 == 0) {
+        D_004883E0 = 1;
+        D_006EDE8C = 150.0f;
     }
 
-    if (gMultiplayer_004883E0 == 1) {
-        if (gMultiplayer_006EDE8C > 0.0f) {
-            f32 step = gMultiplayer_006EDE8C * 0.1f;
+    if (D_004883E0 == 1) {
+        if (D_006EDE8C > 0.0f) {
+            f32 step = D_006EDE8C * 0.1f;
             if (step > 10.0f) {
                 step = 10.0f;
             } else if (step < 2.0f) {
                 step = 2.0f;
             }
-            gMultiplayer_006EDE8C -= step;
-            if (gMultiplayer_006EDE8C < 0.0f) {
-                gMultiplayer_006EDE8C = 0.0f;
+            D_006EDE8C -= step;
+            if (D_006EDE8C < 0.0f) {
+                D_006EDE8C = 0.0f;
             }
         }
-        if (gMultiplayer_006EDE90 == 0) {
+        if (D_006EDE90 == 0) {
             PlayFrontEndSound(DMAudio, 0x65, 0);
-            gMultiplayer_006EDE90 = 1;
+            D_006EDE90 = 1;
         }
-    } else if (gMultiplayer_004883E0 == 2) {
-        f32 step = gMultiplayer_006EDE8C * 0.1f;
+    } else if (D_004883E0 == 2) {
+        f32 step = D_006EDE8C * 0.1f;
         if (step < 2.0f) {
             step = 2.0f;
         }
-        gMultiplayer_006EDE8C += step;
-        if (gMultiplayer_006EDE8C > 150.0f) {
-            gMultiplayer_004883E0 = 0;
-            gMultiplayer_006EDE8C = 150.0f;
+        D_006EDE8C += step;
+        if (D_006EDE8C > 150.0f) {
+            D_004883E0 = 0;
+            D_006EDE8C = 150.0f;
         }
     }
 
-    f32 timer = gMultiplayer_006EDE8C;
+    f32 timer = D_006EDE8C;
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
@@ -1945,8 +1945,8 @@ void DrawPagerMessage(CHud* hud) {
 
     f32 rect1Right = (widescreen ? 122.0f : 154.0f) - timer;
     CRect_Init(&rect1, 26.0f - timer, 18.666666f, rect1Right, 63.578941f);
-    SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-    MultiplayerFn_003dff80(&hud->m_Sprites[32], &rect1, &color,
+    FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+    FUN_003dff80(&hud->m_Sprites[32], &rect1, &color,
                  0.001f, 0.0f, 1.0f, 0.0f,
                  0.001f, 0.999f, 1.0f, 0.999f);
 
@@ -1956,7 +1956,7 @@ void DrawPagerMessage(CHud* hud) {
     Font_SetScale(0.4f);
 
     RGBA_Make(&color, 0, 0, 0, 0x80);
-    MultiplayerFn_003f4450(0, &color);
+    FUN_003f4450(0, &color);
 
     s32 textY = (s32)(34.0f - timer);
     RGBA_Make(&color, 0x32, 0x32, 0x32, 0xFF);
@@ -1983,51 +1983,11 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322c08);
 #ifdef NON_MATCHING
 s32 IsHudMessageActive(void) __asm__("FUN_00323008");
 s32 IsHudMessageActive(void) {
-    return 0 < gMultiplayer_004883E0;
+    return 0 < D_004883E0;
 }
 #else
-extern "C" {
-    s32 IsHudMessageActive(void) __asm__("FUN_00323008");
-    void MultiplayerFn_00324910(void) __asm__("FUN_00324910");
-    void RegisterRelocatableChunk(u32 param_1) __asm__("FUN_00324a18");
-    s32 RelocateAndInitResourceChunk(void* param_1, s32 param_2, s32 param_3) __asm__("FUN_00324a50");
-    void RelocateResourceChunkDefault(void* param_1, s32 param_2) __asm__("FUN_00324aa0");
-    void FlushResourceChunkCache(void* param_1, void* param_2) __asm__("FUN_00324c00");
-    void ResetMultiplayerState(s32 param_1, s32 param_2) __asm__("FUN_00324c38");
-    void MultiplayerFn_00324c58(void) __asm__("FUN_00324c58");
-    void MultiplayerFn_00324ce8(void) __asm__("FUN_00324ce8");
-    void CCopPed_Destroy(void* param_1, u32 param_2) __asm__("FUN_00324f50");
-    void LuaPushSoundObject(void* param_1, void* param_2) __asm__("FUN_003282a8");
-    s32 LuaWidget_ByteValue(void* param_1) __asm__("FUN_003284b0");
-    s32 Lua_SetObjectByte(void* param_1) __asm__("FUN_003286f8");
-    void* SetRGBA(void* param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5) __asm__("FUN_003287d8");
-    void MultiplayerNoOp_003289b8(void) __asm__("FUN_003289b8");
-    void MultiplayerFn_003289c0(void) __asm__("FUN_003289c0");
-    void MultiplayerNoOp_003289c0(void) __asm__("FUN_003289c8");
-    void MultiplayerNoOp_003289c8(void) __asm__("FUN_003289d0");
-    void MultiplayerNoOp_003289d0(void) __asm__("FUN_003289d8");
-    void MultiplayerNoOp_003289f0(void) __asm__("FUN_003289f0");
-    void MultiplayerNoOp_00328a20(void) __asm__("FUN_00328a20");
-    void InitMultiplayerRenderState(void) __asm__("FUN_00328cd8");
-    void ApplyVehicleMaterialColours(s32 param_1, s32 param_2) __asm__("FUN_00329630");
-    void SetMultiplayerStreamValue(s32 param_1, u32 param_2) __asm__("FUN_003297a8");
-    void InitMultiplayerTextureStreamDefault(void) __asm__("FUN_00329820");
-    void ResetTextureUploadCacheRoot(s32 param_1, s32 param_2) __asm__("FUN_00329c00");
-    void ResetTextureUploadCacheRootDefault(void) __asm__("FUN_00329c28");
-    u8 GetPedAnimCurrentGroup(s32 param_1) __asm__("FUN_00329cb0");
-    u32 GetAnimClipSlotValue(s32 param_1, u32 param_2) __asm__("FUN_0032b120");
-    void UpdatePedAnimBlendFromTable(void* param_1, void* param_2) __asm__("FUN_0032c130");
-    s32 ResolveAnimBlendOverride(void* param_1, s32 param_2, s32 param_3, void* param_4) __asm__("FUN_0032c1b0");
-    void ResetMultiplayerAnimState(void* param_1) __asm__("FUN_0032c278");
-    void MarkAnimNodeDirtyFlags(s32 param_1) __asm__("FUN_0032c298");
-    void InitStreamBuffer(s32 param_1) __asm__("FUN_0032c800");
-    s32 IsStreamBufferAtEnd(s32 param_1) __asm__("FUN_0032ccd8");
-    s32 MultiplayerFn_0032cd08(void) __asm__("FUN_0032cd08");
-    void MultiplayerFn_0032cd20(void) __asm__("FUN_0032cd20");
-}
-
-s32 IsHudMessageActive(void) {
-    return 0 < gMultiplayer_004883E0;
+s32 FUN_00323008(void) {
+    return 0 < D_004883E0;
 }
 #endif
 
@@ -2079,7 +2039,7 @@ void DrawScopeOverlays(CHud* hud) {
     bool specialCamera = false;
     if (ped != NULL && ped->m_pMyVehicle != NULL &&
         ped->m_pMyVehicle->m_nModelIndex == MODEL_HUNTER) {
-        specialCamera = MultiplayerFn_00377520(&TheCamera) != 0;
+        specialCamera = FUN_00377520(&TheCamera) != 0;
     }
 
     if (!drawWeaponOverlay && !specialCamera) {
@@ -2118,7 +2078,7 @@ void DrawScopeOverlays(CHud* hud) {
             RwRenderStateSet(10, 1);
             RwRenderStateSet(9, 2);
             RwRenderStateSet(4, 0);
-            RwRenderStateSet(1, reinterpret_cast<s32>(gMultiplayer_004883E8->raster));
+            RwRenderStateSet(1, reinterpret_cast<s32>(D_004883E8->raster));
             rocketRed = static_cast<u8>(static_cast<s32>(brightnessScale * 100.0f));
             rocketGreen = static_cast<u8>(static_cast<s32>(brightnessScale * 200.0f));
             drawRocketSight = true;
@@ -2126,7 +2086,7 @@ void DrawScopeOverlays(CHud* hud) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            MultiplayerFn_00119918(reinterpret_cast<u8*>(gRadar), 40.0f);
+            FUN_00119918(reinterpret_cast<u8*>(gRadar), 40.0f);
             if (gpMenuPrefs == 0) {
                 MenuPrefs_Initialise();
             }
@@ -2143,7 +2103,7 @@ void DrawScopeOverlays(CHud* hud) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        MultiplayerFn_00119918(reinterpret_cast<u8*>(gRadar), 130.0f);
+        FUN_00119918(reinterpret_cast<u8*>(gRadar), 130.0f);
         if (gpMenuPrefs == 0) {
             MenuPrefs_Initialise();
         }
@@ -2162,7 +2122,7 @@ void DrawScopeOverlays(CHud* hud) {
         RwRenderStateSet(10, 1);
         RwRenderStateSet(9, 2);
         RwRenderStateSet(4, 0);
-        RwRenderStateSet(1, reinterpret_cast<s32>(gMultiplayer_004883E8->raster));
+        RwRenderStateSet(1, reinterpret_cast<s32>(D_004883E8->raster));
         drawRocketSight = true;
     } else {
         s32 spriteIndex = SPRITE_SNIPER_SCOPE;
@@ -2213,29 +2173,29 @@ void DrawScopeOverlays(CHud* hud) {
         void* sprite = &hud->m_Sprites[spriteIndex];
 
         CRect_Init(&rect, left, top, 240.0f, 136.0f);
-        SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-        MultiplayerFn_003dff80(sprite, &rect, &color, 0.01f, 0.01f, 1.0f, 0.0f,
+        FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        FUN_003dff80(sprite, &rect, &color, 0.01f, 0.01f, 1.0f, 0.0f,
                      0.01f, 1.0f, 1.0f, 1.0f);
 
         CRect_Init(&rect, 240.0f, top, right, 136.0f);
-        SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-        MultiplayerFn_003dff80(sprite, &rect, &color, 0.99f, 0.0f, 0.01f, 0.01f,
+        FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        FUN_003dff80(sprite, &rect, &color, 0.99f, 0.0f, 0.01f, 0.01f,
                      0.99f, 1.0f, 0.01f, 1.0f);
 
         CRect_Init(&rect, left, 136.0f, 240.0f, bottom);
-        SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-        MultiplayerFn_003dff80(sprite, &rect, &color, 0.01f, 0.99f, 1.0f, 0.99f,
+        FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        FUN_003dff80(sprite, &rect, &color, 0.01f, 0.99f, 1.0f, 0.99f,
                      0.01f, 0.01f, 1.0f, 0.01f);
 
         CRect_Init(&rect, 240.0f, 136.0f, right, bottom);
-        SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xFF);
-        MultiplayerFn_003dff80(sprite, &rect, &color, 0.99f, 0.99f, 0.01f, 0.99f,
+        FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        FUN_003dff80(sprite, &rect, &color, 0.99f, 0.99f, 0.01f, 0.99f,
                      0.99f, 0.01f, 0.01f, 0.01f);
 
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        MultiplayerFn_00119918(reinterpret_cast<u8*>(gRadar), 130.0f);
+        FUN_00119918(reinterpret_cast<u8*>(gRadar), 130.0f);
 
         CPed* dotPed = reinterpret_cast<CPed*>(FindPlayerPed());
         if (dotPed->m_Weapons[dotPed->m_nActiveWeaponSlot].m_eWeaponType == WEAPON_LASERSCOPE) {
@@ -2246,19 +2206,19 @@ void DrawScopeOverlays(CHud* hud) {
             f32 dotSize = 3.0f;
 
             CPed* activePed = reinterpret_cast<CPed*>(FindPlayerPed());
-            MultiplayerFn_002ca5a8(&activePed->m_Weapons[activePed->m_nActiveWeaponSlot],
+            FUN_002ca5a8(&activePed->m_Weapons[activePed->m_nActiveWeaponSlot],
                          &dotPos, &dotSize);
 
             RwRenderStateSet(4, 0);
             RwRenderStateSet(10, 1);
             RwRenderStateSet(6, 0);
             RwRenderStateSet(9, 2);
-            RwRenderStateSet(1, reinterpret_cast<s32>(gMultiplayer_004883F4->raster));
+            RwRenderStateSet(1, reinterpret_cast<s32>(D_004883F4->raster));
 
             u8 intensity = static_cast<u8>(static_cast<s32>(50.0f / (dotSize - 1.99f)));
             s32 red = 0xF5 - static_cast<s32>(static_cast<f32>(intensity) * 1.5f);
             u32 rnd = GetRandomNumber();
-            s64 randVal = MultiplayerFn_00443bc8(rnd, (0xFF - intensity) - red);
+            s64 randVal = FUN_00443bc8(rnd, (0xFF - intensity) - red);
             red += static_cast<s32>((randVal << 1) >> 32);
             red &= 0xFF;
 
@@ -2287,18 +2247,18 @@ void DrawScopeOverlays(CHud* hud) {
             if (binocularPed->m_Weapons[binocularPed->m_nActiveWeaponSlot].m_eWeaponType == WEAPON_BINOCULARS ||
                 hud->m_nBinocularsMode != 0) {
                 CRect_Init(&rect, 140.0f, 27.0f, 340.0f, 29.0f);
-                SetRGBA(&color, 0, 0xDC, 0, 100);
+                FUN_003287d8(&color, 0, 0xDC, 0, 100);
                 CSprite2d_DrawRect(&rect, &color, 1);
 
                 for (s32 i = 0; i < 0x29; i += 5) {
                     f32 x = static_cast<f32>(140 + (i / 5) * 25);
                     if (((i / 5) % 2) == 1) {
                         CRect_Init(&rect, x, 23.0f, x + 1.0f, 33.0f);
-                        SetRGBA(&color, 0, 0xDC, 0, 100);
+                        FUN_003287d8(&color, 0, 0xDC, 0, 100);
                         CSprite2d_DrawRect(&rect, &color, 1);
                     } else {
                         CRect_Init(&rect, x, 18.0f, x + 1.0f, 38.0f);
-                        SetRGBA(&color, 0, 0xDC, 0, 100);
+                        FUN_003287d8(&color, 0, 0xDC, 0, 100);
                         CSprite2d_DrawRect(&rect, &color, 1);
                     }
                 }
@@ -2314,13 +2274,13 @@ void DrawScopeOverlays(CHud* hud) {
                     if (-20.0f < rel && rel < 20.0f) {
                         rel = rel * 5.0f + 240.0f;
                         CRect_Init(&rect, rel - 2.0f, 18.0f, rel + 2.0f, 38.0f);
-                        SetRGBA(&color, 0, 0xDC, 0, 0x96);
+                        FUN_003287d8(&color, 0, 0xDC, 0, 0x96);
                         CSprite2d_DrawRect(&rect, &color, 1);
                         if (160.0f < heading && heading < 200.0f) {
                             if (gRadar == NULL) {
                                 CRadar_Alloc();
                             }
-                            MultiplayerFn_00116cd8(reinterpret_cast<u8*>(gRadar), rel, 16.0f, 3, 0x96, 0, 0xFF, 0);
+                            FUN_00116cd8(reinterpret_cast<u8*>(gRadar), rel, 16.0f, 3, 0x96, 0, 0xFF, 0);
                         }
                         break;
                     }
@@ -2335,8 +2295,8 @@ void DrawScopeOverlays(CHud* hud) {
         RwRenderStateSet(10, 0);
         RwRenderStateSet(6, 1);
     } else if (drawCrosshair) {
-        SetRGBA(&crosshairColor, 0xFF, 0xFF, 0xFF, 0xFF);
-        MultiplayerFn_003dff80(drawSprite, &rect, &crosshairColor, 0.0f, 0.0f, 1.0f, 0.0f,
+        FUN_003287d8(&crosshairColor, 0xFF, 0xFF, 0xFF, 0xFF);
+        FUN_003dff80(drawSprite, &rect, &crosshairColor, 0.0f, 0.0f, 1.0f, 0.0f,
                      0.0f, 1.0f, 1.0f, 1.0f);
     }
 
@@ -2351,10 +2311,10 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00323018);
 void DrawHudVignetteOverlay(CHud* hud) __asm__("FUN_00323fe8");
 void DrawHudVignetteOverlay(CHud* hud) {
     CRGBA color;
-    SetRGBA(&color, 0xFF, 0xFF, 0xFF, 0xC8);
+    FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xC8);
 
-    f32 a = gMultiplayer_00481CE4 * 0.33333334f;
-    f32 b = gMultiplayer_00481CE0 * 0.33333334f;
+    f32 a = D_00481CE4 * 0.33333334f;
+    f32 b = D_00481CE0 * 0.33333334f;
     f32 right = 0.99f - a;
     f32 bottom = 1.0f - b;
     f32 left = 0.99f - b;
@@ -2364,16 +2324,16 @@ void DrawHudVignetteOverlay(CHud* hud) {
     CRect rect;
 
     CRect_Init(&rect, 0.0f, 136.0f, 240.0f, 0.0f);
-    MultiplayerFn_003dff80(sprite, &rect, &color, 0.01f, right, bottom, right, 0.01f, 0.01f, bottom, 0.01f);
+    FUN_003dff80(sprite, &rect, &color, 0.01f, right, bottom, right, 0.01f, 0.01f, bottom, 0.01f);
 
     CRect_Init(&rect, 240.0f, 136.0f, 480.0f, 0.0f);
-    MultiplayerFn_003dff80(sprite, &rect, &color, left, right, 0.01f, right, left, 0.01f, 0.01f, 0.01f);
+    FUN_003dff80(sprite, &rect, &color, left, right, 0.01f, right, left, 0.01f, 0.01f, 0.01f);
 
     CRect_Init(&rect, 0.0f, 272.0f, 240.0f, 136.0f);
-    MultiplayerFn_003dff80(sprite, &rect, &color, 0.01f, 0.01f, bottom, 0.0f, 0.01f, top, bottom, top);
+    FUN_003dff80(sprite, &rect, &color, 0.01f, 0.01f, bottom, 0.0f, 0.01f, top, bottom, top);
 
     CRect_Init(&rect, 240.0f, 272.0f, 480.0f, 136.0f);
-    MultiplayerFn_003dff80(sprite, &rect, &color, left, 0.0f, 0.01f, 0.01f, left, top, 0.01f, top);
+    FUN_003dff80(sprite, &rect, &color, left, 0.0f, 0.01f, 0.01f, left, top, 0.01f, top);
 
     a = 0.05f - a;
     b = 0.05f - b;
@@ -2383,16 +2343,16 @@ void DrawHudVignetteOverlay(CHud* hud) {
     top = 1.0f - a;
 
     CRect_Init(&rect, 0.0f, 136.0f, 240.0f, 0.0f);
-    MultiplayerFn_003dff80(sprite, &rect, &color, 0.01f, right, bottom, right, 0.01f, 0.01f, bottom, 0.01f);
+    FUN_003dff80(sprite, &rect, &color, 0.01f, right, bottom, right, 0.01f, 0.01f, bottom, 0.01f);
 
     CRect_Init(&rect, 240.0f, 136.0f, 480.0f, 0.0f);
-    MultiplayerFn_003dff80(sprite, &rect, &color, left, right, 0.01f, right, left, 0.01f, 0.01f, 0.01f);
+    FUN_003dff80(sprite, &rect, &color, left, right, 0.01f, right, left, 0.01f, 0.01f, 0.01f);
 
     CRect_Init(&rect, 0.0f, 272.0f, 240.0f, 136.0f);
-    MultiplayerFn_003dff80(sprite, &rect, &color, 0.01f, 0.01f, bottom, 0.0f, 0.01f, top, bottom, top);
+    FUN_003dff80(sprite, &rect, &color, 0.01f, 0.01f, bottom, 0.0f, 0.01f, top, bottom, top);
 
     CRect_Init(&rect, 240.0f, 272.0f, 480.0f, 136.0f);
-    MultiplayerFn_003dff80(sprite, &rect, &color, left, 0.0f, 0.01f, 0.01f, left, top, 0.01f, top);
+    FUN_003dff80(sprite, &rect, &color, left, 0.0f, 0.01f, 0.01f, left, top, 0.01f, top);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00323fe8);
@@ -2494,33 +2454,33 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324388);
 #ifdef NON_MATCHING
 void InitMultiplayerLists(s32 enabled, s32 flags) {
     if (flags == 0xFFFF && enabled != 0) {
-        gMultiplayer_006EDF2A = 0;
-        gMultiplayer_006EDF3C = 0;
-        gMultiplayer_006EDF3C = (u32*)StlPoolAlloc(0x18);
-        gMultiplayer_006EDF40 = 0;
-        gMultiplayer_006EDF44 = 0;
-        gMultiplayer_006EDF3C[0] = 0;
-        gMultiplayer_006EDF3C[1] = 0;
-        gMultiplayer_006EDF3C[2] = (u32)gMultiplayer_006EDF3C;
-        gMultiplayer_006EDF3C[3] = (u32)gMultiplayer_006EDF3C;
-        MultiplayerFn_0047ae48(gMultiplayer_006EDF48);
-        gMultiplayer_006EDF88 = 0;
-        gMultiplayer_006EDF88 = (u32*)StlPoolAlloc(0x18);
-        gMultiplayer_006EDF8C = 0;
-        gMultiplayer_006EDF90 = 0;
-        gMultiplayer_006EDF88[0] = 0;
-        gMultiplayer_006EDF88[1] = 0;
-        gMultiplayer_006EDF88[2] = (u32)gMultiplayer_006EDF88;
-        gMultiplayer_006EDF88[3] = (u32)gMultiplayer_006EDF88;
-        MultiplayerFn_003590a8(gMultiplayer_006EDF94);
-        MultiplayerFn_002283a8(gMultiplayer_006EDFBC);
+        D_006EDF2A = 0;
+        D_006EDF3C = 0;
+        D_006EDF3C = (u32*)StlPoolAlloc(0x18);
+        D_006EDF40 = 0;
+        D_006EDF44 = 0;
+        D_006EDF3C[0] = 0;
+        D_006EDF3C[1] = 0;
+        D_006EDF3C[2] = (u32)D_006EDF3C;
+        D_006EDF3C[3] = (u32)D_006EDF3C;
+        FUN_0047ae48(D_006EDF48);
+        D_006EDF88 = 0;
+        D_006EDF88 = (u32*)StlPoolAlloc(0x18);
+        D_006EDF8C = 0;
+        D_006EDF90 = 0;
+        D_006EDF88[0] = 0;
+        D_006EDF88[1] = 0;
+        D_006EDF88[2] = (u32)D_006EDF88;
+        D_006EDF88[3] = (u32)D_006EDF88;
+        FUN_003590a8(D_006EDF94);
+        FUN_002283a8(D_006EDFBC);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324840);
 #endif
 
-void MultiplayerFn_00324910(void) {
+void FUN_00324910(void) {
     InitMultiplayerLists(1, 0xFFFF);
 }
 
@@ -2528,12 +2488,12 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00324930);
 
 #ifdef NON_MATCHING
 void* RegisterVtableEntry(void* entry, const char* typeName, void* vtable, s32 size) {
-    u32 nameHash = MultiplayerFn_003a3038(typeName);
+    u32 nameHash = FUN_003a3038(typeName);
     VtableRegistryEntry* regEntry = (VtableRegistryEntry*)entry;
     regEntry->m_pVtableEnd = (u32)vtable;
     regEntry->m_nSize = (u32)size;
     regEntry->m_nHash = nameHash;
-    gMultiplayer_006EE048[gMultiplayer_00488660++] = (u32*)regEntry;
+    D_006EE048[D_00488660++] = (u32*)regEntry;
 
     regEntry->m_pVtableEnd = regEntry->m_pVtableEnd + regEntry->m_nSize - 4;
     u32 trimCount = 0;
@@ -2554,11 +2514,11 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324950);
 #ifdef NON_MATCHING
 void RegisterRelocatableChunk(u32 chunkPtr) __asm__("FUN_00324a18");
 void RegisterRelocatableChunk(u32 chunkPtr) {
-    gMultiplayer_006EE0C8[gMultiplayer_00488664++] = chunkPtr;
+    D_006EE0C8[D_00488664++] = chunkPtr;
 }
 #else
-void RegisterRelocatableChunk(u32 param_1) {
-    gMultiplayer_006EE0C8[gMultiplayer_00488664++] = param_1;
+void FUN_00324a18(u32 param_1) {
+    D_006EE0C8[D_00488664++] = param_1;
 }
 #endif
 
@@ -2574,10 +2534,10 @@ s32 RelocateAndInitResourceChunk(void* context, s32 headerAddr, s32 initAfterRel
     return headerAddr + 0x20;
 }
 #else
-s32 RelocateAndInitResourceChunk(void* param_1, s32 param_2, s32 param_3) {
-    RelocateResourceChunkDefault(param_1, param_2);
+s32 FUN_00324a50(void* param_1, s32 param_2, s32 param_3) {
+    FUN_00324aa0(param_1, param_2);
     if (param_3 != 0) {
-        FlushResourceChunkCache(param_1, (void*)param_2);
+        FUN_00324c00(param_1, (void*)param_2);
     }
     return param_2 + 0x20;
 }
@@ -2588,7 +2548,7 @@ void RelocateResourceChunkDefault(void* context, s32 headerAddr) {
     RelocateResourceChunk(context, headerAddr, headerAddr + 0x20);
 }
 #else
-void RelocateResourceChunkDefault(void* param_1, s32 param_2) {
+void FUN_00324aa0(void* param_1, s32 param_2) {
     RelocateResourceChunk(param_1, param_2, param_2 + 0x20);
 }
 #endif
@@ -2612,7 +2572,7 @@ void RelocateResourceChunk(void* context, s32 headerAddr, s32 baseAddr) {
     u32* vtableRelocsEnd = vtableRelocs + header->m_nVtableRelocCount;
     for (; vtableRelocs != vtableRelocsEnd; vtableRelocs++) {
         s32* target = (s32*)*vtableRelocs;
-        VtableRegistryEntry** regPtr = (VtableRegistryEntry**)gMultiplayer_006EE048;
+        VtableRegistryEntry** regPtr = (VtableRegistryEntry**)D_006EE048;
         while ((s32)(*regPtr)->m_nHash != *target) {
             regPtr++;
         }
@@ -2623,7 +2583,7 @@ void RelocateResourceChunk(void* context, s32 headerAddr, s32 baseAddr) {
     u32* funcRelocsEnd = funcRelocs + header->m_nFuncRelocCount;
     for (; funcRelocs != funcRelocsEnd; funcRelocs++) {
         s32* target = (s32*)*funcRelocs;
-        *target = gMultiplayer_006EE0C8[*target];
+        *target = D_006EE0C8[*target];
     }
 }
 #else
@@ -2634,60 +2594,60 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324ac0);
 void FlushResourceChunkCache(void* context, const RelocChunkHeader* header) {
     (void)context;
     void* cacheCtx = GetMainHeap();
-    MultiplayerFn_002bca70(cacheCtx, (void*)header, header->m_nSize, 0);
+    FUN_002bca70(cacheCtx, (void*)header, header->m_nSize, 0);
 }
 #else
-void FlushResourceChunkCache(void* param_1, void* param_2) {
+void FUN_00324c00(void* param_1, void* param_2) {
     void* uVar1 = GetMainHeap();
-    MultiplayerFn_002bca70(uVar1, param_2, *(u32*)((u8*)param_2 + 0xC), 0);
+    FUN_002bca70(uVar1, param_2, *(u32*)((u8*)param_2 + 0xC), 0);
 }
 #endif
 
 #ifdef NON_MATCHING
 void ResetMultiplayerState(s32 enabled, s32 flags) {
     if (flags == 0xFFFF && enabled != 0) {
-        gMultiplayer_006EE040 = 0;
+        D_006EE040 = 0;
     }
 }
 #else
-void ResetMultiplayerState(s32 param_1, s32 param_2) {
+void FUN_00324c38(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
-        gMultiplayer_006EE040 = 0;
+        D_006EE040 = 0;
     }
 }
 #endif
 
-void MultiplayerFn_00324c58(void) {
+void FUN_00324c58(void) {
 #ifdef NON_MATCHING
     ResetMultiplayerState(1, 0xFFFF);
 #else
-    ResetMultiplayerState(1, 0xFFFF);
+    FUN_00324c38(1, 0xFFFF);
 #endif
 }
 
 #ifdef NON_MATCHING
 void InitMultiplayerModelInfo(s32 enabled, s32 flags) {
     if (flags == 0xFFFF && enabled != 0) {
-        CXtraCompsModelInfo* modelInfo = (CXtraCompsModelInfo*)gMultiplayer_006EE1C8;
-        MultiplayerFn_001ce8e0(modelInfo, 2);
+        CXtraCompsModelInfo* modelInfo = (CXtraCompsModelInfo*)D_006EE1C8;
+        FUN_001ce8e0(modelInfo, 2);
         modelInfo->field_2C = -1;
-        modelInfo->m_vtable = &gMultiplayer_00490CA8;
-        RegisterVtableEntry(gMultiplayer_006EE208, gMultiplayer_004B7690, modelInfo, 0x28);
+        modelInfo->m_vtable = &D_00490CA8;
+        RegisterVtableEntry(D_006EE208, D_004B7690, modelInfo, 0x28);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324c78);
 #endif
 
-void MultiplayerFn_00324ce8(void) {
+void FUN_00324ce8(void) {
     InitMultiplayerModelInfo(1, 0xFFFF);
 }
 
 #ifdef NON_MATCHING
 CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
-    MultiplayerFn_001ed840(ped, 6);
+    FUN_001ed840(ped, 6);
     ped->m_nUnk928 = copType;
-    ped->m_vtable = &gMultiplayer_00490CE0;
+    ped->m_vtable = &D_00490CE0;
 
     s32 secondaryWeapon;
     s32 defaultWeapon;
@@ -2696,22 +2656,22 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             defaultWeapon = 8;
             goto init_default_ped;
         case 1:
-            MultiplayerFn_001eeca0(ped, 10);
-            MultiplayerFn_001ffe68(ped, 0x1B, 1000);
+            FUN_001eeca0(ped, 10);
+            FUN_001ffe68(ped, 0x1B, 1000);
             secondaryWeapon = 0x1B;
             goto init_secondary_weapon;
         case 2:
         case 3:
-            MultiplayerFn_001eeca0(ped, 9);
-            MultiplayerFn_001ffe68(ped, 0x19, 1000);
+            FUN_001eeca0(ped, 9);
+            FUN_001ffe68(ped, 0x19, 1000);
             CPed_SetCurrentWeapon(ped, 0x19);
             ped->m_nWeaponSkill = 800;
             ped->m_fArmour = 50.0f;
             ped->m_nWeaponAccuracy = 0x55;
             break;
         case 4:
-            MultiplayerFn_001eeca0(ped, 0x0B);
-            MultiplayerFn_001ffe68(ped, 0x1B, 1000);
+            FUN_001eeca0(ped, 0x0B);
+            FUN_001ffe68(ped, 0x1B, 1000);
             CPed_SetCurrentWeapon(ped, 0x1B);
             ped->m_nWeaponSkill = 800;
             ped->m_fArmour = 100.0f;
@@ -2719,11 +2679,11 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
             break;
         case 5:
             if (modifier < 0 || modifier > 3) {
-                MultiplayerFn_001eeca0(ped, 0x76);
+                FUN_001eeca0(ped, 0x76);
             } else {
-                MultiplayerFn_001eeca0(ped, 0x75);
+                FUN_001eeca0(ped, 0x75);
             }
-            MultiplayerFn_001ffe68(ped, 0x19, 1000);
+            FUN_001ffe68(ped, 0x19, 1000);
             secondaryWeapon = 0x19;
         init_secondary_weapon:
             CPed_SetCurrentWeapon(ped, secondaryWeapon);
@@ -2734,9 +2694,9 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
         case 6:
             defaultWeapon = 0x77;
         init_default_ped:
-            MultiplayerFn_001eeca0(ped, defaultWeapon);
+            FUN_001eeca0(ped, defaultWeapon);
             CPed_GiveWeapon(ped, 4, 1000, 1);
-            MultiplayerFn_001ffe68(ped, 0x13, 1000);
+            FUN_001ffe68(ped, 0x13, 1000);
             ped->m_nWeaponSkill = 2000;
             ped->m_nWeaponAccuracy = 0x4B;
             ped->m_nActiveWeaponSlot = 0;
@@ -2764,8 +2724,8 @@ CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) {
     ped->m_nUnk948 = 0xFF;
 
     void* mem = AllocMemory(0x240);
-    ped->m_nUnk940 = MultiplayerFn_0039cf10(mem);
-    MultiplayerFn_001fa3d8(ped, 0);
+    ped->m_nUnk940 = FUN_0039cf10(mem);
+    FUN_001fa3d8(ped, 0);
     return ped;
 }
 #else
@@ -2776,29 +2736,29 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324d08);
 // Logic-verified against SLUS_215.90 (CCopPed::~CCopPed)
 void CCopPed_Destroy(CPed* ped, u32 flags) __asm__("FUN_00324f50");
 void CCopPed_Destroy(CPed* ped, u32 flags) {
-    ped->m_vtable = &gMultiplayer_00490CE0;
+    ped->m_vtable = &D_00490CE0;
     CCopPed_ClearPursuit(ped);
-    MultiplayerFn_0039d2c8(ped->m_nUnk940);
+    FUN_0039d2c8(ped->m_nUnk940);
     if (ped->m_nUnk940 != 0) {
-        MultiplayerFn_0039cf48(ped->m_nUnk940, 3);
+        FUN_0039cf48(ped->m_nUnk940, 3);
     }
-    MultiplayerFn_001ee918(ped, 0);
+    FUN_001ee918(ped, 0);
     if ((flags & 1) != 0) {
-        MultiplayerFn_001eec70(ped);
+        FUN_001eec70(ped);
     }
 }
 #else
-void CCopPed_Destroy(void* param_1, u32 param_2) {
+void FUN_00324f50(void* param_1, u32 param_2) {
     s32 iVar1 = (s32)param_1;
-    *(void**)(iVar1 + 0x5C) = &gMultiplayer_00490CE0;
-    MultiplayerFn_003271e8(param_1);
-    MultiplayerFn_0039d2c8(*(s32*)(iVar1 + 0x940));
+    *(void**)(iVar1 + 0x5C) = &D_00490CE0;
+    FUN_003271e8(param_1);
+    FUN_0039d2c8(*(s32*)(iVar1 + 0x940));
     if (*(s32*)(iVar1 + 0x940) != 0) {
-        MultiplayerFn_0039cf48(*(s32*)(iVar1 + 0x940), 3);
+        FUN_0039cf48(*(s32*)(iVar1 + 0x940), 3);
     }
-    MultiplayerFn_001ee918(param_1, 0);
+    FUN_001ee918(param_1, 0);
     if ((param_2 & 1) != 0) {
-        MultiplayerFn_001eec70(param_1);
+        FUN_001eec70(param_1);
     }
 }
 #endif
@@ -2838,7 +2798,7 @@ void CCopPed_ProcessControl(CPed* ped) {
     if (ped->m_nCopType == COP_HELI_SWAT) {
         CCopPed_ProcessHeliSwat(ped);
     }
-    MultiplayerFn_001f4bf0(ped);
+    FUN_001f4bf0(ped);
 
     if (ped->m_bThrowsSpikeTrap != 0) {
         if (CGame_currArea == AREA_MALL) {
@@ -2860,7 +2820,7 @@ void CCopPed_ProcessControl(CPed* ped) {
 
     s32 pedState = ped->m_nPedState;
     if (pedState == PED_DEAD) {
-        MultiplayerFn_003271e8(ped);
+        FUN_003271e8(ped);
         ped->m_objective = OBJECTIVE_NONE;
         return;
     }
@@ -2872,10 +2832,10 @@ void CCopPed_ProcessControl(CPed* ped) {
         return;
     }
 
-    MultiplayerFn_002ce018(ped->GetWeapon(), ped->m_audioEntityId, 0);
+    FUN_002ce018(ped->GetWeapon(), ped->m_audioEntityId, 0);
     if (CVectorSqrt(ped->m_fTargetMoveSpeedX * ped->m_fTargetMoveSpeedX +
                     ped->m_fTargetMoveSpeedY * ped->m_fTargetMoveSpeedY) > 0.0f) {
-        MultiplayerFn_00206ce8(ped);
+        FUN_00206ce8(ped);
     }
 
     CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);
@@ -2893,14 +2853,14 @@ void CCopPed_ProcessControl(CPed* ped) {
     CPed* playerPed = players[PlayerInFocus].m_pPed;
     if (playerPed->m_nPedState == PED_ARRESTED || playerPed->DyingOrDead()) {
         if (ped->m_fDistanceToTarget < 5.0f) {
-            CCopPed_SetArrestPlayer(ped, playerPed);
+            FUN_00327478(ped, playerPed);
             return;
         }
         if (IsPedInControl(ped) != 0) {
             CPedHostInfo* hostInfo = ped->GetPedHostInfo();
             s32 animGroupId = hostInfo->GetAnimGroupId();
             CPedAnimGroupInfo* animGroupTable =
-                *reinterpret_cast<CPedAnimGroupInfo**>(gMultiplayer_00481960 + 8);
+                *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
             if (((animGroupTable[animGroupId].m_nFlags >> 34) & 1) == 0) {
                 ped->GetPedHostInfo()->SetPartner(ped, NULL, 1);
                 CPed_ResetPedState(ped);
@@ -2949,13 +2909,13 @@ void CCopPed_ProcessControl(CPed* ped) {
         s32 copType = ped->m_nCopType;
         if (copType >= COP_STREET &&
             (copType < COP_HELI_SWAT || (copType >= COP_ARMY && copType < 7))) {
-            CCopPed_CopAI(ped);
+            FUN_00325cd8(ped);
         }
     } else if (IsPedInVehicle(ped) != 0 &&
                ped->m_pMyVehicle != NULL &&
                reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver) == ped &&
                ped->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE &&
-               MultiplayerFn_00212dd0(ped) != 0 &&
+               FUN_00212dd0(ped) != 0 &&
                ped->m_pMyVehicle->m_nVehicleCreatedBy != MISSION_VEHICLE) {
         CCarCtrl_JoinCarWithRoadSystem(ped->m_pMyVehicle);
         ped->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
@@ -2964,7 +2924,7 @@ void CCopPed_ProcessControl(CPed* ped) {
     }
 
     if (IsPedInControl(ped) != 0 || ped->m_nPedState == PED_DRIVING) {
-        MultiplayerFn_00326e18(reinterpret_cast<s32>(ped));
+        FUN_00326e18(reinterpret_cast<s32>(ped));
     }
 
     s32 state = ped->m_nPedState;
@@ -2972,9 +2932,9 @@ void CCopPed_ProcessControl(CPed* ped) {
         if (CPed_GetSeekTarget(ped) == NULL) {
             CPed_RestorePreviousState(ped);
         } else {
-            MultiplayerFn_00218af8(ped);
+            FUN_00218af8(ped);
             SetPedMoveSpeedRatio(1.0f, ped);
-            if (MultiplayerFn_00204c40(ped) != 0) {
+            if (FUN_00204c40(ped) != 0) {
                 if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT &&
                     ped->m_fDistanceToTarget < 2.5f &&
                     FindPlayerPed() != 0 &&
@@ -2982,7 +2942,7 @@ void CCopPed_ProcessControl(CPed* ped) {
                      (ped->m_fDistanceToTarget < 1.3f &&
                       (reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_ENTER_CAR ||
                        reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_CARJACK)))) {
-                    CCopPed_SetArrestPlayer(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
+                    FUN_00327478(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
                 } else {
                     CPed_RestorePreviousState(ped);
                 }
@@ -2999,12 +2959,12 @@ void CCopPed_ProcessControl(CPed* ped) {
                 reinterpret_cast<CPed*>(FindPlayerPed())->m_pMyVehicle->m_nUnk232 == 0) {
                 SetPedMoveSpeedRatio(1.3f, ped);
             }
-            if (!ped->bDuckAndCover && MultiplayerFn_00204c40(ped) != 0) {
+            if (!ped->bDuckAndCover && FUN_00204c40(ped) != 0) {
                 if (FindPlayerVehicle() == 0 &&
                     FindPlayerPed() != 0 &&
                     (reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_ENTER_CAR ||
                      reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_CARJACK)) {
-                    CCopPed_SetArrestPlayer(ped, players[PlayerInFocus].m_pPed);
+                    FUN_00327478(ped, players[PlayerInFocus].m_pPed);
                 } else {
                     CVectorPad seekPos1;
                     CVectorPad seekPos2;
@@ -3018,10 +2978,10 @@ void CCopPed_ProcessControl(CPed* ped) {
                     }
                     if (nearZ) {
                         if (FindPlayerVehicle() != 0) {
-                            if (MultiplayerFn_003e99d0(reinterpret_cast<CVehicle*>(FindPlayerVehicle())) != 0 &&
+                            if (FUN_003e99d0(reinterpret_cast<CVehicle*>(FindPlayerVehicle())) != 0 &&
                                 reinterpret_cast<CVehicle*>(FindPlayerVehicle())->m_nUnk232 == 0 &&
                                 reinterpret_cast<CVehicle*>(FindPlayerVehicle())->m_nUnk354 != 3) {
-                                MultiplayerFn_00300368(ped, reinterpret_cast<CVehicle*>(FindPlayerVehicle()));
+                                FUN_00300368(ped, reinterpret_cast<CVehicle*>(FindPlayerVehicle()));
                             }
                         }
                     } else {
@@ -3036,7 +2996,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             (reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_ENTER_CAR ||
              reinterpret_cast<CPed*>(FindPlayerPed())->m_nPedState == PED_CARJACK)) {
             if (ped->m_fDistanceToTarget < 1.3f) {
-                CCopPed_SetArrestPlayer(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
+                FUN_00327478(ped, reinterpret_cast<CPed*>(FindPlayerPed()));
             }
         }
     }
@@ -3057,7 +3017,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             lookPos.y = ped->m_matrix.pos.y;
             lookPos.z = ped->m_matrix.pos.z + 0.7f;
             u8 foundCol[64];
-            u8* camPos = MultiplayerFn_00377460(&TheCamera);
+            u8* camPos = FUN_00377460(&TheCamera);
             CWorld_ProcessLineOfSight(camPos, &lookPos, foundCol, &foundBuilding, 1, 0, 0, 0);
             if (foundBuilding != 0) {
                 dontShoot = true;
@@ -3068,7 +3028,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             ped->bStopAndShoot = true;
             ped->bKindaStayInSamePlace = true;
             ped->bIsPointingGunAt = true;
-            MultiplayerFn_001d0970(ped, ped->m_pedInObjective);
+            FUN_001d0970(ped, ped->m_pedInObjective);
         }
     }
 
@@ -3096,10 +3056,10 @@ void CCopPed_ProcessControl(CPed* ped) {
         } else {
             ped->m_nStuckCounter = 0;
             ped->m_bStopAndShootDisabledZone = 1;
-            MultiplayerFn_003271e8(ped);
-            MultiplayerFn_003bb4e0(ped, OBJECTIVE_NONE);
+            FUN_003271e8(ped);
+            FUN_003bb4e0(ped, OBJECTIVE_NONE);
             if (IsPedInVehicle(ped) == 0) {
-                s64 rnd = MultiplayerFn_00443bc8(GetRandomNumber(), 8);
+                s64 rnd = FUN_00443bc8(GetRandomNumber(), 8);
                 CPed_SetWanderPath(ped, static_cast<s8>((rnd << 1) >> 32));
             } else {
                 if (reinterpret_cast<CPed*>(ped->m_pMyVehicle->m_pDriver) == ped) {
@@ -3163,7 +3123,7 @@ void CCopPed_CopAI(CPed* ped) {
     } else {
 
     bool checkZoneClear = false;
-    if (MultiplayerFn_0040d420() == 0) {
+    if (FUN_0040d420() == 0) {
         checkZoneClear = true;
     } else if (ped->m_bIsInPursuit == 0) {
         checkZoneClear = true;
@@ -3178,29 +3138,29 @@ void CCopPed_CopAI(CPed* ped) {
         ped->bCrouchWhenShooting = false;
         CPed_ResetPedState(ped);
         CPed_ClearObjective(ped);
-        MultiplayerFn_003271e8(ped);
+        FUN_003271e8(ped);
         ped->m_prevObjective = OBJECTIVE_NONE;
         CPed_SetLastPedState(ped, 0);
-        MultiplayerFn_00203a98(ped, 0);
+        FUN_00203a98(ped, 0);
         if (ped->m_fDistanceToTarget > 15.0f) {
             ped->m_bStopAndShootDisabledZone = 1;
         }
     }
 
-    if (checkZoneClear && ped->m_bZoneDisabled != 0 && MultiplayerFn_0040d420() == 0) {
+    if (checkZoneClear && ped->m_bZoneDisabled != 0 && FUN_0040d420() == 0) {
         ped->m_bZoneDisabled = 0;
         ped->m_bIsDisabledCop = 0;
         ped->m_bStopAndShootDisabledZone = 0;
         ped->bKindaStayInSamePlace = false;
         ped->bCrouchWhenShooting = false;
         ped->bDuckAndCover = false;
-        MultiplayerFn_003271e8(ped);
+        FUN_003271e8(ped);
     }
 
     if (wantedLevel < 1) {
         if (ped->m_bIsDisabledCop != 0 && ped->m_bZoneDisabled == 0) {
             if (ped->m_bIsInPursuit != 0 && ped->m_nPedState != PED_AIM_GUN) {
-                MultiplayerFn_003271e8(ped);
+                FUN_003271e8(ped);
             }
             bool wasDucking = ped->bIsDucking;
             ped->m_bIsDisabledCop = 0;
@@ -3221,7 +3181,7 @@ void CCopPed_CopAI(CPed* ped) {
             return;
         }
         if (ped->m_bIsInPursuit != 0) {
-            MultiplayerFn_003271e8(ped);
+            FUN_003271e8(ped);
         }
         if (IsPedInControl(ped) == 0) {
             return;
@@ -3274,9 +3234,9 @@ void CCopPed_CopAI(CPed* ped) {
                 if ((CPedType_ms_apPedType[PEDTYPE_COP][2] & CPedType_ms_apPedType[nearPed->m_nPedType][0]) == 0) {
                     bool anotherCopChasesHim = false;
                     if (nearPed->m_nPedState == PED_FLEE_ENTITY &&
-                        MultiplayerFn_00218a48(nearPed) != NULL) {
-                        CPed* fleeFrom = MultiplayerFn_00218a48(nearPed);
-                        if (fleeFrom->IsPed() && MultiplayerFn_00218a48(nearPed)->m_nPedType == PEDTYPE_COP) {
+                        FUN_00218a48(nearPed) != NULL) {
+                        CPed* fleeFrom = FUN_00218a48(nearPed);
+                        if (fleeFrom->IsPed() && FUN_00218a48(nearPed)->m_nPedType == PEDTYPE_COP) {
                             anotherCopChasesHim = true;
                         }
                     }
@@ -3319,11 +3279,11 @@ void CCopPed_CopAI(CPed* ped) {
     }
 
     if (ped->m_bIsDisabledCop != 0) {
-        CCopPed_SelectWeapon(ped);
+        FUN_00328200(ped);
         CWeaponInfo* weaponInfo = GetWeaponInfoForType(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
         f32 weaponRange = weaponInfo->m_fRange;
         CPed_SetLookFlag(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
-        MultiplayerFn_00203e30(ped);
+        FUN_00203e30(ped);
         if (ped->bIsDucking) {
             if (!ped->bCrouchWhenShooting ||
                 WeaponInfoHasFlag(weaponInfo, WEAPONFLAG_CROUCH_FIRE) == 0) {
@@ -3345,12 +3305,12 @@ void CCopPed_CopAI(CPed* ped) {
                                        &foundEnt, 0, 1, 0, 0);
                 if (hit == 0 || (foundEnt != 0 && foundEnt == reinterpret_cast<s32>(targetEntity))) {
                     ped->SetWeaponLockOnTarget(targetEntity);
-                    MultiplayerFn_001d0970(ped, static_cast<CPed*>(targetEntity));
-                    s64 rnd = MultiplayerFn_00443bc8(GetRandomNumber(), 500);
-                    MultiplayerFn_00203ba0(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
+                    FUN_001d0970(ped, static_cast<CPed*>(targetEntity));
+                    s64 rnd = FUN_00443bc8(GetRandomNumber(), 500);
+                    FUN_00203ba0(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
                 }
-                s64 rnd = MultiplayerFn_00443bc8(GetRandomNumber(), 100);
-                MultiplayerFn_00203a98(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
+                s64 rnd = FUN_00443bc8(GetRandomNumber(), 100);
+                FUN_00203a98(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
             }
             SetMoveState(ped, PEDMOVE_STILL);
             return;
@@ -3376,7 +3336,7 @@ void CCopPed_CopAI(CPed* ped) {
             ped->m_bIsDisabledCop = 0;
             ped->bKindaStayInSamePlace = false;
             ped->bDuckAndCover = false;
-            MultiplayerFn_00326fd8(ped, 0);
+            FUN_00326fd8(ped, 0);
             SetPedObjective(ped, OBJECTIVE_KILL_CHAR_ANY_MEANS, FindPlayerPed());
             return;
         }
@@ -3418,7 +3378,7 @@ void CCopPed_CopAI(CPed* ped) {
         ped->bNotAllowedToDuck = false;
         ped->bCrouchWhenShooting = false;
         ped->bDuckAndCover = false;
-        MultiplayerFn_00326fd8(ped, 0);
+        FUN_00326fd8(ped, 0);
         return;
     }
 
@@ -3456,12 +3416,12 @@ void CCopPed_CopAI(CPed* ped) {
                 if (dirX * vx + dirY * vy > 0.8f) {
                     CPed_SetLookFlag(ped, static_cast<CPed*>(targetEntity), 1, 0, 0);
                     SetMoveState(ped, PEDMOVE_STILL);
-                    if (MultiplayerFn_00203e30(ped) != 0) {
-                        MultiplayerFn_001d0970(ped, reinterpret_cast<CPed*>(FindPlayerVehicle()));
-                        s64 rnd = MultiplayerFn_00443bc8(GetRandomNumber(), 500);
-                        MultiplayerFn_00203ba0(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
-                        rnd = MultiplayerFn_00443bc8(GetRandomNumber(), 100);
-                        MultiplayerFn_00203a98(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
+                    if (FUN_00203e30(ped) != 0) {
+                        FUN_001d0970(ped, reinterpret_cast<CPed*>(FindPlayerVehicle()));
+                        s64 rnd = FUN_00443bc8(GetRandomNumber(), 500);
+                        FUN_00203ba0(ped, static_cast<s32>((rnd << 1) >> 32) + 500);
+                        rnd = FUN_00443bc8(GetRandomNumber(), 100);
+                        FUN_00203a98(ped, static_cast<s32>((rnd << 1) >> 32) + 200);
                     }
                 } else if (ped->m_nPedState == PED_ATTACK) {
                     CPed_RestorePreviousState(ped);
@@ -3489,23 +3449,23 @@ void CCopPed_CopAI(CPed* ped) {
         if (isPursuing) {
             if (farthestCop != NULL && currentCops > maxCops) {
                 if (farthestCop == ped && pedDist > 10.0f) {
-                    MultiplayerFn_003271e8(farthestCop);
+                    FUN_003271e8(farthestCop);
                 } else if (farthestDist > 10.0f) {
-                    MultiplayerFn_003271e8(farthestCop);
+                    FUN_003271e8(farthestCop);
                 }
             }
         } else {
             if (currentCops < maxCops) {
-                MultiplayerFn_00326fd8(ped, 1);
+                FUN_00326fd8(ped, 1);
             } else if (pedDist <= 10.0f || (farthestCop != NULL && pedDist < farthestDist)) {
                 if (farthestCop != NULL && farthestDist > 10.0f) {
-                    MultiplayerFn_003271e8(farthestCop);
+                    FUN_003271e8(farthestCop);
                 }
-                MultiplayerFn_00326fd8(ped, 1);
+                FUN_00326fd8(ped, 1);
             }
         }
     } else {
-        MultiplayerFn_00326fd8(ped, 0);
+        FUN_00326fd8(ped, 0);
     }
 
     if (ped->m_bIsInPursuit == 0) {
@@ -3545,7 +3505,7 @@ void CCopPed_CopAI(CPed* ped) {
         return;
     }
     }
-    MultiplayerFn_003271e8(ped);
+    FUN_003271e8(ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00325cd8);
@@ -3553,7 +3513,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00325cd8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CCopPed::ScanForCrimes)
-void MultiplayerFn_00326e18(s32) __asm__("FUN_00326e18");
+void FUN_00326e18(s32);
 void CCopPed_ScanForCrimes(CPed* ped) __asm__("FUN_00326e18");
 void CCopPed_ScanForCrimes(CPed* ped) {
     CPlayerInfo* player = &reinterpret_cast<CPlayerInfo*>(gPlayers)[PlayerInFocus];
@@ -3590,7 +3550,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00326e18);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CCopPed::SetPursuit)
-void MultiplayerFn_00326fd8(void*, s32) __asm__("FUN_00326fd8");
+void FUN_00326fd8(void*, s32);
 void CCopPed_SetPursuit(CPed* ped, s32 force) __asm__("FUN_00326fd8");
 void CCopPed_SetPursuit(CPed* ped, s32 force) {
     CPlayerInfo* player = &reinterpret_cast<CPlayerInfo*>(gPlayers)[PlayerInFocus];
@@ -3612,7 +3572,7 @@ void CCopPed_SetPursuit(CPed* ped, s32 force) {
     CPedHostInfo* info = ped->GetPedHostInfo();
     s32 infoIdx = info->GetAnimGroupId();
     CPedAnimGroupInfo* animGroupTable =
-        *reinterpret_cast<CPedAnimGroupInfo**>(gMultiplayer_00481960 + 8);
+        *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
     if (((animGroupTable[infoIdx].m_nFlags >> 34) & 1) != 0) {
         return;
     }
@@ -3650,7 +3610,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00326fd8);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CCopPed::ClearPursuit)
-void MultiplayerFn_003271e8(void*) __asm__("FUN_003271e8");
+void FUN_003271e8(void*);
 void CCopPed_ClearPursuit(CPed* ped) __asm__("FUN_003271e8");
 void CCopPed_ClearPursuit(CPed* ped) {
     CPlayerInfo* player = &reinterpret_cast<CPlayerInfo*>(gPlayers)[PlayerInFocus];
@@ -3715,7 +3675,7 @@ void CCopPed_ClearPursuit(CPed* ped) {
             f32 dz = veh->m_matrix.pos.z - ped->m_matrix.pos.z;
             if (dx * dx + dy * dy + dz * dz < 25.0f) {
                 CPed_SetLastPedState(ped, 1);
-                MultiplayerFn_00204038(2.5f, ped, veh);
+                FUN_00204038(2.5f, ped, veh);
                 return;
             }
         }
@@ -3747,7 +3707,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     CPedHostInfo* hostInfo = ped->GetPedHostInfo();
     s32 animGroupId = hostInfo->GetAnimGroupId();
     CPedAnimGroupInfo* animGroupTable =
-        *reinterpret_cast<CPedAnimGroupInfo**>(gMultiplayer_00481960 + 8);
+        *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
     if (((animGroupTable[animGroupId].m_nFlags >> 34) & 1) != 0) {
         return;
     }
@@ -3765,7 +3725,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
         target->m_nPedFlags0 |= 0x4000000000000000ULL;
     } else if (state == 0x11) {
         CPed_SetLastPedState(target, 1);
-        MarkAnimNodeDirtyFlags(target->m_nUnkCEC + 4);
+        FUN_0032c298(target->m_nUnkCEC + 4);
         SetPedState(target, 0x41);
     } else if (state != 0x39 && state != 0x3A && state != 0x41) {
         if (state == 0x37) {
@@ -3800,7 +3760,7 @@ void CCopPed_SetArrestPlayer(CPed* ped, CPed* target) {
     hostInfo2->SetPartner(ped, NULL, 1);
 
     SetPedState(ped, 0x36);
-    MultiplayerFn_003bb4e0(ped, 0);
+    FUN_003bb4e0(ped, 0);
     ped->m_prevObjective = 0;
     ped->m_nPedFlags0 &= ~8ULL;
     CPed_SetTaskTargetEntity(ped, target);
@@ -3837,18 +3797,18 @@ void CCopPed_ArrestPlayer(CPed* ped) {
 
     CPed* target = CPed_GetSeekTarget(ped);
     if (target == NULL) {
-        MultiplayerFn_003271e8(ped);
+        FUN_003271e8(ped);
         return;
     }
 
-    if (MultiplayerFn_001fdae0(target) != 0) {
+    if (FUN_001fdae0(target) != 0) {
         SetPedState(target, 0x41);
     }
 
     if (IsPedInVehicle(target) != 0 &&
         ped->m_pMyVehicle != NULL &&
         target->m_pMyVehicle == ped->m_pMyVehicle) {
-        MultiplayerFn_002fe7e0(ped, 2);
+        FUN_002fe7e0(ped, 2);
     }
 
     s32 targetState = target->m_nPedState;
@@ -3857,7 +3817,7 @@ void CCopPed_ArrestPlayer(CPed* ped) {
         targetState != 0x3A &&
         targetState != 0x3D &&
         targetState != 0x3B) {
-        MultiplayerFn_003271e8(ped);
+        FUN_003271e8(ped);
         return;
     }
 
@@ -3908,7 +3868,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) __asm__("FUN_003279c8");
 void CCopPed_ProcessHeliSwat(CPed* ped) {
     CVectorPad groundPos = ped->m_matrix.pos;
     SetPedState(ped, 0x29);
-    MultiplayerFn_00406ef8(&groundPos, 0);
+    FUN_00406ef8(&groundPos, 0);
 
     if (ped->m_matrix.pos.z - 2.0f < groundPos.z || ped->m_nUnk930 == 0) {
         ped->m_nFlags = (ped->m_nFlags & ~0x200ULL) | 0x200ULL;
@@ -3920,7 +3880,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) {
         SetFrictionMoveSpeed(ped, &zero);
         SetPedState(ped, 1);
         ped->m_nUnk928 = 2;
-        MultiplayerFn_00202c68(ped);
+        FUN_00202c68(ped);
         ped->m_nPedFlags |= 1ULL;
         return;
     }
@@ -3977,7 +3937,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) {
     ped->m_matrix.up.z = ax * nry - ay * nrx;
 
     CVectorPad pathPos;
-    s32 pathOk = MultiplayerFn_00225ed0(ped->m_fUnk924, ped->m_nUnk934, &pathPos);
+    s32 pathOk = FUN_00225ed0(ped->m_fUnk924, ped->m_nUnk934, &pathPos);
     if (pathOk != 0 && 0.0f < ped->m_fHealth) {
         ped->SetPosn(pathPos.x, pathPos.y, pathPos.z);
     } else {
@@ -3990,7 +3950,7 @@ void CCopPed_ProcessHeliSwat(CPed* ped) {
         SetFrictionMoveSpeed(ped, &zero);
         SetPedState(ped, 1);
         ped->m_nUnk928 = 2;
-        MultiplayerFn_00202c68(ped);
+        FUN_00202c68(ped);
         ped->m_nPedFlags |= 1ULL;
     }
     CPed_Say(ped, 0x6f);
@@ -4004,23 +3964,23 @@ void CCopPed_ProcessStinger(CPed* ped) __asm__("FUN_00327d98");
 void CCopPed_ProcessStinger(CPed* ped) {
     CStinger* stinger = ped->m_pStinger;
     if (stinger->m_bIsDeployed != 0) {
-        MultiplayerFn_0039d340((s32)stinger);
+        FUN_0039d340((s32)stinger);
         return;
     }
 
     CVehicle* playerVehicle = (CVehicle*)FindPlayerVehicle();
     if (playerVehicle == NULL) {
-        MultiplayerFn_003271e8(ped);
+        FUN_003271e8(ped);
         return;
     }
     if (playerVehicle->m_nUnk354 != 0 && playerVehicle->m_nUnk354 != 6) {
-        MultiplayerFn_003271e8(ped);
+        FUN_003271e8(ped);
         return;
     }
 
     stinger = ped->m_pStinger;
     if (stinger->m_bIsDeployed != 0) {
-        MultiplayerFn_0039d340((s32)stinger);
+        FUN_0039d340((s32)stinger);
         return;
     }
 
@@ -4070,7 +4030,7 @@ void CCopPed_ProcessStinger(CPed* ped) {
     if (CPed_HasNextPathNode(ped) == 0) {
         return;
     }
-    MultiplayerFn_00218788(ped, &searchPos);
+    FUN_00218788(ped, &searchPos);
 
     CVectorPad toTarget;
     toTarget.x = ped->m_matrix.pos.x - searchPos.x;
@@ -4082,7 +4042,7 @@ void CCopPed_ProcessStinger(CPed* ped) {
     }
 
     CVectorPad pathPos;
-    MultiplayerFn_0026b200(&pathPos, gThePaths, node);
+    FUN_0026b200(&pathPos, gThePaths, node);
 
     f32 pathDx = ped->m_matrix.pos.x - pathPos.x;
     f32 pathDy = ped->m_matrix.pos.y - pathPos.y;
@@ -4110,7 +4070,7 @@ void CCopPed_ProcessStinger(CPed* ped) {
     ped->SetHeading(angle);
     ped->m_fRotationDest = angle;
     ped->m_fRotationCur = angle;
-    MultiplayerFn_0039df08((s32)ped->m_pStinger, ped);
+    FUN_0039df08((s32)ped->m_pStinger, ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327d98);
@@ -4142,7 +4102,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328200);
 #ifdef NON_MATCHING
 void* LuaCheckSoundObject(void* luaState, s32 argIndex) __asm__("FUN_00328278");
 void* LuaCheckSoundObject(void* luaState, s32 argIndex) {
-    luaL_checkudata(luaState, argIndex, gMultiplayer_004B77A0);
+    luaL_checkudata(luaState, argIndex, D_004B77A0);
     return NULL;
 }
 #else
@@ -4160,14 +4120,14 @@ void LuaPushSoundObject(void* luaState, const LuaSoundObject* obj) __asm__("FUN_
 void LuaPushSoundObject(void* luaState, const LuaSoundObject* obj) {
     u32* userdata = static_cast<u32*>(lua_newuserdata(luaState, 4));
     *userdata = obj->m_nId;
-    luaL_getmetatable(luaState, gMultiplayer_004B77A0);
+    luaL_getmetatable(luaState, D_004B77A0);
     lua_setmetatable(luaState, -2);
 }
 #else
-void LuaPushSoundObject(void* param_1, void* param_2) {
+void FUN_003282a8(void* param_1, void* param_2) {
     u32* puVar1 = (u32*)lua_newuserdata(param_1, 4);
     *puVar1 = *(u16*)((u8*)param_2 + 8);
-    luaL_getmetatable(param_1, gMultiplayer_004B77A0);
+    luaL_getmetatable(param_1, D_004B77A0);
     lua_setmetatable(param_1, -2);
 }
 #endif
@@ -4181,8 +4141,8 @@ s32 LuaCreateSoundObject(void* luaState) {
     f32 z = lua_tonumber(luaState, 4);
     f32 w = lua_tonumber(luaState, 5);
     void* obj = AllocMemory(0x8C);
-    obj = MultiplayerFn_00406740(x, y, z, w, obj, type);
-    LuaPushSoundObject(luaState, obj);
+    obj = FUN_00406740(x, y, z, w, obj, type);
+    FUN_003282a8(luaState, obj);
     return 1;
 }
 #else
@@ -4192,12 +4152,12 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328300);
 #ifdef NON_MATCHING
 s32 LuaWidget_Alpha(void* luaState) __asm__("FUN_003283d0");
 s32 LuaWidget_Alpha(void* luaState) {
-    void* widget = LuaCheckSoundObject(luaState, 1);
+    void* widget = FUN_00328278(luaState, 1);
     if (widget == NULL) {
         return 0;
     }
     if (lua_isnumber(luaState, 2) == 0) {
-        lua_pushnumber(MultiplayerFn_00406bf8(widget), luaState);
+        lua_pushnumber(FUN_00406bf8(widget), luaState);
         return 1;
     }
     f32 alpha = lua_tonumber(luaState, 2);
@@ -4207,7 +4167,7 @@ s32 LuaWidget_Alpha(void* luaState) {
     if (alpha < 0.0f) {
         alpha = 0.0f;
     }
-    MultiplayerFn_00406b90(alpha, widget);
+    FUN_00406b90(alpha, widget);
     return 0;
 }
 #else
@@ -4218,29 +4178,29 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003283d0);
 // Logic-verified against SLUS_215.90
 s32 LuaWidget_ByteValue(void* luaState) __asm__("FUN_003284b0");
 s32 LuaWidget_ByteValue(void* luaState) {
-    void* widget = LuaCheckSoundObject(luaState, 1);
+    void* widget = FUN_00328278(luaState, 1);
     if (widget == NULL) {
         return 0;
     }
     if (lua_isnumber(luaState, 2) == 0) {
-        s32 value = MultiplayerFn_00406b30(widget);
+        s32 value = FUN_00406b30(widget);
         lua_pushnumber(static_cast<f32>(value), luaState);
         return 1;
     }
     f32 value = lua_tonumber(luaState, 2);
-    MultiplayerFn_00406ac8(widget, static_cast<s32>(value) & 0xFF);
+    FUN_00406ac8(widget, static_cast<s32>(value) & 0xFF);
     return 0;
 }
 #else
-s32 LuaWidget_ByteValue(void* param_1) {
-    void* lVar2 = LuaCheckSoundObject(param_1, 1);
+s32 FUN_003284b0(void* param_1) {
+    void* lVar2 = FUN_00328278(param_1, 1);
     if (lVar2 != 0) {
         if (lua_isnumber(param_1, 2) == 0) {
-            lua_pushnumber((f32)MultiplayerFn_00406b30(lVar2), param_1);
+            lua_pushnumber((f32)FUN_00406b30(lVar2), param_1);
             return 1;
         }
         f32 fVar4 = lua_tonumber(param_1, 2);
-        MultiplayerFn_00406ac8(lVar2, (s32)fVar4 & 0xFF);
+        FUN_00406ac8(lVar2, (s32)fVar4 & 0xFF);
     }
     return 0;
 }
@@ -4249,16 +4209,16 @@ s32 LuaWidget_ByteValue(void* param_1) {
 #ifdef NON_MATCHING
 s32 LuaWidget_Flag(void* luaState) __asm__("FUN_00328540");
 s32 LuaWidget_Flag(void* luaState) {
-    void* widget = LuaCheckSoundObject(luaState, 1);
+    void* widget = FUN_00328278(luaState, 1);
     if (widget == NULL) {
         return 0;
     }
     if (lua_type(luaState, 2) == 1) {
         s32 flag = lua_toboolean(luaState, 2);
-        MultiplayerFn_00406c58(widget, flag != 0);
+        FUN_00406c58(widget, flag != 0);
         return 0;
     }
-    u32 value = static_cast<u32>(MultiplayerFn_00406cc0(widget));
+    u32 value = static_cast<u32>(FUN_00406cc0(widget));
     lua_pushnumber(static_cast<f32>(value), luaState);
     return 1;
 }
@@ -4269,23 +4229,23 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328540);
 #ifdef NON_MATCHING
 s32 LuaWidget_Color(void* luaState) __asm__("FUN_00328600");
 s32 LuaWidget_Color(void* luaState) {
-    void* widget = LuaCheckSoundObject(luaState, 1);
+    void* widget = FUN_00328278(luaState, 1);
     if (widget == NULL) {
         return 0;
     }
     if (lua_isnumber(luaState, 2) == 0) {
-        u8* rgba = static_cast<u8*>(MultiplayerFn_002e0860(widget));
+        u8* rgba = static_cast<u8*>(FUN_002e0860(widget));
         f32 rgb = static_cast<f32>(rgba[0] * 0x10000 + rgba[1] * 0x100 + rgba[2]);
         lua_pushnumber(rgb, luaState);
         return 1;
     }
-    u32 packed = static_cast<u32>(MultiplayerFn_0021a520(luaState, 2) * 0x100 + 0xFF);
+    u32 packed = static_cast<u32>(FUN_0021a520(luaState, 2) * 0x100 + 0xFF);
     u8 rgba[4];
     rgba[0] = static_cast<u8>(packed >> 24);
     rgba[1] = static_cast<u8>(packed >> 16);
     rgba[2] = static_cast<u8>(packed >> 8);
     rgba[3] = static_cast<u8>(packed);
-    MultiplayerFn_002e07d8(widget, rgba);
+    FUN_002e07d8(widget, rgba);
     return 0;
 }
 #else
@@ -4295,22 +4255,22 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328600);
 #ifdef NON_MATCHING
 s32 Lua_SetObjectByte(void* state) __asm__("FUN_003286f8");
 s32 Lua_SetObjectByte(void* state) {
-    void* target = LuaCheckSoundObject(state, 1);
+    void* target = FUN_00328278(state, 1);
     if (target != NULL && lua_isnumber(state, 2) != 0) {
         f32 value = lua_tonumber(state, 2);
-        MultiplayerFn_00406d20(target, static_cast<s32>(value) & 0xFF);
+        FUN_00406d20(target, static_cast<s32>(value) & 0xFF);
     }
     return 0;
 }
 #else
-s32 Lua_SetObjectByte(void* param_1) {
-    void* lVar1 = LuaCheckSoundObject(param_1, 1);
+s32 FUN_003286f8(void* param_1) {
+    void* lVar1 = FUN_00328278(param_1, 1);
     if (lVar1 != 0) {
         if (lua_isnumber(param_1, 2) == 0) {
             return 0;
         }
         f32 fVar3 = lua_tonumber(param_1, 2);
-        MultiplayerFn_00406d20(lVar1, (s32)fVar3 & 0xFF);
+        FUN_00406d20(lVar1, (s32)fVar3 & 0xFF);
     }
     return 0;
 }
@@ -4319,9 +4279,9 @@ s32 Lua_SetObjectByte(void* param_1) {
 #ifdef NON_MATCHING
 s32 Lua_SetObjectString(void* state) __asm__("FUN_00328768");
 s32 Lua_SetObjectString(void* state) {
-    void* target = LuaCheckSoundObject(state, 1);
-    if (target != NULL && MultiplayerFn_00109a78(state, 2) != 0) {
-        MultiplayerFn_00406d88(target, lua_tostring(state, 2));
+    void* target = FUN_00328278(state, 1);
+    if (target != NULL && FUN_00109a78(state, 2) != 0) {
+        FUN_00406d88(target, lua_tostring(state, 2));
     }
     return 0;
 }
@@ -4342,7 +4302,7 @@ void* SetRGBA(void* outColor, u8 r, u8 g, u8 b, u8 a) {
     return outColor;
 }
 #else
-void* SetRGBA(void* param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5) {
+void* FUN_003287d8(void* param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5) {
     u8* puVar1 = (u8*)param_1;
     puVar1[0] = param_2;
     puVar1[1] = param_3;
@@ -4409,11 +4369,11 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328970);
 
 #ifdef NON_MATCHING
     struct UnalignedS32 { u8 pad[4]; s32 val; } __attribute__((packed));
-    void MultiplayerFn_00328978(void* param_1) {
-        s32* piVar1 = gMultiplayer_006EDFF4;
-        u32 uVar2 = (u32)gMultiplayer_006EDFF4[1] + 1;
-        if (uVar2 < (u32)gMultiplayer_006EDFF4[2]) {
-            *(s32*)(gMultiplayer_006EDFF4[1] * 4 + gMultiplayer_006EDFF4[0]) = ((UnalignedS32*)param_1)->val;
+    void FUN_00328978(void* param_1) {
+        s32* piVar1 = D_006EDFF4;
+        u32 uVar2 = (u32)D_006EDFF4[1] + 1;
+        if (uVar2 < (u32)D_006EDFF4[2]) {
+            *(s32*)(D_006EDFF4[1] * 4 + D_006EDFF4[0]) = ((UnalignedS32*)param_1)->val;
             piVar1[1] = (s32)uVar2;
         }
     }
@@ -4425,38 +4385,38 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328978);
 void MultiplayerNoOp_003289b8(void) __asm__("FUN_003289b8");
 void MultiplayerNoOp_003289b8(void) {}
 #else
-void MultiplayerNoOp_003289b8(void) {}
+void FUN_003289b8(void) {}
 #endif
 #ifdef NON_MATCHING
 void MultiplayerNoOp_003289c0(void) __asm__("FUN_003289c0");
 void MultiplayerNoOp_003289c0(void) {}
 #else
-void MultiplayerFn_003289c0(void) {}
+void FUN_003289c0(void) {}
 #endif
 #ifdef NON_MATCHING
 void MultiplayerNoOp_003289c8(void) __asm__("FUN_003289c8");
 void MultiplayerNoOp_003289c8(void) {}
 #else
-void MultiplayerNoOp_003289c0(void) {}
+void FUN_003289c8(void) {}
 #endif
 #ifdef NON_MATCHING
 void MultiplayerNoOp_003289d0(void) __asm__("FUN_003289d0");
 void MultiplayerNoOp_003289d0(void) {}
 #else
-void MultiplayerNoOp_003289c8(void) {}
+void FUN_003289d0(void) {}
 #endif
 #ifdef NON_MATCHING
 void MultiplayerNoOp_003289d8(void) __asm__("FUN_003289d8");
 void MultiplayerNoOp_003289d8(void) {}
 #else
-void MultiplayerNoOp_003289d0(void) {}
+void FUN_003289d8(void) {}
 #endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_003289E0);
 #ifdef NON_MATCHING
 void MultiplayerNoOp_003289f0(void) __asm__("FUN_003289f0");
 void MultiplayerNoOp_003289f0(void) {}
 #else
-void MultiplayerNoOp_003289f0(void) {}
+void FUN_003289f0(void) {}
 #endif
 #ifdef NON_MATCHING
 void CopyIm3DVertexPos(Im3DVertex* vertex) __asm__("FUN_003289f8");
@@ -4474,7 +4434,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003289f8);
 void MultiplayerNoOp_00328a20(void) __asm__("FUN_00328a20");
 void MultiplayerNoOp_00328a20(void) {}
 #else
-void MultiplayerNoOp_00328a20(void) {}
+void FUN_00328a20(void) {}
 #endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328A28);
 
@@ -4482,52 +4442,52 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328A28);
 void SetupMultiplayerHudIconMappings(s32 enable, s32 mode) __asm__("FUN_00328a48");
 void SetupMultiplayerHudIconMappings(s32 enable, s32 mode) {
     if (mode == 0xFFFF && enable != 0) {
-        gMultiplayer_006EE250 = 0xB;
-        gMultiplayer_006EE218 = 0x3D;
-        gMultiplayer_006EE248 = 10;
-        gMultiplayer_006EE258 = 0xD;
-        gMultiplayer_006EE260 = 0xC;
-        gMultiplayer_006EE268 = 0x13;
-        gMultiplayer_006EE270 = 0x14;
-        gMultiplayer_006EE278 = 4;
-        gMultiplayer_006EE280 = 0x3C;
-        gMultiplayer_006EE288 = 0x3E;
-        gMultiplayer_006EE290 = 0x3A;
-        gMultiplayer_006EE298 = 0x39;
-        gMultiplayer_006EE220 = 0xF;
-        gMultiplayer_006EE228 = 6;
-        gMultiplayer_006EE230 = 7;
-        gMultiplayer_006EE238 = 8;
-        gMultiplayer_006EE240 = 9;
-        gMultiplayer_0072A5CC = gMultiplayer_004B7958;
-        gMultiplayer_0072A5AC = gMultiplayer_004B7978;
-        gMultiplayer_0072A5B0 = gMultiplayer_004B7988;
-        gMultiplayer_0072A5B8 = gMultiplayer_004B79C0;
-        gMultiplayer_0072A684 = gMultiplayer_004B7948;
-        gMultiplayer_0072A5BC = gMultiplayer_004B79D8;
-        gMultiplayer_0072A5C0 = gMultiplayer_004B79F8;
-        gMultiplayer_0072A5A8 = gMultiplayer_004B7968;
-        gMultiplayer_0072A5DC = gMultiplayer_004B7A08;
-        gMultiplayer_0072A5E0 = gMultiplayer_004B7A18;
-        gMultiplayer_0072A5B4 = gMultiplayer_004B79A0;
-        gMultiplayer_0072A5A0 = gMultiplayer_004B7A28;
-        gMultiplayer_0072A680 = gMultiplayer_004B7A38;
-        gMultiplayer_0072A5C4 = gMultiplayer_004B79E8;
-        gMultiplayer_0072A688 = gMultiplayer_004B7A50;
-        gMultiplayer_0072A678 = gMultiplayer_004B7A60;
-        gMultiplayer_0072A674 = gMultiplayer_004B7A70;
-        gMultiplayer_006EE2A0 = 0x3F;
-        gMultiplayer_006EE2A8 = 0x38;
-        gMultiplayer_006EE2B0 = 0x37;
-        gMultiplayer_006EE2B8 = 0x1A;
-        gMultiplayer_006EE2C0 = 0x40;
-        gMultiplayer_006EE2C8 = 0x41;
-        gMultiplayer_0072A694 = gMultiplayer_004B7B00;
-        gMultiplayer_0072A68C = gMultiplayer_004B7A90;
-        gMultiplayer_0072A670 = gMultiplayer_004B7AA8;
-        gMultiplayer_0072A66C = gMultiplayer_004B7AC0;
-        gMultiplayer_0072A5F8 = gMultiplayer_004B7AD0;
-        gMultiplayer_0072A690 = gMultiplayer_004B7AE8;
+        D_006EE250 = 0xB;
+        D_006EE218 = 0x3D;
+        D_006EE248 = 10;
+        D_006EE258 = 0xD;
+        D_006EE260 = 0xC;
+        D_006EE268 = 0x13;
+        D_006EE270 = 0x14;
+        D_006EE278 = 4;
+        D_006EE280 = 0x3C;
+        D_006EE288 = 0x3E;
+        D_006EE290 = 0x3A;
+        D_006EE298 = 0x39;
+        D_006EE220 = 0xF;
+        D_006EE228 = 6;
+        D_006EE230 = 7;
+        D_006EE238 = 8;
+        D_006EE240 = 9;
+        D_0072A5CC = D_004B7958;
+        D_0072A5AC = D_004B7978;
+        D_0072A5B0 = D_004B7988;
+        D_0072A5B8 = D_004B79C0;
+        D_0072A684 = D_004B7948;
+        D_0072A5BC = D_004B79D8;
+        D_0072A5C0 = D_004B79F8;
+        D_0072A5A8 = D_004B7968;
+        D_0072A5DC = D_004B7A08;
+        D_0072A5E0 = D_004B7A18;
+        D_0072A5B4 = D_004B79A0;
+        D_0072A5A0 = D_004B7A28;
+        D_0072A680 = D_004B7A38;
+        D_0072A5C4 = D_004B79E8;
+        D_0072A688 = D_004B7A50;
+        D_0072A678 = D_004B7A60;
+        D_0072A674 = D_004B7A70;
+        D_006EE2A0 = 0x3F;
+        D_006EE2A8 = 0x38;
+        D_006EE2B0 = 0x37;
+        D_006EE2B8 = 0x1A;
+        D_006EE2C0 = 0x40;
+        D_006EE2C8 = 0x41;
+        D_0072A694 = D_004B7B00;
+        D_0072A68C = D_004B7A90;
+        D_0072A670 = D_004B7AA8;
+        D_0072A66C = D_004B7AC0;
+        D_0072A5F8 = D_004B7AD0;
+        D_0072A690 = D_004B7AE8;
     }
 }
 #else
@@ -4537,11 +4497,11 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328a48);
 #ifdef NON_MATCHING
 void InitMultiplayerRenderState(void) __asm__("FUN_00328cd8");
 void InitMultiplayerRenderState(void) {
-    SetupMultiplayerHudIconMappings(1, 0xFFFF);
+    FUN_00328a48(1, 0xFFFF);
 }
 #else
-void InitMultiplayerRenderState(void) {
-    SetupMultiplayerHudIconMappings(1, 0xFFFF);
+void FUN_00328cd8(void) {
+    FUN_00328a48(1, 0xFFFF);
 }
 #endif
 
@@ -4554,7 +4514,7 @@ s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) {
     GetAnimHierarchyFromSkinClump(clump);
     CColModel* colModel = static_cast<CColModel*>(CColModel_Construct(AllocMemory(sizeof(CColModel))));
     CColSphere* spheres = static_cast<CColSphere*>(OperatorNewArray(10 * sizeof(CColSphere)));
-    CColNodeInfo* nodeInfo = gMultiplayer_00488670;
+    CColNodeInfo* nodeInfo = D_00488670;
 
     for (s32 i = 0; i < 10; i++) {
         spheres[i].m_vecCenter.x = 0.0f;
@@ -4572,7 +4532,7 @@ s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) {
     center.x = 0.0f;
     center.y = 0.0f;
     center.z = 0.0f;
-    MultiplayerFn_0031a1c0(2.0f, colModel, &center);
+    FUN_0031a1c0(2.0f, colModel, &center);
 
     CVector boxMin;
     boxMin.x = -0.5f;
@@ -4582,7 +4542,7 @@ s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) {
     boxMax.x = 0.5f;
     boxMax.y = 0.5f;
     boxMax.z = 1.2f;
-    MultiplayerFn_001aa8a0(reinterpret_cast<s32>(&colModel->m_boundBox), &boxMin, &boxMax);
+    FUN_001aa8a0(reinterpret_cast<s32>(&colModel->m_boundBox), &boxMin, &boxMax);
 
     colModel->m_nFlags = 0;
     modelInfo->m_hitColModel = colModel;
@@ -4603,16 +4563,16 @@ CColModel* AnimatePedColModelSkinned(CPedModelInfo* modelInfo, void* clump) {
     RwObject* rwObj = static_cast<RwObject*>(clump);
     RpHAnimHierarchy* hier = static_cast<RpHAnimHierarchy*>(GetAnimHierarchyFromSkinClump(clump));
     CMatrix invMat;
-    MultiplayerFn_002c0bd8(&invMat, &reinterpret_cast<RwFrame*>(rwObj->parent)->modelling);
+    FUN_002c0bd8(&invMat, &reinterpret_cast<RwFrame*>(rwObj->parent)->modelling);
     CColSphere* spheres = modelInfo->m_hitColModel->m_pSpheres;
-    CColNodeInfo* nodeInfo = gMultiplayer_00488670;
+    CColNodeInfo* nodeInfo = D_00488670;
 
     for (s32 i = 0; i < 10; i++) {
         CMatrix mat = invMat;
-        s32 boneId = MultiplayerFn_003a8270(nodeInfo[i].m_nPedNode);
+        s32 boneId = FUN_003a8270(nodeInfo[i].m_nPedNode);
         s32 idx = RpHAnimIDGetIndex(hier, boneId);
         u8* mats = RpHAnimHierarchyGetMatrixArray(hier);
-        MultiplayerFn_002c0988(&mat, mats + idx * sizeof(CMatrix), 1);
+        FUN_002c0988(&mat, mats + idx * sizeof(CMatrix), 1);
 
         CVector pos;
         pos.x = 0.0f;
@@ -4641,14 +4601,14 @@ CColModel* AnimatePedColModelSkinnedWorld(CPedModelInfo* modelInfo, void* clump)
 
     RpHAnimHierarchy* hier = static_cast<RpHAnimHierarchy*>(GetAnimHierarchyFromSkinClump(clump));
     CColSphere* spheres = modelInfo->m_hitColModel->m_pSpheres;
-    CColNodeInfo* nodeInfo = gMultiplayer_00488670;
+    CColNodeInfo* nodeInfo = D_00488670;
 
     for (s32 i = 0; i < 10; i++) {
         CVector pos;
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
-        s32 boneId = MultiplayerFn_003a8270(nodeInfo[i].m_nPedNode);
+        s32 boneId = FUN_003a8270(nodeInfo[i].m_nPedNode);
         s32 idx = RpHAnimIDGetIndex(hier, boneId);
         u8* mats = RpHAnimHierarchyGetMatrixArray(hier);
         TransformPoints4f(&pos, &pos, 1, mats + idx * sizeof(CMatrix));
@@ -4687,15 +4647,15 @@ u8 ChooseVehicleColour(CModelColourData* colourData, CRGBA* outColours) {
     u8 nextColour = colourData->m_nLastColour + 1;
     colourData->m_nLastColour = nextColour;
     if (nextColour >= colourData->m_nNumColours ||
-        (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) != 0 && MultiplayerFn_003b6b18(CMenuManager_GetInstance()) != 0)) {
+        (CMenuManager_GetIsMenuActive(CMenuManager_GetInstance()) != 0 && FUN_003b6b18(CMenuManager_GetInstance()) != 0)) {
         colourData->m_nLastColour = 0;
     }
     for (s32 i = 0; i < 6; i++) {
         u32 col;
         if (colourData->m_nNumColours == 0) {
-            SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
+            FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
         } else {
-            col = GetVehicleColourRGB(reinterpret_cast<s32>(colourData), colourData->m_nLastColour, i);
+            col = FUN_00329668(reinterpret_cast<s32>(colourData), colourData->m_nLastColour, i);
         }
         *reinterpret_cast<u32*>(&outColours[i]) = col;
     }
@@ -4711,9 +4671,9 @@ void GetVehicleColourPalette(CModelColourData* colourData, s32 variation, CRGBA*
     for (s32 i = 0; i < 6; i++) {
         u32 col;
         if (colourData->m_nNumColours == 0) {
-            SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
+            FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
         } else {
-            col = GetVehicleColourRGB(reinterpret_cast<s32>(colourData), variation, i);
+            col = FUN_00329668(reinterpret_cast<s32>(colourData), variation, i);
         }
         *reinterpret_cast<u32*>(&outColours[i]) = col;
     }
@@ -4730,7 +4690,7 @@ void GetVehicleSecondaryColourPalette(CModelColourData* colourData, s32 variatio
     for (s32 i = 0; i < 6; i++) {
         u32 col;
         if (colourData->m_nNumColours == 0) {
-            SetRGBA(&col, 0xFF, 0xFF, 0xFF, 0xFF);
+            FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
         } else {
             col = GetVehicleSecondaryColourRGB(colourData, variation, i);
         }
@@ -4770,7 +4730,7 @@ void ApplyVehicleMaterialColours(VehicleMaterialColourBlock* block, const u32* p
     }
 }
 #else
-void ApplyVehicleMaterialColours(s32 param_1, s32 param_2) {
+void FUN_00329630(s32 param_1, s32 param_2) {
     u8* pbVar1 = (u8*)(param_1 + 0xB8);
     for (s32 i = 5; i >= 0; i--) {
         if (*(s32*)(pbVar1 - 4) != 0) {
@@ -4786,10 +4746,10 @@ u32 GetVehicleColourRGB(CModelColourData* colourData, s32 variation, s32 index) 
     u8 colourIdx = colourData->m_aPrimaryColours[variation][index];
     const u8* rgb;
     if (colourIdx < 0xF0) {
-        if (gMultiplayer_0048F04C == 0) {
-            MultiplayerFn_0046ff70();
+        if (D_0048F04C == 0) {
+            FUN_0046ff70();
         }
-        const u8* palette = *reinterpret_cast<const u8* const*>(gMultiplayer_0048F04C + 0xC);
+        const u8* palette = *reinterpret_cast<const u8* const*>(D_0048F04C + 0xC);
         rgb = palette + static_cast<u32>(colourIdx) * 3;
     } else {
         rgb = reinterpret_cast<const u8*>(&colourData->m_aCustomColours[colourIdx - 0xF0]);
@@ -4805,10 +4765,10 @@ u32 GetVehicleSecondaryColourRGB(CModelColourData* colourData, s32 variation, s3
     u8 colourIdx = colourData->m_aSecondaryColours[variation][index];
     const u8* rgb;
     if (colourIdx < 0xF0) {
-        if (gMultiplayer_0048F04C == 0) {
-            MultiplayerFn_0046ff70();
+        if (D_0048F04C == 0) {
+            FUN_0046ff70();
         }
-        const u8* palette = *reinterpret_cast<const u8* const*>(gMultiplayer_0048F04C + 0xC);
+        const u8* palette = *reinterpret_cast<const u8* const*>(D_0048F04C + 0xC);
         rgb = palette + static_cast<u32>(colourIdx) * 3;
     } else {
         rgb = reinterpret_cast<const u8*>(&colourData->m_aCustomColours[colourIdx - 0xF0]);
@@ -4830,7 +4790,7 @@ void SetMultiplayerStreamValue(MultiplayerStreamParam* obj, u32 value) {
     obj->m_nValue = value;
 }
 #else
-void SetMultiplayerStreamValue(s32 param_1, u32 param_2) {
+void FUN_003297a8(s32 param_1, u32 param_2) {
     *(u32*)(param_1 + 0xC) = param_2;
 }
 #endif
@@ -4839,12 +4799,12 @@ void SetMultiplayerStreamValue(s32 param_1, u32 param_2) {
 void InitMultiplayerTextureStream(s32 enabled, s32 flags) __asm__("FUN_003297b0");
 void InitMultiplayerTextureStream(s32 enabled, s32 flags) {
     if (flags == 0xFFFF && enabled != 0) {
-        u8* streamObj = gMultiplayer_006EE2E0;
-        MultiplayerFn_001ce8e0(streamObj, 7);
+        u8* streamObj = D_006EE2E0;
+        FUN_001ce8e0(streamObj, 7);
         *reinterpret_cast<s32*>(streamObj + 0x2C) = -1;
-        *reinterpret_cast<void**>(streamObj + 0x24) = &gMultiplayer_00490D70;
+        *reinterpret_cast<void**>(streamObj + 0x24) = &D_00490D70;
         *reinterpret_cast<u32*>(streamObj + 0x40) = 0;
-        RegisterVtableEntry(gMultiplayer_006EE3E0, gMultiplayer_004B7C58, streamObj, 0x28);
+        RegisterVtableEntry(D_006EE3E0, D_004B7C58, streamObj, 0x28);
     }
 }
 #else
@@ -4857,15 +4817,15 @@ void InitMultiplayerTextureStreamDefault(void) {
     InitMultiplayerTextureStream(1, 0xFFFF);
 }
 #else
-void InitMultiplayerTextureStreamDefault(void) {
-    InitMultiplayerTextureStream(1, 0xFFFF);
+void FUN_00329820(void) {
+    FUN_003297b0(1, 0xFFFF);
 }
 #endif
 
 #ifdef NON_MATCHING
 void InitTextureUploadCache(s32 maxNodes, void* allocatorCtx) __asm__("FUN_00329840");
 void InitTextureUploadCache(s32 maxNodes, void* allocatorCtx) {
-    gMultiplayer_006EE450 = allocatorCtx;
+    D_006EE450 = allocatorCtx;
     s32* header = reinterpret_cast<s32*>(OperatorNewArray(maxNodes * static_cast<s32>(sizeof(TransferNode)) + 0x10));
     *header = maxNodes;
     TransferNode* nodes = reinterpret_cast<TransferNode*>(header + 4);
@@ -4873,9 +4833,9 @@ void InitTextureUploadCache(s32 maxNodes, void* allocatorCtx) {
         nodes[i].m_pLeft = 0;
         nodes[i].m_pRight = 0;
     }
-    gMultiplayer_00488760 = reinterpret_cast<s32>(nodes);
-    gMultiplayer_004CD588 = maxNodes;
-    gMultiplayer_004CD58C = 0;
+    D_00488760 = reinterpret_cast<s32>(nodes);
+    D_004CD588 = maxNodes;
+    D_004CD58C = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329840);
@@ -4891,7 +4851,7 @@ void BuildTextureUploadPacket(void* pktBuf, u32 psm, u32 log2Width, u32 log2Heig
             | static_cast<u64>(log2Width & 0xFFFF);
     u32 dbwShift = (log2Width >= 6) ? (log2Width - 6) : 0;
 
-    TransferNode* root = reinterpret_cast<TransferNode*>(gMultiplayer_006EE3F0);
+    TransferNode* root = reinterpret_cast<TransferNode*>(D_006EE3F0);
     TransferNode* node = root;
     s32 findDir;
     while (true) {
@@ -4914,10 +4874,10 @@ void BuildTextureUploadPacket(void* pktBuf, u32 psm, u32 log2Width, u32 log2Heig
     }
 
     TransferNode* found = (findDir == 0) ? node : NULL;
-    if (found == NULL && gMultiplayer_004CD58C < gMultiplayer_004CD588) {
-        TransferNode* pool = reinterpret_cast<TransferNode*>(gMultiplayer_00488760);
-        TransferNode* newNode = &pool[gMultiplayer_004CD58C];
-        gMultiplayer_004CD58C++;
+    if (found == NULL && D_004CD58C < D_004CD588) {
+        TransferNode* pool = reinterpret_cast<TransferNode*>(D_00488760);
+        TransferNode* newNode = &pool[D_004CD58C];
+        D_004CD58C++;
         newNode->m_nKey = key;
 
         node = root;
@@ -4991,15 +4951,15 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003298d8);
 void ResetTextureUploadCacheRoot(s32 enabled, s32 flags) __asm__("FUN_00329c00");
 void ResetTextureUploadCacheRoot(s32 enabled, s32 flags) {
     if (flags == 0xFFFF && enabled != 0) {
-        TransferNode* node = reinterpret_cast<TransferNode*>(gMultiplayer_006EE3F0);
+        TransferNode* node = reinterpret_cast<TransferNode*>(D_006EE3F0);
         node->m_pLeft = 0;
         node->m_pRight = 0;
     }
 }
 #else
-void ResetTextureUploadCacheRoot(s32 param_1, s32 param_2) {
+void FUN_00329c00(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
-        u8* p = gMultiplayer_006EE3F0;
+        u8* p = D_006EE3F0;
         *(u32*)(p + 0x68) = 0;
         *(u32*)(p + 0x6C) = 0;
     }
@@ -5012,8 +4972,8 @@ void ResetTextureUploadCacheRootDefault(void) {
     ResetTextureUploadCacheRoot(1, 0xFFFF);
 }
 #else
-void ResetTextureUploadCacheRootDefault(void) {
-    ResetTextureUploadCacheRoot(1, 0xFFFF);
+void FUN_00329c28(void) {
+    FUN_00329c00(1, 0xFFFF);
 }
 #endif
 
@@ -5026,7 +4986,7 @@ struct CMultiplayerStringEntry {
 extern "C" const char* GetMultiplayerEntryName(const CMultiplayerStringEntry* entry) __asm__("FUN_00329c48");
 const char* GetMultiplayerEntryName(const CMultiplayerStringEntry* entry) {
     const char* name = entry->m_pString;
-    return name != NULL ? name : gMultiplayer_004B7C88;
+    return name != NULL ? name : D_004B7C88;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329c48);
@@ -5075,11 +5035,11 @@ struct CAnimBlendNode {
 
 extern "C" CPedAnimActionState* InitPedAnimActionState(CPedAnimActionState* state) __asm__("FUN_00329c68");
 CPedAnimActionState* InitPedAnimActionState(CPedAnimActionState* state) {
-    MultiplayerFn_00120dc8();
+    FUN_00120dc8();
     state->m_nFlag95 = 0;
     state->m_nFlag96 = 0;
-    state->m_vtable = &gMultiplayer_00490DA8;
-    ResetPedAnimActionState(state, 0);
+    state->m_vtable = &D_00490DA8;
+    FUN_0032a040(state, 0);
     return state;
 }
 #else
@@ -5092,7 +5052,7 @@ u8 GetPedAnimCurrentGroup(const CPedAnimActionState* state) {
     return state->m_nCurrentGroup;
 }
 #else
-u8 GetPedAnimCurrentGroup(s32 param_1) {
+u8 FUN_00329cb0(s32 param_1) {
     return *(u8*)(param_1 + 8);
 }
 #endif
@@ -5102,18 +5062,18 @@ extern "C" u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed*
                                   void* targetData, CEntity* targetEntity) __asm__("FUN_00329cb8");
 u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 actionParam,
                        void* targetData, CEntity* targetEntity) {
-    gMultiplayer_00488764++;
+    D_00488764++;
     groupId &= 0xFF;
 
     void* activeTargetData = (ped->m_pPointGunAt != NULL) ? targetData : NULL;
-    u32 prevAnimId = MultiplayerFn_00125fc0(state, ped);
+    u32 prevAnimId = FUN_00125fc0(state, ped);
     s32 localActionParam = actionParam;
     u32 localFlags = 0;
-    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(gMultiplayer_00481960);
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
     u8 defaultGroup = animTable->m_nDefaultGroup;
     u8 altGroup = animTable->m_nAltGroup;
 
-    u8 newGroup = MultiplayerFn_00122088(state, ped, state->m_nCurrentGroup,
+    u8 newGroup = FUN_00122088(state, ped, state->m_nCurrentGroup,
                                groupId, activeTargetData, targetEntity);
     state->m_nCurrentGroup = newGroup;
 
@@ -5123,7 +5083,7 @@ u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 a
         lookupGroup = state->m_nCurrentGroup;
     }
 
-    u32 animId = MultiplayerFn_00121550(state, ped, &localFlags, lookupGroup, &localActionParam);
+    u32 animId = FUN_00121550(state, ped, &localFlags, lookupGroup, &localActionParam);
     u64 animFlags = animTable->m_pEntries[state->m_nCurrentGroup].m_nFlags;
 
     bool skipSetup = (((animFlags << 12) >> 32) & 1) == 0
@@ -5134,25 +5094,25 @@ u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 a
         } else {
             CPedHostInfo* host = static_cast<CPed*>(targetEntity)->GetPedHostInfo();
             s32 hostGroupIdx = host->GetAnimGroupId();
-            if (MultiplayerFn_004726e8(&animTable->m_pEntries[hostGroupIdx]) != 0) {
+            if (FUN_004726e8(&animTable->m_pEntries[hostGroupIdx]) != 0) {
                 skipSetup = true;
             }
         }
     }
 
     if (!skipSetup) {
-        MultiplayerFn_001248d8(state, 0, ped, 0);
+        FUN_001248d8(state, 0, ped, 0);
     }
 
-    ResetPedAnimActionState(state, 0);
+    FUN_0032a040(state, 0);
     CPedAnimGroupInfo* groupEntry = &animTable->m_pEntries[state->m_nCurrentGroup];
-    MultiplayerFn_00122cc0(state, ped, (groupEntry->m_nFlags >> 0x15) & 0x1F);
-    u64 result = MultiplayerFn_00121688(state, ped, static_cast<s32>(animId), static_cast<s32>(prevAnimId),
+    FUN_00122cc0(state, ped, (groupEntry->m_nFlags >> 0x15) & 0x1F);
+    u64 result = FUN_00121688(state, ped, static_cast<s32>(animId), static_cast<s32>(prevAnimId),
                               static_cast<s32>(localFlags), &localActionParam);
-    MultiplayerFn_00121c90(state, groupId, ped, localActionParam, activeTargetData, targetEntity, 0);
+    FUN_00121c90(state, groupId, ped, localActionParam, activeTargetData, targetEntity, 0);
 
     if (state->m_nCurrentGroup == defaultGroup || state->m_nCurrentGroup == altGroup) {
-        if (MultiplayerFn_0023ad18(ped) == 0) {
+        if (FUN_0023ad18(ped) == 0) {
             CAnimBlendNode* node = reinterpret_cast<CAnimBlendNode*>(
                 AnimPlugin_GetAnimDataFirstWord(reinterpret_cast<s32>(ped->m_pRwObject)));
             while (node != NULL) {
@@ -5173,11 +5133,11 @@ u64 StartPedAnimAction(CPedAnimActionState* state, u32 groupId, CPed* ped, s32 a
 
     if (ped->m_nPedState != CPed::PED_FIGHT
         && state->m_nCurrentGroup != animTable->m_nDefaultGroup) {
-        FaceNearestTargetForPedAnim(state, ped);
+        FUN_0032ab20(state, ped);
     }
 
-    MultiplayerFn_001222c0(state, ped);
-    gMultiplayer_00488764--;
+    FUN_001222c0(state, ped);
+    D_00488764--;
     return result;
 }
 #else
@@ -5187,7 +5147,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329cb8);
 #ifdef NON_MATCHING
 void ResetPedAnimActionState(CPedAnimActionState* state, s32 preserveBuffer) __asm__("FUN_0032a040");
 void ResetPedAnimActionState(CPedAnimActionState* state, s32 preserveBuffer) {
-    MultiplayerFn_00123250();
+    FUN_00123250();
     state->m_nField94 = 0xFF;
     state->m_nField5C = 0;
     state->m_nField60 = 0;
@@ -5196,13 +5156,13 @@ void ResetPedAnimActionState(CPedAnimActionState* state, s32 preserveBuffer) {
     if (preserveBuffer == 0) {
         ZeroMemory(state->m_aResetBuffer64, 0xFF, sizeof(state->m_aResetBuffer64));
     }
-    MultiplayerFn_00125568(state);
+    FUN_00125568(state);
     CEntity* partner = state->m_pPartner;
     if (partner != NULL && partner->IsPed()) {
         typedef void* (*GetHostInfoFn)(CEntity*);
         void** vtable = (void**)partner->m_vtable;
         void* hostInfo = ((GetHostInfoFn)vtable[0x70 / 4])(partner);
-        if (MultiplayerFn_00125f78(hostInfo) == 1) {
+        if (FUN_00125f78(hostInfo) == 1) {
             state->m_nActionFlags &= ~0x100u;
             return;
         }
@@ -5242,7 +5202,7 @@ static inline void UpdateClipPair(u32* flags, s32 first, s32 second, u32 negBitI
     }
 }
 
-void MultiplayerFn_0032a130(void* unused, u32* flags, s32 a, s32 b, s32 c, s32 d,
+void FUN_0032a130(void* unused, u32* flags, s32 a, s32 b, s32 c, s32 d,
                   u32 negBitA, u32 posBitA, u32 negBitB, u32 posBitB) {
     UpdateClipPair(flags, a, c, negBitA, posBitA);
     UpdateClipPair(flags, b, d, negBitB, posBitB);
@@ -5281,10 +5241,10 @@ void UpdatePedAnimInputFlags(CMultiplayerAnimState* state, CPed* ped, CPad* pad,
 
     s16 stickX = CPad_GetLeftStickX(pad);
     s16 stickY = CPad_GetLeftStickY(pad);
-    s16 oldStickX = MultiplayerFn_002875d0(pad);
-    s16 oldStickY = MultiplayerFn_00287608(pad);
+    s16 oldStickX = FUN_002875d0(pad);
+    s16 oldStickY = FUN_00287608(pad);
 
-    MultiplayerFn_0032a130(state, (u32*)task, stickX, stickY, oldStickX, oldStickY, 0x10, 0x11, 0x12, 0x13);
+    FUN_0032a130(state, (u32*)task, stickX, stickY, oldStickX, oldStickY, 0x10, 0x11, 0x12, 0x13);
 
     f32 axisX0 = (f32)stickX;
     f32 axisY0 = (f32)stickY;
@@ -5302,7 +5262,7 @@ void UpdatePedAnimInputFlags(CMultiplayerAnimState* state, CPed* ped, CPad* pad,
         axisX1 = 0.0f;
     }
 
-    MultiplayerFn_0032a130(state, (u32*)task, (s32)axisX0, (s32)axisY0, (s32)axisX1, (s32)axisY1, 0xb, 0xc, 0xd, 0xe);
+    FUN_0032a130(state, (u32*)task, (s32)axisX0, (s32)axisY0, (s32)axisX1, (s32)axisY1, 0xb, 0xc, 0xd, 0xe);
 
     CMatrix* camMat = &TheCamera.m_matrix;
     CVectorPad camForward = camMat->at;
@@ -5356,7 +5316,7 @@ void UpdatePedAnimInputFlags(CMultiplayerAnimState* state, CPed* ped, CPad* pad,
         clipY = 127.0f;
     }
 
-    MultiplayerFn_0032a130(state, (u32*)task, (s32)clipX, (s32)clipY,
+    FUN_0032a130(state, (u32*)task, (s32)clipX, (s32)clipY,
                  (s32)state->m_nLastClipX, (s32)state->m_nLastClipY, 7, 8, 9, 10);
 
     task->m_fValue0C = clipX * 0.0078125f;
@@ -5371,14 +5331,14 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032a288);
 #ifdef NON_MATCHING
 extern "C" void ResetPedAnimActionToDefault(CPedAnimActionState* state, CPed* ped) __asm__("FUN_0032aa78");
 void ResetPedAnimActionToDefault(CPedAnimActionState* state, CPed* ped) {
-    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(gMultiplayer_00481960);
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
     state->m_fAlpha = 255.0f;
     state->m_nCurrentGroup = animTable->m_nDefaultGroup;
-    ResetPedAnimActionState(state, 0);
+    FUN_0032a040(state, 0);
     CPedAnimGroupInfo* groupInfo = &animTable->m_pEntries[state->m_nCurrentGroup];
     u32 animSlot = (groupInfo->m_nFlags >> 0x15) & 0x1F;
-    MultiplayerFn_00122cc0(state, ped, animSlot);
-    MultiplayerFn_00121688(state, ped, 0, 0, 0, 0);
+    FUN_00122cc0(state, ped, animSlot);
+    FUN_00121688(state, ped, 0, 0, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032aa78);
@@ -5405,7 +5365,7 @@ void FaceNearestTargetForPedAnim(void* unused, CPed* ped) {
                 u32 id;
                 __builtin_memcpy(&id, obj->m_nId, 4);
                 u8 tmp;
-                state = (CPedNearObjectState*)MultiplayerFn_0038e9f8(obj, &id, &tmp);
+                state = (CPedNearObjectState*)FUN_0038e9f8(obj, &id, &tmp);
                 obj->m_pState = state;
                 obj->m_nUnk04 = tmp;
             }
@@ -5418,7 +5378,7 @@ void FaceNearestTargetForPedAnim(void* unused, CPed* ped) {
                     u32 id;
                     __builtin_memcpy(&id, obj->m_nId, 4);
                     u8 tmp;
-                    obj->m_pState = (CPedNearObjectState*)MultiplayerFn_0038e9f8(obj, &id, &tmp);
+                    obj->m_pState = (CPedNearObjectState*)FUN_0038e9f8(obj, &id, &tmp);
                     obj->m_nUnk04 = tmp;
                 }
                 state = obj->m_pState;
@@ -5498,33 +5458,33 @@ void AdvancePedAnimSubAction(CPedAnimActionState* state, void* unused, CPed* ped
     typedef void (*SetSubActionFn)(CPedAnimActionState*, u32, CPed*, s32, s32, s32, s32);
 
     u32 index = 1;
-    MultiplayerFn_00122f08(state, ped);
+    FUN_00122f08(state, ped);
 
-    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(gMultiplayer_00481960);
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
     CPedAnimGroupInfo* groupInfo = &animTable->m_pEntries[state->m_nCurrentGroup];
     s32 groupInfoAddr = reinterpret_cast<s32>(groupInfo);
-    s32 subActionCount = MultiplayerFn_001244f8(groupInfoAddr);
+    s32 subActionCount = FUN_001244f8(groupInfoAddr);
     u8 actionId = 0;
 
     while (true) {
         if (subActionCount <= static_cast<s32>(index)) {
-            if (index == static_cast<u32>(MultiplayerFn_001244f8(groupInfoAddr))) {
-                CPedAnimSubAction* subAction = static_cast<CPedAnimSubAction*>(MultiplayerFn_001244a0(groupInfoAddr, 0));
+            if (index == static_cast<u32>(FUN_001244f8(groupInfoAddr))) {
+                CPedAnimSubAction* subAction = static_cast<CPedAnimSubAction*>(FUN_001244a0(groupInfoAddr, 0));
                 index = 0;
                 actionId = subAction->m_nActionId;
             }
             break;
         }
         if ((state->m_nField5C & (1u << (index & 0x1F))) != 0) {
-            CPedAnimSubAction* subAction = static_cast<CPedAnimSubAction*>(MultiplayerFn_001244a0(groupInfoAddr, index));
+            CPedAnimSubAction* subAction = static_cast<CPedAnimSubAction*>(FUN_001244a0(groupInfoAddr, index));
             actionId = subAction->m_nActionId;
             break;
         }
         index++;
     }
 
-    state->m_pCurrentSubAction = MultiplayerFn_001244a0(groupInfoAddr, index);
-    UpdatePedAnimBlendFromTable(state, ped);
+    state->m_pCurrentSubAction = FUN_001244a0(groupInfoAddr, index);
+    FUN_0032c130(state, ped);
     SetSubActionFn setSubAction = *reinterpret_cast<SetSubActionFn*>(
         static_cast<u8*>(state->m_vtable) + 0x0C);
     setSubAction(state, actionId, ped, 4, 1, 0, 0);
@@ -5585,7 +5545,7 @@ u32 GetAnimClipSlotValue(const CMultiplayerAnimState* state, u32 index) {
     return (slot >> shift) & 7;
 }
 #else
-u32 GetAnimClipSlotValue(s32 param_1, u32 param_2) {
+u32 FUN_0032b120(s32 param_1, u32 param_2) {
     u16* puVar2 = (u16*)((u8*)param_1 + (param_2 / 5) * 2);
     return (*(u16*)((u8*)puVar2 + 0x2C) >> ((param_2 % 5) * 3)) & 7;
 }
@@ -5631,12 +5591,12 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b160);
 #ifdef NON_MATCHING
 s32 GetAnimSubEntryClipIndex(CMultiplayerAnimState* state, u32 slot, s32 subEntryIndex) {
     CMultiplayerAnimGroupConfig* config =
-        reinterpret_cast<CMultiplayerAnimGroupConfig*>(gMultiplayer_00481960);
+        reinterpret_cast<CMultiplayerAnimGroupConfig*>(D_00481960);
     s32 groupEntryAddr = reinterpret_cast<s32>(config->m_pEntries) + state->m_nAnimGroup * 0x40;
     s32 clipOffset = 0;
     for (u32 i = 1; i < slot; i++) {
         CMultiplayerAnimEntry* entry =
-            static_cast<CMultiplayerAnimEntry*>(MultiplayerFn_001244a0(groupEntryAddr, i));
+            static_cast<CMultiplayerAnimEntry*>(FUN_001244a0(groupEntryAddr, i));
         clipOffset += entry->m_nSubEntryCount;
     }
     return clipOffset + subEntryIndex;
@@ -5649,10 +5609,10 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b220);
 void ClearAnimSlotClipState(CMultiplayerAnimState* state, u32 slot) {
     s32 baseIndex = GetAnimSubEntryClipIndex(state, slot, 0);
     CMultiplayerAnimGroupConfig* config =
-        reinterpret_cast<CMultiplayerAnimGroupConfig*>(gMultiplayer_00481960);
+        reinterpret_cast<CMultiplayerAnimGroupConfig*>(D_00481960);
     s32 groupEntryAddr = reinterpret_cast<s32>(config->m_pEntries) + state->m_nAnimGroup * 0x40;
     CMultiplayerAnimEntry* entry =
-        static_cast<CMultiplayerAnimEntry*>(MultiplayerFn_001244a0(groupEntryAddr, slot));
+        static_cast<CMultiplayerAnimEntry*>(FUN_001244a0(groupEntryAddr, slot));
     s32 subEntryCount = entry->m_nSubEntryCount;
     for (s32 i = 0; i < subEntryCount; i++) {
         SetAnimClipSlotValue(state, baseIndex + i, 0);
@@ -5668,7 +5628,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b2b8);
 s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* animGroup,
                     CMultiplayerTaskFlags* taskFlags, CPed* ped, s32 isResetPass, u8 rawLastAnim) {
     CMultiplayerAnimEntry* entry =
-        static_cast<CMultiplayerAnimEntry*>(MultiplayerFn_001244a0(reinterpret_cast<s32>(animGroup), slot));
+        static_cast<CMultiplayerAnimEntry*>(FUN_001244a0(reinterpret_cast<s32>(animGroup), slot));
 
     u32 alpha = rawAlpha & 0xFF;
     u32 lastAnim = rawLastAnim & 0xFF;
@@ -5701,7 +5661,7 @@ s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* 
 
     for (s32 i = 0; i < numSubEntries; i++) {
         s32 baseIndex = GetAnimSubEntryClipIndex(state, slot, i);
-        u32 stateValue = GetAnimClipSlotValue(reinterpret_cast<s32>(state), baseIndex);
+        u32 stateValue = FUN_0032b120(reinterpret_cast<s32>(state), baseIndex);
         CMultiplayerAnimSubEntry* subEntry = &entry->m_pSubEntries[i];
 
         u32 alreadyMatched = DoesAnimSubEntryMatchState(state, subEntry, stateValue);
@@ -5721,7 +5681,7 @@ s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* 
             if (alreadyMatched == 0) {
                 cond = (i == matchedCount) ? 1 : 0;
             } else if (i < numSubEntries - 1) {
-                u32 nextValue = GetAnimClipSlotValue(reinterpret_cast<s32>(state), baseIndex + 1);
+                u32 nextValue = FUN_0032b120(reinterpret_cast<s32>(state), baseIndex + 1);
                 cond = 1;
                 if (DoesAnimSubEntryMatchState(state, &entry->m_pSubEntries[i + 1], nextValue) != 0) {
                     cond = 0;
@@ -5761,7 +5721,7 @@ s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* 
                     return 0;
                 }
 
-                AdvancePedAnimSubAction(state, taskFlags, ped);
+                FUN_0032af08(state, taskFlags, ped);
 
                 CMultiplayerTaskFlags temp;
                 temp.m_nFlags = 0;
@@ -5771,8 +5731,8 @@ s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* 
                 temp.m_fValue0C = 0.0f;
                 temp.m_fValue10 = 0.0f;
 
-                UpdateAnimState(state, &temp, ped, 1);
-                UpdateAnimState(state, taskFlags, ped, 0);
+                FUN_0032bc90(state, &temp, ped, 1);
+                FUN_0032bc90(state, taskFlags, ped, 0);
                 return 1;
             }
         }
@@ -5837,7 +5797,7 @@ s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* 
             result = 0;
             if ((entry->m_nFlags & 0x08) != 0 &&
                 ((entry->m_nFlags & 0x20) != 0 || hasValidEntry == 0)) {
-                AdvancePedAnimSubAction(state, taskFlags, ped);
+                FUN_0032af08(state, taskFlags, ped);
 
                 if ((entry->m_nFlags & 0x20) == 0 ||
                     (state->m_nPlayedMask & (slotBit - 1)) != 0) {
@@ -5849,8 +5809,8 @@ s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* 
                     temp.m_fValue0C = 0.0f;
                     temp.m_fValue10 = 0.0f;
 
-                    UpdateAnimState(state, &temp, ped, 1);
-                    UpdateAnimState(state, taskFlags, ped, 0);
+                    FUN_0032bc90(state, &temp, ped, 1);
+                    FUN_0032bc90(state, taskFlags, ped, 0);
                     result = 1;
                 } else {
                     CMultiplayerTaskFlags temp;
@@ -5874,7 +5834,7 @@ s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* 
                         temp.m_nFlags &= ~lastBit;
                     }
 
-                    UpdateAnimState(state, &temp, ped, 0);
+                    FUN_0032bc90(state, &temp, ped, 0);
                     result = 1;
                 }
             }
@@ -5893,7 +5853,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b368);
 u32 GetAnimSlotMode(CMultiplayerAnimState* state, void* ped) __asm__("FUN_0032bb80");
 u32 GetAnimSlotMode(CMultiplayerAnimState* state, void* ped) {
     CEntity* entity = state->m_pEntity;
-    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)gMultiplayer_00481960;
+    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)D_00481960;
     CPedAnimGroupInfo* animEntry = (CPedAnimGroupInfo*)(config->m_pEntries + state->m_nAnimGroup * 0x40);
     if (entity == NULL) {
         return 5;
@@ -5907,7 +5867,7 @@ u32 GetAnimSlotMode(CMultiplayerAnimState* state, void* ped) {
     }
     u32 mode = (u32)(animEntry->m_nFlags >> 16) & 7;
     if (mode == 4) {
-        if (MultiplayerFn_0023ad18(ped) == 0) {
+        if (FUN_0023ad18(ped) == 0) {
             return 2;
         }
         allowMode = false;
@@ -5928,20 +5888,20 @@ void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFl
         u8 m_pad00[0x0C];
         u8 m_nGroupId; // 0x0C
     };
-    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)gMultiplayer_00481960;
+    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)D_00481960;
 
     s32 initResult = 0;
     if (isNested == 0) {
-        initResult = MultiplayerFn_00123ba8(taskFlags->m_fValue0C, taskFlags->m_fValue10, state, ped);
+        initResult = FUN_00123ba8(taskFlags->m_fValue0C, taskFlags->m_fValue10, state, ped);
     }
 
-    f32 blend = MultiplayerFn_00121ea8(state, ped);
+    f32 blend = FUN_00121ea8(state, ped);
     u8 alpha = (u8)(s32)(blend * 254.0f);
     u8* animEntry = config->m_pEntries + state->m_nAnimGroup * 0x40;
 
     if (isNested == 0 && initResult != 0) {
         s32 handled = state->m_pInterface->m_pfnCheckEntry(state, animEntry, 0, ped) != 0;
-        CAnimGroupSlotInfo* slotInfo = (CAnimGroupSlotInfo*)MultiplayerFn_001244a0((s32)animEntry, 0);
+        CAnimGroupSlotInfo* slotInfo = (CAnimGroupSlotInfo*)FUN_001244a0((s32)animEntry, 0);
         u8 entryGroup = slotInfo->m_nGroupId;
 
         if (state->m_nAnimGroup == entryGroup || handled != 0) {
@@ -5950,12 +5910,12 @@ void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFl
                 for (s32 i = 0; i < 12; i++) {
                     savedClipFlags[i] = state->m_aClipFlags[i];
                 }
-                UpdatePedAnimBlendFromTable(state, ped);
-                ResetPedAnimActionState(state, 0);
+                FUN_0032c130(state, ped);
+                FUN_0032a040(state, 0);
             } else {
                 state->m_pInterface->m_pfnPlayAnim(state, config->m_nDefaultAnimA,
                                                    ped, 0, 1, 0, 0);
-                ResetPedAnimActionState(state, 0);
+                FUN_0032a040(state, 0);
                 for (s32 i = 0; i < 12; i++) {
                     savedClipFlags[i] = state->m_aClipFlags[i];
                 }
@@ -5981,7 +5941,7 @@ void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFl
             (void)keepAlive;
             return;
         } else {
-            s32 resetResult = ((s32 (*)(CMultiplayerAnimState*, CMultiplayerTaskFlags*, CPed*))AdvancePedAnimSubAction)(
+            s32 resetResult = ((s32 (*)(CMultiplayerAnimState*, CMultiplayerTaskFlags*, CPed*))FUN_0032af08)(
                 state, taskFlags, ped);
             if (resetResult != 0) {
                 UpdateAnimState(state, taskFlags, ped, 0);
@@ -5990,7 +5950,7 @@ void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFl
         }
     } else {
         bool shouldUpdate = true;
-        if (MultiplayerFn_0023ad18(ped) == 0) {
+        if (FUN_0023ad18(ped) == 0) {
             if (config->m_nDefaultAnimA == state->m_pInterface->m_pfnGetType(state) ||
                 config->m_nDefaultAnimB == state->m_pInterface->m_pfnGetType(state)) {
                 shouldUpdate = false;
@@ -6007,7 +5967,7 @@ void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFl
                     pos = entity->m_matrix.pos;
                 }
                 s32 animValue = state->m_pInterface->m_pfnGetAnimValue(state, ped);
-                MultiplayerFn_00123258(state, ped, &pos, animValue);
+                FUN_00123258(state, ped, &pos, animValue);
             }
         }
 
@@ -6015,7 +5975,7 @@ void UpdateAnimState(CMultiplayerAnimState* state, CMultiplayerTaskFlags* taskFl
             state->m_nLastAnim = alpha;
         }
 
-        s32 count = MultiplayerFn_001244f8((s32)animEntry);
+        s32 count = FUN_001244f8((s32)animEntry);
         if (count < 2) {
             state->m_nLastAnim = alpha;
         } else {
@@ -6045,23 +6005,23 @@ void UpdatePedAnimBlendFromTable(CPedAnimActionState* state, void* ped) {
         static_cast<u8*>(state->m_vtable) + 0x08);
     s32 groupId = getGroup(state);
 
-    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(gMultiplayer_00481960);
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
     struct AnimBlendEntry {
         u32 m_nUnk00;
         f32 m_fBlendValue;
         u8 m_pad08[0x18];
     };
     AnimBlendEntry entry = *reinterpret_cast<AnimBlendEntry*>(
-        MultiplayerFn_00120d50(reinterpret_cast<s32>(&animTable->m_pEntries[groupId]), ped));
-    MultiplayerFn_00123600(entry.m_fBlendValue, state);
+        FUN_00120d50(reinterpret_cast<s32>(&animTable->m_pEntries[groupId]), ped));
+    FUN_00123600(entry.m_fBlendValue, state);
 }
 #else
-void UpdatePedAnimBlendFromTable(void* param_1, void* param_2) {
+void FUN_0032c130(void* param_1, void* param_2) {
     typedef s32 (*Fn8)(void*);
     s32 iVar1 = (*(Fn8)(*(s32*)(*(s32*)((s32)param_1 + 0x28) + 8)))(param_1);
     struct AnimEntry32 { u64 d[4]; };
-    AnimEntry32 entry = *(AnimEntry32*)MultiplayerFn_00120d50(*(s32*)(gMultiplayer_00481960 + 8) + iVar1 * 0x40, param_2);
-    MultiplayerFn_00123600(*(f32*)((u8*)&entry + 4), param_1);
+    AnimEntry32 entry = *(AnimEntry32*)FUN_00120d50(*(s32*)(D_00481960 + 8) + iVar1 * 0x40, param_2);
+    FUN_00123600(*(f32*)((u8*)&entry + 4), param_1);
 }
 #endif
 
@@ -6082,39 +6042,39 @@ struct CMultiplayerAnimClipHeader {
 s32 ResolveAnimBlendOverride(void* animCtx, s32 groupIndex, s32 clipIndex, void* entity) __asm__("FUN_0032c1b0");
 s32 ResolveAnimBlendOverride(void* animCtx, s32 groupIndex, s32 clipIndex, void* entity) {
     CMultiplayerAnimClipHeader* clipHeader =
-        reinterpret_cast<CMultiplayerAnimClipHeader*>(MultiplayerFn_001244a0(groupIndex, clipIndex));
+        reinterpret_cast<CMultiplayerAnimClipHeader*>(FUN_001244a0(groupIndex, clipIndex));
     CMultiplayerAnimGlobalConfig* config =
-        reinterpret_cast<CMultiplayerAnimGlobalConfig*>(gMultiplayer_00481960);
+        reinterpret_cast<CMultiplayerAnimGlobalConfig*>(D_00481960);
     u8 groupId = clipHeader->m_nGroupId;
     if ((groupId == config->m_nGroupId23 || groupId == config->m_nGroupId22 ||
          groupId == config->m_nGroupId24 || groupId == config->m_nGroupId25) &&
-        IsPedPlayer(entity) != 0 && MultiplayerFn_0023ad18(entity) == 0) {
+        IsPedPlayer(entity) != 0 && FUN_0023ad18(entity) == 0) {
         return 0xC;
     }
-    return MultiplayerFn_00123d88(animCtx, reinterpret_cast<void*>(groupIndex),
+    return FUN_00123d88(animCtx, reinterpret_cast<void*>(groupIndex),
                         reinterpret_cast<void*>(clipIndex), entity);
 }
 #else
-s32 ResolveAnimBlendOverride(void* param_1, s32 param_2, s32 param_3, void* param_4) {
-    s32 iVar2 = (s32)MultiplayerFn_001244a0(param_2, param_3);
+s32 FUN_0032c1b0(void* param_1, s32 param_2, s32 param_3, void* param_4) {
+    s32 iVar2 = (s32)FUN_001244a0(param_2, param_3);
     u8 cVar1 = *(u8*)(iVar2 + 0xC);
-    if ((cVar1 == *(u8*)(gMultiplayer_00481960 + 0x23) || cVar1 == *(u8*)(gMultiplayer_00481960 + 0x22) ||
-         cVar1 == *(u8*)(gMultiplayer_00481960 + 0x24) || cVar1 == *(u8*)(gMultiplayer_00481960 + 0x25)) &&
-        IsPedPlayer(param_4) != 0 && MultiplayerFn_0023ad18(param_4) == 0) {
+    if ((cVar1 == *(u8*)(D_00481960 + 0x23) || cVar1 == *(u8*)(D_00481960 + 0x22) ||
+         cVar1 == *(u8*)(D_00481960 + 0x24) || cVar1 == *(u8*)(D_00481960 + 0x25)) &&
+        IsPedPlayer(param_4) != 0 && FUN_0023ad18(param_4) == 0) {
         return 0xC;
     }
-    return MultiplayerFn_00123d88(param_1, (void*)param_2, (void*)param_3, param_4);
+    return FUN_00123d88(param_1, (void*)param_2, (void*)param_3, param_4);
 }
 #endif
 
 #ifdef NON_MATCHING
 void ResetMultiplayerAnimState(void* animState) __asm__("FUN_0032c278");
 void ResetMultiplayerAnimState(void* animState) {
-    ResetPedAnimActionState(animState, 0);
+    FUN_0032a040(animState, 0);
 }
 #else
-void ResetMultiplayerAnimState(void* param_1) {
-    ResetPedAnimActionState(param_1, 0);
+void FUN_0032c278(void* param_1) {
+    FUN_0032a040(param_1, 0);
 }
 #endif
 
@@ -6139,7 +6099,7 @@ void MarkAnimNodeDirtyFlags(CMultiplayerAnimNode* node) {
     }
 }
 #else
-void MarkAnimNodeDirtyFlags(s32 param_1) {
+void FUN_0032c298(s32 param_1) {
     s32 iVar1 = *(s32*)(param_1 + 4);
     if (iVar1 != 0) {
         *(u32*)(iVar1 + 8) |= 2;
@@ -6276,14 +6236,14 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c670);
 #ifdef NON_MATCHING
 s32* FindStreamBuffer(s32 streamId) __asm__("FUN_0032c7c8");
 s32* FindStreamBuffer(s32 streamId) {
-    s32* entry = gMultiplayer_006EE468;
+    s32* entry = D_006EE468;
     for (s32 i = 0; i < 0x20; i++) {
         if (*entry == streamId) {
             return entry;
         }
         entry += 0x85;
     }
-    return gMultiplayer_006EE468;
+    return D_006EE468;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c7c8);
@@ -6292,7 +6252,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c7c8);
 #ifdef NON_MATCHING
 void InitStreamBuffer(s32 streamId) __asm__("FUN_0032c800");
 void InitStreamBuffer(s32 streamId) {
-    StreamBuffer* streams = (StreamBuffer*)gMultiplayer_006EE468;
+    StreamBuffer* streams = (StreamBuffer*)D_006EE468;
     for (s32 i = 0; i < 0x20; i++) {
         StreamBuffer* stream = &streams[i];
         if (stream->m_nStreamIndex == 0) {
@@ -6300,23 +6260,23 @@ void InitStreamBuffer(s32 streamId) {
             stream->m_nStreamIndex = streamId;
             stream->m_nHandle = handle;
             stream->m_nPos = 0;
-            stream->m_nEnd = MultiplayerFn_0046c138(handle, 0, 2);
-            MultiplayerFn_0046c138(stream->m_nHandle, 0, 0);
+            stream->m_nEnd = FUN_0046c138(handle, 0, 2);
+            FUN_0046c138(stream->m_nHandle, 0, 0);
             stream->m_bRefill = 1;
             return;
         }
     }
 }
 #else
-void InitStreamBuffer(s32 param_1) {
-    s32* piVar2 = gMultiplayer_006EE468;
+void FUN_0032c800(s32 param_1) {
+    s32* piVar2 = D_006EE468;
     for (s32 i = 0; i != 0x20; i++) {
         if (*piVar2 == 0) {
             *piVar2 = param_1;
             piVar2[1] = param_1 - 1;
             piVar2[2] = 0;
-            piVar2[3] = MultiplayerFn_0046c138(param_1 - 1, 0, 2);
-            MultiplayerFn_0046c138(piVar2[1], 0, 0);
+            piVar2[3] = FUN_0046c138(param_1 - 1, 0, 2);
+            FUN_0046c138(piVar2[1], 0, 0);
             piVar2[4] = 1;
             return;
         }
@@ -6326,14 +6286,14 @@ void InitStreamBuffer(s32 param_1) {
 #endif
 
 #ifdef NON_MATCHING
-s32 MultiplayerFn_0032c890(const char* pathIn, const char* mode) {
-    if (gMultiplayer_00488768 == 0) {
-        MultiplayerFn_0046a530(0);
-        MultiplayerFn_0046cea0();
-        MultiplayerFn_0046bcf8();
-        gMultiplayer_00488768 = 1;
+s32 FUN_0032c890(const char* pathIn, const char* mode) {
+    if (D_00488768 == 0) {
+        FUN_0046a530(0);
+        FUN_0046cea0();
+        FUN_0046bcf8();
+        D_00488768 = 1;
     }
-    if (MultiplayerFn_00462178(mode, gMultiplayer_004B7D48) != 0) {
+    if (FUN_00462178(mode, D_004B7D48) != 0) {
         __asm__("break 0");
     }
 
@@ -6347,17 +6307,17 @@ s32 MultiplayerFn_0032c890(const char* pathIn, const char* mode) {
 
     char path[1024];
     const char* openPath = pathIn;
-    if (MultiplayerFn_00462178(pathIn, gMultiplayer_004B7D50) != 0) {
-        const char* runData = MultiplayerFn_00462178(pathIn, gMultiplayer_004B7D58);
+    if (FUN_00462178(pathIn, D_004B7D50) != 0) {
+        const char* runData = FUN_00462178(pathIn, D_004B7D58);
         if (runData == 0) {
             StrCpy(path, pathIn);
         } else {
-            FormatString((u8*)path, gMultiplayer_004B7D60, runData + 7);
+            FormatString((u8*)path, D_004B7D60, runData + 7);
         }
-        strcat(path, gMultiplayer_004B7D40);
+        strcat(path, D_004B7D40);
         for (char* p = path + 7; *p != '\0'; p++) {
             char c = *p;
-            if ((gMultiplayer_004CB271[(s32)c] & 2) != 0) {
+            if ((D_004CB271[(s32)c] & 2) != 0) {
                 c -= 0x20;
             }
             if (c == '/') {
@@ -6368,12 +6328,12 @@ s32 MultiplayerFn_0032c890(const char* pathIn, const char* mode) {
         openPath = path;
     }
 
-    s32 fd = MultiplayerFn_0046bd30(openPath, flags);
+    s32 fd = FUN_0046bd30(openPath, flags);
     if (fd < 0) {
         return 0;
     }
     s32 streamId = fd + 1;
-    gMultiplayer_006EE460++;
+    D_006EE460++;
     InitStreamBuffer(streamId);
     return streamId;
 }
@@ -6385,8 +6345,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c890);
 s32 CloseStreamBuffer(s32 streamId) __asm__("FUN_0032ca40");
 s32 CloseStreamBuffer(s32 streamId) {
     StreamBuffer* stream = (StreamBuffer*)FindStreamBuffer(streamId);
-    gMultiplayer_006EE460--;
-    MultiplayerFn_0046bfc0(stream->m_nHandle);
+    D_006EE460--;
+    FUN_0046bfc0(stream->m_nHandle);
     ZeroMemory(stream, 0, 0x214);
     return 0;
 }
@@ -6408,7 +6368,7 @@ u32 ReadStreamBuffer(void* dstBase, s32 count, s32 elemSize, s32 streamId) {
 
     if (stream->m_bRefill != 0) {
         stream->m_bRefill = 0;
-        MultiplayerFn_0046c378(stream->m_nHandle, stream->m_Buffer, 0x200);
+        FUN_0046c378(stream->m_nHandle, stream->m_Buffer, 0x200);
     }
 
     if ((startPos >> 9) != (endPos >> 9)) {
@@ -6425,13 +6385,13 @@ u32 ReadStreamBuffer(void* dstBase, s32 count, s32 elemSize, s32 streamId) {
         u32 fullBlocks = remaining >> 9;
         if (fullBlocks != 0) {
             u32 fullSize = fullBlocks * 0x200;
-            MultiplayerFn_0046c378(stream->m_nHandle, dst, fullSize);
+            FUN_0046c378(stream->m_nHandle, dst, fullSize);
             dst += fullSize;
             remaining -= fullSize;
             stream->m_nPos += fullSize;
         }
         if (remaining != 0) {
-            MultiplayerFn_0046c378(stream->m_nHandle, stream->m_Buffer, 0x200);
+            FUN_0046c378(stream->m_nHandle, stream->m_Buffer, 0x200);
         }
     }
 
@@ -6447,7 +6407,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032ca98);
 #endif
 
 #ifdef NON_MATCHING
-u32 MultiplayerFn_0032cc08(s32 param_1, u32 param_2, s32 param_3) {
+u32 FUN_0032cc08(s32 param_1, u32 param_2, s32 param_3) {
     s32* iVar1 = FindStreamBuffer(param_1);
     if (param_3 == 1) {
         param_2 += iVar1[2];
@@ -6457,7 +6417,7 @@ u32 MultiplayerFn_0032cc08(s32 param_1, u32 param_2, s32 param_3) {
         __asm__("break 0");
     }
     iVar1[2] = param_2 & 0xFFFFFE00;
-    MultiplayerFn_0046c138(iVar1[1], param_2 & 0xFFFFFE00, 0);
+    FUN_0046c138(iVar1[1], param_2 & 0xFFFFFE00, 0);
     iVar1[2] = param_2;
     iVar1[4] = 1;
     return param_2;
@@ -6475,14 +6435,14 @@ s32 IsStreamBufferAtEnd(s32 streamId) {
     return stream->m_nPos == stream->m_nEnd;
 }
 #else
-s32 IsStreamBufferAtEnd(s32 param_1) {
+s32 FUN_0032ccd8(s32 param_1) {
     s32* iVar1 = FindStreamBuffer(param_1);
     return iVar1[2] == iVar1[3];
 }
 #endif
 
 __asm__(".balign 8\n");
-s32 MultiplayerFn_0032cd08(void) {
+s32 FUN_0032cd08(void) {
     __asm__("break 0");
     return 0;
 }
@@ -6490,10 +6450,10 @@ s32 MultiplayerFn_0032cd08(void) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_0032CD18);
 
-void MultiplayerFn_0032cd20(void) {
+void FUN_0032cd20(void) {
     u32 auStack_20[4];
-    if (gMultiplayer_0048876C != 0) {
-        SetRGBA(auStack_20, 0xFF, 0xFF, 0xFF, 0xFF);
+    if (D_0048876C != 0) {
+        FUN_003287d8(auStack_20, 0xFF, 0xFF, 0xFF, 0xFF);
         DrawScreenOverlayBorder(auStack_20[0]);
     }
 }
@@ -6524,18 +6484,18 @@ void DrawScreenOverlayBorder(u32 color) {
         }
     }
 
-    MultiplayerFn_002f6968(0, psm, width >> 6, tw, th, 0, (u32)(fbAddr << 0xB));
-    MultiplayerFn_00317e80(GsState, 1, 1, 0, width - 1, 0, height - 1);
+    FUN_002f6968(0, psm, width >> 6, tw, th, 0, (u32)(fbAddr << 0xB));
+    FUN_00317e80(GsState, 1, 1, 0, width - 1, 0, height - 1);
 
     s32 idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].reg = 0x47;
-    gMultiplayer_00729510[idx].val = 0x50003;
-    gMultiplayer_00729510[idx + 1].reg = 0;
-    gMultiplayer_00729510[idx + 1].val = 0x11C;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx].val = 0x50003;
+    D_00729510[idx + 1].reg = 0;
+    D_00729510[idx + 1].val = 0x11C;
     GsRegQueueCount = idx + 2;
 
-    MultiplayerFn_002f6e68(0, 0);
-    MultiplayerFn_002f6ee0(0, 0);
+    FUN_002f6e68(0, 0);
+    FUN_002f6ee0(0, 0);
     Timer2_FlushTexGsRegs();
 
     s32 numStrips = static_cast<s32>(widthBlocks) + 1;
@@ -6574,11 +6534,11 @@ void DrawScreenOverlayBorder(u32 color) {
 
     s32 centerY = 0x800 - (s32)(height >> 1);
     u32 edgeX = (0x800 - (width >> 1)) * 0x10;
-    f32 v = (f32)gMultiplayer_00488778;
-    f32 vStep = (f32)gMultiplayer_00488770 / (f32)(width >> 5) + 512.0f;
-    u32 texBase = gMultiplayer_0048877C;
+    f32 v = (f32)D_00488778;
+    f32 vStep = (f32)D_00488770 / (f32)(width >> 5) + 512.0f;
+    u32 texBase = D_0048877C;
     u64 texU = (u64)texBase;
-    u32 texV = texBase + height * 0x10 + gMultiplayer_00488774;
+    u32 texV = texBase + height * 0x10 + D_00488774;
 
     u64* p = dst + 4;
     u32 i = 0;
@@ -6602,21 +6562,21 @@ void DrawScreenOverlayBorder(u32 color) {
     } while (i <= widthBlocks);
 
     Timer2_FlushTexGsRegs();
-    MultiplayerFn_002f9ce8();
+    FUN_002f9ce8();
     Timer2_SetZBuffer(0, zbp << 0xB, zpsm, 0);
 
     idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].reg = 0x47;
-    gMultiplayer_00729510[idx].val = 0x50003;
-    gMultiplayer_00729510[idx + 1].reg = 0;
-    gMultiplayer_00729510[idx + 1].val = 0x15C;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx].val = 0x50003;
+    D_00729510[idx + 1].reg = 0;
+    D_00729510[idx + 1].val = 0x15C;
     GsRegQueueCount = idx + 2;
 
-    MultiplayerFn_002f6e68(0, 5);
-    MultiplayerFn_002f6ee0(0, 1);
+    FUN_002f6e68(0, 5);
+    FUN_002f6ee0(0, 1);
     GsState_SetFlags(GsState, 0, 0);
     Timer2_FlushTexGsRegs();
-    MultiplayerFn_002f9ce8();
+    FUN_002f9ce8();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032cd60);
@@ -6628,37 +6588,37 @@ void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
                          s32 tw, s32 th, u32 psm, s32 unused) {
     (void)unused;
 
-    MultiplayerFn_002f71a0(0, dstFbAddr, width, (u32)height, psm, 0);
+    FUN_002f71a0(0, dstFbAddr, width, (u32)height, psm, 0);
 
     u32 x = 0x800 - (width >> 1);
     u32 y = 0x800 - ((u32)height >> 1);
 
     s32 idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].val = ((u64)(u32)(y * 0x10) << 32) | (u32)(x * 0x10);
-    gMultiplayer_00729510[idx].reg = 0x18;
-    gMultiplayer_00729510[idx + 1].val = ((u64)(u32)height << 48) | ((u64)width << 16);
-    gMultiplayer_00729510[idx + 1].reg = 0x40;
-    gMultiplayer_00729510[idx + 2].val = 0xFFFFFF80000000A8ULL;
-    gMultiplayer_00729510[idx + 2].reg = 0x42;
+    D_00729510[idx].val = ((u64)(u32)(y * 0x10) << 32) | (u32)(x * 0x10);
+    D_00729510[idx].reg = 0x18;
+    D_00729510[idx + 1].val = ((u64)(u32)height << 48) | ((u64)width << 16);
+    D_00729510[idx + 1].reg = 0x40;
+    D_00729510[idx + 2].val = 0xFFFFFF80000000A8ULL;
+    D_00729510[idx + 2].reg = 0x42;
     GsRegQueueCount = idx + 3;
 
     Timer2_FlushTexGsRegs();
-    MultiplayerFn_00266738(width, (u32)height, 0x80, 0, 0, 0, x, y);
+    FUN_00266738(width, (u32)height, 0x80, 0, 0, 0, x, y);
     Timer2_FlushTexGsRegs();
 
     idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].val = 0x30003;
-    gMultiplayer_00729510[idx].reg = 0x47;
-    gMultiplayer_00729510[idx + 1].val = 0x5C;
-    gMultiplayer_00729510[idx + 1].reg = 0;
-    gMultiplayer_00729510[idx + 2].val = 0xFFFFFF8000000068ULL;
-    gMultiplayer_00729510[idx + 2].reg = 0x42;
+    D_00729510[idx].val = 0x30003;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx + 1].val = 0x5C;
+    D_00729510[idx + 1].reg = 0;
+    D_00729510[idx + 2].val = 0xFFFFFF8000000068ULL;
+    D_00729510[idx + 2].reg = 0x42;
     GsRegQueueCount = idx + 3;
 
-    MultiplayerFn_002f6968(0, psm, width >> 6, (u32)tw, (u32)th, 0, (u32)srcTexAddr);
+    FUN_002f6968(0, psm, width >> 6, (u32)tw, (u32)th, 0, (u32)srcTexAddr);
     GsState_SetFlags(GsState, 1, 1);
-    MultiplayerFn_002f6e68(0, 0);
-    MultiplayerFn_002f6ee0(0, 0);
+    FUN_002f6e68(0, 0);
+    FUN_002f6ee0(0, 0);
     Timer2_FlushTexGsRegs();
 }
 #else
@@ -6843,30 +6803,30 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
         }
     }
 
-    s32 scratchFbBase = gMultiplayer_004E4884;
+    s32 scratchFbBase = D_004E4884;
     GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(GsBuffer);
-    MultiplayerFn_002f71a0(0, scratchFbBase, 0x100, 0x100, gMultiplayer_00488780, 0);
+    FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
     Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
     s32 idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].reg = 0x18;
-    gMultiplayer_00729510[idx].val = 0x780000007800ULL;
-    gMultiplayer_00729510[idx + 1].reg = 0x40;
-    gMultiplayer_00729510[idx + 1].val = 0x100000001000000ULL;
+    D_00729510[idx].reg = 0x18;
+    D_00729510[idx].val = 0x780000007800ULL;
+    D_00729510[idx + 1].reg = 0x40;
+    D_00729510[idx + 1].val = 0x100000001000000ULL;
     GsRegQueueCount = idx + 2;
 
-    MultiplayerFn_002f6968(0, psm, width >> 6, texWidthLog2, texHeightLog2, 0, (u32)(screenFbAddr << 11));
+    FUN_002f6968(0, psm, width >> 6, texWidthLog2, texHeightLog2, 0, (u32)(screenFbAddr << 11));
     GsState_SetFlags(GsState, 1, 1);
 
     idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].reg = 0x47;
-    gMultiplayer_00729510[idx].val = 0x30003ULL;
-    gMultiplayer_00729510[idx + 1].reg = 0;
-    gMultiplayer_00729510[idx + 1].val = 0x11CULL;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx].val = 0x30003ULL;
+    D_00729510[idx + 1].reg = 0;
+    D_00729510[idx + 1].val = 0x11CULL;
     GsRegQueueCount = idx + 2;
 
-    MultiplayerFn_002f6e68(0, 1);
-    MultiplayerFn_002f6ee0(0, 1);
+    FUN_002f6e68(0, 1);
+    FUN_002f6ee0(0, 1);
     Timer2_FlushTexGsRegs();
 
     u64* oldPtr = dmaBuf->m_pCursor;
@@ -6877,7 +6837,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
         header = reinterpret_cast<GsDirectPacketHeader*>(oldPtr);
     }
 
-    f32 downsampleWidth = (f32)gMultiplayer_004B7D7C;
+    f32 downsampleWidth = (f32)D_004B7D7C;
     header->m_nDmaTag = 0x10000037ULL;
     header->m_nVifNop = 0;
     header->m_nVifDirect = 0x51000037;
@@ -6912,38 +6872,38 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     } while (stripIdx < 9);
 
     Timer2_FlushTexGsRegs();
-    MultiplayerFn_002f9ce8();
+    FUN_002f9ce8();
 
-    MultiplayerFn_002f71a0(0, scratchFbBase, 0x100, 0x100, gMultiplayer_00488780, 0);
+    FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
     idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].reg = 0x18;
-    gMultiplayer_00729510[idx].val = 0x780000007800ULL;
+    D_00729510[idx].reg = 0x18;
+    D_00729510[idx].val = 0x780000007800ULL;
     GsRegQueueCount = idx + 1;
 
     Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
     idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].reg = 0x47;
-    gMultiplayer_00729510[idx].val = 0x30003ULL;
-    gMultiplayer_00729510[idx + 1].reg = 0x42;
-    gMultiplayer_00729510[idx + 1].val = (((u64)(s64)(s8)blendAlpha) << 32) | 0x62ULL;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx].val = 0x30003ULL;
+    D_00729510[idx + 1].reg = 0x42;
+    D_00729510[idx + 1].val = (((u64)(s64)(s8)blendAlpha) << 32) | 0x62ULL;
     GsRegQueueCount = idx + 2;
 
     Timer2_FlushTexGsRegs();
-    MultiplayerFn_00266738(0x100, 0x100, 0x80, 0xFF, 0xFF, 0xFF, 0x780, 0x780);
+    FUN_00266738(0x100, 0x100, 0x80, 0xFF, 0xFF, 0xFF, 0x780, 0x780);
     Timer2_FlushTexGsRegs();
     EndScreenBlurPass();
 
     u32 pass = 0;
     do {
-        BeginScreenBlurPass(scratchFbBase, scratchFbBase + 0x10000, 0x100, 0x100, 8, 8, gMultiplayer_00488780, 0x13);
+        BeginScreenBlurPass(scratchFbBase, scratchFbBase + 0x10000, 0x100, 0x100, 8, 8, D_00488780, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, -0x10, 0, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, 0x10, 0, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, 0, -0x10, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, 0, 0x10, 0x13);
         EndScreenBlurPass();
 
-        BeginScreenBlurPass(scratchFbBase + 0x10000, scratchFbBase, 0x100, 0x100, 8, 8, gMultiplayer_00488780, 0x13);
+        BeginScreenBlurPass(scratchFbBase + 0x10000, scratchFbBase, 0x100, 0x100, 8, 8, D_00488780, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, -0x10, -0x10, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, 0x10, -0x10, 0x13);
         DrawScreenBlurStrips(0x100, 0x100, -0x10, 0x10, 0x13);
@@ -6952,28 +6912,28 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
         pass++;
     } while (pass < 2);
 
-    MultiplayerFn_002f71a0(0, screenFbAddr << 11, width, height, psm, 0);
+    FUN_002f71a0(0, screenFbAddr << 11, width, height, psm, 0);
     Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
     idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].reg = 0x18;
-    gMultiplayer_00729510[idx].val =
+    D_00729510[idx].reg = 0x18;
+    D_00729510[idx].val =
         ((u64)(u32)((0x800 - (height >> 1)) * 0x10) << 32) |
         (u64)(u32)((0x800 - (width >> 1)) * 0x10);
-    gMultiplayer_00729510[idx + 1].reg = 0x40;
-    gMultiplayer_00729510[idx + 1].val = ((u64)height << 48) | ((u64)width << 16);
+    D_00729510[idx + 1].reg = 0x40;
+    D_00729510[idx + 1].val = ((u64)height << 48) | ((u64)width << 16);
     GsRegQueueCount = idx + 2;
 
-    MultiplayerFn_002f6968(0, gMultiplayer_00488780, 4, 8, 8, 0, (u32)scratchFbBase);
+    FUN_002f6968(0, D_00488780, 4, 8, 8, 0, (u32)scratchFbBase);
     idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].reg = 0;
-    gMultiplayer_00729510[idx].val = 0x15CULL;
-    gMultiplayer_00729510[idx + 1].reg = 0x42;
-    gMultiplayer_00729510[idx + 1].val = (((u64)(s64)(s8)alpha) << 32) | 0x68ULL;
+    D_00729510[idx].reg = 0;
+    D_00729510[idx].val = 0x15CULL;
+    D_00729510[idx + 1].reg = 0x42;
+    D_00729510[idx + 1].val = (((u64)(s64)(s8)alpha) << 32) | 0x68ULL;
     GsRegQueueCount = idx + 2;
 
-    MultiplayerFn_002f6e68(0, 1);
-    MultiplayerFn_002f6ee0(0, 1);
+    FUN_002f6e68(0, 1);
+    FUN_002f6ee0(0, 1);
     Timer2_FlushTexGsRegs();
 
     oldPtr = dmaBuf->m_pCursor;
@@ -6985,7 +6945,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
         header = reinterpret_cast<GsDirectPacketHeader*>(oldPtr);
     }
 
-    downsampleWidth = (f32)gMultiplayer_004B7D7C;
+    downsampleWidth = (f32)D_004B7D7C;
     u32 headerCount = (u32)(stripCount * 6 + 1);
     s32 centerY = 0x800 - (s32)(height >> 1);
     header->m_nDmaTag = (u64)headerCount | 0x10000000ULL;
@@ -7021,21 +6981,21 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     } while (stripIdx <= (width >> 5));
 
     Timer2_FlushTexGsRegs();
-    MultiplayerFn_002f9ce8();
+    FUN_002f9ce8();
     Timer2_SetZBuffer(0, zbp, zpsm, 0);
 
     idx = GsRegQueueCount;
-    gMultiplayer_00729510[idx].reg = 0x47;
-    gMultiplayer_00729510[idx].val = 0x50003ULL;
-    gMultiplayer_00729510[idx + 1].reg = 0;
-    gMultiplayer_00729510[idx + 1].val = 0x15CULL;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx].val = 0x50003ULL;
+    D_00729510[idx + 1].reg = 0;
+    D_00729510[idx + 1].val = 0x15CULL;
     GsRegQueueCount = idx + 2;
 
-    MultiplayerFn_002f6e68(0, 5);
-    MultiplayerFn_002f6ee0(0, 1);
+    FUN_002f6e68(0, 5);
+    FUN_002f6ee0(0, 1);
     GsState_SetFlags(GsState, 0, 0);
     Timer2_FlushTexGsRegs();
-    MultiplayerFn_002f9ce8();
+    FUN_002f9ce8();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d880);
@@ -7186,7 +7146,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4ec);
 #endif
 
 #ifdef NON_MATCHING
-u32 MultiplayerFn_0032e508(const Vec4f* v) {
+u32 FUN_0032e508(const Vec4f* v) {
     u32 flags;
     __asm__ volatile(
         "ctc2.ni $0, $vi18\n"

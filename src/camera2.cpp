@@ -53,215 +53,215 @@ extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
-extern f32 gCamera2_004CD12C __asm__("D_004CD12C");
-extern f32 gCamera2_004CD130 __asm__("D_004CD130");
+extern f32 D_004CD12C;
+extern f32 D_004CD130;
 extern u32 CWorld_pIgnoreEntity __asm__("D_004CD184");
 extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
 extern u32 ms_modelInfoPtrs __asm__("D_00486518");
 extern f32 CDraw_ms_fFOV __asm__("D_00487484");
-extern u8 gCamera2_0048748C __asm__("D_0048748C");
-extern u8 gCamera2_0048748D __asm__("D_0048748D");
-extern u8 gCamera2_0048748E __asm__("D_0048748E");
-extern u8 gCamera2_0048748F __asm__("D_0048748F");
+extern u8 D_0048748C;
+extern u8 D_0048748D;
+extern u8 D_0048748E;
+extern u8 D_0048748F;
 extern CPool* ms_pVehiclePool __asm__("D_00487A98");
-extern f32 gCamera2_00488EA8 __asm__("D_00488EA8");
-extern s32 gCamera2_00488EAC __asm__("D_00488EAC");
-extern s32 gCamera2_00488EB0 __asm__("D_00488EB0");
-extern s32 gCamera2_00488EC8[] __asm__("D_00488EC8");
-extern s32 gCamera2_00488F08[] __asm__("D_00488F08");
-extern s32 gCamera2_00488F38[] __asm__("D_00488F38");
-extern s32 gCamera2_00488F58[] __asm__("D_00488F58");
-extern s32 gCamera2_00488F70 __asm__("D_00488F70");
-extern u32 gCamera2_00488F78 __asm__("D_00488F78");
-extern s32 gCamera2_00488F94 __asm__("D_00488F94");
-extern u32 gCamera2_00488F98 __asm__("D_00488F98");
-extern s32 gCamera2_00488F9C __asm__("D_00488F9C");
-extern u32 gCamera2_00488FA0 __asm__("D_00488FA0");
-extern s32 gCamera2_00488FA4 __asm__("D_00488FA4");
-extern u32 gCamera2_00488FA8 __asm__("D_00488FA8");
-extern s32 gCamera2_00488FAC __asm__("D_00488FAC");
-extern u32 gCamera2_00488FB0 __asm__("D_00488FB0");
-extern f32 gCamera2_00488FB4 __asm__("D_00488FB4");
-extern f32 gCamera2_00488FB8 __asm__("D_00488FB8");
-extern u32 gCamera2_00488FBC __asm__("D_00488FBC");
-extern f32 gCamera2_00488FC0 __asm__("D_00488FC0");
-extern f32 gCamera2_00488FC4 __asm__("D_00488FC4");
-extern u32 gCamera2_00488FC8 __asm__("D_00488FC8");
+extern f32 D_00488EA8;
+extern s32 D_00488EAC;
+extern s32 D_00488EB0;
+extern s32 D_00488EC8[];
+extern s32 D_00488F08[];
+extern s32 D_00488F38[];
+extern s32 D_00488F58[];
+extern s32 D_00488F70;
+extern u32 D_00488F78;
+extern s32 D_00488F94;
+extern u32 D_00488F98;
+extern s32 D_00488F9C;
+extern u32 D_00488FA0;
+extern s32 D_00488FA4;
+extern u32 D_00488FA8;
+extern s32 D_00488FAC;
+extern u32 D_00488FB0;
+extern f32 D_00488FB4;
+extern f32 D_00488FB8;
+extern u32 D_00488FBC;
+extern f32 D_00488FC0;
+extern f32 D_00488FC4;
+extern u32 D_00488FC8;
 extern f32 g_ObbeCamVerticalHitZ __asm__("D_00488FCC");
 extern f32 g_ObbeCamGroundZ __asm__("D_00488FD0");
 extern f32 g_ObbeCamEntityTopZ __asm__("D_00488FD4");
-extern u32 gCamera2_00488FD8 __asm__("D_00488FD8");
-extern s32 gCamera2_00488FDC __asm__("D_00488FDC");
-extern s32 gCamera2_00488FE0 __asm__("D_00488FE0");
-extern s32 gCamera2_00488FE8 __asm__("D_00488FE8");
-extern s32 gCamera2_00488FEC __asm__("D_00488FEC");
-extern s32 gCamera2_00488FF0 __asm__("D_00488FF0");
-extern s32 gCamera2_00488FF4 __asm__("D_00488FF4");
-extern s32 gCamera2_00489000 __asm__("D_00489000");
-extern s32 gCamera2_00489004 __asm__("D_00489004");
-extern s32 gCamera2_00489008 __asm__("D_00489008");
-extern f32 gCamera2_00489010[] __asm__("D_00489010");
-extern f32 gCamera2_00489038[] __asm__("D_00489038");
-extern s32 gCamera2_00489060[] __asm__("D_00489060");
-extern s32 gCamera2_00489064 __asm__("D_00489064");
-extern s32 gCamera2_00489068 __asm__("D_00489068");
-extern s32 gCamera2_0048906C __asm__("D_0048906C");
-extern s32 gCamera2_00489078 __asm__("D_00489078");
-extern s32 gCamera2_0048907C __asm__("D_0048907C");
-extern s32 gCamera2_00489080 __asm__("D_00489080");
-extern s32 gCamera2_00489084 __asm__("D_00489084");
-extern f32 gCamera2_00489088 __asm__("D_00489088");
-extern f32 gCamera2_0048908C __asm__("D_0048908C");
-extern s32 gCamera2_00489090 __asm__("D_00489090");
-extern s32 gCamera2_00489094 __asm__("D_00489094");
-extern f32 gCamera2_00489098 __asm__("D_00489098");
-extern f32 gCamera2_0048909C __asm__("D_0048909C");
-extern f32 gCamera2_004890A0 __asm__("D_004890A0");
-extern f32 gCamera2_004890A4 __asm__("D_004890A4");
-extern f32 gCamera2_004890A8 __asm__("D_004890A8");
-extern f32 gCamera2_004890AC __asm__("D_004890AC");
-extern f32 gCamera2_004890B0 __asm__("D_004890B0");
-extern f32 gCamera2_004890B4 __asm__("D_004890B4");
-extern f32 gCamera2_004890B8 __asm__("D_004890B8");
-extern f32 gCamera2_004890BC __asm__("D_004890BC");
-extern f32 gCamera2_004890C0 __asm__("D_004890C0");
-extern s32 gCamera2_004890C4 __asm__("D_004890C4");
-extern f32 gCamera2_004890C8 __asm__("D_004890C8");
-extern f32 gCamera2_004890CC __asm__("D_004890CC");
-extern f32 gCamera2_004890D4 __asm__("D_004890D4");
-extern f32 gCamera2_004890D8 __asm__("D_004890D8");
-extern f32 gCamera2_004890DC __asm__("D_004890DC");
-extern f32 gCamera2_004890E0 __asm__("D_004890E0");
-extern s32 gCamera2_004890E4 __asm__("D_004890E4");
-extern f32 gCamera2_004890E8 __asm__("D_004890E8");
-extern f32 gCamera2_004890EC __asm__("D_004890EC");
-extern u32 gCamera2_004890F0 __asm__("D_004890F0");
-extern f32 gCamera2_004890F4 __asm__("D_004890F4");
-extern f32 gCamera2_004890F8 __asm__("D_004890F8");
-extern f32 gCamera2_004890FC __asm__("D_004890FC");
-extern f32 gCamera2_00489100 __asm__("D_00489100");
-extern s32 gCamera2_00489104 __asm__("D_00489104");
-extern f32 gCamera2_00489108 __asm__("D_00489108");
-extern f32 gCamera2_0048910C __asm__("D_0048910C");
-extern f32 gCamera2_00489110 __asm__("D_00489110");
-extern f32 gCamera2_00489114 __asm__("D_00489114");
-extern f32 gCamera2_00489118 __asm__("D_00489118");
-extern f32 gCamera2_0048911C __asm__("D_0048911C");
-extern f32 gCamera2_00489120 __asm__("D_00489120");
-extern s32 gCamera2_00489124 __asm__("D_00489124");
-extern f32 gCamera2_00489128 __asm__("D_00489128");
-extern s32 gCamera2_0048912C __asm__("D_0048912C");
-extern f32 gCamera2_00489130 __asm__("D_00489130");
-extern f32 gCamera2_00489134 __asm__("D_00489134");
-extern f32 gCamera2_00489138 __asm__("D_00489138");
-extern f32 gCamera2_0048913C __asm__("D_0048913C");
-extern f32 gCamera2_00489140 __asm__("D_00489140");
-extern f32 gCamera2_00489144 __asm__("D_00489144");
-extern s32 gCamera2_00489148 __asm__("D_00489148");
-extern s32 gCamera2_0048914C __asm__("D_0048914C");
-extern f32 gCamera2_00489150 __asm__("D_00489150");
-extern f32 gCamera2_00489154 __asm__("D_00489154");
-extern f32 gCamera2_00489158 __asm__("D_00489158");
-extern s32 gCamera2_0048915C __asm__("D_0048915C");
+extern u32 D_00488FD8;
+extern s32 D_00488FDC;
+extern s32 D_00488FE0;
+extern s32 D_00488FE8;
+extern s32 D_00488FEC;
+extern s32 D_00488FF0;
+extern s32 D_00488FF4;
+extern s32 D_00489000;
+extern s32 D_00489004;
+extern s32 D_00489008;
+extern f32 D_00489010[];
+extern f32 D_00489038[];
+extern s32 D_00489060[];
+extern s32 D_00489064;
+extern s32 D_00489068;
+extern s32 D_0048906C;
+extern s32 D_00489078;
+extern s32 D_0048907C;
+extern s32 D_00489080;
+extern s32 D_00489084;
+extern f32 D_00489088;
+extern f32 D_0048908C;
+extern s32 D_00489090;
+extern s32 D_00489094;
+extern f32 D_00489098;
+extern f32 D_0048909C;
+extern f32 D_004890A0;
+extern f32 D_004890A4;
+extern f32 D_004890A8;
+extern f32 D_004890AC;
+extern f32 D_004890B0;
+extern f32 D_004890B4;
+extern f32 D_004890B8;
+extern f32 D_004890BC;
+extern f32 D_004890C0;
+extern s32 D_004890C4;
+extern f32 D_004890C8;
+extern f32 D_004890CC;
+extern f32 D_004890D4;
+extern f32 D_004890D8;
+extern f32 D_004890DC;
+extern f32 D_004890E0;
+extern s32 D_004890E4;
+extern f32 D_004890E8;
+extern f32 D_004890EC;
+extern u32 D_004890F0;
+extern f32 D_004890F4;
+extern f32 D_004890F8;
+extern f32 D_004890FC;
+extern f32 D_00489100;
+extern s32 D_00489104;
+extern f32 D_00489108;
+extern f32 D_0048910C;
+extern f32 D_00489110;
+extern f32 D_00489114;
+extern f32 D_00489118;
+extern f32 D_0048911C;
+extern f32 D_00489120;
+extern s32 D_00489124;
+extern f32 D_00489128;
+extern s32 D_0048912C;
+extern f32 D_00489130;
+extern f32 D_00489134;
+extern f32 D_00489138;
+extern f32 D_0048913C;
+extern f32 D_00489140;
+extern f32 D_00489144;
+extern s32 D_00489148;
+extern s32 D_0048914C;
+extern f32 D_00489150;
+extern f32 D_00489154;
+extern f32 D_00489158;
+extern s32 D_0048915C;
 extern u16* gpModelIndices __asm__("D_0048A040");
-extern u8* gCamera2_0048F374 __asm__("D_0048F374");
+extern u8* D_0048F374;
 extern CHud* TheHud __asm__("D_0048F374");
-extern f32 gCamera2_004B9288[] __asm__("D_004B9288");
-extern f32 gCamera2_004B92A0[] __asm__("D_004B92A0");
-extern f32 gCamera2_004B92B8[] __asm__("D_004B92B8");
-extern u32 gCamera2_004E4910[] __asm__("D_004E4910");
+extern f32 D_004B9288[];
+extern f32 D_004B92A0[];
+extern f32 D_004B92B8[];
+extern u32 D_004E4910[];
 extern CPlayerInfo D_004E4910_PlayerInfo[] __asm__("D_004E4910");
 extern u32 ScriptParams[] __asm__("D_0050DEF8");
 extern u8 Scene_camera[] __asm__("D_0051E490");
 extern u8 DMAudio[] __asm__("D_00520D60");
 extern CVectorPad g_ObbeCamGroundQueryPos __asm__("D_006F43F0");
 extern s32 g_ObbeCamGroundQueryPosValid __asm__("D_006F4400");
-extern f32 g_ObbeCamFixedAnchorPos __asm__("D_006F4410");
-extern f32 gCamera2_006F4414 __asm__("D_006F4414");
-extern f32 gCamera2_006F4418 __asm__("D_006F4418");
-extern u32 gCamera2_006F441C __asm__("D_006F441C");
-extern s32 gCamera2_006F4420 __asm__("D_006F4420");
-extern f32 gCamera2_006F4430 __asm__("D_006F4430");
-extern f32 gCamera2_006F4434 __asm__("D_006F4434");
-extern f32 gCamera2_006F4438 __asm__("D_006F4438");
-extern u32 gCamera2_006F443C __asm__("D_006F443C");
-extern s32 gCamera2_006F4440 __asm__("D_006F4440");
-extern s32 gCamera2_006F4444 __asm__("D_006F4444");
-extern s32 gCamera2_006F4448 __asm__("D_006F4448");
-extern f32 gCamera2_006F4450 __asm__("D_006F4450");
-extern f32 gCamera2_006F4454 __asm__("D_006F4454");
-extern f32 gCamera2_006F4458 __asm__("D_006F4458");
-extern u32 gCamera2_006F445C __asm__("D_006F445C");
-extern f32 gCamera2_006F4460 __asm__("D_006F4460");
-extern f32 gCamera2_006F4464 __asm__("D_006F4464");
-extern f32 gCamera2_006F4468 __asm__("D_006F4468");
-extern u32 gCamera2_006F446C __asm__("D_006F446C");
-extern s32 gCamera2_006F4470 __asm__("D_006F4470");
-extern s32 gCamera2_006F4474 __asm__("D_006F4474");
-extern s32 gCamera2_006F4478 __asm__("D_006F4478");
-extern f32 g_ObbeCamFlyByPos __asm__("D_006F4480");
-extern f32 gCamera2_006F4484 __asm__("D_006F4484");
-extern f32 gCamera2_006F4488 __asm__("D_006F4488");
-extern u32 gCamera2_006F448C __asm__("D_006F448C");
-extern s32 gCamera2_006F4490 __asm__("D_006F4490");
-extern f32 gCamera2_006F4494 __asm__("D_006F4494");
-extern s32 gCamera2_006F4498 __asm__("D_006F4498");
-extern s32 gCamera2_006F449C __asm__("D_006F449C");
-extern s32 gCamera2_006F44A0 __asm__("D_006F44A0");
-extern f32 gCamera2_006F44A4 __asm__("D_006F44A4");
-extern s32 gCamera2_006F44A8 __asm__("D_006F44A8");
-extern s32 gCamera2_006F44AC __asm__("D_006F44AC");
-extern f32 gCamera2_006F44B0 __asm__("D_006F44B0");
-extern f32 gCamera2_006F44B4 __asm__("D_006F44B4");
-extern s32 gCamera2_006F44B8 __asm__("D_006F44B8");
-extern s32 gCamera2_006F44BC __asm__("D_006F44BC");
-extern s32 gCamera2_006F44C0 __asm__("D_006F44C0");
-extern s32 gCamera2_006F44C4 __asm__("D_006F44C4");
+extern f32 D_006F4410;
+extern f32 D_006F4414;
+extern f32 D_006F4418;
+extern u32 D_006F441C;
+extern s32 D_006F4420;
+extern f32 D_006F4430;
+extern f32 D_006F4434;
+extern f32 D_006F4438;
+extern u32 D_006F443C;
+extern s32 D_006F4440;
+extern s32 D_006F4444;
+extern s32 D_006F4448;
+extern f32 D_006F4450;
+extern f32 D_006F4454;
+extern f32 D_006F4458;
+extern u32 D_006F445C;
+extern f32 D_006F4460;
+extern f32 D_006F4464;
+extern f32 D_006F4468;
+extern u32 D_006F446C;
+extern s32 D_006F4470;
+extern s32 D_006F4474;
+extern s32 D_006F4478;
+extern f32 D_006F4480;
+extern f32 D_006F4484;
+extern f32 D_006F4488;
+extern u32 D_006F448C;
+extern s32 D_006F4490;
+extern f32 D_006F4494;
+extern s32 D_006F4498;
+extern s32 D_006F449C;
+extern s32 D_006F44A0;
+extern f32 D_006F44A4;
+extern s32 D_006F44A8;
+extern s32 D_006F44AC;
+extern f32 D_006F44B0;
+extern f32 D_006F44B4;
+extern s32 D_006F44B8;
+extern s32 D_006F44BC;
+extern s32 D_006F44C0;
+extern s32 D_006F44C4;
 extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 TheCamera_Cams[] __asm__("D_006F4540");
-extern u32 gCamera2_006F4D64 __asm__("D_006F4D64");
-extern u8 g_ObbeCamNoise[] __asm__("D_006F5120");
-extern u32 g_ObbeCamFixedData[] __asm__("D_006F5540");
-extern f32 gCamera2_006F5544 __asm__("D_006F5544");
-extern f32 gCamera2_006F5548 __asm__("D_006F5548");
-extern u32 gCamera2_006F554C __asm__("D_006F554C");
-extern f32 gCamera2_006F5550 __asm__("D_006F5550");
-extern f32 gCamera2_006F5554 __asm__("D_006F5554");
-extern f32 gCamera2_006F5558 __asm__("D_006F5558");
-extern u32 gCamera2_006F555C __asm__("D_006F555C");
-extern f32 gCamera2_006F5560 __asm__("D_006F5560");
-extern f32 gCamera2_006F5564 __asm__("D_006F5564");
-extern f32 gCamera2_006F5568 __asm__("D_006F5568");
-extern f32 gCamera2_006F556C __asm__("D_006F556C");
-extern f32 gCamera2_006F5570 __asm__("D_006F5570");
-extern f32 gCamera2_006F5574 __asm__("D_006F5574");
-extern f32 gCamera2_006F5578 __asm__("D_006F5578");
-extern f32 gCamera2_006F557C __asm__("D_006F557C");
-extern f32 gCamera2_006F5580 __asm__("D_006F5580");
-extern u32 gCamera2_006F5584 __asm__("D_006F5584");
-extern s32 gCamera2_006F5588 __asm__("D_006F5588");
-extern s32 gCamera2_006F558C __asm__("D_006F558C");
-extern f32 gCamera2_006F55A0 __asm__("D_006F55A0");
-extern f32 gCamera2_006F55A4 __asm__("D_006F55A4");
-extern f32 gCamera2_006F55A8 __asm__("D_006F55A8");
-extern u32 gCamera2_006F55AC __asm__("D_006F55AC");
-extern s32 gCamera2_006F55B0 __asm__("D_006F55B0");
-extern s32 gCamera2_006F55B4 __asm__("D_006F55B4");
-extern s32 gCamera2_006F55B8 __asm__("D_006F55B8");
-extern s32 gCamera2_006F55BC __asm__("D_006F55BC");
-extern f32 gCamera2_006F55C0 __asm__("D_006F55C0");
-extern f32 gCamera2_006F55C4 __asm__("D_006F55C4");
-extern f32 gCamera2_006F55C8 __asm__("D_006F55C8");
-extern f32 gCamera2_006F55CC __asm__("D_006F55CC");
-extern f32 gCamera2_006F55D0 __asm__("D_006F55D0");
-extern s32 gCamera2_006F55D8 __asm__("D_006F55D8");
-extern u32 gCamera2_006F55DC __asm__("D_006F55DC");
-extern f32 gCamera2_006F55E0 __asm__("D_006F55E0");
-extern s32 gCamera2_006F55E4 __asm__("D_006F55E4");
-extern s32 gCamera2_006F55E8 __asm__("D_006F55E8");
-extern s32 gCamera2_006F55EC __asm__("D_006F55EC");
-extern f32 gCamera2_006F55F0 __asm__("D_006F55F0");
-extern s32 gCamera2_006F55F4 __asm__("D_006F55F4");
+extern u32 D_006F4D64;
+extern u8 D_006F5120[];
+extern u32 D_006F5540[];
+extern f32 D_006F5544;
+extern f32 D_006F5548;
+extern u32 D_006F554C;
+extern f32 D_006F5550;
+extern f32 D_006F5554;
+extern f32 D_006F5558;
+extern u32 D_006F555C;
+extern f32 D_006F5560;
+extern f32 D_006F5564;
+extern f32 D_006F5568;
+extern f32 D_006F556C;
+extern f32 D_006F5570;
+extern f32 D_006F5574;
+extern f32 D_006F5578;
+extern f32 D_006F557C;
+extern f32 D_006F5580;
+extern u32 D_006F5584;
+extern s32 D_006F5588;
+extern s32 D_006F558C;
+extern f32 D_006F55A0;
+extern f32 D_006F55A4;
+extern f32 D_006F55A8;
+extern u32 D_006F55AC;
+extern s32 D_006F55B0;
+extern s32 D_006F55B4;
+extern s32 D_006F55B8;
+extern s32 D_006F55BC;
+extern f32 D_006F55C0;
+extern f32 D_006F55C4;
+extern f32 D_006F55C8;
+extern f32 D_006F55CC;
+extern f32 D_006F55D0;
+extern s32 D_006F55D8;
+extern u32 D_006F55DC;
+extern f32 D_006F55E0;
+extern s32 D_006F55E4;
+extern s32 D_006F55E8;
+extern s32 D_006F55EC;
+extern f32 D_006F55F0;
+extern s32 D_006F55F4;
 extern f32 g_ObbeCamStoredFOV __asm__("D_006F5600");
 extern f32 g_ObbeCamSceneValue __asm__("D_006F5604");
 extern CVectorPad g_ObbeCamSource __asm__("D_006F50E0");
@@ -270,88 +270,88 @@ extern CVectorPad g_ObbeCamRight __asm__("D_006F5100");
 extern CVectorPad g_ObbeCamFront __asm__("D_006F5110");
 
 void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
-void* Camera2Fn_0018f3f0(void*) __asm__("FUN_0018f3f0");
-void* Camera2Fn_0018f440(void*) __asm__("FUN_0018f440");
+void* FUN_0018f3f0(void*);
+void* FUN_0018f440(void*);
 f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
 s32 CWorld_GetIsLineOfSightClear(void*, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 CWorld_ProcessLineOfSight(void*, void*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
 s32 CWorld_ProcessVerticalLine(f32, void*, void*, void*, s32, s32, s32, s32, s32) __asm__("FUN_001921a0");
 f32 CWorld_FindGroundZFor3DCoord(f32, f32, f32, s32*) __asm__("FUN_001967f8");
-f32 Camera2Fn_00196898(f32, f32, f32, s32*) __asm__("FUN_00196898");
+f32 FUN_00196898(f32, f32, f32, s32*);
 void CWorld_FindObjectsInRange(f32, const CVector*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32) __asm__("FUN_00194858");
 s32 CWorld_TestSphereAgainstWorld(f32, void*, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
 void InitCMBlur(CMBlur* blur) __asm__("FUN_001abaa8");
-void Camera2Fn_001ace40(void*, void*) __asm__("FUN_001ace40");
-void Camera2Fn_001ad5c8(void*, void*) __asm__("FUN_001ad5c8");
+void FUN_001ace40(void*, void*);
+void FUN_001ad5c8(void*, void*);
 void* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
-void* Camera2Fn_00218990(u32) __asm__("FUN_00218990");
+void* FUN_00218990(u32);
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
 CEntity* CPed_GetSeekTarget(CPed* ped) __asm__("FUN_00218990");
-void FindPlayerCoors(CVectorPad*) __asm__("FUN_0024a150");
-CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
-void* Camera2Fn_0024a2d0(void) __asm__("FUN_0024a2d0");
-void* FindPlayerEntity(void) __asm__("FUN_0024a350");
-void* Camera2Fn_0024a430(void) __asm__("FUN_0024a430");
-void Camera2Fn_00254b90(void*, void*, s32, void*) __asm__("FUN_00254b90");
+void FUN_0024a150(CVectorPad*);
+CVectorPad* FUN_0024a238(void);
+void* FUN_0024a2d0(void);
+void* FUN_0024a350(void);
+void* FUN_0024a430(void);
+void FUN_00254b90(void*, void*, s32, void*);
 void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s32 count, u32* params) __asm__("FUN_00254b90");
 s32 CWaterLevel_GetWaterLevel(f32, f32, f32, void*, s32) __asm__("FUN_0026ee50");
-s32 GetWaterLevelNoWaves(f32, f32, f32, f32*) __asm__("FUN_0026f108");
-void Camera2Fn_00292b48(void*) __asm__("FUN_00292b48");
+s32 FUN_0026f108(f32, f32, f32, f32*);
+void FUN_00292b48(void*);
 void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
-void Camera2Fn_002fa628(void*, u32) __asm__("FUN_002fa628");
-void Camera2Fn_002fa668(void*, u32) __asm__("FUN_002fa668");
+void FUN_002fa628(void*, u32);
+void FUN_002fa668(void*, u32);
 void CColSphere_Set(f32, void*, void*, s32, s32) __asm__("FUN_0031a1e0");
-void Camera2Fn_0031f3b0(void*, s32) __asm__("FUN_0031f3b0");
-s32 Camera2Fn_0031f3b8(void*) __asm__("FUN_0031f3b8");
-void Camera2Fn_0031f3c0(void*, s32) __asm__("FUN_0031f3c0");
-void Camera2Fn_003659a8(s16, u32) __asm__("FUN_003659a8");
-void Camera2Fn_003659d0(s16, u32, u32) __asm__("FUN_003659d0");
-void Camera2Fn_003659f8(s16, u32, u32) __asm__("FUN_003659f8");
-void Camera2Fn_00365a20(s16, u8) __asm__("FUN_00365a20");
-void Camera2Fn_00365a60(s16, f32) __asm__("FUN_00365a60");
-void Camera2Fn_00365b18(s16, u16, u16) __asm__("FUN_00365b18");
+void FUN_0031f3b0(void*, s32);
+s32 FUN_0031f3b8(void*);
+void FUN_0031f3c0(void*, s32);
+void FUN_003659a8(s16, u32);
+void FUN_003659d0(s16, u32, u32);
+void FUN_003659f8(s16, u32, u32);
+void FUN_00365a20(s16, u8);
+void FUN_00365a60(s16, f32);
+void FUN_00365b18(s16, u16, u16);
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 void CEntity_RegisterReference(CEntity*, CEntity**) __asm__("FUN_0036d480");
 void CleanUpOldReference(CEntity*, CEntity**) __asm__("FUN_0036d4f8");
-s32 Camera2Fn_00377560(void*, s32, void*) __asm__("FUN_00377560");
-void Camera2Fn_003775d0(void*) __asm__("FUN_003775d0");
-s32 Camera2Fn_00377938(void*, s32, u32) __asm__("FUN_00377938");
-void Camera2Fn_0037c9c8(void*, s16) __asm__("FUN_0037c9c8");
-void Camera2Fn_0037dda0(void*, void*, s16, s16, s32) __asm__("FUN_0037dda0");
-s32 Camera2Fn_0037e210(void*, s32) __asm__("FUN_0037e210");
+s32 FUN_00377560(void*, s32, void*);
+void FUN_003775d0(void*);
+s32 FUN_00377938(void*, s32, u32);
+void FUN_0037c9c8(void*, s16);
+void FUN_0037dda0(void*, void*, s16, s16, s32);
+s32 FUN_0037e210(void*, s32);
 void InitPlaceableBase(CCamera* camera) __asm__("FUN_003a6070");
 void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
 s32 GetVehicleAppearance(void) __asm__("FUN_003e6938");
 s32 CAutomobile_CanPedOpenLocks(CVehicle*, CPed*) __asm__("FUN_003e9930");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
-s32 Camera2Fn_00443bc8(u32, s32) __asm__("FUN_00443bc8");
+s32 FUN_00443bc8(u32, s32);
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
 f32 GameSin(f32) __asm__("FUN_0044a2d0");
 f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void CHud_Alloc(void) __asm__("FUN_00470cf8");
-u32* Camera2Fn_00472818(void*, void*) __asm__("FUN_00472818");
+u32* FUN_00472818(void*, void*);
 
-void StoreObbeCamState(u8* param_1) __asm__("FUN_00381db8");
-f32 GetGroundHeightAtCameraPos(u8* cam, s32 mode) __asm__("FUN_00381818");
-void GetObbeCamTargetData(u8* cam, void** outEnt1, void** outEnt2, u32* outPos, u32* outPrevPos,
+void FUN_00381db8(u8* param_1);
+f32 FUN_00381818(u8* cam, s32 mode);
+void FUN_00381af0(u8* cam, void** outEnt1, void** outEnt2, u32* outPos, u32* outPrevPos,
                   u32* outUp, u32* outRight, u32* outFront, f32* outMoveSpeed, f32* outMoveMag,
                   f32* outTurnSpeed, f32* outTurnMag, s32 p13);
-void InitObbeCamNoise(u8* p) __asm__("FUN_00381f08");
-void ResetObbeCamNoise(f32* param_1) __asm__("FUN_00382018");
-void AdvanceObbeCamNoise(f32 param_1, f32* param_2) __asm__("FUN_003820c0");
-void SetObbeCamView(f32, f32, f32, f32, u8*, f32*, f32*) __asm__("FUN_003825a8");
-void RandomizeObbeCamFixedParams(u8* param_1) __asm__("FUN_00382e30");
-void ResetObbeCamFixedData(u8* param_1) __asm__("FUN_00382f08");
-void InitObbeCamFixedData(u8* param_1) __asm__("FUN_00382f40");
-s32 CheckObbeCam20(u8* cam) __asm__("FUN_00383028");
-s32 CheckObbeCam21(u8* cam, s32 flag) __asm__("FUN_00383ca8");
-s32 CheckObbeCam22(u8* cam, s32 flag) __asm__("FUN_003846c8");
-s32 CheckObbeCam26(u8* cam) __asm__("FUN_00385b10");
-s32 CheckObbeCam27(u8* cam) __asm__("FUN_003861d8");
-s32 CheckObbeCam28(u8* cam) __asm__("FUN_003868c0");
+void FUN_00381f08(u8* p);
+void FUN_00382018(f32* param_1);
+void FUN_003820c0(f32 param_1, f32* param_2);
+void FUN_003825a8(f32, f32, f32, f32, u8*, f32*, f32*);
+void FUN_00382e30(u8* param_1);
+void FUN_00382f08(u8* param_1);
+void FUN_00382f40(u8* param_1);
+s32 FUN_00383028(u8* cam);
+s32 FUN_00383ca8(u8* cam, s32 flag);
+s32 FUN_003846c8(u8* cam, s32 flag);
+s32 FUN_00385b10(u8* cam);
+s32 FUN_003861d8(u8* cam);
+s32 FUN_003868c0(u8* cam);
 s32 CheckObbeCamFrame(f32 t, CCam* cam, s32 mode, CVectorPad* camPos, CVectorPad* targetPos,
                       s32 checkLos) __asm__("FUN_00386d10");
 
@@ -375,7 +375,7 @@ void CCamera::CalculateDerivedValues(void) {
     inverse.pAttachedMatrix = NULL;
     inverse.m_unused44 = 0;
     inverse.m_nFlags = 0;
-    Camera2Fn_00472818(&m_matrix, &inverse);
+    FUN_00472818(&m_matrix, &inverse);
 
     CameraMatrixTemp result;
     result.matrix = inverse.matrix;
@@ -473,7 +473,7 @@ void CCamera::ProcessFade(void) {
         reachedTarget = (m_fFLOATingFade <= 0.0f);
     } else {
         if (m_iFadingDirection != 0) {
-            gCamera2_0048748F = (u8)(s32)m_fFLOATingFade;
+            D_0048748F = (u8)(s32)m_fFLOATingFade;
             return;
         }
         if (m_fTimeToFadeOut == 0.0f) {
@@ -488,7 +488,7 @@ void CCamera::ProcessFade(void) {
         m_fFLOATingFade = targetFade;
         m_bFading = 0;
     }
-    gCamera2_0048748F = (u8)(s32)m_fFLOATingFade;
+    D_0048748F = (u8)(s32)m_fFLOATingFade;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b620);
@@ -503,8 +503,8 @@ void CCamera::ProcessMusicFade(void) {
         }
         m_bIgnoreFadingStuffForMusic = 1;
         m_bMusicFadeFinished = 0;
-        Camera2Fn_002fa628(DMAudio, 0x7F);
-        Camera2Fn_002fa668(DMAudio, 0x7F);
+        FUN_002fa628(DMAudio, 0x7F);
+        FUN_002fa668(DMAudio, 0x7F);
         return;
     }
     f32 targetFade;
@@ -538,8 +538,8 @@ void CCamera::ProcessMusicFade(void) {
     fadeValue = m_fFLOATingFadeMusic;
 apply_volume:
     u32 volume = (u32)(s32)(127.0f - fadeValue * 0.49803925f) & 0xFF;
-    Camera2Fn_002fa628(DMAudio, volume);
-    Camera2Fn_002fa668(DMAudio, volume);
+    FUN_002fa628(DMAudio, volume);
+    FUN_002fa668(DMAudio, volume);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b778);
@@ -549,30 +549,30 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b778);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CCamera::ProcessObbeCinemaCameraCar(void) {
     s32 tries = 0;
-    if (gCamera2_00488F78 == 0) {
-        gCamera2_00488F70 = 1;
-        gCamera2_00488F94 = -1;
+    if (D_00488F78 == 0) {
+        D_00488F70 = 1;
+        D_00488F94 = -1;
     } else {
-        if (Camera2Fn_00377938(this, gCamera2_00488EC8[gCamera2_00488F94], gCamera2_00488F98) == 0) {
-            m_iModeObbeCamIsInForCar = gCamera2_00488F94;
-            gCamera2_00488F78 = 1;
+        if (FUN_00377938(this, D_00488EC8[D_00488F94], D_00488F98) == 0) {
+            m_iModeObbeCamIsInForCar = D_00488F94;
+            D_00488F78 = 1;
             return;
         }
     }
     while (true) {
-        gCamera2_00488F94 = (gCamera2_00488F94 + 1) % 14;
-        if (Camera2Fn_0037e210(this, gCamera2_00488EC8[gCamera2_00488F94]) != 0 || tries > 14) {
+        D_00488F94 = (D_00488F94 + 1) % 14;
+        if (FUN_0037e210(this, D_00488EC8[D_00488F94]) != 0 || tries > 14) {
             break;
         }
         tries++;
     }
-    gCamera2_00488F98 = m_snTimeInMilliseconds;
+    D_00488F98 = m_snTimeInMilliseconds;
     if (tries > 13) {
-        gCamera2_00488F94 = 14;
-        Camera2Fn_0037e210(this, gCamera2_00488EC8[14]);
+        D_00488F94 = 14;
+        FUN_0037e210(this, D_00488EC8[14]);
     }
-    m_iModeObbeCamIsInForCar = gCamera2_00488F94;
-    gCamera2_00488F78 = 1;
+    m_iModeObbeCamIsInForCar = D_00488F94;
+    D_00488F78 = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b938);
@@ -582,30 +582,30 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b938);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CCamera::ProcessObbeCinemaCameraBoat(void) {
     s32 tries = 0;
-    if (gCamera2_00488F78 == 0) {
-        gCamera2_00488F70 = 1;
-        gCamera2_00488F9C = -1;
+    if (D_00488F78 == 0) {
+        D_00488F70 = 1;
+        D_00488F9C = -1;
     } else {
-        if (Camera2Fn_00377938(this, gCamera2_00488F08[gCamera2_00488F9C], gCamera2_00488FA0) == 0) {
-            m_iModeObbeCamIsInForCar = gCamera2_00488F9C;
-            gCamera2_00488F78 = 1;
+        if (FUN_00377938(this, D_00488F08[D_00488F9C], D_00488FA0) == 0) {
+            m_iModeObbeCamIsInForCar = D_00488F9C;
+            D_00488F78 = 1;
             return;
         }
     }
     while (true) {
-        gCamera2_00488F9C = (gCamera2_00488F9C + 1) % 10;
-        if (Camera2Fn_0037e210(this, gCamera2_00488F08[gCamera2_00488F9C]) != 0 || tries > 10) {
+        D_00488F9C = (D_00488F9C + 1) % 10;
+        if (FUN_0037e210(this, D_00488F08[D_00488F9C]) != 0 || tries > 10) {
             break;
         }
         tries++;
     }
-    gCamera2_00488FA0 = m_snTimeInMilliseconds;
+    D_00488FA0 = m_snTimeInMilliseconds;
     if (tries > 9) {
-        gCamera2_00488F9C = 10;
-        Camera2Fn_0037e210(this, gCamera2_00488F08[10]);
+        D_00488F9C = 10;
+        FUN_0037e210(this, D_00488F08[10]);
     }
-    m_iModeObbeCamIsInForCar = gCamera2_00488F9C;
-    gCamera2_00488F78 = 1;
+    m_iModeObbeCamIsInForCar = D_00488F9C;
+    D_00488F78 = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037bab8);
@@ -615,41 +615,41 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037bab8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CCamera::ProcessObbeCinemaCameraHeli(void) {
     s32 tries = 0;
-    if (gCamera2_00488F78 == 0) {
-        gCamera2_00488F70 = 1;
-        gCamera2_00488FA4 = -1;
+    if (D_00488F78 == 0) {
+        D_00488F70 = 1;
+        D_00488FA4 = -1;
     } else {
-        if (Camera2Fn_00377938(this, gCamera2_00488F38[gCamera2_00488FA4], gCamera2_00488FA8) == 0) {
-            m_iModeObbeCamIsInForCar = gCamera2_00488FA4;
-            gCamera2_00488F78 = 1;
+        if (FUN_00377938(this, D_00488F38[D_00488FA4], D_00488FA8) == 0) {
+            m_iModeObbeCamIsInForCar = D_00488FA4;
+            D_00488F78 = 1;
             return;
         }
     }
-    gCamera2_00488FA4++;
-    if (gCamera2_00488FA4 > 6) {
-        gCamera2_00488FA4 = 0;
+    D_00488FA4++;
+    if (D_00488FA4 > 6) {
+        D_00488FA4 = 0;
     }
     while (true) {
-        if (Camera2Fn_0037e210(this, gCamera2_00488F38[gCamera2_00488FA4]) != 0 || tries > 7) {
+        if (FUN_0037e210(this, D_00488F38[D_00488FA4]) != 0 || tries > 7) {
             break;
         }
-        gCamera2_00488FA4++;
-        if (gCamera2_00488FA4 > 6) {
-            gCamera2_00488FA4 = 0;
+        D_00488FA4++;
+        if (D_00488FA4 > 6) {
+            D_00488FA4 = 0;
         }
         tries++;
     }
     if (tries < 7) {
-        gCamera2_00488FA8 = m_snTimeInMilliseconds;
+        D_00488FA8 = m_snTimeInMilliseconds;
     } else {
-        gCamera2_00488FA4 = 7;
+        D_00488FA4 = 7;
         if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING) {
-            Camera2Fn_0037e210(this, 0x1D);
-            gCamera2_00488FA8 = m_snTimeInMilliseconds;
+            FUN_0037e210(this, 0x1D);
+            D_00488FA8 = m_snTimeInMilliseconds;
         }
     }
-    m_iModeObbeCamIsInForCar = gCamera2_00488FA4;
-    gCamera2_00488F78 = 1;
+    m_iModeObbeCamIsInForCar = D_00488FA4;
+    D_00488F78 = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037bc38);
@@ -657,19 +657,19 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037bc38);
 
 #ifdef NON_MATCHING
 void CCamera::ProcessObbeCinemaCameraPed(void) {
-    if (gCamera2_00488F78 == 0) {
-        gCamera2_00488FAC = -1;
+    if (D_00488F78 == 0) {
+        D_00488FAC = -1;
     } else {
-        if (IsItTimeForNewcam(gCamera2_00488F58[gCamera2_00488FAC], gCamera2_00488FB0) == 0) {
-            gCamera2_00488F78 = 1;
+        if (IsItTimeForNewcam(D_00488F58[D_00488FAC], D_00488FB0) == 0) {
+            D_00488F78 = 1;
             return;
         }
     }
     do {
-        gCamera2_00488FAC = (gCamera2_00488FAC + 1) % 5;
-    } while (Camera2Fn_0037e210(this, gCamera2_00488F58[gCamera2_00488FAC]) == 0);
-    gCamera2_00488FB0 = m_snTimeInMilliseconds;
-    gCamera2_00488F78 = 1;
+        D_00488FAC = (D_00488FAC + 1) % 5;
+    } while (FUN_0037e210(this, D_00488F58[D_00488FAC]) == 0);
+    D_00488FB0 = m_snTimeInMilliseconds;
+    D_00488F78 = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037bdc0);
@@ -690,39 +690,12 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037bef0);
 
 #ifdef NON_MATCHING
 void CCamera::RenderMotionBlur(void) {
-    Camera2Fn_001ace40(&m_Blur, m_pRwCamera);
+    FUN_001ace40(&m_Blur, m_pRwCamera);
 }
 #else
 extern "C" {
-extern "C" {
-    void Camera2Fn_0037bf10(u8* cam) __asm__("FUN_0037bf10");
-    void Camera2Fn_0037c2a0(u8* cam, f32* vec) __asm__("FUN_0037c2a0");
-    void Camera2Fn_0037c3a8(u8* cam, f32* v1, f32* v2) __asm__("FUN_0037c3a8");
-    void Camera2Fn_0037c3f8(u8* cam, u8 r, u8 g, u8 b) __asm__("FUN_0037c3f8");
-    void Camera2Fn_0037c478(f32 val, u8* cam) __asm__("FUN_0037c478");
-    void Camera2Fn_0037c488(u8* cam, s16 mode) __asm__("FUN_0037c488");
-    s32 Camera2Fn_0037c568(u8* cam) __asm__("FUN_0037c568");
-    void Camera2Fn_0037c5b0(f32 p1, f32 p2, u8* cam, u32 p4) __asm__("FUN_0037c5b0");
-    void Camera2Fn_0037c6d0(u8* cam, void* p2) __asm__("FUN_0037c6d0");
-    void Camera2Fn_0037c7b8(u8* cam) __asm__("FUN_0037c7b8");
-    void Camera2Fn_0037c800(u8* cam) __asm__("FUN_0037c800");
-    void Camera2Fn_0037dea8(u8* cam, f32* vec, s16 switchType, s32 p4) __asm__("FUN_0037dea8");
-    s32 IsCameraUnderwater(void) __asm__("FUN_0037e198");
-    void Camera2Fn_00381478(u8* cam, f32* vec) __asm__("FUN_00381478");
-    f32 GetObbeCamHeightAboveGround(u8* cam) __asm__("FUN_00381ab0");
-    s32 ClearObbeCamStateA(void) __asm__("FUN_00385aa0");
-    s32 ClearObbeCamStateB(void) __asm__("FUN_00385ab0");
-    void Camera2Fn_00387020(void) __asm__("FUN_00387020");
-    s32 Camera2Fn_00387040(u8* L) __asm__("FUN_00387040");
-    s32 Camera2Fn_00387090(u8* L) __asm__("FUN_00387090");
-    s32 Camera2Fn_003870e0(u8* L) __asm__("FUN_003870e0");
-    s32 ScriptSetZoneFlag(u8* L) __asm__("FUN_00387130");
-    s32 ScriptSetZoneParams(u8* L) __asm__("FUN_003871d8");
-    s32 ScriptSetZoneFloatParam(u8* L) __asm__("FUN_00387228");
-}
-
-void Camera2Fn_0037bf10(u8* cam) {
-    Camera2Fn_001ace40(cam + 0xBD8, *(void**)(cam + 0x7F4));
+void FUN_0037bf10(u8* cam) {
+    FUN_001ace40(cam + 0xBD8, *(void**)(cam + 0x7F4));
 }
 } // extern "C"
 #endif
@@ -823,7 +796,7 @@ void CCamera::SetTargetPosition(const CVectorPad& pos) {
 }
 #else
 extern "C" {
-void Camera2Fn_0037c2a0(u8* cam, f32* vec) {
+void FUN_0037c2a0(u8* cam, f32* vec) {
     f32* dst = (f32*)(cam + 0x830);
     dst[0] = vec[0];
     dst[1] = vec[1];
@@ -873,7 +846,7 @@ void CCamera::SetCamPositionForFixedMode(const CVectorPad& pos, const CVectorPad
 }
 #else
 extern "C" {
-void Camera2Fn_0037c3a8(u8* cam, f32* v1, f32* v2) {
+void FUN_0037c3a8(u8* cam, f32* v1, f32* v2) {
     f32* p1 = (f32*)(cam + 0x990);
     f32* p2 = (f32*)(cam + 0x9A0);
     p1[0] = v1[0];
@@ -891,14 +864,14 @@ void Camera2Fn_0037c3a8(u8* cam, f32* v1, f32* v2) {
 
 #ifdef NON_MATCHING
 void CCamera::SetFadeColour(u8 r, u8 g, u8 b) {
-    if (!m_bFading && (f32)gCamera2_0048748F != 255.0f) {
+    if (!m_bFading && (f32)D_0048748F != 255.0f) {
         m_bFadeToBlack = 0;
         if (r == 2 && g == 2 && b == 2) {
             m_bFadeToBlack = 1;
         }
-        gCamera2_0048748C = r;
-        gCamera2_0048748D = g;
-        gCamera2_0048748E = b;
+        D_0048748C = r;
+        D_0048748D = g;
+        D_0048748E = b;
     }
 }
 
@@ -927,36 +900,36 @@ void CCamera::SetNewPlayerWeaponMode(s16 mode) {
 #else
 extern "C" {
 
-void Camera2Fn_0037c3f8(u8* cam, u8 r, u8 g, u8 b) {
-    if (*(u8*)(cam + 0xAF0) == 0 && (f32)gCamera2_0048748F != 255.0f) {
+void FUN_0037c3f8(u8* cam, u8 r, u8 g, u8 b) {
+    if (*(u8*)(cam + 0xAF0) == 0 && (f32)D_0048748F != 255.0f) {
         *(u32*)(cam + 0x7CC) = 0;
         if (r == 2 && g == 2 && b == 2) {
             *(u32*)(cam + 0x7CC) = 1;
         }
-        gCamera2_0048748C = r;
-        gCamera2_0048748D = g;
-        gCamera2_0048748E = b;
+        D_0048748C = r;
+        D_0048748D = g;
+        D_0048748E = b;
     }
 }
 
-void Camera2Fn_0037c478(f32 val, u8* cam) {
+void FUN_0037c478(f32 val, u8* cam) {
     *(f32*)(cam + 0x928) = val;
     *(u32*)(cam + 0x894) = 1;
 }
 
-void Camera2Fn_0037c488(u8* cam, s16 mode) {
+void FUN_0037c488(u8* cam, s16 mode) {
     s32 m = (s32)mode;
     if (CWeapon_bPhotographHasBeenTaken != 1) {
         *(s16*)(cam + 0x7F0) = mode;
         if (*(s32*)(cam + 0x874) == 0 &&
             *(s16*)((u32)cam[0x50] * 0x270 + cam + 0x70) != 0xF &&
             ((u32)(m - 7) < 2 || m == 0x2E || m == 0x2F || m == 0x22)) {
-            void* ped = Camera2Fn_0024a430();
-            if (ped == NULL || (*(u64*)((u8*)Camera2Fn_0024a430() + 0xCC8) & 0x20000000000000ULL) == 0) {
-                if (gCamera2_0048F374 == NULL) {
+            void* ped = FUN_0024a430();
+            if (ped == NULL || (*(u64*)((u8*)FUN_0024a430() + 0xCC8) & 0x20000000000000ULL) == 0) {
+                if (D_0048F374 == NULL) {
                     CHud_Alloc();
                 }
-                *(u32*)(gCamera2_0048F374 + 0x2C24) = 2;
+                *(u32*)(D_0048F374 + 0x2C24) = 2;
             }
         }
     }
@@ -984,7 +957,7 @@ void CCamera::SetParametersForScriptInterpolation(f32 stopMovingPercent, f32 cat
 #else
 extern "C" {
 
-s32 Camera2Fn_0037c568(u8* cam) {
+s32 FUN_0037c568(u8* cam) {
     s16 mode = *(s16*)(cam + 0x7F0);
     if (mode == 7 || mode == 0x22 || mode == 8 || mode == 0x2D || mode == 0x2F || mode == 0x2E) {
         return 1;
@@ -992,7 +965,7 @@ s32 Camera2Fn_0037c568(u8* cam) {
     return 0;
 }
 
-void Camera2Fn_0037c5b0(f32 p1, f32 p2, u8* cam, u32 p4) {
+void FUN_0037c5b0(f32 p1, f32 p2, u8* cam, u32 p4) {
     *(u32*)(cam + 0xBC4) = p4;
     *(u32*)(cam + 0xB00) = 1;
     *(f32*)(cam + 0xBBC) = p1 * 0.01f;
@@ -1031,7 +1004,7 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c5e0);
 
 void CCamera::SetRwCamera(void* pRwCamera) {
     m_pRwCamera = pRwCamera;
-    CMatrix* frameMat = (CMatrix*)Camera2Fn_0018f3f0(pRwCamera);
+    CMatrix* frameMat = (CMatrix*)FUN_0018f3f0(pRwCamera);
     if (m_placeable.m_pMatrix != NULL && m_placeable.m_bOwnsMatrix) {
         DestroyRwMatrix(m_placeable.m_pMatrix);
     }
@@ -1054,40 +1027,40 @@ void CCamera::SetRwCamera(void* pRwCamera) {
     m_placeable.m_matrix.pos.y = frameMat->pos.y;
     m_placeable.m_matrix.pos.z = frameMat->pos.z;
 
-    Camera2Fn_001ad5c8(&m_Blur, m_pRwCamera);
+    FUN_001ad5c8(&m_Blur, m_pRwCamera);
 }
 
 void CCamera::SetWideScreenOn() {
     m_WideScreenOn = 1;
-    if (gCamera2_0048F374 == NULL) {
+    if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    Camera2Fn_0031f3b0(gCamera2_0048F374, 0);
+    FUN_0031f3b0(D_0048F374, 0);
 }
 
 void CCamera::SetWideScreenOff() {
     m_bWantsToSwitchWidescreenOff = (m_WideScreenOn == 1) ? 1 : 0;
-    if (gCamera2_0048F374 == NULL) {
+    if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    Camera2Fn_0031f3b0(gCamera2_0048F374, 1);
-    if (gCamera2_0048F374 == NULL) {
+    FUN_0031f3b0(D_0048F374, 1);
+    if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    u8* hud = gCamera2_0048F374;
-    if (gCamera2_0048F374 == NULL) {
+    u8* hud = D_0048F374;
+    if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    s32 val = Camera2Fn_0031f3b8(gCamera2_0048F374);
-    Camera2Fn_0031f3c0(hud, val);
+    s32 val = FUN_0031f3b8(D_0048F374);
+    FUN_0031f3c0(hud, val);
 }
 
 extern "C" {
 #else
-void Camera2Fn_0037c6d0(u8* cam, void* p2) {
+void FUN_0037c6d0(u8* cam, void* p2) {
     *(void**)(cam + 0x7F4) = p2;
     CPlaceable* m = (CPlaceable*)(cam + 0xB10);
-    f32* mat = (f32*)Camera2Fn_0018f3f0(p2);
+    f32* mat = (f32*)FUN_0018f3f0(p2);
     if (m->m_pMatrix != NULL) {
         if (m->m_bOwnsMatrix) {
             DestroyRwMatrix(m->m_pMatrix);
@@ -1108,37 +1081,37 @@ void Camera2Fn_0037c6d0(u8* cam, void* p2) {
     dst[12] = mat[12];
     dst[13] = mat[13];
     dst[14] = mat[14];
-    Camera2Fn_001ad5c8(cam + 0xBD8, *(void**)(cam + 0x7F4));
+    FUN_001ad5c8(cam + 0xBD8, *(void**)(cam + 0x7F4));
 }
 __asm__(".balign 8\n");
 
-void Camera2Fn_0037c7b8(u8* cam) {
+void FUN_0037c7b8(u8* cam) {
     *(u32*)(cam + 0x844) = 1;
-    if (gCamera2_0048F374 == NULL) {
+    if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    Camera2Fn_0031f3b0(gCamera2_0048F374, 0);
+    FUN_0031f3b0(D_0048F374, 0);
 }
 
-void Camera2Fn_0037c800(u8* cam) {
+void FUN_0037c800(u8* cam) {
     if (*(s32*)(cam + 0x844) == 1) {
         *(u32*)(cam + 0x8BC) = 1;
     } else {
         *(u32*)(cam + 0x8BC) = 0;
     }
-    if (gCamera2_0048F374 == NULL) {
+    if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    Camera2Fn_0031f3b0(gCamera2_0048F374, 1);
-    if (gCamera2_0048F374 == NULL) {
+    FUN_0031f3b0(D_0048F374, 1);
+    if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    u8* ptr = gCamera2_0048F374;
-    if (gCamera2_0048F374 == NULL) {
+    u8* ptr = D_0048F374;
+    if (D_0048F374 == NULL) {
         CHud_Alloc();
     }
-    s32 val = Camera2Fn_0031f3b8(gCamera2_0048F374);
-    Camera2Fn_0031f3c0(ptr, val);
+    s32 val = FUN_0031f3b8(D_0048F374);
+    FUN_0031f3c0(ptr, val);
 }
 #endif
 
@@ -1164,7 +1137,7 @@ void CCamera::SetZoomValueFollowPedScript(s16 dist) {
 
 extern "C" {
 #else
-void Camera2Fn_0037c898(u8*, s16) __asm__("FUN_0037c898");
+void FUN_0037c898(u8*, s16);
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c898);
 #endif
 
@@ -1183,13 +1156,13 @@ void CCamera::SetZoomValueCamStringScript(s16 dist) {
     f32* zoomValues = NULL;
     switch (dist) {
     case 0:
-        zoomValues = gCamera2_004B9288;
+        zoomValues = D_004B9288;
         break;
     case 1:
-        zoomValues = gCamera2_004B92A0;
+        zoomValues = D_004B92A0;
         break;
     case 2:
-        zoomValues = gCamera2_004B92B8;
+        zoomValues = D_004B92B8;
         break;
     default:
         break;
@@ -1358,9 +1331,9 @@ void CCamera::StartTransition(s16 newMode) {
         m_fFractionInterToStopCatchUp = 0.9f;
         m_uiTransitionDuration = 750;
     } else if (newMode != CCam::MODE_CAM_ON_A_STRING && oldMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON) {
-        m_fFractionInterToStopMoving = gCamera2_00488FB4;
-        m_fFractionInterToStopCatchUp = gCamera2_00488FB8;
-        m_uiTransitionDuration = gCamera2_00488FBC;
+        m_fFractionInterToStopMoving = D_00488FB4;
+        m_fFractionInterToStopCatchUp = D_00488FB8;
+        m_uiTransitionDuration = D_00488FBC;
     } else if (oldMode == CCam::MODE_FIXED) {
         m_fFractionInterToStopMoving = 0.05f;
         m_fFractionInterToStopCatchUp = 0.95f;
@@ -1377,9 +1350,9 @@ void CCamera::StartTransition(s16 newMode) {
         m_fFractionInterToStopMoving = 0.0f;
     } else if (newMode == CCam::MODE_SYPHON) {
         switchPedMode = true;
-        m_fFractionInterToStopMoving = gCamera2_00488FC0;
-        m_fFractionInterToStopCatchUp = gCamera2_00488FC4;
-        m_uiTransitionDuration = gCamera2_00488FC8;
+        m_fFractionInterToStopMoving = D_00488FC0;
+        m_fFractionInterToStopCatchUp = D_00488FC4;
+        m_uiTransitionDuration = D_00488FC8;
     } else if ((newMode == CCam::MODE_FOLLOWPED || newMode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
                 newMode == CCam::MODE_SYPHON || newMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON) &&
                (oldMode == CCam::MODE_SYPHON_CRIM_IN_FRONT || oldMode == CCam::MODE_FOLLOWPED ||
@@ -1437,7 +1410,7 @@ void CCamera::StartTransition(s16 newMode) {
 
 extern "C" {
 
-void Camera2Fn_0037c9c8(void* cam, s16 newMode) {
+void FUN_0037c9c8(void* cam, s16 newMode) {
     ((CCamera*)cam)->StartTransition(newMode);
 }
 #else
@@ -1701,7 +1674,7 @@ void CCamera::TakeControlNoEntity(const CVectorPad& fixedModeVector, s16 typeOfS
 
 extern "C" {
 #else
-void Camera2Fn_0037dea8(u8* cam, f32* vec, s16 switchType, s32 p4) {
+void FUN_0037dea8(u8* cam, f32* vec, s16 switchType, s32 p4) {
     bool ok = true;
     if ((u32)(p4 - 2) < 2 && *(s32*)(cam + 0x840) == 1) {
         ok = false;
@@ -1745,14 +1718,14 @@ void CCamera::ProcessHighSpeedEffects(void) {
         CVehicle* veh = FindPlayerVehicle();
         CVectorPad& speed = veh->m_vecFrictionMoveSpeed;
         f32 spd = sqrtf_ps2(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
-        if (gCamera2_00488EA8 < spd &&
+        if (D_00488EA8 < spd &&
             FindPlayerVehicle()->m_vehType != 1 &&
             FindPlayerVehicle()->m_vehType != 3 &&
             FindPlayerVehicle()->m_vehType != 4 &&
             FindPlayerVehicle()->m_vehType != 5 &&
             FindPlayerVehicle()->m_vehType != 7) {
             f32 clamped = (spd >= 1.0f) ? 1.0f : spd;
-            s32 val = (s32)(((clamped - gCamera2_00488EA8) / (1.0f - gCamera2_00488EA8)) * (f32)gCamera2_00488EAC);
+            s32 val = (s32)(((clamped - D_00488EA8) / (1.0f - D_00488EA8)) * (f32)D_00488EAC);
             if (val < 0) {
                 val = 0;
             }
@@ -1760,7 +1733,7 @@ void CCamera::ProcessHighSpeedEffects(void) {
             if (FindPlayerVehicle()->m_vehType == 6) {
                 return;
             }
-            f32 scale = ((spd - gCamera2_00488EA8) / (1.0f - gCamera2_00488EA8)) / (f32)gCamera2_00488EB0;
+            f32 scale = ((spd - D_00488EA8) / (1.0f - D_00488EA8)) / (f32)D_00488EB0;
             u32 rnd = CGeneral::GetRandomNumber();
             m_matrix.pos.x += (f32)(s32)((rnd & 0xF) - 7) * scale;
             m_matrix.pos.y += (f32)(s32)(((rnd & 0xF0) >> 4) - 7) * scale;
@@ -1793,7 +1766,7 @@ s32 IsCameraUnderwater(void) {
     return 1;
 }
 #else
-s32 IsCameraUnderwater(void) {
+s32 FUN_0037e198(void) {
     u8* cam = (u8*)&TheCamera;
     u32 idx = (u32)cam[0x50] * 0x270;
     f32 z[4];
@@ -1811,7 +1784,7 @@ s32 IsCameraUnderwater(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-// CCamera::TryToStartNewCamMode(s32 obbeMode); merges split tail fragment Camera2Fn_0037E2C0.
+// CCamera::TryToStartNewCamMode(s32 obbeMode); merges split tail fragment func_0037E2C0.
 enum {
     OBBE_WHEEL = 0,
     OBBE_1,
@@ -2534,7 +2507,7 @@ void CCamera::SetAimingTargetCoors(const CVectorPad& target) {
 
 extern "C" {
 #else
-void Camera2Fn_00381478(u8* cam, f32* vec) {
+void FUN_00381478(u8* cam, f32* vec) {
     f32* dst = (f32*)(cam + 0x970);
     dst[0] = vec[0];
     dst[1] = vec[1];
@@ -2631,7 +2604,7 @@ void ResetObbeCamFixedData(CObbeCamFixedData* data) __asm__("FUN_00382f08");
 void InitObbeCamFixedData(CObbeCamFixedData* data) __asm__("FUN_00382f40");
 
 void UpdateRwCameraMatrices(CCamera* camera) {
-    void* frame = Camera2Fn_0018f440(camera->m_pRwCamera);
+    void* frame = FUN_0018f440(camera->m_pRwCamera);
     CMatrix* frameMatrix = static_cast<CMatrix*>(RwFrameGetLTM(frame));
     RwCameraViewData* rwCamera = static_cast<RwCameraViewData*>(camera->m_pRwCamera);
     f32 h = rwCamera->m_fRecipViewWindowX * -0.5f;
@@ -2678,7 +2651,7 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003814a0);
 #endif
 
 #ifdef NON_MATCHING
-s32 Camera2Fn_003816f8(f32 radius, u8* cam, void* pos, void* mat) {
+s32 FUN_003816f8(f32 radius, u8* cam, void* pos, void* mat) {
     f32 out[4];
     __asm__ __volatile__(
         "ldr $8, 0(%1)\n\t"
@@ -2698,8 +2671,8 @@ s32 Camera2Fn_003816f8(f32 radius, u8* cam, void* pos, void* mat) {
         : : "r"(out), "r"(pos), "r"(mat) : "$8", "$9", "$10", "memory"
     );
     f32 y = out[1];
-    if (y + radius < gCamera2_004CD130) return 0;
-    if (y - radius > gCamera2_004CD12C) return 0;
+    if (y + radius < D_004CD130) return 0;
+    if (y - radius > D_004CD12C) return 0;
     f32 x = out[0];
     if (x * *(f32*)(cam + 0xB60) + y * *(f32*)(cam + 0xB64) > radius) return 0;
     if (x * *(f32*)(cam + 0xB70) + y * *(f32*)(cam + 0xB74) > radius) return 0;
@@ -2839,17 +2812,17 @@ f32 GetGroundHeightAtCameraPos(CCamera* camera, s32 mode) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00381818);
 #endif
 
-f32 GetGroundHeightAtCameraPos(u8* cam, s32 mode) __asm__("FUN_00381818");
+f32 FUN_00381818(u8* cam, s32 mode);
 #ifdef NON_MATCHING
 f32 GetObbeCamHeightAboveGround(CCamera* cam) __asm__("FUN_00381ab0");
 
 f32 GetObbeCamHeightAboveGround(CCamera* cam) {
-    f32 groundZ = GetGroundHeightAtCameraPos((u8*)cam, 0);
+    f32 groundZ = FUN_00381818((u8*)cam, 0);
     return cam->Cams[cam->ActiveCam].Source.z - groundZ;
 }
 #else
-f32 GetObbeCamHeightAboveGround(u8* cam) {
-    f32 z = GetGroundHeightAtCameraPos(cam, 0);
+f32 FUN_00381ab0(u8* cam) {
+    f32 z = FUN_00381818(cam, 0);
     return *(f32*)((u32)cam[0x50] * 0x270 + cam + 0x98) - z;
 }
 #endif
@@ -2980,7 +2953,7 @@ void AdvanceObbeCamNoise(f32 t, CObbeCamNoise* noise) {
     noise->m_vecAngularVelocity.y += dy;
     noise->m_vecAngularVelocity.z += dz;
     u32 rnd = GetRandomNumber();
-    if (Camera2Fn_00443bc8(rnd, noise->m_nJitterDivisor - 1) == 0) {
+    if (FUN_00443bc8(rnd, noise->m_nJitterDivisor - 1) == 0) {
         f32 mag = noise->m_fJitterMagnitude;
         noise->m_vecAngularVelocity.x += -mag + (mag * 2.0f) * RandFloat01();
         noise->m_vecAngularVelocity.y += -mag + (mag * 2.0f) * RandFloat01();
@@ -3085,7 +3058,7 @@ void SetObbeCamView(f32 roll, f32 fov, f32 nearClip, f32 noiseScale, CCam* cam,
     cam->FOV = fov;
     RwCameraSetNearClipPlane(nearClip, Scene_camera);
     StoreObbeCamState(cam);
-    gCamera2_00488FD8 = m_FrameCounter;
+    D_00488FD8 = m_FrameCounter;
     AdvanceObbeCamNoise(noiseScale, noise);
     f32 r2 = noise->m_vecAngle.z * noiseScale;
 
@@ -3218,7 +3191,7 @@ s32 Process_ObbeCamFixed(CCam* cam) __asm__("FUN_00383028");
 s32 Process_ObbeCamFixed(CCam* cam) {
     CObbeCamFixedData& data = g_ObbeCamFixedData;
 
-    gCamera2_006F4D64 = 0;
+    D_006F4D64 = 0;
     GetRandomNumber();
     CEntity* target = cam->CamTargetEntity;
     if (target == NULL || !target->IsVehicle()) {
@@ -3240,11 +3213,11 @@ s32 Process_ObbeCamFixed(CCam* cam) {
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, NULL);
 
     s32 curTime = m_snTimeInMilliseconds;
-    if (gCamera2_00489084 != 0x30 || gCamera2_00488FD8 < (u32)m_FrameCounter - 1U) {
-        gCamera2_00488FDC = m_snTimeInMilliseconds;
-        gCamera2_00488FE0 = m_snTimeInMilliseconds + gCamera2_00488FE8;
-        gCamera2_00489084 = 0x30;
-        gCamera2_00489060[0] = 0;
+    if (D_00489084 != 0x30 || D_00488FD8 < (u32)m_FrameCounter - 1U) {
+        D_00488FDC = m_snTimeInMilliseconds;
+        D_00488FE0 = m_snTimeInMilliseconds + D_00488FE8;
+        D_00489084 = 0x30;
+        D_00489060[0] = 0;
         InitObbeCamFixedData(&data);
         ResetObbeCamFixedData(&data);
         RandomizeObbeCamFixedParams(&data);
@@ -3263,8 +3236,8 @@ s32 Process_ObbeCamFixed(CCam* cam) {
             data.m_vecCandidatePosB.z =
                 pos.z - data.m_fBackwardOffset * front.z + data.m_fHeightOffset;
 
-            f32 s1 = (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
-            f32 s2 = (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
+            f32 s1 = (FUN_00443bc8(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
+            f32 s2 = (FUN_00443bc8(GetRandomNumber(), 2) == 0) ? -1.0f : 1.0f;
             data.m_vecCandidatePosB.y += s1 * data.m_fLateralOffset * right.y;
             data.m_vecCandidatePosB.x += s1 * data.m_fLateralOffset * right.x;
             data.m_vecCandidatePosA.y += s2 * data.m_fLateralOffset * right.y;
@@ -3285,17 +3258,17 @@ s32 Process_ObbeCamFixed(CCam* cam) {
         }
         if (found == 0) {
             ResetObbeCamFixedData(&data);
-            gCamera2_00489060[0] = 1;
+            D_00489060[0] = 1;
             return 0;
         }
-        data.m_bSkipIntroFovBlend = (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0);
-        data.m_bFovBlendActive = (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0);
+        data.m_bSkipIntroFovBlend = (FUN_00443bc8(GetRandomNumber(), 2) == 0);
+        data.m_bFovBlendActive = (FUN_00443bc8(GetRandomNumber(), 2) == 0);
     }
-    if (gCamera2_00489060[0] != 0) {
+    if (D_00489060[0] != 0) {
         return 0;
     }
 
-    f32 t = (f32)(curTime - gCamera2_00488FDC) / (f32)(gCamera2_00488FE0 - gCamera2_00488FDC);
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
     prevPos.x = data.m_vecCandidatePosB.x +
                 t * (data.m_vecCandidatePosA.x - data.m_vecCandidatePosB.x);
     prevPos.y = data.m_vecCandidatePosB.y +
@@ -3342,29 +3315,29 @@ s32 Process_ObbeCamFixed(CCam* cam) {
 
     f32 roll = t * data.m_fRollSpeed;
     if (data.m_bRecoveryActive == 0 &&
-        CWorld_TestSphereAgainstWorld(gCamera2_00489088, &prevPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
+        CWorld_TestSphereAgainstWorld(D_00489088, &prevPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
         // No recovery needed.
     } else {
-        if (gCamera2_006F4420 == 0) {
-            gCamera2_006F4420 = 1;
+        if (D_006F4420 == 0) {
+            D_006F4420 = 1;
         }
         if (data.m_bRecoveryActive == 0) {
-            gCamera2_00489090 = 100;
+            D_00489090 = 100;
             g_ObbeCamFixedAnchorPos = prevPos;
             data.m_bRecoveryActive = 1;
         }
-        if (gCamera2_00489090 < 0) {
-            gCamera2_00489060[0] = 1;
-            gCamera2_00489090--;
+        if (D_00489090 < 0) {
+            D_00489060[0] = 1;
+            D_00489090--;
             return 0;
         }
         prevPos.x = g_ObbeCamFixedAnchorPos.x +
-                    gCamera2_0048908C * (prevPos.x - g_ObbeCamFixedAnchorPos.x);
+                    D_0048908C * (prevPos.x - g_ObbeCamFixedAnchorPos.x);
         prevPos.y = g_ObbeCamFixedAnchorPos.y +
-                    gCamera2_0048908C * (prevPos.y - g_ObbeCamFixedAnchorPos.y);
+                    D_0048908C * (prevPos.y - g_ObbeCamFixedAnchorPos.y);
         prevPos.z = g_ObbeCamFixedAnchorPos.z +
-                    gCamera2_0048908C * (prevPos.z - g_ObbeCamFixedAnchorPos.z);
-        gCamera2_00489090--;
+                    D_0048908C * (prevPos.z - g_ObbeCamFixedAnchorPos.z);
+        D_00489090--;
     }
 
     if (data.m_bStopped == 0) {
@@ -3401,7 +3374,7 @@ s32 Process_ObbeCamFixed(CCam* cam) {
         data.m_nStopFramesRemaining--;
         pos = data.m_vecStoppedPos;
         if (data.m_nStopFramesRemaining == -1) {
-            gCamera2_00489060[0] = 1;
+            D_00489060[0] = 1;
             return 0;
         }
     }
@@ -3429,7 +3402,7 @@ s32 Process_ObbeCamFixed(CCam* cam) {
         SetObbeCamView(roll, fov, data.m_fNearClip, 1.0f, cam, &prevPos, &pos);
         return 1;
     }
-    gCamera2_00489060[0] = 1;
+    D_00489060[0] = 1;
     return 0;
 }
 #else
@@ -3458,9 +3431,9 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00383c18);
 // CCam fixed mode 0x31 (OBBE slot 0x15): lamppost-mounted cinematic camera tracking a vehicle.
 s32 CCam::Process_ObbeLampPost(s32 flag) {
     (void)flag;
-    gCamera2_006F4D64 = 0;
+    D_006F4D64 = 0;
     if (CamTargetEntity == NULL || !CamTargetEntity->IsVehicle()) {
-        gCamera2_006F4D64 = 0;
+        D_006F4D64 = 0;
         return 0;
     }
 
@@ -3476,35 +3449,35 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
     f32 turnSpeed[4];
     f32 turnMag;
     u8 scratch[16];
-    GetObbeCamTargetData((u8*)this, &ent1, &ent2, (u32*)&pos, (u32*)&prevPos, (u32*)&up, (u32*)&right,
+    FUN_00381af0((u8*)this, &ent1, &ent2, (u32*)&pos, (u32*)&prevPos, (u32*)&up, (u32*)&right,
                  (u32*)&front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
 
     s32 curTime = m_snTimeInMilliseconds;
-    if (gCamera2_006F4440 == 0) {
-        gCamera2_006F4440 = 1;
+    if (D_006F4440 == 0) {
+        D_006F4440 = 1;
     }
-    if (gCamera2_006F4448 == 0) {
-        gCamera2_006F4448 = 1;
-        gCamera2_006F4444 = gCamera2_00489094;
+    if (D_006F4448 == 0) {
+        D_006F4448 = 1;
+        D_006F4444 = D_00489094;
     }
 
-    if (gCamera2_00489084 != 0x31 || gCamera2_00488FD8 < (u32)m_FrameCounter - 1U) {
-        gCamera2_00489084 = 0x31;
-        gCamera2_006F4444 = gCamera2_00489094;
-        gCamera2_00489060[1] = 0;
-        gCamera2_00488FE0 = curTime + gCamera2_00488FEC;
-        gCamera2_00488FDC = curTime;
-        ResetObbeCamNoise((f32*)g_ObbeCamNoise);
+    if (D_00489084 != 0x31 || D_00488FD8 < (u32)m_FrameCounter - 1U) {
+        D_00489084 = 0x31;
+        D_006F4444 = D_00489094;
+        D_00489060[1] = 0;
+        D_00488FE0 = curTime + D_00488FEC;
+        D_00488FDC = curTime;
+        FUN_00382018((f32*)D_006F5120);
 
         f32 minDist = 10000.0f;
         CVectorPad searchPos;
-        searchPos.x = pos.x + gCamera2_00489098 * front.x;
-        searchPos.y = pos.y + gCamera2_00489098 * front.y;
-        searchPos.z = pos.z + gCamera2_00489098 * front.z;
+        searchPos.x = pos.x + D_00489098 * front.x;
+        searchPos.y = pos.y + D_00489098 * front.y;
+        searchPos.z = pos.z + D_00489098 * front.z;
 
         s16 count;
         CEntity* entities[15];
-        CWorld_FindObjectsInRange(gCamera2_00489098, (const CVector*)&searchPos, 1, &count, 15, entities, 0, 0, 0, 1, 1, 0);
+        CWorld_FindObjectsInRange(D_00489098, (const CVector*)&searchPos, 1, &count, 15, entities, 0, 0, 0, 1, 1, 0);
 
         CEntity* bestEnt = NULL;
         for (s16 i = 0; i < count; i++) {
@@ -3513,7 +3486,7 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
                 f32 dx = ent->m_matrix.pos.x - pos.x;
                 f32 dy = ent->m_matrix.pos.y - pos.y;
                 f32 dist2d = sqrtf_ps2(dx * dx + dy * dy);
-                if (dist2d < minDist && gCamera2_0048909C < dist2d) {
+                if (dist2d < minDist && D_0048909C < dist2d) {
                     CBaseModelInfo* mi = ((CBaseModelInfo**)ms_modelInfoPtrs)[ent->m_nModelIndex];
                     CColModel* colModel = (CColModel*)mi->m_pColModel;
                     CVectorPad maxPt;
@@ -3534,10 +3507,10 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
                     dir.y += pos.y;
                     dir.z += pos.z;
 
-                    if (gCamera2_004890A0 > 0.0f && CWorld_GetIsLineOfSightClear(&lampPos, &dir, 1, 0, 0, 0, 0, 1) != 0) {
+                    if (D_004890A0 > 0.0f && CWorld_GetIsLineOfSightClear(&lampPos, &dir, 1, 0, 0, 0, 0, 1) != 0) {
                         bestEnt = ent;
                         minDist = dist2d;
-                        f32* savedPos = &gCamera2_006F4430;
+                        f32* savedPos = &D_006F4430;
                         savedPos[0] = lampPos.x;
                         savedPos[1] = lampPos.y;
                         savedPos[2] = lampPos.z;
@@ -3548,49 +3521,49 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
             }
         }
         if (bestEnt == NULL) {
-            gCamera2_00489060[1] = 1;
+            D_00489060[1] = 1;
             return 0;
         }
     }
 
-    f32 t = (f32)(curTime - gCamera2_00488FDC) / (f32)(gCamera2_00488FE0 - gCamera2_00488FDC);
-    if (gCamera2_00489060[1] == 0) {
-        f32* savedPos = &gCamera2_006F4430;
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
+    if (D_00489060[1] == 0) {
+        f32* savedPos = &D_006F4430;
         CVectorPad dir;
         dir.x = pos.x - savedPos[0];
         dir.y = pos.y - savedPos[1];
         dir.z = pos.z - savedPos[2];
         NormaliseVec(dir);
-        prevPos.x = savedPos[0] + gCamera2_004890A4 * dir.x;
-        prevPos.y = savedPos[1] + gCamera2_004890A4 * dir.y;
-        prevPos.z = savedPos[2] + gCamera2_004890A4 * dir.z;
+        prevPos.x = savedPos[0] + D_004890A4 * dir.x;
+        prevPos.y = savedPos[1] + D_004890A4 * dir.y;
+        prevPos.z = savedPos[2] + D_004890A4 * dir.z;
         *(u32*)&prevPos.pad = ((u32*)savedPos)[3];
     }
 
     f32 dx = pos.x - prevPos.x;
     f32 dy = pos.y - prevPos.y;
     f32 dz = pos.z - prevPos.z;
-    f32 r = sqrtf_ps2(dx * dx + dy * dy + dz * dz) / gCamera2_004890A8;
+    f32 r = sqrtf_ps2(dx * dx + dy * dy + dz * dz) / D_004890A8;
     if (r < 0.0f) {
         r = 0.0f;
     } else if (r >= 1.0f) {
         r = 1.0f;
     }
-    f32 fov = gCamera2_004890AC + (GameSin((270.0f - r * 180.0f) * 0.017453294f) + 1.0f) *
-                               (gCamera2_004890B0 - gCamera2_004890AC) * 0.5f;
-    if (t < gCamera2_004890B4) {
-        f32 u = t / gCamera2_004890B4;
+    f32 fov = D_004890AC + (GameSin((270.0f - r * 180.0f) * 0.017453294f) + 1.0f) *
+                               (D_004890B0 - D_004890AC) * 0.5f;
+    if (t < D_004890B4) {
+        f32 u = t / D_004890B4;
         if (u < 0.0f) {
             u = 0.0f;
         } else if (u >= 1.0f) {
             u = 1.0f;
         }
-        fov = gCamera2_004890B8 + (GameSin((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
-                               (fov - gCamera2_004890B8) * 0.5f;
+        fov = D_004890B8 + (GameSin((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
+                               (fov - D_004890B8) * 0.5f;
     }
 
     if (CheckObbeCamFrame(t, this, 0x15, &prevPos, &pos, 0) != 0) {
-        gCamera2_00489060[1] = 1;
+        D_00489060[1] = 1;
         return 0;
     }
 
@@ -3601,37 +3574,37 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
         s32 hit = CWorld_ProcessLineOfSight(&pos, &prevPos, col, entTmp, 1, 1, 0, 0);
         CWorld_pIgnoreEntity = 0;
         if (hit == 1) {
-            gCamera2_006F4444--;
-            if (gCamera2_006F4444 == -1) {
-                gCamera2_00489060[1] = 1;
+            D_006F4444--;
+            if (D_006F4444 == -1) {
+                D_00489060[1] = 1;
                 return 0;
             }
         } else {
-            s32 old = gCamera2_006F4444;
-            gCamera2_006F4444 = old + 1;
-            if (gCamera2_00489094 < old) {
-                gCamera2_006F4444 = gCamera2_00489094;
+            s32 old = D_006F4444;
+            D_006F4444 = old + 1;
+            if (D_00489094 < old) {
+                D_006F4444 = D_00489094;
             }
         }
     }
 
     f32 p4 = sqrtf_ps2(moveSpeed[0] * moveSpeed[0] + moveSpeed[1] * moveSpeed[1] + moveSpeed[2] * moveSpeed[2]) *
-             gCamera2_004890BC;
-    if (p4 < gCamera2_004890C0) {
-        p4 = gCamera2_004890C0;
+             D_004890BC;
+    if (p4 < D_004890C0) {
+        p4 = D_004890C0;
     }
     if (p4 < 0.0f) {
         p4 = 0.0f;
     } else if (p4 > 1.0f) {
         p4 = 1.0f;
     }
-    SetObbeCamView(0.0f, fov, fov * -0.13857143f + 10.0f, p4, (u8*)this, (f32*)&prevPos, (f32*)&pos);
+    FUN_003825a8(0.0f, fov, fov * -0.13857143f + 10.0f, p4, (u8*)this, (f32*)&prevPos, (f32*)&pos);
     return 1;
 }
 
 extern "C" {
 
-s32 CheckObbeCam21(u8* cam, s32 flag) {
+s32 FUN_00383ca8(u8* cam, s32 flag) {
     return ((CCam*)cam)->Process_ObbeLampPost(flag);
 }
 #else
@@ -3644,9 +3617,9 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00383ca8);
 // CCam fixed mode 0x32 (OBBE slot 0x16): camera sweeping between two lampposts tracking a vehicle.
 s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
     (void)flag;
-    gCamera2_006F4D64 = 0;
+    D_006F4D64 = 0;
     if (CamTargetEntity == NULL || !CamTargetEntity->IsVehicle()) {
-        gCamera2_006F4D64 = 0;
+        D_006F4D64 = 0;
         return 0;
     }
 
@@ -3662,52 +3635,52 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
     f32 turnSpeed[4];
     f32 turnMag;
     u8 scratch[16];
-    GetObbeCamTargetData((u8*)this, &ent1, &ent2, (u32*)&pos, (u32*)&prevPos, (u32*)&up, (u32*)&right,
+    FUN_00381af0((u8*)this, &ent1, &ent2, (u32*)&pos, (u32*)&prevPos, (u32*)&up, (u32*)&right,
                  (u32*)&front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
 
     s32 curTime = m_snTimeInMilliseconds;
-    if (gCamera2_006F4470 == 0) {
-        gCamera2_006F4470 = 1;
+    if (D_006F4470 == 0) {
+        D_006F4470 = 1;
     }
-    if (gCamera2_006F4478 == 0) {
-        gCamera2_006F4478 = 1;
-        gCamera2_006F4474 = gCamera2_004890C4;
+    if (D_006F4478 == 0) {
+        D_006F4478 = 1;
+        D_006F4474 = D_004890C4;
     }
 
-    if (gCamera2_00489084 != 0x32 || gCamera2_00488FD8 < (u32)m_FrameCounter - 1U) {
-        gCamera2_00489060[2] = 0;
-        gCamera2_00489084 = 0x32;
-        gCamera2_00488FDC = curTime;
-        gCamera2_006F4474 = gCamera2_004890C4;
-        gCamera2_00488FE0 = curTime + ((s32*)&gCamera2_00488FE8)[2];
-        ResetObbeCamNoise((f32*)g_ObbeCamNoise);
+    if (D_00489084 != 0x32 || D_00488FD8 < (u32)m_FrameCounter - 1U) {
+        D_00489060[2] = 0;
+        D_00489084 = 0x32;
+        D_00488FDC = curTime;
+        D_006F4474 = D_004890C4;
+        D_00488FE0 = curTime + ((s32*)&D_00488FE8)[2];
+        FUN_00382018((f32*)D_006F5120);
 
         u8 tmpBuf[16];
         ZeroMemory(tmpBuf, 0, 8);
 
         CVectorPad off1;
-        off1.x = gCamera2_004890C8 * front.x;
-        off1.y = gCamera2_004890C8 * front.y;
-        off1.z = gCamera2_004890C8 * front.z;
+        off1.x = D_004890C8 * front.x;
+        off1.y = D_004890C8 * front.y;
+        off1.z = D_004890C8 * front.z;
         CVectorPad search1;
-        search1.x = pos.x + gCamera2_004890D4 * off1.x;
-        search1.y = pos.y + gCamera2_004890D4 * off1.y;
-        search1.z = pos.z + gCamera2_004890D4 * off1.z;
+        search1.x = pos.x + D_004890D4 * off1.x;
+        search1.y = pos.y + D_004890D4 * off1.y;
+        search1.z = pos.z + D_004890D4 * off1.z;
         s16 rawCount1;
         CEntity* rawEnts1[127];
-        CWorld_FindObjectsInRange(gCamera2_004890C8, (const CVector*)&search1, 1, &rawCount1, 127, rawEnts1, 0, 0, 0, 1, 1, 0);
+        CWorld_FindObjectsInRange(D_004890C8, (const CVector*)&search1, 1, &rawCount1, 127, rawEnts1, 0, 0, 0, 1, 1, 0);
 
         CVectorPad off2;
-        off2.x = gCamera2_004890CC * front.x;
-        off2.y = gCamera2_004890CC * front.y;
-        off2.z = gCamera2_004890CC * front.z;
+        off2.x = D_004890CC * front.x;
+        off2.y = D_004890CC * front.y;
+        off2.z = D_004890CC * front.z;
         CVectorPad search2;
-        search2.x = pos.x - gCamera2_004890D8 * off2.x;
-        search2.y = pos.y - gCamera2_004890D8 * off2.y;
-        search2.z = pos.z - gCamera2_004890D8 * off2.z;
+        search2.x = pos.x - D_004890D8 * off2.x;
+        search2.y = pos.y - D_004890D8 * off2.y;
+        search2.z = pos.z - D_004890D8 * off2.z;
         s16 rawCount2;
         CEntity* rawEnts2[127];
-        CWorld_FindObjectsInRange(gCamera2_004890CC, (const CVector*)&search2, 1, &rawCount2, 127, rawEnts2, 0, 0, 0, 1, 1, 0);
+        CWorld_FindObjectsInRange(D_004890CC, (const CVector*)&search2, 1, &rawCount2, 127, rawEnts2, 0, 0, 0, 1, 1, 0);
 
         s32 count1 = 0;
         CEntity* ents1[127];
@@ -3750,7 +3723,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
                 towardsCar.y += pos.y;
                 towardsCar.z += pos.z;
 
-                if (gCamera2_004890DC > 0.0f && i < count2) {
+                if (D_004890DC > 0.0f && i < count2) {
                     for (s32 j = i + 1; j < count2 && !found; j++) {
                         CEntity* e2 = ents2[j];
                         if (e2->m_matrix.at.z > 0.9f && IsLampPostModel(e2->m_nModelIndex) != 0) {
@@ -3769,7 +3742,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
                             if (CWorld_GetIsLineOfSightClear(&p1, &p2, 1, 0, 0, 0, 0, 1) != 0 &&
                                 CWorld_GetIsLineOfSightClear(&p2, &towardsCar, 1, 0, 0, 0, 0, 1) != 0) {
                                 found = true;
-                                f32* gp1 = &gCamera2_006F4450;
+                                f32* gp1 = &D_006F4450;
                                 gp1[0] = p1.x;
                                 gp1[1] = p1.y;
                                 gp1[2] = p1.z;
@@ -3786,24 +3759,24 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
             }
         }
         if (!found) {
-            gCamera2_00489060[2] = 1;
+            D_00489060[2] = 1;
             return 0;
         }
     }
 
-    f32* gp1 = &gCamera2_006F4450;
-    f32* gp2 = &gCamera2_006F4460;
+    f32* gp1 = &D_006F4450;
+    f32* gp2 = &D_006F4460;
     CVectorPad dir;
     dir.x = gp2[0] - gp1[0];
     dir.y = gp2[1] - gp1[1];
     dir.z = gp2[2] - gp1[2];
-    f32 t = (f32)(curTime - gCamera2_00488FDC) / (f32)(gCamera2_00488FE0 - gCamera2_00488FDC);
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
     NormaliseVec(dir);
 
     CVectorPad step;
-    step.x = gCamera2_004890E0 * dir.x;
-    step.y = gCamera2_004890E0 * dir.y;
-    step.z = gCamera2_004890E0 * dir.z;
+    step.x = D_004890E0 * dir.x;
+    step.y = D_004890E0 * dir.y;
+    step.z = D_004890E0 * dir.z;
     CVectorPad endPt;
     endPt.x = gp1[0] + step.x * 2.0f;
     endPt.y = gp1[1] + step.y * 2.0f;
@@ -3814,7 +3787,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
     startPt.z = gp2[2] - step.z;
 
     f32 sweepPos[4];
-    if (gCamera2_00489060[2] == 0) {
+    if (D_00489060[2] == 0) {
         f32 ang = (270.0f - t * 180.0f) * 0.017453294f;
         prevPos.x = startPt.x + (GameSin(ang) + 1.0f) * (endPt.x - startPt.x) * 0.5f;
         prevPos.y = startPt.y + (GameSin(ang) + 1.0f) * (endPt.y - startPt.y) * 0.5f;
@@ -3825,7 +3798,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
     }
 
     if (CheckObbeCamFrame(t, this, 0x16, &prevPos, &pos, 0) != 0) {
-        gCamera2_00489060[2] = 1;
+        D_00489060[2] = 1;
         return 0;
     }
 
@@ -3835,27 +3808,27 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
         s32 hit = CWorld_ProcessLineOfSight(&pos, &prevPos, sweepPos, entTmp, 1, 1, 0, 0);
         CWorld_pIgnoreEntity = 0;
         if (hit == 1) {
-            gCamera2_006F4474--;
-            if (gCamera2_006F4474 == -1) {
-                gCamera2_00489060[2] = 1;
+            D_006F4474--;
+            if (D_006F4474 == -1) {
+                D_00489060[2] = 1;
                 return 0;
             }
         } else {
-            s32 old = gCamera2_006F4474;
-            gCamera2_006F4474 = old + 1;
-            if (gCamera2_004890C4 < old) {
-                gCamera2_006F4474 = gCamera2_004890C4;
+            s32 old = D_006F4474;
+            D_006F4474 = old + 1;
+            if (D_004890C4 < old) {
+                D_006F4474 = D_004890C4;
             }
         }
     }
 
-    SetObbeCamView(0.0f, 70.0f, 0.3f, 0.0f, (u8*)this, (f32*)&prevPos, (f32*)&pos);
+    FUN_003825a8(0.0f, 70.0f, 0.3f, 0.0f, (u8*)this, (f32*)&prevPos, (f32*)&pos);
     return 1;
 }
 
 extern "C" {
 
-s32 CheckObbeCam22(u8* cam, s32 flag) {
+s32 FUN_003846c8(u8* cam, s32 flag) {
     return ((CCam*)cam)->Process_ObbeTwoLampPosts(flag);
 }
 #else
@@ -3866,7 +3839,7 @@ s32 Process_ObbeFlyBy(CCam* cam) __asm__("FUN_003853f8");
 
 // CCam fixed "fly-by" mode 0x33 (OBBE slot 0x17): picks a random LOS-clear camera spot near the player.
 s32 Process_ObbeFlyBy(CCam* cam) {
-    gCamera2_006F4D64 = 0;
+    D_006F4D64 = 0;
     CEntity* target = cam->CamTargetEntity;
     if (target == NULL || !target->IsVehicle()) {
         return 0;
@@ -3888,24 +3861,24 @@ s32 Process_ObbeFlyBy(CCam* cam) {
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
 
     s32 curTime = m_snTimeInMilliseconds;
-    if (gCamera2_006F4490 == 0) {
-        gCamera2_006F4490 = 1;
+    if (D_006F4490 == 0) {
+        D_006F4490 = 1;
     }
-    if (gCamera2_00489084 != 0x33 || gCamera2_00488FD8 < (u32)m_FrameCounter - 1U) {
-        gCamera2_00489084 = 0x33;
-        gCamera2_00488FE0 = curTime + gCamera2_00488FF4;
-        gCamera2_00489060[3] = 0;
-        gCamera2_00488FDC = curTime;
+    if (D_00489084 != 0x33 || D_00488FD8 < (u32)m_FrameCounter - 1U) {
+        D_00489084 = 0x33;
+        D_00488FE0 = curTime + D_00488FF4;
+        D_00489060[3] = 0;
+        D_00488FDC = curTime;
         s32 blocked = 0;
-        for (s32 i = 0; i < gCamera2_004890E4; i++) {
+        for (s32 i = 0; i < D_004890E4; i++) {
             CColPoint colPoint;
             CEntity* hitEntity;
             camPos = pos;
-            camPos.z = pos.z - gCamera2_004890E8;
-            f32 half = gCamera2_004890EC * 0.5f;
-            camPos.x += half + (gCamera2_004890EC - half) * RandFloat01();
-            half = gCamera2_004890EC * 0.5f;
-            camPos.y += half + (gCamera2_004890EC - half) * RandFloat01();
+            camPos.z = pos.z - D_004890E8;
+            f32 half = D_004890EC * 0.5f;
+            camPos.x += half + (D_004890EC - half) * RandFloat01();
+            half = D_004890EC * 0.5f;
+            camPos.y += half + (D_004890EC - half) * RandFloat01();
             CWorld_pIgnoreEntity = (u32)ent1;
             blocked = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
             CWorld_pIgnoreEntity = 0;
@@ -3916,26 +3889,26 @@ s32 Process_ObbeFlyBy(CCam* cam) {
             }
         }
         if (blocked != 0) {
-            gCamera2_00489060[3] = 1;
+            D_00489060[3] = 1;
             return 0;
         }
-        gCamera2_004890F0 = (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0);
+        D_004890F0 = (FUN_00443bc8(GetRandomNumber(), 2) == 0);
     }
 
     camPos = g_ObbeCamFlyByPos;
-    f32 t = (f32)(curTime - gCamera2_00488FDC) / (f32)(gCamera2_00488FE0 - gCamera2_00488FDC);
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
     f32 dx = g_ObbeCamFlyByPos.x - pos.x;
     f32 dy = g_ObbeCamFlyByPos.y - pos.y;
     f32 fov = 70.0f;
     if (sqrtf_ps2(dx * dx + dy * dy) < 5.0f) {
-        gCamera2_00489060[3] = 1;
+        D_00489060[3] = 1;
         return 0;
     }
-    if (gCamera2_004890F0 != 0) {
+    if (D_004890F0 != 0) {
         f32 ex = pos.x - g_ObbeCamFlyByPos.x;
         f32 ey = pos.y - g_ObbeCamFlyByPos.y;
         f32 ez = pos.z - g_ObbeCamFlyByPos.z;
-        f32 r = sqrtf_ps2(ex * ex + ey * ey + ez * ez) / gCamera2_004890F4;
+        f32 r = sqrtf_ps2(ex * ex + ey * ey + ez * ez) / D_004890F4;
         if (0.0f <= r) {
             if (r >= 1.0f) {
                 r = 1.0f;
@@ -3943,14 +3916,14 @@ s32 Process_ObbeFlyBy(CCam* cam) {
         } else {
             r = 0.0f;
         }
-        fov = gCamera2_004890F8 + (GameSin((270.0f - r * 180.0f) * 0.017453294f) + 1.0f) *
-                               (gCamera2_004890FC - gCamera2_004890F8) * 0.5f;
-        if (t < gCamera2_00489100) {
-            if (gCamera2_006F4498 == 0) {
-                gCamera2_006F4494 = gCamera2_004890F8;
-                gCamera2_006F4498 = 1;
+        fov = D_004890F8 + (GameSin((270.0f - r * 180.0f) * 0.017453294f) + 1.0f) *
+                               (D_004890FC - D_004890F8) * 0.5f;
+        if (t < D_00489100) {
+            if (D_006F4498 == 0) {
+                D_006F4494 = D_004890F8;
+                D_006F4498 = 1;
             }
-            f32 u = t / gCamera2_00489100;
+            f32 u = t / D_00489100;
             if (0.0f <= u) {
                 if (u >= 1.0f) {
                     u = 1.0f;
@@ -3958,8 +3931,8 @@ s32 Process_ObbeFlyBy(CCam* cam) {
             } else {
                 u = 0.0f;
             }
-            fov = gCamera2_006F4494 + (GameSin((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
-                                   (fov - gCamera2_006F4494) * 0.5f;
+            fov = D_006F4494 + (GameSin((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
+                                   (fov - D_006F4494) * 0.5f;
         }
     }
 
@@ -3969,21 +3942,21 @@ s32 Process_ObbeFlyBy(CCam* cam) {
         CWorld_pIgnoreEntity = (u32)ent1;
         s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         CWorld_pIgnoreEntity = 0;
-        if (gCamera2_006F44A0 == 0) {
-            gCamera2_006F44A0 = 1;
-            gCamera2_006F449C = gCamera2_00489104;
+        if (D_006F44A0 == 0) {
+            D_006F44A0 = 1;
+            D_006F449C = D_00489104;
         }
         if (hit == 1) {
-            gCamera2_006F449C--;
-            if (gCamera2_006F449C == -1) {
-                gCamera2_00489060[3] = 1;
+            D_006F449C--;
+            if (D_006F449C == -1) {
+                D_00489060[3] = 1;
                 return 0;
             }
         } else {
-            s32 old = gCamera2_006F449C;
-            gCamera2_006F449C = old + 1;
-            if (gCamera2_00489104 < old) {
-                gCamera2_006F449C = gCamera2_00489104;
+            s32 old = D_006F449C;
+            D_006F449C = old + 1;
+            if (D_00489104 < old) {
+                D_006F449C = D_00489104;
             }
         }
     }
@@ -3992,7 +3965,7 @@ s32 Process_ObbeFlyBy(CCam* cam) {
         SetObbeCamView(0.0f, fov, fov * -0.13857143f + 10.0f, 1.0f, cam, &camPos, &pos);
         return 1;
     }
-    gCamera2_00489060[3] = 1;
+    D_00489060[3] = 1;
     return 0;
 }
 #else
@@ -4003,12 +3976,12 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003853f8);
 s32 ClearObbeCamStateA(void) __asm__("FUN_00385aa0");
 
 s32 ClearObbeCamStateA(void) {
-    gCamera2_006F4D64 = 0;
+    D_006F4D64 = 0;
     return 0;
 }
 #else
-s32 ClearObbeCamStateA(void) {
-    gCamera2_006F4D64 = 0;
+s32 FUN_00385aa0(void) {
+    D_006F4D64 = 0;
     return 0;
 }
 #endif
@@ -4017,12 +3990,12 @@ s32 ClearObbeCamStateA(void) {
 s32 ClearObbeCamStateB(void) __asm__("FUN_00385ab0");
 
 s32 ClearObbeCamStateB(void) {
-    gCamera2_006F4D64 = 0;
+    D_006F4D64 = 0;
     return 0;
 }
 #else
-s32 ClearObbeCamStateB(void) {
-    gCamera2_006F4D64 = 0;
+s32 FUN_00385ab0(void) {
+    D_006F4D64 = 0;
     return 0;
 }
 #endif
@@ -4031,9 +4004,9 @@ s32 ClearObbeCamStateB(void) {
 f32 ComputeObbeSinAngle(f32 currentTime, f32 startTime, f32 endTime, f32 cycles)
     __asm__("FUN_00385ac0");
 
-extern "C" f32 GameSin(f32 angle);
+extern "C" f32 FUN_0044a2d0(f32 angle);
 f32 ComputeObbeSinAngle(f32 currentTime, f32 startTime, f32 endTime, f32 cycles) {
-    return GameSin(((currentTime - startTime) / (endTime - startTime)) * cycles *
+    return FUN_0044a2d0(((currentTime - startTime) / (endTime - startTime)) * cycles *
                         360.0f * 0.017453294f);
 }
 #else
@@ -4066,65 +4039,65 @@ s32 CheckObbeCam26(CCam* cam) {
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
 
     s32 curTime = m_snTimeInMilliseconds;
-    if (pos.z < gCamera2_0048910C) {
-        gCamera2_00489078 = 1;
+    if (pos.z < D_0048910C) {
+        D_00489078 = 1;
         return 0;
     }
 
-    if (gCamera2_00489084 != 0x36 || gCamera2_00488FD8 < (u32)m_FrameCounter - 1U) {
-        gCamera2_00488FE0 = curTime + gCamera2_00489000;
-        gCamera2_00489084 = 0x36;
+    if (D_00489084 != 0x36 || D_00488FD8 < (u32)m_FrameCounter - 1U) {
+        D_00488FE0 = curTime + D_00489000;
+        D_00489084 = 0x36;
         SetIgnoredCollisionEntity(ent1);
-        gCamera2_00488FDC = curTime;
-        gCamera2_00489060[6] = 0;
+        D_00488FDC = curTime;
+        D_00489060[6] = 0;
 
         CColPoint colPoint;
         CEntity* hitEntity;
         s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
         if (hit != 0) {
-            gCamera2_00489060[6] = 1;
+            D_00489060[6] = 1;
             return 0;
         }
 
-        gCamera2_006F44A4 = 1.0f;
-        if (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0) {
-            gCamera2_006F44A4 = -gCamera2_006F44A4;
+        D_006F44A4 = 1.0f;
+        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+            D_006F44A4 = -D_006F44A4;
         }
-        if (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0) {
-            gCamera2_00489108 = -1.0f;
+        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+            D_00489108 = -1.0f;
         }
-    } else if (GetObbeCamHeightAboveGround((CCamera*)cam) < gCamera2_00489110) {
-        gCamera2_00489078 = 1;
+    } else if (GetObbeCamHeightAboveGround((CCamera*)cam) < D_00489110) {
+        D_00489078 = 1;
         return 0;
     }
 
-    f32 t = (f32)(curTime - gCamera2_00488FDC) / (f32)(gCamera2_00488FE0 - gCamera2_00488FDC);
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
 
     CVectorPad frontN = front;
     NormaliseVec(frontN);
     CVectorPad rightN = right;
     NormaliseVec(rightN);
-    rightN *= gCamera2_00489108;
+    rightN *= D_00489108;
 
     f32 s = t - 0.5f;
-    f32 qx = s * (gCamera2_00489128 * up.x);
-    f32 qy = s * (gCamera2_00489128 * up.y);
-    f32 qz = s * (gCamera2_00489128 * up.z);
+    f32 qx = s * (D_00489128 * up.x);
+    f32 qy = s * (D_00489128 * up.y);
+    f32 qz = s * (D_00489128 * up.z);
 
     CVectorPad base;
-    base.x = pos.x + gCamera2_00489114 * frontN.x + gCamera2_00489118 * rightN.x +
-             gCamera2_0048911C * up.x + gCamera2_006F44A4 * qx;
-    base.y = pos.y + gCamera2_00489114 * frontN.y + gCamera2_00489118 * rightN.y +
-             gCamera2_0048911C * up.y + gCamera2_006F44A4 * qy;
-    base.z = pos.z + gCamera2_00489114 * frontN.z + gCamera2_00489118 * rightN.z +
-             gCamera2_0048911C * up.z + gCamera2_006F44A4 * qz;
+    base.x = pos.x + D_00489114 * frontN.x + D_00489118 * rightN.x +
+             D_0048911C * up.x + D_006F44A4 * qx;
+    base.y = pos.y + D_00489114 * frontN.y + D_00489118 * rightN.y +
+             D_0048911C * up.y + D_006F44A4 * qy;
+    base.z = pos.z + D_00489114 * frontN.z + D_00489118 * rightN.z +
+             D_0048911C * up.z + D_006F44A4 * qz;
 
-    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)gCamera2_00488FDC, (f32)gCamera2_00488FE0,
-                                  (f32)gCamera2_00489124);
-    camPos.x = base.x + ang * (gCamera2_00489120 * up.x);
-    camPos.y = base.y + ang * (gCamera2_00489120 * up.y);
-    camPos.z = base.z + ang * (gCamera2_00489120 * up.z);
+    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0,
+                                  (f32)D_00489124);
+    camPos.x = base.x + ang * (D_00489120 * up.x);
+    camPos.y = base.y + ang * (D_00489120 * up.y);
+    camPos.z = base.z + ang * (D_00489120 * up.z);
 
     {
         CColPoint colPoint;
@@ -4132,21 +4105,21 @@ s32 CheckObbeCam26(CCam* cam) {
         SetIgnoredCollisionEntity(ent1);
         s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
-        if (gCamera2_006F44AC == 0) {
-            gCamera2_006F44AC = 1;
-            gCamera2_006F44A8 = gCamera2_0048912C;
+        if (D_006F44AC == 0) {
+            D_006F44AC = 1;
+            D_006F44A8 = D_0048912C;
         }
         if (hit == 1) {
-            gCamera2_006F44A8--;
-            if (gCamera2_006F44A8 == -1) {
-                gCamera2_00489060[6] = 1;
+            D_006F44A8--;
+            if (D_006F44A8 == -1) {
+                D_00489060[6] = 1;
                 return 0;
             }
         } else {
-            s32 old = gCamera2_006F44A8;
-            gCamera2_006F44A8 = old + 1;
-            if (gCamera2_0048912C < old) {
-                gCamera2_006F44A8 = gCamera2_0048912C;
+            s32 old = D_006F44A8;
+            D_006F44A8 = old + 1;
+            if (D_0048912C < old) {
+                D_006F44A8 = D_0048912C;
             }
         }
     }
@@ -4155,7 +4128,7 @@ s32 CheckObbeCam26(CCam* cam) {
         SetObbeCamView(0.0f, 70.0f, 5.0f, 1.0f, cam, &camPos, &pos);
         return 1;
     }
-    gCamera2_00489060[6] = 1;
+    D_00489060[6] = 1;
     return 0;
 }
 #else
@@ -4165,7 +4138,7 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00385b10);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 // CCam fixed mode 0x37 (OBBE slot 0x1B): sweeping chase camera with randomized side/direction.
 s32 CheckObbeCam27(CCam* cam) {
-    gCamera2_006F4D64 = 0;
+    D_006F4D64 = 0;
     CEntity* target = cam->CamTargetEntity;
     if (target == NULL || !target->IsVehicle()) {
         return 0;
@@ -4187,62 +4160,62 @@ s32 CheckObbeCam27(CCam* cam) {
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
 
     s32 curTime = m_snTimeInMilliseconds;
-    if (pos.z < gCamera2_00489134) {
-        gCamera2_0048907C = 1;
+    if (pos.z < D_00489134) {
+        D_0048907C = 1;
         return 0;
     }
 
-    if (gCamera2_00489084 != 0x37 || gCamera2_00488FD8 < (u32)m_FrameCounter - 1U) {
-        gCamera2_00489084 = 0x37;
-        gCamera2_00488FE0 = curTime + gCamera2_00489004;
+    if (D_00489084 != 0x37 || D_00488FD8 < (u32)m_FrameCounter - 1U) {
+        D_00489084 = 0x37;
+        D_00488FE0 = curTime + D_00489004;
         SetIgnoredCollisionEntity(ent1);
-        gCamera2_00489060[7] = 0;
-        gCamera2_00488FDC = curTime;
+        D_00489060[7] = 0;
+        D_00488FDC = curTime;
 
         CColPoint colPoint;
         CEntity* hitEntity;
         s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
         if (hit != 0) {
-            gCamera2_00489060[7] = 1;
+            D_00489060[7] = 1;
             return 0;
         }
 
-        gCamera2_006F44B0 = 1.0f;
-        if (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0) {
-            gCamera2_006F44B0 = -gCamera2_006F44B0;
+        D_006F44B0 = 1.0f;
+        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+            D_006F44B0 = -D_006F44B0;
         }
-        gCamera2_006F44B4 = 1.0f;
-        if (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0) {
-            gCamera2_006F44B4 = -gCamera2_006F44B4;
+        D_006F44B4 = 1.0f;
+        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+            D_006F44B4 = -D_006F44B4;
         }
-        if (Camera2Fn_00443bc8(GetRandomNumber(), 2) == 0) {
-            gCamera2_00489130 = -1.0f;
+        if (FUN_00443bc8(GetRandomNumber(), 2) == 0) {
+            D_00489130 = -1.0f;
         }
     }
 
-    f32 t = (f32)(curTime - gCamera2_00488FDC) / (f32)(gCamera2_00488FE0 - gCamera2_00488FDC);
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
 
     CVectorPad frontN = front;
     NormaliseVec(frontN);
     CVectorPad rightN = right;
     NormaliseVec(rightN);
 
-    f32 sFront = (t * -2.0f + 1.0f) * gCamera2_006F44B4;
+    f32 sFront = (t * -2.0f + 1.0f) * D_006F44B4;
     frontN *= sFront;
-    f32 sRight = (1.0f - t) * gCamera2_00489130;
+    f32 sRight = (1.0f - t) * D_00489130;
     rightN *= sRight;
 
-    CVectorPad offFront = gCamera2_00489138 * frontN;
-    CVectorPad offRight = gCamera2_0048913C * rightN;
-    CVectorPad offUp = gCamera2_00489140 * up;
+    CVectorPad offFront = D_00489138 * frontN;
+    CVectorPad offRight = D_0048913C * rightN;
+    CVectorPad offUp = D_00489140 * up;
     camPos.x = pos.x + offFront.x + offRight.x + offUp.x;
     camPos.y = pos.y + offFront.y + offRight.y + offUp.y;
     camPos.z = pos.z + offFront.z + offRight.z + offUp.z;
 
-    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)gCamera2_00488FDC, (f32)gCamera2_00488FE0,
-                                  (f32)gCamera2_00489148);
-    CVectorPad dUp = gCamera2_00489144 * up;
+    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0,
+                                  (f32)D_00489148);
+    CVectorPad dUp = D_00489144 * up;
     camPos.x += ang * dUp.x;
     camPos.y += ang * dUp.y;
     camPos.z += ang * dUp.z;
@@ -4253,21 +4226,21 @@ s32 CheckObbeCam27(CCam* cam) {
         SetIgnoredCollisionEntity(ent1);
         u32 los = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
         SetIgnoredCollisionEntity(NULL);
-        if (gCamera2_006F44BC == 0) {
-            gCamera2_006F44BC = 1;
-            gCamera2_006F44B8 = gCamera2_0048914C;
+        if (D_006F44BC == 0) {
+            D_006F44BC = 1;
+            D_006F44B8 = D_0048914C;
         }
         if (los == 0) {
-            gCamera2_006F44B8--;
-            if (gCamera2_006F44B8 == -1) {
-                gCamera2_00489060[7] = 1;
+            D_006F44B8--;
+            if (D_006F44B8 == -1) {
+                D_00489060[7] = 1;
                 return 0;
             }
         } else {
-            s32 old = gCamera2_006F44B8;
-            gCamera2_006F44B8 = old + 1;
-            if (gCamera2_0048914C < old) {
-                gCamera2_006F44B8 = gCamera2_0048914C;
+            s32 old = D_006F44B8;
+            D_006F44B8 = old + 1;
+            if (D_0048914C < old) {
+                D_006F44B8 = D_0048914C;
             }
         }
     }
@@ -4276,7 +4249,7 @@ s32 CheckObbeCam27(CCam* cam) {
         SetObbeCamView(0.0f, 70.0f, 5.0f, 1.0f, cam, &camPos, &pos);
         return 1;
     }
-    gCamera2_00489060[7] = 1;
+    D_00489060[7] = 1;
     return 0;
 }
 #else
@@ -4286,7 +4259,7 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003861d8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 // CCam fixed mode 0x38 (OBBE slot 0x1C): chase camera placed relative to the target's collision box.
 s32 CheckObbeCam28(CCam* cam) {
-    gCamera2_006F4D64 = 0;
+    D_006F4D64 = 0;
     CEntity* target = cam->CamTargetEntity;
     if (target == NULL || !target->IsVehicle()) {
         return 0;
@@ -4308,24 +4281,24 @@ s32 CheckObbeCam28(CCam* cam) {
                          &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
 
     s32 curTime = m_snTimeInMilliseconds;
-    if (pos.z < gCamera2_00489150) {
-        gCamera2_00489080 = 1;
+    if (pos.z < D_00489150) {
+        D_00489080 = 1;
         return 0;
     }
 
-    if (gCamera2_00489084 != 0x38 || gCamera2_00488FD8 < (u32)m_FrameCounter - 1U) {
-        gCamera2_00488FE0 = curTime + gCamera2_00489008;
-        gCamera2_00489084 = 0x38;
+    if (D_00489084 != 0x38 || D_00488FD8 < (u32)m_FrameCounter - 1U) {
+        D_00488FE0 = curTime + D_00489008;
+        D_00489084 = 0x38;
         SetIgnoredCollisionEntity(ent1);
-        gCamera2_00489060[8] = 0;
-        gCamera2_00488FDC = curTime;
+        D_00489060[8] = 0;
+        D_00488FDC = curTime;
 
         CColPoint colPoint;
         CEntity* hitEntity;
         s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
         if (hit != 0) {
-            gCamera2_00489060[8] = 1;
+            D_00489060[8] = 1;
             return 0;
         }
     }
@@ -4333,10 +4306,10 @@ s32 CheckObbeCam28(CCam* cam) {
     CColModel* colModel =
         CModelInfo::ms_modelInfoPtrs[ent1->m_nModelIndex]->GetColModel();
     f32 height = colModel->m_boundBox.m_vecMax.y - colModel->m_boundBox.m_vecMin.y;
-    gCamera2_00489154 = height;
-    CVectorPad off = gCamera2_00489154 * front;
-    CVectorPad off2 = gCamera2_00489158 * up;
-    f32 t = (f32)(curTime - gCamera2_00488FDC) / (f32)(gCamera2_00488FE0 - gCamera2_00488FDC);
+    D_00489154 = height;
+    CVectorPad off = D_00489154 * front;
+    CVectorPad off2 = D_00489158 * up;
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
 
     camPos.x = pos.x + off.x + off2.x;
     camPos.y = pos.y + off.y + off2.y;
@@ -4348,21 +4321,21 @@ s32 CheckObbeCam28(CCam* cam) {
         SetIgnoredCollisionEntity(ent1);
         s32 hit = CWorld_ProcessLineOfSight(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         SetIgnoredCollisionEntity(NULL);
-        if (gCamera2_006F44C4 == 0) {
-            gCamera2_006F44C4 = 1;
-            gCamera2_006F44C0 = gCamera2_0048915C;
+        if (D_006F44C4 == 0) {
+            D_006F44C4 = 1;
+            D_006F44C0 = D_0048915C;
         }
         if (hit == 1) {
-            gCamera2_006F44C0--;
-            if (gCamera2_006F44C0 == -1) {
-                gCamera2_00489060[8] = 1;
+            D_006F44C0--;
+            if (D_006F44C0 == -1) {
+                D_00489060[8] = 1;
                 return 0;
             }
         } else {
-            s32 old = gCamera2_006F44C0;
-            gCamera2_006F44C0 = old + 1;
-            if (gCamera2_0048915C < old) {
-                gCamera2_006F44C0 = gCamera2_0048915C;
+            s32 old = D_006F44C0;
+            D_006F44C0 = old + 1;
+            if (D_0048915C < old) {
+                D_006F44C0 = D_0048915C;
             }
         }
     }
@@ -4371,7 +4344,7 @@ s32 CheckObbeCam28(CCam* cam) {
         SetObbeCamView(0.0f, 70.0f, 5.0f, 1.0f, cam, &camPos, &pos);
         return 1;
     }
-    gCamera2_00489060[8] = 1;
+    D_00489060[8] = 1;
     return 0;
 }
 #else
@@ -4383,12 +4356,12 @@ s32 CheckObbeCamFrame(f32 t, CCam* cam, s32 mode, CVectorPad* camPos, CVectorPad
                       s32 checkLos) {
     (void)t;
     s32 idx = mode - 0x14;
-    if (gCamera2_00489060[idx] == 0) {
+    if (D_00489060[idx] == 0) {
         bool inRange = false;
         f32 dist = sqrtf_ps2((targetPos->x - camPos->x) * (targetPos->x - camPos->x) +
                              (targetPos->y - camPos->y) * (targetPos->y - camPos->y) +
                              (targetPos->z - camPos->z) * (targetPos->z - camPos->z));
-        if (gCamera2_00489010[idx] <= dist && dist <= gCamera2_00489038[idx]) {
+        if (D_00489010[idx] <= dist && dist <= D_00489038[idx]) {
             inRange = true;
         }
 
@@ -4412,7 +4385,7 @@ s32 CheckObbeCamFrame(f32 t, CCam* cam, s32 mode, CVectorPad* camPos, CVectorPad
         if (los == 0) {
             return 1;
         }
-        if (m_snTimeInMilliseconds <= (u32)gCamera2_00488FE0) {
+        if (m_snTimeInMilliseconds <= (u32)D_00488FE0) {
             return 0;
         }
     }
@@ -4449,7 +4422,7 @@ void InitCameraSystem(s32 enabled, s32 command) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00386ea0);
 #endif
 
-void Camera2Fn_00387020(void) {
+void FUN_00387020(void) {
     InitCameraSystem(1, 0xFFFF);
 }
 
@@ -4457,13 +4430,13 @@ s32 ScriptSetTableEntryPair12(CRunningScript* script) __asm__("FUN_00387040");
 #ifdef NON_MATCHING
 s32 ScriptSetTableEntryPair12(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
-    Camera2Fn_003659d0(static_cast<s16>(ScriptParams[0]), ScriptParams[1], ScriptParams[2]);
+    FUN_003659d0(static_cast<s16>(ScriptParams[0]), ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #else
-s32 Camera2Fn_00387040(u8* L) {
-    Camera2Fn_00254b90(L, L + 0x10, 3, ScriptParams);
-    Camera2Fn_003659d0((s16)ScriptParams[0], ScriptParams[1], ScriptParams[2]);
+s32 FUN_00387040(u8* L) {
+    FUN_00254b90(L, L + 0x10, 3, ScriptParams);
+    FUN_003659d0((s16)ScriptParams[0], ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #endif
@@ -4472,13 +4445,13 @@ s32 ScriptSetTableEntryField0(CRunningScript* script) __asm__("FUN_00387090");
 #ifdef NON_MATCHING
 s32 ScriptSetTableEntryField0(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    Camera2Fn_003659a8(static_cast<s16>(ScriptParams[0]), ScriptParams[1]);
+    FUN_003659a8(static_cast<s16>(ScriptParams[0]), ScriptParams[1]);
     return 0;
 }
 #else
-s32 Camera2Fn_00387090(u8* L) {
-    Camera2Fn_00254b90(L, L + 0x10, 2, ScriptParams);
-    Camera2Fn_003659a8((s16)ScriptParams[0], ScriptParams[1]);
+s32 FUN_00387090(u8* L) {
+    FUN_00254b90(L, L + 0x10, 2, ScriptParams);
+    FUN_003659a8((s16)ScriptParams[0], ScriptParams[1]);
     return 0;
 }
 #endif
@@ -4487,13 +4460,13 @@ s32 ScriptSetTableEntryPair45(CRunningScript* script) __asm__("FUN_003870e0");
 #ifdef NON_MATCHING
 s32 ScriptSetTableEntryPair45(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
-    Camera2Fn_003659f8(static_cast<s16>(ScriptParams[0]), ScriptParams[1], ScriptParams[2]);
+    FUN_003659f8(static_cast<s16>(ScriptParams[0]), ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #else
-s32 Camera2Fn_003870e0(u8* L) {
-    Camera2Fn_00254b90(L, L + 0x10, 3, ScriptParams);
-    Camera2Fn_003659f8((s16)ScriptParams[0], ScriptParams[1], ScriptParams[2]);
+s32 FUN_003870e0(u8* L) {
+    FUN_00254b90(L, L + 0x10, 3, ScriptParams);
+    FUN_003659f8((s16)ScriptParams[0], ScriptParams[1], ScriptParams[2]);
     return 0;
 }
 #endif
@@ -4502,13 +4475,13 @@ s32 Camera2Fn_003870e0(u8* L) {
 s32 ScriptSetZoneFlag(CRunningScript* script) __asm__("FUN_00387130");
 s32 ScriptSetZoneFlag(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    Camera2Fn_00365a20(static_cast<s16>(ScriptParams[0]), static_cast<u8>(ScriptParams[1]));
+    FUN_00365a20(static_cast<s16>(ScriptParams[0]), static_cast<u8>(ScriptParams[1]));
     return 0;
 }
 #else
-s32 ScriptSetZoneFlag(u8* L) {
-    Camera2Fn_00254b90(L, L + 0x10, 2, ScriptParams);
-    Camera2Fn_00365a20((s16)ScriptParams[0], (u8)ScriptParams[1]);
+s32 FUN_00387130(u8* L) {
+    FUN_00254b90(L, L + 0x10, 2, ScriptParams);
+    FUN_00365a20((s16)ScriptParams[0], (u8)ScriptParams[1]);
     return 0;
 }
 __asm__(".balign 8\n");
@@ -4530,13 +4503,13 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00387180);
 s32 ScriptSetZoneParams(CRunningScript* script) __asm__("FUN_003871d8");
 s32 ScriptSetZoneParams(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 3, ScriptParams);
-    Camera2Fn_00365b18(static_cast<s16>(ScriptParams[0]), static_cast<u16>(ScriptParams[1]), static_cast<u16>(ScriptParams[2]));
+    FUN_00365b18(static_cast<s16>(ScriptParams[0]), static_cast<u16>(ScriptParams[1]), static_cast<u16>(ScriptParams[2]));
     return 0;
 }
 #else
-s32 ScriptSetZoneParams(u8* L) {
-    Camera2Fn_00254b90(L, L + 0x10, 3, ScriptParams);
-    Camera2Fn_00365b18((s16)ScriptParams[0], (u16)ScriptParams[1], (u16)ScriptParams[2]);
+s32 FUN_003871d8(u8* L) {
+    FUN_00254b90(L, L + 0x10, 3, ScriptParams);
+    FUN_00365b18((s16)ScriptParams[0], (u16)ScriptParams[1], (u16)ScriptParams[2]);
     return 0;
 }
 #endif
@@ -4550,13 +4523,13 @@ s32 ScriptSetZoneFloatParam(CRunningScript* script) {
         f32 f;
     } value;
     value.i = ScriptParams[1];
-    Camera2Fn_00365a60(static_cast<s16>(ScriptParams[0]), value.f);
+    FUN_00365a60(static_cast<s16>(ScriptParams[0]), value.f);
     return 0;
 }
 #else
-s32 ScriptSetZoneFloatParam(u8* L) {
-    Camera2Fn_00254b90(L, L + 0x10, 2, ScriptParams);
-    Camera2Fn_00365a60((s16)ScriptParams[0], *(f32*)&ScriptParams[1]);
+s32 FUN_00387228(u8* L) {
+    FUN_00254b90(L, L + 0x10, 2, ScriptParams);
+    FUN_00365a60((s16)ScriptParams[0], *(f32*)&ScriptParams[1]);
     return 0;
 }
 __asm__(".balign 8\n");

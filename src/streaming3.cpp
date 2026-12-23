@@ -10,77 +10,12 @@
 #include "CAutomobile.h"
 
 extern "C" {
-    s32 DeleteRwObjectsInSectorList(CStreaming* self, void** list, u32 size) __asm__("FUN_003caec8");
-    void DeleteAllRwObjectsInSectorList(CStreaming* self, void** list) __asm__("FUN_003cb168");
-    void DeleteAllRwObjects(CStreaming* self) __asm__("FUN_003cb1d0");
-    s32 RemoveUnusedTxds(CStreaming* self, u32 size) __asm__("FUN_003cb640");
-    void MakeSpaceFor(CStreaming* self, u32 size) __asm__("FUN_003cb760");
-    void StreamingNoOp(CStreaming* self) __asm__("FUN_003cb7d8");
-    void InitStreamingInstance(CStreaming* instance) __asm__("FUN_003cb7e0");
-    void ShutdownStreamingInstance(void) __asm__("FUN_003cb800");
-    void CStreaming_RequestInitialPeds(void) __asm__("FUN_003cb828");
-    void CStreaming_ProcessQueuedRequests(void) __asm__("FUN_003cb880");
-    void CStreaming_RequestInitialVehicles(void) __asm__("FUN_003cb8a8");
-    void CStreaming_RequestModelWithFlags(s32 model, u32 flags, const char* name) __asm__("FUN_003cb900");
-    void CStreaming_RequestModel(s32 model, const char* name) __asm__("FUN_003cb938");
-    void CStreaming_LoadRequestedModel(s32 model, const char* name, u32 flags) __asm__("FUN_003cb968");
-    void CStreaming_LoadRequestedModelOffset(s32 model, const char* name, u32 flags) __asm__("FUN_003cb9a0");
-    void CStreaming_Process(void) __asm__("FUN_003cb9d8");
-    void CStreaming_RemoveModel(s32 model) __asm__("FUN_003cba00");
-    void CStreaming_Update(void) __asm__("FUN_003cba28");
-    void CStreaming_UpdateWithPriority(s32 bPriority) __asm__("FUN_003cba50");
-    s32 CStreaming_GetModelStatus(s32 model) __asm__("FUN_003cba78");
-    s32 CStreaming_GetModelStatusById(s32 idx) __asm__("FUN_003cbaa0");
-    s32 CStreaming_GetOffsetModelStatus(s32 model) __asm__("FUN_003cbad0");
-    u8 CStreaming_IsModelLoadedById(s32 idx) __asm__("FUN_003cbaf8");
-    s32 CStreaming_GetStreamIndexType0(s32 idx) __asm__("FUN_003cbb20");
-    s32 CStreaming_GetStreamIndexType1(s32 idx) __asm__("FUN_003cbb48");
-    s32 CStreaming_GetStreamIndexType2(s32 idx) __asm__("FUN_003cbb70");
-    void CStreaming_RequestModelType2(s32 idx, u32 flags) __asm__("FUN_003cbb98");
-    void CStreaming_RequestModelType0(s32 idx, u32 flags) __asm__("FUN_003cbbe8");
-    void CStreaming_RequestModelType1(s32 idx, u32 flags) __asm__("FUN_003cbc38");
-    void CStreaming_RemoveModelType2(s32 idx) __asm__("FUN_003cbc88");
-    void CStreaming_RemoveModelType1(s32 idx) __asm__("FUN_003cbcc0");
-    void CStreaming_ResetRequestList(void) __asm__("FUN_003cbcf8");
-    void RemoveLoadedVehicle(void) __asm__("FUN_003cbd20");
-    void Streaming3Fn_003cbd50(void) __asm__("FUN_003cbd50");
-    void EnableStreaming(void) __asm__("FUN_003cbd78");
-    void DisableStreaming(void) __asm__("FUN_003cbda0");
-    u8 Streaming3Fn_003cbdc8(s32 model) __asm__("FUN_003cbdc8");
-    s32 Streaming3Fn_003cbdf8(void) __asm__("FUN_003cbdf8");
-    void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
-    void CStreaming_Update3cb7d8(void) __asm__("FUN_003cbe38");
-    void CStreaming_RequestAtPos3c89c0(void* pos) __asm__("FUN_003cbe68");
-    void CStreaming_RequestAtPos3c8a00(void* pos) __asm__("FUN_003cbe90");
-    void CStreaming_Call3c6780(s32 model) __asm__("FUN_003cbeb8");
-    void CStreaming_Call3c6890(s32 model) __asm__("FUN_003cbee0");
-    void CStreaming_Call3c68f0(s32 model) __asm__("FUN_003cbf08");
-    void CStreaming_Call3c68f0ByIndex(s32 idx) __asm__("FUN_003cbf30");
-    void CStreaming_Call3c68f0Offset(s32 model) __asm__("FUN_003cbf60");
-    void CStreaming_Call3c6ae0(s32 model) __asm__("FUN_003cbf88");
-    void CStreaming_Call3c68f0FromMappedIndex(s32 idx) __asm__("FUN_003cbfb0");
-    void CStreaming_Call3c6ae0Offset(s32 model) __asm__("FUN_003cbfe0");
-    void CStreaming_Call3c6778(void) __asm__("FUN_003cc008");
-    void Streaming3Fn_003cc030(u32 size) __asm__("FUN_003cc030");
-    void Streaming3Fn_003cc058(f32* pos) __asm__("FUN_003cc058");
-    void Streaming3Fn_003cc080(void) __asm__("FUN_003cc080");
-    void Streaming3Fn_003cc0a8(void* pos) __asm__("FUN_003cc0a8");
-    void CStreaming_LoadAllRequestedModelsStub(void) __asm__("FUN_003cc0d0");
-    void Streaming3Fn_003cc0d8(void) __asm__("FUN_003cc0d8");
-    void CStreaming_UnusedStub_3cc0d8(void) __asm__("FUN_003cc0e0");
-    s32 CStreaming_UnusedStub_3cc0e0(s32 idx) __asm__("FUN_003cc0e8");
-    void Streaming3Fn_003cc118(void) __asm__("FUN_003cc118");
-    void CStreaming_SetDisableIslandLoad(s32 val) __asm__("FUN_003cc148");
-    void Streaming3Fn_003cc158(s32 model, u16 nextID) __asm__("FUN_003cc158");
-}
-
-extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern u8** ms_modelInfoPtrs __asm__("D_00486518");
     extern CTheZones* TheZones __asm__("D_00488C60");
-    extern s32 (*gStreaming3_00488014)[16];
-    extern s32 gStreaming3_0048A01C __asm__("D_0048A01C");
-    extern CStreaming* gStreaming3_00489FF8 __asm__("D_00489FF8");
+    extern s32 (*D_00488014)[16];
+    extern s32 D_0048A01C;
+    extern CStreaming* D_00489FF8;
     extern CPool* ms_pPedPool __asm__("D_00487A94");
     extern CPool* ms_pObjectPool __asm__("D_00487AA4");
     extern CPool* ms_pVehiclePool __asm__("D_00487A98");
@@ -88,61 +23,61 @@ extern "C" {
     extern u8 gStreamingHeap[] __asm__("D_0051F420");
     extern CGangInfo CGangs_Gang[] __asm__("D_006F3CA8");
 
-    extern char gStreaming3_004BDAB0[] __asm__("D_004BDAB0");
-    extern char gStreaming3_004BDAC0[] __asm__("D_004BDAC0");
-    extern char gStreaming3_004BDAC8[] __asm__("D_004BDAC8");
-    extern char gStreaming3_004BDAD8[] __asm__("D_004BDAD8");
-    extern char gStreaming3_004BDAE8[] __asm__("D_004BDAE8");
-    extern char gStreaming3_004BDAF0[] __asm__("D_004BDAF0");
-    extern char gStreaming3_004BDB20[] __asm__("D_004BDB20");
-    extern char gStreaming3_004BDB30[] __asm__("D_004BDB30");
+    extern char D_004BDAB0[];
+    extern char D_004BDAC0[];
+    extern char D_004BDAC8[];
+    extern char D_004BDAD8[];
+    extern char D_004BDAE8[];
+    extern char D_004BDAF0[];
+    extern char D_004BDB20[];
+    extern char D_004BDB30[];
 
-    void Streaming3Fn_003c6598(CStreaming* self) __asm__("FUN_003c6598");
-    void Streaming3Fn_003c65f0(CStreaming* self) __asm__("FUN_003c65f0");
-    CStreamingInfo* Streaming3Fn_003c66b0(CStreaming* self, s32 id) __asm__("FUN_003c66b0");
-    s32 Streaming3Fn_003c66d0(CStreaming* self, s32 id) __asm__("FUN_003c66d0");
-    s32 Streaming3Fn_003c66e0(CStreaming* self, s32 id) __asm__("FUN_003c66e0");
-    s32 Streaming3Fn_003c66f0(CStreaming* self, s32 id) __asm__("FUN_003c66f0");
-    s32 Streaming3Fn_003c6700(CStreaming* self, s32 id) __asm__("FUN_003c6700");
-    s32 Streaming3Fn_003c6710(CStreaming* self, s32 id) __asm__("FUN_003c6710");
-    s32 Streaming3Fn_003c6720(CStreaming* self, s32 id) __asm__("FUN_003c6720");
-    s32 Streaming3Fn_003c6738(CStreaming* self, s32 id) __asm__("FUN_003c6738");
-    void CStreaming_EnableStreaming(CStreaming* self) __asm__("FUN_003c6760");
-    void CStreaming_DisableStreaming(CStreaming* self) __asm__("FUN_003c6768");
-    void Streaming3Fn_003c6778(CStreaming* self) __asm__("FUN_003c6778");
-    void Streaming3Fn_003c6780(CStreaming* self, s32 model) __asm__("FUN_003c6780");
-    void Streaming3Fn_003c6890(CStreaming* self, s32 model) __asm__("FUN_003c6890");
-    void Streaming3Fn_003c68f0(CStreaming* self, s32 model) __asm__("FUN_003c68f0");
-    void Streaming3Fn_003c6ae0(CStreaming* self, s32 model) __asm__("FUN_003c6ae0");
-    void Streaming3Fn_003c6c78(CStreaming* self) __asm__("FUN_003c6c78");
-    s32 Streaming3Fn_003c7048(CStreaming* self, s32 bBlocking, s32 bPriority) __asm__("FUN_003c7048");
-    void Streaming3Fn_003c7c58(CStreaming* self) __asm__("FUN_003c7c58");
-    void Streaming3Fn_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name) __asm__("FUN_003c7ed8");
-    void Streaming3Fn_003c81b0(CStreaming* self, s32 model, const char* name, u32 flags) __asm__("FUN_003c81b0");
-    void Streaming3Fn_003c8618(CStreaming* self, s32 model) __asm__("FUN_003c8618");
-    void Streaming3Fn_003c89c0(CStreaming* self, void* pos) __asm__("FUN_003c89c0");
-    void Streaming3Fn_003c8a00(CStreaming* self, void* pos) __asm__("FUN_003c8a00");
-    s32 Streaming3Fn_003c8b48(CStreaming* self, s32 txd) __asm__("FUN_003c8b48");
-    s32 Streaming3Fn_003c8bc8(CStreaming* self, s32 animGroup) __asm__("FUN_003c8bc8");
-    void Streaming3Fn_003c8ca8(CStreaming* self) __asm__("FUN_003c8ca8");
-    s32 CStreaming_RemoveLoadedVehicle(CStreaming* self) __asm__("FUN_003c8f60");
-    s32 Streaming3Fn_003c9080(CStreaming* self, s32 idx) __asm__("FUN_003c9080");
+    void FUN_003c6598(CStreaming* self);
+    void FUN_003c65f0(CStreaming* self);
+    CStreamingInfo* FUN_003c66b0(CStreaming* self, s32 id);
+    s32 FUN_003c66d0(CStreaming* self, s32 id);
+    s32 FUN_003c66e0(CStreaming* self, s32 id);
+    s32 FUN_003c66f0(CStreaming* self, s32 id);
+    s32 FUN_003c6700(CStreaming* self, s32 id);
+    s32 FUN_003c6710(CStreaming* self, s32 id);
+    s32 FUN_003c6720(CStreaming* self, s32 id);
+    s32 FUN_003c6738(CStreaming* self, s32 id);
+    void FUN_003c6760(CStreaming* self);
+    void FUN_003c6768(CStreaming* self);
+    void FUN_003c6778(CStreaming* self);
+    void FUN_003c6780(CStreaming* self, s32 model);
+    void FUN_003c6890(CStreaming* self, s32 model);
+    void FUN_003c68f0(CStreaming* self, s32 model);
+    void FUN_003c6ae0(CStreaming* self, s32 model);
+    void FUN_003c6c78(CStreaming* self);
+    s32 FUN_003c7048(CStreaming* self, s32 bBlocking, s32 bPriority);
+    void FUN_003c7c58(CStreaming* self);
+    void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name);
+    void FUN_003c81b0(CStreaming* self, s32 model, const char* name, u32 flags);
+    void FUN_003c8618(CStreaming* self, s32 model);
+    void FUN_003c89c0(CStreaming* self, void* pos);
+    void FUN_003c8a00(CStreaming* self, void* pos);
+    s32 FUN_003c8b48(CStreaming* self, s32 txd);
+    s32 FUN_003c8bc8(CStreaming* self, s32 animGroup);
+    void FUN_003c8ca8(CStreaming* self);
+    s32 FUN_003c8f60(CStreaming* self);
+    s32 FUN_003c9080(CStreaming* self, s32 idx);
 
     void CWorld_Remove(void* ped, s32 arg) __asm__("FUN_0018fa50");
-    s32 Streaming3Fn_001ffa80(void* veh) __asm__("FUN_001ffa80");
-    s32 Streaming3Fn_00225940(void* animMgr, s32 animGroup) __asm__("FUN_00225940");
+    s32 FUN_001ffa80(void* veh);
+    s32 FUN_00225940(void* animMgr, s32 animGroup);
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void Streaming3Fn_002b33a0(void* veh) __asm__("FUN_002b33a0");
+    void FUN_002b33a0(void* veh);
     u32 CSimpleAllocator_GetLargestFreeBlock(void* heap) __asm__("FUN_002bbb00");
-    void Streaming3Fn_002e5790(u32 size, s32 flag) __asm__("FUN_002e5790");
+    void FUN_002e5790(u32 size, s32 flag);
     void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* zones, const CVector* pos, CZoneInfo* outZone) __asm__("FUN_00368260");
-    s32 Streaming3Fn_003a5e00(s32 txdIndex) __asm__("FUN_003a5e00");
-    void Streaming3Fn_003cd710(void) __asm__("FUN_003cd710");
+    s32 FUN_003a5e00(s32 txdIndex);
+    void FUN_003cd710(void);
     s32 CVehicle_CanBeDeleted(void* ped) __asm__("FUN_003e69f0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
-    s64 Streaming3Fn_00443bc8(u32 a, s32 b) __asm__("FUN_00443bc8");
+    s64 FUN_00443bc8(u32 a, s32 b);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
-    void Streaming3Fn_0047ebf8(void* list) __asm__("FUN_0047ebf8");
+    void FUN_0047ebf8(void* list);
 
     void StreamZoneModels(CStreaming* self, const CVector* pos) __asm__("FUN_003c95d0");
     void RemoveCurrentZonesModels(CStreaming* self) __asm__("FUN_003c9b08");
@@ -153,18 +88,18 @@ extern "C" {
 #ifdef NON_MATCHING
     s32 DeleteRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 size) __asm__("FUN_003caec8");
 #else
-    s32 DeleteRwObjectsInSectorList(CStreaming* self, void** list, u32 size) __asm__("FUN_003caec8");
+    s32 FUN_003caec8(CStreaming* self, void** list, u32 size);
 #endif
     s32 DeleteRwObjectsNotInFrustumInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 size) __asm__("FUN_003cb010");
 #ifdef NON_MATCHING
     void DeleteAllRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list) __asm__("FUN_003cb168");
 #else
-    void DeleteAllRwObjectsInSectorList(CStreaming* self, void** list) __asm__("FUN_003cb168");
+    void FUN_003cb168(CStreaming* self, void** list);
 #endif
 #ifdef NON_MATCHING
     void DeleteAllRwObjects(CStreaming* self) __asm__("FUN_003cb1d0");
 #else
-    void DeleteAllRwObjects(CStreaming* self) __asm__("FUN_003cb1d0");
+    void FUN_003cb1d0(CStreaming* self);
 #endif
     void DeleteRwObjectsAfterDeath(CStreaming* self, const CVector* pos) __asm__("FUN_003cb2c8");
     void RemoveAllUnusedModels(CStreaming* self) __asm__("FUN_003cb4d0");
@@ -172,8 +107,8 @@ extern "C" {
     s32 RemoveUnusedTxds(CStreaming* self, u32 size) __asm__("FUN_003cb640");
     void MakeSpaceFor(CStreaming* self, u32 size) __asm__("FUN_003cb760");
 #else
-    s32 RemoveUnusedTxds(CStreaming* self, u32 size) __asm__("FUN_003cb640");
-    void MakeSpaceFor(CStreaming* self, u32 size) __asm__("FUN_003cb760");
+    s32 FUN_003cb640(CStreaming* self, u32 size);
+    void FUN_003cb760(CStreaming* self, u32 size);
 #endif
 #ifdef NON_MATCHING
     void StreamingNoOp(CStreaming* self) __asm__("FUN_003cb7d8");
@@ -186,15 +121,15 @@ extern "C" {
     void EnableStreaming(void) __asm__("FUN_003cbd78");
     void DisableStreaming(void) __asm__("FUN_003cbda0");
 #endif
-    void StreamingNoOp(CStreaming* self) __asm__("FUN_003cb7d8");
-    void CStreaming_RequestModelWithFlags(s32 model, u32 flags, const char* name) __asm__("FUN_003cb900");
-    s32 CStreaming_GetModelStatus(s32 model) __asm__("FUN_003cba78");
-    s32 CStreaming_GetStreamIndexType0(s32 idx) __asm__("FUN_003cbb20");
-    s32 CStreaming_GetStreamIndexType1(s32 idx) __asm__("FUN_003cbb48");
-    s32 CStreaming_GetStreamIndexType2(s32 idx) __asm__("FUN_003cbb70");
-    void RemoveLoadedVehicle(void) __asm__("FUN_003cbd20");
-    u8 Streaming3Fn_003cbdc8(s32 model) __asm__("FUN_003cbdc8");
-    void CStreaming_Call3c6780(s32 model) __asm__("FUN_003cbeb8");
+    void FUN_003cb7d8(CStreaming* self);
+    void FUN_003cb900(s32 model, u32 flags, const char* name);
+    s32 FUN_003cba78(s32 model);
+    s32 FUN_003cbb20(s32 idx);
+    s32 FUN_003cbb48(s32 idx);
+    s32 FUN_003cbb70(s32 idx);
+    void FUN_003cbd20(void);
+    u8 FUN_003cbdc8(s32 model);
+    void FUN_003cbeb8(s32 model);
 }
 
 static inline u8* GetModelInfo(s32 id) {
@@ -224,11 +159,11 @@ static inline bool DeleteRwObjectsBehindCameraInSector(CStreaming* self, s32 x, 
     sector = CWorld::GetSector(x, y);
     if (DeleteRwObjectsInSectorList(self, &sector->m_objects, size) != 0) return true;
 #else
-    if (DeleteRwObjectsInSectorList(self, (void**)&sector->m_buildings, size) != 0) return true;
+    if (FUN_003caec8(self, (void**)&sector->m_buildings, size) != 0) return true;
     sector = CWorld::GetSector(x, y);
-    if (DeleteRwObjectsInSectorList(self, (void**)&sector->m_dummies, size) != 0) return true;
+    if (FUN_003caec8(self, (void**)&sector->m_dummies, size) != 0) return true;
     sector = CWorld::GetSector(x, y);
-    if (DeleteRwObjectsInSectorList(self, (void**)&sector->m_objects, size) != 0) return true;
+    if (FUN_003caec8(self, (void**)&sector->m_objects, size) != 0) return true;
 #endif
     return false;
 }
@@ -256,10 +191,10 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
         if (self->m_currentPedGrp != -1) {
             for (s32 i = 0; i < 16; i++) {
                 self->m_bIsPedFromPedGroupLoaded[i] = 0;
-                s32 model = gStreaming3_00488014[self->m_currentPedGrp][i];
+                s32 model = D_00488014[self->m_currentPedGrp][i];
                 if (model != -1) {
-                    Streaming3Fn_003c6780(self, model);
-                    Streaming3Fn_003c6890(self, model);
+                    FUN_003c6780(self, model);
+                    FUN_003c6890(self, model);
                 }
             }
         }
@@ -267,24 +202,24 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
         for (s32 i = 1; i <= 8; i++) {
             s32 idx;
             do {
-                idx = (s32)((Streaming3Fn_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
+                idx = (s32)((FUN_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
             } while (self->m_bIsPedFromPedGroupLoaded[idx] != 0);
             self->m_bIsPedFromPedGroupLoaded[idx] = 1;
-            s32 model = gStreaming3_00488014[self->m_currentPedGrp][idx];
+            s32 model = D_00488014[self->m_currentPedGrp][idx];
             if (model != -1) {
-                Streaming3Fn_003c7ed8(self, model, 4, gStreaming3_004BDAB0);
+                FUN_003c7ed8(self, model, 4, D_004BDAB0);
             }
         }
-        gStreaming3_0048A01C = 300;
+        D_0048A01C = 300;
         self->m_numPedsLoaded = 8;
     }
 
-    if (gStreaming3_0048A01C < 0) {
+    if (D_0048A01C < 0) {
         s32 oldModel = -1;
         s32 i;
         for (i = 0; i < 16; i++) {
             if (self->m_bIsPedFromPedGroupLoaded[i] != 0) {
-                oldModel = gStreaming3_00488014[self->m_currentPedGrp][i];
+                oldModel = D_00488014[self->m_currentPedGrp][i];
                 if (oldModel != -1) {
                     CBaseModelInfo* mi = CModelInfo::GetModelInfo(oldModel);
                     if (mi->m_refCount == 0) {
@@ -296,33 +231,33 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
         if (i != 16 || self->m_numPedsLoaded < 8) {
             s32 idx;
             do {
-                idx = (s32)((Streaming3Fn_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
+                idx = (s32)((FUN_00443bc8(GetRandomNumber(), 16) << 1) >> 32);
             } while (self->m_bIsPedFromPedGroupLoaded[idx] != 0);
             if (self->m_numPedsLoaded == 8) {
                 self->m_bIsPedFromPedGroupLoaded[i] = 0;
             }
             self->m_bIsPedFromPedGroupLoaded[idx] = 1;
-            s32 newModel = gStreaming3_00488014[self->m_currentPedGrp][idx];
+            s32 newModel = D_00488014[self->m_currentPedGrp][idx];
             if (newModel != oldModel) {
-                Streaming3Fn_003c7ed8(self, newModel, 4, gStreaming3_004BDAC0);
+                FUN_003c7ed8(self, newModel, 4, D_004BDAC0);
                 if (self->m_numPedsLoaded == 8) {
-                    Streaming3Fn_003c6780(self, oldModel);
-                    Streaming3Fn_003c6890(self, oldModel);
+                    FUN_003c6780(self, oldModel);
+                    FUN_003c6890(self, oldModel);
                 } else {
                     self->m_numPedsLoaded += 1;
                 }
-                gStreaming3_0048A01C = 300;
+                D_0048A01C = 300;
             }
         }
     } else {
-        gStreaming3_0048A01C--;
+        D_0048A01C--;
     }
 
-    if (CStreaming_GetModelStatus(0xE) == 0) {
-        Streaming3Fn_003c7ed8(self, 0xE, 1, gStreaming3_004BDAC8);
+    if (FUN_003cba78(0xE) == 0) {
+        FUN_003c7ed8(self, 0xE, 1, D_004BDAC8);
     }
-    if (CStreaming_GetModelStatus(0x23) == 0) {
-        Streaming3Fn_003c7ed8(self, 0x23, 1, gStreaming3_004BDAD8);
+    if (FUN_003cba78(0x23) == 0) {
+        FUN_003c7ed8(self, 0x23, 1, D_004BDAD8);
     }
 
     u32 dayMask = (zone.copThreshold[0] != zone.gangPedDensity) ? 1U : 0U;
@@ -345,25 +280,25 @@ void StreamZoneModels(CStreaming* self, const CVector* pos) {
             u32 bit = 1U << (i & 0x1F);
             if ((combinedMask & bit) == 0) {
                 if ((self->m_loadedGangs & bit) != 0) {
-                    Streaming3Fn_003c6780(self, gang->m_nPedModel1MI);
-                    Streaming3Fn_003c6780(self, gang->m_nPedModel2MI);
-                    Streaming3Fn_003c6890(self, gang->m_nPedModel1MI);
-                    Streaming3Fn_003c6890(self, gang->m_nPedModel2MI);
+                    FUN_003c6780(self, gang->m_nPedModel1MI);
+                    FUN_003c6780(self, gang->m_nPedModel2MI);
+                    FUN_003c6890(self, gang->m_nPedModel1MI);
+                    FUN_003c6890(self, gang->m_nPedModel2MI);
                     self->m_loadedGangs &= ~bit;
                 }
             } else if ((self->m_loadedGangs & bit) == 0) {
-                Streaming3Fn_003c7ed8(self, gang->m_nPedModel1MI, 4, gStreaming3_004BDAE8);
-                Streaming3Fn_003c7ed8(self, gang->m_nPedModel2MI, 4, gStreaming3_004BDAE8);
+                FUN_003c7ed8(self, gang->m_nPedModel1MI, 4, D_004BDAE8);
+                FUN_003c7ed8(self, gang->m_nPedModel2MI, 4, D_004BDAE8);
                 self->m_loadedGangs |= bit;
             }
             if (gang->m_nVehicleMI != -1) {
                 if ((dayMask & bit) == 0) {
                     if ((self->m_loadedGangCars & bit) != 0) {
-                        Streaming3Fn_003c6780(self, gang->m_nVehicleMI);
-                        Streaming3Fn_003c6890(self, gang->m_nVehicleMI);
+                        FUN_003c6780(self, gang->m_nVehicleMI);
+                        FUN_003c6890(self, gang->m_nVehicleMI);
                     }
                 } else if ((self->m_loadedGangCars & bit) == 0) {
-                    Streaming3Fn_003c7ed8(self, gang->m_nVehicleMI, 4, gStreaming3_004BDAF0);
+                    FUN_003c7ed8(self, gang->m_nVehicleMI, 4, D_004BDAF0);
                 }
             }
         }
@@ -380,28 +315,28 @@ void RemoveCurrentZonesModels(CStreaming* self) {
     if (self->m_currentPedGrp != -1) {
         for (s32 i = 0; i < 16; i++) {
             self->m_bIsPedFromPedGroupLoaded[i] = 0;
-            s32 model = gStreaming3_00488014[self->m_currentPedGrp][i];
+            s32 model = D_00488014[self->m_currentPedGrp][i];
             if (model != -1) {
-                Streaming3Fn_003c6780(self, model);
-                Streaming3Fn_003c6890(self, model);
+                FUN_003c6780(self, model);
+                FUN_003c6890(self, model);
             }
         }
     }
-    Streaming3Fn_003c7ed8(self, 0xE, 1, gStreaming3_004BDAC8);
-    Streaming3Fn_003c7ed8(self, 0x23, 1, gStreaming3_004BDAD8);
+    FUN_003c7ed8(self, 0xE, 1, D_004BDAC8);
+    FUN_003c7ed8(self, 0x23, 1, D_004BDAD8);
     for (s32 i = 0; i < 9; i++) {
         CGangInfo* gang = &CGangs_Gang[i];
         if (gang->m_nPedModel1MI != -1) {
-            Streaming3Fn_003c6780(self, gang->m_nPedModel1MI);
-            Streaming3Fn_003c6890(self, gang->m_nPedModel1MI);
+            FUN_003c6780(self, gang->m_nPedModel1MI);
+            FUN_003c6890(self, gang->m_nPedModel1MI);
         }
         if (gang->m_nPedModel2MI != -1) {
-            Streaming3Fn_003c6780(self, gang->m_nPedModel2MI);
-            Streaming3Fn_003c6890(self, gang->m_nPedModel2MI);
+            FUN_003c6780(self, gang->m_nPedModel2MI);
+            FUN_003c6890(self, gang->m_nPedModel2MI);
         }
         if (gang->m_nVehicleMI != -1) {
-            Streaming3Fn_003c6780(self, gang->m_nVehicleMI);
-            Streaming3Fn_003c6890(self, gang->m_nVehicleMI);
+            FUN_003c6780(self, gang->m_nVehicleMI);
+            FUN_003c6890(self, gang->m_nVehicleMI);
         }
     }
     self->m_loadedGangCars = 0;
@@ -418,15 +353,15 @@ s32 RemoveLoadedZoneModel(CStreaming* self) {
     s32 loadedGroup = self->m_currentPedGrp;
     if (loadedGroup != -1) {
         for (s32 i = 0; i < 16; i++) {
-            s32 model = gStreaming3_00488014[loadedGroup][i];
+            s32 model = D_00488014[loadedGroup][i];
             if (model != -1 &&
                 self->m_bIsPedFromPedGroupLoaded[i] != 0 &&
-                Streaming3Fn_003c6738(self, model) != 0) {
-                CStreamingInfo* info = Streaming3Fn_003c66b0(self, model);
+                FUN_003c6738(self, model) != 0) {
+                CStreamingInfo* info = FUN_003c66b0(self, model);
                 if ((info->m_flags & 0x83) == 0) {
                     CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
                     if (mi->m_refCount == 0) {
-                        Streaming3Fn_003c8618(self, model);
+                        FUN_003c8618(self, model);
                         self->m_bIsPedFromPedGroupLoaded[i] = 0;
                         self->m_numPedsLoaded -= 1;
                         return 1;
@@ -452,7 +387,7 @@ s32 RemoveUnusedRequestedModels(CStreaming* self, u32 flags) {
                 req = req->m_next;
                 continue;
             }
-            CStreamingInfo* info = Streaming3Fn_003c66b0(self, model);
+            CStreamingInfo* info = FUN_003c66b0(self, model);
             if ((info->m_flags & flags) != 0) {
                 req = req->m_next;
                 continue;
@@ -461,20 +396,20 @@ s32 RemoveUnusedRequestedModels(CStreaming* self, u32 flags) {
             if (model < self->m_txdOffset) {
                 shouldRemove = true;
             } else if (model < self->m_colOffset) {
-                s32 txd = Streaming3Fn_003c6710(self, model);
-                shouldRemove = (Streaming3Fn_003c8b48(self, txd) == 0);
+                s32 txd = FUN_003c6710(self, model);
+                shouldRemove = (FUN_003c8b48(self, txd) == 0);
             } else if (model < self->m_animOffset) {
                 shouldRemove = true;
             } else {
-                s32 anim = Streaming3Fn_003c6720(self, model);
-                shouldRemove = (Streaming3Fn_003c8bc8(self, anim) == 0);
+                s32 anim = FUN_003c6720(self, model);
+                shouldRemove = (FUN_003c8bc8(self, anim) == 0);
             }
             if (!shouldRemove) {
                 req = req->m_next;
                 continue;
             }
-            Streaming3Fn_003c8618(self, model);
-            Streaming3Fn_003c7048(self, 0, 0);
+            FUN_003c8618(self, model);
+            FUN_003c7048(self, 0, 0);
             return 1;
         }
     }
@@ -494,25 +429,25 @@ s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
             if (model < self->m_txdOffset) {
                 CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
                 if (mi->m_refCount < 1) {
-                    Streaming3Fn_003c8618(self, model);
+                    FUN_003c8618(self, model);
                     return 1;
                 }
             } else if (model < self->m_colOffset) {
-                s32 txd = Streaming3Fn_003c6710(self, model);
-                if (Streaming3Fn_003a5e00(txd) < 1 && Streaming3Fn_003c8b48(self, txd) == 0) {
-                    Streaming3Fn_003c8618(self, model);
+                s32 txd = FUN_003c6710(self, model);
+                if (FUN_003a5e00(txd) < 1 && FUN_003c8b48(self, txd) == 0) {
+                    FUN_003c8618(self, model);
                     return 1;
                 }
             } else if (model < self->m_animOffset) {
-                Streaming3Fn_003c8618(self, model);
+                FUN_003c8618(self, model);
                 return 1;
             } else {
-                s32 anim = Streaming3Fn_003c6720(self, model);
+                s32 anim = FUN_003c6720(self, model);
                 if (gAnimManager == NULL) {
                     CAnimManager_Alloc();
                 }
-                if (Streaming3Fn_00225940(gAnimManager, anim) < 1 && Streaming3Fn_003c8bc8(self, anim) == 0) {
-                    Streaming3Fn_003c8618(self, model);
+                if (FUN_00225940(gAnimManager, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
+                    FUN_003c8618(self, model);
                     return 1;
                 }
             }
@@ -520,7 +455,7 @@ s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
         info = info->m_next;
     }
 
-    if (self->m_numVehiclesLoaded > 4 && CStreaming_RemoveLoadedVehicle(self) != 0) {
+    if (self->m_numVehiclesLoaded > 4 && FUN_003c8f60(self) != 0) {
         return 1;
     }
     if (RemoveUnusedRequestedModels(self, flags) != 0) {
@@ -528,12 +463,12 @@ s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
     }
 
     for (s32 i = self->m_txdOffset - 1; i > 0; i--) {
-        if (Streaming3Fn_003c6738(self, i) != 0) {
-            CStreamingInfo* iInfo = Streaming3Fn_003c66b0(self, i);
+        if (FUN_003c6738(self, i) != 0) {
+            CStreamingInfo* iInfo = FUN_003c66b0(self, i);
             if ((iInfo->m_flags & flags) == 0) {
                 CBaseModelInfo* mi = CModelInfo::GetModelInfo(i);
                 if (mi->m_refCount == 0) {
-                    Streaming3Fn_003c8618(self, i);
+                    FUN_003c8618(self, i);
                     return 1;
                 }
             }
@@ -542,7 +477,7 @@ s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
     return 0;
 }
 #else
-extern "C" s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
+extern "C" s32 FUN_003c9f10(CStreaming* self, u32 flags) {
     CStreamingInfo* end = &self->m_loadedListEnd;
     CStreamingInfo* info = end->m_next;
     while (info != &self->m_loadedListEnd) {
@@ -551,25 +486,25 @@ extern "C" s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
             if (model < self->m_txdOffset) {
                 u8* mi = GetModelInfo(model);
                 if (*(s16*)(mi + 0x1C) < 1) {
-                    Streaming3Fn_003c8618(self, model);
+                    FUN_003c8618(self, model);
                     return 1;
                 }
             } else if (model < self->m_colOffset) {
-                s32 txd = Streaming3Fn_003c6710(self, model);
-                if (Streaming3Fn_003a5e00(txd) < 1 && Streaming3Fn_003c8b48(self, txd) == 0) {
-                    Streaming3Fn_003c8618(self, model);
+                s32 txd = FUN_003c6710(self, model);
+                if (FUN_003a5e00(txd) < 1 && FUN_003c8b48(self, txd) == 0) {
+                    FUN_003c8618(self, model);
                     return 1;
                 }
             } else if (model < self->m_animOffset) {
-                Streaming3Fn_003c8618(self, model);
+                FUN_003c8618(self, model);
                 return 1;
             } else {
-                s32 anim = Streaming3Fn_003c6720(self, model);
+                s32 anim = FUN_003c6720(self, model);
                 if (gAnimManager == NULL) {
                     CAnimManager_Alloc();
                 }
-                if (Streaming3Fn_00225940(gAnimManager, anim) < 1 && Streaming3Fn_003c8bc8(self, anim) == 0) {
-                    Streaming3Fn_003c8618(self, model);
+                if (FUN_00225940(gAnimManager, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
+                    FUN_003c8618(self, model);
                     return 1;
                 }
             }
@@ -577,7 +512,7 @@ extern "C" s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
         info = info->m_next;
     }
 
-    if (self->m_numVehiclesLoaded > 4 && CStreaming_RemoveLoadedVehicle(self) != 0) {
+    if (self->m_numVehiclesLoaded > 4 && FUN_003c8f60(self) != 0) {
         return 1;
     }
     if (RemoveUnusedRequestedModels(self, flags) != 0) {
@@ -586,12 +521,12 @@ extern "C" s32 RemoveLeastUsedModel(CStreaming* self, u32 flags) {
 
     s32 i = self->m_txdOffset - 1;
     while (i > 0) {
-        if (Streaming3Fn_003c6738(self, i) != 0) {
-            CStreamingInfo* iInfo = Streaming3Fn_003c66b0(self, i);
+        if (FUN_003c6738(self, i) != 0) {
+            CStreamingInfo* iInfo = FUN_003c66b0(self, i);
             if ((iInfo->m_flags & flags) == 0) {
                 u8* mi = GetModelInfo(i);
                 if (*(s16*)(mi + 0x1C) == 0) {
-                    Streaming3Fn_003c8618(self, i);
+                    FUN_003c8618(self, i);
                     return 1;
                 }
             }
@@ -611,7 +546,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
     s32 j;
     s32 numModels;
 
-    Streaming3Fn_002e5790(size, 0);
+    FUN_002e5790(size, 0);
     if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
         return;
     }
@@ -652,7 +587,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
         }
 
         while (RemoveLoadedZoneModel(self) != 0) {
-            Streaming3Fn_002e5790(size, 0);
+            FUN_002e5790(size, 0);
             if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) return;
         }
 
@@ -678,7 +613,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
 #ifdef NON_MATCHING
         if (RemoveUnusedTxds(self, size) != 0) return;
 #else
-        if (RemoveUnusedTxds(self, size) != 0) return;
+        if (FUN_003cb640(self, size) != 0) return;
 #endif
         for (i = startX2; i != endX2; i -= stepX2) {
             for (j = minY; j <= maxY; j++) {
@@ -712,7 +647,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
         }
 
         while (RemoveLoadedZoneModel(self) != 0) {
-            Streaming3Fn_002e5790(size, 0);
+            FUN_002e5790(size, 0);
             if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) return;
         }
 
@@ -738,7 +673,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
 #ifdef NON_MATCHING
         if (RemoveUnusedTxds(self, size) != 0) return;
 #else
-        if (RemoveUnusedTxds(self, size) != 0) return;
+        if (FUN_003cb640(self, size) != 0) return;
 #endif
         for (i = startY2; i != endY2; i -= stepY2) {
             for (j = minX; j <= maxX; j++) {
@@ -748,11 +683,11 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
     }
 
     while (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
-        Streaming3Fn_002e5790(size, 0);
+        FUN_002e5790(size, 0);
     }
-    Streaming3Fn_002e5790(size, 1);
+    FUN_002e5790(size, 1);
     while (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
-        Streaming3Fn_002e5790(size, 0);
+        FUN_002e5790(size, 0);
     }
 
     if (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size) {
@@ -760,9 +695,9 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
         numModels = 0;
         for (i = 0; i < pedPool->m_nSize && numModels < 32; i++) {
             CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
-            if (ped != NULL && Streaming3Fn_001ffa80(ped) != 0) {
+            if (ped != NULL && FUN_001ffa80(ped) != 0) {
                 s16 model = ped->m_nModelIndex;
-                CStreamingInfo* info = Streaming3Fn_003c66b0(self, model);
+                CStreamingInfo* info = FUN_003c66b0(self, model);
                 if ((info->m_flags & 0x83) == 0) {
                     s32 k;
                     for (k = 0; k < numModels; k++) {
@@ -792,17 +727,17 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
             }
             if (bestIdx == -1) break;
             s32 delModel = models[bestIdx];
-            Streaming3Fn_003c6780(self, delModel);
-            Streaming3Fn_003c6890(self, delModel);
+            FUN_003c6780(self, delModel);
+            FUN_003c6890(self, delModel);
             for (i = 0; i < pedPool->m_nSize; i++) {
                 CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
-                if (ped != NULL && Streaming3Fn_001ffa80(ped) != 0 && ped->m_nModelIndex == delModel) {
-                    Streaming3Fn_002b33a0(ped);
+                if (ped != NULL && FUN_001ffa80(ped) != 0 && ped->m_nModelIndex == delModel) {
+                    FUN_002b33a0(ped);
                 }
             }
             models[bestIdx] = -1;
             if (RemoveLoadedZoneModel(self) != 0 || RemoveLeastUsedModel(self, 0x83) != 0) {
-                Streaming3Fn_002e5790(size, 1);
+                FUN_002e5790(size, 1);
             }
         }
     }
@@ -818,8 +753,8 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
             s32 bestScore = 10000;
             for (i = 0; i < 20; i++) {
                 s32 model = self->m_vehiclesLoaded[i];
-                if (model != -1 && models[i] == 0 && Streaming3Fn_003c6738(self, model) != 0) {
-                    CStreamingInfo* info = Streaming3Fn_003c66b0(self, model);
+                if (model != -1 && models[i] == 0 && FUN_003c6738(self, model) != 0) {
+                    CStreamingInfo* info = FUN_003c66b0(self, model);
                     if ((info->m_flags & 0x83) == 0) {
                         CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
                         s32 score = mi->m_refCount;
@@ -852,13 +787,13 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
                     }
                 }
             }
-            if (CStreaming_RemoveLoadedVehicle(self) != 0 || RemoveLeastUsedModel(self, 0x83) != 0) {
+            if (FUN_003c8f60(self) != 0 || RemoveLeastUsedModel(self, 0x83) != 0) {
                 break;
             }
             models[bestIdx] = 1;
         }
         if (!done) {
-            Streaming3Fn_002e5790(size, 1);
+            FUN_002e5790(size, 1);
         }
     }
 }
@@ -877,13 +812,13 @@ s32 DeleteRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 
         node = node->pPrev;
         if (!entity->bStreamingDontDelete && !entity->bImBeingRendered && entity->m_pRwObject != NULL) {
             s16 model = entity->m_nModelIndex;
-            CStreamingInfo* info = Streaming3Fn_003c66b0(self, model);
+            CStreamingInfo* info = FUN_003c66b0(self, model);
             if (info->m_next != NULL && *(CEntity**)(FindPlayerPed() + 0x530) != entity) {
                 CallEntityDeleteRwObject(entity);
                 CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
                 if (mi->m_refCount == 0) {
-                    Streaming3Fn_003c8618(self, model);
-                    Streaming3Fn_002e5790(size, 0);
+                    FUN_003c8618(self, model);
+                    FUN_002e5790(size, 0);
                     if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                         return 1;
                     }
@@ -894,21 +829,21 @@ s32 DeleteRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 
     return 0;
 }
 #else
-extern "C" s32 DeleteRwObjectsInSectorList(CStreaming* self, void** list, u32 size) {
+extern "C" s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
     u8** node = (u8**)*list;
     while (node != NULL) {
         u8* entity = node[0];
         node = (u8**)node[2];
         if ((*(u64*)(entity + 0x48) & 0x480000000ULL) == 0 && *(s32*)(entity + 0x50) != 0) {
             s16 model = *(s16*)(entity + 0x56);
-            CStreamingInfo* info = Streaming3Fn_003c66b0(self, model);
+            CStreamingInfo* info = FUN_003c66b0(self, model);
             if (info->m_next != NULL && *(u8**)(FindPlayerPed() + 0x530) != entity) {
                 typedef void (*VtblFn)(void*);
                 (*(VtblFn*)(*(u8**)(entity + 0x5C) + 0x28))(entity);
                 u8* mi = GetModelInfo(model);
                 if (*(s16*)(mi + 0x1C) == 0) {
-                    Streaming3Fn_003c8618(self, model);
-                    Streaming3Fn_002e5790(size, 0);
+                    FUN_003c8618(self, model);
+                    FUN_002e5790(size, 0);
                     if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                         return 1;
                     }
@@ -932,13 +867,13 @@ s32 DeleteRwObjectsNotInFrustumInSectorList(CStreaming* self, CPtrListDoubleLink
         }
         if (!entity->IsVisible() || entity->bOffscreen) {
             s16 model = entity->m_nModelIndex;
-            CStreamingInfo* info = Streaming3Fn_003c66b0(self, model);
+            CStreamingInfo* info = FUN_003c66b0(self, model);
             if (info->m_next != NULL) {
                 CallEntityDeleteRwObject(entity);
                 CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
                 if (mi->m_refCount == 0) {
-                    Streaming3Fn_003c8618(self, model);
-                    Streaming3Fn_002e5790(size, 0);
+                    FUN_003c8618(self, model);
+                    FUN_002e5790(size, 0);
                     if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                         return 1;
                     }
@@ -965,7 +900,7 @@ void DeleteAllRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list) 
     }
 }
 #else
-extern "C" void DeleteAllRwObjectsInSectorList(CStreaming* self, void** list) {
+extern "C" void FUN_003cb168(CStreaming* self, void** list) {
     u8** node = (u8**)*list;
     while (node != NULL) {
         u8* entity = node[0];
@@ -998,16 +933,16 @@ void DeleteAllRwObjects(CStreaming* self) {
     }
 }
 #else
-void DeleteAllRwObjects(CStreaming* self) {
+void FUN_003cb1d0(CStreaming* self) {
     s32 x, y;
     for (x = 0; x < 50; x++) {
         for (y = 0; y < 50; y++) {
-            DeleteAllRwObjectsInSectorList(self, (void**)CWorld_GetSector(x, y));
-            DeleteAllRwObjectsInSectorList(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x04));
-            DeleteAllRwObjectsInSectorList(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x0C));
-            DeleteAllRwObjectsInSectorList(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x10));
-            DeleteAllRwObjectsInSectorList(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x30));
-            DeleteAllRwObjectsInSectorList(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x34));
+            FUN_003cb168(self, (void**)CWorld_GetSector(x, y));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x04));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x0C));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x10));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x30));
+            FUN_003cb168(self, (void**)((u8*)CWorld_GetSector(x, y) + 0x34));
         }
     }
 }
@@ -1054,7 +989,7 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CB4C8);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void RemoveAllUnusedModels(CStreaming* self) {
     for (s32 i = 19; i >= 0; i--) {
-        RemoveLoadedVehicle();
+        FUN_003cbd20();
     }
     CStreamingInfo* info = self->m_loadedListEnd.m_next;
     while (info != &self->m_loadedListEnd) {
@@ -1063,17 +998,17 @@ void RemoveAllUnusedModels(CStreaming* self) {
         if (model < self->m_txdOffset) {
             CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
             if (mi->m_refCount == 0) {
-                Streaming3Fn_003c8618(self, model);
+                FUN_003c8618(self, model);
                 info = self->m_loadedListEnd.m_next;
             }
         } else if (model < self->m_colOffset) {
-            s32 txd = Streaming3Fn_003c6710(self, model);
-            if (Streaming3Fn_003a5e00(txd) == 0 && Streaming3Fn_003c8b48(self, txd) == 0) {
-                Streaming3Fn_003c8618(self, model);
+            s32 txd = FUN_003c6710(self, model);
+            if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
+                FUN_003c8618(self, model);
             }
         } else if (model < self->m_animOffset) {
-            Streaming3Fn_003c6700(self, model);
-            Streaming3Fn_003c8618(self, model);
+            FUN_003c6700(self, model);
+            FUN_003c8618(self, model);
         }
     }
 }
@@ -1089,10 +1024,10 @@ s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
         CStreamingInfo* next = info->m_next;
         s32 model = static_cast<s32>(info - self->m_aInfoForModel);
         if (model >= self->m_txdOffset && model < self->m_colOffset) {
-            s32 txd = Streaming3Fn_003c6710(self, model);
-            if (Streaming3Fn_003a5e00(txd) == 0 && Streaming3Fn_003c8b48(self, txd) == 0) {
-                Streaming3Fn_003c8618(self, model);
-                Streaming3Fn_002e5790(size, 0);
+            s32 txd = FUN_003c6710(self, model);
+            if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
+                FUN_003c8618(self, model);
+                FUN_002e5790(size, 0);
                 if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                     return 1;
                 }
@@ -1104,27 +1039,27 @@ s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
 }
 
 void MakeSpaceFor(CStreaming* self, u32 size) {
-    Streaming3Fn_003cd710();
+    FUN_003cd710();
     while (size > CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
         if (RemoveLeastUsedModel(self, 0x83) == 0) {
             DeleteRwObjectsBehindCamera(self, size);
             return;
         }
-        Streaming3Fn_002e5790(size, 0);
+        FUN_002e5790(size, 0);
     }
 }
 #else
-s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
+s32 FUN_003cb640(CStreaming* self, u32 size) {
     CStreamingInfo* end = &self->m_loadedListEnd;
     CStreamingInfo* info = end->m_next;
     while (info != &self->m_loadedListEnd) {
         CStreamingInfo* next = info->m_next;
         s32 model = (s32)(info - self->m_aInfoForModel);
         if (model >= self->m_txdOffset && model < self->m_colOffset) {
-            s32 txd = Streaming3Fn_003c6710(self, model);
-            if (Streaming3Fn_003a5e00(txd) == 0 && Streaming3Fn_003c8b48(self, txd) == 0) {
-                Streaming3Fn_003c8618(self, model);
-                Streaming3Fn_002e5790(size, 0);
+            s32 txd = FUN_003c6710(self, model);
+            if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
+                FUN_003c8618(self, model);
+                FUN_002e5790(size, 0);
                 if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                     return 1;
                 }
@@ -1135,8 +1070,8 @@ s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
     return 0;
 }
 
-void MakeSpaceFor(CStreaming* self, u32 size) {
-    Streaming3Fn_003cd710();
+void FUN_003cb760(CStreaming* self, u32 size) {
+    FUN_003cd710();
     while (true) {
         if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
             return;
@@ -1144,7 +1079,7 @@ void MakeSpaceFor(CStreaming* self, u32 size) {
         if (RemoveLeastUsedModel(self, 0x83) == 0) {
             break;
         }
-        Streaming3Fn_002e5790(size, 0);
+        FUN_002e5790(size, 0);
     }
     DeleteRwObjectsBehindCamera(self, size);
 }
@@ -1156,309 +1091,309 @@ void StreamingNoOp(CStreaming* self) {
 }
 
 void InitStreamingInstance(CStreaming* instance) {
-    gStreaming3_00489FF8 = instance;
-    Streaming3Fn_003c6598(instance);
+    D_00489FF8 = instance;
+    FUN_003c6598(instance);
 }
 
 void ShutdownStreamingInstance(void) {
-    Streaming3Fn_003c65f0(gStreaming3_00489FF8);
+    FUN_003c65f0(D_00489FF8);
 }
 #else
-void StreamingNoOp(CStreaming* self) {
+void FUN_003cb7d8(CStreaming* self) {
     (void)self;
 }
 
-void InitStreamingInstance(CStreaming* instance) {
-    gStreaming3_00489FF8 = instance;
-    Streaming3Fn_003c6598(instance);
+void FUN_003cb7e0(CStreaming* instance) {
+    D_00489FF8 = instance;
+    FUN_003c6598(instance);
 }
 
-void ShutdownStreamingInstance(void) {
-    Streaming3Fn_003c65f0(gStreaming3_00489FF8);
+void FUN_003cb800(void) {
+    FUN_003c65f0(D_00489FF8);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_RequestInitialPeds(void) __asm__("FUN_003cb828");
 void CStreaming_RequestInitialPeds(void) {
-    CStreaming_RequestModelWithFlags(0x0E, 1, gStreaming3_004BDB20);
-    CStreaming_RequestModelWithFlags(0x08, 1, gStreaming3_004BDB20);
-    CStreaming_RequestModelWithFlags(0x23, 1, gStreaming3_004BDB20);
+    FUN_003cb900(0x0E, 1, D_004BDB20);
+    FUN_003cb900(0x08, 1, D_004BDB20);
+    FUN_003cb900(0x23, 1, D_004BDB20);
 }
 
 void CStreaming_ProcessQueuedRequests(void) __asm__("FUN_003cb880");
 void CStreaming_ProcessQueuedRequests(void) {
-    Streaming3Fn_003c8ca8(gStreaming3_00489FF8);
+    FUN_003c8ca8(D_00489FF8);
 }
 
 void CStreaming_RequestInitialVehicles(void) __asm__("FUN_003cb8a8");
 void CStreaming_RequestInitialVehicles(void) {
-    CStreaming_RequestModelWithFlags(0x14E, 1, gStreaming3_004BDB30);
-    CStreaming_RequestModelWithFlags(0x16C, 1, gStreaming3_004BDB30);
-    CStreaming_RequestModelWithFlags(0x159, 1, gStreaming3_004BDB30);
+    FUN_003cb900(0x14E, 1, D_004BDB30);
+    FUN_003cb900(0x16C, 1, D_004BDB30);
+    FUN_003cb900(0x159, 1, D_004BDB30);
 }
 #else
-void CStreaming_RequestInitialPeds(void) {
-    CStreaming_RequestModelWithFlags(0xE, 1, gStreaming3_004BDB20);
-    CStreaming_RequestModelWithFlags(0x8, 1, gStreaming3_004BDB20);
-    CStreaming_RequestModelWithFlags(0x23, 1, gStreaming3_004BDB20);
+void FUN_003cb828(void) {
+    FUN_003cb900(0xE, 1, D_004BDB20);
+    FUN_003cb900(0x8, 1, D_004BDB20);
+    FUN_003cb900(0x23, 1, D_004BDB20);
 }
 
-void CStreaming_ProcessQueuedRequests(void) {
-    Streaming3Fn_003c8ca8(gStreaming3_00489FF8);
+void FUN_003cb880(void) {
+    FUN_003c8ca8(D_00489FF8);
 }
 
-void CStreaming_RequestInitialVehicles(void) {
-    CStreaming_RequestModelWithFlags(0x14E, 1, gStreaming3_004BDB30);
-    CStreaming_RequestModelWithFlags(0x16C, 1, gStreaming3_004BDB30);
-    CStreaming_RequestModelWithFlags(0x159, 1, gStreaming3_004BDB30);
+void FUN_003cb8a8(void) {
+    FUN_003cb900(0x14E, 1, D_004BDB30);
+    FUN_003cb900(0x16C, 1, D_004BDB30);
+    FUN_003cb900(0x159, 1, D_004BDB30);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_RequestModelWithFlags(s32 model, u32 flags, const char* name) __asm__("FUN_003cb900");
 void CStreaming_RequestModelWithFlags(s32 model, u32 flags, const char* name) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, model, flags, name);
+    FUN_003c7ed8(D_00489FF8, model, flags, name);
 }
 
 void CStreaming_RequestModel(s32 model, const char* name) __asm__("FUN_003cb938");
 void CStreaming_RequestModel(s32 model, const char* name) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, model, 0, name);
+    FUN_003c7ed8(D_00489FF8, model, 0, name);
 }
 
 void CStreaming_LoadRequestedModel(s32 model, const char* name, u32 flags) __asm__("FUN_003cb968");
 void CStreaming_LoadRequestedModel(s32 model, const char* name, u32 flags) {
-    Streaming3Fn_003c81b0(gStreaming3_00489FF8, model, name, flags);
+    FUN_003c81b0(D_00489FF8, model, name, flags);
 }
 #else
-void CStreaming_RequestModelWithFlags(s32 model, u32 flags, const char* name) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, model, flags, name);
+void FUN_003cb900(s32 model, u32 flags, const char* name) {
+    FUN_003c7ed8(D_00489FF8, model, flags, name);
 }
 
-void CStreaming_RequestModel(s32 model, const char* name) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, model, 0, name);
+void FUN_003cb938(s32 model, const char* name) {
+    FUN_003c7ed8(D_00489FF8, model, 0, name);
 }
 
-void CStreaming_LoadRequestedModel(s32 model, const char* name, u32 flags) {
-    Streaming3Fn_003c81b0(gStreaming3_00489FF8, model, name, flags);
+void FUN_003cb968(s32 model, const char* name, u32 flags) {
+    FUN_003c81b0(D_00489FF8, model, name, flags);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_LoadRequestedModelOffset(s32 model, const char* name, u32 flags) __asm__("FUN_003cb9a0");
 void CStreaming_LoadRequestedModelOffset(s32 model, const char* name, u32 flags) {
-    Streaming3Fn_003c81b0(gStreaming3_00489FF8, model + 0xF, name, flags);
+    FUN_003c81b0(D_00489FF8, model + 0xF, name, flags);
 }
 
 void CStreaming_Process(void) __asm__("FUN_003cb9d8");
 void CStreaming_Process(void) {
-    Streaming3Fn_003c6c78(gStreaming3_00489FF8);
+    FUN_003c6c78(D_00489FF8);
 }
 
 void CStreaming_RemoveModel(s32 model) __asm__("FUN_003cba00");
 void CStreaming_RemoveModel(s32 model) {
-    Streaming3Fn_003c8618(gStreaming3_00489FF8, model);
+    FUN_003c8618(D_00489FF8, model);
 }
 #else
-void CStreaming_LoadRequestedModelOffset(s32 model, const char* name, u32 flags) {
-    Streaming3Fn_003c81b0(gStreaming3_00489FF8, model + 0xF, name, flags);
+void FUN_003cb9a0(s32 model, const char* name, u32 flags) {
+    FUN_003c81b0(D_00489FF8, model + 0xF, name, flags);
 }
 
-void CStreaming_Process(void) {
-    Streaming3Fn_003c6c78(gStreaming3_00489FF8);
+void FUN_003cb9d8(void) {
+    FUN_003c6c78(D_00489FF8);
 }
 
-void CStreaming_RemoveModel(s32 model) {
-    Streaming3Fn_003c8618(gStreaming3_00489FF8, model);
+void FUN_003cba00(s32 model) {
+    FUN_003c8618(D_00489FF8, model);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Update(void) __asm__("FUN_003cba28");
 void CStreaming_Update(void) {
-    Streaming3Fn_003c7048(gStreaming3_00489FF8, 0, 0);
+    FUN_003c7048(D_00489FF8, 0, 0);
 }
 
 void CStreaming_UpdateWithPriority(s32 bPriority) __asm__("FUN_003cba50");
 void CStreaming_UpdateWithPriority(s32 bPriority) {
-    Streaming3Fn_003c7048(gStreaming3_00489FF8, 1, bPriority);
+    FUN_003c7048(D_00489FF8, 1, bPriority);
 }
 
 s32 CStreaming_GetModelStatus(s32 model) __asm__("FUN_003cba78");
 s32 CStreaming_GetModelStatus(s32 model) {
-    return Streaming3Fn_003c6738(gStreaming3_00489FF8, model);
+    return FUN_003c6738(D_00489FF8, model);
 }
 #else
-void CStreaming_Update(void) {
-    Streaming3Fn_003c7048(gStreaming3_00489FF8, 0, 0);
+void FUN_003cba28(void) {
+    FUN_003c7048(D_00489FF8, 0, 0);
 }
 
-void CStreaming_UpdateWithPriority(s32 bPriority) {
-    Streaming3Fn_003c7048(gStreaming3_00489FF8, 1, bPriority);
+void FUN_003cba50(s32 bPriority) {
+    FUN_003c7048(D_00489FF8, 1, bPriority);
 }
 
-s32 CStreaming_GetModelStatus(s32 model) {
-    return Streaming3Fn_003c6738(gStreaming3_00489FF8, model);
+s32 FUN_003cba78(s32 model) {
+    return FUN_003c6738(D_00489FF8, model);
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 CStreaming_GetModelStatusById(s32 idx) __asm__("FUN_003cbaa0");
 s32 CStreaming_GetModelStatusById(s32 idx) {
-    return Streaming3Fn_003c6738(gStreaming3_00489FF8, CStreaming_GetStreamIndexType2(idx));
+    return FUN_003c6738(D_00489FF8, FUN_003cbb70(idx));
 }
 
 s32 CStreaming_GetOffsetModelStatus(s32 model) __asm__("FUN_003cbad0");
 s32 CStreaming_GetOffsetModelStatus(s32 model) {
-    return Streaming3Fn_003c6738(gStreaming3_00489FF8, model + 0xF);
+    return FUN_003c6738(D_00489FF8, model + 0xF);
 }
 
 u8 CStreaming_IsModelLoadedById(s32 idx) __asm__("FUN_003cbaf8");
 u8 CStreaming_IsModelLoadedById(s32 idx) {
-    return Streaming3Fn_003cbdc8(CStreaming_GetStreamIndexType0(idx));
+    return FUN_003cbdc8(FUN_003cbb20(idx));
 }
 #else
-s32 CStreaming_GetModelStatusById(s32 idx) {
-    return Streaming3Fn_003c6738(gStreaming3_00489FF8, CStreaming_GetStreamIndexType2(idx));
+s32 FUN_003cbaa0(s32 idx) {
+    return FUN_003c6738(D_00489FF8, FUN_003cbb70(idx));
 }
 
-s32 CStreaming_GetOffsetModelStatus(s32 model) {
-    return Streaming3Fn_003c6738(gStreaming3_00489FF8, model + 0xF);
+s32 FUN_003cbad0(s32 model) {
+    return FUN_003c6738(D_00489FF8, model + 0xF);
 }
 
-u8 CStreaming_IsModelLoadedById(s32 idx) {
-    return Streaming3Fn_003cbdc8(CStreaming_GetStreamIndexType0(idx));
+u8 FUN_003cbaf8(s32 idx) {
+    return FUN_003cbdc8(FUN_003cbb20(idx));
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 CStreaming_GetStreamIndexType0(s32 idx) __asm__("FUN_003cbb20");
 s32 CStreaming_GetStreamIndexType0(s32 idx) {
-    return Streaming3Fn_003c66d0(gStreaming3_00489FF8, idx);
+    return FUN_003c66d0(D_00489FF8, idx);
 }
 
 s32 CStreaming_GetStreamIndexType1(s32 idx) __asm__("FUN_003cbb48");
 s32 CStreaming_GetStreamIndexType1(s32 idx) {
-    return Streaming3Fn_003c66e0(gStreaming3_00489FF8, idx);
+    return FUN_003c66e0(D_00489FF8, idx);
 }
 
 s32 CStreaming_GetStreamIndexType2(s32 idx) __asm__("FUN_003cbb70");
 s32 CStreaming_GetStreamIndexType2(s32 idx) {
-    return Streaming3Fn_003c66f0(gStreaming3_00489FF8, idx);
+    return FUN_003c66f0(D_00489FF8, idx);
 }
 #else
-s32 CStreaming_GetStreamIndexType0(s32 idx) {
-    return Streaming3Fn_003c66d0(gStreaming3_00489FF8, idx);
+s32 FUN_003cbb20(s32 idx) {
+    return FUN_003c66d0(D_00489FF8, idx);
 }
 
-s32 CStreaming_GetStreamIndexType1(s32 idx) {
-    return Streaming3Fn_003c66e0(gStreaming3_00489FF8, idx);
+s32 FUN_003cbb48(s32 idx) {
+    return FUN_003c66e0(D_00489FF8, idx);
 }
 
-s32 CStreaming_GetStreamIndexType2(s32 idx) {
-    return Streaming3Fn_003c66f0(gStreaming3_00489FF8, idx);
+s32 FUN_003cbb70(s32 idx) {
+    return FUN_003c66f0(D_00489FF8, idx);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_RequestModelType2(s32 idx, u32 flags) __asm__("FUN_003cbb98");
 void CStreaming_RequestModelType2(s32 idx, u32 flags) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, Streaming3Fn_003c66f0(gStreaming3_00489FF8, idx), flags, NULL);
+    FUN_003c7ed8(D_00489FF8, FUN_003c66f0(D_00489FF8, idx), flags, NULL);
 }
 
 void CStreaming_RequestModelType0(s32 idx, u32 flags) __asm__("FUN_003cbbe8");
 void CStreaming_RequestModelType0(s32 idx, u32 flags) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, Streaming3Fn_003c66d0(gStreaming3_00489FF8, idx), flags, NULL);
+    FUN_003c7ed8(D_00489FF8, FUN_003c66d0(D_00489FF8, idx), flags, NULL);
 }
 
 void CStreaming_RequestModelType1(s32 idx, u32 flags) __asm__("FUN_003cbc38");
 void CStreaming_RequestModelType1(s32 idx, u32 flags) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, Streaming3Fn_003c66e0(gStreaming3_00489FF8, idx), flags, NULL);
+    FUN_003c7ed8(D_00489FF8, FUN_003c66e0(D_00489FF8, idx), flags, NULL);
 }
 #else
-void CStreaming_RequestModelType2(s32 idx, u32 flags) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, Streaming3Fn_003c66f0(gStreaming3_00489FF8, idx), flags, NULL);
+void FUN_003cbb98(s32 idx, u32 flags) {
+    FUN_003c7ed8(D_00489FF8, FUN_003c66f0(D_00489FF8, idx), flags, NULL);
 }
 
-void CStreaming_RequestModelType0(s32 idx, u32 flags) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, Streaming3Fn_003c66d0(gStreaming3_00489FF8, idx), flags, NULL);
+void FUN_003cbbe8(s32 idx, u32 flags) {
+    FUN_003c7ed8(D_00489FF8, FUN_003c66d0(D_00489FF8, idx), flags, NULL);
 }
 
-void CStreaming_RequestModelType1(s32 idx, u32 flags) {
-    Streaming3Fn_003c7ed8(gStreaming3_00489FF8, Streaming3Fn_003c66e0(gStreaming3_00489FF8, idx), flags, NULL);
+void FUN_003cbc38(s32 idx, u32 flags) {
+    FUN_003c7ed8(D_00489FF8, FUN_003c66e0(D_00489FF8, idx), flags, NULL);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_RemoveModelType2(s32 idx) __asm__("FUN_003cbc88");
 void CStreaming_RemoveModelType2(s32 idx) {
-    Streaming3Fn_003c8618(gStreaming3_00489FF8, Streaming3Fn_003c66f0(gStreaming3_00489FF8, idx));
+    FUN_003c8618(D_00489FF8, FUN_003c66f0(D_00489FF8, idx));
 }
 
 void CStreaming_RemoveModelType1(s32 idx) __asm__("FUN_003cbcc0");
 void CStreaming_RemoveModelType1(s32 idx) {
-    Streaming3Fn_003c8618(gStreaming3_00489FF8, Streaming3Fn_003c66e0(gStreaming3_00489FF8, idx));
+    FUN_003c8618(D_00489FF8, FUN_003c66e0(D_00489FF8, idx));
 }
 
 void CStreaming_ResetRequestList(void) __asm__("FUN_003cbcf8");
 void CStreaming_ResetRequestList(void) {
-    Streaming3Fn_0047ebf8(&gStreaming3_00489FF8->m_requestList);
+    FUN_0047ebf8(&D_00489FF8->m_requestList);
 }
 #else
-void CStreaming_RemoveModelType2(s32 idx) {
-    Streaming3Fn_003c8618(gStreaming3_00489FF8, Streaming3Fn_003c66f0(gStreaming3_00489FF8, idx));
+void FUN_003cbc88(s32 idx) {
+    FUN_003c8618(D_00489FF8, FUN_003c66f0(D_00489FF8, idx));
 }
 
-void CStreaming_RemoveModelType1(s32 idx) {
-    Streaming3Fn_003c8618(gStreaming3_00489FF8, Streaming3Fn_003c66e0(gStreaming3_00489FF8, idx));
+void FUN_003cbcc0(s32 idx) {
+    FUN_003c8618(D_00489FF8, FUN_003c66e0(D_00489FF8, idx));
 }
 
-void CStreaming_ResetRequestList(void) {
-    Streaming3Fn_0047ebf8((u8*)gStreaming3_00489FF8 + 0xD8);
+void FUN_003cbcf8(void) {
+    FUN_0047ebf8((u8*)D_00489FF8 + 0xD8);
 }
 #endif
 
 #ifdef NON_MATCHING
 void RemoveLoadedVehicle(void) {
-    CStreaming_RemoveLoadedVehicle(gStreaming3_00489FF8);
+    CStreaming_RemoveLoadedVehicle(D_00489FF8);
 }
 #else
-void RemoveLoadedVehicle(void) {
-    CStreaming_RemoveLoadedVehicle(gStreaming3_00489FF8);
+void FUN_003cbd20(void) {
+    FUN_003c8f60(D_00489FF8);
 }
 #endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBD48);
 
-void Streaming3Fn_003cbd50(void) {
-    RemoveAllUnusedModels(gStreaming3_00489FF8);
+void FUN_003cbd50(void) {
+    RemoveAllUnusedModels(D_00489FF8);
 }
 
 #ifdef NON_MATCHING
 void EnableStreaming(void) {
-    CStreaming_EnableStreaming(gStreaming3_00489FF8);
+    CStreaming_EnableStreaming(D_00489FF8);
 }
 
 void DisableStreaming(void) {
-    CStreaming_DisableStreaming(gStreaming3_00489FF8);
+    CStreaming_DisableStreaming(D_00489FF8);
 }
 #else
-void EnableStreaming(void) {
-    CStreaming_EnableStreaming(gStreaming3_00489FF8);
+void FUN_003cbd78(void) {
+    FUN_003c6760(D_00489FF8);
 }
 
-void DisableStreaming(void) {
-    CStreaming_DisableStreaming(gStreaming3_00489FF8);
+void FUN_003cbda0(void) {
+    FUN_003c6768(D_00489FF8);
 }
 #endif
 
-u8 Streaming3Fn_003cbdc8(s32 model) {
-    return Streaming3Fn_003c66b0(gStreaming3_00489FF8, model)->m_flags;
+u8 FUN_003cbdc8(s32 model) {
+    return FUN_003c66b0(D_00489FF8, model)->m_flags;
 }
 
-s32 Streaming3Fn_003cbdf8(void) {
-    return gStreaming3_00489FF8->m_numStreamInfo;
+s32 FUN_003cbdf8(void) {
+    return D_00489FF8->m_numStreamInfo;
 }
 
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBE08);
@@ -1466,22 +1401,22 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBE08);
 #ifdef NON_MATCHING
 void CStreaming_Update3c7c58(void) __asm__("FUN_003cbe10");
 void CStreaming_Update3c7c58(void) {
-    Streaming3Fn_003c7c58(gStreaming3_00489FF8);
+    FUN_003c7c58(D_00489FF8);
 }
 #else
-void CStreaming_Update3c7c58(void) {
-    Streaming3Fn_003c7c58(gStreaming3_00489FF8);
+void FUN_003cbe10(void) {
+    FUN_003c7c58(D_00489FF8);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Update3cb7d8(void) __asm__("FUN_003cbe38");
 void CStreaming_Update3cb7d8(void) {
-    StreamingNoOp(gStreaming3_00489FF8);
+    FUN_003cb7d8(D_00489FF8);
 }
 #else
-void CStreaming_Update3cb7d8(void) {
-    StreamingNoOp(gStreaming3_00489FF8);
+void FUN_003cbe38(void) {
+    FUN_003cb7d8(D_00489FF8);
 }
 #endif
 
@@ -1491,142 +1426,142 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBE60);
 #ifdef NON_MATCHING
 void CStreaming_RequestAtPos3c89c0(void* pPos) __asm__("FUN_003cbe68");
 void CStreaming_RequestAtPos3c89c0(void* pPos) {
-    Streaming3Fn_003c89c0(gStreaming3_00489FF8, pPos);
+    FUN_003c89c0(D_00489FF8, pPos);
 }
 #else
-void CStreaming_RequestAtPos3c89c0(void* pos) {
-    Streaming3Fn_003c89c0(gStreaming3_00489FF8, pos);
+void FUN_003cbe68(void* pos) {
+    FUN_003c89c0(D_00489FF8, pos);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_RequestAtPos3c8a00(void* pPos) __asm__("FUN_003cbe90");
 void CStreaming_RequestAtPos3c8a00(void* pPos) {
-    Streaming3Fn_003c8a00(gStreaming3_00489FF8, pPos);
+    FUN_003c8a00(D_00489FF8, pPos);
 }
 #else
-void CStreaming_RequestAtPos3c8a00(void* pos) {
-    Streaming3Fn_003c8a00(gStreaming3_00489FF8, pos);
+void FUN_003cbe90(void* pos) {
+    FUN_003c8a00(D_00489FF8, pos);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c6780(s32 modelIndex) __asm__("FUN_003cbeb8");
 void CStreaming_Call3c6780(s32 modelIndex) {
-    Streaming3Fn_003c6780(gStreaming3_00489FF8, modelIndex);
+    FUN_003c6780(D_00489FF8, modelIndex);
 }
 #else
-void CStreaming_Call3c6780(s32 model) {
-    Streaming3Fn_003c6780(gStreaming3_00489FF8, model);
+void FUN_003cbeb8(s32 model) {
+    FUN_003c6780(D_00489FF8, model);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c6890(s32 modelIndex) __asm__("FUN_003cbee0");
 void CStreaming_Call3c6890(s32 modelIndex) {
-    Streaming3Fn_003c6890(gStreaming3_00489FF8, modelIndex);
+    FUN_003c6890(D_00489FF8, modelIndex);
 }
 #else
-void CStreaming_Call3c6890(s32 model) {
-    Streaming3Fn_003c6890(gStreaming3_00489FF8, model);
+void FUN_003cbee0(s32 model) {
+    FUN_003c6890(D_00489FF8, model);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c68f0(s32 modelIndex) __asm__("FUN_003cbf08");
 void CStreaming_Call3c68f0(s32 modelIndex) {
-    Streaming3Fn_003c68f0(gStreaming3_00489FF8, modelIndex);
+    FUN_003c68f0(D_00489FF8, modelIndex);
 }
 #else
-void CStreaming_Call3c68f0(s32 model) {
-    Streaming3Fn_003c68f0(gStreaming3_00489FF8, model);
+void FUN_003cbf08(s32 model) {
+    FUN_003c68f0(D_00489FF8, model);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c68f0ByIndex(s32 index) __asm__("FUN_003cbf30");
 void CStreaming_Call3c68f0ByIndex(s32 index) {
-    Streaming3Fn_003c68f0(gStreaming3_00489FF8, CStreaming_GetStreamIndexType2(index));
+    FUN_003c68f0(D_00489FF8, FUN_003cbb70(index));
 }
 #else
-void CStreaming_Call3c68f0ByIndex(s32 idx) {
-    Streaming3Fn_003c68f0(gStreaming3_00489FF8, CStreaming_GetStreamIndexType2(idx));
+void FUN_003cbf30(s32 idx) {
+    FUN_003c68f0(D_00489FF8, FUN_003cbb70(idx));
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c68f0Offset(s32 modelIndex) __asm__("FUN_003cbf60");
 void CStreaming_Call3c68f0Offset(s32 modelIndex) {
-    Streaming3Fn_003c68f0(gStreaming3_00489FF8, modelIndex + 0xF);
+    FUN_003c68f0(D_00489FF8, modelIndex + 0xF);
 }
 #else
-void CStreaming_Call3c68f0Offset(s32 model) {
-    Streaming3Fn_003c68f0(gStreaming3_00489FF8, model + 0xF);
+void FUN_003cbf60(s32 model) {
+    FUN_003c68f0(D_00489FF8, model + 0xF);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c6ae0(s32 modelIndex) __asm__("FUN_003cbf88");
 void CStreaming_Call3c6ae0(s32 modelIndex) {
-    Streaming3Fn_003c6ae0(gStreaming3_00489FF8, modelIndex);
+    FUN_003c6ae0(D_00489FF8, modelIndex);
 }
 #else
-void CStreaming_Call3c6ae0(s32 model) {
-    Streaming3Fn_003c6ae0(gStreaming3_00489FF8, model);
+void FUN_003cbf88(s32 model) {
+    FUN_003c6ae0(D_00489FF8, model);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c68f0FromMappedIndex(s32 index) __asm__("FUN_003cbfb0");
 void CStreaming_Call3c68f0FromMappedIndex(s32 index) {
-    Streaming3Fn_003c68f0(gStreaming3_00489FF8, CStreaming_GetStreamIndexType2(index));
+    FUN_003c68f0(D_00489FF8, FUN_003cbb70(index));
 }
 #else
-void CStreaming_Call3c68f0FromMappedIndex(s32 idx) {
-    Streaming3Fn_003c68f0(gStreaming3_00489FF8, CStreaming_GetStreamIndexType2(idx));
+void FUN_003cbfb0(s32 idx) {
+    FUN_003c68f0(D_00489FF8, FUN_003cbb70(idx));
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c6ae0Offset(s32 modelIndex) __asm__("FUN_003cbfe0");
 void CStreaming_Call3c6ae0Offset(s32 modelIndex) {
-    Streaming3Fn_003c6ae0(gStreaming3_00489FF8, modelIndex + 0xF);
+    FUN_003c6ae0(D_00489FF8, modelIndex + 0xF);
 }
 #else
-void CStreaming_Call3c6ae0Offset(s32 model) {
-    Streaming3Fn_003c6ae0(gStreaming3_00489FF8, model + 0xF);
+void FUN_003cbfe0(s32 model) {
+    FUN_003c6ae0(D_00489FF8, model + 0xF);
 }
 #endif
 
 #ifdef NON_MATCHING
 void CStreaming_Call3c6778(void) __asm__("FUN_003cc008");
 void CStreaming_Call3c6778(void) {
-    Streaming3Fn_003c6778(gStreaming3_00489FF8);
+    FUN_003c6778(D_00489FF8);
 }
 #else
-void CStreaming_Call3c6778(void) {
-    Streaming3Fn_003c6778(gStreaming3_00489FF8);
+void FUN_003cc008(void) {
+    FUN_003c6778(D_00489FF8);
 }
 #endif
 
-void Streaming3Fn_003cc030(u32 size) {
+void FUN_003cc030(u32 size) {
 #ifdef NON_MATCHING
-    MakeSpaceFor(gStreaming3_00489FF8, size);
+    MakeSpaceFor(D_00489FF8, size);
 #else
-    MakeSpaceFor(gStreaming3_00489FF8, size);
+    FUN_003cb760(D_00489FF8, size);
 #endif
 }
 
-void Streaming3Fn_003cc058(f32* pos) {
-    DeleteRwObjectsAfterDeath(gStreaming3_00489FF8, reinterpret_cast<const CVector*>(pos));
+void FUN_003cc058(f32* pos) {
+    DeleteRwObjectsAfterDeath(D_00489FF8, reinterpret_cast<const CVector*>(pos));
 }
 
-void Streaming3Fn_003cc080(void) {
-    RemoveCurrentZonesModels(gStreaming3_00489FF8);
+void FUN_003cc080(void) {
+    RemoveCurrentZonesModels(D_00489FF8);
 }
 
-void Streaming3Fn_003cc0a8(void* pos) {
-    StreamZoneModels(gStreaming3_00489FF8, static_cast<CVector*>(pos));
+void FUN_003cc0a8(void* pos) {
+    StreamZoneModels(D_00489FF8, static_cast<CVector*>(pos));
 }
 
 #ifdef NON_MATCHING
@@ -1634,7 +1569,7 @@ void CStreaming_LoadAllRequestedModelsStub(void) __asm__("FUN_003cc0d0");
 void CStreaming_LoadAllRequestedModelsStub(void) {
 }
 #else
-void CStreaming_LoadAllRequestedModelsStub(void) {
+void FUN_003cc0d0(void) {
 }
 #endif
 
@@ -1643,7 +1578,7 @@ void CStreaming_UnusedStub_3cc0d8(void) __asm__("FUN_003cc0d8");
 void CStreaming_UnusedStub_3cc0d8(void) {
 }
 #else
-void Streaming3Fn_003cc0d8(void) {
+void FUN_003cc0d8(void) {
 }
 #endif
 
@@ -1652,28 +1587,28 @@ void CStreaming_UnusedStub_3cc0e0(void) __asm__("FUN_003cc0e0");
 void CStreaming_UnusedStub_3cc0e0(void) {
 }
 #else
-void CStreaming_UnusedStub_3cc0d8(void) {
+void FUN_003cc0e0(void) {
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 CStreaming_Call3c9080(s32 modelIndex) __asm__("FUN_003cc0e8");
 s32 CStreaming_Call3c9080(s32 modelIndex) {
-    return Streaming3Fn_003c9080(gStreaming3_00489FF8, modelIndex);
+    return FUN_003c9080(D_00489FF8, modelIndex);
 }
 #else
-s32 CStreaming_UnusedStub_3cc0e0(s32 idx) {
-    return Streaming3Fn_003c9080(gStreaming3_00489FF8, idx);
+s32 FUN_003cc0e8(s32 idx) {
+    return FUN_003c9080(D_00489FF8, idx);
 }
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CC110);
 
-void Streaming3Fn_003cc118(void) {
+void FUN_003cc118(void) {
 #ifdef NON_MATCHING
-    DeleteAllRwObjects(gStreaming3_00489FF8);
+    DeleteAllRwObjects(D_00489FF8);
 #else
-    DeleteAllRwObjects(gStreaming3_00489FF8);
+    FUN_003cb1d0(D_00489FF8);
 #endif
 }
 
@@ -1683,16 +1618,16 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CC140);
 #ifdef NON_MATCHING
 void CStreaming_SetDisableIslandLoad(s32 bDisable) __asm__("FUN_003cc148");
 void CStreaming_SetDisableIslandLoad(s32 bDisable) {
-    gStreaming3_00489FF8->m_bDisableIslandLoad = bDisable;
+    D_00489FF8->m_bDisableIslandLoad = bDisable;
 }
 #else
-void CStreaming_SetDisableIslandLoad(s32 val) {
-    *(s32*)((u8*)gStreaming3_00489FF8 + 0xF0) = val;
+void FUN_003cc148(s32 val) {
+    *(s32*)((u8*)D_00489FF8 + 0xF0) = val;
 }
 #endif
 
-void Streaming3Fn_003cc158(s32 model, u16 nextID) {
-    Streaming3Fn_003c66b0(gStreaming3_00489FF8, model)->m_nextID = nextID;
+void FUN_003cc158(s32 model, u16 nextID) {
+    FUN_003c66b0(D_00489FF8, model)->m_nextID = nextID;
 }
 
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CC190);

@@ -4,98 +4,100 @@
 #ifdef NON_MATCHING
 
 extern "C" {
-    extern CWeaponInfoData* CWeaponInfo_ms_pData __asm__("D_00712770");
-    extern CVectorPad CWeaponInfo_ms_aRecoilTable[40] __asm__("D_007124F0");
+    extern CWeaponInfoData* D_00712770;
+    extern CVectorPad D_007124F0[40];
 
-    void CWeaponInfo_LoadWeaponDataThunk(CWeaponInfoData* data) __asm__("FUN_00407110");
-    CWeaponInfo* CWeaponInfo_GetWeaponInfoThunk(s32 weaponType) __asm__("FUN_00407120");
-    void CWeaponInfo_InitialiseThunk(s32 initialize_p, s32 priority) __asm__("FUN_00407150");
-    void CWeaponInfo_StaticInitThunk(void) __asm__("FUN_00407458");
+    void FUN_00407110(CWeaponInfoData* data);
+    CWeaponInfo* FUN_00407120(s32 weaponType);
+    void FUN_00407150(s32 initialize_p, s32 priority);
+    void FUN_00407458(void);
 }
 
 void CWeaponInfo::LoadWeaponData(CWeaponInfoData* data) {
-    CWeaponInfo_ms_pData = data;
+    D_00712770 = data;
 }
 
 CWeaponInfo* CWeaponInfo::GetWeaponInfo(s32 weaponType) {
-    return &CWeaponInfo_ms_pData->m_pInfos[weaponType];
+    return &D_00712770->m_pInfos[weaponType];
 }
 
 void CWeaponInfo::Initialise(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
-        CWeaponInfo_ms_aRecoilTable[0] = CVectorPad(0.0f, 0.0f, 0.0f);
-        CWeaponInfo_ms_aRecoilTable[1] = CVectorPad(0.0f, 0.01f, 0.0f);
-        CWeaponInfo_ms_aRecoilTable[2] = CVectorPad(0.0f, 0.1f, 0.0f);
-        CWeaponInfo_ms_aRecoilTable[3] = CVectorPad(0.0f, 0.7f, 0.3f);
-        CWeaponInfo_ms_aRecoilTable[4] = CVectorPad(0.0f, 0.5f, 0.2f);
-        CWeaponInfo_ms_aRecoilTable[5] = CVectorPad(0.0f, 0.1f, 0.0f);
-        CWeaponInfo_ms_aRecoilTable[6] = CVectorPad(0.0f, 0.5f, 0.2f);
-        CWeaponInfo_ms_aRecoilTable[7] = CVectorPad(0.0f, 0.4f, 0.1f);
-        CWeaponInfo_ms_aRecoilTable[8] = CVectorPad(0.0f, 0.4f, 0.2f);
-        CWeaponInfo_ms_aRecoilTable[9] = CVectorPad(0.0f, 0.4f, 0.2f);
-        CWeaponInfo_ms_aRecoilTable[10] = CVectorPad(0.0f, 0.6f, 0.3f);
-        CWeaponInfo_ms_aRecoilTable[11] = CVectorPad(0.0f, 0.8f, 0.3f);
+        D_007124F0[0] = CVectorPad(0.0f, 0.0f, 0.0f);
+        D_007124F0[1] = CVectorPad(0.0f, 0.01f, 0.0f);
+        D_007124F0[2] = CVectorPad(0.0f, 0.1f, 0.0f);
+        D_007124F0[3] = CVectorPad(0.0f, 0.7f, 0.3f);
+        D_007124F0[4] = CVectorPad(0.0f, 0.5f, 0.2f);
+        D_007124F0[5] = CVectorPad(0.0f, 0.1f, 0.0f);
+        D_007124F0[6] = CVectorPad(0.0f, 0.5f, 0.2f);
+        D_007124F0[7] = CVectorPad(0.0f, 0.4f, 0.1f);
+        D_007124F0[8] = CVectorPad(0.0f, 0.4f, 0.2f);
+        D_007124F0[9] = CVectorPad(0.0f, 0.4f, 0.2f);
+        D_007124F0[10] = CVectorPad(0.0f, 0.6f, 0.3f);
+        D_007124F0[11] = CVectorPad(0.0f, 0.8f, 0.3f);
         for (s32 i = 12; i < 40; i++) {
-            CWeaponInfo_ms_aRecoilTable[i] = CVectorPad(0.0f, 0.0f, 0.0f);
+            D_007124F0[i] = CVectorPad(0.0f, 0.0f, 0.0f);
         }
     }
 }
 
-void CWeaponInfo_LoadWeaponDataThunk(CWeaponInfoData* data) {
+void FUN_00407110(CWeaponInfoData* data) {
     CWeaponInfo::LoadWeaponData(data);
 }
 
-CWeaponInfo* CWeaponInfo_GetWeaponInfoThunk(s32 weaponType) {
+CWeaponInfo* FUN_00407120(s32 weaponType) {
     return CWeaponInfo::GetWeaponInfo(weaponType);
 }
 
-void CWeaponInfo_InitialiseThunk(s32 initialize_p, s32 priority) {
+void FUN_00407150(s32 initialize_p, s32 priority) {
     CWeaponInfo::Initialise(initialize_p, priority);
 }
 
-void CWeaponInfo_StaticInitThunk(void) {
+void FUN_00407458(void) {
     CWeaponInfo::Initialise(1, 0xFFFF);
 }
 
 #else
 
 extern "C" {
-    extern void* CWeaponInfo_ms_pData __asm__("D_00712770");
-    extern CVectorPad CWeaponInfo_ms_aRecoilTable[40] __asm__("D_007124F0");
+    extern void* D_00712770;
+    extern CVectorPad D_007124F0[40];
 
-    void CWeaponInfo_LoadWeaponDataThunk(void* data) __asm__("FUN_00407110");
-    u8* CWeaponInfo_GetWeaponInfoThunk(s32 weaponType) __asm__("FUN_00407120");
-    void CWeaponInfo_InitialiseThunk(s32 initialize_p, s32 priority) __asm__("FUN_00407150");
-    void CWeaponInfo_StaticInitThunk(void) __asm__("FUN_00407458");
+    void FUN_00407110(void* data);
+    u8* FUN_00407120(s32 weaponType);
+    void FUN_00407150(s32 initialize_p, s32 priority);
+    void FUN_00407458(void);
 }
 
-void CWeaponInfo_LoadWeaponDataThunk(void* data) {
-    CWeaponInfo_ms_pData = data;
+void FUN_00407110(void* data) {
+    D_00712770 = data;
 }
 
-u8* CWeaponInfo_GetWeaponInfoThunk(s32 weaponType) {
-    return *(u8**)((u8*)CWeaponInfo_ms_pData + 4) + weaponType * 0x70;
+u8* FUN_00407120(s32 weaponType) {
+    return *(u8**)((u8*)D_00712770 + 4) + weaponType * 0x70;
 }
 
 __asm__(".balign 8\n");
-__asm__(".set push\n");
-__asm__(".set noat\n");
-__asm__(".set noreorder\n");
-__asm__(".globl func_00407140\n");
-__asm__(".type func_00407140, @function\n");
-__asm__("func_00407140:\n");
-__asm__(".ent func_00407140\n");
-__asm__(".word 0x27BD0020\n");
-__asm__(".word 0x00000000\n");
-__asm__(".word 0x27BD0010\n");
-__asm__(".size func_00407140, . - func_00407140\n");
-__asm__(".end func_00407140\n");
-__asm__(".word 0x00000000\n");
-__asm__(".set pop\n");
+__asm__(
+    ".set push\n"
+    ".set noat\n"
+    ".set noreorder\n"
+    ".globl func_00407140\n"
+    ".type func_00407140, @function\n"
+    "func_00407140:\n"
+    ".ent func_00407140\n"
+    ".word 0x27BD0020\n"
+    ".word 0x00000000\n"
+    ".word 0x27BD0010\n"
+    ".size func_00407140, . - func_00407140\n"
+    ".end func_00407140\n"
+    ".word 0x00000000\n"
+    ".set pop\n"
+);
 
-void CWeaponInfo_InitialiseThunk(s32 initialize_p, s32 priority) {
+void FUN_00407150(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
-        CVectorPad* p = CWeaponInfo_ms_aRecoilTable;
+        CVectorPad* p = D_007124F0;
         #define SET_RECOIL(vx, vy, vz) p->x = (vx); p->y = (vy); p->z = (vz); p++
         SET_RECOIL(0.0f, 0.0f, 0.0f);
         SET_RECOIL(0.0f, 0.01f, 0.0f);
@@ -141,8 +143,8 @@ void CWeaponInfo_InitialiseThunk(s32 initialize_p, s32 priority) {
     }
 }
 
-void CWeaponInfo_StaticInitThunk(void) {
-    CWeaponInfo_InitialiseThunk(1, 0xFFFF);
+void FUN_00407458(void) {
+    FUN_00407150(1, 0xFFFF);
 }
 
 #endif

@@ -5,21 +5,14 @@
 #include "CCamera.h"
 
 extern "C" {
-    s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
-    s32 CCullZones_GetWantedLevelDrop(void) __asm__("FUN_0040d4a8");
-    s32 CCullZones_IsPointInQuad(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) __asm__("FUN_0040d4b8");
-    void CullZonesFn_0040d588(void) __asm__("FUN_0040d588");
-}
-
-extern "C" {
-    extern s32 gCullZones_004CD678 __asm__("D_004CD678");
-    extern CCullZone* gCullZones_004CD67C __asm__("D_004CD67C");
-    extern u32 gCullZones_004CD680 __asm__("D_004CD680");
-    extern u32 gCullZones_004CD684 __asm__("D_004CD684");
-    extern s32 gCullZones_004CD688 __asm__("D_004CD688");
-    extern s32 gCullZones_004CD68C __asm__("D_004CD68C");
+    extern s32 D_004CD678;
+    extern CCullZone* D_004CD67C;
+    extern u32 D_004CD680;
+    extern u32 D_004CD684;
+    extern s32 D_004CD688;
+    extern s32 D_004CD68C;
     extern u32 m_FrameCounter __asm__("D_004CD124");
-    extern s32 gCullZones_0048A5C8 __asm__("D_0048A5C8");
+    extern s32 D_0048A5C8;
 
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     CVectorPad* GetGameCamPosition(CCamera* camera) __asm__("FUN_00377460");
@@ -41,19 +34,19 @@ extern "C" {
     s32 CCullZones_GetWantedLevelDrop(void) __asm__("FUN_0040d4a8");
     s32 CCullZones_IsPointInQuad(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) __asm__("FUN_0040d4b8");
 #endif
-    s32 CCullZones_IsPointInQuad(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) __asm__("FUN_0040d4b8");
-    void CullZonesFn_0040d588(void) __asm__("FUN_0040d588");
+    s32 FUN_0040d4b8(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4);
+    void FUN_0040d588(void);
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CCullZones_Init(s32 numZones, CCullZone* zones) {
-    gCullZones_004CD678 = numZones;
-    gCullZones_004CD67C = zones;
-    gCullZones_004CD680 = 0;
-    gCullZones_004CD684 = 0;
-    gCullZones_004CD688 = 0;
-    gCullZones_004CD68C = 0;
+    D_004CD678 = numZones;
+    D_004CD67C = zones;
+    D_004CD680 = 0;
+    D_004CD684 = 0;
+    D_004CD688 = 0;
+    D_004CD68C = 0;
 }
 
 void CCullZones_Update(void) {
@@ -61,25 +54,25 @@ void CCullZones_Update(void) {
     case 2: {
         const CVectorPad* gameCamPos = GetGameCamPosition(&TheCamera);
         CVectorPad pos(*gameCamPos);
-        gCullZones_004CD680 = CCullZones_FindAttributesForCoors(pos, NULL);
-        bool bOutside = (gCullZones_004CD680 & 0x80) == 0;
-        if (static_cast<s32>(bOutside) != gCullZones_004CD68C) {
+        D_004CD680 = CCullZones_FindAttributesForCoors(pos, NULL);
+        bool bOutside = (D_004CD680 & 0x80) == 0;
+        if (static_cast<s32>(bOutside) != D_004CD68C) {
             if (pos.z < 5.0f) {
                 CCullZones_MarkSubwayAsInvisible(1);
             } else {
                 CCullZones_MarkSubwayAsInvisible(!bOutside);
             }
-            gCullZones_004CD68C = bOutside ? 1 : 0;
+            D_004CD68C = bOutside ? 1 : 0;
         }
         break;
     }
     case 4:
-        CullZonesFn_0040d588();
+        FUN_0040d588();
         break;
     case 6: {
         CVectorPad pos;
         FindPlayerCoors(&pos);
-        gCullZones_004CD684 = CCullZones_FindAttributesForCoors(pos, &gCullZones_004CD688);
+        D_004CD684 = CCullZones_FindAttributesForCoors(pos, &D_004CD688);
         break;
     }
     }
@@ -87,7 +80,7 @@ void CCullZones_Update(void) {
     if (TheCamera.m_bRestoreByJumpCut != 0) {
         CVectorPad pos;
         FindPlayerCoors(&pos);
-        gCullZones_004CD684 = CCullZones_FindAttributesForCoors(pos, &gCullZones_004CD688);
+        D_004CD684 = CCullZones_FindAttributesForCoors(pos, &D_004CD688);
     }
 }
 #else
@@ -101,8 +94,8 @@ s32 CCullZones_FindAttributesForCoors(CVectorPad pos, s32* wantedLevelDrop) {
     if (wantedLevelDrop != NULL) {
         *wantedLevelDrop = 0;
     }
-    for (s32 i = 0; i < gCullZones_004CD678; i++) {
-        const CCullZone& zone = gCullZones_004CD67C[i];
+    for (s32 i = 0; i < D_004CD678; i++) {
+        const CCullZone& zone = D_004CD67C[i];
         if (pos.x > static_cast<f32>(zone.minx) && pos.x < static_cast<f32>(zone.maxx) &&
             pos.y > static_cast<f32>(zone.miny) && pos.y < static_cast<f32>(zone.maxy) &&
             pos.z > static_cast<f32>(zone.minz) && pos.z < static_cast<f32>(zone.maxz)) {
@@ -115,19 +108,19 @@ s32 CCullZones_FindAttributesForCoors(CVectorPad pos, s32* wantedLevelDrop) {
     return flags;
 }
 #else
-extern "C" s32 CCullZones_FindAttributesForCoors(CVectorPad pos, s32* wantedLevelDrop) {
+extern "C" s32 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop) {
     s32 flags = 0;
     if (wantedLevelDrop != NULL) {
         *wantedLevelDrop = 0;
     }
-    for (s32 i = 0; i < gCullZones_004CD678; i++) {
-        if (pos.x > (f32)gCullZones_004CD67C[i].minx && pos.x < (f32)gCullZones_004CD67C[i].maxx &&
-            pos.y > (f32)gCullZones_004CD67C[i].miny && pos.y < (f32)gCullZones_004CD67C[i].maxy &&
-            pos.z > (f32)gCullZones_004CD67C[i].minz && pos.z < (f32)gCullZones_004CD67C[i].maxz) {
-            flags |= gCullZones_004CD67C[i].flags;
+    for (s32 i = 0; i < D_004CD678; i++) {
+        if (pos.x > (f32)D_004CD67C[i].minx && pos.x < (f32)D_004CD67C[i].maxx &&
+            pos.y > (f32)D_004CD67C[i].miny && pos.y < (f32)D_004CD67C[i].maxy &&
+            pos.z > (f32)D_004CD67C[i].minz && pos.z < (f32)D_004CD67C[i].maxz) {
+            flags |= D_004CD67C[i].flags;
             if (wantedLevelDrop != NULL) {
-                *wantedLevelDrop = (*wantedLevelDrop > gCullZones_004CD67C[i].wantedLevelDrop)
-                    ? *wantedLevelDrop : gCullZones_004CD67C[i].wantedLevelDrop;
+                *wantedLevelDrop = (*wantedLevelDrop > D_004CD67C[i].wantedLevelDrop)
+                    ? *wantedLevelDrop : D_004CD67C[i].wantedLevelDrop;
             }
         }
     }
@@ -139,8 +132,8 @@ extern "C" s32 CCullZones_FindAttributesForCoors(CVectorPad pos, s32* wantedLeve
 CCullZone* CCullZones_FindPlayerAttributeZone(void) {
     CVectorPad pos;
     FindPlayerCoors(&pos);
-    for (s32 i = 0; i < gCullZones_004CD678; i++) {
-        CCullZone* zone = &gCullZones_004CD67C[i];
+    for (s32 i = 0; i < D_004CD678; i++) {
+        CCullZone* zone = &D_004CD67C[i];
         if ((zone->flags & 2) != 0 &&
             pos.x > static_cast<f32>(zone->minx) && pos.x < static_cast<f32>(zone->maxx) &&
             pos.y > static_cast<f32>(zone->miny) && pos.y < static_cast<f32>(zone->maxy) &&
@@ -151,11 +144,11 @@ CCullZone* CCullZones_FindPlayerAttributeZone(void) {
     return NULL;
 }
 #else
-extern "C" CCullZone* CCullZones_FindPlayerAttributeZone(void) {
+extern "C" CCullZone* FUN_0040d130(void) {
     CVectorPad pos;
     FindPlayerCoors(&pos);
-    for (s32 i = 0; i < gCullZones_004CD678; i++) {
-        CCullZone* zone = &gCullZones_004CD67C[i];
+    for (s32 i = 0; i < D_004CD678; i++) {
+        CCullZone* zone = &D_004CD67C[i];
         if ((zone->flags & 2) != 0 &&
             pos.x > (f32)zone->minx && pos.x < (f32)zone->maxx &&
             pos.y > (f32)zone->miny && pos.y < (f32)zone->maxy &&
@@ -196,43 +189,43 @@ INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040d250);
 
 #ifdef NON_MATCHING
 s32 CCullZones_CamCloseInForPlayer(void) {
-    return gCullZones_004CD684 & 1;
+    return D_004CD684 & 1;
 }
 #else
-extern "C" s32 CCullZones_CamCloseInForPlayer(void) {
-    return gCullZones_004CD684 & 1;
+extern "C" s32 FUN_0040d3e0(void) {
+    return D_004CD684 & 1;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 CCullZones_CamStairsForPlayer(void) {
-    return (gCullZones_004CD684 & ATTRZONE_STAIRS) != 0;
+    return (D_004CD684 & ATTRZONE_STAIRS) != 0;
 }
 
 s32 CCullZones_Cam1stPersonForPlayer(void) {
-    return (gCullZones_004CD684 & ATTRZONE_1STPERSON) != 0;
+    return (D_004CD684 & ATTRZONE_1STPERSON) != 0;
 }
 
 s32 CCullZones_NoPolice(void) {
-    return (gCullZones_004CD684 & ATTRZONE_NOPOLICE) != 0;
+    return (D_004CD684 & ATTRZONE_NOPOLICE) != 0;
 }
 #else
-extern "C" s32 CCullZones_CamStairsForPlayer(void) {
-    if (gCullZones_004CD684 & 2) {
+extern "C" s32 FUN_0040d3f0(void) {
+    if (D_004CD684 & 2) {
         return 1;
     }
     return 0;
 }
 
-extern "C" s32 CCullZones_Cam1stPersonForPlayer(void) {
-    if (gCullZones_004CD684 & 4) {
+extern "C" s32 FUN_0040d408(void) {
+    if (D_004CD684 & 4) {
         return 1;
     }
     return 0;
 }
 
-extern "C" s32 CCullZones_NoPolice(void) {
-    if (gCullZones_004CD684 & 0x10) {
+extern "C" s32 FUN_0040d420(void) {
+    if (D_004CD684 & 0x10) {
         return 1;
     }
     return 0;
@@ -241,22 +234,22 @@ extern "C" s32 CCullZones_NoPolice(void) {
 
 #ifdef NON_MATCHING
 s32 CCullZones_PoliceAbandonCars(void) {
-    return (gCullZones_004CD684 & ATTRZONE_POLICEABANDONCARS) != 0;
+    return (D_004CD684 & ATTRZONE_POLICEABANDONCARS) != 0;
 }
 
 s32 CCullZones_InRoomForAudio(void) {
-    return (gCullZones_004CD680 & ATTRZONE_ROOMFORAUDIO) != 0;
+    return (D_004CD680 & ATTRZONE_ROOMFORAUDIO) != 0;
 }
 #else
-extern "C" s32 CCullZones_PoliceAbandonCars(void) {
-    if (gCullZones_004CD684 & 0x100) {
+extern "C" s32 FUN_0040d438(void) {
+    if (D_004CD684 & 0x100) {
         return 1;
     }
     return 0;
 }
 
-extern "C" s32 CCullZones_InRoomForAudio(void) {
-    if (gCullZones_004CD680 & 0x200) {
+extern "C" s32 FUN_0040d450(void) {
+    if (D_004CD680 & 0x200) {
         return 1;
     }
     return 0;
@@ -268,11 +261,11 @@ INCLUDE_ASM("asm/nonmatchings/cullzones", func_0040D468);
 
 #ifdef NON_MATCHING
 s32 CCullZones_CamNoRain(void) {
-    return (gCullZones_004CD680 & ATTRZONE_NORAIN) != 0;
+    return (D_004CD680 & ATTRZONE_NORAIN) != 0;
 }
 #else
-extern "C" s32 CCullZones_CamNoRain(void) {
-    if (gCullZones_004CD680 & 8) {
+extern "C" s32 FUN_0040d478(void) {
+    if (D_004CD680 & 8) {
         return 1;
     }
     return 0;
@@ -281,11 +274,11 @@ extern "C" s32 CCullZones_CamNoRain(void) {
 
 #ifdef NON_MATCHING
 s32 CCullZones_PlayerNoRain(void) {
-    return (gCullZones_004CD684 & ATTRZONE_NORAIN) != 0;
+    return (D_004CD684 & ATTRZONE_NORAIN) != 0;
 }
 
 s32 CCullZones_GetWantedLevelDrop(void) {
-    return gCullZones_004CD688;
+    return D_004CD688;
 }
 
 s32 CCullZones_IsPointInQuad(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) {
@@ -304,18 +297,18 @@ s32 CCullZones_IsPointInQuad(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x
     return 1;
 }
 #else
-extern "C" s32 CCullZones_PlayerNoRain(void) {
-    if (gCullZones_004CD684 & 8) {
+extern "C" s32 FUN_0040d490(void) {
+    if (D_004CD684 & 8) {
         return 1;
     }
     return 0;
 }
 
-extern "C" s32 CCullZones_GetWantedLevelDrop(void) {
-    return gCullZones_004CD688;
+extern "C" s32 FUN_0040d4a8(void) {
+    return D_004CD688;
 }
 
-extern "C" s32 CCullZones_IsPointInQuad(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) {
+extern "C" s32 FUN_0040d4b8(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4) {
     if ((x - x1) * (y2 - y1) - (y - y1) * (x2 - x1) < 0.0f) {
         return 0;
     }
@@ -332,8 +325,8 @@ extern "C" s32 CCullZones_IsPointInQuad(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f3
 }
 #endif
 
-void CullZonesFn_0040d588(void) {
-    gCullZones_0048A5C8 = CCullZones_IsPointInQuad(
+void FUN_0040d588(void) {
+    D_0048A5C8 = FUN_0040d4b8(
         TheCamera.GetPosition().x, TheCamera.GetPosition().y,
         400.0f, -1644.4f,
         751.9f, 1267.8f,
