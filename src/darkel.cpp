@@ -9,50 +9,50 @@
 
 extern "C" {
     extern u16 CDarkel_Status __asm__("D_004CD4CA");
-    extern u32 D_004CD4CC;
-    extern s32 D_004CD4D0;
-    extern s32 D_004CD4D4;
-    extern s32 D_004CD4D8;
-    extern s32 D_004CD4DC;
-    extern s32 D_004CD4E0;
-    extern u16* D_004CD4E4;
-    extern s32 D_004CD4E8;
-    extern s32 D_004CD4EC;
-    extern s32 D_004CD4F0;
-    extern s32 D_004CD4F4;
-    extern s32 D_004CD4F8;
-    extern s32 D_004CD4FC;
-    extern s32 D_004CD500;
-    extern s32 D_004CD504;
-    extern s32 D_004CD508;
+    extern u32 gDarkel_004CD4CC __asm__("D_004CD4CC");
+    extern s32 gDarkel_004CD4D0 __asm__("D_004CD4D0");
+    extern s32 gDarkel_004CD4D4 __asm__("D_004CD4D4");
+    extern s32 gDarkel_004CD4D8 __asm__("D_004CD4D8");
+    extern s32 gDarkel_004CD4DC __asm__("D_004CD4DC");
+    extern s32 gDarkel_004CD4E0 __asm__("D_004CD4E0");
+    extern u16* gDarkel_004CD4E4 __asm__("D_004CD4E4");
+    extern s32 gDarkel_004CD4E8 __asm__("D_004CD4E8");
+    extern s32 gDarkel_004CD4EC __asm__("D_004CD4EC");
+    extern s32 gDarkel_004CD4F0 __asm__("D_004CD4F0");
+    extern s32 gDarkel_004CD4F4 __asm__("D_004CD4F4");
+    extern s32 gDarkel_004CD4F8 __asm__("D_004CD4F8");
+    extern s32 gDarkel_004CD4FC __asm__("D_004CD4FC");
+    extern s32 gDarkel_004CD500 __asm__("D_004CD500");
+    extern s32 gDarkel_004CD504 __asm__("D_004CD504");
+    extern s32 gDarkel_004CD508 __asm__("D_004CD508");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 m_FrameCounter __asm__("D_004CD124");
-    extern s32 D_004CD314;
-    extern s32 D_004CD324;
-    extern s32 D_004CD450;
-    extern s32 D_004CD454;
-    extern s32 D_004CD458;
-    extern s32 D_004CD45C;
-    extern s32 D_004CD464;
-    extern s32 D_004CD4C4;
-    extern s32 D_004CD2FC;
-    extern s32 D_004CD10C;
+    extern s32 gDarkel_004CD314 __asm__("D_004CD314");
+    extern s32 gDarkel_004CD324 __asm__("D_004CD324");
+    extern s32 gDarkel_004CD450 __asm__("D_004CD450");
+    extern s32 gDarkel_004CD454 __asm__("D_004CD454");
+    extern s32 gDarkel_004CD458 __asm__("D_004CD458");
+    extern s32 gDarkel_004CD45C __asm__("D_004CD45C");
+    extern s32 gDarkel_004CD464 __asm__("D_004CD464");
+    extern s32 gDarkel_004CD4C4 __asm__("D_004CD4C4");
+    extern s32 gDarkel_004CD2FC __asm__("D_004CD2FC");
+    extern s32 gModelInfoCount __asm__("D_004CD10C");
     extern s32 CPopulation_m_AllRandomPedsThisType __asm__("D_00487FFC");
-    extern void* D_0048A2A0;
-    extern u8** D_00486518;
+    extern void* gTextObject __asm__("D_0048A2A0");
+    extern u8** gDarkel_00486518 __asm__("D_00486518");
     extern u8 DMAudio[] __asm__("D_00520D60");
-    extern s32 D_00741998[];
-    extern s32 D_007419E0;
-    extern s16 D_00741B98[];
-    extern char D_004FF1C8[];
-    extern u16 D_004FF3C8[];
-    extern const char D_004B1BD8[];
-    extern const char D_004B1BE0[];
-    extern const char D_004B1BE8[];
-    extern const char D_004B1BF0[];
-    extern const char D_004B1BF8[];
-    extern const char D_004B1C18[];
-    extern s32 D_0048F374;
+    extern s32 gDarkel_00741998[] __asm__("D_00741998");
+    extern s32 gDarkel_007419E0 __asm__("D_007419E0");
+    extern s16 gDarkel_00741B98[] __asm__("D_00741B98");
+    extern char gString[] __asm__("D_004FF1C8");
+    extern u16 gUString[] __asm__("D_004FF3C8");
+    extern const char gDarkel_004B1BD8[] __asm__("D_004B1BD8");
+    extern const char gDarkel_004B1BE0[] __asm__("D_004B1BE0");
+    extern const char gDarkel_004B1BE8[] __asm__("D_004B1BE8");
+    extern const char gDarkel_004B1BF0[] __asm__("D_004B1BF0");
+    extern const char gDarkel_004B1BF8[] __asm__("D_004B1BF8");
+    extern const char gDarkel_004B1C18[] __asm__("D_004B1C18");
+    extern s32 gHud __asm__("D_0048F374");
 
     extern void* gTextObject __asm__("D_0048A2A0");
     extern CBaseModelInfo** gModelInfo __asm__("D_00486518");
@@ -61,47 +61,47 @@ extern "C" {
     extern char gString[] __asm__("D_004FF1C8");
     extern u16 gUString[] __asm__("D_004FF3C8");
 
-    void FUN_002fa808(void* audio, s32 sound, s32 arg);
-    void FUN_0028afc0(void);
-    u8* FUN_0024a430(void);
-    u8* FUN_0024a2d0(void);
-    void FUN_002379c0(u8* ped, s32 arg);
-    void* FUN_002bd148(s32 size);
-    void* FUN_003fb340(void* mem);
-    u16* FUN_003fb1a8(void* text, const char* key);
-    void FUN_00470e40(u8* color, u8 r, u8 g, u8 b, u8 a);
-    void FUN_003f4000(s32 arg);
-    void FUN_003f41e0(s32 style);
-    void FUN_003f4020(u8* color);
-    void FUN_003f4050(void* rect);
-    void FUN_003f4180(s32 align);
-    f32 FUN_003f4138(void);
-    s32 FUN_003f4280(u16* str, s32 a, s32 b, f32* rect, s32 c);
-    void FUN_003f3d10(void* str, s32 x, s32 y);
-    void FUN_003287d8(u8* color, u8 r, u8 g, u8 b, u8 a);
-    void FUN_0045f378(char* buf, const char* fmt, ...);
-    void FUN_00470cf8(void);
-    void FUN_0031f368(s32 font);
-    u8 FUN_0031f3e0(s32 font);
-    void FUN_001a7660(const char* src, u16* dst);
-    void FUN_0017a818(f32 x1, f32 y1, f32 x2, f32 y2, void* rect);
+    void PlayFrontEndSound(void* audio, s32 sound, s32 arg) __asm__("FUN_002fa808");
+    void DarkelFn_0028afc0(void) __asm__("FUN_0028afc0");
+    u8* DarkelFn_0024a430(void) __asm__("FUN_0024a430");
+    u8* DarkelFn_0024a2d0(void) __asm__("FUN_0024a2d0");
+    void DarkelFn_002379c0(u8* ped, s32 arg) __asm__("FUN_002379c0");
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
+    void* Text_Alloc(void* mem) __asm__("FUN_003fb340");
+    u16* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
+    void RGBA_Make(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
+    void Font_SetStyle(s32 arg) __asm__("FUN_003f4000");
+    void Font_SetJustify(s32 style) __asm__("FUN_003f41e0");
+    void Font_SetColor(u8* color) __asm__("FUN_003f4020");
+    void Font_DrawRect(void* rect) __asm__("FUN_003f4050");
+    void Font_SetProportional(s32 align) __asm__("FUN_003f4180");
+    f32 Font_GetHeight(void) __asm__("FUN_003f4138");
+    s32 Font_GetStringWidth(u16* str, s32 a, s32 b, f32* rect, s32 c) __asm__("FUN_003f4280");
+    void Font_PrintString(void* str, s32 x, s32 y) __asm__("FUN_003f3d10");
+    void RGBA_Set(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
+    void FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
+    void CHud_SetFont(s32 font) __asm__("FUN_0031f368");
+    u8 CHud_GetAlpha(s32 font) __asm__("FUN_0031f3e0");
+    void AsciiToUnicode(const char* src, u16* dst) __asm__("FUN_001a7660");
+    void Rect_Set(f32 x1, f32 y1, f32 x2, f32 y2, void* rect) __asm__("FUN_0017a818");
     s32 GetVehicleAppearance(void* veh) __asm__("FUN_003e6938");
-    u8* FUN_00407120(s32 weaponType);
-    void FUN_001ceb00(u8* model);
+    u8* DarkelFn_00407120(s32 weaponType) __asm__("FUN_00407120");
+    void DarkelFn_001ceb00(u8* model) __asm__("FUN_001ceb00");
     void CBaseModelInfo_RemoveRef(u8* model) __asm__("FUN_001ceb28");
-    void FUN_001dd560(f32 a, u8* ped, s32 b);
-    void FUN_001ffc90(u8* ped, s32 a);
-    void FUN_001ffe90(u8* ped, s32 a, s32 b, s32 c);
-    void FUN_00200238(u8* ped, s32 a);
-    void FUN_00200168(u8* ped, u8 a);
-    void FUN_00200358(u8* ped, s32 a, s32 b);
-    void FUN_002376e0(u8* ped, s32 a);
-    void FUN_0023a320(u8* ped, s32 a);
-    void FUN_00376b98(u8* cam);
-    void FUN_00318f20(void);
-    void FUN_001d0820(u8* ped);
-    void FUN_00201ef0(u8* ped);
-    void FUN_0030ad28(u8* ped);
+    void DarkelFn_001dd560(f32 a, u8* ped, s32 b) __asm__("FUN_001dd560");
+    void DarkelFn_001ffc90(u8* ped, s32 a) __asm__("FUN_001ffc90");
+    void DarkelFn_001ffe90(u8* ped, s32 a, s32 b, s32 c) __asm__("FUN_001ffe90");
+    void DarkelFn_00200238(u8* ped, s32 a) __asm__("FUN_00200238");
+    void DarkelFn_00200168(u8* ped, u8 a) __asm__("FUN_00200168");
+    void DarkelFn_00200358(u8* ped, s32 a, s32 b) __asm__("FUN_00200358");
+    void DarkelFn_002376e0(u8* ped, s32 a) __asm__("FUN_002376e0");
+    void DarkelFn_0023a320(u8* ped, s32 a) __asm__("FUN_0023a320");
+    void DarkelFn_00376b98(u8* cam) __asm__("FUN_00376b98");
+    void ClearWeaponChangeState(void) __asm__("FUN_00318f20");
+    void DarkelFn_001d0820(u8* ped) __asm__("FUN_001d0820");
+    void DarkelFn_00201ef0(u8* ped) __asm__("FUN_00201ef0");
+    void DarkelFn_0030ad28(u8* ped) __asm__("FUN_0030ad28");
 
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
@@ -142,15 +142,15 @@ extern "C" {
     void Rect_Set(f32 x1, f32 y1, f32 x2, f32 y2, void* rect) __asm__("FUN_0017a818");
     u8 CDarkel_CalcFade(u32 t, u32 start, u32 end) __asm__("FUN_002aa868");
 
-    void FUN_002a9568(void);
-    void FUN_002a9578(void);
-    u16 FUN_002a9df8(void);
+    void DarkelFn_002a9568(void) __asm__("FUN_002a9568");
+    void DarkelFn_002a9578(void) __asm__("FUN_002a9578");
+    u16 DarkelFn_002a9df8(void) __asm__("FUN_002a9df8");
     bool CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
-    void FUN_002a9e20(void);
-    void FUN_002aa040(void);
-    void FUN_002aa820(void);
-    s16 FUN_002aa850(s32 modelIndex);
-    u8 FUN_002aa868(u32 t, u32 start, u32 end);
+    void DarkelFn_002a9e20(void) __asm__("FUN_002a9e20");
+    void DarkelFn_002aa040(void) __asm__("FUN_002aa040");
+    void DarkelFn_002aa820(void) __asm__("FUN_002aa820");
+    s16 DarkelFn_002aa850(s32 modelIndex) __asm__("FUN_002aa850");
+    u8 CDarkel_CalcFade(u32 t, u32 start, u32 end) __asm__("FUN_002aa868");
 }
 
 #ifdef NON_MATCHING
@@ -166,14 +166,14 @@ void CDarkel::Update(void) {
             CPopulation_m_AllRandomPedsThisType = -1;
             CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
             if (CDarkel::bStandardSoundAndMessages != 0) {
-                FUN_002fa808(DMAudio, 0x60, 0);
+                PlayFrontEndSound(DMAudio, 0x60, 0);
             }
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
         } else {
             s32 secs = timeLeft / 1000;
             if (secs != CDarkel::PreviousTime) {
                 if (CDarkel::PreviousTime < 12) {
-                    FUN_002fa808(DMAudio, 0xA8, secs);
+                    PlayFrontEndSound(DMAudio, 0xA8, secs);
                 }
                 CDarkel::PreviousTime = secs;
             }
@@ -181,54 +181,64 @@ void CDarkel::Update(void) {
         if (CDarkel::KillsNeeded <= 0) {
             CDarkel::Status = KILLFRENZY_PASSED;
             CPopulation_m_AllRandomPedsThisType = -1;
-            if (CDarkel::bProperKillFrenzy != 0 && D_004CD314 != 0) {
-                FUN_0028afc0();
+            if (CDarkel::bProperKillFrenzy != 0 && gDarkel_004CD314 != 0) {
+                DarkelFn_0028afc0();
             }
             CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-            FUN_002379c0(FUN_0024a430(), 0);
+            DarkelFn_002379c0(DarkelFn_0024a430(), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (CDarkel::bStandardSoundAndMessages != 0) {
-                FUN_002fa808(DMAudio, 0x5F, 0);
+                PlayFrontEndSound(DMAudio, 0x5F, 0);
             }
         }
     }
 }
 #else
-void FUN_002a9568(void) {
+extern "C" {
+    void DarkelFn_002a9568(void) __asm__("FUN_002a9568");
+    void DarkelFn_002a9578(void) __asm__("FUN_002a9578");
+    u16 DarkelFn_002a9df8(void) __asm__("FUN_002a9df8");
+    void DarkelFn_002a9e20(void) __asm__("FUN_002a9e20");
+    void DarkelFn_002aa040(void) __asm__("FUN_002aa040");
+    void DarkelFn_002aa820(void) __asm__("FUN_002aa820");
+    s16 DarkelFn_002aa850(s32 modelIndex) __asm__("FUN_002aa850");
+}
+
+void DarkelFn_002a9568(void) {
     CDarkel_Status = 0;
 }
 
-void FUN_002a9578(void) {
+void DarkelFn_002a9578(void) {
     if (CDarkel_Status == 1) {
-        s32 timeLeft = D_004CD4D0 - (s32)(m_snTimeInMilliseconds - D_004CD4CC);
-        if (timeLeft <= 0 && D_004CD4D0 >= 0) {
+        s32 timeLeft = gDarkel_004CD4D0 - (s32)(m_snTimeInMilliseconds - gDarkel_004CD4CC);
+        if (timeLeft <= 0 && gDarkel_004CD4D0 >= 0) {
             CDarkel_Status = 3;
             CPopulation_m_AllRandomPedsThisType = -1;
-            D_004CD4CC = m_snTimeInMilliseconds;
-            if (D_004CD4D4 != 0) {
-                FUN_002fa808(DMAudio, 0x60, 0);
+            gDarkel_004CD4CC = m_snTimeInMilliseconds;
+            if (gDarkel_004CD4D4 != 0) {
+                PlayFrontEndSound(DMAudio, 0x60, 0);
             }
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
         } else {
             s32 secs = timeLeft / 1000;
-            if (secs != D_004CD4DC) {
-                if (D_004CD4DC < 12) {
-                    FUN_002fa808(DMAudio, 0xA8, secs);
+            if (secs != gDarkel_004CD4DC) {
+                if (gDarkel_004CD4DC < 12) {
+                    PlayFrontEndSound(DMAudio, 0xA8, secs);
                 }
-                D_004CD4DC = secs;
+                gDarkel_004CD4DC = secs;
             }
         }
-        if (D_004CD4D8 <= 0) {
+        if (gDarkel_004CD4D8 <= 0) {
             CDarkel_Status = 2;
             CPopulation_m_AllRandomPedsThisType = -1;
-            if (D_004CD4E0 != 0 && D_004CD314 != 0) {
-                FUN_0028afc0();
+            if (gDarkel_004CD4E0 != 0 && gDarkel_004CD314 != 0) {
+                DarkelFn_0028afc0();
             }
-            D_004CD4CC = m_snTimeInMilliseconds;
-            FUN_002379c0(FUN_0024a430(), 0);
+            gDarkel_004CD4CC = m_snTimeInMilliseconds;
+            DarkelFn_002379c0(DarkelFn_0024a430(), 0);
             CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
-            if (D_004CD4D4 != 0) {
-                FUN_002fa808(DMAudio, 0x5F, 0);
+            if (gDarkel_004CD4D4 != 0) {
+                PlayFrontEndSound(DMAudio, 0x5F, 0);
             }
         }
     }
@@ -284,7 +294,7 @@ void CDarkel::DrawMessages(void) {
             if (done < 0) {
                 done = 0;
             }
-            FormatString(gString, D_004B1BD8, done, total);
+            FormatString(gString, gDarkel_004B1BD8, done, total);
             if (gHud == 0) {
                 CHud_Alloc();
             }
@@ -314,7 +324,7 @@ void CDarkel::DrawMessages(void) {
             if (gTextObject == NULL) {
                 gTextObject = Text_Alloc(AllocMemory(5000));
             }
-            u16* str = Text_Get(gTextObject, D_004B1BE0);
+            u16* str = Text_Get(gTextObject, gDarkel_004B1BE0);
             Font_PrintString(str, 0, 0);
         }
         break;
@@ -325,7 +335,7 @@ void CDarkel::DrawMessages(void) {
             if (gTextObject == NULL) {
                 gTextObject = Text_Alloc(AllocMemory(5000));
             }
-            u16* str = Text_Get(gTextObject, D_004B1BE8);
+            u16* str = Text_Get(gTextObject, gDarkel_004B1BE8);
             Font_SetStyle(0);
             Font_SetJustify(2);
             u8 color[16];
@@ -344,7 +354,7 @@ INCLUDE_ASM("asm/nonmatchings/darkel", FUN_002a9708);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CDarkel::DrawTimer(u32 time, u8* color) {
-    FormatString(gString, D_004B1BF0, time / 60000, (time % 60000) / 1000);
+    FormatString(gString, gDarkel_004B1BF0, time / 60000, (time % 60000) / 1000);
     if (gHud == 0) {
         CHud_Alloc();
     }
@@ -374,7 +384,7 @@ void CDarkel::DrawTimer(u32 time, u8* color) {
     if (gTextObject == NULL) {
         gTextObject = Text_Alloc(AllocMemory(5000));
     }
-    u16* str = Text_Get(gTextObject, D_004B1BF8);
+    u16* str = Text_Get(gTextObject, gDarkel_004B1BF8);
     Font_PrintString(str, 0, 0);
     Font_SetColor(col);
     Font_SetProportional(0);
@@ -392,7 +402,7 @@ u16 CDarkel::ReadStatus(void) {
     return CDarkel::Status;
 }
 #else
-u16 FUN_002a9df8(void) {
+u16 DarkelFn_002a9df8(void) {
     return CDarkel_Status;
 }
 #endif
@@ -402,16 +412,16 @@ bool CDarkel::FrenzyOnGoing(void) {
     return CDarkel::Status == KILLFRENZY_ONGOING;
 }
 #else
-extern "C" bool FUN_002a9e08(void) {
+extern "C" bool CDarkel_FrenzyOnGoing(void) {
     return CDarkel_Status == 1;
 }
 #endif
 
-void FUN_002a9e20(void) {
+void DarkelFn_002a9e20(void) {
     if (CDarkel_Status == 1) {
         CDarkel_Status = 3;
         CPopulation_m_AllRandomPedsThisType = -1;
-        D_004CD4CC = m_snTimeInMilliseconds;
+        gDarkel_004CD4CC = m_snTimeInMilliseconds;
         CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
     }
 }
@@ -460,8 +470,8 @@ void CDarkel::RegisterKillNotByPlayer(void) {
     CStats::PeopleKilledByOthers++;
 }
 #else
-void FUN_002aa040(void) {
-    D_004CD454++;
+void DarkelFn_002aa040(void) {
+    gDarkel_004CD454++;
 }
 #endif
 
@@ -512,7 +522,7 @@ void CDarkel::StartFrenzyTimed(s32 weaponType, s32 timeLimit) {
     if (gTextObject == NULL) {
         gTextObject = Text_Alloc(AllocMemory(5000));
     }
-    u16* cmp = Text_Get(gTextObject, D_004B1C18);
+    u16* cmp = Text_Get(gTextObject, gDarkel_004B1C18);
     if (CDarkel::pStartMessage == cmp) {
         CDarkel::bProperKillFrenzy = 1;
         CDarkel::pStartMessage = NULL;
@@ -523,7 +533,7 @@ void CDarkel::StartFrenzyTimed(s32 weaponType, s32 timeLimit) {
     CDarkel::bStandardSoundAndMessages = 1;
     CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
     CDarkel::bNeedHeadShot = 0;
-    D_004CD314 = 0;
+    gDarkel_004CD314 = 0;
     CDarkel::TimeLimit = timeLimit;
     if (CDarkel::WeaponType < 40) {
         CWeaponInfo* wInfo = GetWeaponInfoForType(CDarkel::WeaponType);
@@ -584,7 +594,7 @@ void CDarkel::StartFrenzy(s32 weaponType, s32 timeLimit, u16 killsNeeded, s32 mo
     if (gTextObject == NULL) {
         gTextObject = Text_Alloc(AllocMemory(5000));
     }
-    u16* cmp = Text_Get(gTextObject, D_004B1C18);
+    u16* cmp = Text_Get(gTextObject, gDarkel_004B1C18);
     if (CDarkel::pStartMessage == cmp) {
         CDarkel::bProperKillFrenzy = 1;
         CDarkel::pStartMessage = NULL;
@@ -653,9 +663,9 @@ void CDarkel::ResetModelsKilledByPlayer(void) {
     }
 }
 #else
-void FUN_002aa820(void) {
+void DarkelFn_002aa820(void) {
     for (s32 i = 309; i >= 0; i--) {
-        D_00741B98[i] = 0;
+        gDarkel_00741B98[i] = 0;
     }
 }
 #endif
@@ -678,11 +688,11 @@ u8 CDarkel::CalcFade(u32 time, u32 start, u32 end) {
     return 255;
 }
 #else
-s16 FUN_002aa850(s32 modelIndex) {
-    return D_00741B98[modelIndex];
+s16 DarkelFn_002aa850(s32 modelIndex) {
+    return gDarkel_00741B98[modelIndex];
 }
 
-u8 FUN_002aa868(u32 t, u32 start, u32 end) {
+u8 CDarkel_CalcFade(u32 t, u32 start, u32 end) {
     if (t < start || t > end) {
         return 0;
     }
