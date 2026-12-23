@@ -55,7 +55,7 @@ extern "C" {
     extern f32 D_004CD42C;
     extern f32 D_00711720;
     extern f32 D_00711724;
-    extern f32 D_004CD584;
+    extern f32 gTrafficLightBrightness __asm__("D_004CD584");
     extern f32 D_0048A0F8[];
     extern s32 CGame_currArea __asm__("D_00489F7C");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
@@ -338,19 +338,19 @@ void CWeather_Update(void) {
     D_00711720 = D_004CD42C * 0.7f;
 
     if (ms_nGameClockHours > 20) {
-        D_004CD584 = 1.0f;
+        gTrafficLightBrightness = 1.0f;
     } else if (ms_nGameClockHours > 19) {
-        D_004CD584 = ms_nGameClockMinutes * (1.0f / 60.0f);
+        gTrafficLightBrightness = ms_nGameClockMinutes * (1.0f / 60.0f);
     } else if (ms_nGameClockHours > 6) {
-        D_004CD584 = 0.0f;
+        gTrafficLightBrightness = 0.0f;
     } else if (ms_nGameClockHours > 5) {
-        D_004CD584 = 1.0f - ms_nGameClockMinutes * (1.0f / 60.0f);
+        gTrafficLightBrightness = 1.0f - ms_nGameClockMinutes * (1.0f / 60.0f);
     } else {
-        D_004CD584 = 1.0f;
+        gTrafficLightBrightness = 1.0f;
     }
-    if (WetRoads > D_004CD584) D_004CD584 = WetRoads;
-    if (Foggyness > D_004CD584) D_004CD584 = Foggyness;
-    if (Rain > D_004CD584) D_004CD584 = Rain;
+    if (WetRoads > gTrafficLightBrightness) gTrafficLightBrightness = WetRoads;
+    if (Foggyness > gTrafficLightBrightness) gTrafficLightBrightness = Foggyness;
+    if (Rain > gTrafficLightBrightness) gTrafficLightBrightness = Rain;
     D_00711724 = D_00711720;
 
     CWeather_AddRain();

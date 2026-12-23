@@ -41,7 +41,7 @@ extern "C" {
     extern u32 D_004874B8;
     extern u32 D_004874BC;
     extern u32 D_004874C0;
-    extern u32 D_004874C8;
+    extern u32 gpWaterRaster __asm__("D_004874C8");
     extern u32* D_004874CC;
     extern u32 D_004874D0;
     extern u32* D_004874D4;
@@ -408,7 +408,7 @@ extern "C" {
     void Font_PrintStringInternal(void*, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
-    f32* FUN_003f4040(void);
+    f32* Font_GetColor(void) __asm__("FUN_003f4040");
     void Font_DrawRect(void*) __asm__("FUN_003f4050");
     void Font_SetScale(f32) __asm__("FUN_003f40b0");
     s32 FUN_003f4110(void);
@@ -1669,7 +1669,7 @@ void DrawPauseMapInfo(u8* page) {
     f32 boxBottom = static_cast<f32>(viewTop + viewBottom);
     Rect_Set(boxLeft, boxTop, boxRight, boxBottom, clipRect2);
 
-    u8* fontCol = reinterpret_cast<u8*>(FUN_003f4040());
+    u8* fontCol = reinterpret_cast<u8*>(Font_GetColor());
     u8* dstCol = reinterpret_cast<u8*>(screenPos);
     dstCol[0] = fontCol[0];
     dstCol[1] = fontCol[1];
@@ -1934,7 +1934,7 @@ void InitialiseWaterLevel(void) {
     if (D_004874CC == NULL) {
         D_004874CC = RwTextureRead(D_004AFDE8, 0);
     }
-    D_004874C8 = *D_004874CC;
+    gpWaterRaster = *D_004874CC;
 
     if (D_004874D4 == NULL) {
         D_004874D4 = RwTextureRead(D_004AFDF8, 0);
@@ -2149,7 +2149,7 @@ void RenderWater(void) {
         ((static_cast<u32>(static_cast<s32>(*reinterpret_cast<f32*>(timeCycle + 0x3358))) & 0xffU) << 16) |
         0xff000000U;
 
-    RwRenderStateSet(1, D_004874C8);
+    RwRenderStateSet(1, gpWaterRaster);
     RwRenderStateSet(0xb, 1);
     RwRenderStateSet(8, 2);
     RwRenderStateSet(9, 1);
@@ -2284,7 +2284,7 @@ void RenderWater(void) {
         }
     }
 
-    RwRenderStateSet(1, D_004874C8);
+    RwRenderStateSet(1, gpWaterRaster);
     u32* meshTable = &D_004874B0;
     for (s32 level = 2; level < 4; level++) {
         u32 mesh = meshTable[level];
@@ -2632,7 +2632,7 @@ void RenderTransparentWater(void) {
     TempBufferVerticesStored = 0;
     TempBufferIndicesStored = 0;
 
-    RwRenderStateSet(1, D_004874C8);
+    RwRenderStateSet(1, gpWaterRaster);
     RwRenderStateSet(0xb, 1);
     RwRenderStateSet(8, 5);
     RwRenderStateSet(9, 6);
@@ -2756,8 +2756,8 @@ void RenderTransparentWater(void) {
         }
     }
 
-    RwRenderStateSet(1, D_004874C8);
-    RwRenderStateSet(1, D_004874C8);
+    RwRenderStateSet(1, gpWaterRaster);
+    RwRenderStateSet(1, gpWaterRaster);
 
     for (s32 level = 0; level < 2; level++) {
         u32 mesh = waterMeshes[level];
@@ -2778,7 +2778,7 @@ void RenderTransparentWater(void) {
     }
 
     if (D_004CD428 != 0) {
-        RwRenderStateSet(1, D_004874C8);
+        RwRenderStateSet(1, gpWaterRaster);
         D_00729510[GsRegQueueCount * 2 + 2] = 0x48;
         D_00729510[GsRegQueueCount * 2] = 0x5c002;
         GsRegQueueCount++;

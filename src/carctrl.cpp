@@ -82,7 +82,7 @@ extern s32 D_0048A9AC;
 extern u32 D_0048A9B0;
 extern u32 D_0048A9B8;
 extern u32 D_0048A9BC;
-extern s32* D_0048A9A0;
+extern s32* gStreamingInfo __asm__("D_0048A9A0");
 extern s32 (*D_004CD590)[25];
 extern CPool* ms_pVehiclePool __asm__("D_00487A98");
 extern s32 D_00749130[];
@@ -1156,7 +1156,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432a38);
 
 #ifdef NON_MATCHING
 s32 CCarCtrl_ChooseCarModelToLoad(s32 rating) {
-    s32 count = D_0048A9A0[rating];
+    s32 count = gStreamingInfo[rating];
     s32 rnd = (s32)((FUN_00443bc8(GetRandomNumber(), count) << 1) >> 32);
     return D_004CD590[rating][rnd];
 }

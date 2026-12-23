@@ -97,7 +97,7 @@ void GsState_SetFlags(void*, s32, s32) __asm__("FUN_00317e20");
 RwTexture* FUN_00346b00(RwTexDictionary*, u32);
 u32 RwTextureRead(const char*, const char*) __asm__("FUN_00346c80");
 s32 FUN_00377418(void*);
-void FUN_003a03a8(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
+void CSprite_RenderBufferedOneXLUSprite(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_003a03a8");
 s32 CTxdStore_FindTxdSlot(const char*) __asm__("FUN_003a5830");
 void CTxdStore_SetCurrentTxd(s32) __asm__("FUN_003a5ad8");
 void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
@@ -1950,7 +1950,7 @@ void CHud::DrawWeaponIcon() {
                 rect.left *= 1.3333334f;
                 f32 halfW = (rect.right - rect.left) * 0.5f;
                 f32 halfH = (rect.top - rect.bottom) * 0.5f;
-                FUN_003a03a8(rect.left + halfW, rect.bottom + halfH, 1.0f, halfW, halfH, 1.0f,
+                CSprite_RenderBufferedOneXLUSprite(rect.left + halfW, rect.bottom + halfH, 1.0f, halfW, halfH, 1.0f,
                              0xFF, 0xFF, 0xFF, 0xFF, m_HudAlpha);
                 RwRenderStateSet(6, 0);
             }

@@ -2,7 +2,7 @@
 
 extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    extern u16 D_004CD4CA;
+    extern u16 CDarkel_Status __asm__("D_004CD4CA");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern const char D_004BC2B0[];
 
@@ -96,7 +96,7 @@ INCLUDE_ASM("asm/nonmatchings/crime", FUN_003ab388);
 #ifdef NON_MATCHING
 void CWanted::ReportCrimeNow(eCrimeType type, const CVectorPad& coors, bool policeDoesntCare) {
     f32 sensitivity;
-    if (D_004CD4CA == 1) {
+    if (CDarkel_Status == 1) {
         sensitivity = m_fCrimeSensitivity * 0.3f;
     } else {
         sensitivity = m_fCrimeSensitivity;

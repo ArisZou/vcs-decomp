@@ -329,7 +329,7 @@ extern "C" {
     void Font_PrintStringInternal(s32, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
     void Font_SetStyle(s32) __asm__("FUN_003f4000");
     void Font_SetColor(void*) __asm__("FUN_003f4020");
-    void* FUN_003f4040(void);
+    void* Font_GetColor(void) __asm__("FUN_003f4040");
     void Font_DrawRect(void*) __asm__("FUN_003f4050");
     void Font_SetScale(f32) __asm__("FUN_003f40b0");
     void Font_SetJustify(s32) __asm__("FUN_003f41e0");
@@ -2486,7 +2486,7 @@ void MenuTextNode_Draw(MenuTextNode* node) {
     f32 y = (f32)(node->posY + node->offsetY);
     u8 rect[16];
     Rect_Set(x - (f32)node->width, y, x, y + (f32)node->height, rect);
-    u8* currentColor = (u8*)FUN_003f4040();
+    u8* currentColor = (u8*)Font_GetColor();
     u8 color[4];
     color[0] = currentColor[0];
     color[1] = currentColor[1];
@@ -2507,7 +2507,7 @@ void FUN_00411f08(u8* param_1) {
     f32 y = (f32)(*(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x4C));
     u8 rect[16];
     Rect_Set(x - (f32)*(s32*)(param_1 + 0x18), y, x, y + (f32)*(s32*)(param_1 + 0x1C), rect);
-    u8* pcol = (u8*)FUN_003f4040();
+    u8* pcol = (u8*)Font_GetColor();
     u8 col[4];
     col[0] = pcol[0]; col[1] = pcol[1]; col[2] = pcol[2]; col[3] = pcol[3];
     if (gTextObject == 0) {

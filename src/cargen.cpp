@@ -43,8 +43,8 @@ extern "C" {
     extern u8 D_0050AB75;
     extern u8 CUserDisplay_OnscnTimer[] __asm__("D_0050AA18");
     extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
-    extern s32 D_00487434;
-    extern s32 D_00487438;
+    extern s32 gGarageMessageStartTime __asm__("D_00487434");
+    extern s32 gGarageMessageEndTime __asm__("D_00487438");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern CCarGenerator D_00749168[200];
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
@@ -4542,7 +4542,7 @@ s64 ScriptCmd_ClearPrints(void) {
         CHud_Alloc();
     }
     FUN_0031ca18((void*)TheHud, 2, 2);
-    D_00487438 = D_00487434;
+    gGarageMessageEndTime = gGarageMessageStartTime;
     return 0;
 }
 #else

@@ -16,7 +16,7 @@ void* FUN_00387e40(void*, void*);
 void* FUN_003e29f8(void*, s32, s32);
 void Font_PrintStringInternal(void*, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
 void Font_SetStyle(u16) __asm__("FUN_003f4000");
-void* FUN_003f4040(void);
+void* Font_GetColor(void) __asm__("FUN_003f4040");
 void Font_SetJustify(u32) __asm__("FUN_003f41e0");
 void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
@@ -69,7 +69,7 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
     Rect_Set((f32)self->m_x, (f32)self->m_y,
                  (f32)self->m_x + (f32)self->m_w,
                  (f32)self->m_y + (f32)self->m_h, rect);
-    u8* rawCol = (u8*)FUN_003f4040();
+    u8* rawCol = (u8*)Font_GetColor();
     u8 col[4];
     col[0] = rawCol[0];
     col[1] = rawCol[1];

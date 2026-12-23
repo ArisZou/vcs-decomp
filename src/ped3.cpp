@@ -390,7 +390,7 @@ extern u8* gPlayers[] __asm__("D_004E4910");
 extern s32 CPlayerInfo_m_nMoney[] __asm__("D_004E49CC");
 extern CVectorPad D_004FE980;
 extern s32 D_004FE990;
-extern f32 D_004FE998;
+extern f32 CPed_ms_vec2DFleePosition __asm__("D_004FE998");
 extern f32 D_004FE99C;
 extern CEvent gaEvent[] __asm__("D_00511960");
 extern f32 D_0051F720[];

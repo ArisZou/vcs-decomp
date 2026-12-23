@@ -187,7 +187,7 @@ extern "C" {
     void FUN_00407b68(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos, s32 type, u32* pStop);
 }
 
-extern s32 D_0048A154;
+extern s32 bWheelsOnlyCheat __asm__("D_0048A154");
 extern u8 D_00481A00;
 extern f32 D_00481A04;
 extern f32 D_00481A28[];
@@ -5881,7 +5881,7 @@ void CAutomobile::Render(void) {
         SetRotorNodeAlpha(this, m_aCarNodes[CAR_BUMP_REAR], blurAlpha);
     }
 
-    if (D_0048A154 == 0) {
+    if (bWheelsOnlyCheat == 0) {
         CEntity::Render();
     } else {
         RenderCarNodeAtomic(m_aCarNodes[CAR_WHEEL_RF]);

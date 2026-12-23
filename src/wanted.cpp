@@ -7,8 +7,8 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_00489EE8;
     extern s32 D_00489EEC;
-    extern s32 D_004CD470;
-    extern s32 D_004CD478;
+    extern s32 CStats_WantedStarsAttained __asm__("D_004CD470");
+    extern s32 CStats_WantedStarsEvaded __asm__("D_004CD478");
 
     void FUN_003ab280(CWanted* wanted);
     s32 FUN_003ab2a8(CWanted* wanted, s32 type, s32 id, const CVectorPad* pos, s32 reported, s32 policeDoesntCare);
@@ -197,44 +197,44 @@ void CWanted_UpdateWantedLevel(CWanted* wanted) {
     }
 
     if (wanted->m_nChaos >= 4800) {
-        D_004CD470 += 6 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 6 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 6;
         wanted->m_MaximumLawEnforcerVehicles = 4;
         wanted->m_MaxCops = 10;
         wanted->m_RoadblockDensity = 30;
     } else if (wanted->m_nChaos >= 2400) {
-        D_004CD470 += 5 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 5 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 5;
         wanted->m_MaximumLawEnforcerVehicles = 4;
         wanted->m_MaxCops = 8;
         wanted->m_RoadblockDensity = 24;
     } else if (wanted->m_nChaos >= 1200) {
-        D_004CD470 += 4 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 4 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 4;
         wanted->m_MaximumLawEnforcerVehicles = 3;
         wanted->m_MaxCops = 6;
         wanted->m_RoadblockDensity = 18;
     } else if (wanted->m_nChaos >= 550) {
-        D_004CD470 += 3 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 3 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 3;
         wanted->m_MaximumLawEnforcerVehicles = 3;
         wanted->m_MaxCops = 4;
         wanted->m_RoadblockDensity = 12;
     } else if (wanted->m_nChaos >= 180) {
-        D_004CD470 += 2 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 2 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 2;
         wanted->m_MaximumLawEnforcerVehicles = 2;
         wanted->m_MaxCops = 3;
         wanted->m_RoadblockDensity = 0;
     } else if (wanted->m_nChaos >= 40) {
-        D_004CD470 += 1 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 1 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 1;
         wanted->m_MaximumLawEnforcerVehicles = 1;
         wanted->m_MaxCops = 2;
         wanted->m_RoadblockDensity = 0;
     } else {
         if (wanted->m_nWantedLevel == 1) {
-            D_004CD478++;
+            CStats_WantedStarsEvaded++;
         }
         wanted->m_nWantedLevel = 0;
         wanted->m_MaximumLawEnforcerVehicles = 0;
@@ -254,44 +254,44 @@ void FUN_003aa918(CWanted* wanted) {
     }
 
     if (wanted->m_nChaos >= 4800) {
-        D_004CD470 += 6 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 6 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 6;
         wanted->m_MaximumLawEnforcerVehicles = 4;
         wanted->m_MaxCops = 10;
         wanted->m_RoadblockDensity = 30;
     } else if (wanted->m_nChaos >= 2400) {
-        D_004CD470 += 5 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 5 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 5;
         wanted->m_MaximumLawEnforcerVehicles = 4;
         wanted->m_MaxCops = 8;
         wanted->m_RoadblockDensity = 24;
     } else if (wanted->m_nChaos >= 1200) {
-        D_004CD470 += 4 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 4 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 4;
         wanted->m_MaximumLawEnforcerVehicles = 3;
         wanted->m_MaxCops = 6;
         wanted->m_RoadblockDensity = 18;
     } else if (wanted->m_nChaos >= 550) {
-        D_004CD470 += 3 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 3 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 3;
         wanted->m_MaximumLawEnforcerVehicles = 3;
         wanted->m_MaxCops = 4;
         wanted->m_RoadblockDensity = 12;
     } else if (wanted->m_nChaos >= 180) {
-        D_004CD470 += 2 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 2 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 2;
         wanted->m_MaximumLawEnforcerVehicles = 2;
         wanted->m_MaxCops = 3;
         wanted->m_RoadblockDensity = 0;
     } else if (wanted->m_nChaos >= 40) {
-        D_004CD470 += 1 - wanted->m_nWantedLevel;
+        CStats_WantedStarsAttained += 1 - wanted->m_nWantedLevel;
         wanted->m_nWantedLevel = 1;
         wanted->m_MaximumLawEnforcerVehicles = 1;
         wanted->m_MaxCops = 2;
         wanted->m_RoadblockDensity = 0;
     } else {
         if (wanted->m_nWantedLevel == 1) {
-            D_004CD478++;
+            CStats_WantedStarsEvaded++;
         }
         wanted->m_nWantedLevel = 0;
         wanted->m_MaximumLawEnforcerVehicles = 0;

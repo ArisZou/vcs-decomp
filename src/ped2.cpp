@@ -356,7 +356,7 @@ extern u8 D_004E49E0[];
 extern u8 D_004E49E4[];
 extern u8 D_004E49E8[];
 extern u8 D_004E49EC[];
-extern f32 D_004FE998[2];
+extern f32 CPed_ms_vec2DFleePosition[2] __asm__("D_004FE998");
 extern CColPoint D_004FE9B0;
 extern f32 D_004FF1B0;
 extern f32 D_004FF1B4;
@@ -1512,8 +1512,8 @@ void CPed::ProcessControl() {
     case 8: {
         f32 pos[2];
         FUN_00218a98(pos, this);
-        D_004FE998[0] = pos[0];
-        D_004FE998[1] = pos[1];
+        CPed_ms_vec2DFleePosition[0] = pos[0];
+        CPed_ms_vec2DFleePosition[1] = pos[1];
         FUN_00205df8(this);
         break;
     }
@@ -1524,8 +1524,8 @@ void CPed::ProcessControl() {
             CPed_ResetPedState(selfBytes);
         } else if (m_nPedStateTimer < m_snTimeInMilliseconds) {
             CPed* targetAgain = reinterpret_cast<CPed*>(FUN_00218a48(this));
-            D_004FE998[0] = targetAgain->m_matrix.pos.x;
-            D_004FE998[1] = targetAgain->m_matrix.pos.y;
+            CPed_ms_vec2DFleePosition[0] = targetAgain->m_matrix.pos.x;
+            CPed_ms_vec2DFleePosition[1] = targetAgain->m_matrix.pos.y;
             FUN_00205df8(this);
         }
         break;
@@ -1587,12 +1587,12 @@ void CPed::ProcessControl() {
                 f32 pos[2];
                 if (FUN_00218a48(this) != NULL) {
                     CPed* target = reinterpret_cast<CPed*>(FUN_00218a48(this));
-                    D_004FE998[0] = target->m_matrix.pos.x;
-                    D_004FE998[1] = target->m_matrix.pos.y;
+                    CPed_ms_vec2DFleePosition[0] = target->m_matrix.pos.x;
+                    CPed_ms_vec2DFleePosition[1] = target->m_matrix.pos.y;
                 } else {
                     FUN_00218a98(pos, this);
-                    D_004FE998[0] = pos[0];
-                    D_004FE998[1] = pos[1];
+                    CPed_ms_vec2DFleePosition[0] = pos[0];
+                    CPed_ms_vec2DFleePosition[1] = pos[1];
                 }
                 FUN_00205df8(this);
             }

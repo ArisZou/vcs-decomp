@@ -164,7 +164,7 @@ enum {
 
 extern "C" {
     extern s32 D_0048A688[];
-    extern u32 D_00487450[];
+    extern u32 gScriptTextState[] __asm__("D_00487450");
     extern u16 ms_nCurrentScanCode __asm__("D_00486468");
     extern u32 ms_modelInfoPtrs __asm__("D_00486518");
     extern u8* D_00489250;
@@ -178,7 +178,7 @@ extern "C" {
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern u8 D_004CD40C;
     extern s32 D_004CD46C;
-    extern s32 D_004CD478;
+    extern s32 CStats_WantedStarsEvaded __asm__("D_004CD478");
     extern s32 D_004CD47C;
     extern f32 D_004CD4B4;
     extern s32 D_0048743C;
@@ -2131,7 +2131,7 @@ bool CGarage_DoesCraigNeedThisCar(CGarage* garage, s32 modelIndex, s32 unused, s
     }
     for (u32 i = 0; i < total; i++) {
         if (D_0048A688[listIndex * 16 + i] == modelIndex) {
-            return (D_00487450[listIndex] & (1 << i)) == 0;
+            return (gScriptTextState[listIndex] & (1 << i)) == 0;
         }
     }
     return false;
@@ -2146,9 +2146,9 @@ s32 CGarage_MarkThisCarAsCollectedForCraig(CGarage* garage, s32 modelIndex) {
     }
     for (u32 i = 0; i < total; i++) {
         if (D_0048A688[listIndex * 16 + i] == modelIndex) {
-            D_00487450[listIndex] |= (1 << i);
+            gScriptTextState[listIndex] |= (1 << i);
             for (u32 j = 0; j < total; j++) {
-                if ((D_00487450[listIndex] & (1 << j)) == 0) {
+                if ((gScriptTextState[listIndex] & (1 << j)) == 0) {
                     return 0;
                 }
             }
@@ -2168,7 +2168,7 @@ bool FUN_00424648(CGarage* garage, s32 mi, s32 unused, s32 idx) {
     }
     for (u32 i = 0; i < total; i++) {
         if (D_0048A688[idx * 16 + i] == mi) {
-            if (D_00487450[idx] & (1 << i)) {
+            if (gScriptTextState[idx] & (1 << i)) {
                 return false;
             }
             return true;
@@ -2188,9 +2188,9 @@ s32 FUN_004246c8(CGarage* garage, s32 mi) {
     }
     for (u32 i = 0; i < total; i++) {
         if (D_0048A688[idx * 16 + i] == mi) {
-            D_00487450[idx] |= (1 << i);
+            gScriptTextState[idx] |= (1 << i);
             for (u32 j = 0; j < total; j++) {
-                if ((D_00487450[idx] & (1 << j)) == 0) {
+                if ((gScriptTextState[idx] & (1 << j)) == 0) {
                     return 0;
                 }
             }

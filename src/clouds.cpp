@@ -26,7 +26,7 @@ extern "C" {
     void FUN_0039fed8(void);
     void FUN_0039fde8(void);
     s32 CSprite_CalcScreenCoors(CVectorPad* world, CVectorPad* screen, f32* szx, f32* szy, s32 check) __asm__("FUN_0039fc48");
-    void FUN_003a03a8(f32 x, f32 y, f32 z, f32 w, f32 h, f32 rhw, u8 r, u8 g, u8 b, u8 a, u8 fog);
+    void CSprite_RenderBufferedOneXLUSprite(f32 x, f32 y, f32 z, f32 w, f32 h, f32 rhw, u8 r, u8 g, u8 b, u8 a, u8 fog) __asm__("FUN_003a03a8");
     void FUN_0039ff48(f32 x, f32 y, f32 z, f32 w, f32 h, f32 rhw, u8 r, u8 g, u8 b, u8 a, u8 fog);
     void FUN_003a18f0(f32 x, f32 y, f32 z, f32 w, f32 h, f32 rhw, f32 rot, u8 r, u8 g, u8 b, u8 a, u8 fog);
     void FUN_003a22a0(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u, f32 v, f32 rhw, u8 tr, u8 tg, u8 tb, u8 br, u8 bg, u8 bb, u8 alpha);
@@ -161,7 +161,7 @@ void FUN_0018ce80(void) {
             RwRenderStateSet(1, *D_00487760);
             u8 brightness = (s32)((180 - moonfadeout) * (1.0f - coverage)) & 0xFF;
             f32 mult = ((f32)D_004878B4 + (f32)D_004878B4 + 4.0f) * *(f32*)(D_006F4678 + TheCamera_ActiveCam * 0x270);
-            FUN_003a03a8(screenpos.x, screenpos.y, screenpos.z, szx * mult, szy * mult, rhw, brightness, brightness, brightness, 255, 255);
+            CSprite_RenderBufferedOneXLUSprite(screenpos.x, screenpos.y, screenpos.z, szx * mult, szy * mult, rhw, brightness, brightness, brightness, 255, 255);
         }
     }
 
@@ -211,7 +211,7 @@ void FUN_0018ce80(void) {
         if (CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0)) {
             f32 rhw = 1.0f / screenpos.z;
             u8 c = (s32)((f32)brightness * ((f32)(GetRandomNumber() & 0x7F) * 0.0015625f + 0.5f)) & 0xFF;
-            FUN_003a03a8(screenpos.x, screenpos.y, screenpos.z, szx * 5.0f, szy * 5.0f, rhw, c, c, c, 255, 255);
+            CSprite_RenderBufferedOneXLUSprite(screenpos.x, screenpos.y, screenpos.z, szx * 5.0f, szy * 5.0f, rhw, c, c, c, 255, 255);
         }
     }
 

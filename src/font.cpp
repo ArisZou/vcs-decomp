@@ -50,7 +50,7 @@ s32 FUN_003f3ff0(void);
 void Font_SetStyle(s32) __asm__("FUN_003f4000");
 s32 FUN_003f4010(void);
 void Font_SetColor(CRGBA*) __asm__("FUN_003f4020");
-CRGBA* FUN_003f4040(void);
+CRGBA* Font_GetColor(void) __asm__("FUN_003f4040");
 void Font_DrawRect(CRect*) __asm__("FUN_003f4050");
 CRect* FUN_003f4080(void);
 void FUN_003f4090(s32);
@@ -122,7 +122,7 @@ void FUN_003f3c30(void) {
 }
 
 void FUN_003f3d10(s32 param_1, s32 param_2, s32 param_3) {
-    CRGBA* c = FUN_003f4040();
+    CRGBA* c = Font_GetColor();
     CRect* r = FUN_003f4080();
     s32 a = FUN_003f40a0();
     Font_PrintStringInternal(param_1, param_2, param_3, c, r, a);

@@ -28,7 +28,7 @@ extern "C" {
     s32 FUN_0042baa8(void*, s32);
     void FUN_0025d2a8(u8, s16, s32);
     void FUN_0018f2d8(s32, f32*);
-    extern u8 D_0050DF80[];
+    extern u8 gScriptGarages[] __asm__("D_0050DF80");
     extern f32 ms_fTimeScale __asm__("D_004CD168");
     extern u8 D_0048FE10[];
     extern u8 D_004A7540[];
@@ -214,7 +214,7 @@ INCLUDE_ASM("asm/nonmatchings/lparser", FUN_001ab768);
 #ifdef NON_MATCHING
 extern "C" {
 s32 FUN_001ab830(void* L) {
-    S0050DF80* arr = (S0050DF80*)D_0050DF80;
+    S0050DF80* arr = (S0050DF80*)gScriptGarages;
     s32 idx = (s32)lua_tonumber(L, 1);
     if (arr[idx].field_08 == 0) {
         lua_pushboolean(L, 0);
@@ -231,7 +231,7 @@ INCLUDE_ASM("asm/nonmatchings/lparser", FUN_001ab830);
 extern "C" {
 s32 FUN_001ab8a0(void* L) {
     s32 idx = (s32)lua_tonumber(L, 1);
-    lua_pushnumber((f32)D_0050DF80[idx * 0xD0 + 0x3E], L);
+    lua_pushnumber((f32)gScriptGarages[idx * 0xD0 + 0x3E], L);
     return 1;
 }
 }
@@ -240,7 +240,7 @@ extern "C" {
 s32 FUN_001ab900(void* L) {
     s32 idx = (s32)lua_tonumber(L, 1);
     s32 val = (s32)lua_tonumber(L, 2);
-    D_0050DF80[idx * 0xD0 + 0x3E] = (u8)val;
+    gScriptGarages[idx * 0xD0 + 0x3E] = (u8)val;
     return 0;
 }
 }
@@ -251,7 +251,7 @@ s32 FUN_001ab960(void* L) {
     s32 ret = 0;
     if (lua_isnumber(L, 1) != 0) {
         s32 idx = (s32)lua_tonumber(L, 1);
-        lua_pushboolean(L, *(s32*)(D_0050DF80 + idx * 0xD0 + 0xC8));
+        lua_pushboolean(L, *(s32*)(gScriptGarages + idx * 0xD0 + 0xC8));
         ret = 1;
     }
     return ret;

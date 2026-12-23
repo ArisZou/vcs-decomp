@@ -142,7 +142,7 @@ extern "C" {
     extern s32 D_0048748E;
     extern s32 D_0048748F;
     extern s32 gThePaths __asm__("D_00487490");
-    extern s32 D_004874C8;
+    extern s32 gpWaterRaster __asm__("D_004874C8");
     extern s32 D_00487A48;
     extern s32* ms_pPedPool __asm__("D_00487A94");
     extern s32* ms_pVehiclePool __asm__("D_00487A98");
@@ -5154,7 +5154,7 @@ u32 SetupTaskCameraAndFade(s16 fadeR1, s16 fadeG1, s16 fadeB1, s16 fadeR2, s16 f
   }
 
   FUN_003814a0(&TheCamera);
-  RwRenderStateSet(1, D_004874C8);
+  RwRenderStateSet(1, gpWaterRaster);
   RwRenderStateSet(7, 2);
   FUN_0018ddc0(fadeR1, fadeG1, fadeB1, fadeR2, fadeG2, fadeB2, fadeAlpha);
   return 1;

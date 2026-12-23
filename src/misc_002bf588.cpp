@@ -4,7 +4,7 @@
 
 extern "C" {
     extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
-    extern u8 D_0050DF80[];
+    extern u8 gScriptGarages[] __asm__("D_0050DF80");
     extern void* ms_pVehiclePool __asm__("D_00487A98");
     extern u32 D_0048743C;
     extern u32 D_00487440;
@@ -162,7 +162,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfaa8);
 #ifdef NON_MATCHING
 s64 FUN_002bfb00(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_00424790(D_0050DF80 + ScriptParams[0].i * 0xD0);
+    FUN_00424790(gScriptGarages + ScriptParams[0].i * 0xD0);
     return 0;
 }
 #else
@@ -173,7 +173,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfb00);
 #ifdef NON_MATCHING
 s64 FUN_002bfb50(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_004247c0(D_0050DF80 + ScriptParams[0].i * 0xD0);
+    FUN_004247c0(gScriptGarages + ScriptParams[0].i * 0xD0);
     return 0;
 }
 #else
@@ -244,7 +244,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002bfe78);
 
 s64 FUN_002bff58(CRunningScript* script) {
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    D_0050DF80[ScriptParams[0].i * 0xD0 + 0x3C] = ScriptParams[1].ub;
+    gScriptGarages[ScriptParams[0].i * 0xD0 + 0x3C] = ScriptParams[1].ub;
     return 0;
 }
 

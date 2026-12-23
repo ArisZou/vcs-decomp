@@ -713,7 +713,7 @@ void FUN_002ce018(CWeapon*, s32, s32);
 s32 CWeapon_IsTypeMelee(CWeapon*) __asm__("FUN_002cea70");
 s32 FUN_002ca5a8(CWeapon*, CVector*, f32*);
 s32 FUN_00377520(void*);
-void FUN_003a03a8(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
+void CSprite_RenderBufferedOneXLUSprite(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_003a03a8");
 void FUN_00119918(u8*, f32);
 void FUN_00116cd8(u8*, f32, f32, u16, u8, u8, u8, u8);
 f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
@@ -2239,7 +2239,7 @@ void DrawScopeOverlays(CHud* hud) {
                 dotSize *= 0.75f;
             }
 
-            FUN_003a03a8(dotPos.x, dotPos.y, dotPos.z, dotSize, dotSize, 1.0f,
+            CSprite_RenderBufferedOneXLUSprite(dotPos.x, dotPos.y, dotPos.z, dotSize, dotSize, 1.0f,
                          0xFF, 0, 0, static_cast<u8>(red), 0xFF);
             RwRenderStateSet(10, 0);
         } else {
@@ -2290,7 +2290,7 @@ void DrawScopeOverlays(CHud* hud) {
     }
 
     if (drawRocketSight) {
-        FUN_003a03a8(320.0f, 224.0f, 1.0f, 40.0f, 40.0f, 1.0f,
+        CSprite_RenderBufferedOneXLUSprite(320.0f, 224.0f, 1.0f, 40.0f, 40.0f, 1.0f,
                      rocketRed, rocketGreen, rocketRed, 0xFF, 0xFF);
         RwRenderStateSet(10, 0);
         RwRenderStateSet(6, 1);

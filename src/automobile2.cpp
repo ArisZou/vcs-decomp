@@ -52,7 +52,7 @@ extern "C" {
     void FUN_00411d88(void* self);
     s32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     s32 FUN_003b62d8(s32 unk);
-    void* FUN_003f4040(void);
+    void* Font_GetColor(void) __asm__("FUN_003f4040");
     void Font_PrintStringInternal(void* text, s32 x, s32 y, void* color, void* rect, s32 unk) __asm__("FUN_003f3d88");
     s32 FUN_00410ab0(void* self, void* node);
     void FUN_003e29f8(FXString* str, s32 id, s32 unk);
@@ -1350,7 +1350,7 @@ void FrontendScrollList_Draw(CFrontendScrollList* list) {
         static_cast<f32>(list->m_x) + static_cast<f32>(list->m_w),
         static_cast<f32>(list->m_y) + static_cast<f32>(list->m_h),
         rect);
-    u8* rawColor = static_cast<u8*>(FUN_003f4040());
+    u8* rawColor = static_cast<u8*>(Font_GetColor());
     color[0] = rawColor[0];
     color[1] = rawColor[1];
     color[2] = rawColor[2];

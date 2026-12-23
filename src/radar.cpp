@@ -208,7 +208,7 @@ f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
 s32 CCamera_GetLookDirection(void*) __asm__("FUN_003774a8");
 s32 CSprite_CalcScreenCoors(void*, void*, void*, void*, s32) __asm__("FUN_0039fc48");
-void FUN_003a03a8(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
+void CSprite_RenderBufferedOneXLUSprite(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8) __asm__("FUN_003a03a8");
 void FUN_003a0d08(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8, s32);
 s32 CTxdStore_FindTxdSlot(const char*) __asm__("FUN_003a5830");
 void CTxdStore_SetCurrentTxd(s32) __asm__("FUN_003a5ad8");
@@ -1360,7 +1360,7 @@ void CRadar_Draw3dMarkers(CRadar* radar) {
                     RwRenderStateSet(9, 6);
                     RwRenderStateSet(1, *static_cast<s32*>(D_006EDD94[0]));
                     u32 col = CRadar_GetRadarTraceColour(radar, trace->m_nColor, (trace->m_nFlags >> 1) & 1);
-                    FUN_003a03a8(out[0], out[1], out[2], 10.0f, 10.0f, 1.0f / out[2],
+                    CSprite_RenderBufferedOneXLUSprite(out[0], out[1], out[2], 10.0f, 10.0f, 1.0f / out[2],
                                  static_cast<u8>(col >> 24), static_cast<u8>(col >> 16),
                                  static_cast<u8>(col >> 8), 0xFF, 0xFF);
                     RwRenderStateSet(10, 0);

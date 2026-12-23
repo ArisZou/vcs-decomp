@@ -84,7 +84,7 @@ extern "C" {
     f32 RwCameraGetNearClipPlane(void* camera) __asm__("FUN_0018f448");
     f32 FUN_0018f3f8(void* camera);
     void FUN_0039ff48(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, u8 a, u8 unk);
-    void FUN_003a03a8(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, s16 a, u8 unk);
+    void CSprite_RenderBufferedOneXLUSprite(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, s16 a, u8 unk) __asm__("FUN_003a03a8");
     void FUN_003a0d08(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
     void FUN_003a12b0(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
     u32 FUN_002fbd78(RwIm2DVertex* verts, u32 numVerts, s32 a, s32 b);
@@ -861,7 +861,7 @@ void CCoronas::Render() {
                     f32 hscale = 0.35f - (wscale - 0.5f) * 0.06f;
                     if (hscale < 0.15f) hscale = 0.15f;
 
-                    FUN_003a03a8(
+                    CSprite_RenderBufferedOneXLUSprite(
                         spriteCoors.x, spriteCoors.y, spriteCoors.z,
                         spritew * corona.size * wscale,
                         spriteh * corona.size * fogscale * hscale,
@@ -903,7 +903,7 @@ void CCoronas::Render() {
                 }
                 while (flare->texture != 0) {
                     RwRenderStateSet(1, *(s32*)gpCoronaTexture[flare->texture + 4]);
-                    FUN_003a03a8(
+                    CSprite_RenderBufferedOneXLUSprite(
                         (f32)D_004B0734 + flare->position * (spriteCoors.x - (f32)D_004B0734),
                         (f32)D_004B0738 + flare->position * (spriteCoors.y - (f32)D_004B0738),
                         spriteCoors.z,

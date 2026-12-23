@@ -8,7 +8,7 @@
 #include "Darkel.h"
 
 extern "C" {
-    extern u16 D_004CD4CA;
+    extern u16 CDarkel_Status __asm__("D_004CD4CA");
     extern u32 D_004CD4CC;
     extern s32 D_004CD4D0;
     extern s32 D_004CD4D4;
@@ -195,14 +195,14 @@ void CDarkel::Update(void) {
 }
 #else
 void FUN_002a9568(void) {
-    D_004CD4CA = 0;
+    CDarkel_Status = 0;
 }
 
 void FUN_002a9578(void) {
-    if (D_004CD4CA == 1) {
+    if (CDarkel_Status == 1) {
         s32 timeLeft = D_004CD4D0 - (s32)(m_snTimeInMilliseconds - D_004CD4CC);
         if (timeLeft <= 0 && D_004CD4D0 >= 0) {
-            D_004CD4CA = 3;
+            CDarkel_Status = 3;
             CPopulation_m_AllRandomPedsThisType = -1;
             D_004CD4CC = m_snTimeInMilliseconds;
             if (D_004CD4D4 != 0) {
@@ -219,7 +219,7 @@ void FUN_002a9578(void) {
             }
         }
         if (D_004CD4D8 <= 0) {
-            D_004CD4CA = 2;
+            CDarkel_Status = 2;
             CPopulation_m_AllRandomPedsThisType = -1;
             if (D_004CD4E0 != 0 && D_004CD314 != 0) {
                 FUN_0028afc0();
@@ -393,7 +393,7 @@ u16 CDarkel::ReadStatus(void) {
 }
 #else
 u16 FUN_002a9df8(void) {
-    return D_004CD4CA;
+    return CDarkel_Status;
 }
 #endif
 
@@ -403,13 +403,13 @@ bool CDarkel::FrenzyOnGoing(void) {
 }
 #else
 extern "C" bool FUN_002a9e08(void) {
-    return D_004CD4CA == 1;
+    return CDarkel_Status == 1;
 }
 #endif
 
 void FUN_002a9e20(void) {
-    if (D_004CD4CA == 1) {
-        D_004CD4CA = 3;
+    if (CDarkel_Status == 1) {
+        CDarkel_Status = 3;
         CPopulation_m_AllRandomPedsThisType = -1;
         D_004CD4CC = m_snTimeInMilliseconds;
         CDarkel::DealWithWeaponChangeAtEndOfFrenzy();

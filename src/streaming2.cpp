@@ -22,7 +22,7 @@ extern "C" {
     extern s32 D_0048A014;
     extern char* D_0048A048[];
     extern char* D_0048A090[];
-    extern s32* D_0048A9A0;
+    extern s32* gStreamingInfo __asm__("D_0048A9A0");
     extern s32 D_0048A9AC;
     extern s32 D_0048800C;
     extern CPool* ms_pPedPool __asm__("D_00487A94");
@@ -1089,7 +1089,7 @@ void CStreaming_StreamVehiclesAndPeds(CStreaming* self) {
             s32 bestGroup = -1;
             s32 bestScore = -1;
             for (s32 i = 1; i < 13; i++) {
-                if (D_0048A9A0[i] != 0 && bestScore < D_00749130[i] &&
+                if (gStreamingInfo[i] != 0 && bestScore < D_00749130[i] &&
                     zone.carThreshold[i] != zone.carThreshold[i - 1]) {
                     bestScore = D_00749130[i];
                     bestGroup = i;

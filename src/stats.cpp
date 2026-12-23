@@ -50,10 +50,10 @@ extern "C" {
     extern s32 D_00741998[];
     extern s32 D_004CD154;
     extern s32 D_004CD46C;
-    extern s32 D_004CD470;
+    extern s32 CStats_WantedStarsAttained __asm__("D_004CD470");
     extern s32 D_004CD2FC;
     extern s32 CStats_DaysPassed __asm__("D_004CD354");
-    extern s32 D_004CD478;
+    extern s32 CStats_WantedStarsEvaded __asm__("D_004CD478");
     extern s32 D_004CD47C;
     extern s32 D_004CD198;
     extern s32 D_004CD480;
@@ -284,12 +284,12 @@ void CStats_Init(void) {
     D_004CD18C = 0.0f;
     D_004CD154 = 0;
     D_004CD46C = 0;
-    D_004CD470 = 0;
+    CStats_WantedStarsAttained = 0;
     CStats_BulletsThatHit = 0;
     D_004CD398 = 0;
     D_004CD2FC = 0;
     CStats_DaysPassed = 0;
-    D_004CD478 = 0;
+    CStats_WantedStarsEvaded = 0;
     D_004CD47C = 0;
     D_004CD394 = 0;
     D_004CD198 = 0;
