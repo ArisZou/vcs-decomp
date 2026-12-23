@@ -329,6 +329,23 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CPlaceable_SetHeading": ("FUN_003a60c8", []),
     "CPad_GetAccelerate": ("FUN_002861d0", []),
     "ParseIntStr": ("FUN_004605f0", []),
+    # --- Batch 18 ---
+    "gpCoronaTexture": ("D_00487758", []),
+    "CPad_UpdatePads": ("FUN_00284390", []),
+    "CEmpireMgr_Alloc": ("FUN_0046ffb8", []),
+    "CWorldLevel_Alloc": ("FUN_00471458", []),
+    "CSimpleAllocator_GetFreeSpace": ("FUN_002bc1a8", []),
+    "CSimpleAllocator_SetNodeLock": ("FUN_002bcf88", []),
+    "CPed_GetLocalDirectionOffset": ("FUN_001fbbf0", []),
+    "gNetworkSession": ("D_006EDF34", []),
+    "gParticleData": ("D_0070F318", []),
+    "gWorldLists": ("D_0048646C", []),
+    "gAnimGroups": ("D_004860E0", []),
+    "CWeather_InterpolationValue": ("D_004CD2F0", []),
+    "CWeather_SunGlare": ("D_004CD434", []),
+    "CStats_FavoriteRadioStationList": ("D_00741B70", []),
+    "CPad_bInvertLook4Pad": ("D_00487A5C", []),
+    "gWeaponModels": ("D_00486560", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
