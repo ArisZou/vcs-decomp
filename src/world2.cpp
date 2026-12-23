@@ -397,7 +397,7 @@ extern "C" {
     f32 GameCos(f32) __asm__("FUN_0044a0e0");
     f32 GameSin(f32) __asm__("FUN_0044a2d0");
     f32 CVectorAtan2(f32, f32) __asm__("FUN_0044a648");
-    f32 FUN_0044a8e8(f32, f32);
+    f32 fmodf(f32, f32) __asm__("FUN_0044a8e8");
     f32 PowF(f32, f32) __asm__("FUN_0044aa28");
     void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
     void MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
@@ -1899,7 +1899,7 @@ void CBoat::PreRender() {
 
     if (modelIndex == 0x116) { // MI_SKIMMER
         m_fMovingRotation += m_fMovingSpeed * ms_fTimeStep;
-        m_fMovingRotation = FUN_0044a8e8(m_fMovingRotation, 6.2831855f);
+        m_fMovingRotation = fmodf(m_fMovingRotation, 6.2831855f);
 
         f32 alphaScale = (m_fMovingSpeed + m_fMovingSpeed) * 2.546479f;
         if (alphaScale > 1.0f) {

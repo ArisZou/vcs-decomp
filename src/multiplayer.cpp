@@ -460,7 +460,7 @@ s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 s32 FindPlayerPed(void) __asm__("FUN_0024a430");
 void CRunningScript_CollectParameters(void*, s32, s32, void*) __asm__("FUN_00254b90");
 s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
-void* FUN_00288440(void*);
+void* CColModel_Construct(void*) __asm__("FUN_00288440");
 s16 FUN_002875d0(CPad* pad);
 s16 FUN_00287608(CPad* pad);
 s16 FUN_00287640(CPad* pad);
@@ -738,7 +738,7 @@ void FUN_00203a98(CPed*, s32);
 CPed* FUN_00218a48(CPed*);
 void CPed_ClearDuck(CPed*, s32) __asm__("FUN_0030a468");
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad*, const CVectorPad*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
-s32 FUN_003ea160(CVehicle*);
+s32 CVehicle_IsLawEnforcementVehicle(CVehicle*) __asm__("FUN_003ea160");
 s32 CPed_IsGangMember(CPed*) __asm__("FUN_0020c320");
 void CPed_SetMyVehicle(CPed*, CVehicle*) __asm__("FUN_002195d8");
 s32 CPed_GetWeaponSlot(CPed*, s32) __asm__("FUN_00200148");
@@ -3188,7 +3188,7 @@ void CCopPed_CopAI(CPed* ped) {
         }
 
         if (ped->m_pMyVehicle != NULL && IsPedInVehicle(ped) == 0) {
-            if (FUN_003ea160(ped->m_pMyVehicle) == 0) {
+            if (CVehicle_IsLawEnforcementVehicle(ped->m_pMyVehicle) == 0) {
                 CPed_ClearObjective(ped);
                 CPed_SetMyVehicle(ped, NULL);
                 u32 rnd = GetRandomNumber();
@@ -4512,7 +4512,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328D88);
 s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) __asm__("FUN_00328e68");
 s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) {
     GetAnimHierarchyFromSkinClump(clump);
-    CColModel* colModel = static_cast<CColModel*>(FUN_00288440(AllocMemory(sizeof(CColModel))));
+    CColModel* colModel = static_cast<CColModel*>(CColModel_Construct(AllocMemory(sizeof(CColModel))));
     CColSphere* spheres = static_cast<CColSphere*>(OperatorNewArray(10 * sizeof(CColSphere)));
     CColNodeInfo* nodeInfo = D_00488670;
 

@@ -455,7 +455,7 @@ void EmpireHudList_Clear(CEmpireHudList* self) {
         EmpireHudSubEntry* begin = entry->m_pSubBegin;
         EmpireHudSubEntry* end = entry->m_pSubEnd;
         for (EmpireHudSubEntry* sub = begin; sub != end; sub++) {
-            if (sub->m_pStr04 != static_cast<void*>(D_004CD030)) {
+            if (sub->m_pStr04 != static_cast<void*>(gEmptyString)) {
                 HeapFree(GetMainHeap(), sub->m_pStr04);
             }
         }
@@ -673,7 +673,7 @@ s32 EmpireHudList_AddSubEntrySprite(
 
     EmpireHudSubEntry sub;
     sub.m_nUnk00 = 0;
-    sub.m_pStr04 = static_cast<void*>(D_004CD030);
+    sub.m_pStr04 = static_cast<void*>(gEmptyString);
     sub.m_nId = 0;
     sub.m_nUnk0C = 0;
     sub.m_nUnk10 = 0;
@@ -699,7 +699,7 @@ s32 EmpireHudList_AddSubEntrySprite(
     entry->PushBackSub(sub);
 
     s32 id = sub.m_nId;
-    if (sub.m_pStr04 != static_cast<void*>(D_004CD030)) {
+    if (sub.m_pStr04 != static_cast<void*>(gEmptyString)) {
         HeapFree(GetMainHeap(), sub.m_pStr04);
     }
     return id;
@@ -728,7 +728,7 @@ s32 EmpireHudList_AddSubEntryText(
 
     EmpireHudSubEntry sub;
     sub.m_nUnk00 = 0;
-    sub.m_pStr04 = static_cast<void*>(D_004CD030);
+    sub.m_pStr04 = static_cast<void*>(gEmptyString);
     sub.m_nId = 0;
     sub.m_nUnk0C = 0;
     sub.m_nUnk10 = 0;
@@ -758,7 +758,7 @@ s32 EmpireHudList_AddSubEntryText(
     entry->PushBackSub(sub);
 
     s32 id = sub.m_nId;
-    if (sub.m_pStr04 != static_cast<void*>(D_004CD030)) {
+    if (sub.m_pStr04 != static_cast<void*>(gEmptyString)) {
         HeapFree(GetMainHeap(), sub.m_pStr04);
     }
     return id;
@@ -775,7 +775,7 @@ void EmpireHudList_ClearSubEntries(CEmpireHudList* self, u32 index) {
     EmpireHudSubEntry* end = entry->m_pSubEnd;
     if (sub != end) {
         do {
-            if (sub->m_pStr04 != static_cast<void*>(D_004CD030)) {
+            if (sub->m_pStr04 != static_cast<void*>(gEmptyString)) {
                 HeapFree(GetMainHeap(), sub->m_pStr04);
             }
             sub++;
@@ -884,7 +884,7 @@ void EmpireHudList_RemoveSubEntry(CEmpireHudList* self, s32 id) {
         }
     }
     entry->m_pSubEnd--;
-    if (entry->m_pSubEnd->m_pStr04 != static_cast<void*>(D_004CD030)) {
+    if (entry->m_pSubEnd->m_pStr04 != static_cast<void*>(gEmptyString)) {
         HeapFree(GetMainHeap(), entry->m_pSubEnd->m_pStr04);
     }
 }
@@ -961,7 +961,7 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         s32 txdSlot = CTxdStore_FindTxdSlot(D_00499148);
         CEmpireHudString str;
         str.m_nUnk00 = 0;
-        str.m_pData = static_cast<void*>(D_004CD030);
+        str.m_pData = static_cast<void*>(gEmptyString);
         FUN_00470d40(&str, D_00499160);
         s32 file = CFileMgr_OpenFile(static_cast<char*>(str.m_pData));
         s32 size = FileGetSize(file);
@@ -970,7 +970,7 @@ void EmpireHudList_LoadTxd(CEmpireHudList* self) {
         FileRead(file, buf, size);
         FileClose(file);
         FUN_003a5f60(buf, txdSlot);
-        if (str.m_pData != static_cast<void*>(D_004CD030)) {
+        if (str.m_pData != static_cast<void*>(gEmptyString)) {
             HeapFree(GetMainHeap(), str.m_pData);
         }
     } else {

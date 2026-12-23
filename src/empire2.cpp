@@ -355,7 +355,7 @@ extern "C" {
     void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
 
     CPed* FUN_0024a430(void);
-    void FUN_0024a940(void*, s32);
+    void CPlayerInfo_MakePlayerSafe(void*, s32) __asm__("FUN_0024a940");
     void FUN_0037c800(void*);
     void FUN_0037c7b8(void*);
     CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(void*, s32) __asm__("FUN_001787e8");

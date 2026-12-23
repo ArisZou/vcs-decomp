@@ -55,7 +55,7 @@ extern "C" {
     extern u8 D_0051F710[];
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern u8 gFireManager[] __asm__("D_0051D7D0");
-    extern u8 D_0051C660[];
+    extern u8 gVolatileHeap[] __asm__("D_0051C660");
     extern u8 D_00716600[];
 
     extern const char D_004BCF40[];
@@ -948,7 +948,7 @@ void CGame::Process(void) {
         CMenuManager_m_bWantToLoad = 0;
     }
     CPad_UpdatePads();
-    AudioManagerState* audio = reinterpret_cast<AudioManagerState*>(D_0051C660);
+    AudioManagerState* audio = reinterpret_cast<AudioManagerState*>(gVolatileHeap);
     if (audio->state == 1 && audio->subState == 0) {
         FUN_002aac20(audio, 0);
     }
@@ -1068,7 +1068,7 @@ void FUN_003ba8d8(void) {
         CMenuManager_m_bWantToLoad = 0;
     }
     CPad_UpdatePads();
-    u8* audio = D_0051C660;
+    u8* audio = gVolatileHeap;
     if (*(u32*)(audio + 0x12C) == 1 && *(u32*)(audio + 0x130) == 0) {
         FUN_002aac20(audio, 0);
     }

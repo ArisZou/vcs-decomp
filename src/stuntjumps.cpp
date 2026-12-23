@@ -176,7 +176,7 @@ extern "C" {
     extern const char D_004B03E8[];
     extern const char D_004B03F0[];
     extern const char D_004B0418[];
-    extern u8 D_004CD030[];
+    extern u8 gEmptyString[] __asm__("D_004CD030");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 m_CodePause __asm__("D_004CD11C");
     extern u8 PlayerInFocus __asm__("D_004CD128");
@@ -222,7 +222,7 @@ extern "C" {
     extern u8 D_00511440[];
     extern s32 D_00511460;
     extern u8 D_00511940[];
-    extern s32* D_0051C660[];
+    extern s32* gVolatileHeap[] __asm__("D_0051C660");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_00520F90[];
     extern u8 D_006EDCA0[];
@@ -1864,7 +1864,7 @@ void InitialiseWaterLevel(void) {
     cb->callback = FUN_00271af0;
     WaterEventAddRef(cb);
 
-    u8* managerBytes = reinterpret_cast<u8*>(D_0051C660);
+    u8* managerBytes = reinterpret_cast<u8*>(gVolatileHeap);
     WaterEventVector* listeners = reinterpret_cast<WaterEventVector*>(managerBytes + 0x138);
     if (listeners->end != listeners->capacity) {
         if (listeners->end != NULL) {
@@ -3314,20 +3314,20 @@ void* OpenBufferedFile(const void* path, const char* mode) __asm__("FUN_00272510
 void* OpenBufferedFile(const void* path, const char* mode) {
     OpenFilePathStr resolved;
     resolved.length = 0;
-    resolved.data = D_004CD030;
+    resolved.data = gEmptyString;
 
     OpenFilePathStr formatted;
     u32 pathLen = StrLen(path);
     FUN_00474188(&formatted, reinterpret_cast<const char*>(reinterpret_cast<u32*>(&D_00510440)[1]), D_00510440[0], path, pathLen);
     FUN_0046fe48(&resolved, formatted.data, formatted.length);
-    if (formatted.data != D_004CD030) {
+    if (formatted.data != gEmptyString) {
         void* alloc = GetMainHeap();
         HeapFree(alloc, formatted.data);
     }
 
     void* handle = CFileMgr_OpenFile(reinterpret_cast<const char*>(resolved.data));
     if (handle == 0) {
-        if (resolved.data != D_004CD030) {
+        if (resolved.data != gEmptyString) {
             void* alloc = GetMainHeap();
             HeapFree(alloc, resolved.data);
         }
@@ -3340,7 +3340,7 @@ void* OpenBufferedFile(const void* path, const char* mode) {
     file[1] = 0;
     file[4] = 0;
 
-    if (resolved.data != D_004CD030) {
+    if (resolved.data != gEmptyString) {
         void* alloc = GetMainHeap();
         HeapFree(alloc, resolved.data);
     }
@@ -3610,7 +3610,7 @@ void ResetPathPrefixBuffer(s32 enable, s32 flags) __asm__("FUN_00272b08");
 void ResetPathPrefixBuffer(s32 enable, s32 flags) {
     if (flags == 0xffff && enable != 0) {
         PathPrefixBuffer* buffer = reinterpret_cast<PathPrefixBuffer*>(D_00510440);
-        buffer->dataAddr = reinterpret_cast<u32>(D_004CD030);
+        buffer->dataAddr = reinterpret_cast<u32>(gEmptyString);
         buffer->length = 0;
     }
 }
@@ -3618,7 +3618,7 @@ void ResetPathPrefixBuffer(s32 enable, s32 flags) {
 void FUN_00272b08(s32 a0, s32 a1) {
     if (a1 == 0xffff && a0 != 0) {
         u32* p = (u32*)D_00510440;
-        p[1] = (u32)D_004CD030;
+        p[1] = (u32)gEmptyString;
         p[0] = 0;
     }
 }

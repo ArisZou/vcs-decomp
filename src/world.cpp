@@ -114,7 +114,7 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 
     s32 FUN_001ffa80(CEntity*);
-    s32 FUN_003e69f0(CEntity*);
+    s32 CVehicle_CanBeDeleted(CEntity*) __asm__("FUN_003e69f0");
     void FUN_003e8f50(CEntity*);
     void CVehicle_SetDriver(CEntity*, s32) __asm__("FUN_003f3918");
     void CPed_SetMyVehicle(CEntity*, s32) __asm__("FUN_002195d8");
@@ -151,7 +151,7 @@ extern "C" {
 
     void FUN_00356288(f32, f32, f32, CEntity*);
     s32 FUN_0025e6a0(s16);
-    void FUN_00288440(void*);
+    void CColModel_Construct(void*) __asm__("FUN_00288440");
 
     void CWorld_StopAllLawEnforcersInTheirTracks(void) __asm__("FUN_00199a20");
     s32 CWorld_IsSpecialMissionCharacter(CEntity* entity) __asm__("FUN_00199b68");
@@ -947,7 +947,7 @@ s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colL
     CPtrNodeDoubleLink* node = list->m_pNode;
     CColModel tyreColModel;
     CColSphere tyreSpheres[6];
-    FUN_00288440(&tyreColModel);
+    CColModel_Construct(&tyreColModel);
     bool bPedCheck = false;
     bool bDeadCheck = false;
     bool bExtraCheck = false;
@@ -2788,7 +2788,7 @@ void FUN_00197ef0(void) {
 CEntity* CWorld_TestSphereAgainstSectorList(f32 radius, CPtrListDoubleLink* list, const CVectorPad* pos,
                                             CEntity* ignore, s32 ignoreSomeObjects, s32 ignoreStreetLights) {
     if (D_004E4900 == 0) {
-        FUN_00288440(&D_004E48A0);
+        CColModel_Construct(&D_004E48A0);
         D_004E4900 = 1;
         FUN_00460530(FUN_00197ef0);
     }
@@ -2920,7 +2920,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
             f32 dy = vehicle->m_matrix.pos.y - pos->y;
             if (dx * dx + dy * dy < radius * radius &&
                 (!vehicle->m_bIsLocked || vehicle->m_nModelIndex == 0xCF) &&
-                FUN_003e69f0(vehicle) != 0) {
+                CVehicle_CanBeDeleted(vehicle) != 0) {
                 CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
                 if (driver != NULL) {
                     FUN_003e8f50(vehicle);
@@ -2968,7 +2968,7 @@ void CWorld_ClearCarsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
             y1 <= vehicle->m_matrix.pos.y && vehicle->m_matrix.pos.y <= y2 &&
             z1 <= vehicle->m_matrix.pos.z && vehicle->m_matrix.pos.z <= z2 &&
             !vehicle->m_bIsLocked &&
-            FUN_003e69f0(vehicle) != 0) {
+            CVehicle_CanBeDeleted(vehicle) != 0) {
             CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
             if (driver != NULL) {
                 FUN_002b33a0(driver);
@@ -3314,7 +3314,7 @@ void CWorld_ClearPlayerData(s32 clearColModel, u32 playerMask) {
         s32 i = 0;
         do {
             i--;
-            FUN_00288440(player + 0x10);
+            CColModel_Construct(player + 0x10);
             player += 0x190;
         } while (i != -1);
         D_004E4AA0 = NULL;
@@ -3329,7 +3329,7 @@ void FUN_00199bc8(s32 a0, u32 a1) {
         s32 i = 0;
         do {
             i--;
-            FUN_00288440(player + 0x10);
+            CColModel_Construct(player + 0x10);
             player += 0x190;
         } while (i != -1);
         D_004E4AA0 = NULL;

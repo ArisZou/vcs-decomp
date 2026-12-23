@@ -69,7 +69,7 @@ extern u8 ms_nGameClockMinutes __asm__("D_004CD149");
 extern u16 ms_nGameClockSeconds __asm__("D_004CD2C4");
 
 extern CMatrix TheCamera __asm__("D_006F44D0");
-extern f32 D_006F4CB8;
+extern f32 TheCamera_Orientation __asm__("D_006F4CB8");
 extern f32 TheCamera_m_matrix_up_x __asm__("D_006F44E0");
 extern f32 TheCamera_m_matrix_up_y __asm__("D_006F44E4");
 extern f32 TheCamera_m_matrix_up_z __asm__("D_006F44E8");
@@ -79,7 +79,7 @@ extern f32 D_006F44F8;
 extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
 extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
 extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
-extern f32 D_006F450C;
+extern f32 TheCamera_m_matrix_pos_w __asm__("D_006F450C");
 extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 D_006F4678[];
 
@@ -124,7 +124,7 @@ void FUN_0018ccd8(void) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0018cd88(void) {
-    f32 s = GameSin(D_006F4CB8 - 0.85f);
+    f32 s = GameSin(TheCamera_Orientation - 0.85f);
     D_004CD2B0 += s * (Wind * 0.001f);
     D_004CD2B4 = FloatToInt((f32)D_004CD2B4 + (ms_fTimeStep * Wind * 0.5f + 0.3f) * 60.0f);
 }
@@ -230,7 +230,7 @@ void FUN_0018ce80(void) {
             worldpos.x = TheCamera_m_matrix_pos_x + D_00486180[i] * 800.0f;
             worldpos.y = TheCamera_m_matrix_pos_y + D_004861B0[i] * 800.0f;
             worldpos.z = D_004861E0[i] * 60.0f + 40.0f;
-            worldpos.pad = D_006F450C;
+            worldpos.pad = TheCamera_m_matrix_pos_w;
             if (CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0)) {
                 FUN_003a18f0(screenpos.x, screenpos.y, screenpos.z, szx * 320.0f, szy * 40.0f, 1.0f / screenpos.z, D_004CD2B8, (s32)((f32)lcr * lowcloudintensity) & 0xFF, (s32)((f32)lcg * lowcloudintensity) & 0xFF, b, 255, 255);
             }
@@ -258,7 +258,7 @@ void FUN_0018ce80(void) {
             worldpos.x = TheCamera_m_matrix_pos_x + rot_cos * px + rot_sin * py;
             worldpos.y = TheCamera_m_matrix_pos_y + (rot_sin * px - rot_cos * py);
             worldpos.z = D_00486340[i] * 40.0f + 40.0f;
-            worldpos.pad = D_006F450C;
+            worldpos.pad = TheCamera_m_matrix_pos_w;
             if (!CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0)) {
                 D_004E4850[i] = 0;
             } else {
@@ -306,7 +306,7 @@ void FUN_0018ce80(void) {
             worldpos.x = TheCamera_m_matrix_pos_x + rot_cos * px + rot_sin * py;
             worldpos.y = TheCamera_m_matrix_pos_y + (rot_sin * px - rot_cos * py);
             worldpos.z = D_00486340[i] * 40.0f + 40.0f;
-            worldpos.pad = D_006F450C;
+            worldpos.pad = TheCamera_m_matrix_pos_w;
             if (D_004E4850[i] && CSprite_CalcScreenCoors(&worldpos, &screenpos, &szx, &szy, 0) && hilight > 0.0f) {
                 f32 ang = CVectorAtan2(dy, dx);
                 if (ang < 0.0f) {

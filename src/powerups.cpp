@@ -359,7 +359,7 @@ extern "C" {
     extern void* ms_pPedPool __asm__("D_00487A94");
     extern UnkPowerUpB2D0* D_00520EE0;
     extern u8 D_004B5400[];
-    extern u8 D_004CD030[];
+    extern u8 gEmptyString[] __asm__("D_004CD030");
     extern u8 D_0047FA50;
     extern u32 D_00490B60;
     extern u32 D_00490AA0;
@@ -1664,7 +1664,7 @@ extern "C" UnkPowerUpB2D0* InitPowerUpOverlay(UnkPowerUpB2D0* entry, const void*
     entry->m_nUnk1C = 0;
     entry->m_nUnk20 = 0;
     entry->m_nStrLen = 0;
-    entry->m_pStr = D_004CD030;
+    entry->m_pStr = gEmptyString;
     s32 len = 0;
     if (str != NULL) {
         len = StrLen(str);
@@ -1901,7 +1901,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
         s32 len = StrLen(textBuf);
         FUN_0046f8c0(&outStr, textBuf, len);
         FUN_00221c50(D_0048FB70, &outStr);
-        if (outStr.m_pEnd == (char*)D_004CD030) {
+        if (outStr.m_pEnd == (char*)gEmptyString) {
             return;
         }
         void* obj = GetMainHeap();

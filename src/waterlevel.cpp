@@ -77,7 +77,7 @@ extern "C" {
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32 m_FrameCounter __asm__("D_004CD124");
     extern f32 Wind __asm__("D_004CD2A4");
-    extern f32 D_006F4CB8;
+    extern f32 TheCamera_Orientation __asm__("D_006F4CB8");
     extern s32 D_004CD5B4;
     extern u8* D_00486838;
     extern f32 D_00488C70[];

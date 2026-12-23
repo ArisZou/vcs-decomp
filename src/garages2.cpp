@@ -153,10 +153,10 @@ extern "C" {
     void FUN_001ecd98(s32);
     void* FUN_001eec40(s32);
     void FUN_001eedf0(void*, s32);
-    s32 FUN_001ef4c0(void*, void*, s32);
+    s32 CPed_OurPedCanSeeThisOne(void*, void*, s32) __asm__("FUN_001ef4c0");
     void SetMoveState(void*, s32) __asm__("FUN_001ef918");
     void FUN_001ef928(void*, s32);
-    void FUN_001eff60(void*);
+    void CPed_RestartNonPartialAnims(void*) __asm__("FUN_001eff60");
     void CPed_SetLookFlag(void*, void*, s32, s32, s32) __asm__("FUN_001f0d68");
     void CPed_ClearLookFlag(void*) __asm__("FUN_001f0e48");
     void CPed_ClearAimFlag(void*) __asm__("FUN_001f13d0");
@@ -200,7 +200,7 @@ extern "C" {
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
     void CAnimManager_BlendAnimation(f32, s32, s32, s32, s32) __asm__("FUN_00225148");
     u8* CPlayerPed_GetPlayerInfoForThisPlayerPed(void*) __asm__("FUN_00237fb0");
-    void FUN_0024a0d8(void*, void*);
+    void CPlayerInfo_GetPos(void*, void*) __asm__("FUN_0024a0d8");
     void FindPlayerCoors(void*) __asm__("FUN_0024a150");
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FUN_0024aca0(void);
@@ -322,7 +322,7 @@ extern "C" {
     void CVehicle_RemovePassenger(void*, void*) __asm__("FUN_003e8ab8");
     void FUN_003e8f50(void*);
     s32 IsVehicleDriver(void*, void*) __asm__("FUN_003e9520");
-    s32 FUN_003ea160(void*);
+    s32 CVehicle_IsLawEnforcementVehicle(void*) __asm__("FUN_003ea160");
     void CVehicle_SetDriver(void*, void*) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void Font_Reset(void) __asm__("FUN_003f3c30");
@@ -3355,7 +3355,7 @@ s32 SetCurrentCharWeapon(u8* script) {
             RpAnimBlendClumpGetAssociation(reinterpret_cast<s32>(ped->m_pRwObject), 6);
             if (ped->m_animGroup != 0) {
                 CPed_SetVehicleAnim(ped, 0);
-                FUN_001eff60(ped);
+                CPed_RestartNonPartialAnims(ped);
                 FUN_00178750(reinterpret_cast<s32>(ped->m_pRwObject));
                 ped->m_animGroup = 0;
                 CPed_AddAnimation(ped, reinterpret_cast<s32>(ped->m_pRwObject), 0, 6);
@@ -4365,7 +4365,7 @@ s32 ScriptCommand_SetCharCoordinates(u8* script) {
     }
 
     CPed_SetVehicleAnim(pedRaw, 0);
-    FUN_001eff60(pedRaw);
+    CPed_RestartNonPartialAnims(pedRaw);
     SetMoveState(pedRaw, 0);
 
     if (gAnimManager == 0) {
@@ -4390,7 +4390,7 @@ s32 ScriptCmd_ComparePeds(u8* script) {
     CollectParameters(script, 2);
     u8* ped1 = GetPed(PARAM_I(0));
     u8* ped2 = GetPed(PARAM_I(1));
-    UpdateCompareFlag(script, FUN_001ef4c0(ped1, ped2, 1) != 0);
+    UpdateCompareFlag(script, CPed_OurPedCanSeeThisOne(ped1, ped2, 1) != 0);
     return 0;
 }
 #else
@@ -4488,7 +4488,7 @@ s32 ScriptCmd_CreateRandomChar(u8* script) {
     CollectParameters(script, 3);
     CRunningScriptCompareView* runningScript = reinterpret_cast<CRunningScriptCompareView*>(script);
     f32 playerPos[4];
-    FUN_0024a0d8(playerPos, gPlayers + static_cast<u32>(PlayerInFocus) * 100);
+    CPlayerInfo_GetPos(playerPos, gPlayers + static_cast<u32>(PlayerInFocus) * 100);
     CZoneInfoScriptView zoneData;
     CTheZones_GetZoneInfoForTimeOfDay(TheZones, playerPos, &zoneData);
     s32 pedType = PEDTYPE_COP;
@@ -5193,7 +5193,7 @@ s32 ProcessCommand_HasCharKilledModelInList(u8* script) {
     for (u32 i = 0; i < ped->m_nNumNearPeds; i++) {
         CPed* target = ped->m_apNearPeds[i];
         if (target->m_fHealth <= 0.0f && target->m_nPedType == model) {
-            if (FUN_001ef4c0(ped, target, 0) != 0) {
+            if (CPed_OurPedCanSeeThisOne(ped, target, 0) != 0) {
                 result = true;
             }
         }
@@ -5271,7 +5271,7 @@ s32 FUN_004191b8(u8* script) {
     u8* ped = GetPed(PARAM_I(0));
     if (IsPedPlayer(ped) == 0) {
         CPed_SetVehicleAnim(ped, 0);
-        FUN_001eff60(ped);
+        CPed_RestartNonPartialAnims(ped);
         FUN_00178750(*(s32*)(ped + 0x50));
         *(s32*)(ped + 0x308) = 0;
         CPed_AddAnimation(ped, *(s32*)(ped + 0x50), 0, 6);
@@ -5303,7 +5303,7 @@ s32 FUN_00419258(u8* script) {
     u8* ped = GetPed(PARAM_I(0));
     if (IsPedPlayer(ped) == 0) {
         CPed_SetVehicleAnim(ped, 0);
-        FUN_001eff60(ped);
+        CPed_RestartNonPartialAnims(ped);
         FUN_00178750(*(s32*)(ped + 0x50));
         *(s32*)(ped + 0x308) = 0;
         CPed_AddAnimation(ped, *(s32*)(ped + 0x50), 0, 6);
@@ -5964,7 +5964,7 @@ s32 CmdIsCharInAnyCarNotModelDB(u8* script) {
     bool inCar = false;
     if (IsPedInVehicle(ped) != 0) {
         CEntity* vehicle = *(CEntity**)(ped + 0x480);
-        if (vehicle != NULL && FUN_003ea160(vehicle) != 0) {
+        if (vehicle != NULL && CVehicle_IsLawEnforcementVehicle(vehicle) != 0) {
             inCar = (vehicle->m_nModelIndex != 0xDB);
         }
     }
@@ -6026,7 +6026,7 @@ s32 ProcessClearCharTasksImmediately(u8* script) {
     CPed* ped = (CPed*)GetPed(PARAM_I(0));
     if (ped != NULL && ped->m_nPedState != CPed::PED_DRIVING && ped->m_nPedState != 0x16) {
         CPed_SetVehicleAnim(ped, 0);
-        FUN_001eff60(ped);
+        CPed_RestartNonPartialAnims(ped);
         if (ped->m_nPedState == 0x3D || ped->m_nPedState == 0x3B) {
             QuitEnteringCar(ped);
         }

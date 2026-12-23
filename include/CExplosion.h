@@ -49,6 +49,6 @@ struct CExplosion {
     static void Update() __asm__("FUN_002e23a0");
 }; // size 0x50
 
-extern CExplosion D_0051E510[48];
+extern CExplosion gaExplosion[48] __asm__("D_0051E510");
 
 #endif /* CEXPLOSION_H */

@@ -141,7 +141,7 @@ extern "C" {
     void CPhysical_ApplyMoveForce(f32 x, f32 y, f32 z, void* phys) __asm__("FUN_00347d20");
     void CPed_SetFall(void* ped, s32 time, u32 anim, s32 a) __asm__("FUN_002022f0");
     void CPed_SetTaskTargetEntity(void* ped1, void* ped2) __asm__("FUN_00218478");
-    s32 FUN_003ea160(void* veh);
+    s32 CVehicle_IsLawEnforcementVehicle(void* veh) __asm__("FUN_003ea160");
     s32 FUN_003aafb0(f32 dist, void* pos);
     void CPed_SetWantedLevelNoDrop(void* ped, s32 a) __asm__("FUN_002379e0");
     void SetPedObjective(void* ped, s32 a, void* tgt) __asm__("FUN_003bb670");
@@ -1154,7 +1154,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
     CVehicle* hitVeh = static_cast<CVehicle*>(CWorld_TestSphereAgainstWorld(info->m_fRadius, &qPos, 0, 0, 1, 0, 0, 0, 0));
     if (hitVeh != NULL && hitVeh->m_vehType == 0) {
         weap->m_eWeaponState = 4;
-        if (shooter == FindPlayerPed() && FUN_003ea160(hitVeh) != 0) {
+        if (shooter == FindPlayerPed() && CVehicle_IsLawEnforcementVehicle(hitVeh) != 0) {
             CVectorPad pPos = shooter->m_matrix.pos;
             if (FUN_003aafb0(40.0f, &pPos) >= 1) {
                 CPed_SetWantedLevelNoDrop(FindPlayerPed(), 1);

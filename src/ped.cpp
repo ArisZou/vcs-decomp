@@ -103,7 +103,7 @@ extern "C" {
     void FUN_001eedf0(u8* ped, s32 animGroup);
     s32 FUN_001f0c48(u8* ped);
     void CPed_SetLookFlag(u8* ped, void* target, u64 run, s32 force, s32 forceDead) __asm__("FUN_001f0d68");
-    s32 FUN_001ef4c0(u8* ped, u8* target, s32 checkBuildingsOnly);
+    s32 CPed_OurPedCanSeeThisOne(u8* ped, u8* target, s32 checkBuildingsOnly) __asm__("FUN_001ef4c0");
     void SetMoveState(u8* ped, s32 state) __asm__("FUN_001ef918");
     void* FUN_001d0180(void);
     void CWorld_Remove(void* ent, s32 unk) __asm__("FUN_0018fa50");
@@ -1292,7 +1292,7 @@ u32 CPed::ScanForThreats() {
                     continue;
                 }
             }
-            if (FUN_001ef4c0(reinterpret_cast<u8*>(this), reinterpret_cast<u8*>(other),
+            if (CPed_OurPedCanSeeThisOne(reinterpret_cast<u8*>(this), reinterpret_cast<u8*>(other),
                              (s32)((m_nPedFlags >> 0x27) & 1)) != 0) {
                 if (isAttacker && other != NULL) {
                     bestPed = other;
@@ -1371,7 +1371,7 @@ u32 CPed::ScanForThreats() {
                 u32 occupantFlag = CPedType_ms_apPedType[occupant->m_nPedType][0];
                 if (((flags & occupantFlag) != 0 && occupant->m_fHealth > 0.0f) ||
                     isAttacker) {
-                    if (FUN_001ef4c0(reinterpret_cast<u8*>(this),
+                    if (CPed_OurPedCanSeeThisOne(reinterpret_cast<u8*>(this),
                                      reinterpret_cast<u8*>(occupant), 1) != 0) {
                         if (isAttacker) {
                             FUN_002186e8(this, occupant);

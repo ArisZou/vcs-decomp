@@ -169,7 +169,7 @@ extern "C" {
     void FUN_001ee918(s32, s32);
     void FUN_001eec70(s32);
     void FUN_001eeca0(s32, s16);
-    s32 FUN_001ef4c0(s32, s32, s32);
+    s32 CPed_OurPedCanSeeThisOne(s32, s32, s32) __asm__("FUN_001ef4c0");
     s32 FUN_001ef590(s32, s32, s32);
     void SetMoveState(s32, ...) __asm__("FUN_001ef918");
     void FUN_001f0b28(s32);
@@ -217,12 +217,12 @@ extern "C" {
     s32 FUN_0023a5a8(s32, void*, s32, s32);
     void FUN_0023adc0(s32);
     s32 FUN_00248d28(s32);
-    void FUN_0024a0d8(void*, s32);
+    void CPlayerInfo_GetPos(void*, s32) __asm__("FUN_0024a0d8");
     s32 FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 FindPlayerPed(void) __asm__("FUN_0024a430");
     void* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
     void FUN_0024a880(s32);
-    void FUN_0024a940(s32, s32);
+    void CPlayerInfo_MakePlayerSafe(s32, s32) __asm__("FUN_0024a940");
     void FUN_0024d658(s32, s32, void*, void*);
     void FUN_0024d728(void);
     void FUN_0024e168(s32, void*);
@@ -294,7 +294,7 @@ extern "C" {
     s32 FUN_003e9878(s32);
     s32 FUN_003e98c8(s32);
     s32 FUN_003e99d0(s32);
-    s32 FUN_003ea160(s32);
+    s32 CVehicle_IsLawEnforcementVehicle(s32) __asm__("FUN_003ea160");
     s32 FUN_003ea5d0(s32);
     s32 CAutomobile_GetNumPassengers(s32) __asm__("FUN_003f39f0");
     s32 GetPedAttractorManager(void) __asm__("FUN_003fe718");
@@ -1129,7 +1129,7 @@ s32 ProcessScriptSetPedObjFlag(u8* script) {
             CamFlagsView* cam = (CamFlagsView*)GetPad(0);
             cam->flags |= 0x20;
         } else {
-            FUN_0024a940(obj, 1);
+            CPlayerInfo_MakePlayerSafe(obj, 1);
         }
         if (CanResetPlayerPedCamera()) {
             FUN_00201dc0(FindPlayerPed());
@@ -1139,7 +1139,7 @@ s32 ProcessScriptSetPedObjFlag(u8* script) {
             CamFlagsView* cam = (CamFlagsView*)GetPad(0);
             cam->flags &= 0xFFDF;
         } else {
-            FUN_0024a940(obj, 0);
+            CPlayerInfo_MakePlayerSafe(obj, 0);
         }
         if (CanResetPlayerPedCamera() && ((PlayerPedStateView*)FindPlayerPed())->pedState != 0x16) {
             FUN_00201dc0(FindPlayerPed());
@@ -1510,7 +1510,7 @@ s32 ScriptCmd_SetPedFlagAndState(u8* script) {
     s32 obj = FUN_00237fb0(ped);
     W2CamFlags96* cam = (W2CamFlags96*)GetPad(ScriptParams[0]);
     cam->m_nFlags96 |= 0x80;
-    FUN_0024a940(obj, 1);
+    CPlayerInfo_MakePlayerSafe(obj, 1);
     if (gGameState == 0) {
         CGameState_Alloc();
     }
@@ -2003,7 +2003,7 @@ s32 ScriptCmd_IsPedInNamedArea(u8* script) {
     s32 strPtr = (strOffset == 0) ? 0 : (CTheScripts_ScriptSpace + strOffset);
     targetHash = 0;
     StrCpy(&targetHash, strPtr);
-    FUN_0024a0d8(&pedPos, pedEntity);
+    CPlayerInfo_GetPos(&pedPos, pedEntity);
     queryPos = pedPos;
     s64* areaHash = (s64*)FUN_00367bb0(TheZones, &queryPos);
     UpdateCompareFlag(script, *areaHash == targetHash);
@@ -3049,7 +3049,7 @@ AutoAimTargetEntity* FindBestAutoAimTarget(f32 maxAngle, f32 maxDist, AutoAimTar
             AutoAimTargetEntity* entity = node->m_info.m_pEntity;
             if (node->m_info.m_fDist < maxDist &&
                 node->m_info.m_fAngle < maxAngle &&
-                FUN_001ef4c0((s32)ped, (s32)entity, 1) != 0) {
+                CPed_OurPedCanSeeThisOne((s32)ped, (s32)entity, 1) != 0) {
                 CVectorPad pos = entity->m_vecPos;
                 WeaponSlotEntry* weapon = &ped->m_aWeapons[ped->m_nCurrentWeapon];
                 if (FUN_0023a5a8((s32)ped, &pos, (s32)weapon, 1) != 0) {
@@ -4690,7 +4690,7 @@ void CCivilianPed::LookForDesiredCar() {
                 s8 createdBy = vehicle->GetCreatedBy();
                 if ((createdBy != 1 && createdBy != 3) ||
                     IsVehicleModelDesired(vehicle->m_nModelIndex) == 0 ||
-                    FUN_003ea160(reinterpret_cast<s32>(vehicle)) != 0) {
+                    CVehicle_IsLawEnforcementVehicle(reinterpret_cast<s32>(vehicle)) != 0) {
                     continue;
                 }
                 if (ped->m_bIgnoreOccupiedCars == 0) {

@@ -122,7 +122,7 @@ extern "C" {
     s64 IsPedInControl(void*) __asm__("FUN_001fd9e0");
     void CPed_SetDie(f32, void*, void*, s32, s32) __asm__("FUN_0020a3b8");
     s64 CAutomobile_CanPedOpenLocks(void*, void*) __asm__("FUN_003e9930");
-    void FUN_001eff60(void*);
+    void CPed_RestartNonPartialAnims(void*) __asm__("FUN_001eff60");
     s64 CPed_GetAnimAssociation(void*, u32, s32) __asm__("FUN_002159a8");
     void CPed_ResetPedState(void*) __asm__("FUN_00201ef0");
     void FUN_00305408(void*, void*, void*);

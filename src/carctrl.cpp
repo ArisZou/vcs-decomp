@@ -115,7 +115,7 @@ s32 FUN_003cba78(s32 mi);
 void FUN_0040ada0(CVehicle* veh, u8 roadblockType);
 s32 FUN_0047fc30(CPool* pool);
 s32 FUN_0043b4a0(u8* veh);
-s32 FUN_003e69f0(CVehicle* veh);
+s32 CVehicle_CanBeDeleted(CVehicle* veh) __asm__("FUN_003e69f0");
 s32 FUN_002612e8(CVehicle* veh);
 void CWorld_Remove(CEntity* ent, s32 b) __asm__("FUN_0018fa50");
 s32 CVisibilityPlugins_GetClumpAlpha(RwObject* rwObj) __asm__("FUN_0036ed68");
@@ -1340,7 +1340,7 @@ void CCarCtrl_RemoveCarsIfThePoolGetsFull(void) {
             if (veh != NULL &&
                 FUN_0043b4a0(reinterpret_cast<u8*>(veh)) == 0 &&
                 !veh->m_bIsLocked &&
-                FUN_003e69f0(veh) != 0 &&
+                CVehicle_CanBeDeleted(veh) != 0 &&
                 FUN_002612e8(veh) == 0) {
                 f32 dx = TheCamera.GetPosition().x - veh->m_matrix.pos.x;
                 f32 dy = TheCamera.GetPosition().y - veh->m_matrix.pos.y;
@@ -1369,7 +1369,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
     f32 px, py, pz;
     if (FUN_0043b4a0(reinterpret_cast<u8*>(veh)) == 0 &&
         !veh->m_bIsLocked &&
-        FUN_003e69f0(veh) != 0 &&
+        CVehicle_CanBeDeleted(veh) != 0 &&
         FUN_002612e8(veh) == 0) {
         if (veh->m_bFadeOut && CVisibilityPlugins_GetClumpAlpha(veh->m_pRwObject) == 0) {
             CWorld_Remove(veh, 1);
@@ -1431,7 +1431,7 @@ void CCarCtrl_PossiblyRemoveVehicle(CVehicle* veh) {
         if (sqrtf(vx * vx + vy * vy) > 22.0f &&
             FUN_0043b4a0(reinterpret_cast<u8*>(veh)) == 0 &&
             !veh->m_bIsLocked &&
-            FUN_003e69f0(veh) != 0 &&
+            CVehicle_CanBeDeleted(veh) != 0 &&
             FUN_00312ce0(reinterpret_cast<u8*>(veh), 1) == 0 &&
             FUN_003155b8(reinterpret_cast<u8*>(veh)) == 0) {
             CVectorPad pos = veh->m_matrix.pos;

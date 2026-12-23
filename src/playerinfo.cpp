@@ -112,7 +112,7 @@ CVehicleModelInfo* FUN_0047eee8(CVehicle*);
 
 void* FUN_0024a2d0(void);
 void* FUN_0024a430(void);
-CVectorPad FUN_0024a0d8(u8** p);
+CVectorPad CPlayerInfo_GetPos(u8** p) __asm__("FUN_0024a0d8");
 CVectorPad FUN_0024a150(void);
 CVectorPad* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
 void FUN_00248d48(CPlayerInfo* p, u8* veh);
@@ -1535,17 +1535,17 @@ void CPlayerInfo::MakePlayerSafe(bool toggle) {
         FUN_00238038(m_pPed);
         CancelPlayerEnteringCars(NULL);
         {
-            CVectorPad pos = FUN_0024a0d8(reinterpret_cast<u8**>(this));
+            CVectorPad pos = CPlayerInfo_GetPos(reinterpret_cast<u8**>(this));
             FUN_002be9f8(4000.0f, gFireManager, &pos);
         }
         {
-            CVectorPad pos = FUN_0024a0d8(reinterpret_cast<u8**>(this));
+            CVectorPad pos = CPlayerInfo_GetPos(reinterpret_cast<u8**>(this));
             FUN_002e3448(4000.0f, &pos);
         }
         FUN_00181b78();
         FUN_00198c78(0);
         {
-            CVectorPad pos = FUN_0024a0d8(reinterpret_cast<u8**>(this));
+            CVectorPad pos = CPlayerInfo_GetPos(reinterpret_cast<u8**>(this));
             FUN_00198d20(4000.0f, &pos);
         }
     } else {

@@ -299,7 +299,7 @@ void* FindPlayerPed(void) __asm__("FUN_0024a430");
 void CRunningScript_CollectParameters(void*, void*, s16, void*) __asm__("FUN_00254b90");
 void CRunningScript_StoreParameters(void*, void*, s16) __asm__("FUN_00254f70");
 void FUN_0025cc80(void);
-void FUN_00288440(void*);
+void CColModel_Construct(void*) __asm__("FUN_00288440");
 void FUN_00288c30(void*);
 s32 FUN_002af450(s32);
 void HeapFree(void*, s32) __asm__("FUN_002bc9f8");
@@ -1601,13 +1601,13 @@ s32 FUN_0010d598(s32 param_1) {
 void ResetAudioStateOnEvent(s32 enabled, s32 eventId) __asm__("FUN_0010d618");
 void ResetAudioStateOnEvent(s32 enabled, s32 eventId) {
     if (eventId == 0xffff && enabled != 0) {
-        FUN_00288440(&D_004CD990);
+        CColModel_Construct(&D_004CD990);
     }
 }
 #else
 void FUN_0010d618(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
-        FUN_00288440(&D_004CD990);
+        CColModel_Construct(&D_004CD990);
     }
 }
 #endif

@@ -100,7 +100,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
     CShadows_AddPermanentShadow(8.0f, 0.0f, 0.0f, -8.0f, 10.0f, 1, D_00489170, &shadowPos, 200, 0, 0, 0, 0, 1.0f);
 
     s32 slot = 0;
-    while (D_0051E510[slot].m_nActiveCounter != 0) {
+    while (gaExplosion[slot].m_nActiveCounter != 0) {
         slot++;
         if (slot >= 48) {
             break;
@@ -110,7 +110,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         return 0;
     }
 
-    CExplosion& explosion = D_0051E510[slot];
+    CExplosion& explosion = gaExplosion[slot];
     explosion.m_nType = type;
     explosion.m_vecPosition = *pos;
     explosion.m_fRadius = 1.0f;
@@ -393,7 +393,7 @@ INCLUDE_ASM("asm/nonmatchings/explosion", FUN_002e1140);
 void CExplosion::Update() {
     u32 color = 0;
     for (s32 i = 0; i < 48; i++) {
-        CExplosion& explosion = D_0051E510[i];
+        CExplosion& explosion = gaExplosion[i];
         if (explosion.m_nActiveCounter == 0) {
             continue;
         }
@@ -636,7 +636,7 @@ void CExplosion_Initialise(s32 initialize, s32 priority) __asm__("FUN_002e34c8")
 
 s32 CExplosion_TestForExplosionInArea(f32 minX, f32 maxX, f32 minY, f32 maxY, f32 minZ, f32 maxZ, s32 type) {
     for (s32 i = 0; i < 48; i++) {
-        const CExplosion& e = D_0051E510[i];
+        const CExplosion& e = gaExplosion[i];
         if (e.m_nActiveCounter != 0 && e.m_nType == type &&
             e.m_vecPosition.x >= minX && e.m_vecPosition.x <= maxX &&
             e.m_vecPosition.y >= minY && e.m_vecPosition.y <= maxY &&
@@ -649,7 +649,7 @@ s32 CExplosion_TestForExplosionInArea(f32 minX, f32 maxX, f32 minY, f32 maxY, f3
 
 void CExplosion_RemoveExplosionsInRadius(f32 radius, const CVectorPad* pos) {
     for (s32 i = 0; i < 48; i++) {
-        CExplosion& e = D_0051E510[i];
+        CExplosion& e = gaExplosion[i];
         if (e.m_nActiveCounter != 0) {
             f32 dx = pos->x - e.m_vecPosition.x;
             f32 dy = pos->y - e.m_vecPosition.y;
@@ -671,7 +671,7 @@ void CExplosion_Initialise(s32 initialize, s32 priority) {
 }
 #else
 s32 FUN_002e3398(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, s32 type) {
-    CExplosion* e = &D_0051E510[0];
+    CExplosion* e = &gaExplosion[0];
     do {
         if (e->m_nActiveCounter != 0 &&
             e->m_nType == type &&
@@ -681,12 +681,12 @@ s32 FUN_002e3398(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, s32 type) {
             return 1;
         }
         e++;
-    } while ((s32)e < (s32)&D_0051E510[48]);
+    } while ((s32)e < (s32)&gaExplosion[48]);
     return 0;
 }
 
 void FUN_002e3448(f32 radius, const CVectorPad* pos) {
-    CExplosion* e = &D_0051E510[0];
+    CExplosion* e = &gaExplosion[0];
     do {
         if (e->m_nActiveCounter != 0) {
             f32 dx = pos->x - e->m_vecPosition.x;
@@ -697,7 +697,7 @@ void FUN_002e3448(f32 radius, const CVectorPad* pos) {
             }
         }
         e++;
-    } while ((s32)e < (s32)&D_0051E510[48]);
+    } while ((s32)e < (s32)&gaExplosion[48]);
 }
 
 void FUN_002e34c8(s32 initialize_p, s32 priority) {

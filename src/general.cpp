@@ -20,7 +20,7 @@ static inline f32 MinF(f32 a, f32 b) {
 
 extern "C" {
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
-    f32 FUN_0044a8e8(f32 x, f32 y);
+    f32 fmodf(f32 x, f32 y) __asm__("FUN_0044a8e8");
     f32 FloorF(f32 x) __asm__("FUN_0044a1e8");
 
     f32 CGeneral_GetAngleBetweenPoints(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003690b0");
@@ -64,7 +64,7 @@ f32 CGeneral::LimitRadianAngle(f32 angle) {
         } else if (angle > 25.0f) {
             angle = 25.0f;
         }
-        angle = FUN_0044a8e8(angle, 6.2831855f);
+        angle = fmodf(angle, 6.2831855f);
         if (angle < -3.1415927f) {
             angle += 6.2831855f;
         }
@@ -83,7 +83,7 @@ f32 FUN_00369178(f32 angle) {
         } else {
             angle = MinF(angle, DelayF(25.0f));
         }
-        angle = FUN_0044a8e8(angle, 6.2831855f);
+        angle = fmodf(angle, 6.2831855f);
         if (angle < -3.1415927f) {
             angle += 6.2831855f;
         }

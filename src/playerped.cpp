@@ -155,7 +155,7 @@ extern "C" {
     void CPed_RestoreHeadingRate(void* ped) __asm__("FUN_00210720");
     void FUN_0018ed00(void* assoc);
     void FUN_0018e610(void* assoc, s32 flags);
-    extern f32 D_006F4CB8;
+    extern f32 TheCamera_Orientation __asm__("D_006F4CB8");
     extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
     extern s32 D_004AD940[];
     extern s32 D_00486F84;
@@ -188,7 +188,7 @@ extern "C" {
     extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
-    extern f32 D_006F450C;
+    extern f32 TheCamera_m_matrix_pos_w __asm__("D_006F450C");
     extern f32 D_006F44D4;
     extern f32 D_006F44D8;
     extern f32 D_006F44DC;
@@ -267,7 +267,7 @@ extern "C" {
     s32 FUN_002cea98(void* weap);
     void FUN_003aab80(void* wanted);
     void FUN_003aac80(void* wanted);
-    s32 FUN_001ef4c0(void* ped, void* nearPed, s32 unk);
+    s32 CPed_OurPedCanSeeThisOne(void* ped, void* nearPed, s32 unk) __asm__("FUN_001ef4c0");
     void FUN_0018ec48(void* dst, void* src);
     void FinishJumpCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("func_00212D20");
     void FUN_001eeeb8(void* ped);
@@ -1686,7 +1686,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00232b90);
 void CPlayerPed::PlayerControlZelda(CPad* pad) {
     bool bSmoothSprayWithoutMove = false;
     f32 smoothSprayRate = DoWeaponSmoothSpray();
-    f32 camOrientation = D_006F4CB8;
+    f32 camOrientation = TheCamera_Orientation;
     f32 leftRight = (f32)FUN_00285690(pad);
     f32 upDown = (f32)FUN_002857e8(pad);
 
@@ -1913,7 +1913,7 @@ void CPlayerPed::PlayerControlFighter(CPad* pad) {
     f32 ang = CGeneral_GetAngleBetweenPoints(0.0f, 0.0f, -sx, sy);
     f32 mag = CVectorSqrt(sx * sx + sy * sy);
     if (mag > 0.0f) {
-        m_fRotationDest = ang * 0.017453294f - D_006F4CB8;
+        m_fRotationDest = ang * 0.017453294f - TheCamera_Orientation;
         if (FUN_00286580(pad) != 0 && mag > 60.0f) {
             bIsAttacking = false;
         }
@@ -1983,7 +1983,7 @@ extern "C" void FUN_00233920(void* ped, void* pad) {
 asm(".balign 8\n");
 #ifdef NON_MATCHING
 void CPlayerPed::PlayerControl1stPersonRunAround(CPad* pad) {
-    f32 camOrientation = D_006F4CB8;
+    f32 camOrientation = TheCamera_Orientation;
     f32 sx = (f32)FUN_00285690(pad);
     f32 sy = (f32)FUN_002857e8(pad);
     f32 moveSpeed = CVectorSqrt(sx * sx + sy * sy) * 0.016666668f;
@@ -3234,7 +3234,7 @@ extern "C" void FUN_002379e0(void* ped) {
 void CPlayerPed::DrawNearbyPedMarkers() {
     for (s32 i = 0; i < (s32)m_nNumNearPeds; i++) {
         CPed* nearPed = m_apNearPeds[i];
-        if (FUN_001ef4c0(this, nearPed, 0) != 0) {
+        if (CPed_OurPedCanSeeThisOne(this, nearPed, 0) != 0) {
             CVectorPad pos = nearPed->m_matrix.pos;
             FUN_00318de8(1.0f, &pos, 0x38, 0, 0x10, 0xFF, NULL);
         }

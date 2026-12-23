@@ -82,7 +82,7 @@ extern "C" {
     void FUN_001e1700(void* ped);
     void FUN_001e1968(void* ped);
     void FUN_001e3498(void* vec);
-    s32 FUN_001ef4c0(void* ped, void* other, s32 flag);
+    s32 CPed_OurPedCanSeeThisOne(void* ped, void* other, s32 flag) __asm__("FUN_001ef4c0");
     void SetMoveState(void* ped, s32 moveState) __asm__("FUN_001ef918");
     void FUN_001ef928(void* ped, s32 moveState);
     void FUN_001eff08(void* ped);
@@ -392,7 +392,7 @@ extern CVectorPad D_004FE980;
 extern s32 D_004FE990;
 extern f32 D_004FE998;
 extern f32 D_004FE99C;
-extern CEvent D_00511960[];
+extern CEvent gaEvent[] __asm__("D_00511960");
 extern f32 D_0051F720[];
 extern u8 AudioManager[] __asm__("D_00514A90");
 extern u8 DMAudio[] __asm__("D_00520D60");
@@ -905,7 +905,7 @@ void CPed::Avoid() {
     }
     f32 dx = threat->m_matrix.pos.x - (m_matrix.pos.x + dirX * 1.25f);
     f32 dy = threat->m_matrix.pos.y - (m_matrix.pos.y + cosA * 1.25f);
-    if (sqrtf(dx * dx + dy * dy) <= 1.0f && FUN_001ef4c0(this, threat, 0) != 0) {
+    if (sqrtf(dx * dx + dy * dy) <= 1.0f && CPed_OurPedCanSeeThisOne(this, threat, 0) != 0) {
         u32 now = CTimer::GetTimeInMilliseconds();
         m_fRotationDest += 0.7853982f;
         m_nPedStateTimer = now + (((s32)m_nRandomSeed + (s32)(CTimer::GetFrameCounter() * 3)) % 1000) / 5 + 500;
@@ -2597,7 +2597,7 @@ bool CPed::CheckForExplosions(CVector2D& area) {
     if (FUN_002796a0(EVENT_EXPLOSION, &pos, &eventIdx) == 0) {
         pos = m_matrix.pos;
         if (FUN_002796a0(EVENT_FIRE, &pos, &eventIdx) != 0) {
-            CEvent* event = &D_00511960[eventIdx];
+            CEvent* event = &gaEvent[eventIdx];
             area.x = event->posn.x;
             area.y = event->posn.y;
             FUN_00279670(eventIdx);
@@ -2607,7 +2607,7 @@ bool CPed::CheckForExplosions(CVector2D& area) {
         bGonnaInvestigateEvent = false;
         return false;
     } else {
-        CEvent* event = &D_00511960[eventIdx];
+        CEvent* event = &gaEvent[eventIdx];
         area.x = event->posn.x;
         area.y = event->posn.y;
         CEntity* actualEntity = NULL;
@@ -2638,7 +2638,7 @@ CPed* CPed::CheckForGunShots() {
     CVectorPad pos = m_matrix.pos;
     s32 eventIdx = 0;
     if (FUN_002796a0(EVENT_GUNSHOT, &pos, &eventIdx) != 0) {
-        CEvent* event = &D_00511960[eventIdx];
+        CEvent* event = &gaEvent[eventIdx];
         if (event->entityType == EVENT_ENTITY_PED) {
             bGonnaInvestigateEvent = false;
             return static_cast<CPed*>(FUN_00288248(event->entityRef));
@@ -2656,7 +2656,7 @@ CPed* CPed::CheckForDeadPeds() {
     CVectorPad pos = m_matrix.pos;
     s32 eventIdx = 0;
     if (FUN_002796a0(EVENT_DEAD_PED, &pos, &eventIdx) != 0) {
-        CEvent* event = &D_00511960[eventIdx];
+        CEvent* event = &gaEvent[eventIdx];
         if (event->entityType == EVENT_ENTITY_PED) {
             bGonnaInvestigateEvent = true;
             return static_cast<CPed*>(FUN_00288248(event->entityRef));

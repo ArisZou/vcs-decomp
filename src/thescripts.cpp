@@ -165,7 +165,7 @@ extern "C" {
     s32 FUN_0031f3e8(s32 a);
     void FUN_0031f3f0(s32 a, s32 b);
     void CHud_SetHelpMessage(s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_0031c180");
-    void FUN_0024a940(void* a, s32 b);
+    void CPlayerInfo_MakePlayerSafe(void* a, s32 b) __asm__("FUN_0024a940");
     u8* GetPad(s32 a) __asm__("FUN_002852a8");
     void FUN_00283900(void* a, s32 b);
     void FUN_002fad40(void* a, s32 b);

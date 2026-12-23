@@ -838,19 +838,19 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002e0fc8);
 
 u8 FUN_002e1098(u8 idx) {
-    return D_0051E510[idx].m_bIsExpanding;
+    return gaExplosion[idx].m_bIsExpanding;
 }
 
 void FUN_002e10b8(u8 idx) {
-    D_0051E510[idx].m_bIsExpanding = 0;
+    gaExplosion[idx].m_bIsExpanding = 0;
 }
 
 u8 FUN_002e10d8(u8 idx) {
-    return D_0051E510[idx].m_bCreatorOnly;
+    return gaExplosion[idx].m_bCreatorOnly;
 }
 
 s32 FUN_002e10f8(u8 idx) {
-    return D_0051E510[idx].m_nType;
+    return gaExplosion[idx].m_nType;
 }
 
 CVectorPad* FUN_002e1118(u8 idx) {

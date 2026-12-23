@@ -5,7 +5,7 @@
 #include "CWanted.h"
 
 extern "C" {
-    extern CEvent D_00511960[NUMEVENTS];
+    extern CEvent gaEvent[NUMEVENTS] __asm__("D_00511960");
     extern s32 D_004CD430;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 D_00489F84;
@@ -55,7 +55,7 @@ static inline void CopyVecPad(CVectorPad& dst, const CVectorPad& src) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CEventList_Initialise(void) {
-    CEvent* e = D_00511960;
+    CEvent* e = gaEvent;
     do {
         e->type = EVENT_NULL;
         e->entityType = EVENT_ENTITY_NONE;
@@ -64,7 +64,7 @@ void CEventList_Initialise(void) {
         e->timeout = 0;
         e->state = EVENT_STATE_0;
         e++;
-    } while (e < &D_00511960[NUMEVENTS]);
+    } while (e < &gaEvent[NUMEVENTS]);
     D_004CD430 = 0;
 }
 #else
@@ -76,7 +76,7 @@ INCLUDE_ASM("asm/nonmatchings/eventlist", FUN_002791d0);
 void CEventList_Update(void) {
     u32 now = m_snTimeInMilliseconds;
     D_004CD430 = 0;
-    CEvent* e = D_00511960;
+    CEvent* e = gaEvent;
     do {
         if (e->type != EVENT_NULL) {
             if (now > e->timeout || e->state == EVENT_STATE_CANDELETE) {
@@ -88,7 +88,7 @@ void CEventList_Update(void) {
             }
         }
         e++;
-    } while (e < &D_00511960[NUMEVENTS]);
+    } while (e < &gaEvent[NUMEVENTS]);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/eventlist", FUN_00279240);
@@ -117,10 +117,10 @@ void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* c
     s32 i;
     bool found = false;
     for (i = 0; i < NUMEVENTS && !found; i++) {
-        if (D_00511960[i].type == type &&
-            D_00511960[i].entityType == entityType &&
-            D_00511960[i].entityRef == ref) {
-            D_00511960[i].timeout = m_snTimeInMilliseconds + timeout;
+        if (gaEvent[i].type == type &&
+            gaEvent[i].entityType == entityType &&
+            gaEvent[i].entityRef == ref) {
+            gaEvent[i].timeout = m_snTimeInMilliseconds + timeout;
             found = true;
         }
     }
@@ -128,22 +128,22 @@ void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* c
         return;
     }
 
-    for (i = D_004CD430; i < NUMEVENTS && D_00511960[i].type != EVENT_NULL; i++) {}
+    for (i = D_004CD430; i < NUMEVENTS && gaEvent[i].type != EVENT_NULL; i++) {}
     if (i < NUMEVENTS) {
         D_004CD430 = i;
-        D_00511960[i].type = type;
-        D_00511960[i].entityType = entityType;
-        D_00511960[i].timeout = m_snTimeInMilliseconds + timeout;
-        D_00511960[i].entityRef = ref;
-        D_00511960[i].posn = ent->GetPosition();
-        D_00511960[i].criminal = criminal;
-        if (D_00511960[i].criminal != NULL) {
-            CEntity_RegisterReference(D_00511960[i].criminal, &D_00511960[i].criminal);
+        gaEvent[i].type = type;
+        gaEvent[i].entityType = entityType;
+        gaEvent[i].timeout = m_snTimeInMilliseconds + timeout;
+        gaEvent[i].entityRef = ref;
+        gaEvent[i].posn = ent->GetPosition();
+        gaEvent[i].criminal = criminal;
+        if (gaEvent[i].criminal != NULL) {
+            CEntity_RegisterReference(gaEvent[i].criminal, &gaEvent[i].criminal);
         }
         if (type == EVENT_GUNSHOT) {
-            D_00511960[i].state = EVENT_STATE_CLEAR;
+            gaEvent[i].state = EVENT_STATE_CLEAR;
         } else {
-            D_00511960[i].state = EVENT_STATE_0;
+            gaEvent[i].state = EVENT_STATE_0;
         }
     }
 
@@ -160,28 +160,28 @@ INCLUDE_ASM("asm/nonmatchings/eventlist", FUN_002792c0);
 void CEventList_RegisterEventAtPos(s32 type, const CVectorPad* posn, s32 timeout) {
     s32 i;
     for (i = 0; i < NUMEVENTS; i++) {
-        if (D_00511960[i].type == type &&
-            D_00511960[i].posn.x == posn->x &&
-            D_00511960[i].posn.y == posn->y &&
-            D_00511960[i].posn.z == posn->z &&
-            D_00511960[i].entityType == EVENT_ENTITY_NONE) {
-            D_00511960[i].timeout = m_snTimeInMilliseconds + timeout;
+        if (gaEvent[i].type == type &&
+            gaEvent[i].posn.x == posn->x &&
+            gaEvent[i].posn.y == posn->y &&
+            gaEvent[i].posn.z == posn->z &&
+            gaEvent[i].entityType == EVENT_ENTITY_NONE) {
+            gaEvent[i].timeout = m_snTimeInMilliseconds + timeout;
             return;
         }
     }
 
-    for (i = D_004CD430; i < NUMEVENTS && D_00511960[i].type != EVENT_NULL; i++) {}
+    for (i = D_004CD430; i < NUMEVENTS && gaEvent[i].type != EVENT_NULL; i++) {}
     if (i < NUMEVENTS) {
         D_004CD430 = i;
-        D_00511960[i].type = type;
-        D_00511960[i].entityType = EVENT_ENTITY_NONE;
-        D_00511960[i].timeout = m_snTimeInMilliseconds + timeout;
-        D_00511960[i].posn = *posn;
-        D_00511960[i].entityRef = 0;
+        gaEvent[i].type = type;
+        gaEvent[i].entityType = EVENT_ENTITY_NONE;
+        gaEvent[i].timeout = m_snTimeInMilliseconds + timeout;
+        gaEvent[i].posn = *posn;
+        gaEvent[i].entityRef = 0;
         if (type == EVENT_GUNSHOT) {
-            D_00511960[i].state = EVENT_STATE_CLEAR;
+            gaEvent[i].state = EVENT_STATE_CLEAR;
         } else {
-            D_00511960[i].state = EVENT_STATE_0;
+            gaEvent[i].state = EVENT_STATE_0;
         }
     }
 }
@@ -192,7 +192,7 @@ INCLUDE_ASM("asm/nonmatchings/eventlist", FUN_002794d8);
 #ifdef NON_MATCHING
 s32 CEventList_GetEvent(s32 type, s32* event) {
     for (s32 i = 0; i < NUMEVENTS; i++) {
-        if (D_00511960[i].type == type) {
+        if (gaEvent[i].type == type) {
             *event = i;
             return 1;
         }
@@ -202,7 +202,7 @@ s32 CEventList_GetEvent(s32 type, s32* event) {
 #else
 extern "C" s32 FUN_00279630(s32 type, s32* event) {
     for (s32 i = 0; i < NUMEVENTS; i++) {
-        if (D_00511960[i].type == type) {
+        if (gaEvent[i].type == type) {
             *event = i;
             return 1;
         }
@@ -212,7 +212,7 @@ extern "C" s32 FUN_00279630(s32 type, s32* event) {
 #endif
 
 void FUN_00279670(s32 event) {
-    CEvent* e = &D_00511960[event];
+    CEvent* e = &gaEvent[event];
     if (e->state != EVENT_STATE_CANDELETE) {
         e->state = EVENT_STATE_CLEAR;
     }
@@ -225,10 +225,10 @@ s32 CEventList_FindClosestEvent(s32 type, const CVectorPad* posn, s32* event) {
     f32 mindist = 60.0f;
 
     for (s32 i = 0; i < NUMEVENTS; i++) {
-        if (D_00511960[i].type != type) {
+        if (gaEvent[i].type != type) {
             continue;
         }
-        CVectorPad diff = *posn - D_00511960[i].posn;
+        CVectorPad diff = *posn - gaEvent[i].posn;
         f32 dist = VecMag(diff);
         if (dist < mindist) {
             mindist = dist;

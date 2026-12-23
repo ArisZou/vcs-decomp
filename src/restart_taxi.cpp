@@ -133,7 +133,7 @@ extern "C" {
     extern UnkListMgr D_0050BFF0;
     extern s32 D_0050C008;
     extern void* D_00490428;
-    extern void* D_004CD030;
+    extern void* gEmptyString __asm__("D_004CD030");
     extern void* D_00490368;
     extern void* D_004903C8;
 
@@ -305,9 +305,9 @@ extern "C" {
     void CPed_SetMyVehicle(CPed*, s32) __asm__("FUN_002195d8");
     void CPed_SetVehicleAnim(CPed*, CAnimBlendAssociation*) __asm__("FUN_00219418");
     void FUN_003aa730(void*);
-    void FUN_001eff60(CPed*);
+    void CPed_RestartNonPartialAnims(CPed*) __asm__("FUN_001eff60");
     void* CPlayerPed_GetPlayerInfoForThisPlayerPed(CPed*) __asm__("FUN_00237fb0");
-    void FUN_0024a940(void*, s32);
+    void CPlayerInfo_MakePlayerSafe(void*, s32) __asm__("FUN_0024a940");
     void CPed_ClearWeapons(CPed*) __asm__("FUN_00200440");
     void FUN_0023a320(CPed*, s32);
     void FUN_0022ff20(CPed*);
@@ -362,7 +362,7 @@ extern "C" {
     void CVehicle_SetDriver(CVehicle*, s32) __asm__("FUN_003f3918");
     void CVehicle_RemovePassenger(CVehicle*, CPed*) __asm__("FUN_003e8ab8");
     void FUN_002791d0(void);
-    CVectorPad FUN_0024a0d8(CPlayerInfo*);
+    CVectorPad CPlayerInfo_GetPos(CPlayerInfo*) __asm__("FUN_0024a0d8");
     void FUN_00370fb0(const CVectorPad*, CVectorPad*, f32*);
     void FUN_00371370(const CVectorPad*, CVectorPad*, f32*);
     extern u8 D_004CD3B8;
@@ -656,7 +656,7 @@ bool FUN_0024b0f0(u32 unused, u8* base, u32 idx, s32 count) {
 UnkTextData* TextData_InitBase(UnkTextData* self) {
     FUN_002dfec8(self);
     self->m_vtable = &D_00490428;
-    self->field_24 = &D_004CD030;
+    self->field_24 = &gEmptyString;
     self->field_20 = 0;
     return self;
 }
@@ -673,7 +673,7 @@ UnkTextData* TextData_Init(UnkTextData* self, u8 style, f32 x, f32 y) {
     self->field_48 = y;
     self->field_3C = 0.0f;
     self->m_vtable = &D_00490428;
-    self->field_24 = &D_004CD030;
+    self->field_24 = &gEmptyString;
     self->field_2C = 0.7f;
     self->field_30 = 0.8f;
     self->field_34 = 480;
@@ -1233,7 +1233,7 @@ void CGameLogic_Update(void) {
             FUN_002791d0();
             FUN_003af3d0();
             FUN_0043b520();
-            CVectorPad playerPos = FUN_0024a0d8(pPlayerInfo);
+            CVectorPad playerPos = CPlayerInfo_GetPos(pPlayerInfo);
             FUN_001984a8(4000.0f, &playerPos, 1);
             if (gRadar == NULL) {
                 CRadar_Alloc();
@@ -1351,7 +1351,7 @@ void CGameLogic_Update(void) {
             FUN_002791d0();
             FUN_003af3d0();
             FUN_0043b520();
-            CVectorPad playerPos = FUN_0024a0d8(pPlayerInfo);
+            CVectorPad playerPos = CPlayerInfo_GetPos(pPlayerInfo);
             FUN_001984a8(4000.0f, &playerPos, 1);
             FUN_00371370(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
             D_004CD3B8 = 0;
@@ -1397,7 +1397,7 @@ void CGameLogic_Update(void) {
             FUN_002791d0();
             FUN_003af3d0();
             FUN_0043b520();
-            CVectorPad playerPos = FUN_0024a0d8(pPlayerInfo);
+            CVectorPad playerPos = CPlayerInfo_GetPos(pPlayerInfo);
             FUN_001984a8(4000.0f, &playerPos, 1);
             FUN_00371370(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
             D_004CD3B8 = 0;
@@ -1479,7 +1479,7 @@ void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 
     CPed_SetMyVehicle(pPlayerPed, 0);
     CPed_SetVehicleAnim(pPlayerPed, 0);
     FUN_003aa730(pPlayerPed->GetWanted());
-    FUN_001eff60(pPlayerPed);
+    CPed_RestartNonPartialAnims(pPlayerPed);
     CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(CPlayerPed_GetPlayerInfoForThisPlayerPed(pPlayerPed));
     pPlayerInfo->MakePlayerSafe(false);
     pPlayerPed->m_fHealth = (f32)pPlayerInfo->m_nMaxHealth;
@@ -1559,9 +1559,9 @@ void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, 
     CPed_SetMyVehicle(pPlayerPed, 0);
     CPed_SetVehicleAnim(pPlayerPed, 0);
     FUN_003aa730(&pPlayerPed->m_nUnk900);
-    FUN_001eff60(pPlayerPed);
+    CPed_RestartNonPartialAnims(pPlayerPed);
     pPlayerPed->m_nFlags &= ~0x200000ULL;
-    FUN_0024a940(CPlayerPed_GetPlayerInfoForThisPlayerPed(pPlayerPed), 0);
+    CPlayerInfo_MakePlayerSafe(CPlayerPed_GetPlayerInfoForThisPlayerPed(pPlayerPed), 0);
     CPed_ClearWeapons(pPlayerPed);
     pPlayerPed->m_nFlags &= ~0x100000000ULL;
     FUN_0023a320(pPlayerPed, 0);

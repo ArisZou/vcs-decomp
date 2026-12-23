@@ -30,7 +30,7 @@ extern "C" {
     extern u8* gNetworkSession __asm__("D_006EDF34");
     extern s16 D_006EDF24;
     extern f32 ms_fTimeStep __asm__("D_004CD110");
-    extern u8 D_004CD030[];
+    extern u8 gEmptyString[] __asm__("D_004CD030");
     extern const char D_00499148[];
     extern const char D_00499150[];
     extern const char D_00499158[];
@@ -198,7 +198,7 @@ struct EmpireHudEntry {
             }
             newEnd++;
             for (EmpireHudSubEntry* p = m_pSubBegin; p != m_pSubEnd; p++) {
-                if (p->m_pStr04 != (void*)D_004CD030) {
+                if (p->m_pStr04 != (void*)gEmptyString) {
                     HeapFree(GetMainHeap(), p->m_pStr04);
                 }
             }

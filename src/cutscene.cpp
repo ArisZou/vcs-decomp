@@ -73,7 +73,7 @@ extern "C" {
     void FUN_00376c40(void* cam);
     u8* GetPad(s32 pad) __asm__("FUN_002852a8");
     void FUN_002837f0(u8* pad, s32 a);
-    void FUN_0024a940(void* playerInfo, s32 a);
+    void CPlayerInfo_MakePlayerSafe(void* playerInfo, s32 a) __asm__("FUN_0024a940");
     void FUN_002fa978(void* audio);
     void cDMAudio_ChangeMusicMode(void* audio, s32 a) __asm__("FUN_002fa908");
     void FUN_002fa958(void* audio);

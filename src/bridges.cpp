@@ -62,7 +62,7 @@ extern "C" {
     void FUN_00347740(void* ent);
     void SetFrictionMoveSpeed(void* ent, CVector* speed) __asm__("FUN_003562c0");
     void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
-    f32 FUN_0044a8e8(f32 x, f32 y);
+    f32 fmodf(f32 x, f32 y) __asm__("FUN_0044a8e8");
     void* FUN_00131380(u32 size);
     CObject* CObject_Construct(void* mem, s32 modelIndex, s32 createRW) __asm__("FUN_00130f40");
 
@@ -179,7 +179,7 @@ void FerrisWheel_Update(void) {
             if (angle < 0.5235988f) {
                 angle += 0.5235988f;
             }
-            f32 rem = FUN_0044a8e8(angle, 0.5235988f);
+            f32 rem = fmodf(angle, 0.5235988f);
             D_0048602C = 0.5235988f - rem;
             if (D_0048602C < 0.1308997f) {
                 D_0048602C += 0.5235988f;

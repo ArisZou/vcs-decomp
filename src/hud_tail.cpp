@@ -492,7 +492,7 @@ void  FUN_0046f8c0(void*, const char*, s32);
 void* GetMainHeap(void) __asm__("FUN_002bb658");
 void  HeapFree(void*, void*) __asm__("FUN_002bc9f8");
 extern u8 D_004C8F58[];
-extern char D_004CD030[];
+extern char gEmptyString[] __asm__("D_004CD030");
 extern u8 D_006EE238;
 extern u8 D_006EE258;
 extern u8 D_006EE2A0;
@@ -2549,7 +2549,7 @@ s32 LuaTextSprite_Text(void* luaState) {
     FXString outStr;
     FUN_0046f8c0(&outStr, text, len);
     TextObj_SetString(sprite, &outStr);
-    if (outStr.m_pEnd != D_004CD030) {
+    if (outStr.m_pEnd != gEmptyString) {
         void* heap = GetMainHeap();
         HeapFree(heap, outStr.m_pEnd);
     }

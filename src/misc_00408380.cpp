@@ -22,7 +22,7 @@ void FUN_0040c498(int param_1);
 void* FUN_0040c4b8(void* param_1, void* param_2, u32 param_3, u64 param_4, u64 param_5, u32 (*param_6)(u32), s32 param_7, GsRGBA param_8);
 float FUN_0040cc98(float param_1);
 
-extern UnkEntry00511960 D_00511960[];
+extern UnkEntry00511960 gaEvent[] __asm__("D_00511960");
 extern u8 D_00716600[];
 extern u8 D_006EDCA0[];
 extern u8 D_00491DE8[];
@@ -106,7 +106,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_00408aa0);
 void FUN_00408c30(void* param_1) {
     s32 arr[4];
     if (FUN_00279630(5, arr)) {
-        void* p = FUN_00288248(D_00511960[arr[0]].unk8);
+        void* p = FUN_00288248(gaEvent[arr[0]].unk8);
         if (p) {
             FUN_00408aa0(param_1, p);
             FUN_00279670(arr[0]);

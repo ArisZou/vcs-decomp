@@ -329,9 +329,9 @@ extern "C" {
     void* FUN_003e5d98(void*, s16);
     void* FUN_003e5e58(void*, s16);
     s32 FUN_003e5f60(void*);
-    s32 FUN_003e69f0(void*);
+    s32 CVehicle_CanBeDeleted(void*) __asm__("FUN_003e69f0");
     void CVehicle_ChangeLawEnforcerState(void*, s32) __asm__("FUN_003ea0e0");
-    s32 FUN_003ea160(void*);
+    s32 CVehicle_IsLawEnforcementVehicle(void*) __asm__("FUN_003ea160");
     void CVehicle_SetDriver(void*, s32) __asm__("FUN_003f3918");
     void* CVehicle_GetPassenger(void*, s32) __asm__("FUN_003f3968");
     void FUN_003f3978(void*, s32, s32);

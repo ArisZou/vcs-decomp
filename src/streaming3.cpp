@@ -73,7 +73,7 @@ extern "C" {
     void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* zones, const CVector* pos, CZoneInfo* outZone) __asm__("FUN_00368260");
     s32 FUN_003a5e00(s32 txdIndex);
     void FUN_003cd710(void);
-    s32 FUN_003e69f0(void* ped);
+    s32 CVehicle_CanBeDeleted(void* ped) __asm__("FUN_003e69f0");
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
     s64 FUN_00443bc8(u32 a, s32 b);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -781,7 +781,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
             for (j = 0; j < vehiclePool->m_nSize; j++) {
                 CVehicle* vehicle = vehiclePool->GetSlot<CVehicle>(j, 0x8C0);
                 if (vehicle != NULL && vehicle->m_nModelIndex == targetModel) {
-                    if (FUN_003e69f0(vehicle) != 0) {
+                    if (CVehicle_CanBeDeleted(vehicle) != 0) {
                         CWorld_Remove(vehicle, 1);
                         CallEntityVirtual10(vehicle, 3);
                     }

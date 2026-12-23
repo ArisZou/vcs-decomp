@@ -234,7 +234,7 @@ extern "C" {
     extern const char D_004AD370[];
     extern const char D_004AD378[];
     extern const char D_004AD380[];
-    extern char D_004CD030[];
+    extern char gEmptyString[] __asm__("D_004CD030");
     extern s32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
@@ -275,7 +275,7 @@ extern "C" {
     extern s32 D_0050DF10;
     extern s32 D_0050DF14;
     extern s32 D_0050DF1C;
-    extern u8 D_0051C660[];
+    extern u8 gVolatileHeap[] __asm__("D_0051C660");
     extern s32 D_0051C790;
     extern s32 Scene_camera __asm__("D_0051E490");
     extern s32 D_0051E4B0;
@@ -684,7 +684,7 @@ extern "C" {
     void CSprite2d_DrawRect(...) __asm__("FUN_003e0b10");
     void FUN_003e0c18(...);
     void FUN_003e52c8(...);
-    u64 FUN_003e69f0(...);
+    u64 CVehicle_CanBeDeleted(...) __asm__("FUN_003e69f0");
     void CVehicle_RemovePassenger(...) __asm__("FUN_003e8ab8");
     void FUN_003e8f50(...);
     u64 FUN_003e9418(...);
@@ -732,7 +732,7 @@ extern "C" {
     f32 GameCos(f32 a) __asm__("FUN_0044a0e0");
     f32 GameSin(f32 a) __asm__("FUN_0044a2d0");
     f32 Tan(f32 a) __asm__("FUN_0044a3c0");
-    f32 FUN_0044a8e8(f32 a, f32 b);
+    f32 fmodf(f32 a, f32 b) __asm__("FUN_0044a8e8");
     f32 PowF(f32 a, f32 b) __asm__("FUN_0044aa28");
     void FUN_0044e480(...);
     u64 FUN_0044ed60(...);
@@ -4866,7 +4866,7 @@ u64 FlushTaskPoolsAndDispatch(u64 arg0, u64 arg1) {
   TaskPoolHeader* vehiclePool = (TaskPoolHeader*)ms_pVehiclePool;
   for (s32 i = 0; i < vehiclePool->size; i++) {
     s64 entity = CVehiclePool_GetAt((s32)vehiclePool, i);
-    if (entity != 0 && FUN_003e69f0(entity) != 0) {
+    if (entity != 0 && CVehicle_CanBeDeleted(entity) != 0) {
       CWorld_Remove(entity, 1);
       TaskEntityDispatchFn dispatch = *(TaskEntityDispatchFn*)(((TaskPoolEntity*)entity)->vtable + 0x10);
       dispatch(entity, 3);
@@ -5314,7 +5314,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
           D_00486E24 = currentTime - waitDelay;
           elapsed = waitDelay;
         }
-        f32 wave = (f32)FUN_0044a8e8((elapsed + elapsed) - 1.0f, 2.0f);
+        f32 wave = (f32)fmodf((elapsed + elapsed) - 1.0f, 2.0f);
         D_00486E2C = fabsf(wave - 1.0f) * 255.0f;
       }
     }
@@ -5560,7 +5560,7 @@ CSprite2d* LoadSplash(const char* name)
 
     TaskTempString filename;
     filename.m_nLength = 0;
-    filename.m_pData = D_004CD030;
+    filename.m_pData = gEmptyString;
     FUN_00470d40(&filename, D_004AC648);
     FUN_00470d40(&filename, name);
     FUN_00470d40(&filename, D_004AC660);
@@ -5571,7 +5571,7 @@ CSprite2d* LoadSplash(const char* name)
     D_004FF868.m_pTexture = (RwTexture*)FUN_00346b80(name);
     CStreaming_RegisterPointer(&D_004FF868, 1, 1);
 
-    if (filename.m_pData != D_004CD030) {
+    if (filename.m_pData != gEmptyString) {
       HeapFree(GetMainHeap(), filename.m_pData);
     }
   }
@@ -5934,7 +5934,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
   FUN_002bbca0(mainHeap);
   FUN_002bbca0(0x51f420);
   if (D_0051C790 != 0) {
-    FUN_002bbca0((u64)D_0051C660);
+    FUN_002bbca0((u64)gVolatileHeap);
   }
   CSprite2d_InitPerFrame();
   D_004CD340 = 0;
@@ -7750,7 +7750,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", func_002219B8);
 LuaErrorState* LuaTaskError_Init(LuaErrorState* self)
 {
   self->m_pVtable = &D_00490180;
-  self->m_message.m_pData = D_004CD030;
+  self->m_message.m_pData = gEmptyString;
   self->m_message.m_nLength = 0;
   self->m_pLuaState = NULL;
   return self;
@@ -7771,10 +7771,10 @@ void LuaTaskError_Append(const char* name, const char* message)
     FUN_0046f8c0(&separator, D_004ACFE0, StrLen(D_004ACFE0));
     FUN_00474188(&line, name, StrLen(name), separator.m_pData, separator.m_nLength);
     FUN_00477490(&D_0048FB70->m_message, &line);
-    if (line.m_pData != D_004CD030) {
+    if (line.m_pData != gEmptyString) {
       HeapFree(GetMainHeap(), line.m_pData);
     }
-    if (separator.m_pData != D_004CD030) {
+    if (separator.m_pData != gEmptyString) {
       HeapFree(GetMainHeap(), separator.m_pData);
     }
   }
@@ -7786,10 +7786,10 @@ void LuaTaskError_Append(const char* name, const char* message)
   FUN_0046f8c0(&lineEnd, D_004ACFE8, StrLen(D_004ACFE8));
   FUN_00474188(&line, message, StrLen(message), lineEnd.m_pData, lineEnd.m_nLength);
   FUN_00477490(&D_0048FB70->m_message, &line);
-  if (line.m_pData != D_004CD030) {
+  if (line.m_pData != gEmptyString) {
     HeapFree(GetMainHeap(), line.m_pData);
   }
-  if (lineEnd.m_pData != D_004CD030) {
+  if (lineEnd.m_pData != gEmptyString) {
     HeapFree(GetMainHeap(), lineEnd.m_pData);
   }
 }

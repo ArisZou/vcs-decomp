@@ -82,7 +82,7 @@ extern "C" {
     void FUN_00106ef0(s32 self);
 
     extern u32 gStreamingHeap[] __asm__("D_0051F420");
-    extern u32 D_0051C660[];
+    extern u32 gVolatileHeap[] __asm__("D_0051C660");
     extern s32* D_0051F42C;
     extern s32* D_0051F430;
     extern const char D_004991B0[];
@@ -142,9 +142,9 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
         FormatString(buf, D_00499270, streamCount);
         FUN_00106d70(buf, 8, 0x50);
 
-        u32 volTotal = D_0051C660[0] >> 10;
-        u32 volFree = CSimpleAllocator_GetFreeSpace(D_0051C660) >> 10;
-        u32 volLargest = CSimpleAllocator_GetLargestFreeBlock(D_0051C660) >> 10;
+        u32 volTotal = gVolatileHeap[0] >> 10;
+        u32 volFree = CSimpleAllocator_GetFreeSpace(gVolatileHeap) >> 10;
+        u32 volLargest = CSimpleAllocator_GetLargestFreeBlock(gVolatileHeap) >> 10;
         FormatString(buf, D_00499290, volTotal, volFree, volLargest);
         FUN_00106d70(buf, 8, 0x5F);
 

@@ -183,11 +183,11 @@ extern "C" {
     void CPed_ClearObjective(void* ped) __asm__("FUN_003bc778");
     void CPed_SetObjectiveTimer(void* ped, s32 time) __asm__("FUN_003bb3d8");
     s32 FUN_00219cc0(void* ped);
-    void FUN_001eff60(void* ped);
+    void CPed_RestartNonPartialAnims(void* ped) __asm__("FUN_001eff60");
     void CPed_SetVehicleAnim(void* ped, s32 a) __asm__("FUN_00219418");
     void FUN_002fcc80(void* out, void* veh, s32 door);
     void FUN_003e8f50(void* veh);
-    s32 FUN_003ea160(void* veh);
+    s32 CVehicle_IsLawEnforcementVehicle(void* veh) __asm__("FUN_003ea160");
     void CVehicle_ChangeLawEnforcerState(void* veh, s32 a) __asm__("FUN_003ea0e0");
     void CVehicle_RemovePassenger(void* veh, void* ped) __asm__("FUN_003e8ab8");
     s32 FUN_003e9878(void* veh);
@@ -369,7 +369,7 @@ extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
 extern u16 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
-extern f32 D_006F4CB8;
+extern f32 TheCamera_Orientation __asm__("D_006F4CB8");
 extern f32 D_006F4CF8;
 extern u8 func_00470C20[];
 
@@ -1130,7 +1130,7 @@ void CPed::ProcessControl() {
                             s32 lx = FUN_00285690(static_cast<CPad*>(GetPad(0)));
                             s32 ly = FUN_002857e8(static_cast<CPad*>(GetPad(0)));
                             if (fabsf((f32)lx) > 0.0f || fabsf((f32)ly) > 0.0f) {
-                                f32 angle = NormaliseAngle(CVectorAtan2(-(f32)lx, -(f32)ly) - D_006F4CB8);
+                                f32 angle = NormaliseAngle(CVectorAtan2(-(f32)lx, -(f32)ly) - TheCamera_Orientation);
                                 m_fRotationCur = angle;
                                 m_fRotationDest = angle;
                                 f32 px = m_matrix.pos.x;
@@ -1177,7 +1177,7 @@ void CPed::ProcessControl() {
                             s32 lx = FUN_00285690(static_cast<CPad*>(GetPad(0)));
                             s32 ly = FUN_002857e8(static_cast<CPad*>(GetPad(0)));
                             if (fabsf((f32)lx) > 0.0f || fabsf((f32)ly) > 0.0f) {
-                                f32 angle = NormaliseAngle(CVectorAtan2(-(f32)lx, -(f32)ly) - D_006F4CB8);
+                                f32 angle = NormaliseAngle(CVectorAtan2(-(f32)lx, -(f32)ly) - TheCamera_Orientation);
                                 m_fRotationCur = angle;
                                 m_fRotationDest = angle;
                                 f32 px = m_matrix.pos.x;
@@ -3294,7 +3294,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
     if (assoc != NULL) {
         assoc->m_fBlendDelta = -1000.0f;
     }
-    FUN_001eff60(ped);
+    CPed_RestartNonPartialAnims(ped);
     CPed_SetVehicleAnim(ped, 0);
     CVector zeroVelocity;
     zeroVelocity.x = 0.0f;
@@ -3397,7 +3397,7 @@ void CPed::PedSetDraggedOutCarCB(CAnimBlendAssociation* dragAssoc, CPed* ped) {
             dragAssoc->m_fBlendDelta = -1000.0f;
         }
     }
-    FUN_001eff60(ped);
+    CPed_RestartNonPartialAnims(ped);
     CPed_SetVehicleAnim(ped, 0);
     CPed_SetTaskTargetEntity(ped, NULL);
     if (ped->m_pMyVehicle != NULL) {
@@ -3600,7 +3600,7 @@ void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
             veh->m_bIsFireTruckOnDuty = false;
             CCarCtrl_NumFiretrucksOnDuty--;
         }
-        if (ped->m_nPedType == PEDTYPE_COP && FUN_003ea160(veh) != 0) {
+        if (ped->m_nPedType == PEDTYPE_COP && CVehicle_IsLawEnforcementVehicle(veh) != 0) {
             CVehicle_ChangeLawEnforcerState(veh, 1);
         }
         if (!veh->m_bEngineOn) {

@@ -3,7 +3,7 @@
 
 extern "C" {
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
-    void FUN_0024a940(void*, s32);
+    void CPlayerInfo_MakePlayerSafe(void*, s32) __asm__("FUN_0024a940");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
     u32 FUN_003773b0(void*);
     void FUN_00376e98(void*);
@@ -60,7 +60,7 @@ void FUN_004289d0(u8* param_1) {
     u8* player = FindPlayerPed();
     u8 idx = PlayerInFocus;
     *(u64*)(player + 0x48) |= 0x80000ULL;
-    FUN_0024a940(gPlayers + (u32)idx * 0x190, 0);
+    CPlayerInfo_MakePlayerSafe(gPlayers + (u32)idx * 0x190, 0);
 }
 
 void FUN_00428a98(u8* param_1) {

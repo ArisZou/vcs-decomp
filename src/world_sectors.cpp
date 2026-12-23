@@ -401,7 +401,7 @@ extern "C" {
     extern u8 D_0050AB88[];
     extern u8 D_0050ABC0[];
     extern u8 D_0050ABD0[];
-    extern u8 D_0051C660[];
+    extern u8 gVolatileHeap[] __asm__("D_0051C660");
     extern u8 D_00520F90[];
     extern CPool* ms_pBuildingPool __asm__("D_00487A9C");
     extern CVector4 D_006FE980;
@@ -604,7 +604,7 @@ extern "C" {
     extern CTheZones* TheZones __asm__("D_00488C60");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 
-    CVectorPad FUN_0024a0d8(u8**);
+    CVectorPad CPlayerInfo_GetPos(u8**) __asm__("FUN_0024a0d8");
     CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) __asm__("FUN_00367c98");
     s32 FUN_002287e8(u8, u32);
     void FUN_003693a0(void*);
@@ -657,7 +657,7 @@ extern "C" void FUN_0023ae78(void* p) {
 void CPlaceName_Process(void* p) {
     CPlaceName* placeName = static_cast<CPlaceName*>(p);
     u8** player = &gPlayers[(u32)PlayerInFocus * 100];
-    CVectorPad pos = FUN_0024a0d8(player);
+    CVectorPad pos = CPlayerInfo_GetPos(player);
     CZone* navigZone = CTheZones_FindSmallestNavigationZoneForPosition(TheZones, &pos, 0, 1);
     CZone* defaultZone = CTheZones_FindSmallestNavigationZoneForPosition(TheZones, &pos, 1, 0);
 
@@ -912,7 +912,7 @@ WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
     ws->m_pQuad2 = &ws->m_quads[2];
     ws->m_cachedBytes = 0;
 
-    WsHeapTail* heap = reinterpret_cast<WsHeapTail*>(D_0051C660);
+    WsHeapTail* heap = reinterpret_cast<WsHeapTail*>(gVolatileHeap);
     void* callbackMem = AllocMemory(0x14);
     WsRefCounted* cb = static_cast<WsRefCounted*>(FUN_004777f0(callbackMem, D_004ADAD8, ws));
     if (cb != NULL) {
@@ -1117,9 +1117,9 @@ void WorldSectors_InitWorldMemory(void* p) {
         ws->m_270 = 0;
         ws->m_quads[0].m_pData = mem + 0x561400;
         ws->m_pWorldMemAux = mem + 0x561400;
-        WsHeapTail* heap = reinterpret_cast<WsHeapTail*>(D_0051C660);
+        WsHeapTail* heap = reinterpret_cast<WsHeapTail*>(gVolatileHeap);
         if (heap->m_bRegisteredHook == 0) {
-            FUN_002aac20(D_0051C660, 0);
+            FUN_002aac20(gVolatileHeap, 0);
         }
     }
 }
@@ -2713,8 +2713,8 @@ static inline void WsProcessOverlayHeads(WorldSectors* ws, void* p, s32 range) {
 void WorldSectors_Draw(void* p, s32 pass) {
     WorldSectors* ws = static_cast<WorldSectors*>(p);
 
-    while (FUN_00478528(D_0051C660) == 0) {
-        FUN_002aac20(D_0051C660, 0);
+    while (FUN_00478528(gVolatileHeap) == 0) {
+        FUN_002aac20(gVolatileHeap, 0);
     }
 
     if (pass == 0) {

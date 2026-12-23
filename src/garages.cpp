@@ -201,9 +201,9 @@ extern "C" {
     extern f32 TheCamera_m_matrix_pos_x __asm__("D_006F4500");
     extern f32 TheCamera_m_matrix_pos_y __asm__("D_006F4504");
     extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
-    extern f32 D_006F450C;
-    extern CGarage* D_006F4CCC;
-    extern CGarage* D_006F4CD0;
+    extern f32 TheCamera_m_matrix_pos_w __asm__("D_006F450C");
+    extern CGarage* TheCamera_pToGarageWeAreIn __asm__("D_006F4CCC");
+    extern CGarage* TheCamera_pToGarageWeAreInForHackAvoidFirstPerson __asm__("D_006F4CD0");
     extern const char D_004C7E48[];
     extern const char D_004C7E50[];
     extern const char D_004C7E58[];
@@ -282,7 +282,7 @@ extern "C" {
     void CStreaming_RequestModel(s32 mi, s32 a, const char* name) __asm__("FUN_003cb900");
     s32 CStreaming_HasModelLoaded(s32 mi) __asm__("FUN_003cba78");
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
-    s32 FUN_003e69f0(void* veh);
+    s32 CVehicle_CanBeDeleted(void* veh) __asm__("FUN_003e69f0");
     void FUN_003e9ec8(void* veh);
     void FUN_003f3398(void* veh);
     void CVehicle_SetDriver(void* veh, s32 a) __asm__("FUN_003f3918");
@@ -536,20 +536,20 @@ void CGarage_Update(CGarage* garage) {
         if (FindPlayerPed() != NULL && garage->m_bDeactivated == 0) {
             if (CGarage_IsEntityEntirelyInside3D(0.25f, garage, FindPlayerPed())) {
                 D_004CD40C = 1;
-                D_006F4CCC = garage;
+                TheCamera_pToGarageWeAreIn = garage;
             }
 
             CVehicle* vehicle = FindPlayerVehicle();
             if (vehicle != NULL) {
                 if (!CGarage_IsEntityEntirelyOutside(0.0f, garage, vehicle)) {
-                    D_006F4CD0 = garage;
+                    TheCamera_pToGarageWeAreInForHackAvoidFirstPerson = garage;
                 }
                 if (vehicle->m_nModelIndex == 0xF4) {
                     const CVectorPad& pos = vehicle->GetPosition();
                     if (pos.x > garage->m_fInfX - 0.5f && pos.x < garage->m_fSupX + 0.5f &&
                         pos.y > garage->m_fInfY - 0.5f && pos.y < garage->m_fSupY + 0.5f) {
                         D_004CD40C = 1;
-                        D_006F4CCC = garage;
+                        TheCamera_pToGarageWeAreIn = garage;
                     }
                 }
             }
@@ -1988,7 +1988,7 @@ void CGarage_RemoveCarsBlockingDoorNotInside(CGarage* garage) {
             pos.y = pVehicle->m_matrix.pos.y;
             pos.z = pVehicle->m_matrix.pos.z;
             if (CGarage_IsPointInsideGarage(garage, pos) != 1) {
-                if (!pVehicle->m_bIsLocked && FUN_003e69f0(pVehicle)) {
+                if (!pVehicle->m_bIsLocked && CVehicle_CanBeDeleted(pVehicle)) {
                     CWorld_Remove(pVehicle, 1);
                     pVehicle->DestroyEntity(3);
                     return;

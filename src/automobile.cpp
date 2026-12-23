@@ -2651,7 +2651,7 @@ extern "C" {
     void FUN_00151928(CAutomobile* self);
     void FUN_0025d090(void* key, s32 arg2, s32 time, s32 arg4);
     void FUN_002749b8(s32 value);
-    f32 FUN_0044a8e8(f32 value, f32 mod);
+    f32 fmodf(f32 value, f32 mod) __asm__("FUN_0044a8e8");
     extern u8 D_0049B478[];
     extern u8 D_004E4920[];
     extern f32 D_00481A18;
@@ -3984,9 +3984,9 @@ void CAutomobile::ProcessControl(void) {
     bool isHeliFlag = false;
     if (IsRealHeli()) {
         isHeliFlag = true;
-        m_aWheelRotation[1] = FUN_0044a8e8(m_aWheelRotation[1] + m_aWheelSkidUnk[1] * ms_fTimeStep,
+        m_aWheelRotation[1] = fmodf(m_aWheelRotation[1] + m_aWheelSkidUnk[1] * ms_fTimeStep,
                                            6.2831855f);
-        m_aWheelRotation[3] = FUN_0044a8e8(m_aWheelRotation[3] +
+        m_aWheelRotation[3] = fmodf(m_aWheelRotation[3] +
                                            m_aWheelSkidUnk[1] * ms_fTimeStep * -2.3f,
                                            6.2831855f);
     }
