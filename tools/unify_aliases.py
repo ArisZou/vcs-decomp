@@ -467,9 +467,65 @@ def replace_code_segment(
     return ident_re.sub(repl, seg)
 
 
+SCOPE_TOKEN_RE = re.compile(
+    r"::"
+    r"|__attribute__\s*\(\([^)]*\)\)"
+    r"|[{}();=:]"
+    r"|\b(?:class|struct|union|enum|typedef|extern|namespace)\b"
+    r"|[A-Za-z_]\w*"
+)
+
+
+def _strip_comments_and_strings(line: str) -> str:
+    s = re.sub(r'"(?:\\.|[^"\\])*"', '""', line)
+    s = re.sub(r"'(?:\\.|[^'\\])*'", "''", s)
+    s = re.sub(r"/\*.*?\*/", " ", s)
+    if "//" in s:
+        s = s[: s.index("//")]
+    return s
+
+
+def _update_scope_state(
+    code: str, brace_stack: list[str], paren_depth: int, pending_type: bool
+) -> tuple[list[str], int, bool, bool]:
+    saw_type_body = False
+    for tok in SCOPE_TOKEN_RE.findall(code):
+        if tok.startswith("__attribute__"):
+            continue
+        if tok == "(":
+            paren_depth += 1
+            if paren_depth == 1:
+                pending_type = False
+        elif tok == ")":
+            paren_depth = max(0, paren_depth - 1)
+        elif paren_depth > 0:
+            continue
+        elif tok in ("class", "struct", "union"):
+            pending_type = True
+        elif tok in ("enum", "extern", "namespace"):
+            pending_type = False
+        elif tok in (";", "="):
+            pending_type = False
+        elif tok == "{":
+            if pending_type:
+                brace_stack.append("type")
+                saw_type_body = True
+            else:
+                brace_stack.append("other")
+            pending_type = False
+        elif tok == "}":
+            if brace_stack:
+                brace_stack.pop()
+            pending_type = False
+    return brace_stack, paren_depth, pending_type, saw_type_body
+
+
 def run_pass(orig_lines, old_to_canon, raw_to_canon, ident_re, warnings, filepath):
     new_lines: list[str] = []
     in_block_comment = False
+    brace_stack: list[str] = []
+    paren_depth = 0
+    pending_type = False
     decls_seen: dict[str, int] = defaultdict(int)
     file_counts: Counter = Counter()
 
@@ -483,6 +539,19 @@ def run_pass(orig_lines, old_to_canon, raw_to_canon, ident_re, warnings, filepat
         stripped = re.sub(r'"(?:\\.|[^"\\])*"', "", line)
         if "/*" in stripped and "*/" not in stripped[stripped.index("/*") + 2 :]:
             in_block_comment = True
+            new_lines.append(line)
+            continue
+
+        in_type_body = bool(brace_stack) and brace_stack[-1] == "type"
+        code_for_scope = _strip_comments_and_strings(line)
+        brace_stack, paren_depth, pending_type, saw_type_body = _update_scope_state(
+            code_for_scope, brace_stack, paren_depth, pending_type
+        )
+        if in_type_body or saw_type_body:
+            if ident_re.search(code_for_scope) or any(raw in code_for_scope for raw in raw_to_canon):
+                warnings.append(
+                    f"{filepath}:{lineno}: skipped line inside class/struct/union scope"
+                )
             new_lines.append(line)
             continue
 
