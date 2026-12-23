@@ -301,7 +301,7 @@ void FUN_00292b48(void*);
 void DestroyRwMatrix(void*) __asm__("FUN_002c04c8");
 void FUN_002fa628(void*, u32);
 void FUN_002fa668(void*, u32);
-void FUN_0031a1e0(f32, void*, void*, s32, s32);
+void CColSphere_Set(f32, void*, void*, s32, s32) __asm__("FUN_0031a1e0");
 void FUN_0031f3b0(void*, s32);
 s32 FUN_0031f3b8(void*);
 void FUN_0031f3c0(void*, s32);
@@ -2876,7 +2876,7 @@ void GetObbeCamTargetData(CCam* cam, CEntity** outEntity1, CEntity** outEntity2,
                     matrix.up.z * boundCenter.y +
                     matrix.at.z * boundCenter.z +
                     matrix.pos.z;
-    FUN_0031a1e0(colModel->m_boundSphere.m_fRadius, outBoundSphere, &worldCenter, 0, 0);
+    CColSphere_Set(colModel->m_boundSphere.m_fRadius, outBoundSphere, &worldCenter, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00381af0);

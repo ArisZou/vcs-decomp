@@ -112,7 +112,7 @@ extern "C" {
     extern s32 D_00489F18;
     extern s32 D_00489F1C;
     extern s32 D_00489F20;
-    extern s32 D_00489F24;
+    extern s32 b_FoundRecentSavedGameWantToLoad __asm__("D_00489F24");
     extern u32 gTextObject __asm__("D_0048A2A0");
     extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
     extern s32 CCarCtrl_NumMissionCars __asm__("D_0048A974");
@@ -4900,7 +4900,7 @@ MemoryCardManager* InitMemoryCardManager(MemoryCardManager* manager) {
     manager->field0c = 0;
     D_00489F1C = 0x6d6;
     D_00489F18 = 0;
-    D_00489F24 = 0;
+    b_FoundRecentSavedGameWantToLoad = 0;
     return manager;
 }
 #else

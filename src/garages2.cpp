@@ -389,7 +389,7 @@ extern "C" {
     void* CObjectPool_GetAt(s32*, s32) __asm__("FUN_00471818");
     void CPlaceable_SetPosn(f32, f32, f32, void*) __asm__("FUN_00472688");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
-    void FUN_00473dc8(const char*);
+    void DPRINT(const char*) __asm__("FUN_00473dc8");
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
     s32 CPool_GetIndex(s32*, void*) __asm__("FUN_00478928");
 }
@@ -1600,7 +1600,7 @@ void PedAI_SetFormationType(PedFormationNode* ped, s32 formationType) __asm__("F
 void PedAI_SetFormationType(PedFormationNode* ped, s32 formationType) {
     s32 cur = ped->formationType;
     if (cur >= 8 || cur < 0) {
-        FUN_00473dc8("Unknown formation type, PedAI.cpp");
+        DPRINT("Unknown formation type, PedAI.cpp");
     }
     ped->formationType = formationType;
 }

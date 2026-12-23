@@ -130,7 +130,7 @@ extern "C" {
     s32 FUN_002eb720(void* p1, void* p2, void* outPos, s32 a, s32 b);
     void CPad_StartShake(void* pad, s16 a, u32 b) __asm__("FUN_00283908");
     void FUN_001305f8(f32 r, void* pos);
-    s32 FUN_0020c320(void* ped);
+    s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     s32 FUN_0030ae70(void* ped1, void* ped2);
     void* FUN_0038e9f8(void* obj, void* name, u8* outByte);
     CColModel* FUN_003291b8(CBaseModelInfo* mi, void* clump);
@@ -219,8 +219,8 @@ extern "C" {
     s32 FUN_0020c310_2(void* ped, s32 flag);
     void* FUN_003f3968(void* veh, s32 idx);
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
-    s32 FUN_00285940(void* pad);
-    s32 FUN_00285ab0(void* pad);
+    s32 CPad_GetLookLeft(void* pad) __asm__("FUN_00285940");
+    s32 CPad_GetLookRight(void* pad) __asm__("FUN_00285ab0");
     s32 FUN_00285f20(void* pad);
     s32 FUN_002c1bb0(CWeapon* weap, void* entity, s32 a, s32 b);
     s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) __asm__("FUN_002c1bb0");
@@ -258,7 +258,7 @@ extern "C" {
     s32 RpHAnimIDGetIndex(void* anim, s32 bone) __asm__("FUN_0024e880");
     u8* RpHAnimHierarchyGetMatrixArray(void* anim) __asm__("FUN_0024e878");
     void FUN_00175338(void* out, void* in, s32 count, void* mat);
-    void FUN_0031a1e0(f32 r, void* sphere, void* pos, s32 a, s32 b);
+    void CColSphere_Set(f32 r, void* sphere, void* pos, s32 a, s32 b) __asm__("FUN_0031a1e0");
     s32 FUN_0012a038(const CColLine* line, const CColSphere* sphere, CColPoint* point, f32* dist);
     s32 CCollision_TestLineOfSightSurface(const CColLine* line, const CMatrix* mat, CColModel* model, u8 surfaceFilter) __asm__("FUN_002bab80");
     s32 FUN_003f48c0(void* dmg, s32 panel);
@@ -899,7 +899,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             }
             modelAttr = state->m_nType;
         } else {
-            if (FUN_0020c320(shooter) != 0 && FUN_0030ae70(hitPed, shooter) == 0) {
+            if (CPed_IsGangMember(shooter) != 0 && FUN_0030ae70(hitPed, shooter) == 0) {
                 continue;
             }
             modelAttr = (u32)hitPed->m_nPedState;
@@ -1500,7 +1500,7 @@ no_target:
         if (hitEnt != NULL) {
             CPed* shooterPed = static_cast<CPed*>(shooter);
             if (hitEnt == shooterPed->m_leader) return 0;
-            if (hitEnt->IsPed() && FUN_0020c320(shooter) != 0 && FUN_0030ae70(hitEnt, shooter) == 0) {
+            if (hitEnt->IsPed() && CPed_IsGangMember(shooter) != 0 && FUN_0030ae70(hitEnt, shooter) == 0) {
                 return 0;
             }
         }
@@ -2044,7 +2044,7 @@ void CWeapon_DoBulletImpact(CWeapon* weap, CEntity* shooter, CEntity* victim,
         if (isPedLike && shooter->IsPed() &&
             !(pedType == shooterPed->m_nPedType &&
               ((pedType != 0 || hitAttachment == NULL) &&
-               (hitAttachment != NULL || FUN_0020c320(shooter) != 0 || shooterPed->m_nPedType == 6)))) {
+               (hitAttachment != NULL || CPed_IsGangMember(shooter) != 0 || shooterPed->m_nPedType == 6)))) {
             CPed* hitPed = (hitAttachment == NULL) ? static_cast<CPed*>(victim) : NULL;
             u32 modelAttr;
             if (hitAttachment == NULL) {

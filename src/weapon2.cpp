@@ -100,7 +100,7 @@ extern "C" {
     extern s32 D_004C32EC;
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
-    extern u8 D_004CD121;
+    extern u8 CHud_m_HideRadar __asm__("D_004CD121");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern f32 Rain __asm__("D_004CD144");
     extern s32 CGameLogic_pShortCutTaxi __asm__("D_004CD358");
@@ -193,14 +193,14 @@ extern "C" {
     s32 FUN_0020ae78(s32);
     s32 FUN_0020afe0(s32);
     s32 IsPedPlayer(s32) __asm__("FUN_0020c310");
-    s32 FUN_0020c320(s32);
+    s32 CPed_IsGangMember(s32) __asm__("FUN_0020c320");
     s32 FUN_0020c348(s32);
     void CPed_RestoreHeadingRate(s32) __asm__("FUN_00210720");
     void FUN_00210a78(s32);
     s32 FUN_00213648(s32);
     void SetPedSeekPos(s32, s32) __asm__("FUN_00218500");
     void ClearNextPathNode(s32) __asm__("FUN_00218750");
-    s32 FUN_00218758(s32);
+    s32 CPed_HasNextPathNode(s32) __asm__("FUN_00218758");
     s32 CPed_GetSeekTarget(s32) __asm__("FUN_00218990");
     s32 GetThreatEntity(s32) __asm__("FUN_00218b38");
     void FUN_00218b40(void*, s32);
@@ -1983,7 +1983,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D4C20);
 s32 ScriptCmd_SetBool004CD121(u8* script) __asm__("FUN_002d4cd0");
 s32 ScriptCmd_SetBool004CD121(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, ScriptParams);
-    D_004CD121 = ScriptParams[0] != 0;
+    CHud_m_HideRadar = ScriptParams[0] != 0;
     return 0;
 }
 #else
@@ -4222,7 +4222,7 @@ void CCivilianPed::ProcessControl() {
     seek_pos:
         if (Seek()) {
             if (IsCivilianAttractorOrAreaObjective(m_objective) &&
-                FUN_00218758(reinterpret_cast<s32>(this)) != 0) {
+                CPed_HasNextPathNode(reinterpret_cast<s32>(this)) != 0) {
                 ClearNextPathNode(reinterpret_cast<s32>(this));
                 break;
             }

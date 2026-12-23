@@ -2644,7 +2644,7 @@ extern "C" {
     void FUN_00150078(CAutomobile* self);
     void FUN_00150c90(CAutomobile* self);
     void FUN_00140498(CAutomobile* self, s32 component, s32 door);
-    void FUN_00348988(CPhysical* self);
+    void CPhysical_ProcessControl(CPhysical* self) __asm__("FUN_00348988");
     void FUN_0034e1d8(f32 p1, f32 p2, f32 p3, void* self, CVector* normal, CVector* pos, CVector* dir, f32* outImpulse);
     void FUN_0034e348(f32 p1, f32 p2, void* self, CVector* normal, CVector* pos, CVector* dir);
     void FUN_00134a28(CAutomobile* self);
@@ -3084,7 +3084,7 @@ void CAutomobile::ProcessControl(void) {
     }
     case STATUS_SIMPLE: {
         FUN_00428c48(this);
-        FUN_00348988(this);
+        CPhysical_ProcessControl(this);
         FUN_00433918(this, bInit);
         m_nDriveWheelsOnGroundPrev = m_nDriveWheelsOnGround;
         m_nDriveWheelsOnGround = 4;
@@ -3388,7 +3388,7 @@ void CAutomobile::ProcessControl(void) {
             m_matrix.up = CrossProduct(m_matrix.at, m_matrix.right);
         }
 
-        FUN_00348988(this);
+        CPhysical_ProcessControl(this);
         ProcessBuoyancy();
         if (m_nModelIndex == -0x3D8) {
             ((void (*)(CAutomobile*))((void**)m_vtable)[0xDC / 4])(this);

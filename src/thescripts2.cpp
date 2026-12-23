@@ -242,7 +242,7 @@ extern "C" {
     void FUN_0011ca40(void*);
     void FUN_0011cf50(void*);
     void FUN_00130dc8(void*);
-    void* FUN_00130f40(void*, s16, s32);
+    void* CObject_Construct(void*, s16, s32) __asm__("FUN_00130f40");
     void FUN_00131248(void*, s32);
     void* FUN_00131380(s32);
     void FUN_001313d0(void*);
@@ -2569,7 +2569,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
 
     s16 model0 = static_cast<s16>(gScriptModelIds[0x126 / 2]);
     CStreaming_RequestModel(model0, 4, 0);
-    CObject* door1 = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), model0, 0));
+    CObject* door1 = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), model0, 0));
     door1->ObjectCreatedBy = 2;
     CPlaceable_SetPosn(pos[0], pos[1], pos[2], door1);
     CVectorPad savedPos = door1->m_matrix.pos;
@@ -2584,7 +2584,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
 
     s16 model1 = static_cast<s16>(gScriptModelIds[0x128 / 2]);
     CStreaming_RequestModel(model1, 4, 0);
-    CObject* door2 = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), model1, 0));
+    CObject* door2 = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), model1, 0));
     door2->ObjectCreatedBy = 2;
     CPlaceable_SetPosn(pos[0] + ns * 5.64f, pos[1] + c * 5.64f, pos[2] + 5.168f, door2);
     savedPos = door2->m_matrix.pos;
@@ -2599,7 +2599,7 @@ s16 CreateScriptGarage(f32 angle, f32* pos) {
 
     s16 model2 = static_cast<s16>(gScriptModelIds[0x12A / 2]);
     CStreaming_RequestModel(model2, 4, 0);
-    CObject* door3 = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), model2, 0));
+    CObject* door3 = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), model2, 0));
     door3->ObjectCreatedBy = 2;
     CPlaceable_SetPosn(pos[0] + ns * -5.64f, pos[1] + c * -5.64f, pos[2] + 5.168f, door3);
     savedPos = door3->m_matrix.pos;

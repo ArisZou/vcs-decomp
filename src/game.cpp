@@ -17,7 +17,7 @@ extern "C" {
     extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern u32* CTheScripts_pActiveScripts __asm__("D_004CD3C4");
-    extern u32 D_0048A650;
+    extern u32 CMenuManager_m_bWantToLoad __asm__("D_0048A650");
     extern u32 D_004CD614;
     extern u8 D_004CD2D0;
     extern void* pWorldLevel __asm__("D_0048F4F8");
@@ -28,7 +28,7 @@ extern "C" {
     extern u8 D_0048748C;
     extern u8 D_0048748D;
     extern u8 D_0048748E;
-    extern u32 D_00489F24;
+    extern u32 b_FoundRecentSavedGameWantToLoad __asm__("D_00489F24");
     extern u32 D_004CD610;
     extern u8 D_0051C395;
     extern u32 D_0051C78C;
@@ -456,8 +456,8 @@ s32 CGame::Initialise(const char* datFile) {
     }
     FUN_00289c20();
     FUN_0025ba40();
-    s32 result = FUN_00255308(D_0048A650);
-    D_0048A650 = 0;
+    s32 result = FUN_00255308(CMenuManager_m_bWantToLoad);
+    CMenuManager_m_bWantToLoad = 0;
     FUN_00365898();
     FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
     FUN_002e9c50();
@@ -660,8 +660,8 @@ s32 FUN_003b9b60(const char* datFile) {
     }
     FUN_00289c20();
     FUN_0025ba40();
-    s32 res = FUN_00255308(D_0048A650);
-    D_0048A650 = 0;
+    s32 res = FUN_00255308(CMenuManager_m_bWantToLoad);
+    CMenuManager_m_bWantToLoad = 0;
     FUN_00365898();
     FUN_0021e170(D_004BCF40, D_004BCF58, 0, 0);
     FUN_002e9c50();
@@ -841,13 +841,13 @@ void CGame::InitialiseWhenRestarting(void) {
     D_0048748D = 0;
     D_0048748E = 0;
     CTimer_Initialise();
-    if (D_00489F24 == 1 || D_0048A650 == 0) {
+    if (b_FoundRecentSavedGameWantToLoad == 1 || CMenuManager_m_bWantToLoad == 0) {
         FUN_0021dbf0(D_004BD068);
         FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
         FUN_0021dad8(1);
         FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
         FUN_0021dad8(1);
-        if (D_0048A650 != 0 || D_00489F24 != 0) {
+        if (CMenuManager_m_bWantToLoad != 0 || b_FoundRecentSavedGameWantToLoad != 0) {
             FUN_003ae720();
             for (s32 i = 0; i < 40; i++) {
                 FUN_003b6918(CMenuManager_GetInstance(), D_004BD070, 1);
@@ -858,13 +858,13 @@ void CGame::InitialiseWhenRestarting(void) {
             }
         }
     }
-    D_00489F24 = 0;
+    b_FoundRecentSavedGameWantToLoad = 0;
     FUN_003775d0(TheCamera);
-    if (D_0048A650 != 0) {
+    if (CMenuManager_m_bWantToLoad != 0) {
         FUN_003ae720();
     }
-    s32 res = FUN_003ba0c8(D_0048A650);
-    if (D_0048A650 != 0) {
+    s32 res = FUN_003ba0c8(CMenuManager_m_bWantToLoad);
+    if (CMenuManager_m_bWantToLoad != 0) {
         FUN_003ad818();
         if (res == 1) {
             FUN_002fa8e8(DMAudio, m_snTimeInMilliseconds);
@@ -909,7 +909,7 @@ void CGame::InitialiseWhenRestarting(void) {
             FUN_003e5cf8();
         }
     }
-    D_0048A650 = 1;
+    CMenuManager_m_bWantToLoad = 1;
     CTimer_Update();
     cDMAudio_ChangeMusicMode(DMAudio, 1);
     D_0048A63C = 0;
@@ -937,7 +937,7 @@ struct FrontEndState {
 } // namespace
 
 void CGame::Process(void) {
-    if (D_0048A650 != 0) {
+    if (CMenuManager_m_bWantToLoad != 0) {
         FUN_00255d88();
         FUN_002559c8();
         FUN_00378dd8(TheCamera);
@@ -945,7 +945,7 @@ void CGame::Process(void) {
         D_0051C395 = 0;
         FUN_00378dd8(TheCamera);
         FUN_003cbe90(TheCamera + 0x30);
-        D_0048A650 = 0;
+        CMenuManager_m_bWantToLoad = 0;
     }
     CPad_UpdatePads();
     AudioManagerState* audio = reinterpret_cast<AudioManagerState*>(D_0051C660);
@@ -967,7 +967,7 @@ void CGame::Process(void) {
         }
         FUN_003b5138(CMenuManager_GetInstance());
     }
-    if (D_0048A650 == 0 && D_00486DF0 == 0) {
+    if (CMenuManager_m_bWantToLoad == 0 && D_00486DF0 == 0) {
         FUN_00367450(TheZones);
         FUN_002f4d98();
         FUN_003cb9d8();
@@ -986,11 +986,11 @@ void CGame::Process(void) {
         if (D_0048A620 == 0) {
             FUN_00228840();
         }
-        if (D_0048A650 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0) {
             FUN_003e3720();
         }
         FUN_002559c8();
-        if (D_0048A650 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0) {
             FUN_00244d48();
             FUN_003a6860();
             FUN_0022d1f8();
@@ -1003,7 +1003,7 @@ void CGame::Process(void) {
         FUN_00279240();
         FUN_001e9c90();
         FUN_002bd478(gFireManager);
-        if (D_0048A650 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0) {
             FUN_002f4d98();
             FUN_002afe80(1);
             FUN_002f4d78();
@@ -1021,7 +1021,7 @@ void CGame::Process(void) {
         FUN_0018cd88();
         FUN_00243730();
         FUN_001878f0();
-        if (D_0048A650 == 0 && D_00486DF0 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0 && D_00486DF0 == 0) {
             FUN_0023b260();
         }
         FUN_001933c0();
@@ -1033,12 +1033,12 @@ void CGame::Process(void) {
         FUN_00225b38();
         FUN_001ccec0(gTimeCycle);
         FUN_0040ce30();
-        if (D_0048A650 == 0 && D_0048A654 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0 && D_0048A654 == 0) {
             FUN_00378dd8(TheCamera);
         }
         FUN_0024c428();
         FUN_00175620();
-        if (D_0048A650 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0) {
             FUN_0027e1c8();
             FUN_0027c308();
             FUN_0038d710();
@@ -1057,7 +1057,7 @@ s32 CGame::CanSeeWaterFromCurrArea(void) {
 }
 #else
 void FUN_003ba8d8(void) {
-    if (D_0048A650 != 0) {
+    if (CMenuManager_m_bWantToLoad != 0) {
         FUN_00255d88();
         FUN_002559c8();
         FUN_00378dd8(TheCamera);
@@ -1065,7 +1065,7 @@ void FUN_003ba8d8(void) {
         D_0051C395 = 0;
         FUN_00378dd8(TheCamera);
         FUN_003cbe90(TheCamera + 0x30);
-        D_0048A650 = 0;
+        CMenuManager_m_bWantToLoad = 0;
     }
     CPad_UpdatePads();
     u8* audio = D_0051C660;
@@ -1086,7 +1086,7 @@ void FUN_003ba8d8(void) {
         }
         FUN_003b5138(CMenuManager_GetInstance());
     }
-    if (D_0048A650 == 0 && D_00486DF0 == 0) {
+    if (CMenuManager_m_bWantToLoad == 0 && D_00486DF0 == 0) {
         FUN_00367450(TheZones);
         FUN_002f4d98();
         FUN_003cb9d8();
@@ -1105,11 +1105,11 @@ void FUN_003ba8d8(void) {
         if (D_0048A620 == 0) {
             FUN_00228840();
         }
-        if (D_0048A650 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0) {
             FUN_003e3720();
         }
         FUN_002559c8();
-        if (D_0048A650 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0) {
             FUN_00244d48();
             FUN_003a6860();
             FUN_0022d1f8();
@@ -1122,7 +1122,7 @@ void FUN_003ba8d8(void) {
         FUN_00279240();
         FUN_001e9c90();
         FUN_002bd478(gFireManager);
-        if (D_0048A650 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0) {
             FUN_002f4d98();
             FUN_002afe80(1);
             FUN_002f4d78();
@@ -1139,7 +1139,7 @@ void FUN_003ba8d8(void) {
         FUN_0018cd88();
         FUN_00243730();
         FUN_001878f0();
-        if (D_0048A650 == 0 && D_00486DF0 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0 && D_00486DF0 == 0) {
             FUN_0023b260();
         }
         FUN_001933c0();
@@ -1151,12 +1151,12 @@ void FUN_003ba8d8(void) {
         FUN_00225b38();
         FUN_001ccec0(gTimeCycle);
         FUN_0040ce30();
-        if (D_0048A650 == 0 && D_0048A654 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0 && D_0048A654 == 0) {
             FUN_00378dd8(TheCamera);
         }
         FUN_0024c428();
         FUN_00175620();
-        if (D_0048A650 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0) {
             FUN_0027e1c8();
             FUN_0027c308();
             FUN_0038d710();

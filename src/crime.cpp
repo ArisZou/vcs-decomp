@@ -7,7 +7,7 @@ extern "C" {
     extern const char D_004BC2B0[];
 
     s32 FUN_0040d4a8(void);
-    void FUN_00473dc8(const char* msg);
+    void DPRINT(const char* msg) __asm__("FUN_00473dc8");
     void FUN_002fa6a8(void* audio, s32 type, const CVectorPad* pos);
     void FUN_003aa918(CWanted* wanted);
 
@@ -170,7 +170,7 @@ void CWanted::ReportCrimeNow(eCrimeType type, const CVectorPad& coors, bool poli
         m_nChaos += 100.0f * chaos;
         break;
     default:
-        FUN_00473dc8(D_004BC2B0);
+        DPRINT(D_004BC2B0);
         break;
     }
 

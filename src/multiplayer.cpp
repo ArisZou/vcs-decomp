@@ -200,7 +200,7 @@ extern const char D_004B7D58[];
 extern const char D_004B7D60[];
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
-extern u8 D_004CD121;
+extern u8 CHud_m_HideRadar __asm__("D_004CD121");
 extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern u32 D_004CD440;
@@ -590,7 +590,7 @@ void CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
 void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
 void FUN_003f4450(s32, void*);
 s32 FindNodeClosestToCoors(f32, u32, void*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00268880");
-s32 FUN_00218758(void*);
+s32 CPed_HasNextPathNode(void*) __asm__("FUN_00218758");
 void FUN_00218788(void*, void*);
 void FUN_0026b200(void*, u32, s32);
 void FUN_0039d340(s32);
@@ -698,13 +698,13 @@ void CPed_ResetPedState(CPed*) __asm__("FUN_00201ef0");
 void CPed_SetLookTimer(CPed*, s32) __asm__("FUN_00203a70");
 s32 FUN_00204c40(CPed*);
 void FUN_00218400(f32, CPed*);
-void FUN_002189e0(CVectorPad*, CPed*);
+void CPed_GetSeekPosition(CVectorPad*, CPed*) __asm__("FUN_002189e0");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 s64 FUN_00443bc8(u64, s32);
 s32 CWorld_ProcessLineOfSight(void*, CVectorPad*, void*, void*, s32, s32, s32, s32) __asm__("FUN_001908c0");
 s32 CWorld_TestSphereAgainstWorld(f32, CVectorPad*, CPed*, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
 void FUN_001d0970(CPed*, CPed*);
-void FUN_00200168(CPed*);
+void CPed_SetWeaponSlot(CPed*) __asm__("FUN_00200168");
 void CPed_SetWanderPath(CPed*, s8) __asm__("FUN_00206568");
 void FUN_00206ce8(CPed*);
 s32 FUN_00212dd0(CPed*);
@@ -739,7 +739,7 @@ CPed* FUN_00218a48(CPed*);
 void CPed_ClearDuck(CPed*, s32) __asm__("FUN_0030a468");
 s32 CWorld_GetIsLineOfSightClear(const CVectorPad*, const CVectorPad*, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
 s32 FUN_003ea160(CVehicle*);
-s32 FUN_0020c320(CPed*);
+s32 CPed_IsGangMember(CPed*) __asm__("FUN_0020c320");
 void CPed_SetMyVehicle(CPed*, CVehicle*) __asm__("FUN_002195d8");
 s32 CPed_GetWeaponSlot(CPed*, s32) __asm__("FUN_00200148");
 CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
@@ -957,7 +957,7 @@ void DrawHudZoneName(CHud* hud) {
         Font_Reset();
         Font_SetJustify(0x14);
         Font_SetScale(1.0f);
-        if (D_004CD121 == 0 && hud->m_pZoneToPrint != NULL) {
+        if (CHud_m_HideRadar == 0 && hud->m_pZoneToPrint != NULL) {
             CRGBA color;
             RGBA_Make(&color, 0xFF, 0xFF, 0xFF, (s32)alpha & 0xFF);
             f32 height = Font_GetHeight();
@@ -2968,10 +2968,10 @@ void CCopPed_ProcessControl(CPed* ped) {
                 } else {
                     CVectorPad seekPos1;
                     CVectorPad seekPos2;
-                    FUN_002189e0(&seekPos1, ped);
+                    CPed_GetSeekPosition(&seekPos1, ped);
                     bool nearZ = false;
                     if (seekPos1.z < ped->m_matrix.pos.z + 1.5f) {
-                        FUN_002189e0(&seekPos2, ped);
+                        CPed_GetSeekPosition(&seekPos2, ped);
                         if (ped->m_matrix.pos.z - 0.3f < seekPos2.z) {
                             nearZ = true;
                         }
@@ -3046,7 +3046,7 @@ void CCopPed_ProcessControl(CPed* ped) {
             if (CWeapon_IsTypeMelee(ped->GetWeapon()) != 0) {
                 for (s32 i = 3; i < 7; i++) {
                     if (ped->m_Weapons[i].m_eWeaponType != 0) {
-                        FUN_00200168(ped);
+                        CPed_SetWeaponSlot(ped);
                         break;
                     }
                 }
@@ -3229,7 +3229,7 @@ void CCopPed_CopAI(CPed* ped) {
             }
 
             bool isCriminalOrGang = (nearPed->m_nPedType == PEDTYPE_CRIMINAL) ||
-                                    FUN_0020c320(nearPed) != 0;
+                                    CPed_IsGangMember(nearPed) != 0;
             if (isCriminalOrGang && IsPedInControl(nearPed) != 0) {
                 if ((CPedType_ms_apPedType[PEDTYPE_COP][2] & CPedType_ms_apPedType[nearPed->m_nPedType][0]) == 0) {
                     bool anotherCopChasesHim = false;
@@ -4027,7 +4027,7 @@ void CCopPed_ProcessStinger(CPed* ped) {
     if (node == -1) {
         return;
     }
-    if (FUN_00218758(ped) == 0) {
+    if (CPed_HasNextPathNode(ped) == 0) {
         return;
     }
     FUN_00218788(ped, &searchPos);

@@ -142,8 +142,8 @@ extern "C" {
     void FUN_003c3250(void* ent);
 
     s32 FUN_00285c20(void* pad);
-    s32 FUN_00285940(void* pad);
-    s32 FUN_00285ab0(void* pad);
+    s32 CPad_GetLookLeft(void* pad) __asm__("FUN_00285940");
+    s32 CPad_GetLookRight(void* pad) __asm__("FUN_00285ab0");
     s32 FUN_00285dd0(void* pad);
     void CHud_Alloc(void) __asm__("FUN_00470cf8");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
@@ -2359,7 +2359,7 @@ void CCam::Process(void) {
 
         if (DirectionWasLooking != 3) {
             if (FUN_00285c20(GetPad(0)) == 0 ||
-                (FUN_00285940(GetPad(0)) == 0 && FUN_00285ab0(GetPad(0)) == 0)) {
+                (CPad_GetLookLeft(GetPad(0)) == 0 && CPad_GetLookRight(GetPad(0)) == 0)) {
                 TheCamera.m_bCamDirectlyInFront = 1;
             }
         }
@@ -2545,13 +2545,13 @@ void CCam::Process(void) {
                     TheCamera.m_bJust_Switched = 1;
                 }
                 DirectionWasLooking = 3;
-            } else if (FUN_00285940(GetPad(0)) != 0) {
+            } else if (CPad_GetLookLeft(GetPad(0)) != 0) {
                 LookLeftRight(0);
                 if (DirectionWasLooking != 1) {
                     TheCamera.m_bJust_Switched = 1;
                 }
                 DirectionWasLooking = 1;
-            } else if (FUN_00285ab0(GetPad(0)) != 0) {
+            } else if (CPad_GetLookRight(GetPad(0)) != 0) {
                 LookLeftRight(1);
                 if (DirectionWasLooking != 2) {
                     TheCamera.m_bJust_Switched = 1;

@@ -66,7 +66,7 @@ extern u8 gParticleData __asm__("D_0070F318");
 extern const char* D_0072A67C;
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern void* pWorldLevel __asm__("D_0048F4F8");
-extern s32 D_00489F24;
+extern s32 b_FoundRecentSavedGameWantToLoad __asm__("D_00489F24");
 extern u8 TheMemoryCard __asm__("D_00510480");
 extern u8* gRadar __asm__("D_0048F548");
 extern CHud* TheHud __asm__("D_0048F374");
@@ -2015,7 +2015,7 @@ s32 CMenuManager_HandleModeSelect(CMenuManager* self, u8 arg) {
         CMenuManager* mgr = (CMenuManager*)CMenuManager_GetInstance();
         mgr->m_unk58 = 1;
         FUN_003ac960();
-        D_00489F24 = 1;
+        b_FoundRecentSavedGameWantToLoad = 1;
     } else {
         CMenuManager* mgr = (CMenuManager*)CMenuManager_GetInstance();
         CMenuManager_SwitchPage(mgr, D_004BCC60);
@@ -2029,7 +2029,7 @@ s32 FUN_003b84f0(CMenuManager* self, u8 arg) {
         CMenuManager* mgr = (CMenuManager*)CMenuManager_GetInstance();
         mgr->m_unk58 = 1;
         FUN_003ac960();
-        D_00489F24 = 1;
+        b_FoundRecentSavedGameWantToLoad = 1;
     } else {
         CMenuManager* mgr = (CMenuManager*)CMenuManager_GetInstance();
         CMenuManager_SwitchPage(mgr, D_004BCC60);

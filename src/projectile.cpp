@@ -35,7 +35,7 @@ extern "C" {
     void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
     void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
     void CExplosion_AddExplosion(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, u32 time, u8 makeSound, u32 unk7, u32 unk8) __asm__("FUN_002e1140");
-    void FUN_00473dc8(const char* msg);
+    void DPRINT(const char* msg) __asm__("FUN_00473dc8");
     s32 FUN_0020c400(CEntity* ped);
     CEntity* IsPedPlayer(CEntity* ped) __asm__("FUN_0020c310");
     CEntity* CPed_GetSeekTarget(CEntity* ped) __asm__("FUN_00218990");
@@ -248,7 +248,7 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
         break;
     }
     default:
-        FUN_00473dc8(D_004A5F38);
+        DPRINT(D_004A5F38);
         break;
     }
 
@@ -303,7 +303,7 @@ u8 AddProjectileTowardTarget(f32 speed, CEntity* entity, s32 weapon, const CVect
         placeable.m_matrix.up.y = -fwd.y;
         placeable.m_matrix.up.z = -fwd.z;
     } else {
-        FUN_00473dc8(D_004A5F38);
+        DPRINT(D_004A5F38);
     }
 
     return CreateProjectile(0.75f, weapon, entity, &placeable.m_matrix, &velocity, gravity, explosionTime, 0, extraArg, 0, -1);

@@ -722,7 +722,7 @@ extern u16 D_004CD3EE;
 extern u8 D_004CD3F0;
 extern s32 D_004CD3F4;
 extern s32 D_004CD2A8;
-extern u8 D_004CD121;
+extern u8 CHud_m_HideRadar __asm__("D_004CD121");
 extern u8 D_004CD120;
 extern tScriptMarker D_0050CE10[];
 extern intro_text_line CTheScripts_IntroTextLines[20] __asm__("D_0050D010");
@@ -1168,7 +1168,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
     D_004CD3F4 = 0;
     D_004CD29C = 0;
     D_004CD2A8 = 0;
-    D_004CD121 = 0;
+    CHud_m_HideRadar = 0;
     D_004CD120 = 0;
 
     tScriptMarker* marker = D_0050CE10;

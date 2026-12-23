@@ -231,7 +231,7 @@ extern "C" {
     CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(void* ped) __asm__("FUN_00237fb0");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 DMAudio[] __asm__("D_00520D60");
-    void FUN_003c3e58(void* self);
+    void CEntity_Render(void* self) __asm__("FUN_003c3e58");
     void FUN_00395190(void* modelInfo, void* col1, void* col2);
     void RwFrameForAllObjects(void* frame, void* cb, void* data) __asm__("FUN_001b47a0");
     void FUN_003eee30(void* self, void* atomic, s32 alpha);
@@ -326,12 +326,12 @@ extern "C" {
     s32 CVehicle_SetHandbrake(void* self, s32 value) __asm__("FUN_003f3718");
     void SetFrictionMoveSpeed(void* self, const CVectorPad* speed) __asm__("FUN_003562c0");
     s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
-    s32 FUN_00285460(void* pad);
-    u32 FUN_00285ab0(void* pad);
-    u32 FUN_00285940(void* pad);
+    s32 CPad_GetSteeringUpDown(void* pad) __asm__("FUN_00285460");
+    u32 CPad_GetLookRight(void* pad) __asm__("FUN_00285ab0");
+    u32 CPad_GetLookLeft(void* pad) __asm__("FUN_00285940");
     s32 FUN_00285e08(void* pad);
     s32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
-    s32 FUN_00286030(void* pad);
+    s32 CPad_GetBrake(void* pad) __asm__("FUN_00286030");
     void FUN_00237c30(void* ped);
     CPed* FUN_0024a430(void);
 

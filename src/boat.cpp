@@ -98,7 +98,7 @@ extern "C" {
     void FUN_001b4a10(void* ptr);
     void CVehicle_PreRenderNoOp(void* ptr) __asm__("FUN_003ef900");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
-    void FUN_003c3e58(void* ptr);
+    void CEntity_Render(void* ptr) __asm__("FUN_003c3e58");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void FUN_003cb938(s32 modelIndex, void* flags);
     void* CVehicle_NewFromPool(s32 size) __asm__("FUN_003e68e0");
@@ -313,7 +313,7 @@ void CPlaneEntity::Render() {
             CGameState_Alloc();
         }
         if (*reinterpret_cast<s32*>(gGameState + 0x1C) == 0) {
-            FUN_003c3e58(this);
+            CEntity_Render(this);
         }
     }
 }
@@ -326,7 +326,7 @@ void FUN_0022cf80(void* self) {
             CGameState_Alloc();
         }
         if (*(s32*)(gGameState + 0x1C) == 0) {
-            FUN_003c3e58(self);
+            CEntity_Render(self);
         }
     }
 }

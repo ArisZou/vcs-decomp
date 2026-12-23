@@ -95,7 +95,7 @@ extern "C" {
     void FUN_003bc6c8(f32 val, void* ped, s32 state, CVectorPad* v);
     void CPed_RestorePreviousObjective(void* ped) __asm__("FUN_003bc8f8");
 
-    void FUN_001d0820(void* ped);
+    void CPed_ClearPointGunAt(void* ped) __asm__("FUN_001d0820");
     s32 FUN_001d8d78(f32 val, void* ped);
     void SetMoveState(void* ped, s32 moveState) __asm__("FUN_001ef918");
     s32 FUN_001fd9e0(void* ped);
@@ -778,7 +778,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     }
 
     m_nPedFlags0 &= ~0x8000000000ULL;
-    FUN_001d0820(this);
+    CPed_ClearPointGunAt(this);
     FUN_003bb3d8(this, 0);
 
     if (FUN_003bb4a0(this, m_objective) != 0 && FUN_003bb4a0(this, newObj) == 0) {
@@ -956,7 +956,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist) {
             }
         }
     }
-    FUN_001d0820(this);
+    CPed_ClearPointGunAt(this);
     FUN_003bb3d8(this, 0);
     m_nPedFlags0 &= ~0x8000000000ULL;
     if (FUN_003bb4a0(this, m_objective) != 0) {
@@ -998,7 +998,7 @@ extern "C" void SetObjectiveFollowRoute(CPed* ped, s32 newObj, s16 routeId, s16 
         return;
     }
     if (ped->m_objective != newObj || newObj != 0x1E || FUN_003c1168(ped, routeId, routeMode) == 0) {
-        FUN_001d0820(ped);
+        CPed_ClearPointGunAt(ped);
         FUN_003bb3d8(ped, 0);
         ped->m_nPedFlags0 &= ~0x8000000000ULL;
         if (FUN_003bb4a0(ped, ped->m_objective) != 0) {
@@ -1033,7 +1033,7 @@ void FUN_003bc028(void* ped, s32 state, s16 a, s16 b) {
         }
         s32 cur = *(s32*)(p + 0x8A4);
         if (cur != state || state != 0x1E || FUN_003c1168(ped, a, b) == 0) {
-            FUN_001d0820(ped);
+            CPed_ClearPointGunAt(ped);
             FUN_003bb3d8(ped, 0);
             *(u64*)(p + 0x1C8) &= 0xFFFFFF7FFFFFFFFFULL;
             if (FUN_003bb4a0(ped, *(s32*)(p + 0x8A4)) != 0) {
@@ -1077,7 +1077,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
             }
         }
     }
-    FUN_001d0820(this);
+    CPed_ClearPointGunAt(this);
     FUN_003bb3d8(this, 0);
     m_nPedFlags0 &= ~0x8000000000ULL;
     switch (newObj) {
@@ -1188,7 +1188,7 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc148);
 extern "C" void SetObjectiveWithHeading(f32 heading, CPed* ped, s32 newObj, CVectorPad* dest) __asm__("FUN_003bc6c8");
 extern "C" void SetObjectiveWithHeading(f32 heading, CPed* ped, s32 newObj, CVectorPad* dest) {
     if (newObj == 0x27 || newObj == 0x28 || newObj == 0x2B || newObj == 0x2C || newObj == 0x2D || newObj == 0x35) {
-        FUN_001d0820(ped);
+        CPed_ClearPointGunAt(ped);
         CVectorPad tmp = *dest;
         FUN_003bc148(ped, newObj, &tmp);
         ped->m_attractorHeading = heading;
@@ -1197,7 +1197,7 @@ extern "C" void SetObjectiveWithHeading(f32 heading, CPed* ped, s32 newObj, CVec
 #else
 void FUN_003bc6c8(f32 val, void* ped, s32 state, CVectorPad* v) {
     if (state == 0x27 || state == 0x28 || state == 0x2B || state == 0x2C || state == 0x2D || state == 0x35) {
-        FUN_001d0820(ped);
+        CPed_ClearPointGunAt(ped);
         CVectorPad tmp = *v;
         FUN_003bc148(ped, state, &tmp);
         *(f32*)((u8*)ped + 0x2A0) = val;

@@ -54,7 +54,7 @@ extern "C" {
     void FUN_00203ce8(void* ped);
     s32 FUN_002ee4c0(void* unk);
     s32 FUN_00218d48(void* ped);
-    s32 FUN_0020c320(void* ped);
+    s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     void* GetPad(s32 padIdx) __asm__("FUN_002852a8");
     s32 FUN_00285690(void* pad);
     s32 FUN_002857e8(void* pad);
@@ -67,7 +67,7 @@ extern "C" {
     void SetPedSeekPos(void* ped, void* vec) __asm__("FUN_00218500");
     void FUN_002185d0(void* ped, s32 unk);
     void FUN_00218640(void* ped, void* vec);
-    void FUN_001d0820(void* ped);
+    void CPed_ClearPointGunAt(void* ped) __asm__("FUN_001d0820");
     CPlayerInfo* CPlayerPed_GetPlayerInfoForThisPlayerPed(CPed* ped) __asm__("FUN_00237fb0");
     void FUN_00202208(CPed* ped);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -1223,7 +1223,7 @@ u32 CPed::ScanForThreats() {
         if (shooter != NULL) {
             s32 pedType = m_nPedType;
             if (pedType != shooter->m_nPedType || pedType == 4 || pedType == 5) {
-                if (FUN_0020c320(this) == 0) {
+                if (CPed_IsGangMember(this) == 0) {
                     FUN_002186e8(this, shooter);
                     return 0x100000;
                 }
@@ -1993,7 +1993,7 @@ s32 CPed::CanWeChat(CPed* other) {
     if (m_nPedType == PEDTYPE_CRIMINAL) return 0;
     if (other->m_nPedType == PEDTYPE_COP) return 0;
     if (::IsPedPlayer(other) != 0) return 0;
-    if ((FUN_0020c320(this) != 0 || FUN_0020c320(other) != 0) &&
+    if ((CPed_IsGangMember(this) != 0 || CPed_IsGangMember(other) != 0) &&
         m_nPedType != other->m_nPedType) {
         return 0;
     }
@@ -2010,7 +2010,7 @@ s32 FUN_001f1c50(u8* ped1, u8* ped2) {
     if (*(s32*)(ped1 + 0x550) == 0x12) return 0;
     if (*(s32*)(ped2 + 0x550) == 6) return 0;
     if (::IsPedPlayer(ped2) != 0) return 0;
-    if ((FUN_0020c320(ped1) != 0 || FUN_0020c320(ped2) != 0) &&
+    if ((CPed_IsGangMember(ped1) != 0 || CPed_IsGangMember(ped2) != 0) &&
         *(s32*)(ped1 + 0x550) != *(s32*)(ped2 + 0x550)) {
         return 0;
     }
@@ -2383,7 +2383,7 @@ void CPed::ClearAll() {
         m_fleeTimer = 0;
         m_pThreatEx = NULL;
         m_bFlag9 = 1;
-        FUN_001d0820(this);
+        CPed_ClearPointGunAt(this);
         m_nPedFlags0 &= ~8ULL;
         m_nPedFlags0 |= 0x80000ULL;
         bKnockedOffBike = false;

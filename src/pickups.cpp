@@ -255,7 +255,7 @@ extern "C" {
     void FUN_002379c0(void* ped, s32 armor);
     void* FUN_00131380(s32 size);
     void* FUN_001313a8(s32 size, s32 id);
-    CEntity* FUN_00130f40(void* mem, u16 model, s32 arg3);
+    CEntity* CObject_Construct(void* mem, u16 model, s32 arg3) __asm__("FUN_00130f40");
     void FUN_00288320(s32 handle);
     void DestroyRwMatrix(void* unk) __asm__("FUN_002c04c8");
 
@@ -1865,9 +1865,9 @@ void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** ou
     }
 
     if (handle < 0) {
-        *outObj = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), pickup->m_eModelIndex, 0));
+        *outObj = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), pickup->m_eModelIndex, 0));
         if (extraModel != -1) {
-            *outExtraObj = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), (u16)extraModel, 0));
+            *outExtraObj = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), (u16)extraModel, 0));
         }
     } else {
         FUN_00288320(handle);
@@ -1875,10 +1875,10 @@ void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** ou
             FUN_00288320(extraHandle);
         }
         if (*outObj == NULL) {
-            *outObj = static_cast<CObject*>(FUN_00130f40(FUN_001313a8(0x1F0, handle << 8), pickup->m_eModelIndex, 0));
+            *outObj = static_cast<CObject*>(CObject_Construct(FUN_001313a8(0x1F0, handle << 8), pickup->m_eModelIndex, 0));
         }
         if (extraHandle >= 0 && extraModel != -1 && *outExtraObj == NULL) {
-            *outExtraObj = static_cast<CObject*>(FUN_00130f40(FUN_001313a8(0x1F0, extraHandle << 8), (u16)extraModel, 0));
+            *outExtraObj = static_cast<CObject*>(CObject_Construct(FUN_001313a8(0x1F0, extraHandle << 8), (u16)extraModel, 0));
         }
     }
 

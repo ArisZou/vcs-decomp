@@ -296,7 +296,7 @@ extern "C" {
     void CParticle_AddParticleColor(f32, s32, void*, void*, s32, void*, s32, s32, s32) __asm__("FUN_001e9078");
     void FUN_001f3060(void*);
     s32 CPed_GetLocalDirectionOffset(void*, void*) __asm__("FUN_001fbbf0");
-    s32 FUN_0020c320(CPed*);
+    s32 CPed_IsGangMember(CPed*) __asm__("FUN_0020c320");
     void CPed_SetVehicleAnim(CPed*, CAnimBlendAssociation*) __asm__("FUN_00219418");
     CAnimBlendAssociation* CPed_GetVehicleAnim(CPed*) __asm__("FUN_00219438");
     CAnimBlendAssociation* CAnimManager_AddAnimation(void*, RwObject*, s32, s32) __asm__("FUN_00224fd0");
@@ -318,11 +318,11 @@ extern "C" {
     void FUN_002839d0(f32, f32, f32, void*, s32, s32);
     void* GetPad(s32) __asm__("FUN_002852a8");
     s32 CPad_GetSteeringLeftRight(void*) __asm__("FUN_002852c0");
-    s32 FUN_00285460(void*);
+    s32 CPad_GetSteeringUpDown(void*) __asm__("FUN_00285460");
     s32 FUN_00285f20(void*);
     s32 FUN_00285f40(void*);
     s32 FUN_00285fa0(void*);
-    s32 FUN_00286030(void*);
+    s32 CPad_GetBrake(void*) __asm__("FUN_00286030");
     s32 CPad_GetAccelerate(void*) __asm__("FUN_002861d0");
     f32 FUN_0028b270(void);
     void FUN_002aa058(void*);
@@ -350,7 +350,7 @@ extern "C" {
     void FUN_00346a10(void*, void*, void*);
     void CPhysical_ApplyMoveForce(f32, f32, f32, void*) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32, f32, f32, f32, f32, f32, void*) __asm__("FUN_00347e78");
-    void FUN_00348988(void*);
+    void CPhysical_ProcessControl(void*) __asm__("FUN_00348988");
     void FUN_00356288(f32, f32, f32, void*);
     void SetFrictionMoveSpeed(void*, void*) __asm__("FUN_003562c0");
     void FUN_0035aeb8(u16*, void*);
@@ -367,7 +367,7 @@ extern "C" {
     void FUN_0039fb38(RwObject*, RwFrame*);
     void CPlaceable_SetHeading(f32, void*) __asm__("FUN_003a60c8");
     void FUN_003c2b88(void*, s32);
-    void FUN_003c3e58(void*);
+    void CEntity_Render(void*) __asm__("FUN_003c3e58");
     s32 FUN_003c42c0(void*);
     s32 GetVehicleAppearance(void*) __asm__("FUN_003e6938");
     void FUN_003e86d0(void*);
@@ -2143,7 +2143,7 @@ void CBoat::Render() {
     FUN_00395190(modelInfo, m_aColIndices1, m_aColIndices2);
     m_nSetPieceExtendedRangeTime = static_cast<u32>(m_snTimeInMilliseconds) + 3000;
     if (bWheelsOnlyCheat == 0) {
-        FUN_003c3e58(this);
+        CEntity_Render(this);
     }
 }
 #else
@@ -2154,7 +2154,7 @@ void FUN_0019ecc8(void* boat) {
     FUN_00395190(mi, p + 0x224, p + 0x228);
     *(s32*)(p + 0x288) = (s32)m_snTimeInMilliseconds + 3000;
     if (D_0048A154 == 0) {
-        FUN_003c3e58(boat);
+        CEntity_Render(boat);
     }
 }
 #endif
@@ -2646,7 +2646,7 @@ void CBoat::ProcessControl() {
         m_bIsAnchored = false;
         m_fOrientation = -9999.99f;
         FUN_00428c48(this);
-        FUN_00348988(this);
+        CPhysical_ProcessControl(this);
         bBoatInWater = true;
         m_nOutOfWaterCounter = 0;
         m_bIsInWater = true;
@@ -2704,7 +2704,7 @@ void CBoat::ProcessControl() {
     typedef void (*VehicleDamageFn)(CBoat*, f32, u16, void*, void*, void*, s32);
     ((VehicleDamageFn)((void**)m_vtable)[0xD4 / 4])(this, 0.0f, 0, NULL, NULL, NULL, 0x2A);
     bool separateTurnForce = m_bHasHitWall;
-    FUN_00348988(this);
+    CPhysical_ProcessControl(this);
 
     if (m_nModelIndex == 0x116) {
         CVectorPad speed = m_vecFrictionMoveSpeed;
@@ -4005,7 +4005,7 @@ attach_2fd838:
 tail:
     if (targetPed != NULL) {
         FUN_00300818(targetPed, this, ped->m_vehDoor, 0);
-        if (FUN_0020c320(targetPed) != 0) {
+        if (CPed_IsGangMember(targetPed) != 0) {
             NotifyTargetPedJacked(targetPed, ped);
         }
         if (ped->m_nPedType == 6 && targetPed == static_cast<CPed*>(FindPlayerPed()) &&

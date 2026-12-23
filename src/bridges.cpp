@@ -64,7 +64,7 @@ extern "C" {
     void CWorldLevel_Alloc(void) __asm__("FUN_00471458");
     f32 FUN_0044a8e8(f32 x, f32 y);
     void* FUN_00131380(u32 size);
-    CObject* FUN_00130f40(void* mem, s32 modelIndex, s32 createRW);
+    CObject* CObject_Construct(void* mem, s32 modelIndex, s32 createRW) __asm__("FUN_00130f40");
 
     void FUN_001755e0(void);
 #ifdef NON_MATCHING
@@ -364,7 +364,7 @@ void FerrisWheel_CreateCabins(void) {
             for (s32 i = 0; i < 12; i++) {
                 D_0072D1F8[i] = 0.0f;
                 D_0072D228[i] = 0.0f;
-                CObject* cabin = FUN_00130f40(FUN_00131380(0x1F0), cabinModel, 1);
+                CObject* cabin = CObject_Construct(FUN_00131380(0x1F0), cabinModel, 1);
                 D_0072D258[i] = cabin;
                 if (cabin != NULL) {
                     cabin->SetPosn(D_00486020->m_matrix.pos.x,

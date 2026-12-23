@@ -9,7 +9,7 @@ extern s32 CPad_bInvertLook4Pad __asm__("D_00487A5C");
 extern s32 D_00487A58;
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 extern u8  D_0047A7D0;
-extern s32 D_0048A650;
+extern s32 CMenuManager_m_bWantToLoad __asm__("D_0048A650");
 extern s32 D_0048A674;
 extern u8  DMAudio[] __asm__("D_00520D60");
 
@@ -70,7 +70,7 @@ s32 FUN_00315fc0(void) {
 }
 
 s32 FUN_00315ff0(void) {
-    D_0048A650 = 0;
+    CMenuManager_m_bWantToLoad = 0;
     return 1;
 }
 

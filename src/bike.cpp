@@ -22,7 +22,7 @@ extern "C" {
     void CClumpModelInfo_FillFrameArray(void* clump, void* nodes) __asm__("FUN_001072b8");
     void* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
     void FUN_00395190(void* mi, void* a, void* b);
-    void FUN_003c3e58(void* ent);
+    void CEntity_Render(void* ent) __asm__("FUN_003c3e58");
     void FUN_00174a90(void* audio, s32 sound);
     u32 FUN_00408058(void);
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
@@ -43,7 +43,7 @@ extern "C" {
     void FUN_0036d480(void* ent, void* ref);
     void FUN_0034a930(void* a, void* b);
     void FUN_002c0988(void* dst, void* src, s32 op);
-    void FUN_0031a1e0(f32 r, void* out, void* pos, s32 n1, s32 n2);
+    void CColSphere_Set(f32 r, void* out, void* pos, s32 n1, s32 n2) __asm__("FUN_0031a1e0");
     void FUN_002fa458(f32 a, f32 b, void* mgr, s32 id, s32 snd, void* ent = NULL);
     void FUN_0043b558(void* veh);
     f32 FUN_004080b8(void);
@@ -78,9 +78,9 @@ extern "C" {
     s32 FUN_00285fa0(void* pad);
     void FUN_003f3718(void* veh, s32 on);
     s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
-    s32 FUN_00285460(void* pad);
+    s32 CPad_GetSteeringUpDown(void* pad) __asm__("FUN_00285460");
     s32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
-    s32 FUN_00286030(void* pad);
+    s32 CPad_GetBrake(void* pad) __asm__("FUN_00286030");
     void* FUN_0024a430(void);
     void FUN_00237c30(void* ped);
     s32 FUN_00225148(f32 speed, void* mgr, void* clump, s32 grp, s32 anim);
@@ -89,7 +89,7 @@ extern "C" {
     void CPed_SetFall(void* ped, s32 a, s32 b, s32 c) __asm__("FUN_002022f0");
     void FUN_002fd668(void);
     void FUN_00300818(void* ped, void* veh, s16 door, s32 a);
-    s32 FUN_0020c320(void* ped);
+    s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     void NotifyTargetPedJacked(void* p1, void* p2) __asm__("FUN_00307550");
     void* FUN_001787e8(void* clump, s32 animId);
     void FUN_0018eb70(f32 time, void* assoc);
@@ -3371,14 +3371,14 @@ void CVehicle_ChooseVehicleColour(CBike* bike) {
     CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(bike->m_nModelIndex));
     bike->m_nSetPieceExtendedRangeTime = CTimer::GetTimeInMilliseconds() + 3000;
     modelInfo->SetVehicleColour(bike->m_aColIndices1, bike->m_aColIndices2);
-    FUN_003c3e58(bike);
+    CEntity_Render(bike);
 }
 #else
 extern "C" void FUN_00343f30(CBike* self) {
     void* mi = (self->m_nModelIndex < ms_numModelInfos) ? ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
     *(s32*)((u8*)self + 0x288) = m_snTimeInMilliseconds + 3000;
     FUN_00395190(mi, (u8*)self + 0x224, (u8*)self + 0x228);
-    FUN_003c3e58(self);
+    CEntity_Render(self);
 }
 #endif
 
@@ -4077,7 +4077,7 @@ void CBike::PedAnimAlignCB(CPed* ped, s32 door) {
     BikeFlags64() |= BIKE_FLAG_BEING_PICKED_UP;
     if (targetPed != NULL) {
         FUN_00300818(targetPed, this, ped->m_vehDoor, 0);
-        if (FUN_0020c320(targetPed) != 0) {
+        if (CPed_IsGangMember(targetPed) != 0) {
             NotifyTargetPedJacked(targetPed, ped);
         }
         if (ped->m_nPedType == PEDTYPE_COP && targetPed == FindPlayerPed() &&

@@ -18,7 +18,7 @@ extern u32 D_00489F04;
 extern u32 D_00489F10;
 extern u32 D_00489F14;
 extern u32 D_00489F20;
-extern u32 D_00489F24;
+extern u32 b_FoundRecentSavedGameWantToLoad __asm__("D_00489F24");
 extern u32 CGame_currArea __asm__("D_00489F7C");
 extern f32 D_00489EE4;
 extern u32 D_00488284;
@@ -1481,7 +1481,7 @@ s32 FindMostRecentSavedGame(void) {
         FUN_002751d8(&TheMemoryCard, 0, D_00510554) != 0 &&
         FUN_002762a8(&TheMemoryCard, 0, D_0070F2B8) == 1 &&
         CheckDataNotCorrupt(0, D_0070F2B8) == 1) {
-        D_00489F24 = 1;
+        b_FoundRecentSavedGameWantToLoad = 1;
         StrCpy(D_0070F298, D_0070F2B8);
         CGame_currLevel = FUN_002767f0(&TheMemoryCard);
     }

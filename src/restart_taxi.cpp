@@ -348,12 +348,12 @@ extern "C" {
     void FUN_002fd668(void*, void*);
     void CPed_SetFall(CPed*, s32, s32, s32) __asm__("FUN_002022f0");
     void FUN_00300818(void*, void*, u16, s32);
-    s32 FUN_0020c320(void*);
+    s32 CPed_IsGangMember(void*) __asm__("FUN_0020c320");
     void NotifyTargetPedJacked(void*, CPed*) __asm__("FUN_00307550");
     extern CCutsceneMgr* gGameState __asm__("D_0048F820");
     void CGameState_Alloc(void) __asm__("FUN_00472cf8");
     void CGameLogic_UpdateShortCut(void) __asm__("FUN_0024d7d8");
-    extern s32 D_0048A650;
+    extern s32 CMenuManager_m_bWantToLoad __asm__("D_0048A650");
     void FUN_0024a670(CPlayerInfo*);
     void FUN_0024a770(CPlayerInfo*);
     extern u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
@@ -419,7 +419,7 @@ extern "C" {
     s32 FUN_0023a870(f32, CPed*, s64);
     s32 FUN_002861f0(CPad*);
     void FUN_00428c48(CVehicle*);
-    void FUN_00348988(CPhysical*);
+    void CPhysical_ProcessControl(CPhysical*) __asm__("FUN_00348988");
     void FUN_00433918(CVehicle*, s32);
     void FUN_001c8e58(f32, void*, u8*);
     f32 FUN_003e6b68(f32, s32, f32*, f32*);
@@ -1188,7 +1188,7 @@ void CGameLogic_Update(void) {
         return;
     }
     CGameLogic_UpdateShortCut();
-    if (D_0048A650 != 0) {
+    if (CMenuManager_m_bWantToLoad != 0) {
         return;
     }
 
@@ -2570,7 +2570,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
 
     case 2: {
         FUN_00428c48(this);
-        FUN_00348988(this);
+        CPhysical_ProcessControl(this);
         FUN_00433918(this, bInit);
         m_nDriveWheelsOnGroundPrev = m_nDriveWheelsOnGround;
         m_nDriveWheelsOnGround = 2;
@@ -3600,7 +3600,7 @@ extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
     self->BikeFlags64() |= 0x100000000ULL;
     if (target != NULL) {
         FUN_00300818(target, self, state, 0);
-        if (FUN_0020c320(target) != 0) {
+        if (CPed_IsGangMember(target) != 0) {
             NotifyTargetPedJacked(target, ped);
         }
         if (ped->m_nPedType == 6 && target == FUN_0024a430() && self->m_vehType == 6) {

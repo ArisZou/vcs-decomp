@@ -56,7 +56,7 @@ extern "C" {
     f32 CGeneral_GetAngleBetweenPoints(f32, f32, f32, f32) __asm__("FUN_003690b0");
     s64 FUN_002ceb08(void*);
     void CPed_SetCurrentWeapon(void*, s32) __asm__("FUN_00200238");
-    void FUN_00200168(void*, s32);
+    void CPed_SetWeaponSlot(void*, s32) __asm__("FUN_00200168");
     void* CPed_GetVehicleAnim(void*) __asm__("FUN_00219438");
     void CPed_SetVehicleAnim(void*, void*) __asm__("FUN_00219418");
     void FUN_003e1048(void*, void*, void*, s32);
@@ -80,7 +80,7 @@ extern "C" {
     void CPed_Say(void*, s32) __asm__("FUN_00174a90");
     void FUN_00212e80(void*);
     void FUN_003ef018(void*, void*, void*, void*, void*);
-    void* FUN_0020c320(void*);
+    void* CPed_IsGangMember(void*) __asm__("FUN_0020c320");
     s64 FUN_002864a8(void*);
     s64 FUN_00287640(void*);
     s64 FUN_00287678(void*);
@@ -547,7 +547,7 @@ extern "C" u32 FUN_002fcf10(u8* param_1) {
         u8* slot = param_1 + 0x574;
         for (s32 i = 0; i <= 9; i++, slot += 0x1c) {
             if (*(s32*)(slot + 0x10) >= 1 && FUN_002ceb08(slot) != 0) {
-                FUN_00200168(param_1, i);
+                CPed_SetWeaponSlot(param_1, i);
                 return 1;
             }
         }

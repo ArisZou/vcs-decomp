@@ -53,7 +53,7 @@ extern "C" {
                      s32 temp, f32 upDist, f32 unk19) __asm__("FUN_003899b0");
     void CShadows_AddPermanentShadow(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, s32 g, void* h, void* pos, s32 r, s32 g2, s32 b2, s32 a2, s32 life) __asm__("FUN_003898e8");
     s32 FUN_00174838(void* ped);
-    void FUN_00348988(void* phys);
+    void CPhysical_ProcessControl(void* phys) __asm__("FUN_00348988");
     s32 FUN_0034a220(void* phys);
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     void DestroyRwMatrix(void* rwMatrix) __asm__("FUN_002c04c8");
@@ -72,7 +72,7 @@ extern "C" {
     void CleanUpOldReference(void* ent, void* refPtr) __asm__("FUN_0036d4f8");
     void FUN_00205df8(void* ped);
     s32 FindNodeClosestToCoors(f32 dist, void* paths, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_00268880");
-    void FUN_002189e0(void* outPos, void* ped);
+    void CPed_GetSeekPosition(void* outPos, void* ped) __asm__("FUN_002189e0");
     void FUN_002186b0(void* ped, void* node);
     void FUN_00218bc8(void* outPos, void* ped);
     u32 GetRandomNumber(void) __asm__("FUN_00408058");
@@ -176,7 +176,7 @@ extern "C" {
     s32 CWorld_GetIsLineOfSightClear(void* pos1, void* pos2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     void FUN_0027a2a8(void* ped);
     void CPed_SetMyVehicle(void* ped, s32 unk) __asm__("FUN_002195d8");
-    s32 FUN_0020c320(void* ped);
+    s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_00219078(void* ped, void* target);
     s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
@@ -241,10 +241,10 @@ extern "C" {
     void* FindPlayerSpeed(void) __asm__("FUN_0024a238");
     s32 FUN_001d8d78(f32 a, void* ped);
     void FUN_00329630(void* modelInfo, void* nodes);
-    void FUN_003c3e58(void* ent);
+    void CEntity_Render(void* ent) __asm__("FUN_003c3e58");
     void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
     void AtomicDefaultRenderCallBack(void) __asm__("FUN_0039ec18");
-    void FUN_001d0820(void* ped);
+    void CPed_ClearPointGunAt(void* ped) __asm__("FUN_001d0820");
     void CPed_GetPositionToOpenCarDoor(void* out, void* veh, s32 door, void* ped) __asm__("FUN_00303800");
     void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
     void CPed_ClearAimFlag(void* ped) __asm__("FUN_001f13d0");
@@ -286,7 +286,7 @@ extern "C" {
     u32 CPool_GetPedIndex(void* pool, void* ptr) __asm__("FUN_004701b8");
     s32 FUN_001c9f50(void* unk, void* ped);
     void FUN_003cf9d8(void* unk, s32 a);
-    s32 FUN_00218758(void* ped);
+    s32 CPed_HasNextPathNode(void* ped) __asm__("FUN_00218758");
     s32 CWorld_ProcessLineOfSight(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, ...) __asm__("FUN_001908c0");
     void FUN_001ef928(void* ped, s32 a);
     void FUN_00237ff8(void* ped, s32 a, ...);
@@ -498,7 +498,7 @@ void CPed::ProcessControl() {
         }
         if (m_bIsInWater) {
             m_nPedFlags0 &= ~3ULL;
-            FUN_00348988(this);
+            CPhysical_ProcessControl(this);
             return;
         }
         if (FUN_0034a220(this) != 0) {
@@ -529,7 +529,7 @@ void CPed::ProcessControl() {
             UpdateRW();
         }
         m_nFlags = (m_nFlags & 0xFFFFFFFFFFFF3DFFULL) | 0x8000ULL;
-        FUN_00348988(this);
+        CPhysical_ProcessControl(this);
         if ((stackFlags & 1) != 0 && stackValue != 0.0f) {
             DestroyRwMatrix(NULL);
         }
@@ -726,7 +726,7 @@ void CPed::ProcessControl() {
                                                 f32 ny = (f32)node->y * 0.125f;
                                                 newAngle = CVectorAtan2(m_matrix.pos.x - nx, ny - m_matrix.pos.y);
                                                 CVectorPad dest;
-                                                FUN_002189e0(&dest, this);
+                                                CPed_GetSeekPosition(&dest, this);
                                                 if ((nx - m_matrix.pos.x) * (dest.x - m_matrix.pos.x) +
                                                     (ny - m_matrix.pos.y) * (dest.y - m_matrix.pos.y) < 0.0f) {
                                                     m_fRotationCur = m_fRotationDest;
@@ -1415,7 +1415,7 @@ void CPed::ProcessControl() {
         m_vecTurnSpeed.y = 0.0f;
         m_vecTurnSpeed.z = 0.0f;
     } else {
-        FUN_00348988(this);
+        CPhysical_ProcessControl(this);
     }
 
     if (m_nPedState == 0x39 && (m_nPedFlags0 & 0x20000000ULL) == 0) {
@@ -2523,7 +2523,7 @@ void SetPedAvoidObject(CPed* ped, CEntity* ent) {
         s32 time = (ped->m_nMoveState == 2 || ped->m_nMoveState == 6) ? 2000 : 250;
         CPed_GetSeekTarget(ped);
         CPed* obj = ped->m_pedInObjective;
-        FUN_002189e0(pos, ped);
+        CPed_GetSeekPosition(pos, ped);
         FUN_002071a0(0.0f, ped, pos, ped->m_nMoveState, ent, reinterpret_cast<s32>(obj), time);
     }
 }
@@ -2535,7 +2535,7 @@ void FUN_001fbc10(u8* ped, void* ent) {
         s32 time = (*(s32*)(ped + 0x8D4) == 2 || *(s32*)(ped + 0x8D4) == 6) ? 2000 : 0xFA;
         CPed_GetSeekTarget(ped);
         s32 obj = *(s32*)(ped + 0x8A0);
-        FUN_002189e0(pos, ped);
+        CPed_GetSeekPosition(pos, ped);
         FUN_002071a0(0.0f, ped, pos, *(s32*)(ped + 0x8D4), ent, obj, time);
     }
 }
@@ -3206,7 +3206,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
         if (!ped->IsPlayer()) {
             u64 flags0 = ped->m_nPedFlags0;
             if (ped->bFleeAfterExitingCar && veh != NULL &&
-                (FUN_0020c320(ped) == 0 || ped->CharCreatedBy == 2)) {
+                (CPed_IsGangMember(ped) == 0 || ped->CharCreatedBy == 2)) {
                 ped->bFleeAfterExitingCar = false;
                 f32 fleePos[2] = {veh->m_matrix.pos.x, veh->m_matrix.pos.y};
                 CPed_SetFleePos(ped, fleePos, 12000);
@@ -3231,7 +3231,7 @@ void CPed::PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
                 CPed_SetLastPedState(ped, 0);
             } else if (ped->bGonnaKillTheCarJacker) {
                 ped->m_nPedFlags0 = flags0 & 0xBFFF7FFFFFFFFFFFULL;
-                if (FUN_0020c320(ped) != 0 && ped->CharCreatedBy != 2) {
+                if (CPed_IsGangMember(ped) != 0 && ped->CharCreatedBy != 2) {
                     CPed* player = reinterpret_cast<CPed*>(FindPlayerPed());
                     f32 dx = ped->m_matrix.pos.x - player->m_matrix.pos.x;
                     f32 dy = ped->m_matrix.pos.y - player->m_matrix.pos.y;
@@ -4498,7 +4498,7 @@ void CPed::ResetPedState() {
     }
     if (state != 1 && state != 0x15 && state != 9) {
         if (state == 0x16) {
-            FUN_001d0820(this);
+            CPed_ClearPointGunAt(this);
         }
         SetPedState(1);
         SetMoveState(1);
@@ -4816,7 +4816,7 @@ void CPed::SetInTheAir() {
         }
         if (m_nPedState == 0x10) {
             FUN_001d1930(this);
-            FUN_001d0820(this);
+            CPed_ClearPointGunAt(this);
         }
     }
 }
@@ -4851,7 +4851,7 @@ void FUN_00202c68(u8* ped) {
         }
         if (*(s32*)(ped + 0x8C4) == 0x10) {
             FUN_001d1930(ped);
-            FUN_001d0820(ped);
+            CPed_ClearPointGunAt(ped);
         }
     }
 }
@@ -5314,9 +5314,9 @@ void CPed::SetSeek(const CVectorPad& pos, f32 distanceToCountDone) {
     }
     bool same = false;
     if (m_nPedState == PED_SEEK_POS) {
-        FUN_002189e0(&p1, this);
+        CPed_GetSeekPosition(&p1, this);
         if (p1.x == pos.x) {
-            FUN_002189e0(&p2, this);
+            CPed_GetSeekPosition(&p2, this);
             if (p2.y == pos.y) {
                 same = true;
             }
@@ -5324,7 +5324,7 @@ void CPed::SetSeek(const CVectorPad& pos, f32 distanceToCountDone) {
     }
     if (!same && m_nPedState != PED_FOLLOW_PATH) {
         if (FUN_001f1698(this) == 0) {
-            FUN_001d0820(this);
+            CPed_ClearPointGunAt(this);
         }
         if (m_nPedState != PED_SEEK_POS) {
             SetStoredState();
@@ -5637,13 +5637,13 @@ void CPed::UpdateAvoidancePath() {
         }
     }
     if (FUN_00218f98(this) != 0) {
-        FUN_002189e0(&seekPos, this);
+        CPed_GetSeekPosition(&seekPos, this);
         f32 dx = seekPos.x - m_matrix.pos.x;
         f32 dy = seekPos.y - m_matrix.pos.y;
         f32 radius = static_cast<f32>(static_cast<s8>(m_nField793));
         if (dx * dx + dy * dy >= radius * radius && FUN_002188e8(this) < m_snTimeInMilliseconds) {
             seekPos = m_matrix.pos;
-            FUN_002189e0(&targetPos, this);
+            CPed_GetSeekPosition(&targetPos, this);
             FUN_00266e80(100.0f, gThePaths, 1, &seekPos, -1, &targetPos,
                          m_pPathNodesToGo, &m_nNumPathNodes, 8);
             m_nCurPathNodeId = 0;
@@ -5704,7 +5704,7 @@ bool CPed::Seek() {
     f32 stopDist = m_distanceToCountSeekDone;
     FUN_00218ff0(this);
     CVectorPad dest;
-    FUN_002189e0(&dest, this);
+    CPed_GetSeekPosition(&dest, this);
     s32 objective = m_objective;
     s32 pedState = m_nPedState;
     if (objective != 0x12 && pedState != 0x35 && pedState != 0x34 && pedState != 0x19 &&
@@ -5723,9 +5723,9 @@ bool CPed::Seek() {
             }
         }
     }
-    FUN_002189e0(&dest, this);
+    CPed_GetSeekPosition(&dest, this);
     f32 dx = dest.x - m_matrix.pos.x;
-    FUN_002189e0(&dest, this);
+    CPed_GetSeekPosition(&dest, this);
     f32 dy = dest.y - m_matrix.pos.y;
     if (CPed_GetSeekTarget(this) == NULL && m_nPedState == PED_SEEK_ENTITY) {
         ClearSeek();
@@ -5747,7 +5747,7 @@ bool CPed::Seek() {
     }
     void* waypoint = FUN_00206fd0(this);
     if (waypoint == NULL) {
-        FUN_002189e0(&dest, this);
+        CPed_GetSeekPosition(&dest, this);
     } else {
         dest = *static_cast<CVectorPad*>(waypoint);
     }
@@ -5965,7 +5965,7 @@ after_avoid:
         finalObjective == 0x17 || finalObjective == 0x27 || finalObjective == 0x28 ||
         finalObjective == 0x2B || finalObjective == 0x2C || finalObjective == 0x2D ||
         finalObjective == 0x35) {
-        if (FUN_00218758(this) == 0) {
+        if (CPed_HasNextPathNode(this) == 0) {
             m_nPedFlags0 |= 0x10000000000ULL;
         } else {
             ClearNextPathNode(this);

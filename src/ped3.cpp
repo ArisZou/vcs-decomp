@@ -125,14 +125,14 @@ extern "C" {
     void FUN_002186b0(void* ped, void* node);
     void FUN_002186e8(void* ped, s32 val);
     void ClearNextPathNode(void* ped) __asm__("FUN_00218750");
-    s32 FUN_00218758(void* ped);
+    s32 CPed_HasNextPathNode(void* ped) __asm__("FUN_00218758");
     void FUN_00218818(void* ped, void* outPos);
     void FUN_002188e0(void* ped, s32 time);
     u32 FUN_002188e8(void* ped);
     void FUN_002188f0(void* outPos, void* ped);
     void FUN_00218958(void* ped, const void* pos);
     void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
-    void FUN_002189e0(void* outPos, void* ped);
+    void CPed_GetSeekPosition(void* outPos, void* ped) __asm__("FUN_002189e0");
     void* FUN_00218a48(void* ped);
     void* GetThreatEntity(void* ped) __asm__("FUN_00218b38");
     void FUN_00218b58(void* ped, void* ent);
@@ -207,7 +207,7 @@ extern "C" {
     void FUN_0030aac8(void* ped, void* veh, s32 isDriver);
     s32 FloatToInt(f32 v) __asm__("FUN_0030c984");
     s32 FUN_00313450(void* ped);
-    void FUN_0031a1e0(f32 r, void* sphere, void* center, s32 a, s32 b);
+    void CColSphere_Set(f32 r, void* sphere, void* center, s32 a, s32 b) __asm__("FUN_0031a1e0");
     s32 FUN_0031a208(void* sphere, void* start, void* dir, void* out1, void* out2);
     void FUN_00345200(void* veh);
     s32 FUN_00346898(void* veh, s32 a);
@@ -275,7 +275,7 @@ extern "C" {
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void FUN_00472790(void* colLine, void* p1);
     void FUN_004727f0(void* colLine);
-    void FUN_00473dc8(const char* fmt, ...);
+    void DPRINT(const char* fmt, ...) __asm__("FUN_00473dc8");
     s32 WeaponInfoHasFlag(void* info, s32 flag) __asm__("FUN_00476098");
     s32 FUN_00476898(void);
     s32 FUN_0047eed8(void* veh);
@@ -605,7 +605,7 @@ void CPed::Flee() {
         dirBuf[0] = 0;
         if (m_nPedStateTimer < CTimer::GetTimeInMilliseconds() &&
             m_collidingThingTimer < CTimer::GetTimeInMilliseconds()) {
-            if (FUN_00218758(this) != 0 && m_chatTimer < CTimer::GetTimeInMilliseconds()) {
+            if (CPed_HasNextPathNode(this) != 0 && m_chatTimer < CTimer::GetTimeInMilliseconds()) {
                 desiredDir = FUN_00369258(m_matrix.pos.x - ms_vec2DFleePosition.x,
                                           m_matrix.pos.y - ms_vec2DFleePosition.y);
                 if (m_nPathDir < static_cast<s32>(desiredDir)) {
@@ -616,7 +616,7 @@ void CPed::Flee() {
                     ClearNextPathNode(this);
                 }
             }
-            if (FUN_00218758(this) != 0) {
+            if (CPed_HasNextPathNode(this) != 0) {
                 FUN_00219018(0.0f, this);
                 if (m_nMoveState == PEDMOVE_RUN) {
                     bIsRunning = true;
@@ -631,7 +631,7 @@ void CPed::Flee() {
                 SetMoveState(moveState);
             }
         }
-        if (FUN_00218758(this) != 0) {
+        if (CPed_HasNextPathNode(this) != 0) {
             return;
         }
         if (desiredDir == 9) {
@@ -749,7 +749,7 @@ bool CPed::SetWanderPath(s8 pathStateDest) {
     CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
     s32 found = FUN_00218e90(this, static_cast<u8>(m_nPathDir), outDir, modelInfo->m_pedStatType == 0x27);
     while (found != 0) {
-        if (FUN_00218758(this) != 0) {
+        if (CPed_HasNextPathNode(this) != 0) {
             modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
             if (modelInfo->m_pedStatType == 0x27) {
                 CPedPathNode* node = reinterpret_cast<CPedPathNode*>(m_pNextPathNode);
@@ -791,7 +791,7 @@ INCLUDE_ASM("asm/nonmatchings/ped3", func_00206874);
 void CPed::WanderPath() {
     u8 outDir[16];
     CVectorPad pos;
-    if (FUN_00218758(this) == 0) {
+    if (CPed_HasNextPathNode(this) == 0) {
         ResetPedState();
         return;
     }
@@ -821,14 +821,14 @@ void CPed::WanderPath() {
     CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
     FUN_00218e90(this, (u8)m_nPathDir, outDir, modelInfo->m_pedStatType == 0x27);
     modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
-    if (modelInfo->m_pedStatType == 0x27 && FUN_00218758(this) != 0) {
+    if (modelInfo->m_pedStatType == 0x27 && CPed_HasNextPathNode(this) != 0) {
         FUN_00218818(this, &pos);
         if (FUN_002b3ba0(&pos) == 0) {
             ClearNextPathNode(this);
         }
     }
     while (true) {
-        if (FUN_00218758(this) != 0) {
+        if (CPed_HasNextPathNode(this) != 0) {
             m_nPathDir = (s8)outDir[0];
             if (FUN_00218e48(this, 0) != 0) {
                 FUN_002186b0(this, NULL);
@@ -848,12 +848,12 @@ void CPed::WanderPath() {
         }
         modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
         FUN_00218e90(this, (u8)m_nPathDir, outDir, modelInfo->m_pedStatType == 0x27);
-        if (FUN_00218758(this) != 0 && (s8)outDir[0] != dirToAvoid) {
+        if (CPed_HasNextPathNode(this) != 0 && (s8)outDir[0] != dirToAvoid) {
             FUN_00218e40(this, 0);
             ClearNextPathNode(this);
         }
         modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
-        if (modelInfo->m_pedStatType == 0x27 && FUN_00218758(this) != 0) {
+        if (modelInfo->m_pedStatType == 0x27 && CPed_HasNextPathNode(this) != 0) {
             FUN_00218818(this, &pos);
             if (FUN_002b3ba0(&pos) == 0) {
                 ClearNextPathNode(this);
@@ -862,7 +862,7 @@ void CPed::WanderPath() {
     }
     ClearAll();
     ResetPedState();
-    FUN_00473dc8(D_004ABC20,
+    DPRINT(D_004ABC20,
                  FUN_00445600(m_matrix.pos.x),
                  FUN_00445600(m_matrix.pos.y),
                  FUN_00445600(m_matrix.pos.z),
@@ -1026,7 +1026,7 @@ bool CPed::SetFollowPath(const CVectorPad& dest, f32 radius, s32 state,
     }
     FUN_00218958(this, followDest);
     if (targetEnt != NULL && m_nPedState == PED_SEEK_POS) {
-        FUN_002189e0(&p1, this);
+        CPed_GetSeekPosition(&p1, this);
         FUN_00218958(this, &p1);
     }
     FUN_00218f20((0.0f < radius) ? radius : 20.0f, this);
@@ -2443,7 +2443,7 @@ void CPed::SeekCar() {
     s32 blocked = (TheCamera_m_WideScreenOn == 0) ? 0 : FindClearDoorPosition(targetPos, veh);
     SetPedSeekPos(this, &targetPos);
     CVectorPad seekPos;
-    FUN_002189e0(&seekPos, this);
+    CPed_GetSeekPosition(&seekPos, this);
     f32 dx = seekPos.x - pedPos.x;
     f32 dy = seekPos.y - pedPos.y;
     f32 dz = seekPos.z - pedPos.z;

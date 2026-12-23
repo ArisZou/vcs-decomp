@@ -129,13 +129,13 @@ extern "C" {
     s32 CAutomobile_GetNumPassengers(void* self) __asm__("FUN_003f39f0");
     u32 FUN_003f4848(void* dmg);
     void* GetPad(s32 pad) __asm__("FUN_002852a8");
-    s32 FUN_00285460(void* pad);
+    s32 CPad_GetSteeringUpDown(void* pad) __asm__("FUN_00285460");
     s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
     s32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
-    s32 FUN_00286030(void* pad);
+    s32 CPad_GetBrake(void* pad) __asm__("FUN_00286030");
     s32 FUN_00285518(void* pad);
-    s32 FUN_00285ab0(void* pad);
-    s32 FUN_00285940(void* pad);
+    s32 CPad_GetLookRight(void* pad) __asm__("FUN_00285ab0");
+    s32 CPad_GetLookLeft(void* pad) __asm__("FUN_00285940");
     s32 FUN_00285600(void* pad, s32 a);
     f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
     f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648");
@@ -150,7 +150,7 @@ extern "C" {
     void SetFrictionMoveSpeed(void* phys, f32* v) __asm__("FUN_003562c0");
     void FUN_001aa8a0(CBox* a, const CVectorPad* b, const CVectorPad* c);
     void FUN_0031a1c0(f32 r, CColModel* a, CVectorPad* b);
-    void FUN_0031a1e0(f32 r, void* a, void* b, s32 c, s32 d);
+    void CColSphere_Set(f32 r, void* a, void* b, s32 c, s32 d) __asm__("FUN_0031a1e0");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     void* FUN_00328fe8(void* mi, void* clump);
     s32 CCollision_ProcessColModels(CMatrix* a, CColModel* b, CEntity* ent, CColModel* col, void* out, s32 c, s32 d) __asm__("FUN_002b8ed0");
@@ -183,7 +183,7 @@ extern "C" {
     void QuitEnteringCar(void* ped) __asm__("FUN_003021c0");
     void FUN_00327478(void* a, void* b);
     void FUN_00300818(void* ped, void* veh, u16 door, s32 a);
-    s32 FUN_0020c320(void* ped);
+    s32 CPed_IsGangMember(void* ped) __asm__("FUN_0020c320");
     void NotifyTargetPedJacked(void* a, void* b) __asm__("FUN_00307550");
     s32 FUN_003ea5d0(void* self);
     s32 FUN_003efd00(void* self);
@@ -3598,7 +3598,7 @@ void CVehicle::StartPedEnterCarAnim(CPed* ped, s32 door) {
                                     return;
                                 }
                                 FUN_00300818(drv, this, ped->m_vehDoor, 1);
-                                if (FUN_0020c320(m_pDriver) != 0) {
+                                if (CPed_IsGangMember(m_pDriver) != 0) {
                                     NotifyTargetPedJacked(m_pDriver, ped);
                                 }
                                 return;

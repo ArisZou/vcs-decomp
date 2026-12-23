@@ -173,7 +173,7 @@ extern "C" {
     s16 FUN_00286af0(void*);
     s16 FUN_00286b20(void*);
     s32 CPad_GetSteeringLeftRight(void*) __asm__("FUN_002852c0");
-    s32 FUN_00285460(void*);
+    s32 CPad_GetSteeringUpDown(void*) __asm__("FUN_00285460");
     s32 FUN_002866a8(void*);
     s32 FUN_00377560(CCamera*, s32, s32*);
     f32 FUN_003f3410(CVehicle*);
@@ -267,8 +267,8 @@ extern "C" {
     void* GetPad(s32) __asm__("FUN_002852a8");
     s32 FUN_00285c20(void*);
     s32 FUN_00285dd0(void*);
-    s32 FUN_00285940(void*);
-    s32 FUN_00285ab0(void*);
+    s32 CPad_GetLookLeft(void*) __asm__("FUN_00285940");
+    s32 CPad_GetLookRight(void*) __asm__("FUN_00285ab0");
     f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     s32 CWorld_ProcessLineOfSight(const CVectorPad* start, const CVectorPad* end, void* colPoint, CEntity** hitEnt, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i) __asm__("FUN_001908c0");
     void FUN_00371938(f32, f32, f32, f32*, f32*, s32);

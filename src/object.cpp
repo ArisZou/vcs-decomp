@@ -35,7 +35,7 @@ extern "C" {
     s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
                      s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies);
 
-    void FUN_00348988(CPhysical* self);
+    void CPhysical_ProcessControl(CPhysical* self) __asm__("FUN_00348988");
     s32 FUN_00369450(f32 unk, void* waterData, CEntity* ent, CVector* outBuoyancyForce, CVector* outBuoyancyPoint);
     void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
     void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
@@ -52,7 +52,7 @@ extern "C" {
     void FUN_0028a270(s32 statId, s32 val);
     void FUN_00395190(void* modelInfo, u8* col1, u8* col2);
     void RwRenderStateSet(s32 a0, s32 a1) __asm__("FUN_00175198");
-    void FUN_003c3e58(CEntity* self);
+    void CEntity_Render(CEntity* self) __asm__("FUN_003c3e58");
     void CEntity_RegisterReference(CEntity* target, CEntity** ref) __asm__("FUN_0036d480");
     void CPhysical_AddToMovingList(CPhysical* self) __asm__("FUN_00347c28");
     CMatrix* FUN_001fa7d0(CEntity* ped, u8 bone);
@@ -343,7 +343,7 @@ void CObject::ProcessControl() {
     if (m_nCollisionDamageEffect != 0) {
         ObjectDamage(m_fDamageImpulse);
     }
-    FUN_00348988(this);
+    CPhysical_ProcessControl(this);
 
     CVector buoyancyForce;
     CVector buoyancyPoint;
@@ -511,7 +511,7 @@ void CObject::Render() {
     if (ObjectCreatedBy == 4) {
         RwRenderStateSet(0xB, 0);
     }
-    FUN_003c3e58(this);
+    CEntity_Render(this);
 }
 
 #ifdef NON_MATCHING

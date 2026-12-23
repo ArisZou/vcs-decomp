@@ -126,7 +126,7 @@ extern "C" {
     f32 FUN_0044a0e0(f32);
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
-    void FUN_0031a1e0(f32 r, void* out, void* pos, s32 a, s32 b);
+    void CColSphere_Set(f32 r, void* out, void* pos, s32 a, s32 b) __asm__("FUN_0031a1e0");
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) __asm__("FUN_0018fc88");
     void FUN_0013a0a0(void* self);
     void FUN_0035aeb8(u16* p, void* veh);
@@ -142,12 +142,12 @@ extern "C" {
     f32 FUN_003f3410(void* self);
     void SetPlaneDefaultVector(s32 enabled, s32 key) __asm__("FUN_003f9d50");
     s32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
-    s32 FUN_00285460(void* pad);
-    u32 FUN_00285ab0(void* pad);
-    s32 FUN_00285940(void* pad);
+    s32 CPad_GetSteeringUpDown(void* pad) __asm__("FUN_00285460");
+    u32 CPad_GetLookRight(void* pad) __asm__("FUN_00285ab0");
+    s32 CPad_GetLookLeft(void* pad) __asm__("FUN_00285940");
     s32 FUN_00285fa0(void* pad);
     s32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
-    s32 FUN_00286030(void* pad);
+    s32 CPad_GetBrake(void* pad) __asm__("FUN_00286030");
     s32 FUN_00285518(void* pad);
     void FUN_00237c30(void* ped);
     void FUN_003562c0(void* phys, const CVectorPad* vel);
@@ -814,8 +814,8 @@ void CPlane::ProcessControlInputs(u8 padNum) {
 
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     if ((mi->m_nVehicleFlags & 0x40) == 0) {
-        f32 yawInput = (f32)FUN_00285ab0(CPad::GetPad(padNum));
-        if (FUN_00285940(CPad::GetPad(padNum)) != 0) {
+        f32 yawInput = (f32)CPad_GetLookRight(CPad::GetPad(padNum));
+        if (CPad_GetLookLeft(CPad::GetPad(padNum)) != 0) {
             yawInput = -1.0f;
         }
         m_vecPropDamage.x = ClampPlaneControl(

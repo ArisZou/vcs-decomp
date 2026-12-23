@@ -80,7 +80,7 @@ extern u32 D_0049A818;
 extern u32 D_0049A820;
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern u8 D_004CD120;
-extern u8 D_004CD121;
+extern u8 CHud_m_HideRadar __asm__("D_004CD121");
 extern CRadarSprite* D_004D3D88[];
 extern f32 D_004D3E68;
 extern f32 D_004D3E6C;
@@ -1141,7 +1141,7 @@ void CRadar_DrawBlips(CRadar* radar) {
         case 2:
         case 3:
         case 6:
-            if (sprite == 7 && (D_004CD121 == 0 || radar->m_bFrontendOpen == 0)) {
+            if (sprite == 7 && (CHud_m_HideRadar == 0 || radar->m_bFrontendOpen == 0)) {
                 CRadar_DrawEntityBlip(radar, i);
             }
             break;
@@ -1149,7 +1149,7 @@ void CRadar_DrawBlips(CRadar* radar) {
         case 5:
             if ((sprite == 9 || sprite == 0x1D) &&
                 (sprite != 0x1D || radar->m_bFrontendOpen == 0) &&
-                (D_004CD121 == 0 || radar->m_bFrontendOpen == 0)) {
+                (CHud_m_HideRadar == 0 || radar->m_bFrontendOpen == 0)) {
                 CRadar_DrawCoordBlip(radar, i);
             }
             break;
@@ -1171,13 +1171,13 @@ void CRadar_DrawBlips(CRadar* radar) {
         case 2:
         case 3:
         case 6:
-            if (D_004CD121 == 0 || radar->m_bFrontendOpen == 0) {
+            if (CHud_m_HideRadar == 0 || radar->m_bFrontendOpen == 0) {
                 CRadar_DrawEntityBlip(radar, i);
             }
             break;
         case 4:
         case 5:
-            if (D_004CD121 == 0 || radar->m_bFrontendOpen == 0) {
+            if (CHud_m_HideRadar == 0 || radar->m_bFrontendOpen == 0) {
                 CRadar_DrawCoordBlip(radar, i);
             }
             break;
@@ -1198,7 +1198,7 @@ void CRadar_DrawBlips(CRadar* radar) {
                 sprite == 9 || sprite == 0x1D || sprite == 4) {
                 break;
             }
-            if (D_004CD121 == 0 || radar->m_bFrontendOpen == 0) {
+            if (CHud_m_HideRadar == 0 || radar->m_bFrontendOpen == 0) {
                 CRadar_DrawCoordBlip(radar, i);
             }
             break;
@@ -1221,7 +1221,7 @@ void CRadar_DrawBlips(CRadar* radar) {
             if (sprite == 5 || sprite == 6 || sprite == 8 || sprite == 7 || sprite == 4) {
                 break;
             }
-            if (D_004CD121 == 0 || radar->m_bFrontendOpen == 0) {
+            if (CHud_m_HideRadar == 0 || radar->m_bFrontendOpen == 0) {
                 CRadar_DrawEntityBlip(radar, i);
             }
             break;
@@ -1248,7 +1248,7 @@ void CRadar_DrawBlips(CRadar* radar) {
     f32 pt[2];
     f32 radarPt[2];
     if (origin.x == 0.0f && origin.y == 0.0f && origin.z == 0.0f) {
-        if (D_004CD121 == 0) {
+        if (CHud_m_HideRadar == 0) {
             CVectorPad* playerPos = static_cast<CVectorPad*>(FindPlayerCentreOfWorld());
             pt[0] = playerPos->x;
             pt[1] = playerPos->y;
@@ -2193,7 +2193,7 @@ void CRadar_DrawRadarSection(CRadar* radar, u32 x, s32 y) {
     f32 texPts[8];
     void** tex = NULL;
     CRadar_GetTextureCorners(static_cast<s32>(x), y, worldPts);
-    if (D_004CD121 == 0) {
+    if (CHud_m_HideRadar == 0) {
         s32 slot = static_cast<s32>((x & 1) + ((static_cast<u32>(y) & 1) * 2));
         u8* pTex = D_004D3EA0 + slot * 0x2200;
         u32 section = (x < 8 && y >= 0 && y < 8) ? static_cast<u32>(y) * 8 + x : 0;
@@ -2230,7 +2230,7 @@ void CRadar_DrawRadarSection(CRadar* radar, u32 x, s32 y) {
         screenPts[i * 2 + 1] = static_cast<f32>(static_cast<s32>(screenPts[i * 2 + 1] * 1.6470588f * 16.0f)) * 0.0625f;
     }
     CRGBA col;
-    if (D_004CD121 == 0) {
+    if (CHud_m_HideRadar == 0) {
         RwRenderStateSet(1, *static_cast<s32*>(*tex));
         SetRGBA(&col, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
         FUN_003e0720(4, screenPts, texPts, &col);

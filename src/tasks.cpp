@@ -153,7 +153,7 @@ extern "C" {
     extern s32 gpShadowExplosionTex __asm__("D_0048917C");
     extern s32 D_004891A4;
     extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
-    extern s32 D_00489F24;
+    extern s32 b_FoundRecentSavedGameWantToLoad __asm__("D_00489F24");
     extern s32 CGame_nastyGame __asm__("D_00489F80");
     extern s32 D_00489F84;
     extern s32 D_00489F88;
@@ -161,7 +161,7 @@ extern "C" {
     extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 D_0048A62C;
     extern s32 D_0048A638;
-    extern s32 D_0048A650;
+    extern s32 CMenuManager_m_bWantToLoad __asm__("D_0048A650");
     extern s32 D_0048A654;
     extern s32 D_0048A668;
     extern s32 D_0048A66C;
@@ -348,7 +348,7 @@ extern "C" {
     void FUN_0010a4b0(...);
     u64 FUN_00128780(...);
     void FUN_0012c898(...);
-    u64 FUN_00130f40(...);
+    u64 CObject_Construct(...) __asm__("FUN_00130f40");
     u64 FUN_00131380(...);
     void FUN_00132318(...);
     CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(void* clump) __asm__("FUN_001566e0");
@@ -426,7 +426,7 @@ extern "C" {
     void FUN_002047d0(...);
     void CPed_ResetPathNodes(...) __asm__("FUN_002097b8");
     u64 IsPedPlayer(...) __asm__("FUN_0020c310");
-    u64 FUN_0020c320(...);
+    u64 CPed_IsGangMember(...) __asm__("FUN_0020c320");
     void FUN_0020eb78(...);
     void CPed_SetWaitState(...) __asm__("FUN_0020ed50");
     void FUN_00211f70(...);
@@ -820,7 +820,7 @@ extern "C" {
     void FUN_00218738(s32 param_1 = 0, u32 * param_2 = 0);
     void SetPedEventOrThreat(struct TaskPed* ped = 0, const f32* eventPos = 0) __asm__("FUN_00218738");
     void ClearNextPathNode(struct TaskPed* ped = 0) __asm__("FUN_00218750");
-    u32 HasPedMoveTarget(struct TaskPed* ped = 0) __asm__("FUN_00218758");
+    u32 CPed_HasNextPathNode(struct TaskPed* ped = 0) __asm__("FUN_00218758");
     void GetPedMoveTarget2D(struct TaskPed* ped = 0, f32* outPos = 0) __asm__("FUN_00218788");
     void GetPedMoveTarget3D(struct TaskPed* ped = 0, f32* outPos = 0) __asm__("FUN_00218818");
     void FUN_002188e0(s32 param_1 = 0, u32 param_2 = 0);
@@ -830,7 +830,7 @@ extern "C" {
     f32* GetPedTaskPos410(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_002188f0");
     void SetPedTaskPos410(struct TaskPed* ped = 0, const f32* pos = 0) __asm__("FUN_00218958");
     struct TaskMatrixEntity* GetPedMoveTargetEntity(struct TaskPed* ped = 0) __asm__("FUN_00218990");
-    f32* GetPedSeekPosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_002189e0");
+    f32* CPed_GetSeekPosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_002189e0");
     struct TaskMatrixEntity* GetPedFleeFrom(struct TaskPed* ped = 0) __asm__("FUN_00218a48");
     f32* GetPedFleePosition(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218a98");
     void UpdatePedMoveTargetPosFromEntity(struct TaskPed* ped = 0) __asm__("FUN_00218af8");
@@ -2418,7 +2418,7 @@ struct TaskCompressedCoord {
   s8 z;
 };
 
-u32 HasPedMoveTarget(TaskPed* ped) {
+u32 CPed_HasNextPathNode(TaskPed* ped) {
   if (D_0048A638 == 0) {
     return (u32)(ped->taskValue408 != 0);
   }
@@ -2535,7 +2535,7 @@ TaskMatrixEntity* GetPedMoveTargetEntity(TaskPed* ped)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218990);
 #endif
 #ifdef NON_MATCHING
-f32* GetPedSeekPosition(f32* outPos, TaskPed* ped) {
+f32* CPed_GetSeekPosition(f32* outPos, TaskPed* ped) {
   if (D_0048A638 == 0) {
     outPos[0] = ped->moveTargetPos[0];
     outPos[1] = ped->moveTargetPos[1];
@@ -5941,7 +5941,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
   D_00486E28 = 1;
   FUN_003ba8d8();
   D_00486E28 = 0;
-  if (D_0048A650 == 0) {
+  if (CMenuManager_m_bWantToLoad == 0) {
     FUN_002fa3d0(DMAudio);
   }
   FUN_001a6310();
@@ -5959,7 +5959,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
     if (D_00486DF0 != 0) {
       D_0048A654 = 1;
       D_00486DF0 = 0;
-      D_0048A650 = 1;
+      CMenuManager_m_bWantToLoad = 1;
     }
   }
 
@@ -6000,7 +6000,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
       }
       DrawTaskFrontendMenu();
       RenderTaskFadeOverlay();
-      if (D_00486DDC == 0 && D_0048A650 == 1) {
+      if (D_00486DDC == 0 && CMenuManager_m_bWantToLoad == 1) {
         EndTaskFrame(1);
         return 0;
       }
@@ -6051,13 +6051,13 @@ void RunTaskMainLoop(u64 unused0, u64 unused1)
   LoadingScreen(D_004AC788, 0, 0, 0);
   TaskGameLoopNoOpCallback1();
   FUN_003ae820();
-  if (D_00489F24 != 0) {
+  if (b_FoundRecentSavedGameWantToLoad != 0) {
     LoadSplash(GetLevelSplashScreen(CGame_currLevel));
   }
   CTimer_Update();
   while (true) {
     FUN_001a7d60();
-    while (D_0048A654 != 1 && D_00489F24 != 1) {
+    while (D_0048A654 != 1 && b_FoundRecentSavedGameWantToLoad != 1) {
       ProcessTaskFrame();
     }
     FUN_00287198();
@@ -6065,12 +6065,12 @@ void RunTaskMainLoop(u64 unused0, u64 unused1)
     cDMAudio_ChangeMusicMode(DMAudio, 3);
     FUN_003ba350();
     CTimer_Stop();
-    if (D_0048A654 != 1 && D_00489F24 != 1) {
+    if (D_0048A654 != 1 && b_FoundRecentSavedGameWantToLoad != 1) {
       break;
     }
-    if (D_00489F24 == 1) {
-      D_0048A654 = D_00489F24;
-      D_0048A650 = D_00489F24;
+    if (b_FoundRecentSavedGameWantToLoad == 1) {
+      D_0048A654 = b_FoundRecentSavedGameWantToLoad;
+      CMenuManager_m_bWantToLoad = b_FoundRecentSavedGameWantToLoad;
     }
     FUN_003ba478();
     D_0048A654 = 0;
@@ -10466,7 +10466,7 @@ void CRope_CreateVisualObject(CRope* rope)
   }
 
   void* memory = reinterpret_cast<void*>(FUN_00131380(0x1f0));
-  CObject* object = reinterpret_cast<CObject*>(FUN_00130f40(memory, modelIndex, 1));
+  CObject* object = reinterpret_cast<CObject*>(CObject_Construct(memory, modelIndex, 1));
   rope->m_pEntity = reinterpret_cast<u32>(object);
   if (object != NULL) {
     CEntity_RegisterReference(object,

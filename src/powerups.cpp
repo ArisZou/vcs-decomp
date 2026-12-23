@@ -252,7 +252,7 @@ extern "C" {
     void CRunningScript_CollectParameters(u8*, u8*, s32, s32*) __asm__("FUN_00254b90");
     void CMissionCleanup_AddEntityToList(u8*, s32, s32, u8*) __asm__("FUN_00253d80");
     void* FUN_00131380(u32);
-    void* FUN_00130f40(void*, s32, s32);
+    void* CObject_Construct(void*, s32, s32) __asm__("FUN_00130f40");
     void FUN_00180f70(s32, s32);
     void* CObjectPool_GetAt(void*, s32) __asm__("FUN_00471818");
     void* CPedPool_GetAt(void*, s32) __asm__("FUN_00471788");
@@ -2521,7 +2521,7 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
         const tUsedObject* usedObjects = (const tUsedObject*)CTheScripts_UsedObjectArray;
         modelIndex = usedObjects[-modelIndex].index;
     }
-    CObject* object = (CObject*)FUN_00130f40(FUN_00131380(0x1f0), modelIndex, 0);
+    CObject* object = (CObject*)CObject_Construct(FUN_00131380(0x1f0), modelIndex, 0);
     object->ObjectCreatedBy = MISSION_OBJECT;
 
     const f32* posParams = &D_0050DEFC;
@@ -2781,7 +2781,7 @@ extern "C" s32 Command_CreateObject(u8* script) {
     if (model < 0) {
         model = *reinterpret_cast<s32*>(CTheScripts_UsedObjectArray + (-model) * 0x1C + 0x18);
     }
-    CObject* object = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), model, 0));
+    CObject* object = static_cast<CObject*>(CObject_Construct(FUN_00131380(0x1F0), model, 0));
     object->ObjectCreatedBy = MISSION_OBJECT;
 
     f32* params = reinterpret_cast<f32*>(ScriptParams);

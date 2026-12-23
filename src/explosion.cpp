@@ -71,7 +71,7 @@ f32 RandFloat01(void) __asm__("FUN_004080b8");
 u64 FUN_00443bc8(u32 a, s32 b);
 f32 GameCos(f32 x) __asm__("FUN_0044a0e0");
 f32 GameSin(f32 x) __asm__("FUN_0044a2d0");
-void FUN_00473dc8(const char* msg);
+void DPRINT(const char* msg) __asm__("FUN_00473dc8");
 
 s32 FUN_002e3398(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, s32 type);
 void FUN_002e3448(f32 radius, const CVectorPad* pos);
@@ -340,7 +340,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
         FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
         break;
     default:
-        FUN_00473dc8(D_004B4148);
+        DPRINT(D_004B4148);
         break;
     }
 

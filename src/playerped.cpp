@@ -107,7 +107,7 @@ extern "C" {
     s32 CDamageManager_GetDoorStatus(void* ptr, s32 n) __asm__("FUN_003f4818");
     f32 CPad_GetAccelerate(void* pad) __asm__("FUN_002861d0");
     f32 CPad_GetSteeringLeftRight(void* pad) __asm__("FUN_002852c0");
-    f32 FUN_00286030(void* pad);
+    f32 CPad_GetBrake(void* pad) __asm__("FUN_00286030");
     void* CPed_AddAnimation(void* ped, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215928");
     void CAnimBlendAssociation_SetFinishCallback(void* assoc, void* cb, void* ped) __asm__("FUN_0018ece8");
     void FUN_00237a00(void* ped);
@@ -122,7 +122,7 @@ extern "C" {
     void* CPed_GetSeekTarget(void* ped) __asm__("FUN_00218990");
     s32 FUN_00204c40(void* ped);
     void CPed_RestorePreviousState(void* ped) __asm__("FUN_00392f10");
-    void FUN_002189e0(void* out, void* ped);
+    void CPed_GetSeekPosition(void* out, void* ped) __asm__("FUN_002189e0");
     s32 FUN_002864a8(void* pad);
     s32 FUN_004776f0(void);
     void CPed_RestorePreviousObjective(void* ped) __asm__("FUN_003bc8f8");
@@ -233,7 +233,7 @@ extern "C" {
 
     s32 FUN_00286500(void* pad);
     void FUN_00318f20(void);
-    void FUN_001d0820(void* ped);
+    void CPed_ClearPointGunAt(void* ped) __asm__("FUN_001d0820");
     s32 FUN_00286100(void* pad);
     void FUN_001d0198(CPed* ped, CObject* aimDummy, s32 flags);
     void FUN_00392e68(void* ped);
@@ -902,7 +902,7 @@ void CPlayerPed::ProcessControl(void) {
             if (animAssoc == NULL) {
                 if (pad == NULL ||
                     (CPad_GetAccelerate(pad) == 0.0f && CPad_GetSteeringLeftRight(pad) == 0.0f &&
-                     FUN_00286030(pad) == 0.0f)) {
+                     CPad_GetBrake(pad) == 0.0f)) {
                     CVehicle* v = m_pMyVehicle;
                     v->m_nDoorOpenFlags |= 1;
                     s32 doorAnimId = v->m_bLowVehicle ? 0x4C : 0x4B;
@@ -1053,9 +1053,9 @@ void CPlayerPed::ProcessControl(void) {
     case 0x18:
     case 0x19: {
         CVectorPad t1, t2;
-        FUN_002189e0(&t1, this);
+        CPed_GetSeekPosition(&t1, this);
         f32 dx = t1.x - m_matrix.pos.x;
-        FUN_002189e0(&t2, this);
+        CPed_GetSeekPosition(&t2, this);
         f32 dy = t2.y - m_matrix.pos.y;
         if (!(m_nPedFlags0 & 0x20000010000ULL)) {
             f32 dist = CVectorSqrt(dx * dx + dy * dy);
@@ -2531,7 +2531,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
         !m_bForceFreeAim) {
         CCamera_ClearPlayerWeaponMode(&TheCamera);
         FUN_00318f20();
-        FUN_001d0820(this);
+        CPed_ClearPointGunAt(this);
     }
 
     if (FUN_00286578(pad) != 0) {
@@ -4026,7 +4026,7 @@ void CPlayerPed::ClearWeaponTarget(s32 keepTarget) {
         CCamera_ClearPlayerWeaponMode(&TheCamera);
         FUN_00318f20();
     }
-    FUN_001d0820(this);
+    CPed_ClearPointGunAt(this);
     m_bFreeAimActive = false;
     if (keepTarget == 0) {
         m_pSecondaryTarget = NULL;

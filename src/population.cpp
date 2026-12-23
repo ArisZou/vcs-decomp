@@ -126,7 +126,7 @@ void CGameState_Alloc(void) __asm__("FUN_00472cf8");
 u32 GetRandomNumber(void) __asm__("FUN_00408058");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
 s64 FUN_00443bc8(u64 val, s32 range);
-void FUN_00473dc8(const char* msg);
+void DPRINT(const char* msg) __asm__("FUN_00473dc8");
 CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
 s32 FUN_00365aa0(s16 gangId);
 f32* FUN_0024a458(s32 playerIdx);
@@ -190,7 +190,7 @@ CPed* FUN_002d85c8(void* mem, s32 pedType, s32 model);
 void CPlaceable_SetPosn(f32, f32, f32, CEntity* entity) __asm__("FUN_00472688");
 void FUN_001ffe68(CPed* ped, s32 weapon, s32 delay);
 CPed* FUN_00324d08(void* mem, s32 model, s32 copType);
-void FUN_00200168(CPed* ped, s32 weaponSlot);
+void CPed_SetWeaponSlot(CPed* ped, s32 weaponSlot) __asm__("FUN_00200168");
 CPed* FUN_00408f90(void* mem, s32 pedType);
 void CPed_SetDie(f32, s32, CPed* ped, s32, s32) __asm__("FUN_0020a3b8");
 void CEntity_RegisterReference(CEntity* entity, CEntity** reference) __asm__("FUN_0036d480");
@@ -1213,7 +1213,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
             if (weapon == 0) return reinterpret_cast<s32>(ped);
             FUN_001ffe68(ped, weapon, 0x61A9);
             CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
-            FUN_00200168(ped, weaponInfo->m_nWeaponSlot);
+            CPed_SetWeaponSlot(ped, weaponInfo->m_nWeaponSlot);
             return reinterpret_cast<s32>(ped);
         }
         case 6: {
@@ -1244,7 +1244,7 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
             }
             FUN_001ffe68(ped, weapon, 0x61A9);
             CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
-            FUN_00200168(ped, weaponInfo->m_nWeaponSlot);
+            CPed_SetWeaponSlot(ped, weaponInfo->m_nWeaponSlot);
             return reinterpret_cast<s32>(ped);
         }
         case 16: {
@@ -1270,12 +1270,12 @@ s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 
             if (D_00488000 != 0 && pedType == 20) {
                 FUN_001ffe68(ped, 0x13, 0x61A9);
                 CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(0x13));
-                FUN_00200168(ped, weaponInfo->m_nWeaponSlot);
+                CPed_SetWeaponSlot(ped, weaponInfo->m_nWeaponSlot);
             }
             return reinterpret_cast<s32>(ped);
         }
         default:
-            FUN_00473dc8(D_004B2238);
+            DPRINT(D_004B2238);
             return 0;
     }
 }
@@ -1792,7 +1792,7 @@ void CPopulation_UpdatePedCount(s32 pedType, bool decrease) {
                 D_004CD54C++;
                 break;
             default:
-                FUN_00473dc8(D_004B22B8);
+                DPRINT(D_004B22B8);
                 break;
         }
     } else {
@@ -1850,7 +1850,7 @@ void CPopulation_UpdatePedCount(s32 pedType, bool decrease) {
                 D_004CD54C--;
                 break;
             default:
-                FUN_00473dc8(D_004B22B8);
+                DPRINT(D_004B22B8);
                 break;
         }
     }

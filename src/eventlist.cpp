@@ -17,7 +17,7 @@ extern "C" {
     s32 GetPedRef(CEntity* ent) __asm__("FUN_00288220");
     s32 GetVehicleRef(CEntity* ent) __asm__("FUN_00288270");
     s32 GetObjectRef(CEntity* ent) __asm__("FUN_002882c0");
-    void Error(const char* msg) __asm__("FUN_00473dc8");
+    void DPRINT(const char* msg) __asm__("FUN_00473dc8");
     void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void CHudSetHelpMessage(const char* text, s16 a, u32 duration, s16 b) __asm__("FUN_0025d090");
@@ -110,7 +110,7 @@ void CEventList_RegisterEvent(s32 type, s32 entityType, CEntity* ent, CEntity* c
         break;
     default:
         ref = 0;
-        Error(D_004B0548);
+        DPRINT(D_004B0548);
         break;
     }
 
