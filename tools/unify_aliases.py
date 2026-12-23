@@ -425,6 +425,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "RwFrameForAllChildren": ("FUN_001b4618", []),
     "AtomicDefaultRenderCallBack": ("FUN_0039ec18", []),
     "Timer2_FlushTexGsRegs": ("FUN_002f7908", []),
+    # --- Batch 24 ---
+    "GaragesNode_Init": ("FUN_00410380", []),
+    "CAnimManager_GetAnimationBlockIndex": ("FUN_00224e48", []),
+    "IsPosInCurrentZone": ("FUN_0010d458", []),
+    "CVehicle_UpdateVisualDamage": ("FUN_0038a118", []),
+    "FileClose": ("FUN_00220710", []),
+    "AudioManager_SetEntityStatus": ("FUN_002fa430", []),
+    "CVehicle_RemovePassenger": ("FUN_003e8ab8", []),
+    "CPed_ClearAimFlag": ("FUN_001f13d0", []),
+    "PlayOneShotScriptObject": ("FUN_00154c38", []),
+    "RwCameraSetNearClipPlane": ("FUN_0018f3b0", []),
+    "CTimer_Suspend": ("FUN_002f4ca8", []),
+    "CTimer_Resume": ("FUN_002f4cc0", []),
+    "CTimer_StartHardwareTimer": ("FUN_002f47c0", []),
+    "CTimer_ResumeHardwareTimer": ("FUN_002f4818", []),
+    "CTimer_Initialise": ("FUN_002f4858", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
