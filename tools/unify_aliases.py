@@ -346,6 +346,22 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "CStats_FavoriteRadioStationList": ("D_00741B70", []),
     "CPad_bInvertLook4Pad": ("D_00487A5C", []),
     "gWeaponModels": ("D_00486560", []),
+    # --- Batch 19 ---
+    "RwFrameGetLTM": ("FUN_001b50b0", []),
+    "RwFrameUpdateObjects": ("FUN_001b4688", []),
+    "CPed_TransformToNode": ("FUN_001d8e20", []),
+    "Font_PrintStringInternal": ("FUN_003f3d88", []),
+    "CShadows_StoreStaticShadow": ("FUN_003899b0", []),
+    "Init2DRenderState": ("FUN_0019b118", []),
+    "CVehicle_PreRenderNoOp": ("FUN_003ef900", []),
+    "SetModelIsDeletable": ("FUN_003cbeb8", []),
+    "CPed_SetWantedLevelNoDrop": ("FUN_002379e0", []),
+    "GetPedAttractorManager": ("FUN_003fe718", []),
+    "CTheZones_GetZoneInfoForTimeOfDay": ("FUN_00368260", []),
+    "GaragesNode_Destroy": ("FUN_00410448", []),
+    "AnimPlugin_GetAnimDataFirstWord": ("FUN_001566e0", []),
+    "SetPedSeekPos": ("FUN_00218500", []),
+    "CPed_SetObjectiveTimer": ("FUN_003bb3d8", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
