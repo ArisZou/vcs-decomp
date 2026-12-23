@@ -163,7 +163,7 @@ s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CM
 void SetPedState(s32 ped, s32 obj) __asm__("FUN_00219340");
 void FUN_001248d8(CPedHostInfo* hostInfo, s32, CPed* ped, s32);
 void FUN_0017aca8(CPedPathFindData* pathFind);
-void CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32, s32, s32, s32, s32, s32 = 0, void* = NULL) __asm__("FUN_001921a0");
+s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001921a0");
 s32 GetMainHeap(void) __asm__("FUN_002bb658");
 u32 FUN_002bc1a8(s32);
 void FUN_00368260(void* zones, const CVector* pos, void* zoneInfo);
@@ -1104,7 +1104,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             testPos.z += 2.0f;
             CColPoint colPoint;
             CEntity* hitEnt = NULL;
-            CWorld_ProcessVerticalLine(spawnPos.z - 2.0f, &testPos, &colPoint, &hitEnt, 1, 0, 0, 0, 0);
+            CWorld_ProcessVerticalLine(spawnPos.z - 2.0f, &testPos, &colPoint, &hitEnt, 1, 0, 0, 0, 0, 0, NULL, 0);
             if (hitEnt != NULL &&
                 (colPoint.m_nSurfaceTypeB == SURFACE_CONCRETE_BEACH || colPoint.m_nSurfaceTypeB == SURFACE_SAND) &&
                 CClock::GetHours() > 9 && CClock::GetHours() < 0x13 && Rain == 0.0f) {
@@ -1577,7 +1577,7 @@ s32 CPopulation_IsSkateable(const CVector* pos) {
     testPos.z = pos->z + 2.0f;
     CColPoint colPoint;
     CEntity* entity = NULL;
-    CWorld_ProcessVerticalLine(pos->z - 2.0f, &testPos, &colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL);
+    CWorld_ProcessVerticalLine(pos->z - 2.0f, &testPos, &colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL, 0);
     if (entity != NULL && CPopulation_IsSurfaceSkateable(colPoint.m_nSurfaceTypeB)) {
         return 1;
     }

@@ -1362,7 +1362,7 @@ void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) {
         f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
-        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags, 0);
     }
     FUN_00154c38(0x50, pos, owner);
 }
@@ -1391,7 +1391,7 @@ void SpawnObjectDamageEffect10(f32 speed, CVectorPad* pos, s32 owner) {
         f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
-        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags, 0);
     }
     FUN_00154c38(0x50, pos, owner);
 }
@@ -1420,7 +1420,7 @@ void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) {
         f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
         s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
-        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags, 0);
     }
 }
 
@@ -1455,7 +1455,7 @@ void SpawnObjectDamageEffect2(f32 speed, CVectorPad* pos, s32 owner) {
         const f32 shade = RandFloat01() * 0.5f + 0.5f;
         const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
         u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
-        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags, 0);
     }
     FUN_00154c38(0x51, pos, owner);
 }
@@ -1484,7 +1484,7 @@ void SpawnObjectDamageEffect3(f32 speed, CVectorPad* pos, s32 owner) {
         const f32 shade = RandFloat01() * 0.5f + 0.5f;
         const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
         u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
-        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags, 0);
     }
     FUN_00154c38(0x51, pos, owner);
 }
@@ -1518,7 +1518,7 @@ void SpawnObjectDamageEffect5(f32 speed, CVectorPad* pos, s32 owner) {
 
         const f32 size = minSize + (maxSize - minSize) * RandFloat01();
         u32* color = &primaryColors[(D_00487ABC & 1) == 0 ? 1 : 0];
-        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags, 0);
 
         if (i % 7 == 0) {
             secondaryColors.packed[0] = D_004B17A8[0];
@@ -1527,7 +1527,7 @@ void SpawnObjectDamageEffect5(f32 speed, CVectorPad* pos, s32 owner) {
             secondaryDir.y = dir.y * half;
             secondaryDir.z = dir.z * half;
             CParticle_AddParticleColor(0.1f, 9, pos, &secondaryDir, 0,
-                         &secondaryColors.colors[D_00487ABC & 3], rotation, 0, 1);
+                         &secondaryColors.colors[D_00487ABC & 3], rotation, 0, 1, 0);
         }
     }
     FUN_00154c38(0x53, pos, owner);
@@ -1559,7 +1559,7 @@ void SpawnObjectDamageEffect4(f32 speed, CVectorPad* pos, s32 owner) {
 
         const f32 size = (maxSize - minSize) * RandFloat01() + minSize;
         u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
-        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+        CParticle_AddParticleColor(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags, 0);
     }
     FUN_00154c38(0x53, pos, owner);
 }
@@ -1586,7 +1586,7 @@ void SpawnObjectDamageEffect7(CVectorPad* pos, s32 owner) {
         const f32 shade = RandFloat01() * 0.25f + 0.5f;
         const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
         u32 color = channel | (channel << 8) | (channel << 16) | 0x80000000;
-        CParticle_AddParticleColor(0.1f, 0x16, pos, &dir, 0, &color, rotation, 0, flags);
+        CParticle_AddParticleColor(0.1f, 0x16, pos, &dir, 0, &color, rotation, 0, flags, 0);
     }
     FUN_00154c38(0x28, pos, owner);
 }

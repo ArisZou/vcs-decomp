@@ -275,6 +275,7 @@ extern "C" {
     extern s32 D_0050DF10;
     extern s32 D_0050DF14;
     extern s32 D_0050DF1C;
+    extern u8 D_0051C660[];
     extern s32 D_0051C790;
     extern s32 D_0051E490;
     extern s32 D_0051E4B0;
@@ -903,7 +904,7 @@ extern "C" {
     void IsPedWithinEntityDropHeight(struct TaskMatrixEntity* entity = 0, struct TaskPed* ped = 0) __asm__("FUN_0021a158");
     void ResetTaskGroundCache(s64 force = 0, s64 mode = 0) __asm__("FUN_0021a178");
     void FUN_0021a1f0(u64 _a0 = 0, u64 _a1 = 0);
-    void PushLuaVector3(u32 x = 0, u32 y = 0, u32 z = 0, u64 luaState = 0) __asm__("FUN_0021a210");
+    void PushLuaVector3(f32 x = 0, f32 y = 0, f32 z = 0, u64 luaState = 0) __asm__("FUN_0021a210");
     void PushLuaVector3Ptr(u64 luaState = 0, u32* vec = 0) __asm__("FUN_0021a2b0");
     u64 ReadLuaVector3(u64 outVec = 0, u64 luaState = 0, s32 stackIndex = 0, s64 allowEntity = 0) __asm__("FUN_0021a2d8");
     s32 ReadLuaColorRGBA(u64 luaState = 0, u64 stackIndex = 0) __asm__("FUN_0021a520");
@@ -1034,12 +1035,12 @@ extern "C" {
     void FUN_0021dad8(s64 param_1 = 0);
 #endif
 #ifdef NON_MATCHING
-    u32 IsTaskRenderModeAvailable(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021dba8");
+    u32 IsTaskRenderModeAvailable() __asm__("FUN_0021dba8");
 #else
     u32 FUN_0021dba8(u64 _a0 = 0, u64 _a1 = 0);
 #endif
 #ifdef NON_MATCHING
-    u64 InitTaskRenderMode(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021dbb0");
+    u64 InitTaskRenderMode(u64 arg0 = 0) __asm__("FUN_0021dbb0");
 #else
     u64 FUN_0021dbb0(u64 _a0 = 0, u64 _a1 = 0);
 #endif
@@ -1633,10 +1634,6 @@ void ProcessPedVehicleDriveBy(TaskPed* ped) {
     return;
   }
 
-  GetThreatEntity(ped);
-  GetThreatEntity(ped);
-  GetThreatEntity(ped);
-
   if ((ped->flags & 1) == 0) {
     StartPedDriveBy(ped);
   }
@@ -2066,7 +2063,7 @@ u32 CanPedDriveBy(TaskPed* ped) {
     return 0;
   }
 
-  return (FUN_003e9418() != 0) ? 1 : 0;
+  return (FUN_003e9418((u64)ped->vehicle, (u64)ped) != 0) ? 1 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00217a88);
@@ -2257,7 +2254,7 @@ void SetPedPosToTaskTarget(TaskPed* ped)
     targetWorldPos[2] = m[2] * ox + m[6] * oy + m[10] * oz + m[14];
   }
 
-  CPlaceable_SetPosn(targetWorldPos[0], targetWorldPos[1], targetWorldPos[2]);
+  CPlaceable_SetPosn(targetWorldPos[0], targetWorldPos[1], targetWorldPos[2], (u64)ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218298);
@@ -2316,7 +2313,7 @@ void SetPedTaskTargetPos(TaskPed* ped, f32* targetPos) {
   ped->moveTargetPos[1] = targetPos[1];
   ped->moveTargetPos[2] = targetPos[2];
   ped->moveTargetPos[3] = targetPos[3];
-  FUN_002047d0();
+  FUN_002047d0((u64)ped, (s32)targetPos);
   if (D_0048A638 != 0) {
     if (targetPos[0] == 0.0f && targetPos[1] == 0.0f) {
       FUN_0017aca8((s32)&ped->taskState360);
@@ -2529,7 +2526,7 @@ TaskMatrixEntity* GetPedMoveTargetEntity(TaskPed* ped)
   } else {
     target = NULL;
     if (((ped->taskFlags384 >> 1) & 0xf) != 0) {
-      target = (TaskMatrixEntity*)FUN_0017c200();
+      target = (TaskMatrixEntity*)FUN_0017c200((u64)&ped->taskState360);
     }
   }
   return target;
@@ -2561,7 +2558,7 @@ TaskMatrixEntity* GetPedFleeFrom(TaskPed* ped) {
   } else {
     entity = NULL;
     if (((ped->taskFlags384 >> 1) & 0xf) != 0) {
-      entity = (TaskMatrixEntity*)FUN_0017c200();
+      entity = (TaskMatrixEntity*)FUN_0017c200((u64)&ped->taskState360);
     }
   }
   return entity;
@@ -2702,7 +2699,7 @@ u64 CanPedUseTaskPathA(TaskPed* ped)
   }
   if (ped->taskValue404 != 0 && ped->taskValue408 != 0 &&
       ped->taskValue404 != ped->taskValue408 &&
-      FUN_0026b180(gThePaths) != 0) {
+      FUN_0026b180(gThePaths, (u64)(u32)ped->taskValue404, (u64)(u32)ped->taskValue408) != 0) {
     return 1;
   }
   return 0;
@@ -2718,7 +2715,7 @@ u64 CanPedUseTaskPathB(TaskPed* ped)
   }
   if (ped->taskValue404 != 0 && ped->taskValue408 != 0 &&
       ped->taskValue404 != ped->taskValue408 &&
-      FUN_0026af18(gThePaths) != 0) {
+      FUN_0026af18(gThePaths, (u64)(u32)ped->taskValue404, (u64)(u32)ped->taskValue408) != 0) {
     return 1;
   }
   return 0;
@@ -2883,7 +2880,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219018);
 void SetPedTaskValue8A0(TaskPed* ped, u32 value)
 {
   if (D_0048A638 != 0) {
-    CPed_SetTaskTargetEntity();
+    CPed_SetTaskTargetEntity(ped, reinterpret_cast<TaskMatrixEntity*>(static_cast<u64>(value)));
   }
   ped->taskValue8A0 = value;
 }
@@ -3049,7 +3046,7 @@ void SetPedState(TaskPed* ped, s32 newState) {
     }
     FUN_002097b8((u64)ped);
   } else if (oldState == 0x2c) {
-    FUN_00211f70();
+    FUN_00211f70((u64)ped);
   }
 
   if (newState == 0x32) {
@@ -3149,7 +3146,7 @@ void CPed_SetMyVehicle(TaskPed* ped, TaskPedVehicle* vehicle)
   if (vehicle != oldVehicle) {
     if (oldVehicle != NULL && vehicle != NULL) {
       if (oldVehicle->driver == ped) {
-        FUN_003e8f50();
+        FUN_003e8f50((u64)oldVehicle);
         oldVehicle = ped->vehicle;
       } else {
         FUN_003e8ab8((s32)oldVehicle, (s32)ped);
@@ -3239,7 +3236,7 @@ void UpdatePedSafePositions(TaskPed* ped) {
       bool useAltPos = ((entity->flags >> 10) & 1) != 0;
       if (result < 3) {
         u32* pos = useAltPos ? ped->safePos7D0 : ped->safePos7C0;
-        CPlaceable_SetPosn(pos[0], pos[1], pos[2]);
+        CPlaceable_SetPosn(pos[0], pos[1], pos[2], (u64)ped);
         return;
       }
       if (!useAltPos) {
@@ -3250,7 +3247,7 @@ void UpdatePedSafePositions(TaskPed* ped) {
         ped->safePos7C0[3] = curPos[3];
         return;
       }
-      CPlaceable_SetPosn(ped->safePos7D0[0], ped->safePos7D0[1], ped->safePos7D0[2]);
+      CPlaceable_SetPosn(ped->safePos7D0[0], ped->safePos7D0[1], ped->safePos7D0[2], (u64)ped);
       return;
     }
   }
@@ -3272,7 +3269,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219898);
 u64 GetPedDefaultTaskIfUnset(TaskPed* ped)
 {
   if (ped->field858 == 0) {
-    return FUN_003563d0();
+    return FUN_003563d0((u64)ped);
   }
   return 0;
 }
@@ -3329,7 +3326,7 @@ u32 CanPedEngageTarget(TaskPed* ped, TaskPed* target)
       continue;
     }
 
-    if (FUN_002ceb08() != 0 && other->targetPed820 == target) {
+    if (FUN_002ceb08((s32)otherWeapon) != 0 && other->targetPed820 == target) {
       return 0;
     }
   }
@@ -3398,7 +3395,7 @@ u8 IsPedInVehicleTaskState(TaskPed* ped)
   case 0x10:
   case 0x16:
     if (ped->vehicle != NULL) {
-      inVehicleState = FUN_003e9418() != 0;
+      inVehicleState = FUN_003e9418((u64)ped->vehicle, (u64)ped) != 0;
     }
     break;
   case 0x32:
@@ -3476,7 +3473,7 @@ void RemovePedFromVehicle(TaskPed* ped, u64 taskState) {
 
   u8 exitPos[16];
   if (vehicle->driver == ped) {
-    FUN_003e8f50();
+    FUN_003e8f50((u64)vehicle);
     FUN_002fcc80(exitPos, (u32)ped->vehicle, 10);
   } else {
     FUN_003e8ab8((s32)vehicle, (s32)ped);
@@ -3511,7 +3508,8 @@ void FUN_00219ff8(u64 _a0, u64 _a1)
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u32 GetPedWeaponAnimGroup(TaskPed* ped) {
-  s32 weaponType = ped->weapons[ped->activeWeaponSlot].weaponType;
+  TaskPedWeapon* weapon = &ped->weapons[ped->activeWeaponSlot];
+  s32 weaponType = weapon->weaponType;
   if (weaponType == 0x20) {
     return 0x1f;
   }
@@ -3532,7 +3530,7 @@ u32 GetPedWeaponAnimGroup(TaskPed* ped) {
     case 0x23:
       return 0x24;
     default:
-      return (FUN_002cea98() != 0) ? 0x21 : 0x1e;
+      return (FUN_002cea98((s32)weapon) != 0) ? 0x21 : 0x1e;
   }
 }
 #else
@@ -3575,6 +3573,7 @@ void ResetTaskGroundCache(s64 force, s64 mode)
     D_004FE9A0 = 0;
     D_004FE9A4 = 0;
     D_004FE9A8 = 0xbf000000;
+    // Retail SLUS_215.90 loop body is empty (nops); no memory is cleared here.
     for (s32 i = 0x1e; i >= 0; i--) {
     }
     D_004FF1B0 = 0xbf800000;
@@ -3592,9 +3591,9 @@ void FUN_0021a1f0(u64 _a0, u64 _a1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void PushLuaVector3(u32 x, u32 y, u32 z, u64 luaState)
+void PushLuaVector3(f32 x, f32 y, f32 z, u64 luaState)
 {
-  FUN_0010a288();
+  FUN_0010a288(luaState);
   FUN_00109e80(x, luaState);
   FUN_0010a4b0(luaState, -2, 1);
   FUN_00109e80(y, luaState);
@@ -3608,8 +3607,8 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a210);
 #ifdef NON_MATCHING
 void PushLuaVector3Ptr(u64 luaState, u32* vec)
 {
-  (void)luaState;
-  PushLuaVector3(vec[0], vec[1], vec[2]);
+  f32* v = reinterpret_cast<f32*>(vec);
+  PushLuaVector3(v[0], v[1], v[2], luaState);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a2b0);
@@ -3674,13 +3673,11 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
       entityPtr = FUN_0042baa8(luaState, stackIndex);
     }
     LuaTaskEntity* entity = (LuaTaskEntity*)entityPtr;
-    u8* vtable;
     if (entityPtr == 0) {
       FUN_00199d68(luaState, stackIndex, D_004AC130);
-      vtable = *(u8**)0x84;
-    } else {
-      vtable = entity->vtable;
+      return outVec;
     }
+    u8* vtable = entity->vtable;
 
     typedef u64 (*IsTypeFn)(s64, u32);
     IsTypeFn isType = *(IsTypeFn*)(vtable + 0x0c);
@@ -3715,15 +3712,15 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a2d8);
 #endif
 #ifdef NON_MATCHING
-static inline u32 ClampColorChannel(f32 value)
+static inline f32 ClampColorChannel(f32 value)
 {
   if (value < 0.0f) {
-    return 0;
+    return 0.0f;
   }
   if (value >= 255.0f) {
-    return 0x437f0000;
+    return 255.0f;
   }
-  return (u32)(s32)value;
+  return value;
 }
 
 s32 ReadLuaColorRGBA(u64 luaState, u64 stackIndex)
@@ -3845,12 +3842,12 @@ u32 LuaPopStackInt(u64 luaState, u64 unused)
 {
   s32 count = D_006EDFF4[1];
   if (count == 0) {
-    FUN_00109e68();
+    FUN_00109e68(luaState);
   }
   else {
     u32 value = ((u32*)D_006EDFF4[0])[count - 1];
     D_006EDFF4[1] = count - 1;
-    FUN_00109e80((f32)value);
+    FUN_00109e80((f32)value, luaState);
   }
   return 1;
 }
@@ -3949,7 +3946,7 @@ u64 LuaTaskDelayAndDispatch(u64 luaState, u64 unused)
     state.delayCount--;
   }
   if (state.shouldDispatch != 0) {
-    OperatorDeleteArray();
+    OperatorDeleteArray((u64)state.shouldDispatch);
   }
   return 0;
 }
@@ -4323,7 +4320,7 @@ u64 ScriptCmdDrawLightBeam(u64 script)
   u8 colPoint[16];
 
   if (skipLineOfSight == 0 &&
-      CWorld_ProcessLineOfSight(startPos, endPos, colPos, colPoint, 1, 0, 0, 0) != 0) {
+      CWorld_ProcessLineOfSight(startPos, endPos, colPos, colPoint, 1, 0, 0, 0, 0, 0, 0, 0, 0) != 0) {
     hitPos[0] = colPos[0];
     hitPos[1] = colPos[1];
     hitPos[2] = colPos[2] + radius + radius;
@@ -4533,7 +4530,7 @@ u64 ScriptCmdRegisterProjectedCorona(s32 script)
   coronaPos[0] = startPos[0];
   coronaPos[1] = startPos[1];
   coronaPos[2] = startPos[2];
-  s64 hit = CWorld_ProcessLineOfSight(startPos, endPos, hitPos, colPoint, 1, 0, 0, 0);
+  s64 hit = CWorld_ProcessLineOfSight(startPos, endPos, hitPos, colPoint, 1, 0, 0, 0, 0, 0, 0, 0, 0);
   if (hit != 0) {
     coronaPos[0] = hitPos[0];
     coronaPos[1] = hitPos[1];
@@ -4854,7 +4851,7 @@ u64 FlushTaskPoolsAndDispatch(u64 arg0, u64 arg1) {
   }
 
   D_00486E18 = 1;
-  s64 prevState = FUN_002bc1a8();
+  s64 prevState = FUN_002bc1a8(arg0);
 
   TaskPoolHeader* pedPool = (TaskPoolHeader*)ms_pPedPool;
   for (s32 i = 0; i < pedPool->size; i++) {
@@ -5014,7 +5011,7 @@ void FinishTaskDisplaySetup(s32 mode)
     if (D_00486DF8 == 0) {
       InitTaskRenderMode(0);
     } else if (D_0048A670 != 0) {
-      FUN_00370480(3, 3, 640, 448, 0, 640, 448, 0);
+      FUN_00370480(3, 3, 640, 448, 0, 640, 448, 0, 0x31);
       FUN_003321f0();
     }
     LoadingScreen(0, 0, D_004AC638, 0);
@@ -5206,7 +5203,9 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
 
   u64 overlayTex = (u64)LoadSplash(NULL);
   u32 fadeAlpha = (u32)D_0048748F;
-  CRect_Ctor();
+  CRect rect;
+  CRect rectCopy;
+  CRect_Ctor(&rectCopy);
   if (gpMenuPrefs == 0) {
     MenuPrefs_Initialise();
   }
@@ -5250,8 +5249,6 @@ void RenderTaskFadeOverlay(u64 unused0, u64 unused1)
 
   const f32 screenWidth = 480.0f;
   const f32 screenHeight = 272.0f;
-  CRect rect;
-  CRect rectCopy;
   CRect_Init(0, 0, screenWidth, screenHeight, &rect);
   rectCopy = rect;
   CSprite2d_DrawRect(&rectCopy, &color, 1);
@@ -5317,7 +5314,7 @@ void RenderTaskLoadingScreen(u64 unused0, u64 unused1)
           D_00486E24 = currentTime - waitDelay;
           elapsed = waitDelay;
         }
-        f32 wave = (f32)FUN_0044a8e8((elapsed + elapsed) - 1.0f, 0x40000000);
+        f32 wave = (f32)FUN_0044a8e8((elapsed + elapsed) - 1.0f, 2.0f);
         D_00486E2C = fabsf(wave - 1.0f) * 255.0f;
       }
     }
@@ -5498,10 +5495,8 @@ void EndTaskFrame(s64 frameMode)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021dad8);
 #endif
 #ifdef NON_MATCHING
-u32 IsTaskRenderModeAvailable(u64 unused0, u64 unused1)
+u32 IsTaskRenderModeAvailable()
 {
-  (void)unused0;
-  (void)unused1;
   return 1;
 }
 #else
@@ -5512,10 +5507,9 @@ u32 FUN_0021dba8(u64 _a0, u64 _a1)
 #endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 InitTaskRenderMode(u64 arg0, u64 arg1)
+u64 InitTaskRenderMode(u64 arg0)
 {
   (void)arg0;
-  (void)arg1;
   if (FUN_002d79f0() != 0) {
     return FUN_003b99f8();
   }
@@ -5557,7 +5551,7 @@ CSprite2d* LoadSplash(const char* name)
   }
 
   RwTexture* texture = NULL;
-  if (slot->texDict != NULL) {
+  if (slot != NULL && slot->texDict != NULL) {
     texture = (RwTexture*)FUN_00346a80(slot->texDict, name);
   }
 
@@ -5605,7 +5599,7 @@ void DestroySplashScreen()
   if (txdSlot >= 0) {
     slot = CTxdStore_ms_pTxdPool->GetSlot<TxdDef>(txdSlot);
   }
-  if (slot->texDict != NULL) {
+  if (slot != NULL && slot->texDict != NULL) {
     FUN_002e5f50(&D_004FF868, 1);
     D_004FF868.m_pTexture = NULL;
     FUN_003a5a30(txdSlot);
@@ -5940,7 +5934,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
   FUN_002bbca0(mainHeap);
   FUN_002bbca0(0x51f420);
   if (D_0051C790 != 0) {
-    FUN_002bbca0();
+    FUN_002bbca0((u64)D_0051C660);
   }
   FUN_003dfc50();
   D_004CD340 = 0;
@@ -6960,8 +6954,10 @@ struct FileRequestManager {
 
 u32 FileReleaseRequest(FileReadRequest* request, u32* outResult)
 {
-  *outResult = request->m_nResult;
   if (request != NULL) {
+    if (outResult != NULL) {
+      *outResult = request->m_nResult;
+    }
     if (request->m_pNext != NULL) {
       request->m_pNext->m_pPrev = request->m_pPrev;
       request->m_pPrev->m_pNext = request->m_pNext;
@@ -7139,9 +7135,10 @@ void CFileMgr_ResolvePath(char* outPath, const char* inPath)
 {
   char* dst = outPath;
   char* lastNonSpace = outPath;
+  const char* src = inPath;
 
-  while (*inPath != '\0') {
-    char c = *inPath++;
+  while (*src != '\0') {
+    char c = *src++;
     if (c == '/') {
       c = '\\';
     } else if (c >= 'a' && c <= 'z') {
@@ -10841,7 +10838,7 @@ u16 ScriptEffectList_Add(ScriptEffectList* list, const CVectorPad* pos,
     if (list->m_pBegin != NULL) {
         u32 oldCapacityBytes = (u32)((u8*)list->m_pCapacity - (u8*)list->m_pBegin);
         if (oldCapacityBytes < 0x101) {
-            StlPoolFree(list->m_pBegin);
+            StlPoolFree(list->m_pBegin, oldCapacityBytes);
         } else {
             FreeMemory(list->m_pBegin);
         }

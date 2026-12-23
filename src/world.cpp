@@ -3177,7 +3177,7 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
     c2.x = p2->x;
     c2.y = p2->y;
     c2.z = c1.z;
-    if (FUN_0018fc88(&c1, &c2, 1, 0, 0, 0, 0, 0) != 1) {
+    if (FUN_0018fc88(&c1, &c2, 1, 0, 0, 0, 0, 0, 0, 0) != 1) {
         return 0;
     }
     CVector diff;
