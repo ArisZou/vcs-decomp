@@ -481,6 +481,23 @@ CANONICAL_MAP: dict[str, tuple[str, list[str]]] = {
     "b_FoundRecentSavedGameWantToLoad": ("D_00489F24", []),
     "CMenuManager_m_bWantToLoad": ("D_0048A650", []),
     "CHud_m_HideRadar": ("D_004CD121", []),
+    # --- Batch 27 ---
+    "gaExplosion": ("D_0051E510", []),
+    "gaEvent": ("D_00511960", []),
+    "gEmptyString": ("D_004CD030", []),
+    "gVolatileHeap": ("D_0051C660", []),
+    "TheCamera_Orientation": ("D_006F4CB8", []),
+    "TheCamera_m_matrix_pos_w": ("D_006F450C", []),
+    "TheCamera_pToGarageWeAreIn": ("D_006F4CCC", []),
+    "TheCamera_pToGarageWeAreInForHackAvoidFirstPerson": ("D_006F4CD0", []),
+    "fmodf": ("FUN_0044a8e8", []),
+    "CVehicle_CanBeDeleted": ("FUN_003e69f0", []),
+    "CPlayerInfo_GetPos": ("FUN_0024a0d8", []),
+    "CPlayerInfo_MakePlayerSafe": ("FUN_0024a940", []),
+    "CPed_RestartNonPartialAnims": ("FUN_001eff60", []),
+    "CPed_OurPedCanSeeThisOne": ("FUN_001ef4c0", []),
+    "CVehicle_IsLawEnforcementVehicle": ("FUN_003ea160", []),
+    "CColModel_Construct": ("FUN_00288440", []),
     # --- Commented out (tentative / ambiguous / short names) ---
     # "GameSin": ("FUN_0044a2d0", ["CamSin"]),   # "Sin" omitted (short-name collision risk)
     # "GameCos": ("FUN_0044a0e0", ["CamCos"]),   # "Cos" omitted (short-name collision risk)
