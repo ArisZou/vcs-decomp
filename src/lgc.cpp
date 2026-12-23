@@ -74,9 +74,9 @@ struct GCState {
     (luaM_reallocvector(L, (buff)->buffer, (buff)->buffsize, size, char), (buff)->buffsize = size)
 
 extern "C" {
-    void* FUN_003906e0(lua_State* L, void* block, lu_mem oldsize, lu_mem size);
+    void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
     const TObject* FUN_003fa130(Table* events, TMS event, TString* ename);
-    char* FUN_0045d27c(const char* s, s32 c);
+    char* strchr(const char* s, s32 c) __asm__("FUN_0045d27c");
     void FUN_003343e8(lua_State* L, s32 newsize);
     void FUN_00334370(lua_State* L, s32 newsize);
     void FUN_002bf1f8(lua_State* L, s32 newsize);
@@ -138,8 +138,8 @@ extern "C" {
         markvalue(st, h->metatable);
         mode = gfasttm(st->g, h->metatable, TM_MODE);
         if (mode && ttisstring(mode)) {
-            weakkey = (FUN_0045d27c(svalue(mode), 'k') != NULL);
-            weakvalue = (FUN_0045d27c(svalue(mode), 'v') != NULL);
+            weakkey = (strchr(svalue(mode), 'k') != NULL);
+            weakvalue = (strchr(svalue(mode), 'v') != NULL);
             if (weakkey || weakvalue) {
                 GCObject** weaklist;
                 h->marked &= ~(KEYWEAK | VALUEWEAK);

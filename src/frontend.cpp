@@ -270,7 +270,7 @@ void FUN_0017c350(void* obj, s32 val);
 s32 StrCaseCmp(const char* a, const char* b) __asm__("FUN_00461b00");
 u32 StrLen(const char* s) __asm__("FUN_0045d680");
 void StrCpy(char* dst, const char* src) __asm__("FUN_0045d568");
-void FUN_0045d14c(char* dst, const char* src);
+void strcat(char* dst, const char* src) __asm__("FUN_0045d14c");
 void* FUN_003cd978(void* mem, const char* name);
 s32 FUN_0021cd20(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 void FUN_0021dad8(s32 a);
@@ -1106,11 +1106,11 @@ void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outId
                 StrCpy(wideName, name);
             } else {
                 StrCpy(wideName, name);
-                FUN_0045d14c(wideName, D_004BC970);
+                strcat(wideName, D_004BC970);
             }
         } else {
             StrCpy(wideName, name);
-            FUN_0045d14c(wideName, D_004BC970);
+            strcat(wideName, D_004BC970);
         }
         u32 pageIndex = 0;
         if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {

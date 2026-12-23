@@ -25,7 +25,7 @@ extern "C" {
     void FUN_00253f98(void* self, void* param2, s32 param3);
     void FUN_002558f0(CRunningScript* script, void* list);
     void FUN_00255928(CRunningScript* script, void* list);
-    void FUN_0045db48(char* dst, const char* src, s32 len);
+    void strncpy(char* dst, const char* src, s32 len) __asm__("FUN_0045db48");
 
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003ae990);
 
@@ -418,7 +418,7 @@ s64 FUN_003b2168(CRunningScript* script) {
     } else {
         name = (const char*)(CTheScripts_ScriptSpace + param[0]);
     }
-    FUN_0045db48(script->m_abScriptName, name, 8);
+    strncpy(script->m_abScriptName, name, 8);
     for (u8 i = 0; i < 8; i++) {
         if ((u8)(script->m_abScriptName[i] - 'A') < 26) {
             script->m_abScriptName[i] += 0x20;

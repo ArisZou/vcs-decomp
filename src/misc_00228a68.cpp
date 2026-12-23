@@ -37,11 +37,11 @@ extern "C" {
     void FUN_003328c8(void*);
     void** FUN_0010a980(void*, s32);
     void FUN_0019a058(void*, void*);
-    void FUN_0010a520(void*, s32);
+    void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
     s32* FUN_0019a088(void*, s32, void*);
     void FUN_001de0b8(void);
     s32 FUN_001e2ce0(void);
-    void FUN_0010a148(void*, s32);
+    void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
     void FUN_0021a2b0(void*, void*);
     void FUN_001e2348(s32);
     void FUN_001de198(void);
@@ -418,7 +418,7 @@ extern "C" {
 void FUN_0022c288(void* lua, void* val) {
     *(void**)FUN_0010a980(lua, 4) = val;
     FUN_0019a058(lua, D_004AD538);
-    FUN_0010a520(lua, -2);
+    lua_setmetatable(lua, -2);
 }
 }
 #else
@@ -459,7 +459,7 @@ s32 FUN_0022c5b8(void* lua) {
         return 0;
     }
     s32 idx = FUN_001e2ce0();
-    FUN_0010a148(lua, CPickups_aPickUps[idx * 0x40 + 0x39] == 0);
+    lua_pushboolean(lua, CPickups_aPickUps[idx * 0x40 + 0x39] == 0);
     return 1;
 }
 }

@@ -9,8 +9,8 @@ extern "C" {
 
     void FUN_001ce8e0(void* self, s32 type);
     void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
-    void FUN_00109f28(void* L, const char* s);
-    void FUN_00109e80(void* L, f32 n);
+    void lua_pushstring(void* L, const char* s) __asm__("FUN_00109f28");
+    void lua_pushnumber(void* L, f32 n) __asm__("FUN_00109e80");
     void FUN_0010a448(void* L, s32 idx);
     void FUN_001e5ee8(s32 a0, u32 a1);
 }
@@ -51,14 +51,14 @@ INCLUDE_ASM("asm/nonmatchings/xtracomps", func_001E6A90);
 
 extern "C" {
     void FUN_001e6aa0(void* L, const char* k, const char* v) {
-        FUN_00109f28(L, k);
-        FUN_00109f28(L, v);
+        lua_pushstring(L, k);
+        lua_pushstring(L, v);
         FUN_0010a448(L, -3);
     }
 
     void FUN_001e6ae8(void* L, const char* k, s32 v) {
-        FUN_00109f28(L, k);
-        FUN_00109e80(L, (f32)v);
+        lua_pushstring(L, k);
+        lua_pushnumber(L, (f32)v);
         FUN_0010a448(L, -3);
     }
 }

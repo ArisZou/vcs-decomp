@@ -42,16 +42,16 @@ extern "C" {
     u32 FUN_00387360(ZIO* z, void* b, u32 n);
     char* FUN_00387430(lua_State* L, Mbuffer* buff, u32 n);
     TString* FUN_002bf408(lua_State* L, const char* str, u32 l);
-    void* FUN_003906e0(lua_State* L, void* block, lu_mem oldsize, lu_mem size);
+    void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
     Proto* FUN_003a6a80(lua_State* L);
     s32 FUN_002dccb8(const Proto* pt);
     s32 FUN_002dbef0(void);
-    void FUN_002dd2e8(lua_State* L, const char* fmt, ...);
+    void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
 
     Proto* FUN_002dbad8(LoadState* S, TString* p);
 
     void FUN_002db398(LoadState* S) {
-        FUN_002dd2e8(S->L, D_004B30E0, S->name);
+        luaG_runerror(S->L, D_004B30E0, S->name);
     }
 
     s32 FUN_002db3c0(LoadState* S) {
@@ -92,7 +92,7 @@ extern "C" {
     s32 FUN_002db5c8(LoadState* S) {
         s32 x;
         FUN_002db478(S, &x, sizeof(x));
-        if (x < 0) FUN_002dd2e8(S->L, D_004B3100, S->name);
+        if (x < 0) luaG_runerror(S->L, D_004B3100, S->name);
         return x;
     }
 
@@ -149,7 +149,7 @@ extern "C" {
         s32 i, n;
         n = FUN_002db5c8(S);
         if (n != 0 && n != f->nups)
-            FUN_002dd2e8(S->L, D_004B3118, S->name, n, f->nups);
+            luaG_runerror(S->L, D_004B3118, S->name, n, f->nups);
         f->upvalues = luaM_newvector(S->L, n, TString*);
         f->sizeupvalues = n;
         for (i = 0; i < n; i++) f->upvalues[i] = FUN_002db668(S);
@@ -174,7 +174,7 @@ extern "C" {
                     setnilvalue(o);
                     break;
                 default:
-                    FUN_002dd2e8(S->L, D_004B3148, t, S->name);
+                    luaG_runerror(S->L, D_004B3148, t, S->name);
                     break;
             }
         }
@@ -198,7 +198,7 @@ extern "C" {
         FUN_002db8a0(S, f);
         FUN_002db958(S, f);
         FUN_002db6e8(S, f);
-        if (!FUN_002dccb8(f)) FUN_002dd2e8(S->L, D_004B3168, S->name);
+        if (!FUN_002dccb8(f)) luaG_runerror(S->L, D_004B3168, S->name);
         return f;
     }
 
@@ -206,13 +206,13 @@ extern "C" {
         const char* s = D_004B3178;
         while (*s != 0 && FUN_002db3c0(S) == *s)
             ++s;
-        if (*s != 0) FUN_002dd2e8(S->L, D_004B3180, S->name);
+        if (*s != 0) luaG_runerror(S->L, D_004B3180, S->name);
     }
 
     void FUN_002dbc40(LoadState* S, s32 s, const char* what) {
         s32 r = LoadByte(S);
         if (r != s)
-            FUN_002dd2e8(S->L, D_004B3198, S->name, what, s, r);
+            luaG_runerror(S->L, D_004B3198, S->name, what, s, r);
     }
 
     void FUN_002dbca0(LoadState* S) {
@@ -221,9 +221,9 @@ extern "C" {
         FUN_002dbbd0(S);
         version = LoadByte(S);
         if (version > VERSION)
-            FUN_002dd2e8(S->L, D_004B31D8, S->name, V(version), V(VERSION));
+            luaG_runerror(S->L, D_004B31D8, S->name, V(version), V(VERSION));
         if (version < VERSION0)
-            FUN_002dd2e8(S->L, D_004B3210, S->name, V(version), V(VERSION0));
+            luaG_runerror(S->L, D_004B3210, S->name, V(version), V(VERSION0));
         S->swap = (FUN_002dbef0() != LoadByte(S));
         TESTSIZE(sizeof(s32), D_004B3248);
         TESTSIZE(sizeof(u32), D_004B3250);
@@ -235,7 +235,7 @@ extern "C" {
         TESTSIZE(sizeof(lua_Number), D_004B3288);
         x = FUN_002db640(S);
         if ((long)x != (long)tx)
-            FUN_002dd2e8(S->L, D_004B3290, S->name);
+            luaG_runerror(S->L, D_004B3290, S->name);
     }
 
     Proto* FUN_002dbe58(LoadState* S) {

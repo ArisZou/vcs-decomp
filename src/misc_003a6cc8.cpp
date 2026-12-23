@@ -21,7 +21,7 @@ struct MatchState {
 extern "C" {
     const char* FUN_0019a218(lua_State*, s32, u32*);
     f32 FUN_0019a318(lua_State*, s32);
-    void FUN_00109e80(lua_State*, f32);
+    void lua_pushnumber(lua_State*, f32) __asm__("FUN_00109e80");
     void FUN_00109ea0(lua_State*, const char*, u32);
     s32 FUN_00199ea8(lua_State*, const char*, ...);
     void FUN_0019a128(lua_State*, s32, const char*);
@@ -34,7 +34,7 @@ extern "C" {
     void FUN_0010a068(lua_State*, s32 (*)(lua_State*), s32);
     void FUN_0019a4f8(lua_State*, const char*, const void*, s32);
     s32 FUN_0045cd7c(const void*, const void*, u32);
-    const char* FUN_0045d27c(const char*, s32);
+    const char* strchr(const char*, s32) __asm__("FUN_0045d27c");
     s32 StrLen(const char*) __asm__("FUN_0045d680");
     void FUN_0045f180(const char*);
 
@@ -137,7 +137,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a73f8);
     const char* FUN_003a7628(const char* str) {
         const char* p;
         while (1) {
-            p = FUN_0045d27c(str, '%');
+            p = strchr(str, '%');
             if (p == NULL) {
                 return NULL;
             }
@@ -245,7 +245,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8270);
     s32 FUN_003a8328(lua_State* L) {
         u32 len;
         FUN_0019a218(L, 1, &len);
-        FUN_00109e80(L, (f32)len);
+        lua_pushnumber(L, (f32)len);
         return 1;
     }
 #else
@@ -391,7 +391,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a9400);
             FUN_00199ea8(ms->L, D_004BBF88);
         }
         if (l == CAP_POSITION) {
-            FUN_00109e80(ms->L, (f32)(ms->capture[i].init - ms->src_init + 1));
+            lua_pushnumber(ms->L, (f32)(ms->capture[i].init - ms->src_init + 1));
         } else {
             FUN_00109ea0(ms->L, ms->capture[i].init, l);
         }
@@ -419,7 +419,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a9858);
         FUN_0019a218(L, 1, NULL);
         FUN_0019a218(L, 2, NULL);
         FUN_00109788(L, 2);
-        FUN_00109e80(L, 0.0f);
+        lua_pushnumber(L, 0.0f);
         FUN_0010a068(L, FUN_003a9858, 3);
         return 1;
     }

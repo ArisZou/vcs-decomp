@@ -134,9 +134,9 @@ extern "C" {
     extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern s32 D_00740C08;
 
-    f32 FUN_00109b90(void*, s32);
-    s32 FUN_00109be8(void*, s32);
-    void FUN_0010a148(void*, s32);
+    f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
+    s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
+    void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
     s32 IsPosInCurrentZone(void*) __asm__("FUN_0010d458");
     void FUN_001156a8(s32, s32);
     void CPed_Say(s32, s32) __asm__("FUN_00174a90");
@@ -5087,7 +5087,7 @@ s32 ScriptCmdSwitchRoadsInArea(void* script) {
     CVector maxPos;
     FUN_0021a2d8(&minPos, script, 1, 1);
     FUN_0021a2d8(&maxPos, script, 2, 1);
-    s32 switchOn = FUN_00109be8(script, 3);
+    s32 switchOn = lua_toboolean(script, 3);
     CSwitchRoadsInAreaCmd cmd;
     cmd.m_nType = 0x1E;
     cmd.m_nId = D_0051E4D0;
@@ -5106,7 +5106,7 @@ s32 ScriptCmdClearVehiclesInArea(void* script) __asm__("FUN_002dae10");
 s32 ScriptCmdClearVehiclesInArea(void* script) {
     CVector pos;
     FUN_0021a2d8(&pos, script, 1, 1);
-    f32 radius = static_cast<f32>(FUN_00109b90(script, 2));
+    f32 radius = static_cast<f32>(lua_tonumber(script, 2));
     CClearVehiclesInAreaCmd cmd;
     cmd.m_nType = 0x14;
     cmd.m_nId = D_0051E4D8;
@@ -5131,7 +5131,7 @@ s32 LuaIsAreaClear(void* luaState) __asm__("FUN_002daed0");
 s32 LuaIsAreaClear(void* luaState) {
     CVector pos;
     FUN_0021a2d8(&pos, luaState, 1, 1);
-    f32 radius = FUN_00109b90(luaState, 2);
+    f32 radius = lua_tonumber(luaState, 2);
     if (pos.z <= -100.0f) {
         pos.z = CWorld_FindGroundZForCoord(pos.x, pos.y);
     }
@@ -5161,7 +5161,7 @@ s32 LuaIsAreaClear(void* luaState) {
         }
     }
 
-    FUN_0010a148(luaState, isClear);
+    lua_pushboolean(luaState, isClear);
     return 1;
 }
 #else
@@ -5173,7 +5173,7 @@ s32 LuaFindClosestNodePos(void* luaState) __asm__("FUN_002db0b8");
 s32 LuaFindClosestNodePos(void* luaState) {
     CVectorPad pos;
     FUN_0021a2d8(&pos, luaState, 1, 1);
-    f32 nodeType = static_cast<f32>(FUN_00109b90(luaState, 2));
+    f32 nodeType = static_cast<f32>(lua_tonumber(luaState, 2));
     CVectorPad nodePos = pos;
     s32 node = FUN_00268cf0(0x447A0000, gThePaths, &nodePos, 0, 0, 1, static_cast<s32>(nodeType), 0);
     FUN_0026b200(&nodePos, gThePaths, node);
@@ -5187,12 +5187,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002db0b8);
 #ifdef NON_MATCHING
 s32 LuaSetGlobalValue_002db180(void* luaState) __asm__("FUN_002db180");
 s32 LuaSetGlobalValue_002db180(void* luaState) {
-    D_0048A99C = FloatToInt(FUN_00109b90(luaState, 1));
+    D_0048A99C = FloatToInt(lua_tonumber(luaState, 1));
     return 0;
 }
 #else
 s32 FUN_002db180(void* param_1) {
-    D_0048A99C = FloatToInt(FUN_00109b90(param_1, 1));
+    D_0048A99C = FloatToInt(lua_tonumber(param_1, 1));
     return 0;
 }
 #endif
@@ -5200,12 +5200,12 @@ s32 FUN_002db180(void* param_1) {
 #ifdef NON_MATCHING
 s32 LuaDispatchIntValue_002db1b0(void* luaState) __asm__("FUN_002db1b0");
 s32 LuaDispatchIntValue_002db1b0(void* luaState) {
-    FUN_0043c948(FloatToInt(FUN_00109b90(luaState, 1)));
+    FUN_0043c948(FloatToInt(lua_tonumber(luaState, 1)));
     return 0;
 }
 #else
 s32 FUN_002db1b0(void* param_1) {
-    FUN_0043c948(FloatToInt(FUN_00109b90(param_1, 1)));
+    FUN_0043c948(FloatToInt(lua_tonumber(param_1, 1)));
     return 0;
 }
 #endif
@@ -5213,12 +5213,12 @@ s32 FUN_002db1b0(void* param_1) {
 #ifdef NON_MATCHING
 s32 LuaSetInvertedFlag_002db1e0(void* luaState) __asm__("FUN_002db1e0");
 s32 LuaSetInvertedFlag_002db1e0(void* luaState) {
-    D_0048A64C = (FUN_00109be8(luaState, 1) == 0) ? 1 : 0;
+    D_0048A64C = (lua_toboolean(luaState, 1) == 0) ? 1 : 0;
     return 0;
 }
 #else
 s32 FUN_002db1e0(void* param_1) {
-    D_0048A64C = (FUN_00109be8(param_1, 1) == 0) ? 1 : 0;
+    D_0048A64C = (lua_toboolean(param_1, 1) == 0) ? 1 : 0;
     return 0;
 }
 __asm__("nop\n");
@@ -5227,12 +5227,12 @@ __asm__("nop\n");
 #ifdef NON_MATCHING
 s32 LuaSetFlag_002db210(void* luaState) __asm__("FUN_002db210");
 s32 LuaSetFlag_002db210(void* luaState) {
-    FUN_0043c958(FUN_00109be8(luaState, 1) != 0);
+    FUN_0043c958(lua_toboolean(luaState, 1) != 0);
     return 0;
 }
 #else
 s32 FUN_002db210(void* param_1) {
-    FUN_0043c958(FUN_00109be8(param_1, 1) != 0);
+    FUN_0043c958(lua_toboolean(param_1, 1) != 0);
     return 0;
 }
 #endif
@@ -5274,7 +5274,7 @@ s32 LuaQueryPositionValue(void* luaState) {
     CVectorPad pos;
     FUN_0021a2d8(&pos, luaState, 1, 1);
     CVectorPad queryPos = pos;
-    FUN_0010a148(luaState, FUN_0038e168(D_006EE018, &queryPos));
+    lua_pushboolean(luaState, FUN_0038e168(D_006EE018, &queryPos));
     return 1;
 }
 #else
@@ -5282,7 +5282,7 @@ s32 FUN_002db2b0(void* param_1) {
     CVectorPad pos;
     FUN_0021a2d8(&pos, param_1, 1, 1);
     CVectorPad p = pos;
-    FUN_0010a148(param_1, FUN_0038e168(D_006EE018, &p));
+    lua_pushboolean(param_1, FUN_0038e168(D_006EE018, &p));
     return 1;
 }
 __asm__("nop\n");

@@ -608,13 +608,13 @@ typedef enum UnOpr {
 } UnOpr;
 
 #define luaM_reallocvector(L, v, oldn, n, t) \
-    ((v) = (t*)FUN_003906e0(L, v, (lu_mem)(oldn) * sizeof(t), (lu_mem)(n) * sizeof(t)))
+    ((v) = (t*)luaM_realloc_(L, v, (lu_mem)(oldn) * sizeof(t), (lu_mem)(n) * sizeof(t)))
 #define luaM_growvector(L, v, nelems, size, t, limit, e) \
     if ((nelems) + 1 > (size)) \
         ((v) = (t*)FUN_003905f0(L, v, &(size), sizeof(t), limit, e))
-#define luaM_freearray(L, b, n, t) FUN_003906e0(L, b, (lu_mem)(n) * sizeof(t), 0)
-#define luaM_freelem(L, t) FUN_003906e0(L, t, sizeof(*(t)), 0)
-#define luaM_new(L, t) ((t*)FUN_003906e0(L, NULL, 0, sizeof(t)))
-#define luaM_newvector(L, n, t) ((t*)FUN_003906e0(L, NULL, 0, (lu_mem)(n) * sizeof(t)))
+#define luaM_freearray(L, b, n, t) luaM_realloc_(L, b, (lu_mem)(n) * sizeof(t), 0)
+#define luaM_freelem(L, t) luaM_realloc_(L, t, sizeof(*(t)), 0)
+#define luaM_new(L, t) ((t*)luaM_realloc_(L, NULL, 0, sizeof(t)))
+#define luaM_newvector(L, n, t) ((t*)luaM_realloc_(L, NULL, 0, (lu_mem)(n) * sizeof(t)))
 
 #endif

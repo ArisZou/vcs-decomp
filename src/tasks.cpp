@@ -332,15 +332,15 @@ extern "C" {
     u64 FUN_00109770(...);
     void FUN_00109788(...);
     void FUN_00109928(...);
-    u64 FUN_00109970(...);
-    u64 FUN_00109a20(...);
-    f32 FUN_00109b90(...);
-    u64 FUN_00109be8(...);
-    const char* FUN_00109c38(...);
+    u64 lua_type(...) __asm__("FUN_00109970");
+    u64 lua_isnumber(...) __asm__("FUN_00109a20");
+    f32 lua_tonumber(...) __asm__("FUN_00109b90");
+    u64 lua_toboolean(...) __asm__("FUN_00109be8");
+    const char* lua_tostring(...) __asm__("FUN_00109c38");
     void FUN_00109e68(...);
-    void FUN_00109e80(f32 a, ...);
-    void FUN_00109f28(...);
-    void FUN_0010a148(...);
+    void lua_pushnumber(f32 a, ...) __asm__("FUN_00109e80");
+    void lua_pushstring(...) __asm__("FUN_00109f28");
+    void lua_pushboolean(...) __asm__("FUN_0010a148");
     void FUN_0010a190(...);
     void FUN_0010a1e0(...);
     void FUN_0010a228(...);
@@ -586,7 +586,7 @@ extern "C" {
     void FUN_0038b850(...);
     u64 FUN_0038e9f8(...);
     u64 FUN_003905f0(...);
-    u64 FUN_003906e0(...);
+    u64 luaM_realloc_(...) __asm__("FUN_003906e0");
     void FUN_00396670(...);
     u64 FUN_003a57c8(...);
     u64 CTxdStore_FindTxdSlot(...) __asm__("FUN_003a5830");
@@ -739,7 +739,7 @@ extern "C" {
     u64 MemCpy(...) __asm__("FUN_0045ce10");
     u64 MemMoveBytes(...) __asm__("FUN_0045cebc");
     u64 ZeroMemory(...) __asm__("FUN_0045cfb8");
-    u64 FUN_0045d14c(...);
+    u64 strcat(...) __asm__("FUN_0045d14c");
     u64 StrCmp(...) __asm__("FUN_0045d41c");
     void StrCpy(...) __asm__("FUN_0045d568");
     u64 StrLen(...) __asm__("FUN_0045d680");
@@ -3594,11 +3594,11 @@ __asm__(".balign 8\n");
 void PushLuaVector3(f32 x, f32 y, f32 z, u64 luaState)
 {
   FUN_0010a288(luaState);
-  FUN_00109e80(x, luaState);
+  lua_pushnumber(x, luaState);
   FUN_0010a4b0(luaState, -2, 1);
-  FUN_00109e80(y, luaState);
+  lua_pushnumber(y, luaState);
   FUN_0010a4b0(luaState, -2, 2);
-  FUN_00109e80(z, luaState);
+  lua_pushnumber(z, luaState);
   FUN_0010a4b0(luaState, -2, 3);
 }
 #else
@@ -3637,7 +3637,7 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
     stackIndex = stackIndex + 1 + top;
   }
 
-  s64 luaType = FUN_00109970(luaState, stackIndex);
+  s64 luaType = lua_type(luaState, stackIndex);
   u32* dst = (u32*)outVec;
 
   if (luaType == 5) {
@@ -3645,20 +3645,20 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
     FUN_0010a228(luaState, stackIndex, 2);
     FUN_0010a228(luaState, stackIndex, 3);
 
-    s64 hasX = FUN_00109a20(luaState, -3);
-    s64 hasY = (hasX != 0) ? FUN_00109a20(luaState, -2) : 0;
+    s64 hasX = lua_isnumber(luaState, -3);
+    s64 hasY = (hasX != 0) ? lua_isnumber(luaState, -2) : 0;
     if (hasX == 0 || hasY == 0) {
       char* errMsg = (allowEntity == 0) ? D_004AC148 : D_004AC130;
       FUN_00199d68(luaState, stackIndex, errMsg);
     }
 
-    f32 vecX = FUN_00109b90(luaState, -3);
-    f32 vecY = FUN_00109b90(luaState, -2);
+    f32 vecX = lua_tonumber(luaState, -3);
+    f32 vecY = lua_tonumber(luaState, -2);
     f32 vecZ;
-    if (FUN_00109a20(luaState, -1) == 0) {
+    if (lua_isnumber(luaState, -1) == 0) {
       vecZ = -100.0f;
     } else {
-      vecZ = FUN_00109b90(luaState, -1);
+      vecZ = lua_tonumber(luaState, -1);
     }
     FUN_00109788(luaState, -4);
 
@@ -3725,14 +3725,14 @@ static inline f32 ClampColorChannel(f32 value)
 
 s32 ReadLuaColorRGBA(u64 luaState, u64 stackIndex)
 {
-  if (FUN_00109a20(luaState, stackIndex) != 0) {
+  if (lua_isnumber(luaState, stackIndex) != 0) {
     f32 packed = (f32)FUN_0019a318(luaState, stackIndex);
     return (s32)packed;
   }
 
   u64 savedTop = FUN_00109770(luaState);
-  if (FUN_00109970(luaState, stackIndex) != 5) {
-    FUN_00109f28(luaState, (u32)&D_004AC150);
+  if (lua_type(luaState, stackIndex) != 5) {
+    lua_pushstring(luaState, (u32)&D_004AC150);
     FUN_0010a190(luaState, 0xffffffffffffd8efULL);
     FUN_00109928(luaState, stackIndex);
     FUN_0010a1e0(luaState, 0xfffffffffffffffeULL);
@@ -3740,23 +3740,23 @@ s32 ReadLuaColorRGBA(u64 luaState, u64 stackIndex)
   }
 
   FUN_0010a228(luaState, stackIndex, 1);
-  f32 rVal = (f32)FUN_00109b90(luaState, 0xffffffffffffffffULL);
+  f32 rVal = (f32)lua_tonumber(luaState, 0xffffffffffffffffULL);
   s32 r = FloatToInt(ClampColorChannel(rVal));
 
   FUN_0010a228(luaState, stackIndex, 2);
-  f32 gVal = (f32)FUN_00109b90(luaState, 0xffffffffffffffffULL);
+  f32 gVal = (f32)lua_tonumber(luaState, 0xffffffffffffffffULL);
   s32 g = FloatToInt(ClampColorChannel(gVal));
 
   FUN_0010a228(luaState, stackIndex, 3);
-  f32 bVal = (f32)FUN_00109b90(luaState, 0xffffffffffffffffULL);
+  f32 bVal = (f32)lua_tonumber(luaState, 0xffffffffffffffffULL);
   s32 b = FloatToInt(ClampColorChannel(bVal));
 
   FUN_0010a228(luaState, stackIndex, 4);
   s32 a;
-  if (FUN_00109a20(luaState, 0xffffffffffffffffULL) == 0) {
+  if (lua_isnumber(luaState, 0xffffffffffffffffULL) == 0) {
     a = 0xff;
   } else {
-    f32 aVal = (f32)FUN_00109b90(luaState, 0xffffffffffffffffULL);
+    f32 aVal = (f32)lua_tonumber(luaState, 0xffffffffffffffffULL);
     a = FloatToInt(ClampColorChannel(aVal));
   }
 
@@ -3773,20 +3773,20 @@ u64 ReadLuaVector3OrScalar(u64 outVec, u64 luaState, u64 stackIndex)
   f32 y;
   f32 z;
 
-  if (FUN_00109970(luaState, stackIndex) == 5) {
+  if (lua_type(luaState, stackIndex) == 5) {
     FUN_0010a228(luaState, stackIndex, 1);
     x = FUN_0019a318(luaState, 0xffffffffffffffffULL);
 
     FUN_0010a228(luaState, stackIndex, 2);
     y = x;
-    if (FUN_00109a20(luaState, 0xffffffffffffffffULL) != 0) {
-      y = FUN_00109b90(luaState, 0xffffffffffffffffULL);
+    if (lua_isnumber(luaState, 0xffffffffffffffffULL) != 0) {
+      y = lua_tonumber(luaState, 0xffffffffffffffffULL);
     }
 
     FUN_0010a228(luaState, stackIndex, 3);
     z = x;
-    if (FUN_00109a20(luaState, 0xffffffffffffffffULL) != 0) {
-      z = FUN_00109b90(luaState, 0xffffffffffffffffULL);
+    if (lua_isnumber(luaState, 0xffffffffffffffffULL) != 0) {
+      z = lua_tonumber(luaState, 0xffffffffffffffffULL);
     }
 
     FUN_00109788(luaState, 0xfffffffffffffffcULL);
@@ -3810,9 +3810,9 @@ INCLUDE_ASM("asm/nonmatchings/tasks", func_0021A8C8);
 #ifdef NON_MATCHING
 u32 LuaGetTableIntAtIndex(u64 luaState)
 {
-  s32 index = (s32)FUN_00109b90(luaState, 1);
+  s32 index = (s32)lua_tonumber(luaState, 1);
   s32* table = (s32*)D_006EDFEC;
-  FUN_00109e80((f32)table[index], luaState);
+  lua_pushnumber((f32)table[index], luaState);
   return 1;
 }
 #else
@@ -3827,13 +3827,13 @@ struct LuaTaskStack {
 u32 LuaPushIsTaskStackEmpty(u64 luaState)
 {
   LuaTaskStack* stack = (LuaTaskStack*)D_006EDFF4;
-  FUN_0010a148(luaState, stack->count == 0);
+  lua_pushboolean(luaState, stack->count == 0);
   return 1;
 }
 #else
 extern "C" u32 FUN_0021a9b8(u64 param_1)
 {
-  FUN_0010a148(param_1,*(s32 *)((u8 *)D_006EDFF4 + 4) == 0);
+  lua_pushboolean(param_1,*(s32 *)((u8 *)D_006EDFF4 + 4) == 0);
   return 1;
 }
 #endif
@@ -3847,7 +3847,7 @@ u32 LuaPopStackInt(u64 luaState, u64 unused)
   else {
     u32 value = ((u32*)D_006EDFF4[0])[count - 1];
     D_006EDFF4[1] = count - 1;
-    FUN_00109e80((f32)value, luaState);
+    lua_pushnumber((f32)value, luaState);
   }
   return 1;
 }
@@ -3858,13 +3858,13 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a9e8);
 #ifdef NON_MATCHING
 u32 LuaBitwiseAndShift(u64 luaState)
 {
-  f32 lhsFloat = FUN_00109b90(luaState, 1);
+  f32 lhsFloat = lua_tonumber(luaState, 1);
   u64 lhs = FloatToInt(lhsFloat);
-  f32 rhsFloat = FUN_00109b90(luaState, 2);
+  f32 rhsFloat = lua_tonumber(luaState, 2);
   u64 rhs = FloatToInt(rhsFloat);
   u64 result = lhs & rhs;
 
-  f32 shiftFloat = (f32)FUN_00109b90(luaState, 3);
+  f32 shiftFloat = (f32)lua_tonumber(luaState, 3);
   s32 shift = (s32)shiftFloat;
   if (shift > 0) {
     result = (u64)(s32)((u32)result << (shift & 0x1f));
@@ -3880,7 +3880,7 @@ u32 LuaBitwiseAndShift(u64 luaState)
   else {
     outFloat = (f32)(s32)result;
   }
-  FUN_00109e80(outFloat, luaState);
+  lua_pushnumber(outFloat, luaState);
   return 1;
 }
 #else
@@ -3920,8 +3920,8 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ab40);
 #ifdef NON_MATCHING
 u64 LuaSendTaskNetIntMessage(u64 luaState)
 {
-  if (FUN_00109a20(luaState, -1) != 0) {
-    f32 value = (f32)FUN_00109b90(luaState, -1);
+  if (lua_isnumber(luaState, -1) != 0) {
+    f32 value = (f32)lua_tonumber(luaState, -1);
     SendTaskNetIntMessage((s32)value);
   }
   return 0;
@@ -3956,9 +3956,9 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021abe0);
 #ifdef NON_MATCHING
 u64 LuaSetTaskIntVar(u64 luaState)
 {
-  if ((FUN_00109a20(luaState, 1) != 0) && (FUN_00109a20(luaState, 2) != 0)) {
-    f32 index = (f32)FUN_00109b90(luaState, 1);
-    f32 value = (f32)FUN_00109b90(luaState, 2);
+  if ((lua_isnumber(luaState, 1) != 0) && (lua_isnumber(luaState, 2) != 0)) {
+    f32 index = (f32)lua_tonumber(luaState, 1);
+    f32 value = (f32)lua_tonumber(luaState, 2);
     (&D_006EDFF8)[(s32)index] = (u32)(s32)value;
   }
   return 0;
@@ -3969,10 +3969,10 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ac60);
 #ifdef NON_MATCHING
 u8 LuaGetTaskIntVar(u64 luaState)
 {
-  s64 hasArg = FUN_00109a20(luaState, 1);
+  s64 hasArg = lua_isnumber(luaState, 1);
   if (hasArg != 0) {
-    f32 index = (f32)FUN_00109b90(luaState, 1);
-    FUN_00109e80((f32)(s32)(&D_006EDFF8)[(s32)index], luaState);
+    f32 index = (f32)lua_tonumber(luaState, 1);
+    lua_pushnumber((f32)(s32)(&D_006EDFF8)[(s32)index], luaState);
   }
   return hasArg != 0;
 }
@@ -3982,9 +3982,9 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021acf0);
 #ifdef NON_MATCHING
 u64 LuaSetTaskBoolVar(u64 luaState)
 {
-  if ((FUN_00109a20(luaState, 1) != 0) && (FUN_00109970(luaState, 2) == 1)) {
-    f32 index = (f32)FUN_00109b90(luaState, 1);
-    s64 flag = FUN_00109be8(luaState, 2);
+  if ((lua_isnumber(luaState, 1) != 0) && (lua_type(luaState, 2) == 1)) {
+    f32 index = (f32)lua_tonumber(luaState, 1);
+    s64 flag = lua_toboolean(luaState, 2);
     (&D_006EE000)[(s32)index] = (u32)(flag != 0);
   }
   return 0;
@@ -4014,9 +4014,9 @@ u32 LuaReadVector3ArgsAndReturnFalse(u64 luaState)
   f32 unusedVector[4];
 
   ReadLuaVector3((u64)unusedVector, luaState, 1, 1);
-  FUN_00109b90(luaState, 2);
-  FUN_00109b90(luaState, 3);
-  FUN_0010a148(luaState, 0);
+  lua_tonumber(luaState, 2);
+  lua_tonumber(luaState, 3);
+  lua_pushboolean(luaState, 0);
   return 1;
 }
 #else
@@ -4025,9 +4025,9 @@ extern "C" u32 FUN_0021ae28(u64 param_1)
   u8 auStack_30 [32];
   
   ReadLuaVector3((u64)auStack_30,param_1,1,1);
-  FUN_00109b90(param_1,2);
-  FUN_00109b90(param_1,3);
-  FUN_0010a148(param_1,0);
+  lua_tonumber(param_1,2);
+  lua_tonumber(param_1,3);
+  lua_pushboolean(param_1,0);
   return 1;
 }
 #endif
@@ -4035,9 +4035,9 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u32 LuaPushIsFlagZero(u64 luaState) {
   if (D_00486E08 == 0) {
-    FUN_0010a148(luaState, 1);
+    lua_pushboolean(luaState, 1);
   } else {
-    FUN_0010a148(luaState, 0);
+    lua_pushboolean(luaState, 0);
   }
   return 1;
 }
@@ -4051,7 +4051,7 @@ u32 LuaPushCounterFloat(u64 luaState) {
     u32 value;
   };
   CounterState* state = (CounterState*)CMenuPrefs_GetInstance();
-  FUN_00109e80((f32)state->value, luaState);
+  lua_pushnumber((f32)state->value, luaState);
   return 1;
 }
 #else
@@ -7093,8 +7093,8 @@ void IndexDiscDirectoryRecursive(const char* path)
   while (FUN_0046c9e8(dirHandle, &entry) != 0) {
     u32 mode = entry.d_stat.st_mode & 0xF000;
     StrCpy(fullPath, path);
-    FUN_0045d14c(fullPath, D_004ACF00);
-    FUN_0045d14c(fullPath, entry.d_name);
+    strcat(fullPath, D_004ACF00);
+    strcat(fullPath, entry.d_name);
 
     if (mode == 0x2000) {
       char* name = D_004FF8A8 + D_00486E88;
@@ -7153,10 +7153,10 @@ void CFileMgr_ResolvePath(char* outPath, const char* inPath)
 
   if (FUN_00462178(outPath, D_004ACF18) != 0) {
     outPath[7] = '\0';
-    FUN_0045d14c(outPath, outPath + 0xF);
+    strcat(outPath, outPath + 0xF);
   }
   if (FUN_00462178(inPath, D_004ACF28) == 0) {
-    FUN_0045d14c(outPath, D_004ACF28);
+    strcat(outPath, D_004ACF28);
   }
 }
 #else
@@ -7803,7 +7803,7 @@ s64 LuaTaskError_CheckStatus(s64 status)
     if (D_0048FB70 == NULL) {
       FUN_00473b68();
     }
-    const char* errorMessage = FUN_00109c38(D_0048FB70->m_pLuaState, -1);
+    const char* errorMessage = lua_tostring(D_0048FB70->m_pLuaState, -1);
     if (errorMessage == NULL) {
       errorMessage = D_004ACFF0;
     }

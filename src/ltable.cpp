@@ -17,8 +17,8 @@ extern "C" {
     extern const char D_004ADCD8[];
     extern const char D_004ADCE8[];
 
-    void* FUN_003906e0(lua_State* L, void* block, lu_mem oldsize, lu_mem size);
-    void FUN_002dd2e8(lua_State* L, const char* fmt, ...);
+    void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
+    void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
     s32 FUN_001a9a58(u32 x);
     s32 FUN_001a9b00(const TObject* t1, const TObject* t2);
     void FUN_0043ebf0(lua_State* L, GCObject* o, lu_byte tt);
@@ -72,7 +72,7 @@ extern "C" {
         } else {
             const TObject* v = FUN_002431c0(t, key);
             if (v == &D_004A7360) {
-                FUN_002dd2e8(L, D_004ADCC0);
+                luaG_runerror(L, D_004ADCC0);
             }
             i = (s32)(((const lu_byte*)v - (const lu_byte*)gval(gnode(t, 0))) / sizeof(Node));
             return i + t->sizearray;
@@ -164,7 +164,7 @@ extern "C" {
         s32 i;
         s32 size = twoto(lsize);
         if (lsize > MAXBITS) {
-            FUN_002dd2e8(L, D_004ADCD8);
+            luaG_runerror(L, D_004ADCD8);
         }
         if (lsize == 0) {
             t->node = G(L)->dummynode;
@@ -343,9 +343,9 @@ extern "C" {
         if (p != &D_004A7360) {
             return (TObject*)p;
         } else {
-            if (ttisnil(key)) FUN_002dd2e8(L, D_004ADCE8);
+            if (ttisnil(key)) luaG_runerror(L, D_004ADCE8);
             else if (ttisnumber(key) && nvalue(key) != nvalue(key)) {
-                FUN_002dd2e8(L, D_004ADCE8 + 0x18);
+                luaG_runerror(L, D_004ADCE8 + 0x18);
             }
             return FUN_00242ef0(L, t, key);
         }

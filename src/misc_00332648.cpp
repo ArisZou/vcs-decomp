@@ -15,9 +15,9 @@ extern "C" {
     void* FUN_0019a088(void*, s32, void*);
     void FUN_0019a058(void*, void*);
     u16* FUN_0010a980(void*, s32);
-    s32 FUN_0010a520(void*, s32);
-    s32 FUN_00109be8(void*, s32);
-    f32 FUN_00109b90(void*, s32);
+    s32 lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
+    s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
+    f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
     void FUN_0021a2d8(void*, void*, s32, s32);
     void FUN_0017c438(f32, f32, f32, s32);
     void FUN_0017c4e0(void);
@@ -46,7 +46,7 @@ extern "C" {
     void FUN_002aadc8(s32);
     void FUN_002aae88(void*, u32, s32, s32);
     void RpClumpForAllAtomics(u8*, u8* (*)(u8*, u32), s32) __asm__("FUN_002c01f8");
-    void FUN_0010a148(u8*, s32);
+    void lua_pushboolean(u8*, s32) __asm__("FUN_0010a148");
 }
 
 extern "C" {
@@ -126,7 +126,7 @@ void FUN_00332ae0(u8* script, u32 val) {
     u16* p = FUN_0010a980(script, 2);
     *p = val;
     FUN_0019a058(script, D_004B80E8);
-    FUN_0010a520(script, -2);
+    lua_setmetatable(script, -2);
 }
 
 u8* FUN_00332b38(u8* script, s32 id) {
@@ -151,7 +151,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_00332648", FUN_00332e68);
 
 s32 FUN_00332f28(u8* script) {
-    s32 v = FUN_00109be8(script, 1);
+    s32 v = lua_toboolean(script, 1);
     u8* base = D_006EDEC0;
     base += 0xD4;
     FUN_00359a00(base, v != 0);
@@ -176,7 +176,7 @@ void FUN_00332fc8(u8* script, u32 val) {
     u16* p = FUN_0010a980(script, 2);
     *p = val;
     FUN_0019a058(script, D_004B80F8);
-    FUN_0010a520(script, -2);
+    lua_setmetatable(script, -2);
 }
 
 u8* FUN_00333020(u8* script, s32 id) {

@@ -261,12 +261,12 @@ s32 FUN_0044f1f8(void*);
 void FUN_00452208(void*);
 void MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
 void ZeroMemory(void*, s32, u32) __asm__("FUN_0045cfb8");
-void FUN_0045d14c(char*, const char*);
+void strcat(char*, const char*) __asm__("FUN_0045d14c");
 void StrCpy(char*, const char*) __asm__("FUN_0045d568");
 u32 StrLen(const char*) __asm__("FUN_0045d680");
-void FUN_0045d7c8(char*, const char*, u32);
+void strncat(char*, const char*, u32) __asm__("FUN_0045d7c8");
 s32 FUN_0045d980(const void*, const void*, u32);
-void FUN_0045db48(char*, const void*, u32);
+void strncpy(char*, const void*, u32) __asm__("FUN_0045db48");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void FUN_004719a8(const char*);
@@ -1285,15 +1285,15 @@ void MakeValidSaveName(s32 slot) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         StrCpy(missionName, FUN_003fa868(Text_Get(gTextObject, D_004BC470)));
-        FUN_0045d7c8(D_0070F059, missionName, 0x15);
+        strncat(D_0070F059, missionName, 0x15);
     } else {
         if (gTextObject == 0) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         StrCpy(missionName, FUN_003fa868(Text_Get(gTextObject, D_004CD1C0)));
-        FUN_0045d7c8(D_0070F059, missionName, 0x15);
+        strncat(D_0070F059, missionName, 0x15);
         if (StrLen(missionName) > 0x15) {
-            FUN_0045d7c8(D_0070F059, D_004BC468, 3);
+            strncat(D_0070F059, D_004BC468, 3);
         }
     }
     SanitizeSaveName(D_0070F058);
@@ -1335,9 +1335,9 @@ s32 PopulateSlotSaveDate(s32 slot) {
         ResetSaveBuffer();
         FUN_003ad480(reinterpret_cast<u32*>(D_00510940 + slot * 0x18 + D_00510514 * 0x4C0));
         StrCpy(name, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
-        FUN_0045db48(path, D_00510554 + D_00510514 * 0x4C0, 99);
-        FUN_0045d7c8(path, D_004BC478, 99);
-        FUN_0045d14c(path, name);
+        strncpy(path, D_00510554 + D_00510514 * 0x4C0, 99);
+        strncat(path, D_004BC478, 99);
+        strcat(path, name);
         s32 fd = FUN_00275918(&TheMemoryCard, D_00510514, path, 1);
         if (D_005104D4 == 0x1B) {
             CStreaming_MakeSpaceFor(0x10C);
@@ -1391,9 +1391,9 @@ s32 CheckDataNotCorrupt(s32 slot, char* name) {
     D_0070F050 = 0;
     CStreaming_MakeSpaceFor(0x18000);
     u8* buf = static_cast<u8*>(FUN_002bc730(gStreamingHeap, 0x18000));
-    FUN_0045db48(path, D_00510554 + D_00510514 * 0x4C0, 99);
-    FUN_0045d7c8(path, D_004BC478, 99);
-    FUN_0045d14c(path, name);
+    strncpy(path, D_00510554 + D_00510514 * 0x4C0, 99);
+    strncat(path, D_004BC478, 99);
+    strcat(path, name);
     FUN_002751d8(&TheMemoryCard, D_00510514, D_00510554 + D_00510514 * 0x4C0);
     if (D_005104D4 == 0x1B) {
         s32 fd = FUN_00275918(&TheMemoryCard, D_00510514, path, 1);

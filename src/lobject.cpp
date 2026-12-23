@@ -24,11 +24,11 @@ extern "C" {
     void FUN_001b2f28(lua_State* L, s32 total, s32 last);
     f64 FUN_00461860(const char* s, char** endptr);
     u32 StrLen(const char* s) __asm__("FUN_0045d680");
-    char* FUN_0045d27c(const char* s, s32 c);
-    char* FUN_0045db48(char* dst, const char* src);
-    char* FUN_0045d14c(char* dst, const char* src);
+    char* strchr(const char* s, s32 c) __asm__("FUN_0045d27c");
+    char* strncpy(char* dst, const char* src) __asm__("FUN_0045db48");
+    char* strcat(char* dst, const char* src) __asm__("FUN_0045d14c");
     u32 FUN_00461ba0(const char* s, const char* reject);
-    char* FUN_0045d7c8(char* dst, const char* src, u32 n);
+    char* strncat(char* dst, const char* src, u32 n) __asm__("FUN_0045d7c8");
     void* memcpy(void* dst, const void* src, u32 n);
 
     s32 FUN_001a9a20(u32 x) {
@@ -86,7 +86,7 @@ extern "C" {
         s32 n = 1;
         FUN_001a9c58(L, D_004A7468);
         for (;;) {
-            const char* e = FUN_0045d27c(fmt, '%');
+            const char* e = strchr(fmt, '%');
             if (e == NULL) break;
             setsvalue2s(L->top, FUN_002bf408(L, fmt, (u32)(e - fmt)));
             incr_top(L);
@@ -135,7 +135,7 @@ extern "C" {
 
     void FUN_001a9f38(char* out, const char* source, s32 bufflen) {
         if (*source == '=') {
-            FUN_0045db48(out, source + 1);
+            strncpy(out, source + 1);
             out[bufflen - 1] = '\0';
         } else if (*source == '@') {
             s32 l;
@@ -145,21 +145,21 @@ extern "C" {
             *out = D_004A7468[0];
             if (l > bufflen) {
                 source += (l - bufflen);
-                FUN_0045d14c(out, D_004A7478);
+                strcat(out, D_004A7478);
             }
-            FUN_0045d14c(out, source);
+            strcat(out, source);
         } else {
             s32 len = (s32)FUN_00461ba0(source, D_004A7480);
             bufflen -= 17;
             if (len > bufflen) len = bufflen;
             memcpy(out, D_004A7488, 10);
             if (source[len] != '\0') {
-                FUN_0045d7c8(out, source, len);
-                FUN_0045d14c(out, D_004A7478);
+                strncat(out, source, len);
+                strcat(out, D_004A7478);
             } else {
-                FUN_0045d14c(out, source);
+                strcat(out, source);
             }
-            FUN_0045d14c(out, D_004A7498);
+            strcat(out, D_004A7498);
         }
     }
 

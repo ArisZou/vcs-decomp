@@ -463,7 +463,7 @@ extern "C" {
     s32 StrCmp(const void*, const void*) __asm__("FUN_0045d41c");
     s32 StrLen(const void*) __asm__("FUN_0045d680");
     s32 FUN_0045d980(const void*, const void*, s32);
-    void FUN_0045db48(void*, const void*, s32);
+    void strncpy(void*, const void*, s32) __asm__("FUN_0045db48");
     void FormatString(void*, const char*, ...) __asm__("FUN_0045f378");
     void FUN_0046d4a8(void);
     void FUN_0046d4f8(void);
@@ -4877,7 +4877,7 @@ MemoryCardPort* InitMemoryCardPort(MemoryCardPort* port) {
     port->field08 = 0;
     port->field0c = 0;
     port->field10 = 0;
-    FUN_0045db48(port->name, D_00487630, 0x27);
+    strncpy(port->name, D_00487630, 0x27);
     return port;
 }
 #else
@@ -5354,7 +5354,7 @@ u32 WriteMemCardIconSys(void* mgr, s32 port, const void* iconName0, const void* 
     magic[2] = reinterpret_cast<u8*>(&D_004B0150)[2];
     magic[3] = reinterpret_cast<u8*>(&D_004B0150)[3];
     magic[4] = D_004B0154;
-    FUN_0045db48(title, D_004B0158, 8);
+    strncpy(title, D_004B0158, 8);
 
     ZeroMemory(colors, 0, sizeof(colors));
     colors[0] = 0x80;
@@ -5381,10 +5381,10 @@ u32 WriteMemCardIconSys(void* mgr, s32 port, const void* iconName0, const void* 
     }
 
     FUN_00277c60(title, reinterpret_cast<u16*>(iconSys.title));
-    FUN_0045db48(iconSys.iconName0, iconName0, 0x3f);
-    FUN_0045db48(iconSys.iconName1, iconName1, 0x3f);
-    FUN_0045db48(iconSys.iconName2, iconName2, 0x3f);
-    FUN_0045db48(iconSys.magic, magic, 4);
+    strncpy(iconSys.iconName0, iconName0, 0x3f);
+    strncpy(iconSys.iconName1, iconName1, 0x3f);
+    strncpy(iconSys.iconName2, iconName2, 0x3f);
+    strncpy(iconSys.magic, magic, 4);
 
     MemCardManager* manager = static_cast<MemCardManager*>(mgr);
     u32 handle = *fd;
@@ -5477,18 +5477,18 @@ u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* ic
     u8 targetName[32];
 
     void* iconBuf = OperatorNewArray(kIconSize);
-    FUN_0045db48(name0, iconName0, 0x1f);
-    FUN_0045db48(name1, iconName1, 0x1f);
-    FUN_0045db48(name2, iconName2, 0x1f);
+    strncpy(name0, iconName0, 0x1f);
+    strncpy(name1, iconName1, 0x1f);
+    strncpy(name2, iconName2, 0x1f);
 
     s32 prefixLen = StrLen(D_004875F0);
-    FUN_0045db48(path0, D_004875F0, 0x4f);
-    FUN_0045db48(path1, D_004875F0, 0x4f);
-    FUN_0045db48(path2, D_004875F0, 0x4f);
+    strncpy(path0, D_004875F0, 0x4f);
+    strncpy(path1, D_004875F0, 0x4f);
+    strncpy(path2, D_004875F0, 0x4f);
     s32 remain = 0x4f - prefixLen;
-    FUN_0045db48(path0 + prefixLen, iconName0, remain);
-    FUN_0045db48(path1 + prefixLen, iconName1, remain);
-    FUN_0045db48(path2 + prefixLen, iconName2, remain);
+    strncpy(path0 + prefixLen, iconName0, remain);
+    strncpy(path1 + prefixLen, iconName1, remain);
+    strncpy(path2 + prefixLen, iconName2, remain);
 
     u32 srcFile = FUN_00179188(reinterpret_cast<const char*>(path0), D_004B01D0);
     FUN_001791a8(srcFile, iconBuf, kIconSize);
@@ -5498,11 +5498,11 @@ u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* ic
     MemCardPortSlot* slots = reinterpret_cast<MemCardPortSlot*>(mgr);
     for (s32 i = 1; i <= 3; ++i) {
         if (i == 1) {
-            FUN_0045db48(targetName, name0, 0x1f);
+            strncpy(targetName, name0, 0x1f);
         } else if (i == 2) {
-            FUN_0045db48(targetName, name1, 0x1f);
+            strncpy(targetName, name1, 0x1f);
         } else if (i == 3) {
-            FUN_0045db48(targetName, name2, 0x1f);
+            strncpy(targetName, name2, 0x1f);
         }
         s32 fd = FUN_00275918(reinterpret_cast<s32>(mgr), slots[port].port, targetName, 0x203);
         if (manager->lastResult != 0x1b) {
@@ -5935,15 +5935,15 @@ u32 SaveGameToSlot(McManager* mgr, s32 slot) {
             FUN_00275890(reinterpret_cast<s32>(mgr), static_cast<u32>(fd));
             if (mgr->status == 0x1b) {
                 FUN_00275fa0(mgr, 0, D_0070F058);
-                FUN_0045db48(D_0070F078, D_0070F058, 0x1d);
+                strncpy(D_0070F078, D_0070F058, 0x1d);
                 result = 1;
             } else {
-                FUN_0045db48(D_0070F078, D_0070F058, 0x1d);
+                strncpy(D_0070F078, D_0070F058, 0x1d);
                 FUN_00275fa0(mgr, 0, D_0070F058);
                 result = 0;
             }
         } else {
-            FUN_0045db48(D_0070F078, D_0070F058, 0x1d);
+            strncpy(D_0070F078, D_0070F058, 0x1d);
             result = 0;
         }
     }
@@ -6075,13 +6075,13 @@ u64 McFindLatestSave(McManager* mgr, s32 port, void* outName) {
                     bestTime[j] = curTime[j];
                 }
                 u32 namePtr = FUN_003fa868(nameEntry);
-                FUN_0045db48(outName, reinterpret_cast<const void*>(namePtr), 0x1c);
+                strncpy(outName, reinterpret_cast<const void*>(namePtr), 0x1c);
             } else if (FUN_00274c98(mgr, curTime, bestTime) == 0) {
                 for (s32 j = 0; j < 24; j++) {
                     bestTime[j] = curTime[j];
                 }
                 u32 namePtr = FUN_003fa868(nameEntry);
-                FUN_0045db48(outName, reinterpret_cast<const void*>(namePtr), 0x1c);
+                strncpy(outName, reinterpret_cast<const void*>(namePtr), 0x1c);
             }
         }
         nameEntry += 0x1e;

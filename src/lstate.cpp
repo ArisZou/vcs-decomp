@@ -3,11 +3,11 @@
 #define BASIC_STACK_SIZE (2 * LUA_MINSTACK)
 #define BASIC_CI_SIZE 8
 #define resethookcount(L) ((L)->hookcount = (L)->basehookcount)
-#define luaM_malloc(L, t) FUN_003906e0(L, NULL, 0, (t))
-#define luaM_free(L, b, s) FUN_003906e0(L, (b), (s), 0)
+#define luaM_malloc(L, t) luaM_realloc_(L, NULL, 0, (t))
+#define luaM_free(L, b, s) luaM_realloc_(L, (b), (s), 0)
 
 extern "C" {
-    void* FUN_003906e0(lua_State* L, void* block, lu_mem oldsize, lu_mem size);
+    void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
     void FUN_0043ebf0(lua_State* L, GCObject* o, lu_byte tt);
     void FUN_003a6a00(lua_State* L, StkId level);
 

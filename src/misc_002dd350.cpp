@@ -37,24 +37,24 @@ extern u32 D_00490930;
 void* FUN_0019a088(void*, s32, const char*);
 void FUN_00199ca0(void*, s32, const char*);
 void FUN_0019a058(void*, const char*);
-void FUN_00109f28(void*, const char*);
+void lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
 void FUN_0010a190(void*, s32);
-void FUN_00109e80(f32, void*);
+void lua_pushnumber(f32, void*) __asm__("FUN_00109e80");
 void FUN_0010a620(void*, s32, s32);
-f32 FUN_00109b90(void*, s32);
-s32 FUN_00109970(void*, s32);
+f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
+s32 lua_type(void*, s32) __asm__("FUN_00109970");
 void FUN_00109928(void*, s32);
-s32 FUN_00109a20(void*, s32);
+s32 lua_isnumber(void*, s32) __asm__("FUN_00109a20");
 s32 FUN_00109a78(void*, s32);
-s32 FUN_00109be8(void*, s32);
-const char* FUN_00109c38(void*, s32);
+s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
+const char* lua_tostring(void*, s32) __asm__("FUN_00109c38");
 void FUN_0010a068(void*, void*, s32);
-void FUN_0010a148(void*, s32);
+void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
 void FUN_0010a170(void*, s32);
 void FUN_0010a228(void*, s32, s32);
 void FUN_0010a288(void*);
 void FUN_0010a4b0(void*, s32, s32);
-void FUN_0010a520(void*, s32);
+void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
 void* FUN_0010a980(void*, s32);
 void FUN_00109788(void*, s32);
 void FUN_001097f0(void*, s32);
@@ -102,12 +102,12 @@ void FUN_002dd3f8(void* param_1, s32 param_2) {
     FUN_00109770(param_1);
     FUN_0019a058(param_1, D_004B35F8);
     FUN_0010a228(param_1, -1, param_2);
-    if (!FUN_00109970(param_1, -1)) {
+    if (!lua_type(param_1, -1)) {
         FUN_00109788(param_1, -2);
         s32* p = (s32*)FUN_0010a980(param_1, 4);
         *p = param_2;
         FUN_00109928(param_1, -2);
-        FUN_0010a520(param_1, -2);
+        lua_setmetatable(param_1, -2);
         FUN_00109928(param_1, -1);
         FUN_0010a4b0(param_1, -3, param_2);
     }
@@ -116,10 +116,10 @@ void FUN_002dd3f8(void* param_1, s32 param_2) {
 }
 
 s32 FUN_002dd4c0(void* param_1) {
-    FUN_00109f28(param_1, D_004B3620);
+    lua_pushstring(param_1, D_004B3620);
     FUN_0010a190(param_1, -10001);
     s32 r = FUN_002dd378(param_1, 1);
-    FUN_00109e80((f32)r, param_1);
+    lua_pushnumber((f32)r, param_1);
     FUN_0010a620(param_1, 1, 1);
     return 1;
 }
@@ -127,8 +127,8 @@ s32 FUN_002dd4c0(void* param_1) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (unused 4-byte stack zeroing diff only)
 s32 FUN_002dd530(void* param_1) {
-    FUN_00109b90(param_1, 1);
-    FUN_00109e80(0.0f, param_1);
+    lua_tonumber(param_1, 1);
+    lua_pushnumber(0.0f, param_1);
     return 1;
 }
 #else
@@ -140,7 +140,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002dd530);
 // Logic-verified against ee-gcc2.95.3 (unused 4-byte stack zeroing diff only)
 s32 FUN_002dd578(void* param_1) {
     FUN_002dd3a8(param_1, 1);
-    FUN_00109e80(0.0f, param_1);
+    lua_pushnumber(0.0f, param_1);
     return 1;
 }
 #else
@@ -200,7 +200,7 @@ s32 FUN_002ddaa0(void* param_1) {
 s32 FUN_002ddae0(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
-        FUN_00109970(param_1, 2);
+        lua_type(param_1, 2);
     }
     return 0;
 }
@@ -215,7 +215,7 @@ s32 FUN_002ddb30(void* param_1) {
         if (FUN_00109770(param_1) < 2) {
             return 0;
         }
-        FUN_00109b90(param_1, 2);
+        lua_tonumber(param_1, 2);
     }
     return 0;
 }
@@ -244,8 +244,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002ddbd0);
 // Logic-verified against ee-gcc2.95.3 (branch-likely scheduling diff only)
 s32 FUN_002ddc10(void* param_1) {
     if (!FUN_002dd350(param_1, 1)) {
-        if (FUN_00109a20(param_1, 1)) {
-            FUN_002dd3f8(param_1, (s32)FUN_00109b90(param_1, 1));
+        if (lua_isnumber(param_1, 1)) {
+            FUN_002dd3f8(param_1, (s32)lua_tonumber(param_1, 1));
         } else {
             FUN_002dd3f8(param_1, *(u16*)(gNetworkSession + 0x3c));
         }
@@ -293,10 +293,10 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002ddce8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (loop scheduling diff only)
 s32 FUN_002ddd48(void* param_1) {
-    if (!FUN_00109a20(param_1, 1)) {
+    if (!lua_isnumber(param_1, 1)) {
         return 0;
     }
-    FUN_00109b90(param_1, 1);
+    lua_tonumber(param_1, 1);
     FUN_0010a288(param_1);
     for (u32 i = 0; i < get_loop_limit_2dd350(); i++) {
     }
@@ -309,13 +309,13 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002ddd48);
 
 s32 FUN_002dddd0(void* param_1) {
     if (FUN_00109a78(param_1, 1)) {
-        FUN_00109c38(param_1, 1);
+        lua_tostring(param_1, 1);
         return 0;
     }
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
     }
-    FUN_00109f28(param_1, D_004B3568);
+    lua_pushstring(param_1, D_004B3568);
     return 1;
 }
 
@@ -324,7 +324,7 @@ s32 FUN_002dde40(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         r = FUN_002dd378(param_1, 1);
     }
-    FUN_00109e80((f32)r, param_1);
+    lua_pushnumber((f32)r, param_1);
     return 1;
 }
 
@@ -332,7 +332,7 @@ s32 FUN_002ddea8(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
     }
-    FUN_00109f28(param_1, 0);
+    lua_pushstring(param_1, 0);
     return 1;
 }
 
@@ -340,7 +340,7 @@ s32 FUN_002ddef0(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
     }
-    FUN_00109e80(0, param_1);
+    lua_pushnumber(0, param_1);
     return 1;
 }
 
@@ -351,7 +351,7 @@ s32 FUN_002ddf38(void* param_1) {
     if (D_0048F524 == NULL) {
         FUN_004718b0();
     }
-    FUN_00109e80((f32)*(s8*)(D_0048F524 + 0x24), param_1);
+    lua_pushnumber((f32)*(s8*)(D_0048F524 + 0x24), param_1);
     return 1;
 }
 
@@ -360,7 +360,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002ddfb0);
 
 s32 FUN_002de098(void* param_1) {
     FUN_002dd3a8(param_1, 1);
-    FUN_0010a148(param_1, 0);
+    lua_pushboolean(param_1, 0);
     return 1;
 }
 
@@ -374,7 +374,7 @@ s32 FUN_002de0d0(void* param_1) {
 }
 
 s32 FUN_002de128(void* param_1) {
-    FUN_0010a148(param_1, D_006EE030);
+    lua_pushboolean(param_1, D_006EE030);
     return 0;
 }
 
@@ -382,9 +382,9 @@ s32 FUN_002de150(void* param_1) {
     u8* a = (u8*)FindPlayerPed();
     s32 v = *(s32*)(a + 0x8c4);
     if (v == 0x3b || v == 0x3d) {
-        FUN_0010a148(param_1, 1);
+        lua_pushboolean(param_1, 1);
     } else {
-        FUN_0010a148(param_1, 0);
+        lua_pushboolean(param_1, 0);
     }
     return 1;
 }
@@ -396,7 +396,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002de1b0);
 // Logic-verified against ee-gcc2.95.3 (instruction scheduling diff only)
 s32 FUN_002de200(void* param_1) {
     u32 v = *(u16*)(gNetworkSession + 0x3c);
-    FUN_00109e80((f32)v, param_1);
+    lua_pushnumber((f32)v, param_1);
     return 1;
 }
 #else
@@ -416,7 +416,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002de2e8);
 
 s32 FUN_002de350(void* param_1) {
-    if (FUN_00109be8(param_1, 1)) {
+    if (lua_toboolean(param_1, 1)) {
         *(u16*)((u8*)GetPad(0) + 0x96) &= ~0x20;
     } else {
         *(u16*)((u8*)GetPad(0) + 0x96) |= 0x20;
@@ -427,7 +427,7 @@ s32 FUN_002de350(void* param_1) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (regalloc diff only)
 s32 FUN_002de3a0(void* param_1) {
-    f32 v = FUN_00109b90(param_1, 1);
+    f32 v = lua_tonumber(param_1, 1);
     gPlayers[PlayerInFocus].f160 = (s32)v;
     return 0;
 }
@@ -474,7 +474,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002dea68);
 
 s32 FUN_002dead0(void* param_1) {
     FUN_002dd378(param_1, 1);
-    FUN_0010a148(param_1, FUN_0023ada0(FindPlayerPed()));
+    lua_pushboolean(param_1, FUN_0023ada0(FindPlayerPed()));
     return 1;
 }
 
@@ -491,7 +491,7 @@ s32 FUN_002deb48(void* param_1) {
 }
 
 s32 FUN_002deb78(void* param_1) {
-    s32 b = FUN_00109be8(param_1, 1) != 0;
+    s32 b = lua_toboolean(param_1, 1) != 0;
     *(s16*)((u8*)GetPad(0) + 0x96) = b;
     return 1;
 }
@@ -502,7 +502,7 @@ s32 FUN_002debb0(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
     }
-    FUN_00109e80(0.0f, param_1);
+    lua_pushnumber(0.0f, param_1);
     return 1;
 }
 #else
@@ -514,7 +514,7 @@ s32 FUN_002debf8(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
         u8* p = (u8*)FindPlayerPed();
-        *(f32*)(p + 0x4E4) = FUN_00109b90(param_1, 2);
+        *(f32*)(p + 0x4E4) = lua_tonumber(param_1, 2);
     }
     return 0;
 }
@@ -588,7 +588,7 @@ s32 FUN_002df5f0(void* param_1) {
     if (p != NULL) {
         *(f32*)(p + 0x27C) = 249.0f;
     }
-    FUN_0010a148(param_1, p != NULL);
+    lua_pushboolean(param_1, p != NULL);
     return 1;
 }
 #else
@@ -600,7 +600,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002df640);
 
 s32 FUN_002df730(void* param_1) {
-    FUN_0010a148(param_1, FUN_002dd7d0(0));
+    lua_pushboolean(param_1, FUN_002dd7d0(0));
     return 1;
 }
 
@@ -609,7 +609,7 @@ s32 FUN_002df730(void* param_1) {
 s32 FUN_002df768(void* param_1) {
     u32 t = m_snTimeInMilliseconds;
     u8* p = (u8*)FindPlayerPed();
-    FUN_00109e80((f32)(t - *(u32*)(p + 0xCC4)), param_1);
+    lua_pushnumber((f32)(t - *(u32*)(p + 0xCC4)), param_1);
     return 1;
 }
 #else
@@ -640,7 +640,7 @@ s32 FUN_002df878(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
     }
-    FUN_0010a148(param_1, 0);
+    lua_pushboolean(param_1, 0);
     return 1;
 }
 #else
@@ -652,7 +652,7 @@ s32 FUN_002df8c0(void* param_1) {
     if (FUN_002dd350(param_1, 1)) {
         FUN_002dd378(param_1, 1);
     }
-    FUN_00109e80(0, param_1);
+    lua_pushnumber(0, param_1);
     return 1;
 }
 
@@ -670,7 +670,7 @@ s32 FUN_002dfae0(void) {
 s32 FUN_002dfb10(void* param_1) {
     FindPlayerPed();
     u8* a = (u8*)FindPlayerPed();
-    FUN_0010a148(param_1, *(s32*)(a + 0x8c4) == 0x44);
+    lua_pushboolean(param_1, *(s32*)(a + 0x8c4) == 0x44);
     return 1;
 }
 
@@ -681,9 +681,9 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002dfb58);
 // Logic-verified against ee-gcc2.95.3 (delay-slot scheduling diff only)
 s32 FUN_002dfba0(void* param_1) {
     FUN_002dd378(param_1, 1);
-    if (FUN_00109970(param_1, 2) == 1) {
+    if (lua_type(param_1, 2) == 1) {
         u8* p = (u8*)FindPlayerPed();
-        *(s32*)(p + 0xD18) = FUN_00109be8(param_1, 2) != 0;
+        *(s32*)(p + 0xD18) = lua_toboolean(param_1, 2) != 0;
     }
     return 0;
 }

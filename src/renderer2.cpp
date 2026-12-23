@@ -56,7 +56,7 @@ s32 FUN_002fae30(void*, s32);
 s32 FUN_002fae60(void*, s32);
 s32 FUN_004731f0(void*, void*);
 void* FUN_0047bf30(void*, s32);
-void FUN_0045db48(void*, s32, s32);
+void strncpy(void*, s32, s32) __asm__("FUN_0045db48");
 void FUN_0018c760(void*, CVector*, s32, s32);
 void FUN_0018ca28(void*, CVector*);
 void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -764,7 +764,7 @@ u32 FUN_00366908(CRunningScript* script) {
         p0 = CTheScripts_ScriptSpace + sp.i;
     }
     char buf[64];
-    FUN_0045db48(buf, p0, 8);
+    strncpy(buf, p0, 8);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, &sp);
     s32 p1 = 0;
     if (sp.i != 0) {

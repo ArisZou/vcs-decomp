@@ -44,7 +44,7 @@ extern "C" {
     s32 FUN_001a9b00(const TObject* t1, const TObject* t2);
     const char* FUN_001a9ce0(lua_State* L, const char* fmt, va_list argp);
     const char* FUN_001a9ef0(lua_State* L, const char* fmt, ...);
-    char* FUN_0045d27c(const char* s, s32 c);
+    char* strchr(const char* s, s32 c) __asm__("FUN_0045d27c");
     void FUN_00334488(lua_State* L, s32 n);
     const TObject* FUN_001b21d0(const TObject* obj, TObject* n);
     void FUN_003341c0(lua_State* L, s32 errcode);
@@ -52,7 +52,7 @@ extern "C" {
 
     s32 FUN_002dc468(lua_State* L, const char* what, lua_Debug* ar, StkId f, CallInfo* ci);
     Instruction FUN_002dc7f8(const Proto* pt, s32 lastpc, s32 reg);
-    void FUN_002dd2e8(lua_State* L, const char* fmt, ...);
+    void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
     void FUN_002dd228(lua_State* L);
 
     s32 FUN_002dbef0(void) {
@@ -218,7 +218,7 @@ extern "C" {
         if (*what == '>') {
             StkId f = L->top - 1;
             if (!ttisfunction(f))
-                FUN_002dd2e8(L, D_004B33B0);
+                luaG_runerror(L, D_004B33B0);
             status = FUN_002dc468(L, what + 1, ar, f, NULL);
             L->top--;
         }
@@ -229,7 +229,7 @@ extern "C" {
         }
         else
             FUN_002dc3e8(L, ar);
-        if (FUN_0045d27c(what, 'f')) incr_top(L);
+        if (strchr(what, 'f')) incr_top(L);
         lua_unlock(L);
         return status;
     }
@@ -345,9 +345,9 @@ extern "C" {
         const char* kind = (FUN_002dcf80(L->ci, o)) ?
             FUN_002dcd20(L->ci, o - L->base, &name) : NULL;
         if (kind)
-            FUN_002dd2e8(L, D_004B3488, op, kind, name, t);
+            luaG_runerror(L, D_004B3488, op, kind, name, t);
         else
-            FUN_002dd2e8(L, D_004B34B0, op, t);
+            luaG_runerror(L, D_004B34B0, op, t);
     }
 
     void FUN_002dd090(lua_State* L, StkId p1, StkId p2) {
@@ -367,9 +367,9 @@ extern "C" {
         const char* t1 = D_004C2C48[ttype(p1)];
         const char* t2 = D_004C2C48[ttype(p2)];
         if (t1[2] == t2[2])
-            FUN_002dd2e8(L, D_004B34F8, t1);
+            luaG_runerror(L, D_004B34F8, t1);
         else
-            FUN_002dd2e8(L, D_004B3520, t1, t2);
+            luaG_runerror(L, D_004B3520, t1, t2);
         return 0;
     }
 

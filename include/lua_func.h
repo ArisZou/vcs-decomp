@@ -82,7 +82,7 @@ struct lua_State {
 };
 
 extern "C" {
-    void* FUN_003906e0(lua_State* L, void* block, u64 osize, u64 size);
+    void* luaM_realloc_(lua_State* L, void* block, u64 osize, u64 size) __asm__("FUN_003906e0");
     void FUN_0043ebf0(lua_State* L, void* o, u8 tt);
 }
 

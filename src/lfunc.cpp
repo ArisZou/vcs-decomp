@@ -13,7 +13,7 @@ s32 FUN_003a6868(void) {
 }
 
 CClosure* FUN_003a6870(lua_State* L, s32 nelems) {
-    CClosure* c = (CClosure*)FUN_003906e0(L, NULL, 0, nelems * 8 + 0x10);
+    CClosure* c = (CClosure*)luaM_realloc_(L, NULL, 0, nelems * 8 + 0x10);
     FUN_0043ebf0(L, c, 6);
     c->isC = 1;
     c->nupvalues = nelems;
@@ -21,7 +21,7 @@ CClosure* FUN_003a6870(lua_State* L, s32 nelems) {
 }
 
 LClosure* FUN_003a68e0(lua_State* L, s32 nelems, TObject* e) {
-    LClosure* c = (LClosure*)FUN_003906e0(L, NULL, 0, nelems * 4 + 0x18);
+    LClosure* c = (LClosure*)luaM_realloc_(L, NULL, 0, nelems * 4 + 0x18);
     FUN_0043ebf0(L, c, 6);
     c->isC = 0;
     c->g = *e;
@@ -39,7 +39,7 @@ UpVal* FUN_003a6968(lua_State* L, TObject* level) {
         }
         pp = (UpVal**)&p->next;
     }
-    uv = (UpVal*)FUN_003906e0(L, NULL, 0, 0x14);
+    uv = (UpVal*)luaM_realloc_(L, NULL, 0, 0x14);
     uv->tt = 10;
     uv->marked = 1;
     uv->v = level;
@@ -62,7 +62,7 @@ void FUN_003a6a00(lua_State* L, TObject* level) {
 }
 
 Proto* FUN_003a6a80(lua_State* L) {
-    Proto* f = (Proto*)FUN_003906e0(L, NULL, 0, 0x48);
+    Proto* f = (Proto*)luaM_realloc_(L, NULL, 0, 0x48);
     FUN_0043ebf0(L, f, 9);
     f->k = NULL;
     f->sizek = 0;
@@ -86,13 +86,13 @@ Proto* FUN_003a6a80(lua_State* L) {
 }
 
 void FUN_003a6b18(lua_State* L, Proto* f) {
-    FUN_003906e0(L, f->code, (s64)f->sizecode * sizeof(u64), 0);
-    FUN_003906e0(L, f->p, (s64)f->sizep * sizeof(Proto*), 0);
-    FUN_003906e0(L, f->k, (s64)f->sizek * sizeof(TObject), 0);
-    FUN_003906e0(L, f->lineinfo, (s64)f->sizelineinfo * sizeof(s32), 0);
-    FUN_003906e0(L, f->locvars, (s64)f->sizelocvars * sizeof(LocVar), 0);
-    FUN_003906e0(L, f->upvalues, (s64)f->sizeupvalues * sizeof(void*), 0);
-    FUN_003906e0(L, f, 0x48, 0);
+    luaM_realloc_(L, f->code, (s64)f->sizecode * sizeof(u64), 0);
+    luaM_realloc_(L, f->p, (s64)f->sizep * sizeof(Proto*), 0);
+    luaM_realloc_(L, f->k, (s64)f->sizek * sizeof(TObject), 0);
+    luaM_realloc_(L, f->lineinfo, (s64)f->sizelineinfo * sizeof(s32), 0);
+    luaM_realloc_(L, f->locvars, (s64)f->sizelocvars * sizeof(LocVar), 0);
+    luaM_realloc_(L, f->upvalues, (s64)f->sizeupvalues * sizeof(void*), 0);
+    luaM_realloc_(L, f, 0x48, 0);
 }
 
 void FUN_003a6c00(lua_State* L, CClosure* c) {
@@ -102,7 +102,7 @@ void FUN_003a6c00(lua_State* L, CClosure* c) {
     } else {
         size = c->nupvalues * 4 + 0x18;
     }
-    FUN_003906e0(L, c, size, 0);
+    luaM_realloc_(L, c, size, 0);
 }
 
 const char* FUN_003a6c40(const Proto* f, s32 local_number, s32 pc) {

@@ -1,7 +1,7 @@
 #include "lua_core.h"
 
 extern "C" {
-    void* FUN_003906e0(lua_State* L, void* block, lu_mem oldsize, lu_mem size);
+    void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
     void* MemCpy(void* dst, const void* src, u32 n) __asm__("FUN_0045ce10");
 
     s32 FUN_00387278(ZIO* z) {

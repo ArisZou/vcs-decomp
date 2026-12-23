@@ -65,6 +65,7 @@ extern "C" {
     void FUN_0030c860(lua_State* L, const Proto* Main, void* w, void* data);
     void FUN_002dd228(lua_State* L);
     u32 StrLen(const char* s) __asm__("FUN_0045d680");
+    s32 lua_type(lua_State* L, s32 idx) __asm__("FUN_00109970");
 
     /* Keep distinct from luaV_lessthan / luaV_gettable - note addresses below! */
     /*Wait: FUN_001b26e0 is luaV_gettable? Check FUN_0010a190 vs FUN_00109b20!*/
@@ -219,7 +220,7 @@ extern "C" {
     }
 
     s32 FUN_00109a78(lua_State* L, s32 idx) {
-        s32 t = FUN_00109970(L, idx);
+        s32 t = lua_type(L, idx);
         return (t == LUA_TSTRING || t == LUA_TNUMBER);
     }
 

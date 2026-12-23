@@ -45,12 +45,12 @@ extern "C" {
     extern const char D_004B8330[];
     extern const char D_004B8368[];
 
-    void* FUN_003906e0(lua_State* L, void* block, lu_mem oldsize, lu_mem size);
+    void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
     TString* FUN_002bf408(lua_State* L, const char* str, u32 l);
     Table* FUN_00242da8(lua_State* L, s32 narray, s32 lnhash);
     TObject* FUN_00243240(lua_State* L, Table* t, const TObject* key);
     TObject* FUN_002432c8(lua_State* L, Table* t, s32 key);
-    void FUN_002dd2e8(lua_State* L, const char* fmt, ...);
+    void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
     void FUN_002dcfc0(lua_State* L, const TObject* o, const char* op);
     const TObject* FUN_003fa190(lua_State* L, const TObject* o, s32 event);
     StkId FUN_001b3350(lua_State* L);
@@ -159,7 +159,7 @@ extern "C" {
         } else {
             FUN_003343e8(L, 2 * L->size_ci);
             if (L->size_ci > LUA_MAXCALLS) {
-                FUN_002dd2e8(L, D_004B82B0);
+                luaG_runerror(L, D_004B82B0);
             }
         }
     }
@@ -299,7 +299,7 @@ extern "C" {
         StkId firstResult;
         if (++L->nCcalls >= LUA_MAXCCALLS) {
             if (L->nCcalls == LUA_MAXCCALLS) {
-                FUN_002dd2e8(L, D_004B82D0);
+                luaG_runerror(L, D_004B82D0);
             } else if (L->nCcalls >= (LUA_MAXCCALLS + (LUA_MAXCCALLS >> 3))) {
                 FUN_003341c0(L, LUA_ERRERR);
             }
@@ -367,11 +367,11 @@ extern "C" {
     s32 FUN_00334f68(lua_State* L, s32 nresults) {
         CallInfo* ci = L->ci;
         if (L->nCcalls > 0) {
-            FUN_002dd2e8(L, D_004B8330);
+            luaG_runerror(L, D_004B8330);
         }
         if (ci->state & CI_C) {
             if ((ci - 1)->state & CI_C) {
-                FUN_002dd2e8(L, D_004B8368);
+                luaG_runerror(L, D_004B8368);
             }
             if (L->top - nresults > L->base) {
                 s32 i;

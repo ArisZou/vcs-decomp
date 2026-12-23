@@ -413,7 +413,7 @@ extern "C" {
 
     /* Lua auxlib helpers */
     const char* FUN_001099a0(void*, s32);
-    s32 FUN_00109970(void*, s32);
+    s32 lua_type(void*, s32) __asm__("FUN_00109970");
     s32 FUN_00109610(void*, s32);
     s32 luaL_typerror(void*, s32, const char*) __asm__("FUN_00199d68");
     s32 luaL_argerror(void*, s32, const char*) __asm__("FUN_00199ca0");
@@ -424,10 +424,10 @@ extern "C" {
     s32 errfile(void*, s32) __asm__("FUN_0019ad28");
     s32 luaL_error(void*, const char*, ...) __asm__("FUN_00199ea8");
     const char* FUN_00109fe8(void*, const char*, ...);
-    void FUN_00109e80(void*, f32);
+    void lua_pushnumber(void*, f32) __asm__("FUN_00109e80");
     void FUN_00109ea0(void*, const char*, s32);
-    f32 FUN_00109b90(void*, s32);
-    s32 FUN_00109a20(void*, s32);
+    f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
+    s32 lua_isnumber(void*, s32) __asm__("FUN_00109a20");
     void FUN_00109788(void*, s32);
     void FUN_00109860(void*, s32);
     void FUN_001097f0(void*, s32);
@@ -435,8 +435,8 @@ extern "C" {
     void FUN_00109928(void*, s32);
     void* FUN_00109d48(void*, s32);
     void FUN_00109f80(void*, const char*, va_list);
-    void FUN_00109f28(void*, const char*);
-    const char* FUN_00109c38(void*, s32);
+    void lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
+    const char* lua_tostring(void*, s32) __asm__("FUN_00109c38");
     s32 FUN_0010a300(void*, s32);
     void FUN_0010a190(void*, s32);
     void FUN_0010a1e0(void*, s32);
@@ -446,7 +446,7 @@ extern "C" {
     void FUN_0010a068(void*, void*, s32);
     void FUN_0010a448(void*, s32);
     void FUN_0010a4b0(void*, s32, s32);
-    void FUN_0010a520(void*, s32);
+    void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
     void FUN_0010a620(void*, s32, s32);
     s32 FUN_0010a848(void*);
     u32 FUN_00109cd0(void*, s32);
@@ -622,7 +622,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199ca0);
 #ifdef NON_MATCHING
 // luaL_typerror (Lua 5.0 lauxlib)
 s32 luaL_typerror(void* L, s32 narg, const char* tname) {
-    s32 type = FUN_00109970(L, narg);
+    s32 type = lua_type(L, narg);
     const char* got = FUN_001099a0(L, type);
     const char* msg = FUN_00109fe8(L, D_004A6BA8, tname, got);
     return luaL_argerror(L, narg, msg);
@@ -685,18 +685,18 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199f38);
 #ifdef NON_MATCHING
 // luaL_newmetatable (Lua 5.0 lauxlib)
 s32 luaL_newmetatable(void* L, const char* tname) {
-    FUN_00109f28(L, tname);
+    lua_pushstring(L, tname);
     FUN_0010a1e0(L, LUA_REGISTRYINDEX);
-    if (FUN_00109970(L, -1) != LUA_TNIL) {
+    if (lua_type(L, -1) != LUA_TNIL) {
         return 0;
     }
     FUN_00109788(L, -2);
     FUN_0010a288(L);
-    FUN_00109f28(L, tname);
+    lua_pushstring(L, tname);
     FUN_00109928(L, -2);
     FUN_0010a448(L, LUA_REGISTRYINDEX);
     FUN_00109928(L, -1);
-    FUN_00109f28(L, tname);
+    lua_pushstring(L, tname);
     FUN_0010a448(L, LUA_REGISTRYINDEX);
     return 1;
 }
@@ -706,7 +706,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199fa8);
 #ifdef NON_MATCHING
 // luaL_getmetatable (Lua 5.0 lauxlib)
 void luaL_getmetatable(void* L, const char* tname) {
-    FUN_00109f28(L, tname);
+    lua_pushstring(L, tname);
     FUN_0010a1e0(L, -10000);
 }
 #else
@@ -719,7 +719,7 @@ void* luaL_checkudata(void* L, s32 ud, const char* tname) {
         return NULL;
     }
     FUN_0010a1e0(L, LUA_REGISTRYINDEX);
-    const char* tn = FUN_00109c38(L, -1);
+    const char* tn = lua_tostring(L, -1);
     if (tn != NULL && StrCmp(tn, tname) == 0) {
         FUN_00109788(L, -2);
         return FUN_00109d48(L, ud);
@@ -743,7 +743,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a128);
 #ifdef NON_MATCHING
 // luaL_checktype
 void FUN_0019a178(void* L, s32 narg, s32 tag) {
-    if (FUN_00109970(L, narg) != tag) {
+    if (lua_type(L, narg) != tag) {
         tag_error(L, narg, tag);
     }
 }
@@ -753,7 +753,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a178);
 #ifdef NON_MATCHING
 // luaL_checkany
 void FUN_0019a1c8(void* L, s32 narg) {
-    if (FUN_00109970(L, narg) == -1) {
+    if (lua_type(L, narg) == -1) {
         luaL_argerror(L, narg, D_004A6BF0);
     }
 }
@@ -763,7 +763,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a1c8);
 #ifdef NON_MATCHING
 // luaL_checklstring (Lua 5.0 lauxlib)
 const char* FUN_0019a218(void* L, s32 narg, u32* len) {
-    const char* s = FUN_00109c38(L, narg);
+    const char* s = lua_tostring(L, narg);
     if (s == NULL) {
         tag_error(L, narg, LUA_TSTRING);
     }
@@ -778,7 +778,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a218);
 #ifdef NON_MATCHING
 // luaL_optlstring (Lua 5.0 lauxlib)
 const char* luaL_optlstring(void* L, s32 narg, const char* def, u32* len) {
-    if (FUN_00109970(L, narg) < 1) {
+    if (lua_type(L, narg) < 1) {
         if (len != NULL) {
             if (def == NULL) {
                 *len = 0;
@@ -796,8 +796,8 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a290);
 #ifdef NON_MATCHING
 // luaL_checknumber (Lua 5.0 lauxlib)
 f32 FUN_0019a318(void* L, s32 narg) {
-    f32 d = FUN_00109b90(L, narg);
-    if (d == 0.0f && FUN_00109a20(L, narg) == 0) {
+    f32 d = lua_tonumber(L, narg);
+    if (d == 0.0f && lua_isnumber(L, narg) == 0) {
         tag_error(L, narg, LUA_TNUMBER);
     }
     return d;
@@ -808,7 +808,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a318);
 #ifdef NON_MATCHING
 // luaL_optnumber
 f32 luaL_optnumber(void* L, s32 narg, f32 def) {
-    if (FUN_00109970(L, narg) > 0) {
+    if (lua_type(L, narg) > 0) {
         return FUN_0019a318(L, narg);
     }
     return def;
@@ -822,9 +822,9 @@ s32 luaL_getmetafield(void* L, s32 obj, const char* event) {
     if (!FUN_0010a300(L, obj)) {
         return 0;
     }
-    FUN_00109f28(L, event);
+    lua_pushstring(L, event);
     FUN_0010a1e0(L, -2);
-    if (FUN_00109970(L, -1) == LUA_TNIL) {
+    if (lua_type(L, -1) == LUA_TNIL) {
         FUN_00109788(L, -3);
         return 0;
     }
@@ -854,19 +854,19 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a468);
 // luaL_openlib (Lua 5.0 lauxlib)
 void luaL_openlib(void* L, const char* libname, const luaL_reg* l, s32 nup) {
     if (libname != NULL) {
-        FUN_00109f28(L, libname);
+        lua_pushstring(L, libname);
         FUN_0010a190(L, LUA_GLOBALSINDEX);
-        if (FUN_00109970(L, -1) == LUA_TNIL) {
+        if (lua_type(L, -1) == LUA_TNIL) {
             FUN_00109788(L, -2);
             FUN_0010a288(L);
-            FUN_00109f28(L, libname);
+            lua_pushstring(L, libname);
             FUN_00109928(L, -2);
             FUN_0010a400(L, LUA_GLOBALSINDEX);
         }
         FUN_00109860(L, -(nup + 1));
     }
     for (; l->name != NULL; l++) {
-        FUN_00109f28(L, l->name);
+        lua_pushstring(L, l->name);
         for (s32 i = 0; i < nup; i++) {
             FUN_00109928(L, -(nup + 1));
         }
@@ -881,8 +881,8 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a4f8);
 #ifdef NON_MATCHING
 // checkint (Lua 5.0 lauxlib)
 s32 FUN_0019a658(void* L, s32 topop) {
-    s32 n = (s32)FUN_00109b90(L, -1);
-    if (n == 0 && FUN_00109a20(L, -1) == 0) {
+    s32 n = (s32)lua_tonumber(L, -1);
+    if (n == 0 && lua_isnumber(L, -1) == 0) {
         n = -1;
     }
     FUN_00109788(L, ~topop);
@@ -895,11 +895,11 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a658);
 // getsizes (Lua 5.0 lauxlib)
 void getsizes(void* L) {
     FUN_0010a228(L, LUA_REGISTRYINDEX, 2);
-    if (FUN_00109970(L, -1) == LUA_TNIL) {
+    if (lua_type(L, -1) == LUA_TNIL) {
         FUN_00109788(L, -2);
         FUN_0010a288(L);
         FUN_00109928(L, -1);
-        FUN_0010a520(L, -2);
+        lua_setmetatable(L, -2);
         FUN_00109ea0(L, D_004A6C00, 6);
         FUN_00109ea0(L, D_004A6C08, 1);
         FUN_0010a448(L, -3);
@@ -918,12 +918,12 @@ void luaL_setn(void* L, s32 t, s32 n) {
     FUN_0010a1e0(L, t);
     if (FUN_0019a658(L, 1) >= 0) {
         FUN_00109ea0(L, D_004A6B50, 1);
-        FUN_00109e80(L, static_cast<f32>(n));
+        lua_pushnumber(L, static_cast<f32>(n));
         FUN_0010a448(L, t);
     } else {
         getsizes(L);
         FUN_00109928(L, t);
-        FUN_00109e80(L, static_cast<f32>(n));
+        lua_pushnumber(L, static_cast<f32>(n));
         FUN_0010a448(L, -3);
         FUN_00109788(L, -2);
     }
@@ -951,7 +951,7 @@ s32 luaL_getn(void* L, s32 t) {
     }
     for (n = 1; ; n++) {
         FUN_0010a228(L, t, n);
-        if (FUN_00109970(L, -1) == LUA_TNIL) {
+        if (lua_type(L, -1) == LUA_TNIL) {
             break;
         }
         FUN_00109788(L, -2);
@@ -1041,7 +1041,7 @@ void luaL_addvalue(luaL_Buffer* B) {
     u32 vl = FUN_00109cd0(L, -1);
     u32 buffree = static_cast<u32>(LUAL_BUFFERSIZE - (B->p - B->buffer));
     if (vl <= buffree) {
-        MemCpy(B->p, FUN_00109c38(L, -1), vl);
+        MemCpy(B->p, lua_tostring(L, -1), vl);
         B->p += vl;
         FUN_00109788(L, -2);
     } else {
@@ -1069,7 +1069,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", func_0019ACC0);
 #ifdef NON_MATCHING
 // errfile (Lua 5.0 lauxlib)
 s32 errfile(void* L, s32 fnameindex) {
-    const char* filename = FUN_00109c38(L, fnameindex) + 1;
+    const char* filename = lua_tostring(L, fnameindex) + 1;
     FUN_00109fe8(L, D_004A6C10, filename, FUN_00461c10(*FUN_0045cc80()));
     FUN_001097f0(L, fnameindex);
     return LUA_ERRFILE;
@@ -1094,7 +1094,7 @@ s32 luaL_loadfile(void* L, const char* filename) {
                 return errfile(L, fnameindex);
             }
         }
-        const char* chunkname = FUN_00109c38(L, -1);
+        const char* chunkname = lua_tostring(L, -1);
         s32 status = FUN_0010a700(L, func_0019ACC8, &stream, chunkname);
         s32 readstatus = FUN_0032cd08(stream);
         FUN_0032ca40(stream);
@@ -1128,13 +1128,13 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019af28);
 // callalert (Lua 5.0 lauxlib compatibility helper)
 void callalert(void* L, s32 status) {
     if (status != 0) {
-        FUN_00109f28(L, D_004A6C40);
+        lua_pushstring(L, D_004A6C40);
         FUN_0010a190(L, LUA_GLOBALSINDEX);
-        if (FUN_00109970(L, -1) == LUA_TFUNCTION) {
+        if (lua_type(L, -1) == LUA_TFUNCTION) {
             FUN_00109860(L, -2);
             FUN_0010a620(L, 1, 0);
         } else {
-            FUN_0045e398(D_0048D36C[3], D_004A6C48, FUN_00109c38(L, -2));
+            FUN_0045e398(D_0048D36C[3], D_004A6C48, lua_tostring(L, -2));
             FUN_00109788(L, -3);
         }
     }

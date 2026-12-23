@@ -34,7 +34,7 @@ extern "C" {
     const TObject* FUN_003fa130(Table* events, TMS event, TString* ename);
     const TObject* FUN_003fa190(lua_State* L, const TObject* o, TMS event);
     void FUN_002dcfc0(lua_State* L, const TObject* o, const char* op);
-    void FUN_002dd2e8(lua_State* L, const char* fmt, ...);
+    void luaG_runerror(lua_State* L, const char* fmt, ...) __asm__("FUN_002dd2e8");
     s32 FUN_002dd120(lua_State* L, const TObject* p1, const TObject* p2);
     void FUN_002dd090(lua_State* L, StkId p1, StkId p2);
     const TObject* FUN_002431c0(Table* t, const TObject* key);
@@ -136,7 +136,7 @@ extern "C" {
 
     const TObject* FUN_001b26e0(lua_State* L, const TObject* t, TObject* key, s32 loop) {
         if (loop > MAXTAGLOOP)
-            FUN_002dd2e8(L, D_004A7A70);
+            luaG_runerror(L, D_004A7A70);
         if (ttistable(t)) {
             Table* h = hvalue(t);
             const TObject* v = FUN_002431c0(h, key);
@@ -170,7 +170,7 @@ extern "C" {
             }
             t = tm;
         } while (++loop <= MAXTAGLOOP);
-        FUN_002dd2e8(L, D_004A7A88);
+        luaG_runerror(L, D_004A7A88);
     }
 
     s32 FUN_001b2908(lua_State* L, const TObject* p1, const TObject* p2, StkId res, TMS event) {
@@ -278,7 +278,7 @@ extern "C" {
                     tl += tsvalue(top - n - 1)->len;
                     n++;
                 }
-                if (tl > MAX_SIZET) FUN_002dd2e8(L, D_004A7AC0);
+                if (tl > MAX_SIZET) luaG_runerror(L, D_004A7AC0);
                 buffer = FUN_00387430(L, &G(L)->buff, tl);
                 tl = 0;
                 for (i = n; i > 0; i--) {

@@ -392,14 +392,14 @@ extern const char* D_0072A694;
 extern GsRegPair D_00729510[];
 
 // External functions
-s32 FUN_00109970(void*, s32);
-s32 FUN_00109a20(void*, s32);
+s32 lua_type(void*, s32) __asm__("FUN_00109970");
+s32 lua_isnumber(void*, s32) __asm__("FUN_00109a20");
 s32 FUN_00109a78(void*, s32);
-f32 FUN_00109b90(void*, s32);
-s32 FUN_00109be8(void*, s32);
-void* FUN_00109c38(void*, s32);
-void FUN_00109e80(f32, void*);
-void FUN_0010a520(void*, s32);
+f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
+s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
+void* lua_tostring(void*, s32) __asm__("FUN_00109c38");
+void lua_pushnumber(f32, void*) __asm__("FUN_00109e80");
+void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
 void* FUN_0010a980(void*, s32);
 void FUN_00120dc8(void);
 void* FUN_00120d50(s32, void*);
@@ -541,8 +541,8 @@ void FUN_00406d20(void*, u32);
 void FUN_00406d88(void*, void*);
 void ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
 void MemCpy(void*, const void*, u32) __asm__("FUN_0045ce10");
-void FUN_0045d14c(char*, const char*);
-const char* FUN_0045d27c(const char*, s32);
+void strcat(char*, const char*) __asm__("FUN_0045d14c");
+const char* strchr(const char*, s32) __asm__("FUN_0045d27c");
 char* StrCpy(char*, const char*) __asm__("FUN_0045d568");
 void FormatString(u8*, const char*, ...) __asm__("FUN_0045f378");
 const char* FUN_00462178(const char*, const char*);
@@ -4121,25 +4121,25 @@ void LuaPushSoundObject(void* luaState, const LuaSoundObject* obj) {
     u32* userdata = static_cast<u32*>(FUN_0010a980(luaState, 4));
     *userdata = obj->m_nId;
     FUN_0019a058(luaState, D_004B77A0);
-    FUN_0010a520(luaState, -2);
+    lua_setmetatable(luaState, -2);
 }
 #else
 void FUN_003282a8(void* param_1, void* param_2) {
     u32* puVar1 = (u32*)FUN_0010a980(param_1, 4);
     *puVar1 = *(u16*)((u8*)param_2 + 8);
     FUN_0019a058(param_1, D_004B77A0);
-    FUN_0010a520(param_1, -2);
+    lua_setmetatable(param_1, -2);
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 LuaCreateSoundObject(void* luaState) __asm__("FUN_00328300");
 s32 LuaCreateSoundObject(void* luaState) {
-    s32 type = (s32)FUN_00109b90(luaState, 1);
-    f32 x = FUN_00109b90(luaState, 2);
-    f32 y = FUN_00109b90(luaState, 3);
-    f32 z = FUN_00109b90(luaState, 4);
-    f32 w = FUN_00109b90(luaState, 5);
+    s32 type = (s32)lua_tonumber(luaState, 1);
+    f32 x = lua_tonumber(luaState, 2);
+    f32 y = lua_tonumber(luaState, 3);
+    f32 z = lua_tonumber(luaState, 4);
+    f32 w = lua_tonumber(luaState, 5);
     void* obj = AllocMemory(0x8C);
     obj = FUN_00406740(x, y, z, w, obj, type);
     FUN_003282a8(luaState, obj);
@@ -4156,11 +4156,11 @@ s32 LuaWidget_Alpha(void* luaState) {
     if (widget == NULL) {
         return 0;
     }
-    if (FUN_00109a20(luaState, 2) == 0) {
-        FUN_00109e80(FUN_00406bf8(widget), luaState);
+    if (lua_isnumber(luaState, 2) == 0) {
+        lua_pushnumber(FUN_00406bf8(widget), luaState);
         return 1;
     }
-    f32 alpha = FUN_00109b90(luaState, 2);
+    f32 alpha = lua_tonumber(luaState, 2);
     if (alpha > 1.0f) {
         alpha = 1.0f;
     }
@@ -4182,12 +4182,12 @@ s32 LuaWidget_ByteValue(void* luaState) {
     if (widget == NULL) {
         return 0;
     }
-    if (FUN_00109a20(luaState, 2) == 0) {
+    if (lua_isnumber(luaState, 2) == 0) {
         s32 value = FUN_00406b30(widget);
-        FUN_00109e80(static_cast<f32>(value), luaState);
+        lua_pushnumber(static_cast<f32>(value), luaState);
         return 1;
     }
-    f32 value = FUN_00109b90(luaState, 2);
+    f32 value = lua_tonumber(luaState, 2);
     FUN_00406ac8(widget, static_cast<s32>(value) & 0xFF);
     return 0;
 }
@@ -4195,11 +4195,11 @@ s32 LuaWidget_ByteValue(void* luaState) {
 s32 FUN_003284b0(void* param_1) {
     void* lVar2 = FUN_00328278(param_1, 1);
     if (lVar2 != 0) {
-        if (FUN_00109a20(param_1, 2) == 0) {
-            FUN_00109e80((f32)FUN_00406b30(lVar2), param_1);
+        if (lua_isnumber(param_1, 2) == 0) {
+            lua_pushnumber((f32)FUN_00406b30(lVar2), param_1);
             return 1;
         }
-        f32 fVar4 = FUN_00109b90(param_1, 2);
+        f32 fVar4 = lua_tonumber(param_1, 2);
         FUN_00406ac8(lVar2, (s32)fVar4 & 0xFF);
     }
     return 0;
@@ -4213,13 +4213,13 @@ s32 LuaWidget_Flag(void* luaState) {
     if (widget == NULL) {
         return 0;
     }
-    if (FUN_00109970(luaState, 2) == 1) {
-        s32 flag = FUN_00109be8(luaState, 2);
+    if (lua_type(luaState, 2) == 1) {
+        s32 flag = lua_toboolean(luaState, 2);
         FUN_00406c58(widget, flag != 0);
         return 0;
     }
     u32 value = static_cast<u32>(FUN_00406cc0(widget));
-    FUN_00109e80(static_cast<f32>(value), luaState);
+    lua_pushnumber(static_cast<f32>(value), luaState);
     return 1;
 }
 #else
@@ -4233,10 +4233,10 @@ s32 LuaWidget_Color(void* luaState) {
     if (widget == NULL) {
         return 0;
     }
-    if (FUN_00109a20(luaState, 2) == 0) {
+    if (lua_isnumber(luaState, 2) == 0) {
         u8* rgba = static_cast<u8*>(FUN_002e0860(widget));
         f32 rgb = static_cast<f32>(rgba[0] * 0x10000 + rgba[1] * 0x100 + rgba[2]);
-        FUN_00109e80(rgb, luaState);
+        lua_pushnumber(rgb, luaState);
         return 1;
     }
     u32 packed = static_cast<u32>(FUN_0021a520(luaState, 2) * 0x100 + 0xFF);
@@ -4256,8 +4256,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328600);
 s32 Lua_SetObjectByte(void* state) __asm__("FUN_003286f8");
 s32 Lua_SetObjectByte(void* state) {
     void* target = FUN_00328278(state, 1);
-    if (target != NULL && FUN_00109a20(state, 2) != 0) {
-        f32 value = FUN_00109b90(state, 2);
+    if (target != NULL && lua_isnumber(state, 2) != 0) {
+        f32 value = lua_tonumber(state, 2);
         FUN_00406d20(target, static_cast<s32>(value) & 0xFF);
     }
     return 0;
@@ -4266,10 +4266,10 @@ s32 Lua_SetObjectByte(void* state) {
 s32 FUN_003286f8(void* param_1) {
     void* lVar1 = FUN_00328278(param_1, 1);
     if (lVar1 != 0) {
-        if (FUN_00109a20(param_1, 2) == 0) {
+        if (lua_isnumber(param_1, 2) == 0) {
             return 0;
         }
-        f32 fVar3 = FUN_00109b90(param_1, 2);
+        f32 fVar3 = lua_tonumber(param_1, 2);
         FUN_00406d20(lVar1, (s32)fVar3 & 0xFF);
     }
     return 0;
@@ -4281,7 +4281,7 @@ s32 Lua_SetObjectString(void* state) __asm__("FUN_00328768");
 s32 Lua_SetObjectString(void* state) {
     void* target = FUN_00328278(state, 1);
     if (target != NULL && FUN_00109a78(state, 2) != 0) {
-        FUN_00406d88(target, FUN_00109c38(state, 2));
+        FUN_00406d88(target, lua_tostring(state, 2));
     }
     return 0;
 }
@@ -6298,10 +6298,10 @@ s32 FUN_0032c890(const char* pathIn, const char* mode) {
     }
 
     u32 flags = 0;
-    if (FUN_0045d27c(mode, 'w') != 0) {
+    if (strchr(mode, 'w') != 0) {
         flags = 0x602;
     }
-    if (FUN_0045d27c(mode, 'r') != 0) {
+    if (strchr(mode, 'r') != 0) {
         flags = 1;
     }
 
@@ -6314,7 +6314,7 @@ s32 FUN_0032c890(const char* pathIn, const char* mode) {
         } else {
             FormatString((u8*)path, D_004B7D60, runData + 7);
         }
-        FUN_0045d14c(path, D_004B7D40);
+        strcat(path, D_004B7D40);
         for (char* p = path + 7; *p != '\0'; p++) {
             char c = *p;
             if ((D_004CB271[(s32)c] & 2) != 0) {

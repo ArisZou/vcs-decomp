@@ -5,11 +5,11 @@
 #define getstr(ts) ((const char*)((ts) + 1))
 #define sizestring(l) ((lu_mem)(l) + (sizeof(TString) + 1))
 #define sizeudata(l) ((lu_mem)(l) + sizeof(Udata))
-#define luaM_malloc(L, t) FUN_003906e0(L, NULL, 0, (t))
+#define luaM_malloc(L, t) luaM_realloc_(L, NULL, 0, (t))
 #define MAX_INT (0x7FFFFFFF - 2)
 
 extern "C" {
-    void* FUN_003906e0(lua_State* L, void* block, lu_mem oldsize, lu_mem size);
+    void* luaM_realloc_(lua_State* L, void* block, lu_mem oldsize, lu_mem size) __asm__("FUN_003906e0");
     void* MemCpy(void* dst, const void* src, u32 n) __asm__("FUN_0045ce10");
     s32 FUN_0045cd7c(const void* s1, const void* s2, u32 n);
 
