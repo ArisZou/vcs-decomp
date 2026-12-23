@@ -271,7 +271,7 @@ extern "C" {
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
     void FUN_00175408(s32, s32, s32, s32);
     u32 FUN_00179188(const char*, const char*);
-    void FUN_001791a8(u32, void*, s32);
+    void CFileMgr_Read(u32, void*, s32) __asm__("FUN_001791a8");
     void FUN_00179208(u32);
     void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
     void CWorld_Add(void*) __asm__("FUN_0018f8f8");
@@ -5491,7 +5491,7 @@ u32 WriteMemCardIcons(void* mgr, s32 port, const void* iconName0, const void* ic
     strncpy(path2 + prefixLen, iconName2, remain);
 
     u32 srcFile = FUN_00179188(reinterpret_cast<const char*>(path0), D_004B01D0);
-    FUN_001791a8(srcFile, iconBuf, kIconSize);
+    CFileMgr_Read(srcFile, iconBuf, kIconSize);
     FUN_00179208(srcFile);
 
     MemCardManager* manager = static_cast<MemCardManager*>(mgr);

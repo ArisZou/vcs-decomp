@@ -248,7 +248,7 @@ extern "C" {
     void FUN_0018c3d0(void* a);
     void FUN_001790f0(const char* a);
     s32 FUN_00179188(const char* a, const char* b);
-    void FUN_001791a8(s32 fd, void* buf, s32 size);
+    void CFileMgr_Read(s32 fd, void* buf, s32 size) __asm__("FUN_001791a8");
     void FUN_002e5688(void);
     void* HeapAlloc(void* heap, s32 size) __asm__("FUN_002bc730");
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
@@ -1140,9 +1140,9 @@ s32 CTheScripts_Init(s32 bLoadData) {
     }
     FUN_001790f0(D_004AE190);
     s32 fd = FUN_00179188(D_004AE198, D_004AE1A8);
-    FUN_001791a8(fd, &D_004CD3D8, 4);
+    CFileMgr_Read(fd, &D_004CD3D8, 4);
     D_004CD3DC = 0;
-    FUN_001791a8(fd, &D_004CD3DC, 4);
+    CFileMgr_Read(fd, &D_004CD3DC, 4);
     if (gStreamingHeap[0x12C / 4] == 0) {
         FUN_002e5688();
     }
@@ -1150,7 +1150,7 @@ s32 CTheScripts_Init(s32 bLoadData) {
     void* buf = HeapAlloc(GetMainHeap(), totalSize);
     CTheScripts_ScriptSpace = reinterpret_cast<s32>(buf);
     ZeroMemory(buf, 0, D_004CD3D8 + D_004CD3DC);
-    FUN_001791a8(fd, reinterpret_cast<void*>(CTheScripts_ScriptSpace), D_004CD3D8);
+    CFileMgr_Read(fd, reinterpret_cast<void*>(CTheScripts_ScriptSpace), D_004CD3D8);
     D_00487418 = fd;
     FUN_001790f0(D_004AE0A0);
     FUN_0025b260(0);

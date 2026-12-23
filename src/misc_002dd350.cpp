@@ -38,9 +38,9 @@ void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
 void FUN_00199ca0(void*, s32, const char*);
 void luaL_getmetatable(void*, const char*) __asm__("FUN_0019a058");
 void lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
-void FUN_0010a190(void*, s32);
+void lua_gettable(void*, s32) __asm__("FUN_0010a190");
 void lua_pushnumber(f32, void*) __asm__("FUN_00109e80");
-void FUN_0010a620(void*, s32, s32);
+void lua_call(void*, s32, s32) __asm__("FUN_0010a620");
 f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
 s32 lua_type(void*, s32) __asm__("FUN_00109970");
 void lua_pushvalue(void*, s32) __asm__("FUN_00109928");
@@ -51,9 +51,9 @@ const char* lua_tostring(void*, s32) __asm__("FUN_00109c38");
 void lua_pushcclosure(void*, void*, s32) __asm__("FUN_0010a068");
 void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
 void FUN_0010a170(void*, s32);
-void FUN_0010a228(void*, s32, s32);
-void FUN_0010a288(void*);
-void FUN_0010a4b0(void*, s32, s32);
+void lua_rawgeti(void*, s32, s32) __asm__("FUN_0010a228");
+void lua_newtable(void*) __asm__("FUN_0010a288");
+void lua_rawseti(void*, s32, s32) __asm__("FUN_0010a4b0");
 void lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
 void* lua_newuserdata(void*, s32) __asm__("FUN_0010a980");
 void lua_settop(void*, s32) __asm__("FUN_00109788");
@@ -101,7 +101,7 @@ void FUN_002dd3a8(void* param_1, s32 param_2) {
 void FUN_002dd3f8(void* param_1, s32 param_2) {
     lua_gettop(param_1);
     luaL_getmetatable(param_1, D_004B35F8);
-    FUN_0010a228(param_1, -1, param_2);
+    lua_rawgeti(param_1, -1, param_2);
     if (!lua_type(param_1, -1)) {
         lua_settop(param_1, -2);
         s32* p = (s32*)lua_newuserdata(param_1, 4);
@@ -109,7 +109,7 @@ void FUN_002dd3f8(void* param_1, s32 param_2) {
         lua_pushvalue(param_1, -2);
         lua_setmetatable(param_1, -2);
         lua_pushvalue(param_1, -1);
-        FUN_0010a4b0(param_1, -3, param_2);
+        lua_rawseti(param_1, -3, param_2);
     }
     FUN_001097f0(param_1, -2);
     lua_gettop(param_1);
@@ -117,10 +117,10 @@ void FUN_002dd3f8(void* param_1, s32 param_2) {
 
 s32 FUN_002dd4c0(void* param_1) {
     lua_pushstring(param_1, D_004B3620);
-    FUN_0010a190(param_1, -10001);
+    lua_gettable(param_1, -10001);
     s32 r = FUN_002dd378(param_1, 1);
     lua_pushnumber((f32)r, param_1);
-    FUN_0010a620(param_1, 1, 1);
+    lua_call(param_1, 1, 1);
     return 1;
 }
 
@@ -267,7 +267,7 @@ static inline u32 get_loop_limit_2dd350(void) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (loop scheduling diff only)
 s32 FUN_002ddc88(void* param_1) {
-    FUN_0010a288(param_1);
+    lua_newtable(param_1);
     for (u32 i = 0; i < get_loop_limit_2dd350(); i++) {
     }
     return 1;
@@ -280,7 +280,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_002dd350", FUN_002ddc88);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (loop scheduling diff only)
 s32 FUN_002ddce8(void* param_1) {
-    FUN_0010a288(param_1);
+    lua_newtable(param_1);
     for (u32 i = 0; i < get_loop_limit_2dd350(); i++) {
     }
     return 1;
@@ -297,7 +297,7 @@ s32 FUN_002ddd48(void* param_1) {
         return 0;
     }
     lua_tonumber(param_1, 1);
-    FUN_0010a288(param_1);
+    lua_newtable(param_1);
     for (u32 i = 0; i < get_loop_limit_2dd350(); i++) {
     }
     return 1;

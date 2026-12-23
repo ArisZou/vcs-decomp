@@ -57,7 +57,7 @@ extern "C" {
     void FUN_001cf380(void* grp, const char* name, void* a, void* b, s32 count);
     s32 FUN_00179188(const char* path, const char* mode);
     void FUN_001791d8(s32 fd, s32 pos, s32 whence);
-    void FUN_001791a8(s32 fd, void* buf, s32 size);
+    void CFileMgr_Read(s32 fd, void* buf, s32 size) __asm__("FUN_001791a8");
     void FUN_00179208(s32 fd);
     void FUN_00378d90(void* cam, void* data);
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
@@ -690,7 +690,7 @@ void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
         s32 camSize = size << 11;
         CStreaming_MakeSpaceFor(camSize);
         void* buf = HeapAlloc(gStreamingHeap, camSize);
-        FUN_001791a8(fd, buf, camSize);
+        CFileMgr_Read(fd, buf, camSize);
 
         CutsceneStreamHeader header;
         header.magic = 0x0063616D;

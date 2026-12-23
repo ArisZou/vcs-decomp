@@ -202,7 +202,7 @@ extern "C" {
     extern f32 D_004C32D4;
     extern f32 D_004C32D8;
 
-    s32 FUN_001791a8(s32 fd, void* buf, s32 size);
+    s32 CFileMgr_Read(s32 fd, void* buf, s32 size) __asm__("FUN_001791a8");
     void FUN_001790f0(const char* dir);
     s32 FUN_00179188(const char* path, const char* mode);
     void FUN_001791d8(s32 fd, s32 offset, s32 whence);
@@ -364,7 +364,7 @@ void CKeyArray_Load(CKeyArray* self, u32 length, s32 file, s32* offset) {
         u8* dst = reinterpret_cast<u8*>(self->entries);
         do {
             u8 byte;
-            FUN_001791a8(file, &byte, 1);
+            CFileMgr_Read(file, &byte, 1);
             dst[i] = byte;
             i++;
             (*offset)++;
@@ -379,7 +379,7 @@ void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset) {
     if (length != 0) {
         do {
             u8 byte;
-            FUN_001791a8(file, &byte, 1);
+            CFileMgr_Read(file, &byte, 1);
             ((u8*)self->entries)[i] = byte;
             i++;
             (*offset)++;
@@ -488,7 +488,7 @@ void CData_Load(CData* self, u32 length, s32 file, s32* offset) {
     u8* rawChars = reinterpret_cast<u8*>(self->chars);
     for (u32 i = 0; i < length; i++) {
         u8 byte;
-        FUN_001791a8(file, &byte, 1);
+        CFileMgr_Read(file, &byte, 1);
         rawChars[i] = byte;
         (*offset)++;
     }
@@ -520,7 +520,7 @@ void FUN_003fa4b8(CData* self, u32 length, s32 file, s32* offset) {
     if (length != 0) {
         do {
             u8 byte;
-            FUN_001791a8(file, &byte, 1);
+            CFileMgr_Read(file, &byte, 1);
             ((u8*)self->chars)[i] = byte;
             i++;
             (*offset)++;
@@ -544,13 +544,13 @@ void CMissionTextOffsets_Load(CMissionTextOffsets* self, u32 length, s32 file, s
     for (u32 i = 0; i < numEntries; i++) {
         for (u16 j = 0; j < sizeof(self->data[i].szMissionName); j++) {
             u8 byte;
-            FUN_001791a8(file, &byte, 1);
+            CFileMgr_Read(file, &byte, 1);
             self->data[i].szMissionName[j] = static_cast<char>(byte);
             (*offset)++;
         }
         u8 offsetBytes[4];
         for (u16 k = 0; k < sizeof(offsetBytes); k++) {
-            FUN_001791a8(file, &offsetBytes[k], 1);
+            CFileMgr_Read(file, &offsetBytes[k], 1);
             (*offset)++;
         }
         u32 missionOffset = static_cast<u32>(offsetBytes[0])
@@ -660,7 +660,7 @@ void CText_ReadChunkHeader(CText* self, ChunkHeader* buf, s32 file, s32* offset)
     u8* raw = reinterpret_cast<u8*>(buf);
     for (u16 i = 0; i < sizeof(ChunkHeader); i++) {
         u8 byte;
-        FUN_001791a8(file, &byte, 1);
+        CFileMgr_Read(file, &byte, 1);
         raw[i] = byte;
         (*offset)++;
     }
@@ -670,7 +670,7 @@ void FUN_003fa8e0(CText* self, ChunkHeader* buf, s32 file, s32* offset) {
     u8* raw = (u8*)buf;
     for (u16 i = 0; i < sizeof(ChunkHeader); i++) {
         u8 byte;
-        FUN_001791a8(file, &byte, 1);
+        CFileMgr_Read(file, &byte, 1);
         raw[i] = byte;
         (*offset)++;
     }
@@ -730,7 +730,7 @@ void CText_Load(CText* self) {
                 u32 i = 0;
                 if (skip != 0) {
                     do {
-                        FUN_001791a8(file, &dummy, 1);
+                        CFileMgr_Read(file, &dummy, 1);
                         i++;
                         offset++;
                     } while (i < skip);
@@ -843,7 +843,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
     FUN_001791d8(file, static_cast<s32>(fileOffset), 0);
     offset = 0;
     for (u16 i = 0; i < 8; i++) {
-        FUN_001791a8(file, &tableCheck[i], 1);
+        CFileMgr_Read(file, &tableCheck[i], 1);
         offset++;
     }
     if (FUN_0045d980(tableCheck, missionTableName, 8) != 0) {
@@ -863,7 +863,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
             } else {
                 u32 skip = static_cast<u32>(header.size);
                 for (u32 j = 0; j < skip; j++) {
-                    FUN_001791a8(file, &dummy, 1);
+                    CFileMgr_Read(file, &dummy, 1);
                     offset++;
                 }
             }

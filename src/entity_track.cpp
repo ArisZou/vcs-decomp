@@ -15,7 +15,7 @@ extern "C" {
     void FUN_002d1df0(void*, void*, void*);
     s32 FUN_0021a0d8(void*, f32);
     s32 lua_type(void*, s32) __asm__("FUN_00109970");
-    u32 FUN_00109d48(void*, s32);
+    u32 lua_touserdata(void*, s32) __asm__("FUN_00109d48");
     s32 FUN_002dd350(void*, s32);
     void FUN_002dd378(void*, s32);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -216,7 +216,7 @@ INCLUDE_ASM("asm/nonmatchings/entity_track", FUN_0042b718);
 s32 FUN_0042ba38(void* L, s32 idx) {
     s32 ret = 0;
     if (lua_type(L, idx) == 2) {
-        ret = (FUN_00109d48(L, idx) & 0xFF000000) == 0xA8000000;
+        ret = (lua_touserdata(L, idx) & 0xFF000000) == 0xA8000000;
     }
     return ret;
 }

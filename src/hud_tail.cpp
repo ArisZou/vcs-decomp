@@ -338,7 +338,7 @@ u8*   FUN_0042baa8(void*, s32);
 ScriptHandle* GetScriptHandle(void*, s32) __asm__("FUN_0042baa8");
 u32   FUN_002af270(void*);
 void  FUN_002fa898(void*, s32, s32, s32);
-void  FUN_00109e68(void*);
+void  lua_pushnil(void*) __asm__("FUN_00109e68");
 void  FUN_0021a2b0(void*, void*);
 void  FUN_003289c0(void*, u32, void*, s32);
 void  FUN_003289c8(void*, u32, void*, s32);
@@ -1820,7 +1820,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004413d0);
 s32 LuaGetHandlePosition(void* luaState) {
     ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     if (handle == NULL) {
-        FUN_00109e68(luaState);
+        lua_pushnil(luaState);
     } else {
         CVectorPad pos = handle->m_pPhysical88->m_matrix.pos;
         FUN_0021a2b0(luaState, &pos);

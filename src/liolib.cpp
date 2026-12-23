@@ -43,16 +43,16 @@ extern "C" {
     void lua_pushvalue(lua_State* L, s32 idx) __asm__("FUN_00109928");
     s32 lua_type(lua_State* L, s32 idx) __asm__("FUN_00109970");
     const char* lua_tostring(lua_State* L, s32 idx) __asm__("FUN_00109c38");
-    void* FUN_00109d48(lua_State* L, s32 idx);
-    void FUN_00109e68(lua_State* L);
+    void* lua_touserdata(lua_State* L, s32 idx) __asm__("FUN_00109d48");
+    void lua_pushnil(lua_State* L) __asm__("FUN_00109e68");
     void lua_pushnumber(lua_State* L, f32 n) __asm__("FUN_00109e80");
     void lua_pushlstring(lua_State* L, const char* s, u32 len) __asm__("FUN_00109ea0");
     void lua_pushstring(lua_State* L, const char* s) __asm__("FUN_00109f28");
-    const char* FUN_00109fe8(lua_State* L, const char* fmt, ...);
+    const char* lua_pushfstring(lua_State* L, const char* fmt, ...) __asm__("FUN_00109fe8");
     void lua_pushcclosure(lua_State* L, void* fn, s32 n) __asm__("FUN_0010a068");
     void lua_pushboolean(lua_State* L, s32 b) __asm__("FUN_0010a148");
-    void FUN_0010a1e0(lua_State* L, s32 idx);
-    void FUN_0010a448(lua_State* L, s32 idx);
+    void lua_rawget(lua_State* L, s32 idx) __asm__("FUN_0010a1e0");
+    void lua_rawset(lua_State* L, s32 idx) __asm__("FUN_0010a448");
     s32 lua_setmetatable(lua_State* L, s32 idx) __asm__("FUN_0010a520");
     void* lua_newuserdata(lua_State* L, u32 size) __asm__("FUN_0010a980");
 
@@ -117,11 +117,11 @@ s32 FUN_00316610(lua_State* L, s32 status, const char* filename) {
         lua_pushboolean(L, 1);
         return 1;
     } else {
-        FUN_00109e68(L);
+        lua_pushnil(L);
         if (filename) {
-            FUN_00109fe8(L, D_004B5AB0, filename, FUN_00461c10(*FUN_0045cc80()));
+            lua_pushfstring(L, D_004B5AB0, filename, FUN_00461c10(*FUN_0045cc80()));
         } else {
-            FUN_00109fe8(L, D_004B5AB8, FUN_00461c10(*FUN_0045cc80()));
+            lua_pushfstring(L, D_004B5AB8, FUN_00461c10(*FUN_0045cc80()));
         }
         lua_pushnumber(L, *FUN_0045cc80());
         return 3;
@@ -139,7 +139,7 @@ void** FUN_003166d8(lua_State* L, s32 findex) {
 s32 FUN_00316740(lua_State* L) {
     void** f = (void**)luaL_checkudata(L, 1, D_004B5AC0);
     if (f == NULL) {
-        FUN_00109e68(L);
+        lua_pushnil(L);
     } else if (*f == NULL) {
         lua_pushlstring(L, D_004B5AD8, 11);
     } else {
@@ -171,7 +171,7 @@ s32 FUN_00316868(lua_State* L) {
     } else {
         s32 ok = (FUN_0045dd10(f) == 0);
         if (ok) {
-            *(void**)FUN_00109d48(L, 1) = NULL;
+            *(void**)lua_touserdata(L, 1) = NULL;
         }
         return ok;
     }
@@ -180,7 +180,7 @@ s32 FUN_00316868(lua_State* L) {
 s32 FUN_003168f0(lua_State* L) {
     if (lua_type(L, 1) == -1 && lua_type(L, -10002) == 5) {
         lua_pushstring(L, D_004B5B10);
-        FUN_0010a1e0(L, -10002);
+        lua_rawget(L, -10002);
     }
     return FUN_00316610(L, FUN_00316868(L), NULL);
 }
@@ -215,7 +215,7 @@ s32 FUN_00316ae0(lua_State* L) {
 
 void* FUN_00316b08(lua_State* L, const char* name) {
     lua_pushstring(L, name);
-    FUN_0010a1e0(L, -10002);
+    lua_rawget(L, -10002);
     return FUN_003167c0(L, -1);
 }
 
@@ -227,17 +227,17 @@ s32 FUN_00316b48(lua_State* L, const char* f, const char* mode) {
             void** pf = FUN_00316810(L);
             *pf = FUN_0045e320(filename, mode);
             if (*pf == NULL) {
-                FUN_00109fe8(L, D_004B5AB0, filename, FUN_00461c10(*FUN_0045cc80()));
+                lua_pushfstring(L, D_004B5AB0, filename, FUN_00461c10(*FUN_0045cc80()));
                 FUN_00199ca0(L, 1, lua_tostring(L, -1));
             }
         } else {
             FUN_003167c0(L, 1);
             lua_pushvalue(L, 1);
         }
-        FUN_0010a448(L, -10002);
+        lua_rawset(L, -10002);
     }
     lua_pushstring(L, f);
-    FUN_0010a1e0(L, -10002);
+    lua_rawget(L, -10002);
     return 1;
 }
 
@@ -251,7 +251,7 @@ s32 FUN_00316c90(lua_State* L) {
 
 void FUN_00316cb8(lua_State* L, s32 first, s32 toclose) {
     lua_pushlstring(L, D_004B5AC0, 5);
-    FUN_0010a1e0(L, -10000);
+    lua_rawget(L, -10000);
     lua_pushvalue(L, first);
     lua_pushboolean(L, toclose);
     lua_pushcclosure(L, (void*)FUN_00317360, 3);
@@ -266,7 +266,7 @@ s32 FUN_00316d38(lua_State* L) {
 s32 FUN_00316d78(lua_State* L) {
     if (lua_type(L, 1) <= 0) {
         lua_pushstring(L, D_004B5B58);
-        FUN_0010a1e0(L, -10002);
+        lua_rawget(L, -10002);
         return FUN_00316d38(L);
     } else {
         const char* filename = luaL_checklstring(L, 1, NULL);

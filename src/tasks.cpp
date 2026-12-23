@@ -337,15 +337,15 @@ extern "C" {
     f32 lua_tonumber(...) __asm__("FUN_00109b90");
     u64 lua_toboolean(...) __asm__("FUN_00109be8");
     const char* lua_tostring(...) __asm__("FUN_00109c38");
-    void FUN_00109e68(...);
+    void lua_pushnil(...) __asm__("FUN_00109e68");
     void lua_pushnumber(f32 a, ...) __asm__("FUN_00109e80");
     void lua_pushstring(...) __asm__("FUN_00109f28");
     void lua_pushboolean(...) __asm__("FUN_0010a148");
-    void FUN_0010a190(...);
-    void FUN_0010a1e0(...);
-    void FUN_0010a228(...);
-    void FUN_0010a288(...);
-    void FUN_0010a4b0(...);
+    void lua_gettable(...) __asm__("FUN_0010a190");
+    void lua_rawget(...) __asm__("FUN_0010a1e0");
+    void lua_rawgeti(...) __asm__("FUN_0010a228");
+    void lua_newtable(...) __asm__("FUN_0010a288");
+    void lua_rawseti(...) __asm__("FUN_0010a4b0");
     u64 FUN_00128780(...);
     void FUN_0012c898(...);
     u64 CObject_Construct(...) __asm__("FUN_00130f40");
@@ -3593,13 +3593,13 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void PushLuaVector3(f32 x, f32 y, f32 z, u64 luaState)
 {
-  FUN_0010a288(luaState);
+  lua_newtable(luaState);
   lua_pushnumber(x, luaState);
-  FUN_0010a4b0(luaState, -2, 1);
+  lua_rawseti(luaState, -2, 1);
   lua_pushnumber(y, luaState);
-  FUN_0010a4b0(luaState, -2, 2);
+  lua_rawseti(luaState, -2, 2);
   lua_pushnumber(z, luaState);
-  FUN_0010a4b0(luaState, -2, 3);
+  lua_rawseti(luaState, -2, 3);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a210);
@@ -3641,9 +3641,9 @@ u64 ReadLuaVector3(u64 outVec, u64 luaState, s32 stackIndex, s64 allowEntity)
   u32* dst = (u32*)outVec;
 
   if (luaType == 5) {
-    FUN_0010a228(luaState, stackIndex, 1);
-    FUN_0010a228(luaState, stackIndex, 2);
-    FUN_0010a228(luaState, stackIndex, 3);
+    lua_rawgeti(luaState, stackIndex, 1);
+    lua_rawgeti(luaState, stackIndex, 2);
+    lua_rawgeti(luaState, stackIndex, 3);
 
     s64 hasX = lua_isnumber(luaState, -3);
     s64 hasY = (hasX != 0) ? lua_isnumber(luaState, -2) : 0;
@@ -3733,25 +3733,25 @@ s32 ReadLuaColorRGBA(u64 luaState, u64 stackIndex)
   u64 savedTop = lua_gettop(luaState);
   if (lua_type(luaState, stackIndex) != 5) {
     lua_pushstring(luaState, (u32)&D_004AC150);
-    FUN_0010a190(luaState, 0xffffffffffffd8efULL);
+    lua_gettable(luaState, 0xffffffffffffd8efULL);
     lua_pushvalue(luaState, stackIndex);
-    FUN_0010a1e0(luaState, 0xfffffffffffffffeULL);
+    lua_rawget(luaState, 0xfffffffffffffffeULL);
     stackIndex = lua_gettop(luaState);
   }
 
-  FUN_0010a228(luaState, stackIndex, 1);
+  lua_rawgeti(luaState, stackIndex, 1);
   f32 rVal = (f32)lua_tonumber(luaState, 0xffffffffffffffffULL);
   s32 r = FloatToInt(ClampColorChannel(rVal));
 
-  FUN_0010a228(luaState, stackIndex, 2);
+  lua_rawgeti(luaState, stackIndex, 2);
   f32 gVal = (f32)lua_tonumber(luaState, 0xffffffffffffffffULL);
   s32 g = FloatToInt(ClampColorChannel(gVal));
 
-  FUN_0010a228(luaState, stackIndex, 3);
+  lua_rawgeti(luaState, stackIndex, 3);
   f32 bVal = (f32)lua_tonumber(luaState, 0xffffffffffffffffULL);
   s32 b = FloatToInt(ClampColorChannel(bVal));
 
-  FUN_0010a228(luaState, stackIndex, 4);
+  lua_rawgeti(luaState, stackIndex, 4);
   s32 a;
   if (lua_isnumber(luaState, 0xffffffffffffffffULL) == 0) {
     a = 0xff;
@@ -3774,16 +3774,16 @@ u64 ReadLuaVector3OrScalar(u64 outVec, u64 luaState, u64 stackIndex)
   f32 z;
 
   if (lua_type(luaState, stackIndex) == 5) {
-    FUN_0010a228(luaState, stackIndex, 1);
+    lua_rawgeti(luaState, stackIndex, 1);
     x = luaL_checknumber(luaState, 0xffffffffffffffffULL);
 
-    FUN_0010a228(luaState, stackIndex, 2);
+    lua_rawgeti(luaState, stackIndex, 2);
     y = x;
     if (lua_isnumber(luaState, 0xffffffffffffffffULL) != 0) {
       y = lua_tonumber(luaState, 0xffffffffffffffffULL);
     }
 
-    FUN_0010a228(luaState, stackIndex, 3);
+    lua_rawgeti(luaState, stackIndex, 3);
     z = x;
     if (lua_isnumber(luaState, 0xffffffffffffffffULL) != 0) {
       z = lua_tonumber(luaState, 0xffffffffffffffffULL);
@@ -3842,7 +3842,7 @@ u32 LuaPopStackInt(u64 luaState, u64 unused)
 {
   s32 count = D_006EDFF4[1];
   if (count == 0) {
-    FUN_00109e68(luaState);
+    lua_pushnil(luaState);
   }
   else {
     u32 value = ((u32*)D_006EDFF4[0])[count - 1];

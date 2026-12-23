@@ -168,9 +168,9 @@ s32 lua_isnumber(void*, s32) __asm__("FUN_00109a20");
 f32 lua_tonumber(void*, s32) __asm__("FUN_00109b90");
 void lua_pushnumber(void*, f32) __asm__("FUN_00109e80");
 void lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
-s32 FUN_0010a300(void*, s32);
+s32 lua_getmetatable(void*, s32) __asm__("FUN_0010a300");
 void FUN_0010a398(void*, s32);
-void FUN_0010a448(void*, s32);
+void lua_rawset(void*, s32) __asm__("FUN_0010a448");
 s32 FUN_0010a668(void*, s32, s32, s32);
 s32 FUN_0010a7b8(void*);
 s32 FUN_0010a7d0(void*);
@@ -184,7 +184,7 @@ const char* FUN_001099a0(void*, s32);
 void lua_settop(void*, s32) __asm__("FUN_00109788");
 s32 FUN_00109770(void*);
 void lua_pushcclosure(void*, void*, s32) __asm__("FUN_0010a068");
-void FUN_0010a1e0(void*, s32);
+void lua_rawget(void*, s32) __asm__("FUN_0010a1e0");
 void FUN_0010a7e8(void*, s32);
 void FUN_0010eee0(void*);
 s32 FUN_0010efc8(void*);
@@ -193,7 +193,7 @@ s32 FUN_001100a0(void*);
 s32 FUN_00110138(void*);
 void lua_pushlstring(void*, const char*, s32) __asm__("FUN_00109ea0");
 s32 lua_toboolean(void*, s32) __asm__("FUN_00109be8");
-s32 FUN_00109d48(void*, s32);
+s32 lua_touserdata(void*, s32) __asm__("FUN_00109d48");
 const char* lua_tostring(void*, s32) __asm__("FUN_00109c38");
 void lua_pushvalue(void*, s32) __asm__("FUN_00109928");
 s32 FUN_00109de0(void*, s32);
@@ -201,17 +201,17 @@ void* FUN_00109da0(void*, s32);
 s32 FUN_00109a78(void*, s32);
 s32 lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
 s32 FUN_0010a5a8(void*, s32);
-void FUN_0010a8c0(void*, s32);
+void lua_concat(void*, s32) __asm__("FUN_0010a8c0");
 void* lua_newuserdata(void*, u32) __asm__("FUN_0010a980");
-void FUN_0010a228(void*, s32, s32);
+void lua_rawgeti(void*, s32, s32) __asm__("FUN_0010a228");
 void lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
-void FUN_00109e68(void*);
-void FUN_00109860(void*, s32);
+void lua_pushnil(void*) __asm__("FUN_00109e68");
+void lua_insert(void*, s32) __asm__("FUN_00109860");
 void FUN_001098d8(void*, s32);
-void FUN_0010a190(void*, s32);
-void FUN_0010a288(void*);
-void FUN_0010a400(void*, s32);
-void FUN_0010a620(void*, s32, s32);
+void lua_gettable(void*, s32) __asm__("FUN_0010a190");
+void lua_newtable(void*) __asm__("FUN_0010a288");
+void lua_settable(void*, s32) __asm__("FUN_0010a400");
+void lua_call(void*, s32, s32) __asm__("FUN_0010a620");
 void FUN_0010a848(void*);
 s32 FUN_00199ea8(void*, const char*, ...);
 const char* luaL_checklstring(void*, s32, u32*) __asm__("FUN_0019a218");
@@ -2620,11 +2620,11 @@ static s32 luaB_print(void* L) __asm__("FUN_0010ea70");
 static s32 luaB_print(void* L) {
     s32 n = FUN_00109770(L);
     lua_pushstring(L, D_00499A30);
-    FUN_0010a190(L, -0x2711);
+    lua_gettable(L, -0x2711);
     for (s32 i = 1; i <= n; i++) {
         lua_pushvalue(L, -1);
         lua_pushvalue(L, i);
-        FUN_0010a620(L, 1, 1);
+        lua_call(L, 1, 1);
         const char* s = lua_tostring(L, -1);
         if (s == NULL)
             return FUN_00199ea8(L, D_00499A40);
@@ -2672,7 +2672,7 @@ static s32 luaB_tonumber(void* L) {
             }
         }
     }
-    FUN_00109e68(L);
+    lua_pushnil(L);
     return 1;
 }
 #else
@@ -2688,7 +2688,7 @@ void luaB_error(void* L) {
     } else {
         FUN_00199e30(L, level);
         lua_pushvalue(L, 1);
-        FUN_0010a8c0(L, 2);
+        lua_concat(L, 2);
     }
     FUN_0010a848(L);
 }
@@ -2699,10 +2699,10 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ed30);
 s32 luaB_getmetatable(void* L) __asm__("FUN_0010edd8");
 s32 luaB_getmetatable(void* L) {
     FUN_0019a1c8(L, 1);
-    if (FUN_0010a300(L, 1) != 0)
+    if (lua_getmetatable(L, 1) != 0)
         FUN_0019a3e8(L, 1, D_00499A98);
     else
-        FUN_00109e68(L);
+        lua_pushnil(L);
     return 1;
 }
 #else
@@ -2750,7 +2750,7 @@ s32 LuaGetFuncEnv(void* L) __asm__("FUN_0010efc8");
 s32 LuaGetFuncEnv(void* L) {
     FUN_0010a398(L, -1);
     lua_pushlstring(L, D_00499B58, 6);
-    FUN_0010a1e0(L, -2);
+    lua_rawget(L, -2);
     return lua_type(L, -1) != 0;
 }
 #else
@@ -2808,7 +2808,7 @@ s32 luaB_rawget(void* L) __asm__("FUN_0010f1a0");
 s32 luaB_rawget(void* L) {
     luaL_checktype(L, 1, 5);
     FUN_0019a1c8(L, 2);
-    FUN_0010a1e0(L, 1);
+    lua_rawget(L, 1);
     return 1;
 }
 #else
@@ -2820,7 +2820,7 @@ s32 luaB_rawset(void* L) {
     luaL_checktype(L, 1, 5);
     FUN_0019a1c8(L, 2);
     FUN_0019a1c8(L, 3);
-    FUN_0010a448(L, 1);
+    lua_rawset(L, 1);
     return 1;
 }
 #else
@@ -2864,7 +2864,7 @@ s32 luaB_next(void* L) {
     lua_settop(L, 2);
     s32 result = 2;
     if (FUN_0010a868(L, 1) == 0) {
-        FUN_00109e68(L);
+        lua_pushnil(L);
         result = 1;
     }
     return result;
@@ -2877,9 +2877,9 @@ s32 luaB_pairs(void* L) __asm__("FUN_0010f380");
 s32 luaB_pairs(void* L) {
     luaL_checktype(L, 1, 5);
     lua_pushlstring(L, D_00499BC8, 4);
-    FUN_0010a1e0(L, -0x2711);
+    lua_rawget(L, -0x2711);
     lua_pushvalue(L, 1);
-    FUN_00109e68(L);
+    lua_pushnil(L);
     return 3;
 }
 #else
@@ -2893,14 +2893,14 @@ s32 luaB_ipairs(void* L) {
     luaL_checktype(L, 1, 5);
     if (i == 0.0f && lua_type(L, 2) == -1) {
         lua_pushlstring(L, D_00499BD0, 6);
-        FUN_0010a1e0(L, -0x2711);
+        lua_rawget(L, -0x2711);
         lua_pushvalue(L, 1);
         lua_pushnumber(L, 0.0f);
         return 3;
     }
     i += 1.0f;
     lua_pushnumber(L, i);
-    FUN_0010a228(L, 1, (s32)i);
+    lua_rawgeti(L, 1, (s32)i);
     return (lua_type(L, -1) == 0) ? 0 : 2;
 }
 #else
@@ -2912,8 +2912,8 @@ s32 load_aux(void* L, s32 status) __asm__("FUN_0010f4e0");
 s32 load_aux(void* L, s32 status) {
     if (status == 0)
         return 1;
-    FUN_00109e68(L);
-    FUN_00109860(L, -2);
+    lua_pushnil(L);
+    lua_insert(L, -2);
     return 2;
 }
 #else
@@ -2949,7 +2949,7 @@ s32 luaB_dofile(void* L) {
     s32 status = FUN_0019ada8(L, fname);
     if (status != 0)
         FUN_0010a848(L);
-    FUN_0010a620(L, 0, -1);
+    lua_call(L, 0, -1);
     return FUN_00109770(L) - nargs;
 }
 #else
@@ -2978,7 +2978,7 @@ s32 luaB_unpack(void* L) {
     s32 n = FUN_0019a890(L, 1);
     luaL_checkstack(L, n, D_00499BF8);
     for (s32 i = 1; i <= n; i++)
-        FUN_0010a228(L, 1, i);
+        lua_rawgeti(L, 1, i);
     return n;
 }
 #else
@@ -2991,7 +2991,7 @@ s32 luaB_pcall(void* L) {
     s32 nargs = FUN_00109770(L);
     s32 status = FUN_0010a668(L, nargs - 1, -1, 0);
     lua_pushboolean(L, status == 0);
-    FUN_00109860(L, 1);
+    lua_insert(L, 1);
     return FUN_00109770(L);
 }
 #else
@@ -3002,7 +3002,7 @@ s32 luaB_xpcall(void* L) __asm__("FUN_0010f7e0");
 s32 luaB_xpcall(void* L) {
     FUN_0019a1c8(L, 2);
     lua_settop(L, 2);
-    FUN_00109860(L, 1);
+    lua_insert(L, 1);
     s32 status = FUN_0010a668(L, 0, -1, 1);
     lua_pushboolean(L, status == 0);
     FUN_001098d8(L, 1);
@@ -3031,7 +3031,7 @@ s32 luaB_tostring(void* L) {
         break;
     case 2:
     case 7:
-        FormatString(buf, D_00499C50, FUN_00109d48(L, 1));
+        FormatString(buf, D_00499C50, lua_touserdata(L, 1));
         break;
     case 3:
         str = lua_tostring(L, 1);
@@ -3067,20 +3067,20 @@ s32 luaB_newproxy(void* L) {
     if (lua_toboolean(L, 1) == 0)
         return 1;
     if (lua_type(L, 1) == 1) {
-        FUN_0010a288(L);
+        lua_newtable(L);
         lua_pushvalue(L, -1);
         lua_pushboolean(L, 1);
-        FUN_0010a448(L, -0x2712);
+        lua_rawset(L, -0x2712);
     } else {
         s32 validproxy = 0;
-        if (FUN_0010a300(L, 1) != 0) {
-            FUN_0010a1e0(L, -0x2712);
+        if (lua_getmetatable(L, 1) != 0) {
+            lua_rawget(L, -0x2712);
             validproxy = lua_toboolean(L, -1);
             lua_settop(L, -2);
         }
         if (validproxy == 0)
             FUN_00199ca0(L, 1, D_00499CA8);
-        FUN_0010a300(L, 1);
+        lua_getmetatable(L, 1);
     }
     lua_setmetatable(L, 2);
     return 1;
@@ -3093,7 +3093,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f9e0);
 const char* getpath(void* L) __asm__("FUN_0010fae8");
 const char* getpath(void* L) {
     lua_pushstring(L, D_00499CC8);
-    FUN_0010a190(L, -10001);
+    lua_gettable(L, -10001);
     const char* path = lua_tostring(L, -1);
     lua_settop(L, -2);
     if (path == NULL)
@@ -3136,7 +3136,7 @@ void LuaB_ReplacePathWildcard(void* L) {
         path = sep + 1;
     }
     lua_pushstring(L, path);
-    FUN_0010a8c0(L, n);
+    lua_concat(L, n);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fbe0);
@@ -3148,13 +3148,13 @@ s32 LuaB_Require(void* L) {
     (void)luaL_checklstring(L, 1, NULL);
     lua_settop(L, 1);
     lua_pushstring(L, D_00499D08);
-    FUN_0010a190(L, -0x2711);
+    lua_gettable(L, -0x2711);
     if (lua_type(L, 2) != 5)
         return FUN_00199ea8(L, D_00499D10);
 
     const char* path = FUN_0010fae8(L);
     lua_pushvalue(L, 1);
-    FUN_0010a1e0(L, 2);
+    lua_rawget(L, 2);
     if (lua_toboolean(L, -1) != 0)
         return 1;
 
@@ -3171,24 +3171,24 @@ s32 LuaB_Require(void* L) {
 
     if (status == 0) {
         lua_pushstring(L, D_00499D30);
-        FUN_0010a190(L, -0x2711);
-        FUN_00109860(L, -2);
+        lua_gettable(L, -0x2711);
+        lua_insert(L, -2);
         lua_pushvalue(L, 1);
         lua_pushstring(L, D_00499D30);
-        FUN_00109860(L, -2);
-        FUN_0010a400(L, -0x2711);
-        FUN_0010a620(L, 0, 1);
-        FUN_00109860(L, -2);
+        lua_insert(L, -2);
+        lua_settable(L, -0x2711);
+        lua_call(L, 0, 1);
+        lua_insert(L, -2);
         lua_pushstring(L, D_00499D30);
-        FUN_00109860(L, -2);
-        FUN_0010a400(L, -0x2711);
+        lua_insert(L, -2);
+        lua_settable(L, -0x2711);
         if (lua_type(L, -1) == 0) {
             lua_pushboolean(L, 1);
             FUN_001098d8(L, -2);
         }
         lua_pushvalue(L, 1);
         lua_pushvalue(L, -2);
-        FUN_0010a448(L, 2);
+        lua_rawset(L, 2);
         return 1;
     }
 
@@ -3234,12 +3234,12 @@ s32 LuaB_CoResume(void* L) {
     s32 status = LuaB_AuxResume(L, NL, nargs - 1);
     if (status < 0) {
         lua_pushboolean(L, 0);
-        FUN_00109860(L, -2);
+        lua_insert(L, -2);
         nargs = 2;
     } else {
         lua_pushboolean(L, 1);
         nargs = status + 1;
-        FUN_00109860(L, -nargs);
+        lua_insert(L, -nargs);
     }
     return nargs;
 }
@@ -3256,8 +3256,8 @@ s32 LuaB_AuxWrap(void* L) {
     if (status < 0) {
         if (FUN_00109a78(L, -1) != 0) {
             FUN_00199e30(L, 1);
-            FUN_00109860(L, -2);
-            FUN_0010a8c0(L, 2);
+            lua_insert(L, -2);
+            lua_concat(L, 2);
         }
         FUN_0010a848(L);
     }
@@ -3330,17 +3330,17 @@ void base_open(void* L) {
     FUN_0019a4f8(L, NULL, D_00499F60, 0);
     lua_pushlstring(L, D_00499E28, 8);
     lua_pushlstring(L, D_00499E38, 9);
-    FUN_0010a448(L, -3);
+    lua_rawset(L, -3);
     lua_pushlstring(L, D_00499E48, 8);
-    FUN_0010a288(L);
+    lua_newtable(L);
     lua_pushvalue(L, -1);
     lua_setmetatable(L, -2);
     lua_pushlstring(L, D_00499E58, 6);
     lua_pushlstring(L, D_00499E60, 1);
-    FUN_0010a448(L, -3);
+    lua_rawset(L, -3);
     lua_pushcclosure(L, (void*)luaB_newproxy, 1);
-    FUN_0010a448(L, -3);
-    FUN_0010a448(L, -1);
+    lua_rawset(L, -3);
+    lua_rawset(L, -1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110300);
@@ -3351,10 +3351,10 @@ s32 luaopen_base(void* L) __asm__("FUN_00110420");
 s32 luaopen_base(void* L) {
     base_open(L);
     FUN_0019a4f8(L, D_00499E68, D_0049A058, 0);
-    FUN_0010a288(L);
+    lua_newtable(L);
     lua_pushstring(L, D_00499D08);
-    FUN_00109860(L, -2);
-    FUN_0010a400(L, -10001);
+    lua_insert(L, -2);
+    lua_settable(L, -10001);
     return 0;
 }
 #else

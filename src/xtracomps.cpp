@@ -11,7 +11,7 @@ extern "C" {
     void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
     void lua_pushstring(void* L, const char* s) __asm__("FUN_00109f28");
     void lua_pushnumber(void* L, f32 n) __asm__("FUN_00109e80");
-    void FUN_0010a448(void* L, s32 idx);
+    void lua_rawset(void* L, s32 idx) __asm__("FUN_0010a448");
     void FUN_001e5ee8(s32 a0, u32 a1);
 }
 
@@ -53,12 +53,12 @@ extern "C" {
     void FUN_001e6aa0(void* L, const char* k, const char* v) {
         lua_pushstring(L, k);
         lua_pushstring(L, v);
-        FUN_0010a448(L, -3);
+        lua_rawset(L, -3);
     }
 
     void FUN_001e6ae8(void* L, const char* k, s32 v) {
         lua_pushstring(L, k);
         lua_pushnumber(L, (f32)v);
-        FUN_0010a448(L, -3);
+        lua_rawset(L, -3);
     }
 }

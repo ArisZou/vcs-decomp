@@ -67,6 +67,7 @@ extern "C" {
     u32 StrLen(const char* s) __asm__("FUN_0045d680");
     s32 lua_type(lua_State* L, s32 idx) __asm__("FUN_00109970");
     void lua_pushlstring(lua_State* L, const char* s, u32 len) __asm__("FUN_00109ea0");
+    void lua_pushnil(lua_State* L) __asm__("FUN_00109e68");
 
     /* Keep distinct from luaV_lessthan / luaV_gettable - note addresses below! */
     /*Wait: FUN_001b26e0 is luaV_gettable? Check FUN_0010a190 vs FUN_00109b20!*/
@@ -340,7 +341,7 @@ extern "C" {
 
     void FUN_00109f28(lua_State* L, const char* s) {
         if (s == NULL)
-            FUN_00109e68(L);
+            lua_pushnil(L);
         else
             lua_pushlstring(L, s, StrLen(s));
     }
