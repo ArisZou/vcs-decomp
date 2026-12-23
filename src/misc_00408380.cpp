@@ -24,10 +24,10 @@ float FUN_0040cc98(float param_1);
 
 extern UnkEntry00511960 gaEvent[] __asm__("D_00511960");
 extern u8 D_00716600[];
-extern u8 D_006EDCA0[];
+extern u8 GsState[] __asm__("D_006EDCA0");
 extern u8 D_00491DE8[];
 extern UnkEntry007166F0 D_007166F0[];
-extern GsBuffer00520F90 D_00520F90;
+extern GsBuffer00520F90 GsBuffer __asm__("D_00520F90");
 
 #ifdef NON_MATCHING
 u32 FUN_00408380(u32 param_1, const void* param_2, u32 param_3) {
@@ -180,7 +180,7 @@ void FUN_00408f20(void) {
 
 void FUN_00408f30(u32 param_1) {
     if (param_1 == 0 || (param_1 - 0x100001 < 0x7f00000 && (param_1 & 3) == 0)) {
-        FUN_00317fb8(D_006EDCA0, param_1, 0, 0);
+        FUN_00317fb8(GsState, param_1, 0, 0);
     }
 }
 
@@ -270,13 +270,13 @@ void FUN_0040c400(void* param_1, void* param_2, u32 param_3, u64 param_4, u64 pa
 }
 
 u32 FUN_0040c430(u32 param_1) {
-    u32 ret = D_00520F90.unk18;
-    u32 space = GsBuffer_GetFreeSpace(&D_00520F90);
+    u32 ret = GsBuffer.unk18;
+    u32 space = GsBuffer_GetFreeSpace(&GsBuffer);
     u32 bytes = param_1 << 4;
     if (space < bytes) {
         return 0;
     }
-    D_00520F90.unk18 += bytes;
+    GsBuffer.unk18 += bytes;
     return ret;
 }
 #else

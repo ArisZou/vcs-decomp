@@ -205,7 +205,7 @@ extern u8 ScriptParams[] __asm__("D_0050DEF8");
 extern ScriptParam D_0050DEFC[];
 extern u8 TheZones[] __asm__("D_00488C60");
 extern u8 CCarCtrl_CarDensityMultiplier[] __asm__("D_0048A968");
-extern u8 D_00520F90[];
+extern u8 GsBuffer[] __asm__("D_00520F90");
 extern void* ms_pVehiclePool __asm__("D_00487A98");
 extern u8 D_0072F8A0[];
 extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
@@ -1105,7 +1105,7 @@ void FrontendXfer_Flush() __asm__("FUN_003cd710");
 // Logic-verified against SLUS_215.90
 void FrontendXfer_Flush() {
     for (s32 channel = 0; channel < 2; channel++) {
-        if (FUN_00317b50(D_00520F90, channel) == NULL) {
+        if (FUN_00317b50(GsBuffer, channel) == NULL) {
             if (D_0048A028[channel] != (FrontendXferNode*)-1) {
                 FrontendXferNode* node = D_0048A028[channel];
                 do {
@@ -1137,12 +1137,12 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cd710);
 void FrontendXfer_ClearAll() __asm__("FUN_003cd8a0");
 #ifdef NON_MATCHING
 void FrontendXfer_ClearAll() {
-    FUN_00317ae0(D_00520F90);
+    FUN_00317ae0(GsBuffer);
     FUN_003cd710();
 }
 #else
 void FUN_003cd8a0() {
-    FUN_00317ae0(D_00520F90);
+    FUN_00317ae0(GsBuffer);
     FUN_003cd710();
 }
 #endif

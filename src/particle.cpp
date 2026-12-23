@@ -77,7 +77,7 @@ extern f32 D_004EFC24;
 extern s32 D_004883A0;
 extern s32 D_0048839C;
 extern s32 D_004864C8;
-extern u8 D_00520F90;
+extern u8 GsBuffer __asm__("D_00520F90");
 extern f32 D_004AB03C;
 
 extern tParticleSystemData* gParticleData __asm__("D_0070F318");
@@ -1202,7 +1202,7 @@ extern "C" void FUN_001ead88() {
 
         while (p != NULL) {
             bool bDraw = (p->m_nAlpha != 0);
-            s32 bufUsed = FUN_00476770(&D_00520F90);
+            s32 bufUsed = FUN_00476770(&GsBuffer);
             if ((0xE6670U - bufUsed < 0x64000U) || D_00486D80 != 0) {
                 bDraw = false;
             }

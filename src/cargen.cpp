@@ -41,7 +41,7 @@ extern "C" {
     extern u8 D_0051F710[];
     extern s32 TheHud __asm__("D_0048F374");
     extern u8 D_0050AB75;
-    extern u8 D_0050AA18[];
+    extern u8 CUserDisplay_OnscnTimer[] __asm__("D_0050AA18");
     extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern s32 D_00487434;
     extern s32 D_00487438;
@@ -5794,9 +5794,9 @@ s64 ScriptCmd_SetEntryActive(CRunningScript* script) {
     s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - CTheScripts_ScriptSpace;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
     if (ScriptParams[0] == 0) {
-        FUN_003967a8(D_0050AA18, entryIndex, 0, 0);
+        FUN_003967a8(CUserDisplay_OnscnTimer, entryIndex, 0, 0);
     } else {
-        FUN_003967a8(D_0050AA18, entryIndex, 0, 1);
+        FUN_003967a8(CUserDisplay_OnscnTimer, entryIndex, 0, 1);
     }
     return 0;
 }
@@ -5807,7 +5807,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df410);
 
 s64 FUN_003df4b8(CRunningScript* script) {
     s32 ret = FUN_00255168(script, &script->m_nIp, 2);
-    FUN_00396ac0(D_0050AA18, ret - CTheScripts_ScriptSpace);
+    FUN_00396ac0(CUserDisplay_OnscnTimer, ret - CTheScripts_ScriptSpace);
     return 0;
 }
 
@@ -5815,7 +5815,7 @@ s64 FUN_003df4b8(CRunningScript* script) {
 s64 FUN_003df4f8(CRunningScript* script) {
     s32 ret = FUN_00255168(script, &script->m_nIp, 2);
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_003968e8(D_0050AA18, ret - CTheScripts_ScriptSpace, (s16)ScriptParams[0], 0, 0, -1, 0, 0);
+    FUN_003968e8(CUserDisplay_OnscnTimer, ret - CTheScripts_ScriptSpace, (s16)ScriptParams[0], 0, 0, -1, 0, 0);
     return 0;
 }
 #else
@@ -5825,7 +5825,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df4f8);
 
 s64 FUN_003df588(CRunningScript* script) {
     s32 ret = FUN_00255168(script, &script->m_nIp, 2);
-    FUN_00396b20(D_0050AA18, ret - CTheScripts_ScriptSpace);
+    FUN_00396b20(CUserDisplay_OnscnTimer, ret - CTheScripts_ScriptSpace);
     return 0;
 }
 
@@ -5861,7 +5861,7 @@ s64 ScriptCmd_SetEntryActiveWithParam(CRunningScript* script) {
     if (targetIndex != 0) {
         targetIndex = CTheScripts_ScriptSpace + targetIndex;
     }
-    FUN_003967a8(D_0050AA18, entryIndex, targetIndex, isEnabled);
+    FUN_003967a8(CUserDisplay_OnscnTimer, entryIndex, targetIndex, isEnabled);
     return 0;
 }
 #else
@@ -5881,7 +5881,7 @@ s64 ScriptCmd_SetEntryParamsBasic(CRunningScript* script) {
     if (targetKey != 0) {
         targetKey += CTheScripts_ScriptSpace;
     }
-    FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, 0, -1, 0, 0);
+    FUN_003968e8(CUserDisplay_OnscnTimer, entryIndex, type, targetKey, 0, -1, 0, 0);
     return 0;
 }
 #else
@@ -5892,7 +5892,7 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df720);
 s64 FUN_003df7f8(CRunningScript* script) {
     s32 idx = FUN_00255168(script, &script->m_nIp, 2) - CTheScripts_ScriptSpace;
     CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
-    FUN_00396b88(D_0050AA18, idx, ScriptParams[0] != 0);
+    FUN_00396b88(CUserDisplay_OnscnTimer, idx, ScriptParams[0] != 0);
     return 0;
 }
 
@@ -5908,7 +5908,7 @@ s64 ScriptCmd_SetEntryParamsWithId(CRunningScript* script) {
     if (targetKey != 0) {
         targetKey += CTheScripts_ScriptSpace;
     }
-    FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, 0, ScriptParams[0], 0, 0);
+    FUN_003968e8(CUserDisplay_OnscnTimer, entryIndex, type, targetKey, 0, ScriptParams[0], 0, 0);
     return 0;
 }
 #else
@@ -5933,7 +5933,7 @@ s64 ScriptCmd_SetEntryParamsFull(CRunningScript* script) {
     if (primaryKey != 0) {
         primaryKey += CTheScripts_ScriptSpace;
     }
-    FUN_003968e8(D_0050AA18, entryIndex, type, primaryKey, 0, ScriptParams[0], secondaryKey,
+    FUN_003968e8(CUserDisplay_OnscnTimer, entryIndex, type, primaryKey, 0, ScriptParams[0], secondaryKey,
                  static_cast<u16>(ScriptParams[2]));
     return 0;
 }
@@ -5954,7 +5954,7 @@ s64 ScriptCmd_SetEntryParamsWithIndex(CRunningScript* script) {
     if (targetKey != 0) {
         targetKey += CTheScripts_ScriptSpace;
     }
-    FUN_003968e8(D_0050AA18, entryIndex, type, targetKey, static_cast<u16>(ScriptParams[1] - 1),
+    FUN_003968e8(CUserDisplay_OnscnTimer, entryIndex, type, targetKey, static_cast<u16>(ScriptParams[1] - 1),
                  -1, 0, 0);
     return 0;
 }

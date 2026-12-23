@@ -4,7 +4,7 @@
 
 extern "C" {
 
-extern u8* D_00486B08;
+extern u8* gMoviePlayerBuffer __asm__("D_00486B08");
 
 void* OperatorNewArray(s32 size) __asm__("FUN_002bd178");
 void  OperatorDeleteArray(void* ptr) __asm__("FUN_002bd1d8");
@@ -58,8 +58,8 @@ s32 FUN_001ec578(CStream* s, void* buf, s32 len, s32 size) {
     s->m_nAuxChannel = handle;
     if (handle < 0)
         return 0;
-    ZeroMemory(D_00486B08, 0, 0x800);
-    FUN_001eccb0(s->m_nAuxChannel, (s32)D_00486B08, 0x800);
+    ZeroMemory(gMoviePlayerBuffer, 0, 0x800);
+    FUN_001eccb0(s->m_nAuxChannel, (s32)gMoviePlayerBuffer, 0x800);
     FUN_001ecd30(0x3FFF);
     return 1;
 }

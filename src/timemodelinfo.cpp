@@ -3,7 +3,7 @@
 extern "C" {
 
 extern u8 D_004CB271[];
-extern u8* D_00486B08;
+extern u8* gMoviePlayerBuffer __asm__("D_00486B08");
 extern void* gGameState __asm__("D_0048F820");
 extern u32 D_004AA000;
 
@@ -95,20 +95,20 @@ extern "C" s32 func_001E37B8(void) {
 }
 
 extern "C" void FUN_001e37c0(void) {
-    D_00486B08 = (u8*)FUN_002bc890(GetMainHeap(), 0x673300, 0x40);
-    *(u32*)(D_00486B08 + 0x800) = 0;
-    *(u32*)(D_00486B08 + 0x804) = 0;
-    *(u32*)(D_00486B08 + 0x808) = 0;
-    *(u32*)(D_00486B08 + 0x80C) = 0;
-    *(u32*)(D_00486B08 + 0x810) = 0;
-    *(u32*)(D_00486B08 + 0x6730AC) = 1;
-    *(u32*)(D_00486B08 + 0x6732F0) = 0;
-    *(u32*)(D_00486B08 + 0x6730B4) = D_004AA000;
-    *(u32*)(D_00486B08 + 0x6730B0) = 0;
+    gMoviePlayerBuffer = (u8*)FUN_002bc890(GetMainHeap(), 0x673300, 0x40);
+    *(u32*)(gMoviePlayerBuffer + 0x800) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x804) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x808) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x80C) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x810) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x6730AC) = 1;
+    *(u32*)(gMoviePlayerBuffer + 0x6732F0) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x6730B4) = D_004AA000;
+    *(u32*)(gMoviePlayerBuffer + 0x6730B0) = 0;
 }
 
 extern "C" void FUN_001e3860(void) {
-    FUN_002bd310(D_00486B08);
+    FUN_002bd310(gMoviePlayerBuffer);
 }
 
 __asm__(".balign 8\n");

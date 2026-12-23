@@ -332,7 +332,7 @@ extern "C" {
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern void* Scene_camera __asm__("D_0051E490");
-    extern CColPoint D_004E52B0;
+    extern CColPoint gTempColPoint __asm__("D_004E52B0");
 
     CMatrix* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
     RwFrame* FUN_0018f440(void*);
@@ -3207,8 +3207,8 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
     CVectorPad center = *NewSource + Front * near;
 
     if (CWorld_TestSphereAgainstWorld(radius, &center, NULL, 1, 0, 0, 1, 0, 1) != 0) {
-        CVectorPad camToCol = D_004E52B0.m_vecPosition - *NewSource;
-        CVectorPad centerToCol = D_004E52B0.m_vecPosition - center;
+        CVectorPad camToCol = gTempColPoint.m_vecPosition - *NewSource;
+        CVectorPad centerToCol = gTempColPoint.m_vecPosition - center;
         f32 frontDist = DotProduct(camToCol, Front);
 
         if (frontDist > 0.15f && frontDist < 0.9f) {
@@ -3223,7 +3223,7 @@ void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
         f32 colDepth = radius - centerToCol.Magnitude();
         centerToCol.Normalise();
 
-        CVectorPad Normal = D_004E52B0.m_vecNormal;
+        CVectorPad Normal = gTempColPoint.m_vecNormal;
         Normal.Normalise();
         if (DotProduct(Normal, centerToCol * -1.0f) < 0.0f) {
             Normal *= -1.0f;

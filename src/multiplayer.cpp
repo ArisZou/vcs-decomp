@@ -287,7 +287,7 @@ extern const char D_004B7C88[];
 
 extern u8 gString[] __asm__("D_004FF1C8");
 extern u8 gUString[] __asm__("D_004FF3C8");
-extern CMultiplayerHudState D_0050AA18;
+extern CMultiplayerHudState CUserDisplay_OnscnTimer __asm__("D_0050AA18");
 extern CUserDisplayCounterEntry D_0050AA60[3];
 extern u8 D_0050AB74;
 extern intro_text_line CTheScripts_IntroTextLines[20] __asm__("D_0050D010");
@@ -295,9 +295,9 @@ extern intro_script_rectangle D_0050DD30[16];
 extern void* D_0050DEB0[16];
 extern s32 ScriptParams[] __asm__("D_0050DEF8");
 extern u64* D_00520FA8;
-extern u8 D_00520F90[];
+extern u8 GsBuffer[] __asm__("D_00520F90");
 
-extern u8 D_006EDCA0[];
+extern u8 GsState[] __asm__("D_006EDCA0");
 extern s32 D_006EDE20;
 extern f32 D_006EDE28[];
 extern f32 D_006EDE30;
@@ -425,7 +425,7 @@ void* FUN_001244a0(s32, s32);
 s32 FUN_001244f8(s32);
 void FUN_00125568(void*);
 s32 FUN_00125f78(void*);
-void FUN_00175338(void*, void*, s32, void*);
+void TransformPoints4f(void*, void*, s32, void*) __asm__("FUN_00175338");
 void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
 void luaL_getmetatable(void*, const char*) __asm__("FUN_0019a058");
 void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
@@ -610,7 +610,7 @@ u32 WaterLevel_GetDisplayFlags(void) __asm__("FUN_00370ba0");
 s32 ParseIntStr(const char*) __asm__("FUN_004605f0");
 void FUN_002f71a0(s32, s32, u32, u32, u32, u32);
 void FUN_002fe7e0(CPed*, s32);
-void FUN_00317e20(void*, s32, s32);
+void GsState_SetFlags(void*, s32, s32) __asm__("FUN_00317e20");
 f32 FUN_0031f270(void);
 f32 FUN_0031f2c0(void);
 f32 FUN_0031f2d0(void);
@@ -1143,27 +1143,27 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003209d0);
 #ifdef NON_MATCHING
 void DrawOnscreenTimer(CHud* hud) __asm__("FUN_00320c08");
 void DrawOnscreenTimer(CHud* hud) {
-    if (D_0050AA18.m_nState == 0 || D_0050AA18.m_bActiveFlag != 0) {
+    if (CUserDisplay_OnscnTimer.m_nState == 0 || CUserDisplay_OnscnTimer.m_bActiveFlag != 0) {
         D_006EDEB8 = 0;
     }
 
     for (s32 i = 0; i < 3; i++) {
-        if (D_0050AA18.m_aCounters[i].m_bCounterProcessed == 0) {
+        if (CUserDisplay_OnscnTimer.m_aCounters[i].m_bCounterProcessed == 0) {
             D_006EDEA0[i] = 0;
         }
     }
 
-    if (D_0050AA18.m_bFlag15C == 1 && D_0050AA18.m_nState == 1) {
-        if (D_0050AA18.m_bActiveFlag == 0) {
+    if (CUserDisplay_OnscnTimer.m_bFlag15C == 1 && CUserDisplay_OnscnTimer.m_nState == 1) {
+        if (CUserDisplay_OnscnTimer.m_bActiveFlag == 0) {
             FUN_0031f368(hud);
 
             u8 textBuf[400];
-            AsciiToUnicode((u8*)D_0050AA18.m_aText1, textBuf);
+            AsciiToUnicode((u8*)CUserDisplay_OnscnTimer.m_aText1, textBuf);
             FUN_003f4180(0);
 
             CRGBA color;
-            RGBA_Make(&color, D_0050AA18.m_nColorR, D_0050AA18.m_nColorG,
-                         D_0050AA18.m_nColorB, hud->m_HudAlpha);
+            RGBA_Make(&color, CUserDisplay_OnscnTimer.m_nColorR, CUserDisplay_OnscnTimer.m_nColorG,
+                         CUserDisplay_OnscnTimer.m_nColorB, hud->m_HudAlpha);
             Font_SetColor(&color);
 
             f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
@@ -1178,15 +1178,15 @@ void DrawOnscreenTimer(CHud* hud) {
             s32 width = Font_GetStringWidth(textBuf, 0, 0, &rect, 1);
             Font_PrintString(textBuf, 0, 0);
 
-            if (D_0050AA18.m_aText2[0] != 0) {
+            if (CUserDisplay_OnscnTimer.m_aText2[0] != 0) {
                 if (gTextObject == 0) {
                     gTextObject = CText_Construct(AllocMemory(5000));
                 }
-                s32 text = Text_Get(gTextObject, D_0050AA18.m_aText2);
+                s32 text = Text_Get(gTextObject, CUserDisplay_OnscnTimer.m_aText2);
 
                 FUN_003f4180(1);
-                RGBA_Make(&color, D_0050AA18.m_nColorR, D_0050AA18.m_nColorG,
-                             D_0050AA18.m_nColorB, hud->m_HudAlpha);
+                RGBA_Make(&color, CUserDisplay_OnscnTimer.m_nColorR, CUserDisplay_OnscnTimer.m_nColorG,
+                             CUserDisplay_OnscnTimer.m_nColorB, hud->m_HudAlpha);
                 Font_SetColor(&color);
 
                 f32 y2 = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
@@ -1205,7 +1205,7 @@ void DrawOnscreenTimer(CHud* hud) {
             }
         }
 
-        if (D_0050AA18.m_nState == 1) {
+        if (CUserDisplay_OnscnTimer.m_nState == 1) {
             hud->m_nOnscreenLineCount++;
         }
     }
@@ -3297,7 +3297,7 @@ void CCopPed_CopAI(CPed* ped) {
                 RpHAnimHierarchy* hierarchy = reinterpret_cast<RpHAnimHierarchy*>(GetAnimHierarchyFromSkinClump(ped->m_pRwObject));
                 s32 boneIdx = RpHAnimIDGetIndex(hierarchy, ped->m_pBoneNodeInfo->m_nBoneId);
                 u8* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
-                FUN_00175338(&gunPos, &gunPos, 1, matrices + boneIdx * 0x40);
+                TransformPoints4f(&gunPos, &gunPos, 1, matrices + boneIdx * 0x40);
 
                 u8 foundCol[64];
                 s32 foundEnt = 0;
@@ -4578,7 +4578,7 @@ CColModel* AnimatePedColModelSkinned(CPedModelInfo* modelInfo, void* clump) {
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
-        FUN_00175338(&pos, &pos, 1, &mat);
+        TransformPoints4f(&pos, &pos, 1, &mat);
 
         CVector center;
         center.x = pos.x + nodeInfo[i].m_fX;
@@ -4611,7 +4611,7 @@ CColModel* AnimatePedColModelSkinnedWorld(CPedModelInfo* modelInfo, void* clump)
         s32 boneId = FUN_003a8270(nodeInfo[i].m_nPedNode);
         s32 idx = RpHAnimIDGetIndex(hier, boneId);
         u8* mats = RpHAnimHierarchyGetMatrixArray(hier);
-        FUN_00175338(&pos, &pos, 1, mats + idx * sizeof(CMatrix));
+        TransformPoints4f(&pos, &pos, 1, mats + idx * sizeof(CMatrix));
 
         CVector center;
         center.x = pos.x + nodeInfo[i].m_fX;
@@ -6485,7 +6485,7 @@ void DrawScreenOverlayBorder(u32 color) {
     }
 
     FUN_002f6968(0, psm, width >> 6, tw, th, 0, (u32)(fbAddr << 0xB));
-    FUN_00317e80(D_006EDCA0, 1, 1, 0, width - 1, 0, height - 1);
+    FUN_00317e80(GsState, 1, 1, 0, width - 1, 0, height - 1);
 
     s32 idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
@@ -6510,9 +6510,9 @@ void DrawScreenOverlayBorder(u32 color) {
         u64 m_gifTag;
         u64 m_adReg;
     };
-    GsPacketBuffer* gfxBuf = reinterpret_cast<GsPacketBuffer*>(D_00520F90);
+    GsPacketBuffer* gfxBuf = reinterpret_cast<GsPacketBuffer*>(GsBuffer);
     u64* oldPtr = gfxBuf->m_pCursor;
-    u32 space = GsBuffer_GetFreeSpace(D_00520F90);
+    u32 space = GsBuffer_GetFreeSpace(GsBuffer);
     u64* dst = NULL;
     if (static_cast<u32>(numStrips * 0x60 + 0x20) <= space) {
         gfxBuf->m_pCursor = oldPtr + numStrips * 0xC + 4;
@@ -6574,7 +6574,7 @@ void DrawScreenOverlayBorder(u32 color) {
 
     FUN_002f6e68(0, 5);
     FUN_002f6ee0(0, 1);
-    FUN_00317e20(D_006EDCA0, 0, 0);
+    GsState_SetFlags(GsState, 0, 0);
     Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
 }
@@ -6616,7 +6616,7 @@ void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
     GsRegQueueCount = idx + 3;
 
     FUN_002f6968(0, psm, width >> 6, (u32)tw, (u32)th, 0, (u32)srcTexAddr);
-    FUN_00317e20(D_006EDCA0, 1, 1);
+    GsState_SetFlags(GsState, 1, 1);
     FUN_002f6e68(0, 0);
     FUN_002f6ee0(0, 0);
     Timer2_FlushTexGsRegs();
@@ -6668,7 +6668,7 @@ struct GsUvStripPair {
 #ifdef NON_MATCHING
 void DrawScreenBlurStrips(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour) __asm__("FUN_0032d480");
 void DrawScreenBlurStrips(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour) {
-    GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(D_00520F90);
+    GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(GsBuffer);
     u64* oldPtr = dmaBuf->m_pCursor;
     s32 stripCount = (width >> 5) + 1;
     u32 availableSpace = GsBuffer_GetFreeSpace(dmaBuf);
@@ -6737,7 +6737,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d480);
 #ifdef NON_MATCHING
 void EndScreenBlurPass(void) __asm__("FUN_0032d7c8");
 void EndScreenBlurPass(void) {
-    GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(D_00520F90);
+    GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(GsBuffer);
     dmaBuf->m_pCursor[0] = 0x10000002ULL;
     dmaBuf->m_pCursor[1] = 0x5100000200000000ULL;
     u64* oldPtr = dmaBuf->m_pCursor + 2;
@@ -6804,7 +6804,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     }
 
     s32 scratchFbBase = D_004E4884;
-    GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(D_00520F90);
+    GsDmaBuffer* dmaBuf = reinterpret_cast<GsDmaBuffer*>(GsBuffer);
     FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
     Timer2_SetZBuffer(0, zbp, zpsm, 1);
 
@@ -6816,7 +6816,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     GsRegQueueCount = idx + 2;
 
     FUN_002f6968(0, psm, width >> 6, texWidthLog2, texHeightLog2, 0, (u32)(screenFbAddr << 11));
-    FUN_00317e20(D_006EDCA0, 1, 1);
+    GsState_SetFlags(GsState, 1, 1);
 
     idx = GsRegQueueCount;
     D_00729510[idx].reg = 0x47;
@@ -6993,7 +6993,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
 
     FUN_002f6e68(0, 5);
     FUN_002f6ee0(0, 1);
-    FUN_00317e20(D_006EDCA0, 0, 0);
+    GsState_SetFlags(GsState, 0, 0);
     Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
 }

@@ -227,7 +227,7 @@ extern "C" {
     extern void** D_0048D36C;
     extern u8 D_004E5B00[];
     extern s32 D_004E5B30;
-    extern u8 D_006EDCA0[];
+    extern u8 GsState[] __asm__("D_006EDCA0");
     extern u16 KeepWaterOutIndices[] __asm__("D_004E5B40");
     extern RwIm3DVertex KeepWaterOutVertices[] __asm__("D_004E5B50");
     extern RwRGBAReal D_004E5BB8;
@@ -1204,7 +1204,7 @@ void Init2DRenderState(void) {
         FUN_00460530(World2MatrixCleanup);
     }
     FUN_002f7090(D_004E5B00);
-    FUN_00317ce8(D_006EDCA0);
+    FUN_00317ce8(GsState);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b118);

@@ -70,7 +70,7 @@ extern f32 D_004887F8;
 extern f32 D_00488F6C;
 extern u32 D_00488F78;
 extern f32 D_00488F90;
-extern s32 D_0048A654;
+extern s32 CMenuManager_m_bWantToRestart __asm__("D_0048A654");
 extern CHud* TheHud __asm__("D_0048F374");
 extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
@@ -655,7 +655,7 @@ void CCamera::Init(void) {
     m_bWantsToSwitchWidescreenOff = false;
     m_fScreenReductionSpeed = 0.0f;
     m_PedOrientForBehindOrInFront = 0.0f;
-    if (D_0048A654 == 0) {
+    if (CMenuManager_m_bWantToRestart == 0) {
         m_bFading = false;
         m_bFadeActive = false;
         D_0048748F = 0;
@@ -666,7 +666,7 @@ void CCamera::Init(void) {
         m_fTimeToFadeMusic = 0.0f;
         m_fFLOATingFadeMusic = 0.0f;
     }
-    if (D_0048A654 == 1) {
+    if (CMenuManager_m_bWantToRestart == 1) {
         m_fTimeToFadeMusic = 0.0f;
     }
     m_iTypeOfSwitch = 1; // INTERPOLATION

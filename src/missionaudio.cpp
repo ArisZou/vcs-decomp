@@ -104,7 +104,7 @@ extern s32 D_00481900;
 extern s32 D_00481904;
 extern s32 D_00481908;
 extern s32 D_0048190C;
-extern s32 D_00481910;
+extern s32 gSfxSampleCount __asm__("D_00481910");
 extern f32 D_00481914;
 extern f32 D_00481918;
 extern s32 D_0048191C;
@@ -1727,8 +1727,8 @@ s32 LoadSampleBankHeader(void) {
         return 0;
     }
     s32 size = FileGetSize(fp);
-    D_00481910 = (u32)size >> 2;
-    s32 mem = OperatorNewArray(D_00481910 << 2);
+    gSfxSampleCount = (u32)size >> 2;
+    s32 mem = OperatorNewArray(gSfxSampleCount << 2);
     D_0048190C = mem;
     if (mem == 0) {
         FUN_004719a8(D_00499930);
@@ -1826,7 +1826,7 @@ s32 InitialiseSfxSystem(SfxDriverState* driver) {
 
     if (LoadSampleBankHeader() != 0) {
         driver->m_pSampleInfo = reinterpret_cast<SfxSampleInfo*>(
-            OperatorNewArray((D_00481910 + 0x1752) * sizeof(SfxSampleInfo)));
+            OperatorNewArray((gSfxSampleCount + 0x1752) * sizeof(SfxSampleInfo)));
         for (s32 i = 0; i < 2; i++) {
             D_004CDC40.unk0c[i] = 0;
             D_004CDC40.unk14[i] = 0;
@@ -1841,7 +1841,7 @@ s32 InitialiseSfxSystem(SfxDriverState* driver) {
         }
         D_00481904 = 0;
         if (FUN_0010e918() >= 0) {
-            if (FUN_0010e970(0xa0000, D_00481910) > 0) {
+            if (FUN_0010e970(0xa0000, gSfxSampleCount) > 0) {
                 D_004CDC40.unk08 = 0;
                 for (s32 i = 0; i < 2; i++) {
                     D_004CDC40.unk00[i] = 0;
@@ -1856,7 +1856,7 @@ s32 InitialiseSfxSystem(SfxDriverState* driver) {
                     D_004CDC40.pan[i] = -1;
                     D_004CDC40.vol[i] = -1;
                 }
-                for (s32 i = 0; i < D_00481910 + 0x1752; i++) {
+                for (s32 i = 0; i < gSfxSampleCount + 0x1752; i++) {
                     SfxSampleInfo* info = &driver->m_pSampleInfo[i];
                     info->unk04 = FUN_0010e970(0xa0b00, i);
                     info->unk08 = FUN_0010e970(0xa0c00, i);

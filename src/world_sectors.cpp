@@ -395,14 +395,14 @@ extern "C" {
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern u8* gPlayers[] __asm__("D_004E4910");
     extern u8 D_0050AA08[];
-    extern u8 D_0050AA18[];
+    extern u8 CUserDisplay_OnscnTimer[] __asm__("D_0050AA18");
     extern u8 D_0072F658[];
     extern u8 D_0050AB78[];
     extern u8 D_0050AB88[];
     extern u8 D_0050ABC0[];
     extern u8 D_0050ABD0[];
     extern u8 gVolatileHeap[] __asm__("D_0051C660");
-    extern u8 D_00520F90[];
+    extern u8 GsBuffer[] __asm__("D_00520F90");
     extern CPool* ms_pBuildingPool __asm__("D_00487A9C");
     extern CVector4 D_006FE980;
     extern void* pWorldLevel __asm__("D_0048F4F8");
@@ -420,7 +420,7 @@ extern "C" {
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
     extern void* gTextObject __asm__("D_0048A2A0");
     extern s32 D_0050ABB8;
-    extern GsState006EDCA0 D_006EDCA0;
+    extern GsState006EDCA0 GsState __asm__("D_006EDCA0");
     extern u8 D_004ADC90[];
 
     s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
@@ -584,7 +584,7 @@ extern "C" {
     void FUN_0047a850(s32, s32);
     void FUN_00408f30(f32, void*);
     void FUN_00317f10(GsState006EDCA0*, s16);
-    void FUN_00317e20(GsState006EDCA0*, s32, s32);
+    void GsState_SetFlags(GsState006EDCA0*, s32, s32) __asm__("FUN_00317e20");
     extern u32 D_0050ABE0;
     extern u8 D_00490348[];
     extern u64 D_004ADAD8;
@@ -819,14 +819,14 @@ extern "C" void CUserDisplay_Init(void) __asm__("FUN_0023b218");
 // Logic-verified against SLUS_215.90.
 void CUserDisplay_Init(void) {
     FUN_0023ae78(D_0050AA08);
-    FUN_00396450(D_0050AA18);
+    FUN_00396450(CUserDisplay_OnscnTimer);
     FUN_00126668(D_0072F658);
     FUN_0023b0b8(D_0050AB78);
 }
 #else
 extern "C" void FUN_0023b218(void) {
     FUN_0023ae78(D_0050AA08);
-    FUN_00396450(D_0050AA18);
+    FUN_00396450(CUserDisplay_OnscnTimer);
     FUN_00126668(D_0072F658);
     FUN_0023b0b8(D_0050AB78);
 }
@@ -834,7 +834,7 @@ extern "C" void FUN_0023b218(void) {
 
 extern "C" void FUN_0023b260(void) {
     CPlaceName_Process(D_0050AA08);
-    FUN_00396750(D_0050AA18);
+    FUN_00396750(CUserDisplay_OnscnTimer);
     FUN_00126698(D_0072F658);
     FUN_0023b0c0((void**)D_0050AB78);
 }
@@ -1585,7 +1585,7 @@ void WorldSectors_DrawSectorQuad(f32 width, f32 height) {
         FUN_00460530(WorldSectors_ShutdownSectorQuad);
     }
     u32 flags[2];
-    FUN_00317e00(&D_006EDCA0, &flags[0], &flags[1]);
+    FUN_00317e00(&GsState, &flags[0], &flags[1]);
     f32 offsetX = 0.0f;
     if (flags[0] == 0) {
         offsetX = -FloorF(width * 0.5f);
@@ -2445,7 +2445,7 @@ done:
     if (enableDate != 0) {
         test |= 0x1000;
     }
-    FUN_00317c90(D_00520F90, 0x47, test | 0x50000);
+    FUN_00317c90(GsBuffer, 0x47, test | 0x50000);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e3c0);
@@ -2502,7 +2502,7 @@ extern "C" void WorldSectors_QueueSectorNode(WorldSectors* ws, WorldSectorNode* 
 // Appends a visible sector node to the per-frame overlay draw buffer.
 void WorldSectors_QueueSectorNode(WorldSectors* ws, WorldSectorNode* node, u32 range,
                                   u8 alpha, u8 mode) {
-    s32 space = FUN_00476770(D_00520F90);
+    s32 space = FUN_00476770(GsBuffer);
     if (0xe6670U - (u32)space <= 0x12bffU) {
         return;
     }
@@ -2665,13 +2665,13 @@ static inline void WsFinishRanges(WorldSectors* ws) {
     FUN_0023e3a0(0);
     ws->m_drawLevel = 0.0f;
     FUN_0023e4c8(ws->m_drawLevel);
-    FUN_00317ce8(&D_006EDCA0);
-    FUN_00317e20(&D_006EDCA0, 0, 0);
+    FUN_00317ce8(&GsState);
+    GsState_SetFlags(&GsState, 0, 0);
     WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
 }
 
 static inline void WsRenderNodeVisible(void* p, WorldSectorNode* node) {
-    if (0xe6670U - (u32)FUN_00476770(D_00520F90) > 0x12bffU) {
+    if (0xe6670U - (u32)FUN_00476770(GsBuffer) > 0x12bffU) {
         CVectorPad pos;
         pos.x = FUN_00471e20(node->m_param0);
         pos.y = FUN_00471e20(node->m_param1);
@@ -2695,7 +2695,7 @@ static inline void WsProcessOverlayHeads(WorldSectors* ws, void* p, s32 range) {
     } else {
         while (idx >= 0) {
             OverlayEntry* entry = &ws->m_overlayEntries[idx];
-            if (0xe6670U - (u32)FUN_00476770(D_00520F90) > 0x12bffU) {
+            if (0xe6670U - (u32)FUN_00476770(GsBuffer) > 0x12bffU) {
                 u8* overlay = (u8*)ws->m_pOverlayWrite;
                 *(f32*)(overlay + 0) = entry->m_distance;
                 *(OverlayEntry**)(overlay + 4) = entry;
@@ -3367,7 +3367,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002407b8);
 // Draws one sector, caching per-model material setup blocks and restoring
 // the ambient colour when a quad state was opened.
 s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
-    GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(D_00520F90);
+    GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(GsBuffer);
     s32 space = FUN_00476770(gs);
     if (static_cast<u32>(0xe6670 - static_cast<u32>(space)) <= 0x12bffU) {
         return 1;
@@ -3416,13 +3416,13 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
             if (model == NULL) {
                 FUN_00408f30(1.0f, NULL);
             } else {
-                FUN_00317f10(&D_006EDCA0, entry->m_lightA);
+                FUN_00317f10(&GsState, entry->m_lightA);
                 if (modelEntry->m_pCachedBlock == NULL) {
                     FUN_002f7388(0x80);
                     FUN_002f7348();
-                    FUN_00317ce8(&D_006EDCA0);
+                    FUN_00317ce8(&GsState);
                     u32 modelFlags = model->m_flags2;
-                    FUN_00317e20(&D_006EDCA0, (modelFlags >> 18) & 1, (modelFlags >> 19) & 1);
+                    GsState_SetFlags(&GsState, (modelFlags >> 18) & 1, (modelFlags >> 19) & 1);
                     f32 w = FUN_00471e20(entry->m_width);
                     f32 h = FUN_00471e20(entry->m_height);
                     if ((model->m_flags & 0x0f000000) == 0) {
@@ -3453,9 +3453,9 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
                                      static_cast<s32>(allocSize));
                     }
                 } else {
-                    FUN_00317ce8(&D_006EDCA0);
+                    FUN_00317ce8(&GsState);
                     u32 modelFlags = model->m_flags2;
-                    FUN_00317e20(&D_006EDCA0, (modelFlags >> 18) & 1, (modelFlags >> 19) & 1);
+                    GsState_SetFlags(&GsState, (modelFlags >> 18) & 1, (modelFlags >> 19) & 1);
                     f32 w = FUN_00471e20(entry->m_width);
                     f32 h = FUN_00471e20(entry->m_height);
                     if ((model->m_flags & 0x0f000000) == 0) {
@@ -3515,7 +3515,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002409c8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
 void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
-    s32 space = FUN_00476770(D_00520F90);
+    s32 space = FUN_00476770(GsBuffer);
     if (0xe6670U - (u32)space <= 0x12bffU) {
         return;
     }
@@ -3562,10 +3562,10 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
         return;
     }
 
-    GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(D_00520F90);
+    GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(GsBuffer);
     u32 cached = 1;
     if (modelEntry->m_pCachedBlock == NULL) {
-        FUN_00317ce8(&D_006EDCA0);
+        FUN_00317ce8(&GsState);
         FUN_002f7388(0xa0);
         FUN_002f7348();
 
@@ -3592,7 +3592,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
 
                 s32 roundedSize = allocSize >= 0 ? allocSize : static_cast<s32>(range + 0x1f);
                 s32 delta = 1 - (roundedSize >> 4);
-                u32 freeSpace = GsBuffer_GetFreeSpace(D_00520F90);
+                u32 freeSpace = GsBuffer_GetFreeSpace(GsBuffer);
                 if (static_cast<u32>(delta * 16) <= freeSpace) {
                     gs->unk18 += static_cast<u32>(delta * 16);
                 }
@@ -3608,7 +3608,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
         WorldSectors_DrawSector(ws, modelPtr, 0);
     }
 
-    FUN_00317ce8(&D_006EDCA0);
+    FUN_00317ce8(&GsState);
     FUN_002f7388(0xa0);
     FUN_002f7348();
 }
@@ -4045,7 +4045,7 @@ extern "C" s32 FUN_00241a80(void) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
 void WorldSectors_DrawOverlayEntry(WorldSectors* ws, OverlayEntry* entry) {
-    if (0xe6670U - static_cast<u32>(FUN_00476770(D_00520F90)) > 0x12bffU &&
+    if (0xe6670U - static_cast<u32>(FUN_00476770(GsBuffer)) > 0x12bffU &&
         D_0048702C != 0) {
         WorldSectorNode node;
         node.m_worldIndex = entry->m_model;
@@ -4127,9 +4127,9 @@ void WorldSectors_AddOverlayEntry(WorldSectors* ws, OverlayModelInfo* modelInfo,
     entry->m_model = modelInfo->m_model;
     entry->m_time = static_cast<u32>(FUN_002f7420());
 
-    GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(D_00520F90);
+    GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(GsBuffer);
     gs->unk1C -= 0x400;
-    u32 freeSpace = GsBuffer_GetFreeSpace(D_00520F90);
+    u32 freeSpace = GsBuffer_GetFreeSpace(GsBuffer);
     u32 matrixPtr = 0;
     if (freeSpace > 0x3ff) {
         matrixPtr = gs->unk1C;
@@ -4270,7 +4270,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00242198);
 // Re-applies the inactive model state to all buildings when enough command
 // buffer space is available.
 void WorldSectors_UpdateBuildings(WorldSectors* ws) {
-    if (0xe6670U - static_cast<u32>(FUN_00476770(D_00520F90)) > 0x12bffU) {
+    if (0xe6670U - static_cast<u32>(FUN_00476770(GsBuffer)) > 0x12bffU) {
         WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
         if (world != NULL && world->m_pBuildings != NULL) {
             for (s32 i = 0; i < world->m_nBuildings; i++) {

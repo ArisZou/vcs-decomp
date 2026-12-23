@@ -105,7 +105,7 @@ extern u32 D_006F4D18;
 extern u32 D_006EDF00;
 extern void* D_006EDD90[];
 extern void* D_006EDD94[];
-extern void* D_006EDCA0;
+extern void* GsState __asm__("D_006EDCA0");
 extern u8 D_0072A510;
 extern u8 D_00746578;
 
@@ -171,7 +171,7 @@ void FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type,
 void FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos,
                   u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s32 unk);
 void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
-void FUN_00175408(s32, s32, s32, s32);
+void Timer2_SetScissorRect(s32, s32, s32, s32) __asm__("FUN_00175408");
 void* FUN_0019b2e8(void*);
 void* GetAnimHierarchyFromSkinClump(void*) __asm__("FUN_0019b478");
 s32 IsPedInVehicle(void*) __asm__("FUN_00219d50");
@@ -195,7 +195,7 @@ f32 FUN_002e4c20(void*);
 u32 FUN_002e4cb8(void*);
 void FUN_002fbe08(s32, void*, s32);
 u32 FloatToInt(f32) __asm__("FUN_0030c984");
-void FUN_00317e20(void*, s32, s32);
+void GsState_SetFlags(void*, s32, s32) __asm__("FUN_00317e20");
 f32 FUN_0031f270(void*);
 f32 FUN_0031f2c0(void*);
 f32 FUN_0031f2d0(void*);
@@ -2274,7 +2274,7 @@ void CRadar_DrawRadarMask(CRadar* radar) {
 
 void CRadar_DrawRadarMap(CRadar* radar) {
     CRect rect;
-    FUN_00317e20(&D_006EDCA0, 1, 1);
+    GsState_SetFlags(&GsState, 1, 1);
     if (TheHud == NULL) { CHud_Alloc(); }
     f32 rx = FUN_0031f2d0(TheHud);
     if (TheHud == NULL) { CHud_Alloc(); }
@@ -2328,7 +2328,7 @@ void CRadar_DrawRadarMap(CRadar* radar) {
     f32 screenMax[2];
     CRadar_TransformRadarPointToScreenSpace(radar, screenMin, radarMin);
     CRadar_TransformRadarPointToScreenSpace(radar, screenMax, radarMax);
-    FUN_00175408(static_cast<s32>(screenMin[0]), static_cast<s32>(screenMax[1]),
+    Timer2_SetScissorRect(static_cast<s32>(screenMin[0]), static_cast<s32>(screenMax[1]),
                  static_cast<s32>(screenMax[0] - screenMin[0] - 1.0f),
                  static_cast<s32>(screenMin[1] - screenMax[1] - 1.0f));
     s32 tileX = static_cast<s32>(floorMinX);
@@ -2337,10 +2337,10 @@ void CRadar_DrawRadarMap(CRadar* radar) {
     CRadar_DrawRadarSection(radar, tileX + 1, tileY);
     CRadar_DrawRadarSection(radar, tileX, tileY + 1);
     CRadar_DrawRadarSection(radar, tileX + 1, tileY + 1);
-    FUN_00175408(0, 0, 640, 448);
+    Timer2_SetScissorRect(0, 0, 640, 448);
     RwRenderStateSet(4, 0);
     RwRenderStateSet(6, 0);
-    FUN_00317e20(&D_006EDCA0, 1, 1);
+    GsState_SetFlags(&GsState, 1, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_001171a8);
@@ -2537,7 +2537,7 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
             }
         }
     }
-    FUN_00175408(sx, sy, sw, sh);
+    Timer2_SetScissorRect(sx, sy, sw, sh);
     CRadar_DrawBlips(radar);
     if (hovered >= 0) {
         CRGBA boxCol;
@@ -2622,7 +2622,7 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
         Font_PrintString(FUN_003fb1a8(gTextObject, active ? gangStr : D_0049A7A0), tx + 0x5A, ty + 0x14);
         Font_PrintString(FUN_003fb1a8(gTextObject, D_0049A7F0), tx + 10, ty + 0x23);
         Font_PrintString(FUN_003fb1a8(gTextObject, active ? levelStr : D_0049A7A0), tx + 0x5A, ty + 0x23);
-        FUN_00175408(sx, sy, sw, sh);
+        Timer2_SetScissorRect(sx, sy, sw, sh);
     }
 }
 #else

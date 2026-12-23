@@ -160,9 +160,9 @@ extern "C" {
     extern u8* gpModelIndices __asm__("D_0048A040");
     extern s32 gTextObject __asm__("D_0048A2A0");
     extern s32 D_0048A62C;
-    extern s32 D_0048A638;
+    extern s32 CPed_bUseNewPathFinding __asm__("D_0048A638");
     extern s32 CMenuManager_m_bWantToLoad __asm__("D_0048A650");
-    extern s32 D_0048A654;
+    extern s32 CMenuManager_m_bWantToRestart __asm__("D_0048A654");
     extern s32 D_0048A668;
     extern s32 D_0048A66C;
     extern s32 D_0048A670;
@@ -202,8 +202,8 @@ extern "C" {
     extern u8 D_004AC7F8[];
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 MusicManager[] __asm__("D_004E41E0");
-    extern u8 D_00520F90[];
-    extern u8 D_0050AA18[];
+    extern u8 GsBuffer[] __asm__("D_00520F90");
+    extern u8 CUserDisplay_OnscnTimer[] __asm__("D_0050AA18");
     extern const char D_004AD090[];
     extern const char D_004AD0A0[];
     extern const char D_004AD0D0[];
@@ -356,7 +356,7 @@ extern "C" {
     u64 FUN_001676c8(...);
     void CPed_Say(...) __asm__("FUN_00174a90");
     u64 RwRenderStateSet(...) __asm__("FUN_00175198");
-    void FUN_00175338(...);
+    void TransformPoints4f(...) __asm__("FUN_00175338");
     void RpAnimBlendClumpInit(void* clump) __asm__("FUN_00178648");
     void* AtomicRemoveAnimFromSkinCB(void* atomic, void* data) __asm__("FUN_003c2d30");
     void FUN_00178750(...);
@@ -1747,7 +1747,7 @@ void FirePedDriveByWeapon(TaskPed* ped) {
   SetTargetFn setTarget = *(SetTargetFn*)(ped->vtable + 0x7c);
   setTarget(ped, GetThreatEntity(ped));
   if (shouldFire != 0) {
-    FUN_00175338(muzzlePos, muzzlePos, 1, matrices + boneIdx * 0x40);
+    TransformPoints4f(muzzlePos, muzzlePos, 1, matrices + boneIdx * 0x40);
     FUN_002c0f98((u64)weapon, (u64)ped, muzzlePos);
   }
   setTarget(ped, 0);
@@ -1778,7 +1778,7 @@ void FirePedDriveByWeaponAtTarget(TaskPed* ped, u64 target) {
   SetTargetFn setTarget = *(SetTargetFn*)(ped->vtable + 0x7c);
   setTarget(ped, target);
   if (shouldFire != 0) {
-    FUN_00175338(muzzlePos, muzzlePos, 1, matrices + boneIdx * 0x40);
+    TransformPoints4f(muzzlePos, muzzlePos, 1, matrices + boneIdx * 0x40);
     FUN_002c0f98((u64)weapon, (u64)ped, muzzlePos);
   }
   setTarget(ped, 0);
@@ -2275,7 +2275,7 @@ void SetPedMoveSpeedRatio(f32 speedRatio, TaskPed* ped) {
   u8 taskStateBuf[96];
 
   ped->moveSpeedRatio = speedRatio;
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     FUN_003cf700(taskStateBuf, (u64)ped);
     f32 maxSpeed = (f32)FUN_003cfd48(taskStateBuf);
     ped->moveSpeedTier = (s8)(s32)((speedRatio / maxSpeed) * 4.0f);
@@ -2297,7 +2297,7 @@ void CPed_SetTaskTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
       CEntity_RegisterReference((s32)ped->moveTargetEntity, (s32)&ped->moveTargetEntity);
     }
   }
-  if (D_0048A638 != 0 && target == NULL) {
+  if (CPed_bUseNewPathFinding != 0 && target == NULL) {
     FUN_0017aca8((s32)&ped->taskState360);
   }
 }
@@ -2314,7 +2314,7 @@ void SetPedTaskTargetPos(TaskPed* ped, f32* targetPos) {
   ped->moveTargetPos[2] = targetPos[2];
   ped->moveTargetPos[3] = targetPos[3];
   FUN_002047d0((u64)ped, (s32)targetPos);
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     if (targetPos[0] == 0.0f && targetPos[1] == 0.0f) {
       FUN_0017aca8((s32)&ped->taskState360);
     } else if ((ped->taskFlags384 & 0x1e) != 0) {
@@ -2335,7 +2335,7 @@ void SetPedSecondaryTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
   if (target != NULL) {
     CEntity_RegisterReference((u64)target, (s32)&ped->secondaryTargetEntity);
   }
-  if ((D_0048A638 != 0) && (target == NULL)) {
+  if ((CPed_bUseNewPathFinding != 0) && (target == NULL)) {
     FUN_0017aca8((s32)ped->taskState360);
   }
 }
@@ -2346,7 +2346,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002185d0);
 void SetPedFleeFromPos(TaskPed* ped, const f32* from) {
   ped->fleePos[0] = from[0];
   ped->fleePos[1] = from[1];
-  if (D_0048A638 != 0 && from[0] == 0.0f && from[1] == 0.0f) {
+  if (CPed_bUseNewPathFinding != 0 && from[0] == 0.0f && from[1] == 0.0f) {
     FUN_0017aca8((s32)ped->taskState360);
   }
 }
@@ -2355,7 +2355,7 @@ void FUN_00218640(s32 param_1, f32 * param_2)
 {
   *(f32 *)(param_1 + 0x454) = *param_2;
   *(f32 *)(param_1 + 0x458) = param_2[1];
-  if (((D_0048A638 != 0) && (*param_2 == 0.0f)) && (param_2[1] == 0.0f)) {
+  if (((CPed_bUseNewPathFinding != 0) && (*param_2 == 0.0f)) && (param_2[1] == 0.0f)) {
     FUN_0017aca8(param_1 + 0x360);
   }
   return;
@@ -2365,7 +2365,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void SetPedTaskValue408(TaskPed* ped, s32 value) {
   ped->taskValue408 = value;
-  if ((D_0048A638 != 0) && (value == 0)) {
+  if ((CPed_bUseNewPathFinding != 0) && (value == 0)) {
     FUN_0017aca8((s32)ped->taskState360);
   }
 }
@@ -2419,7 +2419,7 @@ struct TaskCompressedCoord {
 };
 
 u32 CPed_HasNextPathNode(TaskPed* ped) {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     return (u32)(ped->taskValue408 != 0);
   }
   return (((s32)ped->taskFlags384 >> 21) & 1U) ^ 1U;
@@ -2429,7 +2429,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218758);
 #endif
 #ifdef NON_MATCHING
 void GetPedMoveTarget2D(TaskPed* ped, f32* outPos) {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     const TaskCompressedCoord* node = (const TaskCompressedCoord*)ped->taskValue408;
     outPos[0] = (f32)node->x * 0.125f;
     outPos[1] = (f32)node->y * 0.125f;
@@ -2445,7 +2445,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218788);
 #endif
 #ifdef NON_MATCHING
 void GetPedMoveTarget3D(TaskPed* ped, f32* outPos) {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     const TaskCompressedCoord* node = (const TaskCompressedCoord*)ped->taskValue408;
     outPos[0] = (f32)node->x * 0.125f;
     outPos[1] = (f32)node->y * 0.125f;
@@ -2490,7 +2490,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 f32* GetPedTaskPos410(f32* outPos, TaskPed* ped)
 {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     outPos[0] = ped->taskPos410[0];
     outPos[1] = ped->taskPos410[1];
     outPos[2] = ped->taskPos410[2];
@@ -2506,7 +2506,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002188f0);
 #ifdef NON_MATCHING
 void SetPedTaskPos410(TaskPed* ped, const f32* pos)
 {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     ped->taskPos410[0] = pos[0];
     ped->taskPos410[1] = pos[1];
     ped->taskPos410[2] = pos[2];
@@ -2521,7 +2521,7 @@ TaskMatrixEntity* GetPedMoveTargetEntity(TaskPed* ped)
 {
   TaskMatrixEntity* target;
 
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     target = ped->moveTargetEntity;
   } else {
     target = NULL;
@@ -2536,7 +2536,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218990);
 #endif
 #ifdef NON_MATCHING
 f32* CPed_GetSeekPosition(f32* outPos, TaskPed* ped) {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     outPos[0] = ped->moveTargetPos[0];
     outPos[1] = ped->moveTargetPos[1];
     outPos[2] = ped->moveTargetPos[2];
@@ -2553,7 +2553,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002189e0);
 TaskMatrixEntity* GetPedFleeFrom(TaskPed* ped) {
   TaskMatrixEntity* entity;
 
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     entity = ped->secondaryTargetEntity;
   } else {
     entity = NULL;
@@ -2570,7 +2570,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218a48);
 f32* GetPedFleePosition(f32* outPos, TaskPed* ped) {
   f32 tempPos[2];
 
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     outPos[0] = ped->fleePos[0];
     outPos[1] = ped->fleePos[1];
   } else {
@@ -2586,7 +2586,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218a98);
 #ifdef NON_MATCHING
 void UpdatePedMoveTargetPosFromEntity(TaskPed* ped)
 {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     TaskMatrixEntity* target = ped->moveTargetEntity;
     ped->moveTargetPos[0] = target->matrix[12];
     ped->moveTargetPos[1] = target->matrix[13];
@@ -2639,7 +2639,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218b58);
 #ifdef NON_MATCHING
 TaskMatrixEntity* GetPedRefEntity3AC(TaskPed* ped)
 {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     return ped->refEntity3AC;
   }
   return NULL;
@@ -2649,7 +2649,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218ba8);
 #endif
 #ifdef NON_MATCHING
 f32* GetPedPathNodePos(f32* outPos, TaskPed* ped) {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     FUN_0026b428((u64)outPos, ped->taskValue408, (ped->pathFlags48 >> 0x36) & 0xff);
   } else {
     FUN_0017b900((u64)outPos, (s32)ped->taskState360);
@@ -2661,7 +2661,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218bc8);
 #endif
 #ifdef NON_MATCHING
 f32* GetPedCurrentPathNode2D(f32* outPos, TaskPed* ped) {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     TaskPathNode* node = ped->pathNodes[ped->pathNodeIndex];
     outPos[0] = (f32)node->x * 0.125f;
     outPos[1] = (f32)node->y * 0.125f;
@@ -2678,7 +2678,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218c20);
 #endif
 #ifdef NON_MATCHING
 void UpdatePedTaskTargetFromPath(TaskPed* ped) {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     f32 nodePos[2];
     GetPedCurrentPathNode2D(nodePos, ped);
     f32 targetPos[3];
@@ -2694,7 +2694,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218ce8);
 #ifdef NON_MATCHING
 u64 CanPedUseTaskPathA(TaskPed* ped)
 {
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     return FUN_0017c1d0((s32)ped->taskState360);
   }
   if (ped->taskValue404 != 0 && ped->taskValue408 != 0 &&
@@ -2710,7 +2710,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218d48);
 #ifdef NON_MATCHING
 u64 CanPedUseTaskPathB(TaskPed* ped)
 {
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     return FUN_0017c1a0((s32)ped->taskState360);
   }
   if (ped->taskValue404 != 0 && ped->taskValue408 != 0 &&
@@ -2726,14 +2726,14 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218db0);
 #ifdef NON_MATCHING
 void UpdatePedLastPathNode(TaskPed* ped)
 {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     ped->taskValue404 = ped->taskValue408;
   }
 }
 #else
 extern "C" void FUN_00218e18(s32 param_1)
 {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     *(u32 *)(param_1 + 0x404) = *(u32 *)(param_1 + 0x408);
   }
   return;
@@ -2766,7 +2766,7 @@ extern "C" void FUN_00218e40(u64 _a0, u64 _a1)
 #ifdef NON_MATCHING
 u32 IsPedNextPathNodeInvalid(TaskPed* ped, s32 node)
 {
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     return 0;
   }
   s32 nextNode = ped->taskValue408;
@@ -2780,7 +2780,7 @@ extern "C" u32 FUN_00218e48(s32 param_1, s32 param_2)
 {
   s32 iVar1;
   
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     return 0;
   }
   iVar1 = *(s32 *)(param_1 + 0x408);
@@ -2794,7 +2794,7 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u32 UpdatePedPathFindingState(TaskPed* ped, u8 maxNodes, u8* outFound, u64 outArg)
 {
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     *outFound = 0;
     return 1;
   }
@@ -2815,7 +2815,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218e90);
 #ifdef NON_MATCHING
 void SetPedTaskTargetRadius(f32 radius, TaskPed* ped)
 {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     ped->taskRadius430 = radius;
     return;
   }
@@ -2828,7 +2828,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218f20);
 #ifdef NON_MATCHING
 f32 GetPedTaskTargetRadius(TaskPed* ped)
 {
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     return ped->taskRadius430;
   }
   return (f32)ped->taskRadius378;
@@ -2839,7 +2839,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218f68);
 #ifdef NON_MATCHING
 u32 IsPedPathFinished(TaskPed* ped)
 {
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     return (ped->taskFlags384 >> 21) & 1;
   }
   if (ped->pathNodeCount == 0 ||
@@ -2855,7 +2855,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218f98);
 #ifdef NON_MATCHING
 void SetPedTaskFlag22(TaskPed* ped)
 {
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     ped->taskFlags384 |= 0x400000;
   }
 }
@@ -2867,7 +2867,7 @@ void OffsetPedPathTargetZ(f32 zOffset, TaskPed* ped)
 {
   f32 targetPos[4];
 
-  if (D_0048A638 == 0) {
+  if (CPed_bUseNewPathFinding == 0) {
     GetPedPathNodePos(targetPos, ped);
     targetPos[2] += zOffset;
     SetPedTaskTargetPos(ped, targetPos);
@@ -2879,7 +2879,7 @@ INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219018);
 #ifdef NON_MATCHING
 void SetPedTaskValue8A0(TaskPed* ped, u32 value)
 {
-  if (D_0048A638 != 0) {
+  if (CPed_bUseNewPathFinding != 0) {
     CPed_SetTaskTargetEntity(ped, reinterpret_cast<TaskMatrixEntity*>(static_cast<u64>(value)));
   }
   ped->taskValue8A0 = value;
@@ -5957,13 +5957,13 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
   if (TheCamera.GetScreenFadeStatus() == 2) {
     FUN_003b10c8();
     if (D_00486DF0 != 0) {
-      D_0048A654 = 1;
+      CMenuManager_m_bWantToRestart = 1;
       D_00486DF0 = 0;
       CMenuManager_m_bWantToLoad = 1;
     }
   }
 
-  if (D_0048A654 == 0) {
+  if (CMenuManager_m_bWantToRestart == 0) {
     if (D_00486E20 == 0 && D_00486DE4 == 0) {
       u64 menu = CMenuManager_GetInstance();
       if (CMenuManager_GetIsMenuActive(menu) == 0 && TheCamera.GetScreenFadeStatus() != 2) {
@@ -5982,11 +5982,11 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
         FUN_0018f400(Scene_camera, 2000.0f);
         FUN_0018f4a8(Scene_camera, gTimeCycle->m_fCurrentFarClip);
         RenderTaskSky();
-        if (0x12bffU < 0xe6670U - (u32)FUN_00476770(D_00520F90)) {
+        if (0x12bffU < 0xe6670U - (u32)FUN_00476770(GsBuffer)) {
           PreRenderTaskScene();
         }
         TaskFrameNoOp();
-        if (0x12bffU < 0xe6670U - (u32)FUN_00476770(D_00520F90)) {
+        if (0x12bffU < 0xe6670U - (u32)FUN_00476770(GsBuffer)) {
           TheCamera.RenderMotionBlur();
         }
         RenderTask2D();
@@ -6057,7 +6057,7 @@ void RunTaskMainLoop(u64 unused0, u64 unused1)
   CTimer_Update();
   while (true) {
     FUN_001a7d60();
-    while (D_0048A654 != 1 && b_FoundRecentSavedGameWantToLoad != 1) {
+    while (CMenuManager_m_bWantToRestart != 1 && b_FoundRecentSavedGameWantToLoad != 1) {
       ProcessTaskFrame();
     }
     FUN_00287198();
@@ -6065,15 +6065,15 @@ void RunTaskMainLoop(u64 unused0, u64 unused1)
     cDMAudio_ChangeMusicMode(DMAudio, 3);
     FUN_003ba350();
     CTimer_Stop();
-    if (D_0048A654 != 1 && b_FoundRecentSavedGameWantToLoad != 1) {
+    if (CMenuManager_m_bWantToRestart != 1 && b_FoundRecentSavedGameWantToLoad != 1) {
       break;
     }
     if (b_FoundRecentSavedGameWantToLoad == 1) {
-      D_0048A654 = b_FoundRecentSavedGameWantToLoad;
+      CMenuManager_m_bWantToRestart = b_FoundRecentSavedGameWantToLoad;
       CMenuManager_m_bWantToLoad = b_FoundRecentSavedGameWantToLoad;
     }
     FUN_003ba478();
-    D_0048A654 = 0;
+    CMenuManager_m_bWantToRestart = 0;
     cDMAudio_ChangeMusicMode(DMAudio, 1);
   }
   FUN_002fa3b0(DMAudio);
@@ -6128,7 +6128,7 @@ void PreRenderTaskScene(u64 unused0, u64 unused1)
   (void)unused0;
   (void)unused1;
 
-#define TASK_FRAME_BUDGET_OK() (0x12bffU < 0xe6670U - (u32)FUN_00476770(D_00520F90))
+#define TASK_FRAME_BUDGET_OK() (0x12bffU < 0xe6670U - (u32)FUN_00476770(GsBuffer))
 
   if (!TASK_FRAME_BUDGET_OK()) {
     return;
@@ -6352,7 +6352,7 @@ skip_scope_mask:
   if (D_00481CD4 == 0) {
     FUN_001676c8();
   }
-  FUN_00396670(D_0050AA18);
+  FUN_00396670(CUserDisplay_OnscnTimer);
   FUN_003aee80();
   FUN_002a9708();
   FUN_0025cd98();

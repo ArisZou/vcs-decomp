@@ -160,7 +160,7 @@ extern "C" {
     extern u32 D_00488784;
     extern u8* gTimeCycle __asm__("D_00486838");
     extern u8 DMAudio[] __asm__("D_00520D60");
-    extern u8 D_006EDCA0[];
+    extern u8 GsState[] __asm__("D_006EDCA0");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern f32 TheCamera_LODDistMultiplier __asm__("D_006F4CAC");
     extern s32 D_006F50A8;
@@ -898,7 +898,7 @@ extern "C" void FUN_00169148(void) {
     RwRenderStateSet(8, 2);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(6, 0);
-    FUN_00317d48(1.0f, 1.0f, D_006EDCA0);
+    FUN_00317d48(1.0f, 1.0f, GsState);
     for (s32 i = 0; i < D_00481CC0; i++) {
         switch (D_004DE650[i].m_nType) {
         case 0:

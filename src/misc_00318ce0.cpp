@@ -5,7 +5,7 @@
 
 extern "C" {
     extern u8 D_006EDD30[];
-    extern u32 D_00486B08;
+    extern u32 gMoviePlayerBuffer __asm__("D_00486B08");
     extern s32 D_004883D8;
     extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
     extern u8 D_00673094[];
@@ -176,7 +176,7 @@ extern "C" void FUN_0031a560(void* p, s64 src, s64 dst, s32 size, s32 flag) {
     packet.m_nDst = dst;
     packet.m_nSize = size - *(s32*)((char*)p + 0x48);
     packet.m_nFlag = flag;
-    FUN_00274488((void*)(D_00486B08 + 0x672FC8), &packet);
+    FUN_00274488((void*)(gMoviePlayerBuffer + 0x672FC8), &packet);
 }
 
 extern "C" s32 FUN_0031a5a8(void* p) {
@@ -209,23 +209,23 @@ extern "C" s32 func_0031A980(void) {
 
 extern "C" s32 FUN_0031a988(void) {
     FUN_0040dc30();
-    FUN_00273be8((void*)(D_00486B08 + 0x672FC8));
+    FUN_00273be8((void*)(gMoviePlayerBuffer + 0x672FC8));
     return 1;
 }
 
 extern "C" s32 func_0031A9C0(void) {
-    FUN_00273de8((void*)(D_00486B08 + 0x672FC8));
+    FUN_00273de8((void*)(gMoviePlayerBuffer + 0x672FC8));
     return 1;
 }
 
 extern "C" s32 func_0031A9F0(void) {
-    FUN_00273ef8((void*)(D_00486B08 + 0x672FC8));
+    FUN_00273ef8((void*)(gMoviePlayerBuffer + 0x672FC8));
     return 1;
 }
 
 extern "C" s32 FUN_0031aa20(void* ignored, char* out) {
     u64 tmp[4];
-    FUN_00274598((void*)(D_00486B08 + 0x672FC8), tmp);
+    FUN_00274598((void*)(gMoviePlayerBuffer + 0x672FC8), tmp);
     *(u64*)(out + 8) = tmp[0];
     *(u64*)(out + 0x10) = tmp[1];
     return 1;

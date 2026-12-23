@@ -44,8 +44,8 @@ extern "C" {
     extern f32 D_0048880C;
     extern f32 D_00488810;
     extern void** gpCoronaTexture __asm__("D_00487758");
-    extern u8 D_006EDCA0[];
-    extern u8 D_00520F90[];
+    extern u8 GsState[] __asm__("D_006EDCA0");
+    extern u8 GsBuffer[] __asm__("D_00520F90");
     extern s32 GsRegQueueCount __asm__("D_00488308");
     extern u64 D_00729510[];
     extern u8 TheCamera[] __asm__("D_006F44D0");
@@ -139,7 +139,7 @@ extern "C" {
     f32 FUN_0018f3f8(void* cam);
     u8* FUN_0018f440(void* cam);
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
-    void FUN_00175338(void* dst, void* src, s32 n, void* mat);
+    void TransformPoints4f(void* dst, void* src, s32 n, void* mat) __asm__("FUN_00175338");
     void RwV3dTransformPoints(void* dst, void* src, s32 n, void* mat) __asm__("FUN_00175280");
     void CRect_Ctor(void* rect) __asm__("FUN_002bf1a8");
     CEntity* FUN_0024a3e0(void);
@@ -458,8 +458,8 @@ void FUN_0035c9e0(void) {
     s32 base = (s32)((angle * 0.15915494f + 0.5f) * 128.0f);
     s32 y1 = (s32)(D_00488800 * 128.0f);
     s32 w1 = (s32)(D_00488804 * 128.0f);
-    FUN_00317fb8(D_006EDCA0, tex, 1, 0);
-    FUN_00317c90(D_00520F90, 0x43, 0xFF00000068ULL);
+    FUN_00317fb8(GsState, tex, 1, 0);
+    FUN_00317c90(GsBuffer, 0x43, 0xFF00000068ULL);
 
     s32 w = 1 << (*(u32*)(tex + 0xC) & 0x1F);
     s32 h = 1 << ((*(u32*)(tex + 0xC) >> 6) & 0x1F);
@@ -485,7 +485,7 @@ void FUN_0035c9e0(void) {
     D_00729510[(idx + 1) * 2 + 1] = 0x48;
     GsRegQueueCount += 2;
     D_00729510[(idx + 1) * 2] = 0x50002ULL;
-    FUN_00318128(D_006EDCA0);
+    FUN_00318128(GsState);
 }
 #else
 }
@@ -715,7 +715,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
 void FUN_0035d610(CEntity* ent, s32 bAddToList) {
-    s32 space = FUN_00476770(D_00520F90);
+    s32 space = FUN_00476770(GsBuffer);
     if ((u32)(0xE6670 - space) < 0x12C00) {
         return;
     }
@@ -1249,7 +1249,7 @@ void FUN_0035e620(void) {
     p6.y = p2.y;
     p6.z = p2.z;
 
-    FUN_00175338(pts, pts, 9, frame + 0x10);
+    TransformPoints4f(pts, pts, 9, frame + 0x10);
     D_004CD5AC = 0;
 
     s16 mode = *(s16*)(TheCamera_Cams + (u32)TheCamera_ActiveCam * 0x270);

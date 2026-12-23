@@ -61,7 +61,7 @@ extern CCutsceneMgr* gGameState __asm__("D_0048F820");
 extern intro_text_line CTheScripts_IntroTextLines[20] __asm__("D_0050D010");
 extern intro_script_rectangle D_0050DD30[16];
 extern void* D_0050DEB0[16];
-extern u8 D_006EDCA0[];
+extern u8 GsState[] __asm__("D_006EDCA0");
 extern CCamera TheCamera __asm__("D_006F44D0");
 extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 
@@ -93,7 +93,7 @@ CRect* CRect_Init(CRect*, f32, f32, f32, f32) __asm__("FUN_002bf1d8");
 void FUN_002dfe10(void);
 void PlayFrontEndSound(void*, s32, s32) __asm__("FUN_002fa808");
 s32 FloatToInt(f32) __asm__("FUN_0030c984");
-void FUN_00317e20(void*, s32, s32);
+void GsState_SetFlags(void*, s32, s32) __asm__("FUN_00317e20");
 RwTexture* FUN_00346b00(RwTexDictionary*, u32);
 u32 RwTextureRead(const char*, const char*) __asm__("FUN_00346c80");
 s32 FUN_00377418(void*);
@@ -533,7 +533,7 @@ f32 CHud::DrawFadeState(DRAW_FADE_STATE fadingElement, s32 forceFadingIn) {
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CHud::Draw() {
     if (D_0048A63C == 0) {
-        FUN_00317e20(D_006EDCA0, 1, 1);
+        GsState_SetFlags(GsState, 1, 1);
         FUN_0031f2f0((u8*)this);
         RwRenderStateSet(7, 1);
         RwRenderStateSet(2, 1);
@@ -626,7 +626,7 @@ void CHud::Draw() {
         }
     }
     FUN_002dfe10();
-    FUN_00317e20(D_006EDCA0, 0, 0);
+    GsState_SetFlags(GsState, 0, 0);
 }
 extern "C" {
 f32 FUN_0031c328(CHud* hud, s32 idx, s32 val) {

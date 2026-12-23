@@ -47,7 +47,7 @@ extern "C" {
     extern void* D_00742AB0[4];
     extern u8 D_00520860[];
     extern Timer2MatBlock D_00520A40;
-    extern GsBuffer00520F90 D_00520F90;
+    extern GsBuffer00520F90 GsBuffer __asm__("D_00520F90");
     extern Timer2GsRegPair D_00729510[];
     extern f32 D_00742AD0[4];
     extern f32 D_00742AC0[4];
@@ -388,15 +388,15 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f4fa0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void Timer2_EmitCameraPacket(Timer2Pair32* textureBase0, Timer2Pair32* clutBase0,
                              Timer2Pair32* textureBase1, Timer2Pair32* clutBase1) {
-    u64* p = reinterpret_cast<u64*>(D_00520F90.unk18);
+    u64* p = reinterpret_cast<u64*>(GsBuffer.unk18);
     *p++ = 0x10000000ULL;
-    D_00520F90.unk18 = reinterpret_cast<u32>(p);
+    GsBuffer.unk18 = reinterpret_cast<u32>(p);
     p[0] = 0x1300000001000101ULL;
-    D_00520F90.unk18 = reinterpret_cast<u32>(p + 1);
+    GsBuffer.unk18 = reinterpret_cast<u32>(p + 1);
     p[1] = (static_cast<u64>(D_004882DC + 0x10) << 32) | 0x50000000ULL;
-    D_00520F90.unk18 = reinterpret_cast<u32>(p + 2);
+    GsBuffer.unk18 = reinterpret_cast<u32>(p + 2);
     p[2] = 0x1000000000000000ULL;
-    D_00520F90.unk18 = reinterpret_cast<u32>(p + 3);
+    GsBuffer.unk18 = reinterpret_cast<u32>(p + 3);
     D_004882A0 = 0x3E1F;
     Timer2_ResetCounters();
     Timer2_SetRenderFlagDirty();
@@ -425,12 +425,12 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f53d8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (64-bit constant synthesis diff only)
 void Timer2_EmitFlusha(void) {
-    u64* p = reinterpret_cast<u64*>(D_00520F90.unk18);
+    u64* p = reinterpret_cast<u64*>(GsBuffer.unk18);
     *p = 0x10000000ULL;
     p++;
-    D_00520F90.unk18 = reinterpret_cast<u32>(p);
+    GsBuffer.unk18 = reinterpret_cast<u32>(p);
     *p = 0x1300000001000101ULL;
-    D_00520F90.unk18 = reinterpret_cast<u32>(p + 1);
+    GsBuffer.unk18 = reinterpret_cast<u32>(p + 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5520);
@@ -918,16 +918,16 @@ void Timer2_BindTexture(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 
     u64* pkt1 = NULL;
     if (D_00488318 == 0) {
         const u32 size = mipCount << 7;
-        u64* cur = D_00520F90.GetPacketCursor();
-        if (GsBuffer_GetFreeSpace(&D_00520F90) >= size) {
-            D_00520F90.AdvancePacketCursor(size);
+        u64* cur = GsBuffer.GetPacketCursor();
+        if (GsBuffer_GetFreeSpace(&GsBuffer) >= size) {
+            GsBuffer.AdvancePacketCursor(size);
             pkt0 = cur;
         }
     } else {
         const u32 size = mipCount << 5;
-        u64* cur = D_00520F90.GetPacketCursor();
-        if (GsBuffer_GetFreeSpace(&D_00520F90) >= size) {
-            D_00520F90.AdvancePacketCursor(size);
+        u64* cur = GsBuffer.GetPacketCursor();
+        if (GsBuffer_GetFreeSpace(&GsBuffer) >= size) {
+            GsBuffer.AdvancePacketCursor(size);
             pkt1 = cur;
         }
     }
@@ -978,13 +978,13 @@ void Timer2_BindTexture(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 
         pkt0 += 0x10;
     }
 
-    u64* p = D_00520F90.GetPacketCursor();
+    u64* p = GsBuffer.GetPacketCursor();
     *p++ = 0x10000005ULL;
     *p++ = 0x5100000500000000ULL;
-    D_00520F90.SetPacketCursor(p);
+    GsBuffer.SetPacketCursor(p);
     u64* pkt2 = NULL;
-    if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x50) {
-        D_00520F90.AdvancePacketCursor(0x50);
+    if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x50) {
+        GsBuffer.AdvancePacketCursor(0x50);
         pkt2 = p;
     }
 
@@ -1061,15 +1061,15 @@ void Timer2_UploadClut(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
     u64* pkt0 = NULL;
     u64* pkt1 = NULL;
     if (D_00488318 == 0) {
-        u64* cur = D_00520F90.GetPacketCursor();
-        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x80) {
-            D_00520F90.AdvancePacketCursor(0x80);
+        u64* cur = GsBuffer.GetPacketCursor();
+        if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x80) {
+            GsBuffer.AdvancePacketCursor(0x80);
             pkt0 = cur;
         }
     } else {
-        u64* cur = D_00520F90.GetPacketCursor();
-        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x20) {
-            D_00520F90.AdvancePacketCursor(0x20);
+        u64* cur = GsBuffer.GetPacketCursor();
+        if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x20) {
+            GsBuffer.AdvancePacketCursor(0x20);
             pkt1 = cur;
         }
     }
@@ -1096,14 +1096,14 @@ void Timer2_UploadClut(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
     }
 
     if (flush != 0) {
-        u64* p = D_00520F90.GetPacketCursor();
+        u64* p = GsBuffer.GetPacketCursor();
         *p++ = 0x10000002ULL;
         *p++ = 0x5100000200000000ULL;
-        D_00520F90.SetPacketCursor(p);
+        GsBuffer.SetPacketCursor(p);
 
         u64* pkt2 = NULL;
-        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x20) {
-            D_00520F90.AdvancePacketCursor(0x20);
+        if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x20) {
+            GsBuffer.AdvancePacketCursor(0x20);
             pkt2 = p;
         }
         pkt2[0] = 0x1000000000008001ULL;
@@ -1232,17 +1232,17 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7008);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void Timer2_SetTextureMatrix(const Timer2TexMatrix* matrix) {
-    u64* p = reinterpret_cast<u64*>(D_00520F90.unk18);
+    u64* p = reinterpret_cast<u64*>(GsBuffer.unk18);
     *p++ = 0x10000003ULL;
-    D_00520F90.unk18 = reinterpret_cast<u32>(p);
+    GsBuffer.unk18 = reinterpret_cast<u32>(p);
 
     const u32 vuAddr = (reinterpret_cast<u32>(D_00494A70) - reinterpret_cast<u32>(D_004947B0)) >> 4;
     *p++ = (static_cast<u64>(0x6C030000U | vuAddr) << 32) | 0x10000000ULL;
-    D_00520F90.unk18 = reinterpret_cast<u32>(p);
+    GsBuffer.unk18 = reinterpret_cast<u32>(p);
 
     Timer2TexMatrix* dst = NULL;
-    if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x30) {
-        D_00520F90.AdvancePacketCursor(0x30);
+    if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x30) {
+        GsBuffer.AdvancePacketCursor(0x30);
         dst = reinterpret_cast<Timer2TexMatrix*>(p);
     }
 
@@ -1538,11 +1538,11 @@ static inline void FlushGsRegQueue(void) {
     if (GsRegQueueCount != 0) {
         s32 count = GsRegQueueCount;
         s32 qwords = count + 2;
-        u64* cur = (u64*)D_00520F90.unk18;
-        u32 avail = GsBuffer_GetFreeSpace(&D_00520F90);
+        u64* cur = (u64*)GsBuffer.unk18;
+        u32 avail = GsBuffer_GetFreeSpace(&GsBuffer);
         u64* pkt = NULL;
         if (avail >= (u32)(qwords * 16)) {
-            D_00520F90.unk18 += qwords * 16;
+            GsBuffer.unk18 += qwords * 16;
             pkt = cur;
         }
         ((u32*)pkt)[2] = 0x10000000;
@@ -1615,11 +1615,11 @@ static inline void FlushGsRegs(void) {
 }
 
 static inline void EmitDmaCall(u32 addr) {
-    u64* p = (u64*)D_00520F90.unk18;
+    u64* p = (u64*)GsBuffer.unk18;
     *p++ = ((u64)addr << 32) | 0x50000000ULL;
-    D_00520F90.unk18 = (u32)p;
+    GsBuffer.unk18 = (u32)p;
     *p++ = 0;
-    D_00520F90.unk18 = (u32)p;
+    GsBuffer.unk18 = (u32)p;
 }
 
 // Logic-verified against SLUS_215.90
@@ -1635,12 +1635,12 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7d58);
 // Logic-verified against SLUS_215.90
 void Timer2_SubmitWorldGeometry(void* packet, u32 qwc) {
     FlushGsRegs();
-    u64* p = D_00520F90.GetPacketCursor();
+    u64* p = GsBuffer.GetPacketCursor();
     *p++ = (static_cast<u64>(reinterpret_cast<u32>(packet)) << 32) |
            0x30000000ULL | static_cast<u64>(qwc & 0x0FFFFFFF);
-    D_00520F90.SetPacketCursor(p);
+    GsBuffer.SetPacketCursor(p);
     *p++ = 0;
-    D_00520F90.SetPacketCursor(p);
+    GsBuffer.SetPacketCursor(p);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7eb0);
@@ -1736,10 +1736,10 @@ void Timer2_SubmitIm3d(Timer2Im3dStreams* streams, u32 count, u32 mask) {
     }
 
     u32 totalQwords = qwPerBatch * numBatches + 3;
-    u64* cur = D_00520F90.GetPacketCursor();
+    u64* cur = GsBuffer.GetPacketCursor();
     u64* pkt = NULL;
-    if (GsBuffer_GetFreeSpace(&D_00520F90) >= totalQwords * 16) {
-        D_00520F90.AdvancePacketCursor(totalQwords * 16);
+    if (GsBuffer_GetFreeSpace(&GsBuffer) >= totalQwords * 16) {
+        GsBuffer.AdvancePacketCursor(totalQwords * 16);
         pkt = cur;
     }
 
@@ -1807,11 +1807,11 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f8250);
 
 #ifdef NON_MATCHING
 static inline void EmitDmaCallFlushe(u32 addr) {
-    u64* p = (u64*)D_00520F90.unk18;
+    u64* p = (u64*)GsBuffer.unk18;
     *p++ = ((u64)addr << 32) | 0x50000000ULL;
-    D_00520F90.unk18 = (u32)p;
+    GsBuffer.unk18 = (u32)p;
     *p++ = 0x1000000000000000ULL;
-    D_00520F90.unk18 = (u32)p;
+    GsBuffer.unk18 = (u32)p;
 }
 
 static inline u32 VuCodeOffset(const u8* sym) {
@@ -1855,15 +1855,15 @@ void Timer2_FlushRenderState(void) {
         Timer2SlotLayout slotLayout;
         FUN_001cfae0(&slotLayout, context->slotInfo, D_004882AC, D_004882B0);
 
-        u64* p = D_00520F90.GetPacketCursor();
+        u64* p = GsBuffer.GetPacketCursor();
         *p++ = 0x10000003ULL;
-        D_00520F90.SetPacketCursor(p);
+        GsBuffer.SetPacketCursor(p);
         *p++ = 0x1000000000000000ULL;
-        D_00520F90.SetPacketCursor(p);
+        GsBuffer.SetPacketCursor(p);
 
         SlotHeader* dst = NULL;
-        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x30) {
-            D_00520F90.AdvancePacketCursor(0x30);
+        if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x30) {
+            GsBuffer.AdvancePacketCursor(0x30);
             dst = reinterpret_cast<SlotHeader*>(p);
         }
         dst->q[0] = static_cast<u64>(slotLayout.tag0) |
@@ -1907,42 +1907,42 @@ void Timer2_FlushRenderState(void) {
         if ((D_004882A0 & 0x200) == 0) {
             instanceCode = 0x14000000U | VuCodeOffset(D_002AC380);
         }
-        u64* p = D_00520F90.GetPacketCursor();
+        u64* p = GsBuffer.GetPacketCursor();
         *p++ = 0x10000000ULL;
-        D_00520F90.SetPacketCursor(p);
+        GsBuffer.SetPacketCursor(p);
         *p++ = (static_cast<u64>(instanceCode) << 32) | static_cast<u64>(viewCode);
-        D_00520F90.SetPacketCursor(p);
+        GsBuffer.SetPacketCursor(p);
     }
 
     if ((D_004882A0 & 0x2000) != 0) {
         u32* const* entry = reinterpret_cast<u32* const*>(D_00742AB0[D_004CD57C]);
-        u64* p = D_00520F90.GetPacketCursor();
+        u64* p = GsBuffer.GetPacketCursor();
         p[0] = (static_cast<u64>(*entry[0]) << 32) | 0x50000000ULL;
         p[1] = 0x10000000ULL;
         p[2] = (static_cast<u64>(*entry[1]) << 32) | 0x50000000ULL;
         p[3] = 0;
         p[4] = (static_cast<u64>(*entry[2]) << 32) | 0x50000000ULL;
         p[5] = 0;
-        D_00520F90.SetPacketCursor(p + 6);
+        GsBuffer.SetPacketCursor(p + 6);
     }
 
     if ((D_004882A0 & 0x8) != 0) {
-        u64* p = D_00520F90.GetPacketCursor();
+        u64* p = GsBuffer.GetPacketCursor();
         *p++ = 0x10000005ULL;
-        D_00520F90.SetPacketCursor(p);
+        GsBuffer.SetPacketCursor(p);
         *p++ = (static_cast<u64>(0x6C050000U | VuDataOffset(D_00494AC0)) << 32) | 0x10000000ULL;
-        D_00520F90.SetPacketCursor(p);
+        GsBuffer.SetPacketCursor(p);
 
         Timer2CtrlBlock* dst = NULL;
-        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x50) {
-            D_00520F90.AdvancePacketCursor(0x50);
+        if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x50) {
+            GsBuffer.AdvancePacketCursor(0x50);
             dst = reinterpret_cast<Timer2CtrlBlock*>(p);
         }
         *dst = D_00742AE0;
     }
 
     if ((D_004882A0 & 0x1000) != 0) {
-        u64* p = D_00520F90.GetPacketCursor();
+        u64* p = GsBuffer.GetPacketCursor();
         p[0] = 0x10000000ULL;
         p[1] = 0x10000000ULL;
         p[2] = 0x10000005ULL;
@@ -1953,11 +1953,11 @@ void Timer2_FlushRenderState(void) {
         p[14] = 0x10000001ULL;
         p[15] = (static_cast<u64>(0x6C010000U | VuDataOffset(D_00494BC0)) << 32) | 0x10000000ULL;
         *reinterpret_cast<Timer2Vec4*>(p + 16) = D_00520AC0;
-        D_00520F90.SetPacketCursor(p + 18);
+        GsBuffer.SetPacketCursor(p + 18);
     }
 
     if ((D_004882A0 & 0x800) != 0) {
-        u64* p = D_00520F90.GetPacketCursor();
+        u64* p = GsBuffer.GetPacketCursor();
         p[0] = 0x10000000ULL;
         p[1] = 0x10000000ULL;
         p[2] = 0x10000005ULL;
@@ -1967,11 +1967,11 @@ void Timer2_FlushRenderState(void) {
         p[13] = 0;
         p[14] = 0x10000006ULL;
         p[15] = static_cast<u64>(0x6C060000U | VuDataOffset(D_00494B60)) << 32;
-        D_00520F90.SetPacketCursor(p + 16);
+        GsBuffer.SetPacketCursor(p + 16);
 
         Timer2Vec4* dst = NULL;
-        if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x60) {
-            D_00520F90.AdvancePacketCursor(0x60);
+        if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x60) {
+            GsBuffer.AdvancePacketCursor(0x60);
             dst = reinterpret_cast<Timer2Vec4*>(p + 16);
         }
         for (u32 i = 0; i < 6; i++) {
@@ -1980,7 +1980,7 @@ void Timer2_FlushRenderState(void) {
     }
 
     if ((D_004882A0 & 0x400) != 0) {
-        u64* p = D_00520F90.GetPacketCursor();
+        u64* p = GsBuffer.GetPacketCursor();
         p[0] = 0x10000001ULL;
         p[1] = (static_cast<u64>(0x6C010000U | VuDataOffset(D_004949B0)) << 32) | 0x10000000ULL;
         *reinterpret_cast<Timer2Vec4*>(p + 2) = D_00520990;
@@ -1991,24 +1991,24 @@ void Timer2_FlushRenderState(void) {
         *reinterpret_cast<CMatrix*>(p + 8) = *reinterpret_cast<const CMatrix*>(D_005208A0);
         p[16] = static_cast<u64>(0x14000000U | VuCodeOffset(D_002AC548));
         p[17] = 0;
-        D_00520F90.SetPacketCursor(p + 18);
+        GsBuffer.SetPacketCursor(p + 18);
     }
 
     if ((D_004882A0 & 0x200) != 0 && D_004882B0 == 0) {
-        u64* p = D_00520F90.GetPacketCursor();
+        u64* p = GsBuffer.GetPacketCursor();
         if (D_004882B8 == 0) {
             p[0] = 0x10000005ULL;
             p[1] = 0x6C04800001000101ULL;
             *reinterpret_cast<CMatrix*>(p + 2) = *reinterpret_cast<const CMatrix*>(D_00520860);
             p[10] = static_cast<u64>(0x14000000U | VuCodeOffset(D_002AC310));
             p[11] = 0;
-            D_00520F90.SetPacketCursor(p + 12);
+            GsBuffer.SetPacketCursor(p + 12);
         } else {
             p[0] = (static_cast<u64>(static_cast<u32>(D_004882B8)) << 32) | 0x30000004ULL;
             p[1] = 0x6C04800000000000ULL;
             p[2] = 0x10000000ULL;
             p[3] = static_cast<u64>(0x14000000U | VuCodeOffset(D_002AC310));
-            D_00520F90.SetPacketCursor(p + 4);
+            GsBuffer.SetPacketCursor(p + 4);
         }
     }
 
@@ -2174,10 +2174,10 @@ void Timer2_EmitIm3dLine(s32 context, s32 primType, Timer2ClipVertex* vertex0, T
     vertices[0] = vertex0;
     vertices[1] = vertex1;
 
-    u64* cursor = D_00520F90.GetPacketCursor();
+    u64* cursor = GsBuffer.GetPacketCursor();
     u64* packet = NULL;
-    if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x90) {
-        D_00520F90.AdvancePacketCursor(0x90);
+    if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x90) {
+        GsBuffer.AdvancePacketCursor(0x90);
         packet = cursor;
     }
 
@@ -2240,20 +2240,20 @@ INCLUDE_ASM("asm/nonmatchings/timer2", func_002F9CE0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void Timer2_QueueEndMarker(void) {
-    u64* packet = reinterpret_cast<u64*>(D_00520F90.unk18);
+    u64* packet = reinterpret_cast<u64*>(GsBuffer.unk18);
     packet[0] = 0x10000000ULL;
-    D_00520F90.unk18 = reinterpret_cast<u32>(packet + 1);
+    GsBuffer.unk18 = reinterpret_cast<u32>(packet + 1);
     packet[1] = 0x1300000000000000ULL;
-    D_00520F90.unk18 = reinterpret_cast<u32>(packet + 2);
+    GsBuffer.unk18 = reinterpret_cast<u32>(packet + 2);
 }
 #else
 extern "C" void FUN_002f9ce8(void) {
-    u64 *p = (u64*)D_00520F90.unk18;
+    u64 *p = (u64*)GsBuffer.unk18;
     *p = 0x10000000ULL;
     p++;
-    D_00520F90.unk18 = (u32)p;
+    GsBuffer.unk18 = (u32)p;
     *p = 0x1300000000000000ULL;
-    D_00520F90.unk18 = (u32)(p + 1);
+    GsBuffer.unk18 = (u32)(p + 1);
 }
 #endif
 __asm__("nop\n");
@@ -2344,15 +2344,15 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9f58);
 void Timer2_UploadRangeTransform(f32 x, f32 y, f32 z) {
     Timer2_FlushRenderState();
 
-    u64* cursor = D_00520F90.GetPacketCursor();
+    u64* cursor = GsBuffer.GetPacketCursor();
     *cursor++ = 0x10000003ULL;
-    D_00520F90.SetPacketCursor(cursor);
+    GsBuffer.SetPacketCursor(cursor);
     *cursor++ = 0x6C02800000000000ULL;
-    D_00520F90.SetPacketCursor(cursor);
+    GsBuffer.SetPacketCursor(cursor);
 
     Timer2RangeTransform* transform = NULL;
-    if (GsBuffer_GetFreeSpace(&D_00520F90) >= 0x30) {
-        D_00520F90.AdvancePacketCursor(0x30);
+    if (GsBuffer_GetFreeSpace(&GsBuffer) >= 0x30) {
+        GsBuffer.AdvancePacketCursor(0x30);
         transform = reinterpret_cast<Timer2RangeTransform*>(cursor);
     }
 

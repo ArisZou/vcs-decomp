@@ -17,7 +17,7 @@
 extern "C" {
     extern u64 D_00514510[];
     extern s32 D_00514750[];
-    extern s32 D_00481910;
+    extern s32 gSfxSampleCount __asm__("D_00481910");
     extern s32 D_00514500;
     extern s32 D_00514504;
     extern s32 D_00514508;
@@ -268,7 +268,7 @@ void cAudioManager::ResetPoliceRadio() {
             }
         }
         InitialisePoliceRadio();
-        D_00514504 = D_00481910 + 0x1752;
+        D_00514504 = gSfxSampleCount + 0x1752;
         D_00487A42 = 0;
         D_00487A43 = 0;
         D_00514508 = D_00514504;
@@ -405,7 +405,7 @@ s32 cAudioManager::SetupCrimeReport() {
 
             queue.Add(sampleIndex);
             queue.Add(0x41);
-            queue.Add(D_00481910 + 0x1752);
+            queue.Add(gSfxSampleCount + 0x1752);
         }
     }
 
@@ -512,7 +512,7 @@ void cAudioManager::PlaySuspectLastSeen(f32 x, f32 y, f32 z) {
 
     queue->Add(sample);
     queue->Add(0x41);
-    queue->Add(D_00481910 + 0x1752);
+    queue->Add(gSfxSampleCount + 0x1752);
     D_00487A40 = 1;
 }
 
@@ -558,7 +558,7 @@ __asm__(".balign 8\n");
 void ResetPoliceRadioTimers(s32 bReset, s32 mask) __asm__("FUN_0027ffb8");
 void ResetPoliceRadioTimers(s32 bReset, s32 mask) {
     if (mask == 0xffff && bReset != 0) {
-        s32 nextTime = D_00481910 + 0x1752;
+        s32 nextTime = gSfxSampleCount + 0x1752;
         D_00514500 = nextTime;
         D_00514504 = nextTime;
         D_00514508 = nextTime;
@@ -567,7 +567,7 @@ void ResetPoliceRadioTimers(s32 bReset, s32 mask) {
 #else
 void FUN_0027ffb8(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
-        s32 v = D_00481910 + 0x1752;
+        s32 v = gSfxSampleCount + 0x1752;
         D_00514500 = v;
         D_00514504 = v;
         D_00514508 = v;

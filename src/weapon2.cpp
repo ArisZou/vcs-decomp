@@ -129,7 +129,7 @@ extern "C" {
     extern s32 D_006EE018;
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern u32 D_006F452C;
-    extern u8 D_006F4CC0[];
+    extern u8 TheCamera_m_PlayerWeaponMode_Mode[] __asm__("D_006F4CC0");
     extern u8 D_0072A590[];
     extern u8 CTheScripts_UsedObjectArray[] __asm__("D_0072A990");
     extern s32 D_00740C08;
@@ -1894,7 +1894,7 @@ s32 ScriptSetPedStateCCA(u8* script) {
     *stateCCA = (u8)ScriptParams[1];
     pedObj->m_ped->m_stateFlags64 &= ~0x10000000000ULL;
     if (*stateCCA == 0) {
-        FUN_001ad600(D_006F4CC0 + 0x3E8);
+        FUN_001ad600(TheCamera_m_PlayerWeaponMode_Mode + 0x3E8);
     }
     return 0;
 }
@@ -2475,7 +2475,7 @@ s32 ScriptCmd_IsCharHoldingHeavyWeapon(u8* script) {
     FUN_00237fb0(pedHandle);
     PedWeaponStub* ped = (PedWeaponStub*)pedHandle;
     bool result = false;
-    if (*D_006F4CC0 == 7) {
+    if (*TheCamera_m_PlayerWeaponMode_Mode == 7) {
         s32 weaponType = ped->m_aWeapons[ped->m_nCurrentWeapon].m_eWeaponType;
         if (weaponType == 0x1E || weaponType == 0x1F) {
             result = true;

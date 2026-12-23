@@ -226,7 +226,7 @@ extern "C" {
     void FUN_0037c488(void* cam, s32 mode, s32 a, s32 b);
     extern u8 D_00486F7C;
     extern s32 D_00488EB4;
-    extern s16 D_006F4CC0;
+    extern s16 TheCamera_m_PlayerWeaponMode_Mode __asm__("D_006F4CC0");
     extern f32 D_00486F80;
     extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
     extern u8 func_00474108[];
@@ -2606,7 +2606,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
     }
 
     if (FUN_00286148(pad) == 0 || m_bIsInWater || m_nMoveState == 5 ||
-        (GetWeapon()->m_eWeaponType == 0x27 && D_006F4CC0 == 0x2F)) {
+        (GetWeapon()->m_eWeaponType == 0x27 && TheCamera_m_PlayerWeaponMode_Mode == 0x2F)) {
         m_pedIK.m_nFlags &= ~2U;
         if (m_nPedState == 0x10) {
             m_bAttackButtonHeld = true;

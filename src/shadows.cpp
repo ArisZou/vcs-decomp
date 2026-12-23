@@ -26,7 +26,7 @@ extern "C" {
     extern CVectorPad D_006FE980;
     extern f32 D_006F5610[16];
     extern u8 D_006F5650[];
-    extern u8 D_006EDCA0[];
+    extern u8 GsState[] __asm__("D_006EDCA0");
     extern u8 D_006FB650[];
     extern s32 D_006FB680;
 
@@ -95,7 +95,7 @@ extern "C" {
 
     void FUN_00317d48(f32 a, f32 b, void* p);
     void FUN_00317ce8(void* p);
-    void FUN_00317e20(void* p, s32 a, s32 b);
+    void GsState_SetFlags(void* p, s32 a, s32 b) __asm__("FUN_00317e20");
     void RwIm3DTransform(void* verts, s32 count, void* mat, s32 flags) __asm__("FUN_002fbfa8");
     void FUN_002fc838(s32 mode);
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
@@ -292,14 +292,14 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
             D_006F5610[13] -= D_006FE980.y;
             D_006F5610[14] -= D_006FE980.z;
             if (b == 0.0f) {
-                FUN_00317d48(a, a, D_006EDCA0);
+                FUN_00317d48(a, a, GsState);
                 RwIm3DTransform(D_006F5650, numVerts, D_006F5610, 0);
                 FUN_002fc838(4);
                 RwIm3DEnd();
-                FUN_00317ce8(D_006EDCA0);
+                FUN_00317ce8(GsState);
             } else {
                 RwIm3DTransform(D_006F5650, numVerts, D_006F5610, 0);
-                FUN_00317e20(D_006EDCA0, 1, 1);
+                GsState_SetFlags(GsState, 1, 1);
                 if (D_006FB680 == 0) {
                     CMatrix_ResetOrientation(D_006FB650);
                     D_006FB680 = 1;
@@ -321,9 +321,9 @@ void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVer
                     FUN_002fc838(4);
                     RwIm3DEnd();
                 }
-                FUN_00317ce8(D_006EDCA0);
-                FUN_00317e20(D_006EDCA0, 0, 0);
-                FUN_00317d48(1.0f, 1.0f, D_006EDCA0);
+                FUN_00317ce8(GsState);
+                GsState_SetFlags(GsState, 0, 0);
+                FUN_00317d48(1.0f, 1.0f, GsState);
             }
         }
     }

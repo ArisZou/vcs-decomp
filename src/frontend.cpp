@@ -214,7 +214,7 @@ s32 MenuPrefs_GetWidescreen(void* obj) __asm__("FUN_002af658");
 s32 FUN_00276bf0(void* obj, s32 idx);
 s32 FUN_003adee0(u8 arg);
 void FUN_003ac960(void);
-void FUN_00175408(s32 x, s32 y, s32 w, s32 h);
+void Timer2_SetScissorRect(s32 x, s32 y, s32 w, s32 h) __asm__("FUN_00175408");
 void FUN_003dfdd8(void);
 void* CSprite2d_ctor(void* mem) __asm__("FUN_003dfb58");
 void* FUN_00262c70(void* obj);
@@ -2216,7 +2216,7 @@ void Font_DrawBackgroundRect(s32 unused, FontRect* rect) {
     s32 y = static_cast<s32>(r.top);
     s32 w = static_cast<s32>(-FloorF(r.left - r.right));
     s32 h = static_cast<s32>(-FloorF(r.top - r.bottom));
-    FUN_00175408(x, y, w, h);
+    Timer2_SetScissorRect(x, y, w, h);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8dc8);
@@ -2225,11 +2225,11 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8dc8);
 #ifdef NON_MATCHING
 void Font_ResetScissorRect(void) __asm__("FUN_003b8e78");
 void Font_ResetScissorRect(void) {
-    FUN_00175408(0, 0, 0x280, 0x1C0);
+    Timer2_SetScissorRect(0, 0, 0x280, 0x1C0);
 }
 #else
 void FUN_003b8e78(void) {
-    FUN_00175408(0, 0, 0x280, 0x1C0);
+    Timer2_SetScissorRect(0, 0, 0x280, 0x1C0);
 }
 #endif
 

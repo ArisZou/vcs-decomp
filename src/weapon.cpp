@@ -75,7 +75,7 @@ extern "C" {
     extern f32 D_00488030;
     extern f32 D_00488034;
     extern u32 D_0048802C;
-    extern u32 D_004CD180;
+    extern u32 CWorld_bIncludeDeadPeds __asm__("D_004CD180");
     extern void* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern u8 D_004CD2D2;
     extern u8 D_004CD2D3;
@@ -85,7 +85,7 @@ extern "C" {
     extern u32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
     extern u32* ms_pVehiclePool __asm__("D_00487A98");
     extern u8 AudioManager[] __asm__("D_00514A90");
-    extern u8 D_006F4CC0;
+    extern u8 TheCamera_m_PlayerWeaponMode_Mode __asm__("D_006F4CC0");
     extern u8* gWeaponModels __asm__("D_00486560");
     extern CColModel D_004E67F0;
     extern u32 m_FrameCounter __asm__("D_004CD124");
@@ -94,7 +94,7 @@ extern "C" {
     extern u8 func_00474108[];
     extern u8 func_00470C20[];
     extern u8 D_0051E250;
-    extern CColPoint D_004E52B0;
+    extern CColPoint gTempColPoint __asm__("D_004E52B0");
     extern f32 D_00488028;
     extern f32 D_00488024;
     extern f32 D_00488020;
@@ -196,7 +196,7 @@ extern "C" {
     void FUN_003c11e8(void* ent, s32 wt, void* pos, void* vel, s32 b);
     void FUN_00376988(f32 a, void* cam);
     void CWorld_FindObjectsInRange(f32 r, void* pos, s32 a, s16* outCount, s32 maxCount, void** outEnts, s32 b, s32 c, s32 d) __asm__("FUN_00194858");
-    s32 FUN_002fce00(f32 angle, void* ent1, void* ent2);
+    s32 CPed_IsFacingEntity(f32 angle, void* ent1, void* ent2) __asm__("FUN_002fce00");
     f32 FUN_00129ef0(void* p1, void* p2, void* pt);
     s32 FUN_001cfce0(void* ent);
     void CPed_TransformToNode(void* ped, void* outPos, s32 bone) __asm__("FUN_001d8e20");
@@ -257,7 +257,7 @@ extern "C" {
     void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     s32 RpHAnimIDGetIndex(void* anim, s32 bone) __asm__("FUN_0024e880");
     u8* RpHAnimHierarchyGetMatrixArray(void* anim) __asm__("FUN_0024e878");
-    void FUN_00175338(void* out, void* in, s32 count, void* mat);
+    void TransformPoints4f(void* out, void* in, s32 count, void* mat) __asm__("FUN_00175338");
     void CColSphere_Set(f32 r, void* sphere, void* pos, s32 a, s32 b) __asm__("FUN_0031a1e0");
     s32 FUN_0012a038(const CColLine* line, const CColSphere* sphere, CColPoint* point, f32* dist);
     s32 CCollision_TestLineOfSightSurface(const CColLine* line, const CMatrix* mat, CColModel* model, u8 surfaceFilter) __asm__("FUN_002bab80");
@@ -627,7 +627,7 @@ s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
     case 0x22:
     case 0x23:
     case 0x25:
-        if ((D_006F4CC0 == 0x22 || D_006F4CC0 == 0x2D) && shooter == FindPlayerPed()) {
+        if ((TheCamera_m_PlayerWeaponMode_Mode == 0x22 || TheCamera_m_PlayerWeaponMode_Mode == 0x2D) && shooter == FindPlayerPed()) {
             fired = CWeapon_FireM16_1stPerson(weap, shooter);
             addFireRateAsDelay = 1;
             break;
@@ -1165,11 +1165,11 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             for (s32 i = 0; i < 4; i++) {
                 CVectorPad sp;
                 sp.x = 0.0f; sp.y = 0.0f; sp.z = 0.3f;
-                CParticle_AddParticle(0, 1, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
-                sp.x = D_004E52B0.m_vecNormal.x * 0.1f;
-                sp.y = D_004E52B0.m_vecNormal.y * 0.1f;
-                sp.z = D_004E52B0.m_vecNormal.z * 0.1f;
-                CParticle_AddParticle(0, 0, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 1, &gTempColPoint, &sp, 0, 0, 0, 0, 0);
+                sp.x = gTempColPoint.m_vecNormal.x * 0.1f;
+                sp.y = gTempColPoint.m_vecNormal.y * 0.1f;
+                sp.z = gTempColPoint.m_vecNormal.z * 0.1f;
+                CParticle_AddParticle(0, 0, &gTempColPoint, &sp, 0, 0, 0, 0, 0);
             }
         }
         u32 weaponDamage = (u32)info->m_nDamage;
@@ -1179,7 +1179,7 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
         typedef void (*VehicleDamageFn)(f32, CVehicle*, u8, s32, s32, s32, s32);
         void** vehicleVtable = reinterpret_cast<void**>(hitVeh->m_vtable);
         VehicleDamageFn damageFn = (VehicleDamageFn)vehicleVtable[0xD4 / 4];
-        damageFn(handling->m_fMass * (f32)(s32)dmg * mult, hitVeh, D_004E52B0.m_nPieceTypeB, 0, 0, 0, 0x2A);
+        damageFn(handling->m_fMass * (f32)(s32)dmg * mult, hitVeh, gTempColPoint.m_nPieceTypeB, 0, 0, 0, 0x2A);
         if (hitVeh->m_fHealth < prevH) {
             hitVeh->m_pLastDamageEntity = shooter;
             hitVeh->m_nLastWeaponDamaged = (s8)weap->m_eWeaponType;
@@ -1234,11 +1234,11 @@ s32 CWeapon_FireMelee(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
             for (s32 i = 0; i < 4; i++) {
                 CVectorPad sp;
                 sp.x = 0.0f; sp.y = 0.0f; sp.z = 0.3f;
-                CParticle_AddParticle(0, 1, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
-                sp.x = D_004E52B0.m_vecNormal.x * 0.1f;
-                sp.y = D_004E52B0.m_vecNormal.y * 0.1f;
-                sp.z = D_004E52B0.m_vecNormal.z * 0.1f;
-                CParticle_AddParticle(0, 0, &D_004E52B0, &sp, 0, 0, 0, 0, 0);
+                CParticle_AddParticle(0, 1, &gTempColPoint, &sp, 0, 0, 0, 0, 0);
+                sp.x = gTempColPoint.m_vecNormal.x * 0.1f;
+                sp.y = gTempColPoint.m_vecNormal.y * 0.1f;
+                sp.z = gTempColPoint.m_vecNormal.z * 0.1f;
+                CParticle_AddParticle(0, 0, &gTempColPoint, &sp, 0, 0, 0, 0, 0);
             }
             if (hitType == 0) {
                 weap->m_eWeaponState = 4;
@@ -1408,14 +1408,14 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
                 end.y += spread * (RandFloat01() * 0.4f - 0.2f);
                 end.z += spread * (RandFloat01() * 0.2f - 0.1f);
             }
-            if (shooter == FindPlayerPed()) D_004CD180 = 1;
+            if (shooter == FindPlayerPed()) CWorld_bIncludeDeadPeds = 1;
             D_004CD2D3 = 1;
             D_004CD2D2 = 1;
             s32 hit = FUN_002d0870(&start, &end, &colPoint, &hitEnt, weap->m_eWeaponType, (s32)shooter, 1, 1, 1, 1, 1, 0, 1, 1);
             if (hit != 0) FUN_002d0350(reinterpret_cast<void**>(&hitEnt), &colPoint, reinterpret_cast<CVector*>(&start), reinterpret_cast<CVector*>(&end));
             waterHit = CWeapon_CheckWaterHit(weap, reinterpret_cast<CVector*>(&start), reinterpret_cast<CVector*>(&end), &colPoint, hit != 0);
             D_004CD2D2 = 0;
-            D_004CD180 = 0;
+            CWorld_bIncludeDeadPeds = 0;
             D_004CD2D3 = 0;
         } else {
             end.x = info->m_fRange;
@@ -1424,7 +1424,7 @@ s32 CWeapon_FireInstantHit(CWeapon* weap, CEntity* shooter, CVectorPad* source, 
             void* anim = GetAnimHierarchyFromSkinClump(shooter->m_pRwObject);
             s32 idx = RpHAnimIDGetIndex(anim, shooterPed->m_pBoneNodeInfo->m_nBoneId);
             u8* mats = RpHAnimHierarchyGetMatrixArray(anim);
-            FUN_00175338(&end, &end, 1, mats + idx * 0x40);
+            TransformPoints4f(&end, &end, 1, mats + idx * 0x40);
             D_004CD2D3 = 1;
             FUN_002d0870(&start, &end, &colPoint, &hitEnt, weap->m_eWeaponType, (s32)shooter, 1, 1, 1, 1, 1, 0, 1, 1);
             D_004CD2D3 = 0;
@@ -2441,7 +2441,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
             f32 dz = (end.z - start.z) + off * camLeft.z;
             f32 range = weaponInfo->m_fRange;
             D_004CD2D3 = 1;
-            D_004CD180 = 1;
+            CWorld_bIncludeDeadPeds = 1;
             end.x = dx * range + start.x;
             end.y = dy * range + start.y;
             end.z = dz * range + start.z;
@@ -2472,7 +2472,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                 }
             }
             if (shooter == FindPlayerPed()) {
-                D_004CD180 = 1;
+                CWorld_bIncludeDeadPeds = 1;
             }
             D_004CD2D3 = 1;
             CVectorPad ws, we, wp;
@@ -2488,7 +2488,7 @@ void CWeapon_ProcessShotgunPellets(f32 angle, s32 weaponType, CEntity* shooter,
                          1, 1, 1, 1, 1, 0, 1, 1);
         }
         D_004CD2D3 = 0;
-        D_004CD180 = 0;
+        CWorld_bIncludeDeadPeds = 0;
         if (hitEnt == NULL) {
             f32 range = weaponInfo->m_fRange;
             f32 scale = (range >= 30.0f ? 30.0f : range) / range;
@@ -3216,7 +3216,7 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
     CVectorPad source = cam.Source;
     CVectorPad target = source + cam.Front * info->m_fRange;
     D_004CD2D3 = 1;
-    D_004CD180 = 1;
+    CWorld_bIncludeDeadPeds = 1;
     D_004CD2D2 = 1;
     CWorld_pIgnoreEntity = shooter;
     CColPoint colPoint;
@@ -3228,7 +3228,7 @@ s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
     }
     s32 waterHit = CWeapon_CheckWaterHit(weap, reinterpret_cast<CVector*>(&source),
                                          reinterpret_cast<CVector*>(&target), &colPoint, hit != 0);
-    D_004CD180 = 0;
+    CWorld_bIncludeDeadPeds = 0;
     D_004CD2D3 = 0;
     D_004CD2D2 = 0;
     CWorld_pIgnoreEntity = NULL;
@@ -3344,7 +3344,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
             void* anim = GetAnimHierarchyFromSkinClump(driver->m_pRwObject);
             s32 nodeIdx = RpHAnimIDGetIndex(anim, driver->m_pBoneNodeInfo->m_nBoneId);
             u8* matrices = RpHAnimHierarchyGetMatrixArray(anim);
-            FUN_00175338(&start, &start, 1, matrices + nodeIdx * 0x40);
+            TransformPoints4f(&start, &start, 1, matrices + nodeIdx * 0x40);
             start += ms_fTimeStep * vehicle->m_vecFrictionMoveSpeed;
             f32 range = info->m_fRange;
             if (left == 0) {
@@ -3406,7 +3406,7 @@ s32 CWeapon_FireInstantHitFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s3
         void* anim = GetAnimHierarchyFromSkinClump(driverPed->m_pRwObject);
         s32 nodeIdx = RpHAnimIDGetIndex(anim, driverPed->m_pBoneNodeInfo->m_nBoneId);
         u8* matrices = RpHAnimHierarchyGetMatrixArray(anim);
-        FUN_00175338(&start, &start, 1, matrices + nodeIdx * 0x40);
+        TransformPoints4f(&start, &start, 1, matrices + nodeIdx * 0x40);
         start += ms_fTimeStep * vehicle->m_vecFrictionMoveSpeed;
         f32 range = info->m_fRange;
         if (left == 0) {
@@ -3756,7 +3756,7 @@ void CWeapon_DoDoomAiming(CEntity* shooter, CVectorPad* source, CVectorPad* targ
                  reinterpret_cast<void**>(entities), 0, 1, 1);
     for (s32 i = 0; i < count; i++) {
         CEntity* victim = entities[i];
-        if (shooter != victim && FUN_002fce00(0.3926991f, shooter, victim) != 0) {
+        if (shooter != victim && CPed_IsFacingEntity(0.3926991f, shooter, victim) != 0) {
             u32 status = victim->m_nEntityStatus;
             if (status != STATUS_TRAIN_MOVING && status != STATUS_TRAIN_NOT_MOVING &&
                 status != STATUS_HELI && status != STATUS_PLANE && status != STATUS_WRECKED) {
@@ -4778,7 +4778,7 @@ void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
         void* anim = GetAnimHierarchyFromSkinClump(driver->m_pRwObject);
         s32 idx = RpHAnimIDGetIndex(anim, static_cast<CPed*>(vehicle->m_pDriver)->m_pFrames[2]->m_nBoneId);
         u8* mats = RpHAnimHierarchyGetMatrixArray(anim);
-        FUN_00175338(&headPos, &headPos, 1, mats + idx * 0x40);
+        TransformPoints4f(&headPos, &headPos, 1, mats + idx * 0x40);
         CVectorPad tmp = headPos;
         tmp.z += 0.1f;
         sphere.Set(0.2f, tmp, 0, 6);
@@ -4794,7 +4794,7 @@ void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
             void* anim = GetAnimHierarchyFromSkinClump(passenger->m_pRwObject);
             s32 idx = RpHAnimIDGetIndex(anim, vehicle->GetPassenger(i)->m_pFrames[2]->m_nBoneId);
             u8* mats = RpHAnimHierarchyGetMatrixArray(anim);
-            FUN_00175338(&headPos, &headPos, 1, mats + idx * 0x40);
+            TransformPoints4f(&headPos, &headPos, 1, mats + idx * 0x40);
             CVectorPad tmp = headPos;
             tmp.z += 0.1f;
             sphere.Set(0.2f, tmp, 0, 6);

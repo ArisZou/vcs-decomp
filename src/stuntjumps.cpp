@@ -224,8 +224,8 @@ extern "C" {
     extern u8 D_00511940[];
     extern s32* gVolatileHeap[] __asm__("D_0051C660");
     extern u8 DMAudio[] __asm__("D_00520D60");
-    extern u8 D_00520F90[];
-    extern u8 D_006EDCA0[];
+    extern u8 GsBuffer[] __asm__("D_00520F90");
+    extern u8 GsState[] __asm__("D_006EDCA0");
     extern u8 TheCamera[] __asm__("D_006F44D0");
     extern f32 D_006FE980[];
     extern u8 TempBufferRenderVertices[] __asm__("D_00709650");
@@ -269,7 +269,7 @@ extern "C" {
     void FUN_0011aec8(f32, f32, u32, f32*, f32*, void**);
     void* CAutomobile_Construct(void*, s16, s32, s32) __asm__("FUN_001337f0");
     void RwRenderStateSet(s32, s32) __asm__("FUN_00175198");
-    void FUN_00175408(s32, s32, s32, s32);
+    void Timer2_SetScissorRect(s32, s32, s32, s32) __asm__("FUN_00175408");
     u32 FUN_00179188(const char*, const char*);
     void CFileMgr_Read(u32, void*, s32) __asm__("FUN_001791a8");
     void FUN_00179208(u32);
@@ -351,7 +351,7 @@ extern "C" {
     void RwIm3DEnd(void) __asm__("FUN_002fc1f0");
     void RwIm3DRenderIndexedPrimitive(s32, void*, s32) __asm__("FUN_002fc2e8");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
-    void FUN_00317e20(void*, s32, s32);
+    void GsState_SetFlags(void*, s32, s32) __asm__("FUN_00317e20");
     void FUN_00317fb8(void*, u32, s32, s32);
     void SetRGBA(void*, u8, u8, u8, u8) __asm__("FUN_003287d8");
     f32 FUN_0032e3d0(void*, void*);
@@ -469,7 +469,7 @@ extern "C" {
     void FUN_0046d4f8(void);
     void* StlPoolAlloc(u32) __asm__("FUN_0046fc98");
     void StlPoolFree(void*) __asm__("FUN_0046fcf0");
-    void FUN_0046fe48(void*, const void*, s32);
+    void String_Assign(void*, const void*, s32) __asm__("FUN_0046fe48");
     void RGBA_Make(void*, u8, u8, u8, u8) __asm__("FUN_00470e40");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
     u32 CMenuManager_GetInstance(void) __asm__("FUN_00471400");
@@ -817,8 +817,8 @@ void DrawMapBackground(void* self) {
     u8 color[16];
     u8* page = static_cast<u8*>(self);
 
-    FUN_00317e20(D_006EDCA0, 1, 1);
-    FUN_00175408(*reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
+    GsState_SetFlags(GsState, 1, 1);
+    Timer2_SetScissorRect(*reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
                  *reinterpret_cast<s32*>(page + 0x18), *reinterpret_cast<s32*>(page + 0x1c));
 
     if (gRadar == 0) {
@@ -887,7 +887,7 @@ void DrawMapBackground(void* self) {
         }
         u32 showMarker = FUN_002af3d0(gpMenuPrefs);
         if (showMarker == 0 || D_00488060 == 0) {
-            FUN_00175408(*reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
+            Timer2_SetScissorRect(*reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
                          *reinterpret_cast<s32*>(page + 0x18), *reinterpret_cast<s32*>(page + 0x1c));
             if (gRadar == 0) {
                 CRadar_Alloc();
@@ -918,7 +918,7 @@ void DrawMapBackground(void* self) {
         CRadar_Alloc();
     }
     FUN_001112b8(gRadar);
-    FUN_00317e20(D_006EDCA0, 0, 0);
+    GsState_SetFlags(GsState, 0, 0);
 }
 #else
 __asm__(".balign 8\n");
@@ -2782,7 +2782,7 @@ void RenderTransparentWater(void) {
         D_00729510[GsRegQueueCount * 2 + 2] = 0x48;
         D_00729510[GsRegQueueCount * 2] = 0x5c002;
         GsRegQueueCount++;
-        FUN_00317fb8(D_006EDCA0, D_004874D8, 1, 1);
+        FUN_00317fb8(GsState, D_004874D8, 1, 1);
         FUN_002f7b30();
         FUN_002ec360(D_004874A8);
         FUN_002ec528(D_004874A8);
@@ -3319,7 +3319,7 @@ void* OpenBufferedFile(const void* path, const char* mode) {
     OpenFilePathStr formatted;
     u32 pathLen = StrLen(path);
     FUN_00474188(&formatted, reinterpret_cast<const char*>(reinterpret_cast<u32*>(&D_00510440)[1]), D_00510440[0], path, pathLen);
-    FUN_0046fe48(&resolved, formatted.data, formatted.length);
+    String_Assign(&resolved, formatted.data, formatted.length);
     if (formatted.data != gEmptyString) {
         void* alloc = GetMainHeap();
         HeapFree(alloc, formatted.data);
@@ -3465,11 +3465,11 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002727b0);
 void SetFilePathPrefix(const char* prefix) __asm__("FUN_00272860");
 void SetFilePathPrefix(const char* prefix) {
     s32 length = (prefix != NULL) ? StrLen(prefix) : 0;
-    FUN_0046fe48(D_00510440, prefix, length);
+    String_Assign(D_00510440, prefix, length);
 }
 #else
 void FUN_00272860(const char* prefix) {
-    FUN_0046fe48(D_00510440, prefix, (prefix != NULL) ? StrLen(prefix) : 0);
+    String_Assign(D_00510440, prefix, (prefix != NULL) ? StrLen(prefix) : 0);
 }
 #endif
 
@@ -6024,9 +6024,9 @@ u32 WriteSaveFilePadding(McManager* mgr, s32 port, const void* name) {
     s32 fd = FUN_00275918(reinterpret_cast<s32>(mgr), mgr->ports[port].port, name, 0x203);
     u32 ok = 0;
     if (mgr->status == 0x1b) {
-        McScratchBuffer* scratch = reinterpret_cast<McScratchBuffer*>(D_00520F90);
+        McScratchBuffer* scratch = reinterpret_cast<McScratchBuffer*>(GsBuffer);
         scratch->top -= 0xc360;
-        u32 avail = GsBuffer_GetFreeSpace(D_00520F90);
+        u32 avail = GsBuffer_GetFreeSpace(GsBuffer);
         u8* buf = 0;
         if (avail > 0xc35f) {
             buf = scratch->top;

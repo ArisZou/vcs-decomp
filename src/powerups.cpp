@@ -263,7 +263,7 @@ extern "C" {
     UnkPowerUpB2D0* InitPowerUpOverlay(UnkPowerUpB2D0*, const void*, f32, f32) __asm__("FUN_0030b2d0");
     void FUN_00355f10(CPhysical*, CPhysical*, const CVector*);
     s32 StrLen(const void*) __asm__("FUN_0045d680");
-    void FUN_0046fe48(void*, const void*, s32);
+    void String_Assign(void*, const void*, s32) __asm__("FUN_0046fe48");
     void FUN_0038e1f8(void*);
     void FUN_0030c798(u32*);
     s32 FUN_0030c984(f32);
@@ -1669,7 +1669,7 @@ extern "C" UnkPowerUpB2D0* InitPowerUpOverlay(UnkPowerUpB2D0* entry, const void*
     if (str != NULL) {
         len = StrLen(str);
     }
-    FUN_0046fe48(&entry->m_nStrLen, str, len);
+    String_Assign(&entry->m_nStrLen, str, len);
     entry->m_nUnk2C = 0;
     return entry;
 }

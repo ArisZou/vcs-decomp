@@ -33,8 +33,8 @@ extern "C" {
     extern s32 D_004883D0;
     extern u8 D_00520F50[];
     extern s32 D_00520F80;
-    extern GsBuffer00520F90 D_00520F90;
-    extern GsState006EDCA0 D_006EDCA0;
+    extern GsBuffer00520F90 GsBuffer __asm__("D_00520F90");
+    extern GsState006EDCA0 GsState __asm__("D_006EDCA0");
     extern u64 D_006EDCD0[];
     extern GsRegPair D_00729510[];
     extern f32 D_004E4878;
@@ -419,7 +419,7 @@ INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003179a0);
 
 #ifdef NON_MATCHING
 void FUN_00317aa8(void) {
-    FUN_00317ac8(&D_00520F90);
+    FUN_00317ac8(&GsBuffer);
 }
 
 void FUN_00317ac8(GsBuffer00520F90* buf) {
@@ -512,7 +512,7 @@ void FUN_00317e20(GsState006EDCA0* state, s32 a, s32 b) {
             val |= 4;
         }
         state->unk0C = b;
-        FUN_00317c90(&D_00520F90, 8, val);
+        FUN_00317c90(&GsBuffer, 8, val);
     }
 }
 #else
@@ -539,8 +539,8 @@ void FUN_00318128(void) {
 
 void FUN_00318150(s32 a, s32 b) {
     if (b == 0xffff && a != 0) {
-        FUN_00317740(&D_00520F90);
-        FUN_00317cc0(&D_006EDCA0);
+        FUN_00317740(&GsBuffer);
+        FUN_00317cc0(&GsState);
     }
 }
 

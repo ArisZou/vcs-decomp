@@ -28,6 +28,19 @@ RAW_OFFSET_RE = re.compile(
 )
 RAW_SYM_RE = re.compile(r"\b(?:D|DAT|FUN|func|LAB)_[0-9A-Fa-f]{6,8}\b")
 
+LUA_UNITS = {
+    "lapi", "lauxlib", "lbaselib", "lcode", "ldblib", "ldebug", "ldo",
+    "ldump", "lfunc", "lgc", "linit", "liolib", "llex", "lmathlib",
+    "lmem", "loadlib", "lobject", "lopcodes", "loslib", "lparser",
+    "lstate", "lstring", "lstrlib", "ltable", "ltablib", "ltm",
+    "ltm_2", "lundump", "lvm", "lzio",
+}
+
+
+def is_excluded(path_str: str) -> bool:
+    stem = Path(path_str).stem
+    return stem in LUA_UNITS or stem.startswith("misc_")
+
 
 @dataclass
 class FileStats:
@@ -124,6 +137,7 @@ def main():
     ap.add_argument("-n", "--top", type=int, default=20, help="Files to show per table (default: 20)")
     ap.add_argument("--all", action="store_true", help="Print all files instead of top/bottom N")
     ap.add_argument("--min-lines", type=int, default=20, help="Ignore tiny files in ranking (default: 20)")
+    ap.add_argument("--core-only", action="store_true", help="Restrict file tables to Core GTA files only")
     args = ap.parse_args()
 
     stats: list[FileStats] = []
@@ -134,29 +148,37 @@ def main():
             if p.suffix in EXTS and p.is_file():
                 stats.append(analyze_file(p))
 
-    tot = FileStats(path="TOTAL")
-    for s in stats:
-        tot.code_lines += s.code_lines
-        tot.extern_lines += s.extern_lines
-        tot.t1_clean += s.t1_clean
-        tot.t2_clean += s.t2_clean
-        tot.t3_clean += s.t3_clean
-        tot.asm_standalone += s.asm_standalone
-        tot.asm_fallback += s.asm_fallback
-        tot.raw_syms += s.raw_syms
+    def print_summary(title: str, subset: list[FileStats]):
+        tot = FileStats(path="TOTAL")
+        for s in subset:
+            tot.code_lines += s.code_lines
+            tot.extern_lines += s.extern_lines
+            tot.t1_clean += s.t1_clean
+            tot.t2_clean += s.t2_clean
+            tot.t3_clean += s.t3_clean
+            tot.asm_standalone += s.asm_standalone
+            tot.asm_fallback += s.asm_fallback
+            tot.raw_syms += s.raw_syms
+        fully_named_files = sum(
+            1 for s in subset if s.code_lines > 0 and s.t3_clean == s.code_lines and s.asm_standalone == 0
+        )
+        no_asm_files = sum(1 for s in subset if s.asm_standalone == 0)
+        print(f"\n=== {title} ({len(subset)} files, {tot.code_lines:,} code lines) ===")
+        print(f"  Tier 1 — No Ghidra locals:     {tot.pct(tot.t1_clean):6.2f}%  ({tot.t1_clean:,} / {tot.code_lines:,})")
+        print(f"  Tier 2 — + No raw offsets:     {tot.pct(tot.t2_clean):6.2f}%  ({tot.t2_clean:,} / {tot.code_lines:,})")
+        print(f"  Tier 3 — + Fully named (real): {tot.pct(tot.t3_clean):6.2f}%  ({tot.t3_clean:,} / {tot.code_lines:,})")
+        print(f"  extern/decl boilerplate:       {tot.extern_lines:,} lines ({tot.pct(tot.extern_lines):.1f}%)")
+        print(f"  INCLUDE_ASM stubs:             {tot.asm_standalone:,} standalone | {tot.asm_fallback:,} NON_MATCHING fallbacks")
+        print(f"  Raw D_/FUN_/LAB_ hits:         {tot.raw_syms:,}")
+        print(f"  Files with 0 standalone ASM:   {no_asm_files} / {len(subset)}")
+        print(f"  Files 100% Tier-3 clean:       {fully_named_files} / {len(subset)}")
 
-    fully_named_files = sum(1 for s in stats if s.code_lines > 0 and s.t3_clean == s.code_lines and s.asm_standalone == 0)
-    no_asm_files = sum(1 for s in stats if s.asm_standalone == 0)
+    core_stats = [s for s in stats if not is_excluded(s.path)]
+    excl_stats = [s for s in stats if is_excluded(s.path)]
 
-    print(f"\n=== Cleanliness Audit ({len(stats)} files, {tot.code_lines:,} code lines) ===")
-    print(f"  Tier 1 — No Ghidra locals:     {tot.pct(tot.t1_clean):6.2f}%  ({tot.t1_clean:,} / {tot.code_lines:,})")
-    print(f"  Tier 2 — + No raw offsets:     {tot.pct(tot.t2_clean):6.2f}%  ({tot.t2_clean:,} / {tot.code_lines:,})")
-    print(f"  Tier 3 — + Fully named (real): {tot.pct(tot.t3_clean):6.2f}%  ({tot.t3_clean:,} / {tot.code_lines:,})")
-    print(f"  extern/decl boilerplate:       {tot.extern_lines:,} lines ({tot.pct(tot.extern_lines):.1f}%)")
-    print(f"  INCLUDE_ASM stubs:             {tot.asm_standalone:,} standalone | {tot.asm_fallback:,} NON_MATCHING fallbacks")
-    print(f"  Raw D_/FUN_/LAB_ hits:         {tot.raw_syms:,}")
-    print(f"  Files with 0 standalone ASM:   {no_asm_files} / {len(stats)}")
-    print(f"  Files 100% Tier-3 clean:       {fully_named_files} / {len(stats)}")
+    print_summary("Cleanliness Audit", stats)
+    print_summary("Core GTA Only", core_stats)
+    print_summary("Excluded (Lua/misc_*)", excl_stats)
 
     def show_table(title: str, rows: list[FileStats]):
         print(f"\n=== {title} ===")
@@ -169,7 +191,8 @@ def main():
                 f"{s.asm_standalone:>4} {s.raw_syms:>6} {s.extern_lines:>5}"
             )
 
-    eligible = [s for s in stats if s.code_lines >= args.min_lines]
+    table_pool = core_stats if args.core_only else stats
+    eligible = [s for s in table_pool if s.code_lines >= args.min_lines]
     by_dirty = sorted(eligible, key=lambda s: (s.pct(s.t3_clean), -s.raw_syms))
 
     if args.all:

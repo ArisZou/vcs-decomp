@@ -127,7 +127,7 @@ extern "C" {
     s32 FUN_001d5878(void* ent, void* ped, void* unk);
     void CPed_ReactToAttack(void* target, void* ped) __asm__("FUN_002201a0");
     void FUN_0020ab58(void* ped);
-    s32 FUN_002fce00(f32 angle, void* ent1, void* ent2);
+    s32 CPed_IsFacingEntity(f32 angle, void* ent1, void* ent2) __asm__("FUN_002fce00");
     void FUN_0021fb38(void* ent, void* ped);
     void FUN_001d06a0(void* ped);
     void FUN_0020b558(void* ped);
@@ -163,7 +163,7 @@ extern "C" {
     void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     s32 RpHAnimIDGetIndex(void* hier, s32 id) __asm__("FUN_0024e880");
     s32 RpHAnimHierarchyGetMatrixArray(void* hier) __asm__("FUN_0024e878");
-    void FUN_00175338(void* out, void* in, s32 count, void* mat);
+    void TransformPoints4f(void* out, void* in, s32 count, void* mat) __asm__("FUN_00175338");
     s32 CSurfaceTable_GetAdhesionGroup(u8 surface) __asm__("FUN_0036c558");
     s32 CCullZones_CamNoRain(void) __asm__("FUN_0040d478");
     s32 CCullZones_PlayerNoRain(void) __asm__("FUN_0040d490");
@@ -331,7 +331,7 @@ extern void* D_00489194;
 extern s32 CGame_nastyGame __asm__("D_00489F80");
 extern u8* gpModelIndices __asm__("D_0048A040");
 extern s32 D_0048A4C0[];
-extern s32 D_0048A638;
+extern s32 CPed_bUseNewPathFinding __asm__("D_0048A638");
 extern s32 CCarCtrl_NumRandomCars __asm__("D_0048A96C");
 extern s32 CCarCtrl_NumParkedCars __asm__("D_0048A978");
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
@@ -1556,7 +1556,7 @@ void CPed::ProcessControl() {
     case 0x32: {
         CEntity* ent = m_pPointGunAt;
         if (ent != NULL && (ent->m_nFlags & 0xE) == 6 &&
-            FUN_002fce00(2.0943952f, ent, this) != 0) {
+            CPed_IsFacingEntity(2.0943952f, ent, this) != 0) {
             FUN_0021fb38(ent, this);
         }
         FUN_001d06a0(this);
@@ -2145,7 +2145,7 @@ void CPed::TransformToNode(CVectorPad& pos, s32 node) {
     void* hier = GetAnimHierarchyFromSkinClump(m_pRwObject);
     s32 idx = RpHAnimIDGetIndex(hier, m_pFrames[node]->m_nBoneId);
     s32 mats = RpHAnimHierarchyGetMatrixArray(hier);
-    FUN_00175338(&pos, &pos, 1, reinterpret_cast<void*>(mats + idx * 0x40));
+    TransformPoints4f(&pos, &pos, 1, reinterpret_cast<void*>(mats + idx * 0x40));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa740);
@@ -4267,7 +4267,7 @@ void CPed::PreRender() {
         s32 bone = m_pFrames[m_nField786]->m_nBoneId;
         s32 idx = RpHAnimIDGetIndex(hier, bone);
         s32 mats = RpHAnimHierarchyGetMatrixArray(hier);
-        FUN_00175338(&bloodPos, &bloodPos, 1, reinterpret_cast<u8*>(mats) + idx * 0x40);
+        TransformPoints4f(&bloodPos, &bloodPos, 1, reinterpret_cast<u8*>(mats) + idx * 0x40);
 
         switch (m_nField786) {
         case 2:
@@ -5506,7 +5506,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002045f0);
 #ifdef NON_MATCHING
 void AdjustMoveStateForPath(f32 dist, CPed* ped, s32* moveState) __asm__("FUN_00204620");
 void AdjustMoveStateForPath(f32 dist, CPed* ped, s32* moveState) {
-    if (D_0048A638 != 0 && FUN_0017b800(&ped->m_pathFind) == 0) {
+    if (CPed_bUseNewPathFinding != 0 && FUN_0017b800(&ped->m_pathFind) == 0) {
         f32 lookDist = FUN_0017bb18(&ped->m_pathFind);
         if (dist < lookDist) {
             if (*moveState >= 2) {
@@ -5521,7 +5521,7 @@ void AdjustMoveStateForPath(f32 dist, CPed* ped, s32* moveState) {
 }
 #else
 void FUN_00204620(f32 dist, u8* ped, s32* moveState) {
-    if (D_0048A638 != 0 && FUN_0017b800(ped + 0x360) == 0) {
+    if (CPed_bUseNewPathFinding != 0 && FUN_0017b800(ped + 0x360) == 0) {
         f32 lookDist = FUN_0017bb18(ped + 0x360);
         if (dist < lookDist) {
             if (*moveState >= 2) {

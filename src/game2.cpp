@@ -28,14 +28,14 @@ extern "C" {
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 PlayerInFocus __asm__("D_004CD128");
-    extern s32 D_0048A638;
+    extern s32 CPed_bUseNewPathFinding __asm__("D_0048A638");
     extern u32 D_0070F320[];
     extern void* ms_pPedPool __asm__("D_00487A94");
     extern ScriptParam ScriptParams[] __asm__("D_0050DEF8");
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_004CD3BB;
     extern u32 D_00488EB4;
-    extern s32 D_0048A654;
+    extern s32 CMenuManager_m_bWantToRestart __asm__("D_0048A654");
     extern u32 CStats_FavoriteRadioStationList[] __asm__("D_00741B70");
     extern s32 D_0048A620;
     extern u32 CClock_ms_nLastClockTick __asm__("D_004CD348");
@@ -47,7 +47,7 @@ extern "C" {
     extern u32 D_00481CD4;
     extern u32 D_00488284;
     extern void* CWorld_pIgnoreEntity __asm__("D_004CD184");
-    extern u8 D_004CD180;
+    extern u8 CWorld_bIncludeDeadPeds __asm__("D_004CD180");
     extern u8 D_004CD2D2;
     extern u8 D_004CD2D3;
     extern u8 CGame_nastyGame __asm__("D_00489F80");
@@ -111,7 +111,7 @@ extern "C" {
     void FUN_003bb450(void* ped, s32 arg);
     void FUN_003bb670(void* ped, s32 arg, void* entity = NULL);
     void FUN_00392c18(void* ped, s16 a, s16 b);
-    s32 FUN_002fce00(f32 angle, void* ped, void* target);
+    s32 CPed_IsFacingEntity(f32 angle, void* ped, void* target) __asm__("FUN_002fce00");
     s32 IsPedInVehicle(void* ped) __asm__("FUN_00219d50");
     void CEntity_RegisterReference(void* target, void* ref) __asm__("FUN_0036d480");
     void CleanUpOldReference(void* target, void* ref) __asm__("FUN_0036d4f8");
@@ -380,7 +380,7 @@ void ResetGameForRestart(void) {
     FUN_002fa518(DMAudio);
     D_00488EB4 = 0;
     FUN_002fa3d0(DMAudio);
-    D_0048A654 = 1;
+    CMenuManager_m_bWantToRestart = 1;
     if (FUN_0024a430() == NULL) {
         FUN_0022fc98(0, 0);
     }
@@ -719,7 +719,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
                 return;
             }
             if (m_snTimeInMilliseconds < m_nShootTimer && m_pedInObjective != NULL &&
-                FUN_002fce00(1.0471976f, this, m_pedInObjective) != 0) {
+                CPed_IsFacingEntity(1.0471976f, this, m_pedInObjective) != 0) {
                 return;
             }
             break;
@@ -1992,9 +1992,9 @@ void CPed::ProcessObjective() {
                 CVectorPad raySegStart = rayStart + rayDir * scale;
                 CColPoint colPoint;
                 CEntity* hitEntity = NULL;
-                D_004CD180 = 1;
+                CWorld_bIncludeDeadPeds = 1;
                 ProcessLineOfSight(&raySegStart, &carPos, &colPoint, &hitEntity, 1, 1, 1, 1, 0, 1, 0, 0, 0);
-                D_004CD180 = 0;
+                CWorld_bIncludeDeadPeds = 0;
                 if (hitEntity != m_carInObjective) {
                     ::SetLookFlag(this, m_carInObjective, 0, 0, 0);
                     TurnBody(this);
@@ -2752,7 +2752,7 @@ extern "C" s32 IsPedFollowingRoute(CPed* ped, s32 routeLastPoint, s32 routeType)
 extern "C" s32 IsPedFollowingRoute(CPed* ped, s32 routeLastPoint, s32 routeType) {
     s16 lastPoint = static_cast<s16>(routeLastPoint);
     s16 type = static_cast<s16>(routeType);
-    if (D_0048A638 != 0) {
+    if (CPed_bUseNewPathFinding != 0) {
         return 0;
     }
     if (ped->m_routeLastPoint == lastPoint && ped->m_routeType == type) {
@@ -2764,7 +2764,7 @@ extern "C" s32 IsPedFollowingRoute(CPed* ped, s32 routeLastPoint, s32 routeType)
 s32 FUN_003c1168(void* ped, s32 arg1, s32 arg2) {
     s16 a = (s16)arg1;
     s16 b = (s16)arg2;
-    if (D_0048A638 != 0) {
+    if (CPed_bUseNewPathFinding != 0) {
         return 0;
     }
     if (*(s16*)((u8*)ped + 0x474) == a && *(s16*)((u8*)ped + 0x47A) == b) {
@@ -2870,7 +2870,7 @@ void CBulletInfo::Update() {
         }
 
         CWorld_pIgnoreEntity = pBullet->m_pSource;
-        D_004CD180 = 1;
+        CWorld_bIncludeDeadPeds = 1;
         D_004CD2D2 = 1;
         D_004CD2D3 = 1;
 
@@ -3065,7 +3065,7 @@ void CBulletInfo::Update() {
             FUN_002d00b8(pHitEntity);
         }
 
-        D_004CD180 = 0;
+        CWorld_bIncludeDeadPeds = 0;
         D_004CD2D2 = 0;
         D_004CD2D3 = 0;
         CWorld_pIgnoreEntity = NULL;

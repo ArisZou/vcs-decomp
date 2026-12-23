@@ -4,7 +4,7 @@
 extern "C" {
     extern u8 D_007114F0[];
     extern s32 D_0048A0E0;
-    extern s32 D_00486B08;
+    extern s32 gMoviePlayerBuffer __asm__("D_00486B08");
     extern s32 gAnimManager __asm__("D_0048F048");
 
     extern const char D_004C1770[];
@@ -527,14 +527,14 @@ INCLUDE_ASM("asm/nonmatchings/misc_003e0d98", FUN_003e3518);
 void FUN_003e3570(s32 value) {
     while (FUN_00447dd8(0) == value) {
     }
-    *(u32*)(D_00486B08 + 0x6730A8) = 0;
-    *(u32*)(D_00486B08 + 0x800) = 1;
-    *(u32*)(D_00486B08 + 0x804) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x6730A8) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x800) = 1;
+    *(u32*)(gMoviePlayerBuffer + 0x804) = 0;
 }
 
 void FUN_003e35d8(void) {
-    *(u32*)(D_00486B08 + 0x800) = 0;
-    *(u32*)(D_00486B08 + 0x6730A8) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x800) = 0;
+    *(u32*)(gMoviePlayerBuffer + 0x6730A8) = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/misc_003e0d98", func_003E35F8);

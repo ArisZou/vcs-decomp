@@ -45,7 +45,7 @@ extern "C" {
     extern u32 D_0048A63C;
     extern u32 D_0048A640;
     extern u32 D_0048A648;
-    extern u32 D_0048A654;
+    extern u32 CMenuManager_m_bWantToRestart __asm__("D_0048A654");
 
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern u8 D_00749110[];
@@ -1033,7 +1033,7 @@ void CGame::Process(void) {
         FUN_00225b38();
         FUN_001ccec0(gTimeCycle);
         FUN_0040ce30();
-        if (CMenuManager_m_bWantToLoad == 0 && D_0048A654 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0 && CMenuManager_m_bWantToRestart == 0) {
             FUN_00378dd8(TheCamera);
         }
         FUN_0024c428();
@@ -1151,7 +1151,7 @@ void FUN_003ba8d8(void) {
         FUN_00225b38();
         FUN_001ccec0(gTimeCycle);
         FUN_0040ce30();
-        if (CMenuManager_m_bWantToLoad == 0 && D_0048A654 == 0) {
+        if (CMenuManager_m_bWantToLoad == 0 && CMenuManager_m_bWantToRestart == 0) {
             FUN_00378dd8(TheCamera);
         }
         FUN_0024c428();

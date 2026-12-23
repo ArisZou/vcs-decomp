@@ -67,7 +67,7 @@ struct EmpireAircraftTrackEntry {
 
 extern "C" {
     extern u8 D_004B45A8[];
-    extern GsBuffer00520F90 D_00520F90;
+    extern GsBuffer00520F90 GsBuffer __asm__("D_00520F90");
     extern s32 GsRegQueueCount __asm__("D_00488308");
     extern u64 D_00729510[];
     extern GsRegPair D_00729510Regs[] __asm__("D_00729510");
@@ -3674,11 +3674,11 @@ void AddEmpireMapRenderDraw(EmpireMapRender* self, CMatrix* matrix) {
 
     if (visible == 1) {
         if (static_cast<u32>(self->m_nCountA) < static_cast<u32>(self->m_nCapacity)) {
-            D_00520F90.unk1C -= 0x50;
-            u32 freeBytes = GsBuffer_GetFreeSpace(&D_00520F90);
+            GsBuffer.unk1C -= 0x50;
+            u32 freeBytes = GsBuffer_GetFreeSpace(&GsBuffer);
             s32 packet = 0;
             if (freeBytes > 0x4F) {
-                packet = static_cast<s32>(D_00520F90.unk1C);
+                packet = static_cast<s32>(GsBuffer.unk1C);
             }
 
             s32 index = self->m_nCountA;
@@ -3689,11 +3689,11 @@ void AddEmpireMapRenderDraw(EmpireMapRender* self, CMatrix* matrix) {
         }
     } else {
         if (static_cast<u32>(self->m_nCountB) < static_cast<u32>(self->m_nCapacity)) {
-            D_00520F90.unk1C -= 0x50;
-            u32 freeBytes = GsBuffer_GetFreeSpace(&D_00520F90);
+            GsBuffer.unk1C -= 0x50;
+            u32 freeBytes = GsBuffer_GetFreeSpace(&GsBuffer);
             s32 packet = 0;
             if (freeBytes > 0x4F) {
-                packet = static_cast<s32>(D_00520F90.unk1C);
+                packet = static_cast<s32>(GsBuffer.unk1C);
             }
 
             s32 index = self->m_nCountB;
@@ -5497,11 +5497,11 @@ void RenderColourOverlay(u32 color) {
     Timer2_FlushTexGsRegs();
 
     u32 numStrips = ((u32)width >> 5) + 1;
-    u64* oldCursor = D_00520F90.GetPacketCursor();
-    u32 space = (u32)GsBuffer_GetFreeSpace(&D_00520F90);
+    u64* oldCursor = GsBuffer.GetPacketCursor();
+    u32 space = (u32)GsBuffer_GetFreeSpace(&GsBuffer);
     u64* dst = NULL;
     if (numStrips * 0x60 + 0x20 <= space) {
-        D_00520F90.SetPacketCursor(oldCursor + numStrips * 0xC + 4);
+        GsBuffer.SetPacketCursor(oldCursor + numStrips * 0xC + 4);
         dst = oldCursor;
     }
 

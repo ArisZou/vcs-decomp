@@ -94,9 +94,9 @@ extern "C" {
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 func_003ABAA0[];
     extern u8 MusicManager[] __asm__("D_004E41E0");
-    extern s32 D_00481910;
+    extern s32 gSfxSampleCount __asm__("D_00481910");
     extern u8 D_00486DF0;
-    extern u8 D_0048A654;
+    extern u8 CMenuManager_m_bWantToRestart __asm__("D_0048A654");
     extern s32 m_UserPause __asm__("D_004CD2AC");
     extern u8 D_004B1A78[];
     extern u8 D_004B1A90[];
@@ -104,12 +104,12 @@ extern "C" {
     extern u8 D_00485AA8[];
     extern u8 D_006F4DA0;
     extern u8 D_00487EA0[];
-    extern CVectorPad D_004E52B0;
+    extern CVectorPad gTempColPoint __asm__("D_004E52B0");
     extern CVectorPad D_004E52D0;
     extern s32 D_00487E14;
     extern f32 D_00514A34;
     extern f32 D_00514A38;
-    extern GsBuffer00520F90 D_00520F90;
+    extern GsBuffer00520F90 GsBuffer __asm__("D_00520F90");
     extern u8* gpModelIndices __asm__("D_0048A040");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
@@ -1755,9 +1755,9 @@ void CCam::Process_PlayerInsidePed(void) {
     }
     if (entity == FindPlayerPed()) {
         CVectorPad delta(
-            D_004E52B0.x - Source.x,
-            D_004E52B0.y - Source.y,
-            D_004E52B0.z - Source.z);
+            gTempColPoint.x - Source.x,
+            gTempColPoint.y - Source.y,
+            gTempColPoint.z - Source.z);
         if (delta.Magnitude() >= RwCameraGetNearClipPlane(Scene_camera) + 0.1f) {
             return;
         }
@@ -2341,9 +2341,9 @@ void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
         f32 moveFactor = 0.3f;
         do {
             CVectorPad toTarget;
-            toTarget.x = D_004E52B0.x - Source.x;
-            toTarget.y = D_004E52B0.y - Source.y;
-            toTarget.z = D_004E52B0.z - Source.z;
+            toTarget.x = gTempColPoint.x - Source.x;
+            toTarget.y = gTempColPoint.y - Source.y;
+            toTarget.z = gTempColPoint.z - Source.z;
             f32 dot = DotProduct(toTarget, Front);
             CVectorPad perp = toTarget - Front * dot;
             f32 newNear = perp.Magnitude() / radiusCoeff;
@@ -3112,7 +3112,7 @@ s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
                              1, 0, 0, 0, 0, 0) == 0) {
                 break;
             }
-            probe = D_004E52B0 + D_004E52D0 * (radius + 0.01f);
+            probe = gTempColPoint + D_004E52D0 * (radius + 0.01f);
             if (++i == 4) {
                 break;
             }
@@ -3569,7 +3569,7 @@ void cAudioManager::Service() {
     m_bWasPaused = m_bIsPaused;
     void* menu = CMenuManager_GetInstance();
     s32 menuPaused = CMenuManager_GetIsMenuActive(menu);
-    m_bIsPaused = D_00486DF0 | D_0048A654 |
+    m_bIsPaused = D_00486DF0 | CMenuManager_m_bWantToRestart |
                   (m_UserPause != 0 || menuPaused != 0);
     UpdateReflections();
     FUN_002a6ed0(this);
@@ -4399,7 +4399,7 @@ void cAudioManager::ProcessActiveQueues() {
     for (u32 i = 0; i < m_nRequestedCount[m_nActiveQueue]; i++) {
         tSound& sample = m_aRequestedQueue[m_nActiveQueue]
             [m_aRequestedOrderList[m_nActiveQueue][i]];
-        if (sample.m_nSampleIndex == static_cast<u32>(D_00481910) + 0x1752) {
+        if (sample.m_nSampleIndex == static_cast<u32>(gSfxSampleCount) + 0x1752) {
             continue;
         }
 
@@ -4424,7 +4424,7 @@ void cAudioManager::ProcessActiveQueues() {
                     sample.m_bIsPlayingFinished = 1;
                     active.m_bIsPlayingFinished = 1;
                     active.m_nEntityIndex = -5;
-                    active.m_nSampleIndex = static_cast<u32>(D_00481910) + 0x1752;
+                    active.m_nSampleIndex = static_cast<u32>(gSfxSampleCount) + 0x1752;
                     continue;
                 }
                 sample.m_bIsBeingPlayed = 1;
@@ -4583,10 +4583,10 @@ void cAudioManager::ProcessActiveQueues() {
 
     for (u32 i = 0; i < m_nActiveSamples; i++) {
         tSound& active = m_asActiveSamples[i];
-        if (active.m_nSampleIndex != static_cast<u32>(D_00481910) + 0x1752 && active.m_bIsBeingPlayed == 0) {
+        if (active.m_nSampleIndex != static_cast<u32>(gSfxSampleCount) + 0x1752 && active.m_bIsBeingPlayed == 0) {
             FUN_0010e258(&SampleManager, i);
             active.m_nEntityIndex = -5;
-            active.m_nSampleIndex = static_cast<u32>(D_00481910) + 0x1752;
+            active.m_nSampleIndex = static_cast<u32>(gSfxSampleCount) + 0x1752;
         }
     }
 
@@ -4599,7 +4599,7 @@ void cAudioManager::ProcessActiveQueues() {
         if (m_asAudioEntities[sample.m_nEntityIndex].m_bIsUsed == 0) {
             continue;
         }
-        if (sample.m_nSampleIndex >= static_cast<u32>(D_00481910) + 0x1752) {
+        if (sample.m_nSampleIndex >= static_cast<u32>(gSfxSampleCount) + 0x1752) {
             continue;
         }
 
@@ -4711,7 +4711,7 @@ void cAudioManager::ClearActiveSamples() {
         tSound& sample = m_asActiveSamples[i];
         sample.m_nEntityIndex = -5;
         sample.m_nCounter = 0;
-        sample.m_nSampleIndex = static_cast<u32>(D_00481910) + 0x1752;
+        sample.m_nSampleIndex = static_cast<u32>(gSfxSampleCount) + 0x1752;
         sample.m_nBankIndex = 0x45;
         sample.m_bIs2D = 0;
         sample.m_nPriority = 5;
@@ -5021,11 +5021,11 @@ u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) {
         u32 dataBytes = count << 2;
 
         if ((block->m_nFlags & mask) == 0) {
-            u32 freeBytes = GsBuffer_GetFreeSpace(&D_00520F90);
+            u32 freeBytes = GsBuffer_GetFreeSpace(&GsBuffer);
             Im3DPacketHeader* packet = NULL;
             if (freeBytes >= 0x40) {
-                packet = reinterpret_cast<Im3DPacketHeader*>(D_00520F90.GetPacketCursor());
-                D_00520F90.AdvancePacketCursor(0x40);
+                packet = reinterpret_cast<Im3DPacketHeader*>(GsBuffer.GetPacketCursor());
+                GsBuffer.AdvancePacketCursor(0x40);
             }
 
             u32 size = (dataBytes == 0x100) ? 0 : dataBytes;
@@ -5038,11 +5038,11 @@ u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) {
             tail->m_nCallCode = block->m_nGifNLoop[i] | 0x14000000;
         } else {
             u32 packetBytes = (dataBytes + 4) << 4;
-            u32 freeBytes = GsBuffer_GetFreeSpace(&D_00520F90);
+            u32 freeBytes = GsBuffer_GetFreeSpace(&GsBuffer);
             Im3DPacketHeader* packet = NULL;
             if (freeBytes >= packetBytes) {
-                packet = reinterpret_cast<Im3DPacketHeader*>(D_00520F90.GetPacketCursor());
-                D_00520F90.AdvancePacketCursor(packetBytes);
+                packet = reinterpret_cast<Im3DPacketHeader*>(GsBuffer.GetPacketCursor());
+                GsBuffer.AdvancePacketCursor(packetBytes);
             }
 
             u32 size = (dataBytes == 0x100) ? 0 : dataBytes;

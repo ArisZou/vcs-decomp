@@ -171,7 +171,7 @@ extern "C" {
     void FUN_0038e778(void*);
     void FUN_002e01b0(void*, void*);
     void* FUN_0038e9f8(void*, PackedKey4, u8*);
-    void FUN_0046fe48(void*, s32, s32);
+    void String_Assign(void*, s32, s32) __asm__("FUN_0046fe48");
     void CTimer_Stop(void*) __asm__("FUN_002f4d30");
     void FUN_003cbe10(void);
     void FUN_003cc058(void*);
@@ -973,7 +973,7 @@ void FUN_0024bf20(UnkTextObj* self, s32* pair) {
         self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
         self->field_04 = out;
     }
-    FUN_0046fe48((u8*)self->m_pData + 0x20, pair[1], pair[0]);
+    String_Assign((u8*)self->m_pData + 0x20, pair[1], pair[0]);
 }
 
 void* TextObj_GetString(UnkTextObj* self) {

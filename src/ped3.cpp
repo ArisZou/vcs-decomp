@@ -54,7 +54,7 @@ extern "C" {
     s32 IsPosInCurrentZone(void* pos) __asm__("FUN_0010d458");
     void* AnimPlugin_GetAnimDataFirstWord(void* clump) __asm__("FUN_001566e0");
     void CPed_Say(void* ped, s32 soundId) __asm__("FUN_00174a90");
-    void FUN_00175338(void* out, void* in, s32 count, void* mat);
+    void TransformPoints4f(void* out, void* in, s32 count, void* mat) __asm__("FUN_00175338");
     void FUN_001786b8(f32 speed, void* clump, s32 animId);
     void* FUN_001787e8(void* clump, s32 animId);
     s32 RpAnimBlendClumpGetFirstAssociation(void* clump, s32 animId) __asm__("FUN_00178828");
@@ -191,7 +191,7 @@ extern "C" {
     void DMAudio_PlayOneShot(f32 a, f32 b, void* audio, s32 idx, s32 sfx) __asm__("FUN_002fa458");
     void FUN_002fab80(void* audio, void* ped);
     u8 FUN_002facd0(void* audio);
-    s32 FUN_002fce00(f32 angle, void* ped, void* other);
+    s32 CPed_IsFacingEntity(f32 angle, void* ped, void* other) __asm__("FUN_002fce00");
     void FUN_002fe7e0(void* ped, s32 flag);
     void FUN_00300368(void* ped, void* veh);
     void FUN_003017e0(void* ped, void* veh, s16 door, s32 a);
@@ -364,7 +364,7 @@ extern void* ms_pPedPool __asm__("D_00487A94");
 extern void* D_00489190;
 extern s32 CGame_nastyGame __asm__("D_00489F80");
 extern CPedType* CPedType_ms_apPedType[] __asm__("D_0048A038");
-extern s32 D_0048A638;
+extern s32 CPed_bUseNewPathFinding __asm__("D_0048A638");
 extern void* D_00491E78[];
 extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
 extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
@@ -874,7 +874,7 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00206878);
 
 #ifdef NON_MATCHING
 void CPed::Avoid() {
-    if (D_0048A638 != 0 || IsPathAvoidanceEnabled() != 0) {
+    if (CPed_bUseNewPathFinding != 0 || IsPathAvoidanceEnabled() != 0) {
         return;
     }
     s8 temper = m_pedStats->m_temper;
@@ -924,7 +924,7 @@ CVectorPad* CPed::SeekFollowingPath() {
     if (D_004FE990 == 0) {
         D_004FE990 = 1;
     }
-    if (D_0048A638 != 0) {
+    if (CPed_bUseNewPathFinding != 0) {
         if (((m_pathFind.m_nFlags >> 21) & 1U) != 0) {
             return NULL;
         }
@@ -1101,7 +1101,7 @@ bool CPed::SetFollowPathStatic() {
     s16* countPtr;
     CPathNode** nodesPtr;
     s32 maxNodes;
-    if (D_0048A638 == 0) {
+    if (CPed_bUseNewPathFinding == 0) {
         countPtr = &m_nNumPathNodes;
         nodesPtr = m_pPathNodesToGo;
         maxNodes = 8;
@@ -1131,7 +1131,7 @@ bool CPed::SetFollowPathStatic() {
         }
     }
 
-    if (D_0048A638 == 0) {
+    if (CPed_bUseNewPathFinding == 0) {
         p1 = m_matrix.pos;
         FUN_002188f0(&p2, this);
         FUN_00266e80(999999.9f, gThePaths, 1, &p1, -1, &p2, nodesPtr, countPtr, maxNodes,
@@ -1531,7 +1531,7 @@ bool CPed::SetFollowPathDynamic() {
         chosen = (hit1ColModel->m_boundSphere.m_fRadius < hit2ColModel->m_boundSphere.m_fRadius) ? 1 : 2;
     }
 
-    if (D_0048A638 == 0) {
+    if (CPed_bUseNewPathFinding == 0) {
         if (chosen == 1) {
             ResetPathNodes();
             for (s32 i = 1; i < path1Count - 1; i++) {
@@ -2868,7 +2868,7 @@ void CPed::LookForSexyPeds() {
     }
     for (s32 i = 0; i < m_nNumNearPeds; i++) {
         CPed* nearPed = m_apNearPeds[i];
-        if (FUN_002fce00(1.0471976f, this, nearPed) == 0) {
+        if (CPed_IsFacingEntity(1.0471976f, this, nearPed) == 0) {
             continue;
         }
         f32 dx = m_matrix.pos.x - nearPed->m_matrix.pos.x;
@@ -4512,7 +4512,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
         s32 bIdx = RpHAnimIDGetIndex(hier, ped->m_pFrames[9]->m_nBoneId);
         u8* mats = RpHAnimHierarchyGetMatrixArray(hier);
         bonePos.x = 0.0f; bonePos.y = 0.0f; bonePos.z = 0.0f;
-        FUN_00175338(&bonePos, &bonePos, 1, mats + bIdx * 0x40);
+        TransformPoints4f(&bonePos, &bonePos, 1, mats + bIdx * 0x40);
         bonePos.x += forward.x * 0.2f;
         bonePos.y += forward.y * 0.2f;
         bonePos.z = (bonePos.z - 0.1f) + forward.z * 0.2f;
@@ -4524,7 +4524,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
         bIdx = RpHAnimIDGetIndex(hier, ped->m_pFrames[10]->m_nBoneId);
         mats = RpHAnimHierarchyGetMatrixArray(hier);
         bonePos.x = 0.0f; bonePos.y = 0.0f; bonePos.z = 0.0f;
-        FUN_00175338(&bonePos, &bonePos, 1, mats + bIdx * 0x40);
+        TransformPoints4f(&bonePos, &bonePos, 1, mats + bIdx * 0x40);
         bonePos.x += forward.x * 0.2f;
         bonePos.y += forward.y * 0.2f;
         bonePos.z = (bonePos.z - 0.1f) + forward.z * 0.2f;

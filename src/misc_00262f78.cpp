@@ -14,7 +14,7 @@ extern "C" {
     extern s32 ScriptParams[] __asm__("D_0050DEF8");
     extern u8 D_004AEC70[];
     extern u8 D_004AF470[];
-    extern GsBuffer00520F90 D_00520F90;
+    extern GsBuffer00520F90 GsBuffer __asm__("D_00520F90");
 
     u8* GaragesNode_Init(void*) __asm__("FUN_00410380");
     void GaragesNode_Destroy(void*, void*) __asm__("FUN_00410448");
@@ -64,7 +64,7 @@ extern "C" {
     extern const char D_004AF890[];
     extern const char D_004AF8B8[];
     u32 StrLen(const char*) __asm__("FUN_0045d680");
-    void FUN_0046fe48(void*, const char*, u32);
+    void String_Assign(void*, const char*, u32) __asm__("FUN_0046fe48");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -228,7 +228,7 @@ s32 func_00265278(u32 param_1, void* param_2) {
     }
     if (param_2 != NULL) {
         u32 len = (str != NULL) ? StrLen(str) : 0;
-        FUN_0046fe48(param_2, str, len);
+        String_Assign(param_2, str, len);
     }
     return 0;
 }
@@ -503,12 +503,12 @@ void FUN_00266838(u64 a, u64 b, u64 c, u64 d, u8* p) {
 }
 
 void* FUN_00266868(s32 count) {
-    u32 ret = D_00520F90.unk18;
-    u32 space = GsBuffer_GetFreeSpace(&D_00520F90);
+    u32 ret = GsBuffer.unk18;
+    u32 space = GsBuffer_GetFreeSpace(&GsBuffer);
     void* out = NULL;
     s32 bytes = count << 4;
     if ((u32)bytes <= space) {
-        D_00520F90.unk18 += bytes;
+        GsBuffer.unk18 += bytes;
         out = (void*)ret;
     }
     return out;

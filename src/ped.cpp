@@ -73,7 +73,7 @@ extern "C" {
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     u8* FUN_00224f98(void* animMgr, s32 groupId, s32 animId);
     CPedStats* FUN_00120d50(CPedAnimGroupInfo* pedTypeInfo, CPed* ped);
-    s32 FUN_002fce00(f32 angle, void* ent1, void* ent2);
+    s32 CPed_IsFacingEntity(f32 angle, void* ent1, void* ent2) __asm__("FUN_002fce00");
     s32 FUN_001d5878(void* ent, void* ped, void* unk);
     void CPed_ReactToAttack(void* target, void* ped) __asm__("FUN_002201a0");
     u32 FUN_001effb0(u8* ped);
@@ -228,7 +228,7 @@ extern u32** CPedType_ms_apPedType __asm__("D_0048A038");
 extern s32 CPopulation_m_AllRandomPedsThisType __asm__("D_00487FFC");
 extern s16 D_004883AE;
 extern u32 m_FrameCounter __asm__("D_004CD124");
-extern u8 D_0048A638;
+extern u8 CPed_bUseNewPathFinding __asm__("D_0048A638");
 extern cBuoyancy mod_Buoyancy __asm__("D_006F3F20");
 extern u32 D_00487504;
 extern u8 D_004AB848[4];
@@ -1960,8 +1960,8 @@ void CPed::ScanForInterestingStuff() {
                     f32 dy = other->m_matrix.pos.y - m_matrix.pos.y;
                     f32 dz = other->m_matrix.pos.z - m_matrix.pos.z;
                     if (CVectorSqrt(dx * dx + dy * dy + dz * dz) < 1.8f &&
-                        FUN_002fce00(1.0471976f, this, other) != 0 &&
-                        FUN_002fce00(1.0471976f, other, this) != 0 &&
+                        CPed_IsFacingEntity(1.0471976f, this, other) != 0 &&
+                        CPed_IsFacingEntity(1.0471976f, other, this) != 0 &&
                         FUN_001f1c50(reinterpret_cast<u8*>(this),
                                      reinterpret_cast<u8*>(other)) != 0) {
                         s32 chatTime = (s32)((GetRandomNumber() & 0xFFFF) % 4000) + 10000;
@@ -2325,7 +2325,7 @@ apply_move:
     newSpeed.z = m_vecFrictionMoveSpeed.z;
     newSpeed.pad = m_vecFrictionMoveSpeed.pad;
     SetFrictionMoveSpeed(newSpeed);
-    if (D_0048A638 != 0) {
+    if (CPed_bUseNewPathFinding != 0) {
         CAnimBlendAssociation* anim = GetMoveAnim();
         if (anim != NULL) {
             f32 speed = anim->m_fSpeed;
@@ -2916,7 +2916,7 @@ void CPed::AlertNearbyPeds() {
         CPed* other = m_apNearPeds[i];
         CVectorPad delta = other->m_matrix.pos - m_matrix.pos;
         if (delta.MagnitudeSqr() < 16.0f &&
-            FUN_002fce00(2.0943952f, other, this) != 0) {
+            CPed_IsFacingEntity(2.0943952f, other, this) != 0) {
             s32 unk = 0;
             if (FUN_001d5878(other, this, &unk) != 0) {
                 CPed_ReactToAttack(other, this);

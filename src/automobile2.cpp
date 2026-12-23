@@ -176,7 +176,7 @@ extern u16 gUString[] __asm__("D_004FF3C8");
 extern u16 D_004FF5C8[];
 extern u32 D_0072CB70[];
 extern s32 D_00487A60;
-extern s32 D_00481910;
+extern s32 gSfxSampleCount __asm__("D_00481910");
 
 extern "C" {
 
@@ -2053,7 +2053,7 @@ s32 VehicleAudio_GetSampleForModel(void* unusedContext, CAutomobile* vehicle, u1
     case 0x271e: return FUN_001612c8(unusedContext, vehicleArg, sampleType);
     case 0x271f: return FUN_00161320(unusedContext, vehicleArg, sampleType);
     case 0x2720: return FUN_00166938(unusedContext, vehicleArg, sampleType);
-    default: return D_00481910 + 0x1752;
+    default: return gSfxSampleCount + 0x1752;
     }
 }
 #else

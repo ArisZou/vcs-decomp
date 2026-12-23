@@ -45,7 +45,7 @@ extern u8 TheCamera_ActiveCam __asm__("D_006F4520");
 extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern f32 D_006F4C98;
 extern f32 D_006F4CBC;
-extern s16 D_006F4CC0;
+extern s16 TheCamera_m_PlayerWeaponMode_Mode __asm__("D_006F4CC0");
 extern s32 TheCamera_m_WideScreenOn __asm__("D_006F4D14");
 extern u8* TheHud __asm__("D_0048F374");
 extern void* gTextObject __asm__("D_0048A2A0");
@@ -1745,7 +1745,7 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286898);
 s32 FUN_00286928(u8* pad) {
     s16 x = FUN_00287640(pad);
     s16 d = (s16)((FUN_00287470(pad) - FUN_00287450(pad)) / 2);
-    if (D_006F4CC0 == 0x2D || D_006F4CC0 == 0xB) {
+    if (TheCamera_m_PlayerWeaponMode_Mode == 0x2D || TheCamera_m_PlayerWeaponMode_Mode == 0xB) {
         f32 scale = *(f32*)(pad + 0xCC);
         x = (s16)(s32)((f32)x * scale);
         d = (s16)(s32)((f32)d * scale);

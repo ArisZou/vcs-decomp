@@ -517,7 +517,7 @@ void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) {
         Font_SetScale(sub->m_fUnk1C);
         Font_SetColor(&sub->m_cUnk20);
         Font_SetJustify(sub->m_nUnk14);
-        FUN_00175408(
+        Timer2_SetScissorRect(
             static_cast<s32>(static_cast<f32>(entry->m_nX) * self->m_fScaleX),
             static_cast<s32>(static_cast<f32>(entry->m_nY) * self->m_fScaleY),
             static_cast<s32>(static_cast<f32>(entry->m_nW) * self->m_fScaleX),
@@ -689,7 +689,7 @@ s32 EmpireHudList_AddSubEntrySprite(
     sub.m_nUnk32 = 0;
 
     sub.m_nId = static_cast<s32>(self->m_nUnk1C++);
-    FUN_0046fe48(&sub, str->m_pData, str->m_nUnk00);
+    String_Assign(&sub, str->m_pData, str->m_nUnk00);
     sub.m_nUnk0C = x;
     sub.m_nUnk10 = y;
     sub.m_nUnk2C = spriteId;
@@ -751,7 +751,7 @@ s32 EmpireHudList_AddSubEntryText(
     sub.m_aUnk34[3] = arg3;
     sub.m_aUnk34[4] = arg4;
     sub.m_aUnk34[5] = arg5;
-    FUN_0046fe48(&sub, str->m_pData, str->m_nUnk00);
+    String_Assign(&sub, str->m_pData, str->m_nUnk00);
     sub.m_nUnk0C = x;
     sub.m_nUnk10 = y;
 
@@ -861,7 +861,7 @@ void EmpireHudList_RemoveSubEntry(CEmpireHudList* self, s32 id) {
     if (src != end) {
         s32 count = static_cast<s32>(end - src);
         while (count > 0) {
-            FUN_0046fe48(dst, src->m_pStr04, src->m_nUnk00);
+            String_Assign(dst, src->m_pStr04, src->m_nUnk00);
             dst->m_nId = src->m_nId;
             dst->m_nUnk0C = src->m_nUnk0C;
             dst->m_nUnk10 = src->m_nUnk10;

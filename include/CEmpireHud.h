@@ -48,7 +48,7 @@ extern "C" {
     void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
     void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
     void FUN_0046f8c0(void* dst, void* str, s32 len);
-    void FUN_0046fe48(void* dst, const void* src, s32 len);
+    void String_Assign(void* dst, const void* src, s32 len) __asm__("FUN_0046fe48");
     void FUN_00470d40(void* str, const char* src);
     void RGBA_Make(CRGBA* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
     s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
@@ -107,7 +107,7 @@ extern "C" {
     void FUN_003f4450(s32 enable, CRGBA* col);
     CRect* FUN_0017a7e8(CRect* r);
     CRect* Rect_Set(CRect* r, f32 left, f32 bottom, f32 right, f32 top) __asm__("FUN_0017a818");
-    void FUN_00175408(s32 x, s32 y, s32 w, s32 h);
+    void Timer2_SetScissorRect(s32 x, s32 y, s32 w, s32 h) __asm__("FUN_00175408");
     void EmpireHudList_FormatText(CEmpireHudList* self, void* format, void* outBuf, EmpireHudSubEntry* sub) __asm__("FUN_001050a0");
     void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00106658");
     void FUN_003af9b8(void* a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);

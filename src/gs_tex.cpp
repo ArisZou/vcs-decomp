@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern "C" {
-    extern u8 D_00520F90[];
+    extern u8 GsBuffer[] __asm__("D_00520F90");
 
     void FUN_002faec8(void);
     void FUN_00317c90(void*, u32, u32);
@@ -108,7 +108,7 @@ int FUN_00174fe0(void) {
 
 int FUN_00175000(void) {
     FUN_00370480(3, 3, 0x280, 0x1C0, 0, 0x280, 0x1C0, 0, 0x31);
-    FUN_00317788(D_00520F90);
+    FUN_00317788(GsBuffer);
     return 1;
 }
 
@@ -119,7 +119,7 @@ int FUN_00175050(void) {
 INCLUDE_ASM("asm/nonmatchings/gs_tex", func_00175058);
 
 void FUN_00175060(u32 param_1, u32 param_2) {
-    FUN_00317c90(D_00520F90, param_1, param_2);
+    FUN_00317c90(GsBuffer, param_1, param_2);
 }
 
 INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00175088);

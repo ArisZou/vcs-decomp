@@ -56,7 +56,7 @@ extern "C" {
     extern u8 _gp[];
     extern u8 D_002F18C0[];
     extern s32 ms_modelInfoPtrs __asm__("D_00486518");
-    extern s32 D_00486B08;
+    extern s32 gMoviePlayerBuffer __asm__("D_00486B08");
     extern s32 CTheScripts_ScriptSpace __asm__("D_0048741C");
     extern s32* ms_pPedPool __asm__("D_00487A94");
     extern s32* ms_pVehiclePool __asm__("D_00487A98");
@@ -90,7 +90,7 @@ extern "C" {
     extern s32 D_004FE70C;
     extern u8 CTheScripts_MissionCleanUp[] __asm__("D_0050C970");
     extern s32 ScriptParams[16] __asm__("D_0050DEF8");
-    extern u8 D_00520F90[];
+    extern u8 GsBuffer[] __asm__("D_00520F90");
     extern u64* D_00520FA8;
     extern s32 D_00672F40;
     extern s32 D_00672F44;
@@ -557,7 +557,7 @@ void CMoviePlayer_Init(void) {
     FUN_004486b0(1);
     FUN_00447670(0, 1, 2, 1);
     FUN_003e2ce8(0, 0, 0, 0x280, 0x1E0);
-    FUN_00447ae0(D_00486B08 + 0x6730C0, 0, 0x280, 0xF0, 0, 0, 1);
+    FUN_00447ae0(gMoviePlayerBuffer + 0x6730C0, 0, 0x280, 0xF0, 0, 0, 1);
     FlushCache(0);
     FUN_00452dc8();
     FUN_0045c1d8();
@@ -572,7 +572,7 @@ void FUN_0040d7d8(void) {
     FUN_004486b0(1);
     FUN_00447670(0, 1, 2, 1);
     FUN_003e2ce8(0, 0, 0, 0x280, 0x1E0);
-    FUN_00447ae0(D_00486B08 + 0x6730C0, 0, 0x280, 0xF0, 0, 0, 1);
+    FUN_00447ae0(gMoviePlayerBuffer + 0x6730C0, 0, 0x280, 0xF0, 0, 0, 1);
     FlushCache(0);
     FUN_00452dc8();
     FUN_0045c1d8();
@@ -600,9 +600,9 @@ void CMoviePlayer_Play(const char* path, u32 arg2, s32 skipAfterFrames) __asm__(
 void CMoviePlayer_Play(const char* path, u32 arg2, s32 skipAfterFrames) {
     FUN_0040dd30(const_cast<char*>(path));
     FUN_0040d930(
-        reinterpret_cast<void*>(D_00486B08 + 0x672F80),
-        reinterpret_cast<u8*>(D_00486B08 + 0x58FF00),
-        reinterpret_cast<u8*>(D_00486B08 + 0x672F48),
+        reinterpret_cast<void*>(gMoviePlayerBuffer + 0x672F80),
+        reinterpret_cast<u8*>(gMoviePlayerBuffer + 0x58FF00),
+        reinterpret_cast<u8*>(gMoviePlayerBuffer + 0x672F48),
         arg2,
         skipAfterFrames);
     FUN_0040e008();
@@ -610,7 +610,7 @@ void CMoviePlayer_Play(const char* path, u32 arg2, s32 skipAfterFrames) {
 #else
 void FUN_0040d8b8(void* param_1, u32 param_2, s32 param_3) {
     FUN_0040dd30(param_1);
-    FUN_0040d930((void*)(D_00486B08 + 0x672F80), (u8*)(D_00486B08 + 0x58FF00), (u8*)(D_00486B08 + 0x672F48), param_2, param_3);
+    FUN_0040d930((void*)(gMoviePlayerBuffer + 0x672F80), (u8*)(gMoviePlayerBuffer + 0x58FF00), (u8*)(gMoviePlayerBuffer + 0x672F48), param_2, param_3);
     FUN_0040e008();
 }
 #endif
@@ -685,11 +685,11 @@ const u32 kMovieAudioObjOffset = 0x673038;
 const u32 kMovieAudioEnabledOffset = 0x6730AC;
 
 inline s32& MovieGlobalInt(u32 offset) {
-    return *reinterpret_cast<s32*>(static_cast<u32>(D_00486B08) + offset);
+    return *reinterpret_cast<s32*>(static_cast<u32>(gMoviePlayerBuffer) + offset);
 }
 
 inline s32 MovieGlobalAddr(u32 offset) {
-    return D_00486B08 + static_cast<s32>(offset);
+    return gMoviePlayerBuffer + static_cast<s32>(offset);
 }
 
 inline void* MovieGlobalPtr(u32 offset) {
@@ -748,7 +748,7 @@ s32 MoviePlayer_Play(void* mpeg, u8* streamBuf, u8* fileStream, u32 allowSkip, s
             FUN_00365cb0(ring, bytesSent);
         }
         FUN_0040e138();
-        if (!playbackStarted && FUN_00288ce0(D_00673094 + D_00486B08) != 0 && MoviePlayer_IsAudioReady() != 0) {
+        if (!playbackStarted && FUN_00288ce0(D_00673094 + gMoviePlayerBuffer) != 0 && MoviePlayer_IsAudioReady() != 0) {
             FUN_003e3570(1);
             playbackStarted = true;
             if (MovieGlobalInt(kMovieAudioEnabledOffset) != 0) {
@@ -782,10 +782,10 @@ void FUN_0040dc30(void) {
 
 #ifdef NON_MATCHING
 s32 MoviePlayer_IsAudioReady(void) {
-    if (*(s32*)((u8*)&D_006730AC + D_00486B08) == 0) {
+    if (*(s32*)((u8*)&D_006730AC + gMoviePlayerBuffer) == 0) {
         return 1;
     }
-    return FUN_001ec8f8((void*)(D_00486B08 + 0x673038));
+    return FUN_001ec8f8((void*)(gMoviePlayerBuffer + 0x673038));
 }
 #else
 __asm__(".balign 8\n");
@@ -834,8 +834,8 @@ void MoviePlayer_Init(void* movieFile) {
         FUN_0031a4a0(mpegObj, 2, 0, 0x174DC8, streamBuf);
     }
 
-    u32 uncachedBuf = ((static_cast<u32>(D_00486B08) + kMovieBufBaseOffset) & 0x0FFFFFFF) | 0x20000000;
-    FUN_00288c80(D_00673094 + D_00486B08, uncachedBuf, MovieGlobalAddr(kMovieVoBufOffset), 2);
+    u32 uncachedBuf = ((static_cast<u32>(gMoviePlayerBuffer) + kMovieBufBaseOffset) & 0x0FFFFFFF) | 0x20000000;
+    FUN_00288c80(D_00673094 + gMoviePlayerBuffer, uncachedBuf, MovieGlobalAddr(kMovieVoBufOffset), 2);
 
     threadParam.stack = MovieGlobalPtr(kMovieYieldStackOffset);
     threadParam.entry = (void*)FUN_0040e110;
@@ -877,7 +877,7 @@ INCLUDE_ASM("asm/nonmatchings/garages2", func_0040E000);
 void MoviePlayer_Shutdown(void) __asm__("FUN_0040e008");
 void MoviePlayer_Shutdown(void) {
     FUN_00365be8(MovieGlobalAddr(kMovieStreamBufOffset));
-    FUN_00288cc8(D_00673094 + D_00486B08);
+    FUN_00288cc8(D_00673094 + gMoviePlayerBuffer);
 
     s32 mpegThreadId = MovieGlobalInt(kMovieMpegThreadIdOffset);
     TerminateThread(mpegThreadId);
@@ -923,11 +923,11 @@ void FUN_0040e130(void) {
 #ifdef NON_MATCHING
 void MoviePlayer_UpdateAudio(void) __asm__("FUN_0040e138");
 void MoviePlayer_UpdateAudio(void) {
-    FUN_001ec910(reinterpret_cast<void*>(D_00486B08 + 0x673038));
+    FUN_001ec910(reinterpret_cast<void*>(gMoviePlayerBuffer + 0x673038));
 }
 #else
 void FUN_0040e138(void) {
-    FUN_001ec910((void*)(D_00486B08 + 0x673038));
+    FUN_001ec910((void*)(gMoviePlayerBuffer + 0x673038));
 }
 #endif
 
@@ -1520,7 +1520,7 @@ u32 LightSet_WriteVuPacket(u32 vuAddr, LightSet* lightSet) {
     D_00520FA8[1] = ((u64)(vuAddr | 0x6C090000) << 32) | 0x10000000;
     u64* packetDst = D_00520FA8 + 2;
     D_00520FA8 = packetDst;
-    u32 space = GsBuffer_GetFreeSpace(D_00520F90);
+    u32 space = GsBuffer_GetFreeSpace(GsBuffer);
     u64* dst = NULL;
     if (space > 0x8F) {
         D_00520FA8 += 0x12;

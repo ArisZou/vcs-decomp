@@ -22,7 +22,7 @@ extern CObject* D_0072D358[32];
 extern u16* gpModelIndices __asm__("D_0048A040");
 extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
 extern f32 ms_fTimeStep __asm__("D_004CD110");
-extern u8 D_004CD180;
+extern u8 CWorld_bIncludeDeadPeds __asm__("D_004CD180");
 extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
 extern f32 D_004A5FDC;
 extern const char D_004A5F38[];
@@ -557,8 +557,8 @@ void UpdateProjectiles(void) {
             s32 w = info->m_eWeaponType;
             if (w == 18) {
                 CVectorPad pos = proj->m_matrix.pos;
-                u8 oldIgnore = D_004CD180;
-                D_004CD180 = 0;
+                u8 oldIgnore = CWorld_bIncludeDeadPeds;
+                CWorld_bIncludeDeadPeds = 0;
                 CWorld_pIgnoreEntity = proj;
                 if (proj->m_bFlag20 ||
                     !CWorld_GetIsLineOfSightClear(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0) ||
@@ -567,7 +567,7 @@ void UpdateProjectiles(void) {
                     RemoveProjectile(info, proj, 1);
                 }
                 CWorld_pIgnoreEntity = NULL;
-                D_004CD180 = oldIgnore;
+                CWorld_bIncludeDeadPeds = oldIgnore;
                 CVector newVel;
                 newVel.x = proj->m_vecFrictionMoveSpeed.x * 1.07f;
                 newVel.y = proj->m_vecFrictionMoveSpeed.y * 1.07f;
