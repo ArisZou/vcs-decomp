@@ -19,13 +19,13 @@ struct CScriptPathEntry {
     CScriptPathVec pos;
 }; // size 0x20
 
-extern CScriptPathEntry D_0070D530[200];
+extern CScriptPathEntry gScriptPaths_0070D530[200] __asm__("D_0070D530");
 
 extern "C" {
 #ifdef NON_MATCHING
 void InitScriptPaths(void) __asm__("FUN_003ab6d8");
 #else
-void FUN_003ab6d8(void);
+void InitScriptPaths(void) __asm__("FUN_003ab6d8");
 #endif
 void RemoveScriptPath(s16 id);
 #ifdef NON_MATCHING
@@ -35,36 +35,46 @@ CScriptPathVec GetScriptPathPos(s16 idx) __asm__("FUN_003ab978");
 s16 GetScriptPathId(s16 idx) __asm__("FUN_003ab9b8");
 void InitScriptPathsWithPriority(s32 initialize, s32 priority) __asm__("FUN_003ab9d8");
 #else
-void FUN_003ab898(s16 id, const CScriptPathVec* pos);
-s16 FUN_003ab928(s16 id);
-CScriptPathVec FUN_003ab978(s16 idx);
-s16 FUN_003ab9b8(s16 idx);
-void FUN_003ab9d8(s32 initialize_p, s32 priority);
+void AddScriptPath(s16 id, const CScriptPathVec* pos) __asm__("FUN_003ab898");
+s16 FindScriptPath(s16 id) __asm__("FUN_003ab928");
+CScriptPathVec GetScriptPathPos(s16 idx) __asm__("FUN_003ab978");
+s16 GetScriptPathId(s16 idx) __asm__("FUN_003ab9b8");
+void InitScriptPathsWithPriority(s32 initialize_p, s32 priority) __asm__("FUN_003ab9d8");
 #endif
-void FUN_003aba18(void);
+void ScriptPathsFn_003aba18(void) __asm__("FUN_003aba18");
 }
 
 #ifdef NON_MATCHING
 // Initializes all script path entries to unused (-1) with a zero position.
 void InitScriptPaths(void) {
     for (u16 i = 0; i < 200; i++) {
-        D_0070D530[i].id = -1;
+        gScriptPaths_0070D530[i].id = -1;
         CScriptPathVec zero;
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
-        D_0070D530[i].pos = zero;
+        gScriptPaths_0070D530[i].pos = zero;
     }
 }
 #else
-void FUN_003ab6d8(void) {
+extern "C" {
+    void InitScriptPaths(void) __asm__("FUN_003ab6d8");
+    void AddScriptPath(s16 id, const CScriptPathVec* pos) __asm__("FUN_003ab898");
+    s16 FindScriptPath(s16 id) __asm__("FUN_003ab928");
+    CScriptPathVec GetScriptPathPos(s16 idx) __asm__("FUN_003ab978");
+    s16 GetScriptPathId(s16 idx) __asm__("FUN_003ab9b8");
+    void InitScriptPathsWithPriority(s32 initialize_p, s32 priority) __asm__("FUN_003ab9d8");
+    void ScriptPathsFn_003aba18(void) __asm__("FUN_003aba18");
+}
+
+void InitScriptPaths(void) {
     for (u16 i = 0; i < 200; i++) {
-        D_0070D530[i].id = -1;
+        gScriptPaths_0070D530[i].id = -1;
         CScriptPathVec zero;
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
-        D_0070D530[i].pos = zero;
+        gScriptPaths_0070D530[i].pos = zero;
     }
 }
 #endif
@@ -76,7 +86,7 @@ void FUN_003ab6d8(void) {
 void RemoveScriptPath(s16 id) {
     u16 first;
     for (first = 0; first < 200; first++) {
-        if (D_0070D530[first].id == id) {
+        if (gScriptPaths_0070D530[first].id == id) {
             break;
         }
     }
@@ -86,7 +96,7 @@ void RemoveScriptPath(s16 id) {
 
     // Retail reloads the matched slot's id on each iteration of this loop.
     u16 end = first;
-    while (end < 200 && D_0070D530[first].id == id) {
+    while (end < 200 && gScriptPaths_0070D530[first].id == id) {
         end++;
     }
 
@@ -94,19 +104,19 @@ void RemoveScriptPath(s16 id) {
     u16 dst = first;
     u16 src = end;
     while (dst < end) {
-        D_0070D530[dst].id = D_0070D530[src].id;
-        D_0070D530[dst].pos = D_0070D530[src].pos;
+        gScriptPaths_0070D530[dst].id = gScriptPaths_0070D530[src].id;
+        gScriptPaths_0070D530[dst].pos = gScriptPaths_0070D530[src].pos;
         dst++;
         src++;
     }
 
     for (u16 slot = 200 - removedCount; slot < 200; slot++) {
-        D_0070D530[slot].id = -1;
+        gScriptPaths_0070D530[slot].id = -1;
     }
 }
 
 // Compatibility wrapper for existing callers in garages2.cpp.
-void FUN_003ab740(s16 id) {
+void ScriptPathsFn_003ab740(s16 id) {
     RemoveScriptPath(id);
 }
 #else
@@ -119,25 +129,25 @@ INCLUDE_ASM("asm/nonmatchings/scriptpaths", FUN_003ab740);
 void AddScriptPath(s16 id, const CScriptPathVec* pos) {
     u16 i = 0;
     while (i < 200) {
-        if (D_0070D530[i].id == -1) {
+        if (gScriptPaths_0070D530[i].id == -1) {
             break;
         }
         i++;
     }
-    D_0070D530[i].id = id;
-    D_0070D530[i].pos = *pos;
+    gScriptPaths_0070D530[i].id = id;
+    gScriptPaths_0070D530[i].pos = *pos;
 }
 #else
-void FUN_003ab898(s16 id, const CScriptPathVec* pos) {
+void AddScriptPath(s16 id, const CScriptPathVec* pos) {
     u16 i = 0;
     while (i < 200) {
-        if (D_0070D530[i].id == -1) {
+        if (gScriptPaths_0070D530[i].id == -1) {
             break;
         }
         i++;
     }
-    D_0070D530[i].id = id;
-    D_0070D530[i].pos = *pos;
+    gScriptPaths_0070D530[i].id = id;
+    gScriptPaths_0070D530[i].pos = *pos;
 }
 #endif
 
@@ -145,16 +155,16 @@ void FUN_003ab898(s16 id, const CScriptPathVec* pos) {
 // Returns the index of the first script path entry matching id, or -1 if absent.
 s16 FindScriptPath(s16 id) {
     for (u16 i = 0; i < 200; i++) {
-        if (D_0070D530[i].id == id) {
+        if (gScriptPaths_0070D530[i].id == id) {
             return i;
         }
     }
     return -1;
 }
 #else
-s16 FUN_003ab928(s16 id) {
+s16 FindScriptPath(s16 id) {
     for (u16 i = 0; i < 200; i++) {
-        if (D_0070D530[i].id == id) {
+        if (gScriptPaths_0070D530[i].id == id) {
             return i;
         }
     }
@@ -165,22 +175,22 @@ s16 FUN_003ab928(s16 id) {
 #ifdef NON_MATCHING
 // Returns the position of the script path entry at idx.
 CScriptPathVec GetScriptPathPos(s16 idx) {
-    return D_0070D530[idx].pos;
+    return gScriptPaths_0070D530[idx].pos;
 }
 #else
-CScriptPathVec FUN_003ab978(s16 idx) {
-    return D_0070D530[idx].pos;
+CScriptPathVec GetScriptPathPos(s16 idx) {
+    return gScriptPaths_0070D530[idx].pos;
 }
 #endif
 
 #ifdef NON_MATCHING
 // Returns the identifier of the script path entry at idx.
 s16 GetScriptPathId(s16 idx) {
-    return D_0070D530[idx].id;
+    return gScriptPaths_0070D530[idx].id;
 }
 #else
-s16 FUN_003ab9b8(s16 idx) {
-    return D_0070D530[idx].id;
+s16 GetScriptPathId(s16 idx) {
+    return gScriptPaths_0070D530[idx].id;
 }
 #endif
 
@@ -193,7 +203,7 @@ void InitScriptPathsWithPriority(s32 initialize, s32 priority) {
     }
 }
 #else
-void FUN_003ab9d8(s32 initialize_p, s32 priority) {
+void InitScriptPathsWithPriority(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
         for (s32 i = 200; i-- != 0;) {
         }
@@ -201,10 +211,10 @@ void FUN_003ab9d8(s32 initialize_p, s32 priority) {
 }
 #endif
 
-void FUN_003aba18(void) {
+void ScriptPathsFn_003aba18(void) {
 #ifdef NON_MATCHING
     InitScriptPathsWithPriority(1, 0xFFFF);
 #else
-    FUN_003ab9d8(1, 0xFFFF);
+    InitScriptPathsWithPriority(1, 0xFFFF);
 #endif
 }
