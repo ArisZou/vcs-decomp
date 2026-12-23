@@ -2,107 +2,129 @@
 
 extern "C" {
 
-extern u8  D_004818AC;
-extern s32 D_004818B4;
-extern s32 D_0070F098[];
+extern u8  gMemcardSlot __asm__("D_004818AC");
+extern s32 gMemcardOpResult __asm__("D_004818B4");
+extern s32 gMemcardSlotStatus[] __asm__("D_0070F098");
 extern s32 CPad_bInvertLook4Pad __asm__("D_00487A5C");
-extern s32 D_00487A58;
+extern s32 gInvertLookPad2 __asm__("D_00487A58");
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
-extern u8  D_0047A7D0;
+extern u8  gMenuElemTypeInfo __asm__("D_0047A7D0");
 extern s32 CMenuManager_m_bWantToLoad __asm__("D_0048A650");
-extern s32 D_0048A674;
+extern s32 gMemcardUIState __asm__("D_0048A674");
 extern u8  DMAudio[] __asm__("D_00520D60");
 
-extern const char D_004B59B0[];
-extern const char D_004B59C0[];
-extern const char D_004B59D8[];
-extern const char D_004B59F0[];
-extern const char D_004B5A08[];
-extern const char D_004B5A18[];
-extern const char D_004B5A28[];
-extern const char D_004B5A40[];
+extern const char gMemcardStr_4B59B0[] __asm__("D_004B59B0");
+extern const char gMemcardStr_4B59C0[] __asm__("D_004B59C0");
+extern const char gMemcardStr_4B59D8[] __asm__("D_004B59D8");
+extern const char gMemcardStr_4B59F0[] __asm__("D_004B59F0");
+extern const char gMemcardStr_4B5A08[] __asm__("D_004B5A08");
+extern const char gMemcardStr_4B5A18[] __asm__("D_004B5A18");
+extern const char gMemcardStr_4B5A28[] __asm__("D_004B5A28");
+extern const char gMemcardStr_4B5A40[] __asm__("D_004B5A40");
 
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
 void* CMenuManager_GetFocusPage(void* self) __asm__("FUN_003b5ba8");
-void* FUN_003b5960(void* self, const char* name);
-void  FUN_003b5bd8(void* self, const char* name);
-void  FUN_003b6250(void* self);
-s32   FUN_003b8450(void* self, u8 arg);
-s32   FUN_003b84a0(void* self);
-s32   FUN_003b84f0(void* self, u8 arg);
-void  FUN_003b7898(void* self, s32 val);
-s32   FUN_0045d980(const char* a, const char* b, s32 len);
-void* FUN_003ce150(void* page, void* str);
-s32   FUN_003ce068(void* elem, const char* name, s32 val);
+void* CMenuManager_FindPage(void* self, const char* name) __asm__("FUN_003b5960");
+void  CMenuManager_SwitchToPage(void* self, const char* name) __asm__("FUN_003b5bd8");
+void  CMenuManager_RefreshPage(void* self) __asm__("FUN_003b6250");
+s32   CMenuManager_CheckSlotStatus(void* self, u8 arg) __asm__("FUN_003b8450");
+s32   CMenuManager_CheckCurrentSlot(void* self) __asm__("FUN_003b84a0");
+s32   CMenuManager_CheckSlotReady(void* self, u8 arg) __asm__("FUN_003b84f0");
+void  CMenuManager_SetSliderValue(void* self, s32 val) __asm__("FUN_003b7898");
+s32   StrNCmp(const char* a, const char* b, s32 len) __asm__("FUN_0045d980");
+void* MenuPage_FindElement(void* page, void* str) __asm__("FUN_003ce150");
+s32   MenuPage_SetElementVisible(void* elem, const char* name, s32 val) __asm__("FUN_003ce068");
 void  InitFXString(void* out, const char* lit, void* tmp) __asm__("FUN_00471070");
 void  FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void  StlPoolFree(void* ptr) __asm__("FUN_0046fcf0");
-void  FUN_001074a8(void);
-void  FUN_00108678(void);
+void  MemcardUI_Helper1074A8(void) __asm__("FUN_001074a8");
+void  MemcardUI_Helper108678(void) __asm__("FUN_00108678");
 void  MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
-float FUN_003157b0(void* a, void* b);
+float MemcardUI_GetSliderPos(void* a, void* b) __asm__("FUN_003157b0");
 void* GetPad(s32 idx) __asm__("FUN_002852a8");
-void  FUN_002837f0(void* pad, s32 val);
+void  CPad_SetMode(void* pad, s32 val) __asm__("FUN_002837f0");
 void  CPad_StartShake(void* pad, s32 a, s32 b) __asm__("FUN_00283908");
-void  FUN_002ae8c8(void* obj);
-void  FUN_002fa5b0(void* obj, s32 a);
-void  FUN_002fa538(void* obj, s32 a);
-void  FUN_00256e60(s32 a, s32 b, s32 c);
-void  FUN_00256c20(s32 a, s32 b, s32 c);
-void  FUN_00257280(s32 a, s32 b, s32 c);
-void  FUN_00257620(s32 a, s32 b, s32 c);
-void  FUN_002579a0(s32 a, s32 b, s32 c);
-void  FUN_00257d20(s32 a, s32 b, s32 c);
-void  FUN_00258000(s32 a, s32 b, s32 c);
+void  MenuPrefs_ResetDefaults(void* obj) __asm__("FUN_002ae8c8");
+void  Audio_SetEffectsMasterVolume(void* obj, s32 a) __asm__("FUN_002fa5b0");
+void  Audio_SetMusicMasterVolume(void* obj, s32 a) __asm__("FUN_002fa538");
+void  MemcardUI_Callback256E60(s32 a, s32 b, s32 c) __asm__("FUN_00256e60");
+void  MemcardUI_Callback256C20(s32 a, s32 b, s32 c) __asm__("FUN_00256c20");
+void  MemcardUI_Callback257280(s32 a, s32 b, s32 c) __asm__("FUN_00257280");
+void  MemcardUI_Callback257620(s32 a, s32 b, s32 c) __asm__("FUN_00257620");
+void  MemcardUI_Callback2579A0(s32 a, s32 b, s32 c) __asm__("FUN_002579a0");
+void  MemcardUI_Callback257D20(s32 a, s32 b, s32 c) __asm__("FUN_00257d20");
+void  MemcardUI_Callback258000(s32 a, s32 b, s32 c) __asm__("FUN_00258000");
+
+s32  MemcardUI_CheckSlot(void) __asm__("FUN_00315f50");
+s32  MemcardUI_CheckSlotReady(void) __asm__("FUN_00315fc0");
+s32  MemcardUI_ClearWantToLoad(void) __asm__("FUN_00315ff0");
+s32  MemcardUI_SetState1(void) __asm__("FUN_00316000");
+s32  MemcardUI_SetState2(void) __asm__("FUN_00316010");
+s32  MemcardUI_OpenPage(void* self) __asm__("FUN_00316028");
+s32  MemcardUI_OnSaveComplete(void) __asm__("FUN_003161c8");
+s32  MemcardUI_OnLoadComplete(void) __asm__("FUN_00316298");
+void MemcardUI_Cleanup(void) __asm__("FUN_00316368");
+s32  MemcardUI_ApplySlider(void* self) __asm__("FUN_00316388");
+s32  MemcardUI_ResetOptions(void) __asm__("FUN_003163d8");
+bool MemcardUI_TestVibration(void* self) __asm__("FUN_00316490");
+s32  MemcardUI_Dispatch256E60A(s32 a, s32 b) __asm__("FUN_003164f0");
+s32  MemcardUI_Dispatch256C20(s32 a, s32 b) __asm__("FUN_00316510");
+s32  MemcardUI_Dispatch256E60B(s32 a, s32 b) __asm__("FUN_00316530");
+s32  MemcardUI_Dispatch257280A(s32 a, s32 b) __asm__("FUN_00316550");
+s32  MemcardUI_Dispatch257280B(s32 a, s32 b) __asm__("FUN_00316570");
+s32  MemcardUI_Dispatch257620(s32 a, s32 b) __asm__("FUN_00316590");
+s32  MemcardUI_Dispatch257D20(s32 a, s32 b) __asm__("FUN_003165b0");
+s32  MemcardUI_Dispatch2579A0(s32 a, s32 b) __asm__("FUN_003165d0");
+s32  MemcardUI_Dispatch258000(s32 a, s32 b) __asm__("FUN_003165f0");
 
 typedef s32 (*DynCastFn)(void*, void*);
 
-s32 FUN_00315f50(void) {
+s32 MemcardUI_CheckSlot(void) {
     const char** cur = (const char**)CMenuManager_GetFocusPage(CMenuManager_GetInstance());
-    if (FUN_0045d980(*cur, D_004B59B0, 0xC) == 0) {
-        return FUN_003b84a0(CMenuManager_GetInstance());
+    if (StrNCmp(*cur, gMemcardStr_4B59B0, 0xC) == 0) {
+        return CMenuManager_CheckCurrentSlot(CMenuManager_GetInstance());
     }
-    return FUN_003b8450(CMenuManager_GetInstance(), D_004818AC);
+    return CMenuManager_CheckSlotStatus(CMenuManager_GetInstance(), gMemcardSlot);
 }
 
-s32 FUN_00315fc0(void) {
-    return FUN_003b84f0(CMenuManager_GetInstance(), D_004818AC);
+s32 MemcardUI_CheckSlotReady(void) {
+    return CMenuManager_CheckSlotReady(CMenuManager_GetInstance(), gMemcardSlot);
 }
 
-s32 FUN_00315ff0(void) {
+s32 MemcardUI_ClearWantToLoad(void) {
     CMenuManager_m_bWantToLoad = 0;
     return 1;
 }
 
-s32 FUN_00316000(void) {
-    D_0048A674 = 1;
+s32 MemcardUI_SetState1(void) {
+    gMemcardUIState = 1;
     return 1;
 }
 
-s32 FUN_00316010(void) {
-    D_0048A674 = 2;
+s32 MemcardUI_SetState2(void) {
+    gMemcardUIState = 2;
     return 1;
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (CSE/reload scheduling diff only)
-s32 FUN_00316028(void* param_1) {
+s32 MemcardUI_OpenPage(void* self) {
     s32 str[4];
     u8 tmp[16];
 
-    if (FUN_0045d980(*(const char**)((u8*)param_1 + 4), D_004B59C0, 0x14) == 0) {
-        InitFXString(str, D_004B59D8, tmp);
-        void* page = FUN_003b5960(CMenuManager_GetInstance(), D_004B59C0);
-        void* elem = FUN_003ce150(page, str);
-        bool bVar4;
-        if (D_0070F098[D_004818AC] == 1) {
-            bVar4 = false;
+    if (StrNCmp(*(const char**)((u8*)self + 4), gMemcardStr_4B59C0, 0x14) == 0) {
+        InitFXString(str, gMemcardStr_4B59D8, tmp);
+        void* page = CMenuManager_FindPage(CMenuManager_GetInstance(), gMemcardStr_4B59C0);
+        void* elem = MenuPage_FindElement(page, str);
+        bool isEnabled;
+        if (gMemcardSlotStatus[gMemcardSlot] == 1) {
+            isEnabled = false;
         } else {
-            bVar4 = D_0070F098[D_004818AC] != 2;
+            isEnabled = gMemcardSlotStatus[gMemcardSlot] != 2;
         }
-        void* c = (elem != NULL && ((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047A7D0) != 0) ? elem : NULL;
-        *(u8*)((u8*)c + 0xED) = bVar4;
-        FUN_003b5bd8(CMenuManager_GetInstance(), *(const char**)((u8*)param_1 + 4));
+        void* c = (elem != NULL && ((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &gMenuElemTypeInfo) != 0) ? elem : NULL;
+        *(u8*)((u8*)c + 0xED) = isEnabled;
+        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), *(const char**)((u8*)self + 4));
         if (str[0] != 0) {
             if ((u32)(str[3] - str[0]) < 0x101) {
                 StlPoolFree((void*)str[0]);
@@ -113,10 +135,10 @@ s32 FUN_00316028(void* param_1) {
         return 1;
     }
 
-    if (D_0070F098[D_004818AC] == 1 || D_0070F098[D_004818AC] == 2) {
+    if (gMemcardSlotStatus[gMemcardSlot] == 1 || gMemcardSlotStatus[gMemcardSlot] == 2) {
         return 0;
     }
-    FUN_003b5bd8(CMenuManager_GetInstance(), *(const char**)((u8*)param_1 + 4));
+    CMenuManager_SwitchToPage(CMenuManager_GetInstance(), *(const char**)((u8*)self + 4));
     return 1;
 }
 #else
@@ -124,75 +146,75 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/memcard_ui", FUN_00316028);
 #endif
 
-s32 FUN_003161c8(void) {
-    FUN_001074a8();
-    if (D_004818B4 == 0) {
-        FUN_003b5bd8(CMenuManager_GetInstance(), D_004B59F0);
-        FUN_003b6250(CMenuManager_GetInstance());
+s32 MemcardUI_OnSaveComplete(void) {
+    MemcardUI_Helper1074A8();
+    if (gMemcardOpResult == 0) {
+        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), gMemcardStr_4B59F0);
+        CMenuManager_RefreshPage(CMenuManager_GetInstance());
     } else {
-        FUN_003b5bd8(CMenuManager_GetInstance(), D_004B5A08);
-        FUN_003b6250(CMenuManager_GetInstance());
+        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), gMemcardStr_4B5A08);
+        CMenuManager_RefreshPage(CMenuManager_GetInstance());
         void* u = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
-        if (D_004818B4 == 1) {
-            FUN_003ce068(u, D_004B5A18, 1);
+        if (gMemcardOpResult == 1) {
+            MenuPage_SetElementVisible(u, gMemcardStr_4B5A18, 1);
         } else {
-            FUN_003ce068(u, D_004B5A18, 0);
+            MenuPage_SetElementVisible(u, gMemcardStr_4B5A18, 0);
         }
     }
     return 1;
 }
 
-s32 FUN_00316298(void) {
-    FUN_001074a8();
-    if (D_004818B4 == 0) {
-        FUN_003b5bd8(CMenuManager_GetInstance(), D_004B5A28);
-        FUN_003b6250(CMenuManager_GetInstance());
+s32 MemcardUI_OnLoadComplete(void) {
+    MemcardUI_Helper1074A8();
+    if (gMemcardOpResult == 0) {
+        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), gMemcardStr_4B5A28);
+        CMenuManager_RefreshPage(CMenuManager_GetInstance());
     } else {
-        FUN_003b5bd8(CMenuManager_GetInstance(), D_004B5A40);
-        FUN_003b6250(CMenuManager_GetInstance());
+        CMenuManager_SwitchToPage(CMenuManager_GetInstance(), gMemcardStr_4B5A40);
+        CMenuManager_RefreshPage(CMenuManager_GetInstance());
         void* u = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
-        if (D_004818B4 == 1) {
-            FUN_003ce068(u, D_004B5A18, 1);
+        if (gMemcardOpResult == 1) {
+            MenuPage_SetElementVisible(u, gMemcardStr_4B5A18, 1);
         } else {
-            FUN_003ce068(u, D_004B5A18, 0);
+            MenuPage_SetElementVisible(u, gMemcardStr_4B5A18, 0);
         }
     }
     return 1;
 }
 
-void FUN_00316368(void) {
-    FUN_00108678();
+void MemcardUI_Cleanup(void) {
+    MemcardUI_Helper108678();
 }
 
-s32 FUN_00316388(void* self) {
+s32 MemcardUI_ApplySlider(void* self) {
     void* mgr = CMenuManager_GetInstance();
-    FUN_003b7898(mgr, (s32)FUN_003157b0(self, (u8*)self + 4));
+    CMenuManager_SetSliderValue(mgr, (s32)MemcardUI_GetSliderPos(self, (u8*)self + 4));
     return 1;
 }
 
-s32 FUN_003163d8(void) {
+s32 MemcardUI_ResetOptions(void) {
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    FUN_002ae8c8(gpMenuPrefs);
-    FUN_002fa5b0(DMAudio, 0x50);
-    FUN_002fa538(DMAudio, 0x70);
+    MenuPrefs_ResetDefaults(gpMenuPrefs);
+    Audio_SetEffectsMasterVolume(DMAudio, 0x50);
+    Audio_SetMusicMasterVolume(DMAudio, 0x70);
     s32 i = 0;
     do {
         void* pad = GetPad(i);
-        FUN_002837f0(pad, 1);
+        CPad_SetMode(pad, 1);
         void* pad2 = GetPad(i);
         i++;
         *(u16*)((u8*)pad2 + 0x92) = 2;
         CPad_bInvertLook4Pad = 0;
     } while (i < 2);
-    D_00487A58 = 0;
+    gInvertLookPad2 = 0;
     return 1;
 }
 
-bool FUN_00316490(void* param_1) {
+bool MemcardUI_TestVibration(void* self) {
     void* page = CMenuManager_GetFocusPage(CMenuManager_GetInstance());
-    void* elem = FUN_003ce150(page, (u8*)param_1 + 4);
+    void* elem = MenuPage_FindElement(page, (u8*)self + 4);
     if (elem != NULL) {
         void* pad = GetPad(0);
         CPad_StartShake(pad, 0x400, 0x80);
@@ -201,48 +223,48 @@ bool FUN_00316490(void* param_1) {
     return 0;
 }
 
-s32 FUN_003164f0(s32 a, s32 b) {
-    FUN_00256e60(a, b, a + 0x10);
+s32 MemcardUI_Dispatch256E60A(s32 a, s32 b) {
+    MemcardUI_Callback256E60(a, b, a + 0x10);
     return 0;
 }
 
-s32 FUN_00316510(s32 a, s32 b) {
-    FUN_00256c20(a, b, a + 0x10);
+s32 MemcardUI_Dispatch256C20(s32 a, s32 b) {
+    MemcardUI_Callback256C20(a, b, a + 0x10);
     return 0;
 }
 
-s32 FUN_00316530(s32 a, s32 b) {
-    FUN_00256e60(a, b, a + 0x10);
+s32 MemcardUI_Dispatch256E60B(s32 a, s32 b) {
+    MemcardUI_Callback256E60(a, b, a + 0x10);
     return 0;
 }
 
-s32 FUN_00316550(s32 a, s32 b) {
-    FUN_00257280(a, b, a + 0x10);
+s32 MemcardUI_Dispatch257280A(s32 a, s32 b) {
+    MemcardUI_Callback257280(a, b, a + 0x10);
     return 0;
 }
 
-s32 FUN_00316570(s32 a, s32 b) {
-    FUN_00257280(a, b, a + 0x10);
+s32 MemcardUI_Dispatch257280B(s32 a, s32 b) {
+    MemcardUI_Callback257280(a, b, a + 0x10);
     return 0;
 }
 
-s32 FUN_00316590(s32 a, s32 b) {
-    FUN_00257620(a, b, a + 0x10);
+s32 MemcardUI_Dispatch257620(s32 a, s32 b) {
+    MemcardUI_Callback257620(a, b, a + 0x10);
     return 0;
 }
 
-s32 FUN_003165b0(s32 a, s32 b) {
-    FUN_00257d20(a, b, a + 0x10);
+s32 MemcardUI_Dispatch257D20(s32 a, s32 b) {
+    MemcardUI_Callback257D20(a, b, a + 0x10);
     return 0;
 }
 
-s32 FUN_003165d0(s32 a, s32 b) {
-    FUN_002579a0(a, b, a + 0x10);
+s32 MemcardUI_Dispatch2579A0(s32 a, s32 b) {
+    MemcardUI_Callback2579A0(a, b, a + 0x10);
     return 0;
 }
 
-s32 FUN_003165f0(s32 a, s32 b) {
-    FUN_00258000(a, b, a + 0x10);
+s32 MemcardUI_Dispatch258000(s32 a, s32 b) {
+    MemcardUI_Callback258000(a, b, a + 0x10);
     return 0;
 }
 
