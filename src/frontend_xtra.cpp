@@ -4,37 +4,37 @@
 extern "C" {
 
 extern void* gTextObject __asm__("D_0048A2A0");
-extern const char* D_00489F38[];
-extern const char D_004B4830[];
-extern const char D_004B4838[];
+extern const char* gFrontendXtra_00489F38[] __asm__("D_00489F38");
+extern const char gFrontendXtra_004B4830[] __asm__("D_004B4830");
+extern const char gFrontendXtra_004B4838[] __asm__("D_004B4838");
 
 void Rect_Set(f32, f32, f32, f32, void*) __asm__("FUN_0017a818");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 void FreeMemory(void*) __asm__("FUN_002bd1a8");
-void* FUN_00387ad0(void*, char*);
-void* FUN_00387e40(void*, void*);
-void* FUN_003e29f8(void*, s32, s32);
+void* FrontendXtraFn_00387ad0(void*, char*) __asm__("FUN_00387ad0");
+void* FrontendXtraFn_00387e40(void*, void*) __asm__("FUN_00387e40");
+void* FrontendXtraFn_003e29f8(void*, s32, s32) __asm__("FUN_003e29f8");
 void Font_PrintStringInternal(void*, s32, s32, void*, void*, s32) __asm__("FUN_003f3d88");
 void Font_SetStyle(u16) __asm__("FUN_003f4000");
 void* Font_GetColor(void) __asm__("FUN_003f4040");
 void Font_SetJustify(u32) __asm__("FUN_003f41e0");
 void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
 void* CText_Construct(void*) __asm__("FUN_003fb340");
-void FUN_00405210(void*, void*);
-s32 FUN_00410ab0(void);
-s32 FUN_0045cd7c(const char*, const char*);
+void FrontendXtraFn_00405210(void*, void*) __asm__("FUN_00405210");
+s32 FrontendXtraFn_00410ab0(void) __asm__("FUN_00410ab0");
+s32 FrontendXtraFn_0045cd7c(const char*, const char*) __asm__("FUN_0045cd7c");
 void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
 s32 StrLen(const char*) __asm__("FUN_0045d680");
 void FormatString(void*, const char*, s32) __asm__("FUN_0045f378");
 u8 ParseIntStr(void*) __asm__("FUN_004605f0");
 void* StlPoolAlloc(s32) __asm__("FUN_0046fc98");
 void StlPoolFree(void*) __asm__("FUN_0046fcf0");
-void FUN_00470f88(void*);
+void FrontendXtraFn_00470f88(void*) __asm__("FUN_00470f88");
 void InitFXString(void*, void*, void*) __asm__("FUN_00471070");
-void FUN_004710f8(void*, void*);
+void FrontendXtraFn_004710f8(void*, void*) __asm__("FUN_004710f8");
 u8* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-f32 FUN_00471e20(u16);
-void FUN_00473238(f32, f32, f32, f32, void*);
+f32 FrontendXtraFn_00471e20(u16) __asm__("FUN_00471e20");
+void FrontendXtraFn_00473238(f32, f32, f32, f32, void*) __asm__("FUN_00473238");
 
 #ifdef NON_MATCHING
 static inline void FXString_Free(FXString* str) {
@@ -60,9 +60,9 @@ static inline char* FXString_Alloc(u32 size) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002f0b20(CFrontendXtraWidget* self) {
+void FrontendXtraFn_002f0b20(CFrontendXtraWidget* self) {
     FXString str;
-    FUN_004710f8(&str, &self->m_pItemsBegin[self->m_nSelected]);
+    FrontendXtraFn_004710f8(&str, &self->m_pItemsBegin[self->m_nSelected]);
     Font_SetStyle(self->m_nUnk68);
     Font_SetJustify(1 << (self->m_nFlagMask & 0x1F));
     f32 rect[4];
@@ -76,10 +76,10 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
     col[2] = rawCol[2];
     col[3] = rawCol[3];
 
-    s32 targetLen = StrLen(D_004B4830);
+    s32 targetLen = StrLen(gFrontendXtra_004B4830);
     bool isMatch = false;
     if ((s32)(str.m_pEnd - str.m_pBegin) == targetLen) {
-        if (FUN_0045cd7c(str.m_pBegin, D_004B4830) == 0) {
+        if (FrontendXtraFn_0045cd7c(str.m_pBegin, gFrontendXtra_004B4830) == 0) {
             isMatch = true;
         }
     }
@@ -89,7 +89,7 @@ void FUN_002f0b20(CFrontendXtraWidget* self) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
         u8* net = CMenuManager_GetInstance();
-        void* text = Text_Get(gTextObject, D_00489F38[*(s32*)(net + 0x78)]);
+        void* text = Text_Get(gTextObject, gFrontendXtra_00489F38[*(s32*)(net + 0x78)]);
         Font_PrintStringInternal(text, self->m_x, self->m_y, col, rect, 1);
     } else {
         if (gTextObject == NULL) {
@@ -107,7 +107,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend_xtra", FUN_002f0b20);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src) {
+s32 FrontendXtraFn_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src) {
     u32 count = (u32)(self->m_pItemsEnd - self->m_pItemsBegin);
     if (idx >= count) {
         return 0;
@@ -126,7 +126,7 @@ s32 FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src) {
                 u32 addLen = (u32)(srcEnd - srcCur);
                 u32 curLen = (u32)(dst->m_pEnd - dst->m_pBegin);
                 if (!(addLen < 0xFFFFFFFF && curLen <= (u32)(-addLen - 2))) {
-                    FUN_00470f88(dst);
+                    FrontendXtraFn_00470f88(dst);
                 }
                 u32 cap = (u32)(dst->m_pCap - dst->m_pBegin);
                 if (cap - 1 < curLen + addLen) {
@@ -175,7 +175,11 @@ s32 FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src) {
 INCLUDE_ASM("asm/nonmatchings/frontend_xtra", FUN_002f0d10);
 #endif
 
-void FUN_002f0f68(CFrontendXtraWidget* self) {
+extern "C" {
+    void FrontendXtraFn_002f0f68(CFrontendXtraWidget* self) __asm__("FUN_002f0f68");
+}
+
+void FrontendXtraFn_002f0f68(CFrontendXtraWidget* self) {
     if (self->m_nType != 0xC) {
         if (self->m_nType == 0xD && self->m_nSelected == 9) {
             if (self->m_nPrevSelected == 8) {
@@ -192,32 +196,32 @@ void FUN_002f0f68(CFrontendXtraWidget* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
-    if (FUN_00410ab0() == 0) {
+s32 FrontendXtraFn_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
+    if (FrontendXtraFn_00410ab0() == 0) {
         return 0;
     }
 
     FXString key;
-    FUN_003e29f8(&key, 0x9C, 0);
-    void* node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    FrontendXtraFn_003e29f8(&key, 0x9C, 0);
+    void* node = FrontendXtraFn_00387ad0(xmlNode, key.m_pBegin);
     FXString_Free(&key);
 
     if (node != NULL) {
-        FUN_003e29f8(&key, 0xAD, 0);
-        void* val = FUN_00387e40(node, key.m_pBegin);
+        FrontendXtraFn_003e29f8(&key, 0xAD, 0);
+        void* val = FrontendXtraFn_00387e40(node, key.m_pBegin);
         self->m_nItemCount = ParseIntStr(val);
         FXString_Free(&key);
     }
 
-    FUN_003e29f8(&key, 0x9D, 0);
-    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    FrontendXtraFn_003e29f8(&key, 0x9D, 0);
+    node = FrontendXtraFn_00387ad0(xmlNode, key.m_pBegin);
     FXString_Free(&key);
 
     if (node != NULL && self->m_nItemCount != 0) {
         s32 i = 0;
         do {
-            FormatString(&key, D_004B4838, i);
-            void* val = FUN_00387e40(node, &key);
+            FormatString(&key, gFrontendXtra_004B4838, i);
+            void* val = FrontendXtraFn_00387e40(node, &key);
             if (val != NULL) {
                 FXString item;
                 u8 pad[16];
@@ -231,12 +235,12 @@ s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
                     FXString* dst = newBuf;
                     for (FXString* p = self->m_pItemsBegin; p != self->m_pItemsEnd; p++) {
                         if (dst != NULL) {
-                            FUN_004710f8(dst, p);
+                            FrontendXtraFn_004710f8(dst, p);
                         }
                         dst++;
                     }
                     if (dst != NULL) {
-                        FUN_004710f8(dst, &item);
+                        FrontendXtraFn_004710f8(dst, &item);
                     }
                     dst++;
                     for (FXString* p = self->m_pItemsBegin; p != self->m_pItemsEnd; p++) {
@@ -255,7 +259,7 @@ s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
                     self->m_pItemsEnd = dst;
                 } else {
                     if (self->m_pItemsEnd != NULL) {
-                        FUN_004710f8(self->m_pItemsEnd, &item);
+                        FrontendXtraFn_004710f8(self->m_pItemsEnd, &item);
                     }
                     self->m_pItemsEnd++;
                 }
@@ -284,13 +288,13 @@ INCLUDE_ASM("asm/nonmatchings/frontend_xtra", func_002F1578);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void* FUN_002f1d38(void* param_1, void* param_2, u16* param_3) {
+void* FrontendXtraFn_002f1d38(void* param_1, void* param_2, u16* param_3) {
     f32 q[4];
-    f32 a = FUN_00471e20(param_3[0]);
-    f32 b = FUN_00471e20(param_3[1]);
-    f32 c = FUN_00471e20(param_3[2]);
-    f32 d = FUN_00471e20(param_3[3]);
-    FUN_00473238(a, b, c, d, q);
+    f32 a = FrontendXtraFn_00471e20(param_3[0]);
+    f32 b = FrontendXtraFn_00471e20(param_3[1]);
+    f32 c = FrontendXtraFn_00471e20(param_3[2]);
+    f32 d = FrontendXtraFn_00471e20(param_3[3]);
+    FrontendXtraFn_00473238(a, b, c, d, q);
     s16 mode = *(s16*)((u8*)param_2 + 8);
     if (mode == 0) {
         f32 out[4];
@@ -298,18 +302,18 @@ void* FUN_002f1d38(void* param_1, void* param_2, u16* param_3) {
         out[1] = q[0];
         out[2] = -q[3];
         out[3] = -q[2];
-        FUN_00405210(param_1, out);
+        FrontendXtraFn_00405210(param_1, out);
     } else if (mode == 1) {
         f32 out[4];
         out[0] = q[3];
         out[1] = -q[2];
         out[2] = -q[1];
         out[3] = q[0];
-        FUN_00405210(param_1, out);
+        FrontendXtraFn_00405210(param_1, out);
     } else {
         q[2] = -q[2];
         q[3] = -q[3];
-        FUN_00405210(param_1, q);
+        FrontendXtraFn_00405210(param_1, q);
     }
     return param_1;
 }
