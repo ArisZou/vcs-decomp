@@ -42,8 +42,8 @@ extern "C" {
     void CRunningScript_StoreParameters(CRunningScript*, u32*, s16) __asm__("FUN_00254f70");
     s32 FUN_00258d38(CRunningScript*, u16, u16);
     void* GetPad(s32) __asm__("FUN_002852a8");
-    s32 FUN_00287640(void*);
-    s32 FUN_00287678(void*);
+    s32 CPad_GetLeftStickX(void*) __asm__("FUN_00287640");
+    s32 CPad_GetLeftStickY(void*) __asm__("FUN_00287678");
 
     void* FUN_001ad900(void*);
     void FUN_001ad960(void*);
@@ -196,8 +196,8 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a7aa0);
     s32 FUN_003a7bc0(CRunningScript* script) {
         CRunningScript_CollectParameters(script, &script->m_nIp, 1, ScriptParams);
         void* p = GetPad(ScriptParams[0]);
-        ScriptParams[0] = FUN_00287640(p);
-        ScriptParams[1] = FUN_00287678(p);
+        ScriptParams[0] = CPad_GetLeftStickX(p);
+        ScriptParams[1] = CPad_GetLeftStickY(p);
         ScriptParams[2] = *(s16*)((u8*)p + 6);
         ScriptParams[3] = *(s16*)((u8*)p + 8);
         CRunningScript_StoreParameters(script, &script->m_nIp, 4);

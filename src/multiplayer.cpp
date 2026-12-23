@@ -463,8 +463,8 @@ s32 CTheScripts_IsPlayerOnAMission(void) __asm__("FUN_00255da8");
 void* CColModel_Construct(void*) __asm__("FUN_00288440");
 s16 FUN_002875d0(CPad* pad);
 s16 FUN_00287608(CPad* pad);
-s16 FUN_00287640(CPad* pad);
-s16 FUN_00287678(CPad* pad);
+s16 CPad_GetLeftStickX(CPad* pad) __asm__("FUN_00287640");
+s16 CPad_GetLeftStickY(CPad* pad) __asm__("FUN_00287678");
 const char* FUN_0028ace0(f32);
 s32 FUN_002af138(s32);
 s32 MenuPrefs_GetWidescreen(s32) __asm__("FUN_002af658");
@@ -5239,8 +5239,8 @@ void UpdatePedAnimInputFlags(CMultiplayerAnimState* state, CPed* ped, CPad* pad,
     UpdateButtonTransition(task, pad->NewState.LeftShoulder1, pad->OldState.LeftShoulder1, 0x20);
     UpdateButtonTransition(task, pad->NewState.RightShoulder1, pad->OldState.RightShoulder1, 0x40);
 
-    s16 stickX = FUN_00287640(pad);
-    s16 stickY = FUN_00287678(pad);
+    s16 stickX = CPad_GetLeftStickX(pad);
+    s16 stickY = CPad_GetLeftStickY(pad);
     s16 oldStickX = FUN_002875d0(pad);
     s16 oldStickY = FUN_00287608(pad);
 

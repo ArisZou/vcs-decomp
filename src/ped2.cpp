@@ -325,9 +325,9 @@ extern s32 D_00486DCC;
 extern s32 D_00486DD0;
 extern CPathFind* gThePaths __asm__("D_00487490");
 extern void* ms_pPedPool __asm__("D_00487A94");
-extern void* D_0048916C;
-extern void* D_00489190;
-extern void* D_00489194;
+extern void* gpShadowPedTex __asm__("D_0048916C");
+extern void* gpBloodPoolTex __asm__("D_00489190");
+extern void* gpFootprintTex __asm__("D_00489194");
 extern s32 CGame_nastyGame __asm__("D_00489F80");
 extern u8* gpModelIndices __asm__("D_0048A040");
 extern s32 D_0048A4C0[];
@@ -484,11 +484,11 @@ void CPed::ProcessControl() {
                 u32 dt = deadTime - 2000;
                 if (dt < 5000) {
                     CShadows_StoreStaticShadow((f32)dt * 0.00015f, 0.0f, 0.0f, (f32)dt * -0.00015f, 4.0f, 1.0f,
-                                 40.0f, 0.0f, reinterpret_cast<u32>(this) + 17, 1, D_00489190,
+                                 40.0f, 0.0f, reinterpret_cast<u32>(this) + 17, 1, gpBloodPoolTex,
                                  &bloodPos, 0xFF, 0xFF, 0, 0, 0, 0.0f, 0.0f);
                 } else if ((m_nFlags6F0 & 0x100000000ULL) == 0) {
                     CShadows_AddPermanentShadow(0.75000006f, 0.0f, 0.0f, -0.75000006f, 4.0f, 1.0f, 1,
-                                 D_00489190, &bloodPos, 0xFF, 0xFF, 0, 0, 40000);
+                                 gpBloodPoolTex, &bloodPos, 0xFF, 0xFF, 0, 0, 40000);
                     m_nFlags6F0 |= 0x100000000ULL;
                 }
             }
@@ -1682,7 +1682,7 @@ void CPed::ProcessControl() {
                 pos.y = m_matrix.pos.y + (f32)(s32)((GetRandomNumber() & 0x7F) - 0x40) * 0.007f;
                 pos.z = m_matrix.pos.z + 1.0f;
                 pos.pad = 0.0f;
-                CShadows_AddPermanentShadow(a1, 0.0f, 0.0f, -a1, 4.0f, 1.0f, 1, D_00489190, &pos,
+                CShadows_AddPermanentShadow(a1, 0.0f, 0.0f, -a1, 4.0f, 1.0f, 1, gpBloodPoolTex, &pos,
                              0xFF, 0xFF, 0, 0, (GetRandomNumber() & 0xFFF) + 2000);
             }
         }
@@ -2285,7 +2285,7 @@ void CPed::PlayFootSteps() {
                 if ((m_nPedFlags2 & 0x3000ULL) != 0) {
                     if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
                         CShadows_AddPermanentShadow(forward.x * 0.16f, forward.y * 0.16f, right.x * 0.16f, right.y * 0.16f,
-                                     4.0f, 1.0f, 1, D_00489194, &pos, 0xFF, 100, 0, 0, 3000);
+                                     4.0f, 1.0f, 1, gpFootprintTex, &pos, 0xFF, 100, 0, 0, 3000);
                     }
                     u32 timer = m_nDeathTime;
                     if (timer < 0x15) {
@@ -2297,7 +2297,7 @@ void CPed::PlayFootSteps() {
                 }
                 if (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH) {
                     CShadows_AddPermanentShadow(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.1f, right.y * 0.1f,
-                                 4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
+                                 4.0f, 1.0f, 1, gpShadowPedTex, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
                 }
                 if (Rain <= 0.1f || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
                     if (IsPedPlayer() != 0) {
@@ -2318,7 +2318,7 @@ void CPed::PlayFootSteps() {
                 if ((m_nPedFlags2 & 0x3000ULL) != 0) {
                     if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
                         CShadows_AddPermanentShadow(forward.x * 0.12f, forward.y * 0.12f, right.x * 0.12f, right.y * 0.12f,
-                                     4.0f, 1.0f, 1, D_00489194, &pos, 0xFF, 100, 0, 0, 3000);
+                                     4.0f, 1.0f, 1, gpFootprintTex, &pos, 0xFF, 100, 0, 0, 3000);
                     }
                     u32 timer = m_nDeathTime;
                     if (timer < 0x15) {
@@ -2330,7 +2330,7 @@ void CPed::PlayFootSteps() {
                 }
                 if (isNotSkater && (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH)) {
                     CShadows_AddPermanentShadow(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
-                                 4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
+                                 4.0f, 1.0f, 1, gpShadowPedTex, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
                 }
                 if (Rain <= 0.1f || CCullZones_CamNoRain() != 0 || CCullZones_PlayerNoRain() != 0) {
                     if (IsPedPlayer() != 0) {
@@ -2389,7 +2389,7 @@ void CPed::PlayFootSteps() {
             if ((m_nPedFlags2 & 0x3000ULL) != 0) {
                 if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
                     CShadows_AddPermanentShadow(forward.x * 0.16f, forward.y * 0.16f, right.x * 0.16f, right.y * 0.16f,
-                                 4.0f, 1.0f, 1, D_00489194, &posL, 0xFF, 100, 0, 0, 3000);
+                                 4.0f, 1.0f, 1, gpFootprintTex, &posL, 0xFF, 100, 0, 0, 3000);
                 }
                 u32 timer = m_nDeathTime;
                 if (timer < 0x15) {
@@ -2401,7 +2401,7 @@ void CPed::PlayFootSteps() {
             }
             if (isNotSkater && (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH)) {
                 CShadows_AddPermanentShadow(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
-                             4.0f, 1.0f, 1, D_0048916C, &posL, 5, 0xFA, 0xFA, 0x32, 5000);
+                             4.0f, 1.0f, 1, gpShadowPedTex, &posL, 5, 0xFA, 0xFA, 0x32, 5000);
             }
             if (!footPosRValid) {
                 TransformToNode(footPosR, 10);
@@ -2414,7 +2414,7 @@ void CPed::PlayFootSteps() {
             if ((m_nPedFlags2 & 0x3000ULL) != 0) {
                 if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
                     CShadows_AddPermanentShadow(forward.x * 0.12f, forward.y * 0.12f, right.x * 0.12f, right.y * 0.12f,
-                                 4.0f, 1.0f, 1, D_00489194, &posR, 0xFF, 100, 0, 0, 3000);
+                                 4.0f, 1.0f, 1, gpFootprintTex, &posR, 0xFF, 100, 0, 0, 3000);
                 }
                 u32 timer = m_nDeathTime;
                 if (timer < 0x15) {
@@ -2426,7 +2426,7 @@ void CPed::PlayFootSteps() {
             }
             if (isNotSkater && (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH)) {
                 CShadows_AddPermanentShadow(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
-                             4.0f, 1.0f, 1, D_0048916C, &posR, 5, 0xFA, 0xFA, 0x32, 5000);
+                             4.0f, 1.0f, 1, gpShadowPedTex, &posR, 5, 0xFA, 0xFA, 0x32, 5000);
             }
         }
     }

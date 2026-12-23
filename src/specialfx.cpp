@@ -154,7 +154,7 @@ extern "C" {
     extern u16 D_00481F30[36];
     extern f32 D_00481F78[6];
     extern f32 D_00481F90[6];
-    extern u32* D_0048919C;
+    extern u32* gpWalkDontTex __asm__("D_0048919C");
     extern u16 D_004A0C90[12];
     extern void* D_00481D60;
     extern u32 D_00488784;
@@ -1415,10 +1415,10 @@ extern "C" void FUN_0016b140(void) {
             }
             CShinyText* st = &D_004DF3D0[i];
             if (st->m_nType == 1) {
-                if (curTex != D_0048919C) {
+                if (curTex != gpWalkDontTex) {
                     FUN_0016b5e8();
-                    RwRenderStateSet(1, *D_0048919C);
-                    curTex = D_0048919C;
+                    RwRenderStateSet(1, *gpWalkDontTex);
+                    curTex = gpWalkDontTex;
                 }
             } else if (st->m_nType == 2) {
                 if (curTex != NULL) {

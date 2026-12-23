@@ -231,7 +231,7 @@ void Font_SetScale(f32) __asm__("FUN_003f40b0");
 void* FUN_003fb1a8(void*, const char*);
 void* CText_Construct(void*) __asm__("FUN_003fb340");
 void FUN_00408f10(void*, s32);
-f32 FUN_0044a008(f32);
+f32 ceilf(f32) __asm__("FUN_0044a008");
 f32 GameCos(f32) __asm__("FUN_0044a0e0");
 f32 FloorF(f32) __asm__("FUN_0044a1e8");
 f32 GameSin(f32) __asm__("FUN_0044a2d0");
@@ -2306,10 +2306,10 @@ void CRadar_DrawRadarMap(CRadar* radar) {
     f32 floorMaxX = FloorF(maxTileX);
     f32 floorMinY = FloorF(minTileY);
     f32 floorMaxY = FloorF(maxTileY);
-    if (floorMinX == floorMaxX && (minTileX - FloorF(minTileX)) < (FUN_0044a008(maxTileX) - maxTileX)) {
+    if (floorMinX == floorMaxX && (minTileX - FloorF(minTileX)) < (ceilf(maxTileX) - maxTileX)) {
         floorMinX -= 1.0f;
     }
-    if (floorMinY == floorMaxY && (minTileY - FloorF(minTileY)) < (FUN_0044a008(maxTileY) - maxTileY)) {
+    if (floorMinY == floorMaxY && (minTileY - FloorF(minTileY)) < (ceilf(maxTileY) - maxTileY)) {
         floorMinY -= 1.0f;
     }
     RwRenderStateSet(0xB, 0);

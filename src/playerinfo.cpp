@@ -93,7 +93,7 @@ void FUN_00378dd8(void*);
 void FUN_0037c0e8(void*);
 void FUN_0037c3f8(void*, s32, s32, s32);
 void* FUN_0038e9f8(void*, void*, void*);
-void FUN_003af508(void*, s32, s32);
+void CMessages_AddBigMessage(void*, s32, s32) __asm__("FUN_003af508");
 void FUN_003bb670(CPed*, s32, ...);
 void FUN_003cba50(s32);
 void CPed_ClearObjective(void) __asm__("FUN_003bc778");
@@ -1390,7 +1390,7 @@ void SetPlayerWasted(CPlayerInfo* player) {
                 gTextObject = (u8*)CText_Construct(AllocMemory(5000));
             }
             void* msg = Text_Get(gTextObject, D_004ADE18);
-            FUN_003af508(msg, 4000, 2);
+            CMessages_AddBigMessage(msg, 4000, 2);
             D_004CD394++;
             CPed* ped = (CPed*)FUN_0024a430();
             if (ped != NULL) {
@@ -1418,7 +1418,7 @@ void SetPlayerBusted(CPlayerInfo* player) {
             }
             void* msg = Text_Get(gTextObject, D_004ADE20);
             FUN_00318f20();
-            FUN_003af508(msg, 5000, 2);
+            CMessages_AddBigMessage(msg, 5000, 2);
             D_004CD398++;
             CPed* ped = (CPed*)FUN_0024a430();
             if (ped != NULL) {
@@ -1452,7 +1452,7 @@ void FUN_0024a670(u8* p) {
                 gTextObject = (u8*)CText_Construct(AllocMemory(5000));
             }
             void* msg = Text_Get(gTextObject, D_004ADE18);
-            FUN_003af508(msg, 4000, 2);
+            CMessages_AddBigMessage(msg, 4000, 2);
             D_004CD394++;
             u8* ped = (u8*)FUN_0024a430();
             if (ped != NULL) {
@@ -1479,7 +1479,7 @@ void FUN_0024a770(u8* p) {
             }
             void* msg = Text_Get(gTextObject, D_004ADE20);
             FUN_00318f20();
-            FUN_003af508(msg, 5000, 2);
+            CMessages_AddBigMessage(msg, 5000, 2);
             D_004CD398++;
             u8* ped = (u8*)FUN_0024a430();
             if (ped != NULL) {

@@ -82,8 +82,8 @@ extern "C" {
     void FUN_003ef018(void*, void*, void*, void*, void*);
     void* CPed_IsGangMember(void*) __asm__("FUN_0020c320");
     s64 FUN_002864a8(void*);
-    s64 FUN_00287640(void*);
-    s64 FUN_00287678(void*);
+    s64 CPad_GetLeftStickX(void*) __asm__("FUN_00287640");
+    s64 CPad_GetLeftStickY(void*) __asm__("FUN_00287678");
     s64 FUN_00287410(void*);
     s64 FUN_00287430(void*);
     s64 FUN_00287450(void*);

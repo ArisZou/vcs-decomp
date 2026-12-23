@@ -183,7 +183,7 @@ extern "C" {
     void FUN_003f29d8(f32 p1, void* self, void* p3, void* p4);
     f32 Acos(f32 x) __asm__("FUN_0044a448");
     f32 FUN_0044a548(f32 x);
-    f32 FUN_0044a008(f32 x);
+    f32 ceilf(f32 x) __asm__("FUN_0044a008");
     void FUN_00407b68(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos, s32 type, u32* pStop);
 }
 
@@ -5413,7 +5413,7 @@ afterLights:
         if (dustRate < 2.0f) {
             dustRate = 2.0f;
         }
-        f32 count = FUN_0044a008((f32)(s32)dustRate *
+        f32 count = ceilf((f32)(s32)dustRate *
                                  (m_aWheelSkidUnk[1] - 0.112500004f) * 9.302326f);
         f32 radius = 10.0f;
         if (m_nModelIndex == -0x3cb || m_nModelIndex == -0x3cc) {

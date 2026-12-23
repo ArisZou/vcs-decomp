@@ -7,7 +7,7 @@ extern "C" {
     extern u32 D_004E5C90[3];
     extern void* D_004E5CA8;
 
-    u32 FUN_00366480(const char* str);
+    u32 CKeyGen_GetUppercaseKey(const char* str) __asm__("FUN_00366480");
     void FUN_00394a90(void* vehicleModelInfo);
     void CSprite2d_ctor(void* obj) __asm__("FUN_003dfb58");
 }
@@ -35,7 +35,7 @@ void FUN_001a7c30(void) {
 }
 
 CBaseModelInfo* CModelInfo::GetModelInfo(const char* name, s32* id) {
-    u32 key = FUN_00366480(name);
+    u32 key = CKeyGen_GetUppercaseKey(name);
     for (s32 i = 0; i < ms_numModelInfos; i++) {
         CBaseModelInfo* mi = ms_modelInfoPtrs[i];
         if (mi != NULL && mi->m_hashKey == key) {

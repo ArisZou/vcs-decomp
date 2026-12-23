@@ -134,7 +134,7 @@ extern "C" {
     void FUN_0035c378(void);
     void FUN_0035c9e0(void);
     f32 FUN_0035de80(f32* p1, f32* p2);
-    f32 FUN_0044a008(f32 x);
+    f32 ceilf(f32 x) __asm__("FUN_0044a008");
     f32* FUN_0018f4c0(void* cam);
     f32 FUN_0018f3f8(void* cam);
     u8* FUN_0018f440(void* cam);
@@ -1026,10 +1026,10 @@ void FUN_0035dea8(RwV2d* poly, s32 numVerts, void (*scanFunc)(CSector*)) {
 
     RwV2d* pLeft = &poly[leftCur];
     RwV2d* pRight = &poly[rightCur];
-    f32 rCeil = FUN_0044a008(pRight->y);
+    f32 rCeil = ceilf(pRight->y);
     f32 rSlope = FUN_0035de80((f32*)pRight, (f32*)&poly[rightNext]);
     f32 rx = pRight->x + rSlope * (rCeil - pRight->y);
-    f32 lCeil = FUN_0044a008(pLeft->y);
+    f32 lCeil = ceilf(pLeft->y);
     f32 lSlope = FUN_0035de80((f32*)pLeft, (f32*)&poly[leftNext]);
     f32 lx = pLeft->x + lSlope * (lCeil - pLeft->y);
 
@@ -1088,7 +1088,7 @@ void FUN_0035dea8(RwV2d* poly, s32 numVerts, void (*scanFunc)(CSector*)) {
                         }
                     } while (curY == (s32)poly[leftNext].y);
                     lSlope = FUN_0035de80((f32*)pL, (f32*)&poly[leftNext]);
-                    nextLx = pL->x + lSlope * (FUN_0044a008(pL->y) - pL->y);
+                    nextLx = pL->x + lSlope * (ceilf(pL->y) - pL->y);
                     if (lSlope < 0.0f && (s32)nextLx < minX) {
                         minX = (s32)nextLx;
                     }
@@ -1141,7 +1141,7 @@ void FUN_0035dea8(RwV2d* poly, s32 numVerts, void (*scanFunc)(CSector*)) {
                         }
                     } while (curY == (s32)poly[rightNext].y);
                     rSlope = FUN_0035de80((f32*)pR, (f32*)&poly[rightNext]);
-                    nextRx = pR->x + rSlope * (FUN_0044a008(pR->y) - pR->y);
+                    nextRx = pR->x + rSlope * (ceilf(pR->y) - pR->y);
                     if (rSlope >= 0.0f && maxX < (s32)nextRx) {
                         maxX = (s32)nextRx;
                     }

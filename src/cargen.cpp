@@ -56,7 +56,7 @@ extern "C" {
     extern u8* D_00489250;
     extern void* ms_pPedPool __asm__("D_00487A94");
     extern void* ms_pObjectPool __asm__("D_00487AA4");
-    extern u32 D_0048FCB0;
+    extern u32 gpFrontendSource __asm__("D_0048FCB0");
     extern s32 D_004BE560[][2];
     extern s32 D_004BE2E0[];
     extern s32 D_004BE2F0[];
@@ -101,7 +101,7 @@ extern "C" {
     void FUN_003af028(void* text, s32 a, s32 b);
     void FUN_003af240(void* text, s32 a, s32 b);
     void FUN_003af160(void* text, s32 a, u16 b, s32 c, s32 d);
-    void FUN_003af508(void* text, s32 a, u16 b);
+    void CMessages_AddBigMessage(void* text, s32 a, u16 b) __asm__("FUN_003af508");
     void FUN_003af608(void* text, s32 a, u16 b);
     bool IsVehicleDoingStunt(CVehicle* veh, s32 checkStoppie) __asm__("FUN_003d8fe0");
     s64 CommandDetachCarDoor(CRunningScript* script) __asm__("FUN_003d9218");
@@ -126,7 +126,7 @@ extern "C" {
     s32 CPool_GetIndex(void* pool, void* item) __asm__("FUN_00478928");
     void FUN_002d13d0(void* autoPilot, s32 nodeIndex, f32* out);
     void FUN_001988a8(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2);
-    void FUN_00473e30(void);
+    void FrontendSource_Alloc(void) __asm__("FUN_00473e30");
     s32 FUN_002fae30(void* self, s32 value);
     void FUN_002fac60(void* self, u8 value, s32 param3);
     void FUN_0042ad80(void* p);
@@ -1209,8 +1209,8 @@ s64 ScriptCmd_SetCarZoneParam(CRunningScript* script) {
         zoneIndex = FUN_002fae30(DMAudio, zoneIndex);
         ScriptParams[1] = zoneIndex;
     }
-    if (D_0048FCB0 == 0) {
-        FUN_00473e30();
+    if (gpFrontendSource == 0) {
+        FrontendSource_Alloc();
     }
     FUN_002fac60(DMAudio, static_cast<u8>(ScriptParams[0]), zoneIndex);
     return 0;
@@ -3634,7 +3634,7 @@ s64 ScriptCmd_ShowTextWithOffset(CRunningScript* script) {
     }
     void* text = Text_Get(gTextObject, key);
     CRunningScript_CollectParameters(script, &script->m_nIp, 2, ScriptParams);
-    FUN_003af508(text, ScriptParams[0], (u16)(ScriptParams[1] - 1));
+    CMessages_AddBigMessage(text, ScriptParams[0], (u16)(ScriptParams[1] - 1));
     return 0;
 }
 #else

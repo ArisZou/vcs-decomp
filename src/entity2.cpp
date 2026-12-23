@@ -40,7 +40,7 @@ extern "C" {
     int FUN_003c34d0(CEntity* e);
     extern u8* gGameState __asm__("D_0048F820");
     extern void* gpShadowExplosionTex __asm__("D_0048917C");
-    extern void* D_0048916C;
+    extern void* gpShadowPedTex __asm__("D_0048916C");
     extern void* gpCoronaTexture[] __asm__("D_00487758");
     void UpdateRwFrame(CEntity* e) __asm__("FUN_003c3208");
     void CRect_Ctor(CRect* r) __asm__("FUN_002bf1a8");
@@ -375,7 +375,7 @@ void CEntity::PreRender() {
                     s16 strength = gTimeCycle->m_nCurrentShadowStrength;
                     u8 c = (u8)strength;
                     FUN_0038a000(0.4f, 0.0f, 0.0f, 0.4f, 20.0f, 1.0f, 0.0f,
-                                 1, D_0048916C, &pos, strength, c, c, c, 0, 0, 0);
+                                 1, gpShadowPedTex, &pos, strength, c, c, c, 0, 0, 0);
                 }
             }
             goto traffic_lights;

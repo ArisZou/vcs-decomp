@@ -138,7 +138,7 @@ extern "C" {
     void FUN_0027f1b0(void);
     extern const char D_004B0920[];
     CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
-    u64 FUN_003cbdc8(s32);
+    u64 CStreaming_GetModelFlags(s32) __asm__("FUN_003cbdc8");
     void CStreaming_RequestModel(s32, s32, const char*) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32) __asm__("FUN_003cba50");
     s32 CStreaming_HasModelLoaded(s32) __asm__("FUN_003cba78");
@@ -735,7 +735,7 @@ void CCutsceneMgr::RestorePlayerWeapons(void) {
     CPed* playerPed = (CPed*)FindPlayerPed();
     for (s32 i = 0; i < m_numRestoreItems; i++) {
         s32 modelId = GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId;
-        FUN_003cbdc8(modelId);
+        CStreaming_GetModelFlags(modelId);
         CStreaming_RequestModel(modelId, 1, D_004B0920);
         if (GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
             CStreaming_RequestModel(GetWeaponInfoForType(m_pData->m_aRestoreModels[i])->m_nModelId2, 1, D_004B0920);
@@ -1465,7 +1465,7 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281c20);
 // Logic-verified against SLUS_215.90
 void VehicleCheat(s32 model) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    u64 flags = FUN_003cbdc8(model);
+    u64 flags = CStreaming_GetModelFlags(model);
     CStreaming_RequestModel(model, 1, 0);
     CStreaming_LoadAllRequestedModels(0);
 

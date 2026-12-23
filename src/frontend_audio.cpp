@@ -7,7 +7,7 @@ extern "C" {
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern void* gpMenuPrefs __asm__("D_0048F3D0");
     extern u8 D_004CD2A8;
-    extern u32 D_0048FCB0;
+    extern u32 gpFrontendSource __asm__("D_0048FCB0");
     extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
     extern u8 D_00486140;
     extern f32 TheCamera_m_matrix_pos_z __asm__("D_006F4508");
@@ -33,9 +33,9 @@ extern "C" {
     u32 FUN_0010e8d0(void*);
     void* FUN_001b5768(void*);
     u8 FUN_002af270(void*);
-    void FUN_00468318(s32);
+    void DelayThread(s32) __asm__("FUN_00468318");
     void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
-    void FUN_00473e30(void);
+    void FrontendSource_Alloc(void) __asm__("FUN_00473e30");
 }
 
 extern "C" {
@@ -160,8 +160,8 @@ u8 FUN_00188f98(u8* param_1) {
             u8* veh = (u8*)FUN_001b5768(AudioManager);
             if (veh != NULL) {
                 if (FUN_0018ba10(param_1, veh) == 0 && FUN_0018bab8(param_1, veh) == 0) {
-                    if (D_0048FCB0 == 0) {
-                        FUN_00473e30();
+                    if (gpFrontendSource == 0) {
+                        FrontendSource_Alloc();
                     }
                     return veh[0x2ba];
                 }
@@ -324,7 +324,7 @@ void FUN_0018b4b8(u8* param_1) {
     if (param_1[0] != 0 && param_1[2] == 0 && param_1[0x578] == 2) {
         while (FUN_0018cb18() != 0) {
             FUN_0018cb40(0);
-            FUN_00468318(1000);
+            DelayThread(1000);
         }
         param_1[0x576] = 0x71;
     }
@@ -393,8 +393,8 @@ u8 FUN_0018b820(u8* param_1) {
     if (FUN_0018bab8(param_1, veh) != 0) {
         return 0x20;
     }
-    if (D_0048FCB0 == 0) {
-        FUN_00473e30();
+    if (gpFrontendSource == 0) {
+        FrontendSource_Alloc();
     }
     if (veh[0x2ba] == 0x6f) {
         if (gpMenuPrefs == NULL) {
@@ -481,8 +481,8 @@ u32 FUN_0018bb50(u8* param_1) {
 __asm__(".balign 8\n");
 
 u32 FUN_0018bb98(u8* param_1, s32 param_2, s32 param_3) {
-    if (D_0048FCB0 == 0) {
-        FUN_00473e30();
+    if (gpFrontendSource == 0) {
+        FrontendSource_Alloc();
     }
     return param_2 == param_3;
 }

@@ -243,7 +243,7 @@ extern "C" {
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, const char*) __asm__("FUN_003fb1a8");
-    void FUN_003af508(void*, s32, s32);
+    void CMessages_AddBigMessage(void*, s32, s32) __asm__("FUN_003af508");
     void CTimer_Suspend(void) __asm__("FUN_002f4ca8");
     void FUN_0010d368(void*);
     void FUN_003cbe68(void*);
@@ -1720,7 +1720,7 @@ void CGameLogic_UpdateShortCut(void) {
                         gTextObject = CText_Construct(AllocMemory(5000));
                     }
                     void* txt = Text_Get(gTextObject, D_004ADFA0);
-                    FUN_003af508(txt, 0x1194, 6);
+                    CMessages_AddBigMessage(txt, 0x1194, 6);
                     if (gRadar == NULL) {
                         CRadar_Alloc();
                     }

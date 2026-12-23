@@ -259,7 +259,7 @@ f32* FUN_0024a238(void);
 void CTheZones_GetZoneInfoForTimeOfDay(void* zones, CVectorPad* pos, u16* outFreqs) __asm__("FUN_00368260");
 u32 GetMainHeap(void) __asm__("FUN_002bb658");
 u32 CSimpleAllocator_GetFreeSpace(u32 a) __asm__("FUN_002bc1a8");
-u64 FUN_003cbdc8(s32 mi);
+u64 CStreaming_GetModelFlags(s32 mi) __asm__("FUN_003cbdc8");
 s32 FindNodeClosestToCoors(f32 distLimit, void* pathFind, CVector* pos, s32 a, s32 b, s32 c, s32 d, s32 type, s32 e) __asm__("FUN_00268880");
 s32 CCarCtrl_OkToCreateVehicleAtThisPosition(void) __asm__("FUN_0043c938");
 s32 FUN_00432800(u16* zoneFreqs);
@@ -478,7 +478,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
         }
     }
 
-    if (model >= 0 && (FUN_003cbdc8(model) & 2) != 0) {
+    if (model >= 0 && (CStreaming_GetModelFlags(model) & 2) != 0) {
         return;
     }
 

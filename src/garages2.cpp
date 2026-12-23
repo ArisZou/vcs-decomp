@@ -371,7 +371,7 @@ extern "C" {
     void FUN_00467f78(s32);
     void FUN_00467fe0(s32);
     void FUN_00468048(s32);
-    void FUN_00468318(s32);
+    void DelayThread(s32) __asm__("FUN_00468318");
     void FUN_004683e0(s32, s32);
     void FUN_0046a530(s32);
     void FUN_0046cb70(void);
@@ -800,11 +800,11 @@ void MoviePlayer_WaitForDiscReady(void) {
             s32 discState = FUN_0044f068();
             s32 driveStatus = FUN_0044ed60(1);
             if (discState != 1 && driveStatus != 6) break;
-            FUN_00468318(1000);
+            DelayThread(1000);
         }
         FUN_0044ed60(0);
         if (FUN_0044f040() == 0x14) break;
-        FUN_00468318(1000);
+        DelayThread(1000);
     }
 }
 #else

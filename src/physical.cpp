@@ -41,7 +41,7 @@ extern "C" {
     CPhysical* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 CWorld_ProcessLineOfSight(void* start, void* end, void* colPoint, void* colEnt, s32 b, s32 v, s32 p, s32 o) __asm__("FUN_001908c0");
     f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
-    f32 FUN_0044a008(f32 x);
+    f32 ceilf(f32 x) __asm__("FUN_0044a008");
     s32 IsPedPlayer(CPhysical* self) __asm__("FUN_0020c310");
     s32 GetVehicleAppearance(CPhysical* self) __asm__("FUN_003e6938");
     s32 FUN_0034a220(CPhysical* self);
@@ -951,10 +951,10 @@ void CPhysical::ProcessShift() {
             s32 pedFlag = IsPedPlayer(this);
             f32 dist = PhysSqrt(distSq);
             if (pedFlag != 0 && static_cast<CPed*>(this)->m_pCurrentPhysSurface != NULL) {
-                f32 s = FUN_0044a008((dist + dist) * 3.3333333f);
+                f32 s = ceilf((dist + dist) * 3.3333333f);
                 steps = (u32)(s32)((s > 4.0f) ? s : 4.0f) & 0xFF;
             } else {
-                f32 s = FUN_0044a008(dist * 3.3333333f);
+                f32 s = ceilf(dist * 3.3333333f);
                 steps = (u32)(s32)((s > 2.0f) ? s : 2.0f) & 0xFF;
             }
             if (pedFlag != 0 && m_bHasHitWall) {
@@ -968,7 +968,7 @@ void CPhysical::ProcessShift() {
     } else if (IsVehicle()) {
         f32 denom = (m_nEntityStatus == STATUS_PLAYER) ? 0.3f : 0.4f;
         f32 speed = PhysSqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
-        steps = (u32)(s32)FUN_0044a008((speed * ms_fTimeStep) / denom) & 0xFF;
+        steps = (u32)(s32)ceilf((speed * ms_fTimeStep) / denom) & 0xFF;
         if (steps == 0) steps = 1;
         stepDt = savedDt / (f32)steps;
         if (steps > 2) {
@@ -1026,7 +1026,7 @@ void CPhysical::ProcessShift() {
         }
         f32 distSq = speedSq * ms_fTimeStep * ms_fTimeStep;
         if (distSq >= minDistSq) {
-            steps = (u32)(s32)FUN_0044a008(PhysSqrt(distSq) * scale) & 0xFF;
+            steps = (u32)(s32)ceilf(PhysSqrt(distSq) * scale) & 0xFF;
             stepDt = savedDt / (f32)steps;
         }
     }

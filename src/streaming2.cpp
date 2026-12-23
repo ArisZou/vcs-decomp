@@ -153,7 +153,7 @@ extern "C" {
     void RpClumpForAllAtomics(void* clump, void (*cb)(void*, s32), s32 model) __asm__("FUN_002c01f8");
     void* FUN_00324a50(void* hdr, void* buf, s32 arg);
     void FUN_003606c8(void);
-    u32 FUN_00366480(const char* str);
+    u32 CKeyGen_GetUppercaseKey(const char* str) __asm__("FUN_00366480");
     s32 CTheZones_GetLevelFromPosition(s32* islandPtr) __asm__("FUN_00367880");
     void CTheZones_GetZoneInfoForTimeOfDay(s32* islandPtr, void* pos, void* outZone) __asm__("FUN_00368260");
     s32 CTxdStore_FindTxdSlot(const char* name) __asm__("FUN_003a5830");
@@ -566,24 +566,24 @@ INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c7ed8);
 // Logic-verified against SLUS_215.90
 void CStreaming_RequestSpecialModel(CStreaming* self, s32 model, const char* name, u32 flags) {
     CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
-    u32 nameHash = FUN_00366480(name);
-    u32 playerHash = FUN_00366480(D_00487408);
-    u32 csplrHash = FUN_00366480(D_004BD9F0);
+    u32 nameHash = CKeyGen_GetUppercaseKey(name);
+    u32 playerHash = CKeyGen_GetUppercaseKey(D_00487408);
+    u32 csplrHash = CKeyGen_GetUppercaseKey(D_004BD9F0);
     if (nameHash == csplrHash) {
         for (s32 i = 0; *D_0048A090[i] != '\0'; i++) {
-            if (playerHash == FUN_00366480(D_0048A048[i])) {
+            if (playerHash == CKeyGen_GetUppercaseKey(D_0048A048[i])) {
                 name = D_0048A090[i];
                 break;
             }
         }
     }
-    u32 finalHash = FUN_00366480(name);
+    u32 finalHash = CKeyGen_GetUppercaseKey(name);
     if (finalHash == mi->m_hashKey) {
         CStreaming_RequestModel(self, model, flags, NULL);
         return;
     }
     for (char** p = D_0048A048; **p != '\0'; p++) {
-        if (finalHash == FUN_00366480(*p)) {
+        if (finalHash == CKeyGen_GetUppercaseKey(*p)) {
             CStreaming_RequestModel(self, model, flags, NULL);
             return;
         }

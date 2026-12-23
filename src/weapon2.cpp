@@ -263,7 +263,7 @@ extern "C" {
     void FUN_0031f3f0(s32, s32);
     void CPhysical_ApplyTurnForce(s32, s32, f32, f32, f32, s32, s32) __asm__("FUN_00347e78");
     void FUN_00356288(s32, s32, s32, s32);
-    s32 FUN_00366480(void*);
+    s32 CKeyGen_GetUppercaseKey(void*) __asm__("FUN_00366480");
     void* FUN_00367bb0(void*, void*);
     f32 NormaliseAngle(f32) __asm__("FUN_00369178");
     void CEntity_RegisterReference(s32, void*) __asm__("FUN_0036d480");
@@ -1863,7 +1863,7 @@ s32 ScriptIsPedModelNameHash(u8* script) {
     s16 modelIdx = pedObj->m_ped->m_modelIndex;
     ScriptModelInfoHeader* modelInfo =
         (modelIdx < ms_numModelInfos) ? (ScriptModelInfoHeader*)ms_modelInfoPtrs[modelIdx] : NULL;
-    s32 nameHash = FUN_00366480(name);
+    s32 nameHash = CKeyGen_GetUppercaseKey(name);
     UpdateCompareFlag(script, nameHash == modelInfo->m_nameHash);
     return 0;
 }

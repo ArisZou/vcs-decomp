@@ -174,7 +174,7 @@ extern "C" {
     void FUN_0025b178(void* veh);
     void FUN_0025b1f8(void* obj);
     s32 FUN_003cbdf8(void);
-    u64 FUN_003cbdc8(s32 model);
+    u64 CStreaming_GetModelFlags(s32 model) __asm__("FUN_003cbdc8");
     void FUN_003cbf08(s32 model);
     s32 FloatToInt(f32 val) __asm__("FUN_0030c984");
     s32 StrLen(const char* s) __asm__("FUN_0045d680");
@@ -535,7 +535,7 @@ void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
 
     s32 maxModels = FUN_003cbdf8();
     for (s32 i = 1; i < maxModels; i++) {
-        if ((FUN_003cbdc8(i) & 2) != 0) {
+        if ((CStreaming_GetModelFlags(i) & 2) != 0) {
             FUN_003cbf08(i);
         }
     }
@@ -1448,7 +1448,7 @@ void CTheScripts_RestorePlayerWeapons(void) {
         s32 weapon = D_00740BB8.m_aWeaponIds[i];
         CWeaponInfo* pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));
         s32 model = pWeaponInfo->m_nModelId;
-        u64 flags = FUN_003cbdc8(model);
+        u64 flags = CStreaming_GetModelFlags(model);
         CStreaming_RequestModel(model, 1, 0);
         CStreaming_LoadAllRequestedModels(0);
         pWeaponInfo = reinterpret_cast<CWeaponInfo*>(GetWeaponInfoForType(weapon));

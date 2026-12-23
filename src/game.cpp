@@ -115,7 +115,7 @@ extern "C" {
     void FUN_0042c2e8(void);
     void FUN_0023b218(void);
     void FUN_003ae990(void);
-    void FUN_00470cb0(void);
+    void CEmpireHud_Alloc(void) __asm__("FUN_00470cb0");
     void FUN_00104988(void*);
     void FUN_003b1070(void);
     void FUN_002fcc28(void);
@@ -391,7 +391,7 @@ s32 CGame::Initialise(const char* datFile) {
     FUN_0023b218();
     FUN_003ae990();
     if (gpEmpireHudList == NULL) {
-        FUN_00470cb0();
+        CEmpireHud_Alloc();
     }
     FUN_00104988(gpEmpireHudList);
     FUN_003b1070();
@@ -501,7 +501,7 @@ s32 CGame::ReInitGameObjectVariables(s32 bRestart) {
     FUN_0023b218();
     FUN_003ae990();
     if (gpEmpireHudList == NULL) {
-        FUN_00470cb0();
+        CEmpireHud_Alloc();
     }
     FUN_00104988(gpEmpireHudList);
     FUN_00370db0();
@@ -595,7 +595,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0023b218();
     FUN_003ae990();
     if (gpEmpireHudList == NULL) {
-        FUN_00470cb0();
+        CEmpireHud_Alloc();
     }
     FUN_00104988(gpEmpireHudList);
     FUN_003b1070();
@@ -705,7 +705,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_0023b218();
     FUN_003ae990();
     if (gpEmpireHudList == NULL) {
-        FUN_00470cb0();
+        CEmpireHud_Alloc();
     }
     FUN_00104988(gpEmpireHudList);
     FUN_00370db0();

@@ -411,7 +411,7 @@ extern "C" {
     void FUN_002aa180(s32, s32);
     void* CText_Construct(void*) __asm__("FUN_003fb340");
     void* Text_Get(void*, const void*) __asm__("FUN_003fb1a8");
-    void FUN_003af508(void*, s32, s32);
+    void CMessages_AddBigMessage(void*, s32, s32) __asm__("FUN_003af508");
     s32 FUN_0010df48(u8*, u32);
     void FormatString(void*, const void*, ...) __asm__("FUN_0045f378");
     void FUN_0046f8c0(void*, const void*, s32);
@@ -1969,7 +1969,7 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
         return;
     }
     void* msg = Text_Get(gTextObject, textKey);
-    FUN_003af508(msg, 1000, 1);
+    CMessages_AddBigMessage(msg, 1000, 1);
     s32 frequency = FUN_0010df48(SampleManager, 0xB5);
     FUN_002a9030(AudioManager, 0xB5, 0, 0, 1, frequency, 0x7f, 0x14, 0);
 }

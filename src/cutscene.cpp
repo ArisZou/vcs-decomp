@@ -81,7 +81,7 @@ extern "C" {
     void FUN_003cb8a8(void);
     void FUN_003cb880(void);
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
-    u64 FUN_003cbdc8(s32 modelId);
+    u64 CStreaming_GetModelFlags(s32 modelId) __asm__("FUN_003cbdc8");
     void CStreaming_RequestModel(s32 modelId, s32 flags, const char* msg) __asm__("FUN_003cb900");
     void CStreaming_LoadAllRequestedModels(s32 a) __asm__("FUN_003cba50");
     void SetModelIsDeletable(s32 modelId) __asm__("FUN_003cbeb8");
@@ -862,7 +862,7 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
             s32 weaponType = mgr->m_pData->m_aRestoreModels[i];
             CWeaponInfo* weaponInfo = GetWeaponInfoForType(weaponType);
             s32 weaponModelId = weaponInfo->m_nModelId;
-            u64 flags = FUN_003cbdc8(weaponModelId);
+            u64 flags = CStreaming_GetModelFlags(weaponModelId);
             CStreaming_RequestModel(weaponModelId, 1, NULL);
             CStreaming_LoadAllRequestedModels(0);
             if (GetWeaponInfoForType(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {

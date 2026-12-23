@@ -361,7 +361,7 @@ extern u8** ms_modelInfoPtrs __asm__("D_00486518");
 extern char D_00487408[];
 
 extern void* ms_pPedPool __asm__("D_00487A94");
-extern void* D_00489190;
+extern void* gpBloodPoolTex __asm__("D_00489190");
 extern s32 CGame_nastyGame __asm__("D_00489F80");
 extern CPedType* CPedType_ms_apPedType[] __asm__("D_0048A038");
 extern s32 CPed_bUseNewPathFinding __asm__("D_0048A638");
@@ -4518,7 +4518,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
         bonePos.z = (bonePos.z - 0.1f) + forward.z * 0.2f;
         CShadows_AddPermanentShadow(forward.x * 0.26f, forward.y * 0.26f,
                      right.x * 0.14f, right.y * 0.14f,
-                     4.0f, 1.0f, 1, D_00489190, &bonePos, 0xff, 0xff, 0, 0, 3000);
+                     4.0f, 1.0f, 1, gpBloodPoolTex, &bonePos, 0xff, 0xff, 0, 0, 3000);
 
         hier = GetAnimHierarchyFromSkinClump(ped->m_pRwObject);
         bIdx = RpHAnimIDGetIndex(hier, ped->m_pFrames[10]->m_nBoneId);
@@ -4530,7 +4530,7 @@ void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
         bonePos.z = (bonePos.z - 0.1f) + forward.z * 0.2f;
         CShadows_AddPermanentShadow(forward.x * 0.26f, forward.y * 0.26f,
                      right.x * 0.14f, right.y * 0.14f,
-                     4.0f, 1.0f, 1, D_00489190, &bonePos, 0xff, 0xff, 0, 0, 3000);
+                     4.0f, 1.0f, 1, gpBloodPoolTex, &bonePos, 0xff, 0xff, 0, 0, 3000);
         if (ped->m_bloodyFootprintCountOrDeathTime < 0x29) {
             ped->m_bloodyFootprintCountOrDeathTime = 0;
             ped->m_nPedFlags2 &= ~0x3000ULL;

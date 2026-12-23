@@ -86,9 +86,9 @@ extern u8 TheCamera_Cams[] __asm__("D_006F4540");
 extern s32 D_006F45C4[];
 extern s32 D_006F45C8[];
 extern s32 D_006F45CC[];
-extern u32 D_00489184;
-extern u32 D_00489188;
-extern u32 D_0048918C;
+extern u32 gpOutline1Tex __asm__("D_00489184");
+extern u32 gpOutline2Tex __asm__("D_00489188");
+extern u32 gpOutline3Tex __asm__("D_0048918C");
 extern u8 D_0051CFB0;
 extern s16 ms_nCurrentScanCode __asm__("D_00486468");
 extern CColPoint D_0051C7B0[];
@@ -552,11 +552,11 @@ void CPopulation_ManagePopulation(void) {
                         f32 angle = (f32)(u8)GetRandomNumber() * 0.02453125f;
                         u32 r = (GetRandomNumber() & 0xFFFF) % 3;
                         if (r == 0) {
-                            CShadows_AddPermanentShadow(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489184, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
+                            CShadows_AddPermanentShadow(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, gpOutline1Tex, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
                         } else if (r == 1) {
-                            CShadows_AddPermanentShadow(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_00489188, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
+                            CShadows_AddPermanentShadow(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, gpOutline2Tex, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
                         } else if (r == 2) {
-                            CShadows_AddPermanentShadow(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, D_0048918C, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
+                            CShadows_AddPermanentShadow(GameCos(angle) * 0.9f, GameSin(angle) * 0.9f, GameSin(angle) * 0.9f, GameCos(angle) * -0.9f, 4.0f, 1.0f, 1, gpOutline3Tex, &pos, 0xFF, 0xFF, 0xFF, 0xFF, 40000);
                         }
                     }
                     if (ped->m_nModelIndex == -1 || !ped->GetIsOnScreen()) {

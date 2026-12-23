@@ -257,7 +257,7 @@ extern "C" {
     void FUN_003033d0(CEntity*);
     void FUN_00132328(CEntity*);
     void FUN_003aebf8(void);
-    void FUN_00470cb0(void);
+    void CEmpireHud_Alloc(void) __asm__("FUN_00470cb0");
     void FUN_00104bb0(u32);
     void FUN_002473c0(void);
     void FUN_002fcc58(void);
@@ -1664,7 +1664,7 @@ void CWorld_Process(void) {
 
         FUN_003aebf8();
         if (gpEmpireHudList == 0) {
-            FUN_00470cb0();
+            CEmpireHud_Alloc();
         }
         FUN_00104bb0(gpEmpireHudList);
         CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(gPlayers);

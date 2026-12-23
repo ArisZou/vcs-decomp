@@ -29,7 +29,7 @@ extern u32 m_FrameCounter __asm__("D_004CD124");
 extern u8 PlayerInFocus __asm__("D_004CD128");
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 extern void* gpCoronaTexture[] __asm__("D_00487758");
-extern void* D_00489170;
+extern void* gpShadowHeliTex __asm__("D_00489170");
 extern void* gpShadowExplosionTex __asm__("D_0048917C");
 extern u8 gFireManager[] __asm__("D_0051D7D0");
 
@@ -97,7 +97,7 @@ s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType t
 
     CVectorPad shadowPos = *pos;
     shadowPos.z += 5.0f;
-    CShadows_AddPermanentShadow(8.0f, 0.0f, 0.0f, -8.0f, 10.0f, 1, D_00489170, &shadowPos, 200, 0, 0, 0, 0, 1.0f);
+    CShadows_AddPermanentShadow(8.0f, 0.0f, 0.0f, -8.0f, 10.0f, 1, gpShadowHeliTex, &shadowPos, 200, 0, 0, 0, 0, 1.0f);
 
     s32 slot = 0;
     while (gaExplosion[slot].m_nActiveCounter != 0) {

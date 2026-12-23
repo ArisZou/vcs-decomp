@@ -126,7 +126,7 @@ CWeaponInfo* GetWeaponInfoForType(s32) __asm__("FUN_00407120");
 void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
 void FUN_003dff80(void* sprite, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
-f32 FUN_0044a008(f32);
+f32 ceilf(f32) __asm__("FUN_0044a008");
 f32 fmodf(f32, f32) __asm__("FUN_0044a8e8");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
@@ -1535,7 +1535,7 @@ void CHud::DrawTimeAndCashNumbers(const char* str, f32 x, f32 y, u8 secondSet) {
         if (c == 10) {
             x -= 4.0f;
         }
-        x = FUN_0044a008(x * 1.3333334f) * 0.75f;
+        x = ceilf(x * 1.3333334f) * 0.75f;
     }
 }
 extern "C" {

@@ -149,9 +149,9 @@ extern "C" {
     extern s32* ms_pObjectPool __asm__("D_00487AA4");
     extern s32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
     extern s32 D_00488370;
-    extern s32 D_0048916C;
+    extern s32 gpShadowPedTex __asm__("D_0048916C");
     extern s32 gpShadowExplosionTex __asm__("D_0048917C");
-    extern s32 D_004891A4;
+    extern s32 gpFightRingTex __asm__("D_004891A4");
     extern CPool* CTxdStore_ms_pTxdPool __asm__("D_00489ECC");
     extern s32 b_FoundRecentSavedGameWantToLoad __asm__("D_00489F24");
     extern s32 CGame_nastyGame __asm__("D_00489F80");
@@ -175,7 +175,7 @@ extern "C" {
     extern s32 D_0048F4FC;
     extern s32 gGameState __asm__("D_0048F820");
     extern LuaErrorState* D_0048FB70;
-    extern s32 D_0048FCB0;
+    extern s32 gpFrontendSource __asm__("D_0048FCB0");
     extern s32 D_00490158;
     extern s32 D_00490160;
     extern s32 D_00490180;
@@ -748,7 +748,7 @@ extern "C" {
     u64 FUN_00462178(...);
     void FUN_00467e60(...);
     void FlushCacheRange(u32 start, u32 end) __asm__("FUN_00467e60");
-    u64 FUN_00468318(...);
+    u64 DelayThread(...) __asm__("FUN_00468318");
     void FUN_0046a530(...);
     void sceSifInitRpc(s32 mode) __asm__("FUN_0046a530");
     u64 FUN_0046ab78(...);
@@ -766,7 +766,7 @@ extern "C" {
     void StlPoolFree(...) __asm__("FUN_0046fcf0");
     void FUN_0046fd28(...);
     void CAnimManager_Alloc(...) __asm__("FUN_0046fe00");
-    void FUN_00470cb0(...);
+    void CEmpireHud_Alloc(...) __asm__("FUN_00470cb0");
     void CHud_Alloc(...) __asm__("FUN_00470cf8");
     void FUN_00470d40(...);
     void RGBA_Make(...) __asm__("FUN_00470e40");
@@ -781,7 +781,7 @@ extern "C" {
     void CPlaceable_SetPosn(f32 a, f32 b, f32 c, u64 d = 0) __asm__("FUN_00472688");
     void CGameState_Alloc(...) __asm__("FUN_00472cf8");
     void FUN_00473b68(...);
-    void FUN_00473e30(...);
+    void FrontendSource_Alloc(...) __asm__("FUN_00473e30");
     u64 FUN_00474188(...);
     u64 FUN_004766a8(...);
     u64 FUN_00476770(...);
@@ -4482,7 +4482,7 @@ u64 ScriptCmdRegisterCorona(s32 script)
   u32 colorR = D_0050DF04;
   s32 idZ = FloatToInt(pos[2]);
   CShadows_StoreStaticShadow(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 200.0f, 0,
-               script + scriptOffset + idX + idY + idZ, 1, D_004891A4, pos, (s16)coronaType,
+               script + scriptOffset + idX + idY + idZ, 1, gpFightRingTex, pos, (s16)coronaType,
                colorR & 0xff, colorG & 0xff, D_0050DF0C & 0xff);
   return 0;
 }
@@ -4539,7 +4539,7 @@ u64 ScriptCmdRegisterProjectedCorona(s32 script)
       coronaPos[2] = startPos[2];
     }
     CShadows_StoreStaticShadow(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 120.0f, 0,
-                 script + scriptOffset + idX + idY + idZ + idR, 1, D_0048916C, coronaPos,
+                 script + scriptOffset + idX + idY + idZ + idR, 1, gpShadowPedTex, coronaPos,
                  (s16)coronaType, 0, 0, 0);
   }
   return 0;
@@ -4911,8 +4911,8 @@ u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
     CWorldLevel_Alloc();
   }
   FUN_0023ba70(pWorldLevel);
-  if (D_0048FCB0 == 0) {
-    FUN_00473e30();
+  if (gpFrontendSource == 0) {
+    FrontendSource_Alloc();
   }
   D_00486E1C = 0;
   if (FUN_002d78e0(0x14, 0) != 0) {
@@ -6342,7 +6342,7 @@ void RenderTask2D(u64 unused0, u64 unused1)
 skip_scope_mask:
   FUN_0018bbe0(MusicManager);
   if (gpEmpireHudList == 0) {
-    FUN_00470cb0();
+    CEmpireHud_Alloc();
   }
   FUN_00104af8(gpEmpireHudList);
   if (TheHud == 0) {
@@ -6906,7 +6906,7 @@ u32 FileRead(s32 fileId, void* dst, u32 size)
   FUN_00220ec8(fileId, reinterpret_cast<u64>(dst), static_cast<s32>(size), 0, 5);
   while (CdStreamGetStatus(5) != 0) {
     UpdateLoadingScreenFrame();
-    FUN_00468318(1000);
+    DelayThread(1000);
   }
   if (alignedSize != size) {
     MemCpy(dstBytes + size, D_004FF890, alignedSize - size);
@@ -7517,7 +7517,7 @@ u32 CFileMgr_WaitForReadRequestResult(FileRequestManager* manager, FileReadReque
     if (CFileMgr_FinishReadRequest(manager, request, &result) != 0) {
       break;
     }
-    FUN_00468318(1000);
+    DelayThread(1000);
   }
   return result;
 }
@@ -7565,7 +7565,7 @@ void CFileMgr_ProcessReadRequests(FileRequestManager* manager, s32 doProcess, s3
     while (CFileMgr_ProcessReadQueue(reinterpret_cast<u64>(manager)) != 0) {
       FUN_003cba28();
       UpdateLoadingScreenFrame();
-      FUN_00468318(1000);
+      DelayThread(1000);
     }
   }
   FUN_003cba28();

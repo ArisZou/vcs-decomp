@@ -281,7 +281,7 @@ extern "C" {
     void* MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
     void* MemMoveBytes(void*, const void*, s32) __asm__("FUN_0045cebc");
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
-    void FUN_00468318(u32);
+    void DelayThread(u32) __asm__("FUN_00468318");
     void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
     bool FUN_002f4d00(void);
     f32 FloorF(f32) __asm__("FUN_0044a1e8");
@@ -3512,9 +3512,9 @@ void cAudioManager::Initialise() {
             FUN_001b5258(this);
             FUN_0010de00(&SampleManager, 0);
             FUN_0021e170(D_004B1A78, D_004B1A90, 0, 0);
-            FUN_00468318(1000);
+            DelayThread(1000);
             while (FUN_0010de78(&SampleManager, 0) != 1) {
-                FUN_00468318(1000);
+                DelayThread(1000);
             }
             FUN_0027f1b0(this);
             FUN_0027f1e8(this);

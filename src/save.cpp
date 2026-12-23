@@ -30,7 +30,7 @@ extern u32 gTextObject __asm__("D_0048A2A0");
 extern u32 gpMenuPrefs __asm__("D_0048F3D0");
 extern u32 D_0048F548;
 extern CRadar* gRadar __asm__("D_0048F548");
-extern u32 D_0048FCB0;
+extern u32 gpFrontendSource __asm__("D_0048FCB0");
 
 extern u32 CGame_currLevel __asm__("D_004CD118");
 extern u8 PlayerInFocus __asm__("D_004CD128");
@@ -271,7 +271,7 @@ void FormatString(char*, const char*, ...) __asm__("FUN_0045f378");
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void FUN_004719a8(const char*);
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
-void FUN_00473e30(void);
+void FrontendSource_Alloc(void) __asm__("FUN_00473e30");
 u32* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
 
 void* FUN_003ac678(s32 size);
@@ -791,15 +791,15 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
             FUN_002af170(gpMenuPrefs, 1);
         }
     }
-    if (vars->m_nUnk90 != 0 && D_0048FCB0 == 0) {
-        FUN_00473e30();
+    if (vars->m_nUnk90 != 0 && gpFrontendSource == 0) {
+        FrontendSource_Alloc();
     }
     if (gpMenuPrefs == 0) {
         MenuPrefs_Initialise();
     }
     FUN_002af338(gpMenuPrefs, 0);
-    if (D_0048FCB0 == 0) {
-        FUN_00473e30();
+    if (gpFrontendSource == 0) {
+        FrontendSource_Alloc();
     }
     FUN_00228700(vars->m_nUnk14);
     FUN_00228750(vars->m_nClockHour, vars->m_nClockMinute);

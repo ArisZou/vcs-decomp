@@ -41,7 +41,7 @@ s32 FUN_0017a9c0(s32 a, s32* x, s32* y);
 void FUN_0017ab58(void* p);
 void FUN_0017bac8(u16* p, u32 val);
 void FUN_0017c9b8(void* a, void* b, void* c);
-void FUN_00470cb0(void);
+void CEmpireHud_Alloc(void) __asm__("FUN_00470cb0");
 void FUN_001067b8(void* p);
 void FUN_00106908(void* p);
 void CRunningScript_CollectParameters(void* a, void* b, s32 c, u32* d) __asm__("FUN_00254b90");
@@ -780,7 +780,7 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017e878);
 extern "C" {
 s32 FUN_0017e960(void) {
     if (gpEmpireHudList == NULL) {
-        FUN_00470cb0();
+        CEmpireHud_Alloc();
     }
     FUN_001067b8(gpEmpireHudList);
     return 0;
@@ -790,7 +790,7 @@ s32 FUN_0017e960(void) {
 extern "C" {
 s32 FUN_0017e9a0(void) {
     if (gpEmpireHudList == NULL) {
-        FUN_00470cb0();
+        CEmpireHud_Alloc();
     }
     FUN_00106908(gpEmpireHudList);
     return 0;

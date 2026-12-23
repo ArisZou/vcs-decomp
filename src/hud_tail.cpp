@@ -400,7 +400,7 @@ extern u32  D_00718EA0;
 void FUN_00411d88(void*);
 void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
 void  FUN_002fa8c8(void*);
-void  FUN_00473e30(void);
+void  FrontendSource_Alloc(void) __asm__("FUN_00473e30");
 void  CHud_Alloc(void) __asm__("FUN_00470cf8");
 void  MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void  GaragesNode_Destroy(void*, s32) __asm__("FUN_00410448");
@@ -455,7 +455,7 @@ extern const char D_004C94C8[];
 extern u8   DMAudio[] __asm__("D_00520D60");
 extern u8   D_00718E50;
 extern u32  D_0072A65C;
-extern FrontendSource* D_0048FCB0;
+extern FrontendSource* gpFrontendSource __asm__("D_0048FCB0");
 extern CHud* TheHud __asm__("D_0048F374");
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 void FrontendCustomWidget_FinishActivate(FrontendCustomWidget*) __asm__("FUN_00440090");
@@ -1241,19 +1241,19 @@ void FrontendCustomWidget_PopulateItems(FrontendCustomWidget* self) {
 
     s32 index = 0;
     while (true) {
-        if (D_0048FCB0 == NULL) {
-            FUN_00473e30();
+        if (gpFrontendSource == NULL) {
+            FrontendSource_Alloc();
         }
-        s32 sourceCount = (s32)(D_0048FCB0->m_pEntriesEnd - D_0048FCB0->m_pEntriesBegin);
+        s32 sourceCount = (s32)(gpFrontendSource->m_pEntriesEnd - gpFrontendSource->m_pEntriesBegin);
         if ((u32)sourceCount <= (u32)index) {
             break;
         }
-        if (D_0048FCB0 == NULL) {
-            FUN_00473e30();
+        if (gpFrontendSource == NULL) {
+            FrontendSource_Alloc();
         }
 
         FrontendCustomWidgetItem item;
-        item.m_nId = D_0048FCB0->m_pIds[index];
+        item.m_nId = gpFrontendSource->m_pIds[index];
         item.m_fValue = (f32)(index * self->m_nUnkEC);
         item.m_nUnk08 = 0;
         item.m_nUnk0C = 0;
@@ -1486,14 +1486,14 @@ extern "C" void FUN_00440ac0(void* param_1) {
 void FrontendCustomWidget_EnsureSource(FrontendCustomWidget* self, s32 bChanged) __asm__("FUN_00440ac8");
 void FrontendCustomWidget_EnsureSource(FrontendCustomWidget* self, s32 bChanged) {
     (void)self;
-    if (bChanged != 0 && D_0048FCB0 == NULL) {
-        FUN_00473e30();
+    if (bChanged != 0 && gpFrontendSource == NULL) {
+        FrontendSource_Alloc();
     }
 }
 #else
 void FUN_00440ac8(s32 param_1, s32 param_2) {
-    if (param_2 != 0 && D_0048FCB0 == 0) {
-        FUN_00473e30();
+    if (param_2 != 0 && gpFrontendSource == 0) {
+        FrontendSource_Alloc();
     }
 }
 #endif
@@ -1507,8 +1507,8 @@ void FrontendCustomWidget_HandleBack(FrontendCustomWidget* self, s32 bForce) {
     if (pad->NewState.Circle != 0) {
         bCircleJustPressed = (pad->OldState.Circle == 0);
     }
-    if ((bCircleJustPressed || bForce != 0) && D_0048FCB0 == NULL) {
-        FUN_00473e30();
+    if ((bCircleJustPressed || bForce != 0) && gpFrontendSource == NULL) {
+        FrontendSource_Alloc();
     }
 }
 #else
@@ -1535,12 +1535,12 @@ void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) {
     }
     mode = FUN_002af330(gpMenuPrefs);
     if (mode == 1) {
-        if (D_0048FCB0 == NULL) {
-            FUN_00473e30();
+        if (gpFrontendSource == NULL) {
+            FrontendSource_Alloc();
         }
     } else {
-        if (D_0048FCB0 == NULL) {
-            FUN_00473e30();
+        if (gpFrontendSource == NULL) {
+            FrontendSource_Alloc();
         }
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();

@@ -249,7 +249,7 @@ extern "C" {
     void Font_PrintString(void* str, s32 x, s32 y) __asm__("FUN_003f3d10");
     s32 CWorld_GetIsLineOfSightClear(CVectorPad* a, CVectorPad* b, s32, s32, s32, s32, s32, s32) __asm__("FUN_0018fc88");
     s32 CWorld_TestSphereAgainstWorld(f32 radius, CVectorPad* pos, s32, s32, s32, s32, s32, s32, s32) __asm__("FUN_00197908");
-    void FUN_003af508(void* text, s32 time, s32 flag);
+    void CMessages_AddBigMessage(void* text, s32 time, s32 flag) __asm__("FUN_003af508");
     void FUN_002394c0(void* ped, s32 time);
     void FUN_003289c8(void* msg, u32, void* arg3, s32 arg4);
     void FUN_002379c0(void* ped, s32 armor);
@@ -1766,7 +1766,7 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_003af508(Text_Get(gTextObject, D_004A9DF8), 1000, 1);
+        CMessages_AddBigMessage(Text_Get(gTextObject, D_004A9DF8), 1000, 1);
 
         SpecialPickupMessage message;
         message.m_nType = 0xC;
@@ -1807,7 +1807,7 @@ s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
         if (gTextObject == NULL) {
             gTextObject = CText_Construct(AllocMemory(5000));
         }
-        FUN_003af508(Text_Get(gTextObject, D_004A9E00), 1000, 1);
+        CMessages_AddBigMessage(Text_Get(gTextObject, D_004A9E00), 1000, 1);
         FUN_002394c0(FindPlayerPed(), 30000);
         return 1;
     }

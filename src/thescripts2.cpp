@@ -285,8 +285,8 @@ extern "C" {
     s32 FUN_00287430(void*);
     s32 FUN_00287450(void*);
     s32 FUN_00287470(void*);
-    s32 FUN_00287640(void*);
-    s32 FUN_00287678(void*);
+    s32 CPad_GetLeftStickX(void*) __asm__("FUN_00287640");
+    s32 CPad_GetLeftStickY(void*) __asm__("FUN_00287678");
     s32 FUN_002a7120(f32, f32, void*, s32);
     void FUN_002a9030(void*, s32, s32, s32, s32, s32, u32, s32);
     s32 MenuPrefs_GetWidescreen(s32) __asm__("FUN_002af658");
@@ -1364,8 +1364,8 @@ s32 GetScriptZoneStat(void* unused, s16 zoneIndex, s16 statId) {
     (void)unused;
     ScriptStatEntry* entry = (ScriptStatEntry*)GetPad(zoneIndex);
     switch (statId) {
-    case 0: return FUN_00287640(entry);
-    case 1: return FUN_00287678(entry);
+    case 0: return CPad_GetLeftStickX(entry);
+    case 1: return CPad_GetLeftStickY(entry);
     case 2: return entry->m_nStat2;
     case 3: return entry->m_nStat3;
     case 4: return entry->m_nStat4;

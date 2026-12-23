@@ -68,7 +68,7 @@ extern f32 D_00486D78;
 extern f32 D_00486D7C;
 extern s32 D_00486D80;
 extern u32 D_00486D68;
-extern u32 D_00489190;
+extern u32 gpBloodPoolTex __asm__("D_00489190");
 extern f32 D_004EFC10;
 extern f32 D_004EFC14;
 extern f32 D_004EFC18;
@@ -999,11 +999,11 @@ extern "C" void FUN_001e9c90() {
                                         if ((D_00486D68 & 7) == 5) {
                                             u32 r = GetRandomNumber();
                                             CShadows_AddPermanentShadow(0x3dcccccd, 0, 0, 0xbdcccccd, 0x40800000, 0x3f800000, 1,
-                                                         D_00489190, &spPos, 0xff, 0xff, 0, 0, (r & 0xfff) + 2000);
+                                                         gpBloodPoolTex, &spPos, 0xff, 0xff, 0, 0, (r & 0xfff) + 2000);
                                         } else if ((D_00486D68 & 7) == 2) {
                                             u32 r = GetRandomNumber();
                                             CShadows_AddPermanentShadow(0x3e4ccccd, 0, 0, 0xbe4ccccd, 0x40800000, 0x3f800000, 1,
-                                                         D_00489190, &spPos, 0xff, 0xff, 0, 0, (r & 0xfff) + 8000);
+                                                         gpBloodPoolTex, &spPos, 0xff, 0xff, 0, 0, (r & 0xfff) + 8000);
                                         }
                                         break;
                                     }

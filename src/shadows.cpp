@@ -30,21 +30,21 @@ extern "C" {
     extern u8 D_006FB650[];
     extern s32 D_006FB680;
 
-    extern void* D_00489168;
-    extern void* D_0048916C;
-    extern void* D_00489170;
-    extern void* D_00489174;
-    extern void* D_00489178;
+    extern void* gpShadowCarTex __asm__("D_00489168");
+    extern void* gpShadowPedTex __asm__("D_0048916C");
+    extern void* gpShadowHeliTex __asm__("D_00489170");
+    extern void* gpShadowBikeTex __asm__("D_00489174");
+    extern void* gpShadowBaronTex __asm__("D_00489178");
     extern void* gpShadowExplosionTex __asm__("D_0048917C");
     extern void* pHeadlightShadowTexture __asm__("D_00489180");
-    extern void* D_00489184;
-    extern void* D_00489188;
-    extern void* D_0048918C;
-    extern void* D_00489190;
-    extern void* D_00489194;
-    extern void* D_0048919C;
-    extern void* D_004891A0;
-    extern void* D_004891A4;
+    extern void* gpOutline1Tex __asm__("D_00489184");
+    extern void* gpOutline2Tex __asm__("D_00489188");
+    extern void* gpOutline3Tex __asm__("D_0048918C");
+    extern void* gpBloodPoolTex __asm__("D_00489190");
+    extern void* gpFootprintTex __asm__("D_00489194");
+    extern void* gpWalkDontTex __asm__("D_0048919C");
+    extern void* gpPostShadowTex __asm__("D_004891A0");
+    extern void* gpFightRingTex __asm__("D_004891A4");
 
     extern const char D_004B9570[];
     extern const char D_004B9580[];
@@ -339,21 +339,21 @@ void FUN_003896f8(void) {
     CTxdStore_PushCurrentTxd();
     void* txd = CTxdStore_FindTxdSlot(D_004B9570);
     CTxdStore_SetCurrentTxd(txd);
-    D_00489168 = RwTextureRead(D_004B9580, 0);
-    D_0048916C = RwTextureRead(D_004B9590, 0);
-    D_00489170 = RwTextureRead(D_004B95A0, 0);
-    D_00489174 = RwTextureRead(D_004B95B0, 0);
-    D_00489178 = RwTextureRead(D_004B95C0, 0);
+    gpShadowCarTex = RwTextureRead(D_004B9580, 0);
+    gpShadowPedTex = RwTextureRead(D_004B9590, 0);
+    gpShadowHeliTex = RwTextureRead(D_004B95A0, 0);
+    gpShadowBikeTex = RwTextureRead(D_004B95B0, 0);
+    gpShadowBaronTex = RwTextureRead(D_004B95C0, 0);
     gpShadowExplosionTex = RwTextureRead(D_004B95D0, 0);
     pHeadlightShadowTexture = RwTextureRead(D_004B95E0, 0);
-    D_00489184 = RwTextureRead(D_004B95F8, 0);
-    D_00489188 = RwTextureRead(D_004B9608, 0);
-    D_0048918C = RwTextureRead(D_004B9618, 0);
-    D_00489190 = RwTextureRead(D_004B9628, 0);
-    D_00489194 = RwTextureRead(D_004B9638, 0);
-    D_0048919C = RwTextureRead(D_004B9648, 0);
-    D_004891A0 = RwTextureRead(D_004B9658, 0);
-    D_004891A4 = RwTextureRead(D_004B9668, 0);
+    gpOutline1Tex = RwTextureRead(D_004B95F8, 0);
+    gpOutline2Tex = RwTextureRead(D_004B9608, 0);
+    gpOutline3Tex = RwTextureRead(D_004B9618, 0);
+    gpBloodPoolTex = RwTextureRead(D_004B9628, 0);
+    gpFootprintTex = RwTextureRead(D_004B9638, 0);
+    gpWalkDontTex = RwTextureRead(D_004B9648, 0);
+    gpPostShadowTex = RwTextureRead(D_004B9658, 0);
+    gpFightRingTex = RwTextureRead(D_004B9668, 0);
     CTxdStore_PopCurrentTxd();
 
     for (s32 i = 0; i < MAX_STATICSHADOWS; i++) {
@@ -505,11 +505,11 @@ extern "C" void func_00389E88(u8 type, CVectorPad* pos, f32 frontX, f32 frontY, 
     switch (type) {
     case 1:
         shadowType = 1;
-        tex = D_00489168;
+        tex = gpShadowCarTex;
         break;
     case 2:
         shadowType = 1;
-        tex = D_0048916C;
+        tex = gpShadowPedTex;
         break;
     case 3:
         shadowType = 2;
@@ -517,7 +517,7 @@ extern "C" void func_00389E88(u8 type, CVectorPad* pos, f32 frontX, f32 frontY, 
         break;
     case 4:
         shadowType = 1;
-        tex = D_00489170;
+        tex = gpShadowHeliTex;
         break;
     case 5:
         shadowType = 2;
@@ -525,7 +525,7 @@ extern "C" void func_00389E88(u8 type, CVectorPad* pos, f32 frontX, f32 frontY, 
         break;
     case 6:
         shadowType = 1;
-        tex = D_00489190;
+        tex = gpBloodPoolTex;
         break;
     default:
         return;
@@ -579,7 +579,7 @@ INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038a000);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0038a118(f32* veh, s32 type) {
-    void* tex = D_00489168;
+    void* tex = gpShadowCarTex;
     if (*(s16*)(gTimeCycle + 0x3304) == 0) {
         return;
     }
@@ -666,7 +666,7 @@ void FUN_0038a118(f32* veh, s32 type) {
     pos.x -= veh[4] * yOff;
     switch (type) {
     case 0:
-        tex = D_00489168;
+        tex = gpShadowCarTex;
         break;
     case 1: {
         typedef f32* (*GetSteerFn)(f32*);
@@ -676,20 +676,20 @@ void FUN_0038a118(f32* veh, s32 type) {
             lean += my_fabsf(veh[2]) * 4.0f;
         }
         sizeX *= lean;
-        tex = D_00489174;
+        tex = gpShadowBikeTex;
         break;
     }
     case 2:
-        tex = D_00489170;
+        tex = gpShadowHeliTex;
         break;
     case 3:
         intensity = *(s16*)(gTimeCycle + 0x3304);
-        tex = D_00489178;
+        tex = gpShadowBaronTex;
         break;
     case 4:
         sizeY *= 1.5f;
         sizeX *= 2.2f;
-        tex = D_00489178;
+        tex = gpShadowBaronTex;
         break;
     }
 
@@ -827,7 +827,7 @@ void FUN_0038ae30(f32 dispX, f32 dispY, f32 frontX, f32 frontY, f32 sideX, f32 s
                 pos.y += mat[13] - *(f32*)(ped + 0x34);
             }
             u8 c = (u8)intensity;
-            FUN_0038a000(frontX, frontY, sideX, sideY, 4.0f, 1.0f, 0.0f, 1, D_0048916C, &pos, intensity, c, c, c, 0, 0, 0);
+            FUN_0038a000(frontX, frontY, sideX, sideY, 4.0f, 1.0f, 0.0f, 1, gpShadowPedTex, &pos, intensity, c, c, c, 0, 0, 0);
         }
     }
 }
@@ -1379,9 +1379,9 @@ void FUN_0038db58(void) {
                             pos.x = (pos.x - dx * (1.0f / dist) * 1.2f) - veh[4] * yOff;
                             pos.y = (pos.y - dy * (1.0f / dist) * 1.2f) - veh[5] * yOff;
                             if (veh[10] > 0.0f) {
-                                FUN_0038a000(veh[4] * 0.5f * sizeY, veh[5] * 0.5f * sizeY, veh[0] * 0.5f * sizeX, veh[1] * 0.5f * sizeX, 4.5f, 1.0f, 1.0f, 1, D_00489168, &pos, intensity, 0, 0, 0, 0, 0, 0);
+                                FUN_0038a000(veh[4] * 0.5f * sizeY, veh[5] * 0.5f * sizeY, veh[0] * 0.5f * sizeX, veh[1] * 0.5f * sizeX, 4.5f, 1.0f, 1.0f, 1, gpShadowCarTex, &pos, intensity, 0, 0, 0, 0, 0, 0);
                             } else {
-                                FUN_0038a000(veh[4] * 0.5f * sizeY, veh[5] * 0.5f * sizeY, -veh[0] * 0.5f * sizeX, -veh[1] * 0.5f * sizeX, 4.5f, 1.0f, 1.0f, 1, D_00489168, &pos, intensity, 0, 0, 0, 0, 0, 0);
+                                FUN_0038a000(veh[4] * 0.5f * sizeY, veh[5] * 0.5f * sizeY, -veh[0] * 0.5f * sizeX, -veh[1] * 0.5f * sizeX, 4.5f, 1.0f, 1.0f, 1, gpShadowCarTex, &pos, intensity, 0, 0, 0, 0, 0, 0);
                             }
                         }
                     }

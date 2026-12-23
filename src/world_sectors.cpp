@@ -481,7 +481,7 @@ extern "C" {
     bool WorldSectors_SetSlotValue(WorldSectors* ws, s32 idx, u32 val) __asm__("FUN_0023d570");
     void FUN_0032e660(s32, s32);
     void FUN_0021d9e0(void);
-    void FUN_00468318(s32);
+    void DelayThread(s32) __asm__("FUN_00468318");
     s32 FUN_002218f0(s32);
     void FUN_0032e750(s32, s32);
     void WorldSectors_UnloadCell(WorldSectors* ws) __asm__("FUN_0023ced0");
@@ -3640,7 +3640,7 @@ void WorldSectors_UpdateRequest(WorldSectors* ws, s32 wait) {
     } else {
         do {
             FUN_0021d9e0();
-            FUN_00468318(1000);
+            DelayThread(1000);
         } while (FUN_002218f0(4) != 0);
         if (ws->m_26c == 0) {
             if (pWorldLevel == NULL) {
