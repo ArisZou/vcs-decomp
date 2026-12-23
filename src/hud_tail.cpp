@@ -302,9 +302,9 @@ extern "C" {
 void* lua_newuserdata(void*, s32) __asm__("FUN_0010a980");
 void  FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) __asm__("FUN_00440e08");
 s32   FloatToInt(f32) __asm__("FUN_0030c984");
-s32   FUN_00110e78(void*, s32);
+s32   HudTailFn_00110e78(void*, s32) __asm__("FUN_00110e78");
 void  CRadar_Alloc(void) __asm__("FUN_00471a48");
-void  FUN_002fac40(void*, u32);
+void  HudTailFn_002fac40(void*, u32) __asm__("FUN_002fac40");
 s32   LuaGetHandlePosition(void* luaState) __asm__("FUN_00441460");
 s32   LuaSetHandleColours(void* luaState) __asm__("FUN_00441ee0");
 s32   LuaGetVehicleColour(void* luaState) __asm__("FUN_00442010");
@@ -316,62 +316,62 @@ s32   LuaScaleHandleFrictionMoveSpeed(void* luaState) __asm__("FUN_004423e8");
 s32   LuaDampHandleFrictionMoveSpeed(void* luaState) __asm__("FUN_00442470");
 s32   LuaDampHandleFrictionMoveSpeedByParam(void* luaState) __asm__("FUN_00442530");
 s32   LuaTextSprite_Order(void* luaState) __asm__("FUN_00442f58");
-u32   FUN_00445d28(s32, EhRegContext*);
-void  FUN_00445db0(s32, EhRegContext*, EhRegContext*);
-EhFrameListNode* FUN_00447180(u32);
-void  FUN_004604f0(void) __attribute__((noreturn));
-void  FUN_00444870(u64*, DpParts*);
-DpParts* FUN_00444910(DpParts*, DpParts*, DpParts*);
-s32   FUN_00445020(void*, void*);
+u32   HudTailFn_00445d28(s32, EhRegContext*) __asm__("FUN_00445d28");
+void  HudTailFn_00445db0(s32, EhRegContext*, EhRegContext*) __asm__("FUN_00445db0");
+EhFrameListNode* HudTailFn_00447180(u32) __asm__("FUN_00447180");
+void  HudTailFn_004604f0(void) __asm__("FUN_004604f0") __attribute__((noreturn));
+void  HudTailFn_00444870(u64*, DpParts*) __asm__("FUN_00444870");
+DpParts* HudTailFn_00444910(DpParts*, DpParts*, DpParts*) __asm__("FUN_00444910");
+s32   HudTailFn_00445020(void*, void*) __asm__("FUN_00445020");
 void  luaL_getmetatable(void*, const char*) __asm__("FUN_0019a058");
 void  lua_setmetatable(void*, s32) __asm__("FUN_0010a520");
 s32   lua_isnumber(void*, s32) __asm__("FUN_00109a20");
 const char* luaL_checklstring(void*, s32, s32) __asm__("FUN_0019a218");
 f32   luaL_checknumber(void*, s32) __asm__("FUN_0019a318");
-void  FUN_00328a20(void*, s32, void*, s32);
+void  HudTailFn_00328a20(void*, s32, void*, s32) __asm__("FUN_00328a20");
 void  StrCpy(char*, const char*) __asm__("FUN_0045d568");
 s32   StrLen(const char*) __asm__("FUN_0045d680");
 void* AllocMemory(s32) __asm__("FUN_002bd148");
 TextSprite* TextObj_Create(TextSprite*, void*, u8, f32, f32) __asm__("FUN_0024b3a0");
-s32   FUN_00410ab0(void*);
-u8*   FUN_0042baa8(void*, s32);
+s32   HudTailFn_00410ab0(void*) __asm__("FUN_00410ab0");
+u8*   HudTailFn_0042baa8(void*, s32) __asm__("FUN_0042baa8");
 ScriptHandle* GetScriptHandle(void*, s32) __asm__("FUN_0042baa8");
-u32   FUN_002af270(void*);
-void  FUN_002fa898(void*, s32, s32, s32);
+u32   HudTailFn_002af270(void*) __asm__("FUN_002af270");
+void  HudTailFn_002fa898(void*, s32, s32, s32) __asm__("FUN_002fa898");
 void  lua_pushnil(void*) __asm__("FUN_00109e68");
-void  FUN_0021a2b0(void*, void*);
-void  FUN_003289c0(void*, u32, void*, s32);
-void  FUN_003289c8(void*, u32, void*, s32);
-void  FUN_003289b8(void*, u32, void*, s32);
-void  FUN_003289d8(void*, u32, void*, s32);
-void  FUN_003289f8(void*, s32, void*, s32);
-void  FUN_0021a2d8(void*, void*, s32, s32);
+void  HudTailFn_0021a2b0(void*, void*) __asm__("FUN_0021a2b0");
+void  HudTailFn_003289c0(void*, u32, void*, s32) __asm__("FUN_003289c0");
+void  HudTailFn_003289c8(void*, u32, void*, s32) __asm__("FUN_003289c8");
+void  HudTailFn_003289b8(void*, u32, void*, s32) __asm__("FUN_003289b8");
+void  HudTailFn_003289d8(void*, u32, void*, s32) __asm__("FUN_003289d8");
+void  HudTailFn_003289f8(void*, s32, void*, s32) __asm__("FUN_003289f8");
+void  HudTailFn_0021a2d8(void*, void*, s32, s32) __asm__("FUN_0021a2d8");
 s32   lua_type(void*, s32) __asm__("FUN_00109970");
 s32   lua_toboolean(void*, s32) __asm__("FUN_00109be8");
 f32   lua_tonumber(void*, s32) __asm__("FUN_00109b90");
 void  SetFrictionMoveSpeed(CPhysical* phys, const CVector* speed) __asm__("FUN_003562c0");
-void  FUN_002bd310(void*);
+void  HudTailFn_002bd310(void*) __asm__("FUN_002bd310");
 void  MemCpy(void*, const void*, s32) __asm__("FUN_0045ce10");
 s32   lua_gettop(void*) __asm__("FUN_00109770");
 void  lua_pushnumber(void*, f32) __asm__("FUN_00109e80");
-void  FUN_002e08c0(void*, f32);
-f32   FUN_002e0928(void*);
-extern u8* D_006EDF34;
+void  HudTailFn_002e08c0(void*, f32) __asm__("FUN_002e08c0");
+f32   HudTailFn_002e0928(void*) __asm__("FUN_002e0928");
+extern u8* gHudTail_006EDF34 __asm__("D_006EDF34");
 extern NetworkSessionInfo* gNetworkSession __asm__("D_006EDF34");
-extern u8  D_006EE240;
-extern u8  D_006EE250;
-extern u8  D_006EE260;
-extern u8  D_006EE298;
-extern FrontendCustomWidget* D_0048A9CC;
-extern void* D_00491FB0[];
-s64   FUN_00443958(float);
-u64   FUN_00444740(void*);
-f32   FUN_00445400(void*);
-void  FUN_00445510(float*, void*);
+extern u8  gHudTail_006EE240 __asm__("D_006EE240");
+extern u8  gHudTail_006EE250 __asm__("D_006EE250");
+extern u8  gHudTail_006EE260 __asm__("D_006EE260");
+extern u8  gHudTail_006EE298 __asm__("D_006EE298");
+extern FrontendCustomWidget* gHudTail_0048A9CC __asm__("D_0048A9CC");
+extern void* gHudTail_00491FB0[] __asm__("D_00491FB0");
+s64   HudTailFn_00443958(float) __asm__("FUN_00443958");
+u64   HudTailFn_00444740(void*) __asm__("FUN_00444740");
+f32   HudTailFn_00445400(void*) __asm__("FUN_00445400");
+void  HudTailFn_00445510(float*, void*) __asm__("FUN_00445510");
 s32   StrCmp(void*, void*) __asm__("FUN_0045d41c");
-void* FUN_002bd208(s32);
+void* HudTailFn_002bd208(s32) __asm__("FUN_002bd208");
 void  ZeroMemory(void*, s32, s32) __asm__("FUN_0045cfb8");
-s32   FUN_0043f308(void*);
+s32   LuaCheckHudObjectType1(void*) __asm__("FUN_0043f308");
 s32   LuaDrawBlip(void* luaState) __asm__("FUN_0043f3f0");
 void  FrontendCustomWidget_OnDeactivate(FrontendCustomWidget* self) __asm__("FUN_0043fcb8");
 FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) __asm__("FUN_0043f988");
@@ -382,24 +382,24 @@ s32   FrontendCustomWidget_RefreshBounds(FrontendCustomWidget* self) __asm__("FU
 s32   LuaResetHandleHornPattern(void* luaState) __asm__("FUN_004423b0");
 void* LuaTextSprite_GetUserData(void*) __asm__("FUN_004427d8");
 void  LuaPushTextSpriteHandle(void*, TextSprite*) __asm__("FUN_00442808");
-void  FUN_004431d8(void);
-s64   FUN_00443918(float);
-u64   FUN_00443bc8(u64, u64);
-u64   FUN_00445378(u32, u32, u32, u64);
-f32   FUN_004453a8(u64);
-f32   FUN_004455d0(u32, u32, u32, u32);
+void  HudTailFn_004431d8(void) __asm__("FUN_004431d8");
+s64   HudTailFn_00443918(float) __asm__("FUN_00443918");
+u64   HudTailFn_00443bc8(u64, u64) __asm__("FUN_00443bc8");
+u64   HudTailFn_00445378(u32, u32, u32, u64) __asm__("FUN_00445378");
+f32   HudTailFn_004453a8(u64) __asm__("FUN_004453a8");
+f32   HudTailFn_004455d0(u32, u32, u32, u32) __asm__("FUN_004455d0");
 u64   fptodp(float) __asm__("FUN_00445600");
-u64   FUN_00444b50(u64, u64);
-u64   FUN_00444ba8(u64, u64);
-void* FUN_004456c0(void);
-u8*   FUN_00446608(u8*, u32*);
-extern void (**D_0048A9D0)(void);
-extern s32  D_00718E98;
-extern u8 D_00718E88[];
-extern u32  D_00718EA0;
-void FUN_00411d88(void*);
+u64   HudTailFn_00444b50(u64, u64) __asm__("FUN_00444b50");
+u64   HudTailFn_00444ba8(u64, u64) __asm__("FUN_00444ba8");
+void* HudTailFn_004456c0(void) __asm__("FUN_004456c0");
+u8*   HudTailFn_00446608(u8*, u32*) __asm__("FUN_00446608");
+extern void (**gHudTail_0048A9D0)(void);
+extern s32  gHudTail_00718E98 __asm__("D_00718E98");
+extern u8 gHudTail_00718E88[] __asm__("D_00718E88");
+extern u32  gHudTail_00718EA0 __asm__("D_00718EA0");
+void HudTailFn_00411d88(void*) __asm__("FUN_00411d88");
 void* luaL_checkudata(void*, s32, const char*) __asm__("FUN_0019a088");
-void  FUN_002fa8c8(void*);
+void  HudTailFn_002fa8c8(void*) __asm__("FUN_002fa8c8");
 void  FrontendSource_Alloc(void) __asm__("FUN_00473e30");
 void  CHud_Alloc(void) __asm__("FUN_00470cf8");
 void  MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
@@ -407,16 +407,16 @@ void  GaragesNode_Destroy(void*, s32) __asm__("FUN_00410448");
 void* StlPoolAlloc(void) __asm__("FUN_0046fc98");
 void  StlPoolFree(void*) __asm__("FUN_0046fcf0");
 void  FreeMemory(void*) __asm__("FUN_002bd1a8");
-s32   FUN_002af330(void*);
-void  FUN_0031ca18(void*, s32, s32);
+s32   HudTailFn_002af330(void*) __asm__("FUN_002af330");
+void  HudTailFn_0031ca18(void*, s32, s32) __asm__("FUN_0031ca18");
 s32 LuaSetBlipVisibleForPlayerState(void* luaState) __asm__("FUN_0043f330");
 s32 LuaSetRadarBlipColour(void* luaState) __asm__("FUN_0043f358");
 s32 LuaSetRadarToTeamColour(void* luaState) __asm__("FUN_0043f380");
 s32 LuaRemoveBlip(void* luaState) __asm__("FUN_0043f3a8");
-void FUN_00440ac8(s32, s32);
+void HudTailFn_00440ac8(s32, s32) __asm__("FUN_00440ac8");
 void FrontendCustomWidget_EnsureSource(FrontendCustomWidget*, s32) __asm__("FUN_00440ac8");
 void FrontendCustomWidget_HandleBack(FrontendCustomWidget* self, s32 bForce) __asm__("FUN_00440af8");
-void FUN_00440dd0(u8*);
+void HudTailFn_00440dd0(u8*) __asm__("FUN_00440dd0");
 void FrontendCustomWidget_ResetSoundTimer(FrontendCustomWidget* self) __asm__("FUN_00440dd0");
 s32 LuaTextSprite_Scale(void*) __asm__("FUN_00442ab8");
 s32 LuaTextSprite_Color(void*) __asm__("FUN_00442b88");
@@ -424,63 +424,63 @@ s32 LuaTextSprite_Width(void*) __asm__("FUN_00442d18");
 s32 LuaTextSprite_Option(void*) __asm__("FUN_00442da8");
 s32 LuaTextSprite_Style(void*) __asm__("FUN_00442e38");
 s32 LuaTextSprite_Remove(void*) __asm__("FUN_00442ec8");
-s32 FUN_00442f10(void);
+s32 HudTailFn_00442f10(void) __asm__("FUN_00442f10");
 void RegisterPrintNowMessage(u32, u32) __asm__("FUN_00443078");
-u8* FUN_004465c0(u8*, u32*);
+u8* HudTailFn_004465c0(u8*, u32*) __asm__("FUN_004465c0");
 void Font_SetScale(float) __asm__("FUN_003f40b0");
-void FUN_003f4090(s32);
-void FUN_0045e370(void);
-void FUN_0046d928(u32);
+void HudTailFn_003f4090(s32) __asm__("FUN_003f4090");
+void HudTailFn_0045e370(void) __asm__("FUN_0045e370");
+void HudTailFn_0046d928(u32) __asm__("FUN_0046d928");
 void RunShutdownCallbacks(void) __asm__("FUN_00443128");
 void RunStartupCallbacks(void) __asm__("FUN_004430d0");
-void* FUN_00445790(void);
-void FUN_004405b0(int);
+void* HudTailFn_00445790(void) __asm__("FUN_00445790");
+void HudTailFn_004405b0(int) __asm__("FUN_004405b0");
 void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget*) __asm__("FUN_004405b0");
 void InitialisePrintNowMessage(void) __asm__("FUN_004430b0");
-void FUN_004431d8(void);
-void FUN_004438e8(u32);
-void FUN_00445660(void);
-void FUN_00445718(void);
-s32 FUN_00445740(void);
-void FUN_00445768(void);
-s32 FUN_004457f8(void);
-void FUN_00447158(u32, u32*);
-extern void (*D_0048A9D4)(void);
-extern void* (*D_0048A9D8)(void);
-extern u32  D_00718E58;
-extern u32  D_00718EA8;
-extern const char D_004C8D18[];
-extern const char D_004C94B8[];
-extern const char D_004C94C8[];
+void HudTailFn_004431d8(void) __asm__("FUN_004431d8");
+void HudTailFn_004438e8(u32) __asm__("FUN_004438e8");
+void HudTailFn_00445660(void) __asm__("FUN_00445660");
+void HudTailFn_00445718(void) __asm__("FUN_00445718");
+s32 HudTailFn_00445740(void) __asm__("FUN_00445740");
+void HudTailFn_00445768(void) __asm__("FUN_00445768");
+s32 HudTailFn_004457f8(void) __asm__("FUN_004457f8");
+void HudTailFn_00447158(u32, u32*) __asm__("FUN_00447158");
+extern void (*gHudTail_0048A9D4)(void) __asm__("D_0048A9D4");
+extern void* (*gHudTail_0048A9D8)(void) __asm__("D_0048A9D8");
+extern u32  gHudTail_00718E58 __asm__("D_00718E58");
+extern u32  gHudTail_00718EA8 __asm__("D_00718EA8");
+extern const char gHudTail_004C8D18[] __asm__("D_004C8D18");
+extern const char gHudTail_004C94B8[] __asm__("D_004C94B8");
+extern const char gHudTail_004C94C8[] __asm__("D_004C94C8");
 extern u8   DMAudio[] __asm__("D_00520D60");
-extern u8   D_00718E50;
-extern u32  D_0072A65C;
+extern u8   gHudTail_00718E50 __asm__("D_00718E50");
+extern u32  gHudTail_0072A65C __asm__("D_0072A65C");
 extern FrontendSource* gpFrontendSource __asm__("D_0048FCB0");
 extern CHud* TheHud __asm__("D_0048F374");
 extern void* gpMenuPrefs __asm__("D_0048F3D0");
 void FrontendCustomWidget_FinishActivate(FrontendCustomWidget*) __asm__("FUN_00440090");
 void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) __asm__("FUN_00440d20");
 s32  LuaSendHandleIntMessage(void* luaState) __asm__("FUN_00441778");
-s32  FUN_00441d68(void*);
+s32  Lua_SendVehicleIntMessage(void*) __asm__("FUN_00441d68");
 s32  LuaCheckVehicleModelType(void* luaState) __asm__("FUN_00442688");
 s32  LuaTextSprite_BuildPrintNowMessage(void*) __asm__("FUN_00442730");
 s32  LuaTextSprite_Create(void*) __asm__("FUN_00442860");
 s32  LuaTextSprite_Pos(void*) __asm__("FUN_00442918");
 s32  LuaTextSprite_Text(void*) __asm__("FUN_004429e8");
 void  lua_pushboolean(void*, s32) __asm__("FUN_0010a148");
-void* FUN_0038e9f8(void*, void*, u8*);
-s32   FUN_0024c2c8(void*);
-void  FUN_0024c260(void*, s32);
-void  FUN_0024c0d0(void*, s32);
-s32   FUN_0024c138(void*);
-void  FUN_0024c198(void*, s32);
-s32   FUN_0024c200(void*);
-EhRegContext* FUN_004471f8(u32, EhRegContext*);
-u32   FUN_0024c3a0(void*);
-void  FUN_0024c338(void*, s32);
-void  FUN_003289d0(void*, u32, void*, s32);
-void  FUN_0045f180(const char*);
-void  FUN_003028b8(void*, void*, s32);
+void* HudTailFn_0038e9f8(void*, void*, u8*) __asm__("FUN_0038e9f8");
+s32   HudTailFn_0024c2c8(void*) __asm__("FUN_0024c2c8");
+void  HudTailFn_0024c260(void*, s32) __asm__("FUN_0024c260");
+void  HudTailFn_0024c0d0(void*, s32) __asm__("FUN_0024c0d0");
+s32   HudTailFn_0024c138(void*) __asm__("FUN_0024c138");
+void  HudTailFn_0024c198(void*, s32) __asm__("FUN_0024c198");
+s32   HudTailFn_0024c200(void*) __asm__("FUN_0024c200");
+EhRegContext* HudTailFn_004471f8(u32, EhRegContext*) __asm__("FUN_004471f8");
+u32   HudTailFn_0024c3a0(void*) __asm__("FUN_0024c3a0");
+void  HudTailFn_0024c338(void*, s32) __asm__("FUN_0024c338");
+void  HudTailFn_003289d0(void*, u32, void*, s32) __asm__("FUN_003289d0");
+void  HudTailFn_0045f180(const char*) __asm__("FUN_0045f180");
+void  HudTailFn_003028b8(void*, void*, s32) __asm__("FUN_003028b8");
 CPed* CVehicle_GetPassenger(CVehicle*, s32) __asm__("FUN_003f3968");
 FloatPair* TextObj_GetTargetPosition(TextSprite*) __asm__("FUN_0024bec0");
 void  TextObj_SetTargetPosition(TextSprite*, f32, f32, f32) __asm__("FUN_0024bda8");
@@ -488,37 +488,37 @@ TextStringPair* TextObj_GetString(TextSprite*) __asm__("FUN_0024bf90");
 void  TextObj_SetString(TextSprite*, FXString*) __asm__("FUN_0024bf20");
 void  TextObj_SetScale(f32, f32, TextSprite*) __asm__("FUN_0024bff0");
 void* TextObj_GetScale(TextSprite*) __asm__("FUN_0024c070");
-void  FUN_0046f8c0(void*, const char*, s32);
+void  HudTailFn_0046f8c0(void*, const char*, s32) __asm__("FUN_0046f8c0");
 void* GetMainHeap(void) __asm__("FUN_002bb658");
 void  HeapFree(void*, void*) __asm__("FUN_002bc9f8");
-extern u8 D_004C8F58[];
+extern u8 gHudTail_004C8F58[] __asm__("D_004C8F58");
 extern char gEmptyString[] __asm__("D_004CD030");
-extern u8 D_006EE238;
-extern u8 D_006EE258;
-extern u8 D_006EE2A0;
-extern u8 D_006EE2A8;
-extern u8 D_006EE248;
-extern VehicleColourTableMgr* D_0048F04C;
-extern CallbackTableEntry D_0048EDE4[];
-u64   FUN_00444c10(u64, u64);
-u64   FUN_00445188(u64);
+extern u8 gHudTail_006EE238 __asm__("D_006EE238");
+extern u8 gHudTail_006EE258 __asm__("D_006EE258");
+extern u8 gHudTail_006EE2A0 __asm__("D_006EE2A0");
+extern u8 gHudTail_006EE2A8 __asm__("D_006EE2A8");
+extern u8 gHudTail_006EE248 __asm__("D_006EE248");
+extern VehicleColourTableMgr* gHudTail_0048F04C __asm__("D_0048F04C");
+extern CallbackTableEntry gHudTail_0048EDE4[] __asm__("D_0048EDE4");
+u64   HudTailFn_00444c10(u64, u64) __asm__("FUN_00444c10");
+u64   HudTailFn_00445188(u64) __asm__("FUN_00445188");
 f32   FrontendCustomWidget_GetSelectedItemY(FrontendCustomWidget*) __asm__("FUN_0043feb8");
-s32   FUN_00441158(void*);
+s32   ScriptCmdSendVehicleMsg(void*) __asm__("FUN_00441158");
 s32   LuaGetHandleModelIndex(void* luaState) __asm__("FUN_004425f0");
 s32   LuaTextSprite_Flash(void* luaState) __asm__("FUN_00442fe0");
-u64   FUN_00443a50(s64);
-s32   FUN_00445240(u64);
-s32   FUN_004452d8(u64);
-void  FUN_00411e70(void*, s32);
+u64   HudTailFn_00443a50(s64) __asm__("FUN_00443a50");
+s32   HudTailFn_00445240(u64) __asm__("FUN_00445240");
+s32   HudTailFn_004452d8(u64) __asm__("FUN_004452d8");
+void  HudTailFn_00411e70(void*, s32) __asm__("FUN_00411e70");
 void* CMenuManager_GetInstance(void) __asm__("FUN_00471400");
-s32   FUN_003b62d8(void*);
+s32   HudTailFn_003b62d8(void*) __asm__("FUN_003b62d8");
 s32   MenuWidget_IsFocused(void*) __asm__("FUN_004109a0");
-s32   FUN_00114f00(void*, s32, void*, s32, s32);
-void  FUN_001153b0(void*, s32);
-void  FUN_00115650(void*, s32, s32);
-void  FUN_00115590(void*, s32, s32);
-s32   FUN_00287490(CPad*);
-s32   FUN_002874e0(CPad*);
+s32   HudTailFn_00114f00(void*, s32, void*, s32, s32) __asm__("FUN_00114f00");
+void  HudTailFn_001153b0(void*, s32) __asm__("FUN_001153b0");
+void  HudTailFn_00115650(void*, s32, s32) __asm__("FUN_00115650");
+void  HudTailFn_00115590(void*, s32, s32) __asm__("FUN_00115590");
+s32   HudTailFn_00287490(CPad*) __asm__("FUN_00287490");
+s32   HudTailFn_002874e0(CPad*) __asm__("FUN_002874e0");
 CEntity* FindPlayerPed(void) __asm__("FUN_0024a430");
 void  FrontendCustomWidget_ReorderSelection(FrontendCustomWidget*) __asm__("FUN_004405d8");
 void  FrontendCustomWidget_ApplyReorderState(FrontendCustomWidget*) __asm__("FUN_00440ab8");
@@ -528,59 +528,59 @@ void  FrontendCustomWidget_PreUpdateSelection(void) __asm__("FUN_0043feb0");
 void  FrontendCustomWidget_UpdateSelection(FrontendCustomWidget*) __asm__("FUN_0043ff50");
 void  FrontendCustomWidget_ScrollUp(FrontendCustomWidget*, s32) __asm__("FUN_00440420");
 void  FrontendCustomWidget_ScrollDown(FrontendCustomWidget*, s32) __asm__("FUN_004404e8");
-void  FUN_00445820(void);
-u32   FUN_00445be0(u32*, u32, void*, u32, u32*);
-s32   FUN_004469c0(EhFrameFDE*);
-void  FUN_00446a08(EhFrameFDE*, EhFrameFDEList*, u32*, u32*);
-u32   FUN_00446758(EhFrameFDEList*, s32);
-u64   FUN_00444eb8(u64, u64);
-void  FUN_004473d0(EhFrameFDEList*, EhFrameFDEList*);
-extern DpParts D_00718E60;
+void  HudTailFn_00445820(void) __asm__("FUN_00445820");
+u32   HudTailFn_00445be0(u32*, u32, void*, u32, u32*) __asm__("FUN_00445be0");
+s32   HudTailFn_004469c0(EhFrameFDE*) __asm__("FUN_004469c0");
+void  HudTailFn_00446a08(EhFrameFDE*, EhFrameFDEList*, u32*, u32*) __asm__("FUN_00446a08");
+u32   HudTailFn_00446758(EhFrameFDEList*, s32) __asm__("FUN_00446758");
+u64   HudTailFn_00444eb8(u64, u64) __asm__("FUN_00444eb8");
+void  HudTailFn_004473d0(EhFrameFDEList*, EhFrameFDEList*) __asm__("FUN_004473d0");
+extern DpParts gHudTail_00718E60 __asm__("D_00718E60");
 u8*   CMenuManager_GetFocusPage(void*) __asm__("FUN_003b5ba8");
-void  FUN_00331590(void*, s32, void*, s32);
-void  FUN_003315f8(void*, s32, void*, s32);
+void  HudTailFn_00331590(void*, s32, void*, s32) __asm__("FUN_00331590");
+void  HudTailFn_003315f8(void*, s32, void*, s32) __asm__("FUN_003315f8");
 void  lua_pushstring(void*, const char*) __asm__("FUN_00109f28");
-void  FUN_003289f0(void*, s32, void*, s32);
+void  HudTailFn_003289f0(void*, s32, void*, s32) __asm__("FUN_003289f0");
 void  SetRGBA(CRGBA*, u8, u8, u8, u8) __asm__("FUN_003287d8");
-void  FUN_0046ff70(void);
-s32   FUN_00445138(u64, u64);
-void  FUN_00446a90(EhFrameListNode*);
-extern u8 D_006F2760;
-extern u8 D_006F2768;
-extern const char D_004C9028[];
-extern const char D_004C98F0[];
-extern const char D_004C98F8[];
-extern u8 D_0048AFD0[];
-extern u8 D_0048AFE0[];
+void  HudTailFn_0046ff70(void) __asm__("FUN_0046ff70");
+s32   HudTailFn_00445138(u64, u64) __asm__("FUN_00445138");
+void  HudTailFn_00446a90(EhFrameListNode*) __asm__("FUN_00446a90");
+extern u8 gHudTail_006F2760 __asm__("D_006F2760");
+extern u8 gHudTail_006F2768 __asm__("D_006F2768");
+extern const char gHudTail_004C9028[] __asm__("D_004C9028");
+extern const char gHudTail_004C98F0[] __asm__("D_004C98F0");
+extern const char gHudTail_004C98F8[] __asm__("D_004C98F8");
+extern u8 gHudTail_0048AFD0[] __asm__("D_0048AFD0");
+extern u8 gHudTail_0048AFE0[] __asm__("D_0048AFE0");
 extern CRadar* gRadar __asm__("D_0048F548");
-extern s32 D_0048A9C8;
-extern s32 D_00718910[0x150];
+extern s32 gHudTail_0048A9C8 __asm__("D_0048A9C8");
+extern s32 gHudTail_00718910[0x150] __asm__("D_00718910");
 extern CPickup CPickups_aPickUps[336] __asm__("D_004EA740");
 extern SpecialModels* gpModelIndices __asm__("D_0048A040");
 void  LuaPushBlipHandle(void* luaState, u32 handle) __asm__("FUN_0043ec10");
 s32   LuaCreateBlipType5(void* luaState) __asm__("FUN_0043ec68");
 s32   LuaCreateBlipType4(void* luaState) __asm__("FUN_0043edf0");
-void  FUN_00446658(EhFrameFDEList*, EhFrameFDEList*);
-extern u8 D_006EDEC0[];
-extern u8 D_00446368[];
-extern u8 D_00446484[];
-extern u8 D_00446550[];
-s32   FUN_0021a520(void*, s32);
-void  FUN_002e07d8(void*, void*);
-void* FUN_002e0860(void*);
-void* FUN_00330a38(void*, s32);
-void* FUN_0021bf50(void*, s32);
-void  FUN_001adc18(void*, void*);
+void  HudTailFn_00446658(EhFrameFDEList*, EhFrameFDEList*) __asm__("FUN_00446658");
+extern u8 gHudTail_006EDEC0[] __asm__("D_006EDEC0");
+extern u8 gHudTail_00446368[] __asm__("D_00446368");
+extern u8 gHudTail_00446484[] __asm__("D_00446484");
+extern u8 gHudTail_00446550[] __asm__("D_00446550");
+s32   HudTailFn_0021a520(void*, s32) __asm__("FUN_0021a520");
+void  HudTailFn_002e07d8(void*, void*) __asm__("FUN_002e07d8");
+void* HudTailFn_002e0860(void*) __asm__("FUN_002e0860");
+void* HudTailFn_00330a38(void*, s32) __asm__("FUN_00330a38");
+void* HudTailFn_0021bf50(void*, s32) __asm__("FUN_0021bf50");
+void  HudTailFn_001adc18(void*, void*) __asm__("FUN_001adc18");
 void  GaragesNode_Init(void*) __asm__("FUN_00410380");
 void  FrontendCustomWidget_PopulateItems(FrontendCustomWidget*) __asm__("FUN_004400a0");
-EhFrameFDE* FUN_00446bd0(u32);
-u8*   FUN_00446cb8(u8*, s32*);
-u8*   FUN_00446dc0(u8*, void*, void*, u32*);
-u32   FUN_00445ec8(void*, u32, void*, void**);
-void  FUN_0042bbd0(void*, void*);
-void* FUN_00324388(f32, s32, void*);
-u32   FUN_00395e08(void*, u32);
-u32   FUN_00395ed0(void*, u32);
+EhFrameFDE* HudTailFn_00446bd0(u32) __asm__("FUN_00446bd0");
+u8*   HudTailFn_00446cb8(u8*, s32*) __asm__("FUN_00446cb8");
+u8*   HudTailFn_00446dc0(u8*, void*, void*, u32*) __asm__("FUN_00446dc0");
+u32   HudTailFn_00445ec8(void*, u32, void*, void**) __asm__("FUN_00445ec8");
+void  HudTailFn_0042bbd0(void*, void*) __asm__("FUN_0042bbd0");
+void* HudTailFn_00324388(f32, s32, void*) __asm__("FUN_00324388");
+u32   HudTailFn_00395e08(void*, u32) __asm__("FUN_00395e08");
+u32   HudTailFn_00395ed0(void*, u32) __asm__("FUN_00395ed0");
 u32   GetRandomNumber(void) __asm__("FUN_00408058");
 }
 
@@ -610,7 +610,7 @@ static inline BlipEntry* GetBlipEntry(s32 index) {
 void LuaPushBlipHandle(void* luaState, u32 handle) {
     u32* userdata = (u32*)lua_newuserdata(luaState, 4);
     *userdata = handle;
-    luaL_getmetatable(luaState, D_004C8D18);
+    luaL_getmetatable(luaState, gHudTail_004C8D18);
     lua_setmetatable(luaState, -2);
 }
 #else
@@ -621,7 +621,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043ec10);
 s32 LuaCreateBlipType5(void* luaState) {
     s32 ownerId = (s32)lua_tonumber(luaState, 1);
     f32 rawPos[4];
-    FUN_0021a2d8(rawPos, luaState, 1, 1);
+    HudTailFn_0021a2d8(rawPos, luaState, 1, 1);
     luaL_checknumber(luaState, 2);
 
     f32 pos[4];
@@ -633,16 +633,16 @@ s32 LuaCreateBlipType5(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    s32 blipHandle = FUN_00114f00(gRadar, 5, pos, 5, 3);
+    s32 blipHandle = HudTailFn_00114f00(gRadar, 5, pos, 5, 3);
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    FUN_00115590(gRadar, blipHandle, 3);
+    HudTailFn_00115590(gRadar, blipHandle, 3);
 
     void* blipObj = AllocMemory(0x8C);
-    BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
-    void* owner = FUN_0021bf50(D_006EDEC0 + 0x88, ownerId);
-    FUN_001adc18(owner, attached);
+    BlipAttachment* attached = (BlipAttachment*)HudTailFn_00330a38(blipObj, blipHandle);
+    void* owner = HudTailFn_0021bf50(gHudTail_006EDEC0 + 0x88, ownerId);
+    HudTailFn_001adc18(owner, attached);
 
     if (gRadar == NULL) {
         CRadar_Alloc();
@@ -650,7 +650,7 @@ s32 LuaCreateBlipType5(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
+    s32 blipIndex = HudTailFn_00110e78(gRadar, blipHandle);
     BlipEntry* entry = GetBlipEntry(blipIndex);
     entry->m_flags = (entry->m_flags & ~1ULL) | 1ULL;
     LuaPushBlipHandle(luaState, attached->m_handle);
@@ -666,7 +666,7 @@ s32 LuaCreateBlipType4(void* luaState) {
     s32 ownerId = (s32)lua_tonumber(luaState, 1);
 
     f32 rawPos[4];
-    FUN_0021a2d8(rawPos, luaState, 2, 1);
+    HudTailFn_0021a2d8(rawPos, luaState, 2, 1);
     if (lua_gettop(luaState) > 1) {
         sprite = (s32)lua_tonumber(luaState, 3);
     }
@@ -680,18 +680,18 @@ s32 LuaCreateBlipType4(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    s32 blipHandle = FUN_00114f00(gRadar, 4, pos, sprite, 3);
+    s32 blipHandle = HudTailFn_00114f00(gRadar, 4, pos, sprite, 3);
 
     if (lua_gettop(luaState) > 1) {
         s32 displayMode = (s32)lua_tonumber(luaState, 4);
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_00115650(gRadar, blipHandle, displayMode);
+        HudTailFn_00115650(gRadar, blipHandle, displayMode);
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_00115590(gRadar, blipHandle, 2);
+        HudTailFn_00115590(gRadar, blipHandle, 2);
     }
 
     if (lua_gettop(luaState) > 3 && lua_type(luaState, 5) == 1) {
@@ -701,16 +701,16 @@ s32 LuaCreateBlipType4(void* luaState) {
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
+        s32 blipIndex = HudTailFn_00110e78(gRadar, blipHandle);
         u64 flagBit = (u64)(lua_toboolean(luaState, 5) & 1);
         BlipEntry* entry = GetBlipEntry(blipIndex);
         entry->m_flags = (entry->m_flags & ~8ULL) | (flagBit << 3);
     }
 
     void* blipObj = AllocMemory(0x8C);
-    BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
-    void* owner = FUN_0021bf50(D_006EDEC0 + 0x88, ownerId);
-    FUN_001adc18(owner, attached);
+    BlipAttachment* attached = (BlipAttachment*)HudTailFn_00330a38(blipObj, blipHandle);
+    void* owner = HudTailFn_0021bf50(gHudTail_006EDEC0 + 0x88, ownerId);
+    HudTailFn_001adc18(owner, attached);
 
     if (gRadar == NULL) {
         CRadar_Alloc();
@@ -718,7 +718,7 @@ s32 LuaCreateBlipType4(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
+    s32 blipIndex = HudTailFn_00110e78(gRadar, blipHandle);
     BlipEntry* entry = GetBlipEntry(blipIndex);
     entry->m_flags = (entry->m_flags & ~1ULL) | 1ULL;
     LuaPushBlipHandle(luaState, attached->m_handle);
@@ -735,7 +735,7 @@ s32 LuaCreateBlipType4NoOwner(void* luaState) {
         return 0;
     }
     f32 rawPos[4];
-    FUN_0021a2d8(rawPos, luaState, 1, 1);
+    HudTailFn_0021a2d8(rawPos, luaState, 1, 1);
     s32 sprite = 5;
     if (lua_gettop(luaState) > 1) {
         sprite = (s32)lua_tonumber(luaState, 2);
@@ -748,17 +748,17 @@ s32 LuaCreateBlipType4NoOwner(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    s32 blipHandle = FUN_00114f00(gRadar, 4, pos, sprite, 3);
+    s32 blipHandle = HudTailFn_00114f00(gRadar, 4, pos, sprite, 3);
     if (lua_gettop(luaState) > 1) {
         s32 displayMode = (s32)lua_tonumber(luaState, 3);
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_00115650(gRadar, blipHandle, displayMode);
+        HudTailFn_00115650(gRadar, blipHandle, displayMode);
         if (gRadar == NULL) {
             CRadar_Alloc();
         }
-        FUN_00115590(gRadar, blipHandle, 2);
+        HudTailFn_00115590(gRadar, blipHandle, 2);
     }
     lua_pushnumber(luaState, (f32)blipHandle);
     return 1;
@@ -776,7 +776,7 @@ s32 LuaClearBlipFlags(void* luaState) {
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
-    s32 blipIndex = FUN_00110e78(gRadar, blipHandle);
+    s32 blipIndex = HudTailFn_00110e78(gRadar, blipHandle);
     if (gRadar == NULL) {
         CRadar_Alloc();
     }
@@ -811,7 +811,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f1e0);
 #ifdef NON_MATCHING
 s32 LuaCheckHudObjectType1(void* luaState) __asm__("FUN_0043f308");
 s32 LuaCheckHudObjectType1(void* luaState) {
-    luaL_checkudata(luaState, 1, D_004C8D18);
+    luaL_checkudata(luaState, 1, gHudTail_004C8D18);
     return 0;
 }
 #else
@@ -820,51 +820,76 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f308);
 
 #ifdef NON_MATCHING
 s32 LuaSetBlipVisibleForPlayerState(void* luaState) {
-    luaL_checkudata(luaState, 1, D_004C8D18);
+    luaL_checkudata(luaState, 1, gHudTail_004C8D18);
     return 0;
 }
 #else
-extern "C" s32 FUN_0043f330(void* param_1) {
-    luaL_checkudata(param_1, 1, D_004C8D18);
+extern "C" {
+    void HudTailFn_00440090(void* param_1) __asm__("FUN_00440090");
+    void HudTailFn_004405b0(int param_1) __asm__("FUN_004405b0");
+    void HudTailFn_00440ab8(void* param_1) __asm__("FUN_00440ab8");
+    void HudTailFn_00440ac0(void* param_1) __asm__("FUN_00440ac0");
+    void HudTailFn_00440ac8(s32 param_1, s32 param_2) __asm__("FUN_00440ac8");
+    void HudTailFn_00440dd0(u8* param_1) __asm__("FUN_00440dd0");
+    void HudTailFn_00442808(void* param_1, u8* param_2) __asm__("FUN_00442808");
+    s32 HudTailFn_00442f10(void) __asm__("FUN_00442f10");
+    s64 HudTailFn_00443918(float param_1) __asm__("FUN_00443918");
+    u64 HudTailFn_00445378(u32 a, u32 b, u32 c, u64 d) __asm__("FUN_00445378");
+    f32 HudTailFn_004455d0(u32 a, u32 b, u32 c, u32 d) __asm__("FUN_004455d0");
+    void HudTailFn_00445640(void) __asm__("FUN_00445640");
+    void HudTailFn_00445648(void) __asm__("func_00445648");
+    void HudTailFn_00445660(void) __asm__("FUN_00445660");
+    void HudTailFn_004456B8(void) __asm__("func_004456B8");
+    void HudTailFn_00445718(void) __asm__("FUN_00445718");
+    s32 HudTailFn_00445740(void) __asm__("FUN_00445740");
+    void HudTailFn_00445768(void) __asm__("FUN_00445768");
+    s32 HudTailFn_004457f8(void) __asm__("FUN_004457f8");
+    void HudTailFn_00445ec0(void) __asm__("FUN_00445ec0");
+    u8* HudTailFn_004465c0(u8* param_1, u32* param_2) __asm__("FUN_004465c0");
+    u8* HudTailFn_00446608(u8* param_1, u32* param_2) __asm__("FUN_00446608");
+}
+
+extern "C" s32 LuaSetBlipVisibleForPlayerState(void* param_1) {
+    luaL_checkudata(param_1, 1, gHudTail_004C8D18);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 LuaSetRadarBlipColour(void* luaState) {
-    luaL_checkudata(luaState, 1, D_004C8D18);
+    luaL_checkudata(luaState, 1, gHudTail_004C8D18);
     return 0;
 }
 #else
-extern "C" s32 FUN_0043f358(void* param_1) {
-    luaL_checkudata(param_1, 1, D_004C8D18);
+extern "C" s32 LuaSetRadarBlipColour(void* param_1) {
+    luaL_checkudata(param_1, 1, gHudTail_004C8D18);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 LuaSetRadarToTeamColour(void* luaState) {
-    luaL_checkudata(luaState, 1, D_004C8D18);
+    luaL_checkudata(luaState, 1, gHudTail_004C8D18);
     return 0;
 }
 #else
-extern "C" s32 FUN_0043f380(void* param_1) {
-    luaL_checkudata(param_1, 1, D_004C8D18);
+extern "C" s32 LuaSetRadarToTeamColour(void* param_1) {
+    luaL_checkudata(param_1, 1, gHudTail_004C8D18);
     return 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 s32 LuaRemoveBlip(void* luaState) {
-    s32* blip = static_cast<s32*>(luaL_checkudata(luaState, 1, D_004C8D18));
+    s32* blip = static_cast<s32*>(luaL_checkudata(luaState, 1, gHudTail_004C8D18));
     if (blip != NULL && *blip != -1) {
         *blip = -1;
     }
     return 0;
 }
 #else
-extern "C" s32 FUN_0043f3a8(void* param_1) {
-    s32* p = (s32*)luaL_checkudata(param_1, 1, D_004C8D18);
+extern "C" s32 LuaRemoveBlip(void* param_1) {
+    s32* p = (s32*)luaL_checkudata(param_1, 1, gHudTail_004C8D18);
     if (p != 0 && *p != -1) {
         *p = -1;
     }
@@ -880,7 +905,7 @@ s32 LuaDrawBlip(void* luaState) {
 }
 #else
 __asm__(".balign 8\n");
-extern "C" s32 FUN_0043f3f0(void* param_1) {
+extern "C" s32 LuaDrawBlip(void* param_1) {
     luaL_checknumber(param_1, 2);
     luaL_checknumber(param_1, 3);
     return 0;
@@ -890,18 +915,18 @@ extern "C" s32 FUN_0043f3f0(void* param_1) {
 #ifdef NON_MATCHING
 s32 LuaCreatePickupBlips(void* script) __asm__("FUN_0043f428");
 s32 LuaCreatePickupBlips(void* script) {
-    if (D_0048A9C8 == 0) {
-        ZeroMemory(D_00718910, 0, 0x540);
-        D_0048A9C8 = 1;
+    if (gHudTail_0048A9C8 == 0) {
+        ZeroMemory(gHudTail_00718910, 0, 0x540);
+        gHudTail_0048A9C8 = 1;
     }
 
     for (u32 i = 0; i < 0x150; i++) {
-        s32& blip = D_00718910[i];
+        s32& blip = gHudTail_00718910[i];
         if (blip != 0) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_001153b0(gRadar, blip);
+            HudTailFn_001153b0(gRadar, blip);
             blip = 0;
         }
 
@@ -923,29 +948,29 @@ s32 LuaCreatePickupBlips(void* script) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            s32 handle = FUN_00114f00(gRadar, 4, pos, 4, 3);
+            s32 handle = HudTailFn_00114f00(gRadar, 4, pos, 4, 3);
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00115650(gRadar, handle, 0x34);
+            HudTailFn_00115650(gRadar, handle, 0x34);
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00115590(gRadar, handle, 2);
+            HudTailFn_00115590(gRadar, handle, 2);
             blip = handle;
         } else if ((u8)(pickup.m_eType - 0x0F) < 2) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            s32 handle = FUN_00114f00(gRadar, 4, pos, 4, 3);
+            s32 handle = HudTailFn_00114f00(gRadar, 4, pos, 4, 3);
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00115650(gRadar, handle, 0x0C);
+            HudTailFn_00115650(gRadar, handle, 0x0C);
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00115590(gRadar, handle, 2);
+            HudTailFn_00115590(gRadar, handle, 2);
             blip = handle;
         } else {
             f32 dx = player->GetPosition().x - pickup.m_vecPos.x;
@@ -990,11 +1015,11 @@ s32 LuaCreatePickupBlips(void* script) {
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            s32 handle = FUN_00114f00(gRadar, 4, pos, color, 3);
+            s32 handle = HudTailFn_00114f00(gRadar, 4, pos, color, 3);
             if (gRadar == NULL) {
                 CRadar_Alloc();
             }
-            FUN_00115590(gRadar, handle, display);
+            HudTailFn_00115590(gRadar, handle, display);
             blip = handle;
         }
     }
@@ -1041,7 +1066,7 @@ FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) {
     self->m_pItemsCap = NULL;
     self->m_nSelected = 0;
     self->m_fUnk104 = 2.0f;
-    self->m_vtable = D_00491FB0;
+    self->m_vtable = gHudTail_00491FB0;
     self->m_nUnkDC = 0x50;
     self->m_nUnkE0 = 0x14;
     self->m_nUnkE4 = 300;
@@ -1053,12 +1078,12 @@ FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) {
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    s32 mode = FUN_002af330(gpMenuPrefs);
+    s32 mode = HudTailFn_002af330(gpMenuPrefs);
     self->m_nFlag128 = 0;
     self->m_nState12C = 0;
     self->m_nUnk124 = mode ^ 1;
     FrontendCustomWidget_PopulateItems(self);
-    D_0048A9CC = self;
+    gHudTail_0048A9CC = self;
 
     CRGBA color;
     SetRGBA(&color, 0xFF, 0xFF, 0xFF, 200);
@@ -1077,8 +1102,8 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f988);
 
 #ifdef NON_MATCHING
 void FrontendCustomWidget_Dtor(FrontendCustomWidget* self, s32 flags) {
-    self->m_vtable = D_00491FB0;
-    D_0048A9CC = NULL;
+    self->m_vtable = gHudTail_00491FB0;
+    gHudTail_0048A9CC = NULL;
     for (FrontendCustomWidgetItem* item = self->m_pItemsBegin; item != self->m_pItemsEnd; item++) {
     }
     FrontendCustomWidgetItem* begin = self->m_pItemsBegin;
@@ -1101,8 +1126,8 @@ void FrontendCustomWidget_OnActivate(void* self) {
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    if (FUN_002af330(gpMenuPrefs) == 1) {
-        FUN_00411d88(self);
+    if (HudTailFn_002af330(gpMenuPrefs) == 1) {
+        HudTailFn_00411d88(self);
         FrontendCustomWidget_ApplyFontScale(static_cast<FrontendCustomWidget*>(self));
         FrontendCustomWidget_FinishActivate(static_cast<FrontendCustomWidget*>(self));
     }
@@ -1121,9 +1146,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fcb8);
 
 #ifdef NON_MATCHING
 void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
-    FUN_00411d88(self);
+    HudTailFn_00411d88(self);
     void* manager = CMenuManager_GetInstance();
-    if (FUN_003b62d8(manager) == 1) {
+    if (HudTailFn_003b62d8(manager) == 1) {
         self->m_nState12C = 0;
         return;
     }
@@ -1147,13 +1172,13 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();
         }
-        u32 radio = FUN_002af270(gpMenuPrefs);
-        FUN_002fac40(DMAudio, radio);
+        u32 radio = HudTailFn_002af270(gpMenuPrefs);
+        HudTailFn_002fac40(DMAudio, radio);
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();
         }
-        u32 language = FUN_002af270(gpMenuPrefs) & 0xFF;
-        FUN_002fa898(DMAudio, language, 1, 0);
+        u32 language = HudTailFn_002af270(gpMenuPrefs) & 0xFF;
+        HudTailFn_002fa898(DMAudio, language, 1, 0);
     }
     self->m_nState12C = 1;
 }
@@ -1163,7 +1188,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fce0);
 
 #ifdef NON_MATCHING
 s32 FrontendCustomWidget_RefreshBounds(FrontendCustomWidget* self) {
-    s32 result = FUN_00410ab0(self);
+    s32 result = HudTailFn_00410ab0(self);
     if (result != 0) {
         self->m_nUnkDC = self->m_y;
         self->m_nUnkE8 = self->m_h;
@@ -1181,7 +1206,7 @@ void FrontendCustomWidget_PreUpdateSelection(void) __asm__("FUN_0043feb0");
 void FrontendCustomWidget_PreUpdateSelection(void) {
 }
 #else
-extern "C" void FUN_0043feb0(void) {
+extern "C" void FrontendCustomWidget_PreUpdateSelection(void) {
 }
 #endif
 
@@ -1200,8 +1225,8 @@ void FrontendCustomWidget_UpdateSelection(FrontendCustomWidget* self) {
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
     s32 index = self->m_nSelected;
     if ((u32)index >= (u32)count) {
-        FUN_0045f180((const char*)D_004C8F58);
-        FUN_004604f0();
+        HudTailFn_0045f180((const char*)gHudTail_004C8F58);
+        HudTailFn_004604f0();
     }
     s32 current = (s32)self->m_pItemsBegin[index].m_fValue;
     s32 target = (s32)FrontendCustomWidget_GetSelectedItemY(self);
@@ -1210,10 +1235,10 @@ void FrontendCustomWidget_UpdateSelection(FrontendCustomWidget* self) {
     } else if (current < target) {
         FrontendCustomWidget_ScrollDown(self, target - current);
     }
-    if (FUN_002874e0(CPad::GetPad(0)) != 0) {
+    if (HudTailFn_002874e0(CPad::GetPad(0)) != 0) {
         index = self->m_nSelected + 1;
         self->m_nSelected = (index > count - 1) ? (count - 1) : index;
-    } else if (FUN_00287490(CPad::GetPad(0)) != 0) {
+    } else if (HudTailFn_00287490(CPad::GetPad(0)) != 0) {
         index = self->m_nSelected - 1;
         self->m_nSelected = (index >= 0) ? index : 0;
     }
@@ -1228,7 +1253,7 @@ void FrontendCustomWidget_FinishActivate(FrontendCustomWidget* self) {
     (void)self;
 }
 #else
-extern "C" void FUN_00440090(void* param_1) {
+extern "C" void HudTailFn_00440090(void* param_1) {
     (void)param_1;
 }
 #endif
@@ -1321,8 +1346,8 @@ void FrontendCustomWidget_ScrollUp(FrontendCustomWidget* self, s32 delta) {
     }
     for (s32 i = 0; i < count; i++) {
         if (i >= (s32)(self->m_pItemsEnd - self->m_pItemsBegin)) {
-            FUN_0045f180((const char*)D_004C8F58);
-            FUN_004604f0();
+            HudTailFn_0045f180((const char*)gHudTail_004C8F58);
+            HudTailFn_004604f0();
         }
         self->m_pItemsBegin[i].m_fValue -= (f32)step;
     }
@@ -1340,8 +1365,8 @@ void FrontendCustomWidget_ScrollDown(FrontendCustomWidget* self, s32 delta) {
     }
     for (s32 i = 0; i < count; i++) {
         if (i >= (s32)(self->m_pItemsEnd - self->m_pItemsBegin)) {
-            FUN_0045f180((const char*)D_004C8F58);
-            FUN_004604f0();
+            HudTailFn_0045f180((const char*)gHudTail_004C8F58);
+            HudTailFn_004604f0();
         }
         self->m_pItemsBegin[i].m_fValue += (f32)step;
     }
@@ -1354,20 +1379,20 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004404e8);
 void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget* self) __asm__("FUN_004405b0");
 void FrontendCustomWidget_ApplyFontScale(FrontendCustomWidget* self) {
     Font_SetScale(self->m_fUnk118);
-    FUN_003f4090(0);
+    HudTailFn_003f4090(0);
 }
 #else
-void FUN_004405b0(int param_1) {
+void HudTailFn_004405b0(int param_1) {
     Font_SetScale(*(float*)(param_1 + 0x118));
-    FUN_003f4090(0);
+    HudTailFn_003f4090(0);
 }
 #endif
 
 static inline FrontendCustomWidgetItem& CheckedWidgetItem(FrontendCustomWidget* self, s32 index) {
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
     if ((u32)index >= (u32)count) {
-        FUN_0045f180((const char*)D_004C8F58);
-        FUN_004604f0();
+        HudTailFn_0045f180((const char*)gHudTail_004C8F58);
+        HudTailFn_004604f0();
     }
     return self->m_pItemsBegin[index];
 }
@@ -1376,8 +1401,8 @@ static inline void CheckedWidgetItemBounds(FrontendCustomWidget* self, s32 index
     FrontendCustomWidgetItem* begin = *(FrontendCustomWidgetItem* volatile*)&self->m_pItemsBegin;
     FrontendCustomWidgetItem* end = *(FrontendCustomWidgetItem* volatile*)&self->m_pItemsEnd;
     if ((u32)index >= (u32)(s32)(end - begin)) {
-        FUN_0045f180((const char*)D_004C8F58);
-        FUN_004604f0();
+        HudTailFn_0045f180((const char*)gHudTail_004C8F58);
+        HudTailFn_004604f0();
     }
 }
 
@@ -1466,7 +1491,7 @@ void FrontendCustomWidget_ApplyReorderState(FrontendCustomWidget* self) {
     (void)self;
 }
 #else
-extern "C" void FUN_00440ab8(void* param_1) {
+extern "C" void HudTailFn_00440ab8(void* param_1) {
     (void)param_1;
 }
 #endif
@@ -1477,7 +1502,7 @@ void FrontendCustomWidget_UpdateReorderVisuals(FrontendCustomWidget* self) {
     (void)self;
 }
 #else
-extern "C" void FUN_00440ac0(void* param_1) {
+extern "C" void HudTailFn_00440ac0(void* param_1) {
     (void)param_1;
 }
 #endif
@@ -1491,7 +1516,7 @@ void FrontendCustomWidget_EnsureSource(FrontendCustomWidget* self, s32 bChanged)
     }
 }
 #else
-void FUN_00440ac8(s32 param_1, s32 param_2) {
+void HudTailFn_00440ac8(s32 param_1, s32 param_2) {
     if (param_2 != 0 && gpFrontendSource == 0) {
         FrontendSource_Alloc();
     }
@@ -1522,18 +1547,18 @@ void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) {
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    s32 mode = FUN_002af330(gpMenuPrefs);
+    s32 mode = HudTailFn_002af330(gpMenuPrefs);
     if (mode == self->m_nUnk124) {
         return;
     }
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    self->m_nUnk124 = FUN_002af330(gpMenuPrefs);
+    self->m_nUnk124 = HudTailFn_002af330(gpMenuPrefs);
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    mode = FUN_002af330(gpMenuPrefs);
+    mode = HudTailFn_002af330(gpMenuPrefs);
     if (mode == 1) {
         if (gpFrontendSource == NULL) {
             FrontendSource_Alloc();
@@ -1545,13 +1570,13 @@ void FrontendCustomWidget_SyncMode(FrontendCustomWidget* self) {
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();
         }
-        u32 radio = FUN_002af270(gpMenuPrefs);
-        FUN_002fac40(DMAudio, radio);
+        u32 radio = HudTailFn_002af270(gpMenuPrefs);
+        HudTailFn_002fac40(DMAudio, radio);
         if (gpMenuPrefs == NULL) {
             MenuPrefs_Initialise();
         }
-        u32 language = FUN_002af270(gpMenuPrefs) & 0xFF;
-        FUN_002fa898(DMAudio, language, 1, 0);
+        u32 language = HudTailFn_002af270(gpMenuPrefs) & 0xFF;
+        HudTailFn_002fa898(DMAudio, language, 1, 0);
     }
 }
 #else
@@ -1563,15 +1588,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440b60);
 void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) __asm__("FUN_00440c80");
 void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) {
     if (self->m_nFlag128 == 0) {
-        FUN_00411e70(self, action);
+        HudTailFn_00411e70(self, action);
     }
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    if (FUN_002af330(gpMenuPrefs) != 1) {
+    if (HudTailFn_002af330(gpMenuPrefs) != 1) {
         FrontendPageState* page = (FrontendPageState*)CMenuManager_GetFocusPage(CMenuManager_GetInstance());
         if (action == 6) {
-            FUN_00411e70(self, page->m_nAction);
+            HudTailFn_00411e70(self, page->m_nAction);
         }
     }
 }
@@ -1607,12 +1632,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440d20);
 #ifdef NON_MATCHING
 void FrontendCustomWidget_ResetSoundTimer(FrontendCustomWidget* self) __asm__("FUN_00440dd0");
 void FrontendCustomWidget_ResetSoundTimer(FrontendCustomWidget* self) {
-    FUN_002fa8c8(DMAudio);
+    HudTailFn_002fa8c8(DMAudio);
     self->m_nTimer130 = 0x14;
 }
 #else
-void FUN_00440dd0(u8* param_1) {
-    FUN_002fa8c8(DMAudio);
+void HudTailFn_00440dd0(u8* param_1) {
+    HudTailFn_002fa8c8(DMAudio);
     *(u32*)(param_1 + 0x130) = 0x14;
 }
 #endif
@@ -1628,8 +1653,8 @@ void FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) {
     if (gpMenuPrefs == NULL) {
         MenuPrefs_Initialise();
     }
-    u32 sound = FUN_002af270(gpMenuPrefs) & 0xFF;
-    FUN_002fa898(DMAudio, sound, 1, 0);
+    u32 sound = HudTailFn_002af270(gpMenuPrefs) & 0xFF;
+    HudTailFn_002fa898(DMAudio, sound, 1, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e08);
@@ -1640,7 +1665,7 @@ s32 ScriptCmdCreateVehicle(void* luaState) __asm__("FUN_00440e78");
 s32 ScriptCmdCreateVehicle(void* luaState) {
     s32 modelId = (s32)luaL_checknumber(luaState, 1);
     f32 vec[4];
-    FUN_0021a2d8(vec, luaState, 2, 1);
+    HudTailFn_0021a2d8(vec, luaState, 2, 1);
     f32 angle = lua_tonumber(luaState, 3);
 
     f32 pos[4];
@@ -1649,8 +1674,8 @@ s32 ScriptCmdCreateVehicle(void* luaState) {
     pos[2] = vec[2];
     pos[3] = vec[3];
 
-    ScriptHandle* handle = (ScriptHandle*)FUN_00324388(angle, modelId, pos);
-    FUN_0042bbd0(luaState, handle);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_00324388(angle, modelId, pos);
+    HudTailFn_0042bbd0(luaState, handle);
 
     if (lua_isnumber(luaState, 4) == 0) {
         CVehicleModelInfo* model = NULL;
@@ -1660,10 +1685,10 @@ s32 ScriptCmdCreateVehicle(void* luaState) {
         }
         u8 colourCount = model->m_numColours;
         u32 randomColour = GetRandomNumber();
-        u64 product = FUN_00443bc8(randomColour, colourCount);
+        u64 product = HudTailFn_00443bc8(randomColour, colourCount);
         u32 colourIndex = (u32)((product << 1) >> 32) & 0xFF;
-        u32 colour1 = FUN_00395e08(model, colourIndex);
-        u32 colour2 = FUN_00395ed0(model, colourIndex);
+        u32 colour1 = HudTailFn_00395e08(model, colourIndex);
+        u32 colour2 = HudTailFn_00395ed0(model, colourIndex);
         handle->m_abColor1[0] = (u8)colour1;
         handle->m_abColor1[1] = (u8)(colour1 >> 8);
         handle->m_abColor1[2] = (u8)(colour1 >> 16);
@@ -1700,18 +1725,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e78);
 #ifdef NON_MATCHING
 s32 ScriptCmdSendVehicleMsg(void* luaState) __asm__("FUN_00441158");
 s32 ScriptCmdSendVehicleMsg(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     lua_tonumber(luaState, 2);
     if (handle != NULL) {
         ScriptMessageHeader msg;
         ScriptMessageExtra extra;
         msg.m_nSize = 0x0C;
-        msg.m_nType = D_006EE258;
+        msg.m_nType = gHudTail_006EE258;
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
-        if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
+        if (handle->m_nIndex03 == ((NetworkSessionInfo*)gHudTail_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_003289d0(&msg, handle->m_nIndex03, &extra, 1);
+            HudTailFn_003289d0(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -1724,18 +1749,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441158);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 ScriptCmdSendVehicleActionA(void* luaState) __asm__("FUN_004411f0");
 s32 ScriptCmdSendVehicleActionA(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     s32 result = 0;
     if (handle != NULL && handle->m_pPhysical80 != NULL) {
         ScriptMessageHeader msg;
         ScriptMessageExtra extra;
         msg.m_nSize = 0x0C;
-        msg.m_nType = D_006F2760;
+        msg.m_nType = gHudTail_006F2760;
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
-        if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
+        if (handle->m_nIndex03 == ((NetworkSessionInfo*)gHudTail_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_00331590(&msg, handle->m_nIndex03, &extra, 1);
+            HudTailFn_00331590(&msg, handle->m_nIndex03, &extra, 1);
         }
         result = 1;
     }
@@ -1750,18 +1775,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004411f0);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 ScriptCmdSendVehicleActionB(void* luaState) __asm__("FUN_00441298");
 s32 ScriptCmdSendVehicleActionB(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     s32 result = 0;
     if (handle != NULL && handle->m_pPhysical80 != NULL) {
         ScriptMessageHeader msg;
         ScriptMessageExtra extra;
         msg.m_nSize = 0x0C;
-        msg.m_nType = D_006F2768;
+        msg.m_nType = gHudTail_006F2768;
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
-        if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
+        if (handle->m_nIndex03 == ((NetworkSessionInfo*)gHudTail_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_003315f8(&msg, handle->m_nIndex03, &extra, 1);
+            HudTailFn_003315f8(&msg, handle->m_nIndex03, &extra, 1);
         }
         result = 1;
     }
@@ -1776,7 +1801,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441298);
 // Logic-verified against SLUS_215.90
 s32 ScriptCmdCheckHandleFlag33(void* luaState) __asm__("FUN_00441340");
 s32 ScriptCmdCheckHandleFlag33(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -1784,7 +1809,7 @@ s32 ScriptCmdCheckHandleFlag33(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     lua_pushboolean(luaState, (s32)((handle->m_pState->m_nFlags >> 33) & 1));
@@ -1798,7 +1823,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441340);
 // Logic-verified against SLUS_215.90
 s32 ScriptCmdCheckHandleStateCE(void* luaState) __asm__("FUN_004413d0");
 s32 ScriptCmdCheckHandleStateCE(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -1806,7 +1831,7 @@ s32 ScriptCmdCheckHandleStateCE(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     lua_pushboolean(luaState, handle->m_pState->m_nUnkCE >= 0);
@@ -1818,12 +1843,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004413d0);
 
 #ifdef NON_MATCHING
 s32 LuaGetHandlePosition(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     if (handle == NULL) {
         lua_pushnil(luaState);
     } else {
         CVectorPad pos = handle->m_pPhysical88->m_matrix.pos;
-        FUN_0021a2b0(luaState, &pos);
+        HudTailFn_0021a2b0(luaState, &pos);
     }
     return 1;
 }
@@ -1834,7 +1859,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441460);
 #ifdef NON_MATCHING
 s32 LuaGetHandleHealth(void* luaState) __asm__("FUN_004414d8");
 s32 LuaGetHandleHealth(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     f32 health;
     if (handle == NULL) {
         health = -1.0f;
@@ -1843,14 +1868,14 @@ s32 LuaGetHandleHealth(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         if (handle->m_pState == NULL) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         health = handle->m_pState->m_fUnk248;
@@ -1868,27 +1893,27 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004414d8);
 #ifdef NON_MATCHING
 s32 LuaSetHandleHealth(void* luaState) __asm__("FUN_004415c0");
 s32 LuaSetHandleHealth(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     f32 health = lua_tonumber(luaState, 2);
     if (handle != NULL) {
         if (handle->m_pState == NULL) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         if (handle->m_pState->m_fUnk248 > 0.0f) {
             ScriptMessageFloat msg;
             ScriptMessageExtra extra;
             msg.m_nSize = 0x10;
-            msg.m_nType = D_006EE2A8;
+            msg.m_nType = gHudTail_006EE2A8;
             msg.m_nIndex = handle->m_nIndex03;
             msg.m_nId = handle->m_nId08;
             msg.m_fValue = health;
-            if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
+            if (handle->m_nIndex03 == ((NetworkSessionInfo*)gHudTail_006EDF34)->m_nLocalPlayerIndex) {
                 extra.m_nValue = 0;
-                FUN_003289f0(&msg, handle->m_nIndex03, &extra, 1);
+                HudTailFn_003289f0(&msg, handle->m_nIndex03, &extra, 1);
             }
         }
     }
@@ -1901,22 +1926,22 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004415c0);
 #ifdef NON_MATCHING
 s32 LuaSendHandleVec3Message(void* luaState) __asm__("FUN_004416b8");
 s32 LuaSendHandleVec3Message(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     f32 vec[4];
-    FUN_0021a2d8(vec, luaState, 2, 1);
+    HudTailFn_0021a2d8(vec, luaState, 2, 1);
     if (handle != NULL) {
         ScriptMessageVec3 msg;
         ScriptMessageExtra extra;
         msg.m_nSize = 0x18;
-        msg.m_nType = D_006EE298;
+        msg.m_nType = gHudTail_006EE298;
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
         msg.m_afVec[0] = vec[0];
         msg.m_afVec[1] = vec[1];
         msg.m_afVec[2] = vec[2];
-        if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
+        if (handle->m_nIndex03 == ((NetworkSessionInfo*)gHudTail_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_003289f8(&msg, handle->m_nIndex03, &extra, 1);
+            HudTailFn_003289f8(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -1935,13 +1960,13 @@ s32 LuaSendHandleIntMessage(void* luaState) {
         ScriptMessageInt msg;
         ScriptMessageExtra extra;
         msg.m_nSize = 0x10;
-        msg.m_nType = D_006EE2A0;
+        msg.m_nType = gHudTail_006EE2A0;
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
         msg.m_nValue = value;
         if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_00328a20(&msg, handle->m_nIndex03, &extra, 1);
+            HudTailFn_00328a20(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -1954,7 +1979,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441778);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 LuaGetHandleStateValue(void* luaState) __asm__("FUN_00441828");
 s32 LuaGetHandleStateValue(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -1962,7 +1987,7 @@ s32 LuaGetHandleStateValue(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     s32 value = handle->m_pState->m_nUnkCD;
@@ -1971,7 +1996,7 @@ s32 LuaGetHandleStateValue(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         if (handle->m_pState->m_nUnkCE >= 0) {
@@ -1979,7 +2004,7 @@ s32 LuaGetHandleStateValue(void* luaState) {
                 u32 key;
                 __builtin_memcpy(&key, handle->m_abId, 4);
                 u8 out[0x10];
-                handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+                handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
                 handle->m_nUnk04 = out[0];
             }
             value = 0;
@@ -1996,7 +2021,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441828);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 Lua_PushScriptHandleFlag(void* luaState) __asm__("FUN_00441950");
 s32 Lua_PushScriptHandleFlag(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -2004,11 +2029,11 @@ s32 Lua_PushScriptHandleFlag(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     if (handle->m_pState->m_nUnkCD == -1) {
-        lua_pushstring(luaState, D_004C9028);
+        lua_pushstring(luaState, gHudTail_004C9028);
     } else {
         lua_pushstring(luaState, 0);
     }
@@ -2021,7 +2046,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441950);
 #ifdef NON_MATCHING
 s32 Lua_GetScriptHandleIndex(void* luaState) __asm__("FUN_004419f8");
 s32 Lua_GetScriptHandleIndex(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -2029,7 +2054,7 @@ s32 Lua_GetScriptHandleIndex(void* luaState) {
         u32 key;
         __builtin_memcpy(&key, handle->m_abId, 4);
         u8 out[0x10];
-        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
         handle->m_nUnk04 = out[0];
     }
     if ((handle->m_pState->m_nUnkCC & 1) == 0) {
@@ -2046,7 +2071,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004419f8);
 #ifdef NON_MATCHING
 s32 Lua_CheckScriptHandleActive(void* luaState) __asm__("FUN_00441ac0");
 s32 Lua_CheckScriptHandleActive(void* luaState) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    ScriptHandle* handle = (ScriptHandle*)HudTailFn_0042baa8(luaState, 1);
     f32 value;
     if (handle == NULL) {
         value = -1.0f;
@@ -2055,7 +2080,7 @@ s32 Lua_CheckScriptHandleActive(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 out[0x10];
-            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_pState = (ScriptHandleState*)HudTailFn_0038e9f8(handle, &key, out);
             handle->m_nUnk04 = out[0];
         }
         if ((handle->m_pState->m_nUnkCC & 1) == 0) {
@@ -2079,19 +2104,19 @@ s32 Lua_EjectVehicleOccupants(void* luaState) {
         if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
             CVehicle* veh = static_cast<CVehicle*>(handle->m_pPhysical80);
             if (veh->m_pDriver != NULL) {
-                FUN_003028b8(veh->m_pDriver, veh, 0);
+                HudTailFn_003028b8(veh->m_pDriver, veh, 0);
             }
             for (s32 i = 0; i < static_cast<s32>(veh->m_nMaxPassengers); i++) {
                 CPed* passenger = CVehicle_GetPassenger(veh, i);
                 if (passenger != NULL) {
                     passenger = CVehicle_GetPassenger(veh, i);
-                    FUN_003028b8(passenger, veh, 0);
+                    HudTailFn_003028b8(passenger, veh, 0);
                 }
             }
         } else {
             ScriptMessageInt msg;
             msg.m_nSize = 0x0C;
-            msg.m_nType = D_006EE238;
+            msg.m_nType = gHudTail_006EE238;
             msg.m_nIndex = handle->m_nIndex03;
             msg.m_nId = handle->m_nId08;
         }
@@ -2112,13 +2137,13 @@ s32 Lua_SendVehicleBoolMessage(void* luaState) {
     ScriptMessageInt msg;
     ScriptMessageExtra extra;
     msg.m_nSize = 0x10;
-    msg.m_nType = D_006EE240;
+    msg.m_nType = gHudTail_006EE240;
     msg.m_nIndex = handle->m_nIndex03;
     msg.m_nId = handle->m_nId08;
     msg.m_nValue = (lua_toboolean(luaState, 2) != 0);
     if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
         extra.m_nValue = 0;
-        FUN_003289b8(&msg, handle->m_nIndex03, &extra, 1);
+        HudTailFn_003289b8(&msg, handle->m_nIndex03, &extra, 1);
     }
     return 0;
 }
@@ -2137,13 +2162,13 @@ s32 Lua_SendVehicleIntMessage(void* luaState) {
     ScriptMessageInt msg;
     ScriptMessageExtra extra;
     msg.m_nSize = 0x10;
-    msg.m_nType = D_006EE248;
+    msg.m_nType = gHudTail_006EE248;
     msg.m_nIndex = handle->m_nIndex03;
     msg.m_nId = handle->m_nId08;
     msg.m_nValue = static_cast<s32>(lua_tonumber(luaState, -1));
     if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
         extra.m_nValue = 0;
-        FUN_003289c0(&msg, handle->m_nIndex03, &extra, 1);
+        HudTailFn_003289c0(&msg, handle->m_nIndex03, &extra, 1);
     }
     return 0;
 }
@@ -2161,13 +2186,13 @@ s32 Lua_SendVehicleBoolMessageFromStack(void* luaState) {
     ScriptMessageInt msg;
     ScriptMessageExtra extra;
     msg.m_nSize = 0x10;
-    msg.m_nType = D_006EE260;
+    msg.m_nType = gHudTail_006EE260;
     msg.m_nIndex = handle->m_nIndex03;
     msg.m_nId = handle->m_nId08;
     msg.m_nValue = (lua_toboolean(luaState, -1) != 0);
     if (handle->m_nIndex03 == gNetworkSession->m_nLocalPlayerIndex) {
         extra.m_nValue = 0;
-        FUN_003289d8(&msg, handle->m_nIndex03, &extra, 1);
+        HudTailFn_003289d8(&msg, handle->m_nIndex03, &extra, 1);
     }
     return 0;
 }
@@ -2178,7 +2203,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441e20);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 LuaSetHandleColours(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     if (lua_isnumber(luaState, 2) == 0) {
         return 0;
     }
@@ -2210,10 +2235,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ee0);
 #ifdef NON_MATCHING
 s32 LuaGetVehicleColour(void* luaState) {
     s32 index = (s32)lua_tonumber(luaState, 1);
-    if (D_0048F04C == NULL) {
-        FUN_0046ff70();
+    if (gHudTail_0048F04C == NULL) {
+        HudTailFn_0046ff70();
     }
-    u8* colors = D_0048F04C->m_pColourTable;
+    u8* colors = gHudTail_0048F04C->m_pColourTable;
     u8* entry = colors + (index + 0x80) * 3;
     CRGBA col;
     SetRGBA(&col, entry[0], entry[1], entry[2], 0xFF);
@@ -2228,17 +2253,17 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442010);
 
 #ifdef NON_MATCHING
 s32 LuaSendHandleColourMessage(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     if (handle != NULL) {
         ScriptMessageHeader msg;
         ScriptMessageExtra extra;
         msg.m_nSize = 0x0C;
-        msg.m_nType = D_006EE250;
+        msg.m_nType = gHudTail_006EE250;
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
         if (handle->m_nIndex03 == (s32)gNetworkSession->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
-            FUN_003289c8(&msg, handle->m_nIndex03, &extra, 1);
+            HudTailFn_003289c8(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
@@ -2249,13 +2274,13 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442108);
 
 #ifdef NON_MATCHING
 s32 LuaCheckHandleFlag35(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     if (handle != NULL) {
         if (handle->m_pState == NULL) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 stateData[0x10];
-            handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+            handle->m_pState = static_cast<ScriptHandleState*>(HudTailFn_0038e9f8(handle, &key, stateData));
             handle->m_nUnk04 = stateData[0];
         }
         if (handle->m_pState->m_nUnkC2 != 5) {
@@ -2263,7 +2288,7 @@ s32 LuaCheckHandleFlag35(void* luaState) {
                 u32 key;
                 __builtin_memcpy(&key, handle->m_abId, 4);
                 u8 stateData[0x10];
-                handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+                handle->m_pState = static_cast<ScriptHandleState*>(HudTailFn_0038e9f8(handle, &key, stateData));
                 handle->m_nUnk04 = stateData[0];
             }
             if (((handle->m_pState->m_nFlags >> 35) & 1) == 0) {
@@ -2283,7 +2308,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442180);
 
 #ifdef NON_MATCHING
 s32 LuaGetHandleFloat24C(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     f32 value;
     if (handle == NULL) {
         value = -1.0f;
@@ -2292,7 +2317,7 @@ s32 LuaGetHandleFloat24C(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 stateData[0x10];
-            handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+            handle->m_pState = static_cast<ScriptHandleState*>(HudTailFn_0038e9f8(handle, &key, stateData));
             handle->m_nUnk04 = stateData[0];
         }
         value = handle->m_pState->m_fUnk24C;
@@ -2307,7 +2332,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442270);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 LuaGetHandleStateByte250(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     if (handle == NULL) {
         lua_pushnumber(luaState, -1.0f);
     } else {
@@ -2315,7 +2340,7 @@ s32 LuaGetHandleStateByte250(void* luaState) {
             u32 key;
             __builtin_memcpy(&key, handle->m_abId, 4);
             u8 stateData[0x10];
-            handle->m_pState = static_cast<ScriptHandleState*>(FUN_0038e9f8(handle, &key, stateData));
+            handle->m_pState = static_cast<ScriptHandleState*>(HudTailFn_0038e9f8(handle, &key, stateData));
             handle->m_nUnk04 = stateData[0];
         }
         lua_pushnumber(luaState, (f32)handle->m_pState->m_nUnk250);
@@ -2328,15 +2353,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442308);
 
 #ifdef NON_MATCHING
 s32 LuaResetHandleHornPattern(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     if (handle != NULL && handle->m_pPhysical80 != NULL) {
         static_cast<CAutomobile*>(handle->m_pPhysical80)->m_nCarHornPattern = 0xFF;
     }
     return 0;
 }
 #else
-extern "C" s32 FUN_004423b0(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
+extern "C" s32 LuaResetHandleHornPattern(void* param_1) {
+    u8* p = HudTailFn_0042baa8(param_1, 1);
     if (p != 0) {
         u8* sub = *(u8**)(p + 0x80);
         if (sub != 0) {
@@ -2349,7 +2374,7 @@ extern "C" s32 FUN_004423b0(void* param_1) {
 
 #ifdef NON_MATCHING
 s32 LuaScaleHandleFrictionMoveSpeed(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     f32 scale = lua_tonumber(luaState, 2);
     if (handle != NULL && handle->m_pPhysical80 != NULL) {
         CPhysical* phys = handle->m_pPhysical80;
@@ -2367,7 +2392,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004423e8);
 
 #ifdef NON_MATCHING
 s32 LuaDampHandleFrictionMoveSpeed(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     lua_tonumber(luaState, 2);
     if (handle != NULL && handle->m_pPhysical80 != NULL) {
         CPhysical* phys = handle->m_pPhysical80;
@@ -2387,7 +2412,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442470);
 
 #ifdef NON_MATCHING
 s32 LuaDampHandleFrictionMoveSpeedByParam(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     f32 threshold = lua_tonumber(luaState, 2);
     f32 scale = lua_tonumber(luaState, 3);
     if (handle != NULL && handle->m_pPhysical80 != NULL) {
@@ -2408,7 +2433,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442530);
 
 #ifdef NON_MATCHING
 s32 LuaGetHandleModelIndex(void* luaState) {
-    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(FUN_0042baa8(luaState, 1));
+    ScriptHandle* handle = reinterpret_cast<ScriptHandle*>(HudTailFn_0042baa8(luaState, 1));
     f32 value;
     if (handle == NULL) {
         value = 0.0f;
@@ -2458,7 +2483,7 @@ s32 LuaTextSprite_BuildPrintNowMessage(void* luaState) {
     s32 y = static_cast<s32>(luaL_checknumber(luaState, 4));
     TextSpriteMessage msg;
     msg.m_nSize = static_cast<u16>(StrLen(text) + 0x0D);
-    msg.m_nType = D_00718E50;
+    msg.m_nType = gHudTail_00718E50;
     msg.m_nX = x;
     msg.m_nY = y;
     StrCpy(msg.m_szText, text);
@@ -2470,7 +2495,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442730);
 
 #ifdef NON_MATCHING
 void* LuaTextSprite_GetUserData(void* luaState) {
-    luaL_checkudata(luaState, 1, D_004C94B8);
+    luaL_checkudata(luaState, 1, gHudTail_004C94B8);
     return NULL;
 }
 #else
@@ -2481,14 +2506,14 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004427d8);
 void LuaPushTextSpriteHandle(void* luaState, TextSprite* sprite) {
     u32* userdata = static_cast<u32*>(lua_newuserdata(luaState, 4));
     *userdata = sprite->m_nHandle;
-    luaL_getmetatable(luaState, D_004C94B8);
+    luaL_getmetatable(luaState, gHudTail_004C94B8);
     lua_setmetatable(luaState, -2);
 }
 #else
-extern "C" void FUN_00442808(void* param_1, u8* param_2) {
+extern "C" void HudTailFn_00442808(void* param_1, u8* param_2) {
     u32* p = (u32*)lua_newuserdata(param_1, 4);
     *p = *(u16*)(param_2 + 8);
-    luaL_getmetatable(param_1, D_004C94B8);
+    luaL_getmetatable(param_1, gHudTail_004C94B8);
     lua_setmetatable(param_1, -2);
 }
 #endif
@@ -2547,7 +2572,7 @@ s32 LuaTextSprite_Text(void* luaState) {
     const char* text = luaL_checklstring(luaState, 2, 0);
     s32 len = StrLen(text);
     FXString outStr;
-    FUN_0046f8c0(&outStr, text, len);
+    HudTailFn_0046f8c0(&outStr, text, len);
     TextObj_SetString(sprite, &outStr);
     if (outStr.m_pEnd != gEmptyString) {
         void* heap = GetMainHeap();
@@ -2588,7 +2613,7 @@ s32 LuaTextSprite_Color(void* luaState) {
     s32 result = 0;
     if (sprite != NULL) {
         if (lua_gettop(luaState) < 2) {
-            CRGBA* color = static_cast<CRGBA*>(FUN_002e0860(sprite));
+            CRGBA* color = static_cast<CRGBA*>(HudTailFn_002e0860(sprite));
             u32 packed = (static_cast<u32>(color->r) << 24) |
                          (static_cast<u32>(color->g) << 16) |
                          (static_cast<u32>(color->b) << 8) |
@@ -2596,14 +2621,14 @@ s32 LuaTextSprite_Color(void* luaState) {
             lua_pushnumber(luaState, static_cast<f32>(packed));
             result = 1;
         } else if (lua_gettop(luaState) < 3) {
-            s32 value = FUN_0021a520(luaState, 2);
+            s32 value = HudTailFn_0021a520(luaState, 2);
             u32 packed = static_cast<u32>(value * 0x100 + 0xFF);
             CRGBA color;
             color.r = static_cast<u8>(packed >> 24);
             color.g = static_cast<u8>(packed >> 16);
             color.b = static_cast<u8>(packed >> 8);
             color.a = static_cast<u8>(packed);
-            FUN_002e07d8(sprite, &color);
+            HudTailFn_002e07d8(sprite, &color);
             result = 0;
         } else {
             CRGBA color;
@@ -2611,7 +2636,7 @@ s32 LuaTextSprite_Color(void* luaState) {
             color.g = static_cast<u8>(static_cast<s32>(luaL_checknumber(luaState, 3)));
             color.b = static_cast<u8>(static_cast<s32>(luaL_checknumber(luaState, 4)));
             color.a = static_cast<u8>(static_cast<s32>(luaL_checknumber(luaState, 5)));
-            FUN_002e07d8(sprite, &color);
+            HudTailFn_002e07d8(sprite, &color);
             result = 0;
         }
     }
@@ -2628,12 +2653,12 @@ s32 LuaTextSprite_Width(void* luaState) {
         return 0;
     }
     if (lua_gettop(luaState) < 2) {
-        s32 value = FUN_0024c2c8(sprite);
+        s32 value = HudTailFn_0024c2c8(sprite);
         lua_pushnumber(luaState, static_cast<f32>(value));
         return 1;
     }
     f32 value = luaL_checknumber(luaState, 2);
-    FUN_0024c260(sprite, static_cast<s32>(value));
+    HudTailFn_0024c260(sprite, static_cast<s32>(value));
     return 0;
 }
 #else
@@ -2647,12 +2672,12 @@ s32 LuaTextSprite_Option(void* luaState) {
         return 0;
     }
     if (lua_gettop(luaState) < 2) {
-        s32 value = FUN_0024c138(sprite);
+        s32 value = HudTailFn_0024c138(sprite);
         lua_pushnumber(luaState, static_cast<f32>(value));
         return 1;
     }
     f32 value = luaL_checknumber(luaState, 2);
-    FUN_0024c0d0(sprite, static_cast<s32>(value));
+    HudTailFn_0024c0d0(sprite, static_cast<s32>(value));
     return 0;
 }
 #else
@@ -2666,12 +2691,12 @@ s32 LuaTextSprite_Style(void* luaState) {
         return 0;
     }
     if (lua_gettop(luaState) < 2) {
-        s32 value = FUN_0024c200(sprite);
+        s32 value = HudTailFn_0024c200(sprite);
         lua_pushnumber(luaState, static_cast<f32>(value));
         return 1;
     }
     f32 value = luaL_checknumber(luaState, 2);
-    FUN_0024c198(sprite, static_cast<s32>(value));
+    HudTailFn_0024c198(sprite, static_cast<s32>(value));
     return 0;
 }
 #else
@@ -2680,15 +2705,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442e38);
 
 #ifdef NON_MATCHING
 s32 LuaTextSprite_Remove(void* luaState) {
-    s32* handle = static_cast<s32*>(luaL_checkudata(luaState, 1, D_004C94B8));
+    s32* handle = static_cast<s32*>(luaL_checkudata(luaState, 1, gHudTail_004C94B8));
     if (handle != NULL && *handle != -1) {
         *handle = -1;
     }
     return 0;
 }
 #else
-extern "C" s32 FUN_00442ec8(void* param_1) {
-    s32* p = (s32*)luaL_checkudata(param_1, 1, D_004C94B8);
+extern "C" s32 LuaTextSprite_Remove(void* param_1) {
+    s32* p = (s32*)luaL_checkudata(param_1, 1, gHudTail_004C94B8);
     if (p != 0 && *p != -1) {
         *p = -1;
     }
@@ -2696,11 +2721,11 @@ extern "C" s32 FUN_00442ec8(void* param_1) {
 }
 #endif
 
-s32 FUN_00442f10(void) {
+s32 HudTailFn_00442f10(void) {
     if (TheHud == 0) {
         CHud_Alloc();
     }
-    FUN_0031ca18(TheHud, -1, -1);
+    HudTailFn_0031ca18(TheHud, -1, -1);
     return 0;
 }
 
@@ -2711,12 +2736,12 @@ s32 LuaTextSprite_Order(void* luaState) {
         return 0;
     }
     if (lua_gettop(luaState) < 2) {
-        f32 value = FUN_002e0928(sprite);
+        f32 value = HudTailFn_002e0928(sprite);
         lua_pushnumber(luaState, value);
         return 1;
     }
     f32 value = luaL_checknumber(luaState, 2);
-    FUN_002e08c0(sprite, value);
+    HudTailFn_002e08c0(sprite, value);
     return 0;
 }
 #else
@@ -2730,12 +2755,12 @@ s32 LuaTextSprite_Flash(void* luaState) {
         return 0;
     }
     if (lua_gettop(luaState) < 2) {
-        s32 value = static_cast<s32>(FUN_0024c3a0(sprite));
+        s32 value = static_cast<s32>(HudTailFn_0024c3a0(sprite));
         lua_pushnumber(luaState, static_cast<f32>(value));
         return 1;
     }
     s32 value = static_cast<s32>(luaL_checknumber(luaState, 2));
-    FUN_0024c338(sprite, value);
+    HudTailFn_0024c338(sprite, value);
     return 0;
 }
 #else
@@ -2747,15 +2772,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00443070);
 #ifdef NON_MATCHING
 void RegisterPrintNowMessage(u32 enabled, u32 messageId) {
     if (messageId == 0xFFFF && enabled != 0) {
-        D_00718E50 = 0x33;
-        D_0072A65C = reinterpret_cast<u32>(D_004C94C8);
+        gHudTail_00718E50 = 0x33;
+        gHudTail_0072A65C = reinterpret_cast<u32>(gHudTail_004C94C8);
     }
 }
 #else
-extern "C" void FUN_00443078(u32 param_1, u32 param_2) {
+extern "C" void RegisterPrintNowMessage(u32 param_1, u32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
-        D_00718E50 = 0x33;
-        D_0072A65C = (u32)D_004C94C8;
+        gHudTail_00718E50 = 0x33;
+        gHudTail_0072A65C = (u32)gHudTail_004C94C8;
     }
 }
 #endif
@@ -2766,15 +2791,15 @@ void InitialisePrintNowMessage(void) {
     RegisterPrintNowMessage(1, 0xFFFF);
 }
 #else
-extern "C" void FUN_004430b0(void) {
-    FUN_00443078(1, 0xFFFF);
+extern "C" void InitialisePrintNowMessage(void) {
+    RegisterPrintNowMessage(1, 0xFFFF);
 }
 #endif
 
 #ifdef NON_MATCHING
 void RunStartupCallbacks(void) {
-    while (*D_0048A9D0 != NULL) {
-        void (*callback)(void) = *D_0048A9D0++;
+    while (*gHudTail_0048A9D0 != NULL) {
+        void (*callback)(void) = *gHudTail_0048A9D0++;
         callback();
     }
 }
@@ -2785,15 +2810,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004430d0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void RunShutdownCallbacks(void) {
-    s32 count = D_0048EDE4[0].m_nCount;
+    s32 count = gHudTail_0048EDE4[0].m_nCount;
     if (count == -1) {
         count = 0;
-        for (s32 i = 1; D_0048EDE4[i].m_nCount != 0; i++) {
+        for (s32 i = 1; gHudTail_0048EDE4[i].m_nCount != 0; i++) {
             count = i;
         }
     }
     for (s32 i = count; i > 0; i--) {
-        D_0048EDE4[i].m_pCallback();
+        gHudTail_0048EDE4[i].m_pCallback();
     }
 }
 #else
@@ -2801,9 +2826,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443128);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004431d8(void) {
-    if (D_00718E58 == 0) {
-        D_00718E58 = 1;
+void HudTailFn_004431d8(void) {
+    if (gHudTail_00718E58 == 0) {
+        gHudTail_00718E58 = 1;
         return RunShutdownCallbacks();
     }
 }
@@ -2812,9 +2837,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004431d8);
 #endif
 
 #ifdef NON_MATCHING
-extern const u8 D_004C96F0[];
-extern const u8 D_004C97F0[];
-extern const u8 D_004C95F0[];
+extern const u8 gHudTail_004C96F0[] __asm__("D_004C96F0");
+extern const u8 gHudTail_004C97F0[] __asm__("D_004C97F0");
+extern const u8 gHudTail_004C95F0[] __asm__("D_004C95F0");
 
 union LibgccDiUnion {
     struct {
@@ -2992,7 +3017,7 @@ static inline u64 LibgccUdivmoddi4(u64 n, u64 d, u64* rp) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s64 FUN_004431f8(s64 a, s64 b) {
+extern "C" s64 HudTailFn_004431f8(s64 a, s64 b) {
     u64 u = (u64)a;
     u64 v = (u64)b;
     bool neg = false;
@@ -3004,7 +3029,7 @@ extern "C" s64 FUN_004431f8(s64 a, s64 b) {
         v = 0 - v;
         neg = !neg;
     }
-    u64 q = LibgccUdivmoddi4<D_004C95F0>(u, v, (u64*)0);
+    u64 q = LibgccUdivmoddi4<gHudTail_004C95F0>(u, v, (u64*)0);
     if (neg) {
         q = 0 - q;
     }
@@ -3015,48 +3040,48 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004431f8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004438e8(u32 param_1) {
+void HudTailFn_004438e8(u32 param_1) {
     RunStartupCallbacks();
-    FUN_0045e370();
-    return FUN_0046d928(param_1);
+    HudTailFn_0045e370();
+    return HudTailFn_0046d928(param_1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004438e8);
 #endif
 
-s64 FUN_00443918(float param_1) {
+s64 HudTailFn_00443918(float param_1) {
     s64 res;
     if (param_1 < 0.0f) {
-        res = -FUN_00443958(-param_1);
+        res = -HudTailFn_00443958(-param_1);
     } else {
-        res = FUN_00443958(param_1);
+        res = HudTailFn_00443958(param_1);
     }
     return res;
 }
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s64 FUN_00443958(float param_1) {
+s64 HudTailFn_00443958(float param_1) {
     u64 value = fptodp(param_1);
-    if (FUN_00445138(value, 0) < 0) {
+    if (HudTailFn_00445138(value, 0) < 0) {
         return 0;
     }
-    u64 scaled = FUN_00444c10(value, 0x3DF0000000000000ULL);
-    u64 shifted = (u64)(u32)FUN_004452d8(scaled) << 32;
+    u64 scaled = HudTailFn_00444c10(value, 0x3DF0000000000000ULL);
+    u64 shifted = (u64)(u32)HudTailFn_004452d8(scaled) << 32;
     u64 adjusted;
     if ((s64)shifted < 0) {
         u64 half = (shifted >> 1) | (shifted & 1);
-        u64 conv = FUN_00443a50((s64)half);
-        adjusted = FUN_00444b50(conv, conv);
+        u64 conv = HudTailFn_00443a50((s64)half);
+        adjusted = HudTailFn_00444b50(conv, conv);
     } else {
-        adjusted = FUN_00443a50((s64)shifted);
+        adjusted = HudTailFn_00443a50((s64)shifted);
     }
-    u64 result = FUN_00444ba8(value, adjusted);
-    if (FUN_00445138(result, 0) >= 0) {
-        shifted += (u32)FUN_004452d8(result);
+    u64 result = HudTailFn_00444ba8(value, adjusted);
+    if (HudTailFn_00445138(result, 0) >= 0) {
+        shifted += (u32)HudTailFn_004452d8(result);
     } else {
-        u64 neg = FUN_00444ba8(0, result);
-        shifted -= (u32)FUN_004452d8(neg);
+        u64 neg = HudTailFn_00444ba8(0, result);
+        shifted -= (u32)HudTailFn_004452d8(neg);
     }
     return (s64)shifted;
 }
@@ -3065,44 +3090,44 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443958);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00443a50(s64 param_1) {
-    u64 hi = FUN_00445188((u64)(param_1 >> 32));
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
+u64 HudTailFn_00443a50(s64 param_1) {
+    u64 hi = HudTailFn_00445188((u64)(param_1 >> 32));
+    hi = HudTailFn_00444c10(hi, 0x40F0000000000000ULL);
+    hi = HudTailFn_00444c10(hi, 0x40F0000000000000ULL);
     s32 lo = (s32)param_1;
-    u64 loVal = FUN_00445188((u64)(s64)lo);
+    u64 loVal = HudTailFn_00445188((u64)(s64)lo);
     if (lo < 0) {
-        loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
+        loVal = HudTailFn_00444b50(loVal, 0x41F0000000000000ULL);
     }
-    return FUN_00444b50(hi, loVal);
+    return HudTailFn_00444b50(hi, loVal);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443a50);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_00443ae8(s64 param_1) {
+f32 HudTailFn_00443ae8(s64 param_1) {
     u64 bits = (u64)param_1;
     if ((bits >= 0x0020000000000000ULL && bits <= 0xFFE0000000000000ULL) && ((bits & 0x7FF) != 0)) {
         bits |= 0x800;
     }
-    u64 hi = FUN_00445188((u64)(s64)(s32)(bits >> 32));
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
+    u64 hi = HudTailFn_00445188((u64)(s64)(s32)(bits >> 32));
+    hi = HudTailFn_00444c10(hi, 0x40F0000000000000ULL);
+    hi = HudTailFn_00444c10(hi, 0x40F0000000000000ULL);
     s32 lo = (s32)(u32)bits;
-    u64 loVal = FUN_00445188((u64)(s64)lo);
+    u64 loVal = HudTailFn_00445188((u64)(s64)lo);
     if (lo < 0) {
-        loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
+        loVal = HudTailFn_00444b50(loVal, 0x41F0000000000000ULL);
     }
-    u64 result = FUN_00444b50(hi, loVal);
-    return FUN_004453a8(result);
+    u64 result = HudTailFn_00444b50(hi, loVal);
+    return HudTailFn_004453a8(result);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443ae8);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00443bc8(u64 a, u64 b) {
+u64 HudTailFn_00443bc8(u64 a, u64 b) {
     u32 aLo = (u32)a;
     u32 aHi = (u32)(a >> 32);
     u32 bLo = (u32)b;
@@ -3118,15 +3143,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443bc8);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00443C28);
 
 #ifdef NON_MATCHING
-extern const u8 D_004C96F0[];
-extern const u8 D_004C97F0[];
+extern const u8 gHudTail_004C96F0[] __asm__("D_004C96F0");
+extern const u8 gHudTail_004C97F0[] __asm__("D_004C97F0");
 
-extern const u8 D_004C96F0[];
-extern const u8 D_004C97F0[];
+extern const u8 gHudTail_004C96F0[] __asm__("D_004C96F0");
+extern const u8 gHudTail_004C97F0[] __asm__("D_004C97F0");
 
 
-extern "C" u64 FUN_00443c30(u64 n, u64 d) {
-    return LibgccUdivmoddi4<D_004C96F0>(n, d, (u64*)0);
+extern "C" u64 HudTailFn_00443c30(u64 n, u64 d) {
+    return LibgccUdivmoddi4<gHudTail_004C96F0>(n, d, (u64*)0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443c30);
@@ -3135,9 +3160,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443c30);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004441FC);
 
 #ifdef NON_MATCHING
-extern "C" u64 FUN_00444200(u64 u, u64 v) {
+extern "C" u64 HudTailFn_00444200(u64 u, u64 v) {
     u64 w;
-    (void)LibgccUdivmoddi4<D_004C97F0>(u, v, &w);
+    (void)LibgccUdivmoddi4<gHudTail_004C97F0>(u, v, &w);
     return w;
 }
 #else
@@ -3148,7 +3173,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00444734);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-u64 FUN_00444740(void* param_1) {
+u64 HudTailFn_00444740(void* param_1) {
     DpParts* parts = (DpParts*)param_1;
     u32 cls = parts->cls;
     u64 mantissa = parts->mantissa;
@@ -3205,7 +3230,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444740);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_00444870(u64* src, DpParts* dst) {
+void HudTailFn_00444870(u64* src, DpParts* dst) {
     u64 bits = *src;
     u64 mantissa = bits & 0x000FFFFFFFFFFFFFULL;
     dst->sign = (s32)(bits >> 63);
@@ -3238,7 +3263,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444870);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00444908);
 
 #ifdef NON_MATCHING
-DpParts* FUN_00444910(DpParts* a, DpParts* b, DpParts* res) {
+DpParts* HudTailFn_00444910(DpParts* a, DpParts* b, DpParts* res) {
     u32 acls = a->cls;
     if (acls < 2) {
         return a;
@@ -3254,7 +3279,7 @@ DpParts* FUN_00444910(DpParts* a, DpParts* b, DpParts* res) {
         if (a->sign == b->sign) {
             return a;
         }
-        return &D_00718E60;
+        return &gHudTail_00718E60;
     }
     if (bcls == 4) {
         return b;
@@ -3348,41 +3373,41 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444910);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00444b50(u64 a, u64 b) {
+u64 HudTailFn_00444b50(u64 a, u64 b) {
     DpParts pa;
     DpParts pb;
     DpParts pr;
-    FUN_00444870(&a, &pa);
-    FUN_00444870(&b, &pb);
-    void* r = FUN_00444910(&pa, &pb, &pr);
-    return FUN_00444740(r);
+    HudTailFn_00444870(&a, &pa);
+    HudTailFn_00444870(&b, &pb);
+    void* r = HudTailFn_00444910(&pa, &pb, &pr);
+    return HudTailFn_00444740(r);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444b50);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00444ba8(u64 a, u64 b) {
+u64 HudTailFn_00444ba8(u64 a, u64 b) {
     DpParts pa;
     DpParts pb;
     DpParts pr;
-    FUN_00444870(&a, &pa);
-    FUN_00444870(&b, &pb);
+    HudTailFn_00444870(&a, &pa);
+    HudTailFn_00444870(&b, &pb);
     pb.sign ^= 1;
-    void* r = FUN_00444910(&pa, &pb, &pr);
-    return FUN_00444740(r);
+    void* r = HudTailFn_00444910(&pa, &pb, &pr);
+    return HudTailFn_00444740(r);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444ba8);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00444c10(u64 a, u64 b) {
+u64 HudTailFn_00444c10(u64 a, u64 b) {
     DpParts pa;
     DpParts pb;
     DpParts out;
-    FUN_00444870(&a, &pa);
-    FUN_00444870(&b, &pb);
+    HudTailFn_00444870(&a, &pa);
+    HudTailFn_00444870(&b, &pb);
 
     DpParts* result = &out;
     if (pa.cls < 2) {
@@ -3393,14 +3418,14 @@ u64 FUN_00444c10(u64 a, u64 b) {
         result = &pb;
     } else if (pa.cls == 4) {
         if (pb.cls == 2) {
-            result = &D_00718E60;
+            result = &gHudTail_00718E60;
         } else {
             pa.sign = (pa.sign != pb.sign);
             result = &pa;
         }
     } else if (pb.cls == 4) {
         if (pa.cls == 2) {
-            result = &D_00718E60;
+            result = &gHudTail_00718E60;
         } else {
             pb.sign = (pa.sign != pb.sign);
             result = &pb;
@@ -3417,10 +3442,10 @@ u64 FUN_00444c10(u64 a, u64 b) {
         u64 pbLow = pb.mantissa & 0xFFFFFFFFULL;
         u64 pbHigh = pb.mantissa >> 32;
 
-        u64 p0 = FUN_00443bc8(pbLow, paLow);
-        u64 p1 = FUN_00443bc8(pbHigh, paLow);
-        u64 p2 = FUN_00443bc8(pbLow, paHigh);
-        u64 p3 = FUN_00443bc8(pbHigh, paHigh);
+        u64 p0 = HudTailFn_00443bc8(pbLow, paLow);
+        u64 p1 = HudTailFn_00443bc8(pbHigh, paLow);
+        u64 p2 = HudTailFn_00443bc8(pbLow, paHigh);
+        u64 p3 = HudTailFn_00443bc8(pbHigh, paHigh);
 
         u64 cross = p1 + p2;
         u64 lo = p0 + (cross << 32);
@@ -3462,45 +3487,45 @@ u64 FUN_00444c10(u64 a, u64 b) {
         out.mantissa = hi;
         result = &out;
     }
-    return FUN_00444740(result);
+    return HudTailFn_00444740(result);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444c10);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_00444eb8(u64 a, u64 b) {
+u64 HudTailFn_00444eb8(u64 a, u64 b) {
     DpParts pa;
     DpParts pb;
-    FUN_00444870(&a, &pa);
-    FUN_00444870(&b, &pb);
+    HudTailFn_00444870(&a, &pa);
+    HudTailFn_00444870(&b, &pb);
     if (pa.cls < 2) {
-        return FUN_00444740(&pa);
+        return HudTailFn_00444740(&pa);
     }
     if (pb.cls < 2) {
-        return FUN_00444740(&pb);
+        return HudTailFn_00444740(&pb);
     }
     pa.sign ^= pb.sign;
     if (pa.cls == 4) {
         if (pb.cls == 4) {
-            return FUN_00444740(&D_00718E60);
+            return HudTailFn_00444740(&gHudTail_00718E60);
         }
-        return FUN_00444740(&pa);
+        return HudTailFn_00444740(&pa);
     }
     if (pa.cls == 2) {
         if (pb.cls == 2) {
-            return FUN_00444740(&D_00718E60);
+            return HudTailFn_00444740(&gHudTail_00718E60);
         }
-        return FUN_00444740(&pa);
+        return HudTailFn_00444740(&pa);
     }
     if (pb.cls == 4) {
         pa.mantissa = 0;
         pa.exp = 0;
-        return FUN_00444740(&pa);
+        return HudTailFn_00444740(&pa);
     }
     if (pb.cls == 2) {
         pa.cls = 4;
-        return FUN_00444740(&pa);
+        return HudTailFn_00444740(&pa);
     }
 
     u64 rem = pa.mantissa;
@@ -3533,7 +3558,7 @@ u64 FUN_00444eb8(u64 a, u64 b) {
         }
     }
     pa.mantissa = quot;
-    return FUN_00444740(&pa);
+    return HudTailFn_00444740(&pa);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444eb8);
@@ -3543,7 +3568,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_0044501C);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00445020(void* param_1, void* param_2) {
+s32 HudTailFn_00445020(void* param_1, void* param_2) {
     DpParts* a = (DpParts*)param_1;
     DpParts* b = (DpParts*)param_2;
     u32 aCls = a->cls;
@@ -3591,12 +3616,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445020);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00445138(u64 a, u64 b) {
+s32 HudTailFn_00445138(u64 a, u64 b) {
     DpParts pa;
     DpParts pb;
-    FUN_00444870(&a, &pa);
-    FUN_00444870(&b, &pb);
-    return FUN_00445020(&pa, &pb);
+    HudTailFn_00444870(&a, &pa);
+    HudTailFn_00444870(&b, &pb);
+    return HudTailFn_00445020(&pa, &pb);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445138);
@@ -3604,14 +3629,14 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445138);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-u64 FUN_00445188(u64 param) {
+u64 HudTailFn_00445188(u64 param) {
     s32 value = (s32)param;
     DpParts d;
     d.cls = 3;
     d.sign = (s32)((u32)value >> 31);
     if (value == 0) {
         d.cls = 2;
-        return FUN_00444740(&d);
+        return HudTailFn_00444740(&d);
     }
     d.exp = 0x3C;
     if (d.sign != 0) {
@@ -3626,16 +3651,16 @@ u64 FUN_00445188(u64 param) {
         d.mantissa <<= 1;
         d.exp--;
     }
-    return FUN_00444740(&d);
+    return HudTailFn_00444740(&d);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445188);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00445240(u64 a) {
+s32 HudTailFn_00445240(u64 a) {
     DpParts p;
-    FUN_00444870(&a, &p);
+    HudTailFn_00444870(&a, &p);
     if (p.cls <= 2) {
         return 0;
     }
@@ -3659,9 +3684,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445240);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_004452d8(u64 value) {
+s32 HudTailFn_004452d8(u64 value) {
     DpParts p;
-    FUN_00444870(&value, &p);
+    HudTailFn_00444870(&value, &p);
     if (p.cls == 2 || p.cls < 2) {
         return 0;
     }
@@ -3689,25 +3714,25 @@ struct UnkPackD {
     u32 a, b, c;
     u64 d;
 };
-u64 FUN_00445378(u32 a, u32 b, u32 c, u64 d) {
+u64 HudTailFn_00445378(u32 a, u32 b, u32 c, u64 d) {
     UnkPackD s;
     s.a = a;
     s.b = b;
     s.c = c;
     s.d = d;
-    return FUN_00444740(&s);
+    return HudTailFn_00444740(&s);
 }
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-f32 FUN_004453a8(u64 a) {
+f32 HudTailFn_004453a8(u64 a) {
     DpParts pa;
-    FUN_00444870(&a, &pa);
+    HudTailFn_00444870(&a, &pa);
     u32 mant = (u32)(pa.mantissa >> 30);
     if ((pa.mantissa & 0x3FFFFFFF) != 0) {
         mant |= 1;
     }
-    return FUN_004455d0(pa.cls, pa.sign, pa.exp, mant);
+    return HudTailFn_004455d0(pa.cls, pa.sign, pa.exp, mant);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004453a8);
@@ -3715,7 +3740,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004453a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-f32 FUN_00445400(void* param_1) {
+f32 HudTailFn_00445400(void* param_1) {
     FpParts* parts = (FpParts*)param_1;
     u32 cls = parts->cls;
     u32 mantissa = parts->mantissa;
@@ -3774,7 +3799,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445400);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00445510(float* param_1, void* param_2) {
+void HudTailFn_00445510(float* param_1, void* param_2) {
     u32* out = (u32*)param_2;
     u32 bits = *(u32*)param_1;
     u32 frac = bits & 0x7FFFFF;
@@ -3806,63 +3831,63 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004455A0);
 struct UnkPackF {
     u32 a, b, c, d;
 };
-f32 FUN_004455d0(u32 a, u32 b, u32 c, u32 d) {
+f32 HudTailFn_004455d0(u32 a, u32 b, u32 c, u32 d) {
     UnkPackF s;
     s.a = a;
     s.b = b;
     s.c = c;
     s.d = d;
-    return FUN_00445400(&s);
+    return HudTailFn_00445400(&s);
 }
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-u64 FUN_00445600(float f) {
+u64 fptodp(float f) {
     float val = f;
     UnkPackF s;
-    FUN_00445510(&val, &s);
-    return FUN_00445378(s.a, s.b, s.c, (u64)s.d << 30);
+    HudTailFn_00445510(&val, &s);
+    return HudTailFn_00445378(s.a, s.b, s.c, (u64)s.d << 30);
 }
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445600);
 #endif
 
-extern "C" void FUN_00445640(void) {
+extern "C" void HudTailFn_00445640(void) {
 }
 
-extern "C" void func_00445648(void) {
+extern "C" void HudTailFn_00445648(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00445650(void) {
-    FUN_004604f0();
+void HudTailFn_00445650(void) {
+    HudTailFn_004604f0();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445650);
 #endif
 
-void FUN_00445660(void) {
-    D_0048A9D4();
+void HudTailFn_00445660(void) {
+    gHudTail_0048A9D4();
 }
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 FUN_00445688(u32 a, u32 b, u64 c) {
+u64 HudTailFn_00445688(u32 a, u32 b, u64 c) {
     return StrCmp((void*)a, (void*)b) ? 0 : c;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445688);
 #endif
 
-extern "C" void func_004456B8(void) {
+extern "C" void HudTailFn_004456B8(void) {
 }
 
 #ifdef NON_MATCHING
-void* FUN_004456c0(void) {
-    EhContext* ctx = (EhContext*)FUN_002bd208(sizeof(EhContext));
+void* HudTailFn_004456c0(void) {
+    EhContext* ctx = (EhContext*)HudTailFn_002bd208(sizeof(EhContext));
     if (ctx == 0) {
-        FUN_00445660();
+        HudTailFn_00445660();
     }
     ZeroMemory(ctx, 0, sizeof(EhContext));
     ctx->m_pUnk04 = (u32)&ctx->m_nUnk10;
@@ -3872,41 +3897,41 @@ void* FUN_004456c0(void) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004456c0);
 #endif
 
-void FUN_00445718(void) {
-    D_0048A9D8();
+void HudTailFn_00445718(void) {
+    gHudTail_0048A9D8();
 }
 
 __asm__(".balign 8\n");
-s32 FUN_00445740(void) {
-    return (s32)D_0048A9D8() + 8;
+s32 HudTailFn_00445740(void) {
+    return (s32)gHudTail_0048A9D8() + 8;
 }
 
-void FUN_00445768(void) {
-    void* (*p)(void) = FUN_00445790;
-    D_0048A9D8 = p;
+void HudTailFn_00445768(void) {
+    void* (*p)(void) = HudTailFn_00445790;
+    gHudTail_0048A9D8 = p;
     p();
 }
 
 #ifdef NON_MATCHING
-void* FUN_00445790(void) {
-    if (D_00718E98 == 0) {
-        D_00718E98 = 1;
-        ZeroMemory(D_00718E88, 0, sizeof(EhContextStatic));
-        EhContextStatic* ctx = (EhContextStatic*)D_00718E88;
-        ctx->m_pUnk04 = (u32)&D_00718EA0;
+void* HudTailFn_00445790(void) {
+    if (gHudTail_00718E98 == 0) {
+        gHudTail_00718E98 = 1;
+        ZeroMemory(gHudTail_00718E88, 0, sizeof(EhContextStatic));
+        EhContextStatic* ctx = (EhContextStatic*)gHudTail_00718E88;
+        ctx->m_pUnk04 = (u32)&gHudTail_00718EA0;
     }
-    return D_00718E88;
+    return gHudTail_00718E88;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445790);
 #endif
 
-s32 FUN_004457f8(void) {
-    return (s32)D_0048A9D8() + 4;
+s32 HudTailFn_004457f8(void) {
+    return (s32)gHudTail_0048A9D8() + 4;
 }
 
 #ifdef NON_MATCHING
-void FUN_00445820(void) {
+void HudTailFn_00445820(void) {
     struct CleanupNode {
         u32 m_pNext;
         u32 m_pFunc;
@@ -3924,7 +3949,7 @@ void FUN_00445820(void) {
         u32 m_pFrame;
         u32 m_nUnk08;
     };
-    EhContext* ctx = (EhContext*)D_0048A9D8();
+    EhContext* ctx = (EhContext*)gHudTail_0048A9D8();
     UnwindFrame* curFrame = (UnwindFrame*)ctx->m_pFrame;
     UnwindFrame frame;
     if (curFrame->m_nUnk04 != 0) {
@@ -3947,7 +3972,7 @@ void FUN_00445820(void) {
     }
     goto unwind;
 landing:
-    FUN_00445660();
+    HudTailFn_00445660();
 unwind:
     {
         UnwindFrame* top;
@@ -3961,7 +3986,7 @@ unwind:
             goto pop;
         }
     call_terminate:
-        FUN_00445660();
+        HudTailFn_00445660();
         top = (UnwindFrame*)ctx->m_pFrame;
         prev = top->m_pPrev;
     pop:
@@ -3987,9 +4012,9 @@ struct RangeTableEntry {
     u32 m_nValue;
 };
 
-extern "C" u32 FUN_00445b08(u32 key, RangeTableEntry* table);
+extern "C" u32 HudTailFn_00445b08(u32 key, RangeTableEntry* table);
 
-u32 FUN_00445b08(u32 key, RangeTableEntry* table) {
+u32 HudTailFn_00445b08(u32 key, RangeTableEntry* table) {
     s32 best = -1;
     if (table != NULL) {
         s32 index = 0;
@@ -4033,7 +4058,7 @@ struct EhSearchFrameArg {
     u32 m_nPc;
 };
 
-u32 FUN_00445be0(u32* frameArg, u32 tableBase, void* context, u32 flag, u32* output) {
+u32 HudTailFn_00445be0(u32* frameArg, u32 tableBase, void* context, u32 flag, u32* output) {
     typedef u32 (*EhMatchHandler)(void*, u32, u32);
     u32 result = 0;
     *output = 1;
@@ -4083,12 +4108,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445be0);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00445d28(s32 reg, EhRegContext* ctx) {
+u32 HudTailFn_00445d28(s32 reg, EhRegContext* ctx) {
     while (ctx->m_abRegType[reg] == 2) {
         reg = (s32)ctx->m_aSlots[reg].m_nOffset;
     }
     if (ctx->m_abRegType[reg] != 1) {
-        FUN_004604f0();
+        HudTailFn_004604f0();
     }
     return ctx->m_nBase + ctx->m_aSlots[reg].m_nOffset;
 }
@@ -4097,9 +4122,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445d28);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00445db0(s32 reg, EhRegContext* srcCtx, EhRegContext* dstCtx) {
-    u32* src = (u32*)FUN_00445d28(reg, srcCtx);
-    u32* dst = (u32*)FUN_00445d28(reg, dstCtx);
+void HudTailFn_00445db0(s32 reg, EhRegContext* srcCtx, EhRegContext* dstCtx) {
+    u32* src = (u32*)HudTailFn_00445d28(reg, srcCtx);
+    u32* dst = (u32*)HudTailFn_00445d28(reg, dstCtx);
     s32 size;
     if (reg < 0x1F) {
         size = 0x10;
@@ -4115,10 +4140,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445db0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" EhRegContext* FUN_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* param_3);
+extern "C" EhRegContext* HudTailFn_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* param_3);
 
-EhRegContext* FUN_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* param_3) {
-    EhRegContext* result = FUN_004471f8(param_1, param_3);
+EhRegContext* HudTailFn_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* param_3) {
+    EhRegContext* result = HudTailFn_004471f8(param_1, param_3);
     if (result == NULL) {
         return NULL;
     }
@@ -4126,7 +4151,7 @@ EhRegContext* FUN_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* par
     if (param_2->m_abRegType[reg] == 0) {
         result->m_nBase = param_2->m_nBase;
     } else {
-        u32 value = *(u32*)FUN_00445d28(reg, param_2);
+        u32 value = *(u32*)HudTailFn_00445d28(reg, param_2);
         result->m_nBase = value;
     }
     result->m_nBase += result->m_nUnk08;
@@ -4136,11 +4161,11 @@ EhRegContext* FUN_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* par
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445e30);
 #endif
 
-extern "C" void FUN_00445ec0(void) {
+extern "C" void HudTailFn_00445ec0(void) {
 }
 
 #ifdef NON_MATCHING
-u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg) {
+u32 HudTailFn_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg) {
     EhUnwindContext* ctx = (EhUnwindContext*)ctxArg;
     s32 originalPc = (s32)pcArg;
     EhRegContext* fallbackState = (EhRegContext*)fallbackArg;
@@ -4164,7 +4189,7 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
 
     while (true) {
         EhRegContext* oldState = state;
-        frame = (EhRegContext*)FUN_00445e30(curPc, oldState, buffer);
+        frame = (EhRegContext*)HudTailFn_00445e30(curPc, oldState, buffer);
         buffer = oldState;
         if (frame == NULL) {
             break;
@@ -4178,14 +4203,14 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
         s32 handlerResult;
         if (pendingHandler) {
             pendingHandler = 0;
-            handlerResult = (s32)FUN_00445be0((u32*)ctx->m_nHandlerTable, frame->m_nUnk04,
+            handlerResult = (s32)HudTailFn_00445be0((u32*)ctx->m_nHandlerTable, frame->m_nUnk04,
                                               (void*)(u32)ctxPc, 1, (u32*)&outputFlag);
             ctx->m_nHandlerTable = 0;
         } else if (isPersonality) {
-            handlerResult = (s32)FUN_00445be0((u32*)(u32)curPc, frame->m_nUnk04,
+            handlerResult = (s32)HudTailFn_00445be0((u32*)(u32)curPc, frame->m_nUnk04,
                                               (void*)(u32)ctxPc, 0, (u32*)&outputFlag);
         } else {
-            handlerResult = (s32)FUN_00445b08((u32)curPc, (RangeTableEntry*)frame->m_nUnk04);
+            handlerResult = (s32)HudTailFn_00445b08((u32)curPc, (RangeTableEntry*)frame->m_nUnk04);
         }
         result = handlerResult;
 
@@ -4206,7 +4231,7 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
         }
 
         s32 returnReg = frame->m_nReturnReg;
-        u32* slot = (u32*)(u32)FUN_00445d28(returnReg, frame);
+        u32* slot = (u32*)(u32)HudTailFn_00445d28(returnReg, frame);
         curPc = (s32)slot[0] - 1;
         state = frame;
     }
@@ -4216,12 +4241,12 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
         curPc = savedPc;
         result = savedResult;
         if (savedAc != 0) {
-            FUN_00445ec0();
+            HudTailFn_00445ec0();
         }
     }
 
     if (result == 0) {
-        FUN_00445660();
+        HudTailFn_00445660();
         ctx->m_nResult = 0;
     } else {
         ctx->m_nResult = result;
@@ -4238,7 +4263,7 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
             EhRegContext* walkState = outState;
             EhRegContext* walkBuf = buffer;
             while (true) {
-                EhRegContext* res = (EhRegContext*)FUN_00445e30(walkPc, walkState, walkBuf);
+                EhRegContext* res = (EhRegContext*)HudTailFn_00445e30(walkPc, walkState, walkBuf);
                 EhRegContext* oldWalkState = walkState;
                 walkState = res;
                 walkBuf = oldWalkState;
@@ -4246,11 +4271,11 @@ u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg)
                 u16 returnReg = res->m_nReturnReg;
                 for (s32 reg = 0; reg < 0x4F; reg++) {
                     if (reg != (s32)returnReg && res->m_abRegType[reg] != 0) {
-                        FUN_00445db0(reg, res, fallbackState);
+                        HudTailFn_00445db0(reg, res, fallbackState);
                         returnReg = res->m_nReturnReg;
                     }
                 }
-                u32* slot = (u32*)(u32)FUN_00445d28(returnReg, res);
+                u32* slot = (u32*)(u32)HudTailFn_00445d28(returnReg, res);
                 s32 nextPc = (s32)slot[0] - 1;
                 if (nextPc == curPc) {
                     outState = res;
@@ -4268,28 +4293,28 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445ec8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004461f8(void) {
-    u8* ctx = (u8*)D_0048A9D8();
+s32 HudTailFn_004461f8(void) {
+    u8* ctx = (u8*)gHudTail_0048A9D8();
     if (*(s32*)(ctx + 8) == 0) {
-        FUN_00445660();
+        HudTailFn_00445660();
     }
     EhFrameStateOut state;
     EhFrameStateOut copy;
 fde_pc:
-    EhRegContext* result = FUN_004471f8((u32)&&fde_pc, &state.m_Context);
+    EhRegContext* result = HudTailFn_004471f8((u32)&&fde_pc, &state.m_Context);
     if (result == NULL) {
-        FUN_00445660();
+        HudTailFn_00445660();
     }
     result->m_nBase = (u32)((u8*)&state + 0x6F0);
     for (s32 i = 0; i < (s32)(0x2F0 / 4); i++) {
         ((u32*)&copy)[i] = ((u32*)result)[i];
     }
-    volatile u32 target = FUN_00445ec8(ctx,
+    volatile u32 target = HudTailFn_00445ec8(ctx,
                                        (u32)__builtin_return_address(0) - 1,
                                        &copy,
                                        (void**)&result);
     // The original unwinder returns through this local landing label.
-    u32 landingPad = (u32)D_00446368;
+    u32 landingPad = (u32)gHudTail_00446368;
     if (landingPad == 0x12345678) {
         target = landingPad;
     }
@@ -4302,28 +4327,28 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004461f8);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004463CC);
 
 #ifdef NON_MATCHING
-s32 FUN_004463d8(s32 param_1) {
-    u8* ctx = (u8*)D_0048A9D8();
+s32 HudTailFn_004463d8(s32 param_1) {
+    u8* ctx = (u8*)gHudTail_0048A9D8();
     if (*(s32*)(ctx + 8) == 0) {
-        FUN_00445660();
+        HudTailFn_00445660();
     }
     *(s32*)(ctx + 0xC) = param_1;
     EhFrameStateOut state;
     EhFrameStateOut copy;
-    EhRegContext* result = FUN_004471f8((u32)D_00446484, &state.m_Context);
+    EhRegContext* result = HudTailFn_004471f8((u32)gHudTail_00446484, &state.m_Context);
     if (result == NULL) {
-        FUN_00445660();
+        HudTailFn_00445660();
     }
     result->m_nBase = (u32)((u8*)&state + 0x700);
     for (s32 i = 0; i < (s32)(0x2F0 / 4); i++) {
         ((u32*)&copy)[i] = ((u32*)result)[i];
     }
-    volatile u32 target = FUN_00445ec8(ctx,
+    volatile u32 target = HudTailFn_00445ec8(ctx,
                                        (u32)__builtin_return_address(0) - 1,
                                        &copy,
                                        (void**)&result);
     // The original unwinder returns through this local landing label.
-    u32 landingPad = (u32)D_00446550;
+    u32 landingPad = (u32)gHudTail_00446550;
     if (landingPad == 0x12345678) {
         target = landingPad;
     }
@@ -4335,7 +4360,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004463d8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004465B4);
 
-u8* FUN_004465c0(u8* param_1, u32* param_2) {
+u8* HudTailFn_004465c0(u8* param_1, u32* param_2) {
     u8 b = *param_1++;
     u32 result = b & 0x7F;
     s32 shift = 0;
@@ -4349,7 +4374,7 @@ u8* FUN_004465c0(u8* param_1, u32* param_2) {
 }
 
 __asm__(".balign 8\n");
-u8* FUN_00446608(u8* param_1, u32* param_2) {
+u8* HudTailFn_00446608(u8* param_1, u32* param_2) {
     u32 shift = 0;
     u32 result = 0;
     u8 b;
@@ -4378,7 +4403,7 @@ struct EhFrameFDEList {
 };
 
 #ifdef NON_MATCHING
-void FUN_00446658(EhFrameFDEList* dst, EhFrameFDEList* src) {
+void HudTailFn_00446658(EhFrameFDEList* dst, EhFrameFDEList* src) {
     u32 srcCount = src->m_nCount;
     if (srcCount == 0) {
         return;
@@ -4404,15 +4429,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446658);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00446758(EhFrameFDEList* list, s32 count) {
+u32 HudTailFn_00446758(EhFrameFDEList* list, s32 count) {
     EhFrameFDEList* split = (EhFrameFDEList*)((u8*)list + 8);
     s32 expected = (s32)list->m_nCount;
     if (expected != count) {
-        FUN_004604f0();
+        HudTailFn_004604f0();
     }
-    FUN_004473d0(list, split);
+    HudTailFn_004473d0(list, split);
     if ((s32)(list->m_nCount + split->m_nCount) != expected) {
-        FUN_004604f0();
+        HudTailFn_004604f0();
     }
 
     EhFrameFDE** a = split->m_ppEntries;
@@ -4477,8 +4502,8 @@ u32 FUN_00446758(EhFrameFDEList* list, s32 count) {
         }
     }
 
-    FUN_00446658(list, split);
-    FUN_002bd310(split->m_ppEntries);
+    HudTailFn_00446658(list, split);
+    HudTailFn_002bd310(split->m_ppEntries);
     return (u32)list->m_ppEntries;
 }
 #else
@@ -4488,7 +4513,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446758);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004469B4);
 
 #ifdef NON_MATCHING
-s32 FUN_004469c0(EhFrameFDE* fde) {
+s32 HudTailFn_004469c0(EhFrameFDE* fde) {
     s32 count = 0;
     if (fde->length == 0) {
         return 0;
@@ -4508,7 +4533,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004469c0);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00446A04);
 
 #ifdef NON_MATCHING
-void FUN_00446a08(EhFrameFDE* fde, EhFrameFDEList* list, u32* pMin, u32* pMax) {
+void HudTailFn_00446a08(EhFrameFDE* fde, EhFrameFDEList* list, u32* pMin, u32* pMax) {
     u32 minPc = *pMin;
     u32 maxPc = *pMax;
     while (fde->length != 0) {
@@ -4540,16 +4565,16 @@ struct EhFrameBuildContext {
     u32 m_nMaxPc;
 };
 
-void FUN_00446a90(EhFrameListNode* node) {
+void HudTailFn_00446a90(EhFrameListNode* node) {
     s32 count;
     if (node->m_pData == 0) {
-        count = FUN_004469c0((EhFrameFDE*)node->m_nObject);
+        count = HudTailFn_004469c0((EhFrameFDE*)node->m_nObject);
     } else {
         count = 0;
         u32* fdes = (u32*)node->m_pData;
         if (*fdes != 0) {
             do {
-                count += FUN_004469c0((EhFrameFDE*)*fdes);
+                count += HudTailFn_004469c0((EhFrameFDE*)*fdes);
                 fdes++;
             } while (*fdes != 0);
         }
@@ -4557,24 +4582,24 @@ void FUN_00446a90(EhFrameListNode* node) {
     node->m_nUnk10 = (u32)count;
     u32 allocSize = (u32)count * 4;
     EhFrameBuildContext ctx;
-    ctx.m_List.m_ppEntries = (EhFrameFDE**)FUN_002bd208(allocSize);
+    ctx.m_List.m_ppEntries = (EhFrameFDE**)HudTailFn_002bd208(allocSize);
     ctx.m_List.m_nCount = 0;
-    ctx.m_TempList.m_ppEntries = (EhFrameFDE**)FUN_002bd208(allocSize);
+    ctx.m_TempList.m_ppEntries = (EhFrameFDE**)HudTailFn_002bd208(allocSize);
     ctx.m_TempList.m_nCount = 0;
     ctx.m_nMinPc = 0xFFFFFFFF;
     ctx.m_nMaxPc = 0;
     if (node->m_pData == 0) {
-        FUN_00446a08((EhFrameFDE*)node->m_nObject, &ctx.m_List, &ctx.m_nMinPc, &ctx.m_nMaxPc);
+        HudTailFn_00446a08((EhFrameFDE*)node->m_nObject, &ctx.m_List, &ctx.m_nMinPc, &ctx.m_nMaxPc);
     } else {
         u32* fdes = (u32*)node->m_pData;
         if (*fdes != 0) {
             do {
-                FUN_00446a08((EhFrameFDE*)*fdes, &ctx.m_List, &ctx.m_nMinPc, &ctx.m_nMaxPc);
+                HudTailFn_00446a08((EhFrameFDE*)*fdes, &ctx.m_List, &ctx.m_nMinPc, &ctx.m_nMaxPc);
                 fdes++;
             } while (*fdes != 0);
         }
     }
-    node->m_pData = FUN_00446758(&ctx.m_List, count);
+    node->m_pData = HudTailFn_00446758(&ctx.m_List, count);
     node->m_nUnk04 = ctx.m_nMaxPc;
     node->m_nUnk00 = ctx.m_nMinPc;
 }
@@ -4583,11 +4608,11 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446a90);
 #endif
 
 #ifdef NON_MATCHING
-EhFrameFDE* FUN_00446bd0(u32 param_1) {
-    EhFrameListNode* node = (EhFrameListNode*)D_00718EA8;
+EhFrameFDE* HudTailFn_00446bd0(u32 param_1) {
+    EhFrameListNode* node = (EhFrameListNode*)gHudTail_00718EA8;
     while (node != NULL) {
         if (node->m_nUnk00 == 0) {
-            FUN_00446a90(node);
+            HudTailFn_00446a90(node);
         }
         if (param_1 >= node->m_nUnk00 && param_1 < node->m_nUnk04) {
             break;
@@ -4619,30 +4644,30 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446bd0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-u8* FUN_00446cb8(u8* param_1, s32* param_2) {
+u8* HudTailFn_00446cb8(u8* param_1, s32* param_2) {
     u8* cie = param_1 - *(s32*)(param_1 + 4) + 0xD;
     *param_2 = (s32)cie;
-    s32 cmp = StrCmp((void*)cie, (void*)D_004C98F0);
+    s32 cmp = StrCmp((void*)cie, (void*)gHudTail_004C98F0);
     if (cmp != 0) {
-        cmp = StrCmp((void*)cie, (void*)D_004C98F8);
+        cmp = StrCmp((void*)cie, (void*)gHudTail_004C98F8);
         if (cmp != 0 && *(char*)cie != 'z') {
             return NULL;
         }
     }
     u8* p = cie + StrLen((const char*)cie) + 1;
-    if (StrCmp((void*)cie, (void*)D_004C98F8) == 0) {
+    if (StrCmp((void*)cie, (void*)gHudTail_004C98F8) == 0) {
         param_2[1] = *(s32*)p;
         p += 4;
     } else {
         param_2[1] = 0;
     }
-    u8* p2 = FUN_004465c0(p, (u32*)(param_2 + 2));
-    u8* p3 = FUN_00446608(p2, (u32*)(param_2 + 3));
+    u8* p2 = HudTailFn_004465c0(p, (u32*)(param_2 + 2));
+    u8* p3 = HudTailFn_00446608(p2, (u32*)(param_2 + 3));
     param_2[4] = *p3;
     p3++;
     if (*(char*)cie == 'z') {
         u32 length;
-        p3 = FUN_004465c0(p3, &length) + length;
+        p3 = HudTailFn_004465c0(p3, &length) + length;
     }
     return p3;
 }
@@ -4651,7 +4676,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446cb8);
 #endif
 
 #ifdef NON_MATCHING
-u8* FUN_00446dc0(u8* param_1, void* param_2, void* param_3, u32* param_4) {
+u8* HudTailFn_00446dc0(u8* param_1, void* param_2, void* param_3, u32* param_4) {
     EhFrameState* frameState = (EhFrameState*)param_2;
     EhRegContext* ctx = &frameState->m_Context;
     s32* cieInfo = (s32*)param_3;
@@ -4695,20 +4720,20 @@ u8* FUN_00446dc0(u8* param_1, void* param_2, void* param_3, u32* param_4) {
         param_1 += 4;
         break;
     case 5:
-        param_1 = FUN_004465c0(param_1, &reg);
+        param_1 = HudTailFn_004465c0(param_1, &reg);
         goto parse_offset;
     case 6:
-        param_1 = FUN_004465c0(param_1, &reg);
+        param_1 = HudTailFn_004465c0(param_1, &reg);
         ctx->m_abRegType[reg] = 0;
         break;
     case 9:
-        param_1 = FUN_004465c0(param_1, &reg);
-        param_1 = FUN_004465c0(param_1, &offset);
+        param_1 = HudTailFn_004465c0(param_1, &reg);
+        param_1 = HudTailFn_004465c0(param_1, &offset);
         ctx->m_abRegType[reg] = 2;
         ctx->m_aSlots[reg].m_nValue = (u64)offset;
         break;
     case 10: {
-        EhFrameState* saved = (EhFrameState*)FUN_002bd208(0x2F8);
+        EhFrameState* saved = (EhFrameState*)HudTailFn_002bd208(0x2F8);
         for (s32 i = 0; i < (s32)(0x2F8 / 4); i++) {
             ((u32*)saved)[i] = ((u32*)frameState)[i];
         }
@@ -4720,21 +4745,21 @@ u8* FUN_00446dc0(u8* param_1, void* param_2, void* param_3, u32* param_4) {
         for (s32 i = 0; i < (s32)(0x2F8 / 4); i++) {
             ((u32*)frameState)[i] = ((u32*)saved)[i];
         }
-        FUN_002bd310(saved);
+        HudTailFn_002bd310(saved);
         break;
     }
     case 0xC:
-        param_1 = FUN_004465c0(param_1, &reg);
-        param_1 = FUN_004465c0(param_1, &offset);
+        param_1 = HudTailFn_004465c0(param_1, &reg);
+        param_1 = HudTailFn_004465c0(param_1, &offset);
         ctx->m_nUnk298 = (u16)reg;
         ctx->m_nCfaOffset = (s64)(s32)offset;
         break;
     case 0xD:
-        param_1 = FUN_004465c0(param_1, &offset);
+        param_1 = HudTailFn_004465c0(param_1, &offset);
         ctx->m_nUnk298 = (u16)offset;
         break;
     case 0xE:
-        param_1 = FUN_004465c0(param_1, &offset);
+        param_1 = HudTailFn_004465c0(param_1, &offset);
         ctx->m_nCfaOffset = (s64)(s32)offset;
         break;
     case 0x2D:
@@ -4744,16 +4769,16 @@ u8* FUN_00446dc0(u8* param_1, void* param_2, void* param_3, u32* param_4) {
         }
         break;
     case 0x2E:
-        param_1 = FUN_004465c0(param_1, &offset);
+        param_1 = HudTailFn_004465c0(param_1, &offset);
         ctx->m_nRaOffset = (s64)(s32)offset;
         break;
     default:
-        FUN_004604f0();
+        HudTailFn_004604f0();
     }
     return param_1;
 
 parse_offset:
-    param_1 = FUN_004465c0(param_1, &offset);
+    param_1 = HudTailFn_004465c0(param_1, &offset);
     ctx->m_abRegType[reg] = 1;
     ctx->m_aSlots[reg].m_nValue = (u64)offset * (u64)(u32)cieInfo[3];
     return param_1;
@@ -4763,10 +4788,10 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446dc0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00447158(u32 param_1, u32* param_2) {
+void HudTailFn_00447158(u32 param_1, u32* param_2) {
     param_2[3] = param_1;
-    param_2[5] = D_00718EA8;
-    D_00718EA8 = (u32)param_2;
+    param_2[5] = gHudTail_00718EA8;
+    gHudTail_00718EA8 = (u32)param_2;
     param_2[2] = param_1;
     param_2[1] = 0;
     param_2[0] = 0;
@@ -4777,18 +4802,18 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00447158);
 #endif
 
 #ifdef NON_MATCHING
-EhFrameListNode* FUN_00447180(u32 param_1) {
-    EhFrameListNode** link = (EhFrameListNode**)&D_00718EA8;
+EhFrameListNode* HudTailFn_00447180(u32 param_1) {
+    EhFrameListNode** link = (EhFrameListNode**)&gHudTail_00718EA8;
     EhFrameListNode* node = *link;
     while (true) {
         if (node == NULL) {
-            FUN_004604f0();
+            HudTailFn_004604f0();
         }
         EhFrameListNode* next = node->m_pNext;
         if (node->m_nObject == param_1) {
             *link = next;
             if (node->m_nUnk00 != 0) {
-                FUN_002bd310((void*)node->m_pData);
+                HudTailFn_002bd310((void*)node->m_pData);
             }
             return node;
         }
@@ -4801,13 +4826,13 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00447180);
 #endif
 
 #ifdef NON_MATCHING
-EhRegContext* FUN_004471f8(u32 pc, EhRegContext* outState) {
-    EhFrameFDE* fde = FUN_00446bd0(pc);
+EhRegContext* HudTailFn_004471f8(u32 pc, EhRegContext* outState) {
+    EhFrameFDE* fde = HudTailFn_00446bd0(pc);
     if (fde == NULL) {
         return NULL;
     }
     s32 cieInfo[5];
-    u8* instr = FUN_00446cb8((u8*)fde, cieInfo);
+    u8* instr = HudTailFn_00446cb8((u8*)fde, cieInfo);
     if (instr == NULL) {
         return NULL;
     }
@@ -4821,21 +4846,21 @@ EhRegContext* FUN_004471f8(u32 pc, EhRegContext* outState) {
     u8* cieEnd = cieBase + *(u32*)cieBase + 4;
     state.m_Context.m_nUnk04 = (u32)cieInfo[1];
     while (instr < cieEnd) {
-        instr = FUN_00446dc0(instr, &state.m_Context, cieInfo, NULL);
+        instr = HudTailFn_00446dc0(instr, &state.m_Context, cieInfo, NULL);
     }
 
     u8* cie = (u8*)cieInfo[0];
     u8* fdeInstr = fdeBytes + 0x10;
     if (*cie == 'z') {
         u32 augLen;
-        u8* p = FUN_004465c0(fdeInstr, &augLen);
+        u8* p = HudTailFn_004465c0(fdeInstr, &augLen);
         fdeInstr = p + augLen;
     }
     u32 location = fde->pc_begin;
     u8* fdeEnd = fdeBytes + (u32)fde->length + 4;
     if (fdeInstr < fdeEnd && location <= pc) {
         do {
-            fdeInstr = FUN_00446dc0(fdeInstr, &state.m_Context, cieInfo, &location);
+            fdeInstr = HudTailFn_00446dc0(fdeInstr, &state.m_Context, cieInfo, &location);
             if (fdeInstr >= fdeEnd) {
                 break;
             }
@@ -4852,7 +4877,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004471f8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004473d0(EhFrameFDEList* list, EhFrameFDEList* split) {
+void HudTailFn_004473d0(EhFrameFDEList* list, EhFrameFDEList* split) {
     u32 count = list->m_nCount;
     s32* chain = (s32*)__builtin_alloca(count * sizeof(s32));
     EhFrameFDE** entries = list->m_ppEntries;
@@ -4887,7 +4912,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004473d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_00447548(void) {
+void HudTailFn_00447548(void) {
     volatile u32* vif1Fbrst = (volatile u32*)0x10003C10;
     volatile u32* vif1Err = (volatile u32*)0x10003C20;
     volatile u32* gifCtrl = (volatile u32*)0x10003000;
@@ -4907,12 +4932,12 @@ void FUN_00447548(void) {
     u32 vif1Reset = 0x404;
     __asm__ __volatile__("ctc2.ni %0, $vi28" : : "r"(vif1Reset));
 
-    volatile u32* src = (volatile u32*)D_0048AFD0;
+    volatile u32* src = (volatile u32*)gHudTail_0048AFD0;
     vif1Fifo[0] = src[0];
     vif1Fifo[1] = src[1];
     vif1Fifo[2] = src[2];
     vif1Fifo[3] = src[3];
-    src = (volatile u32*)D_0048AFE0;
+    src = (volatile u32*)gHudTail_0048AFE0;
     vif1Fifo[0] = src[0];
     vif1Fifo[1] = src[1];
     vif1Fifo[2] = src[2];
@@ -4924,7 +4949,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00447548);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004475e8(void) {
+s32 HudTailFn_004475e8(void) {
     volatile u32* vif1ChcrReg = (volatile u32*)0x10009000;
     volatile u32* gifChcrReg = (volatile u32*)0x1000A000;
     volatile u32* vif1StatReg = (volatile u32*)0x10003C00;
