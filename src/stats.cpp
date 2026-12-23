@@ -34,7 +34,7 @@ extern "C" {
     extern s32 D_004CD398;
     extern s32 D_004CD394;
     extern s32 D_004CD464;
-    extern u8 D_004E49CC[];
+    extern u8 CPlayerInfo_m_nMoney[] __asm__("D_004E49CC");
     extern u8 PlayerInFocus __asm__("D_004CD128");
     extern s32 bHasPlayerCheated __asm__("D_00487A54");
     extern s32 CStats_CheatedCount __asm__("D_004CD43C");

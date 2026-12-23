@@ -15,7 +15,7 @@ extern "C" {
     void FUN_003a4208();
 
     void FUN_003a3330(void*);
-    void FUN_00108d58(void*, void*);
+    void CColPoint_Assign(void*, void*) __asm__("FUN_00108d58");
     void FUN_003a36b0(void*);
     void* AllocMemory(s32) __asm__("FUN_002bd148");
     void* FUN_002b64b0(void*, void*);
@@ -72,7 +72,7 @@ void* FUN_002b5dc0(void* param_1, void* param_2) {
     u8* dst = (u8*)param_1 + 0x130;
     s32 i = 4;
     while (i > 0) {
-        FUN_00108d58(dst, src);
+        CColPoint_Assign(dst, src);
         src += 0x40;
         i--;
         dst += 0x40;

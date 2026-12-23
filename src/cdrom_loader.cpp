@@ -34,7 +34,7 @@ u32 FUN_0024b080(u32 a, u32 b);
 void FUN_0017a2e0(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 void FUN_00178038(s32 a);
 void FUN_00401ad8(s32 a, void* cb, u32 b);
-void FUN_001b4618(void* a, void* cb, s32* b);
+void RwFrameForAllChildren(void* a, void* cb, s32* b) __asm__("FUN_001b4618");
 void FUN_00178930(s32* p, u32 flags);
 void FreeMemory(void* p) __asm__("FUN_002bd1a8");
 s32 FUN_0017a9c0(s32 a, s32* x, s32* y);
@@ -162,7 +162,7 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_001783c8);
 extern "C" {
 void* FUN_001784e0(void* a, s32* b) {
     (*b)++;
-    FUN_001b4618(a, (void*)FUN_001784e0, b);
+    RwFrameForAllChildren(a, (void*)FUN_001784e0, b);
     return a;
 }
 }

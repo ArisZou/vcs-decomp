@@ -396,9 +396,9 @@ extern "C" {
     void FUN_003cbe10(void);
     void FUN_003ce068(u32, const char*, s32);
     void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
-    void FUN_003dfb68(void*, s32);
+    void CSprite2d_dtor(void*, s32) __asm__("FUN_003dfb68");
     void FUN_003dfbb0(void*);
-    void FUN_003dfbc8(void*, void*);
+    void CSprite2d_SetTexture(void*, void*) __asm__("FUN_003dfbc8");
     void CSprite2d_Draw(void*, void*, void*) __asm__("FUN_003dff20");
     void CSprite2d_DrawRect(void*, void*, s32) __asm__("FUN_003e0b10");
     void* CVehicle_NewFromPool(s32) __asm__("FUN_003e68e0");
@@ -703,7 +703,7 @@ void MenuMapScreenDtor(void* self, s32 deleteFlags) {
     void* mapWidget = bytes + 0xe0;
     *reinterpret_cast<void**>(bytes + 0x28) = &D_004905E8;
     FUN_003dfbb0(mapWidget);
-    FUN_003dfb68(mapWidget, 2);
+    CSprite2d_dtor(mapWidget, 2);
     GaragesNode_Destroy(self, deleteFlags);
 }
 #else
@@ -711,7 +711,7 @@ void FUN_0026b818(void* self, s32 a1) {
     s32 p = (s32)self + 0xe0;
     *(void**)((s32)self + 0x28) = &D_004905E8;
     FUN_003dfbb0((void*)p);
-    FUN_003dfb68((void*)p, 2);
+    CSprite2d_dtor((void*)p, 2);
     GaragesNode_Destroy(self, a1);
 }
 #endif
@@ -1787,7 +1787,7 @@ void MenuMapScreenLoadTexture(void* self) {
     CTxdStore_PushCurrentTxd();
     u32 txdSlot = CTxdStore_FindTxdSlot(*reinterpret_cast<void**>(D_004874A4));
     CTxdStore_SetCurrentTxd(txdSlot);
-    FUN_003dfbc8(bytes + 0xe0, *reinterpret_cast<void**>(D_004874A0));
+    CSprite2d_SetTexture(bytes + 0xe0, *reinterpret_cast<void**>(D_004874A0));
     CTxdStore_PopCurrentTxd();
 }
 #else
@@ -1795,7 +1795,7 @@ void FUN_0026e948(s32 self) {
     CTxdStore_PushCurrentTxd();
     u32 uVar1 = CTxdStore_FindTxdSlot(*(void**)D_004874A4);
     CTxdStore_SetCurrentTxd(uVar1);
-    FUN_003dfbc8((void*)(self + 0xe0), *(void**)D_004874A0);
+    CSprite2d_SetTexture((void*)(self + 0xe0), *(void**)D_004874A0);
     CTxdStore_PopCurrentTxd();
 }
 #endif

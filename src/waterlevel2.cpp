@@ -445,7 +445,7 @@ extern "C" {
         __asm__("FUN_00197908");
     void FUN_00371780(s32, s32);
     void FUN_0039e160(void*, void*, s32);
-    void FUN_0039ec18(void*);
+    void AtomicDefaultRenderCallBack(void*) __asm__("FUN_0039ec18");
     WaterRenderNode* FUN_003a52f8(f32, void*);
     void func_0036DB70(void*, s32);
     void func_0036EDE0(void*, u8*);
@@ -1297,7 +1297,7 @@ void WaterLevel_InitialiseRenderLists(void) {
     flaggedEntityList->maxDist = 100000000.0f;
     flaggedEntityList->count = 0;
 
-    FUN_00324a18(reinterpret_cast<u32>(FUN_0039ec18));
+    FUN_00324a18(reinterpret_cast<u32>(AtomicDefaultRenderCallBack));
     FUN_00324a18(reinterpret_cast<u32>(func_0036DC78));
     FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityNear));
     FUN_00324a18(reinterpret_cast<u32>(func_0036DF88));
@@ -1431,7 +1431,7 @@ WaterRenderNode* WaterLevel_UpdateNodeLod(WaterRenderNode* node) {
         if (frame != node->frame) {
             FUN_0039e160(node, frame, 4);
         }
-        FUN_0039ec18(node);
+        AtomicDefaultRenderCallBack(node);
     }
     return node;
 }
@@ -1448,7 +1448,7 @@ void WaterLevel_SetNodeAlpha(WaterRenderNode* node, s32 alpha) {
     u8 savedFlags = group->flags;
     group->flags = savedFlags | 0x40;
     FUN_00120c40(group, (void*)func_0036DB70, alpha);
-    FUN_0039ec18(node);
+    AtomicDefaultRenderCallBack(node);
     FUN_00120c40(group, (void*)func_0036DB70, 0xFF);
     group->flags = savedFlags;
 }
@@ -1520,7 +1520,7 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilityNear(WaterRenderNode* node) {
                 }
             }
         }
-        FUN_0039ec18(node);
+        AtomicDefaultRenderCallBack(node);
     }
     return node;
 }
@@ -1542,7 +1542,7 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilityFront(WaterRenderNode* node) {
             (mat->pos.y - D_00488E0C[1]) * animMat->at.y +
             (mat->pos.z - D_00488E0C[2]) * animMat->at.z;
         if (WaterLevel_IsNodeInRenderList(dist, node, 1) == 0) {
-            FUN_0039ec18(node);
+            AtomicDefaultRenderCallBack(node);
         }
     }
     return node;
@@ -1563,7 +1563,7 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilitySide(WaterRenderNode* node) {
              (mat->pos.y - D_00488E0C[1]) * animMat->right.y +
              (mat->pos.z - D_00488E0C[2]) * animMat->right.z);
         if (WaterLevel_IsNodeInRenderList(dist, node, 1) == 0) {
-            FUN_0039ec18(node);
+            AtomicDefaultRenderCallBack(node);
         }
     }
     return node;
@@ -1591,7 +1591,7 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilityFar(WaterRenderNode* node) {
                 }
             }
         }
-        FUN_0039ec18(node);
+        AtomicDefaultRenderCallBack(node);
     }
     return node;
 }
@@ -1638,7 +1638,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036eb70);
 // Logic-verified against ee-gcc2.95.3 (redundant null check optimized out)
 void WaterLevel_SetRenderCallback(WaterAtomic* atomic, void (*renderCallback)(void*)) {
     if (renderCallback == NULL) {
-        renderCallback = FUN_0039ec18;
+        renderCallback = AtomicDefaultRenderCallBack;
     }
     atomic->renderCallback = renderCallback;
 }
@@ -1790,7 +1790,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ee70);
 void WaterLevel_RenderNodeList(void) {
     AlphaNode* sentinel = reinterpret_cast<AlphaNode*>(&D_006F4030);
     for (AlphaNode* node = D_006F4030.head; node != sentinel; node = node->next) {
-        FUN_0039ec18(node->item);
+        AtomicDefaultRenderCallBack(node->item);
     }
 }
 #else
@@ -1811,7 +1811,7 @@ void WaterLevel_RenderAlphaList(void) {
     do {
         WaterRenderNode* renderNode = node->renderNode;
         FUN_00120c40(renderNode->frame, (void*)func_0036EF28, node->alpha);
-        FUN_0039ec18(renderNode);
+        AtomicDefaultRenderCallBack(renderNode);
         node = node->next;
     } while (node != sentinel);
 }

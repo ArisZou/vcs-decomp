@@ -6,7 +6,7 @@ extern "C" {
     void FUN_001b19f0(s32, s32);
     void FUN_001abae0(s32*);
     s32 FUN_0018f208(void);
-    s32 FUN_001b46b0(void);
+    s32 RwFrameCreate(void) __asm__("FUN_001b46b0");
     void FUN_0018f3a0(s32, s32);
     void CTxdStore_PushCurrentTxd(void*) __asm__("FUN_003a5b40");
     s32 CTxdStore_FindTxdSlot(s32) __asm__("FUN_003a5830");
@@ -294,7 +294,7 @@ INCLUDE_ASM("asm/nonmatchings/lparser", func_001ABA58);
 extern "C" {
 s32 FUN_001aba60(void) {
     s32 a = FUN_0018f208();
-    s32 b = FUN_001b46b0();
+    s32 b = RwFrameCreate();
     FUN_0018f3a0(a, b);
     return a;
 }

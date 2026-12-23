@@ -56,7 +56,7 @@ extern u8 PlayerInFocus __asm__("D_004CD128");
 extern f32 D_004CD12C;
 extern f32 D_004CD130;
 extern u32 CWorld_pIgnoreEntity __asm__("D_004CD184");
-extern s32 D_00481CF8;
+extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
 extern u32 ms_modelInfoPtrs __asm__("D_00486518");
 extern f32 CDraw_ms_fFOV __asm__("D_00487484");
 extern u8 D_0048748C;
@@ -881,7 +881,7 @@ void CCamera::SetNearClipScript(f32 nearClip) {
 }
 
 void CCamera::SetNewPlayerWeaponMode(s16 mode) {
-    if (D_00481CF8 != 1) {
+    if (CWeapon_bPhotographHasBeenTaken != 1) {
         m_PlayerWeaponMode_Mode = mode;
         if (!m_bPlayerIsInGarage &&
             Cams[ActiveCam].Mode != CCam::MODE_FIXED &&
@@ -919,7 +919,7 @@ void FUN_0037c478(f32 val, u8* cam) {
 
 void FUN_0037c488(u8* cam, s16 mode) {
     s32 m = (s32)mode;
-    if (D_00481CF8 != 1) {
+    if (CWeapon_bPhotographHasBeenTaken != 1) {
         *(s16*)(cam + 0x7F0) = mode;
         if (*(s32*)(cam + 0x874) == 0 &&
             *(s16*)((u32)cam[0x50] * 0x270 + cam + 0x70) != 0xF &&

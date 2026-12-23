@@ -122,7 +122,7 @@ extern "C" {
     extern const char D_004B16F8[];
     void FormatString(char* dst, const char* fmt, ...) __asm__("FUN_0045f378");
     f64 FUN_00445600(f32 x);
-    void* FUN_004769a0(void);
+    void* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
     char* FUN_003fa798(u16* src);
     char* FUN_003fa808(u16* src);
 
@@ -207,7 +207,7 @@ extern "C" {
     f32 PowF(f32 base, f32 exp) __asm__("FUN_0044aa28");
     void FUN_00137d68(f32 val, void* veh);
     void DestroyRwMatrix(void* ptr) __asm__("FUN_002c04c8");
-    extern s32 D_00481CF8;
+    extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
     extern s32 CGame_currArea __asm__("D_00489F7C");
     extern f32 D_00487E2C;
     extern f32 D_00487E30;
@@ -480,7 +480,7 @@ s32 CStats::ConstructStatLine(s32 rowIdx) {
     STAT_LINE_1(s32, "BUL_HIT", BulletsThatHit, 0);
     STAT_LINE_1(s32, "ACCURA", RoundsFiredByPlayer == 0 ? 0 : (s32)((f32)BulletsThatHit * 100.0f / (f32)RoundsFiredByPlayer), 2);
 
-    s32 lang = ((CMenuPrefs*)FUN_004769a0())->m_nLanguage;
+    s32 lang = ((CMenuPrefs*)CMenuPrefs_GetInstance())->m_nLanguage;
     if (lang == 0) {
         const f32 milesInMeter = 1.0f / 1670.0f;
         STAT_LINE_1(f32, "FEST_DF", DistanceTravelledOnFoot * milesInMeter, 1);
@@ -802,7 +802,7 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
             converted1 = FUN_00445600(*(f32*)val1);
             separator = FUN_003fa808(Text_Get(StatsGetTextTable(), D_004B1648));
         } else if (mode == 3) {
-            CMenuPrefs* prefs = (CMenuPrefs*)FUN_004769a0();
+            CMenuPrefs* prefs = (CMenuPrefs*)CMenuPrefs_GetInstance();
             fmt = prefs->m_nLanguage == 4 ? D_004B1698 : D_004B16B0;
             converted1 = FUN_00445600(*(f32*)val1);
             separator = FUN_003fa798(Text_Get(StatsGetTextTable(), D_004B1648));
@@ -824,7 +824,7 @@ void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s3
         } else if (mode == 4) {
             FormatString(D_004FF2C8, D_004B16E8, *(s32*)val1);
         } else if (mode == 1 || mode == 5 ||
-                   (mode == 3 && ((CMenuPrefs*)FUN_004769a0())->m_nLanguage == 4)) {
+                   (mode == 3 && ((CMenuPrefs*)CMenuPrefs_GetInstance())->m_nLanguage == 4)) {
             const char* fmt;
             if (mode == 1) {
                 fmt = D_004B16D0;
@@ -3316,7 +3316,7 @@ static inline CMatrixLink operator*(const CMatrixLink& a, const CMatrixLink& b) 
 }
 
 void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) {
-    if (Mode == MODE_CAMERA && D_00481CF8 != 0) {
+    if (Mode == MODE_CAMERA && CWeapon_bPhotographHasBeenTaken != 0) {
         FUN_0018f3b0(0.05f, Scene_camera);
         return;
     }

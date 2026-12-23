@@ -58,7 +58,7 @@ extern "C" {
                       u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
                       u64 drawOnWater, s32 drawOnBuildings, u8 pad37);
     void FUN_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVectorPad* p2);
-    void FUN_0039ec18(void);
+    void AtomicDefaultRenderCallBack(void) __asm__("FUN_0039ec18");
     void FUN_002c0270(void);
 }
 
@@ -446,7 +446,7 @@ void CEntity::Render() {
         if (cb != NULL && (u32)cb != 0xAAAAAAAA) {
             cb(m_pRwObject);
         } else {
-            FUN_0039ec18();
+            AtomicDefaultRenderCallBack();
         }
     } else {
         FUN_002c0270();
@@ -476,7 +476,7 @@ void FUN_003c3e58(CEntity* self) {
                 if (fn != NULL && (u32)fn != 0xAAAAAAAA) {
                     fn(o);
                 } else {
-                    FUN_0039ec18();
+                    AtomicDefaultRenderCallBack();
                 }
             } else {
                 FUN_002c0270();

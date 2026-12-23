@@ -275,7 +275,7 @@ u8 FUN_0042b1c0(u8* veh);
 s8 FUN_0042b210(u8* veh);
 u8 FUN_0042b050(u8* veh);
 u8 FUN_0042b140(u8* veh);
-void FUN_00108d58(CVector* outNorm, CVectorPad* colPoint);
+void CColPoint_Assign(CVector* outNorm, CVectorPad* colPoint) __asm__("FUN_00108d58");
 s32 CWaterLevel_GetWaterLevel(f32 x, f32* outZ, s32 a) __asm__("FUN_0026ee50");
 s32 FUN_001a7d68(s16 mi);
 void FUN_003c61e0(u8* ent, CVector* norm);
@@ -848,13 +848,13 @@ void CCarCtrl_GenerateOneRandomCar(void) {
             CEntity* hitEntity;
             if (FUN_001921a0(1000.0f, &testPos, &hitPos, &hitEntity, 1, 0, 0, 0, 1) != 0) {
                 bHitGround = true;
-                FUN_00108d58(&hitNorm, &hitPos);
+                CColPoint_Assign(&hitNorm, &hitPos);
                 hitZ = hitPos.z;
             }
             if (FUN_001921a0(-1000.0f, &testPos, &hitPos, &hitEntity, 1, 0, 0, 0, 1) != 0 &&
                 fabsf_c(hitPos.z - estZ) < fabsf_c(hitZ - estZ)) {
                 bHitGround = true;
-                FUN_00108d58(&hitNorm, &hitPos);
+                CColPoint_Assign(&hitNorm, &hitPos);
                 hitZ = hitPos.z;
             }
             testPos.z = estZ;

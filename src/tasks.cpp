@@ -678,7 +678,7 @@ extern "C" {
     void FUN_003cf9d8(...);
     f32 FUN_003cfd48(...);
     u64 CSprite2d_ctor(...) __asm__("FUN_003dfb58");
-    void FUN_003dfc50(...);
+    void CSprite2d_InitPerFrame(...) __asm__("FUN_003dfc50");
     void CSprite2d_Draw(...) __asm__("FUN_003dff20");
     void FUN_003dffd0(...);
     void CSprite2d_DrawRect(...) __asm__("FUN_003e0b10");
@@ -785,7 +785,7 @@ extern "C" {
     u64 FUN_00474188(...);
     u64 FUN_004766a8(...);
     u64 FUN_00476770(...);
-    u64 FUN_004769a0(...);
+    u64 CMenuPrefs_GetInstance(...) __asm__("FUN_004769a0");
     u64 FUN_00476c40(...);
     u64 FUN_00476eb8(...);
     void FUN_00477300(...);
@@ -4050,7 +4050,7 @@ u32 LuaPushCounterFloat(u64 luaState) {
     u32 pad_00;
     u32 value;
   };
-  CounterState* state = (CounterState*)FUN_004769a0();
+  CounterState* state = (CounterState*)CMenuPrefs_GetInstance();
   FUN_00109e80((f32)state->value, luaState);
   return 1;
 }
@@ -4962,7 +4962,7 @@ void ResetTaskSubsystemsAndTimers(u64 unused0, u64 unused1)
   TaskSubsystemState* state = (TaskSubsystemState*)GetPad(0);
   state->resetFlag = 0;
 
-  u32* timerCounter = (u32*)FUN_004769a0();
+  u32* timerCounter = (u32*)CMenuPrefs_GetInstance();
   *timerCounter = 0;
 
   D_00489F84 = 0;
@@ -5118,7 +5118,7 @@ u32 ClearAndFadeTaskCamera(u8 r1, u8 g1, u8 b1, u8 r2, u8 g2, u8 b2, s16 alpha)
   }
 
   FUN_0018f4a0(Scene_camera, &colors[0], 6);
-  FUN_003dfc50();
+  CSprite2d_InitPerFrame();
   if (alpha != 0) {
     CRect_Init(0, 0, 640.0f, 448.0f, rect);
     FUN_003e0c18(rect, &colors[1], &colors[1], &colors[0], &colors[0]);
@@ -5454,7 +5454,7 @@ void UpdateLoadingScreenFrame(u64 unused0, u64 unused1)
     return;
   }
 
-  FUN_003dfc50();
+  CSprite2d_InitPerFrame();
   Init2DRenderState();
   RenderTaskFadeOverlay();
   FUN_0021f900();
@@ -5721,7 +5721,7 @@ void LoadingScreen(const char* str1, const char* str2, const char* splashScreen,
     return;
   }
 
-  FUN_003dfc50();
+  CSprite2d_InitPerFrame();
   Init2DRenderState();
 
   CRect rect;
@@ -5826,7 +5826,7 @@ void LoadingIslandScreen(const char* levelName)
     return;
   }
 
-  FUN_003dfc50();
+  CSprite2d_InitPerFrame();
   Init2DRenderState();
 
   CRect rect;
@@ -5936,7 +5936,7 @@ u32 ProcessTaskFrame(u64 unused0, u64 unused1)
   if (D_0051C790 != 0) {
     FUN_002bbca0((u64)D_0051C660);
   }
-  FUN_003dfc50();
+  CSprite2d_InitPerFrame();
   D_004CD340 = 0;
   D_00486E28 = 1;
   FUN_003ba8d8();

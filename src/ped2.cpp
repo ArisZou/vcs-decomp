@@ -243,7 +243,7 @@ extern "C" {
     void FUN_00329630(void* modelInfo, void* nodes);
     void FUN_003c3e58(void* ent);
     void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
-    void FUN_0039ec18(void);
+    void AtomicDefaultRenderCallBack(void) __asm__("FUN_0039ec18");
     void FUN_001d0820(void* ped);
     void CPed_GetPositionToOpenCarDoor(void* out, void* veh, s32 door, void* ped) __asm__("FUN_00303800");
     void CPed_ClearLookFlag(void* ped) __asm__("FUN_001f0e48");
@@ -351,7 +351,7 @@ extern s32 CWorld_pIgnoreEntity __asm__("D_004CD184");
 extern u8* CPedStats_ms_apPedStats __asm__("D_004CD320");
 extern s32 D_004CD324;
 extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
-extern u8 D_004E49CC[];
+extern u8 CPlayerInfo_m_nMoney[] __asm__("D_004E49CC");
 extern u8 D_004E49E0[];
 extern u8 D_004E49E4[];
 extern u8 D_004E49E8[];
@@ -4378,7 +4378,7 @@ void CPed::Render() {
         RwFrameUpdateObjects(frame);
         if (weaponAtomic->renderCallback == NULL ||
             weaponAtomic->renderCallback == (void (*)(void))0xAAAAAAAA) {
-            FUN_0039ec18();
+            AtomicDefaultRenderCallBack();
         } else {
             weaponAtomic->renderCallback();
         }
@@ -4430,7 +4430,7 @@ void CPed::Render() {
             RwFrameUpdateObjects(minigunFrame);
             if (minigunAtomic->renderCallback == NULL ||
                 minigunAtomic->renderCallback == (void (*)(void))0xAAAAAAAA) {
-                FUN_0039ec18();
+                AtomicDefaultRenderCallBack();
             } else {
                 minigunAtomic->renderCallback();
             }

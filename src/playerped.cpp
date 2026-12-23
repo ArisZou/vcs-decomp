@@ -253,7 +253,7 @@ extern "C" {
     void* FUN_0038e9f8(void* modelInfo, void* pos, void* outIdx);
     extern u32* ms_pVehiclePool __asm__("D_00487A98");
     extern s32 D_004CD324;
-    extern s32 D_00481CF8;
+    extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
 
     s32 CDarkel_FrenzyOnGoing(void) __asm__("FUN_002a9e08");
     s32 FUN_00286458(void* pad);
@@ -3071,7 +3071,7 @@ spent_ammo_check:
 switch_done:
     if (m_attachedTo == NULL && m_nChosenWeapon != m_nActiveWeaponSlot &&
         m_nPedState != 0x10 && m_nPedState != 0x16 &&
-        m_nPedState != 0x11 && D_00481CF8 == 0) {
+        m_nPedState != 0x11 && CWeapon_bPhotographHasBeenTaken == 0) {
         FUN_001dd560(-1000.0f, this);
         FUN_002376a8(this, m_nChosenWeapon);
     }

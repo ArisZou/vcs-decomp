@@ -1592,7 +1592,7 @@ static inline void FlushTexGsRegs(void) {
 }
 
 // Logic-verified against SLUS_215.90
-void FUN_002f7908(void) {
+extern "C" void FUN_002f7908(void) {
     FlushTexGsRegs();
 }
 #else

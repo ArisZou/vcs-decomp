@@ -107,7 +107,7 @@ extern "C" {
     extern s32 D_004CD480;
     extern s32 D_004CD558;
     extern u8 gPlayers[] __asm__("D_004E4910");
-    extern u8 D_004E49CC[];
+    extern u8 CPlayerInfo_m_nMoney[] __asm__("D_004E49CC");
     extern u8 D_004E49E0[];
     extern u8 D_004E49E4[];
     extern u8 D_004E49E8[];
@@ -254,7 +254,7 @@ extern "C" {
     void FUN_002fad18(void*, u8, s32);
     void FUN_002f71a0(s32, s32, s32, s32, s32, u32);
     void FUN_002f72c8(s32, s32, s32, s32);
-    void FUN_002f7908(void);
+    void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
     void CPed_SetDuck(s32, s32, s32) __asm__("FUN_0030a150");
     s32 FloatToInt(f32) __asm__("FUN_0030c984");
     f32 FUN_003181d0(void*, void*, void*, void*, void*);
@@ -360,7 +360,7 @@ void ClearRenderBuffers(u64 clearFlags, u64 colorMask, s32 depthClear) {
         FUN_002f72c8(1, zBuffer << 11, frameBuffer, depthClear);
         FUN_002f71a0(1, zBits << 11, width, height, frameBits, (u32)(~colorMask));
     }
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d0fa0);

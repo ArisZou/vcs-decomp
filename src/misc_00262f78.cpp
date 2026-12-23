@@ -19,7 +19,7 @@ extern "C" {
     u8* FUN_00410380(void*);
     void GaragesNode_Destroy(void*, void*) __asm__("FUN_00410448");
     void CSprite2d_ctor(void*) __asm__("FUN_003dfb58");
-    void FUN_003dfb68(void*, s32);
+    void CSprite2d_dtor(void*, s32) __asm__("FUN_003dfb68");
     void* FUN_004109a0(void);
     s32 FUN_00410ab0(void);
     void FUN_00263100(void*);
@@ -87,7 +87,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00262f78", FUN_00262f78);
 
 void FUN_00262fe8(u8* p, void* b) {
     *(u8**)(p + 0x28) = D_004905A0;
-    FUN_003dfb68(p + 0xdc, 2);
+    CSprite2d_dtor(p + 0xdc, 2);
     GaragesNode_Destroy(p, b);
 }
 

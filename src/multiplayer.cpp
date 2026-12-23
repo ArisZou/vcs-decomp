@@ -475,7 +475,7 @@ void SetFrictionMoveSpeed(void*, CVectorPad*) __asm__("FUN_003562c0");
 void FUN_00406ef8(CVectorPad*, s32);
 void* FUN_0038e9f8(void*, void*, void*);
 f32 NormaliseAngle(f32) __asm__("FUN_00369178");
-void FUN_002f7908(void);
+void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
 void* GetMainHeap(void) __asm__("FUN_002bb658");
 void FUN_002bca70(void*, void*, u32, s32);
 void* AllocMemory(s32) __asm__("FUN_002bd148");
@@ -6496,7 +6496,7 @@ void DrawScreenOverlayBorder(u32 color) {
 
     FUN_002f6e68(0, 0);
     FUN_002f6ee0(0, 0);
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 
     s32 numStrips = static_cast<s32>(widthBlocks) + 1;
     struct GsPacketBuffer {
@@ -6561,7 +6561,7 @@ void DrawScreenOverlayBorder(u32 color) {
         p += 0xC;
     } while (i <= widthBlocks);
 
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
     FUN_002f72c8(0, zbp << 0xB, zpsm, 0);
 
@@ -6575,7 +6575,7 @@ void DrawScreenOverlayBorder(u32 color) {
     FUN_002f6e68(0, 5);
     FUN_002f6ee0(0, 1);
     FUN_00317e20(D_006EDCA0, 0, 0);
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
 }
 #else
@@ -6602,9 +6602,9 @@ void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
     D_00729510[idx + 2].reg = 0x42;
     GsRegQueueCount = idx + 3;
 
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_00266738(width, (u32)height, 0x80, 0, 0, 0, x, y);
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 
     idx = GsRegQueueCount;
     D_00729510[idx].val = 0x30003;
@@ -6619,7 +6619,7 @@ void BeginScreenBlurPass(s32 srcTexAddr, s32 dstFbAddr, u32 width, s32 height,
     FUN_00317e20(D_006EDCA0, 1, 1);
     FUN_002f6e68(0, 0);
     FUN_002f6ee0(0, 0);
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d258);
@@ -6728,7 +6728,7 @@ void DrawScreenBlurStrips(u32 width, u32 height, s32 xOff, s32 yOff, u32 colour)
         strip++;
     } while (stripIdx <= (width >> 5));
 
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d480);
@@ -6754,7 +6754,7 @@ void EndScreenBlurPass(void) {
     packet[0].reg = 0xE;
     packet[1].val = 0x42;
     packet[1].reg = 0x3F;
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d7c8);
@@ -6827,7 +6827,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
 
     FUN_002f6e68(0, 1);
     FUN_002f6ee0(0, 1);
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 
     u64* oldPtr = dmaBuf->m_pCursor;
     u32 availableSpace = GsBuffer_GetFreeSpace(dmaBuf);
@@ -6871,7 +6871,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
         uvStrip++;
     } while (stripIdx < 9);
 
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
 
     FUN_002f71a0(0, scratchFbBase, 0x100, 0x100, D_00488780, 0);
@@ -6889,9 +6889,9 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     D_00729510[idx + 1].val = (((u64)(s64)(s8)blendAlpha) << 32) | 0x62ULL;
     GsRegQueueCount = idx + 2;
 
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_00266738(0x100, 0x100, 0x80, 0xFF, 0xFF, 0xFF, 0x780, 0x780);
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     EndScreenBlurPass();
 
     u32 pass = 0;
@@ -6934,7 +6934,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
 
     FUN_002f6e68(0, 1);
     FUN_002f6ee0(0, 1);
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 
     oldPtr = dmaBuf->m_pCursor;
     s32 stripCount = (s32)(width >> 5) + 1;
@@ -6980,7 +6980,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
         uvStrip++;
     } while (stripIdx <= (width >> 5));
 
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
     FUN_002f72c8(0, zbp, zpsm, 0);
 
@@ -6994,7 +6994,7 @@ void RenderScreenBlurEffect(s32 compositeAlpha, s32 accumAlpha) {
     FUN_002f6e68(0, 5);
     FUN_002f6ee0(0, 1);
     FUN_00317e20(D_006EDCA0, 0, 0);
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
 }
 #else

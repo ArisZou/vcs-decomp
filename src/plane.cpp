@@ -83,7 +83,7 @@ extern "C" {
     void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, s32 a);
     void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, s32 a);
     s32 FUN_00138280(void* self, s32 nodeId, s32 unk);
-    void FUN_001b47a0(void* frame, void* cb, void* data);
+    void RwFrameForAllObjects(void* frame, void* cb, void* data) __asm__("FUN_001b47a0");
     void FUN_00376a28(void* cam, f32 r, f32 x, f32 y, f32 z);
     void FUN_003e9568(void* self, void* culprit, CVectorPad pos);
     void FUN_0014e228(void* self, u64 val);
@@ -1259,7 +1259,7 @@ void CPlane::PreRender(void) {
         if (m_aCarNodes[solidIdx] != NULL) {
             FUN_003f2380((dir + dir) * m_fRotorRotation, m_aCarNodes[solidIdx], 1, 1);
             rwObj = NULL;
-            FUN_001b47a0(m_aCarNodes[solidIdx], (void*)func_001337C8, &rwObj);
+            RwFrameForAllObjects(m_aCarNodes[solidIdx], (void*)func_001337C8, &rwObj);
             if (rwObj != NULL) {
                 FUN_003eee30(this, rwObj, propAlpha);
             }
@@ -1267,7 +1267,7 @@ void CPlane::PreRender(void) {
         if (m_aCarNodes[blurIdx] != NULL) {
             FUN_003f2380(-dir * m_fRotorRotation, m_aCarNodes[blurIdx], 1, 1);
             rwObj = NULL;
-            FUN_001b47a0(m_aCarNodes[blurIdx], (void*)func_001337C8, &rwObj);
+            RwFrameForAllObjects(m_aCarNodes[blurIdx], (void*)func_001337C8, &rwObj);
             if (rwObj != NULL) {
                 s32 blurAlpha = 0x96 - propAlpha;
                 if (blurAlpha < 0) {
@@ -1965,7 +1965,7 @@ void CPlane::BlowUpCar(CEntity* culprit) {
         FUN_00138280(this, 5, 1);
         if (m_aCarNodes[5] != NULL) {
             RwObject* frame = NULL;
-            FUN_001b47a0(m_aCarNodes[5], (void*)func_001337C8, &frame);
+            RwFrameForAllObjects(m_aCarNodes[5], (void*)func_001337C8, &frame);
             if (frame != NULL) {
                 frame->flags = 0;
             }

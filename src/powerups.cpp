@@ -250,7 +250,7 @@ extern "C" {
     void FUN_003b8568(void*, u8);
     void FUN_002589a8(u8*, s32, u32*);
     void CRunningScript_CollectParameters(u8*, u8*, s32, s32*) __asm__("FUN_00254b90");
-    void FUN_00253d80(u8*, s32, s32, u8*);
+    void CMissionCleanup_AddEntityToList(u8*, s32, s32, u8*) __asm__("FUN_00253d80");
     void* FUN_00131380(u32);
     void* FUN_00130f40(void*, s32, s32);
     void FUN_00180f70(s32, s32);
@@ -2546,7 +2546,7 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
     ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, object);
     CRunningScript_StoreParameters((u8*)script, (u8*)&script->m_nIp, 1, NULL);
     if (script->m_bIsMissionScript != 0) {
-        FUN_00253d80(CTheScripts_MissionCleanUp, ScriptParams[0], 3, (u8*)script);
+        CMissionCleanup_AddEntityToList(CTheScripts_MissionCleanUp, ScriptParams[0], 3, (u8*)script);
     }
     return 0;
 }
@@ -2805,7 +2805,7 @@ extern "C" s32 Command_CreateObject(u8* script) {
     ScriptParams[0] = CPool_GetObjectIndex(ms_pObjectPool, object);
     CRunningScript_StoreParameters(script, script + 0x10, 1, ScriptParams);
     if (script[0x20A] != 0) {
-        FUN_00253d80(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script);
+        CMissionCleanup_AddEntityToList(CTheScripts_MissionCleanUp, ScriptParams[0], 3, script);
     }
     return 0;
 }

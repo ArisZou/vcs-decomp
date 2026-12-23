@@ -272,7 +272,7 @@ void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void FUN_004719a8(const char*);
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void FUN_00473e30(void);
-u32* FUN_004769a0(void);
+u32* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
 
 void* FUN_003ac678(s32 size);
 void FUN_003ac6b0(void* ptr);
@@ -540,7 +540,7 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
     vars->m_nVersion = 3;
     vars->m_nGameLevel = CGame_currLevel;
     vars->m_nGameArea = CGame_currArea;
-    vars->m_nUnk10 = FUN_004769a0()[1];
+    vars->m_nUnk10 = CMenuPrefs_GetInstance()[1];
     vars->m_nUnk14 = CClock_ms_nMillisecondsPerGameMinute;
     vars->m_nUnk18 = CClock_ms_nLastClockTick;
     vars->m_nClockHour = CClock::ms_nGameClockHours;
@@ -670,7 +670,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
     u32 ipodData[2];
     u32 blipData[3];
 
-    FUN_004769a0();
+    CMenuPrefs_GetInstance();
     CGame_currLevel = vars->m_nGameLevel;
     CGame_currArea = vars->m_nGameArea;
     D_00488284 = vars->m_nGameTimer;
@@ -1104,7 +1104,7 @@ s32 LoadSavedGame(void) {
     s32 fileSize = 0;
 
     D_0070F050 = 0;
-    FUN_004769a0();
+    CMenuPrefs_GetInstance();
     FUN_00287198();
     if (OpenSaveFile(&fd, &fileSize) != 0) {
         CStreaming_MakeSpaceFor(0x18000);

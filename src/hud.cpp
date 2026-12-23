@@ -131,7 +131,7 @@ f32 FUN_0044a8e8(f32, f32);
 void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
 void CRadar_Alloc(void) __asm__("FUN_00471a48");
 void CGameState_Alloc(void) __asm__("FUN_00472cf8");
-void* FUN_004769a0(void);
+void* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
 
 void CHud_Initialise(CHud* hud) __asm__("FUN_0031bd98");
 void CHud_ReInitialise(CHud* hud) __asm__("FUN_0031bf18");
@@ -1397,7 +1397,7 @@ void CHud::DrawMoneyCounter() {
         return;
     }
     char buf[208];
-    if (*(s32*)((u8*)FUN_004769a0() + 4) == 4) {
+    if (*(s32*)((u8*)CMenuPrefs_GetInstance() + 4) == 4) {
         FormatString(buf, D_004B7398, players[PlayerInFocus].m_nVisibleMoney);
     } else {
         FormatString(buf, D_004B73A0, players[PlayerInFocus].m_nVisibleMoney);

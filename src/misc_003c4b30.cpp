@@ -7,7 +7,7 @@
 extern "C" {
     extern CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
     extern s32 ms_numModelInfos __asm__("D_004CD10C");
-    extern s32 D_00481CF8;
+    extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
     extern f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern u8 gStreamingHeap[] __asm__("D_0051F420");
@@ -78,7 +78,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_003c4b30", FUN_003c4fe8);
 
 #ifdef NON_MATCHING
 void FUN_003c50a8(CEntity* e) {
-    if (D_00481CF8 != 1 && e->m_pRwObject != NULL &&
+    if (CWeapon_bPhotographHasBeenTaken != 1 && e->m_pRwObject != NULL &&
         e->m_pRwObject->type == 2 && AnimPlugin_GetAnimDataFirstWord() != NULL) {
         if ((e->m_nFlags & 0xE) == 8) {
             FUN_00154d10(ms_fTimeStepNonClipped * 0.02f, e->m_pRwObject, 1);

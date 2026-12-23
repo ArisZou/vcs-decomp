@@ -231,7 +231,7 @@ s32 WaterLevel_GetDisplayXOffset(void) __asm__("FUN_00370b60");
 u32 FUN_00370ba0(void);
 void FUN_002f71a0(s32 a, s32 b, u32 c, u32 d, u32 e, s64 f);
 void FUN_002f72c8(s32 a, s32 b, u32 c, s32 d);
-void FUN_002f7908(void);
+void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
 void FUN_00266738(u32 a, u32 b, s32 c, s32 d, s32 e, s32 f, u32 g, u32 h);
 s32 FUN_002af668(void* obj);
 void FUN_002af670(void* obj, s32 val);
@@ -276,7 +276,7 @@ s32 FUN_0021cd20(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 void FUN_0021dad8(s32 a);
 void FUN_0021e160(s32 a);
 void FUN_0021e170(s32 a, s32 b, s32 c, s32 d);
-void FUN_003dfc50(void);
+void CSprite2d_InitPerFrame(void) __asm__("FUN_003dfc50");
 void Init2DRenderState(void) __asm__("FUN_0019b118");
 void CRect_Init(f32 x1, f32 y1, f32 x2, f32 y2, void* rect) __asm__("FUN_002bf1d8");
 void SetRGBA(void* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
@@ -426,11 +426,11 @@ void Frontend_DrawBackground(void) {
     D_00729510[idx * 2 + 1] = 0x47;
     D_00729510[idx * 2] = 0x30002;
     GsRegQueueCount = idx + 1;
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_00266738(width, height, 0, 0, 0, 0, 0x800 - (width >> 1), 0x800 - (height >> 1));
     FUN_002f71a0(0, posX << 0xB, width, height, mode, 0);
     FUN_002f72c8(0, posY << 0xB, scale, 0);
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b4430);
@@ -1413,7 +1413,7 @@ void CMenuManager_MessageScreen(CMenuManager* self, const char* text, s32 fade) 
     CRect rect2;
     CRGBA col2;
     if (FUN_0021cd20(0, 0, 0, 0, 0, 0, (fade != 0) ? 0xFF : 0) != 0) {
-        FUN_003dfc50();
+        CSprite2d_InitPerFrame();
         Init2DRenderState();
         CRect_Init(0.0f, 0.0f, 640.0f, 448.0f, &rect1);
         SetRGBA(&col1, 0xFF, 0xFF, 0xFF, 0xFF);

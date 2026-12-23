@@ -405,7 +405,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00253a10);
 #endif
 
-void FUN_00253d80(CMissionCleanup* self, s32 handle, u8 type, void* param4) {
+extern "C" void FUN_00253d80(CMissionCleanup* self, s32 handle, u8 type, void* param4) {
     tCleanupEntity* e = FUN_002539d8(self, param4);
     if (e != NULL) {
         e->m_nHandle = handle;

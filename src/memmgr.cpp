@@ -26,7 +26,7 @@ extern "C" {
     void CAnimManager_Alloc(void) __asm__("FUN_0046fe00");
     s32 FUN_00224e48(void* mgr, s32 idx);
     s32 FUN_0036ed38(void);
-    void FUN_001b4618(void* a, void* fn, void* b);
+    void RwFrameForAllChildren(void* a, void* fn, void* b) __asm__("FUN_001b4618");
     void FUN_003327f0(void* a);
     void CStreaming_RegisterPointer(void* a, s32 b, s32 c) __asm__("FUN_002e5e88");
     void FUN_002e61c8(void* a);
@@ -46,7 +46,7 @@ extern "C" {
     void* FUN_00107228(void* a, void* b);
 
     void FUN_0021cd20(u8 p1, u8 p2, u8 p3, u8 p4, u8 p5, u8 p6, s16 p7);
-    void FUN_003dfc50(void);
+    void CSprite2d_InitPerFrame(void) __asm__("FUN_003dfc50");
     void Init2DRenderState(void) __asm__("FUN_0019b118");
     void Font_SetStyle(s32 a) __asm__("FUN_003f4000");
     void Font_Reset(void) __asm__("FUN_003f3c30");
@@ -69,7 +69,7 @@ extern "C" {
     void FUN_002258b8(void* mgr, s32 id);
     u32* GetMainHeap(void) __asm__("FUN_002bb658");
     u32 CSimpleAllocator_GetFreeSpace(void* heap) __asm__("FUN_002bc1a8");
-    u32 FUN_002bbb00(void* heap);
+    u32 CSimpleAllocator_GetLargestFreeBlock(void* heap) __asm__("FUN_002bbb00");
     s32 FUN_002bc1c8(void* heap);
     void FUN_0021dad8(s32 a);
     void FUN_003cbe38(void);
@@ -128,13 +128,13 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
         u32* mainHeap = GetMainHeap();
         u32 mainTotal = *mainHeap >> 10;
         u32 mainFree = CSimpleAllocator_GetFreeSpace(GetMainHeap()) >> 10;
-        u32 mainLargest = FUN_002bbb00(GetMainHeap()) >> 10;
+        u32 mainLargest = CSimpleAllocator_GetLargestFreeBlock(GetMainHeap()) >> 10;
         FormatString(buf, D_00499210, mainTotal, mainFree, mainLargest);
         FUN_00106d70(buf, 8, 0x32);
 
         u32 streamTotal = gStreamingHeap[0] >> 10;
         u32 streamFree = CSimpleAllocator_GetFreeSpace(gStreamingHeap) >> 10;
-        u32 streamLargest = FUN_002bbb00(gStreamingHeap) >> 10;
+        u32 streamLargest = CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) >> 10;
         FormatString(buf, D_00499240, streamTotal, streamFree, streamLargest);
         FUN_00106d70(buf, 8, 0x41);
 
@@ -144,7 +144,7 @@ extern "C" void FUN_00106918(u32* heap, u32 size) {
 
         u32 volTotal = D_0051C660[0] >> 10;
         u32 volFree = CSimpleAllocator_GetFreeSpace(D_0051C660) >> 10;
-        u32 volLargest = FUN_002bbb00(D_0051C660) >> 10;
+        u32 volLargest = CSimpleAllocator_GetLargestFreeBlock(D_0051C660) >> 10;
         FormatString(buf, D_00499290, volTotal, volFree, volLargest);
         FUN_00106d70(buf, 8, 0x5F);
 
@@ -212,7 +212,7 @@ INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106CC8);
 
 extern "C" void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d) {
     FUN_0021cd20(a, b, c, a, b, c, 0xff);
-    FUN_003dfc50();
+    CSprite2d_InitPerFrame();
     Init2DRenderState();
     Font_SetStyle(1);
     Font_Reset();
@@ -352,7 +352,7 @@ extern "C" void* FUN_00107228(void* a, void* b) {
     s32 n = FUN_0036ed38();
     if (n > 0)
         ((void**)b)[n] = a;
-    FUN_001b4618(a, (void*)FUN_00107228, b);
+    RwFrameForAllChildren(a, (void*)FUN_00107228, b);
     return a;
 }
 #else
@@ -363,12 +363,12 @@ extern "C" u32 FUN_00107280(s32 self, u32 key) {
     u32 buf[2];
     buf[0] = key;
     buf[1] = 0;
-    FUN_001b4618(*(void**)(self + 4), (void*)D_001071C0, buf);
+    RwFrameForAllChildren(*(void**)(self + 4), (void*)D_001071C0, buf);
     return buf[1];
 }
 
 extern "C" void FUN_001072b8(s32 self, void* param) {
-    FUN_001b4618(*(void**)(self + 4), (void*)FUN_00107228, param);
+    RwFrameForAllChildren(*(void**)(self + 4), (void*)FUN_00107228, param);
 }
 
 extern "C" void FUN_001072e0(s32 self, void* param, u32 value) {

@@ -179,7 +179,7 @@ extern "C" {
     void GetNearbyEntityGridEntryCenterAndRadius(const CEntityGridEntry* entry,
                                                  CVectorPad* outCenter,
                                                  f32* outRadius) __asm__("FUN_002ed838");
-    u32 FUN_002bbb00(void* self);
+    u32 CSimpleAllocator_GetLargestFreeBlock(void* self) __asm__("FUN_002bbb00");
     u32 CSimpleAllocator_GetFreeSpace(void* self) __asm__("FUN_002bc1a8");
     void* FUN_002bc1c8(void* self);
     void FUN_002bc220(void* self);
@@ -233,7 +233,7 @@ extern "C" {
     extern u8 DMAudio[] __asm__("D_00520D60");
     void FUN_003c3e58(void* self);
     void FUN_00395190(void* modelInfo, void* col1, void* col2);
-    void FUN_001b47a0(void* frame, void* cb, void* data);
+    void RwFrameForAllObjects(void* frame, void* cb, void* data) __asm__("FUN_001b47a0");
     void FUN_003eee30(void* self, void* atomic, s32 alpha);
     f32 Asin(f32 x) __asm__("FUN_0044a548");
     f32 NormaliseAngle(f32 x) __asm__("FUN_00369178");
@@ -1144,7 +1144,7 @@ __asm__(".balign 8\n");
 // Logic-verified against SLUS_215.90
 void EnsureStreamingMemory(u32 target, s64 force) {
     CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(gStreamingHeap);
-    u32 current = FUN_002bbb00(heap);
+    u32 current = CSimpleAllocator_GetLargestFreeBlock(heap);
     if (current >= target) {
         return;
     }
@@ -2006,7 +2006,7 @@ void ProcessEmpirePlane(CEmpirePlane* self) {
                 guard.flags &= ~1ULL;
 
                 RwObject* atomic = NULL;
-                FUN_001b47a0(rotorFrame, (void*)func_001337E0, &atomic);
+                RwFrameForAllObjects(rotorFrame, (void*)func_001337E0, &atomic);
                 f32 radius = 0.0f;
                 if (atomic != NULL) {
                     RwSphere* sphere = FUN_0039fb60(atomic);
@@ -2449,12 +2449,12 @@ void CEmpireAircraft::Render() {
 
     RwObject* atomic = NULL;
     if (m_aCarNodes[12] != NULL) {
-        FUN_001b47a0(m_aCarNodes[12], (void*)func_001337E0, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[12], (void*)func_001337E0, &atomic);
         if (atomic != NULL) {
             atomic->flags = (alphaA < 0x10) ? 0 : 4;
         }
         atomic = NULL;
-        FUN_001b47a0(m_aCarNodes[12], (void*)func_001337C8, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[12], (void*)func_001337C8, &atomic);
         if (atomic != NULL) {
             FUN_003eee30(this, atomic, alphaA);
         }
@@ -2462,12 +2462,12 @@ void CEmpireAircraft::Render() {
 
     atomic = NULL;
     if (m_aCarNodes[14] != NULL) {
-        FUN_001b47a0(m_aCarNodes[14], (void*)func_001337E0, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[14], (void*)func_001337E0, &atomic);
         if (atomic != NULL) {
             atomic->flags = (alphaA < 0x10) ? 0 : 4;
         }
         atomic = NULL;
-        FUN_001b47a0(m_aCarNodes[14], (void*)func_001337C8, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[14], (void*)func_001337C8, &atomic);
         if (atomic != NULL) {
             FUN_003eee30(this, atomic, alphaA);
         }
@@ -2475,7 +2475,7 @@ void CEmpireAircraft::Render() {
 
     atomic = NULL;
     if (m_aCarNodes[13] != NULL) {
-        FUN_001b47a0(m_aCarNodes[13], (void*)func_001337C8, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[13], (void*)func_001337C8, &atomic);
         if (atomic != NULL) {
             FUN_003eee30(this, atomic, alphaB);
         }
@@ -2483,7 +2483,7 @@ void CEmpireAircraft::Render() {
 
     atomic = NULL;
     if (m_aCarNodes[15] != NULL) {
-        FUN_001b47a0(m_aCarNodes[15], (void*)func_001337C8, &atomic);
+        RwFrameForAllObjects(m_aCarNodes[15], (void*)func_001337C8, &atomic);
         if (atomic != NULL) {
             FUN_003eee30(this, atomic, alphaB);
         }
@@ -3019,7 +3019,7 @@ void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
         FUN_00137ff8(this, 9, 5, 0);
         FUN_00138280(this, 5, 1);
         RwObject* frame = NULL;
-        FUN_001b47a0(m_aCarNodes[5], (void*)func_001337C8, &frame);
+        RwFrameForAllObjects(m_aCarNodes[5], (void*)func_001337C8, &frame);
         if (frame != NULL) {
             frame->flags = 0;
         }
@@ -5429,7 +5429,7 @@ extern "C" {
     u32 FUN_00370ba0(void);
     void FUN_002f72c8(s32, s32, u32, s32);
     void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
-    void FUN_002f7908(void);
+    void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
     void FUN_002f9ce8(void);
 }
 
@@ -5494,7 +5494,7 @@ void RenderColourOverlay(u32 color) {
     D_00729510Regs[idx + 2].val = ((u64)((color >> 25) & 0x7F) << 32) | 0x64;
     D_00729510Regs[idx + 2].reg = 0x42;
     GsRegQueueCount = idx + 3;
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 
     u32 numStrips = ((u32)width >> 5) + 1;
     u64* oldCursor = D_00520F90.GetPacketCursor();
@@ -5545,7 +5545,7 @@ void RenderColourOverlay(u32 color) {
     D_00729510Regs[idx].val = 0x50003;
     D_00729510Regs[idx].reg = 0x47;
     GsRegQueueCount = idx + 1;
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_002f9ce8();
 }
 #else

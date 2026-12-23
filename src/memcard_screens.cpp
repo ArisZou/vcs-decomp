@@ -39,7 +39,7 @@ void  RGBA_Make(u8* col, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
 void  Font_SetColor(u8* col) __asm__("FUN_003f4020");
 void  FUN_002d0fa0(s32 a, u32 b, s32 c);
 void  FUN_002d10b0(u64 a);
-void  FUN_002f7908(void);
+void  Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
 void* StlPoolAlloc(s32 size) __asm__("FUN_0046fc98");
 void  FUN_004714e8(void* list);
 void  FUN_0026ff38(void);
@@ -161,7 +161,7 @@ INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108868);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108a40);
 
-MemcardSaveSlot* FUN_00108d58(MemcardSaveSlot* dst, const MemcardSaveSlot* src) {
+extern "C" MemcardSaveSlot* FUN_00108d58(MemcardSaveSlot* dst, const MemcardSaveSlot* src) {
     dst->v0 = src->v0;
     dst->v20 = src->v20;
     dst->p30 = src->p30;
@@ -231,7 +231,7 @@ void FUN_00108f38(void* self) {
     D_00729510[GsRegQueueCount].reg = 0x47;
     D_00729510[GsRegQueueCount].val = 0x30003;
     GsRegQueueCount++;
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     FUN_002d10b0(0xffffffffff000000ULL);
     D_00729510[GsRegQueueCount].reg = 0x47;
     D_00729510[GsRegQueueCount].val = 0x50003;
@@ -259,7 +259,7 @@ void FUN_00109070(void) {
     D_00729510[idx + 1].reg = 0x48;
     D_00729510[idx + 1].val = 0x58003;
     GsRegQueueCount = idx + 2;
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
 }
 
 #ifdef NON_MATCHING

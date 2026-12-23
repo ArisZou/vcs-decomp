@@ -68,7 +68,7 @@ extern "C" {
     s32 FUN_00225940(void* animMgr, s32 animGroup);
     u8* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_002b33a0(void* veh);
-    u32 FUN_002bbb00(void* heap);
+    u32 CSimpleAllocator_GetLargestFreeBlock(void* heap) __asm__("FUN_002bbb00");
     void FUN_002e5790(u32 size, s32 flag);
     void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* zones, const CVector* pos, CZoneInfo* outZone) __asm__("FUN_00368260");
     s32 FUN_003a5e00(s32 txdIndex);
@@ -547,7 +547,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
     s32 numModels;
 
     FUN_002e5790(size, 0);
-    if (size <= FUN_002bbb00(gStreamingHeap)) {
+    if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
         return;
     }
 
@@ -588,7 +588,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
 
         while (RemoveLoadedZoneModel(self) != 0) {
             FUN_002e5790(size, 0);
-            if (size <= FUN_002bbb00(gStreamingHeap)) return;
+            if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) return;
         }
 
         s32 endX2 = sx - 2;
@@ -648,7 +648,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
 
         while (RemoveLoadedZoneModel(self) != 0) {
             FUN_002e5790(size, 0);
-            if (size <= FUN_002bbb00(gStreamingHeap)) return;
+            if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) return;
         }
 
         s32 endY2 = sy - 2;
@@ -682,15 +682,15 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
         }
     }
 
-    while (FUN_002bbb00(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
+    while (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
         FUN_002e5790(size, 0);
     }
     FUN_002e5790(size, 1);
-    while (FUN_002bbb00(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
+    while (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size && RemoveLeastUsedModel(self, 0x83) != 0) {
         FUN_002e5790(size, 0);
     }
 
-    if (FUN_002bbb00(gStreamingHeap) < size) {
+    if (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size) {
         CPool* pedPool = ms_pPedPool;
         numModels = 0;
         for (i = 0; i < pedPool->m_nSize && numModels < 32; i++) {
@@ -716,7 +716,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
                 }
             }
         }
-        while (FUN_002bbb00(gStreamingHeap) < size) {
+        while (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size) {
             s32 bestIdx = -1;
             s32 bestScore = 10000;
             for (i = 0; i < numModels; i++) {
@@ -744,7 +744,7 @@ void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
 
     s32 done = 0;
     CPool* vehiclePool = ms_pVehiclePool;
-    while (FUN_002bbb00(gStreamingHeap) < size && !done) {
+    while (CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap) < size && !done) {
         for (i = 0; i < 20; i++) {
             models[i] = 0;
         }
@@ -819,7 +819,7 @@ s32 DeleteRwObjectsInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 
                 if (mi->m_refCount == 0) {
                     FUN_003c8618(self, model);
                     FUN_002e5790(size, 0);
-                    if (size <= FUN_002bbb00(gStreamingHeap)) {
+                    if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                         return 1;
                     }
                 }
@@ -844,7 +844,7 @@ extern "C" s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
                 if (*(s16*)(mi + 0x1C) == 0) {
                     FUN_003c8618(self, model);
                     FUN_002e5790(size, 0);
-                    if (size <= FUN_002bbb00(gStreamingHeap)) {
+                    if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                         return 1;
                     }
                 }
@@ -874,7 +874,7 @@ s32 DeleteRwObjectsNotInFrustumInSectorList(CStreaming* self, CPtrListDoubleLink
                 if (mi->m_refCount == 0) {
                     FUN_003c8618(self, model);
                     FUN_002e5790(size, 0);
-                    if (size <= FUN_002bbb00(gStreamingHeap)) {
+                    if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                         return 1;
                     }
                 }
@@ -1028,7 +1028,7 @@ s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
             if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
                 FUN_003c8618(self, model);
                 FUN_002e5790(size, 0);
-                if (size <= FUN_002bbb00(gStreamingHeap)) {
+                if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                     return 1;
                 }
             }
@@ -1040,7 +1040,7 @@ s32 RemoveUnusedTxds(CStreaming* self, u32 size) {
 
 void MakeSpaceFor(CStreaming* self, u32 size) {
     FUN_003cd710();
-    while (size > FUN_002bbb00(gStreamingHeap)) {
+    while (size > CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
         if (RemoveLeastUsedModel(self, 0x83) == 0) {
             DeleteRwObjectsBehindCamera(self, size);
             return;
@@ -1060,7 +1060,7 @@ s32 FUN_003cb640(CStreaming* self, u32 size) {
             if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
                 FUN_003c8618(self, model);
                 FUN_002e5790(size, 0);
-                if (size <= FUN_002bbb00(gStreamingHeap)) {
+                if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
                     return 1;
                 }
             }
@@ -1073,7 +1073,7 @@ s32 FUN_003cb640(CStreaming* self, u32 size) {
 void FUN_003cb760(CStreaming* self, u32 size) {
     FUN_003cd710();
     while (true) {
-        if (size <= FUN_002bbb00(gStreamingHeap)) {
+        if (size <= CSimpleAllocator_GetLargestFreeBlock(gStreamingHeap)) {
             return;
         }
         if (RemoveLeastUsedModel(self, 0x83) == 0) {

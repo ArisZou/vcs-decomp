@@ -283,7 +283,7 @@ extern "C" {
     RwObject* GetBoatAtomicObjectCB(RwObject* object, void* data) __asm__("func_001337C8");
     RwObject* BoatWingObjectCB(RwObject* object, void* data) __asm__("func_0019C1E8");
     void RwFrameUpdateObjects(void*) __asm__("FUN_001b4688");
-    void* FUN_001b46b0(void);
+    void* RwFrameCreate(void) __asm__("FUN_001b46b0");
     void FUN_001b47a0(void*, void*, void*);
     void FUN_001b48d8(void*, void*, s32);
     void FUN_001b4918(f32, void*, void*, s32);
@@ -363,7 +363,7 @@ extern "C" {
     void FUN_00395190(u32, void*, void*);
     void FUN_0039cd88(f32, f32, f32, f32, f32*);
     RwObject* FUN_0039e3f8(RwObject*, s32);
-    void FUN_0039ec18(void*);
+    void AtomicDefaultRenderCallBack(void*) __asm__("FUN_0039ec18");
     void FUN_0039fb38(RwObject*, RwFrame*);
     void CPlaceable_SetHeading(f32, void*) __asm__("FUN_003a60c8");
     void FUN_003c2b88(void*, s32);
@@ -2108,7 +2108,7 @@ void CBoat::PreRender() {
                 RpAtomic* atomic = reinterpret_cast<RpAtomic*>(GetFirstObject(m_aBoatNodes[BOAT_MOVING]));
                 void (*renderFn)(RpAtomic*) = atomic->m_pRenderCallback;
                 if (renderFn == NULL || renderFn == (void (*)(RpAtomic*))0xAAAAAAAA) {
-                    FUN_0039ec18(atomic);
+                    AtomicDefaultRenderCallBack(atomic);
                 } else {
                     renderFn(atomic);
                 }
@@ -3794,7 +3794,7 @@ void CBoat::BlowUpCar(CEntity* culprit) {
     obj->RefModelInfo(m_nModelIndex);
 
     CMatrix* srcMatrix = static_cast<CMatrix*>(RwFrameGetLTM(movingNode));
-    RwFrame* rwFrame = static_cast<RwFrame*>(FUN_001b46b0());
+    RwFrame* rwFrame = static_cast<RwFrame*>(RwFrameCreate());
     atomic = FUN_0039e3f8(atomic, 0);
     rwFrame->modelling = *srcMatrix;
     FUN_0039fb38(atomic, rwFrame);
@@ -4595,7 +4595,7 @@ void LightsCreate(void) {
     col.blue = 0.45f;
     World2Light(D_004864D4)->m_color = col;
     FUN_0022c068(2.0f, D_004864D4);
-    RwFrame* frame = static_cast<RwFrame*>(FUN_001b46b0());
+    RwFrame* frame = static_cast<RwFrame*>(RwFrameCreate());
     World2Light(D_004864D4)->m_pFrame = frame;
     f32 dir[3];
     dir[0] = 1.0f;
@@ -4611,7 +4611,7 @@ void LightsCreate(void) {
         col.blue = 0.0f;
         World2Light(D_004864D8[i])->m_color = col;
         FUN_0022c068(2.0f, D_004864D8[i]);
-        frame = static_cast<RwFrame*>(FUN_001b46b0());
+        frame = static_cast<RwFrame*>(RwFrameCreate());
         World2Light(D_004864D8[i])->m_pFrame = frame;
     }
 }

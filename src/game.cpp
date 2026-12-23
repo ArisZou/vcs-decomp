@@ -223,7 +223,7 @@ extern "C" {
     void FUN_003cb9d8(void);
     void CEmpireMgr_Alloc(void) __asm__("FUN_0046ffb8");
     void FUN_002e4428(void*);
-    void FUN_003dfc50(void);
+    void CSprite2d_InitPerFrame(void) __asm__("FUN_003dfc50");
     void FUN_002fcc38(void);
     void FUN_002fcc50(void);
     void FUN_002850b0(void);
@@ -979,7 +979,7 @@ void CGame::Process(void) {
     }
     FUN_002e4428(gpEmpireMgr);
     if (m_UserPause == 0 && m_CodePause == 0) {
-        FUN_003dfc50();
+        CSprite2d_InitPerFrame();
         FUN_002fcc38();
         FUN_002fcc50();
         FUN_002850b0();
@@ -1098,7 +1098,7 @@ void FUN_003ba8d8(void) {
     }
     FUN_002e4428(gpEmpireMgr);
     if (m_UserPause == 0 && m_CodePause == 0) {
-        FUN_003dfc50();
+        CSprite2d_InitPerFrame();
         FUN_002fcc38();
         FUN_002fcc50();
         FUN_002850b0();

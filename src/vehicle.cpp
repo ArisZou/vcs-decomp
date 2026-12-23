@@ -201,7 +201,7 @@ extern "C" {
     s32 CWorld_TestSphereAgainstWorld(f32 r, CVectorPad* pos, void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) __asm__("FUN_00197908");
     void CPlaceable_SetPosn(f32 x, f32 y, f32 z, void* ent) __asm__("FUN_00472688");
     void FUN_0027a2a8(void* ped);
-    void FUN_001b47a0(void* frame, u32 cb, s32 data);
+    void RwFrameForAllObjects(void* frame, u32 cb, s32 data) __asm__("FUN_001b47a0");
     void FUN_00178038(void* obj);
     s32 CCamera_IsLookingForwardFirstPerson(CCamera* camera) __asm__("FUN_00377520");
     s32 FUN_003c42c0(void* ent);
@@ -4244,7 +4244,7 @@ extern "C" {
 // Logic-verified against SLUS_215.90
 void CAutomobile::SetComponentVisibility(RwFrame* frame, u32 flags) {
     m_bIsDamaged = true;
-    FUN_001b47a0(frame, 0x133780, (s32)flags);
+    RwFrameForAllObjects(frame, 0x133780, (s32)flags);
 }
 extern "C" {
 #else

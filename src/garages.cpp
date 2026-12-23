@@ -192,7 +192,7 @@ extern "C" {
     extern f32 D_004C7F70;
     extern u8 D_004E4910[];
     extern CPlayerInfo D_004E4910_Players[] __asm__("D_004E4910");
-    extern s32 D_004E49CC;
+    extern s32 CPlayerInfo_m_nMoney __asm__("D_004E49CC");
     extern u8 D_0050F980[];
     extern u8 DMAudio[] __asm__("D_00520D60");
     extern GarageNetworkGlobal* gNetworkSession __asm__("D_006EDF34");

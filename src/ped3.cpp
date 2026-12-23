@@ -387,7 +387,7 @@ extern u8 PlayerInFocus __asm__("D_004CD128");
 extern f32 Rain __asm__("D_004CD144");
 extern s32 ms_nGameClockHours __asm__("D_004CD148");
 extern u8* gPlayers[] __asm__("D_004E4910");
-extern s32 D_004E49CC[];
+extern s32 CPlayerInfo_m_nMoney[] __asm__("D_004E49CC");
 extern CVectorPad D_004FE980;
 extern s32 D_004FE990;
 extern f32 D_004FE998;

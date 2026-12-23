@@ -353,7 +353,7 @@ void* FUN_003ce150(void* self, void* arg);
 s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) __asm__("FUN_003ce550");
 void CEntity_RegisterReference(void* ent, void** refPtr) __asm__("FUN_0036d480");
 s32 FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
-void* FUN_004769a0();
+void* CMenuPrefs_GetInstance() __asm__("FUN_004769a0");
 s32 CFileMgr_OpenFile(const char* path) __asm__("FUN_002206f0");
 void FUN_00220710(s32 fp);
 void* FUN_00396bc0(f32 radius, void* colLine);
@@ -408,7 +408,7 @@ CVehicle* CAutomobile_Construct(void* mem, s32 model, s32 createdBy, s32 flag) _
 void CWorld_Add(CVehicle* veh) __asm__("FUN_0018f8f8");
 s32 CPool_GetIndex(void* pool, CVehicle* veh) __asm__("FUN_00478928");
 u8 CTheZones_GetLevelFromPosition(void* zones, CVectorPad* pos) __asm__("FUN_00367880");
-void FUN_00253d80(void* a, s32 handle, s32 b, CRunningScript* script);
+void CMissionCleanup_AddEntityToList(void* a, s32 handle, s32 b, CRunningScript* script) __asm__("FUN_00253d80");
 bool FrontendAnimEntry_CalculateTiming(f32 ratio, FrontendWidgetAnimState* self,
                                        FrontendAnimCategory* animBase, u8 index,
                                        u8* outA, u8* outB, s8* outC)
@@ -1199,7 +1199,7 @@ FrontendPage* FrontendPage_Init(FrontendPage* self, const char* name) {
     self->m_pFocusedItem = NULL;
     self->m_nUnk44 = 6;
 
-    s32 language = reinterpret_cast<CMenuPrefs*>(FUN_004769a0())->m_nLanguage;
+    s32 language = reinterpret_cast<CMenuPrefs*>(CMenuPrefs_GetInstance())->m_nLanguage;
     const char* langDir;
     switch (language) {
     case 0:
@@ -1255,7 +1255,7 @@ FrontendPage* FrontendPage_InitSubPage(FrontendPage* self, const char* name,
     self->m_pFocusedItem = NULL;
     self->m_nUnk44 = 6;
 
-    s32 language = reinterpret_cast<CMenuPrefs*>(FUN_004769a0())->m_nLanguage;
+    s32 language = reinterpret_cast<CMenuPrefs*>(CMenuPrefs_GetInstance())->m_nLanguage;
     const char* langDir;
     switch (language) {
     case 0:
@@ -2499,7 +2499,7 @@ u64 CRunningScript_CreateCar(CRunningScript* script) {
     }
 
     if (script->m_bIsMissionScript) {
-        FUN_00253d80(CTheScripts_MissionCleanUp, params[0].i, 1, script);
+        CMissionCleanup_AddEntityToList(CTheScripts_MissionCleanUp, params[0].i, 1, script);
     }
     return 0;
 }

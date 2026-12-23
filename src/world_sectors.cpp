@@ -549,13 +549,13 @@ extern "C" {
         __asm__("FUN_002407b8");
     s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) __asm__("FUN_002409c8");
     f32 FUN_00471e20(u16);
-    void FUN_002f7908(void);
+    void Timer2_FlushTexGsRegs(void) __asm__("FUN_002f7908");
     void FUN_002f55b0(void*);
     s32 FUN_002f7528(void*, s32);
     void FUN_00317ce8(void*);
     void FUN_002f7388(u32);
     void FUN_002f7348(void);
-    u32 FUN_002bbb00(void*);
+    u32 CSimpleAllocator_GetLargestFreeBlock(void*) __asm__("FUN_002bbb00");
     s32 FUN_002bb8f0(void*, void*);
     void MemCpy(void*, void*, s32) __asm__("FUN_0045ce10");
     u32 GsBuffer_GetFreeSpace(void*) __asm__("FUN_00478628");
@@ -1612,7 +1612,7 @@ void WorldSectors_Process(void* p) {
         return;
     }
 
-    if (CSimpleAllocator_GetFreeSpace(D_006F3DB8) < 0x10000 || FUN_002bbb00(D_006F3DB8) < 0x200) {
+    if (CSimpleAllocator_GetFreeSpace(D_006F3DB8) < 0x10000 || CSimpleAllocator_GetLargestFreeBlock(D_006F3DB8) < 0x200) {
         if (ws->m_264 == 0) {
             WorldSectors_UnloadWorld(ws);
         }
@@ -3438,7 +3438,7 @@ s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
                     u32 after = gs->unk18;
                     u32 allocSize = (after - before) + 0x10;
                     if (static_cast<u32>(D_00487010) < allocSize &&
-                        allocSize < FUN_002bbb00(D_006F3DB8)) {
+                        allocSize < CSimpleAllocator_GetLargestFreeBlock(D_006F3DB8)) {
                         GsTagPacket* endTag = reinterpret_cast<GsTagPacket*>(after);
                         endTag->m_tag = 0x60000000;
                         endTag->m_data0 = 0;
@@ -3534,7 +3534,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
         return;
     }
 
-    FUN_002f7908();
+    Timer2_FlushTexGsRegs();
     void* matrixPtr = node->m_pMatrix != NULL
         ? static_cast<void*>(node->m_pMatrix)
         : static_cast<void*>(node->m_matrix);
@@ -3576,7 +3576,7 @@ void WorldSectors_DrawSectorNode(WorldSectors* ws, WorldSectorNode* node) {
         if (cached != 0) {
             u32 range = after - before;
             s32 allocSize = static_cast<s32>(range) + 0x10;
-            if (D_00487010 < allocSize && static_cast<u32>(allocSize) < FUN_002bbb00(&D_006F3DB8)) {
+            if (D_00487010 < allocSize && static_cast<u32>(allocSize) < CSimpleAllocator_GetLargestFreeBlock(&D_006F3DB8)) {
                 GsTagPacket* tail = reinterpret_cast<GsTagPacket*>(after);
                 tail->m_tag = 0x60000000u;
                 tail->m_data0 = 0;

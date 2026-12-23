@@ -43,7 +43,7 @@ extern "C" {
     void CDamageManager_SetDoorStatus(void* dmg, s32 door, s32 status) __asm__("FUN_003f47b0");
     void FUN_003f2340(void* veh, void* frame, s32 state);
     s32 FUN_003e99a8(void* veh);
-    void FUN_001b47a0(void* frame, void* cb, u32 data);
+    void RwFrameForAllObjects(void* frame, void* cb, u32 data) __asm__("FUN_001b47a0");
     void FUN_002fa458(void* audio, s32 audioId, s32 soundId, f32 vol, f32 unk2);
     void FUN_002fa480(f32 volume, void* audioMgr, s32 audioEntity, u16 oneShot, void* veh);
     void FUN_0012f570(void* veh, s32 unk);
@@ -94,7 +94,7 @@ extern "C" {
     s32 FUN_00460530(void (*dtor)(void), void* obj);
     void ZeroMemory(void* dst, s32 val, s32 size) __asm__("FUN_0045cfb8");
     void* FUN_0019b298(void* node);
-    void FUN_0039ec18(void* atomic);
+    void AtomicDefaultRenderCallBack(void* atomic) __asm__("FUN_0039ec18");
     void FUN_003eee30(void* veh, void* atomic, s32 alpha);
     f32 FUN_00449d60(f32 val);
     void CParticle_AddParticle(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001e9040");
@@ -127,7 +127,7 @@ extern "C" {
     void CPed_GetPositionToOpenCarDoor(CVectorPad* out, CAutomobile* self, u32 component, s32 unk) __asm__("FUN_00303800");
     s32 CWorld_TestSphereAgainstWorld(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h) __asm__("FUN_00197908");
     void CPad_StartShake(void* pad, s16 duration, u8 strength) __asm__("FUN_00283908");
-    u8* FUN_001b46b0(void);
+    u8* RwFrameCreate(void) __asm__("FUN_001b46b0");
     u32 FUN_0039e3f8(u32 atomic, s32 flag);
     void FUN_0039fb38(u32 atomic, void* rwObj);
     void FUN_0036ebd8(u32 atomic, s32 flag);
@@ -1147,7 +1147,7 @@ void CAutomobile::OpenDoorInternal(s32 component, s32 door, f32 openRatio) {
     CDoor& doorRef = m_aDoors[door];
     s32 wasClosed = 0;
     if (FUN_002f4630(&doorRef) != 0) {
-        FUN_001b47a0(componentFrame, (void*)FUN_00394b68, 0x800);
+        RwFrameForAllObjects(componentFrame, (void*)FUN_00394b68, 0x800);
         wasClosed = 1;
     }
 
@@ -1155,7 +1155,7 @@ void CAutomobile::OpenDoorInternal(s32 component, s32 door, f32 openRatio) {
 
     if (wasClosed) {
         if (doorRef.m_fAngle != FUN_002f45e0(&doorRef)) {
-            FUN_001b47a0(componentFrame, (void*)FUN_00394b40, 0x800);
+            RwFrameForAllObjects(componentFrame, (void*)FUN_00394b40, 0x800);
             FUN_002fa480(0.0f, &D_00520D60, m_audioEntityId, (u16)(door + 6), this);
         }
     } else if (openRatio == 0.0f) {
@@ -2022,10 +2022,10 @@ void CAutomobile::SetDoorDamage(s32 component, s32 door, bool noFlyingComponents
         }
     } else if (status == DOOR_STATUS_MISSING) {
         u8* atomic = NULL;
-        FUN_001b47a0(m_aCarNodes[component], (void*)D_00394158, (u32)&atomic);
+        RwFrameForAllObjects(m_aCarNodes[component], (void*)D_00394158, (u32)&atomic);
         if (atomic != NULL && (atomic[2] & 4) && m_nUnk354 != 4) {
             FUN_003f2340(this, m_aCarNodes[component], 2);
-            FUN_001b47a0(m_aCarNodes[component], (void*)FUN_00394b40, 0x800);
+            RwFrameForAllObjects(m_aCarNodes[component], (void*)FUN_00394b40, 0x800);
             m_damageManager.SetDoorStatus(door, DOOR_STATUS_SWINGING);
         } else {
             if (!noFlyingComponents) {
@@ -2040,7 +2040,7 @@ void CAutomobile::SetDoorDamage(s32 component, s32 door, bool noFlyingComponents
             FUN_003f2340(this, m_aCarNodes[component], 0);
         }
     } else if (status == DOOR_STATUS_SWINGING) {
-        FUN_001b47a0(m_aCarNodes[component], (void*)FUN_00394b40, 0x800);
+        RwFrameForAllObjects(m_aCarNodes[component], (void*)FUN_00394b40, 0x800);
     }
 }
 #else
@@ -2058,7 +2058,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
     }
 
     void* atomic = NULL;
-    FUN_001b47a0(m_aCarNodes[component], (void*)func_001337C8, (u32)&atomic);
+    RwFrameForAllObjects(m_aCarNodes[component], (void*)func_001337C8, (u32)&atomic);
     if (atomic == NULL) {
         return NULL;
     }
@@ -2106,7 +2106,7 @@ CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
     obj->RefModelInfo(m_nModelIndex);
 
     u32* srcMtx = (u32*)RwFrameGetLTM(m_aCarNodes[component]);
-    u8* rwMtx = FUN_001b46b0();
+    u8* rwMtx = RwFrameCreate();
     atomic = (void*)FUN_0039e3f8((u32)atomic, 0);
     u32* dstMtx = (u32*)(rwMtx + 0x10);
     for (s32 i = 0; i < 16; i++) {
@@ -5835,7 +5835,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00141fe8);
 static inline void SetRotorNodeAlpha(CAutomobile* self, void* node, s32 alpha) {
     void* atomic = NULL;
     if (node != NULL) {
-        FUN_001b47a0(node, (void*)func_001337C8, (u32)&atomic);
+        RwFrameForAllObjects(node, (void*)func_001337C8, (u32)&atomic);
         if (atomic != NULL) {
             FUN_003eee30(self, atomic, alpha);
         }
@@ -5848,7 +5848,7 @@ static inline void RenderCarNodeAtomic(void* node) {
     if (renderFn != NULL && renderFn != (void (*)(void*))0xAAAAAAAA) {
         renderFn(atomic);
     } else {
-        FUN_0039ec18(atomic);
+        AtomicDefaultRenderCallBack(atomic);
     }
 }
 

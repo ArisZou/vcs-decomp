@@ -7,7 +7,7 @@ extern "C" {
     extern s32 D_00488290;
     extern s64 D_00488298;
     extern u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
-    extern s32 D_00481CF8;
+    extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
     extern u32 m_snTimeInMilliseconds __asm__("D_004CD104");
     extern f32 ms_fTimeStep __asm__("D_004CD110");
     extern s32 m_CodePause __asm__("D_004CD11C");
@@ -156,7 +156,7 @@ void CTimer::Update(void) {
     m_snTimeInMillisecondsNonClipped += FloatToInt(ms_fTimeScale * (f32)s_nFrameTicks * millisecondsScale);
     ms_fTimeStep = (f32)s_nFrameTicks * ms_fTimeScale * timeStepScale;
     FUN_002f47c0();
-    if (ms_fTimeStep < 0.5f && m_UserPause == 0 && m_CodePause == 0 && D_00481CF8 == 0) {
+    if (ms_fTimeStep < 0.5f && m_UserPause == 0 && m_CodePause == 0 && CWeapon_bPhotographHasBeenTaken == 0) {
         ms_fTimeStep = 0.5f;
     }
     ms_fTimeStepNonClipped = ms_fTimeStep;

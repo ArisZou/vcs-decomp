@@ -84,13 +84,13 @@ extern "C" {
     void FUN_003a5a30(s32 txdIndex);
     void FUN_003a57c8(const char* name);
     void FUN_00367340(void* self);
-    void FUN_00108d58(void* dst, const void* src);
+    void CColPoint_Assign(void* dst, const void* src) __asm__("FUN_00108d58");
     void CTxdStore_SetCurrentTxd(s32 txdIndex) __asm__("FUN_003a5ad8");
     void CTxdStore_PushCurrentTxd(void) __asm__("FUN_003a5b40");
     void CTxdStore_PopCurrentTxd(void) __asm__("FUN_003a5b68");
     CSprite2d* CSprite2d_ctor(CSprite2d* self) __asm__("FUN_003dfb58");
-    void FUN_003dfb68(CSprite2d* self, u32 __in_chrg);
-    void FUN_003dfbc8(CSprite2d* self, const char* name);
+    void CSprite2d_dtor(CSprite2d* self, u32 __in_chrg) __asm__("FUN_003dfb68");
+    void CSprite2d_SetTexture(CSprite2d* self, const char* name) __asm__("FUN_003dfbc8");
     void CSprite2d_Draw(CSprite2d* self, CRect* rect, CRGBA* col) __asm__("FUN_003dff20");
     void* CText_Construct(void* mem) __asm__("FUN_003fb340");
     void* Text_Get(void* text, const void* key) __asm__("FUN_003fb1a8");

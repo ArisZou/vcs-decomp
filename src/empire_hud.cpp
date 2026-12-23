@@ -47,7 +47,7 @@ CEmpireHudNetState* EmpireHudNetState_Init(CEmpireHudNetState* self, const CEmpi
     MemMoveBytes(self->m_aUnk118, source->m_aUnk540, sizeof(source->m_aUnk540));
 
     for (s32 i = 0; i < 4; i++) {
-        FUN_00108d58(self->m_aUnk130[i], source->m_aMat440[i]);
+        CColPoint_Assign(self->m_aUnk130[i], source->m_aMat440[i]);
     }
 
     for (s32 i = 0; i < 2; i++) {
@@ -932,13 +932,13 @@ void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* en
     s16 h = sub->m_nUnk32;
     CRect_Init(static_cast<f32>(x), static_cast<f32>(y), static_cast<f32>(x + w), static_cast<f32>(y + h), &rect);
 
-    FUN_003dfbc8(&sprite, static_cast<char*>(sub->m_pStr04));
+    CSprite2d_SetTexture(&sprite, static_cast<char*>(sub->m_pStr04));
 
     CRGBA col;
     SetRGBA(&col, sub->m_cUnk20.r, sub->m_cUnk20.g, sub->m_cUnk20.b, sub->m_cUnk20.a);
     CSprite2d_Draw(&sprite, &rect, &col);
     CTxdStore_PopCurrentTxd();
-    FUN_003dfb68(&sprite, 2);
+    CSprite2d_dtor(&sprite, 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106658);

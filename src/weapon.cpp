@@ -81,8 +81,8 @@ extern "C" {
     extern u8 D_004CD2D3;
     extern u32 D_004CD46C;
     extern u32 D_004CD49C;
-    extern u32 D_00481CF4;
-    extern u32 D_00481CF8;
+    extern u32 CWeapon_PhotographFrameCounter __asm__("D_00481CF4");
+    extern u32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
     extern u32* ms_pVehiclePool __asm__("D_00487A98");
     extern u8 AudioManager[] __asm__("D_00514A90");
     extern u8 D_006F4CC0;
@@ -252,7 +252,7 @@ extern "C" {
     void CExplosion_AddExplosion(void* ent, void* owner, s32 type, void* pos, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_002e1140");
     void SetFrictionMoveSpeed(void* phys, void* vec) __asm__("FUN_003562c0");
     void CPhysical_AddToMovingList(void* phys) __asm__("FUN_00347c28");
-    void FUN_00108d58(CColPoint* dst, const CColPoint* src);
+    void CColPoint_Assign(CColPoint* dst, const CColPoint* src) __asm__("FUN_00108d58");
     void FUN_003931d0(CColLine* colLine, const CVectorPad* p1, const CVectorPad* p2);
     void* GetAnimHierarchyFromSkinClump(void* clump) __asm__("FUN_0019b478");
     s32 RpHAnimIDGetIndex(void* anim, s32 bone) __asm__("FUN_0024e880");
@@ -3136,8 +3136,8 @@ s32 CWeapon_TakePhotograph(CWeapon* weap, CEntity* shooter) {
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_CAMERA) {
         return 0;
     }
-    D_00481CF8 = 1;
-    D_00481CF4 = 0;
+    CWeapon_bPhotographHasBeenTaken = 1;
+    CWeapon_PhotographFrameCounter = 0;
     FUN_002a9030(AudioManager, 0x24, 0, 0, 1, 0x5622, 0x7F, 0x14);
     CStats::PhotosTaken++;
     D_004CD558 = 1;
@@ -4765,7 +4765,7 @@ void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
     CVehicle* vehicle = static_cast<CVehicle*>(*ent);
     if (vehicle == NULL || !vehicle->IsVehicle()) return;
     CColPoint savedPoint;
-    FUN_00108d58(&savedPoint, colPoint);
+    CColPoint_Assign(&savedPoint, colPoint);
     s32 hitDriver = 0;
     f32 minDist = 1.0f;
     CColLine line;
@@ -4831,7 +4831,7 @@ void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
     }
     if (hitDriver == 0) {
         *ent = vehicle;
-        FUN_00108d58(colPoint, &savedPoint);
+        CColPoint_Assign(colPoint, &savedPoint);
     }
 }
 #else

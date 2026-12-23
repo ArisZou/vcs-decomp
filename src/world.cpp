@@ -217,7 +217,7 @@ extern "C" {
     s32 FUN_003f3300(void);
     CSpecialCarAttachmentData* FUN_0038e9f8(CSpecialCarAttachment*, void*, void*);
     s32 FUN_002b7e88(CColLine*, CEntity*, CColModel*, CColPoint*, f32*, s32, s32);
-    void FUN_00108d58(CColPoint*, const CColPoint*);
+    void CColPoint_Assign(CColPoint*, const CColPoint*) __asm__("FUN_00108d58");
     void FUN_002d00b8(CEntity*);
     void FUN_0012f420(CEntity*, void*);
     void FUN_00228e88(s32, void*, s32);
@@ -1051,7 +1051,7 @@ check_col:
                             }
                         }
                         dist = tmpDist;
-                        FUN_00108d58(colPoint, &tmpPoint);
+                        CColPoint_Assign(colPoint, &tmpPoint);
                         *entity = ent;
                     }
                 }

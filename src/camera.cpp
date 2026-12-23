@@ -61,7 +61,7 @@ extern u8 PlayerInFocus __asm__("D_004CD128");
 extern f32 D_004CD12C;
 extern f32 D_004CD130;
 extern f32 D_00481CDC;
-extern s32 D_00481CF8;
+extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
 extern CTimeCycle* gTimeCycle __asm__("D_00486838");
 extern f32 CDraw_ms_fFOV __asm__("D_00487484");
 extern f32 CDraw_ms_fAspectRatio __asm__("D_00487488");
@@ -187,7 +187,7 @@ INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376a28);
 #ifdef NON_MATCHING
 } // extern "C"
 void CCamera::ClearPlayerWeaponMode(void) {
-    if (D_00481CF8 != 1) {
+    if (CWeapon_bPhotographHasBeenTaken != 1) {
         if (m_Blur.m_BlurType == 1) {
             m_Blur.m_BlurType = 0;
         }
@@ -219,7 +219,7 @@ void ResetObbeCameraFlag(void) {
 extern "C" {
 #else
 void FUN_00376b98(u8* cam) {
-    if (D_00481CF8 != 1) {
+    if (CWeapon_bPhotographHasBeenTaken != 1) {
         u8* sub = cam + 0xBD8;
         if (*(s32*)(sub + 0x2C) == 1) {
             *(s32*)(sub + 0x2C) = 0;

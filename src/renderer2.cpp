@@ -87,11 +87,11 @@ extern u8 D_0048F288;
 extern void* gTextObject __asm__("D_0048A2A0");
 extern u16 D_004819E8;
 extern u8 func_001337C8[];
-void FUN_001b47a0(void*, void*, void*);
+void RwFrameForAllObjects(void*, void*, void*) __asm__("FUN_001b47a0");
 void* FUN_00131380(s32);
 u8* FUN_00130dc8(void*);
 u32* RwFrameGetLTM(void*) __asm__("FUN_001b50b0");
-u8* FUN_001b46b0(void);
+u8* RwFrameCreate(void) __asm__("FUN_001b46b0");
 void* FUN_0039e3f8(void*, s32);
 void FUN_0039fb38(void*, void*);
 void FUN_0036ebd8(void*, s32);
@@ -182,7 +182,7 @@ extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, 
     void* atomic = NULL;
     void* frame = *(void**)(param_1 + 0xd0 + param_2 * 4);
     if (frame != NULL) {
-        FUN_001b47a0(frame, func_001337C8, &atomic);
+        RwFrameForAllObjects(frame, func_001337C8, &atomic);
     }
     if (atomic == NULL) {
         return 0;
@@ -233,7 +233,7 @@ extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, 
     }
 
     u32* srcMtx = RwFrameGetLTM(*(void**)(param_1 + 0xd0 + param_2 * 4));
-    u8* rwMtx = FUN_001b46b0();
+    u8* rwMtx = RwFrameCreate();
     atomic = FUN_0039e3f8(atomic, 0);
     u32* dstMtx = (u32*)(rwMtx + 0x10);
     for (s32 i = 0; i < 16; i++) {

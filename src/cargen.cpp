@@ -87,7 +87,7 @@ extern "C" {
     bool FUN_00254b40(void* self, s32 carHandle, CRunningScript* script);
     s32 FUN_0025ab70(s32 a, s32 b, CRunningScript* script);
     void CRunningScript_StoreParameters(CRunningScript* script, u32* pIp, s16 count) __asm__("FUN_00254f70");
-    void FUN_00253d80(void* p, s32 handle, s32 type, void* param);
+    void CMissionCleanup_AddEntityToList(void* p, s32 handle, s32 type, void* param) __asm__("FUN_00253d80");
     CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
     f32* FUN_0024a458(s32 idx);
     s32 FUN_003fd528(f32 scale, CVectorPad* pos);
@@ -742,7 +742,7 @@ s64 ProcessGetRandomCarOfTypeInArea(CRunningScript* script) {
                 CCarCtrl_NumMissionCars++;
                 CCarCtrl_NumRandomCars--;
                 if (script->m_bIsMissionScript != 0) {
-                    FUN_00253d80(CTheScripts_MissionCleanUp, handle, 1, script);
+                    CMissionCleanup_AddEntityToList(CTheScripts_MissionCleanUp, handle, 1, script);
                 }
             }
         }

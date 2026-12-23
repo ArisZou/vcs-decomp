@@ -209,7 +209,7 @@ extern "C" {
     void FUN_00179208(s32 fd);
     void FUN_002f4ca8(void);
     void FUN_002f4cc0(void);
-    void* FUN_004769a0(void);
+    void* CMenuPrefs_GetInstance(void) __asm__("FUN_004769a0");
     void FUN_001a76f8(u16* dst, const u16* src);
     void FUN_001ce8e0(void* p, s32 n);
     s32 FUN_00224e48(u32 a, s32 b);
@@ -692,7 +692,7 @@ void CText_Load(CText* self) {
     FUN_003fb130(self);
     FUN_001790f0(D_004C2DB0);
 
-    s32 language = static_cast<CMenuPrefs*>(FUN_004769a0())->m_nLanguage;
+    s32 language = static_cast<CMenuPrefs*>(CMenuPrefs_GetInstance())->m_nLanguage;
     switch (language) {
     case 0:
         FormatString(filename, D_004C2DB8);
@@ -816,7 +816,7 @@ void CText_LoadMissionText(CText* self, const char* missionTableName) {
     }
 
     FUN_001790f0(D_004C2DB0);
-    s32 language = static_cast<CMenuPrefs*>(FUN_004769a0())->m_nLanguage;
+    s32 language = static_cast<CMenuPrefs*>(CMenuPrefs_GetInstance())->m_nLanguage;
     switch (language) {
     case 0:
         FormatString(filename, D_004C2DB8);

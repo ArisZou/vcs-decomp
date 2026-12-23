@@ -45,11 +45,11 @@ void FUN_002fbe68(s32 primType, RwIm2DVertex* verts, s32 numVerts, s16* indices,
 void* RwTextureRead(const char* name, const char* mask) __asm__("FUN_00346c80");
 
 CSprite2d* CSprite2d_ctor(CSprite2d* self) __asm__("FUN_003dfb58");
-void FUN_003dfb68(CSprite2d* self, u32 __in_chrg);
+void CSprite2d_dtor(CSprite2d* self, u32 __in_chrg) __asm__("FUN_003dfb68");
 void FUN_003dfbb0(CSprite2d* self);
-void FUN_003dfbc8(CSprite2d* self, const char* name);
+void CSprite2d_SetTexture(CSprite2d* self, const char* name) __asm__("FUN_003dfbc8");
 void FUN_003dfc10(CSprite2d* self, const char* name, const char* mask);
-void FUN_003dfc50(void);
+void CSprite2d_InitPerFrame(void) __asm__("FUN_003dfc50");
 void FUN_003dfce8(CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
 s32 FUN_003dfda0(void);
 void FUN_003dfdd8(void);
@@ -77,7 +77,7 @@ extern "C" CSprite2d* FUN_003dfb58(CSprite2d* self) {
     return self;
 }
 
-void FUN_003dfb68(CSprite2d* self, u32 __in_chrg) {
+extern "C" void FUN_003dfb68(CSprite2d* self, u32 __in_chrg) {
     FUN_003dfbb0(self);
     if (__in_chrg & 1) {
         FreeMemory(self);
@@ -90,7 +90,7 @@ void FUN_003dfbb0(CSprite2d* self) {
     }
 }
 
-void FUN_003dfbc8(CSprite2d* self, const char* name) {
+extern "C" void FUN_003dfbc8(CSprite2d* self, const char* name) {
     FUN_003dfbb0(self);
     if (name != NULL) {
         self->m_pTexture = RwTextureRead(name, NULL);
@@ -105,7 +105,7 @@ void FUN_003dfc10(CSprite2d* self, const char* name, const char* mask) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003dfc50(void) {
+extern "C" void FUN_003dfc50(void) {
     D_004CD624 = 0;
     D_004CD628 = 0;
     f32 f = FUN_0018f448(Scene_camera);

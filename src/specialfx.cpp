@@ -133,8 +133,8 @@ extern "C" {
     extern u32 D_00481CE8;
     extern u32 D_00481CEC;
     extern f32 D_00481CF0;
-    extern s32 D_00481CF4;
-    extern u8 D_00481CF8;
+    extern s32 CWeapon_PhotographFrameCounter __asm__("D_00481CF4");
+    extern u8 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
     extern u8 D_00481D64;
     extern f32 D_00481D68[6];
     extern f32 D_00481D80[6];
@@ -226,7 +226,7 @@ extern "C" {
     void Font_PrintString(u16* text, f32 x, f32 y) __asm__("FUN_003f3d10");
     void RpClumpForAllAtomics(void* clump, void* cb, void* data) __asm__("FUN_002c01f8");
     void* FUN_0039e3f8(void* atomic, s32);
-    void* FUN_001b46b0(void);
+    void* RwFrameCreate(void) __asm__("FUN_001b46b0");
     void FUN_0039fb38(void* atomic, void* frame);
     void FUN_0036ebd8(void* atomic, s32);
     void FUN_0039fae8(void* atomic);
@@ -235,7 +235,7 @@ extern "C" {
     void RwFrameUpdateObjects(void* frame) __asm__("FUN_001b4688");
     void FUN_001a6df0(f32 brightness);
     void FUN_001a6ed0(void);
-    void FUN_0039ec18(void* atomic);
+    void AtomicDefaultRenderCallBack(void* atomic) __asm__("FUN_0039ec18");
     void CCoronas_RegisterCorona(f32 size, f32 farClip, s32, f32, void* id, u8 r, u8 g, u8 b, s32, CVectorPad* pos, s32, s32) __asm__("FUN_0027dd10");
     void FUN_001a6f60(void);
     void* RwFrameGetLTM(void* frame) __asm__("FUN_001b50b0");
@@ -349,9 +349,9 @@ extern "C" void FUN_00166ae0(void) {
     FUN_0017c430();
 
     D_00481CD8 = 0;
-    D_00481CF8 = 0;
+    CWeapon_bPhotographHasBeenTaken = 0;
     D_00481CD4 = 0;
-    D_00481CF4 = 0;
+    CWeapon_PhotographFrameCounter = 0;
 
     CTxdStore_PushCurrentTxd();
     CTxdStore_SetCurrentTxd(CTxdStore_FindTxdSlot(D_004A0BF8));
@@ -526,16 +526,16 @@ extern "C" void FUN_001676c8(void) {
         D_006F50B0 = 0xFF;
     }
 
-    if (D_00481CF8 != 0) {
-        D_00481CF4++;
-        if (D_00481CF4 < 21) {
+    if (CWeapon_bPhotographHasBeenTaken != 0) {
+        CWeapon_PhotographFrameCounter++;
+        if (CWeapon_PhotographFrameCounter < 21) {
             ms_fTimeScale = 0.0f;
-            if (D_00481CF4 < 10) {
+            if (CWeapon_PhotographFrameCounter < 10) {
                 RwRenderStateSet(8, 2);
                 RwRenderStateSet(9, 2);
                 u8 rect[16];
                 CRect_Init(0.0f, 0.0f, 480.0f, 272.0f, rect);
-                u8 v = (u8)((255 - (D_00481CF4 * 255) / 10) & 0xFF);
+                u8 v = (u8)((255 - (CWeapon_PhotographFrameCounter * 255) / 10) & 0xFF);
                 u8 col[4];
                 SetRGBA(col, v, v, v, v);
                 CSprite2d_DrawRect(rect, col, 1);
@@ -543,7 +543,7 @@ extern "C" void FUN_001676c8(void) {
                 RwRenderStateSet(9, 6);
             }
         } else {
-            D_00481CF8 = 0;
+            CWeapon_bPhotographHasBeenTaken = 0;
             ms_fTimeScale = 1.0f;
             FUN_001d1930(FindPlayerPed());
         }
@@ -1562,7 +1562,7 @@ extern "C" s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 
     void* atomic = NULL;
     RpClumpForAllAtomics(D_004CD160[type], (void*)func_0016B9A8, &atomic);
     void* cloned = FUN_0039e3f8(atomic, 0);
-    FUN_0039fb38(cloned, FUN_001b46b0());
+    FUN_0039fb38(cloned, RwFrameCreate());
     FUN_0036ebd8(cloned, 0);
 
     u8* geo = *(u8**)((u8*)cloned + 0x14);
@@ -1641,7 +1641,7 @@ extern "C" void FUN_0016bc58(C3dMarker* marker) {
         }
         void (*renderCb)(void*) = *(void (**)(void*))((u8*)marker->m_pAtomic + 0x24);
         if (renderCb == NULL || (u32)renderCb == 0xAAAAAAAA) {
-            FUN_0039ec18(marker->m_pAtomic);
+            AtomicDefaultRenderCallBack(marker->m_pAtomic);
         } else {
             renderCb(marker->m_pAtomic);
         }

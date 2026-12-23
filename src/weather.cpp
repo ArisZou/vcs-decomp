@@ -49,7 +49,7 @@ extern "C" {
     extern f32 D_004CD2CC;
     extern f32 D_004CD648;
     extern f32 CWeather_SunGlare __asm__("D_004CD434");
-    extern s32 D_00481CF8;
+    extern s32 CWeapon_bPhotographHasBeenTaken __asm__("D_00481CF8");
     extern s32 D_00711728;
     extern f32 Wind __asm__("D_004CD2A4");
     extern f32 D_004CD42C;
@@ -327,7 +327,7 @@ void CWeather_Update(void) {
         CWeather_SunGlare *= sunZ;
         if (CWeather_SunGlare < 0.0f) CWeather_SunGlare = 0.0f;
         if (CWeather_SunGlare >= 1.0f) CWeather_SunGlare = 1.0f;
-        if (!D_00481CF8) {
+        if (!CWeapon_bPhotographHasBeenTaken) {
             CWeather_SunGlare *= (1.0f - (GetRandomNumber() & 0x1F) * 0.007f);
         }
     }
